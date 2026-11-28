@@ -195,7 +195,7 @@ function paintField(Fd) {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const p = j * w + i, bi = BODY[p]; if (bi < 0) continue;
     const nx = NX[p] / 127, ny = NY[p] / 127, kind = KIND[p], isNear = ny > 0.35, s = S[p] * 2;
-    const sh = FW[p] / 8 + (kind === KI_LIP ? 2.4 : isNear && kind === KI_CUT ? 1.6 : isNear && kind === KI_QUAY ? 2 : 0);
+    const sh = FW[p] / 8 * (STATE.opt === "B" ? 0.3 : 1) + (kind === KI_LIP ? 2.4 : isNear && kind === KI_CUT ? 1.6 : isNear && kind === KI_QUAY ? 2 : 0);
     const d = D[p] - sh; if (d > 22) continue;
     const X = ax0 + i, Y = ay0 + j;
     if (d >= 0) {
@@ -311,7 +311,7 @@ function makeSolid(sp) {
       return 0;
     }
     // wing walls: the abutment's cheeks stepping down outward, so the water never shows at the deck's corners
-    if (av > Wd / 2 && av <= Wd / 2 + 10 && au <= U / 2 + 0.01 && z <= (av <= Wd / 2 + 5 ? 2.6 : 1.4) * (1 - 0.6 * au / (U / 2)) && sp.wings) return 1;
+    if (av > Wd / 2 && av <= Wd / 2 + 10 && au <= U / 2 + 0.01 && z <= (av <= Wd / 2 + 5 ? 1.8 : 0.9) * (1 - 0.6 * au / (U / 2)) && sp.wings) return 1;
     // masonry: |v| within the battered half width
     const hw = Wd / 2 + k * Math.max(0, top - z);
     if (av > hw) {
@@ -356,7 +356,7 @@ function shadeHit(sp, S, hit, HR, front) {
     const joint = ((uu % 14) + 14) % 14 < 1 || (((vv + off) % 20) + 20) % 20 < 1;
     const au = Math.abs(u), crown = au < 5 ? 0.7 * (1 - au / 5) : 0, ramp = clamp(au / (sp.U / 2) - 0.55, 0, 1) * 1.6;
     let ti = tone + (hs(col, row, 61) - 0.5) * 1.1 + hit.slope + crown - ramp;
-    if (Math.abs(v) > sp.W / 2) { c = SLATE[clamp(Math.round(tone + 1), 2, 5)]; return c; }
+    if (Math.abs(v) > sp.W / 2) { return CAST[clamp(Math.round(tone + 0.6), 2, 4)]; }
     c = ROAD[clamp(Math.round(ti), 1, 5)]; if (joint) c = ROAD[Math.max(0, clamp(Math.round(ti), 1, 5) - 2)];
     if (mat === 1 && hit.parapet) c = (hit.parapetTop ? SLATE[5] : SLATE[4]);     // the coping
     if (hs(Math.floor(uu / 2), Math.floor(vv / 2), 62) > 0.96) c = lerp(c, hex("#6a5a3a"), 0.4);  // a worn patch
@@ -596,7 +596,7 @@ export async function ironWater(opt, env) {
   for (const n of ["ground", "groundMarks", "owns", "drawDecor", "shadowItem", "shadowExtras", "drawables", "over", "apronGround", "overCastle", "frame"]) OV.register(n, null);
   OV.OVH.flags.hem = true; OV.OVH.flags.butterflies = true; OV.OVH.flags.bridgeCast = false;
   OV.register("key", () => `ovi2${opt}${DAY.id}${id}`);
-  const B = bodies(), wide = opt === "C" ? 2.2 : 1.25;
+  const B = bodies(), wide = opt === "C" ? 2.2 : opt === "B" ? 1.4 : 1.25;
   const repath = opt === "C" && id === "coldwater" && q.get("repath") !== "0";
   if (wide !== 1) for (const b of B) if (b.type === "river") { for (const sg of b.segs) { sg.hw1 *= wide; sg.hw2 *= wide; } b.hwMax *= wide; const m = (wide - 1) * b.hwMax / wide; b.box = [b.box[0] - m, b.box[1] - m, b.box[2] + m, b.box[3] + m]; }
   if (repath) repathCold(B[0], B[1]);

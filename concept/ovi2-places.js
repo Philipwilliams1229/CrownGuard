@@ -362,26 +362,35 @@ export const cutFace = (len = 60, hgt = 14, o = {}) => mm(`cut|${len}|${hgt}|${J
 // a quarry crane worked by a winch: A-frame legs lashed at the crossbar, a jib with a pulley wheel at its tip, the rope
 // running down to a hook and a dressed block (rising and lowering with t), another rope back along the jib to a
 // winch drum whose crank turns; a backstay to a stake. t in 0..1 (one lift and lower a loop).
-export const crane2 = (t = 0, o = {}) => mm(`crane2|${Math.round(t * 24)}|${JSON.stringify(o)}`, () => mk(2.6, 100, 90, (px) => {
-  const R = rng(61), lift = 0.5 - 0.5 * Math.cos(t * Math.PI * 2), by = -6 - (o.high ?? 22) * lift, jx = 34, jy = -52;
-  px.part().ellipse(-8, -0.5, 24, 3, V.rubble, 1.6, { round: 0.8 });
-  px.part().capsule(-15, 0, 2.1, 0, -46, 1.6, V.woodD, 2); px.part().capsule(15, 0, 2.1, 0, -46, 1.6, V.woodD, 2.1);
-  px.part().line(-9, -20, 9, -20, V.wood, 2.2); px.part().line(-6, -30, 6, -30, V.wood, 2.2);
-  for (const [x, y] of [[-9, -20], [9, -20], [-6, -30], [6, -30], [0, -45]]) px.part().ellipse(x, y, 1.7, 1.7, I.rope ?? V.woodL, 2.4, { round: 0.9 });
-  px.part().capsule(-2, -44, 1.7, jx, jy, 1.3, V.wood, 3, { limb: false });
-  px.part().line(6, -24, 28, -50, V.woodL, 2.9); px.part().line(-1, -47, jx, jy - 1.5, I.canD, 3.1);
-  px.part().ellipse(jx, jy, 3, 3, I.steelD, 3.3, { round: 0.9 }); px.dot(jx, jy, I.brass, 3.4); px.part().line(jx, jy + 3, jx, jy + 5, I.steelD, 3.3);
-  px.part().line(jx, jy + 3, jx, by - 3, I.canB, 3.2);
-  px.part().ellipse(jx, by - 3.5, 1.7, 1.7, I.steelD, 3.4, { round: 0.9 }); px.part().line(jx - 2, by - 2, jx + 2, by - 2, I.steelD, 3.4);
-  px.part().rect(jx - 5, by - 1, 10, 7, I.ashL, 3.3, { n: F_FRONT }); px.part().rect(jx - 5, by - 1, 10, 2, I.ash, 3.35, { n: F_TOP }); px.toneLine(jx - 4, by + 3, jx + 4, by + 3, -1);
-  for (const x of [jx - 4.5, jx + 4.5]) px.part().line(jx, by - 3, x, by - 1, I.canB, 3.3);
-  px.part().line(-24, -1, -1, -46, I.canD, 2.5); px.part().capsule(-26, 0, 1.2, -25, -3, 1, V.woodD, 3);
-  px.part().line(jx - 1, jy, 0, -46, I.canB, 3.0); px.part().line(0, -46, -6, -9, I.canB, 3.0);
-  // the winch: a timber frame, the drum, a crank that turns
-  px.part().rect(-14, -10, 14, 10, V.wood, 2.6, { n: F_FRONT }); px.part().ellipse(-7, -7, 4, 3, V.woodL, 2.8, { round: 0.9 }); px.part().line(-11, -7, -3, -7, I.canB, 2.9);
-  const a = t * Math.PI * 4; px.part().line(-7, -7, -7 + Math.cos(a) * 4.5, -7 + Math.sin(a) * 3.5, I.steelD, 3.4); px.dot(-7 + Math.cos(a) * 4.5, -7 + Math.sin(a) * 3.5, V.woodL, 3.5);
-  tufts(px, -16, 16, 0.5, R, 1, 4, { every: 3 });
+const crane2raw = (t = 0, o = {}) => mm(`crane2|${Math.round(t * 24)}|${JSON.stringify(o)}`, () => mk(2.6, 100, 90, (px) => {
+  const R = rng(61), lift = 0.5 - 0.5 * Math.cos(t * Math.PI * 2), by = -22 - (o.high ?? 20) * lift, jx = 34, jy = -50, top = -46;
+  px.part().ellipse(0, -0.5, 14, 2.6, V.rubble, 1.6, { round: 0.8 });
+  // the winch at the mast's foot: a timber frame, a drum, a crank that turns
+  px.part().rect(-17, -10, 13, 10, V.wood, 2.6, { n: F_FRONT }); px.part().ellipse(-10.5, -7, 3.8, 3, V.woodL, 2.8, { round: 0.9 }); px.part().line(-14, -7, -7, -7, I.canB, 2.9);
+  const a = t * Math.PI * 4, cx = -10.5 + Math.cos(a) * 4.5, cy = -7 + Math.sin(a) * 3.5; px.part().line(-10.5, -7, cx, cy, I.steelD, 3.4); px.dot(cx, cy, V.woodL, 3.5);
+  // one upright mast, braced at the foot, three guy ropes to pegs
+  px.part().capsule(0, 0, 2.3, 0, top, 1.5, V.woodD, 2.2);
+  px.part().line(-5, -3, 0, -14, V.wood, 2.4); px.part().line(5, -3, 0, -14, V.wood, 2.4);
+  for (const y of [-12, -26, -38]) px.part().ellipse(0, y, 1.9, 1.3, V.woodL, 2.5, { round: 0.9 });
+  for (const [gx, gy] of [[-24, 1], [26, 3], [-4, 6]]) { px.part().line(0, top + 2, gx, gy, I.canD, 2.5); px.part().capsule(gx, gy + 1, 1, gx, gy - 2, 0.9, V.woodD, 3); }
+  // the jib: angled arm out over the face, stayed to the mast, a small pulley at its tip
+  px.part().capsule(-1, top + 2, 1.7, jx, jy, 1.2, V.wood, 3, { limb: false });
+  px.part().line(5, top + 18, 24, jy + 4, V.woodL, 2.9); px.part().line(0, top - 1, jx - 1, jy - 1.5, I.canD, 3.1);
+  px.part().ellipse(jx, jy + 1.2, 1.6, 1.6, I.steelD, 3.3, { round: 0.9 }); px.dot(jx, jy + 1.2, I.brass, 3.4);
+  // the lift rope: from the winch drum up the mast, along the jib, over the pulley, down to the hook and block
+  px.part().line(-10.5, -9, 0, top + 1, I.canB, 3.0); px.part().line(0, top + 1, jx, jy + 2.4, I.canB, 3.0);
+  px.part().line(jx, jy + 2.4, jx, by - 3, I.canB, 3.2);
+  px.part().rect(jx - 0.8, by - 3, 1.6, 1.6, I.steelD, 3.4); px.part().line(jx - 2, by - 1.4, jx + 2, by - 1.4, I.steelD, 3.4);
+  px.part().rect(jx - 4.5, by - 1, 9, 6.5, I.ashL, 3.3, { n: F_FRONT }); px.part().rect(jx - 4.5, by - 1, 9, 2, I.ash, 3.35, { n: F_TOP }); px.toneLine(jx - 3.5, by + 3, jx + 3.5, by + 3, -1);
+  for (const x of [jx - 4, jx + 4]) px.part().line(jx, by - 1.4, x, by - 0.5, I.canB, 3.3);
+  tufts(px, -8, 8, 0.5, R, 1, 4, { every: 3 });
 }, 4));
+// mirrored: the jib swings out to the WEST, over the cut face
+export const crane2 = (t = 0, o = {}) => mm(`crane2f|${Math.round(t * 24)}|${JSON.stringify(o)}`, () => {
+  const r = crane2raw(t, o), c = document.createElement("canvas"); c.width = r.cv.width; c.height = r.cv.height;
+  const x = c.getContext("2d"); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(r.cv, 0, 0);
+  return { cv: c, ox: c.width - r.ox, oy: r.oy };
+});
 export const spoil = (r = 14, o = {}) => mm(`spoil|${r}|${JSON.stringify(o)}`, () => mkp(2.0, r * 3 + 12, r * 1.4 + 14, (px) => {
   const R = rng(o.seed ?? 71), mt = o.m ?? I.ashD;
   for (let k = 0; k < r * 1.6; k++) { const a = R(), x = (a - 0.5) * r * 2.3, y = -Math.sqrt(Math.max(0, 1 - ((a - 0.5) * 2) ** 2)) * r * 0.6 * R(); px.part().ellipse(x, y - 1, 1.6 + R() * 2.6, 1.2 + R() * 1.6, R() > 0.5 ? I.ash : mt, 2 - y * 0.05, { round: 0.85 }); }
@@ -523,8 +532,12 @@ const pit = (S, lx, ly, rx, ry, o = {}) => S.onGround((c) => {
     if (d > 0.92 && hash(i, j) > 0.5) continue;
     if (o.water && d < 0.8) { const lit = j < -ry * 0.2; px1(c, x0 + i, y0 + j, lit ? (((i + j) & 3) === 0 ? "#9ab4c4" : "#6a8696") : hash(i, j) > 0.97 ? "#aac4d4" : "#587486"); continue; }
     const g = hash(i + 3, j), k = hash(i >> 1, j >> 1);
+    const dd = Math.hypot((i + rx * 0.08) / (rx * 0.62), (j - ry * 0.12) / (ry * 0.55));
+    if (dd < 1) { px1(c, x0 + i, y0 + j, dd > 0.92 ? "#5a5a64" : g > 0.9 ? "#7c7c86" : k > 0.7 ? "#6a6a74" : "#62626c"); continue; }
+    if (dd < 1.12 && j > 0) { px1(c, x0 + i, y0 + j, "#cacace"); continue; }
     px1(c, x0 + i, y0 + j, d > 0.82 ? "#8a8a90" : g > 0.9 ? "#c0c0c4" : k > 0.7 ? "#a4a4a8" : g < 0.1 ? "#80808a" : "#b0b0b4");
   }
+  if (!o.water) for (let n = 0; n < 9; n++) { const yy = y0 + Math.round(ry * 0.05) + n * 2, xx = x0 + Math.round(rx * 0.74) - n * 3; for (let w = 0; w < 9; w++) { px1(c, xx + w, yy, n % 2 ? "#8a8a92" : "#d0d0d4"); px1(c, xx + w, yy + 1, "#4e4e58"); } }
 });
 // the paving of a piece of road where it passes: just for the fort's gate (a worn threshold)
 export const OPTS = ["A", "B", "C"];
@@ -671,14 +684,14 @@ OPTIONS.camp.B = (S, f) => {   // B's camp, tents redone to fit, the commander's
 OPTIONS.camp.C = OPTIONS.camp.C;
 const quarryWork = (S, f, o) => {
   man(S, "smith", 50, 244, f, { ph: 0 }); man(S, "smith", 118, 246, f, { flip: true, ph: 6 });
-  man(S, "levy", 134, 240, f, { ph: 2 });   // the winch operator
+  man(S, "levy", 172, 236, f, { ph: 2, flip: true });   // the winch operator
   man(S, "guardN", 84, 266, f, { ph: 5 });
 };
 OPTIONS.hillsS.B = (S, f) => {
   const T = TT(f), t = f / FL;
   pit(S, 90, 244, 100, 22, { seed: 5 }); mudPatch(S, 110, 268, 100, 14, 4); mudPatch(S, 330, 264, 110, 22, 8); dirt(S, 220, 270, 160, 10, MUD, 9, 0.6);
   S.add(cutFace(140, 21, { seed: 5 }), 92, 206); S.add(cutFace(90, 13, { seed: 13 }), 72, 228);
-  S.add(crane2(t), 160, 234); S.add(spoil(18, { seed: 2 }), 30, 262); S.add(blocks(7, { seed: 4, tidy: false }), 100, 262); S.add(wagon({ seed: 8, bare: true }), 186, 274);
+  S.add(crane2(t), 150, 230); S.add(spoil(18, { seed: 2 }), 30, 262); S.add(blocks(7, { seed: 4, tidy: false }), 100, 262); S.add(wagon({ seed: 8, bare: true }), 186, 274);
   quarryWork(S, f);
   S.add(inn({ seed: 31, lit: true }), 330, 258); smokeAt(S, 335, 258 - 34 * 2.6 / 2 - 6, f, 70, { ph: 0.2, wind: 1.1, k: 1.1 });
   S.add(cutFace(60, 6, { seed: 21, m: V.mason }), 270, 276); S.add(lampPost(30), 248, 270); S.add(signboard(T), 396, 276); S.add(trough(), 300, 276); S.add(haystack(11, 3), 398, 258);
@@ -688,7 +701,7 @@ OPTIONS.hillsS.C = (S, f) => {
   const T = TT(f), t = f / FL;
   pit(S, 90, 244, 100, 22, { seed: 7 }); dirt(S, 200, 268, 250, 12, EARTH, 6, 0.8); dirt(S, 330, 262, 120, 22, EARTH, 7, 0.8);
   S.add(cutFace(140, 22, { seed: 8 }), 92, 206); S.add(cutFace(96, 14, { seed: 14 }), 70, 228);
-  S.add(crane2(t, { high: 26 }), 166, 234); S.add(crane2((t + 0.5) % 1, { high: 16 }), 30, 240); S.add(blocks(6, { seed: 7 }), 100, 266); S.add(palisade(110, { seed: 2 }), 104, 280);
+  S.add(crane2(t, { high: 26 }), 150, 230); S.add(crane2((t + 0.5) % 1, { high: 16 }), 60, 226); S.add(blocks(6, { seed: 7 }), 100, 266); S.add(palisade(110, { seed: 2 }), 104, 280);
   quarryWork(S, f); man(S, "levy", 22, 246, f, { ph: 4 });
   S.add(timberTower(36, { fire: true }), 292, 260); flameAt(S, 292, 260 - (36 + 9) * 2.3 / 2, f, 12, 1, 0.6);
   S.add(timberTower(36, { seed: 2, fire: true }), 392, 260); flameAt(S, 392, 260 - (36 + 9) * 2.3 / 2, f, 12, 3, 0.6);
