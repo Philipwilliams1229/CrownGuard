@@ -266,13 +266,13 @@ const BR = { WIDTH: 70, KINDS: {} };
 
 // which solid at (u, v, z)? returns 0 empty, else a material code: 1 masonry, 2 timber, 3 pier, 4 tower, 5 slab (road under a gate)
 function makeSolid(sp) {
-  const U = sp.U, Wd = sp.W, Hc = sp.Hc, k = sp.up ? 0.8 : 0.5;
+  const U = sp.U, Wd = sp.W, Hc = sp.Hc, k = sp.up ? 0.8 : 0.1;
   const zd = (u) => (Math.abs(u) >= U / 2 ? 0 : Hc * Math.cos((u / U) * Math.PI));
   const archAt = (u) => {                         // the vault's roof height at u (null outside every arch)
-    for (const a of sp.arches) { const f = (u - a.c) / a.ua; if (Math.abs(f) < 1) { const r = Math.min(a.Ha * Math.sqrt(1 - f * f), zd(u) - 3.0); return r > 0.2 ? r : null; } }
+    for (const a of sp.arches) { const f = (u - a.c) / a.ua; if (Math.abs(f) < 1) { const r = Math.min(a.Ha * Math.sqrt(1 - f * f), zd(u) - 2.4); return r > 0.2 ? r : null; } }
     return null;
   };
-  const ruinAt = (u) => (sp.ruin && Math.abs(u - sp.ruin.c) < sp.ruin.ua);
+  const ruinAt = (u) => (sp.ruin && Math.abs(u - sp.ruin.c) < sp.ruin.ua + 3.2);
   const zt = sp.ruin ? sp.ruin.zt : 0;
   const solid = (u, v, z) => {
     if (z <= 0.05) return 0;
@@ -300,11 +300,18 @@ function makeSolid(sp) {
     // the timber patch: a lower deck on trestles where the arch fell
     if (ruinAt(u)) {
       const ru = sp.ruin;
-      if (av <= Wd / 2 && z > zt - 1.1 && z <= zt) return 2;
-      // trestle legs (posts) at the bays' ends and the middle, raked a little
-      for (const pu of [ru.c - ru.ua * 0.6, ru.c, ru.c + ru.ua * 0.6]) for (const pv of [-Wd / 2 + 2.5, -Wd * 0.18, Wd * 0.18, Wd / 2 - 2.5]) {
-        const lean = (z / Math.max(1, zt)) * (pv > 0 ? 0.8 : -0.8);
-        if (z <= zt && Math.abs(u - pu) < 0.75 && Math.abs(v - (pv + lean)) < 0.8) return 2;
+      // the broken stone ends: a ragged stub of masonry steps up from the planks, jagged across the road
+      const dua = Math.abs(u - ru.c) - ru.ua;
+      if (dua > 0 && av <= Wd / 2 && dua > 3.2 * hs(Math.floor(v / 2.2), 7, 9) && z <= top - 0.6 - hs(Math.floor(v / 2.2), 8, 9) * 1.5 && z > 0.3) return 1;
+      if (av <= Wd / 2 + 0.6 && z > zt - 1.9 && z <= zt) return 2;
+      for (const pu of [ru.c - ru.ua * 0.78, ru.c, ru.c + ru.ua * 0.78]) if (av > Wd / 2 + 0.6 && av <= Wd / 2 + 3.9 && Math.abs(u - pu) < 1.8 && z > zt - 1.9 && z <= zt - 0.8) return 2;   // cap-beam stubs reaching out to the bents           // the plank deck and its cap beams, a thick fascia
+      // two side bents just outside the deck's edge: three raked posts each, an X of braces, a waler; wet feet
+      const bv = Wd / 2 + 2.8, sg = v > 0 ? 1 : -1, dv = Math.abs(v - sg * bv);
+      if (dv < 1.3 && z <= zt - 1.0) {
+        const pus = [ru.c - ru.ua * 0.78, ru.c, ru.c + ru.ua * 0.78];
+        for (const pu of pus) if (Math.abs(u - (pu + (pu < ru.c ? -1 : pu > ru.c ? 1 : 0) * 0.12 * (zt - z))) < 1.2) return 2;
+        for (let i = 0; i < 2; i++) { const a0 = pus[i], a1 = pus[i + 1], t = z / zt, ul = (i === 0 ? a0 + (a1 - a0) * t : a1 - (a1 - a0) * t); if (Math.abs(u - ul) < 0.8) return 2; }
+        if (Math.abs(z - zt * 0.45) < 0.7 && u > pus[0] - 1.2 && u < pus[2] + 1.2) return 2;
       }
       // a knee brace between the outer legs under the deck, and the rail posts and rail
       if (av > Wd / 2 - 1.4 && av <= Wd / 2 && z > zt && z <= zt + 2.6 && (Math.abs(((u - ru.c) % 5.5 + 5.5) % 5.5) < 0.9 || z > zt + 2.0)) return 2;
@@ -316,7 +323,6 @@ function makeSolid(sp) {
     const hw = Wd / 2 + k * Math.max(0, top - z);
     if (av > hw) {
       // cutwaters: the pier noses that stand out in the water before and after the piers
-      if (sp.piers && z <= sp.pierH) for (const pu of sp.piers) { const e = av - hw; if (e < 5.5 && Math.abs(u - pu) < 2.8 * (1 - e / 5.8)) return 3; }
       return 0;
     }
     // the parapet: a wall along both edges, 2.2 high, set back 0.5 so its coping reads
@@ -345,7 +351,7 @@ function shadeHit(sp, S, hit, HR, front) {
   if (mat === 2) {                                   // weathered timber (a patch is paler than the stone's age)
     const grain = vn(u * 1.1, v * 1.1, 13);
     const WD = pal("#2a1c14", "#4a3220", "#6a4a2c", "#8a6a3e", "#a88854", "#c8a870");
-    c = WD[clamp(Math.round(tone + (grain - 0.5) * 1.5 - 0.4), 1, 5)];
+    c = WD[clamp(Math.round(tone + (grain - 0.5) * 1.5 - 0.4 - (Math.abs(v) > sp.W / 2 + 1.8 ? 1.6 : 0) - (z < 1.2 ? 1.2 : 0)), 0, 5)];
     if (face === "top" && Math.floor((sp.up ? v : u) * 2 / 5) % 2 === 0) c = lerp(c, WD[1], 0.35);   // plank joints
     return c;
   }
@@ -400,7 +406,7 @@ function bakeSpan(sp, layer) {
     let hit = null, passedVoid = false;
     for (let z = top; z >= 0; z -= 0.25) {
       const y = Y + z, [u, v] = local(X, y), m = solid(u, v, z);
-      if (!m) { const ar = archAt(u); if (z < top - 1 && ar != null && z < ar && Math.abs(v) < sp.W / 2 + 7) passedVoid = true; continue; }
+      if (!m) { const ar = archAt(u); if (z < top - 1 && ar != null && z < ar && Math.abs(v) < sp.W / 2 + 0.5) passedVoid = true; continue; }
       hit = { X, Y: y, z, u, v, mat: m }; break;
     }
     let col = null, alpha = 255;
@@ -555,13 +561,13 @@ function planSpans(env, kinds, wideK) {
   T.BRIDGES.forEach((b, i) => {
     const up = Math.abs(Math.sin(b.a)) > 0.7, k = kinds[i] || "plain";
     const pr = probe(b.x, b.y, o), hw = pr.B ? pr.hw : 17;
-    const clear = hw * 2, n = clear > 48 ? 3 : 1, ua = n === 1 ? hw + 3 : (clear / 3) / 2 + 2;
-    const U = Math.max(b.d1 - b.d0, n === 1 ? 2 * ua + 22 : n * 2 * ua + (n - 1) * 5 + 22);
+    const clear = hw * 2, n = clear > 48 ? 3 : 1, PW = 3.2, ua = n === 1 ? hw + 3 : (clear - 2 * PW) / 3 / 2 + 3.2;
+    const U = Math.max(b.d1 - b.d0, n === 1 ? 2 * ua + 22 : n * 2 * ua + (n - 1) * PW + 18);
     const Hc = n === 1 ? 10 : 11.5, Ha = Hc - 3.6;
     const arches = [], piers = [];
-    for (let a = 0; a < n; a++) { const c = (a - (n - 1) / 2) * (2 * ua + 5); arches.push({ c, ua, Ha: n === 1 ? Ha : Ha - (a === 1 ? 0 : 0.8) }); }
-    for (let a = 0; a < n - 1; a++) piers.push((a - (n - 2) / 2) * (2 * ua + 5));
-    const sp = { wings: !!pr.B && Math.abs(pr.ux * Math.cos(b.a) + pr.uy * Math.sin(b.a)) > 0.25, cx: b.x, cy: b.y, up, U, W: 60, Hc, arches, piers: n > 1 ? piers : null, pierH: 3.4, kind: k, hw, warm: false, top: Hc + 6 };
+    for (let a = 0; a < n; a++) { const c = (a - (n - 1) / 2) * (2 * ua + PW); arches.push({ c, ua, Ha: n === 1 ? Ha : Ha + 0.6 }); }
+    for (let a = 0; a < n - 1; a++) piers.push((a - (n - 2) / 2) * (2 * ua + PW));
+    const sp = { wings: !!pr.B && Math.abs(pr.ux * Math.cos(b.a) + pr.uy * Math.sin(b.a)) > 0.25, cx: b.x, cy: b.y, up, U, W: 60, Hc, arches, piers: null, feet: piers, pierH: 3.4, kind: k, hw, warm: false, top: Hc + 6 };
     if (k === "ruin") { const m = arches[Math.floor(n / 2)]; sp.ruin = { c: m.c, ua: Math.min(m.ua - 3, 15), zt: Hc - 3.2 }; }
     if (k === "fort") { sp.tower = up ? { c: -(U / 2 + 9), du: 17, dv: 54, h: 26, gw: 26, gh: 15 } : { c: U / 2 + 11, du: 22, dv: 44, h: 18, gw: 28, gh: 12 }; sp.top = 26 + 8; }
     out.push(sp);
@@ -618,12 +624,17 @@ export async function ironWater(opt, env) {
   HFACE.quay = opt === "A" ? 22 : 14; HFACE.cut = opt === "B" ? 34 : 14;
   ST.wall = opt === "A" ? "slate" : "warm"; ST.lw0 = opt === "C" ? 5 : opt === "B" ? 18 : 13; ST.lw1 = opt === "C" ? 8 : opt === "B" ? 18 : 13;
   // the bridges
-  const defKinds = { A: { 0: "plain", 1: "plain", 2: "plain" }, B: { 0: "plain", 1: "fort", 2: "plain" }, C: { 0: "ruin", 1: "plain", 2: "plain" } }[opt];
+  const defKinds = { A: { 0: "plain", 1: "plain", 2: "plain" }, B: { 0: "plain", 1: "plain", 2: "plain" }, C: { 0: "ruin", 1: "plain", 2: "plain" } }[opt];
   const kinds = { ...defKinds }; const bk = q.get("bk"); if (bk) for (const p of bk.split(",")) { const [i, k] = p.split(":"); kinds[+i] = { plain: "plain", fort: "fort", ruin: "ruin" }[k]; }
   STATE.sp = planSpans(env, kinds);
   const SPR = new Map(); let lastDay = null;
   const sprite = (i, layer) => { const key = `${i}${layer}${DAY.id}`; if (!SPR.has(key)) SPR.set(key, bakeSpan(STATE.sp[i], layer)); return SPR.get(key); };
-  globalThis.__OVI1_PIERS = () => STATE.sp.flatMap((sp) => (sp.piers || []).flatMap((pu) => [1, -1].map((sgn) => ({ x: sp.up ? sp.cx + sgn * (sp.W / 2 + 3) : sp.cx + pu, y: sp.up ? sp.cy + pu : sp.cy + sgn * (sp.W / 2 + 3), r: 2.2 }))));
+  globalThis.__OVI1_PIERS = () => STATE.sp.flatMap((sp) => {
+    const out = [];
+    if (sp.ruin) for (const sg of [-1, 1]) for (const k of [-0.78, 0, 0.78]) { const u = sp.ruin.c + k * sp.ruin.ua, v = sg * (sp.W / 2 + 2.6); out.push({ x: sp.up ? sp.cx + v : sp.cx + u, y: sp.up ? sp.cy + u : sp.cy + v, r: 1.3 }); }
+    for (const pu of sp.feet || []) for (const sgn of [1, -1]) out.push({ x: sp.up ? sp.cx + sgn * (sp.W / 2) : sp.cx + pu, y: sp.up ? sp.cy + pu : sp.cy + sgn * (sp.W / 2), r: 1.6 });
+    return out;
+  });
   OV.register("bakeWater", bakeIron);
   OV.register("waterLive", (ctx, g) => STATE.live.drawLive(ctx, g));
   OV.register("bridgesBack", (ctx, g) => { STATE.sp.forEach((sp, i) => { const s = sprite(i, "back"); ctx.drawImage(s.cv, s.x0, s.y0, s.w, s.h); }); });

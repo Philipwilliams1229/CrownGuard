@@ -7,9 +7,12 @@
 import { Pix, mat, flat, toCanvas } from "../src/render/pix/pix.js";
 import { DAY } from "../src/data/sun.js";
 import { nearestOnPath } from "../src/engine/path.js";
+import { torchSprite } from "../src/render/torchflame.js";
 import { bakeFrame } from "../src/render/pix/bake.js";
 import * as garrisonM from "../src/render/pix/fig-garrison.js";
 import * as smithM from "../src/render/pix/fig-smith.js";
+import * as engineerM from "../src/render/pix/fig-engineer.js";
+import * as builderM from "../src/render/pix/fig-builder.js";
 import * as levyM from "../src/render/pix/fig-levy.js";
 import { lampPost, sprite, spriteL, rockMass, bottoms, silhouette, rng, hash, lerp, M, V, tufts, collar, worn, haystack, woodpile } from "../src/render/overhaul/decor-kit.js";
 
@@ -365,9 +368,6 @@ export const cutFace = (len = 60, hgt = 14, o = {}) => mm(`cut|${len}|${hgt}|${J
 const crane2raw = (t = 0, o = {}) => mm(`crane2|${Math.round(t * 24)}|${JSON.stringify(o)}`, () => mk(2.6, 100, 90, (px) => {
   const R = rng(61), lift = 0.5 - 0.5 * Math.cos(t * Math.PI * 2), by = -22 - (o.high ?? 20) * lift, jx = 34, jy = -50, top = -46;
   px.part().ellipse(0, -0.5, 14, 2.6, V.rubble, 1.6, { round: 0.8 });
-  // the winch at the mast's foot: a timber frame, a drum, a crank that turns
-  px.part().rect(-17, -10, 13, 10, V.wood, 2.6, { n: F_FRONT }); px.part().ellipse(-10.5, -7, 3.8, 3, V.woodL, 2.8, { round: 0.9 }); px.part().line(-14, -7, -7, -7, I.canB, 2.9);
-  const a = t * Math.PI * 4, cx = -10.5 + Math.cos(a) * 4.5, cy = -7 + Math.sin(a) * 3.5; px.part().line(-10.5, -7, cx, cy, I.steelD, 3.4); px.dot(cx, cy, V.woodL, 3.5);
   // one upright mast, braced at the foot, three guy ropes to pegs
   px.part().capsule(0, 0, 2.3, 0, top, 1.5, V.woodD, 2.2);
   px.part().line(-5, -3, 0, -14, V.wood, 2.4); px.part().line(5, -3, 0, -14, V.wood, 2.4);
@@ -378,7 +378,7 @@ const crane2raw = (t = 0, o = {}) => mm(`crane2|${Math.round(t * 24)}|${JSON.str
   px.part().line(5, top + 18, 24, jy + 4, V.woodL, 2.9); px.part().line(0, top - 1, jx - 1, jy - 1.5, I.canD, 3.1);
   px.part().ellipse(jx, jy + 1.2, 1.6, 1.6, I.steelD, 3.3, { round: 0.9 }); px.dot(jx, jy + 1.2, I.brass, 3.4);
   // the lift rope: from the winch drum up the mast, along the jib, over the pulley, down to the hook and block
-  px.part().line(-10.5, -9, 0, top + 1, I.canB, 3.0); px.part().line(0, top + 1, jx, jy + 2.4, I.canB, 3.0);
+  px.part().line(-10.5, -7, 0, top + 1, I.canB, 3.0); px.part().line(0, top + 1, jx, jy + 2.4, I.canB, 3.0);
   px.part().line(jx, jy + 2.4, jx, by - 3, I.canB, 3.2);
   px.part().rect(jx - 0.8, by - 3, 1.6, 1.6, I.steelD, 3.4); px.part().line(jx - 2, by - 1.4, jx + 2, by - 1.4, I.steelD, 3.4);
   px.part().rect(jx - 4.5, by - 1, 9, 6.5, I.ashL, 3.3, { n: F_FRONT }); px.part().rect(jx - 4.5, by - 1, 9, 2, I.ash, 3.35, { n: F_TOP }); px.toneLine(jx - 3.5, by + 3, jx + 3.5, by + 3, -1);
@@ -438,13 +438,14 @@ export const gateway = (o = {}) => mm(`gw|${JSON.stringify(o)}`, () => mk(2.3, 5
   tufts(px, -12, 12, 0.5, rng(4), 1, 3, { every: 3 });
 }, 3));
 // idle people: the game's own pix figures through the bake (soldiers, a smith)
-const FIGS = { guardAtk: { fig: { ...garrisonM, NAME: "ovi-garrison" }, clip: "attack", n: 12, variant: "squire" }, guardAtkN: { fig: { ...garrisonM, NAME: "ovi-garrison" }, clip: "attack", n: 12, variant: "knight" }, guard: { fig: { ...garrisonM, NAME: "ovi-garrison" }, clip: "idle", n: 8, variant: "squire" }, guardN: { fig: { ...garrisonM, NAME: "ovi-garrison" }, clip: "idle", n: 8, variant: "knight" }, smith: { fig: { ...smithM, NAME: "ovi-smith" }, clip: "hammer", n: 12 }, levy: { fig: { ...levyM, NAME: "ovi-levy" }, clip: "idle", n: 8 } };
+const FIGS = { hod: { fig: { ...builderM, NAME: "ovi-builder" }, clip: "stand", n: 1, variant: "hod" }, mason: { fig: { ...builderM, NAME: "ovi-builder" }, clip: "stand", n: 1, variant: "mason" }, smithIdle: { fig: { ...smithM, NAME: "ovi-smith" }, clip: "idle", n: 8 }, guardAtk: { fig: { ...garrisonM, NAME: "ovi-garrison" }, clip: "attack", n: 12, variant: "squire" }, guardAtkN: { fig: { ...garrisonM, NAME: "ovi-garrison" }, clip: "attack", n: 12, variant: "knight" }, guard: { fig: { ...garrisonM, NAME: "ovi-garrison" }, clip: "idle", n: 8, variant: "squire" }, guardN: { fig: { ...garrisonM, NAME: "ovi-garrison" }, clip: "idle", n: 8, variant: "knight" }, smith: { fig: { ...smithM, NAME: "ovi-smith" }, clip: "hammer", n: 12 }, levy: { fig: { ...levyM, NAME: "ovi-levy" }, clip: "idle", n: 8 } };
 const man = (S, kind, lx, ly, f, o = {}) => {
   const F = FIGS[kind], i = (Math.floor(((f + (o.ph ?? 0)) / FL) * F.n)) % F.n;
-  S.add(bakeFrame(F.fig, F.clip, i, { flip: !!o.flip, variant: F.variant }), lx, ly, { ground: false });
+  S.add(baked(F.fig, F.clip, i, !!o.flip, F.variant), lx, ly, { ground: false });
 };
 
 // ---- the scene list ---------------------------------------------------------------------------------------------
+const DUMMY = { cv: document.createElement("canvas"), ox: 0, oy: 0, flame: true };
 class Scene {
   constructor(ctx, crop, off = 0) { this.ctx = ctx; this.crop = crop; this.off = off; this.items = []; this.ground = []; this.glows = []; this.cw = ctx.canvas.width; this.ch = ctx.canvas.height; }
   P(lx, ly) { return [Math.round((this.crop[0] + lx) * 2), Math.round((this.crop[1] + ly + this.off) * 2)]; }
@@ -456,6 +457,7 @@ class Scene {
     for (const [ax, ay, r, col] of spr.lamps ?? []) this.glows.push([x + ax, y + ay, r, col, o.glow ?? 1]);
     return this;
   }
+  addDraw(fn, lx, ly, dy = 0) { const [x, y] = this.P(lx, ly); this.items.push({ spr: DUMMY, x, y, shade: 0, sort: y + dy, alpha: 1, contact: 0, ground: false, draw: fn }); return this; }
   glow(lx, ly, r, col = "#ff9a3a", k = 1) { const [x, y] = this.P(lx, ly); this.glows.push([x, y, r, col, k]); }
   onGround(fn) { this.ground.push(fn); }
   render() {
@@ -483,7 +485,7 @@ class Scene {
     }
     ctx.globalAlpha = Math.min(0.62, a * 1.55); ctx.drawImage(sh, 0, 0); ctx.globalAlpha = 1;
     this.items.sort((p, q) => p.sort - q.sort);
-    for (const it of this.items) { ctx.globalAlpha = it.alpha; ctx.drawImage(it.spr.cv, it.x - it.spr.ox, it.y - it.spr.oy); }
+    for (const it of this.items) { ctx.globalAlpha = it.alpha; if (it.draw) it.draw(ctx, it.x, it.y); else ctx.drawImage(it.spr.cv, it.x - it.spr.ox, it.y - it.spr.oy); }
     ctx.globalAlpha = 1;
     // lit windows (lamp yellow) and a warm bloom over each flame, brighter at the low sun
     const wk = MODE === "noon" ? 0.5 : 0.95;
@@ -555,7 +557,11 @@ export const KEEP = /tree|pine|spruce|scots|thorn|larch|forest|wood/;
 
 // the camp, three ways (f = frame 0..F-1, F = loop length)
 const FL = 24, TT = (f) => (f / FL) * Math.PI * 2;
-const flameAt = (S, lx, ly, f, size, ph = 0, lean = 1) => { const spr = flameSpr(Math.round(((f + ph) % FL) / 4) * 1.3 + ph, size, lean); S.add(spr, lx, ly, { shade: 0, ground: false, dy: 900 }); };
+const flameAt = (S, lx, ly, f, size, ph = 0, lean = 1) => {   // the game's own torch flame (torchflame.js): tongues lick and flicker
+  const step = Math.floor(((f + ph * 3) % FL) / 2), h = Math.max(6, Math.round(size * 1.7)), w = Math.max(4, Math.round(size * 0.85));
+  const t = torchSprite(w, h, step, Math.round(ph + size));
+  S.add({ cv: t.cv, ox: t.ox, oy: t.oy, flame: true }, lx, ly, { shade: 0, ground: false, dy: 900 });
+};
 const smokeAt = (S, lx, ly, f, h, o = {}) => { const spr = smokeSpr(((f / FL) + (o.ph ?? 0)) % 1, h, o.wind ?? 1, o); S.add(spr, lx, ly, { shade: 0, ground: false, alpha: o.alpha ?? 0.8, dy: 900 }); };
 const barrelsPair = () => crates({ seed: 14, sacks: false });
 const BT = (h) => ((h + 11) * 3.3) / 2;   // board units from a beacon drum's foot to its fire cage
@@ -706,6 +712,130 @@ OPTIONS.hillsS.C = (S, f) => {
   S.add(timberTower(36, { fire: true }), 292, 260); flameAt(S, 292, 260 - (36 + 9) * 2.3 / 2, f, 12, 1, 0.6);
   S.add(timberTower(36, { seed: 2, fire: true }), 392, 260); flameAt(S, 392, 260 - (36 + 9) * 2.3 / 2, f, 12, 3, 0.6);
   S.add(gateway({ t: T }), 342, 272); S.add(palisade(40, { seed: 3 }), 318, 268); man(S, "guard", 318, 276, f, { ph: 2 });
+};
+
+
+// ---- ROUND 3: workers, not drill; the game's flames; an operator whose hands stay on the crank -------------------------
+const baked = (fig, clip, i, flip, variant) => {   // baked facing right, mirrored here about the feet (as drawCrewPix does)
+  const r = bakeFrame(fig, clip, i, { variant }); if (!flip) return r;
+  if (!r._f) { const c = document.createElement("canvas"); c.width = r.cv.width; c.height = r.cv.height; const x = c.getContext("2d"); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(r.cv, 0, 0); r._f = { cv: c, ox: c.width - r.ox, oy: r.oy, marks: r.marks }; }
+  return r._f;
+};
+const ENG = { ...engineerM, NAME: "ovi-engineer" };
+const pxr = (c, x, y, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), 1, 1); };
+const discAt = (c, cx, cy, r, fn) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j); if (d <= r) pxr(c, cx + i, cy + j, fn(i, j, d)); } };
+const lineAt = (c, x0, y0, x1, y1, col) => { const n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let k = 0; k <= n; k++) pxr(c, x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, col); };
+const hubKind = {
+  grind: (c, hx, hy, y, i, f) => {   // a grindstone on a post frame; sparks fly where the blade meets it
+    for (const dx of [-11, 11]) { c.fillStyle = "#46301e"; c.fillRect(hx + dx - 1, hy, 2, y - hy); c.fillStyle = "#6a4a2e"; c.fillRect(hx + dx - 1, hy, 1, y - hy); }
+    c.fillStyle = "#46301e"; c.fillRect(hx - 14, y - 1, 28, 2);
+    discAt(c, hx, hy, 12, (a, b, d) => d > 11 ? "#5e6068" : (a + b < -4 ? "#c0c0c8" : d < 2 ? "#44454e" : (a + b > 4 ? "#7e7e88" : "#a4a4ae")));
+    const th = (i / 8) * Math.PI * 2; lineAt(c, hx + Math.cos(th) * 2, hy + Math.sin(th) * 2, hx + Math.cos(th) * 11, hy + Math.sin(th) * 11, "#6a6a74");
+  },
+  winch: (c, hx, hy, y, i) => {
+    c.fillStyle = "#46301e"; c.fillRect(hx - 9, hy - 3, 2, y - hy + 3); c.fillRect(hx + 7, hy - 3, 2, y - hy + 3); c.fillStyle = "#6a4a2e"; c.fillRect(hx - 9, hy - 3, 1, y - hy + 3);
+    discAt(c, hx, hy, 7, (a, b, d) => d > 6 ? "#46301e" : d < 1.5 ? "#241a26" : (a + b < 0 ? "#c49c64" : "#8a6440")); for (let k = -5; k <= 5; k += 2) pxr(c, hx + k, hy + (k % 4 ? 5 : 4), "#b8a070");
+    const th = (i / 8) * Math.PI * 2; lineAt(c, hx + Math.cos(th) * 1, hy + Math.sin(th) * 1, hx + Math.cos(th) * 6, hy + Math.sin(th) * 6, "#46301e");
+    c.fillStyle = "#b8a070"; c.fillRect(hx - 5, hy + 3, 10, 1);
+  },
+};
+// the engineer's own `winch` clip (the catapult's windlass; the Bladewheel's wheelwright is the same figure): eight frames a turn, the
+// fist on the handle every frame (the frame's `grip` mark), the crank arm drawn from the hub to it
+const crankMan = (S, kind, lx, ly, f, o = {}) => {
+  const dir = o.flip ? -1 : 1, i = f % 8, [x, y] = S.P(lx, ly);
+  const rec = baked(ENG, "winch", i, !!o.flip, o.variant ?? "engineer");
+  const hx = x + 8 * dir, hy = y - 28, m = rec.marks && rec.marks.grip, gx = m ? x + dir * m[0] : hx, gy = m ? y + m[1] : hy;
+  S.addDraw((c) => hubKind[kind](c, hx, hy, y, i, f), lx, ly, -2);
+  S.add(rec, lx, ly, { ground: false });
+  S.addDraw((c) => {
+    lineAt(c, hx, hy, gx, gy, "#241a26"); lineAt(c, hx, hy - 1, gx, gy - 1, "#d8c8a0"); c.fillStyle = "#241a26"; c.fillRect(gx - 2, gy - 2, 4, 4); c.fillStyle = "#c8ccd4"; c.fillRect(gx - 1, gy - 1, 2, 2);
+    if (kind === "grind") for (let k = 0; k < 5; k++) { const a = hash(f * 7 + k, 3), b = hash(f * 3 + k, 9); pxr(c, hx + dir * (9 + a * 7), hy + 7 + b * 4 - a * 2, k % 2 ? "#ffe27a" : "#ffb030"); }
+  }, lx, ly, 2);
+};
+const work = (S, kind, lx, ly, f, o = {}) => {   // a figure on a clip, frame from the loop
+  const F = FIGS[kind], i = Math.floor(((f + (o.ph ?? 0)) / FL) * F.n * (o.turns ?? 1)) % F.n;
+  S.add(baked(F.fig, F.clip, i, !!o.flip, F.variant), lx, ly, { ground: false });
+};
+// the carrier: a levy walking to and fro with a sack on his shoulder
+const carrier = (S, x0, x1, ly, f) => {
+  const u = f < 12 ? f / 12 : 2 - f / 12, flip = f >= 12, lx = x0 + (x1 - x0) * u, F = FIGS.levy, i = f % 8, [x, y] = S.P(lx, ly), dir = flip ? 1 : -1;
+  S.add(baked(F.fig, "walk", i, flip, F.variant), lx, ly, { ground: false });
+  S.addDraw((c) => { const by = y - 34 + (i % 4 === 1 || i % 4 === 3 ? 1 : 0), bx = x + dir * 2; discAt(c, bx, by, 4, (a, b, d) => d > 3.2 ? "#6a4e30" : (a + b < 0 ? "#d6bc84" : "#b89a62")); pxr(c, bx, by - 4, "#46301e"); pxr(c, bx + 1, by - 4, "#46301e"); }, lx, ly, 3);
+};
+const shieldTrestle = () => mm("shtr", () => mkp(1.9, 40, 34, (px) => {
+  for (const x of [-9, 9]) px.part().capsule(x, 0, 1.2, x * 0.6, -10, 1, V.woodD, 2);
+  px.part().rect(-11, -11, 22, 2, V.wood, 2.2, { n: F_FRONT });
+  px.part().ellipse(-3, -17, 8, 7, I.oxD, 2.5, { round: 0.9 }); px.part().ellipse(-3, -17, 6.4, 5.6, I.ox, 2.6, { round: 0.9 }); px.part().ellipse(-3, -17, 2, 2, I.brass, 2.7, { round: 0.9 });
+  px.part().ellipse(9, -13, 4, 3.4, V.woodL, 2.5, { round: 0.9 });
+}, 3));
+const fletchBench = () => mm("flb", () => mkp(1.9, 40, 34, (px) => {
+  for (const x of [-9, 9]) px.part().capsule(x, 0, 1.2, x, -9, 1, V.woodD, 2);
+  px.part().rect(-12, -11, 24, 2.4, V.wood, 2.2, { n: F_FRONT });
+  for (let k = 0; k < 6; k++) px.part().line(-9 + k * 1.2, -12, -5 + k * 1.4, -22, V.woodL, 2.4 + k * 0.01);
+  px.part().poly([[3, -12], [10, -12], [10, -14.5], [3, -14.5]], I.canB, 2.5);
+  for (let k = 0; k < 3; k++) px.dot(5 + k * 2, -13.3, I.ox, 2.6);
+}, 3));
+
+OPTIONS.camp.B = (S, f) => {   // B's camp, now a working camp: grindstone, shieldwright, fletcher, cook, a carrier, the smith
+  const T = TT(f);
+  mudPatch(S, 130, 246, 150, 44, 2); mudPatch(S, 330, 254, 110, 32, 6); dirt(S, 220, 250, 220, 20, MUD, 3, 0.7);
+  const cs = [I.can, I.canB, I.can, I.canB, I.can];
+  [[30, 214], [90, 236], [142, 212], [34, 264], [102, 272]].forEach(([x, y], i) => S.add(tent(i % 2 ? 22 : 25, 19 + (i % 3), { seed: 5 + i, c1: cs[i], c2: I.ox, patches: i % 3 === 0 ? 2 : 0, lit: i === 2, t: T + i, sideC: cs[i] === I.can ? I.canD : I.canB }), x, y));
+  S.add(cauldron({ seed: 1 }), 192, 268); flameAt(S, 192, 265, f, 11, 0); smokeAt(S, 192, 262, f, 70, { ph: 0, wind: 1.1, k: 1.2 });
+  work(S, "smithIdle", 170, 272, f, { ph: 0 });   // the cook
+  S.add(washLine(T), 204, 238); S.add(wagon({ seed: 7 }), 252, 280);
+  work(S, "hod", 226, 268, f, {}); 
+  S.add(fletchBench(), 262, 247); work(S, "smithIdle", 246, 249, f, { ph: 2 });
+  S.add(shieldTrestle(), 306, 236); work(S, "smith", 296, 235, f, { turns: 1 });
+  S.add(rack({ seed: 3 }), 342, 232);
+  S.add(standard(T, { h: 34, amp: 2, seed: 9 }), 352, 218);
+  crankMan(S, "grind", 318, 266, f, { variant: "engineer" });
+  S.add(forge({ seed: 3 }), 372, 270); flameAt(S, 372, 262, f, 7, 2, 0); smokeAt(S, 372 - 9, 270 - 42, f, 66, { ph: 0.3, wind: 0.9, dark: 1, k: 1.1 }); work(S, "smith", 392, 274, f, { flip: true, ph: 6 });
+  S.add(pavilion(40, 40, { t: T }), 398, 224); S.add(crates({ seed: 6 }), 232, 226);
+};
+{
+  const old = OPTIONS.camp.C;
+  OPTIONS.camp.C = (S, f) => {
+    const T = TT(f);
+    dirt(S, 210, 244, 400, 44, EARTH, 2, 1.0);
+    S.add(palisade(220, { seed: 3 }), 108, 200); S.add(palisade(130, { seed: 4 }), 330, 200);
+    S.add(timberTower(36, { fire: true }), 236, 210); flameAt(S, 236, 210 - (36 + 9) * 2.3 / 2, f, 14, 2, 0.6); smokeAt(S, 236, 210 - 54, f, 70, { ph: 0.1, wind: 1.2, k: 1.1 });
+    S.add(timberTower(36, { seed: 5 }), 28, 214); S.add(timberTower(36, { seed: 6, fire: true }), 410, 214); flameAt(S, 410, 214 - (36 + 9) * 2.3 / 2, f, 14, 4, 0.6);
+    for (const [x, y, i] of [[60, 234, 0], [124, 246, 1], [188, 232, 2], [352, 236, 3]]) S.add(tent(22, 18, { seed: 5 + i, c1: i % 2 ? I.canB : I.can, patches: i % 2, t: T + i, lit: i === 1 }), x, y);
+    S.add(cauldron({ seed: 4 }), 252, 262); flameAt(S, 252, 259, f, 10, 0); smokeAt(S, 252, 256, f, 60, { ph: 0.3, wind: 1.1, k: 1.1 });
+    work(S, "smithIdle", 230, 268, f, { ph: 1 });
+    S.add(shieldTrestle(), 92, 268); work(S, "smith", 82, 267, f, {});
+    crankMan(S, "grind", 304, 264, f, { variant: "engineer" });
+    work(S, "hod", 340, 270, f, { flip: true });
+    S.add(fletchBench(), 160, 270); work(S, "smithIdle", 144, 272, f, { ph: 4 });
+    S.add(gateway({ t: T }), 236, 270); S.add(palisade(100, { seed: 7 }), 96, 280); S.add(palisade(100, { seed: 8 }), 380, 280);
+    S.add(standard(T, { h: 36, amp: 2 }), 190, 266); S.add(crates({ seed: 5 }), 330, 252);
+  };
+}
+const quarryWork3 = (S, f, o = {}) => {
+  work(S, "smith", 50, 244, f, { ph: 0 }); work(S, "smith", 118, 246, f, { flip: true, ph: 6 });
+  crankMan(S, "winch", 167.7, 235, f, { flip: true });   // the winch operator: hub meets the crane's rope
+  work(S, "levy", 84, 266, f, { ph: 5 });
+};
+OPTIONS.hillsS.B = (S, f) => {
+  const T = TT(f), t = f / FL;
+  pit(S, 90, 244, 100, 22, { seed: 5 }); mudPatch(S, 110, 268, 100, 14, 4); mudPatch(S, 330, 264, 110, 22, 8); dirt(S, 220, 270, 160, 10, MUD, 9, 0.6);
+  S.add(cutFace(140, 21, { seed: 5 }), 92, 206); S.add(cutFace(90, 13, { seed: 13 }), 72, 228);
+  S.add(crane2(t), 150, 230); S.add(spoil(18, { seed: 2 }), 30, 262); S.add(blocks(7, { seed: 4, tidy: false }), 100, 262); S.add(wagon({ seed: 8, bare: true }), 186, 276);
+  quarryWork3(S, f);
+  S.add(inn({ seed: 31, lit: true }), 330, 258); smokeAt(S, 335, 258 - 34 * 2.6 / 2 - 6, f, 70, { ph: 0.2, wind: 1.1, k: 1.1 });
+  S.add(cutFace(60, 6, { seed: 21, m: V.mason }), 270, 276); S.add(lampPost(30), 248, 270); S.add(signboard(T), 396, 276); S.add(trough(), 300, 276); S.add(haystack(11, 3), 398, 258);
+  S.add(cauldron({ seed: 9 }), 224, 278); flameAt(S, 224, 275, f, 9, 5); smokeAt(S, 224, 272, f, 50, { ph: 0.5, wind: 1.2, k: 1 });
+};
+OPTIONS.hillsS.C = (S, f) => {
+  const T = TT(f), t = f / FL;
+  pit(S, 90, 244, 100, 22, { seed: 7 }); dirt(S, 200, 268, 250, 12, EARTH, 6, 0.8); dirt(S, 330, 262, 120, 22, EARTH, 7, 0.8);
+  S.add(cutFace(140, 22, { seed: 8 }), 92, 206); S.add(cutFace(96, 14, { seed: 14 }), 70, 228);
+  S.add(crane2(t, { high: 26 }), 150, 230); S.add(crane2((t + 0.5) % 1, { high: 16 }), 60, 226); S.add(blocks(6, { seed: 7 }), 100, 266); S.add(palisade(110, { seed: 2 }), 104, 280);
+  quarryWork3(S, f); work(S, "levy", 22, 246, f, { ph: 4 });
+  S.add(timberTower(36, { fire: true }), 292, 260); flameAt(S, 292, 260 - (36 + 9) * 2.3 / 2, f, 12, 1, 0.6);
+  S.add(timberTower(36, { seed: 2, fire: true }), 392, 260); flameAt(S, 392, 260 - (36 + 9) * 2.3 / 2, f, 12, 3, 0.6);
+  S.add(gateway({ t: T }), 342, 272); S.add(palisade(40, { seed: 3 }), 318, 268); work(S, "hod", 304, 278, f, {});
 };
 
 export const paintPlaces = (ctx, sc, opt, o = {}) => {
