@@ -43,7 +43,7 @@
       }
       if (job === "stills") {
         const f = Number(q.get("f") || 4), sfx = tag ? "_" + tag : "";
-        const sc = { board: [P, null], puddle: [sub("puddle"), vw("puddle", 230, 154)], road: [sub("open"), vw("open", 230, 154)], hall: [sub("hall"), vw("hall", 230, 154, 0.38)] };
+        const sc = { board: [P, null], puddle: [sub("puddle"), vw("puddle", 230, 154)], road: [sub("open"), vw("open", 230, 154, 0.3)], hall: [sub("hall"), vw("hall", 230, 154, 0.38)] };
         const only = [ONLY];
         for (const name of only) {
           const [PP, v] = sc[name];
@@ -55,7 +55,7 @@
       }
       if (job === "loops") {
         const F = 24, C = 6, R = F / C, sfx = tag ? "_" + tag : "";
-        const jobs = { road: [sub("open"), vw("open", 240, 160)], puddle: [sub("puddle"), vw("puddle", 240, 160)], hall: [sub("hall"), vw("hall", 240, 160, 0.38)] };
+        const jobs = { road: [sub("open"), vw("open", 240, 160, 0.3)], puddle: [sub("puddle"), vw("puddle", 240, 160)], hall: [sub("hall"), vw("hall", 240, 160, 0.38)] };
         for (const name of [ONLY]) {
           const [PP, v] = jobs[name];
           for (const k of OPTS) {
