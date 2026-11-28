@@ -73,6 +73,12 @@
       };
       const post = (name, c) => fetch(`/__shot?name=${name}`, { method: "POST", body: c.toDataURL("image/png").slice(22) });
       const tag = (c, x, y, s) => { c.font = "bold 28px monospace"; c.fillStyle = "rgba(20,16,24,0.85)"; c.fillText(s, x + 2, y + 2); c.fillStyle = "#f4ecd8"; c.fillText(s, x, y); };
+      // one shrub colour: TODAY's purple heather patches are recoloured to the trees panel's crimson ramp (by lightness)
+      const recolor = (c) => {
+        const W2 = c.canvas.width, H2 = c.canvas.height, im = c.getImageData(0, 0, W2, H2), d = im.data, CR = [[0x46, 0x28, 0x2e], [0x62, 0x2c, 0x36], [0x84, 0x34, 0x3e], [0xa0, 0x4c, 0x4a]];
+        for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2]; if (b > g + 20 && r > g + 10 && r > 62 && b > 70) { const L = (r + g + b) / 3, t = L < 88 ? 0 : L < 108 ? 1 : L < 128 ? 2 : 3; d[i] = CR[t][0]; d[i + 1] = CR[t][1]; d[i + 2] = CR[t][2]; } }
+        c.putImageData(im, 0, 0);
+      };
       let name;
       if (SHEET) {
         // the rock ladder per option, on the board's own grass (a tiled patch): 4 / 8 / 14 / 24 / 42 / 70 / 120 art px and the special pieces
@@ -95,6 +101,7 @@
       } else if (!LOOP) {
         const S = buildScene(ctx, SC, OPT === "today" ? "none" : OPT, g.towers);
         if (OPT !== "today") { S.render(); S.paintLive(ctx, 0); layBack(ctx); } else { ctx.drawImage(full, 0, 0); }
+        recolor(ctx);
         const out = document.createElement("canvas"); out.width = 1680; out.height = 1120; const o = out.getContext("2d"); o.imageSmoothingEnabled = false;
         o.drawImage(cv, crop[0] * 2, crop[1] * 2, 840, 560, 0, 0, 1680, 1120);
         if (!q.get("notag")) tag(o, 14, 36, `${LABELS[OPT]}  ${BOARD.toUpperCase()}  ${SUN.toUpperCase()}`);
@@ -105,7 +112,7 @@
       } else {
         // a playing loop: the static scene once, then the live tufts and puddles for each frame of a seamless period
         const S = buildScene(ctx, SC, OPT, g.towers);
-        S.render(); layBack(ctx);
+        S.render(); layBack(ctx); recolor(ctx);
         const still = document.createElement("canvas"); still.width = 1680; still.height = 1120; still.getContext("2d").drawImage(cv, 0, 0);
         const [bx, by, bw, bh] = (q.get("box") || (LOOP === "road" ? "10,70,260,170" : "40,100,260,170")).split(",").map(Number);
         const FW2 = bw * 2, FH2 = bh * 2, COLS = 6, ROWS = 4, N = COLS * ROWS;

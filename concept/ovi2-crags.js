@@ -300,17 +300,25 @@ export const drift = (ctx, cx, cy, rx, ry, kind, seed, k = 1, k2 = null) => {
 };
 // the shrub carpet: solid low clumps, each with a dark base row, a crimson body and a lit top, olive clumps between
 let S_CROP = [0, 0];
-export const shrubDrift = (ctx, cx, cy, rx, ry, seed, n) => {
-  const R = rng(seed), cl = [];
-  n = Math.round(rx * ry * 2.6 / 60); for (let k = 0; k < n; k++) { const a = R() * 6.283, r = Math.sqrt(R()); { const qx = cx + Math.cos(a) * r * rx, qy = cy + Math.sin(a) * r * ry; if (nearestOnPath(S_CROP[0] + qx / 2, S_CROP[1] + qy / 2).d < PATH_HALF + 5) continue; cl.push([qx, qy, 9 + Math.floor(R() * 9), 5 + Math.floor(R() * 4), R() < 0.2]); } }
+const vn = (x, y, sd) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sm = (t) => t * t * (3 - 2 * t), a = hash(xi + sd, yi), b = hash(xi + 1 + sd, yi), c = hash(xi + sd, yi + 1), d = hash(xi + 1 + sd, yi + 1); return lerp(lerp(a, b, sm(fx)), lerp(c, d, sm(fx)), sm(fy)); };
+// irregular drifts of crimson clumps (the trees panel's crimson), a ragged edge, gaps where the olive turf shows; `feet` gather more clumps round rock feet
+export const shrubDrift = (ctx, cx, cy, rx, ry, seed, n, feet = []) => {
+  const cl = [], R = rng(seed), CR = ["#46282e", "#622c36", "#84343e", "#a04c4a"], OL = ["#3e4824", "#58642f", "#6a7438"];
+  for (let y = cy - ry - 8; y <= cy + ry + 8; y += 4) for (let x = cx - rx - 10; x <= cx + rx + 10; x += 6) {
+    const qx = x + (R() - 0.5) * 6, qy = y + (R() - 0.5) * 3, e = ((qx - cx) / rx) ** 2 + ((qy - cy) / ry) ** 2, nz = vn(qx / 15, qy / 9, seed);
+    let k = nz - e * 0.8 + 0.1;
+    for (const [fx, fy, fr] of feet) k += Math.max(0, 1 - Math.hypot((qx - fx) / fr, (qy - fy) / (fr * 0.35))) * 0.6;
+    if (k < 0.2 + R() * 0.12) continue;
+    if (nearestOnPath(S_CROP[0] + qx / 2, S_CROP[1] + qy / 2).d < PATH_HALF + 5) continue;
+    cl.push([qx, qy, 7 + Math.floor(R() * 8), 4 + Math.floor(R() * 3), nz < 0.38 && R() < 0.5]);
+  }
   cl.sort((p, q) => p[1] - q[1]);
   for (const [x, y, w, h, olive] of cl) {
-    const body = olive ? ["#4c5a28", "#62722f", "#78883a"] : ["#4e1628", "#6e2234", "#8a3440"];
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-      const u = (i + 0.5) / w * 2 - 1, v = (j + 0.5) / h * 2 - 1, e = (u * u * 0.9 + v * v * 1.1) + (hash(i + x | 0, j + y | 0) - 0.5) * 0.35;
+      const u = (i + 0.5) / w * 2 - 1, v = (j + 0.5) / h * 2 - 1, e = (u * u * 0.9 + v * v * 1.1) + (hash(i + x | 0, j + y | 0) - 0.5) * 0.4;
       if (e > 1) continue;
-      const lit = (j < h * 0.4 && i < w * 0.7), c = j >= h - 1 ? "#2c0e1e" : lit && hash(i, j + x) > 0.35 ? body[2] : body[1];
-      px1(ctx, Math.round(x - w / 2 + i), Math.round(y - h + j), warm(olive && j >= h - 1 ? "#34401c" : c));
+      const lit = (j < h * 0.45 && i < w * 0.7), t = lit && hash(i, j + x) > 0.3 ? 3 : j >= h - 1 ? 0 : (hash(i * 3, j + y) > 0.55 ? 2 : 1);
+      px1(ctx, Math.round(x - w / 2 + i), Math.round(y - h + j), warm(olive ? OL[Math.min(2, t > 2 ? 2 : t > 0 ? 1 : 0)] : CR[t]));
     }
   }
 };
@@ -533,7 +541,7 @@ const compose = (S, opt, towers, o = {}) => {
   const mids = clearSpots(sc, towers, 11 + seed, 5, 14, lm);
   const smalls = clearSpots(sc, towers, 31 + seed, 12, 6, [...lm, ...mids]);
   S_CROP = sc.crop;
-  const shrubAt = (x, y, rx, ry, sd, n) => S.onGround((c) => { const [gx, gy] = S.P(x, y); drift(c, gx, gy, rx * 2, ry * 2, "olive", sd, 0.5); shrubDrift(c, gx, gy, rx * 2, ry * 2, sd, n); });
+  const feetOf = [], shrubAt = (x, y, rx, ry, sd, n, ft = []) => S.onGround((c) => { const [gx, gy] = S.P(x, y); drift(c, gx, gy, rx * 2, ry * 2, "olive", sd, 0.5); shrubDrift(c, gx, gy, rx * 2, ry * 2, sd, n, ft.map(([fx, fy, fr]) => { const [a, b2] = S.P(fx, fy); return [a, b2 + 3, fr * 2]; })); });
   if (opt === "A") {
     // A, THE TORS: pale-topped grey granite ridges, flat tops, one joint and one crack a loaf; shrub in three drifts; a gravel stream bed with big boulders
     const pts = sc.run || [];
@@ -549,15 +557,16 @@ const compose = (S, opt, towers, o = {}) => {
   } else if (opt === "B") {
     // B, THE ERRATICS: no stacked tors; single boulders of every size strewn through the shrub carpet, running in loose lines, clumps of shrub between and against them
     const big = clearSpots(sc, towers, 55 + seed, 7, 16, [...lm.slice(0, 0)]), ev = [...big, ...mids];
-    shrubAt(110, 215, 70, 14, 21, 40); shrubAt(290, 130, 50, 12, 23, 28); shrubAt(250, 250, 56, 10, 25, 30);
+    { const ft = ev.map(([x, y]) => [x, y, 16]); shrubAt(100, 218, 74, 16, 21, 40, ft); shrubAt(292, 128, 38, 9, 23, 28, ft); shrubAt(240, 252, 52, 11, 25, 30, ft); shrubAt(165, 120, 24, 7, 27, 10, ft); }
     ev.forEach(([x, y], i) => S.add(rockMass(Math.round(26 + R() * R() * 60), "tor", 700 + i, { pale: true, single: true, moss: i % 3 === 0, pebbles: 3 }), x, y));
     clearSpots(sc, towers, 91 + seed, 22, 5, ev).forEach(([x, y], i) => S.add(rockMass(5 + Math.floor(R() * 11), "tor", 760 + i, { pale: true, single: true, skirt: i % 3 === 0, moss: false, pebbles: 1 }), x, y, { shade: 0.6 }));
     ev.forEach(([x, y], i) => tuftBed(S, x, y + 3, 14, 3, i % 2 ? "bracken" : "straw", 4, 800 + i));
     roadAll(S);
   } else if (opt === "C") {
     // C, THE CRAG LINE: a broken line of tors along the wood edge (the backdrop), a few fallen boulders in front, shrub at their foot
-    const [ex, ey0, ey1] = sc.edge, n = 6;
-    shrubAt(ex + 36, (ey0 + ey1) / 2, 30, (ey1 - ey0) / 2 - 20, 31, 46);
+    const [ex, ey0, ey1] = sc.edge, n = 6, ftC = [];
+    for (let k = 0; k < n; k++) { if (k % 3 !== 2) ftC.push([ex + 30, lerp(ey0, ey1, (k + 0.5) / n) + 4, 34]); }
+    shrubAt(ex + 44, lerp(ey0, ey1, 0.22), 30, 12, 31, 30, ftC); shrubAt(ex + 60, lerp(ey0, ey1, 0.62), 22, 16, 33, 26, ftC); shrubAt(ex + 34, lerp(ey0, ey1, 0.9), 16, 7, 35, 10, ftC);
     for (let k = 0; k < n; k++) {
       const y = lerp(ey0, ey1, (k + 0.5) / n) + (R() - 0.5) * 8, x = ex + (R() - 0.5) * 14;
       if (k % 3 === 2) continue;   // gaps, so the line breaks

@@ -505,7 +505,8 @@ function dress(Fd, img, optId) {
           for (const [dx, dy, c] of [[0, 0, SLATE[3]], [0, 1, SLATE[1]], [0, 2, SLATE[0]], [-1, 1, SLATE[2]], [1, 1, SLATE[0]], [0, -1, SLATE[5]]]) setPx(Fd, img, bx + dx, by + dy, c);
         }
       } else if (optId === "B") {
-        for (const side of [1, -1]) if (hs(cell, side, 14) > 0.3) {
+        for (const side of [1, -1]) if (hs(cell, side, 14) > 0.2) {
+          const t2 = o.hw + 6 + hs(cell, side, 18) * 10, nx2 = -o.uy * side, ny2 = o.ux * side; boulder(Fd, img, (o.x + nx2 * t2) * 2, (o.y + ny2 * t2) * 2, 3 + Math.floor(hs(cell, side, 19) * 4), 2 + Math.floor(hs(cell, side, 20) * 2), cell * 11 + side);   // tumbled blocks above the gorge's lip
           const nx = -o.uy * side, ny = o.ux * side, t = o.hw - 2.2 + hs(cell, side, 15) * 1.2; boulder(Fd, img, (o.x + nx * t) * 2, (o.y + ny * t) * 2, 3 + Math.floor(hs(cell, side, 16) * 3), 2 + Math.floor(hs(cell, side, 17) * 2), cell * 7 + side);
         }
       } else if (optId === "C" && hs(cell, 3, 18) > 0.62) {
@@ -560,7 +561,7 @@ function planSpans(env, kinds, wideK) {
     const arches = [], piers = [];
     for (let a = 0; a < n; a++) { const c = (a - (n - 1) / 2) * (2 * ua + 5); arches.push({ c, ua, Ha: n === 1 ? Ha : Ha - (a === 1 ? 0 : 0.8) }); }
     for (let a = 0; a < n - 1; a++) piers.push((a - (n - 2) / 2) * (2 * ua + 5));
-    const sp = { wings: pr.B && Math.abs(pr.ux * Math.cos(b.a) + pr.uy * Math.sin(b.a)) < 0.93, cx: b.x, cy: b.y, up, U, W: 60, Hc, arches, piers: n > 1 ? piers : null, pierH: 3.4, kind: k, hw, warm: false, top: Hc + 6 };
+    const sp = { wings: !!pr.B && Math.abs(pr.ux * Math.cos(b.a) + pr.uy * Math.sin(b.a)) > 0.25, cx: b.x, cy: b.y, up, U, W: 60, Hc, arches, piers: n > 1 ? piers : null, pierH: 3.4, kind: k, hw, warm: false, top: Hc + 6 };
     if (k === "ruin") { const m = arches[Math.floor(n / 2)]; sp.ruin = { c: m.c, ua: Math.min(m.ua - 3, 15), zt: Hc - 3.2 }; }
     if (k === "fort") { sp.tower = up ? { c: -(U / 2 + 9), du: 17, dv: 54, h: 26, gw: 26, gh: 15 } : { c: U / 2 + 11, du: 22, dv: 44, h: 18, gw: 28, gh: 12 }; sp.top = 26 + 8; }
     out.push(sp);
@@ -606,7 +607,7 @@ export async function ironWater(opt, env) {
     if (b.type !== "river") return;
     const near = spans.filter((s) => s.B === b).map((s) => s.s), P = { def: "lip", flow: 1, faceMax: 13, sq: 0.68, zones: [] };
     if (opt === "A") { P.def = "quay"; P.faceMax = 24; P.sq = 0.7; }
-    if (opt === "B") { P.def = "cut"; P.faceMax = 26; P.sq = 0.75; }
+    if (opt === "B") { P.def = "cut"; P.faceMax = 34; P.sq = 0.75; }
     if (opt === "C") {
       if (repath && bi === 0) { P.def = "lip"; P.faceMax = 12; P.sq = 0.8; for (const s of near) P.zones.push({ bank: "*", from: s - 40, to: s + 40, kind: "quay" }); P.zones.push({ bank: "*", from: 330, to: 700, kind: "reeds" }); }
       else if (repath) { P.def = "cut"; P.faceMax = 12; P.sq = 0.8; P.zones.push({ bank: "E", from: -500, to: 330, kind: "reeds" }); for (const s of near) P.zones.push({ bank: "*", from: s - 60, to: s + 60, kind: "quay" }); }
@@ -614,8 +615,8 @@ export async function ironWater(opt, env) {
     }
     b.plan = P;
   });
-  HFACE.quay = opt === "A" ? 22 : 14; HFACE.cut = opt === "B" ? 24 : 14;
-  ST.wall = opt === "A" ? "slate" : "warm"; ST.lw0 = opt === "C" ? 5 : 13; ST.lw1 = opt === "C" ? 8 : 13;
+  HFACE.quay = opt === "A" ? 22 : 14; HFACE.cut = opt === "B" ? 34 : 14;
+  ST.wall = opt === "A" ? "slate" : "warm"; ST.lw0 = opt === "C" ? 5 : opt === "B" ? 18 : 13; ST.lw1 = opt === "C" ? 8 : opt === "B" ? 18 : 13;
   // the bridges
   const defKinds = { A: { 0: "plain", 1: "plain", 2: "plain" }, B: { 0: "plain", 1: "fort", 2: "plain" }, C: { 0: "ruin", 1: "plain", 2: "plain" } }[opt];
   const kinds = { ...defKinds }; const bk = q.get("bk"); if (bk) for (const p of bk.split(",")) { const [i, k] = p.split(":"); kinds[+i] = { plain: "plain", fort: "fort", ruin: "ruin" }[k]; }
