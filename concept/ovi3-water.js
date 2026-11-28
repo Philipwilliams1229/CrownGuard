@@ -600,7 +600,7 @@ function planSpans(env, kinds, wideK) {
     const sp = { wings: !!pr.B && Math.abs(pr.ux * Math.cos(b.a) + pr.uy * Math.sin(b.a)) > 0.25, cx: b.x, cy: b.y, up, U, W: 60, Hc, arches, piers: null, feet: piers, pierH: 3.4, kind: k, hw, warm: false, top: Hc + 6 };
     if (k === "ruin") { const m = arches[Math.floor(n / 2)]; sp.ruin = { c: m.c, ua: Math.min(m.ua - 3, 15), zt: Hc - 3.2 }; }
     if (k === "fort") { sp.tower = up ? { c: -(U / 2 + 9), du: 17, dv: 54, h: 26, gw: 26, gh: 15 } : { c: U / 2 + 11, du: 22, dv: 44, h: 18, gw: 28, gh: 12 }; sp.top = 26 + 8; }
-    if (sp.wings && up) skewSpan(sp, b, pr, env);
+    if (sp.wings && up) sp.today = b;   // the skew span is TODAY's bridge, drawn by src/render/bridge.js (round 3, second pass)
     out.push(sp);
   });
   return out;
@@ -635,7 +635,10 @@ export async function ironWater(opt, env) {
   OV.register("key", () => `ovi3${opt}${DAY.id}${id}`);
   const B = bodies(), wide = opt === "C" ? 2.2 : opt === "B" ? 1.4 : 1.25;
   const repath = opt === "C" && id === "coldwater" && q.get("repath") !== "0";
-  if (wide !== 1) for (const b of B) if (b.type === "river") { for (const sg of b.segs) { sg.hw1 *= wide; sg.hw2 *= wide; } b.hwMax *= wide; const m = (wide - 1) * b.hwMax / wide; b.box = [b.box[0] - m, b.box[1] - m, b.box[2] + m, b.box[3] + m]; }
+  // the widening dies away at a skew crossing, so today's own bridge (sized from the engine's river) meets our water exactly
+  const taperS = []; if (wide !== 1) for (const br of T.BRIDGES) { const pr0 = probe(br.x, br.y, {}); if (pr0.B && Math.abs(pr0.ux * Math.cos(br.a) + pr0.uy * Math.sin(br.a)) > 0.25) taperS.push([pr0.B, pr0.s]); }
+  const wk = (b, s) => { let k = wide; for (const [tb, ts] of taperS) if (tb === b) { const t = clamp((Math.abs(s - ts) - 30) / 90, 0, 1); k = Math.min(k, 1 + (wide - 1) * t * t * (3 - 2 * t)); } return k; };
+  if (wide !== 1) for (const b of B) if (b.type === "river") { for (const sg of b.segs) { sg.hw1 *= wk(b, sg.c0); sg.hw2 *= wk(b, sg.c0 + sg.len); } b.hwMax *= wide; const m = (wide - 1) * b.hwMax / wide; b.box = [b.box[0] - m, b.box[1] - m, b.box[2] + m, b.box[3] + m]; }
   if (repath) repathCold(B[0], B[1]);
   // edge plans: one main kind a stretch
   const at = (b) => { const r = probe(b.x, b.y, {}); return { s: r.s, B: r.B }; };
@@ -659,6 +662,7 @@ export async function ironWater(opt, env) {
   const kinds = { ...defKinds }; const bk = q.get("bk"); if (bk) for (const p of bk.split(",")) { const [i, k] = p.split(":"); kinds[+i] = { plain: "plain", fort: "fort", ruin: "ruin" }[k]; }
   STATE.sp = planSpans(env, kinds);
   const SPR = new Map(); let lastDay = null;
+  const BR = await import("/src/render/bridge.js");
   const WL = await import("/src/render/world.js"), PT = await import("/src/engine/path.js"); let roadDone = false;
   // the road's own colour: a patch of paving 40 units before the first span, read off the ground layer, makes the deck's ramp
   const sampleRoad = () => {
@@ -679,17 +683,18 @@ export async function ironWater(opt, env) {
   });
   OV.register("bakeWater", bakeIron);
   OV.register("waterLive", (ctx, g) => STATE.live.drawLive(ctx, g));
-  OV.register("bridgesBack", (ctx, g) => { STATE.sp.forEach((sp, i) => { const s = sprite(i, "back"); ctx.drawImage(s.cv, s.x0, s.y0, s.w, s.h); }); });
+  OV.register("bridgesBack", (ctx, g) => { STATE.sp.forEach((sp, i) => { if (sp.today) { BR.drawBridge(ctx, sp.today, g.time); return; } const s = sprite(i, "back"); ctx.drawImage(s.cv, s.x0, s.y0, s.w, s.h); }); });
   OV.register("bridgeFronts", (list, ctx) => {
     STATE.sp.forEach((sp, i) => {
+      if (sp.today) { const s0 = sp.today._spr, f = s0 && s0.front; if (f) for (const st of f.strips) list.push({ y: st.key, fn: () => ctx.drawImage(f.cv, st.sx, 0, st.sw, f.cv.height, f.x0 + st.sx / s0.px, f.y0, st.sw / s0.px, f.h) }); return; }
       const s = sprite(i, "front");
       // an across span's south parapet sorts at its ground line; the up span's gate tower at its south face
       const key = sp.up ? (sp.tower ? sp.cy + sp.tower.c + sp.tower.du / 2 : sp.cy) : sp.cy + sp.W / 2;
       list.push({ y: key, fn: () => ctx.drawImage(s.cv, s.x0, s.y0, s.w, s.h) });
     });
   });
-  OV.register("deckLift", (x, y) => { for (const sp of STATE.sp) { const { zd } = sp.solidFns || (sp.solidFns = makeSolid(sp)); const u = sp.up ? y - sp.cy : x - sp.cx, v = sp.up ? x - sp.cx : y - sp.cy; if (Math.abs(u) < sp.U / 2 && Math.abs(v) < sp.W / 2 + 3) { if (sp.ruin && Math.abs(u - sp.ruin.c) < sp.ruin.ua) return sp.ruin.zt; return zd(u); } } return 0; });
-  OV.register("drawnSpans", () => STATE.sp.map((sp, i) => (sp.skew ? { ...T.BRIDGES[i], x: sp.cx, y: sp.cy, d0: sp.d0, d1: sp.d1 } : { x: sp.cx, y: sp.cy, a: sp.up ? Math.PI / 2 : 0, d0: -sp.U / 2, d1: sp.U / 2 })));
+  OV.register("deckLift", (x, y) => { for (const sp of STATE.sp) { if (sp.today) { const t0 = T.bridgeLift(x, y); if (t0 && Math.abs(x - sp.today.x) < 45 && Math.abs(y - sp.today.y) < 60) return t0; continue; } const { zd } = sp.solidFns || (sp.solidFns = makeSolid(sp)); const u = sp.up ? y - sp.cy : x - sp.cx, v = sp.up ? x - sp.cx : y - sp.cy; if (Math.abs(u) < sp.U / 2 && Math.abs(v) < sp.W / 2 + 3) { if (sp.ruin && Math.abs(u - sp.ruin.c) < sp.ruin.ua) return sp.ruin.zt; return zd(u); } } return 0; });
+  OV.register("drawnSpans", () => STATE.sp.map((sp, i) => (sp.today ? BR.endsOver(sp.today) : sp.skew ? { ...T.BRIDGES[i], x: sp.cx, y: sp.cy, d0: sp.d0, d1: sp.d1 } : { x: sp.cx, y: sp.cy, a: sp.up ? Math.PI / 2 : 0, d0: -sp.U / 2, d1: sp.U / 2 })));
   OV.register("openWater", () => false);
   OV.register("apronRiver", () => {});
 }
