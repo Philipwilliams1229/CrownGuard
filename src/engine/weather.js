@@ -146,7 +146,8 @@ export const WEATHER_KINDS = {
   //   last, for `boltArcDmg` of its blow (the shielded and magic-resistant
   //   are passed over).
   // And it is dangerous (owner, 2026-11-08, the second round):
-  //   - a stroke may fall on a HALL (`boltHall` of them aim at one): every
+  //   - a stroke may fall on a HALL (`boltHall` of them aim at one; never a hall
+  //     whose men fight on the field, `MANNED`: Knight Hall, Covert, River Watch): every
   //     hall within its reach is struck and holds its fire `boltShock` ms
   //     (t.shockLeft, build.js `fights`), and every foot soldier in it, yours
   //     or theirs, is stunned as long (riders and fliers only `boltStun`)
@@ -463,13 +464,16 @@ const roadOK = (x) => x < W - WALL_W - NO_CLOSER;
 // lightning: a random point near a random live fighter — a foe on the road,
 // or one of your soldiers or the hero (not a boat on the water), jittered
 const HALL_R = 12;        // px: a hall is struck if the stroke falls this much past its reach
+// halls whose men fight out on the field are never struck (owner, 2026-11-28: "that'd be silly")
+const MANNED = new Set(["knight", "assassin", "riverwatch"]);
+const strikable = (t) => !MANNED.has(t.kind);
 const boltPoint = (g, w, near = null) => {
   // in a flurry, only what stands near the last stroke
   const spread = w.def?.burstSpread ?? 140;
   const close = (x, y) => !near || Math.hypot(x - near[0], y - near[1]) <= spread;
   // now and then the stroke seeks out a hall (the tallest thing on the field)
   if (w.rng() < (w.def?.boltHall ?? 0)) {
-    const halls = g.towers.filter((t) => roadOK(t.x) && close(t.x, t.y));
+    const halls = g.towers.filter((t) => strikable(t) && roadOK(t.x) && close(t.x, t.y));
     if (halls.length) { const t = halls[Math.floor(w.rng() * halls.length)]; return [t.x, t.y]; }
   }
   const live = [];
@@ -555,7 +559,7 @@ const landStrikes = (g, w, def, tms) => {
       }
       // halls in its reach are struck: they hold their fire (build.js fights)
       for (const t of g.towers) {
-        if (Math.hypot(t.x - m.x, t.y - m.y) > m.r + HALL_R) continue;
+        if (!strikable(t) || Math.hypot(t.x - m.x, t.y - m.y) > m.r + HALL_R) continue;
         if (!(t.shockLeft > 0)) t.shockAt = g.time;      // the moment it froze (draw.js holds its picture there)
         t.shockLeft = t.shockMax = Math.max(t.shockLeft || 0, shock);
         g.hallsStruck = (g.hallsStruck || 0) + 1;

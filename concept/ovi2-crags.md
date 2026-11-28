@@ -1,0 +1,5 @@
+# Iron round 2, panel 4: CRAGS (B erratics, C crag line), solid rocks
+Painter `concept/ovi2-crags.js` (copy of ovi1-crags.js), lab `ovi2-crags.html` (`?board=greyhelm|blackcliff&opt=today|B|C&save=1`, `&loop=road|heath&box=`).
+Owner: the rocks looked "weird and two toned". Fix: every rock is ONE material (no pale-top / dark-body split; neighbours differ only by a hair), faces rounder so the light rolls from lit top to shaded side, east shade only a soft dither at the rim, at most one bedding crack (tall loaves) and one vertical joint (wide loaves), no speckle, one lichen and one moss patch at most. Road, puddles and shrub as round 1.
+Stills `.shots/ovi2_crags_{greyhelm,blackcliff}_{today,B,C}.png`; loops `ovi2_anim_crags_road_c6r4_fps8.png` (B, golden) and `ovi2_anim_crags_heath_c6r4_fps8.png` (C, golden), each with `_still`.
+Weak: rocks are lower contrast (flatter) than round 1; C's shrub strip on Blackcliff is a long band; tuft sway subtle; NOT CHECKED: Crowstair, loop seam stats not read.

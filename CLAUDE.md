@@ -768,6 +768,11 @@ a Powder Works, so the duds never show in it.
   holds its `t.anim` while it lasts (its `cd` already waits), so the crew
   freeze mid-pose while the sparks (weatherfx.js `hallShocks`) crackle.
   `rain-lab.html?shock=3000&focus=0&snaps=3,3.5,4` shows it.
+- Halls whose men fight on the field are never struck (owner, 2026-11-28: "the tower for the soldiers
+  isnt a target for the lightning. thatd be silly", then all such halls): weather.js `MANNED` (knight,
+  assassin, riverwatch) is skipped when a stroke aims at a hall and when it strikes halls in its reach; their
+  men on the road are still stunned. `--chapter iron --endure`, better doctrine, seeds 1/2: 15276 / 15295 ->
+  15589 / 14879 castle damage (noise), halls struck ~1520 -> ~1170 a chapter; non-storm levels identical.
 - Thunder spooks horses: a cavalier within `boltSpook` 90 of a stroke throws
   his knight 60% of the time (`spook`, weather.js: the cavalier is removed with
   no bounty, an `unhorsed` knight drops dazed 1.2 s and a `loosehorse` bolts
