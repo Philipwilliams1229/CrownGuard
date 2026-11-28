@@ -261,14 +261,22 @@ function paintField(Fd) {
 // sides: art/briefs/bridges-upscreen-rule.md). Screen = (x, y - z); a pixel's ray runs y = Y + z. Baked once per span,
 // two layers: back (everything under the walkers) and front (the south parapet / the gate tower, sorted with actors).
 // =====================================================================================================
-const ROAD = pal("#4a4438", "#675f4e", "#82796a", "#9a907c", "#b0a58e", "#c8bda4");
+let ROAD = pal("#4a4438", "#675f4e", "#82796a", "#9a907c", "#b0a58e", "#c8bda4");
 const BR = { WIDTH: 70, KINDS: {} };
 
 // which solid at (u, v, z)? returns 0 empty, else a material code: 1 masonry, 2 timber, 3 pier, 4 tower, 5 slab (road under a gate)
 function makeSolid(sp) {
   const U = sp.U, Wd = sp.W, Hc = sp.Hc, k = sp.up ? 0.8 : 0.1;
-  const zd = (u) => (Math.abs(u) >= U / 2 ? 0 : Hc * Math.cos((u / U) * Math.PI));
-  const archAt = (u) => {                         // the vault's roof height at u (null outside every arch)
+  // a skew span: the hump only over the engine's own 64-long centre span, level causeway beyond
+  const zd = sp.skew ? (u) => { const t = u - sp.hc; return Math.abs(t) >= 32 ? 0 : Hc * Math.cos((t / 64) * Math.PI); }
+    : (u) => (Math.abs(u) >= U / 2 ? 0 : Hc * Math.cos((u / U) * Math.PI));
+  const RS = sp.R, rix = (u, v) => { if (!RS) return -1; const iu = Math.round(u - RS.u0), iv = Math.round(v - RS.v0); return iu < 0 || iv < 0 || iu >= RS.nu || iv >= RS.nv ? -1 : iu * RS.nv + iv; };
+  const archAt = (u, v = 0) => {
+    if (sp.skew) {   // the vault follows the river across the deck: a half-ellipse over the channel's width
+      const q = rix(u, v); if (q < 0 || !(RS.f[q] & 1)) return null;
+      const lat = RS.lat[q] / 255, r = Math.min(sp.arches[0].Ha * Math.sqrt(Math.max(0, 1 - lat * lat)), zd(u) - 2.4);
+      return r > 0.3 ? r : null;
+    }                         // the vault's roof height at u (null outside every arch)
     for (const a of sp.arches) { const f = (u - a.c) / a.ua; if (Math.abs(f) < 1) { const r = Math.min(a.Ha * Math.sqrt(1 - f * f), zd(u) - 2.4); return r > 0.2 ? r : null; } }
     return null;
   };
@@ -296,7 +304,7 @@ function makeSolid(sp) {
       }
     }
     if (au > U / 2 + 0.01) return 0;
-    const top = zd(u);
+    const top = sp.skew ? Math.max(zd(u), 0.4) : zd(u);
     // the timber patch: a lower deck on trestles where the arch fell
     if (ruinAt(u)) {
       const ru = sp.ruin;
@@ -318,20 +326,21 @@ function makeSolid(sp) {
       return 0;
     }
     // wing walls: the abutment's cheeks stepping down outward, so the water never shows at the deck's corners
-    if (av > Wd / 2 && av <= Wd / 2 + 10 && au <= U / 2 + 0.01 && z <= (av <= Wd / 2 + 5 ? 1.8 : 0.9) * (1 - 0.6 * au / (U / 2)) && sp.wings) return 1;
     // masonry: |v| within the battered half width
     const hw = Wd / 2 + k * Math.max(0, top - z);
     if (av > hw) {
+      // the acute corners: the bank wall dies into the flank; a masonry triangle fills the wedge between flank and quay line, coped at quay height
+      if (sp.skew && z <= 3.0) { const q = rix(u, v); if (q >= 0 && (RS.f[q] & 2)) { const lat = RS.lat[q] / 255; if (lat > 0.8 && av - hw < 13 * (lat - 0.6) * 2.5) return 1; } }
       // cutwaters: the pier noses that stand out in the water before and after the piers
       return 0;
     }
     // the parapet: a wall along both edges, 2.2 high, set back 0.5 so its coping reads
     if (z > top) {
-      if (av >= Wd / 2 - 2.2 && z <= top + 2.4 && !(sp.ruin && ruinAt(u))) return z > top + 1.6 && av > Wd / 2 - 1.2 ? 1 : 1;
+      if (av >= Wd / 2 - (sp.skew ? 1.0 : 2.2) && z <= top + (sp.skew ? 1.6 : 2.4) && !(sp.ruin && ruinAt(u))) return 1;
       return 0;
     }
     // the vault: void under the deck through the whole width
-    const ar = archAt(u); if (ar != null && z < ar) return 0;
+    const ar = archAt(u, v); if (ar != null && z < ar) return 0;
     // a ruined end: the fallen arch's broken teeth
     if (sp.ruin) {
       const edge = Math.abs(Math.abs(u - sp.ruin.c) - sp.ruin.ua);
@@ -358,11 +367,11 @@ function shadeHit(sp, S, hit, HR, front) {
   if (face === "top") {
     // paving: staggered flags in the span's own (u, v) so the pitch opens and closes with the slope
     // the road's own larger flags (14 x 20 art px, staggered), a lighter crown band, darker ramps
-    const uu = u * 2, vv = v * 2, row = Math.floor(uu / 14), off = (row & 1) * 10, col = Math.floor((vv + off) / 20);
-    const joint = ((uu % 14) + 14) % 14 < 1 || (((vv + off) % 20) + 20) % 20 < 1;
-    const au = Math.abs(u), crown = au < 5 ? 0.7 * (1 - au / 5) : 0, ramp = clamp(au / (sp.U / 2) - 0.55, 0, 1) * 1.6;
+    const FU = sp.skew ? 20 : 14, FV = sp.skew ? 28 : 20, uu = u * 2, vv = v * 2, row = Math.floor(uu / FU), off = (row & 1) * FV * 0.5, col = Math.floor((vv + off) / FV);
+    const joint = ((uu % FU) + FU) % FU < 1 || (((vv + off) % FV) + FV) % FV < 1;
+    const au = Math.abs(sp.skew ? u - sp.hc : u), crown = au < 5 ? 0.7 * (1 - au / 5) : 0, ramp = sp.skew ? clamp(au / 32 - 0.5, 0, 1) * 1.2 : clamp(au / (sp.U / 2) - 0.55, 0, 1) * 1.6;
     let ti = tone + (hs(col, row, 61) - 0.5) * 1.1 + hit.slope + crown - ramp;
-    if (Math.abs(v) > sp.W / 2) { return CAST[clamp(Math.round(tone + 0.6), 2, 4)]; }
+    if (Math.abs(v) > sp.W / 2) { return SLATE[clamp(Math.round(tone + 0.8), 2, 5)]; }
     c = ROAD[clamp(Math.round(ti), 1, 5)]; if (joint) c = ROAD[Math.max(0, clamp(Math.round(ti), 1, 5) - 2)];
     if (mat === 1 && hit.parapet) c = (hit.parapetTop ? SLATE[5] : SLATE[4]);     // the coping
     if (hs(Math.floor(uu / 2), Math.floor(vv / 2), 62) > 0.96) c = lerp(c, hex("#6a5a3a"), 0.4);  // a worn patch
@@ -406,7 +415,7 @@ function bakeSpan(sp, layer) {
     let hit = null, passedVoid = false;
     for (let z = top; z >= 0; z -= 0.25) {
       const y = Y + z, [u, v] = local(X, y), m = solid(u, v, z);
-      if (!m) { const ar = archAt(u); if (z < top - 1 && ar != null && z < ar && Math.abs(v) < sp.W / 2 + 0.5) passedVoid = true; continue; }
+      if (!m) { const ar = archAt(u, v); if (z < top - 1 && ar != null && z < ar && Math.abs(v) < sp.W / 2 + 0.5) passedVoid = true; continue; }
       hit = { X, Y: y, z, u, v, mat: m }; break;
     }
     let col = null, alpha = 255;
@@ -419,7 +428,7 @@ function bakeSpan(sp, layer) {
       hit.parapet = hit.face === "top" && hit.mat === 1 && Math.abs(hit.v) >= sp.W / 2 - 2.2 && hit.z > zd(hit.u) + 0.5; hit.parapetTop = true;
       // voussoirs: the stones ringing an arch mouth (the face that holds the opening: a v-face across, the flank of an up span)
       if (hit.face !== "top" && hit.mat === 1 && hit.z < zd(hit.u) - 0.2) {
-        const near = (du, dz) => { const [uu, vv] = [hit.u + du, hit.v]; return !solid(uu, vv, hit.z + dz) && (dz !== 0 || true) && archAt(uu) != null && hit.z + dz < archAt(uu); };
+        const near = (du, dz) => { const [uu, vv] = [hit.u + du, hit.v]; return !solid(uu, vv, hit.z + dz) && (dz !== 0 || true) && archAt(uu, vv) != null && hit.z + dz < archAt(uu, vv); };
         const roof = near(0, -1.5), sideL = near(-1.5, 0), sideR = near(1.5, 0);
         if (roof || sideL || sideR) {
           let best = null; for (const a of sp.arches) if (!best || Math.abs(hit.u - a.c) < Math.abs(hit.u - best.c)) best = a;
@@ -556,6 +565,27 @@ function bakeIron(ctx) {
 }
 
 // the span plans: kind per bridge (plain | fort | ruin), measured from the river at each span
+// the Ironford skew bridge (art/briefs/iron-skew-bridge.md): ends sized from OUR widened wet mask across v = +-36 (last wet row + 3, never shorter than
+// today's 18 north / 16.5 south), the hump over the engine's 64-long centre span only, a deck 70 wide, and a raster of the water under and beside it
+function skewSpan(sp, b, pr, env) {
+  const half = (b.d1 - b.d0) / 2, o = {};
+  const wetAt = (x, y) => { const r = probe(x, y, o); return !!r.B && r.d < r.fw / 2 + 0.6; };
+  const ext = [18, 16.5];   // north (u < 0), south (u > 0)
+  [-1, 1].forEach((e, n) => { for (let k = 0; k <= 34; k += 0.5) for (let v = -36; v <= 36; v += 1) if (wetAt(b.x + v, b.y + e * (half + k))) { ext[n] = Math.max(ext[n], Math.min(34, k + 3)); break; } });
+  sp.skew = true; sp.wings = false; sp.W = 70; sp.hw0 = sp.hw; sp.Hc = 10; sp.arches = [{ c: 0, ua: 30, Ha: 6.8 }]; sp.ext = ext;
+  sp.U = 2 * half + ext[0] + ext[1]; const cu = (ext[1] - ext[0]) / 2; sp.cy = b.y + cu; sp.hc = -cu; sp.top = 16;
+  sp.d0 = (b.d0 + b.d1) / 2 + cu - sp.U / 2; sp.d1 = (b.d0 + b.d1) / 2 + cu + sp.U / 2;
+  // the raster (1 unit): bit 0 = open water, bit 1 = wet or bank face; lat = 0 at the channel's centre, 1 at the waterline and beyond
+  const u0 = -Math.ceil(sp.U / 2) - 2, v0 = -45, nu = -2 * u0 + 1, nv = 91, f = new Uint8Array(nu * nv), lat = new Uint8Array(nu * nv);
+  for (let iu = 0; iu < nu; iu++) for (let iv = 0; iv < nv; iv++) {
+    const u = u0 + iu, v = v0 + iv, r = probe(b.x + v, sp.cy + u, o); if (!r.B) { lat[iu * nv + iv] = 255; continue; }
+    const hwl = Math.max(4, r.hw || 17), l = clamp(1 + r.d / hwl, 0, 1.2);
+    lat[iu * nv + iv] = Math.round(Math.min(1, l) * 255);
+    if (r.d < -0.5) f[iu * nv + iv] |= 1;
+    if (r.d < r.fw / 2 + 0.6) f[iu * nv + iv] |= 2;
+  }
+  sp.R = { u0, v0, nu, nv, f, lat };
+}
 function planSpans(env, kinds, wideK) {
   const { T } = env, o = {}, out = [];
   T.BRIDGES.forEach((b, i) => {
@@ -570,6 +600,7 @@ function planSpans(env, kinds, wideK) {
     const sp = { wings: !!pr.B && Math.abs(pr.ux * Math.cos(b.a) + pr.uy * Math.sin(b.a)) > 0.25, cx: b.x, cy: b.y, up, U, W: 60, Hc, arches, piers: null, feet: piers, pierH: 3.4, kind: k, hw, warm: false, top: Hc + 6 };
     if (k === "ruin") { const m = arches[Math.floor(n / 2)]; sp.ruin = { c: m.c, ua: Math.min(m.ua - 3, 15), zt: Hc - 3.2 }; }
     if (k === "fort") { sp.tower = up ? { c: -(U / 2 + 9), du: 17, dv: 54, h: 26, gw: 26, gh: 15 } : { c: U / 2 + 11, du: 22, dv: 44, h: 18, gw: 28, gh: 12 }; sp.top = 26 + 8; }
+    if (sp.wings && up) skewSpan(sp, b, pr, env);
     out.push(sp);
   });
   return out;
@@ -628,7 +659,18 @@ export async function ironWater(opt, env) {
   const kinds = { ...defKinds }; const bk = q.get("bk"); if (bk) for (const p of bk.split(",")) { const [i, k] = p.split(":"); kinds[+i] = { plain: "plain", fort: "fort", ruin: "ruin" }[k]; }
   STATE.sp = planSpans(env, kinds);
   const SPR = new Map(); let lastDay = null;
-  const sprite = (i, layer) => { const key = `${i}${layer}${DAY.id}`; if (!SPR.has(key)) SPR.set(key, bakeSpan(STATE.sp[i], layer)); return SPR.get(key); };
+  const WL = await import("/src/render/world.js"), PT = await import("/src/engine/path.js"); let roadDone = false;
+  // the road's own colour: a patch of paving 40 units before the first span, read off the ground layer, makes the deck's ramp
+  const sampleRoad = () => {
+    roadDone = true;
+    try {
+      const b = T.BRIDGES.find((_, i) => STATE.sp[i] && STATE.sp[i].skew) || T.BRIDGES[0], [px, py] = PT.posAt(b.d0 - 44), gl = WL.groundLayer(), R = gl.width / 840;
+      const d = gl.getContext("2d").getImageData(Math.round((px - 8) * R), Math.round((py - 8) * R), Math.round(16 * R), Math.round(16 * R)).data; let r = 0, g2 = 0, bl = 0, n = 0;
+      for (let k = 0; k < d.length; k += 4) { r += d[k]; g2 += d[k + 1]; bl += d[k + 2]; n++; }
+      const m = [r / n, g2 / n, bl / n]; ROAD = [0.62, 0.78, 0.9, 1.0, 1.1, 1.2].map((f) => m.map((c) => Math.min(255, c * f)));
+    } catch (e) { /* keep the default ramp */ }
+  };
+  const sprite = (i, layer) => { if (!roadDone) sampleRoad(); const key = `${i}${layer}${DAY.id}`; if (!SPR.has(key)) SPR.set(key, bakeSpan(STATE.sp[i], layer)); return SPR.get(key); };
   globalThis.__OVI1_PIERS = () => STATE.sp.flatMap((sp) => {
     const out = [];
     if (sp.ruin) for (const sg of [-1, 1]) for (const k of [-0.78, 0, 0.78]) { const u = sp.ruin.c + k * sp.ruin.ua, v = sg * (sp.W / 2 + 2.6); out.push({ x: sp.up ? sp.cx + v : sp.cx + u, y: sp.up ? sp.cy + u : sp.cy + v, r: 1.3 }); }
@@ -647,7 +689,7 @@ export async function ironWater(opt, env) {
     });
   });
   OV.register("deckLift", (x, y) => { for (const sp of STATE.sp) { const { zd } = sp.solidFns || (sp.solidFns = makeSolid(sp)); const u = sp.up ? y - sp.cy : x - sp.cx, v = sp.up ? x - sp.cx : y - sp.cy; if (Math.abs(u) < sp.U / 2 && Math.abs(v) < sp.W / 2 + 3) { if (sp.ruin && Math.abs(u - sp.ruin.c) < sp.ruin.ua) return sp.ruin.zt; return zd(u); } } return 0; });
-  OV.register("drawnSpans", () => STATE.sp.map((sp) => ({ x: sp.cx, y: sp.cy, a: sp.up ? Math.PI / 2 : 0, d0: -sp.U / 2, d1: sp.U / 2 })));
+  OV.register("drawnSpans", () => STATE.sp.map((sp, i) => (sp.skew ? { ...T.BRIDGES[i], x: sp.cx, y: sp.cy, d0: sp.d0, d1: sp.d1 } : { x: sp.cx, y: sp.cy, a: sp.up ? Math.PI / 2 : 0, d0: -sp.U / 2, d1: sp.U / 2 })));
   OV.register("openWater", () => false);
   OV.register("apronRiver", () => {});
 }

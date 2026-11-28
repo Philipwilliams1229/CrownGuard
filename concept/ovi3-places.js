@@ -726,15 +726,15 @@ const pxr = (c, x, y, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Mat
 const discAt = (c, cx, cy, r, fn) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const d = Math.hypot(i, j); if (d <= r) pxr(c, cx + i, cy + j, fn(i, j, d)); } };
 const lineAt = (c, x0, y0, x1, y1, col) => { const n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let k = 0; k <= n; k++) pxr(c, x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, col); };
 const hubKind = {
-  grind: (c, hx, hy, y, i, f) => {   // a grindstone on a post frame; sparks fly where the blade meets it
-    for (const dx of [-11, 11]) { c.fillStyle = "#46301e"; c.fillRect(hx + dx - 1, hy, 2, y - hy); c.fillStyle = "#6a4a2e"; c.fillRect(hx + dx - 1, hy, 1, y - hy); }
-    c.fillStyle = "#46301e"; c.fillRect(hx - 14, y - 1, 28, 2);
+  grind: (c, hx, hy, y, i, f, front) => {   // a grindstone on a post frame; sparks fly where the blade meets it
+    if (!front) { for (const dx of [-11, 11]) { c.fillStyle = "#46301e"; c.fillRect(hx + dx - 1, hy, 2, y - hy); c.fillStyle = "#6a4a2e"; c.fillRect(hx + dx - 1, hy, 1, y - hy); }
+    c.fillStyle = "#46301e"; c.fillRect(hx - 14, y - 1, 28, 2); return; }
     discAt(c, hx, hy, 12, (a, b, d) => d > 11 ? "#5e6068" : (a + b < -4 ? "#c0c0c8" : d < 2 ? "#44454e" : (a + b > 4 ? "#7e7e88" : "#a4a4ae")));
     const th = (i / 8) * Math.PI * 2; lineAt(c, hx + Math.cos(th) * 2, hy + Math.sin(th) * 2, hx + Math.cos(th) * 11, hy + Math.sin(th) * 11, "#6a6a74");
   },
-  winch: (c, hx, hy, y, i) => {
-    c.fillStyle = "#46301e"; c.fillRect(hx - 9, hy - 3, 2, y - hy + 3); c.fillRect(hx + 7, hy - 3, 2, y - hy + 3); c.fillStyle = "#6a4a2e"; c.fillRect(hx - 9, hy - 3, 1, y - hy + 3);
-    discAt(c, hx, hy, 7, (a, b, d) => d > 6 ? "#46301e" : d < 1.5 ? "#241a26" : (a + b < 0 ? "#c49c64" : "#8a6440")); for (let k = -5; k <= 5; k += 2) pxr(c, hx + k, hy + (k % 4 ? 5 : 4), "#b8a070");
+  winch: (c, hx, hy, y, i, f, front) => {
+    if (!front) { c.fillStyle = "#46301e"; c.fillRect(hx - 9, hy - 3, 2, y - hy + 3); c.fillRect(hx + 7, hy - 3, 2, y - hy + 3); c.fillStyle = "#6a4a2e"; c.fillRect(hx - 9, hy - 3, 1, y - hy + 3); return; }
+    discAt(c, hx, hy, 8, (a, b, d) => d > 7 ? "#1c1820" : d < 1.5 ? "#e8e0c8" : d > 5 ? "#8a909c" : (a + b < 0 ? "#e4d4a0" : "#b8a070")); for (let k = -5; k <= 5; k += 2) pxr(c, hx + k, hy + (k % 4 ? 5 : 4), "#b8a070");
     const th = (i / 8) * Math.PI * 2; lineAt(c, hx + Math.cos(th) * 1, hy + Math.sin(th) * 1, hx + Math.cos(th) * 6, hy + Math.sin(th) * 6, "#46301e");
     c.fillStyle = "#b8a070"; c.fillRect(hx - 5, hy + 3, 10, 1);
   },
@@ -745,8 +745,9 @@ const crankMan = (S, kind, lx, ly, f, o = {}) => {
   const dir = o.flip ? -1 : 1, i = f % 8, [x, y] = S.P(lx, ly);
   const rec = baked(ENG, "winch", i, !!o.flip, o.variant ?? "engineer");
   const hx = x + 8 * dir, hy = y - 28, m = rec.marks && rec.marks.grip, gx = m ? x + dir * m[0] : hx, gy = m ? y + m[1] : hy;
-  S.addDraw((c) => hubKind[kind](c, hx, hy, y, i, f), lx, ly, -2);
+  S.addDraw((c) => hubKind[kind](c, hx, hy, y, i, f, false), lx, ly, -2);
   S.add(rec, lx, ly, { ground: false });
+  S.addDraw((c) => hubKind[kind](c, hx, hy, y, i, f, true), lx, ly, 1);
   S.addDraw((c) => {
     lineAt(c, hx, hy, gx, gy, "#241a26"); lineAt(c, hx, hy - 1, gx, gy - 1, "#d8c8a0"); c.fillStyle = "#241a26"; c.fillRect(gx - 2, gy - 2, 4, 4); c.fillStyle = "#c8ccd4"; c.fillRect(gx - 1, gy - 1, 2, 2);
     if (kind === "grind") for (let k = 0; k < 5; k++) { const a = hash(f * 7 + k, 3), b = hash(f * 3 + k, 9); pxr(c, hx + dir * (9 + a * 7), hy + 7 + b * 4 - a * 2, k % 2 ? "#ffe27a" : "#ffb030"); }
