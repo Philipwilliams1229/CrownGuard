@@ -44,3 +44,10 @@ frames of every loop before reporting; say NOT CHECKED otherwise.
 
 ## Crags, storm
 No notes yet. Carried to round 3's page unchanged.
+
+## Published (2026-11-28)
+
+Private Artifact "Crownguard Iron Overhaul, Round 3" (slug 10cc3cf4-1061-4147-bbc5-0c10f3b59af6), note boxes on
+(db collection `notes`, read with db_list). Page source in the session scratchpad `iron-page3/`. Crags and storm are
+round 2's, unchanged. The skew bridge is TODAY's bridge.js drawing (the river's widening tapers to meet it); not yet
+restyled for Iron: asked on the page. The golden skew stills in .shots are stale (the old deck): not on the page.
