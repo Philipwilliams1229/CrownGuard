@@ -175,7 +175,7 @@
           fc.drawImage(bg, cx * 2, cy * 2, FW, FH, 0, 0, FW, FH);
           for (const it of live) {
             const ph = h2(it.x | 0, it.y | 0, 61) * 0.22, w = Math.sin(2 * Math.PI * (f / F + ph)), gust = 0.62 + 0.38 * Math.sin(2 * Math.PI * (2 * f / F + ph * 2));
-            const a = 2 * Math.round(AMP[it.sp] * strength * (w * gust * 0.8 + BIAS) / 2);
+            const ST = WL === "strong" ? 4 : 2, a = ST * Math.round(AMP[it.sp] * strength * (w * gust * 0.8 + BIAS) / ST);
             const sp = pose(it, a);
             fc.drawImage(sp.cv, Math.round(it.x * 2 - sp.ax - cx * 2), Math.round(it.y * 2 - sp.ay - cy * 2));
           }
