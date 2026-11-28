@@ -58,3 +58,7 @@ narrowed, TODAY taken from round 1's shots (`ovi1_*_today`), loops playing. Page
 `iron-page2/` (index.html + img/); `/tmp/claude-0/conv2.py <dir>` converts the PNGs it names to WebP.
 Lead's follow-ups during the round: crags shrub as ragged drifts in the trees' crimson (TODAY's heather recoloured in
 the round-2 crags renders only; the page shows round 1's untouched TODAY), the quarry crane redone as a derrick.
+Note boxes (2026-11-28, owner on a phone: artifact comments weren't reaching the lead, and 3 were deleted by
+accident): the round-2 page declares `db` + `user`; each panel and an "Anything else" box saves notes to collection
+`notes` ({panel, text, at}). Read them with db_list (slug 9a961623-..., collection "notes"). Use the same on future
+concept pages.
