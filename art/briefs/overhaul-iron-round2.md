@@ -50,3 +50,11 @@ NARROWS: the owner's pick, with the changes they named, polished. Not new ideas.
 ## Report (short)
 
 What changed per panel, paths, NOT CHECKED items, weak spots, and anything the lead must decide.
+
+## Published (2026-11-28)
+
+Private Artifact "Crownguard Iron Overhaul, Round 2" (slug 9a961623-2574-432e-832a-b0474f377340): the owner's picks
+narrowed, TODAY taken from round 1's shots (`ovi1_*_today`), loops playing. Page source in the session scratchpad
+`iron-page2/` (index.html + img/); `/tmp/claude-0/conv2.py <dir>` converts the PNGs it names to WebP.
+Lead's follow-ups during the round: crags shrub as ragged drifts in the trees' crimson (TODAY's heather recoloured in
+the round-2 crags renders only; the page shows round 1's untouched TODAY), the quarry crane redone as a derrick.
