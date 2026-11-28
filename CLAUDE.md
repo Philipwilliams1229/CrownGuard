@@ -1883,12 +1883,12 @@ own blows) and is not trampled by that ram again for `RAM_RETRAMPLE_MS`
 archers; Garrison L3 / Errant / Lancer / Levy knights live on 25-55;
 Paladins, the Champion and the gate halberdiers shrug it off. Headless: L3
 knights 200 -> 25, down 1.5 s, then 56 into its flank; L1 still dies.
-**Then 175 -> 300** (owner, 2026-11-28): who lives through a trample now: Paladins (280, with a rank of
-Boiled Leather or more), Radiant Basilica, the Grand Champion, Crossbow Company knights (230 +30% tree), the Lancers
-only with the whole tree; Aldric, Osric, Hale, Wren from level 7, Ysolde from 6; squires, templars, Hale's watchmen
-retinue; Hale's levy soldiers from his level 4 (not its crossbows); the Gate Guard from tier 3 (its plate takes 30%).
-Dead: every garrison knight L1-3 and the Knights Errant even with the full tree, every militia / Levy tier, every
-archer. Crowstair `--endure --check-wall`: 1975 / 1367 -> 1965 / 1338, 0 passes.
+**Then 500, heroes 40%** (owner, 2026-11-28: "I pretty much only want the heroes to survive. maybe the grand
+champion"): `crushDmg` 500 kills every soldier through a trample (Radiant Basilica tops out at 493 with the full tree,
+the tier-4 Gate Guard takes 350 through his plate) except the Grand Champion (950); a HERO loses `heroCrush` 0.4 of
+his own max health instead (update.js `trample`), so one trample never kills him and a second ram's can. Headless:
+Wren / Aldric / Ysolde at level 1 each left at 60%. Crowstair `--endure --check-wall`: 1975 / 1367 -> 1985 / 1343,
+0 passes.
 Then (owner, same day) it tramples **heroes and every reinforcement** too:
 `rollOver` (update.js, run for each live `crush` foe right after the ram-wall
 pass) tramples any unit of any band (garrisons, heroes, retinue, militia,

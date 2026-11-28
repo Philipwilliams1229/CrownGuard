@@ -625,7 +625,7 @@ const makeEnemy = (type, mult) => {
     flying: !!d.flying, haunts: !!d.haunts, holyOnly: !!d.holyOnly, raisesOnKill: !!d.raisesOnKill, swarms: d.swarms || 0, guard: d.guard || 0, guardMax: d.guard || 0, guardFlash: 0,
     roadBlock: d.roadBlock || 0, packRange: d.packRange || 0, capDist: Infinity,
     airAtk: d.airAtk || 0, airReach: d.airReach || 0, airFight: null, airOx: 0, airOy: 0,
-    immSlow: !!d.immSlow, immStun: !!d.immStun, crush: !!d.crush, crushDmg: d.crushDmg || 0, mounted: !!d.mounted,
+    immSlow: !!d.immSlow, immStun: !!d.immStun, crush: !!d.crush, crushDmg: d.crushDmg || 0, heroCrush: d.heroCrush || 0, mounted: !!d.mounted,
     trampleLeft: d.trample || 0, trampleMax: d.trample || 0, trampleEvery: d.trampleEvery || 0, trampleCd: null,
     rangedAtk: d.rangedAtk || 0, rangedRange: d.rangedRange || 0, rangedRate: d.rangedRate || 0, rangedCd: 0,
     wardEvery: d.wardEvery || 0, wardHits: d.wardHits || 0, wardStep: d.wardStep || 0, wardRange: d.wardRange || 0, wardCd: null, wardFx: d.wardFx || null, wardSelf: d.wardSelf !== false,
@@ -1120,8 +1120,11 @@ const RAM_KNOCK_MS = 1500, RAM_RETRAMPLE_MS = 4000;
 // band's): `crushDmg` (none = the old outright kill), he lets go of whatever
 // he held, is thrown off the ram's path and down RAM_KNOCK_MS, and takes its
 // flank rather than its front for RAM_RETRAMPLE_MS.
+// A HERO is struck for `heroCrush` of his own max health instead (owner, 2026-11-28:
+// only the heroes, and the Grand Champion, should live through one).
 const trample = (g, host, u, ram, tms) => {
-  u.hp -= ram.crushDmg ? ram.crushDmg * (1 - (host.st?.armor || 0)) : u.hp;
+  if (host.kind === "hero" && ram.heroCrush) u.hp -= ram.heroCrush * (u.maxHp || u.hp);
+  else u.hp -= ram.crushDmg ? ram.crushDmg * (1 - (host.st?.armor || 0)) : u.hp;
   g.effects.push({ type: "hit", x: u.x, y: u.y - 10, ttl: 260 });
   g.effects.push({ type: "dust", x: u.x, y: u.y + 6, ttl: 420, r: 14 });
   g.shake = Math.max(g.shake, 4);

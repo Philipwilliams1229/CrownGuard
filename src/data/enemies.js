@@ -14,6 +14,7 @@
 //   crush          no one holds it: a knight (militia, squire, gate guard) who
 //                  steps in front of it is trampled for `crushDmg` (or killed, with
 //                  none) and knocked aside, and it rolls on; the hero keeps clear
+//   heroCrush      a hero it tramples loses this share of his max health instead
 //   flying         knights cannot block it at all
 //   ranged*        it shoots your knights from outside their reach
 //   ward*          it hands out `guard` to nearby allies (wardFx: its look)
@@ -181,7 +182,7 @@ export const ENEMIES = {
     // speed 30 -> 46 with the wall: the whole army walks at the ram's pace, and
     // at 30 the crowd behind it arrived in one lump and doubled the sim's bleed
     faction: "iron", hp: 2000, speed: 38, bounty: 60, armor: 0.75, mres: -0.5, trapBane: 1.5, size: 34,
-    name: "Siege Ram", atk: 32, atkRate: 1200, castleDmg: 5, immSlow: true, immStun: true, crush: true, crushDmg: 300,
+    name: "Siege Ram", atk: 32, atkRate: 1200, castleDmg: 5, immSlow: true, immStun: true, crush: true, crushDmg: 500, heroCrush: 0.4,
     roadBlock: 50,
     // it never marches bare: [type, base count, more per war-wave, gap ms]
     escort: [["levy", 5, 0.6, 420], ["crossbow", 3, 0.35, 760]],
