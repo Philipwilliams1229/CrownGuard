@@ -567,6 +567,7 @@ const compose = (S, opt, towers, o = {}) => {
     const [ex, ey0, ey1] = sc.edge, n = 6, ftC = [];
     for (let k = 0; k < n; k++) { if (k % 3 !== 2) ftC.push([ex + 30, lerp(ey0, ey1, (k + 0.5) / n) + 4, 34]); }
     shrubAt(ex + 44, lerp(ey0, ey1, 0.22), 30, 12, 31, 30, ftC); shrubAt(ex + 60, lerp(ey0, ey1, 0.62), 22, 16, 33, 26, ftC); shrubAt(ex + 34, lerp(ey0, ey1, 0.9), 16, 7, 35, 10, ftC);
+    for (let k = 0; k < n; k++) { if (k % 3 !== 2) { tuftBed(S, ex + 22, lerp(ey0, ey1, (k + 0.5) / n) + 6, 34, 5, k % 2 ? "bracken" : "straw", 7, 950 + k); tuftBed(S, ex + 40, lerp(ey0, ey1, (k + 0.5) / n) + 8, 20, 5, "straw", 5, 970 + k); } }
     for (let k = 0; k < n; k++) {
       const y = lerp(ey0, ey1, (k + 0.5) / n) + (R() - 0.5) * 8, x = ex + (R() - 0.5) * 14;
       if (k % 3 === 2) continue;   // gaps, so the line breaks
