@@ -210,6 +210,8 @@ const oakCol2 = (seed) => { const n = PAL.oak.length, i = Math.abs(seed | 0) % n
 // the wood's depth: deeper trees take a cooler, darker leaf
 const hx2 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const deep = (c, dk) => { if (!dk) return c; const a = hx2(c), b = [34, 62, 52], t = dk > 1 ? 0.55 : 0.3; return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+// the deep wood's broadleaves: value down and a cool mix, so red / orange / gold sit in shadow (conifers keep deep())
+const deepLeaf = (c, dk) => { if (!dk) return c; const a = hx2(c), b = [42, 58, 68], v = dk > 1 ? 0.62 : 0.8, t = dk > 1 ? 0.24 : 0.12; return "#" + a.map((x, i) => Math.round(x * v * (1 - t) + b[i] * t).toString(16).padStart(2, "0")).join(""); };
 
 // ====================================================================================================
 // IRON MARCHES OVERHAUL, CONCEPT ROUND 1: TREES (2026-11-28; art/briefs/overhaul-iron-round1.md, panel 2)
@@ -301,7 +303,7 @@ export const IRON = {
   larch(k = 1, dk = 0, seed = 11, o = {}) {
     const T = T4, L = (o.lean || 0) * k, tall = 118 * k * (o.tall || 1), R = rng(seed * 13 + 5), sw = o.sway || 0;
     return sprite(Math.ceil(76 * k + Math.abs(L) * 2 + Math.abs(sw) * 2), Math.ceil(tall + 18 * k), 6, T, (P) => {
-      const bk = mat(IP.barkLarch), lit = mat("#d4b255", { contrast: 1.1 }), mid = mat("#bf9b45", { contrast: 1.1 }), gr = mat("#98984a", { contrast: 1.1 }), gr2 = mat("#8a9044", { contrast: 1.1 }), rs = mat("#a87840", { contrast: 1.1 });
+      const bk = mat(IP.barkLarch), lit = mat(deepLeaf("#d4b255", dk), { contrast: 1.1 }), mid = mat(deepLeaf("#bf9b45", dk), { contrast: 1.1 }), gr = mat(deepLeaf("#98984a", dk), { contrast: 1.1 }), gr2 = mat(deepLeaf("#8a9044", dk), { contrast: 1.1 }), rs = mat(deepLeaf("#a87840", dk), { contrast: 1.1 });
       const lx = (y) => L * Math.pow(Math.min(1, -y / tall), 1.3) + sw * Math.pow(Math.min(1, -y / tall), 1.3);
       P.body(WOOD); trunk(P, [0, 0], 1.9 * k, [[lx(-30 * k) * 0.5, -30 * k], [lx(-70 * k), -70 * k], [lx(-tall), -tall]], [1.5 * k, 1.1 * k, 0.6], bk, 40, seed, o.flare ?? 2); P.body(0);
       const mats = [lit, mid, gr, gr2, rs];
@@ -332,7 +334,7 @@ export const IRON = {
   birch(k = 1, dk = 0, seed = 5, o = {}) {
     const T = { ...T4, gaps: 0.32, sky: 0.22, leaf: 2.6, split: 1 }, V = fillVar(seed), SK = skelOf(V, k), L = (o.lean || 0) * k;
     return sprite(Math.ceil(120 * k + Math.abs(L) * 2), Math.ceil(168 * k), 10, T, (P) => {
-      const bk = mat("#e6e2d4"), mk = mat("#3a3034"), ms = ["#e2c44c", "#d0b048", "#dcc058"].map((c) => leafMat(deep(c, dk * 0.5), { contrast: 1.1 })), un = mat("#b89a3a");
+      const bk = mat("#e6e2d4"), mk = mat("#3a3034"), ms = ["#e2c44c", "#d0b048", "#dcc058"].map((c) => leafMat(deepLeaf(c, dk), { contrast: 1.1 })), un = mat("#b89a3a");
       const stems = [[-7, 3, -12, 112, -3], [6, 0, 9, 126, 3], [14, 4, 20, 98, 4]];
       P.body(WOOD);
       stems.forEach(([x0, y0, x1, h, bend], n) => {
@@ -341,7 +343,7 @@ export const IRON = {
         for (let t = 0.06; t < 0.85; t += 0.09 + h2(n, t * 100, seed) * 0.08) { const y = y0 * k + (top[1] - y0 * k) * t, x = x0 * k + (top[0] - x0 * k) * t + bend * k * Math.sin(t * Math.PI) * 0.5; P.line(x - 2, y, x + (h2(n, t * 99, 3) > 0.5 ? 1 : 0), y, mk, 41 + y0, { wrap: true }); }
       });
       const M = [[-20, -104, 12, 9], [-12, -86, 13, 9], [8, -122, 13, 10], [14, -100, 14, 9.5], [-4, -70, 11, 7], [28, -90, 11, 8], [-26, -76, 9, 6.5]];
-      const MM = dressMasses(M.map(([mx, my, rx, ry], i) => ({ x: mx * k + L * 0.8, y: my * k, rx: rx * k, ry: ry * k, m: ms[i % 3], z: 60 + i * 4, bias: 0, split: 1, noUnder: true })), V, k);
+      const MM = dressMasses(M.map(([mx, my, rx, ry], i) => ({ x: mx * k + L * 0.8, y: my * k, rx: rx * k, ry: ry * k, m: ms[i % 3], z: 60 + i * 4, bias: -Math.min(1, dk), split: 1, noUnder: true })), V, k);
       P.body(0); clothe(P, MM, T, V, seed, un);
     });
   },
@@ -349,11 +351,11 @@ export const IRON = {
   rowan(k = 1, dk = 0, seed = 6, o = {}) {
     const T = { ...T4, gaps: 0.2, sky: 0.12, leaf: 2.8, split: 1 }, V = fillVar(seed), SK = skelOf(V, k), L = (o.lean || 0) * k, R = rng(seed * 17 + 3);
     return sprite(Math.ceil(110 * k + Math.abs(L) * 2 + Math.abs(o.sway || 0) * 2), Math.ceil(120 * k), 8, T, (P) => {
-      const bk = mat("#6c5c52"), ms = ["#a8442a", "#963a26", "#b85a2c"].map((c) => leafMat(deep(c, dk * 0.4), { contrast: 1.1 })), un = mat("#8a3c26"), brr = mat("#c83a2c", { contrast: 1 });
+      const bk = mat("#6c5c52"), ms = ["#a8442a", "#963a26", "#b85a2c"].map((c) => leafMat(deepLeaf(c, dk), { contrast: 1.1 })), un = mat("#8a3c26"), brr = mat("#c83a2c", { contrast: 1 });
       const TR0 = 88 * k, shf = (pt) => [pt[0] + swx(pt[1], TR0), pt[1]], FK = shf(SK(L * 0.5, -40 * k)), BL = shf(SK(-16 * k + L * 0.7, -62 * k, 1, 0.7)), BR = shf(SK(16 * k + L * 0.9, -66 * k, 2, 0.8)), BT = shf(SK(L * 0.8, -76 * k, 3, 0.3));
       P.body(WOOD); trunk(P, [0, 0], 4 * k, [shf(SK(-1 * k + L * 0.2, -22 * k)), FK], [3.3 * k, 2.8 * k], bk, 40, seed, o.flare ?? 3);
       for (const t of [BL, BR, BT]) bark(P, [FK, t], [2.2 * k, 1.1], bk, 41, { strokes: false });
-      const M = [[-18, -72, 15, 11], [18, -74, 15, 11], [0, -88, 16, 11], [-4, -62, 13, 8]].map(([x, y, rx, ry], i) => ({ x: x * k + L * 0.85, y: y * k, rx: rx * k, ry: ry * k, m: ms[i % 3], z: 60 + i * 4, bias: 0, split: 1 }));
+      const M = [[-18, -72, 15, 11], [18, -74, 15, 11], [0, -88, 16, 11], [-4, -62, 13, 8]].map(([x, y, rx, ry], i) => ({ x: x * k + L * 0.85, y: y * k, rx: rx * k, ry: ry * k, m: ms[i % 3], z: 60 + i * 4, bias: -Math.min(1, dk), split: 1 }));
       P.body(0); const DM = dressMasses(M, V, k); clothe(P, DM, T, V, seed, un);
       for (let n = 0; n < 5; n++) { const m = DM[n % DM.length], a = -2.6 + R() * 2.2, x = Math.round(m.x + (m._dx || 0) + Math.cos(a) * m.rx * 0.7), y = Math.round(m.y + Math.sin(a) * m.ry * 0.5 + 2); for (const [dx, dy] of [[0, 0], [1, 0], [0, 1]].slice(0, 2 + (n & 1))) P.dot(x + dx, y + dy, brr, 95, { n: [-0.3, -0.4, 0.8], noLine: true }); }
     });
@@ -362,11 +364,11 @@ export const IRON = {
   oak(k = 1, dk = 0, seed = 8, o = {}) {
     const T = { ...T4, gaps: 0.1, sky: 0.06, leaf: 3, split: 2 }, V = fillVar(seed), SK = skelOf(V, k), L = (o.lean || 0) * k;
     return sprite(Math.ceil(170 * k + Math.abs(L) * 2), Math.ceil(140 * k), 10, T, (P) => {
-      const bk = mat("#54463a"), ms = (OAKS[o.step ?? 1]).map((c) => leafMat(deep(c, dk * 0.4), { contrast: 1.12 })), un = mat("#6a3a1e");
+      const bk = mat("#54463a"), ms = (OAKS[o.step ?? 1]).map((c) => leafMat(deepLeaf(c, dk), { contrast: 1.12 })), un = mat("#6a3a1e");
       const FK = SK(L * 0.4, -44 * k);
       P.body(WOOD); trunk(P, [0, 0], 7 * k, [SK(-1 * k, -24 * k), FK], [6 * k, 5.2 * k], bk, 40, seed, o.flare ?? 0);
       [[-30, -66], [28, -64], [0, -80]].forEach(([x, y], i) => bark(P, [FK, SK(x * 0.5 * k + L * 0.5, (y + 14) * k, 0, 0.4), SK(x * k + L * 0.8, y * k, i + 1, 0.5)], [4 * k, 2.8 * k, 1.5], bk, 41, { strokes: false, weldRoot: 8 * k }));
-      const M = [[-32, -78, 26, 20], [30, -76, 26, 20], [0, -98, 30, 21], [-2, -66, 22, 13], [-52, -62, 14, 10], [50, -60, 14, 10]].map(([x, y, rx, ry], i) => ({ x: x * k + L * 0.8, y: y * k, rx: rx * k, ry: ry * k, m: ms[i % 3], z: 58 + i * 3, bias: 0 }));
+      const M = [[-32, -78, 26, 20], [30, -76, 26, 20], [0, -98, 30, 21], [-2, -66, 22, 13], [-52, -62, 14, 10], [50, -60, 14, 10]].map(([x, y, rx, ry], i) => ({ x: x * k + L * 0.8, y: y * k, rx: rx * k, ry: ry * k, m: ms[i % 3], z: 58 + i * 3, bias: -Math.min(1, dk) }));
       P.body(0); clothe(P, dressMasses(M, V, k), T, V, seed, un);
     });
   },
@@ -374,10 +376,10 @@ export const IRON = {
   aspen(k = 1, dk = 0, seed = 9, o = {}) {
     const T = { ...T4, gaps: 0.2, sky: 0.16, leaf: 2.6, split: 1 }, V = fillVar(seed), L = (o.lean || 0) * k;
     return sprite(Math.ceil(90 * k + Math.abs(L) * 2 + Math.abs(o.sway || 0) * 2), Math.ceil(168 * k), 8, T, (P) => {
-      const bk = mat("#b4b8a0"), mk = mat("#4a4a40"), ms = ["#d8b840", "#c8a638", "#e0c85a"].map((c) => leafMat(c, { contrast: 1.08 })), un = mat("#b89a2c");
+      const bk = mat("#b4b8a0"), mk = mat("#4a4a40"), ms = ["#d8b840", "#c8a638", "#e0c85a"].map((c) => leafMat(deepLeaf(c, dk), { contrast: 1.08 })), un = mat("#b89a2c");
       P.body(WOOD); const TA = 142 * k; trunk(P, [0, 0], 3.2 * k, [[L * 0.2 + swx(-46 * k, TA), -46 * k], [L * 0.55 + swx(-92 * k, TA), -92 * k], [L * 0.9 + swx(-128 * k, TA), -128 * k]], [2.6 * k, 2 * k, 1.2], bk, 40, seed, o.flare ?? 1);
       for (let t = 0.1; t < 0.6; t += 0.11 + h2(seed, t * 100, 3) * 0.06) { const sxm = swx(-128 * k * t, TA); P.line(-2 + L * 0.6 * t + sxm, -128 * k * t, 1 + L * 0.6 * t + sxm, -128 * k * t, mk, 41, { wrap: true }); }
-      const M = [[-4, -64, 15, 8], [6, -82, 15, 8.5], [-6, -100, 14, 8.5], [4, -118, 13, 8], [0, -134, 10, 6], [-14, -88, 9, 6], [16, -106, 9, 6]].map(([x, y, rx, ry], i) => ({ x: x * k + L * (0.5 + 0.5 * (-y / 140)), y: y * k, rx: rx * k, ry: ry * k, m: ms[i % 3], z: 60 + i * 3, bias: 0, split: 1, noUnder: true }));
+      const M = [[-4, -64, 15, 8], [6, -82, 15, 8.5], [-6, -100, 14, 8.5], [4, -118, 13, 8], [0, -134, 10, 6], [-14, -88, 9, 6], [16, -106, 9, 6]].map(([x, y, rx, ry], i) => ({ x: x * k + L * (0.5 + 0.5 * (-y / 140)), y: y * k, rx: rx * k, ry: ry * k, m: ms[i % 3], z: 60 + i * 3, bias: -Math.min(1, dk), split: 1, noUnder: true }));
       P.body(0); clothe(P, dressMasses(M, V, k), T, V, seed, un);
     });
   },

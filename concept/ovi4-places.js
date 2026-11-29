@@ -45,7 +45,7 @@ const I = {
   steel: mat("#7c8494", { contrast: 1.1 }), steelD: mat("#4c5262", { contrast: 1.1 }), rust: mat("#8a5a3a", { contrast: 1.1 }), brass: mat("#c09a44", { contrast: 1.1 }),
   ash: mat("#9496a0", { contrast: 1.2 }), ashD: mat("#6a6c78", { contrast: 1.2 }), ashL: mat("#b4b6c0", { contrast: 1.1 }),
   coal: flat("#2a2024"), hot: flat("#e0602a", { emis: true }), slate: mat("#5c606c", { contrast: 1.0 }), slateD: mat("#454952", { contrast: 1.0 }),
-  mud: mat("#5a4632", { contrast: 0.9 }), purple: mat("#8a5a8a"), purpleD: mat("#64426c"), purpleL: flat("#b883b0"), bracken: mat("#946238"), water: flat("#3a4a58"),
+  mud: mat("#5a4632", { contrast: 0.9 }), oxS: mat("#662323", { contrast: 1.15 }), oxLS: mat("#7e352f"), purple: mat("#8a5a8a"), purpleD: mat("#64426c"), purpleL: flat("#b883b0"), bracken: mat("#946238"), water: flat("#3a4a58"),
 };
 const EARTH = ["#6a5a44", "#7a6a50", "#8a7a5c", "#5a4a38"], MUD = ["#4a3a2a", "#5a4632", "#6a5640", "#3a2c20"], FLAG = ["#8c8678", "#a09a8a", "#74705e", "#6a665a"];
 const px1 = (c, x, y, col) => { c.fillStyle = col; c.fillRect(x, y, 1, 1); };
@@ -75,10 +75,10 @@ const GREY = [[222, 220, 228], [188, 186, 198], [152, 150, 164], [120, 118, 134]
 // density is the sum of the puffs over it, stepped to four values and dithered at the edges (no hard balls, no outline);
 // lit from the upper left. ph is the loop phase (0..1), h the column's height, wind its lean.
 export const smokeSpr = (ph, h = 44, wind = 1, o = {}) => mm(`smoke2|${Math.round(ph * 24)}|${h}|${wind}|${o.k ?? 1}|${o.dark ?? 0}`, () => {
-  const W = Math.ceil(h * 0.85 + 34), H = h + 22, ox = 14, oy = H - 3, N = 20, k = (o.k ?? 1);
+  const W = Math.ceil(h * 0.85 + 34), H = h + 22, ox = 14, oy = H - 3, N = 9, k = (o.k ?? 1);
   const dens = new Float32Array(W * H), lit = new Float32Array(W * H);
   for (let n = 0; n < N; n++) {
-    const p = (n / N + ph) % 1, rad = (2.2 + Math.pow(p, 0.75) * 9) * k, cy = oy - p * h, cx = ox + wind * (p * p * h * 0.55) + Math.sin(p * 5.2 + n * 2.3) * (0.8 + 2 * p), a0 = Math.min(1, p * 7) * Math.pow(1 - p, 1.15) * 0.9;
+    const p = (n / N + ph) % 1, rad = (3 + p * 11) * k, cy = oy - p * h, cx = ox + wind * Math.pow(p, 1.5) * h * 0.3 + Math.sin(p * 5.2 + n * 2.3) * (1.5 + 4 * p), a0 = Math.min(1, p * 5) * Math.pow(1 - p, 0.8);
     for (let j = Math.floor(-rad - 1); j <= rad + 1; j++) for (let i = Math.floor(-rad - 1); i <= rad + 1; i++) {
       const X = Math.round(cx + i), Y = Math.round(cy + j); if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
       const d = Math.hypot(i, j * 1.1) / rad; if (d >= 1) continue;
@@ -86,13 +86,13 @@ export const smokeSpr = (ph, h = 44, wind = 1, o = {}) => mm(`smoke2|${Math.roun
     }
   }
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
-  const STEP = [0.26, 0.44, 0.62, 0.8];
+  const STEP = [0.3, 0.5, 0.7, 0.85];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const d = dens[y * W + x]; if (d < 0.045) continue;
     const q = Math.min(3.99, d * 4.4), lv = Math.floor(q), fr = q - lv, L = lv + (BAY[(x & 3) + ((y & 3) << 2)] / 16 < fr ? 1 : 0);
     if (L <= 0) continue;
     const t = Math.max(0, Math.min(3, Math.floor(1.7 - lit[y * W + x] / Math.max(0.05, d) * 2.2 + (o.dark ?? 0) + (L > 2 ? 0.6 : 0))));
-    const [r, g, b] = GREY[t]; c.fillStyle = `rgba(${r},${g},${b},${STEP[Math.min(3, L - 1)]})`; c.fillRect(x, y, 1, 1);
+    let [r, g, b] = GREY[t]; if (y > oy - 6) { r = (r + 200) / 2; g = (g + 160) / 2; b = (b + 120) / 2; } c.fillStyle = `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${STEP[Math.min(3, L - 1)]})`; c.fillRect(x, y, 1, 1);
   }
   return { cv, ox, oy };
 });
@@ -135,11 +135,12 @@ export const tent = (w, h, o = {}) => mm(`tent|${w}|${h}|${JSON.stringify(o)}`, 
   tufts(px, L - 2, Rr + vx + 2, 0, R, 0.5, 3.3, { every: 3, front: 0.6 });
 }, 6));
 export const pavilion = (w, h, o = {}) => mm(`pav|${w}|${h}|${JSON.stringify(o)}`, () => mk(2.3, w + 44, h + 44, (px, Lt) => {
-  const c1 = o.c1 ?? I.can, c2 = o.c2 ?? I.ox, L = -w / 2, Rr = w / 2, wh = h * 0.4, vx = w * 0.4, vy = -w * 0.2, sh = I.oxD;
+  const c1 = o.c1 ?? I.can, c2 = o.c2 ?? I.ox, L = -w / 2, Rr = w / 2, wh = h * 0.4, vx = w * 0.24, vy = -w * 0.12, sh = I.oxS;
   // the east side: a shaded wall with its skirt, the roof slope in shade, a ridge pole running back
   px.part().poly([[Rr, 0], [Rr + vx, vy], [Rr + vx, vy - wh], [Rr, -wh]], I.canD, 1.5, { n: F_EAST });
-  px.part().poly([[Rr, 0], [Rr + vx, vy], [Rr + vx, vy - wh * 0.2], [Rr, -wh * 0.2]], sh, 1.55, { n: F_EAST });
+  px.part().poly([[Rr, 0], [Rr + vx, vy], [Rr + vx, vy - wh * 0.2], [Rr, -wh * 0.2]], I.oxS, 1.55, { n: F_EAST });
   px.part().poly([[0, -h], [Rr + 4, -wh], [Rr + 4 + vx, vy - wh], [vx, vy - h]], sh, 1.8, { n: F_EAST });
+  for (const t of [0.25, 0.5, 0.75]) { const a = [vx * t, -h + (vy) * t], b = [Rr + 4 + vx * t, -wh + vy * t]; px.part().poly([a, b, [b[0] + 1.5, b[1]], [a[0] + 1.5, a[1]]], I.oxLS, 1.85); }
   px.part().line(0, -h, vx, vy - h, I.brass, 1.9); px.part().line(Rr + 4, -wh, Rr + 4 + vx, vy - wh, I.brass, 1.9);
   for (let k = 1; k < 4; k++) { const t = k / 4; px.toneLine(Rr + 4 - (Rr + 4) * t + vx * 0 + 0, -wh - (h - wh) * t, Rr + 4 - (Rr + 4) * t + vx, vy - wh - (h - wh) * t, -1); }
   // the front wall: seams, a skirt, a brass trim, shading toward the east
@@ -158,7 +159,7 @@ export const pavilion = (w, h, o = {}) => mm(`pav|${w}|${h}|${JSON.stringify(o)}
   px.part().poly([[L - 4, -wh], [Rr + 4, -wh], [0, -h]], c2, 3, { n: F_ROOF, round: 0.7 });
   for (let k = 0; k < 8; k += 2) px.part().poly([[lerp(L - 4, Rr + 4, k / 8), -wh], [lerp(L - 4, Rr + 4, (k + 1) / 8), -wh], [0, -h]], I.oxL, 3.05);
   px.part().line(L - 4, -wh, 0, -h, I.brass, 3.2); px.part().line(Rr + 4, -wh, 0, -h, I.brass, 3.2); px.part().line(L - 4, -wh, Rr + 4, -wh, I.brass, 3.2);
-  px.part().poly([[L - 4, -wh], [Rr + 4, -wh], [Rr + 4, -wh + 1.4], [L - 4, -wh + 1.4]], sh, 3.1);   // the eave's shade on the valance
+  px.part().poly([[L - 4, -wh], [Rr + 4, -wh], [Rr + 4, -wh + 1.4], [L - 4, -wh + 1.4]], I.oxD, 3.1);   // the eave's shade on the valance
   px.part().ellipse(0, -h - 1, 1.6, 1.6, I.brass, 3.4, { round: 0.9 }); px.part().line(0, -h - 2, 0, -h - 12, V.woodD, 4); pennant(px, 0.5, -h - 12, o.t ?? 0, 12, o.flag ?? I.ox);
   // corner poles, guy ropes and pegs
   for (const x of [L, Rr]) px.part().capsule(x, 0.5, 1.1, x, -wh - 1.5, 1, V.woodD, 2.7);
@@ -577,18 +578,29 @@ const paved = (S, lx, ly, rx, ry, seed = 2, worn_ = 0.12) => S.onGround((c) => {
 const mudPatch = (S, lx, ly, rx, ry, seed = 3) => { dirt(S, lx, ly, rx, ry, MUD, seed, 0.55); S.onGround((c) => { const [x0, y0] = S.P(lx, ly), R = rng(seed + 5); for (let k = 0; k < rx / 3; k++) { const px_ = x0 + Math.round((R() - 0.5) * rx * 1.5), py = y0 + Math.round((R() - 0.5) * ry * 1.4), w = 4 + Math.floor(R() * 7); for (let i = 0; i < w; i++) { px1(c, px_ + i, py, i < 2 || i > w - 3 ? "#3a4654" : "#4e6070"); if (i > 1 && i < w - 2) px1(c, px_ + i, py + 1, "#3a4654"); } for (let i = 1; i < 3; i++) px1(c, px_ + i, py - 1, "#7a8a96"); } }); };
 const heatherGround = (S, lx, ly, rx, ry, seed = 4, dens = 0.1) => S.onGround((c) => { const [x0, y0] = S.P(lx, ly); for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) { if (Math.hypot(i / rx, j / ry) > 1) continue; const h = hash(i + seed * 31, j - seed); if (h > dens) continue; const g = hash(i >> 2, j >> 2); px1(c, x0 + i, y0 + j, g > 0.55 ? "#7a4e7c" : g > 0.3 ? "#5e4062" : "#8a5a3a"); if (h < dens * 0.4) px1(c, x0 + i, y0 + j - 1, "#a070a0"); } });
 const pit = (S, lx, ly, rx, ry, o = {}) => S.onGround((c) => {
-  const [x0, y0] = S.P(lx, ly);
+  const [x0, y0] = S.P(lx, ly), HX = (i, j) => hash(i * 7 + 3, j * 5 + 1);
+  const rimY = (i) => -ry * Math.sqrt(Math.max(0, 1 - (i / rx) ** 2));
   for (let j = -ry - 3; j <= ry + 3; j++) for (let i = -rx - 3; i <= rx + 3; i++) {
-    const wob = (hash(i >> 3, j >> 2) - 0.5) * 0.3, d = Math.hypot(i / rx, j / ry) + wob; if (d > 1.05) continue;
-    if (d > 0.92 && hash(i, j) > 0.5) continue;
-    if (o.water && d < 0.8) { const lit = j < -ry * 0.2; px1(c, x0 + i, y0 + j, lit ? (((i + j) & 3) === 0 ? "#9ab4c4" : "#6a8696") : hash(i, j) > 0.97 ? "#aac4d4" : "#587486"); continue; }
-    const g = hash(i + 3, j), k = hash(i >> 1, j >> 1);
-    const dd = Math.hypot((i + rx * 0.08) / (rx * 0.62), (j - ry * 0.12) / (ry * 0.55));
-    if (dd < 1) { px1(c, x0 + i, y0 + j, dd > 0.92 ? "#5a5a64" : g > 0.9 ? "#7c7c86" : k > 0.7 ? "#6a6a74" : "#62626c"); continue; }
-    if (dd < 1.12 && j > 0) { px1(c, x0 + i, y0 + j, "#cacace"); continue; }
-    px1(c, x0 + i, y0 + j, d > 0.82 ? "#8a8a90" : g > 0.9 ? "#c0c0c4" : k > 0.7 ? "#a4a4a8" : g < 0.1 ? "#80808a" : "#b0b0b4");
+    const wob = (hash(i >> 3, j >> 2) - 0.5) * 0.12, d = Math.hypot(i / rx, j / ry) + wob;
+    if (d > 1.1) continue;
+    if (d > 1) { if (HX(i, j) > 0.55 && (i + j) % 2 === 0) px1(c, x0 + i, y0 + j, HX(i, j) > 0.8 ? "#a4a4a8" : "#8a8a90"); continue; }   // the spoil halo, 3 px at most
+    const top = rimY(i) + (hash(i >> 2, 5) - 0.5) * 1.2, dj = j - top, rim = d > 0.93;
+    let col;
+    if (dj < 1 && j < 0) col = "#c8c8cc";                                           // the lip
+    else if (dj < 6 && j < 0) col = (i % (9 + (i >> 3 & 3)) === 0 || (i + 4) % 11 === 0) ? "#5a5a64" : "#8a8a92";   // the face, with joints
+    else if (dj < 11 && i < 0 && j < 0) col = "#4a4a56";                              // the NW crescent of shade
+    else col = HX(i, j) > 0.93 ? "#7a7a84" : HX(i, j) < 0.06 ? "#5e5e68" : "#6a6a74";
+    if (rim && i > 0 && j > 0) col = "#d4d4d8";                                      // the lit lip, SE only
+    px1(c, x0 + i, y0 + j, col);
   }
-  if (!o.water) for (let n = 0; n < 9; n++) { const yy = y0 + Math.round(ry * 0.05) + n * 2, xx = x0 + Math.round(rx * 0.74) - n * 3; for (let w = 0; w < 9; w++) { px1(c, xx + w, yy, n % 2 ? "#8a8a92" : "#d0d0d4"); px1(c, xx + w, yy + 1, "#4e4e58"); } }
+  // a bench line at 55% depth: a pale lip over a shadow
+  const jb = Math.round(-ry + 1.1 * ry);
+  for (let i = -rx; i <= rx; i++) { if (Math.hypot(i / rx, jb / ry) > 0.94 || jb < rimY(i) + 12) continue; px1(c, x0 + i, y0 + jb - 1, "#cacace"); px1(c, x0 + i, y0 + jb, "#4e4e58"); px1(c, x0 + i, y0 + jb + 1, "#4e4e58"); }
+  // three block scars, 10 x 5, outlined
+  for (const [bi, bj] of [[-0.5, 0.15], [0.05, 0.5], [0.5, -0.1]]) { const bx = Math.round(x0 + bi * rx - 5), by = Math.round(y0 + bj * ry - 2); c.fillStyle = "#5a5a64"; c.fillRect(bx, by, 10, 1); c.fillRect(bx, by + 4, 10, 1); c.fillRect(bx, by, 1, 5); c.fillRect(bx + 9, by, 1, 5); c.fillStyle = "#7a7a84"; c.fillRect(bx + 1, by + 1, 8, 3); }
+  // pebbles SE, a puddle SW
+  for (let k = 0; k < 7; k++) { const a = hash(k, 77), b = hash(k, 78); px1(c, x0 + Math.round(rx * (0.25 + a * 0.55)), y0 + Math.round(ry * (0.25 + b * 0.5)), k % 2 ? "#a4a4a8" : "#8a8a92"); }
+  c.fillStyle = "#587486"; c.fillRect(x0 - Math.round(rx * 0.6), y0 + Math.round(ry * 0.45), 14, 4); c.fillStyle = "#7a96a8"; c.fillRect(x0 - Math.round(rx * 0.6) + 2, y0 + Math.round(ry * 0.45), 8, 1);
 });
 // the paving of a piece of road where it passes: just for the fort's gate (a worn threshold)
 export const OPTS = ["A", "B", "C"];
@@ -649,7 +661,7 @@ export const OPTIONS = {
       S.add(cauldron({ seed: 1 }), 244, 262); flameAt(S, 244, 259, f, 11, 0); smokeAt(S, 244, 256, f, 70, { ph: 0, wind: 1.1, k: 1.2 });
       man(S, "levy", 224, 268, f); man(S, "guard", 268, 270, f, { flip: true, ph: 4 });
       S.add(cauldron({ seed: 2, logs: [[-12, 1], [12, 3]] }), 112, 270); flameAt(S, 112, 267, f, 9, 3); smokeAt(S, 112, 264, f, 56, { ph: 0.4, wind: 1, k: 1.1 });
-      S.add(forge({ seed: 3 }), 336, 240); flameAt(S, 336, 232, f, 7, 2, 0); smokeAt(S, 336 - 9, 240 - 42, f, 66, { ph: 0.3, wind: 0.9, dark: 1, k: 1.1 });
+      S.add(forge({ seed: 3 }), 336, 240); flameAt(S, 336, 232, f, 7, 2, 0); smokeAt(S, 336 - 9, 240 - 42, f, 44, { ph: 0.3, wind: 0.35, dark: 1, k: 1.1 });
       man(S, "smith", 356, 244, f, { flip: true });
       S.add(pavilion(34, 34, { c1: I.canB, c2: I.oxD, t: T }), 396, 262);
       S.add(wagon({ seed: 7 }), 300, 276); S.add(crates({ seed: 6 }), 176, 270);
@@ -691,7 +703,7 @@ export const OPTIONS = {
       const T = TT(f);
       dirt(S, 262, 112, 280, 22, EARTH, 5, 0.9);
       tor(S, 262, 106, 3, 150); S.add(timberTower(44, { fire: true, seed: 9 }), 262, 100); flameAt(S, 262, 100 - (44 + 9) * 2.3 / 2, f, 32, 1);
-      smokeAt(S, 262, 100 - (44 + 9) * 2.3 / 2 - 4, f, 90, { ph: 0, wind: 1.3, k: 2 }); torFront(S, 262, 108, 5);
+      smokeAt(S, 262, 100 - (44 + 9) * 2.3 / 2 - 4, f, 90, { ph: 0, wind: 1.3, k: 2.2 }); torFront(S, 262, 108, 5);
       S.add(palisade(110, { seed: 3 }), 190, 122); S.add(palisade(110, { seed: 5 }), 338, 124);
       S.add(woodpile(2), 300, 106); S.add(tent(20, 17, { seed: 3, t: T }), 150, 90);
       man(S, "guard", 262, 128, f, { ph: 2 });
@@ -784,7 +796,7 @@ OPTIONS.camp.B = (S, f) => {   // B's camp, tents redone to fit, the commander's
   S.add(washLine(T), 204, 238); S.add(wagon({ seed: 7 }), 252, 280);
   for (const x of [276, 300, 324]) { man(S, "guardAtk", x, 246, f); man(S, "guardAtkN", x, 264, f, { ph: 0 }); }
   man(S, "guardN", 300, 228, f, { ph: 3 }); S.add(standard(T, { h: 34, amp: 2, seed: 9 }), 350, 226);
-  S.add(forge({ seed: 3 }), 368, 268); flameAt(S, 368, 260, f, 7, 2, 0); smokeAt(S, 368 - 9, 268 - 42, f, 66, { ph: 0.3, wind: 0.9, dark: 1, k: 1.1 }); man(S, "smith", 388, 272, f, { flip: true });
+  S.add(forge({ seed: 3 }), 368, 268); flameAt(S, 368, 260, f, 7, 2, 0); smokeAt(S, 368 - 9, 268 - 42, f, 44, { ph: 0.3, wind: 0.35, dark: 1, k: 1.1 }); man(S, "smith", 388, 272, f, { flip: true });
   S.add(pavilion(40, 40, { t: T }), 396, 222); S.add(crates({ seed: 6 }), 232, 226);
 };
 OPTIONS.camp.C = OPTIONS.camp.C;
@@ -891,7 +903,7 @@ OPTIONS.camp.B = (S, f) => {   // B's camp, now a working camp: grindstone, shie
   S.add(rack({ seed: 3 }), 342, 232);
   S.add(standard(T, { h: 34, amp: 2, seed: 9 }), 352, 218);
   sharpStation(S, 316, 268, f);
-  S.add(forge({ seed: 3 }), 372, 270); flameAt(S, 372, 262, f, 7, 2, 0); smokeAt(S, 372 - 9, 270 - 42, f, 66, { ph: 0.3, wind: 0.9, dark: 1, k: 1.1 }); work(S, "smith", 392, 274, f, { flip: true, ph: 6 });
+  S.add(forge({ seed: 3 }), 372, 270); flameAt(S, 372, 262, f, 7, 2, 0); smokeAt(S, 372 - 9, 270 - 42, f, 44, { ph: 0.3, wind: 0.35, dark: 1, k: 1.1 }); work(S, "smith", 392, 274, f, { flip: true, ph: 6 });
   S.add(pavilion(40, 40, { t: T }), 398, 224); S.add(crates({ seed: 6 }), 232, 226);
 };
 {

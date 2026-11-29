@@ -96,12 +96,12 @@
       for (const dd of removed) if (dd.forest) {
         const dep = forestDepthAt(dd.x, dd.y), dk = dep > 46 ? 2 : dep > 16 ? 1 : 0, h = h2(dd.x | 0, dd.y | 0, 41), r = h2(dd.x | 0, dd.y | 0, 43), slot = Math.floor(h2(dd.x | 0, dd.y | 0, 47) * 3);
         if (h > WOODKEEP[dk]) continue;
-        const x = dd.x, y = dd.y + 10, spr = () => put("spruce", x, y, dk === 0 ? 1 : dk === 1 ? 0.9 : 0.8, dk, slot, OPT === "C" ? { lean: dk === 0 ? 18 : 12, flag: 1 } : {});
+        const x = dd.x, y = dd.y + 10, spr = () => put("spruce", x, y + (dk >= 1 && slot === 0 ? 9 : 0), dk === 0 ? 1 : dk === 1 ? 0.9 : 0.8, dk, slot, OPT === "C" ? { lean: dk === 0 ? 18 : 12, flag: 1 } : {});
         const sco = (o) => (nearestOnPath(x, y).d < PATH_HALF + 44 ? spr() : put("scots", x, y, dk === 0 ? 0.9 : 0.8, dk, slot, o || {}));
         if (OPT === "M") {        // round 3: more broadleaf colour (rowan, orange oak, aspen, larch); conifers keep the mass
           if (dk === 0) { if (r < 0.2) put("larch", x, y, 1.05, 0, slot, { tall: 0.9 + slot * 0.12 }); else if (r < 0.4) put("rowan", x, y, 1, 0, slot); else if (r < 0.54) put("aspen", x, y, 0.78, 0, slot, { lean: 10 }); else if (r < 0.66) put("oak", x, y, 0.8, 0, slot, { step: 1 + (slot % 2) }); else if (r < 0.78) sco({ lean: 24, tall: 0.95 }); else spr(); }
-          else if (dk === 1) { if (r < 0.17) put("larch", x, y, 0.92, 0, slot, { tall: 0.95 }); else if (r < 0.34) put("rowan", x, y, 0.9, 0, slot); else if (r < 0.46) put("oak", x, y, 0.75, 0, slot, { step: 1 + (slot % 2) }); else if (r < 0.52) put("aspen", x, y, 0.72, 0, slot, { lean: 8 }); else if (r < 0.58) sco({ lean: 18, tall: 0.92 }); else spr(); }
-          else { if (r < 0.14) put("larch", x, y, 0.88, 0, slot); else if (r < 0.26) put("rowan", x, y, 0.85, 0, slot); else if (r < 0.34) put("oak", x, y, 0.7, 0, slot, { step: 1 + (slot % 2) }); else if (r < 0.4) put("aspen", x, y, 0.68, 0, slot, { lean: 8 }); else spr(); }
+          else if (dk === 1) { if (r < 0.17) put("larch", x, y, 0.92, dk, slot, { tall: 0.95 }); else if (r < 0.34) put("rowan", x, y, 0.9, dk, slot); else if (r < 0.46) put("oak", x, y, 0.75, dk, slot, { step: 1 + (slot % 2) }); else if (r < 0.52) put("aspen", x, y, 0.72, dk, slot, { lean: 8 }); else if (r < 0.58) sco({ lean: 18, tall: 0.92 }); else spr(); }
+          else { if (r < 0.14) put("larch", x, y, 0.88, dk, slot); else if (r < 0.26) put("rowan", x, y, 0.85, dk, slot); else if (r < 0.34) put("oak", x, y, 0.7, dk, slot, { step: 1 + (slot % 2) }); else if (r < 0.4) put("aspen", x, y, 0.68, dk, slot, { lean: 8 }); else spr(); }
         }
 
         if (OPT === "A") {        // the photograph: gold larch through dark fir
@@ -153,7 +153,8 @@
       const LIT = { larch: ["#d6aa3c", "#c68a38", "#e2bc50"], birch: ["#d8bc48", "#c8aa3e", "#e6d070"], rowan: ["#c4622c", "#b0502a", "#d27c36"], oak: ["#8a5c32", "#9c6c38", "#6c4a2a"], aspen: ["#f2d646", "#e6c438", "#f8e468"] };
       for (const it of items) {
         const px = Math.round(it.x * 2), py = Math.round(it.y * 2), rx = Math.round(IREACH[it.sp][1] * it.k * 1.9);
-        if (LIT[it.sp]) { leafLitter(ctx, px, py, Math.round(rx * 1.2), px + py, LIT[it.sp]); continue; }
+        if (LIT[it.sp]) { const dd = it.dk || 0, dv = (c) => { const k2 = dd > 1 ? 0.62 : dd ? 0.8 : 1; return "#" + [1, 3, 5].map((i2) => Math.round(parseInt(c.slice(i2, i2 + 2), 16) * k2).toString(16).padStart(2, "0")).join(""); };
+          leafLitter(ctx, px, py, Math.round(rx * 1.2 * (dd ? 0.63 : 1)), px + py, LIT[it.sp].map(dv)); continue; }
         if (it.sp === "thorn") { leafLitter(ctx, px, py, Math.round(rx * 0.8), px + py, ["#8a5a38", "#7a4a30"]); continue; }
         if (forestDepthAt(it.x, it.y) > -6) { if (h2(px, py, 5) < 0.5) standRing(ctx, px, py, Math.round(rx * 0.8), px * 3 + py, true); }
         else standRing(ctx, px, py, rx, px * 3 + py, true);

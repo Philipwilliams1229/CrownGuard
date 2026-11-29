@@ -310,22 +310,30 @@ let S_CROP = [0, 0];
 const vn = (x, y, sd) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sm = (t) => t * t * (3 - 2 * t), a = hash(xi + sd, yi), b = hash(xi + 1 + sd, yi), c = hash(xi + sd, yi + 1), d = hash(xi + 1 + sd, yi + 1); return lerp(lerp(a, b, sm(fx)), lerp(c, d, sm(fx)), sm(fy)); };
 // irregular drifts of crimson clumps (the trees panel's crimson), a ragged edge, gaps where the olive turf shows; `feet` gather more clumps round rock feet
 export const shrubDrift = (ctx, cx, cy, rx, ry, seed, n, feet = []) => {
-  const cl = [], R = rng(seed), CR = ["#46282e", "#622c36", "#84343e", "#a04c4a"], RU = ["#3e2418", "#5c3a24", "#7e5028", "#a06a34"], OL = ["#3e4824", "#58642f", "#6a7438"];
+  // wine and rust ramps (muted, few lit pixels), warm at half strength, olive on a third of the clumps, varied sizes with twins and notched tops, turf showing between
+  const cl = [], R = rng(seed), CR = ["#2e1c22", "#54242e", "#6e2a34", "#8a3a3c"], RU = ["#3a241c", "#553222", "#6e4226", "#86542c"], OL = ["#3e4824", "#58642f", "#6a7438"];
+  const warmH = (hex) => { const w = warm(hex), a = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), b = [1, 3, 5].map((i) => parseInt(w.slice(i, i + 2), 16)); return "#" + a.map((v, i) => Math.round((v + b[i]) / 2).toString(16).padStart(2, "0")).join(""); };
   for (let y = cy - ry - 8; y <= cy + ry + 8; y += 4) for (let x = cx - rx - 10; x <= cx + rx + 10; x += 6) {
     const qx = x + (R() - 0.5) * 6, qy = y + (R() - 0.5) * 3, e = ((qx - cx) / rx) ** 2 + ((qy - cy) / ry) ** 2, nz = vn(qx / 15, qy / 9, seed);
     let k = nz - e * 0.8 + 0.1;
     for (const [fx, fy, fr] of feet) k += Math.max(0, 1 - Math.hypot((qx - fx) / fr, (qy - fy) / (fr * 0.35))) * 0.6;
-    if (k < 0.2 + R() * 0.12) continue;
+    if (k < 0.3 + R() * 0.12) continue;
     if (nearestOnPath(S_CROP[0] + qx / 2, S_CROP[1] + qy / 2).d < PATH_HALF + 5) continue;
-    cl.push([qx, qy, 7 + Math.floor(R() * 8), 4 + Math.floor(R() * 3), nz < 0.38 && R() < 0.5, R() < 0.28]);
+    const w = 5 + Math.floor(R() * 14), h = 3 + Math.floor(R() * 4), olive = R() < 0.35, rust = !olive && R() < 0.2;
+    cl.push([qx, qy, w, h, olive, rust]);
+    if (R() < 0.25) cl.push([qx + 4 + R() * 2, qy + 1, Math.max(4, Math.round(w * 0.6)), Math.max(3, h - 1), olive, rust]);
   }
   cl.sort((p, q) => p[1] - q[1]);
   for (const [x, y, w, h, olive, rust] of cl) {
+    const nb = new Set([Math.floor(hash(x | 0, y | 0) * w), Math.floor(hash(y | 0, x | 0) * w), Math.floor(hash(w, x | 0) * w)]), fl = Math.floor(hash(x | 0, w) * w);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const u = (i + 0.5) / w * 2 - 1, v = (j + 0.5) / h * 2 - 1, e = (u * u * 0.9 + v * v * 1.1) + (hash(i + x | 0, j + y | 0) - 0.5) * 0.4;
       if (e > 1) continue;
-      const lit = (j < h * 0.45 && i < w * 0.7), t = lit && hash(i, j + x) > 0.3 ? 3 : j >= h - 1 ? 0 : (hash(i * 3, j + y) > 0.55 ? 2 : 1);
-      px1(ctx, Math.round(x - w / 2 + i), Math.round(y - h + j), warm(olive ? OL[Math.min(2, t > 2 ? 2 : t > 0 ? 1 : 0)] : (rust ? RU : CR)[t]));
+      if (j === 0 && nb.has(i) && w > 6) continue;   // notches out of the top row
+      let t = j < 2 && hash(i, j + x | 0) > 0.8 ? 3 : j >= h - 1 ? 0 : (hash(i * 3, j + y | 0) > 0.55 ? 2 : 1);
+      let col = olive ? OL[Math.min(2, t > 2 ? 2 : t > 0 ? 1 : 0)] : (rust ? RU : CR)[t];
+      if (!olive && j === 1 && i === fl) col = "#6a7438";   // an olive fleck in the clump
+      px1(ctx, Math.round(x - w / 2 + i), Math.round(y - h + j), warmH(col));
     }
   }
 };

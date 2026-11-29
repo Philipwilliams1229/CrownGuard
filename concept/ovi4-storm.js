@@ -30,7 +30,7 @@ const bay = (x, y) => (BAYER[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
 
 // ---- three ideas, three dials ------------------------------------------------------------------------------
 export const LOOK = {
-  A: { name: "Mirror", tone: "#aab6c8", dark: 0.74, sheen: [176, 202, 232], gloss: "slab", amt: 0.5, silt: [74, 62, 44], siltA: 0.5, bolt: "glass", stun: "shock", foam: "broken", puddle: "glass", hall: "shock", arcs: false },
+  A: { name: "Mirror", tone: "#aab6c8", dark: 0.74, sheen: [176, 202, 232], gloss: "slab", amt: 0.5, silt: [92, 84, 60], siltA: 0.3, bolt: "glass", stun: "shock", foam: "broken", puddle: "glass", hall: "shock", arcs: false },
   B: { name: "Arcs", tone: "#8c9bbb", dark: 0.66, sheen: [150, 172, 214], gloss: "bead", amt: 0.34, silt: [74, 62, 44], siltA: 0.5, bolt: "fork", stun: "cage", foam: "broken", puddle: "plain", hall: "arcs", arcs: true },
   // C (pass 2): A's look with B's per-body arcs
   C: { name: "Mirror + arcs", tone: "#aab6c8", dark: 0.74, sheen: [176, 202, 232], gloss: "slab", amt: 0.5, silt: [74, 62, 44], siltA: 0.5, bolt: "glass", stun: "rim", foam: "broken", puddle: "glass", hall: "rim", arcs: true },
@@ -163,8 +163,9 @@ const gloss = (ground, K, o, warm = 0) => {
     if (K.hall && K.hall[i]) { r *= 0.93; g *= 0.93; b *= 0.95; D[j] = r; D[j + 1] = g; D[j + 2] = b; continue; }   // halls keep their own colours
     if (!K.river.m[i]) { r = r * tn[0] / 255; g = g * tn[1] / 255; b = b * tn[2] / 255; } else { r *= 0.9; g *= 0.94; b *= 1; }
     if (K.river.m[i]) {
-      const a = o.siltA * (0.75 + 0.5 * h2(x >> 2, y >> 4, 5));
+      const lum = (r + g + b) / 765, a = o.siltA * (0.75 + 0.5 * h2(x >> 2, y >> 4, 5)) * (0.6 + 0.4 * clamp(lum / 0.3));
       r += (o.silt[0] - r) * a; g += (o.silt[1] - g) * a; b += (o.silt[2] - b) * a;
+      if ((!K.river.m[i - 4] || !K.river.m[i - 8] || !K.river.m[i - 12]) && bay(x, y) < 0.5) { r += (127 - r) * 0.35; g += (140 - g) * 0.35; b += (148 - b) * 0.35; }   // a dithered sky sheen down the west third
     } else if (K.river.bank[i] && !K.road[i]) {   // the flood has crept over the bank: wet mud, ragged
       const bb = K.river.bank[i], th = bb === 1 ? 1.1 : 0.35;   // the brown water laps over the bank: solid at the edge, ragged beyond
       if (bay(x, y) < th) { const a = bb === 1 ? 0.5 : 0.32; r += (o.silt[0] * 0.85 - r) * a; g += (o.silt[1] * 0.85 - g) * a; b += (o.silt[2] * 0.85 - b) * a; }
@@ -327,22 +328,25 @@ const rain = (c, f, F, x0, y0, w, h, n = 700) => {
 
 // ---- the river in spate: foam, per option ------------------------------------------------------------------------------------------
 const spate = (c, K, o, f, F) => {
-  // short broken foam along the banks (a dither that crawls, periodic) and a few cream flecks racing downstream
-  const E = K.river.edge, ph = f / F;
-  c.fillStyle = "#e6dcc0";
-  for (let i = 0; i < E.length; i += 2) {
-    const x = E[i], y = E[i + 1], hv = h2(x >> 1, y >> 1, 6);
-    if (((hv + ph * (1 + (x & 1))) % 1) < 0.07) { c.globalAlpha = 0.55 + 0.35 * hv; c.fillRect(x, y, 2, 1); }
-  }
+  // a 1-px wet bank line, foam as broken runs on the OUTER bends only, and 40 short streaks racing down the water
+  const E = K.river.edge;
+  c.fillStyle = "#2e2a22"; c.globalAlpha = 0.6;
+  for (let i = 0; i < E.length; i += 2) c.fillRect(E[i], E[i + 1], 1, 1);
   c.globalAlpha = 1;
   const inR = (X, Y0) => X > 0 && Y0 > 0 && X < PW && Y0 < PH && K.river.m[(Y0 | 0) * PW + (X | 0)];
   for (let ri = 0; ri < K.river.lines.length; ri++) {
     const { P, hw } = K.river.lines[ri], n = P.length, u = f / F;
-    for (let k = 0; k < 16; k++) {
+    for (let j = 4; j < n - 4; j += 3) {
+      const a = P[j - 4], b2 = P[j + 4], cross = a[2] * b2[3] - a[3] * b2[2];
+      if (Math.abs(cross) < 0.12 || h2(j, f >> 1, 83) > 0.6) continue;           // straight water has no foam
+      const side = -Math.sign(cross) * hw * 0.92, len = 3 + Math.floor(h2(j, ri, 84) * 4), q0 = P[j];
+      for (let q = 0; q < len; q++) { const X = q0[0] - q0[3] * side + q0[2] * q, Y0 = q0[1] + q0[2] * side + q0[3] * q; if (inR(X, Y0)) dot(c, X, Y0, "#cfc8ae", 0.6, 1); }
+    }
+    for (let k = 0; k < 40; k++) {
       const D = n / 8, idx = (h2(k, ri, 80) * n + u * D * (1 + (k & 1))) % n, i0 = Math.floor(idx), a = P[i0], bb = P[(i0 + 1) % n], fr = idx - i0;
       const lat = (h2(k, ri, 81) - 0.5) * 1.5 * hw, x = a[0] + (bb[0] - a[0]) * fr - a[3] * lat, y = a[1] + (bb[1] - a[1]) * fr + a[2] * lat;
-      const len = 2 + (k % 3);
-      for (let q = 0; q < len; q++) { const X = x + a[2] * q, Y0 = y + a[3] * q; if (inR(X, Y0)) dot(c, X, Y0, q === 0 ? "#f4eedb" : "#d8cca8", 0.85, 1 + (q === 0 ? 1 : 0)); }
+      const len = 6 + (k % 5);
+      for (let q = 0; q < len; q++) { const X = x + a[2] * q, Y0 = y + a[3] * q; if (inR(X, Y0)) dot(c, X, Y0, q === 0 ? "#f4eedb" : "#8a8468", q === 0 ? 0.9 : 0.5, 1); }
     }
   }
 };
@@ -360,23 +364,21 @@ export const tl = (f, at = 3) => {
 
 // ---- TODAY's tower shock (weatherfx.js hallShocks) in yellow: a static glow at the base and 2-4 short jagged arcs
 // that jump to a new place every ~45 ms (one in four frames skipped), each in three layers (deep, pale, white) with a mote at the end.
-const shockArcs = (c, cx, baseY, w, h, n, f, id, glowRx, lit) => {
+const shockArcs = (c, cx, baseY, w, h, n, f, id, glowRx, lit, edge = false) => {
   litEllipse(c, cx, baseY, glowRx, glowRx * 0.42, lit * 0.8, false, 0.7);
-  n = Math.max(1, n - 1);                                       // fewer arcs
+  const fh = f >> 1;                                              // each arc holds two frames
   for (let i = 0; i < n; i++) {
-    if ((f + i + id) % 3 === 0) continue;
-    const ax = cx + (h2(f + id, i, 320) - 0.5) * w * 0.8, ay = baseY - 4 - h2(f + id, i, 321) * h * 0.8;
-    const L = Math.max(5, w * 0.3), ang = h2(f + id, i, 322) * Math.PI * 2, bulge = (h2(f + id, i, 323) - 0.5) * L * 0.9;
+    if ((fh + i + id) % 4 === 0) continue;
+    const ax = edge ? cx + (i & 1 ? 1 : -1) * w * 0.5 : cx + (h2(fh + id, i, 320) - 0.5) * w * 0.8, ay = baseY - 4 - h2(fh + id, i, 321) * h * 0.8;
+    const L = clamp(w * 0.3, 7, 12), ang = h2(fh + id, i, 322) * Math.PI * 2, bulge = (h2(fh + id, i, 323) - 0.5) * L * 0.9;
     const ex = ax + Math.cos(ang) * L, ey = ay + Math.sin(ang) * L * 0.8;
-    // a rounded curve (quadratic) drawn as a single 1-px line
     const mx = (ax + ex) / 2 - Math.sin(ang) * bulge, my = (ay + ey) / 2 + Math.cos(ang) * bulge;
     let px0 = ax, py0 = ay;
-    c.fillStyle = Y[1];
-    for (let k = 1; k <= 10; k++) {
+    for (let k = 1; k <= 10; k++) {                               // one rounded 1-px line, white-hot
       const t = k / 10, x = (1 - t) * (1 - t) * ax + 2 * (1 - t) * t * mx + t * t * ex, y = (1 - t) * (1 - t) * ay + 2 * (1 - t) * t * my + t * t * ey;
-      seg(c, px0, py0, x, y, 1, Y[1], 1); px0 = x; py0 = y;
+      seg(c, px0, py0, x, y, 1, Y[0], 1); px0 = x; py0 = y;
     }
-    dot(c, ex, ey, Y[0], 1, 1);
+    dot(c, ex - 1, ey - 1, "#fffbe0", 1, 2);                     // a 2x2 mote at the end
   }
 };
 // ---- the per-option effects on a foe / a hall ------------------------------------------------------------------------------------
@@ -514,6 +516,7 @@ const hallStrike = (c, P, o, key, e, T, f, F, G) => {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (!inH(x, y)) continue;
     const j = (y * w + x) * 4; let r = D[j], g = D[j + 1], bb = D[j + 2];
+    if (o.hall === "shock") { r *= 0.88; g *= 0.88; bb *= 0.88; }
     const edge = !inH(x - 1, y) || !inH(x + 1, y) || !inH(x, y - 1) || !inH(x, y + 1);
     if (T.d <= 1) { const q = T.d === 0 ? 0.32 : 0.14; r += (255 - r) * q; g += (250 - g) * q; bb += (190 - bb) * q * 0.7; }
     if (o.hall === "scan") {
@@ -527,7 +530,7 @@ const hallStrike = (c, P, o, key, e, T, f, F, G) => {
   c.drawImage(out, cr.x, cr.y);
   // light on the ground round the struck base, and sparks
   const gy = H.t.y * RES + 6, base = b.w * 0.6;
-  if (o.hall === "shock") shockArcs(c, cx, gy, b.w * 0.8, b.h * 0.9, f < 12 ? 4 : 2, f, (H.t.id | 0) + 1, base * 1.2, 0.34 * s);
+  if (o.hall === "shock") shockArcs(c, cx, gy, b.w, b.h * 0.9, 5, f, (H.t.id | 0) + 1, base * 1.2, 0.34 * s, true);
   if (o.hall !== "shock") litEllipse(c, cx, gy, base, base * 0.3, 0.28 * s, false, 0.8);
   if (o.hall === "scan") { ring(c, cx, gy, base * 1.05, base * 0.34, Y[2], 0.9 * s, 1, 4); ring(c, cx, gy, base * 0.8, base * 0.26, Y[0], 0.8 * s, 1, 6); }
   if (o.hall === "rim") ring(c, cx, gy, base * 1.1 + (f % 8), base * 0.34 + (f % 8) * 0.3, Y[1], 0.7 * (1 - (f % 8) / 8) * s, 1);
@@ -626,4 +629,15 @@ export const pickEvents = (S, P, ST, want = ["puddle", "open", "hall"], hallI = 
   }
   P.events = evs;
   return evs;
+};
+
+// the soldier's sole line is set to the foe's: read both bboxes' bottoms and shift the soldier by the difference
+export const fixSole = (S, P, ST) => {
+  if (!ST.man || !ST.openFoes?.length) return false;
+  const f = P.tgt(ST.openFoes[0]), m = P.tgt(ST.man);
+  if (!f || !m) return false;
+  const d = (f.b.y + f.b.h) - (m.b.y + m.b.h);
+  if (Math.abs(d) < 1) return false;
+  ST.man.y += d / RES;
+  return true;
 };
