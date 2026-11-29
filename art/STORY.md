@@ -70,6 +70,16 @@ before writing any of it into the game.
 - **The guard's bonds:** Aldric and Hale are old rivals (the noble knight and the commoner
   captain: friendly rivalry, deep respect); Osric and Ysolde, faith against magic (they argue
   about the gods and the arcane, and each saves the other); Wren is a loner huntress.
+- **Wren's tie:** the old king took her in as an orphan of the outer lands; she serves the guard
+  for him, not for the court, so his death is personal for her. Growing up among them she became
+  friendly with the rest of the guard, though she is still the loner.
+- **The Hollowfen chapter: hunting the necromancers.** The Marshal sends the guard to wipe out the
+  banished necromancers ("they must have done it"); the dead rise all chapter; at its end the guard
+  find the necromancers' prize: the king himself.
+- **Laying the king to rest:** all five together, Osric giving the last rites; all five hear his
+  final word.
+- **How the people come to love the guard:** every level saves a town or rebuilds a castle; the
+  panels show villagers coming home and songs about the guard (Hale carries word of the people).
 - **The mood across the chapters: rising together.** Real triumphs early (Greenwood, Rimewater),
   cost later (Hollowfen), so the story turns at its middle.
 - **All five heroes live.** The loss is the king, not the guard; every hero stays playable and the
