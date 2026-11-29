@@ -32,6 +32,20 @@ The owner wants higher-quality versions of the five heroes, for the home screen 
   the pilot, in 2-3 takes, for the owner to pick from. Only after the owner approves Aldric do Opus
   artists draw the other four to match, led and reviewed by Fable for consistency.
 
+## Sir Aldric is approved (2026-11-29)
+
+Four rounds with the owner. Round 1's faces read badly ("Thomas the train engine": a bulbous mouth), the arm
+looked broken round the shield, and the mail was dropped. Round 2 fixed the faces, then the owner chose NO FACE:
+"drop the face altogether and go for a closed helmet. Will help differentiate between [Captain] Hale too", after
+their Gothic close-helm photos (`art/briefs/ref/aldric-helm-ref-*.png`). Round 3 picked B, plume and gold; round
+4 picked **B1** ("B1."): a three-quarter visor with a modest point, stacked neck lames, the sword planted, the
+crowned shield held forward. `src/render/pix/hero-hd/aldric.js` `APPROVED`; how it is built is in
+`art/briefs/hero-portraits-kit.md`. The board figure still wears an open helm with a face: whether it follows is
+the owner's call, not yet asked.
+
+The other four (Wren, Osric, Hale, Ysolde) show their faces, built by the kit's round-2 face rules (a flat-planed
+face, the mouth set into the flat lower plane, nothing bulbous).
+
 ## Where things go
 
 - Sculpts: `src/render/pix/hero-hd/` (one file per hero, e.g. `aldric.js`), built with the same pix

@@ -42,6 +42,8 @@ const POSE = {
 // ROUND 4 (owner, 2026-11-29): "B for sure" (plume and gold). Two polishes of it: the visor turned to a true
 // three-quarter (the keel down its front, the point at the TOP of the keel, just past the far outline) and the neck
 // plates flared and overlapping. b1 a modest point, b2 a stronger beak.
+// APPROVED (owner, 2026-11-29): "B1." Sir Aldric's portrait figure is take b1; the other heroes match it.
+export const APPROVED = "b1";
 const B_HEAD = { close: true, plume: true, gold: true };
 export const TAKES = [
   { id: "b1", name: "B1: modest point", note: "The visor's keel runs down its front, a little right of centre; its point only just breaks the far outline.", ...POSE, head: { ...B_HEAD, beak: [22, 0.8], knee: [16.5, 5] } },
