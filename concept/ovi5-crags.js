@@ -112,7 +112,8 @@ const block = (px, xl, xr, y0, h, d, fam, mt, topM, z, R, o = {}) => {
   // its face, lit by the face's own normals (the same bulge, so it darkens east as the face does) one ramp step up (TOP_UP),
   // then cut into the face's solid planes below (no separate shading of its own, no lid line, no patch)
   const TOP_UP = 1;
-  px.part().poly(top, topM, z, cut ? { round: 0.2, ny: -0.6 } : { round: tor ? 0.95 : 0.6, ny: tor ? -0.05 : 0.24, bias: TOP_UP });
+  px.part().poly(top, topM, z, cut ? { round: 0.2, ny: -0.6 } : { round: tor ? 0.8 : 0.5, ny: tor ? -0.05 : 0.24, bias: TOP_UP });
+  const topPid = px._pid;
   // the south face: rounded shoulders drawn as arcs, the sides lightly ragged, the top a touch narrower than the foot (a bun, not a box)
   const sf = [], rb = cut ? b : tor ? Math.min(b * 0.4, 5) : b, rbb = cut ? b * 0.7 : Math.min(b * 0.45, h * 0.3), tp = tor ? Math.min(w * 0.04, 3) : 0, jg = () => (cut ? 0 : (R() - 0.5) * (tor ? 3 : 1.2));
   const ledgeY = tor && h > 14 && w > 16 ? yt + h * (0.5 + R() * 0.12) : null, NOTCH = 2 + Math.floor(R() * 2);
@@ -134,6 +135,10 @@ const block = (px, xl, xr, y0, h, d, fam, mt, topM, z, R, o = {}) => {
       if (u < eW && x >= 2) px.tone(X0 + x, y, 1);
       if (u >= 0.8) px.tone(X0 + x, y, -1);
     }
+    // where the top tucks under the loaf behind it, that loaf's shadow: 2 px along the seam (none where the top meets the sky)
+    const { w: PW, m: PM, pid: PP } = px, seam = [];
+    for (let j = 1; j < px.h; j++) for (let i = 0; i < PW; i++) { const k = j * PW + i, q = k - PW; if (PP[k] === topPid && PM[k] >= 0 && PM[q] >= 0 && PP[q] !== topPid) seam.push(k); }
+    for (const k of seam) for (const kk of [k, k + PW]) if (kk < PW * px.h && PP[kk] === topPid) px.bias[kk] -= 1;
   } else px.toneLine(xl + b, yt, xr - b - 1, yt, 1);
   // THE FACE, in solid planes (nothing under 2 px, no 1-px checkers): lit ~30%, mid ~40%, shade ~25%, a small core, the east shoulder, a ledge, then a little clustered weathering
   if (!cut && w > 14 && h > 7) {
@@ -168,6 +173,8 @@ const block = (px, xl, xr, y0, h, d, fam, mt, topM, z, R, o = {}) => {
     const PITS = 0;
     for (let k = 0; k < PITS; k++) { const px0 = 4 + Math.floor(R() * Math.max(1, W * 0.5)), py0 = 3 + Math.floor(R() * Math.max(1, H * 0.5)), pw = 2 + Math.floor(R() * 2); if (at(Math.min(W - 1, px0), py0) !== 0 || at(Math.min(W - 1, px0 + pw), py0 + 3) !== 0) continue; for (let yy = 0; yy < 2; yy++) for (let xx = 0; xx < pw; xx++) set(px0 + xx, py0 + yy, -1); for (let xx = 0; xx < pw; xx++) { set(px0 + xx, py0 + 2, 1); set(px0 + xx, py0 + 3, 1); } }
     if (w > 24 && h > 12) { const sx = Math.round(W * (0.4 + R() * 0.2)), sy0 = 3, ln = 6 + Math.floor(R() * 5); for (let k = 0; k < ln; k++) { if (at(sx, sy0 + k) <= 0) { set(sx, sy0 + k, -1); if (k < ln * 0.6) set(sx + 1, sy0 + k, -1); } } }
+    // round 6: a 2-px contact shadow along the foot, so a loaf sitting on a lit top below it stays its own loaf (the old top patch did that)
+    for (let y = Math.max(0, H - 2); y < H; y++) for (let x = 0; x < W; x++) B[y * W + x] = Math.min(B[y * W + x], 0) - 1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = Math.max(-2, Math.min(1, B[y * W + x])); if (v) px.tone(X0 + x, Y0 + y, v); }
     if (o.moss !== false) for (let k = 0; k < (w > 30 ? 2 : 1); k++) px.ellipse(xl + w * (0.15 + R() * 0.45), yt + 2 + R() * h * 0.35, 1.6, 1, [M.lichG, M.lichY][k % 2], z + 0.2, { wrap: true });
   }

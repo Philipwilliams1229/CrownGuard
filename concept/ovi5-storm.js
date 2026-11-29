@@ -395,7 +395,12 @@ const edgeRing = (mask, b, cut = 0) => {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = qx + dx, Yq = qy + dy; if (X < 0 || Yq < 0 || X >= bw || Yq >= bh) continue; const r = Yq * bw + X; if (!comp[r] && mask[(Yq + y0) * PW + X + x0]) { comp[r] = id; st.push(r); } } }
     sizes.push(n);
   }
-  const big = Math.max(...sizes) * 0.2, keep = (x, y) => sizes[comp[(y - y0) * bw + (x - x0)]] >= big;
+  let yEnd = y1;
+  if (cut > 0) {   // a hall: drop thin rows below its base (foot stones, props) so sparks keep to the building
+    const cnt = []; for (let y = y0; y <= y1; y++) { let n = 0; for (let x = x0; x <= x1; x++) if (mask[y * PW + x]) n++; cnt.push(n); }
+    const mx = Math.max(...cnt); while (yEnd > y0 && cnt[yEnd - y0] < mx * 0.45) yEnd--;
+  }
+  const big = Math.max(...sizes) * 0.4, keep = (x, y) => y <= yEnd && sizes[comp[(y - y0) * bw + (x - x0)]] >= big;
   // the OUTER outline only (no door holes, no window gaps): the first and last solid pixel of every row and column
   const on = new Set();
   for (let y = y0; y <= y1; y++) { let a = -1, z = -1; for (let x = x0; x <= x1; x++) if (mask[y * PW + x] && keep(x, y)) { if (a < 0) a = x; z = x; } if (a >= 0) { on.add(y * PW + a); on.add(y * PW + z); } }
@@ -418,7 +423,7 @@ const atAngle = (E, th) => { let lo = 0, hi = E.length - 1; while (lo < hi) { co
 // the paralyze crackle: n small hooked sparks, each a lowercase c 4-7 px across that leaves the silhouette and curls back
 // onto it (its gap faces the body), living 1-2 frames and popping up elsewhere; spread round the whole outline by sectors.
 // Drawn as pixels: an amber edge on the outside of the curl, the lemon line, a pale core pixel at the curl's crown.
-const AMBER = "#b8860f";
+const AMBER = "#a0700a";
 const shockArcs = (c, mask, b, n, f, id, cut = 0) => {
   const E = edgeRing(mask, b, cut); if (E.length < 8) return;
   const spin = h2(id, 7, 337);
