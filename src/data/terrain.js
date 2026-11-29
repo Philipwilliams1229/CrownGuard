@@ -5,6 +5,7 @@
 // generator seeded per realm, and consumes it IN THIS EXACT ORDER — that is
 // what keeps each map identical on every run, so do not reorder these blocks.
 
+import { ironDrops, DROP_TYPES } from "./iron-places.js";
 import { W, H, PATH_HALF, WALL_W, MX, MXR, MY, tileX, tileY, mulberry32 } from "./constants.js";
 // The scatter below is laid over the board as it was before the castle's
 // border widened, so every realm keeps its trees, tufts and stones in place.
@@ -572,6 +573,14 @@ export function regenTerrain(map) {
         }
       }
     }
+  }
+
+  // ---- the Iron overhaul's places ----
+  // a decor piece a place replaces is gone from the board's ground, not merely undrawn (data/iron-places.js); last,
+  // so every draw above, the wood's included, is made as before
+  if (map.look === "overhaul" && map.ovhSet === "iron") {
+    const drops = ironDrops(map.id);
+    DECOR = DECOR.filter((d) => !DROP_TYPES.has(d.t) && !drops.has(`${d.t}|${Math.round(d.x)}|${Math.round(d.y)}`));
   }
 }
 

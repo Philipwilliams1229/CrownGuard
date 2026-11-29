@@ -30,7 +30,7 @@ import { stampTorch, torchLate } from "../../torchflame.js";
 import { addLight } from "../../pix/pixrigs.js";
 import { releaseDeep } from "../../release.js";
 import * as Q from "./places-kit.js";
-import { LAYOUTS } from "./places-layout.js";
+import { LAYOUTS } from "../../../data/iron-places-layout.js";
 
 const { I } = Q;
 const TAU = Math.PI * 2;
