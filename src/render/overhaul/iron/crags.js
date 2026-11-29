@@ -37,7 +37,7 @@ export const ownsCrag = (d) => d.t === "ircrag" || d.t === "irheather";
 // ---- the bakes ----
 let GROUPS = new Map();
 onDay(() => { releaseDeep(GROUPS); releaseDeep(CACHE); GROUPS = new Map(); CACHE.clear(); });
-export const cragStats = () => { let n = 0, bytes = 0; for (const g of GROUPS.values()) { n++; bytes += g.cv.width * g.cv.height * 4; } for (const r of CACHE.values()) { n++; bytes += r.cv.width * r.cv.height * 4; } return { n, bytes }; };
+export const cragStats = () => { let n = 0, bytes = 0; for (const g of GROUPS.values()) { n++; const l = Array.isArray(g) ? g : [g]; for (const q of l) { const c = q.cv || q; bytes += c.width * c.height * 4; } } for (const r of CACHE.values()) { n++; bytes += r.cv.width * r.cv.height * 4; } return { n, bytes }; };
 
 // a piece's own variant (bounded, so the apron's hundreds of pieces share a few bakes) and size bucket
 const variantOf = (d) => Math.floor(hash(Math.round(d.x), Math.round(d.y)) * 6);
@@ -102,31 +102,37 @@ const TUFT = {
   bracken: { cols: ["#7c4224", "#a85a2c", "#c47a34", "#d8944a"], h: 8 },
   straw: { cols: ["#8e7c36", "#bca64e", "#d8c46a", "#e8d886"], h: 7 },
 };
-const BLADES = new Map();
-const bladesOf = (b) => {
-  const key = b.seed * 7 + (b.kind === "straw" ? 1 : 0);
-  let v = BLADES.get(key);
-  if (!v) {
-    const R = rng(b.seed + 1), T = TUFT[b.kind], n = 3 + ((R() * 3) | 0), list = [];
-    for (let k = 0; k < n; k++) list.push({ dx: Math.round((R() - 0.5) * 7), h: Math.round(T.h * (0.6 + R() * 0.7)), lean: (R() - 0.5) * 2, ph: R() * 0.35, c: (R() * 4) | 0 });
-    BLADES.set(key, (v = list));
+// each tuft is baked as POSES (six whole-pixel sways, -1.6 .. +1.6 of the concept's amplitude) so a frame blits one small canvas
+// a tuft instead of filling every blade pixel (1.2 ms a frame for 19 crags the other way)
+const POSES = 6, AMP = 1.6, TW = 26, TH = 16;
+const poseSet = (b) => {
+  const key = `t|${b.kind}|${b.seed}`;
+  let set = GROUPS.get(key);
+  if (set) return set;
+  const R = rng(b.seed + 1), T = TUFT[b.kind], n = 3 + ((R() * 3) | 0), blades = [];
+  for (let k = 0; k < n; k++) blades.push({ dx: Math.round((R() - 0.5) * 7), h: Math.round(T.h * (0.6 + R() * 0.7)), lean: (R() - 0.5) * 2, c: (R() * 4) | 0 });
+  set = [];
+  for (let i = 0; i < POSES; i++) {
+    const sway = (i / (POSES - 1) * 2 - 1) * AMP, cv = document.createElement("canvas"); cv.width = TW; cv.height = TH;
+    const c = cv.getContext("2d");
+    for (const bl of blades) for (let y = 0; y < bl.h; y++) {
+      const f = y / bl.h, off = Math.round(bl.lean * f * 1.5 + sway * f * (b.kind === "bracken" ? 2.6 : 1.9));
+      c.fillStyle = T.cols[Math.min(3, Math.floor(f * 3.2) + (bl.c > 2 ? 1 : 0))];
+      c.fillRect(TW / 2 + bl.dx + off, TH - 2 - y, 1, 1);
+      if (b.kind === "bracken" && y > bl.h * 0.55) c.fillRect(TW / 2 + bl.dx + off + (bl.lean > 0 ? 1 : -1), TH - 2 - y + 1, 1, 1);
+    }
+    set.push(cv);
   }
-  return v;
+  GROUPS.set(key, set);
+  return set;
 };
 const drawTufts = (ctx, g, fx, fy, time) => {
   if (!g.blades.length) return;
   const t = (time * 0.33) % 1, kk = cragWind.k;
   for (const b of g.blades) {
-    const T = TUFT[b.kind], rx = fx + b.x * 0.5, ry = fy + b.y * 0.5;
-    for (const bl of bladesOf(b)) {
-      const sway = Math.sin((t + bl.ph + rx / 180) * 6.283);
-      for (let y = 0; y < bl.h; y++) {
-        const f = y / bl.h, off = Math.round(bl.lean * f * 1.5 + sway * f * (b.kind === "bracken" ? 2.6 : 1.9) * kk);
-        ctx.fillStyle = T.cols[Math.min(3, Math.floor(f * 3.2) + (bl.c > 2 ? 1 : 0))];
-        ctx.fillRect(rx + (bl.dx + off) * 0.5, ry - (y + 1) * 0.5, 0.5, 0.5);
-        if (b.kind === "bracken" && y > bl.h * 0.55) ctx.fillRect(rx + (bl.dx + off + (bl.lean > 0 ? 1 : -1)) * 0.5, ry - y * 0.5, 0.5, 0.5);
-      }
-    }
+    const sway = Math.max(-AMP, Math.min(AMP, Math.sin((t + (b.seed % 7) * 0.05 + (fx + b.x * 0.5) / 180) * 6.283) * kk));
+    const cv = poseSet(b)[Math.round((sway / AMP + 1) / 2 * (POSES - 1))];
+    ctx.drawImage(cv, fx + (b.x - TW / 2) * 0.5, fy + (b.y - (TH - 2)) * 0.5, TW / 2, TH / 2);
   }
 };
 
@@ -136,7 +142,7 @@ export const drawCrag = (ctx, d, time = 0) => {
   const g = pieceOf(d), x = snap(d.x), y = snap(d.y + FOOT);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(g.cv, x - g.ox / 2, y - g.oy / 2, g.cv.width / 2, g.cv.height / 2);
-  if (time) drawTufts(ctx, g, x, y, time);
+  if (time && !d.forest) drawTufts(ctx, g, x, y, time);   // (the wood's crags stand among trunks: no live tufts there)
 };
 export const cragShadowItem = (d) => {
   if (!DAY.on || typeof document === "undefined" || !isCrag(d)) return null;
@@ -193,13 +199,13 @@ export const cragGround = (ctx) => {
     }
     boxes.push(bb);
   }
-  // paint out: each masked px takes the mean of the clear px round it (13 x 13, every 2nd), with a little grain
+  // paint out: each masked px takes the mean of the clear px round it (13 x 13, every 3rd), with a little grain
   const out = new Uint8ClampedArray(d);
   for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
     const i = y * PW + x;
     if (!m2[i]) continue;
     let r = 0, g = 0, b = 0, n = 0;
-    for (let v = -6; v <= 6; v += 2) for (let u = -6; u <= 6; u += 2) { const nx = x + u, ny = y + v; if (nx < 0 || ny < 0 || nx >= PW || ny >= PH) continue; const q = ny * PW + nx; if (!m2[q]) { r += d[q * 4]; g += d[q * 4 + 1]; b += d[q * 4 + 2]; n++; } }
+    for (let v = -6; v <= 6; v += 3) for (let u = -6; u <= 6; u += 3) { const nx = x + u, ny = y + v; if (nx < 0 || ny < 0 || nx >= PW || ny >= PH) continue; const q = ny * PW + nx; if (!m2[q]) { r += d[q * 4]; g += d[q * 4 + 1]; b += d[q * 4 + 2]; n++; } }
     if (n) { const j = (hash(x, y) - 0.5) * 7; out[i * 4] = r / n + j; out[i * 4 + 1] = g / n + j; out[i * 4 + 2] = b / n + j; }
   }
   d.set(out);

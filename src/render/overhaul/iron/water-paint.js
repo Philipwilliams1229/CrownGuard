@@ -91,14 +91,14 @@ export function paintField(Fd) {
 
 export const setPx = (Fd, img, X, Y, c, a = 255) => { const i = Math.round(X) - Math.round(Fd.x0 * 2), j = Math.round(Y) - Math.round(Fd.y0 * 2); if (i < 0 || j < 0 || i >= Fd.w || j >= Fd.h) return; const o = (j * Fd.w + i) * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = a; };
 // a boulder standing in the water: a loaf lit from the sun's side, a shaded east shoulder, foam at its south foot
-export function boulder(Fd, img, X, Y, rx, ry, seed) {
+export function boulder(Fd, img, X, Y, rx, ry, seed, foam = true) {
   const tl = DAY.side < 0 ? 1 : -1;
   for (let dy = -ry - 1; dy <= ry + 1; dy++) for (let dx = -rx - 1; dx <= rx + 1; dx++) {
     const r = Math.hypot(dx / (rx + 0.5), dy / (ry + 0.5)); if (r > 1 + (hs(dx, dy, seed) - 0.5) * 0.25) continue;
     const lit = (-dy / ry) * 0.6 + (-dx * tl / rx) * 0.5, ti = clamp(Math.round(2.4 + lit * 2 + (hs(dx, dy, seed + 1) - 0.5) * 0.8), 0, 5);
     setPx(Fd, img, X + dx, Y + dy, r > 0.82 ? GRAN[Math.max(0, ti - 2)] : GRAN[Math.min(5, ti + 1)]);
   }
-  for (let dx = -rx - 1; dx <= rx + 1; dx++) if (hs(dx, 1, seed + 2) > 0.3) setPx(Fd, img, X + dx, Y + ry + 1, hs(dx, 2, seed + 3) > 0.5 ? FOAM : FOAM2);
+  if (foam) for (let dx = -rx - 1; dx <= rx + 1; dx++) if (hs(dx, 1, seed + 2) > 0.3) setPx(Fd, img, X + dx, Y + ry + 1, hs(dx, 2, seed + 3) > 0.5 ? FOAM : FOAM2);
 }
 
 // static dressing along a gorge: pale granite blocks tumbled above the lip and standing at the waterline
@@ -106,11 +106,11 @@ export function dress(Fd, img) {
   for (const B of Fd.bodies) {
     if (B.type === "lake") {   // the gorge pool: a turf lip all round, granite blocks heaped along its far (north) shore and a few standing in it
       const P = B.pond, rx = P.w / 2, ry = P.h / 2;
-      for (let n = 0, a = Math.PI * 1.05; a < Math.PI * 1.98; n++, a += 0.34 + hs(n, 3, 31) * 0.18) {
+      for (let n = 0, a = Math.PI * 1.05; a < Math.PI * 1.98; n++, a += 0.22 + hs(n, 3, 31) * 0.12) {
         const r = 0.93 + hs(n, 4, 32) * 0.1, bx = (P.x + Math.cos(a) * rx * r) * 2, by = (P.y + Math.sin(a) * ry * r - 1) * 2;
-        boulder(Fd, img, bx, by, 3 + Math.floor(hs(n, 5, 33) * 3), 2 + Math.floor(hs(n, 6, 34) * 2), 500 + n);
+        boulder(Fd, img, bx, by, 4 + Math.floor(hs(n, 5, 33) * 4), 3 + Math.floor(hs(n, 6, 34) * 2), 500 + n, false);
       }
-      for (const [dx, dy, r] of [[-0.45, 0.1, 2], [0.5, -0.25, 3]]) boulder(Fd, img, (P.x + dx * rx) * 2, (P.y + dy * ry) * 2, r, 2, 520 + r);
+      for (const [dx, dy, r] of [[-0.45, 0.1, 2], [0.5, -0.25, 3]]) boulder(Fd, img, (P.x + dx * rx) * 2, (P.y + dy * ry) * 2, r + 1, 3, 520 + r);
       continue;
     }
     if (B.type !== "river") continue;

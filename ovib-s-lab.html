@@ -119,7 +119,7 @@
         await save(`ovib_s_${TAG}_${panel}_${f}`);
       }
       status(`saved .shots/ovib_s_${TAG}_{ground,actors}_{${FR.join(",")}}.png  (${(performance.now() - T0).toFixed(0)} ms)`);
-      status(`stats ${JSON.stringify(S.stormStats())}`);
+      status(`stats ${JSON.stringify(S.stormStats())}  wet ${JSON.stringify(S.stormWetInfo())}`);
       document.title = "DONE";
     </script>
   </body>

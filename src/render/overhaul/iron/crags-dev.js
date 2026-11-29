@@ -3,7 +3,8 @@
 import { register } from "../index.js";
 import { ownsCrag, drawCrag, cragShadowItem, cragGroundMarks, cragGround, cragKey, cragStats } from "./crags.js";
 const T = (window.__cragMs = { ground: 0, marks: 0, draw1: 0, shadow: 0, stats: cragStats });
-const timed = (k, f) => (...a) => { const t = performance.now(), r = f(...a); T[k] += performance.now() - t; return r; };
+T.calls = [];
+const timed = (k, f) => (...a) => { const t = performance.now(), r = f(...a), dt = performance.now() - t; T[k] += dt; if (k === "draw") T.calls.push(dt); return r; };
 register("owns", ownsCrag, "iron");
 T.draw = 0; register("drawDecor", timed("draw", (ctx, d, t) => drawCrag(ctx, d, t)), "iron");
 register("shadowItem", timed("shadow", cragShadowItem), "iron");

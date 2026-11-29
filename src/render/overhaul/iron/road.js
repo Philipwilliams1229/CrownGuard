@@ -80,7 +80,8 @@ const wearRoad = (ctx, seed, density = 1.1) => {
     for (let v = -ry; v <= ry; v++) for (let u = -rx; u <= rx; u++) if (Math.hypot(u / rx, v / ry) < 1 && hash(u + k, v) > 0.45) { const cx = i + Math.round(u), cy = j + Math.round(v); if (dAt(cx, cy) < PATH_HALF * 0.9) { ctx.fillStyle = "rgba(40,34,44,0.16)"; ctx.fillRect(cx, cy, 1, 1); } }
   }
 };
-// loose stones and a few dressed kerbstones of the old road along the verge (baked into the ground, a contact line under each)
+// loose stones and a few dressed kerbstones of the old road along the verge (baked into the ground, a contact line under each;
+// drawn from a pool of a dozen sculpts so the bake stays cheap)
 const verge = (ctx, seed) => {
   const R = rng(seed), mirror = DAY.on && DAY.side === 1, N = Math.round(TOTAL_LEN / 55);
   for (let k = 0; k < N; k++) {
@@ -90,7 +91,7 @@ const verge = (ctx, seed) => {
     const near = nearestOnPath(x, y).d;
     if (near < PATH_HALF + 2 || near > PATH_HALF + 8) continue;
     if (inRiver(x, y, 10) || underBridge(x, y, 38)) continue;
-    const spr = R() > 0.6 ? dressed(8 + Math.floor(R() * 7), seed + k) : rockMass(4 + Math.floor(R() * 4), "grit", seed + k + 5, { skirt: false, pebbles: 0, moss: false });
+    const spr = R() > 0.6 ? dressed(8 + (k % 4) * 2, seed + (k % 4)) : rockMass(4 + (k % 4), "grit", seed + (k % 6) + 5, { skirt: false, pebbles: 0, moss: false });
     const ax = Math.round(x * 2), ay = Math.round(y * 2);
     ctx.fillStyle = "rgba(36,30,40,0.34)"; ctx.fillRect(ax - 3, ay, 7, 1);
     ctx.save(); ctx.translate(ax, ay); if (mirror) ctx.scale(-1, 1); ctx.drawImage(spr.cv, -spr.ox, -spr.oy); ctx.restore();

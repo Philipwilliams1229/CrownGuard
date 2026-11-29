@@ -214,7 +214,7 @@ export const paintLitPool = (c, alpha, MW, MH, cx, cy, rx, ry, lit) => {
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
     if (alpha[y * MW + x] < 180) continue;
     const d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2;
-    const t = lit * (0.66 - 0.4 * Math.min(1, d) + 0.12);
+    const t = lit * (0.66 - 0.4 * Math.min(1, d));
     if (bay(x, y) >= t) continue;
     dot(c, x, y, d < 0.06 ? Y[0] : d < 0.3 ? Y[1] : Y[2]);
   }

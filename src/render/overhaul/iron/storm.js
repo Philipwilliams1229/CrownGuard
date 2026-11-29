@@ -46,6 +46,7 @@ const sparkPut = (key, s) => {
   while (sparkBytes > SPARK_BUDGET && SPARKS.size > 1) { const k = SPARKS.keys().next().value, o = SPARKS.get(k); SPARKS.delete(k); sparkBytes -= o.cv.width * o.cv.height * 4; release(o.cv); }
 };
 const timed = (fn) => { const t0 = performance.now(); const r = fn(); STAT.ms += performance.now() - t0; STAT.bakes++; return r; };
+export const stormWetInfo = () => (WETS ? { tiles: WETS.tiles.length, bytes: WETS.bytes } : null);
 export const stormStats = () => ({ bytes: sparkBytes + boltBytes() + wetBytes() + litBytes(), entries: SPARKS.size, bakes: STAT.bakes, ms: +STAT.ms.toFixed(1) });
 
 // a canvas's silhouette: alpha > 20 as a mask, its box (read once per canvas)
@@ -225,8 +226,9 @@ export const stormGround = (ctx, g) => {
   LIT_NOW.length = 0;
   if (!STRUCK.length) return true;
   STRUCK = STRUCK.filter((s) => t - s.t < 1.05 && s.t <= t + 0.1);
+  const live = STRUCK.filter((s) => t >= s.t);
   const pools = [...puddles(), ...bridgePools()];
-  for (const s of STRUCK) {
+  for (const s of live) {
     const d = Math.floor((t - s.t) * 12), li = d < 2 ? 0 : Math.min(LIT.length - 1, 1 + Math.floor((d - 2) / 2));
     if (s.pool) {
       const p = pools.find((q) => q.i === s.pool.i) || { v: 0, edge: false, mud: false };
