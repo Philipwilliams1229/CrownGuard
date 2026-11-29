@@ -1,0 +1,169 @@
+// The Iron overhaul, Ironford: CRAGS (art/briefs/overhaul-build-ironford.md, builder C). The owner's pick B, the
+// ERRATICS (concept/ovi5-crags.js with round 6's tops): every `ircrag` DECOR piece becomes a GROUP of pale granite
+// boulders by the rock rule (one big loaf, one or two small ones beside it, never a stack), standing in crimson / rust
+// shrub clumps on olive turf, with a few live tufts of bracken and straw at its foot; every `irheather` piece (the
+// purple patches) becomes a low crimson / rust shrub clump.
+//
+// Exports (the lead wires them in iron/wire.js):
+//   ownsCrag(d)                       -> bool: an ircrag or irheather piece (the slot `owns` ORs it with the trees')
+//   drawCrag(ctx, d, time)            FRAME, `drawDecor`: blits the group (or the clump) at the piece's foot + live tufts
+//   cragShadowItem(d)                 BAKE, `shadowItem`: the group's silhouette as scenery.js decorShadowItem wants it
+//   cragGroundMarks(ctx)              BAKE, `groundMarks`: shrub drifts round every board crag's foot, contact shadows,
+//                                     then the paved road's wear (road.js roadGroundMarks)
+//   cragKey()                         the ground bake's version for `key`
+//   cragWind                          { k }: the live tufts' sway strength (1 = mild; the wind builder may drive it)
+//   cragStats()                       { n, bytes } of the bakes kept
+// Light: every rock is sculpted under the level's WEST twin sun and the baked group is flipped under an eastern sun
+// (decor.js does the same), so the shaded east shoulder always lands on the shaded side. Bakes are kept per sun and
+// dropped on onDay. A frame only blits (plus ~1500 one-pixel fills for the tufts).
+import { DAY, onDay } from "../../../data/sun.js";
+import { DECOR, decorFootprint } from "../../../data/terrain.js";
+import { REALM } from "../../../data/maps.js";
+import { releaseDeep } from "../../release.js";
+import { hash, rng, rockMass, drift, shrubDrift, CACHE, ROAD } from "./crags-kit.js";
+import { roadGroundMarks, roadKey } from "./road.js";
+
+export const cragKey = () => `c1.${roadKey()}`;
+export const cragWind = { k: 1 };
+
+const FOOT = 8;                       // today's crag stands its foot 8 below the piece's y (scenery-iron.js crag: gy = y + 8)
+const snap = (v) => Math.round(v * 2) / 2;
+const mirrorNow = () => DAY.on && DAY.side === 1;
+const isCrag = (d) => d.t === "ircrag";
+const isHeather = (d) => d.t === "irheather";
+export const ownsCrag = (d) => d.t === "ircrag" || d.t === "irheather";
+
+// ---- the bakes ----
+let GROUPS = new Map();
+onDay(() => { releaseDeep(GROUPS); releaseDeep(CACHE); GROUPS = new Map(); CACHE.clear(); });
+export const cragStats = () => { let n = 0, bytes = 0; for (const g of GROUPS.values()) { n++; bytes += g.cv.width * g.cv.height * 4; } for (const r of CACHE.values()) { n++; bytes += r.cv.width * r.cv.height * 4; } return { n, bytes }; };
+
+// a piece's own variant (bounded, so the apron's hundreds of pieces share a few bakes) and size bucket
+const variantOf = (d) => Math.floor(hash(Math.round(d.x), Math.round(d.y)) * 6);
+const sizeOf = (d) => Math.max(0.8, Math.min(1.8, Math.round((d.s || 1) * 5) / 5));
+
+// one group: the main erratic (a pale single loaf pair) with one or two small boulders beside it, composed on one canvas
+// about the main rock's foot. All in art px; `blades` are the live tufts' roots; `contact` the contact shadows' [dx, dy, half-width].
+const buildGroup = (v, sz) => {
+  const R = rng(900 + v * 37 + Math.round(sz * 10) * 5);
+  const main = Math.max(34, Math.min(52, Math.round(26 + 18 * sz)));
+  const parts = [[rockMass(main, "tor", 700 + v * 11 + Math.round(sz * 10), { pale: true, single: true, moss: v % 3 === 0, pebbles: 3 }), 0, 0, main]];
+  const n = 1 + (R() > 0.4 ? 1 : 0) + (main > 44 && R() > 0.55 ? 1 : 0);
+  for (let i = 0; i < n; i++) {
+    const s = 10 + Math.floor(R() * 12), side = i % 2 === 0 ? (v % 2 ? 1 : -1) : (v % 2 ? -1 : 1);
+    const dx = side * (main * 0.5 + 2 + R() * 8 + i * 4), dy = Math.floor(R() * 5) - 1;
+    parts.push([rockMass(s, "tor", 760 + v * 7 + i, { pale: true, single: true, skirt: i % 2 === 0, moss: false, pebbles: 1 }), Math.round(dx), dy, s]);
+  }
+  parts.sort((a, b) => a[2] - b[2]);                     // back to front
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [s, dx, dy] of parts) { x0 = Math.min(x0, dx - s.ox); y0 = Math.min(y0, dy - s.oy); x1 = Math.max(x1, dx - s.ox + s.cv.width); y1 = Math.max(y1, dy - s.oy + s.cv.height); }
+  const cv = document.createElement("canvas"); cv.width = x1 - x0; cv.height = y1 - y0;
+  const c = cv.getContext("2d"); c.imageSmoothingEnabled = false;
+  const flipIt = mirrorNow(), W = cv.width;
+  const place = (dx, w) => (flipIt ? -dx - w : dx);   // a part's left edge about the anchor, after the flip
+  let ox = -x0;
+  for (const [s, dx, dy] of parts) {
+    const left = dx - s.ox - x0;                         // 0..W
+    if (flipIt) { c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(s.cv, left, dy - s.oy - y0); c.restore(); }
+    else c.drawImage(s.cv, left, dy - s.oy - y0);
+  }
+  if (flipIt) ox = W - ox;
+  // live tufts at the foot: roots in art px about the anchor
+  const blades = [];
+  const T = [["bracken", -main * 0.5 - 2], ["straw", main * 0.35], ["bracken", main * 0.62 + 4], ["straw", -main * 0.2]];
+  T.slice(0, main > 40 ? 4 : 3).forEach(([kind, tx], i) => blades.push({ kind, x: Math.round(tx * (flipIt ? -1 : 1) + (R() - 0.5) * 6), y: 3 + Math.floor(R() * 4), seed: v * 10 + i }));
+  const contact = parts.map(([s, dx, dy, w]) => [flipIt ? -dx : dx, dy, Math.round(s.contact || w * 0.5)]);
+  return { cv, ox, oy: -y0, blades, contact, place };
+};
+const groupOf = (d) => {
+  const v = variantOf(d), sz = sizeOf(d), key = `g|${v}|${sz}`;
+  let g = GROUPS.get(key);
+  if (!g) { g = buildGroup(v, sz); GROUPS.set(key, g); }
+  return g;
+};
+
+// a shrub clump sprite for an irheather piece (the old purple patch): a small ragged drift of wine / rust clumps
+const clumpOf = (d) => {
+  const v = Math.floor(hash(Math.round(d.x), Math.round(d.y) + 3) * 5), key = `h|${v}`;
+  let g = GROUPS.get(key);
+  if (!g) {
+    const W = 64, H = 28, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const c = cv.getContext("2d"); ROAD.avoid = false;
+    try { shrubDrift(c, W >> 1, H - 9, 20 + v * 2, 4 + (v % 3), 500 + v * 7, 0); } finally { ROAD.avoid = true; }
+    g = { cv, ox: W >> 1, oy: H - 5, blades: [], contact: [] };
+    GROUPS.set(key, g);
+  }
+  return g;
+};
+const pieceOf = (d) => (isCrag(d) ? groupOf(d) : clumpOf(d));
+
+// ---- live tufts (whole art px, a seamless sway) ----
+const TUFT = {
+  bracken: { cols: ["#7c4224", "#a85a2c", "#c47a34", "#d8944a"], h: 8 },
+  straw: { cols: ["#8e7c36", "#bca64e", "#d8c46a", "#e8d886"], h: 7 },
+};
+const BLADES = new Map();
+const bladesOf = (b) => {
+  const key = b.seed * 7 + (b.kind === "straw" ? 1 : 0);
+  let v = BLADES.get(key);
+  if (!v) {
+    const R = rng(b.seed + 1), T = TUFT[b.kind], n = 3 + ((R() * 3) | 0), list = [];
+    for (let k = 0; k < n; k++) list.push({ dx: Math.round((R() - 0.5) * 7), h: Math.round(T.h * (0.6 + R() * 0.7)), lean: (R() - 0.5) * 2, ph: R() * 0.35, c: (R() * 4) | 0 });
+    BLADES.set(key, (v = list));
+  }
+  return v;
+};
+const drawTufts = (ctx, g, fx, fy, time) => {
+  if (!g.blades.length) return;
+  const t = (time * 0.33) % 1, kk = cragWind.k;
+  for (const b of g.blades) {
+    const T = TUFT[b.kind], rx = fx + b.x * 0.5, ry = fy + b.y * 0.5;
+    for (const bl of bladesOf(b)) {
+      const sway = Math.sin((t + bl.ph + rx / 180) * 6.283);
+      for (let y = 0; y < bl.h; y++) {
+        const f = y / bl.h, off = Math.round(bl.lean * f * 1.5 + sway * f * (b.kind === "bracken" ? 2.6 : 1.9) * kk);
+        ctx.fillStyle = T.cols[Math.min(3, Math.floor(f * 3.2) + (bl.c > 2 ? 1 : 0))];
+        ctx.fillRect(rx + (bl.dx + off) * 0.5, ry - (y + 1) * 0.5, 0.5, 0.5);
+        if (b.kind === "bracken" && y > bl.h * 0.55) ctx.fillRect(rx + (bl.dx + off + (bl.lean > 0 ? 1 : -1)) * 0.5, ry - y * 0.5, 0.5, 0.5);
+      }
+    }
+  }
+};
+
+// ---- the slots ----
+export const drawCrag = (ctx, d, time = 0) => {
+  if (typeof document === "undefined") return;
+  const g = pieceOf(d), x = snap(d.x), y = snap(d.y + FOOT);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(g.cv, x - g.ox / 2, y - g.oy / 2, g.cv.width / 2, g.cv.height / 2);
+  if (time) drawTufts(ctx, g, x, y, time);
+};
+export const cragShadowItem = (d) => {
+  if (!DAY.on || typeof document === "undefined" || !isCrag(d)) return null;
+  const g = groupOf(d);
+  return { sp: { cv: g.cv, hw: g.ox / 2, top: g.oy / 2, bot: (g.cv.height - g.oy) / 2 }, x: snap(d.x), y: snap(d.y + FOOT), lift: 0, mirror: false, round: true };
+};
+
+// BAKE (the ground layer, world units): shrub drifts round every board crag's foot, a contact shadow under each rock, then the road
+export const cragGroundMarks = (ctx) => {
+  if (typeof document === "undefined") return;
+  ctx.save();
+  ctx.scale(0.5, 0.5);
+  ctx.imageSmoothingEnabled = false;
+  for (const d of DECOR) {
+    if (!isCrag(d)) continue;
+    const gx = Math.round(d.x * 2), gy = Math.round((d.y + FOOT) * 2), s = sizeOf(d), sd = Math.round(d.x * 3 + d.y * 7) & 1023;
+    if (!d.forest) {   // (the wood's own crags stand among its trees: no clumps there)
+      const rx = Math.round(44 + 26 * s), ry = Math.round(11 + 5 * s);
+      drift(ctx, gx, gy, rx, ry, "olive", sd, 0.5);
+      shrubDrift(ctx, gx, gy, rx, ry, sd, 0, [[gx, gy + 3, 34 + 10 * s]]);
+    }
+    const g = groupOf(d);
+    for (const [dx, dy, n] of g.contact) {   // the concept's contact band: a dark line under each rock, fading to its ends
+      for (let i = -n; i <= n; i++) { const e = 1 - Math.abs(i) / n; if (e < 0.08) continue; ctx.fillStyle = `rgba(36,30,40,${0.42 * Math.min(1, e * 2.5)})`; ctx.fillRect(gx + dx + i, gy + dy - 1, 1, e > 0.35 ? 3 : 2); }
+    }
+  }
+  ctx.restore();
+  roadGroundMarks(ctx);
+};
+void REALM; void decorFootprint;

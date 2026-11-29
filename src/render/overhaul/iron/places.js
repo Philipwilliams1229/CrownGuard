@@ -18,7 +18,7 @@
 //   placeKey()                     joins the ground's cache key
 //   placeBlocks(id)                ellipses for the realm's `blocks`
 //   placeStats()                   labs: bakes kept now ({ n, bytes })
-import { Pix, mat, flat } from "../../pix/pix.js";
+import { mat, flat } from "../../pix/pix.js";
 import { DAY, onDay } from "../../../data/sun.js";
 import { REALM } from "../../../data/maps.js";
 import { prefs } from "../../../data/prefs.js";
@@ -147,13 +147,13 @@ const smokeFrame = (i) => {
 const glowSprite = () => {
   let g = GLOW.get("g");
   if (g) return g;
-  const R = 52, S = R * 2 + 2, cv = document.createElement("canvas"); cv.width = S; cv.height = S; const c = cv.getContext("2d");
-  const STEPS = [[0.9, "255,236,170", 0.34], [0.62, "255,190,90", 0.22], [0.36, "255,140,50", 0.14], [0.14, "240,100,30", 0.08]];
+  const R = 60, S = R * 2 + 2, cv = document.createElement("canvas"); cv.width = S; cv.height = S; const c = cv.getContext("2d");
+  const RING = ["", "rgba(240,100,30,0.16)", "rgba(255,170,70,0.27)", "rgba(255,225,150,0.40)"];   // outer to inner
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const d = Math.hypot(x - R, (y - R) * 1.1) / R; if (d >= 1) continue;
-    const q = (1 - d) * 3.2, lv = Math.min(3, Math.floor(q)), fr = q - Math.floor(q), L = lv + (BAY[(x & 3) + ((y & 3) << 2)] / 16 < fr ? 1 : 0);
+    const q = Math.pow(1 - d, 0.8) * 3.3, lv = Math.min(3, Math.floor(q)), fr = q - Math.floor(q), L = Math.min(3, lv + (BAY[(x & 3) + ((y & 3) << 2)] / 16 < fr ? 1 : 0));
     if (L <= 0) continue;
-    const st = STEPS[Math.min(3, 4 - L)] || STEPS[3]; c.fillStyle = `rgba(${st[1]},${Math.min(1, st[2] * (0.5 + 0.2 * L))})`; c.fillRect(x, y, 1, 1);
+    c.fillStyle = RING[L]; c.fillRect(x, y, 1, 1);
   }
   g = { cv, R }; GLOW.set("g", g);
   return g;

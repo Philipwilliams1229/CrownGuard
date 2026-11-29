@@ -1,0 +1,336 @@
+// The Iron Marches' overhaul trees (art/briefs/overhaul-build-ironford.md, builder T; the Greenwood's worked example is
+// ../trees.js). Every DECOR irpine / irspruce piece of an overhaul "iron" board, the wood's edge (DECOR pieces with
+// `forest`) and a few moor groves are drawn in the approved Iron set (tree-art.js, from concept/ovi4-trees.js):
+//   - conifers (spruce, Scots pine) are always dark green; the colour is the broadleaves' and the larch's:
+//     gold airy larch, rust-red rowan, orange oak, ochre aspen, a bent thorn, leaning Scots pines
+//   - the wood keeps today's mass (a piece is dealt a species by its place; a share is left out: 90 / 78 / 66% by depth
+//     are kept, as the concept), the deep wood's broadleaves in their full colour (the owner's pick)
+//   - WIND FOLLOWS THE STORM: calm with no storm, mild at a mild storm's height, strong at a fierce one's, eased by the
+//     storm's k (g.weather, art only). A pose is the base sprite with every ROW shifted by lean x height^1.3, trunk and
+//     crown together, so they stay welded in every pose; poses are cut lazily, a couple a frame at most
+//   - falling leaves (a quarter of round 2's: 3 a broadleaf / larch), a shade pool under the wood, needle floors and leaf
+//     litter, the crimson shrub carpet where today's irheather clumps stood (CLAIM_HEATHER)
+// EXPORTS for the lead's combined slots (iron/wire.js): ownsTree, drawTreeDecor, treeShadowItem, treeShadowExtras,
+// treeGroundMarks, treeFrame, treeDrawables, treeKey. Importing this module also registers them as dev registrations
+// in the "iron" set (wire.js overrides them). Nothing here runs at module load but that.
+
+import { register, ovhFlags } from "../index.js";
+import { IRON, IREACH, standRing, shrub, bracken, leafLitter, rng, h2 } from "./tree-art.js";
+import { DECOR, PONDS, COAST, FOREST, forestDepthAt, inRiver, inSea, onSand } from "../../../data/terrain.js";
+import { REALM } from "../../../data/maps.js";
+import { PATH_HALF, W, H, WALL_W } from "../../../data/constants.js";
+import { PTS, nearestOnPath } from "../../../engine/path.js";
+import { DAY, onDay } from "../../../data/sun.js";
+import { releaseDeep, release } from "../../release.js";
+
+const CLAIM_HEATHER = true;             // own the irheather clumps too (draw nothing, lay the shrub carpet in the ground)
+const FOOT = 10;                         // a trunk's foot below the DECOR anchor, board units (as the Greenwood's)
+const SIZE_K = 1.25;                     // the concept's scale for every tree
+const KEEP = [0.9, 0.78, 0.66];          // the wood's share kept by depth (front, middle, roof)
+const OWNED = new Set(["irpine", "irspruce"]);
+const LEAFY = { larch: ["#e2bc50", "#d6aa3c", "#c68a38"], rowan: ["#c4622c", "#b0502a", "#d27c36"], oak: ["#c4742c", "#d48434", "#b4642a"], aspen: ["#d8b840", "#c8a638", "#e0c85a"], birch: ["#e2c44c", "#d0b048", "#dcc058"] };
+export const STATS = { bakes: 0, bakeMs: 0, poses: 0, poseMs: 0, ghosts: 0, bytes: 0, frames: 0, frameMs: 0, drawn: 0 };
+if (typeof window !== "undefined") window.__ibTrees = STATS;
+
+// ---- the plans ----
+const PLANS = new WeakMap();
+let REALM_ID = null, EXTRAS = null, ALL = null, ALL_N = -1;
+const reset = () => { if (REALM_ID !== REALM.id) { REALM_ID = REALM.id; EXTRAS = null; ALL = null; ALL_N = -1; } };
+const sprKey = (sp, k, slot, o) => `${sp}|${k}|${slot}|${JSON.stringify(o)}`;
+const mk = (sp, x, foot, k, slot, o = {}, extra = {}) => {
+  k = Math.round(k * SIZE_K * 20) / 20;
+  const p = { sp, kind: sp, x, foot, k, slot, o, seed: 3 + slot * 11 + sp.length * 7, ph: h2(x | 0, foot | 0, 61) * 0.22, key: sprKey(sp, k, slot, o), ...extra };
+  p.dk = extra.dk || 0; p.leafy = !!LEAFY[sp]; p.sway = !p.hidden && p.dk < 2;
+  return p;
+};
+// a crown must clear the road's lanes: shrunk (never moved), as the Greenwood's trees
+const laneOk = (p, k) => { if (!PTS.length) return true; const [hc, rc] = IREACH[p.sp] || IREACH.spruce; return nearestOnPath(p.x, p.foot - hc * k).d >= PATH_HALF + rc * k * 0.9; };
+const shrink = (p) => { if (laneOk(p, p.k)) return; for (const q of [0.85, 0.72]) { const k = Math.round(p.k * q * 100) / 100; p.k = k; p.key = sprKey(p.sp, k, p.slot, p.o); if (laneOk(p, k)) break; } };
+const onBeach = (x, y) => !!COAST && (onSand(x, y) || inSea(x, y, 50));
+
+// the wood's deal: the concept's layout "M" (one mixed set), by depth; broadleaves keep their full colour at every depth
+function woodPlan(d) {
+  const x = d.x, foot = d.y + FOOT, dep = forestDepthAt(d.x, d.y), dk = dep > 46 ? 2 : dep > 16 ? 1 : 0;
+  const hv = h2(d.x | 0, d.y | 0, 41), r = h2(d.x | 0, d.y | 0, 43), slot = Math.floor(h2(d.x | 0, d.y | 0, 47) * 3);
+  if (hv > KEEP[dk] || onBeach(x, foot)) return { none: true, hidden: true };
+  const road = PTS.length ? nearestOnPath(x, foot).d : 999;
+  const spr = () => mk("spruce", x, foot, dk === 0 ? 1 : dk === 1 ? 0.9 : 0.8, slot, {}, { dk, forest: true, dy: dk >= 1 && slot === 0 ? 9 : 0 });
+  const sco = (o) => (road < PATH_HALF + 44 ? spr() : mk("scots", x, foot, dk === 0 ? 0.9 : 0.8, slot, o, { dk, forest: true }));
+  const br = (sp, k, o) => mk(sp, x, foot, k, slot, o, { dk: 0, forest: true, deep: dk });       // full colour, the wood's depth only in its size
+  if (dk === 0) {
+    if (r < 0.2) return br("larch", 1.05, { tall: 0.9 + slot * 0.12 });
+    if (r < 0.4) return br("rowan", 1);
+    if (r < 0.54) return br("aspen", 0.78, { lean: 10 });
+    if (r < 0.66) return br("oak", 0.8, { step: 1 + (slot % 2) });
+    if (r < 0.78) return sco({ lean: 24, tall: 0.95 });
+    return spr();
+  }
+  if (dk === 1) {
+    if (r < 0.17) return br("larch", 0.92, { tall: 0.95 });
+    if (r < 0.34) return br("rowan", 0.9);
+    if (r < 0.46) return br("oak", 0.75, { step: 1 + (slot % 2) });
+    if (r < 0.52) return br("aspen", 0.72, { lean: 8 });
+    if (r < 0.58) return sco({ lean: 18, tall: 0.92 });
+    return spr();
+  }
+  if (r < 0.14) return br("larch", 0.88, {});
+  if (r < 0.26) return br("rowan", 0.85, {});
+  if (r < 0.34) return br("oak", 0.7, { step: 1 + (slot % 2) });
+  if (r < 0.4) return br("aspen", 0.68, { lean: 8 });
+  return spr();
+}
+export function planOf(d) {
+  reset();
+  let p = PLANS.get(d);
+  if (p && p.realm === REALM.id) return p;
+  p = { none: true, realm: REALM.id };
+  if (d.t === "irheather" && CLAIM_HEATHER) p = { none: true, heather: true, x: d.x, y: d.y, s: d.s || 1, realm: REALM.id };
+  else if (OWNED.has(d.t)) {
+    const wood = d.forest || forestDepthAt(d.x, d.y) > -6;
+    if (wood) p = woodPlan(d);
+    else if (onBeach(d.x, d.y + FOOT)) p = { none: true, hidden: true };
+    else {
+      const s = d.s || 1, foot = d.y + FOOT;
+      p = d.t === "irpine" ? mk("scots", d.x, foot, 0.9 * s, (d.x | 0) % 3, { lean: ((h2(d.x | 0, d.y | 0, 5) - 0.5) * 36) | 0, tall: 0.95 })
+        : mk("spruce", d.x, foot, 0.95 * s, (d.x | 0) % 3, {});
+      p.lone = true; shrink(p);
+    }
+    p.d = d;
+  }
+  p.realm = REALM.id;
+  PLANS.set(d, p);
+  return p;
+}
+export const ownsTree = (d) => { if (!OWNED.has(d.t) && !(CLAIM_HEATHER && d.t === "irheather")) return false; return true; };
+
+// the moor's groves (the concept's M layout), seeded by the board: larch + spruce groves, aspen, rowan, orange oaks, leaning pines, a thorn
+function extras() {
+  reset();
+  if (EXTRAS) return EXTRAS;
+  const out = [], taken = [], R = rng((REALM.seed | 0) ^ 0x7ee5 || 77);
+  const others = DECOR.filter((d) => !d.forest && d.t !== "irheather");
+  const okSpot = (x, y, rad) => x > 40 && x < W - WALL_W - 30 && y > 40 && y < H - 30 && (!PTS.length || nearestOnPath(x, y).d >= PATH_HALF + rad)
+    && !inRiver(x, y, 14) && !PONDS.some((q) => ((x - q.x) / (q.w / 2 + 14)) ** 2 + ((y - q.y) / (q.h / 2 + 14)) ** 2 < 1)
+    && forestDepthAt(x, y) < -12 && !onBeach(x, y) && others.every((d) => Math.hypot(d.x - x, d.y - y) > 30);
+  const spot = (sep, rad) => { for (let n = 0; n < 600; n++) { const x = 90 + R() * 560, y = 60 + R() * 440; if (okSpot(x, y, rad) && taken.every(([a, b]) => Math.hypot(a - x, b - y) > sep)) { taken.push([x, y]); return [x, y]; } } return null; };
+  const add = (sp, x, y, k, slot, o) => { if (!okSpot(x, y, 12)) return; const p = mk(sp, x, y, k, slot, o, { extra: true, lone: true }); shrink(p); out.push(p); };
+  const grove = (p, n, f) => { for (let j = 0; j < n; j++) { const a = j * 2.4 + p[0], dr = 8 + (j % 3) * 8; f(p[0] + Math.cos(a) * dr * 1.4, p[1] + Math.sin(a) * dr, j); } };
+  for (let i = 0; i < 2; i++) { const p = spot(100, 40); if (p) grove(p, 5, (x, y, j) => (j % 3 === 2 ? add("spruce", x, y, 0.9, j % 3, {}) : add("larch", x, y, 1, j % 3, { tall: 0.85 + (j % 2) * 0.25 }))); }
+  for (let i = 0; i < 2; i++) { const p = spot(90, 34); if (p) grove(p, 4, (x, y, j) => add("aspen", x, y, 0.75 - (j % 2) * 0.08, j % 3, { lean: 12 })); }
+  for (let i = 0; i < 2; i++) { const p = spot(90, 30); if (p) grove(p, 3, (x, y, j) => add("rowan", x, y, 0.95, j % 3, {})); }
+  for (let i = 0; i < 3; i++) { const p = spot(95, 36); if (p) add("oak", p[0], p[1], 0.8, i, { step: 1 + (i % 2) }); }
+  for (let i = 0; i < 2; i++) { const p = spot(90, 58); if (p) add("scots", p[0], p[1], 0.9, i, { lean: 28, tall: 0.95 }); }
+  { const p = spot(80, 30); if (p) add("thorn", p[0], p[1], 1, 0, { lean: 36 }); }
+  EXTRAS = out; ALL = null;
+  return out;
+}
+const allPlans = () => {
+  reset();
+  if (ALL && ALL_N === DECOR.length) return ALL;
+  const out = [];
+  for (const d of DECOR) { const p = planOf(d); if (p && !p.none && !p.hidden) out.push(p); }
+  ALL = out.concat(extras()); ALL_N = DECOR.length;
+  return ALL;
+};
+
+// ---- the bakes (dropped on a new sun) ----
+let BASE = new Map(), POSES = new Map(), GHOSTS = new Map();
+onDay(() => { releaseDeep(BASE); releaseDeep(POSES); releaseDeep(GHOSTS); BASE = new Map(); POSES = new Map(); GHOSTS = new Map(); STATS.bytes = 0; });
+const baseOf = (p) => {
+  let s = BASE.get(p.key);
+  if (s) return s;
+  const t0 = performance.now();
+  s = IRON[p.sp](p.k, 0, p.seed, p.o);
+  // the opaque top row (for the lean's height), once
+  const w = s.cv.width, h = s.cv.height, a = s.cv.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+  let top = h;
+  for (let j = 0; j < h && top === h; j++) for (let i = 0; i < w; i++) if (a[(j * w + i) * 4 + 3]) { top = j; break; }
+  s.top = Math.min(top, s.ay - 8);
+  s.sp = { cv: s.cv, hw: s.ax / 2, top: s.ay / 2, bot: (h - s.ay) / 2 };
+  STATS.bakes++; STATS.bakeMs += performance.now() - t0; STATS.bytes += w * h * 4;
+  BASE.set(p.key, s);
+  return s;
+};
+// ---- wind ----
+// the storm's k (0 none .. 0.65 a mild storm's height .. 1 a fierce one's) -> the concept's three levels, eased
+const CALM = [0.3, 0.05], MILD = [0.8, 0.25], STRONG = [1.5, 0.5];
+const lerp = (a, b, t) => a + (b - a) * t;
+export function windOf(g) {
+  const w = g && g.weather, k = w && w.paint === "storm" ? Math.max(0, Math.min(1, w.k || 0)) : 0;
+  if (k <= 0.65) { const t = k / 0.65; return [lerp(CALM[0], MILD[0], t), lerp(CALM[1], MILD[1], t)]; }
+  const t = (k - 0.65) / 0.35;
+  return [lerp(MILD[0], STRONG[0], t), lerp(MILD[1], STRONG[1], t)];
+}
+const AMP = { larch: 10, scots: 9, thorn: 6, spruce: 8, birch: 8, rowan: 6, oak: 4, aspen: 13 };
+const PAD = 26, STEP = 2, PER = 2.0, MAXPOSE = 700;
+let LEVEL = CALM, BUDGET = 0, MSF = 0, FRAMES = 0, POSE_N = 0;
+// the pose a tree takes now: whole art pixels of lean at the crown's top (even numbers, as the concept's loops)
+const leanNow = (p, time) => {
+  const f = p.dk >= 1 ? 0.6 : 1;
+  const u = time / PER + p.ph - p.x / 520, w = Math.sin(2 * Math.PI * u), gust = 0.62 + 0.38 * Math.sin(2 * Math.PI * (2 * u + p.ph * 2));
+  const a = AMP[p.sp] * f * LEVEL[0] * (w * gust * 0.8 + LEVEL[1]);
+  return Math.max(-PAD + 2, Math.min(PAD - 2, STEP * Math.round(a / STEP)));
+};
+// a pose: every row of the base shifted by a x (height above the foot / the crown's height)^1.3, wood and leaves
+// together, so the trunk and the crown never part
+const poseOf = (p, a) => {
+  const b = baseOf(p);
+  if (!a) return b;
+  const key = p.key + "~" + a;
+  let s = POSES.get(key);
+  if (s) return s;
+  if (BUDGET <= 0 || MSF > 2.5) return null;
+  BUDGET--;
+  const t0 = performance.now();
+  const w = b.cv.width, h = b.cv.height, c = document.createElement("canvas");
+  c.width = w + PAD * 2; c.height = h;
+  const x = c.getContext("2d"), ay = b.ay, H0 = Math.max(8, ay - b.top);
+  const sh = (j) => (j >= ay ? 0 : Math.round(a * Math.pow(Math.min(1, (ay - j) / H0), 1.3)));
+  for (let j0 = 0; j0 < h;) {
+    const d0 = sh(j0);
+    let j1 = j0 + 1;
+    while (j1 < h && sh(j1) === d0) j1++;
+    x.drawImage(b.cv, 0, j0, w, j1 - j0, PAD + d0, j0, w, j1 - j0);
+    j0 = j1;
+  }
+  s = { cv: c, ax: b.ax + PAD, ay: b.ay, base: b };
+  POSES.set(key, s); POSE_N++;
+  STATS.poses++; STATS.bytes += c.width * c.height * 4;
+  if (POSE_N > MAXPOSE) { // forget the oldest poses
+    let n = 0;
+    for (const [k2, v] of POSES) { release(v.cv); POSES.delete(k2); POSE_N--; if (++n >= 60) break; }
+  }
+  const ms = performance.now() - t0; STATS.poseMs += ms; MSF += ms;
+  return s;
+};
+// the nearest pose already cut (the tree holds its last one until the new exists)
+const nearest = (p, a) => {
+  for (let d = STEP; d <= PAD; d += STEP) for (const q of [a - Math.sign(a) * d, a + Math.sign(a) * d]) { const s = POSES.get(p.key + "~" + q); if (s) return s; }
+  return baseOf(p);
+};
+// ---- the see-through crown in front of a hall: the crown's rows on a checker, the trunk kept ----
+let CHECK = null;
+const checker = () => { if (CHECK) return CHECK; const c = document.createElement("canvas"); c.width = 2; c.height = 2; const x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, 1, 1); x.fillRect(1, 1, 1, 1); return (CHECK = c); };
+const ghostOf = (s, key) => {
+  let g = GHOSTS.get(key);
+  if (g) return g;
+  if (BUDGET <= 0 || MSF > 2.5) return null;
+  BUDGET--;
+  const b = s.base || s, w = s.cv.width, h = s.cv.height, c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const x = c.getContext("2d");
+  const y1 = Math.round(b.top + (b.ay - b.top) * 0.62);                        // the crown's rows (the top 62%)
+  x.drawImage(s.cv, 0, y1, w, h - y1, 0, y1, w, h - y1);                       // below: as it stands
+  const t = document.createElement("canvas"); t.width = w; t.height = y1;
+  const tx = t.getContext("2d"); tx.drawImage(s.cv, 0, 0, w, y1, 0, 0, w, y1);
+  tx.globalCompositeOperation = "destination-out"; tx.fillStyle = tx.createPattern(checker(), "repeat"); tx.fillRect(0, 0, w, y1);
+  x.drawImage(t, 0, 0);
+  GHOSTS.set(key, c); STATS.ghosts++; STATS.bytes += w * h * 4;
+  return c;
+};
+
+// ---- FRAME ----
+let GHOST = new Set();
+export function treeFrame(g) {
+  const t0 = performance.now();
+  STATS.frames++;
+  BUDGET = FRAMES++ === 0 ? 0 : 6; MSF = 0;
+  LEVEL = windOf(g);
+  GHOST = new Set();
+  const halls = [];
+  for (const t of g.towers || []) halls.push([t.x, t.y]);
+  if (g.buildMode && g.hover) halls.push([g.hover[0], g.hover[1]]);
+  if (halls.length) for (const p of allPlans()) {
+    const s = BASE.get(p.key);
+    if (!s) continue;
+    const bx0 = p.x - s.cv.width / 4, bx1 = p.x + s.cv.width / 4, by0 = p.foot - (s.ay - s.top) / 2, by1 = p.foot - (s.ay - s.top) * 0.18;
+    for (const [hx, hy] of halls) {
+      if (hy >= p.foot - 2) continue;                               // a hall in front of the tree needs nothing
+      if (hx + 16 > bx0 && hx - 16 < bx1 && hy + 2 > by0 && hy - 50 < by1) { GHOST.add(p); break; }
+    }
+  }
+  if (STATS.frames > 30) STATS.frameMs += performance.now() - t0;
+}
+
+// ---- one tree, drawn (the y-sorted actors, or a drawable) ----
+const leaves = (ctx, p, s, time) => {
+  const pal = LEAFY[p.sp];
+  if (!pal || !time) return;
+  const cw = (s.cv.width / 2) * 0.5, top = p.foot - (s.ay - s.top) / 2, hh = p.foot - top, wind = 6 + 14 * LEVEL[0];
+  for (let n = 0; n < 3; n++) {
+    const r1 = h2(p.x | 0, n, 71), r2 = h2(p.x | 0, n, 72), r3 = h2(p.foot | 0, n, 73), t = (time / 3.2 + (n / 3 + r3 * 0.1)) % 1;
+    if (t < 0.06 || t > 0.9) continue;
+    const x0 = p.x + (r1 - 0.5) * cw * 0.9, y0 = top + hh * (0.15 + 0.45 * r2), gy = p.foot + (r3 - 0.3) * 8;
+    const X = x0 + t * wind * (0.7 + r2) + Math.sin(2 * Math.PI * (t * 3 + r3)), Y = y0 + (gy - y0) * t;
+    const rx = Math.round(X * 2) / 2, ry = Math.round(Y * 2) / 2;
+    ctx.fillStyle = "rgba(30,20,10,0.4)"; ctx.fillRect(rx + 0.5, ry + 1, 1.5, 1);
+    ctx.fillStyle = pal[(n + (r1 * 3 | 0)) % pal.length]; ctx.fillRect(rx, ry, 1.5, 1);
+  }
+};
+function drawPlan(ctx, p, time) {
+  const a = p.sway && time ? leanNow(p, time) : 0;
+  let s = a ? (poseOf(p, a) || nearest(p, a)) : baseOf(p), img = s.cv;
+  if (GHOST.has(p)) { const g = ghostOf(s, p.key + "~" + (a || 0)); if (g) img = g; }
+  const X = p.x - s.ax / 2, Y = p.foot + (p.dy || 0) - s.ay / 2;
+  ctx.drawImage(img, X, Y, img.width / 2, img.height / 2);
+  leaves(ctx, p, s, time);
+  STATS.drawn++;
+}
+export function drawTreeDecor(ctx, d, time) {
+  const p = planOf(d);
+  if (!p || p.none || p.hidden) return;
+  drawPlan(ctx, p, time);
+}
+export function treeDrawables(list, ctx, g) {
+  for (const p of extras()) list.push({ y: p.foot + 4, fn: () => drawPlan(ctx, p, (g && g.time) || 0) });
+}
+
+// ---- BAKE: cast shadows (sceneryday.js reads the sprite's silhouette) ----
+export function treeShadowItem(d) {
+  const p = planOf(d);
+  if (!p || p.none || p.hidden || typeof document === "undefined") return null;
+  return { sp: baseOf(p).sp, x: p.x, y: p.foot + (p.dy || 0), lift: 0, mirror: false, round: true };
+}
+export const treeShadowExtras = () => (typeof document === "undefined" ? [] : extras().map((p) => ({ sp: baseOf(p).sp, x: p.x, y: p.foot, lift: 0, mirror: false, round: true })));
+
+// ---- BAKE: into the ground: a dappled shade under the wood, needle floors, leaf litter, the crimson shrub carpet ----
+export function treeGroundMarks(ctx) {
+  const plans = allPlans();
+  for (const p of plans) baseOf(p);                         // every base is baked in the loading moment
+  ctx.save(); ctx.scale(0.5, 0.5);
+  let sd = 5;
+  for (const d of DECOR) if (d.t === "irheather" && CLAIM_HEATHER) {
+    const x = d.x * 2, y = d.y * 2, rx = 24 * (d.s || 1);
+    if (PTS.length && nearestOnPath(d.x, d.y).d < PATH_HALF + 4) continue;
+    shrub(ctx, x, y, rx, ++sd, 1.1);
+    if (h2(sd, 5, 5) < 0.3) bracken(ctx, x - 10, y + 4, 12, sd, 0, 1);
+  }
+  for (const p of plans) {
+    const s = BASE.get(p.key), px = Math.round(p.x * 2), py = Math.round(p.foot * 2) + 1, cw = s ? s.cv.width * 0.5 : 60;
+    if (p.forest) {                                          // the wood's floor: a dappled shade (the concept darkened it)
+      const rx = Math.round(cw * 0.42), ry = Math.max(3, Math.round(rx * 0.4));
+      ctx.fillStyle = "rgba(18,22,14,0.2)";
+      for (let j = -ry; j <= ry; j++) for (let i = -rx; i <= rx; i++) { const dd = Math.hypot(i / rx, j / ry); if (dd > 1 || (dd > 0.6 && ((i + j) & 1))) continue; ctx.fillRect(px + i, py + j, 1, 1); }
+    }
+    const rc = Math.round((IREACH[p.sp] || IREACH.spruce)[1] * p.k * 1.9);
+    if (LEAFY[p.sp]) leafLitter(ctx, px, py, Math.round(rc * 1.2 * (p.forest ? 0.6 : 1)), px + py, LEAFY[p.sp].map((c) => c));
+    else if (p.sp === "thorn") leafLitter(ctx, px, py, Math.round(rc * 0.8), px + py, ["#8a5a38", "#7a4a30"]);
+    else if (p.lone || !p.forest || h2(px, py, 5) < 0.5) standRing(ctx, px, py, Math.round(rc * (p.forest ? 0.8 : 1)), px * 3 + py, true);
+    if (p.lone && h2(px, py, 9) < 0.4) bracken(ctx, px + 24, py + 6, 12, px + py + 3, p.o && p.o.lean > 20 ? 1.4 : 0, 1);
+  }
+  ctx.restore();
+}
+export const treeKey = () => "ibt1";
+
+// the wood's hem (today's bushes and litter at the treeline) and the butterflies do not belong in the Iron autumn
+ovhFlags("iron").hem = false;
+ovhFlags("iron").butterflies = false;
+// dev registrations (iron/wire.js combines the shared slots over these)
+register("owns", ownsTree, "iron");
+register("drawDecor", drawTreeDecor, "iron");
+register("shadowItem", treeShadowItem, "iron");
+register("shadowExtras", treeShadowExtras, "iron");
+register("groundMarks", treeGroundMarks, "iron");
+register("frame", treeFrame, "iron");
+register("drawables", treeDrawables, "iron");
+register("key", treeKey, "iron");
