@@ -76,6 +76,10 @@ before writing any of it into the game.
 - **The opening panels** (owner, 2026-11-29): the old king in his heyday, smashing the goblins,
   the Rimewater clans and the realm's other enemies; then the kingdom slowly declining as he
   ages; then the news that the goblins are encroaching, which sends the guard to the outpost.
+  Every enemy of the chapters to come is shown first, beaten by the young king, so each chapter
+  is an old threat returning. Also in the heyday panels (owner: "add both"): the YOUNG MARSHAL
+  fighting beside his brother (brothers in arms first, so the betrayal hurts more), and the king
+  BANISHING THE NECROMANCERS to the fen (why they are there for the Marshal to hire later).
 - **The first level, the tutorial: the abandoned outpost** (owner, 2026-11-29). It is today's
   first level, the Vale Road, turned into the outpost (no extra level). A goblin war band
   is reported on the outer lands; the guard ride out to an outer-lands outpost and find it
