@@ -20,11 +20,12 @@
 // dropped on onDay. A frame only blits (plus ~1500 one-pixel fills for the tufts).
 import { DAY, onDay } from "../../../data/sun.js";
 import { DECOR } from "../../../data/terrain.js";
+import { REALM } from "../../../data/maps.js";
 import { releaseDeep } from "../../release.js";
 import { hash, rng, rockMass, drift, shrubDrift, CACHE, ROAD } from "./crags-kit.js";
 import { roadGroundMarks, roadKey } from "./road.js";
 
-export const cragKey = () => `c1.${roadKey()}`;
+export const cragKey = () => `c2.${roadKey()}`;
 export const cragWind = { k: 1 };
 
 const FOOT = 8;                       // today's crag stands its foot 8 below the piece's y (scenery-iron.js crag: gy = y + 8)
@@ -45,11 +46,16 @@ const sizeOf = (d) => Math.max(0.8, Math.min(1.8, Math.round((d.s || 1) * 5) / 5
 
 // one group: the main erratic (a pale single loaf pair) with one or two small boulders beside it, composed on one canvas
 // about the main rock's foot. All in art px; `blades` are the live tufts' roots; `contact` the contact shadows' [dx, dy, half-width].
-const buildGroup = (v, sz) => {
+// option C, THE CRAG LINE (Greyhelm, Crowstair, Blackcliff; concept/ovi5-crags.js): the wood's edge crags are big woolpack tors
+// (84-124 art px, the round-6 tops), the open crags a mid erratic (14-30 art px) with one pebble boulder
+const C_BOARDS = new Set(["greyhelm", "crowstair", "blackcliff"]);
+const lineOn = () => !!REALM && C_BOARDS.has(REALM.id);
+const buildGroup = (v, sz, line, forest) => {
   const R = rng(900 + v * 37 + Math.round(sz * 10) * 5);
-  const main = Math.max(38, Math.min(58, Math.round(30 + 22 * sz)));
-  const parts = [[rockMass(main, "tor", 700 + v * 11 + Math.round(sz * 10), { pale: true, single: true, moss: v % 3 === 0, pebbles: 3 }), 0, 0, main]];
-  const n = 1 + (R() > 0.4 ? 1 : 0) + (main > 44 && R() > 0.55 ? 1 : 0);
+  const tor = line && forest, mid = line && !forest;
+  const main = tor ? 84 + Math.round(R() * 40) : mid ? 14 + Math.round(R() * 16) + (v % 2) * 6 : Math.max(38, Math.min(58, Math.round(30 + 22 * sz)));
+  const parts = [[tor ? rockMass(main, "tor", 900 + v * 11, { pale: true, cap: false, heath: 0, pebbles: 4 }) : rockMass(main, "tor", 700 + v * 11 + Math.round(sz * 10), { pale: true, single: true, moss: v % 3 === 0, pebbles: 3 }), 0, 0, main]];
+  const n = tor ? (v % 2) : mid ? 0 : 1 + (R() > 0.4 ? 1 : 0) + (main > 44 && R() > 0.55 ? 1 : 0);
   for (let i = 0; i < n; i++) {
     const s = 10 + Math.floor(R() * 12), side = i % 2 === 0 ? (v % 2 ? 1 : -1) : (v % 2 ? -1 : 1);
     const dx = side * (main * 0.5 + 2 + R() * 8 + i * 4), dy = Math.floor(R() * 5) - 1;
@@ -76,9 +82,9 @@ const buildGroup = (v, sz) => {
   return { cv, ox, oy: -y0, blades, contact };
 };
 const groupOf = (d) => {
-  const v = variantOf(d), sz = sizeOf(d), key = `g|${v}|${sz}`;
+  const v = variantOf(d), sz = sizeOf(d), line = lineOn(), key = `g|${v}|${sz}|${line ? 1 : 0}|${d.forest ? 1 : 0}`;
   let g = GROUPS.get(key);
-  if (!g) { g = buildGroup(v, sz); GROUPS.set(key, g); }
+  if (!g) { g = buildGroup(v, sz, line, !!d.forest); GROUPS.set(key, g); }
   return g;
 };
 
@@ -142,7 +148,7 @@ export const drawCrag = (ctx, d, time = 0) => {
   const g = pieceOf(d), x = snap(d.x), y = snap(d.y + FOOT);
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(g.cv, x - g.ox / 2, y - g.oy / 2, g.cv.width / 2, g.cv.height / 2);
-  if (time && !d.forest) drawTufts(ctx, g, x, y, time);   // (the wood's crags stand among trunks: no live tufts there)
+  if (time && (!d.forest || lineOn())) drawTufts(ctx, g, x, y, time);   // (the wood's crags stand among trunks: no live tufts there)
 };
 export const cragShadowItem = (d) => {
   if (!DAY.on || typeof document === "undefined" || !isCrag(d)) return null;
@@ -159,8 +165,8 @@ export const cragGroundMarks = (ctx) => {
   for (const d of DECOR) {
     if (!isCrag(d)) continue;
     const gx = Math.round(d.x * 2), gy = Math.round((d.y + FOOT) * 2), s = sizeOf(d), sd = Math.round(d.x * 3 + d.y * 7) & 1023;
-    if (!d.forest) {   // (the wood's own crags stand among its trees: no clumps there)
-      const rx = Math.round(44 + 26 * s), ry = Math.round(11 + 5 * s);
+    if (!d.forest || lineOn()) {   // (the wood's own crags stand among its trees: no clumps there, except on the crag-line boards)
+      const rx = Math.round(44 + 26 * s) + (d.forest ? 30 : 0), ry = Math.round(11 + 5 * s);
       drift(ctx, gx, gy, rx, ry, "olive", sd, 0.5);
       shrubDrift(ctx, gx, gy, rx, ry, sd, 0, [[gx, gy + 3, 34 + 10 * s]]);
     }
@@ -217,6 +223,9 @@ export const cragGround = (ctx) => {
   const toArt = 2 / k * C;     // coarse cell -> art px
   boxes.forEach((bb, i) => {
     if (bb.n < 12) return;
+    // a cluster whose ground turned out to be sand (a beach board: the turf's heath stamps lie on it) gets no clump: sand is not green
+    const cx0 = Math.min(PW - 1, Math.round((bb.x0 + bb.x1 + 1) * C / 2)), cy0 = Math.min(PH - 1, Math.round((bb.y0 + bb.y1 + 1) * C / 2)), q = (cy0 * PW + cx0) * 4;
+    if (d[q] > d[q + 1] + 2) return;
     const gx = Math.round((bb.x0 + bb.x1 + 1) / 2 * toArt), gy = Math.round((bb.y0 + bb.y1 + 1) / 2 * toArt);
     const rx = Math.max(9, Math.round((bb.x1 - bb.x0 + 1) * toArt * 0.5) + 3), ry = Math.max(4, Math.round((bb.y1 - bb.y0 + 1) * toArt * 0.5) + 1);
     shrubDrift(ctx, gx, gy + 2, rx, ry, 500 + i * 7, 0, [[gx, gy + 3, rx * 0.9]]);   // (one ragged cluster each, solid at its middle)

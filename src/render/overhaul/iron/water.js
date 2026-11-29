@@ -10,26 +10,34 @@ import { buildField, bodies, HFACE, openWater as fieldOpen, waterDist as fieldDi
 import { RIVERS } from "../../../data/terrain.js";
 import { W, H } from "../../../data/constants.js";
 import { buildLive, drawLive, liveMB } from "./water-live.js";
-import { paintField, dress, GORGE } from "./water-paint.js";
+import { REALM } from "../../../data/maps.js";
+import { paintField, dress, dressWalled, KINDS } from "./water-paint.js";
 import "./bridges.js";
 
 export const waterDist = fieldDist;
 export const openWater = fieldOpen;
 export const STATS = { bakeMs: 0, px: 0 };
 
-// the gorge's plans: every river one granite face (cut); the pond is a lip all round with granite heaped on its far shore (dress)
+// WHICH water a board gets (realm id -> kind; the default is the granite gorge):
+//   gorge  pale granite loaves tumbled up the banks, boulders at the lip, a turf-lipped pool for a pond (Ironford, Ironmouth, Undercliff)
+//   walled dressed slate masonry banks with a paved apron and bollards (Coldwater's two rivers and their confluence)
+//   tank   the ponds are stone-lined tanks, coped and walled (the Muster's two ponds)
+const WATER_KIND = { coldwater: "walled", muster: "tank" };
+const kindOf = () => WATER_KIND[REALM && REALM.id] || "gorge";
 const planBodies = () => {
+  const K = KINDS[kindOf()], kind = kindOf();
   for (const B of bodies()) {
-    if (B.type === "river") { B.plan = { def: "cut", flow: 1, faceMax: GORGE.faceMax, sq: 0.75, zones: [] }; }
-    else if (B.type === "lake" && !B.ironed) { B.ironed = true; B.kind = () => "lip"; }
+    if (B.type === "river") B.plan = { def: K.def, flow: 1, faceMax: K.faceMax, sq: K.sq, zones: [] };
+    else if (B.type === "lake") B.kind = kind === "gorge" ? () => "lip" : () => "quay";
   }
 };
 // HFACE is the Greenwood's shared table: ours only while an Iron bake runs
 const withGorge = (fn) => {
-  const was = { cut: HFACE.cut, quay: HFACE.quay };
-  HFACE.cut = GORGE.cut; HFACE.quay = 14;
+  const was = { cut: HFACE.cut, quay: HFACE.quay }, K = KINDS[kindOf()];
+  HFACE.cut = K.cut; HFACE.quay = K.quay;
   try { return fn(); } finally { HFACE.cut = was.cut; HFACE.quay = was.quay; }
 };
+const dressFor = (F, img) => { const k = kindOf(); if (k === "gorge") dress(F, img); else if (k === "walled") dressWalled(F, img); };
 const boardRect = () => {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const B of bodies()) { x0 = Math.min(x0, B.box[0]); y0 = Math.min(y0, B.box[1]); x1 = Math.max(x1, B.box[2]); y1 = Math.max(y1, B.box[3]); }
@@ -47,7 +55,7 @@ function bakeWater(ctx) {
     const F = buildField(x0, y0, x1, y1, 2);
     STATS.px = F.w * F.h;
     const img = paintField(F);
-    dress(F, img);
+    dressFor(F, img);
     const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
     ctx.drawImage(toCanvas(img), x0, y0, F.w / 2, F.h / 2);
     ctx.imageSmoothingEnabled = sm;
@@ -72,5 +80,5 @@ register("waterLive", (ctx, g) => drawLive(ctx, g), "iron");
 register("openWater", (x, y) => openWater(x, y), "iron");
 register("apronRiver", apronRiver, "iron");
 // the ground layer's cache key part: bump when the bake must change (the lead folds it into iron/wire.js's key)
-const WATER_V = 1;
+const WATER_V = 2;
 export const waterKey = () => `iw${WATER_V}`;

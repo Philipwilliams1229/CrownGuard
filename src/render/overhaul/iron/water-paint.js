@@ -2,11 +2,34 @@
 // ported from concept/ovi5-water.js option B, the owner's pick). Called from water.js inside the bake only.
 import { DAY } from "../../../data/sun.js";
 import { HFACE, clamp, sstep, hs, vn, bay, lineAt, probe } from "../field.js";
-import { WA, FOAM, FOAM2, SKY, ROCK, ITURF, GRAN, RUST, WEED, hex, lerp, mul, hour, faceTone, KI_LIP, KI_CUT, KI_REEDS, KI_QUAY } from "./water-kit.js";
-const SLATE = ROCK, PALW = ROCK;   // (the quay's masonry is not used on a gorge board)
+import { WA, FOAM, FOAM2, SKY, ROCK, SLATE, ITURF, GRAN, RUST, WEED, MOSS, hex, lerp, mul, hour, faceTone, KI_LIP, KI_CUT, KI_REEDS, KI_QUAY } from "./water-kit.js";
+const PALW = SLATE;   // the walled river's and the tank's dressed stone
 const ST = { lw0: 18, lw1: 18, apron: 14 };
 export const GORGE = { cut: 24, faceMax: 24 };
+export const KINDS = { gorge: { cut: 24, quay: 14, faceMax: 24, sq: 0.75, def: "cut" }, walled: { cut: 14, quay: 22, faceMax: 24, sq: 0.7, def: "quay" }, tank: { cut: 14, quay: 7, faceMax: 24, sq: 0.7, def: "quay" } };
 // lit on its top-left, a dark gap between; `depth` runs from the water up the bank
+function wallFace(hf, fw, e, X, Y, s, tone, HR) {
+    if (e < 1.6) return PALW[Math.min(5, Math.round(tone + 1.8))];                      // the coping, lit from above
+  if (e < 2.4) return PALW[Math.max(0, Math.round(tone - 1.8))];                      // its shadow line
+  const ee = e - 2.4, ch = 3.5, row = Math.floor(ee / ch), off = (row & 1) * 6, blw = 12 + (hs(row, 0, 5) > 0.5 ? 2 : 0), bl = Math.floor((s + off) / blw);
+  // a drain arch every ~64 units
+  const cell = Math.floor(s / 64), ds = cell * 64 + 14 + hs(cell, 1, 9) * 30;
+  if (true && fw > 10 && hs(cell, 2, 9) > 0.35) {
+    const dx = (s - ds) * 2, hh = Math.min(fw - 5, 9);
+    if (dx > -5 && dx < 5 && ee > fw - 2.4 - hh - 3 && ee < fw - 2.4 && (ee - (fw - 2.4 - hh - 3)) > Math.sqrt(Math.max(0, 25 - dx * dx)) * 0.0 + (dx * dx) * 0.22 - 0.5) {
+      const rim = Math.abs(dx) > 4 || ee < fw - 2.4 - hh - 3 + 1.6; return rim ? PALW[Math.max(0, Math.round(tone - 1.5))] : mul(WA[0], 0.8);
+    }
+  }
+  const joint = ee - row * ch < 0.9 || ((s + off) % blw + blw) % blw < 1;
+  let ti = clamp(Math.round(tone + 0.7 + (hs(bl, row, 71) - 0.5) * 1.6 - (hf > 0.6 ? 0.5 : 0)), 1, 5);
+  let c = joint ? PALW[Math.max(0, ti - 2)] : PALW[ti];
+  if (!joint && hs(bl, row, 72) > 0.9) c = lerp(c, hex("#8a5a34"), 0.35);               // an iron-stained block
+  if (hf > 0.7) c = lerp(c, MOSS, hf > 0.88 ? 0.7 : 0.35 * (hf - 0.7) / 0.18);          // weed, wet, at the water
+  if (hf > 0.5 && !joint && hs(X, Y, 73) > 0.93) c = lerp(c, hex("#5a7a4a"), 0.5);
+  if (HR.warm > 0.4 && tone > 2.6) c = lerp(c, HR.hot, 0.28 * HR.warm);
+  return c;
+}
+// pale granite loaves (the owner's reference: white-grey boulders stepping down to the water): a cell grid, each cell a loaf
 function loaf(s, depth, tone, X, Y) {
   const row = Math.floor(depth / 8), cs = s / 16 + (row & 1) * 0.5 + (hs(row, 3, 95) - 0.5) * 0.8, col = Math.floor(cs);
   const lx = cs - col, ly = depth / 8 - row, r = hs(col, row, 96), rx = (lx - 0.5) / (0.4 + r * 0.14), ry = (ly - 0.58) / (0.44 + r * 0.1);
@@ -55,7 +78,7 @@ export function paintField(Fd) {
     const e = -d, fw = FW[p] / 8;
     if (e < fw) {
       const tone = faceTone(-nx, -ny), hf = e / fw;
-      put(p, kind === KI_CUT ? rockFace(hf, fw, e, X, Y, s, tone, HR) : lerp(ITURF[2], ITURF[0], hf));
+      put(p, kind === KI_QUAY ? wallFace(hf, fw, e, X, Y, s, tone, HR) : kind === KI_CUT ? rockFace(hf, fw, e, X, Y, s, tone, HR) : lerp(ITURF[2], ITURF[0], hf));
       continue;
     }
     const ew = e - fw;
@@ -102,6 +125,21 @@ export function boulder(Fd, img, X, Y, rx, ry, seed, foam = true) {
 }
 
 // static dressing along a gorge: pale granite blocks tumbled above the lip and standing at the waterline
+export function dressWalled(Fd, img) {
+  for (const B of Fd.bodies) {
+    if (B.type !== "river") continue;
+    const o = {};
+    for (let s = 14; s < B.total; s += 46) {
+      lineAt(B, s, o);
+      const cell = Math.floor(s / 46);
+      for (const side of [1, -1]) {
+        const nx = -o.uy * side, ny = o.ux * side, k = probe(o.x + nx * (o.hw + 4), o.y + ny * (o.hw + 4), {}); if (!k.B || k.kind !== "quay" || hs(cell, side, 12) < 0.45) continue;
+        const bx = (o.x + nx * (o.hw + 5.2)) * 2, by = (o.y + ny * (o.hw + 5.2)) * 2;   // a bollard on the paved apron: an iron post with a lit cap
+        for (const [dx, dy, c] of [[0, 0, SLATE[3]], [0, 1, SLATE[1]], [0, 2, SLATE[0]], [-1, 1, SLATE[2]], [1, 1, SLATE[0]], [0, -1, SLATE[5]]]) setPx(Fd, img, bx + dx, by + dy, c);
+      }
+    }
+  }
+}
 export function dress(Fd, img) {
   for (const B of Fd.bodies) {
     if (B.type === "lake") {   // the gorge pool: a turf lip all round, granite blocks heaped along its far (north) shore and a few standing in it
