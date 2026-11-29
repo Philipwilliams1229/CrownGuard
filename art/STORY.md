@@ -64,6 +64,16 @@ before writing any of it into the game.
   first orders (rebuild, and find the killer). He is not shown arriving or grieving that night.
 - **The Marshal before the reveal: warm and fatherly.** Generous, praises the guard, pays for
   their works, grieves openly. The betrayal hurts most because he seemed kind.
+- **Names sound Old English / Anglo-Saxon** (like Aldric, Osric, Wren, Hale): the old king and the
+  realm get names in that vein (e.g. a king like Edric or Aldwin, a realm like Eastmark; actual
+  names chosen later).
+- **The guard's bonds:** Aldric and Hale are old rivals (the noble knight and the commoner
+  captain: friendly rivalry, deep respect); Osric and Ysolde, faith against magic (they argue
+  about the gods and the arcane, and each saves the other); Wren is a loner huntress.
+- **The mood across the chapters: rising together.** Real triumphs early (Greenwood, Rimewater),
+  cost later (Hollowfen), so the story turns at its middle.
+- **All five heroes live.** The loss is the king, not the guard; every hero stays playable and the
+  round table ending has all five.
 - **The guard's order needs a name:** pick it later, with the game's name (they may be the same
   choice).
 - **The campaign map becomes more circular** (owner, 2026-11-29): the king's heartland in the
