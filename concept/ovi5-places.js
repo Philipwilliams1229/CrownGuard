@@ -1066,7 +1066,7 @@ const ivyRun = (px, R, xr, hmax, topAt, z = 3.2, r0 = 2.2) => {   // from the gr
   }
 };
 const foot = (px, R, xa, xb, seed) => {   // an earth / nettle patch under it, hummocks over the foot
-  px.part().ellipse((xa + xb) / 2 + 3, 1.6, (xb - xa) / 2 + 7, 3, V.soil, 0.5, { round: 0.6 });
+  for (let x = xa - 3; x < xb + 8; x += 3) px.part().ellipse(x + R(), 1.4 + R() * 1.6, 2 + R() * 2, 0.8 + R() * 0.8, R() > 0.5 ? V.soil : V.turfD, 0.5, { round: 0.6 });
   for (let x = xa - 2; x < xb + 6; x += 6) px.part().ellipse(x + R() * 3, 0.4 + R() * 0.8, 2 + R() * 2.2, 1 + R() * 0.5, R() > 0.5 ? V.turfD : V.turf, 3.6, { round: 0.7 });
   tufts(px, xa - 3, xb + 8, 0.5, R, 1, 4, { every: 5, front: 0.6 });
 };
@@ -1074,7 +1074,7 @@ export const watchtower = (o = {}) => mm(`wtow2|${JSON.stringify(o)}`, () => mk(
   const seed = o.seed ?? 71, R = rng(seed), W = 24, x0 = -12, x1 = 12, D = 11, h = o.h ?? 40, ruin = !!o.ruin;
   const runs = breakRuns(seed, W, h, { from: 0.3, big: true, min: 5 }), hs = hsOf(runs, seed, [W * 0.18]), M = 1.8;
   const cell = ruin
-    ? (x, u) => { if (!(u < WT || u >= D - WT || x < x0 + WT || x >= x1 - WT)) return [0.2, 2]; return [Math.max(hs(x - x0 - 0.6 * u), 3), 0]; }
+    ? (x, u) => { if (!(u < WT || u >= D - WT || x < x0 + WT || x >= x1 - WT)) return [0.2, 2]; return [Math.max(hs(x - x0 - 0.2 * u), 3), 0]; }
     : (x, u) => {
       const edge = u < M || u >= D - M || x < x0 + M || x >= x1 - M;
       if (!edge) return [h, 1];
@@ -1099,15 +1099,15 @@ export const watchtower = (o = {}) => mm(`wtow2|${JSON.stringify(o)}`, () => mk(
   } else {
     ivyRun(px, R, x1 - 3, 11, topAt, 3.2, 1.8);
     px.toneLine(-6, -h + 3, -7.5, -h * 0.6, -2); px.toneLine(-7.5, -h * 0.6, -6.6, -h * 0.35, -2);   // one hairline crack
-    for (let j = 0; j < 4; j++) { const x = -10 + R() * 18, y = -8 - R() * (h - 14); px.rect(x, y, 3.4, 2.4, V.limeD, 2.2, { n: F_FRONT }); }   // replaced stones
-    px.part().line(2, -h - 3, 2, -h - 17, V.wood, 3); cloth(px, 2.4, -h - 16, 8, 5.5, o.t ?? 0, I.oxLS, 3.1, 1.1);   // a faded banner on a weathered pole
+    for (let j = 0; j < 4; j++) { const x = -10 + R() * 18, y = -8 - R() * (h - 14); px.rect(x, y, 3.4, 2.4, I.ashL, 2.2, { n: F_FRONT }); }   // replaced stones
+    px.part().line(2, -h - 3, 2, -h - 17, V.wood, 3); cloth(px, 2.4, -h - 15, 6.5, 4.4, o.t ?? 0, mat("#6e4a4c"), 3.1, 0.9);   // a faded banner on a weathered pole
     rubbleBlocks(px, R, x1 + 3, x1 + 11, 1.5, 6, 3);
   }
 }, 4));
 export const wallStub = (len = 40, o = {}) => mm(`wst2|${len}|${JSON.stringify(o)}`, () => mk(2.4, o.up ? 70 : len + 30, 56, (px) => {
   const seed = o.seed ?? 81, R = rng(seed), h = o.h ?? 17, Dw = 6.5, up = !!o.up, x0 = up ? -3.25 : -len / 2, x1 = up ? 3.25 : len / 2, D = up ? len : Dw, whole = !!o.whole, M = 1.6;
   const L = up ? D : x1 - x0, runs = breakRuns(seed, L, h, { from: whole ? 0.78 : (o.from ?? 0.42), min: whole ? h - 8 : Math.max(3, h * 0.2), big: false }), hs = hsOf(runs, seed, up ? [] : [L * 0.2]);
-  const along = (x, u) => (up ? u : x - x0) - (up ? 0 : 0.5 * u);
+  const along = (x, u) => (up ? u : x - x0) - (up ? 0 : 0.2 * u);
   const cell = (x, u) => {
     const t = along(x, u), hv = hs(t), brk = hv < h - 0.01;
     if (whole && !brk) {   // crenels on both parapets, a darker deck between
