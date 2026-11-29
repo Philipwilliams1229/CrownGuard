@@ -27,3 +27,10 @@ frames of every loop before reporting. Dev server watchdog: on a failed load wai
 - "Good but make the arcs paths smaller. I'm imagining like lower case c. Think the paralyze effect from Pokemon
   sapphire." Small, tight hooked sparks (a lowercase-c shape, ~4-7 px across), several popping round the body and
   on its edge, yellow with the amber edge, flickering on and off; not long loops. Still attached to the silhouette.
+
+## Published (2026-11-29)
+
+Private Artifact "Crownguard Iron Overhaul, Round 6" (slug ae4bd7c3-214a-4719-98b1-fe73fa79cb68), note boxes on
+(db collection `notes`). Page source in the session scratchpad `iron-page6/`. Each panel NOW beside ROUND 5 (`_r5`
+shots). The crag tops and the paralyze sparks were drawn by Opus artists (the owner's rule for fixes that came back
+weak before); the inn redrawn 1.3x by its Opus artist.
