@@ -70,19 +70,29 @@ export const flameSpr = (t, size = 8, lean = 1) => mm(`flame|${t}|${size}|${lean
   for (let k = 0; k < Math.max(2, size / 3); k++) { const u = 0.7 + R() * 0.4; px1(c, Math.round(ox + sway * u * 2 + (R() - 0.5) * size * 0.5), Math.round(oy - hh * u - R() * 3), FLAME_COLS[1 + (R() > 0.5 ? 1 : 0)]); }
   return { cv, ox, oy, flame: true };
 });
-const GREY = [[214, 212, 220], [176, 174, 186], [142, 140, 154], [112, 110, 124]];
-// a rising column: puffs placed by phase, lit side up-left, a dithered rim; (t / loop) phase so it loops; wind leans it
-export const smokeSpr = (ph, h = 44, wind = 1, o = {}) => mm(`smoke|${Math.round(ph * 24)}|${h}|${wind}|${o.k ?? 1}|${o.dark ?? 0}`, () => {
-  const W = Math.ceil(h * 0.9) + 16, H = h + 14, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const c = cv.getContext("2d"), ox = 8, oy = H - 3, N = 8, k = (o.k ?? 1) * 1.25;
+const GREY = [[222, 220, 228], [188, 186, 198], [152, 150, 164], [120, 118, 134]];
+// ONE smoke painter for every fire and chimney: puffs rise from the root, grow, lean downwind and thin out; each pixel's
+// density is the sum of the puffs over it, stepped to four values and dithered at the edges (no hard balls, no outline);
+// lit from the upper left. ph is the loop phase (0..1), h the column's height, wind its lean.
+export const smokeSpr = (ph, h = 44, wind = 1, o = {}) => mm(`smoke2|${Math.round(ph * 24)}|${h}|${wind}|${o.k ?? 1}|${o.dark ?? 0}`, () => {
+  const W = Math.ceil(h * 0.85 + 34), H = h + 22, ox = 14, oy = H - 3, N = 20, k = (o.k ?? 1);
+  const dens = new Float32Array(W * H), lit = new Float32Array(W * H);
   for (let n = 0; n < N; n++) {
-    const p = (n / N + ph) % 1, rad = (2.4 + p * 6) * k, y = oy - p * h, x = ox + wind * p * p * h * 0.55 + Math.sin(p * 6 + n * 2) * 1.4, a = Math.min(1, p * 5) * (1 - p * 0.9) * 1.05;
-    for (let j = -Math.ceil(rad); j <= rad; j++) for (let i = -Math.ceil(rad); i <= rad; i++) {
-      const d = Math.hypot(i, j * 1.15) / rad; if (d > 1) continue;
-      const q = BAY[((x + i) & 3) + (((y + j) & 3) << 2)] / 16; if (q > a * 1.7 + 0.12) continue;
-      const lit = (-i * 0.6 - j * 0.8) / rad, s = Math.max(0, Math.min(3, Math.floor((1.1 - lit) * 1.5 + d * 0.9 + (o.dark ?? 0))));
-      const [r, g, b] = GREY[Math.min(3, s)]; c.fillStyle = `rgb(${r},${g},${b})`; c.fillRect(Math.round(x + i), Math.round(y + j), 1, 1);
+    const p = (n / N + ph) % 1, rad = (1.6 + Math.pow(p, 0.8) * 7.2) * k, cy = oy - p * h, cx = ox + wind * (p * p * h * 0.55) + Math.sin(p * 5.2 + n * 2.3) * (0.8 + 2 * p), a0 = Math.min(1, p * 7) * Math.pow(1 - p, 1.15) * 0.62;
+    for (let j = Math.floor(-rad - 1); j <= rad + 1; j++) for (let i = Math.floor(-rad - 1); i <= rad + 1; i++) {
+      const X = Math.round(cx + i), Y = Math.round(cy + j); if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+      const d = Math.hypot(i, j * 1.1) / rad; if (d >= 1) continue;
+      const a = a0 * (1 - d * d) * (1 - d * 0.3); dens[Y * W + X] = 1 - (1 - dens[Y * W + X]) * (1 - a); lit[Y * W + X] += a * ((-i - j * 0.8) / rad);
     }
+  }
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const STEP = [0.26, 0.44, 0.62, 0.8];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const d = dens[y * W + x]; if (d < 0.045) continue;
+    const q = Math.min(3.99, d * 4.4), lv = Math.floor(q), fr = q - lv, L = lv + (BAY[(x & 3) + ((y & 3) << 2)] / 16 < fr ? 1 : 0);
+    if (L <= 0) continue;
+    const t = Math.max(0, Math.min(3, Math.floor(1.7 - lit[y * W + x] / Math.max(0.05, d) * 2.2 + (o.dark ?? 0) + (L > 2 ? 0.6 : 0))));
+    const [r, g, b] = GREY[t]; c.fillStyle = `rgba(${r},${g},${b},${STEP[Math.min(3, L - 1)]})`; c.fillRect(x, y, 1, 1);
   }
   return { cv, ox, oy };
 });
@@ -124,19 +134,36 @@ export const tent = (w, h, o = {}) => mm(`tent|${w}|${h}|${JSON.stringify(o)}`, 
   if (o.moss) for (let k = 0; k < 7; k++) px.ellipse((R() - 0.5) * w, -R() * h * 0.5 - 1, 2 + R() * 2, 1 + R(), I.canG, 2.6, { wrap: true });
   tufts(px, L - 2, Rr + vx + 2, 0, R, 0.5, 3.3, { every: 3, front: 0.6 });
 }, 6));
-export const pavilion = (w, h, o = {}) => mm(`pav|${w}|${h}|${JSON.stringify(o)}`, () => mk(2.3, w + 34, h + 40, (px, Lt) => {
-  const c1 = o.c1 ?? I.can, c2 = o.c2 ?? I.ox, L = -w / 2, Rr = w / 2, wh = h * 0.42;
-  px.part().poly([[L, 0], [Rr, 0], [Rr, -wh], [L, -wh]], c1, 2, { n: F_FRONT, round: 0.95 });
-  px.part().poly([[L, 0], [Rr, 0], [Rr, -wh * 0.22], [L, -wh * 0.22]], c2, 2.1, { round: 0.3 });
-  px.part().poly([[L, -wh], [Rr, -wh], [Rr, -wh * 0.88], [L, -wh * 0.88]], I.brass, 2.15, { round: 0.3 });
-  px.part().poly([[L - 3, -wh], [Rr + 3, -wh], [0, -h]], c2, 3, { n: F_ROOF, round: 0.7 });
-  px.part().line(L - 3, -wh, 0, -h, I.brass, 3.1); px.part().line(Rr + 3, -wh, 0, -h, I.brass, 3.1);
-  for (const x of [-w * 0.2, w * 0.2]) px.part().line(x * 1.2, -wh, x * 0.15, -h + 1, I.oxL, 3.05);
-  for (let x = L - 3; x < Rr + 3; x += 4) px.part().poly([[x, -wh], [x + 4, -wh], [x + 2, -wh + 3]], I.brass, 3.2);
-  px.part().poly([[-4, 0], [4, 0], [3.2, -wh * 0.9], [-3.2, -wh * 0.9]], V.hole, 2.3);
-  if (o.lit !== false) { px.part().poly([[-2.6, 0], [2.6, 0], [2, -wh * 0.7], [-2, -wh * 0.7]], V.lampD, 2.35); Lt.lamp(0, -4, 26, "#ffb24a"); }
-  px.part().line(0, -h, 0, -h - 11, V.woodD, 4); pennant(px, 0.5, -h - 11, o.t ?? 0, 12, o.flag ?? I.ox);
-  for (const x of [L - 4, Rr + 4]) { px.part().line(x < 0 ? L : Rr, -wh, x, 1, I.canD, 3); px.part().line(x, 2, x, 0, V.peg, 3.1); }
+export const pavilion = (w, h, o = {}) => mm(`pav|${w}|${h}|${JSON.stringify(o)}`, () => mk(2.3, w + 44, h + 44, (px, Lt) => {
+  const c1 = o.c1 ?? I.can, c2 = o.c2 ?? I.ox, L = -w / 2, Rr = w / 2, wh = h * 0.4, vx = w * 0.4, vy = -w * 0.2, sh = I.oxD;
+  // the east side: a shaded wall with its skirt, the roof slope in shade, a ridge pole running back
+  px.part().poly([[Rr, 0], [Rr + vx, vy], [Rr + vx, vy - wh], [Rr, -wh]], I.canD, 1.5, { n: F_EAST });
+  px.part().poly([[Rr, 0], [Rr + vx, vy], [Rr + vx, vy - wh * 0.2], [Rr, -wh * 0.2]], sh, 1.55, { n: F_EAST });
+  px.part().poly([[0, -h], [Rr + 4, -wh], [Rr + 4 + vx, vy - wh], [vx, vy - h]], sh, 1.8, { n: F_EAST });
+  px.part().line(0, -h, vx, vy - h, I.brass, 1.9); px.part().line(Rr + 4, -wh, Rr + 4 + vx, vy - wh, I.brass, 1.9);
+  for (let k = 1; k < 4; k++) { const t = k / 4; px.toneLine(Rr + 4 - (Rr + 4) * t + vx * 0 + 0, -wh - (h - wh) * t, Rr + 4 - (Rr + 4) * t + vx, vy - wh - (h - wh) * t, -1); }
+  // the front wall: seams, a skirt, a brass trim, shading toward the east
+  px.part().poly([[L, 0], [Rr, 0], [Rr, -wh], [L, -wh]], c1, 2, { n: F_FRONT });
+  for (let x = L + w / 6; x < Rr - 1; x += w / 6) px.toneLine(x, -wh * 0.2, x, -wh + 3, -1);
+  px.part().poly([[Rr - w * 0.12, 0], [Rr, 0], [Rr, -wh], [Rr - w * 0.12, -wh]], I.canD, 2.05, { n: F_EAST });
+  px.part().poly([[L, 0], [Rr, 0], [Rr, -wh * 0.2], [L, -wh * 0.2]], c2, 2.1); px.part().line(L, -wh * 0.2, Rr, -wh * 0.2, I.brass, 2.15);
+  // the door: tied-back flaps, a lit inside
+  px.part().poly([[-5, 0], [5, 0], [4.2, -wh * 0.86], [-4.2, -wh * 0.86]], V.hole, 2.3);
+  if (o.lit !== false) { px.part().poly([[-3.4, 0], [3.4, 0], [2.8, -wh * 0.72], [-2.8, -wh * 0.72]], V.lampD, 2.35); Lt.lamp(0, -4, 26, "#ffb24a"); }
+  px.part().poly([[-5, 0], [-10, 0], [-7.5, -wh * 0.82], [-4.2, -wh * 0.86]], c1, 2.4, { n: F_WEST }); px.part().poly([[5, 0], [10, 0], [7.5, -wh * 0.82], [4.2, -wh * 0.86]], I.canD, 2.4, { n: F_EAST });
+  for (const x of [-6.5, 6.5]) px.dot(x, -wh * 0.5, I.brass, 2.6);
+  // the valance: a scalloped band under the eave, oxblood and brass in turn
+  for (let x = L, k = 0; x < Rr; x += 4.6, k++) px.part().poly([[x, -wh], [x + 4.6, -wh], [x + 2.3, -wh + 4]], k % 2 ? I.brass : c2, 2.6);
+  // the roof: gores of two reds, brass edges and ribs, a finial and a pennant
+  px.part().poly([[L - 4, -wh], [Rr + 4, -wh], [0, -h]], c2, 3, { n: F_ROOF, round: 0.7 });
+  for (let k = 0; k < 8; k += 2) px.part().poly([[lerp(L - 4, Rr + 4, k / 8), -wh], [lerp(L - 4, Rr + 4, (k + 1) / 8), -wh], [0, -h]], I.oxL, 3.05);
+  px.part().line(L - 4, -wh, 0, -h, I.brass, 3.2); px.part().line(Rr + 4, -wh, 0, -h, I.brass, 3.2); px.part().line(L - 4, -wh, Rr + 4, -wh, I.brass, 3.2);
+  px.part().poly([[L - 4, -wh], [Rr + 4, -wh], [Rr + 4, -wh + 1.4], [L - 4, -wh + 1.4]], sh, 3.1);   // the eave's shade on the valance
+  px.part().ellipse(0, -h - 1, 1.6, 1.6, I.brass, 3.4, { round: 0.9 }); px.part().line(0, -h - 2, 0, -h - 12, V.woodD, 4); pennant(px, 0.5, -h - 12, o.t ?? 0, 12, o.flag ?? I.ox);
+  // corner poles, guy ropes and pegs
+  for (const x of [L, Rr]) px.part().capsule(x, 0.5, 1.1, x, -wh - 1.5, 1, V.woodD, 2.7);
+  for (const [x0, y0, x1] of [[L - 4, -wh, L - 14], [Rr + 4, -wh, Rr + 16], [L + 2, -wh, L - 8], [Rr + 4 + vx, vy - wh, Rr + vx + 14]]) { const y1 = y0 === vy - wh ? vy + 2 : 2; px.part().line(x0, y0, x1, y1, I.canB, 3.3); px.part().line(x1, y1 + 1, x1, y1 - 1.5, V.peg, 3.4); }
+  tufts(px, L - 4, Rr + vx + 4, 0.5, rng(9), 1, 3.6, { every: 3, front: 0.6 });
 }, 5));
 // a standard: tall pole, a crossbar, a hanging oxblood banner with a steel chevron and a brass finial
 export const standard = (t, o = {}) => mm(`std|${Math.round(t * 8)}|${JSON.stringify(o)}`, () => mkp(2.0, 34, (o.h ?? 34) + 16, (px) => {
@@ -283,28 +310,50 @@ export const barrier = (o = {}) => mm(`bar|${JSON.stringify(o)}`, () => mkp(2.2,
   tufts(px, x0 - 4, x0 + 4, 0.5, R, 1, 3.4, { every: 3 });
 }, 3));
 // the drover's inn: a long low house, gable end south, slate roof, a chimney, a hanging sign, lit windows
-export const inn = (o = {}) => mm(`inn|${JSON.stringify(o)}`, () => mk(2.6, 90, 84, (px, Lt) => {
-  const R = rng(o.seed ?? 31), hw = 17, wall = 17, apex = o.ruin ? 9 : 15, D = 22, rc = o.roof ?? I.slate, rcE = o.roofE ?? I.slateD;
-  // the long east side (the roof running back up the page)
-  px.part().poly([[hw, 0], [hw + D, -D * 0.34], [hw + D, -wall - D * 0.34], [hw, -wall]], V.mason, 1.4, { n: F_EAST });
+export const inn = (o = {}) => mm(`inn|${JSON.stringify(o)}`, () => mk(2.6, 100, 96, (px, Lt) => {
+  const R = rng(o.seed ?? 31), hw = 17, wall = 17, apex = o.ruin ? 9 : 15, D = 22, rcE = o.roofE ?? I.slateD, rc = o.roof ?? I.slate, k = 0.34;
+  // the long east wall in shade, with two small lit windows and a base course
+  px.part().poly([[hw, 0], [hw + D, -D * k], [hw + D, -wall - D * k], [hw, -wall]], V.mason, 1.4, { n: F_EAST });
+  for (const a of [5, 14]) { const y = -wall * 0.55 - a * k; px.part().poly([[hw + a, y], [hw + a + 4, y - 4 * k], [hw + a + 4, y - 4 * k - 5], [hw + a, y - 5]], V.hole, 1.6); Lt.win(hw + a + 0.5, y - 4, 3, 3); px.part().line(hw + a, y + 0.6, hw + a + 4, y - 4 * k + 0.6, I.ashL, 1.7); }
+  px.part().poly([[hw, 0], [hw + D, -D * k], [hw + D, -D * k - 2.5], [hw, -2.5]], V.rubble, 1.5, { n: F_EAST });
+  // the front (gable) wall: coursed stone, quoins at both corners, a stone plinth
   px.part().rect(-hw, -wall, hw * 2, wall, V.mason, 2, { n: F_FRONT });
   coursed(px, -hw, -wall, hw * 2, wall, 4, 33, 2, { stain: true });
-  // gable and the roof running back
-  if (o.ruin) { px.part().poly([[-hw - 2, -wall], [-hw - 2, -wall - 5], [-4, -wall - apex + 1], [4, -wall - 4], [hw + 2, -wall - 2], [hw + 2, -wall]], V.rubble, 2.2, { n: F_FRONT }); }
-  else { px.part().poly([[-hw - 2, -wall], [0, -wall - apex], [hw + 2, -wall]], V.rubble, 2.2, { n: F_FRONT }); px.part().poly([[0, -wall - apex], [hw + 2, -wall], [hw + D + 3, -wall - D * 0.34], [D * 0.45 + 2, -wall - apex - D * 0.34]], rcE, 2.3, { n: F_ROOF }); for (let k = 0; k < 5; k++) px.toneLine(4 + k * 6, -wall - apex + 3 - k * 2, 6 + k * 6, -wall + 1 - k * 2.2, -1); px.part().line(-hw - 2, -wall, 0, -wall - apex, rc, 2.4); px.part().line(0, -wall - apex, hw + 2, -wall, rc, 2.4); }
-  // door and windows, a hearth glow
-  px.part().poly([[-3, 0], [3, 0], [3, -9], [0, -11], [-3, -9]], o.lit === false ? V.hole : V.doorR, 2.4); px.dot(2, -4, I.brass, 2.5);
-  for (const x of [-12, 7]) { px.part().rect(x, -14, 5, 6, V.hole, 2.4); Lt.win(x, -13, 5, 5); px.part().rect(x - 1, -14, 1, 6, V.woodD, 2.45); px.part().rect(x + 5, -14, 1, 6, V.woodD, 2.45); }
-  Lt.win(-1.5, -wall - 7, 3, 4);
-  // chimney and its flue
-  px.part().rect(hw - 8, -wall - apex - 11, 6, 13, V.chim, 2.0, { n: F_FRONT }); px.part().rect(hw - 9, -wall - apex - 12, 8, 2, V.mason, 2.1);
-  // sign on a bracket, with a lantern
+  for (let y = 0, j = 0; y > -wall; y -= 4.2, j++) for (const x of [-hw, hw - 3.2]) px.part().rect(x, y - 4, 3.2 + (j % 2), 4, j % 2 ? V.chim : I.ashL, 2.2, { n: F_FRONT });
+  px.part().rect(-hw - 1, -2.6, hw * 2 + 2, 2.6, V.rubble, 2.3, { n: F_FRONT });
+  // the gable: stone to the apex, verge boards along both rakes, an attic window with shutters, lit
+  if (o.ruin) px.part().poly([[-hw - 2, -wall], [-hw - 2, -wall - 5], [-4, -wall - apex + 1], [4, -wall - 4], [hw + 2, -wall - 2], [hw + 2, -wall]], V.rubble, 2.2, { n: F_FRONT });
+  else {
+    px.part().poly([[-hw - 2, -wall], [0, -wall - apex], [hw + 2, -wall]], V.mason, 2.2, { n: F_FRONT });
+    coursed(px, -hw + 3, -wall - apex + 4, hw * 2 - 6, apex - 4, 3.6, 35, 2.25, {});
+    // the east roof slope, its eave overhanging; slate courses, a ridge cap, an eave shadow on the wall
+    const E0 = [hw + 3.2, -wall + 1.2], E1 = [hw + D + 3.2, -wall + 1.2 - D * k], R0 = [0, -wall - apex - 1], R1 = [D * 0.45 + 2, -wall - apex - 1 - D * k];
+    px.part().poly([E0, E1, R1, R0], rcE, 2.3, { n: F_ROOF });
+    for (let t = 0.14; t < 0.95; t += 0.13) { const a = [lerp(E0[0], R0[0], t), lerp(E0[1], R0[1], t)], b = [lerp(E1[0], R1[0], t), lerp(E1[1], R1[1], t)]; px.toneLine(a[0], a[1], b[0], b[1], -1); for (let u = 0; u < 1; u += 0.1) { const x = lerp(a[0], b[0], u + (Math.round(t * 8) % 2) * 0.05), y = lerp(a[1], b[1], u + (Math.round(t * 8) % 2) * 0.05); px.toneLine(x, y, x, y - 1.6, 1); } }
+    px.part().line(R0[0], R0[1], R1[0], R1[1], I.ashL, 2.4); px.part().line(E0[0], E0[1], E1[0], E1[1], V.woodD, 2.45);
+    px.part().poly([[hw, -wall], [hw + D, -wall - D * k], [hw + D, -wall - D * k + 2.4], [hw, -wall + 2.4]], V.hole, 1.65);
+    px.part().line(-hw - 2.6, -wall + 0.6, 0, -wall - apex - 0.8, V.woodD, 2.6); px.part().line(0, -wall - apex - 0.8, hw + 2.6, -wall + 0.6, V.woodD, 2.6);
+    px.part().line(-hw - 2.6, -wall + 0.6, 0, -wall - apex - 2, rc, 2.62); px.part().line(0, -wall - apex - 2, hw + 2.6, -wall + 0.6, rc, 2.62);
+    px.part().rect(-3, -wall - 10, 6, 6.5, V.hole, 2.4); px.part().rect(-5.5, -wall - 10, 2.2, 6.5, V.doorR, 2.45); px.part().rect(3.3, -wall - 10, 2.2, 6.5, V.doorR, 2.45); px.part().rect(-3.6, -wall - 3.5, 7.2, 1.2, I.ashL, 2.5); Lt.win(-2.6, -wall - 9.4, 5, 5);
+  }
+  // the door: a timber frame, a stone lintel and step, plank door with iron straps and a ring
+  px.part().rect(-4.6, -12.6, 9.2, 12.6, V.woodD, 2.35); px.part().poly([[-3.6, 0], [3.6, 0], [3.6, -9.2], [0, -11.6], [-3.6, -9.2]], o.lit === false ? V.hole : V.doorR, 2.4);
+  for (const x of [-1.8, 0, 1.8]) px.toneLine(x, -1, x, -9, -1);
+  px.part().line(-3.4, -3.6, 3.4, -3.6, I.ironK, 2.5); px.part().line(-3.4, -7.4, 3.4, -7.4, I.ironK, 2.5); px.dot(2.2, -5, I.brass, 2.6);
+  px.part().rect(-6.2, -14.4, 12.4, 2.2, I.ashL, 2.45, { n: F_FRONT }); px.part().rect(-6, -1.2, 12, 1.4, I.ash, 2.5, { n: F_TOP });
+  // two windows: stone sills and lintels, a mullion, shutters, a lit pane
+  for (const x of [-13, 8]) {
+    px.part().rect(x - 0.8, -15.2, 6.6, 7.6, V.woodD, 2.4); px.part().rect(x, -14.6, 5, 6.2, V.hole, 2.45); Lt.win(x, -14, 5, 5);
+    px.part().line(x + 2.5, -14.6, x + 2.5, -8.4, V.woodD, 2.5); px.part().line(x, -11.5, x + 5, -11.5, V.woodD, 2.5);
+    px.part().rect(x - 3.2, -14.6, 2.4, 6.2, V.doorR, 2.5); px.part().rect(x + 5.8, -14.6, 2.4, 6.2, V.doorR, 2.5);
+    px.part().rect(x - 1.5, -8.2, 8, 1.3, I.ashL, 2.55); px.part().rect(x - 1.2, -16.4, 7.4, 1.4, I.ashL, 2.55);
+  }
+  // the chimney, with a cap, standing up through the slope
+  px.part().rect(hw - 7, -wall - apex - 12, 6, 14, V.chim, 2.0, { n: F_FRONT }); px.part().rect(hw - 8, -wall - apex - 13.4, 8, 2, V.mason, 2.1); px.part().rect(hw - 6, -wall - apex - 15, 4, 1.8, V.hole, 2.15);
+  // the sign on its bracket and a lantern
   px.part().line(hw + 1, -wall + 1, hw + 8, -wall + 1, I.steelD, 3); px.part().rect(hw + 2, -wall + 3, 9, 7, V.sign, 3.1, { n: F_FRONT }); px.part().ellipse(hw + 6.5, -wall + 6.5, 2.2, 2.2, I.brass, 3.2, { round: 0.9 });
-  if (!o.ruin) { px.part().line(-hw - 1, -14, -hw - 6, -14, I.steelD, 3); px.part().rect(-hw - 8, -13, 3, 4, V.pane, 3.2); Lt.lamp(-hw - 7, -11, 30, "#ffb24a"); }
-  else { px.part().line(-hw - 1, -14, -hw - 6, -14, I.steelD, 3); px.part().rect(-hw - 8, -13, 3, 4, V.pane, 3.2); Lt.lamp(-hw - 7, -11, 20, "#ffb24a"); }
-  // foot: stone plinth, turf, mud
-  px.part().rect(-hw - 1, -2, hw * 2 + 2, 2, V.mason, 2.2, { n: F_FRONT });
-  if (o.ivy) for (let k = 0; k < 16; k++) px.ellipse(-hw + R() * hw * 2, -R() * wall, 2 + R() * 2.5, 1.5 + R() * 2, o.ivy, 2.6, { wrap: true });
+  px.part().line(-hw - 1, -14, -hw - 6, -14, I.steelD, 3); px.part().rect(-hw - 8, -13, 3, 4, V.pane, 3.2); Lt.lamp(-hw - 7, -11, o.ruin ? 20 : 30, "#ffb24a");
+  if (o.ivy) for (let n = 0; n < 16; n++) px.ellipse(-hw + R() * hw * 2, -R() * wall, 2 + R() * 2.5, 1.5 + R() * 2, o.ivy, 2.6, { wrap: true });
   tufts(px, -hw - 3, hw + D + 2, 0.5, R, 1, 4, { every: 3, front: 0.6 });
 }, 4));
 export const trough = () => mm("trough", () => mkp(2.0, 30, 16, (px) => { px.part().rect(-10, -5, 20, 5, V.wood, 2, { n: F_FRONT }); px.part().rect(-9, -6, 18, 2, I.water, 2.1); px.toneLine(-9, -6, 8, -6, 1); for (const x of [-9, 8]) px.part().rect(x, -2, 2, 2, V.woodD, 2.2); tufts(px, -12, 12, 0.5, rng(2), 1, 3, { every: 3 }); }, 3));
@@ -548,7 +597,7 @@ export const OPTS = ["A", "B", "C"];
 // camp: The Muster, the strip south of the road (crop [230, 280]: local x 0-420, y 0-280; the strip is y 175-275)
 export const SCENES = {
   camp: { realm: "muster", faction: "iron", crop: [230, 280], off: -12, halls: [["archer", 440, 330, 2], ["knight", 330, 345, 1]], wave: 6, at: 3, size: [420, 280] },
-  hillsN: { realm: "stonewatch", faction: "iron", crop: [300, 0], off: 12, halls: [["archer", 430, 215, 2], ["wizard", 360, 250, 1]], wave: 6, at: 3, size: [420, 280] },
+  hillsN: { realm: "stonewatch", faction: "iron", crop: [300, 0], off: 24, halls: [["archer", 430, 215, 2], ["wizard", 360, 250, 1]], wave: 6, at: 3, size: [420, 280] },
   hillsS: { realm: "stonewatch", faction: "iron", crop: [210, 280], off: -24, halls: [["archer", 500, 330, 2], ["knight", 420, 350, 1]], wave: 6, at: 3, size: [420, 280] },
   gallows: { realm: "gallowscross", faction: "iron", crop: [420, 280], halls: [["archer", 500, 330, 1]], wave: 6, at: 3, size: [420, 280] },
 };
@@ -561,8 +610,16 @@ const flameAt = (S, lx, ly, f, size, ph = 0, lean = 1) => {   // the game's own 
   const step = Math.floor(((f + ph * 3) % FL) / 2), h = Math.max(6, Math.round(size * 1.7)), w = Math.max(4, Math.round(size * 0.85));
   const t = torchSprite(w, h, step, Math.round(ph + size));
   S.add({ cv: t.cv, ox: t.ox, oy: t.oy, flame: true }, lx, ly, { shade: 0, ground: false, dy: 900 });
+  const L = FLAMES.get(S) || []; L.push({ lx, ly, tip: ly - h * 0.5 * 0.92 }); FLAMES.set(S, L);
 };
-const smokeAt = (S, lx, ly, f, h, o = {}) => { const spr = smokeSpr(((f / FL) + (o.ph ?? 0)) % 1, h, o.wind ?? 1, o); S.add(spr, lx, ly, { shade: 0, ground: false, alpha: o.alpha ?? 0.8, dy: 900 }); };
+const FLAMES = new WeakMap();
+const smokeAt = (S, lx, ly, f, h, o = {}) => {   // a fire's smoke rises from the flame's own tip (the nearest flame, if one is close)
+  const fl = FLAMES.get(S) || [];
+  let best = null; for (const q of fl) { const dx = Math.abs(q.lx - lx), dy = ly - q.ly; if (dx <= 12 && dy >= -8 && dy <= 40 && (!best || dx < best.dx)) best = { ...q, dx }; }
+  if (best) { lx = best.lx + 0.5; ly = best.tip + 1; }
+  const spr = smokeSpr(((f / FL) + (o.ph ?? 0)) % 1, h, o.wind ?? 1, o);
+  S.add(spr, lx, ly, { shade: 0, ground: false, alpha: 1, dy: 901 });
+};
 const barrelsPair = () => crates({ seed: 14, sacks: false });
 const BT = (h) => ((h + 11) * 3.3) / 2;   // board units from a beacon drum's foot to its fire cage
 const tor = (S, x, y, seed = 3, w = 190) => { S.add(rockMass(w, "granite", seed, { tall: 1.5 }), x, y - 6, { glow: 0 }); };
@@ -634,7 +691,7 @@ export const OPTIONS = {
       const T = TT(f);
       dirt(S, 262, 112, 280, 22, EARTH, 5, 0.9);
       tor(S, 262, 106, 3, 150); S.add(timberTower(44, { fire: true, seed: 9 }), 262, 100); flameAt(S, 262, 100 - (44 + 9) * 2.3 / 2, f, 32, 1);
-      smokeAt(S, 262, 100 - (44 + 9) * 2.3 / 2 - 4, f, 120, { ph: 0, wind: 1.3, k: 2, alpha: 0.75 }); torFront(S, 262, 108, 5);
+      smokeAt(S, 262, 100 - (44 + 9) * 2.3 / 2 - 4, f, 78, { ph: 0, wind: 1.3, k: 1.6 }); torFront(S, 262, 108, 5);
       S.add(palisade(110, { seed: 3 }), 190, 122); S.add(palisade(110, { seed: 5 }), 338, 124);
       S.add(woodpile(2), 300, 106); S.add(tent(20, 17, { seed: 3, t: T }), 150, 90);
       man(S, "guard", 262, 128, f, { ph: 2 });
@@ -674,6 +731,49 @@ export const OPTIONS = {
 };
 
 // ---- ROUND 2 ----------------------------------------------------------------------------------------------------
+
+// ---- ROUND 4: a seated sharpener (a Skyrim-style wheel), a still derrick ------------------------------------------------------
+const SKIN = mat("#e8b990"), TUN = mat("#7a5a3a", { contrast: 1.1 }), TROU = mat("#4a4036", { contrast: 1.05 }), CAP = mat("#5a3a28"), BELT = mat("#2e2218");
+const ik = (sx, sy, hx, hy, l1, l2) => { let d = Math.hypot(hx - sx, hy - sy); d = Math.min(d, l1 + l2 - 0.01); const a = Math.atan2(hy - sy, hx - sx), th = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))); return [sx + Math.cos(a + th) * l1, sy + Math.sin(a + th) * l1]; };
+// the sharpener: a man sits on a low bench behind a wheel in a wooden frame; his NEAR arm is in front of his body, hand on the crank, the
+// far hand holds a blade flat on the stone. Eight frames a turn; the hand rides the handle every frame (IK arm).
+export const sharpener = (i) => mm(`sharp|${i}`, () => sprite(76, 60, (px) => {
+  const a = -Math.PI / 2 + (i / 8) * Math.PI * 2, hub = [17, -17], gr = [hub[0] + Math.cos(a) * 5, hub[1] + Math.sin(a) * 5];
+  // the bench and the wheel's frame: splayed legs, a cross rail, a water trough under the stone
+  px.part().rect(-17, -12, 22, 3, V.wood, 2, { n: F_FRONT }); for (const x of [-15, 2]) px.part().capsule(x, -10, 1.3, x - 1, 0, 1.2, V.woodD, 1.8);
+  for (const dx of [-7, 7]) px.part().capsule(hub[0] + dx * 0.25, hub[1], 1.5, hub[0] + dx, -1, 1.4, V.woodD, 2.5);
+  px.part().line(hub[0] - 6, -5, hub[0] + 6, -5, V.wood, 2.6);
+  px.part().poly([[hub[0] - 7, -7.5], [hub[0] + 7, -7.5], [hub[0] + 5.5, -4], [hub[0] - 5.5, -4]], V.wood, 2.7, { n: F_FRONT }); px.part().ellipse(hub[0], -7.5, 6.5, 1.2, I.water, 2.8);
+  // the far arm and the blade (behind the man and the wheel)
+  const fh = [9, -33], fe = ik(-1, -28, fh[0], fh[1], 8, 8);
+  px.part().capsule(-1, -28, 2.1, fe[0], fe[1], 1.7, TUN, 1.4, { limb: false }); px.part().capsule(fe[0], fe[1], 1.7, fh[0], fh[1], 1.4, TUN, 1.45, { limb: false }); px.part().ellipse(fh[0], fh[1], 1.6, 1.5, SKIN, 1.5, { round: 0.9 });
+  // the man seated: far leg, near leg (thigh forward, shin down, a boot), torso leaning to the work, head and cap
+  px.part().capsule(-6, -14, 2.6, 4, -14.5, 2.2, TROU, 1.9, { limb: false }); px.part().capsule(4, -14.5, 2.2, 5, -2, 2, TROU, 1.95, { limb: false }); px.part().ellipse(7, -1.5, 3.4, 1.7, BELT, 2, { round: 0.8 });
+  px.part().capsule(-7, -14, 3, 7, -15, 2.6, TROU, 2.2, { limb: false }); px.part().capsule(7, -15, 2.6, 8, -2, 2.3, TROU, 2.25, { limb: false }); px.part().ellipse(10.5, -1.5, 3.8, 1.8, BELT, 2.3, { round: 0.8 });
+  px.part().capsule(-7, -14, 4.8, -3, -30, 4.2, TUN, 2.4, { round: 0.8 }); px.part().line(-10, -17, 1, -17.5, BELT, 2.5);
+  px.part().ellipse(-1.5, -36, 4.2, 4.5, SKIN, 2.6, { round: 0.9 }); px.part().ellipse(-2.5, -39.5, 4.8, 2.6, CAP, 2.7, { round: 0.8 }); px.dot(0.8, -36, V.hole, 2.8, { noLine: true });
+  // the wheel: a stone with its rim, a turning mark, the axle
+  px.part().ellipse(hub[0], hub[1], 9.5, 9.5, I.ashD, 3, { round: 0.9 }); px.part().ellipse(hub[0], hub[1], 8.2, 8.2, I.ash, 3.1, { round: 0.9 });
+  px.part().line(hub[0] + Math.cos(a * 1.0) * 2, hub[1] + Math.sin(a) * 2, hub[0] + Math.cos(a) * 7.5, hub[1] + Math.sin(a) * 7.5, I.ashD, 3.2); px.part().ellipse(hub[0], hub[1], 1.7, 1.7, I.steelD, 3.3, { round: 0.9 });
+  px.part().capsule(7, -33.5, 0.9, 29, -29, 0.7, I.steel, 3.6, { limb: false }); px.part().line(10, -33.6, 28, -29.2, I.ashL, 3.65);   // the blade, flat on the stone's top
+  // the near arm, IN FRONT: shoulder, elbow solved to the hand on the handle, the crank arm and its knob
+  const ne = ik(-2, -28, gr[0], gr[1], 9, 9);
+  px.part().line(hub[0], hub[1], gr[0], gr[1], V.woodD, 4.2); px.part().ellipse(gr[0], gr[1], 1.3, 1.3, V.woodL, 4.3, { round: 0.9 });
+  px.part().capsule(-2, -28, 2.6, ne[0], ne[1], 2.1, TUN, 4.4, { limb: false }); px.part().capsule(ne[0], ne[1], 2.1, gr[0], gr[1], 1.7, TUN, 4.5, { limb: false }); px.part().ellipse(gr[0], gr[1], 1.8, 1.7, SKIN, 4.6, { round: 0.9 });
+}, 4));
+const flipSpr = (r) => { if (!r._f) { const c = document.createElement("canvas"); c.width = r.cv.width; c.height = r.cv.height; const x = c.getContext("2d"); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(r.cv, 0, 0); r._f = { cv: c, ox: c.width - r.ox, oy: r.oy }; } return r._f; };
+const sharpStation = (S, lx, ly, f, o = {}) => {
+  const dir = o.flip ? -1 : 1, r = sharpener(f % 8); S.add(o.flip ? flipSpr(r) : r, lx, ly, { ground: true });
+  const [x, y] = S.P(lx, ly);
+  S.addDraw((c) => { for (let k = 0; k < 6; k++) { const a = hash(f * 5 + k, 2), b = hash(f * 3 + k, 8), life = (f * 3 + k * 2) % 6 / 6; pxr(c, x + dir * (18 + a * 10 + life * 6), y - 29 + b * 3 + life * life * 8, k % 2 ? "#ffe27a" : "#ffb030"); } pxr(c, x + dir * 17, y - 29.5, "#fffbe0"); }, lx, ly, 6);
+};
+// a derrick standing still: the winch's drum and posts at the hub, a handle at rest, nobody on it
+const staticWinch = (S, lx, ly) => {
+  const [x, y] = S.P(lx, ly), hx = x + 27, hy = y - 18, fy = y + 10;
+  S.addDraw((c) => hubKind.winch(c, hx, hy, fy, 0, 0, false), lx, ly + 5, -2);
+  S.addDraw((c) => { hubKind.winch(c, hx, hy, fy, 0, 0, true); lineAt(c, hx, hy, hx + 5, hy + 4, "#241a26"); c.fillStyle = "#241a26"; c.fillRect(hx + 4, hy + 3, 3, 3); c.fillStyle = "#c8ccd4"; c.fillRect(hx + 5, hy + 4, 1, 1); }, lx, ly + 5, 1);
+};
+
 OPTIONS.camp.B = (S, f) => {   // B's camp, tents redone to fit, the commander's pavilion in oxblood / cream / gold, A's drill on a small parade ground
   const T = TT(f);
   mudPatch(S, 130, 246, 150, 44, 2); mudPatch(S, 330, 254, 110, 32, 6); dirt(S, 220, 250, 220, 20, MUD, 3, 0.7); paved(S, 300, 248, 62, 24, 4, 0.1);
@@ -697,7 +797,7 @@ OPTIONS.hillsS.B = (S, f) => {
   const T = TT(f), t = f / FL;
   pit(S, 90, 244, 100, 22, { seed: 5 }); mudPatch(S, 110, 268, 100, 14, 4); mudPatch(S, 330, 264, 110, 22, 8); dirt(S, 220, 270, 160, 10, MUD, 9, 0.6);
   S.add(cutFace(140, 21, { seed: 5 }), 92, 206); S.add(cutFace(90, 13, { seed: 13 }), 72, 228);
-  S.add(crane2(t), 150, 230); S.add(spoil(18, { seed: 2 }), 30, 262); S.add(blocks(7, { seed: 4, tidy: false }), 100, 262); S.add(wagon({ seed: 8, bare: true }), 186, 274);
+  S.add(crane2(0.42), 150, 230); staticWinch(S, 150, 230); S.add(spoil(18, { seed: 2 }), 30, 262); S.add(blocks(7, { seed: 4, tidy: false }), 100, 262); S.add(wagon({ seed: 8, bare: true }), 186, 274);
   quarryWork(S, f);
   S.add(inn({ seed: 31, lit: true }), 330, 258); smokeAt(S, 335, 258 - 34 * 2.6 / 2 - 6, f, 70, { ph: 0.2, wind: 1.1, k: 1.1 });
   S.add(cutFace(60, 6, { seed: 21, m: V.mason }), 270, 276); S.add(lampPost(30), 248, 270); S.add(signboard(T), 396, 276); S.add(trough(), 300, 276); S.add(haystack(11, 3), 398, 258);
@@ -707,7 +807,7 @@ OPTIONS.hillsS.C = (S, f) => {
   const T = TT(f), t = f / FL;
   pit(S, 90, 244, 100, 22, { seed: 7 }); dirt(S, 200, 268, 250, 12, EARTH, 6, 0.8); dirt(S, 330, 262, 120, 22, EARTH, 7, 0.8);
   S.add(cutFace(140, 22, { seed: 8 }), 92, 206); S.add(cutFace(96, 14, { seed: 14 }), 70, 228);
-  S.add(crane2(t, { high: 26 }), 150, 230); S.add(crane2((t + 0.5) % 1, { high: 16 }), 60, 226); S.add(blocks(6, { seed: 7 }), 100, 266); S.add(palisade(110, { seed: 2 }), 104, 280);
+  S.add(crane2(0.42, { high: 26 }), 150, 230); staticWinch(S, 150, 230); S.add(crane2(0.7, { high: 16 }), 60, 226); S.add(blocks(6, { seed: 7 }), 100, 266); S.add(palisade(110, { seed: 2 }), 104, 280);
   quarryWork(S, f); man(S, "levy", 22, 246, f, { ph: 4 });
   S.add(timberTower(36, { fire: true }), 292, 260); flameAt(S, 292, 260 - (36 + 9) * 2.3 / 2, f, 12, 1, 0.6);
   S.add(timberTower(36, { seed: 2, fire: true }), 392, 260); flameAt(S, 392, 260 - (36 + 9) * 2.3 / 2, f, 12, 3, 0.6);
@@ -790,7 +890,7 @@ OPTIONS.camp.B = (S, f) => {   // B's camp, now a working camp: grindstone, shie
   S.add(shieldTrestle(), 306, 236); work(S, "smith", 296, 235, f, { turns: 1 });
   S.add(rack({ seed: 3 }), 342, 232);
   S.add(standard(T, { h: 34, amp: 2, seed: 9 }), 352, 218);
-  crankMan(S, "grind", 318, 266, f, { variant: "engineer" });
+  sharpStation(S, 316, 268, f);
   S.add(forge({ seed: 3 }), 372, 270); flameAt(S, 372, 262, f, 7, 2, 0); smokeAt(S, 372 - 9, 270 - 42, f, 66, { ph: 0.3, wind: 0.9, dark: 1, k: 1.1 }); work(S, "smith", 392, 274, f, { flip: true, ph: 6 });
   S.add(pavilion(40, 40, { t: T }), 398, 224); S.add(crates({ seed: 6 }), 232, 226);
 };
@@ -806,7 +906,7 @@ OPTIONS.camp.B = (S, f) => {   // B's camp, now a working camp: grindstone, shie
     S.add(cauldron({ seed: 4 }), 252, 262); flameAt(S, 252, 259, f, 10, 0); smokeAt(S, 252, 256, f, 60, { ph: 0.3, wind: 1.1, k: 1.1 });
     work(S, "smithIdle", 230, 268, f, { ph: 1 });
     S.add(shieldTrestle(), 92, 268); work(S, "smith", 82, 267, f, {});
-    crankMan(S, "grind", 304, 264, f, { variant: "engineer" });
+    sharpStation(S, 300, 266, f);
     work(S, "hod", 340, 270, f, { flip: true });
     S.add(fletchBench(), 160, 270); work(S, "smithIdle", 144, 272, f, { ph: 4 });
     S.add(gateway({ t: T }), 236, 270); S.add(palisade(100, { seed: 7 }), 96, 280); S.add(palisade(100, { seed: 8 }), 380, 280);
@@ -822,8 +922,8 @@ OPTIONS.hillsS.B = (S, f) => {
   const T = TT(f), t = f / FL;
   pit(S, 90, 244, 100, 22, { seed: 5 }); mudPatch(S, 110, 268, 100, 14, 4); mudPatch(S, 330, 264, 110, 22, 8); dirt(S, 220, 270, 160, 10, MUD, 9, 0.6);
   S.add(cutFace(140, 21, { seed: 5 }), 92, 206); S.add(cutFace(90, 13, { seed: 13 }), 72, 228);
-  S.add(crane2(t), 150, 230); S.add(spoil(18, { seed: 2 }), 30, 262); S.add(blocks(7, { seed: 4, tidy: false }), 100, 262); S.add(wagon({ seed: 8, bare: true }), 186, 276);
-  quarryWork3(S, f);
+  S.add(crane2(0.42), 150, 230); staticWinch(S, 150, 230); S.add(spoil(18, { seed: 2 }), 30, 262); S.add(blocks(7, { seed: 4, tidy: false }), 100, 262); S.add(wagon({ seed: 8, bare: true }), 186, 276);
+
   S.add(inn({ seed: 31, lit: true }), 330, 258); smokeAt(S, 335, 258 - 34 * 2.6 / 2 - 6, f, 70, { ph: 0.2, wind: 1.1, k: 1.1 });
   S.add(cutFace(60, 6, { seed: 21, m: V.mason }), 270, 276); S.add(lampPost(30), 248, 270); S.add(signboard(T), 396, 276); S.add(trough(), 300, 276); S.add(haystack(11, 3), 398, 258);
   S.add(cauldron({ seed: 9 }), 224, 278); flameAt(S, 224, 275, f, 9, 5); smokeAt(S, 224, 272, f, 50, { ph: 0.5, wind: 1.2, k: 1 });
@@ -832,8 +932,8 @@ OPTIONS.hillsS.C = (S, f) => {
   const T = TT(f), t = f / FL;
   pit(S, 90, 244, 100, 22, { seed: 7 }); dirt(S, 200, 268, 250, 12, EARTH, 6, 0.8); dirt(S, 330, 262, 120, 22, EARTH, 7, 0.8);
   S.add(cutFace(140, 22, { seed: 8 }), 92, 206); S.add(cutFace(96, 14, { seed: 14 }), 70, 228);
-  S.add(crane2(t, { high: 26 }), 150, 230); S.add(crane2((t + 0.5) % 1, { high: 16 }), 60, 226); S.add(blocks(6, { seed: 7 }), 100, 266); S.add(palisade(110, { seed: 2 }), 104, 280);
-  quarryWork3(S, f); work(S, "levy", 22, 246, f, { ph: 4 });
+  S.add(crane2(0.42, { high: 26 }), 150, 230); staticWinch(S, 150, 230); S.add(crane2(0.7, { high: 16 }), 60, 226); S.add(blocks(6, { seed: 7 }), 100, 266); S.add(palisade(110, { seed: 2 }), 104, 280);
+
   S.add(timberTower(36, { fire: true }), 292, 260); flameAt(S, 292, 260 - (36 + 9) * 2.3 / 2, f, 12, 1, 0.6);
   S.add(timberTower(36, { seed: 2, fire: true }), 392, 260); flameAt(S, 392, 260 - (36 + 9) * 2.3 / 2, f, 12, 3, 0.6);
   S.add(gateway({ t: T }), 342, 272); S.add(palisade(40, { seed: 3 }), 318, 268); work(S, "hod", 304, 278, f, {});

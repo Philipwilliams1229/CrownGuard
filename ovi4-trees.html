@@ -140,7 +140,7 @@
         for (let i = 0; i < 3; i++) { const p = spot(80, 30); if (p) put("thorn", p[0], p[1], 1, 0, i, { lean: 40 }); }
         for (let i = 0; i < 2; i++) { const p = spot(80, 58); if (p) put("scots", p[0], p[1], 0.9, 0, i, { lean: 32, tall: 0.88 }); } }
       // nothing grows on the sand or in the surf (owner, round 4)
-      for (let i = items.length - 1; i >= 0; i--) if (onSand(items[i].x, items[i].y) || inSea(items[i].x, items[i].y, 14)) items.splice(i, 1);
+      for (let i = items.length - 1; i >= 0; i--) if (onSand(items[i].x, items[i].y) || inSea(items[i].x, items[i].y, 50)) items.splice(i, 1);
       // ---- ground cover (before the trees): bracken and heather where the heather clumps were, and under the trees ----
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       let sd = 5;
