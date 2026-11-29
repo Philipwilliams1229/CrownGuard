@@ -73,18 +73,20 @@ before writing any of it into the game.
 - **The last panels:** the five sworn guard seated together at a round table in the restored hall,
   the old king's crown set in the middle, worn by none; then a wide view of the realm rebuilt
   (castles mended, towns full, the outpost manned again).
-- **Each hero's tie to the old king** (lead's first draft; the owner asked for three options each,
-  Wren included, to choose from):
-  Wren, an orphan of the outer lands he took in; Aldric, knighted by his own hand as a boy squire;
-  Osric, his confessor and the friar who heard his last confession; Hale, a common watchman he
-  raised to captain for holding a gate when the lords fled; Ysolde, the court mage he protected
-  when the lords wanted the stormcallers banished like the necromancers.
+- **Each hero's tie to the old king** (owner's picks, 2026-11-29):
+  - **Wren: his huntsman's daughter.** Her father, the king's old huntsman, died saving him on a
+    hunt; the king kept his promise to look after her. (She serves the guard for him, not for the
+    court; she grew up among the guard and is friendly with them, still the loner.)
+  - **Aldric: knighted by his hand.** A boy squire in the king's household, knighted by the king
+    himself after his first battle; the king was the father he looked up to.
+  - **Osric: battle chaplain of the old wars.** He marched with the young king in the heyday,
+    praying over the wounded and swinging a mace when he had to; old comrades (so he can appear in
+    the heyday panels too).
+  - **Hale:** open (the owner asked for more options).
+  - **Ysolde:** open.
 - **The guard's bonds:** Aldric and Hale are old rivals (the noble knight and the commoner
   captain: friendly rivalry, deep respect); Osric and Ysolde, faith against magic (they argue
   about the gods and the arcane, and each saves the other); Wren is a loner huntress.
-- **Wren's tie:** the old king took her in as an orphan of the outer lands; she serves the guard
-  for him, not for the court, so his death is personal for her. Growing up among them she became
-  friendly with the rest of the guard, though she is still the loner.
 - **The Hollowfen chapter: hunting the necromancers.** The Marshal sends the guard to wipe out the
   banished necromancers ("they must have done it"), ON PURPOSE to silence the only witnesses who
   know who paid them: the guard are his cleaners without knowing it (seen clearly on a replay); the dead rise all chapter; at its end the guard
