@@ -1681,6 +1681,11 @@ Fable 5.2 (up to ~140 calls each). From now on:
   one clear dial, and the SAME artist is resumed with SendMessage (~20-30 calls a round); (4) the lead checks a
   side-by-side sheet (ffmpeg hstack of crops) before each publish, one private Artifact page per round. Offering
   all-new constructions (rounds 9-13) failed; from the reference on, each round converged in minutes.
+- **A known weak spot goes to Fable before the owner sees it** (owner, 2026-11-29: "If you have something you know
+  is 'weak', have fable take a peak before sending it to me to see if it can direct you for a fix"): before a concept
+  page is published, every weak spot the lead or an artist names goes to a Fable advisor (`subagent_type: "advisor"`,
+  `model: "fable"`) with the shots, asking for a concrete fix; the artist does it, and only what Fable could not fix
+  goes to the owner, labelled weak.
 - **Studio rules from the views pass** (2026-11-18, the advisor's study of every owner note,
   art/briefs/views-notes-log.md): every artist follows the standing rules now in
   `.claude/agents/artist.md` (hide by drawing never deleting; one pose read from the approved

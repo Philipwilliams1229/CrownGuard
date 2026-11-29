@@ -43,3 +43,7 @@ page fails to load, wait 30 s and retry (3 times) before stopping.
   puddle's own shape)
 - "In the puddle I don't like the thin ones that shoot out towards the soldiers. Remove." (no arcs from the strike
   to the figures)
+
+## Before the page (owner, 2026-11-29)
+Every weak spot an artist reports, or the lead sees, goes to a Fable advisor with the shots for a concrete fix, and
+the artist does it, BEFORE the page is published. Only what Fable could not fix reaches the owner, labelled weak.
