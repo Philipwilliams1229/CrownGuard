@@ -46,4 +46,6 @@ page fails to load, wait 30 s and retry (3 times) before stopping.
 
 ## Before the page (owner, 2026-11-29)
 Every weak spot an artist reports, or the lead sees, goes to a Fable advisor with the shots for a concrete fix, and
-the artist does it, BEFORE the page is published. Only what Fable could not fix reaches the owner, labelled weak.
+the artist does it, BEFORE the page is published. Only what Fable could not fix reaches the owner, labelled weak. The page shows BOTH the weak version and
+Fable's fix side by side (owner: "it might be that I don't mind the 'weak'"); artists keep the weak shots under a
+`_weak` suffix when they fix.

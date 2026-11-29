@@ -1685,7 +1685,8 @@ Fable 5.2 (up to ~140 calls each). From now on:
   is 'weak', have fable take a peak before sending it to me to see if it can direct you for a fix"): before a concept
   page is published, every weak spot the lead or an artist names goes to a Fable advisor (`subagent_type: "advisor"`,
   `model: "fable"`) with the shots, asking for a concrete fix; the artist does it, and only what Fable could not fix
-  goes to the owner, labelled weak.
+  goes to the owner, labelled weak. The page shows BOTH, the weak version and Fable's fix side by side (owner, same
+  day: "it might be that I don't mind the 'weak'"), so the owner picks.
 - **Studio rules from the views pass** (2026-11-18, the advisor's study of every owner note,
   art/briefs/views-notes-log.md): every artist follows the standing rules now in
   `.claude/agents/artist.md` (hide by drawing never deleting; one pose read from the approved
