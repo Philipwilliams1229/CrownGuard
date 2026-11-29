@@ -8,12 +8,14 @@
 // Entry: roadGroundMarks(ctx) (ctx = the ground layer in world units; crags.js cragGroundMarks calls it last).
 import { nearestOnPath, posAt, angleAt, TOTAL_LEN } from "../../../engine/path.js";
 import { PATH_HALF } from "../../../data/constants.js";
-import { inRiver, underBridge } from "../../../data/terrain.js";
+import { inRiver, underBridge, COAST, inSea, onSand } from "../../../data/terrain.js";
 import { DAY } from "../../../data/sun.js";
 import { hash, rng, rockMass, dressed } from "./crags-kit.js";
 
 export const roadKey = () => "r1";
 const px1 = (ctx, x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
+// the beach (terrain's own sand and sea tests, as trees.js okSpot reads them): nothing of the road's wear lies on it
+const wet = (x, y, m = 0) => !!COAST && (onSand(x, y) || inSea(x, y, m));
 const dAt = (ax, ay) => nearestOnPath(ax / 2, ay / 2).d;   // distance from the road's centre line at art px (ax, ay)
 
 const FW = 42, FH = 24;   // one flag in art px
@@ -42,7 +44,7 @@ const straights = (seed, n) => {
     const d = R() * TOTAL_LEN, [x, y] = posAt(d), a = angleAt(d), q = Math.abs(((a / (Math.PI / 2)) % 1 + 1) % 1);
     if (!(q < 0.02 || q > 0.98)) continue;
     if (x < 40 || x > 800 || y < 36 || y > 524) continue;
-    if (inRiver(x, y, 16) || underBridge(x, y, 36)) continue;
+    if (inRiver(x, y, 16) || underBridge(x, y, 36) || wet(x, y, 30)) continue;
     if (out.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < 100)) continue;
     out.push([x, y, Math.abs(Math.cos(a)) > 0.7]);
   }
@@ -69,13 +71,13 @@ const wearRoad = (ctx, seed, density = 1.1) => {
     if (d > PATH_HALF * 0.95) continue;
     const edge = d > PATH_HALF * 0.78;
     if (!edge && R() > 0.18) continue;
-    if (inRiver(i / 2, j / 2, 4) || underBridge(i / 2, j / 2, 30)) continue;
+    if (inRiver(i / 2, j / 2, 4) || underBridge(i / 2, j / 2, 30) || wet(i / 2, j / 2, 8)) continue;
     const c = R() > 0.5 ? "#6b7a3a" : R() > 0.5 ? "#566228" : "#7e8c44";
     px1(ctx, i, j, c); if (edge) { px1(ctx, i, j - 1, "#7e8c44"); if (R() > 0.5) px1(ctx, i + 1, j, c); }
   }
   for (let k = 0; k < 14 * 4 * density; k++) {   // worn hollows: a few round-ended smudges where feet land
     const i = Math.floor(R() * 1640 + 20), j = Math.floor(R() * 1080 + 20);
-    if (dAt(i, j) > PATH_HALF * 0.55 || inRiver(i / 2, j / 2, 6) || underBridge(i / 2, j / 2, 34)) continue;
+    if (dAt(i, j) > PATH_HALF * 0.55 || inRiver(i / 2, j / 2, 6) || underBridge(i / 2, j / 2, 34) || wet(i / 2, j / 2, 8)) continue;
     const rx = 6 + R() * 10, ry = 3 + R() * 4;
     for (let v = -ry; v <= ry; v++) for (let u = -rx; u <= rx; u++) if (Math.hypot(u / rx, v / ry) < 1 && hash(u + k, v) > 0.45) { const cx = i + Math.round(u), cy = j + Math.round(v); if (dAt(cx, cy) < PATH_HALF * 0.9) { ctx.fillStyle = "rgba(40,34,44,0.16)"; ctx.fillRect(cx, cy, 1, 1); } }
   }
@@ -90,7 +92,7 @@ const verge = (ctx, seed) => {
     if (x < 8 || x > 832 || y < 8 || y > 552) continue;
     const near = nearestOnPath(x, y).d;
     if (near < PATH_HALF + 2 || near > PATH_HALF + 8) continue;
-    if (inRiver(x, y, 10) || underBridge(x, y, 38)) continue;
+    if (inRiver(x, y, 10) || underBridge(x, y, 38) || wet(x, y, 12)) continue;
     const spr = R() > 0.6 ? dressed(8 + (k % 4) * 2, seed + (k % 4)) : rockMass(4 + (k % 4), "grit", seed + (k % 6) + 5, { skirt: false, pebbles: 0, moss: false });
     const ax = Math.round(x * 2), ay = Math.round(y * 2);
     ctx.fillStyle = "rgba(36,30,40,0.34)"; ctx.fillRect(ax - 3, ay, 7, 1);
