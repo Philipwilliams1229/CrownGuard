@@ -89,6 +89,16 @@ before writing any of it into the game.
     is the one who uncovered the necromancers and had them banished (so the Hollowfen is personal
     for her, and they know her name).
   - Osric did NOT know the Marshal in the old wars (the Marshal commanded other fronts).
+- **Hale on the night of the murder: sent to the outpost too.** By the Marshal's order Hale and his
+  gate men rode out with the guard "for every sword", leaving the gate to the Marshal's own men for
+  one night. Hale never forgives himself.
+- **Ysolde and the necromancers: no interaction for now** (in the Hollowfen they don't single her
+  out).
+- **The guard reports to the king by LETTER only** after each chapter's boss; his warm replies
+  arrive in panels, and he is always "too busy rebuilding" to see them (a hint in itself).
+- **The halls are the realm's own crafts coming back:** each new hall learned is a part of the
+  realm returning (the college sends its mages, the abbey its priests, the guilds their
+  engineers), with a panel when each joins.
 - **The guard's bonds:** Aldric and Hale are old rivals (the noble knight and the commoner
   captain: friendly rivalry, deep respect); Osric and Ysolde, faith against magic (they argue
   about the gods and the arcane, and each saves the other); Wren is a loner huntress.
@@ -196,10 +206,6 @@ before writing any of it into the game.
 
 ## Open questions
 
-- **Where was Hale on the night of the murder?** He guards the castle gate, yet the killer got in.
-  Possibilities: the Marshal's order sent Hale and his gate men out with the guard to the outpost,
-  leaving the gate to the Marshal's own men; or Hale was at his post and the killer came another
-  way. Either makes the night personal for him.
 
 - **Why do the heroes walk into the feast** if the Hollowfen already brought it all together for
   them? The owner leans to: they SUSPECT but have no proof; the king's word could mean anything,
