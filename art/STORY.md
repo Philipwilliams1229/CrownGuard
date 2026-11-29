@@ -75,7 +75,8 @@ before writing any of it into the game.
   (`art/briefs/overhaul-iron-questions.md`, question 2), against the Greenwood's summer.
 - **The night of the murder is the first level, the tutorial** (owner, 2026-11-29): a false
   alarm. The Marshal opened the way for a goblin war band to strike near the castle that night;
-  the guard rides out to beat it off (the player's first battle, teaching the game), and comes
+  the guard rides out to beat it off. It is found out LATER that he did it by pulling the men
+  stationed at an outer-lands outpost (owner, 2026-11-29) (the player's first battle, teaching the game), and comes
   back to find the king dead. The first victory is hollow. Then it cuts to the next morning's
   coronation. (A night level: the night lighting from the Blood Moon work, `nightlight.js`, and
   the "night maps" wish are the starting point.)
@@ -99,8 +100,8 @@ before writing any of it into the game.
   and tired as the decline came, but stayed a kind king in a hard time (fed the poor, kept his
   word, knew his guard by name).
 - **Each hero stands for one part of the king's forces** (lead's reading, the owner said go):
-  - **Wren** (hunter): the king's rangers who kept the deep wood; their withdrawal let the
-    goblins out, so the Greenwood clue is hers.
+  - **Wren** (hunter): the king's rangers and scouts of the outer lands; perhaps she is the
+    one who finds the emptied outpost (open).
   - **Aldric** (knight): the king's own knights, the ones who reached his chamber too late.
   - **Osric** (battle friar): the church; laying the dead king to rest in the Hollowfen is his.
   - **Hale** (Captain of the Watch): the town watch and the common people; the reason the
@@ -147,9 +148,10 @@ before writing any of it into the game.
 ## Clue sketches (lead's suggestions, for the owner to judge; reordered for the decided order)
 
 - **Greenwood (the goblin king):** cleared: an old enemy taking its chance, not the killer. But
-  the war band that drew the guard away on the night of the murder got through because the
-  king's rangers had been pulled off that road (Wren's thread), and the order that pulled them
-  bears the Marshal's seal, which means nothing yet (he commanded the army before he was king).
+  the war band that drew the guard away on the night of the murder got through because the men
+  stationed at an outer-lands outpost had been pulled out. Found out later in the campaign
+  (when exactly is open); the order bears the Marshal's seal, which means nothing at first (he
+  commanded the army before he was king).
 - **Rimewater (the Jarl):** cleared: the clans came because the treaty died, and because a
   letter under the crown's seal, found in the Jarl's longhouse after he falls, told them the
   coast was open. The heroes take it for a forgery,
