@@ -43,3 +43,4 @@ be along the edges of the figure." Sent to the storm's Opus artist (round 7 for 
 The page's own image files stopped loading in the viewer; it was republished with every picture inlined (see CLAUDE.md).
 Round 7 (paralyze only): private Artifact "Crownguard Iron Overhaul, Round 7: the paralyze" (slug
 012dd5d0-b766-4b48-ab6e-0294c4e26762; pictures inlined; `scratchpad/iron-page7/`), NOW beside round 6 (`_r6` shots).
+The owner on round 7 (2026-11-29): "That's perfect!" The paralyze is APPROVED: every Iron concept is settled.
