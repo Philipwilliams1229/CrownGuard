@@ -30,3 +30,15 @@ in the pool.
   the paralyze. If the owner wants them more visible, the dial is `n` and `L` in `shockArcs`.
 - The soldier's feet line is a little below the foe's (a unit's `y` was taken as the feet).
 - Same as round 2: the brown spate reads more like a dirt strip on the hall scene's river.
+
+## Fable's pass (item 4 of `art/briefs/overhaul-iron-round4-fable.md`)
+
+Before / after pairs kept: every `ovi4_storm_<scene>_A.png` and loop has a `_weak` twin (the version before this pass).
+- Arcs: still 1 px and curved, now white-hot (`#fffdf0`) with a 2x2 `#fffbe0` mote at the end, each arc held two frames, one in four
+  skipped, 7-12 px long. The struck hall gets 5 arcs anchored on its silhouette edge (half of each crosses the dark grass) and its
+  stone is x0.88 while stunned.
+- River: lighter silt (0.3, `[92,84,60]`, less on dark pixels), a dithered sky sheen down the west third, 40 short 6-10 px streaks,
+  broken 3-6 px foam runs on the outer bends only, a 1-px wet bank line: it reads as grey-brown water, not a dirt strip.
+- Road scene: the soldier's sole line is matched to the foe's (`fixSole`: bottoms of both boxes read, the soldier shifted, the scene
+  re-prepared).
+- NOT CHECKED: loop frames of the fixed version (only the three stills were looked at), the loop seams.
