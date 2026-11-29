@@ -36,6 +36,8 @@
       import { placeTower, upgradeTower, branchTower, buildableAt, startWave } from "/src/engine/actions.js";
       import { draw } from "/src/render/draw.js";
       import "/src/render/overhaul/iron/water.js";
+      import { register as __reg } from "/src/render/overhaul/index.js";
+      for (const n of (new URLSearchParams(location.search).get("off") || "").split(",").filter(Boolean)) __reg(n, null, "iron");
       import { setLevelWeather } from "/src/engine/weather.js";
       import { setDay } from "/src/data/sun.js";
       // the overhaul registry and world.js AS draw.js loaded them: after an edit the dev server serves an

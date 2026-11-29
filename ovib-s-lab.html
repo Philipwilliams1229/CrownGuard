@@ -85,9 +85,9 @@
       if (H) S.stormNoteHall(H, wiz.x, wiz.y, 1);
       const save = (name) => fetch(`/__shot?name=${name}`, { method: "POST", body: cv.toDataURL("image/png").slice(22) });
       const AT = 3, t0 = g.time;
-      const overlay = (ctx, f, panel) => {
+      const overlay = (ctx, f, panel, warm = 0) => {
         ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.imageSmoothingEnabled = false;
-        const time = t0 + f / 12, age = (f - AT) * 1000 / 12;
+        const time = t0 + f / 12 + warm * 1e-7, age = (f - AT) * 1000 / 12;
         g.time = time;
         // the wxbolt effects as the engine leaves them (420 ms life)
         g.effects = age >= 0 && age < 420 ? strikes.map((s) => ({ type: "wxbolt", x: s.x, y: s.y, r: s.r, ttl: 420 - age, life: 420, pool: s.pool || null, flood: null })) : [];
@@ -110,7 +110,7 @@
       const FR = (q.get("frames") || "2,5,9,14").split(",").map(Number);
       const keepFoes = g.enemies;
       // warm the bakes (budget: a few a frame) so the saved frames show the settled picture
-      for (const panel of ["ground", "actors"]) for (let k = 0; k < 6; k++) for (const f of FR) { g.enemies = panel === "ground" ? [] : keepFoes; draw(g, cv, { current: null }); overlay(cv.getContext("2d"), f, panel); }
+      for (const panel of ["ground", "actors"]) for (let k = 0; k < 6; k++) for (const f of FR) { g.enemies = panel === "ground" ? [] : keepFoes; draw(g, cv, { current: null }); overlay(cv.getContext("2d"), f, panel, k + 1); }
       const T0 = performance.now();
       for (const panel of ["ground", "actors"]) for (const f of FR) {
         g.enemies = panel === "ground" ? [] : keepFoes; g.time = t0; g.effects = [];

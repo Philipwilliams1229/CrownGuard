@@ -675,13 +675,15 @@ const stormGround = (ctx, g, w) => {
   const flash = boltFlash(g);
   // the soaked road: its stone darkens, then holds the storm's sky (and the flash)
   if (wet > 0.02) {
-    const R = wetRoadArt();
-    ctx.save();
-    clipDecks(ctx, 0, 0);
-    ctx.globalAlpha = step4(wet) * 0.42;
-    putTiles(ctx, R.wet, R.rects);
-    if (flash > 0) { ctx.globalAlpha = flash * 0.7 * wet; putTiles(ctx, R.sheen, R.rects); }
-    ctx.restore();
+    if (!(ovhOn() && OVH.stormWetRoad(ctx, g, wet, flash))) {
+      const R = wetRoadArt();
+      ctx.save();
+      clipDecks(ctx, 0, 0);
+      ctx.globalAlpha = step4(wet) * 0.42;
+      putTiles(ctx, R.wet, R.rects);
+      if (flash > 0) { ctx.globalAlpha = flash * 0.7 * wet; putTiles(ctx, R.sheen, R.rects); }
+      ctx.restore();
+    }
     // a swollen river runs brown and churns
     if (RIVERS.length && wet > 0.35) {
       const sw = clamp01((wet - 0.35) / 0.65);
@@ -704,7 +706,7 @@ const stormGround = (ctx, g, w) => {
   }
   const F = w.floods;
   if (F && F.length) { ctx.save(); clipDecks(ctx); drawFloods(ctx, g, F, rainOf(k)); ctx.restore(); }
-  for (const s of SCORCH) {
+  if (!(ovhOn() && OVH.stormGround(ctx, g))) for (const s of SCORCH) {
     const age = t - s.t;
     ctx.globalAlpha = step4(SCORCH_A * Math.min(1, (SCORCH_LIFE - age) / SCORCH_FADE));
     put(ctx, B.boltScorch(s.r, s.v), s.x, s.y + 3);
@@ -1032,7 +1034,7 @@ const storm = (ctx, g, w) => {
     }
     if (p > 0.55) {
       // the leader feels its way down the very path the bolt will take
-      const s = B.boltSprite(m.x, m.y, boltSeed(m.x, m.y), false);
+      const s = (ovhOn() && OVH.stormBolt(m.x, m.y, boltSeed(m.x, m.y), false)) || B.boltSprite(m.x, m.y, boltSeed(m.x, m.y), false);
       const yl = -12 + (m.y + 12) * Math.min(1, (p - 0.55) / 0.45) * 0.9;
       ctx.save();
       ctx.beginPath(); ctx.rect(-20, -20, W + 40, yl + 20); ctx.clip();
@@ -1050,12 +1052,12 @@ const storm = (ctx, g, w) => {
     const a = hot || age < 120 ? 1 : age < 170 ? 0.3 : age < 240 ? 1 : step4(1 - (age - 240) / 180);
     flash = Math.max(flash, hot ? 0.5 : age >= 170 && age < 240 ? 0.14 : 0);
     if (a > 0) {
-      const s = B.boltSprite(fx.x, fx.y, seed, hot);
+      const s = (ovhOn() && OVH.stormBolt(fx.x, fx.y, seed, hot)) || B.boltSprite(fx.x, fx.y, seed, hot);
       ctx.globalAlpha = a;
       ctx.drawImage(s.cv, s.x, s.y, s.cv.width / PX, s.cv.height / PX);
     }
     // the strike's foot: a burst of light, sparks thrown out along the ground
-    if (age < 260) {
+    if (age < 260 && !(ovhOn() && OVH.stormFoot(ctx, fx, age))) {
       const q = age / 260;
       ctx.globalAlpha = step4(1 - q);
       put(ctx, B.staticGlow(Math.round(fx.r * 0.7), 2), fx.x, fx.y);
@@ -1066,7 +1068,7 @@ const storm = (ctx, g, w) => {
     }
     ctx.globalAlpha = 1;
   }
-  if (flash > 0) wash(ctx, "236,242,255", flash);
+  if (flash > 0 && !(ovhOn() && OVH.stormFlash(ctx, flash))) wash(ctx, "236,242,255", flash);
 };
 
 // ================= GRAVE MIST =================
@@ -1281,6 +1283,7 @@ const hallShocks = (ctx, g) => {
   const tms = g.time * 1000;
   for (const h of g.towers) {
     if (!(h.shockLeft > 0)) continue;
+    if (ovhOn() && OVH.stormHallShock(ctx, g, h)) continue;
     const q = clamp01(h.shockLeft / (h.shockMax || 3000)), fr = Math.floor(tms / 45), id = h.id | 0;
     ctx.globalAlpha = step4(0.35 + 0.65 * q);
     put(ctx, B.staticGlow(20, q > 0.5 ? 2 : 1), h.x, h.y - 1);
@@ -1310,7 +1313,7 @@ const dazed = (ctx, g) => {
   const tms = g.time * 1000;
   for (const h of [...g.towers, ...(g.bands || [])]) for (const u of h.units || []) {
     if (!(u.dazedUntil > tms) || u.state === "dead") continue;
-    put(ctx, B.dazeWheel(Math.floor(tms / 45 + (u.id || 0)) % 16), u.x, u.y - 23);
+    if (!(ovhOn() && OVH.unitSparks(ctx, u, tms))) put(ctx, B.dazeWheel(Math.floor(tms / 45 + (u.id || 0)) % 16), u.x, u.y - 23);
   }
 };
 

@@ -46,7 +46,7 @@ const sparkPut = (key, s) => {
   while (sparkBytes > SPARK_BUDGET && SPARKS.size > 1) { const k = SPARKS.keys().next().value, o = SPARKS.get(k); SPARKS.delete(k); sparkBytes -= o.cv.width * o.cv.height * 4; release(o.cv); }
 };
 const timed = (fn) => { const t0 = performance.now(); const r = fn(); STAT.ms += performance.now() - t0; STAT.bakes++; return r; };
-export const stormWetInfo = () => (WETS ? { tiles: WETS.tiles.length, bytes: WETS.bytes } : null);
+export const stormWetInfo = () => (WETS ? { tiles: WETS.tiles.length, bytes: WETS.bytes, ms: WETS.ms } : null);
 export const stormStats = () => ({ bytes: sparkBytes + boltBytes() + wetBytes() + litBytes(), entries: SPARKS.size, bakes: STAT.bakes, ms: +STAT.ms.toFixed(1) });
 
 // a canvas's silhouette: alpha > 20 as a mask, its box (read once per canvas)
@@ -258,6 +258,7 @@ const wetTiles = () => {
   const rk = `${REALM?.id || "?"}|${REALM?.seed || 0}|${PTS.length}`;
   if (WETS && WETS.key === rk) return WETS;
   if (WETS) for (const t of WETS.tiles) release(t.cv);
+  const w0 = performance.now();
   WETS = timed(() => {
     const PW = W * PX, PH = BH * PX, m = mk(PW, PH), mc = m.getContext("2d", { willReadFrequently: true });
     mc.strokeStyle = "#fff"; mc.lineWidth = PATH_HALF * 0.97 * 2 * PX; mc.lineJoin = "round"; mc.lineCap = "butt";
@@ -284,6 +285,7 @@ const wetTiles = () => {
     }
     return { key: rk, tiles, bytes };
   });
+  WETS.ms = +(performance.now() - w0).toFixed(1);
   return WETS;
 };
 // weatherfx.js stormGround's "soaked road" block (wetRoadArt's film and its flash sheen)

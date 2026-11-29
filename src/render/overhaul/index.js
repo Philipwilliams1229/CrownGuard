@@ -125,6 +125,26 @@ const DEFAULTS = {
   // FRAME, draw.js right after drawCastleWorks: (ctx, g) -> nothing. Parts of standing scenery that stand in FRONT
   // of the castle wall face (a crown west of the wall), drawn again over it. Default: nothing. (B3: treeOverCastle)
   overCastle: () => {},
+  // ---- the STORM's look (2026-11-29, the Iron set's storm builder: overhaul/iron/storm.js). Every default
+  // answers "draw today's" (false / null), so a board whose set fills none of these is unchanged.
+  // FRAME, weatherfx.js: (x, y, seed, hot) -> null | { cv, x, y } the bolt sprite (as weatherbake boltSprite).
+  stormBolt: () => null,
+  // FRAME, weatherfx.js, the strike's foot: (ctx, fx, age ms) -> true = drew it (skip today's glow and motes).
+  stormFoot: () => false,
+  // FRAME, weatherfx.js, the screen's flash: (ctx, a 0..0.5) -> true = drew it.
+  stormFlash: () => false,
+  // FRAME, weatherfx.js storm ground, the scorch / afterglow and the struck puddle: (ctx, g) -> true = skip today's scorch.
+  stormGround: () => false,
+  // FRAME, weatherfx.js storm ground, the soaked road's film: (ctx, g, wet, flash) -> true = skip today's film.
+  stormWetRoad: () => false,
+  // FRAME, fx.js drawStatus, a stunned foe's tell: (ctx, e, time, feet) -> true = skip today's stun ring.
+  stunSparks: () => false,
+  // FRAME, weatherfx.js dazed, one of ours dazed by a stroke: (ctx, u, tms) -> true = skip today's star wheel.
+  unitSparks: () => false,
+  // FRAME, pix/halls.js drawHallBack: (H, x, y, dir) -> nothing; notes each hall form as it is laid.
+  stormNoteHall: noop,
+  // FRAME, weatherfx.js hallShocks, per struck hall: (ctx, g, h) -> true = drew it (skip today's sparks).
+  stormHallShock: () => false,
   // BAKE key: () -> string appended to world.js groundLayer's cache key (bump it when the overhaul's
   // ground must rebake, e.g. a season change). Default: "".
   key: () => "",

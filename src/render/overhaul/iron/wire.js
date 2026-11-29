@@ -12,6 +12,7 @@ import * as T from "./trees.js";
 import * as C from "./crags.js";
 import * as P from "./places.js";
 import * as WTR from "./water.js";
+import * as S from "./storm.js";
 
 const I = "iron";
 const each = (...fns) => (...a) => { for (const f of fns) if (f) f(...a); };
@@ -27,3 +28,14 @@ register("groundMarks", each(C.cragGroundMarks, T.treeGroundMarks, P.placeGround
 register("frame", each(T.treeFrame), I);
 register("drawables", each(T.treeDrawables, P.placeDrawables), I);
 register("key", () => [WTR.waterKey(), C.cragKey(), T.treeKey(), P.placeKey()].filter(Boolean).join("."), I);
+
+// the storm's look (S): every slot answers "draw today's" when it does not draw
+register("stormBolt", S.stormBoltSprite, I);
+register("stormFoot", S.stormStrikeFoot, I);
+register("stormFlash", S.stormFlash, I);
+register("stormGround", S.stormGround, I);
+register("stormWetRoad", S.stormWetRoad, I);
+register("stunSparks", S.stunSparks, I);
+register("unitSparks", S.unitSparks, I);
+register("stormNoteHall", S.stormNoteHall, I);
+register("stormHallShock", S.stormHallShock, I);
