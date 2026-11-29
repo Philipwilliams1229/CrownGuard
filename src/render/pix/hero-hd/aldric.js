@@ -39,7 +39,16 @@ const POSE = {
 };
 // ROUND 3 (owner, 2026-11-29): "drop the face altogether and go for a closed helmet", after their reference (a Gothic
 // close helmet: art/briefs/ref/aldric-helm-ref-*.png). Same pose; the takes differ in the helm's dress only.
+// ROUND 4 (owner, 2026-11-29): "B for sure" (plume and gold). Two polishes of it: the visor turned to a true
+// three-quarter (the keel down its front, the point at the TOP of the keel, just past the far outline) and the neck
+// plates flared and overlapping. b1 a modest point, b2 a stronger beak.
+const B_HEAD = { close: true, plume: true, gold: true };
 export const TAKES = [
+  { id: "b1", name: "B1: modest point", note: "The visor's keel runs down its front, a little right of centre; its point only just breaks the far outline.", ...POSE, head: { ...B_HEAD, beak: [22, 0.8], knee: [16.5, 5] } },
+  { id: "b2", name: "B2: stronger beak", note: "The same helm with the point drawn further out and the keel raked back to the chin.", ...POSE, head: { ...B_HEAD, beak: [25.6, 2.6], knee: [17.5, 7.5] } },
+];
+// round 3's takes (the first close helms), kept for the record
+export const OLD3_TAKES = [
   { id: "plain", name: "Plain steel", note: "The reference, faithfully: a combed skull, a beaked visor with a dark sight and breaths, bevor and gorget lames. No plume, no gold.", ...POSE, head: { close: true } },
   { id: "plumed", name: "Plume and gold", note: "The same helm with his red plume rising from the back of the comb, gold on the visor's edges, a gold pivot.", ...POSE, head: { close: true, plume: true, gold: true } },
   { id: "crowned", name: "The king's knight", note: "A gold circlet with small points round the brow and the king's blue stone, a taller comb, the plume: the boldest read.", ...POSE, head: { close: true, plume: true, gold: true, crown: true, crest: 3 } },
@@ -379,9 +388,69 @@ const drawCloseHelm = (px, hd) => {
   }
 };
 
+// ---- round 4: the close helm, polished (take B) ---------------------------------------------------------
+// hd.beak = the visor's point, relative to the head: the TOP of the keel. The keel runs from it down to the chin, so
+// the visor is two planes: the near one broad and lit, the far one a narrow shaded strip. No crease across the visor
+// (round 3's mid-height crease out to a far point is what read as a duck's bill).
+const drawCloseHelm4 = (px, hd) => {
+  const [hx, hy] = H, R = (pts) => pts.map(([x, y]) => [hx + x, hy + y]), KX = 9, TIP = hd.beak, KNEE = hd.knee, CHIN = [13.5, 17.5], FAR = [20.6, -1.5];
+  const hi = (a, b, z, t = 4) => px.line(hx + a[0], hy + a[1], hx + b[0], hy + b[1], STEEL, z, { fix: t });
+  // the bevor under the visor, in its shade
+  px.part();
+  px.poly(R([[-15, 10], [13, 15], [13, 24], [-13, 20]]), STEEL, 5.1, { n: [-0.2, 0.3, 0.93], cast: 2 });
+  px.poly(R([[13, 15], [19, 12], [18, 20.5], [13, 24]]), STEEL, 5.1, { n: [0.7, 0.2, 0.69], cast: 2 });
+  if (hd.plume) plume(px, hx - 7, hy - 24);
+  px.part(); const sk = px._pid;
+  px.ellipse(hx, hy - 9, 20, 19, STEEL, 5.0, { vb: 0.02 });
+  arcSeam(px, hx - 1, hy - 7, 19, 12, Math.PI + 0.35, 2 * Math.PI - 0.5, sk);
+  px.part();
+  const cb = R([[-4, -26.5], [2, -30], [6, -25.5], [KX - 0.5, -18], [KX, -12]]);
+  for (let i = 0; i + 1 < cb.length; i++) px.capsule(...cb[i], 2, ...cb[i + 1], 2, STEEL, 5.12, { limb: false, cast: 2, fix: 1 });
+  for (let i = 0; i + 1 < cb.length; i++) { px.line(cb[i][0] - 1, cb[i][1] - 1, cb[i + 1][0] - 1, cb[i + 1][1] - 1, STEEL, 5.14, { fix: 4 }); px.line(cb[i][0] - 2, cb[i][1] - 1, cb[i + 1][0] - 2, cb[i + 1][1] - 1, STEEL, 5.14, { fix: 4 }); }
+  // the sight and the brow plate over it
+  px.part(); px.poly(R([[-18, -6], [KX, -4], [20.5, -6], [20.8, 1], [KX, 3], [-18, 0]]), DARK, 5.25, { unlit: true });
+  px.part(); const bw = px._pid;
+  px.poly(R([[-19.5, -11], [KX, -13.5], [KX, -3.5], [-19, -5.5]]), STEEL, 5.3, { n: [-0.3, -0.2, 0.93], cast: 2 });
+  px.poly(R([[KX, -13.5], [20.5, -11], [20.8, -5.5], [KX, -3.5]]), STEEL, 5.3, { n: [0.6, -0.25, 0.76], cast: 2 });
+  hi([-19.5, -11], [KX, -13.5], 5.32); hi([-19, -6], [KX, -4], 5.32, 1); hi([KX, -4], [20, -6], 5.32, 0);
+  rivet(px, hx + KX - 5, hy - 8, bw); rivet(px, hx + KX + 4, hy - 8, bw); rivet(px, hx - 14, hy - 8, bw);
+  // the visor: near plane | keel | far plane; its upper edge runs out to the point
+  px.part(); const vz = px._pid;
+  // (the keel: out to the point at the top, then nearly straight down the front from KNEE to the chin)
+  px.poly(R([[-18, -1], TIP, KNEE, CHIN, [-15.5, 12.5]]), STEEL, 5.35, { n: [-0.3, -0.1, 0.95], cast: 2 });
+  px.poly(R([TIP, [20.6, KNEE[1] + 1], [19.4, 13.5], CHIN, KNEE]), STEEL, 5.36, { n: [0.72, 0.15, 0.68], cast: 2 });
+  px.poly(R([FAR, TIP, [20.6, KNEE[1] + 1]]), STEEL, 5.36, { n: [0.55, -0.3, 0.78], cast: 2 });
+  hi([-18, -1], TIP, 5.37); hi([TIP[0] - 2, TIP[1] + 1], [KNEE[0] - 1, KNEE[1]], 5.37); hi([KNEE[0] - 1, KNEE[1]], [CHIN[0] - 1, CHIN[1] - 1], 5.37);   // the lit lip under the sight; the keel
+  const kx = (y) => (y < KNEE[1] ? KNEE[0] : KNEE[0] + ((CHIN[0] - KNEE[0]) * (y - KNEE[1])) / (CHIN[1] - KNEE[1]));   // the keel's x at height y
+  // breaths: three short slanted rows on the near plane, toward the keel; two on the far strip
+  for (const [dx, y] of [[-16, 5.4], [-12, 5.8], [-8, 6.2], [-4, 6.6], [-17, 9], [-13, 9.4], [-9, 9.8], [-5, 10.2], [-13, 12.6], [-9, 13], [-5, 13.4]]) px.rect(Math.round(hx + kx(y) + dx), Math.round(hy + y), 1, 2, DARK, 5.38, { unlit: true });
+  for (const [dx, y] of [[2.4, 7.5], [2, 11.5]]) px.rect(Math.round(hx + kx(y) + dx), Math.round(hy + y), 1, 2, DARK, 5.38, { unlit: true });
+  for (const [x, y] of [[-15, 3], [-14.5, 8], [-8, 2.6], [0, 3]]) rivet(px, hx + x, Math.round(hy + y), vz);
+  if (hd.gold) { goldEdge(px, [[-15.5, 12.5], CHIN, [19.4, 13.5]], 5.39); goldEdge(px, [[-18, -1], TIP, FAR], 5.39); }
+  px.part(); px.ellipse(hx - 17, hy - 3, 3.6, 3.6, hd.gold ? GOLD : STEEL, 5.5, { vb: 0.25, edge: true, cast: 2 });
+  px.part(); px.ellipse(hx - 17.4, hy + 3.4, 1.9, 1.9, STEEL, 5.5, { vb: 0.25, edge: true });
+};
+// the gorget, drawn AFTER the pauldrons' depth: two flaring lames, V-fronted at the keel line, each a lit near plane and a
+// shaded far plane, a bright lip on top, a dark underside that casts on the plate below, rivets along the lower edge.
+// The lower lame spreads onto the breastplate in front of the pauldrons' inner edges.
+const drawGorget = (px, hd) => {
+  const [hx, hy] = H, R = (pts) => pts.map(([x, y]) => [hx + x, hy + y]), KX = 9;
+  const lame = (L, C, Rt, Lb, Cb, Rb, z) => {
+    px.part(); const id = px._pid;
+    px.poly(R([L, C, Cb, Lb]), STEEL, z, { n: [-0.3, -0.35, 0.89], cast: 2 });
+    px.poly(R([C, Rt, Rb, Cb]), STEEL, z, { n: [0.6, -0.3, 0.74], cast: 2 });
+    px.line(hx + L[0], hy + L[1], hx + C[0], hy + C[1], STEEL, z + 0.01, { fix: 4 }); px.line(hx + C[0], hy + C[1], hx + Rt[0], hy + Rt[1], STEEL, z + 0.01, { fix: 3 });
+    px.line(hx + Lb[0], hy + Lb[1], hx + Cb[0], hy + Cb[1], STEEL, z + 0.01, { fix: 1 }); px.line(hx + Cb[0], hy + Cb[1], hx + Rb[0], hy + Rb[1], STEEL, z + 0.01, { fix: 0 });
+    for (const [A, B] of [[Lb, Cb], [Cb, Rb]]) for (const t of [0.2, 0.5, 0.8]) rivet(px, Math.round(hx + A[0] + (B[0] - A[0]) * t), Math.round(hy + A[1] + (B[1] - A[1]) * t - 2.5), id);
+  };
+  lame([-16, 23.5], [12, 27.5], [19, 23.5], [-20, 28.5], [12, 33.5], [23, 28.5], 8.15);
+  if (hd.gold) goldEdge(px, [[-20, 28.5], [12, 33.5], [23, 28.5]], 8.17);
+  lame([-13.5, 19.5], [12, 23.5], [16.5, 19.5], [-16.5, 24], [12, 28], [19.5, 24], 8.2);
+};
+
 // ---- the figure ------------------------------------------------------------------------------------
 export const draw = (px, take) => {
-  const T = typeof take === "string" ? [...TAKES, ...OLD2_TAKES, ...OLD_TAKES].find((t) => t.id === take) : take;
+  const T = typeof take === "string" ? [...TAKES, ...OLD3_TAKES, ...OLD2_TAKES, ...OLD_TAKES].find((t) => t.id === take) : take;
 
   // the cape: down the back to the calves, showing between the legs and at either side
   px.part(); const cape = px._pid;
@@ -437,7 +506,7 @@ export const draw = (px, take) => {
   px.line(-18, -57, -12, -59, GOLD, 4.52, { fix: 3 }); px.line(-11, -61, -6, -64, GOLD, 4.47, { fix: 3 });
   px.part(); px.ellipse(-15, -79, 4.6, 4, KING, 4.6, { cast: 1 });
 
-  if (T.head && T.head.close) drawCloseHelm(px, T.head); else if (T.head) drawHead(px, T.head); else drawHeadOld(px, T.face);
+  if (T.head && T.head.beak) { drawCloseHelm4(px, T.head); drawGorget(px, T.head); } else if (T.head && T.head.close) drawCloseHelm(px, T.head); else if (T.head) drawHead(px, T.head); else drawHeadOld(px, T.face);
 
   // the shield on the far arm
   drawShield(px, T.shield);

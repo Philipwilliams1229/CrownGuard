@@ -69,24 +69,27 @@ for (const { t, cv } of takes) {
   });
   const h2 = document.createElement("h2"); h2.textContent = "Before and after"; out.append(h2); out.append(c);
 }
-// every take at 1x and at 3x: on the dark ground (top) and on the title vista's meadow (bottom)
+// every take at 3x with its 1x beside it: on the dark ground (top) and on the title vista's meadow (bottom)
 {
-  const W1 = BX.w, H1 = BX.h, n = takes.length, [c, g] = mk(W1 * n + W1 * Z * n, H1 * Z * 2, "grid");
-  g.fillStyle = "#14161c"; g.fillRect(0, 0, c.width, c.height);
+  const W1 = BX.w, H1 = BX.h, n = takes.length, cw = W1 * Z + W1, [c, g] = mk(cw * n, H1 * Z * 2, "grid");
+  g.fillStyle = DARK; g.fillRect(0, 0, c.width, c.height);
   const sx = Math.min(vista.width - W1, Math.round(vista.width * 0.2)), sy = vista.height - H1;
-  takes.forEach(({ cv }, i) => [0, 1].forEach((row) => {
+  takes.forEach(({ t, cv }, i) => [0, 1].forEach((row) => {
     const [m, mg] = mk(W1, H1);
     if (row) mg.drawImage(vista, sx, sy, W1, H1, 0, 0, W1, H1); else { mg.fillStyle = DARK; mg.fillRect(0, 0, W1, H1); }
     shadow(mg, BX.ox, BX.oy, 26); mg.drawImage(cv, 0, 0);
-    g.drawImage(m, i * W1, row * H1 * Z + (H1 * Z - H1)); g.drawImage(m, W1 * n + i * W1 * Z, row * H1 * Z, W1 * Z, H1 * Z);
+    g.drawImage(m, i * cw, row * H1 * Z, W1 * Z, H1 * Z); g.drawImage(m, i * cw + W1 * Z, row * H1 * Z + (H1 * Z - H1));
+    if (!row) { label(g, t.name, i * cw + 10, 18, "#f0c860"); label(g, "1x", i * cw + W1 * Z + 8, H1 * Z - H1 - 6); }
   }));
-  const h2 = document.createElement("h2"); h2.textContent = "All takes: 1x (left) and 3x (right); dark ground, then the meadow"; out.append(h2); out.append(c);
+  const h2 = document.createElement("h2"); h2.textContent = "All takes: 3x with 1x beside; dark ground, then the meadow"; out.append(h2); out.append(c);
 }
-// the heads alone, zoom 6, side by side
+// the heads alone, zoom 6, side by side: the "before" (the last round's pick) first
 {
-  const hw = 66, hh = 92, hz = 6, [c, g] = mk(hw * hz * takes.length, hh * hz, "heads");
+  const beforeId = new URLSearchParams(location.search).get("before") || "plumed";
+  const list = [{ name: "before (round 3 B)", cv: A.canvas(beforeId) }, ...takes.map(({ t, cv }) => ({ name: t.name, cv }))];
+  const hw = 70, hh = 96, hz = 6, [c, g] = mk(hw * hz * list.length, hh * hz, "heads");
   g.fillStyle = DARK; g.fillRect(0, 0, c.width, c.height);
-  takes.forEach(({ cv }, i) => g.drawImage(cv, BX.ox - 30, BX.oy - 186, hw, hh, i * hw * hz, 0, hw * hz, hh * hz));
+  list.forEach(({ name, cv }, i) => { g.drawImage(cv, BX.ox - 32, BX.oy - 186, hw, hh, i * hw * hz, 0, hw * hz, hh * hz); label(g, name, i * hw * hz + 8, 16, "#f0c860"); });
   const h2 = document.createElement("h2"); h2.textContent = "Heads, zoom 6"; out.append(h2); out.append(c);
 }
 window.__ready = true;

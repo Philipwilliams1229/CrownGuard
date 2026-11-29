@@ -115,6 +115,22 @@ show faces: the round 2 face rules above stand for them.**
 - What carries over to the faced heroes: fixed-normal planes for any hard plate or blade, the lit-lip
   line, dark `unlit` flats for holes and deep gaps, and "the feature must break the silhouette".
 
+### Round 4: the owner picked B (plume and gold); what the polish changed
+
+`drawCloseHelm4` + `drawGorget` (takes `b1`, `b2`; round 3 is `OLD3_TAKES`). These replace three of the
+round 3 bullets above:
+
+- **The visor is TWO planes and a keel, not four facets.** Round 3's crease across the visor out to a far
+  point at mid-height read side-on, "a duck's bill". Now the point is the TOP of the keel (`beak`), where
+  the visor's upper edge runs out past the far outline by 1-5 px; from a `knee` just under it the keel
+  runs nearly straight down the front, a little right of centre, to the chin. Near plane broad and lit,
+  far plane a narrow shaded strip, a one-pixel highlight on the keel. No crease across.
+- **Breaths** sit in three short rows on the near plane, placed FROM the keel (`kx(y)`), so they follow it.
+- **Gorget lames are drawn in front of the pauldrons** (z above them, below the shield): each is two
+  planes meeting at the keel line, a `fix: 4` lip on top, a `fix: 1 / 0` underside line, three rivets a
+  side; the lower one is wider and carries the gold edge. Keep each lame about 5 px tall: taller ones
+  swallowed the bevor and read as a bib.
+
 ## Looking at it
 
 `hero-hd-lab.html?hero=<key>`: each take at 1x and 3x on dark and on the title vista, and the before /
