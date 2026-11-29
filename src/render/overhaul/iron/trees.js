@@ -107,28 +107,52 @@ export const ownsTree = (d) => { if (!OWNED.has(d.t) && !(CLAIM_HEATHER && d.t =
 // the engine's own buildableAt, loaded late (actions.js <-> update.js is an import cycle: a static import here breaks the page)
 let BUILD = null;
 if (typeof window !== "undefined") import("../../../engine/actions.js").then((m) => { BUILD = m.buildableAt; EXTRAS = null; ALL = null; });
+// per-board mood: [groves, lone trees], species mixes dealt by the board's character
+const MOOD = {
+  moor: { groves: 7, lone: 8, grove: [["larch", 1, { tall: 1 }], ["rowan", 0.95, {}], ["larch", 1, { tall: 0.85 }], ["aspen", 0.75, { lean: 12 }], ["spruce", 0.9, {}]], lone: [["rowan", 0.95, {}], ["oak", 0.8, { step: 1 }], ["thorn", 1, { lean: 36 }], ["larch", 1, { tall: 1 }]] },
+  crag: { groves: 6, lone: 9, grove: [["scots", 0.9, { lean: 28, tall: 0.95 }], ["scots", 0.85, { lean: 18 }], ["spruce", 0.85, {}], ["scots", 0.95, { lean: 34 }]], lone: [["scots", 0.9, { lean: 30, tall: 0.95 }], ["thorn", 1, { lean: 36 }], ["rowan", 0.85, {}]] },
+  dark: { groves: 7, lone: 5, grove: [["spruce", 0.95, {}], ["spruce", 0.85, {}], ["scots", 0.85, { lean: 14 }], ["spruce", 1, {}]], lone: [["spruce", 0.9, {}], ["scots", 0.85, { lean: 20 }], ["thorn", 0.9, { lean: 30 }]] },
+  ford: { groves: 2, lone: 2, grove: [["larch", 1, { tall: 1 }], ["rowan", 0.95, {}], ["spruce", 0.9, {}]], lone: [["scots", 0.9, { lean: 28 }], ["thorn", 1, { lean: 36 }]] },
+};
+const BOARD_MOOD = { kingsroad: "moor", ir1: "moor", muster: "moor", stonewatch: "moor", ir2: "moor", gallowscross: "moor", wardenmoor: "moor", brinewick: "moor",
+  greyhelm: "crag", ir4: "crag", crowstair: "crag", blackcliff: "crag", kestrel: "crag", ironmouth: "crag",
+  coldwater: "dark", undercliff: "dark", citadel: "dark", ir5: "dark", ironford: "ford" };
+let BLOCKS = null;       // places' / works' blocks, read late and guarded (a missing module or export is fine)
+if (typeof window !== "undefined") {
+  const got = [];
+  const ld = (p, f) => import(/* @vite-ignore */ p).then((m) => { if (m[f]) got.push(m[f]); BLOCKS = got.slice(); EXTRAS = null; ALL = null; }).catch(() => {});
+  ld("./places.js", "placeBlocks"); ld("./places-work.js", "workBlocks");
+}
+const inBlocks = (x, y) => { if (!BLOCKS) return false; for (const f of BLOCKS) { let bl = []; try { bl = f(REALM.id) || []; } catch (e) { bl = []; } for (const b of bl) if (((x - b.x) / (b.rx + 12)) ** 2 + ((y - b.y) / (b.ry + 12)) ** 2 < 1) return true; } return false; };
 function extras() {
   reset();
   if (!BUILD) return [];
   if (EXTRAS) return EXTRAS;
   const NOHALLS = { towers: [], enemies: [], bands: [] };
+  const mood = MOOD[BOARD_MOOD[REALM.id] || "moor"];
   const out = [], taken = [], R = rng((REALM.seed | 0) ^ 0x7ee5 || 77);
-  const others = DECOR.filter((d) => !d.forest && d.t !== "irheather");
-  const okSpot = (x, y, rad) => x > 40 && x < W - WALL_W - 30 && y > 40 && y < H - 30 && (!PTS.length || nearestOnPath(x, y).d >= PATH_HALF + rad)
-    && !inRiver(x, y, 14) && !PONDS.some((q) => ((x - q.x) / (q.w / 2 + 14)) ** 2 + ((y - q.y) / (q.h / 2 + 14)) ** 2 < 1)
-    && forestDepthAt(x, y) < -12 && !onBeach(x, y) && others.every((d) => Math.hypot(d.x - x, d.y - y) > 30)
+  const others = DECOR.filter((d) => !d.forest && d.t !== "irheather" && !OWNED.has(d.t));
+  const okSpot = (x, y, rad) => x > 24 && x < W - WALL_W + 4 && y > 24 && y < H - 16 && (!PTS.length || nearestOnPath(x, y).d >= PATH_HALF + 18)
+    && !inRiver(x, y, 12) && !PONDS.some((q) => ((x - q.x) / (q.w / 2 + 12)) ** 2 + ((y - q.y) / (q.h / 2 + 12)) ** 2 < 1)
+    && forestDepthAt(x, y) < -10 && !onBeach(x, y) && others.every((d) => Math.hypot(d.x - x, d.y - y) > 26) && !inBlocks(x, y)
     && !BUILD(NOHALLS, x, y, "bladewheel");           // a tree stands only where no hall can (the smallest footing)
-  const spot = (sep, rad) => { for (let n = 0; n < 600; n++) { const x = 90 + R() * 560, y = 60 + R() * 440; if (okSpot(x, y, rad) && taken.every(([a, b]) => Math.hypot(a - x, b - y) > sep)) { taken.push([x, y]); return [x, y]; } } return null; };
+  // every unbuildable, dry, clear cell on a 12-unit grid is a candidate
+  const cand = [];
+  for (let y = 28; y < H - 16; y += 12) for (let x = 28; x < W - WALL_W + 4; x += 12) if (okSpot(x + (h2(x, y, 5) - 0.5) * 8, y + (h2(x, y, 7) - 0.5) * 8, 12)) cand.push([x + (h2(x, y, 5) - 0.5) * 8, y + (h2(x, y, 7) - 0.5) * 8]);
+  const pick = (sep) => { for (let n = 0; n < 400 && cand.length; n++) { const c = cand[Math.floor(R() * cand.length)]; if (taken.every(([a, b]) => Math.hypot(a - c[0], b - c[1]) > sep)) { taken.push(c); return c; } } return null; };
   const add = (sp, x, y, k, slot, o) => { if (!okSpot(x, y, 12)) return; const p = mk(sp, x, y, k, slot, o, { extra: true, lone: true }); shrink(p); out.push(p); };
-  const grove = (p, n, f) => { for (let j = 0; j < n; j++) { const a = j * 2.4 + p[0], dr = 8 + (j % 3) * 8; f(p[0] + Math.cos(a) * dr * 1.4, p[1] + Math.sin(a) * dr, j); } };
-  for (let i = 0; i < 2; i++) { const p = spot(100, 40); if (p) grove(p, 5, (x, y, j) => (j % 3 === 2 ? add("spruce", x, y, 0.9, j % 3, {}) : add("larch", x, y, 1, j % 3, { tall: 0.85 + (j % 2) * 0.25 }))); }
-  for (let i = 0; i < 2; i++) { const p = spot(90, 34); if (p) grove(p, 4, (x, y, j) => add("aspen", x, y, 0.75 - (j % 2) * 0.08, j % 3, { lean: 12 })); }
-  for (let i = 0; i < 2; i++) { const p = spot(90, 30); if (p) grove(p, 3, (x, y, j) => add("rowan", x, y, 0.95, j % 3, {})); }
-  for (let i = 0; i < 3; i++) { const p = spot(95, 36); if (p) add("oak", p[0], p[1], 0.8, i, { step: 1 + (i % 2) }); }
-  for (let i = 0; i < 2; i++) { const p = spot(90, 58); if (p) add("scots", p[0], p[1], 0.9, i, { lean: 28, tall: 0.95 }); }
-  { const p = spot(80, 30); if (p) add("thorn", p[0], p[1], 1, 0, { lean: 36 }); }
+  // groves grow from candidate cells: a centre, then the free candidate cells nearest it (trees ~14 apart)
+  const used = [];
+  const near = (c, n, gap) => { const r = []; for (const q of cand.slice().sort((p, o) => Math.hypot(p[0] - c[0], p[1] - c[1]) - Math.hypot(o[0] - c[0], o[1] - c[1]))) { if (Math.hypot(q[0] - c[0], q[1] - c[1]) > 46) break; if ([...used, ...r].every((u) => Math.hypot(u[0] - q[0], u[1] - q[1]) > gap)) r.push(q); if (r.length >= n) break; } return r; };
+  for (let i = 0; i < mood.groves; i++) {
+    const c = pick(44); if (!c) break;
+    const spots = near(c, 3 + Math.floor(R() * 3), 15);
+    spots.forEach((q, j) => { used.push(q); const m = mood.grove[(j + i) % mood.grove.length]; add(m[0], q[0], q[1], m[1], (j + i) % 3, m[2]); });
+  }
+  for (let i = 0; i < mood.lone; i++) { const c = pick(30); if (!c) break; const m = mood.lone[i % mood.lone.length]; add(m[0], c[0], c[1], m[1], i % 3, m[2]); }
   EXTRAS = out; ALL = null;
   STATS.extraAt = out.map((p) => [p.sp, Math.round(p.x), Math.round(p.foot)]);
+  STATS.cands = cand.length;
   return out;
 }
 const allPlans = () => {
@@ -329,7 +353,7 @@ export function treeGroundMarks(ctx) {
   }
   ctx.restore();
 }
-export const treeKey = () => (BUILD ? "ibt2" : "ibt1");
+export const treeKey = () => (BUILD ? (BLOCKS ? "ibt3" : "ibt2") : "ibt1");
 
 // the wood's hem (today's bushes and litter at the treeline) and the butterflies do not belong in the Iron autumn
 ovhFlags("iron").hem = false;
