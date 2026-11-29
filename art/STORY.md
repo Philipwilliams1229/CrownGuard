@@ -57,6 +57,15 @@ before writing any of it into the game.
   dead king's word, the betrayal).
 - **All five heroes stand together from the start**, as today (the story is about the kingdom,
   not about gathering the guard).
+- **Tone: earnest with warmth.** A serious story (murder, betrayal, a dead king raised) told
+  plainly, with the heroes' banter and small human moments between the dark beats.
+- **The opening:** the night of the murder (the castle at night, the guard rushing to the
+  king's chamber too late), then it cuts to the NEXT DAY: the Marshal's coronation and his
+  first orders (rebuild, and find the killer). He is not shown arriving or grieving that night.
+- **The Marshal before the reveal: warm and fatherly.** Generous, praises the guard, pays for
+  their works, grieves openly. The betrayal hurts most because he seemed kind.
+- **The guard's order needs a name:** pick it later, with the game's name (they may be the same
+  choice).
 - **The Ashen Reach (zone V): decide later**, once the main story is settled.
 - **No single hero stands out:** each of the five stands for a different part of the king's
   forces. So the heir is NOT one of the heroes.
