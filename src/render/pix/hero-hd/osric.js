@@ -23,7 +23,7 @@ export { BOX };
 
 // ---- the fixed body (every take) ----------------------------------------------------------------
 const H = [3, -151];                       // the head's middle: bare crown at -172, chin -131
-const SN = [-21, -120], SF = [20, -121];   // shoulders: near (the mace arm), far
+const SN = [-23, -112], SF = [21, -113];   // shoulders: near (the mace arm), far; low and sloping under the cowl
 
 // ---- the takes: hands, mace and face only ----------------------------------------------------------
 // near: { e elbow, f fist }   far: { e elbow, h hand, open: palm toward us | false: a fist on the haft }
@@ -57,12 +57,10 @@ const FACE_LEG = {
 const PLANES = [
   ...[2, 3, 4, 5, 6, 7, 8, 9].map((r) => [22, r, "ss"]), ...[10, 11, 12, 13, 14, 15].map((r) => [21, r, "sss"]),
   ...[16, 17, 18, 19].map((r) => [20, r, "sss"]), [18, 20, "sss"], [17, 21, "sss"], [15, 22, "ssss"], [8, 24, "sssssssssss"],
-  // the near jaw's underside: a one-row band along it, the cheek's shade starting LOW (a full face)
-  [-2, 15, "ss"], [-1, 16, "ss"], [0, 17, "ss"], [1, 18, "ss"], [2, 19, "sss"], [5, 20, "ss"],
 ];
-// the old cut: through the near brow and down onto the cheekbone, a tone UP; the brow is broken where it crosses
-// the pale line itself (c) with its shadowed lip (s) a pixel to the right, so it reads on lit skin too
-const SCAR = [[5, -2, "cs"], [4, -1, "cs"], [3, 0, "cs"], [2, 1, "cs"], [2, 2, "c"], [1, 3, "cs"], [1, 4, "cs"], [0, 5, "cs"], [0, 6, "s"]];
+// the old cut: through the near brow and down onto the cheekbone, one pale pixel wide (a tone UP on the tone-3 temple);
+// the brow is broken where it crosses
+const SCAR = [[5, -2, "c"], [4, -1, "c"], [3, 0, "c"], [2, 1, "c"], [2, 2, "c"], [1, 3, "c"], [1, 4, "c"]];
 const EYES = [
   [3, 3, "kkkkkk"], [4, 4, "whIiw"], [4, 5, "wiIiw"], [5, 6, "sss"], [3, 4, "s"],                 // near, 5 wide; outer-corner shade
   [16, 3, "kkkkk"], [16, 4, "whIw"], [16, 5, "wiIw"], [17, 6, "ss"], [20, 4, "s"], [16, 2, "sss"], // far, 4 wide, against the nose
@@ -81,8 +79,8 @@ const FACES = {
 
 const drawHead = (px, face) => {
   const [hx, hy] = H, R = (pts) => pts.map(([x, y]) => [hx + x, hy + y]);
-  // the neck: thick, almost as wide as the jaw, in the jaw's shade (the robe's collar covers its foot)
-  px.part(); px.capsule(hx + 1.5, hy + 17, 11, hx + 1, hy + 22, 11, SKIN, 3.9, { bias: -2, limb: false });
+  // the neck: about 60% of the jaw's width, in the jaw's shade; the cowl hides its foot (4-6 px of it show)
+  px.part(); px.capsule(hx + 3, hy + 18, 8, hx + 3, hy + 26, 8, SKIN, 3.9, { bias: -1, limb: false });
   // the skull: a big round ball, bare at the crown; the sculptor lights it from the upper left (one highlight)
   px.part(); const sk = px._pid;
   px.ellipse(hx, hy - 5, 20, 16, SKIN, 5.1, { cast: 0 });
@@ -97,10 +95,10 @@ const drawHead = (px, face) => {
   // the face: one flat-planed mask, its lower part a single flat tone (nothing bulbous round the mouth)
   faceMask(px, R(FACE_POLY), SKIN, 5.2, hy + 7);
   feat(px, hx - 4, hy - 5, [...PLANES, ...EYES, ...NOSE, ...FACES[face], ...SCAR], FACE_LEG, 5.22);
-  // the near ear: small, one shade pixel, sitting in the hair's ring
+  // the near ear: 4 x 7, one shade pixel, in front of the hair's tuft, level with the eyes
   px.part(); const ear = px._pid;
-  px.ellipse(-8.5, -149, 2.4, 3.7, SKIN, 5.3, { cast: 1 });
-  px.tone(-8.5, -148.5, -1, ear); px.tone(-8.5, -147.5, -1, ear);
+  px.ellipse(-8.5, -151.5, 2.1, 3.6, SKIN, 5.3, { cast: 1 });
+  px.tone(-8.5, -151, -1, ear);
   return sk;
 };
 
@@ -147,7 +145,7 @@ const drawSleeve = (px, s, e, hand, z, b) => {
   const dx = hand[0] - e[0], dy = hand[1] - e[1], l = Math.hypot(dx, dy) || 1, d = [dx / l, dy / l];
   const w = [hand[0] - d[0] * 9, hand[1] - d[1] * 9];
   px.part(); const sl = px._pid;
-  px.limb([s, e, w], [11.5, 10.5, 9], HABIT, z, { bias: b, cast: 2 });
+  px.limb([s, e, w], [10, 10.5, 9], HABIT, z, { bias: b, cast: 2 });
   // the forearm's shadow on the robe under it: robe pixels just below its lower edge a tone down, so the sleeve
   // stands off the habit of the same brown (the arm must read as one whole limb)
   { const fx = w[0] - e[0], fy = w[1] - e[1], fl = Math.hypot(fx, fy) || 1;
@@ -200,6 +198,23 @@ const drawFoot = (px, c, y0, k, z, b) => {
   { const a = F(-10.5, -0.6), q = F(10.5, -0.6); px.line(a[0], a[1], q[0], q[1], WOOD, z + 0.02, { bias: b, fix: 0 }); }     // the sole
 };
 
+// the cowl collar: a thick rolled fold of the habit lying round the base of the neck from shoulder to shoulder, dipping
+// 5-6 px at the front (NOT a hood: nothing rises behind the head). Over the near sleeve's top (z 8.2 there) so the
+// sleeve starts under it; under the o2 mace's head at the far side (z 5.5 there). One part: no seams between its pieces.
+const COWL = [[-29, -110, 8.2], [-20, -121, 8.2], [-9, -126, 5.5], [6, -121, 5.5], [18, -125, 5.5], [28, -112, 5.5]];
+const drawCowl = (px) => {
+  px.part(); const cw = px._pid;
+  for (let i = 0; i + 1 < COWL.length; i++) {
+    const [ax, ay, az] = COWL[i], [bx, by, bz] = COWL[i + 1], ra = i === 0 ? 3 : 3.9, rb = i + 2 === COWL.length ? 3 : 3.9;
+    px.capsule(ax, ay, ra, bx, by, rb, HABIT, az, { zb: bz, limb: false, cast: 2, round: 0.9 });
+  }
+  for (let i = 0; i + 1 < COWL.length; i++) {
+    const [ax, ay] = COWL[i], [bx, by] = COWL[i + 1];
+    if (i > 0 && i < COWL.length - 2) px.toneLine(ax, ay - 3.2, bx, by - 3.2, 1, cw);   // the lit top edge
+    px.toneLine(ax + 1, ay + 1, bx - 1, by + 1, -1, cw);                                  // the fold along the roll
+  }
+};
+
 // ---- the figure ------------------------------------------------------------------------------------
 export const draw = (px, take) => {
   const T = typeof take === "string" ? TAKES.find((t) => t.id === take) : take;
@@ -211,16 +226,15 @@ export const draw = (px, take) => {
   // the far arm, when it hangs behind the mace (o2) or before the chest (o1): over the robe, a tone down
   // the habit: one robe from the shoulders to the ground: the chest's barrel, the belly's swell over the belt, the hem
   px.part(); const rb = px._pid;
-  px.poly([[-22, -127], [22, -127], [26, -118], [27.5, -107], [26, -95], [24, -84], [27, -60], [31, -30], [34, -5], [33, -2], [24, -3], [23, -8], [17, -11.5], [10, -10.5], [5.5, -6], [3, -4.5], [0, -7.5], [-5, -10.5], [-12, -10], [-18, -7], [-23, -3], [-32, -2], [-32.5, -5], [-30, -30], [-26, -60], [-24, -84], [-26, -95], [-27.5, -107], [-26, -118]], HABIT, 4, { round: 0.9, ny: -0.12, cast: 2 });
+  px.poly([[-10, -127], [14, -127], [22, -122], [27, -114], [28, -107], [26, -95], [24, -84], [27, -60], [31, -30], [34, -5], [33, -2], [24, -3], [23, -8], [17, -11.5], [10, -10.5], [5.5, -6], [3, -4.5], [0, -7.5], [-5, -10.5], [-12, -10], [-18, -7], [-23, -3], [-32, -2], [-32.5, -5], [-30, -30], [-26, -60], [-24, -84], [-26, -95], [-28, -107], [-27, -114], [-20, -122]], HABIT, 4, { round: 0.9, ny: -0.12, cast: 2 });
   px.ellipse(2, -107, 25, 16, HABIT, 4.01, { weld: 6 });
   px.ellipse(3, -71, 23, 12, HABIT, 4.01, { weld: 6 });
   // two long folds from the belt to the hem, a lit ridge between; a gather under the chest
   px.toneLine(-8, -79, -13, -9, -1, rb); px.toneLine(13, -79, 19, -10, -1, rb); px.toneLine(3, -77, 4, -6, 1, rb);
   px.toneLine(-20, -60, -25, -8, -1, rb); px.toneLine(24, -58, 29, -8, -1, rb);
   shade(px, -34, -10, 36, -1, -1, (k) => px.m[k] === HABIT);                                    // the hem's shade band
-  // the undershirt's line at the collar, the habit's turned edge under it
-  px.part(); px.poly([[-12, -129], [13, -129], [13, -126.5], [-12, -126.5]], CREAM, 4.3, { round: 0.6 });
-  px.part(); px.capsule(-14, -126, 2, 16, -126, 2, HABIT, 4.32, { limb: false, cast: 1 });
+  // the undershirt: only a small crescent showing inside the cowl's dip (the cowl is drawn after the sleeves)
+  px.part(); px.poly([[-1, -127], [13, -127], [11, -124], [6, -123.5], [1, -124]], CREAM, 4.45, { round: 0.6 });
   // the rope belt (two rows, a twist every 4 px), its knotted end hanging
   px.part(); const bt = px._pid;
   px.capsule(-24, -84.5, 1.6, 0, -82.5, 1.6, ROPE, 4.4, { limb: false, cast: 1 }); px.capsule(0, -82.5, 1.6, 24.5, -84.5, 1.6, ROPE, 4.4, { limb: false, cast: 1 });
@@ -275,6 +289,7 @@ export const draw = (px, take) => {
 
   // the near arm over the robe and (o2) the mace's foot; the fist on the grip over everything
   drawSleeve(px, SN, T.near.e, T.near.f, 8, 0);
+  drawCowl(px);
   fist(px, T.near.f[0], T.near.f[1], 6.2, 5.4, ma, SKIN, 9);
   return {};
 };
