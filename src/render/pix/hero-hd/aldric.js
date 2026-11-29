@@ -30,19 +30,32 @@ const HIPF = [8, -66], KNEEF = [11, -38], ANKF = [13, -12];
 // ---- the takes: pose only ------------------------------------------------------------------------
 // near: elbow and fist of the sword arm;  sword: p0 = the pommel, d = the way the blade runs from it;
 // shield: c its middle, tilt, kx how much of its width we see, z;  far: elbow and fist of the shield arm
+// ROUND 2 (owner, 2026-11-29): ONE pose, the Oath's planted sword with the shield held forward. The shield arm must
+// read as an arm: the upper arm comes down from the far pauldron, the ELBOW shows past the shield's rim, the forearm
+// lies behind the shield in its straps. No mail anywhere. The takes differ in helmet and face build only.
+const POSE = {
+  near: { e: [-28, -92], h: [-1, -89] }, sword: { p0: [-1, -85], d: [0, 1], z: 8.5, fist: "pommel" },
+  shield: { c: [16, -80], tilt: -0.05, kx: 0.92, z: 8.3 }, far: { e: [35, -91], h: [12, -84], cop: true },
+};
 export const TAKES = [
+  { id: "bascinet", name: "Round helm", note: "Closest to the board figure: a round skull, hinged cheek plates, the gold band with a blue stone. A square, earnest face.", ...POSE, head: { helm: 1, face: 1 } },
+  { id: "barbute", name: "Barbute", note: "A taller one-piece helm whose sides come down to the jaw, gold round the face opening. A leaner, older face, set.", ...POSE, head: { helm: 2, face: 2 } },
+  { id: "crested", name: "Crested helm", note: "A comb over the crown, a short peak over the brow, an ear disc and chin strap. A younger face with some warmth.", ...POSE, head: { helm: 3, face: 3 } },
+];
+// round 1's takes (three poses, the mail coif), kept for the record: draw(px, OLD_TAKES[n]) still works
+export const OLD_TAKES = [
   {
-    id: "oath", name: "The Oath", note: "Sword planted point-down before him, his hand on the pommel; shield at his side. Calm, earnest: the knight at the king's door.",
+    id: "old-a", name: "The Oath", note: "Sword planted point-down before him, his hand on the pommel; shield at his side. Calm, earnest: the knight at the king's door.",
     near: { e: [-28, -92], h: [-1, -89] }, sword: { p0: [-1, -85], d: [0, 1], z: 7, fist: "pommel" },
     shield: { c: [32, -83], tilt: 0.07, kx: 0.8, z: 6 }, far: { e: [27, -92], h: [31, -80] }, face: "earnest",
   },
   {
-    id: "shoulder", name: "Sword on the Shoulder", note: "The blade resting on his shoulder, shield lowered at his side, the hint of a smile: the warm one, off duty for a breath.",
+    id: "old-b", name: "Sword on the Shoulder", note: "The blade resting on his shoulder, shield lowered at his side, the hint of a smile: the warm one, off duty for a breath.",
     near: { e: [-32, -86], h: [-17, -93] }, sword: { p0: [-12.8, -83.9], d: [-0.42, -0.907], z: 8.5, fist: "grip" },
     shield: { c: [32, -83], tilt: 0.07, kx: 0.8, z: 6 }, far: { e: [27, -92], h: [31, -80] }, face: "smile",
   },
   {
-    id: "ready", name: "Shield Forward", note: "The crown on his shield brought before him, the sword upright at his side, brows set: the king's knight on guard.",
+    id: "old-c", name: "Shield Forward", note: "The crown on his shield brought before him, the sword upright at his side, brows set: the king's knight on guard.",
     near: { e: [-32, -90], h: [-44, -86] }, sword: { p0: [-41.4, -76.3], d: [-0.26, -0.966], z: 7, fist: "grip" },
     shield: { c: [14, -89], tilt: -0.07, kx: 1, z: 8.3 }, far: { e: [27, -93], h: [16, -90] }, face: "resolute",
   },
@@ -162,7 +175,7 @@ const FACES = {
   resolute: [[2, 0, "bbbb"], [3, 1, "BBBBBb"], [7, 2, "BBB"], [16, 0, "bbb"], [15, 1, "BBBB"], [14, 2, "BB"], [9, 12, "lllll"], [8, 13, "s"], [14, 13, "s"], [9, 13, "rrrr"], [10, 14, "sss"]],
 };
 
-const drawHead = (px, face) => {
+const drawHeadOld = (px, face) => {
   const [hx, hy] = H;
   // the plume first (behind the helm): red, rooted on the crown, streaming back
   px.part(); const pl = px._pid;
@@ -193,9 +206,113 @@ const drawHead = (px, face) => {
   px.part(); px.ellipse(hx + 2, hy - 21.5, 3.4, 2.6, GOLD, 5.4);
 };
 
+
+// ---- round 2: the head without mail ----------------------------------------------------------------
+// THE FACE IS A FLAT-PLANED MASK, NOT A BALL. Round 1 lit the skull and jaw as two welded balls and the lower
+// one came out as a raised, shiny muzzle (owner: "like Thomas the train engine"). Now the face is ONE polygon
+// with corners (temple, cheekbone, jaw corner, chin) and a low curve, so it has only a lit near side and a
+// shaded far side; every other plane is laid by hand: the lit cheekbone, the flat lower cheek a tone down, the
+// far side plane, the shadow under the jaw. The mouth is a short line SET INTO that flat, with no lit lip.
+const FACE_POLY = {
+  1: [[-7, -9], [15, -9], [17, -2], [17.5, 4], [15.5, 12], [12.5, 18.5], [8, 20.2], [2.5, 19], [-5, 13], [-8, 5], [-8, -2]],     // square jaw
+  2: [[-6.5, -9], [15, -9], [17, -2], [17, 4], [14.5, 12], [12, 19.5], [8, 21.2], [3.5, 20], [-4, 12.5], [-7.5, 5], [-7.5, -2]],  // leaner, longer
+  3: [[-7, -9], [15, -9], [17, -2], [17.5, 4], [16, 12], [13, 18], [8, 19.8], [2, 18.6], [-5.5, 13.5], [-8.5, 5], [-8, -2]],     // younger, a touch fuller
+};
+const PLANES = [
+  [20, 3, "ss"], [20, 4, "ss"], [20, 5, "ss"], [19, 7, "sss"], [19, 8, "sss"], [18, 9, "sss"], [18, 10, "sss"], [17, 11, "sss"], [17, 12, "sss"], [16, 13, "sss"], [15, 14, "sss"],   // the far side plane
+  [7, 21, "ssss"],                                                                                  // under the chin
+];
+const FACES2 = {
+  1: [[5, -1, "bbbb"], [2, 0, "bbbBBBBB"], [15, -1, "bbb"], [14, 0, "BBBBb"], [8, 13, "slllll"], [14, 13, "s"], [10, 15, "sss"]],
+  2: [[2, 0, "bbbbbb"], [3, 1, "BBBBBB"], [15, 0, "bbbb"], [14, 1, "BBBBB"], [9, 13, "lllll"], [8, 14, "s"], [14, 14, "s"], [10, 15, "sss"],
+    [-2, 8, "sssss"], [-3, 9, "sssssss"], [18, 8, "s"]],                                             // hollower cheeks: the shade starts higher
+  3: [[5, -1, "bbbb"], [2, 0, "bbbBBBBB"], [15, -1, "bbb"], [14, 0, "BBBBb"], [8, 12, "s"], [9, 13, "lllll"], [14, 12, "s"], [10, 15, "sss"]],
+};
+
+const plume = (px, x, y) => {
+  px.part(); const pl = px._pid;
+  px.capsule(x, y, 4.5, x - 7, y - 11, 6.6, RED, 4.85, { limb: false });
+  px.capsule(x - 7, y - 11, 6.6, x - 18, y - 9, 5.6, RED, 4.85, { limb: false });
+  px.capsule(x - 18, y - 9, 5.6, x - 26, y, 3.2, RED, 4.85, { limb: false });
+  px.capsule(x - 26, y, 3.2, x - 29, y + 8, 1.2, RED, 4.85, { limb: false });
+  for (const [ax, ay, bx, by] of [[-4, -12, -9, -6], [-11, -14, -15, -6], [-17, -13, -21, -5], [-23, -7, -25, 1]]) px.toneLine(x + ax, y + ay, x + bx, y + by, -1, pl);
+  px.toneLine(x - 5, y - 15, x - 14, y - 14, 1, pl);
+  // its seat: a gold tube riveted to the crown, a collar round the quills
+  px.part(); px.capsule(x + 0.5, y + 2, 2.6, x - 1, y - 3, 3, GOLD, 5.5, { limb: false });
+};
+// the gold brow band: capsules through pts (relative to the head), rivets, an optional boss with the king's blue stone
+const browBand = (px, pts, r, z, boss) => {
+  const [hx, hy] = H; px.part(); const band = px._pid;
+  for (let i = 0; i + 1 < pts.length; i++) px.capsule(hx + pts[i][0], hy + pts[i][1], i ? r : r * 0.75, hx + pts[i + 1][0], hy + pts[i + 1][1], i + 2 < pts.length ? r : r * 0.75, GOLD, z, { limb: false, cast: 2 });
+  for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1]; for (const t of [0.3, 0.75]) rivet(px, Math.round(hx + a[0] + (b[0] - a[0]) * t), Math.round(hy + a[1] + (b[1] - a[1]) * t), band); }
+  if (boss) { px.part(); px.ellipse(hx + boss[0], hy + boss[1], 3.3, 3.1, GOLD, z + 0.02); px.rect(hx + boss[0] - 1, hy + boss[1] - 1, 2, 2, JEWEL, z + 0.03, { cast: 0 }); }
+};
+const goldEdge = (px, pts, z) => { const [hx, hy] = H; for (let i = 0; i + 1 < pts.length; i++) px.line(hx + pts[i][0], hy + pts[i][1], hx + pts[i + 1][0], hy + pts[i + 1][1], GOLD, z, { fix: 3 }); };
+
+const drawHead = (px, hd) => {
+  const [hx, hy] = H, R = (pts) => pts.map(([x, y]) => [hx + x, hy + y]);
+  // the face first (its hand-laid tones must fall on skin only), then everything round it
+  px.part();
+  px.poly(R(FACE_POLY[hd.face]), SKIN, 5.2, { round: 0.5, ny: -0.08 });
+  // below the cheekbone line the face is ONE flat plane facing us (the mid tone, edge to edge): no lit patch low on
+  // the face, so nothing there can read as a raised muzzle. The far side plane (PLANES) then drops a tone from it.
+  { const fid = px._pid; for (let y = hy + 8; y <= hy + 22; y++) for (let x = hx - 9; x <= hx + 18; x++) { const k = (y + px.oy) * px.w + x + px.ox; if (px.pid[k] === fid && px.m[k] === SKIN) { px.nx[k] = 0.15; px.ny[k] = 0; px.nz[k] = 0.99; } } }
+  feat(px, hx - 4, hy - 2, [...PLANES, ...EYES, ...NOSE, ...FACES2[hd.face]], FACE_LEG, 5.22);
+  // the neck in the jaw's shade, and a standing steel collar on the gorget, gold at its lip
+  px.part(); px.capsule(hx + 4, hy + 11, 6.6, hx + 3.5, hy + 16, 6.6, SKIN, 4.7, { bias: -1, limb: false });
+  px.part(); const col = px._pid;
+  px.poly(R([[-10, 17.5], [15, 17.5], [17, 25.5], [-12, 25.5]]), STEEL, 4.8, { round: 0.9 });
+  px.line(hx - 10, hy + 17.5, hx + 15, hy + 17.5, GOLD, 4.82, { fix: 3 });
+  rivet(px, hx - 6, hy + 21, col); rivet(px, hx + 11, hy + 21, col);
+
+  if (hd.helm === 1) {
+    // a round skull, a plate line over the dome, a comb; hinged cheek plates; the band with the king's stone
+    plume(px, hx + 2, hy - 22);
+    px.part(); const helm = px._pid;
+    px.ellipse(hx, hy - 7, 20, 16.5, STEEL, 5.0, { vb: 0.04 });
+    seam(px, hx + 1, hy - 23, hx + 8, hy - 10, helm, [-1, 0]);
+    arcSeam(px, hx, hy - 6, 19.4, 10.5, Math.PI + 0.3, 2 * Math.PI - 0.3, helm);
+    px.part(); const ck = px._pid;
+    px.poly(R([[-19.5, -5], [-9, -5], [-7.5, 5], [-8.5, 12], [-12.5, 16], [-18, 11], [-20, 3]]), STEEL, 5.35, { round: 0.7, cast: 1 });
+    seam(px, hx - 19, hy - 2, hx - 9, hy - 2, ck); rivet(px, hx - 16, hy - 4, ck); rivet(px, hx - 12, hy - 4, ck); rivet(px, hx - 13, hy + 11, ck);
+    goldEdge(px, [[-9, -4], [-7.5, 5], [-8.5, 12]], 5.36);
+    px.part(); px.poly(R([[17.5, -5], [21, -5], [21, 5], [19.5, 9], [17.5, 7]]), STEEL, 5.35, { bias: -1 });
+    browBand(px, [[-18.4, -9.5], [-10, -8], [2, -7.2], [12, -8], [18.6, -9.7]], 2.3, 5.4, [8, -7.4]);
+  } else if (hd.helm === 2) {
+    // a barbute: tall, one piece, the sides down to the jaw and flared at the foot; gold round the opening
+    plume(px, hx - 2, hy - 26);
+    px.part(); const helm = px._pid;
+    px.ellipse(hx, hy - 9, 19.5, 19, STEEL, 5.0, { vb: 0.04 });
+    seam(px, hx + 1, hy - 28, hx + 7, hy - 10, helm, [-1, 0]);
+    px.part(); const sd = px._pid;
+    px.poly(R([[-19.5, -9], [-8, -7], [-7, 3], [-8.5, 13], [-11, 18], [-21.5, 19.5], [-20.5, 5]]), STEEL, 5.35, { round: 0.75, cast: 1 });
+    seam(px, hx - 20, hy + 14, hx - 10, hy + 14, sd); for (const x of [-18, -14]) rivet(px, hx + x, hy + 16, sd);
+    px.part(); px.poly(R([[17.5, -7], [20.5, -9], [21.5, 6], [22.5, 18.5], [16.5, 17.5], [18, 8]]), STEEL, 5.35, { bias: -1 });
+    goldEdge(px, [[-8, -6], [-7, 3], [-8.5, 13]], 5.36); goldEdge(px, [[17.5, -6], [18, 8], [17, 14]], 5.36);
+    browBand(px, [[-19, -10], [-10, -8.6], [2, -8], [12, -8.6], [19.6, -10]], 2, 5.4, null);
+  } else {
+    // a crested helm: a comb over the crown, the band, a short peak over the brow, an ear disc and chin strap
+    plume(px, hx, hy - 25);
+    px.part(); const helm = px._pid;
+    px.ellipse(hx, hy - 8, 20.5, 18, STEEL, 5.0, { vb: 0.04 });
+    arcSeam(px, hx, hy - 8, 19.6, 11, Math.PI + 0.3, 2 * Math.PI - 0.3, helm);
+    px.part(); const cr = px._pid;
+    { const c = R([[-13, -20], [-2, -25], [8, -21], [11, -14.5]]); for (let i = 0; i + 1 < c.length; i++) px.capsule(...c[i], 2.2, ...c[i + 1], 2.2, STEEL, 5.05, { limb: false, bias: 1, edge: true }); for (const q of c) rivet(px, Math.round(q[0]), Math.round(q[1]), cr); }
+    px.part(); px.ellipse(hx - 15.5, hy + 1, 6.6, 8.4, STEEL, 5.3, { cast: 1 });   // the tail over the nape
+    px.part(); px.poly(R([[17.5, -5], [21, -5], [20.5, 4], [18, 7]]), STEEL, 5.35, { bias: -1 });
+    browBand(px, [[-18.8, -11.5], [-8, -12.6], [4, -12.9], [14, -12.6], [19.2, -11.6]], 2, 5.4, [7, -12.8]);
+    px.part(); px.poly(R([[-9, -9.6], [19, -9.6], [22, -6], [-8, -5.4]]), STEEL, 5.45, { n: [-0.1, -0.2, 0.97], cast: 2 });   // the peak
+    px.line(hx - 8, hy - 5, hx + 22, hy - 6, STEEL, 5.46, { fix: 0 });
+    px.part(); px.capsule(hx - 8, hy + 10, 1.1, hx + 2, hy + 19, 1.1, LEATHER, 5.25, { limb: false });                              // chin strap
+    px.dot(hx - 4, hy + 14, GOLD, 5.27, { fix: 4 });
+    px.part(); const ro = px._pid; px.ellipse(hx - 10.5, hy + 6, 5.2, 5.2, STEEL, 5.5, { vb: 0.2, edge: true });
+    px.rect(hx - 11.5, hy + 5, 2, 2, GOLD, 5.52, { fix: 3 }); arcSeam(px, hx - 10.5, hy + 6, 3.6, 3.6, 0.3, Math.PI * 2 - 0.3, ro, [0, 1], false);
+  }
+};
+
 // ---- the figure ------------------------------------------------------------------------------------
 export const draw = (px, take) => {
-  const T = typeof take === "string" ? TAKES.find((t) => t.id === take) : take;
+  const T = typeof take === "string" ? [...TAKES, ...OLD_TAKES].find((t) => t.id === take) : take;
 
   // the cape: down the back to the calves, showing between the legs and at either side
   px.part(); const cape = px._pid;
@@ -206,6 +323,7 @@ export const draw = (px, take) => {
   // the far (shield) arm, a tone down
   px.part();
   px.limb([SF, T.far.e, T.far.h], [7, 6.6, 5.8], STEEL, 1, { bias: -1 });
+  if (T.far.cop) { px.part(); const fc = px._pid; px.ellipse(T.far.e[0], T.far.e[1], 6.6, 6.6, STEEL, 1.02, { bias: -1, vb: 0.25, cast: 1 }); rivet(px, T.far.e[0], T.far.e[1], fc); }
 
   // legs: far a tone down
   drawLeg(px, HIPF, KNEEF, ANKF, 2, -1, [13, -12, 0.9]);
@@ -250,7 +368,7 @@ export const draw = (px, take) => {
   px.line(-18, -57, -12, -59, GOLD, 4.52, { fix: 3 }); px.line(-11, -61, -6, -64, GOLD, 4.47, { fix: 3 });
   px.part(); px.ellipse(-15, -79, 4.6, 4, KING, 4.6, { cast: 1 });
 
-  drawHead(px, T.face);
+  if (T.head) drawHead(px, T.head); else drawHeadOld(px, T.face);
 
   // the shield on the far arm
   drawShield(px, T.shield);

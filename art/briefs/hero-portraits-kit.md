@@ -63,6 +63,33 @@ face sit 2-3 px toward the far side of the skull.
 - Approved choices stand (Aldric clean-shaven; Wren's cap and feather, no hood). Headwear covers the crown
   and near side; the far cheek stays within 2 px of the head's outline.
 
+## Round 2: what the owner's notes on the first Aldric taught (2026-11-29)
+
+The owner on round 1: the Oath's pose is right but with the shield forward; the shield arm "looks like his
+arm is broken around the shield"; the face "has something real weird about it. Like Thomas the train
+engine ... that bulbous area around the mouth"; "helmet could use some work"; "drop the chainmail".
+
+- **A face is a flat-planed mask, never welded balls.** Round 1's skull + jaw ellipses were each lit as a
+  ball, so the jaw came out as a raised, shiny muzzle with the mouth on it. Now (`drawHead` in aldric.js):
+  ONE polygon with corners (temple, cheekbone, jaw corner, chin), `round: 0.5`; below the cheekbone line
+  every skin pixel's normal is set to face the viewer, so the lower face is one flat mid tone edge to edge;
+  the far side plane drops a tone by hand (`PLANES`). The only lit skin is forehead, near temple and
+  cheekbone, and the nose's ridge. Nothing low on the face is lighter than its surroundings.
+- **The mouth is set INTO that flat:** a 5 px line in the skin's deepest tone, a soft pixel at each corner,
+  a 3 px shadow two rows under it. No lit or coloured lower lip, no chin highlight.
+- **Face builds differ by the polygon's jaw and chin points, the brows' height, and where the cheek's shade
+  starts** (higher = leaner, older), not by new feature drawings.
+- **No mail on these figures.** Under an open helm show a little neck in the jaw's shade and a standing
+  steel collar with a gold lip. (`mailTex` stays in the kit, unused.)
+- **Helmets get plates:** a plate line over the dome (`arcSeam`), a comb, cheek plates or sides as their
+  own parts with a seam and rivets, one-pixel gold on the face opening's edge, a boss with the blue stone
+  on the band, a gold tube as the plume's seat. No thin plate may end in a point hanging beside the face.
+- **A shield held forward is carried on a visible arm:** the far pauldron stays clear above the shield's
+  top edge, the ELBOW (with its cop) shows past the shield's outer rim, the forearm is implied behind it.
+  Never tuck shoulder, elbow and hand all behind the shield. Look at that arm zoomed and at 1x.
+- A story item placed on the chest is hidden by a forward shield (Aldric's sash shows only its knot and
+  tails now): put it where the final pose leaves it clear.
+
 ## Looking at it
 
 `hero-hd-lab.html?hero=<key>`: each take at 1x and 3x on dark and on the title vista, and the before /

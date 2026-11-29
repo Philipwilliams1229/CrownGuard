@@ -65,9 +65,16 @@ for (const { t, cv } of takes) {
   takes.forEach(({ t, cv }, i) => {
     const x = cw * (i + 1) + 20 + cw / 2;
     label(g, `New ${"ABC"[i]}: ${t.name}`, cw * (i + 1) + 34, 14, "#f0c860");
-    shadow(g, x, base, 26); g.drawImage(cv, Math.round(x - BX.ox + (i === 2 ? 14 : i === 1 ? 6 : 0)), base - BX.oy);
+    shadow(g, x, base, 26); g.drawImage(cv, Math.round(x - BX.ox), base - BX.oy);
   });
   const h2 = document.createElement("h2"); h2.textContent = "Before and after"; out.append(h2); out.append(c);
+}
+// the heads alone, zoom 6, side by side
+{
+  const hw = 62, hh = 78, hz = 6, [c, g] = mk(hw * hz * takes.length, hh * hz, "heads");
+  g.fillStyle = DARK; g.fillRect(0, 0, c.width, c.height);
+  takes.forEach(({ cv }, i) => g.drawImage(cv, BX.ox - 28, BX.oy - 184, hw, hh, i * hw * hz, 0, hw * hz, hh * hz));
+  const h2 = document.createElement("h2"); h2.textContent = "Heads, zoom 6"; out.append(h2); out.append(c);
 }
 window.__ready = true;
 </script>
