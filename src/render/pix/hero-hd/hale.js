@@ -49,7 +49,7 @@ export const TAKES = [
   {
     id: "h2", name: "None Shall Pass", note: "Barring the way: the halberd in both hands at port arms, slanting across his body, the blade forward over his shoulder. Brows down, jaw set: the same man, on duty.",
     near: { e: [36, -85], h: [22.95, -94] }, far: { e: [-13, -89], h: [7.2, -74], z: 4.6 },
-    halb: { butt: [-41.7, -11.3], d: D2, sb: -1, z: 8.5 }, face: "set",
+    halb: { butt: [-36.14, -18.38], d: D2, sb: -1, z: 8.5 }, face: "set",
   },
 ];
 
@@ -75,12 +75,12 @@ const NOSE = [[7, 3, "nS"], [7, 4, "nS"], [7, 5, "nS"], [7, 6, "nS"], [7, 7, "nS
 const FACES = {
   // level bushy brows; the moustache's ends lifted a pixel, the crow's feet deeper
   smile: [[1, 1, "bbbbbb"], [2, 2, "BBBBB"], [10, 1, "bbbbbbb"], [10, 2, "BBBBBBB"],
-    [4, 11, "mmmmmmmmm"], [4, 12, "MMMMMMMMM"], [3, 11, "m"], [2, 10, "m"], [13, 11, "m"], [14, 10, "m"], [7, 14, "lll"], [6, 13, "l"], [10, 13, "l"], [7, 16, "sss"],
+    [6, 11, "mmmmm"], [4, 12, "mmMMMMMmm"], [4, 13, "MMMMMMMMM"], [3, 12, "m"], [13, 12, "m"], [7, 15, "lll"], [6, 14, "l"], [10, 14, "l"], [7, 17, "sss"],
     [1, 4, "s"], [18, 4, "s"]],
   // brows drawn down at the nose (their inner ends lose the upper row), a crease between; the moustache drooping a
   // pixel past each corner, the jaw muscle set
   set: [[0, 1, "bbbb"], [1, 2, "BBBBB"], [5, 3, "BB"], [12, 1, "bbbbb"], [11, 2, "BBBBBB"], [10, 3, "BB"], [9, 2, "S"], [9, 3, "s"],
-    [4, 11, "mmmmmmmmm"], [4, 12, "MMMMMMMMM"], [3, 12, "M"], [3, 13, "M"], [13, 12, "M"], [13, 13, "M"], [7, 14, "lll"], [7, 16, "sss"], [5, 15, "s"], [11, 15, "s"],
+    [6, 11, "mmmmm"], [4, 12, "mmMMMMMmm"], [4, 13, "MMMMMMMMM"], [4, 14, "M"], [12, 14, "M"], [7, 15, "lll"], [7, 17, "sss"], [5, 16, "s"], [11, 16, "s"],
     [19, 13, "s"], [18, 14, "s"]],
 };
 
@@ -147,39 +147,45 @@ const drawHalberd = (px, hb) => {
   const W = (u, v = 0) => [bx + dx * u + n[0] * v, by + dy * u + n[1] * v];
   const P = (pts) => pts.map(([u, v]) => W(u, v));
   const sunSide = (n[0] * -0.6 + n[1] * -0.62) > 0 ? 1 : -1;               // which v side faces the sun
-  // the shaft: wood, a dark grain line down its shaded side, a steel butt cap
-  px.part(); const sf = px._pid;
-  px.capsule(...W(4.5), 3.6, ...W(150), 3.4, WOOD, z, { limb: false, cast: 2 });
-  px.part(); px.capsule(...W(4.2), 4.1, ...W(8), 4, STEEL_D, z + 0.02, { limb: false });
-  // the top spike: two flat planes meeting at a ridge, the sunward one lit, a bright line on the ridge
-  px.part(); const sp = px._pid;
-  const lit = [-0.5, -0.45, 0.74], dark = [0.55, 0.35, 0.76];
-  px.poly(P([[156, 0], [158, 2.6 * sunSide], [188, 0]]), STEEL, z + 0.06, { n: lit, cast: 1 });
-  px.poly(P([[156, 0], [158, -2.6 * sunSide], [188, 0]]), STEEL, z + 0.06, { n: dark, cast: 1 });
-  { const a = W(160, 0), b = W(186, 0); px.line(a[0], a[1], b[0], b[1], STEEL, z + 0.07, { fix: 4 }); }
-  // the crescent axe blade (about 32 tall, 27 out): a flat lit face by the haft, a bevel toward the edge in its own
-  // plane, a lit line along the cutting edge, a dark line under the lower edge
-  const vO = [n[0], n[1]], bev = [vO[0] * 0.62 + 0.15, vO[1] * 0.62 + 0.2, 0.76];
-  const face = [0.05, -0.05, 1], bevN = bev[0] * -0.6 + bev[1] * -0.62 > 0 ? [0.45, 0.4, 0.8] : bev;
-  px.part(); const bl = px._pid;
-  px.poly(P([[176, 2], [176, 8], [177, 12], [157.6, 12], [158, 7], [158, 2]]), STEEL, z + 0.05, { n: face, cast: 2 });
-  px.poly(P([[177, 12], [178, 15], [181, 20], [184, 24], [179, 25.5], [173, 26.4], [167, 26.6], [161, 26.2], [155.5, 25], [152, 23.5], [155.5, 18], [157.6, 12]]), STEEL, z + 0.05, { n: bevN, cast: 2 });
-  { const e = P([[184, 24], [179, 25.5], [173, 26.4], [167, 26.6], [161, 26.2], [155.5, 25], [152, 23.5]]); for (let i = 0; i + 1 < e.length; i++) px.line(e[i][0], e[i][1], e[i + 1][0], e[i + 1][1], STEEL, z + 0.07, { fix: 4 }); }
-  { const e = P([[158, 2], [158, 7], [157.6, 12], [155.5, 18], [152, 23.5]]); for (let i = 0; i + 1 < e.length; i++) px.line(e[i][0], e[i][1], e[i + 1][0], e[i + 1][1], STEEL, z + 0.07, { fix: 1 }); }
-  { const a = W(157, 12.5), b = W(178, 12.5); px.toneLine(a[0], a[1], b[0], b[1], -1, bl); }
-  rivet(px, ...W(167, 6).map(Math.round), bl);
-  // the back hook (about 16 out), curving up toward the tip: one plane and a lit edge
+  // the shaft: wood, a steel butt cap
   px.part();
-  px.poly(P([[171, -2], [173, -7], [176, -11.5], [180, -15], [175, -14], [170, -10], [165, -5.5], [164, -2]]), STEEL, z + 0.05, { n: [-0.2, -0.3, 0.93], cast: 2 });
-  { const e = P([[171, -2], [173, -7], [176, -11.5], [180, -15]]); for (let i = 0; i + 1 < e.length; i++) px.line(e[i][0], e[i][1], e[i + 1][0], e[i + 1][1], STEEL, z + 0.06, { fix: 4 }); }
+  px.capsule(...W(4.5), 3.6, ...W(134), 3.4, WOOD, z, { limb: false, cast: 2 });
+  px.part(); px.capsule(...W(4.2), 4.1, ...W(8), 4, STEEL_D, z + 0.02, { limb: false });
+  // the top spike: two flat planes meeting at a ridge, the sunward one lit, a bright line on the ridge. It stands
+  // ~19 px proud of the blade's top horn (h2's blade must stay above the near pauldron's spikes, which caps how far
+  // down the haft the head can sit)
+  px.part();
+  const lit = [-0.5, -0.45, 0.74], dark = [0.55, 0.35, 0.76];
+  px.poly(P([[140, 0], [143, 2.6 * sunSide], [188, 0]]), STEEL, z + 0.06, { n: lit, cast: 1 });
+  px.poly(P([[140, 0], [143, -2.6 * sunSide], [188, 0]]), STEEL, z + 0.06, { n: dark, cast: 1 });
+  { const a = W(146, 0), b = W(186, 0); px.line(a[0], a[1], b[0], b[1], STEEL, z + 0.07, { fix: 4 }); }
+  // the CRESCENT axe blade (29 tall, 24 out): a narrow neck (10 tall) off the socket, concave top and bottom edges
+  // sweeping out to two horns that stand proud of the convex cutting edge. Planes with fixed normals: the body the
+  // mid tone, its lower third a tone down, a lit bevel 4-5 px wide along the edge with a one-pixel highlight on it
+  const BODY = [[149, 2], [159, 2], [159, 6], [161, 9], [165, 14], [168, 17], [169.5, 19.6], [166.5, 21.4], [161, 23.4], [154.5, 24], [148, 23.4], [142.5, 21.4], [139.5, 19.6], [141, 17], [144, 14], [147, 9], [149, 6]];
+  const LOW = [[149, 2], [150, 2], [150, 24], [148, 23.4], [142.5, 21.4], [139.5, 19.6], [141, 17], [144, 14], [147, 9], [149, 6]];
+  const EDGE = [[169.5, 19.6], [166.5, 21.4], [161, 23.4], [154.5, 24], [148, 23.4], [142.5, 21.4], [139.5, 19.6]];
+  const INNER = [[143.5, 17.4], [148, 19], [154.5, 19.6], [161, 19], [165.5, 17.4]];
+  px.part(); const bl = px._pid;
+  px.poly(P(BODY), STEEL, z + 0.05, { n: [0.3, 0.3, 0.9], cast: 2 });
+  px.poly(P(LOW), STEEL, z + 0.051, { n: [0.62, 0.45, 0.64], cast: 2 });
+  px.poly(P([...EDGE, ...INNER]), STEEL, z + 0.052, { n: [-0.4, -0.4, 0.82], cast: 2 });
+  { const e = P(EDGE); for (let i = 0; i + 1 < e.length; i++) px.line(e[i][0], e[i][1], e[i + 1][0], e[i + 1][1], STEEL, z + 0.07, { fix: 4 }); }
+  { const e = P([[149, 6], [147, 9], [144, 14], [141, 17], [139.5, 19.6]]); for (let i = 0; i + 1 < e.length; i++) px.line(e[i][0], e[i][1], e[i + 1][0], e[i + 1][1], STEEL, z + 0.07, { fix: 1 }); }
+  rivet(px, ...W(154, 5).map(Math.round), bl);
+  // the back hook (about 15 out, 3 px thick), hooked DOWN at its point: one plane and a lit upper edge. It sits
+  // across from the blade's upper half so in h1 it stays clear of the crest's tail
+  px.part();
+  px.poly(P([[167, -2], [166.5, -6], [165, -10], [162.5, -13], [158.5, -15], [160, -12], [161.5, -9], [162.5, -5.5], [163, -2]]), STEEL, z + 0.05, { n: [0.1, -0.2, 0.97], cast: 2 });
+  { const e = P([[167, -2], [166.5, -6], [165, -10], [162.5, -13], [158.5, -15]]); for (let i = 0; i + 1 < e.length; i++) px.line(e[i][0], e[i][1], e[i + 1][0], e[i + 1][1], STEEL, z + 0.06, { fix: 4 }); }
   // the socket and its langets (dark steel), two rivets
   px.part(); const so = px._pid;
-  px.capsule(...W(144), 4.4, ...W(158), 4.1, STEEL_D, z + 0.08, { limb: false });
-  seam(px, ...W(150, -4), ...W(150, 4), so, [dx, dy]);
-  for (const s of [-2.6, 2.6]) { const a = W(130, s), b = W(144, s); px.line(a[0], a[1], b[0], b[1], STEEL_D, z + 0.03, { fix: 1 }); }
-  rivet(px, ...W(147).map(Math.round), so); rivet(px, ...W(154).map(Math.round), so);
+  px.capsule(...W(128), 4.4, ...W(146), 4.1, STEEL_D, z + 0.08, { limb: false });
+  seam(px, ...W(136, -4), ...W(136, 4), so, [dx, dy]);
+  for (const sd of [-2.6, 2.6]) { const a = W(114, sd), b = W(128, sd); px.line(a[0], a[1], b[0], b[1], STEEL_D, z + 0.03, { fix: 1 }); }
+  rivet(px, ...W(131).map(Math.round), so); rivet(px, ...W(141).map(Math.round), so);
   // the red tassel under the head: it hangs straight down (screen) from beside the socket, 22 long
-  const r0 = W(143, -hb.sb * 0); const t0 = [r0[0] + 4.2, r0[1]];
+  const r0 = W(127); const t0 = [r0[0] + 4.2, r0[1]];
   px.part(); const ts = px._pid;
   px.capsule(t0[0], t0[1], 1.3, t0[0] + 0.5, t0[1] + 5, 1.3, RED, z + 0.1, { limb: false });
   px.ellipse(t0[0] + 0.6, t0[1] + 6.4, 2.7, 2.2, RED, z + 0.11, { cast: 1 });
@@ -191,18 +197,21 @@ const drawHalberd = (px, hb) => {
 const drawLeg = (px, h, k, an, z, b, foot) => {
   px.part(); const id = px._pid;
   px.capsule(h[0], h[1], 9, k[0], k[1], 8, NAVY_D, z, { bias: b, floor: 1, limb: false });
-  px.capsule(k[0], k[1], 7.5, an[0], an[1], 6.5, STEEL_D, z + 0.01, { bias: b, limb: false });
-  px.toneLine(k[0] - 3, k[1] + 9, an[0] - 3, an[1] - 4, 1, id);                         // the shin ridge (toward the sun)
-  seam(px, an[0] - 6, an[1] - 3, an[0] + 6, an[1] - 3, id);
+  // the greave: tapering 7 -> 5.5, a lit ridge down the shin's front (screen left), a strap under the knee and at the ankle
+  px.capsule(k[0], k[1], 7, an[0], an[1], 5.5, STEEL_D, z + 0.01, { bias: b, limb: false });
+  px.toneLine(k[0] - 3.5, k[1] + 7, an[0] - 3, an[1] - 3, 1, id);
+  seam(px, k[0] - 6.5, k[1] + 8, k[0] + 6.5, k[1] + 8, id);
+  seam(px, an[0] - 5.5, an[1] - 3, an[0] + 5.5, an[1] - 3, id);
+  // the knee cop: a small plate on the FRONT of the knee, riveted
   px.part(); const cop = px._pid;
-  px.ellipse(k[0] - 0.5, k[1], 7.5, 6.6, STEEL, z + 0.02, { bias: b, vb: 0.25, cast: 1 });
-  rivet(px, Math.round(k[0] - 2), Math.round(k[1] - 1), cop);
-  // the shoe: plain leather, toes to our left
+  px.ellipse(k[0] - 2.5, k[1], 6.5, 5.5, STEEL, z + 0.02, { bias: b, vb: 0.25, cast: 1 });
+  rivet(px, Math.round(k[0] - 4), Math.round(k[1] - 1), cop);
+  // the shoe: plain leather, low and long (8 tall, ~21 long), the toe to our left, a dark sole line
   const [fx, fy, fk] = foot, F = (x, y) => [fx + x * fk, fy + y];
   px.part(); const sh = px._pid;
-  px.poly([F(5.5, -3), F(1, -5), F(-5, -4.5), F(-12, 0), F(-15.5, 4), F(-16, 7), F(-14, 8), F(5, 8), F(6.5, 5)], LEATHER, z + 0.03, { bias: b, round: 0.75, ny: -0.3 });
-  { const a = F(-14.5, 6.6), c = F(5.5, 6.6); px.toneLine(a[0], a[1], c[0], c[1], -1, sh); }
-  { const a = F(-3, -4), c = F(-1, 4); px.toneLine(a[0], a[1], c[0], c[1], -1, sh); }
+  px.poly([F(4.5, 1), F(0, 0), F(-6, 0.6), F(-12, 3), F(-15.5, 5.4), F(-16, 7), F(-14, 8), F(4.5, 8), F(5.5, 5)], LEATHER, z + 0.03, { bias: b, round: 0.75, ny: -0.3 });
+  { const a = F(-14.5, 6.6), c = F(5, 6.6); px.toneLine(a[0], a[1], c[0], c[1], -1, sh); }
+  { const a = F(-4, 0.6), c = F(-2.5, 5); px.toneLine(a[0], a[1], c[0], c[1], -1, sh); }
 };
 
 const drawPauldron = (px, c, rx, ry, M, z, b, spikes, lipK = 1) => {

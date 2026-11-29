@@ -99,7 +99,7 @@ const drawHead = (px, T) => {
   // the hair framing the face, parted off-centre (toward the near side): the far sweep over the brow and down the
   // far temple, the near sweep down over the ear; each meets the skin along a HAIR_D line
   px.part(); const farH = px._pid;
-  px.poly([[-6, -159], [-12, -158.5], [-18, -155], [-22, -147], [-22.5, -136], [-21.5, -126], [-19.5, -120], [-18.6, -128], [-19.4, -138], [-18.6, -145], [-14, -150], [-7, -151.5]], HAIR, 5.4, { round: 0.7, ny: -0.2, cast: 2 });
+  px.poly([[-6, -159], [-12, -158.5], [-18, -155], [-22, -147], [-22.3, -136], [-21.2, -127], [-19.5, -121], [-18.6, -128], [-19.4, -138], [-18.6, -145], [-14, -150], [-7, -151.5]], HAIR, 5.4, { round: 0.7, ny: -0.2, cast: 2 });
   px.poly([[-22.5, -137], [-21.5, -126], [-19.5, -120], [-18.6, -128], [-19.4, -136]], HAIR_D, 5.405, { round: 0.6 });
   // strands: a few long tone lines from the parting, never per-hair noise
   const strand = (pts) => { for (let i = 0; i + 1 < pts.length; i++) px.toneLine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], -2); };
@@ -114,8 +114,8 @@ const drawHead = (px, T) => {
   px.line(-6, -158, -6.5, -152, HAIR_D, 5.43, { fix: 1 });     // the parting, a few px left of centre
   // the long lock in front of the far shoulder (lit), to about y -104
   px.part(); const lock = px._pid;
-  px.limb([[-21.2, -131], [-22, -120], [-21, -111], [-19, -104]], [3, 3.4, 3, 1.4], HAIR, 5.5, { round: 0.85 });
-  px.toneLine(-21, -127, -20.5, -108, -1, lock);
+  px.limb([[-20.2, -129], [-20.6, -119], [-19.8, -110], [-18.2, -104]], [2.6, 3, 2.7, 1.3], HAIR, 5.5, { round: 0.85 });
+  px.toneLine(-20, -125, -19.5, -108, -1, lock);
 };
 
 // ---- the staff: grounded, straight, the crystal in the silver claw ------------------------------------
