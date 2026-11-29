@@ -22,7 +22,7 @@ import { IRON_ART } from "./scenery-iron.js";
 import { paintShore, drawShoreLive, coastTones, coastPixel } from "./coast.js";
 import { paintRoad, drawRoadMarks } from "./road.js";
 import { bakeWater } from "./water.js";
-import { ovhOn, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
+import { ovhOn, ovhFlags, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
 ovhDefaults({ bakeWater });
 import { HOLLOW_ART } from "./scenery-hollow.js";
 import { RIME_ART } from "./scenery-rime.js";
@@ -1412,7 +1412,7 @@ function paintTurf(ctx) {
   // edge wood isn't green turns it off with wood.hem: false) — staggered in
   // and out, in ones, pairs and trios, with gaps, never three ferns in a row
   // (the overhaul: off once its wood builder sets OVH.flags.hem false; overhaul/index.js)
-  if (FOREST && REALM.wood?.hem !== false && !(ovhOn() && !OVH.flags.hem)) {
+  if (FOREST && REALM.wood?.hem !== false && !(ovhOn() && !ovhFlags().hem)) {
     const edgeLeft = FOREST.edge === "left", span = edgeLeft ? H : W;
     const leaf = rich(mix(R.GRASS_DK, "#3f7a40", 0.5), 1.22), fern = rich(mix(R.GRASS_DK, "#3f8a3c", 0.35), 1.15);
     const at = (u, out) => (edgeLeft ? [forestDepthAt(0, u) + out, u] : [u, forestDepthAt(u, 0) + out]);

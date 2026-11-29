@@ -40,6 +40,11 @@ import { bridgeLift } from "../../data/terrain.js";
 // built and checked before its realm data opts in); `?ovh=0` turns it off (a BEFORE shot of an opted-in board)
 const LAB = typeof location !== "undefined" ? (/[?&]ovh=1/.test(location.search) ? 1 : /[?&]ovh=0/.test(location.search) ? -1 : 0) : 0;
 export const ovhOn = () => (LAB ? LAB > 0 : !!REALM && REALM.look === "overhaul");
+// WHICH overhaul (2026-11-29, the Iron Marches): a realm's `ovhSet` names the painters that fill its slots
+// ("greenwood" when unset, so every Greenwood board is unchanged; "iron" for the Iron Marches' boards, whose modules
+// live in overhaul/iron/ and register with register(name, impl, "iron")). Labs: `?ovhset=iron` forces a set.
+const LAB_SET = typeof location !== "undefined" ? (location.search.match(/[?&]ovhset=([a-z]+)/) || [])[1] : undefined;
+export const ovhSet = () => LAB_SET || (REALM && REALM.ovhSet) || "greenwood";
 // the overhaul realm's season ("summer" for Millrace); only overhaul modules read it
 export const ovhSeason = () => (REALM && REALM.season) || "summer";
 
@@ -125,17 +130,23 @@ const DEFAULTS = {
   key: () => "",
 };
 
-// what the builders registered (wins over DEFAULTS)
-const IMPL = {};
+// what the builders registered, per set (wins over DEFAULTS)
+const IMPL = { greenwood: {}, iron: {} };
+const FLAG_DEFAULTS = () => ({ hem: true, butterflies: true, bridgeCast: true });
 
-// the slot table: stable wrappers, safe to capture at import time
-export const OVH = { flags: { hem: true, butterflies: true, bridgeCast: true } };
-for (const name of Object.keys(DEFAULTS)) OVH[name] = (...a) => (IMPL[name] || DEFAULTS[name])(...a);
+// the slot table: stable wrappers, safe to capture at import time. `OVH.flags` is the GREENWOOD set's flags (its
+// modules set them at load); seams read the loaded set's flags through ovhFlags().
+export const OVH = { flags: FLAG_DEFAULTS() };
+const FLAGS = { greenwood: OVH.flags, iron: FLAG_DEFAULTS() };
+export const ovhFlags = (set = ovhSet()) => FLAGS[set] || OVH.flags;
+for (const name of Object.keys(DEFAULTS)) OVH[name] = (...a) => ((IMPL[ovhSet()] || {})[name] || DEFAULTS[name])(...a);
 
-// a builder fills a slot (the last registration wins; impl null puts the default back)
-export function register(name, impl) {
+// a builder fills a slot (the last registration wins; impl null puts the default back). `set` names whose painters
+// these are (default "greenwood": the Greenwood modules call it with two arguments).
+export function register(name, impl, set = "greenwood") {
   if (!(name in DEFAULTS)) throw new Error(`overhaul: no slot "${name}"`);
-  if (impl == null) delete IMPL[name]; else IMPL[name] = impl;
+  const t = IMPL[set] || (IMPL[set] = {});
+  if (impl == null) delete t[name]; else t[name] = impl;
 }
 // the shared files hand in today's functions (see CYCLES above)
 export function setDefaults(fns) {
@@ -145,4 +156,4 @@ export function setDefaults(fns) {
   }
 }
 // for labs: which slots a builder has filled
-export const registered = () => Object.keys(IMPL);
+export const registered = (set = ovhSet()) => Object.keys(IMPL[set] || {});
