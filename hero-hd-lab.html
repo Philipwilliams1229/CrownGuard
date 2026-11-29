@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Hero portraits at 3x: lab</title>
+<style>
+  body { background: #181b22; color: #d8d4c8; font: 14px/1.4 system-ui, sans-serif; margin: 16px; }
+  canvas { image-rendering: pixelated; display: block; margin: 8px 0 22px; }
+  h2 { font-size: 15px; margin: 18px 0 2px; color: #f0c860; } p { margin: 0 0 6px; max-width: 900px; }
+</style>
+<h1 style="font-size:18px">Hero portraits at 3x: Sir Aldric (pilot)</h1>
+<p>Each take at 1x and 3x, on a plain dark ground and on the title vista's meadow. The sheet at the foot sets the board figure (blown up 3x) beside each take. <code>?hero=aldric</code>; canvases have ids <code>take-&lt;id&gt;</code> and <code>sheet</code>; <code>window.__ready</code> turns true when all are painted.</p>
+<div id="out"></div>
+<script type="module">
+// plain paths only: a cache-busting query would give a module its own copy of pix.js (an empty material table)
+import { Pix } from "/src/render/pix/pix.js";
+import { frameAt } from "/src/render/pix/rig.js";
+import { titleVistaAsync } from "/src/ui/titleArt.js";
+import { SUN } from "/src/render/pix/hero-hd/kit.js";
+const HEROES = {
+  aldric: { mod: () => import("/src/render/pix/hero-hd/aldric.js"), board: () => import("/src/render/pix/fig-knight.js"), name: "Sir Aldric" },
+};
+const key = new URLSearchParams(location.search).get("hero") || "aldric", HERO = HEROES[key];
+const A = await HERO.mod(), fig = await HERO.board();
+const out = document.getElementById("out"), DARK = "#22262f", Z = 3;
+const mk = (w, h, id) => { const c = document.createElement("canvas"); c.width = w; c.height = h; if (id) c.id = id; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; return [c, g]; };
+const label = (g, t, x, y, col = "#d8d4c8") => { g.fillStyle = col; g.font = "11px system-ui, sans-serif"; g.fillText(t, x, y); };
+const shadow = (g, x, y, w, k = 1) => { g.fillStyle = "rgba(20,14,24,0.32)"; g.beginPath(); g.ellipse(x, y, w * k, 5 * k, 0, 0, 7); g.fill(); };
+// the board figure's idle, first frame, lit by the same sun
+const boardCv = (() => {
+  const B = fig.BOX, px = new Pix(B.w, B.h, B.ox, B.oy);
+  fig.draw(px, frameAt(fig.CLIPS.idle, 0, fig.BONES), {});
+  const img = px.resolve({ sun: SUN }), [c, g] = mk(B.w, B.h);
+  g.putImageData(new ImageData(img.data, img.w, img.h), 0, 0);
+  return c;
+})();
+const vista = await new Promise((res) => titleVistaAsync(res));
+const takes = A.TAKES.map((t) => ({ t, cv: A.canvas(t.id) }));
+const BX = A.BOX;
+for (const { t, cv } of takes) {
+  const h2 = document.createElement("h2"); h2.textContent = `${HERO.name}: ${t.name}`; out.append(h2);
+  const p = document.createElement("p"); p.textContent = t.note; out.append(p);
+  const W1 = BX.w, H1 = BX.h, pad = 12, W = pad * 5 + W1 * 2 + W1 * Z * 2, Hh = pad * 2 + H1 * Z + 14;
+  const [c, g] = mk(W, Hh, "take-" + t.id);
+  g.fillStyle = "#14161c"; g.fillRect(0, 0, W, Hh);
+  let x = pad; const y0 = pad + 14;
+  // dark ground: 1x, 3x
+  label(g, "dark ground, 1x", x, 12); g.fillStyle = DARK; g.fillRect(x, y0, W1, H1); shadow(g, x + BX.ox, y0 + BX.oy, 26); g.drawImage(cv, x, y0); x += W1 + pad;
+  label(g, "dark ground, 3x", x, 12); g.fillStyle = DARK; g.fillRect(x, y0, W1 * Z, H1 * Z); shadow(g, x + BX.ox * Z, y0 + BX.oy * Z, 26, Z); g.drawImage(cv, x, y0, W1 * Z, H1 * Z); x += W1 * Z + pad;
+  // the title vista's meadow: a piece of the painted scene, the hero standing on it
+  const [m, mg] = mk(W1, H1);
+  const sx = Math.min(vista.width - W1, Math.round(vista.width * 0.2)), sy = vista.height - H1;
+  mg.drawImage(vista, sx, sy, W1, H1, 0, 0, W1, H1); shadow(mg, BX.ox, BX.oy, 26); mg.drawImage(cv, 0, 0);
+  label(g, "title vista, 1x", x, 12); g.drawImage(m, x, y0); x += W1 + pad;
+  label(g, "title vista, 3x", x, 12); g.drawImage(m, x, y0, W1 * Z, H1 * Z);
+  out.append(c);
+}
+// the sheet: the board figure blown up 3x | each take (1 art px = 1 px here, shown 2x on the page)
+{
+  const cw = 184, top = 26, Hs = BX.h + top + 30, W = cw * (takes.length + 1) + 20;
+  const [c, g] = mk(W * 2, Hs * 2, "sheet"); g.scale(2, 2);
+  g.fillStyle = DARK; g.fillRect(0, 0, W, Hs);
+  const base = top + BX.oy;
+  label(g, "On the board today (3x)", 8, 14, "#f0c860");
+  shadow(g, 10 + cw / 2, base, 26); g.drawImage(boardCv, 10 + cw / 2 - fig.BOX.ox * 3, base - fig.BOX.oy * 3, fig.BOX.w * 3, fig.BOX.h * 3);
+  g.fillStyle = "#3a3f4c"; g.fillRect(cw + 8, 8, 1, Hs - 16);
+  takes.forEach(({ t, cv }, i) => {
+    const x = cw * (i + 1) + 20 + cw / 2;
+    label(g, `New ${"ABC"[i]}: ${t.name}`, cw * (i + 1) + 34, 14, "#f0c860");
+    shadow(g, x, base, 26); g.drawImage(cv, Math.round(x - BX.ox + (i === 2 ? 14 : i === 1 ? 6 : 0)), base - BX.oy);
+  });
+  const h2 = document.createElement("h2"); h2.textContent = "Before and after"; out.append(h2); out.append(c);
+}
+window.__ready = true;
+</script>
