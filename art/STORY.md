@@ -223,7 +223,11 @@ keep both in step when the owner decides something.
 
 - **The names** (parked 2026-11-29, owner: "Kingsworn I feel is close ... we are very close to a good
   title. Let's park it for now"): the old king, the realm, the capital, the guard's order, the game.
-  Ideas so far: title KINGSWORN (closest; no game of that name found), The Empty Crown / Crown of None,
+  **Top of the list: HONOR GUARD** (owner, 2026-11-29: "I think Honor Guard might be it"; the US
+  spelling; the guard that stands at a king's funeral: they failed to guard him alive and spend the
+  campaign honouring him; web search found only Star Trek: Klingon Honor Guard, 1998, and a place in
+  Blowout; a common phrase, so hard to trademark; no App Store or trademark check yet). Then KINGSWORN
+  (no game of that name found), The Empty Crown / Crown of None,
   Realm Reforged; ruled out as titles: Sworn (Team17's 2025 Arthurian game), Fealty (2024 Steam 4X),
   King's Guard / Kingsguard (a 2025 medieval tower defense on Steam, King's Guard TD, Kingdom Guard TD on
   mobile, Game of Thrones), Oathsworn, Crownfall, Oathkeepers. "The King's Guard" could still name the
