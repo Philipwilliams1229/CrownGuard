@@ -99,7 +99,7 @@ const drawHead = (px, T) => {
   px.poly([[2, -159], [-9, -158.5], [-17, -155], [-21.5, -147], [-22, -136], [-20.5, -126], [-17.5, -121], [-16.5, -129], [-16, -138], [-14, -145], [-8, -149.5], [1, -151]], HAIR, 5.4, { round: 0.7, ny: -0.2, cast: 2 });
   px.poly([[-22, -137], [-20.5, -126], [-17.5, -121], [-16.5, -129], [-16.3, -135], [-19, -138]], HAIR_D, 5.405, { round: 0.6 });
   // strands: a few long HAIR_D lines from the parting, never per-hair noise
-  const strand = (pts, z) => { for (let i = 0; i + 1 < pts.length; i++) px.line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], HAIR_D, z, { fix: 2, noLine: true }); };
+  const strand = (pts) => { for (let i = 0; i + 1 < pts.length; i++) px.toneLine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], -2); };
   strand([[-1, -157], [-9, -154], [-15, -147], [-17, -140]], 5.41); strand([[-8, -158], [-16, -153], [-20, -144], [-20.5, -137]], 5.41);
   for (const [a, b] of [[[-16.5, -129], [-16, -138]], [[-16, -138], [-14, -145]], [[-14, -145], [-8, -149.5]], [[-8, -149.5], [1, -151]]]) px.line(a[0], a[1], b[0], b[1], HAIR_D, 5.42, { fix: 1 });
   px.part(); const nearH = px._pid;
@@ -154,10 +154,10 @@ const drawBook = (px, b) => {
   for (const [x, y, dx, dy] of [[-11, -14, 1, 1], [11, -14, -1, 1], [-11, 14, 1, -1], [11, 14, -1, -1]]) {
     px.part();
     const a = S(x, y), p = S(x + dx * 4.5, y), q = S(x, y + dy * 4.5);
-    px.poly([a, p, S(x + dx * 2, y + dy * 2), q], SILVER, z + 0.02, { cast: 0 });
+    px.poly([a, p, S(x + dx * 2, y + dy * 2), q], SILVER, z + 0.02, { cast: 0, bias: -1 });
   }
   // the clasp: a silver strap over the fore-edge, a plain lozenge on the cover
-  px.part(); px.poly([S(8, -2.5), S(14.8, -2.5), S(14.8, 2.5), S(8, 2.5)], SILVER, z + 0.03, { round: 0.6 });
+  px.part(); px.poly([S(8, -2.5), S(14.8, -2.5), S(14.8, 2.5), S(8, 2.5)], SILVER, z + 0.03, { round: 0.6, bias: -1 });
   px.part(); px.poly([S(5, 0), S(7.5, -2.8), S(10, 0), S(7.5, 2.8)], SILVER, z + 0.04, { cast: 1 });
   return S;
 };
