@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+  Builder S's lab (art/briefs/overhaul-build-ironford.md): the Iron storm look (src/render/overhaul/iron/storm.js)
+  drawn over REAL Ironford frames (the engine + draw(), weather storm:1), before the lead wires the seams.
+  Two panels a frame, both at board resolution (1680 x 1120), saved to .shots/ovib_s_<tag>_<panel>_<f>.png:
+    ground  the board with no foes: today's frame (puddles out, no wet film) + stormWetRoad + the puddle strike lit
+            (stormGround) + the bolts (stormBoltSprite / stormStrikeFoot) + stormFlash
+    actors  today's frame with its foes + the paralyze on the stunned (stunSparks) + the struck wizard (stormHallShock)
+            + the bolts and flash
+  The loop runs at 12 a second; the strokes fall at frame 3 (as the concept's). Everything mine is drawn OVER the
+  frame here (the seams will put the ground pieces under the bodies).
+    /ovib-s-lab.html?tag=a&frames=2,5,9,14&sun=noon&secs=40
+-->
+<html>
+  <head><meta charset="utf-8" /><title>ovib-s</title>
+  <style>body { background: #20242c; color: #e8e0c8; font-family: monospace; padding: 12px; white-space: pre; }</style></head>
+  <body>
+    <div id="status">running…</div>
+    <script type="module">
+      import { selectRealm, REALM } from "/src/data/maps.js";
+      import { selectFaction } from "/src/data/factions.js";
+      import { setWaveWindow } from "/src/data/waves.js";
+      import { TOTAL_LEN, posAt, angleAt } from "/src/engine/path.js";
+      import { updateGame } from "/src/engine/update.js";
+      import { placeTower, upgradeTower, buildableAt, startWave } from "/src/engine/actions.js";
+      import { draw } from "/src/render/draw.js";
+      import { setLevelWeather } from "/src/engine/weather.js";
+      import { setDay } from "/src/data/sun.js";
+      import { puddles, puddleW } from "/src/engine/puddles.js";
+      import { hallPix } from "/src/render/pix/halls.js";
+      import * as wizardHall from "/src/render/pix/hall-wizard.js";
+      const loaded = (p) => performance.getEntriesByType("resource").map((e) => e.name).find((n) => n.includes(p + "?")) || p;
+      const S = await import(loaded("/src/render/overhaul/iron/storm.js"));
+      const q = new URLSearchParams(location.search), TAG = q.get("tag") || "a", DT = 1 / 60;
+      const out = [], status = (s) => { out.push(s); document.getElementById("status").textContent = out.join("\n"); };
+      setDay(q.get("sun") || "noon");
+      selectRealm(q.get("realm") || "ironford");
+      selectFaction("iron");
+      setWaveWindow(null);
+      setLevelWeather({ kind: "storm", strength: Number(q.get("str") || 1) });
+      const g = {
+        run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: 9999, wave: 5, phase: "build",
+        towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false,
+        selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null, grounds: [],
+        cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0,
+      };
+      const build = (kd, at, lv) => {
+        for (let tries = 0; tries < 40; tries++) {
+          const d0 = ((at + (tries % 2 ? 1 : -1) * Math.ceil(tries / 2) * 0.01) % 1) * TOTAL_LEN, [rx, ry] = posAt(d0), a = angleAt(d0);
+          for (let r = 40; r < 160; r += 3) for (const s of [1, -1]) {
+            const x = rx + Math.cos(a + Math.PI / 2) * r * s, y = ry + Math.sin(a + Math.PI / 2) * r * s;
+            if (!buildableAt(g, x, y, kd)) continue;
+            placeTower(g, kd, x, y); const t = g.towers[g.towers.length - 1];
+            for (let l = 1; l < lv; l++) upgradeTower(g, t);
+            t.readyAt = 0; t.raised = null; return t;
+          }
+        }
+        return null;
+      };
+      const wiz = build("wizard", 0.45, 3); build("archer", 0.25, 2); build("knight", 0.6, 2);
+      for (let i = 0; i < 30; i++) updateGame(g, DT);
+      startWave(g);
+      const SECS = Number(q.get("secs") || 14);
+      for (let el = 0; el < SECS; el += DT) { updateGame(g, DT); g.lives = 9999; if (g.phase !== "combat") startWave(g); }
+      g.shake = 0; g.effects = []; g.projectiles = [];
+      const w = g.weather; w.wet = 0; w.pud = 1; w.k = Math.max(w.k, 0.8);     // puddles full, today's wet film off (mine is laid instead)
+      // the strikes: a puddle with foes near it, an open stretch of road with foes, the wizard's spire
+      const foes = g.enemies.filter((e) => !e.flying && !e.dead);
+      const pools = puddles().map((p) => ({ p, wu: puddleW(p, 1) })).filter((o) => o.wu >= 10 && !o.p.edge);
+      let best = null, bn = -1;
+      for (const o of pools) { const n = foes.filter((e) => Math.hypot(e.x - o.p.x, e.y - o.p.y) < 45).length; if (n > bn) { bn = n; best = o; } }
+      const pool = best ? { x: best.p.x, y: best.p.y, wu: best.wu, i: best.p.i } : null;
+      let open = null, on = -1;
+      for (const e of foes) { if (pool && Math.hypot(e.x - pool.x, e.y - pool.y) < 120) continue; const n = foes.filter((o) => Math.hypot(o.x - e.x, o.y - e.y) < 45).length; if (n > on) { on = n; open = e; } }
+      const strikes = [pool && { x: pool.x, y: pool.y, r: 45, pool }, open && { x: open.x, y: open.y + 4, r: 45 }, wiz && { x: wiz.x, y: wiz.y - 30, r: 45, hall: wiz }].filter(Boolean);
+      const stunned = foes.filter((e) => strikes.some((s) => !s.hall && Math.hypot(e.x - s.x, e.y - s.y) < 45)).slice(0, 8);
+      status(`realm ${REALM.id}  foes ${foes.length}  pool ${JSON.stringify(pool)}  open ${open ? Math.round(open.x) + "," + Math.round(open.y) : "-"}  wizard ${wiz ? Math.round(wiz.x) + "," + Math.round(wiz.y) : "-"}  stunned ${stunned.length}`);
+      // the frame enemies.js draws for each stunned foe: set by a slowed draw (its _rf), the slow then cleared
+      const tms = g.time * 1000;
+      for (const e of stunned) { e._sv = [e.slowUntil, e.slowPct]; e.slowUntil = tms + 1e6; e.slowPct = 0.3; }
+      const cv = document.createElement("canvas"); cv.width = 1680; cv.height = 1120;
+      draw(g, cv, { current: null });
+      for (const e of stunned) { [e.slowUntil, e.slowPct] = e._sv; }
+      const H = wiz ? hallPix("wizard", wizardHall, { level: wiz.level, branch: wiz.branch, rank4: wiz.rank4 }, wiz.id % 3) : null;
+      if (H) S.stormNoteHall(H, wiz.x, wiz.y, 1);
+      const save = (name) => fetch(`/__shot?name=${name}`, { method: "POST", body: cv.toDataURL("image/png").slice(22) });
+      const AT = 3, t0 = g.time;
+      const overlay = (ctx, f, panel) => {
+        ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.imageSmoothingEnabled = false;
+        const time = t0 + f / 12, age = (f - AT) * 1000 / 12;
+        g.time = time;
+        // the wxbolt effects as the engine leaves them (420 ms life)
+        g.effects = age >= 0 && age < 420 ? strikes.map((s) => ({ type: "wxbolt", x: s.x, y: s.y, r: s.r, ttl: 420 - age, life: 420, pool: s.pool || null, flood: null })) : [];
+        if (panel === "ground") { S.stormWetRoad(ctx, g, 1); S.stormGround(ctx, g); }
+        else {
+          if (f > AT) for (const e of stunned) S.stunSparks(ctx, e, time, e.y + e.size * 0.55);
+          if (f > AT && wiz) { wiz.shockLeft = 3000 - age; wiz.shockMax = 3000; S.stormHallShock(ctx, g, wiz); }
+        }
+        let flash = 0;
+        for (const s of strikes) {
+          if (age < 0 || age >= 420) continue;
+          const hot = age < 50, a = hot || age < 120 ? 1 : age < 170 ? 0.3 : age < 240 ? 1 : Math.round(4 * (1 - (age - 240) / 180)) / 4;
+          flash = Math.max(flash, hot ? 0.5 : age >= 170 && age < 240 ? 0.14 : 0);
+          const seed = (Math.round(s.x) * 13 + Math.round(s.y) * 7) | 0, sp = S.stormBoltSprite(s.x, s.y, seed, hot);
+          if (a > 0) { ctx.globalAlpha = a; ctx.drawImage(sp.cv, sp.x, sp.y, sp.cv.width / 2, sp.cv.height / 2); ctx.globalAlpha = 1; }
+          S.stormStrikeFoot(ctx, s, age);
+        }
+        S.stormFlash(ctx, flash);
+      };
+      const FR = (q.get("frames") || "2,5,9,14").split(",").map(Number);
+      const keepFoes = g.enemies;
+      // warm the bakes (budget: a few a frame) so the saved frames show the settled picture
+      for (const panel of ["ground", "actors"]) for (let k = 0; k < 6; k++) for (const f of FR) { g.enemies = panel === "ground" ? [] : keepFoes; draw(g, cv, { current: null }); overlay(cv.getContext("2d"), f, panel); }
+      const T0 = performance.now();
+      for (const panel of ["ground", "actors"]) for (const f of FR) {
+        g.enemies = panel === "ground" ? [] : keepFoes; g.time = t0; g.effects = [];
+        draw(g, cv, { current: null });
+        overlay(cv.getContext("2d"), f, panel);
+        await save(`ovib_s_${TAG}_${panel}_${f}`);
+      }
+      status(`saved .shots/ovib_s_${TAG}_{ground,actors}_{${FR.join(",")}}.png  (${(performance.now() - T0).toFixed(0)} ms)`);
+      status(`stats ${JSON.stringify(S.stormStats())}`);
+      document.title = "DONE";
+    </script>
+  </body>
+</html>

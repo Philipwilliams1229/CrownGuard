@@ -20,7 +20,6 @@ import { DECOR, PONDS, COAST, FOREST, forestDepthAt, inRiver, inSea, onSand } fr
 import { REALM } from "../../../data/maps.js";
 import { PATH_HALF, W, H, WALL_W } from "../../../data/constants.js";
 import { PTS, nearestOnPath } from "../../../engine/path.js";
-import { buildableAt } from "../../../engine/actions.js";
 import { DAY, onDay } from "../../../data/sun.js";
 import { releaseDeep, release } from "../../release.js";
 
@@ -105,8 +104,12 @@ export function planOf(d) {
 export const ownsTree = (d) => { if (!OWNED.has(d.t) && !(CLAIM_HEATHER && d.t === "irheather")) return false; return true; };
 
 // the moor's groves (the concept's M layout), seeded by the board: larch + spruce groves, aspen, rowan, orange oaks, leaning pines, a thorn
+// the engine's own buildableAt, loaded late (actions.js <-> update.js is an import cycle: a static import here breaks the page)
+let BUILD = null;
+if (typeof window !== "undefined") import("../../../engine/actions.js").then((m) => { BUILD = m.buildableAt; EXTRAS = null; ALL = null; });
 function extras() {
   reset();
+  if (!BUILD) return [];
   if (EXTRAS) return EXTRAS;
   const NOHALLS = { towers: [], enemies: [], bands: [] };
   const out = [], taken = [], R = rng((REALM.seed | 0) ^ 0x7ee5 || 77);
@@ -114,7 +117,7 @@ function extras() {
   const okSpot = (x, y, rad) => x > 40 && x < W - WALL_W - 30 && y > 40 && y < H - 30 && (!PTS.length || nearestOnPath(x, y).d >= PATH_HALF + rad)
     && !inRiver(x, y, 14) && !PONDS.some((q) => ((x - q.x) / (q.w / 2 + 14)) ** 2 + ((y - q.y) / (q.h / 2 + 14)) ** 2 < 1)
     && forestDepthAt(x, y) < -12 && !onBeach(x, y) && others.every((d) => Math.hypot(d.x - x, d.y - y) > 30)
-    && !buildableAt(NOHALLS, x, y, "bladewheel");           // a tree stands only where no hall can (the smallest footing)
+    && !BUILD(NOHALLS, x, y, "bladewheel");           // a tree stands only where no hall can (the smallest footing)
   const spot = (sep, rad) => { for (let n = 0; n < 600; n++) { const x = 90 + R() * 560, y = 60 + R() * 440; if (okSpot(x, y, rad) && taken.every(([a, b]) => Math.hypot(a - x, b - y) > sep)) { taken.push([x, y]); return [x, y]; } } return null; };
   const add = (sp, x, y, k, slot, o) => { if (!okSpot(x, y, 12)) return; const p = mk(sp, x, y, k, slot, o, { extra: true, lone: true }); shrink(p); out.push(p); };
   const grove = (p, n, f) => { for (let j = 0; j < n; j++) { const a = j * 2.4 + p[0], dr = 8 + (j % 3) * 8; f(p[0] + Math.cos(a) * dr * 1.4, p[1] + Math.sin(a) * dr, j); } };
@@ -326,7 +329,7 @@ export function treeGroundMarks(ctx) {
   }
   ctx.restore();
 }
-export const treeKey = () => "ibt1";
+export const treeKey = () => (BUILD ? "ibt2" : "ibt1");
 
 // the wood's hem (today's bushes and litter at the treeline) and the butterflies do not belong in the Iron autumn
 ovhFlags("iron").hem = false;

@@ -104,6 +104,15 @@ export function boulder(Fd, img, X, Y, rx, ry, seed) {
 // static dressing along a gorge: pale granite blocks tumbled above the lip and standing at the waterline
 export function dress(Fd, img) {
   for (const B of Fd.bodies) {
+    if (B.type === "lake") {   // the gorge pool: a turf lip all round, granite blocks heaped along its far (north) shore and a few standing in it
+      const P = B.pond, rx = P.w / 2, ry = P.h / 2;
+      for (let n = 0, a = Math.PI * 1.05; a < Math.PI * 1.98; n++, a += 0.34 + hs(n, 3, 31) * 0.18) {
+        const r = 0.93 + hs(n, 4, 32) * 0.1, bx = (P.x + Math.cos(a) * rx * r) * 2, by = (P.y + Math.sin(a) * ry * r - 1) * 2;
+        boulder(Fd, img, bx, by, 3 + Math.floor(hs(n, 5, 33) * 3), 2 + Math.floor(hs(n, 6, 34) * 2), 500 + n);
+      }
+      for (const [dx, dy, r] of [[-0.45, 0.1, 2], [0.5, -0.25, 3]]) boulder(Fd, img, (P.x + dx * rx) * 2, (P.y + dy * ry) * 2, r, 2, 520 + r);
+      continue;
+    }
     if (B.type !== "river") continue;
     const o = {};
     for (let s = 14; s < B.total; s += 46) {

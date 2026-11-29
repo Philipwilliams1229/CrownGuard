@@ -17,11 +17,11 @@ export const waterDist = fieldDist;
 export const openWater = fieldOpen;
 export const STATS = { bakeMs: 0, px: 0 };
 
-// the gorge's plans: every river one granite face (cut); the pond's reeds become more granite
+// the gorge's plans: every river one granite face (cut); the pond is a lip all round with granite heaped on its far shore (dress)
 const planBodies = () => {
   for (const B of bodies()) {
     if (B.type === "river") { B.plan = { def: "cut", flow: 1, faceMax: GORGE.faceMax, sq: 0.75, zones: [] }; }
-    else if (B.type === "lake" && !B.ironed) { B.ironed = true; B.kind = (x, y, nx, ny) => (ny < -0.05 ? "cut" : "lip"); }
+    else if (B.type === "lake" && !B.ironed) { B.ironed = true; B.kind = () => "lip"; }
   }
 };
 // HFACE is the Greenwood's shared table: ours only while an Iron bake runs
