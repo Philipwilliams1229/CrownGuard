@@ -400,7 +400,9 @@ const edgeRing = (mask, b, cut = 0) => {
     const cnt = []; for (let y = y0; y <= y1; y++) { let n = 0; for (let x = x0; x <= x1; x++) if (mask[y * PW + x]) n++; cnt.push(n); }
     const mx = Math.max(...cnt); while (yEnd > y0 && cnt[yEnd - y0] < mx * 0.45) yEnd--;
   }
-  const big = Math.max(...sizes) * 0.4, keep = (x, y) => y <= yEnd && sizes[comp[(y - y0) * bw + (x - x0)]] >= big;
+  let yTop = y0;   // a health bar or pips above the head: skip down past the last empty row in the box's top 40%
+  for (let y = y0; y <= y0 + (y1 - y0) * 0.4; y++) { let n = 0; for (let x = x0; x <= x1; x++) if (mask[y * PW + x]) n++; if (!n) yTop = y + 1; }
+  const big = Math.max(...sizes) * 0.4, keep = (x, y) => y >= yTop && y <= yEnd && sizes[comp[(y - y0) * bw + (x - x0)]] >= big;
   // the OUTER outline only (no door holes, no window gaps): the first and last solid pixel of every row and column
   const on = new Set();
   for (let y = y0; y <= y1; y++) { let a = -1, z = -1; for (let x = x0; x <= x1; x++) if (mask[y * PW + x] && keep(x, y)) { if (a < 0) a = x; z = x; } if (a >= 0) { on.add(y * PW + a); on.add(y * PW + z); } }
@@ -423,15 +425,20 @@ const atAngle = (E, th) => { let lo = 0, hi = E.length - 1; while (lo < hi) { co
 // the paralyze crackle: n small hooked sparks, each a lowercase c 4-7 px across that leaves the silhouette and curls back
 // onto it (its gap faces the body), living 1-2 frames and popping up elsewhere; spread round the whole outline by sectors.
 // Drawn as pixels: an amber edge on the outside of the curl, the lemon line, a pale core pixel at the curl's crown.
-const AMBER = "#a0700a";
+const AMBER = "#a0700a", AMBER_DEEP = "#5e3e04";
 const shockArcs = (c, mask, b, n, f, id, cut = 0) => {
   const E = edgeRing(mask, b, cut); if (E.length < 8) return;
-  const spin = h2(id, 7, 337);
+  const spin = h2(id, 7, 337), used = [];
   for (let k = 0; k < n; k++) {
     const life = h2(k, id, 330) < 0.45 ? 1 : 2, ph = Math.floor(h2(k, id, 331) * life), ep = Math.floor((f + ph) / life);
     if (h2(ep, k + id * 7, 332) < 0.12) continue;                       // now and then a slot is dark for a beat
-    const u = (k + 0.1 + h2(ep, k + id, 333) * 0.8) / n + spin + ep * 0.137;
-    const A = atAngle(E, (((u % 1) + 1) % 1) * Math.PI * 2 - Math.PI);
+    let A = null;
+    for (let tr = 0; tr < 4 && !A; tr++) {                               // never two sparks in one knot: try the next spot round
+      const u = (k + 0.1 + h2(ep, k + id, 333) * 0.8 + tr * 0.37) / n + spin + ep * 0.137;
+      const Q = atAngle(E, (((u % 1) + 1) % 1) * Math.PI * 2 - Math.PI);
+      if (!used.some((p) => Math.hypot(p[0] - Q[0], p[1] - Q[1]) < 8)) A = Q;
+    }
+    if (!A) continue; used.push(A);
     const [ax, ay] = A;
     const r = 2 + h2(ep, k, 335) * 1.5;                                 // 4-7 px across
     const tilt = (h2(ep, k, 336) - 0.5) * 1.1, ct = Math.cos(tilt), sn = Math.sin(tilt);
@@ -449,7 +456,9 @@ const shockArcs = (c, mask, b, n, f, id, cut = 0) => {
     }
     for (const [X, Yy, ang] of px) {                                    // amber edge, outside the curl, never over the line
       const ex = X + Math.round(Math.cos(ang)), ey = Yy + Math.round(Math.sin(ang));
-      if (!seen.has(ex * 4096 + ey)) dot(c, ex, ey, AMBER, 0.95, 1);
+      if (seen.has(ex * 4096 + ey)) continue;
+      const q = c.getImageData(ex, ey, 1, 1).data, lit = (q[0] * 0.3 + q[1] * 0.55 + q[2] * 0.15) / 255;
+      dot(c, ex, ey, lit > 0.5 ? AMBER_DEEP : AMBER, 0.95, 1);   // over a lit puddle the edge goes deeper, so the c keeps its line
     }
     for (const [X, Yy] of px) dot(c, X, Yy, Y[2], 1, 1);
     let best = 0, bd = 9;                                                // the crown: the pixel furthest out along the normal

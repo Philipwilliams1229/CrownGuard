@@ -135,10 +135,10 @@ const block = (px, xl, xr, y0, h, d, fam, mt, topM, z, R, o = {}) => {
       if (u < eW && x >= 2) px.tone(X0 + x, y, 1);
       if (u >= 0.8) px.tone(X0 + x, y, -1);
     }
-    // where the top tucks under the loaf behind it, that loaf's shadow: 2 px along the seam (none where the top meets the sky)
+    // where the top tucks under the loaf behind it, that loaf's shadow: 2 px along the seam (-2 over -1) (none where the top meets the sky)
     const { w: PW, m: PM, pid: PP } = px, seam = [];
     for (let j = 1; j < px.h; j++) for (let i = 0; i < PW; i++) { const k = j * PW + i, q = k - PW; if (PP[k] === topPid && PM[k] >= 0 && PM[q] >= 0 && PP[q] !== topPid) seam.push(k); }
-    for (const k of seam) for (const kk of [k, k + PW]) if (kk < PW * px.h && PP[kk] === topPid) px.bias[kk] -= 1;
+    for (const k of seam) { px.bias[k] -= 2; if (k + PW < PW * px.h && PP[k + PW] === topPid) px.bias[k + PW] -= 1; }   // -2 then -1, the ledge's own falloff
   } else px.toneLine(xl + b, yt, xr - b - 1, yt, 1);
   // THE FACE, in solid planes (nothing under 2 px, no 1-px checkers): lit ~30%, mid ~40%, shade ~25%, a small core, the east shoulder, a ledge, then a little clustered weathering
   if (!cut && w > 14 && h > 7) {
