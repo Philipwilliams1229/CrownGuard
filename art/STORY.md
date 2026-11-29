@@ -69,6 +69,18 @@ before writing any of it into the game.
 - **The campaign map becomes more circular** (owner, 2026-11-29): the king's heartland in the
   middle (it becomes the final chapter, today's Iron Marches) and the other regions round it.
   The campaign travels the rim (Greenwood, Rimewater, Hollowfen) and ends at the centre.
+- **The final chapter is the Crownlands** (the heartland at the centre; today's Iron Marches).
+- **The turn: a feast that's a trap.** The Marshal calls the guard home to the capital to honour
+  them for saving the realm; the gates close behind them and his soldiers strike. They fight
+  their way out and the people rise with them.
+- **The Marshal's army in the finale: paid men.** The loyal soldiers walk away; he fights with
+  hired swords, his own lords and the monsters he bought (dragons and the like mixed in).
+- **The common folk come to the guard's side:** random friendly reinforcements in the final
+  chapter's levels (levy, farmers, blacksmiths and the like; the game already has militia
+  farmers, yeomen and the Levy's men to start from).
+- **The old king:** a hero of the old wars in his youth, the realm's glory was his; he grew old
+  and tired as the decline came, but stayed a kind king in a hard time (fed the poor, kept his
+  word, knew his guard by name).
 - **Each hero stands for one part of the king's forces** (lead's reading, the owner said go):
   - **Wren** (hunter): the king's rangers who kept the deep wood; their withdrawal let the
     goblins out, so the Greenwood clue is hers.
@@ -95,8 +107,12 @@ before writing any of it into the game.
   `check-map-water.mjs`'s water per board, the chapter banners. "Marches" means border lands,
   which no longer fits a chapter at the centre: the final chapter may want a new name (e.g.
   the Crownlands, the Heartland). Its boards are the Iron boards today.
-- **The Iron army becomes the Marshal's own host** (the realm's border lords and soldiers
-  who follow him), not a foreign kingdom. The code calls it the "Iron Kingdom".
+- **The Iron army becomes the Marshal's hired host** (sellswords, his own lords, bought
+  monsters), not a foreign kingdom. The code calls it the "Iron Kingdom". Its roster
+  (levies, crossbowmen, chaplains, magisters, rams, gryphons) may need new names or a few new
+  foes; dragons are to be mixed in.
+- **Friendly reinforcements** joining mid-level would be new engine work (bands that arrive on
+  their own); the militia horn and the Levy's bands are the nearest thing today.
 
 ## Open questions
 
