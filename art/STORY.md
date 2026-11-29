@@ -48,10 +48,16 @@ before writing any of it into the game.
   3. **The finale turns over:** all campaign you defend the crown's castles; in the last chapter
      the crown's own army (the Iron host) comes for you, and the heroes are the rebels the
      people follow.
-  Who rules after: the sworn guard together, like a round table (lead's suggestion; fits "no
-  hero stands out"; not yet confirmed).
+- **The ending: the sworn guard rules together**, like a round table. No crown on any one head.
 - **Chapter order: Greenwood, Rimewater, Hollowfen, Iron Marches.** The Hollowfen is third:
   seeing the dead king and his clue is what finally brings it all together for the heroes.
+- **How the story is told: a mix of all three** (owner's pick): short scenes on the campaign
+  map between levels (portraits and a few lines, the Marshal giving orders), a line or two from
+  the heroes during key battles, and bigger pixel scenes at the chapter turns (the murder, the
+  dead king's word, the betrayal).
+- **All five heroes stand together from the start**, as today (the story is about the kingdom,
+  not about gathering the guard).
+- **The Ashen Reach (zone V): decide later**, once the main story is settled.
 - **No single hero stands out:** each of the five stands for a different part of the king's
   forces. So the heir is NOT one of the heroes.
 
@@ -66,7 +72,6 @@ before writing any of it into the game.
   sims (~14,000 castle damage a chapter, against Hollow ~9,000), which suits a finale.
 - **The Iron army becomes the Marshal's own host** (the realm's border lords and soldiers
   who follow him), not a foreign kingdom. The code calls it the "Iron Kingdom".
-- **The Ashen Reach** (zone V) has no story place yet; the owner will come back to it.
 
 ## Open questions
 
