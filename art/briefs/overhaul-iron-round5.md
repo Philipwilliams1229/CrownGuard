@@ -46,3 +46,11 @@ load wait 30 s and retry 3 times.
   dudes within it." (the bolt lands ON the ground; no ring; the stunned show their arcs)
 - On the feet: "I just meant that the lightning should hit the ground, not above the soldiers." (the alignment
   done in round 4 is harmless; the point is the bolt's end on the ground)
+
+## Published (2026-11-29)
+
+Private Artifact "Crownguard Iron Overhaul, Round 5" (slug 197cf7e3-f2d5-4977-bbde-7433fc3e9069), note boxes on (db
+collection `notes`). Page source in the session scratchpad `iron-page5/`. Weak / fix pairs: crags (Fable's planes,
+`overhaul-iron-round5-crags-fable.md`), ruins (Fable's masonry, `overhaul-iron-round5-ruins-fable.md`), the middle
+bridge's walkers (lifted vs lift 0), the storm arcs (white vs yellow). Trees shown as chosen (round 4's weak).
+The middle bridge at lift 0 needs a per-bridge lift factor in the game (`concept/ovi5-water.md`).
