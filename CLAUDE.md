@@ -773,6 +773,16 @@ a Powder Works, so the duds never show in it.
   assassin, riverwatch) is skipped when a stroke aims at a hall and when it strikes halls in its reach; their
   men on the road are still stunned. `--chapter iron --endure`, better doctrine, seeds 1/2: 15276 / 15295 ->
   15589 / 14879 castle damage (noise), halls struck ~1520 -> ~1170 a chapter; non-storm levels identical.
+- **The puddle strike** (owner, 2026-11-28/29; `art/briefs/iron-puddle-strike.md`): the storm's puddles are ENGINE
+  truth now (`src/engine/puddles.js`: placement moved verbatim from weatherfx.js, fill level `w.pud` ticked after
+  `w.wet`, decks from `endsOver`, now in data/terrain.js, or the render's drawn spans via `setDeckSource`). A stroke
+  marked within `poolReach` 16 of a puddle at least `poolMinW` 10 wide snaps onto it (`poolMark`, no extra rng);
+  everyone standing in it (`wading`: feet in its ellipse + `poolPad` 6) takes `poolDmg` x2 the blow and is paralysed
+  `poolShock` 4500 ms (riders 1500, bosses 500); our men lose `poolUnit` 90 (never below 1); a flood counts by its
+  depth; mild storms x1.5 / 3750 ms; pips and mres still immune (owner: "Pips block it all"); halls unchanged.
+  `wxbolt` carries `pool` / `flood` for the look; the checkpoint keeps `pud`; `sim.mjs` prints `pool-strikes`.
+  `--chapter iron --endure`, better doctrine, seeds 1/2: 15496 / 14785 -> 15859 / 15173 castle damage (+2-3%), ~450
+  pool strikes a chapter; all held, none stuck.
 - Thunder spooks horses: a cavalier within `boltSpook` 90 of a stroke throws
   his knight 60% of the time (`spook`, weather.js: the cavalier is removed with
   no bounty, an `unhorsed` knight drops dazed 1.2 s and a `loosehorse` bolts
