@@ -2010,7 +2010,15 @@ after (swarm / burst): Ironmouth 426 / 301 -> 466 / 331, Citadel 4051 / 2822 -> 
 -> 1975 / 1367, the Lichgate 907 / 1156 -> 1389 / 1164 (one run each). Provisional; the barrow archers keep it too
 (owner: "yes").
 
-**The Gravecaller walks like the necromancer** (owner, 2026-11-29): no `standOff`; `packRange` 110 + `paceK` 0.87;
+**The Gravecaller walks like the necromancer** (owner, 2026-11-29; a march-on rule like the archers' was tried first and dropped): no `standOff`; `packRange` 110 + `paceK` 0.87;
+spread through the whole wave by `raisersLast` (waves.js `raiser`: raises or tolls up dead, not a boss, not a horn
+from the wood; he left the Hollow's `gather`); the Risen he tolls up are `conjured` and count as the dead for
+`freeRisen`, so soldiers fight them first and a man holding him lets him go for one. Still tolls 10 Risen just ahead
+of himself every 5 s. `--endure` seeds 1 / 2, old -> new (swarm / burst): Cairnfields 1293 / 277, 1324 / 213 ->
+1385 / 345, 1384 / 291; Lichgate 1005 / 821, 1524 / 1076 -> 1711 / 919, 1429 / 972; Throne of Dust 1702 / 1284,
+1403 / 821 -> 2104 / 881, 2165 / 1581; Dead Weir 2904 / 856, 1899 / 630 -> 1725 / 574, 2162 / 541. None stuck.
+
+**The Gravecaller walks like the necromancer** (owner, 2026-11-29; a march-on rule like the archers' was tried first and dropped): no `standOff`; `packRange` 110 + `paceK` 0.87;
 spread through the whole wave by `raisersLast` (waves.js `raiser`: raises or tolls up dead, not a boss, not a horn
 from the wood; he left the Hollow's `gather`); the Risen he tolls up are `conjured` and count as the dead for
 `freeRisen`, so soldiers fight them first and a man holding him lets him go for one. Still tolls 10 Risen just ahead

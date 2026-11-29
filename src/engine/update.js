@@ -1063,18 +1063,14 @@ const columnGone = (g, e) => {
 // How far down the road the furthest live comrade on foot is, once a tick (the
 // archers' rule in the enemy loop: fliers, swimmers, sea monsters and other
 // archers don't count; the risen do, they walk with the column)
-const frontOf = (g, tms, ownDead) => {
-  const k = ownDead ? "_frontC" : "_front";
-  if (g[k + "At"] === tms) return g[k];
+const frontOf = (g, tms) => {
+  if (g._frontAt === tms) return g._front;
   let f = -Infinity;
   for (const o of g.enemies) {
     if (o.dead || o.neutral || o.flying || o.swimming || o.rangedAtk) continue;
-    // a Gravecaller doesn't count the Risen a caller conjured (they are
-    // tolled up ahead of him for as long as he lives: he'd never walk on)
-    if (ownDead && o.calledBy) continue;
     if (o.dist > f) f = o.dist;
   }
-  g[k + "At"] = tms; g[k] = f;
+  g._frontAt = tms; g._front = f;
   return f;
 };
 const columnSpent = (g, e) => {
@@ -2105,7 +2101,6 @@ export function updateGame(g, dt) {
             const u = spawnAt(g, e.summonType, e.mult * 0.8, e.summonAhead ? Math.min(TOTAL_LEN - 6, e.dist + 16 + i * step) : e.dist - 14 - i * 7, tms);
             u.bounty = Math.max(1, Math.ceil(u.bounty / 2)); // conjured chaff pays half
             u.conjured = true;   // the dead: your soldiers fight them first (freeRisen)
-            u.calledBy = e.id;   // conjured: not his column (frontOf's `ownDead`)
             g.effects.push({ type: "raise", x: u.x, y: u.y, fy: u.y + u.size * 0.55, ttl: 600, life: 600 });
           }
           g.effects.push({ type: "toll", x: e.x, y: e.y, ttl: 550, r: 46 });
@@ -2339,9 +2334,6 @@ export function updateGame(g, dt) {
         // walked on without its shields): he goes after it, past the fight
         if (near && e.followColumn && columnGone(g, e)) near = false;
         if (near && columnSpent(g, e)) near = false;
-        // (owner, 2026-11-29) the Gravecaller, like the archers, stands off only
-        // while some of his column on foot is still further down the road
-        if (near && e.summonEvery && !e.summonAtStart && !(frontOf(g, tms, true) > e.dist)) near = false;
         e.aiming = near;
       }
       if ((!e.rangedAtk && !e.standOff) || stunned) e.aiming = false;
