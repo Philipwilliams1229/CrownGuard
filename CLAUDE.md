@@ -1685,9 +1685,11 @@ Fable 5.2 (up to ~140 calls each). From now on:
   side-by-side sheet (ffmpeg hstack of crops) before each publish, one private Artifact page per round. Offering
   all-new constructions (rounds 9-13) failed; from the reference on, each round converged in minutes.
 - **More Opus in the drawing** (owner, 2026-11-29, after the Opus artist's drover's inn: "so ridiculously good ...
-  That makes me think we should have opus more involved in the drawing"): give NEW drawings (a building, a figure, a
-  set piece drawn from scratch) to Opus artists (`subagent_type: "artist"`, `model: "opus"`); Sonnet artists keep the
-  smaller fix passes on their own files.
+  we should have opus more involved in the drawing"; their answers): NEW drawings (a building, figure or set piece
+  from scratch) AND any fix that has come back weak once go to Opus artists (`subagent_type: "artist"`, `model:
+  "opus"`); Sonnet artists keep first fix passes on files they own. No Opus art director: the lead reviews, Fable
+  diagnoses weak spots. Building into the game: the concept artists port their own panels, as in the Greenwood.
+  Redrawing older art to the new standard: not now (finish the Iron Marches first).
 - **A known weak spot goes to Fable before the owner sees it** (owner, 2026-11-29: "If you have something you know
   is 'weak', have fable take a peak before sending it to me to see if it can direct you for a fix"): before a concept
   page is published, every weak spot the lead or an artist names goes to a Fable advisor (`subagent_type: "advisor"`,
