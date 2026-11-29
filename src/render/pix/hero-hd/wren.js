@@ -62,14 +62,15 @@ const FACE_LEG = {
 const EYES = {
   level: [[2, 2, "kkkkkk"], [3, 3, "whIiw"], [3, 4, "wiIiw"], [4, 5, "sss"],
     [15, 2, "kkkk"], [15, 3, "whIw"], [15, 4, "wiIw"], [16, 5, "ss"], [19, 2, "s"]],
-  // eyes up under the brim: the pupils in the top row, the lids a little lower
-  up: [[2, 2, "kkkkkk"], [3, 3, "wIIiw"], [3, 4, "wwiww"], [4, 5, "sss"],
-    [15, 2, "kkkk"], [15, 3, "wIIw"], [15, 4, "wwiw"], [16, 5, "ss"], [19, 2, "s"]],
+  // w2 (review, 2026-11-29): open eyes looking straight out, the same as w1; the look comes from the brows
+  up: [[2, 2, "kkkkkk"], [3, 3, "whIiw"], [3, 4, "wiIiw"], [4, 5, "sss"],
+    [15, 2, "kkkk"], [15, 3, "whIw"], [15, 4, "wiIw"], [16, 5, "ss"], [19, 2, "s"]],
 };
 // brows: thin, fairly straight, set low; a second row only over the inner half. Not mirrored (the far one is shorter).
 const BROWS = {
   level: [[1, 0, "BBBBBBB"], [5, -1, "bbb"], [14, 0, "BBBBb"], [14, -1, "bb"]],
-  up: [[1, 1, "BBBBBB."], [4, 0, "bbbb"], [14, 1, "BBBB"], [14, 0, "bb"]],
+  // w1's brows with their INNER ends (toward the nose) one pixel lower: watchful, not sad
+  up: [[1, 0, "BBBB"], [5, 1, "BBB"], [5, 0, "bbb"], [16, 0, "BBb"], [14, 1, "BB"], [14, 0, "bb"]],
 };
 const NOSE = [[12, 2, "ns"], [12, 3, "ns"], [12, 4, "ns"], [12, 5, "ns"], [12, 6, "nns"], [11, 7, "nnns"], [11, 8, "sdds"]];
 const MOUTH = {
@@ -95,7 +96,10 @@ const facePlanes = (px, fid, y0, y1, jawY) => {
 const drawHead = (px, hd) => {
   const H = [3, -136 + (hd.dy || 0)], [hx, hy] = H, R = (pts) => pts.map(([x, y]) => [hx + x, hy + y]);
   // the neck, in the jaw's shade (the mantle covers its foot)
-  px.part(); px.capsule(hx + 3, hy + 13, 5.4, hx + 2.5, hy + 22, 5.8, SKIN, 4.4, { bias: -2, limb: false });
+  // skin in the jaw's shade (the face's side-plane tone), a little narrower than the jaw, its sides 1 px in at the foot;
+  // one flat normal like the face's lower plane, so it reads as skin, not a lit collar
+  px.part(); const neck = px._pid;
+  px.poly([[hx - 1.5, hy + 12], [hx + 9.5, hy + 12], [hx + 8.5, hy + 23], [hx - 0.5, hy + 23]], SKIN, 4.4, { n: [0.15, 0, 0.99], bias: -1 });
 
   // the ponytail behind the head (over the cloak and quiver), tied with gold, falling to a point down her back
   px.part(); const pt = px._pid;
@@ -146,6 +150,7 @@ const drawHead = (px, hd) => {
   px.poly(R([[-18, -14.5], [-14, -15.5], [20, -15.5], [30, -8.2], [26, -8], [18, -9.6], [6, -10.2], [-8, -10.4], [-17, -11.2]]), RANGER, 5.7, { round: 0.6, bias: -1, cast: 2 });
   px.toneLine(hx - 16, hy - 15, hx + 20, hy - 15, 1, br);
   px.toneLine(hx - 16, hy - 11, hx + 18, hy - 10, -1, br);
+  return neck;
 };
 
 // ---- the bow --------------------------------------------------------------------------------------
@@ -274,7 +279,7 @@ export const draw = (px, take) => {
   drawHorn(px, 4.35);
 
   // the head, over the mantle's collar
-  drawHead(px, T.head);
+  const neck = drawHead(px, T.head);
 
   // the mantle: a short green cape over both shoulders, a round collar, to a point on the chest with a gold pin
   px.part(); const mt = px._pid;
@@ -282,6 +287,11 @@ export const draw = (px, take) => {
   for (const [ax, ay, bx, by] of [[-16, -114, -19, -103], [-7, -111, -6, -97], [14, -113, 17, -102]]) px.toneLine(ax, ay, bx, by, -1, mt);
   px.toneLine(-21, -101.5, -9, -97.5, -1, mt);
   px.part(); px.ellipse(2, -100, 2.6, 2.6, GOLD, 6.06, { cast: 1 }); px.dot(1, -101, GOLD, 6.07, { fix: 4 });
+  // the mantle's top edge casts one row of shadow across the neck's foot
+  for (let x = -6; x <= 16; x++) for (let y = -122; y <= -110; y++) {
+    const k = (y + px.oy) * px.w + x + px.ox, kb = k + px.w;
+    if (px.pid[k] === neck && px.m[k] === SKIN && px.pid[kb] === mt) { px.tone(x + 0.5, y + 0.5, -1, neck); break; }
+  }
 
   // the string (and in w2 the arrow on it), then the hands
   if (T.bow.nock) {
