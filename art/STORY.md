@@ -67,7 +67,14 @@ before writing any of it into the game.
 - **Names sound Old English / Anglo-Saxon** (like Aldric, Osric, Wren, Hale): the old king and the
   realm get names in that vein (e.g. a king like Edric or Aldwin, a realm like Eastmark; actual
   names chosen later).
-- **Each hero's tie to the old king** (lead's draft, the owner asked for it; to be changed freely):
+- **The Marshal's motive: he thinks he's right.** He believes the old king's kindness let the realm
+  rot, and only a hard hand can make it great again; he sees himself as its saviour.
+- **The old king never suspected him:** he trusted his brother to the end.
+- **The last panels:** the five sworn guard seated together at a round table in the restored hall,
+  the old king's crown set in the middle, worn by none; then a wide view of the realm rebuilt
+  (castles mended, towns full, the outpost manned again).
+- **Each hero's tie to the old king** (lead's first draft; the owner asked for three options each,
+  Wren included, to choose from):
   Wren, an orphan of the outer lands he took in; Aldric, knighted by his own hand as a boy squire;
   Osric, his confessor and the friar who heard his last confession; Hale, a common watchman he
   raised to captain for holding a gate when the lords fled; Ysolde, the court mage he protected
