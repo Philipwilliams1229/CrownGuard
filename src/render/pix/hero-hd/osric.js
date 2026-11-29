@@ -75,7 +75,7 @@ const FACES = {
   warm: [[2, -1, "bb.bbbb"], [1, 0, "BB.BBBBBB"], [16, -1, "bbbb"], [15, 0, "BBBBBb"],
     [10, 15, "llllll"], [9, 14, "s"], [16, 14, "s"], [11, 17, "sss"], [2, 6, "s"], [21, 3, "s"], [21, 5, "s"]],
   // brows drawn down a pixel at the nose; the mouth shorter (5 px) and set, its corners level
-  set: [[2, -1, "bb.bbb"], [1, 0, "BB.BBBBB"], [8, 1, "BB"], [17, -1, "bbb"], [15, 0, "BBBBB"], [14, 1, "BB"],
+  set: [[2, -1, "bb.bbb"], [1, 0, "BB.BBBBB"], [6, 1, "BBBB"], [17, -1, "bbb"], [15, 0, "BBBBB"], [14, 1, "BBB"],
     [10, 15, "lllll"], [9, 15, "s"], [15, 15, "s"], [11, 17, "sss"], [10, 16, "s"], [14, 16, "s"]],
 };
 
@@ -192,11 +192,12 @@ const drawFoot = (px, c, y0, k, z, b) => {
   const F = (x, y) => [c + x * k, y0 + y * k];
   px.part(); const ft = px._pid;
   px.poly([F(-11, -8), F(-6, -11), F(2, -10.5), F(8, -7.5), F(11, -4), F(11.5, -1), F(9.5, 0), F(-10, 0), F(-11.5, -3)], SKIN, z, { bias: b, round: 0.7, ny: -0.3 });
-  for (const t of [6.5, 8.5]) { const a = F(t, -5.5), q = F(t + 1.2, -1); px.toneLine(a[0], a[1], q[0], q[1], -1, ft); }   // the toes
+  for (const t of [5, 7.3, 9.4]) { const a = F(t, -6), q = F(t + 1, -1.5); px.toneLine(a[0], a[1], q[0], q[1], -1, ft); }   // the toes
+  { const q = F(10.6, -3.5); px.tone(q[0], q[1], 1, ft); const q2 = F(8.3, -5); px.tone(q2[0], q2[1], 1, ft); }               // the big toe's lit tip
   px.part();
-  { const a = F(-1, -10.5), q = F(1, -0.8); px.line(a[0], a[1], q[0], q[1], WOOD, z + 0.02, { bias: b }); }               // the straps
-  { const a = F(4.5, -9), q = F(6, -0.8); px.line(a[0], a[1], q[0], q[1], WOOD, z + 0.02, { bias: b }); }
-  { const a = F(-10.5, -0.6), q = F(10, -0.6); px.line(a[0], a[1], q[0], q[1], WOOD, z + 0.02, { bias: b, fix: 1 }); }     // the sole
+  { const a = F(-1, -10.5), q = F(1, -0.8); px.line(a[0], a[1], q[0], q[1], WOOD, z + 0.02, { bias: b, fix: 1 }); }               // the straps
+  { const a = F(3.5, -9.5), q = F(4, -0.8); px.line(a[0], a[1], q[0], q[1], WOOD, z + 0.02, { bias: b, fix: 1 }); }
+  { const a = F(-10.5, -0.6), q = F(10.5, -0.6); px.line(a[0], a[1], q[0], q[1], WOOD, z + 0.02, { bias: b, fix: 0 }); }     // the sole
 };
 
 // ---- the figure ------------------------------------------------------------------------------------
@@ -210,7 +211,7 @@ export const draw = (px, take) => {
   // the far arm, when it hangs behind the mace (o2) or before the chest (o1): over the robe, a tone down
   // the habit: one robe from the shoulders to the ground: the chest's barrel, the belly's swell over the belt, the hem
   px.part(); const rb = px._pid;
-  px.poly([[-22, -127], [22, -127], [26, -118], [27.5, -107], [26, -95], [24, -84], [27, -60], [31, -30], [34, -5], [33, -2], [24, -3], [21, -9], [14, -11.5], [6, -10], [1, -4.5], [-3, -4], [-6, -9], [-13, -11], [-19, -9.5], [-23, -3], [-32, -2], [-32.5, -5], [-30, -30], [-26, -60], [-24, -84], [-26, -95], [-27.5, -107], [-26, -118]], HABIT, 4, { round: 0.9, ny: -0.12, cast: 2 });
+  px.poly([[-22, -127], [22, -127], [26, -118], [27.5, -107], [26, -95], [24, -84], [27, -60], [31, -30], [34, -5], [33, -2], [24, -3], [23, -8], [17, -11.5], [10, -10.5], [5.5, -6], [3, -4.5], [0, -7.5], [-5, -10.5], [-12, -10], [-18, -7], [-23, -3], [-32, -2], [-32.5, -5], [-30, -30], [-26, -60], [-24, -84], [-26, -95], [-27.5, -107], [-26, -118]], HABIT, 4, { round: 0.9, ny: -0.12, cast: 2 });
   px.ellipse(2, -107, 25, 16, HABIT, 4.01, { weld: 6 });
   px.ellipse(3, -71, 23, 12, HABIT, 4.01, { weld: 6 });
   // two long folds from the belt to the hem, a lit ridge between; a gather under the chest
@@ -258,8 +259,8 @@ export const draw = (px, take) => {
     px.tone(hx - 1, hy + 1, -1, pm); px.tone(hx, hy + 2, -1, pm);                                                 // the palm's hollow
     beadString(px, [[hx - 5.5, hy + 1.5], [hx + 6, hy + 0.5]], 5);
     beadString(px, [[hx - 5, hy + 5.5], [hx + 6.5, hy + 5]], 5);
-    beadString(px, [[hx + 5.5, hy + 6.5], [hx + 6.5, hy + 13], [hx + 6, hy + 19.5]], 5);
-    token(px, hx + 6.5, hy + 23, 5.02);
+    beadString(px, [[hx + 5.5, hy + 7], [hx + 7.5, hy + 11], [hx + 8, hy + 13]], 5);   // the hanging end, clear of the belt's knot
+    token(px, hx + 8, hy + 16.5, 5.02);
   }
 
   // the mace: o1 over the near shoulder (z above the near sleeve), o2 across the body (in front of the far arm)
