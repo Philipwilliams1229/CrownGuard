@@ -10,3 +10,14 @@ Owner's picks kept: the puddle strike and the struck hall; feet aligned, bolt en
 ## Yellow pass
 Arcs recoloured: a 1-px saturated lemon line, a pale core pixel every other step, a 1-px amber edge on the side away from the body, 2x2 pale motes where each end lands. Bow 1.5x further out (control point 1.35 x chord), length up to 26 px, held 3 frames, 3-4 arcs on a hall, 1-3 on a figure. `_weak` copies keep the white version.
 Weak: at board size the arcs read on figures and the hall as small yellow loops (clear in frames 4-13), but the hall's lean toward its base (most edge pixels lie there).
+
+## Round 6: the paralyze crackle (owner: "make the arcs paths smaller ... like lower case c ... the paralyze effect from Pokemon sapphire")
+`shockArcs` redrawn: small hooked sparks, each a lowercase c 4-7 px across (an arc of 200-260 degrees, lopsided, a slight spiral,
+a 1-px zigzag kink on the bigger ones) whose gap faces the body, both ends on the silhouette. 1-px lemon line, a pale core pixel at
+the crown, a 1-px amber edge outside the curl (deeper amber where it lies over a lit puddle). Each lives 1-2 frames, then pops up
+elsewhere; 4-5 slots on a figure, 9 on a hall (a slot goes dark now and then; never two within 10 px). Placed by DIRECTION round
+the outline (`edgeRing` + `atAngle`), top included: the outer outline only (no door / window holes), loose mask bits under 40% of
+the biggest piece dropped, health bars above the head skipped, no sparks under a figure's soles or a hall's footing.
+`_r5` copies keep the round-5 loops. Weak: on the lit puddle's brightest frames (5-8) the sparks on the soldiers' lower halves
+are faint; at board size the hall's sparks are small yellow specks along its sides; a hall's lower-left foot spark lands beside
+its foot stone.

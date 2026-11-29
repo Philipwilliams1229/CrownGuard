@@ -398,7 +398,7 @@ const edgeRing = (mask, b, cut = 0) => {
   let yEnd = y1;
   if (cut > 0) {   // a hall: drop thin rows below its base (foot stones, props) so sparks keep to the building
     const cnt = []; for (let y = y0; y <= y1; y++) { let n = 0; for (let x = x0; x <= x1; x++) if (mask[y * PW + x]) n++; cnt.push(n); }
-    const mx = Math.max(...cnt); while (yEnd > y0 && cnt[yEnd - y0] < mx * 0.45) yEnd--;
+    const mx = Math.max(...cnt); while (yEnd > y0 && cnt[yEnd - y0] < mx * 0.7) yEnd--;
   }
   let yTop = y0;   // a health bar or pips above the head: skip down past the last empty row in the box's top 40%
   for (let y = y0; y <= y0 + (y1 - y0) * 0.4; y++) { let n = 0; for (let x = x0; x <= x1; x++) if (mask[y * PW + x]) n++; if (!n) yTop = y + 1; }
@@ -414,6 +414,7 @@ const edgeRing = (mask, b, cut = 0) => {
     const ox = x - cx, oy = (y - cy) * (b.w / Math.max(1, b.h)), ol = Math.hypot(ox, oy) || 1, nl = Math.hypot(nx, ny) || 1;
     nx = nx / nl * 0.6 + ox / ol * 0.4; ny = ny / nl * 0.6 + oy / ol * 0.4;
     const l = Math.hypot(nx, ny) || 1;
+    if (ny / l > (cut > 0 ? 0.3 : 0.6)) continue;   // a hall's underside (and a figure's soles) stand on the ground: sparks keep to walls, sides and top
     L.push([x, y, nx / l, ny / l, Math.atan2(oy, ox)]);
   }
   L.sort((p, q) => p[4] - q[4]);
@@ -436,7 +437,7 @@ const shockArcs = (c, mask, b, n, f, id, cut = 0) => {
     for (let tr = 0; tr < 4 && !A; tr++) {                               // never two sparks in one knot: try the next spot round
       const u = (k + 0.1 + h2(ep, k + id, 333) * 0.8 + tr * 0.37) / n + spin + ep * 0.137;
       const Q = atAngle(E, (((u % 1) + 1) % 1) * Math.PI * 2 - Math.PI);
-      if (!used.some((p) => Math.hypot(p[0] - Q[0], p[1] - Q[1]) < 8)) A = Q;
+      if (!used.some((p) => Math.hypot(p[0] - Q[0], p[1] - Q[1]) < 10)) A = Q;
     }
     if (!A) continue; used.push(A);
     const [ax, ay] = A;
@@ -616,7 +617,7 @@ const hallStrike = (c, P, o, key, e, T, f, F, G) => {
   c.drawImage(out, cr.x, cr.y);
   // light on the ground round the struck base, and sparks
   const gy = H.t.y * RES + 6, base = b.w * 0.6;
-  if (o.hall === "shock") shockArcs(c, H.mask, b, 8, f, (H.t.id | 0) + 1, 0.07);
+  if (o.hall === "shock") shockArcs(c, H.mask, b, 9, f, (H.t.id | 0) + 1, 0.07);
   if (o.hall !== "shock") litEllipse(c, cx, gy, base, base * 0.3, 0.28 * s, false, 0.8);
   if (o.hall === "scan") { ring(c, cx, gy, base * 1.05, base * 0.34, Y[2], 0.9 * s, 1, 4); ring(c, cx, gy, base * 0.8, base * 0.26, Y[0], 0.8 * s, 1, 6); }
   if (o.hall === "rim") ring(c, cx, gy, base * 1.1 + (f % 8), base * 0.34 + (f % 8) * 0.3, Y[1], 0.7 * (1 - (f % 8) / 8) * s, 1);

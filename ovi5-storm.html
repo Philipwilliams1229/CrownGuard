@@ -68,6 +68,7 @@
           }
         }
       }
+      if (q.get("dbg") === "hall") { const H = byType("hall").hall, b = H.b, m = H.mask, PW = M.PW; st(`box ${b.x},${b.y} ${b.w}x${b.h}`); for (let y = b.y; y < b.y + b.h; y += 2) { let s2 = ""; for (let x = b.x; x < b.x + b.w; x += 2) s2 += m[y * PW + x] ? "#" : "."; st(String(y).padStart(4) + " " + s2); } }
       document.title = "DONE";
     </script>
   </body>
