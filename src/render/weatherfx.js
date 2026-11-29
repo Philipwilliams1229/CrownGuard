@@ -47,6 +47,7 @@ import { W, H, WALL_W, RES } from "../data/constants.js";
 import { WEATHER_KINDS, weatherDef } from "../engine/weather.js";
 import { REALM } from "../data/maps.js";
 import { TOTAL_LEN, SEGS, posAt, lanePos } from "../engine/path.js";
+import { puddles, bridgePools, onDeck, puddleW, setDeckSource } from "../engine/puddles.js";
 import { forestDepthAt, inRiver, inSea, COAST, RIVERS, PONDS, BRIDGES, BRIDGE_HALF, underBridge } from "../data/terrain.js";
 import { canvasFont } from "../ui/fonts.js";
 import { PX } from "./paint.js";
@@ -413,31 +414,13 @@ const gustAt = (t) => {
 // how far the wind has carried something falling at vy (units, -x)
 const driftOf = (vy, t, E) => vy * (LEAN0 * t + (LEAN1 - LEAN0) * E);
 
-// puddles: where they lie on this board (a stretch of road each, a few at its
-// edges), each with the wetness `th` it opens at and its full size `wu`
-const puddles = () => B.memo(`puds3|${realmKey()}`, () => {
-  const out = [], n = 30;
-  for (let i = 0; i < n; i++) {
-    const d = TOTAL_LEN * ((i + 0.5 + (B.h2(i, 1, 200) - 0.5) * 0.8) / n);
-    if (d < 20 || d > TOTAL_LEN - 30) continue;
-    const edge = i % 5 === 4;
-    const [x, y] = lanePos(d, edge ? (B.h2(i, 4, 200) < 0.5 ? -1 : 1) * 27 : (B.h2(i, 2, 200) - 0.5) * 30);
-    if (x > W - WALL_W - 10 || x < 4) continue;
-    const wu = 2 * Math.round(edge ? 5 + B.h2(i, 3, 200) * 3 : 7 + B.h2(i, 3, 200) * 8);
-    // never on a bridge, nor so near one that a full-grown puddle laps onto its deck
-    if (DECKS().some((b) => d > b.d0 - wu / 2 - 12 && d < b.d1 + wu / 2 + 12) || onDeck(x, y, wu / 2 + 6)) continue;
-    out.push({ x, y, wu, v: i & 3, i, edge, th: 0.05 + 0.57 * B.h2(i, 5, 200) });
-  }
-  return out;
-});
+// puddles, the bridge-foot pools, puddleW and the fill level live in engine/puddles.js since 2026-11-29
+// (the puddle strike reads the same water the picture draws); the level is w.pud, ticked by the engine.
 // within `pad` of a bridge's deck (its span along the road, rail to rail)
 // the decks as bridge.js draws them: a span over a slanting river runs on,
 // flat, past its own ends until the road meets dry ground (bridge.js endsOver)
 const DECKS = () => B.memo(`decks|${realmKey()}`, () => (ovhOn() ? OVH.drawnSpans() : drawnSpans()));
-const onDeck = (x, y, pad = 0) => DECKS().some((b) => {
-  const dx = x - b.x, dy = y - b.y, c = Math.cos(b.a), s = Math.sin(b.a);
-  return Math.abs(dx * c + dy * s) < (b.d1 - b.d0) / 2 + pad && Math.abs(-dx * s + dy * c) < BRIDGE_HALF + pad;
-});
+setDeckSource(() => (ovhOn() ? OVH.drawnSpans() : drawnSpans()));
 // standing water (puddles, floods) is clipped off every bridge deck: whatever
 // lies beside a bridge stops at its end (owner, 2026-11-09)
 // (pad: units past the deck's ends and sides; `inside` clips TO the decks
@@ -468,48 +451,6 @@ const SILT_A = 0.3;
 // the run-off from each arched deck pools at both its ends: a bigger muddy
 // pool just off the span and a smaller one beside it, across the lanes;
 // they fill early (the arch sheds its water at once) and dry last
-const bridgePools = () => B.memo(`bpools|${realmKey()}`, () => {
-  const out = [];
-  DECKS().forEach((b, bi) => {
-    [[b.d0, -1], [b.d1, 1]].forEach(([d, dir], ei) => {
-      const big = 2 * Math.round(8 + B.h2(bi, ei, 290) * 3), small = 2 * Math.round(4 + B.h2(bi, ei, 291) * 2);
-      const side = B.h2(bi, ei, 292) < 0.5 ? -1 : 1;
-      for (const [wu, lat, step, th] of [[big, side * (5 + B.h2(bi, ei, 293) * 5), big / 2 + 5, 0.06], [small, -side * 15, small / 2 + 9, 0.18]]) {
-        const dd = d + dir * step;
-        if (dd < 20 || dd > TOTAL_LEN - 30) continue;
-        const [x, y] = lanePos(dd, lat);
-        if (x > W - WALL_W - 10 || onDeck(x, y, wu / 2 + 2)) continue;
-        out.push({ x, y, wu, v: (bi * 2 + ei) & 3, i: 900 + bi * 4 + ei * 2 + (wu === big ? 0 : 1), th, mud: true });
-      }
-    });
-  });
-  return out;
-});
-// how big a puddle is at this wetness (even units; 0 = not yet)
-// Round 4 (owner: "show up more gradually, and disappear more gradually"): each
-// puddle opens as a speck at its own threshold, swells from its middle over
-// PUD_SPAN of wetness and fades in over the first of it; and the level the
-// puddles read is not the road's wetness but `puddleLevel`, which follows it up
-// and drains behind it, so the lowest thresholds linger the longest.
-const PUD_SPAN = 0.34;
-const puddleW = (p, lv) => {
-  if (lv <= p.th) return 0;
-  const grow = clamp01((lv - p.th) / PUD_SPAN);
-  return Math.max(2, 2 * Math.round((p.wu * (0.12 + 0.88 * (grow * grow * (3 - 2 * grow)))) / 2));
-};
-const PUD_DRY = 170;     // seconds of fighting for the puddles to drain from full to nothing
-let PL = { g: null, t: 0, v: 0 };
-// the puddle level: rises with the ground's wet, falls only PUD_DRY-slowly, and
-// (like w.wet) only moves while a wave is being fought
-const puddleLevel = (g, w) => {
-  const wet = wetOf(w);
-  if (PL.g !== g || g.time < PL.t - 1) PL = { g, t: g.time, v: wet };
-  const dt = Math.max(0, Math.min(0.25, g.time - PL.t));
-  PL.t = g.time;
-  if (wet >= PL.v) PL.v = wet;
-  else if (g.phase === "combat") PL.v = Math.max(wet, PL.v - dt / PUD_DRY);
-  return PL.v;
-};
 // spots of open water on this board, for the rain's rings
 const waterAt = (x, y) => (RIVERS.length && inRiver(x, y, -3))
   || PONDS.some((p) => Math.hypot((x - p.x) / ((p.w || 40) / 2), (y - p.y) / ((p.h || 30) / 2)) < 0.78)
@@ -786,7 +727,7 @@ const stormGround = (ctx, g, w) => {
   ctx.globalAlpha = 1;
   ctx.globalAlpha = 1;
   // puddles open as it soaks, grow, and shrink as it dries; rain rings in them
-  const lv = PL.g === g ? PL.v : wet;
+  const lv = w.pud ?? wet;
   if (lv > 0.03) {
     ctx.save();
     clipDecks(ctx);
@@ -813,7 +754,7 @@ const stormGround = (ctx, g, w) => {
     const age = t - s.t;
     if (age < 0) continue;
     if (age < 3.2) for (const p of puddles()) {
-      if (Math.hypot(p.x - s.x, (p.y - s.y) * 2) > s.r * 2.6 + 20 || puddleW(p, PL.g ? PL.v : 1) < 4) continue;
+      if (Math.hypot(p.x - s.x, (p.y - s.y) * 2) > s.r * 2.6 + 20 || puddleW(p, w.pud ?? 1) < 4) continue;
       for (let q = 0; q < 4; q++) {
         const ph = frac(t * 0.4 + B.h2(q, p.i, 413)), fade = Math.min(1, Math.sin(ph * Math.PI) * 1.8) * clamp01(1.4 - age / 3.2);
         ctx.globalAlpha = step4(fade);
@@ -1412,7 +1353,7 @@ export const drawWeatherGround = (ctx, g) => {
   if (!w) { if (SCORCH.length) SCORCH = []; return; }
   warm(w.paint);
   const f = GROUND[w.paint];
-  const lv = w.soaks === false ? 0 : puddleLevel(g, w);
+  const lv = w.soaks === false ? 0 : (w.pud ?? wetOf(w));
   if (f && (w.k > 0.01 || w.wet > 0.01 || lv > 0.03 || w.marks?.length || SCORCH.length)) f(ctx, g, w);
 };
 // over everything (world space, inside the camera)
