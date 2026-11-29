@@ -221,6 +221,11 @@ keep both in step when the owner decides something.
 
 ## Open questions
 
+- **The heroes at 3x** (owner, 2026-11-29): higher-quality versions of the five for the home screen and
+  the story panels; brief `art/briefs/hero-portraits.md`. This pass: one heroic stance each, Aldric
+  first as the pilot. ON THE TO-DO (owner): a gentle idle loop for each, and head-and-shoulders bust
+  portraits for the panels.
+
 - **The names** (parked 2026-11-29, owner: "Kingsworn I feel is close ... we are very close to a good
   title. Let's park it for now"): the old king, the realm, the capital, the guard's order, the game.
   **Top of the list: HONOR GUARD** (owner, 2026-11-29: "I think Honor Guard might be it"; the US
