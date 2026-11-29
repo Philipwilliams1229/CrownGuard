@@ -75,11 +75,11 @@ before writing any of it into the game.
   (`art/briefs/overhaul-iron-questions.md`, question 2), against the Greenwood's summer.
 - **The night of the murder is the first level, the tutorial** (owner, 2026-11-29): a false
   alarm. The Marshal opened the way for a goblin war band to strike near the castle that night;
-  the guard rides out to beat it off. It is found out LATER that he did it by pulling the men
-  stationed at an outer-lands outpost (owner, 2026-11-29) (the player's first battle, teaching the game), and comes
+  the guard rides out to beat it off (the player's first battle, teaching the game), and comes
   back to find the king dead. The first victory is hollow. Then it cuts to the next morning's
-  coronation. (A night level: the night lighting from the Blood Moon work, `nightlight.js`, and
-  the "night maps" wish are the starting point.)
+  coronation. How he opened the way is found out LATER: he had pulled the men stationed at an
+  outer-lands outpost. (A night level: the night lighting from the Blood Moon work,
+  `nightlight.js`, and the "night maps" wish are the starting point.)
 - **The goblins are not in on it.** They are an old enemy the old king fought for years; they hear
   he is dead and come to take advantage. The Marshal only used them (opened the way that night).
   Their dragon is their own: no link to the Marshal's dragons.
