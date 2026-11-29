@@ -66,3 +66,9 @@ memory; a look at its own sun, golden, sunrise, noon, storm (mild and fierce), B
 ## STATUS
 
 - 2026-11-29: brief written; the painter sets are in (`b0771fc`, identity unchanged); builders dispatched.
+- 2026-11-29 (evening): all five builders in and wired (`iron/all.js`, `iron/wire.js`, storm slots in overhaul/index.js
+  with seams in weatherfx.js, fx.js, pix/halls.js, enemies.js). Ironford switched on (`look`, `ovhSet: "iron"`,
+  `season: "lateautumn"`, the beacon's `blocks`, `layout: 1`). Checks: ovh-identity on the other boards identical;
+  ir3 `--endure` 829 / 593 -> 813 / 671; frame +1 ms (7.1 vs 6.1 headless); noon, golden, sunrise, afternoon, Blood
+  Moon and a storm at its height looked at. Shots page: private Artifact "Crownguard: Ironford, built" (slug
+  406d3aaa-f87d-4aaa-b856-6cc0ee997664). On the branch, not main; awaiting the owner's play.

@@ -1279,6 +1279,16 @@ apply to the whole first area"; brief `art/briefs/overhaul-greenwood-rollout.md`
   seasons; anything seen on a phone beyond Millrace. Next area: the Iron Marches, CONCEPTS FIRST
   (`art/briefs/overhaul-iron-questions.md`).
 
+**The Iron Marches overhaul: Ironford built** (2026-11-29; concepts `art/briefs/overhaul-iron-round1.md` ... `round6.md`,
+build `art/briefs/overhaul-build-ironford.md`). The overhaul's slots now have PAINTER SETS: a realm's `ovhSet` ("greenwood"
+by default, "iron") picks whose modules fill them (`register(name, impl, set)`, `ovhSet()`, per-set flags `ovhFlags()`
+in overhaul/index.js); Iron's modules are `src/render/overhaul/iron/` (water / bridges / trees / crags + road / places /
+storm, combined in `iron/wire.js`). New storm slots (`stormBolt`, `stormFoot`, `stormFlash`, `stormGround`,
+`stormWetRoad`, `stunSparks`, `unitSparks`, `stormNoteHall`, `stormHallShock`), every default today's. Ironford only so
+far: the granite gorge, humpbacks and a flat middle bridge (walkers at lift 0), the Iron tree set with storm-driven
+wind, erratics and the patched road, the beacon (its ground blocked), yellow lightning, the c-spark paralyze, the
+puddle strike's look. On the branch; the owner has not played it. Next: the other fourteen Iron boards.
+
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.
