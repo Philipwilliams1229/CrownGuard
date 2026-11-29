@@ -665,6 +665,7 @@ export async function ironWater(opt, env) {
   const BR = await import("/src/render/bridge.js");
   // today's bridge with its side pieces (parapets, newels, the flank strip) clipped away, and the hump shown on the paving itself:
   // slopes lighter toward the camera, darker away, a lit lip at the crown, so walkers lifted by the arch no longer look to float
+  const LIFT_K = q.get("lift") != null ? Number(q.get("lift")) : 0;   // the middle span reads as a flat deck: walkers keep their feet on it (0), the arch's lift x LIFT_K
   const drawToday = (ctx, b, time) => {
     const e = BR.endsOver(b), half = (e.d1 - e.d0) / 2, L = (u) => T.archAt(b, (b.d0 + b.d1) / 2 + u);
     ctx.save(); ctx.beginPath(); ctx.rect(b.x - 32.5, e.y - half - 12, 65, 2 * half + 14); ctx.clip();
@@ -710,7 +711,7 @@ export async function ironWater(opt, env) {
       list.push({ y: key, fn: () => ctx.drawImage(s.cv, s.x0, s.y0, s.w, s.h) });
     });
   });
-  OV.register("deckLift", (x, y) => { for (const sp of STATE.sp) { if (sp.today) { const t0 = T.bridgeLift(x, y); if (t0 && Math.abs(x - sp.today.x) < 45 && Math.abs(y - sp.today.y) < 60) return t0; continue; } const { zd } = sp.solidFns || (sp.solidFns = makeSolid(sp)); const u = sp.up ? y - sp.cy : x - sp.cx, v = sp.up ? x - sp.cx : y - sp.cy; if (Math.abs(u) < sp.U / 2 && Math.abs(v) < sp.W / 2 + 3) { if (sp.ruin && Math.abs(u - sp.ruin.c) < sp.ruin.ua) return sp.ruin.zt; return zd(u); } } return 0; });
+  OV.register("deckLift", (x, y) => { for (const sp of STATE.sp) { if (sp.today) { const t0 = T.bridgeLift(x, y); if (t0 && Math.abs(x - sp.today.x) < 45 && Math.abs(y - sp.today.y) < 60) return t0 * LIFT_K; continue; } const { zd } = sp.solidFns || (sp.solidFns = makeSolid(sp)); const u = sp.up ? y - sp.cy : x - sp.cx, v = sp.up ? x - sp.cx : y - sp.cy; if (Math.abs(u) < sp.U / 2 && Math.abs(v) < sp.W / 2 + 3) { if (sp.ruin && Math.abs(u - sp.ruin.c) < sp.ruin.ua) return sp.ruin.zt; return zd(u); } } return 0; });
   OV.register("drawnSpans", () => STATE.sp.map((sp, i) => (sp.today ? BR.endsOver(sp.today) : sp.skew ? { ...T.BRIDGES[i], x: sp.cx, y: sp.cy, d0: sp.d0, d1: sp.d1 } : { x: sp.cx, y: sp.cy, a: sp.up ? Math.PI / 2 : 0, d0: -sp.U / 2, d1: sp.U / 2 })));
   OV.register("openWater", () => false);
   OV.register("apronRiver", () => {});
