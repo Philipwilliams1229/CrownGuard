@@ -10,7 +10,7 @@
 //   - the sign (a cream ox-horn on oxblood) on an iron bracket off the chimney, a lantern by the door, a stone step
 //   - a low drystone yard wall to the west with a gateway and a stone trough
 // innSprite(o) -> { cv, ax, ay, ox, oy, lights, lamps, chimney, box }
-//   (ax, ay) = (ox, oy): the foot point in canvas px: the middle of the main range's front wall where it meets the
+//   Drawn at K 1.3 (round 5 note); canvas 256 x 136. (ax, ay) = (ox, oy) = (128, 124): the foot point in canvas px: the middle of the main range's front wall where it meets the
 //   ground (where round 4's inn stood its anchor). chimney: [x, y] art px from the anchor (y up negative).
 //   lamps [[x, y, r, col]] art px from the anchor (the scene's glow pools). o.sun [x, y, z] overrides the level's sun;
 //   o.lit false: dark windows; o.yard false: no yard wall or trough; o.seed: stone patterns.
@@ -39,9 +39,28 @@ const C = {
 const FRONT = [0, 0.18, 0.98], TOP = [-0.1, -0.7, 0.7], ROOF = [0, -0.55, 0.83], FAR = [0, -0.92, 0.38], WEST = [-0.85, 0, 0.53];
 
 const memo = new Map();
+// THE SIZE (owner, round 5: "Just make it larger!"): the design is laid out in the numbers below and REBUILT at K
+// (shapes rasterised at the bigger size; 1-px lines, dots, mortar and slate courses stay 1 px at their native spacing).
+// Never a scaled bitmap. The helpers work in the raw buffer's own pixels (`U`).
+export const K = 1.3;
+class Sc {
+  constructor(raw, k) { this.raw = raw; this.k = k; }
+  get _pid() { return this.raw._pid; }
+  part() { this.raw.part(); return this; }
+  rect(x, y, w, h, m, z, o) { const k = this.k, X = Math.round(x * k), Y = Math.round(y * k), Wd = w <= 1 ? w : Math.round((x + w) * k) - X, Hd = h <= 1 ? h : Math.round((y + h) * k) - Y; this.raw.rect(X, Y, Wd, Hd, m, z, o); return this; }
+  poly(pts, m, z, o) { this.raw.poly(pts.map(([x, y]) => [x * this.k, y * this.k]), m, z, o); return this; }
+  line(ax, ay, bx, by, m, z, o) { const k = this.k; this.raw.line(ax * k, ay * k, bx * k, by * k, m, z, o); return this; }
+  dot(x, y, m, z, o) { this.raw.dot(Math.round(x * this.k), Math.round(y * this.k), m, z, o); return this; }
+  tone(x, y, d, pid) { this.raw.tone(Math.round(x * this.k), Math.round(y * this.k), d, pid); return this; }
+  toneLine(ax, ay, bx, by, d, pid) { const k = this.k; this.raw.toneLine(Math.round(ax * k), Math.round(ay * k), Math.round(bx * k), Math.round(by * k), d, pid); return this; }
+}
+const U = (b) => [b.raw || b, b.k || 1];
+// a tone over a design-space rectangle, every raw pixel in it
+const toneRect = (b, x0, y0, x1, y1, d) => { const [r, k] = U(b); for (let y = Math.round(y0 * k); y < Math.round(y1 * k); y++) for (let x = Math.round(x0 * k); x < Math.round(x1 * k); x++) r.tone(x, y, d); };
 
 // coursed rubble on a face already drawn: mortar every 3-4 rows, staggered joints, the odd stone a tone up or down
-const coursed = (b, x0, y0, x1, y1, seed, o = {}) => {
+const coursed = (b0, x0, y0, x1, y1, seed, o = {}) => {
+  const [b, k] = U(b0); x0 = Math.round(x0 * k); y0 = Math.round(y0 * k); x1 = Math.round(x1 * k); y1 = Math.round(y1 * k);
   const R = rng(seed), pid = o.pid ?? 0, tl = (ax, ay, bx, by, d) => b.toneLine(ax, ay, bx, by, d, pid);
   let y = y0, row = 0;
   while (y < y1 - 1) {
@@ -62,7 +81,8 @@ const coursed = (b, x0, y0, x1, y1, seed, o = {}) => {
   }
 };
 // slate courses: a dark line under every course, staggered joints, the odd slate lighter or darker, lichen
-const slates = (b, pts, x0, x1, y0, y1, seed, lich = 0.004) => {
+const slates = (b0, pts, x0, x1, y0, y1, seed, lich = 0.004) => {
+  const [b, k] = U(b0); x0 = Math.round(x0 * k); x1 = Math.round(x1 * k); y0 = Math.round(y0 * k); y1 = Math.round(y1 * k);
   const R = rng(seed);
   for (let y = y1 - 3, row = 0; y > y0; y -= 3, row++) {
     b.toneLine(x0, y, x1, y, -1);
@@ -80,10 +100,11 @@ const slates = (b, pts, x0, x1, y0, y1, seed, lich = 0.004) => {
   }
 };
 // a window: o.stone = a dressed stone surround (lintel, sill) on a stone wall, else an oak frame in the timber storey
-const win = (b, P, x, y, w, h, z, o = {}) => {
+const win = (b0, P, x, y, w, h, z, o = {}) => {
+  const [b, k] = U(b0), X0 = Math.round(x * k), Y0 = Math.round(y * k); w = Math.round((x + w) * k) - X0; h = Math.round((y + h) * k) - Y0; x = X0; y = Y0;
   if (o.stone) {
     b.part().rect(x - 1, y - 1, w + 2, h + 1, C.stL, z, { n: FRONT });
-    b.part().rect(x - 2, y - 3, w + 4, 2, C.stL, z + 0.02, { n: FRONT }); b.toneLine(x - 2, y - 3, x + w + 1, y - 3, 1);
+    b.part().rect(x - 2, y - 4, w + 4, 3, C.stL, z + 0.02, { n: FRONT }); b.toneLine(x - 2, y - 4, x + w + 1, y - 4, 1);
     b.part().rect(x - 2, y + h, w + 4, 2, C.stL, z + 0.03, { n: TOP }); b.toneLine(x - 2, y + h + 1, x + w + 1, y + h + 1, -1);
   } else b.part().rect(x - 1, y - 1, w + 2, h + 2, C.oakL, z, { n: FRONT });
   b.part().rect(x, y, w, h, C.glass, z + 0.1, { n: FRONT, cast: 0 });
@@ -100,7 +121,8 @@ const win = (b, P, x, y, w, h, z, o = {}) => {
 // an oak beam on the timber storey
 const beam = (b, x, y, w, h, z) => { b.part().rect(x, y, w, h, C.oak, z, { n: FRONT }); if (w >= 2 && h > 2) b.toneLine(x, y, x, y + h - 1, 1); };
 const brace = (b, ax, ay, bx, by, z) => { b.part().line(ax, ay, bx, by, C.oak, z); b.line(ax + 1, ay, bx + 1, by, C.oak, z); };
-const tuft = (b, xl, xr, y, R, zb, zf, every = 3) => {
+const tuft = (b0, xl, xr, y, R, zb, zf, every = 3) => {
+  const [b, k] = U(b0); xl *= k; xr *= k; y = Math.round(y * k);
   const n = Math.max(2, Math.round((xr - xl) / every));
   for (let k = 0; k < n; k++) {
     const x = lerp(xl, xr, (k + R()) / n), front = R() < 0.55, yy = y + (front ? 0.6 + R() * 0.8 : -0.5 - R() * 1.2);
@@ -112,8 +134,8 @@ const tuft = (b, xl, xr, y, R, zb, zf, every = 3) => {
 export const innSprite = (o = {}) => {
   const key = JSON.stringify(o) + "|" + DAY.id;
   if (memo.has(key)) return memo.get(key);
-  const W = 196, H = 104, ox = 98, oy = 94, seed = o.seed ?? 7, lit = o.lit !== false;
-  const b = new Pix(W, H, ox, oy), P = { lights: [], lamps: [], post: [] }, R = rng(seed);
+  const W = 256, H = 136, ox = 128, oy = 124, seed = o.seed ?? 7, lit = o.lit !== false;
+  const raw = new Pix(W, H, ox, oy), b = new Sc(raw, K), P = { lights: [], lamps: [], post: [] }, R = rng(seed);
 
   // ---------------- the main range: x -40..62 (behind the wing from 37), front at y 0 ----------------
   const E = -43;        // the eave line (wall top)
@@ -124,11 +146,11 @@ export const innSprite = (o = {}) => {
   b.part().rect(-41, -74, 103, 4, C.slateD, 1.45, { n: FAR });            // the far slope, seen over the ridge
   b.part().rect(-42, -71, 105, 2, C.ridge, 1.55, { n: TOP }); for (let x = -40; x < 62; x += 4) b.tone(x, -71, 1);
   b.part().rect(-42, -42, 104, 1, C.oak, 1.56, { n: [0, 0.5, 0.86] });    // the fascia at the eave
-  for (let y = -74; y < -50; y++) { const w = Math.round(5 - (y + 74) * 0.2); for (let x = -40; x < -40 + w; x++) b.tone(x, y, -1); }   // the stack's shadow down the slope
-  for (let k = 0; k < 3; k++) { const x0 = Math.round(-30 + R() * 80), y0 = -66 + 3 * Math.floor(R() * 7); for (let x = x0; x < x0 + 4; x++) { b.tone(x, y0, -1); b.tone(x, y0 + 1, -1); } }   // patched slates
+  for (let y = Math.round(-74 * K); y < Math.round(-50 * K); y++) { const w = Math.round((5 - (y / K + 74) * 0.2) * K); for (let x = Math.round(-40 * K); x < Math.round(-40 * K) + w; x++) raw.tone(x, y, -1); }   // the stack's shadow down the slope
+  for (let k = 0; k < 3; k++) { const x0 = Math.round(-30 + R() * 80), y0 = -66 + 3 * Math.floor(R() * 7); toneRect(b, x0, y0, x0 + 4, y0 + 2, -1); }   // patched slates
   // the upper storey: limewash between oak, jettied a pixel past the stone
   b.part().rect(-40, E, 78, 17, C.lime, 1.0, { n: FRONT });
-  for (let yy = E + 2; yy < E + 4; yy++) b.toneLine(-40, yy, 37, yy, -1);    // the eave's shadow across the wall
+  toneRect(b, -40, E + 2, 37, E + 4, -1);                                  // the eave's shadow across the wall
   beam(b, -40, E, 3, 17, 1.1);                                             // the corner post
   for (const x of [-26, -11, 5, 20, 33]) beam(b, x, E, 2, 17, 1.1);       // studs
   b.part().rect(-40, E + 8, 78, 2, C.oak, 1.08, { n: FRONT });              // the mid rail
@@ -141,7 +163,7 @@ export const innSprite = (o = {}) => {
   // the stone ground storey
   b.part().rect(-39, -23, 77, 23, C.st, 0.9, { n: FRONT });
   coursed(b, -39, -23, 38, -2, seed + 3);
-  for (let x = -39; x < 38; x++) { b.tone(x, -23, -1); b.tone(x, -22, -1); }           // under the jetty
+  toneRect(b, -39, -23, 38, -21, -1);                                                  // under the jetty
   for (let x = -39; x < 38; x++) if (hash(x, seed) < 0.4) b.dot(x, -1, C.moss, 0.95, { cast: 0 });
   b.part().rect(-40, -3, 79, 3, C.plinth, 0.98, { n: FRONT });
   // windows either side of the door (the taproom side lit)
@@ -161,13 +183,13 @@ export const innSprite = (o = {}) => {
   b.toneLine(-8, -2, 7, -2, 1);
   // the lantern on its bracket beside the door
   {
-    const lx = 10, ly = -21;
-    b.part().line(7, ly, lx, ly, C.ironK, 1.3); b.line(7, ly + 2, 9, ly, C.ironK, 1.3);
-    b.part().poly([[lx - 2, ly + 3], [lx + 2, ly + 3], [lx + 1, ly + 1], [lx - 1, ly + 1]], C.iron, 1.35, { n: TOP });
-    b.part().rect(lx - 2, ly + 3, 4, 5, C.ironK, 1.35, { n: FRONT });
-    b.part().rect(lx - 2, ly + 8, 4, 1, C.iron, 1.36, { n: TOP });
-    for (let yy = ly + 4; yy < ly + 7; yy++) for (const xx of [lx - 1, lx]) P.post.push([xx, yy, yy === ly + 5 ? "#fff4b0" : xx === lx - 1 ? "#ffcc5a" : "#f0b048"]);
-    P.lamps.push([lx, ly + 6, 26, "#ffb24a"]);
+    const lx = Math.round(10 * K), ly = Math.round(-21 * K), r = raw, wx = Math.round(7 * K);
+    r.part().line(wx, ly, lx, ly, C.ironK, 1.3); r.line(wx, ly + 3, lx - 2, ly, C.ironK, 1.3);
+    r.part().poly([[lx - 3, ly + 3], [lx + 2, ly + 3], [lx + 1, ly + 1], [lx - 2, ly + 1]], C.iron, 1.35, { n: TOP });
+    r.part().rect(lx - 3, ly + 3, 5, 6, C.ironK, 1.35, { n: FRONT });
+    r.part().rect(lx - 3, ly + 9, 5, 1, C.iron, 1.36, { n: TOP });
+    for (let yy = ly + 4; yy < ly + 8; yy++) for (const xx of [lx - 2, lx - 1, lx]) P.post.push([xx, yy, yy === ly + 5 && xx === lx - 1 ? "#fff4b0" : yy === ly + 4 ? "#e8c87a" : xx === lx - 2 ? "#ffcc5a" : "#f0b048"]);
+    P.lamps.push([lx - 1, ly + 7, 32, "#ffb24a"]);
   }
 
   // ---------------- the chimney breast up the west gable end ----------------
@@ -193,8 +215,8 @@ export const innSprite = (o = {}) => {
     b.part().rect(sx - 15, sy + 3, 13, 10, C.board, 2.5, { n: FRONT });
     b.toneLine(sx - 15, sy + 3, sx - 3, sy + 3, 1); b.toneLine(sx - 15, sy + 12, sx - 3, sy + 12, -1);
     b.toneLine(sx - 15, sy + 3, sx - 15, sy + 12, 1); b.toneLine(sx - 3, sy + 4, sx - 3, sy + 12, -1);
-    const bull = ["h.......h", "hh.....hh", ".hhhhhhh.", "..hwwwh..", "...wnw...", "...www...", "....w...."];
-    b.stamp(bull, sx - 13, sy + 4, { h: { m: C.horn, fix: 3 }, w: { m: C.hide, fix: 2 }, n: { m: C.ironK, fix: 1 } }, 2.55);
+    const bull = ["h.........h", "hh.......hh", ".hh.....hh.", "..hhhhhhh..", "...hwwwh...", "...wwwww...", "....wnw....", "....www....", ".....w....."];
+    raw.stamp(bull, Math.round((sx - 15) * K) + 3, Math.round((sy + 3) * K) + 2, { h: { m: C.horn, fix: 3 }, w: { m: C.hide, fix: 2 }, n: { m: C.ironK, fix: 1 } }, 2.55);
   }
 
   // ---------------- the cross-wing: x 37..87, its coped gable to the road, front at y +5 ----------------
@@ -203,9 +225,9 @@ export const innSprite = (o = {}) => {
     // its roof: two slopes running back up the page, the left lit, the right in shade; the ridge
     b.part().poly([[x0 - 1, eave], [cx, apex - 1], [cx, apex - 1 - D], [x0 - 1, eave - D]], C.slate, 2.6, { n: [-0.2, -0.4, 0.89] });
     b.part().poly([[cx, apex - 1], [x1 + 1, eave], [x1 + 1, eave - D], [cx, apex - 1 - D]], C.slate, 2.6, { n: [0.62, -0.34, 0.71] });
-    for (let d = 3; d < D; d += 3) for (const [ax, ay, bx2, by2] of [[x0, eave - 1, cx, apex - 1], [cx, apex - 1, x1, eave - 1]]) {
-      b.toneLine(ax, ay - d, bx2, by2 - d, -1);
-      for (let t = 0.1 + ((d / 3) % 2) * 0.06; t < 1; t += 0.12) b.tone(lerp(ax, bx2, t), lerp(ay, by2, t) - d + 1, -1);
+    for (let d = 3; d < D * K; d += 3) for (const [ax, ay, bx2, by2] of [[x0 * K, (eave - 1) * K, cx * K, (apex - 1) * K], [cx * K, (apex - 1) * K, x1 * K, (eave - 1) * K]]) {
+      raw.toneLine(ax, ay - d, bx2, by2 - d, -1);
+      for (let t = 0.1 + ((d / 3) % 2) * 0.06; t < 1; t += 0.09) raw.tone(lerp(ax, bx2, t), lerp(ay, by2, t) - d + 1, -1);
     }
     b.part().line(cx, apex - 2, cx, apex - 1 - D, C.ridge, 2.65, { n: TOP }); b.line(cx + 1, apex - 2, cx + 1, apex - 1 - D, C.ridge, 2.65, { n: TOP });
     for (let k = 0; k < 4; k++) { const t = R(), d = 3 + R() * (D - 5), lft = R() < 0.6; const x = lft ? lerp(x0, cx, t) : lerp(cx, x1, t), y = (lft ? lerp(eave, apex, t) : lerp(apex, eave, t)) - d; b.part().dot(x, y, C.lich, 2.62, { cast: 0 }); }
@@ -261,19 +283,19 @@ export const innSprite = (o = {}) => {
   tuft(b, -52, 39, 0, R, 0.8, 3.1, 3.5);
   tuft(b, 37, 88, 5, R, 2.9, 3.4, 3.5);
 
-  const img = b.resolve({ line: "tint", sun: o.sun || undefined, keepLv: true });
+  const img = raw.resolve({ line: "tint", sun: o.sun || undefined, keepLv: true });
   // a low sun: the lit stone and slate warm a little, and the sunward silhouette takes a warm edge (the game's dayFrame
   // does this for real on halls; this is the concept's stand-in)
   if (DAY.on && DAY.warm > 0 && !o.sun) {
-    const d = img.data, lv = b._lv, [wr, wg, wb] = [255, 176, 96], k = DAY.warm, west = DAY.L[0] < 0;
-    for (let i = 0; i < W * H; i++) { if (!d[i * 4 + 3] || b.m[i] < 0) continue; const a = (lv[i] >= 3 ? 0.2 : lv[i] === 2 ? 0.1 : 0.03) * k; d[i * 4] += (wr - d[i * 4]) * a; d[i * 4 + 1] += (wg - d[i * 4 + 1]) * a; d[i * 4 + 2] += (wb - d[i * 4 + 2]) * a; }
+    const d = img.data, lv = raw._lv, [wr, wg, wb] = [255, 176, 96], k = DAY.warm, west = DAY.L[0] < 0;
+    for (let i = 0; i < W * H; i++) { if (!d[i * 4 + 3] || raw.m[i] < 0) continue; const a = (lv[i] >= 3 ? 0.2 : lv[i] === 2 ? 0.1 : 0.03) * k; d[i * 4] += (wr - d[i * 4]) * a; d[i * 4 + 1] += (wg - d[i * 4 + 1]) * a; d[i * 4 + 2] += (wb - d[i * 4 + 2]) * a; }
     for (let j = 0; j < oy - 1; j++) {
-      for (let s = 0; s < W; s++) { const i = west ? s : W - 1 - s, q = j * W + i; if (!d[q * 4 + 3]) continue; const n = west ? q + 1 : q - 1; if (b.m[n] >= 0 && !(b.m[q] >= 0)) { d[n * 4] += (255 - d[n * 4]) * 0.45 * k; d[n * 4 + 1] += (200 - d[n * 4 + 1]) * 0.45 * k; d[n * 4 + 2] += (120 - d[n * 4 + 2]) * 0.45 * k; } break; }
+      for (let s = 0; s < W; s++) { const i = west ? s : W - 1 - s, q = j * W + i; if (!d[q * 4 + 3]) continue; const n = west ? q + 1 : q - 1; if (raw.m[n] >= 0 && !(raw.m[q] >= 0)) { d[n * 4] += (255 - d[n * 4]) * 0.45 * k; d[n * 4 + 1] += (200 - d[n * 4 + 1]) * 0.45 * k; d[n * 4 + 2] += (120 - d[n * 4 + 2]) * 0.45 * k; } break; }
     }
   }
   const cv = toCanvas(img);
   if (P.post.length) { const c = cv.getContext("2d"); for (const [x, y, col] of P.post) { c.fillStyle = col; c.fillRect(Math.floor(x + img.ox), Math.floor(y + img.oy), 1, 1); } }
-  const out = { cv, ax: img.ox, ay: img.oy, ox: img.ox, oy: img.oy, lights: [], windows: P.lights, lamps: P.lamps, chimney: [-44.5, -91], box: [W, H] };
+  const out = { cv, ax: img.ox, ay: img.oy, ox: img.ox, oy: img.oy, lights: [], windows: P.lights, lamps: P.lamps, chimney: [-44.5 * K, -91 * K], box: [W, H] };
   memo.set(key, out);
   return out;
 };

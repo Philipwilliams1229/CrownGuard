@@ -108,7 +108,11 @@ const block = (px, xl, xr, y0, h, d, fam, mt, topM, z, R, o = {}) => {
   const b = Math.max(1, Math.min(tor ? 26 : cut ? 1.5 : 8, w * (tor ? 0.42 : cut ? 0.05 : 0.2), h * (tor ? 0.62 : 0.5)));
   const yt = y0 - h, back = yt - d, ins = tor ? w * 0.1 : w * 0.04;
   const top = [[xl + b * 0.6, yt + 0.5], [xr - b * 0.6, yt + 0.5], [xr - ins - b * 0.3, back + b * 0.6], [xr - ins - b * 1.2, back], [xl + ins + b * 1.2, back], [xl + ins + b * 0.3, back + b * 0.6]];
-  px.part().poly(top, topM, z, { round: tor ? 0.25 : 0.2, ny: tor ? -0.5 : -0.6 });
+  // round 6 (owner: "the tops of the rocks are still whacky. Make them look more like the base"): the top is the SAME stone as
+  // its face, lit by the face's own normals (the same bulge, so it darkens east as the face does) one ramp step up (TOP_UP),
+  // then cut into the face's solid planes below (no separate shading of its own, no lid line, no patch)
+  const TOP_UP = 1;
+  px.part().poly(top, topM, z, cut ? { round: 0.2, ny: -0.6 } : { round: tor ? 0.95 : 0.6, ny: tor ? -0.05 : 0.24, bias: TOP_UP });
   // the south face: rounded shoulders drawn as arcs, the sides lightly ragged, the top a touch narrower than the foot (a bun, not a box)
   const sf = [], rb = cut ? b : tor ? Math.min(b * 0.4, 5) : b, rbb = cut ? b * 0.7 : Math.min(b * 0.45, h * 0.3), tp = tor ? Math.min(w * 0.04, 3) : 0, jg = () => (cut ? 0 : (R() - 0.5) * (tor ? 3 : 1.2));
   const ledgeY = tor && h > 14 && w > 16 ? yt + h * (0.5 + R() * 0.12) : null, NOTCH = 2 + Math.floor(R() * 2);
@@ -120,10 +124,16 @@ const block = (px, xl, xr, y0, h, d, fam, mt, topM, z, R, o = {}) => {
   arc(xl + rbb, y0 - rbb, rbb, 0.5 * Math.PI, Math.PI);
   if (!cut) for (let y = y0 - rbb - 3; y > yt + rb + 4; y -= 4) sf.push([xl + tp * (1 - (y - yt) / h) + jg(), y]);
   px.part().poly(sf, mt, z + 0.02, { round: tor ? 0.95 : cut ? 0.28 : 0.6, ny: tor ? -0.05 : 0.24 });
-  // the top: a solid shade patch in its back-east quarter, a 2-px front highlight over the west 45%
+  // the top's planes, lined up with the face's below: the face's lit plane runs up over the brow and a small wedge of it sits one
+  // step above (the brightest stone on the loaf, never a strip along the edge); the east shoulder turns up over the top's east end
   if (!cut) {
-    px.toneLine(xl + b, yt, xl + w * 0.45, yt, 1); px.toneLine(xl + b, yt - 1, xl + w * 0.45, yt - 1, 1);
-    if (d > 4) for (let y = Math.ceil(back); y < back + d * 0.5; y++) for (let x = Math.floor(xr - w * 0.3); x < xr - ins - b * 1.1; x++) px.tone(x, y, -1);
+    const X0 = Math.round(xl), W = Math.max(1, Math.round(xr) - X0), Yb = Math.floor(back), Yt = Math.round(yt), dd = Math.max(1, Yt - Yb), jw = (hash(X0, Yt) - 0.5) * 0.06;   // no R(): the faces keep their dice
+    for (let y = Yb; y < Yt; y++) for (let x = 0; x < W; x++) {
+      const u = x / W, v = (y - Yb) / dd;   // v: 0 at the back, 1 at the brow
+      const eW = W >= 20 && dd >= 3 ? (v > 0.45 ? 0.4 + jw : 0.28 + jw) : -1;   // the wedge, a dog-leg narrowing to the back
+      if (u < eW && x >= 2) px.tone(X0 + x, y, 1);
+      if (u >= 0.8) px.tone(X0 + x, y, -1);
+    }
   } else px.toneLine(xl + b, yt, xr - b - 1, yt, 1);
   // THE FACE, in solid planes (nothing under 2 px, no 1-px checkers): lit ~30%, mid ~40%, shade ~25%, a small core, the east shoulder, a ledge, then a little clustered weathering
   if (!cut && w > 14 && h > 7) {
@@ -175,9 +185,9 @@ const block = (px, xl, xr, y0, h, d, fam, mt, topM, z, R, o = {}) => {
     for (let y = yt + 5 + Math.floor(R() * 3); y < y0 - 5; y += 7 + Math.floor(R() * 4)) { const xa = xl + 2 + R() * 3, xb = xr - 2 - R() * 3; px.toneLine(xa, y, xb, y, 1); px.toneLine(xa, y + 1, xb, y + 1, 1); px.toneLine(xa + 2, y + 2, xb, y + 2, -1); px.toneLine(xa + 2, y + 3, xb, y + 3, -1); }
   }
   if (o.moss !== false && w > 11) {
-    for (let k = 0; k < (w > 24 ? 1 : 0); k++) px.ellipse(xl + w * (0.2 + R() * 0.6), back + d * (0.2 + R() * 0.4), 1.5 + R() * w * 0.12, 1 + R() * 1.5, R() > 0.4 ? M.moss : M.mossD, z + 0.1, { wrap: true, round: 0.5 });
+    for (let k = 0; k < (w > 24 ? 1 : 0); k++) { const mx = xl + w * (0.2 + R() * 0.6), my = back + d * (0.2 + R() * 0.4), mrx = 1.5 + R() * w * 0.12, mry = 1 + R() * 1.5, mm = R() > 0.4 ? M.moss : M.mossD; if (!tor) px.ellipse(mx, my, mrx, mry, mm, z + 0.1, { wrap: true, round: 0.5 }); }
     const L = o.lich ?? [M.lichG, M.lichY, M.lichG, M.lichR, M.lichG];
-    for (let k = 0; k < (w > 30 ? 1 : 0); k++) { const lx = xl + w * (0.08 + R() * 0.6), ly = R() > 0.5 ? back + d * R() : yt + 1 + R() * h * 0.35; px.ellipse(lx, ly, 1 + R() * 1.6, 0.6 + R() * 0.8, L[k % L.length], z + 0.12, { wrap: true }); }
+    for (let k = 0; k < (w > 30 ? 1 : 0); k++) { const lx = xl + w * (0.08 + R() * 0.6), ly = R() > 0.5 && !tor ? back + d * R() : yt + 1 + R() * h * 0.35; px.ellipse(lx, ly, 1 + R() * 1.6, 0.6 + R() * 0.8, L[k % L.length], z + 0.12, { wrap: true }); }
   }
   return { yt, back };
 };

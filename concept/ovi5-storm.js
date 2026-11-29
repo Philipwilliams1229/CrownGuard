@@ -377,27 +377,66 @@ const edgeOf = (mask, b) => {
   }
   m.set(key, L); return L;
 };
-// today's tower shock in yellow: short 1-px curved arcs that LEAVE the silhouette and come BACK to it (never free in the air)
+// round 6 (owner: "make the arcs paths smaller ... like lower case c ... the paralyze effect from Pokemon sapphire"):
+// the WHOLE outer edge (top included), each pixel with its outward normal, sorted by angle round the box centre (cached)
+const RING = new WeakMap();
+const edgeRing = (mask, b) => {
+  let m = RING.get(mask); if (!m) RING.set(mask, m = new Map());
+  const key = `${b.x}|${b.y}|${b.w}|${b.h}`; let L = m.get(key); if (L) return L;
+  L = [];
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  const x0 = Math.max(1, b.x - 1), x1 = Math.min(PW - 2, b.x + b.w + 1), y0 = Math.max(1, b.y - 1), y1 = Math.min(PH - 2, b.y + b.h + 1);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const i = y * PW + x; if (!mask[i]) continue;
+    let nx = 0, ny = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && !mask[i + dy * PW + dx]) { nx += dx; ny += dy; }
+    if (!nx && !ny) continue;
+    if (!(!mask[i - 1] || !mask[i + 1] || !mask[i - PW] || !mask[i + PW])) continue;
+    const ox = x - cx, oy = (y - cy) * (b.w / Math.max(1, b.h)), ol = Math.hypot(ox, oy) || 1, nl = Math.hypot(nx, ny);
+    nx = nx / nl * 0.75 + ox / ol * 0.25; ny = ny / nl * 0.75 + oy / ol * 0.25;
+    const l = Math.hypot(nx, ny) || 1;
+    L.push([x, y, nx / l, ny / l, Math.atan2(oy, ox)]);
+  }
+  L.sort((p, q) => p[4] - q[4]);
+  m.set(key, L); return L;
+};
+// the paralyze crackle: n small hooked sparks, each a lowercase c 4-7 px across that leaves the silhouette and curls back
+// onto it (its gap faces the body), living 1-2 frames and popping up elsewhere; spread round the whole outline by sectors.
+// Drawn as pixels: an amber edge on the outside of the curl, the lemon line, a pale core pixel at the curl's crown.
+const AMBER = "#b8860f";
 const shockArcs = (c, mask, b, n, f, id) => {
-  const E = edgeOf(mask, b); if (E.length < 8) return;
-  const fh = Math.floor((f + id) / 3), cx = b.x + b.w / 2, cy = b.y + b.h / 2, Lmin = clamp(b.w * 0.25, 7, 12), Lmax = clamp(b.w * 0.5, 12, 26);   // each arc holds three frames
-  for (let i = 0; i < n; i++) {
-    if ((fh + i + id) % 5 === 0) continue;
-    const A = E[Math.floor(h2(fh + id, i, 320) * E.length)];
-    const want = Lmin + h2(fh + id, i, 321) * (Lmax - Lmin);
-    let Bp = null, best = 1e9;
-    for (let k = 0; k < E.length; k += 2) { const e = E[k], d = Math.hypot(e[0] - A[0], e[1] - A[1]); if (d >= Lmin * 0.8 && Math.abs(d - want) < best) { best = Math.abs(d - want); Bp = e; } }
-    if (!Bp) continue;
-    const mx = (A[0] + Bp[0]) / 2, my = (A[1] + Bp[1]) / 2, dx = mx - cx, dy = my - cy, dl = Math.hypot(dx, dy) || 1, d = Math.hypot(Bp[0] - A[0], Bp[1] - A[1]);
-    const ox = dx / dl, oy = dy / dl, kx = mx + ox * d * 1.35, ky = my + oy * d * 1.35;   // bows OUT, 1.5x further than before
-    const pts = [];
-    for (let k = 0; k <= 14; k++) { const t = k / 14; pts.push([(1 - t) * (1 - t) * A[0] + 2 * (1 - t) * t * kx + t * t * Bp[0], (1 - t) * (1 - t) * A[1] + 2 * (1 - t) * t * ky + t * t * Bp[1]]); }
-    const ex = Math.round(ox), ey = Math.round(oy);
-    // a 1-px amber edge on the side away from the body, then the saturated yellow line, then a pale core every other step
-    for (let k = 1; k < pts.length; k++) seg(c, pts[k - 1][0] + ex, pts[k - 1][1] + ey, pts[k][0] + ex, pts[k][1] + ey, 1, "#b8860f", 0.9);
-    for (let k = 1; k < pts.length; k++) seg(c, pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1], 1, Y[2], 1);
-    for (let k = 1; k < pts.length - 1; k += 2) dot(c, pts[k][0], pts[k][1], Y[0], 1, 1);
-    dot(c, A[0], A[1], Y[0], 1, 2); dot(c, Bp[0], Bp[1], Y[0], 1, 2);
+  const E = edgeRing(mask, b); if (E.length < 8) return;
+  const spin = h2(id, 7, 337);
+  for (let k = 0; k < n; k++) {
+    const life = h2(k, id, 330) < 0.45 ? 1 : 2, ph = Math.floor(h2(k, id, 331) * life), ep = Math.floor((f + ph) / life);
+    if (h2(ep, k + id * 7, 332) < 0.12) continue;                       // now and then a slot is dark for a beat
+    const u = (k + 0.1 + h2(ep, k + id, 333) * 0.8) / n + spin + ep * 0.137;
+    const A = E[Math.floor(((u % 1) + 1) % 1 * E.length)];
+    const [ax, ay] = A;
+    const r = 2 + h2(ep, k, 335) * 1.5;                                 // 4-7 px across
+    const tilt = (h2(ep, k, 336) - 0.5) * 1.1, ct = Math.cos(tilt), sn = Math.sin(tilt);
+    const ux = A[2] * ct - A[3] * sn, uy = A[2] * sn + A[3] * ct;
+    const C0 = ax + ux * r * 0.72, C1 = ay + uy * r * 0.72, a0 = Math.atan2(uy, ux);
+    const side = h2(ep, k, 338) < 0.5 ? 1 : -1;
+    const p1 = 2.0 + h2(ep, k, 339) * 0.5, p2 = 2.3 + h2(ep, k, 340) * 0.5;   // lopsided, so it reads as a hook not a bump
+    const kink = r > 2.7 ? Math.floor(h2(ep, k, 341) * 3) : -1;          // a one-pixel zigzag on the bigger ones
+    const px = [], seen = new Set();
+    const N = 18;
+    for (let q = 0; q <= N; q++) {
+      const t = q / N, ang = a0 + side * (-p1 + (p1 + p2) * t), rr = r * (0.82 + 0.3 * t) + (kink >= 0 && Math.floor(t * 4) === kink + 1 ? 0.9 : 0);
+      const X = Math.round(C0 + Math.cos(ang) * rr), Yy = Math.round(C1 + Math.sin(ang) * rr), key = X * 4096 + Yy;
+      if (seen.has(key)) continue; seen.add(key); px.push([X, Yy, ang]);
+    }
+    for (const [X, Yy, ang] of px) {                                    // amber edge, outside the curl, never over the line
+      const ex = X + Math.round(Math.cos(ang)), ey = Yy + Math.round(Math.sin(ang));
+      if (!seen.has(ex * 4096 + ey)) dot(c, ex, ey, AMBER, 0.95, 1);
+    }
+    for (const [X, Yy] of px) dot(c, X, Yy, Y[2], 1, 1);
+    let best = 0, bd = 9;                                                // the crown: the pixel furthest out along the normal
+    px.forEach(([X, Yy], i) => { const d = Math.abs(Math.atan2(Math.sin(px[i][2] - a0), Math.cos(px[i][2] - a0))); if (d < bd) { bd = d; best = i; } });
+    dot(c, px[best][0], px[best][1], Y[0], 1, 1);
+    if (r > 2.6 && px[best + 1]) dot(c, px[best + 1][0], px[best + 1][1], Y[1], 1, 1);
+    dot(c, ax, ay, Y[1], 1, 1);                                          // the root pixel on the silhouette
   }
 };
 // ---- the per-option effects on a foe / a hall ------------------------------------------------------------------------------------
@@ -440,7 +479,7 @@ const stunOver = (c, key, t, f, s, P) => {
   if (s <= 0) return;
   const o = LOOK[key], { fx, fy, b } = t, cx = b.x + b.w / 2, top = b.y, mid = b.y + b.h * 0.5;
   if (o.stun === "shock") {      // today's shock, sized to the figure
-    shockArcs(c, P.act.mask, b, f < 12 ? 3 : 2, f, (t.e.id | 0) + 3);
+    shockArcs(c, P.act.mask, b, f < 12 ? 5 : 4, f, (t.e.id | 0) + 3);
   } else if (o.stun === "rim") {          // two sparks orbit the body, a few hop off the rim
     for (let k = 0; k < 2; k++) {
       const a = (f / 12 + k / 2) * Math.PI * 2, X = cx + Math.cos(a) * (b.w * 0.75), Y1 = mid + Math.sin(a) * b.h * 0.18 + b.h * 0.1;
@@ -548,7 +587,7 @@ const hallStrike = (c, P, o, key, e, T, f, F, G) => {
   c.drawImage(out, cr.x, cr.y);
   // light on the ground round the struck base, and sparks
   const gy = H.t.y * RES + 6, base = b.w * 0.6;
-  if (o.hall === "shock") shockArcs(c, H.mask, b, 4, f, (H.t.id | 0) + 1);
+  if (o.hall === "shock") shockArcs(c, H.mask, b, 8, f, (H.t.id | 0) + 1);
   if (o.hall !== "shock") litEllipse(c, cx, gy, base, base * 0.3, 0.28 * s, false, 0.8);
   if (o.hall === "scan") { ring(c, cx, gy, base * 1.05, base * 0.34, Y[2], 0.9 * s, 1, 4); ring(c, cx, gy, base * 0.8, base * 0.26, Y[0], 0.8 * s, 1, 6); }
   if (o.hall === "rim") ring(c, cx, gy, base * 1.1 + (f % 8), base * 0.34 + (f % 8) * 0.3, Y[1], 0.7 * (1 - (f % 8) / 8) * s, 1);

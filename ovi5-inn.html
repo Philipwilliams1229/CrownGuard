@@ -76,7 +76,7 @@
         // the patch (4x a board unit), like the places panel
         const [p, px] = mkc(1680, 1120); px.drawImage(cv, c0[0] * 2, c0[1] * 2, 840, 560, 0, 0, 1680, 1120); await post(`ovi5_inn_patch_${sun}`, p);
         // the inn close: 3x the 2x canvas
-        const ix = (c0[0] + AT[0]) * 2, iy = (c0[1] + AT[1] + SC.off) * 2, bx = ix - 112, by = iy - 150, bw = 236, bh = 170;
+        const ix = (c0[0] + AT[0]) * 2, iy = (c0[1] + AT[1] + SC.off) * 2, bx = ix - 140, by = iy - 175, bw = 290, bh = 200;
         const [cl, cx] = mkc(bw * 3, bh * 3); cx.drawImage(cv, bx, by, bw, bh, 0, 0, bw * 3, bh * 3); await post(`ovi5_inn_close_${sun}`, cl);
         // the whole board at board size (840 wide): smoothed, as a screen shows it
         const [bd, bdx] = mkc(840, 560); bdx.imageSmoothingEnabled = true; bdx.imageSmoothingQuality = "high"; bdx.drawImage(cv, 0, 0, 1680, 1120, 0, 0, 840, 560); await post(`ovi5_inn_board_${sun}`, bd);

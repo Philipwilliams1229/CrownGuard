@@ -663,22 +663,12 @@ export async function ironWater(opt, env) {
   STATE.sp = planSpans(env, kinds);
   const SPR = new Map(); let lastDay = null;
   const BR = await import("/src/render/bridge.js");
-  // today's bridge with its side pieces (parapets, newels, the flank strip) clipped away, and the hump shown on the paving itself:
-  // slopes lighter toward the camera, darker away, a lit lip at the crown, so walkers lifted by the arch no longer look to float
+  // today's bridge with its side pieces (parapets, newels, the flank strip) clipped away, plain even paving (no hump tint, no crown lip), walkers at lift 0
   const LIFT_K = q.get("lift") != null ? Number(q.get("lift")) : 0;   // the middle span reads as a flat deck: walkers keep their feet on it (0), the arch's lift x LIFT_K
   const drawToday = (ctx, b, time) => {
-    const e = BR.endsOver(b), half = (e.d1 - e.d0) / 2, L = (u) => T.archAt(b, (b.d0 + b.d1) / 2 + u);
+    const e = BR.endsOver(b), half = (e.d1 - e.d0) / 2;
     ctx.save(); ctx.beginPath(); ctx.rect(b.x - 32.5, e.y - half - 12, 65, 2 * half + 14); ctx.clip();
     BR.drawBridge(ctx, b, time);
-    const mid = (b.d0 + b.d1) / 2 - (b.d0 + b.d1) / 2, eh = (b.d1 - b.d0) / 2;
-    let prev = null;
-    for (let u = -eh; u <= eh; u += 0.5) {
-      const y = b.y + u - L(u), dl = (L(u + 0.25) - L(u - 0.25)) / 0.5;      // slope: > 0 rising southward (facing away)
-      if (prev !== null) { const a = clamp(Math.abs(dl) / 0.5, 0, 1) * 0.16; if (a > 0.01) { ctx.fillStyle = dl > 0 ? `rgba(20,20,34,${a.toFixed(3)})` : `rgba(255,248,226,${(a * 0.9).toFixed(3)})`; ctx.fillRect(b.x - 32.5, Math.min(prev, y), 65, Math.abs(y - prev) + 0.5); } }
-      prev = y;
-    }
-    const yc = b.y - L(0);   // the crown: a one-pixel lit lip across the paving
-    ctx.fillStyle = "rgba(255,244,214,0.38)"; ctx.fillRect(b.x - 32.5, Math.round(yc * 2) / 2, 65, 0.5);
     ctx.restore();
   };
   const WL = await import("/src/render/world.js"), PT = await import("/src/engine/path.js"); let roadDone = false;

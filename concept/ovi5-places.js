@@ -688,7 +688,7 @@ export const OPTIONS = {
       S.add(forge({ seed: 3 }), 336, 240); flameAt(S, 336, 232, f, 7, 2, 0); smokeAt(S, 336 - 9, 240 - 42, f, 44, { ph: 0.3, wind: 0.35, dark: 1, k: 1.1 });
       man(S, "smith", 356, 244, f, { flip: true });
       S.add(pavilion(34, 34, { c1: I.canB, c2: I.oxD, t: T }), 396, 262);
-      S.add(wagon({ seed: 7 }), 300, 276); S.add(crates({ seed: 6 }), 176, 270);
+      S.add(crates({ seed: 6 }), 176, 270);
       S.add(washLine(T), 168, 256); S.add(standard(T, { lean: 2, h: 34, amp: 2.1, seed: 9 }), 206, 226);
     },
     C(S, f) {   // a fortified stockade on the road: palisade round the camp, a timber gate tower with a fire, guards, a fire inside
@@ -747,7 +747,7 @@ export const OPTIONS = {
       const T = TT(f);
       pit(S, 90, 244, 100, 22, { seed: 5 }); mudPatch(S, 110, 268, 100, 14, 4); mudPatch(S, 330, 264, 110, 22, 8); dirt(S, 220, 270, 160, 10, MUD, 9, 0.6);
       S.add(cutFace(140, 21, { seed: 5 }), 92, 206); S.add(cutFace(90, 13, { seed: 13 }), 72, 228);
-      S.add(crane({}), 160, 232); S.add(spoil(18, { seed: 2 }), 36, 262); S.add(blocks(7, { seed: 4, tidy: false }), 108, 262); S.add(wagon({ seed: 8, bare: true }), 170, 272);
+      S.add(crane({}), 160, 232); S.add(spoil(18, { seed: 2 }), 36, 262); S.add(blocks(7, { seed: 4, tidy: false }), 108, 262); S.add(crates({ seed: 8, sacks: false }), 170, 272);
       man(S, "levy", 56, 270, f, { ph: 1 });
       S.add(inn({ seed: 31, lit: true }), 330, 258); smokeAt(S, 330 + 5, 258 - 34 * 2.6 / 2 - 6, f, 70, { ph: 0.2, wind: 1.1, k: 1.1 });
       S.add(cutFace(60, 6, { seed: 21, m: V.mason }), 270, 276); S.add(lampPost(30), 248, 270); S.add(signboard(T), 396, 276); S.add(trough(), 300, 276); S.add(haystack(11, 3), 398, 258);
@@ -817,7 +817,7 @@ OPTIONS.camp.B = (S, f) => {   // B's camp, tents redone to fit, the commander's
   [[30, 214], [90, 236], [142, 212], [34, 264], [102, 272]].forEach(([x, y], i) => S.add(tent(i % 2 ? 22 : 25, 19 + (i % 3), { seed: 5 + i, c1: cs[i], c2: I.ox, patches: i % 3 === 0 ? 2 : 0, lit: i === 2, t: T + i, sideC: cs[i] === I.can ? I.canD : I.canB }), x, y));
   S.add(cauldron({ seed: 1 }), 192, 268); flameAt(S, 192, 265, f, 11, 0); smokeAt(S, 192, 262, f, 70, { ph: 0, wind: 1.1, k: 1.2 });
   man(S, "levy", 172, 272, f); man(S, "guard", 214, 272, f, { flip: true, ph: 4 });
-  S.add(washLine(T), 204, 238); S.add(wagon({ seed: 7 }), 252, 280);
+  S.add(washLine(T), 204, 238); S.add(crates({ seed: 7, sacks: false }), 252, 280);
   for (const x of [276, 300, 324]) { man(S, "guardAtk", x, 246, f); man(S, "guardAtkN", x, 264, f, { ph: 0 }); }
   man(S, "guardN", 300, 228, f, { ph: 3 }); S.add(standard(T, { h: 34, amp: 2, seed: 9 }), 350, 226);
   S.add(forge({ seed: 3 }), 368, 268); flameAt(S, 368, 260, f, 7, 2, 0); smokeAt(S, 368 - 9, 268 - 42, f, 44, { ph: 0.3, wind: 0.35, dark: 1, k: 1.1 }); man(S, "smith", 388, 272, f, { flip: true });
@@ -833,7 +833,7 @@ OPTIONS.hillsS.B = (S, f) => {
   const T = TT(f), t = f / FL;
   pit(S, 90, 244, 100, 22, { seed: 5 }); mudPatch(S, 110, 268, 100, 14, 4); mudPatch(S, 330, 264, 110, 22, 8); dirt(S, 220, 270, 160, 10, MUD, 9, 0.6);
   S.add(cutFace(140, 21, { seed: 5 }), 92, 206); S.add(cutFace(90, 13, { seed: 13 }), 72, 228);
-  S.add(crane2(0.42), 150, 230); staticWinch(S, 150, 230); S.add(spoil(18, { seed: 2 }), 30, 262); S.add(blocks(7, { seed: 4, tidy: false }), 100, 262); S.add(wagon({ seed: 8, bare: true }), 186, 274);
+  S.add(crane2(0.42), 150, 230); staticWinch(S, 150, 230); S.add(spoil(18, { seed: 2 }), 30, 262); S.add(blocks(7, { seed: 4, tidy: false }), 100, 262); S.add(crates({ seed: 8, sacks: false }), 186, 274);
   quarryWork(S, f);
   S.add(inn({ seed: 31, lit: true }), 330, 258); smokeAt(S, 335, 258 - 34 * 2.6 / 2 - 6, f, 70, { ph: 0.2, wind: 1.1, k: 1.1 });
   S.add(cutFace(60, 6, { seed: 21, m: V.mason }), 270, 276); S.add(lampPost(30), 248, 270); S.add(signboard(T), 396, 276); S.add(trough(), 300, 276); S.add(haystack(11, 3), 398, 258);
@@ -920,7 +920,7 @@ OPTIONS.camp.B = (S, f) => {   // B's camp, now a working camp: grindstone, shie
   [[30, 214], [90, 236], [142, 212], [34, 264], [102, 272]].forEach(([x, y], i) => S.add(tent(i % 2 ? 22 : 25, 19 + (i % 3), { seed: 5 + i, c1: cs[i], c2: I.ox, patches: i % 3 === 0 ? 2 : 0, lit: i === 2, t: T + i, sideC: cs[i] === I.can ? I.canD : I.canB }), x, y));
   S.add(cauldron({ seed: 1 }), 192, 268); flameAt(S, 192, 265, f, 11, 0); smokeAt(S, 192, 262, f, 70, { ph: 0, wind: 1.1, k: 1.2 });
   work(S, "smithIdle", 170, 272, f, { ph: 0 });   // the cook
-  S.add(washLine(T), 204, 238); S.add(wagon({ seed: 7 }), 252, 280);
+  S.add(washLine(T), 204, 238); S.add(crates({ seed: 7, sacks: false }), 252, 280);
   work(S, "hod", 226, 268, f, {}); 
   S.add(fletchBench(), 262, 247); work(S, "smithIdle", 246, 249, f, { ph: 2 });
   S.add(shieldTrestle(), 306, 236); work(S, "smith", 296, 235, f, { turns: 1 });
@@ -958,12 +958,12 @@ OPTIONS.hillsS.B = (S, f) => {
   const T = TT(f), t = f / FL;
   pit(S, 90, 244, 100, 22, { seed: 5 }); mudPatch(S, 110, 268, 100, 14, 4); mudPatch(S, 330, 264, 110, 22, 8); dirt(S, 220, 270, 160, 10, MUD, 9, 0.6);
   S.add(cutFace(140, 21, { seed: 5 }), 92, 206); S.add(cutFace(90, 13, { seed: 13 }), 72, 228);
-  S.add(crane2(0.42), 150, 230); staticWinch(S, 150, 230); S.add(spoil(18, { seed: 2 }), 30, 262); S.add(blocks(7, { seed: 4, tidy: false }), 100, 262); S.add(wagon({ seed: 8, bare: true }), 186, 276);
+  S.add(crane2(0.42), 150, 230); staticWinch(S, 150, 230); S.add(spoil(18, { seed: 2 }), 30, 262); S.add(blocks(7, { seed: 4, tidy: false }), 100, 262); S.add(crates({ seed: 8, sacks: false }), 186, 276);
 
   const IN = innSprite({});
   S.add({ cv: IN.cv, ox: IN.ax, oy: IN.ay, lights: IN.lights, lamps: IN.lamps }, 330, 258);
   S.add(smokeSpr(((f / 24) + 0.2) % 1, 70, 1.1, { k: 1.1 }), 330 + IN.chimney[0] / 2, 258 + IN.chimney[1] / 2, { shade: 0, ground: false, alpha: 1, dy: 901 });
-  S.add(lampPost(30), 248, 270); S.add(signboard(T), 396, 276); S.add(haystack(11, 3), 398, 258);
+  S.add(lampPost(30), 248, 270); S.add(signboard(T), 404, 276); S.add(haystack(11, 3), 398, 258);
   S.add(cauldron({ seed: 9 }), 224, 278); flameAt(S, 224, 275, f, 9, 5); smokeAt(S, 224, 272, f, 50, { ph: 0.5, wind: 1.2, k: 1 });
 };
 OPTIONS.hillsS.C = (S, f) => {
