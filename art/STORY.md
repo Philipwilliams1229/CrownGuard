@@ -94,6 +94,9 @@ before writing any of it into the game.
   have filled the dining hall, trapping the heroes inside, does he reveal himself, and tells
   them it was he who emptied the outpost that night. They fight their way out and the people
   rise with them.
+- **The Marshal dies in a final boss fight** (the last level's boss, with his paid host; maybe on
+  a dragon).
+- **The panels' art: pixel art at higher fidelity**: the game's style, more detailed.
 - **The Marshal is first seen at the coronation**, the morning after the murder.
 - **Briefings are the Marshal's own, in TEXT only**: no spoken voices, comic-book style panels
   (to be worked on), and not after every level.
@@ -141,9 +144,15 @@ before writing any of it into the game.
 ## Open questions
 
 - **Why do the heroes walk into the feast** if the Hollowfen already brought it all together for
-  them? Options to put to the owner: they suspect but have no proof and go to find it; they go to
-  unmask him in front of the lords; the dead king's word is unclear to them until the feast; or
-  they don't trust it and go out of loyalty.
+  them? The owner leans to: they SUSPECT but have no proof; the king's word could mean anything,
+  they go hoping to find proof, half hoping they're wrong, and his reveal is the proof. Needs
+  more workshopping ("it will become clear as we create the story"). Other options shown: go to
+  unmask him before the lords; can't believe it and go out of loyalty; he moves first (a spy).
+- **The Crownlands chapter, level by level:** decide later. Options the owner liked and wants
+  kept: (1) escape, then march back: fight out of the capital, hold the road, the people rise
+  and reinforcements join, then back to the capital to face him; (2) a siege of the capital,
+  district by district against his paid host; (3) defend the towns that rose for the guard as
+  his hired army marches on them, then end him at the capital.
 
 - **Why do the necromancers raise the king?** Their revenge on the crown that banished
   them, or something the Marshal arranged.
