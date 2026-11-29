@@ -418,6 +418,12 @@ const edgeRing = (mask, b, cut = 0) => {
     L.push([x, y, nx / l, ny / l, Math.atan2(oy, ox)]);
   }
   L.sort((p, q) => p[4] - q[4]);
+  // the body's FACE for sparks crawling over it: pixels two clear of every hole and edge (no doors, windows, gaps)
+  const R = cut > 0 ? 2 : 1;   // a hall's face keeps 2 px off every hole; a small figure only 1, or it has no face left
+  const solid = (x, y) => { for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) if (!mask[(y + dy) * PW + x + dx]) return false; return true; };
+  L.inner = [];
+  for (let y = Math.max(yTop, y0 + 2); y <= Math.min(yEnd, y1) - 2; y += cut > 0 ? 2 : 1) for (let x = x0 + 2; x <= x1 - 2; x += cut > 0 ? 2 : 1) if (mask[y * PW + x] && keep(x, y) && solid(x, y)) L.inner.push([x, y]);
+  L.solid = solid;
   m.set(key, L); return L;
 };
 // the edge pixel nearest an angle (the ring is sorted by angle round the box centre, squared up), so sparks share the
@@ -427,7 +433,37 @@ const atAngle = (E, th) => { let lo = 0, hi = E.length - 1; while (lo < hi) { co
 // onto it (its gap faces the body), living 1-2 frames and popping up elsewhere; spread round the whole outline by sectors.
 // Drawn as pixels: an amber edge on the outside of the curl, the lemon line, a pale core pixel at the curl's crown.
 const AMBER = "#a0700a", AMBER_DEEP = "#5e3e04";
-const shockArcs = (c, mask, b, n, f, id, cut = 0) => {
+// a crooked spark path through float points: 1-px lemon line, amber on side (sx, sy), a pale core pixel at its middle
+const strokeSpark = (c, pts, sx, sy) => {
+  const px = [], seen = new Set();
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2.5));
+    for (let q = 0; q <= n; q++) { const X = Math.round(x0 + (x1 - x0) * q / n), Yy = Math.round(y0 + (y1 - y0) * q / n), key = X * 4096 + Yy; if (!seen.has(key)) { seen.add(key); px.push([X, Yy]); } }
+  }
+  const ex0 = Math.round(sx), ey0 = Math.round(sy);
+  for (const [X, Yy] of px) {
+    const ex = X + ex0, ey = Yy + ey0; if (seen.has(ex * 4096 + ey)) continue;
+    const q = c.getImageData(ex, ey, 1, 1).data, lit = (q[0] * 0.3 + q[1] * 0.55 + q[2] * 0.15) / 255;
+    dot(c, ex, ey, lit > 0.5 ? AMBER_DEEP : AMBER, 0.95, 1);
+  }
+  for (const [X, Yy] of px) dot(c, X, Yy, Y[2], 1, 1);
+  const m = px.length >> 1; dot(c, px[m][0], px[m][1], Y[0], 1, 1); if (px[m + 2]) dot(c, px[m + 2][0], px[m + 2][1], Y[0], 1, 1);
+  dot(c, px[0][0], px[0][1], Y[1], 1, 1); dot(c, px[px.length - 1][0], px[px.length - 1][1], Y[1], 1, 1);
+  return px;
+};
+// a wandering bow from (ax, ay) to (bx, by), bulging toward (ox, oy) by bow x length, with 1-2 one-pixel kinks
+const crookedPts = (ax, ay, bx, by, ox, oy, bow, seed) => {
+  const d = Math.hypot(bx - ax, by - ay), mx = (ax + bx) / 2 + ox * d * bow, my = (ay + by) / 2 + oy * d * bow;
+  const tx = (bx - ax) / (d || 1), ty = (by - ay) / (d || 1), nk = h2(seed, 1, 351) < 0.5 ? 1 : 2, pts = [];
+  const k1 = 2 + Math.floor(h2(seed, 2, 352) * 3), k2 = 6 + Math.floor(h2(seed, 3, 353) * 3), N = 10;
+  for (let q = 0; q <= N; q++) {
+    const t = q / N; let x = (1 - t) * (1 - t) * ax + 2 * (1 - t) * t * mx + t * t * bx, y = (1 - t) * (1 - t) * ay + 2 * (1 - t) * t * my + t * t * by;
+    if (q === k1 || (nk === 2 && q === k2)) { const s = (q === k1 ? 1 : -1) * 1.6; x += -ty * s; y += tx * s; }
+    pts.push([x, y]);
+  }
+  return pts;
+};
+const shockArcs = (c, mask, b, n, f, id, cut = 0, front = 0) => {
   const E = edgeRing(mask, b, cut); if (E.length < 8) return;
   const spin = h2(id, 7, 337), used = [];
   for (let k = 0; k < n; k++) {
@@ -441,6 +477,22 @@ const shockArcs = (c, mask, b, n, f, id, cut = 0) => {
     }
     if (!A) continue; used.push(A);
     const [ax, ay] = A;
+    if (h2(ep, k + id, 350) < 0.34) {                                    // about a third run longer: a crooked arc 9-16 px along the outline
+      const want = 9 + h2(ep, k, 354) * 7; let B = null, bd = 1e9;
+      for (let j = 0; j < E.length; j++) { const e = E[j], d = Math.hypot(e[0] - ax, e[1] - ay); if (d >= 8 && Math.abs(d - want) < bd) { bd = Math.abs(d - want); B = e; } }
+      if (B) {
+        // bulge away from the body: whichever side of the chord leaves the middle of the path off the silhouette
+        // (on a concave stretch the summed normals point nowhere useful, so both sides are tried, then a c instead)
+        const dx = B[0] - ax, dy = B[1] - ay, dl = Math.hypot(dx, dy) || 1, sd = ep * 31 + k + id;
+        let done = false;
+        for (const sg of [1, -1]) {
+          const ox = -dy / dl * sg, oy = dx / dl * sg, pts = crookedPts(ax, ay, B[0], B[1], ox, oy, 0.4, sd);
+          const hits = pts.slice(2, -2).filter(([x, y]) => mask[Math.round(y) * PW + Math.round(x)]).length;
+          if (hits <= 1) { strokeSpark(c, pts, ox, oy); done = true; break; }
+        }
+        if (done) continue;
+      }
+    }
     const r = 2 + h2(ep, k, 335) * 1.5;                                 // 4-7 px across
     const tilt = (h2(ep, k, 336) - 0.5) * 1.1, ct = Math.cos(tilt), sn = Math.sin(tilt);
     const ux = A[2] * ct - A[3] * sn, uy = A[2] * sn + A[3] * ct;
@@ -467,6 +519,21 @@ const shockArcs = (c, mask, b, n, f, id, cut = 0) => {
     dot(c, px[best][0], px[best][1], Y[0], 1, 1);
     if (r > 2.6 && px[best + 1]) dot(c, px[best + 1][0], px[best + 1][1], Y[1], 1, 1);
     dot(c, ax, ay, Y[1], 1, 1);                                          // the root pixel on the silhouette
+  }
+  // arcs crawling over the FRONT of the body: start and end on its face, the whole path on solid body
+  const I = E.inner || [];
+  if (I.length > 6) for (let k = 0; k < front; k++) {
+    const life = h2(k, id, 360) < 0.5 ? 1 : 2, ep = Math.floor((f + Math.floor(h2(k, id, 361) * life)) / life);
+    if (h2(ep, k + id, 362) < 0.12) continue;
+    for (let tr = 0; tr < 14; tr++) {
+      const P0 = I[Math.floor(h2(ep * 7 + tr, k + id, 363) * I.length)], len = (cut > 0 ? 7 : 6) + h2(ep, k + tr, 364) * (cut > 0 ? 7 : 5), a = h2(ep + tr, k, 365) * Math.PI * 2;
+      const bx = Math.round(P0[0] + Math.cos(a) * len), by = Math.round(P0[1] + Math.sin(a) * len * 0.8);
+      const sd = h2(ep, k, 366) < 0.5 ? 1 : -1, ox = -Math.sin(a) * sd, oy = Math.cos(a) * sd;
+      const pts = crookedPts(P0[0], P0[1], bx, by, ox, oy, 0.28, ep * 17 + k + tr + id);
+      if (!pts.every(([x, y]) => E.solid(Math.round(x), Math.round(y)))) continue;
+      if (used.some((p) => Math.hypot(p[0] - P0[0], p[1] - P0[1]) < 8)) continue;
+      used.push(P0); strokeSpark(c, pts, ox, oy); break;
+    }
   }
 };
 // ---- the per-option effects on a foe / a hall ------------------------------------------------------------------------------------
@@ -509,7 +576,7 @@ const stunOver = (c, key, t, f, s, P) => {
   if (s <= 0) return;
   const o = LOOK[key], { fx, fy, b } = t, cx = b.x + b.w / 2, top = b.y, mid = b.y + b.h * 0.5;
   if (o.stun === "shock") {      // today's shock, sized to the figure
-    shockArcs(c, P.act.mask, b, f < 12 ? 5 : 4, f, (t.e.id | 0) + 3);
+    shockArcs(c, P.act.mask, b, f < 12 ? 5 : 4, f, (t.e.id | 0) + 3, 0, f < 12 ? 2 : 1);
   } else if (o.stun === "rim") {          // two sparks orbit the body, a few hop off the rim
     for (let k = 0; k < 2; k++) {
       const a = (f / 12 + k / 2) * Math.PI * 2, X = cx + Math.cos(a) * (b.w * 0.75), Y1 = mid + Math.sin(a) * b.h * 0.18 + b.h * 0.1;
@@ -617,7 +684,7 @@ const hallStrike = (c, P, o, key, e, T, f, F, G) => {
   c.drawImage(out, cr.x, cr.y);
   // light on the ground round the struck base, and sparks
   const gy = H.t.y * RES + 6, base = b.w * 0.6;
-  if (o.hall === "shock") shockArcs(c, H.mask, b, 9, f, (H.t.id | 0) + 1, 0.07);
+  if (o.hall === "shock") shockArcs(c, H.mask, b, 9, f, (H.t.id | 0) + 1, 0.07, 3);
   if (o.hall !== "shock") litEllipse(c, cx, gy, base, base * 0.3, 0.28 * s, false, 0.8);
   if (o.hall === "scan") { ring(c, cx, gy, base * 1.05, base * 0.34, Y[2], 0.9 * s, 1, 4); ring(c, cx, gy, base * 0.8, base * 0.26, Y[0], 0.8 * s, 1, 6); }
   if (o.hall === "rim") ring(c, cx, gy, base * 1.1 + (f % 8), base * 0.34 + (f % 8) * 0.3, Y[1], 0.7 * (1 - (f % 8) / 8) * s, 1);

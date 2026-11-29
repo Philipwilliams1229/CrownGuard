@@ -1,0 +1,120 @@
+// Ironford's granite gorge: the colour pass (field -> RGBA overlay), the loaf-stone faces, the boulders (builder W,
+// ported from concept/ovi5-water.js option B, the owner's pick). Called from water.js inside the bake only.
+import { DAY } from "../../../data/sun.js";
+import { HFACE, clamp, sstep, hs, vn, bay, lineAt, probe } from "../field.js";
+import { WA, FOAM, FOAM2, SKY, ROCK, ITURF, GRAN, RUST, WEED, hex, lerp, mul, hour, faceTone, KI_LIP, KI_CUT, KI_REEDS, KI_QUAY } from "./water-kit.js";
+const SLATE = ROCK, PALW = ROCK;   // (the quay's masonry is not used on a gorge board)
+const ST = { lw0: 18, lw1: 18, apron: 14 };
+export const GORGE = { cut: 24, faceMax: 24 };
+// lit on its top-left, a dark gap between; `depth` runs from the water up the bank
+function loaf(s, depth, tone, X, Y) {
+  const row = Math.floor(depth / 6.4), cs = s / 12 + (row & 1) * 0.5 + (hs(row, 3, 95) - 0.5) * 0.6, col = Math.floor(cs);
+  const lx = cs - col, ly = depth / 6.4 - row, r = hs(col, row, 96), rx = (lx - 0.5) / (0.46 + r * 0.1), ry = (ly - 0.58) / 0.5;
+  if (rx * rx + ry * ry > 1.1) return null;
+  const ti = clamp(Math.round(tone - 0.3 + (1 - ly) * 1.9 - lx * 0.5 + (r - 0.5) * 1.3), 0, 5);
+  let c = GRAN[ti]; if (hs(X, Y, 97) > 0.97) c = lerp(c, hex("#9aa65a"), 0.5);           // lichen
+  return c;
+}
+function rockFace(hf, fw, e, X, Y, s, tone, HR) {
+  const c = loaf(s, fw - e, tone, X, Y);
+  if (!c) return mul(GRAN[0], 0.8);
+  return hf > 0.86 ? lerp(c, WEED, 0.45) : c;
+}
+// (the old slab face, unused)
+export function paintField(Fd) {
+  const { w, h, k, D, S, Q, NX, NY, BODY, KIND, KW, FW, SIDE } = Fd;
+  const out = new ImageData(w, h), P = out.data, HR = hour(), fall = DAY.fall, slen = DAY.on ? DAY.len || 0 : 0;
+  const put = (p, c, a = 1) => { const o = p * 4; P[o] = c[0]; P[o + 1] = c[1]; P[o + 2] = c[2]; P[o + 3] = Math.round(a * 255); };
+  const ax0 = Math.round(Fd.x0 * 2), ay0 = Math.round(Fd.y0 * 2);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const p = j * w + i, bi = BODY[p]; if (bi < 0) continue;
+    const nx = NX[p] / 127, ny = NY[p] / 127, kind = KIND[p], isNear = ny > 0.35, s = S[p] * 2;
+    const sh = (Fd.bodies[bi].type === "lake" ? 0 : FW[p] / 8) + (kind === KI_LIP ? 2.4 : isNear && kind === KI_CUT ? 1.6 : isNear && kind === KI_QUAY ? 2 : 0);
+    const d = D[p] - sh; if (d > 22) continue;
+    const X = ax0 + i, Y = ay0 + j;
+    if (d >= 0) {
+      // ---- the land side ----
+      if (kind === KI_QUAY && SIDE[p] < 0) { if (d < 1.6) put(p, PALW[5]); else if (d < 2.6) put(p, PALW[2], 0.8); }
+      else if (kind === KI_QUAY && d < (isNear ? ST.apron * 0.55 : ST.apron) * sstep(0.1, 0.6, KW[p] / 255)) {
+        // a paved quay apron: flags in courses, a coping line at the edge, the inner edge dark
+        const run = Math.floor((s + (Math.floor(d / 3) & 1) * 5) / 10), jt = ((s + (Math.floor(d / 3) & 1) * 5) % 10 + 10) % 10 < 1, jr = (d % 3) < 0.9;
+        let c = PALW[3 + (hs(run, Math.floor(d / 3), 5) > 0.7 ? 1 : 0) - (hs(run, Math.floor(d / 3), 6) > 0.8 ? 1 : 0)];
+        if (jt || jr) c = PALW[2]; if (d < 1) c = PALW[5]; if (d > ST.apron * (isNear ? 0.55 : 1) - 1.2) c = lerp(PALW[1], ITURF[2], 0.5);
+        if (hs(X, Y, 7) > 0.94) c = lerp(c, hex("#7a8a50"), 0.45);
+        const tone = faceTone(-nx, -ny); if (HR.warm > 0.4 && tone > 2.6) c = lerp(c, HR.hot, 0.16 * HR.warm);
+        put(p, c);
+      } else if (kind === KI_CUT && d < (ST.lw0 + ST.lw1 * vn(s / 16, 5, 91)) * sstep(0.1, 0.5, KW[p] / 255)) {
+        // granite tumbled up the bank, 8-20 art px wide, varying; gaps show the turf dark
+        const c = loaf(s + 3, d + 1.5, faceTone(-nx, -ny) + (d > 8 ? -0.6 : 0.2), X, Y);
+        if (c) put(p, c); else put(p, ITURF[0], 0.55);
+      } else if (kind === KI_LIP && d < 3.5) put(p, ITURF[1], (1 - d / 3.5) * 0.42);
+      else if (kind === KI_REEDS && d < 5) { const tf = hs(Math.floor(X / 2), Math.floor(Y / 2), 41); put(p, tf > 0.6 ? RUST[2] : tf > 0.3 ? hex("#6a5a30") : ITURF[1], (1 - d / 5) * 0.7); }
+      continue;
+    }
+    // ---- the water side ----
+    const e = -d, fw = FW[p] / 8;
+    if (e < fw) {
+      const tone = faceTone(-nx, -ny), hf = e / fw;
+      put(p, kind === KI_CUT ? rockFace(hf, fw, e, X, Y, s, tone, HR) : lerp(ITURF[2], ITURF[0], hf));
+      continue;
+    }
+    const ew = e - fw;
+    if (isNear && (kind === KI_CUT || kind === KI_QUAY)) {
+      if (kind === KI_QUAY) { if (ew < 2) { put(p, ew < 1 ? PALW[2] : PALW[0]); continue; } }
+      else if (ew < 2.2) { put(p, ew < 1 ? ROCK[4] : ew < 1.6 ? ROCK[2] : ROCK[0]); continue; }
+    }
+    const hard = kind === KI_CUT || kind === KI_QUAY, Bd = Fd.bodies[bi], SQ = Bd.plan.sq || 0.7;
+    const qe = clamp(ew / (hard ? (lake ? 1 : 16) : 22), 0, 1);
+    const q = Math.min(Q[p], 0.2 + qe * 0.8 * SQ) + (vn(X / 22, Y / 12, 41) - 0.5) * 0.12;
+    const idx = 6 - q * 6.2 + (bay(X, Y) - 0.5) * 0.3 + (vn(X / 7, Y / 3, 42) - 0.5) * 0.9;
+    let c = WA[clamp(Math.round(idx), 0, 6)];
+    const fdot = -(nx * fall[0] + ny * fall[1]);
+    const Hs = hard && FW[p] === 0 ? 3 : (kind === KI_QUAY ? HFACE.quay : kind === KI_CUT ? HFACE.cut : 3) * (hard ? 0.15 + 0.85 * sstep(0, 1, KW[p] / 255) : 1);
+    const shadeLen = (isNear ? 0 : Math.max(0, -ny) * Hs * 0.45) + Math.max(0, fdot) * Hs * (0.3 + slen * 0.55) + (isNear ? 3.2 : 0);
+    let shade = 0;
+    if (ew < shadeLen) shade = ew < shadeLen - 1.5 ? 0.66 : 0.8;
+    if (kind === KI_LIP && ew < 2.2) { const tf = hs(Math.floor(X / 2), Math.floor(Y / 2), 88); c = ew < 1 + tf * 1.4 ? (tf > 0.72 ? ITURF[3] : tf > 0.35 ? ITURF[2] : lerp(ITURF[1], c, 0.35)) : lerp(mul(c, 0.8), ITURF[0], 0.3); }
+    else if (kind === KI_REEDS && ew < 12) { const tf = hs(Math.floor(X / 2), Math.floor(Y / 3), 43); c = lerp(c, ew < 3 && tf > 0.4 ? RUST[1] : hex("#4a4a30"), 0.32 * (1 - ew / 12)); }
+    else if (kind === KI_CUT && !isNear && ew < 1.3) c = lerp(c, FOAM2, 0.3);
+    else if (kind === KI_QUAY && !isNear && ew < 2.2) c = ew < 1.1 ? WEED : lerp(c, FOAM2, 0.35);
+    { const cl = vn(X / 60, Y / 22, 72 + bi); if (cl > 0.66 + bay(X, Y) * 0.08 && ew > 8) c = lerp(c, SKY, 0.16); }
+    if (HR.warm > 0) c = lerp(c, HR.tint, 0.12 * HR.warm);
+    if (HR.warm > 0.4 && !shade && ew > 5) {
+      const g2 = vn(X / 6, Y / 1.4, 80), band = vn(X / 90, Y / 70, 81), sx = clamp(X / (840 * 2), 0, 1), wt = DAY.side < 0 ? 1 - sx : sx;
+      if (band > 0.7 - wt * 0.18 && g2 > 0.86 && (Y % 2 === 0)) c = lerp(c, HR.glit, 0.55 * HR.warm);
+    }
+    if (shade) c = lerp(mul(c, shade), HR.shadeTint, 0.12);
+    put(p, c);
+  }
+  return out;
+}
+
+export const setPx = (Fd, img, X, Y, c, a = 255) => { const i = Math.round(X) - Math.round(Fd.x0 * 2), j = Math.round(Y) - Math.round(Fd.y0 * 2); if (i < 0 || j < 0 || i >= Fd.w || j >= Fd.h) return; const o = (j * Fd.w + i) * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = a; };
+// a boulder standing in the water: a loaf lit from the sun's side, a shaded east shoulder, foam at its south foot
+export function boulder(Fd, img, X, Y, rx, ry, seed) {
+  const tl = DAY.side < 0 ? 1 : -1;
+  for (let dy = -ry - 1; dy <= ry + 1; dy++) for (let dx = -rx - 1; dx <= rx + 1; dx++) {
+    const r = Math.hypot(dx / (rx + 0.5), dy / (ry + 0.5)); if (r > 1 + (hs(dx, dy, seed) - 0.5) * 0.25) continue;
+    const lit = (-dy / ry) * 0.6 + (-dx * tl / rx) * 0.5, ti = clamp(Math.round(2.4 + lit * 2 + (hs(dx, dy, seed + 1) - 0.5) * 0.8), 0, 5);
+    setPx(Fd, img, X + dx, Y + dy, r > 0.82 ? GRAN[Math.max(0, ti - 2)] : GRAN[Math.min(5, ti + 1)]);
+  }
+  for (let dx = -rx - 1; dx <= rx + 1; dx++) if (hs(dx, 1, seed + 2) > 0.3) setPx(Fd, img, X + dx, Y + ry + 1, hs(dx, 2, seed + 3) > 0.5 ? FOAM : FOAM2);
+}
+
+// static dressing along a gorge: pale granite blocks tumbled above the lip and standing at the waterline
+export function dress(Fd, img) {
+  for (const B of Fd.bodies) {
+    if (B.type !== "river") continue;
+    const o = {};
+    for (let s = 14; s < B.total; s += 46) {
+      lineAt(B, s, o);
+      const cell = Math.floor(s / 46);
+      for (const side of [1, -1]) if (hs(cell, side, 14) > 0.2) {
+        const t2 = o.hw + 6 + hs(cell, side, 18) * 10, nx2 = -o.uy * side, ny2 = o.ux * side;
+        boulder(Fd, img, (o.x + nx2 * t2) * 2, (o.y + ny2 * t2) * 2, 3 + Math.floor(hs(cell, side, 19) * 4), 2 + Math.floor(hs(cell, side, 20) * 2), cell * 11 + side);
+        const t = o.hw - 2.2 + hs(cell, side, 15) * 1.2;
+        boulder(Fd, img, (o.x + nx2 * t) * 2, (o.y + ny2 * t) * 2, 3 + Math.floor(hs(cell, side, 16) * 3), 2 + Math.floor(hs(cell, side, 17) * 2), cell * 7 + side);
+      }
+    }
+  }
+}

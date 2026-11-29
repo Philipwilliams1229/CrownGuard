@@ -1,0 +1,76 @@
+// Ironford's water, builder W (art/briefs/overhaul-build-ironford.md): option B, the granite gorge, on the engine's
+// own river course and widths (art only; a bank face lies on the LAND side of the waterline, as in the Greenwood).
+// The pond at (132, 300) is a small gorge pool: granite far shore, a turf lip nearer us, no reeds.
+// Slots: bakeWater, waterLive, openWater, apronRiver (set "iron"). Bridges: ./bridges.js.
+// Exports: waterDist / openWater (the field's, for the other builders), waterMB, STATS.
+// BAKE once per sun (groundLayer rebuilds on a new sun): field -> colour pass -> overlay, the live pieces take their
+// lanes and foam feet from the same field. FRAME: water-live.js only (blits).
+import { register, ovhFlags } from "../index.js";
+import { buildField, bodies, HFACE, openWater as fieldOpen, waterDist as fieldDist } from "../field.js";
+import { RIVERS } from "../../../data/terrain.js";
+import { W, H } from "../../../data/constants.js";
+import { buildLive, drawLive, liveMB } from "./water-live.js";
+import { paintField, dress, GORGE } from "./water-paint.js";
+import "./bridges.js";
+
+export const waterDist = fieldDist;
+export const openWater = fieldOpen;
+export const STATS = { bakeMs: 0, px: 0 };
+
+// the gorge's plans: every river one granite face (cut); the pond's reeds become more granite
+const planBodies = () => {
+  for (const B of bodies()) {
+    if (B.type === "river") { B.plan = { def: "cut", flow: 1, faceMax: GORGE.faceMax, sq: 0.75, zones: [] }; }
+    else if (B.type === "lake" && !B.ironed) { B.ironed = true; B.kind = (x, y, nx, ny) => (ny < -0.05 ? "cut" : "lip"); }
+  }
+};
+// HFACE is the Greenwood's shared table: ours only while an Iron bake runs
+const withGorge = (fn) => {
+  const was = { cut: HFACE.cut, quay: HFACE.quay };
+  HFACE.cut = GORGE.cut; HFACE.quay = 14;
+  try { return fn(); } finally { HFACE.cut = was.cut; HFACE.quay = was.quay; }
+};
+const boardRect = () => {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const B of bodies()) { x0 = Math.min(x0, B.box[0]); y0 = Math.min(y0, B.box[1]); x1 = Math.max(x1, B.box[2]); y1 = Math.max(y1, B.box[3]); }
+  return [Math.max(-2, Math.floor(x0)), Math.max(-2, Math.floor(y0)), Math.min(W + 2, Math.ceil(x1)), Math.min(H + 2, Math.ceil(y1))];
+};
+const toCanvas = (img) => { const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height; cv.getContext("2d").putImageData(img, 0, 0); return cv; };
+
+function bakeWater(ctx) {
+  buildLive(null);
+  if (!bodies().length) return;
+  const T0 = performance.now();
+  planBodies();
+  withGorge(() => {
+    const [x0, y0, x1, y1] = boardRect();
+    const F = buildField(x0, y0, x1, y1, 2);
+    STATS.px = F.w * F.h;
+    const img = paintField(F);
+    dress(F, img);
+    const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(toCanvas(img), x0, y0, F.w / 2, F.h / 2);
+    ctx.imageSmoothingEnabled = sm;
+    buildLive(F, img);
+  });
+  STATS.bakeMs = performance.now() - T0;
+}
+function apronRiver(ctx, rv, rect, k) {
+  const ri = RIVERS.indexOf(rv); planBodies(); const B = bodies()[ri]; if (!B) return;
+  const [a, b, c, e] = rect, kk = Math.max(1, Math.min(4, Math.round(k)));
+  withGorge(() => {
+    const F = buildField(a, b, c, e, kk, [B]), img = paintField(F);
+    const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(toCanvas(img), a, b, F.w / kk, F.h / kk);
+    ctx.imageSmoothingEnabled = sm;
+  });
+}
+export const waterMB = () => liveMB();
+ovhFlags("iron").bridgeCast = false;
+register("bakeWater", bakeWater, "iron");
+register("waterLive", (ctx, g) => drawLive(ctx, g), "iron");
+register("openWater", (x, y) => openWater(x, y), "iron");
+register("apronRiver", apronRiver, "iron");
+// the ground layer's cache key part: bump when the bake must change (the lead folds it into iron/wire.js's key)
+const WATER_V = 1;
+export const waterKey = () => `iw${WATER_V}`;
