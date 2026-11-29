@@ -1267,8 +1267,9 @@ apply to the whole first area"; brief `art/briefs/overhaul-greenwood-rollout.md`
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.
-- **A story layer** (2026-11-29, owner, WIP): a kingdom in decline, the campaign a comeback; a
-  dead king, maybe killed by his brother the Lord Marshal. Everything decided and open is in
+- **A story layer** (2026-11-29, owner, WIP): a kingdom in decline, the campaign a comeback; the
+  king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
+  last chapter); the Hollow King is the dead king raised. Everything decided and open is in
   `art/STORY.md`; keep it current as the owner decides. Nothing built.
 - **Hidden mechanics** (2026-11-20): secrets the game never shows or explains. First idea: two
   Powder Keg Runs facing each other whose kegs MEET mid-roll go up together in one much bigger
