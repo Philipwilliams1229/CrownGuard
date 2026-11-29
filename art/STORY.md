@@ -73,6 +73,9 @@ before writing any of it into the game.
 - **The Crownlands are in late autumn** (owner, 2026-11-29: "fits the end of story vibe
   perfectly"): bare thorn and gold larch, the season of the Iron overhaul suggestion
   (`art/briefs/overhaul-iron-questions.md`, question 2), against the Greenwood's summer.
+- **The opening panels** (owner, 2026-11-29): the old king in his heyday, smashing the goblins,
+  the Rimewater clans and the realm's other enemies; then the kingdom slowly declining as he
+  ages; then the news that the goblins are encroaching, which sends the guard to the outpost.
 - **The first level, the tutorial: the abandoned outpost** (owner, 2026-11-29). It is today's
   first level, the Vale Road, turned into the outpost (no extra level). A goblin war band
   is reported on the outer lands; the guard ride out to an outer-lands outpost and find it
