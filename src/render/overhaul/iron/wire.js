@@ -13,22 +13,23 @@ import * as C from "./crags.js";
 import * as P from "./places.js";
 import * as WTR from "./water.js";
 import * as S from "./storm.js";
+import * as WK from "./places-work.js";
 
 const I = "iron";
 const each = (...fns) => (...a) => { for (const f of fns) if (f) f(...a); };
 const crag = (d) => C.ownsCrag(d);
 const tree = (d) => T.ownsTree(d);
-const place = (d) => !!(P.ownsPlace && P.ownsPlace(d));
+const place = (d) => !!(P.ownsPlace && P.ownsPlace(d)) || !!WK.ownsWork(d);
 
 register("owns", (d) => crag(d) || tree(d) || place(d), I);
 register("drawDecor", (ctx, d, t) => (crag(d) ? C.drawCrag(ctx, d, t) : tree(d) ? T.drawTreeDecor(ctx, d, t) : undefined), I);   // a place's decor piece is drawn by the place itself
 register("shadowItem", (d) => (crag(d) ? C.cragShadowItem(d) : tree(d) ? T.treeShadowItem(d) : null), I);   // a place casts through shadowExtras
-register("shadowExtras", () => [...(T.treeShadowExtras() || []), ...(P.placeShadowExtras() || [])], I);
+register("shadowExtras", () => [...(T.treeShadowExtras() || []), ...(P.placeShadowExtras() || []), ...(WK.workShadowExtras() || [])], I);
 register("ground", each(C.cragGround), I);
-register("groundMarks", each(C.cragGroundMarks, T.treeGroundMarks, P.placeGroundMarks), I);   // cragGroundMarks paints the road too
+register("groundMarks", each(C.cragGroundMarks, T.treeGroundMarks, P.placeGroundMarks, WK.workGroundMarks), I);   // cragGroundMarks paints the road too
 register("frame", each(T.treeFrame), I);
-register("drawables", each(T.treeDrawables, P.placeDrawables), I);
-register("key", () => [WTR.waterKey(), C.cragKey(), T.treeKey(), P.placeKey()].filter(Boolean).join("."), I);
+register("drawables", each(T.treeDrawables, P.placeDrawables, WK.workDrawables), I);
+register("key", () => [WTR.waterKey(), C.cragKey(), T.treeKey(), P.placeKey(), WK.workKey()].filter(Boolean).join("."), I);
 
 // the storm's look (S): every slot answers "draw today's" when it does not draw
 register("stormBolt", S.stormBoltSprite, I);

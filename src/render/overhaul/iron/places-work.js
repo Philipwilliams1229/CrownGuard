@@ -40,7 +40,7 @@ import { grindFrame, GRIND_N } from "./work-grind.js";
 // make(): a sprite { cv, ox, oy } in canvas px of the 2x board. fixed: never mirrored (faces one way whatever the sun).
 const LAYOUT = {
   kingsroad: {
-    blocks: [{ x: 405, y: 57, rx: 64, ry: 17 }],
+    blocks: [{ x: 405, y: 50, rx: 64, ry: 24 }],   // the inn, its yard wall and trough, and the ground behind it (a hall there would stand inside its roof)
     inn: { x: 405, y: 66 },
     ground: (c) => {
       K.worn(c, 405 * 2, 70 * 2, 118, 13, W.EARTH, 8, 0.85);                         // the yard before the door
@@ -55,21 +55,21 @@ const LAYOUT = {
     pieces: [],
   },
   stonewatch: {
-    blocks: [{ x: 312, y: 492, rx: 104, ry: 50 }],
+    blocks: [{ x: 305, y: 482, rx: 100, ry: 40 }, { x: 322, y: 524, rx: 112, ry: 16 }],   // the faces, derrick and floor; the spoil, blocks, mud and crates
     ground: (c) => { W.pit(c, 300 * 2, 500 * 2, 100, 22, 5); W.mudPatch(c, 320 * 2, 524 * 2, 100, 14, 4); },
     pieces: [
       { id: "faceA", x: 302, y: 462, make: () => W.cutFace(140, 21, { seed: 5 }) },
       { id: "faceB", x: 282, y: 484, make: () => W.cutFace(90, 13, { seed: 13 }) },
       { id: "crane", x: 360, y: 486, fixed: true, make: () => W.crane(0.42) },
       { id: "winch", x: 373.5, y: 491, fixed: true, noShade: true, make: () => W.winch() },
-      { id: "spoil", x: 240, y: 518, make: () => W.spoil(18, { seed: 2 }) },
+      { id: "spoil", x: 252, y: 518, make: () => W.spoil(18, { seed: 2 }) },
       { id: "blocks", x: 310, y: 520, make: () => W.blocks(7, { seed: 4, tidy: false }) },
       { id: "crates", x: 396, y: 532, make: () => W.crates({ seed: 8 }) },
     ],
   },
   ironmouth: {
-    blocks: [{ x: 268, y: 74, rx: 108, ry: 32 }],
-    ground: (c) => { W.pit(c, 245 * 2, 84 * 2, 100, 22, 7); K.worn(c, 300 * 2, 96 * 2, 120, 9, W.EARTH, 6, 0.8); },
+    blocks: [{ x: 262, y: 64, rx: 116, ry: 40 }, { x: 347, y: 88, rx: 32, ry: 12 }],   // the faces (and the terrace above them), derricks, floor; the block stack
+    ground: (c) => { W.pit(c, 245 * 2, 84 * 2, 100, 22, 7); K.worn(c, 292 * 2, 94 * 2, 100, 8, W.EARTH, 6, 0.8); },
     pieces: [
       { id: "faceA", x: 247, y: 46, make: () => W.cutFace(140, 22, { seed: 8 }) },
       { id: "faceB", x: 225, y: 68, make: () => W.cutFace(96, 14, { seed: 14 }) },
@@ -77,7 +77,7 @@ const LAYOUT = {
       { id: "winch", x: 318.5, y: 75, fixed: true, noShade: true, make: () => W.winch() },
       { id: "craneW", x: 215, y: 66, fixed: true, make: () => W.crane(0.7, { high: 16 }) },
       { id: "blocks", x: 345, y: 94, make: () => W.blocks(6, { seed: 7 }) },
-      { id: "pal", x: 186, y: 99, make: () => W.palisade(60, { seed: 2 }) },
+      { id: "pal", x: 152, y: 78, make: () => W.palisade(40, { seed: 2 }) },   // closing the yard off from the wood
     ],
   },
 };
