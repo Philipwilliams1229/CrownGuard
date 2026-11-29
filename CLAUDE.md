@@ -2009,6 +2009,11 @@ archers don't count, the risen do); after that it walks on, still shooting. `--e
 after (swarm / burst): Ironmouth 426 / 301 -> 466 / 331, Citadel 4051 / 2822 -> 4109 / 3228, Crowstair 1998 / 1295
 -> 1975 / 1367, the Lichgate 907 / 1156 -> 1389 / 1164 (one run each). Provisional; the barrow archers keep it too
 (owner: "yes").
+**The Gravecaller too** (owner, 2026-11-29): his stand-off (100 from your soldiers) holds only while some of his column
+on foot is further down the road; the Risen any caller TOLLED up (`u.calledBy`, set in the summon loop) don't count, or
+he would never walk on (update.js `frontOf(g, tms, true)`). He keeps tolling as he marches. `--endure`, old -> new
+(swarm / burst): Cairnfields 885 / 293 -> 1047 / 360, Lichgate 1389 / 1164 -> 1197 / 1141, Throne of Dust 1776 / 1835
+-> 1776 / 1328, Dead Weir seeds 1-3 1837 / 720, 1683 / 643, 1882 / 785 -> 2953 / 568, 1899 / 630, 1920 / 584.
 
 ## Halls stand by the shape of their base (2026-11-18, owner request)
 
