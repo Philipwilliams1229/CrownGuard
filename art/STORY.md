@@ -73,12 +73,13 @@ before writing any of it into the game.
 - **The Crownlands are in late autumn** (owner, 2026-11-29: "fits the end of story vibe
   perfectly"): bare thorn and gold larch, the season of the Iron overhaul suggestion
   (`art/briefs/overhaul-iron-questions.md`, question 2), against the Greenwood's summer.
-- **The first level, the tutorial: the abandoned outpost** (owner, 2026-11-29). A goblin war band
+- **The first level, the tutorial: the abandoned outpost** (owner, 2026-11-29). It is today's
+  first level, the Vale Road, turned into the outpost (no extra level). A goblin war band
   is reported on the outer lands; the guard ride out to an outer-lands outpost and find it
   ABANDONED, its men gone. They start rebuilding its defences and fight off the goblins: the
   player's first battle, teaching building and fighting. The outpost was emptied on purpose: the
-  Marshal had pulled its men, so the raid would draw the guard away (who gave the order is found
-  out later). AFTER that level, the murder happens: the guard return to find the king dead. The
+  Marshal had pulled its men, so the raid would draw the guard away. Who gave the order is
+  revealed by the Marshal himself, at the feast (below). AFTER that level, the murder happens: the guard return to find the king dead. The
   first victory is hollow. Then the next morning's coronation.
 - **The goblins are not in on it.** They are an old enemy the old king fought for years; they hear
   he is dead and come to take advantage. The Marshal only used them (opened the way that night).
@@ -89,8 +90,13 @@ before writing any of it into the game.
 - **The Rimewater: the Jarl fights to the end.** No parley; the crown's letter is found in his
   longhouse afterwards.
 - **The turn: a feast that's a trap.** The Marshal calls the guard home to the capital to honour
-  them for saving the realm; the gates close behind them and his soldiers strike. They fight
-  their way out and the people rise with them.
+  them for saving the realm; the gates close behind them. Only once his paid and loyal soldiers
+  have filled the dining hall, trapping the heroes inside, does he reveal himself, and tells
+  them it was he who emptied the outpost that night. They fight their way out and the people
+  rise with them.
+- **The Marshal is first seen at the coronation**, the morning after the murder.
+- **Briefings are the Marshal's own, in TEXT only**: no spoken voices, comic-book style panels
+  (to be worked on), and not after every level.
 - **The Marshal's army in the finale: paid men.** The loyal soldiers walk away; he fights with
   hired swords, his own lords and the monsters he bought (dragons and the like mixed in).
 - **The common folk come to the guard's side:** random friendly reinforcements in the final
@@ -134,9 +140,13 @@ before writing any of it into the game.
 
 ## Open questions
 
+- **Why do the heroes walk into the feast** if the Hollowfen already brought it all together for
+  them? Options to put to the owner: they suspect but have no proof and go to find it; they go to
+  unmask him in front of the lords; the dead king's word is unclear to them until the feast; or
+  they don't trust it and go out of loyalty.
+
 - **Why do the necromancers raise the king?** Their revenge on the crown that banished
   them, or something the Marshal arranged.
-- **Is there an heir?** If so, the ending can crown them.
 - **The Rime's motive.** "Cannibals" was floated; the lead suggested the raiders' treaty
   with the old king died with him, or a long winter drives them south, and that cannibals
   could be a rumour rather than the truth. Undecided.
