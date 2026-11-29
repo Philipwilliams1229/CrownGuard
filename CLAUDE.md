@@ -1276,6 +1276,9 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   Powder Keg Runs facing each other whose kegs MEET mid-roll go up together in one much bigger
   blast. The owner would like more like it over time; put ideas to the owner before building any.
 - **Night maps** (2026-11-21): levels fought at night.
+- **Garrisoned ruins** (2026-11-29, from the Iron overhaul notes: "I have a plan for the future (note this)"): some of
+  the ruined or whole castle pieces placed as scenery get resident soldiers or archers who help defend, not
+  upgradeable and not under the player's control.
 - **Farmland ground (cultivated fields)** (2026-11-22, parked by the owner: "lets drop the farm textures for now,
   maybe we can revisit it in the future? like the terraces"): a generated patchwork of fields per board
   (`concept/overhaul2-ground.js`, notes "Round 3c" in its `.md`). What the owner liked: Cinderholt's version (big
