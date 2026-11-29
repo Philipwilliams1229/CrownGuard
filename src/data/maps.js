@@ -456,6 +456,11 @@ Object.assign(REALMS, {
       rivers: [{ pts: [[6.3, -0.5], [6.4, 4.8], [9.5, 6.8], [9.6, 10.5]], w: 34 }],
       ponds: [{ x: 132, y: 300, w: 54, h: 30 }],
       decorRecipe: { count: 11, types: ["ircrag", "irpine", "irtower", "irwall", "irbanner"] },
+      // the Iron overhaul (art/briefs/overhaul-build-ironford.md): its painters are the "iron" set
+      // (render/overhaul/iron/); `blocks`: the beacon on the moor (iron/places.js BEACON_BLOCKS), no hall on it;
+      // `layout` goes up whenever `blocks` change (data/checkpoint.js)
+      look: "overhaul", ovhSet: "iron", season: "lateautumn",
+      blocks: [{ x: 530, y: 90, rx: 126, ry: 40 }], layout: 1,
     },
   ),
   greyhelm: ironVariant(
