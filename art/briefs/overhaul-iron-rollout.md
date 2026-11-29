@@ -78,3 +78,17 @@ unsaid. `node --check` every module after a scripted edit. Delete scratch PNGs w
 ## STATUS
 
 - 2026-11-29: plan written; builders P, O, W, C, T dispatched.
+- 2026-11-29 (later): BUILT on every Iron board (branch only, not main). Builders' reports in this session; per board:
+  places (P: camps, stockade, beacons, ruins; `iron/places.js`, `places-kit.js`), work places (O, Opus:
+  `iron/places-work.js`, `work-*.js`: the inn on the King's Road, the grindstone on Gallows Cross, quarry B on
+  Stonewatch, quarry C on Ironmouth), water (W: walled A on Coldwater, stone tanks on the Muster, gorge pool on
+  Undercliff), crags (C: the crag line on Greyhelm, Crowstair, Blackcliff; road kept off the beach), trees (T: groves
+  on unbuildable ground, a mood per board, off ponds). ENGINE: the layout moved to `src/data/iron-places-layout.js`;
+  `src/data/iron-places.js` gives each realm its `blocks` and the decor pieces a place replaces, which data/terrain.js
+  REMOVES from DECOR at the end of the decor build (with every old `irbeacon`), so nothing invisible blocks a hall.
+  maps.js switches the 14 realms on (`IRON_OVH`). Sims `--chapter iron --endure`, better doctrine, seeds 1/2:
+  16026 / 15328 -> 15633 / 15123, all held; the Citadel after the stockade fix 3173 / 2948. ovh-identity on
+  Greenwood / Rime / Hollow / Ironford: identical. The Citadel's stockade lost its fire tower (it stood over the road).
+  Review page: private Artifact "Crownguard: the Iron Marches, every board" (slug be52c81a-f49a-4c9b-afd0-c02307f44331,
+  note boxes, db collection `notes`; source `scratchpad/iron-roll-page/gen.py`). Waiting on the owner's notes and the
+  call: main or a preview first.

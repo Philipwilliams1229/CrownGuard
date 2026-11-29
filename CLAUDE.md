@@ -1287,7 +1287,12 @@ storm, combined in `iron/wire.js`). New storm slots (`stormBolt`, `stormFoot`, `
 `stormWetRoad`, `stunSparks`, `unitSparks`, `stormNoteHall`, `stormHallShock`), every default today's. Ironford only so
 far: the granite gorge, humpbacks and a flat middle bridge (walkers at lift 0), the Iron tree set with storm-driven
 wind, erratics and the patched road, the beacon (its ground blocked), yellow lightning, the c-spark paralyze, the
-puddle strike's look. On the branch; the owner has not played it. Next: the other fourteen Iron boards.
+puddle strike's look. **Then every Iron board** (2026-11-29, owner: "Go for the rest"; `art/briefs/overhaul-iron-rollout.md`):
+the 14 others switch on in maps.js (`IRON_OVH`); places (camps, stockade, beacons, castle ruins, the inn, the grindstone,
+quarries) take ground through `src/data/iron-places.js` (`blocks`, and the decor they replace is REMOVED from DECOR in
+terrain.js, so nothing invisible blocks a hall); walled rivers on Coldwater, stone tanks on the Muster, the crag line on
+Greyhelm / Crowstair / Blackcliff. On the branch only; review page "Crownguard: the Iron Marches, every board" (slug
+be52c81a-f49a-4c9b-afd0-c02307f44331). Not on main until the owner says.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
