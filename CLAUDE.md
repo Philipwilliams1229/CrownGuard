@@ -1263,6 +1263,9 @@ apply to the whole first area"; brief `art/briefs/overhaul-greenwood-rollout.md`
 - NOT done: other
   seasons; anything seen on a phone beyond Millrace. Next area: the Iron Marches, CONCEPTS FIRST
   (`art/briefs/overhaul-iron-questions.md`).
+  The Rimewater's scouting (2026-11-29, owner: "preliminary scouting phase"): `art/briefs/overhaul-rime-scouting.md`
+  (what comes in from the Greenwood / Iron sets, what is new: the sea and beach first, no overhaul has touched it;
+  the Iron set lives on branch `claude/cool-cannon-tz47ct`, not main). Nothing drawn.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
