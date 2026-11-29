@@ -8,8 +8,8 @@ const ST = { lw0: 18, lw1: 18, apron: 14 };
 export const GORGE = { cut: 24, faceMax: 24 };
 // lit on its top-left, a dark gap between; `depth` runs from the water up the bank
 function loaf(s, depth, tone, X, Y) {
-  const row = Math.floor(depth / 6.4), cs = s / 12 + (row & 1) * 0.5 + (hs(row, 3, 95) - 0.5) * 0.6, col = Math.floor(cs);
-  const lx = cs - col, ly = depth / 6.4 - row, r = hs(col, row, 96), rx = (lx - 0.5) / (0.46 + r * 0.1), ry = (ly - 0.58) / 0.5;
+  const row = Math.floor(depth / 8), cs = s / 16 + (row & 1) * 0.5 + (hs(row, 3, 95) - 0.5) * 0.8, col = Math.floor(cs);
+  const lx = cs - col, ly = depth / 8 - row, r = hs(col, row, 96), rx = (lx - 0.5) / (0.4 + r * 0.14), ry = (ly - 0.58) / (0.44 + r * 0.1);
   if (rx * rx + ry * ry > 1.1) return null;
   const ti = clamp(Math.round(tone - 0.3 + (1 - ly) * 1.9 - lx * 0.5 + (r - 0.5) * 1.3), 0, 5);
   let c = GRAN[ti]; if (hs(X, Y, 97) > 0.97) c = lerp(c, hex("#9aa65a"), 0.5);           // lichen
@@ -115,12 +115,12 @@ export function dress(Fd, img) {
     }
     if (B.type !== "river") continue;
     const o = {};
-    for (let s = 14; s < B.total; s += 46) {
+    for (let s = 10; s < B.total; s += 28) {
       lineAt(B, s, o);
-      const cell = Math.floor(s / 46);
+      const cell = Math.floor(s / 28);
       for (const side of [1, -1]) if (hs(cell, side, 14) > 0.2) {
         const t2 = o.hw + 6 + hs(cell, side, 18) * 10, nx2 = -o.uy * side, ny2 = o.ux * side;
-        boulder(Fd, img, (o.x + nx2 * t2) * 2, (o.y + ny2 * t2) * 2, 3 + Math.floor(hs(cell, side, 19) * 4), 2 + Math.floor(hs(cell, side, 20) * 2), cell * 11 + side);
+        boulder(Fd, img, (o.x + nx2 * t2) * 2, (o.y + ny2 * t2) * 2, 4 + Math.floor(hs(cell, side, 19) * 5), 3 + Math.floor(hs(cell, side, 20) * 3), cell * 11 + side);
         const t = o.hw - 2.2 + hs(cell, side, 15) * 1.2;
         boulder(Fd, img, (o.x + nx2 * t) * 2, (o.y + ny2 * t) * 2, 3 + Math.floor(hs(cell, side, 16) * 3), 2 + Math.floor(hs(cell, side, 17) * 2), cell * 7 + side);
       }

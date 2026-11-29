@@ -282,12 +282,26 @@ const sprite = (i, layer) => {
 };
 export const bridgeMB = () => { let n = 0; for (const s of SPR.values()) n += s.bytes; return n / 1048576; };
 
-// today's bridge with its side pieces (parapets, newels, the flank strip) clipped away, plain even paving
+// today's bridge with its side pieces (parapets, newels, the flank strip) clipped away, plain even paving.
+// The clip is a SOURCE rectangle on bridge.js's own baked sprite (a ctx.clip over it cost ~4.5 ms a frame): one
+// drawBridge call into a scratch canvas per sun makes bridge.js bake it (b._spr), then a blit a frame.
+let scratch = null;
+const CLIP = new Map();   // per sun and span: the clipped copy { cv, x, y, w, h } (small, so the blit is cheap)
+onDay(() => { releaseDeep(CLIP); CLIP.clear(); });
 const drawToday = (ctx, b, time) => {
-  const e = engineEndsOver(b), half = (e.d1 - e.d0) / 2;
-  ctx.save(); ctx.beginPath(); ctx.rect(b.x - 32.5, e.y - half - 12, 65, 2 * half + 14); ctx.clip();
-  drawBridge(ctx, b, time);
-  ctx.restore();
+  const key = `${DAY.id}|${REALM && REALM.id}|${b.x}|${b.y}`;
+  let c = CLIP.get(key);
+  if (!c) {
+    if (!scratch) scratch = document.createElement("canvas").getContext("2d");
+    drawBridge(scratch, b, time);   // makes bridge.js bake its sprite (b._spr)
+    const s = b._spr; if (!s) return;
+    const e = engineEndsOver(b), half = (e.d1 - e.d0) / 2, k = s.cv.width / s.w;
+    const x0 = Math.max(b.x - 32.5, s.x0), y0 = Math.max(e.y - half - 12, s.y0), x1 = Math.min(b.x + 32.5, s.x0 + s.w), y1 = Math.min(e.y + half + 2, s.y0 + s.h);
+    const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round((x1 - x0) * k)); cv.height = Math.max(1, Math.round((y1 - y0) * k));
+    cv.getContext("2d").drawImage(s.cv, (x0 - s.x0) * k, (y0 - s.y0) * k, cv.width, cv.height, 0, 0, cv.width, cv.height);
+    c = { cv, x: x0, y: y0, w: cv.width / k, h: cv.height / k }; CLIP.set(key, c);
+  }
+  ctx.drawImage(c.cv, c.x, c.y, c.w, c.h);
 };
 // every foot standing in the water, for the live water's foam
 export const ovhBridgePiers = () => spans().flatMap((sp) => {
