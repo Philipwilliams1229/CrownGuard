@@ -92,7 +92,7 @@ const M = {
   tor: mat("#7e7a74", { contrast: 1.35 }), torD: mat("#615e5c", { contrast: 1.3 }),
   grit: mat("#86857e", { contrast: 1.3 }), gritD: mat("#64636a", { contrast: 1.25 }),
   slate: mat("#666a76", { contrast: 1.25 }), slateD: mat("#4e525e", { contrast: 1.2 }), cut: mat("#747884", { contrast: 1.05 }),
-  pal: mat("#8e8c8c", { contrast: 0.9 }), palB: mat("#8e8c8c", { contrast: 0.85 }), palD: mat("#868684", { contrast: 0.85 }),
+  pal: mat("#8c908c", { contrast: 0.9 }), palB: mat("#8a908a", { contrast: 0.85 }), palD: mat("#848a86", { contrast: 0.85 }),
   moss: mat("#6a7a36"), mossD: mat("#566428"),
   lichG: mat("#a8b090"), lichY: mat("#c4b048"), lichR: mat("#b0643a"),
   heath: mat("#7a4c7a"), heathL: mat("#a8689a"), heathD: mat("#5a3a5c"),

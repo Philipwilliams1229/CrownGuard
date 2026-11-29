@@ -380,22 +380,24 @@ const edgeOf = (mask, b) => {
 // today's tower shock in yellow: short 1-px curved arcs that LEAVE the silhouette and come BACK to it (never free in the air)
 const shockArcs = (c, mask, b, n, f, id) => {
   const E = edgeOf(mask, b); if (E.length < 8) return;
-  const fh = f >> 1, cx = b.x + b.w / 2, cy = b.y + b.h / 2, Lmin = clamp(b.w * 0.18, 5, 9), Lmax = clamp(b.w * 0.34, 8, 16);
+  const fh = Math.floor((f + id) / 3), cx = b.x + b.w / 2, cy = b.y + b.h / 2, Lmin = clamp(b.w * 0.25, 7, 12), Lmax = clamp(b.w * 0.5, 12, 26);   // each arc holds three frames
   for (let i = 0; i < n; i++) {
-    if ((fh + i + id) % 4 === 0) continue;
+    if ((fh + i + id) % 5 === 0) continue;
     const A = E[Math.floor(h2(fh + id, i, 320) * E.length)];
     const want = Lmin + h2(fh + id, i, 321) * (Lmax - Lmin);
     let Bp = null, best = 1e9;
     for (let k = 0; k < E.length; k += 2) { const e = E[k], d = Math.hypot(e[0] - A[0], e[1] - A[1]); if (d >= Lmin * 0.8 && Math.abs(d - want) < best) { best = Math.abs(d - want); Bp = e; } }
     if (!Bp) continue;
     const mx = (A[0] + Bp[0]) / 2, my = (A[1] + Bp[1]) / 2, dx = mx - cx, dy = my - cy, dl = Math.hypot(dx, dy) || 1, d = Math.hypot(Bp[0] - A[0], Bp[1] - A[1]);
-    const kx = mx + dx / dl * d * 0.9, ky = my + dy / dl * d * 0.9;   // the control point bows OUT, away from the body
-    let px0 = A[0], py0 = A[1];
-    for (let k = 1; k <= 10; k++) {
-      const t = k / 10, x = (1 - t) * (1 - t) * A[0] + 2 * (1 - t) * t * kx + t * t * Bp[0], y = (1 - t) * (1 - t) * A[1] + 2 * (1 - t) * t * ky + t * t * Bp[1];
-      seg(c, px0, py0, x, y, 1, Y[0], 1); px0 = x; py0 = y;
-    }
-    dot(c, A[0], A[1], "#fffbe0", 1, 2); dot(c, Bp[0], Bp[1], "#fffbe0", 1, 2);
+    const ox = dx / dl, oy = dy / dl, kx = mx + ox * d * 1.35, ky = my + oy * d * 1.35;   // bows OUT, 1.5x further than before
+    const pts = [];
+    for (let k = 0; k <= 14; k++) { const t = k / 14; pts.push([(1 - t) * (1 - t) * A[0] + 2 * (1 - t) * t * kx + t * t * Bp[0], (1 - t) * (1 - t) * A[1] + 2 * (1 - t) * t * ky + t * t * Bp[1]]); }
+    const ex = Math.round(ox), ey = Math.round(oy);
+    // a 1-px amber edge on the side away from the body, then the saturated yellow line, then a pale core every other step
+    for (let k = 1; k < pts.length; k++) seg(c, pts[k - 1][0] + ex, pts[k - 1][1] + ey, pts[k][0] + ex, pts[k][1] + ey, 1, "#b8860f", 0.9);
+    for (let k = 1; k < pts.length; k++) seg(c, pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1], 1, Y[2], 1);
+    for (let k = 1; k < pts.length - 1; k += 2) dot(c, pts[k][0], pts[k][1], Y[0], 1, 1);
+    dot(c, A[0], A[1], Y[0], 1, 2); dot(c, Bp[0], Bp[1], Y[0], 1, 2);
   }
 };
 // ---- the per-option effects on a foe / a hall ------------------------------------------------------------------------------------
@@ -546,7 +548,7 @@ const hallStrike = (c, P, o, key, e, T, f, F, G) => {
   c.drawImage(out, cr.x, cr.y);
   // light on the ground round the struck base, and sparks
   const gy = H.t.y * RES + 6, base = b.w * 0.6;
-  if (o.hall === "shock") shockArcs(c, H.mask, b, 5, f, (H.t.id | 0) + 1);
+  if (o.hall === "shock") shockArcs(c, H.mask, b, 4, f, (H.t.id | 0) + 1);
   if (o.hall !== "shock") litEllipse(c, cx, gy, base, base * 0.3, 0.28 * s, false, 0.8);
   if (o.hall === "scan") { ring(c, cx, gy, base * 1.05, base * 0.34, Y[2], 0.9 * s, 1, 4); ring(c, cx, gy, base * 0.8, base * 0.26, Y[0], 0.8 * s, 1, 6); }
   if (o.hall === "rim") ring(c, cx, gy, base * 1.1 + (f % 8), base * 0.34 + (f % 8) * 0.3, Y[1], 0.7 * (1 - (f % 8) / 8) * s, 1);
