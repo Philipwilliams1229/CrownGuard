@@ -453,6 +453,7 @@ export const compose = (P, key, f, F = 24, opt = {}) => {
   }
   // puddles (under the actors)
   for (const { e, T } of states) if (e.type === "puddle") puddleGround(c, P, o, key, e, T, f, F, G);
+  for (const { e, T } of states) openGround(c, e, T);
   c.drawImage(G.hallsOnly, 0, 0);               // halls stand in front of a puddle
   // soldiers and the rest of the foes: the actor layer with the target boxes cut out
   const rest = mk(PW, PH), rc = rest.getContext("2d"); rc.drawImage(G.actors, 0, 0);
@@ -537,6 +538,13 @@ const hallStrike = (c, P, o, key, e, T, f, F, G) => {
   }
   if (o.hall !== "shock") for (let k = 0; k < 7; k++) { const hv = h2(f, k, 5); dot(c, b.x + hv * b.w, b.y + h2(k, f, 6) * b.h * 0.9, Y[(k & 1) ? 0 : 1], s * (0.6 + 0.4 * h2(k, f, 7))); }
 };
+// the stroke's radius lies lit on the dry ground, UNDER the bodies (it grows out in a few frames, holds, fades)
+const openGround = (c, e, T) => {
+  if (e.type !== "open" || T.d < 0 || T.d > 14) return;
+  const bx = e.sx * RES, by = e.sy * RES, R = (e.r || 45) * RES * Math.min(1, (T.d + 1) / 3.5), lit = T.d < 6 ? 0.55 : 0.55 * (1 - (T.d - 6) / 8);
+  litEllipse(c, bx, by, R, R * 0.5, lit, false, 0.8);
+  ring(c, bx, by, R, R * 0.5, Y[2], 0.85 * (T.d < 8 ? 1 : 1 - (T.d - 8) / 7), 1);
+};
 const strokeFx = (c, P, o, key, e, T, f) => {
   if (T.d < 0) return;
   const bx = e.sx * RES, by = e.sy * RES;
@@ -546,12 +554,6 @@ const strokeFx = (c, P, o, key, e, T, f) => {
     if (T.d <= 1) litEllipse(c, bx, by, 18, 9, 1, true, 0.95);
     else litEllipse(c, bx, by, 12, 6, 0.8, true, 0.9);
     if (o.bolt === "glass") for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; seg(c, bx, by, bx + Math.cos(a) * 26, by + Math.sin(a) * 13, 1, Y[1], 0.9); }
-  }
-  // the stroke's radius lies lit on the dry ground (it grows out in three frames, holds, fades); a puddle lights only its own shape
-  if (e.type === "open" && T.d >= 0 && T.d <= 14) {
-    const R = (e.r || 45) * RES * Math.min(1, (T.d + 1) / 3.5), lit = T.d < 6 ? 0.55 : 0.55 * (1 - (T.d - 6) / 8);
-    litEllipse(c, bx, by, R, R * 0.5, lit, false, 0.8);
-    ring(c, bx, by, R, R * 0.5, Y[2], 0.85 * (T.d < 8 ? 1 : 1 - (T.d - 8) / 7), 1);
   }
 };
 
