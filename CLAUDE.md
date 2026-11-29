@@ -1690,6 +1690,11 @@ Fable 5.2 (up to ~140 calls each). From now on:
   "opus"`); Sonnet artists keep first fix passes on files they own. No Opus art director: the lead reviews, Fable
   diagnoses weak spots. Building into the game: the concept artists port their own panels, as in the Greenwood.
   Redrawing older art to the new standard: not now (finish the Iron Marches first).
+- **Concept pages carry their pictures INSIDE the page** (2026-11-29: the Iron round 6 page's own image files stopped
+  loading in the viewer, on the owner's iPad and on the web, even fetched by script; round 5's had worked the day
+  before): inline every still and loop as a `data:image/webp;base64,...` table in the page (`PICS`, set `img.src`
+  from it), WebP q88 stills / q82 loops; a ~14 MB page with 35 pictures loads fine. publish_files takes up to 32 MiB
+  a file. Test it served alone (no files beside it) before publishing.
 - **A known weak spot goes to Fable before the owner sees it** (owner, 2026-11-29: "If you have something you know
   is 'weak', have fable take a peak before sending it to me to see if it can direct you for a fix"): before a concept
   page is published, every weak spot the lead or an artist names goes to a Fable advisor (`subagent_type: "advisor"`,

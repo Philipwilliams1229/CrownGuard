@@ -34,3 +34,10 @@ Private Artifact "Crownguard Iron Overhaul, Round 6" (slug ae4bd7c3-214a-4719-98
 (db collection `notes`). Page source in the session scratchpad `iron-page6/`. Each panel NOW beside ROUND 5 (`_r5`
 shots). The crag tops and the paralyze sparks were drawn by Opus artists (the owner's rule for fixes that came back
 weak before); the inn redrawn 1.3x by its Opus artist.
+
+## The owner's notes on round 6 (2026-11-29)
+
+"Everything else looks ready": inn, camp, crags, middle bridge APPROVED. Storm: "All the arcs look the same, you can
+make some have a bit longer path. And have some on the front of the soldier and tower as well. They don't have to all
+be along the edges of the figure." Sent to the storm's Opus artist (round 7 for the paralyze only).
+The page's own image files stopped loading in the viewer; it was republished with every picture inlined (see CLAUDE.md).
