@@ -330,7 +330,7 @@ export const shrubDrift = (ctx, cx, cy, rx, ry, seed, n, feet = []) => {
       const u = (i + 0.5) / w * 2 - 1, v = (j + 0.5) / h * 2 - 1, e = (u * u * 0.9 + v * v * 1.1) + (hash(i + x | 0, j + y | 0) - 0.5) * 0.4;
       if (e > 1) continue;
       if (j === 0 && nb.has(i) && w > 6) continue;   // notches out of the top row
-      let t = j < 2 && hash(i, j + x | 0) > 0.8 ? 3 : j >= h - 1 ? 0 : (hash(i * 3, j + y | 0) > 0.55 ? 2 : 1);
+      let t = j < 2 && hash(i, j + x | 0) > 0.8 ? 3 : j >= h - 1 && hash(i, j + 5) > 0.4 ? 0 : (hash(i * 3, j + y | 0) > 0.3 ? 2 : 1);
       let col = olive ? OL[Math.min(2, t > 2 ? 2 : t > 0 ? 1 : 0)] : (rust ? RU : CR)[t];
       if (!olive && j === 1 && i === fl) col = "#6a7438";   // an olive fleck in the clump
       px1(ctx, Math.round(x - w / 2 + i), Math.round(y - h + j), warmH(col));
