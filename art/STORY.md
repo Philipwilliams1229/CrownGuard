@@ -82,8 +82,13 @@ before writing any of it into the game.
   - **Osric: battle chaplain of the old wars.** He marched with the young king in the heyday,
     praying over the wounded and swinging a mace when he had to; old comrades (so he can appear in
     the heyday panels too).
-  - **Hale:** open (the owner asked for more options).
-  - **Ysolde:** open.
+  - **Hale: captain of the guard at the king's castle gate,** at that post for years and years.
+    A man of the people; the king was always kind to Hale and his guards and knew them by name.
+    (His gate guards are the game's Gate Guard castle work, the halberdiers.)
+  - **Ysolde: a prodigy, head of the college of magic in the capital and a trusted adviser.** She
+    is the one who uncovered the necromancers and had them banished (so the Hollowfen is personal
+    for her, and they know her name).
+  - Osric did NOT know the Marshal in the old wars (the Marshal commanded other fronts).
 - **The guard's bonds:** Aldric and Hale are old rivals (the noble knight and the commoner
   captain: friendly rivalry, deep respect); Osric and Ysolde, faith against magic (they argue
   about the gods and the arcane, and each saves the other); Wren is a loner huntress.
@@ -190,6 +195,11 @@ before writing any of it into the game.
   their own); the militia horn and the Levy's bands are the nearest thing today.
 
 ## Open questions
+
+- **Where was Hale on the night of the murder?** He guards the castle gate, yet the killer got in.
+  Possibilities: the Marshal's order sent Hale and his gate men out with the guard to the outpost,
+  leaving the gate to the Marshal's own men; or Hale was at his post and the killer came another
+  way. Either makes the night personal for him.
 
 - **Why do the heroes walk into the feast** if the Hollowfen already brought it all together for
   them? The owner leans to: they SUSPECT but have no proof; the king's word could mean anything,
