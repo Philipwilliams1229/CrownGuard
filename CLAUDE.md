@@ -11,6 +11,11 @@ https://philipwilliams1229.github.io/CrownGuard/ (GitHub Pages, ~1 minute).
   kind of art lives, fonts, performance, and the lab pages for checking work.
 - `art/DESIGN-BRIEF.md` / `art/GEMINI-PROMPTS.md` — sprite sizes and prompts
   if AI-painted images are ever used.
+- **Tools to remember for hero art** (owner, 2026-11-29: "may need it to create
+  some hero art"): https://gamelabstudio.co/ai-animation-generator (an AI
+  animation generator). Not tried yet; any image it makes still goes through the
+  GEMINI-PROMPTS.md route (magenta ground, cut, shrunk, snapped to pixels) and
+  the style guide's rules before it reaches the game.
 
 ## The iOS app (2026-10-16, owner request)
 
