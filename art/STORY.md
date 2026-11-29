@@ -221,7 +221,15 @@ keep both in step when the owner decides something.
 
 ## Open questions
 
-- **The names:** the old king, the realm, the capital, the guard's order, the game itself.
+- **The names** (parked 2026-11-29, owner: "Kingsworn I feel is close ... we are very close to a good
+  title. Let's park it for now"): the old king, the realm, the capital, the guard's order, the game.
+  Ideas so far: title KINGSWORN (closest; no game of that name found), The Empty Crown / Crown of None,
+  Realm Reforged; ruled out as titles: Sworn (Team17's 2025 Arthurian game), Fealty (2024 Steam 4X),
+  King's Guard / Kingsguard (a 2025 medieval tower defense on Steam, King's Guard TD, Kingdom Guard TD on
+  mobile, Game of Thrones), Oathsworn, Crownfall, Oathkeepers. "The King's Guard" could still name the
+  heroes' order inside the story. Old-English ideas: the king Edric / Aldwin / Godwin / Leofric
+  ("beloved ruler"); the Marshal Wulfric / Eadric; the realm Eastmark / Aldmere / Wealdmark; the capital
+  Kingsbury / Aldstow. Only web searches so far, no App Store or trademark check.
 - **The Ashen Reach** (zone V): what becomes of it.
 - **Why do the heroes walk into the feast** if the Hollowfen already brought it all together for
   them? The owner leans to: they SUSPECT but have no proof; the king's word could mean anything,

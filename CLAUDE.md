@@ -1352,7 +1352,8 @@ Bring these up with the owner; don't act on them unasked.
   Measured there too: the campaign map makes ~760 canvases only the FIRST time (the title's warm-up; ~2 a visit
   after), a level ~500-1000 the first time, and a battle ~35 a second (figure frames baking as new poses show up).
 - **A new name for the game** (2026-11-26, owner: "I still don't like crownguard"; "we'll come back to
-  this"). Ruled out: Siegebreaker / Siege Breaker(s) / Siege Break (a 2024 tower defense on Steam is
+  this"; 2026-11-29, from the story: "Kingsworn I feel is close", parked again; the list is in
+  `art/STORY.md`, Open questions). Ruled out: Siegebreaker / Siege Breaker(s) / Siege Break (a 2024 tower defense on Steam is
   "Siegebreaker"; Halfbrick's iOS "Siege Breakers"; a "Siege Break" app; several more). The owner turned
   down long lists of castle compounds (Marchward, Gatehold...), castle words (Portcullis, Barbican...)
   and "<world> Defense" names. Closest so far: The Best Defense (liked the saying "the best defense is a
