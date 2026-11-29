@@ -139,23 +139,23 @@ const block = (px, xl, xr, y0, h, d, fam, mt, topM, z, R, o = {}) => {
         const su = v < sy + 0.25 ? 0.56 : 0.44;   // the shade plane, a dog-leg too, bounded east so a mid strip is left before the shoulder
         if (v >= sy && u >= su && u < 0.7) set(x, y, -1); else if (v >= sy && u >= su - 2 / W && u < su && ck(x, y)) set(x, y, -1);
         if (u >= 0.8 && y >= 3) set(x, y, -1); else if (u >= 0.8 - 2 / W && u < 0.8 && y >= 3 && ck(x, y)) set(x, y, -1);   // the east shoulder
-        if (u >= 0.8 && v >= 0.72) set(x, y, -2);   // the core
+        if (u >= 0.82 && v >= 0.75) set(x, y, -1.4);   // the core (CORE dial)
       } else if (u >= 0.76 && y >= 3) set(x, y, -1);
     }
     // the ledge: a 2-px lit lip over a shadow wedge on the east half, tapering west
     const ledges = h > 26 ? 2 : h > 14 ? 1 : 0;
     for (let n = 0; n < ledges; n++) {
-      const ly = Math.round(ledgeY !== null && n === 0 ? ledgeY - Y0 : H * (0.3 + R() * 0.15)), span = Math.round(W * (0.45 + R() * 0.2)), LEDGE = 3 + Math.floor(R() * 3);
+      const ly = Math.round(ledgeY !== null && n === 0 ? ledgeY - Y0 : H * (0.3 + R() * 0.15)), span = Math.round(W * (0.45 + R() * 0.2)), LEDGE = 3;
       for (let x = W - span; x < W - 1; x++) {
         const t = (x - (W - span)) / span, dep = Math.max(1, Math.round(LEDGE * t));
         set(x, ly, 1); set(x, ly + 1, 1);
-        for (let k = 0; k < dep; k++) set(x, ly + 2 + k, k === 0 ? -2 : -1);
+        for (let k = 0; k < dep; k++) set(x, ly + 2 + k, -1);
       }
     }
     // at most one crack, only on a wide loaf: a 2-px V at the top, 1 px below, one kink
-    if (w > 34 && R() > 0.4) { let cx = Math.round(W * 0.28), len = Math.round(H * 0.4); for (let k = 0; k < len; k++) { const yy = 2 + k; if (k === Math.floor(len / 2)) cx += R() > 0.5 ? 1 : -1; if (k < 2) { set(cx, yy, -2); set(cx + 1, yy, -2); } else set(cx, yy, -1); } }
+    if (w > 34 && R() > 0.4) { let cx = Math.round(W * 0.28), len = Math.round(H * 0.4); for (let k = 0; k < len; k++) { const yy = 2 + k; if (k === Math.floor(len / 2)) cx += R() > 0.5 ? 1 : -1; if (k < 2) { set(cx, yy, -1); set(cx + 1, yy, -1); } else set(cx, yy, -1); } }
     // clustered weathering, in the mid plane only: 2-3 px pits with a 2-px lip below, one 2-px streak
-    const PITS = Math.min(3, Math.floor(w * h / 260));
+    const PITS = 0;
     for (let k = 0; k < PITS; k++) { const px0 = 4 + Math.floor(R() * Math.max(1, W * 0.5)), py0 = 3 + Math.floor(R() * Math.max(1, H * 0.5)), pw = 2 + Math.floor(R() * 2); if (at(Math.min(W - 1, px0), py0) !== 0 || at(Math.min(W - 1, px0 + pw), py0 + 3) !== 0) continue; for (let yy = 0; yy < 2; yy++) for (let xx = 0; xx < pw; xx++) set(px0 + xx, py0 + yy, -1); for (let xx = 0; xx < pw; xx++) { set(px0 + xx, py0 + 2, 1); set(px0 + xx, py0 + 3, 1); } }
     if (w > 24 && h > 12) { const sx = Math.round(W * (0.4 + R() * 0.2)), sy0 = 3, ln = 6 + Math.floor(R() * 5); for (let k = 0; k < ln; k++) { if (at(sx, sy0 + k) <= 0) { set(sx, sy0 + k, -1); if (k < ln * 0.6) set(sx + 1, sy0 + k, -1); } } }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = Math.max(-2, Math.min(1, B[y * W + x])); if (v) px.tone(X0 + x, Y0 + y, v); }
