@@ -80,8 +80,8 @@ const KIND = {
   stockade: (v) => {
     const full = v === "stock", o = full ? [219, 246] : [130, 246], P = (x, y) => [x - o[0], y - o[1]];
     const at = (key, x, y, make, ex) => it(key, ...P(x, y), make, ex);
-    if (v === "stockT") return { ground: 105, items: [it("pa1", -62, 0, () => Q.palisade(110, { seed: 3 })), it("pa2", 64, 2, () => Q.palisade(70, { seed: 4 })), it("t1", 0, -2, () => Q.timberTower(36, { fire: true })),
-      it("gate", 0, 28, (T) => Q.gateway({ t: T }), { anim: true }), it("std", 96, 12, (T) => Q.standard(T, { h: 36, amp: 2 }), { anim: true })], flames: [fl(0, -2 - (36 + 9) * 2.3 / 2, 14, 2, { h: 70, wind: 1.2, k: 1.1, dark: 0 })] };
+    if (v === "stockT") return { ground: 105, items: [it("pa1", -62, 0, () => Q.palisade(110, { seed: 3 })), it("pa2", 64, 2, () => Q.palisade(70, { seed: 4 })),
+      it("gate", 0, 4, (T) => Q.gateway({ t: T }), { anim: true }), it("std", 96, 12, (T) => Q.standard(T, { h: 36, amp: 2 }), { anim: true })], flames: [] };   // no fire tower: it rose over the road's edge (owner: nothing in the path)
     const items = full ? [
       at("pa1", 108, 200, () => Q.palisade(220, { seed: 3 })), at("pa2", 330, 200, () => Q.palisade(130, { seed: 4 })),
       at("t1", 236, 210, () => Q.timberTower(36, { fire: true })), at("t2", 28, 214, () => Q.timberTower(36, { seed: 5 })), at("t3", 410, 214, () => Q.timberTower(36, { seed: 6, fire: true })),
