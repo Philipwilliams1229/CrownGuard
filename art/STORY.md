@@ -67,6 +67,11 @@ before writing any of it into the game.
 - **Names sound Old English / Anglo-Saxon** (like Aldric, Osric, Wren, Hale): the old king and the
   realm get names in that vein (e.g. a king like Edric or Aldwin, a realm like Eastmark; actual
   names chosen later).
+- **Each hero's tie to the old king** (lead's draft, the owner asked for it; to be changed freely):
+  Wren, an orphan of the outer lands he took in; Aldric, knighted by his own hand as a boy squire;
+  Osric, his confessor and the friar who heard his last confession; Hale, a common watchman he
+  raised to captain for holding a gate when the lords fled; Ysolde, the court mage he protected
+  when the lords wanted the stormcallers banished like the necromancers.
 - **The guard's bonds:** Aldric and Hale are old rivals (the noble knight and the commoner
   captain: friendly rivalry, deep respect); Osric and Ysolde, faith against magic (they argue
   about the gods and the arcane, and each saves the other); Wren is a loner huntress.
@@ -74,7 +79,8 @@ before writing any of it into the game.
   for him, not for the court, so his death is personal for her. Growing up among them she became
   friendly with the rest of the guard, though she is still the loner.
 - **The Hollowfen chapter: hunting the necromancers.** The Marshal sends the guard to wipe out the
-  banished necromancers ("they must have done it"); the dead rise all chapter; at its end the guard
+  banished necromancers ("they must have done it"), ON PURPOSE to silence the only witnesses who
+  know who paid them: the guard are his cleaners without knowing it (seen clearly on a replay); the dead rise all chapter; at its end the guard
   find the necromancers' prize: the king himself.
 - **Laying the king to rest:** all five together, Osric giving the last rites; all five hear his
   final word.
@@ -114,6 +120,9 @@ before writing any of it into the game.
 - **Why the dead king is raised: the Marshal paid the necromancers.** He had the body taken to
   the fen and raised, so the guard would find their king a monster and blame the dead. It
   backfires: laid to rest, the king's last word gives him away.
+- **Why the guard goes to the Rimewater:** the coast burns (longships raid the north the moment
+  the king is dead) AND the Marshal names the clans a suspect (the treaty gave them a reason), so he
+  sends the guard to drive them off and find out.
 - **The Rimewater: the Jarl fights to the end.** No parley; the crown's letter is found in his
   longhouse afterwards.
 - **The turn: a feast that's a trap.** The Marshal calls the guard home to the capital to honour
@@ -127,8 +136,11 @@ before writing any of it into the game.
 - **The Marshal is first seen at the coronation**, the morning after the murder.
 - **Briefings are the Marshal's own, in TEXT only**: no spoken voices, comic-book style panels
   (to be worked on), and not after every level.
-- **The Marshal's army in the finale: paid men.** The loyal soldiers walk away; he fights with
-  hired swords, his own lords and the monsters he bought (dragons and the like mixed in).
+- **The Marshal's army in the finale: paid men and his lords' retainers.** The realm's loyal
+  soldiers walk away; he fights with the lords who swore fealty to him (they send their soldiers),
+  hired swords and the monsters he bought (dragons and the like mixed in). The lords' men are
+  today's Iron army, simply recoloured in their houses' colours (owner: "simple recoloring and
+  we'd have it").
 - **The common folk come to the guard's side:** random friendly reinforcements in the final
   chapter's levels (levy, farmers, blacksmiths and the like; the game already has militia
   farmers, yeomen and the Levy's men to start from).
