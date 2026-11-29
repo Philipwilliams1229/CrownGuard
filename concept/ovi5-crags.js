@@ -130,9 +130,9 @@ const block = (px, xl, xr, y0, h, d, fam, mt, topM, z, R, o = {}) => {
       const dy = y - yt, edge = s1 - dy * sl;   // the lit plane's east edge slants back toward the west as it goes down
       if (dy < h * 0.62 && x < edge - 1) px.tone(x, y, 1);
       else if (dy < h * 0.62 && x < edge + 1 && ((x + y) & 1) === 0) px.tone(x, y, 1);
-      if (y > lowY && x > s2 - (y - lowY) * 0.8) { if (y > lowY + 1 || ((x + y) & 1) === 0) px.tone(x, y, -1); }
+      if (y > lowY && x > s2 - (y - lowY) * 0.8 && ((x + y) & 1) === 0) px.tone(x, y, -1);
     }
-    if (w > 20) { const sx = Math.round(xl + w * (0.35 + R() * 0.4)), sy = yt + 2 + Math.floor(R() * 3), ln = 4 + Math.floor(R() * 5); for (let k = 0; k < ln && sy + k < y0 - 2; k++) px.tone(sx + (k > 3 ? 1 : 0), sy + k, -1); }
+    if (w > 20) { const sx = Math.round(xl + w * (0.35 + R() * 0.4)), sy = yt + 2 + Math.floor(R() * 3), ln = 4 + Math.floor(R() * 5); for (let k = 0; k < ln && sy + k < y0 - 2; k++) if (k % 2 === 0) px.tone(sx + (k > 3 ? 1 : 0), sy + k, -1); }
     if (o.moss !== false) for (let k = 0; k < 2 + Math.floor(w / 24); k++) px.dot(xl + 2 + R() * (w - 4), yt + 1 + R() * h * 0.45, [M.lichG, M.lichY, M.lichG][k % 3], z + 0.2, { noLine: true });
   }
   if (cut) {

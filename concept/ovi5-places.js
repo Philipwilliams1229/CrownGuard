@@ -229,13 +229,28 @@ export const crates = (o = {}) => mm(`crates|${JSON.stringify(o)}`, () => mkp(2.
   if (o.broken) px.part().capsule(6, -7, 1, 12, -2, 1, V.woodD, 3);
   tufts(px, -17, 17, 0.5, R, 1, 3.4, { every: 3 });
 }, 3));
-export const wagon = (o = {}) => mm(`wagon|${JSON.stringify(o)}`, () => mkp(2.3, 70, 46, (px) => {
-  const R = rng(o.seed ?? 11), bw = 26;
-  const wheel = (x, z, tilt = 0) => { px.part().ellipse(x, -6.5 + tilt, 6.5, 6.5, V.woodD, z, { round: 0.9 }); px.part().ellipse(x, -6.5 + tilt, 4.6, 4.6, V.hole, z + 0.05); for (let a = 0; a < 3.14; a += 0.8) px.part().line(x + Math.cos(a) * 4.6, -6.5 + tilt + Math.sin(a) * 4.6, x - Math.cos(a) * 4.6, -6.5 + tilt - Math.sin(a) * 4.6, V.woodL, z + 0.1); px.dot(x, -6.5 + tilt, I.steelD, z + 0.2); };
-  wheel(-11, 1.8); px.part().rect(-bw / 2, -17, bw, 8, V.wood, 2, { n: F_FRONT }); px.toneLine(-bw / 2 + 1, -13, bw / 2 - 1, -13, -1); px.part().poly([[-bw / 2, -17], [bw / 2, -17], [bw / 2 - 2, -19], [-bw / 2 + 2, -19]], V.woodL, 2.05, { n: F_TOP });
-  if (!o.bare) { px.part().ellipse(0, -20, bw / 2 - 1, 8.5, o.cover ?? I.can, 2.4, { round: 0.85 }); px.part().poly([[-bw / 2 + 1, -18], [bw / 2 - 1, -18], [bw / 2 - 1, -12], [-bw / 2 + 1, -12]], o.cover ?? I.can, 2.3); for (const x of [-8, 0, 8]) px.toneLine(x, -27, x + (x < 0 ? -1 : 1), -18, -1); px.part().ellipse(-bw / 2 + 2, -17.5, 1.6, 4, V.hole, 2.5); if (o.stripe !== false) px.part().poly([[-bw / 2 + 2, -23], [bw / 2 - 2, -23], [bw / 2 - 2, -21], [-bw / 2 + 2, -21]], I.ox, 2.5); }
-  else for (let k = 0; k < 4; k++) px.part().capsule(-9 + k * 6, -19, 0.9, -9 + k * 6, -24 - (o.broken ? k : 0), 0.9, V.woodD, 2.4);
-  wheel(11, 3, o.broken ? 3 : 0); px.part().capsule(bw / 2, -13, 1, bw / 2 + 12, -6, 0.9, V.woodD, 2.2);
+export const wagon = (o = {}) => mm(`wagon2|${JSON.stringify(o)}`, () => mkp(2.3, 76, 52, (px) => {
+  const R = rng(o.seed ?? 11), bw = 28, bt = -17, cov = o.cover ?? I.can;
+  // the wheels of both sides use ONE depth rule: the far pair sits up and back, darker, BEHIND the bed; the near pair in front of it
+  const wheel = (x, y, z, dark, tilt = 0) => {
+    const rim = dark ? V.woodD : V.wood;
+    px.part().ellipse(x, y + tilt, 6.6, 6.6, V.woodD, z, { round: 0.9 }); px.part().ellipse(x, y + tilt, 4.8, 4.8, V.hole, z + 0.05);
+    for (let k = 0; k < 4; k++) { const t = k * 0.785; px.part().line(x + Math.cos(t) * 4.8, y + tilt + Math.sin(t) * 4.8, x - Math.cos(t) * 4.8, y + tilt - Math.sin(t) * 4.8, rim, z + 0.1); }
+    px.part().ellipse(x, y + tilt, 1.7, 1.7, dark ? I.steelD : I.brass, z + 0.2, { round: 0.9 });
+  };
+  wheel(-9 + 2.5, -8.8, 1.2, true); wheel(9 + 2.5, -8.8, 1.2, true, o.broken ? 3 : 0);   // far wheels, behind the bed
+  px.part().rect(-bw / 2, bt, bw, 8.2, V.wood, 2, { n: F_FRONT }); px.toneLine(-bw / 2 + 1, bt + 4, bw / 2 - 1, bt + 4, -1);
+  px.part().poly([[-bw / 2, bt], [bw / 2, bt], [bw / 2 - 2.4, bt - 2.4], [-bw / 2 + 2.4, bt - 2.4]], V.woodL, 2.05, { n: F_TOP });
+  px.part().capsule(bw / 2, bt + 4, 1, bw / 2 + 12, bt + 11, 0.9, V.woodD, 2.1);
+  if (!o.bare) {
+    // the hood: a half-round of canvas over the whole bed, ribs showing; its OPEN end is as tall as the hood itself
+    const rx = bw / 2 + 0.6, ry = 11.5, top = []; for (let k = 0; k <= 14; k++) { const t = Math.PI * k / 14; top.push([-Math.cos(t) * rx, bt - 1 - Math.sin(t) * ry]); }
+    px.part().poly([[-rx, bt - 1], ...top, [rx, bt - 1]], cov, 2.4, { n: F_ROOF, round: 0.7 });
+    for (const x of [-9, -3, 3, 9]) { const h = ry * Math.sqrt(1 - (x / rx) ** 2); px.toneLine(x, bt - 1.5, x + (x < 0 ? -0.6 : 0.6), bt - 1 - h, -1); }
+    px.part().poly([[-rx * 0.92, bt - 7.5], [rx * 0.92, bt - 7.5], [rx * 0.82, bt - 9.2], [-rx * 0.82, bt - 9.2]], I.ox, 2.5);
+    px.part().ellipse(-rx + 1.4, bt - 1 - ry * 0.55, 3.4, ry * 0.62, cov, 2.6, { round: 0.8 }); px.part().ellipse(-rx + 1.4, bt - 1 - ry * 0.55, 2.4, ry * 0.52, V.hole, 2.65);
+  } else for (let k = 0; k < 4; k++) px.part().capsule(-10 + k * 6.5, bt - 1, 0.9, -10 + k * 6.5, bt - 6.5 - (o.broken ? k : 0), 0.9, V.woodD, 2.4);
+  wheel(-9, -6.6, 3, false); wheel(9, -6.6, 3, false, o.broken ? 3 : 0);   // near wheels, in front of the bed
   tufts(px, -20, 22, 0.5, R, 1, 4, { every: 3 });
 }, 3));
 // a washing line between two poles (B)
@@ -527,7 +542,13 @@ class Scene {
       s.setTransform(1, 0, -fx * L, -fy * L, it.x - ox + fx * L * oy, it.y + fy * L * oy); s.drawImage(sil, 0, 0);
     }
     s.setTransform(1, 0, 0, 1, 0, 0);
-    // a dark earth line under every column standing on the ground
+    // a soft contact shadow under every piece standing on the ground, then a dark earth line
+    for (const it of this.items) {
+      if (!it.ground || it.spr.flame || it.alpha < 1) continue;
+      const bot = bottoms(it.spr), { ox, oy } = it.spr; let u0 = 1e9, u1 = -1; for (let u = 0; u < bot.length; u++) if (bot[u] >= oy - 3 && bot[u] <= oy + 3) { if (u < u0) u0 = u; if (u > u1) u1 = u; }
+      if (u1 < u0) continue; const cx = it.x - ox + (u0 + u1) / 2, rx = (u1 - u0) / 2 + 2;
+      for (let dy = -1; dy <= 3; dy++) { const w = rx * Math.sqrt(Math.max(0, 1 - (dy - 1) * (dy - 1) / 5)); ctx.fillStyle = `rgba(22,18,28,${dy === 1 ? 0.36 : 0.22})`; ctx.fillRect(Math.round(cx - w), it.y + dy, Math.round(w * 2), 1); }
+    }
     for (const it of this.items) {
       if (!it.ground || it.spr.flame || it.alpha < 1) continue;
       const bot = bottoms(it.spr), { ox, oy } = it.spr;
@@ -609,7 +630,9 @@ export const OPTS = ["A", "B", "C"];
 // camp: The Muster, the strip south of the road (crop [230, 280]: local x 0-420, y 0-280; the strip is y 175-275)
 export const SCENES = {
   camp: { realm: "muster", faction: "iron", crop: [230, 280], off: -12, halls: [["archer", 440, 330, 2], ["knight", 330, 345, 1]], wave: 6, at: 3, size: [420, 280] },
-  hillsN: { realm: "stonewatch", faction: "iron", crop: [300, 0], off: 24, halls: [["archer", 430, 215, 2], ["wizard", 360, 250, 1]], wave: 6, at: 3, size: [420, 280] },
+  ruinsN: { realm: "stonewatch", faction: "iron", crop: [130, 0], off: 6, halls: [["archer", 380, 215, 2]], wave: 6, at: 3, size: [420, 280] },
+  ruinsM: { realm: "muster", faction: "iron", crop: [190, 60], off: 0, halls: [["archer", 330, 330, 1]], wave: 6, at: 3, size: [420, 280] },
+  hillsN: { realm: "stonewatch", faction: "iron", crop: [300, 0], off: 6, halls: [["archer", 430, 215, 2], ["wizard", 360, 250, 1]], wave: 6, at: 3, size: [420, 280] },
   hillsS: { realm: "stonewatch", faction: "iron", crop: [210, 280], off: -24, halls: [["archer", 500, 330, 2], ["knight", 420, 350, 1]], wave: 6, at: 3, size: [420, 280] },
   gallows: { realm: "gallowscross", faction: "iron", crop: [420, 280], halls: [["archer", 500, 330, 1]], wave: 6, at: 3, size: [420, 280] },
 };
@@ -702,11 +725,11 @@ export const OPTIONS = {
     C(S, f) {   // a timber beacon tower on the tor inside a palisade
       const T = TT(f);
       dirt(S, 262, 112, 280, 22, EARTH, 5, 0.9);
-      tor(S, 262, 106, 3, 150); S.add(timberTower(44, { fire: true, seed: 9 }), 262, 100); flameAt(S, 262, 100 - (44 + 9) * 2.3 / 2, f, 32, 1);
-      smokeAt(S, 262, 100 - (44 + 9) * 2.3 / 2 - 4, f, 90, { ph: 0, wind: 1.3, k: 2.2 }); torFront(S, 262, 108, 5);
-      S.add(palisade(110, { seed: 3 }), 190, 122); S.add(palisade(110, { seed: 5 }), 338, 124);
+      tor(S, 262, 106, 3, 150); S.add(timberTower(38, { fire: true, seed: 9 }), 262, 100); flameAt(S, 262, 100 - (38 + 9) * 2.3 / 2, f, 30, 1);
+      smokeAt(S, 262, 100 - (38 + 9) * 2.3 / 2 - 4, f, 56, { ph: 0, wind: 1.3, k: 1.8 }); torFront(S, 262, 108, 5);
+      S.add(palisade(110, { seed: 3 }), 190, 102); S.add(palisade(110, { seed: 5 }), 338, 104);
       S.add(woodpile(2), 300, 106); S.add(tent(20, 17, { seed: 3, t: T }), 150, 90);
-      man(S, "guard", 262, 128, f, { ph: 2 });
+      man(S, "guard", 262, 108, f, { ph: 2 });
     },
   },
   hillsS: {   // the quarry (left) and the toll fort / inn (right), Stonewatch's bottom strip (crop [210, 280]; off -24)
@@ -750,14 +773,14 @@ const ik = (sx, sy, hx, hy, l1, l2) => { let d = Math.hypot(hx - sx, hy - sy); d
 // the sharpener: a man sits on a low bench behind a wheel in a wooden frame; his NEAR arm is in front of his body, hand on the crank, the
 // far hand holds a blade flat on the stone. Eight frames a turn; the hand rides the handle every frame (IK arm).
 export const sharpener = (i) => mm(`sharp|${i}`, () => sprite(76, 60, (px) => {
-  const a = -Math.PI / 2 + (i / 8) * Math.PI * 2, hub = [17, -17], gr = [hub[0] + Math.cos(a) * 5, hub[1] + Math.sin(a) * 5];
+  const a = -Math.PI / 2 + (i / 8) * Math.PI * 2, hub = [13, -19], gr = [hub[0] + Math.cos(a) * 4.5, hub[1] + Math.sin(a) * 4.5];
   // the bench and the wheel's frame: splayed legs, a cross rail, a water trough under the stone
   px.part().rect(-17, -12, 22, 3, V.wood, 2, { n: F_FRONT }); for (const x of [-15, 2]) px.part().capsule(x, -10, 1.3, x - 1, 0, 1.2, V.woodD, 1.8);
   for (const dx of [-7, 7]) px.part().capsule(hub[0] + dx * 0.25, hub[1], 1.5, hub[0] + dx, -1, 1.4, V.woodD, 2.5);
   px.part().line(hub[0] - 6, -5, hub[0] + 6, -5, V.wood, 2.6);
   px.part().poly([[hub[0] - 7, -7.5], [hub[0] + 7, -7.5], [hub[0] + 5.5, -4], [hub[0] - 5.5, -4]], V.wood, 2.7, { n: F_FRONT }); px.part().ellipse(hub[0], -7.5, 6.5, 1.2, I.water, 2.8);
   // the far arm and the blade (behind the man and the wheel)
-  const fh = [9, -33], fe = ik(-1, -28, fh[0], fh[1], 8, 8);
+  const fh = [8, -31], fe = ik(-1, -28, fh[0], fh[1], 8, 8);
   px.part().capsule(-1, -28, 2.1, fe[0], fe[1], 1.7, TUN, 1.4, { limb: false }); px.part().capsule(fe[0], fe[1], 1.7, fh[0], fh[1], 1.4, TUN, 1.45, { limb: false }); px.part().ellipse(fh[0], fh[1], 1.6, 1.5, SKIN, 1.5, { round: 0.9 });
   // the man seated: far leg, near leg (thigh forward, shin down, a boot), torso leaning to the work, head and cap
   px.part().capsule(-6, -14, 2.6, 4, -14.5, 2.2, TROU, 1.9, { limb: false }); px.part().capsule(4, -14.5, 2.2, 5, -2, 2, TROU, 1.95, { limb: false }); px.part().ellipse(7, -1.5, 3.4, 1.7, BELT, 2, { round: 0.8 });
@@ -767,9 +790,9 @@ export const sharpener = (i) => mm(`sharp|${i}`, () => sprite(76, 60, (px) => {
   // the wheel: a stone with its rim, a turning mark, the axle
   px.part().ellipse(hub[0], hub[1], 9.5, 9.5, I.ashD, 3, { round: 0.9 }); px.part().ellipse(hub[0], hub[1], 8.2, 8.2, I.ash, 3.1, { round: 0.9 });
   px.part().line(hub[0] + Math.cos(a * 1.0) * 2, hub[1] + Math.sin(a) * 2, hub[0] + Math.cos(a) * 7.5, hub[1] + Math.sin(a) * 7.5, I.ashD, 3.2); px.part().ellipse(hub[0], hub[1], 1.7, 1.7, I.steelD, 3.3, { round: 0.9 });
-  px.part().capsule(7, -33.5, 0.9, 29, -29, 0.7, I.steel, 3.6, { limb: false }); px.part().line(10, -33.6, 28, -29.2, I.ashL, 3.65);   // the blade, flat on the stone's top
+  px.part().capsule(6, -31.5, 0.9, 25, -27.6, 0.7, I.steel, 3.6, { limb: false }); px.part().line(9, -31.6, 24, -27.9, I.ashL, 3.65);   // the blade, flat on the stone's top
   // the near arm, IN FRONT: shoulder, elbow solved to the hand on the handle, the crank arm and its knob
-  const ne = ik(-2, -28, gr[0], gr[1], 9, 9);
+  const ne = ik(-2, -28, gr[0], gr[1], 11, 11);
   px.part().line(hub[0], hub[1], gr[0], gr[1], V.woodD, 4.2); px.part().ellipse(gr[0], gr[1], 1.3, 1.3, V.woodL, 4.3, { round: 0.9 });
   px.part().capsule(-2, -28, 2.6, ne[0], ne[1], 2.1, TUN, 4.4, { limb: false }); px.part().capsule(ne[0], ne[1], 2.1, gr[0], gr[1], 1.7, TUN, 4.5, { limb: false }); px.part().ellipse(gr[0], gr[1], 1.8, 1.7, SKIN, 4.6, { round: 0.9 });
 }, 4));
@@ -777,7 +800,7 @@ const flipSpr = (r) => { if (!r._f) { const c = document.createElement("canvas")
 const sharpStation = (S, lx, ly, f, o = {}) => {
   const dir = o.flip ? -1 : 1, r = sharpener(f % 8); S.add(o.flip ? flipSpr(r) : r, lx, ly, { ground: true });
   const [x, y] = S.P(lx, ly);
-  S.addDraw((c) => { for (let k = 0; k < 6; k++) { const a = hash(f * 5 + k, 2), b = hash(f * 3 + k, 8), life = (f * 3 + k * 2) % 6 / 6; pxr(c, x + dir * (18 + a * 10 + life * 6), y - 29 + b * 3 + life * life * 8, k % 2 ? "#ffe27a" : "#ffb030"); } pxr(c, x + dir * 17, y - 29.5, "#fffbe0"); }, lx, ly, 6);
+  S.addDraw((c) => { for (let k = 0; k < 6; k++) { const a = hash(f * 5 + k, 2), b = hash(f * 3 + k, 8), life = (f * 3 + k * 2) % 6 / 6; pxr(c, x + dir * (14 + a * 10 + life * 6), y - 28 + b * 3 + life * life * 8, k % 2 ? "#ffe27a" : "#ffb030"); } pxr(c, x + dir * 13, y - 28.5, "#fffbe0"); }, lx, ly, 6);
 };
 // a derrick standing still: the winch's drum and posts at the hub, a handle at rest, nobody on it
 const staticWinch = (S, lx, ly) => {
@@ -950,6 +973,67 @@ OPTIONS.hillsS.C = (S, f) => {
   S.add(timberTower(36, { seed: 2, fire: true }), 392, 260); flameAt(S, 392, 260 - (36 + 9) * 2.3 / 2, f, 12, 3, 0.6);
   S.add(gateway({ t: T }), 342, 272); S.add(palisade(40, { seed: 3 }), 318, 268); work(S, "hod", 304, 278, f, {});
 };
+
+
+// ---- ROUND 5: damaged (and whole) castle pieces as scenery: watchtowers and wall stubs in the Kingdom's stone -------------------------
+export const watchtower = (o = {}) => mm(`wtow|${JSON.stringify(o)}`, () => mk(2.4, 56, 96, (px, Lt) => {
+  const R = rng(o.seed ?? 71), hw = 12, h = o.h ?? 40, d = 9, st = I.ash, st2 = I.ashD, ruin = !!o.ruin;
+  const top = (x) => (ruin ? -h + (hash(Math.floor(x / 4) + (o.seed ?? 71), 5) * 9 + (x > 2 ? 5 : 0)) : -h);
+  const face = []; for (let x = -hw; x <= hw; x += 2) face.push([x, top(x)]);
+  // east face in shade, front face coursed, quoins down both corners
+  px.part().poly([[hw, 0], [hw + d, -d * 0.4], [hw + d, (ruin ? -h + 9 : -h) - d * 0.4], [hw, top(hw)]], V.rubble, 1.8, { n: F_EAST });
+  for (let y = -4; y > -h + 6; y -= 4) px.toneLine(hw + 0.5, y, hw + d - 0.5, y - d * 0.4, -1);
+  px.part().poly([[-hw, 0], [hw, 0], ...face.slice().reverse()], st, 2, { n: F_FRONT });
+  coursed(px, -hw, -h, hw * 2, h, 4, o.seed ?? 71, 2, { stain: true });
+  for (let y = 0, j = 0; y > -h + 5; y -= 4.2, j++) for (const x of [-hw, hw - 3.4]) px.part().rect(x, y - 4, 3.4 + (j % 2), 4, j % 2 ? V.chim : I.ashL, 2.2, { n: F_FRONT });
+  // a door with a lintel, slit windows (lit when the tower is whole)
+  px.part().poly([[-3.2, 0], [3.2, 0], [3.2, -9], [0, -11.4], [-3.2, -9]], V.hole, 2.4); px.part().rect(-5, -13.6, 10, 2, I.ashL, 2.45, { n: F_FRONT });
+  for (const y of [-22, -31]) { if (ruin && y < -h + 12) continue; px.part().rect(-1, y, 2, 6, V.hole, 2.4); if (!ruin) Lt.win(-1, y + 2, 2, 4); }
+  if (!ruin) {
+    // the top: a lit plate, merlons round it, a banner and a hanging lantern
+    px.part().poly([[-hw, -h], [hw, -h], [hw + d, -h - d * 0.4], [-hw + d, -h - d * 0.4]], I.ashL, 2.5, { n: F_TOP });
+    for (let x = -hw; x < hw - 2; x += 5) { px.part().rect(x, -h - 4, 3, 4, st, 2.6, { n: F_FRONT }); px.part().rect(x, -h - 5, 3, 1, I.ashL, 2.65, { n: F_TOP }); }
+    px.part().poly([[hw, -h - 4], [hw + d, -h - 4 - d * 0.4], [hw + d, -h - d * 0.4], [hw, -h]], st2, 2.55, { n: F_EAST });
+    px.part().line(2, -h - 4, 2, -h - 18, V.woodD, 3); cloth(px, 3, -h - 17, 11, 8, o.t ?? 0, I.ox, 3.1, 1.5);
+    px.part().line(-6, -h + 1, -6, -h + 4, I.steelD, 3); px.part().rect(-7.5, -h + 4, 3, 4, V.pane, 3.2); Lt.lamp(-6, -h + 6, 34, "#ffb24a");
+  } else {
+    // broken: a dark hollow behind the gap, fallen blocks, ivy, a crack, rubble heaped at the foot
+    px.part().poly([[-6, top(-6) + 2], [3, top(3) + 2], [3, top(3) + 14], [-6, top(-6) + 12]], V.hole, 2.3);
+    for (let k = 0; k < 4; k++) px.toneLine(-hw + 4 + R() * 16, -h + 12 + R() * 6, -hw + 5 + R() * 16, -h + 24 + R() * 12, -1);
+    for (let k = 0; k < 14; k++) px.part().ellipse(-20 + R() * 46, -1 - R() * 2.5, 1.8 + R() * 2.8, 1.2 + R() * 1.4, R() > 0.5 ? st : st2, 3.4, { round: 0.8 });
+    if (o.ivy !== false) for (let k = 0; k < 12; k++) px.ellipse(-hw + R() * hw * 2, -R() * h * 0.7, 2 + R() * 2.5, 1.5 + R() * 2.5, mat("#4e7a34"), 3, { wrap: true });
+  }
+  px.part().rect(-hw - 1, -2.4, hw * 2 + 2, 2.4, V.rubble, 2.3, { n: F_FRONT });
+  tufts(px, -hw - 3, hw + d + 2, 0.5, R, 1, 4, { every: 3, front: 0.6 });
+}, 4));
+export const wallStub = (len = 40, o = {}) => mm(`wst|${len}|${JSON.stringify(o)}`, () => mk(2.4, len + 24, 52, (px) => {
+  const R = rng(o.seed ?? 81), h = o.h ?? 17, x0 = -len / 2, st = I.ash, st2 = I.ashD;
+  // the top steps down toward the broken end (right) unless the wall is whole, with crenels on a whole one
+  const top = (x) => (o.whole ? -h : -h + Math.max(0, (x - (x0 + len * 0.45))) * 0.32 + (hash(Math.floor(x / 3) + (o.seed ?? 81), 2) > 0.6 ? 1.5 : 0));
+  const pts = []; for (let x = x0; x <= x0 + len; x += 2) pts.push([x, top(x)]);
+  px.part().poly([[x0 + len, 0], [x0 + len + 7, -2.8], [x0 + len + 7, top(x0 + len) - 2.8], [x0 + len, top(x0 + len)]], V.rubble, 1.8, { n: F_EAST });
+  for (let y = -4; y > top(x0 + len); y -= 4) px.toneLine(x0 + len + 0.5, y, x0 + len + 6.5, y - 2.4, -1);
+  px.part().poly([[x0, 0], [x0 + len, 0], ...pts.slice().reverse()], st, 2, { n: F_FRONT });
+  coursed(px, x0, -h, len, h, 4, o.seed ?? 81, 2, { stain: true });
+  px.part().poly([[x0, -h], [x0 + len * (o.whole ? 1 : 0.45), -h], [x0 + len * (o.whole ? 1 : 0.45) + 7, -h - 2.8], [x0 + 7, -h - 2.8]], I.ashL, 2.4, { n: F_TOP });
+  if (o.whole) for (let x = x0; x < x0 + len - 2; x += 6) { px.part().rect(x, -h - 4, 3.4, 4, st, 2.6, { n: F_FRONT }); px.part().rect(x, -h - 5, 3.4, 1, I.ashL, 2.65, { n: F_TOP }); }
+  else for (let k = 0; k < 10; k++) px.part().ellipse(x0 + len * (0.5 + R() * 0.5) + 2, -1 - R() * 2.5, 1.6 + R() * 2.6, 1.1 + R() * 1.3, R() > 0.5 ? st : st2, 3.4, { round: 0.8 });
+  if (!o.whole) for (let k = 0; k < 6; k++) px.ellipse(x0 + R() * len, -R() * h * 0.6, 2 + R() * 2.5, 1.4 + R() * 2, mat("#4e7a34"), 3, { wrap: true });
+  tufts(px, x0 - 2, x0 + len + 8, 0.5, R, 1, 4, { every: 3, front: 0.6 });
+}, 4));
+OPTIONS.ruinsN = { A: (S, f) => {   // Stonewatch's top strip, west of the beacon: a whole watchtower, a ruined one, wall stubs
+  const T = TT(f);
+  S.add(rockMass(40, "granite", 51), 18, 78, { glow: 0 });
+  S.add(watchtower({ ruin: true, seed: 71 }), 52, 84); S.add(wallStub(54, { seed: 81 }), 112, 90); S.add(wallStub(40, { seed: 83, whole: true }), 224, 94);
+  S.add(watchtower({ t: T, seed: 72, h: 44 }), 290, 88); S.add(wallStub(34, { seed: 85 }), 372, 96);
+  S.add(heather(8, 3, true), 170, 98); S.add(heather(9, 5), 330, 100); S.add(rockMass(30, "granite", 53), 214, 80, { glow: 0 });
+} };
+OPTIONS.ruinsM = { A: (S, f) => {   // the Muster's inner field: the same, standing off the road
+  const T = TT(f);
+  S.add(watchtower({ ruin: true, seed: 74, h: 36 }), 110, 132); S.add(wallStub(46, { seed: 86 }), 174, 140);
+  S.add(watchtower({ t: T, seed: 75, h: 40 }), 296, 134); S.add(wallStub(40, { seed: 88, whole: true }), 366, 142);
+  S.add(heather(8, 7, true), 236, 150); S.add(rockMass(34, "granite", 55), 236, 138, { glow: 0 });
+} };
 
 export const paintPlaces = (ctx, sc, opt, o = {}) => {
   MODE = o.mode ?? "noon";
