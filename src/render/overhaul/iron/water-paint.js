@@ -63,7 +63,7 @@ export function paintField(Fd) {
       if (kind === KI_QUAY) { if (ew < 2) { put(p, ew < 1 ? PALW[2] : PALW[0]); continue; } }
       else if (ew < 2.2) { put(p, ew < 1 ? ROCK[4] : ew < 1.6 ? ROCK[2] : ROCK[0]); continue; }
     }
-    const hard = kind === KI_CUT || kind === KI_QUAY, Bd = Fd.bodies[bi], SQ = Bd.plan.sq || 0.7;
+    const hard = kind === KI_CUT || kind === KI_QUAY, Bd = Fd.bodies[bi], SQ = Bd.plan.sq || 0.7, lake = Bd.type === "lake";
     const qe = clamp(ew / (hard ? (lake ? 1 : 16) : 22), 0, 1);
     const q = Math.min(Q[p], 0.2 + qe * 0.8 * SQ) + (vn(X / 22, Y / 12, 41) - 0.5) * 0.12;
     const idx = 6 - q * 6.2 + (bay(X, Y) - 0.5) * 0.3 + (vn(X / 7, Y / 3, 42) - 0.5) * 0.9;

@@ -20,10 +20,11 @@ import { DECOR, PONDS, COAST, FOREST, forestDepthAt, inRiver, inSea, onSand } fr
 import { REALM } from "../../../data/maps.js";
 import { PATH_HALF, W, H, WALL_W } from "../../../data/constants.js";
 import { PTS, nearestOnPath } from "../../../engine/path.js";
+import { buildableAt } from "../../../engine/actions.js";
 import { DAY, onDay } from "../../../data/sun.js";
 import { releaseDeep, release } from "../../release.js";
 
-const CLAIM_HEATHER = true;             // own the irheather clumps too (draw nothing, lay the shrub carpet in the ground)
+const CLAIM_HEATHER = false;             // own the irheather clumps too (draw nothing, lay the shrub carpet in the ground)
 const FOOT = 10;                         // a trunk's foot below the DECOR anchor, board units (as the Greenwood's)
 const SIZE_K = 1.25;                     // the concept's scale for every tree
 const KEEP = [0.9, 0.78, 0.66];          // the wood's share kept by depth (front, middle, roof)
@@ -107,11 +108,13 @@ export const ownsTree = (d) => { if (!OWNED.has(d.t) && !(CLAIM_HEATHER && d.t =
 function extras() {
   reset();
   if (EXTRAS) return EXTRAS;
+  const NOHALLS = { towers: [], enemies: [], bands: [] };
   const out = [], taken = [], R = rng((REALM.seed | 0) ^ 0x7ee5 || 77);
   const others = DECOR.filter((d) => !d.forest && d.t !== "irheather");
   const okSpot = (x, y, rad) => x > 40 && x < W - WALL_W - 30 && y > 40 && y < H - 30 && (!PTS.length || nearestOnPath(x, y).d >= PATH_HALF + rad)
     && !inRiver(x, y, 14) && !PONDS.some((q) => ((x - q.x) / (q.w / 2 + 14)) ** 2 + ((y - q.y) / (q.h / 2 + 14)) ** 2 < 1)
-    && forestDepthAt(x, y) < -12 && !onBeach(x, y) && others.every((d) => Math.hypot(d.x - x, d.y - y) > 30);
+    && forestDepthAt(x, y) < -12 && !onBeach(x, y) && others.every((d) => Math.hypot(d.x - x, d.y - y) > 30)
+    && !buildableAt(NOHALLS, x, y, "bladewheel");           // a tree stands only where no hall can (the smallest footing)
   const spot = (sep, rad) => { for (let n = 0; n < 600; n++) { const x = 90 + R() * 560, y = 60 + R() * 440; if (okSpot(x, y, rad) && taken.every(([a, b]) => Math.hypot(a - x, b - y) > sep)) { taken.push([x, y]); return [x, y]; } } return null; };
   const add = (sp, x, y, k, slot, o) => { if (!okSpot(x, y, 12)) return; const p = mk(sp, x, y, k, slot, o, { extra: true, lone: true }); shrink(p); out.push(p); };
   const grove = (p, n, f) => { for (let j = 0; j < n; j++) { const a = j * 2.4 + p[0], dr = 8 + (j % 3) * 8; f(p[0] + Math.cos(a) * dr * 1.4, p[1] + Math.sin(a) * dr, j); } };
@@ -122,6 +125,7 @@ function extras() {
   for (let i = 0; i < 2; i++) { const p = spot(90, 58); if (p) add("scots", p[0], p[1], 0.9, i, { lean: 28, tall: 0.95 }); }
   { const p = spot(80, 30); if (p) add("thorn", p[0], p[1], 1, 0, { lean: 36 }); }
   EXTRAS = out; ALL = null;
+  STATS.extraAt = out.map((p) => [p.sp, Math.round(p.x), Math.round(p.foot)]);
   return out;
 }
 const allPlans = () => {
@@ -316,6 +320,8 @@ export function treeGroundMarks(ctx) {
     if (LEAFY[p.sp]) leafLitter(ctx, px, py, Math.round(rc * 1.2 * (p.forest ? 0.6 : 1)), px + py, LEAFY[p.sp].map((c) => c));
     else if (p.sp === "thorn") leafLitter(ctx, px, py, Math.round(rc * 0.8), px + py, ["#8a5a38", "#7a4a30"]);
     else if (p.lone || !p.forest || h2(px, py, 5) < 0.5) standRing(ctx, px, py, Math.round(rc * (p.forest ? 0.8 : 1)), px * 3 + py, true);
+    // the crimson shrub carpet in drifts at the foot of a lone tree and along the wood's edge (Ironford has no irheather pieces)
+    if ((p.lone && h2(px, py, 11) < 0.55) || (p.forest && p.dk === 0 && h2(px, py, 12) < 0.22)) shrub(ctx, px + 14, py + 6, 20 + (h2(px, py, 13) * 10 | 0), px + py + 7, 0.9);
     if (p.lone && h2(px, py, 9) < 0.4) bracken(ctx, px + 24, py + 6, 12, px + py + 3, p.o && p.o.lean > 20 ? 1.4 : 0, 1);
   }
   ctx.restore();

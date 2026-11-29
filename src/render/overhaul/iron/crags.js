@@ -10,6 +10,8 @@
 //   cragShadowItem(d)                 BAKE, `shadowItem`: the group's silhouette as scenery.js decorShadowItem wants it
 //   cragGroundMarks(ctx)              BAKE, `groundMarks`: shrub drifts round every board crag's foot, contact shadows,
 //                                     then the paved road's wear (road.js roadGroundMarks)
+//   cragGround(ctx)                   BAKE, `ground` (after the turf art, before the road): the purple heather the turf stamped
+//                                     is painted out and redrawn as crimson / rust shrub clumps (see below)
 //   cragKey()                         the ground bake's version for `key`
 //   cragWind                          { k }: the live tufts' sway strength (1 = mild; the wind builder may drive it)
 //   cragStats()                       { n, bytes } of the bakes kept
@@ -17,8 +19,7 @@
 // (decor.js does the same), so the shaded east shoulder always lands on the shaded side. Bakes are kept per sun and
 // dropped on onDay. A frame only blits (plus ~1500 one-pixel fills for the tufts).
 import { DAY, onDay } from "../../../data/sun.js";
-import { DECOR, decorFootprint } from "../../../data/terrain.js";
-import { REALM } from "../../../data/maps.js";
+import { DECOR } from "../../../data/terrain.js";
 import { releaseDeep } from "../../release.js";
 import { hash, rng, rockMass, drift, shrubDrift, CACHE, ROAD } from "./crags-kit.js";
 import { roadGroundMarks, roadKey } from "./road.js";
@@ -46,7 +47,7 @@ const sizeOf = (d) => Math.max(0.8, Math.min(1.8, Math.round((d.s || 1) * 5) / 5
 // about the main rock's foot. All in art px; `blades` are the live tufts' roots; `contact` the contact shadows' [dx, dy, half-width].
 const buildGroup = (v, sz) => {
   const R = rng(900 + v * 37 + Math.round(sz * 10) * 5);
-  const main = Math.max(34, Math.min(52, Math.round(26 + 18 * sz)));
+  const main = Math.max(38, Math.min(58, Math.round(30 + 22 * sz)));
   const parts = [[rockMass(main, "tor", 700 + v * 11 + Math.round(sz * 10), { pale: true, single: true, moss: v % 3 === 0, pebbles: 3 }), 0, 0, main]];
   const n = 1 + (R() > 0.4 ? 1 : 0) + (main > 44 && R() > 0.55 ? 1 : 0);
   for (let i = 0; i < n; i++) {
@@ -60,7 +61,6 @@ const buildGroup = (v, sz) => {
   const cv = document.createElement("canvas"); cv.width = x1 - x0; cv.height = y1 - y0;
   const c = cv.getContext("2d"); c.imageSmoothingEnabled = false;
   const flipIt = mirrorNow(), W = cv.width;
-  const place = (dx, w) => (flipIt ? -dx - w : dx);   // a part's left edge about the anchor, after the flip
   let ox = -x0;
   for (const [s, dx, dy] of parts) {
     const left = dx - s.ox - x0;                         // 0..W
@@ -73,7 +73,7 @@ const buildGroup = (v, sz) => {
   const T = [["bracken", -main * 0.5 - 2], ["straw", main * 0.35], ["bracken", main * 0.62 + 4], ["straw", -main * 0.2]];
   T.slice(0, main > 40 ? 4 : 3).forEach(([kind, tx], i) => blades.push({ kind, x: Math.round(tx * (flipIt ? -1 : 1) + (R() - 0.5) * 6), y: 3 + Math.floor(R() * 4), seed: v * 10 + i }));
   const contact = parts.map(([s, dx, dy, w]) => [flipIt ? -dx : dx, dy, Math.round(s.contact || w * 0.5)]);
-  return { cv, ox, oy: -y0, blades, contact, place };
+  return { cv, ox, oy: -y0, blades, contact };
 };
 const groupOf = (d) => {
   const v = variantOf(d), sz = sizeOf(d), key = `g|${v}|${sz}`;
@@ -166,4 +166,54 @@ export const cragGroundMarks = (ctx) => {
   ctx.restore();
   roadGroundMarks(ctx);
 };
-void REALM; void decorFootprint;
+
+// BAKE (the ground layer, after the turf art and before the road): the old PURPLE heather. ironTurf (scenery-iron.js) stamps its
+// heath tufts straight into the ground (and the wood's hem), so there is no piece to hide: every strongly purple pixel is painted
+// out with the grass beside it, then each patch (a cluster of them) is redrawn as one ragged drift of crimson / rust shrub clumps.
+// (A cleaner seam, for the lead: ironTurf skipping its "heath" / "dryheath" items under ovhOn(); this works without it.)
+export const cragGround = (ctx) => {
+  if (typeof document === "undefined") return;
+  const cv = ctx.canvas, PW = cv.width, PH = cv.height, k = PW / 840, img = ctx.getImageData(0, 0, PW, PH), d = img.data;
+  const mask = new Uint8Array(PW * PH);
+  for (let i = 0, n = PW * PH; i < n; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]; if (r > 56 && ((r > g + 8 && b > g + 4) || (r > g + 6 && b > g - 2) || (b > g + 8 && r >= g - 2))) mask[i] = 1; }
+  const m2 = mask.slice();                                        // dilated by one px: the outline's anti-aliasing
+  for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) { const i = y * PW + x; if (!mask[i] && (mask[i - 1] || mask[i + 1] || mask[i - PW] || mask[i + PW])) m2[i] = 1; }
+  // the coarse cells (4 canvas px) holding any: connected (touching cells) into the old tufts' clusters
+  const C = 4, GW = Math.ceil(PW / C), GH = Math.ceil(PH / C), cell = new Uint16Array(GW * GH), cnt = new Uint32Array(GW * GH);
+  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (m2[y * PW + x]) cnt[((y / C) | 0) * GW + ((x / C) | 0)]++;
+  const lab = new Int32Array(GW * GH), boxes = [];
+  for (let s = 0; s < GW * GH; s++) {
+    if (!cnt[s] || lab[s]) continue;
+    const id = boxes.length + 1, st = [s], bb = { x0: 1e9, y0: 1e9, x1: -1, y1: -1, n: 0 };
+    lab[s] = id;
+    while (st.length) {
+      const c = st.pop(), cx = c % GW, cy = (c / GW) | 0;
+      bb.x0 = Math.min(bb.x0, cx); bb.x1 = Math.max(bb.x1, cx); bb.y0 = Math.min(bb.y0, cy); bb.y1 = Math.max(bb.y1, cy); bb.n += cnt[c];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue; const q = ny * GW + nx; if (cnt[q] && !lab[q]) { lab[q] = id; st.push(q); } }
+    }
+    boxes.push(bb);
+  }
+  // paint out: each masked px takes the mean of the clear px round it (13 x 13, every 2nd), with a little grain
+  const out = new Uint8ClampedArray(d);
+  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+    const i = y * PW + x;
+    if (!m2[i]) continue;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let v = -6; v <= 6; v += 2) for (let u = -6; u <= 6; u += 2) { const nx = x + u, ny = y + v; if (nx < 0 || ny < 0 || nx >= PW || ny >= PH) continue; const q = ny * PW + nx; if (!m2[q]) { r += d[q * 4]; g += d[q * 4 + 1]; b += d[q * 4 + 2]; n++; } }
+    if (n) { const j = (hash(x, y) - 0.5) * 7; out[i * 4] = r / n + j; out[i * 4 + 1] = g / n + j; out[i * 4 + 2] = b / n + j; }
+  }
+  d.set(out);
+  ctx.putImageData(img, 0, 0);
+  // redraw each patch: one ragged drift of clumps over what it covered (art px about the patch's middle)
+  ctx.save();
+  ctx.scale(0.5, 0.5);
+  ctx.imageSmoothingEnabled = false;
+  const toArt = 2 / k * C;     // coarse cell -> art px
+  boxes.forEach((bb, i) => {
+    if (bb.n < 12) return;
+    const gx = Math.round((bb.x0 + bb.x1 + 1) / 2 * toArt), gy = Math.round((bb.y0 + bb.y1 + 1) / 2 * toArt);
+    const rx = Math.max(9, Math.round((bb.x1 - bb.x0 + 1) * toArt * 0.5) + 3), ry = Math.max(4, Math.round((bb.y1 - bb.y0 + 1) * toArt * 0.5) + 1);
+    shrubDrift(ctx, gx, gy + 2, rx, ry, 500 + i * 7, 0, [[gx, gy + 3, rx * 0.9]]);   // (one ragged cluster each, solid at its middle)
+  });
+  ctx.restore();
+};
