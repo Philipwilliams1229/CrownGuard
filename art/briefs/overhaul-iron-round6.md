@@ -41,3 +41,5 @@ weak before); the inn redrawn 1.3x by its Opus artist.
 make some have a bit longer path. And have some on the front of the soldier and tower as well. They don't have to all
 be along the edges of the figure." Sent to the storm's Opus artist (round 7 for the paralyze only).
 The page's own image files stopped loading in the viewer; it was republished with every picture inlined (see CLAUDE.md).
+Round 7 (paralyze only): private Artifact "Crownguard Iron Overhaul, Round 7: the paralyze" (slug
+012dd5d0-b766-4b48-ab6e-0294c4e26762; pictures inlined; `scratchpad/iron-page7/`), NOW beside round 6 (`_r6` shots).

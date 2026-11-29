@@ -21,3 +21,9 @@ the biggest piece dropped, health bars above the head skipped, no sparks under a
 `_r5` copies keep the round-5 loops. Weak: on the lit puddle's brightest frames (5-8) the sparks on the soldiers' lower halves
 are faint; at board size the hall's sparks are small yellow specks along its sides; a hall's lower-left foot spark lands beside
 its foot stone.
+
+## Round 7 (owner: "All the arcs look the same ... some a bit longer path ... some on the front of the soldier and tower")
+About a third of the outline sparks are crooked arcs 9-16 px (1-2 one-pixel kinks) from one outline pixel to another,
+bulging to whichever side keeps the path's middle off the silhouette (else a c-hook instead). New arcs crawl over the FRONT
+(`E.inner`): 6-11 px on a figure (1-2 at once), 7-14 px on a hall (2-3), the whole path on solid body (1 px clear of holes on
+a figure, 2 on a hall: off doors and windows). `_r6` copies keep round 6.
