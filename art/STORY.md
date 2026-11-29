@@ -66,6 +66,18 @@ before writing any of it into the game.
   their works, grieves openly. The betrayal hurts most because he seemed kind.
 - **The guard's order needs a name:** pick it later, with the game's name (they may be the same
   choice).
+- **The campaign map becomes more circular** (owner, 2026-11-29): the king's heartland in the
+  middle (it becomes the final chapter, today's Iron Marches) and the other regions round it.
+  The campaign travels the rim (Greenwood, Rimewater, Hollowfen) and ends at the centre.
+- **Each hero stands for one part of the king's forces** (lead's reading, the owner said go):
+  - **Wren** (hunter): the king's rangers who kept the deep wood; their withdrawal let the
+    goblins out, so the Greenwood clue is hers.
+  - **Aldric** (knight): the king's own knights, the ones who reached his chamber too late.
+  - **Osric** (battle friar): the church; laying the dead king to rest in the Hollowfen is his.
+  - **Hale** (Captain of the Watch): the town watch and the common people; the reason the
+    people end up following the guard.
+  - **Ysolde** (Stormcaller): the court's magic; perhaps she proves the Rime letter's seal real.
+  Each chapter leans on one or two of them; none stands above the rest.
 - **The Ashen Reach (zone V): decide later**, once the main story is settled.
 - **No single hero stands out:** each of the five stands for a different part of the king's
   forces. So the heir is NOT one of the heroes.
@@ -79,6 +91,10 @@ before writing any of it into the game.
   Iron levels (Falconry at Brinewick, the Covert at Kestrel, the Powder Works at Wardenmoor),
   start gold, difficulty curves, music order. The Iron chapter is already the hardest in the
   sims (~14,000 castle damage a chapter, against Hollow ~9,000), which suits a finale.
+- **The map change is a real build job too:** the campaign map's continent, every waypoint,
+  `check-map-water.mjs`'s water per board, the chapter banners. "Marches" means border lands,
+  which no longer fits a chapter at the centre: the final chapter may want a new name (e.g.
+  the Crownlands, the Heartland). Its boards are the Iron boards today.
 - **The Iron army becomes the Marshal's own host** (the realm's border lords and soldiers
   who follow him), not a foreign kingdom. The code calls it the "Iron Kingdom".
 
