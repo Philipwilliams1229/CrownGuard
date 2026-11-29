@@ -124,6 +124,10 @@ if (typeof window !== "undefined") {
   ld("./places.js", "placeBlocks"); ld("./places-work.js", "workBlocks");
 }
 const inBlocks = (x, y) => { if (!BLOCKS) return false; for (const f of BLOCKS) { let bl = []; try { bl = f(REALM.id) || []; } catch (e) { bl = []; } for (const b of bl) if (((x - b.x) / (b.rx + 12)) ** 2 + ((y - b.y) / (b.ry + 12)) ** 2 < 1) return true; } return false; };
+let OPEN = null;     // the river field's own open-water test, read late
+if (typeof window !== "undefined") import(/* @vite-ignore */ "./water.js").then((m) => { OPEN = m.openWater; EXTRAS = null; ALL = null; }).catch(() => {});
+// water under a trunk's foot OR its crown (crowns stand ~28 units above the foot): ponds with a 14 margin, then the field's open water
+const wet = (x, y) => PONDS.some((q) => Math.abs(x - q.x) < q.w / 2 + 14 && Math.abs(y - q.y) < q.h / 2 + 14) || (OPEN ? !!OPEN(x, y) : false);
 function extras() {
   reset();
   if (!BUILD) return [];
@@ -133,7 +137,7 @@ function extras() {
   const out = [], taken = [], R = rng((REALM.seed | 0) ^ 0x7ee5 || 77);
   const others = DECOR.filter((d) => !d.forest && d.t !== "irheather" && !OWNED.has(d.t));
   const okSpot = (x, y, rad) => x > 24 && x < W - WALL_W + 4 && y > 24 && y < H - 16 && (!PTS.length || nearestOnPath(x, y).d >= PATH_HALF + 18)
-    && !inRiver(x, y, 12) && !PONDS.some((q) => ((x - q.x) / (q.w / 2 + 12)) ** 2 + ((y - q.y) / (q.h / 2 + 12)) ** 2 < 1)
+    && !inRiver(x, y, 12) && !wet(x, y) && !wet(x, y - 14) && !wet(x, y - 28)
     && forestDepthAt(x, y) < -10 && !onBeach(x, y) && others.every((d) => Math.hypot(d.x - x, d.y - y) > 26) && !inBlocks(x, y)
     && !BUILD(NOHALLS, x, y, "bladewheel");           // a tree stands only where no hall can (the smallest footing)
   // every unbuildable, dry, clear cell on a 12-unit grid is a candidate

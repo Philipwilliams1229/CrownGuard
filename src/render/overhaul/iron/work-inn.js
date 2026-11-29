@@ -40,7 +40,7 @@ const C = {
   board: mat("#7c2a26", { contrast: 1.05 }), hide: mat("#b8885a", { contrast: 0.8 }), horn: mat("#e8dcb8", { contrast: 0.7 }),
   water: flat("#3e5466"), waterL: flat("#6a8498"),
   lich: mat("#8e9078", { contrast: 0.4 }), moss: mat("#5f7440", { contrast: 0.6 }),
-  turf: mat("#66843e"), turfD: mat("#52703a"), bracken: mat("#8a5a34"),
+  turf: mat("#6b7a3a"), turfD: mat("#566228"), bracken: mat("#a85a2c"),   // the Iron moor's turf (crags-kit.js M), not the Greenwood's
 };
 const FRONT = [0, 0.18, 0.98], TOP = [-0.1, -0.7, 0.7], ROOF = [0, -0.55, 0.83], FAR = [0, -0.92, 0.38], WEST = [-0.85, 0, 0.53];
 

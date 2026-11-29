@@ -10,8 +10,19 @@
 import { Pix, mat, flat, toCanvas } from "../../pix/pix.js";
 import { spriteSun } from "../../../data/sun.js";
 import * as K from "../decor-kit.js";
+import { M as CM } from "./crags-kit.js";
 
-const { V, rng, hash, tufts, sprite } = K;
+const { V, rng, hash, sprite } = K;
+// grass tufts in the Iron autumn moor's colours (crags-kit.js M: olive turf, the odd straw or bracken blade), the same
+// shape as decor-kit's tufts (behind at zb, breaking over the foot in front at zf)
+export const tufts = (px, xl, xr, y, R, zb, zf, o = {}) => {
+  const n = Math.max(2, Math.round((xr - xl) / (o.every ?? 4)));
+  for (let k = 0; k < n; k++) {
+    const x = xl + (xr - xl) * ((k + R()) / n), front = R() < (o.front ?? 0.55), yy = y + (front ? 0.6 + R() * 0.8 : -0.5 - R() * 1.2);
+    const h = (o.h0 ?? 2) + R() * (o.h ?? 2.5), r = R(), m = r < 0.1 ? CM.brack : r < 0.24 ? CM.straw : r < 0.62 ? CM.turf : CM.turfD;
+    px.part(); px.line(x, yy, x - 1 - R(), yy - h, m, front ? zf : zb); px.line(x + 1, yy, x + 1.5 + R() * 1.5, yy - h * 0.8, m, front ? zf : zb);
+  }
+};
 export const F_FRONT = [0, 0.18, 0.98], F_EAST = [0.85, 0.05, 0.52], F_TOP = [-0.12, -0.55, 0.83];
 
 // ---- scaled sculpting: every coordinate and radius times k, so a piece reads at the HALLS' scale ----

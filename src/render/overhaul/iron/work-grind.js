@@ -8,7 +8,7 @@
 // grindFrame(f) -> { cv, ox, oy } (canvas px of the 2x board; the anchor is the bench's foot, the wheel to the EAST).
 import { mat, flat } from "../../pix/pix.js";
 import * as K from "../decor-kit.js";
-import { I, F_FRONT } from "./work-kit.js";
+import { I, F_FRONT, tufts } from "./work-kit.js";
 
 const { V, sprite } = K;
 const SKIN = mat("#e8b990"), TUN = mat("#7a5a3a", { contrast: 1.1 }), TROU = mat("#4a4036", { contrast: 1.05 }), CAP = mat("#5a3a28"), BELT = mat("#2e2218");
@@ -50,7 +50,7 @@ const sharpener = (i) => sprite(76, 60, (px) => {
   const ne = ik(SHOULDER[0], SHOULDER[1], gr[0], gr[1], UPPER, FORE);
   px.part().line(hub[0], hub[1], gr[0], gr[1], V.woodD, 4.2); px.part().ellipse(gr[0], gr[1], 1.3, 1.3, V.woodL, 4.3, { round: 0.9 });
   px.part().capsule(SHOULDER[0], SHOULDER[1], 2.6, ne[0], ne[1], 2.1, TUN, 4.4, { limb: false }); px.part().capsule(ne[0], ne[1], 2.1, gr[0], gr[1], 1.7, TUN, 4.5, { limb: false }); px.part().ellipse(gr[0], gr[1], 1.8, 1.7, SKIN, 4.6, { round: 0.9 });
-  K.tufts(px, -19, 24, 0.5, K.rng(5), 1, 4.8, { every: 3 });
+  tufts(px, -19, 24, 0.5, K.rng(5), 1, 4.8, { every: 3 });
 }, 4);
 
 // one frame of the loop: the sharpener at f % 8 with the sparks of f (the concept's sharpStation sparks, baked)
