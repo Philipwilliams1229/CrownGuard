@@ -49,3 +49,9 @@ Every weak spot an artist reports, or the lead sees, goes to a Fable advisor wit
 the artist does it, BEFORE the page is published. Only what Fable could not fix reaches the owner, labelled weak. The page shows BOTH the weak version and
 Fable's fix side by side (owner: "it might be that I don't mind the 'weak'"); artists keep the weak shots under a
 `_weak` suffix when they fix.
+
+## Published (2026-11-29)
+
+Private Artifact "Crownguard Iron Overhaul, Round 4" (slug 278db7df-aabf-484c-83d1-1522968aca00), note boxes on
+(db collection `notes`). Page source in the session scratchpad `iron-page4/`. Each weak spot shows WEAK (`*_weak`
+shots) beside Fable's FIX (`overhaul-iron-round4-fable.md`). Water is round 3's, unchanged (no notes yet).
