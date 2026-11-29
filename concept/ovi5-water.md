@@ -2,11 +2,11 @@
 
 Changed: the middle (up-screen) bridge is today's own bridge clipped to the deck, so its flank pieces are gone.
 The Coldwater plank span's corner parapets are off. Walkers on the middle span now keep their feet on the deck
-(lift factor 0; `&lift=1` in the lab brings the old 8-unit lift back). The slight hump shading is kept and
-still reads as a faint darker band across the deck's middle.
+(lift factor 0; `&lift=1` in the lab brings the old 8-unit lift back). Round 6 (owner: the tint "makes it look like it has a rut at the top"): the hump tint and crown lip are gone;
+the deck is plain, even paving.
 
 Checked: frames 0, 10, 20 and 29 of the A and B loops at 2x of board size. Feet and shadows sit on the paving, no gap.
-Weak: the hump is only a tint, so the deck reads nearly flat.
+The deck reads flat, matching the walkers at lift 0.
 
 ## What the game would need
 
