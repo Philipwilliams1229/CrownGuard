@@ -110,30 +110,56 @@ const block = (px, xl, xr, y0, h, d, fam, mt, topM, z, R, o = {}) => {
   const top = [[xl + b * 0.6, yt + 0.5], [xr - b * 0.6, yt + 0.5], [xr - ins - b * 0.3, back + b * 0.6], [xr - ins - b * 1.2, back], [xl + ins + b * 1.2, back], [xl + ins + b * 0.3, back + b * 0.6]];
   px.part().poly(top, topM, z, { round: tor ? 0.25 : 0.2, ny: tor ? -0.5 : -0.6 });
   // the south face: rounded shoulders drawn as arcs, the sides lightly ragged, the top a touch narrower than the foot (a bun, not a box)
-  const sf = [], rb = cut ? b : tor ? Math.min(b * 0.4, 5) : b, rbb = cut ? b * 0.7 : Math.min(b * 0.45, h * 0.3), tp = tor ? Math.min(w * 0.04, 3) : 0, jg = () => (cut ? 0 : (R() - 0.5) * (tor ? 1.8 : 1.2));
+  const sf = [], rb = cut ? b : tor ? Math.min(b * 0.4, 5) : b, rbb = cut ? b * 0.7 : Math.min(b * 0.45, h * 0.3), tp = tor ? Math.min(w * 0.04, 3) : 0, jg = () => (cut ? 0 : (R() - 0.5) * (tor ? 3 : 1.2));
+  const ledgeY = tor && h > 14 && w > 16 ? yt + h * (0.5 + R() * 0.12) : null, NOTCH = 2 + Math.floor(R() * 2);
   const arc = (cx, cy, r, a0, a1, k) => { const n = cut ? 1 : 4; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * (i / n); sf.push([cx + Math.cos(a) * r * (k ?? 1) + jg() * 0.4, cy + Math.sin(a) * r + jg() * 0.4]); } };
   arc(xl + tp + rb, yt + rb, rb, Math.PI, 1.5 * Math.PI);
   arc(xr - tp - rb, yt + rb, rb, 1.5 * Math.PI, 2 * Math.PI);
-  if (!cut) for (let y = yt + rb + 4; y < y0 - rbb - 3; y += 5) sf.push([xr - tp * (1 - (y - yt) / h) + jg(), y]);
+  if (!cut) for (let y = yt + rb + 4; y < y0 - rbb - 3; y += 4) sf.push([xr - tp * (1 - (y - yt) / h) + jg() - (ledgeY !== null && y < ledgeY ? NOTCH : 0), y]);
   arc(xr - rbb, y0 - rbb, rbb, 0, 0.5 * Math.PI);
   arc(xl + rbb, y0 - rbb, rbb, 0.5 * Math.PI, Math.PI);
-  if (!cut) for (let y = y0 - rbb - 3; y > yt + rb + 4; y -= 5) sf.push([xl + tp * (1 - (y - yt) / h) + jg(), y]);
+  if (!cut) for (let y = y0 - rbb - 3; y > yt + rb + 4; y -= 4) sf.push([xl + tp * (1 - (y - yt) / h) + jg(), y]);
   px.part().poly(sf, mt, z + 0.02, { round: tor ? 0.95 : cut ? 0.28 : 0.6, ny: tor ? -0.05 : 0.24 });
-  // the shaded east shoulder (dithered into the south face) and a lit west rim
-  if (!cut) { const ew = w * 0.16; for (let y = Math.ceil(yt + b * 0.6); y < y0 - 1; y++) for (let x = Math.floor(xr - ew); x < xr; x++) { const f = (x - (xr - ew)) / ew; if (f > 0.6 && ((x + y) & 1) === 0) px.tone(x, y, -1); } px.toneLine(xl + 1, yt + b, xl + 1, y0 - b, 1); }
-  px.toneLine(xl + b, yt, xr - b - 1, yt, 1);
-  px.toneLine(xl + b * 0.5, yt - 1, xl + w * 0.45, yt - 1, 1);
-  // broad facets: a lit plane up in the north-west corner, a darker plane low in the south-east, each with a dithered rim, plus a weathering streak and a few lichen flecks (never a full-height band)
+  // the top: a solid shade patch in its back-east quarter, a 2-px front highlight over the west 45%
+  if (!cut) {
+    px.toneLine(xl + b, yt, xl + w * 0.45, yt, 1); px.toneLine(xl + b, yt - 1, xl + w * 0.45, yt - 1, 1);
+    if (d > 4) for (let y = Math.ceil(back); y < back + d * 0.5; y++) for (let x = Math.floor(xr - w * 0.3); x < xr - ins - b * 1.1; x++) px.tone(x, y, -1);
+  } else px.toneLine(xl + b, yt, xr - b - 1, yt, 1);
+  // THE FACE, in solid planes (nothing under 2 px, no 1-px checkers): lit ~30%, mid ~40%, shade ~25%, a small core, the east shoulder, a ledge, then a little clustered weathering
   if (!cut && w > 14 && h > 7) {
-    const s1 = xl + w * (0.3 + R() * 0.16), s2 = xl + w * (0.5 + R() * 0.12), sl = 0.25 + R() * 0.4, lowY = yt + h * (0.58 + R() * 0.12);
-    for (let y = yt + 1; y < y0 - 1; y++) for (let x = xl + 1; x < xr - 1; x++) {
-      const dy = y - yt, edge = s1 - dy * sl;   // the lit plane's east edge slants back toward the west as it goes down
-      if (dy < h * 0.62 && x < edge - 1) px.tone(x, y, 1);
-      else if (dy < h * 0.62 && x < edge + 1 && ((x + y) & 1) === 0) px.tone(x, y, 1);
-      if (y > lowY && x > s2 - (y - lowY) * 0.8 && ((x + y) & 1) === 0) px.tone(x, y, -1);
+    const X0 = Math.round(xl), W = Math.round(xr) - X0, Y0 = Math.round(yt), H = Math.round(y0) - Y0, B = new Float32Array(W * H), big = w >= 20;
+    const at = (x, y) => B[y * W + x], set = (x, y, v) => { if (x >= 0 && y >= 0 && x < W && y < H) B[y * W + x] = v; };
+    const jl = (R() - 0.5) * 0.06, sy = 0.45 + R() * 0.15, ck = (x, y) => (((x >> 1) + (y >> 1)) & 1) === 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = x / W, v = y / H;
+      const eL = v < 0.45 ? 0.42 + jl : v < 0.78 ? 0.28 + jl : -1;   // the lit plane's east edge: a dog-leg, not full height
+      if (eL > 0) { if (u < eL) set(x, y, 1); else if (u < eL + 2 / W && ck(x, y)) set(x, y, 1); }
+      if (x < 2 && v < 0.6) set(x, y, 1);   // the west rim, 2 px
+      if (big) {
+        const su = v < sy + 0.25 ? 0.56 : 0.44;   // the shade plane, a dog-leg too, bounded east so a mid strip is left before the shoulder
+        if (v >= sy && u >= su && u < 0.7) set(x, y, -1); else if (v >= sy && u >= su - 2 / W && u < su && ck(x, y)) set(x, y, -1);
+        if (u >= 0.8 && y >= 3) set(x, y, -1); else if (u >= 0.8 - 2 / W && u < 0.8 && y >= 3 && ck(x, y)) set(x, y, -1);   // the east shoulder
+        if (u >= 0.8 && v >= 0.72) set(x, y, -2);   // the core
+      } else if (u >= 0.76 && y >= 3) set(x, y, -1);
     }
-    if (w > 20) { const sx = Math.round(xl + w * (0.35 + R() * 0.4)), sy = yt + 2 + Math.floor(R() * 3), ln = 4 + Math.floor(R() * 5); for (let k = 0; k < ln && sy + k < y0 - 2; k++) if (k % 2 === 0) px.tone(sx + (k > 3 ? 1 : 0), sy + k, -1); }
-    if (o.moss !== false) for (let k = 0; k < 2 + Math.floor(w / 24); k++) px.dot(xl + 2 + R() * (w - 4), yt + 1 + R() * h * 0.45, [M.lichG, M.lichY, M.lichG][k % 3], z + 0.2, { noLine: true });
+    // the ledge: a 2-px lit lip over a shadow wedge on the east half, tapering west
+    const ledges = h > 26 ? 2 : h > 14 ? 1 : 0;
+    for (let n = 0; n < ledges; n++) {
+      const ly = Math.round(ledgeY !== null && n === 0 ? ledgeY - Y0 : H * (0.3 + R() * 0.15)), span = Math.round(W * (0.45 + R() * 0.2)), LEDGE = 3 + Math.floor(R() * 3);
+      for (let x = W - span; x < W - 1; x++) {
+        const t = (x - (W - span)) / span, dep = Math.max(1, Math.round(LEDGE * t));
+        set(x, ly, 1); set(x, ly + 1, 1);
+        for (let k = 0; k < dep; k++) set(x, ly + 2 + k, k === 0 ? -2 : -1);
+      }
+    }
+    // at most one crack, only on a wide loaf: a 2-px V at the top, 1 px below, one kink
+    if (w > 34 && R() > 0.4) { let cx = Math.round(W * 0.28), len = Math.round(H * 0.4); for (let k = 0; k < len; k++) { const yy = 2 + k; if (k === Math.floor(len / 2)) cx += R() > 0.5 ? 1 : -1; if (k < 2) { set(cx, yy, -2); set(cx + 1, yy, -2); } else set(cx, yy, -1); } }
+    // clustered weathering, in the mid plane only: 2-3 px pits with a 2-px lip below, one 2-px streak
+    const PITS = Math.min(3, Math.floor(w * h / 260));
+    for (let k = 0; k < PITS; k++) { const px0 = 4 + Math.floor(R() * Math.max(1, W * 0.5)), py0 = 3 + Math.floor(R() * Math.max(1, H * 0.5)), pw = 2 + Math.floor(R() * 2); if (at(Math.min(W - 1, px0), py0) !== 0 || at(Math.min(W - 1, px0 + pw), py0 + 3) !== 0) continue; for (let yy = 0; yy < 2; yy++) for (let xx = 0; xx < pw; xx++) set(px0 + xx, py0 + yy, -1); for (let xx = 0; xx < pw; xx++) { set(px0 + xx, py0 + 2, 1); set(px0 + xx, py0 + 3, 1); } }
+    if (w > 24 && h > 12) { const sx = Math.round(W * (0.4 + R() * 0.2)), sy0 = 3, ln = 6 + Math.floor(R() * 5); for (let k = 0; k < ln; k++) { if (at(sx, sy0 + k) <= 0) { set(sx, sy0 + k, -1); if (k < ln * 0.6) set(sx + 1, sy0 + k, -1); } } }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = Math.max(-2, Math.min(1, B[y * W + x])); if (v) px.tone(X0 + x, Y0 + y, v); }
+    if (o.moss !== false) for (let k = 0; k < (w > 30 ? 2 : 1); k++) px.ellipse(xl + w * (0.15 + R() * 0.45), yt + 2 + R() * h * 0.35, 1.6, 1, [M.lichG, M.lichY][k % 2], z + 0.2, { wrap: true });
   }
   if (cut) {
     // dressed courses: a joint every ch rows, staggered, and the feather-and-wedge drill pits down the face
@@ -145,19 +171,9 @@ const block = (px, xl, xr, y0, h, d, fam, mt, topM, z, R, o = {}) => {
     }
     if (o.drill) for (let x = xl + 3 + R() * 3; x < xr - 3; x += 4.5) { const yy = yt + 2; px.dot(x, yy, M.slateD, z + 0.2, { noLine: true }); px.dot(x, yy + 1, M.slateD, z + 0.2, { noLine: true }); px.dot(x + 1, yy, M.cut, z + 0.2, { noLine: true }); }
   } else if (!tor) {
-    for (let y = yt + 3 + Math.floor(R() * 2); y < y0 - 2; y += 3 + Math.floor(R() * 3)) {
-      const xa = xl + 1 + R() * 2, xb = xr - 1 - R() * 2;
-      px.toneLine(xa, y, xb, y + (R() - 0.5), -1); px.toneLine(xa + 1, y - 1, xa + (xb - xa) * (0.3 + R() * 0.4), y - 1, 1);
-      if (R() > 0.78) { const vx = xl + w * (0.2 + R() * 0.6); px.toneLine(vx, y + 1, vx + (R() - 0.5), Math.min(y0 - 1, y + 3 + R() * 3), -1); }
-    }
-    for (let k = 0; k < w / 14; k++) { const x = xl + w * (0.2 + R() * 0.6); px.toneLine(x, yt - 1, x + 2 + R() * 3, back + 1, -1); }
-  } else {
-    // one bedding crack on a tall loaf, one vertical joint only on a wide one; no speckle: the mass turns smoothly from its lit top to its shaded side
-    const jy = yt + h * (0.45 + R() * 0.25), vx = xl + w * (0.3 + R() * 0.4);
-    if (h > 14) for (let x = xl + 3; x < xr - 3; x++) px.tone(x, Math.round(jy + Math.sin((x - xl) * 0.4) * 0.7), -1);
-    if (w > 34 && R() > 0.4) for (let y = yt + 3; y < jy; y++) px.tone(Math.round(vx + (hash(y, 3) - 0.5) * 1.4), y, -1);
+    // gritstone beds as ledges (a 2-px lit lip over a 2-px shadow), never 1-px lines
+    for (let y = yt + 5 + Math.floor(R() * 3); y < y0 - 5; y += 7 + Math.floor(R() * 4)) { const xa = xl + 2 + R() * 3, xb = xr - 2 - R() * 3; px.toneLine(xa, y, xb, y, 1); px.toneLine(xa, y + 1, xb, y + 1, 1); px.toneLine(xa + 2, y + 2, xb, y + 2, -1); px.toneLine(xa + 2, y + 3, xb, y + 3, -1); }
   }
-  
   if (o.moss !== false && w > 11) {
     for (let k = 0; k < (w > 24 ? 1 : 0); k++) px.ellipse(xl + w * (0.2 + R() * 0.6), back + d * (0.2 + R() * 0.4), 1.5 + R() * w * 0.12, 1 + R() * 1.5, R() > 0.4 ? M.moss : M.mossD, z + 0.1, { wrap: true, round: 0.5 });
     const L = o.lich ?? [M.lichG, M.lichY, M.lichG, M.lichR, M.lichG];
