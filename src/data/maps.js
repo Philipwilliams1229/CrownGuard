@@ -13,6 +13,7 @@ import { buildPath } from "../engine/path.js";
 import { regenTerrain } from "./terrain.js";
 
 import moreIronRealms from "./realms-iron.js";
+import { IRON_OVH, ironBlocks } from "./iron-places.js";
 import moreHollowRealms from "./realms-hollow.js";
 import moreGreenwoodRealms from "./realms-greenwood.js";
 import moreRimeRealms from "./realms-rime.js";   // zone IV test boards (Free Play previews, sims)
@@ -456,6 +457,11 @@ Object.assign(REALMS, {
       rivers: [{ pts: [[6.3, -0.5], [6.4, 4.8], [9.5, 6.8], [9.6, 10.5]], w: 34 }],
       ponds: [{ x: 132, y: 300, w: 54, h: 30 }],
       decorRecipe: { count: 11, types: ["ircrag", "irpine", "irtower", "irwall", "irbanner"] },
+      // the Iron overhaul (art/briefs/overhaul-build-ironford.md): its painters are the "iron" set
+      // (render/overhaul/iron/); `blocks`: the beacon on the moor (iron/places.js BEACON_BLOCKS), no hall on it;
+      // `layout` goes up whenever `blocks` change (data/checkpoint.js)
+      look: "overhaul", ovhSet: "iron", season: "lateautumn",
+      blocks: [{ x: 530, y: 90, rx: 126, ry: 40 }], layout: 1,
     },
   ),
   greyhelm: ironVariant(
@@ -598,6 +604,18 @@ Object.assign(REALMS, {
 // the active realm (live binding — reassigned by selectRealm)
 // the chapters' later battlefields, kept in files of their own
 Object.assign(REALMS, moreGreenwoodRealms(greenwoodVariant), moreIronRealms(ironVariant), moreHollowRealms(hollowVariant));
+
+// The Iron overhaul on every Iron board (art/briefs/overhaul-iron-rollout.md; Ironford, the first, sets its own above):
+// its painters are the "iron" set, late autumn, and each board's places take their ground (`blocks`) and the decor
+// pieces they replace (data/iron-places.js, read by data/terrain.js). `layout` goes up whenever `blocks` change
+// (data/checkpoint.js drops a battle kept on the old ground).
+for (const id of IRON_OVH) {
+  const r = REALMS[id];
+  if (!r) continue;
+  Object.assign(r, { look: "overhaul", ovhSet: "iron", season: "lateautumn", layout: 1 });
+  const bl = ironBlocks(id);
+  if (bl.length) r.blocks = [...(r.blocks || []), ...bl];
+}
 Object.assign(REALMS, moreRimeRealms(REALMS.frostfang));
 {
   const rimeVariant = makeRimeVariant(REALMS.frostfang);

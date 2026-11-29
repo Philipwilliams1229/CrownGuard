@@ -1,0 +1,91 @@
+<!doctype html>
+<!--
+  Iron overhaul concepts, round 5: the DROVER'S INN (concept/ovi5-inn.js), on the real Stonewatch patch.
+  Round 4's places option B (quarry + inn, concept/ovi4-places.js) is painted with its old inn, its trough and its old yard
+  wall stub left out, and the new inn put at the same foot point (330, 258), its smoke at the new chimney.
+    /ovi5-inn.html?suns=noon,golden&save=1
+  Saves per sun: .shots/ovi5_inn_patch_<sun>.png (the 420 x 280 patch at 4x, like the places panel),
+  ovi5_inn_close_<sun>.png (the inn at 3x of the 2x board = 6x a board unit), ovi5_inn_board_<sun>.png (the whole board,
+  840 x 560, board size), ovi5_inn_alone_<sun>.png (the sprite alone at 3x on turf).
+-->
+<html>
+  <head><meta charset="utf-8" /><title>ovi5 inn</title>
+  <style>body { background: #20242c; color: #e8e0c8; font-family: monospace; padding: 12px; } canvas { max-width: 100%; image-rendering: pixelated; }</style></head>
+  <body>
+    <div id="status">running…</div>
+    <script type="module">
+      import { selectRealm } from "/src/data/maps.js";
+      import { selectFaction } from "/src/data/factions.js";
+      import { setWaveWindow } from "/src/data/waves.js";
+      import { updateGame } from "/src/engine/update.js";
+      import { placeTower, upgradeTower, buildableAt, startWave } from "/src/engine/actions.js";
+      import { draw } from "/src/render/draw.js";
+      import { setLevelWeather } from "/src/engine/weather.js";
+      import { setDay } from "/src/data/sun.js";
+      import { DECOR } from "/src/data/terrain.js";
+      import { SCENES, OPTIONS, paintPlaces, KEEP, inn, trough, smokeSpr } from "/concept/ovi4-places.js";
+      import { innSprite } from "/concept/ovi5-inn.js";
+      const q = new URLSearchParams(location.search);
+      const SC = SCENES.hillsS, SUNS = (q.get("suns") || "noon,golden").split(","), DT = 1 / 60, AT = [330, 258];
+      // the option: round 4's B without its inn, trough, old wall stub and the inn's smoke; then the new inn
+      OPTIONS.hillsS.N = (S, f) => {
+        const oldInn = inn({ seed: 31, lit: true }), oldTrough = trough(), add0 = S.add;
+        S.add = function (spr, lx, ly, o = {}) {
+          if (spr === oldInn || spr === oldTrough) return this;
+          if (lx === 270 && ly === 276) return this;
+          if (o.dy === 901 && Math.abs(lx - 335) < 1.5 && Math.abs(ly - 207.8) < 1.5) return this;
+          return add0.call(this, spr, lx, ly, o);
+        };
+        OPTIONS.hillsS.B(S, f);
+        S.add = add0;
+        const I = innSprite({});
+        S.add({ cv: I.cv, ox: I.ax, oy: I.ay, lights: I.lights, lamps: I.lamps }, AT[0], AT[1]);
+        S.add(smokeSpr(((f / 24) + 0.2) % 1, 70, 1.1, { k: 1.1 }), AT[0] + I.chimney[0] / 2, AT[1] + I.chimney[1] / 2, { shade: 0, ground: false, alpha: 1, dy: 901 });
+      };
+      setDay(SUNS[0]);
+      selectRealm(SC.realm); selectFaction(SC.faction); setWaveWindow(null); setLevelWeather(null);
+      const c0 = SC.crop, inAny = (x, y) => x > c0[0] - 30 && x < c0[0] + 450 && y > c0[1] - 30 && y < c0[1] + 310;
+      { const keep = DECOR.filter((d) => d.forest || KEEP.test(d.t) || !inAny(d.x, d.y)); DECOR.length = 0; DECOR.push(...keep); }
+      const g = {
+        run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: 9999, wave: (SC.wave || 6) - 1, phase: "build",
+        towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false,
+        selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null, freeplay: true,
+        cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0,
+      };
+      for (const [kd, x, y, lv] of SC.halls) {
+        let spot = null;
+        for (let r = 0; r < 40 && !spot; r += 2) for (let a = 0; a < 6.28 && !spot; a += 0.5) { const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; if (buildableAt(g, px, py, kd)) spot = [px, py]; }
+        if (!spot) continue;
+        placeTower(g, kd, spot[0], spot[1]);
+        const t = g.towers[g.towers.length - 1];
+        for (let l = 1; l < (lv || 1); l++) upgradeTower(g, t);
+        t.readyAt = 0; t.raised = null;
+      }
+      for (let i = 0; i < 30; i++) updateGame(g, DT);
+      const hold = () => { g.lives = 9999; g.shake = 0; if (g.phase === "build") g.buildUntil = null; };
+      startWave(g); let el = 0; while (el < (SC.at || 10)) { updateGame(g, DT); el += DT; hold(); if (g.phase !== "combat") startWave(g); }
+      g.shake = 0; g.effects = g.effects.filter((e) => e.type !== "dust");
+      const cv = document.createElement("canvas"); cv.width = 1680; cv.height = 1120;
+      const post = async (name, c) => { if (q.get("save")) await fetch(`/__shot?name=${name}`, { method: "POST", body: c.toDataURL("image/png").slice(22) }); document.body.appendChild(c); };
+      const mkc = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.imageSmoothingEnabled = false; return [c, x]; };
+      const saved = [];
+      for (const sun of SUNS) {
+        setDay(sun); draw(g, cv, { current: null }); draw(g, cv, { current: null });
+        const ctx = cv.getContext("2d"); ctx.setTransform(1, 0, 0, 1, 0, 0);
+        paintPlaces(ctx, SC, "N", { mode: sun, frame: 0 });
+        // the patch (4x a board unit), like the places panel
+        const [p, px] = mkc(1680, 1120); px.drawImage(cv, c0[0] * 2, c0[1] * 2, 840, 560, 0, 0, 1680, 1120); await post(`ovi5_inn_patch_${sun}`, p);
+        // the inn close: 3x the 2x canvas
+        const ix = (c0[0] + AT[0]) * 2, iy = (c0[1] + AT[1] + SC.off) * 2, bx = ix - 140, by = iy - 175, bw = 290, bh = 200;
+        const [cl, cx] = mkc(bw * 3, bh * 3); cx.drawImage(cv, bx, by, bw, bh, 0, 0, bw * 3, bh * 3); await post(`ovi5_inn_close_${sun}`, cl);
+        // the whole board at board size (840 wide): smoothed, as a screen shows it
+        const [bd, bdx] = mkc(840, 560); bdx.imageSmoothingEnabled = true; bdx.imageSmoothingQuality = "high"; bdx.drawImage(cv, 0, 0, 1680, 1120, 0, 0, 840, 560); await post(`ovi5_inn_board_${sun}`, bd);
+        // the sprite alone on turf, 3x
+        const I = innSprite({}), [al, alx] = mkc(I.cv.width * 3, I.cv.height * 3);
+        alx.fillStyle = "#6c8a48"; alx.fillRect(0, 0, al.width, al.height); alx.drawImage(I.cv, 0, 0, al.width, al.height); await post(`ovi5_inn_alone_${sun}`, al);
+        saved.push(sun);
+      }
+      document.title = "DONE"; document.getElementById("status").textContent = "saved " + saved.join(", ");
+    </script>
+  </body>
+</html>

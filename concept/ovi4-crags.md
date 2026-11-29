@@ -1,0 +1,8 @@
+# Iron round 4, crags (B erratics, C crag line)
+Copy of ovi2-crags: `concept/ovi4-crags.js`, `ovi4-crags.html` (`?board=&opt=B|C&save=1&crop=x,y,w,h&zoom=&tag=` saves a close crop).
+- Rocks vs trees: Scene.add checks each rock against the lab-supplied trees (foot line, crown width / height). A rock may overlap a tree only when it stands clearly in front (foot lower on the page); otherwise it is nudged east in steps of 8 (to 56) and dropped if still clashing (Blackcliff B drops 6, C 2; Greyhelm none). Rocks are painted over the board, so a rock behind a tree never shows through a crown.
+- Old purple heather: redrawn as ragged low shrub clumps in the trees-panel crimson ramp with a rust mix (28%) and olive between, a dark base row, one cluster per lifted patch with its own size and seed; the lab also recolours any residual muted purple / grey-pink pixels (including golden-graded ones) to the same ramp.
+- Stills `.shots/ovi4_crags_{greyhelm,blackcliff}_{B,C}.png`; close crops `ovi4_crags_close_rocktree.png`, `ovi4_crags_close_shrub.png`; loops `ovi4_anim_crags_road_c6r4_fps8.png` (B) and `_heath_` (C) with `_still`.
+- Weak: the recolour is a lab post-pass; the game would need the shrub redrawn in the ground bake. NOT CHECKED: Crowstair, other suns.
+
+Shrub fix (Fable item 2): wine ramp #2e1c22 #54242e #6e2a34 #8a3a3c and rust ramp, warm at half strength, lit pixels only on the top two rows (hash > 0.8), olive on 35% of clumps and rust 20%, clump width 5-18 with twins (1 in 4), 2-3 notches out of each top row, an olive fleck, threshold 0.3 so turf shows between; the lab recolour ramp matches. Weak versions kept as `_weak` (stills, shrub close crop, both loops).

@@ -358,7 +358,7 @@ function runOnce(opts, quiet, planName) {
     + (g.reformed ? ` | reformed ${g.reformed}` : "")
     + (g.wallCasts ? ` | wizard-casts ${g.wallCasts}` : "") + (g.sweeps ? ` | sweeps ${g.sweeps}` : "") + (g.netted ? ` | netted ${g.netted}` : "") + (g.rowsSet ? ` | barricades ${g.rowsSet}` : "")
     + (g.wxTrace ? ` | ${g.weather?.kind} k at each horn ${g.wxTrace.join(" ")}` : "")
-    + (g.squalls ? ` | ${g.weather?.kind || "weather"} x${g.squalls}${g.bolts ? ` bolts ${g.bolts}` : ""}${g.boltArcs ? ` arcs ${g.boltArcs}` : ""}${g.duds ? ` duds ${g.duds}` : ""}${g.hallsStruck ? ` halls-struck ${g.hallsStruck}` : ""}${g.spooked ? ` spooked ${g.spooked}` : ""}${g.rocks ? ` rocks ${g.rocks} halls-burned ${g.hallsBurned || 0}` : ""}` : "");
+    + (g.squalls ? ` | ${g.weather?.kind || "weather"} x${g.squalls}${g.bolts ? ` bolts ${g.bolts}` : ""}${g.boltArcs ? ` arcs ${g.boltArcs}` : ""}${g.duds ? ` duds ${g.duds}` : ""}${g.hallsStruck ? ` halls-struck ${g.hallsStruck}` : ""}${g.spooked ? ` spooked ${g.spooked}` : ""}${g.poolStrikes ? ` pool-strikes ${g.poolStrikes} (${g.poolHits || 0} hit)` : ""}${g.rocks ? ` rocks ${g.rocks} halls-burned ${g.hallsBurned || 0}` : ""}` : "");
   return { zone, bleed: g.bleed || [], result, wave: g.wave, total, lives: g.lives, leaked: CASTLE_HP - g.lives, towers, plan: planName, gold: Math.round(g.gold), earned: Math.round(g.run?.goldEarned || 0) };
 }
 
