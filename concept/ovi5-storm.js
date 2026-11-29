@@ -380,45 +380,60 @@ const edgeOf = (mask, b) => {
 // round 6 (owner: "make the arcs paths smaller ... like lower case c ... the paralyze effect from Pokemon sapphire"):
 // the WHOLE outer edge (top included), each pixel with its outward normal, sorted by angle round the box centre (cached)
 const RING = new WeakMap();
-const edgeRing = (mask, b) => {
+const edgeRing = (mask, b, cut = 0) => {
   let m = RING.get(mask); if (!m) RING.set(mask, m = new Map());
-  const key = `${b.x}|${b.y}|${b.w}|${b.h}`; let L = m.get(key); if (L) return L;
+  const key = `${b.x}|${b.y}|${b.w}|${b.h}|${cut}`; let L = m.get(key); if (L) return L;
   L = [];
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-  const x0 = Math.max(1, b.x - 1), x1 = Math.min(PW - 2, b.x + b.w + 1), y0 = Math.max(1, b.y - 1), y1 = Math.min(PH - 2, b.y + b.h + 1);
+  const x0 = Math.max(1, b.x - 1), x1 = Math.min(PW - 2, b.x + b.w + 1), y0 = Math.max(1, b.y - 1), y1 = Math.min(PH - 2, Math.round(b.y + b.h * (1 - cut)) + 1);
+  // the body's own pieces only: loose bits in the mask (stones at a hall's foot, a dropped prop) under a fifth of the biggest piece are left out
+  const bw = x1 - x0 + 1, bh = y1 - y0 + 1, comp = new Int32Array(bw * bh), sizes = [0];
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const i = y * PW + x; if (!mask[i]) continue;
+    const j = (y - y0) * bw + (x - x0); if (comp[j] || !mask[y * PW + x]) continue;
+    const id = sizes.length, st = [j]; comp[j] = id; let n = 0;
+    while (st.length) { const q = st.pop(); n++; const qx = q % bw, qy = (q - qx) / bw;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = qx + dx, Yq = qy + dy; if (X < 0 || Yq < 0 || X >= bw || Yq >= bh) continue; const r = Yq * bw + X; if (!comp[r] && mask[(Yq + y0) * PW + X + x0]) { comp[r] = id; st.push(r); } } }
+    sizes.push(n);
+  }
+  const big = Math.max(...sizes) * 0.2, keep = (x, y) => sizes[comp[(y - y0) * bw + (x - x0)]] >= big;
+  // the OUTER outline only (no door holes, no window gaps): the first and last solid pixel of every row and column
+  const on = new Set();
+  for (let y = y0; y <= y1; y++) { let a = -1, z = -1; for (let x = x0; x <= x1; x++) if (mask[y * PW + x] && keep(x, y)) { if (a < 0) a = x; z = x; } if (a >= 0) { on.add(y * PW + a); on.add(y * PW + z); } }
+  for (let x = x0; x <= x1; x++) { let a = -1, z = -1; for (let y = y0; y <= y1; y++) if (mask[y * PW + x] && keep(x, y)) { if (a < 0) a = y; z = y; } if (a >= 0) { on.add(a * PW + x); if (cut === 0) on.add(z * PW + x); } }
+  for (const i of on) {
+    const x = i % PW, y = (i - x) / PW;
     let nx = 0, ny = 0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && !mask[i + dy * PW + dx]) { nx += dx; ny += dy; }
-    if (!nx && !ny) continue;
-    if (!(!mask[i - 1] || !mask[i + 1] || !mask[i - PW] || !mask[i + PW])) continue;
-    const ox = x - cx, oy = (y - cy) * (b.w / Math.max(1, b.h)), ol = Math.hypot(ox, oy) || 1, nl = Math.hypot(nx, ny);
-    nx = nx / nl * 0.75 + ox / ol * 0.25; ny = ny / nl * 0.75 + oy / ol * 0.25;
+    const ox = x - cx, oy = (y - cy) * (b.w / Math.max(1, b.h)), ol = Math.hypot(ox, oy) || 1, nl = Math.hypot(nx, ny) || 1;
+    nx = nx / nl * 0.6 + ox / ol * 0.4; ny = ny / nl * 0.6 + oy / ol * 0.4;
     const l = Math.hypot(nx, ny) || 1;
     L.push([x, y, nx / l, ny / l, Math.atan2(oy, ox)]);
   }
   L.sort((p, q) => p[4] - q[4]);
   m.set(key, L); return L;
 };
+// the edge pixel nearest an angle (the ring is sorted by angle round the box centre, squared up), so sparks share the
+// outline by direction, not by pixel count (a busy base would otherwise take most of them)
+const atAngle = (E, th) => { let lo = 0, hi = E.length - 1; while (lo < hi) { const md = (lo + hi) >> 1; if (E[md][4] < th) lo = md + 1; else hi = md; } return E[lo]; };
 // the paralyze crackle: n small hooked sparks, each a lowercase c 4-7 px across that leaves the silhouette and curls back
 // onto it (its gap faces the body), living 1-2 frames and popping up elsewhere; spread round the whole outline by sectors.
 // Drawn as pixels: an amber edge on the outside of the curl, the lemon line, a pale core pixel at the curl's crown.
 const AMBER = "#b8860f";
-const shockArcs = (c, mask, b, n, f, id) => {
-  const E = edgeRing(mask, b); if (E.length < 8) return;
+const shockArcs = (c, mask, b, n, f, id, cut = 0) => {
+  const E = edgeRing(mask, b, cut); if (E.length < 8) return;
   const spin = h2(id, 7, 337);
   for (let k = 0; k < n; k++) {
     const life = h2(k, id, 330) < 0.45 ? 1 : 2, ph = Math.floor(h2(k, id, 331) * life), ep = Math.floor((f + ph) / life);
     if (h2(ep, k + id * 7, 332) < 0.12) continue;                       // now and then a slot is dark for a beat
     const u = (k + 0.1 + h2(ep, k + id, 333) * 0.8) / n + spin + ep * 0.137;
-    const A = E[Math.floor(((u % 1) + 1) % 1 * E.length)];
+    const A = atAngle(E, (((u % 1) + 1) % 1) * Math.PI * 2 - Math.PI);
     const [ax, ay] = A;
     const r = 2 + h2(ep, k, 335) * 1.5;                                 // 4-7 px across
     const tilt = (h2(ep, k, 336) - 0.5) * 1.1, ct = Math.cos(tilt), sn = Math.sin(tilt);
     const ux = A[2] * ct - A[3] * sn, uy = A[2] * sn + A[3] * ct;
-    const C0 = ax + ux * r * 0.72, C1 = ay + uy * r * 0.72, a0 = Math.atan2(uy, ux);
+    const C0 = ax + ux * r * 0.4, C1 = ay + uy * r * 0.4, a0 = Math.atan2(uy, ux);
     const side = h2(ep, k, 338) < 0.5 ? 1 : -1;
-    const p1 = 2.0 + h2(ep, k, 339) * 0.5, p2 = 2.3 + h2(ep, k, 340) * 0.5;   // lopsided, so it reads as a hook not a bump
+    const p1 = 1.7 + h2(ep, k, 339) * 0.4, p2 = 1.95 + h2(ep, k, 340) * 0.45;   // lopsided, so it reads as a hook not a bump
     const kink = r > 2.7 ? Math.floor(h2(ep, k, 341) * 3) : -1;          // a one-pixel zigzag on the bigger ones
     const px = [], seen = new Set();
     const N = 18;
@@ -587,7 +602,7 @@ const hallStrike = (c, P, o, key, e, T, f, F, G) => {
   c.drawImage(out, cr.x, cr.y);
   // light on the ground round the struck base, and sparks
   const gy = H.t.y * RES + 6, base = b.w * 0.6;
-  if (o.hall === "shock") shockArcs(c, H.mask, b, 8, f, (H.t.id | 0) + 1);
+  if (o.hall === "shock") shockArcs(c, H.mask, b, 8, f, (H.t.id | 0) + 1, 0.07);
   if (o.hall !== "shock") litEllipse(c, cx, gy, base, base * 0.3, 0.28 * s, false, 0.8);
   if (o.hall === "scan") { ring(c, cx, gy, base * 1.05, base * 0.34, Y[2], 0.9 * s, 1, 4); ring(c, cx, gy, base * 0.8, base * 0.26, Y[0], 0.8 * s, 1, 6); }
   if (o.hall === "rim") ring(c, cx, gy, base * 1.1 + (f % 8), base * 0.34 + (f % 8) * 0.3, Y[1], 0.7 * (1 - (f % 8) / 8) * s, 1);
