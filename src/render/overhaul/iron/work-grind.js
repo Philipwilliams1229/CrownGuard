@@ -6,7 +6,7 @@
 // boneCheck() measures both bones on every frame. Eight frames a turn of the wheel; the sparks off the blade are
 // baked with each frame (24 frames a loop: the wheel's 8 x 3 spark patterns), so nothing is painted per pixel live.
 // grindFrame(f) -> { cv, ox, oy } (canvas px of the 2x board; the anchor is the bench's foot, the wheel to the EAST).
-import { mat } from "../../pix/pix.js";
+import { mat, flat } from "../../pix/pix.js";
 import * as K from "../decor-kit.js";
 import { I, F_FRONT } from "./work-kit.js";
 
@@ -33,7 +33,7 @@ const sharpener = (i) => sprite(76, 60, (px) => {
   px.part().rect(-17, -12, 22, 3, V.wood, 2, { n: F_FRONT }); for (const x of [-15, 2]) px.part().capsule(x, -10, 1.3, x - 1, 0, 1.2, V.woodD, 1.8);
   for (const dx of [-7, 7]) px.part().capsule(hub[0] + dx * 0.25, hub[1], 1.5, hub[0] + dx, -1, 1.4, V.woodD, 2.5);
   px.part().line(hub[0] - 6, -5, hub[0] + 6, -5, V.wood, 2.6);
-  px.part().poly([[hub[0] - 7, -7.5], [hub[0] + 7, -7.5], [hub[0] + 5.5, -4], [hub[0] - 5.5, -4]], V.wood, 2.7, { n: F_FRONT }); px.part().ellipse(hub[0], -7.5, 6.5, 1.2, mat("#3a4a58"), 2.8);
+  px.part().poly([[hub[0] - 7, -7.5], [hub[0] + 7, -7.5], [hub[0] + 5.5, -4], [hub[0] - 5.5, -4]], V.wood, 2.7, { n: F_FRONT }); px.part().ellipse(hub[0], -7.5, 6.5, 1.2, flat("#3a4a58"), 2.8);
   // the far arm and the blade (behind the man and the wheel): its hand holds still, so its bones never change
   const fh = [8, -31], fe = ik(-1, -28, fh[0], fh[1], 8, 8);
   px.part().capsule(-1, -28, 2.1, fe[0], fe[1], 1.7, TUN, 1.4, { limb: false }); px.part().capsule(fe[0], fe[1], 1.7, fh[0], fh[1], 1.4, TUN, 1.45, { limb: false }); px.part().ellipse(fh[0], fh[1], 1.6, 1.5, SKIN, 1.5, { round: 0.9 });

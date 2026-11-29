@@ -7,7 +7,8 @@
 // The derrick's winch (the concept painted it live, pixel by pixel) is baked into a sprite here.
 // Pieces are sculpted under decor-kit's kitSun() (the level's sun, or its WEST twin: places-work.js mirrors the bake
 // under an eastern sun). Art px about the anchor (feet; y up is negative).
-import { mat, flat } from "../../pix/pix.js";
+import { Pix, mat, flat, toCanvas } from "../../pix/pix.js";
+import { spriteSun } from "../../../data/sun.js";
 import * as K from "../decor-kit.js";
 
 const { V, rng, hash, tufts, sprite } = K;
@@ -27,6 +28,20 @@ export class SP {
   tone(x, y, d) { this.p.tone(x * this.k, y * this.k, d); return this; }
 }
 export const mkp = (k, w, h, build, oy = 4) => sprite(Math.ceil(w * k), Math.ceil(h * k), (px) => build(new SP(px, k)), oy * k);
+// a baked sprite flipped about its anchor
+export const flipSprite = (s) => {
+  const c = document.createElement("canvas"); c.width = s.cv.width; c.height = s.cv.height;
+  const x = c.getContext("2d"); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(s.cv, 0, 0);
+  return { cv: c, ox: c.width - s.ox, oy: s.oy };
+};
+// a piece that always faces one way (the derrick's jib out WEST over the cut face): sculpted drawn the other way
+// round under the MIRRORED true sun, then flipped, so it ends lit by the level's own sun and is never mirrored again
+export const mkpWest = (k, w, h, build, oy = 4) => {
+  const W = Math.ceil(w * k), H = Math.ceil(h * k), px = new Pix(W, H, W >> 1, H - oy * k);
+  build(new SP(px, k));
+  const img = px.resolve({ line: "tint", sun: spriteSun(true) || undefined, flip: true });
+  return flipSprite({ cv: toCanvas(img), ox: img.ox, oy: img.oy });
+};
 
 // ---- Iron materials (the concept's, the ones the quarries use) ----
 export const I = {
@@ -124,8 +139,8 @@ export const palisade = (len, o = {}) => mkp(1.9, len + 16, 44, (px) => {
 
 // the quarry derrick (the concept's crane2raw, held still at one lift: t = 0.42 for B, 0.42 / 0.7 for C): one mast,
 // braced at the foot, three guy ropes to pegs, a jib with a pulley, the rope to a hook and a dressed block. Drawn
-// with the jib to the EAST; the concept mirrors it so the jib swings WEST over the cut face (places-work.js does).
-export const crane = (t = 0.42, o = {}) => mkp(2.6, 100, 90, (px) => {
+// with the jib to the EAST, then flipped (mkpWest): the jib swings WEST over the cut face, as the concept's crane2.
+export const crane = (t = 0.42, o = {}) => mkpWest(2.6, 100, 90, (px) => {
   const R = rng(61), lift = 0.5 - 0.5 * Math.cos(t * Math.PI * 2), by = -22 - (o.high ?? 20) * lift, jx = 34, jy = -50, top = -46;
   px.part().ellipse(0, -0.5, 14, 2.6, V.rubble, 1.6, { round: 0.8 });
   px.part().capsule(0, 0, 2.3, 0, top, 1.5, V.woodD, 2.2);
