@@ -580,7 +580,7 @@ export const todayFrame = (S, P, ageMs = 120) => {
 // The concept STAGES its actors: three foes (and a soldier) are set down where the road is clear, so each body can be read.
 const feetOf = (e) => [e.x, e.y + e.size * 0.55];
 export const stage = (S, want = "board") => {
-  const { g } = S, tnow = g.time * 1000, foes = g.enemies.filter((e) => e.hp > 0 && !e.flying && e.size && (e.born === undefined || tnow - e.born > 4000));
+  const { g } = S, tnow = g.time * 1000, foes = g.enemies.filter((e) => e.hp > 0 && !e.flying && e.size && e.type === "levy" && !e.engaged && !e.blockedBy && !(e.riseAt > 0) && !(e.hitAt > tnow - 600) && (e.born === undefined || tnow - e.born > 4000));
   const spots = [];
   for (let d = 0.04 * TOTAL_LEN; d < 0.97 * TOTAL_LEN; d += 5) {
     const [x, y] = posAt(d), a = angleAt(d);
@@ -593,7 +593,7 @@ export const stage = (S, want = "board") => {
   spots.sort((p, q) => q.dm - p.dm);
   const used = [], pick = (minApart, hz) => { const s = spots.find((p) => (!hz || p.h) && used.every((u) => Math.hypot(u.x - p.x, u.y - p.y) > minApart)); if (s) used.push(s); return s; };
   const pool = [...foes];
-  const lay = (spot, offs, n, tan = false) => pool.splice(0, n).map((e, i) => { const [al, la] = offs[i], cx = tan ? Math.cos(spot.a) : 1, cy = tan ? Math.sin(spot.a) : 0; e.x = spot.x + cx * al - cy * la; e.y = spot.y + cy * al + cx * la - e.size * 0.55 + 4; return e; });
+  const lay = (spot, offs, n, tan = false) => pool.splice(0, n).map((e, i) => { const [al, la] = offs[i], cx = tan ? Math.cos(spot.a) : 1, cy = tan ? Math.sin(spot.a) : 0; e.x = spot.x + cx * al - cy * la; e.y = spot.y + cy * al + cx * la - e.size * 0.55 + 4; e.engaged = false; e.blockedBy = null; e.atkAnim = 0; e.meleeCd = 0; e.guardFlash = 0; e.healedFlash = 0; e.hitAt = 0; e.stunUntil = 0; return e; });
   const single = want !== "board", pu = pick(0, true), op = single ? pu : pick(120, false), ha = null;
   console.log('stage spots', spots.length, pu && [pu.x | 0, pu.y | 0], op && [op.x | 0, op.y | 0]);
   const puddleFoes = pu && (want === "board" || want === "puddle") ? lay(pu, [[-26, 6], [2, -5], [27, 5]], 3) : [];

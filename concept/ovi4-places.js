@@ -78,7 +78,7 @@ export const smokeSpr = (ph, h = 44, wind = 1, o = {}) => mm(`smoke2|${Math.roun
   const W = Math.ceil(h * 0.85 + 34), H = h + 22, ox = 14, oy = H - 3, N = 20, k = (o.k ?? 1);
   const dens = new Float32Array(W * H), lit = new Float32Array(W * H);
   for (let n = 0; n < N; n++) {
-    const p = (n / N + ph) % 1, rad = (1.6 + Math.pow(p, 0.8) * 7.2) * k, cy = oy - p * h, cx = ox + wind * (p * p * h * 0.55) + Math.sin(p * 5.2 + n * 2.3) * (0.8 + 2 * p), a0 = Math.min(1, p * 7) * Math.pow(1 - p, 1.15) * 0.62;
+    const p = (n / N + ph) % 1, rad = (2.2 + Math.pow(p, 0.75) * 9) * k, cy = oy - p * h, cx = ox + wind * (p * p * h * 0.55) + Math.sin(p * 5.2 + n * 2.3) * (0.8 + 2 * p), a0 = Math.min(1, p * 7) * Math.pow(1 - p, 1.15) * 0.9;
     for (let j = Math.floor(-rad - 1); j <= rad + 1; j++) for (let i = Math.floor(-rad - 1); i <= rad + 1; i++) {
       const X = Math.round(cx + i), Y = Math.round(cy + j); if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
       const d = Math.hypot(i, j * 1.1) / rad; if (d >= 1) continue;
@@ -691,7 +691,7 @@ export const OPTIONS = {
       const T = TT(f);
       dirt(S, 262, 112, 280, 22, EARTH, 5, 0.9);
       tor(S, 262, 106, 3, 150); S.add(timberTower(44, { fire: true, seed: 9 }), 262, 100); flameAt(S, 262, 100 - (44 + 9) * 2.3 / 2, f, 32, 1);
-      smokeAt(S, 262, 100 - (44 + 9) * 2.3 / 2 - 4, f, 78, { ph: 0, wind: 1.3, k: 1.6 }); torFront(S, 262, 108, 5);
+      smokeAt(S, 262, 100 - (44 + 9) * 2.3 / 2 - 4, f, 90, { ph: 0, wind: 1.3, k: 2 }); torFront(S, 262, 108, 5);
       S.add(palisade(110, { seed: 3 }), 190, 122); S.add(palisade(110, { seed: 5 }), 338, 124);
       S.add(woodpile(2), 300, 106); S.add(tent(20, 17, { seed: 3, t: T }), 150, 90);
       man(S, "guard", 262, 128, f, { ph: 2 });
