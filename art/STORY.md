@@ -4,6 +4,11 @@ The owner's story layer, still being worked out (started 2026-11-29). Nothing he
 the game yet; it is a record of what has been decided and what is open. Ask the owner
 before writing any of it into the game.
 
+**The chapters in order, one page each:** `art/story/1-greenwood.md` (the opening panels, the
+outpost tutorial, the murder, the coronation, the goblin king), `2-rimewater.md`, `3-hollowfen.md`,
+`4-crownlands.md` (the feast, the finale, the ending). This file is the full list of decisions;
+keep both in step when the owner decides something.
+
 ## Decided
 
 - **A kingdom in decline, not a fallen one.** The crown still stands, but its strength is
@@ -59,8 +64,8 @@ before writing any of it into the game.
   not about gathering the guard).
 - **Tone: earnest with warmth.** A serious story (murder, betrayal, a dead king raised) told
   plainly, with the heroes' banter and small human moments between the dark beats.
-- **The opening:** the night of the murder (the castle at night, the guard rushing to the
-  king's chamber too late), then it cuts to the NEXT DAY: the Marshal's coronation and his
+- **The opening** (superseded in part: see "The opening panels" and "The first level" below): the
+  guard return to find the king dead, then it cuts to the NEXT DAY: the Marshal's coronation and his
   first orders (rebuild, and find the killer). He is not shown arriving or grieving that night.
 - **The Marshal before the reveal: warm and fatherly.** Generous, praises the guard, pays for
   their works, grieves openly. The betrayal hurts most because he seemed kind.
@@ -216,7 +221,8 @@ before writing any of it into the game.
 
 ## Open questions
 
-
+- **The names:** the old king, the realm, the capital, the guard's order, the game itself.
+- **The Ashen Reach** (zone V): what becomes of it.
 - **Why do the heroes walk into the feast** if the Hollowfen already brought it all together for
   them? The owner leans to: they SUSPECT but have no proof; the king's word could mean anything,
   they go hoping to find proof, half hoping they're wrong, and his reveal is the proof. Needs
@@ -227,44 +233,26 @@ before writing any of it into the game.
   and reinforcements join, then back to the capital to face him; (2) a siege of the capital,
   district by district against his paid host; (3) defend the towns that rose for the guard as
   his hired army marches on them, then end him at the capital.
-
-- **Why do the necromancers raise the king?** Their revenge on the crown that banished
-  them, or something the Marshal arranged.
-- **The Rime's motive.** "Cannibals" was floated; the lead suggested the raiders' treaty
-  with the old king died with him, or a long winter drives them south, and that cannibals
-  could be a rumour rather than the truth. Undecided.
-- **The Greenwood goblins' motive.** Suggested: the king's rangers who kept the deep wood
-  were called away.
 - **Several heroes on the field at once** would be an engine change (today one hero a
   battle). Worth it only for chosen battles (e.g. the finale).
 
-## Clue sketches (lead's suggestions, for the owner to judge; reordered for the decided order)
+## The clues (as decided; details in the chapter pages)
 
-- **Greenwood (the goblin king):** cleared: an old enemy taking its chance, not the killer. But
-  the war band that drew the guard away on the night of the murder got through because the
-  outer-lands outpost had been emptied (the guard saw that in the first level). WHO emptied it is
-  found out later (when exactly is open): the order bears the Marshal's seal, which means nothing
-  at first (he commanded the army before he was king).
-- **Rimewater (the Jarl):** cleared: the clans came because the treaty died, and because a
-  letter under the crown's seal, found in the Jarl's longhouse after he falls, told them the
-  coast was open. The heroes take it for a forgery,
-  or a traitor at court.
-- **Hollowfen (the dead king raised):** cleared, and the turn: the necromancers raised him but
-  did not kill him. Laid to rest, the king manages one word, "Brother...", and with the seal on
-  the rangers' order and the letter's date (after his death, so sent by whoever holds the seal
-  NOW) it all comes together. (A red herring was considered: the guard call each other brothers
-  and one of them is Brother Osric.)
-- **Iron Marches:** the heroes confront him; the Marshal drops the mask and turns the crown's
-  army on them.
+- **Greenwood:** the goblin king is cleared (an old enemy taking his chance). The outpost was found
+  emptied in the first level; who emptied it is not learned until the feast.
+- **Rimewater:** the Jarl is cleared; the letter under the crown's seal is found in his longhouse.
+  The heroes take it for a forgery or a traitor at court. (*Suggestion:* it is dated after the
+  king's death.)
+- **Hollowfen:** the necromancers raised him but did not kill him (the Marshal paid them). Laid to
+  rest, the king says "Brother...", and it all comes together for the heroes.
+- **Crownlands:** at the feast the Marshal reveals himself and tells them he emptied the outpost.
 
-## Ideas to foreshadow the twist (suggestions, not decided)
+## Ideas to foreshadow the twist
 
-- The Marshal is the voice of the briefings between levels and on the map.
-- The castle works' gold and the "king's gift" after each chapter's boss come from him.
-- When the dead king is laid to rest in the Hollowfen, he tries to name his killer and the
-  heroes don't understand (or the Marshal explains it away).
-- Small things a careful player notices: his soldiers never fight beside you, his gold
-  always comes just after the hardest battles.
+- Decided: the briefings are his (text only, by letter); the early gold and the "king's gift"
+  come from him; the dead king's last word.
+- Not decided: small things a careful player notices (his soldiers never fight beside you, his
+  gold always comes just after the hardest battles, he is crowned the very next morning).
 
 ## Clashes with the game as it is
 
