@@ -18,10 +18,11 @@ const I = "iron";
 const each = (...fns) => (...a) => { for (const f of fns) if (f) f(...a); };
 const crag = (d) => C.ownsCrag(d);
 const tree = (d) => T.ownsTree(d);
+const place = (d) => !!(P.ownsPlace && P.ownsPlace(d));
 
-register("owns", (d) => crag(d) || tree(d), I);
-register("drawDecor", (ctx, d, t) => (crag(d) ? C.drawCrag(ctx, d, t) : T.drawTreeDecor(ctx, d, t)), I);
-register("shadowItem", (d) => (crag(d) ? C.cragShadowItem(d) : T.treeShadowItem(d)), I);
+register("owns", (d) => crag(d) || tree(d) || place(d), I);
+register("drawDecor", (ctx, d, t) => (crag(d) ? C.drawCrag(ctx, d, t) : tree(d) ? T.drawTreeDecor(ctx, d, t) : undefined), I);   // a place's decor piece is drawn by the place itself
+register("shadowItem", (d) => (crag(d) ? C.cragShadowItem(d) : tree(d) ? T.treeShadowItem(d) : null), I);   // a place casts through shadowExtras
 register("shadowExtras", () => [...(T.treeShadowExtras() || []), ...(P.placeShadowExtras() || [])], I);
 register("ground", each(C.cragGround), I);
 register("groundMarks", each(C.cragGroundMarks, T.treeGroundMarks, P.placeGroundMarks), I);   // cragGroundMarks paints the road too
