@@ -37,7 +37,15 @@ const POSE = {
   near: { e: [-28, -92], h: [-1, -89] }, sword: { p0: [-1, -85], d: [0, 1], z: 8.5, fist: "pommel" },
   shield: { c: [16, -80], tilt: -0.05, kx: 0.92, z: 8.3 }, far: { e: [35, -91], h: [12, -84], cop: true },
 };
+// ROUND 3 (owner, 2026-11-29): "drop the face altogether and go for a closed helmet", after their reference (a Gothic
+// close helmet: art/briefs/ref/aldric-helm-ref-*.png). Same pose; the takes differ in the helm's dress only.
 export const TAKES = [
+  { id: "plain", name: "Plain steel", note: "The reference, faithfully: a combed skull, a beaked visor with a dark sight and breaths, bevor and gorget lames. No plume, no gold.", ...POSE, head: { close: true } },
+  { id: "plumed", name: "Plume and gold", note: "The same helm with his red plume rising from the back of the comb, gold on the visor's edges, a gold pivot.", ...POSE, head: { close: true, plume: true, gold: true } },
+  { id: "crowned", name: "The king's knight", note: "A gold circlet with small points round the brow and the king's blue stone, a taller comb, the plume: the boldest read.", ...POSE, head: { close: true, plume: true, gold: true, crown: true, crest: 3 } },
+];
+// round 2's takes (open helms, three faces), kept for the record
+export const OLD2_TAKES = [
   { id: "bascinet", name: "Round helm", note: "Closest to the board figure: a round skull, hinged cheek plates, the gold band with a blue stone. A square, earnest face.", ...POSE, head: { helm: 1, face: 1 } },
   { id: "barbute", name: "Barbute", note: "A taller one-piece helm whose sides come down to the jaw, gold round the face opening. A leaner, older face, set.", ...POSE, head: { helm: 2, face: 2 } },
   { id: "crested", name: "Crested helm", note: "A comb over the crown, a short peak over the brow, an ear disc and chin strap. A younger face with some warmth.", ...POSE, head: { helm: 3, face: 3 } },
@@ -310,9 +318,70 @@ const drawHead = (px, hd) => {
   }
 };
 
+// ---- round 3: the close helm (visor down, no face) ---------------------------------------------------
+// Built of FLAT PLANES with fixed normals, so each has one tone and the planes meet in hard edges, as polished plate
+// does: the visor is two planes meeting at a keel (near plane lit, far plane two tones down), the comb is a ridge with
+// a lit near face and a shaded far face. The sight is a flat near-black band at least 3 px tall under an overhanging
+// brow plate; the breaths are 1 x 2 dark pixels in staggered rows. Three-quarter: the keel stands at KX, right of middle.
+const DARK = flat("#17111c");
+const drawCloseHelm = (px, hd) => {
+  const [hx, hy] = H, R = (pts) => pts.map(([x, y]) => [hx + x, hy + y]), KX = 9, up = hd.crest || 0;
+  const TIP = [24.5, 7];                                   // the beak's point, pushed toward us and to our right
+  const hi = (a, b, z, t = 4) => px.line(hx + a[0], hy + a[1], hx + b[0], hy + b[1], STEEL, z, { fix: t });
+  // gorget: two flaring lames on the breastplate (a tone down, a lit lip each), rivets along the lower edge
+  const lame = (pts, z) => { px.part(); const id = px._pid; px.poly(R(pts), STEEL, z, { round: 0.85, bias: -1, cast: 2 }); hi(pts[0], pts[1], z + 0.01); hi(pts[1], pts[2], z + 0.01, 3); const b = pts.slice(3); for (let i = 0; i + 1 < b.length; i++) { const A = b[i], B = b[i + 1]; for (const t of [0.25, 0.75]) rivet(px, Math.round(hx + A[0] + (B[0] - A[0]) * t), Math.round(hy + A[1] + (B[1] - A[1]) * t - 2), id); } return pts; };
+  const l2 = lame([[-19, 21.5], [KX, 26], [22, 21.5], [25, 26.5], [KX, 31], [-22, 26.5]], 4.85);
+  lame([[-17, 17], [KX, 21], [20, 17], [22, 22], [KX, 26.5], [-19, 22]], 4.95);
+  if (hd.gold) goldEdge(px, [l2[5], l2[4], l2[3]], 4.87);
+  // the bevor under the visor, in its shade: near plane mid, far plane dark
+  px.part();
+  px.poly(R([[-15, 10], [KX, 15], [KX, 23], [-13, 19]]), STEEL, 5.1, { n: [-0.2, 0.3, 0.93], cast: 2 });
+  px.poly(R([[KX, 15], [18.5, 12], [17.5, 19.5], [KX, 23]]), STEEL, 5.1, { n: [0.7, 0.2, 0.69], cast: 2 });
+  // the plume behind the skull, from the back of the comb
+  if (hd.plume) plume(px, hx - 7, hy - 24 - up * 0.6);
+  // the skull: a tall polished dome, a plate line over it
+  px.part(); const sk = px._pid;
+  px.ellipse(hx, hy - 9, 20, 19, STEEL, 5.0, { vb: 0.02 });
+  arcSeam(px, hx - 1, hy - 7, 19, 12, Math.PI + 0.35, 2 * Math.PI - 0.5, sk);
+  // the comb: a ridge from the back of the crown over a pointed apex and down the brow to the keel.
+  // Three pixels wide: a lit near face (tone 4), a shaded far face (tone 1, two pixels), so it reads on the bright dome.
+  px.part();
+  const cb = R([[-4, -26.5 - up * 0.8], [2, -30 - up], [6, -25.5 - up * 0.5], [KX - 0.5, -18], [KX, -12]]);
+  for (let i = 0; i + 1 < cb.length; i++) px.capsule(...cb[i], 2, ...cb[i + 1], 2, STEEL, 5.12, { limb: false, cast: 2, fix: 1 });
+  for (let i = 0; i + 1 < cb.length; i++) { px.line(cb[i][0] - 1, cb[i][1] - 1, cb[i + 1][0] - 1, cb[i + 1][1] - 1, STEEL, 5.14, { fix: 4 }); px.line(cb[i][0] - 2, cb[i][1] - 1, cb[i + 1][0] - 2, cb[i + 1][1] - 1, STEEL, 5.14, { fix: 4 }); }
+  // the sight: a deep dark band; the brow plate overhangs it, drawn down to a point at the keel
+  px.part(); px.poly(R([[-18, -6], [KX, -4], [20.5, -6], [20.8, -1], [KX, 1.5], [-18, -1]]), DARK, 5.25, { unlit: true });
+  px.part(); const bw = px._pid;
+  px.poly(R([[-19.5, -11], [KX, -13.5], [KX, -3.5], [-19, -5.5]]), STEEL, 5.3, { n: [-0.3, -0.2, 0.93], cast: 2 });
+  px.poly(R([[KX, -13.5], [20.5, -11], [20.8, -5.5], [KX, -3.5]]), STEEL, 5.3, { n: [0.6, -0.25, 0.76], cast: 2 });
+  hi([-19.5, -11], [KX, -13.5], 5.32); hi([-19, -6], [KX, -4], 5.32, 1); hi([KX, -4], [20, -6], 5.32, 0);
+  rivet(px, hx + KX - 5, hy - 8, bw); rivet(px, hx + KX + 4, hy - 8, bw); rivet(px, hx - 14, hy - 8, bw);
+  // the visor: FOUR facets round the beak's point (near upper lit, near lower mid, far upper mid, far lower dark)
+  px.part(); const vz = px._pid;
+  px.poly(R([[-18, -1], [KX, 1.5], TIP, [-17.5, 5]]), STEEL, 5.35, { n: [-0.3, -0.1, 0.95], cast: 2 });
+  px.poly(R([[-17.5, 5], TIP, [KX + 1, 17.5], [-15.5, 12.5]]), STEEL, 5.35, { n: [-0.3, 0.35, 0.89], cast: 2 });
+  px.poly(R([[KX, 1.5], [20.8, -1], TIP]), STEEL, 5.35, { n: [0.5, -0.3, 0.81], cast: 2 });
+  px.poly(R([TIP, [19, 13.5], [KX + 1, 17.5]]), STEEL, 5.36, { n: [0.7, 0.2, 0.69], cast: 2 });
+  hi([-18, -1], [KX, 1.5], 5.37); hi([-17.5, 5], TIP, 5.37); hi([KX, 1.5], TIP, 5.37, 3);
+  // breaths: two staggered rows under the crease on the near side, a foreshortened set on the far side
+  for (const [x, y] of [[-12, 7], [-7, 7.4], [-2, 7.8], [3, 8.2], [8, 8.6], [13, 9], [-9.5, 10.8], [-4.5, 11.6], [0.5, 12.4], [5.5, 13.2]]) px.rect(hx + x, Math.round(hy + y), 1, 2, DARK, 5.38, { unlit: true });
+  for (const [x, y] of [[14, 12.4], [17, 10.6]]) px.rect(hx + x, Math.round(hy + y), 1, 2, DARK, 5.38, { unlit: true });
+  for (const [x, y] of [[-15, 2], [-6, 2.8], [3, 3.6]]) rivet(px, hx + x, Math.round(hy + y), vz);
+  if (hd.gold) { goldEdge(px, [[-15.5, 12.5], [KX + 1, 17.5], [19, 13.5]], 5.39); goldEdge(px, [[-18, -1], [KX, 1.5], [20.8, -1]], 5.39); }
+  // the pivot boss at the near temple, a smaller stud under it
+  px.part(); px.ellipse(hx - 17, hy - 3, 3.6, 3.6, hd.gold ? GOLD : STEEL, 5.5, { vb: 0.25, edge: true, cast: 2 });
+  px.part(); px.ellipse(hx - 17.4, hy + 3.4, 1.9, 1.9, STEEL, 5.5, { vb: 0.25, edge: true });
+  // the king's knight: a gold circlet round the brow with small points, the blue stone over the keel
+  if (hd.crown) {
+    browBand(px, [[-19.6, -12.2], [-8, -14.6], [KX, -15.6], [16, -14.4], [20.6, -12.4]], 2.1, 5.45, [KX, -15.4]);
+    px.part();
+    for (const [x, y] of [[-15, -15.5], [-7, -17.4], [1, -18.3], [15, -17]]) { px.poly(R([[x - 2, y], [x, y - 4.5], [x + 2, y]]), GOLD, 5.44, { round: 0.5 }); px.dot(hx + x, hy + y - 5, GOLD, 5.46, { fix: 4 }); }
+  }
+};
+
 // ---- the figure ------------------------------------------------------------------------------------
 export const draw = (px, take) => {
-  const T = typeof take === "string" ? [...TAKES, ...OLD_TAKES].find((t) => t.id === take) : take;
+  const T = typeof take === "string" ? [...TAKES, ...OLD2_TAKES, ...OLD_TAKES].find((t) => t.id === take) : take;
 
   // the cape: down the back to the calves, showing between the legs and at either side
   px.part(); const cape = px._pid;
@@ -368,7 +437,7 @@ export const draw = (px, take) => {
   px.line(-18, -57, -12, -59, GOLD, 4.52, { fix: 3 }); px.line(-11, -61, -6, -64, GOLD, 4.47, { fix: 3 });
   px.part(); px.ellipse(-15, -79, 4.6, 4, KING, 4.6, { cast: 1 });
 
-  if (T.head) drawHead(px, T.head); else drawHeadOld(px, T.face);
+  if (T.head && T.head.close) drawCloseHelm(px, T.head); else if (T.head) drawHead(px, T.head); else drawHeadOld(px, T.face);
 
   // the shield on the far arm
   drawShield(px, T.shield);

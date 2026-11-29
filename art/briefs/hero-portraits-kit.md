@@ -90,6 +90,31 @@ engine ... that bulbous area around the mouth"; "helmet could use some work"; "d
 - A story item placed on the chest is hidden by a forward shield (Aldric's sash shows only its knot and
   tails now): put it where the final pose leaves it clear.
 
+## Round 3: Aldric's helm is CLOSED (owner, 2026-11-29)
+
+"Let's drop the face altogether and go for a closed helmet. Will help differentiate between [Captain] Hale
+too." Reference: `art/briefs/ref/aldric-helm-ref-*.png` (a Gothic close helmet). `drawCloseHelm` in
+aldric.js; round 2's open helms are `OLD2_TAKES`. Aldric shows no skin now. **The other four heroes still
+show faces: the round 2 face rules above stand for them.**
+
+- **Plate is flat planes with fixed normals** (`poly(..., { n: [x, y, z] })`), one tone a plane, meeting in
+  hard edges; pick each normal for the tone you want (lit 3, mid 2, shaded 1) and add the highlight as a
+  one-pixel `fix: 4` line on the plane's sunward edge. Balls and tubes are for domes and limbs only. A
+  first try with every near plane at tone 4 read as a white bucket: polished steel needs its darks.
+- **The visor** is four facets round the beak's point: near upper lit, near lower mid, far upper mid, far
+  lower dark. In three-quarter the point must BREAK THE SILHOUETTE on the far side or there is no beak.
+  The visor and bevor taper to the chin so the helm does not sit on a column.
+- **The sight** is a flat near-black band (`unlit`), 4-5 px tall, under a brow plate that overhangs it and
+  comes down to a point at the keel; a lit lip on the visor's edge under it. It must read dark at 1x.
+- **Breaths** are 1 x 2 near-black pixels in two staggered rows that follow the plane's slope; a few,
+  closer together, on the far side.
+- **The comb** is a ridge three pixels wide over a pointed apex: a two-pixel lit near face (`fix: 4`) and a
+  shaded far face (`fix: 1`), mostly its FRONT run from apex to brow (drawn from far back it reads as a roof).
+- **Gorget lames** are stacked, each its own part a tone down with a lit lip and rivets on the lower edge;
+  the pauldrons hide their flare, so do not rely on it. A round pivot boss at the near temple.
+- What carries over to the faced heroes: fixed-normal planes for any hard plate or blade, the lit-lip
+  line, dark `unlit` flats for holes and deep gaps, and "the feature must break the silhouette".
+
 ## Looking at it
 
 `hero-hd-lab.html?hero=<key>`: each take at 1x and 3x on dark and on the title vista, and the before /
