@@ -2009,6 +2009,14 @@ archers don't count, the risen do); after that it walks on, still shooting. `--e
 after (swarm / burst): Ironmouth 426 / 301 -> 466 / 331, Citadel 4051 / 2822 -> 4109 / 3228, Crowstair 1998 / 1295
 -> 1975 / 1367, the Lichgate 907 / 1156 -> 1389 / 1164 (one run each). Provisional; the barrow archers keep it too
 (owner: "yes").
+
+**The Gravecaller walks like the necromancer** (owner, 2026-11-29): no `standOff`; `packRange` 110 + `paceK` 0.87;
+spread through the whole wave by `raisersLast` (waves.js `raiser`: raises or tolls up dead, not a boss, not a horn
+from the wood; he left the Hollow's `gather`); the Risen he tolls up are `conjured` and count as the dead for
+`freeRisen`, so soldiers fight them first and a man holding him lets him go for one. Still tolls 10 Risen just ahead
+of himself every 5 s. `--endure` seeds 1 / 2, old -> new (swarm / burst): Cairnfields 1293 / 277, 1324 / 213 ->
+1385 / 345, 1384 / 291; Lichgate 1005 / 821, 1524 / 1076 -> 1711 / 919, 1429 / 972; Throne of Dust 1702 / 1284,
+1403 / 821 -> 2104 / 881, 2165 / 1581; Dead Weir 2904 / 856, 1899 / 630 -> 1725 / 574, 2162 / 541. None stuck.
 **The Gravecaller too** (owner, 2026-11-29): his stand-off (100 from your soldiers) holds only while some of his column
 on foot is further down the road; the Risen any caller TOLLED up (`u.calledBy`, set in the summon loop) don't count, or
 he would never walk on (update.js `frontOf(g, tms, true)`). He keeps tolling as he marches. `--endure`, old -> new
@@ -2260,7 +2268,7 @@ Grave Road 6-7, all in its first two waves; the Iron Marches bleed ~8000-9000.
   Road ~200, the Dead Weir ~1070, the Lichgate ~810).
 - After the rollback (Risen 60, toll 10, with the Gravecaller's hiding,
   pips and the wraith changes), seeds 1/2: 8588 / 8751, all 15 held.
-- **The Gravecaller hides in the flood** (owner, 2026-11-10): 10 Risen a toll
+- **The Gravecaller hides in the flood** (owner, 2026-11-10; since 2026-11-29 he walks like the necromancer, see "Necromancers don't drag a wave out"): 10 Risen a toll
   (25 for a few hours: the chapter simmed ~36000, 15 ~18500), packed into ~80 of road ahead of him (update.js summon loop, so a
   caller standing off never raises them behind your line); he walks amid the
   wave's biggest column (`gather: ["gravecaller"]` on the Hollow faction,

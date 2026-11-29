@@ -138,9 +138,8 @@ export const FACTIONS = {
     // levels at the very edge of falling on most seeds). The September 29
     // "zombie horde" bump lives in the script's bigger chaff groups and in
     // the early levels' `push` (levels-hollow.js), not in this swell.
-    // the gravecaller walks amid the biggest column (waves.js gatherMore;
-    // owner, 2026-11-10: "hides in the flood")
-    gather: ["gravecaller"],
+    // (the gravecaller no longer walks `amid` one column: since 2026-11-29 he is
+    // spread through the whole wave like the necromancer, waves.js raisersLast)
     // each level opens on half the flood and grows to all of it by wave 6
     // (waves.js openRamp; owner, 2026-11-10: Bellmarsh's first wave overran)
     openRamp: { from: 0.5, waves: 6 },

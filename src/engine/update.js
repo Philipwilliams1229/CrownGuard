@@ -756,7 +756,7 @@ const NECRO_REACH = 250;
 const freeRisen = (g, t, st, tms) => {
   let best = null;
   for (const e of g.enemies) {
-    if (!e.revived || e.dead || e.blockedBy || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.net) continue;
+    if (!(e.revived || e.conjured) || e.dead || e.blockedBy || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.net) continue;
     if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && (!best || e.dist > best.dist)) best = e;
   }
   return best;
@@ -1204,7 +1204,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         // the dead first (freeRisen): a man holding a necromancer drops him
         // for a free risen in his circle, and the necromancer walks on
         const fightsDead = t.kind !== "hero";
-        if (fightsDead && target && target.raiseEvery && target.blockedBy === u.id) {
+        if (fightsDead && target && (target.raiseEvery || (target.summonEvery && !target.summonAtStart && !target.boss)) && target.blockedBy === u.id) {
           const r = freeRisen(g, t, st, tms);
           if (r) { releaseEnemy(g, target); r.blockedBy = u.id; u.targetId = r.id; u.state = "moving"; target = r; }
         }
@@ -2104,6 +2104,7 @@ export function updateGame(g, dt) {
           for (let i = 0; i < e.summonCount; i++) {
             const u = spawnAt(g, e.summonType, e.mult * 0.8, e.summonAhead ? Math.min(TOTAL_LEN - 6, e.dist + 16 + i * step) : e.dist - 14 - i * 7, tms);
             u.bounty = Math.max(1, Math.ceil(u.bounty / 2)); // conjured chaff pays half
+            u.conjured = true;   // the dead: your soldiers fight them first (freeRisen)
             u.calledBy = e.id;   // conjured: not his column (frontOf's `ownDead`)
             g.effects.push({ type: "raise", x: u.x, y: u.y, fy: u.y + u.size * 0.55, ttl: 600, life: 600 });
           }
