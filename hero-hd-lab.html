@@ -6,8 +6,8 @@
   canvas { image-rendering: pixelated; display: block; margin: 8px 0 22px; }
   h2 { font-size: 15px; margin: 18px 0 2px; color: #f0c860; } p { margin: 0 0 6px; max-width: 900px; }
 </style>
-<h1 style="font-size:18px">Hero portraits at 3x: Sir Aldric (pilot)</h1>
-<p>Each take at 1x and 3x, on a plain dark ground and on the title vista's meadow. The sheet at the foot sets the board figure (blown up 3x) beside each take. <code>?hero=aldric</code>; canvases have ids <code>take-&lt;id&gt;</code> and <code>sheet</code>; <code>window.__ready</code> turns true when all are painted.</p>
+<h1 id="h1" style="font-size:18px">Hero portraits at 3x</h1>
+<p>Each take at 1x and 3x, on a plain dark ground and on the title vista's meadow. The sheet at the foot sets the board figure (blown up 3x) beside each take. <code>?hero=aldric|wren|osric|hale|ysolde</code>, or <code>?hero=lineup</code> (all five side by side in the home screen's order; <code>&amp;takes=wren:w2,hale:h1</code> picks takes, else each hero's <code>APPROVED</code> or first take). A hero whose file is not there yet shows a "not drawn yet" note. Canvases have ids <code>take-&lt;id&gt;</code> and <code>sheet</code>; <code>window.__ready</code> turns true when all are painted.</p>
 <div id="out"></div>
 <script type="module">
 // plain paths only: a cache-busting query would give a module its own copy of pix.js (an empty material table)
@@ -15,17 +15,34 @@ import { Pix } from "/src/render/pix/pix.js";
 import { frameAt } from "/src/render/pix/rig.js";
 import { titleVistaAsync } from "/src/ui/titleArt.js";
 import { SUN } from "/src/render/pix/hero-hd/kit.js";
+// The hero modules are imported by a plain path the dev server does not analyse (@vite-ignore): a literal import of a
+// file that is not there yet makes Vite refuse the whole page (500). Each is imported here only, so there is no
+// second copy; pix.js and the kit stay on literal imports. `before`: a take id shown first in the
+// heads panel (Aldric's last round); `head`: the head close-up's crop [x, y, w, h] from the feet.
+const hd = (k) => import(/* @vite-ignore */ `/src/render/pix/hero-hd/${k}.js`);
 const HEROES = {
-  aldric: { mod: () => import("/src/render/pix/hero-hd/aldric.js"), board: () => import("/src/render/pix/fig-knight.js"), name: "Sir Aldric" },
+  aldric: { mod: () => hd("aldric"), board: () => import("/src/render/pix/fig-knight.js"), name: "Sir Aldric", before: "plumed", head: [-32, -186, 70, 96] },
+  wren: { mod: () => hd("wren"), board: () => import("/src/render/pix/fig-archer.js"), name: "Wren" },
+  osric: { mod: () => hd("osric"), board: () => import("/src/render/pix/fig-friar.js"), name: "Brother Osric" },
+  hale: { mod: () => hd("hale"), board: () => import("/src/render/pix/fig-captain.js"), name: "Captain Hale" },
+  ysolde: { mod: () => hd("ysolde"), board: () => import("/src/render/pix/fig-storm.js"), name: "Ysolde" },
 };
-const key = new URLSearchParams(location.search).get("hero") || "aldric", HERO = HEROES[key];
-const A = await HERO.mod(), fig = await HERO.board();
+const LINEUP = ["wren", "osric", "aldric", "hale", "ysolde"];        // the home screen's order, left to right
+const Q = new URLSearchParams(location.search), key = Q.get("hero") || "aldric", HERO = HEROES[key];
 const out = document.getElementById("out"), DARK = "#22262f", Z = 3;
+const say = (t, tag = "p") => { const e = document.createElement(tag); e.textContent = t; out.append(e); return e; };
+const load = async (k) => { try { const m = await HEROES[k].mod(); return m && m.TAKES && m.canvas ? m : null; } catch (e) { console.warn("hero-hd lab:", k, "did not load:", e.message); return null; } };
+const title = (t) => { document.title = `Hero portraits at 3x: ${t}`; document.getElementById("h1").textContent = `Hero portraits at 3x: ${t}`; };
+if (key !== "lineup" && !HERO) { title("?"); say(`No hero "${key}". Try ?hero=${Object.keys(HEROES).join(" | ")} | lineup`); window.__ready = true; }
+const A = HERO ? await load(key) : null;
+if (HERO) title(HERO.name + (A ? "" : " (not drawn yet)"));
+if (HERO && !A) { say(`${HERO.name} is not drawn yet: src/render/pix/hero-hd/${key}.js is missing, or failed to load (see the console). It must export BOX, TAKES, draw, sculpt, canvas.`); window.__ready = true; }
+const fig = A ? await HERO.board() : null;
 const mk = (w, h, id) => { const c = document.createElement("canvas"); c.width = w; c.height = h; if (id) c.id = id; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; return [c, g]; };
 const label = (g, t, x, y, col = "#d8d4c8") => { g.fillStyle = col; g.font = "11px system-ui, sans-serif"; g.fillText(t, x, y); };
 const shadow = (g, x, y, w, k = 1) => { g.fillStyle = "rgba(20,14,24,0.32)"; g.beginPath(); g.ellipse(x, y, w * k, 5 * k, 0, 0, 7); g.fill(); };
 // the board figure's idle, first frame, lit by the same sun
-const boardCv = (() => {
+const boardCv = !A ? null : (() => {
   const B = fig.BOX, px = new Pix(B.w, B.h, B.ox, B.oy);
   fig.draw(px, frameAt(fig.CLIPS.idle, 0, fig.BONES), {});
   const img = px.resolve({ sun: SUN }), [c, g] = mk(B.w, B.h);
@@ -33,8 +50,34 @@ const boardCv = (() => {
   return c;
 })();
 const vista = await new Promise((res) => titleVistaAsync(res));
-const takes = A.TAKES.map((t) => ({ t, cv: A.canvas(t.id) }));
-const BX = A.BOX;
+const takes = A ? A.TAKES.map((t) => ({ t, cv: A.canvas(t.id) })) : [];
+const BX = A ? A.BOX : null;
+// ---- ?hero=lineup: all five in the home screen's order, on the dark ground and on the title vista ----
+if (key === "lineup") {
+  title("the lineup");
+  const pick = Object.fromEntries((Q.get("takes") || "").split(",").filter(Boolean).map((s) => s.split(":")));
+  const mods = []; for (const k of LINEUP) mods.push([k, await load(k)]);
+  const slot = 124, pad = 30, Hh = 204, W = slot * LINEUP.length + pad * 2, base = 192, [c, g] = mk(W, Hh * 2 + 40, "lineup");
+  g.fillStyle = "#14161c"; g.fillRect(0, 0, c.width, c.height);
+  const row = (y0, ground) => {
+    ground(y0);
+    mods.forEach(([k, M], i) => {
+      const x = pad + slot * i + slot / 2;
+      if (!M) { g.strokeStyle = "#5a6072"; g.setLineDash([3, 3]); g.strokeRect(x - 30.5, y0 + base - 170.5, 61, 170); g.setLineDash([]); label(g, HEROES[k].name, x - 28, y0 + base - 90); label(g, "not drawn yet", x - 28, y0 + base - 76, "#8a90a0"); return; }
+      const id = pick[k] || M.APPROVED || M.TAKES[0].id, cv = M.canvas(id), B = M.BOX;
+      shadow(g, x, y0 + base, 26); g.drawImage(cv, Math.round(x - B.ox), y0 + base - B.oy);
+      label(g, `${HEROES[k].name} (${id})`, x - 44, y0 + Hh + 12, "#f0c860");
+    });
+  };
+  row(0, (y0) => { g.fillStyle = DARK; g.fillRect(0, y0, W, Hh);
+    // guide lines: the top of Aldric's helm (162) and of his plume (181), to judge the HEIGHTS plan by
+    for (const [h, col] of [[162, "#3f4656"], [181, "#343a48"]]) { g.fillStyle = col; g.fillRect(0, y0 + base - h, W, 1); label(g, String(h), 2, y0 + base - h - 2, "#6a7080"); } });
+  row(Hh + 20, (y0) => { g.fillStyle = DARK; g.fillRect(0, y0, W, Hh); const sw = Math.min(W, vista.width), sx = Math.max(0, Math.round((vista.width - sw) / 2)); g.drawImage(vista, sx, vista.height - Hh, sw, Hh, Math.round((W - sw) / 2), y0, sw, Hh); });
+  say("The lineup, 1x: dark ground (guide lines at Aldric's helm and plume tops), then the title vista", "h2"); out.append(c);
+  const [c2, g2] = mk(W * 2, Hh * 2, "lineup2x"); g2.drawImage(c, 0, Hh + 20, W, Hh, 0, 0, W * 2, Hh * 2);
+  say("On the vista, 2x", "h2"); out.append(c2);
+  window.__ready = true;
+}
 for (const { t, cv } of takes) {
   const h2 = document.createElement("h2"); h2.textContent = `${HERO.name}: ${t.name}`; out.append(h2);
   const p = document.createElement("p"); p.textContent = t.note; out.append(p);
@@ -54,7 +97,7 @@ for (const { t, cv } of takes) {
   out.append(c);
 }
 // the sheet: the board figure blown up 3x | each take (1 art px = 1 px here, shown 2x on the page)
-{
+if (A) {
   const cw = 184, top = 26, Hs = BX.h + top + 30, W = cw * (takes.length + 1) + 20;
   const [c, g] = mk(W * 2, Hs * 2, "sheet"); g.scale(2, 2);
   g.fillStyle = DARK; g.fillRect(0, 0, W, Hs);
@@ -70,7 +113,7 @@ for (const { t, cv } of takes) {
   const h2 = document.createElement("h2"); h2.textContent = "Before and after"; out.append(h2); out.append(c);
 }
 // every take at 3x with its 1x beside it: on the dark ground (top) and on the title vista's meadow (bottom)
-{
+if (A) {
   const W1 = BX.w, H1 = BX.h, n = takes.length, cw = W1 * Z + W1, [c, g] = mk(cw * n, H1 * Z * 2, "grid");
   g.fillStyle = DARK; g.fillRect(0, 0, c.width, c.height);
   const sx = Math.min(vista.width - W1, Math.round(vista.width * 0.2)), sy = vista.height - H1;
@@ -83,13 +126,15 @@ for (const { t, cv } of takes) {
   }));
   const h2 = document.createElement("h2"); h2.textContent = "All takes: 3x with 1x beside; dark ground, then the meadow"; out.append(h2); out.append(c);
 }
-// the heads alone, zoom 6, side by side: the "before" (the last round's pick) first
-{
-  const beforeId = new URLSearchParams(location.search).get("before") || "plumed";
-  const list = [{ name: "before (round 3 B)", cv: A.canvas(beforeId) }, ...takes.map(({ t, cv }) => ({ name: t.name, cv }))];
-  const hw = 70, hh = 96, hz = 6, [c, g] = mk(hw * hz * list.length, hh * hz, "heads");
+// the heads alone, zoom 6, side by side. A "before" comes first only when the hero has one (?before=<take id>, or
+// the table's `before`: Aldric's last round) and that take can still be drawn.
+if (A) {
+  const beforeId = Q.get("before") || HERO.before; let bcv = null;
+  if (beforeId) try { bcv = A.canvas(beforeId); } catch (e) { console.warn("hero-hd lab: no before take", beforeId); }
+  const list = [...(bcv ? [{ name: `before (${beforeId})`, cv: bcv }] : []), ...takes.map(({ t, cv }) => ({ name: t.name, cv }))];
+  const [hx0, hy0, hw, hh] = HERO.head || [-40, -190, 80, 100], hz = 6, [c, g] = mk(hw * hz * list.length, hh * hz, "heads");
   g.fillStyle = DARK; g.fillRect(0, 0, c.width, c.height);
-  list.forEach(({ name, cv }, i) => { g.drawImage(cv, BX.ox - 32, BX.oy - 186, hw, hh, i * hw * hz, 0, hw * hz, hh * hz); label(g, name, i * hw * hz + 8, 16, "#f0c860"); });
+  list.forEach(({ name, cv }, i) => { g.drawImage(cv, BX.ox + hx0, BX.oy + hy0, hw, hh, i * hw * hz, 0, hw * hz, hh * hz); label(g, name, i * hw * hz + 8, 16, "#f0c860"); });
   const h2 = document.createElement("h2"); h2.textContent = "Heads, zoom 6"; out.append(h2); out.append(c);
 }
 window.__ready = true;

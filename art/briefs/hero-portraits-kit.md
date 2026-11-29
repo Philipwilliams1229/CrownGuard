@@ -2,8 +2,8 @@
 
 Read with `art/briefs/hero-portraits.md` (the owner's decisions). Worked example:
 `src/render/pix/hero-hd/aldric.js`; shared helpers: `src/render/pix/hero-hd/kit.js`. Lab:
-`hero-hd-lab.html` (`?hero=`; add your hero to its `HEROES` table). PENDING the owner's pick of an Aldric
-take: nothing here is approved yet.
+`hero-hd-lab.html` (`?hero=<key>` or `?hero=lineup`; all five heroes are in its `HEROES` table). Sir Aldric is
+APPROVED (take `b1`, 2026-11-29). The other four: `art/briefs/hero-hd/README.md` (shared) and one brief each.
 
 ## What a hero-hd figure is
 
@@ -136,3 +136,40 @@ round 3 bullets above:
 `hero-hd-lab.html?hero=<key>`: each take at 1x and 3x on dark and on the title vista, and the before /
 after sheet beside the board figure. Canvases carry ids (`take-<id>`, `sheet`); `window.__ready` when
 painted. Look at the head alone at zoom 8 AND the whole figure at 1x before you report.
+
+## The HEIGHTS plan for the lineup (2026-11-29, before the other four are drawn)
+
+Measured, not guessed (`fig-*.js` idle frame 0, final board pixels; Aldric from `node scripts/hero-hd-measure.mjs`).
+Aldric's portrait is about **3.25x** his board figure (shoulders 33.4 -> 109, bbox 55 -> 181, helm top 48 -> 162), so
+that, not a flat 3, is the factor for the others. All heights are art px above the feet.
+
+| Hero | Slot, facing | Board: top of head / of everything | Portrait: top of skull, hair or helm | Headwear | Tallest thing (`measure` top) |
+|---|---|---|---|---|---|
+| Wren | 1, our right | hair 47.5, cap 50 / feather 54 | hair **154** | cap crown 162, feather tip 174 | feather **174** (bow, grounded: ~122) |
+| Brother Osric | 2, our right | bare crown 54 / 55 | bare crown **172** | none | crown **172** (take o1: the mace's spike may reach ~155) |
+| Sir Aldric | 3, our right | helm 48 / plume 55 | helm **162** | comb and plume 181 | plume **181** (measured) |
+| Captain Hale | 4, our LEFT | sallet 45, crest 49 / halberd 56 | sallet **154** | crest 168 | halberd tip **188** (never above: the BOX ends at 192) |
+| Ysolde | 5, our LEFT | hair 48.6 / crystal 55 | hair **158** | none | the staff's claw **180** |
+
+- Tolerance 3 px. The eye lines then fall at about: Wren 137, Osric 152, Hale 133, Ysolde 140 (Aldric's sight 141).
+- Two trims against the board, on purpose: **Osric** would be 175 at 3.25x (he is the board's tallest bare head and
+  its biggest head, 17 x 13); he is held to 172 so Aldric's plume (181) stays the peak of the group. **Hale** is the
+  shortest to the top of his helm on the board (45 against Aldric's 48); x 3.4 gives 154: he stays a little under his
+  rival, and his crest and halberd make up the height.
+- Weapons that stand on the ground take the same liberty as Aldric's sword: Wren's bow ~118 long (board x 3.25 = 95),
+  Ysolde's staff ~180 (the board's is carried, crystal 6-7 px over her hair: 22 at this size), Hale's halberd ~188
+  (the board's, grounded: 56 x 3.36). Osric's mace keeps its true ~92.
+- Shoulder half-widths (how broad each reads beside Aldric's 20 with pauldrons): Wren 16.5 under the mantle (~24),
+  Osric 21 with 11 px sleeves (the widest body), Hale 18.5 with pauldrons, Ysolde 14.5 under the mantle (~23).
+- Facing (why): the guard closes round the king's knight. Wren and Osric, on his left, face our right like him and
+  like every board figure; Hale and Ysolde, on his right, face our left, toward him: the board figure as it looks
+  walking left (weapon in the near hand), lit by the same upper-left sun, so the sun falls full on their faces.
+  Left-facers: far limbs still `bias: -1`; the face's hand-laid side plane moves to the near (right) edge.
+- Check with `hero-hd-lab.html?hero=lineup` (guide lines at 162 and 181; `&takes=wren:w2,...`) and
+  `node scripts/hero-hd-measure.mjs wren osric aldric hale ysolde`.
+
+## Kit additions for the faced heroes (kit.js; aldric.js b1 is pixel-identical before and after, hash 1587232075)
+
+`faceMask` (the round 2 flat-planed face as one call), `mirrorSegs` (feature runs for a left-facer), `fist`,
+`HOLE`, `KING_HEX`, `bounds`, and `finish(px, lights)` (an optional light list, for Ysolde's crystal).
+`scripts/hero-hd-measure.mjs` prints each take's top, reach, a pixel hash, and FAILs a take that touches the BOX edge.
