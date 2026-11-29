@@ -73,6 +73,20 @@ before writing any of it into the game.
 - **The Crownlands are in late autumn** (owner, 2026-11-29: "fits the end of story vibe
   perfectly"): bare thorn and gold larch, the season of the Iron overhaul suggestion
   (`art/briefs/overhaul-iron-questions.md`, question 2), against the Greenwood's summer.
+- **The night of the murder is the first level, the tutorial** (owner, 2026-11-29): a false
+  alarm. The Marshal opened the way for a goblin war band to strike near the castle that night;
+  the guard rides out to beat it off (the player's first battle, teaching the game), and comes
+  back to find the king dead. The first victory is hollow. Then it cuts to the next morning's
+  coronation. (A night level: the night lighting from the Blood Moon work, `nightlight.js`, and
+  the "night maps" wish are the starting point.)
+- **The goblins are not in on it.** They are an old enemy the old king fought for years; they hear
+  he is dead and come to take advantage. The Marshal only used them (opened the way that night).
+  Their dragon is their own: no link to the Marshal's dragons.
+- **Why the dead king is raised: the Marshal paid the necromancers.** He had the body taken to
+  the fen and raised, so the guard would find their king a monster and blame the dead. It
+  backfires: laid to rest, the king's last word gives him away.
+- **The Rimewater: the Jarl fights to the end.** No parley; the crown's letter is found in his
+  longhouse afterwards.
 - **The turn: a feast that's a trap.** The Marshal calls the guard home to the capital to honour
   them for saving the realm; the gates close behind them and his soldiers strike. They fight
   their way out and the people rise with them.
@@ -132,11 +146,13 @@ before writing any of it into the game.
 
 ## Clue sketches (lead's suggestions, for the owner to judge; reordered for the decided order)
 
-- **Greenwood (the goblin king):** cleared: the goblins only came because the king's rangers
-  were pulled out of the deep wood. The order that pulled them bears the Marshal's seal, which
-  means nothing yet (he commanded the army before he was king).
+- **Greenwood (the goblin king):** cleared: an old enemy taking its chance, not the killer. But
+  the war band that drew the guard away on the night of the murder got through because the
+  king's rangers had been pulled off that road (Wren's thread), and the order that pulled them
+  bears the Marshal's seal, which means nothing yet (he commanded the army before he was king).
 - **Rimewater (the Jarl):** cleared: the clans came because the treaty died, and because a
-  letter under the crown's seal told them the coast was open. The heroes take it for a forgery,
+  letter under the crown's seal, found in the Jarl's longhouse after he falls, told them the
+  coast was open. The heroes take it for a forgery,
   or a traitor at court.
 - **Hollowfen (the dead king raised):** cleared, and the turn: the necromancers raised him but
   did not kill him. Laid to rest, the king manages one word, "Brother...", and with the seal on
