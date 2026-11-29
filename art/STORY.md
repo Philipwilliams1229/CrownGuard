@@ -70,6 +70,9 @@ before writing any of it into the game.
   middle (it becomes the final chapter, today's Iron Marches) and the other regions round it.
   The campaign travels the rim (Greenwood, Rimewater, Hollowfen) and ends at the centre.
 - **The final chapter is the Crownlands** (the heartland at the centre; today's Iron Marches).
+- **The Crownlands are in late autumn** (owner, 2026-11-29: "fits the end of story vibe
+  perfectly"): bare thorn and gold larch, the season of the Iron overhaul suggestion
+  (`art/briefs/overhaul-iron-questions.md`, question 2), against the Greenwood's summer.
 - **The turn: a feast that's a trap.** The Marshal calls the guard home to the capital to honour
   them for saving the realm; the gates close behind them and his soldiers strike. They fight
   their way out and the people rise with them.
