@@ -2830,6 +2830,19 @@ in a worktree and pushed straight to origin/main, so the Desktop folder's own ma
   it its own cache (vite.config.js). The built-in browser's pane throttles frames when hidden:
   drive the loop by stubbing `requestAnimationFrame` and calling the callback with made-up times.
 
+## Project skills (`.claude/skills/`, 2026-11-30)
+
+Repeated workflows are written down as skills; every session sees them by name and loads one when its task matches.
+Use them instead of re-deriving the steps, and keep each one current when its workflow changes:
+- `concept-round`: an art concept round, brief to published options page (`scripts/concept-page.mjs`).
+- `before-after`: a labelled before | after pair of one change (`scripts/before-after.mjs`).
+- `bridge-review`: any bridge, against `art/BRIDGES.md`.
+- `board-shots`: whole boards at several suns, a storm or the Blood Moon, a sheet per board
+  (`scripts/board-shots.mjs only=<realms> | chapter=<id> [suns=] [storm=1] [moon=1]`, out in `.shots/boards/`).
+- `dev-server`: the shared server on 5173 checked and brought back without stopping anyone else's
+  (`scripts/dev-server.sh [status|up|watch|stop]`; `PORT=5175` for one of your own; 5174 is before-after's).
+A new skill must not cover the same job as one above: point to the other instead.
+
 ## Several sessions at once
 
 The owner often runs several Claude sessions in this folder at the same
