@@ -31,6 +31,7 @@ import { addLight } from "../../pix/pixrigs.js";
 import { releaseDeep } from "../../release.js";
 import * as Q from "./places-kit.js";
 import { LAYOUTS } from "../../../data/iron-places-layout.js";
+import { beaconTower, beaconFlameRoot, BEACON_K } from "./work-beacon.js";   // the beacon's platform and fire pit (builder O)
 
 const { I } = Q;
 const TAU = Math.PI * 2;
@@ -42,7 +43,8 @@ const layoutOf = (id) => (id === "ironford" ? IRONFORD : LAYOUTS[id] || null);
 export const placeBlocks = (id) => { const L = layoutOf(id); return L ? L.places.flatMap((p) => p.blocks) : []; };
 
 // ---- what each kind is made of: items = standing pieces (key, offset from the anchor, make(T)); flames = fires ----
-const FLAME_BEACON = { dy: -(38 + 9) * 2.3 / 2, size: 30, smoke: { h: 56, wind: 1.3, k: 1.8, dark: 0 }, seed: 9 };
+const FLAME_BEACON = { dy: -beaconFlameRoot(38) * BEACON_K / 2,   // the flame's root on the pit's logs
+  size: 30, smoke: { h: 56, wind: 1.3, k: 1.8, dark: 0 }, seed: 9 };
 const it = (key, dx, dy, make, o = {}) => ({ key, dx, dy, make, ...o });
 const CS = [I.can, I.canB, I.can, I.canB, I.can];
 const tentAt = (i, dx, dy) => it(`tent${i}`, dx, dy, (T) => Q.tent(i % 2 ? 22 : 25, 19 + (i % 3), { seed: 5 + i, c1: CS[i], c2: I.ox, patches: i % 3 === 0 ? 2 : 0, t: T + i, sideC: CS[i] === I.can ? I.canD : I.canB }), { anim: true });
@@ -53,7 +55,7 @@ const KIND = {
     return { ground: v === "beaconS" ? 120 : 250,
       items: [it("tor", 0, 0, () => K.rockMass(150, "granite", 3, { tall: 1.5 }), { round: true }),
         it(`palW${L}`, -px, 2, () => Q.palisade(L, { seed: 3 })), it(`palE${L}`, px + 4, 4, () => Q.palisade(L, { seed: 5 })),
-        it("tower", 0, 0, () => Q.timberTower(38, { seed: 9 })),
+        it("tower", 0, 0, () => beaconTower(38, { seed: 9 })),
         it("rockW", -44, 12, () => K.rockMass(64, "granite", 6), { round: true }), it("rockE", 46, 14, () => K.rockMass(54, "granite", 7), { round: true }),
         ...(v === "beaconS" ? [] : [it("wood", 38, 6, () => K.woodpile(2))])],
       flames: [{ ...fl(0, FLAME_BEACON.dy, 30, 9, FLAME_BEACON.smoke, 36), beacon: true }] };

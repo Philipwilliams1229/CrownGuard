@@ -47,7 +47,8 @@ const FRONT = [0, 0.18, 0.98], TOP = [-0.1, -0.7, 0.7], ROOF = [0, -0.55, 0.83],
 // THE SIZE (owner, round 5: "Just make it larger!"): the design is laid out in the numbers below and REBUILT at K
 // (shapes rasterised at the bigger size; 1-px lines, dots, mortar and slate courses stay 1 px at their native spacing).
 // Never a scaled bitmap. The helpers work in the raw buffer's own pixels (`U`).
-export const K = 1.3;
+export const K = 1.95;   // owner, 2026-11-30: "make the inn 1.5 times as big" (1.3 x 1.5), rebuilt at this size, never scaled
+const LS = K / 1.3;      // the lantern and the sign's horn, redrawn at the same growth
 class Sc {
   constructor(raw, k) { this.raw = raw; this.k = k; }
   get _pid() { return this.raw._pid; }
@@ -137,7 +138,7 @@ const tuft = (b0, xl, xr, y, R, zb, zf, every = 3) => {
 };
 
 export const innSprite = (o = {}) => {
-  const W = 256, H = 136, ox = 128, oy = 124, seed = o.seed ?? 7, lit = o.lit !== false;
+  const W = 384, H = 204, ox = 192, oy = 186, seed = o.seed ?? 7, lit = o.lit !== false;
   const raw = new Pix(W, H, ox, oy), b = new Sc(raw, K), P = { lights: [], lamps: [], post: [] }, R = rng(seed);
 
   // ---------------- the main range: x -40..62 (behind the wing from 37), front at y 0 ----------------
@@ -186,13 +187,17 @@ export const innSprite = (o = {}) => {
   b.toneLine(-8, -2, 7, -2, 1);
   // the lantern on its bracket beside the door
   {
-    const lx = Math.round(10 * K), ly = Math.round(-21 * K), r = raw, wx = Math.round(7 * K);
-    r.part().line(wx, ly, lx, ly, C.ironK, 1.3); r.line(wx, ly + 3, lx - 2, ly, C.ironK, 1.3);
-    r.part().poly([[lx - 3, ly + 3], [lx + 2, ly + 3], [lx + 1, ly + 1], [lx - 2, ly + 1]], C.iron, 1.35, { n: TOP });
-    r.part().rect(lx - 3, ly + 3, 5, 6, C.ironK, 1.35, { n: FRONT });
-    r.part().rect(lx - 3, ly + 9, 5, 1, C.iron, 1.36, { n: TOP });
-    for (let yy = ly + 4; yy < ly + 8; yy++) for (const xx of [lx - 2, lx - 1, lx]) P.post.push([xx, yy, yy === ly + 5 && xx === lx - 1 ? "#fff4b0" : yy === ly + 4 ? "#e8c87a" : xx === lx - 2 ? "#ffcc5a" : "#f0b048"]);
-    P.lamps.push([lx - 1, ly + 7, 32, "#ffb24a"]);
+    // (the same lantern, redrawn 1.5x: a body bw x bh, glass inside its frame, a cap and a foot)
+    const lx = Math.round(10 * K), ly = Math.round(-21 * K), r = raw, wx = Math.round(7 * K), bw = Math.round(5 * LS), bh = Math.round(6 * LS), L0 = lx - Math.ceil(bw / 2) - 1;
+    r.part().line(wx, ly, lx, ly, C.ironK, 1.3); r.line(wx, ly + 4, lx - 2, ly, C.ironK, 1.3);
+    r.part().poly([[L0, ly + 3], [L0 + bw, ly + 3], [L0 + bw - 1, ly + 1], [L0 + 1, ly + 1]], C.iron, 1.35, { n: TOP });
+    r.part().rect(L0, ly + 3, bw, bh, C.ironK, 1.35, { n: FRONT });
+    r.part().rect(L0, ly + 3 + bh, bw, 1, C.iron, 1.36, { n: TOP });
+    for (let yy = ly + 4; yy < ly + 2 + bh; yy++) for (let xx = L0 + 1; xx < L0 + bw - 1; xx++) {
+      const u = yy - (ly + 4), v = xx - (L0 + 1);
+      P.post.push([xx, yy, u === 1 && v === 1 ? "#fff4b0" : u === 0 ? "#e8c87a" : v === 0 ? "#ffcc5a" : "#f0b048"]);
+    }
+    P.lamps.push([L0 + Math.floor(bw / 2), ly + 3 + bh - 1, 32 * LS, "#ffb24a"]);
   }
 
   // ---------------- the chimney breast up the west gable end ----------------
@@ -218,8 +223,10 @@ export const innSprite = (o = {}) => {
     b.part().rect(sx - 15, sy + 3, 13, 10, C.board, 2.5, { n: FRONT });
     b.toneLine(sx - 15, sy + 3, sx - 3, sy + 3, 1); b.toneLine(sx - 15, sy + 12, sx - 3, sy + 12, -1);
     b.toneLine(sx - 15, sy + 3, sx - 15, sy + 12, 1); b.toneLine(sx - 3, sy + 4, sx - 3, sy + 12, -1);
-    const bull = ["h.........h", "hh.......hh", ".hh.....hh.", "..hhhhhhh..", "...hwwwh...", "...wwwww...", "....wnw....", "....www....", ".....w....."];
-    raw.stamp(bull, Math.round((sx - 15) * K) + 3, Math.round((sy + 3) * K) + 2, { h: { m: C.horn, fix: 3 }, w: { m: C.hide, fix: 2 }, n: { m: C.ironK, fix: 1 } }, 2.55);
+    // the ox head, redrawn for the bigger board (16 x 13; the far horn dips a pixel lower, the far eye a pixel higher)
+    const bull = ["h...............", "hh.............h", ".hh...........hh", "..hhh.......hhh.", "....hhhhhhhhh...", "....wwwwwwwnw...", "...wwnwwwwwwww..",
+      "....wwwwwwwww...", ".....wwwwwww....", ".....wwwwwww....", "......wnwnw.....", "......wwwww.....", ".......www......"];
+    raw.stamp(bull, Math.round((sx - 15) * K) + 5, Math.round((sy + 3) * K) + 3, { h: { m: C.horn, fix: 3 }, w: { m: C.hide, fix: 2 }, n: { m: C.ironK, fix: 1 } }, 2.55);
   }
 
   // ---------------- the cross-wing: x 37..87, its coped gable to the road, front at y +5 ----------------

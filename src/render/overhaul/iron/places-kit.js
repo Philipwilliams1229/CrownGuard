@@ -241,9 +241,17 @@ const hsOf = (runs, seed, notches = []) => (t) => {
   return h;
 };
 const TOPK = ["T", "K", "I", "P", "C"];
-const TMAT = { T: [I.ashL, F_TOP], K: [I.ash, F_TOP], I: [V.soil, [0, -0.3, 0.95]], P: [I.ash, F_TOP], C: [I.ashD, F_TOP], F: [I.ash, F_FRONT], E: [I.ashD, F_EAST], N: [I.ashD, F_FRONT], L: [I.ashL, F_FRONT] };
+// the board castle's own stone (castle.js CASTLE_STONE #aba18f): the ruins wear it a step darker, charred and battle-stained (owner, 2026-11-30:
+// "closer to the same color as the castle ... a bit darker as they are in ruins, charred, battle stained"); whole pieces wear it as it is, aged
+const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mixc = (a, b, t) => { const A = hx(a), B = hx(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+const CASTLE = "#aba18f";
+const palOf = (dark) => ({ L: mat(mixc(mixc(CASTLE, "#f0e6d2", 0.16), "#2a241e", dark), { contrast: 1.12 }), M: mat(mixc(CASTLE, "#2a241e", dark), { contrast: 1.15 }), D: mat(mixc(CASTLE, "#161018", 0.3 + dark), { contrast: 1.15 }) });
+const PAL_WHOLE = palOf(0.05), PAL_RUIN = palOf(0.16);
+const CHAR = mat("#403a35", { contrast: 1.05 }), CHARW = mat("#5a524a", { contrast: 1.05 }), STAIN = mat("#4a322c", { contrast: 1.0 });
+const tmatOf = (P) => ({ T: [P.L, F_TOP], K: [P.M, F_TOP], I: [V.soil, [0, -0.3, 0.95]], P: [P.M, F_TOP], C: [P.D, F_TOP], F: [P.M, F_FRONT], E: [P.D, F_EAST], N: [P.D, F_FRONT], L: [P.L, F_FRONT] });
 const masonry = (sp, G) => {
-  const p = sp.p, k = sp.k, { x0, x1, D, cell, seed, age = 0, moss = 0.8 } = G, pad = 1;
+  const p = sp.p, k = sp.k, { x0, x1, D, cell, seed, age = 0, moss = 0.8, soot = 0 } = G, pad = 1, TM = tmatOf(G.pal || PAL_WHOLE);
   const ax0 = Math.floor((x0 - pad) * k), ax1 = Math.ceil((x1 + pad) * k), au0 = -Math.ceil(pad * k), au1 = Math.ceil(D * k);
   const nx = ax1 - ax0 + 3, nu = au1 - au0 + 3, gh = new Float32Array(nx * nu), gk = new Int8Array(nx * nu).fill(-1);
   const gi = (cx, cu) => (cu - au0 + 1) * nx + (cx - ax0 + 1);
@@ -272,7 +280,17 @@ const masonry = (sp, G) => {
   for (const [X, Y, t0, hh, cx, cu, kd, i] of out) {
     let t = t0;
     if (t === "F" && gk[i - 1] < 0 && kd !== 3) t = "L";   // the lit line down the west corner
-    let [m, n] = TMAT[t];
+    let [m, n] = TM[t];
+    if (soot) {   // char on the tops, soot streaks running down from them, a few battle stains
+      const dep = gh[i] - hh;
+      if (t === "T" || t === "P" || t === "K" || t === "C") { if (hash(X * 5, Y * 3 + seed) < soot * 0.55) m = CHAR; }
+      else if (t === "F" || t === "E" || t === "N" || t === "L") {
+        const sv = hash(cx >> 1, seed + 77), reach = 4 + hash(cx >> 1, seed + 3) * 15;
+        if (dep < 2.4 && hash(X, Y + 5) < soot * 0.6) m = CHAR;
+        else if (sv < 0.5 * soot && dep < reach && hash(X, Y + 9) < 0.72) m = dep < reach * 0.5 ? CHAR : CHARW;
+        else if (hh < 16 && hash((X >> 2) + seed, (Y >> 2) + 7) > 0.94 && hash(X, Y) < 0.6) m = STAIN;
+      }
+    }
     if ((t === "T" || t === "P" || t === "K") && hash(X, Y + 3) > (t === "K" ? 0.9 : moss)) m = V.moss;   // moss on tops
     if ((t === "F" || t === "L") && hash(X * 3, Y + 11) > 0.994) m = V.lichG;
     p.dot(X, Y, m, 2, { n });
@@ -288,13 +306,13 @@ const masonry = (sp, G) => {
     if (age && hh < 4.5 && (X + Y) & 1) p.tone(X, Y, -1);   // damp bottom courses
   }
 };
-const rubbleBlocks = (px, R, xa, xb, ya, yb, n, z = 3.3) => {
+const rubbleBlocks = (px, R, xa, xb, ya, yb, n, z = 3.3, pal = PAL_WHOLE) => {
   const bl = []; for (let j = 0; j < n; j++) bl.push([xa + R() * (xb - xa), ya + R() * (yb - ya), 3 + R() * 3.4, 2 + R() * 2.2, (R() - 0.5) * 1.6]);
   bl.sort((a, b) => a[1] - b[1]);
   for (const [x, y, w, h, tl] of bl) {
-    px.part().poly([[x - w / 2, y], [x + w / 2, y + tl * 0.4], [x + w / 2, y + tl * 0.4 - h], [x - w / 2, y - h - tl * 0.2]], I.ash, z, { n: F_FRONT });
-    px.part().poly([[x - w / 2, y - h - tl * 0.2], [x + w / 2, y + tl * 0.4 - h], [x + w / 2 + 2, y + tl * 0.4 - h - 1.2], [x - w / 2 + 2, y - h - tl * 0.2 - 1.2]], I.ashL, z + 0.01, { n: F_TOP });
-    px.part().poly([[x + w / 2, y + tl * 0.4], [x + w / 2 + 2, y + tl * 0.4 - 1.2], [x + w / 2 + 2, y + tl * 0.4 - h - 1.2], [x + w / 2, y + tl * 0.4 - h]], I.ashD, z, { n: F_EAST });
+    px.part().poly([[x - w / 2, y], [x + w / 2, y + tl * 0.4], [x + w / 2, y + tl * 0.4 - h], [x - w / 2, y - h - tl * 0.2]], pal.M, z, { n: F_FRONT });
+    px.part().poly([[x - w / 2, y - h - tl * 0.2], [x + w / 2, y + tl * 0.4 - h], [x + w / 2 + 2, y + tl * 0.4 - h - 1.2], [x - w / 2 + 2, y - h - tl * 0.2 - 1.2]], pal.L, z + 0.01, { n: F_TOP });
+    px.part().poly([[x + w / 2, y + tl * 0.4], [x + w / 2 + 2, y + tl * 0.4 - 1.2], [x + w / 2 + 2, y + tl * 0.4 - h - 1.2], [x + w / 2, y + tl * 0.4 - h]], pal.D, z, { n: F_EAST });
     if (R() > 0.55) px.ellipse(x + 1, y - h - 0.8, w * 0.3, 0.6, V.moss, z + 0.05, { wrap: true });
     if (R() > 0.4) px.part().ellipse(x, y + 0.2, w * 0.55, 0.9, V.turfD, z + 0.1, { round: 0.7 });   // half sunk
   }
@@ -329,24 +347,27 @@ export const watchtower = (o = {}) => mm(`wtow2|${JSON.stringify(o)}`, () => mk(
       return [hv < 0.12 ? h : hv < 0.28 ? h + 2 : h + 4, 0];
     };
   foot(px, R, x0, x1, seed);
-  masonry(px, { x0, x1, D, cell, seed, age: ruin ? 0 : 1, moss: ruin ? 0.8 : 0.86 });
+  const pal = ruin ? PAL_RUIN : PAL_WHOLE;
+  masonry(px, { x0, x1, D, cell, seed, age: ruin ? 0 : 1, moss: ruin ? 0.92 : 0.86, pal, soot: ruin ? 1 : 0.22 });
   const topAt = (x) => (ruin ? hs(x - x0) : h);
   // a door with a lintel; slits (one small lit slit on a whole one, none else lit)
-  const dx = -2; px.part().poly([[dx - 3.2, 0], [dx + 3.2, 0], [dx + 3.2, -9], [dx, -11.4], [dx - 3.2, -9]], V.hole, 2.4); px.part().rect(dx - 5, -13.8, 10, 1.8, I.ashL, 2.45, { n: F_FRONT });
-  for (const [sx, y] of [[7, -26], [-8, -30]]) { if (y < -topAt(sx) + 5) continue; px.part().rect(sx - 1, y, 2, 6, V.hole, 2.4); px.toneLine(sx, y + 6.5, sx + 0.4, y + 14, -1); if (!ruin && sx === 7) Lt.win(sx - 1, y + 2, 2, 3); }
+  const dx = -2;
+  if (ruin) { px.part().poly([[dx - 4.6, 0], [dx + 4.6, 0], [dx + 4.6, -10.4], [dx, -13.4], [dx - 4.6, -10.4]], CHAR, 2.38); px.toneLine(dx - 1, -14, dx - 2, -22, -2); px.toneLine(dx + 2, -14, dx + 3, -20, -2); }   // a blackened arch
+  px.part().poly([[dx - 3.2, 0], [dx + 3.2, 0], [dx + 3.2, -9], [dx, -11.4], [dx - 3.2, -9]], V.hole, 2.4); px.part().rect(dx - 5, -13.8, 10, 1.8, pal.L, 2.45, { n: F_FRONT });
+  for (const [sx, y] of [[7, -26], [-8, -30]]) { if (y < -topAt(sx) + 5) continue; { if (ruin) px.part().rect(sx - 2, y - 1, 4, 8, CHAR, 2.38); px.part().rect(sx - 1, y, 2, 6, V.hole, 2.4); } px.toneLine(sx, y + 6.5, sx + 0.4, y + 14, -1); if (!ruin && sx === 7) Lt.win(sx - 1, y + 2, 2, 3); }
   if (ruin) {
     ivyRun(px, R, x0 + 1.4, h * 0.85, topAt, 3.2, 2.3); ivyRun(px, R, 7.5, 18, topAt, 3.2, 2);
     for (let j = 0; j < 3; j++) { const x = x0 + 1 + j * 2.6; px.part().ellipse(x, -topAt(x) - 0.8, 2.2, 1.1, V.ivy, 3.3, { wrap: true }); }   // spilled over the rim
     px.part().capsule(-6, -3.4, 0.9, 3, -2.6, 0.9, V.woodD, 1.6);   // a fallen beam inside
     for (let j = 0; j < 4; j++) px.part().ellipse(-7 + j * 3.5 + R(), -1.6 - R() * 2, 1.3, 0.8, V.turf, 1.7, { round: 0.7 });
-    rubbleBlocks(px, R, x1 + 3, x1 + 16, 1.5, 6.5, 8);
-    rubbleBlocks(px, R, -6, 4, -3.5, -1.6, 2, 1.65);
+    rubbleBlocks(px, R, x1 + 3, x1 + 16, 1.5, 6.5, 8, 3.3, pal);
+    rubbleBlocks(px, R, -6, 4, -3.5, -1.6, 2, 1.65, pal);
   } else {
     ivyRun(px, R, x1 - 3, 11, topAt, 3.2, 1.8);
     px.toneLine(-6, -h + 3, -7.5, -h * 0.6, -2); px.toneLine(-7.5, -h * 0.6, -6.6, -h * 0.35, -2);   // one hairline crack
-    for (let j = 0; j < 4; j++) { const x = -10 + R() * 18, y = -8 - R() * (h - 14); px.rect(x, y, 3.4, 2.4, I.ashL, 2.2, { n: F_FRONT }); }   // replaced stones
+    for (let j = 0; j < 4; j++) { const x = -10 + R() * 18, y = -8 - R() * (h - 14); px.rect(x, y, 3.4, 2.4, pal.L, 2.2, { n: F_FRONT }); }   // replaced stones
     px.part().line(2, -h - 3, 2, -h - 17, V.wood, 3); cloth(px, 2.4, -h - 15, 6.5, 4.4, o.t ?? 0, mat("#6e4a4c"), 3.1, 0.9);   // a faded banner on a weathered pole
-    rubbleBlocks(px, R, x1 + 3, x1 + 11, 1.5, 6, 3);
+    rubbleBlocks(px, R, x1 + 3, x1 + 11, 1.5, 6, 3, 3.3, pal);
   }
 }, 4));
 export const wallStub = (len = 40, o = {}) => mm(`wst2|${len}|${JSON.stringify(o)}`, () => mk(2.4, o.up ? 70 : len + 30, 56, (px) => {
@@ -365,15 +386,16 @@ export const wallStub = (len = 40, o = {}) => mm(`wst2|${len}|${JSON.stringify(o
     return inCore ? [Math.max(hv - 1.2, 2), 4] : [hv, 0];
   };
   foot(px, R, x0, up ? x1 + D : x1, seed);
-  masonry(px, { x0, x1, D, cell, seed, age: whole ? 1 : 0, moss: 0.8 });
+  const pal = whole ? PAL_WHOLE : PAL_RUIN;
+  masonry(px, { x0, x1, D, cell, seed, age: whole ? 1 : 0, moss: 0.8, pal, soot: whole ? 0.2 : 1 });
   if (!whole) {
     if (!up) { ivyRun(px, R, x0 + len * 0.62, h * 0.9, (x) => hs(x - x0), 3.2, 1.9); if (len > 40) ivyRun(px, R, x0 + 4, h * 0.6, (x) => hs(x - x0), 3.2, 1.6); }
     else ivyRun(px, R, 0.4, h * 0.8, () => h, 3.2, 1.7);
-    rubbleBlocks(px, R, up ? 6 : x1 - 2, up ? 18 : x1 + 14, 1.5, 6, 6);
+    rubbleBlocks(px, R, up ? 6 : x1 - 2, up ? 18 : x1 + 14, 1.5, 6, 6, 3.3, pal);
   } else {
     if (!up) ivyRun(px, R, x0 + len * 0.2, 8, () => h, 3.2, 1.6);
     if (!up) px.toneLine(x0 + len * 0.45, -h + 1, x0 + len * 0.44, -h * 0.45, -2);
-    rubbleBlocks(px, R, x1 - 1, x1 + 11, 1.5, 6, 3);
+    rubbleBlocks(px, R, x1 - 1, x1 + 11, 1.5, 6, 3, 3.3, pal);
   }
 }, 4));
 // per-sun memo cleared on a new sun (onDay), canvases handed back

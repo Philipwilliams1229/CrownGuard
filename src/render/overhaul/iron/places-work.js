@@ -40,11 +40,13 @@ import { grindFrame, GRIND_N } from "./work-grind.js";
 // make(): a sprite { cv, ox, oy } in canvas px of the 2x board. fixed: never mirrored (faces one way whatever the sun).
 const LAYOUT = {
   kingsroad: {
-    blocks: [{ x: 405, y: 50, rx: 64, ry: 24 }],   // the inn, its yard wall and trough, and the ground behind it (a hall there would stand inside its roof)
-    inn: { x: 405, y: 66 },
+    // the inn 1.5x (owner, 2026-11-30): its foot moved north-to-south 66 -> 98 so the taller roof and chimney stay on the
+    // board; the block covers the house both ways round (mirrored under an eastern sun) and the ground behind its roof
+    blocks: [{ x: 405, y: 64, rx: 96, ry: 48 }],
+    inn: { x: 405, y: 98 },
     ground: (c) => {
-      K.worn(c, 405 * 2, 70 * 2, 118, 13, W.EARTH, 8, 0.85);                         // the yard before the door
-      K.path(c, [[402 * 2, 70 * 2], [404 * 2, 96 * 2], [406 * 2, 120 * 2], [405 * 2, 140 * 2]], 5, W.EARTH, 4);   // down to the road
+      K.worn(c, 405 * 2, 102 * 2, 176, 15, W.EARTH, 8, 0.85);                         // the yard before the door
+      K.path(c, [[402 * 2, 102 * 2], [404 * 2, 118 * 2], [405 * 2, 140 * 2]], 6, W.EARTH, 4);   // down to the road
     },
     pieces: [],
   },
