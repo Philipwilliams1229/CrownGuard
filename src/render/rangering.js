@@ -1,6 +1,6 @@
 // ============ RANGE RINGS IN THE PIXEL STYLE ============
-// A hall's reach on the board is the engine's ground OVAL (2026-11-30, engine/ground.js):
-// half-width r * RX_K, half-height r * RY_K, the one squash every ground ring shares. Drawn as a hard art-pixel ring:
+// A hall's reach on the board is a TRUE CIRCLE of its exact radius (the engine's
+// reach: never squashed like a ground effect). Drawn as a hard art-pixel ring:
 // a one-pixel line of the ring's own colour, lit on the upper left and shaded on
 // the lower right (one sun), a soft edge pixel outside and a highlight inside, and
 // a Bayer-dithered band fading inward from the line so the middle stays clear.
@@ -17,7 +17,6 @@
 // slate clear-weather ring) baked another. A ring that lies wholly off the board is
 // now skipped, and the baked rings are held to RING_BUDGET bytes.
 import { W, H } from "../data/constants.js";
-import { RX_K, RY_K } from "../engine/ground.js";
 const RING_BUDGET = 24 * 1024 * 1024;
 let ringBytes = 0;
 const WHOLE_MAP = 500;
@@ -44,45 +43,41 @@ const kindOf = (color) => {
 };
 
 const CACHE = new Map();
-const bake = (rx, ry, color, fill) => {
-  const key = rx + "x" + ry + "|" + color + "|" + fill;
+const bake = (rp, color, fill) => {
+  const key = rp + "|" + color + "|" + fill;
   let hit = CACHE.get(key);
   if (hit) return hit;
   const k = kindOf(color);
-  const pad = 3, w = rx * 2 + pad * 2 + 1, h = ry * 2 + pad * 2 + 1, cx0 = rx + pad, cy0 = ry + pad;
+  const pad = 3, size = rp * 2 + pad * 2 + 1, c0 = rp + pad;
   // oldest bakes go first once the rings hold more than the budget
   for (const [key0, h0] of CACHE) {
-    if (ringBytes + w * h * 4 <= RING_BUDGET || !CACHE.size) break;
+    if (ringBytes + size * size * 4 <= RING_BUDGET || !CACHE.size) break;
     ringBytes -= h0.cv.width * h0.cv.height * 4; CACHE.delete(key0);
   }
   const cv = document.createElement("canvas");
-  cv.width = w; cv.height = h;
+  cv.width = cv.height = size;
   const cx = cv.getContext("2d");
-  const img = cx.createImageData(w, h), d = img.data;
-  const bw = Math.max(6, Math.min(22, Math.round(ry * 0.22)));
+  const img = cx.createImageData(size, size), d = img.data;
+  const bw = Math.max(6, Math.min(22, Math.round(rp * 0.22)));
   const put = (x, y, rgb, a) => {
-    const i = (y * w + x) * 4;
+    const i = (y * size + x) * 4;
     d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = a;
   };
   const line = [];
-  // only the band round the line is ever painted: walk each row's two spans of it, not the whole rectangle
-  const oX = rx + 2, oY = ry + 2, iX = rx - (fill > 0 ? bw : 0) - 2, iY = ry - (fill > 0 ? bw : 0) - 2;
-  for (let y = 0; y < h; y++) {
-    const dy0 = y - cy0;
-    if (Math.abs(dy0) > oY) continue;
-    const xo = Math.floor(oX * Math.sqrt(Math.max(0, 1 - (dy0 / oY) ** 2)));
-    const xi = iY > Math.abs(dy0) && iX > 0 ? Math.max(0, Math.ceil(iX * Math.sqrt(1 - (dy0 / iY) ** 2)) - 1) : -1;
-    for (let x = Math.max(0, cx0 - xo); x <= Math.min(w - 1, cx0 + xo); x++) {
-    if (xi >= 0 && Math.abs(x - cx0) < xi) { x = cx0 + xi - 1; continue; }
-    const dx = x - cx0, dy = dy0, dist = Math.sqrt(dx * dx + dy * dy);
-    const e = Math.sqrt((dx / rx) ** 2 + (dy / ry) ** 2);
-    // pixel distance from the oval's line along the ray from the centre
-    const dd = e > 0 ? dist * (1 - 1 / e) : -ry;
-    const nx = dx / (rx * rx), ny = dy / (ry * ry), nl = Math.hypot(nx, ny);
-    const lit = nl > 0 ? -(nx + ny) / (nl * 1.4142) : 0;         // +1 upper left
+  // only the band round the line is ever painted: walk each row's two spans of it, not the whole square
+  const rOut = rp + 2, rIn = rp - (fill > 0 ? bw : 0) - 2;
+  for (let y = 0; y < size; y++) {
+    const dy0 = y - c0;
+    if (Math.abs(dy0) > rOut) continue;
+    const xo = Math.floor(Math.sqrt(rOut * rOut - dy0 * dy0));
+    const xi = rIn > Math.abs(dy0) ? Math.max(0, Math.ceil(Math.sqrt(rIn * rIn - dy0 * dy0)) - 1) : -1;
+    for (let x = Math.max(0, c0 - xo); x <= Math.min(size - 1, c0 + xo); x++) {
+    if (xi >= 0 && Math.abs(x - c0) < xi) { x = c0 + xi - 1; continue; }
+    const dx = x - c0, dy = dy0, dist = Math.sqrt(dx * dx + dy * dy), dd = dist - rp;
+    const lit = dist > 0 ? -(dx + dy) / (dist * 1.4142) : 0;     // +1 upper left
     if (Math.abs(dd) <= 0.5) {
       put(x, y, lit > 0.35 ? k.lite : lit < -0.35 ? k.dark : k.base, 255);
-      line.push([x, y, Math.atan2(dy / ry, dx / rx), dx, dy]);
+      line.push([x, y, Math.atan2(dy, dx), dx, dy]);
     } else if (dd > 0.5 && dd <= 1.5) {
       put(x, y, k.rim, lit < -0.2 ? 235 : 150);                    // the tinted shade line, heavier lower right
     } else if (dd < -0.5 && dd >= -1.5) {
@@ -96,9 +91,9 @@ const bake = (rx, ry, color, fill) => {
   }
   cx.putImageData(img, 0, 0);
   line.sort((a, b) => a[2] - b[2]);
-  hit = { cv, cx0, cy0, line, n: line.length, rx, ry };
+  hit = { cv, c0, line, n: line.length, rp };
   CACHE.set(key, hit);
-  ringBytes += w * h * 4;
+  ringBytes += size * size * 4;
   return hit;
 };
 
@@ -106,19 +101,20 @@ const bake = (rx, ry, color, fill) => {
 // turning phase (positive and negative turn opposite ways); `fill` scales the
 // dithered inner band (0 = none).
 export const drawRangeRing = (ctx, cx, cy, radius, color, spin, fill = 1) => {
-  const rx = Math.round(radius * RX_K * AP), ry = Math.round(radius * RY_K * AP), rp = ry;
-  if (ry < 3) return;
+  const rp = Math.round(radius * AP);
+  if (rp < 3) return;
   // the board's farthest corner from the centre: a ring past it never shows
-  if (radius * RX_K > Math.max(cx, W - cx) + 2 && radius * RY_K > Math.max(cy, H - cy) + 2) return;
+  const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
+  if (radius > far + 2) return;
   // whole-map halls (900 / 999, even cut by fog) have no ring to show; real reaches end near 320
   if (radius > WHOLE_MAP) return;
-  const b = bake(rx, ry, color, Math.round(fill * 100) / 100);
+  const b = bake(rp, color, Math.round(fill * 100) / 100);
   const ox = Math.round(cx * AP), oy = Math.round(cy * AP);
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(b.cv, (ox - b.cx0) / AP, (oy - b.cy0) / AP, b.cv.width / AP, b.cv.height / AP);
+  ctx.drawImage(b.cv, (ox - b.c0) / AP, (oy - b.c0) / AP, b.cv.width / AP, b.cv.height / AP);
   // marching dashes: five pixels lit of every fourteen, drifting round the line
-  const period = 14, on = 5, ph = Math.floor(spin * (rx + ry) * 0.075);
+  const period = 14, on = 5, ph = Math.floor(spin * rp * 0.15);
   const k = kindOf(color);
   ctx.fillStyle = k.liteCss;
   const u = 1 / AP;
@@ -127,7 +123,7 @@ export const drawRangeRing = (ctx, cx, cy, radius, color, spin, fill = 1) => {
     if ((((i + ph) % period) + period) % period >= on) continue;
     const p = b.line[i];
     ctx.rect((ox + p[3]) / AP, (oy + p[4]) / AP, u, u);
-    const ix = Math.round(p[3] * (rx - 1) / rx), iy = Math.round(p[4] * (ry - 1) / ry);
+    const ix = Math.round(p[3] * (rp - 1) / rp), iy = Math.round(p[4] * (rp - 1) / rp);
     ctx.rect((ox + ix) / AP, (oy + iy) / AP, u, u);
   }
   ctx.fill();

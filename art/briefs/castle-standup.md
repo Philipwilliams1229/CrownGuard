@@ -12,7 +12,7 @@ the gate arch (which lives in the leaning west face) vanishes.
 The owner picked **"Stand it up"**: same layout and gate, taller, slimmer towers whose fronts rise up
 the screen like the halls, smaller tops, lower walls between them. The halls' camera: we look north
 and down; a point z high is drawn z UP the board (no sideways lean); a flat top is squashed to about
-`GROUND_SQ` 0.6 of its depth or less (`src/engine/ground.js`); you see SOUTH faces, a north-south wall
+half its depth, like the halls' own tops; you see SOUTH faces, a north-south wall
 shows only its top and the south ends of what stands on it.
 
 ## The round
@@ -29,7 +29,7 @@ Three variations of "stand it up", one artist each, one file each:
 
 ## Rules for all three
 - Read `art/STYLE-GUIDE.md` (pixel style, tinted one-pixel line, one sun from the upper left, the
-  castle stone `#aca494`, roofs `#a8505c`) and the "One ground" rule under Camera.
+  castle stone `#aca494`, roofs `#a8505c`).
 - The castle keeps its PLACE: the band down the right edge (the wall's foot at x ~738-749, running off
   the board's right edge at 840), the gate where the road ends (`info.gy`), a gate tower north and
   south of it (`GATE_TOWER_N` / `GATE_TOWER_S` from gy), a tower at each `info.drums` foot y. Towers

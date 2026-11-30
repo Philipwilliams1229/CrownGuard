@@ -28,15 +28,6 @@ copy what the rebuilt pieces do.
 - **Camera:** 3/4 top-down, looking north. We see the tops of things and
   their SOUTH faces. A wall running north–south (the castle) shows its top
   and a slanting west face, never a front elevation turned sideways.
-- **One ground (owner, 2026-11-30):** anything lying ON the ground with a reach
-  or an area (range rings, rally circles, blasts, novas, pools, heal / ward /
-  aura rings, ability rings) is ONE oval: a reach `r` draws `r * RX_K` wide
-  (half-width) and `r * RY_K` tall, squash `GROUND_SQ` 0.6
-  (`src/engine/ground.js`). The rules measure the same oval (`gd(dx, dy)`), so
-  what you see is what gets hit; the oval has the old circle's area. Never
-  invent a squash of your own for a ground ring (before this: range rings 1,
-  blasts 0.7, pools 0.62, novas 0.55). Small decoration (foot shadows, puffs,
-  ripples) is free.
 - **Figures:** slim and grounded, about 4–4.5 heads tall. Never chibi, never
   big-headed. Readable faces (eyes, nose, jaw — a face in a hood's shadow is
   fine), shoulders, real hands on real weapons. They face +x; the game mirrors

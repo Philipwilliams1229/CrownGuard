@@ -1,4 +1,3 @@
-import { gd } from "./ground.js";
 // ============ THE KING'S BAND (owner, 2026-11-18) ============
 // A hall that never fights: every hall it plays for works to its beat.
 // Design and the owner's calls: art/briefs/kings-band.md.
@@ -53,11 +52,11 @@ const playable = (o) => o.kind !== "band";
 // The Heralds' halls: the player's taps, kept while they stand in the ring;
 // any empty place filled with the nearest hall in the ring.
 export const soloOf = (band, st, towers) => {
-  const inRing = (o) => playable(o) && gd(o.x - band.x, o.y - band.y) <= st.range;
+  const inRing = (o) => playable(o) && Math.hypot(o.x - band.x, o.y - band.y) <= st.range;
   const ids = (band.solo || []).filter((id) => towers.some((o) => o.id === id && inRing(o))).slice(0, st.picks);
   if (ids.length < st.picks) {
     const near = towers.filter((o) => inRing(o) && !ids.includes(o.id))
-      .sort((a, b) => gd(a.x - band.x, a.y - band.y) - gd(b.x - band.x, b.y - band.y));
+      .sort((a, b) => Math.hypot(a.x - band.x, a.y - band.y) - Math.hypot(b.x - band.x, b.y - band.y));
     for (const o of near) { if (ids.length >= st.picks) break; ids.push(o.id); }
   }
   return ids;
@@ -66,7 +65,7 @@ export const soloOf = (band, st, towers) => {
 // The player tapped a hall while choosing: make it one of the band's halls.
 // Returns true if the tap landed on a hall the band can play for.
 export const pickSolo = (band, st, hall) => {
-  if (!hall || !playable(hall) || gd(hall.x - band.x, hall.y - band.y) > st.range) return false;
+  if (!hall || !playable(hall) || Math.hypot(hall.x - band.x, hall.y - band.y) > st.range) return false;
   const now = band.solo || [];
   if (now.includes(hall.id)) return true;
   // the newest pick pushes out the oldest

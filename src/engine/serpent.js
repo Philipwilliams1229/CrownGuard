@@ -60,7 +60,6 @@ import { posAt, nearestOnPath } from "./path.js";
 import { isBuilt } from "./build.js";
 import { sfx } from "../audio/sfx.js";
 
-import { gd, gd2, RX_K, RY_K } from "./ground.js";
 // update.js's own helpers, handed over once at load (importing update.js from
 // here would close an import cycle through rime.js and actions.js)
 const tools = {};
@@ -103,18 +102,18 @@ const preyNear = (g, x, y, r, m, { halls = true, units = true, foes = true } = {
   if (units) for (const h of tools.unitHosts(g)) {
     for (const u of h.units) {
       if (u.state === "dead" || u.leaving || (u.seizedBy && u.seizedBy !== m?.id)) continue;
-      const d = gd(u.x - x, u.y - y);
+      const d = Math.hypot(u.x - x, u.y - y);
       if (d <= r) out.push({ d, u, host: h });
     }
   }
   if (foes) for (const e of g.enemies) {
     if (!canSeize(g, e, m, tms)) continue;
-    const d = gd(e.x - x, e.y - y);
+    const d = Math.hypot(e.x - x, e.y - y);
     if (d <= r) out.push({ d, e });
   }
   if (halls) for (const t of g.towers) {
     if (!isBuilt(t, g) || t.downLeft > 0 || t.iceLeft > 0 || t.downSafe > tms) continue;
-    const d = gd(t.x - x, t.y - y);
+    const d = Math.hypot(t.x - x, t.y - y);
     if (d <= r + 8) out.push({ d: d + 1000, t });   // any creature in reach goes first
   }
   return out.sort((a, b) => a.d - b.d);
@@ -174,7 +173,7 @@ const release = (g, m) => {
 const holdOk = (m, reach) => {
   const h = m.hold;
   if (!h) return false;
-  if (h.u) return h.u.state !== "dead" && gd(h.u.x - m.x, h.u.y - m.y) <= reach * 1.5;
+  if (h.u) return h.u.state !== "dead" && Math.hypot(h.u.x - m.x, h.u.y - m.y) <= reach * 1.5;
   return !h.e.dead && h.e.seized === m.id;
 };
 // the held thing gets hurt; returns true if it died

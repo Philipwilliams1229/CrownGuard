@@ -21,7 +21,6 @@
 // pass "a".
 
 import { PX, INK_LINE, hash } from "./paint.js";
-import { GROUND_SQ, RX_K, RY_K, gd } from "../engine/ground.js";
 import { inkTint as inkOutline } from "./inktint.js";
 import { ringPx } from "./fx.js";
 import { LOD, RAISE_FULL } from "./lod.js";
@@ -692,24 +691,24 @@ const drawAegis = (ctx, fx, a, g, GR, AIR) => {
   ctx.save();
   ctx.globalAlpha *= A;
   if (GR && r > 6) {
-    disc(ctx, fx.x, fx.y, r * RX_K, Math.max(0, r - 16) * RX_K, scalesP(ctx, AEGIS[lock ? 1 : 2]), GROUND_SQ);
+    disc(ctx, fx.x, fx.y, r, Math.max(0, r - 16), scalesP(ctx, AEGIS[lock ? 1 : 2]));
     // as the wall closes, the mail runs in over everyone inside for a beat
-    if (lock) { ctx.globalAlpha = A * 0.5; disc(ctx, fx.x, fx.y, (r - 16) * RX_K, 0, scalesP(ctx, AEGIS[2]), GROUND_SQ); ctx.globalAlpha = A; }
+    if (lock) { ctx.globalAlpha = A * 0.5; disc(ctx, fx.x, fx.y, r - 16, 0, scalesP(ctx, AEGIS[2])); ctx.globalAlpha = A; }
   }
   if (r > 6) {
     // the rim: a deep-blue dotted shadow outside, the pips' blue, a white edge
-    dashArc(ctx, fx.x, fx.y, (r + 1.5) * RX_K, (r + 1.5) * RY_K, 1, 3.2, AEGIS[4], GR, AIR);
-    arcPx(ctx, fx.x, fx.y, r * RX_K, r * RY_K, 2.5, lock ? AEGIS[1] : AEGIS[2], GR, AIR);
-    dashArc(ctx, fx.x, fx.y, (r - 0.5) * RX_K, (r - 0.5) * RY_K, 0.5, 2.6, AEGIS[0], GR, AIR);
+    dashArc(ctx, fx.x, fx.y, r + 1.5, r + 1.5, 1, 3.2, AEGIS[4], GR, AIR);
+    arcPx(ctx, fx.x, fx.y, r, r, 2.5, lock ? AEGIS[1] : AEGIS[2], GR, AIR);
+    dashArc(ctx, fx.x, fx.y, r - 0.5, r - 0.5, 0.5, 2.6, AEGIS[0], GR, AIR);
   }
   if (AIR) {
     if (r > 6) {
       // the shields riding it, turning as they fly, face-on once it closes
-      const n = Math.max(6, Math.min(26, Math.round((TAU * r * RX_K) / 34)));
+      const n = Math.max(6, Math.min(26, Math.round((TAU * r) / 34)));
       const rot = sd + age * 0.0003, turn = Math.floor(age / 50);
       for (let i = 0; i < n; i++) {
         const an = rot + (i / n) * TAU, f = full ? 0 : KITE_TURN[(turn + i) % 6];
-        put(ctx, kiteS(0, f, lock || (!full && f === 0 && i % 3 === 0)), fx.x + Math.cos(an) * (r - 5) * RX_K, fx.y + Math.sin(an) * (r - 5) * RY_K);
+        put(ctx, kiteS(0, f, lock || (!full && f === 0 && i % 3 === 0)), fx.x + Math.cos(an) * (r - 5), fx.y + Math.sin(an) * (r - 5));
       }
     }
     // the magister throws his shield up: a burst and a great kite over him
@@ -726,9 +725,8 @@ const drawAegis = (ctx, fx, a, g, GR, AIR) => {
       for (const e of foes) {
         if (e.dead) continue;
         const dx = e.x - fx.x, dy = e.y - fx.y;
-        const gdd = gd(dx, dy);
-        if (gdd > R) continue;
-        const hit = (1 - Math.sqrt(Math.max(0, 1 - gdd / R))) / AEGIS_OUT;
+        if (dx * dx + dy * dy > R * R) continue;
+        const hit = (1 - Math.sqrt(Math.max(0, 1 - Math.hypot(dx, dy) / R))) / AEGIS_OUT;
         const tl = (p - hit) * life;
         if (tl < 0 || tl > 240) continue;
         const top = e.y - (e.size || 15) - 4;
@@ -862,7 +860,7 @@ const iceSpikeS = (h, w) => memo(`isp|${h}|${w}`, () => {
   G.set(cx, by - h, ICE[0]);
   return { cv: G.done(), ax: cx, ay: by };
 });
-const NOVA_SQ = GROUND_SQ;
+const NOVA_SQ = 0.55;
 // the nova's spikes: a ring near the rim and a thinner one inside, FEWER than the concept's three rings;
 // each erupts in turn round the circle (`at` is the p its sweep reaches it) and shatters a while later
 const novaSpikes = (R, sd) => memo(`nsp|${Math.round(R)}|${sd}`, () => {
@@ -899,10 +897,10 @@ const glazeS = (R) => memo(`glz|${R}|${PX}`, () => {
 // ---- the Plague Ghast's burst (Round 7 A, first half; owner: no pool, nothing left on the road) -----
 // Baked per frame in art px (1 unit = PX art px): a ground sheet (glow, landing dots, splats) and an air
 // sheet (the swollen blob, gobbets in arcs). One shared bake per (frame, timing); drawn flipped by seed.
-const GB_CELL = { cw: 310, ch: 200, ax: 155, ay: 112, N: 30 };
+const GB_CELL = { cw: 260, ch: 200, ax: 130, ay: 112, N: 30 };
 const GB_ROT = ["#d8e8a0", "#a8c46e", "#76944a", "#4e6634", "#34442a"];
 const GB_SICK = "#e8f070", GB_SICK2 = "#c8e040";
-const GB_R = 110, GB_SQ = GROUND_SQ;                      // reach in art px (55 units), ground squash
+const GB_R = 110, GB_SQ = 0.55;                      // reach in art px (55 units), ground squash
 const gbH = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
 const gbCl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const gbEase = (t) => 1 - (1 - gbCl(t)) * (1 - gbCl(t));
@@ -943,7 +941,7 @@ const gbBake = (ms, life, swell, fly, seedFlip) => {
   const fadeT = gbCl((ms - (life - 220)) / 220);                       // the splats thin out over the last 220 ms
   // light: swells with the blob, flares at the split, then dies away
   const gl = ms < swell ? 0.2 + 0.5 * (ms / swell) : Math.max(0, 0.95 - (ms - swell) / (life - swell) * 1.0) * (1 - fadeT * 0.5);
-  gbGlow(g.k, GB_R * RX_K * (ms < swell ? 0.45 : 0.95), gl * 0.9 * (1 - fadeT));
+  gbGlow(g.k, GB_R * (ms < swell ? 0.45 : 0.95), gl * 0.9 * (1 - fadeT));
   if (ms < swell) {                                                    // (a) a swollen blob, shuddering, going white
     const q = ms / swell, w = ms / 55, grow = 1 + 0.4 * q * q, sx = 11 * grow, sy = 13 * grow, white = q > 0.8;
     const jx = q > 0.25 ? (Math.floor(ms / 28) & 1 ? 1 : -1) * Math.round(q * 1.5) : 0;
@@ -964,7 +962,7 @@ const gbBake = (ms, life, swell, fly, seedFlip) => {
     const t = ms - swell, items = [];
     for (const o of gbGobs) {
       const dur = Math.max(36, fly * (o.rho / GB_R) * (o.big ? 1.6 : 1)), u = t / dur;   // small ones land as the damage front reaches that far
-      const tx = Math.round(Math.cos(o.a) * o.rho * RX_K), ty = Math.round(Math.sin(o.a) * o.rho * RY_K);
+      const tx = Math.round(Math.cos(o.a) * o.rho), ty = Math.round(Math.sin(o.a) * o.rho * GB_SQ);
       if (u < 0) continue;
       if (u < 1) {
         const e = gbEase(u), x = Math.round(tx * e), y = BODY * (1 - e) + ty * e, z = 4 * o.h * u * (1 - u);
@@ -1005,7 +1003,7 @@ const gbFrame = (fx, life) => {
 export const HOOP0 = 0.5;                                              // ringflash.js reads it: the front starts here
 const HOOP = { hh: 20, H0: 13, dn: 4, lean: 0.7, W: 15, ta: [0.75, 0.6, 0.45], see: 0.8, rise: 3, slide: 1.4 };
 const HOOP_COL = [[255, 251, 224], [255, 226, 122], [255, 176, 48], [242, 106, 28], [192, 48, 32], [138, 32, 40]];   // Dragonbreath's tones + its ink
-const HOOP_SQ = GROUND_SQ, HOOP_BUDGET = 12e6, HOOP_PER_FRAME = 1;
+const HOOP_SQ = 0.55, HOOP_BUDGET = 12e6, HOOP_PER_FRAME = 1;
 const HOOPS = new Map();
 let hoopBytes = 0, hoopFid = null, hoopLeft = HOOP_PER_FRAME;
 const hH = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -1108,7 +1106,7 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
     case "frostnova": {
       // Round 5, B + C (owner's picks): C's lit glass floor and glaze with a ring front, B's spikes erupting
       // round the circle in turn (fewer, see-through), then shattering. The ring flash follows the same sweep.
-      const life = 800, p = lifeP(fx, life), age = p * life, R = (fx.r || 60) * RX_K, sd = seedOf(fx), SQ = NOVA_SQ;
+      const life = 800, p = lifeP(fx, life), age = p * life, R = fx.r || 60, sd = seedOf(fx), SQ = NOVA_SQ;
       const r = R, A = stepA(a), hall = hallOf(g, fx), wq = novaWedge(p), wa = -Math.PI / 2 + wq * TAU;
       // everything on the floor is clipped to the wedge swept so far
       // the swept floor's edges are soft curls, not straight spokes: each edge leans back like a spiral arm and wobbles
@@ -1210,7 +1208,7 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
       // HOOP0 of the reach (clear of the hall and its operator), the rim reached on today's clock (rings.js's old ease). Its far
       // half is ground layer (the hall and the foes inside the ring stand in front of it), its near half air layer. On the ground
       // only a faint warm light under it, so its height reads. Baked: hoopBake / hoopAt above.
-      const life = 450, p = lifeP(fx, life), R = (fx.r || 60) * RX_K, A = stepA(a);
+      const life = 450, p = lifeP(fx, life), R = fx.r || 60, A = stepA(a);
       if (A <= 0) return true;
       const rw = R * (HOOP0 + (1 - HOOP0) * easeOut(p * 1.15)), rA = 2 * Math.round((rw * PX) / 2);
       ctx.save();
@@ -1237,7 +1235,7 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
       // runs `fx.wave` ms; the cracks then stay till `fx.life`, fading in
       // hard steps (actions.js stretches both by the game speed, so the
       // player's own button plays in the same real time at 1x, 2x and 4x).
-      const wave = fx.wave || 450, life = fx.life || wave, R = (fx.r || 62) * RX_K, sd = seedOf(fx), SQ = GROUND_SQ;
+      const wave = fx.wave || 450, life = fx.life || wave, R = fx.r || 62, sd = seedOf(fx);
       const p = clamp01((life - fx.ttl) / wave), r = R * easeOut(p * 1.3);
       const A = stepA(1.5 * (1 - p));          // the wave's fade (ttl/300 of a 450ms life)
       const CA = life > wave ? stepA((1.6 * fx.ttl) / (life - wave)) : A;
@@ -1245,15 +1243,15 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
       ctx.save();
       if (GR) {
         ctx.globalAlpha = a0 * A;
-        if (A > 0) disc(ctx, fx.x, fx.y, r, Math.max(0, r - 6), dither(ctx, EARTH[1], 0.31), SQ);
+        if (A > 0) disc(ctx, fx.x, fx.y, r, Math.max(0, r - 6), dither(ctx, EARTH[1], 0.31));
         ctx.globalAlpha = a0 * CA;
         put(ctx, cracksS(Math.max(12, Math.round(R / 4) * 4)), fx.x, fx.y);
       }
       if (A > 0) {
         ctx.globalAlpha = a0 * A;
-        arcPx(ctx, fx.x, fx.y, r, r * SQ, 3, rgba(EARTH[4], 0.85), GR, AIR);
-        dashArc(ctx, fx.x, fx.y, r - 1.5, (r - 1.5) * SQ, 1, 1.6, EARTH[0], GR, AIR);
-        dashArc(ctx, fx.x, fx.y, r + 3, (r + 3) * SQ, 1, 3, rgba(EARTH[0], 0.5), GR, AIR);
+        arcPx(ctx, fx.x, fx.y, r, r, 3, rgba(EARTH[4], 0.85), GR, AIR);
+        dashArc(ctx, fx.x, fx.y, r - 1.5, r - 1.5, 1, 1.6, EARTH[0], GR, AIR);
+        dashArc(ctx, fx.x, fx.y, r + 3, r + 3, 1, 3, rgba(EARTH[0], 0.5), GR, AIR);
       }
       if (AIR && A > 0) {
         // turf clods heaved up along the wavefront
@@ -1261,13 +1259,13 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
         for (let i = 0; i < n; i++) {
           const an = (i / n) * TAU + sd, rr = r * (0.9 + 0.1 * hash(sd, i + 20));
           const z = Math.sin(Math.min(1, p * 1.6) * Math.PI) * 4 * hash(sd, i + 40);
-          put(ctx, clodS((i + sd) % 6), fx.x + Math.cos(an) * rr, fx.y + Math.sin(an) * rr * SQ - z);
+          put(ctx, clodS((i + sd) % 6), fx.x + Math.cos(an) * rr, fx.y + Math.sin(an) * rr - z);
         }
         // dust boiling off the front
         const pf = Math.min(4, Math.floor(p * 5));
         for (let i = 0; i < 7; i++) {
           const an = (i / 7) * TAU + sd * 0.3;
-          put(ctx, puffS("dust", i % 3, pf), fx.x + Math.cos(an) * r * 0.9, fx.y + Math.sin(an) * r * 0.9 * SQ - 4);
+          put(ctx, puffS("dust", i % 3, pf), fx.x + Math.cos(an) * r * 0.9, fx.y + Math.sin(an) * r * 0.9 - 4);
         }
         // pebbles thrown high, with their shadows on the ground
         const sh = [];
@@ -1306,19 +1304,19 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
     case "healwave": {
       // The shaman's mending: a soft green swell across the ground, motes of
       // light and little leaves lifting out of it.
-      const life = 550, p = lifeP(fx, life), age = p * life, R = (fx.r || 64) * RX_K, sd = seedOf(fx), SQ = GROUND_SQ;
+      const life = 550, p = lifeP(fx, life), age = p * life, R = fx.r || 64, sd = seedOf(fx);
       const r = R * easeOut(p * 1.1), A = stepA(a);
       ctx.save();
       ctx.globalAlpha *= A;
       if (GR) {
         // look B: the whole swell is lit, a clearer heart inside it
-        disc(ctx, fx.x, fx.y, r, 0, dither(ctx, HEAL[2], 0.3), SQ);
-        disc(ctx, fx.x, fx.y, r * 0.6, 0, dither(ctx, HEAL[1], 0.22), SQ);
-        disc(ctx, fx.x, fx.y, r, Math.max(0, r - 3), dither(ctx, HEAL[1], 0.5), SQ);
+        disc(ctx, fx.x, fx.y, r, 0, dither(ctx, HEAL[2], 0.3));
+        disc(ctx, fx.x, fx.y, r * 0.6, 0, dither(ctx, HEAL[1], 0.22));
+        disc(ctx, fx.x, fx.y, r, Math.max(0, r - 3), dither(ctx, HEAL[1], 0.5));
       }
       // the rings round the caster: back half under, front half over
-      arcPx(ctx, fx.x, fx.y, r, r * SQ, 1.5, HEAL[1], GR, AIR);
-      if (r > 12) dashArc(ctx, fx.x, fx.y, r * 0.62, r * 0.62 * SQ, 0.5, 2, HEAL[2], GR, AIR);
+      arcPx(ctx, fx.x, fx.y, r, r, 1.5, HEAL[1], GR, AIR);
+      if (r > 12) dashArc(ctx, fx.x, fx.y, r * 0.62, r * 0.62, 0.5, 2, HEAL[2], GR, AIR);
       if (AIR) {
         // shafts of green light lifting where the swell has passed
         const sh = [];
@@ -1326,7 +1324,7 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
           const an = hash(sd, i + 500) * TAU, d = R * Math.sqrt(hash(sd, i + 530)), born = (d / R) * 0.6;
           if (p < born) continue;
           const t = (p - born) * life, z = (t * 0.06 + hash(sd, i + 560) * 6) % 18;
-          sh.push(sn(fx.x + Math.cos(an) * d), sn(fx.y + Math.sin(an) * d * SQ - z));
+          sh.push(sn(fx.x + Math.cos(an) * d), sn(fx.y + Math.sin(an) * d * 0.9 - z));
         }
         ctx.fillStyle = HEAL[1];
         ctx.beginPath();
@@ -1342,13 +1340,13 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
           if (p < born) continue;
           const t = (p - born) * life, z = t * 0.045;
           const tw = (Math.floor(age / 90) + i) % 3;
-          put(ctx, sparkS("heal", tw === 0 && i % 2 ? 0 : 1), fx.x + Math.cos(an) * d + Math.sin(t * 0.012 + i) * 2, fx.y + Math.sin(an) * d * SQ - z);
+          put(ctx, sparkS("heal", tw === 0 && i % 2 ? 0 : 1), fx.x + Math.cos(an) * d + Math.sin(t * 0.012 + i) * 2, fx.y + Math.sin(an) * d * 0.9 - z);
         }
         for (let i = 0; i < 8; i++) {
           const an = hash(sd, i + 60) * TAU, d = R * (0.3 + 0.6 * hash(sd, i + 70)), born = (d / R) * 0.6;
           if (p < born) continue;
           const t = (p - born) * life;
-          put(ctx, leafS((Math.floor(t / 90) + i) % 4), fx.x + Math.cos(an) * d + Math.sin(t * 0.01 + i) * 4, fx.y + Math.sin(an) * d * SQ - 4 - t * 0.035);
+          put(ctx, leafS((Math.floor(t / 90) + i) % 4), fx.x + Math.cos(an) * d + Math.sin(t * 0.01 + i) * 4, fx.y + Math.sin(an) * d * 0.9 - 4 - t * 0.035);
         }
       }
       ctx.restore();
@@ -1436,8 +1434,8 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
       // running out ACROSS the ground in violet-bronze bands, dust kicked up,
       // the graves' own light flickering where it has passed. The rings'
       // lines are split by the occlusion rule: back half under, front over.
-      const life = fx.life || 550, p = lifeP(fx, life), age = p * life, R = (fx.r || 46) * RX_K, sd = seedOf(fx);
-      const A = stepA(a), SQ = GROUND_SQ;
+      const life = fx.life || 550, p = lifeP(fx, life), age = p * life, R = fx.r || 46, sd = seedOf(fx);
+      const A = stepA(a), SQ = 0.55;
       ctx.save();
       ctx.globalAlpha *= A;
       for (let k = 0; k < 3; k++) {
@@ -1550,27 +1548,27 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
       // The chaplain's ward: a shimmering circle of pale runes spreading
       // over the column, turning as it goes. (The magister's is its own.)
       if (fx.kind === "aegis") return drawAegis(ctx, fx, a, g, GR, AIR);
-      const life = 550, p = lifeP(fx, life), age = p * life, R = (fx.r || 82) * RX_K, sd = seedOf(fx), SQ = GROUND_SQ;
+      const life = 550, p = lifeP(fx, life), age = p * life, R = fx.r || 82, sd = seedOf(fx);
       const r = R * easeOut(p * 1.1), A = stepA(a);
       ctx.save();
       ctx.globalAlpha *= A;
-      if (GR) disc(ctx, fx.x, fx.y, r, Math.max(0, r - 8), dither(ctx, WARD[2], 0.19), SQ);
+      if (GR) disc(ctx, fx.x, fx.y, r, Math.max(0, r - 8), dither(ctx, WARD[2], 0.19));
       if (r > 6) {
-        arcPx(ctx, fx.x, fx.y, r, r * SQ, 1.5, WARD[1], GR, AIR);
-        dashArc(ctx, fx.x, fx.y, r - 8, (r - 8) * SQ, 0.5, 1.5, WARD[2], GR, AIR);
+        arcPx(ctx, fx.x, fx.y, r, r, 1.5, WARD[1], GR, AIR);
+        dashArc(ctx, fx.x, fx.y, r - 8, r - 8, 0.5, 1.5, WARD[2], GR, AIR);
       }
       if (AIR && r > 6) {
         const n = Math.max(4, Math.min(18, Math.round((TAU * r) / 16)));
         const rot = age * 0.0007, sh = Math.floor(age / 70);
         for (let i = 0; i < n; i++) {
           const an = rot + (i / n) * TAU;
-          put(ctx, runeS((i + sd) % 6, (i + sh) % 4 === 0), fx.x + Math.cos(an) * (r - 4), fx.y + Math.sin(an) * (r - 4) * SQ);
+          put(ctx, runeS((i + sd) % 6, (i + sh) % 4 === 0), fx.x + Math.cos(an) * (r - 4), fx.y + Math.sin(an) * (r - 4));
         }
         for (let i = 0; i < 6; i++) {
           const t0 = hash(sd, i + 40) * 0.6;
           if (p < t0 || p > t0 + 0.35) continue;
           const an = hash(sd, i + 50) * TAU, d = r * (0.4 + 0.5 * hash(sd, i + 60));
-          put(ctx, sparkS("ward", p - t0 < 0.12 ? 1 : 2), fx.x + Math.cos(an) * d, fx.y + Math.sin(an) * d * SQ - (p - t0) * 30);
+          put(ctx, sparkS("ward", p - t0 < 0.12 ? 1 : 2), fx.x + Math.cos(an) * d, fx.y + Math.sin(an) * d - (p - t0) * 30);
         }
       }
       ctx.restore();

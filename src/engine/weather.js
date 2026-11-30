@@ -48,7 +48,6 @@ import { inRiver, BRIDGES } from "../data/terrain.js";
 import { tickPuddles, puddleNear } from "./puddles.js";
 import { sfx } from "../audio/sfx.js";
 
-import { gd, gd2, RX_K, RY_K } from "./ground.js";
 const lerp = (a, b, s) => a + (b - a) * s;
 // the strength meter's three steps (the level card's pips: Mild, Strong, Fierce)
 export const strengthTier = (s) => (s >= 0.85 ? 3 : s >= 0.6 ? 2 : 1);
@@ -253,7 +252,7 @@ export const WX = { ...NEUTRAL };
 // WX.mistSight. (Melee — knights, blades — fight what is in front of them.)
 export const canSee = (h, e) => {
   if (!WX.sight && !WX.mistSight) return true;
-  const d = gd(e.x - h.x, e.y - h.y);
+  const d = Math.hypot(e.x - h.x, e.y - h.y);
   if (WX.sight && d > WX.sight) return false;
   if (WX.mistSight && e.misted === WX.mistStamp && d > WX.mistSight) return false;
   return true;
@@ -553,7 +552,7 @@ const landStrikes = (g, w, def, tms) => {
       let poolHit = 0;
       for (const e of g.enemies) {
         const wet = m.pool || m.flood ? wading(w, m, e, false) : 0;
-        if (e.dead || e.ship || (gd(e.x - m.x, e.y - m.y) > m.r && !wet)) continue;
+        if (e.dead || e.ship || (Math.hypot(e.x - m.x, e.y - m.y) > m.r && !wet)) continue;
         // the magic-resistant and the shielded shrug it off entirely
         if ((e.mres || 0) > 0 || e.guard > 0) continue;
         dealDamage(g, e, def.boltDmg * mult * (1 + ((def.poolDmg || 1) - 1) * wet), "magic", false, false, null);
@@ -573,7 +572,7 @@ const landStrikes = (g, w, def, tms) => {
         let nxt = null, nd = def.boltArcR || 70;
         for (const e of g.enemies) {
           if (e.dead || e.ship || e.swimming || e.flying || struck.has(e) || (e.mres || 0) > 0 || e.guard > 0) continue;
-          if (gd(e.x - m.x, e.y - m.y) <= m.r && j === 0) continue;      // the stroke itself had him
+          if (Math.hypot(e.x - m.x, e.y - m.y) <= m.r && j === 0) continue;      // the stroke itself had him
           const dd = Math.hypot(e.x - fx0, e.y - fy0);
           if (dd < nd) { nd = dd; nxt = e; }
         }
@@ -592,7 +591,7 @@ const landStrikes = (g, w, def, tms) => {
         if (h.kind === "riverwatch") continue;
         for (const u of h.units || []) {
           const wet = m.pool || m.flood ? wading(w, m, u, true) : 0;
-          if (u.state === "dead" || (gd(u.x - m.x, u.y - m.y) > m.r && !wet)) continue;
+          if (u.state === "dead" || (Math.hypot(u.x - m.x, u.y - m.y) > m.r && !wet)) continue;
           const sh = wet ? Math.max(shock, def.poolShock * wet) : shock;
           u.hp = Math.max(1, u.hp - (wet ? def.boltUnit + (def.poolUnit - def.boltUnit) * wet : def.boltUnit));
           u.atkCd = Math.max(u.atkCd || 0, sh);
@@ -603,14 +602,14 @@ const landStrikes = (g, w, def, tms) => {
       }
       // halls in its reach are struck: they hold their fire (build.js fights)
       for (const t of g.towers) {
-        if (!strikable(t) || gd(t.x - m.x, t.y - m.y) > m.r + HALL_R) continue;
+        if (!strikable(t) || Math.hypot(t.x - m.x, t.y - m.y) > m.r + HALL_R) continue;
         if (!(t.shockLeft > 0)) t.shockAt = g.time;      // the moment it froze (draw.js holds its picture there)
         t.shockLeft = t.shockMax = Math.max(t.shockLeft || 0, shock);
         g.hallsStruck = (g.hallsStruck || 0) + 1;
       }
       // the thunder spooks the horses: a cavalier near the stroke may throw his knight
       if (def.boltSpook) for (const e of [...g.enemies]) {
-        if (e.dead || e.type !== "cavalier" || gd(e.x - m.x, e.y - m.y) > def.boltSpook) continue;
+        if (e.dead || e.type !== "cavalier" || Math.hypot(e.x - m.x, e.y - m.y) > def.boltSpook) continue;
         if (w.rng() < (def.spookChance ?? 0.6)) spook(g, e, tms);
       }
       g.effects.push({ type: "wxbolt", x: m.x, y: m.y, ttl: 420, life: 420, r: m.r, pool: m.pool || null, flood: m.flood ? { d0: m.flood.d0, d1: m.flood.d1 } : null });
@@ -620,11 +619,11 @@ const landStrikes = (g, w, def, tms) => {
       g.bolts = (g.bolts || 0) + 1;
     } else {
       for (const e of g.enemies) {
-        if (e.dead || e.ship || e.flying || gd(e.x - m.x, e.y - m.y) > m.r) continue;
+        if (e.dead || e.ship || e.flying || Math.hypot(e.x - m.x, e.y - m.y) > m.r) continue;
         dealDamage(g, e, def.rockDmg * mult, "magic", false, false, null);
       }
       for (const t of g.towers) {
-        if (gd(t.x - m.x, t.y - m.y) > def.rockHall || burnsAnyway(t)) continue;
+        if (Math.hypot(t.x - m.x, t.y - m.y) > def.rockHall || burnsAnyway(t)) continue;
         t.fireLeft = t.fireMax = Math.max(t.fireLeft || 0, def.hallBurn);
         g.hallsBurned = (g.hallsBurned || 0) + 1;
       }

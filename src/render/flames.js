@@ -19,7 +19,6 @@
 // out to len), its round head landing on the road at 0.84 of the reach, so
 // what burns on screen is what the engine hits.
 
-import { GROUND_SQ, RX_K } from "../engine/ground.js";
 import { breathMouth } from "./halls/wizard.js";
 import { PX, hash } from "./paint.js";
 
@@ -279,7 +278,7 @@ const FNF = 16, BNF = 8;                         // flame steps in the loop (10 
 const FLT = [0, 0.25, 0.55, 1];                  // flame strength by tier
 const PATCH = [[-12, -4, 0.0, 1.3, 4], [10, 7, 0.3, 1.1, 3], [24, -6, 0.62, 0.8, 3], [-30, 8, 0.8, 0.7, 2], [2, -14, 0.45, 0.8, 2]];
 const LOOK = { hk: 0.85, wk: 1.3, body: 0.8, see: 0.6, licks: 2, lean: 0.7 };  // B: lower, wider, see-through (hk 0.7 in the concept; 0.85 so they read at board size)
-const fireGeom = (rb) => { const R = rb * PX * 0.93, ry = R * GROUND_SQ, top = Math.ceil(R * 0.75) + 14, hx = Math.ceil(R * 1.5) + 3, hy = Math.ceil(ry * 1.5) + 3; return { R, ry, top, hx, hy }; };
+const fireGeom = (rb) => { const R = rb * PX * 0.93, ry = R * 0.59, top = Math.ceil(R * 0.75) + 14, hx = Math.ceil(R * 1.5) + 3, hy = Math.ceil(ry * 1.5) + 3; return { R, ry, top, hx, hy }; };
 const ellA = (G, cx, cy, rx, ry, col, al, dens) => { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
   const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry; if (nx * nx + ny * ny > 1 || bay(x, y) >= dens) continue; G.set(x, y, col, al * 255); } };
 
@@ -421,7 +420,7 @@ const fireState = (gr, time, tms) => {
   const left = gr.until - tms, age = gr.born != null ? tms - gr.born : 1e9;
   const a = stepA(Math.min(1, left / 900, age / 240), 4);
   const tier = Math.min(age < 250 ? 1 : age < 500 ? 2 : 3, left < 500 ? 0 : left < 1200 ? 1 : left < 2000 ? 2 : 3);
-  const r = Math.max(12, gr.r || 36), rb = Math.round(r * RX_K / 4) * 4;
+  const r = Math.max(12, gr.r || 36), rb = Math.round(r / 4) * 4;
   const v = ((Math.floor(gr.x) * 7 + Math.floor(gr.y) * 13) % 4 + 4) % 4;
   const f = (Math.floor(time * 10 + (Math.floor(gr.x) * 3 + Math.floor(gr.y)) * 0.74) % FNF + FNF) % FNF;
   return { a, tier, r, rb, v, f };

@@ -54,12 +54,11 @@ import { nextId } from "../ids.js";
 import { nearestOnPath, lanePos } from "../path.js";
 import { sfx } from "../../audio/sfx.js";
 
-import { gd, gd2, RX_K, RY_K } from "../ground.js";
 const HOLD_R = 26;        // how close a foe must come to him to be held (a knight closes to 17)
 const HOLD_SLACK = 12;    // ...and how far it may be pushed (a charge's knock) before he lets it go
 const TRAMPLE_R = 44;     // a charging rider's trample is spent on the halberd from this far (it closes fast at 4x)
 const SWING_LEAD = 130;   // ms of the arc already run when a swing lands (render/heroes/hale.js draws from it)
-// the sweep's reach `r` lies on the ground: an oval r * RX_K across, r * RY_K deep (ground.js)
+const FLAT = 0.7;         // the ground's squash: the sweep's reach is `r` across, `r * FLAT` deep
 
 // a foe he could hold besides his first: on foot, on the road, not a ram
 // (rams and walls are never held — runMelee's own hero filter), not rising
@@ -113,7 +112,7 @@ const swing = (g, b, u, br, i, tms) => {
   let hit = 0;
   for (const e of g.enemies) {
     if (e.dead || e.flying || e.swimming || isRising(e, tms)) continue;
-    const dx = (e.x - u.x) * f / RX_K, dy = (e.y - u.y) / RY_K;
+    const dx = (e.x - u.x) * f, dy = (e.y - u.y) / FLAT;
     if ((!br.full && dx < -4) || Math.hypot(dx, dy) > br.r) continue;      // (a body's width of slack behind the line)
     const rider = e.mounted || e.trampleMax > 0;
     dealDamage(g, e, br.dmg * (rider ? br.mounted : 1), "phys", false, false, b.id);
@@ -162,7 +161,7 @@ const spinStrikes = (g, b, u, br, tms) => {
   let hit = 0;
   for (const e of g.enemies) {
     if (e.dead || e.flying || e.swimming || isRising(e, tms)) continue;
-    const dx = (e.x - u.x) / RX_K, dy = (e.y - u.y) / RY_K;
+    const dx = e.x - u.x, dy = (e.y - u.y) / FLAT;
     if (Math.hypot(dx, dy) > br.r) continue;
     const a = ((Math.atan2(dy, f * dx) % TAU) + TAU) % TAU;
     // the turn in which the blade last reached this bearing, if it did since the last tick
@@ -218,7 +217,7 @@ export default {
       let near = null, nd = Infinity;
       for (const e of g.enemies) {
         if (e.dead || e.flying || e.swimming) continue;
-        const d = gd(e.x - u.x, e.y - u.y);
+        const d = Math.hypot(e.x - u.x, (e.y - u.y) / FLAT);
         if (d < nd) { nd = d; near = e; }
       }
       if (near && nd <= a.r * 1.5) u.face = near.x >= u.x ? 1 : -1;
@@ -300,7 +299,7 @@ export default {
       for (const id of u.holds) {
         const e = g.enemies.find((x) => x.id === id);
         if (!e || e.dead || e.blockedBy !== u.id) continue;
-        const far = Math.hypot(e.x - u.x, e.y - u.y) > HOLD_R + HOLD_SLACK || gd(e.x - b.rally.x, e.y - b.rally.y) > b.st.range + 12;
+        const far = Math.hypot(e.x - u.x, e.y - u.y) > HOLD_R + HOLD_SLACK || Math.hypot(e.x - b.rally.x, e.y - b.rally.y) > b.st.range + 12;
         if (far || keep.length >= cap || id === u.targetId) { if (id !== u.targetId) releaseEnemy(g, e); continue; }
         keep.push(id);
       }
@@ -329,7 +328,7 @@ export default {
         // takes it when the rider is his first foe); braced, the trample is spent
         if (e.trampleLeft > 0) continue;
         if (Math.hypot(e.x - u.x, e.y - u.y) > HOLD_R) continue;
-        if (gd(e.x - b.rally.x, e.y - b.rally.y) > b.st.range) continue;
+        if (Math.hypot(e.x - b.rally.x, e.y - b.rally.y) > b.st.range) continue;
         e.blockedBy = u.id;
         e.engaged = true;
         u.holds.push(e.id);
@@ -365,7 +364,7 @@ export default {
       if (lv.until <= tms) continue;
       const hosts = [...g.towers.filter((t) => t.units && isBuilt(t, g)), ...(g.bands || [])];
       for (const t of hosts) for (const s of t.units) {
-        if (s.state === "dead" || gd(s.x - lv.x, s.y - lv.y) > lv.r) continue;
+        if (s.state === "dead" || Math.hypot(s.x - lv.x, s.y - lv.y) > lv.r) continue;
         s.atkBuff = Math.max(s.atkBuff || 0, lv.buff);
       }
     }

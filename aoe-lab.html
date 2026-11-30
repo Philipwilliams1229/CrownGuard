@@ -21,7 +21,6 @@ h2{font-size:15px;margin:18px 0 6px} td,th{padding:2px 8px;text-align:right} th{
 import { TOWERS } from "/src/data/towers.js";
 import { ENEMIES } from "/src/data/enemies.js";
 import { drawBlast, drawScorch } from "/src/render/fx.js";
-import { RX_K, RY_K } from "/src/engine/ground.js";
 
 const S = +(new URLSearchParams(location.search).get("s") || 3);
 const NF = 8;
@@ -64,10 +63,10 @@ for (const [name, type, r, life] of rows) {
   let best = { w: 0, up: 0, dn: 0 };
   const per = [];
   for (let f = 0; f < NF; f++) { const m = reach(type, r, life, f); per.push(m); if (m) { best.w = Math.max(best.w, m.w); best.up = Math.max(best.up, m.up); best.dn = Math.max(best.dn, m.dn); } }
-  table.push(`<tr><td style='text-align:left'>${name}</td><td>${type}</td><td>${r}</td><td>${best.w.toFixed(0)}</td><td><b>${(best.w / (r * RX_K)).toFixed(2)}x</b></td><td>${best.up.toFixed(0)}</td><td>${best.dn.toFixed(0)}</td><td>${(best.dn / (r * RY_K)).toFixed(2)}x</td></tr>`);
+  table.push(`<tr><td style='text-align:left'>${name}</td><td>${type}</td><td>${r}</td><td>${best.w.toFixed(0)}</td><td><b>${(best.w / r).toFixed(2)}x</b></td><td>${best.up.toFixed(0)}</td><td>${best.dn.toFixed(0)}</td><td>${(best.dn / r).toFixed(2)}x</td></tr>`);
 
   // the sheet: frames 1,3,5,7 + the scorch, each in a cell 2.6 r across
-  const cell = Math.ceil(r * 3.1), frames = [0, 2, 4, 6];
+  const cell = Math.ceil(r * 2.7), frames = [0, 2, 4, 6];
   const cv = document.createElement("canvas");
   cv.width = (cell * (frames.length + 1)) * S; cv.height = cell * S;
   cv.style.display = "block";
@@ -80,7 +79,7 @@ for (const [name, type, r, life] of rows) {
     else { const fx = { type, x, y, r, life, ttl: life * (1 - (f + 0.5) / NF) }; drawBlast(ctx, fx, "g"); drawBlast(ctx, fx, "a"); }
     // the real damage circle
     ctx.save(); ctx.setLineDash([3 / S * 2, 3 / S * 2]); ctx.strokeStyle = "#ff4040"; ctx.lineWidth = 1.5 / S;
-    ctx.beginPath(); ctx.ellipse(x, y, r * RX_K, r * RY_K, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();   // the engine's ground oval (engine/ground.js)
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     // the widest reach of the animation (an ellipse up/down/sideways)
     if (f !== "scorch") { ctx.strokeStyle = "#ffd84088"; ctx.lineWidth = 1 / S; ctx.beginPath(); ctx.ellipse(x, y, best.w, best.dn, 0, 0, Math.PI); ctx.ellipse(x, y, best.w, best.up, 0, Math.PI, Math.PI * 2); ctx.stroke(); }
     // goblin for scale

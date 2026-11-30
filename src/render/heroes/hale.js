@@ -28,7 +28,6 @@
 // Pixel art as in rings.js: rows of art pixels snapped to the grid, alpha in a
 // few hard steps, no gradients.
 import { PX } from "../paint.js";
-import { RX_K, RY_K } from "../../engine/ground.js";
 import { ringPx } from "../fx.js";
 
 const INK = "#241a26", STEEL = ["#fff3d2", "#e0e4ea", "#c4c8d0", "#8a90a0"], OAK = ["#a07a52", "#7a5334"];
@@ -62,7 +61,7 @@ const star = (ctx, x, y, s, col, core) => {
 const hale = (g) => g.bands?.find((b) => b.kind === "hero" && b.hero === "hale" && !b.leaving) || null;
 
 // ---- Halberd Sweep ----
-// the reach is the ground oval (engine/ground.js): R * RX_K wide, R * RY_K tall, as the engine measures it
+const FLAT = 0.7;                 // the ground's squash (engine/heroes/hale.js uses the same)
 const SWING_MS = 300;             // the head of the arc crosses the half-circle in this long (real time)
 // one swing: `p` runs 0..1 across the half-circle. The ground ring is the
 // reach (the engine's own half-ellipse); the trail rides 8 up, at the blade
@@ -80,7 +79,7 @@ const drawSwing = (ctx, fx, tms) => {
   ctx.beginPath();
   for (let i = 0; i <= 18; i++) {
     const an = -Math.PI / 2 + (i / 18) * Math.PI;
-    ctx.rect(sn(cx + f * Math.cos(an) * R * RX_K), sn(cy + Math.sin(an) * R * RY_K), 1.5, 1);
+    ctx.rect(sn(cx + f * Math.cos(an) * R), sn(cy + Math.sin(an) * R * FLAT), 1.5, 1);
   }
   ctx.fill();
   ctx.globalAlpha /= 0.5;
@@ -94,7 +93,7 @@ const drawSwing = (ctx, fx, tms) => {
     const an = -Math.PI / 2 + (fx.flip ? 1 - t : t) * Math.PI;
     const w = 1 + 3.5 * clamp01(1 - (head - t) / 0.45);
     // (the blade's own run is a touch outside the reach, so the edge reads)
-    const x = cx + f * Math.cos(an) * R * RX_K * 0.92, y = cy - 8 + Math.sin(an) * R * RY_K * 0.92;
+    const x = cx + f * Math.cos(an) * R * 0.92, y = cy - 8 + Math.sin(an) * R * FLAT * 0.92;
     if (px0 !== null) pxLine(ctx, px0, py0, x, y, w, head - t < 0.12 ? STEEL[0] : STEEL[1]);
     if (head - t < 0.12) lit.push(x, y);
     px0 = x; py0 = y;
@@ -127,7 +126,7 @@ const spinTrail = (ctx, br, tms, near) => {
   ctx.save();
   ctx.globalAlpha *= fade;
   const tail = Math.min(SPIN_TAIL * TAU, th + 0.0001), n = 36;
-  const at = (a) => [cx + f0 * Math.cos(a) * R * RX_K, cy - 8 + Math.sin(a) * R * RY_K];
+  const at = (a) => [cx + f0 * Math.cos(a) * R, cy - 8 + Math.sin(a) * R * FLAT];
   let p0 = null;
   for (let i = 0; i <= n; i++) {
     const a = th - tail * (1 - i / n), [x, y] = at(a), t = i / n;     // t: 0 the tail's end, 1 the blade
@@ -155,7 +154,7 @@ const spinGround = (ctx, br, tms) => {
   const N = 36, turn = sp.th * 0.25;
   for (let i = 0; i < N; i++) {
     const an = (i / N) * TAU + turn;
-    ctx.rect(sn(cx + Math.cos(an) * R * RX_K - 0.75), sn(cy + Math.sin(an) * R * RY_K - 0.5), 1.5, 1);
+    ctx.rect(sn(cx + Math.cos(an) * R - 0.75), sn(cy + Math.sin(an) * R * FLAT - 0.5), 1.5, 1);
   }
   ctx.fill();
   ctx.restore();
@@ -225,14 +224,14 @@ const levyFade = (lv, tms) => stepA(Math.min((tms - lv.t0) / (160 * lv.k), (lv.u
 const levyGround = (ctx, lv, tms) => {
   const A = levyFade(lv, tms);
   if (A <= 0) return;
-  const q = (tms - lv.t0) / (420 * lv.k), r = lv.r * RX_K * easeOut(q);
+  const q = (tms - lv.t0) / (420 * lv.k), r = lv.r * easeOut(q);
   ctx.save();
   ctx.globalAlpha *= A;
   if (q < 1) {
     ctx.save();
     ctx.globalAlpha *= stepA(1.3 - q, 3);
-    ringPx(ctx, lv.x, lv.y, r, r * RY_K / RX_K, 2, GOLD[2]);
-    ringPx(ctx, lv.x, lv.y, r - 2, (r - 2) * RY_K / RX_K, 1, GOLD[0]);
+    ringPx(ctx, lv.x, lv.y, r, r * 0.55, 2, GOLD[2]);
+    ringPx(ctx, lv.x, lv.y, r - 2, (r - 2) * 0.55, 1, GOLD[0]);
     ctx.restore();
   }
   ctx.globalAlpha *= 0.55;
@@ -241,7 +240,7 @@ const levyGround = (ctx, lv, tms) => {
   ctx.beginPath();
   for (let i = 0; i < n; i++) {
     const an = (i / n) * TAU + turn;
-    ctx.rect(sn(lv.x + Math.cos(an) * r - 1), sn(lv.y + Math.sin(an) * r * RY_K / RX_K - 0.5), 2, 1);
+    ctx.rect(sn(lv.x + Math.cos(an) * r - 1), sn(lv.y + Math.sin(an) * r * 0.55 - 0.5), 2, 1);
   }
   ctx.fill();
   ctx.restore();

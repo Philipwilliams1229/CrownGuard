@@ -11,7 +11,6 @@ import { RALLY_RANGE, LANE_OFF, PATH_HALF } from "../data/constants.js";
 import { WX, canSee } from "./weather.js";
 import { tuned } from "./band.js";
 
-import { gd, gd2, RX_K, RY_K } from "./ground.js";
 // Which stats the permanent skill trees are allowed to touch, and which way
 // is "better". `rate` is a reload time, so its multiplier goes DOWN to make a
 // tower faster; everything else goes up. A stat the tower doesn't have is
@@ -212,7 +211,7 @@ export const pickPrey = (g, t, st, aim = t.aim) => {
     let open = null, openScore = -Infinity;
     for (const e of g.enemies) {
       if (e.dead || e.flying || e.swimming || isRising(e, g.time * 1000)) continue;
-      if (gd(e.x - cx0, e.y - cy0) > st.range) continue;
+      if (Math.hypot(e.x - cx0, e.y - cy0) > st.range) continue;
       const score = mode === "last" ? -e.dist : mode === "strong" ? e.hp : mode === "weak" ? -e.hp : e.dist;
       if (score > openScore) { openScore = score; open = e; }
     }
@@ -226,7 +225,7 @@ export const pickPrey = (g, t, st, aim = t.aim) => {
   for (const e of g.enemies) {
     if (e.dead || e.flying || e.swimming || isRising(e, g.time * 1000)) continue;   // no blade reaches sky or water, or a body still rising
     if (!filter(e)) continue;                          // not on the contract
-    const d = gd(e.x - cx, e.y - cy);
+    const d = Math.hypot(e.x - cx, e.y - cy);
     if (d > st.range && !st.preyAnywhere) continue;
     const score = e.dist;                              // frontmost of the marked
     if (score > bestScore) { bestScore = score; best = e; }
@@ -253,7 +252,7 @@ export const isRising = (e, tms) => (e.riseAt !== undefined && tms - e.riseAt < 
 // How many foes a splash of radius r centred on `e` would also catch.
 const crowdAt = (g, e, r) => {
   let n = 0;
-  for (const o of g.enemies) if (!o.dead && gd(o.x - e.x, o.y - e.y) <= r) n++;
+  for (const o of g.enemies) if (!o.dead && Math.hypot(o.x - e.x, o.y - e.y) <= r) n++;
   return n;
 };
 
@@ -266,7 +265,7 @@ export const pickTarget = (g, t, st) => {
   const now = g.time * 1000;
   for (const e of g.enemies) {
     if (e.dead || isRising(e, now) || (st.groundOnly && e.flying && !(st.scorchHaunts && e.haunts) && !(st.dtype === "phys" && lowShield(e)) && !(WX.fliersLow && WX.groundHitsLow))) continue;
-    const d = gd(e.x - t.x, e.y - t.y);
+    const d = Math.hypot(e.x - t.x, e.y - t.y);
     if (d > st.range || d < min || !canSee(t, e)) continue;   // (canSee: fog and grave mist, weather.js)
     // shots already in the air will finish it: look past it, so a crowd
     // isn't met by six arrows into one goblin and none into the rest
@@ -355,7 +354,7 @@ export const syncUnits = (t, g) => {
 const defaultRally = (x, y) => {
   const r = nearestOnPath(x, y);
   if (!Number.isFinite(r.d)) return { x, y: y + 28 };
-  const gr = gd(r.x - x, r.y - y), reach = RALLY_RANGE * 0.96, k = gr > reach ? reach / gr : 1;   // (the rally reach is a ground oval: ground.js)
+  const reach = RALLY_RANGE * 0.96, k = r.d > reach ? reach / r.d : 1;
   return { x: x + (r.x - x) * k, y: y + (r.y - y) * k };
 };
 
