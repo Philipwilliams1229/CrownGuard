@@ -8,6 +8,7 @@ import { WX } from "../weather.js";
 import { sfx } from "../../audio/sfx.js";
 import * as CR from "../../render/rigs-crown.js";
 
+import { gd, gd2, RX_K, RY_K } from "../ground.js";
 // The crystal on her staff, from her feet (enemies.js stands the rig's feet at
 // u.y + 9), facing +x: rigs-crown.js measures it off the painted pose when it
 // can (stormStaffTip); until then read off her painted frames — the staff thrust out at the
@@ -30,7 +31,7 @@ const nearestTo = (g, x, y, reach, hit, tms) => {
   let best = null, bd = reach;
   for (const e of g.enemies) {
     if (!leapable(e, tms) || hit.has(e.id) || e.guard > 0) continue;
-    const d = Math.hypot(e.x - x, e.y - y);
+    const d = gd(e.x - x, e.y - y);
     if (d <= bd) { bd = d; best = e; }
   }
   return best;
@@ -90,7 +91,7 @@ export default {
       let mark = null, bd = a.pick;
       for (const e of g.enemies) {
         if (!leapable(e, tms)) continue;
-        const d = Math.hypot(e.x - x, e.y - y);
+        const d = gd(e.x - x, e.y - y);
         if (d <= bd) { bd = d; mark = e; }
       }
       if (!mark) return false;
@@ -139,7 +140,7 @@ export default {
       th.broke = tms;
       th.hits = [];                         // where to light a crack (the look)
       for (const e of g.enemies) {
-        if (!leapable(e, tms) || Math.hypot(e.x - th.x, e.y - th.y) > th.r) continue;
+        if (!leapable(e, tms) || gd(e.x - th.x, e.y - th.y) > th.r) continue;
         th.hits.push(chest(e));
         dealDamage(g, e, th.dmg * (e.flying ? th.air : 1), "magic", false, false, th.src);
         jolt(e, th.stun, tms);

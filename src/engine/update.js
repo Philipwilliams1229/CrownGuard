@@ -28,6 +28,7 @@ import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
 import { facing, musketFacing, planShot, bowFeet, wallFeet, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
 
+import { gd, gd2, RX_K, RY_K } from "./ground.js";
 // ---- the Falconry's stoops ------------------------------------------------------
 // A cast bird reaches its prey STOOP_HIT ms later (following it down) and is
 // back on the wheel by STOOP_LIFE; a Storm Falcon's ricochet leg strikes
@@ -99,7 +100,7 @@ const falconPick = (g, t, st, bird, birds, tms) => {
     // a FIRST strike only within the hall's circle (owner, 2026-11-09: marks
     // anywhere let the birds reach the whole board); the chase after it is
     // the bird's own prey (flyFalcons), which it follows anywhere
-    if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e)) continue;
+    if (gd(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e)) continue;
     let score = mode === "last" ? -e.dist : mode === "strong" ? e.hp : mode === "weak" ? -e.hp : e.dist;
     if (e.flying) score += 1e9;                                   // a falconer's bird takes the sky first
     if (birds.some((o) => o !== bird && o.preyId === e.id)) score -= 1e11;   // a sister's prey: only if nothing else
@@ -162,12 +163,12 @@ export const passPoint = (ax, ay, dir, ms) => {
 // the foremost foe on foot in the tower's reach, or the one she's after
 const groundPrey = (g, t, eg, st) => {
   let prey = eg.gTargetId ? g.enemies.find((e) => e.id === eg.gTargetId && !e.dead && !e.flying && !e.swimming) : null;
-  if (prey && Math.hypot(prey.x - t.x, prey.y - t.y) > st.range + 20) prey = null;
+  if (prey && gd(prey.x - t.x, prey.y - t.y) > st.range + 20) prey = null;
   if (!prey) {
     let bd = -1;
     for (const e of g.enemies) {
       if (e.dead || e.flying || e.swimming || e.dist <= bd) continue;
-      if (Math.hypot(e.x - t.x, e.y - t.y) > st.range) continue;
+      if (gd(e.x - t.x, e.y - t.y) > st.range) continue;
       bd = e.dist; prey = e;
     }
     eg.gTargetId = prey ? prey.id : null;
@@ -245,7 +246,7 @@ const gangOnEagle = (g, eg, tms, sdt) => {
     if (e.dead || !e.airAtk || e.airFight) continue;
     if (e.stunUntil > tms && !e.immStun) continue;
     const lx = e.x - e.airOx, ly = e.y - e.airOy;
-    if (Math.hypot(e.x - eg.x, e.y - ey) > e.airReach) continue;
+    if (gd(e.x - eg.x, e.y - ey) > e.airReach) continue;
     const fresh = tms - (e.airFightAt || -1e9) > 400;
     // it keeps the side of her it came in on
     if (fresh || !e.airSide) e.airSide = lx >= eg.x ? 1 : -1;
@@ -380,7 +381,7 @@ const runGhastHits = (g) => {
     let left = false;
     for (const t of unitHosts(g)) for (const u of t.units) {
       if (u.state === "dead" || h.done.has(u)) continue;
-      const d = Math.hypot(u.x - h.x, u.y - h.y);
+      const d = gd(u.x - h.x, u.y - h.y);
       if (d > h.r) continue;
       if (now < h.at + GHAST_FLY * (d / h.r)) { left = true; continue; }
       h.done.add(u);
@@ -406,7 +407,7 @@ const logBlast = (g, lg, bx, by) => {
   g.shake = Math.max(g.shake, 6);
   sfx.play("boom");
   for (const e of g.enemies) {
-    const dd = Math.hypot(e.x - bx, e.y - by);
+    const dd = gd(e.x - bx, e.y - by);
     if (e.dead || dd > lg.blast) continue;
     queueHit(g, blastDelay(dd, lg.blast, 420), e, (v) => dealDamage(g, v, lg.blastDmg, "phys", false, false, lg.src));
   }
@@ -587,7 +588,7 @@ const breathe = (g, t, sdt, tms) => {
   const hit = [];
   for (const e of g.enemies) {
     if (e.dead) continue;
-    const dx = e.x - t.x, dy = e.y - t.y, dd = Math.hypot(dx, dy);
+    const dx = e.x - t.x, dy = e.y - t.y, dd = gd(dx, dy);
     if (dd > st.range + (e.size || 14) * 0.4) continue;
     // inside the cone, with a little grace for a big body at the edge
     const along = dx * cosA + dy * sinA, across = Math.abs(-dx * sinA + dy * cosA);
@@ -691,7 +692,7 @@ export const unitHosts = (g) => {
 const splitBeams = (g, t, st, sdt, tms) => {
   const lances = (t.lances || []).filter((l) => {
     const e = g.enemies.find((en) => en.id === l.id && !en.dead);
-    return e && Math.hypot(e.x - t.x, e.y - t.y) <= st.range;
+    return e && gd(e.x - t.x, e.y - t.y) <= st.range;
   });
   const held = new Set(lances.map((l) => l.id));
   const calm = (e) => !!(e.neutral && !e.menacing);
@@ -699,7 +700,7 @@ const splitBeams = (g, t, st, sdt, tms) => {
     let best = null;
     for (const e of g.enemies) {
       if (e.dead || held.has(e.id)) continue;
-      if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e)) continue;
+      if (gd(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e)) continue;
       if (!best || calm(best) > calm(e) || (calm(best) === calm(e) && e.hp > best.hp)) best = e;
     }
     if (!best) break;
@@ -757,7 +758,7 @@ const freeRisen = (g, t, st, tms) => {
   let best = null;
   for (const e of g.enemies) {
     if (!(e.revived || e.conjured) || e.dead || e.blockedBy || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.net) continue;
-    if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && (!best || e.dist > best.dist)) best = e;
+    if (gd(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && (!best || e.dist > best.dist)) best = e;
   }
   return best;
 };
@@ -813,7 +814,7 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     u.healGlow = Math.max(0, (u.healGlow || 0) - sdt * 1000);
     for (const gr of g.grounds) {
       if (gr.kind !== "plague" || gr.until <= tms) continue;
-      if (Math.hypot(u.x - gr.x, u.y - gr.y) <= gr.r) u.hp -= gr.dps * sdt;
+      if (gd(u.x - gr.x, u.y - gr.y) <= gr.r) u.hp -= gr.dps * sdt;
     }
     if (u.hp <= 0) { killUnit(g, b, u); return; }
     if (u.downUntil > tms) { u.state = "rally"; return; }   // knocked flat by a ram (trample)
@@ -1180,7 +1181,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         // plague ground eats at any knight who stands his post in it
         for (const gr of g.grounds) {
           if (gr.kind !== "plague" || gr.until <= tms) continue;
-          if (Math.hypot(u.x - gr.x, u.y - gr.y) <= gr.r) u.hp -= gr.dps * sdt;
+          if (gd(u.x - gr.x, u.y - gr.y) <= gr.r) u.hp -= gr.dps * sdt;
         }
         if (u.hp <= 0) { killUnit(g, t, u); return; }
         // seized by a sea monster: he stands and hacks at it (serpent.js seaHold)
@@ -1190,7 +1191,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
 
         let target = u.targetId ? g.enemies.find((e) => e.id === u.targetId && !e.dead) : null;
         // tight leash: knights break off quickly once a foe leaves the rally circle
-        if (target && Math.hypot(target.x - t.rally.x, target.y - t.rally.y) > st.range + 12) { if (target.blockedBy === u.id) releaseEnemy(g, target); target = null; u.targetId = null; }
+        if (target && gd(target.x - t.rally.x, target.y - t.rally.y) > st.range + 12) { if (target.blockedBy === u.id) releaseEnemy(g, target); target = null; u.targetId = null; }
         if (!target && u.targetId) u.targetId = null;
         // A man who had no foe of his own and joined a comrade's fight (below)
         // leaves it the moment a free foe comes into reach: holding the road
@@ -1210,7 +1211,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
           if (!best) for (const e of g.enemies) {
             if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.net) continue;
             if (e.crush && u.flankOf === e.id && u.flankUntil > tms) continue;   // the ram that just trampled him: he takes its flank instead (below)
-            if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && e.dist > bestDist) { bestDist = e.dist; best = e; }
+            if (gd(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && e.dist > bestDist) { bestDist = e.dist; best = e; }
           }
           if (best) { best.blockedBy = u.id; u.targetId = best.id; u.state = "moving"; target = best; }
         }
@@ -1224,7 +1225,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
           let best = joined && !joined.dead && joined.blockedBy != null && !isRising(joined, tms) ? joined : null;
           if (!best) for (const e of g.enemies) {
             if (e.dead || e.blockedBy == null || e.blockedBy === u.id || e.crush || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming) continue;
-            if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && (!best || e.hp > best.hp)) best = e;
+            if (gd(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && (!best || e.hp > best.hp)) best = e;
           }
           if (best) { u.targetId = best.id; target = best; }
         }
@@ -1233,7 +1234,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         // RAM_RETRAMPLE_MS is up and he may step in its way again.
         if (!target && u.flankOf != null && u.flankUntil > tms) {
           const ram = g.enemies.find((e) => e.id === u.flankOf && !e.dead);
-          if (ram && Math.hypot(ram.x - t.rally.x, ram.y - t.rally.y) <= st.range + 12) {
+          if (ram && gd(ram.x - t.rally.x, ram.y - t.rally.y) <= st.range + 12) {
             const dx = ram.x - u.x, dy = ram.y - u.y, d = Math.hypot(dx, dy);
             u.face = dx >= 0 ? 1 : -1;
             if (d > 24) {
@@ -1404,7 +1405,7 @@ export function updateGame(g, dt) {
       if (e.dead) continue;
       const rr = r + (e.size || 14) * 0.4;
       const dx = e.x - c.x, dy = e.y - c.y;
-      if (dx * dx + dy * dy <= rr * rr) { t.formTime = (t.formTime || 0) + sdt; break; }
+      if (gd2(dx, dy) <= rr * rr) { t.formTime = (t.formTime || 0) + sdt; break; }
     }
   }
   if (!g.grounds) g.grounds = []; // lingering ground effects (lava pools)
@@ -1546,7 +1547,7 @@ export function updateGame(g, dt) {
           u.sweepCd -= sdt * 1000;
           if (u.sweepCd > 0) return;
           const f = u.face < 0 ? -1 : 1, R = st.sweep.r;
-          const any = g.enemies.some((e) => !e.dead && !e.flying && !e.swimming && !isRising(e, tms) && (e.x - u.x) * f >= -4 && Math.hypot((e.x - u.x) * f, (e.y - u.y) / 0.7) <= R);
+          const any = g.enemies.some((e) => !e.dead && !e.flying && !e.swimming && !isRising(e, tms) && (e.x - u.x) * f >= -4 && gd((e.x - u.x) * f, e.y - u.y) <= R);
           if (!any) { u.sweepCd = 0; return; }
           u.sweepCd = st.sweep.every;
           HERO_HOOKS.hale.halberdSweep(g, b, u, { ...st.sweep, k: 1 }, i, tms);
@@ -1567,7 +1568,7 @@ export function updateGame(g, dt) {
         while (v.landed < v.beats && v.t0 + v.lead + v.landed * v.gap + v.flight <= tms) {
           v.landed++;
           for (const e of g.enemies) {
-            if (e.dead || e.swimming || Math.hypot(e.x - v.x, e.y - v.y) > v.r) continue;
+            if (e.dead || e.swimming || gd(e.x - v.x, e.y - v.y) > v.r) continue;
             dealDamage(g, e, v.dmg, "phys", false, false, v.src);
             if (Math.random() < 0.5) g.effects.push({ type: "hit", x: e.x, y: e.y - 6, ttl: 200 });
           }
@@ -1715,7 +1716,7 @@ export function updateGame(g, dt) {
     for (const b of g.enemies) {
       if (b.dead || !b.bannerRange || b.silencedUntil > tms) continue;
       for (const e of g.enemies) {
-        if (e.dead || e.neutral || Math.hypot(e.x - b.x, e.y - b.y) > b.bannerRange) continue;
+        if (e.dead || e.neutral || gd(e.x - b.x, e.y - b.y) > b.bannerRange) continue;
         e.bannerSpeed = Math.max(e.bannerSpeed, b.bannerSpeedAmt);
         e.bannerArmor = Math.max(e.bannerArmor, b.bannerArmorAmt);
       }
@@ -1726,7 +1727,7 @@ export function updateGame(g, dt) {
       const st = getStats(t);
       for (const e of g.enemies) {
         if (e.dead) continue;
-        if (Math.hypot(e.x - t.x, e.y - t.y) <= st.range && !e.frostProof) {   // (cold-hardy Rime foes feel no chill: enemies.js frostProof)
+        if (gd(e.x - t.x, e.y - t.y) <= st.range && !e.frostProof) {   // (cold-hardy Rime foes feel no chill: enemies.js frostProof)
           e.auraSlow = Math.max(e.auraSlow, st.slow);
           e.auraCold = Math.max(e.auraCold, st.slow);   // the only FROST slow: drawn as the cold mist
           // Absolute Zero: the aura itself bites, dealing cold damage
@@ -1738,13 +1739,13 @@ export function updateGame(g, dt) {
         // it charges on its clock, then holds the charge until a foe is in the aura (owner,
         // 2026-11-18: a nova only when it has someone to freeze)
         t.novaCd = Math.max(0, (t.novaCd ?? st.novaEvery * 0.5) - sdt * 1000);
-        if (t.novaCd <= 0 && g.enemies.some((e) => !e.dead && !e.neutral && !e.submerged && Math.hypot(e.x - t.x, e.y - t.y) <= st.range)) {
+        if (t.novaCd <= 0 && g.enemies.some((e) => !e.dead && !e.neutral && !e.submerged && gd(e.x - t.x, e.y - t.y) <= st.range)) {
           t.novaCd = st.novaEvery;
           g.effects.push({ type: "frostnova", x: t.x, y: t.y, ttl: 800, life: 800, r: st.range });
           sfx.play("nova");
           for (const e of g.enemies) {
             if (e.dead) continue;
-            if (Math.hypot(e.x - t.x, e.y - t.y) > st.range) continue;
+            if (gd(e.x - t.x, e.y - t.y) > st.range) continue;
             dealDamage(g, e, st.nova, "magic", false, false, t.id);
             if (!e.dead && !e.frostProof) {   // (the blast lands; the freeze doesn't, on a cold-hardy foe)
               e.stunUntil = Math.max(e.stunUntil, tms + st.novaFreeze);
@@ -1759,7 +1760,7 @@ export function updateGame(g, dt) {
         for (const t2 of unitHosts(g)) {
           for (const u of t2.units) {
             if (u.state === "dead") continue;
-            if (Math.hypot(u.x - t.x, u.y - t.y) > st.range) continue;
+            if (gd(u.x - t.x, u.y - t.y) > st.range) continue;
             if (st.heal && u.hp < u.maxHp) { u.hp = Math.min(u.maxHp, u.hp + st.heal * sdt); u.healGlow = 250; }
             if (st.buff) u.atkBuff = Math.max(u.atkBuff, st.buff);
             // Guardian's Grace: grant a ward that swallows one blow, then reforms
@@ -1779,7 +1780,7 @@ export function updateGame(g, dt) {
       if (!st.shredAura) continue;
       for (const e of g.enemies) {
         if (e.dead) continue;
-        if (Math.hypot(e.x - t.x, e.y - t.y) <= st.auraRange) e.shredAura = Math.max(e.shredAura, st.shredAura);
+        if (gd(e.x - t.x, e.y - t.y) <= st.auraRange) e.shredAura = Math.max(e.shredAura, st.shredAura);
       }
     }
     // Kingsight: the court's eye rests on the mightiest foe alive, always
@@ -1822,7 +1823,7 @@ export function updateGame(g, dt) {
         if (h.kind !== "support" || !isBuilt(h, g)) continue;
         const hs = getStats(h);
         if (!hs.heal || eg.hp >= eg.maxHp) continue;
-        if (Math.hypot(h.x - eg.x, h.y - eg.y) > hs.range) continue;
+        if (gd(h.x - eg.x, h.y - eg.y) > hs.range) continue;
         eg.hp = Math.min(eg.maxHp, eg.hp + hs.heal * sdt);
         eg.healGlow = 220;
       }
@@ -1830,7 +1831,7 @@ export function updateGame(g, dt) {
         if (kt.kind !== "knight" || eg.hp >= eg.maxHp || !isBuilt(kt, g)) continue;
         const ks = getStats(kt);
         if (!ks.heal || !kt.rally) continue;
-        if (Math.hypot(kt.rally.x - eg.x, kt.rally.y - eg.y) > ks.range + 20) continue;
+        if (gd(kt.rally.x - eg.x, kt.rally.y - eg.y) > ks.range + 20) continue;
         eg.hp = Math.min(eg.maxHp, eg.hp + ks.heal * 0.5 * sdt);
         eg.healGlow = 220;
       }
@@ -1845,7 +1846,7 @@ export function updateGame(g, dt) {
         for (const e of g.enemies) {
           if (e.dead || !e.flying) continue;
           if (e.blockedBy && e.blockedBy !== eg.id) continue;
-          if (Math.hypot(e.x - t.x, e.y - t.y) > st.range + 40) continue;
+          if (gd(e.x - t.x, e.y - t.y) > st.range + 40) continue;
           if (!best || e.hp > best.hp) best = e;
         }
         if (best) { eg.targetId = best.id; target = best; }
@@ -1976,7 +1977,7 @@ export function updateGame(g, dt) {
       const caught = [];
       for (const e of g.enemies) {
         if (e.dead || (wantsFly ? !e.flying : e.flying)) continue;
-        const dd = Math.hypot(e.x - tr.x, e.y - tr.y);
+        const dd = gd(e.x - tr.x, e.y - tr.y);
         if (dd <= (st.splash || 34)) caught.push([dd, e]);
       }
       if (caught.length > SPLASH_CAP) { caught.sort((u, v) => u[0] - v[0]); caught.length = SPLASH_CAP; }
@@ -2041,7 +2042,7 @@ export function updateGame(g, dt) {
           sfx.play("chant");
           for (const e2 of g.enemies) {
             if (e2.dead || e2.hp >= e2.maxHp || e2.noHealUntil > tms) continue;
-            if (e.healPct && (e2.healPct || Math.hypot(e2.x - e.x, e2.y - e.y) > e.healRange)) continue;   // never a fellow healer (two chaplains held apart once out-mended a paladin for ever)
+            if (e.healPct && (e2.healPct || gd(e2.x - e.x, e2.y - e.y) > e.healRange)) continue;   // never a fellow healer (two chaplains held apart once out-mended a paladin for ever)
             const amt = e.healPct ? Math.min(e.healPct * e2.maxHp, e.healCap || Infinity) : e.healAmt;
             e2.hp = Math.min(e2.maxHp, e2.hp + amt);
             e2.healedFlash = tms + 450;
@@ -2066,7 +2067,7 @@ export function updateGame(g, dt) {
           g.effects.push({ type: "wardwave", x: e.x, y: e.y, ttl: e.wardFx === "aegis" ? 800 : 550, r: e.wardRange, kind: e.wardFx || "ward" });
           sfx.play("ward");
           for (const e2 of g.enemies) {
-            if (e2.dead || e2.neutral || (e2 === e && !e.wardSelf) || Math.hypot(e2.x - e.x, e2.y - e.y) > e.wardRange) continue;
+            if (e2.dead || e2.neutral || (e2 === e && !e.wardSelf) || gd(e2.x - e.x, e2.y - e.y) > e.wardRange) continue;
             const was = e2.guard || 0;
             // (a stepping warder lays one a cast on the others but tops HIMSELF
             // back up to full every cast: the Aegis Magister, owner 2026-11-08)
@@ -2168,7 +2169,7 @@ export function updateGame(g, dt) {
       if (!e.dead) {
         for (const gr of g.grounds) {
           if (gr.kind === "plague" || (gr.kind === "fire" && e.flying)) continue;
-          if (gr.until <= tms || Math.hypot(e.x - gr.x, e.y - gr.y) > gr.r) continue;
+          if (gr.until <= tms || gd(e.x - gr.x, e.y - gr.y) > gr.r) continue;
           if (gr.kind === "caltrops") { e.auraSlow = Math.max(e.auraSlow, gr.slowPct || 0.35); e.auraDrag = Math.max(e.auraDrag || 0, gr.slowPct || 0.35); continue; }
           dealDamage(g, e, gr.dps * (gr.kind === "lava" || gr.kind === "fire" ? WX.fire : 1) * sdt, "magic", false, true, gr.src);
         }
@@ -2325,7 +2326,7 @@ export function updateGame(g, dt) {
         let near = false;
         for (const t of unitHosts(g)) {
           if (t.kind === "assassin") continue;   // (nor does he hang back from one)
-          for (const u of t.units) if (u.state !== "dead" && Math.hypot(u.x - e.x, u.y - e.y) < e.standOff) { near = true; break; }
+          for (const u of t.units) if (u.state !== "dead" && gd(u.x - e.x, u.y - e.y) < e.standOff) { near = true; break; }
           if (near) break;
         }
         // a captain who follows his column (`followColumn`: the Aegis Magister)
@@ -2623,7 +2624,7 @@ export function updateGame(g, dt) {
           if (u.state === "dead") continue;
           for (const e of g.enemies) {
             if (e.dead) continue;
-            if (Math.hypot(e.x - u.x, e.y - u.y) <= 42) dealDamage(g, e, st.sear * sdt, "magic", false, true, t.id, true);
+            if (gd(e.x - u.x, e.y - u.y) <= 42) dealDamage(g, e, st.sear * sdt, "magic", false, true, t.id, true);
           }
         }
       }
@@ -2649,7 +2650,7 @@ export function updateGame(g, dt) {
         // spotted: the musketeer's last mark, out to the musket's reach, while
         // it is fresh (his last shot, and a little over his reload)
         const spotted = st.spot && t.spotId != null && tms < t.spotUntil
-          ? g.enemies.find((e) => e.id === t.spotId && !e.dead && !e.flying && Math.hypot(e.x - t.x, e.y - t.y) <= st.mRange) : null;
+          ? g.enemies.find((e) => e.id === t.spotId && !e.dead && !e.flying && gd(e.x - t.x, e.y - t.y) <= st.mRange) : null;
         if (spotted) near = spotted;
         else {
           // he throws by his own order (`powderCrew`, owner 2026-11-09): "Most"
@@ -2659,7 +2660,7 @@ export function updateGame(g, dt) {
           const mode = powderCrew(t)[0].aim || t.aim || "most";
           for (const e of g.enemies) {
             if (e.dead || e.flying) continue;
-            if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e)) continue;
+            if (gd(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e)) continue;
             let score;
             if (mode === "most") {
               let crowd = 0;
@@ -2698,12 +2699,12 @@ export function updateGame(g, dt) {
         let far = null, farScore = -Infinity, farCracked = false;
         for (const e of g.enemies) {
           if (e.dead) continue;
-          if (Math.hypot(e.x - t.x, e.y - t.y) > st.mRange || !canSee(t, e)) continue;
+          if (gd(e.x - t.x, e.y - t.y) > st.mRange || !canSee(t, e)) continue;
           const mode = powderCrew(t)[1].aim || t.aim || "first";   // (his own order, or the hall's)
           let score;
           if (mode === "most") {   // the thickest knot of foes in his reach
             score = 0;
-            for (const o of g.enemies) if (!o.dead && Math.hypot(o.x - e.x, o.y - e.y) < 40) score++;
+            for (const o of g.enemies) if (!o.dead && gd(o.x - e.x, o.y - e.y) < 40) score++;
             score = score * 1e6 + e.dist;
           } else score = mode === "last" ? -e.dist : mode === "strong" ? e.hp : mode === "weak" ? -e.hp : e.dist;
           // the Bombard Yard's musketeer shoots into the cracks first
@@ -2822,7 +2823,7 @@ export function updateGame(g, dt) {
         // the gunner turns his musket to the mark between shots (u.aimDeg, eased; his boat keeps it to +-40)
         const sar = u._ar || (u._ar = {}), SW = planShot(null, tms, skiffFeet(u, g.time), u.face, "skiff", skiffShotFrom(u, g.time), 0, [mark.x, mark.y - 6]);
         u.aimDeg = quantAim(Math.max(-40, Math.min(40, easeAim(sar, "a", Math.max(-40, Math.min(40, SW.deg)), sdt))));
-        if (Math.hypot(mark.x - u.x, mark.y - u.y) > st.range || u.atkCd > 0) return;
+        if (gd(mark.x - u.x, mark.y - u.y) > st.range || u.atkCd > 0) return;
         if (rt._spans.length && underBridge(u.x, u.y)) return;   // no shooting from under the deck
         // the musket goes off from the bow (the Fireships' hot shot bursts in
         // flame at the mark); the ball is quick enough to land at once
@@ -2836,14 +2837,14 @@ export function updateGame(g, dt) {
         if (st.splash) {
           for (const e2 of g.enemies) {
             if (e2.dead || e2 === mark || e2.flying) continue;
-            if (Math.hypot(e2.x - mark.x, e2.y - mark.y) > st.splash) continue;
+            if (gd(e2.x - mark.x, e2.y - mark.y) > st.splash) continue;
             dealDamage(g, e2, st.dmg * 0.55, "phys", false, false, t.id);
           }
         }
         // (the burst stays on the ground; a flier takes it only as the mark)
         for (const e2 of g.enemies) {
           if (e2.dead || (e2.flying && e2 !== mark)) continue;
-          const dd = Math.hypot(e2.x - mark.x, e2.y - mark.y);
+          const dd = gd(e2.x - mark.x, e2.y - mark.y);
           if (dd > (st.splash || 1)) continue;
           if (st.burn) { e2.burnUntil = tms + st.burnDur; e2.burnDps = st.burn; e2.burnSrc = t.id; }
           if (st.stun && Math.random() < st.stun) e2.stunUntil = tms + st.stunDur;
@@ -2879,7 +2880,7 @@ export function updateGame(g, dt) {
         u.swing = Math.max(0, u.swing - sdt * 1000);
         for (const gr of g.grounds) {
           if (gr.kind !== "plague" || gr.until <= tms) continue;
-          if (Math.hypot(u.x - gr.x, u.y - gr.y) <= gr.r) u.hp -= gr.dps * sdt;
+          if (gd(u.x - gr.x, u.y - gr.y) <= gr.r) u.hp -= gr.dps * sdt;
         }
         if (u.hp <= 0) { killUnit(g, t, u); return; }
 
@@ -2887,7 +2888,7 @@ export function updateGame(g, dt) {
         // a blade takes a mark only within the tent's reach, but once on it he
         // hunts it out to COVER_CHASE times that reach (owner, 2026-11-09)
         // before he lets it go and comes home
-        if (target && !st.preyAnywhere && Math.hypot(target.x - t.x, target.y - t.y) > st.range * COVER_CHASE) { target = null; u.targetId = null; }
+        if (target && !st.preyAnywhere && gd(target.x - t.x, target.y - t.y) > st.range * COVER_CHASE) { target = null; u.targetId = null; }
         // and an ORDER outranks whatever the blade happens to be doing: the
         // moment a named foe walks into reach, the current throat is forgotten.
         // Each blade may hold his own order (`u.aim`; null = the hall's), as a
@@ -2969,13 +2970,13 @@ export function updateGame(g, dt) {
         if (st.split > 1) { splitBeams(g, t, st, sdt, tms); continue; }
         t.lances = null;
         let tgt = t.beamId != null ? g.enemies.find((e) => e.id === t.beamId && !e.dead) : null;
-        if (tgt && Math.hypot(tgt.x - t.x, tgt.y - t.y) > st.range) tgt = null;
+        if (tgt && gd(tgt.x - t.x, tgt.y - t.y) > st.range) tgt = null;
         if (!tgt) {
           let best = null;
           for (const e of g.enemies) {
             if (e.dead) continue;
             // (a neutral sea monster only when it holds one of ours, or nothing else is there)
-            if (Math.hypot(e.x - t.x, e.y - t.y) <= st.range && canSee(t, e) && (!best || !!(best.neutral && !best.menacing) > !!(e.neutral && !e.menacing) || (!!(best.neutral && !best.menacing) === !!(e.neutral && !e.menacing) && e.hp > best.hp))) best = e;
+            if (gd(e.x - t.x, e.y - t.y) <= st.range && canSee(t, e) && (!best || !!(best.neutral && !best.menacing) > !!(e.neutral && !e.menacing) || (!!(best.neutral && !best.menacing) === !!(e.neutral && !e.menacing) && e.hp > best.hp))) best = e;
           }
           tgt = best;
           t.beamId = best ? best.id : null;
@@ -2994,14 +2995,14 @@ export function updateGame(g, dt) {
           if (atMax && st.beamSplash) {
             for (const e of g.enemies) {
               if (e.dead || e === tgt) continue;
-              if (Math.hypot(e.x - tgt.x, e.y - tgt.y) <= st.beamSplash) dealDamage(g, e, st.dps * 0.5 * sdt, "magic", false, true, t.id);
+              if (gd(e.x - tgt.x, e.y - tgt.y) <= st.beamSplash) dealDamage(g, e, st.dps * 0.5 * sdt, "magic", false, true, t.id);
             }
           }
           if (st.beams > 1) {
             let second = null;
             for (const e of g.enemies) {
               if (e.dead || e === tgt) continue;
-              if (Math.hypot(e.x - t.x, e.y - t.y) <= st.range && (!second || e.hp > second.hp)) second = e;
+              if (gd(e.x - t.x, e.y - t.y) <= st.range && (!second || e.hp > second.hp)) second = e;
             }
             if (second) {
               dealDamage(g, second, st.dps * Math.max(1, t.ramp * 0.5) * sdt, "magic", false, true, t.id);
@@ -3129,7 +3130,7 @@ export function updateGame(g, dt) {
           for (const e of g.enemies) {
             // the rings lick up at a wraith, which drifts low over the road
             if (e.dead || (e.flying && !(st.scorchHaunts && e.haunts))) continue;
-            if (Math.hypot(e.x - t.x, e.y - t.y) > st.range) continue;
+            if (gd(e.x - t.x, e.y - t.y) > st.range) continue;
             dealDamage(g, e, st.dmg, st.dtype, false, false, t.id);
             if (!e.dead && st.burn) {
               e.burnUntil = tms + st.burnDur;
@@ -3149,12 +3150,13 @@ export function updateGame(g, dt) {
             const d = (e.x - t.x) ** 2 + (e.y - t.y) ** 2;
             if (d < nd) { nd = d; near = e; }
           }
-          t.spinOff = near ? Math.atan2(near.y - (t.y - 8), near.x - t.x) : (t.spinOff || 0) + 0.37;
+          t.spinOff = near ? Math.atan2((near.y - (t.y - 8)) / RY_K, (near.x - t.x) / RX_K) : (t.spinOff || 0) + 0.37;   // (a bearing on the ground oval: ground.js)
           for (let i = 0; i < n; i++) {
-            const ang = (i / n) * Math.PI * 2 + t.spinOff;
+            const ga = (i / n) * Math.PI * 2 + t.spinOff;   // round the ground: the spikes land on the reach's oval
+            const ox = Math.cos(ga) * st.range * RX_K, oy = Math.sin(ga) * st.range * RY_K, ang = Math.atan2(oy, ox);
             g.projectiles.push({
               id: nextId(), x: t.x, y: t.y - 8, sx: t.x, sy: t.y - 8, targetId: null,   // (sx / sy: render only, fx.js SPIKE_CLEAR)
-              tx: t.x + Math.cos(ang) * st.range, ty: t.y - 8 + Math.sin(ang) * st.range,
+              tx: t.x + ox, ty: t.y - 8 + oy,
               speed: 360, delay: 0, dmg: st.dmg, dtype: st.dtype, pierce: false, splash: 0,
               burn: 0, burnDur: 0, slow: st.slow || 0, slowDur: st.slowDur || 0,
               kind: "spike", src: t.id, hitsLeft: st.spikePierce || 1, hitIds: [], angle: ang, ground: true,
@@ -3171,7 +3173,7 @@ export function updateGame(g, dt) {
           for (const e of g.enemies) {
             if (hits.length >= st.shots) break;
             if (e.dead || hits.includes(e)) continue;
-            if (Math.hypot(e.x - t.x, e.y - t.y) <= st.range) hits.push(e);
+            if (gd(e.x - t.x, e.y - t.y) <= st.range) hits.push(e);
           }
         }
         // The birds are cast: the one on her glove first (it leaves her hand
@@ -3341,7 +3343,7 @@ export function updateGame(g, dt) {
       if (t.kind === "archer") {
         if (!t.bowAim) continue;
         let mk = t.trackId ? g.enemies.find((e) => e.id === t.trackId && !e.dead) : null;
-        if (mk && (Math.hypot(mk.x - t.x, mk.y - t.y) > st.range || t.cd < 500)) mk = null;
+        if (mk && (gd(mk.x - t.x, mk.y - t.y) > st.range || t.cd < 500)) mk = null;
         if (!mk) { mk = pickTarget(g, t, st); t.trackId = mk ? mk.id : null; }
         if (!mk) continue;
         t.lastAim = Math.atan2(mk.y - t.y, mk.x - t.x);
@@ -3352,8 +3354,8 @@ export function updateGame(g, dt) {
         });
       } else if (t.mAim != null) {
         let mk = t.trackId ? g.enemies.find((e) => e.id === t.trackId && !e.dead) : null;
-        if (mk && Math.hypot(mk.x - t.x, mk.y - t.y) > st.mRange) mk = null;
-        if (!mk) for (const e of g.enemies) if (!e.dead && Math.hypot(e.x - t.x, e.y - t.y) <= st.mRange && (!mk || e.dist > mk.dist)) mk = e;
+        if (mk && gd(mk.x - t.x, mk.y - t.y) > st.mRange) mk = null;
+        if (!mk) for (const e of g.enemies) if (!e.dead && gd(e.x - t.x, e.y - t.y) <= st.mRange && (!mk || e.dist > mk.dist)) mk = e;
         t.trackId = mk ? mk.id : null;
         if (!mk) continue;
         t.mAim = Math.atan2(mk.y - t.y, mk.x - t.x);
@@ -3425,7 +3427,7 @@ export function updateGame(g, dt) {
           const hit = [];
           for (const e of g.enemies) {
             if (e.dead || (p.ground && e.flying && !(p.dtype === "phys" && lowShield(e)))) continue;
-            const dd = Math.hypot(e.x - p.tx, e.y - p.ty);
+            const dd = gd(e.x - p.tx, e.y - p.ty);
             if (dd <= p.splash) hit.push([dd, e]);
           }
           if (hit.length > cap) { hit.sort((u, v) => u[0] - v[0]); hit.length = cap; }

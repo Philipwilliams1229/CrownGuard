@@ -27,6 +27,7 @@ import { bandArrowFrom, planShot, bandFeet } from "./muzzles.js";
 import { queueLanding } from "./rime.js";
 import { heroHook, HERO_HOOKS } from "./heroes/index.js";
 
+import { gd, gd2, RX_K, RY_K } from "./ground.js";
 // The hall a tap lands on: the nearest anchor within 30 (halls stand closer now)
 export const towerNear = (g, x, y) => {
   let best = null, bd = 30;
@@ -199,7 +200,7 @@ export const startWave = (g) => {
       const lo = (Math.floor(Math.random() * 3) - 1) * LANE_OFF, na = angleAt(d) + Math.PI / 2;
       const [rx, ry] = posAt(d);
       const px = rx + Math.cos(na) * lo, py = ry + Math.sin(na) * lo;
-      if (Math.hypot(px - t.x, py - t.y) > st.range) continue;
+      if (gd(px - t.x, py - t.y) > st.range) continue;
       if (g.traps.some((tr) => Math.hypot(tr.x - px, tr.y - py) < 8)) continue;
       const floats = !!(st.balloon && ((t.layIdx = (t.layIdx || 0) + 1) % st.balloon === 0));
       g.traps.push({ x: px, y: py, a: angleAt(d), byTower: t.id, branch: t.branch, rank4: t.rank4,
@@ -514,7 +515,7 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
     if (!SANDBOX && g.towerXp) {
       const worth = xpForKill(e.bounty);
       if (src) addTowerXp(g, src.kind, HARM_XP.has(src.kind) ? Math.max(0, worth - (e.harmXp || 0)) : worth);
-      if (src?.kind !== "support" && g.towers.some((tw) => tw.kind === "support" && Math.hypot(tw.x - e.x, tw.y - e.y) <= (getStats(tw).range || 0))) addTowerXp(g, "support", worth * ASSIST_SHARE);
+      if (src?.kind !== "support" && g.towers.some((tw) => tw.kind === "support" && gd(tw.x - e.x, tw.y - e.y) <= (getStats(tw).range || 0))) addTowerXp(g, "support", worth * ASSIST_SHARE);
       // the King's Band learns from the kills of the halls it plays for (the Warden's share)
       if (src?.tune && src.kind !== "band") addTowerXp(g, "band", worth * ASSIST_SHARE);
     }
@@ -523,7 +524,7 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
     {
       const hb = g.bands?.find((b) => b.kind === "hero");
       const hu = hb?.units[0];
-      if (hb && (src === hb || (hu && hu.state !== "dead" && Math.hypot(hu.x - e.x, hu.y - e.y) < KILL_NEAR))) hb.xp = (hb.xp || 0) + killXp(e, src === hb);
+      if (hb && (src === hb || (hu && hu.state !== "dead" && gd(hu.x - e.x, hu.y - e.y) < KILL_NEAR))) hb.xp = (hb.xp || 0) + killXp(e, src === hb);
     }
     e.dead = true;
     // a necromancer's risen fall with him (owner, 2026-11-17): back to bones,
@@ -547,7 +548,7 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
     for (const tw of g.towers) {
       if (tw.kind !== "goldworks" || tw.branch !== "b") continue;
       const stB = getStats(tw);
-      if (stB.bountyAura && Math.hypot(tw.x - e.x, tw.y - e.y) <= stB.auraRange) {
+      if (stB.bountyAura && gd(tw.x - e.x, tw.y - e.y) <= stB.auraRange) {
         pay = Math.max(pay, e.bounty * (1 + stB.bountyAura));
       }
     }
@@ -785,7 +786,7 @@ export const heroAbilityState = (b, a) => {
 export const heartseekerMark = (g, x, y, pick) => {
   let best = null;
   for (const e of g.enemies) {
-    if (e.dead || Math.hypot(e.x - x, e.y - y) > pick) continue;
+    if (e.dead || gd(e.x - x, e.y - y) > pick) continue;
     if (!best || e.maxHp > best.maxHp || (e.maxHp === best.maxHp && e.hp > best.hp)) best = e;
   }
   return best;
@@ -806,7 +807,7 @@ export const fireHeroAbility = (g, id, x, y) => {
   if (went === true) { /* fired: the cooldown below */ }
   else if (id === "slam") {
     for (const e of g.enemies) {
-      if (e.dead || e.flying || e.swimming || Math.hypot(e.x - u.x, e.y - u.y) > a.r) continue;
+      if (e.dead || e.flying || e.swimming || gd(e.x - u.x, e.y - u.y) > a.r) continue;
       dealDamage(g, e, a.dmg, "phys", false, false, b.id);
       if (!e.dead && !e.immStun) e.stunUntil = Math.max(e.stunUntil || 0, tms + a.stun);
     }
@@ -821,7 +822,7 @@ export const fireHeroAbility = (g, id, x, y) => {
   } else if (id === "charge") {
     // he rides at the spot, as far as his reach allows; the engine carries
     // him there (update.js) and he holds it as his new post
-    const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, a.reach / d);
+    const dx = x - u.x, dy = y - u.y, d = gd(dx, dy) || 1, k = Math.min(1, a.reach / d);
     const { x: tx, y: ty } = onRoad(u.x + dx * k, u.y + dy * k);   // and lands on the road
     releaseEnemy(g, g.enemies.find((e) => e.blockedBy === u.id));
     u.targetId = null;

@@ -12,6 +12,7 @@ import { getStats } from "./towers.js";
 import { fights } from "./build.js";
 import { soloOf, rolling } from "./band.js";
 
+import { gd, gd2, RX_K, RY_K } from "./ground.js";
 export function layBands(g, sdt, tms) {
   let any = false;
   for (const t of g.towers) { t.tune = null; if (t.kind === "band") any = true; }
@@ -31,11 +32,11 @@ export function layBands(g, sdt, tms) {
     if (st.horn && live) {
       const h = st.horn;
       b.hornCd = (b.hornCd ?? h.every * 0.5) - sdt * 1000;
-      if (b.hornCd <= 0 && g.enemies.some((e) => !e.dead && !e.neutral && Math.hypot(e.x - b.x, e.y - b.y) <= h.r)) {
+      if (b.hornCd <= 0 && g.enemies.some((e) => !e.dead && !e.neutral && gd(e.x - b.x, e.y - b.y) <= h.r)) {
         b.hornCd = h.every; b.hornAt = tms;
         g.effects.push({ type: "toll", x: b.x, y: b.y - 10, ttl: 700, r: h.r });
         for (const e of g.enemies) {
-          if (e.dead || e.neutral || Math.hypot(e.x - b.x, e.y - b.y) > h.r) continue;
+          if (e.dead || e.neutral || gd(e.x - b.x, e.y - b.y) > h.r) continue;
           e.markAmp = Math.max(e.markUntil > tms ? e.markAmp || 0 : 0, h.amp);
           e.markUntil = Math.max(e.markUntil || 0, tms + h.ampMs);
           if (!e.boss) { const was = e.slowUntil > tms ? e.slowPct || 0 : 0; e.slowPct = Math.max(was, h.slow); e.slowUntil = Math.max(e.slowUntil || 0, tms + h.slowMs); }
@@ -48,7 +49,7 @@ export function layBands(g, sdt, tms) {
     const voice = b.branch === "b" ? "horn" : "drum";
     for (const o of g.towers) {
       if (o.kind === "band") continue;
-      if (ids ? !ids.includes(o.id) : Math.hypot(o.x - b.x, o.y - b.y) > st.range) continue;
+      if (ids ? !ids.includes(o.id) : gd(o.x - b.x, o.y - b.y) > st.range) continue;
       const tu = o.tune || (o.tune = { tempo: 0, reach: 0, might: 0, swell: 0, voice, by: [] });
       tu.tempo = Math.max(tu.tempo, tempo);
       tu.reach = Math.max(tu.reach, st.reach || 0);
@@ -67,7 +68,7 @@ export function bandSoldiers(g, hosts) {
     const st = getStats(b);
     if (!st.buff) continue;
     for (const t of hosts) for (const u of t.units) {
-      if (u.state === "dead" || Math.hypot(u.x - b.x, u.y - b.y) > st.range) continue;
+      if (u.state === "dead" || gd(u.x - b.x, u.y - b.y) > st.range) continue;
       u.atkBuff = Math.max(u.atkBuff || 0, st.buff);
     }
   }

@@ -65,6 +65,7 @@ import { FACTION } from "../data/factions.js";
 import { seaTick, seaRest, seaToolsRef } from "./serpent.js";
 import { sfx } from "../audio/sfx.js";
 
+import { gd, gd2, RX_K, RY_K } from "./ground.js";
 export const SAIL_MS = 6500;      // putting out to beaching; ~5 s of it on the board
 export const LAND_AT = 0.45;      // the ship puts out this far through the wave's road queue
 const LAND_MIN = 4000;            // ...but never in the first few seconds of a wave
@@ -206,7 +207,7 @@ const castShrouds = (g, sdt, tms) => {
     let best = null, bd = e.freezeRange;
     for (const t of g.towers) {
       if (!shroudable(t, g)) continue;
-      const d = Math.hypot(t.x - e.x, t.y - e.y);
+      const d = gd(t.x - e.x, t.y - e.y);
       if (d <= bd) { bd = d; best = t; }
     }
     if (!best) continue;              // nothing in reach: the spell waits, ready
@@ -264,7 +265,7 @@ const roster = (g, sdt, tms) => {
       e.stompCd = (e.stompCd ?? st.every * 0.5) - ms;
       if (e.stompCd <= 0 && !(e.stunUntil > tms && !e.immStun) && e.riseAt === undefined) {
         const hit = [];
-        for (const h of seaHosts(g)) for (const u of h.units) if (u.state !== "dead" && !u.leaving && Math.hypot(u.x - e.x, u.y - e.y) <= st.r) hit.push([h, u]);
+        for (const h of seaHosts(g)) for (const u of h.units) if (u.state !== "dead" && !u.leaving && gd(u.x - e.x, u.y - e.y) <= st.r) hit.push([h, u]);
         if (hit.length) {
           e.stompCd = st.every;
           e.atkAnim = 420;

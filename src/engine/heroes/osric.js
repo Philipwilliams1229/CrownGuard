@@ -25,6 +25,7 @@ import { isRising } from "../towers.js";
 import { isBuilt } from "../build.js";
 import { sfx } from "../../audio/sfx.js";
 
+import { gd, gd2, RX_K, RY_K } from "../ground.js";
 export const isUndead = (e) => !!(e.revived || e.haunts || ENEMIES[e.type]?.faction === "hollow");
 
 // Everyone who fights for the crown on foot: a Knight Hall's or the Covert's
@@ -64,10 +65,10 @@ export default {
     const k = Math.max(1, g.speed || 1);
     if (id === "sanctuary") {
       const r = a.r, ux = u.x, uy = u.y + 4;
-      soldiers(g, (s) => { if (Math.hypot(s.x - ux, s.y - uy) <= r && mendUnit(s, a.heal)) glint(g, s, tms, 900 * k); });
+      soldiers(g, (s) => { if (gd(s.x - ux, s.y - uy) <= r && mendUnit(s, a.heal)) glint(g, s, tms, 900 * k); });
       for (const e of g.enemies) {
         if (e.dead || e.swimming || isRising(e, tms)) continue;
-        if (Math.hypot(e.x - ux, e.y - uy) > r) continue;
+        if (gd(e.x - ux, e.y - uy) > r) continue;
         if (isUndead(e)) {
           dealDamage(g, e, a.dmg, "magic", false, false, b.id, true);
           if (!e.dead && !e.immStun) e.stunUntil = Math.max(e.stunUntil || 0, tms + a.stun);
@@ -89,7 +90,7 @@ export default {
     if (id === "consecrate") {
       if (!g.consecrated) g.consecrated = [];
       // one blessing at a time per spot: a new one over an old one replaces it
-      g.consecrated = g.consecrated.filter((c) => Math.hypot(c.x - x, c.y - y) > c.r * 0.5);
+      g.consecrated = g.consecrated.filter((c) => gd(c.x - x, c.y - y) > c.r * 0.5);
       g.consecrated.push({ x, y, r: a.r, dmg: a.dmg, mend: a.mend, slow: a.slow || 0, t0: tms, until: tms + a.dur, src: b.id, ping: tms });
       u.osricCast = { t0: tms, until: tms + 420 * k };
       sfx.play("ward");
@@ -105,7 +106,7 @@ export default {
     if (b.mendCd > 0) return false;
     b.mendCd += st.mendEvery;
     if (b.mendCd < 0) b.mendCd = st.mendEvery;
-    soldiers(g, (s) => { if (Math.hypot(s.x - u.x, s.y - u.y) <= st.mendRange && mendUnit(s, st.mend)) glint(g, s, tms); });
+    soldiers(g, (s) => { if (gd(s.x - u.x, s.y - u.y) <= st.mendRange && mendUnit(s, st.mend)) glint(g, s, tms); });
     return false;
   },
 
@@ -126,7 +127,7 @@ export default {
         if (e.dead || e.swimming || isRising(e, tms)) continue;
         const und = isUndead(e);
         if (e.flying && !e.haunts) continue;           // the living sky is out of reach of the ground
-        if (Math.hypot(e.x - c.x, e.y - c.y) > c.r) continue;
+        if (gd(e.x - c.x, e.y - c.y) > c.r) continue;
         // a burn on the ground: `tick`, so a standing shield pip shrugs it off
         dealDamage(g, e, c.dmg * (und ? 1 : 0.5) * sdt, "magic", false, true, c.src, true);
         // and the hallowed earth drags at the dead, so they linger in it
@@ -136,7 +137,7 @@ export default {
       // once a second the blessing mends whoever stands on it (and glints)
       if (tms - c.ping >= 1000) {
         c.ping += 1000;
-        soldiers(g, (s) => { if (Math.hypot(s.x - c.x, s.y - c.y) <= c.r && mendUnit(s, c.mend)) glint(g, s, tms); });
+        soldiers(g, (s) => { if (gd(s.x - c.x, s.y - c.y) <= c.r && mendUnit(s, c.mend)) glint(g, s, tms); });
       }
     }
     g.consecrated = g.consecrated.filter((c) => tms < c.until);

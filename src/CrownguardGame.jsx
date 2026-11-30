@@ -5,6 +5,7 @@
 
 import { useRef, useEffect, useState, useCallback } from "react";
 import { W, H, MY, RES, CASTLE_HP, RALLY_RANGE, ASSASSIN_RALLY_RANGE } from "./data/constants.js";
+import { gd } from "./engine/ground.js";
 import { REALMS, REALM, selectRealm } from "./data/maps.js";
 import { noteCrash, heartbeat, quietBeat } from "./native/crashlog.js";
 import { bakeStats } from "./render/pix/bake.js";
@@ -886,7 +887,7 @@ export default function Crownguard() {
       return;
     }
     const dx = x - t.x, dy = y - t.y;
-    const d = Math.hypot(dx, dy);
+    const d = gd(dx, dy);   // the rally reach is a ground oval (engine/ground.js)
     const reach = t.kind === "assassin" ? ASSASSIN_RALLY_RANGE : RALLY_RANGE;
     const k = d > reach ? reach / d : 1;
     // the flag goes on the road, as the hero does (owner, 2026-11-20): the

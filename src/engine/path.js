@@ -7,6 +7,7 @@
 
 import { W, WALL_W, tileX, tileY, LANE_OFF } from "../data/constants.js";
 
+import { gd, gd2, RX_K, RY_K } from "./ground.js";
 // how far off the centre line a hero may post: the outer lanes
 const ROAD_POST = LANE_OFF;
 
@@ -126,14 +127,14 @@ export function onRoad(x, y) {
 // hall at (cx, cy). Null when no stretch of road lies in reach.
 export function onRoadNear(x, y, cx, cy, reach) {
   const p = onRoad(x, y);
-  if (Math.hypot(p.x - cx, p.y - cy) <= reach) return p;
+  if (gd(p.x - cx, p.y - cy) <= reach) return p;
   let best = null, bd = Infinity;
   for (let d = 0; d <= TOTAL_LEN; d += 3) {
     const [mx, my] = posAt(d);
-    if (Math.hypot(mx - cx, my - cy) > reach + ROAD_POST) continue;
+    if (gd(mx - cx, my - cy) > reach + ROAD_POST) continue;
     for (let lane = -ROAD_POST; lane <= ROAD_POST; lane += 3) {
       const [qx, qy] = lanePos(d, lane);
-      if (Math.hypot(qx - cx, qy - cy) > reach) continue;
+      if (gd(qx - cx, qy - cy) > reach) continue;
       const dd = Math.hypot(qx - x, qy - y);
       if (dd < bd) { bd = dd; best = { x: qx, y: qy }; }
     }
