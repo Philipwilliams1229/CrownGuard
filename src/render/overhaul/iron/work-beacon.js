@@ -14,7 +14,8 @@ import { mkp, I, F_FRONT, F_TOP, tufts } from "./work-kit.js";
 const { V, rng } = K;
 export const BEACON_K = 2.3;
 // where the flame's root sits on the logs, in art units above the foot (h + this): places.js stamps it there
-export const beaconFlameRoot = (h) => h + 8;
+export const beaconFlameRoot = (h) => h + 8.5;   // where the two leaning logs meet
+export const BEACON_FLAME = 24;   // the flame's size on the pit (was 30 over the old cage): its foot leaves the logs' ends showing
 const STONE = mat("#8a8a92", { contrast: 1.1 }), STONE_L = mat("#a8a8b0", { contrast: 1 }), BAND = mat("#3c3c46", { contrast: 0.8 });
 const LOG = mat("#5a3c26", { contrast: 1.1 }), LOG_END = mat("#b08a5a", { contrast: 0.9 });
 const EMBER = flat("#ff8a2a", { emis: true }), EMBER_H = flat("#ffd25a", { emis: true }), ASH = flat("#3a3036");
@@ -32,18 +33,19 @@ export const beaconTower = (h = 38, o = {}) => mkp(BEACON_K, 60, h + 30, (px) =>
   px.part().poly([[x0, T - 2], [x1, T - 2], [x1 + sk, T - 2 - d], [x0 + sk, T - 2 - d]], V.woodL, 3.05, { n: F_TOP });
   for (let x = x0 + 3.5; x < x1; x += 3.5) px.toneLine(x, T - 2, x + sk, T - 2 - d, -1);
   for (let x = x0 + 2; x < x1; x += 5) px.dot(x, T + 0.5, V.woodD, 3.02);
-  // the fire pit on the deck's middle: a low ring of stones bound by an iron band, ash in it
+  // the fire pit on the deck's middle: a low ring of dressed stones bound by an iron band, ash in it
   const cx = 0, cy = T - 2 - d / 2;   // on the tower's axis, so the flame (stamped at the anchor's x) stays on it when the bake is mirrored
-  px.part().ellipse(cx, cy, 6.5, 2.2, STONE, 3.2, { round: 0.8 });
-  px.part().ellipse(cx, cy - 0.3, 5, 1.4, ASH, 3.25);
-  px.part().rect(cx - 6.5, cy - 0.2, 13, 1.6, STONE, 3.3, { n: F_FRONT });   // the ring's front wall
-  px.part().line(cx - 6.4, cy + 0.7, cx + 6.4, cy + 0.7, BAND, 3.35);
-  for (const dx of [-4.5, -1.5, 1.5, 4.5]) px.dot(cx + dx, cy - 0.2, STONE_L, 3.36);
-  // the logs, stacked crosswise in the pit: two leaning in from the sides, one across the front, their cut ends lit
-  px.part().capsule(cx - 5.5, cy - 0.5, 0.9, cx + 1.5, cy - 4.5, 0.8, LOG, 3.4, { limb: false });
-  px.part().capsule(cx + 5.5, cy - 0.6, 0.9, cx - 1.5, cy - 4.8, 0.8, LOG, 3.45, { limb: false });
-  px.part().capsule(cx - 4.5, cy - 1.8, 0.9, cx + 4.5, cy - 1.6, 0.9, LOG, 3.5, { limb: false });
-  px.dot(cx - 5, cy - 1.8, LOG_END, 3.55); px.dot(cx + 5, cy - 1.6, LOG_END, 3.55);
-  for (const [dx, dy, c] of [[-2.5, -1.2, EMBER], [0, -2.6, EMBER_H], [2.5, -1.1, EMBER], [1, -0.9, EMBER]]) px.dot(cx + dx, cy + dy, c, 3.6, { cast: 0 });
+  px.part().ellipse(cx, cy - 0.4, 8, 2.6, STONE, 3.2, { round: 0.8 });
+  px.part().ellipse(cx, cy - 0.7, 6.4, 1.7, ASH, 3.25);
+  px.part().rect(cx - 8, cy - 0.4, 16, 2.4, STONE, 3.3, { n: F_FRONT });   // the ring's front wall
+  for (let x = cx - 8 + 2.6; x < cx + 8; x += 2.7) px.toneLine(x, cy - 0.2, x, cy + 1.8, -1);   // its stones
+  px.part().line(cx - 7.9, cy + 1, cx + 7.9, cy + 1, BAND, 3.35);
+  // the logs, stacked crosswise: two leaning in from the rim to meet over the middle, one laid across the front,
+  // their cut ends lit, embers between them; the flame stands on where they meet
+  px.part().capsule(cx - 7.2, cy - 0.8, 1.3, cx + 1.2, cy - 5.6, 1.1, LOG, 3.4, { limb: false });
+  px.part().capsule(cx + 7.2, cy - 0.9, 1.3, cx - 1.2, cy - 5.8, 1.1, LOG, 3.45, { limb: false });
+  px.part().capsule(cx - 6, cy - 1.9, 1.25, cx + 6, cy - 1.7, 1.25, LOG, 3.5, { limb: false });
+  for (const [x, y] of [[cx - 7.2, cy - 0.8], [cx + 7.2, cy - 0.9], [cx - 6.3, cy - 1.9], [cx + 6.3, cy - 1.7]]) px.dot(x, y, LOG_END, 3.55);
+  for (const [dx, dy, c] of [[-3.5, -1.0, EMBER], [0, -3.2, EMBER_H], [3.2, -1.0, EMBER], [1.2, -0.8, EMBER], [-1.5, -3.6, EMBER]]) px.dot(cx + dx, cy + dy, c, 3.6, { cast: 0 });
   tufts(px, -13, 13, 0.5, R, 1, 4, { every: 3 });
 }, 4);

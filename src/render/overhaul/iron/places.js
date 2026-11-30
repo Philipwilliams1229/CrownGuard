@@ -31,7 +31,7 @@ import { addLight } from "../../pix/pixrigs.js";
 import { releaseDeep } from "../../release.js";
 import * as Q from "./places-kit.js";
 import { LAYOUTS } from "../../../data/iron-places-layout.js";
-import { beaconTower, beaconFlameRoot, BEACON_K } from "./work-beacon.js";   // the beacon's platform and fire pit (builder O)
+import { beaconTower, beaconFlameRoot, BEACON_K, BEACON_FLAME } from "./work-beacon.js";   // the beacon's platform and fire pit (builder O)
 
 const { I } = Q;
 const TAU = Math.PI * 2;
@@ -44,7 +44,7 @@ export const placeBlocks = (id) => { const L = layoutOf(id); return L ? L.places
 
 // ---- what each kind is made of: items = standing pieces (key, offset from the anchor, make(T)); flames = fires ----
 const FLAME_BEACON = { dy: -beaconFlameRoot(38) * BEACON_K / 2,   // the flame's root on the pit's logs
-  size: 30, smoke: { h: 56, wind: 1.3, k: 1.8, dark: 0 }, seed: 9 };
+  size: 24, smoke: { h: 56, wind: 1.3, k: 1.8, dark: 0 }, seed: 9 };
 const it = (key, dx, dy, make, o = {}) => ({ key, dx, dy, make, ...o });
 const CS = [I.can, I.canB, I.can, I.canB, I.can];
 const tentAt = (i, dx, dy) => it(`tent${i}`, dx, dy, (T) => Q.tent(i % 2 ? 22 : 25, 19 + (i % 3), { seed: 5 + i, c1: CS[i], c2: I.ox, patches: i % 3 === 0 ? 2 : 0, t: T + i, sideC: CS[i] === I.can ? I.canD : I.canB }), { anim: true });
@@ -58,7 +58,7 @@ const KIND = {
         it("tower", 0, 0, () => beaconTower(38, { seed: 9 })),
         it("rockW", -44, 12, () => K.rockMass(64, "granite", 6), { round: true }), it("rockE", 46, 14, () => K.rockMass(54, "granite", 7), { round: true }),
         ...(v === "beaconS" ? [] : [it("wood", 38, 6, () => K.woodpile(2))])],
-      flames: [{ ...fl(0, FLAME_BEACON.dy, 30, 9, FLAME_BEACON.smoke, 36), beacon: true }] };
+      flames: [{ ...fl(0, FLAME_BEACON.dy, BEACON_FLAME, 9, FLAME_BEACON.smoke, 36), beacon: true }] };
   },
   camp: (v) => {
     const full = v === "camp", o = full ? [214, 246] : [120, 246], P = (x, y) => [x - o[0], y - o[1]];
