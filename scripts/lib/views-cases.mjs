@@ -18,7 +18,7 @@ export const listTypes = () => {
   const on = new Set(JSON.parse("[" + src.match(/VIEWS_ON = new Set\(\[([^\]]*)\]\)/)[1] + "]"));
   const types = [];
   for (const line of src.split("\n")) {
-    const m = line.match(/^\s+(\w+): \{ fig: mk\("(\w+)", (\w+)\)/);
+    const m = line.match(/^\s+(\w+): \{ fig: mk\("(\w+)", ([\w.]+)\)/);
     if (!m || !on.has(m[2])) continue;
     const v = line.match(/variant: "([^"]*)"/);
     types.push({ type: m[1], name: m[2], variant: v ? v[1] : "" });
@@ -29,8 +29,14 @@ export const listTypes = () => {
 export const BEAST = new Set(["wolf", "boarMount", "cavalierMount", "loosehorse", "rimewolf", "gryphonMount", "rimejarl", "mammoth"]);
 export const RIDER = new Set(["boarrider", "cavalier", "errantRider", "wolfrider", "rimerider", "rimejarl", "gryphon"]);
 
+// a figure drawn inside another's file (the Barrow Wight is fig-wraith.js's WIGHT export)
+export const SIDE_OF = { wight: ["wraith", "WIGHT"] };
+export const loadSide = async (name) => {
+  const a = SIDE_OF[name];
+  return a ? (await import(`${PIX}/fig-${a[0]}.js`))[a[1]] : await import(`${PIX}/fig-${name}.js`);
+};
 export const loadFig = async (name) => ({
-  side: await import(`${PIX}/fig-${name}.js`),
+  side: await loadSide(name),
   views: await import(`${PIX}/fig-${name}-views.js`),
 });
 

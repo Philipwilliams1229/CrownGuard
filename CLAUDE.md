@@ -316,6 +316,21 @@ lead has checked it. **Owner feedback page:** private Artifact "Crownguard Front
 a note box per figure. Notes land in its db collection `feedback` (`db_list`); answer by setting
 `reply` (and `done: true`) on the note with `db_write`. Rebuild: `node scripts/build-views-preview.mjs`,
 then republish `scratchpad/views-preview/` with publish_files (slug + base_version).
+**The big ones and the fliers have views too** (2026-11-29, owner: "dragon, gryphon, and siege ram need their
+front and back angles as well", then "all the enemies that are missing"; brief `art/briefs/views-big.md`, Sonnet
+artists): dragon, ram, bat, ice drake, wraith and Barrow Wight are in `VIEWS_ON`. FLIERS now take views too
+(enemies.js: a `def.fly` type with `PIX[skin].views` goes through `vertSheet` with its heading; checked live in Free
+Play, each switched front / back on up / down stretches). The wight's side is `fig-wraith.js`'s `WIGHT` export:
+`SIDE_OF` in scripts/lib/views-cases.mjs and views-render.mjs maps it. The gryphon's views
+(`fig-gryphon-views.js`) are drawn but OFF: the owner wants its wings redone with more feathers, side view too, and
+the knight's legs to stop flopping with the wingbeat (session "Gryphon wing redesign concepts", brief
+`art/briefs/gryphon-wings.md`); redo the views on the picked wings, then add "gryphon". Sea serpent: no views (it
+swims mostly under water). **The Siege Ram is a MAGIC machine now** (owner: "I always figured the siege ram was
+some kind of magic powered machine ... the guys inside look silly"): no crew; the Aegis Magister's pale-blue ward
+crystal in an iron cage on the ridge drives it (`glow` pose: pulses with the roll, flares on the wind-back), a
+dithered blue underglow and pool under the shed, glowing hubs and rune bands on the log, a blue flash at the head on
+`hit`; `draw` returns the crystal's light. Weak: the wheels' rune rings and the skirt's blue rim did not show (emissive
+dots over the wheel's wood came out dark), the BACK crystal is drawn over the nearer pennant pole. Pending the owner's look.
 **Back views use their own depth stack** (Fable's diagnosis, same day, after the owner kept seeing
 arms "folded behind the back"): in BACK higher z is BEHIND him, so held things go at the bottom,
 arms just above the torso, back gear above them (art/briefs/views-artist.md, "The BACK stack").

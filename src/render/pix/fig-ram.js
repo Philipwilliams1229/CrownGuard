@@ -10,6 +10,7 @@
 // walk (its roll: 8 frames, the wheels turning as the crew's legs plant and push), attack (the
 // ram swung back on its slings, the whole shed settling back, then driven forward with a lurch
 // and a puff of dust; `hit` is the head landing).
+// MAGIC (owner, 2026-11-29: "I always figured the siege ram was some kind of magic powered machine ... the guys inside look silly"): no crew. The Iron Kingdom's ward magic drives it: a pale-blue crystal in an iron cage on the ridge (the Aegis Magister's pip, scaled up) pulses with the roll, a dithered blue underglow lies on the road under the shed, the wheel hubs carry rune rings, the log's bands rune lines, the ram's eyes burn blue-white; `attack` flares the crystal on the wind-back and bursts arcane sparks at the head.
 // No skeleton: the machine poses itself (the biped bones are unused).
 import { mat, flat } from "./pix.js";
 import { HUMAN, sampleKeys, ik } from "./rig.js";
@@ -18,6 +19,7 @@ const OAK = mat("#6a4a2e"), OAKL = mat("#8a6238"), HIDE = mat("#7a2a2c", { contr
 const IRON = mat("#6c7280", { contrast: 1.25 }), IRONK = mat("#3c4048", { contrast: 1.1 }), CAST = mat("#4a4e5a", { contrast: 1.3 }), BRASS = mat("#c8a040", { contrast: 1.2 });
 const GREY = mat("#8e94a2", { contrast: 1.2 }), ROPE = mat("#a88858"), HOSE = mat("#521a1e", { floor: 1 }), BOOT = mat("#3a2a20", { floor: 1 });
 const UNDER0 = flat("#1c1624"), UNDER1 = flat("#241c2c"), UNDER2 = flat("#2e2438"), UNDER3 = flat("#3a2e40"), UNDER = UNDER0, EYEB = flat("#e8b84a", { emis: true }), DUST = flat("#cdb894", { line: "#a89674" }), DUST2 = flat("#b09c7c", { line: "#8a7a5c" });
+const HOT = flat("#f2f8ff", { emis: true, line: "#9ab6d8" }), GLOW = flat("#bcd6f2", { emis: true, line: "#4a6a98" }), WARD = flat("#7aa8e0", { emis: true, line: "#2f4f7c" }), WARD2 = flat("#a8ccf4", { emis: true, line: "#3f5f8c" }), CORE = flat("#e4f2ff", { emis: true });
 const SMEAR = flat("#fff3d2", { emis: true, line: "#c8ccd8" });
 
 // SCALE PASS (2026-11-17): the old ram stood ~100 x 66 board px; at 0.5 board px an art px this
@@ -60,24 +62,53 @@ const wheel = (px, x, y, roll, z, dim) => {
     px.capsule(x, y, 1.1, x + Math.cos(a) * (WR - 1.8), y + Math.sin(a) * (WR - 1.8), 0.85, OAKL, z + 0.02, { bias: dim ? -1 : 0, cast: 0 });
   }
   px.ellipse(x, y, 1.9, 1.9, IRON, z + 0.04, { bias: dim ? -1 : 0, cast: 0 });
-  px.dot(x - 0.4, y - 0.4, dim ? IRON : BRASS, z + 0.05, { fix: dim ? 2 : 3 });
+  px.ellipse(x, y, 1.15, 1.15, dim ? WARD : WARD2, z + 0.05, { noLine: true });
   for (let i = 0; i < 6; i++) { const a = roll + TAU / 12 + (i * TAU) / 6; px.dot(x + Math.cos(a) * 1.5, y + Math.sin(a) * 1.5, IRONK, z + 0.06, { fix: 0, noLine: true }); }   // hub bolts
+  if (!dim) {
+    for (let i = 0; i < 6; i++) { const a = roll + (i * TAU) / 6 + 0.3; px.raw.dot((x + Math.cos(a) * 3.3) * K, (y + Math.sin(a) * 3.3) * K, WARD2, z + 0.5, { noLine: true }); }   // the rune ring
+    for (let i = -3; i <= 3; i++) { const a = Math.PI / 2 + i * 0.12; px.raw.dot((x + Math.cos(a) * (WR - 0.4)) * K, (y + Math.sin(a) * (WR - 0.4)) * K, Math.abs(i) < 2 ? GLOW : WARD2, z + 0.5, { noLine: true }); }   // the rim catching the road's light
+  }
   for (let i = 0; i < 14; i++) { const a = roll * 0.9 + 0.2 + (i * TAU) / 14; px.dot(x + Math.cos(a) * (WR - 0.7), y + Math.sin(a) * (WR - 0.7), IRON, z + 0.03, { fix: dim ? 2 : 4, noLine: true }); }
 };
 
-// one of the crew's two legs, bent to the push: the hip under the wall, the foot on the ground
-const crewLeg = (px, hx, foot, z, bias) => {
-  const hip = [hx, -12.4], lg = ik(hip[0], hip[1], foot[0], foot[1] - 1.2, 6.8, 6.4, -1);
+// the ward-light on the road under the shed: dithered pixels that come and go with the engine's glow
+const hsh = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0) % 100 / 100;
+const underglow = (px, g, x0, x1) => {
+  // lit from below: a dithered ramp from the road up into the dark (the bottom third clearly blue), and a pool on the road
+  const gg = cl(g, 0, 1.6), a0 = Math.round(x0 * K), a1 = Math.round(x1 * K), mid = (a0 + a1) / 2, rx = (a1 - a0) / 2;
+  for (let ax = a0; ax < a1; ax++) {
+    const edge = 1 - Math.pow(Math.abs(ax - mid) / rx, 3) * 0.5;
+    for (let ay = -1; ay >= -24; ay--) {
+      const u = (-ay - 1) / 23, w = Math.pow(1 - u, 1.5) * edge * (0.45 + 0.55 * gg), tier = u < 0.1 ? GLOW : u < 0.4 ? WARD2 : WARD;
+      const h = hsh(ax, ay);
+      if (h < w * 1.15 && (((ax + ay) & 1) === 0 || h < w * 0.45)) px.raw.dot(ax, ay, tier, 0.45, { noLine: true });
+    }
+    for (let ay = 0; ay <= 4; ay++) {      // the pool on the road
+      const q = Math.pow((ax - mid) / (rx * 1.04), 2) + Math.pow((ay - 1.6) / 3.1, 2);
+      if (q < 1 && hsh(ax, ay + 40) < (1 - q) * 1.5 * (0.4 + 0.6 * gg) && (((ax + ay) & 1) === 0 || q < 0.3)) px.raw.dot(ax, ay, q < 0.35 ? WARD2 : WARD, 0.3, { noLine: true });
+    }
+  }
+};
+// the engine's heart: the Magister's pip in an iron cage, set into the ridge, scaled up
+const crystal = (px, cx, ty, g, z) => {
+  const s = 1.2, cy = ty - 4.4, pts = [[-2.6, -3], [2.6, -3], [2.6, 0.4], [0, 3.6], [-2.6, 0.4]].map(([a, b]) => [cx + a * s, cy + b * s]);
   px.part();
-  px.limb([hip, lg.mid, lg.end], [2.8, 2.25, 1.8], HOSE, z, { bias, floor: 1 });
-  px.line(lg.mid[0] - 1.6, lg.mid[1] + 3, lg.mid[0] + 1.8, lg.mid[1] + 3.2, BRASS, z + 0.02, { bias, fix: 2 });   // a garter
-  px.capsule(lg.end[0] - 0.4, lg.end[1] + 0.4, 2, lg.end[0] + 3.4, foot[1] - 0.8, 1.5, BOOT, z + 0.03, { bias, floor: 1 });
+  px.rect(cx - 4, ty - 1.6, 8, 2, BRASS, z, { fix: 3 });                                  // seated on the ridge end
+  px.line(cx - 3.6, ty - 1.4, cx - 4.9, cy, IRON, z + 0.01, { fix: 2 }); px.line(cx - 4.9, cy, cx - 2.9, cy - 4.4, IRON, z + 0.01, { fix: 2 });
+  px.line(cx + 3.6, ty - 1.4, cx + 4.9, cy, IRON, z + 0.01, { fix: 2 }); px.line(cx + 4.9, cy, cx + 2.9, cy - 4.4, IRON, z + 0.01, { fix: 2 });
+  px.part();
+  px.poly(pts, g > 1.0 ? GLOW : g > 0.6 ? WARD2 : WARD, z + 0.02, {});
+  px.poly([[-1.1, -1.4], [1.1, -1.4], [1.1, 0.4], [0, 1.8], [-1.1, 0.4]].map(([a, b]) => [cx + a * s + 0.3, cy + b * s]), g > 1.25 ? HOT : CORE, z + 0.03);
+  px.part();
+  px.ellipse(cx, cy - 5.4, 2, 1.1, BRASS, z + 0.04, { cast: 1 });                          // the cap
+  for (let i = 0; i < Math.round(g * 5); i++) { const a = i * 2.4 + g * 3, r = 7.5 + (i % 3); px.dot(cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9, i % 2 ? WARD2 : WARD, z + 0.05, { noLine: true }); }   // motes drawn in
+  return [cx, cy];
 };
 
 export const draw = (px0, F, o = {}) => {
   const px = big(px0);
   const { sk, lag1, lag2 } = F, p = sk.p, p1 = lag1.p, p2 = lag2.p;
-  const bob = p.bob ?? 0, sw = p.sw ?? 0, roll = p.roll ?? 0, by = Math.round(bob * 2) / 2;
+  const g = p.glow ?? 0.5, bob = p.bob ?? 0, sw = p.sw ?? 0, roll = p.roll ?? 0, by = Math.round(bob * 2) / 2;
   const tail = cl((p1.sw ?? 0) * 0.5 + (p2.sw ?? 0) * 0.5, -9, 9);       // what hangs on the shed lags it a beat
 
   // the dark under the shed
@@ -98,17 +129,7 @@ export const draw = (px0, F, o = {}) => {
   // the far wheels, a tone down, set a little ahead and up
   for (const x of WX) wheel(px, x + 2.4, WY - 1.2, roll, 1, true);
 
-  // the crew: three men, their legs planted and pushing (far leg a tone down)
-  for (const [x, c] of [[-26, p.c ?? 0], [-4, (p.c ?? 0) + 0.34], [14, (p.c ?? 0) + 0.67]]) {
-    for (const [side, bias, z] of [[0, 0, 3], [0.5, -1, 2]]) {
-      const q = (((c + side) % 1) + 1) % 1, st = p.step ?? 1;
-      const planted = q < 0.5, u = planted ? q / 0.5 : (q - 0.5) / 0.5;
-      const off = (planted ? 5 * (1 - 2 * u) : -5 + 10 * (u * u * (3 - 2 * u))) * st;
-      const fx = x - 3.4 + off + (p.shove ?? 0) * 0.3 - (p.set ?? 0) * 0.4;
-      const fy = planted ? 0 : -2.6 * Math.sin(Math.PI * u) * Math.min(1, st * 4);
-      crewLeg(px, x + side * 1.6, [fx + side * 2, fy], z, bias);
-    }
-  }
+  underglow(px, g, BX1 + 2, FX1 - 1);
 
   // ---- the shed and ram ride the bob
   const Y = by, X = Math.round(sw * 0.3);
@@ -128,13 +149,14 @@ export const draw = (px0, F, o = {}) => {
   px.capsule(X0, ry, 3.9, XE, ry, 3.9, OAK, 4, { cast: 1 });
   px.toneLine(X0, ry - 2.2, XE, ry - 2.2, 1, log);
   for (let x = XE - 3; x > X0 + 2; x -= 5) { px.part(); px.rect(x, ry - 4, 1.6, 8, IRON, 4.1, { fix: 2 }); px.dot(x + 0.4, ry - 3, STEEL, 4.12, { fix: 4, noLine: true }); }
+  { let n = 0; for (let x = XE - 3; x > X0 + 2 && n < 3; x -= 5, n++) { px.line(x + 0.8, ry - 3, x + 0.8, ry + 3, WARD, 4.15, { noLine: true }); px.dot(x + 0.8, ry - 0.6 + (n % 2), WARD2, 4.16, { noLine: true }); } }   // rune lines on the bands
   // the cast head: a long ram's face ending in a battered striking brow
   const hx = XE - 1.5;
   px.part(); const head = px._pid;
   px.poly([[hx, ry - 5.4], [hx + 5, ry - 6], [hx + 10, ry - 5], [hx + 14.6, ry - 2.6], [hx + 17, ry + 0.4], [hx + 17.6, ry + 3.2], [hx + 14.6, ry + 4.8], [hx + 9, ry + 5.4], [hx + 2, ry + 5.8], [hx - 1.4, ry + 5.2]], CAST, 4.4, { round: 0.7, cast: 1 });
   px.poly([[hx + 12, ry - 4], [hx + 17.6, ry + 0.2], [hx + 17.6, ry + 4.4], [hx + 14.6, ry + 2.4]], IRON, 4.5, { fix: 3 });   // the battered face
   px.line(hx + 8, ry - 4.2, hx + 12, ry - 4.2, IRONK, 4.52, { fix: 0, noLine: true });                                       // the brow
-  px.rect(hx + 8.4, ry - 3, 2.4, 2, EYEB, 4.6, { noLine: true }); px.dot(hx + 10.4, ry - 3, IRONK, 4.62, { noLine: true });   // a brass eye
+  px.rect(hx + 8.4, ry - 3, 2.4, 2, HOT, 4.6, { noLine: true }); px.dot(hx + 10.4, ry - 3, IRONK, 4.62, { noLine: true });   // a brass eye
   px.dot(hx + 15.8, ry + 1.6, IRONK, 4.6, { noLine: true });                                                                  // a nostril
   px.line(hx + 10, ry + 4.4, hx + 16, ry + 3.8, IRONK, 4.55, { fix: 0, noLine: true });
   // the curled horn round the ear, its point hooking forward under the jaw
@@ -200,8 +222,10 @@ export const draw = (px0, F, o = {}) => {
   px.toneLine(BX1 + X, EAVE + 1.4 + Y, FX1 + X, EAVE + 1.4 + Y, -1, sk2);
   for (let x = BX1 + 5; x < FX1 - 2; x += 8.4) px.dot(x + X, EAVE + 0.8 + Y, BRASS, 6.62, { fix: 3, noLine: true });
 
+  for (let x = FX1 + 0.6; x > BX1 + 1; x -= 8.4) { const rxp = (x - 0.2 + X) * K, ryp = (EAVE + 4.6 + Y + (Math.round(x) % 3) * 0.5) * K; px.raw.dot(rxp, ryp, WARD2, 6.64, { noLine: true }); px.raw.dot(rxp + 1, ryp, WARD, 6.64, { noLine: true }); px.raw.dot(rxp, ryp - 1, WARD, 6.64, { noLine: true }); }   // the rim-light on the dags
+  const ce = crystal(px, -12 + X, TOP + Y, g, 6.55);
   // the pennant at the back, the tower on oxblood, streaming a beat late
-  const fl = (p.flag ?? 0), pol = [BX0 + 8 + X, TOP + Y];
+  const fl = (p.flag ?? 0), pol = [BX0 + 3 + X, TOP + Y];
   px.part();
   px.capsule(pol[0], pol[1], 0.9, pol[0], pol[1] - 15, 0.8, OAK, 6.6, { cast: 1 });
   px.dot(pol[0], pol[1] - 16, BRASS, 6.62, { fix: 3 });
@@ -213,7 +237,9 @@ export const draw = (px0, F, o = {}) => {
 
   // the near wheels, turning, in front of it all
   for (const x of WX) wheel(px, x, WY, roll, 8, false);
-  return { head: [(hx + 17.6) * K, (ry + 1.4) * K], rx };
+  const hd = [(hx + 17.6) * K, (ry + 1.4) * K], lights = [{ x: ce[0] * K, y: ce[1] * K, r: 26 + 26 * cl(g, 0, 1.3), col: "#9ab6d8", k: 0.22 + 0.22 * cl(g, 0, 1.5) }];
+  if ((p.flash ?? 0) > 0.4) lights.push({ x: hd[0], y: hd[1], r: 40, col: "#bcd6f2", k: 0.5 * p.flash });
+  return { head: hd, rx, ce: [ce[0] * K, ce[1] * K], light: lights[0], lights };
 };
 
 // the dust kicked up under the wheels as the shed lurches, and a white flash where the head lands
@@ -225,17 +251,22 @@ export const fx = (px, F, info, clip) => {
     for (let a = 0; a < 40; a++) { const t = (a / 40) * TAU, w = (a * 7) % 3; if (w === 0) continue; px.dot(cx + Math.cos(t) * (rx - 0.2 + (w === 2 ? 1 : 0)), cy + Math.sin(t) * (ry - 0.2 + (w === 2 ? 1 : 0)), m, z + 0.01, { noLine: true }); }
   };
   if (clip === "attack" && (p.puff ?? 0) > 0.05) {
-    const u = p.puff;
-    for (const [dx, dy, r, m] of [[2, 0, 3 + u * 2, DUST], [-3, -3, 2.4 + u * 2.4, DUST2], [5, -5, 1.6 + u * 2, DUST2]]) e(info.head[0] + (dx + (1 - u) * 3) * K, info.head[1] + (2 + dy - (1 - u) * 5) * K, r * K, r * 0.8 * K, m, 20, { noLine: true });
+    const u = p.puff, [hx0, hy0] = info.head;
+    e(hx0 + (3 + (1 - u) * 3) * K, hy0 + (4 - (1 - u) * 5) * K, (2 + u * 2) * K, (1.6 + u * 1.6) * K, DUST2, 20, { noLine: true });   // a little dust
+    for (let i = 0; i < 9; i++) {      // pale-blue sparks thrown off the brow
+      const a = -2.3 + i * 0.55, r = (3 + (1 - u) * 11 + (i % 3) * 2) * K;
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1]]) px.raw.dot(hx0 + Math.cos(a) * r * 0.9 + dx, hy0 + Math.sin(a) * r * 0.7 + dy, i % 2 ? WARD2 : CORE, 20.2, { noLine: true });
+    }
   }
   if (clip === "attack" && (p.flash ?? 0) > 0.5) {
     const [x, y] = info.head;
-    pl([[x + 1, y - 1], [x + 6, y - 7], [x + 3, y], [x + 8, y + 1], [x + 3, y + 2], [x + 5, y + 7], [x + 1, y + 2]].map(([a, b]) => [x + (a - x) * K, y + (b - y) * K]), SMEAR, 20.1, { noLine: true });
+    pl([[x + 1, y - 1], [x + 6, y - 7], [x + 3, y], [x + 8, y + 1], [x + 3, y + 2], [x + 5, y + 7], [x + 1, y + 2]].map(([a, b]) => [x + (a - x) * K, y + (b - y) * K]), HOT, 20.1, { noLine: true });
+    for (let i = 0; i < 22; i++) { const a = (i * TAU) / 22; px.dot(x + Math.cos(a) * 9 * K * 0.8, y + Math.sin(a) * 6 * K * 0.8, WARD2, 20.15, { noLine: true }); }   // the arcane ring
   }
 };
 
 // ---- poses ------------------------------------------------------------------------------------
-const REST = { bob: 0, sw: 0, roll: 0, c: 0, step: 1, flag: 0, nod: 0, shove: 0, set: 0, puff: 0, flash: 0 };
+const REST = { glow: 0.5, bob: 0, sw: 0, roll: 0, c: 0, step: 1, flag: 0, nod: 0, shove: 0, set: 0, puff: 0, flash: 0 };
 const AREST = { ...REST, step: 0 };
 export const CLIPS = {
   // halted: the crew shifting their weight (the legs barely move), the ram nodding in its slings, the pennant stirring
@@ -243,13 +274,13 @@ export const CLIPS = {
     n: 8, ms: 1800, loop: true, lag: 0.1,
     pose: (ph) => {
       const s = Math.sin(ph * TAU), s2 = Math.sin(ph * TAU - 1);
-      return { ...REST, c: 0.1 + 0.06 * s, step: 0.1, bob: 0.4 * (0.5 + 0.5 * s2) * 0, sw: 0.6 * s2, nod: 0.5 * s, flag: s2 };
+      return { ...REST, glow: 0.4 + 0.15 * s, c: 0.1 + 0.06 * s, step: 0.1, bob: 0.4 * (0.5 + 0.5 * s2) * 0, sw: 0.6 * s2, nod: 0.5 * s, flag: s2 };
     },
   },
   // the roll: 8 frames, each wheel turning as the road passes; the shed rises at each push, the ram sways in its slings
   walk: {
     n: 8, ms: 640, loop: true, lag: 0.09,
-    pose: (ph) => ({ ...REST, roll: ph * 4.7, c: ph, step: 1, bob: -0.9 * (0.5 - 0.5 * Math.cos(ph * TAU * 2)), sw: 1.2 * Math.sin(ph * TAU * 2 - 0.4),
+    pose: (ph) => ({ ...REST, glow: 0.45 + 0.4 * (0.5 + 0.5 * Math.cos(ph * TAU * 2)), roll: ph * 4.7, c: ph, step: 1, bob: -0.9 * (0.5 - 0.5 * Math.cos(ph * TAU * 2)), sw: 1.2 * Math.sin(ph * TAU * 2 - 0.4),
       nod: 0.35 * Math.sin(ph * TAU * 2), flag: Math.sin(ph * TAU * 2 - 0.8) }),
   },
   // the ram hauled back on its slings (the crew set their heels), then driven home with the shed's lurch
@@ -257,12 +288,12 @@ export const CLIPS = {
     n: 12, ms: 1100, loop: false, lag: 0.07, hit: 0.5,
     pose: (ph) => sampleKeys([
       { t: 0, p: AREST },
-      { t: 0.3, e: "io", p: { ...REST, step: 0, sw: -7, set: 1.6, bob: 0.6, nod: -0.8, flag: -0.6, shove: -2 } },
-      { t: 0.42, e: "io", p: { ...REST, step: 0, sw: -8.2, set: 2, bob: 0.9, nod: -1, flag: -0.8, shove: -2.6 } },
+      { t: 0.3, e: "io", p: { ...REST, glow: 0.95, step: 0, sw: -7, set: 1.6, bob: 0.6, nod: -0.8, flag: -0.6, shove: -2 } },
+      { t: 0.42, e: "io", p: { ...REST, glow: 1.6, step: 0, sw: -8.2, set: 2, bob: 0.9, nod: -1, flag: -0.8, shove: -2.6 } },
       // the drive: the whole shed lurches forward on the ram, the head lands and the dust jumps
-      { t: 0.5, e: "in3", p: { ...REST, step: 0, sw: 9.4, set: -1, bob: -1.2, nod: 0.4, flag: 1.2, shove: 3.6, puff: 0.3, flash: 1 } },
-      { t: 0.58, e: "out", p: { ...REST, step: 0, sw: 8.2, set: -1, bob: -0.6, nod: 0.2, flag: 0.8, shove: 3, puff: 1, flash: 0 } },
-      { t: 0.8, e: "io", p: { ...REST, step: 0, sw: 3, set: 0, bob: 0, nod: 0, flag: 0.2, shove: 0.8, puff: 0.5 } },
+      { t: 0.5, e: "in3", p: { ...REST, glow: 1.5, step: 0, sw: 9.4, set: -1, bob: -1.2, nod: 0.4, flag: 1.2, shove: 3.6, puff: 0.3, flash: 1 } },
+      { t: 0.58, e: "out", p: { ...REST, glow: 1.0, step: 0, sw: 8.2, set: -1, bob: -0.6, nod: 0.2, flag: 0.8, shove: 3, puff: 1, flash: 0 } },
+      { t: 0.8, e: "io", p: { ...REST, glow: 0.6, step: 0, sw: 3, set: 0, bob: 0, nod: 0, flag: 0.2, shove: 0.8, puff: 0.5 } },
       { t: 1, e: "io", p: AREST },
     ], ph),
   },
