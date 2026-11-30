@@ -1,0 +1,137 @@
+<!doctype html>
+<!--
+  Rimewater overhaul concepts ROUND 1, panel 2: GROUND (concept/ovr1-ground.js, notes concept/ovr1-ground.md).
+  The REAL engine and draw() on a Rime board with the Rime army marching; the option's ground painted into the game's own
+  ground bake (the overhaul's groundMarks slot, painter set "rimeground").
+    /ovr1-ground.html?realm=runestead&opt=today|A|B|C&sun=<id>&scene=<name>
+       towers=archer@0.3:3,...   (kind@road-fraction:level), secs=6 of combat before the shot
+       x=&y=&w=&h=               crop in board units (default the whole board), zoom (default 2 / board 840 -> 1680)
+       loop=spin                 a seamless spindrift loop (24 frames, 8 fps), box x,y,w,h in board units
+       loop=bliz&weather=blizzard:1   the option under a full blizzard (game clock, 24 frames at 1/8 s)
+       oldshade=1                keep today's brown shade (to compare the shadow fix alone)
+  Saves .shots/ovr1_ground_<scene>_<opt>.png, or .shots/ovr1_anim_ground_<name>_c6r4_fps8.png + _still.png.
+-->
+<html>
+  <head><meta charset="utf-8" /><title>ovr1 ground</title>
+  <style>body { background: #20242c; color: #e8e0c8; font-family: monospace; padding: 12px; white-space: pre; } canvas { max-width: 100%; image-rendering: pixelated; }</style></head>
+  <body>
+    <div id="status">running…</div>
+    <script type="module">
+      const q = new URLSearchParams(location.search);
+      const OPT = (q.get("opt") || "today"), TODAY = OPT === "today";
+      import { selectRealm, REALM } from "/src/data/maps.js";
+      import { selectFaction } from "/src/data/factions.js";
+      import { setWaveWindow } from "/src/data/waves.js";
+      import { TOTAL_LEN, posAt, angleAt } from "/src/engine/path.js";
+      import { updateGame } from "/src/engine/update.js";
+      import { placeTower, upgradeTower, buildableAt, startWave } from "/src/engine/actions.js";
+      import { draw } from "/src/render/draw.js";
+      import { setLevelWeather, segAt, weatherDefOf } from "/src/engine/weather.js";
+      import { setDay, DAY, SUN_PLAN } from "/src/data/sun.js";
+      import { GRADE } from "/src/render/daygrade.js";
+      import { OPT as GOPT, blueShadows, spindrift, PAINT_MS } from "/concept/ovr1-ground.js";
+      const status = (s) => (document.getElementById("status").textContent = s);
+      const DT = 1 / 60, realm = q.get("realm") || "runestead";
+      const LV = ["frostwake", "skerryway", "icefjord", "whalebone", "frostmere", "runestead", "wolfsound", "glacierfoot", "sealrocks", "saltreach", "bergwater", "drakesfell", "krakenfirth", "skaldhold", "jarlsfjord"];
+      const SUN = q.get("sun") || SUN_PLAN.rime[LV.indexOf(realm)] || "morning";
+      setDay(SUN);
+      if (!TODAY && !q.get("oldshade")) blueShadows(GRADE);
+      selectRealm(realm);
+      selectFaction("rime");
+      setWaveWindow(null);
+      if (q.get("weather")) { const [kind, str] = q.get("weather").split(":"); setLevelWeather({ kind, strength: Number(str ?? 1) }); } else setLevelWeather(null);
+      const g = {
+        run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: 9999, wave: (Number(q.get("wave")) || 6) - 1, phase: "build",
+        towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false, freeplay: true,
+        selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null, grounds: [],
+        cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0,
+      };
+      const placed = [];
+      for (const spec of (q.get("towers") ?? "archer@0.22:3,wizard@0.42:2,knight@0.55:2,catapult@0.72:2").split(",").filter(Boolean)) {
+        const [kd, rest] = spec.split("@"), [at, lv] = rest.split(":").map(Number);
+        let spot = null;
+        for (let tries = 0; tries < 40 && !spot; tries++) {
+          const d0 = ((at + (tries % 2 ? 1 : -1) * Math.ceil(tries / 2) * 0.01) % 1) * TOTAL_LEN, [rx, ry] = posAt(d0), a = angleAt(d0);
+          for (let r = 34; r < 120 && !spot; r += 3) for (const s of [1, -1]) {
+            const x = rx + Math.cos(a + Math.PI / 2) * r * s, y = ry + Math.sin(a + Math.PI / 2) * r * s;
+            if (buildableAt(g, x, y, kd)) { spot = [x, y]; break; }
+          }
+        }
+        if (!spot) { placed.push(`${kd}: no spot`); continue; }
+        placeTower(g, kd, spot[0], spot[1]);
+        const t = g.towers[g.towers.length - 1];
+        for (let l = 1; l < (lv || 1); l++) upgradeTower(g, t);
+        t.readyAt = 0; t.raised = null;
+        placed.push(`${kd}@${Math.round(spot[0])},${Math.round(spot[1])}`);
+      }
+      for (let i = 0; i < 30; i++) updateGame(g, DT);
+      const hold = () => { g.lives = 9999; if (g.phase === "build") g.buildUntil = null; };
+      startWave(g);
+      // a weather loop: jump the level's weather clock into its height (the squall) before the shot
+      if (q.get("weather") && g.weather) {
+        const def = weatherDefOf(g.weather);
+        for (let t = 0; t < 900; t += 0.5) { const sg = segAt(g.weather, def, t); if (sg.ph === "squall") { g.weather.clock = Math.min(sg.t1 - 2, t + 4); break; } }
+      }
+      const SECS = Number(q.get("secs") || 7);
+      for (let el = 0; el < SECS; el += DT) { updateGame(g, DT); hold(); if (g.phase !== "combat") startWave(g); }
+      g.shake = 0;
+      const cv = document.createElement("canvas"); cv.width = 1680; cv.height = 1120;
+      let T = performance.now();
+      draw(g, cv, { current: null });
+      const firstMs = performance.now() - T;
+      draw(g, cv, { current: null });
+      const post = (name, c) => fetch(`/__shot?name=${name}`, { method: "POST", body: c.toDataURL("image/png").slice(22) });
+      const crop = (src, x, y, w, h, z) => { const c = document.createElement("canvas"); c.width = Math.round(w * 2 * z); c.height = Math.round(h * 2 * z); const o = c.getContext("2d"); o.imageSmoothingEnabled = false; o.drawImage(src, x * 2, y * 2, w * 2, h * 2, 0, 0, c.width, c.height); return c; };
+      const tag = (c, s) => { const o = c.getContext("2d"); o.font = "bold 22px monospace"; o.fillStyle = "rgba(20,16,24,0.85)"; o.fillText(s, 16, 32); o.fillStyle = "#f4ecd8"; o.fillText(s, 14, 30); };
+      const LABEL = { today: "TODAY", A: "A  CALM DRIFTS", B: "B  WIND-SCOURED", C: "C  ICE TERRACES" }[TODAY ? "today" : GOPT];
+      const info = [`realm ${REALM.id} sun ${SUN} opt ${OPT} (painter ${GOPT})  halls ${placed.join(" ")}  foes ${g.enemies.length}`, `first draw ${firstMs.toFixed(0)} ms, ground paint ${PAINT_MS.last.toFixed(0)} ms`];
+      const LOOP = q.get("loop");
+      if (!LOOP) {
+        const x = +(q.get("x") || 0), y = +(q.get("y") || 0), w = +(q.get("w") || 840), h = +(q.get("h") || 560), z = +(q.get("zoom") || (w > 420 ? 1 : 2));
+        const out = crop(cv, x, y, w, h, z);
+        if (!q.get("notag")) tag(out, `${LABEL}  ${realm.toUpperCase()}  ${SUN.toUpperCase()}`);
+        const name = `ovr1_ground_${q.get("scene") || realm}_${TODAY ? "today" : GOPT}${q.get("suffix") || ""}`;
+        await post(name, out); document.body.appendChild(out);
+        info.push(`saved .shots/${name}.png`);
+      } else {
+        const [bx, by, bw, bh] = (q.get("box") || "120,60,240,160").split(",").map(Number);
+        const COLS = 6, ROWS = 4, N = COLS * ROWS, FW2 = bw * 2, FH2 = bh * 2;
+        const sheet = document.createElement("canvas"); sheet.width = FW2 * COLS; sheet.height = FH2 * ROWS;
+        const sc = sheet.getContext("2d"), frames = [];
+        let still = null, bare = null, full = null;
+        if (LOOP === "spin") {
+          // the scene held still; the spindrift drawn on the bare board, the actors laid back over it
+          full = document.createElement("canvas"); full.width = 1680; full.height = 1120; full.getContext("2d").drawImage(cv, 0, 0);
+          const keep = [g.towers, g.enemies, g.bands]; g.towers = []; g.enemies = []; g.bands = []; g.projectiles = []; g.effects = [];
+          draw(g, cv, { current: null }); draw(g, cv, { current: null });
+          bare = document.createElement("canvas"); bare.width = 1680; bare.height = 1120; bare.getContext("2d").drawImage(cv, 0, 0);
+          [g.towers, g.enemies, g.bands] = keep;
+        }
+        const work = document.createElement("canvas"); work.width = 1680; work.height = 1120; const w2 = work.getContext("2d"); w2.imageSmoothingEnabled = false;
+        const fa = full && full.getContext("2d").getImageData(bx * 2, by * 2, FW2, FH2).data, ba = bare && bare.getContext("2d").getImageData(bx * 2, by * 2, FW2, FH2).data;
+        for (let f = 0; f < N; f++) {
+          if (LOOP === "spin") {
+            w2.drawImage(bare, 0, 0); spindrift(w2, f / N, [bx, by, bw, bh]);
+            const im = w2.getImageData(bx * 2, by * 2, FW2, FH2), d = im.data;
+            for (let i = 0; i < d.length; i += 4) if (Math.abs(fa[i] - ba[i]) + Math.abs(fa[i + 1] - ba[i + 1]) + Math.abs(fa[i + 2] - ba[i + 2]) > 6) { d[i] = fa[i]; d[i + 1] = fa[i + 1]; d[i + 2] = fa[i + 2]; }
+            w2.putImageData(im, bx * 2, by * 2);
+          } else {
+            if (f) for (let el = 0; el < 0.125 - 1e-9; el += DT) { updateGame(g, Math.min(DT, 0.125 - el)); hold(); if (g.phase !== "combat") startWave(g); }
+            g.shake = 0; draw(g, cv, { current: null }); w2.drawImage(cv, 0, 0);
+          }
+          sc.drawImage(work, bx * 2, by * 2, FW2, FH2, (f % COLS) * FW2, Math.floor(f / COLS) * FH2, FW2, FH2);
+          frames.push(w2.getImageData(bx * 2, by * 2, FW2, FH2).data.slice());
+        }
+        const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) n++; return n; };
+        let shimmer = 0; for (let i = 0; i < frames[0].length; i += 4) if (frames[0][i] === frames[2][i] && frames[0][i + 1] === frames[2][i + 1] && frames[0][i] !== frames[1][i]) shimmer++;
+        const name = `ovr1_anim_ground_${q.get("name") || LOOP}_c${COLS}r${ROWS}_fps8`;
+        await post(name, sheet);
+        const st = document.createElement("canvas"); st.width = FW2; st.height = FH2; st.getContext("2d").drawImage(sheet, 0, 0, FW2, FH2, 0, 0, FW2, FH2);
+        await post(`ovr1_anim_ground_${q.get("name") || LOOP}_still`, st);
+        info.push(`saved ${name} (${sheet.width}x${sheet.height}) step 0->1 ${diff(frames[0], frames[1])} px, seam ${N - 1}->0 ${diff(frames[N - 1], frames[0])} px, quarter ${diff(frames[0], frames[6])}/${diff(frames[6], frames[12])}, shimmer ${shimmer}`);
+      }
+      status(info.join("\n"));
+      document.title = "DONE";
+    </script>
+  </body>
+</html>

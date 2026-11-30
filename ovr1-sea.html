@@ -1,0 +1,15 @@
+<!doctype html>
+<!-- Rime overhaul concept round 1, panel 1: THE SEA (painter concept/ovr1-sea.js, notes concept/ovr1-sea.md).
+  /ovr1-sea.html?ovh=1&ovhset=rime_sea&opt=A|B|C&realm=frostwake&sun=early&save=1&name=<file>   (TODAY: ?ovh=0&opt=today)
+  Saves .shots/ovr1_sea_<name>.png ; loops: &frames=32&dt=100&cols=8&still=1 -> .shots/ovr1_anim_sea_<name>_c8r4_fps10.png -->
+<html><head><meta charset="utf-8"><title>ovr1 sea</title>
+<style>body{background:#20242c;color:#e8e0c8;font-family:monospace;padding:12px;white-space:pre}canvas{max-width:100%;image-rendering:pixelated;display:block;margin:6px 0}</style></head>
+<body><div id="status">running…</div>
+<script type="module">
+  const q = new URLSearchParams(location.search), st = document.getElementById("status");
+  try {
+    const M = await import("/concept/ovr1-sea.js");
+    const r = await M.run(q, document.body);
+    st.textContent = r; document.title = "DONE";
+  } catch (e) { st.textContent = "FAIL " + e.message + "\n" + e.stack; document.title = "FAIL"; console.error(e); }
+</script></body></html>

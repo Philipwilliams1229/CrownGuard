@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- Rimewater overhaul concept round 1, panel 5: WILD (concept/ovr1-wild.js, notes concept/ovr1-wild.md).
+  ?scene=1|2&opt=today|A|B|C&sun=<id>&tag=        whole board at 2 px a unit -> .shots/ovr1_wild_<scene>_<opt><tag>.png
+      scene 1 Glacier Foot, 2 Drakesfell. The options draw through the overhaul's slots: ?ovh=1&ovhset=rimewild (TODAY: ?ovh=0)
+  &anim=wind|life|drift&opt=A&x=&y=&w=&h=           a playing loop -> .shots/ovr1_anim_wild_<anim>_<opt>_c6r4_fps8.png + _still
+  &crop=x,y,w,h&zoom=n                             a crop instead of the board -> .shots/ovr1_tmp_wild_<tag>.png
+  &cool=0                                          leave the low sun's snow shade as today (brown); default: blue-violet
+-->
+<html><head><meta charset="utf-8" /><title>ovr1 wild</title>
+<style>body{background:#20242c;color:#e8e0c8;font-family:monospace;padding:12px}canvas{width:840px;image-rendering:pixelated}</style></head>
+<body><div id="status">running…</div>
+<script type="module">
+  import { setDay, DAY } from "/src/data/sun.js";
+  import { GRADE } from "/src/render/daygrade.js";
+  import { setup, OPT, allItems, critter, h2, rng } from "/concept/ovr1-wild.js";
+  import { selectRealm } from "/src/data/maps.js";
+  import { selectFaction } from "/src/data/factions.js";
+  import { setWaveWindow } from "/src/data/waves.js";
+  import { updateGame } from "/src/engine/update.js";
+  import { placeTower, upgradeTower, buildableAt, startWave } from "/src/engine/actions.js";
+  import { draw } from "/src/render/draw.js";
+  import { setLevelWeather } from "/src/engine/weather.js";
+  const q = new URLSearchParams(location.search), st = document.getElementById("status");
+  const save = async (name, cv) => { await fetch(`/__shot?name=${name}`, { method: "POST", body: cv.toDataURL("image/png").slice(22) }); };
+  const SCN = q.get("scene") || "1", O = q.get("opt") || "today", TAG = q.get("tag") || "", ANIM = q.get("anim");
+  const SC = { 1: { realm: "glacierfoot", name: "glacierfoot", halls: [["archer", 345, 125, 3], ["wizard", 492, 310, 2], ["knight", 330, 300, 2]],
+      life: { A: [{ kind: "hare", x: 196, y: 492 }, { kind: "fox", x: 236, y: 520, f: 1, flip: true }], B: [{ kind: "ptarm", x: 200, y: 470 }, { kind: "ptarm", x: 207, y: 474, f: 1 }, { kind: "hare", x: 236, y: 512, f: 0, flip: true }], C: [{ kind: "fox", x: 205, y: 480 }, { kind: "hare", x: 250, y: 515, flip: true }] } },
+    2: { realm: "drakesfell", name: "drakesfell", halls: [["archer", 580, 60, 3], ["wizard", 220, 215, 2], ["knight", 500, 330, 2]],
+      life: { A: [{ kind: "hare", x: 262, y: 362 }, { kind: "fox", x: 300, y: 380, f: 1 }], B: [{ kind: "ptarm", x: 270, y: 360 }, { kind: "ptarm", x: 278, y: 366, f: 1 }], C: [{ kind: "hare", x: 262, y: 372, flip: true }] } } }[SCN];
+  try {
+    setDay(q.get("sun") || "noon");
+    if (O !== "today" && q.get("cool") !== "0" && DAY.on) {
+      // the low sun's snow shade kept blue-violet (today the warm multiply over snow turns it brown): fewer warm passes
+      // over snow, a bluer cast-shadow colour. The concept's proposal for daygrade.js / sun.js on Rime boards.
+      GRADE.snowWarm = 0.7; DAY.shade = [60, 70, 156, DAY.shade[3]];
+    }
+    if (O !== "today") { setup(O); OPT.animals = SC.life[O] || []; OPT.life = !ANIM; }
+    selectRealm(SC.realm); selectFaction("rime"); setWaveWindow(null); setLevelWeather(null);
+    const g = { run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: 9999, wave: 0, phase: "build", towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false,
+      selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null, grounds: [], cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0, freeplay: true };
+    for (const [kd, x0, y0, lv] of SC.halls) {
+      let spot = null;
+      for (let r = 0; r < 80 && !spot; r += 3) for (let a = 0; a < 6.28 && !spot; a += 0.5) { const x = x0 + Math.cos(a) * r, y = y0 + Math.sin(a) * r; if (buildableAt(g, x, y, kd)) spot = [x, y]; }
+      if (!spot) continue;
+      placeTower(g, kd, spot[0], spot[1]); const t = g.towers[g.towers.length - 1]; for (let l = 1; l < lv; l++) upgradeTower(g, t); t.readyAt = 0; t.raised = null;
+    }
+    if (!ANIM) { startWave(g); for (let i = 0; i < 260; i++) updateGame(g, 1 / 60); }
+    else for (let i = 0; i < 30; i++) updateGame(g, 1 / 60);
+    const cv = document.createElement("canvas"); cv.width = 1680; cv.height = 1120;
+    if (ANIM === "wind") OPT.hideTrees = true;
+    for (let i = 0; i < 4; i++) draw(g, cv, { current: null });
+    const crop = q.get("crop");
+    if (!ANIM) {
+      let out = cv;
+      if (crop) { const [x, y, w, h] = crop.split(",").map(Number), Z = +(q.get("zoom") || 4); out = document.createElement("canvas"); out.width = w * Z; out.height = h * Z; const oc = out.getContext("2d"); oc.imageSmoothingEnabled = false; oc.drawImage(cv, x * 2, y * 2, w * 2, h * 2, 0, 0, w * Z, h * Z); }
+      document.body.appendChild(out);
+      await save(crop ? `ovr1_tmp_wild_${TAG || "crop"}` : `ovr1_wild_${SC.name}_${O}${TAG}`, out);
+      st.textContent = `saved ${SC.name} ${O} items ${O === "today" ? "-" : allItems().length}`;
+    } else {
+      // ---- a playing loop: F frames, whole art pixels, periodic ----
+      const [cx, cy, cw, ch] = ["x", "y", "w", "h"].map((k) => +q.get(k)), F = 24, COLS = 6, ROWS = 4, FW = cw * 2, FH = ch * 2;
+      const bg = document.createElement("canvas"); bg.width = 1680; bg.height = 1120; bg.getContext("2d").drawImage(cv, 0, 0);
+      const out = document.createElement("canvas"); out.width = FW * COLS; out.height = FH * ROWS; const oc = out.getContext("2d");
+      const fr = document.createElement("canvas"); fr.width = FW; fr.height = FH; const fc = fr.getContext("2d"); fc.imageSmoothingEnabled = false;
+      fc.setTransform(2, 0, 0, 2, -cx * 2, -cy * 2);
+      const items = allItems().filter((p) => p.kind === "tree" ? p.x > cx - 40 && p.x < cx + cw + 40 && p.foot > cy && p.foot < cy + ch + 90 : false);
+      const rocks = allItems().filter((p) => p.kind === "rock" && p.x > cx - 40 && p.x < cx + cw + 40 && p.foot > cy && p.foot < cy + ch + 60);
+      // a sprite with every row shifted by a x height^1.3 (the trunk stays put: a stiff snow-laden spruce)
+      const SW = new Map(), sway = (s, a) => { if (!a) return s.cv; const key = s; let m = SW.get(key); if (!m) SW.set(key, (m = new Map())); let c = m.get(a); if (c) return c;
+        c = document.createElement("canvas"); c.width = s.cv.width + 8; c.height = s.cv.height; const x2 = c.getContext("2d");
+        for (let j = 0; j < s.cv.height; j++) { const u = Math.max(0, (s.ay - j) / s.ay), d = Math.round(a * Math.pow(u, 1.3)); x2.drawImage(s.cv, 0, j, s.cv.width, 1, 4 + d, j, s.cv.width, 1); } m.set(a, c); return c; };
+      const R = rng(77), drift = []; for (let n = 0; n < 70; n++) drift.push({ x: R() * cw, y: R() * ch, sp: 1 + Math.floor(R() * 3), len: 1 + Math.floor(R() * 3), a: 0.35 + R() * 0.45 });
+      const puffs = items.filter((p, i) => h2(p.x | 0, p.foot | 0, 5) < 0.55).map((p, i) => ({ p, ph: (i * 0.37 + h2(p.x | 0, 3, 3) * 0.2) % 1, dx: (h2(p.x | 0, 1, 2) - 0.5) * p.s.cv.width * 0.22, hy: 0.35 + h2(p.foot | 0, 2, 2) * 0.35 }));
+      const frames = [];
+      const LIFE = ANIM === "life";
+      for (let f = 0; f < F; f++) {
+        const t = f / F;
+        fc.save(); fc.setTransform(1, 0, 0, 1, 0, 0); fc.drawImage(bg, cx * 2, cy * 2, FW, FH, 0, 0, FW, FH); fc.restore();
+        if (ANIM === "wind") {
+          for (const p of items) {
+            const ph = h2(p.x | 0, p.foot | 0, 61) * 0.3, pf = puffs.find((u) => u.p === p), spring = pf && ((t - pf.ph + 1) % 1) < 0.12 ? 1 : 0;
+            const a = Math.round(Math.sin(2 * Math.PI * (t + ph)) * 1.2 + 0.4) + spring, c = sway(p.s, a), off = a ? 4 : 0;
+            fc.drawImage(c, p.x - p.s.ax / 2 - off / 2, p.foot - p.s.ay / 2, c.width / 2, c.height / 2);
+          }
+          for (const r of rocks) fc.drawImage(r.s.cv, r.x - r.s.ax / 2, r.foot - r.s.ay / 2, r.s.cv.width / 2, r.s.cv.height / 2);
+          // snow falling off a bough: a clump that breaks up as it drops, a puff where it lands
+          for (const u of puffs) { const dt = (t - u.ph + 1) % 1; if (dt > 0.42) continue; const p = u.p, x0 = p.x + u.dx / 2, y0 = p.foot - p.s.ay / 2 * u.hy, gy = p.foot + 2, T = dt / 0.3;
+            for (let n = 0; n < 9; n++) { const sx = x0 + (h2(n, p.x | 0, 7) - 0.5) * (1 + T * 6) + T * 3, sy = Math.min(gy - (n % 3) * 0.5, y0 + (gy - y0) * T * T + (h2(n, 3, p.foot | 0) - 0.5) * 2);
+              if (dt > 0.3 && h2(n, f, 9) < (dt - 0.3) / 0.12) continue; fc.fillStyle = n % 3 ? "#f4f8ff" : "#c6d2ee"; fc.fillRect(Math.round(sx * 2) / 2, Math.round(sy * 2) / 2, 0.5, 0.5); } }
+        }
+        if (ANIM === "wind" || ANIM === "drift") for (const d of drift) { const x = cx + ((d.x + t * cw * d.sp) % cw), y = cy + d.y + Math.round(Math.sin(2 * Math.PI * (t * d.sp + d.x / 37)) * 2) / 2;
+          fc.fillStyle = `rgba(246,250,255,${d.a})`; fc.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, d.len * 0.5, 0.5); }
+        if (LIFE) {
+          // a hare bounding across, a fox trotting after it, two ptarmigan flying over; each enters and leaves in the loop
+          const hx = cx - 10 + t * (cw + 20), hop = (t * 6) % 1, hl = Math.round(Math.sin(hop * Math.PI) * 6) / 2;
+          critter(fc, "hare", hx, cy + ch * 0.55, hop < 0.6 ? 1 : 0, false, hl);
+          const fxx = cx - 60 + t * (cw + 70); critter(fc, "fox", fxx, cy + ch * 0.72, Math.floor(t * 12) % 2, false);
+          for (let b = 0; b < 2; b++) { const bx = cx + cw + 10 - ((t + b * 0.07) % 1) * (cw + 30), by = cy + ch * 0.3 + b * 5 - Math.round(Math.sin((t + b * 0.07) * Math.PI * 2) * 4) / 2; critter(fc, "ptarm", bx, by, Math.floor(t * 16 + b) % 2, true, 0); }
+        }
+        oc.drawImage(fr, (f % COLS) * FW, Math.floor(f / COLS) * FH);
+        if (f === 0) await save(`ovr1_anim_wild_${ANIM}_${O}_still`, fr);
+        frames.push(fc.getImageData(0, 0, FW, FH).data.slice());
+      }
+      const df = (a, b) => { let n = 0; for (let k = 0; k < a.length; k += 4) if (a[k] !== b[k] || a[k + 1] !== b[k + 1] || a[k + 2] !== b[k + 2]) n++; return n; };
+      let shim = 0; { const a = frames[0], b = frames[1], c = frames[2]; for (let k = 0; k < a.length; k += 4) if (a[k] === c[k] && a[k] !== b[k]) shim++; }
+      document.body.appendChild(out);
+      await save(`ovr1_anim_wild_${ANIM}_${O}_c${COLS}r${ROWS}_fps8`, out);
+      st.textContent = `loop ${ANIM}: 0->1 ${df(frames[0], frames[1])} px, ${F - 1}->0 ${df(frames[F - 1], frames[0])} px; quarter ${[6, 12, 18].map((i) => df(frames[0], frames[i]))}; shimmer ${shim}; trees ${items.length}`;
+    }
+  } catch (e) { st.textContent = "ERR " + e.message + " " + (e.stack || "").split("\n").slice(0, 4).join(" | "); console.error(e); }
+  document.title = "DONE";
+</script></body></html>

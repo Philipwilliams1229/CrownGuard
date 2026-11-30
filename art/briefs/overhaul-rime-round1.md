@@ -115,3 +115,8 @@ looks at every weak spot before the owner does and may send work back to you.
 
 - 2026-11-29: brief written; five Opus artists dispatched (sea, ground, water, places, wild). The blizzard's own look
   waits for round 2 (only one loop of it here, in the ground panel).
+- 2026-11-29/30: the usage limit cut all five off at the start; resumed 2026-11-30, then PAUSED by the owner
+  ("Ok pause here") mid-pass. WIP committed: every panel has its painter and lab (`concept/ovr1-*.js`, `ovr1-*.html`;
+  only water has its `.md` notes yet) and some stills and loops in `.shots/ovr1_*` (not committed: local to this
+  container). None has reported; none reviewed. To resume: SendMessage each artist (the lead's session holds their ids)
+  or brief a fresh one against these files.
