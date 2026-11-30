@@ -24,6 +24,7 @@ import { DAY, onDay } from "../../../data/sun.js";
 import { releaseDeep, release } from "../../release.js";
 
 const CLAIM_HEATHER = false;             // own the irheather clumps too (draw nothing, lay the shrub carpet in the ground)
+const WALL_GAP = 16;                     // board units a tree's crown (+ wind, shadow) keeps off the castle wall
 const FOOT = 10;                         // a trunk's foot below the DECOR anchor, board units (as the Greenwood's)
 const SIZE_K = 1.25;                     // the concept's scale for every tree
 const KEEP = [0.9, 0.78, 0.66];          // the wood's share kept by depth (front, middle, roof)
@@ -40,7 +41,12 @@ const sprKey = (sp, k, slot, o) => `${sp}|${k}|${slot}|${JSON.stringify(o)}`;
 const mk = (sp, x, foot, k, slot, o = {}, extra = {}) => {
   k = Math.round(k * SIZE_K * 20) / 20;
   const p = { sp, kind: sp, x, foot, k, slot, o, seed: 3 + slot * 11 + sp.length * 7, ph: h2(x | 0, foot | 0, 61) * 0.22, key: sprKey(sp, k, slot, o), ...extra };
-  p.dk = extra.dk || 0; p.leafy = !!LEAFY[sp]; p.sway = !p.hidden && p.dk < 2;
+  p.dk = extra.dk || 0; p.leafy = !!LEAFY[sp];
+  // never touch the castle: the whole crown (plus its wind and shadow) stays WALL_GAP clear of the wall face and its towers
+  const rc = (IREACH[sp] || IREACH.spruce)[1], lean = ((o && o.lean) || 0) * 0.25;
+  const fits = (k) => x + rc * k + lean + WALL_GAP <= W - WALL_W;
+  if (!fits(p.k)) { for (const q of [0.85, 0.72, 0.6]) { const k2 = Math.round(p.k * q * 100) / 100; if (fits(k2)) { p.k = k2; p.key = sprKey(sp, k2, slot, o); break; } } if (!fits(p.k)) p.hidden = true; }
+  p.sway = !p.hidden && p.dk < 2;
   return p;
 };
 // a crown must clear the road's lanes: shrunk (never moved), as the Greenwood's trees
@@ -144,7 +150,7 @@ function extras() {
   const cand = [];
   for (let y = 28; y < H - 16; y += 12) for (let x = 28; x < W - WALL_W + 4; x += 12) if (okSpot(x + (h2(x, y, 5) - 0.5) * 8, y + (h2(x, y, 7) - 0.5) * 8, 12)) cand.push([x + (h2(x, y, 5) - 0.5) * 8, y + (h2(x, y, 7) - 0.5) * 8]);
   const pick = (sep) => { for (let n = 0; n < 400 && cand.length; n++) { const c = cand[Math.floor(R() * cand.length)]; if (taken.every(([a, b]) => Math.hypot(a - c[0], b - c[1]) > sep)) { taken.push(c); return c; } } return null; };
-  const add = (sp, x, y, k, slot, o) => { if (!okSpot(x, y, 12)) return; const p = mk(sp, x, y, k, slot, o, { extra: true, lone: true }); shrink(p); out.push(p); };
+  const add = (sp, x, y, k, slot, o) => { if (!okSpot(x, y, 12)) return; const p = mk(sp, x, y, k, slot, o, { extra: true, lone: true }); if (p.hidden) return; shrink(p); out.push(p); };
   // groves grow from candidate cells: a centre, then the free candidate cells nearest it (trees ~14 apart)
   const used = [];
   const near = (c, n, gap) => { const r = []; for (const q of cand.slice().sort((p, o) => Math.hypot(p[0] - c[0], p[1] - c[1]) - Math.hypot(o[0] - c[0], o[1] - c[1]))) { if (Math.hypot(q[0] - c[0], q[1] - c[1]) > 46) break; if ([...used, ...r].every((u) => Math.hypot(u[0] - q[0], u[1] - q[1]) > gap)) r.push(q); if (r.length >= n) break; } return r; };
