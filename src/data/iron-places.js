@@ -12,7 +12,7 @@ import { LAYOUTS } from "./iron-places-layout.js";
 // builder O's work places (render/overhaul/iron/places-work.js LAYOUT[...].blocks, copied: the render may change its
 // pictures, but a block moved here moves the board's ground, so re-sim the board)
 const WORK_BLOCKS = {
-  kingsroad: [{ x: 405, y: 50, rx: 64, ry: 24 }],
+  kingsroad: [{ x: 405, y: 64, rx: 96, ry: 48 }],   // the inn at 1.5x (2026-11-30)
   gallowscross: [{ x: 324, y: 74, rx: 21, ry: 10 }],
   stonewatch: [{ x: 305, y: 482, rx: 100, ry: 40 }, { x: 322, y: 524, rx: 112, ry: 16 }],
   ironmouth: [{ x: 262, y: 64, rx: 116, ry: 40 }, { x: 347, y: 88, rx: 32, ry: 12 }],

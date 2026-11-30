@@ -115,9 +115,9 @@ let BUILD = null;
 if (typeof window !== "undefined") import("../../../engine/actions.js").then((m) => { BUILD = m.buildableAt; EXTRAS = null; ALL = null; });
 // per-board mood: [groves, lone trees], species mixes dealt by the board's character
 const MOOD = {
-  moor: { groves: 7, lone: 8, grove: [["larch", 1, { tall: 1 }], ["rowan", 0.95, {}], ["larch", 1, { tall: 0.85 }], ["aspen", 0.75, { lean: 12 }], ["spruce", 0.9, {}]], lone: [["rowan", 0.95, {}], ["oak", 0.8, { step: 1 }], ["thorn", 1, { lean: 36 }], ["larch", 1, { tall: 1 }]] },
-  crag: { groves: 6, lone: 9, grove: [["scots", 0.9, { lean: 28, tall: 0.95 }], ["scots", 0.85, { lean: 18 }], ["spruce", 0.85, {}], ["scots", 0.95, { lean: 34 }]], lone: [["scots", 0.9, { lean: 30, tall: 0.95 }], ["thorn", 1, { lean: 36 }], ["rowan", 0.85, {}]] },
-  dark: { groves: 7, lone: 5, grove: [["spruce", 0.95, {}], ["spruce", 0.85, {}], ["scots", 0.85, { lean: 14 }], ["spruce", 1, {}]], lone: [["spruce", 0.9, {}], ["scots", 0.85, { lean: 20 }], ["thorn", 0.9, { lean: 30 }]] },
+  moor: { groves: 8, lone: 10, grove: [["larch", 1, { tall: 1 }], ["rowan", 0.95, {}], ["larch", 1, { tall: 0.85 }], ["aspen", 0.75, { lean: 12 }], ["spruce", 0.9, {}]], lone: [["rowan", 0.95, {}], ["oak", 0.8, { step: 1 }], ["thorn", 1, { lean: 36 }], ["larch", 1, { tall: 1 }]] },
+  crag: { groves: 7, lone: 11, grove: [["scots", 0.9, { lean: 28, tall: 0.95 }], ["scots", 0.85, { lean: 18 }], ["spruce", 0.85, {}], ["scots", 0.95, { lean: 34 }]], lone: [["scots", 0.9, { lean: 30, tall: 0.95 }], ["thorn", 1, { lean: 36 }], ["rowan", 0.85, {}]] },
+  dark: { groves: 8, lone: 7, grove: [["spruce", 0.95, {}], ["spruce", 0.85, {}], ["scots", 0.85, { lean: 14 }], ["spruce", 1, {}]], lone: [["spruce", 0.9, {}], ["scots", 0.85, { lean: 20 }], ["thorn", 0.9, { lean: 30 }]] },
   ford: { groves: 2, lone: 2, grove: [["larch", 1, { tall: 1 }], ["rowan", 0.95, {}], ["spruce", 0.9, {}]], lone: [["scots", 0.9, { lean: 28 }], ["thorn", 1, { lean: 36 }]] },
 };
 const BOARD_MOOD = { kingsroad: "moor", ir1: "moor", muster: "moor", stonewatch: "moor", ir2: "moor", gallowscross: "moor", wardenmoor: "moor", brinewick: "moor",
@@ -148,18 +148,18 @@ function extras() {
     && !BUILD(NOHALLS, x, y, "bladewheel");           // a tree stands only where no hall can (the smallest footing)
   // every unbuildable, dry, clear cell on a 12-unit grid is a candidate
   const cand = [];
-  for (let y = 28; y < H - 16; y += 12) for (let x = 28; x < W - WALL_W + 4; x += 12) if (okSpot(x + (h2(x, y, 5) - 0.5) * 8, y + (h2(x, y, 7) - 0.5) * 8, 12)) cand.push([x + (h2(x, y, 5) - 0.5) * 8, y + (h2(x, y, 7) - 0.5) * 8]);
+  for (let y = 28; y < H - 16; y += 12) for (let x = 28; x < W - WALL_W + 4; x += 12) if (x + (h2(x, y, 5) - 0.5) * 8 <= W - WALL_W - WALL_GAP - 9 && okSpot(x + (h2(x, y, 5) - 0.5) * 8, y + (h2(x, y, 7) - 0.5) * 8, 12)) cand.push([x + (h2(x, y, 5) - 0.5) * 8, y + (h2(x, y, 7) - 0.5) * 8]);
   const pick = (sep) => { for (let n = 0; n < 400 && cand.length; n++) { const c = cand[Math.floor(R() * cand.length)]; if (taken.every(([a, b]) => Math.hypot(a - c[0], b - c[1]) > sep)) { taken.push(c); return c; } } return null; };
   const add = (sp, x, y, k, slot, o) => { if (!okSpot(x, y, 12)) return; const p = mk(sp, x, y, k, slot, o, { extra: true, lone: true }); if (p.hidden) return; shrink(p); out.push(p); };
   // groves grow from candidate cells: a centre, then the free candidate cells nearest it (trees ~14 apart)
   const used = [];
-  const near = (c, n, gap) => { const r = []; for (const q of cand.slice().sort((p, o) => Math.hypot(p[0] - c[0], p[1] - c[1]) - Math.hypot(o[0] - c[0], o[1] - c[1]))) { if (Math.hypot(q[0] - c[0], q[1] - c[1]) > 46) break; if ([...used, ...r].every((u) => Math.hypot(u[0] - q[0], u[1] - q[1]) > gap)) r.push(q); if (r.length >= n) break; } return r; };
+  const near = (c, n, gap) => { const r = []; for (const q of cand.slice().sort((p, o) => Math.hypot(p[0] - c[0], p[1] - c[1]) - Math.hypot(o[0] - c[0], o[1] - c[1]))) { if (Math.hypot(q[0] - c[0], q[1] - c[1]) > 62) break; if ([...used, ...r].every((u) => Math.hypot(u[0] - q[0], u[1] - q[1]) > gap)) r.push(q); if (r.length >= n) break; } return r; };
   for (let i = 0; i < mood.groves; i++) {
-    const c = pick(44); if (!c) break;
-    const spots = near(c, 3 + Math.floor(R() * 3), 15);
+    const c = pick(34); if (!c) break;
+    const spots = near(c, 3 + Math.floor(R() * 3), 13);
     spots.forEach((q, j) => { used.push(q); const m = mood.grove[(j + i) % mood.grove.length]; add(m[0], q[0], q[1], m[1], (j + i) % 3, m[2]); });
   }
-  for (let i = 0; i < mood.lone; i++) { const c = pick(30); if (!c) break; const m = mood.lone[i % mood.lone.length]; add(m[0], c[0], c[1], m[1], i % 3, m[2]); }
+  for (let i = 0; i < mood.lone; i++) { const c = pick(22); if (!c) break; const m = mood.lone[i % mood.lone.length]; add(m[0], c[0], c[1], m[1], i % 3, m[2]); }
   EXTRAS = out; ALL = null;
   STATS.extraAt = out.map((p) => [p.sp, Math.round(p.x), Math.round(p.foot)]);
   STATS.cands = cand.length;

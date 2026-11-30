@@ -246,8 +246,8 @@ const TOPK = ["T", "K", "I", "P", "C"];
 const hx = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mixc = (a, b, t) => { const A = hx(a), B = hx(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
 const CASTLE = "#aba18f";
-const palOf = (dark) => ({ L: mat(mixc(mixc(CASTLE, "#f0e6d2", 0.16), "#2a241e", dark), { contrast: 1.12 }), M: mat(mixc(CASTLE, "#2a241e", dark), { contrast: 1.15 }), D: mat(mixc(CASTLE, "#161018", 0.3 + dark), { contrast: 1.15 }) });
-const PAL_WHOLE = palOf(0.05), PAL_RUIN = palOf(0.16);
+const palOf = (dark) => ({ L: mat(mixc(mixc(CASTLE, "#f0e6d2", 0.42), "#2a241e", dark), { contrast: 1.12 }), M: mat(mixc(mixc(CASTLE, "#f0e6d2", 0.26), "#2a241e", dark), { contrast: 1.15 }), D: mat(mixc(mixc(CASTLE, "#f0e6d2", 0.1), "#161018", 0.32 + dark), { contrast: 1.15 }) });
+const PAL_WHOLE = palOf(0), PAL_RUIN = palOf(0.11);
 const CHAR = mat("#403a35", { contrast: 1.05 }), CHARW = mat("#5a524a", { contrast: 1.05 }), STAIN = mat("#4a322c", { contrast: 1.0 });
 const tmatOf = (P) => ({ T: [P.L, F_TOP], K: [P.M, F_TOP], I: [V.soil, [0, -0.3, 0.95]], P: [P.M, F_TOP], C: [P.D, F_TOP], F: [P.M, F_FRONT], E: [P.D, F_EAST], N: [P.D, F_FRONT], L: [P.L, F_FRONT] });
 const masonry = (sp, G) => {
