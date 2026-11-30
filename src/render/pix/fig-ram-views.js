@@ -1,6 +1,6 @@
 // ============ CONCEPT FIGURES: the Siege Ram FRONT and BACK ============
 // The ram-shed of fig-ram.js (oxblood hide roof, iron lames on its front, dagged skirt, banded oak
-// log with the cast-iron ram's head and curled horns, six spoked wheels, three men pushing under
+// log with the cast-iron ram's head and curled horns, eight spoked wheels (four a side), three men pushing under
 // the skirt, a pennant at the back) coming at the camera (FRONT) and rolling away (BACK). One
 // drawer, `make(s)`: s = +1 front, -1 back. Same 2x `big()` scale, same colours, same geometry
 // numbers as the side; the machine is symmetric across its length so each side's gear is simply
@@ -47,30 +47,35 @@ const WR = 7.4, WY = -7.6, WXC = 19.6, HW = 17.6;
 const TOP = -44, EAVE = -25;
 const hw = (y) => 3.2 + ((y - TOP) / (EAVE - TOP)) * (19.6 - 3.2);   // the hip face's half width at y
 
-// a wheel edge-on: the iron tyre, a sliver of the plank disc, the hobnails rolling up and down
-const wheel = (px, sd, roll, s, z) => {
-  const x = sd * WXC;
+// a wheel edge-on: the iron tyre, a sliver of the plank disc, the hobnails rolling up and down. `far`: the other end's
+// pair, set a little in and up (seen past the near pair from our high camera), a tone down
+const FDY = -3, FDX = -3.5;
+const wheel = (px, sd, roll, s, z, far) => {
+  const x = sd * (WXC + (far ? FDX : 0)), y = WY + (far ? FDY : 0), b = far ? -2 : 0;
   px.part();
-  px.ellipse(x, WY, 2.1, WR, IRON, z, { round: 0.6, cast: 1 });
-  px.ellipse(x + sd * 0.9, WY, 0.8, WR - 1.6, OAKL, z + 0.01, { round: 0.3, cast: 0 });
-  px.ellipse(x + sd * 1.1, WY, 0.7, 1.1, WARD2, z + 0.03, { noLine: true });
+  px.ellipse(x, y, 2.1, WR, IRON, z, { round: 0.6, cast: 1, bias: b });
+  px.ellipse(x + sd * 0.9, y, 0.8, WR - 1.6, OAKL, z + 0.01, { round: 0.3, cast: 0, bias: b });
+  px.ellipse(x + sd * 1.1, y, 0.7, 1.1, far ? WARD : WARD2, z + 0.03, { noLine: true });
   for (let i = 0; i < 14; i++) {
     const a = roll * 0.9 + 0.2 + (i * TAU) / 14, c = Math.cos(a);
-    if (c * s > 0.15) px.dot(x - 0.2, WY + Math.sin(a) * (WR - 0.9), IRONK, z + 0.02, { fix: 0, noLine: true });
+    if (c * s > 0.15) px.dot(x - 0.2, y + Math.sin(a) * (WR - 0.9), IRONK, z + 0.02, { fix: 0, noLine: true });
   }
-  px.line(x - 1.2, WY - WR + 1.2, x - 1.2, WY + WR - 1.2, STEEL, z + 0.04, { fix: 4, noLine: true });   // the sun on the tyre
+  if (!far) px.line(x - 1.2, y - WR + 1.2, x - 1.2, y + WR - 1.2, STEEL, z + 0.04, { fix: 4, noLine: true });   // the sun on the tyre
 };
 
 const hsh = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0) % 100 / 100;
-const underglow = (px, g, x0, x1) => {
-  // lit from below: a dithered ramp from the road up into the dark (the bottom third clearly blue), and a pool on the road
-  const gg = cl(g, 0, 1.6), a0 = Math.round(x0 * K), a1 = Math.round(x1 * K), mid = (a0 + a1) / 2, rx = (a1 - a0) / 2;
+const underglow = (px, g, x0, x1, yb) => {
+  // the ward-light from below (as fig-ram.js): a pool on the road, a thin sparse haze above it, the belly's foot lit blue
+  const gg = cl(g, 0, 1.6), a0 = Math.round(x0 * K), a1 = Math.round(x1 * K), mid = (a0 + a1) / 2, rx = (a1 - a0) / 2, by = Math.round(yb * K);
   for (let ax = a0; ax < a1; ax++) {
     const edge = 1 - Math.pow(Math.abs(ax - mid) / rx, 3) * 0.5;
-    for (let ay = -1; ay >= -24; ay--) {
-      const u = (-ay - 1) / 23, w = Math.pow(1 - u, 1.5) * edge * (0.45 + 0.55 * gg), tier = u < 0.1 ? GLOW : u < 0.4 ? WARD2 : WARD;
-      const h = hsh(ax, ay);
-      if (h < w * 1.15 && (((ax + ay) & 1) === 0 || h < w * 0.45)) px.raw.dot(ax, ay, tier, 0.45, { noLine: true });
+    for (let ay = -1; ay >= -7; ay--) {
+      const u = (-ay - 1) / 6, w = Math.pow(1 - u, 2) * edge * (0.25 + 0.3 * gg), h = hsh(ax, ay);
+      if (h < w && ((ax + ay) & 1) === 0) px.raw.dot(ax, ay, u < 0.3 ? GLOW : u < 0.6 ? WARD2 : WARD, 0.45, { noLine: true });
+    }
+    for (let ay = by; ay <= by + 1; ay++) {
+      const h = hsh(ax, ay + 90);
+      if (((ax + ay) & 1) === 0 && h < edge * (0.35 + 0.35 * gg)) px.raw.dot(ax, ay, ay === by ? WARD : WARD2, 0.44, { noLine: true });
     }
     for (let ay = 0; ay <= 4; ay++) {      // the pool on the road
       const q = Math.pow((ax - mid) / (rx * 1.04), 2) + Math.pow((ay - 1.6) / 3.1, 2);
@@ -99,18 +104,19 @@ const make = (s) => (px0, F) => {
   const tail = cl((p1.sw ?? 0) * 0.5 + (p2.sw ?? 0) * 0.5, -9, 9);
   const ry = -20.6 + Y + (p.nod ?? 0);
 
-  // the dark under the shed, banded, and the chassis and axles in it
+  // under the shed: OPEN (owner, 2026-11-30): the belly in shadow at the top, its foot lit blue; through it the far end's
+  // axle and its pair of wheels, a little higher; the road beyond left transparent (the board shows through)
+  const SB = WY - WR, roll = p.roll ?? 0;
   px.part();
-  [[EAVE + 1, -19, UNDER0], [-19, -13, UNDER1], [-13, -7.5, UNDER2], [-7.5, -2.4, UNDER3]].forEach(([y0, y1, m], i) => {
-    px.poly([[-HW, y0], [HW, y0], [HW, y1], [-HW, y1]], m, 0.4, { noLine: true });
-    if (i) for (let x = -HW; x < HW; x += 0.5) if ((Math.floor(x * 2) & 1) === 0) px.raw.dot(x * K, y0 * K - 1, UNDER2, 0.41, { noLine: true });
-  });
+  px.poly([[-HW, SB], [HW, SB], [HW, SB + 2], [-HW, SB + 2]], UNDER1, 0.4, { noLine: true });
+  for (let x = -HW; x < HW; x += 0.5) if ((Math.round(x * 2) & 1) === 0) px.raw.dot(Math.round(x * K), Math.round((SB + 2) * K), UNDER0, 0.41, { noLine: true });
+  for (const x of [-9, 0, 9]) { px.rect(x - 0.8, SB, 1.6, 3.6, UNDER2, 0.42, { noLine: true }); px.raw.dot(Math.round(x * K), Math.round((SB + 3.6) * K), WARD, 0.43, { noLine: true }); }   // joists, their ends catching the glow
+  for (const sd of [-1, 1]) wheel(px, sd, roll, s, 1, true);                                  // the far end's pair
   px.part();
-  px.rect(-HW, -16, 2 * HW, 2.2, OAK, 0.6, { fix: 0, noLine: true });          // the cross sill across the end
-  px.line(-HW, -13.8, HW, -13.8, IRONK, 0.62, { fix: 0, noLine: true });
-  for (const [x, w] of [[-8, 1.6], [7, 1.6]]) px.rect(x, -15, w, 6, OAK, 0.64, { fix: 1, noLine: true });
-  px.line(-HW, WY, HW, WY, IRON, 0.7, { fix: 1, noLine: true });               // the axle ends-on
-  px.line(-HW, WY + 0.5, HW, WY + 0.5, IRONK, 0.71, { fix: 0, noLine: true });
+  px.line(-(WXC + FDX), WY + FDY, WXC + FDX, WY + FDY, IRONK, 0.6, { fix: 1, noLine: true });   // its axle across
+  px.part();
+  px.line(-WXC, WY, WXC, WY, IRON, 0.7, { fix: 2, noLine: true });                            // the near axle across
+  px.line(-WXC, WY + 0.5, WXC, WY + 0.5, IRONK, 0.71, { fix: 0, noLine: true });
 
   // the ram: the log's end and its cast head (FRONT face-on, BACK dim behind the crew, still drawn)
   if (s > 0) {
@@ -148,7 +154,18 @@ const make = (s) => (px0, F) => {
     px.ellipse(0, ry + 0.2, 5.8, 6.4, CAST, 0.7, { bias: -2, floor: 1 });          // the ram's head beyond, in shadow
   }
 
-  underglow(px, p.glow ?? 0.5, -HW, HW);
+  underglow(px, p.glow ?? 0.5, -HW, HW, SB + 2);
+
+  // the end sill the shed rests on (it does not bob: the body settles on it), and the iron hangers down to the axle
+  px.part();
+  px.rect(-HW, SB - 1.8, 2 * HW, 1.8, OAK, 3.3, { fix: 1, cast: 1 });
+  px.line(-HW, SB - 0.5, HW, SB - 0.5, IRONK, 3.31, { fix: 0, noLine: true });
+  for (const sd of [-1, 1]) {
+    px.part();
+    px.rect(sd * (HW - 0.6) - 1.4, SB - 1.9, 2.8, 1.6, IRON, 3.34, { fix: 2 });
+    px.line(sd * (HW - 0.2), SB, sd * (HW - 0.2), WY, IRON, 3.35, { fix: 2 });
+    px.dot(sd * (HW - 0.2), SB + 1.2, STEEL, 3.37, { fix: 4, noLine: true });
+  }
 
   // the corner posts and the front panel (FRONT), the open end's jambs (BACK): plank walls seen end-on
   px.part(); const wall = px._pid;
@@ -174,7 +191,6 @@ const make = (s) => (px0, F) => {
     px.ellipse(0, -18 + Y, 4, 1.6, GLOW, 3.45, { noLine: true });
     px.ellipse(0, -18 + Y, 1.8, 0.8, (p.glow ?? 0.5) > 0.9 ? HOT : CORE, 3.5, { noLine: true });
     for (const sd of [-1, 1]) { px.line(sd * 7, -18 + Y, sd * 10.5, -18 + Y, WARD2, 3.45, { noLine: true }); px.line(sd * 9, -19.4 + Y, sd * 9, -16.6 + Y, WARD2, 3.45, { noLine: true }); }
-    px.line(-HW, -15.4 + Y, HW, -15.4 + Y, UNDER0, 3.26, { noLine: true });
     for (const sd of [-1, 1]) {
       px.part();
       px.rect(sd * 16.2 - 1.7, -26 + Y, 3.4, 10.4, OAK, 3.5, { round: 0.3, cast: 1 });
@@ -242,7 +258,7 @@ const make = (s) => (px0, F) => {
   }
 
   // the wheels, edge-on, in front of it all
-  for (const sd of [-1, 1]) wheel(px, sd, p.roll ?? 0, s, 8);
+  for (const sd of [-1, 1]) wheel(px, sd, roll, s, 8, false);
 };
 
 const walk = { ...SIDE.walk };

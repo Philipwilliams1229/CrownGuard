@@ -1,5 +1,5 @@
 // ============ FIGURE: the Siege Ram (game type `ram`) ============
-// The Iron Kingdom's battering engine: a long ram-shed on six spoked wheels (three a side), a
+// The Iron Kingdom's battering engine: a long ram-shed on eight spoked wheels (four a side), a
 // roof of wet oxblood hides lashed down with rope and plated at the front in riveted iron lames,
 // the grey tower of the Kingdom painted on its slope, a dagged hide skirt, an iron-capped ridge
 // and a pennant at the back. Out of the front, past a post, an oak log banded in iron carries
@@ -47,7 +47,8 @@ const big = (px) => ({
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---- the geometry, art px from the ground under the shed's middle ----
-const WX = [-22, 1.5, 25];                 // the wheels' axles
+const WX = [-30.5, -12.5, 5.5, 23.5];      // the wheels' axles: four a side (owner, 2026-11-30), 18 apart, 3.2 between tyres
+const FDX = -4.5, FDY = -3;                // the far row: back and up (the far side, seen from our high camera)
 const WR = 7.4, WY = -7.6;                 // their radius and height
 const TOP = -44, EAVE = -25, FX0 = 20, FX1 = 37.5, BX0 = -31, BX1 = -45.5;   // the roof: ridge, eave, its hips
 const xe = (y) => FX0 + ((y - TOP) / (EAVE - TOP)) * (FX1 - FX0);
@@ -55,13 +56,13 @@ const xe = (y) => FX0 + ((y - TOP) / (EAVE - TOP)) * (FX1 - FX0);
 // a spoked wheel: an iron tyre, a plank disc, six spokes turning with `roll`, hobnails round the rim
 const wheel = (px, x, y, roll, z, dim) => {
   px.part();
-  px.ellipse(x, y, WR, WR, IRON, z, { round: 0.6, bias: dim ? -1 : 0, cast: 1 });
-  px.ellipse(x, y, WR - 1.5, WR - 1.5, OAK, z + 0.01, { round: 0.35, bias: dim ? -1 : 0, cast: 0 });
+  px.ellipse(x, y, WR, WR, IRON, z, { round: 0.6, bias: dim ? -2 : 0, cast: 1 });
+  px.ellipse(x, y, WR - 1.5, WR - 1.5, OAK, z + 0.01, { round: 0.35, bias: dim ? -2 : 0, cast: 0 });
   for (let i = 0; i < 6; i++) {
     const a = roll + (i * TAU) / 6;
-    px.capsule(x, y, 1.1, x + Math.cos(a) * (WR - 1.8), y + Math.sin(a) * (WR - 1.8), 0.85, OAKL, z + 0.02, { bias: dim ? -1 : 0, cast: 0 });
+    px.capsule(x, y, 1.1, x + Math.cos(a) * (WR - 1.8), y + Math.sin(a) * (WR - 1.8), 0.85, OAKL, z + 0.02, { bias: dim ? -2 : 0, cast: 0 });
   }
-  px.ellipse(x, y, 1.9, 1.9, IRON, z + 0.04, { bias: dim ? -1 : 0, cast: 0 });
+  px.ellipse(x, y, 1.9, 1.9, IRON, z + 0.04, { bias: dim ? -2 : 0, cast: 0 });
   px.ellipse(x, y, 1.15, 1.15, dim ? WARD : WARD2, z + 0.05, { noLine: true });
   for (let i = 0; i < 6; i++) { const a = roll + TAU / 12 + (i * TAU) / 6; px.dot(x + Math.cos(a) * 1.5, y + Math.sin(a) * 1.5, IRONK, z + 0.06, { fix: 0, noLine: true }); }   // hub bolts
   if (!dim) {
@@ -73,15 +74,19 @@ const wheel = (px, x, y, roll, z, dim) => {
 
 // the ward-light on the road under the shed: dithered pixels that come and go with the engine's glow
 const hsh = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0) % 100 / 100;
-const underglow = (px, g, x0, x1) => {
-  // lit from below: a dithered ramp from the road up into the dark (the bottom third clearly blue), and a pool on the road
-  const gg = cl(g, 0, 1.6), a0 = Math.round(x0 * K), a1 = Math.round(x1 * K), mid = (a0 + a1) / 2, rx = (a1 - a0) / 2;
+const underglow = (px, g, x0, x1, yb) => {
+  // the ward-light from below: a pool on the road, a thin haze just above it (sparse: never a block), and the belly's lower
+  // edge lit blue where the light lands on it (yb, 1x units)
+  const gg = cl(g, 0, 1.6), a0 = Math.round(x0 * K), a1 = Math.round(x1 * K), mid = (a0 + a1) / 2, rx = (a1 - a0) / 2, by = Math.round(yb * K);
   for (let ax = a0; ax < a1; ax++) {
     const edge = 1 - Math.pow(Math.abs(ax - mid) / rx, 3) * 0.5;
-    for (let ay = -1; ay >= -24; ay--) {
-      const u = (-ay - 1) / 23, w = Math.pow(1 - u, 1.5) * edge * (0.45 + 0.55 * gg), tier = u < 0.1 ? GLOW : u < 0.4 ? WARD2 : WARD;
-      const h = hsh(ax, ay);
-      if (h < w * 1.15 && (((ax + ay) & 1) === 0 || h < w * 0.45)) px.raw.dot(ax, ay, tier, 0.45, { noLine: true });
+    for (let ay = -1; ay >= -7; ay--) {
+      const u = (-ay - 1) / 6, w = Math.pow(1 - u, 2) * edge * (0.25 + 0.3 * gg), h = hsh(ax, ay);
+      if (h < w && ((ax + ay) & 1) === 0) px.raw.dot(ax, ay, u < 0.3 ? GLOW : u < 0.6 ? WARD2 : WARD, 0.45, { noLine: true });
+    }
+    for (let ay = by; ay <= by + 1; ay++) {      // the belly's foot, lit
+      const h = hsh(ax, ay + 90);
+      if (((ax + ay) & 1) === 0 && h < edge * (0.35 + 0.35 * gg)) px.raw.dot(ax, ay, ay === by ? WARD : WARD2, 0.44, { noLine: true });
     }
     for (let ay = 0; ay <= 4; ay++) {      // the pool on the road
       const q = Math.pow((ax - mid) / (rx * 1.04), 2) + Math.pow((ay - 1.6) / 3.1, 2);
@@ -111,28 +116,31 @@ export const draw = (px0, F, o = {}) => {
   const g = p.glow ?? 0.5, bob = p.bob ?? 0, sw = p.sw ?? 0, roll = p.roll ?? 0, by = Math.round(bob * 2) / 2;
   const tail = cl((p1.sw ?? 0) * 0.5 + (p2.sw ?? 0) * 0.5, -9, 9);       // what hangs on the shed lags it a beat
 
-  // the dark under the shed
+  // ---- under the shed: OPEN (owner, 2026-11-30: the old dark bands "read like a wall behind the wheels"). From the top
+  // down: the belly (floor joists and the far sill) in shadow, its lower edge lit blue by the engine; below it the far row
+  // of wheels, the axles running across to the near hubs, and the road itself (left transparent: the board shows through)
+  const X = Math.round(sw * 0.3), WXs = WX.map((x) => x + X), rl = roll + X / WR;   // the attack's lurch carries the whole machine, wheels rolling with it
+  const U0 = BX1 + 3 + X, U1 = FX1 - 2 + X, SB = WY - WR;          // the underside's ends; the sill's foot = the near wheels' tops
   px.part();
-  const bands = [[EAVE + 1, -19, UNDER0], [-19, -13, UNDER1], [-13, -7.5, UNDER2], [-7.5, -2.4, UNDER3]];
-  for (const [y0, y1, m] of bands) px.poly([[BX1 + 2, y0], [FX1 - 1, y0], [FX1 - 1, y1], [BX1 + 2, y1]], m, 0.4, { noLine: true });
-  // dither the band seams one pixel at a time
-  for (const [y] of bands.slice(1)) for (let x = BX1 + 2; x < FX1 - 1; x += 0.5) if ((Math.floor(x * 2) & 1) === 0) px.raw.dot(x * K, y * K - 1, UNDER2, 0.41, { noLine: true });
-  // the chassis in the dark: two long sills, cross beams, the axles through the wheel hubs
+  px.poly([[U0, SB], [U1, SB], [U1, SB + 2], [U0, SB + 2]], UNDER1, 0.4, { noLine: true });                    // the belly
+  for (let x = U0; x < U1; x += 0.5) if ((Math.round(x * 2) & 1) === 0) px.raw.dot(Math.round(x * K), Math.round((SB + 2) * K), UNDER0, 0.41, { noLine: true });   // its dithered foot
+  for (const x of [-39.5, -21.5, -3.5, 14.5, 31].map((v) => v + X)) { px.rect(x, SB, 1.6, 3.6, UNDER2, 0.42, { noLine: true }); px.raw.dot(Math.round((x + 0.8) * K), Math.round((SB + 3.6) * K), WARD, 0.43, { noLine: true }); }   // joists hanging, their ends catching the glow
+  // the far row of wheels, a tone down, set back and up
+  for (const x of WXs) wheel(px, x + FDX, WY + FDY, rl, 1, true);
+  // the axles, from each far hub across to its near hub
   px.part();
-  px.line(BX1 + 3, -15.2, FX1 - 2, -15.2, OAK, 0.6, { fix: 0, noLine: true });
-  px.line(BX1 + 3, -14.4, FX1 - 2, -14.4, IRONK, 0.6, { fix: 0, noLine: true });
-  for (const x of [-38, -30, -12, 10, 31]) { px.rect(x, -15, 1.6, 7, OAK, 0.62, { fix: 1, noLine: true }); px.line(x + 0.4, -15, x + 0.4, -8.4, OAKL, 0.64, { fix: 2, noLine: true }); }
-  for (const x of WX) { px.line(x - 1, WY, x + 3.4, WY, IRON, 0.7, { fix: 1, noLine: true }); px.line(x - 1, WY + 0.5, x + 3.4, WY + 0.5, IRONK, 0.71, { fix: 0, noLine: true }); }
-  px.line(WX[0], WY, WX[2], WY, IRON, 0.7, { fix: 1, noLine: true });
-  px.line(WX[0], WY + 0.5, WX[2], WY + 0.5, IRONK, 0.71, { fix: 0, noLine: true });
+  for (const x of WXs) { px.capsule(x + FDX, WY + FDY, 0.8, x, WY, 0.8, IRON, 1.5, { cast: 0 }); px.line(x + FDX + 0.4, WY + FDY + 0.6, x, WY + 0.6, IRONK, 1.52, { fix: 0, noLine: true }); }
 
-  // the far wheels, a tone down, set a little ahead and up
-  for (const x of WX) wheel(px, x + 2.4, WY - 1.2, roll, 1, true);
+  underglow(px, g, U0, U1, SB + 2);
 
-  underglow(px, g, BX1 + 2, FX1 - 1);
+  // the sill: the shed's foot, resting on the axles (it does not bob: the body settles on it)
+  px.part();
+  px.rect(U0, SB - 1.8, U1 - U0, 1.8, OAK, 3.3, { fix: 1, cast: 1 });
+  px.line(U0, SB - 0.5, U1, SB - 0.5, IRONK, 3.31, { fix: 0, noLine: true });
+  for (const x of WXs) { px.rect(x - 2.2, SB - 1.9, 4.4, 1.6, IRON, 3.34, { fix: 2 }); px.dot(x - 1.2, SB - 1.2, STEEL, 3.36, { fix: 4, noLine: true }); px.dot(x + 1.2, SB - 1.2, STEEL, 3.36, { fix: 4, noLine: true }); }   // the axle blocks
 
   // ---- the shed and ram ride the bob
-  const Y = by, X = Math.round(sw * 0.3);
+  const Y = by;
   // the plank wall under the eaves, a dark sill at its foot
   px.part(); const wall = px._pid;
   px.poly([[BX1 + 3 + X, -26 + Y], [FX1 - 2 + X, -26 + Y], [FX1 - 2 + X, -15.6 + Y], [BX1 + 3 + X, -15.6 + Y]], OAK, 3.2, { round: 0.2, cast: 1 });
@@ -236,7 +244,12 @@ export const draw = (px0, F, o = {}) => {
   px.rect(f0[0] - 6 + dr * 0.4, f0[1] + 1.6 + fl * 0.5, 2.4, 2.8, GREY, 6.74, { fix: 3 });
 
   // the near wheels, turning, in front of it all
-  for (const x of WX) wheel(px, x, WY, roll, 8, false);
+  for (const x of WXs) {
+    wheel(px, x, WY, rl, 8, false);
+    px.part();     // the iron hanger from the axle block down to the hub, outside the turning spokes: the wheel is fixed to the frame
+    px.capsule(x, WY - WR - 0.4, 0.75, x, WY - 0.8, 0.7, IRON, 8.035, { cast: 0 });
+    px.dot(x - 0.3, WY - WR + 1.4, STEEL, 8.037, { fix: 4, noLine: true });
+  }
   const hd = [(hx + 17.6) * K, (ry + 1.4) * K], lights = [{ x: ce[0] * K, y: ce[1] * K, r: 26 + 26 * cl(g, 0, 1.3), col: "#9ab6d8", k: 0.22 + 0.22 * cl(g, 0, 1.5) }];
   if ((p.flash ?? 0) > 0.4) lights.push({ x: hd[0], y: hd[1], r: 40, col: "#bcd6f2", k: 0.5 * p.flash });
   return { head: hd, rx, ce: [ce[0] * K, ce[1] * K], light: lights[0], lights };
@@ -255,7 +268,7 @@ export const fx = (px, F, info, clip) => {
     e(hx0 + (3 + (1 - u) * 3) * K, hy0 + (4 - (1 - u) * 5) * K, (2 + u * 2) * K, (1.6 + u * 1.6) * K, DUST2, 20, { noLine: true });   // a little dust
     for (let i = 0; i < 9; i++) {      // pale-blue sparks thrown off the brow
       const a = -2.3 + i * 0.55, r = (3 + (1 - u) * 11 + (i % 3) * 2) * K;
-      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1]]) px.raw.dot(hx0 + Math.cos(a) * r * 0.9 + dx, hy0 + Math.sin(a) * r * 0.7 + dy, i % 2 ? WARD2 : CORE, 20.2, { noLine: true });
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1]]) px.dot(hx0 + Math.cos(a) * r * 0.9 + dx, hy0 + Math.sin(a) * r * 0.7 + dy, i % 2 ? WARD2 : CORE, 20.2, { noLine: true });   // fx gets the plain Pix (no big()): raw pixels
     }
   }
   if (clip === "attack" && (p.flash ?? 0) > 0.5) {
