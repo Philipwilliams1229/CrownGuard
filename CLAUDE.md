@@ -1324,6 +1324,9 @@ the owner's decisions and a 9-question report checklist. The owner's calls the s
 - Painters: Greenwood `render/overhaul/bridges.js`, Iron `render/overhaul/iron/bridges.js`, Hollow and Rime
   `render/bridge.js` (table in BRIDGES.md). Review tool: `node scripts/bridge-sheet.mjs [only=] [stage=1]`;
   staged walkers by hand: `ovh-millrace.html?realm=&faction=&stage=K&pose=0|1&frames=1`.
+- **Skills** (`.claude/skills/`): `bridge-review` (the whole loop: rulebook, bridge-sheet, checklist, fix, prove)
+  and `before-after` (`node scripts/before-after.mjs page=... base=<ref> | before=<page>`: a labelled pair from the
+  real game, the "before" unpacked read-only from a git ref and served on a second port, never by swapping files).
 - Lab lesson: a lab's own `import("/src/...")` of a module the dev server has re-served as `?t=` is a SECOND,
   empty copy (empty BRIDGES, unregistered overhaul slots): find the loaded URL in
   `performance.getEntriesByType("resource")` (as ovh-millrace.html's `loaded()` does).

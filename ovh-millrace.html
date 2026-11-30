@@ -161,6 +161,7 @@
         }
         info.push(`saved .shots/ovhb_${TAG}_0..${N - 1}.png`);
         status(info.join("\n"));
+        document.body.appendChild(crop());   // the last frame on the page too (scripts/before-after.mjs shoots it)
         document.title = "DONE";
       } else {
         await save(`ovhb_${TAG}`);
