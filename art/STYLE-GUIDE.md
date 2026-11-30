@@ -654,12 +654,13 @@ describe today's painters.
   (`reflection()`: the arches close into rings, the stones go to
   water-tinted shade broken into thinning ripple dashes; `REFLECT_A` 0.85,
   `REFLECT_MIX` 0.42), with no dark outline at the waterline, so the arch
-  openings run into their reflection; timber and fen trestles too. Wide
-  water gets an ODD number of arches: the middle one is the boats'
-  navigation bay (`NAV_BAY` 19 clear, centred on the water's middle;
-  art/BRIDGES.md section 5), side arches about `ARCH_SPAN` 22 wide, one arch
-  over all when a side arch would be under `SIDE_ARCH_MIN` 7 (2026-11-30; it
-  was an even number with a pier mid-stream). The corner walls of an across span are short, low footings at
+  openings run into their reflection; timber and fen trestles too. Supports
+  in the water are MIRRORED about the river's middle, where the boats row
+  (art/BRIDGES.md sections 2 and 5): stone is ONE arch unless the water fits
+  three equal boat-wide arches (Ironmouth), then the middle arch is the widest
+  (`NAV_WIDE` 26); timber piles and bents leave a `NAV_BAY` 19 opening in the
+  middle, no brace across it, and none at all where the water is too narrow
+  (2026-11-30). The corner walls of an across span are short, low footings at
   the bank. Pier foam (water.js `boardPiers`) sits where the river's line
   leaves the deck's footprint (`PIER_OUT` 4 past its side), at the starling
   noses on any crossing angle. Look at every span of a board with

@@ -61,9 +61,9 @@ Rules:
 
    | Kind | Clear span between supports | Depth under the deck | Notes |
    |---|---|---|---|
-   | Timber beam / trestle | 6-9 units between bents (`SPEC.step` 6-7), except ONE navigation bay | stringers 1-2 units | Bents in rows ACROSS the river, each bent = cap + 2-4 piles + X brace. |
-   | Navigation bay (any kind) | 18-20 units, centred on the river's centre line | | No pile, pier or brace inside it. See section 5. |
-   | Stone arch | about `ARCH_SPAN` 22 each | arch ring 2-3 units at the crown | A pier between each pair of arches, a cutwater nose upstream. Arches are round or segmental, never pointed, never flat. The boats row the river's centre line, so a pier never stands there: an ODD number of arches, the middle one the navigation bay. (Fixed 2026-11-30 in bridge.js `piersOf`: `NAV_BAY` 19 clear in the middle, `SIDE_ARCH_MIN` 7, else one arch over the whole water. Before, a pier stood mid-span with an even number of arches.) |
+   | Timber beam / trestle | 6-9 units between bents (`SPEC.step` 6-7), except ONE navigation bay | stringers 1-2 units | Bents in rows ACROSS the river, each bent = cap + 2-4 piles + X brace. Mirrored about the river's middle (bay first, then evenly out to each bank). No brace ever crosses the bay. Water too narrow for the bay plus a bent each side: no pile in the water at all, one clear span on its abutments. |
+   | Navigation bay (any kind) | 18-20 units clear (`NAV_BAY` 19), centred on the river's centre line; a stone bridge with several arches makes it the WIDEST arch (`NAV_WIDE` 26) | | No pile, pier or brace inside it. See section 5. |
+   | Stone arch | ONE arch unless the water under the deck's middle fits three EQUAL arches each at least `NAV_BAY` clear (about 66 wide: only Ironmouth today) | arch ring 2-3 units at the crown | Then the middle (boats') arch is the widest and the side arches are MIRRORED about it, about `SIDE_SPAN` 18 apart, the same count on both faces. A cutwater nose upstream on each pier. Arches round or segmental, never pointed, never flat. (Owner, 2026-11-30: "symmetrical"; "if there isnt space to do two evenly, and still have space for a boat ... just one long one". bridge.js `piersOf`, `mirrored`.) |
    | Fen / broken timber | as timber | | Broken planks are allowed; a broken STRUCTURE (a missing pile under a cap) is not. Decay is in the skin. |
 
 6. **The deck's curve is the walk curve.** Draw the deck from the same profile function the engine

@@ -93,10 +93,21 @@ const K = [0.56, 0.44];     // where a thing's shadow falls, per unit of height 
 const PILE_OUT = 3.4;
 const EMB = 0.62;           // an abutment's pitched side: its fall per unit out from the deck
 const EMB_STONE = 0.9;
-const NAV_BAY = 19;          // the clear middle arch the boats row through (art/BRIDGES.md: 18-20)
+// Supports in the water (art/BRIDGES.md sections 2 and 5; owner, 2026-11-30: "symmetrical", "if there
+// isnt space to do two evenly, and still have space for a boat ... just one long one", and the middle
+// span "wide enough for boats to pass without running into it"): the boats row the water's middle, so
+// the middle opening is always clear and centred there, and every other support is mirrored about it.
+const NAV_BAY = 19;          // the boats' clear opening, at least (art/BRIDGES.md: 18-20)
+const NAV_WIDE = 26;         // a stone bridge with several arches: its middle (the boats') arch, clear
 const PIER_HALF = 2.2;       // half a pier's thickness (stoneFace cuts the arches 2.2 either side)
-const SIDE_ARCH_MIN = 7;     // a side arch narrower than this is a slot: one arch over the whole water instead
-const ARCH_SPAN = 22;        // a stone span's arches: about this wide each (wider water, more arches)      // the stone kind's, steeper: dressed walling, not a bank of rubble
+const SIDE_SPAN = 18;        // a stone bridge's side arches: about this far apart
+// supports mirrored about `mid`: the first pair `bay` either side (the boats' opening between them), then
+// `n` evenly spaced steps out to `edge` (the distance from mid to the water's end) on each side
+const mirrored = (mid, bay, edge, n) => {
+  const out = [];
+  for (let k = 0; k < n; k++) { const d = bay + ((edge - bay) * k) / n; out.push(mid - d, mid + d); }
+  return out.sort((a, b2) => a - b2);
+};
 
 // ---- colour, as plain numbers (the bake paints pixel by pixel) -----------
 const CREAM = [255, 243, 210], PLUM = [42, 28, 44];
@@ -717,10 +728,10 @@ const bakeSpan = (b0, pal) => {
   if (!stone && !F.near) {
     const ra = F.wetRun(HALF + 2.1), rb = F.wetRun(-HALF - 2.1);
     const lo = Math.min(ra ? ra[0] : 99, rb ? rb[0] : 99) + 3.2, hi = Math.max(ra ? ra[1] : -99, rb ? rb[1] : -99) - 3.2;
-    if (hi >= lo - 6) {
-      const n = hi - lo < 6 ? 0 : Math.max(1, Math.round((hi - lo) / 15));
-      for (let k = 0; k <= n; k++) bents.push(n ? lo + ((hi - lo) * k) / n : (lo + hi) / 2);
-    }
+    // rows of piles across the stream, mirrored about its middle with the boats' opening clear between
+    // the first pair; out to the banks no more than 15 apart; water too narrow for that: none in it
+    const halfW = (hi - lo) / 2, bay = NAV_BAY / 2 + 1.1;
+    if (halfW >= bay) bents.push(...mirrored((lo + hi) / 2, bay, Math.max(halfW, bay), Math.max(1, Math.ceil((halfW - bay) / 15))), lo, hi);
     for (const cp of cornerPiles) bents.push(cp.e * (F.half - 2));
   }
   // the shadow side (away from the sun): its piles stand in the deck's shadow
@@ -732,21 +743,16 @@ const bakeSpan = (b0, pal) => {
     if (!run) return { run: null, piers: [] };
     run = [Math.max(run[0], -F.half + 4.5), Math.min(run[1], F.half - 4.5)];
     if (run[1] - run[0] < 4) return { run: null, piers: [] };
-    // art/BRIDGES.md section 5: the River Watch's boats row the river's
-    // middle, so NO pier stands there. The middle arch is the navigation bay
-    // (NAV_BAY clear, centred on the water's middle at this face); narrow
-    // water is one arch; wider water adds side arches about ARCH_SPAN each,
-    // so the count is always odd. (Until 2026-11-30 a pier stood mid-span,
-    // in the boats' line, with an even number of arches.)
-    const wide = run[1] - run[0] > (F.near ? 24 : 18);
-    if (!wide) return { run, piers: [] };
-    const uc = (run[0] + run[1]) / 2, bay = NAV_BAY / 2 + PIER_HALF;
-    const side = uc - bay - run[0];          // room for the arches either side of the bay
-    if (side < SIDE_ARCH_MIN) return { run, piers: [] };
-    const n = Math.max(1, Math.round(side / ARCH_SPAN));
-    const piers = [uc - bay, uc + bay];
-    for (let k = 1; k < n; k++) piers.push(uc - bay - (side * k) / n, uc + bay + (side * k) / n);
-    return { run, piers: piers.sort((a, b2) => a - b2) };
+    // art/BRIDGES.md section 5: the River Watch's boats row the river's middle, so NO pier stands
+    // there (until 2026-11-30 a pier stood mid-span, in the boats' line, with an even arch count).
+    // ONE arch unless the water under the deck's middle could take three EQUAL arches each wide enough
+    // for a boat; then the boats' arch is the widest (NAV_WIDE) and the rest mirror each other, their
+    // count set by that middle line so both faces agree
+    const r0 = F.wetRun(0) || run, w0 = r0[1] - r0[0];
+    if (w0 < 3 * NAV_BAY + 4 * PIER_HALF) return { run, piers: [] };
+    const bay = NAV_WIDE / 2 + PIER_HALF, n = Math.max(1, Math.round((w0 / 2 - bay) / SIDE_SPAN));
+    const half = (run[1] - run[0]) / 2;
+    return { run, piers: half - bay < 4 ? [] : mirrored((run[0] + run[1]) / 2, bay, half, n) };
   };
 
   // ======== back to front ========
@@ -902,10 +908,12 @@ const bakeSpan = (b0, pal) => {
       // the deck with the trestle piles and their bracing, and fieldstone
       // abutments at each bank
       const vlo = run ? run[0] + 2.4 : 0, vhi = run ? run[1] - 2.4 : 0;
-      const piles = [];
-      if (run && vhi - vlo > 6) {
-        const n = Math.max(1, Math.round((vhi - vlo) / 9));
-        for (let k = 1; k < n + 1; k++) piles.push(vlo + ((vhi - vlo) * k) / (n + 1));
+      // piles mirrored about the water's middle, the boats' opening clear between the first pair, the
+      // rest no more than 9 apart out to the abutments; narrow water: no pile in it at all
+      let piles = [];
+      if (run) {
+        const half = (vhi - vlo) / 2, bay = NAV_BAY / 2 + 1.1;
+        if (half - bay > 2) piles = mirrored((vlo + vhi) / 2, bay, half, Math.max(1, Math.ceil((half - bay) / 9))).filter((u) => u > vlo + 2 && u < vhi - 2);
       }
       const edgesU = [vlo, ...piles, vhi];
       const braces = [];
@@ -913,6 +921,7 @@ const bakeSpan = (b0, pal) => {
         const ua = edgesU[k] + (k === 0 ? 0 : 1.1), ub = edgesU[k + 1] - (k === edgesU.length - 2 ? 0 : 1.1);
         const za = zTop(ua) - 3.8, zb2 = zTop(ub) - 3.8;
         if (Math.min(za, zb2) + DROP < 4.2 || ub - ua < 3) continue;
+        if (ua < (vlo + vhi) / 2 && ub > (vlo + vhi) / 2) continue;   // never across the boats' opening
         braces.push([ua, za, ub, -DROP + 0.6], [ua, -DROP + 0.6, ub, zb2]);
       }
       const onLine = (u, z, [ua, za, ub, zb2]) => {
