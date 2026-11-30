@@ -94,6 +94,7 @@ const shape = (wp) => {
   const pt = (n) => [f[n], f[n + 1]];
   return { E: pt(0), W: pt(2), T: [pt(4), pt(6), pt(8), pt(10), pt(12)], B: pt(14) };
 };
+const TROUS = mat("#6a4c30"), HOOF = mat("#3e3230", { contrast: 1.2, floor: 1 });
 const LEAD = mat("#b89868"), N_W = [-0.12, -0.3, 0.95];
 const unit = (a) => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
 
@@ -108,35 +109,47 @@ const make = (s) => (px, F, o = {}) => {
   const hh = [14.4 + (p.hx ?? 0), -12.4 + (p.hy ?? 0)];          // the head's point in the side's terms (forward, up)
                                         // wings: behind everything in FRONT, over the barrel in BACK
 
-  // ===== THE LEGS: one swappable block (the new flying-leg poses replace hindLegs / foreLegs and nothing else) =====
+  // ===== THE LEGS: the side's owner-picked pose (fig-gryphon.js hind() / fore() / talons(), held at lg 0.5 / tl 0.3, lifted by `give`) =====
+  // FRONT: the forelegs come at us under the breast (forearm foreshortened short and thick, gold knuckle, the scaly foot hanging down, three
+  // toes with dark hooked claws toward us); the hind legs hang behind them, the hooves showing past the feet, darker. BACK: the hind legs hang
+  // toward us either side of the tail, knees bent, tufts, hooves with their flat dark soles toward us; the forelegs mostly hidden.
   const hindLegs = () => {
-    // hind legs: the lion's, trailing (FRONT: hidden behind the body, the paws peeping; BACK: coming at us)
-    const zH = s > 0 ? 1.5 : 6;
-    for (const side of [nS, fS]) {
-      const bias = side > 0 ? -1 : 0, lat = side * (s > 0 ? 5 : 6.2);
-      const HQ = (l, y, dep) => (s > 0 ? Q(l, y, dep) : [l, by + y - 0.1 * dep]);
-      const hp = HQ(lat, 5, -11), kn = HQ(lat + side * 1.6, 9.4, -13 - lg * 0.8), hk = HQ(lat + side * 0.6, 9, -16.4 - lg * 3.4 + (s < 0 ? 0 : 0)), pw = HQ(lat, 8.4 + lg * 1.8, -19.6 - lg * 4.6);
-      px.limb([hp, kn, hk, pw], [4.2, 2.8, 2, 1.8], TAWNY, zH, { bias, cast: 1 });
-      px.ellipse(pw[0], pw[1] + 0.4, 2.2, 1.6, TAWNY, zH + 0.01, { bias, floor: 1 });
-      for (let i = -1; i <= 1; i++) px.dot(pw[0] + i * 1.5, pw[1] + 2, IRONK, zH + 0.02, { noLine: true });
+    const g = p.give ?? 0, zH = s > 0 ? 1.5 : 6;
+    const POSE = { near: [[-11, 5], [-9.2, 11.2], [-13.8, 15.8], [-14.4, 20.4]], far: [[-6.8, 3.4], [-4.2, 8.8], [-6.8, 13.2], [-6.4, 17.2]] };
+    for (const [name, side] of [["near", nS], ["far", fS]]) {
+      const far = name === "far", bias = far ? -1 : 0, lt = far ? [4.4, 6, 5.4, 5.4] : [5, 7.2, 6.4, 6.4], z = zH - (far ? 0.2 : 0);
+      const P = POSE[name].map(([, y], i) => [side * lt[i], by + y - [0, 0.4, 1, 1.4][i] * g]);
+      px.body(1);
+      px.limb([P[0], P[1], P[2], [P[3][0], P[3][1] - 1.5]], [4.2, 2.7, 1.7, 1.5], TAWNY, z, { bias, cast: 1 });
+      const F = [P[3][0], P[3][1] - 0.6];
+      px.capsule(F[0], F[1], 1.4, F[0], F[1] + 1.2, 1.2, TAWNY, z + 0.01, { bias, cast: 0 });
+      px.body(0); px.part();
+      px.ellipse(F[0], F[1] + (s > 0 ? -0.6 : 0.4), 2.6, 1.8, MANE, z + 0.015, { bias: bias - 1, cast: 0 });
+      if (s > 0) {
+        px.poly([[F[0] - 2.2, F[1] + 0.6], [F[0] + 2.2, F[1] + 0.6], [F[0] + 2.6, F[1] + 3], [F[0] - 2.6, F[1] + 3]], HOOF, z + 0.02, { bias, cast: 0, floor: 1 });
+        px.line(F[0] - 1.2, F[1] + 1.2, F[0] - 1.2, F[1] + 2.4, HORN, z + 0.025, { bias, noLine: true });
+      } else {
+        px.ellipse(F[0], F[1] + 1.8, 2.8, 2, HOOF, z + 0.02, { bias, cast: 0, floor: 1 });
+        px.line(F[0] - 1.6, F[1] + 0.8, F[0] + 1.6, F[1] + 0.8, HORN, z + 0.025, { bias, noLine: true });
+      }
     }
   };
   const foreLegs = () => {
-    // ---------- the forelegs: the eagle's, tucked (FRONT: the golden talons coming at us; BACK: behind the body) ----------
-    const zF = s > 0 ? 9.2 : 1;
-    for (const side of [nS, fS]) {
-      const bias = side > 0 ? -1 : 0, lat = side * 4.6;
-      const th = Q(lat, 4, 7.6), kn = Q(lat + side * 0.6, 9 - tl * 2, 7.4 + tl * 3.4), ft = Q(lat, 12.4 - tl * 8 + (p.rake ?? 0) * 7, 8.6 + tl * 7.4);
+    const g = p.give ?? 0, z = s > 0 ? 8.8 : 1, FD = 0.12;
+    const PO = { near: [[7, 6.5], [19.6, 7.9], [21.4, 16.5]], far: [[4.8, 3.9], [17.4, 5.3], [19.2, 13.9]] };
+    for (const [name, side] of [["near", nS], ["far", fS]]) {
+      const far = name === "far", bias = far ? -1 : 0, [th, kn, ft] = PO[name], lat = far ? 4.2 : 4.6;
+      const Y = (pt, gk) => by + pt[1] - gk * g + s * FD * pt[0];
+      const T = [side * lat * 0.8, Y(th, 0)], K = [side * (lat + 0.6), Y(kn, 0.3)], Ft = [side * lat, Y(ft, 1.1)];
       px.body(1);
-      px.limb([th, kn, ft], [4, 2.9, 1.5], MANE, zF, { bias, cast: 1 });
-      px.capsule(kn[0], kn[1], 2.4, ft[0], ft[1], 1.5, GOLD, zF + 0.01, { bias, wrap: true });
-      px.dot(kn[0] + 0.4, kn[1] + 1.4, GOLD, zF + 0.02, { fix: 4, noLine: true });
+      px.limb([T, K], [3.8, 2.8], TROUS, z, { bias, cast: 1 });
+      px.capsule(K[0], K[1], 2, Ft[0], Ft[1], 1.2, GOLD, z + 0.01, { bias, wrap: true });
       px.body(0); px.part();
-      const sp = cl(tl - 0.4, 0, 1);
+      px.ellipse(K[0], K[1] + 0.4, 2.4, 2, GOLD, z + 0.012, { bias, cast: 0 });
       for (const k of [-1, 0, 1]) {
-        const e = [ft[0] + k * (1.5 + sp * 1.2), ft[1] + (s > 0 ? 2.4 : -0.6) + sp * 0.6];
-        px.capsule(ft[0], ft[1], 0.95, e[0], e[1], 0.7, GOLD, zF + 0.02, { bias, cast: 0 });
-        px.dot(e[0], e[1] + (s > 0 ? 0.8 : -0.4), IRONK, zF + 0.03, { noLine: true });
+        const E = [Ft[0] + k * 1.8, Ft[1] + 1.8];
+        px.capsule(Ft[0], Ft[1], 0.9, E[0], E[1], 0.7, GOLD, z + 0.02, { bias, cast: 0 });
+        px.capsule(E[0], E[1], 0.6, E[0] - k * 0.2, E[1] + 1.5, 0.4, IRONK, z + 0.03, { bias, cast: 0, floor: 1 });
       }
     }
   };

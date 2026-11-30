@@ -324,9 +324,9 @@ artists): dragon, ram, bat, ice drake, wraith and Barrow Wight are in `VIEWS_ON`
 (enemies.js: a `def.fly` type with `PIX[skin].views` goes through `vertSheet` with its heading; checked live in Free
 Play, each switched front / back on up / down stretches). The wight's side is `fig-wraith.js`'s `WIGHT` export:
 `SIDE_OF` in scripts/lib/views-cases.mjs and views-render.mjs maps it. The gryphon's views
-(`fig-gryphon-views.js`) are drawn but OFF: the owner wants its wings redone with more feathers, side view too, and
-the knight's legs to stop flopping with the wingbeat (session "Gryphon wing redesign concepts", brief
-`art/briefs/gryphon-wings.md`); redo the views on the picked wings, then add "gryphon". Sea serpent: no views (it
+(`fig-gryphon-views.js`) are ON (2026-11-30), redrawn on the owner's new gryphon (feathered wings, golden-eagle head,
+the bounce, the flying legs with talons and hooves; brief `art/briefs/gryphon-wings.md`); its legs are one block
+(`===== THE LEGS =====`) reading the side's held pose. Sea serpent: no views (it
 swims mostly under water). The dragon's tail SWISHES (owner, same day): a travelling S-wave once a loop, ~13 px at the spade
 in the side (fig-dragon.js `spineAt`), side to side in FRONT/BACK; from behind the tail hangs low toward us, so
 views-check ACCEPTS "dragon BACK ground". **The Siege Ram is a MAGIC machine now** (owner: "I always figured the siege ram was
