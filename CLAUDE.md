@@ -1341,6 +1341,9 @@ the owner's decisions and a 9-question report checklist. The owner's calls the s
 - Painters: Greenwood `render/overhaul/bridges.js`, Iron `render/overhaul/iron/bridges.js`, Hollow and Rime
   `render/bridge.js` (table in BRIDGES.md). Review tool: `node scripts/bridge-sheet.mjs [only=] [stage=1]`;
   staged walkers by hand: `ovh-millrace.html?realm=&faction=&stage=K&pose=0|1&frames=1`.
+- **Skills** (`.claude/skills/`): `bridge-review` (the whole loop: rulebook, bridge-sheet, checklist, fix, prove)
+  and `before-after` (`node scripts/before-after.mjs page=... base=<ref> | before=<page>`: a labelled pair from the
+  real game, the "before" unpacked read-only from a git ref and served on a second port, never by swapping files).
 - Lab lesson: a lab's own `import("/src/...")` of a module the dev server has re-served as `?t=` is a SECOND,
   empty copy (empty BRIDGES, unregistered overhaul slots): find the loaded URL in
   `performance.getEntriesByType("resource")` (as ovh-millrace.html's `loaded()` does).
@@ -2766,7 +2769,7 @@ Fable's audit: most likely iOS killed the page for memory. Fixed the same day (n
   sound button turns tidy.js's unplugging off. Serve to a phone: `npx vite --host` (add `VITE_REPRO=1` for a
   home-screen icon, which opens the bare address), or build with `VITE_REPRO=1` and `npx vite preview --host --outDir`.
   Found on the way, not fixed: the campaign map's first open froze the phone ~30 s; in Safari with its toolbars (a
-  292-pt tall page) CampaignMap's view / `far` effects loop ("Maximum update depth") and the screen crashes.
+  292-pt tall page) CampaignMap's view / `far` effects loop ("Maximum update depth") and the screen crashes. Then it hit the home-screen app twice (crash log, 2026-11-28, React #185 thrown from `syncFar` on leaving a Muster battle; not reproduced in Chromium at 874x402 / 874x292 / turned): guarded 2026-11-30, the map's two ResizeObservers read sizes on the next frame (never inside the observer's delivery) and `syncFar` sets `far` only when it really changes (`farRef`). Pending: no #185 in the next crash reports.
 - **First report from the recorder** (same day, Whalebone wave 3, "screen": `l.ms` undefined): the
   wave preview's foe icon (`pixIcon`) asks for the `idle` clip, and the sea serpent has none.
   pixrigs.js `clipFrame` now falls back to the walk for a missing idle (or attack) clip. Settings'
@@ -2790,11 +2793,12 @@ in a worktree and pushed straight to origin/main, so the Desktop folder's own ma
   rate a screen can't divide evenly still averages true. **The frame counter** (`prefs.showFps`, default ON while the owner
   tests; turn the default off before publishing to the App Store): a small bright green number in
   the screen's upper right corner in a battle, frames painted in the last second (it reads 4 when
-  paused and 30 in a quiet build phase: that is the saving, not a fault). The engine takes the real
+  paused and 30 while nothing moves: that is the saving, not a fault). The engine takes the real
   time between the frames it runs (capped at 70 ms, was 50), so the game's speed is the same
   (checked at 24 / 30 / 60 on made-up 60 and 120 Hz screens: exact rates, equal game time).
-  The board is REPAINTED only when it can have changed: paused = 4 a second; a quiet build phase
-  (no foes, no shots, nothing touched for 1.5 s) = 30 a second; any touch (the `k2` signature:
+  The board is REPAINTED only when it can have changed: paused = 4 a second; nothing moving
+  (no foes on the field, no shots, no rolling logs, nothing touched for 1.5 s; a build phase OR a wave's quiet
+  stretch, since 2026-11-30, owner: "drop to 30 when non movement") = 30 a second; any touch (the `k2` signature:
   selection, build ghost, camera, gold, phase...) paints at once at full pace for 1.5 s. A new
   thing the player can change on the board without any of those fields changing must join `k2`.
 - **Crowd detail** (`src/render/lod.js`, a leaf): `LOD.k` slides 0 -> 1 between 100 and 140 live
