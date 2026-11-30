@@ -20,6 +20,11 @@ terraces / cliff steps here; 6 the war camp as Iron's recurring place, plus a be
 no obvious ruts; 8 fires always lit, more glow at low sun; 9 yes, a stronger storm; 10 concepts, then Ironford
 to play, then the rest.
 
+**Answered so far (owner, 2026-11-29, in the story talks, `art/STORY.md`):** question 2's season is LATE
+AUTUMN ("the fall thing ... fits the end of story vibe perfectly"). These boards become the story's last
+chapter, the Crownlands, the king's heartland at the CENTRE of a more circular campaign map: the mood
+(question 1) should read as the realm's own heart under a usurper, not a border march.
+
 ## Questions
 
 1. **Mood.** Iron today is cold turf, paved road, crags, war camps. Should the overhaul push it toward

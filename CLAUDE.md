@@ -1298,6 +1298,10 @@ fixes are minor. Push to main and I'll fix as I play") it went to main. Pending 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.
+- **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
+  king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
+  last chapter); the Hollow King is the dead king raised. Everything decided and open is in
+  `art/STORY.md`; keep it current as the owner decides. Nothing built.
 - **Hidden mechanics** (2026-11-20): secrets the game never shows or explains. First idea: two
   Powder Keg Runs facing each other whose kegs MEET mid-roll go up together in one much bigger
   blast. The owner would like more like it over time; put ideas to the owner before building any.
@@ -1390,7 +1394,8 @@ Bring these up with the owner; don't act on them unasked.
   Measured there too: the campaign map makes ~760 canvases only the FIRST time (the title's warm-up; ~2 a visit
   after), a level ~500-1000 the first time, and a battle ~35 a second (figure frames baking as new poses show up).
 - **A new name for the game** (2026-11-26, owner: "I still don't like crownguard"; "we'll come back to
-  this"). Ruled out: Siegebreaker / Siege Breaker(s) / Siege Break (a 2024 tower defense on Steam is
+  this"; 2026-11-29, from the story: "Kingsworn I feel is close", parked again; the list is in
+  `art/STORY.md`, Open questions). Ruled out: Siegebreaker / Siege Breaker(s) / Siege Break (a 2024 tower defense on Steam is
   "Siegebreaker"; Halfbrick's iOS "Siege Breakers"; a "Siege Break" app; several more). The owner turned
   down long lists of castle compounds (Marchward, Gatehold...), castle words (Portcullis, Barbican...)
   and "<world> Defense" names. Closest so far: The Best Defense (liked the saying "the best defense is a
@@ -1539,6 +1544,10 @@ Bring these up with the owner; don't act on them unasked.
   ranges ~9.4 MB); ringflash.js's `firenova` front now `0.5 + 0.5 * easeOut(p * 1.15)`. Six halls firing together 1.30 ->
   0.093 ms a frame once baked. `flameS`, `charS`, `behindHall`, `clipFront` and the old centre burst are unused now.
   Weak: foes outside the ring draw in the wrong order against it (two layers only); foes in the inner half never flash.
+  **The Bladewheel's other effects start out from the wheel too** (owner, 2026-11-28: "same changes for all the
+  animations this tower has"): a spike is hidden until it has flown `SPIKE_CLEAR` 24 from the hub (fx.js; the engine
+  still launches and strikes from the hub, so sims are unchanged; the spike carries render-only `sx` / `sy`), and the
+  release sparks and the Brazier's flash ring start at the rim + 10 (was + 4; halls/spiker.js). Pending the owner's look.
   The three above were pushed (2026-11-24). **Round 20** (owner: "lets work with the other fire effects"; brief
   `art/briefs/fx-round20.md`, four Opus artists, `build-fx-concepts.mjs round20`): `fireball20` (`concept/fx-r20-
   fireball.js`: the Pyromancer fireball, the Comet Sling's stone (today it flies with NO fire on it) and the fire pot,
@@ -1938,6 +1947,12 @@ own blows) and is not trampled by that ram again for `RAM_RETRAMPLE_MS`
 archers; Garrison L3 / Errant / Lancer / Levy knights live on 25-55;
 Paladins, the Champion and the gate halberdiers shrug it off. Headless: L3
 knights 200 -> 25, down 1.5 s, then 56 into its flank; L1 still dies.
+**Then 500, heroes 40%** (owner, 2026-11-28: "I pretty much only want the heroes to survive. maybe the grand
+champion"): `crushDmg` 500 kills every soldier through a trample (Radiant Basilica tops out at 493 with the full tree,
+the tier-4 Gate Guard takes 350 through his plate) except the Grand Champion (950); a HERO loses `heroCrush` 0.4 of
+his own max health instead (update.js `trample`), so one trample never kills him and a second ram's can. Headless:
+Wren / Aldric / Ysolde at level 1 each left at 60%. Crowstair `--endure --check-wall`: 1975 / 1367 -> 1985 / 1343,
+0 passes.
 Then (owner, same day) it tramples **heroes and every reinforcement** too:
 `rollOver` (update.js, run for each live `crush` foe right after the ram-wall
 pass) tramples any unit of any band (garrisons, heroes, retinue, militia,
@@ -2053,6 +2068,27 @@ archers don't count, the risen do); after that it walks on, still shooting. `--e
 after (swarm / burst): Ironmouth 426 / 301 -> 466 / 331, Citadel 4051 / 2822 -> 4109 / 3228, Crowstair 1998 / 1295
 -> 1975 / 1367, the Lichgate 907 / 1156 -> 1389 / 1164 (one run each). Provisional; the barrow archers keep it too
 (owner: "yes").
+
+**The Gravecaller walks like the necromancer** (owner, 2026-11-29; a march-on rule like the archers' was tried first and dropped): no `standOff`; `packRange` 110 + `paceK` 0.87;
+spread through the whole wave by `raisersLast` (waves.js `raiser`: raises or tolls up dead, not a boss, not a horn
+from the wood; he left the Hollow's `gather`); the Risen he tolls up are `conjured` and count as the dead for
+`freeRisen`, so soldiers fight them first and a man holding him lets him go for one. Still tolls 10 Risen just ahead
+of himself every 5 s. `--endure` seeds 1 / 2, old -> new (swarm / burst): Cairnfields 1293 / 277, 1324 / 213 ->
+1385 / 345, 1384 / 291; Lichgate 1005 / 821, 1524 / 1076 -> 1711 / 919, 1429 / 972; Throne of Dust 1702 / 1284,
+1403 / 821 -> 2104 / 881, 2165 / 1581; Dead Weir 2904 / 856, 1899 / 630 -> 1725 / 574, 2162 / 541. None stuck.
+
+**The Gravecaller walks like the necromancer** (owner, 2026-11-29; a march-on rule like the archers' was tried first and dropped): no `standOff`; `packRange` 110 + `paceK` 0.87;
+spread through the whole wave by `raisersLast` (waves.js `raiser`: raises or tolls up dead, not a boss, not a horn
+from the wood; he left the Hollow's `gather`); the Risen he tolls up are `conjured` and count as the dead for
+`freeRisen`, so soldiers fight them first and a man holding him lets him go for one. Still tolls 10 Risen just ahead
+of himself every 5 s. `--endure` seeds 1 / 2, old -> new (swarm / burst): Cairnfields 1293 / 277, 1324 / 213 ->
+1385 / 345, 1384 / 291; Lichgate 1005 / 821, 1524 / 1076 -> 1711 / 919, 1429 / 972; Throne of Dust 1702 / 1284,
+1403 / 821 -> 2104 / 881, 2165 / 1581; Dead Weir 2904 / 856, 1899 / 630 -> 1725 / 574, 2162 / 541. None stuck.
+**The Gravecaller too** (owner, 2026-11-29): his stand-off (100 from your soldiers) holds only while some of his column
+on foot is further down the road; the Risen any caller TOLLED up (`u.calledBy`, set in the summon loop) don't count, or
+he would never walk on (update.js `frontOf(g, tms, true)`). He keeps tolling as he marches. `--endure`, old -> new
+(swarm / burst): Cairnfields 885 / 293 -> 1047 / 360, Lichgate 1389 / 1164 -> 1197 / 1141, Throne of Dust 1776 / 1835
+-> 1776 / 1328, Dead Weir seeds 1-3 1837 / 720, 1683 / 643, 1882 / 785 -> 2953 / 568, 1899 / 630, 1920 / 584.
 
 ## Halls stand by the shape of their base (2026-11-18, owner request)
 
@@ -2299,7 +2335,7 @@ Grave Road 6-7, all in its first two waves; the Iron Marches bleed ~8000-9000.
   Road ~200, the Dead Weir ~1070, the Lichgate ~810).
 - After the rollback (Risen 60, toll 10, with the Gravecaller's hiding,
   pips and the wraith changes), seeds 1/2: 8588 / 8751, all 15 held.
-- **The Gravecaller hides in the flood** (owner, 2026-11-10): 10 Risen a toll
+- **The Gravecaller hides in the flood** (owner, 2026-11-10; since 2026-11-29 he walks like the necromancer, see "Necromancers don't drag a wave out"): 10 Risen a toll
   (25 for a few hours: the chapter simmed ~36000, 15 ~18500), packed into ~80 of road ahead of him (update.js summon loop, so a
   caller standing off never raises them behind your line); he walks amid the
   wave's biggest column (`gather: ["gravecaller"]` on the Hollow faction,
@@ -2358,6 +2394,14 @@ lanes (`LANE_OFF`), else its last point on the road. The keg blows there (`lg.fu
 it still blows where it stalls in a crowd first; a bearing that never meets the road goes up at the
 edge as before. Headless, 200 random aims on five boards: every keg whose bearing met the road blew
 on it, and all 55 that crossed two stretches blew on the last.
+
+**A siege ram stops a log** (owner, 2026-11-28): a log (every Log Roller form) that meets a `roadBlock` foe
+breaks on it: it strikes the ram ONCE for its full first-body weight through the plate (`lg.dmg`, pierce: 110 /
+Iron Drum 190 / Powder Keg 135), crushes whoever stands in front of the ram first, and nothing behind it is touched;
+the Powder Keg goes up against it (+ its blast). The ram catches a log `LOG_RAM_REACH` 0.9 x its size out (update.js).
+Headless, a log down the road and one across it: both stopped at the ram, the levies in its lee untouched. Crowstair
+`--endure` unchanged (the sim rolls its logs across the road, never into a ram). Lever if too soft / hard: drop the
+pierce (armor 0.75 takes it to ~28).
 
 ## The Barrow Wight (2026-11-10, owner request)
 

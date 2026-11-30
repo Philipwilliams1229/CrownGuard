@@ -14,6 +14,7 @@
 //   crush          no one holds it: a knight (militia, squire, gate guard) who
 //                  steps in front of it is trampled for `crushDmg` (or killed, with
 //                  none) and knocked aside, and it rolls on; the hero keeps clear
+//   heroCrush      a hero it tramples loses this share of his max health instead
 //   flying         knights cannot block it at all
 //   ranged*        it shoots your knights from outside their reach
 //   ward*          it hands out `guard` to nearby allies (wardFx: its look)
@@ -181,7 +182,7 @@ export const ENEMIES = {
     // speed 30 -> 46 with the wall: the whole army walks at the ram's pace, and
     // at 30 the crowd behind it arrived in one lump and doubled the sim's bleed
     faction: "iron", hp: 2000, speed: 38, bounty: 60, armor: 0.75, mres: -0.5, trapBane: 1.5, size: 34,
-    name: "Siege Ram", atk: 32, atkRate: 1200, castleDmg: 5, immSlow: true, immStun: true, crush: true, crushDmg: 175,
+    name: "Siege Ram", atk: 32, atkRate: 1200, castleDmg: 5, immSlow: true, immStun: true, crush: true, crushDmg: 500, heroCrush: 0.4,
     roadBlock: 50,
     // it never marches bare: [type, base count, more per war-wave, gap ms]
     escort: [["levy", 5, 0.6, 420], ["crossbow", 3, 0.35, 760]],
@@ -292,14 +293,14 @@ export const ENEMIES = {
   gravecaller: {
     faction: "hollow", hp: 380, speed: 55, bounty: 34, armor: 0, mres: 0.65, size: 18,
     name: "Gravecaller", atk: 10, atkRate: 1000, castleDmg: 2,
-    // (owner, 2026-11-10) he hides in the flood: he
-    // walks amid the wave's biggest column (factions.js `gather`) at its pace
-    // (`packRange`) and halts `standOff` 100 from your soldiers, as the
-    // necromancer does, so his own dead stand between him and your line
+    // (owner, 2026-11-29) he walks like the necromancer: no stand-off, spread
+    // through his wave amid its troops (waves.js raisersLast), at their pace
+    // (`packRange`) less 13% (`paceK`), and your soldiers fight his dead first
+    // (update.js freeRisen), so he slips past behind the Risen he tolls up
     summonEvery: 5000, summonFirst: 0, summonAhead: true, summonType: "skeleton", summonCount: 10,
-    standOff: 100, packRange: 110,
+    packRange: 110, paceK: 0.87,
     guard: 3,   // three shield pips (owner, 2026-11-10): steel must strip them before magic bites
-    note: "A robed thing with a bell, warded against most magic and behind three shields only steel can break, who walks in the thick of the dead and keeps well back from your soldiers. The first toll rings the moment he leaves the wood, then every five seconds: each pulls ten more Risen up out of the road itself, in front of him, to meet your line — the flood has a source, and this is it. Reach past it and silence the bell.",
+    note: "A robed thing with a bell, warded against most magic and behind three shields only steel can break, who walks in the thick of the dead. The first toll rings the moment he leaves the wood, then every five seconds: each pulls ten more Risen up out of the road itself, in front of him, to meet your line. Your soldiers turn to fight the dead first, so he slips past behind them — the flood has a source, and this is it. Reach past it and silence the bell.",
   },
   amalgam: {
     // armor 0.2 -> 0, mres 0.2 (owner, 2026-11-10: the ghast's way, it shrugs

@@ -398,6 +398,8 @@ const runGhastHits = (g) => {
   g.ghastHits = keep;
 };
 const LOG_FALLOFF = 0.9, LOG_FLOOR = 0.2, LOG_STALL = 0.25;
+// how far out a siege ram stops a log, x its size (the ram is ~100 x 60 board px)
+const LOG_RAM_REACH = 0.9;
 // the Powder Keg Run's log goes up where it stops, or as it leaves the field
 const logBlast = (g, lg, bx, by) => {
   g.effects.push({ type: "boom", x: bx, y: by, ttl: 420, r: lg.blast });
@@ -623,7 +625,7 @@ const makeEnemy = (type, mult) => {
     flying: !!d.flying, haunts: !!d.haunts, holyOnly: !!d.holyOnly, raisesOnKill: !!d.raisesOnKill, swarms: d.swarms || 0, guard: d.guard || 0, guardMax: d.guard || 0, guardFlash: 0,
     roadBlock: d.roadBlock || 0, packRange: d.packRange || 0, capDist: Infinity,
     airAtk: d.airAtk || 0, airReach: d.airReach || 0, airFight: null, airOx: 0, airOy: 0,
-    immSlow: !!d.immSlow, immStun: !!d.immStun, crush: !!d.crush, crushDmg: d.crushDmg || 0, mounted: !!d.mounted,
+    immSlow: !!d.immSlow, immStun: !!d.immStun, crush: !!d.crush, crushDmg: d.crushDmg || 0, heroCrush: d.heroCrush || 0, mounted: !!d.mounted,
     trampleLeft: d.trample || 0, trampleMax: d.trample || 0, trampleEvery: d.trampleEvery || 0, trampleCd: null,
     rangedAtk: d.rangedAtk || 0, rangedRange: d.rangedRange || 0, rangedRate: d.rangedRate || 0, rangedCd: 0,
     wardEvery: d.wardEvery || 0, wardHits: d.wardHits || 0, wardStep: d.wardStep || 0, wardRange: d.wardRange || 0, wardCd: null, wardFx: d.wardFx || null, wardSelf: d.wardSelf !== false,
@@ -754,7 +756,7 @@ const NECRO_REACH = 250;
 const freeRisen = (g, t, st, tms) => {
   let best = null;
   for (const e of g.enemies) {
-    if (!e.revived || e.dead || e.blockedBy || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.net) continue;
+    if (!(e.revived || e.conjured) || e.dead || e.blockedBy || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.net) continue;
     if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && (!best || e.dist > best.dist)) best = e;
   }
   return best;
@@ -1118,8 +1120,11 @@ const RAM_KNOCK_MS = 1500, RAM_RETRAMPLE_MS = 4000;
 // band's): `crushDmg` (none = the old outright kill), he lets go of whatever
 // he held, is thrown off the ram's path and down RAM_KNOCK_MS, and takes its
 // flank rather than its front for RAM_RETRAMPLE_MS.
+// A HERO is struck for `heroCrush` of his own max health instead (owner, 2026-11-28:
+// only the heroes, and the Grand Champion, should live through one).
 const trample = (g, host, u, ram, tms) => {
-  u.hp -= ram.crushDmg ? ram.crushDmg * (1 - (host.st?.armor || 0)) : u.hp;
+  if (host.kind === "hero" && ram.heroCrush) u.hp -= ram.heroCrush * (u.maxHp || u.hp);
+  else u.hp -= ram.crushDmg ? ram.crushDmg * (1 - (host.st?.armor || 0)) : u.hp;
   g.effects.push({ type: "hit", x: u.x, y: u.y - 10, ttl: 260 });
   g.effects.push({ type: "dust", x: u.x, y: u.y + 6, ttl: 420, r: 14 });
   g.shake = Math.max(g.shake, 4);
@@ -1195,7 +1200,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         // the dead first (freeRisen): a man holding a necromancer drops him
         // for a free risen in his circle, and the necromancer walks on
         const fightsDead = t.kind !== "hero";
-        if (fightsDead && target && target.raiseEvery && target.blockedBy === u.id) {
+        if (fightsDead && target && (target.raiseEvery || (target.summonEvery && !target.summonAtStart && !target.boss)) && target.blockedBy === u.id) {
           const r = freeRisen(g, t, st, tms);
           if (r) { releaseEnemy(g, target); r.blockedBy = u.id; u.targetId = r.id; u.state = "moving"; target = r; }
         }
@@ -2095,6 +2100,7 @@ export function updateGame(g, dt) {
           for (let i = 0; i < e.summonCount; i++) {
             const u = spawnAt(g, e.summonType, e.mult * 0.8, e.summonAhead ? Math.min(TOTAL_LEN - 6, e.dist + 16 + i * step) : e.dist - 14 - i * 7, tms);
             u.bounty = Math.max(1, Math.ceil(u.bounty / 2)); // conjured chaff pays half
+            u.conjured = true;   // the dead: your soldiers fight them first (freeRisen)
             g.effects.push({ type: "raise", x: u.x, y: u.y, fy: u.y + u.size * 0.55, ttl: 600, life: 600 });
           }
           g.effects.push({ type: "toll", x: e.x, y: e.y, ttl: 550, r: 46 });
@@ -3147,7 +3153,7 @@ export function updateGame(g, dt) {
           for (let i = 0; i < n; i++) {
             const ang = (i / n) * Math.PI * 2 + t.spinOff;
             g.projectiles.push({
-              id: nextId(), x: t.x, y: t.y - 8, targetId: null,
+              id: nextId(), x: t.x, y: t.y - 8, sx: t.x, sy: t.y - 8, targetId: null,   // (sx / sy: render only, fx.js SPIKE_CLEAR)
               tx: t.x + Math.cos(ang) * st.range, ty: t.y - 8 + Math.sin(ang) * st.range,
               speed: 360, delay: 0, dmg: st.dmg, dtype: st.dtype, pierce: false, splash: 0,
               burn: 0, burnDur: 0, slow: st.slow || 0, slowDur: st.slowDur || 0,
@@ -3252,8 +3258,23 @@ export function updateGame(g, dt) {
         lg.y += Math.sin(lg.a) * step;
         lg.rolled = (lg.rolled || 0) + step;
         lg.spin += step * 0.09;
+        // a siege ram is a wall across the road: a log that meets it breaks on
+        // it (owner, 2026-11-28). It strikes the ram once with its FULL weight
+        // (the first-body blow, through the plate) and goes no further; the
+        // Powder Keg goes up against it. Bodies in front of the ram are still
+        // crushed first; nothing behind it is touched.
+        let ram = null, ramAlong = Infinity;
         for (const e of g.enemies) {
-          if (e.dead || e.flying || lg.hitIds.includes(e.id)) continue;
+          if (e.dead || !e.roadBlock || e.flying) continue;
+          const dx = e.x - lg.x, dy = e.y - lg.y;
+          const along = dx * Math.cos(lg.a) + dy * Math.sin(lg.a);
+          const across = Math.abs(-dx * Math.sin(lg.a) + dy * Math.cos(lg.a));
+          const reach = (e.size || 34) * LOG_RAM_REACH;
+          if (along < -10 || along > 10 + reach || across > Math.max(lg.w * 0.5, PATH_HALF) + reach) continue;
+          if (along < ramAlong) { ram = e; ramAlong = along; }
+        }
+        for (const e of g.enemies) {
+          if (e.dead || e.flying || e.roadBlock || lg.hitIds.includes(e.id)) continue;
           // distance from the enemy to the log's axle line, across its width.
           // The log reaches the whole road, all three lanes, however narrow it
           // is drawn: it takes its bearing from the centreline, and a foe in
@@ -3262,6 +3283,7 @@ export function updateGame(g, dt) {
           const along = dx * Math.cos(lg.a) + dy * Math.sin(lg.a);
           const across = Math.abs(-dx * Math.sin(lg.a) + dy * Math.cos(lg.a));
           if (Math.abs(along) > 10 || across > Math.max(lg.w * 0.5, PATH_HALF) + (e.size || 14) * 0.5) continue;
+          if (ram && along >= ramAlong) continue;   // behind the ram: the log never gets there
           lg.hitIds.push(e.id);
           // every body it rolls over takes some of its weight: 10% less for
           // the next, never under 40% — the head of a column takes the worst
@@ -3277,6 +3299,12 @@ export function updateGame(g, dt) {
           lg.mom -= lg.drag;
           lg.speed = lg.speed0 * Math.max(0, lg.mom);
           if (lg.mom <= LOG_STALL) { lg.stalled = true; break; }
+        }
+        if (ram && !lg.stalled) {
+          dealDamage(g, ram, lg.dmg, "phys", true, false, lg.src);
+          g.effects.push({ type: "dust", x: lg.x, y: lg.y, ttl: 520, r: 30 });
+          g.shake = Math.max(g.shake, 5);
+          lg.stalled = true;
         }
         if (lg.stalled) {
           // it grinds to a halt in the crowd and breaks apart (the powder keg

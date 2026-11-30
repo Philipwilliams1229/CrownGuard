@@ -191,10 +191,13 @@ const openRamp = (spec, w) => {
 // into one group marked `clock: -2`; startWave (actions.js) spreads them over
 // the wave's road queue (RAISER_SPREAD). Applied after shapeCompany and before
 // any `amid` index is set (the merged group goes last, so none moves).
+// (the Gravecaller too, owner 2026-11-29: `raiser` = raises or tolls up dead,
+// never a boss nor a horn that calls from the wood)
+const raiser = (t) => { const d = ENEMIES[t]; return !!d && !d.boss && (!!d.raiseEvery || (!!d.summonEvery && !d.summonAtStart)); };
 const raisersLast = (spec) => {
-  if (!spec.some((g) => ENEMIES[g[0]]?.raiseEvery)) return spec;
-  const raisers = spec.filter((g) => ENEMIES[g[0]]?.raiseEvery);
-  const out = spec.filter((g) => !ENEMIES[g[0]]?.raiseEvery);
+  if (!spec.some((g) => raiser(g[0]))) return spec;
+  const raisers = spec.filter((g) => raiser(g[0]));
+  const out = spec.filter((g) => !raiser(g[0]));
   const byType = new Map();
   for (const [t, n, , pay = 1] of raisers) { const e = byType.get(t); if (e) e[1] += n; else byType.set(t, [t, n, 0, pay]); }
   for (const grp of byType.values()) { grp.clock = -2; out.push(grp); }
