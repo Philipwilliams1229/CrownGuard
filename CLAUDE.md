@@ -2766,7 +2766,7 @@ Fable's audit: most likely iOS killed the page for memory. Fixed the same day (n
   sound button turns tidy.js's unplugging off. Serve to a phone: `npx vite --host` (add `VITE_REPRO=1` for a
   home-screen icon, which opens the bare address), or build with `VITE_REPRO=1` and `npx vite preview --host --outDir`.
   Found on the way, not fixed: the campaign map's first open froze the phone ~30 s; in Safari with its toolbars (a
-  292-pt tall page) CampaignMap's view / `far` effects loop ("Maximum update depth") and the screen crashes.
+  292-pt tall page) CampaignMap's view / `far` effects loop ("Maximum update depth") and the screen crashes. Then it hit the home-screen app twice (crash log, 2026-11-28, React #185 thrown from `syncFar` on leaving a Muster battle; not reproduced in Chromium at 874x402 / 874x292 / turned): guarded 2026-11-30, the map's two ResizeObservers read sizes on the next frame (never inside the observer's delivery) and `syncFar` sets `far` only when it really changes (`farRef`). Pending: no #185 in the next crash reports.
 - **First report from the recorder** (same day, Whalebone wave 3, "screen": `l.ms` undefined): the
   wave preview's foe icon (`pixIcon`) asks for the `idle` clip, and the sea serpent has none.
   pixrigs.js `clipFrame` now falls back to the walk for a missing idle (or attack) clip. Settings'
