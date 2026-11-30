@@ -148,8 +148,8 @@ const make = (s) => (px, F) => {
   // ---- the neck (a column up to the head), behind or before the barrel as the camera sees it
   // the neck's surge (the side's, the head a beat behind the chest): FRONT the head thrusts at us, drops a few px and
   // swells ~1.1x on the downstroke; BACK it dips forward behind the shoulders and rises again on the upstroke
-  const sh = surgeAt(w - 0.2), g = front ? 1.05 + 0.05 * sh : 1;
-  const hy = Math.round(-69 + b * 0.8 + dang * 0.3 + (front ? 3.5 * sh : 7.5 * (sh + 1)));
+  const sh = surgeAt(w - 0.2), g = front ? 1.1 + 0.05 * sh : 1;   // nearer us with the neck stretched out
+  const hy = Math.round((front ? -61 : -55) + b * 0.8 + dang * 0.3 + (front ? 4.5 * sh : 5.5 * (sh + 1)));
   px.part(); const nid = px._pid;
   px.capsule(0, -42 + b, 9, 0, hy + 4, 6.6, RED, front ? 3 : 1.8, { vb: -0.28, cast: 1, floor: 1 });
   if (front) {
@@ -241,7 +241,7 @@ const make = (s) => (px, F) => {
       px.ellipse(sd * 9.6, hy + 1, 3.6, 5.2, SPINE, hz - 0.2, { rot: -sd * 0.3, fix: sd < 0 ? 3 : 1 });
       px.part();
       const hp = [[sd * 5, hy - 3, 2.4], [sd * 9.6, hy - 1, 2.1], [sd * 12.4, hy + 5, 1.6], [sd * 11.6, hy + 11, 0.6]];
-      for (let i = 0; i + 1 < hp.length; i++) px.capsule(hp[i][0], hp[i][1], hp[i][2], hp[i + 1][0], hp[i + 1][1], hp[i + 1][2], HORN, 4.6, { bias: sd < 0 ? 0.4 : -0.5, cast: 1, floor: 1 });
+      for (let i = 0; i + 1 < hp.length; i++) px.capsule(hp[i][0], hp[i][1], hp[i][2], hp[i + 1][0], hp[i + 1][1], hp[i + 1][2], HORN, 1.6, { bias: sd < 0 ? 0.4 : -0.5, cast: 1, floor: 1 });
     }
   }
 

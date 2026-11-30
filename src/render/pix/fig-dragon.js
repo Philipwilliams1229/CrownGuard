@@ -157,7 +157,7 @@ const spineAt = (w, amp, coil, swell, surge = 0) => {
     const k = i - NN + 1;
     P[i][1] += bobAt(w - 0.035 * k, amp) - b;
     P[i][0] += 0.28 * k * Math.sin(TAU * (w - 0.25 - 0.05 * k)) * amp;
-    if (surge) { const g = surge * surgeAt(w - 0.04 * k); P[i][0] += g * [0.4, 1.2, 2.4, 3.8, 5][k - 1]; P[i][1] += g * [0.2, 0.7, 1.4, 2.2, 3][k - 1]; }   // the head arrives a beat after the neck's root
+    if (surge) { const g = surge * surgeAt(w - 0.04 * k); P[i][0] += g * [1, 3, 5.5, 7.5, 8][k - 1] + surge * [2, 8, 14, 19, 22][k - 1]; P[i][1] += g * [0.4, 1.5, 3, 4.5, 6][k - 1] + surge * [0, 2, 5, 9, 13][k - 1]; }   // the head's range ~16 px; the whole neck leans out ahead of the chest (30-40 degrees up), never upright   // the head arrives a beat after the neck's root
     const v = coil < 0 ? back[k - 1] : out[k - 1], c = Math.abs(coil);
     P[i][0] += v[0] * c; P[i][1] += v[1] * c;
   }
