@@ -12,6 +12,7 @@
 
 import { pmStart, pm } from "./perfmark.js";
 import { W, H, CELL, S, INK, CASTLE_HP, RALLY_RANGE, RES } from "../data/constants.js";
+import { RX_K, RY_K } from "../engine/ground.js";
 import { REALM } from "../data/maps.js";
 import { PTS, posAt, angleAt } from "../engine/path.js";
 import { DECOR, PONDS, RIVERS, BRIDGES, bridgeLift, underBridge } from "../data/terrain.js";
@@ -220,7 +221,7 @@ export function draw(g, canvas, bufRef) {
     for (const v of g.volleys) {
       const fade = Math.max(0, Math.min(1, (v.until - tmsV) / 450));
       ctx.save(); ctx.globalAlpha = 0.35 * Math.min(fade, Math.max(0.3, Math.min(1, (tmsV - v.t0) / 300)));
-      ringPx(ctx, v.x, v.y, v.r, v.r * 0.62, 1, "#e8dcb4"); // whole ring under the crowd (owner)
+      ringPx(ctx, v.x, v.y, v.r * RX_K, v.r * RY_K, 1, "#e8dcb4"); // whole ring under the crowd (owner)
       ctx.restore();
     }
   }

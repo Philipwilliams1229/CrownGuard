@@ -10,8 +10,9 @@
 // white flash runs out from the centre foe by foe. Visual only: the engine's
 // damage is unchanged. A new area attack: give its effect `r` and a line in RING.
 
+import { GROUND_SQ, RX_K, RY_K } from "../engine/ground.js";
 const easeOut = (t) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 2;
-const RY_BLAST = 0.7;     // fx.js RY: a blast's ring is a circle seen at 3/4
+const RY_BLAST = GROUND_SQ;   // every ground ring is the engine's oval (engine/ground.js): the front is a ground distance, tested through gd
 
 // type -> [life ms (if the effect has no `life`), squash, front(p) as a fraction of r, p where it stops growing]
 const RING = {
@@ -21,8 +22,8 @@ const RING = {
   keg: [320, RY_BLAST, (p) => 0.3 + 0.7 * easeOut(p / 0.7), 0.7],
   frost: [320, RY_BLAST, (p) => 0.3 + 0.7 * easeOut(p / 0.7), 0.7],
   dust: [380, RY_BLAST, (p) => 0.3 + 0.7 * easeOut(p / 0.7), 0.7],
-  frostnova: [800, 0.55, (p) => easeOut(p * 2.5), 0.9],
-  firenova: [450, 0.55, (p) => 0.5 + 0.5 * easeOut(p * 1.15), 0.87],   // the hoop is first seen at half the reach (rings.js HOOP0)
+  frostnova: [800, GROUND_SQ, (p) => easeOut(p * 2.5), 0.9],
+  firenova: [450, GROUND_SQ, (p) => 0.5 + 0.5 * easeOut(p * 1.15), 0.87],   // the hoop is first seen at half the reach (rings.js HOOP0)
 };
 
 // The frost nova's spikes erupt in turn round the circle (rings.js novaAt), so its flash follows the same
@@ -45,7 +46,7 @@ export const collectRings = (g) => {
       const wave = fx.wave || 450, life = fx.life || wave;
       p = Math.min(1, Math.max(0, (life - fx.ttl) / wave));
       if (p >= 1 / 1.3) continue;
-      front = (fx.r || 62) * easeOut(p * 1.3); sq = 1; end = 1 / 1.3;
+      front = (fx.r || 62) * easeOut(p * 1.3); sq = GROUND_SQ; end = 1 / 1.3;
     } else continue;
     // the band the flash spans behind the front: wide enough that no foe is
     // skipped between two frames, never the whole disc
@@ -57,7 +58,7 @@ export const collectRings = (g) => {
 // is a ring's front passing over the ground point (x, y) right now?
 export const ringFlash = (x, y) => {
   for (let i = 0; i < LIVE.length; i += 7) {
-    const dx = x - LIVE[i], dy = (y - LIVE[i + 1]) / LIVE[i + 3], d = Math.sqrt(dx * dx + dy * dy), f = LIVE[i + 2];
+    const dx = (x - LIVE[i]) / RX_K, dy = (y - LIVE[i + 1]) / RY_K, d = Math.sqrt(dx * dx + dy * dy), f = LIVE[i + 2];
     if (LIVE[i + 5] === 1) { if (d <= f + 1 && Math.abs(LIVE[i + 6] - novaAt(Math.atan2(dy, dx), d / f)) < SWEEP_W) return true; continue; }
     if (d <= f + 1 && d >= f - LIVE[i + 4]) return true;
   }

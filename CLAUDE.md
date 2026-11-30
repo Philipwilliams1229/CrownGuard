@@ -259,6 +259,26 @@ redrawn at the old rigs' size (72 / 94 art px) and the owner turned it down: "th
 big, and griffin too ... keep those riders down to the same size as the normal troops"; they stay
 at 58 / 62 (their riders at a soldier's size). Don't grow them again unasked. Figures draw at one fixed 0.5 board px an art px.
 
+## One ground: every ring is the same oval (2026-11-30, owner request)
+
+"The perspective ... makes no sense": range rings were true circles, blasts squashed 0.7, pools 0.62,
+novas and the Warden pulse 0.55, Hale's sweep 0.7, heals / wards / Osric's rings round. The owner picked
+"rules follow, same area": `src/engine/ground.js` (a leaf) holds `GROUND_SQ` 0.6 and `gd(dx, dy)`; a
+reach `r` is the oval r x `RX_K` (~1.29) across and r x `RY_K` (~0.78) deep, the old circle's area. Every
+REACH / AREA check in the engine uses `gd` (hall range, splash and its falloff, auras, novas, heal / ward /
+banner / horn radii, rally reach incl. `defaultRally` and CrownguardGame's `postRally` clamp, `canSee`,
+hero abilities, Hale's sweep (its `FLAT` 0.7 is gone), lightning's stroke radius, sea monsters' reach,
+the band's earshot); contact distances (body sizes, traps' 15, engage 22, RAM_REACH), steps of movement,
+lightning / chain JUMPS (`arcRange`, `chainRange`, `boltArcR`), the River Watch's distance from its water
+and hall spacing (footing) are unchanged. The Bladewheel's spikes land on the oval. Every painter of a
+reach draws the oval (rangering.js bakes per rx / ry; fx.js `RY = GROUND_SQ` with the picture's radius
+r x RX_K; rings.js / ringflash.js / warden.js / heroes' rings). `aoe-lab.html` draws the damage oval.
+Not changed: the castle's own slant (`LEAN`), the Powder Works' shard spread (`FRAG_SQ` 0.8). Small
+dust puffs share the catapult blast's "dust" type, so they draw 1.29x wider too. `--chapter <c> --endure
+--seed 1`, better doctrine, old -> new: Greenwood 3690 -> 3604, Iron 15267 -> 15232, Hollow 6707 -> 5806
+(gw5 602 -> 886, ir5 2873 -> 3146, hl5 881 -> 476: halls on a left-right road reach more of it). All 45
+held. Provisional, pending the owner's playtest.
+
 ## The Stormcaller line hits harder (2026-11-21, owner request)
 
 "Increase the lightning mage's power, he does a lot less dps than the fire mage." Provisional. An `arc`

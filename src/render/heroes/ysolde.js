@@ -7,6 +7,7 @@
 // hard steps, light from the upper left.
 import { PX, hash } from "../paint.js";
 import { ringPx } from "../fx.js";
+import { RX_K, RY_K } from "../../engine/ground.js";
 import { stormCloud, stormShadow, stormSpots } from "../stormcloud.js";
 
 const TAU = Math.PI * 2;
@@ -254,12 +255,12 @@ export default {
       ctx.globalAlpha = a0;
       if (!th.broke) {
         ctx.globalAlpha = a0 * (0.35 + 0.35 * stepA(p));
-        ringPx(ctx, th.x, th.y, th.r, th.r * 0.92, 1, BOLT[1]);
+        ringPx(ctx, th.x, th.y, th.r * RX_K, th.r * RY_K, 1, BOLT[1]);
         ctx.globalAlpha = a0;
       } else {
         // the struck circle flares and fades
         ctx.globalAlpha = a0 * stepA(1 - after);
-        ringPx(ctx, th.x, th.y, th.r * (0.8 + 0.2 * after), th.r * 0.92 * (0.8 + 0.2 * after), 2, BOLT[2]);
+        ringPx(ctx, th.x, th.y, th.r * RX_K * (0.8 + 0.2 * after), th.r * RY_K * (0.8 + 0.2 * after), 2, BOLT[2]);
         ctx.globalAlpha = a0;
       }
     }

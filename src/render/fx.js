@@ -12,6 +12,7 @@
 
 import { PX, INK_LINE, inkOutline, hash } from "./paint.js";
 import { inkTint } from "./inktint.js";
+import { GROUND_SQ, RX_K } from "../engine/ground.js";
 import { drawFireGround, drawLavaFlames } from "./flames.js";
 import { hasRig, rigFrame } from "./rigs.js";
 import { canvasFont, typeEpoch } from "../ui/fonts.js";
@@ -210,7 +211,7 @@ const fling = (seed, i, p, R, ry, up, grav) => {
 // ground, drawn UNDER the crowd so the foes stand in it) and "a" (the
 // fireball, flash and flying debris, drawn over them). Only the core is
 // ever solid, and it is small: the swarm must stay readable under mass AoE.
-const RY = 0.7;                   // ground ellipse: splash is a circle seen at 3/4
+const RY = GROUND_SQ;             // the one ground squash (engine/ground.js): a reach r is r * RX_K wide, r * RY_K tall
 const NF = 8;                     // frames per blast
 
 const SMOKE_NEW = pal("#b4a8a4", "#8a7c7e", "#5e505a");
@@ -636,7 +637,8 @@ export const drawBlast = (ctx, fx, layer) => {
   const life = lifeOf(fx, fx.type === "dust" ? 380 : 320);
   const p = 1 - fx.ttl / life;
   if (p < 0 || p >= 1) return;
-  const r = fx.r || (fx.type === "shrapnelhit" ? 9 : 16);
+  const deco = fx.type === "shrapnelhit";   // sparks are not a reach; "dust" IS one (the catapult's stone), so small dust puffs widen with it
+  const r = (fx.r || (fx.type === "shrapnelhit" ? 9 : 16)) * (deco ? 1 : RX_K);
   // one painting per type and size, mirrored for half the blasts
   const flip = !!(((Math.floor(fx.x) * 7 + Math.floor(fx.y) * 3) >>> 0) & 2);
   const f = Math.min(NF - 1, Math.floor(p * NF));
@@ -1548,7 +1550,7 @@ const ROT = pal("#d8e8a0", "#a8c46e", "#76944a", "#4e6634", "#34442a");
 const SPORE = pal("#ecdcfa", "#c4a8e0", "#9a7cc0", "#6a548e", "#44365e");
 const IRON = pal("#dfe2e8", "#9aa0ac", "#5c6270", "#34363e");
 const groundSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
-  const R = rb * PX, ry = R * 0.62, seed = kind.length * 13;
+  const R = rb * PX, ry = R * GROUND_SQ, seed = kind.length * 13;
   const G = grid(2 * R + 8, 2 * ry + 8), cx = G.W >> 1, cy = G.H >> 1;
   for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) {
     const nx = (x + 0.5 - cx) / R, ny = (y + 0.5 - cy) / ry;
@@ -1627,7 +1629,7 @@ const poolBubble = (G, x, y, ph, rm, K, big) => {
   }
 };
 const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
-  const R = rb * PX, ry = R * 0.62, seed = kind === "lava" ? 3 : kind === "plague" ? 8 : 4, t = f / (kind === "lava" ? LAVA_F : POOL_F), TOP = 18;
+  const R = rb * PX, ry = R * GROUND_SQ, seed = kind === "lava" ? 3 : kind === "plague" ? 8 : 4, t = f / (kind === "lava" ? LAVA_F : POOL_F), TOP = 18;
   const G = grid(2 * R + 14, 2 * ry + 10 + TOP), cx = G.W >> 1, cy = Math.round(ry + 5 + TOP);
   const ox = Math.cos(t * 6.283) * 2.6, oy = Math.sin(t * 6.283) * 2.6;
   const edgeOf = (x, y, breath) => {
@@ -1682,7 +1684,7 @@ const poolSprite = (kind, rb, f) => memo(`gr|${kind}|${rb}|${f}`, () => {
 
 export const drawGround = (ctx, gr, time, tms) => {
   if (gr.kind === "fire") return drawFireGround(ctx, gr, time, tms);   // flames.js
-  const r = Math.max(8, gr.r || 30);
+  const r = Math.max(8, gr.r || 30) * RX_K;
   const rb = r <= 24 ? Math.round(r / 4) * 4 : Math.round(r / 6) * 6;
   const kind = gr.kind === "plague" || gr.kind === "spores" || gr.kind === "caltrops" ? gr.kind : "lava";
   const f = kind === "caltrops" ? Math.floor(time * 3 + (gr.x + gr.y) * 0.1) & 3 : kind === "lava" ? Math.floor(time * 10 + (gr.x + gr.y) * 0.1) % LAVA_F : Math.floor(time * 3.6 + (gr.x + gr.y) * 0.1) % POOL_F;

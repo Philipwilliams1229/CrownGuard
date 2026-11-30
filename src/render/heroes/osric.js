@@ -17,6 +17,7 @@
 // the art grid, alpha in a few hard steps, no gradients.
 import { PX, hash } from "../paint.js";
 import { ringPx } from "../fx.js";
+import { GROUND_SQ, RX_K } from "../../engine/ground.js";
 
 const GOLD = ["#fff3d2", "#f8e6a8", "#f0d885", "#d8b34a", "#a8782e"];
 const TAU = Math.PI * 2;
@@ -47,17 +48,18 @@ const dither = (ctx, hex, dens) => {
   return p;
 };
 // a disc (or, with r0, a band) of art-pixel rows in one path, one fill
-const disc = (ctx, x, y, r, r0, style) => {
+const disc = (ctx, x, y, r, r0, style, sq = GROUND_SQ) => {
   if (r < 1) return;
+  const ry = r * sq, ry0 = r0 * sq;
   const step = r < 40 ? 1 / PX : 1, cx = sn(x), cy = sn(y);
   ctx.fillStyle = style;
   ctx.beginPath();
-  for (let dy = -Math.ceil(r / step) * step; dy < r; dy += step) {
+  for (let dy = -Math.ceil(ry / step) * step; dy < ry; dy += step) {
     const m = dy + step / 2;
-    if (Math.abs(m) >= r) continue;
-    const hw = r * Math.sqrt(1 - (m / r) ** 2), L = sn(cx - hw), R = sn(cx + hw);
-    if (r0 > 0 && Math.abs(m) < r0) {
-      const hi = r0 * Math.sqrt(1 - (m / r0) ** 2), Li = sn(cx - hi), Ri = sn(cx + hi);
+    if (Math.abs(m) >= ry) continue;
+    const hw = r * Math.sqrt(1 - (m / ry) ** 2), L = sn(cx - hw), R = sn(cx + hw);
+    if (r0 > 0 && Math.abs(m) < ry0) {
+      const hi = r0 * Math.sqrt(1 - (m / ry0) ** 2), Li = sn(cx - hi), Ri = sn(cx + hi);
       if (Li > L) ctx.rect(L, cy + dy, Li - L, step);
       if (R > Ri) ctx.rect(Ri, cy + dy, R - Ri, step);
     } else ctx.rect(L, cy + dy, R - L, step);
@@ -65,14 +67,14 @@ const disc = (ctx, x, y, r, r0, style) => {
   ctx.fill();
 };
 // dotted ring: art-pixel squares every `gap` units
-const dash = (ctx, x, y, r, sz, gap, style, turn = 0) => {
+const dash = (ctx, x, y, r, sz, gap, style, turn = 0, sq = GROUND_SQ) => {
   if (r < 1) return;
   const n = Math.max(8, Math.round((TAU * r) / gap));
   ctx.fillStyle = style;
   ctx.beginPath();
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU + turn;
-    ctx.rect(sn(x + Math.cos(a) * r - sz / 2), sn(y + Math.sin(a) * r - sz / 2), sz, sz);
+    ctx.rect(sn(x + Math.cos(a) * r - sz / 2), sn(y + Math.sin(a) * r * sq - sz / 2), sz, sz);
   }
   ctx.fill();
 };
@@ -95,7 +97,7 @@ const motes = (ctx, list, sz, col) => {
 
 // ---- Sanctuary ----
 const sanctGround = (ctx, s, tms) => {
-  const age = tms - s.t0, p = clamp01(age / s.wave), r = s.r * easeOut(p * 1.15);
+  const age = tms - s.t0, p = clamp01(age / s.wave), r = s.r * RX_K * easeOut(p * 1.15);
   const A = stepA(1.4 * (1 - age / s.life));
   if (A <= 0) return;
   ctx.save();
@@ -111,7 +113,7 @@ const sanctGround = (ctx, s, tms) => {
   ctx.restore();
 };
 const sanctAir = (ctx, s, tms) => {
-  const age = tms - s.t0, p = clamp01(age / s.wave), r = s.r * easeOut(p * 1.15), sd = seedOf(s);
+  const age = tms - s.t0, p = clamp01(age / s.wave), r = s.r * RX_K * easeOut(p * 1.15), sd = seedOf(s);
   const k = age / s.life;
   if (k >= 1) return;
   const a0 = ctx.globalAlpha;
@@ -120,7 +122,7 @@ const sanctAir = (ctx, s, tms) => {
   const AF = stepA(1.6 * (1 - p * 0.6) * (1 - k));
   if (AF > 0) {
     ctx.globalAlpha = a0 * AF;
-    ringPx(ctx, s.x, s.y, r, r, 2, GOLD[3]);
+    ringPx(ctx, s.x, s.y, r, r * GROUND_SQ, 2, GOLD[3]);
     dash(ctx, s.x, s.y, r - 1.5, 1, 1.6, GOLD[0]);
     if (p < 1) dash(ctx, s.x, s.y, r + 3, 1, 3.2, GOLD[2], sd);
   }
@@ -141,11 +143,11 @@ const sanctAir = (ctx, s, tms) => {
     ctx.globalAlpha = a0 * AR;
     const sh = [], mo = [], mo2 = [];
     for (let i = 0; i < 26; i++) {
-      const an = hash(sd, i + 500) * TAU, d = s.r * Math.sqrt(hash(sd, i + 530)), born = (d / s.r) * 0.75;
+      const an = hash(sd, i + 500) * TAU, d = s.r * RX_K * Math.sqrt(hash(sd, i + 530)), born = (d / (s.r * RX_K)) * 0.75;
       if (p < born) continue;
       const t = age - born * s.wave;
       const z = (t * 0.03 + hash(sd, i + 560) * 5) % 20;
-      const x = s.x + Math.cos(an) * d, y = s.y + Math.sin(an) * d;
+      const x = s.x + Math.cos(an) * d, y = s.y + Math.sin(an) * d * GROUND_SQ;
       if (i < 14) sh.push(x, y - z - 8); else (i & 1 ? mo : mo2).push(x, y - z * 1.4);
     }
     ctx.fillStyle = GOLD[2];
@@ -170,7 +172,7 @@ const blessFade = (c, tms) => {
 const blessGround = (ctx, c, tms) => {
   const A = blessFade(c, tms);
   if (A <= 0) return;
-  const age = tms - c.t0, r = c.r * easeOut(age / 260), sd = seedOf(c);
+  const age = tms - c.t0, r = c.r * RX_K * easeOut(age / 260), sd = seedOf(c);
   const rb = Math.max(0, r - 12);                  // the glyph band's inner edge
   ctx.save();
   ctx.globalAlpha *= A;
@@ -179,8 +181,8 @@ const blessGround = (ctx, c, tms) => {
   disc(ctx, c.x, c.y, rb, 0, dither(ctx, GOLD[0], 0.12));
   disc(ctx, c.x, c.y, r - 2, rb, dither(ctx, GOLD[1], 0.36));
   disc(ctx, c.x, c.y, r * 0.3, 0, dither(ctx, GOLD[0], 0.3));
-  ringPx(ctx, c.x, c.y, r, r, 1.5, GOLD[3]);
-  if (rb > 4) ringPx(ctx, c.x, c.y, rb, rb, 1, GOLD[3]);
+  ringPx(ctx, c.x, c.y, r, r * GROUND_SQ, 1.5, GOLD[3]);
+  if (rb > 4) ringPx(ctx, c.x, c.y, rb, rb * GROUND_SQ, 1, GOLD[3]);
   // a breath of light round the rim, turning slowly
   const breath = 0.5 + 0.5 * Math.sin(tms / 420 + sd);
   ctx.globalAlpha *= 0.5 + 0.5 * breath;
@@ -192,7 +194,7 @@ const blessGround = (ctx, c, tms) => {
   // a dark step under it so it reads on pale road and grass alike
   for (let i = 0; i < 8; i++) {
     const an = (i / 8) * TAU + sd * 0.1, rr = r - 7;
-    const x = c.x + Math.cos(an) * rr, y = c.y + Math.sin(an) * rr;
+    const x = c.x + Math.cos(an) * rr, y = c.y + Math.sin(an) * rr * GROUND_SQ;
     cross(ctx, x + 1 / PX, y + 1 / PX, 3, GOLD[4]);
     cross(ctx, x, y, 3, GOLD[3], GOLD[0]);
   }
@@ -207,8 +209,8 @@ const blessAir = (ctx, c, tms) => {
   // motes lifting off the blessed earth, each on its own slow loop
   for (let i = 0; i < 16; i++) {
     const per = 1400 + hash(sd, i + 90) * 900, ph = ((tms - c.t0) / per + hash(sd, i + 70)) % 1;
-    const an = hash(sd, i + 10) * TAU, d = c.r * 0.92 * Math.sqrt(hash(sd, i + 30));
-    const x = c.x + Math.cos(an) * d + Math.sin(ph * 6 + i) * 1.2, y = c.y + Math.sin(an) * d - ph * 20;
+    const an = hash(sd, i + 10) * TAU, d = c.r * RX_K * 0.92 * Math.sqrt(hash(sd, i + 30));
+    const x = c.x + Math.cos(an) * d + Math.sin(ph * 6 + i) * 1.2, y = c.y + Math.sin(an) * d * GROUND_SQ - ph * 20;
     if (ph > 0.85) continue;                     // gone before it reaches the top
     (i % 3 ? mo : mo2).push(x, y);
   }
