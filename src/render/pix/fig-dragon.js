@@ -144,9 +144,9 @@ const spineAt = (w, amp, coil, swell) => {
   const b = bobAt(w, amp), P = SPINE_REST.map((q) => [q[0], q[1] + b, q[2]]);
   // the tail: a wave running down it, and its bob a beat behind the body's
   for (let i = 0; i <= NT; i++) {
-    const k = NT - i, A = [0, 0.7, 1.7, 2.9, 4.2, 5.6][k] * (0.5 + 0.5 * amp);
-    P[i][1] += A * Math.sin(TAU * (w - 0.2 - 0.085 * k)) + (bobAt(w - 0.05 * k, amp) - b);
-    P[i][0] += A * 0.35 * Math.cos(TAU * (w - 0.2 - 0.085 * k));
+    const k = NT - i, A = [0, 1.7, 4.1, 7, 10, 13.4][k] * (0.5 + 0.5 * amp);   // a lazy whip: a travelling S-wave, once a loop, the spade a beat behind
+    P[i][1] += A * Math.sin(TAU * (w - 0.2 - 0.1 * k)) + (bobAt(w - 0.05 * k, amp) - b);
+    P[i][0] += A * 0.35 * Math.cos(TAU * (w - 0.2 - 0.1 * k));
   }
   // the neck: the same, lighter; then the coil
   const back = [[-1, 0], [-4, -1], [-8, -3], [-11, -4], [-12, -5]], out = [[1, 0.5], [3, 2], [6, 5], [10, 9], [14, 13]];

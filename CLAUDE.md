@@ -325,7 +325,9 @@ Play, each switched front / back on up / down stretches). The wight's side is `f
 (`fig-gryphon-views.js`) are drawn but OFF: the owner wants its wings redone with more feathers, side view too, and
 the knight's legs to stop flopping with the wingbeat (session "Gryphon wing redesign concepts", brief
 `art/briefs/gryphon-wings.md`); redo the views on the picked wings, then add "gryphon". Sea serpent: no views (it
-swims mostly under water). **The Siege Ram is a MAGIC machine now** (owner: "I always figured the siege ram was
+swims mostly under water). The dragon's tail SWISHES (owner, same day): a travelling S-wave once a loop, ~13 px at the spade
+in the side (fig-dragon.js `spineAt`), side to side in FRONT/BACK; from behind the tail hangs low toward us, so
+views-check ACCEPTS "dragon BACK ground". **The Siege Ram is a MAGIC machine now** (owner: "I always figured the siege ram was
 some kind of magic powered machine ... the guys inside look silly"): no crew; the Aegis Magister's pale-blue ward
 crystal in an iron cage on the ridge drives it (`glow` pose: pulses with the roll, flares on the wind-back), a
 dithered blue underglow and pool under the shed, glowing hubs and rune bands on the log, a blue flash at the head on

@@ -21,7 +21,7 @@ import { CLIPS as SIDE, BOX as SIDE_BOX } from "./fig-dragon.js";
 const RED = mat("#b4463a"), BELLY = mat("#ecd4a2"), MEM = mat("#6c2630"), MEMF = mat("#501c28"), SPINE = mat("#4e1c28"), HORN = mat("#e8dfc6"), HORNF = mat("#b0a080"), FANG = mat("#f6eedc");
 const EYE = flat("#e8c14a", { emis: true }), EYEH = flat("#fff2a8", { emis: true }), PUP = flat("#1a1016"), MOUTH = flat("#3a1018");
 
-export const BOX = { w: 244, h: 156, ox: 122, oy: 142 };   // the side's oy is 128: 14 more room above for the raised wings
+export const BOX = { w: 244, h: 164, ox: 122, oy: 142 };   // the side's oy is 128: 14 more room above for the raised wings
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const frac = (v) => v - Math.floor(v);
@@ -122,7 +122,8 @@ const leg = (px, pts, rad, z, bias) => {
 const make = (s) => (px, F) => {
   const p = F.sk.p, w = p.wp, amp = p.amp ?? 1, b = bobAt(w, amp);
   const dang = (bobAt(w - 0.12, amp) - b) * 0.8;             // what hangs swings a beat behind the body
-  const tw = Math.sin(TAU * (w - 0.2)) * 1.6 * (0.5 + 0.5 * amp);   // the tail's sway
+  // the tail's side-to-side swish: the side's S-wave (same phase and lag), f 0 at the rump .. 1 at the spade
+  const sway = (f) => 9.5 * Math.pow(f, 1.5) * (0.5 + 0.5 * amp) * Math.sin(TAU * (w - 0.2 - 0.1 * 5 * f));
   const front = s > 0;
 
   // ---- the wings: FRONT behind the shoulders (below the body), BACK over them (nearer the camera)
@@ -133,9 +134,9 @@ const make = (s) => (px, F) => {
   if (front) {
     // ---- the tail: hidden behind the barrel; its spade peeks out under it (tail y wave a beat behind)
     px.part();
-    px.capsule(0, -22 + b, 3.6, tw * 0.4, -14 + b + dang * 0.6, 2.4, RED, 1.2, { vb: -0.28, cast: 1, floor: 1 });
+    px.capsule(0, -22 + b, 3.6, sway(0.5), -14 + b + dang * 0.6, 2.4, RED, 1.2, { vb: -0.28, cast: 1, floor: 1 });
     px.part();
-    const sx = tw * 0.5, sy = -11 + b + dang * 0.8;
+    const sx = sway(1), sy = -11 + b + dang * 0.8;
     px.poly([[sx - 1.6, sy - 2], [sx + 1.6, sy - 2], [sx + 5.2, sy + 1.6], [sx, sy + 5.2], [sx - 5.2, sy + 1.6]], SPINE, 1.3, { fix: 2, n: [0, 0.2, 0.9] });
     // ---- the hind feet, tucked either side behind the chest (a tone down)
     for (const sd of [-1, 1]) leg(px, [[sd * 12, -24 + b], [sd * 15, -17 + b + dang * 0.4], [sd * 13, -13 + b + dang], [sd * 12, -11.6 + b + dang * 1.2]], [4.4, 3.4, 2.5, 2.2], 1.4, -1);
@@ -176,16 +177,21 @@ const make = (s) => (px, F) => {
   }
 
   if (!front) {
-    // ---- the tail, coming at us and down: thick at the rump, tapering to the spade
-    const t = [[0, -27 + b], [tw * 0.25, -21 + b], [tw * 0.6, -16 + b + dang * 0.5], [tw * 0.9, -11 + b + dang * 0.8]];
+    // ---- the tail, coming at us and down (~26 px plus the spade): thick at the rump, tapering, spined along its top, the S-swing
+    // along its whole length (root fixed, the spade ~10 px either side), drawn over the haunches' lower edge
+    const N = 6, tp = [], rr = [7.6, 6.8, 5.8, 4.7, 3.6, 2.8, 2.2];
+    for (let i = 0; i <= N; i++) { const f = i / N; tp.push([sway(f) * 1.05, -24 + b + 26 * f + dang * 0.8 * f]); }
     px.part();
-    px.capsule(t[0][0], t[0][1], 7.4, t[1][0], t[1][1], 5.6, RED, 5, { vb: -0.28, cast: 1, floor: 1 });
-    px.capsule(t[1][0], t[1][1], 5.6, t[2][0], t[2][1], 3.6, RED, 5, { vb: -0.28, cast: 1, floor: 1 });
-    px.capsule(t[2][0], t[2][1], 3.6, t[3][0], t[3][1], 2.2, RED, 5, { vb: -0.28, cast: 1, floor: 1 });
+    for (let i = 0; i < N; i++) px.capsule(tp[i][0], tp[i][1], rr[i], tp[i + 1][0], tp[i + 1][1], rr[i + 1], RED, 5, { vb: -0.28, cast: 1, floor: 1 });
     px.part();
-    const sx = t[3][0], sy = t[3][1] + 2.2;
-    px.poly([[sx - 1.4, sy - 1.5], [sx + 1.4, sy - 1.5], [sx + 5.6, sy + 2], [sx, sy + 7], [sx - 5.6, sy + 2]], SPINE, 5.1, { fix: 2, n: [0, 0.3, 0.9], floor: 1 });
-    px.toneLine(sx - 1, sy, sx - 3, sy + 3, 1, px._pid);
+    for (let i = 1; i < N; i++) {                                    // the spines along its top, smaller toward the spade
+      const h = 4.6 - i * 0.6, hw = 2 - i * 0.2;
+      px.poly([[tp[i][0] - hw, tp[i][1] + 1], [tp[i][0] + hw, tp[i][1] + 1], [tp[i][0], tp[i][1] - h]], SPINE, 5.2, { fix: 2, n: [0, -0.4, 0.9] });
+    }
+    px.part();
+    const sx = tp[N][0], sy = tp[N][1] + 1.2;
+    px.poly([[sx - 1.4, sy - 1.5], [sx + 1.4, sy - 1.5], [sx + 6, sy + 2.4], [sx, sy + 8], [sx - 6, sy + 2.4]], SPINE, 5.3, { fix: 2, n: [0, 0.3, 0.9], floor: 1 });
+    px.toneLine(sx - 1, sy, sx - 3.4, sy + 3.4, 1, px._pid);
   }
 
   // ---- the head

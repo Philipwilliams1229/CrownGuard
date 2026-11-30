@@ -37,6 +37,7 @@ const MISSING_VIEW = 0;     // ... and a view shows at most this many px in its 
 // "<type> <view> <rule>": reason. They print as "accepted", never fail.
 const ACCEPTED = {
   "hobgoblin FRONT face": "owner, 2026-11-18: the banner pole stands before his ear (a pennant crosses the cheek)",
+  "dragon BACK ground": "owner, 2026-11-29: the swishing tail must read from behind; flying away it is nearest us, so it hangs lower on screen than the side's lowest pixel (the dragon flies ~30 px up)",
 };
 
 // figures whose head lies UNDER the back from behind, by design (the stack rule reads their head's depth wrong)
