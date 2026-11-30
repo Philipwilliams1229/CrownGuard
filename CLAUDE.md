@@ -1305,6 +1305,29 @@ Greyhelm / Crowstair / Blackcliff. Review page "Crownguard: the Iron Marches, ev
 be52c81a-f49a-4c9b-afd0-c02307f44331); the owner's notes there were done, then (2026-11-30: "Looks so so good. Any
 fixes are minor. Push to main and I'll fix as I play") it went to main. Pending the owner's play on a device.
 
+## Bridges follow one rulebook (2026-11-30, owner: "tired of sending bridges back to my artists")
+
+**`art/BRIDGES.md` is the law for every bridge, new or redrawn, in every chapter**: read it before
+drawing, planning, briefing or reviewing one, and brief artists with it (the artist profile says so).
+It holds the engine's numbers a bridge must fit, the physics (every load reaches the ground, shore to
+shore, no water in the corners, no land in the water, on the road not an embankment, boats pass under),
+the owner's decisions and a 9-question report checklist. The owner's calls the same day:
+- **Centred and mirrored.** terrain.js centres each span on ALL the water its road crosses (the road's full
+  width, not just its centre line); every painter lays arches / piles / bents mirrored about the span's middle.
+- **The boats' opening** is the middle one, clear (no pile, pier or brace), at least `NAV_BAY` 19 wide, the
+  widest arch when there are several (`NAV_WIDE` 26 in bridge.js; Iron's three-arch humpback 40 / 30 / 30 %).
+- **One long span** where the water cannot take three equal boat-wide arches (every stone bridge but
+  Ironmouth; the Hollowfen's timber spans have no pile in the water).
+- **No corner footings** on a stone span across the screen; up-screen spans keep their wing walls.
+- **Walkers' feet stay on the deck**: a figure's feet are drawn ~0.55 x its size south of its point, so a deck
+  narrower than the road (the Greenwood trestles, 52) needs the overhaul's `deckPose` (draw.js `onDeck`).
+- Painters: Greenwood `render/overhaul/bridges.js`, Iron `render/overhaul/iron/bridges.js`, Hollow and Rime
+  `render/bridge.js` (table in BRIDGES.md). Review tool: `node scripts/bridge-sheet.mjs [only=] [stage=1]`;
+  staged walkers by hand: `ovh-millrace.html?realm=&faction=&stage=K&pose=0|1&frames=1`.
+- Lab lesson: a lab's own `import("/src/...")` of a module the dev server has re-served as `?t=` is a SECOND,
+  empty copy (empty BRIDGES, unregistered overhaul slots): find the loaded URL in
+  `performance.getEntriesByType("resource")` (as ovh-millrace.html's `loaded()` does).
+
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.

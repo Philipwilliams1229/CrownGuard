@@ -12,6 +12,26 @@ Its companions:
   answer). This page says what must be true; that one says how the camera shows it.
 - `art/STYLE-GUIDE.md`, "Bridges and boats": today's painters and labs.
 
+**Who draws which bridges** (a new bridge goes through one of these, never a fourth painter unasked):
+
+| Chapter | Painter | Kinds |
+|---|---|---|
+| Greenwood | `src/render/overhaul/bridges.js` + `bridge-bake.js` (`KINDS` per realm) | toll / mill / farm trestle, `flat` / `flatlamp` (today's bridge updated) |
+| Iron Marches | `src/render/overhaul/iron/bridges.js` (`planSpans`) | humpback (1 arch, or 3 at 40 / 30 / 30 %), fort, ruin; an up-screen skew span is today's bridge |
+| Hollowfen, Rimewater | `src/render/bridge.js` (`REALM.bridge.kind`) | fen timber, stone |
+
+All three read the same span from `BRIDGES` (data/terrain.js), which is centred on its water, so every
+painter lays its arches and supports mirrored about the span's middle (u = 0).
+
+**The decisions so far (owner, 2026-11-30), in one place:**
+1. Supports mirrored about the span's middle; the middle opening is the boats' and the widest.
+2. If the water cannot take three EQUAL arches each wide enough for a boat: ONE long span, no support in
+   the water at all.
+3. The span is centred over the water across the road's full width (terrain.js), so a bridge never looks
+   shoved to one side of its river.
+4. No stray footings at the corners of a stone span across the screen.
+5. On a deck narrower than the road, the walkers' feet are kept on it (`deckPose`).
+
 Order of work: **skeleton first, skin last.** Get the plan (where every piece stands) right and
 checked against the numbers below before any plank, stone, moss or lamp is drawn. A pretty bridge
 with a wrong skeleton is sent back whole.
@@ -178,6 +198,10 @@ four identical spans on one board needs the owner's say-so (Wolfrun's four toll 
 ---
 
 ## 8. Before you report (an artist must answer every line, with a shot)
+
+**The quick way:** `node scripts/bridge-sheet.mjs [only=realm,...] [stage=1]` shoots every span in the game
+(or the realms named) into `.shots/bridges/`, and with `stage=1` a goblin on every lane of each deck too
+(dev server running; Playwright, so a cloud container, not the owner's Mac). Look at every one.
 
 Shoot EVERY span you touched (not one example), cropped to the span plus 30 units of bank each
 side, at board size (zoom 1) AND zoomed (2-3x), at noon and at one eastern sun. Labs:
