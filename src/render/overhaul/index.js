@@ -80,6 +80,11 @@ const DEFAULTS = {
   // (x, y) -> number, board units a figure there is drawn raised (0 off every deck).
   // Default: today's bridgeLift (data/terrain.js). ENGINE NEVER READS THIS: art only.
   deckLift: (x, y) => bridgeLift(x, y),
+  // FRAME, draw.js onDeck (every walker): where a figure whose FEET stand `foot` units south of its
+  // (x, y) is drawn on a deck: { dx, dy, lift } (shift, then raise), or null off every deck (then
+  // deckLift is used). Lets a module keep the feet inside a deck narrower than the road
+  // (art/BRIDGES.md section 4). Default: null (today's decks are 70 wide: deckLift alone).
+  deckPose: () => null,
   // BAKE (memoised per realm in weatherfx.js): replaces drawnSpans() (the decks as drawn, which
   // puddles and floods are clipped off). () -> [{ x, y, a, d0, d1, ... }] as bridge.js endsOver.
   // Default: today's drawnSpans (bridge.js, injected by weatherfx.js).

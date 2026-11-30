@@ -107,6 +107,20 @@
       const SECS = Number(q.get("secs") || (BLOOD ? 50 : 8));
       for (let el = 0; el < SECS; el += DT) { updateGame(g, DT); hold(); if (g.phase !== "combat") startWave(g); }
       g.shake = 0;
+      // stage=K: replace the foes with goblins on bridge K's deck, one a lane (-21 / 0 / +21) at two spots
+      // along the span, for a before / after of how walkers stand on it (art/BRIDGES.md checklist 7);
+      // pose=0 turns the overhaul's deckPose off (feet placed by the old body-point lift). Use frames=1.
+      if (q.get("pose") === "0") I.register("deckPose", null);
+      if (q.get("stage") != null) {
+        const { BRIDGES } = await import(loaded("/src/data/terrain.js"));
+        const br = BRIDGES[Number(q.get("stage"))], c = Math.cos(br.a), s = Math.sin(br.a), half = (br.d1 - br.d0) / 2;
+        const P0 = g.enemies.find((e) => !e.flying);
+        if (P0) {
+          let id = 90000; g.enemies = [];
+          for (const u of [-half * 0.45, half * 0.35]) for (const v of [-21, 0, 21])
+            g.enemies.push({ ...P0, type: "goblin", size: 15, id: id++, x: br.x + u * c - v * s, y: br.y + u * s + v * c, blockedBy: null, stunUntil: 0, slowUntil: 0, burnUntil: 0 });
+        }
+      }
       const cv = document.createElement("canvas"); cv.width = 1680; cv.height = 1120;
       const RES = cv.width / 840;
       let T = performance.now();
