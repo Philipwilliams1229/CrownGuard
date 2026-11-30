@@ -5,6 +5,7 @@
 // generator seeded per realm, and consumes it IN THIS EXACT ORDER — that is
 // what keeps each map identical on every run, so do not reorder these blocks.
 
+import { ironDrops, DROP_TYPES } from "./iron-places.js";
 import { W, H, PATH_HALF, WALL_W, MX, MXR, MY, tileX, tileY, mulberry32 } from "./constants.js";
 // The scatter below is laid over the board as it was before the castle's
 // border widened, so every realm keeps its trees, tufts and stones in place.
@@ -573,6 +574,14 @@ export function regenTerrain(map) {
       }
     }
   }
+
+  // ---- the Iron overhaul's places ----
+  // a decor piece a place replaces is gone from the board's ground, not merely undrawn (data/iron-places.js); last,
+  // so every draw above, the wood's included, is made as before
+  if (map.look === "overhaul" && map.ovhSet === "iron") {
+    const drops = ironDrops(map.id);
+    DECOR = DECOR.filter((d) => !DROP_TYPES.has(d.t) && !drops.has(`${d.t}|${Math.round(d.x)}|${Math.round(d.y)}`));
+  }
 }
 
 // A tree of the edge wood stands clear of every piece already on the ground
@@ -622,3 +631,35 @@ const FOOTPRINT = {
 // the chapters' realm files add the footprints of their own pieces
 export const addFootprints = (o) => Object.assign(FOOTPRINT, o);
 export const decorFootprint = (d) => Math.round((FOOTPRINT[d.t] ?? 13) * (d.s || 1));
+
+// ---- a bridge's deck as DRAWN (moved from render/bridge.js, 2026-11-29, unchanged) ----
+// A span over a slanting river runs on, flat, past its own ends until the road meets dry ground: the
+// deck carries on over that wedge to END_LAND past the last wet spot. Read by bridge.js (the drawing),
+// weatherfx.js and engine/puddles.js (no puddle on a deck).
+const END_LAND = 3;          // solid ground past the water before the deck ends
+const END_MAX = 34;          // never more than this
+const CHEV_R = 5.5;         // half a road chevron's mark, along the road
+export const endsOver = (b) => {
+  const c = Math.cos(b.a), s = Math.sin(b.a), half = (b.d1 - b.d0) / 2;
+  const ext = [0, 0];
+  [-1, 1].forEach((e, n) => {
+    for (let k = 0; k <= END_MAX; k += 0.5) {
+      const u = e * (half + k);
+      for (let v = -BRIDGE_HALF - 1; v <= BRIDGE_HALF + 1; v += 1) {
+        if (inRiver(b.x + u * c - v * s, b.y + u * s + v * c, 2.5)) { ext[n] = Math.min(END_MAX, k + END_LAND); break; }
+      }
+    }
+  });
+  if (!ext[0] && !ext[1]) return b;
+  // a road chevron the new end would cut in two goes under the deck whole
+  // (road.js keeps them 8 clear of the span's own ends only)
+  const ends = [b.d0 - ext[0], b.d1 + ext[1]];
+  // (a chevron's mark reaches CHEV_R along the road from its centre)
+  for (const ch of CHEVRONS) {
+    if (ext[1] && Math.abs(ch.d - ends[1]) < CHEV_R) ext[1] = ch.d + CHEV_R - b.d1;
+    if (ext[0] && Math.abs(ch.d - ends[0]) < CHEV_R) ext[0] = b.d0 - (ch.d - CHEV_R);
+  }
+  const sh = (ext[1] - ext[0]) / 2;
+  return { ...b, x: b.x + sh * c, y: b.y + sh * s, d0: b.d0 - ext[0], d1: b.d1 + ext[1] };
+};
+

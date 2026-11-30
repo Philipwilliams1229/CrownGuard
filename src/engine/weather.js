@@ -45,6 +45,7 @@ import { dealDamage } from "./actions.js";
 import { posAt, angleAt, TOTAL_LEN } from "./path.js";
 import { spawnAt } from "./update.js";
 import { inRiver, BRIDGES } from "../data/terrain.js";
+import { tickPuddles, puddleNear } from "./puddles.js";
 import { sfx } from "../audio/sfx.js";
 
 import { gd, gd2, RX_K, RY_K } from "./ground.js";
@@ -147,7 +148,8 @@ export const WEATHER_KINDS = {
   //   last, for `boltArcDmg` of its blow (the shielded and magic-resistant
   //   are passed over).
   // And it is dangerous (owner, 2026-11-08, the second round):
-  //   - a stroke may fall on a HALL (`boltHall` of them aim at one): every
+  //   - a stroke may fall on a HALL (`boltHall` of them aim at one; never a hall
+  //     whose men fight on the field, `MANNED`: Knight Hall, Covert, River Watch): every
   //     hall within its reach is struck and holds its fire `boltShock` ms
   //     (t.shockLeft, build.js `fights`), and every foot soldier in it, yours
   //     or theirs, is stunned as long (riders and fliers only `boltStun`)
@@ -177,8 +179,16 @@ export const WEATHER_KINDS = {
     boltShock: 3000, boltHall: 0.25, boltSpook: 90, spookChance: 0.6,
     boltArcs: 3, boltArcR: 70, boltArcDmg: 0.6,
     floods: 3, floodLen: 90, floodSlow: 0.3,
+    // THE PUDDLE STRIKE (owner, 2026-11-28: lightning into standing water "does bigger damage and paralyze
+    // to all in the puddle"; art/briefs/iron-puddle-strike.md): a stroke marked within `poolReach` of a
+    // puddle at least `poolMinW` wide snaps onto it; everyone standing IN it (foes on foot, soldiers, the
+    // hero) takes `poolDmg` x the blow and is paralysed `poolShock` ms (riders `poolRider`, bosses
+    // `poolBoss`); soldiers lose `poolUnit` (never below 1). A flood counts too, by its depth. The shielded
+    // and the magic-resistant still take nothing (owner: "Pips block it all"); halls are unchanged.
+    poolDmg: 2, poolShock: 4500, poolRider: 1500, poolBoss: 500, poolUnit: 90, poolReach: 16, poolMinW: 10, poolPad: 6,
     grade: (s) => ({ first: span(70, 100, 50, 75, s), calm: span(120, 200, 70, 120, s), lasts: span(60, 120, 120, 240, s), peak: lerp(0.65, 1, s),
       boltEvery: span(9, 12, 5, 7, s), burstChance: lerp(0.12, 0.2, s), boltDmg: lerp(25, 40, s), boltArcs: s < 0.5 ? 2 : 3, floods: s < 0.5 ? 2 : 3,
+      poolDmg: lerp(1.5, 2, s), poolShock: lerp(3750, 4500, s),
       fx: { foeSpeed: 1 - 0.1 * s, fire: 1 - lerp(0.3, 0.5, s), burnOut: 1 + lerp(0.3, 0.5, s), misfire: lerp(0.15, 0.3, s), riverReach: 1 + lerp(0.1, 0.15, s) } }),
     tick: (g, w, def, sdt, tms) => strikes(g, w, def, tms, "bolt"),
     paint: "storm", sound: "thunder",
@@ -372,6 +382,7 @@ export const tickWeather = (g, sdt, tms) => {
   w.bite = w.k > 0.02 || w.wet > 0.02;
   if (w.bite) applyFx(def, w.k, def.soaks ? w.wet : w.k);
   if (def.floods) tickFloods(w, def);
+  if (def.soaks !== false) tickPuddles(w, sdt, combat);
   // strikes (lightning, rocks) only at the spell's height, in combat; mist
   // banks drift while there is mist and a fight
   // (the storm's lightning starts while it is still rolling in, at `boltFrom` of its peak)
@@ -457,20 +468,26 @@ const strikes = (g, w, def, tms, kind) => {
   if (!pt) return;
   if (kind === "bolt") w.burstAt = pt;
   const warn = kind === "bolt" ? def.boltWarn : def.rockWarn;
-  w.marks.push({ kind, x: pt[0], y: pt[1], r: kind === "bolt" ? def.boltR : def.rockR, t0: tms, at: tms + warn });
+  const mk = { kind, x: pt[0], y: pt[1], r: kind === "bolt" ? def.boltR : def.rockR, t0: tms, at: tms + warn };
+  // a stroke near standing water snaps onto it (no extra rng: the warning glow sits on the water)
+  if (kind === "bolt" && def.poolDmg) poolMark(w, def, mk);
+  w.marks.push(mk);
   if (kind === "rock") sfx.play("whistle");
 };
 const roadOK = (x) => x < W - WALL_W - NO_CLOSER;
 // lightning: a random point near a random live fighter — a foe on the road,
 // or one of your soldiers or the hero (not a boat on the water), jittered
 const HALL_R = 12;        // px: a hall is struck if the stroke falls this much past its reach
+// halls whose men fight out on the field are never struck (owner, 2026-11-28: "that'd be silly")
+const MANNED = new Set(["knight", "assassin", "riverwatch"]);
+const strikable = (t) => !MANNED.has(t.kind);
 const boltPoint = (g, w, near = null) => {
   // in a flurry, only what stands near the last stroke
   const spread = w.def?.burstSpread ?? 140;
   const close = (x, y) => !near || Math.hypot(x - near[0], y - near[1]) <= spread;
   // now and then the stroke seeks out a hall (the tallest thing on the field)
   if (w.rng() < (w.def?.boltHall ?? 0)) {
-    const halls = g.towers.filter((t) => roadOK(t.x) && close(t.x, t.y));
+    const halls = g.towers.filter((t) => strikable(t) && roadOK(t.x) && close(t.x, t.y));
     if (halls.length) { const t = halls[Math.floor(w.rng() * halls.length)]; return [t.x, t.y]; }
   }
   const live = [];
@@ -503,6 +520,29 @@ const rockPoint = (g, w) => {
   }
   return null;
 };
+// the puddle strike: snap a mark onto standing water near it (a puddle at least poolMinW wide at the
+// current fill, else a flooded stretch of road), noting which
+const poolMark = (w, def, mk) => {
+  const near = puddleNear(mk.x, mk.y, w.pud || 0, def.poolReach || 16, def.poolMinW || 10);
+  if (near) { mk.x = near.p.x; mk.y = near.p.y; mk.pool = { x: near.p.x, y: near.p.y, wu: near.wu, i: near.p.i }; return; }
+  for (const f of w.floods || []) {
+    for (const [x, y] of f.pts) if (Math.hypot(mk.x - x, mk.y - y) <= (def.poolReach || 16)) { mk.flood = f; return; }
+  }
+};
+// how far someone is IN the stroke's water: 1 inside its puddle (feet within its drawn ellipse + poolPad),
+// the flood's depth wading in its flood, else 0. Ground only: fliers, ships and swimmers are never in it.
+const wading = (w, m, who, unit) => {
+  if (!unit && (who.flying || who.ship || who.swimming || who.sea)) return 0;
+  if (m.pool) {
+    const pad = w.def?.poolPad ?? 6, rx = m.pool.wu / 2 + pad, ry = (m.pool.wu / 2) * 0.42 + pad;
+    const dx = (who.x - m.pool.x) / rx, dy = (who.y - m.pool.y) / ry;
+    return dx * dx + dy * dy <= 1 ? 1 : 0;
+  }
+  const f = m.flood;
+  if (!unit) return who.dist >= f.d0 && who.dist <= f.d1 ? f.depth : 0;
+  for (const [x, y] of f.pts) if (Math.hypot(who.x - x, who.y - y) < 27) return f.depth;
+  return 0;
+};
 const landStrikes = (g, w, def, tms) => {
   if (!w.marks.length) return;
   const keep = [];
@@ -510,14 +550,18 @@ const landStrikes = (g, w, def, tms) => {
     if (m.at > tms) { keep.push(m); continue; }
     const mult = waveHpMult(Math.max(1, g.wave));
     if (m.kind === "bolt") {
+      let poolHit = 0;
       for (const e of g.enemies) {
-        if (e.dead || e.ship || gd(e.x - m.x, e.y - m.y) > m.r) continue;
+        const wet = m.pool || m.flood ? wading(w, m, e, false) : 0;
+        if (e.dead || e.ship || (gd(e.x - m.x, e.y - m.y) > m.r && !wet)) continue;
         // the magic-resistant and the shielded shrug it off entirely
         if ((e.mres || 0) > 0 || e.guard > 0) continue;
-        dealDamage(g, e, def.boltDmg * mult, "magic", false, false, null);
+        dealDamage(g, e, def.boltDmg * mult * (1 + ((def.poolDmg || 1) - 1) * wet), "magic", false, false, null);
         // a man on foot is knocked senseless (bosses only staggered); riders and fliers just jolted
         const foot = !e.flying && !e.mounted && !e.swimming && !e.boss;
-        if (!e.dead && !e.immStun) e.stunUntil = Math.max(e.stunUntil, tms + (foot ? def.boltShock || def.boltStun : def.boltStun));
+        let stun = foot ? def.boltShock || def.boltStun : def.boltStun;
+        if (wet) { stun = Math.max(stun, e.boss ? def.poolBoss : e.mounted ? def.poolRider : def.poolShock * wet); poolHit++; }
+        if (!e.dead && !e.immStun) e.stunUntil = Math.max(e.stunUntil, tms + stun);
       }
       // the stroke runs on through the wet ground: from where it fell to the
       // nearest ground foe within boltArcR, then on from him, up to boltArcs
@@ -547,16 +591,19 @@ const landStrikes = (g, w, def, tms) => {
       for (const h of [...g.towers, ...(g.bands || [])]) {
         if (h.kind === "riverwatch") continue;
         for (const u of h.units || []) {
-          if (u.state === "dead" || gd(u.x - m.x, u.y - m.y) > m.r) continue;
-          u.hp = Math.max(1, u.hp - def.boltUnit);
-          u.atkCd = Math.max(u.atkCd || 0, shock);
-          u.downUntil = Math.max(u.downUntil || 0, tms + shock);
-          u.dazedUntil = tms + shock;
+          const wet = m.pool || m.flood ? wading(w, m, u, true) : 0;
+          if (u.state === "dead" || (gd(u.x - m.x, u.y - m.y) > m.r && !wet)) continue;
+          const sh = wet ? Math.max(shock, def.poolShock * wet) : shock;
+          u.hp = Math.max(1, u.hp - (wet ? def.boltUnit + (def.poolUnit - def.boltUnit) * wet : def.boltUnit));
+          u.atkCd = Math.max(u.atkCd || 0, sh);
+          u.downUntil = Math.max(u.downUntil || 0, tms + sh);
+          u.dazedUntil = tms + sh;
+          if (wet) poolHit++;
         }
       }
       // halls in its reach are struck: they hold their fire (build.js fights)
       for (const t of g.towers) {
-        if (gd(t.x - m.x, t.y - m.y) > m.r + HALL_R) continue;
+        if (!strikable(t) || gd(t.x - m.x, t.y - m.y) > m.r + HALL_R) continue;
         if (!(t.shockLeft > 0)) t.shockAt = g.time;      // the moment it froze (draw.js holds its picture there)
         t.shockLeft = t.shockMax = Math.max(t.shockLeft || 0, shock);
         g.hallsStruck = (g.hallsStruck || 0) + 1;
@@ -566,7 +613,8 @@ const landStrikes = (g, w, def, tms) => {
         if (e.dead || e.type !== "cavalier" || gd(e.x - m.x, e.y - m.y) > def.boltSpook) continue;
         if (w.rng() < (def.spookChance ?? 0.6)) spook(g, e, tms);
       }
-      g.effects.push({ type: "wxbolt", x: m.x, y: m.y, ttl: 420, life: 420, r: m.r });
+      g.effects.push({ type: "wxbolt", x: m.x, y: m.y, ttl: 420, life: 420, r: m.r, pool: m.pool || null, flood: m.flood ? { d0: m.flood.d0, d1: m.flood.d1 } : null });
+      if (m.pool || m.flood) { g.poolStrikes = (g.poolStrikes || 0) + 1; g.poolHits = (g.poolHits || 0) + poolHit; }
       g.shake = Math.max(g.shake, 3);
       sfx.play("crack");
       g.bolts = (g.bolts || 0) + 1;

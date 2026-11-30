@@ -53,7 +53,7 @@ import { drawTree, drawCastle, drawCastleWorks, drawSpawn } from "./scenery.js";
 import { drawWaterLive } from "./water.js";
 import { drawWatchWater, drawSkiffReach, drawSkiffMarks, drawWatchStation, warmWaterReach } from "./waterreach.js";
 import { drawBridges, pushBridgeFronts } from "./bridge.js";
-import { ovhOn, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
+import { ovhOn, ovhFlags, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
 import "./overhaul/all.js";   // the overhaul builders' modules register their slots (overhaul/index.js)
 ovhDefaults({ waterLive: drawWaterLive, bridgesBack: drawBridges, bridgeFronts: pushBridgeFronts });
 import { drawCastleGround } from "./castle.js";
@@ -771,7 +771,7 @@ export function draw(g, canvas, bufRef) {
     }
   }
   // butterflies work the greenwood meadows
-  if (REALM.ambient === "leaves" && !(ovhOn() && !OVH.flags.butterflies)) {
+  if (REALM.ambient === "leaves" && !(ovhOn() && !ovhFlags().butterflies)) {
     for (let i = 0; i < 3; i++) {
       const ax = (i * 173 + 89) % W, ay = (i * 131 + 60) % (H - 80) + 30;
       const fx2 = ax + Math.sin(g.time * 0.7 + i * 2.4) * 34 + Math.sin(g.time * 1.9 + i) * 10;

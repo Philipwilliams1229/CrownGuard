@@ -24,6 +24,7 @@ import { toCanvas } from "./pix.js";
 import { onDay, DAY } from "../../data/sun.js";
 import { bakeHall, groundShadow, pennantFrames, flameFrames, sparkFrames, orbFrames, bookFrames } from "./hall-kit.js";
 import { release, releaseDeep } from "../release.js";
+import { ovhOn, OVH } from "../overhaul/index.js";
 
 const BAKES = new Map(), FRAMES = new Map();
 // a fire's colour: red-orange to yellow (red high, green above blue); anything else is magic light
@@ -133,6 +134,7 @@ export const drawHallBack = (ctx, H, x, y, time, o = {}) => {
   }
   if (H.shadow && !DAY.on) stampPix(ctx, H.shadow, x, y);   // under a fixed sun the hall throws its own cast shadow (render/dayshadows.js)
   lay(ctx, H.back, H, x, y, dir);
+  if (ovhOn()) OVH.stormNoteHall(H, x, y, dir);   // the Iron storm notes each hall form for its struck-hall sparks
   noteHall(H, x, y, dir, time, ctx.globalAlpha); hallRim(ctx, H, x, y, dir, "back", time);   // the setting sun (render/sunset.js)
   live(ctx, H, x, y, time, "back", id, dir);
   glows(ctx, H, x, y, time, "back", o, id, dir);

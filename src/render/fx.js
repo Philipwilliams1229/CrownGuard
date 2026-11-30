@@ -18,6 +18,7 @@ import { hasRig, rigFrame } from "./rigs.js";
 import { canvasFont, typeEpoch } from "../ui/fonts.js";
 import * as PJ from "./pix/proj-sprites.js";
 import { statusBurn, statusPoison, statusSlow, statusDust, statusMist, statusStun, statusCrack } from "./statusfx.js";   // look B
+import { ovhOn, OVH } from "./overhaul/index.js";
 import { FLIGHT, drawFireball, drawStoneFire } from "./flightfire.js";   // fire in flight, Round 20 A
 
 // ---- palette ---------------------------------------------------------
@@ -1534,7 +1535,7 @@ export const drawStatus = (ctx, e, time, tms, feet, top) => {
   }
   // over the crown: only the stun's ring (the slow is cold mist round the body, never over the head)
   if (stunned) {
-    statusStun(ctx, e, time, feet, hr);
+    if (!(ovhOn() && OVH.stunSparks(ctx, e, time, feet))) statusStun(ctx, e, time, feet, hr);
   }
 };
 
