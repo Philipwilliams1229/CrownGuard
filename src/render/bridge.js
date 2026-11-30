@@ -93,6 +93,9 @@ const K = [0.56, 0.44];     // where a thing's shadow falls, per unit of height 
 const PILE_OUT = 3.4;
 const EMB = 0.62;           // an abutment's pitched side: its fall per unit out from the deck
 const EMB_STONE = 0.9;
+const NAV_BAY = 19;          // the clear middle arch the boats row through (art/BRIDGES.md: 18-20)
+const PIER_HALF = 2.2;       // half a pier's thickness (stoneFace cuts the arches 2.2 either side)
+const SIDE_ARCH_MIN = 7;     // a side arch narrower than this is a slot: one arch over the whole water instead
 const ARCH_SPAN = 22;        // a stone span's arches: about this wide each (wider water, more arches)      // the stone kind's, steeper: dressed walling, not a bank of rubble
 
 // ---- colour, as plain numbers (the bake paints pixel by pixel) -----------
@@ -729,18 +732,20 @@ const bakeSpan = (b0, pal) => {
     if (!run) return { run: null, piers: [] };
     run = [Math.max(run[0], -F.half + 4.5), Math.min(run[1], F.half - 4.5)];
     if (run[1] - run[0] < 4) return { run: null, piers: [] };
-    // one pier mid-stream (mid-span if the stream allows), where the deck is
-    // highest; a wide water gets an even number of arches (a pier mid-stream
-    // still, where the current foams), each about ARCH_SPAN across, so they
-    // stay round instead of flattening into slots under the low deck
+    // art/BRIDGES.md section 5: the River Watch's boats row the river's
+    // middle, so NO pier stands there. The middle arch is the navigation bay
+    // (NAV_BAY clear, centred on the water's middle at this face); narrow
+    // water is one arch; wider water adds side arches about ARCH_SPAN each,
+    // so the count is always odd. (Until 2026-11-30 a pier stood mid-span,
+    // in the boats' line, with an even number of arches.)
     const wide = run[1] - run[0] > (F.near ? 24 : 18);
-    const up = run[0] + 7 < 0 && run[1] - 7 > 0 ? 0 : (run[0] + run[1]) / 2;
     if (!wide) return { run, piers: [] };
-    const half2 = Math.max(1, Math.round(Math.min(up - run[0], run[1] - up) / ARCH_SPAN));
-    const piers = [up];
-    for (let k = 1; k < half2; k++) {
-      piers.push(up - ((up - run[0]) * k) / half2, up + ((run[1] - up) * k) / half2);
-    }
+    const uc = (run[0] + run[1]) / 2, bay = NAV_BAY / 2 + PIER_HALF;
+    const side = uc - bay - run[0];          // room for the arches either side of the bay
+    if (side < SIDE_ARCH_MIN) return { run, piers: [] };
+    const n = Math.max(1, Math.round(side / ARCH_SPAN));
+    const piers = [uc - bay, uc + bay];
+    for (let k = 1; k < n; k++) piers.push(uc - bay - (side * k) / n, uc + bay + (side * k) / n);
     return { run, piers: piers.sort((a, b2) => a - b2) };
   };
 

@@ -62,7 +62,7 @@ Rules:
    |---|---|---|---|
    | Timber beam / trestle | 6-9 units between bents (`SPEC.step` 6-7), except ONE navigation bay | stringers 1-2 units | Bents in rows ACROSS the river, each bent = cap + 2-4 piles + X brace. |
    | Navigation bay (any kind) | 18-20 units, centred on the river's centre line | | No pile, pier or brace inside it. See section 5. |
-   | Stone arch | about `ARCH_SPAN` 22 each | arch ring 2-3 units at the crown | A pier between each pair of arches, a cutwater nose upstream. Arches are round or segmental, never pointed, never flat. The boats row the river's centre line, so a pier never stands there: an ODD number of arches, the middle one the navigation bay. (Today's stone painter puts an even number with a pier mid-stream: that breaks this rule and changes at the next pass.) |
+   | Stone arch | about `ARCH_SPAN` 22 each | arch ring 2-3 units at the crown | A pier between each pair of arches, a cutwater nose upstream. Arches are round or segmental, never pointed, never flat. The boats row the river's centre line, so a pier never stands there: an ODD number of arches, the middle one the navigation bay. (Fixed 2026-11-30 in bridge.js `piersOf`: `NAV_BAY` 19 clear in the middle, `SIDE_ARCH_MIN` 7, else one arch over the whole water. Before, a pier stood mid-span with an even number of arches.) |
    | Fen / broken timber | as timber | | Broken planks are allowed; a broken STRUCTURE (a missing pile under a cap) is not. Decay is in the skin. |
 
 6. **The deck's curve is the walk curve.** Draw the deck from the same profile function the engine
