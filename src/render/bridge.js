@@ -671,6 +671,9 @@ const bakeSpan = (b0, pal) => {
       // the side is wet right out to the deck's end: the bank crosses the end
       // instead, and a pile (a pier, in stone) holds the corner
       if (F.wet(e * (F.half - 0.5), v1)) { cornerPiles.push({ e, sd }); continue; }
+      // a stone span across the screen has none (owner, 2026-11-30: the squat footings at its corners
+      // "just look out of place" once the span is centred on its water and its arch is symmetric)
+      if (stone && F.near) continue;
       const ub = edgeFrom(e, v1, e * (F.half - 0.5), 0);
       if (ub === null) continue;
       // the bank's own run, read off the water a few steps further out

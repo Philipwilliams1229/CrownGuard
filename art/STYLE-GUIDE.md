@@ -661,8 +661,9 @@ describe today's painters.
   three equal boat-wide arches (Ironmouth), then the middle arch is the widest
   (`NAV_WIDE` 26); timber piles and bents leave a `NAV_BAY` 19 opening in the
   middle, no brace across it, and none at all where the water is too narrow
-  (2026-11-30). The corner walls of an across span are short, low footings at
-  the bank. Pier foam (water.js `boardPiers`) sits where the river's line
+  (2026-11-30). A STONE span across the screen has no corner
+  footings (owner, 2026-11-30: they "look out of place"); a timber one's are
+  short, low footings at the bank. Pier foam (water.js `boardPiers`) sits where the river's line
   leaves the deck's footprint (`PIER_OUT` 4 past its side), at the starling
   noses on any crossing angle. Look at every span of a board with
   `bridge-water-lab.html` (`realm, scale, only, crop`; it prints the bake
