@@ -112,7 +112,9 @@
       // pose=0 turns the overhaul's deckPose off (feet placed by the old body-point lift). Use frames=1.
       if (q.get("pose") === "0") I.register("deckPose", null);
       if (q.get("stage") != null) {
-        const { BRIDGES } = await import(loaded("/src/data/terrain.js"));
+        // (whichever copy of terrain.js the game filled: a plain path and a ?t= path are two instances)
+        const tA = await import("/src/data/terrain.js"), tB = await import(loaded("/src/data/terrain.js"));
+        const BRIDGES = tA.BRIDGES.length ? tA.BRIDGES : tB.BRIDGES;
         const br = BRIDGES[Number(q.get("stage"))], c = Math.cos(br.a), s = Math.sin(br.a), half = (br.d1 - br.d0) / 2;
         const P0 = g.enemies.find((e) => !e.flying);
         if (P0) {

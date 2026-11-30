@@ -28,6 +28,7 @@ with a wrong skeleton is sent back whole.
 | The deck's walk band | `BRIDGE_HALF` | 35 | Anyone within 35 of the centre line, along the span, is lifted onto the deck. |
 | The walk surface | `archAt` / `bridgeLift` (today), `deckLift` (overhaul slot) | rise 8 at mid-span (today), plateau 10 with 20-unit ramps (overhaul trestles) | Feet are drawn at THIS height. The deck you draw and this function must be the same curve. |
 | Where water is | `inRiver(x, y, margin)`, `riverPast` | rivers 22-48 wide on most boards | The only truth about wet and dry. Sample it; never eyeball the river picture. |
+| Where a walker's FEET are | `e.y + e.size * 0.55` (foes), `u.y + 9` (soldiers) | a goblin's feet ~8 south of its (x, y) | The lane numbers above are the BODY's. On a span across the screen the feet land ~8 further south: the near lane's feet reach +32. A deck narrower than that needs the overhaul's `deckPose` (feet eased into the walkway, room for the body's width) or it must be wider. |
 | Where boats go | `RIVER_ROUTES` (the river's centre line), `underBridge`, `routeSpans` | skiff hull ~15 long, ~8 wide, a gunner standing in it | A River Watch skiff rows down the MIDDLE of the river and under every span on its stretch. |
 | Water level | the banks' height field (style guide, "Where the river meets a span") | water 2 below the bank | Everything in the river stands in water 2 below road level. |
 
@@ -218,6 +219,11 @@ Any "no" is not reportable: fix it, or report it BLOCKED with the shot and what 
 - The up-screen farm trestle reading as a plank way on the ground (no height cue); across trestles
   so bulky (splayed rails, wide ramps) they fill the crossing.
 - A deck curve drawn differently from the lift curve, so walkers float over or sink into it.
+- Walkers' legs hanging below the near rail of a trestle across the screen, and outer lanes straddling
+  the side rails of one up the screen (2026-11-30, all Greenwood trestles): the deck was 52 wide but
+  feet are drawn ~8 south of a figure's point and bodies are ~6 wide. Fixed by `deckPose`
+  (overhaul/bridges.js). Test it staged, never on a random frame: `ovh-millrace.html?realm=&stage=K&pose=0|1&frames=1`
+  puts a goblin on each lane of bridge K (pose=0 = the fix off).
 
 ---
 
