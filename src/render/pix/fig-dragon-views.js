@@ -16,7 +16,7 @@
 // Sun upper LEFT of the screen, drawn unmirrored.
 import { mat, flat } from "./pix.js";
 import { HUMAN, EASE } from "./rig.js";
-import { CLIPS as SIDE, BOX as SIDE_BOX } from "./fig-dragon.js";
+import { CLIPS as SIDE, surgeAt } from "./fig-dragon.js";
 
 const RED = mat("#b4463a"), BELLY = mat("#ecd4a2"), MEM = mat("#6c2630"), MEMF = mat("#501c28"), SPINE = mat("#4e1c28"), HORN = mat("#e8dfc6"), HORNF = mat("#b0a080"), FANG = mat("#f6eedc");
 const EYE = flat("#e8c14a", { emis: true }), EYEH = flat("#fff2a8", { emis: true }), PUP = flat("#1a1016"), MOUTH = flat("#3a1018");
@@ -146,7 +146,10 @@ const make = (s) => (px, F) => {
   }
 
   // ---- the neck (a column up to the head), behind or before the barrel as the camera sees it
-  const hy = Math.round(-69 + b * 0.8 + dang * 0.3);
+  // the neck's surge (the side's, the head a beat behind the chest): FRONT the head thrusts at us, drops a few px and
+  // swells ~1.1x on the downstroke; BACK it dips forward behind the shoulders and rises again on the upstroke
+  const sh = surgeAt(w - 0.2), g = front ? 1.05 + 0.05 * sh : 1;
+  const hy = Math.round(-69 + b * 0.8 + dang * 0.3 + (front ? 3.5 * sh : 7.5 * (sh + 1)));
   px.part(); const nid = px._pid;
   px.capsule(0, -42 + b, 9, 0, hy + 4, 6.6, RED, front ? 3 : 1.8, { vb: -0.28, cast: 1, floor: 1 });
   if (front) {
@@ -200,14 +203,14 @@ const make = (s) => (px, F) => {
     // the cheek frills and horns first (behind the skull), then the skull, snout, brows, eyes, chin
     for (const sd of [-1, 1]) {
       px.part();
-      px.ellipse(sd * 9.6, hy + 2, 3.8, 5.6, SPINE, hz - 0.2, { rot: sd * 0.3, fix: sd < 0 ? 3 : 1 });
+      px.ellipse(sd * 9.6 * g, hy + 2, 3.8 * g, 5.6 * g, SPINE, hz - 0.2, { rot: sd * 0.3, fix: sd < 0 ? 3 : 1 });
       px.part();
-      const hp = [[sd * 6, hy - 5, 2.4], [sd * 11, hy - 8, 2], [sd * 15, hy - 14, 1.4], [sd * 15.4, hy - 20, 0.5]];
+      const hp = [[sd * 6 * g, hy - 5, 2.4], [sd * 11 * g, hy - 8 * g, 2], [sd * 15 * g, hy - 14 * g, 1.4], [sd * 15.4 * g, hy - 20 * g, 0.5]];
       for (let i = 0; i + 1 < hp.length; i++) px.capsule(hp[i][0], hp[i][1], hp[i][2], hp[i + 1][0], hp[i + 1][1], hp[i + 1][2], HORN, hz - 0.1, { bias: sd < 0 ? 0.4 : -0.5, cast: 1, floor: 1 });
     }
     px.part(); const kid = px._pid;
-    px.ellipse(0, hy - 1, 8.8, 8, RED, hz, { vb: -0.28, cast: 1, floor: 1 });
-    px.ellipse(0, hy + 6, 5.6, 6.6, RED, hz + 0.1, { vb: -0.28, floor: 1 });            // the muzzle, toward us
+    px.ellipse(0, hy - 1, 8.8 * g, 8 * g, RED, hz, { vb: -0.28, cast: 1, floor: 1 });
+    px.ellipse(0, hy + 6 * g, 5.6 * g, 6.6 * g, RED, hz + 0.1, { vb: -0.28, floor: 1 });            // the muzzle, toward us
     px.ellipse(-2, hy - 5.4, 5.6, 2.8, RED, hz + 0.12, { fix: 4, noLine: true });          // the lit brow
     for (const sd of [-1, 1]) px.toneLine(sd * 2.6, hy - 3.4, sd * 9, hy - 3, 1, kid);      // the brow ridges
     // the chin and the cream under the jaw
