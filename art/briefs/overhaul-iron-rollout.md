@@ -92,3 +92,8 @@ unsaid. `node --check` every module after a scripted edit. Delete scratch PNGs w
   Review page: private Artifact "Crownguard: the Iron Marches, every board" (slug be52c81a-f49a-4c9b-afd0-c02307f44331,
   note boxes, db collection `notes`; source `scratchpad/iron-roll-page/gen.py`). Waiting on the owner's notes and the
   call: main or a preview first.
+- 2026-11-30, the owner's notes on the review page (db `notes`): the inn 1.5x (O); the beacon's top a plain platform
+  with a fire pit and logs, no fencing (O, Opus: a fix that came back weak); ruins re-toned to the castle's stone, a
+  step darker, charred and battle-stained, and Gallows Cross's ruin moved off the foes' exit (P); trees never touch
+  the castle (T, the Muster's right edge). To the to-do (CLAUDE.md wishlist): a standalone bridge-logic session, and
+  the foes' exits reworked in every chapter.

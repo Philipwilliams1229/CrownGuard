@@ -1301,6 +1301,14 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   Powder Keg Runs facing each other whose kegs MEET mid-roll go up together in one much bigger
   blast. The owner would like more like it over time; put ideas to the owner before building any.
 - **Night maps** (2026-11-21): levels fought at night.
+- **A standalone session on bridge logic** (2026-11-30, owner, on the Iron review page: "We need to have a
+  standalone session that just focuses on bridge logic. It's been too much back and forth. Put it in the todo."):
+  one session owning how every bridge is drawn and walked (up-screen vs across spans, lift on the deck, ramps
+  past the engine's span, piers, puddles and pools, the overhaul's `deckLift` / `drawnSpans` / `bridgeBlocks`)
+  for every chapter, so bridges stop being reworked a piece at a time inside other passes.
+- **The foes' exits on every board** (2026-11-30, owner: "that exit needs work as well anyways. They all do for
+  all chapters"): the spawn where the column comes out (the Greenwood crag and wood, the Iron camp gate, the Rime
+  gate, the Hollow's barrow mound) gets a rework in every chapter. Until then keep places clear of it.
 - **Garrisoned ruins** (2026-11-29, from the Iron overhaul notes: "I have a plan for the future (note this)"): some of
   the ruined or whole castle pieces placed as scenery get resident soldiers or archers who help defend, not
   upgradeable and not under the player's control.
