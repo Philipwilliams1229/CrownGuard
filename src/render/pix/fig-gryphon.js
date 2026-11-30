@@ -1,13 +1,17 @@
 // The wings and head came from a concept round (2026-11-29/30, art/briefs/gryphon-wings.md, rounds 1-4: the owner's
 // picks were option A "layered eagle wing" with Fable's fix, wing variation 1's lower flap with the knight where he
 // sits, a broad raised wing, the golden-eagle head, the downstroke over the knight's leg, and "a simple bounce loop").
-// The round's files are concept/gryphon-wings-*.js and concept/gryphon-head-*.js.
+// Round 5 (the owner's reference painting, pose only): the legs in flight, concept/gryphon-legs-1.js "held pose": each
+// eagle foreleg's dark feathered forearm runs forward nearly level out past the chest, a gold knuckle, then a long
+// scaly foot hanging down to talons hooking down and back; the hind legs hang down and a little back, knees bent,
+// ending in dark hooves. Held through the beat with a small `give`.
+// The round's files are concept/gryphon-wings-*.js, concept/gryphon-head-*.js and concept/gryphon-legs-*.js.
 // ============ FIGURE: the Gryphon Knight (game type `gryphon`) and its empty mount (`gryphonMount`) ============
 // The Iron Kingdom's air cavalry: an armoured war-gryphon with a golden eagle's head (a flat crown, a
 // gold-orange eye deep under the steel brow plate and its spike, a long hooked horn beak with a yellow
 // cere and gape, tawny hackles sweeping back over the nape), a steel crinet down the
 // neck and a steel peytral over the feathered brown breast studded in brass; a lion's tawny barrel
-// and haunch under a steel crupper plate, lion's hind legs trailing, eagle's forelegs with golden
+// and haunch under a steel crupper plate, hind legs hanging and ending in hooves, eagle's forelegs reaching with golden
 // talons, a lion's tail ending in a dark tuft. Feathered eagle wings in three bands (a pale leading
 // edge and small coverts, mid-brown coverts with a pale wing-bar, dark flight feathers), the near
 // wing IN FRONT of the knight; the beat is a simple bounce (see bounce() and beat()). On its back an oxblood saddle cloth (the grey tower on it) and
@@ -29,10 +33,12 @@ import { HUMAN, sampleKeys, ik } from "./rig.js";
 const TAWNY = mat("#b08850"), CREAM = mat("#e8e0cc"), MANE = mat("#8a6a3e"), WING = mat("#7a5a3c"), WINGD = mat("#4e3828"), GOLD = mat("#d8a838", { contrast: 1.2 });
 const STEEL = mat("#8a90a0", { contrast: 1.3 }), STEELB = mat("#c4c8d0", { contrast: 1.3 }), IRON = mat("#6c7280", { contrast: 1.25 }), IRONK = mat("#3c4048", { contrast: 1.1 });
 const OX = mat("#7a2a2c", { contrast: 1.1 }), OXK = mat("#561c20"), BRASS = mat("#c8a040", { contrast: 1.2 }), LEATHER = mat("#5a3c28"), GREY = mat("#8e94a2", { contrast: 1.2 }), CREAMC = mat("#e6dfd0");
+const TROUS = mat("#6a4c30");   // LG1: the eagle forelegs' dark-feathered "trousers"
+const HOOF = mat("#3e3230", { contrast: 1.2, floor: 1 });   // LG1: dark horn hooves on the hind legs
 const SKIN = mat("#e0b088"), EYEK = flat("#2a1c2c"), BROW = mat("#4a3426"), BOOT = mat("#2a2a30", { contrast: 1.2, floor: 1 });
 const EYE = flat("#f0c040", { emis: true }), PUPIL = flat("#1a1016"), SMEAR = flat("#fff3d2", { emis: true, line: "#c8ccd8" }), SMEAR2 = flat("#c8d2e4", { emis: true, line: "#9aa4bc" });
 
-export const BOX = { w: 126, h: 78, ox: 62, oy: 76 };   // R2 variation 1: 14 px wider at the back (the laid-back wing reaches further behind); was w 112, ox 48
+export const BOX = { w: 126, h: 86, ox: 62, oy: 76 };   // LG1: 8 px taller at the bottom for the hanging legs (was h 78). R2 variation 1: 14 px wider at the back (the laid-back wing reaches further behind); was w 112, ox 48
 export const BONES = HUMAN;                  // unused: a flier poses itself
 
 const TAU = Math.PI * 2;
@@ -342,11 +348,15 @@ const rider = (px, F, B, info) => {
 };
 
 // ---- the beast ----
-const talons = (px, ft, spread, z, bias, dark) => {
-  // three toes with golden claws, spread by `spread` (0 closed .. 1 raking open)
-  for (const [ax, ay] of [[3.2 + spread * 1.4, 0.4 + spread * 1.2], [2.4 + spread * 0.8, 2 + spread * 0.6], [-0.2, 2.4 - spread * 0.2]]) {
-    px.capsule(ft[0], ft[1], 0.95, ft[0] + ax, ft[1] + ay, 0.7, GOLD, z, { bias, cast: 0 });
-    px.dot(ft[0] + ax * 1.15, ft[1] + ay * 1.15 + 0.2, IRONK, z + 0.01, { noLine: true });
+const talons = (px, ft, spread, z, bias, dark, dir = [0, 1]) => {
+  // LG1 (owner: "the long foot with sharp talons at the end", never a reaching hand): a bird's foot in the foot's own
+  // frame (dir down the foot, fw its front): three toes drooping DOWN off the end, each a gold toe then a long dark
+  // claw curving down and BACK under the foot like a hook; the back toe a short spur. spread 0 closed .. 1 open
+  const fw = [dir[1], -dir[0]], A = (b, u, v) => [b[0] + dir[0] * u + fw[0] * v, b[1] + dir[1] * u + fw[1] * v], s = spread;
+  for (const [ku, kv, cu, cv] of [[2.2, 1.3 + s * 0.9, 1.3, -1.2], [2.7, 0.2 + s * 0.3, 1.2, -1.4], [1.9, -0.9 - s * 0.4, 1.0, -1.1], [0.4, -1.8 - s * 0.3, 0.9, -0.7]]) {
+    const k = A(ft, ku, kv), c = A(k, cu, cv);
+    px.capsule(ft[0], ft[1], 0.9, k[0], k[1], 0.7, GOLD, z, { bias, cast: 0 });
+    px.capsule(k[0], k[1], 0.6, c[0], c[1], 0.4, IRONK, z + 0.01, { bias, cast: 0, floor: 1 });
   }
   void dark;
 };
@@ -367,25 +377,52 @@ export const draw = (px, F, o = {}) => {
   // the far legs: lion hind trailing, eagle fore tucked
   const lg = p.leg ?? 0.5, tl = p.talon ?? 0.5;
   const hind = (ox, oy, z, far) => {
-    const bias = far ? -1 : 0, hp = rel(-11 + ox, 5 + oy), kn = rel(-13 + ox - lg * 0.8, 9.4 + oy), hk = rel(-16.4 + ox - lg * 3.4, 9 + oy + lg * 0.6), pw = rel(-19.6 + ox - lg * 4.6, 8.4 + oy + lg * 1.8);
+    // LG1: the lion's hind leg HANGS: the knee (stifle) a little forward and down under the haunch, the hock back,
+    // the lower leg down and the paw dangling loose. lg 0 tucked (the attack's wind-up), 0.5 hanging (flight),
+    // 1 streaming back (the strike); gv the give (+ lifts it a touch)
+    const bias = far ? -1 : 0, hp = rel(-11 + ox, 5 + oy);
+    // the far one hangs more under the belly, its lower leg more upright, so the two read apart
+    const K = { 0: [[2.4, 4], [-0.6, 7.6], [0.4, 11]], 0.5: far ? [[2.6, 5.4], [0, 9.8], [0.4, 13.8]] : [[1.8, 6.2], [-2.8, 10.8], [-3.4, 15.4]], 1: [[-2, 4.6], [-7.6, 6.4], [-11.6, 8]] };
+    const a = lg <= 0.5 ? K[0] : K[0.5], b = lg <= 0.5 ? K[0.5] : K[1], t = lg <= 0.5 ? lg / 0.5 : (lg - 0.5) / 0.5;
+    const J = a.map((v, i) => mix(v, b[i], t)), g = p.give ?? 0;
+    const kn = rel(-11 + ox + J[0][0], 5 + oy + J[0][1] - g * 0.4), hk = rel(-11 + ox + J[1][0] + g * 0.4, 5 + oy + J[1][1] - g * 1.0), pw = rel(-11 + ox + J[2][0] + g * 0.9, 5 + oy + J[2][1] - g * 1.4);
     // the lion's hind leg: ONE welded limb (hip, knee, hock, paw) of the beast's one body
-    px.limb([hp, kn, hk, pw], [4.2, 2.8, 2, 1.8], TAWNY, z, { bias, cast: 1, weld: far ? 0 : 3, weldRoot: far ? 0 : 5 });
-    px.ellipse(pw[0] - 0.6, pw[1] + 0.4, 2.1, 1.5, TAWNY, z + 0.01, { bias, rot: 0.3, floor: 1 });
-    for (let i = 0; i < 3; i++) px.dot(pw[0] - 2.8 - i * 0.2, pw[1] + 0.4 + i * 0.8, IRONK, z + 0.02, { noLine: true });
+    // LG1 hooves (owner: "Add some hooves on those back legs. They look nubby. No change on the length though"): the
+    // slim shank ends at the fetlock F, a short pastern angles forward to a dark horn hoof with a lit front wall and a
+    // flat sole, a tuft of feathering hangs at the back of the fetlock. The sole sits where the paw's did (2.5 past pw
+    // along the shank), so hip to sole is unchanged. L(u, v): u down the shank from pw, v toward the leg's front
+    const pd = nrm(hk, pw), fw = [pd[1], -pd[0]], L = (u, v) => [pw[0] + pd[0] * u + fw[0] * v, pw[1] + pd[1] * u + fw[1] * v];
+    const F = L(-1.5, 0);
+    px.limb([hp, kn, hk, F], [4.2, 2.7, 1.7, 1.5], TAWNY, z, { bias, cast: 1, weld: far ? 0 : 3, weldRoot: far ? 0 : 5 });
+    px.capsule(...F, 1.4, ...L(-0.3, 0.5), 1.2, TAWNY, z + 0.01, { bias, cast: 0 });                       // the pastern
+    px.poly([L(-2, -1.2), L(-0.2, -2.9), L(0.9, -2.5), L(0.4, -1.4), L(-0.6, -0.9)], MANE, z + 0.015, { bias: bias - 1, cast: 0 });   // the fetlock tuft
+    px.poly([L(-0.3, -1.2), L(-0.3, 1.3), L(2.5, 2.7), L(2.5, -1.5)], HOOF, z + 0.02, { bias, cast: 0, floor: 1 });   // the hoof
+    px.line(...L(0.1, 1.2), ...L(2, 2.2), HORN, z + 0.025, { bias, noLine: true });                    // its lit front wall
   };
   const fore = (ox, oy, z, far) => {
-    const bias = far ? -1 : 0, th = rel(7.6 + ox, 4 + oy);
-    const kn = rel(7.4 + ox + tl * 3.4, 9 + oy - tl * 2), ft = rel(8.6 + ox + tl * 7.4, 12.4 + oy - tl * 8 + (p.rake ?? 0) * 7);
-    // the eagle's foreleg: a feathered thigh, then the golden shank, wrapped over the same limb
-    px.limb([th, kn, ft], [4, 2.9, 1.5], MANE, z, { bias, cast: 1, weld: far ? 0 : 3, weldRoot: far ? 0 : 5 });
-    px.capsule(kn[0], kn[1], 2.4, ft[0], ft[1], 1.5, GOLD, z + 0.01, { bias, wrap: true });
-    px.dot(kn[0] + 0.4, kn[1] + 1.4, GOLD, z + 0.02, { fix: 4, noLine: true });
-    talons(px, ft, cl(tl - 0.4, 0, 1), z + 0.02, bias);
+    // LG1 take 2 (owner: "the forearm goes practically in line parallel with the body, then the long foot with sharp
+    // talons at the end"): the dark-feathered upper leg leaves the breast and runs FORWARD nearly level (about 10
+    // degrees below the body's line), then at the joint the LONG scaly golden foot hangs DOWN, nearly upright, longer
+    // than the upper part, talons hooked under it. tl 0 tucked (wind-up), 0.3 the flight pose, 1 thrown forward (the
+    // strike: the foot swings forward, rake drags it down, the talons open); g the give (+ lifts it a touch)
+    const bias = far ? -1 : 0, th = rel(7 + ox, 6.5 + oy);   // the root low on the breast, so the upper leg runs UNDER the chest and out past it
+    // [joint, foot end] from the root
+    const K = { 0: [[5, 1], [4.5, 6.5]], 0.3: [[12.6, 1.4], [14.4, 10]], 1: [[10.4, -1.6], [16.4, 1]] };   // review: the joint well in front of the chest, the forearm jutting out level past it
+    const a = tl <= 0.3 ? K[0] : K[0.3], b = tl <= 0.3 ? K[0.3] : K[1], t = tl <= 0.3 ? tl / 0.3 : (tl - 0.3) / 0.7;
+    const J = a.map((v, i) => [v[0] + (b[i][0] - v[0]) * t, v[1] + (b[i][1] - v[1]) * t]), g = p.give ?? 0;
+    const kn = rel(7 + ox + J[0][0], 6.5 + oy + J[0][1] - g * 0.3), ft = rel(7 + ox + J[1][0] - g * 0.3, 6.5 + oy + J[1][1] - g * 1.1 + (p.rake ?? 0) * 7);
+    // the feathered "trousers" (one welded limb with the body), then the golden foot, a scale or two on it
+    px.limb([th, kn], [3.2, 2.1], TROUS, z, { bias, cast: 1, weld: far ? 0 : 3, weldRoot: far ? 0 : 5 });
+    px.capsule(kn[0], kn[1], 1.8, ft[0], ft[1], 1.05, GOLD, z + 0.01, { bias, wrap: true });   // the foot tapers from the knuckle
+    px.ellipse(kn[0] + 0.3, kn[1] + 0.4, 2.1, 1.9, GOLD, z + 0.012, { bias, cast: 0 });   // the knuckle at the joint
+    const fd = nrm(kn, ft);
+    for (const u of [0.3, 0.6]) px.dot(kn[0] + (ft[0] - kn[0]) * u - fd[1] * 0.7, kn[1] + (ft[1] - kn[1]) * u + fd[0] * 0.7, GOLD, z + 0.02, { bias: bias - 1, noLine: true });
+    talons(px, ft, cl(0.35 + (tl > 0.6 ? (tl - 0.6) * 1.5 : 0), 0, 1), z + 0.02, bias, false, fd);
   };
   // the beast is one body: no part shadows or edges another (plate, cloth, head and wings keep theirs)
   const BID = px.body(1);
-  hind(1.6, -0.8, 2, true);
-  fore(2.4, -0.4, 2, true);
+  hind(4.2, -1.6, 2, true);    // LG1: the far hind hangs a step forward of the near one
+  fore(-2.2, -2.6, 2, true);   // LG1: the far foreleg a little behind and higher than the near one
 
   // the lion's tail, a dark tuft at its end, trailing a beat late
   const tw = (p.tail ?? 0) + tlag;
@@ -490,12 +527,12 @@ export const fx = (px, F, info, clip) => {
 // leg the hind legs trailing (0 tucked .. 1 streaming); talon the forelegs (0 tucked .. 1 thrown
 // forward and up), rake the talons dragged down; tail the tail's lift; hx hy the head thrust fwd /
 // down; lean the knight about his seat; hand the near fist and lance its angle (rad, up is negative)
-const FLY = { wp: 0, bob: 0, bx: 0, leg: 0.5, talon: 0.3, rake: 0, tail: 0, hx: 0, hy: 0, cry: 0, lean: 0.1, hand: [4, -11], lance: -0.72, knee: 0, rTwist: 0.2, flut: 0, rHx: 0, rHy: 0, seatY: 0 };
+const FLY = { give: 0, wp: 0, bob: 0, bx: 0, leg: 0.5, talon: 0.3, rake: 0, tail: 0, hx: 0, hy: 0, cry: 0, lean: 0.1, hand: [4, -11], lance: -0.72, knee: 0, rTwist: 0.2, flut: 0, rHx: 0, rHy: 0, seatY: 0 };
 const beat = (ph) => {
   const w = Math.cos(ph * TAU);                      // +1 wings high, -1 low
   // R4: the wing's place eases in at the top (ph 0) and the bottom (ph 0.5), fastest through the middle, the
   // same cosine as the body's bob, so both "hit the ceiling" and "the floor" together
-  return { ...FLY, wp: 1 - Math.cos(TAU * ph), bob: -1.6 * Math.cos(TAU * (ph - 0.5)) * 0.9 + 0.2, leg: 0.5 + 0.5 * Math.sin(TAU * ph - 1) * 0.6, talon: 0.3 + 0.04 * w, // was 0.12: the foreleg under the boot bobbed with the wings
+  return { ...FLY, wp: 1 - Math.cos(TAU * ph), bob: -1.6 * Math.cos(TAU * (ph - 0.5)) * 0.9 + 0.2, leg: 0.5, talon: 0.3, give: -0.9 * Math.sin(TAU * ph - 0.5),   // LG1: the legs HELD in the hanging pose; give lifts them a touch as the body drops (ph 0.5-1) and lets them hang as it rises
     tail: 1.4 * Math.sin(TAU * ph - 0.6), lean: 0.1 - 0.02 * w,
     flut: 1.2 * Math.sin(TAU * ph - 0.4), hand: [4, -11 + 0.5 * w], hy: 0.5 * w, rBlink: ph >= 0.82 && ph < 0.9 ? 1 : 0, blinkH: ph >= 0.3 && ph < 0.36 ? 1 : 0 };
 };

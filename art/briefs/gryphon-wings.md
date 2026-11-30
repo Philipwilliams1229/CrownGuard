@@ -186,3 +186,41 @@ the ceiling / the floor"), fastest through the middle. The body's bob and the ta
 frames and 560 ms; the attack keeps its own keys but its upswing should also retrace rather than fold. File
 `concept/gryphon-wings-r4.js` (a copy of r3-2.js), tag `r4`. Everything else (look, head, leg cover, face clear) as
 Version 2.
+
+## Round 5: the legs in flight (owner, 2026-11-30)
+
+Round 4 is in the game (`src/render/pix/fig-gryphon.js`). The owner, with a reference painting of a flying
+hippogriff (not in the repo; the lead's scratchpad `legs-ref.webp`, path given in your prompt): "can you also make
+his legs look like this while flying". Copy the POSE only, never that painting's creature or style:
+- **Forelegs (the eagle's):** reaching FORWARD and DOWN from the breast, long and open: feathered thigh, then the
+  scaly golden shank angled forward-down, the talons spread wide and curved like grabbing hooks, the far leg a
+  little behind and higher than the near one. Today they are tucked short under the breast.
+- **Hind legs (the lion's):** hanging DOWN and slightly back under the haunch, knees bent, the lower legs dangling
+  loose (paws hanging, not stretched straight back), the far one offset from the near one. Today they trail
+  straight back almost level.
+- The legs move a little with the bounce (they lift a touch as the body drops and hang as it rises), never
+  flapping. The attack's rake (talons thrown forward on the strike) stays.
+- Keep everything else exactly: the wings, the bounce, the head, the knight, the near wing over his leg on the
+  downstroke. The near wing passes in front of the near foreleg on the downstroke, as now. BOX may grow downward.
+Files: copies of `src/render/pix/fig-gryphon.js` with imports changed to `../src/render/pix/...`; never edit src/.
+Version 1 `concept/gryphon-legs-1.js` (tag `lg1`), **held pose:** the reference pose held through the beat with a
+small give. Version 2 `concept/gryphon-legs-2.js` (tag `lg2`), **legs in motion:** the same pose, but the forelegs
+reach further and the talons open on the downstroke and curl closed and tuck slightly on the up, and the hind
+legs swing gently with the body, like a real flier's legs. One artist each, in parallel.
+- **Added (owner, same day): "Add some hooves on those back legs. They look nubby. No change on the length though."**
+  The hind legs end in HOOVES instead of lion paws: a dark horn hoof (a slate / near-black brown with a lit front
+  edge and a flat sole), a short pastern above it angled forward, and a fringe of feathering / a fetlock tuft at the
+  back of the joint so the lower leg reads as a slim shank ending in a hoof, not a knot. Leg LENGTH stays as it is
+  now (hip to sole). Both files, both hind legs (the far one a tone darker). The tail's tuft stays.
+- **Correction (owner, same day): "these look too grabby human. Look at that picture again. The forearm goes practically
+  in line parallel with the body, then the long foot with sharp talons at the end."** Redo the FORELEGS in both files:
+  - the upper foreleg (the feathered part, dark-feathered "trousers") leaves the breast and runs FORWARD nearly LEVEL,
+    parallel to the body's line (at most ~15 degrees below it), about as long as the old thigh plus knee;
+  - at its end a joint, then a LONG scaly golden foot hanging DOWN, nearly vertical (a little forward at most), longer
+    than the upper part;
+  - at the bottom the talons: long, sharp, curving down and BACK under the foot like hooks (the toes point down-back,
+    not forward), the back toe a short spur. Closed or open, they read as a bird's foot, never a reaching hand.
+  - the far foreleg the same, a step behind and a little higher, darker. Version 2's open/close is the talons
+    curling tighter or looser, not the foot reaching forward. The attack's rake keeps the strike (the feet swing
+    forward and the talons open on the hit) but returns to this pose.
+  The hind legs and hooves stay as they are.

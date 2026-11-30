@@ -374,6 +374,13 @@ raised wing and the downstroke, `bounce(wp)`, wing position `1 - cos(2 pi ph)`; 
 "Crownguard Gryphon Wings, Round 4" (slug 90508564-b111-4bd8-888f-75886609ebdc). The owner: "that's beautiful, wire it in": **r4 IS
 `src/render/pix/fig-gryphon.js` now** (pixel-identical to the approved r4; BOX 126 x 78, ox 62, oy 76; PIX entries unchanged). Next: the
 FRONT / BACK views redrawn on it (`fig-gryphon-views.js`, the new wing + head + seated legs), then back into `VIEWS_ON`.
+**Round 5, the legs** (owner, with a reference painting of a flying hippogriff, pose only: "make his legs look like this
+while flying", then "add some hooves on those back legs ... no change on the length"): `concept/gryphon-legs-1.js` (held pose)
+and `-2.js` (legs in motion: talons open on the downstroke, hind legs swing), both with forelegs reaching forward-down, talons
+spread, hind legs hanging with bent knees and dark hooves. Private Artifact "Crownguard Gryphon Legs, Round 5" (slug
+16164fba-a47a-42d4-8e84-b47eccd62d80). After "too grabby human ... the forearm goes practically in line parallel with the body, then
+the long foot with sharp talons at the end" both were redone; the owner picked **Version 1 (held pose)**, now IN `fig-gryphon.js`
+(pixel-identical to concept/gryphon-legs-1.js; BOX 126 x 86, ox 62, oy 76; `give` in `beat()`, legs held at leg 0.5 / talon 0.3).
 
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
