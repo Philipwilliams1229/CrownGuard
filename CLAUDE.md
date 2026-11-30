@@ -346,6 +346,35 @@ back"): a view change is a plain switch; don't add in-between turn frames unaske
 The bigger option put to them and NOT started: real front / back views (a yaw in the
 skeleton plus a hand-drawn front and back head for every figure; weeks of artist work).
 
+## The gryphon's wings: a concept round (2026-11-29/30, owner request; IN THE GAME, views pending)
+
+"Wings on the gryphon ... need a redo ... even for the side view. More feathers ... more detail", and "fix the knight's
+legs flopping up and down". Brief `art/briefs/gryphon-wings.md`, Fable's fix `art/briefs/gryphon-wings-fix.md`. Each option is
+a whole copy of fig-gryphon.js with new wings: `concept/gryphon-wings-{a,b,c}.js` (A layered eagle wing, B the same with steel
+barding on the leading edge, C bold fingered primaries that spread and close) and `-fix.js` copies with Fable's fix (the
+spline through mirror-image key shapes collapsed the wing to a strip mid-beat: drawn keys at wp 1.5 / 2.5, three tone
+bands for game size). The knight's leg never moved (44 identical pixels every frame): the grey steel wing edge beside it and the
+beast's foreleg swinging under the boot made it read as flopping; every option drops the steel edge or keeps it behind him and
+stills the foreleg. `node scripts/gryphon-wings-render.mjs mod=<file> tag=<t>` renders strips + a sheet to `.shots/gw_<t>_*`.
+Private Artifact "Crownguard Gryphon Wing Concepts" (slug d952fa3a-5087-4986-8588-7557dfafb30d; page builder and notes in the
+lead's scratchpad, rebuild from the strips). The gryphon's front / back views are switched OFF (not in `VIEWS_ON`) until they are
+redrawn with the picked wing and the seated legs (`fig-gryphon-views.js`).
+**Round 2** (owner picked **A fixed**: "make that last two shades a little less dark", the wing "should be in front" of the
+knight, "maybe don't have it flap so high, or we can reposition man", and "make the gryphon's face a little more eagle like"):
+wings `concept/gryphon-wings-r2-{1,2,3}.js` (lighter darks, near wing in front of the rider; 1 lower flap, 2 rider moved back,
+which cannot work, 3 half of each), heads `concept/gryphon-head-1.js` (golden eagle) and `-3.js` (fiercer), each on A fixed
+with only the head changed (`-2.js` is an abandoned draft). Private Artifact "Crownguard Gryphon Wings, Round 2" (slug
+a15e4267-5c41-40fd-a39b-ccac8a919bfa), built with `scripts/concept-page.mjs`. Picks: wing 1's MOTION, the knight where he sits,
+wing 2's LOOK, head 1 (golden eagle), and (later) "the down stroke of the wing covers the guy's leg". **Round 3:** base
+`concept/gryphon-wings-r3-base.js` (wing 1 + head 1, the lead's transplant), then `r3-1.js` (wing 2's upright fan flapped lower)
+and `r3-2.js` (wing 1's beat with a broad raised wing), both with the downstroke over his leg. Private Artifact "Crownguard Gryphon
+Wings, Round 3" (slug 2349e31e-dbef-4e62-b199-b2278e18783b). The owner picked **Version 2** (r3-2) but "it should really be a simple
+bounce loop animation. Up, hit ceiling, down, hit floor": **Round 4** `concept/gryphon-wings-r4.js` (the beat ping-pongs between the
+raised wing and the downstroke, `bounce(wp)`, wing position `1 - cos(2 pi ph)`; the attack's upswing retraces). Private Artifact
+"Crownguard Gryphon Wings, Round 4" (slug 90508564-b111-4bd8-888f-75886609ebdc). The owner: "that's beautiful, wire it in": **r4 IS
+`src/render/pix/fig-gryphon.js` now** (pixel-identical to the approved r4; BOX 126 x 78, ox 62, oy 76; PIX entries unchanged). Next: the
+FRONT / BACK views redrawn on it (`fig-gryphon-views.js`, the new wing + head + seated legs), then back into `VIEWS_ON`.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
@@ -1773,13 +1802,14 @@ Fable 5.2 (up to ~140 calls each). From now on:
   look-fix passes, the browser once at the end. The lead checks shots before the owner sees
   them; only finished work goes to the owner.
 - Fewer leads: one Opus lead per area at a time; archive finished lead sessions.
+- **Concept rounds run through the `concept-round` skill** (`.claude/skills/concept-round/SKILL.md`, 2026-11-30: the steps below in order, and `scripts/concept-page.mjs`, the shared page with playing loops). Use it whenever the owner asks for ideas, options, concepts or variations.
 - **The concept loop that works** (owner, 2026-11-24, after the Dragonbreath rounds 14-17: "this work flow is so good,
   mark this down for the future. We are getting good quality results fast"): (1) get the owner's REFERENCE picture
   (`art/briefs/ref/`) and brief what to copy plus every look already turned down; (2) a WIDE round: the lead writes a
   shared cell kit (`concept/fx-r14-kit.js`), one file per option, one artist per file in parallel (the owner may name
   the models: two Opus + one Fable won with an Opus option); (3) NARROWING rounds: the owner picks one and names a small
   change; copy the pick into 2-3 files, the page's first strip is the pick as the owner saw it, each variation turns
-  one clear dial, and the SAME artist is resumed with SendMessage (~20-30 calls a round); (4) the lead checks a
+  one clear dial, ONE AGENT PER VERSION, in parallel (owner, 2026-11-30: "standard operating procedure. 1 agent per abc version": the picked option's artist is resumed with SendMessage for one of them, fresh artists take the others, never one agent drawing several versions in turn; the picked artist takes the HARDEST variation, the fresh ones start from the picked file with its artist's last report as a handover note (the traps it found, the numbers that worked); a round that only fine-tunes one dial stays with the one artist); (4) the lead checks a
   side-by-side sheet (ffmpeg hstack of crops) before each publish, one private Artifact page per round. Offering
   all-new constructions (rounds 9-13) failed; from the reference on, each round converged in minutes.
 - **More Opus in the drawing** (owner, 2026-11-29, after the Opus artist's drover's inn: "so ridiculously good ...
