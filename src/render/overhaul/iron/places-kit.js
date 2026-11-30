@@ -283,11 +283,11 @@ const masonry = (sp, G) => {
     let [m, n] = TM[t];
     if (soot) {   // char on the tops, soot streaks running down from them, a few battle stains
       const dep = gh[i] - hh;
-      if (t === "T" || t === "P" || t === "K" || t === "C") { if (hash(X * 5, Y * 3 + seed) < soot * 0.55) m = CHAR; }
+      if (t === "T" || t === "P" || t === "K" || t === "C") { if (hash(X * 5, Y * 3 + seed) < soot * 0.6) m = CHAR; }
       else if (t === "F" || t === "E" || t === "N" || t === "L") {
-        const sv = hash(cx >> 1, seed + 77), reach = 4 + hash(cx >> 1, seed + 3) * 15;
-        if (dep < 2.4 && hash(X, Y + 5) < soot * 0.6) m = CHAR;
-        else if (sv < 0.5 * soot && dep < reach && hash(X, Y + 9) < 0.72) m = dep < reach * 0.5 ? CHAR : CHARW;
+        const sv = hash(cx >> 1, seed + 77), reach = 3 + hash(cx >> 1, seed + 3) * 8;
+        if (dep < 3.4 && hash(X, Y + 5) < soot * 0.75) m = CHAR;
+        else if (sv < 0.5 * soot && dep < reach && hash(X, Y + 9) < 0.75) m = dep < reach * 0.45 ? CHAR : CHARW;
         else if (hh < 16 && hash((X >> 2) + seed, (Y >> 2) + 7) > 0.94 && hash(X, Y) < 0.6) m = STAIN;
       }
     }
