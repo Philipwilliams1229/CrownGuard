@@ -149,7 +149,7 @@ const make = (s) => (px, F) => {
   // the neck's surge (the side's, the head a beat behind the chest): FRONT the head thrusts at us, drops a few px and
   // swells ~1.1x on the downstroke; BACK it dips forward behind the shoulders and rises again on the upstroke
   const sh = surgeAt(w - 0.2), g = front ? 1.1 + 0.05 * sh : 1;   // nearer us with the neck stretched out
-  const hy = Math.round((front ? -61 : -55) + b * 0.8 + dang * 0.3 + (front ? 4.5 * sh : 5.5 * (sh + 1)));
+  const hy = Math.round((front ? -61 : -63) + b * 0.8 + dang * 0.3 + (front ? 4.5 * sh : 4 * (sh + 1)));
   px.part(); const nid = px._pid;
   px.capsule(0, -42 + b, 9, 0, hy + 4, 6.6, RED, front ? 3 : 1.8, { vb: -0.28, cast: 1, floor: 1 });
   if (front) {
