@@ -250,6 +250,19 @@ keep both in step when the owner decides something.
   and reinforcements join, then back to the capital to face him; (2) a siege of the capital,
   district by district against his paid host; (3) defend the towns that rose for the guard as
   his hired army marches on them, then end him at the capital.
+- **The Marshal's beasts in every chapter** (owner's idea, 2026-11-30; PARKED: "Lets park this idea for
+  now"). His army's beasts turn up in the earlier chapters with other riders, and once the player
+  reaches his host in the last chapter it is clear who supplied them; it also gives the Hollowfen a
+  flier besides the wraiths. The owner's leanings so far:
+  - The dragon: the same breed in the Greenwood and under the Marshal, no story tie between the two
+    beasts.
+  - The gryphons: ridden by the Rime seers in the Rimewater, then by his knights at the end.
+  - The Hollowfen's flier: carrion vultures.
+  - UNSOLVED (why it was parked): it clashes with "the goblins are not in on it ... their dragon is
+    their own" (Decided, above). Options shown: a gift through a go-between (the goblin king thinks he
+    tamed it), stolen from a hidden eyrie of his, sold to them openly.
+  - Game today: the dragon is the Greenwood boss; the Iron army has the Gryphon Knight; the Rime
+    already has the ice drake; carrion vultures would be a new foe.
 - **Several heroes on the field at once** would be an engine change (today one hero a
   battle). Worth it only for chosen battles (e.g. the finale).
 
