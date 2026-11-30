@@ -22,33 +22,20 @@ const SKIN = mat("#e0b088"), EYEK = flat("#2a1c2c"), BROW = mat("#4a3426"), BOOT
 const EYE = flat("#f0c040", { emis: true }), PUPIL = flat("#1a1016");
 void WINGD;
 
-export const BOX = { w: 92, h: 90, ox: 46, oy: 84 };
+export const BOX = { w: 108, h: 90, ox: 54, oy: 84 };
 const TAU = Math.PI * 2, D = 0.4;
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
-// the eagle's face head-on, 13 wide: the steel brow band (P, p its underside), the gold eyes either side of the beak (E, e pupil),
-// the beak coming at us (B, b its mouth line, k the hooked tip), cream cheeks (C, c a tone down)
-const FACE = [
-  "....CCCCC....",
-  "..CCCCCCCCC..",
-  ".PPPPPPPPPPP.",
-  "CCpppppppppCC",
-  "CCEeCBBBCeECC",
-  "CCCCCBBBCCCCC",
-  "cCCCCBbBCCCCc",
-  ".cCCCBBBCCCc.",
-  "..cCCBBBCCc..",
-  "...cCBBBCc...",
-  "....cBBBc....",
-  ".....BkB.....",
-  "......k......",
-];
+// the golden eagle head-on, 19 wide: the steel brow band over a flat crown (P, p its dark underside), the gold-orange eyes sunk in their
+// shadow (d, E, e), the yellow cere (Y, y the gape) either side of the long horn beak coming at us (H, h its dark ridge, m the mouth line,
+// k the hooked tip), cream cheeks (C, c), tawny hackles at the sides (N, T, t). Half-rows mirrored; the far side differs by a pixel or two.
+const HALF = [".....PPP", "...PPPPP", "..TPPPPP", ".TTppppp", ".TTdEeYY", ".TTCCdYY", ".TNCCCHH", ".TTNCCHh", "..TNCCHh", "..TtcCHh", "...tcCHh", ".....mHh", "......Hk", ".......k"];
+const mirror = (h) => h + h.slice(0, 7).split("").reverse().join("");
+const FACE = HALF.map(mirror).map((r, y) => (y === 3 ? r.slice(0, 11) + "P" + r.slice(12) : y === 5 ? r.slice(0, 10) + "C" + r.slice(11) : y === 9 ? r.slice(0, 12) + "." + r.slice(13) : r));
 const blinkF = (rows) => rows.map((r, i) => (i === 4 ? r.replace(/[Ee]/g, "p") : r));
-// the face at 1.3x: each source row / column repeated evenly (symmetric), so it stays one hand-pixelled grid
-const big = (rows, k = 1.3) => { const nh = Math.round(rows.length * k), nw = Math.round(rows[0].length * k), at = (i, n, m) => Math.min(m - 1, Math.floor(((i + 0.5) / n) * m)); return Array.from({ length: nh }, (_, y) => Array.from({ length: nw }, (_, x) => rows[at(y, nh, rows.length)][at(x, nw, rows[0].length)]).join("")); };
-const FACE_B = big(FACE), FACE_BB = big(blinkF(FACE));
-const HLEG = { C: { m: CREAM }, c: { m: CREAM, bias: -1 }, P: { m: STEEL }, p: { m: STEEL, fix: 0 }, E: { m: EYE }, e: { m: PUPIL }, B: { m: GOLD }, b: { m: GOLD, fix: 0 }, k: { m: GOLD, fix: 1 } };
+const NAPE = mat("#c8a464"), HORN = mat("#7e6c5c", { contrast: 1.2 }), HORNK = mat("#3e3228"), EYEO = flat("#ffd23a", { emis: true }), CERE = mat("#f4c82c", { contrast: 1.2 }), TIP = flat("#1e1814"), DKH = mat("#4e3828");
+const HLEG = { C: { m: CREAM }, c: { m: CREAM, bias: -1 }, d: { m: CREAM, fix: 0 }, N: { m: TAWNY }, T: { m: MANE }, t: { m: DKH }, P: { m: STEEL }, p: { m: IRONK }, E: { m: EYEO }, e: { m: PUPIL }, Y: { m: CERE }, H: { m: HORN }, h: { m: HORNK }, m: { m: HORNK }, k: { m: TIP } };
 // the knight's sallet (the cavalier's, same Iron knight): FRONT the face, BACK the dome with its tail plate over the nape
 const SAL_F = [
   "....MMMM....",
@@ -81,21 +68,34 @@ const SAL_B = [
 const blinkK = (rows) => rows.map((r) => r.replace(/E/g, "e"));
 const SLEG = { M: { m: IRON }, W: { m: IRON, bias: 1 }, m: { m: IRONK }, B: { m: IRON, bias: -1 }, S: { m: SKIN }, s: { m: SKIN, bias: -1 }, N: { m: SKIN, bias: 1 }, b: { m: BROW, fix: 1 }, E: { m: EYEK }, e: { m: SKIN, fix: 0 } };
 
-// ---- the wing's four keys, as the side file's (relative to the shoulder; flat: Ex Ey Wx Wy T0..T4 x y, Bx By) ----
+// ---- the wing's keys, copied from fig-gryphon.js (the owner-approved redesign): 0 high, 1 driving, 2 level, 3 low; the beat is
+// a bounce (wp 0 -> 2 down, 2 -> 4 the same poses back up). LOWER 1 = the laid-back keys. Flat: Ex Ey Wx Wy T0..T4 x y, Bx By ----
+const KEYS_LOW = {
+  0: { E: [-2.3, -2.5], W: [-5.3, -5.2], T: [[-8.7, -17.6], [-10.8, -16.9], [-12.9, -14.8], [-14.6, -12.1], [-15.9, -8.7]], B: [-12, -1] },
+  1: { E: [-1.8, -2.5], W: [-4, -4.5], T: [[-7, -16.9], [-9.5, -16.2], [-12.1, -14.2], [-13.8, -10.7], [-14.6, -6.6]], B: [-12, 0] },
+  5: { E: [-3, -2.5], W: [-4.85, -4.5], T: [[-9.1, -13.5], [-11.2, -12.1], [-12.9, -10], [-14.2, -7.3], [-15.1, -3.8]], B: [-12, 0] },
+};
+const lerpK = (a, b, t) => (b ? { E: mix(a.E, b.E, t), W: mix(a.W, b.W, t), T: a.T.map((v, i) => mix(v, b.T[i], t)), B: mix(a.B, b.B, t) } : a);
 const KEYS = [
   { E: [-2.5, -6.5], W: [-2.5, -14], T: [[-3.5, -25.5], [-7.5, -27.5], [-11.5, -27], [-15, -25], [-17.5, -21.5]], B: [-12, -1] },
-  { E: [-2, -5], W: [3, -10.5], T: [[9, -18.5], [5.5, -21], [1.5, -22], [-2.5, -21.5], [-6, -19]], B: [-12, 0] },
-  { E: [-2, 3], W: [4, 7.5], T: [[12.5, 13], [9.5, 16], [5.5, 17.5], [1.5, 17.5], [-2.5, 16]], B: [-12, 1] },
+  { E: [-2, -5.5], W: [1.5, -11], T: [[6, -20.5], [2.5, -23], [-1, -23.5], [-4.5, -22.5], [-8, -20]], B: [-12, 0] },
+  { E: [0, -1], W: [4, 2.5], T: [[11.5, 7], [9, 12], [4.5, 15], [0, 16], [-4.5, 14.5]], B: [-12, 1] },
+  { E: [0, 3.5], W: [5, 8], T: [[14, 13], [10.5, 16.5], [6, 18], [1.5, 18], [-3, 16.5]], B: [-12, 1] },
+  { E: [-3, -4], W: [-1.5, 1], T: [[-5, 9], [-7.5, 8], [-9.5, 6.5], [-11, 4.5], [-12, 2]], B: [-12, 1] },
   { E: [-4, -3], W: [-3, -9.5], T: [[-9, -17], [-12.5, -17], [-15.5, -15.5], [-18, -13], [-19.5, -10]], B: [-12, 0] },
-].map((k) => [...k.E, ...k.W, ...k.T.flat(), ...k.B].map((v, i) => (i % 2 === 0 ? v * (v < 0 ? 2.1 : 1.5) : v * 1.3)));
+].map((k, ki) => lerpK(k, KEYS_LOW[ki], 1)).map((k) => [...k.E, ...k.W, ...k.T.flat(), ...k.B].map((v, i) => (i % 2 === 0 ? v * (v < 0 ? 2.1 : 1.5) : v * 1.3)));
 const cr = (a, b, c, d, t) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+const bounce = (wp) => { const m4 = ((wp % 4) + 4) % 4; return m4 > 2 ? 4 - m4 : m4; };
 const shape = (wp) => {
-  const w = ((wp % 4) + 4) % 4, i = Math.floor(w), t = w - i, k = (j) => KEYS[(i + j + 4) % 4];
+  const m = bounce(wp), w = Math.min(2.999999, m < 1 ? m : 1 + (m - 1) * 2);
+  const ref = (j) => (j < 0 ? -j : j > 3 ? 6 - j : j);
+  const i = Math.floor(w), t = w - i, k = (j) => KEYS[ref(i + j)];
   const f = k(0).map((_, n) => cr(k(-1)[n], k(0)[n], k(1)[n], k(2)[n], t));
   const pt = (n) => [f[n], f[n + 1]];
   return { E: pt(0), W: pt(2), T: [pt(4), pt(6), pt(8), pt(10), pt(12)], B: pt(14) };
 };
-const TL = [36, 36, 35, 34, 32];       // each primary's length from the shoulder, along the span
+const LEAD = mat("#b89868"), N_W = [-0.12, -0.3, 0.95];
+const unit = (a) => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
 
 const make = (s) => (px, F, o = {}) => {
   const { sk, lag1, lag2 } = F, p = sk.p, p1 = lag1.p, p2 = lag2.p;
@@ -106,54 +106,93 @@ const make = (s) => (px, F, o = {}) => {
   const tlag = cl(p1.bob - p.bob, -2, 2) * 0.6 + cl(p2.bob - p.bob, -3, 3) * 0.4;
   const lg = p.leg ?? 0.5, tl = p.talon ?? 0.5, tw = (p.tail ?? 0) + tlag;
   const hh = [14.4 + (p.hx ?? 0), -12.4 + (p.hy ?? 0)];          // the head's point in the side's terms (forward, up)
-  const zW = s > 0 ? 2 : 4.4;                                      // wings: behind everything in FRONT, over the barrel in BACK
+                                        // wings: behind everything in FRONT, over the barrel in BACK
 
-  // ---------- the wings: the side's arm kept at its length, spread to both sides ----------
-  const wingV = (side, far) => {
-    const A = shape(p.wp), A1 = shape(p1.wp), A2 = shape(p2.wp), bias = far ? -1 : 0;
-    const root = [side * 3.4, by - 7.6 + s * D * 3.4], DW = 0.55;
-    const T = A1.T.map((t, i) => [A.W[0] + (t[0] - A1.W[0]), A.W[1] + (t[1] - A1.W[1]), TL[i], 0.1 + 0.15 * i]);
-    const T2 = A2.T.map((t, i) => [A.E[0] + (t[0] - A2.E[0]) * 0.9, A.E[1] + (t[1] - A2.E[1]) * 0.9, TL[4] * 0.95 + i * 0, 1]);
-    const R3 = [0, 0, 0, 0], E3 = [...A.E, 10.5, 0], W3 = [...A.W, 19.5, 0], B3 = [...A2.B, 6, 1];
-    const M = (v) => [root[0] + side * Math.max(0.6, Math.sqrt(Math.max(0, v[2] * v[2] - 0.3 * v[1] * v[1]))), root[1] + v[1] + s * DW * v[0]];
-    const out3 = [R3, E3, W3, T[0]];
-    for (let i = 1; i < 5; i++) out3.push(mix(mix(T[i - 1], T[i], 0.5), W3, 0.2), T[i]);
-    for (let i = 1; i <= 5; i++) {
-      const bow = (t) => { const m = mix(T2[4], B3, t); return mix(m, E3, Math.sin(Math.PI * t) * 0.3); };
-      out3.push(bow((i - 0.5) / 5), mix(bow(i / 5), E3, 0.1));
+  // ===== THE LEGS: one swappable block (the new flying-leg poses replace hindLegs / foreLegs and nothing else) =====
+  const hindLegs = () => {
+    // hind legs: the lion's, trailing (FRONT: hidden behind the body, the paws peeping; BACK: coming at us)
+    const zH = s > 0 ? 1.5 : 6;
+    for (const side of [nS, fS]) {
+      const bias = side > 0 ? -1 : 0, lat = side * (s > 0 ? 5 : 6.2);
+      const HQ = (l, y, dep) => (s > 0 ? Q(l, y, dep) : [l, by + y - 0.1 * dep]);
+      const hp = HQ(lat, 5, -11), kn = HQ(lat + side * 1.6, 9.4, -13 - lg * 0.8), hk = HQ(lat + side * 0.6, 9, -16.4 - lg * 3.4 + (s < 0 ? 0 : 0)), pw = HQ(lat, 8.4 + lg * 1.8, -19.6 - lg * 4.6);
+      px.limb([hp, kn, hk, pw], [4.2, 2.8, 2, 1.8], TAWNY, zH, { bias, cast: 1 });
+      px.ellipse(pw[0], pw[1] + 0.4, 2.2, 1.6, TAWNY, zH + 0.01, { bias, floor: 1 });
+      for (let i = -1; i <= 1; i++) px.dot(pw[0] + i * 1.5, pw[1] + 2, IRONK, zH + 0.02, { noLine: true });
     }
-    out3.push(B3);
-    const out = out3.map(M);
-    px.part(); const id = px._pid;
-    px.poly(out, WING, zW, { n: [-0.12, -0.3, 0.95], cast: far ? 0 : 1, bias });
-    const dk = [mix(W3, T[0], 0.7), ...T.map((t) => mix(W3, t, 1)), mix(W3, T[4], 0.7), ...T.slice().reverse().map((t) => mix(W3, t, 0.72))].map(M);
-    px.poly(dk, WING, zW + 0.01, { fix: 1, bias, noLine: true });
-    px.poly([R3, E3, W3, mix(W3, T[2], 0.3), mix(E3, T2[4], 0.5), mix(R3, B3, 0.3)].map(M), WING, zW + 0.02, { fix: far ? 2 : 3, bias, noLine: true });
-    for (let i = 0; i < 4; i++) { const a = M(mix(mix(T[i], T[i + 1], 0.5), W3, 0.2)), b = M(mix(mix(T[i], T[i + 1], 0.5), W3, 0.62)); px.toneLine(...a, ...b, -1, id); }
-    for (let i = 1; i < 5; i++) { const e = mix(T2[4], B3, i / 5), a = M(e), b = M(mix(e, E3, 0.4)); px.toneLine(...a, ...b, -1, id); }
-    // the plate down the leading edge: lames and a cop at the wrist
+  };
+  const foreLegs = () => {
+    // ---------- the forelegs: the eagle's, tucked (FRONT: the golden talons coming at us; BACK: behind the body) ----------
+    const zF = s > 0 ? 9.2 : 1;
+    for (const side of [nS, fS]) {
+      const bias = side > 0 ? -1 : 0, lat = side * 4.6;
+      const th = Q(lat, 4, 7.6), kn = Q(lat + side * 0.6, 9 - tl * 2, 7.4 + tl * 3.4), ft = Q(lat, 12.4 - tl * 8 + (p.rake ?? 0) * 7, 8.6 + tl * 7.4);
+      px.body(1);
+      px.limb([th, kn, ft], [4, 2.9, 1.5], MANE, zF, { bias, cast: 1 });
+      px.capsule(kn[0], kn[1], 2.4, ft[0], ft[1], 1.5, GOLD, zF + 0.01, { bias, wrap: true });
+      px.dot(kn[0] + 0.4, kn[1] + 1.4, GOLD, zF + 0.02, { fix: 4, noLine: true });
+      px.body(0); px.part();
+      const sp = cl(tl - 0.4, 0, 1);
+      for (const k of [-1, 0, 1]) {
+        const e = [ft[0] + k * (1.5 + sp * 1.2), ft[1] + (s > 0 ? 2.4 : -0.6) + sp * 0.6];
+        px.capsule(ft[0], ft[1], 0.95, e[0], e[1], 0.7, GOLD, zF + 0.02, { bias, cast: 0 });
+        px.dot(e[0], e[1] + (s > 0 ? 0.8 : -0.4), IRONK, zF + 0.03, { noLine: true });
+      }
+    }
+  };
+  // ===== end of the legs =====
+
+  // ---------- the wings: the side's three-band feathered eagle wing (pale leading edge and lesser coverts, mid-brown coverts with a
+  // pale wing-bar, dark secondaries and primaries), its arm taken from the side's bounce pose, spread to both sides. The
+  // planform is built along the arm with a chord of ~9-12 px at right angles to it (toward the body and down), so a wing seen
+  // near edge-on keeps its feathered depth and the primaries stay fanned. No steel. ----
+  const wingV = (side, far) => {
+    const A = shape(p.wp), dk = far ? -1 : 0, ry = by - 7.6 + s * D * 3.4, R = [side * 3.4, ry];
+    const lat = (len, y) => Math.max(1, Math.sqrt(Math.max(0, len * len - 0.3 * y * y)));
+    const DW = 0.25, E = [R[0] + side * lat(10.5, A.E[1]), ry + A.E[1] + s * DW * A.E[0]], W = [R[0] + side * lat(19.5, A.W[1]), ry + A.W[1] + s * DW * A.W[0]];
+    const a = unit([W[0] - R[0], W[1] - R[1]]), q1 = [-a[1], a[0]], sc = (q) => q[1] + -side * q[0], q = sc(q1) >= sc([-q1[0], -q1[1]]) ? q1 : [-q1[0], -q1[1]];
+    const zW = s > 0 ? 6.3 : 9.2, WG = 1.12;
+    const lay = (pts, m, bias, dz) => px.poly(pts, m, zW + dz, { n: N_W, bias: bias + dk, cast: 0 });
+    const fl = (u, v, m, bias, dz) => { const n = Math.ceil(Math.max(Math.abs(v[0] - u[0]), Math.abs(v[1] - u[1]))); for (let t = 0; t <= n; t++) px.dot(u[0] + ((v[0] - u[0]) * t) / (n || 1), u[1] + ((v[1] - u[1]) * t) / (n || 1), m, zW + dz, { n: N_W, bias: bias + dk, cast: 0 }); };
+    // the primaries: fanned from the wrist, the outermost along the arm, each next turned toward the trailing side
+    const T = A.T.map((t, i) => {
+      const L = cl(Math.hypot(t[0] - A.W[0], t[1] - A.W[1]) * WG, 14, 22) - i * 0.8, th = i * 0.24;
+      return [W[0] + (a[0] * Math.cos(th) + q[0] * Math.sin(th)) * L, W[1] + (a[1] * Math.cos(th) + q[1] * Math.sin(th)) * L];
+    });
+    const l1 = Math.hypot(W[0] - E[0], W[1] - E[1]), l2 = Math.hypot(E[0] - R[0], E[1] - R[1]);
+    const armAt = (u) => { const t = u * (l1 + l2); return t <= l1 ? mix(W, E, t / (l1 || 1)) : mix(E, R, (t - l1) / (l2 || 1)); };
+    const NS = 6, Aj = [], Sj = [], Mj = [];
+    for (let j = 0; j <= NS; j++) { const u = armAt(j / NS), dep = 9 + 3 * (j / NS); Aj.push(u); Sj.push([u[0] + q[0] * dep, u[1] + q[1] * dep]); }
+    for (let j = 0; j < NS; j++) { const m = mix(Sj[j], Sj[j + 1], 0.5), o = unit([m[0] - (Aj[j][0] + Aj[j + 1][0]) / 2, m[1] - (Aj[j][1] + Aj[j + 1][1]) / 2]); Mj.push([m[0] + o[0] * 0.9, m[1] + o[1] * 0.9]); }
+    const Ht = mix(W, T[0], 0.3), Hi = T.map((_, i) => mix(Ht, mix(W, E, 0.1), i / 4));
     px.part();
-    const Rm = M(mix(R3, E3, 0.1)), Em = M(E3), Wm = M(W3);
-    for (const [a, b, t0, t1] of [[Rm, Em, 0, 1], [Em, Wm, 0.04, 0.3], [Em, Wm, 0.42, 0.64], [Em, Wm, 0.76, 0.94]]) { const u = mix(a, b, t0), v = mix(a, b, t1); px.capsule(...u, 1.5, ...v, 1.4, STEEL, zW + 0.1, { cast: 1, bias }); }
-    for (const t of [0.35, 0.7]) { const m = mix(Em, Wm, t); px.line(m[0] - 1.6, m[1] - 0.2, m[0] + 1.6, m[1] + 0.4, IRONK, zW + 0.12, { fix: 0, noLine: true }); }
-    px.ellipse(Wm[0], Wm[1], 1.5, 1.5, STEELB, zW + 0.14, { cast: 1, bias });
-    px.dot(Wm[0] - 0.6, Wm[1] - 0.8, STEELB, zW + 0.16, { fix: 4, noLine: true });
+    lay([R, E, W, Ht, ...T.map((t, i) => mix(Hi[i], t, 0.6)), ...Sj], WINGD, -1, 0);
+    const inward = unit([T[4][0] - T[0][0], T[4][1] - T[0][1]]);
+    for (let i = 4; i >= 0; i--) {
+      const h = Hi[i], t = T[i], d = unit([t[0] - h[0], t[1] - h[1]]); let qq = [-d[1], d[0]]; if (qq[0] * inward[0] + qq[1] * inward[1] < 0) qq = [-qq[0], -qq[1]];
+      const F = mix(h, t, 0.8), wr = 1.9, wt = 1.25, dz = 0.004 * (5 - i);
+      lay([[h[0] - qq[0] * wr, h[1] - qq[1] * wr], [h[0] + qq[0] * wr, h[1] + qq[1] * wr], [F[0] + qq[0] * wt, F[1] + qq[1] * wt], [t[0] + d[0] * 0.6, t[1] + d[1] * 0.6], [F[0] - qq[0] * wt, F[1] - qq[1] * wt]], WINGD, 0, dz);
+      const m0 = mix(h, t, 0.3); fl([m0[0] + qq[0] * 1.5, m0[1] + qq[1] * 1.5], [F[0] + qq[0] * 0.9, F[1] + qq[1] * 0.9], WINGD, -2, dz + 0.001);
+    }
+    for (let j = 0; j < NS; j++) { lay([Aj[j], Aj[j + 1], Sj[j + 1], Mj[j], Sj[j]], WINGD, 0, 0.025); lay([mix(Aj[j], Sj[j], 0.8), mix(Aj[j + 1], Sj[j + 1], 0.8), Sj[j + 1], Mj[j], Sj[j]], WINGD, -1, 0.026); }
+    const low = [];
+    for (let j = NS; j >= 0; j--) { low.push(mix(Aj[j], Sj[j], 0.4)); if (j > 0) low.push(mix(mix(Aj[j - 1], Aj[j], 0.5), Mj[j - 1], 0.52)); }
+    for (let i = 4; i >= 0; i--) { low.push(mix(Hi[i], T[i], 0.27)); if (i > 0) low.push(mix(mix(Hi[i], Hi[i - 1], 0.5), mix(T[i], T[i - 1], 0.5), 0.33)); }
+    lay([Ht, ...Aj, ...low], WING, 0, 0.04);
+    const ctr = mix(W, E, 0.5);
+    for (let k = 0; k + 1 < low.length; k++) { fl(low[k], low[k + 1], LEAD, 1, 0.041); fl(mix(low[k], ctr, 0.12), mix(low[k + 1], ctr, 0.12), LEAD, 0, 0.042); }
+    const les = Aj.map((u, j) => mix(u, Sj[j], 0.18)).reverse();
+    lay([mix(W, Ht, 0.6), ...Aj, ...les, mix(Hi[2], T[2], 0.12)], LEAD, 0, 0.05);
+    for (let j = 0; j < NS; j++) { const m = mix(mix(Aj[j], Aj[j + 1], 0.5), mix(Sj[j], Sj[j + 1], 0.5), 0.12 + (j % 2) * 0.05); px.dot(m[0], m[1], LEAD, zW + 0.051, { n: N_W, bias: -1 + dk, cast: 0 }); }
+    px.part();
+    for (const [u, v, ra, rb] of [[mix(R, E, 0.15), E, 1.9, 1.6], [E, W, 1.6, 1.35], [W, Ht, 1.35, 0.9]]) px.capsule(u[0], u[1], ra * (far ? 0.9 : 1), v[0], v[1], rb * (far ? 0.9 : 1), LEAD, zW + 0.07, { limb: false, noSeam: true, bias: dk, cast: 1 });
   };
   wingV(nS, nS > 0);      // the screen-right wing is the darker one in both views
   wingV(fS, fS > 0);
 
   // ---------- the beast, one body ----------
   px.body(1);
-  // hind legs: the lion's, trailing (FRONT: hidden behind the body, the paws peeping; BACK: coming at us)
-  const zH = s > 0 ? 1.5 : 6;
-  for (const side of [nS, fS]) {
-    const bias = side > 0 ? -1 : 0, lat = side * (s > 0 ? 5 : 6.2);
-    const HQ = (l, y, dep) => (s > 0 ? Q(l, y, dep) : [l, by + y - 0.1 * dep]);
-    const hp = HQ(lat, 5, -11), kn = HQ(lat + side * 1.6, 9.4, -13 - lg * 0.8), hk = HQ(lat + side * 0.6, 9, -16.4 - lg * 3.4 + (s < 0 ? 0 : 0)), pw = HQ(lat, 8.4 + lg * 1.8, -19.6 - lg * 4.6);
-    px.limb([hp, kn, hk, pw], [4.2, 2.8, 2, 1.8], TAWNY, zH, { bias, cast: 1 });
-    px.ellipse(pw[0], pw[1] + 0.4, 2.2, 1.6, TAWNY, zH + 0.01, { bias, floor: 1 });
-    for (let i = -1; i <= 1; i++) px.dot(pw[0] + i * 1.5, pw[1] + 2, IRONK, zH + 0.02, { noLine: true });
-  }
+  hindLegs();
   // the lion's tail with its dark tuft (FRONT: behind the rump; BACK: down the middle of it, coming at us)
   {
     const zT = s > 0 ? 1.2 : 7, sw = tw * (s > 0 ? 0.25 : 0.9);
@@ -203,36 +242,20 @@ const make = (s) => (px, F, o = {}) => {
   px.ellipse(...(s > 0 ? [0, by - 5] : Q(0, -3, 10)), s > 0 ? 7.4 : 6.4, s > 0 ? 8 : 6, CREAM, zN, { cast: 1 });
   px.body(0); px.part();
   for (const t of [0.2, 0.7]) { const a = Q(0, -5 - t * 3, 8 + t * 4); px.capsule(a[0] - 3, a[1] - 2.4, 1.5, a[0] + 3, a[1] - 2.4, 1.5, STEEL, zN - 0.4, { cast: 1 }); }
-  const hp = s > 0 ? [0, by - 12 + (p.hy ?? 0)] : Q(0, hh[1], hh[0]);
+  const hp = s > 0 ? [0, by - 13 + (p.hy ?? 0)] : Q(0, hh[1], hh[0]);
   px.part();
   if (s > 0) {
-    px.stamp(p.blinkH ? FACE_BB : FACE_B, Math.round(hp[0]), Math.round(hp[1]), HLEG, 9.4, { ax: 8, ay: 6, ball: [9, 8, 9, 9], cast: 1 });
+    px.stamp(p.blinkH ? blinkF(FACE) : FACE, Math.round(hp[0]), Math.round(hp[1]), HLEG, 9.4, { ax: 7, ay: 4, ball: [8, 6, 8, 8], cast: 1 });
     px.part();
     px.poly([[hp[0] - 1.5, hp[1] - 6.6], [hp[0], hp[1] - 13], [hp[0] + 1.5, hp[1] - 6.6]], STEELB, 9.6, { fix: 3 });
   } else {
     // behind the knight: the back of the head, the crest of the brow plate and its spike over his shoulders
-    px.ellipse(hp[0], hp[1] - 1, 6, 6.4, CREAM, 1.8, { cast: 1 });
+    px.ellipse(hp[0], hp[1] - 1, 7, 6.4, NAPE, 1.8, { cast: 1 });
     px.poly([[hp[0] - 5, hp[1] - 4], [hp[0] + 5, hp[1] - 4], [hp[0] + 3.6, hp[1] - 1], [hp[0] - 3.6, hp[1] - 1]], STEEL, 1.9, { fix: 2 });
     px.poly([[hp[0] - 1.2, hp[1] - 5], [hp[0], hp[1] - 10.4], [hp[0] + 1.2, hp[1] - 5]], STEELB, 1.95, { fix: 3 });
   }
 
-  // ---------- the forelegs: the eagle's, tucked (FRONT: the golden talons coming at us; BACK: behind the body) ----------
-  const zF = s > 0 ? 9.2 : 1;
-  for (const side of [nS, fS]) {
-    const bias = side > 0 ? -1 : 0, lat = side * 4.6;
-    const th = Q(lat, 4, 7.6), kn = Q(lat + side * 0.6, 9 - tl * 2, 7.4 + tl * 3.4), ft = Q(lat, 12.4 - tl * 8 + (p.rake ?? 0) * 7, 8.6 + tl * 7.4);
-    px.body(1);
-    px.limb([th, kn, ft], [4, 2.9, 1.5], MANE, zF, { bias, cast: 1 });
-    px.capsule(kn[0], kn[1], 2.4, ft[0], ft[1], 1.5, GOLD, zF + 0.01, { bias, wrap: true });
-    px.dot(kn[0] + 0.4, kn[1] + 1.4, GOLD, zF + 0.02, { fix: 4, noLine: true });
-    px.body(0); px.part();
-    const sp = cl(tl - 0.4, 0, 1);
-    for (const k of [-1, 0, 1]) {
-      const e = [ft[0] + k * (1.5 + sp * 1.2), ft[1] + (s > 0 ? 2.4 : -0.6) + sp * 0.6];
-      px.capsule(ft[0], ft[1], 0.95, e[0], e[1], 0.7, GOLD, zF + 0.02, { bias, cast: 0 });
-      px.dot(e[0], e[1] + (s > 0 ? 0.8 : -0.4), IRONK, zF + 0.03, { noLine: true });
-    }
-  }
+  foreLegs();
 
   // ---------- the empty saddle: the stirrups swinging, the reins streaming ----------
   if (loose) {
@@ -260,7 +283,7 @@ const make = (s) => (px, F, o = {}) => {
   const vx = cl((p.bx - p1.bx) * 1.4, -2.4, 2.4), vy = cl(p.bob - p1.bob, -2, 2);
   const sw = cl(-vx * 1.1, -2.4, 2.4), tuft = cl(-vx * 1.5 - 0.4, -2.4, 2.4);
   // BACK stack: what he carries lowest, then legs, fists, the torso, the arms, gear on his back, the head. FRONT: legs, torso, arms, head.
-  const zL = s > 0 ? 6.2 : 9, zT = s > 0 ? 6.6 : 10, zA = s > 0 ? 6.8 : 10.3, zG = s > 0 ? 7 : 11, zHd = s > 0 ? 7.2 : 12, zLn = s > 0 ? 7.4 : 8;
+  const zL = s > 0 ? 6.2 : 9, zT = s > 0 ? 6.6 : 10, zA = s > 0 ? 6.8 : 10.3, zG = s > 0 ? 7 : 11, zHd = s > 0 ? 7.2 : 12, zLn = s > 0 ? 7.4 : 9.6;
   // legs in plate, knees up, boots hanging, one each side of the saddle
   for (const side of [nS, fS]) {
     px.part();
