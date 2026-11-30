@@ -613,6 +613,11 @@ and a desktop. The system lives in `src/ui/fit.jsx`:
 
 ## Bridges and boats (`src/render/bridge.js`)
 
+**`art/BRIDGES.md` is the law for every bridge** (2026-11-30, owner): the skeleton and load path,
+shore to shore with no flooded corners or land in the water, on the road not an embankment, the
+boats' navigation bay, and the checklist an artist answers before reporting. The notes below
+describe today's painters.
+
 - A bridge's deck **arches**: `archAt(b, d)` in `src/data/terrain.js` is 0
   at each bank and `BRIDGE_RISE` (8) mid-span. Planks, stringers and rails
   ride that curve, and `draw.js` lifts every walker on a deck by

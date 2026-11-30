@@ -9,6 +9,8 @@ https://philipwilliams1229.github.io/CrownGuard/ (GitHub Pages, ~1 minute).
 - **`art/STYLE-GUIDE.md`** — the art direction and every rule for new art:
   pixel style, palette, proportions, camera, tower footprints, where each
   kind of art lives, fonts, performance, and the lab pages for checking work.
+- **`art/BRIDGES.md`** (2026-11-30, owner: tired of sending bridges back) — the rules every bridge
+  follows in every pass: load path, shore to shore, on the road, boats under, the report checklist.
 - `art/DESIGN-BRIEF.md` / `art/GEMINI-PROMPTS.md` — sprite sizes and prompts
   if AI-painted images are ever used.
 
