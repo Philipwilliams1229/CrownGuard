@@ -112,7 +112,7 @@ const pennant = (c, x, y, time, col) => {
 
 // ---- the low curtain wall: only its top shows (a chunk per 11 board units) --------
 const wallChunk = (c, a, hgt, kind) => {
-  const y = a - hgt, G = kind === "gate", xE = G ? 762 : 760;
+  const y = a - hgt, G = kind === "gate", xE = G ? 760 : 756;
   px(c, 738, y, xE - 738, 11, L);
   // battered foot, lit on its west edge
   px(c, 738.5, y, 3, 11, S[2]); px(c, 738.5, y, 1, 11, S[0]); px(c, 740.5, y, 1, 11, S[4]);
@@ -170,7 +170,7 @@ const flagstones = (c, x0, y0, x1, y1, seed) => {
     let x = x0 - (ci % 2) * 4 - hash(ci, seed) * 4;
     while (x < x1) {
       const w = 7 + Math.floor(hash(x, ci) * 3), a = Math.max(x, x0), b = Math.min(x + w, x1);
-      if (b > a) { const k = hash(x, y + seed); px(c, a, y, b - a - 0.5, 3.5, k < 0.3 ? "#9a937f" : k > 0.75 ? "#a8a08b" : "#a09886"); px(c, a, y, b - a - 0.5, 0.5, "#b4ac96"); }
+      if (b > a) { const k = hash(x, y + seed); px(c, a, y, b - a - 0.5, 3.5, k < 0.3 ? "#77715f" : k > 0.75 ? "#868070" : "#7f7969"); px(c, a, y, b - a - 0.5, 0.5, "#8d8676"); }
       x += w;
     }
   }
@@ -227,23 +227,23 @@ export const paint = (c, info) => {
     c.putImageData(col, Math.round(X * k), 0);
   }
   // the courtyard, behind the wall
-  px(c, 746, 0, W - 746, H, "#8d8674");
-  flagstones(c, 758, -2, W, H, 3);
-  px(c, 758, 0, 2.5, H, "rgba(40,34,50,0.22)");
+  px(c, 746, 0, W - 746, H, "#7d7767");
+  flagstones(c, 756, -2, W, H, 3);
+  px(c, 756, 0, 2.5, H, "rgba(40,34,50,0.22)");
   // dirt apron and flagged threshold at the gate, so the road runs up to the face
   px(c, 724, gy - 14, 6, 21, "#7a7466"); flagstones(c, 724, gy - 14, 730, gy + 7, 9);
   // 2. cast shadows (light from the upper left: they fall right and down)
   const towers = [];
   const gn = gy + info.GATE_TOWER_N, gs = gy + info.GATE_TOWER_S;
-  towers.push({ cx: 749, se: gy - 40, H: 70, seed: 21, gate: true, flag: "r", lit: true, courses: [0.55], ivy: 6 });
-  towers.push({ cx: 749, se: gy + 54, H: 70, seed: 22, gate: true, flag: "r", door: false, lit: true, courses: [0.55], ivy: 6 });
+  towers.push({ cx: 757, se: gy - 40, H: 84, seed: 21, gate: true, flag: "r", lit: true, courses: [0.55], ivy: 6 });
+  towers.push({ cx: 757, se: gy + 54, H: 84, seed: 22, gate: true, flag: "r", door: false, lit: true, courses: [0.55], ivy: 6 });
   void gn; void gs;
-  drums.forEach((f, i) => towers.push({ cx: 749, se: f + 17.5, H: 62, seed: 30 + i, lit: i % 2 === 0, courses: [0.5], door: false }));
-  const WALL_H = 24;
+  drums.forEach((f, i) => towers.push({ cx: 757, se: f + 17.5, H: 76, seed: 30 + i, lit: i % 2 === 0, courses: [0.5], door: false }));
+  const WALL_H = 18;
   c.fillStyle = "rgba(34,28,50,0.22)";
-  c.beginPath(); c.moveTo(760, 0); c.lineTo(760 + 9, 4); c.lineTo(760 + 9, H + 4); c.lineTo(760, H); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(756, 0); c.lineTo(756 + 7, 3); c.lineTo(756 + 7, H + 3); c.lineTo(756, H); c.closePath(); c.fill();
   for (const t of towers) {
-    const x1 = 749 + 15, y0 = t.se - 14;
+    const x1 = 757 + 15, y0 = t.se - 14;
     c.beginPath(); c.moveTo(x1 - 2, y0); c.lineTo(x1 + t.H * 0.4, y0 + t.H * 0.2); c.lineTo(x1 + t.H * 0.4, t.se + t.H * 0.2); c.lineTo(x1 - 2, t.se); c.closePath(); c.fill();
   }
   // 3. keep first (it stands east of everything else), then wall chunks and towers in depth order
@@ -254,7 +254,7 @@ export const paint = (c, info) => {
   for (let a = gy + 40; a < H + WALL_H + 11; a += 11) chunk(a, WALL_H, "wall");
   for (let a = gy - 40; a < gy + 40; a += 11) {
     const lastA = Math.min(a, gy + 40 - 11);
-    chunk(Math.max(lastA, gy - 40), 36, "gate");
+    chunk(Math.max(lastA, gy - 40), 28, "gate");
   }
   items.push({ key: gy + 41, fn: () => gateFace(c, gy, time) });
   for (const t of towers) items.push({ key: t.se, fn: () => tower(c, t.cx, t.se, t.H, { ...t, time }) });

@@ -17,7 +17,7 @@ export function paint(ctx, info) {
   const { gy, time } = info;
   // ---- ground: repaint the castle's own ground over today's castle, then grass under the whole band
   ctx.save();
-  ctx.fillStyle = "#5f9a2e"; ctx.fillRect(728, 0, 112, 560);
+  ctx.fillStyle = "#5f9a2e"; ctx.fillRect(738, 0, 102, 560);
   try { drawCastleGround(ctx, time, 1); } catch (e) { /* fall back to flat grass */ }
   ctx.restore();
 

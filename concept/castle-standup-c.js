@@ -192,11 +192,11 @@ export const paint = (ctx, info) => {
   drawCastleGround(ctx, time, 100);
   // grass over the old leaning faces: each row takes the colour of the grass at x 722, with the game's own speckle
   const sc = ctx.getTransform().a, img = ctx.getImageData(Math.round(722 * sc), 0, 1, Math.round(info.H * sc)).data;
-  for (let y = 0; y < info.H; y += 0.5) {
-    const i = Math.round(y * sc) * 4, c = `rgb(${img[i]},${img[i + 1]},${img[i + 2]})`;
-    R(724, y, 22, 0.5, c);
-    for (let k = 0; k < 4; k++) if (hash(y * 7 + k, 3) > 0.7) R(724 + hash(y, k, 9) * 22, y, 0.5, 0.5, hash(y, k) > 0.5 ? mix(c, "#ffffff", 0.08) : mix(c, "#000000", 0.1));
-  }
+  let gr = [0, 0, 0], gn = 0;
+  for (let i = 0; i < img.length; i += 4) if (img[i + 1] > img[i] + 25 && img[i + 1] > img[i + 2] + 40 && img[i + 1] > 140) { gr[0] += img[i]; gr[1] += img[i + 1]; gr[2] += img[i + 2]; gn++; }
+  const gc = hex(gr.map((v) => v / Math.max(1, gn)));
+  R(724, 0, 22, info.H, gc);
+  for (let k = 0; k < 900; k++) R(724 + hash(k, 1) * 22, hash(k, 2) * info.H, 0.5, 0.5, hash(k, 3) > 0.5 ? mix(gc, "#ffffff", 0.09) : mix(gc, "#000000", 0.1));
 
   const GT_N = gy + info.GATE_TOWER_N + 26.5, GT_S = gy + info.GATE_TOWER_S + 26.5;   // gate towers' south ground edges
   const towers = [];
@@ -221,11 +221,12 @@ export const paint = (ctx, info) => {
 
 // ---- the gate block, its keep and the porch --------------------------------------------------------------
 const gateBlock = (gy, time) => {
-  const Y0 = gy - 40, Y1 = gy + 48, H = GATE_H;
+  const Y0 = gy - 40, Y1 = gy + 56, H = GATE_H;
   const t0 = Y0 - H, t1 = Y1 - H;
   // deck
-  flags(738, t0, 90, t1 - t0, 211);
-  R(737.5, t0, 0.5, t1 - t0, INK); R(828, t0, 0.5, t1 - t0, INK);
+  flags(738, t0, 102, t1 - t0, 211);
+  R(737.5, t0, 0.5, t1 - t0, INK);
+  merlonCol(834, t0, t1 - 1);
   R(738, t0, 0.5, t1 - t0, TOPL);
   merlonCol(739.5, t0, t1 - 1); merlonCol(822, t0, t1 - 1);
   // murder holes and a windlass on the deck, west of the keep
