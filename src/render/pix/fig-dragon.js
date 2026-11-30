@@ -114,6 +114,9 @@ const handAt = (w, amp) => {
 };
 // the body is thrown up by the downstroke and sinks through the upstroke
 const bobAt = (w, amp) => -3.6 * amp * Math.cos(TAU * (w - 0.46));
+// the neck's effort: -1 drawn back and up (coiled) .. +1 thrust forward and down. It surges through the
+// downstroke (the power stroke, the first 0.4 of the beat) and draws back slowly through the upstroke.
+export const surgeAt = (w) => { w = frac(w); return w < DS ? -1 + 2 * EASE.io(w / DS) : 1 - 2 * EASE.io((w - DS) / (1 - DS)); };
 
 // ---- the spine: tail tip -> haunch -> chest -> neck -> skull, [x, y, radius] ----------------
 const SPINE_REST = [
@@ -140,13 +143,13 @@ const spline = (P) => {
 const REST_S = (() => { const s = spline(SPINE_REST), out = [0]; for (let i = 1; i < s.length; i++) out.push(out[i - 1] + Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1])); return out; })();
 
 // the posed spine. w: the beat; amp; coil: the neck drawn back (-) or thrown forward and down (+); swell: the chest
-const spineAt = (w, amp, coil, swell) => {
+const spineAt = (w, amp, coil, swell, surge = 0) => {
   const b = bobAt(w, amp), P = SPINE_REST.map((q) => [q[0], q[1] + b, q[2]]);
   // the tail: a wave running down it, and its bob a beat behind the body's
   for (let i = 0; i <= NT; i++) {
-    const k = NT - i, A = [0, 0.7, 1.7, 2.9, 4.2, 5.6][k] * (0.5 + 0.5 * amp);
-    P[i][1] += A * Math.sin(TAU * (w - 0.2 - 0.085 * k)) + (bobAt(w - 0.05 * k, amp) - b);
-    P[i][0] += A * 0.35 * Math.cos(TAU * (w - 0.2 - 0.085 * k));
+    const k = NT - i, A = [0, 1.7, 4.1, 7, 10, 13.4][k] * (0.5 + 0.5 * amp);   // a lazy whip: a travelling S-wave, once a loop, the spade a beat behind
+    P[i][1] += A * Math.sin(TAU * (w - 0.2 - 0.1 * k)) + (bobAt(w - 0.05 * k, amp) - b);
+    P[i][0] += A * 0.35 * Math.cos(TAU * (w - 0.2 - 0.1 * k));
   }
   // the neck: the same, lighter; then the coil
   const back = [[-1, 0], [-4, -1], [-8, -3], [-11, -4], [-12, -5]], out = [[1, 0.5], [3, 2], [6, 5], [10, 9], [14, 13]];
@@ -154,9 +157,11 @@ const spineAt = (w, amp, coil, swell) => {
     const k = i - NN + 1;
     P[i][1] += bobAt(w - 0.035 * k, amp) - b;
     P[i][0] += 0.28 * k * Math.sin(TAU * (w - 0.25 - 0.05 * k)) * amp;
+    if (surge) { const g = surge * surgeAt(w - 0.04 * k); P[i][0] += g * [0.8, 2.3, 4.2, 5.8, 6.4][k - 1] + surge * [1.5, 6, 10.5, 14, 16][k - 1]; P[i][1] += g * [0.4, 1.4, 2.6, 3.8, 5][k - 1] + surge * [0, 1.8, 4, 7, 10][k - 1]; }   // the head's range ~13 px (owner: the last reach went 'a little too far'); the whole neck leans out ahead of the chest (30-40 degrees up), never upright   // the head arrives a beat after the neck's root
     const v = coil < 0 ? back[k - 1] : out[k - 1], c = Math.abs(coil);
     P[i][0] += v[0] * c; P[i][1] += v[1] * c;
   }
+  if (surge) for (let i = 7; i < P.length; i++) P[i][0] += 1.2 * surge * surgeAt(w);   // the chest lunges a little with it
   P[8][2] += 2.2 * swell; P[7][2] += 0.8 * swell; P[9][2] += 1.6 * swell; P[10][2] += 0.7 * swell;
   return P;
 };
@@ -287,7 +292,7 @@ const leg = (px, pts, rad, z, bias) => {
 export const draw = (px, { sk }, o = {}) => {
   const p = sk.p, w = p.wp, amp = p.amp ?? 1, sun = o.flip ? 1 : -1;
   const b = bobAt(w, amp);
-  const P = spineAt(w, amp, p.coil || 0, p.swell || 0), pts = spline(P);
+  const P = spineAt(w, amp, p.coil || 0, p.swell || 0, p.surge || 0), pts = spline(P);
   // what hangs swings a beat behind the body
   const dang = (bobAt(w - 0.12, amp) - b) * 0.8;
 
@@ -395,8 +400,8 @@ export const fx = (px, { ph }, info, clip) => {
   }
 };
 
-const FLY = { amp: 1, coil: 0, swell: 0, jaw: 0, fire: 0, reach: 0, tail: 0, heat: 0 };
-const WALK = { n: 10, ms: 1100, loop: true, pose: (ph) => ({ ...FLY, wp: ph }) };
+const FLY = { amp: 1, coil: 0, swell: 0, jaw: 0, fire: 0, reach: 0, tail: 0, heat: 0, surge: 0 };
+const WALK = { n: 10, ms: 1100, loop: true, pose: (ph) => ({ ...FLY, wp: ph, surge: 1 }) };
 export const CLIPS = {
   idle: WALK,
   walk: WALK,

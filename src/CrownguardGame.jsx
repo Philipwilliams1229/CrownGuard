@@ -643,7 +643,7 @@ export default function Crownguard() {
     // it does run, so the game's speed never changes. A frame is DUE every 1000 / fps ms on a clock of
     // its own (`due`), so a rate the screen can't divide evenly still averages true. And the board is only REPAINTED when it can have changed:
     //   paused       g.time stands still, so the picture does too: 4 a second, at once on any touch
-    //   a quiet build phase (no foes, no shots, nothing touched for 1.5 s): 30 a second at most
+    //   nothing moving (no foes on the field, no shots, no logs, nothing touched for 1.5 s), build phase or wave: 30 a second at most
     const SAVER = 1000 / 30, SLACK = 3, STILL = 250, CALM_MS = 1500;
     let shown = 0, sig = "", stirred = 0, due = 0;
     // the frame counter (Settings, Display): frames painted in the last second, small and bright green
@@ -708,7 +708,11 @@ export default function Crownguard() {
       const k2 = `${g.selectedId}|${g.buildMode}|${hv ? `${hv[0] | 0},${hv[1] | 0}` : ""}|${g.cam.x}|${g.cam.y}|${g.cam.zoom}|${g.rallyFor}|${g.towers.length}|${g.phase}|${Math.floor(g.gold)}|${up ? up.id : ""}|${g.masterBuild ? 1 : 0}|${g.skiffPick ?? ""}|${g.paused ? 1 : 0}|${g.lives}|${canvasRef.current ? 1 : 0}`;
       if (k2 !== sig) { sig = k2; stirred = now; }
       const calm = now - stirred > CALM_MS;
-      const wait = !calm ? 0 : g.paused ? STILL : g.phase === "build" && !g.enemies.length && !g.projectiles.length ? SAVER - SLACK : 0;
+      // nothing on the move (owner, 2026-11-30: "drop to 30 when non movement"): no foe on the field, no shot
+      // in the air, no log rolling, in a build phase OR a wave (its first foes still in the wood, a gap between
+      // groups, the last one down): the picture is only torches, crews at rest and weather, so 30 a second
+      const still = !g.enemies.length && !g.projectiles.length && !g.logs?.length;
+      const wait = !calm ? 0 : g.paused ? STILL : still ? SAVER - SLACK : 0;
       const paint = now - shown >= wait;
       if (paint) shown = now;
       { const on = prefs.showFps && screenRef.current === "game" && !!canvasRef.current;

@@ -302,9 +302,13 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     if (!wide || !el) return;
     const fit = () => setRoom((o) => (o && o.w === el.clientWidth && o.h === el.clientHeight ? o : { w: el.clientWidth, h: el.clientHeight }));
     fit();
-    const ro = new ResizeObserver(fit);
+    // a resize is read on the next frame, never inside the observer's own
+    // delivery: a size that settles by a pixel back and forth then can't loop
+    // React into "Maximum update depth" (seen twice on an iPhone, 2026-11-28)
+    let raf = 0;
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
   }, [mode]);
   const GAP = short ? 8 : 12;
   let CARD_W = 320;
@@ -353,9 +357,10 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     if (!el) return;
     const fit = () => setView((o) => (o && o.w === el.clientWidth && o.h === el.clientHeight ? o : { w: el.clientWidth, h: el.clientHeight }));
     fit();
-    const ro = new ResizeObserver(fit);
+    let raf = 0;   // next frame, as the room's above
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
   }, [mode]);
   const apply = () => {
     const el = worldRef.current, v = vRef.current, c = cam.current;
@@ -363,7 +368,13 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     const tx = Math.round(v.w / 2 - (c.x - MAP.x) * c.z), ty = Math.round(v.h / 2 - (c.y - MAP.y) * c.z);
     el.style.transform = `translate(${tx}px, ${ty}px) scale(${c.z / U})`;
   };
-  const syncFar = () => { const v = vRef.current, c = cam.current; if (v && c) setFar(c.z <= fitZ(v) * 1.08); };
+  const farRef = useRef(false);
+  const syncFar = () => {
+    const v = vRef.current, c = cam.current;
+    if (!v || !c) return;
+    const f = c.z <= fitZ(v) * 1.08;
+    if (f !== farRef.current) { farRef.current = f; setFar(f); }   // only a real change re-renders
+  };
   const setCam = (c) => { cam.current = clampCam(c, vRef.current); apply(); };
   const stop = () => { cancelAnimationFrame(anim.current); anim.current = 0; };
   // glide to a view; a long way out rises a little on the way (bump)

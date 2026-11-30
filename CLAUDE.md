@@ -318,6 +318,23 @@ lead has checked it. **Owner feedback page:** private Artifact "Crownguard Front
 a note box per figure. Notes land in its db collection `feedback` (`db_list`); answer by setting
 `reply` (and `done: true`) on the note with `db_write`. Rebuild: `node scripts/build-views-preview.mjs`,
 then republish `scratchpad/views-preview/` with publish_files (slug + base_version).
+**The big ones and the fliers have views too** (2026-11-29, owner: "dragon, gryphon, and siege ram need their
+front and back angles as well", then "all the enemies that are missing"; brief `art/briefs/views-big.md`, Sonnet
+artists): dragon, ram, bat, ice drake, wraith and Barrow Wight are in `VIEWS_ON`. FLIERS now take views too
+(enemies.js: a `def.fly` type with `PIX[skin].views` goes through `vertSheet` with its heading; checked live in Free
+Play, each switched front / back on up / down stretches). The wight's side is `fig-wraith.js`'s `WIGHT` export:
+`SIDE_OF` in scripts/lib/views-cases.mjs and views-render.mjs maps it. The gryphon's views
+(`fig-gryphon-views.js`) are drawn but OFF: the owner wants its wings redone with more feathers, side view too, and
+the knight's legs to stop flopping with the wingbeat (session "Gryphon wing redesign concepts", brief
+`art/briefs/gryphon-wings.md`); redo the views on the picked wings, then add "gryphon". Sea serpent: no views (it
+swims mostly under water). The dragon's tail SWISHES (owner, same day): a travelling S-wave once a loop, ~13 px at the spade
+in the side (fig-dragon.js `spineAt`), side to side in FRONT/BACK; from behind the tail hangs low toward us, so
+views-check ACCEPTS "dragon BACK ground". **The Siege Ram is a MAGIC machine now** (owner: "I always figured the siege ram was
+some kind of magic powered machine ... the guys inside look silly"): no crew; the Aegis Magister's pale-blue ward
+crystal in an iron cage on the ridge drives it (`glow` pose: pulses with the roll, flares on the wind-back), a
+dithered blue underglow and pool under the shed, glowing hubs and rune bands on the log, a blue flash at the head on
+`hit`; `draw` returns the crystal's light. Weak: the wheels' rune rings and the skirt's blue rim did not show (emissive
+dots over the wheel's wood came out dark), the BACK crystal is drawn over the nearer pennant pole. Pending the owner's look.
 **Back views use their own depth stack** (Fable's diagnosis, same day, after the owner kept seeing
 arms "folded behind the back"): in BACK higher z is BEHIND him, so held things go at the bottom,
 arms just above the torso, back gear above them (art/briefs/views-artist.md, "The BACK stack").
@@ -1341,6 +1358,11 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
 - **Hidden mechanics** (2026-11-20): secrets the game never shows or explains. First idea: two
   Powder Keg Runs facing each other whose kegs MEET mid-roll go up together in one much bigger
   blast. The owner would like more like it over time; put ideas to the owner before building any.
+- **The dragon's second life** (2026-11-29): a second health bar. When the first runs out the dragon is
+  knocked out of the sky, folds its wings in and keeps coming ON FOOT: walking the road, spraying fire,
+  biting the soldiers on the ground (so knights can block it then, unlike in the air). Needs a grounded
+  dragon figure (walk, fire spray, bite clips, front / back views) and engine rules (a phase change at
+  0 hp, ground-only halls able to hit it, its blows). Put the design to the owner before building.
 - **Night maps** (2026-11-21): levels fought at night.
 - **A standalone session on bridge logic** (2026-11-30, owner, on the Iron review page: "We need to have a
   standalone session that just focuses on bridge logic. It's been too much back and forth. Put it in the todo."):
@@ -2747,7 +2769,7 @@ Fable's audit: most likely iOS killed the page for memory. Fixed the same day (n
   sound button turns tidy.js's unplugging off. Serve to a phone: `npx vite --host` (add `VITE_REPRO=1` for a
   home-screen icon, which opens the bare address), or build with `VITE_REPRO=1` and `npx vite preview --host --outDir`.
   Found on the way, not fixed: the campaign map's first open froze the phone ~30 s; in Safari with its toolbars (a
-  292-pt tall page) CampaignMap's view / `far` effects loop ("Maximum update depth") and the screen crashes.
+  292-pt tall page) CampaignMap's view / `far` effects loop ("Maximum update depth") and the screen crashes. Then it hit the home-screen app twice (crash log, 2026-11-28, React #185 thrown from `syncFar` on leaving a Muster battle; not reproduced in Chromium at 874x402 / 874x292 / turned): guarded 2026-11-30, the map's two ResizeObservers read sizes on the next frame (never inside the observer's delivery) and `syncFar` sets `far` only when it really changes (`farRef`). Pending: no #185 in the next crash reports.
 - **First report from the recorder** (same day, Whalebone wave 3, "screen": `l.ms` undefined): the
   wave preview's foe icon (`pixIcon`) asks for the `idle` clip, and the sea serpent has none.
   pixrigs.js `clipFrame` now falls back to the walk for a missing idle (or attack) clip. Settings'
@@ -2771,11 +2793,12 @@ in a worktree and pushed straight to origin/main, so the Desktop folder's own ma
   rate a screen can't divide evenly still averages true. **The frame counter** (`prefs.showFps`, default ON while the owner
   tests; turn the default off before publishing to the App Store): a small bright green number in
   the screen's upper right corner in a battle, frames painted in the last second (it reads 4 when
-  paused and 30 in a quiet build phase: that is the saving, not a fault). The engine takes the real
+  paused and 30 while nothing moves: that is the saving, not a fault). The engine takes the real
   time between the frames it runs (capped at 70 ms, was 50), so the game's speed is the same
   (checked at 24 / 30 / 60 on made-up 60 and 120 Hz screens: exact rates, equal game time).
-  The board is REPAINTED only when it can have changed: paused = 4 a second; a quiet build phase
-  (no foes, no shots, nothing touched for 1.5 s) = 30 a second; any touch (the `k2` signature:
+  The board is REPAINTED only when it can have changed: paused = 4 a second; nothing moving
+  (no foes on the field, no shots, no rolling logs, nothing touched for 1.5 s; a build phase OR a wave's quiet
+  stretch, since 2026-11-30, owner: "drop to 30 when non movement") = 30 a second; any touch (the `k2` signature:
   selection, build ghost, camera, gold, phase...) paints at once at full pace for 1.5 s. A new
   thing the player can change on the board without any of those fields changing must join `k2`.
 - **Crowd detail** (`src/render/lod.js`, a leaf): `LOD.k` slides 0 -> 1 between 100 and 140 live

@@ -8,7 +8,8 @@ const q = Object.fromEntries(process.argv.slice(2).map((a) => a.split("=")));
 const { Pix } = await import(ROOT + "/src/render/pix/pix.js");
 const { frameAt } = await import(ROOT + "/src/render/pix/rig.js");
 const T = Date.now();
-const side = await import(`${ROOT}/src/render/pix/fig-${q.fig || "goblin"}.js?${T}`);
+const SIDE_OF = { wight: ["wraith", "WIGHT"] }, sa = SIDE_OF[q.fig];   // a figure inside another's file
+const side = sa ? (await import(`${ROOT}/src/render/pix/fig-${sa[0]}.js?${T}`))[sa[1]] : await import(`${ROOT}/src/render/pix/fig-${q.fig || "goblin"}.js?${T}`);
 const V = await import(`${ROOT}/src/render/pix/fig-${q.fig || "goblin"}-views.js?${T}`);
 const figs = [[side, side.CLIPS.walk], [V.FRONT, V.FRONT.CLIPS.walk], [V.BACK, V.BACK.CLIPS.walk]].filter((_, i) => !q.rows || q.rows.split(",").includes(String(i)));
 const Z = Number(q.zoom) || 5, bg = [0x82, 0xb2, 0x56];

@@ -8,7 +8,7 @@ import { INK, CELL, S } from "../data/constants.js";
 import { REALM } from "../data/maps.js";
 import { ASSASSIN_PALS } from "../sprites/sprites.js";
 import { hasRig, rigDef, drawRig, rigFrame } from "./rigs.js";
-import { atkFrac, walkByGait, walkByTime, marchSheet, vertSheet } from "./pix/pixrigs.js";
+import { atkFrac, walkByGait, walkByTime, marchSheet, vertSheet, PIX } from "./pix/pixrigs.js";
 import { vertOf, turnOf, drawTurned } from "./march.js";
 import { skiffGunPose, skiffRowFrame, skiffBlade, skiffBob, SKIFF_LIFT } from "./rigs-skiff.js";
 import { fillWet } from "./waterreach.js";
@@ -167,7 +167,9 @@ export const drawEnemy = (ctx, e, time, tms) => {
   // (pinned by the Ballista's chain harpoon, e.pinUntil: it keeps walking in place, slowed, straining
   // against the chain, owner 2026-11-18; its wings beat slower too)
   const strain = e.pinUntil > tms ? 0.5 : 0;
-  if (rsheet === "walk") { pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id); if (!def.fly) ps = vertSheet(skin, marchSheet(skin, e, tms), airborne || e.swimming ? 0 : heading); }
+  // (a flier drawn from the front and behind, e.g. the dragon and the gryphon, shows them flying down / up the screen too)
+  const viewed = !!PIX[skin]?.views;
+  if (rsheet === "walk") { pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id); if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), (airborne && !viewed) || e.swimming ? 0 : heading); }
   else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
   // a foe archer's bow or crossbow turns to its last mark (engine: e.aimDeg, aim.js)
   const aim = e.rangedAtk && e.aimDeg ? e.aimDeg : 0;
