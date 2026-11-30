@@ -259,6 +259,14 @@ redrawn at the old rigs' size (72 / 94 art px) and the owner turned it down: "th
 big, and griffin too ... keep those riders down to the same size as the normal troops"; they stay
 at 58 / 62 (their riders at a soldier's size). Don't grow them again unasked. Figures draw at one fixed 0.5 board px an art px.
 
+## One ground for every ring: tried and undone (2026-11-30, owner)
+
+The owner asked why the perspective "makes no sense" (range rings round, blasts squashed 0.7, novas 0.55,
+pools 0.62). One oval for every ring AND the rules (reach measured as an oval of equal area, squash 0.6) was
+built and pushed to main, then the owner, shown 0.6 / 0.7 / 0.8 / 0.9: "undo that back to what it was at
+the beginning. The range circles should be flat." Reverted the same day: the code is exactly as before.
+Range rings stay TRUE circles (the reach rule); don't squash them again unasked.
+
 ## The Stormcaller line hits harder (2026-11-21, owner request)
 
 "Increase the lightning mage's power, he does a lot less dps than the fire mage." Provisional. An `arc`
