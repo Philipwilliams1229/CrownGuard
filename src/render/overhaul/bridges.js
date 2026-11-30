@@ -143,6 +143,27 @@ register("deckLift", (x, y) => {
   return 0;
 });
 
+// where a walker is drawn on a deck (art/BRIDGES.md section 4 and checklist 7). The engine's lanes run
+// +-LANE_REACH of the road's centre by a figure's (x, y), but its FEET are drawn `foot` south of that
+// (a goblin ~8): on a span across the screen the near lane's feet stood ~6 past the deck's 26 edge,
+// legs hanging below the near rail. On a deck, the feet go where the body's lane is, the lanes eased
+// into the walkway by how far up the ramp the figure is, so nothing jumps. The walkway leaves room for
+// the figure's own width (about BODY_HALF x foot each side of its feet), so the outer lanes on a span
+// up the screen walk beside the rails, not on them.
+const LANE_REACH = 24, WALK_MARGIN = 3, BODY_HALF = 0.6;
+register("deckPose", (x, y, foot) => {
+  for (const pl of plans()) {
+    const b = pl.b, c = pl.Fr.c, s = pl.Fr.s, fy = y + foot;
+    const uF = (x - b.x) * c + (fy - b.y) * s, vF = -(x - b.x) * s + (fy - b.y) * c, vB = vF - foot * c;
+    if (!(uF > pl.lo && uF < pl.hi && Math.abs(vB) < pl.hw + 3)) continue;
+    const lift = pl.z(uF), frac = Math.max(0, Math.min(1, lift / pl.Z));
+    const want = (Math.max(-LANE_REACH, Math.min(LANE_REACH, vB)) * (pl.hw - WALK_MARGIN - BODY_HALF * foot)) / LANE_REACH;
+    const dv = (want - vF) * frac;
+    return { dx: -s * dv, dy: c * dv, lift };
+  }
+  return null;
+});
+
 // the decks as drawn, ramps and all: [{ x, y, a, d0, d1 }] (centre moved along the road)
 register("drawnSpans", () => plans().map((pl) => {
   const b = pl.b, m = (pl.lo + pl.hi) / 2, mid = (b.d0 + b.d1) / 2;

@@ -242,8 +242,14 @@ function planSpans(kinds) {
     const U = Math.max(b.d1 - b.d0, n === 1 ? 2 * ua + 22 : n * 2 * ua + (n - 1) * PW + 18);
     const Hc = n === 1 ? 10 : 11.5, Ha = Hc - 3.6;
     const arches = [], piers = [];
-    for (let a = 0; a < n; a++) { const c = (a - (n - 1) / 2) * (2 * ua + PW); arches.push({ c, ua, Ha: n === 1 ? Ha : Ha + 0.6 }); }
-    for (let a = 0; a < n - 1; a++) piers.push((a - (n - 2) / 2) * (2 * ua + PW));
+    // three arches: the middle (the boats', art/BRIDGES.md section 5) clearly the widest, the two beside it mirrored
+    // (owner, 2026-11-30: "the widest space centered and symmetrical arches on either side"): 40% / 30% / 30%
+    if (n === 1) arches.push({ c: 0, ua, Ha });
+    else {
+      const uaM = ua * 1.2, uaS = ua * 0.9, cS = uaM + PW + uaS;
+      arches.push({ c: -cS, ua: uaS, Ha: Ha + 0.6 }, { c: 0, ua: uaM, Ha: Ha + 0.6 }, { c: cS, ua: uaS, Ha: Ha + 0.6 });
+      piers.push(-(uaM + PW / 2), uaM + PW / 2);
+    }
     const sp = { wings: !!pr.B && Math.abs(pr.ux * Math.cos(b.a) + pr.uy * Math.sin(b.a)) > 0.25, cx: b.x, cy: b.y, up, U, W: 60, Hc, arches, piers: null, feet: piers, pierH: 3.4, kind: k, hw, warm: false, top: Hc + 6 };
     if (k === "ruin") { const m = arches[Math.floor(n / 2)]; sp.ruin = { c: m.c, ua: Math.min(m.ua - 3, 15), zt: Hc - 3.2 }; }
     if (k === "fort") { sp.tower = up ? { c: -(U / 2 + 9), du: 17, dv: 54, h: 26, gw: 26, gh: 15 } : { c: U / 2 + 11, du: 22, dv: 44, h: 18, gw: 28, gh: 12 }; sp.top = 26 + 8; }

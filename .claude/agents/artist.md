@@ -44,5 +44,8 @@ front/back views pass, art/briefs/views-notes-log.md):
   head alone at zoom 8 and at board size. Faces are not mirrored halves: the far eye, brow and
   mouth corner differ by a pixel.
 
+- Any bridge (drawing, planning or reviewing one): read `art/BRIDGES.md` first and answer its
+  section 8 checklist, span by span with shots, in your report.
+
 Finish with a short report: what is done, what you relied on, the self-check answers the brief
 asks for, anything NOT CHECKED or BLOCKED, shot paths.

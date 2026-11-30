@@ -350,8 +350,12 @@ export function draw(g, canvas, bufRef) {
   };
 
   // whoever stands on a bridge is drawn up on its arched deck
-  const onDeck = (x, y, fn) => {
-    const lift = BRIDGES.length ? (ovhOn() ? OVH.deckLift(x, y) : bridgeLift(x, y)) : 0;
+  // (`foot`: how far south of (x, y) the figure's feet are drawn, so a narrow deck can keep them on it)
+  const onDeck = (x, y, fn, foot = 0) => {
+    if (!BRIDGES.length) return fn();
+    const pose = ovhOn() ? OVH.deckPose(x, y, foot) : null;
+    if (pose) { ctx.save(); ctx.translate(pose.dx, pose.dy - pose.lift); fn(); ctx.restore(); return; }
+    const lift = ovhOn() ? OVH.deckLift(x, y) : bridgeLift(x, y);
     if (!lift) return fn();
     ctx.save(); ctx.translate(0, -lift); fn(); ctx.restore();
   };
@@ -437,14 +441,14 @@ export function draw(g, canvas, bufRef) {
       },
     });
     // (a hall still going up keeps its knights, blades and skiffs back: engine/build.js)
-    if (t.units && isBuilt(t, g)) for (const u of t.units) if (!underSpan.has(u)) drawables.push({ y: u.y + 9, fn: () => onDeck(u.x, u.y, () => drawKnightUnit(ctx, u, t, g.time)) });
+    if (t.units && isBuilt(t, g)) for (const u of t.units) if (!underSpan.has(u)) drawables.push({ y: u.y + 9, fn: () => onDeck(u.x, u.y, () => drawKnightUnit(ctx, u, t, g.time), 9) });
     // a new hall's builders, on their run out from the gate and back (builders.js)
     // — still, if the hall was reworked while it went up (t.raised.build)
     const br = t.raised && (t.raised.how === "build" ? t.raised : t.raised.build);
     if (br && g.time >= br.at) for (const d of builderDrawables(ctx, t, g.time, br)) drawables.push(d);
   }
   if (g.bands) for (const b of g.bands) {
-    for (const u of b.units) drawables.push({ y: u.y + 9, fn: () => onDeck(u.x, u.y, () => { if (u.fade != null) { ctx.save(); ctx.globalAlpha *= Math.max(0.02, u.fade); drawBandUnit(ctx, u, b, g.time); ctx.restore(); } else drawBandUnit(ctx, u, b, g.time); }) });
+    for (const u of b.units) drawables.push({ y: u.y + 9, fn: () => onDeck(u.x, u.y, () => { if (u.fade != null) { ctx.save(); ctx.globalAlpha *= Math.max(0.02, u.fade); drawBandUnit(ctx, u, b, g.time); ctx.restore(); } else drawBandUnit(ctx, u, b, g.time); }, 9) });
     // a fallen hero's ghost of a marker, and the militia's dwindling time
     if (b.kind === "hero" && b.units[0].state === "dead") drawables.push({ y: b.rally.y, fn: () => {
       const left = Math.max(0, Math.ceil(b.units[0].respawn / 1000));
@@ -462,7 +466,7 @@ export function draw(g, canvas, bufRef) {
     // (the sea monsters, engine/serpent.js: drawn by rimefx.js drawSea, never as a rig)
     if (e.sea) { if (!e.dead) drawables.push({ y: e.y + 4, fn: () => drawSea(ctx, e, g) }); continue; }
     const low = e.flying ? flierDrop(g) : 0;
-    if (!e.dead) drawables.push({ y: e.y + 10 + (e.flying ? 1000 : 0), fn: () => (e.flying ? (low ? (ctx.save(), ctx.translate(0, low), drawEnemy(ctx, e, g.time, tms), ctx.restore()) : drawEnemy(ctx, e, g.time, tms)) : onDeck(e.x, e.y, () => drawEnemy(ctx, e, g.time, tms))) });
+    if (!e.dead) drawables.push({ y: e.y + 10 + (e.flying ? 1000 : 0), fn: () => (e.flying ? (low ? (ctx.save(), ctx.translate(0, low), drawEnemy(ctx, e, g.time, tms), ctx.restore()) : drawEnemy(ctx, e, g.time, tms)) : onDeck(e.x, e.y, () => drawEnemy(ctx, e, g.time, tms), e.size * 0.55)) });
   }
   if (ovhOn()) OVH.bridgeFronts(drawables, ctx); else pushBridgeFronts(drawables, ctx);   // a span's near rail, in front of the walkers on its deck (bridge.js)
   drawables.sort((a, b) => a.y - b.y);

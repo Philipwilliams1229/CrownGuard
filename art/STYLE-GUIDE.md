@@ -613,6 +613,11 @@ and a desktop. The system lives in `src/ui/fit.jsx`:
 
 ## Bridges and boats (`src/render/bridge.js`)
 
+**`art/BRIDGES.md` is the law for every bridge** (2026-11-30, owner): the skeleton and load path,
+shore to shore with no flooded corners or land in the water, on the road not an embankment, the
+boats' navigation bay, and the checklist an artist answers before reporting. The notes below
+describe today's painters.
+
 - A bridge's deck **arches**: `archAt(b, d)` in `src/data/terrain.js` is 0
   at each bank and `BRIDGE_RISE` (8) mid-span. Planks, stringers and rails
   ride that curve, and `draw.js` lifts every walker on a deck by
@@ -649,10 +654,16 @@ and a desktop. The system lives in `src/ui/fit.jsx`:
   (`reflection()`: the arches close into rings, the stones go to
   water-tinted shade broken into thinning ripple dashes; `REFLECT_A` 0.85,
   `REFLECT_MIX` 0.42), with no dark outline at the waterline, so the arch
-  openings run into their reflection; timber and fen trestles too. Wide
-  water gets an even number of arches about `ARCH_SPAN` 22 wide (a pier
-  mid-stream). The corner walls of an across span are short, low footings at
-  the bank. Pier foam (water.js `boardPiers`) sits where the river's line
+  openings run into their reflection; timber and fen trestles too. Supports
+  in the water are MIRRORED about the span's middle (the span is centred on
+  its water; the boats row there), each face's opening symmetric
+  (art/BRIDGES.md sections 2 and 5): stone is ONE arch unless the water fits
+  three equal boat-wide arches (Ironmouth), then the middle arch is the widest
+  (`NAV_WIDE` 26); timber piles and bents leave a `NAV_BAY` 19 opening in the
+  middle, no brace across it, and none at all where the water is too narrow
+  (2026-11-30). A STONE span across the screen has no corner
+  footings (owner, 2026-11-30: they "look out of place"); a timber one's are
+  short, low footings at the bank. Pier foam (water.js `boardPiers`) sits where the river's line
   leaves the deck's footprint (`PIER_OUT` 4 past its side), at the starling
   noses on any crossing angle. Look at every span of a board with
   `bridge-water-lab.html` (`realm, scale, only, crop`; it prints the bake
@@ -664,9 +675,9 @@ and a desktop. The system lives in `src/ui/fit.jsx`:
   road's width, `END_MAX` 34, nudged past a road chevron), the arch keeping
   the span's own length (so `bridgeLift` is unchanged). `drawnSpans()` gives
   the decks as drawn; weatherfx.js keeps its wet film, puddles and floods off
-  them. The gloom under an up-screen deck's edge is `dk(deep, 0.56)`. (The
-  true fix would be terrain.js sizing d0/d1 from the road's full width;
-  `endsOver` then returns the span unchanged.)
+  them. The gloom under an up-screen deck's edge is `dk(deep, 0.56)`. (Since
+  2026-11-30 terrain.js sizes and CENTRES each span on the water over the
+  road's full width, so `endsOver` seldom extends one.)
 - Wing walls run ALONG the bank on its land side (found from the wet mask
   from the deck's end); the outer end has no ink and sinks under a grass
   tuft. Where the road runs onto a deck: no silhouette ink, only a dark 1px
