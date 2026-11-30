@@ -730,8 +730,8 @@ const bakeSpan = (b0, pal) => {
     const lo = Math.min(ra ? ra[0] : 99, rb ? rb[0] : 99) + 3.2, hi = Math.max(ra ? ra[1] : -99, rb ? rb[1] : -99) - 3.2;
     // rows of piles across the stream, mirrored about its middle with the boats' opening clear between
     // the first pair; out to the banks no more than 15 apart; water too narrow for that: none in it
-    const halfW = (hi - lo) / 2, bay = NAV_BAY / 2 + 1.1;
-    if (halfW >= bay) bents.push(...mirrored((lo + hi) / 2, bay, Math.max(halfW, bay), Math.max(1, Math.ceil((halfW - bay) / 15))), lo, hi);
+    const halfW = Math.max(-lo, hi), bay = NAV_BAY / 2 + 1.1;
+    if (halfW >= bay) bents.push(...mirrored(0, bay, halfW, Math.max(1, Math.ceil((halfW - bay) / 15))), -halfW, halfW);
     for (const cp of cornerPiles) bents.push(cp.e * (F.half - 2));
   }
   // the shadow side (away from the sun): its piles stand in the deck's shadow
@@ -748,11 +748,14 @@ const bakeSpan = (b0, pal) => {
     // ONE arch unless the water under the deck's middle could take three EQUAL arches each wide enough
     // for a boat; then the boats' arch is the widest (NAV_WIDE) and the rest mirror each other, their
     // count set by that middle line so both faces agree
+    // and the whole face is SYMMETRIC about the span's middle (the span is centred on its water,
+    // terrain.js): the opening runs as far either side as the water does on its wider side
+    const sym = Math.min(F.half - 4.5, Math.max(-run[0], run[1]));
+    run = [-sym, sym];
     const r0 = F.wetRun(0) || run, w0 = r0[1] - r0[0];
     if (w0 < 3 * NAV_BAY + 4 * PIER_HALF) return { run, piers: [] };
     const bay = NAV_WIDE / 2 + PIER_HALF, n = Math.max(1, Math.round((w0 / 2 - bay) / SIDE_SPAN));
-    const half = (run[1] - run[0]) / 2;
-    return { run, piers: half - bay < 4 ? [] : mirrored((run[0] + run[1]) / 2, bay, half, n) };
+    return { run, piers: sym - bay < 4 ? [] : mirrored(0, bay, sym, n) };
   };
 
   // ======== back to front ========
@@ -912,8 +915,9 @@ const bakeSpan = (b0, pal) => {
       // rest no more than 9 apart out to the abutments; narrow water: no pile in it at all
       let piles = [];
       if (run) {
-        const half = (vhi - vlo) / 2, bay = NAV_BAY / 2 + 1.1;
-        if (half - bay > 2) piles = mirrored((vlo + vhi) / 2, bay, half, Math.max(1, Math.ceil((half - bay) / 9))).filter((u) => u > vlo + 2 && u < vhi - 2);
+        // mirrored about the span's middle (the span is centred on its water), as far out as the wider side
+        const half = Math.max(-vlo, vhi), bay = NAV_BAY / 2 + 1.1;
+        if (half - bay > 2) piles = mirrored(0, bay, half, Math.max(1, Math.ceil((half - bay) / 9))).filter((u) => Math.abs(u) < half - 2);
       }
       const edgesU = [vlo, ...piles, vhi];
       const braces = [];
@@ -921,7 +925,7 @@ const bakeSpan = (b0, pal) => {
         const ua = edgesU[k] + (k === 0 ? 0 : 1.1), ub = edgesU[k + 1] - (k === edgesU.length - 2 ? 0 : 1.1);
         const za = zTop(ua) - 3.8, zb2 = zTop(ub) - 3.8;
         if (Math.min(za, zb2) + DROP < 4.2 || ub - ua < 3) continue;
-        if (ua < (vlo + vhi) / 2 && ub > (vlo + vhi) / 2) continue;   // never across the boats' opening
+        if (ua < 0 && ub > 0) continue;   // never across the boats' opening (the span's middle)
         braces.push([ua, za, ub, -DROP + 0.6], [ua, -DROP + 0.6, ub, zb2]);
       }
       const onLine = (u, z, [ua, za, ub, zb2]) => {

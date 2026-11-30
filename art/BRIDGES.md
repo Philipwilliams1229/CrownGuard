@@ -22,7 +22,7 @@ with a wrong skeleton is sent back whole.
 
 | What | Where | Value | What it means for you |
 |---|---|---|---|
-| Where a bridge is | `BRIDGES` (`src/data/terrain.js`) | `{ x, y, a, d0, d1 }` per span | `(x, y)` the middle of the span, `a` the road's heading there, `d0..d1` the stretch of road it covers. Found automatically wherever the road's CENTRE LINE is wet, plus 8 each side. You never move or resize a span from art. |
+| Where a bridge is | `BRIDGES` (`src/data/terrain.js`) | `{ x, y, a, d0, d1 }` per span | `(x, y)` the middle of the span, `a` the road's heading there, `d0..d1` the stretch of road it covers. Found wherever the road's centre line is wet, then CENTRED on all the water the road crosses across its full width (64), plus 8 each side (owner, 2026-11-30: "make the bridge centered over the water"). Arches and supports are mirrored about this middle. You never move or resize a span from art. |
 | The road | `PATH_HALF` (`data/constants.js`) | 32 (road 64 wide) | The whole road is 64 wide; it must stay dry and continuous right up to the deck. |
 | The lanes | `LANE_OFF` | 21 (spawn jitter +-3) | Walkers' feet reach 24 off the centre line. Their bodies need ~5 more. |
 | The deck's walk band | `BRIDGE_HALF` | 35 | Anyone within 35 of the centre line, along the span, is lifted onto the deck. |

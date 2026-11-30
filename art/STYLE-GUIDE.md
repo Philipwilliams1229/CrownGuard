@@ -655,7 +655,8 @@ describe today's painters.
   water-tinted shade broken into thinning ripple dashes; `REFLECT_A` 0.85,
   `REFLECT_MIX` 0.42), with no dark outline at the waterline, so the arch
   openings run into their reflection; timber and fen trestles too. Supports
-  in the water are MIRRORED about the river's middle, where the boats row
+  in the water are MIRRORED about the span's middle (the span is centred on
+  its water; the boats row there), each face's opening symmetric
   (art/BRIDGES.md sections 2 and 5): stone is ONE arch unless the water fits
   three equal boat-wide arches (Ironmouth), then the middle arch is the widest
   (`NAV_WIDE` 26); timber piles and bents leave a `NAV_BAY` 19 opening in the
@@ -673,9 +674,9 @@ describe today's painters.
   road's width, `END_MAX` 34, nudged past a road chevron), the arch keeping
   the span's own length (so `bridgeLift` is unchanged). `drawnSpans()` gives
   the decks as drawn; weatherfx.js keeps its wet film, puddles and floods off
-  them. The gloom under an up-screen deck's edge is `dk(deep, 0.56)`. (The
-  true fix would be terrain.js sizing d0/d1 from the road's full width;
-  `endsOver` then returns the span unchanged.)
+  them. The gloom under an up-screen deck's edge is `dk(deep, 0.56)`. (Since
+  2026-11-30 terrain.js sizes and CENTRES each span on the water over the
+  road's full width, so `endsOver` seldom extends one.)
 - Wing walls run ALONG the bank on its land side (found from the wet mask
   from the deck's end); the outer end has no ink and sinks under a grass
   tuft. Where the road runs onto a deck: no silhouette ink, only a dark 1px

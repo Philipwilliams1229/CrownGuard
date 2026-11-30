@@ -424,17 +424,29 @@ export function regenTerrain(map) {
   // steps, find each stretch inside a river band, and span it with a small
   // margin. The margin stays tight — a diagonal crossing already runs long,
   // and an over-long bridge reads as a boardwalk instead of a crossing.
+  // Each span is then CENTRED on all the water its road crosses, across the road's whole width (art/
+  // BRIDGES.md; owner, 2026-11-30: "make the bridge centered over the water"): on a slanted or bending
+  // river the centre line alone put the water's middle up to ~8 off the span's, so the arch sat to one
+  // side of the bridge. The span keeps 8 of margin past the water's ends.
   BRIDGES = [];
   for (const rv of RIVERS) {
+    const wetAt = (x, y) => (rv.ws ? riverPast(rv, x, y) < 3 : distToSegs(rv.segs, x, y) < rv.w / 2 + 3);
     let inside = false, d0 = 0;
     for (let d = 0; d <= TOTAL_LEN; d += 4) {
       const [x, y] = posAt(d);
-      const wet = rv.ws ? riverPast(rv, x, y) < 3 : distToSegs(rv.segs, x, y) < rv.w / 2 + 3;
+      const wet = wetAt(x, y);
       if (wet && !inside) { inside = true; d0 = d; }
       if (inside && (!wet || d + 4 > TOTAL_LEN)) {
         inside = false;
-        const mid = (d0 + d) / 2;
-        const span = (d - d0) + 16;
+        // the stretch's water over the road's full width, in fine steps, along the road's heading there
+        const m0 = (d0 + d) / 2, a = angleAt(m0), [mx, my] = posAt(m0), c = Math.cos(a), s = Math.sin(a);
+        let lo = Infinity, hi = -Infinity;
+        for (let v = -PATH_HALF; v <= PATH_HALF; v += 2) for (let u = -(d - d0) - 40; u <= (d - d0) + 40; u += 0.5) {
+          if (wetAt(mx + u * c - v * s, my + u * s + v * c)) { if (u < lo) lo = u; if (u > hi) hi = u; }
+        }
+        if (lo === Infinity) { lo = d0 - m0; hi = d - m0; }
+        const mid = m0 + (lo + hi) / 2;
+        const span = (hi - lo) + 16;
         const [bx, by] = posAt(mid);
         BRIDGES.push({ x: bx, y: by, a: angleAt(mid), d0: mid - span / 2, d1: mid + span / 2 });
       }
