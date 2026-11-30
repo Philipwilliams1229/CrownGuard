@@ -60,3 +60,16 @@ face, the mouth set into the flat lower plane, nothing bulbous).
 
 The idle loop, the bust portraits, and wiring into the real home screen (`src/ui/HomeScreen.jsx`): all
 wait for the owner.
+
+## The other four are drawn (2026-11-29, pending the owner's pick)
+
+Fable led (briefs `art/briefs/hero-hd/`, heights in the kit, `?hero=lineup` in the lab); four Opus artists drew Wren
+(`w1` The Watcher / `w2` Arrow Nocked), Osric (`o1` The Shepherd / `o2` The Old Soldier), Hale (`h1` At the Gate /
+`h2` None Shall Pass) and Ysolde (`y1` Head of the College / `y2` Stormcaller); Fable reviewed the five side by side
+and sent one round of fixes (Osric's block neck and boxy shoulders, Ysolde's frontal face and flat mantle, Hale's
+cleaver blade and stumpy legs, Wren's sleepy w2 eyes and mauve neck). Hale and Ysolde face LEFT, toward Aldric.
+Sheets `.shots/herohd_<hero>_{sheet,heads,vsboard}.png`, lineups `.shots/herohd_lineup_lineup2x{,_takes2}.png`.
+Open for the owner: a take per hero; Osric leaner or not; his scar (subtle, barely reads at zoom 6) or a clearer cut;
+Hale's pauldron spikes (shorter ones would give the halberd's top spike its full 22 px in h2); Hale's coif drawn as a
+smooth padded collar (no mail); two heroes facing left or all five right. Weak spots left: Ysolde's shaded near hair
+is a flat lavender block at 3x; Wren's neck a little pink at 1x.
