@@ -14,7 +14,7 @@ const shadow = (...a) => (longShade() ? undefined : shadow0(...a));
 import { DAY, onDay } from "../data/sun.js";
 import { sunRim, columnCast, liftCast, heightCast } from "./sceneryday.js";
 import { castBridges } from "./bridge.js";
-import { ovhOn, OVH } from "./overhaul/index.js";
+import { ovhOn, ovhFlags, OVH } from "./overhaul/index.js";
 import { BRIDGES, BRIDGE_RISE } from "../data/terrain.js";
 import { W, H, RES, PATH_HALF, WALL_W } from "../data/constants.js";
 import { PTS, SEGS, TOTAL_LEN, posAt, angleAt, nearestOnPath } from "../engine/path.js";
@@ -1305,7 +1305,7 @@ export const decorShadowItems = () => {
     if (pre) out.push({ pre });
   }
   // the bridges: each deck stands a few units over the water (its shadow beside it, short)
-  if (BRIDGES.length && !(ovhOn() && !OVH.flags.bridgeCast)) { const pre = liftCast(castBridges, W, H, BRIDGE_RISE * 0.5); if (pre) out.push({ pre }); }
+  if (BRIDGES.length && !(ovhOn() && !ovhFlags().bridgeCast)) { const pre = liftCast(castBridges, W, H, BRIDGE_RISE * 0.5); if (pre) out.push({ pre }); }
   return out;
 };
 

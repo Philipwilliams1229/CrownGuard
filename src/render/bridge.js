@@ -45,7 +45,7 @@
 // [{ x, y, r, kind: "pile" | "pier" | "wall", bridge }]. Baking a span is
 // what finds them, so the first call bakes any span not yet baked.
 
-import { BRIDGES, RIVERS, CHEVRONS, archAt, inRiver, BRIDGE_HALF, BRIDGE_RISE } from "../data/terrain.js";
+import { BRIDGES, RIVERS, CHEVRONS, archAt, inRiver, BRIDGE_HALF, BRIDGE_RISE, endsOver } from "../data/terrain.js";
 import { REALM } from "../data/maps.js";
 import { PX, SUN, rgb, rgba, hash } from "./paint.js";
 import { DAY, onDay } from "../data/sun.js";
@@ -215,32 +215,9 @@ const streamDir = (x, y) => {
 // deck carries on, flat, over that wedge to END_LAND past the last wet spot
 // within the road's width. Returns the span so lengthened (each end by what
 // it needs: its centre moves along the road), or `b` itself.
-const END_LAND = 3;          // solid ground past the water before the deck ends
-const END_MAX = 34;          // never more than this
-const CHEV_R = 5.5;         // half a road chevron's mark, along the road
-export const endsOver = (b) => {
-  const c = Math.cos(b.a), s = Math.sin(b.a), half = (b.d1 - b.d0) / 2;
-  const ext = [0, 0];
-  [-1, 1].forEach((e, n) => {
-    for (let k = 0; k <= END_MAX; k += 0.5) {
-      const u = e * (half + k);
-      for (let v = -HALF - 1; v <= HALF + 1; v += 1) {
-        if (inRiver(b.x + u * c - v * s, b.y + u * s + v * c, 2.5)) { ext[n] = Math.min(END_MAX, k + END_LAND); break; }
-      }
-    }
-  });
-  if (!ext[0] && !ext[1]) return b;
-  // a road chevron the new end would cut in two goes under the deck whole
-  // (road.js keeps them 8 clear of the span's own ends only)
-  const ends = [b.d0 - ext[0], b.d1 + ext[1]];
-  // (a chevron's mark reaches CHEV_R along the road from its centre)
-  for (const ch of CHEVRONS) {
-    if (ext[1] && Math.abs(ch.d - ends[1]) < CHEV_R) ext[1] = ch.d + CHEV_R - b.d1;
-    if (ext[0] && Math.abs(ch.d - ends[0]) < CHEV_R) ext[0] = b.d0 - (ch.d - CHEV_R);
-  }
-  const sh = (ext[1] - ext[0]) / 2;
-  return { ...b, x: b.x + sh * c, y: b.y + sh * s, d0: b.d0 - ext[0], d1: b.d1 + ext[1] };
-};
+// (END_LAND / END_MAX / CHEV_R and endsOver live in data/terrain.js since 2026-11-29: the engine places
+// puddles off the drawn decks too, src/engine/puddles.js)
+export { endsOver };
 
 // every span as it is DRAWN (lengthened where it needs), for the weather's
 // painters: no wet film, puddle or flood may lie on a deck (weatherfx.js)

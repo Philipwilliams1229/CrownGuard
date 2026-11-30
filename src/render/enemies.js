@@ -22,6 +22,7 @@ import { noteEyes } from "./bloodmoon.js";
 import { canvasFont } from "../ui/fonts.js";
 import { HEROES } from "../data/bands.js";
 import { heroPose } from "./heroes/index.js";
+import { ovhOn } from "./overhaul/index.js";
 // the friendly health bar's colour (knights, the hero, halberdiers, militia, the Masons' barricades)
 export const FRIEND_BAR = "#7cb4d8";
 
@@ -192,7 +193,7 @@ export const drawEnemy = (ctx, e, time, tms) => {
   {
     const feetY = e.y + e.size * 0.55 + hover;
     // (a shielded foe shrugs every status off, so none is shown on it)
-    if (e.burnUntil > tms || (!e.immSlow && (e.slowUntil > tms || e.auraSlow > 0))) e._rf = { skin, ps, pf };   // the frame drawn: the burn and the slow's mist read its silhouette (statusfx.js)
+    if (e.burnUntil > tms || (!e.immSlow && (e.slowUntil > tms || e.auraSlow > 0)) || (e.stunUntil > tms && ovhOn())) e._rf = { skin, ps, pf };   // the frame drawn: the burn and the slow's mist read its silhouette (statusfx.js)
     if (!(e.guard > 0)) drawStatus(ctx, e, time, tms, feetY, feetY - headroom(skin));
   }
   // the falconer's mark: four gold corners closing on the prey
@@ -423,7 +424,9 @@ export const drawKnightUnit = (ctx, u, t, time) => {
     const st = getStats(t);
     const rframe = u.state === "moving" ? Math.floor(time * (rider ? 9 : 7) + u.id) % 4 : fighting ? fightFrame(kind, u, bow ? st.bowRate : st.rate, bow) : 0;
     const heading = vertOf(u), tn = turnOf(u, (u.face < 0) !== glance ? -1 : 1, time * 1000);
-    drawTurned(ctx, u.x, u.y + 9 + stoop, tn.sx, () => drawRig(ctx, kind, u.x, u.y + 9 + stoop, tn.face, u.state === "moving" ? vertSheet(kind, rsheet, heading) : rsheet, rframe));
+    const ks = u.state === "moving" ? vertSheet(kind, rsheet, heading) : rsheet;
+    if (u.dazedUntil > time * 1000 && ovhOn()) u._rf = { skin: kind, ps: ks, pf: rframe, face: tn.face, x: u.x, y: u.y + 9 + stoop };   // the Iron storm's sparks read the frame drawn
+    drawTurned(ctx, u.x, u.y + 9 + stoop, tn.sx, () => drawRig(ctx, kind, u.x, u.y + 9 + stoop, tn.face, ks, rframe));
     if (fidget === 0 && fp >= 0.3 && fp < 0.62) {
       // down among the stems: a couple of blades coming loose
       ctx.fillStyle = "#6a8a3e";
@@ -512,6 +515,7 @@ export const drawBandUnit = (ctx, u, b, time) => {
   if (u.state === "moving" && !own && sky < 0) psheet = vertSheet(kind, psheet, heading);
   // (a hero's own pose may turn him too: Hale's whirlwind)
   const fc = own && own.face ? own.face : tn.face;
+  if (u.dazedUntil > time * 1000 && ovhOn()) u._rf = { skin: kind, ps: psheet, pf: frame, face: fc, x: u.x, y: u.y + 9 - lift };   // the Iron storm's sparks read the frame drawn
   drawTurned(ctx, u.x, u.y + 9 - lift, tn.sx, () => drawRig(ctx, kind, u.x, u.y + 9 - lift, fc, psheet, frame, "", 1, u.aimDeg || 0));
   // the huntress at the string: a short pull when she has just loosed
   if (u.healGlow > 0) { ctx.fillStyle = "rgba(150,224,150,0.5)"; ctx.fillRect(S(u.x - 4), S(u.y - 26), CELL * 4, CELL); }

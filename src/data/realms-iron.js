@@ -119,7 +119,8 @@ export default function moreIronRealms(ironVariant) {
           // the Greywater: in from the west, running on under the Coldwater
           // so the main stream (drawn after it) covers the join. Listed
           // first, it is also the reach the River Watch's skiffs patrol.
-          { pts: [[-0.5, 6.4], [3.5, 6.3], [7, 6.1], [9.75, 5.6]], w: 26 },
+          // (2026-11-30, owner: "they should flow together": it bends south into the Coldwater, joining with its current)
+          { pts: [[-0.5, 6.4], [3.5, 6.3], [5.6, 6.2], [7.2, 6.3], [8.4, 6.55], [9.25, 6.85], [9.8, 7.05]], w: 26 },
           // the Coldwater: north edge to south edge, the main stream
           { pts: [[10.3, -0.5], [10.1, 2.6], [9.7, 5.6], [9.9, 10.5]], w: 32 },
         ],

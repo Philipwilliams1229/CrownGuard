@@ -261,6 +261,14 @@ redrawn at the old rigs' size (72 / 94 art px) and the owner turned it down: "th
 big, and griffin too ... keep those riders down to the same size as the normal troops"; they stay
 at 58 / 62 (their riders at a soldier's size). Don't grow them again unasked. Figures draw at one fixed 0.5 board px an art px.
 
+## One ground for every ring: tried and undone (2026-11-30, owner)
+
+The owner asked why the perspective "makes no sense" (range rings round, blasts squashed 0.7, novas 0.55,
+pools 0.62). One oval for every ring AND the rules (reach measured as an oval of equal area, squash 0.6) was
+built and pushed to main, then the owner, shown 0.6 / 0.7 / 0.8 / 0.9: "undo that back to what it was at
+the beginning. The range circles should be flat." Reverted the same day: the code is exactly as before.
+Range rings stay TRUE circles (the reach rule); don't squash them again unasked.
+
 ## The Stormcaller line hits harder (2026-11-21, owner request)
 
 "Increase the lightning mage's power, he does a lot less dps than the fire mage." Provisional. An `arc`
@@ -770,6 +778,21 @@ a Powder Works, so the duds never show in it.
   holds its `t.anim` while it lasts (its `cd` already waits), so the crew
   freeze mid-pose while the sparks (weatherfx.js `hallShocks`) crackle.
   `rain-lab.html?shock=3000&focus=0&snaps=3,3.5,4` shows it.
+- Halls whose men fight on the field are never struck (owner, 2026-11-28: "the tower for the soldiers
+  isnt a target for the lightning. thatd be silly", then all such halls): weather.js `MANNED` (knight,
+  assassin, riverwatch) is skipped when a stroke aims at a hall and when it strikes halls in its reach; their
+  men on the road are still stunned. `--chapter iron --endure`, better doctrine, seeds 1/2: 15276 / 15295 ->
+  15589 / 14879 castle damage (noise), halls struck ~1520 -> ~1170 a chapter; non-storm levels identical.
+- **The puddle strike** (owner, 2026-11-28/29; `art/briefs/iron-puddle-strike.md`): the storm's puddles are ENGINE
+  truth now (`src/engine/puddles.js`: placement moved verbatim from weatherfx.js, fill level `w.pud` ticked after
+  `w.wet`, decks from `endsOver`, now in data/terrain.js, or the render's drawn spans via `setDeckSource`). A stroke
+  marked within `poolReach` 16 of a puddle at least `poolMinW` 10 wide snaps onto it (`poolMark`, no extra rng);
+  everyone standing in it (`wading`: feet in its ellipse + `poolPad` 6) takes `poolDmg` x2 the blow and is paralysed
+  `poolShock` 4500 ms (riders 1500, bosses 500); our men lose `poolUnit` 90 (never below 1); a flood counts by its
+  depth; mild storms x1.5 / 3750 ms; pips and mres still immune (owner: "Pips block it all"); halls unchanged.
+  `wxbolt` carries `pool` / `flood` for the look; the checkpoint keeps `pud`; `sim.mjs` prints `pool-strikes`.
+  `--chapter iron --endure`, better doctrine, seeds 1/2: 15496 / 14785 -> 15859 / 15173 castle damage (+2-3%), ~450
+  pool strikes a chapter; all held, none stuck.
 - Thunder spooks horses: a cavalier within `boltSpook` 90 of a stroke throws
   his knight 60% of the time (`spook`, weather.js: the cavalier is removed with
   no bounty, an `unhorsed` knight drops dazed 1.2 s and a `loosehorse` bolts
@@ -1266,6 +1289,22 @@ apply to the whole first area"; brief `art/briefs/overhaul-greenwood-rollout.md`
   seasons; anything seen on a phone beyond Millrace. Next area: the Iron Marches, CONCEPTS FIRST
   (`art/briefs/overhaul-iron-questions.md`).
 
+**The Iron Marches overhaul: Ironford built** (2026-11-29; concepts `art/briefs/overhaul-iron-round1.md` ... `round6.md`,
+build `art/briefs/overhaul-build-ironford.md`). The overhaul's slots now have PAINTER SETS: a realm's `ovhSet` ("greenwood"
+by default, "iron") picks whose modules fill them (`register(name, impl, set)`, `ovhSet()`, per-set flags `ovhFlags()`
+in overhaul/index.js); Iron's modules are `src/render/overhaul/iron/` (water / bridges / trees / crags + road / places /
+storm, combined in `iron/wire.js`). New storm slots (`stormBolt`, `stormFoot`, `stormFlash`, `stormGround`,
+`stormWetRoad`, `stunSparks`, `unitSparks`, `stormNoteHall`, `stormHallShock`), every default today's. Ironford only so
+far: the granite gorge, humpbacks and a flat middle bridge (walkers at lift 0), the Iron tree set with storm-driven
+wind, erratics and the patched road, the beacon (its ground blocked), yellow lightning, the c-spark paralyze, the
+puddle strike's look. **Then every Iron board** (2026-11-29, owner: "Go for the rest"; `art/briefs/overhaul-iron-rollout.md`):
+the 14 others switch on in maps.js (`IRON_OVH`); places (camps, stockade, beacons, castle ruins, the inn, the grindstone,
+quarries) take ground through `src/data/iron-places.js` (`blocks`, and the decor they replace is REMOVED from DECOR in
+terrain.js, so nothing invisible blocks a hall); walled rivers on Coldwater, stone tanks on the Muster, the crag line on
+Greyhelm / Crowstair / Blackcliff. Review page "Crownguard: the Iron Marches, every board" (slug
+be52c81a-f49a-4c9b-afd0-c02307f44331); the owner's notes there were done, then (2026-11-30: "Looks so so good. Any
+fixes are minor. Push to main and I'll fix as I play") it went to main. Pending the owner's play on a device.
+
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.
@@ -1277,6 +1316,17 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   Powder Keg Runs facing each other whose kegs MEET mid-roll go up together in one much bigger
   blast. The owner would like more like it over time; put ideas to the owner before building any.
 - **Night maps** (2026-11-21): levels fought at night.
+- **A standalone session on bridge logic** (2026-11-30, owner, on the Iron review page: "We need to have a
+  standalone session that just focuses on bridge logic. It's been too much back and forth. Put it in the todo."):
+  one session owning how every bridge is drawn and walked (up-screen vs across spans, lift on the deck, ramps
+  past the engine's span, piers, puddles and pools, the overhaul's `deckLift` / `drawnSpans` / `bridgeBlocks`)
+  for every chapter, so bridges stop being reworked a piece at a time inside other passes.
+- **The foes' exits on every board** (2026-11-30, owner: "that exit needs work as well anyways. They all do for
+  all chapters"): the spawn where the column comes out (the Greenwood crag and wood, the Iron camp gate, the Rime
+  gate, the Hollow's barrow mound) gets a rework in every chapter. Until then keep places clear of it.
+- **Garrisoned ruins** (2026-11-29, from the Iron overhaul notes: "I have a plan for the future (note this)"): some of
+  the ruined or whole castle pieces placed as scenery get resident soldiers or archers who help defend, not
+  upgradeable and not under the player's control.
 - **Farmland ground (cultivated fields)** (2026-11-22, parked by the owner: "lets drop the farm textures for now,
   maybe we can revisit it in the future? like the terraces"): a generated patchwork of fields per board
   (`concept/overhaul2-ground.js`, notes "Round 3c" in its `.md`). What the owner liked: Cinderholt's version (big
@@ -1687,6 +1737,23 @@ Fable 5.2 (up to ~140 calls each). From now on:
   one clear dial, and the SAME artist is resumed with SendMessage (~20-30 calls a round); (4) the lead checks a
   side-by-side sheet (ffmpeg hstack of crops) before each publish, one private Artifact page per round. Offering
   all-new constructions (rounds 9-13) failed; from the reference on, each round converged in minutes.
+- **More Opus in the drawing** (owner, 2026-11-29, after the Opus artist's drover's inn: "so ridiculously good ...
+  we should have opus more involved in the drawing"; their answers): NEW drawings (a building, figure or set piece
+  from scratch) AND any fix that has come back weak once go to Opus artists (`subagent_type: "artist"`, `model:
+  "opus"`); Sonnet artists keep first fix passes on files they own. No Opus art director: the lead reviews, Fable
+  diagnoses weak spots. Building into the game: the concept artists port their own panels, as in the Greenwood.
+  Redrawing older art to the new standard: not now (finish the Iron Marches first).
+- **Concept pages carry their pictures INSIDE the page** (2026-11-29: the Iron round 6 page's own image files stopped
+  loading in the viewer, on the owner's iPad and on the web, even fetched by script; round 5's had worked the day
+  before): inline every still and loop as a `data:image/webp;base64,...` table in the page (`PICS`, set `img.src`
+  from it), WebP q88 stills / q82 loops; a ~14 MB page with 35 pictures loads fine. publish_files takes up to 32 MiB
+  a file. Test it served alone (no files beside it) before publishing.
+- **A known weak spot goes to Fable before the owner sees it** (owner, 2026-11-29: "If you have something you know
+  is 'weak', have fable take a peak before sending it to me to see if it can direct you for a fix"): before a concept
+  page is published, every weak spot the lead or an artist names goes to a Fable advisor (`subagent_type: "advisor"`,
+  `model: "fable"`) with the shots, asking for a concrete fix; the artist does it, and only what Fable could not fix
+  goes to the owner, labelled weak. The page shows BOTH, the weak version and Fable's fix side by side (owner, same
+  day: "it might be that I don't mind the 'weak'"), so the owner picks.
 - **Studio rules from the views pass** (2026-11-18, the advisor's study of every owner note,
   art/briefs/views-notes-log.md): every artist follows the standing rules now in
   `.claude/agents/artist.md` (hide by drawing never deleting; one pose read from the approved
