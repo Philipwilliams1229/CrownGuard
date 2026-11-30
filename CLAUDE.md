@@ -1291,8 +1291,9 @@ puddle strike's look. **Then every Iron board** (2026-11-29, owner: "Go for the 
 the 14 others switch on in maps.js (`IRON_OVH`); places (camps, stockade, beacons, castle ruins, the inn, the grindstone,
 quarries) take ground through `src/data/iron-places.js` (`blocks`, and the decor they replace is REMOVED from DECOR in
 terrain.js, so nothing invisible blocks a hall); walled rivers on Coldwater, stone tanks on the Muster, the crag line on
-Greyhelm / Crowstair / Blackcliff. On the branch only; review page "Crownguard: the Iron Marches, every board" (slug
-be52c81a-f49a-4c9b-afd0-c02307f44331). Not on main until the owner says.
+Greyhelm / Crowstair / Blackcliff. Review page "Crownguard: the Iron Marches, every board" (slug
+be52c81a-f49a-4c9b-afd0-c02307f44331); the owner's notes there were done, then (2026-11-30: "Looks so so good. Any
+fixes are minor. Push to main and I'll fix as I play") it went to main. Pending the owner's play on a device.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
