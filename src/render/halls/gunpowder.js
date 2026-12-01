@@ -43,12 +43,14 @@ const MUSKET_HIT = Math.round(MUSKETEER.CLIPS.shot.hit * (MUSKETEER.CLIPS.shot.n
 const spec = (t) => {
   const lvl = t.branch ? 3 : t.level, r4 = t.rank4 ? t.branch + t.rank4 : null;
   const key = r4 || t.branch || "l" + lvl;
-  return { lvl, r4, key, bomb: t.branch === "a", musket: t.branch === "b", dragon: false,   /* (the Flak Crew replaced Dragon's Breath: no fire on its store) */ deckY: -9 - lvl };
+  return { lvl, r4, key, bomb: t.branch === "a", musket: t.branch === "b", dragon: false, flak: r4 === "ab",   /* (the Flak Crew replaced Dragon's Breath: no fire on its store) */ deckY: -9 - lvl };
 };
 
 
 // where a mortar's mouth ends up, for the live flash
-const mouthOf = (mx, gy, f) => [mx + f * 1.6, gy - 10];
+// (the Flak Crew's sky mortar stands on the same spot, its long barrel cocked ~70 degrees: its mouth is higher and
+// further toward the road, pix/hall-gunpowder.js skyMortar)
+const mouthOf = (mx, gy, f, s) => (s && s.flak ? [mx + f * 1.85, gy - 14.85] : [mx + f * 1.6, gy - 10]);
 
 
 const mortarSpots = (s, x, y, f) => s.r4 === "aa" ? [[x - f * 8.5, y + 10], [x + f * 3, y + 12.5]] : s.bomb ? [[x - f * 8, y + 11.5]] : [];
@@ -142,7 +144,7 @@ export const drawGunpowder = (ctx, t, time) => {
   if (H) drawHallFront(ctx, H, x, y, time, { id: t.id, dir: f });
   // the mortars bark with the throw: a flash and a ball of smoke at each mouth
   if (s.bomb && anim > 0.4) mortarSpots(s, x, y, f).forEach(([ox, gy], i) => {
-    const [ux, uy] = mouthOf(ox, gy, f), k = (anim - 0.4) / 0.6, p = 1 - k;
+    const [ux, uy] = mouthOf(ox, gy, f, s), k = (anim - 0.4) / 0.6, p = 1 - k;
     if (k > 0.6) glow(ctx, ux, uy, 4 + k * 2, s.dragon ? "#f08a3a" : "#f4c060", 0.8 * k);
     soft(ctx, ux + f * p * 3, uy - 2 - p * 8 - i, 3 + p * 4, 3 + p * 3, [[0, s.dragon ? `rgba(50,40,44,${0.7 * k})` : `rgba(210,206,196,${0.7 * k})`], [1, "rgba(200,196,186,0)"]]);
   });

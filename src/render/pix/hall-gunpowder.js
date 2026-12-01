@@ -208,6 +208,78 @@ const brazier = (px, x, y, z) => {
   for (const dx of [-4, -1, 1, 3]) px.dot(x + dx, y - 12.5, EMBER, z + 0.4, { cast: 0 });
 };
 
+
+// ---- the Flak Crew's own pieces (the sky mortar: the owner's pick, concept A fixed, 2026-11-30) ----------
+// The sky mortar (Fable's fix pass below): a long iron barrel cocked to ~70 degrees on two timber cheeks.
+// Its MOUTH is not where the Bombard Yard's is: the hall file's live flash (`mouthOf`) must move with it.
+const GUN_I = mat("#3e3b48", { contrast: 1.45 });
+const BRASS = mat("#f0c060", { contrast: 1.3 }), STEEL_L = flat("#c8d0dc"), BORE = flat("#141018");
+// (Fable's fix) the barrel ~40% longer and cocked to ~70 degrees, on two upright timber cheeks with a brass
+// trunnion pin, standing on a short quarter-arc of iron track, a handspike leaning on the near cheek.
+// The trunnion is at P = (mx, gy - 9); the muzzle at P + 22 along the barrel = (mx + 7.5, gy - 29.7).
+const skyMortar = (px, mx, gy, z, sun) => {
+  const th = 0.349, ux = Math.sin(th), uy = -Math.cos(th), P = [mx, gy - 9];
+  const R = (lx, ly) => [P[0] + lx * Math.cos(th) - ly * Math.sin(th), P[1] + lx * Math.sin(th) + ly * Math.cos(th)];
+  const quad = (x0, y0, x1, y1) => [R(x0, y0), R(x1, y0), R(x1, y1), R(x0, y1)];
+  // the iron track: a quarter-arc laid on the ground before the bed, a shadow line under it
+  px.part();
+  for (let a = 0; a <= 14; a++) {
+    const t = 0.15 + (a / 14) * (Math.PI / 2), x = mx + 2 - Math.cos(t) * 9, y = gy + 0.5 + Math.sin(t) * 2.2 - (1 - Math.sin(t)) * 1.2;
+    px.dot(x, y, IRON, z, { cast: 0, n: UP, noLine: true }); px.tone(x, y + 1, -1);
+  }
+  // the cheek profile: a block with a slanted top, the trunnion at its high point
+  const cheek = (dx, dy) => [[mx - 7 + dx, gy - 1 + dy], [mx + 7 + dx, gy - 1 + dy], [mx + 6 + dx, gy - 5 + dy], [mx + 2.5 + dx, gy - 12 + dy], [mx - 3 + dx, gy - 12 + dy], [mx - 7 + dx, gy - 6 + dy]];
+  // the far cheek, set back and up, behind the barrel
+  face(px, cheek(-1, -2), OAK_D, z + 0.1, FRONT, (x, y) => (y < gy - 12.5 ? 0 : -1));
+  // the barrel: breech 5 behind the trunnion, mouth 22 ahead
+  px.part();
+  const [kx, ky] = R(0, 4.2);
+  px.ellipse(kx, ky, 4.3, 3.6, GUN_I, z + 0.3, { round: 0.95, rot: th });
+  px.poly(quad(-4.1, -21, 4.1, 4.4), GUN_I, z + 0.35, { round: 0.9 });
+  px.part(); px.poly(quad(-4.4, -10.5, 4.4, -9.2), BRONZE, z + 0.4, { round: 0.9, cast: 0 });
+  px.part(); px.poly(quad(-4.7, -20.4, 4.7, -18.2), BRASS, z + 0.45, { round: 0.9 });     // the 2-px brass muzzle band
+  // the pale steel highlight down the sunward side
+  px.part(); const [g0x, g0y] = R(sun * 2.6, 2), [g1x, g1y] = R(sun * 2.6, -19.5);
+  px.line(g0x, g0y, g1x, g1y, STEEL_L, z + 0.5, { cast: 0 });
+  // the mouth, seen a little from above, near-black inside
+  px.part();
+  const [mox, moy] = R(0, -22.4);
+  px.ellipse(mox, moy, 4.7, 2.2, IRON, z + 0.55, { round: 0.5, rot: th, bias: 1 });
+  px.ellipse(mox, moy + 0.2, 3.1, 1.2, BORE, z + 0.6, { rot: th, cast: 0 });
+  // the near cheek, over the barrel's foot, and the brass trunnion pin through it
+  face(px, cheek(0, 0), TIMBER, z + 0.7, FRONT, (x, y) => (y < gy - 11 ? 1 : y >= gy - 2 ? -1 : Math.abs(x - mx - 1) < 0.5 ? -1 : 0));
+  px.part(); px.ellipse(P[0], P[1], 1.6, 1.6, BRASS, z + 0.8, { round: 0.95 }); px.dot(P[0] + (sun < 0 ? -0.5 : 0.5), P[1] - 0.5, LAMP_L, z + 0.85, { cast: 0 });
+  // the handspike, leaning on the near cheek from the road side
+  beam(px, mx + 12, gy + 0.5, mx + 4.5, gy - 13, 1.8, TIMBER_D, z + 0.9, { grain: false });
+};
+// a powder shell with a short fuse: a black ball, a painted band round its middle, a wooden plug and fuse on top
+const fusedShell = (px, x, y, r, band, z) => {
+  px.part(); px.ellipse(x, y - r, r, r, SHOT, z, { round: 0.95 });
+  px.part(); px.rect(x - r + 0.4, y - r - 0.5, 2 * r - 0.8, 1, band, z + 0.1, { cast: 0 });
+  px.part(); px.dot(x - 0.5, y - 2 * r - 0.6, TIMBER, z + 0.2, { fix: 3, cast: 0 }); px.dot(x - 0.5 + 1, y - 2 * r - 1.6, ROPE, z + 0.2, { fix: 4, cast: 0 });
+};
+// the shell rack: two shelves on end posts, a row of fused shells on each, bands alternating red and pale
+const shellRack = (px, x, y, z) => {
+  const x0 = x - 6.5, x1 = x + 6.5;
+  face(px, [[x0 + 1, y - 10.5], [x1 - 1, y - 10.5], [x1, y - 9], [x0, y - 9]], OAK_D, z, UP, null);
+  [-4.2, 0, 4.2].forEach((dx, i) => fusedShell(px, x + dx, y - 9.2, 2.2, i % 2 ? ROPE : MARK_R, z + 0.1 + i * 0.02));
+  face(px, box(x0, y - 9, 13, 1.4), OAK, z + 0.2, FRONT, (xx, yy) => (yy >= y - 8 ? -1 : 0));
+  face(px, [[x0 + 1, y - 5], [x1 - 1, y - 5], [x1, y - 3.6], [x0, y - 3.6]], OAK_D, z + 0.25, UP, null);
+  [-4.2, 0, 4.2].forEach((dx, i) => fusedShell(px, x + dx, y - 3.8, 2.4, i % 2 ? MARK_R : ROPE, z + 0.3 + i * 0.02));
+  face(px, box(x0, y - 3.6, 13, 1.6), OAK, z + 0.45, FRONT, (xx, yy) => (yy >= y - 2.4 ? -1 : 0));
+  for (const xx of [x0, x1]) beam(px, xx, y, xx, y - 12, 2, OAK, z + 0.5, { grain: false });
+};
+// the wind vane on the rear post, for judging the wind aloft: an iron arrow with a red tail plate, a gold ball over it
+const windVane = (px, x, y, z) => {
+  px.part(); px.line(x, y, x, y - 8, IRON_D, z, { cast: 0 });                                 // the spindle
+  px.line(x - 5, y - 2, x + 5, y - 2, IRON_D, z, { cast: 0 });                                // the east-west arm
+  px.line(x - 2, y - 0.5, x + 2, y - 3.5, IRON_D, z, { cast: 0 });                            // the north-south arm, foreshortened
+  px.part(); px.line(x - 6, y - 6, x + 6, y - 6, IRON, z + 0.1, { cast: 0 });                // the arrow's shaft
+  px.poly([[x + 5, y - 8.5], [x + 9, y - 5.6], [x + 5, y - 3.5]], IRON, z + 0.15, { round: 0.6 });
+  px.part(); px.poly([[x - 9, y - 10], [x - 4.5, y - 7], [x - 4.5, y - 5], [x - 9, y - 5]], MARK_R, z + 0.2, { round: 0.5 });
+  px.part(); px.ellipse(x, y - 9.5, 1.4, 1.4, GOLD, z + 0.25, { round: 0.95 });
+};
+
 // ---- what the paths stand on the deck ------------------------------------------------------------
 // the Grand Battery's banner: a pole at the rear corner, red cloth, crossed guns in gold over a ball
 const battery = (px, D) => {
@@ -230,7 +302,7 @@ const rack = (px, D, n) => {
 // build(o) -> (back, front) => spec     o: { level, branch, rank4, seed, style }
 export const build = (o = {}) => (back, front) => {
   const level = o.level || 3, br = o.branch || null, r4 = o.rank4 ? br + o.rank4 : null;
-  const lvl = br ? 3 : level, bomb = br === "a", musket = br === "b", dragon = false;   // (Dragon's Breath's charred store, brazier and pitch: the Flak Crew replaced that form 2026-11-30 and wears the Bombard Yard's store until it has its own look)
+  const lvl = br ? 3 : level, bomb = br === "a", musket = br === "b", dragon = false, flak = r4 === "ab";   // (Dragon's Breath's charred store, brazier and pitch went with it 2026-11-30: the Flak Crew's sky mortar, shell rack and wind vane instead, the owner's pick A fixed of art/briefs/flak-crew.md)
   const sun = (o.seed || 0) >= 3 ? 1 : -1, seed = ((o.seed || 0) % 3) * 7 + lvl;   // sun: the side of this picture the light comes from
   const D = -18 - 2 * lvl, HW = lvl >= 2 ? 26 : 24;
   const stoneHex = STONE_OF[dragon ? "dragon" : lvl], STONE = mat(stoneHex), STONE_L = mat(tint(stoneHex, 0.22));
@@ -263,8 +335,9 @@ export const build = (o = {}) => (back, front) => {
     return hash(r, k, seed + 9) > 0.72 ? -1 : 0;                               // a board the weather has got at
   });
   // the back corner post: the pennant's socket
-  beam(back, -(HW - 3), D - 7, -(HW - 3), r4 === "aa" ? D - 20 : D - 42, r4 === "aa" ? 4 : 2.6, RAIL, -1, { grain: false });
-  if (r4 !== "aa") back.dot(-(HW - 3) - 0.5, D - 43.5, GOLD, -0.9, { fix: 3 });
+  beam(back, -(HW - 3), D - 7, -(HW - 3), r4 === "aa" ? D - 20 : flak ? D - 62 : D - 42, r4 === "aa" ? 4 : 2.6, RAIL, -1, { grain: false });
+  if (flak) windVane(back, -(HW - 3), D - 62, -0.9);
+  else if (r4 !== "aa") back.dot(-(HW - 3) - 0.5, D - 43.5, GOLD, -0.9, { fix: 3 });
 
   // ---- the store's front face ----
   wall(back, HW, D, lvl, STONE, seed, sun);
@@ -298,6 +371,7 @@ export const build = (o = {}) => (back, front) => {
   } else things.push([14.8, (z) => keg(back, -27.2, 14.8, 5.2, 13, kegM, z, lvl >= 2 ? MARK_R : null)]);
   if (dragon) things.push([19, (z) => brazier(back, 24, 19, z)]);
   else if (r4 === "bb") for (const [x, y] of [[20.4, 13.2], [27.2, 13.6], [23.8, 8.8], [22.4, 18.4]]) things.push([y === 8.8 ? 13.7 : y, (z) => sack(back, x, y - 2, z)]);
+  else if (flak) things.push([18, (z) => shellRack(back, 24, 18, z)]);
   else if (lvl >= 3) things.push([18, (z) => crate(back, 24, 18, 12, 9, TIMBER_D, z)]);
   if (lvl >= 2 && !bomb) {
     const pile = lvl >= 3 ? [[-14, 23.6, 3.2], [-8, 24, 3.2], [-11, 20.8, 3]] : [[-16, 22, 3.2], [-10, 22.4, 3.2], [-13, 19.2, 3]];
@@ -305,7 +379,10 @@ export const build = (o = {}) => (back, front) => {
   }
   if (bomb) {
     const m = dragon ? IRON_D : BRONZE, band = r4 === "aa" ? GOLD : dragon ? IRON : BRONZE_D, bed = dragon ? CHAR_WD : BED, mouth = dragon ? MOUTH_HOT : MOUTH;
-    for (const [mx, gy] of r4 === "aa" ? [[-17, 20], [6, 25]] : [[-16, 23]]) things.push([gy, (z) => mortar(back, mx, gy, z, m, band, bed, mouth)]);
+    if (flak) {
+      things.push([23, (z) => skyMortar(back, -20, 23, z, sun)]);
+      for (const [x, y, b] of [[3, 25.4, MARK_R], [8.4, 25, ROPE]]) things.push([y, (z) => fusedShell(back, x, y, 2.6, b, z)]);
+    } else for (const [mx, gy] of r4 === "aa" ? [[-17, 20], [6, 25]] : [[-16, 23]]) things.push([gy, (z) => mortar(back, mx, gy, z, m, band, bed, mouth)]);
     if (!r4) for (const [x, y] of [[3, 25], [8, 25.2]]) things.push([y, (z) => shot(back, x, y, 2.8, z)]);
   }
   things.sort((a, b) => a[0] - b[0]).forEach(([y, draw], i) => draw(3 + i * 1.2));

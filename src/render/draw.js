@@ -63,6 +63,7 @@ import { drawWeather, drawWeatherGround, flierDrop } from "./weatherfx.js";
 import { moonLights } from "./bloodmoon.js";
 import { dayGround, dayOver, dayLights } from "./daylight.js";
 import { drawHit, drawDeathPoof } from "./statusfx.js";
+import { drawFlakBurst } from "./flakburst.js";
 import { drawGround, isBlast, drawBlast, drawScorch, drawProjectile, spikeBehind, drawChain, drawQuarrel, drawSpark, drawPoof, drawFlash, drawFloatText, ringPx, ringHalf } from "./fx.js";
 import { canvasFont } from "../ui/fonts.js";
 import { prefs } from "../data/prefs.js";
@@ -639,7 +640,8 @@ export function draw(g, canvas, bufRef) {
     if (ZONE_FX[fx.type]) { ZONE_FX[fx.type](ctx, fx, g); continue; }
     // the towers' and heroes' area effects: novas, waves, marks (rings.js)
     if (drawRingFx(ctx, fx, a, g, "a")) continue;
-    if (isBlast(fx.type)) {
+    if (fx.type === "flakburst") drawFlakBurst(ctx, fx);   // the Flak Crew's star shell, over the fliers
+    else if (isBlast(fx.type)) {
       // the air half of a blast (fireball, flash, flying debris); its ground
       // half went down under the crowd earlier. Shrapnel landings are small dust.
       drawBlast(ctx, fx, "a");

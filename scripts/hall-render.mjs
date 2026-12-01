@@ -12,7 +12,8 @@ const q = Object.fromEntries(process.argv.slice(2).map((a) => a.split("=")));
 const { Pix } = await import(ROOT + "/src/render/pix/pix.js");
 const { frameAt } = await import(ROOT + "/src/render/pix/rig.js");
 const kit = await import(ROOT + "/src/render/pix/hall-kit.js");
-const hall = await import(`${ROOT}/src/render/pix/hall-${q.hall || "archer"}.js`);
+// mod=concept/<file>.js renders a concept copy of a hall file instead (hall= still names its kind, for the crew)
+const hall = await import(q.mod ? `${ROOT}/${q.mod}?${Date.now()}` : `${ROOT}/src/render/pix/hall-${q.hall || "archer"}.js`);
 const styles = (q.styles || "A,B,C").split(","), levels = (q.levels || "3").split(",").map(Number);
 const Z = Number(q.zoom) || 4, GLOW = q.glow == null ? 0.8 : Number(q.glow);
 const bg = { grass: [0x82, 0xb2, 0x56], road: [0xc8, 0xa4, 0x6c], dark: [0x2a, 0x2e, 0x3a] }[q.bg || "grass"];

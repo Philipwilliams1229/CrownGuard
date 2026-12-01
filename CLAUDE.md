@@ -3724,7 +3724,18 @@ the pause menu's Settings button. A new tab is one entry in its `TABS`
     (x3 hp, seeds 2, `--mix crowd,armor,iron,air`; the `air` mix is new: bats and a gryphon): 234 / 152 / 23 / 185
     (Grand Battery air 42, Storm Falcons 209, Tempest Court 195). Its hall wears the Bombard Yard's store for now
     (`dragon` forced off in pix/hall-gunpowder.js and halls/gunpowder.js); the air burst is the ground keg blast drawn
-    at the flier. A look of its own is still to come (a concept round).
+    at the flier.
+    **Its look, IN THE GAME** (concept round 1, 2026-11-30, brief `art/briefs/flak-crew.md`, private Artifact "Crownguard
+    Flak Crew Concepts", slug fcaba651-78e7-42c5-9d1f-39ead80e4f4a). The owner picked burst **B fixed** without its shards
+    ("we can actually do without the shrapnel grey pieces, just the spark effect is really nice") and tower **A fixed**.
+    The air burst is `src/render/flakburst.js` (the star shell: flash, 18 gold stars with drooping trails and crackling
+    pops, hanging stars, a smoke wisp, a faint light 30 art px below; 16 frames baked once and stamped), pushed by
+    burstCharge as `{ type: "flakburst" }` at the flier's body (`p.ty - 10`), drawn in draw.js's air pass; an air burst no
+    longer lays the keg blast or a scorch, and fx.js draws nothing for an air shard (`p.air`; the shards still strike).
+    The tower: pix/hall-gunpowder.js `flak` (a long iron sky mortar at ~70 degrees on timber cheeks with a brass trunnion,
+    an iron track and a handspike; a rack of fused shells; a wind vane on the taller rear post); halls/gunpowder.js
+    `mouthOf(..., s)` puts the mortar flash at its muzzle. Concepts: `concept/fx-r22-*.js` (lab rows `flak22` /
+    `flak22fix`; fx-concepts.html takes a per-row `zoom`), `concept/flak-hall-*.js` (`hall-render.mjs mod=`).
   - Known: the musket ball's strike passes pierce false, so `mPierce`
     ("punches through armor") does nothing today; making it work lifts the
     Long Muskets family on plate (241 / 407 / 276 → 295 / 456 / 339).

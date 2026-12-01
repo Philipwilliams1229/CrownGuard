@@ -1001,6 +1001,8 @@ export const drawProjectile = (ctx, p, time) => {
     return;
   }
   if (p.kind === "frag") {
+    // the Flak Crew's air-burst shards strike unseen: the burst's stars are the picture (owner, 2026-11-30)
+    if (p.air) return;
     // a shard flies out at the height of the blast, dropping as it spends itself
     const [prog] = flight(p);
     const sy = p.y - 4 + prog * prog * 3;

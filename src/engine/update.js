@@ -494,8 +494,13 @@ const burstCharge = (g, p, target, tms) => {
     return;
   }
   sfx.play("boom");
-  g.effects.push({ type: "keg", x: p.tx, y: p.ty, ttl: 320, r: 14 });
-  if (!p.air) g.effects.push({ type: "scorch", x: p.tx, y: p.ty, ttl: 2000, life: 2000, r: 9, seed: Math.random() * 6 });
+  // an air burst is the Flak Crew's star shell (render/flakburst.js), drawn at the flier's body (a flier
+  // hovers ~7 over its point, its body ~3 above that); a ground burst is the charge's blast and its scorch
+  if (p.air) g.effects.push({ type: "flakburst", x: p.tx, y: p.ty - 10, ttl: 640, life: 640 });
+  else {
+    g.effects.push({ type: "keg", x: p.tx, y: p.ty, ttl: 320, r: 14 });
+    g.effects.push({ type: "scorch", x: p.tx, y: p.ty, ttl: 2000, life: 2000, r: 9, seed: Math.random() * 6 });
+  }
   if (mark) {
     dealDamage(g, mark, p.dmg, "phys", false, false, p.src);
     powderRiders(mark, p, tms, true);
