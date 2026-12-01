@@ -93,12 +93,15 @@ export const TOWERS = {
       { dmg: 58, rate: 3125, range: 154, minRange: 52, splash: 48, cost: 110, label: "Reinforced Arm" },
       { dmg: 84, rate: 3000, range: 165, minRange: 52, splash: 53, cost: 185, label: "Master Engineers" },
     ],
+    // TREBUCHET LINE 2026-11-30 (owner: "much longer reload, like half. Theres like no tradeoff for his
+    // huge range. lets widen his dead zone too"): every reload x2 (4200/4400/4200 -> 8400/8800/8400 ms)
+    // and the blind circle 75 -> 110 on the Trebuchet, Earthshaker and Comet Sling.
     branches: {
       a: {
-        name: "Trebuchet", cost: 440, stats: { dmg: 200, rate: 4200, range: 255, minRange: 75, splash: 66 }, desc: "One colossal counterweighted arm: boulders across half the field — but its blind circle grows.",
+        name: "Trebuchet", cost: 440, stats: { dmg: 200, rate: 8400, range: 255, minRange: 110, splash: 66 }, desc: "One colossal counterweighted arm: boulders across half the field — but its blind circle grows.",
         rank4: {
-          a: { name: "Earthshaker", cost: 1020, stats: { dmg: 260, rate: 4400, range: 262, minRange: 75, splash: 79, slow: 0.3, slowDur: 1600 }, desc: "Boulders that crack the very road — survivors stagger through the rubble, slowed." },
-          b: { name: "Comet Sling", cost: 1020, stats: { dmg: 230, rate: 4200, range: 315, minRange: 75, splash: 60, burn: 9, burnDur: 2400, targeting: "strongest", hitsAir: true }, desc: "Burning stones flung at the MIGHTIEST foe anywhere — even fliers, the only catapult that can." },
+          a: { name: "Earthshaker", cost: 1020, stats: { dmg: 260, rate: 8800, range: 262, minRange: 110, splash: 79, slow: 0.3, slowDur: 1600 }, desc: "Boulders that crack the very road — survivors stagger through the rubble, slowed." },
+          b: { name: "Comet Sling", cost: 1020, stats: { dmg: 230, rate: 8400, range: 315, minRange: 110, splash: 60, burn: 9, burnDur: 2400, targeting: "strongest", hitsAir: true }, desc: "Burning stones flung at the MIGHTIEST foe anywhere — even fliers, the only catapult that can." },
         },
       },
       b: {
@@ -242,19 +245,22 @@ export const TOWERS = {
     // taken for crackDur) and the musketeer shoots the cracked first; the
     // Long Muskets' musketeer SPOTS for the bombardier, whose charges follow
     // his mark out to the musket's reach (engine/update.js, "the Powder Works").
+    // BALANCE 2026-11-30 (owner: "too strong", took the lead's cut): on every path and final the
+    // shards x0.6 and the musket x0.7 (levels 1-3 untouched). Bench (x3 hp) finals crowd / armor were
+    // 364-483 / 257-420 against other halls' finals ~150-270 / 65-230.
     branches: {
       a: {
-        name: "The Bombard Yard", cost: 455, stats: { dmg: 130, rate: 2100, range: 90, frags: 12, fragDmg: 56, fragReach: 50, burn: 9, burnDur: 2400, crack: 0.25, crackDur: 2600, mDmg: 225, mRate: 2600, mRange: 153, count: 2 }, desc: "Charges and every shard they throw crack armor open, and the musketeer shoots into the cracks.",
+        name: "The Bombard Yard", cost: 455, stats: { dmg: 130, rate: 2100, range: 90, frags: 12, fragDmg: 34, fragReach: 50, burn: 9, burnDur: 2400, crack: 0.25, crackDur: 2600, mDmg: 158, mRate: 2600, mRange: 153, count: 2 }, desc: "Charges and every shard they throw crack armor open, and the musketeer shoots into the cracks.",
         rank4: {
-          a: { name: "The Grand Battery", cost: 1020, stats: { dmg: 130, rate: 2000, range: 98, frags: 32, fragDmg: 46, fragReach: 56, burn: 12, burnDur: 2800, crack: 0.3, crackDur: 3000, mDmg: 290, mRate: 2500, mRange: 158, count: 2 }, desc: "One great charge a throw and a storm of iron out of it, cracking all it strikes for the musket." },
-          b: { name: "Dragon's Breath", cost: 1020, stats: { dmg: 130, rate: 2050, range: 94, frags: 14, fragDmg: 50, fragReach: 52, fragBurn: true, burn: 12, burnDur: 2600, burnSpread: true, crack: 0.25, crackDur: 2600, mDmg: 262, mRate: 2550, mRange: 154, mBurn: 12, mBurnDur: 3400, count: 2 }, desc: "Pitch in the powder, hot shot in the musket: red-hot shards set foes alight, and the fire leaps." },
+          a: { name: "The Grand Battery", cost: 1020, stats: { dmg: 130, rate: 2000, range: 98, frags: 32, fragDmg: 28, fragReach: 56, burn: 12, burnDur: 2800, crack: 0.3, crackDur: 3000, mDmg: 203, mRate: 2500, mRange: 158, count: 2 }, desc: "One great charge a throw and a storm of iron out of it, cracking all it strikes for the musket." },
+          b: { name: "Dragon's Breath", cost: 1020, stats: { dmg: 130, rate: 2050, range: 94, frags: 14, fragDmg: 30, fragReach: 52, fragBurn: true, burn: 12, burnDur: 2600, burnSpread: true, crack: 0.25, crackDur: 2600, mDmg: 183, mRate: 2550, mRange: 154, mBurn: 12, mBurnDur: 3400, count: 2 }, desc: "Pitch in the powder, hot shot in the musket: red-hot shards set foes alight, and the fire leaps." },
         },
       },
       b: {
-        name: "The Long Muskets", cost: 455, stats: { dmg: 150, rate: 2150, range: 84, frags: 9, fragDmg: 56, fragReach: 48, mDmg: 255, mRate: 2600, mRange: 188, mPierce: true, spot: true, count: 2 }, desc: "The musketeer spots for the bombardier: every charge follows the musket's mark, out to its reach.",
+        name: "The Long Muskets", cost: 455, stats: { dmg: 150, rate: 2150, range: 84, frags: 9, fragDmg: 34, fragReach: 48, mDmg: 178, mRate: 2600, mRange: 188, mPierce: true, spot: true, count: 2 }, desc: "The musketeer spots for the bombardier: every charge follows the musket's mark, out to its reach.",
         rank4: {
-          a: { name: "The Sharpshooters", cost: 1020, stats: { dmg: 180, rate: 2100, range: 87, frags: 10, fragDmg: 60, fragReach: 50, mDmg: 380, mRate: 2500, mRange: 218, mPierce: true, mCrit: 3, spot: true, count: 2 }, desc: "One held breath: every THIRD musket shot lands triple, and the bombardier's charge follows it in." },
-          b: { name: "The Grapeshot Crew", cost: 1020, stats: { dmg: 150, rate: 2100, range: 87, frags: 12, fragDmg: 54, fragReach: 50, mDmg: 170, mRate: 2400, mRange: 180, mPierce: true, mShots: 4, mSpread: 0.26, spot: true, count: 2 }, desc: "FOUR balls in a spreading fan, every one punching armor, and the charges follow the fan in." },
+          a: { name: "The Sharpshooters", cost: 1020, stats: { dmg: 180, rate: 2100, range: 87, frags: 10, fragDmg: 36, fragReach: 50, mDmg: 266, mRate: 2500, mRange: 218, mPierce: true, mCrit: 3, spot: true, count: 2 }, desc: "One held breath: every THIRD musket shot lands triple, and the bombardier's charge follows it in." },
+          b: { name: "The Grapeshot Crew", cost: 1020, stats: { dmg: 150, rate: 2100, range: 87, frags: 12, fragDmg: 32, fragReach: 50, mDmg: 119, mRate: 2400, mRange: 180, mPierce: true, mShots: 4, mSpread: 0.26, spot: true, count: 2 }, desc: "FOUR balls in a spreading fan, every one punching armor, and the charges follow the fan in." },
         },
       },
     },

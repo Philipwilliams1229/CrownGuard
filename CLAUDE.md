@@ -247,6 +247,10 @@ then the engineer stoops, lifts a stone from beside his feet and heaves it overh
 is bigger (hall-catapult.js `armInto`). `--endure` seed 1, better doctrine, old -> new: gw3 33 ->
 82, ir3 425 -> 557 castle damage (all held). The raise-dead ground (rings.js `graveS`) is turned
 earth now, not near-black, and fades in over the first 40% of the rise.
+**The Trebuchet line reloads twice as slowly** (owner, 2026-11-30: "Theres like no tradeoff for his huge range"):
+Trebuchet / Earthshaker / Comet Sling `rate` 4200 / 4400 / 4200 -> 8400 / 8800 / 8400 ms, blind circle `minRange`
+75 -> 110 (catapult levels 1-3 keep 52). Bench (x3 hp, seeds 2) crowd / armor: Trebuchet now 68 / 27 (not benched before; below
+its own level 3, 101 / 34), Earthshaker 194 / 87 -> 105 / 47, Comet Sling 244 / 117 -> 120 / 58. Provisional.
 **Scale pass, same day** (owner: "Heroes should be bigger than the normal soldiers. Grand
 champion should be the same size as the heroes", and "Redraw them taller", not a blown-up sprite):
 every hero is 55-56 art px tall (was 40-51), the Champion 68 -> 55, a garrison knight stays 44.
@@ -3703,6 +3707,11 @@ the pause menu's Settings button. A new tab is one entry in its `TABS`
     about half of it is the musket. With every skill tree maxed
     (`--perks max`) the finals read 416–626 on the crowd (other area finals
     429–749) and 346–557 on plate (Solar Crown 656, Steel Tempest 596).
+  - **Cut 2026-11-30** (owner: "too strong"): every path and final's `fragDmg` x0.6 and `mDmg` x0.7, levels
+    1-3 untouched. Bench (x3 hp, seeds 2) crowd / armor, old -> new: Bombard Yard 312 / 239 -> 254 / 180, Long
+    Muskets 299 / 236 -> 255 / 171, Grand Battery 483 / 379 -> 393 / 281, Dragon's Breath 422 / 318 -> 377 / 257,
+    Sharpshooters 364 / 420 -> 307 / 320, Grapeshot 375 / 257 -> 293 / 185. Still above the other finals (~150-270
+    / 65-230): the charge's own blow and the burns were not cut.
   - Known: the musket ball's strike passes pierce false, so `mPierce`
     ("punches through armor") does nothing today; making it work lifts the
     Long Muskets family on plate (241 / 407 / 276 → 295 / 456 / 339).
