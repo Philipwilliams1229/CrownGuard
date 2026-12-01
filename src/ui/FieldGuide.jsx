@@ -87,7 +87,7 @@ const TRAITS = [
   ["burnSpread", "fire leaps between foes"],
   ["breath", "a flamethrower — its damage is PER SECOND to everything in the cone"],
   ["frag", "bursts into shrapnel"],
-  ["frags", "bombs hit the ground only; the musket hits fliers"],   // (the Powder Works)
+  ["frags", (s) => (s.flak ? "fused to burst in the air: charges and shards strike fliers first, the ground when none fly; the musket shoots fliers first" : "bombs hit the ground only; the musket hits fliers")],   // (the Powder Works)
   ["spikePierce", "spikes skewer through"],
   ["rider", "mounted — very fast"],
   ["giant", "one colossal champion"],
@@ -128,7 +128,7 @@ export function describe(s) {
   // Works, the traps, the beams): no "Infinity attacks/s" or "0 range" for it
   const PACES = new Set(["rate", "mRate", "eagleRate", "groundRate", "range"]);
   const nums = NUMBERS.filter(([k]) => s[k] != null && !(PACES.has(k) && !(s[k] > 0))).map(([k, f]) => f(s[k]));
-  const traits = TRAITS.filter(([k]) => s[k]).map(([, t]) => t);
+  const traits = TRAITS.filter(([k]) => s[k]).map(([, t]) => (typeof t === "function" ? t(s) : t));
   return { nums, traits };
 }
 

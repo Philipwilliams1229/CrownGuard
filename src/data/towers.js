@@ -253,12 +253,18 @@ export const TOWERS = {
     // Then the finals trimmed to the top of the others (owner: "Trim Powder first"): Grand Battery charge
     // 130 -> 100, 32 -> 18 shards of 24, burn 12 -> 6; Dragon's Breath 14 -> 11 shards of 26, burns 12 -> 5 / 6;
     // Sharpshooters charge 180 -> 130, 10 -> 8 shards, musket 180; Grapeshot 12 -> 10 shards, balls 105.
+    // THE FLAK CREW replaced Dragon's Breath (owner, 2026-11-30: "something different than dragons breath";
+    // the Wizard Spire has a "Dragonbreath" too). `flak`: the bombardier throws at a flier in reach first, his
+    // charge bursts in the air and its shards strike ONLY fliers (engine/update.js burstCharge / fragVictim);
+    // with none flying he throws on the ground as before; an air burst hits `flakMult` x4 harder (charge and
+    // shards). The musketeer shoots fliers first. No fire. Bench (x3 hp, seeds 2) crowd / armor / iron / air:
+    // 234 / 152 / 23 / 185 (Grand Battery 277 / 199 / 31 / 42; Storm Falcons air 209, Tempest Court 195).
     branches: {
       a: {
         name: "The Bombard Yard", cost: 455, stats: { dmg: 130, rate: 2100, range: 90, frags: 12, fragDmg: 34, fragReach: 50, burn: 9, burnDur: 2400, crack: 0.25, crackDur: 2600, mDmg: 158, mRate: 2600, mRange: 153, count: 2 }, desc: "Charges and every shard they throw crack armor open, and the musketeer shoots into the cracks.",
         rank4: {
           a: { name: "The Grand Battery", cost: 1020, stats: { dmg: 100, rate: 2000, range: 98, frags: 18, fragDmg: 24, fragReach: 56, burn: 6, burnDur: 2800, crack: 0.3, crackDur: 3000, mDmg: 203, mRate: 2500, mRange: 158, count: 2 }, desc: "One great charge a throw and a storm of iron out of it, cracking all it strikes for the musket." },
-          b: { name: "Dragon's Breath", cost: 1020, stats: { dmg: 130, rate: 2050, range: 94, frags: 11, fragDmg: 26, fragReach: 52, fragBurn: true, burn: 5, burnDur: 2600, burnSpread: true, crack: 0.25, crackDur: 2600, mDmg: 183, mRate: 2550, mRange: 154, mBurn: 6, mBurnDur: 3400, count: 2 }, desc: "Pitch in the powder, hot shot in the musket: red-hot shards set foes alight, and the fire leaps." },
+          b: { name: "The Flak Crew", cost: 1020, stats: { dmg: 85, rate: 2000, range: 120, frags: 14, fragDmg: 23, fragReach: 60, flak: true, flakMult: 4, crack: 0.25, crackDur: 2600, mDmg: 183, mRate: 2500, mRange: 165, count: 2 }, desc: "Fused to burst in the AIR: shrapnel tears through fliers, and the musket shoots them first." },
         },
       },
       b: {

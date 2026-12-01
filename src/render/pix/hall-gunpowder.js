@@ -230,7 +230,7 @@ const rack = (px, D, n) => {
 // build(o) -> (back, front) => spec     o: { level, branch, rank4, seed, style }
 export const build = (o = {}) => (back, front) => {
   const level = o.level || 3, br = o.branch || null, r4 = o.rank4 ? br + o.rank4 : null;
-  const lvl = br ? 3 : level, bomb = br === "a", musket = br === "b", dragon = r4 === "ab";
+  const lvl = br ? 3 : level, bomb = br === "a", musket = br === "b", dragon = false;   // (Dragon's Breath's charred store, brazier and pitch: the Flak Crew replaced that form 2026-11-30 and wears the Bombard Yard's store until it has its own look)
   const sun = (o.seed || 0) >= 3 ? 1 : -1, seed = ((o.seed || 0) % 3) * 7 + lvl;   // sun: the side of this picture the light comes from
   const D = -18 - 2 * lvl, HW = lvl >= 2 ? 26 : 24;
   const stoneHex = STONE_OF[dragon ? "dragon" : lvl], STONE = mat(stoneHex), STONE_L = mat(tint(stoneHex, 0.22));

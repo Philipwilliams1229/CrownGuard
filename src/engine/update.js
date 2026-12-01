@@ -476,11 +476,12 @@ const powderRiders = (e, p, tms, burn) => {
 const burstCharge = (g, p, target, tms) => {
   // the mark fell before the charge came down: whoever stands on the spot
   // takes it (nobody there, and only the shrapnel does any work)
-  let mark = target && !target.flying ? target : null;
+  // (the Flak Crew's air burst, p.air: its mark is a flier, and its shards strike only fliers)
+  let mark = target && !!target.flying === !!p.air ? target : null;
   if (!mark) {
     let nd = Infinity;
     for (const e of g.enemies) {
-      if (e.dead || e.flying) continue;
+      if (e.dead || !!e.flying !== !!p.air) continue;
       const dd = Math.hypot(e.x - p.tx, e.y - p.ty);
       if (dd <= (e.size || 14) * 0.6 + 4 && dd < nd) { nd = dd; mark = e; }
     }
@@ -494,7 +495,7 @@ const burstCharge = (g, p, target, tms) => {
   }
   sfx.play("boom");
   g.effects.push({ type: "keg", x: p.tx, y: p.ty, ttl: 320, r: 14 });
-  g.effects.push({ type: "scorch", x: p.tx, y: p.ty, ttl: 2000, life: 2000, r: 9, seed: Math.random() * 6 });
+  if (!p.air) g.effects.push({ type: "scorch", x: p.tx, y: p.ty, ttl: 2000, life: 2000, r: 9, seed: Math.random() * 6 });
   if (mark) {
     dealDamage(g, mark, p.dmg, "phys", false, false, p.src);
     powderRiders(mark, p, tms, true);
@@ -513,7 +514,7 @@ const burstCharge = (g, p, target, tms) => {
       speed: FRAG_SPEED * (0.75 + Math.random() * 0.5), delay: 0, dmg: p.fragDmg, dtype: "phys", pierce: false, splash: 0,
       burn: hot ? p.burn : 0, burnDur: hot ? p.burnDur : 0, burnSpreads: hot && p.burnSpreads, hot,
       crack: p.crack || 0, crackDur: p.crackDur || 0, slow: 0, slowDur: 0,
-      kind: "frag", src: p.src, hitsLeft: 1, hitIds: mark ? [mark.id] : [], ground: true, v: i & 3,
+      kind: "frag", src: p.src, hitsLeft: 1, hitIds: mark ? [mark.id] : [], ground: !p.air, air: !!p.air, v: i & 3,
     });
   }
 };
@@ -527,7 +528,8 @@ const fragVictim = (g, p, step) => {
   const ux = Math.cos(p.angle), uy = Math.sin(p.angle);
   let best = null, bestAlong = Infinity;
   for (const e of g.enemies) {
-    if (e.dead || (e.flying && !lowShield(e)) || p.hitIds.includes(e.id)) continue;
+    if (e.dead || p.hitIds.includes(e.id)) continue;
+    if (p.air ? !e.flying : e.flying && !lowShield(e)) continue;   // (an air burst's shards strike only fliers)
     const r = (e.size || 14) * 0.5 + 2;
     const ex = e.x - p.x, ey = e.y - p.y;
     const along = ex * ux + ey * uy;
@@ -2668,8 +2670,25 @@ export function updateGame(g, dt) {
         // it is fresh (his last shot, and a little over his reload)
         const spotted = st.spot && t.spotId != null && tms < t.spotUntil
           ? g.enemies.find((e) => e.id === t.spotId && !e.dead && !e.flying && Math.hypot(e.x - t.x, e.y - t.y) <= st.mRange) : null;
+        // the Flak Crew (`flak`) fuses its charges to burst in the AIR: a flier in reach comes first
+        // ("Most" there = where the most fliers are within the shard reach), the ground only when none fly
+        let air = false;
+        if (!spotted && st.flak) {
+          const fr = st.fragReach || 40, mode = powderCrew(t)[0].aim || t.aim || "most";
+          for (const e of g.enemies) {
+            if (e.dead || !e.flying || e.neutral) continue;
+            if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e)) continue;
+            let score;
+            if (mode === "most") {
+              let crowd = 0;
+              for (const o of g.enemies) if (!o.dead && o.flying && Math.hypot(o.x - e.x, o.y - e.y) <= fr) crowd++;
+              score = crowd * 1e6 + e.dist;
+            } else score = mode === "last" ? -e.dist : mode === "strong" ? e.hp : mode === "weak" ? -e.hp : e.dist;
+            if (score > nearScore) { nearScore = score; near = e; air = true; }
+          }
+        }
         if (spotted) near = spotted;
-        else {
+        else if (!near) {
           // he throws by his own order (`powderCrew`, owner 2026-11-09): "Most"
           // (his first and usual: where the crowd is thickest, judged by how
           // many stand in reach of the shrapnel), First, Last, Strong or Weak
@@ -2698,11 +2717,12 @@ export function updateGame(g, dt) {
           g.projectiles.push({
             id: nextId(), x: shx, y: shy, sx: shx, sy: shy, tx: near.x, ty: near.y, targetId: near.id,
             total: Math.hypot(near.x - shx, near.y - shy),
-            t: 0, speed: 200, delay: 0, dmg: st.dmg, dtype: "phys", pierce: false, splash: 0,
+            // (an air burst hits `flakMult` harder, charge and shards: the Flak Crew's trade, less on the ground)
+            t: 0, speed: 200, delay: 0, dmg: st.dmg * (air ? st.flakMult || 1 : 1), dtype: "phys", pierce: false, splash: 0,
             burn: st.burn || 0, burnDur: st.burnDur || 0, slow: 0, slowDur: 0,
             burnSpreads: !!st.burnSpread, crack: st.crack || 0, crackDur: st.crackDur || 0,
-            frags: st.frags || 0, fragDmg: st.fragDmg || 0, fragReach: st.fragReach || 40, fragBurn: !!st.fragBurn,
-            kind: "shell", src: t.id, arc: true,
+            frags: st.frags || 0, fragDmg: (st.fragDmg || 0) * (air ? st.flakMult || 1 : 1), fragReach: st.fragReach || 40, fragBurn: !!st.fragBurn,
+            kind: "shell", src: t.id, arc: true, air,
             // the storm's rain gets into the powder: now and then a dud (weather.js WX.misfire)
             dud: WX.misfire > 0 && Math.random() < WX.misfire,
           });
@@ -2713,7 +2733,7 @@ export function updateGame(g, dt) {
       // --- the musketeer: long, slow, and it goes through plate ---
       t.mCd = (t.mCd || 0) - sdt * 1000;
       if (t.mCd <= 0) {
-        let far = null, farScore = -Infinity, farCracked = false;
+        let far = null, farScore = -Infinity, farCracked = -1;
         for (const e of g.enemies) {
           if (e.dead) continue;
           if (Math.hypot(e.x - t.x, e.y - t.y) > st.mRange || !canSee(t, e)) continue;
@@ -2725,8 +2745,9 @@ export function updateGame(g, dt) {
             score = score * 1e6 + e.dist;
           } else score = mode === "last" ? -e.dist : mode === "strong" ? e.hp : mode === "weak" ? -e.hp : e.dist;
           // the Bombard Yard's musketeer shoots into the cracks first
-          const cracked = !!st.crack && e.brittleUntil > tms;
-          if (cracked !== farCracked ? cracked : score > farScore) { farScore = score; far = e; farCracked = cracked; }
+          // (the Flak Crew's musketeer shoots fliers first, then the cracked)
+          const cracked = (st.flak && e.flying ? 2 : 0) + (!!st.crack && e.brittleUntil > tms ? 1 : 0);
+          if (cracked !== farCracked ? cracked > farCracked : score > farScore) { farScore = score; far = e; farCracked = cracked; }
         }
         if (far) {
           t.mCd = st.mRate;

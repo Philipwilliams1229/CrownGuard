@@ -74,6 +74,8 @@ const MIXES = {
   iron: { gap: 380, cycle: ["levy", "levy", "crossbow", "levy", "sergeant", "levy", "chaplain", "levy", "levy", "crossbow", "levy", "magister"] },
 };
 MIXES.ironpack = { ...MIXES.iron, gap: 150 };
+// air — a flight of bats with a gryphon now and then (the Flak Crew's day; only with --mix air or all)
+MIXES.air = { gap: 300, cycle: ["bat", "bat", "gryphon", "bat", "bat", "bat"] };
 
 const freshGame = () => ({
   run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: 1e6, wave: 20, phase: "combat",

@@ -43,7 +43,7 @@ const MUSKET_HIT = Math.round(MUSKETEER.CLIPS.shot.hit * (MUSKETEER.CLIPS.shot.n
 const spec = (t) => {
   const lvl = t.branch ? 3 : t.level, r4 = t.rank4 ? t.branch + t.rank4 : null;
   const key = r4 || t.branch || "l" + lvl;
-  return { lvl, r4, key, bomb: t.branch === "a", musket: t.branch === "b", dragon: r4 === "ab", deckY: -9 - lvl };
+  return { lvl, r4, key, bomb: t.branch === "a", musket: t.branch === "b", dragon: false,   /* (the Flak Crew replaced Dragon's Breath: no fire on its store) */ deckY: -9 - lvl };
 };
 
 

@@ -3717,6 +3717,14 @@ the pause menu's Settings button. A new tab is one entry in its `TABS`
     charge 100, 18 shards of 24, burn 6; Dragon's Breath 11 shards of 26, burns 5 / musket 6; Sharpshooters charge 130,
     8 shards, musket 180; Grapeshot 10 shards, balls 105. Bench crowd / armor: 277 / 199, 275 / 198, 265 / 228, 269 /
     170. Weak: a final is now only ~5-10% above its path (254 / 255) for 1020 more.
+  - **The Flak Crew replaced Dragon's Breath** (rank4 `ab`, same day; owner picked it from five ideas). `flak`: the
+    bombardier throws at a FLIER in reach first (his order's "Most" = most fliers within the shard reach); the charge
+    bursts in the air (`p.air`, no scorch) and its shards strike only fliers (fragVictim); an air burst hits `flakMult`
+    x4 harder; with none flying he throws on the ground as before. The musketeer shoots fliers first. No fire. Bench
+    (x3 hp, seeds 2, `--mix crowd,armor,iron,air`; the `air` mix is new: bats and a gryphon): 234 / 152 / 23 / 185
+    (Grand Battery air 42, Storm Falcons 209, Tempest Court 195). Its hall wears the Bombard Yard's store for now
+    (`dragon` forced off in pix/hall-gunpowder.js and halls/gunpowder.js); the air burst is the ground keg blast drawn
+    at the flier. A look of its own is still to come (a concept round).
   - Known: the musket ball's strike passes pierce false, so `mPierce`
     ("punches through armor") does nothing today; making it work lifts the
     Long Muskets family on plate (241 / 407 / 276 → 295 / 456 / 339).
