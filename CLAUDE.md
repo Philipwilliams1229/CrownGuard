@@ -3263,6 +3263,11 @@ Costs unchanged. The ballista's harpoon never pins a ram or a boss (see "Court W
 `--endure --works archers:4,ballista:4,guards:4,masons:4,wizards:4,militia:4`, seeds 1/2, swarm/burst summed over
 gw5, Crowstair, Wightwood, Skaldhold: 3491 -> 2962 castle damage (Crowstair 1483 -> 1011, the rest within
 noise); none stuck. Provisional, pending the owner's playtest.
+Then the same day (owner: "drop their effectiveness by like 25 percent ... large groups break my defenses and then
+die against the halberdiers while the wall picks them off"): the archers', ballista's and wizards' blows and the Gate
+Guard's blows, sweep and health x0.75 (archers 17/17/18/38, ballista 195/200/225/255, wizards 45/44/45/54, halberdiers
+165-240 health, 17-26 a blow, sweep 45 every 4 s). The Levy and the Masons kept the pass's numbers. Same sims: 2962 ->
+3430 (Crowstair 1011 -> 1465; back near the pre-pass 3491).
 
 ## Regen, Wren, shamans, the dock (2026-09-30, owner requests)
 

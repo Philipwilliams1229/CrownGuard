@@ -20,6 +20,10 @@ export const CASTLE_WORKS = {
   // every 6 s for 45 -> every 4 s for 60; Levy tier 3 two -> three swordsmen, tier 4 three -> four
   // knights (bands.js MILITIA_STANDS 6); Masons' barricades 128 -> 160 (tier 1), 408 -> 520 and
   // thorns 14 -> 18 (tier 4). Costs unchanged. Provisional, pending the owner's playtest.
+  // THEN, the same day (owner: "drop their effectiveness by like 25 percent ... large groups break my
+  // defenses and then die against the halberdiers while the wall picks them off"): every blow of the
+  // archers, ballista and wizards, and the Gate Guard's blows, sweep and health, x0.75. The Levy and
+  // the Masons were left as above.
   archers: {
     name: "Wall Archers", icon: "",
     blurb: "Bowmen on the walk above the gate. They shoot the foe nearest the gate, along the road.",
@@ -27,10 +31,10 @@ export const CASTLE_WORKS = {
     // final); `rate` is each man's, the wall looses every rate / count ms. Old saves move up one from
     // tier 2 so they keep what they bought (campaign.js loadCastle, WORKS_V).
     tiers: [
-      { cost: 5000, label: "Two bowmen", dmg: 22, rate: 900, range: 340, count: 2 },
-      { cost: 10000, label: "Three bowmen", dmg: 22, rate: 850, range: 360, count: 3 },
-      { cost: 15000, label: "Four bowmen, longbows", dmg: 24, rate: 800, range: 380, count: 4 },
-      { cost: 25000, label: "Heavy crossbows", dmg: 50, rate: 1100, range: 400, count: 4, pierce: true },
+      { cost: 5000, label: "Two bowmen", dmg: 17, rate: 900, range: 340, count: 2 },
+      { cost: 10000, label: "Three bowmen", dmg: 17, rate: 850, range: 360, count: 3 },
+      { cost: 15000, label: "Four bowmen, longbows", dmg: 18, rate: 800, range: 380, count: 4 },
+      { cost: 25000, label: "Heavy crossbows", dmg: 38, rate: 1100, range: 400, count: 4, pierce: true },
     ],
   },
   ballista: {
@@ -41,10 +45,10 @@ export const CASTLE_WORKS = {
     // where it stands (bosses and rams too, so the column behind waits); `breaker` knocks every blue
     // pip off and marks the foe (every blow `amp` harder for `ms`) before the bolt strikes (update.js)
     tiers: [
-      { cost: 5000, label: "One ballista", dmg: 260, rate: 4800, range: 420 },
-      { cost: 10000, label: "Twin ballistae", dmg: 270, rate: 4500, range: 450, twin: true },
-      { cost: 15000, label: "Shield-breakers: strip every shield, foe takes +25% for 5 s", dmg: 300, rate: 4350, range: 475, twin: true, breaker: { amp: 0.25, ms: 5000 } },
-      { cost: 25000, label: "Chain harpoons: each bolt also pins its foe 2 s (never a ram or a boss)", dmg: 340, rate: 4200, range: 500, twin: true, breaker: { amp: 0.25, ms: 5000 }, pin: 2000 },
+      { cost: 5000, label: "One ballista", dmg: 195, rate: 4800, range: 420 },
+      { cost: 10000, label: "Twin ballistae", dmg: 200, rate: 4500, range: 450, twin: true },
+      { cost: 15000, label: "Shield-breakers: strip every shield, foe takes +25% for 5 s", dmg: 225, rate: 4350, range: 475, twin: true, breaker: { amp: 0.25, ms: 5000 } },
+      { cost: 25000, label: "Chain harpoons: each bolt also pins its foe 2 s (never a ram or a boss)", dmg: 255, rate: 4200, range: 500, twin: true, breaker: { amp: 0.25, ms: 5000 }, pin: 2000 },
     ],
   },
   guards: {
@@ -61,10 +65,10 @@ export const CASTLE_WORKS = {
     // `dmg` (physical, riders x`mounted`), dazing it `stun` ms (Captain Hale's arc,
     // engine/heroes/hale.js halberdSweep).
     tiers: [
-      { cost: 5000, label: "Two halberdiers", count: 2, men: 220, dmg: 22, rate: 850, range: 48 },
-      { cost: 10000, label: "Three halberdiers", count: 3, men: 250, dmg: 26, rate: 830, range: 52 },
-      { cost: 15000, label: "Braced, in heavy plate (30% less harm)", count: 3, men: 290, dmg: 30, rate: 820, range: 52, armor: 0.3, brace: true },
-      { cost: 25000, label: "Halberd sweeps", count: 3, men: 320, dmg: 34, rate: 800, range: 52, armor: 0.3, brace: true, sweep: { every: 4000, r: 46, dmg: 60, stun: 800, mounted: 2 } },
+      { cost: 5000, label: "Two halberdiers", count: 2, men: 165, dmg: 17, rate: 850, range: 48 },
+      { cost: 10000, label: "Three halberdiers", count: 3, men: 190, dmg: 20, rate: 830, range: 52 },
+      { cost: 15000, label: "Braced, in heavy plate (30% less harm)", count: 3, men: 220, dmg: 23, rate: 820, range: 52, armor: 0.3, brace: true },
+      { cost: 25000, label: "Halberd sweeps", count: 3, men: 240, dmg: 26, rate: 800, range: 52, armor: 0.3, brace: true, sweep: { every: 4000, r: 46, dmg: 45, stun: 800, mounted: 2 } },
     ],
   },
   masons: {
@@ -100,10 +104,10 @@ export const CASTLE_WORKS = {
     // tier 4 (owner, 2026-11-18): `push` road steps the orb throws its first mark back (never a
     // boss, a ram or a swimmer; update.js), and more damage
     tiers: [
-      { cost: 5000, label: "A court wizard", count: 1, dmg: 60, rate: 1600, range: 270 },
-      { cost: 10000, label: "Two court wizards", count: 2, dmg: 58, rate: 1500, range: 280 },
-      { cost: 15000, label: "Arcane bounce: each orb bounces to two more", count: 2, dmg: 60, rate: 1400, range: 290, chain: 2, chainRange: 80 },
-      { cost: 25000, label: "Force orbs: each hit throws its foe 25 steps back", count: 2, dmg: 72, rate: 1400, range: 300, chain: 2, chainRange: 80, push: 25 },
+      { cost: 5000, label: "A court wizard", count: 1, dmg: 45, rate: 1600, range: 270 },
+      { cost: 10000, label: "Two court wizards", count: 2, dmg: 44, rate: 1500, range: 280 },
+      { cost: 15000, label: "Arcane bounce: each orb bounces to two more", count: 2, dmg: 45, rate: 1400, range: 290, chain: 2, chainRange: 80 },
+      { cost: 25000, label: "Force orbs: each hit throws its foe 25 steps back", count: 2, dmg: 54, rate: 1400, range: 300, chain: 2, chainRange: 80, push: 25 },
     ],
   },
   militia: {
