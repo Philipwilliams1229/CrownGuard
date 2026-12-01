@@ -14,6 +14,12 @@ import { inRiver } from "./terrain.js";
 // the gate, not a circle round it (owner, 2026-11-18: top tiers 400 / 500 / 300; was 200 / 260 /
 // 200 as a circle). engine/update.js `steps`; reach-lab.html&mode=road draws it on a board.
 export const CASTLE_WORKS = {
+  // BALANCE PASS 2026-11-30 (owner: "a balance pass on the castle upgrades", all suggestions taken):
+  // every tier a clear step, the biggest at 25,000. Archers 16/18/24/44 -> 22/22/24/50; ballista
+  // 220/240/260/280 -> 260/270/300/340; wizards 45/52 -> 60/58 (tiers 3-4 kept); Gate Guard sweep
+  // every 6 s for 45 -> every 4 s for 60; Levy tier 3 two -> three swordsmen, tier 4 three -> four
+  // knights (bands.js MILITIA_STANDS 6); Masons' barricades 128 -> 160 (tier 1), 408 -> 520 and
+  // thorns 14 -> 18 (tier 4). Costs unchanged. Provisional, pending the owner's playtest.
   archers: {
     name: "Wall Archers", icon: "",
     blurb: "Bowmen on the walk above the gate. They shoot the foe nearest the gate, along the road.",
@@ -21,10 +27,10 @@ export const CASTLE_WORKS = {
     // final); `rate` is each man's, the wall looses every rate / count ms. Old saves move up one from
     // tier 2 so they keep what they bought (campaign.js loadCastle, WORKS_V).
     tiers: [
-      { cost: 5000, label: "Two bowmen", dmg: 16, rate: 900, range: 340, count: 2 },
-      { cost: 10000, label: "Three bowmen", dmg: 18, rate: 850, range: 360, count: 3 },
+      { cost: 5000, label: "Two bowmen", dmg: 22, rate: 900, range: 340, count: 2 },
+      { cost: 10000, label: "Three bowmen", dmg: 22, rate: 850, range: 360, count: 3 },
       { cost: 15000, label: "Four bowmen, longbows", dmg: 24, rate: 800, range: 380, count: 4 },
-      { cost: 25000, label: "Heavy crossbows", dmg: 44, rate: 1100, range: 400, count: 4, pierce: true },
+      { cost: 25000, label: "Heavy crossbows", dmg: 50, rate: 1100, range: 400, count: 4, pierce: true },
     ],
   },
   ballista: {
@@ -35,10 +41,10 @@ export const CASTLE_WORKS = {
     // where it stands (bosses and rams too, so the column behind waits); `breaker` knocks every blue
     // pip off and marks the foe (every blow `amp` harder for `ms`) before the bolt strikes (update.js)
     tiers: [
-      { cost: 5000, label: "One ballista", dmg: 220, rate: 4800, range: 420 },
-      { cost: 10000, label: "Twin ballistae", dmg: 240, rate: 4500, range: 450, twin: true },
-      { cost: 15000, label: "Shield-breakers: strip every shield, foe takes +25% for 5 s", dmg: 260, rate: 4350, range: 475, twin: true, breaker: { amp: 0.25, ms: 5000 } },
-      { cost: 25000, label: "Chain harpoons: each bolt also pins its foe 2 s", dmg: 280, rate: 4200, range: 500, twin: true, breaker: { amp: 0.25, ms: 5000 }, pin: 2000 },
+      { cost: 5000, label: "One ballista", dmg: 260, rate: 4800, range: 420 },
+      { cost: 10000, label: "Twin ballistae", dmg: 270, rate: 4500, range: 450, twin: true },
+      { cost: 15000, label: "Shield-breakers: strip every shield, foe takes +25% for 5 s", dmg: 300, rate: 4350, range: 475, twin: true, breaker: { amp: 0.25, ms: 5000 } },
+      { cost: 25000, label: "Chain harpoons: each bolt also pins its foe 2 s (never a ram or a boss)", dmg: 340, rate: 4200, range: 500, twin: true, breaker: { amp: 0.25, ms: 5000 }, pin: 2000 },
     ],
   },
   guards: {
@@ -58,7 +64,7 @@ export const CASTLE_WORKS = {
       { cost: 5000, label: "Two halberdiers", count: 2, men: 220, dmg: 22, rate: 850, range: 48 },
       { cost: 10000, label: "Three halberdiers", count: 3, men: 250, dmg: 26, rate: 830, range: 52 },
       { cost: 15000, label: "Braced, in heavy plate (30% less harm)", count: 3, men: 290, dmg: 30, rate: 820, range: 52, armor: 0.3, brace: true },
-      { cost: 25000, label: "Halberd sweeps", count: 3, men: 320, dmg: 34, rate: 800, range: 52, armor: 0.3, brace: true, sweep: { every: 6000, r: 46, dmg: 45, stun: 800, mounted: 2 } },
+      { cost: 25000, label: "Halberd sweeps", count: 3, men: 320, dmg: 34, rate: 800, range: 52, armor: 0.3, brace: true, sweep: { every: 4000, r: 46, dmg: 60, stun: 800, mounted: 2 } },
     ],
   },
   masons: {
@@ -77,10 +83,10 @@ export const CASTLE_WORKS = {
     // flier is held on the road in the net and flails at it until its `hp` is gone, then flies on;
     // killed in it, the net goes with it (engine/update.js, castle works).
     tiers: [
-      { cost: 5000, label: "Wooden barricades, mend one life a wave", mend: 1, rows: 1, cooldown: 60000, spikeHp: 128, thorns: 4, mat: "wood" },
+      { cost: 5000, label: "Wooden barricades, mend one life a wave", mend: 1, rows: 1, cooldown: 60000, spikeHp: 160, thorns: 4, mat: "wood" },
       { cost: 10000, label: "Iron-shod barricades, a thicker gate (+5 castle life)", mend: 1, hp: 5, rows: 1, cooldown: 60000, spikeHp: 255, thorns: 8, mat: "iron" },
       { cost: 15000, label: "Steel barricades, two rows at once, the wall shored up (+5 more life)", mend: 1, hp: 10, rows: 2, cooldown: 60000, spikeHp: 408, thorns: 14, mat: "steel" },
-      { cost: 25000, label: "Mend two lives a wave, a net launcher snares fliers at the barricades", mend: 2, hp: 10, rows: 2, cooldown: 60000, spikeHp: 408, thorns: 14, mat: "steel", net: { every: 15000, hp: 240, zone: 30 } },
+      { cost: 25000, label: "Mend two lives a wave, a net launcher snares fliers at the barricades, the stakes reinforced", mend: 2, hp: 10, rows: 2, cooldown: 60000, spikeHp: 520, thorns: 18, mat: "steel", net: { every: 15000, hp: 240, zone: 30 } },
     ],
   },
   wizards: {
@@ -94,8 +100,8 @@ export const CASTLE_WORKS = {
     // tier 4 (owner, 2026-11-18): `push` road steps the orb throws its first mark back (never a
     // boss, a ram or a swimmer; update.js), and more damage
     tiers: [
-      { cost: 5000, label: "A court wizard", count: 1, dmg: 45, rate: 1600, range: 270 },
-      { cost: 10000, label: "Two court wizards", count: 2, dmg: 52, rate: 1500, range: 280 },
+      { cost: 5000, label: "A court wizard", count: 1, dmg: 60, rate: 1600, range: 270 },
+      { cost: 10000, label: "Two court wizards", count: 2, dmg: 58, rate: 1500, range: 280 },
       { cost: 15000, label: "Arcane bounce: each orb bounces to two more", count: 2, dmg: 60, rate: 1400, range: 290, chain: 2, chainRange: 80 },
       { cost: 25000, label: "Force orbs: each hit throws its foe 25 steps back", count: 2, dmg: 72, rate: 1400, range: 300, chain: 2, chainRange: 80, push: 25 },
     ],
@@ -115,10 +121,10 @@ export const CASTLE_WORKS = {
       // of the `count` loose arrows instead (`bow`: their health, blow, rate
       // and reach, physical), the rest hold the road with `men` / `dmg`;
       // `rig` is the swordsmen's kit, `bowRig` the archers'.
-      { cost: 15000, label: "Swords and shortbows", count: 4, bows: 2, men: 170, dmg: 19, rate: 650, range: 62, cooldown: 18000, noun: "yeomen", rig: "yeoman", bowRig: "bowman", bow: { men: 90, dmg: 11, rate: 900, range: 120 } },
+      { cost: 15000, label: "Swords and shortbows", count: 5, bows: 2, men: 170, dmg: 19, rate: 650, range: 62, cooldown: 18000, noun: "yeomen", rig: "yeoman", bowRig: "bowman", bow: { men: 90, dmg: 11, rate: 900, range: 120 } },
       // the knights are plainer than a Paladin Order's (280 health, 36 magic
       // a blow): steel, physical, and less of both
-      { cost: 25000, label: "The Crown's levy: three knights, two archers", count: 5, bows: 2, men: 210, dmg: 24, rate: 700, range: 64, cooldown: 16000, noun: "levymen", rig: "squire", bowRig: "bowman", bow: { men: 120, dmg: 14, rate: 850, range: 130 } },
+      { cost: 25000, label: "The Crown's levy: four knights, two archers", count: 6, bows: 2, men: 210, dmg: 24, rate: 700, range: 64, cooldown: 16000, noun: "levymen", rig: "squire", bowRig: "bowman", bow: { men: 120, dmg: 14, rate: 850, range: 130 } },
     ],
   },
 };

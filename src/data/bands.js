@@ -39,10 +39,12 @@ const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eig
 export const militiaBlurb = (st) =>
   `${WORDS[st.count] || st.count} ${st.noun}${st.bows ? ` (${WORDS[st.bows].toLowerCase()} with bows)` : ""} answer the horn wherever you point — free, they stand until the horn answers again ${Math.round(st.cooldown / 1000)} seconds on (finishing any fight first).`;
 // where each man stands round the call: the garrison's three, then wider
-// ranks for the Levy's four and five (update.js falls back to its own three)
+// ranks for the Levy's four, five and six (update.js falls back to its own three)
 export const MILITIA_STANDS = {
   4: [[-12, -6], [12, -6], [-12, 10], [12, 10]],
   5: [[0, -10], [-19, 0], [19, 0], [-9, 12], [9, 12]],
+  // six: the Levy's top tier, four knights in front (the four's square), its two archers post back
+  6: [[-12, -6], [12, -6], [-12, 10], [12, 10], [-9, 14], [9, 14]],
 };
 
 // Heroes start every map at level 1 and grow during the battle, up to

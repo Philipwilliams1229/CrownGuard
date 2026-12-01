@@ -3252,6 +3252,18 @@ map); in battle `refundAllWorks` (actions.js `lowerAllWorks`, step by step throu
 a thinner gate takes its lives back, never below 1). Free Play's castle is shared by every run, so
 works bought in one run refund into another run's purse.
 
+## The castle works balance pass (2026-11-30, owner request)
+
+"A balance pass on the castle upgrades": every tier a clear step, the biggest at 25,000 (the comment above
+`CASTLE_WORKS` has the old -> new table). Archers 16/18/24/44 -> 22/22/24/50 a shot; Ballista 220/240/260/280
+-> 260/270/300/340 a bolt; Court Wizards tiers 1-2 45/52 -> 60/58; Gate Guard sweep every 6 s for 45 -> every
+4 s for 60; the Levy tier 3 is 3 swordsmen + 2 bows (was 2 + 2), tier 4 4 knights + 2 bows (was 3 + 2;
+`MILITIA_STANDS[6]` in bands.js); Masons' barricades tier 1 128 -> 160, tier 4 408 -> 520 with thorns 14 -> 18.
+Costs unchanged. The ballista's harpoon never pins a ram or a boss (see "Court Wizards" above). Measured
+`--endure --works archers:4,ballista:4,guards:4,masons:4,wizards:4,militia:4`, seeds 1/2, swarm/burst summed over
+gw5, Crowstair, Wightwood, Skaldhold: 3491 -> 2962 castle damage (Crowstair 1483 -> 1011, the rest within
+noise); none stuck. Provisional, pending the owner's playtest.
+
 ## Regen, Wren, shamans, the dock (2026-09-30, owner requests)
 
 Provisional, pending the owner's playtest (sims barely move: the only
