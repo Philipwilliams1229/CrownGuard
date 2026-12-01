@@ -3268,6 +3268,8 @@ die against the halberdiers while the wall picks them off"): the archers', balli
 Guard's blows, sweep and health x0.75 (archers 17/17/18/38, ballista 195/200/225/255, wizards 45/44/45/54, halberdiers
 165-240 health, 17-26 a blow, sweep 45 every 4 s). The Levy and the Masons kept the pass's numbers. Same sims: 2962 ->
 3430 (Crowstair 1011 -> 1465; back near the pre-pass 3491).
+The Court Wizards' orb looks like the Wizard Spire's at levels 1-3 (owner, 2026-11-30): the plain purple orb at every
+tier and, where it first lands, the Spire's arcane blast and scorch (`WALL_BLAST` 30, update.js; look only, one foe struck).
 
 ## Regen, Wren, shamans, the dock (2026-09-30, owner requests)
 

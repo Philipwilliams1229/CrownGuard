@@ -1372,6 +1372,8 @@ const runGarrison = (g, t, st, slots, sdt, tms) => {
   runRangedBand(g, half(true), { ...st, hp: st.bowHp, dmg: st.bowDmg, rate: st.bowRate, range: st.bowRange, ranged: true }, slotsOf(true), sdt, tms);
 };
 
+// The size of a Court Wizard's burst where his orb lands (look only): the Wizard Spire's level-2 splash
+const WALL_BLAST = 30;
 // The Gate Ballista's chain harpoon (castle works tier 4): every third bolt carries it, but never
 // into a boss or a siege ram (owner, 2026-11-30): a harpoon due while the ballista shoots at one is
 // kept for its next bolt at a foe it can hold, so none is wasted on a target it would not pin.
@@ -2556,7 +2558,11 @@ export function updateGame(g, dt) {
           g.projectiles.push({
             id: nextId(), x: sx, y: sy, targetId: best.id, tx: best.x, ty: best.y, speed: 300, delay: 0,
             dmg: wiz.dmg, dtype: "magic", pierce: false, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0,
-            kind: "orb", src: null, big: !!wiz.chain, chain: wiz.chain || 0, chainRange: wiz.chainRange || 0, push: wiz.push || 0,
+            kind: "orb", src: null, chain: wiz.chain || 0, chainRange: wiz.chainRange || 0, push: wiz.push || 0,
+            // the Wizard Spire's orb and burst at levels 1-3 (owner, 2026-11-30): its plain purple orb (no `big`)
+            // and, where it lands, the Spire's arcane blast and scorch at its level-2 size. LOOK ONLY: the blow
+            // is still on the one foe (splash stays 0)
+            wallBlast: WALL_BLAST,
           });
           sfx.play("zap");
         }
@@ -3514,6 +3520,13 @@ export function updateGame(g, dt) {
           // a Court Wizard's bounced orb bursts where it lands: the arcane blast's look (only its
           // look: the blow is still on the one foe)
           if (p.hop) { g.effects.push({ type: "arcane", x: p.tx, y: p.ty, ttl: 320, r: 22 }); sfx.play("arcane"); }
+          // a Court Wizard's orb bursts where it first lands as a Wizard Spire's does (the arcane blast and its
+          // scorch, sized as the Spire's level 2); only its look: the blow is on its mark alone
+          if (p.wallBlast) {
+            g.effects.push({ type: "arcane", x: p.tx, y: p.ty, ttl: 320, r: p.wallBlast });
+            g.effects.push({ type: "scorch", x: p.tx, y: p.ty, ttl: 2600, life: 2600, r: Math.max(12, p.wallBlast * 0.62), frost: false, seed: Math.random() * 6 });
+            sfx.play("arcane");
+          }
           // Briar Rangers: each hit stacks poison dps (capped), refreshing duration
           if (p.poison && !target.dead) {
             const cur = target.poisonUntil > tms ? target.poisonDps : 0;
