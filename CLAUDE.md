@@ -3713,6 +3713,10 @@ the pause menu's Settings button. A new tab is one entry in its `TABS`
     Muskets 299 / 236 -> 255 / 171, Grand Battery 483 / 379 -> 393 / 281, Dragon's Breath 422 / 318 -> 377 / 257,
     Sharpshooters 364 / 420 -> 307 / 320, Grapeshot 375 / 257 -> 293 / 185. Still above the other finals (~150-270
     / 65-230): the charge's own blow and the burns were not cut.
+    Then the finals were trimmed to the top of the others (same day, owner: "Trim Powder first"): Grand Battery
+    charge 100, 18 shards of 24, burn 6; Dragon's Breath 11 shards of 26, burns 5 / musket 6; Sharpshooters charge 130,
+    8 shards, musket 180; Grapeshot 10 shards, balls 105. Bench crowd / armor: 277 / 199, 275 / 198, 265 / 228, 269 /
+    170. Weak: a final is now only ~5-10% above its path (254 / 255) for 1020 more.
   - Known: the musket ball's strike passes pierce false, so `mPierce`
     ("punches through armor") does nothing today; making it work lifts the
     Long Muskets family on plate (241 / 407 / 276 → 295 / 456 / 339).
