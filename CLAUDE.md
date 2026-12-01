@@ -3227,7 +3227,9 @@ the owner's playtest; costs, the Levy's too: 5k / 10k / 15k / 25k):
   chain (single-pixel links) shoots from it to a small stake in the road 32 steps behind the foe in
   140 ms, holds taut while the foe walks in place at half pace, straining (enemies.js `strain`), then
   SNAPS (a flash at the break, the stake's half drops, the bolt's half whips back, links fly) (`src/render/chains.js` `drawPinnedChains`, over the crowd).
-  **Bosses are never pinned** (owner: "the dragon was just completely nullified").
+  **Bosses are never pinned** (owner: "the dragon was just completely nullified"). Nor siege rams (owner, 2026-11-30: "I dont want the ballistae chain to hold back the seige ram or any of
+  the bosses"; update.js `pinnable`): a harpoon due while the ballista shoots a ram or boss waits for its next bolt at a foe
+  it can hold (`harpoon`), so none is wasted.
 - **The hero, Masons and militia are back in the tray's foot** (owner, 2026-11-24, option A of three).
   From 11-18 they stood on the board's bottom right beside the castle band; on a phone that row covered the
   road's end and the gate on the 13 campaign maps whose road ends low (Barrowfields, Grave Road, Cairnfields,

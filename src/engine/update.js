@@ -1372,6 +1372,18 @@ const runGarrison = (g, t, st, slots, sdt, tms) => {
   runRangedBand(g, half(true), { ...st, hp: st.bowHp, dmg: st.bowDmg, rate: st.bowRate, range: st.bowRange, ranged: true }, slotsOf(true), sdt, tms);
 };
 
+// The Gate Ballista's chain harpoon (castle works tier 4): every third bolt carries it, but never
+// into a boss or a siege ram (owner, 2026-11-30): a harpoon due while the ballista shoots at one is
+// kept for its next bolt at a foe it can hold, so none is wasted on a target it would not pin.
+const pinnable = (e) => !e.boss && !e.roadBlock && !e.crush;
+const harpoon = (cd, bal, target) => {
+  if (!bal.pin) return 0;
+  cd.balShots = (cd.balShots || 0) + 1;
+  if (cd.balShots < 3 || !pinnable(target)) return 0;
+  cd.balShots = 0;
+  return bal.pin;
+};
+
 export function updateGame(g, dt) {
   // time keeps its pace while a menu is open (the old tactical half-speed is gone)
   const speed = g.speed * BASE_SPEED;
@@ -2459,7 +2471,7 @@ export function updateGame(g, dt) {
             const bk = bal.twin ? cd.shot : 0, ar2 = cd._ar || (cd._ar = {});
             if (ar2["b" + bk] == null) ar2["b" + bk] = Math.atan2(lay2 - by, lax - bx) * 180 / Math.PI;
             (cd.balAim || (cd.balAim = []))[bk] = ar2["b" + bk] * Math.PI / 180;
-            g.projectiles.push({ id: nextId(), x: bx, y: by, straight: true, targetId: best.id, tx: lax, ty: lay2, speed: 560, delay: 0, dmg: bal.dmg, dtype: "phys", pierce: true, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0, kind: "arrow", src: null, big: true, pin: bal.pin && (cd.balShots = (cd.balShots || 0) + 1) % 3 === 0 ? bal.pin : 0, breaker: bal.breaker || null, ox: bx, oy: by });   // (the harpoon: every third bolt, owner)
+            g.projectiles.push({ id: nextId(), x: bx, y: by, straight: true, targetId: best.id, tx: lax, ty: lay2, speed: 560, delay: 0, dmg: bal.dmg, dtype: "phys", pierce: true, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0, kind: "arrow", src: null, big: true, pin: harpoon(cd, bal, best), breaker: bal.breaker || null, ox: bx, oy: by });   // (the harpoon: every third bolt, owner)
             sfx.play("bolt");
           }
         }
@@ -3479,9 +3491,11 @@ export function updateGame(g, dt) {
             }
             dealDamage(g, target, p.dmg, p.dtype, p.pierce, false, p.src);
             // its chain harpoon pins the foe where it stands, staked to the ground behind it (never a
-            // boss, owner 2026-11-18: "the dragon was just completely nullified"); render/chains.js
+            // boss, owner 2026-11-18: "the dragon was just completely nullified"; never a siege ram,
+            // owner 2026-11-30: "I dont want the ballistae chain to hold back the seige ram or any of
+            // the bosses"; `pinnable` below); render/chains.js
             // draws the stuck bolt and a light chain from it to e.pinAnchor while it holds
-            if (p.pin && !target.dead && !target.boss) {
+            if (p.pin && !target.dead && pinnable(target)) {
               target.pinUntil = Math.max(target.pinUntil || 0, tms + p.pin);
               const [ax, ay] = lanePos(Math.max(0, target.dist - 32), target.lane || 0);
               target.pinAnchor = [ax, ay + (target.flying ? 10 : 2)];
