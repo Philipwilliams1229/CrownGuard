@@ -249,8 +249,9 @@ is bigger (hall-catapult.js `armInto`). `--endure` seed 1, better doctrine, old 
 earth now, not near-black, and fades in over the first 40% of the rise.
 **The Trebuchet line reloads twice as slowly** (owner, 2026-11-30: "Theres like no tradeoff for his huge range"):
 Trebuchet / Earthshaker / Comet Sling `rate` 4200 / 4400 / 4200 -> 8400 / 8800 / 8400 ms, blind circle `minRange`
-75 -> 110 (catapult levels 1-3 keep 52). Bench (x3 hp, seeds 2) crowd / armor: Trebuchet now 68 / 27 (not benched before; below
-its own level 3, 101 / 34), Earthshaker 194 / 87 -> 105 / 47, Comet Sling 244 / 117 -> 120 / 58. Provisional.
+75 -> 110 (catapult levels 1-3 keep 52). Bench (x3 hp, seeds 2) crowd / armor: Trebuchet 68 / 27 (not benched before; below
+its own level 3, 101 / 34), so (owner: "bring it up to 90, but ... a bit weaker") its stone 200 -> 260 and blast 66 -> 73:
+93 / 39, Earthshaker 194 / 87 -> 105 / 47, Comet Sling 244 / 117 -> 120 / 58. Provisional.
 **Scale pass, same day** (owner: "Heroes should be bigger than the normal soldiers. Grand
 champion should be the same size as the heroes", and "Redraw them taller", not a blown-up sprite):
 every hero is 55-56 art px tall (was 40-51), the Champion 68 -> 55, a garrison knight stays 44.

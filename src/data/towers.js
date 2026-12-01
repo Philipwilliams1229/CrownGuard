@@ -96,9 +96,11 @@ export const TOWERS = {
     // TREBUCHET LINE 2026-11-30 (owner: "much longer reload, like half. Theres like no tradeoff for his
     // huge range. lets widen his dead zone too"): every reload x2 (4200/4400/4200 -> 8400/8800/8400 ms)
     // and the blind circle 75 -> 110 on the Trebuchet, Earthshaker and Comet Sling.
+    // Then the Trebuchet's own stone 200 -> 260 and its blast 66 -> 73 (owner: "bring it up to 90, but ... a
+    // bit weaker" than level 3): bench x3 crowd 68 -> 93 (level 3: 101).
     branches: {
       a: {
-        name: "Trebuchet", cost: 440, stats: { dmg: 200, rate: 8400, range: 255, minRange: 110, splash: 66 }, desc: "One colossal counterweighted arm: boulders across half the field — but its blind circle grows.",
+        name: "Trebuchet", cost: 440, stats: { dmg: 260, rate: 8400, range: 255, minRange: 110, splash: 73 }, desc: "One colossal counterweighted arm: boulders across half the field — but its blind circle grows.",
         rank4: {
           a: { name: "Earthshaker", cost: 1020, stats: { dmg: 260, rate: 8800, range: 262, minRange: 110, splash: 79, slow: 0.3, slowDur: 1600 }, desc: "Boulders that crack the very road — survivors stagger through the rubble, slowed." },
           b: { name: "Comet Sling", cost: 1020, stats: { dmg: 230, rate: 8400, range: 315, minRange: 110, splash: 60, burn: 9, burnDur: 2400, targeting: "strongest", hitsAir: true }, desc: "Burning stones flung at the MIGHTIEST foe anywhere — even fliers, the only catapult that can." },
