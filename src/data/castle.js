@@ -24,6 +24,8 @@ export const CASTLE_WORKS = {
   // defenses and then die against the halberdiers while the wall picks them off"): every blow of the
   // archers, ballista and wizards, and the Gate Guard's blows, sweep and health, x0.75. The Levy and
   // the Masons were left as above.
+  // THEN (owner, 2026-12-03): the ballistae reload twice as slowly (rate x2), the archers' and the
+  // wizards' blows x0.75 again (archers 17/17/18/38 -> 13/13/14/29, wizards 45/44/45/54 -> 34/33/34/41).
   archers: {
     name: "Wall Archers", icon: "",
     blurb: "Bowmen on the walk above the gate. They shoot the foe nearest the gate, along the road.",
@@ -31,10 +33,10 @@ export const CASTLE_WORKS = {
     // final); `rate` is each man's, the wall looses every rate / count ms. Old saves move up one from
     // tier 2 so they keep what they bought (campaign.js loadCastle, WORKS_V).
     tiers: [
-      { cost: 5000, label: "Two bowmen", dmg: 17, rate: 900, range: 340, count: 2 },
-      { cost: 10000, label: "Three bowmen", dmg: 17, rate: 850, range: 360, count: 3 },
-      { cost: 15000, label: "Four bowmen, longbows", dmg: 18, rate: 800, range: 380, count: 4 },
-      { cost: 25000, label: "Heavy crossbows", dmg: 38, rate: 1100, range: 400, count: 4, pierce: true },
+      { cost: 5000, label: "Two bowmen", dmg: 13, rate: 900, range: 340, count: 2 },
+      { cost: 10000, label: "Three bowmen", dmg: 13, rate: 850, range: 360, count: 3 },
+      { cost: 15000, label: "Four bowmen, longbows", dmg: 14, rate: 800, range: 380, count: 4 },
+      { cost: 25000, label: "Heavy crossbows", dmg: 29, rate: 1100, range: 400, count: 4, pierce: true },
     ],
   },
   ballista: {
@@ -45,10 +47,10 @@ export const CASTLE_WORKS = {
     // where it stands (bosses and rams too, so the column behind waits); `breaker` knocks every blue
     // pip off and marks the foe (every blow `amp` harder for `ms`) before the bolt strikes (update.js)
     tiers: [
-      { cost: 5000, label: "One ballista", dmg: 195, rate: 4800, range: 420 },
-      { cost: 10000, label: "Twin ballistae", dmg: 200, rate: 4500, range: 450, twin: true },
-      { cost: 15000, label: "Shield-breakers: strip every shield, foe takes +25% for 5 s", dmg: 225, rate: 4350, range: 475, twin: true, breaker: { amp: 0.25, ms: 5000 } },
-      { cost: 25000, label: "Chain harpoons: each bolt also pins its foe 2 s (never a ram or a boss)", dmg: 255, rate: 4200, range: 500, twin: true, breaker: { amp: 0.25, ms: 5000 }, pin: 2000 },
+      { cost: 5000, label: "One ballista", dmg: 195, rate: 9600, range: 420 },
+      { cost: 10000, label: "Twin ballistae", dmg: 200, rate: 9000, range: 450, twin: true },
+      { cost: 15000, label: "Shield-breakers: strip every shield, foe takes +25% for 5 s", dmg: 225, rate: 8700, range: 475, twin: true, breaker: { amp: 0.25, ms: 5000 } },
+      { cost: 25000, label: "Chain harpoons: each bolt also pins its foe 2 s (never a ram or a boss)", dmg: 255, rate: 8400, range: 500, twin: true, breaker: { amp: 0.25, ms: 5000 }, pin: 2000 },
     ],
   },
   guards: {
@@ -104,10 +106,10 @@ export const CASTLE_WORKS = {
     // tier 4 (owner, 2026-11-18): `push` road steps the orb throws its first mark back (never a
     // boss, a ram or a swimmer; update.js), and more damage
     tiers: [
-      { cost: 5000, label: "A court wizard", count: 1, dmg: 45, rate: 1600, range: 270 },
-      { cost: 10000, label: "Two court wizards", count: 2, dmg: 44, rate: 1500, range: 280 },
-      { cost: 15000, label: "Arcane bounce: each orb bounces to two more", count: 2, dmg: 45, rate: 1400, range: 290, chain: 2, chainRange: 80 },
-      { cost: 25000, label: "Force orbs: each hit throws its foe 25 steps back", count: 2, dmg: 54, rate: 1400, range: 300, chain: 2, chainRange: 80, push: 25 },
+      { cost: 5000, label: "A court wizard", count: 1, dmg: 34, rate: 1600, range: 270 },
+      { cost: 10000, label: "Two court wizards", count: 2, dmg: 33, rate: 1500, range: 280 },
+      { cost: 15000, label: "Arcane bounce: each orb bounces to two more", count: 2, dmg: 34, rate: 1400, range: 290, chain: 2, chainRange: 80 },
+      { cost: 25000, label: "Force orbs: each hit throws its foe 25 steps back", count: 2, dmg: 41, rate: 1400, range: 300, chain: 2, chainRange: 80, push: 25 },
     ],
   },
   militia: {

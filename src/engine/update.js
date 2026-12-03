@@ -496,7 +496,7 @@ const burstCharge = (g, p, target, tms) => {
   sfx.play("boom");
   // an air burst is the Flak Crew's star shell (render/flakburst.js), drawn at the flier's body (a flier
   // hovers ~7 over its point, its body ~3 above that); a ground burst is the charge's blast and its scorch
-  if (p.air) g.effects.push({ type: "flakburst", x: p.tx, y: p.ty - 10, ttl: 640, life: 640 });
+  if (p.air) g.effects.push({ type: "flakburst", x: p.tx, y: p.ty - 10, r: p.fragReach, ttl: 640, life: 640 });
   else {
     g.effects.push({ type: "keg", x: p.tx, y: p.ty, ttl: 320, r: 14 });
     g.effects.push({ type: "scorch", x: p.tx, y: p.ty, ttl: 2000, life: 2000, r: 9, seed: Math.random() * 6 });
@@ -2676,7 +2676,8 @@ export function updateGame(g, dt) {
         const spotted = st.spot && t.spotId != null && tms < t.spotUntil
           ? g.enemies.find((e) => e.id === t.spotId && !e.dead && !e.flying && Math.hypot(e.x - t.x, e.y - t.y) <= st.mRange) : null;
         // the Flak Crew (`flak`) fuses its charges to burst in the AIR: a flier in reach comes first
-        // ("Most" there = where the most fliers are within the shard reach), the ground only when none fly
+        // ("Most" there = where the most fliers are within the shard reach). Since 2026-12-03 (owner) he is a
+        // mortar man on the ground and throws ONLY at fliers: with none in reach he waits
         let air = false;
         if (!spotted && st.flak) {
           const fr = st.fragReach || 40, mode = powderCrew(t)[0].aim || t.aim || "most";
@@ -2693,7 +2694,7 @@ export function updateGame(g, dt) {
           }
         }
         if (spotted) near = spotted;
-        else if (!near) {
+        else if (!near && !st.flak) {
           // he throws by his own order (`powderCrew`, owner 2026-11-09): "Most"
           // (his first and usual: where the crowd is thickest, judged by how
           // many stand in reach of the shrapnel), First, Last, Strong or Weak

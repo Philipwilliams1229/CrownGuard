@@ -96,6 +96,9 @@ export const muzzleFrom = (t) => {
 // him; folk-gunners.js bomberFrame "whip").
 export const shellFrom = (t) => {
   const lvl = t.branch ? 3 : t.level;
+  // the Flak Crew's shell leaves the sky mortar's mouth (halls/gunpowder.js mouthOf: the mortar 8 back from the
+  // hall's middle on the ground, its mouth 1.85 toward the road from there and 14.85 up)
+  if (t.branch === "a" && t.rank4 === "b") return [t.x - powderHome(t) * 6.15, t.y - 3.35];
   return [t.x - powderHome(t) * 5.5 + bomberFacing(t) * 7, t.y - 34 - lvl];
 };
 

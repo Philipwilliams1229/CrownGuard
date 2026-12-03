@@ -3273,6 +3273,9 @@ die against the halberdiers while the wall picks them off"): the archers', balli
 Guard's blows, sweep and health x0.75 (archers 17/17/18/38, ballista 195/200/225/255, wizards 45/44/45/54, halberdiers
 165-240 health, 17-26 a blow, sweep 45 every 4 s). The Levy and the Masons kept the pass's numbers. Same sims: 2962 ->
 3430 (Crowstair 1011 -> 1465; back near the pre-pass 3491).
+Then (owner, 2026-12-03): the Gate Ballista reloads twice as slowly (`rate` 9600 / 9000 / 8700 / 8400 ms a ballista),
+and the archers' and wizards' blows x0.75 again (archers 13/13/14/29, wizards 34/33/34/41). Not simmed beyond a check
+that ir1 runs (swarm / burst 21 / 11 with all three at tier 4).
 The Court Wizards' orb looks like the Wizard Spire's at levels 1-3 (owner, 2026-11-30): the plain purple orb at every
 tier and, where it first lands, the Spire's arcane blast and scorch (`WALL_BLAST` 30, update.js; look only, one foe struck).
 
@@ -3725,6 +3728,13 @@ the pause menu's Settings button. A new tab is one entry in its `TABS`
     (Grand Battery air 42, Storm Falcons 209, Tempest Court 195). Its hall wears the Bombard Yard's store for now
     (`dragon` forced off in pix/hall-gunpowder.js and halls/gunpowder.js); the air burst is the ground keg blast drawn
     at the flier.
+    (owner, 2026-12-03) **Fliers only**: the bombardier never throws at the ground now (update.js, the ground branch
+    skips `st.flak`); with nothing flying in reach he waits. He stands on the GROUND behind the sky mortar's breech
+    (halls/gunpowder.js `FLAK_MAN`, drawn after the hall's front, facing the road) and heaves each shell into it; the
+    shell leaves the mortar's mouth (muzzles.js `shellFrom`). The star shell is bigger (flakburst.js): its 40 stars fly
+    out to the shards' own reach (`r` = `fragReach` on the effect, 0.8 as tall, baked per reach), 3-px heads, 2-3 px
+    trails, a bigger flash and bloom, glitter through the reach. `flak-lab.html?tag=&r=` shows the hall through a
+    throw (both facings) and the burst's 16 frames inside a ring of its reach.
     **Its look, IN THE GAME** (concept round 1, 2026-11-30, brief `art/briefs/flak-crew.md`, private Artifact "Crownguard
     Flak Crew Concepts", slug fcaba651-78e7-42c5-9d1f-39ead80e4f4a). The owner picked burst **B fixed** without its shards
     ("we can actually do without the shrapnel grey pieces, just the spark effect is really nice") and tower **A fixed**.

@@ -53,6 +53,9 @@ const spec = (t) => {
 const mouthOf = (mx, gy, f, s) => (s && s.flak ? [mx + f * 1.85, gy - 14.85] : [mx + f * 1.6, gy - 10]);
 
 
+// where the Flak Crew's bombardier stands: behind the sky mortar's breech, on the ground (board units back from the
+// hall's middle, and down from it to his crew anchor)
+const FLAK_MAN = [20, 10];
 const mortarSpots = (s, x, y, f) => s.r4 === "aa" ? [[x - f * 8.5, y + 10], [x + f * 3, y + 12.5]] : s.bomb ? [[x - f * 8, y + 11.5]] : [];
 
 
@@ -84,16 +87,20 @@ export const drawGunpowder = (ctx, t, time) => {
   // sputtering, then the throw (bomberFrame: wind-up, whip, release, follow-
   // through, a fresh charge); the fuse's glow rides on the charge in his hand
   const st = getStats(t), clock = time + t.id * 0.93;
-  const bx = x - f * 5.5, by = dY - 2.5;
-  if (!t.noFolk) {
+  // (the Flak Crew's bombardier is down on the ground behind his sky mortar, facing it and the road, and heaves
+  // each shell into its mouth: owner, 2026-12-03; drawn after the hall's front, which he stands before.
+  // engine/muzzles.js shellFrom starts the shell at the mortar's mouth to match)
+  const ground = s.flak;
+  const bx = ground ? x - f * FLAK_MAN[0] : x - f * 5.5, by = ground ? y + FLAK_MAN[1] : dY - 2.5;
+  const drawBomber = () => {
     // the bombardier (pix/fig-bomber.js): between waves he stands with the charge at his
     // chest; in a fight his throw runs off the same clock (t.cd; a lab's bare t.anim stands
     // in for it), cocked and waiting while there is no one to throw at. The fuse's live
     // glow rides on his "fuse" mark (there only while a lit charge is in his hand).
     const until = t.cd > 0 ? t.cd : anim > 0 ? st.rate - ((1 - anim) / 4) * 1000 : 0;
     const clip = t._idle ? "idle" : "throw";
-    const rec = drawCrewPix(ctx, BOMBER, bx, by, fb, clip, t._idle ? loopFrame(BOMBER, "idle", clock, t.id) : shotFrame(BOMBER, "throw", until, st.rate));
-    const fz = markOf(rec, "fuse", fb);
+    const rec = drawCrewPix(ctx, BOMBER, bx, by, ground ? f : fb, clip, t._idle ? loopFrame(BOMBER, "idle", clock, t.id) : shotFrame(BOMBER, "throw", until, st.rate));
+    const fz = markOf(rec, "fuse", ground ? f : fb);
     if (fz) {
       const fuse = s.dragon ? "#f08a3a" : "#ffe08a";
       const fx = bx + fz[0], fy = by + fz[1];
@@ -101,7 +108,8 @@ export const drawGunpowder = (ctx, t, time) => {
       glow(ctx, fx, fy, fl ? 2.6 : 1.8, fuse, 0.85);
       ctx.fillStyle = fl ? "#fff3d2" : fuse; ctx.fillRect(fx - 0.5, fy - 0.5, 1, 1);
     }
-  }
+  };
+  if (!t.noFolk && !ground) drawBomber();
   // ---- the musketeer, near side: the shot drives the gun, his shoulder and
   // head back and the barrel up (kick, recoil), then he loads (port, the rod)
   // and comes back to the aim; flash at the muzzle wherever it is, smoke
@@ -142,6 +150,7 @@ export const drawGunpowder = (ctx, t, time) => {
     }
   }
   if (H) drawHallFront(ctx, H, x, y, time, { id: t.id, dir: f });
+  if (!t.noFolk && ground) drawBomber();
   // the mortars bark with the throw: a flash and a ball of smoke at each mouth
   if (s.bomb && anim > 0.4) mortarSpots(s, x, y, f).forEach(([ox, gy], i) => {
     const [ux, uy] = mouthOf(ox, gy, f, s), k = (anim - 0.4) / 0.6, p = 1 - k;

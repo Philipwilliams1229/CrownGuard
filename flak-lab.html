@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>flak lab</title></head>
+<body style="background:#222"><div id="status"></div>
+<!-- The Flak Crew: its hall through a throw (both facings, top) and its air burst frame by frame at the shards'
+     reach, a ring marking that reach (bottom). ?tag= names the shot (.shots/flak_<tag>.png). -->
+<script type="module">
+  import { selectRealm } from "/src/data/maps.js";
+  import * as T from "/src/render/towers.js";
+  import { groundLayer } from "/src/render/world.js";
+  import { drawFlakBurst } from "/src/render/flakburst.js";
+  const q = new URLSearchParams(location.search), TAG = q.get("tag") || "x", REACH = Number(q.get("r")) || 60;
+  selectRealm("greenwood");
+  const R = 2, CW = 110, CH = 120, NT = 6;
+  const BW = 160, BH = 150, NB = 8;
+  const cv = document.createElement("canvas");
+  cv.width = Math.max(CW * NT * 2, BW * NB) * R; cv.height = (CH + BH * 2) * R;
+  const ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
+  const ground = groundLayer();
+  const rate = 2000;
+  for (let side = 0; side < 2; side++) for (let i = 0; i < NT; i++) {
+    const col = side * NT + i;
+    ctx.save(); ctx.setTransform(R, 0, 0, R, col * CW * R, 0);
+    ctx.drawImage(ground, 240, 400, CW * 2, CH * 2, 0, 0, CW, CH);
+    const until = rate - (i / (NT - 1)) * 1400;
+    const t = { id: 3, kind: "gunpowder", x: CW / 2, y: CH * 0.62, level: 3, branch: "a", rank4: "b", face0: side ? -1 : 1,
+      cd: until, aim: "first", lastAim: 0, bAim: side ? Math.PI : 0, anim: i === 0 ? 1 : 0, mAnim: 0, units: [], charges: 3, liveTime: 1 };
+    try { T.drawGunpowder(ctx, t, 3.2); } catch (e) { console.error(e); }
+    ctx.restore();
+  }
+  for (let i = 0; i < NB * 2; i++) {
+    const r0 = Math.floor(i / NB), c0 = i % NB;
+    ctx.save(); ctx.setTransform(R, 0, 0, R, c0 * BW * R, (CH + r0 * BH) * R);
+    ctx.drawImage(ground, 240, 400, BW * 2, BH * 2, 0, 0, BW, BH);
+    ctx.strokeStyle = "rgba(255,80,80,0.6)"; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.ellipse(BW / 2, BH * 0.45, REACH, REACH * 0.8, 0, 0, Math.PI * 2); ctx.stroke();
+    drawFlakBurst(ctx, { x: BW / 2, y: BH * 0.45, r: REACH, life: 640, ttl: 640 - i * 40 - 1 });
+    ctx.restore();
+  }
+  fetch("/__shot?name=flak_" + TAG, { method: "POST", body: cv.toDataURL("image/png").slice(22) })
+    .then(() => { document.title = "DONE"; });
+  document.body.appendChild(cv);
+</script></body></html>

@@ -87,7 +87,7 @@ const TRAITS = [
   ["burnSpread", "fire leaps between foes"],
   ["breath", "a flamethrower — its damage is PER SECOND to everything in the cone"],
   ["frag", "bursts into shrapnel"],
-  ["frags", (s) => (s.flak ? "fused to burst in the air: charges and shards strike fliers first, the ground when none fly; the musket shoots fliers first" : "bombs hit the ground only; the musket hits fliers")],   // (the Powder Works)
+  ["frags", (s) => (s.flak ? "a sky mortar fused to burst in the air: its shells and shards strike fliers only; the musket shoots fliers first" : "bombs hit the ground only; the musket hits fliers")],   // (the Powder Works)
   ["spikePierce", "spikes skewer through"],
   ["rider", "mounted — very fast"],
   ["giant", "one colossal champion"],
