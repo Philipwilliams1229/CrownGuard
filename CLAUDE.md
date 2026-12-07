@@ -1399,6 +1399,12 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
 - **Hidden mechanics** (2026-11-20): secrets the game never shows or explains. First idea: two
   Powder Keg Runs facing each other whose kegs MEET mid-roll go up together in one much bigger
   blast. The owner would like more like it over time; put ideas to the owner before building any.
+  Added 2026-11-30 (owner): **flames go out faster in rain**, and **mages' lightning jumps to more
+  foes** (in rain). Both already exist in the Iron Marches' STORM, but they are not hidden: the level
+  card's brief and the battle's (i) list them (weather.js `burnOut` 1.5 and `fire` x0.5; `charged`,
+  a Stormcaller's arc +1 from k 0.5). Open questions for the owner: drop them from the briefs so
+  they become secrets, and/or carry them past the storm (any wet ground: a foe standing in a puddle,
+  a flood or a river, other chapters' rain).
 - **The dragon's second life** (2026-11-29): a second health bar. When the first runs out the dragon is
   knocked out of the sky, folds its wings in and keeps coming ON FOOT: walking the road, spraying fire,
   biting the soldiers on the ground (so knights can block it then, unlike in the air). Needs a grounded
