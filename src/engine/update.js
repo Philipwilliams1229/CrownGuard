@@ -2061,7 +2061,7 @@ export function updateGame(g, dt) {
           g.effects.push({ type: "healwave", x: e.x, y: e.y, ttl: 550, r: e.healRange || 64 });
           sfx.play("chant");
           for (const e2 of g.enemies) {
-            if (e2.dead || e2.hp >= e2.maxHp || e2.noHealUntil > tms) continue;
+            if (e2.dead || e2.hp >= e2.maxHp || e2.noHealUntil > tms || ENEMIES[e2.type]?.noHeal) continue;   // a siege ram is never mended (owner, 2026-12-06)
             if (e.healPct && (e2.healPct || Math.hypot(e2.x - e.x, e2.y - e.y) > e.healRange)) continue;   // never a fellow healer (two chaplains held apart once out-mended a paladin for ever)
             const amt = e.healPct ? Math.min(e.healPct * e2.maxHp, e.healCap || Infinity) : e.healAmt;
             e2.hp = Math.min(e2.maxHp, e2.hp + amt);

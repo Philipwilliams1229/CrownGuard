@@ -2037,6 +2037,7 @@ ir5 --endure --check-wall` seed 1, better doctrine: 858 -> 750 and 1478 ->
 Then (owner, same day) health back up 1500 -> 2000 (speed stays 38): the
 same check, seed 1, better doctrine: Crowstair 750 -> 754, the Citadel Gate
 1569 -> 1926; 0 passes of a live ram.
+**No healer mends the Siege Ram** (owner, 2026-12-06): `noHeal: true` on its entry (enemies.js); the Goblin Shaman / Battle Chaplain heal loop in update.js skips any foe with it. Crowstair `--endure` seed default ran clean (1850 / 1753, held).
 Its **crush no longer kills outright** (owner, same day): `crushDmg` 175
 (enemies.js) tramples the man who steps in front of it (runMelee in
 update.js; no `crushDmg` = the old kill), releases him, throws him 14 off

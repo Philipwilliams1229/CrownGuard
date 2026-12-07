@@ -184,9 +184,10 @@ export const ENEMIES = {
     faction: "iron", hp: 2000, speed: 38, bounty: 60, armor: 0.75, mres: -0.5, trapBane: 1.5, size: 34,
     name: "Siege Ram", atk: 32, atkRate: 1200, castleDmg: 5, immSlow: true, immStun: true, crush: true, crushDmg: 500, heroCrush: 0.4,
     roadBlock: 50,
+    noHeal: true,   // 2026-12-06 (owner): no Goblin Shaman or Battle Chaplain mends it (update.js heal loop)
     // it never marches bare: [type, base count, more per war-wave, gap ms]
     escort: [["levy", 5, 0.6, 420], ["crossbow", 3, 0.35, 760]],
-    note: "A shed of oak and iron wide as the whole road: nothing marches past it, and the army walks in its lee, knights and crossbows piling up behind. Nothing slows it, nothing stuns it, arrows and blades barely dent it, and any knight who steps in front of it is trampled flat and thrown aside (a stout one lives to hack at its flank). Magic burns through the oak and bites it half again — this is the mages' work — and traps on the road smash its wheels through the plate. Kill it, and the column pours through.",
+    note: "A shed of oak and iron wide as the whole road: nothing marches past it, and the army walks in its lee, knights and crossbows piling up behind. Nothing slows it, nothing stuns it, arrows and blades barely dent it, and any knight who steps in front of it is trampled flat and thrown aside (a stout one lives to hack at its flank). Magic burns through the oak and bites it half again — this is the mages' work — and traps on the road smash its wheels through the plate. No healer can mend it. Kill it, and the column pours through.",
   },
   gryphon: {
     // 2026-11-08 (owner): armor 0.2 -> 0.3, and the knight lives through the
