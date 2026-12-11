@@ -16,7 +16,7 @@ export const LEGEND = {
   // red horsehair crest, cloak lining and the tassel: outline, deep, shade, body, lit
   R: "#4c0e18", r: "#8a2030", t: "#b8303a", T: "#dc4a44", m: "#f8846a",
   // skin: outline, shade, body, lit;  E pupil, I eye white
-  h: "#5a2c1c", i: "#b47a58", j: "#e2b08a", k: "#f6d2ae", E: "#1c1428", I: "#f2eee6",
+  h: "#40201a", i: "#b47a58", j: "#e2b08a", k: "#f6d2ae", E: "#1c1428", I: "#f2eee6",
   // grey moustache and brows: outline, shade, body, lit
   e: "#4e4a46", f: "#8c8880", g: "#bab6ae", y: "#e8e6e0",
   // gold (brow band, buckles, hem): outline, shade, body, lit
@@ -153,14 +153,14 @@ const GORGET = [
 ];
 const BREAST = [
   "..AAFFDDDDDDDCCA..",
-  ".AFZFDDDDDDDDCCBA.",
-  ".AFZDDDDDDDDDCCBA.",
-  "AFFDDDDDDDDDDCCBBA",
-  "AFDDDDDDDDDDCCCBBA",
-  "AFDDDDDDDDDDCCCBBA",
-  "AFDDDDDDDDDCCCBBBA",
-  "ADDDDDDDDDCCCCBBBA",
-  ".ADCCCCCCCCCCCBBA.",
+  ".AFZFDFCDDDDDCCBA.",
+  ".AFZDDFCDDDDDCCBA.",
+  "AFFDDDFCDDDDDCCBBA",
+  "AFDDDDFCDDDDCCCBBA",
+  "AFDDDFFCCDDDCCCBBA",
+  "ABDDDFCCDDDCCCBBBA",
+  "ABBDDDDDDDCCCCBBBA",
+  ".ABBCCCCCCCCCCBBA.",
   ".ABBBBBBBBBBBBBBA.",
 ];
 const BALDRIC = [
@@ -216,11 +216,13 @@ const NEAR_PAULDRON = [
   "..AAAAAAAA...",
 ];
 const NEAR_ARM = [
-  ".AFDCA.",
-  ".AFDCBA",
-  "AFDDCBA",
-  "ADDCCBA",
-  ".AAAAA.",
+  "..AFDCA..",
+  "..AFDCBA.",
+  "..AFDCBAA",
+  "..AFFDDFA",
+  "..ADDDDCA",
+  "..ACCCCBA",
+  "...AAAAA.",
 ];
 const FIST = [
   ".AAAAA.",
@@ -250,7 +252,8 @@ const HALBERD = [
 ];
 const HAFT = Array.from({ length: 39 }, () => "WVXW").concat(["AFCA", "AFCA", ".AA."]);
 const TASSEL = [
-  "RRR..",
+  "RR...",
+  ".RR..",
   "RmTR.",
   "RTtR.",
   "RTtrR",
@@ -260,10 +263,12 @@ const TASSEL = [
 ];
 // the head: crest, sallet with its tail, gold brow band, the face turned to our left
 const HEAD = [
-  "........RRRR........",
-  "......RRTmmTRR......",
-  ".....RTmTTttTtRR....",
-  "....RTTtTttttrrtR...",
+  "......RRR...........",
+  ".....RmTTRR.........",
+  "....RmTTTTtRR.......",
+  "....RTTtTTtttRR.....",
+  "...RTTtTttttrttRR...",
+  "...RTtTtttrtrrrtrR..",
   "...RTtAAAAAAArrtrrR.",
   "..RtAAFZFDDDDAArrrrR",
   "..RAFZFDDDDDDCCARrrR",
@@ -271,7 +276,7 @@ const HEAD = [
   "..AOHGGGGGGGPCCCBBA.",
   "..AOGGGGGGGPOBCBBBBA",
   "..hiiiiiiiiihAABBBBA",
-  "..hgfjjgggfiihhABBBA",
+  "..hygeieggyfihhABBBA",
   "..hkEjkjEIjjih.AAAA.",
   "..hkEjkjEEjiih......",
   "..hkkkkiijjiih......",
@@ -295,16 +300,16 @@ g = put(g, 6, 30, FAR_ARM);
 g = put(g, 18, 22, GORGET);
 g = put(g, 41, 19, HAFT);
 g = put(g, 25, 20, NEAR_PAULDRON);
-g = put(g, 33, 31, NEAR_ARM);
-g = put(g, 39, 31, FIST);
+g = put(g, 32, 30, NEAR_ARM);
+g = put(g, 39, 32, FIST);
 g = put(g, 35, 3, HALBERD);
-g = put(g, 45, 20, TASSEL);
-g = put(g, 13, 4, HEAD);
+g = put(g, 44, 18, TASSEL);
+g = put(g, 13, 2, HEAD);
 const BASE = g;
 
 // idle: a breath (everything of him above the belt down a pixel, the grounded halberd stays), a blink, the tassel sways
-const breath = (f) => nudge(f, 0, 3, 39, 33, 0, 1);
-const tassel = (f, dx) => nudge(f, 44, 20, 50, 27, dx, 0);
+const breath = (f) => nudge(f, 0, 1, 38, 35, 0, 1);
+const tassel = (f, dx) => nudge(f, 45, 20, 50, 26, dx, 0);
 const blink = (f, dy = 0) => put(f, 17, 16 + dy, ["i...ii", "j...ij"]);
 export const CLIPS = {
   idle: { ms: 1600, frames: [BASE, breath(BASE), tassel(breath(BASE), 1), tassel(BASE, 1), blink(BASE), BASE] },

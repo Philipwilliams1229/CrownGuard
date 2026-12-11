@@ -31,25 +31,25 @@ export const LEGEND = {
   // leather (belt, baldric, soles): line, shade, base, lit
   L: "#26160e", M: "#422a1a", N: "#5a3c28", Q: "#84603c",
 };
-const GW = 48, GH = 62;
+const GW = 52, GH = 62, OX = 4;   // every part below is placed in its own coordinates, OX columns in from the grid's left
 // ---------------- the parts (each a small grid; "." leaves what is under it) ----------------
-const HALBERD_HEAD = [   // at (2, 2): spike, a crescent blade toward our left (horns clear of the socket), back hook, collar
-  ".......AA......",
-  "......AEDA.....",
-  "......AEDA.....",
-  "......AZDA.....",
-  ".AA...AEDA.....",
-  "AEEA..AEDA.....",
-  "AEZEA.AEDAAAAA.",
-  "AEZDDAAEDCDDDCA",
-  "AEZDDDCEDCBBBCA",
-  "AEEDDDCEDCAAACA",
-  "AEDDDCAEDCA.ABA",
-  "AEDDCAAEDA...A.",
-  "AEDCA.AEDA.....",
-  "ADCBA.AEDA.....",
-  ".AAA..AAAA.....",
-  "......OHGO.....",
+const HALBERD_HEAD = [   // at (-1, 2): spike, a broad crescent blade toward our left (horns clear of the socket), back hook, collar
+  "..........AA......",
+  ".........AEDA.....",
+  ".........AEDA.....",
+  ".........AZDA.....",
+  "..AAA....AEDA.....",
+  ".AEEDA...AEDA.....",
+  "AEZEDDA..AEDAAAAA.",
+  "AEZEDDDAAAEDCDDDCA",
+  "AEZDDDDDDCEDCBBBCA",
+  "AEZDDDDDDCEDCAAACA",
+  "AEEDDDDCCBEDCA.ABA",
+  "AEEDDDCBAAEDA...A.",
+  ".AEDDCBA.AEDA.....",
+  ".AEDCBA..AEDA.....",
+  "..AAAA...AAAA.....",
+  ".........OHGO.....",
 ];
 const TASSEL = [         // at (12, 18)
   "RR..",
@@ -218,10 +218,11 @@ const HEAD = [           // at (17, 2): the crest sweeping back, the sallet, gol
 ];
 const SHUT = ["jhhkjhhhj", "jiikiiiij"];              // the blink, over the two eye rows at (21, 18)
 // ---------------- the cloak (behind everything): generated rows of fold bands along its outer edge ----------------
+const P = (g, x, y, rows) => put(g, x + OX, y, rows);
 const cloak = (g, dy, sway) => {
   // the lining, seen between and behind the legs
-  for (let y = 44; y <= 54; y++) g = put(g, 20, y, [y === 54 ? "ddddddddddddddd" : "dccdcccddccdccd"]);
-  g = put(g, 20, 55, ["nnnnnnnnnnnnnnn"]);
+  for (let y = 44; y <= 54; y++) g = P(g, 20, y, [y === 54 ? "ddddddddddddddd" : "dccdcccddccdccd"]);
+  g = P(g, 20, 55, ["nnnnnnnnnnnnnnn"]);
   // our right: the long side, in the body's shade
   const bandR = "noppqpooppqpoop";
   for (let y = 29 + dy; y <= 56; y++) {
@@ -232,14 +233,14 @@ const cloak = (g, dy, sway) => {
       const k = edge - x, low = k % 6 < 3;                       // a scalloped hem: every other fold hangs a pixel lower
       row += k === 0 ? (y === 56 && !low ? "." : "n") : y === 56 ? (low ? "n" : ".") : y === 55 && !low ? "n" : bandR[(k + drift) % bandR.length || 1];
     }
-    g = put(g, 34, y, [row]);
+    g = P(g, 34, y, [row]);
   }
   // our left: a narrow strip past the far arm, catching the light
   const bandL = "nrqqpoo";
   for (let y = 35 + dy; y <= 54; y++) {
     const x0 = y < 38 ? 16 : y < 46 ? 15 : 14;
     let row = ""; for (let x = x0; x <= 20; x++) row += y === 54 ? "n" : bandL[x - x0];
-    g = put(g, x0, y, [row]);
+    g = P(g, x0, y, [row]);
   }
   return g;
 };
@@ -248,21 +249,21 @@ const build = ({ dy = 0, blink = false, sway = 0, tassel = 0 } = {}) => {
   let g = Array.from({ length: GH }, () => ".".repeat(GW));
   g = cloak(g, dy, sway);
   // the halberd: grounded, it does not breathe
-  for (let y = 18; y <= 58; y++) g = put(g, 8, y, [y % 9 === 4 ? "WIXW" : "WlXW"]);
-  g = put(g, 8, 59, BUTT); g = put(g, 2, 2, HALBERD_HEAD);
-  g = put(g, 12, 18, TASSEL); if (tassel) g = nudge(g, 12, 21, 15, 23, 1, 0);
+  for (let y = 18; y <= 58; y++) g = P(g, 8, y, [y % 9 === 4 ? "WIXW" : "WlXW"]);
+  g = P(g, 8, 59, BUTT); g = P(g, -1, 2, HALBERD_HEAD);
+  g = P(g, 12, 18, TASSEL); if (tassel) g = nudge(g, 12 + OX, 21, 15 + OX, 23, 1, 0);
   // legs and feet
-  g = put(g, 18, 44, LEG_L); g = put(g, 16, 58, FOOT_L); g = put(g, 27, 44, LEG_R); g = put(g, 27, 57, FOOT_R);
+  g = P(g, 18, 44, LEG_L); g = P(g, 16, 58, FOOT_L); g = P(g, 27, 44, LEG_R); g = P(g, 27, 57, FOOT_R);
   // the tabard's skirt and the belt stay with the hips
-  g = put(g, 18, 38, SKIRT); g = put(g, 22, 41, EMBLEM);
+  g = P(g, 18, 38, SKIRT); g = P(g, 22, 41, EMBLEM);
   // everything above the belt rides the breath
-  g = put(g, 19, 24 + dy, TORSO);
-  for (let k = 0; k < 6; k++) g = put(g, 30 - 2 * k, 25 + dy + k, [k === 3 ? "OHGO" : "LQNM"]);   // the baldric and its buckle
-  g = put(g, 19, 36, BELT);
-  g = put(g, 13, 30 + dy, FAR_ARM); g = put(g, 15, 21 + dy, FAR_PAULDRON); g = put(g, 7, 31, GAUNTLET);
-  g = put(g, 32, 30 + dy, NEAR_ARM); g = put(g, 31, 18 + dy, NEAR_PAULDRON);
-  g = put(g, 17, 2 + dy, HEAD);
-  if (blink) g = put(g, 21, 18 + dy, SHUT);
+  g = P(g, 19, 24 + dy, TORSO);
+  for (let k = 0; k < 6; k++) g = P(g, 30 - 2 * k, 25 + dy + k, [k === 3 ? "OHGO" : "LQNM"]);   // the baldric and its buckle
+  g = P(g, 19, 36, BELT);
+  g = P(g, 13, 30 + dy, FAR_ARM); g = P(g, 15, 21 + dy, FAR_PAULDRON); g = P(g, 7, 31, GAUNTLET);
+  g = P(g, 32, 30 + dy, NEAR_ARM); g = P(g, 31, 18 + dy, NEAR_PAULDRON);
+  g = P(g, 17, 2 + dy, HEAD);
+  if (blink) g = P(g, 21, 18 + dy, SHUT);
   return g;
 };
 const BASE = build();
