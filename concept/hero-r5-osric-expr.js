@@ -143,7 +143,7 @@ const GLARE = { rows: ANGRY.rows.map((r, i) => i === 3 ? "beEqccqEec" : r) };   
 // surprised: brows shot up, round eyes with white on both sides, a small round mouth
 const SURPRISE = { rows: ["bbGGcccGGc", "bGbbcccccc", "bbbbcccccc", "bEEEcccEEc", "bWEWcceWEc", "bcccbefccc", "rcccbeccrc", "ccccncccce", "cccnEnccef", "ccceneccf"] };
 // hurt: eyes screwed shut (two arrows pointing in), brows knotted up, teeth set in a grimace
-const HURT = { rows: ["bbbbcccccc", "bbbbcccccc", "bbGGccGGcc", "bEccccccEc", "bcEEcceEcc", "bcccbefccc", "bcccbecccc", "cnnnnnnnce", "cnWWWWWnef", "ccnnnnncf"] };
+const HURT = { rows: ["bbbbcccccc", "bbbGccGccc", "bbGbccbGcc", "bEccccccEc", "bcEEcceEcc", "bcccbefccc", "bcccbecccc", "cccnnnnnce", "cnWnWnWnef", "cnccccncf"] };   // pained brows (inner ends up), gritted teeth, corners pulled down
 // shout: a battle cry: brows down, eyes wide and fierce, the mouth wide open on its top teeth down to the chin
 const SHOUT = { rows: ["bbbbcccccc", "bbbbcccccc", "bGGbcccGGc", "bEEqccqEEc", "bWzEcceWzc", "bcccbefccc", "rcccbeccrc", "cnnnnnnnce", "cnWWWWWnef", "ccnEEEncf"], more: [[18, 26, "abcnnnnef"]] };
 const CRY = { rows: ["bbbbcccccc", "bbbbcccccc", "bGGbcccGGc", "bEEqccqEEc", "bWzEcceWzc", "bcccbefccc", "rcccbeccrc", "ccnnnnnnce", "ccnWWWnce.", "ccceneccf"] };   // drawing breath

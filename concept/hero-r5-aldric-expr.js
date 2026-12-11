@@ -131,8 +131,8 @@ const glance = (g) => put(g, 22, 16, ["qq..qqt", "pe..pee"]);
 const FACE = (rows) => (g) => put(g, 22, 14, rows);
 // blink over any face: both lids shut, the lash line where the irises were
 const shut = (g) => put(g, 22, 16, ["RR..RRR", "tt..ttt"]);
-const happy1 = FACE([".........", ".........", ".........", ".........", ".........", "SUSRSSURU", "SRuuuuRU", "rSTSRUr"]);
-const happy = FACE([".........", ".........", ".........", ".........", "STTRSTTRU", "SUSRSSURU", "SRueeuRU", "rSTSRUr"]);
+const happy1 = FACE([".........", ".........", ".........", ".........", ".........", ".........", "SuSSSuRU", "rSuuuUr"]);
+const happy = FACE([".........", ".........", ".........", "SSTSSSSSR", ".........", ".........", "SueeeuRU", "rSuuuUr"]);
 const angry = FACE(["tRRRRRRtU", "RttRRttRR", "tqTStqtSR", "epTSepeSR", ".........", ".........", "SUuuuuUU", "rUSSRUr"]);
 const angry2 = (g) => put(angry(g), 22, 17, ["epTSRpRSR"]);
 const surprised = FACE(["ttRRttttU", "SSSSSSSSR", "eqTSeqeSR", "epTSepeSR", ".........", ".........", "SUkkURRU", "rSUURUr"]);
@@ -140,10 +140,10 @@ const hurt = FACE(["RRRRRRRRU", "RtttRtttR", "ttTStttSR", "RRTSRRRSR", "........
 const hurt2 = (g) => put(hurt(g), 22, 16, ["ttTStqtSR", "RRTSRpRSR"]);
 const shout = FACE(["tRRRRRRtU", "RttRtttRR", "eqTSeqeSR", "epTSepeSR", ".........", ".........", "SUeeeeUU", "rUkkkUr"]);
 const shout2 = FACE(["tRRRRRRtU", "RttRtttRR", "eqTSeqeSR", "epTSepeSR", ".........", ".........", "SeeeeeeU", "rkkkkUr"]);
-const worn = FACE(["RtRRtRRRU", "tRSSRtttR", "ttTStttSR", "RpTSRpRSR", "RSTRRRSRU", ".........", "SSRuuRRU", "rSUTRUr"]);
+const worn = FACE(["RtRRtRRRU", "tRSSRtttR", "ttTStttSR", "RpTSRpRSR", ".........", ".........", "SSSuuSRU", "rSuTTur"]);
 
 export const CLIPS = {
-  idle: { ms: 1800, frames: [BASE, breath(BASE), plume(breath(BASE), 1), glance(hem(plume(BASE))), glance(hem(BASE)), blink(BASE)] },
+  idle: { ms: 1600, frames: [BASE, breath(BASE), plume(breath(BASE), 1), glance(hem(plume(BASE))), glance(hem(BASE)), blink(BASE)] },
   happy: { ms: 1400, frames: [happy1(BASE), happy(BASE), happy(BASE), shut(happy(BASE))] },
   angry: { ms: 1200, frames: [angry(BASE), angry(BASE), angry2(BASE)] },
   surprised: { ms: 1200, frames: [surprised(BASE), surprised(BASE), surprised(BASE), shut(surprised(BASE))] },

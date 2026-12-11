@@ -433,10 +433,10 @@ const EXPR = {
     "rsvvu@~r",
     "srqqqrqq",
     "ss@@@r@@",
-    "rsq9qq9q",
+    "rsp9pp9p",
     "qrqqrrrq",
-    "qrrr~~rq",
-    "pqrrr~q.",
+    "qrr~~~rq",
+    "pq~rrr~.",
   ],
 };
 EXPR.happyBlink = EXPR.happy;   // her grin's eyes are already arcs: the beat is the grin widening
@@ -445,7 +445,7 @@ EXPR.surprised2 = ["rsvvur~~", "sr@@@rrr", "ss=@=r=@", "rs===q==", "qr^rrrrq", "
 EXPR.surpriseBlink = ["rsvvur~~", "srqqqrrr", "ss@@@r@@", "rsqqqqqq", "qr^rr~~q", "qrrr~@~q", "pqrr~~q."];
 EXPR.hurt2 = ["rsvvu@rr", "srq@@rq@", "s@@qqr@@", "rs^srqqr", "q~~~~~~q", "q~~===~q", "pq~r~~q."];
 EXPR.shout2 = ["rsvvurr@", "sr@@@@@r", "ss=9@r9@", "rs^~~~~q", "q~=====q", "q~@@@@~q", "pqr~~~q."];
-EXPR.wornBlink = ["rsvvu@~r", "srqqqrqq", "ssqqqrqq", "rs@@@q@@", "qrqqrrrq", "qrrr~~rq", "pqrrr~q."];
+EXPR.wornBlink = ["rsvvu@~r", "srqqqrqq", "ssqqqrqq", "rs@@@p@@", "qrqqrrrq", "qrr~~~rq", "pq~rrr~."];
 const F = (name) => ink(farArm(bow(put(G, 20, 14, EXPR[name])), 0));
 
 // each clip settles into its mood and holds it, with one small beat (a blink, a grin widening, a snarl)

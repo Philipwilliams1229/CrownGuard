@@ -291,8 +291,8 @@ const FACES = {
     ".hkkkkijkkjit",
     ".fyYymgyYymgt",
     "fymmmgfmmmggt",
-    "fmgfhjjhfgmgf",
-    ".ff.hjhhjh.ff",
+    "fmgfhiiihgmgf",
+    ".ff.ihhhij.ff",
   ]),
   chuckle: F([                 // happy's beat: the cheeks push the eyes to crescents
     ".AyYyiiyyYyit",
@@ -302,8 +302,8 @@ const FACES = {
     ".hkkkkijkkjit",
     ".fyYymgyYymgt",
     "fymmmgfmmmggt",
-    "fmgfhjjhfgmgf",
-    ".ff.hjhhjh.ff",
+    "fmgfhiiihgmgf",
+    ".ff.ihhhij.ff",
   ]),
   angry: F([                   // brows hard down to the furrow, a level glare, the mouth a hard line with its corners down
     ".AyiiiiiiiyYt",
@@ -347,7 +347,7 @@ const FACES = {
     ".fyYymgyYymgt",
     "fymmmgfmmmggt",
     "fmgfhxxhfgmgf",
-    ".ff.hhhhhh.ff",
+    ".ff.hjkjih.ff",
   ]),
   hurt2: F([                   // hurt's beat: the near eye cracks open a pixel
     ".Aiiiiiiiiiit",
@@ -358,7 +358,7 @@ const FACES = {
     ".fyYymgyYymgt",
     "fymmmgfmmmggt",
     "fmgfhxxhfgmgf",
-    ".ff.hhhhhh.ff",
+    ".ff.hjkjih.ff",
   ]),
   shout: F([                   // a battle cry: angry brows, eyes wide, the mouth open under the moustache, teeth showing
     ".AyiiiiiiiyYt",
@@ -454,6 +454,6 @@ export const CLIPS = {
   angry:     { ms: 1200, frames: [build({ face: "angry" }), build({ face: "snarl" }), build({ face: "snarl" }), build({ face: "angry" })] },
   surprised: { ms: 1200, frames: [build({ face: "surprised" }), build({ face: "surprised", dy: 1 }), build({ face: "surprised" })] },
   hurt:      { ms: 1000, frames: [build({ face: "hurt", dy: 1 }), build({ face: "hurt", dy: 1 }), build({ face: "hurt2", dy: 1 })] },
-  shout:     { ms: 1000, frames: [build({ face: "shout" }), build({ face: "shout", dy: -1 }), build({ face: "shout", dy: -1 }), build({ face: "shout" })] },
+  shout:     { ms: 1000, frames: [build({ face: "shout" }), build({ face: "shout", dy: 1 }), build({ face: "shout", dy: 1 }), build({ face: "shout" })] },
   worn:      { ms: 1600, frames: [build({ face: "worn", dy: 1 }), build({ face: "worn", dy: 1 }), build({ face: "wornShut", dy: 1 }), build({ face: "worn", dy: 1 })] },
 };
