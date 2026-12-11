@@ -206,3 +206,7 @@ report", plus one line per weak spot: fixed / partly / not, and how.
   halberd's blade is a broad axe, not today's crescent with a spike and a back hook (see fig-captain.js /
   `.shots/hs_hale_today_sheet.png`); check the crest keeps the head at 30-34% and that the cloak's red lining and the
   belt hold on every breath frame. His version 1 is drawn by a fresh artist (same "fixed" task, from o2).
+- **osric, the owner's note (same day):** "I don't like how fat you made Osric." In ALL THREE versions he is a sturdy,
+  broad-shouldered battle friar of ordinary build, NOT fat: no belly bulge, no bell-shaped habit, the habit falling
+  near straight from the shoulders and gathered at the rope belt, a normal-width face (no jowls). Body about 34-38 px
+  wide without the mace (today's Osric in `.shots/hs_osric_today_sheet.png` is the build to match).
