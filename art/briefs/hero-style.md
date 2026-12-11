@@ -156,3 +156,44 @@ SHADING over: the same light from the upper left, the same ramp of tones on each
 tone, its shaded right and underside, the bright shine on steel, the darker tinted one-pixel line), the same
 softness of step between them. The new style changes the proportions, pose, face and amount of detail; the way a
 surface is lit should still look like ours. Never flat fills. Say in your report how you matched it.
+
+# Round 3 (2026-12-11): the owner picked Detailed 1 (O1)
+
+"Wow detailed 1 is I think what I'm looking for, let's work on the weak spots, and go ahead and give me another 3 per
+character." So every hero's base is now `concept/hero-r2-<hero>-o1.js` (sheet `.shots/hs_<hero>_r2o1_sheet.png`). Its
+rendering is the approved look: keep its palette and ramps, its tinted dark outline, its amount of detail, its face
+style, today's upper-left light. Nothing from the other attempts comes back unless named here.
+
+Files `concept/hero-r3-<hero>-<1|2|3>.js` (same format and kit; start from a COPY of the o1 file, never edit it),
+render `node scripts/hero-style-render.mjs mod=concept/hero-r3-<hero>-<n>.js tag=<hero>_r3v<n>`. One artist a file.
+- **1, "fixed"** (the O1 artist, resumed): the same pose and design, every weak spot below fixed. Change nothing the
+  list does not name.
+- **2, "bolder turn"** (a fresh artist): the common fault of round 2 was "the face turns, the body stays square".
+  Redraw the BODY in a true three-quarter turn with weight and attitude: far shoulder and hip narrower and partly
+  hidden, the chest's centre line off-centre and curving, far leg behind and darker, a clear lean or hip shift, cloak
+  / skirt / hem following the turn. Keep the head, the gear, the colours and the rendering of O1; fix the weak spots too.
+- **3, "a second eye"** (a fresh artist): your own best fix of the weak spots. You may change the pose (how the weapon
+  is held, the free hand, the feet) if it cures a weak spot, but it must still be plainly O1's figure and rendering.
+All three: 56-60 px tall (the weapon may stand a little higher), head with headgear 30-34%, idle loop of 4-6 frames
+with a whole-upper-body breath where it does not tear a held weapon, a blink, one live thing. Same "Before you
+report", plus one line per weak spot: fixed / partly / not, and how.
+
+## The weak spots of each O1 (from its artist's report and the lead's look)
+- **aldric:** the sword fist is a small grey block and the far forearm hardly shows (a real gauntlet with knuckles, a
+  visible forearm); the lines round coif / gorget / surcoat neck make a noisy dark bracket on the upper chest; the
+  mouth reads as a frown (he is steady and earnest); the breath is only a head dip; legs read a little short under
+  skirt and shield.
+- **wren:** the hand-on-hip arm merges with the green mantle at board size (give the sleeve or bracer a different
+  value, or a gap); the bow is thin (2 px stave) with a bright string (a sturdier stave, a quieter string); the
+  turned-out cloak lining reads as a dark strap; the quiver's fletchings read as a pale blob; the cloak's folds are
+  mechanical; the breath kinks the bow.
+- **osric:** too wide and squat (51 px wide for 59 tall: a stout man, not a bell; aim for ~42-44 wide); the habit
+  does not turn with him; the cowl is plain and its folds read as scribbles; the hem band is noisy; the belt line is
+  covered on breath frames. Keep the pouch and patch; no lantern.
+- **hale:** the tall crest makes the head 37% (a crest that reads as a crest at 30-34%: sweep it BACK rather than
+  up); the far cheek's dark outline reads as a sideburn; the halberd's back hook is a thin spur; the cloak is mostly
+  hidden; hips and legs stand square; the belt thins on breath frames.
+- **ysolde:** at board size the grey mantle under her chin reads as a BEARD (the worst one: open the collar wider,
+  show neck skin and the indigo robe under the chin, keep the grey to the shoulders); the turn is modest; the blink's
+  far eye is a smudge; the hand on the hip is a plain block; with the crystal she is 64 tall (bring the staff down to
+  ~61-62).
