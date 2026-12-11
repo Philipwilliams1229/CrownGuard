@@ -36,9 +36,12 @@ await p.goto(`${base}/?${q}`, { waitUntil: "load" });
 await p.waitForFunction(() => window.__cg, null, { timeout: 60000 });
 await p.evaluate((lv) => window.__cg.startLevel(window.__cg.levelById(lv)), level);
 await p.waitForTimeout(6000);
-if (A.fight) { await p.evaluate(() => window.__cg.startWave()); await p.waitForTimeout(1500); }
+// sound the horn until the battle is really in combat (the game may still be loading)
+const horn = async () => { for (let i = 0; i < 40; i++) { if (await p.evaluate(() => { const g = window.__cg.G.current; if (g && g.phase !== "combat") window.__cg.startWave(); return window.__cg.G.current?.phase === "combat"; })) return; await p.waitForTimeout(250); } };
+if (A.fight || A.clock) { await horn(); await p.waitForTimeout(1500); }
 if (A.clock) {
-  await p.evaluate((c) => { const g = window.__cg.G.current; if (g.phase !== "combat") window.__cg.startWave(); if (g.weather) g.weather.clock = c; }, Number(A.clock));
+  for (let i = 0; i < 40 && !(await p.evaluate(() => !!window.__cg.G.current.weather)); i++) await p.waitForTimeout(250);
+  await p.evaluate((c) => { const g = window.__cg.G.current; if (g.weather) g.weather.clock = c; }, Number(A.clock));
   await p.waitForTimeout(2500);
 }
 for (let n = 0; n < frames; n++) {
