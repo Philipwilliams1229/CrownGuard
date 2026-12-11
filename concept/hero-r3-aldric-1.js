@@ -63,14 +63,14 @@ const BASE = [
   "...........aCEaaDCCCCaDDDDDDBCaDCCCCCBBAa...............",  // 26
   "...........aCDaaIICCBaDfHHGDBkaICCCBBBAGa...............",  // 27
   "............aCEaaaHHHaDfIPPPOOGaABBBAAAa................",  // 28
-  "............aCEaaDCCBaCkIIPHOGkkkkkkkkkkkk..............",  // 29
-  "............aBDEaECCBaCkIIHHHGJJJIIIIIIHHHk.............",  // 30
-  ".............aDfIaDCBaCkHGGGGFJQQQQQPPOOOHk.............",  // 31
-  "............ffIIHaDCBaakHOOOFkJQQQQPPPOOOHk.............",  // 32
-  "...........fIHHGaEDCBaakHOOOFkIQQIQIPIOONHk.............",  // 33
+  "............aCEaaCCBBaCkIIPHOGkkkkkkkkkkkk..............",  // 29
+  "............aBDEaDCBAaCkIIHHHGJJJIIIIIIHHHk.............",  // 30
+  ".............aDfIaCBAaCkHGGGGFJQQQQQPPOOOHk.............",  // 31
+  "............ffIIHaCBAaakHOOOFkJQQQQPPPOOOHk.............",  // 32
+  "...........fIHHGaBAAAaakHOOOFkIQQIQIPIOONHk.............",  // 33
   "...........fGGfaEDEDCaakHOOOFkIQQIHIHGOONHk.............",  // 34
-  "............ffaDCACABaOkHOONFkIQQHHHGGOONHk.............",  // 35
-  "..............aCBABAAavvfIIfvkIHPGGGGFOONGk.............",  // 36
+  "............ffaDCaCaBaOkHOONFkIQQHHHGGOONHk.............",  // 35
+  "..............aCBaBaAavvfIIfvkIHPGGGGFOONGk.............",  // 36
   "..............aaaavWvOvvfHGfvkIPPPPPOOONNGkk............",  // 37
   "..................vWvOkQQPPPOkHHPPPHOOONGGkk............",  // 38
   "..................fIfkPPNPPOOOkNPPPGOONNGkKk............",  // 39
@@ -106,8 +106,8 @@ const breath = (g) => shift(g, 0, 43, 0, 1);
 const plume = (g, dy = 0) => nudge(g, 34, 6 + dy, 41, 11 + dy, 1, 0);
 // the cape's back edge swings a pixel out; the column it leaves is refilled from BASE so no hole opens
 const hem = (g) => {
-  const moved = nudge(g, 42, 44, 48, 58, 1, 0);
-  return put(moved, 42, 44, BASE.slice(44, 59).map((r) => r[42]));
+  const moved = nudge(g, 42, 40, 48, 58, 1, 0);
+  return put(moved, 42, 40, BASE.slice(40, 59).map((r) => r[42]));
 };
 // the blink: both lids down (far eye 2 px, near eye 3 px)
 const blink = (g) => put(g, 22, 16, ["SS..SSS", "UU..UUU"]);
