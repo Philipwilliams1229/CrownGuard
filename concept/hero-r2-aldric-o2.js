@@ -24,8 +24,8 @@ export const LEGEND = {
   Y: "#f8dc78", G: "#d8b34a", g: "#a47c2c", z: "#70501c", h: "#3a2810",
   // red cloth (surcoat, cape, plume, shield field): highlight, lit, body, shade, deep shade, outline (deep plum)
   P: "#ee6a6e", R: "#d2444e", r: "#b03440", q: "#7e2434", u: "#5a1a30", U: "#300e1c",
-  // skin: highlight, lit, body, shade, blush, line
-  A: "#fbe0c0", S: "#f2c8a0", s: "#dba888", t: "#c08a68", p: "#e89a88", v: "#5a3428",
+  // skin: highlight, lit, body, shade, blush, mouth, line
+  A: "#fbe0c0", S: "#f2c8a0", s: "#dba888", t: "#c08a68", p: "#e89a88", y: "#a05a4e", v: "#5a3428",
   // eyes: white, pupil, blue iris; brows
   I: "#f6f8fc", E: "#2a1c2c", e: "#3c5a8c", b: "#3e2616",
   // leather (belt, grip): lit, body, outline
@@ -40,7 +40,7 @@ const LINE = {};
 for (const ch of "WMmnxBdck") LINE[ch] = "o";
 for (const ch of "YGgz") LINE[ch] = "h";
 for (const ch of "PRrqu") LINE[ch] = "U";
-for (const ch of "ASstpIEeb") LINE[ch] = "v";
+for (const ch of "ASstpyIEeb") LINE[ch] = "v";
 for (const ch of "Ll") LINE[ch] = "j";
 const ink = (rows) => {
   const W = rows[0].length + 2, src = [".".repeat(W), ...rows.map((r) => "." + r + "."), ".".repeat(W)];
@@ -67,14 +67,14 @@ for (let y = 26; y <= 55; y++) {
 // ---- the plume (behind the helm): x 10, rows 2..9 (one empty column on the left for the sway) ----
 const PLUME = [
   ".........PPRRRr.....",
-  ".....PPRRRuRRrrrq...",
-  "...PPRRRuRRrurrqqq..",
-  "..PRRRuRRrruqrqqqu..",
-  ".PRRuRRrruqqqquuu...",
-  ".RRuRrrqqquu........",
-  ".RrRrrqquu..........",
-  ".Rrrqquu............",
-  "..rqquu.............",
+  ".....PPPRRRRRrrrq...",
+  "...PPRRRRqRRRrrqqq..",
+  "..PRRRRqRRRrqrrqqu..",
+  ".PRRRqRRRrqrrqquuu..",
+  ".RRRqRRrqqrqquu.....",
+  ".RRqRrrqqqquu.......",
+  ".RrRrqqquu..........",
+  "..rrqquu............",
   "..quu...............",
 ];
 
@@ -85,9 +85,9 @@ const FARLEG = [
   "MMmmnnx...",
   "Mmmnnxx...",
   "Mmmnnx....",
-  "YGGGggz...",
-  "YYGGGgzz..",
-  "GGgggz....",
+  "MMMmnnx...",
+  "MWMmmnnx..",
+  "YGGggz....",
   ".Mmnnx....",
   "MMmmnnx...",
   "MMmmnnx...",
@@ -108,9 +108,9 @@ const NEARLEG = [
   "..MWMmmmnx...",
   "..MMMmmnnx...",
   "...MMmmnnx...",
-  "..YYGGGGgz...",
-  ".YYGYGGGggz..",
-  "..GGGGgggz...",
+  "..MWMMmmnx...",
+  ".MWWMMmmnnx..",
+  "..YGGGGggz...",
   "...MMmmnx....",
   "..MWMMmmnx...",
   "..MWMMmmnx...",
@@ -175,7 +175,7 @@ const HEAD = [
   ".MmnxSSIESAtIEtn.",
   ".MmnxSSIeSAtIetx.",
   ".MmnxSppSSAtsstx.",
-  "..mnxsSSSvvtstk..",
+  "..mnxsSSyyytstk..",
   "...nxksSSSsstk...",
   "....ckktsstkk....",
   "....cckkttkkk....",

@@ -16,7 +16,7 @@ export const LEGEND = {
   // red horsehair crest, cloak lining and the tassel: outline, deep, shade, body, lit
   R: "#4c0e18", r: "#8a2030", t: "#b8303a", T: "#dc4a44", m: "#f8846a",
   // skin: outline, shade, body, lit;  E pupil, I eye white
-  h: "#40201a", i: "#b47a58", j: "#e2b08a", k: "#f6d2ae", E: "#1c1428", I: "#f2eee6",
+  h: "#40201a", i: "#c48a64", j: "#e2b08a", k: "#f6d2ae", E: "#1c1428", I: "#f2eee6",
   // grey moustache and brows: outline, shade, body, lit
   e: "#4e4a46", f: "#8c8880", g: "#bab6ae", y: "#e8e6e0",
   // gold (brow band, buckles, hem): outline, shade, body, lit
@@ -147,6 +147,14 @@ const TABARD = [
   "nOPPPPPPPPPPPPPPOOOn",
   ".nnnnnnnnnnnnnnnnnn.",
 ];
+// the Watch's tower, gold on the tabard
+const EMBLEM = [
+  "O.O.O",
+  "OGHGO",
+  ".GHG.",
+  ".GPG.",
+  "OGGPO",
+];
 const GORGET = [
   ".AAAAAAA.",
   "AFZDDDCBA",
@@ -275,15 +283,16 @@ const HEAD = [
   "..AFDDDDDDDDCCCCARR.",
   "..AOHGGGGGGGPCCCBBA.",
   "..AOGGGGGGGPOBCBBBBA",
-  "..hiiiiiiiiihAABBBBA",
-  "..hygeieggyfihhABBBA",
-  "..hkEjkjEIjjih.AAAA.",
-  "..hkEjkjEEjiih......",
-  "..hkkkkiijjiih......",
-  "..hjyyggggfiih......",
+  "..hiiiiiiiiiADBBBBBA",
+  "..hygeieyygfADCBBBA.",
+  "..hkEjkjEIjjADBA....",
+  "..hkEjkjEEjiAA......",
+  "..hkkkiijjjih.......",
+  "..hjyyggggfih.......",
   ".hgyggffffffeh......",
-  ".hfeihjjjihife......",
-  "..e..hhhhh...e......",
+  ".hfeikjhhjife.......",
+  "..fehjjjjihe........",
+  "....hhhhhh..........",
 ];
 
 let g = EMPTY;
@@ -292,6 +301,7 @@ g = put(g, 31, 30, CLOAK_R);
 g = put(g, 13, 45, FAR_LEG);
 g = put(g, 23, 45, NEAR_LEG);
 g = put(g, 13, 36, TABARD);
+g = put(g, 21, 38, EMBLEM);
 g = put(g, 14, 24, BREAST);
 g = put(g, 14, 24, BALDRIC);
 g = put(g, 14, 34, BELT);

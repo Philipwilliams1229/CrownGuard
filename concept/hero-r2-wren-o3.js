@@ -161,18 +161,18 @@ paint("J", [11, 19, 32], [12, 19, 33], [13, 20, 26, 28, 32], [14, 21, 23, 31, 32
   [19, 19, 21], [20, 19, 21], [21, 19, 22], [22, 20, 22], [23, 21, 22]);
 // 14. the peaked hunting cap: a crown rising to a small point at the back, then the brim, turned up all round,
 //     high at the back and drawn to a peak over her brow at the front
-paint("C", [4, 16, 18], [5, 16, 23], [6, 15, 26], [7, 14, 28], [8, 14, 30], [9, 14, 31], [10, 15, 31]);
+paint("C", [3, 17, 18], [4, 16, 21], [5, 15, 24], [6, 15, 27], [7, 14, 28], [8, 14, 30], [9, 14, 31], [10, 15, 31]);
 paint("D", [7, 11, 12], [8, 11, 13], [9, 11, 14], [10, 11, 16, 30, 35], [11, 12, 35], [12, 14, 34], [8, 35, 36], [9, 33, 36]);
 // 15. the feather, cream with a red tip, thrust through the band at the back and swept up and back
-paint("F", [3, 10, 11], [4, 10, 12], [5, 11, 13], [6, 12, 14], [7, 13, 15], [8, 14, 15], [9, 15, 16]);
-paint("f", [1, 8, 9], [2, 8, 10], [3, 9, 9]);
+paint("F", [4, 10, 12], [5, 11, 13], [6, 12, 14], [7, 13, 15], [8, 14, 15], [9, 15, 16]);
+paint("f", [2, 8, 9], [3, 8, 10], [4, 9, 9]);
 // 16. the cream collar and the gold clasp of the mantle
 paint("R", [24, 22, 30], [25, 22, 24, 28, 30]);
 paint("G", [25, 25, 27], [26, 25, 27], [27, 26, 26]);
 
 // ---- hand-placed tone strokes: folds, strands, plates ----
 // cap: a lit roll along the top of the brim, the crown's sunny dome, a crease shadow under the crown's right
-tone(2, [10, 17, 22], [11, 13, 20]); tone(1, [6, 17, 19], [5, 18, 19], [11, 14, 16]); tone(5, [10, 28, 29]); tone(4, [12, 22, 32]);
+tone(2, [10, 17, 22], [11, 13, 20]); tone(1, [5, 17, 19], [4, 17, 18], [11, 14, 16]); tone(5, [10, 28, 29]); tone(4, [12, 22, 32]);
 // hair: strands in the fringe and the ponytail, a shine band on the crown of the head
 tone(1, [11, 21, 24], [18, 13, 14], [22, 11, 11]); tone(5, [13, 24, 24], [12, 27, 27], [19, 14, 14], [21, 13, 13], [24, 12, 12]);
 tone(2, [17, 13, 14], [20, 12, 12], [23, 11, 11]);

@@ -36,7 +36,7 @@ export const LEGEND = {
   // feather and fletching cream (FLETCH): shade, body, light; the red tip (FLETCH_R): shade, body, light
   Z: "#c7b3aa", 0: "#e8dcc0", 1: "#fff7cc", 2: "#8d0030", 3: "#b03440", 4: "#d04f48",
   // face: eye white, green iris, lash and pupil, lip, blush; the bowstring (never outlined)
-  "=": "#fff6e4", 9: "#2f7a4e", "@": "#2a1c2c", "~": "#b86a5a", "^": "#f0a890", "'": "#f2ead4",
+  "=": "#fff6e4", 9: "#2f7a4e", "@": "#2a1c2c", "~": "#b86a5a", "^": "#f0a890", "'": "#e8dcc2",
   // outlines, each material's tinted dark (today's `line`) and its sunward `lineLit`
   "&": "#14201f", "(": "#1d3a2b",   // greens
   ")": "#422f32", "{": "#654b45",   // skin
@@ -86,14 +86,15 @@ const P = (x, y, rows) => { G = put(G, x, y, rows); };
     let s = "";
     for (let x = L; x <= R; x++) {
       const i = x - L, k = R - x;
-      let ch = i === 0 ? "7" : i === 1 ? "6" : i === 2 ? "5" : i === 3 ? "n" : k === 0 ? "k" : k === 1 ? "l" : (x + (y >> 2)) % 5 === 0 ? "l" : (x + (y >> 2)) % 5 === 1 ? "k" : "m";
+      const lin = y >= 37;
+      let ch = lin && i === 0 ? "7" : lin && i === 1 ? "6" : lin && i === 2 ? "5" : i === 0 ? "n" : i === 1 ? "m" : i === 3 && lin ? "n" : k === 0 ? "k" : k === 1 ? "l" : (x + (y >> 2)) % 5 === 0 ? "l" : (x + (y >> 2)) % 5 === 1 ? "k" : "m";
       if (y >= 44 && (x + (y === 46 ? 1 : 0)) % 3 === 0) ch = y === 46 ? "." : "l";   // the ragged hem
       s += ch;
     }
     rows.push({ x: L, y, s });
   }
   rows.forEach((r) => P(r.x, r.y, [r.s]));
-  P(6, 42, ["8"]); P(6, 43, ["8"]);   // the lining catches the light at the hem
+  P(6, 42, ["8"]); P(6, 43, ["8"]); P(9, 37, ["8"]);   // the lining catches the light at the hem
 }
 
 // ---- the quiver over her near shoulder: three fletchings (cream, one red cock feather), dark shafts, a leather mouth ----
@@ -123,7 +124,7 @@ P(22, 42, [
   "FGGGGGF.",
   ".IHHGF..",
   ".IHHGF..",
-  ".IHHGF..",
+  ".LMVLK..",
   ".IHHGGF.",
   ".IHHHGGF",
   ".JIHHHGF",
@@ -136,14 +137,14 @@ P(15, 42, [
   ".EDCCCBA.",
   ".EDCCCBA.",
   ".DDCCBBA.",
-  ".EECCBA..",
-  "..DCCBA..",
+  ".EECBBA..",
+  "..DCBCA..",
   "..DCCBA..",
   ".JJJIIHG.",
   ".FGGGGGF.",
   "..JIHHGF.",
   "..IHHHGF.",
-  "..IHHHGF.",
+  "..LMNWMK.",
   "..IHHHGGF",
   "..JIHHHGF",
   ".JIHHHHGF",
@@ -153,22 +154,23 @@ P(15, 42, [
 
 // ---- the tunic: lit on the near side, a fold down the skirt's front opening, dagged hem ----
 P(14, 28, [
-  ".jiihhhhhhhhgggf.",
-  ".jiihhhhhhhhggff.",
-  ".jiihhhhhhhhgggf.",
-  ".jiihhhhhhhggggf.",
-  ".jihhhhhhhhhgggf.",
-  ".jihhhhhghhhgggf.",
-  ".jihhhhhghhhggff.",
+  ".gggggg01ggfffff.",
+  ".jiihhhZ0hhhggff.",
+  ".jijihhhhhhhgggf.",
+  ".jiiihhhhhhgggff.",
+  ".jiihhhhhhghgggf.",
+  ".jihhhhhghhhgfgf.",
+  ".jihhhhhghhgggff.",
   ".................",
   ".................",
-  "jiihhhhhghhhgggff",
-  "jiihhhhhghhhgggff",
-  "jihhhhhhghhhhgggf",
+  "ggggggggfgggfffff",
+  "jiihhhihghhhgggff",
+  "jiihhhihghhhhgfgf",
   "jihhhhhfghhhhggff",
-  "jihfhhhfghhfhgfgf",
+  "jihfhihfghhfhgfgf",
   "j.hf.hh.gh.fh.gf.",
 ]);
+P(21, 29, ["L"]); P(22, 28, ["L"]);   // the shirt's lacing
 // ---- the belt with its gold buckle, the quiver strap across her chest, a pouch at the far hip ----
 P(14, 35, [
   ".NONMMMMXYMMLLLK.",
@@ -180,17 +182,17 @@ P(26, 37, ["NML", "MLK", "LKK"]);
 P(24, 30, ["X"]); P(24, 32, ["V"]);   // a brass button and its fellow in the strap's shadow
 
 // ---- the near arm: the elbow out, the fist on her hip ----
-P(8, 27, [
-  "...jihh...",
-  "..jihhg...",
-  ".jihhg....",
-  "jihhg.....",
-  "jihgf.....",
-  "ihhggf....",
-  "..jihgf...",
-  "...NMMKsrq",
-  ".......rqp",
-  ".......qp.",
+P(7, 27, [
+  "....ihhg...",
+  "..jihggf...",
+  ".jihggf....",
+  "jihggf.....",
+  "ihhggf.....",
+  "ihgggff....",
+  ".hhggffK...",
+  "...ihgfNMsr",
+  "....fNMMKrq",
+  "........qp.",
 ]);
 
 // ---- the ponytail: auburn strands with dark gaps, a leather tie, hanging down her back ----
@@ -288,7 +290,7 @@ const BASE = ink(G);
 // pixel, one blink ----
 const EYES = (g) => g.map((r, y) => (y === 15 ? r.replace(/@/g, "q") : y === 16 ? r.slice(0, 22) + r.slice(22, 28).replace(/[=9@]/g, "@") + r.slice(28) : r));
 const breathe = (g) => shift(g, 0, 37, 0, 1);
-const sway = (g) => nudge(nudge(g, 9, 21, 14, 27, -1, 0), 5, 43, 12, 46, -1, 0);
+const sway = (g) => nudge(nudge(g, 9, 21, 11, 27, -1, 0), 5, 43, 12, 46, -1, 0);
 const F0 = G, F1 = sway(G), F2 = breathe(G), F3 = breathe(sway(G)), F5 = EYES(G);
 
 export const CLIPS = { idle: { ms: 1800, frames: [BASE, ink(F1), ink(F2), ink(F3), ink(F0), ink(F5)] } };
