@@ -43,7 +43,7 @@ import { drawRingFx } from "./rings.js";
 import { drawRangeRing } from "./rangering.js";
 import { collectRings } from "./ringflash.js";
 import { drawBreath, drawFireFront } from "./flames.js";
-import { beginLights, addLight, warmPix } from "./pix/pixrigs.js";
+import { beginLights, addLight, warmPix, vertSheet, isViewSheet } from "./pix/pixrigs.js";
 import { drawRaising, raiseSecs, raiseHidesPips } from "./buildanim.js";
 import { builderDrawables } from "./builders.js";
 import { drawBandNotes } from "./bandnotes.js";
@@ -669,14 +669,19 @@ export function draw(g, canvas, bufRef) {
       const prog = 1 - fx.ttl / fx.life;
       const feet = fx.y + (ENEMIES[fx.etype]?.size || 15) * 0.55;
       const variant = fx.revived ? "revived" : "";
+      // the view it died in: walking up the screen it crumbles from behind, down it from the
+      // front (or the foreshortened walk of a figure with no views), as enemies.js drew it last;
+      // (a flier only where it has views: vertSheet's foreshortened walks are for feet); views are never mirrored
+      const dsheet = vertSheet(fx.etype, "walk", fx.mv || 0);
+      const dface = isViewSheet(dsheet) ? 1 : fx.face;
       if (fx.lite) {
         // a crowd's worth of deaths: a white blink and a puff, no crumble
-        if (prog < 0.3) drawRig(ctx, fx.etype, fx.x, feet, fx.face, "walk", 0, "white", 0.9 * (1 - prog / 0.3));
+        if (prog < 0.3) drawRig(ctx, fx.etype, fx.x, feet, fx.face, dsheet, 0, "white", 0.9 * (1 - prog / 0.3));
         drawDeathPoof(ctx, fx, feet, ENEMIES[fx.etype]?.size || 15, prog);
-      } else if (prog < 0.22) drawRig(ctx, fx.etype, fx.x, feet, fx.face, "walk", 0, "white", 0.9);
+      } else if (prog < 0.22) drawRig(ctx, fx.etype, fx.x, feet, fx.face, dsheet, 0, "white", 0.9);
       else {
         const p2 = (prog - 0.22) / 0.78;
-        const px = rigPixels(fx.etype, variant);
+        const px = rigPixels(fx.etype, variant, dsheet);
         ctx.globalAlpha = 1 - p2;
         for (let i = 0; i < px.length; i++) {
           const [dx, dy, col] = px[i];
@@ -685,7 +690,7 @@ export function draw(g, canvas, bufRef) {
           const scatter = p2 * (hh - 0.5) * 26;
           const fall = p2 * p2 * (18 + hh * 22);
           ctx.fillStyle = col;
-          ctx.fillRect(fx.x + dx * fx.face + scatter, feet + dy + fall, 1, 1);
+          ctx.fillRect(fx.x + dx * dface + scatter, feet + dy + fall, 1, 1);
         }
         ctx.globalAlpha = 1;
         drawDeathPoof(ctx, fx, feet, ENEMIES[fx.etype]?.size || 15, prog);
