@@ -87,3 +87,20 @@ the low road stays a labelled weak spot. C: the widened card alone is the picked
 two single-line rows of 28 (icon, name, Ready / 8s / Lv 5) and one foot row (xp + Change hero); before the first horn a
 24 x 40 Change-hero `⇄` button replaces the "⋮"; the level badge 17 x 14, font 12; crew armed state cream not gold.
 Check n4-idle and n4-menu at 1x beside the originals.
+
+## Round 2 (2026-12-11, owner): "the today view, but just split the box", and "an option like B but on the right side (can go over the castle)"
+
+Two more options, drawn to the SAME vocabulary as the fixed versions (one gold count tab for ready abilities, gold only
+means ready, picked = the War Room's PICKED: `#4a5162` + `inset 0 -3px 0 #e8e0c8`, lift, cream caret; level digit cream).
+- **D, today split** (`concept/herotray-d.jsx`): today's foot exactly as it is (hero row on top, Masons | militia under it,
+  the same heights, `HALF` 50 / hero 56, the same look), only the hero row's ONE box is split into one box per hero side by
+  side. With one hero it is today's box unchanged (portrait, name, level, health and xp bars). With 2-4 the boxes narrow:
+  keep the portrait, the health bar and the level; drop or shorten the name as room runs out; add the ready tab. Tapping a
+  hero opens today's hero menu (his abilities, Change hero) for THAT hero; mimic today's `talentPanel` look in the tray
+  (your own component, `hideMenu: true`). With 5 heroes say how it holds (arithmetic is fine).
+- **E, the right rail** (`concept/herotray-e.jsx`, start from `concept/herotray-b-fix.jsx`): B fixed's floating tiles in a
+  COLUMN down the board's RIGHT edge, over the castle band (the owner allows covering the castle), top to bottom heroes then
+  a gap then Masons and militia. The picked hero's abilities fan out to the LEFT of his tile, over the board. Keep the
+  column clear of the gold / lives chips, the wave chip, speed buttons and the tray head. Check where the road meets the gate
+  (it ends on the right): the column should not sit over the gate itself if it can be avoided.
+Render with `node scripts/herotray-render.mjs opt=d` / `opt=e` (all phone and iPad cases).
