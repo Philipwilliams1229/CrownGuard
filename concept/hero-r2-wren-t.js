@@ -10,35 +10,38 @@ import { put, shift, nudge } from "./hero-r1-kit.js";
 export const NAME = "Wren, round 2 T";
 export const NOTE = "Round 1's C on the taller body: head about 30% of the height, long legs and a real torso. The hunting cap now shows a domed crown inside an upturned brim that runs out to a point; the face has whites and pupils, one brow lowered and one raised, and a crooked smile.";
 
+// The tones are today's Wren's (src/render/pix/fig-archer.js: RANGER #3d7448, TUNIC #5a8c44, CLOAK #335a30, SKIN #eccaa4,
+// HAIR #b5623a, LEG #6a4c34, BOOT #4a3224, LEATHER #7a5232, BOW #6a4424, GOLD #d8b34a) as each ramp's BODY tone, with a
+// soft step up to the lit tone and down to the shade, and the darker tinted line.
 export const LEGEND = {
-  // cap and mantle (ranger green): lit, mid, shade, outline
-  a: "#6cc060", b: "#429a4c", c: "#2d7240", d: "#1a4428",
-  // tunic (a yellower, lighter green): lit, mid, shade, outline / dark seam
-  e: "#a4d85a", f: "#78b840", h: "#568f30", i: "#2e5a1e",
-  // cloak behind her (a deeper, bluer green): lit, shade, outline
-  C: "#2a6640", j: "#1c4a36", k: "#102c20",
+  // cap and mantle (ranger green): lit, body, shade, outline
+  a: "#5a9a5e", b: "#3d7448", c: "#2c5a3c", d: "#183624",
+  // tunic: lit, body, shade, outline / dark seam
+  e: "#7fb256", f: "#5a8c44", h: "#446e38", i: "#28461f",
+  // cloak behind her: body, shade, outline
+  C: "#335a30", j: "#25452a", k: "#12261a",
   // skin: lit, mid, shade, outline
-  S: "#f8d8b0", s: "#e9b98c", t: "#c88e68", u: "#8a5038",
-  // auburn hair: lit, mid, shade, outline
-  Q: "#f09450", R: "#c96634", r: "#9a4422", w: "#5c2612",
-  // trousers (brown): lit, mid, shade, outline
-  L: "#b08a60", l: "#8e6846", m: "#6c4c32", n: "#3a261a",
-  // boots (dark leather): lit, mid, shade, outline
-  B: "#6e4a32", o: "#4c3226", p: "#36221c", q: "#1e120e",
-  // belt and quiver leather: lit, mid, outline
-  T: "#b98048", v: "#8a5a30", x: "#4a2c18",
+  S: "#f2d4ae", s: "#dcb08a", t: "#b98866", u: "#7c4a34",
+  // auburn hair: lit, body, shade, outline
+  Q: "#d98850", R: "#b5623a", r: "#8a4428", w: "#522412",
+  // trousers: lit, body, shade, outline
+  L: "#86644a", l: "#6a4c34", m: "#523828", n: "#2e1e16",
+  // boots: lit, body, shade, outline
+  B: "#624634", o: "#4a3224", p: "#35221a", q: "#1a100c",
+  // belt and quiver leather: lit, body, outline
+  T: "#9a6c44", v: "#7a5232", x: "#40281a",
   // bow wood: lit, shade, outline (hand-placed: the stave is 3 px, outline / lit / outline)
-  W: "#d09850", y: "#9a6430", z: "#56341a",
-  // gold (clasp, buckle): lit, shade, outline
-  G: "#ffe070", g: "#d09a30", Y: "#7a5616",
+  W: "#a87840", y: "#6a4424", z: "#3a2412",
+  // gold (clasp, buckle): lit, body, outline
+  G: "#f0d470", g: "#c09a38", Y: "#6a5016",
   // cap feather: cream, cream shade, outline; its red tip, red outline
-  F: "#fbf2d8", H: "#d2c6a2", J: "#857858", P: "#e04450", O: "#861c2a",
+  F: "#efe4c8", H: "#c2b594", J: "#7c7054", P: "#c23c48", O: "#6a1a26",
   // arrows in the quiver (single pixels, never outlined): cream fletching, red cock feather
-  A: "#f4ead0", D: "#d83c48",
+  A: "#e8dcc0", D: "#b03440",
   // bowstring, eye, white shine
-  Z: "#f4ecd6", E: "#2a1c2c", "*": "#ffffff",
+  Z: "#f2ead4", E: "#2a1c2c", "*": "#ffffff",
   // the face: iris green, blush, mouth
-  N: "#3f8a58", K: "#f0a890", M: "#a04838",
+  N: "#3f8a58", K: "#e6a88c", M: "#a8584a",
 };
 
 const W_ = 48, H_ = 62;
@@ -53,22 +56,22 @@ const BODY = [
   [14, 23, "aaaaabbGGbbbbbccc"],                               // the gold clasp
   [13, 24, "aaaaaabbGgbbbbbbccc"],
   [12, 25, "Caaaaabbbefbbbbbbcccj"],                           // the mantle parts over the tunic
-  [12, 26, "Caaaabbbbeffbbbbbcccj"],
+  [12, 26, "Caaabbbbbeffbbbbccccj"],
   [12, 27, "Cddddddddeffddddddddj"],                           // the mantle's hem
-  [11, 28, "CC" + "abbb" + "i" + "eeeeiffffh" + "i" + "jjjjj"],  // sleeve | tunic (a short placket) | cloak
-  [11, 29, "CC" + "abbb" + "i" + "eeeeiffffh" + "i" + "jjjjj"],
+  [11, 28, "CC" + "bbbc" + "i" + "ffffihhhhh" + "i" + "jjjjj"],  // sleeve | tunic (the mantle's shadow, a short placket) | cloak
+  [11, 29, "CC" + "abbb" + "i" + "eeefiffffh" + "i" + "jjjjj"],
   [11, 30, "CC" + "abbb" + "i" + TUN + "i" + "jjjjj"],
   [11, 31, "CC" + "abbb" + "i" + TUN + "i" + "jjjjj"],
   [11, 32, "CC" + "abbb" + "i" + TUN + "i" + "jjjjj"],
   [11, 33, "CC" + "abbb" + "i" + TUN + "i" + "jjjjj"],
-  [11, 34, "CC" + "abbc" + "i" + TUN + "i" + "jjjjj"],
+  [11, 34, "CC" + "abbc" + "i" + "eeeffffffh" + "i" + "jjjjj"],
   [11, 35, "CC" + "abbc" + "i" + "TTTTG*TTvv" + "i" + "jjjjj"],  // belt, the buckle's shine
   [11, 36, "CC" + "dddd" + "i" + "vvvvGgvvvv" + "i" + "jjjjj"],  // the cuff's shadow
-  [11, 37, "CC" + "SSSs" + "i" + TUN + "i" + "jjjjj"],           // the hand at the hip
+  [11, 37, "CC" + "SSSs" + "i" + "fffffffhhh" + "i" + "jjjjj"],           // the hand at the hip
   [11, 38, "CC" + "SSss" + "eeeeefffffhh" + "jjjjj"],            // the skirt flares
   [11, 39, "CCC" + "sst" + "eeeeefffffhh" + "jjjjj"],
-  [11, 40, "CCCj" + "eeeeeeffffffhh" + "jjjjj"],
-  [11, 41, "CCCj" + "eeieeeifffifhi" + "jjjj"],                  // the dagged hem
+  [11, 40, "CCCj" + "eeeeefffffffhh" + "jjjjj"],
+  [11, 41, "CCCj" + "efiffeifffihhi" + "jjjj"],                  // the dagged hem
 ];
 // ---- legs with the cloak behind; x from 11, rows 42..54 ----
 const LEG = "Lllmm";
@@ -76,17 +79,17 @@ const LEGS = [
   ".CCjj" + "nnnnn" + "jj" + "nnnnn" + "jjjjj",                  // the tunic's shadow
   ...Array(4).fill(".CCjj" + LEG + "jj" + LEG + "jjjj"),
   ".CCjj" + "LLllm" + "jj" + "LLllm" + "jjjj",                   // knees
-  ...Array(3).fill("..Cjj" + LEG + "jj" + LEG + "jjj"),
+  ...Array(3).fill("..Cjj" + "Lllmm" + "jj" + "Lllmm" + "jjj"),
   "..C.j" + LEG + "j." + LEG + "j.j",                            // the cloak's ragged hem
   ...Array(3).fill("....." + LEG + ".." + LEG),
 ];
 // ---- boots; x from 14, rows 55..61 ----
 const BOOTS = [
   ".TTTTTv..TTTTTv",    // the turned-down cuff
+  ".BBoopp..BBoopp",
   ".Booopp..Booopp",
   ".Booopp..Booopp",
-  ".Booopp..Booopp",
-  ".Booopp..Booopp",
+  ".Boooop..Boooop",
   "BBoooop..Boooopp",
   "ooooopp..ooooopp",
 ];
