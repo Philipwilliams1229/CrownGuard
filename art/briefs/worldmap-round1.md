@@ -212,3 +212,14 @@ a mountain chain with a named pass, a great forest, a river, a bay head, marsh; 
 basin those features enclose, drained by rivers that make sense (sources in the ranges, tributaries joining,
 the capital's lake fed and drained, mouths at the bay heads). The outer coast drawn with intent: no scalloped
 lobes; capes, fjords in the north, a drowned ragged fen coast, sandy bays in the Greenwood, islands.
+
+## Round 1d: the owner on G / H / I (2026-12-11)
+
+"Yeah I like I but I don't like that each one is separated by a bay." So `layout-j.js` = I (the great river, the
+gorge, the river-island capital, the uneven regions, the Long Estuary) with the outer regions joined by LAND:
+no Frostwake Bay and no Mourn Firth as borders. The Rimewater meets the Greenwood and the Hollowfen across
+country (the mountain wall running on toward each coast with a pass, snowline taiga thinning into the
+Greenwood's wood, cold moor and downs falling to the fen...), each border different. The estuary stays (it is
+the great river's mouth). The Crownlands' three coast boards (Brinewick, Kestrel, Blackcliff) get their sea
+from the estuary's head / shores or from a stretch of outer coast the Crownlands own, never from a bay cut in
+for the purpose. Also fix I's long legs (the Rimewater smaller or its stops respaced; target every leg under 100).
