@@ -36,8 +36,8 @@ const rep = (n, row) => Array(n).fill(row);
 
 // ---- the cape (behind everything): x 11, rows 27..57, 26 wide ----
 const CAPE = [
-  ...aep(8, ".uaeeeeeeeeeeeeeeeeeeeeeu."),
-  ...aep(21, "uAaeeeeeeeeeeeeeeeeeeeeeeu"),
+  ...rep(8, ".uaeeeeeeeeeeeeeeeeeeeeeu."),
+  ...rep(21, "uAaeeeeeeeeeeeeeeeeeeeeeeu"),
   ".uuaeeuuuueeeeeuuuueeeeuu.",
   "...uuu....uuuuu....uuuu...",
 ];
