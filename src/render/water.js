@@ -2353,5 +2353,5 @@ export const drawWaterLive = (ctx, g) => {
   // render/riverout.js, the same the land beyond is painted on; 2026-12-11, extend-view)
   if (isBoardView()) { for (const rv of RIVERS) drawCurrent(ctx, rv, g.time, wa, CLIP); return; }
   const clip = [VIEW.x0 - 4, VIEW.y0 - 4, W - WALL_W + 2, VIEW.y1 + 4];
-  RIVERS.forEach((rv, i) => drawCurrent(ctx, riverOut(rv, i, RUN_NEED), g.time, wa, clip));
+  RIVERS.forEach((rv, i) => drawCurrent(ctx, riverOut(rv, i, RUN_NEED, RIVERS), g.time, wa, clip));
 };

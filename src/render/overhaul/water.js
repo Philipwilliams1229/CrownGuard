@@ -16,7 +16,7 @@ import { register, OVH, ovhOn } from "./index.js";
 import { DAY } from "../../data/sun.js";
 import { RIVERS, PONDS, COAST, inSea } from "../../data/terrain.js";
 import { W, H } from "../../data/constants.js";
-import { buildField, bodies, riverIndex, waterDist as fieldDist, openWater as fieldOpen, clamp, sstep, hs, vn, bay, HFACE } from "./field.js";
+import { buildField, bodies, riverIndex, clipToBody, waterDist as fieldDist, openWater as fieldOpen, clamp, sstep, hs, vn, bay, HFACE } from "./field.js";
 import { buildLive, drawLive, liveMB } from "./waterlive.js";
 import { buildLife, drawLife, lifeMB } from "./waterlife.js";
 
@@ -230,7 +230,8 @@ function apronRiver(ctx, rv, rect, k) {
   // (rv may be the board's river or apron.js's copy run on past the board: the same points inside; the
   // field runs the body on along that same course, field.js bodies())
   const ri = riverIndex(rv), B = bodies()[ri]; if (!B) return;
-  const [a, b, c, e] = rect;
+  const cr = clipToBody(B, rect); if (!cr) return;
+  const [a, b, c, e] = cr;
   const kk = Math.max(1, Math.min(4, Math.round(k)));
   const F = buildField(a, b, c, e, kk, [B]);
   const img = paintField(F);

@@ -27,11 +27,21 @@ export const runOut = (x, y, ang, seed, len = 1400, step = 8, calm = 60) => {
 export const RUN_STEP = 10, RUN_CALM = 30;
 export const offEdge = ([x, y]) => x < 0 || y < 0 || y > H;   // (the right end goes in under the castle)
 // the river `rv` (RIVERS[i]) run on: { head (points before pts[0], in the river's order), tail (after its last) }
-export const riverRun = (rv, i, len = 1400) => {
-  const pts = rv.pts, n = pts.length;
-  const grow = (a, b) => runOut(a[0], a[1], Math.atan2(a[1] - b[1], a[0] - b[0]), i * 3.1 + 1.7, len, RUN_STEP, RUN_CALM);
-  const head = offEdge(pts[0]) ? grow(pts[0], pts[Math.min(2, n - 1)]).reverse() : [];
-  const tail = offEdge(pts[n - 1]) ? grow(pts[n - 1], pts[Math.max(0, n - 3)]) : [];
+// Rivers whose ends meet at one point off the board (Glacier Foot's two arms) run on as ONE: every one of them
+// takes the heading their ends share (the sum of their own) and the lowest river's wander.
+// `all` (optional): the board's rivers, to find such meetings (water.js, field.js pass RIVERS).
+const endOf = (rv, tail) => { const p = rv.pts, n = p.length; return tail ? [p[n - 1], p[Math.max(0, n - 3)]] : [p[0], p[Math.min(2, n - 1)]]; };
+export const riverRun = (rv, i, len = 1400, all = null) => {
+  const run = (tail) => {
+    const [a, b] = endOf(rv, tail);
+    if (!offEdge(a)) return [];
+    let ux = 0, uy = 0, seed = i;
+    const mates = all ? all.map((r, j) => [r, j]).filter(([r]) => { const [e] = endOf(r, tail); return offEdge(e) && Math.hypot(e[0] - a[0], e[1] - a[1]) < 6; }) : [[rv, i]];
+    for (const [r, j] of mates) { const [e, f] = endOf(r, tail), l = Math.hypot(e[0] - f[0], e[1] - f[1]) || 1; ux += (e[0] - f[0]) / l; uy += (e[1] - f[1]) / l; seed = Math.min(seed, j); }
+    if (Math.hypot(ux, uy) < 1e-3) { ux = a[0] - b[0]; uy = a[1] - b[1]; }
+    return runOut(a[0], a[1], Math.atan2(uy, ux), seed * 3.1 + 1.7, len, RUN_STEP, RUN_CALM);
+  };
+  const head = run(false).reverse(), tail = run(true);
   return { head, tail };
 };
 
@@ -46,14 +56,14 @@ const segsOf = (pts) => {
 // the whole river as apron.js's riversOut gives it ({ pts, w, segs }, no widths per point: water.js borrows
 // the board river's), cached on the board river's identity
 const OUT = new WeakMap();
-export const riverOut = (rv, i, len = 1400) => {
-  const k = `${i}|${len}`;
+export const riverOut = (rv, i, len = 1400, all = null) => {
+  const k = `${i}|${len}|${all ? all.length : 0}`;
   let m = OUT.get(rv);
   if (m && m[k]) return m[k];
   if (!m) { m = {}; OUT.set(rv, m); }
-  const { head, tail } = riverRun(rv, i, len);
-  const all = [...head, ...rv.pts, ...tail];
-  return (m[k] = { pts: all, w: rv.w, segs: segsOf(all) });
+  const { head, tail } = riverRun(rv, i, len, all);
+  const pts = [...head, ...rv.pts, ...tail];
+  return (m[k] = { pts, w: rv.w, segs: segsOf(pts) });
 };
 // how far past the board the land beyond can show (view.js MARGIN_CAP 160) plus room for a bank
 export const RUN_NEED = 260;

@@ -184,7 +184,7 @@ export function bodies() {
     // (render/riverout.js, the same as apron.js riversOut: straight for 30 units, then wandering), its end
     // width kept, so on a tall screen it carries on out of view (2026-12-11, extend-view). Its run lies
     // at s < 0 before the first point and s > total after the last; `total` stays the board river's.
-    const run = riverRun(rv, ri, RUN_NEED);
+    const run = riverRun(rv, ri, RUN_NEED, RIVERS);
     const ext = (pts, hw, at, sgn) => {
       const out = [];
       for (let i = 0; i < pts.length - 1; i++) {
@@ -231,6 +231,14 @@ export function bodies() {
 // the board river a drawn river stands for: RIVERS[i] itself, or a copy run on past the board (apron.js
 // riversOut, riverout.js riverOut), which carries the board river's own points inside it
 export const riverIndex = (rv) => { const i = RIVERS.indexOf(rv); return i >= 0 ? i : RIVERS.findIndex((r) => rv && rv.pts && rv.pts.includes(r.pts[0])); };
+
+// a rect clipped to where a river body can paint (its box and its run's), snapped to whole units; null if none
+export const clipToBody = (B, r) => {
+  const u = B.runBox ? [Math.min(B.box[0], B.runBox[0]), Math.min(B.box[1], B.runBox[1]), Math.max(B.box[2], B.runBox[2]), Math.max(B.box[3], B.runBox[3])] : B.box;
+  const P = 8;   // (the gorge's boulders stand a little past the field's reach)
+  const a = Math.max(r[0], Math.floor(u[0] - P)), b = Math.max(r[1], Math.floor(u[1] - P)), c = Math.min(r[2], Math.ceil(u[2] + P)), e = Math.min(r[3], Math.ceil(u[3] + P));
+  return c - a < 1 || e - b < 1 ? null : [a, b, c, e];
+};
 
 // a body's centre line at s (units along it): { x, y, ux, uy, hw }
 export function lineAt(B, s, out = {}) {
