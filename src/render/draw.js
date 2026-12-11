@@ -11,6 +11,7 @@
 // times the pixels inside the same footprint.
 
 import { VIEW, viewW, viewH } from "./view.js";
+import { drawApronGround, drawApronFront } from "./apron.js";   // the land past the board (agent 1, extend-view)
 import { pmStart, pm } from "./perfmark.js";
 import { W, H, CELL, S, INK, CASTLE_HP, RALLY_RANGE, RES } from "../data/constants.js";
 import { REALM } from "../data/maps.js";
@@ -93,12 +94,14 @@ function drawBanner(ctx, g) {
   ctx.translate(-slide, 0);
   // the ribbon: dark bar, a bright rule top and bottom, ends bleeding off-board
   // drawn wider than the board so the slide never uncovers its own edge
+  // (a4, 2026-12-11: the ribbon spans the whole VIEW, render/view.js, and its words sit in the VIEW's middle)
+  const rx0 = Math.min(-160, VIEW.x0 - 160), rw = Math.max(W, VIEW.x1) + 160 - rx0, mx = (VIEW.x0 + VIEW.x1) / 2;
   ctx.fillStyle = `rgba(14,12,18,${a * 0.72})`;
-  ctx.fillRect(-160, cy - hh, W + 320, hh * 2);
+  ctx.fillRect(rx0, cy - hh, rw, hh * 2);
   const edge = b.boss ? "224,90,80" : "216,179,74";
   ctx.fillStyle = `rgba(${edge},${a * 0.85})`;
-  ctx.fillRect(-160, cy - hh, W + 320, 2);
-  ctx.fillRect(-160, cy + hh - 2, W + 320, 2);
+  ctx.fillRect(rx0, cy - hh, rw, 2);
+  ctx.fillRect(rx0, cy + hh - 2, rw, 2);
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -107,12 +110,12 @@ function drawBanner(ctx, g) {
   // letter-spacing the hard way: canvas has no such property here
   const chars = [...b.text];
   const gap = 22 * 0.72 + 5;
-  let px = W / 2 - ((chars.length - 1) * gap) / 2;
+  let px = mx - ((chars.length - 1) * gap) / 2;
   for (const ch of chars) { ctx.fillText(ch, Math.round(px), cy + (b.sub ? -7 : 0)); px += gap; }
   if (b.sub) {
     ctx.font = canvasFont("board", 11);
     ctx.fillStyle = `rgba(196,190,176,${a * 0.85})`;
-    ctx.fillText(b.sub, W / 2, cy + 13);
+    ctx.fillText(b.sub, mx, cy + 13);
   }
   ctx.restore();
 }
@@ -150,6 +153,10 @@ export function draw(g, canvas, bufRef) {
 
   // the ground, painted once per realm at full detail, then the water that
   // lives on it and the road's kindling chevrons
+  // (the land past the board, in the VIEW's margin first: apron.js; nothing on a board-only view. Its strips
+  // stop at the board's edge, and its bake tells the ground layer which trees out there throw shadows onto
+  // the board, so the ground bakes once, not twice, at a level's start)
+  drawApronGround(ctx);
   const ground = groundLayer();
   ctx.drawImage(ground, 0, 0, W, H);
   // A River Watch's reach is its water: the river, pond or sea stretch its
@@ -478,6 +485,7 @@ export function draw(g, canvas, bufRef) {
   drawables.sort((a, b) => a.y - b.y);
   pm("prep");
   for (const d of drawables) d.fn();
+  drawApronFront(ctx);   // the landmarks south of the board, in front of everything north of them (apron.js)
   pm("actors");
   drawBandNotes(ctx, g);   // the King's Band: a note over every hall it plays for, on the beat
   // the Masons' barricades' health, over the foes hacking at them (barricade.js)

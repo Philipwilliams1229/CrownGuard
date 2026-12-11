@@ -47,6 +47,8 @@ import { nearestOnPath } from "../engine/path.js";
 import { lighten, darken, mix, rgb, hash, PX } from "./paint.js";
 import { lookOf, depthStep, BAYER4, DEPTH_N, waterPal } from "./waterlook.js";
 import { DAY } from "../data/sun.js";
+import { VIEW, isBoardView } from "./view.js";
+import { riverOut, RUN_NEED } from "./riverout.js";
 
 const DEFAULT_WATER = { deep: "#3a6a86", edge: "#5590a8", shine: "#a8d8e8" };
 const SWAMP_WATER = { deep: "#2c4a3c", edge: "#3d5c44", shine: "#7aa078" };
@@ -2347,5 +2349,9 @@ export const drawWaterLive = (ctx, g) => {
   if (!RIVERS.length) return;
   const wa = waterPal();
   if (BOARD.key === boardKey()) drawRockFoam(ctx, BOARD.rocks, g.time, wa);
-  for (const rv of RIVERS) drawCurrent(ctx, rv, g.time, wa, CLIP);
+  // (a screen that shows the land beyond the board: the current runs on along each river's course past it,
+  // render/riverout.js, the same the land beyond is painted on; 2026-12-11, extend-view)
+  if (isBoardView()) { for (const rv of RIVERS) drawCurrent(ctx, rv, g.time, wa, CLIP); return; }
+  const clip = [VIEW.x0 - 4, VIEW.y0 - 4, W - WALL_W + 2, VIEW.y1 + 4];
+  RIVERS.forEach((rv, i) => drawCurrent(ctx, riverOut(rv, i, RUN_NEED), g.time, wa, clip));
 };

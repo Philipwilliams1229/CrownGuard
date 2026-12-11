@@ -16,7 +16,7 @@ import { register, OVH, ovhOn } from "./index.js";
 import { DAY } from "../../data/sun.js";
 import { RIVERS, PONDS, COAST, inSea } from "../../data/terrain.js";
 import { W, H } from "../../data/constants.js";
-import { buildField, bodies, waterDist as fieldDist, openWater as fieldOpen, clamp, sstep, hs, vn, bay, HFACE } from "./field.js";
+import { buildField, bodies, riverIndex, waterDist as fieldDist, openWater as fieldOpen, clamp, sstep, hs, vn, bay, HFACE } from "./field.js";
 import { buildLive, drawLive, liveMB } from "./waterlive.js";
 import { buildLife, drawLife, lifeMB } from "./waterlife.js";
 
@@ -227,11 +227,14 @@ function bakeWater(ctx) {
 }
 
 function apronRiver(ctx, rv, rect, k) {
-  const ri = RIVERS.indexOf(rv), B = bodies()[ri]; if (!B) return;
+  // (rv may be the board's river or apron.js's copy run on past the board: the same points inside; the
+  // field runs the body on along that same course, field.js bodies())
+  const ri = riverIndex(rv), B = bodies()[ri]; if (!B) return;
   const [a, b, c, e] = rect;
   const kk = Math.max(1, Math.min(4, Math.round(k)));
   const F = buildField(a, b, c, e, kk, [B]);
   const img = paintField(F);
+  dressStatic(F, img);
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   ctx.drawImage(toCanvas(img), a, b, F.w / kk, F.h / kk);
   ctx.imageSmoothingEnabled = sm;
