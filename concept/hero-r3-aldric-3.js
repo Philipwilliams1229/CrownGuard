@@ -53,25 +53,25 @@ const BASE = [
   "......aCEa.............aCqeTSeqeSRaBAa..................",  // 16
   "......aBCE.............aCpRTSRpRSRaBAa..................",  // 17
   ".......aCEa............aCSSTRSSSRUaBAa..................",  // 18
-  ".......aCEa............aCSSRSSSSRUaBAa..................",  // 19
-  "........BCEa...........aaSuuRSSSRUaAAa..................",  // 20
-  "........aCEa............arSTSRUraaZZa...................",  // 21
+  ".......aCEa............aCSSSSSSSRUaBAa..................",  // 19
+  "........BCEa...........aaSSuuRSSRUaAAa..................",  // 20
+  "........aCEa............arSTTRUraaZZa...................",  // 21
   "........aCDa............acccbbbbbZZYaaaaa...............",  // 22
   ".........aCEa.......aaaaaZbbbbbZZaaaDEDDCaa.............",  // 23
   ".........aCEa......aEEDDaDDBAADBaCaEEDDCCBa.............",  // 24
   ".........aBCEa....aEDDCCJDEEDDDBCaEDDCCCEBBa............",  // 25
-  "..........aCEa....aDCCCCaDDDDDDBCaDCCCCCBBAa............",  // 26
-  "..........aCDa....aIICCBaDIDDDDHAaICCCBBBAGa............",  // 27
-  "...........aCEa....aaHHHaDPIDDHONaaABBBAAAa.............",  // 28
-  "...........aCEa....aDCCBaCKPIHOONkkkkkkkkkkkk...........",  // 29
+  "..........aCEa....aDCCCCaDIDDDDHCaDCCCCCBBAa............",  // 26
+  "..........aCDa....aIICCBaDPIDDHONaICCCBBBAGa............",  // 27
+  "...........aCEa....aaHHHaDKPIHOONaaABBBAAAa.............",  // 28
+  "...........aCEa....aDCCBaCKPPOOONkkkkkkkkkkkk...........",  // 29
   "...........aBDE..ffaDCCBaCKPPOONkJJJIIIIIIHHHk..........",  // 30
   "............aDfffIfaDCBBaCKPOOONkJQQQQQPPOOOHk..........",  // 31
   "...........ffIIHHGfaDCBAaBKPOONNkJQQQQPPPOOOHk..........",  // 32
   "..........fIHHGGff.aCCBAaBKOPOONkIQQIQIPIOONHk..........",  // 33
   "..........fGGfaaaaaaADEDaBKOPONNkIQQIHIHGOONHk..........",  // 34
-  "...........ffEDDCBHDCDECaBKOOONKkIQQHHHGGOONHk..........",  // 35
-  "............aCCBBAGCCCDBavvfIIfvkIHPGGGGFOONGk..........",  // 36
-  "............aEDCCBHCBBCAavvfHGfvkIPPPPPOOONNGkk.........",  // 37
+  "...........ffEEDCBHDCDECaBKOOONKkIQQHHHGGOONHk..........",  // 35
+  "............aBBBAAGCCCDBavvfIIfvkIHPGGGGFOONGk..........",  // 36
+  "............aEDDCBHCBBCAavvfHGfvkIPPPPPOOONNGkk.........",  // 37
   "............aCBBAAGBAaaa.kQQPPPOkHHPPPHOOONGGkk.........",  // 38
   ".............aavWvaaa...kPPNPPOOOkNPPPGOONNGkKk.........",  // 39
   "...............fIf......kPPNOOOkOkNHOOFOONGGkNKk........",  // 40
