@@ -1409,6 +1409,12 @@ north in to the Throne of Dust, the King's Road in to the Citadel); today's orde
 reorder. The Crownlands' three coast boards (Brinewick, Kestrel, Blackcliff: 4th / 8th / 13th) are what forces sea
 into the heartland in any layout. Next: `layout-final.js` (L polished), then the look (PART B, four close-up patches).
 A sketch means a sketch: the owner asked for quick layouts before any detailed art.
+**The look, round 1** (same day): four close-up patches of L at 4 art px a map unit (`concept/worldmap/style-<region>.js`, the
+advisor's fix pass in `style-<region>-fix.js`, recipes and the ONE MAP rules in `art/briefs/worldmap-patch-fixes.md`: the
+Crownlands' water and houses, the Hollowfen's road, flat stepped tones), lab `worldmap-style-lab.html?mod=<region>[-fix]`.
+Review page: private Artifact "Crownguard World Map: the continent and the look" (slug be5f223e-274b-4372-9e70-0181af304825;
+`node scripts/worldmap-page.mjs out=<dir>/index.html`, then publish_files with slug + base_version). Awaiting the owner's
+verdict on the look. The whole map at this detail (~4800 px square) must ship as pre-baked tiles per sun, moving bits live.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
