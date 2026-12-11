@@ -15,6 +15,10 @@
 //   ranges: [ { pts: [[x,y]...], w } ],          // mountain chains (a polyline, w = width in units)
 //   rivers: [ { pts: [[x,y]...], w, name?, even? } ],   // source first, mouth last; even: one width all along (a ring river: repeat the first point last)
 //   lakes:  [ { x, y, rx, ry, name? } ],
+//   waters: [ [[x,y],...] ],          // optional GREAT LAKES: closed outlines of inland water, smoothed. Their shore
+//                                     // counts as COAST for the check (a coast board may stand on it) and they are
+//                                     // not "lakes" for the pond rules.
+//   isles:  [ [[x,y],...] ],          // optional islands standing in a great lake (the capital's)
 //   woods:  [ { x, y, rx, ry } ],
 //   places: [ { name, x, y, kind } ], // kind: capital | town | fort | ruin | hall | port | pass | isle
 //   labels: [ { t, x, y, size? } ],   // seas, bays, ranges
@@ -71,16 +75,17 @@ export function build(L) {
   const regions = Object.fromEntries(Object.entries(L.regions).map(([k, p]) => [k, smooth(p)]));
   const rivers = (L.rivers || []).map((r) => ({ ...r, line: smooth(r.pts, false) }));
   const ranges = (L.ranges || []).map((r) => ({ ...r, line: smooth(r.pts, false) }));
-  const onLand = (x, y) => land.some((p) => inPoly(p, x, y));
+  const waters = (L.waters || []).map((p) => smooth(p)), isles = (L.isles || []).map((p) => smooth(p));
+  const onLand = (x, y) => isles.some((p) => inPoly(p, x, y)) || (land.some((p) => inPoly(p, x, y)) && !waters.some((p) => inPoly(p, x, y)));
   const regionAt = (x, y) => { for (const k in regions) if (inPoly(regions[k], x, y)) return k; return null; };
-  const dCoast = (x, y) => Math.min(...land.map((p) => dLine(p, x, y, true)));
+  const dCoast = (x, y) => Math.min(...[...land, ...waters, ...isles].map((p) => dLine(p, x, y, true)));
   const dRiver = (x, y) => Math.min(1e9, ...rivers.map((r) => dLine(r.line, x, y)));
   const dLake = (x, y) => Math.min(1e9, ...(L.lakes || []).map((m) => {      // edge distance, <0 inside
     const k = Math.hypot((x - m.x) / m.rx, (y - m.y) / m.ry);
     return (k - 1) * Math.min(m.rx, m.ry);
   }));
   const dRange = (x, y) => Math.min(1e9, ...ranges.map((r) => dLine(r.line, x, y) - r.w / 2));
-  return { land, regions, rivers, ranges, onLand, regionAt, dCoast, dRiver, dLake, dRange };
+  return { land, waters, isles, regions, rivers, ranges, onLand, regionAt, dCoast, dRiver, dLake, dRange };
 }
 
 // ---------- the march check ----------
@@ -202,6 +207,9 @@ export function paint(cv, L, LEVELS, { S = 2, order = ORDER_STORY, labels = true
       c.fillStyle = "#ffffff22"; c.beginPath(); c.arc(x - 0.8, y - 0.8, 1.2, 0, 7); c.fill();
     }
   }
+  // great lakes and their islands
+  for (const p of G.waters) { path(p); c.fillStyle = PAL.sea; c.fill(); c.save(); c.clip(); c.strokeStyle = PAL.shal; c.lineWidth = 10; c.globalAlpha = 0.5; c.stroke(); c.restore(); c.strokeStyle = PAL.ink; c.lineWidth = 1; c.stroke(); }
+  for (const p of G.isles) { path(p); c.fillStyle = PAL[G.regionAt(p[0][0], p[0][1])] || PAL.wild; c.fill(); c.strokeStyle = PAL.ink; c.lineWidth = 1; c.stroke(); }
   // lakes, rivers
   for (const m of L.lakes || []) { c.beginPath(); c.ellipse(m.x, m.y, m.rx, m.ry, 0, 0, 7); c.fillStyle = PAL.lake; c.fill(); c.strokeStyle = "#1d3a55"; c.lineWidth = 0.8; c.stroke(); }
   for (const rv of G.rivers) {

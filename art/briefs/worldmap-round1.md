@@ -223,3 +223,26 @@ Greenwood's wood, cold moor and downs falling to the fen...), each border differ
 the great river's mouth). The Crownlands' three coast boards (Brinewick, Kestrel, Blackcliff) get their sea
 from the estuary's head / shores or from a stretch of outer coast the Crownlands own, never from a bay cut in
 for the purpose. Also fix I's long legs (the Rimewater smaller or its stops respaced; target every leg under 100).
+
+## Round 1e: the owner on J (2026-12-11)
+
+The lead showed J and its problem (the Crownlands' three coast boards, 4th / 8th / 13th in the march, had been
+given two tidal arms that read as a moat) with three fixes, recommending a great lake at the heart. The owner:
+"Ok yeah I like that but make the bay in between the ice and marsh, instead of between the meadow and marsh.
+Make the change from meadow to marsh kinda gradual with that great river splitting off into a bunch of little
+branches. 2 more sketches."
+
+So, from J: (1) NO estuary between the Greenwood and the Hollowfen. South of the capital the great river breaks
+into a DELTA: many small branching channels fanning to the south coast, the Greenwood's meadow grading east
+into reed and wet ground and then true fen across it, no line (regions may overlap softly there; the Vale Road
+side stays dry meadow, the Throne of Dust side is fen). (2) ONE bay, in the east / north-east, between the
+Rimewater and the Hollowfen (the Jarl's Fjord on its north shore, the Grave Road on its south). (3) Rimewater |
+Greenwood stays J's land border (the Greyfells spur and the Ravengate). No tidal arms round the Crownlands.
+Two sketches that differ in where the Crownlands' coast boards get their water:
+- **K: the lake at the heart.** The capital on an island in a GREAT LAKE (`waters` + `isles` in the kit: its
+  shore counts as coast), fed by the Aldwater from the gorge and drained south to the delta. Brinewick, Kestrel
+  and Blackcliff are lake ports / lake cliffs; the Crownlands march circles the lake inward to the Citadel Gate
+  on the island.
+- **L: the bay's head.** No great lake: the capital on its river island as in J. The eastern bay reaches in to
+  the Crownlands' north-east corner, and the Crownlands get what sea they need from that bay's head and the
+  delta's tidal head; the artist finds the most natural arrangement and says what it costs.
