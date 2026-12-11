@@ -204,7 +204,7 @@ export default {
     { t: "THE GREENWOOD", x: 330, y: 860, size: 12 },
     { t: "THE RIMEWATER", x: 700, y: 330, size: 12 },
     { t: "THE HOLLOWFEN", x: 1250, y: 820, size: 12 },
-    { t: "THE CROWNLANDS", x: 880, y: 600, size: 8 },
+    { t: "THE CROWNLANDS", x: 700, y: 630, size: 8 },
     { t: "The Rimewall", x: 870, y: 490, size: 7 },
     { t: "The Ice Crown", x: 920, y: 300, size: 7 },
     { t: "The Hrafnfells", x: 480, y: 360, size: 7 },
