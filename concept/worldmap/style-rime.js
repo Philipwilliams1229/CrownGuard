@@ -98,6 +98,7 @@ const RIDGES = [
 ];
 const GLACIER = [[152, 36], [160, 46], [160, 58], [150, 70], [133, 82], [116, 94], [104, 104], [99, 110]];
 const LAKE = { x: 97, y: 117, rx: 12.5, ry: 6.5, lvl: 4 };
+const BERGS = [[378, 450, 4], [398, 445, 3], [366, 460, 2.5], [410, 458, 2], [388, 466, 3.5], [352, 452, 2]];
 const ALD = [[101, 122], [107, 131], [116, 138], [120, 145], [124, 152], [129, 160], [133, 170]];
 const TORRENT = [[88, 72], [81, 83], [72, 94], [62, 102], [51, 108], [39, 113]];
 const FAN = { x: 41, y: 113, r: 10 };
@@ -201,11 +202,11 @@ function buildWorld() {
     const t = near(tor, x, y), tw = U(0.55 + 0.6 * t.t);
     if (t.d < tw + U(5)) { const fl = 40 * Math.pow(1 - t.t, 1.4); if (H > fl) H = H + (fl - H) * sstep(tw + U(5), tw, t.d); }
     // the road's country stays low and even
-    const r = near(road, x, y); if (r.d < U(5)) H = H + (Math.min(H, 7) - H) * sstep(U(5), U(1.5), r.d);
+    const r = near(road, x, y); if (r.d < U(12)) H = H + (Math.min(H, 7 + Math.max(0, r.d - U(2)) * 0.55) - H) * sstep(U(12), U(2), r.d);
     for (const [sx, sy] of STOPS) { const d = Math.hypot(x - U(sx), y - U(sy)); if (d < U(8)) H = H + (Math.min(H, 6) - H) * sstep(U(8), U(5), d); }
     h[i] = Math.max(0.5, H);
     if (mat[i] === M.ICE) continue;
-    if (le < 1 + (fbm(x / 8, y / 8, 21) - 0.5) * 0.35) { mat[i] = M.LAKE; h[i] = LAKE.lvl; aux[i] = 1 - le; continue; }
+    if (le < 1 + (fbm(x / 8, y / 8, 21) - 0.5) * 0.45 + (fbm(x / 26, y / 26, 20) - 0.5) * 0.7) { mat[i] = M.LAKE; h[i] = LAKE.lvl; aux[i] = 1 - le; continue; }
     if (a.d < aw + (fbm(x / 5, y / 5, 22) - 0.5) * 3 && a.s > 10) { mat[i] = M.RIVER; aux[i] = a.s; aux2[i] = a.d / aw; h[i] = LAKE.lvl - 2 * a.t; continue; }
     if (t.d < tw) { mat[i] = M.RIVER; aux[i] = t.s + 5000; aux2[i] = t.d / tw; h[i] = Math.min(h[i], 40 * Math.pow(1 - t.t, 1.4)); continue; }
     mat[i] = M.SNOW;
@@ -430,7 +431,7 @@ function bake(sunId) {
     let gx = (h[y * PW + xp] - h[y * PW + xm]) / (xp - xm), gy = (h[yp * PW + x] - h[ym * PW + x]) / (yp - ym);
     if (m === M.SNOW || m === M.CLEAR || m === M.ROAD) {                     // wind-carved snow: sastrugi ridges, NW wind
       const rx = (x * 0.8 + y * 0.6), ry = (-x * 0.6 + y * 0.8), k = (h[i] < 14 ? 1 : 0.35) * (m === M.SNOW ? 1 : 0.25);
-      const f = (a, b) => 7 * fbm(a / 110, b / 34, 61) + 2.2 * ridged(a / 40, b / 13, 62);
+      const f = (a, b) => 7 * fbm(a / 110, b / 34, 61) + 1.1 * ridged(a / 40, b / 13, 62);
       gx += k * (f(rx + 2, ry) - f(rx - 2, ry)) / 4 * 0.8 - k * (f(rx, ry + 2) - f(rx, ry - 2)) / 4 * 0.6;
       gy += k * (f(rx + 2, ry) - f(rx - 2, ry)) / 4 * 0.6 + k * (f(rx, ry + 2) - f(rx, ry - 2)) / 4 * 0.8;
     }
@@ -462,11 +463,13 @@ function bake(sunId) {
         if (tt < 0.3 && bay(x, y) * 0.18 + 0.12 > tt) c = pick(SNOW, 0.35 + t * 0.62, x, y);      // the firn: the icefield's snow
         break;
       }
-      case M.LAKE: { const k = aux[i]; c = pick(MILK, 0.95 - sstep(0, 0.55, k) * 0.78 + (n1 - 0.5) * 0.08, x, y);
-        if (k < 0.09) c = hx("#244e5a");                                                          // the wet rim
+      case M.LAKE: { const k = Math.max(0, aux[i]); c = pick(MILK, 0.95 - sstep(0, 0.55, k) * 0.78 + (n1 - 0.5) * 0.08, x, y);
+        if (k < 0.12 && y > 2 && land[i - 2 * PW] && mat[i - 2 * PW] !== M.LAKE) c = hx("#244e5a");   // the waterline under the north bank
+        else if (k < 0.1) c = MILK[5];
         else if (k < 0.2 && fbm(x / 10, y / 10, 88) > 0.52) c = pick(FLOE, 0.55 + t * 0.4, x, y);   // shore-ice shelf
-        const bg = Math.hypot(x / S - 98, (y / S - 113) * 1.6);                                    // calved bergs off the snout
-        if (bg < 9 && hash(x >> 2, y >> 2, 89) < 0.13) c = (x & 3) < 2 && (y & 3) < 2 ? FLOE[4] : FLOE[2];
+        for (const [bx, by, br] of BERGS) { const dx = x - bx, dy = y - by, e = dx * dx / (br * br) + dy * dy / (br * br * 0.5);   // calved bergs off the snout
+          if (e < 1 + (hash(x, y, 89) - 0.5) * 0.5) c = dx + dy < -br * 0.3 ? FLOE[4] : dx + dy > br * 0.5 ? FLOE[1] : FLOE[3];
+          else if (e < 1.6 && dy > 0 && dx > -1) c = mix(c, MILK[0], 0.5); }
         break; }
       case M.RIVER: {
         const k = aux2[i], tor = aux[i] >= 5000;
@@ -514,7 +517,7 @@ function bake(sunId) {
     if (sun.warm && (land[i] || m === M.FLOE || m === M.FAST)) {
       if (!shd && lit[i] > 0.3) c = mix(c, sun.lit, 0.42 * sstep(0.3, 0.9, lit[i]));
       else c = mix(c, sun.shade, 0.2 + (shd ? 0.14 : 0));
-    } else if (sun.warm) c = mix(mix(c, sun.shade, 0.1), sun.lit, (m === M.SEA && dW[i] > 4 && (Math.sin(x * 0.3 + y * 1.7) + fbm(x / 30, y / 12, 99) * 0.8 > 1.25)) ? 0.45 : 0);
+    } else if (sun.warm) c = mix(mix(c, sun.shade, 0.1), sun.lit, (m === M.SEA && dW[i] > 4 && (Math.sin(x * 0.3 + y * 1.7) + fbm(x / 30, y / 12, 99) * 0.8 > 1.3) && hash(x >> 1, y, 99) < 0.35) ? 0.45 : 0);
     else if (shd && land[i]) c = mix(c, sun.shade, 0.18);
     if ((m === M.SNOW || m === M.ROCK) && y < GH - 3 && (h[i] - h[i + 2 * PW]) / 2 > 1 / KP * 0.8) { c = faceCol(x, y, 3, m); if (sun.warm) c = mix(c, sun.shade, 0.25); }
     if ((m === M.SNOW || m === M.ROCK) && h[i] > 22 && x > 3 && y > 3 && x < PW - 4 && y < GH - 4) {   // crests: a lit rim on the ridge line
@@ -624,7 +627,7 @@ function animate(base, frame, sunId) {
       if (v < 2.5 && aux2[i] < 0.75 && hash(gx >> 1, gy >> 1, 94) < 0.6) setp(x, y, hx("#dff2ee"), 0.8);
     } else if (m === M.LAKE) {
       const gy = (i / PW) | 0, gx = i - gy * PW;
-      if (Math.sin(gx * 0.21 + gy * 0.05 - ph * TAU) > 0.96 && hash(gx, gy, 95) < 0.5) setp(x, y, hx("#d6efe8"), 0.6);
+      if (Math.sin(gy * 0.55 + gx * 0.05 + Math.sin(gx * 0.08) * 2 - ph * TAU) > 0.93 && hash(gx >> 1, gy, 95) < 0.45) setp(x, y, hx("#d6efe8"), 0.55);
     }
   }
   // the drifting cloud shadow (fades in and out over the loop, so the loop is seamless)
@@ -639,8 +642,9 @@ function animate(base, frame, sunId) {
   for (let k = 0; k < 6; k++) {
     const p = (ph + k / 6) % 1, r = 1.6 + p * 3.6, px = chim[0] + p * 30 + Math.sin(p * 7 + k) * 2, py = chim[1] - 2 - p * 34;
     for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) {
-      if (i * i + j * j > r * r) continue; if (bay(Math.round(px + i), Math.round(py + j)) > 1.05 - p * 0.75) continue;
-      setp(Math.round(px + i), Math.round(py + j), j < 0 && i < 0 ? hx("#d8dae6") : j > 0 ? hx("#6e7092") : hx("#9a9cb6"), 0.9 - p * 0.3);
+      if (i * i + j * j > r * r) continue; if (bay(Math.round(px + i), Math.round(py + j)) > 1.35 - p * 1.1) continue;
+      const rim = i * i + j * j > (r - 1) * (r - 1);
+      setp(Math.round(px + i), Math.round(py + j), j < -r * 0.3 && i < 0 ? hx("#e2e4ee") : j > r * 0.35 || (rim && i > 0) ? hx("#666888") : hx("#9799b4"), 0.95 - p * 0.25);
     }
   }
   // the steading's light flickers (on at golden / sunrise; a door glow at noon)

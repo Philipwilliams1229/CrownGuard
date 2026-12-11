@@ -131,7 +131,7 @@ const RAMP = {
   [MAT.PLOU]: ["#2c1e18", "#432e22", "#5a3e2e", "#72523a", "#88684a"],
   [MAT.GREEN]: ["#36452a", "#4a5c30", "#5e7238", "#768844", "#8e9e52"],
   [MAT.PAST]: ["#3e4628", "#525e30", "#687438", "#808a44", "#989e52"],
-  [MAT.ROCK]: ["#33333d", "#4e4e58", "#6c6b72", "#8e8b88", "#afaaa0"],
+  [MAT.ROCK]: ["#2c2830", "#443e46", "#5e5658", "#7e746c", "#9e9282"],
   [MAT.BAS]: ["#18161e", "#24222c", "#34303c", "#4a4652", "#625c68"],
   [MAT.SCREE]: ["#44403f", "#5e5852", "#7a7268", "#988e7e", "#b0a692"],
   [MAT.SNOW]: ["#6e7ca0", "#94a2c4", "#bcc8e0", "#dde4f0", "#f4f6fb"],
@@ -372,7 +372,8 @@ function build(sunId) {
     if (!wk && db < bw) { wk = 4; d = bw - db; s = sb; }
     const yn = yAtX(FN, u), ys = yAtX(FS, u);
     let fd = -1;
-    if (u >= 178 && yn !== null) { const j2 = (fbm(u / 4, v / 4 + 9, 2) - 0.5) * 2.2; fd = Math.min(v - yn - j2 * 0.6, ys - v + j2 * 0.4, (u - 180) * 1.2 + 0.6); if (fd > 0) { wk = 2; d = fd; } }
+    if (u >= 178 && yn !== null) { const j2 = (fbm(u / 4, v / 4 + 9, 2) - 0.5) * 2.2; fd = Math.min(v - yn - j2 * 0.6, ys - v + j2 * 0.4, (u - 180) * 1.2 + 0.6); const ds = Math.hypot(u - SKERRY.u, (v - SKERRY.v) * 1.3) - SKERRY.r - (fbm(u, v, 2) - 0.5) * 1.2;
+      if (fd > 0 && ds > 0) { wk = 2; d = Math.min(fd, ds * 1.3); } else if (fd > 0) { wk = 0; d = 0; } }
     const dt = Math.hypot((u - TARN.u) / TARN.rx, (v - TARN.v) / TARN.ry) + (fbm(u / 3, v / 3, 2) - 0.5) * 0.25;
     if (dt < 1) { wk = 3; d = (1 - dt) * 4; }
     // land height
@@ -385,7 +386,8 @@ function build(sunId) {
     if (rw > 0) {
       const rid = 1 - Math.abs(2 * fbm(u / 9, v / 26, 4) - 1), rid2 = 1 - Math.abs(2 * fbm(u / 4.5, v / 9 + 30, 3) - 1);
       let hm = Math.pow(rw, 1.15) * (180 + 280 * rid * rid + 30 * rid2);
-      hm -= (hm % 40) * 0.22 * sstep(20, 60, hm);           // stacked loaves, not a smooth cone
+      const ter = 26 + 8 * fbm(u / 7, v / 7, 2);
+      hm -= (hm % ter) * 0.62 * sstep(20, 60, hm);           // stacked loaves: ledges and risers, not a smooth cone
       const gu = xAtY(MAIN.pts, Math.max(-89, Math.min(63, v))) ?? 99, du = Math.abs(u - gu), gw = 4.5 + Math.max(0, crest - v) * 0.45;
       hm *= 0.04 + 0.96 * sstep(gw * 0.45, gw * 2.2, du);
       const bu = Math.abs(u - (xAtY(BECK.pts, Math.max(-69, Math.min(63, v))) ?? 178)); hm *= 0.55 + 0.45 * sstep(1, 6, bu);
@@ -399,7 +401,8 @@ function build(sunId) {
     h += 42 * plat * bk;
     // the crag line above Undercliff: a ridge with a sheer south face
     const ridge = sstep(181, 190, u + (fbm(v / 5, 1, 2) - 0.5) * 6) * sstep(110, 116, v) * (1 - sstep(127.5, 129.5, v + (fbm(u / 4, 7, 2) - 0.5) * 3.5));
-    h += 44 * ridge * (0.85 + 0.3 * fbm(u / 6, v / 6, 2));
+    h += ridge * (22 + 40 * fbm(u / 9, 3.7, 3) + 10 * (1 - Math.abs(2 * fbm(u / 3, v / 3, 2) - 1)));
+    { const ds = Math.hypot(u - SKERRY.u, (v - SKERRY.v) * 1.3) / SKERRY.r; if (ds < 1.3 && u > 200) h = 6 + 20 * sstep(1.1, 0.5, ds) * (0.8 + 0.4 * fbm(u * 2, v * 2, 2)); }
     // the citadel's rock
     const rr = Math.hypot(u - ROCK.u, (v - ROCK.v) * 1.15) / ROCK.r + (fbm(u / 2.5, v / 2.5, 2) - 0.5) * 0.18;
     if (rr < 1.15) h = Math.max(h, 9 + 48 * sstep(1.0, 0.955, rr) + 6 * sstep(0.9, 0.4, rr));
@@ -408,7 +411,7 @@ function build(sunId) {
     if (cr < 1.05 && rr > 1) h = lerp(h, 9, sstep(1.05, 0.95, cr));
     // banks: the land comes down to the water in a low face
     const wd = Math.min(rv, yn !== null ? -fd : 99, db - bw, (dt - 1) * 5);
-    if (!wk) { const capH = 3.5 + Math.max(0, wd) * 1.6; if (plat < 0.5 && rw < 0.05 && ridge < 0.2 && rr > 1) h = Math.min(h, capH); }
+    if (!wk) { const capH = 3.5 + Math.max(0, wd) * 1.6; if (plat < 0.5 && rw < 0.05 && ridge < 0.2 && rr > 1 && Math.hypot(u - SKERRY.u, v - SKERRY.v) > 5) h = Math.min(h, capH); }
     if (wk) h = 0;
     Hf[i] = h; wat[i] = wk; dep[i] = d; along[i] = s;
     // materials
@@ -419,9 +422,10 @@ function build(sunId) {
     else if (n1 > 0.58 && n3 > 0.64) m = MAT.BRACK;
     tone[i] = n3;
     if (rw > 0.08 && h > 30) m = n2 > 0.55 ? MAT.SCREE : MAT.ROCK;
-    if (plat > 0.4 && bk > 0.5) m = n2 > 0.72 ? MAT.MOOR : MAT.GRASS;
+    if (plat > 0.4 && bk > 0.5 && !(rw > 0.12 && h > 70)) m = n2 > 0.72 ? MAT.MOOR : MAT.GRASS;
     if (ridge > 0.5) m = n2 > 0.5 ? MAT.MOOR : MAT.GRASS;
     if (rr < 1.05) m = MAT.ROCK;
+    if (Math.hypot(u - SKERRY.u, (v - SKERRY.v) * 1.3) < SKERRY.r * 1.3) m = MAT.BAS;
     if (!wk && yn !== null && u > 186 && -fd < 2.6 && -fd > -1 && v > (yn + ys) / 2) m = MAT.SHING;      // the firth's south strand
     if (cr < 0.97 && rr > 1) m = MAT.PAVE;
     mat[i] = m;
@@ -504,11 +508,11 @@ function build(sunId) {
     }
   }
   // lone trees and the river's alders
-  for (let k = 0; k < 120; k++) {
+  for (let k = 0; k < 320; k++) {
     const u = rnd() * 244 - 2, v = rnd() * 175 - 5;
     if (!landAt(u, v) || stopClear(u, v) || roadNear(u, v, 2.4) || fieldAt(u, v) || inCity(u, v, 1.3) || HAt(u * S, v * S) > 60) continue;
     const nearW = waterNear(u, v, 3.5);
-    if (!nearW && rnd() < 0.6) continue;
+    if (!nearW && rnd() < 0.45) continue;
     if (nearW && waterNear(u, v, 1.6)) continue;
     place(nearW ? "oak" : ["beech", "larch", "oak", "thorn"][(rnd() * 4) | 0], u, v);
   }
@@ -590,6 +594,13 @@ function build(sunId) {
     add(house(8 + ((rnd() * 4) | 0), 4, 4, rnd() < 0.5 ? ROOF_TILE : ROOF_THATCH, rnd() < 0.5 ? WALL_TIMBER : WALL_LIME, { chimney: rnd() < 0.5, ol: 0.45 }), u, v, { hamlet: 1 });
   }
   for (let k = 0; k < 26; k++) { const u = 76 + (k % 6) * 2.2 + (rnd() - 0.5) * 0.6, v = 141 + ((k / 6) | 0) * 2.4 + (rnd() - 0.5) * 0.5; if (!inCity(u, v, 1.04) && landAt(u, v) && !waterNear(u, v, 1.5) && !stopClear(u, v, 6.5)) place("oak", u, v, 0.05); }
+  // farmsteads in the open country: a house, a barn, a rick, a thorn-hedged paddock
+  for (const [u, v] of [[124, 72], [72, 68], [226, 102]]) {
+    add(house(10, 5, 5, ROOF_THATCH, WALL_LIME, { chimney: true, ol: 0.45 }), u, v, { hamlet: 1 });
+    add(house(14, 6, 6, ROOF_TILE, WALL_TIMBER, { ol: 0.45, door: false }), u + 4.2, v - 2.2, { hamlet: 1 });
+    const rick = new Sp(7, 7, 3, 6); blob(rick, 3.5, 3.5, 2.6, 2.4, ROOF_THATCH, { seed: u, rag: 0.2, tex: 0.1 }); rick.outline(0.5); add(rick, u - 3, v - 1.5);
+    for (let a = 0; a < 40; a++) { const e = (a / 10) | 0, t = (a % 10) / 10, cs = [[-7, -4], [9, -4], [9, 6], [-7, 6]], p0 = cs[e], p1 = cs[(e + 1) % 4], uu = u + lerp(p0[0], p1[0], t), vv = v + lerp(p0[1], p1[1], t) + (e === 1 || e === 3 ? 0 : (rnd() - 0.5) * 0.4); if (landAt(uu, vv) && !roadNear(uu, vv, 1.8) && !stopClear(uu, vv, 6.5) && !waterNear(uu, vv, 1.2)) place(rnd() < 0.1 ? "oak" : "thorn", uu, vv, rnd() * 0.6); }
+  }
   // Blackcliff: a harbour town packed under its black cliff at the firth's head, a pier, a harbour light
   RNG = 31337;
   for (let v = 60.5; v < 82; v += 2.7) for (let u = 162; u < 186; u += 2.6 + rnd() * 0.6) {
@@ -607,9 +618,9 @@ function build(sunId) {
     pier.outline(0.55); add(pier, 182.2, 68.6, { pier: 1 });
   }
   // the beacon on Warden Moor: a stone stump, an iron basket, the fire
-  const bea = new Sp(9, 18, 4, 16);
-  for (let y = 8; y < 17; y++) for (let x = 1; x < 8; x++) { const nx = (x - 4) / 3.5, t = 0.3 + 0.55 * lightOf(nx, 0.6, 0.2) + (hash(x, y) - 0.5) * 0.15; if (Math.abs(nx) <= 1 - (16 - y) * 0.02) bea.set(x, y, grade(pick(WALL_STONE, t, x, y), t)); }
-  for (let x = 1; x < 8; x++) bea.set(x, 7, grade(hex("#2a2424"), 0.3));
+  const bea = new Sp(11, 24, 5, 22);
+  for (let y = 8; y < 23; y++) for (let x = 1; x < 10; x++) { const nx = (x - 5) / 4.5, t = 0.3 + 0.55 * lightOf(nx, 0.6, 0.2) + (hash(x, y) - 0.5) * 0.15; if (Math.abs(nx) <= 1 - (16 - y) * 0.02) bea.set(x, y, grade(pick(WALL_STONE, t, x, y), t)); }
+  for (let x = 1; x < 10; x++) { bea.set(x, 7, grade(hex("#2a2424"), 0.3)); if (x % 2) bea.set(x, 6, grade(hex("#3a3030"), 0.3)); }
   bea.outline(0.6); add(bea, 38, 43, { beacon: 1 });
   // a wayside cross at the crossroads and milestones are left to the game's flags
 
@@ -661,7 +672,7 @@ function build(sunId) {
     for (let wy = WY1 - 1; wy >= WY0; wy--) {
       const i = I(x, wy), h = Hf[i], top = Math.floor(wy - h * KZ);
       if (top >= ybuf) continue;
-      const xl = Math.max(0, x - 1), xr = Math.min(W - 1, x + 1), yu = Math.max(WY0, wy - 1), yd = Math.min(WY1 - 1, wy + 1);
+      const kk = h > 40 ? 4 : 1, xl = Math.max(0, x - kk), xr = Math.min(W - 1, x + kk), yu = Math.max(WY0, wy - kk), yd = Math.min(WY1 - 1, wy + kk);
       const gx = (Hf[I(xr, wy)] - Hf[I(xl, wy)]) / (xr - xl), gy = (Hf[I(x, yd)] - Hf[I(x, yu)]) / (yd - yu);
       const nl = Math.hypot(gx, gy, 1), b = lightOf(-gx / nl, -gy / nl, 1 / nl);
       const shade = sh[i];
@@ -700,11 +711,12 @@ function build(sunId) {
             if (h > 90 && fm === MAT.ROCK && hash(x >> 1, sy >> 1) > 0.55 && sy - top < 4) R = RAMP[MAT.SNOW];
           } else {
             let mm = m;
-            const snowLine = 92 + 36 * (fbm(x / 40, wy / 40, 2) - 0.5);
-            if (h > snowLine && (Math.hypot(gx, gy) < 1.6 || h > snowLine + 60)) mm = MAT.SNOW;
-            else if (h > snowLine - 18 && hash(x >> 1, wy >> 1) > 0.55) mm = MAT.SNOW;
+            const snowLine = 84 + 36 * (fbm(x / 40, wy / 40, 2) - 0.5);
+            const range = wy < 60 * S;
+            if (range && h > snowLine && (Math.hypot(gx, gy) < 1.1 || h > snowLine + 110)) mm = MAT.SNOW;
+            else if (range && h > snowLine - 18 && Math.hypot(gx, gy) < 0.6) mm = MAT.SNOW;
             R = RAMP[mm];
-            t = (mm === MAT.SNOW || mm === MAT.ROCK || mm === MAT.SCREE) ? 0.12 + 0.95 * b : 0.2 + 0.58 * b;
+            t = (mm === MAT.SNOW || mm === MAT.ROCK || mm === MAT.SCREE) ? 0.1 + 1.0 * b + (h > 40 ? (fbm(x / 6, wy / 4, 2) - 0.5) * 0.3 : 0) : 0.2 + 0.58 * b;
             if (mm === MAT.GRASS || mm === MAT.MOOR || mm === MAT.BRACK) t += (tone[i] - 0.5) * 0.3 + (fbm(x / 9, wy / 9, 3) - 0.5) * 0.45;
             else if (mm === MAT.ROAD || mm === MAT.LANE) t = tone[i] === -1 ? 0.28 + 0.3 * b : 0.36 + 0.42 * b + tone[i];
             else if (mm === MAT.STUB || mm === MAT.PLOU || mm === MAT.GREEN || mm === MAT.PAST) t += (tone[i] - 0.5) * 1.1;
@@ -714,13 +726,23 @@ function build(sunId) {
             // russet leaf-fall dabs and pale grass tussocks on the turf
             if ((mm === MAT.GRASS || mm === MAT.PAST) && hash(x * 3, wy * 5) > 0.993) R = RAMP[MAT.BRACK];
           }
-          c = grade(pick(R, t, x, sy, (R === RAMP[MAT.SNOW] || R === RAMP[MAT.ROCK] || R === RAMP[MAT.SCREE]) ? 0.3 : 0.55), t);
+          c = grade(pick(R, t, x, sy, (R === RAMP[MAT.SNOW] || R === RAMP[MAT.ROCK] || R === RAMP[MAT.SCREE]) ? (h > 40 ? 0.12 : 0.3) : 0.55), t);
           if (shade && SUN.warm) c = mix(c, [40, 30, 78], 0.18 * SUN.cool);
         }
         const o = (sy * W + x) * 4; pix[o] = c[0]; pix[o + 1] = c[1]; pix[o + 2] = c[2]; pix[o + 3] = 255; depth[sy * W + x] = wy;
       }
       ybuf = Math.max(0, top);
       if (ybuf <= 0) break;
+    }
+  }
+  // high ground: a majority clean-up so the range reads as planes, not as column streaks
+  for (let pass = 0; pass < 3; pass++) {
+    const src = pix.slice();
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const q = y * W + x, dy = depth[q]; if (dy === 1e9 || Hf[I(x, dy)] < 36) continue;
+      const o = q * 4, nb = pass === 1 ? [o - W * 4, o + W * 4] : [o - 4, o + 4];
+      const same = (a, b) => src[a] === src[b] && src[a + 1] === src[b + 1] && src[a + 2] === src[b + 2];
+      if (same(nb[0], nb[1]) && !same(o, nb[0])) { pix[o] = src[nb[0]]; pix[o + 1] = src[nb[0] + 1]; pix[o + 2] = src[nb[0] + 2]; }
     }
   }
   // outline C on the land: where a nearer ridge stands in front of farther ground, the farther pixel just
@@ -747,7 +769,7 @@ function build(sunId) {
   for (const o of objs) {
     const [x0, y0] = blit(o.sp, o.X, o.sy);
     if (o.keep || o.ctower || o.spire) BANNERS.push([x0 + (o.sp.top ? o.sp.top[0] : 24), y0 + (o.sp.top ? o.sp.top[1] : 20), o.keep ? 2 : 1]);
-    if (o.beacon) LAMPS.push([x0 + 4, y0 + 6]);
+    if (o.beacon) LAMPS.push([x0 + 5, y0 + 5]);
     if (o.harbour) LAMPS.push([x0 + o.sp.top[0], y0 + o.sp.top[1] + 1, 1]);
   }
   // bridges: stone humpbacks across each arm, the deck in the road's flags, arches over the water
@@ -812,8 +834,8 @@ function animate(d, B, f) {
   for (let c = 0; c < B.chim.length; c++) {
     const [cx, cy] = B.chim[c];
     for (let k = 0; k < 4; k++) {
-      const a = (ph + k / 4 + hash(c, 1) * 0.25) % 1, x = cx + a * 9 + Math.sin(a * 6 + c) * 1.2, y = cy - 2 - a * 16, r = 0.6 + a * 1.6;
-      for (let yy = -2; yy <= 2; yy++) for (let xx = -2; xx <= 2; xx++) if (xx * xx + yy * yy <= r * r) put(d, x + xx, y + yy, SUN.warm ? [214, 190, 176] : [206, 204, 200], 0.55 * (1 - a));
+      const a = (ph + k / 4 + hash(c, 1) * 0.25) % 1, x = cx + a * 10 + Math.sin(a * 6 + c) * 1.2, y = cy - 2 - a * 18, r = 1 + a * 2;
+      for (let yy = -3; yy <= 3; yy++) for (let xx = -3; xx <= 3; xx++) { const q = xx * xx + yy * yy; if (q <= r * r) put(d, x + xx, y + yy, q < r * r * 0.4 && yy < 0 ? (SUN.warm ? [236, 212, 190] : [228, 226, 220]) : (SUN.warm ? [196, 170, 160] : [178, 176, 174]), 0.75 * (1 - a * 0.85)); }
     }
   }
   // the beacon's fire and its glow
@@ -840,7 +862,7 @@ function animate(d, B, f) {
   }
   // a cog sails up the firth (its own clock in the game), the moored ones bob
   {
-    const sp = B.ship, sx = 896 - f * 1.5, sy = 192 + Math.round(Math.sin(ph * 6.283 * 2) * 0.6);
+    const sp = B.ship, sx = 868 - f * 1.5, sy = 236 + Math.round(Math.sin(ph * 6.283 * 2) * 0.6);
     for (let k = 0; k < 6; k++) put(d, sx + 14 + k * 2, sy - 1 + (k & 1), [220, 234, 232], 0.5 - k * 0.07);
     for (let y = 0; y < sp.h; y++) for (let x = 0; x < sp.w; x++) { const i = y * sp.w + x; if (sp.a[i]) put(d, sx - sp.ax + x, sy - sp.ay + y, [sp.c[i * 3], sp.c[i * 3 + 1], sp.c[i * 3 + 2]], 1); }
   }

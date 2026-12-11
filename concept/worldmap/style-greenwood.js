@@ -63,14 +63,14 @@ const pick = (ramp, v, x, y) => {
 };
 const INK = hx("#241a26");
 
-const MEADOW = R("#335a28", "#41742d", "#528a33", "#64a03a", "#7bb447", "#95c758", "#b0d870");
-const LUSH = R("#2c5226", "#386a2b", "#477f30", "#579337", "#6ba743");
+const MEADOW = R("#34562a", "#426e2f", "#528334", "#63983b", "#78aa47", "#91bc58", "#abcc70");
+const LUSH = R("#2d5027", "#38662c", "#467a31", "#558d38", "#68a043");
 const WETM = R("#304b2b", "#3c5b30", "#4b6c35", "#5b7d3c", "#6d8e46", "#829f54");
 const REED = R("#33452a", "#435a2f", "#566f36", "#6c8340", "#86954c", "#a3a65c", "#c0b878");
 const REEDH = R("#5a4a34", "#74603e", "#8e784c", "#a8915e");
 const SAND = R("#9a8358", "#b19868", "#c6ad7a", "#d8c18e", "#e6d3a4", "#f1e4bf");
 const WSAND = R("#76694f", "#8b7d60", "#a09272", "#b4a684", "#c4b796");
-const MUD = R("#4a4538", "#5b5444", "#6d6552", "#807762", "#958b75");
+const MUD = R("#5c5544", "#6e6652", "#817862", "#948a72", "#a89e86");
 const ROCK = R("#342f30", "#4b4543", "#635b56", "#7d746b", "#988e82", "#b3a998", "#cdc4b0");
 const DIRT = R("#6a4f34", "#80623e", "#987850", "#ae8e62", "#c3a477", "#d5b98d");
 const FLOOR = R("#14261a", "#1b3120", "#243f26");
@@ -116,14 +116,24 @@ const CP = [[-12, 127], [0, 129], [10, 134], [22, 132], [32, 125], [44, 120], [5
   [200, 142], [212, 136], [224, 143], [236, 137], [252, 140]];
 const RIVERS = [ // pts, w (units), fresh kind: 3 = river, 5 = delta channel
   { id: 0, k: 3, w: 2.3, pts: [[44, -6], [50, 2], [57, 10], [64, 18], [71, 28], [76, 40], [80, 54], [83, 68], [85, 82], [88, 96], [91, 108], [93, 118], [95, 126]] },
-  { id: 1, k: 5, w: 2.8, pts: [[158, -6], [161, 8], [157, 22], [162, 38], [159, 54], [164, 70], [160, 86], [165, 102], [161, 118], [166, 132], [168, 146]] },
+  { id: 1, k: 5, w: 2.8, pts: [[158, -6], [163, 8], [156, 22], [163, 38], [157, 54], [166, 70], [159, 86], [167, 102], [160, 118], [167, 132], [168, 146]] },
   { id: 2, k: 5, w: 1.8, pts: [[160, 50], [170, 60], [180, 72], [183, 88], [179, 104], [184, 118], [187, 132], [188, 148]] },
-  { id: 3, k: 5, w: 2.3, pts: [[206, -6], [209, 12], [204, 30], [210, 48], [206, 64], [212, 82], [208, 98], [213, 116], [210, 130], [213, 148]] },
+  { id: 3, k: 5, w: 2.3, pts: [[206, -6], [211, 12], [202, 28], [212, 46], [204, 64], [214, 80], [205, 98], [215, 114], [208, 130], [214, 148]] },
   { id: 4, k: 5, w: 1.8, pts: [[238, -6], [233, 18], [237, 40], [231, 62], [235, 84], [231, 104], [234, 124], [236, 148]] },
   { id: 5, k: 5, w: 1.3, pts: [[209, 46], [220, 54], [232, 61]] },
   { id: 6, k: 5, w: 1.3, pts: [[183, 88], [194, 95], [207, 99]] },
+  { id: 7, k: 5, w: 1.2, pts: [[163, 70], [172, 76], [176, 90], [172, 104], [178, 116], [176, 128]] },
+  { id: 8, k: 5, w: 1.1, pts: [[212, 46], [221, 32], [226, 16], [233, 6]] },
 ];
 const ISLE = [22, 151, 7.5, 4.4];
+const LANES = [ // village lanes and tracks, 1.5 px either side
+  [[62, 23], [68, 19.5], [74, 17], [80, 15], [86, 15], [92, 16]], [[74, 17], [73, 8], [76, 3], [79, -4]], [[86, 15], [86, 8], [88, 4]],
+  [[134, 58], [134, 64], [131, 72], [127, 78], [122, 84]], [[134, 64], [140, 69], [146, 76]], [[31, 52], [30, 59]],
+  [[146, 6], [146, 2]],
+];
+const SCARP = [[-6, 43], [4, 44.5], [12, 43.5], [20, 41], [27, 37], [31, 32.5], [33, 29]];
+const scarpY = (xu) => xu > 33 ? 1e9 : interp(SCARP, xu) + (fbm(xu * 0.15, 4, 301, 2) - 0.5) * 2.2;
+const scarpH = (xu) => xu > 33 ? 0 : (9 + fbm(xu * 0.2, 9, 302, 2) * 7) * clamp((33 - xu) / 6);
 const LAKEF = [33, 84, 17, 9.5];
 
 function cat(pts, step = 6) { // Catmull-Rom through the points (open)
@@ -196,6 +206,8 @@ function buildGeo() {
   const rLen = RIVERS.map((r) => lineField(r.pts, r.w * U / 2 + 14, rD, rS, rLat, rId, r.id));
   const roadD = new Float32Array(N).fill(1e9);
   lineField(ROAD_N, 16, roadD); lineField(ROAD_W, 16, roadD);
+  const laneD = new Float32Array(N).fill(1e9);
+  for (const l of LANES) lineField(l, 6, laneD);
 
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xu = (x + 0.5) / U, yu = (y + 0.5) / U;
@@ -206,7 +218,7 @@ function buildGeo() {
       if (lat < 1 + (fbm(xu * 0.2, yu * 0.2, 8, 2) - 0.5) * 0.25) {
         k = 2;
         const n = fbm(xu * 0.09, yu * 0.06, 21, 3) + (yu > 92 ? 0.12 : 0) + lat * 0.18;
-        if (lat > 0.28 && n > 0.66) bar[i] = 1;
+        if (lat > 0.3 && n > 0.66 + clamp((86 - yu) / 30) * 0.4) bar[i] = 1;
       } else {
         const lk = Math.hypot((xu - LAKEF[0]) / LAKEF[2], (yu - LAKEF[1]) / LAKEF[3]) + (fbm(xu * 0.15, yu * 0.15, 13, 2) - 0.5) * 0.35;
         if (lk < 1) k = 4;
@@ -219,6 +231,10 @@ function buildGeo() {
         const hw = r.w * U / 2 * (1 + 0.45 * prog) + (vn(rS[i] / 14, r.id, 31) - 0.5) * (r.k === 5 ? 4.5 : 2);
         if (rD[i] < hw && k === 0) k = r.k;
       }
+    }
+    if (k === 1 && xu > 146 && yu < coastY(xu) + 10 + fbm(xu * 0.05, 2, 401, 2) * 6) {
+      const n = fbm(xu * 0.09, yu * 0.13, 402, 3);
+      if (n > 0.5 + (yu - coastY(xu)) * 0.02 + clamp((160 - xu) / 14) * 0.3) bar[y * W + x] = 2;
     }
     if (k === 1) { // the islet
       const d = Math.hypot((xu - ISLE[0]) / ISLE[2], (yu - ISLE[1]) / ISLE[3]) + (fbm(xu * 0.3, yu * 0.3, 41, 2) - 0.5) * 0.5;
@@ -242,7 +258,7 @@ function buildGeo() {
   for (let n = 0; n < 150; n++) {
     const x = Math.floor(R1() * W), y = Math.floor(R1() * H), i = y * W + x;
     if (kind[i] || wet[i] < 0.62 || rD[i] < 14 || y > H - 6) continue;
-    const rx = 4 + R1() * 9, ry = 2.5 + R1() * 3.5;
+    const rx = 6 + R1() * 11, ry = 3 + R1() * 4;
     for (let yy = Math.floor(y - ry); yy <= y + ry; yy++) for (let xx = Math.floor(x - rx); xx <= x + rx; xx++) {
       if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
       const j = yy * W + xx;
@@ -267,10 +283,11 @@ function buildGeo() {
     const i = y * W + x, xu = x / U, yu = y / U;
     if (kind[i] || bar[i]) { Hh[i] = 0; continue; }
     let h = 30 * clamp(1 - yu / 125) * clamp(1 - xu / 190) + 10 * fbm(xu * 0.035, yu * 0.035, 61, 4);
-    h += 40 * Math.exp(-((xu - 12) ** 2 + (yu - 36) ** 2) / (2 * 9 * 9));
+    h += 30 * Math.exp(-((xu - 13) ** 2 + (yu - 31) ** 2) / (2 * 11 * 11)) * (xu < 33 && yu < scarpY(xu) ? 1 : 0.35 + 0.65 * clamp((xu - 27) / 6));
+    if (xu < 33 && yu < scarpY(xu)) h += 14 * clamp((33 - xu) / 8);
     h += 6 * fbm(xu * 0.1, yu * 0.1, 62, 3) * clamp(1 - xu / 120);
     h *= 1 - 0.85 * wet[i];
-    h *= sstep(0, 22, dL[i]) * 0.85 + 0.15;
+    h *= sstep(0, 34, dL[i]) * 0.4 + 0.6;
     if (dS[i] < 30) h *= 0.4 + 0.6 * sstep(0, 30, dS[i]);
     Hh[i] = h;
   }
@@ -289,8 +306,8 @@ function buildGeo() {
   const woodK = new Float32Array(N); // 0 none, >0 how deep
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xu = x / U, yu = y / U;
-    if (kind[i] || bar[i] || roadD[i] < 4.2 * U || inStop(xu, yu, 8)) continue;
-    let w = Math.max(1 - Math.hypot((xu + 10) / 74, (yu + 14) / 60), (1 - Math.hypot((xu - 52) / 13, (yu - 101) / 7)) * 0.5) + (fbm(xu * 0.07, yu * 0.07, 9, 3) - 0.5) * 0.45;
+    if (kind[i] || bar[i] || roadD[i] < 4.2 * U || inStop(xu, yu, 8) || Math.hypot(xu - 13, (yu - 33) * 1.3) < 10 || (yu > scarpY(xu) - 3 && yu < scarpY(xu) + 7)) continue;
+    let w = Math.max(1 - Math.hypot((xu + 14) / 86, (yu + 16) / 66), (1 - Math.hypot((xu - 52) / 13, (yu - 101) / 7)) * 0.5) + (fbm(xu * 0.07, yu * 0.07, 9, 3) - 0.5) * 0.45;
     const copse = 1 - Math.hypot((xu - 97) / 7, (yu - 78) / 5.5) + (fbm(xu * 0.2, yu * 0.2, 19, 2) - 0.5) * 0.5;
     const carr = (1 - Math.hypot((xu - 180) / 12, (yu - 18) / 9) + (fbm(xu * 0.15, yu * 0.15, 23, 2) - 0.5) * 0.6) * 0.9;
     const k = Math.max(w > 0.1 ? w : 0, copse > 0 ? 0.05 + copse * 0.1 : 0, carr > 0 ? 0.04 : 0);
@@ -300,17 +317,21 @@ function buildGeo() {
   // fields: two hedged parcels of country, Voronoi cells
   const fieldId = new Int16Array(N).fill(-1), hedge = new Uint8Array(N);
   const R2 = rng(5), crops = [];
-  for (let n = 0; n < 400; n++) { const r = R2(); crops.push({ c: r < 0.3 ? 0 : r < 0.48 ? 1 : r < 0.66 ? 2 : r < 0.9 ? 3 : 4, a: R2() * Math.PI, t: R2() }); }
+  for (let n = 0; n < 400; n++) { const r = R2(); crops.push({ c: r < 0.24 ? 0 : r < 0.38 ? 1 : r < 0.56 ? 2 : r < 0.93 ? 3 : 4, a: R2() * Math.PI, t: R2() }); }
   const inFields = (xu, yu) => {
     const n = (fbm(xu * 0.06, yu * 0.06, 15, 3) - 0.5) * 0.7;
     const a = Math.hypot((xu - 94) / 12, (yu - 14) / 24) + n < 1 && Math.hypot(xu - 76, yu - 12) > 12 && xu < creekC(yu) - creekHW(yu) - 2;
     const b = Math.hypot((xu - 140) / 17, (yu - 14) / 27) + n < 1 && Math.hypot(xu - 133, yu - 57) > 20 && xu > creekC(yu) + creekHW(yu) + 3 && xu < 155;
-    return a || b;
+    const c = Math.hypot((xu - 148) / 10, (yu - 96) / 13) + n < 1 && xu > creekC(yu) + creekHW(yu) + 5;
+    const d = Math.hypot((xu - 56) / 13, (yu - 64) / 7) + n < 1;
+    const e = Math.hypot((xu - 98) / 6, (yu - 63) / 12) + n < 1 && xu < creekC(yu) - creekHW(yu) - 3;
+    return a || b || c || d || e;
   };
   const ca = 0.26, cs = Math.cos(ca), sn = Math.sin(ca);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xu = x / U, yu = y / U;
     if (kind[i] || bar[i] || !inFields(xu, yu) || roadD[i] < 6.5) continue;
+    if (!inFields(xu + 1.6, yu) || !inFields(xu - 1.6, yu) || !inFields(xu, yu + 1.6) || !inFields(xu, yu - 1.6)) { if (bay(x, y) < 0.6) continue; }
     const wx = xu + (vn(xu * 0.05, yu * 0.05, 16) - 0.5) * 9, wy = yu + (vn(xu * 0.05, yu * 0.05, 17) - 0.5) * 9;
     const u = (wx * cs + wy * sn) / 8.5, v0 = (-wx * sn + wy * cs) / 6.2;
     const gu = Math.floor(u), v = v0 + h2(gu, 0, 18) * 0.7, gv = Math.floor(v);
@@ -318,12 +339,8 @@ function buildGeo() {
     const eu = Math.min(frac(u), 1 - frac(u)) * 8.5, ev = Math.min(frac(v), 1 - frac(v)) * 6.2;
     if (eu < 0.42 || ev < 0.42) hedge[i] = 1;
   }
-  // hedges also on the edge of the field country
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
-    const i = y * W + x; if (fieldId[i] < 0) continue;
-    if (fieldId[i - 1] < 0 || fieldId[i + 1] < 0 || fieldId[i - W] < 0 || fieldId[i + W] < 0) hedge[i] = 1;
-  }
-  GEO = { reed, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, dS, H: Hs, woodK, fieldId, hedge, crops, objs: null };
+
+  GEO = { laneD, reed, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, dS, H: Hs, woodK, fieldId, hedge, crops, objs: null };
   GEO.objs = placeObjects(GEO);
   // lists the living loop walks
   const sea = [], flow = [], still = [];
@@ -345,7 +362,10 @@ function placeObjects(G) {
   const addTree = (x, y, r, sp, o = {}) => { objs.push({ t: "tree", x, y, r, sp, o, by: y + r }); occupied.push([x, y, r * 0.8]); };
 
   // buildings (px); order matters only for `occupied`
-  const B = (t, xu, yu, o) => { const x = Math.round(xu * U), y = Math.round(yu * U); objs.push({ t, x, y, by: y, o }); occupied.push([x, y - 3, (o.w || 8) * 0.8]); };
+  const B = (t, xu, yu, o) => {
+    const x = Math.round(xu * U), y = Math.round(yu * U); objs.push({ t, x, y, by: y, o }); occupied.push([x + (o.w || 8) / 2, y - 3, (o.w || 8) * 0.8]);
+    if (t === "house" && !o.nog) { const gx = x + (o.w > 12 ? -10 : o.w + 2), gy = y + 3; objs.push({ t: "garden", x: gx, y: gy, by: gy - 4, n: x + y }); occupied.push([gx + 4, gy - 2, 6]); }
+  };
   B("mill", 62, 10, { w: 18, roof: TILE, wheel: true });
   B("house", 71, 4, { w: 14, roof: THATCH });
   B("house", 78, 11, { w: 15, roof: TILE });
@@ -359,7 +379,7 @@ function placeObjects(G) {
   B("house", 127, 81, { w: 11, roof: THATCH, fish: true });
   B("house", 30, 66, { w: 13, roof: TILE });   // the reeve's house above the mere
   B("barn", 146, 5, { w: 15, roof: THATCH });  // a farm up the Thornbrook road
-  objs.push({ t: "ruin", x: 12 * U, y: 34 * U, by: 34 * U + 10 }); occupied.push([12 * U, 32 * U, 26]);
+  objs.push({ t: "ruin", x: 13 * U, y: 35 * U, by: 35 * U + 6 }); occupied.push([13 * U, 32 * U, 26]);
   objs.push({ t: "bridge", by: 41 * U + 8 });
   objs.push({ t: "jetty", x: 101 * U - 2, y: 60 * U + 2, dir: 1, by: 60 * U + 3 });
   objs.push({ t: "jetty", x: 120 * U + 2, y: 61 * U + 2, dir: -1, by: 61 * U + 3 });
@@ -369,7 +389,7 @@ function placeObjects(G) {
 
   // crags on the knoll's south and east faces, rocks on the headland and isle
   const crag = (xu, yu, s) => { objs.push({ t: "crag", x: xu * U, y: yu * U, s, by: yu * U + s * 2 }); occupied.push([xu * U, yu * U, s * 4]); };
-  crag(3, 45, 2.2); crag(10, 47, 1.6); crag(19.5, 43.5, 1.9); crag(24, 38, 1.4); crag(1, 39, 1.3); crag(15.5, 48, 1.1); crag(26.5, 44, 1.0);
+  crag(5, 49.5, 1.0); crag(21, 45.5, 0.9); crag(28.5, 41, 0.8); crag(3, 36, 1.7); crag(23, 31, 1.5); crag(19, 26, 1.0);
   crag(6, 130, 1.6); crag(13, 132.5, 1.2); crag(26, 128.5, 1.1); crag(20.5, 149.5, 1.4); crag(25, 151.5, 0.9);
   crag(36, 7, 1.0); crag(28, 14, 0.8); crag(10, 6, 1.2);
 
@@ -386,7 +406,7 @@ function placeObjects(G) {
     if (k < 0.12) { tryTree(x, y, 4.4 + R3() * 2, R3() < 0.5 ? OAK : BEECH, 0.72); continue; }
     const deep = clamp((k - 0.1) / 0.5);
     const r = 4.6 + R3() * 2.2 + deep * 1.6;
-    const sp = deep > 0.55 ? (R3() < 0.15 ? YEW : OLD) : deep > 0.2 ? (R3() < 0.5 ? OLD : OAK) : (R3() < 0.5 ? OAK : BEECH);
+    const sp = deep > 0.32 ? (R3() < 0.15 ? YEW : OLD) : deep > 0.1 ? (R3() < 0.6 ? OLD : OAK) : (R3() < 0.6 ? OAK : BEECH);
     tryTree(x, y, r, sp, 0.68);
   }
   // hedgerow trees and lone trees in the meadow
@@ -397,7 +417,13 @@ function placeObjects(G) {
     if (G.fieldId[i] >= 0 || G.woodK[i]) continue;
     const w = G.wet[i];
     if (w > 0.45) { if (R3() < 0.06) tryTree(x, y, 3.6 + R3() * 1.8, R3() < 0.5 ? WILLOW : ALDER, 2.2); continue; }
-    if (R3() < 0.04) tryTree(x, y, 4.2 + R3() * 2.4, R3() < 0.55 ? OAK : BEECH, 2.2);
+    if (R3() < 0.025) {
+      const m = 1 + ((R3() * 4) | 0), sp = R3() < 0.55 ? OAK : BEECH;
+      for (let q = 0; q < m * 3; q++) { const a = R3() * TAU, d = q ? 5 + R3() * 5 : 0, tx = x + Math.cos(a) * d, ty = y + Math.sin(a) * d * 0.7, j = at(tx, ty);
+        if (j < 0 || G.kind[j] || G.roadD[j] < 9 || G.fieldId[j] >= 0 || inStop(tx / U, ty / U, 8) || G.dS[j] < 20) continue;
+        tryTree(tx, ty, 3.6 + R3() * 2.6, sp, 0.75); }
+    }
+    else if (R3() < 0.03 && vn(x / 40, y / 40, 404) > 0.55) tryTree(x, y, 2 + R3() * 0.8, OAK, 1.6);
   }
   // willows and alders along the mill river, the mere and the Thorn Water
   for (let n = 0; n < 3000; n++) {
@@ -615,7 +641,8 @@ function bake(sunName) {
       const sw = (xu < 37 ? 0 : xu < 46 ? (xu - 37) * 1.4 : xu > 150 ? 7 + fbm(xu * 0.1, yu * 0.1, 77, 2) * 10 : 9 + fbm(xu * 0.1, 1, 78, 2) * 10)
         + (yu > 84 && Math.abs(xu - creekC(yu)) < creekHW(yu) + 16 ? 16 : 0);
       const up = yu < coastY(xu) - 26 && Math.abs(xu - creekC(yu)) < creekHW(yu) + 12; // the creek's upper banks
-      if (G.bar[i]) c = up || yu < 70 ? pick(MUD, 0.62 + (fbm(x * 0.05, y * 0.05, 79, 2) - 0.5) * 0.5 + tex, x, y) : pick(WSAND, 0.55 + (fbm(x * 0.05, y * 0.05, 79, 2) - 0.5) * 0.6 + tex, x, y);
+      if (G.bar[i] === 2) c = pick(MUD, 0.5 + (fbm(x * 0.06, y * 0.06, 403, 2) - 0.5) * 0.7 + tex, x, y);
+      else if (G.bar[i]) c = up || yu < 70 ? pick(MUD, 0.62 + (fbm(x * 0.05, y * 0.05, 79, 2) - 0.5) * 0.5 + tex, x, y) : pick(WSAND, 0.55 + (fbm(x * 0.05, y * 0.05, 79, 2) - 0.5) * 0.5 + tex + (Math.sin(x * 0.55 + y * 0.9 + vn(x / 9, y / 9, 407) * 6) > 0.6 ? 0.18 : 0) - (G.dL[i] < 2 ? 0.25 : 0), x, y);
       else if (up && G.dS[i] < 3) c = pick(MUD, 0.45 + tex, x, y);
       else if (up && G.dS[i] < 13 + fbm(x * 0.05, y * 0.05, 90, 2) * 8) c = (h2(x >> 1, y, 91) > 0.82 ? pick(MUD, 0.5, x, y) : pick(WETM, 0.55 + rel + mott + tex * 2, x, y));
       else if (G.dS[i] < sw && xu <= 150) c = G.dS[i] < 3 ? pick(WSAND, 0.6 + tex, x, y) : pick(SAND, 0.55 + rel * 0.6 + mott * 0.6 + tex, x, y);
@@ -624,7 +651,8 @@ function bake(sunName) {
       else if (wd > 0 || wd === -1) c = pick(FLOOR, 0.5 + tex * 2, x, y);
       else if (G.fieldId[i] >= 0) {
         const f = G.crops[G.fieldId[i]];
-        if (G.hedge[i]) c = pick(HEDGE, 0.5 + rel + tex * 2, x, y);
+        const hu = y > 0 && G.hedge[i - W], hd = y < H - 1 && G.hedge[i + W];
+        if (G.hedge[i]) c = pick(HEDGE, (hu ? 0.35 : 0.75) - (hd ? 0 : 0.25) + rel + (vn(x / 2, y / 2, 405) - 0.5) * 0.5, x, y);
         else {
           const ramp = [WHEAT, BARLEY, HAY, MEADOW, FALLOW][f.c];
           const st = Math.sin((x * Math.cos(f.a) + y * Math.sin(f.a)) * 1.05) * (f.c === 3 ? 0.03 : 0.11);
@@ -639,13 +667,20 @@ function bake(sunName) {
           const bed = fbm(x * 0.03, y * 0.03, 92, 3);
           c = head ? pick(REEDH, 0.3 + bed + rel, x, y) : pick(REED, 0.42 + rel * 0.6 + (stroke - 0.5) * 0.5 + (bed - 0.5) * 0.6, x, y);
           if (dn) c = mix(c, INK, 0.45); else if (upE) c = pick(REED, 0.95, x, y);
-        } else if (t > 0.42) c = pick(WETM, bv - 0.04, x, y);
+        } else if (t > 0.42) { c = pick(WETM, bv - 0.04, x, y); if (h2(x, y >> 1, 94) > 0.9) c = pick(WETM, bv - 0.35, x, y); else if (h2(x, (y >> 1) + 1, 94) > 0.9) c = pick(REED, 0.8, x, y); }
         else {
           const lush = G.dL[i] < 10 && G.dS[i] >= 20 ? 1 : 0;
           c = pick(lush ? LUSH : MEADOW, bv + (lush ? 0.05 : 0), x, y);
-          if (h2(x, y, 76) > 0.994 && !SH[i]) c = h2(x, y, 77) > 0.5 ? hx("#f2ecd0") : hx("#e8c450"); // flowers
+          if (h2(x, y, 76) > 0.9975 && !SH[i]) c = h2(x, y, 77) > 0.5 ? hx("#f2ecd0") : hx("#e8c450"); // flowers
         }
       }
+      // the scarp: a south face of rock under the knoll, lit lip, strata, scree at its foot
+      const sY = scarpY(xu) * U, sH = scarpH(xu);
+      if (sH > 0 && y >= sY && y < sY + sH) {
+        const t = (y - sY) / sH, shoulder = vn(x / 5, 3, 303) > 0.62;
+        c = pick(ROCK, (t < 0.12 ? 0.86 : 0.56 - t * 0.3) - (shoulder && t > 0.12 ? 0.22 : 0) + ((y - sY) % 3 === 0 ? -0.08 : 0) + (h2(x >> 1, y, 304) - 0.5) * 0.14, x, y);
+        lk = t < 0.12 ? 0.9 : 0.35;
+      } else if (sH > 0 && y >= sY + sH && y < sY + sH + 4 && h2(x, y, 305) > 0.55) c = pick(ROCK, 0.5 + (h2(x, y, 306) - 0.5) * 0.4, x, y);
       // the road (3 units = 12 px), worn into the turf at its edges
       const rd = G.roadD[i], edge = 5 + (h2(x, y, 80) - 0.5) * 1.6 + (vn(x / 6, y / 6, 81) - 0.5) * 1.2;
       if (rd < edge) {
@@ -653,10 +688,12 @@ function bake(sunName) {
         c = pick(DIRT, v, x, y);
         if (h2(x, y, 83) > 0.985) c = pick(STONE, 0.7, x, y);
       } else if (rd < edge + 1.5 && G.fieldId[i] < 0) c = mix(c, DIRT[1], 0.35); // the worn verge
+      else if (G.laneD[i] < 1.6 + (h2(x, y, 406) - 0.5)) c = pick(DIRT, 0.62 + rel * 0.6 + tex, x, y);
+      else if (G.laneD[i] < 2.6) c = mix(c, DIRT[1], 0.25);
     } else {
       const d = G.dW[i], tex = (h2(x >> 1, y, 84) - 0.5) * 0.1;
       if (k === 1) c = pick(SEA, 0.04 + d / 150 + yu / 900 + (fbm(x * 0.02, y * 0.02, 85, 3) - 0.5) * 0.12 + tex, x, y);
-      else if (k === 2) c = pick(SEA, 0.08 + Math.min(d / 30, 0.42) + tex, x, y);
+      else if (k === 2) { const m = sstep(coastY(xu) - 30, coastY(xu), yu); c = pick(SEA, (0.08 + Math.min(d / 30, 0.42)) * (1 - m) + (0.04 + d / 150 + yu / 900) * m + tex, x, y); }
       else if (k === 3) c = pick(RIVER, 0.15 + Math.min(d / 7, 0.85) + tex, x, y);
       else if (k === 4) c = pick(LAKE, 0.1 + d / 34 + tex, x, y);
       else c = pick(FEN, 0.2 + Math.min(d / 8, 0.75) + tex, x, y);
@@ -667,7 +704,7 @@ function bake(sunName) {
       if (cliff && [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some((n) => n <= cliff && above(n))) {
         let n = 1; while (n <= cliff && !above(n)) n++;
         c = pick(ROCK, 0.62 - (n / cliff) * 0.45 + (h2(x, 0, 87) - 0.5) * 0.25 + (x % 5 === 0 ? -0.1 : 0), x, y); lk = 0.6 - n * 0.04;
-      } else if (k !== 1 && k !== 2 && above(1) && G.dS[i - W] > 6) c = pick(FACE, above(2) ? 0.7 : 0.25, x, y);
+      } else if (k !== 1 && k !== 2 && above(1) && G.dS[i - W] > 6) c = k === 5 ? mix(c, MUD[3], 0.6) : pick(FACE, above(2) ? 0.7 : 0.25, x, y);
       else if (k !== 1 && k !== 2 && above(2) && G.dS[i - 2 * W] > 6 && k !== 5) c = pick(FACE, 0.15, x, y);
       // glitter toward a low sun
       if (golden && d > 2) {
@@ -700,6 +737,7 @@ function bake(sunName) {
     else if (o.t === "boat") stamp(F, boatSprite(o.f, L), o.x, o.y, sh, side);
     else if (o.t === "rack") stamp(F, rackSprite(), o.x, o.y, sh, side, 0.5);
     else if (o.t === "hay") stamp(F, haySprite(L), o.x, o.y, sh, side);
+    else if (o.t === "garden") stamp(F, gardenSprite(o.n, L), o.x, o.y, sh, side, 0);
     else if (o.t === "reeds") stamp(F, reedSprite(o.n, L), o.x, o.y, sh, side, 0.35);
   }
   GEO.chimneys = CH;
@@ -760,7 +798,7 @@ function canopy(F, G, L, SH) {
     const gx = ((hr < 0 ? h - 3 : hr) - (hl < 0 ? h - 3 : hl)) / 2, gy = ((hd < 0 ? h - 3 : hd) - (hu < 0 ? h - 3 : hu)) / 2;
     const n = norm3(-gx, -gy, 1.3), l = n[0] * L[0] + n[1] * L[1] + n[2] * L[2];
     const sp = SPECIES[CS[i]];
-    let v = 0.1 + 0.9 * l + (vn(x / 1.8, y / 1.8, 201) - 0.5) * 0.34 + (h2(x >> 1, y >> 1, 202) - 0.5) * 0.12 - (CU[i] > 0.55 ? 0.12 : 0);
+    let v = 0.02 + 0.82 * l + (vn(x / 1.8, y / 1.8, 201) - 0.5) * 0.34 + (h2(x >> 1, y >> 1, 202) - 0.5) * 0.12 - (CU[i] > 0.55 ? 0.12 : 0);
     if (sp === WILLOW && (x % 3 === 0)) v -= 0.12;
     let c = pick(sp.p, v, x, y);
     const away = L[0] < 0 ? hr : hl, toward = L[0] < 0 ? hl : hr;
@@ -819,6 +857,15 @@ function boatSprite(f, L) {
   for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) { const inn = j === 0 && i > 0 && i < 8; if ((i === 0 || i === 8) && j === 2) continue; sset(s, i, j + 1, inn ? hx("#3a2a1c") : pick(f ? R("#2a3e58", "#3c5a78", "#5a7a98") : TIMBER, j === 2 ? 0.2 : 0.7, i, j), 0.6); }
   return s;
 }
+function gardenSprite(n, L) { // a kitchen plot: rows of greens on dark soil inside a wattle fence
+  const s = sprite(10, 7, 0, 6);
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 10; i++) {
+    const fence = j === 0 || j === 6 || i === 0 || i === 9;
+    if (fence) { if ((i + j) % 2 === 0 || j === 6) sset(s, i, j, j === 6 ? TIMBER[1] : TIMBER[2], 0.5); continue; }
+    sset(s, i, j, j % 2 ? pick(FALLOW, 0.3, i, j) : pick(h2(n, i >> 2, 7) > 0.5 ? LUSH : BARLEY, 0.75, i, j), 0.6);
+  }
+  return s;
+}
 function rackSprite() { const s = sprite(9, 6, 4, 5); for (const i of [0, 8]) for (let j = 0; j < 5; j++) sset(s, i, j, TIMBER[1]); for (let i = 1; i < 8; i++) { sset(s, i, 1, hx("#8a8270")); if (i % 2) sset(s, i, 2, hx("#6e6858")); } return s; }
 function haySprite(L) { const s = sprite(5, 4, 2, 3); for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) if (Math.abs(i - 2) <= j * 0.8 + 0.6) sset(s, i, j + 1, pick(WHEAT, (L[0] < 0 ? i < 2 : i > 2) ? 0.9 : 0.45, i, j), 0.8); return s; }
 function reedSprite(n, L) {
@@ -849,7 +896,7 @@ function live(D, f, B) {
     const rough = vn(x / 22, y / 22, 101);
     if (k === 1) {
       const w = frac((d + (rough - 0.5) * 7) / 10 + ph * 2);
-      if (w < 0.12 && d < 15 && vn(x / 7, y / 7 + ph * 0, 102) > 0.32) set(x, y, d < 6 ? FOAM : SPRAY, d < 9 ? 1 : 0.6);
+      if (w < 0.15 && d < 16 && vn(x / 9, y / 9, 102) > 0.22) set(x, y, d < 7 ? FOAM : SPRAY, d < 10 ? 1 : 0.7);
       if (d < 1.6 && ((h2(x, y, 103) * 16 + f) | 0) % 16 < 11) set(x, y, FOAM);
       else if (d < 3.2 && frac(ph * 2 + x * 0.013) < 0.4 && h2(x, y, 104) > 0.5) set(x, y, SPRAY, 0.7);
     } else if (d < 1.6 && ((h2(x, y, 105) * 16 + f) | 0) % 16 < 4) set(x, y, SPRAY, 0.8);
