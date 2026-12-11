@@ -431,6 +431,18 @@ head close-up in each card cut where the faces differ). Private Artifact "Crowng
 160f47dd-c91f-43d4-9910-e61f4c0b8685). Weak spots labelled on the page, not sent to Fable first (common: brow and lash merge at
 board size, smirks and glances fade at 1x, Hale's mouth can read as open). Awaiting the pick.
 
+**Round 5** (same day; the owner: "Ok face 2 for sure! And you can dial back the hand detail a bit. They got a little big on some of the
+characters. Finger detail isn't super necessary. Can you do an expression sheet now for all of them? And let's see them in their 4
+directions as well."). The brief's "# Round 5" section. Per hero: `concept/hero-r5-<hero>-base.js` (face 2 with small plain fists, no
+fingers; the face-2 artist resumed), `-expr.js` (seven clips on the base body, only the face changes: idle, happy, angry, surprised, hurt,
+shout, worn; same artist), `-back.js` (CLIPS.idle = seen from behind) and `-side.js` (CLIPS.idle = facing left, CLIPS.right = facing
+right; two drawings, not a mirror, the sun upper left in both), each by a fresh Opus artist. Render tags `<hero>_r5base|r5expr|r5side|r5back`;
+page `node scripts/hero-style-page5.mjs out=... notes=...` (hands before / after, four directions, expression sheet with head
+close-ups). Private Artifact "Crownguard Hero Style Concepts, Round 5" (slug 5fe8369b-840f-4efe-8c91-c19b0555e34e). Aldric's and
+Ysolde's side views had one fix pass (plainer than their fronts); weak spots are labelled on the page, not sent to Fable first (the
+side and back views are a step plainer than the fronts; Hale's halberd crowds his face facing right; subtle expressions fade at 1x).
+Which way a back view is turned was left to each artist (Osric and Hale mirror the front's silhouette). Awaiting the owner's notes.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
