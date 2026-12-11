@@ -47,15 +47,15 @@ const HALBERD_HEAD = [   // at (-1, 1): today's head. Spike up; a crescent blade
   "....AAEDDCEDA.....",
   "..AAEEDDDCEDAAAA..",
   ".AEEZDDDCCEDCEDDA.",
-  "AEZEDDDCCCEDCCCBA.",
+  ".AEZEDDCCCEDCCCBA.",
   "AEZDDDCCCCEDAAABA.",
   "AEZDDCCBBCEDA..BA.",
-  "AEZDCBBAAAEDA..A..",
-  ".AEDCBA..AEDA.....",
-  ".AEDBA...AEDA.....",
-  "..AEA....AEDA.....",
-  "..AA.....OHGO.....",
-  "...A.....OPGO.....",
+  ".AEDCBAAAAEDA..A..",
+  ".AEDA....AEDA.....",
+  "AEDA.....AEDA.....",
+  "AEA......AEDA.....",
+  "AA.......OHGO.....",
+  "A........OPGO.....",
 ];
 const TASSEL = [         // at (12, 19)
   "RR..",
@@ -199,15 +199,15 @@ const FAR_FOOT = [       // at (16, 57): a row back from the near foot, the toe 
   "LMMMNMMML",
 ];
 const HEAD = [           // at (17, 2): the crest swept back over the sallet and down its back, the gold brow band,
-  "........RRUUVVUTRR......",   // the face, the moustache
-  "......RRUVVUTUTTSTRR....",
-  ".....AAAEEEEDDAARSTSTSR.",
-  "....AEEZZEEDDDDCARTSTSR.",
-  "...AEEZZEDDDDDDCCARSTSR.",
-  "...AEEZEDDDDDDDCCBARSTSR",
-  "..AEEEDDDDDDDDCCCBARTSSR",
-  "..AEDDDDDDDDDDCCBBBARTSR",
-  "..OHHGGGGGGGGGPPPPOBARSR",
+  "........RRUUVVUUTTRR.......",   // the face, the moustache
+  "......RRUVVUTUTTSTTSRRR....",
+  ".....AAAEEEEDDAARUTSTSTSRR.",
+  "....AEEZZEEDDDDCARTSTSTSSR.",
+  "...AEEZZEDDDDDDCCARSTSTSSR.",
+  "...AEEZEDDDDDDDCCBARSTSTSR.",
+  "..AEEEDDDDDDDDCCCBARTSSSR",
+  "..AEDDDDDDDDDDCCBBBARTSSR",
+  "..OHHGGGGGGGGGPPPPOBARTSR",
   "..AEEDDDDDDDCCCCBBBBARSR",
   "...AiyYiiyyYiitBCCBA.RR.",
   "...hifyhhfyyiitBtCBA....",
@@ -273,7 +273,7 @@ const build = ({ dy = 0, blink = false, sway = 0, tassel = 0 } = {}) => {
   for (let k = 0; k < 6; k++) g = P(g, 30 - 2 * k, 21 + dy + k, [k === 3 ? "OHGO" : "LQNM"]);   // the baldric and its buckle
   g = P(g, 19, 32, BELT_L); g = P(g, 30, 31, BELT_R);
   g = P(g, 32, 26 + dy, NEAR_ARM); g = P(g, 31, 14 + dy, NEAR_PAULDRON);
-  g = P(g, 17, 2 + dy, HEAD);
+  g = P(g, 17, 2 + dy, HEAD.map((r) => r.padEnd(27, ".")));
   if (blink) g = P(g, 21, 14 + dy, SHUT);
   return g;
 };

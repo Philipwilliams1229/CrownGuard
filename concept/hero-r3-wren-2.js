@@ -132,7 +132,7 @@ function draw(br = 0, sw = 0) {
   ]);
 
   // ---- the far leg, set back (its boot a row higher) and a step darker ----
-  P(23, 41, darker([
+  P(21, 41, darker([
     ".CCBBA.",
     ".CCBBA.",
     ".DCBBA.",
@@ -204,18 +204,17 @@ function draw(br = 0, sw = 0) {
   U(28, 38, ["NML", "MLK", "LKK"]);   // the pouch at the far hip
 
   // ---- the near arm, hand on her hip, elbow out: a lighter sleeve, a leather bracer, dark cloak in the crook ----
-  U(5, 27, [
-    ".......jhgf",      // 27 the shoulder, under the mantle
-    "......fggf&",      // 28 the sleeve in the mantle's shadow, a dark line between it and the chest
-    ".....jiihg&",      // 29
-    "....jihgf&k",      // 30
-    "...jihgfkkl",      // 31 dark cloak in the crook of the elbow
-    "..ihgNOOkl.",      // 32 the elbow sticks out past the cloak; the bracer begins
-    "..gfKMNNOO.",      // 33 the leather bracer, lit along its top
-    ".....KLMMrsr",     // 34 the hand on her hip
-    ".......KLqrrq",    // 35
-    ".........pqq.",    // 36
-  ]);
+  // a clear chevron: the upper arm out to the elbow, the forearm back in to the hip, dark cloak inside it
+  U(11, 27, ["jhgf"]);                 // the shoulder, under the mantle
+  U(9, 28, ["jjiihg&"]);
+  U(7, 29, ["jjiihgk&"]);
+  U(5, 30, ["jiihgfkkl"]);
+  U(4, 31, ["ihggfkkll"]);             // the elbow sticks out past the cloak
+  U(4, 32, ["gfNOOkll"]);              // the leather bracer begins, lit along its top
+  U(6, 33, ["KMNNOOl"]);
+  U(8, 34, ["KLMMNrsr"]);              // the hand on her hip
+  U(10, 35, ["KLqrrq"]);
+  U(13, 36, ["pqq"]);
 
   // ---- the ponytail (O1's), its lower half swaying ----
   U(9, 12, [
