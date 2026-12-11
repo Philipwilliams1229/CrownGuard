@@ -1,3 +1,5 @@
+// FABLE'S FIX of concept A (art/briefs/hero-tray.md, last section): one corner tab for abilities, cream level,
+// no horn glow, the War Room's PICKED look, no xp hair. The original is concept/herotray-a.jsx.
 // Hero tray concept A, "the slim foot" (art/briefs/hero-tray.md). Everything stays in the tray's foot, about half
 // of today's height: ONE row of tiles (heroes, then the two crews) while up to four fit; from five tiles on, the
 // heroes keep the row and the crews drop to a thin row under it. A hero tile: the real figure, his level, two
@@ -12,7 +14,25 @@ const hpCol = (f) => (f > 0.5 ? "#7ad06a" : f > 0.25 ? "#e8c14a" : "#e07a72");
 const small = { fontFamily: "var(--body)", fontWeight: "normal", textShadow: "none" };
 const num = (size) => ({ fontFamily: "var(--numeric)", fontSize: size, color: "var(--gold-lt)", textShadow: "1px 1px 0 var(--ink)", lineHeight: 1 });
 
-// the two ability lamps: gold = ready, a slate lamp filling = cooling, a dark socket = locked / down
+// ONE corner tab: gold with the count of ready abilities; with none ready but one cooling, slate filling by the
+// nearest one's progress; locked only or dead: nothing
+function Tab({ abilities, dead, inline }) {
+  if (dead) return null;
+  const n = abilities.filter((a) => a.state === "ready").length;
+  const cool = abilities.filter((a) => a.state === "cooling");
+  if (!n && !cool.length) return null;
+  const fill = cool.length ? Math.max(...cool.map((a) => 1 - a.frac)) : 0;
+  return (
+    <span style={{ position: inline ? "relative" : "absolute", right: inline ? "auto" : 2, top: inline ? "auto" : 2, flexShrink: 0, width: 16, height: 14, boxSizing: "border-box", border: "1px solid var(--ink)", overflow: "hidden", zIndex: 3,
+      background: n ? "var(--gold)" : "var(--slate-dk)", boxShadow: n ? "inset 1px 1px 0 var(--gold-lt)" : "inset 1px 1px 0 #120c14",
+      display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--numeric)", fontSize: 12, lineHeight: 1, color: "var(--wood-deep)", textShadow: "none" }}>
+      {!n && <i style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.round(100 * fill)}%`, background: "#8a7a92" }} />}
+      {n ? n : null}
+    </span>
+  );
+}
+
+// (unused in the fix) the two ability lamps: gold = ready, a slate lamp filling = cooling, a dark socket = locked / down
 function Lamps({ abilities, size = 7 }) {
   return (
     <span style={{ display: "flex", gap: 2 }}>
@@ -31,41 +51,39 @@ function Lamps({ abilities, size = 7 }) {
 
 function HeroTile({ h, i, wide, H }) {
   const hpf = h.dead ? 0 : h.hp / h.maxHp;
-  const ready = !h.dead && h.abilities.some((a) => a.state === "ready");
-  const cls = ["cg-btn", "cg-btn--slate", h.picked && "is-on", ready && !h.picked && "cg-horn"].filter(Boolean).join(" ");
+    const cls = "cg-btn cg-btn--slate";
   const face = Math.min(H - 16, wide ? 32 : 34);
   return (
     <button className={cls} aria-label={`${h.name}: move and abilities`}
       style={{ flex: wide ? "1 1 0" : "1 1 0", minWidth: 0, height: H, padding: wide ? "3px 6px 3px 3px" : "2px 2px 3px", gap: wide ? 6 : 0,
         flexDirection: wide ? "row" : "column", justifyContent: wide ? "flex-start" : "center", alignItems: "center", position: "relative",
         overflow: h.picked && !h.dead ? "visible" : "hidden", transform: h.picked ? "translateY(-6px)" : "none", zIndex: h.picked ? 2 : "auto",
-        boxShadow: h.picked ? "inset 0 0 0 2px var(--gold), inset 3px 3px 0 var(--wood-deep), 0 6px 0 var(--ink)" : undefined }}
+        background: h.picked ? "#4a5162" : undefined, boxShadow: h.picked ? "inset 0 -3px 0 #e8e0c8, 0 6px 0 var(--ink)" : undefined }}
       onClick={() => set({ state: h.menu ? "idle" : "menu", sel: i })}>
       <span className={wide ? "cg-well" : undefined} style={{ position: "relative", width: wide ? 30 : "100%", height: wide ? H - 8 : face, flexShrink: 0,
         display: "flex", alignItems: "center", justifyContent: "center", filter: h.dead ? "grayscale(1) brightness(0.55)" : "none" }}>
         <HeroFace hero={h} box={face} />
       </span>
-      {h.picked && <span aria-hidden style={{ position: "absolute", left: "50%", top: -8, marginLeft: -6, width: 0, height: 0, borderLeft: "6px solid transparent", borderRight: "6px solid transparent", borderBottom: "6px solid var(--gold)", zIndex: 4 }} />}
+      {h.picked && <span aria-hidden style={{ position: "absolute", left: "50%", top: -8, marginLeft: -6, width: 0, height: 0, borderLeft: "6px solid transparent", borderRight: "6px solid transparent", borderBottom: "6px solid #e8e0c8", zIndex: 4 }} />}
       {/* the corner marks of a small tile: level top left, ability lamps top right, the move flag while aiming */}
-      {!wide && <span style={{ position: "absolute", left: 3, top: 2, ...num(9) }}>{h.level}</span>}
-      {!wide && <span style={{ position: "absolute", right: 3, top: 3 }}><Lamps abilities={h.abilities} size={6} /></span>}
-      {h.aiming && <span style={{ position: "absolute", left: wide ? 26 : 2, bottom: wide ? 4 : 9, color: "var(--gold-lt)", zIndex: 3 }}><FlagIcon size={10} /></span>}
+      {!wide && <span style={{ position: "absolute", left: 3, top: 2, ...num(13), color: "var(--cream)" }}>{h.level}</span>}
+      {!wide && <Tab abilities={h.abilities} dead={h.dead} />}
+      {h.aiming && <span style={{ position: "absolute", left: 2, bottom: wide ? 3 : 12, width: 16, height: 14, boxSizing: "border-box", border: "1px solid var(--ink)", background: "var(--cream)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", color: "var(--wood-deep)", zIndex: 3 }}><FlagIcon size={13} /></span>}
       {wide && (
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3, overflow: "hidden" }}>
           <span style={{ fontSize: 10, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, textAlign: "left" }}>{h.short}</span>
           <span className="cg-bar" style={{ height: 6 }}><i style={{ width: `${Math.round(100 * hpf)}%`, background: hpCol(hpf) }} /></span>
           <span style={{ display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}>
-            <span style={{ ...num(9) }}>Lv{h.level}</span>
+            <span style={{ ...num(11), color: "var(--cream)" }}>Lv{h.level}</span>
             <span className="cg-bar" style={{ height: 3, flex: 1, minWidth: 10, border: "none" }}><i style={{ width: `${Math.round(100 * Math.min(1, h.xp / h.next))}%`, background: "var(--blue)", boxShadow: "none" }} /></span>
-            <Lamps abilities={h.abilities} />
+            <Tab abilities={h.abilities} dead={h.dead} inline />
           </span>
         </span>
       )}
       {/* a small tile's health along its foot, a hair of xp under it */}
       {!wide && (
         <span style={{ position: "absolute", left: 3, right: 3, bottom: 3, display: "flex", flexDirection: "column", gap: 0 }}>
-          <span className="cg-bar" style={{ height: 5 }}><i style={{ width: `${Math.round(100 * hpf)}%`, background: hpCol(hpf) }} /></span>
-          <span style={{ height: 2, background: "var(--slate-dk)", position: "relative" }}><i style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${Math.round(100 * Math.min(1, h.xp / h.next))}%`, background: "var(--blue)" }} /></span>
+          <span className="cg-bar" style={{ height: 7 }}><i style={{ width: `${Math.round(100 * hpf)}%`, background: hpCol(hpf) }} /></span>
         </span>
       )}
       {/* fallen: a shutter that lifts as he comes back, the seconds over it */}
@@ -101,8 +119,8 @@ function Orders({ h, compact }) {
   if (h.aiming && !h.menu) {
     return (
       <div className="cg-panel cg-rise" style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 6px", minHeight: 30 }}>
-        <span style={{ color: "var(--gold-lt)", display: "flex" }}><FlagIcon size={12} /></span>
-        <span style={{ fontSize: 10, flex: 1, color: "var(--gold-lt)" }}>Tap the road to send {h.short}</span>
+        <span style={{ color: "var(--cream)", display: "flex" }}><FlagIcon size={12} /></span>
+        <span style={{ fontSize: 10, flex: 1, color: "var(--cream)" }}>Tap the road to send {h.short}</span>
       </div>
     );
   }
