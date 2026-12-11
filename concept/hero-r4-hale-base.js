@@ -1,3 +1,5 @@
+// Round 4 base (art/briefs/hero-style.md, "Round 4", step 1): the hands pass on round 3 version 1. Only the hands,
+// wrists, forearms and grips changed (FAR_HAND, NEAR_HAND, fixed to the halberd and the hip); everything else is r3-1.
 // Hero style round 3 (art/briefs/hero-style.md, "Round 3", version 1 "fixed"): Captain Hale from round 2's O2
 // (the owner's pick for him), its weak spots fixed: a stronger three-quarter turn (the far shoulder tucked behind the
 // moustache, the breastplate's ridge, buckle and emblem off-centre toward our left, the far side of waist and skirt
@@ -11,7 +13,7 @@
 // The drawing exists once, as hand-pixelled PARTS laid on the grid by build(); the idle's frames are the same
 // parts with the upper body a pixel lower (the breath), the eyes shut, the cloak hem and the tassel a pixel over.
 import { put, nudge } from "./hero-r1-kit.js";
-export const NAME = "Captain Hale, round 3, version 1 (fixed)";
+export const NAME = "Captain Hale, round 4 base (hands)";
 export const NOTE = "Round 2's O2 with its weak spots fixed: a stronger turn, today's crescent halberd with spike and back hook, the crest swept back low. The old captain turned three-quarters, halberd grounded in his far fist, the near fist on his hip, elbow out, a foot forward. Steel plate with gold edges, a baldric and buckle, a navy tabard with a gold hem under a navy cloak lined in dark red, the tall red crest sweeping back. Today's own ramps and upper-left light.";
 export const LEGEND = {
   // steel plate (sallet, pauldrons, breastplate, arms, legs, halberd head): line, deep shade, shade, base, lit, shine
@@ -82,6 +84,17 @@ const FAR_ARM = [        // at (13, 30): upper arm down from the (tucked-in) pau
   "ADDCCCCCBA",
   ".AAAAAAAA.",
 ];
+const FAR_HAND = [       // round 4, the far arm and fist, drawn in GRID coordinates from (11, 25); it holds the grounded
+  ".AAAA............",  // halberd, so it does not breathe (the pauldron rides over its top). The haft runs through the
+  "AZEEDA...........",  // fist (seen above and below it), the thumb over the top, two finger seams, knuckle lights on
+  "AEDDCBAA...AEDCA.",  // the front; the wrist leads into a forearm that drops to a bent elbow at the waist, the upper
+  "AZBCCBEEAA.AEDCA.",  // arm coming straight down from the pauldron to it
+  "AEDDCBCDEEAAtBtA.",
+  ".AAAAABCDDEEDCBA.",
+  "......AABCCDDCBA.",
+  "........AABCCBA..",
+  "..........AAAA...",
+];
 const FAR_PAULDRON = [   // at (15, 21)
   ".A......",
   ".AEA....",
@@ -121,6 +134,16 @@ const NEAR_ARM = [       // at (32, 30): upper arm, mail at the elbow, the elbow
   "AEDCAAA....",
   "ABABA......",
   ".AAA.......",
+];
+const NEAR_HAND = [      // round 4, the near forearm and fist on the hip, GRID coordinates from (34, 31); it rests on the
+  "......AEDDCBA",      // belt, so it does not breathe. The elbow out at the side, the forearm sloping in, the wrist
+  "......AEZDCBA",      // bent down; the thumb a lit nub lying forward along the belt, the back of the hand, the
+  ".AAA.AEDDCBA.",      // knuckles pressed down into the hip with lights between them, a dark line all round
+  "AEZEAEDDCBA..",
+  "AAEDDDCBBA...",
+  ".AZDCCBAA....",
+  ".AEBEBA......",
+  "..AAAA.......",
 ];
 const TORSO = [          // at (19, 24): gorget, breastplate with its ridge (off-centre: he is turned), gold edge, mail, fauld
   ".....AEDDDCBA...",
@@ -265,8 +288,9 @@ const build = ({ dy = 0, blink = false, sway = 0, tassel = 0 } = {}) => {
   g = P(g, 19, 24 + dy, TORSO);
   for (let k = 0; k < 6; k++) g = P(g, 32 - 2 * k, 25 + dy + k, [k === 3 ? "OHGO" : "LQNM"]);   // the baldric and its buckle
   g = P(g, 21, 36, BELT);
-  g = P(g, 13, 30 + dy, FAR_ARM); g = P(g, 17, 21 + dy, FAR_PAULDRON); g = P(g, 7, 31, GAUNTLET);
-  g = P(g, 32, 30 + dy, NEAR_ARM); g = P(g, 31, 18 + dy, NEAR_PAULDRON);
+  // round 4: both hands are fixed to what they hold or rest on; only the upper arms ride the breath
+  g = P(g, 11 - OX, 25 + LEGS, FAR_HAND); g = P(g, 17, 21 + dy, FAR_PAULDRON);
+  g = P(g, 32, 30 + dy, NEAR_ARM.slice(0, 4)); g = P(g, 34 - OX, 31 + LEGS, NEAR_HAND); g = P(g, 31, 18 + dy, NEAR_PAULDRON);
   g = P(g, 17, 6 + dy, HEAD);
   if (blink) g = P(g, 21, 18 + dy, SHUT);
   // longer legs (round 3): the shin row under the knees repeated LEGS more times, the empty rows on top dropped
