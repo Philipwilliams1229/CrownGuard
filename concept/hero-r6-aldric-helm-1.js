@@ -1,3 +1,5 @@
+// Hero style round 6, step 1, helmet option 1 (art/briefs/hero-style.md, "# Round 6"): concept/hero-r5-aldric-base.js with ONLY
+// the helmet redrawn (rows 2-13, the cheek guards' tones); the plume's sway box follows the new tail. Round 5's header follows.
 // Hero style round 5, step 1 (art/briefs/hero-style.md, "# Round 5"): face 2 (concept/hero-r4-aldric-2.js) with a calmer
 // sword fist: one closed 5 x 3 gauntlet (lit, mid, shade), no finger gaps; the grip still shows above and below it. The shield
 // arm's elbow is unchanged. Round 4's header follows.
@@ -23,8 +25,8 @@
 // nearer; the far foot steps forward. BASE is one hand-finished grid (63 rows of 56 in round 3; written by a scratch painter that lays shaded parts and outlines them, then hand-finished: face, hilt, trims); the idle frames are made from it.
 import { put, shift, nudge } from "./hero-r1-kit.js";
 
-export const NAME = "Sir Aldric, round 5 base (face 2, calmer hands)";
-export const NOTE = "Round 5 base: face 2 with a simple closed sword fist (no finger gaps). Face 2, in character: a steady, earnest young knight. Strong brows that rise a little from the nose, heavy upper lids over blue eyes that meet ours, a firm set mouth; in the idle he glances off to the left, down the road, and blinks back.";
+export const NAME = "Sir Aldric, round 6 helmet 1 (today's helmet done properly)";
+export const NOTE = "Round 6 helmet 1: the same open-faced helm, another pass: a round dome in three planes (lit left, mid, shaded right) with a lit ridge, a gold brow band one pixel proud of the dome with a small ruby at its middle, lit cheek guards, and a tidy red crest rising from a gold holder and trailing back. Round 5 base: face 2 with a simple closed sword fist (no finger gaps). Face 2, in character: a steady, earnest young knight. Strong brows that rise a little from the nose, heavy upper lids over blue eyes that meet ours, a firm set mouth; in the idle he glances off to the left, down the road, and blinks back.";
 
 export const LEGEND = {
   // steel plate (and the blade): deep, shade, body (today's #98a2b6 family), lit, shine; line
@@ -46,25 +48,25 @@ export const LEGEND = {
 const BASE = [
   "........................................................",  // 0
   "........................................................",  // 1
-  "........................................................",  // 2
-  ".........................kkkkkkkkkk.....................",  // 3
-  "........................kQQQQQPPOOOkk...................",  // 4
-  "........................kOPPQPPOOPONk...................",  // 5
-  ".........................kOOOOONNNOONkk.................",  // 6
-  ".........................aaafffOOkONPONk................",  // 7
-  ".......................aaEDEBffak.kONONk................",  // 8
-  "......a...............aDEEDEBCCBa.kONNNk................",  // 9
-  "......aa.............aDEEDDDBCCBBa.kkkk.................",  // 10
-  "......aEa............aEEEDDDBCCBBa......................",  // 11
-  "......aDEa..........afIJIIHHHHHGGFf.....................",  // 12
-  "......aDEa..........afHHHHHHGGGJFFf.....................",  // 13
-  "......aBDa..........aCsRRRRssRUaBAa.....................",  // 14
-  ".......aCEa.........aCttSSttttRaBAa.....................",  // 15
-  ".......aCEa.........aCtqTSeqtSRaBAa.....................",  // 16
-  ".......aBCE.........aCepTSepeSRaBAa.....................",  // 17
+  "...........................kkkkkk.......................",  // 2
+  ".........................kkQQQPPOkk.....................",  // 3
+  "........................kQPPPPOOONNkk...................",  // 4
+  "........................kNfIGfOONNNOOk..................",  // 5
+  "........................aaaHFaaakNNOOk..................",  // 6
+  ".......................aEEDEDCCBa.kNOk..................",  // 7
+  "......................aEEEDEDCCBBa..kk..................",  // 8
+  "......a..............aEEDDDEDCCBBa......................",  // 9
+  "......aa.............aEDDDDEDCCBBa......................",  // 10
+  "......aEa............aDDDDDCCCBBAa......................",  // 11
+  "......aDEa..........fIJIIHHQPHHGGFf.....................",  // 12
+  "......aDEa..........fHHHHHGONGGFFFf.....................",  // 13
+  "......aBDa..........aDsRRRRssRUaCAa.....................",  // 14
+  ".......aCEa.........aDttSSttttRaCAa.....................",  // 15
+  ".......aCEa.........aDtqTSeqtSRaBAa.....................",  // 16
+  ".......aBCE.........aDepTSepeSRaBAa.....................",  // 17
   "........aCEa........aCSSTRSSSRUaBAa.....................",  // 18
   "........aCEa........aCSSSRSSSRUaBAa.....................",  // 19
-  ".........BCEa.......aaSSUuuRRUaaAAa.....................",  // 20
+  ".........BCEa.......aCSSUuuRRUaaAAa.....................",  // 20
   ".........aCEa........arSTTRUraaZZa......................",  // 21
   ".........aCDa........acccbbbbbZZYaaaaa..................",  // 22
   "..........aCEa...aaaaaYYbbbbZZaaaDEDDCaa................",  // 23
@@ -113,7 +115,7 @@ const BASE = [
 // and the cape's hem sway, a glance aside and a blink ----
 const breath = (g) => shift(g, 0, 43, 0, 1);
 // the plume's tail lifts a pixel to the right (box given in BASE rows; dy follows a breath)
-const plume = (g, dy = 0) => nudge(g, 34, 6 + dy, 41, 11 + dy, 1, 0);
+const plume = (g, dy = 0) => nudge(g, 34, 7 + dy, 41, 8 + dy, 1, 0);
 // the cape's back edge swings a pixel out; the column it leaves is refilled from BASE so no hole opens
 const hem = (g) => {
   const moved = nudge(g, 42, 40, 48, 58, 1, 0);
