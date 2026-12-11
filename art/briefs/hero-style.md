@@ -352,3 +352,53 @@ strike, follow-through, recover).
   weight shifting onto the front foot, the shield held in guard).
 Check every clip with `node scripts/hero-style-render.mjs mod=<file> tag=<tag>` ("checks ok"), look at every frame
 at zoom and at 1x. Report frame counts, timing, and every weak spot named plainly ("NOT CHECKED" where you did not look).
+
+# Round 7: Sir Aldric again (2026-12-11)
+
+The owner on round 6: "The helmet is all bad. I'd give it a fresh 3 designs. The feet also look bad, especially the
+walking towards us animation. His legs move almost sideways. Side views on the face are still bad." Nothing from
+round 6's three helmets carries over (the cap-with-a-brow-band, the sallet and the raised visor are all turned down).
+
+## Helmets, three FRESH designs: `concept/hero-r7-aldric-helm-<a|b|c>.js` (tags `aldric_r7helm<a|b|c>`)
+A copy of `concept/hero-r5-aldric-base.js` with only the head's gear changed (face, body, hands, idle pixel for pixel
+except what the new gear covers or uncovers). CLIPS.idle only. Before drawing, look at the owner's references
+(`art/briefs/ref/hero-style-ref2-*.png`: how those sprites build a helmet from a few big, clean, well-lit shapes) and
+at round 6's three (`.shots/hs_aldric_r6helm<1|2|3>_sheet.png`) so yours is nothing like them. What went wrong there,
+the lead's reading: small fussy shapes, a tall narrow bullet dome, a thin crest stuck on top, noisy pixel detail, a
+helmet that looks like a cap sitting on the head rather than a designed piece of a hero's armour.
+- **A, the knight's helm, big and simple**: a broad rounded helm that wraps the head (wider than the face, as low as
+  the jaw at the sides), built from 3-4 big tone shapes with one strong highlight, a face opening with a clear
+  shape (a T or an arch), a full plume that flows back from the crown as one bold red mass with 3 tones.
+- **B, no helmet**: bare-headed, clean-shaven, his own hair (short, practical, one of our browns, big readable
+  clumps with a highlight) and at most a thin gold circlet or nothing; the red moves to a gorget scarf or stays in
+  the cape. The hero's face is the read.
+- **C, the artist's own**: a designed hero helmet that is none of the above nor round 6's: e.g. winged or with a
+  swept-back horsehair crest in a raised comb, a coif and open helm with a nasal-free brim... ONE clear idea, big shapes.
+Report what it is, its size against the base's head, how it reads at 1x, weak spots.
+
+## The feet and the walk toward us: `concept/hero-r7-aldric-walkfront.js` (tag `aldric_r7walkf`)
+"The feet also look bad, especially the walking towards us animation. His legs move almost sideways." Redraw the
+sabatons (a clear toe cap, an instep plate, a heel; lit top, shaded sole line; the two feet a matched pair, the far
+one a tone darker) and the greaves, then a new 8-frame walk TOWARD the camera. In a front walk nothing travels
+sideways: each foot stays in its own column under its hip. The stepping leg: the knee comes UP (the thigh
+foreshortens, the knee cap rises 2-3 px), the shin hangs, the foot lifts and tips so the sole / toe shows, then it
+comes down LOWER on the screen and slightly bigger (nearer to us) than the standing foot; the standing foot ends a
+row or two HIGHER and a touch smaller (behind) before it lifts. The stance is narrower than the idle's (feet under
+the hips). A 1-2 px bob, the hips and shoulders counter-rock 1 px, sword and shield carried, cape and plume lag.
+CLIPS.idle = the base's idle with the new feet; CLIPS.walk `ms` = the whole loop (~800). HEAD as its own stamp.
+
+## The side face, two approaches: `concept/hero-r7-aldric-sideface-<a|b>.js` (tags `aldric_r7sidef<a|b>`)
+"Side views on the face are still bad." A copy of `concept/hero-r6-aldric-side.js` with only HEAD_L / HEAD_R redrawn
+(the helmet stays round 6's cap for now: a new helmet is being picked; spend the work on the FACE: brow, eye, nose,
+cheek, mouth, jaw, chin, neck). It must be the same man as the front's face 2 (earnest, clean-shaven, strong brow,
+the same skin ramp and eye colours) and read at 1x. CLIPS.idle = LEFT, CLIPS.right = RIGHT, the light upper left.
+- **a, a true profile done well**: a real skull shape (the face is the front third of the head), a brow ridge that
+  overhangs the eye, the eye as a small wedge with its lid, a nose with a bridge and a tip, lips, a firm chin and
+  jaw line running back to the ear / cheek guard, 4 skin tones.
+- **b, a three-quarter side**: the head turned a little toward the camera as many RPG side sprites do: the near eye
+  whole, the far eye a sliver or just its brow, the nose overlapping the far cheek, so the front's face carries
+  over almost intact. The body stays in profile.
+
+## The side walk's feet and passing frames: `concept/hero-r7-aldric-walkside.js` (tag `aldric_r7walks`)
+The round 6 side walk with the sabatons redrawn (toe cap, instep, heel, as above) and frames 3 and 7 fixed so two
+legs read at 1x (the passing leg's knee forward and its foot clearly behind / above the standing shin).
