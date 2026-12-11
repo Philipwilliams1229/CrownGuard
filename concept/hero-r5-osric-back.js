@@ -83,6 +83,14 @@ const BASE = [
   ".........OabbcceeO......ObcceefO.................",
   ".........PPpLLLpPP......PpLLLpPP.................",
 ];
+// the breath (the front's rhythm and timing): everything above the rope belt (row 35) down a pixel; the mace's lower
+// haft and pommel, beside the habit, go down with the fist
+const down = (f) => shift(nudge(f, 34, 34, 48, 41, 0, 1), 0, 33, 0, 1);
+// the chuckle seen from behind (the front's beat on frames 1-2): his shoulders hunch, the head sinks a pixel into
+// the hood's roll
+const hunch = (f, dy = 0) => nudge(f, 8, 2 + dy, 28, 17 + dy, 0, 1);
+// the sun runs along the mace's flange (the front's glint, on the same flange)
+const glint = (f) => put(f, 40, 4, ["Y*"]);
 export const CLIPS = {
-  idle: { ms: 1800, frames: [BASE] },
+  idle: { ms: 1800, frames: [BASE, hunch(glint(BASE)), hunch(down(BASE), 1), down(BASE), down(BASE), BASE] },
 };
