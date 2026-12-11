@@ -218,7 +218,7 @@ const CAPEX = [-1, 0, 1, 1, 1, 0, -1, -1];  // the cape's hem swings a frame beh
 const walkFrame = (f) => {
   const bob = BOB[f % 4], lStance = f >= 1 && f <= 3, rStance = f >= 5;
   const dropL = rStance ? 1 : 0, dropR = lStance ? 1 : 0;
-  let g = legs(CAPE, PH[f], PH[(f + 4) % 8], 44 + bob + dropL, 44 + bob + dropR);
+  let g = legs(move(CAPE, 0, bob), PH[f], PH[(f + 4) % 8], 44 + bob + dropL, 44 + bob + dropR);
   let up = UPPER;
   if (lStance) up = slide(up, 6, 8, 20, 41, 1);                                // the sword side's shoulder and arm down
   if (rStance) up = slide(slide(up, 29, 22, 31, 41, 1), 32, 22, 44, 48, 1);    // the shield side's
@@ -235,8 +235,9 @@ const walkFrame = (f) => {
 };
 const WALK = [0, 1, 2, 3, 4, 5, 6, 7].map(walkFrame);
 
-// ---- the idle: the round 5 base's loop, standing on the new greaves and sabatons (the stance as wide as the base's) ----
-const STAND = put(lay(legs(CAPE, PH[1], PH[2], 44, 44, 19), UPPER), HEAD_X, HEAD_Y, HEAD);
+// ---- the idle: the round 5 base's loop, standing on the new greaves and sabatons (the stance as wide as the base's,
+// the far foot a row higher, as the base's) ----
+const STAND = put(lay(legs(CAPE, PH[1], { ...PH[2], sole: 61 }, 44, 44, 19), UPPER), HEAD_X, HEAD_Y, HEAD);
 const breath = (g) => shift(g, 0, 43, 0, 1);   // everything above the hem down a pixel
 const plumeI = (g, dy = 0) => nudge(g, 34, 6 + dy, 41, 11 + dy, 1, 0);
 const hem = (g) => put(nudge(g, 42, 40, 48, 58, 1, 0), 42, 40, STAND.slice(40, 59).map((r) => r[42]));

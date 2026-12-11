@@ -30,7 +30,7 @@
 import { put, shift, nudge } from "./hero-r1-kit.js";
 
 export const NAME = "Sir Aldric, round 7 helmet A (the knight's helm, big and simple)";
-export const NOTE = "Round 5 base: face 2 with a simple closed sword fist (no finger gaps). Face 2, in character: a steady, earnest young knight. Strong brows that rise a little from the nose, heavy upper lids over blue eyes that meet ours, a firm set mouth; in the idle he glances off to the left, down the road, and blinks back.";
+export const NOTE = "Round 7 helmet A: a broad, rounded knight's helm that wraps his head to the jaw and flares a pixel there, lit as one dome from the upper left (four big tones, one crescent highlight, a faint ridge from the crown to the brow), an arched open face, and one full red plume sweeping back from a gold socket and falling behind the helm. Face, body and idle are the round 5 base's.";
 
 export const LEGEND = {
   // steel plate (and the blade): deep, shade, body (today's #98a2b6 family), lit, shine; line
@@ -69,9 +69,9 @@ const BASE = [
   ".......aCEa.......aDCBtqTSeqtSRCBBAAaNOONk..............",  // 16
   ".......aBCE.......aDCBepTSepeSRCBBAAaNNONNk.............",  // 17
   "........aCEa......aDCBSSTRSSSRUCBBAAakNONk..............",  // 18
-  "........aCEa......aDCBSSSRSSSRUCBBAAakkNONk.............",  // 19
-  ".........BCEa......aCBSSUuuRRUaBAAAa...kNNNk............",  // 20
-  ".........aCEa.......aarSTTRUraaaaaa.....kkk.............",  // 21
+  "........aCEa.....aDDCBSSSRSSSRUCBBAAAakNONk.............",  // 19
+  ".........BCEa.....aCCBSSUuuRRUaBAAAAa..kNNNk............",  // 20
+  ".........aCEa......aaarSTTRUraaaaaaa....kkk.............",  // 21
   ".........aCDa........acccbbbbbZZYaaaaa..................",  // 22
   "..........aCEa...aaaaaYYbbbbZZaaaDEDDCaa................",  // 23
   "..........aCEa..aEEDDaDDZYYDBaCaEEDDCCBa................",  // 24
