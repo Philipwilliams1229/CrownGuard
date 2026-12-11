@@ -1,41 +1,42 @@
-// The hero tray concept round, option B FIXED (Fable's fix, art/briefs/hero-tray.md): one corner tab for ability
-// state, cream level digit, War Room PICKED, only figures dim, no cg-horn, tiles float with no backing panel.
-// Option B: THE BOARD'S EDGE.
-// The heroes and the two crews leave the tray for one slim rail along the BOTTOM edge of the board, on the
-// wave chip's own baseline, starting right after its speed button and never running past ~70% of the board's
-// width (the castle band and the gate stay clear whatever the board). Why the bottom: the left edge holds the
-// purse and, on most boards, the foes' cave; the top holds the "next tap" ribbon; the right is the castle. The
-// bottom-left corner is already where the player's thumb works the wave, so the rail joins it.
-// Each tile: the real figure, level in its corner, a health bar along its foot, one corner tab (gold with the count of ready abilities).
-// The picked hero's abilities fan UP out of his tile. The tray's foot is empty: the grid keeps all its height.
+// The hero tray concept round, option E: THE RIGHT RAIL (art/briefs/hero-tray.md, "Round 2"; begun as herotray-b-fix.jsx).
+// B fixed's floating tiles in a COLUMN down the board's RIGHT edge, over the castle band (the owner allows covering the
+// castle): heroes top to bottom, a gap, then Masons and militia. The column keeps off the gate where the road ends: it
+// reads the road's last point and stands in the taller stretch of the edge above or below the gate (or splits, heroes on
+// one side, crews on the other, when neither alone holds them). The picked hero's abilities fan out to the LEFT over
+// the board. Same marks as the fixed options: one gold count tab, cream level, War Room picked, figure-only dimming.
 import { useEffect, useRef, useState } from "react";
 import { useLab, mockHeroes, mockCrews, HeroFace, EnemyIcon, PixHammer, FlagIcon, abilIcon } from "./herotray-kit.jsx";
 import { LockIcon } from "/src/ui/hud/icons.jsx";
 
 const GAP = 6;          // between tiles (they float apart: ground shows between)
+const SPLIT = 14;       // between the heroes and the crews
+const EDGE = 6;         // from the board's visible edges (design px)
+const FANH = 150;       // the open fan's height (design px, Change hero included)
+const GATE = 30;        // half the gate's height kept clear round the road's end (board units)
 const MAX_X = 600 / 840; // the rail never runs past this much of the board (the wall face is at 738)
 const hpCol = (f) => (f > 0.5 ? "#7ad06a" : f > 0.25 ? "#e8c14a" : "#e07a72");
 const CREAM = "#e8e0c8";
 const FLOAT = { outline: "2px solid var(--ink)", boxShadow: "0 3px 0 rgba(20,12,22,0.45)" };
 const lab = (p) => window.setFoot && window.setFoot(p);
 
-// where the wave chip's row ends, read off the page (in the build the rail would sit in that row's own flex)
-function useWaveRow(layer) {
-  const [r, setR] = useState(null);
+// the road's last point (the gate), from the game's own path module (found among the loaded modules, so it is the
+// game's copy and not a second empty one)
+function useGate() {
+  const [g, setG] = useState(null);
   useEffect(() => {
-    const read = () => {
-      const btn = document.querySelector('button[aria-label^="Sound the horn"], button[aria-label^="Wave "]');
-      const row = btn?.parentElement?.parentElement, me = layer.current;
-      if (!row || !me) return;
-      const a = row.getBoundingClientRect(), b = me.getBoundingClientRect();
-      const nx = { right: a.right - b.left, bottom: b.bottom - a.bottom, h: a.height };
-      setR((o) => (o && o.right === nx.right && o.bottom === nx.bottom && o.h === nx.h ? o : nx));
+    let live = true;
+    const read = async () => {
+      const url = performance.getEntriesByType("resource").map((e) => e.name).find((n) => n.includes("/src/engine/path.js"));
+      if (!url) return;
+      const m = await import(/* @vite-ignore */ url);
+      const p = m.PTS?.[m.PTS.length - 1];
+      if (live && p) setG((o) => (o && o.x === p[0] && o.y === p[1] ? o : { x: p[0], y: p[1] }));
     };
     read();
-    const id = setInterval(read, 400);
-    return () => clearInterval(id);
-  }, [layer]);
-  return r;
+    const id = setInterval(read, 800);
+    return () => { live = false; clearInterval(id); };
+  }, []);
+  return g;
 }
 
 // ONE corner tab: gold with the COUNT of ready abilities; slate filling from the bottom while all cool; none if locked only
@@ -80,7 +81,7 @@ function HeroTile({ h, i, t, dim }) {
       </>)}
       {/* aiming the move: a flag over his tile */}
       {h.aiming && (
-        <span className="cg-well" style={{ position: "absolute", left: "50%", bottom: "calc(100% + 5px)", transform: "translateX(-50%)", padding: "2px 4px", display: "flex", alignItems: "center", gap: 3, background: "var(--slate)", whiteSpace: "nowrap" }}>
+        <span className="cg-well" style={{ position: "absolute", right: "calc(100% + 8px)", top: "50%", transform: "translateY(-50%)", padding: "2px 4px", display: "flex", alignItems: "center", gap: 3, background: "var(--slate)", whiteSpace: "nowrap" }}>
           <FlagIcon size={11} /><span className="cg-display" style={{ fontSize: 9, color: "var(--cream)" }}>MOVE</span>
         </span>
       )}
@@ -104,13 +105,13 @@ function CrewTile({ kind, c, t }) {
 }
 
 // the picked hero's two abilities (and Change hero before the first horn), fanned up out of his tile
-function Fan({ h, wave0 }) {
+function Fan({ h, wave0, up }) {
   const row = { width: 150, minHeight: 40, height: 40, padding: "0 6px 0 4px", gap: 6, justifyContent: "flex-start", position: "relative", overflow: "hidden", pointerEvents: "auto" };
-  const list = [...h.abilities].reverse();
+  const list = up ? [...h.abilities].reverse() : h.abilities;
   return (
-    <div style={{ position: "absolute", left: 0, bottom: "calc(100% + 10px)", transform: `scale(${1 / 1.12})`, transformOrigin: "bottom left" }}>
-    <div className="cg-pop" style={{ display: "flex", flexDirection: "column", gap: 4, transformOrigin: "bottom left" }}>
-      <span className="cg-label" style={{ alignSelf: "flex-start", padding: "3px 6px", background: "var(--slate)", border: "2px solid var(--ink)", fontSize: 10, whiteSpace: "nowrap" }}>
+    <div style={{ position: "absolute", right: "calc(100% + 12px)", ...(up ? { bottom: -4 } : { top: -4 }), transform: `scale(${1 / 1.12})`, transformOrigin: up ? "bottom right" : "top right" }}>
+    <div className="cg-pop" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, transformOrigin: up ? "bottom right" : "top right" }}>
+      <span className="cg-label" style={{ alignSelf: "flex-end", padding: "3px 6px", background: "var(--slate)", border: "2px solid var(--ink)", fontSize: 10, whiteSpace: "nowrap" }}>
         {h.name} · Lv <span className="cg-num" style={{ fontSize: 10, textShadow: "1px 1px 0 var(--ink)" }}>{h.level}</span>
       </span>
       {wave0 && <button className="cg-btn cg-btn--slate" style={{ ...row, height: 28, minHeight: 28, width: 104, fontSize: 9 }}>Change hero</button>}
@@ -139,40 +140,72 @@ function Fan({ h, wave0 }) {
 
 function Board({ ui, s, board }) {
   const st = useLab();
-  const layer = useRef(null);
-  const wr = useWaveRow(layer);
+  const gate = useGate();
   const heroes = mockHeroes(st), crews = mockCrews(st);
   const crewList = [crews.masons && ["masons", crews.masons], ["militia", crews.militia]].filter(Boolean);
   const picking = heroes.some((x) => x.picked);
-  let rail = null;
-  if (wr && board?.vw) {
-    const left = wr.right + 6 * s;
-    const limit = board.x + Math.min(board.vw, board.w * MAX_X);
-    const avail = (limit - left) / s;                       // design px
-    const n = heroes.length + crewList.length;
-    const room = avail - 4 - GAP * (n - 1);
-    const big = s >= 0.95 ? 52 : 48;
-    const t = Math.max(36, Math.min(big, Math.floor(room / n)));
-    const h = wr.h / s;                                     // the wave row's height, design px
-    rail = (
-      <div style={{ position: "absolute", left, bottom: wr.bottom, transform: `scale(${s})`, transformOrigin: "bottom left" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: GAP, padding: "2px 2px 3px", minHeight: Math.max(h, t + 5), boxSizing: "border-box" }}>
-          {heroes.map((hh, i) => (
-            // the picked hero is RAISED out of the rail (lifted, War Room picked slate, cream underline, a step bigger) and the others dim their figures only
-            <div key={hh.key} style={{ position: "relative", display: "flex", zIndex: hh.picked ? 2 : 1,
-              transform: hh.picked ? "translateY(-12px) scale(1.12)" : "none", transformOrigin: "bottom center" }}>
-              {hh.picked && <span aria-hidden style={{ position: "absolute", left: "50%", bottom: -9, width: 0, height: 0, transform: "translateX(-50%)",
-                borderLeft: "6px solid transparent", borderRight: "6px solid transparent", borderTop: `6px solid ${CREAM}` }} />}
-              <HeroTile h={hh} i={i} t={t} dim={picking && !hh.picked} />
-              {hh.menu && <Fan h={hh} wave0={(ui?.wave ?? 0) === 0} />}
-            </div>
-          ))}
-          {crewList.map(([k, c]) => <CrewTile key={k} kind={k} c={c} t={t} />)}
+  let col = null;
+  if (board?.vw) {
+    const k = board.w / 840;                                   // css px a board unit
+    const top = Math.max(0, board.y) + EDGE * s;
+    const bot = Math.min(board.vh ?? board.h, board.y + board.h) - EDGE * s;
+    const right = board.x + board.vw - EDGE * s;               // css px from the layer's left
+    // the gate's band, css px
+    const gy = gate ? board.y + gate.y * (board.h / 560) : null;
+    const gA = gy == null ? null : gy - GATE * k, gB = gy == null ? null : gy + GATE * k;
+    const segs = gy == null ? [[top, bot]] : [[top, Math.max(top, gA)], [Math.min(bot, gB), bot]];
+    const nh = heroes.length, nc = crewList.length;
+    const need = (n, t) => n * t + (n - 1) * GAP;               // design px for n tiles in one run
+    const both = (t) => need(nh, t) + SPLIT + need(nc, t);
+    const fitT = (room, f) => { for (let t = 48; t >= 34; t--) if (f(t) <= room) return t; return 0; };
+    const len = ([a, b]) => (b - a) / s;
+    // 1) everything in the taller stretch; 2) heroes in one, crews in the other; 3) over the gate, at the smallest size
+    const tall = segs.reduce((m, x) => (len(x) > len(m) ? x : m), segs[0]);
+    let plan = null, t = fitT(len(tall), both);
+    if (t) plan = { runs: [[tall, "all"]] };
+    else if (segs.length === 2) {
+      const [up, dn] = segs;
+      const a = Math.min(fitT(len(up), (q) => need(nh, q)), fitT(len(dn), (q) => need(nc, q)));
+      const b = Math.min(fitT(len(dn), (q) => need(nh, q)), fitT(len(up), (q) => need(nc, q)));
+      if (a || b) { t = Math.max(a, b); plan = a >= b ? { runs: [[up, "heroes"], [dn, "crews"]] } : { runs: [[dn, "heroes"], [up, "crews"]] }; }
+    }
+    if (!plan) { t = 34; plan = { runs: [[[top, bot], "all"]], overGate: true }; }
+    // where each hero tile's top lands (css), to open his fan downward when the board below has room, else upward
+    const [hSeg, hWhat] = plan.runs.find((r) => r[1] !== "crews");
+    const hFoot = hWhat === "all" && gy != null && hSeg[0] >= gy;
+    const runH = (hWhat === "all" ? both(t) : need(nh, t)) + 5;
+    const runTop = hFoot ? hSeg[1] - runH * s : hSeg[0];
+    const heroTiles = heroes.map((hh, i) => {
+      const tileTop = runTop + (2 + i * (t + GAP)) * s;
+      const lower = bot - tileTop < FANH * s;
+      return (
+        // the picked hero steps OUT of the column toward the board (lifted left, a step bigger); others dim their figure
+        <div key={hh.key} style={{ position: "relative", display: "flex", zIndex: hh.picked ? 2 : 1,
+          transform: hh.picked ? "translateX(-12px) scale(1.12)" : "none", transformOrigin: "center right" }}>
+          {hh.picked && <span aria-hidden style={{ position: "absolute", right: -9, top: "50%", width: 0, height: 0, transform: "translateY(-50%)",
+            borderTop: "6px solid transparent", borderBottom: "6px solid transparent", borderRight: `6px solid ${CREAM}` }} />}
+          <HeroTile h={hh} i={i} t={t} dim={picking && !hh.picked} />
+          {hh.menu && <Fan h={hh} wave0={(ui?.wave ?? 0) === 0} up={lower} />}
         </div>
-      </div>
-    );
+      );
+    });
+    const crewTiles = crewList.map(([kk, c]) => <CrewTile key={kk} kind={kk} c={c} t={t} />);
+    const run = ([a, b], what, key) => {
+      const body = what === "all" ? [...heroTiles, <span key="split" aria-hidden style={{ height: SPLIT - 2 * GAP, flexShrink: 0 }} />, ...crewTiles]
+        : what === "heroes" ? heroTiles : crewTiles;
+      const n = what === "all" ? null : what;
+      // heroes hang from the top of their stretch, crews stand on its foot (a run below the gate stands on the foot)
+      const atFoot = what === "crews" || (what === "all" && gy != null && a >= gy);
+      return (
+        <div key={key} style={{ position: "absolute", right: `calc(100% - ${right}px)`, ...(atFoot ? { bottom: `calc(100% - ${b}px)` } : { top: a }),
+          transform: `scale(${s})`, transformOrigin: atFoot ? "bottom right" : "top right" }}>
+          <div data-run={n || "all"} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: GAP, padding: "2px 2px 3px" }}>{body}</div>
+        </div>
+      );
+    };
+    col = <>{plan.runs.map(([seg, what], i) => run(seg, what, i))}</>;
   }
-  return <div ref={layer} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>{rail}</div>;
+  return <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>{col}</div>;
 }
 
 // the tray's foot stays empty: the grid and the tower menu keep the whole tray
