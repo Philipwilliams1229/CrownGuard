@@ -57,18 +57,18 @@ const HEAD = [           // at (14, 3): sallet with its tail, the crest swept ba
   "AEDDDDDDDDCCCBBARSTSR...",
   "OHHGGGGGGGGPPPPOARSSR...",
   "AEEDDDDDDDCCCCBBBARSR...",
-  ".fyYYmiiAEDDCCCBBBBARR..",
-  ".fmgfiiiAEDDCCBBBBBA....",
-  "..hexiiiAtEDCCBBBBBA....",
-  ".hkjkjiiAtEDCCBBBBBBA...",
-  "hkkkjjiitBtDCCBBBBBBA...",
-  ".fyYymgitBtCCBBBBBBBA...",
-  "fymmmgfitBtCAAAAAAAA....",
-  "fmgfhjiitBtBA...........",
-  ".f.hhhiitBtBA...........",
+  ".fyYYmiiiAEDCCCBBBBARR..",
+  ".fmgfiiiiAEDCCBBBBBA....",
+  "..hexkjiiAtDCCBBBBBA....",
+  ".hkjkkjiiAtDCCBBBBBBA...",
+  "hkkkjjjiitBtCCBBBBBBA...",
+  ".fyYymgjitBtCBBBBBBBA...",
+  "fymmmgfjitBtAAAAAAAA....",
+  "fmgfhhjiitBtA...........",
+  ".f.hjhhhitBtA...........",
 ];
-const SHUT = ["..hhhjii"];          // the blink, over the eye row at (14, 16)
-const SCOWL = [".fyYYmii", "..hexiii"];   // the brow drops a pixel over the eye: a narrowed glare, at (14, 15)
+const SHUT = ["..hhhkji"];          // the blink, over the eye row at (14, 16)
+const SCOWL = [".fyYYmiii", "..hexijii"];   // the brow drops a pixel over the eye: a narrowed glare, at (14, 15)
 const TORSO = [          // at (17, 21): gorget, breastplate bulging forward, its gold edge, mail, fauld
   ".....AEDDCBA....",
   "....AEZDDDCBA...",

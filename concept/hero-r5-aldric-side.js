@@ -46,7 +46,7 @@ const LEFT = [
   "........aECa...rSSTSSSRRRaCDCBaZZa..............",  // 18
   "........aECa....rrTTSSSRRUaDCAaZYa..............",  // 19
   "........aECa.....rTuuSRRUraCAaZZYa..............",  // 20
-  "........aECa.....rSSRRaUUrbaaZZZYa..............",  // 21
+  "........aECa.....rSSRRRUUrbaaZZZYa..............",  // 21
   "........aECa......rrraDaaaaaaZZYa...............",  // 22
   ".........aECa......aaDDDDDDCCaYYa...............",  // 23
   ".........aECa.....aDDDDCCCBBBaaba...............",  // 24
@@ -112,7 +112,7 @@ const RIGHT = [
   "..............accaDDCAaTTSSSRRRUr.aECa..........",  // 18
   "..............accaCCBaSTSSSRRUrr..aECa..........",  // 19
   "..............acccaCAarTTSSuuUr...aECa..........",  // 20
-  "..............abccbaabrSSaRUUUr...aECa..........",  // 21
+  "..............abccbaabrSSRRRUUr...aECa..........",  // 21
   "...............acccaaaaaaDarrr....aECa..........",  // 22
   "...............acbaDDDDDDBCaa....aECa...........",  // 23
   "...............abaaDDDDCCCBCCa...aECa...........",  // 24
