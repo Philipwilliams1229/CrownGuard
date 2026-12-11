@@ -8,7 +8,7 @@
 // toward us), up; the planted foot stays on the ground line (the last row) and slides back a row as he passes over it;
 // the side over the planted foot drops a pixel (the sword arm, or the shield and its pauldron); the plume's tail and the
 // cape's hem follow a frame late.
-import { put, nudge } from "./hero-r1-kit.js";
+import { put, shift, nudge } from "./hero-r1-kit.js";
 
 export const NAME = "Sir Aldric, round 6: the front walk";
 export const NOTE = "The approved round 5 front walking toward us: feet alternate (the far one higher on screen, a lifted one shows its sole), a 1-px bob on the down frames, the shoulders counter-rock, sword and shield carried as in the idle, plume and cape a frame behind.";
@@ -128,7 +128,7 @@ const BACK = grid((x, y) => {
   if (y < 44) return ".";
   const side = legOf(x, y);
   if (!side) return TIP.has(x + "," + y) ? "N" : at(SRC, x, y);
-  if (side === "L") return y <= 46 && x >= 20 ? "N" : (x >= 25 && y <= 55 ? "N" : ".");
+  if (side === "L") return y <= 46 && x >= 20 ? "N" : (x >= 24 && y <= 55 ? "N" : ".");
   return y <= 55 ? (x >= 35 ? "K" : "N") : (y === 56 ? "k" : ".");
 });
 // everything above the hem, with the shield's tip
@@ -141,11 +141,11 @@ const slide = (g, x0, y0, x1, y1, dy) => {
   const moved = nudge(g, x0, y0, x1, y1, 0, dy);
   return lay(g, grid((x, y) => (x >= x0 && x <= x1 && y >= y0 + dy && y <= y1 + dy ? at(moved, x, y) : ".")));
 };
-// a lifted foot shows its sole: its lowest outline row turns to dark leather, the row above to the sole's edge
+// a lifted foot shows its sole: the foot's bottom row of steel turns to the leather sole (dark at its ends), the outline kept
 const sole = (g) => {
   let low = -1; g.forEach((r, y) => { if (/[^.]/.test(r)) low = y; });
-  if (low < 0) return g;
-  return g.map((r, y) => (y === low ? r.replace(/[^.]/g, "v") : y === low - 1 ? r.replace(/[^.a]/g, (c) => ("ABCDE".includes(c) ? "V" : c)) : r));
+  if (low < 1) return g;
+  return g.map((r, y) => (y !== low - 1 ? r : r.replace(/[A-E]+/g, (m) => (m.length < 3 ? "V".repeat(m.length) : "V" + "W".repeat(m.length - 2) + "V"))));
 };
 // one leg: thigh + knee moved by k rows, shin + foot by f rows (f < k: the foot comes up under the knee, which stays in front)
 const leg = (UP, LO, k, f, lifted) => lay(move(lifted ? sole(LO) : LO, 0, f), move(UP, 0, k));
@@ -158,8 +158,8 @@ const frame = ({ l, r, bob = 0, rockS = 0, rockN = 0, plume = [0, 0], cape = 0 }
   const [lk, lf] = LEG[l], [rk, rf] = LEG[r];
   let g = lay(BACK, leg(L_UP, L_LO, lk, lf, l >= 2));
   g = lay(g, leg(R_UP, R_LO, rk + 1, rf + 1, r >= 2));
-  let up = slide(UPPER, 6, 8, 20, 43, rockS);           // the far (sword) arm and the sword
-  up = slide(up, 29, 22, 44, 48, rockN);                // the near pauldron, the shield arm and the shield
+  let up = slide(UPPER, 6, 8, 20, 41, rockS);           // the far (sword) arm and the sword
+  up = slide(slide(up, 29, 22, 31, 41, rockN), 32, 22, 44, 48, rockN);   // the near pauldron, the shield arm and the shield
   up = move(up, 0, bob);
   g = lay(g, up);
   // the cape's hem swings, a frame behind the body; its inner column is kept so no hole opens
@@ -174,17 +174,15 @@ const WALK = [
   frame({ l: 0, r: 1, plume: [0, 0], cape: -1 }),                  // 1 contact, left foot forward
   frame({ l: 0, r: 1, bob: 1, rockS: 1 }),                         // 2 down
   frame({ l: 0, r: 3, rockS: 1, plume: [0, 1], cape: 1 }),         // 3 pass: the right foot lifted
-  frame({ l: 1, r: 2, plume: [1, 0], cape: 1 }),                   // 4 up: it swings down toward us
+  frame({ l: 0, r: 2, plume: [1, 0], cape: 1 }),                   // 4 up: it swings down toward us
   frame({ l: 1, r: 0, cape: 1 }),                                  // 5 contact, right foot forward
   frame({ l: 1, r: 0, bob: 1, rockN: 1 }),                         // 6 down
   frame({ l: 3, r: 0, rockN: 1, plume: [0, 1], cape: -1 }),        // 7 pass: the left foot lifted
-  frame({ l: 2, r: 1, plume: [1, 0], cape: -1 }),                  // 8 up
+  frame({ l: 2, r: 0, plume: [1, 0], cape: -1 }),                  // 8 up
 ];
 
 // ---- the idle loop, as the round 5 base has it ----
-const breath = (g) => {   // everything above the hem down a pixel
-  const out = g.slice(); for (let y = 43; y >= 1; y--) out[y] = g[y - 1]; out[0] = ".".repeat(W); return out;
-};
+const breath = (g) => shift(g, 0, 43, 0, 1);   // everything above the hem down a pixel
 const plumeI = (g, dy = 0) => nudge(g, 34, 6 + dy, 41, 11 + dy, 1, 0);
 const hem = (g) => put(nudge(g, 42, 40, 48, 58, 1, 0), 42, 40, BASE.slice(40, 59).map((r) => r[42]));
 const blink = (g) => put(g, 22, 16, ["SS..SSS", "tt..ttt"]);
