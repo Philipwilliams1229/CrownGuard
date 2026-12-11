@@ -1405,7 +1405,10 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   `herotray-lab.html?opt=&n=&state=idle|fight|dead|aim|menu&masons=` (a dev-only `window.__cgFoot` seam in
   CrownguardGame.jsx, `FOOT_LAB`, swaps the foot), shots `node scripts/herotray-render.mjs opt=<a|a-fix|...|today>`. Private
   Artifact "Crownguard Hero Tray Concepts" (slug 211e8c07-ea78-4180-80a0-04ea9116bb7a). The ENGINE for several heroes is
-  built on branch `claude/multi-hero-engine` (see the brief's Status), waiting on the tray pick. Awaiting the pick.
+  built on branch `claude/multi-hero-engine` (see the brief's Status), waiting on the tray pick. Round 2 (owner: "the today
+  view, but just split the box", "like B but on the right side"): D `concept/herotray-d.jsx` (today's foot, hero box split
+  per hero) and E `concept/herotray-e.jsx` (B fixed as a column on the board's right edge over the castle, clear of the
+  gate), added to the same page. Awaiting the pick.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
