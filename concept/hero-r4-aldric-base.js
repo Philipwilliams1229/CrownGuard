@@ -1,3 +1,7 @@
+// Hero style round 4, step 1 (art/briefs/hero-style.md, "# Round 4"): Sir Aldric's base for the faces, the owner's pick
+// (concept/hero-r3-aldric-1.js) with only hands, wrists, forearms and grips redrawn: a leather grip pixel between the guard
+// and the knuckles (the grip passes through the fist), a lit thumb over it; the shield arm's steel shows under the pauldron
+// and its elbow past the shield's rim, so the shield hangs from a forearm behind it. Round 3's header follows.
 // Hero style round 3 (art/briefs/hero-style.md, "# Round 3"): Sir Aldric, version 1 "fixed": round 2's O1 (the owner's
 // pick, concept/hero-r2-aldric-o1.js) with its weak spots fixed and nothing else changed: a real gauntlet with knuckles
 // and a visible far forearm (upper arm, couter, vambrace, flared cuff); the upper chest's dark bracket softened (coif
@@ -13,8 +17,8 @@
 // nearer; the far foot steps forward. BASE is one hand-finished grid (63 rows of 56 in round 3; written by a scratch painter that lays shaded parts and outlines them, then hand-finished: face, hilt, trims); the idle frames are made from it.
 import { put, shift, nudge } from "./hero-r1-kit.js";
 
-export const NAME = "Sir Aldric, round 3 version 1 (fixed)";
-export const NOTE = "Detailed 1 with its weak spots fixed (gauntlet and forearm, the chest lines, an earnest mouth, a whole-body breath, longer legs). Aldric in the detailed RPG style: turned three-quarters toward the sun, the far foot forward, the longsword raised beside him and the red kite shield on the near arm; steel, gold and red each on a 4-5 step ramp lit from the upper left like today's figure, with a tinted near-black line round every part.";
+export const NAME = "Sir Aldric, round 4 base (hands)";
+export const NOTE = "Round 4 hands pass: the sword grip shows above and below the fist, the thumb wraps it; the shield arm runs down behind the shield to an elbow past its rim. Fixed Aldric: detailed 1 with its weak spots fixed (gauntlet and forearm, the chest lines, an earnest mouth, a whole-body breath, longer legs). Aldric in the detailed RPG style: turned three-quarters toward the sun, the far foot forward, the longsword raised beside him and the red kite shield on the near arm; steel, gold and red each on a 4-5 step ramp lit from the upper left like today's figure, with a tinted near-black line round every part.";
 
 export const LEGEND = {
   // steel plate (and the blade): deep, shade, body (today's #98a2b6 family), lit, shine; line
@@ -62,14 +66,14 @@ const BASE = [
   "..........aBCEaaEDDCCJDDDDDDBCaEDDCCCEBBa...............",  // 25
   "...........aCEaaDCCCCaDDDDDDBCaDCCCCCBBAa...............",  // 26
   "...........aCDaaIICCBaDfHHGDBkaICCCBBBAGa...............",  // 27
-  "............aCEaaaHHHaDfIPPPOOGaABBBAAAa................",  // 28
-  "............aCEaaCCBBaCkIIPHOGkkkkkkkkkkkk..............",  // 29
-  "............aBDEaDCBAaCkIIHHHGJJJIIIIIIHHHk.............",  // 30
-  ".............aDfIaCBAaCkHGGGGFJQQQQQPPOOOHk.............",  // 31
-  "............ffIIHaCBAaakHOOOFkJQQQQPPPOOOHk.............",  // 32
-  "...........fIHHGaBAAAaakHOOOFkIQQIQIPIOONHk.............",  // 33
-  "...........fGGfaEDEDCaakHOOOFkIQQIHIHGOONHk.............",  // 34
-  "............ffaDCaCaBaOkHOONFkIQQHHHGGOONHk.............",  // 35
+  "............aCEaaaHHHaDfIPPPOOGaABBBAAAaCBa.............",  // 28
+  "............aCEaaCCBBaCkIIPHOGkkkkkkkkkkkkBa............",  // 29
+  "............aBDEaDCBAaCkIIHHHGJJJIIIIIIHHHkCa...........",  // 30
+  ".............aDfIaCBAaCkHGGGGFJQQQQQPPOOOHkDBa..........",  // 31
+  "............ffIIHaCBAaakHOOOFkJQQQQPPPOOOHkCAa..........",  // 32
+  "...........fIHHGaBAAAaakHOOOFkIQQIQIPIOONHkaa...........",  // 33
+  "...........fGGfWEDEDCaakHOOOFkIQQIHIHGOONHk.............",  // 34
+  "............ffaEDaCaBaOkHOONFkIQQHHHGGOONHk.............",  // 35
   "..............aCBaBaAavvfIIfvkIHPGGGGFOONGk.............",  // 36
   "..............aaaavWvOvvfHGfvkIPPPPPOOONNGkk............",  // 37
   "..................vWvOkQQPPPOkHHPPPHOOONGGkk............",  // 38

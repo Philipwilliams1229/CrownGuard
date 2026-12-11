@@ -210,10 +210,11 @@ P(7, 27, [
   "jihhgf&....",
   "ihhggf&....",
   "ihgggf&....",
-  "OONNMLK&...",
-  "..ONNMMLKsr",
-  "...KLLLKKrq",
-  "........qp.",
+  "OONNMLKK.r",
+  "..ONNMMLKqsrq",
+  "...KLLLKKqrrq",
+  ".........rqrp",
+  ".........pqp",
 ]);
 
 // ---- the ponytail: auburn strands with dark gaps, a leather tie, hanging down her back ----
@@ -291,25 +292,29 @@ const bow = (g0) => {
   for (let y = 23; y <= 43; y++) STAVE.push([y, 38]);
   STAVE.push([44, 37], [45, 37], [46, 37], [47, 37], [48, 37], [49, 37], [50, 36], [51, 36], [52, 36], [53, 35], [54, 35], [55, 35], [56, 34], [57, 34, 1]);
   for (const [y, x, tip] of STAVE) {
-    const grip = y >= 31 && y <= 35;
-    g = put(g, x, y, [tip ? "RQ" : grip ? (y === 31 || y === 35 ? "NML" : "ONM") : (y % 7 === 3 ? "TRQ" : "TSQ")]);
+    const grip = y >= 30 && y <= 36;
+    g = put(g, x, y, [tip ? "RQ" : grip ? (y === 30 || y === 36 ? "NML" : "ONM") : (y % 7 === 3 ? "TRQ" : "TSQ")]);
   }
   return put(put(g, 33, 9, ["P"]), 33, 57, ["P"]);   // the horn nocks
 };
 
 // ---- the far arm, in shade: the sleeve and a leather bracer (they ride the breath), the hand closed on the grip
 // (it stays with the bow) ----
-const farArm = (g, dy) => put(put(g, 30, 27 + dy, [
+// round 4: the string runs unbroken past the forearm (laid after it), so it reads clear of the arm
+const restring = (g) => { for (let y = 27; y <= 34; y++) g = put(g, 34, y, ["'"]); return g; };
+const farArm = (g, dy) => restring(put(put(g, 30, 27 + dy, [
   "hgf.......",
   "hggf......",
   ".hggf.....",
   "..NMLK....",
   "...NMLK...",
-]), 30, 32, [
-  "....Lrrqq.",
-  ".....qrrqp",
-  "......qqp.",
-]);
+]), 30, 31, [
+  ".......s...",
+  "......qrssrq",
+  "......prqrqp",
+  ".......rssrq",
+  ".......pqqp.",
+]));
 
 const BASE = ink(farArm(bow(G), 0));
 
