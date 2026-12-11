@@ -190,5 +190,5 @@ const glance = (g) => put(g, 22, 16, ["qq..qqt", "pe..pee"]);
 
 export const CLIPS = {
   idle: { ms: 1800, frames: [BASE, breath(BASE), plumeI(breath(BASE), 1), glance(hem(plumeI(BASE))), glance(hem(BASE)), blink(BASE)] },
-  walk: { ms: 105, frames: WALK },
+  walk: { ms: 840, frames: WALK },
 };
