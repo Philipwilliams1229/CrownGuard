@@ -1,7 +1,8 @@
 // Hero style round 5, step 3 (art/briefs/hero-style.md, "# Round 5"): Sir Aldric's BACK, standing facing UP the screen.
 // The FRONT is concept/hero-r5-aldric-base.js (face 2, calmer hands); this is the same knight seen from behind with the
-// same slight turn (toward screen-left, the sun's side), so his RIGHT (sword) side is now the near one, on screen RIGHT,
-// and his LEFT (shield) side the far one, on screen LEFT. One pose: the longsword stays in his right fist, blade up and
+// same slight turn (toward screen-left, the sun's side): he faces up and a little left, so, as in the front, his LEFT
+// (shield) side is the near one, now on screen LEFT (the bigger pauldron), and his RIGHT (sword) side the far one, on
+// screen RIGHT (a smaller pauldron); the back of his helm points down-right, so its comb sits right of centre. One pose: the longsword stays in his right fist, blade up and
 // out, the grip through a small closed gauntlet (guard above it, pommel below); the kite shield stays on his left arm,
 // held before him, so from behind only its leather back and gold rim show where it sticks out past his body and cape.
 // The cape is slung to his LEFT as in the front (where it hangs at screen right behind the shield): from behind it

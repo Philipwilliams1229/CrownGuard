@@ -28,6 +28,7 @@ export const LEGEND = {
   // leather: the pouch and the sandals: lit, base, shade, outline
   l: "#9a6a3c", L: "#74502c", p: "#523418", P: "#2c1a0c",
 };
+// facing RIGHT, breathing in (the mace in his near right fist; his left fist on the far hip)
 const R0 = [
   "............................................",
   "....................................U.......",
@@ -91,6 +92,7 @@ const R0 = [
   ".............OcLLceeOabcLLceefO.............",
   "............PpLLLLLpPlLLLLLLLpP.............",
 ];
+// facing RIGHT, breathing out: everything above the rope belt a pixel lower
 const R1 = [
   "............................................",
   "............................................",
@@ -154,6 +156,7 @@ const R1 = [
   ".............OcLLceeOabcLLceefO.............",
   "............PpLLLLLpPlLLLLLLLpP.............",
 ];
+// facing LEFT, breathing in (the mace in his far right fist, reaching past his chest; his near left fist on his hip)
 const L0 = [
   "............................................",
   ".......U....................................",
@@ -217,6 +220,7 @@ const L0 = [
   ".............OfeecLLcbaOeecLLcO.............",
   ".............PpLLLLLLLlPpLLLLLpP............",
 ];
+// facing LEFT, breathing out
 const L1 = [
   "............................................",
   "............................................",
@@ -280,4 +284,46 @@ const L1 = [
   ".............OfeecLLcbaOeecLLcO.............",
   ".............PpLLLLLLLlPpLLLLLpP............",
 ];
-export const CLIPS = { idle: { ms: 1800, frames: [L0, L1] }, right: { ms: 1800, frames: [R0, R1] } };
+// the rope's two hanging ends swing a pixel forward below the knot (the habit behind them made good)
+const SWAY_R = [
+  "DDDTFTN.",
+  "DDDXFXN.",
+  "DDDRFSN.",
+  "DDDTFTN.",
+  "DDDXFXN.",
+  "DDDSFRN.",
+  "DDDTFTN.",
+  "DDDXDXFN",
+  "DDDDDTFN",
+  "DDDDDXFN",
+];
+const SWAY_L = [
+  ".NTBTBBC",
+  ".NXBXBBC",
+  ".NSBRBBC",
+  ".NTBTBBC",
+  ".NXBXBBC",
+  ".NRBSBBC",
+  ".XBTBTBC",
+  "NDBBBBCC",
+  "NDTBBTCC",
+  "NDBTBBCC",
+];
+// the chuckle (the idle's beat): the eye squeezed to a happy arc, the cheek lifted, the mouth open on a row of teeth
+const CHUCKLE_R = ["..E.","eEcE",".rrr","..rr",".n..c","..nWW","...nn"];
+const CHUCKLE_L = ["..E..",".EcEe",".rrr.",".rr..","c..n.","WWn..","nn..."];
+// a blink: the eye closes to a line under the lid
+const BLINK_R = [".bbc","eEEE"];
+const BLINK_L = [".cbb.",".EEEe"];
+const view = (B, D, CH, BL, SW, fx, sx, gx) => {
+  const chuckle = (f, dy = 0) => put(f, fx, 11 + dy, CH);
+  const blink = (f, dy = 0) => put(f, fx, 11 + dy, BL);
+  const sway = (f) => put(f, sx, 41, SW);
+  // the sun runs along the mace's flange
+  const glint = (f) => put(f, gx, 4, ["Y*"]);
+  return [B, chuckle(glint(B)), chuckle(D, 1), sway(D), blink(sway(D), 1), sway(B)];
+};
+export const CLIPS = {
+  idle: { ms: 1800, frames: view(L0, L1, CHUCKLE_L, BLINK_L, SWAY_L, 15, 14, 6) },
+  right: { ms: 1800, frames: view(R0, R1, CHUCKLE_R, BLINK_R, SWAY_R, 24, 22, 35) },
+};

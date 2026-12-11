@@ -40,13 +40,13 @@ const LEFT = [
   "......aECa.......fIIIIIIIIIHHHGGf..k............",  // 12
   ".......aECa......fHHHHGGGGGFFFFFf...............",  // 13
   ".......aECa......rftssffffffffffa...............",  // 14
-  ".......aECa......rTttSRaDDDCCBBaa...............",  // 15
-  ".......aECa.....rTTqtRRaDDDCCBBaa...............",  // 16
-  ".......aECa.....rTTpeRRaDDDCCBAaa...............",  // 17
-  "........aECa...rSSSSSRRaDDCCBBaZZa..............",  // 18
-  "........aECa....rrTTSSRaCCCCBAaZYa..............",  // 19
-  "........aECa.....rTuuSRUaaCBAaZZYa..............",  // 20
-  "........aECa.....rSSRRaUrbaaaZZZYa..............",  // 21
+  ".......aECa......rTttSSRRaDDCCBaa...............",  // 15
+  ".......aECa.....rTTqtSSRRaDDCCBaa...............",  // 16
+  ".......aECa.....rTTpeSSRRaDDCCAaa...............",  // 17
+  "........aECa...rSSTSSSRRRaCDCBaZZa..............",  // 18
+  "........aECa....rrTTSSSRRUaDCAaZYa..............",  // 19
+  "........aECa.....rTuuSRRUraCAaZZYa..............",  // 20
+  "........aECa.....rSSRRaUUrbaaZZZYa..............",  // 21
   "........aECa......rrraDaaaaaaZZYa...............",  // 22
   ".........aECa......aaDDDDDDCCaYYa...............",  // 23
   ".........aECa.....aDDDDCCCBBBaaba...............",  // 24
@@ -106,13 +106,13 @@ const RIGHT = [
   "............k..fIIIIIIIIIHHHGGf.....aECa........",  // 12
   "...............fHHHHGGGGGFFFFFf....aECa.........",  // 13
   "...............affffffffffsstfr....aECa.........",  // 14
-  "...............aaDDDCCBBaTSttUr....aECa.........",  // 15
-  "...............aaDDDCCBBaTStqRRr...aECa.........",  // 16
-  "...............aaCDDCCBBaTSepRUr...aECa.........",  // 17
-  "..............accaDDCCBBaTSSSRRUr.aECa..........",  // 18
-  "..............accaCDCCAAaTSSRUrr..aECa..........",  // 19
-  "..............acccaCBAaaTTSuuUr...aECa..........",  // 20
-  "..............abccbaaaZrSaRRUUr...aECa..........",  // 21
+  "...............aaDDCCBaTSSSttUr....aECa.........",  // 15
+  "...............aaDDCCBaTTSStqRRr...aECa.........",  // 16
+  "...............aaCDCCBaTTSSepRUr...aECa.........",  // 17
+  "..............accaDDCAaTTSSSRRRUr.aECa..........",  // 18
+  "..............accaCCBaSTSSSRRUrr..aECa..........",  // 19
+  "..............acccaCAarTTSSuuUr...aECa..........",  // 20
+  "..............abccbaabrSSaRUUUr...aECa..........",  // 21
   "...............acccaaaaaaDarrr....aECa..........",  // 22
   "...............acbaDDDDDDBCaa....aECa...........",  // 23
   "...............abaaDDDDCCCBCCa...aECa...........",  // 24

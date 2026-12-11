@@ -44,8 +44,8 @@ const relight = (layer) => layer.map((row) => {
   return a.join("");
 });
 // ======================= the LEFT view's parts (grid coordinates) =======================
-const HEAD = [           // at (14, 3): sallet with its long tail, the crest swept back and hanging behind, the brow
-  // band, then the face under the brim: grey brow, one narrowed eye, the nose, the walrus moustache, the hard mouth
+const HEAD = [           // at (14, 3): sallet with its tail, the crest swept back and hanging behind, the brow band,
+  // then the face under the brim: bushy grey brow, one narrowed eye, a big nose, the walrus moustache, the hard jaw
   ".......RRRRRRR..........",
   ".....RRUVVUUTURRR.......",
   "....RUVVUUTUTSTSTRR.....",
@@ -57,18 +57,18 @@ const HEAD = [           // at (14, 3): sallet with its long tail, the crest swe
   "AEDDDDDDDDCCCBBARSTSR...",
   "OHHGGGGGGGGPPPPOARSSR...",
   "AEEDDDDDDDCCCCBBBARSR...",
-  ".AyYymiiAEDDCCCBBBBARR..",
-  ".fyYfiiiAEDDCCBBBBBBA...",
-  ".hjhexiiAEDDCCBBBBBBA...",
-  ".hkkjiihAtEDCCBBBBBBA...",
-  "hkkkjjiiAtEDCCBBBBBBBA..",
-  "hyYymgiitBtDCCBBBBBBBBA.",
-  "fymmmgfitBtCAAAAAAAAAA..",
+  ".fyYYmiiAEDDCCCBBBBARR..",
+  ".fmgfiiiAEDDCCBBBBBA....",
+  "..hexiiiAtEDCCBBBBBA....",
+  ".hkjkjiiAtEDCCBBBBBBA...",
+  "hkkkjjiitBtDCCBBBBBBA...",
+  ".fyYymgitBtCCBBBBBBBA...",
+  "fymmmgfitBtCAAAAAAAA....",
   "fmgfhjiitBtBA...........",
-  ".ffhhhiitBtBA...........",
+  ".f.hhhiitBtBA...........",
 ];
-const SHUT = [".hjhhhii"];          // the blink, over the eye row at (14, 16)
-const SCOWL = [".fyYmmii", ".hjhexii"];   // the near brow drops flat over the eye: a narrowed glare, at (14, 15)
+const SHUT = ["..hhhjii"];          // the blink, over the eye row at (14, 16)
+const SCOWL = [".fyYYmii", "..hexiii"];   // the brow drops a pixel over the eye: a narrowed glare, at (14, 15)
 const TORSO = [          // at (17, 21): gorget, breastplate bulging forward, its gold edge, mail, fauld
   ".....AEDDCBA....",
   "....AEZDDDCBA...",
@@ -157,7 +157,7 @@ const PAULDRON = [       // the near pauldron, at (22, 19)
   "AOHGGGGGPPOA",
   "AEEDDDDCCBBA",
   ".AEDDDCCBBA.",
-  ".AOHGGGPPOA.",
+  ".AEDDCCBBBA.",
   "..AAAAAAAA..",
 ];
 const HIP_ARM = [        // the near arm, fist on the hip: at (24, 29); the elbow out behind him
@@ -194,10 +194,10 @@ const HALBERD_HEAD = [   // the base's head (top spike, crescent blade, back hoo
 const TASSEL = ["RR..", "RUTR", "RUTR", "RTSR", "RTSR", ".RR."];
 const halberd = (tassel = 0) => {          // the whole halberd as a layer, the haft at x 9..12, grounded on row 61
   let g = blank();
-  for (let y = 17; y <= 58; y++) g = put(g, 9, y, [y % 9 === 4 ? "WIXW" : "WlXW"]);
+  for (let y = 18; y <= 58; y++) g = put(g, 9, y, [y % 9 === 4 ? "WIXW" : "WlXW"]);
   g = put(g, 9, 59, ["ADCA", "ADCA", ".AA."]);
-  g = put(g, 0, 0, HALBERD_HEAD);
-  g = put(g, 5 + tassel, 17, TASSEL);
+  g = put(g, 0, 1, HALBERD_HEAD);
+  g = put(g, 5 + tassel, 18, TASSEL);
   return g;
 };
 const FAR_FIST = [       // LEFT view: the far fist round the haft and the far forearm (in shade) from behind the chest,
@@ -278,15 +278,15 @@ const FAR_ELBOW = [      // RIGHT view: the far arm's elbow, out behind his back
   ".AAA..",
 ];
 const right = ({ dy = 0, blink = false, scowl = false, sway = 0, tassel = 0 } = {}) => {
-  let g = relight(cloak(sway));
-  g = put(g, 12, 30, FAR_ELBOW);
+  let g = put(blank(), 13, 30, FAR_ELBOW);   // hidden by drawing: under the cloak, its point showing past the cloak's edge
+  g = lay(g, relight(cloak(sway)));
   g = lay(g, relight(legsLayer()));
   g = lay(g, relight(torsoLayer(dy)));
-  g = lay(g, relight(halberd(tassel)));
   g = put(g, 27, 25 + dy, RIGHT_ARM.slice(0, 3)); g = put(g, 27, 28, RIGHT_ARM.slice(3));
-  g = put(g, 38, 27, NEAR_FIST);
   g = lay(g, relight(put(blank(), 22, 19 + dy, PAULDRON)));
   g = lay(g, relight(headLayer(dy, blink, scowl)));
+  g = lay(g, relight(halberd(tassel)));      // the near side: the pole and its back hook over him
+  g = put(g, 38, 27, NEAR_FIST);
   return g;
 };
 const loop = (view) => [view(), view({ dy: 1, sway: 1, tassel: 1 }), view({ dy: 1, blink: true, tassel: 1 }), view({ scowl: true, sway: 1 })];
