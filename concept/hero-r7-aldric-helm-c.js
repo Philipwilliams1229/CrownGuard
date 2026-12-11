@@ -95,12 +95,12 @@ const BODY = [
 const HELM = [
   "_________________________ff___",  // 1
   "__ff____________________fJIf__",  // 2
-  "_fJIf__________________fJIHf__",  // 3
-  "_fIIHf____aaaaaaa_____fJIHGf__",  // 4
-  "__fIHGf_aaDEEDCCBaa__fJIHGf___",  // 5
-  "__ffIHGfDDEEECCCBBBafJIHHff___",  // 6
-  "__fJIHGGfEEDECCCBBBAfIIHGIf___",  // 7
-  "__fIIHGGfEDDECCCBBBfJIHHGf____",  // 8
+  "_fJIf______aaaaa_______fJIHf__",  // 3
+  "_fIIHf___aaDECCBaa____fJIHGf__",  // 4
+  "__fIHGf_aDEEECCBBBa__fJIHGf___",  // 5
+  "__ffIHGfDEEDECCCBBBafJIHHff___",  // 6
+  "__fJIHGGfEDDECCCBBBAfIIHGIf___",  // 7
+  "__fIIHGGfDDDECCCBBBfJIHHGf____",  // 8
   "___fIHGGfDDDECCCBBBfIIHGff____",  // 9
   "___ffIHGfDDDDCCBBBfJIHGGIf____",  // 10
   "____fHGfCCCCCBBBBAAfHHGGf_____",  // 11
@@ -110,9 +110,9 @@ const HELM = [
   ".....aDC.........aCBAa........",  // 15
   ".....aDC.........aCBAa........",  // 16
   ".....aDC.........aCBAa........",  // 17
-  ".....aCC.........aBBAa........",  // 18
-  ".....aCC.........aBBAa........",  // 19
-  "......aa.........aaBAa........",  // 20
+  ".....aCC........aCCBAa........",  // 18
+  ".....aCC........aBCBAa........",  // 19
+  "......aa........aaBBAa........",  // 20
   "..................ZZa.........",  // 21
 ];
 const BASE = put(BODY, 14, 1, HELM);
