@@ -112,8 +112,8 @@ const ROAD_N = [[151, -6], [150, 6], [146, 20], [140, 36], [135, 49], [133, 57],
 const ROAD_W = [[100, 60], [95, 53], [91, 45], [86, 41], [70, 41], [66, 34], [62, 26], [60, 20], [53, 25], [46, 32],
   [38, 42], [31, 50], [25, 55], [17, 53], [9, 51], [-6, 49]];
 const CP = [[-12, 127], [0, 129], [10, 134], [22, 132], [32, 125], [44, 120], [58, 117], [72, 118], [84, 119],
-  [94, 122], [104, 125], [112, 126], [130, 126], [142, 128], [152, 132], [166, 134], [177, 141], [188, 135],
-  [200, 142], [212, 136], [224, 143], [236, 137], [252, 140]];
+  [94, 122], [104, 125], [112, 126], [130, 126], [142, 128], [152, 132], [160, 136], [168, 142], [175, 138], [183, 139], [189, 144], [197, 137], [206, 139], [213, 145],
+  [221, 139], [229, 140], [236, 145], [246, 139], [256, 140]];
 const RIVERS = [ // pts, w (units), fresh kind: 3 = river, 5 = delta channel
   { id: 0, k: 3, w: 2.3, pts: [[44, -6], [50, 2], [57, 10], [64, 18], [71, 28], [76, 40], [80, 54], [83, 68], [85, 82], [88, 96], [91, 108], [93, 118], [95, 126]] },
   { id: 1, k: 5, w: 2.8, pts: [[158, -6], [163, 8], [156, 22], [163, 38], [157, 54], [166, 70], [159, 86], [167, 102], [160, 118], [167, 132], [168, 146]] },
@@ -154,7 +154,7 @@ function interp(P, x) {
   }
   return P[P.length - 1][1];
 }
-const coastY = (xu) => interp(CP, xu) + (fbm(xu * 0.08, 3.3, 5, 3) - 0.5) * 7;
+const coastY = (xu) => interp(CP, xu) + (fbm(xu * 0.08, 3.3, 5, 3) - 0.5) * 7 + (xu > 150 ? (fbm(xu * 0.25, 8.1, 6, 2) - 0.5) * 4 : 0);
 const creekC = (yu) => 113 + 3 * Math.sin(yu * 0.06) + 2 * Math.sin(yu * 0.17);
 const creekHW = (yu) => 5 + 1 * Math.sin(yu * 0.11 + 1) + (yu > 90 ? (yu - 90) * 0.4 : 0);
 
@@ -232,7 +232,7 @@ function buildGeo() {
         if (rD[i] < hw && k === 0) k = r.k;
       }
     }
-    if (k === 1 && xu > 146 && yu < coastY(xu) + 10 + fbm(xu * 0.05, 2, 401, 2) * 6) {
+    if (false) {
       const n = fbm(xu * 0.05, yu * 0.08, 402, 2);
       if (n > 0.5 + (yu - coastY(xu)) * 0.02 + clamp((160 - xu) / 14) * 0.3) bar[y * W + x] = 2;
     }
@@ -325,7 +325,9 @@ function buildGeo() {
     const c = Math.hypot((xu - 148) / 10, (yu - 96) / 13) + n < 1 && xu > creekC(yu) + creekHW(yu) + 5;
     const d = Math.hypot((xu - 52) / 21, (yu - 67) / 9) + n < 1 && Math.hypot((xu - LAKEF[0]) / (LAKEF[2] + 4), (yu - LAKEF[1]) / (LAKEF[3] + 4)) > 1 && Math.hypot(xu - 25, yu - 55) > 9;
     const e = Math.hypot((xu - 98) / 6, (yu - 63) / 12) + n < 1 && xu < creekC(yu) - creekHW(yu) - 3;
-    return a || b || c || d || e;
+    const f2 = Math.hypot((xu - 9) / 11, (yu - 98) / 13) + n < 1 && Math.hypot((xu - LAKEF[0]) / (LAKEF[2] + 4), (yu - LAKEF[1]) / (LAKEF[3] + 4)) > 1;
+    const g = Math.hypot((xu - 66) / 9, (yu - 94) / 11) + n < 1;
+    return a || b || c || d || e || f2 || g;
   };
   const ca = 0.26, cs = Math.cos(ca), sn = Math.sin(ca);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -348,7 +350,7 @@ function buildGeo() {
     const k = kind[i];
     if ((k === 1 || k === 2) && dW[i] < 18) sea.push(i);
     if (k === 3 || (k === 5 && rD[i] < 20)) flow.push(i);
-    if (k === 4 || (k === 1 && dW[i] >= 18) || (k === 2 && dW[i] >= 4)) if (h2(i, 0, 91) > 0.985) still.push(i);
+    if (k === 4 || (k === 1 && dW[i] >= 18) || (k === 2 && dW[i] >= 4)) if (h2(i, 0, 91) > (k === 1 ? 0.995 : 0.988)) still.push(i);
   }
   GEO.sea = sea; GEO.flow = flow; GEO.still = still;
   return GEO;
@@ -647,14 +649,14 @@ function bake(sunName) {
       const mott = (fbm(x * 0.025, y * 0.025, 71, 3) - 0.5) * 0.36, tex = (h2(x >> 1, y >> 1, 72) - 0.5) * 0.12;
       const w = G.wet[i], wd = G.woodK[i];
       const bv = 0.52 + rel + mott + tex;
-      const sw = (xu < 37 ? 0 : xu < 46 ? (xu - 37) * 1.4 : xu > 150 ? 7 + fbm(xu * 0.1, yu * 0.1, 77, 2) * 10 : 9 + fbm(xu * 0.1, 1, 78, 2) * 10)
+      const sw = (xu < 37 ? 0 : xu < 46 ? (xu - 37) * 1.4 : xu > 150 ? Math.max(0, -9 + fbm(xu * 0.06, yu * 0.06, 77, 3) * 26) : 9 + fbm(xu * 0.1, 1, 78, 2) * 10)
         + (yu > 84 && Math.abs(xu - creekC(yu)) < creekHW(yu) + 16 ? 16 : 0);
       const up = yu < coastY(xu) - 26 && Math.abs(xu - creekC(yu)) < creekHW(yu) + 12; // the creek's upper banks
       if (G.bar[i] === 2) c = G.dL[i] < 2 && G.dW[i] < 1 ? pick(MUD, 0.55, x, y) : mix(pick(MUD, 0.7 + (fbm(x * 0.06, y * 0.06, 403, 2) - 0.5) * 0.5 + tex, x, y), SEA[1], 0.25 + (Math.sin(x * 0.5 + y * 1.1) > 0.7 ? 0.15 : 0));
       else if (G.bar[i]) c = up || yu < 70 ? pick(MUD, 0.62 + (fbm(x * 0.05, y * 0.05, 79, 2) - 0.5) * 0.5 + tex, x, y) : pick(WSAND, 0.55 + (fbm(x * 0.05, y * 0.05, 79, 2) - 0.5) * 0.5 + tex + (Math.sin(x * 0.55 + y * 0.9 + vn(x / 9, y / 9, 407) * 6) > 0.6 ? 0.18 : 0) - (G.dL[i] < 2 ? 0.25 : 0), x, y);
       else if (up && G.dS[i] < 3) c = pick(MUD, 0.45 + tex, x, y);
       else if (up && G.dS[i] < 13 + fbm(x * 0.05, y * 0.05, 90, 2) * 8) c = (h2(x >> 1, y, 91) > 0.82 ? pick(MUD, 0.5, x, y) : pick(WETM, 0.55 + rel + mott + tex * 2, x, y));
-      else if (G.dS[i] < sw && xu <= 150) c = G.dS[i] < 3 ? pick(WSAND, 0.6 + tex, x, y) : pick(SAND, 0.55 + rel * 0.6 + mott * 0.6 + tex, x, y);
+      else if (G.dS[i] < sw && xu + (bay(x, y) - 0.5) * 8 + (vn(x / 6, y / 6, 407) - 0.5) * 10 <= 150) c = G.dS[i] < 3 ? pick(WSAND, 0.6 + tex, x, y) : pick(SAND, 0.55 + rel * 0.6 + mott * 0.6 + tex, x, y);
       else if (G.dS[i] < sw && xu > 150) c = pick(MUD, 0.5 + mott + tex + rel * 0.5, x, y);
       else if (xu < 40 && G.dS[i] < 6 && G.kind[i] === 0 && yu > 100) c = pick(ROCK, 0.6 + rel + tex, x, y);
       else if (wd > 0 || wd === -1) c = pick(FLOOR, 0.5 + tex * 2, x, y);
@@ -773,7 +775,8 @@ function gradeOf(r, g, b, lk, sh, SUN) {
   return [r * (0.88 + 0.34 * a) + 14 * a, g * (0.86 + 0.08 * a) + 2, b * (0.84 + 0.02 * a) + 6 * a];
 }
 function glowAt(D, x, y) {
-  for (const [dx, dy, k] of [[-1, 0, 0.25], [1, 0, 0.25], [0, 1, 0.3], [0, -1, 0.15]]) {
+  { const j = (y * W + x) * 4; D[j] = 255; D[j + 1] = 226; D[j + 2] = 130; }
+  for (const [dx, dy, k] of [[-1, 0, 0.4], [1, 0, 0.4], [0, 1, 0.45], [0, -1, 0.2]]) {
     const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
     const j = (Y * W + X) * 4; D[j] = D[j] + (255 - D[j]) * k; D[j + 1] = D[j + 1] + (190 - D[j + 1]) * k;
   }
@@ -909,11 +912,14 @@ function live(D, f, B) {
   };
   const blend = (x, y, c, k) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; const j = (y * W + x) * 4; D[j] += (c[0] - D[j]) * k; D[j + 1] += (c[1] - D[j + 1]) * k; D[j + 2] += (c[2] - D[j + 2]) * k; };
   // the cloud shadow drifts east (in the game it drifts on; here 3 px a frame)
-  const cx0 = 260 + f * 3, cy0 = 300;
-  for (let y = cy0 - 80; y < cy0 + 80; y++) for (let x = cx0 - 150; x < cx0 + 150; x++) {
-    if (x < 0 || y < 0 || x >= W || y >= H) continue;
-    const d = Math.hypot((x - cx0) / 150, (y - cy0) / 70) + (fbm((x - f * 3) * 0.02, y * 0.03, 99, 3) - 0.5) * 0.9;
-    if (d < 0.75 || (d < 0.9 && bay(x, y) < (0.9 - d) / 0.15)) { const j = (y * W + x) * 4; D[j] *= 0.84; D[j + 1] *= 0.86; D[j + 2] *= 0.92; }
+  // two cloud shadows, half a loop apart, each thickening in and thinning out as it drifts: a seamless loop
+  for (let q = 0; q < 2; q++) {
+    const p = frac(ph + q / 2), al = Math.sin(Math.PI * p), cx0 = (q ? 620 : 230) + p * 96, cy0 = q ? 150 : 330, shift = p * 96;
+    for (let y = cy0 - 80; y < cy0 + 80; y++) for (let x = cx0 - 150; x < cx0 + 150; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const d = Math.hypot((x - cx0) / 150, (y - cy0) / 70) + (fbm((x - shift) * 0.02, y * 0.03, 99 + q, 3) - 0.5) * 0.9 + (1 - al) * 0.6;
+      if (d < 0.75 || (d < 0.9 && bay(x, y) < (0.9 - d) / 0.15)) { const j = (y * W + x) * 4; D[j] *= 0.84; D[j + 1] *= 0.86; D[j + 2] *= 0.92; }
+    }
   }
   // surf: crests roll in to the beach, two sets a loop; foam at the waterline
   const FOAM = hx("#f4fbf4"), SPRAY = hx("#c6ece2");
@@ -935,7 +941,7 @@ function live(D, f, B) {
     const w = frac(s / P - ph * sp * 2 + h2(lane, id, 3));
     if (w < (id === 0 ? 0.05 : 0.035) && h2(lane, id, 4) > (id === 0 ? 0.5 : 0.65) && G.dW[i] > 1.2) set(i % W, (i / W) | 0, GL, 0.85);
   }
-  for (const i of G.still) if (((h2(i, 1, 106) * 16 + f) | 0) % 16 < 3) set(i % W, (i / W) | 0, golden ? hx("#ffe6b0") : hx("#e8f8f4"));
+  for (const i of G.still) if (((h2(i, 1, 106) * 16 + f) | 0) % 16 < 3) set(i % W, (i / W) | 0, golden ? hx("#ffe6b0") : hx("#cfeee8"));
   // the mill wheel turns
   if (G.wheel) {
     const [wx, wy] = G.wheel, a = ph * TAU / 2;
@@ -953,11 +959,11 @@ function live(D, f, B) {
   for (let k = 0; k < 3; k++) set(fx + (t > 0.5 ? 10 + k : -2 - k), fy + 2, SPRAY, 0.6);
   // smoke from every chimney
   for (const [cx, cy] of G.chimneys) for (let k = 0; k < 3; k++) {
-    const a = frac(ph + k / 3 + (cx % 7) / 7), py = cy - 2 - a * 18, px = cx + a * 9 + Math.sin(a * 5 + cx) * 1.2, r = 1.3 + a * 2.6;
+    const a = frac(ph + k / 3 + (cx % 7) / 7), py = cy - 2 - a * 18, px = cx + a * 9 + Math.sin(a * 5 + cx) * 1.2, r = (1.3 + a * 2.6) * (a > 0.6 ? (1 - a) / 0.4 : 1);
     for (let yy = -4; yy <= 4; yy++) for (let xx = -4; xx <= 4; xx++) {
       const d = Math.hypot(xx, yy); if (d >= r) continue;
       const col = mix(hx("#ece8e0"), hx("#9e9a94"), clamp((yy + xx * 0.5) / r + 0.3));
-      if (a < 0.55 || d < r * 0.55) set(px + xx, py + yy, col, a < 0.55 ? 1 : 0.5); else set(px + xx, py + yy, col, 0.45);
+      set(px + xx, py + yy, col);
     }
   }
   // the fishing cog off the headland, bobbing
