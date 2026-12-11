@@ -210,3 +210,51 @@ report", plus one line per weak spot: fixed / partly / not, and how.
   broad-shouldered battle friar of ordinary build, NOT fat: no belly bulge, no bell-shaped habit, the habit falling
   near straight from the shoulders and gathered at the rope belt, a normal-width face (no jowls). Body about 34-38 px
   wide without the mace (today's Osric in `.shots/hs_osric_today_sheet.png` is the build to match).
+
+# Round 4 (2026-12-11): "Fixed is about right": hands and weapons, then three faces
+
+The owner: "Fixed is about right. Let's do one more pass, I want you this time to pay special attention to the way
+weapons are held, hand position, etc. And then let's do 3 versions of each face. Keep the general features, but focus
+on readability and expressiveness." Base: `concept/hero-r3-<hero>-1.js` (sheet `.shots/hs_<hero>_r3v1_sheet.png`).
+Everything not named below stays exactly as in that file (pose, body, gear, palette, rendering, loop).
+
+## Step 1, the hands pass: `concept/hero-r4-<hero>-base.js` (tag `<hero>_r4base`), the Fixed artist resumed
+Copy the r3-1 file; redraw only hands, wrists, forearms and how each thing is HELD. Rules for every hand:
+- A weapon is IN the fist: the haft / grip / stave passes THROUGH the hand (visible above and below it), the fingers
+  wrap its front (2-3 finger gaps or knuckle lights where there is room), the thumb is on the near side. Never a
+  block beside a pole, never a pole drawn over a flat hand.
+- The wrist lines up with the forearm, and the forearm leads back to an elbow and shoulder that could exist: no arm
+  that is too short, no straight bar, no hand floating off its sleeve.
+- The grip suits the weapon and its weight: a sword held at the grip under the crossguard with the blade's line
+  running through the fist; a grounded pole (halberd, staff) held at about chest height with a relaxed closed hand,
+  the pole plumb; a bow held at its grip in the middle of the stave with the string clear of the arm; a mace held
+  below its head at the balance, not at the very end.
+- A resting hand (on a hip, on a belt, on a shield strap) has a back, knuckles and a thumb, sits ON the hip or belt
+  with the wrist bent as a real one would, and reads apart from what it rests on (a value step or a 1-px line).
+- Gloves, gauntlets, bracers and cuffs stay each hero's own; skin hands use the face's skin ramp.
+- Every idle frame: the hand and what it holds move together; nothing slides in the grip.
+Per hero: **aldric** sword fist and the shield arm (the shield hangs from a forearm we can believe, its top edge not
+floating); **wren** the bow hand at the grip and the hand on her hip; **osric** the mace arm is stubby (lengthen the
+forearm, show a wide friar's sleeve falling from it, grip below the head) and the fist on his hip; **hale** the fist
+on the grounded halberd (the long level forearm reaching to it is the weak one: bend the elbow, bring the pole a
+little nearer if it helps) and the fist on his hip; **ysolde** the staff hand is a plain block (fingers round the
+staff) and the hand on her hip.
+Report one line per hand: what was wrong, what it is now, and how it reads at 1x.
+
+## Step 2, three faces: `concept/hero-r4-<hero>-<1|2|3>.js` (tags `<hero>_r4v<n>`), one artist a file
+Copy the hero's `-base.js`; change ONLY the face (skin area, eyes, brows, nose, mouth, cheeks, and facial hair
+where he has it; for the blink and any expression frames too). Hair, headgear, head size and outline, and everything
+below the chin stay pixel for pixel. Keep the general features: the same person, the same age, eye and hair colour,
+moustache or clean chin, the same turn of the head. Who they are: **aldric** steady, earnest young knight;
+**wren** keen, quick, a half-smile; **osric** warm, jolly old friar; **hale** stern old captain, grey moustache;
+**ysolde** cool, proud, a little amused.
+- **1, "clearest":** the same expression as now, drawn for READING at board size: eye whites and pupils that survive
+  1x, a clear brow line, a mouth of 2-4 px that cannot be mistaken for shadow, the nose as one shade step, no stray
+  dark pixels, no noise on the cheeks.
+- **2, "in character":** the hero's own temper pushed further than now (brow angle, eye shape, mouth corners,
+  cheek) and one small expression beat in the idle besides the blink (a brow lift, a smile widening, eyes glancing
+  aside).
+- **3, "boldest":** bigger features inside the same head: eyes a pixel larger with a highlight, stronger brows,
+  the most readable mouth; the strongest expression that is still this hero. Must not turn cute or chibi.
+All three: check frame by frame at zoom AND at 1x; the eyes must show at 1x. Report what changed, feature by
+feature, and how it reads at 1x.
