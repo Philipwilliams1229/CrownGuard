@@ -196,3 +196,19 @@ story links under ~200). Rivers take `even: true` now (one width; close a ring b
 Mind the water rules with so much river about: a board with no river on it stays 16+ from every river, so the
 ring is crossed between stops (at named bridges), and the river boards (Thornbrook, Millrace, Wolfrun,
 Ironmouth, Ironford, Coldwater, the fen's and Rime's river boards) can sit on the ring, a spoke or a tributary.
+
+## Round 1c: the owner's pick (2026-12-11)
+
+"Ok I'm liking f the best but instead of it being a river around the whole crown lands can you make it just
+around the capital, like what you have in E, where that will be the last level. I'd like it to make sense as
+much as possible geographically so strategically place mountains forests rivers bays etc to split up the
+'continents' naturally."
+
+So `layout-g.js`: F's structure (one continent; the three long bays / firths reaching in between the outer
+regions; the capital dead centre; F's clockwise marches and short links), WITHOUT the ring round the Crownlands.
+The water ring is only round the CAPITAL: a lake or a river's loop with the city on its island (E's idea), and
+the Citadel Gate, the campaign's last level, is there. Every border between regions is natural and different:
+a mountain chain with a named pass, a great forest, a river, a bay head, marsh; the Crownlands are the lowland
+basin those features enclose, drained by rivers that make sense (sources in the ranges, tributaries joining,
+the capital's lake fed and drained, mouths at the bay heads). The outer coast drawn with intent: no scalloped
+lobes; capes, fjords in the north, a drowned ragged fen coast, sandy bays in the Greenwood, islands.
