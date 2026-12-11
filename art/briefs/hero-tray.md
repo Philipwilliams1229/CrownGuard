@@ -68,3 +68,22 @@ Every option must show a hero PICKED (raised, lifted, standing out from the othe
 every hero count: render cases `n1-menu`, `n3-menu`, `n4-menu`, `n4-aim` (phone) and `n1-menu`, `n4-menu` (iPad)
 are added to `scripts/herotray-render.mjs`. With 3-4 heroes the open abilities must still fit beside or above the
 others without covering the gold / lives chips, the wave chip or the road's end.
+
+## Fable's fix for the weak spots (2026-12-11), applied in `concept/herotray-<a|b|c>-fix.jsx`
+
+One shared vocabulary in all three, so the owner compares placements, not marks:
+- **Ability state = ONE corner tab** (16 x 14 design px, 1 px ink border), not lamps or pips. Ready: gold plate with the
+  COUNT of ready abilities ("1" / "2"), `var(--numeric)` 12, `var(--wood-deep)`, no text shadow. Cooling with none
+  ready: the tab in `var(--slate-dk)` filling from the bottom in `#8a7a92` (the nearest ability's progress), no digit.
+  Locked only, or dead: no tab. It may pop once when it turns gold; nothing depends on a pulse.
+- **Gold nowhere else on an idle tile:** the level digit is cream (`var(--cream)`), size 12-13; no `cg-horn` on any hero
+  tile or medallion, nor on ability rows beside a picked hero (ready ability buttons stay gold, still).
+- **Picked = the War Room's PICKED** (`src/ui/WarRoom.jsx` ~line 99): background `#4a5162`, `inset 0 -3px 0 #e8e0c8`,
+  plus the option's own lift; a cream caret. No gold rim or gold caret. Aiming = picked + the flag tab, cream text.
+- Dimming the other heroes dims only their FIGURE, never the tab or health bar.
+Per option: A drops the xp hair and makes the health bar 7 high; its wide n1 tile gets the same tab. B drops the rail's
+backing panel and divider (tiles float apart, 2 px ink outline, `0 3px 0 rgba(20,12,22,0.45)`, GAP 6, PAD 0); its cover of
+the low road stays a labelled weak spot. C: the widened card alone is the picked state; the panel opens only from "⋮",
+two single-line rows of 28 (icon, name, Ready / 8s / Lv 5) and one foot row (xp + Change hero); before the first horn a
+24 x 40 Change-hero `⇄` button replaces the "⋮"; the level badge 17 x 14, font 12; crew armed state cream not gold.
+Check n4-idle and n4-menu at 1x beside the originals.
