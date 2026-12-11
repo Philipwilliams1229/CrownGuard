@@ -272,6 +272,7 @@ export default function Crownguard() {
   const boardCssRef = useRef(boardCss);
   // the view (world units) a board placement shows: the board at (x, y + crop) in the cell, the cell round it
   const viewOf = (b) => {
+    if (!b.cw) return { x0: 0, y0: 0, x1: W, y1: H };
     const k = b.w / W, oy = b.y + Math.round((b.vh - b.h) / 2);
     return { x0: Math.floor(-b.x / k), y0: Math.floor(-oy / k), x1: Math.ceil((b.cw - b.x) / k), y1: Math.ceil((b.ch - oy) / k) };
   };
@@ -424,8 +425,12 @@ export default function Crownguard() {
     selectRealm(lv.realm);
     endSandbox(lv.chapter.faction);
     setWaveWindow(lv.window);
-    setDay(weatherFor(lv)?.kind === "bloodmoon" ? "noon" : sunFor(lv));   // the level's fixed sun (data/sun.js); the blood moon brings its own sunset
-    setLevelWeather(weatherFor(lv));   // the chapter's weather, by the level's place in it (data/weather-plan.js)
+    // dev-server knobs for shots (stripped from builds): ?wx=storm:1 | bloodmoon:1:whole | none, ?sun=golden
+    const devQ = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
+    const devWx = devQ?.get("wx"), devSun = devQ?.get("sun");
+    const lvWx = devWx ? (devWx === "none" ? null : (([kind, st, whole]) => ({ kind, strength: Number(st) || 1, ...(whole ? { whole: true } : {}) }))(devWx.split(":"))) : weatherFor(lv);
+    setDay(devSun || (lvWx?.kind === "bloodmoon" ? "noon" : sunFor(lv)));   // the level's fixed sun (data/sun.js); the blood moon brings its own sunset
+    setLevelWeather(lvWx);   // the chapter's weather, by the level's place in it (data/weather-plan.js)
     setRealmId(lv.realm);
     setFactionId(lv.chapter.faction);
     setMode("campaign");
