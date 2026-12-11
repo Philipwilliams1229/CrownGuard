@@ -26,7 +26,7 @@ export const LEGEND = {
   // storm crystal: white core, light, body, shade, line
   C: "#ffffff", c: "#e0f6ff", x: "#bfe6ff", y: "#84c4f2", R: "#2e6aa8",
   // boots: light, body (their line is the robe's X)
-  P: "#58557e", p: "#34324e",
+  P: "#7d7aa6", p: "#4a4770",
 };
 const W = 46, H = 62;
 const BLANK = Array.from({ length: H }, () => ".".repeat(W));

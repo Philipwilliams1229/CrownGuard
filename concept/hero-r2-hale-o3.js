@@ -33,11 +33,11 @@ const BASE = [
   "............................................",
   "........AA.........RRRRRRRRRRRR.............",
   "........AA.......RRVVVVVVVUUUTTRR...........",
-  "........AA......RVVVVVVUUUTTRTTTR...........",
-  "......AAEDA....RVVVVTUUTAATATRSTR...........",
-  "....AACFEDA....RVURR.AAEEEDDAAATR...........",
-  "...AEDCFEDBAA.RUVR.AAFEEEDDDDCCA............",
-  "..AFEDCFEDBAAAUTVR.AAAAAAAAAAAAAA...........",
+  "........AA......RVVVVVVVVVUUUTTTR...........",
+  "......AAEDA....RVVVVTVVTVVTUTSTTR...........",
+  "....AACFEDA....RVUVUUUUTTUSSTSSSR...........",
+  "...AEDCFEDBAA.RUVURAAAEFFEAAAAAAR...........",
+  "..AFEDCFEDBAAAUTVR.AAEAAAAAAAAAAA...........",
   "..AEDDCFEDA..AUUR.AKKKKKKKKJJJIIHG..........",
   "..AEDCBFEDA..AUUT.AAAAAAAAAAAAAAAA..........",
   "..AEDCBFEDA...RUTAEEAACCCCBBBBBBBA..........",
@@ -46,11 +46,11 @@ const BASE = [
   "......ABFB1....AAAAAAcdghiiedhgcca..........",
   ".......1AB1......APOAddQXXcecQXcca..........",
   "......RVSA1...A..APOAdeQXXdebQXdca..........",
-  ".....RTUSA1...AA.APOAdhijjdebdjihf..........",
+  ".....RTUSA1...AA.APOAdddcddebddcba..........",
   ".....RTS111....AAAPOAhjkkjjiijjihf.A........",
   ".....RUT181....ABAAAAfhjiihhghhgf.AA........",
-  "....RVUT181.....AFEECafcdbaaabdca.AA........",
-  "....RVUS181...AAEEDDCDacdcccdcaaAAEA........",
+  "....RVUT181.....AFEECacddcbbcdca..AA........",
+  "....RVUS181...AAEEDDCDBadddcbbaMAAEA........",
   ".....RR1981..AEFEDDCCBBAPPOOENNMMADDA.......",
   ".......1981..BBBBBBBBABAPPOOECMBBBBBAA......",
   ".......1981..ADEDDCCBBBAOONNECMAEDDCBA......",
@@ -74,9 +74,9 @@ const BASE = [
   ".......1981.twxxxtnnnnnnnnnnnnnnnnnnRUStt...",
   ".......1981.twxxtLLLLLLLLLLKKKKJJJJIHRStt...",
   ".......1981.twxxtKJJKKKKJJJIIIIHHHHHHRStt...",
-  ".......1981.twxxxttttttttttttttttttRRUStt...",
-  ".......1981.twxxxxuxxxwvuuutttttuwtUUUStt...",
-  ".......1981.twxxxxuttttttutFFFECtwtUUUStt...",
+  ".......1981.twxxxttAAAAAAttAAAAAtttRRUStt...",
+  ".......1981.twxxxxtPPPONMttAAAAAtwtUUUStt...",
+  ".......1981.twxxxxtAAAAAAttFFFECtwtUUUStt...",
   ".......1981.twxxxxtFFFFECtEEFEDCBtutUUUSt...",
   ".......1981.twxxxtEEFEDDCBBDEDCBBtutUUUSt...",
   ".......1981.twxxxtDDEDDCBBtDCBBBtwutUUUStt..",
@@ -91,4 +91,12 @@ const BASE = [
   ".......AFDA....14454433221..11111111........",
   "........AA.....11111111111..................",
 ];
-export const CLIPS = { idle: { ms: 1700, frames: [BASE] } };
+// ---- the idle: a breath, a blink, the crest's tail and the tassel stirring a pixel ----
+// head and shoulders sink 1 px onto the chest (the halberd and the fist on it stay put; the hook's tip is put back)
+const breathe = (g) => put(nudge(g, 13, 0, 43, 24, 0, 1), 13, 6, BASE.slice(6, 11).map((r) => r[13]));
+const blink = (g) => put(g, 23, 15, ["ccc.....cc", "bbb.....bb"]);   // run AFTER breathe: the eyes sit 1 px lower
+const crestTip = (g) => nudge(g, 14, 9, 17, 11, -1, 0);                // the horsehair's tail swings back a pixel
+const tassel = (g) => nudge(g, 3, 18, 6, 22, -1, 0);                   // the tassel's end swings out from the haft
+export const CLIPS = {
+  idle: { ms: 1800, frames: [BASE, tassel(BASE), breathe(tassel(BASE)), breathe(crestTip(BASE)), blink(breathe(crestTip(BASE))), crestTip(BASE)] },
+};

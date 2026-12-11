@@ -103,5 +103,5 @@ const flick = (f) => swap(swap(swap(f, "F", "#"), "f", "F"), "#", "f");
 // the lantern swings a pixel toward us on its hook
 const swing = (f) => nudge(f, 37, 42, 42, 48, 1, 0);
 export const CLIPS = {
-  idle: { ms: 1700, frames: [BASE, flick(BASE), down(BASE), swing(flick(down(BASE))), blink(swing(down(BASE))), flick(BASE)] },
+  idle: { ms: 1700, frames: [BASE, flick(BASE), down(BASE), swing(flick(down(BASE))), swing(down(blink(BASE))), flick(BASE)] },
 };
