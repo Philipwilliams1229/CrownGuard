@@ -34,48 +34,48 @@ export const LEGEND = {
 
 // the head, facing left (laid at x 14, row 3)
 const HEAD_L = [
-  "................kkkkk.....",  // 0
-  "...............kQQQPPkk...",  // 1
-  "...........fIfkQQPPPPOOk..",  // 2
-  ".......aaaafHfakQPPPOOONk.",  // 3
-  "......aEEEDDDDCCakPOONNNk.",  // 4
-  ".....aEDDDDDDDCCBakONNKKk.",  // 5
-  "....aDCCCCCCCCCCBBa.kNNKk.",  // 6
-  "....aDCCCCCCCCCBBBa..kNKk.",  // 7
-  "...aDCCCCCCCCCBBBAa...kk..",  // 8
+  "..............kkkkkkkk....",  // 0
+  ".............kQQQQPPPOkk..",  // 1
+  "..............kQQPPQPPOOk.",  // 2
+  "...........fIfkQPPOPPOONNk",  // 3
+  ".......aaaafHfaa.kPPONOONk",  // 4
+  "......aEEEDDDDCCa.kPONKNKk",  // 5
+  ".....aEDDDDDDDCCBa..kONNKk",  // 6
+  "....aDCCCCCCCCCCBBa..kNNKk",  // 7
+  "...aDCCCCCCCCCBBBAa...kKk.",  // 8
   "...fJJIIIIIIIHHHGGf.......",  // 9
   "..fHHHHHGGGGGFFFFf........",  // 10
-  "...rSssSSSRaDCECBa........",  // 11
-  "...rSttSSTRaDCACBa........",  // 12
-  "..rSSqtSSTRaDCCCBa........",  // 13
-  ".rSSSpeSSTRaDCCCCBa.......",  // 14
-  "..rURSSSSSRaDCCCCCBa......",  // 15
-  "...rSSSSSRUaCBBBBBBa......",  // 16
-  "...rRuSSSRUaBAAAAAAa......",  // 17
-  "...rSTSRrrraaaaaaaa.......",  // 18
+  "...rSssSSSRaDCCCBa........",  // 11
+  "...rSttSSTRaDECCBa........",  // 12
+  "..rSSqtSSTRaDACCBa........",  // 13
+  ".rSSSpeSSTRaBBBBBBa.......",  // 14
+  "..rURSSSTSRaDDDCCCBa......",  // 15
+  "...rSSSSSRUaCCCCBBBa......",  // 16
+  "...rRuuSSRUaBAAAAAAa......",  // 17
+  "...rSTSUrrraaaaaaaa.......",  // 18
   "....rrrr..................",  // 19
 ];
 // the head, facing right (laid at x 8, row 3)
 const HEAD_R = [
-  ".....kkkkk................",  // 0
-  "...kkQQQPPk...............",  // 1
-  "..kQQPPPPOOkfIf...........",  // 2
-  ".kQPPPOOONkafHfaaaa.......",  // 3
-  ".kPOONNNkaEEEDDDDCCa......",  // 4
-  ".kONNKKkaEDDDDDDDCCBa.....",  // 5
-  ".kNNKk.aDCCCCCCCCCCBBa....",  // 6
-  ".kNKk..aDCCCCCCCCCBBBa....",  // 7
-  "..kk...aDCCCCCCCCCBBBAa...",  // 8
+  "....kkkkkkkk..............",  // 0
+  "..kkQQQQPPPOk.............",  // 1
+  ".kQQPPQPPOOk..............",  // 2
+  "kQPPOPPOONNkfIf...........",  // 3
+  "kPPONOONk.aafHfaaaa.......",  // 4
+  "kPONKNKk.aEEEDDDDCCa......",  // 5
+  "kONNKk..aEDDDDDDDCCBa.....",  // 6
+  "kNNKk..aDCCCCCCCCCCBBa....",  // 7
+  ".kKk...aDCCCCCCCCCBBBAa...",  // 8
   ".......fJJIIIIIIIHHHGGf...",  // 9
   "........fHHHHHGGGGGFFFFf..",  // 10
-  "........aDCECBaRSSSssSr...",  // 11
-  "........aDCACBaRTSSttSr...",  // 12
-  "........aDCCCBaRTSStqSSr..",  // 13
-  ".......aDCCCCBaRTSSepSSSr.",  // 14
-  "......aDCCCCCBaRSSSSSRUr..",  // 15
-  "......aCBBBBBBaURSSSSSr...",  // 16
-  "......aBAAAAAAaURSSSuRr...",  // 17
-  ".......aaaaaaaarrrRSTSr...",  // 18
+  "........aDCCCBaRSSSssSr...",  // 11
+  "........aDECCBaRTSSttSr...",  // 12
+  "........aDACCBaRTSStqSSr..",  // 13
+  ".......aBBBBBBaRTSSepSSSr.",  // 14
+  "......aDDDCCCBaRSTSSSRUr..",  // 15
+  "......aCCCCBBBaURSSSSSr...",  // 16
+  "......aBAAAAAAaURSSuuRr...",  // 17
+  ".......aaaaaaaarrrUSTSr...",  // 18
   "..................rrrr....",  // 19
 ];
 
@@ -125,7 +125,7 @@ const BODY_L = [
   "................kIPOOONGkKKKKKKKkOKKKk..........",  // 41
   "...............kkHPOONNGkaaaaaIIIkKKKk..........",  // 42
   "................kkHONNGkDDDDCBakkOKKKKk.........",  // 43
-  ".................kHONGFkDDCCBAaKKOOKKKk.........",  // 44
+  ".................kHONGFkDEDCBAaKKOOKKKk.........",  // 44
   ".................akONGkaDDCCBAaKKOOKKKk.........",  // 45
   ".................akGNFkaDDffffaKKKOKKKk.........",  // 46
   ".................fGkGkFaffIIHGfKKKOOKKk.........",  // 47
@@ -178,32 +178,32 @@ const BODY_R = [
   "..............kQaDaDDDDCCCGGaAa..aECaOHk........",  // 27
   ".............kQNaDaIIHHHBGaaINBaaECaNOHk........",  // 28
   ".............kQNaDDaaaaaHaONNIIaaECaNIHk........",  // 29
-  "............kQPKaDDaDDCBaPOONKNfffffIIIk........",  // 30
-  "............kQPKaDDafffBaPOONKfHHIGFfIHk........",  // 31
-  "............kQPKaCAfIIGfaaaaaaaffWffNNHk........",  // 32
-  "...........kQOPKKaDfIJFfDDDDDCCfIIHGfNHk........",  // 33
-  "...........kPPKNPaCfHGFfDDCCCBBfIHGFfNHk........",  // 34
-  "...........kPPKNPvvvfffCCCBBBAAfHGFFfNHk........",  // 35
-  "...........kPPKNvXXHXXXaaaaaaaavfWffKNGk........",  // 36
-  "...........kPPKNvkkkkkkkkkkkkkVfHHFfKNGk........",  // 37
-  "..........kPOPKNkOOOOOKOOOKNNNk.fffkKNGk........",  // 38
-  "..........kPOPKNkOOOOOKNNNKKKKk....kKNGk........",  // 39
-  "..........kPPKNkOOOOOOKNNNKKKKNk....kNGk........",  // 40
-  "..........kPPKNkOOOOOOKNNNKKKKKk....kKGk........",  // 41
-  "..........kPPKkIIIaaaaaaHHHHGGGGk...kGFk........",  // 42
-  ".........kPOPKNkkaDDDDCBakkkkkkk.....kGk........",  // 43
-  ".........kPPKKNPKaDDCCBAaBBAAAa......kFk........",  // 44
-  ".........kPPKKNPKaDDCCBAafffAAa.......k.........",  // 45
-  ".........kPPKNNPKaffffBAaHGFffa.................",  // 46
-  ".........kPKKNNPKfIIHGffaIGGGFf.................",  // 47
-  "........kPPKKNNPKfIJHHHFfHGFFf..................",  // 48
-  "........kPPKKNNPKfIIHGFfGGFFFf..................",  // 49
-  "........kPPKKNPKKfHHGFFffffff...................",  // 50
-  "........kPKPKNPKKafffffaCCCBAa..................",  // 51
-  "........kPKKNNPKKaDEDDAaCBBCAa..................",  // 52
-  "........kPKKNNPKKaDDCDAaCBBCAa..................",  // 53
-  ".......kPKPKNNPKKaDDCDAaCBBCAa..................",  // 54
-  ".......kPKPKNNPKaDDCCDAaBBACAa..................",  // 55
+  "............kPOKaDDaDDCBaPOONKNfffffIIIk........",  // 30
+  "............kPOKaDDafffBaPOONKfHHIGFfIHk........",  // 31
+  "............kPOKaCAfIIGfaaaaaaaffWffNNHk........",  // 32
+  "...........kPOOKKaDfIJFfDDDDDCCfIIHGfNHk........",  // 33
+  "...........kPOKNOaCfHGFfDDCCCBBfIHGFfNHk........",  // 34
+  "...........kPOKNOvvvfffCCCBBBAAfHGFFfNHk........",  // 35
+  "...........kPOKNvXXHXXXaaaaaaaavfWffKNGk........",  // 36
+  "...........kPOKNvkkkkkkkkkkkkkVfHHFfKNGk........",  // 37
+  "..........kPOOKNkOOOOOKOOOKNNNk.fffkKNGk........",  // 38
+  "..........kPOOKNkOOOOOKNNNKKKKk....kKNGk........",  // 39
+  "..........kPOKNkOOOOOOKNNNKKKKNk....kNGk........",  // 40
+  "..........kPOKNkOOOOOOKNNNKKKKKk....kKGk........",  // 41
+  "..........kOOKkIIIaaaaaaHHHHGGGGk...kGFk........",  // 42
+  ".........kOOOKNkkaDDDDCBakkkkkkk.....kGk........",  // 43
+  ".........kOOKKNOKaDEDCBAaBBAAAa......kFk........",  // 44
+  ".........kOOKKNOKaDDCCBAafffAAa.......k.........",  // 45
+  ".........kOOKNNOKaffffBAaHGFffa.................",  // 46
+  ".........kOKKNNOKfIIHGffaIGGGFf.................",  // 47
+  "........kOOKKNNOKfIJHHHFfHGFFf..................",  // 48
+  "........kOOKKNNOKfIIHGFfGGFFFf..................",  // 49
+  "........kOOKKNOKKfHHGFFffffff...................",  // 50
+  "........kOKOKNOKKafffffaCCCBAa..................",  // 51
+  "........kOKKNNOKKaDEDDAaCBBCAa..................",  // 52
+  "........kOKKNNOKKaDDCDAaCBBCAa..................",  // 53
+  ".......kOKOKNNOKKaDDCDAaCBBCAa..................",  // 54
+  ".......kOKOKNNOKaDDCCDAaBBACAa..................",  // 55
   ".......kNKKKKKKkaDDCCDAaBBACAa..................",  // 56
   "........kkkkkkk.aaaaaaAaaaaaAa..................",  // 57
   "...............aDDDDCBaaCBBAaa..................",  // 58
@@ -225,8 +225,8 @@ const sway = (base, s) => (g, dy = 0) => {
   return put(h, keep, 48, base.slice(48, 58).map((r) => r[keep]));
 };
 const blink = (g, x) => put(g, x, 16, ["SS", "tt"]);
-const swayL = sway(LEFT, { px0: 33, px1: 38, hx0: 33, hx1: 40, d: 1 });
-const swayR = sway(RIGHT, { px0: 9, px1: 14, hx0: 7, hx1: 14, d: -1 });
+const swayL = sway(LEFT, { px0: 33, px1: 39, hx0: 33, hx1: 40, d: 1 });
+const swayR = sway(RIGHT, { px0: 8, px1: 14, hx0: 7, hx1: 14, d: -1 });
 export const CLIPS = {
   idle: { ms: 1200, frames: [LEFT, breath(LEFT), swayL(breath(LEFT), 1), blink(LEFT, 19)] },
   right: { ms: 1200, frames: [RIGHT, breath(RIGHT), swayR(breath(RIGHT), 1), blink(RIGHT, 27)] },
