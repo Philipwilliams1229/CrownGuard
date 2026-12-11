@@ -61,3 +61,10 @@ thin and say little at a glance; the dead hero is a dark shutter over the row.
 Render every case on both sizes. Look at each at full size AND at 1x (how a phone shows it). Check: nothing covered
 (list above), 1-5 heroes fit, every state reads, no text clipped. Report: the file, what you drew and why, how much
 room it takes on a phone vs today (px), and every WEAK spot named plainly (or NOT CHECKED).
+
+## Added (2026-12-11, owner): "include views for when the heroes are raised in and their abilities open"
+
+Every option must show a hero PICKED (raised, lifted, standing out from the others) with his abilities OPEN, at
+every hero count: render cases `n1-menu`, `n3-menu`, `n4-menu`, `n4-aim` (phone) and `n1-menu`, `n4-menu` (iPad)
+are added to `scripts/herotray-render.mjs`. With 3-4 heroes the open abilities must still fit beside or above the
+others without covering the gold / lives chips, the wave chip or the road's end.

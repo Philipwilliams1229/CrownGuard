@@ -37,13 +37,14 @@ function HeroTile({ h, i, wide, H }) {
   return (
     <button className={cls} aria-label={`${h.name}: move and abilities`}
       style={{ flex: wide ? "1 1 0" : "1 1 0", minWidth: 0, height: H, padding: wide ? "3px 6px 3px 3px" : "2px 2px 3px", gap: wide ? 6 : 0,
-        flexDirection: wide ? "row" : "column", justifyContent: wide ? "flex-start" : "center", alignItems: "center", position: "relative", overflow: "hidden" }}
+        flexDirection: wide ? "row" : "column", justifyContent: wide ? "flex-start" : "center", alignItems: "center", position: "relative",
+        overflow: h.picked && !h.dead ? "visible" : "hidden", transform: h.picked ? "translateY(-2px)" : "none" }}
       onClick={() => set({ state: h.menu ? "idle" : "menu", sel: i })}>
       <span className={wide ? "cg-well" : undefined} style={{ position: "relative", width: wide ? 30 : "100%", height: wide ? H - 8 : face, flexShrink: 0,
         display: "flex", alignItems: "center", justifyContent: "center", filter: h.dead ? "grayscale(1) brightness(0.55)" : "none" }}>
         <HeroFace hero={h} box={face} />
       </span>
-      {h.picked && <span aria-hidden style={{ position: "absolute", left: "50%", top: 0, marginLeft: -5, width: 0, height: 0, borderLeft: "5px solid transparent", borderRight: "5px solid transparent", borderTop: "5px solid var(--gold)", zIndex: 4 }} />}
+      {h.picked && <span aria-hidden style={{ position: "absolute", left: "50%", top: -8, marginLeft: -6, width: 0, height: 0, borderLeft: "6px solid transparent", borderRight: "6px solid transparent", borderBottom: "6px solid var(--gold)", zIndex: 4 }} />}
       {/* the corner marks of a small tile: level top left, ability lamps top right, the move flag while aiming */}
       {!wide && <span style={{ position: "absolute", left: 3, top: 2, ...num(9) }}>{h.level}</span>}
       {!wide && <span style={{ position: "absolute", right: 3, top: 3 }}><Lamps abilities={h.abilities} size={6} /></span>}
@@ -53,8 +54,8 @@ function HeroTile({ h, i, wide, H }) {
           <span style={{ fontSize: 10, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, textAlign: "left" }}>{h.short}</span>
           <span className="cg-bar" style={{ height: 6 }}><i style={{ width: `${Math.round(100 * hpf)}%`, background: hpCol(hpf) }} /></span>
           <span style={{ display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}>
-            <span style={{ ...num(9) }}>{h.level}</span>
-            <span className="cg-bar" style={{ height: 3, flex: 1, border: "none" }}><i style={{ width: `${Math.round(100 * Math.min(1, h.xp / h.next))}%`, background: "var(--blue)", boxShadow: "none" }} /></span>
+            <span style={{ ...num(9) }}>Lv{h.level}</span>
+            <span className="cg-bar" style={{ height: 3, flex: 1, minWidth: 10, border: "none" }}><i style={{ width: `${Math.round(100 * Math.min(1, h.xp / h.next))}%`, background: "var(--blue)", boxShadow: "none" }} /></span>
             <Lamps abilities={h.abilities} />
           </span>
         </span>

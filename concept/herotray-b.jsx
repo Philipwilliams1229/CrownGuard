@@ -102,7 +102,8 @@ function Fan({ h, wave0 }) {
   const row = { width: 150, minHeight: 40, height: 40, padding: "0 6px 0 4px", gap: 6, justifyContent: "flex-start", position: "relative", overflow: "hidden", pointerEvents: "auto" };
   const list = [...h.abilities].reverse();
   return (
-    <div className="cg-pop" style={{ position: "absolute", left: 0, bottom: "calc(100% + 6px)", display: "flex", flexDirection: "column", gap: 4, transformOrigin: "bottom left" }}>
+    <div style={{ position: "absolute", left: 0, bottom: "calc(100% + 10px)", transform: `scale(${1 / 1.12})`, transformOrigin: "bottom left" }}>
+    <div className="cg-pop" style={{ display: "flex", flexDirection: "column", gap: 4, transformOrigin: "bottom left" }}>
       {wave0 && <button className="cg-btn cg-btn--slate" style={{ ...row, height: 28, minHeight: 28, width: 104, fontSize: 9 }}>Change hero</button>}
       {list.map((a) => {
         const ready = a.state === "ready";
@@ -123,6 +124,7 @@ function Fan({ h, wave0 }) {
         );
       })}
     </div>
+    </div>
   );
 }
 
@@ -132,6 +134,7 @@ function Board({ ui, s, board }) {
   const wr = useWaveRow(layer);
   const heroes = mockHeroes(st), crews = mockCrews(st);
   const crewList = [crews.masons && ["masons", crews.masons], ["militia", crews.militia]].filter(Boolean);
+  const picking = heroes.some((x) => x.picked);
   let rail = null;
   if (wr && board?.vw) {
     const left = wr.right + 6 * s;
@@ -146,7 +149,12 @@ function Board({ ui, s, board }) {
       <div style={{ position: "absolute", left, bottom: wr.bottom, transform: `scale(${s})`, transformOrigin: "bottom left" }}>
         <div className="cg-panel" style={{ display: "flex", alignItems: "center", gap: GAP, padding: PAD, minHeight: Math.max(h, t + 2 * PAD + 4), boxSizing: "border-box" }}>
           {heroes.map((hh, i) => (
-            <div key={hh.key} style={{ position: "relative", display: "flex" }}>
+            // the picked hero is RAISED out of the rail (lifted, gold-rimmed, a step bigger) and the others dim
+            <div key={hh.key} style={{ position: "relative", display: "flex", zIndex: hh.picked ? 2 : 1,
+              transform: hh.picked ? "translateY(-12px) scale(1.12)" : "none", transformOrigin: "bottom center",
+              filter: picking && !hh.picked ? "brightness(0.72) saturate(0.8)" : "none" }}>
+              {hh.picked && <span aria-hidden style={{ position: "absolute", left: "50%", bottom: -9, width: 0, height: 0, transform: "translateX(-50%)",
+                borderLeft: "6px solid transparent", borderRight: "6px solid transparent", borderTop: "6px solid var(--gold)" }} />}
               <HeroTile h={hh} i={i} t={t} />
               {hh.menu && <Fan h={hh} wave0={(ui?.wave ?? 0) === 0} />}
             </div>

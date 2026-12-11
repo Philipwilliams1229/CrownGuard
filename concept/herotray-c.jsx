@@ -16,9 +16,9 @@ const set = (p) => typeof window !== "undefined" && window.setFoot && window.set
 
 const CSS = `
 @keyframes htc-ready { 0%, 100% { box-shadow: 0 2px 0 var(--ink), 0 0 0 2px var(--gold); } 50% { box-shadow: 0 2px 0 var(--ink), 0 0 0 2px var(--gold), 0 0 0 4px rgba(255,243,210,0.6); } }
-.htc-ready { animation: htc-ready 1.6s steps(4) infinite; }
 .htc-med { all: unset; box-sizing: border-box; position: relative; width: ${D}px; height: ${D}px; border-radius: 50%; flex-shrink: 0; cursor: pointer; display: block; box-shadow: 0 2px 0 var(--ink); -webkit-tap-highlight-color: transparent; }
 .htc-med:active { transform: translateY(1px); }
+.htc-med.htc-ready { animation: htc-ready 1.6s steps(4) infinite; }
 .htc-coin.cg-btn { min-width: 40px; width: 40px; min-height: 40px; height: 40px; padding: 0; flex-direction: column; gap: 1px; overflow: hidden; }
 `;
 
@@ -48,9 +48,10 @@ function Medal({ hero, onTap, ring }) {
         <circle cx="22" cy="22" r="15" fill="#241a26" />
         <circle cx="22" cy="22" r="13.5" fill={hero.dead ? "#1b141e" : "#3a2f40"} />
       </svg>
-      <span style={{ position: "absolute", left: 8, top: 8, width: 28, height: 28, borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center",
+      <span style={{ position: "absolute", left: 8, top: 8, width: 28, height: 28, borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "flex-start", justifyContent: "center",
         filter: hero.dead ? "grayscale(1) brightness(0.45)" : "none" }}>
-        <HeroFace hero={hero} box={25} />
+        {/* a bust, not the whole man: the figure is drawn large and the circle keeps his head and shoulders */}
+        <span style={{ display: "flex", marginTop: 1, flexShrink: 0 }}><HeroFace hero={hero} box={40} /></span>
       </span>
       {hero.dead
         ? <span className="cg-num" style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, color: "var(--cream)", textShadow: "1px 1px 0 var(--ink), -1px 1px 0 var(--ink), 1px -1px 0 var(--ink), -1px -1px 0 var(--ink)" }}>{hero.respawn}</span>
@@ -141,7 +142,7 @@ const Fallen = ({ hero, i }) => (
   <span style={{ position: "relative", display: "flex", alignItems: "center", flexShrink: 0 }}>
     <span style={{ position: "relative", zIndex: 2, display: "flex" }}><Medal hero={hero} onTap={() => set({ state: "aim", sel: i })} /></span>
     <Ribbon>
-      <span style={{ width: 62, display: "flex", flexDirection: "column", gap: 3, paddingRight: 4 }}>
+      <span style={{ width: 72, display: "flex", flexDirection: "column", gap: 3, paddingRight: 4 }}>
         <span className="cg-display" style={{ fontSize: 9, color: "#e07a72", textShadow: "1px 1px 0 var(--ink)", whiteSpace: "nowrap" }}>{hero.short} fell</span>
         <span className="cg-bar" style={{ height: 6 }}><i style={{ width: `${Math.round(100 * hero.back)}%`, background: "var(--muted)" }} /></span>
         <span className="cg-num" style={{ fontSize: 9, lineHeight: 1, color: "var(--muted)", textShadow: "1px 1px 0 var(--ink)", whiteSpace: "nowrap" }}>back in {hero.respawn}s</span>
@@ -181,7 +182,8 @@ function Board({ s = 1 }) {
       <div style={{ position: "absolute", left: LEFT, top: TOP, display: "flex", alignItems: "center", gap: 7, pointerEvents: "auto", width: "max-content" }}>
         {heroes.map((h, i) => (h.picked ? <Card key={h.key} hero={h} i={i} />
           : h.dead ? <Fallen key={h.key} hero={h} i={i} />
-          : <Medal key={h.key} hero={h} onTap={() => { setArmed(null); set({ state: "aim", sel: i }); }} />))}
+          // while one hero is raised into his card the others step back a shade (still whole, still tappable)
+          : <span key={h.key} style={{ display: "flex", filter: heroes.some((x) => x.picked) ? "brightness(0.82) saturate(0.85)" : "none" }}><Medal hero={h} onTap={() => { setArmed(null); set({ state: "aim", sel: i }); }} /></span>))}
         {/* a notch of air, then the crown's crews */}
         <span aria-hidden style={{ width: 2, height: 26, background: "var(--ink)", opacity: 0.55, margin: "0 1px" }} />
         {crews.masons && <Seal crew={crews.masons} label="Call the masons: set a barricade" armed={armed === "masons"} onTap={() => arm("masons")}><PixHammer box={26} /></Seal>}

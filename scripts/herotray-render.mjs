@@ -7,8 +7,10 @@ const opt = q.opt || "today";
 const { chromium } = (() => { for (const r of ["/opt/node22/lib/node_modules/", "/usr/lib/node_modules/", "/usr/local/lib/node_modules/"]) { try { return createRequire(r)("playwright"); } catch {} } throw new Error("no playwright"); })();
 const ROOT = new URL("..", import.meta.url).pathname;
 const CASES = {
-  phone: ["n1-idle", "n2-idle", "n3-fight", "n4-idle", "n2-dead", "n2-aim", "n2-menu", "n1-idle-nomasons"],
-  ipad: ["n1-idle", "n3-fight", "n2-menu"],
+  phone: ["n1-idle", "n2-idle", "n3-fight", "n4-idle", "n2-dead", "n2-aim", "n2-menu", "n1-idle-nomasons",
+    // the owner (2026-12-11): every count with a hero raised and his abilities open
+    "n1-menu", "n3-menu", "n4-menu", "n4-aim"],
+  ipad: ["n1-idle", "n3-fight", "n2-menu", "n1-menu", "n4-menu"],
 };
 const SIZES = { phone: [844, 390, true], ipad: [1180, 820, false] };
 const want = q.cases ? new Set(q.cases.split(",")) : null;
