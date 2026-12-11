@@ -91,3 +91,60 @@ About 35 tool calls. If it runs short, leave the file rendering cleanly and repo
   tell who it is, and see the eyes? Is anything a muddle at 1x (name it)? Does the loop have a pop or a jump?
 - Anything weak: named plainly as WEAK with what you tried. Anything you did not look at: NOT CHECKED.
 - Report: the file, the figure's height and head height in px, your NOTE, weak spots, the sheet's path.
+
+# Round 2 (2026-12-11, the owner's answer to round 1)
+
+The owner, on round 1: "I like the tallness of B but with the designs of C. More expressive faces are nice. Here's
+some more references for size and proportions [two pictures of HD-2D style RPG party sprites]. Can you try some in
+this style too? So do some like B and C, but then also some in this other style. I like our color palette and stuff
+better, but these sprites feel so detailed besides being so pixelated."
+
+New references (Read all three; they are someone else's game art: take the WAY OF DRAWING, never the characters,
+costumes or poses): `art/briefs/ref/hero-style-ref2-tall.png` (one figure at two heights: the owner's size and
+proportion guide; the taller one is the target), `hero-style-ref2-sheet.png` (many small figures in many poses),
+`hero-style-ref2-close.png` (a row enlarged).
+
+Round 1's files stay as they are (`concept/hero-r1-*`). Round 2's are `concept/hero-r2-<hero>-<t|o1|o2>.js`, same
+format and kit (`import ... from "./hero-r1-kit.js"`), same renderer
+(`node scripts/hero-style-render.mjs mod=concept/hero-r2-<hero>-<x>.js tag=<hero>_r2<x>`), same "Before you report".
+Every hero keeps OUR colours and gear (the list above); the owner likes our palette better than the references'.
+
+## T, "tall, our finish" (the artist who drew that hero's round-1 C)
+Your C design, redrawn on B's taller body: head about 30% of the height (not 40%), longer torso and legs, 56-60 px
+tall. Keep everything that made C: the tinted one-pixel outline (never black), three flat tones a material lit from
+the upper left, shine on metal, the same gear in the same hands. For proportions look at that hero's round-1 B
+(`.shots/hs_<hero>_b_sheet.png`, `concept/hero-r1-<hero>-b.js`) and the taller figure in `hero-style-ref2-tall.png`.
+**A more expressive face** (the owner asked): the eyes may now have a white and a dark pupil (2 x 2 or 2 x 3 with one
+light pixel), brows that say something, a mouth of 1-3 pixels, a blush or a shadow under the brow. Each hero a
+character: Aldric steady and earnest, Wren keen and a little wry, Osric warm and smiling, Hale gruff under the
+moustache, Ysolde calm and far-seeing. And fix your C's named weak spot:
+aldric: brows hidden under the brow band, stubby sword arm. wren: the cap read as a flat pointed hat (show the
+upturned brim and the crown). osric: the tonsure read as a bowl cut (an older man: a clear bald dome, hair only as a
+ring low at the sides, grey in it). hale: the tabard read as blue shorts (an unbroken skirt hem across), brows lost.
+ysolde: the hair read as a veil (loose locks breaking the outline, a visible hairline and parting).
+
+## O1 and O2, "the detailed RPG style" (two fresh artists per hero, each on their own; do not look at each other's)
+Our hero drawn the way the new references draw theirs. What makes those sprites "so detailed besides being so
+pixelated" (copy these things):
+- **Proportions:** about 3 heads tall at this size (head ~30-33% with hair or helm), a real torso, arms that reach
+  the hip, legs with knees and feet. 56-60 px tall for us.
+- **A three-quarter turn**, not square to us: the body angled a little to one side, one shoulder nearer, the face
+  turned with it (the far cheek narrower, the far eye a pixel smaller). A stance with weight and attitude: a foot
+  forward, a hand on a hip or the weapon held ready, the head tipped. Not a toy standing to attention.
+- **A dark outline all the way round** each figure: near-black but tinted (deep brown, deep navy, deep plum by what
+  it bounds), one pixel, and the same dark line separating overlapping parts inside.
+- **Many small tone steps in clusters:** 4 to 5 tones a material (deep shade, shade, base, light, a few pixels of
+  highlight), laid as small clumps that follow the form: folds in cloth, strands in hair, plates in armour. Hard
+  pixel clusters, no dithering checkerboards, no single stray pixels except highlights.
+- **Hair and headgear as big sculpted masses** with a bright highlight band and dark strand gaps.
+- **Faces with life:** eyes 2-3 px tall with a white, a coloured or dark pupil and often a 1-px highlight; a brow
+  line; a shadow under the fringe or brim; skin in 3 tones; a mouth only if it reads.
+- **Costume detail everywhere it can fit:** belts with buckles, straps crossing the chest, trims and hems in a
+  second colour, cuffs, boot tops, layered cloaks with a lining colour, small gold or steel accents. Every area of
+  the figure has something to look at; nothing is a plain flat block.
+- **High contrast and saturation**, light from the upper left.
+Use OUR hero's palette (start from the fig file's colours and build a 4-5 step ramp for each; push saturation a
+little), OUR gear, and a pose that suits the hero. The weapon large and readable, clear of the face.
+O1 and O2 are the same ask given to two artists; make it your own best version.
+Idle loop as before (4-6 frames: breath, blink, one live thing); with a turned pose, a cloak or hair sway reads well.
+Budget about 40 tool calls. Report the same things, plus: does every area have detail, and does it still read at 1x?
