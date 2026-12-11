@@ -87,14 +87,14 @@ const P = (x, y, rows) => { G = put(G, x, y, rows); };
     for (let x = L; x <= R; x++) {
       const i = x - L, k = R - x;
       const lin = y >= 37;
-      let ch = lin && i === 0 ? "7" : lin && i === 1 ? "6" : lin && i === 2 ? "5" : i === 0 ? "n" : i === 1 ? "m" : i === 3 && lin ? "n" : k === 0 ? "k" : k === 1 ? "l" : (x + (y >> 2)) % 5 === 0 ? "l" : (x + (y >> 2)) % 5 === 1 ? "k" : "m";
+      let ch = lin && i === 0 ? "6" : lin && i === 1 ? "5" : lin && i === 2 ? "k" : i === 0 ? "n" : i === 1 ? "m" : i === 3 && lin ? "n" : k === 0 ? "k" : k === 1 ? "l" : (x + (y >> 2)) % 5 === 0 ? "l" : (x + (y >> 2)) % 5 === 1 ? "k" : "m";
       if (y >= 44 && (x + (y === 46 ? 1 : 0)) % 3 === 0) ch = y === 46 ? "." : "l";   // the ragged hem
       s += ch;
     }
     rows.push({ x: L, y, s });
   }
   rows.forEach((r) => P(r.x, r.y, [r.s]));
-  P(6, 42, ["8"]); P(6, 43, ["8"]); P(9, 37, ["8"]);   // the lining catches the light at the hem
+  P(6, 42, ["7"]); P(6, 43, ["7"]); P(9, 37, ["7"]);   // the lining catches the light at the hem
 }
 
 // ---- the quiver over her near shoulder: three fletchings (cream, one red cock feather), dark shafts, a leather mouth ----
@@ -183,8 +183,8 @@ P(24, 30, ["X"]); P(24, 32, ["V"]);   // a brass button and its fellow in the st
 
 // ---- the near arm: the elbow out, the fist on her hip ----
 P(7, 27, [
-  "....ihhg...",
-  "..jihggf...",
+  "....fggf...",
+  "..gffggf...",
   ".jihggf....",
   "jihggf.....",
   "ihhggf.....",
