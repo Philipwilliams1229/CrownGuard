@@ -52,20 +52,20 @@ const BASE = [
   ".........aCEa........arSRRUUraaZZa......................",  // 21
   ".........aCDa....aa.acccbbbZZYaaaaaaaa..................",  // 22
   "..........aCEa..aCCaEEDDDDCCCBBaaEEDDCaa................",  // 23
-  "..........aCEa.aCCBBaDDDDCCCBBaEEEDDDCCBa...............",  // 24
-  "..........aBCEaCCBBaEDDEDDCCCaEEDDDDCCCBBa..............",  // 25
-  "...........aCEaBBBBaDDDEDDCCaEDDDDCCCCBBAa..............",  // 26
+  "..........aCEa.aCCBaaDDDDCCCBBaEEEDDDCCBa...............",  // 24
+  "..........aBCEaCCBaEDDDEDDCCCaEEDDDDCCCBBa..............",  // 25
+  "...........aCEaBBBaDDDDEDDCCaEDDDDCCCCBBAa..............",  // 26
   "...........aCDaGGGFaDDDDEDCCaDDDCCCCCBBBAa..............",  // 27
   "............aaaaCfffIHHJIHHHfIIffffffffffff.............",  // 28
   "............aBDEaHGFfQPQNOOOaCfIJJJJIIHHHGFf............",  // 29
   "........fffffffafCCBAaPPQNOOOafIQQQPPPOONGFf............",  // 30
   ".......fIJJIHHGGFfCBAaPPQNOOONaIQQPPPPOONGFf............",  // 31
-  ".......fFGGHGFFffCBBAaPPPQNOOOfIQPIPIPGONGFf............",  // 32
-  "........faCDDCBaCBBAkOPPPPNOOOfIQPIIIHGONGFf............",  // 33
-  "........aDECDCBAaBAakOPPPPQNOOfIQPIJHHGNNGFf............",  // 34
-  "........aABABAAa.aa..kOPPPPNXXfIQPPHHGONNGFf............",  // 35
-  "........aDCDCBAa....vXXXXXXHIXfIQPPPHOONNGFf............",  // 36
-  ".........aBBAAa.....vWWWWWWGHWfIPPPPGOONNGFf............",  // 37
+  ".......fFGGHGFFffCBBAaPPPQNOOOfIQPIPIPIONGFf............",  // 32
+  "........faCDDCBaCBBAkOPPPPNOOOfIQPIIIIHONGFf............",  // 33
+  "........aDECDCBAaBAakOPPPPQNOOfIQPHJHJGONGFf............",  // 34
+  "........aABABAAa.aa..kOPPPPNXXfIQPGGGGFNNGFf............",  // 35
+  "........aDCDCBAa....vXXXXXXHIXfIQPPPOOONNGFf............",  // 36
+  ".........aBBAAa.....vWWWWWWGHWfIPPPPOOONNGFf............",  // 37
   "..........aavWVv....kPVVVVVVVNfIPPPPOOONNGFf............",  // 38
   "............fIHFf..kOPQPPOONKONfIPPPOOONNGfKk...........",  // 39
   "............fGGFf..kOPQPOOONKONfIPPOOONNGFfKk...........",  // 40
@@ -92,18 +92,24 @@ const BASE = [
   "......................aaaaaaaaaaaaa.....................",  // 61
 ];
 
-// ---- the idle loop: a breath (the head and plume dip a pixel), the plume's tail and the cape's hem sway, a blink ----
-const dip = (g) => nudge(g, 17, 0, 55, 22, 0, 1);
-// the plume's tail lifts a pixel to the right (box given in BASE rows; dy follows a dip)
+// ---- the idle loop: the whole upper body breathes (head, chest, sword arm and blade, shield) a pixel down over the
+// belt, the plume's tail and the cape's hem sway, a blink ----
+const breath = (g) => {
+  let h = nudge(g, 31, 29, 43, 48, 0, 1);     // the shield, held on the near arm
+  h = nudge(h, 0, 0, 19, 40, 0, 1);            // the sword arm, fist, hilt and blade as one
+  h = nudge(h, 20, 0, 30, 33, 0, 1);           // the head and chest (the surcoat folds over the belt)
+  return nudge(h, 31, 0, 47, 28, 0, 1);        // the helm's back, the plume and the near pauldron
+};
+// the plume's tail lifts a pixel to the right (box given in BASE rows; dy follows a breath)
 const plume = (g, dy = 0) => nudge(g, 34, 6 + dy, 41, 11 + dy, 1, 0);
 // the cape's back edge swings a pixel out; the column it leaves is refilled from BASE so no hole opens
 const hem = (g) => {
-  const moved = nudge(g, 42, 40, 48, 57, 1, 0);
-  return put(moved, 42, 40, BASE.slice(40, 58).map((r) => r[42]));
+  const moved = nudge(g, 44, 44, 49, 57, 1, 0);
+  return put(moved, 44, 44, BASE.slice(44, 58).map((r) => r[44]));
 };
 // the blink: both lids down (far eye 2 px, near eye 3 px)
 const blink = (g) => put(g, 22, 16, ["SS..SSS", "UU..UUU"]);
 
 export const CLIPS = {
-  idle: { ms: 1800, frames: [BASE, dip(BASE), plume(dip(BASE), 1), hem(plume(BASE)), hem(BASE), blink(BASE)] },
+  idle: { ms: 1800, frames: [BASE, breath(BASE), plume(breath(BASE), 1), hem(plume(BASE)), hem(BASE), blink(BASE)] },
 };

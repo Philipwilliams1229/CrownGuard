@@ -49,8 +49,8 @@ const HALBERD_HEAD = [   // at (-1, 1): today's head. Spike up; a crescent blade
   ".AEEZDDDCCEDCEEDDA",
   ".AEZEDDCCCEDCCCCBA",
   "AEZDDDCCCCEDAAAACA",
-  "AEZDDCCBBCED....BA",
-  ".AEDCBAAAAED....A.",
+  "AEZDDCCBBCEDA...BA",
+  ".AEDCBAAAAEDA...A.",
   ".AEDA....AEDA.....",
   "AEDA.....AEDA.....",
   "AEA......AEDA.....",
@@ -135,9 +135,9 @@ const TORSO = [          // at (20, 20): gorget; the breastplate turned, its rid
   ".AEDDDDCCCCCBBA",
   ".AAAAAAAAAAAAA.",
 ];
-const BELT_L = ["LQNNOHGONNM", "LNMMOGPOMMM"];          // at (19, 32): the far half, with the buckle
-const BELT_R = ["NNNNML", "MMMMML"];                    // at (30, 31): the near half, a row up over the weight-bearing hip
-const SKIRT = [          // the tabard's skirt, at (18, 34): one unbroken gold hem, stepping up a row toward the near hip
+const BELT_L = ["LQNNOHGONNM", "LNMMOGPOMMM"];          // at (20, 32): the far half, with the buckle
+const BELT_R = ["NNNNML", "MMMMML"];                    // at (31, 31): the near half, a row up over the weight-bearing hip
+const SKIRT = [          // the tabard's skirt, at (19, 34): one unbroken gold hem, stepping up a row toward the near hip
   ".nrsrqqpqrqqpqpon.",
   ".nrsrqqpqrsqpqpon.",
   "nrsrqqpoqrsqpoqpon",
@@ -149,8 +149,8 @@ const SKIRT = [          // the tabard's skirt, at (18, 34): one unbroken gold h
   "nOHGGGGGGGGPnnnnn.",
   ".nnnnnnnnnnn......",
 ];
-const EMBLEM = [".H.", "HGP", ".P."];                    // the Watch's gold lozenge on the tabard's front, at (23, 37)
-const NEAR_LEG = [       // our right: the weight-bearing leg, plumb under the hip, full ramp; at (28, 42)
+const EMBLEM = [".H.", "HGP", ".P."];                    // the Watch's gold lozenge on the tabard's front, at (24, 37)
+const NEAR_LEG = [       // our right: the weight-bearing leg, plumb under the hip, full ramp; at (29, 42)
   ".ADDDCBA",
   ".AEDDCBA",
   ".AEDDCBA",
@@ -168,7 +168,7 @@ const NEAR_LEG = [       // our right: the weight-bearing leg, plumb under the h
   ".AEDCBA.",
   ".AEDCBA.",
 ];
-const NEAR_FOOT = [      // at (26, 58)
+const NEAR_FOOT = [      // at (27, 58)
   "...AEDCBA.",
   ".AAEDDCBA.",
   "AEEDDDCCBA",
@@ -191,7 +191,7 @@ const FAR_LEG = [        // our left: stepping out toward his facing, a tone dar
   ".ADCBBA.",
   ".ADCBBA.",
 ];
-const FAR_X = (j) => (j < 5 ? 21 : j < 10 ? 20 : 19);   // the far leg's row j stands at this x (it slants out)
+const FAR_X = (j) => (j < 5 ? 22 : j < 10 ? 20 : 19);   // the far leg's row j stands at this x (it slants out)
 const FAR_FOOT = [       // at (16, 57): a row back from the near foot, the toe toward his facing
   "....ADCBA",
   "..AADDCBA",
@@ -225,8 +225,8 @@ const SHUT = ["jhhkjhhhj", "jiikiiiij"];              // the blink, over the two
 const P = (g, x, y, rows) => put(g, x + OX, y, rows);
 const cloak = (g, dy, sway) => {
   // the lining, seen between and behind the legs
-  for (let y = 42; y <= 55; y++) g = P(g, 20, y, [y === 55 ? "ddddddddddddddd" : "dccdcccddccdccd"]);
-  g = P(g, 20, 56, ["nnnnnnnnnnnnnnn"]);
+  for (let y = 42; y <= 55; y++) g = P(g, 21, y, [y === 55 ? "ddddddddddddddd" : "dccdcccddccdccd"]);
+  g = P(g, 21, 56, ["nnnnnnnnnnnnnnn"]);
   // our right: the long side sweeping back past the near hip; low down its edge turns and shows the red lining
   const bandR = "noppqpooppqpoop";
   for (let y = 25 + dy; y <= 57; y++) {
@@ -264,14 +264,14 @@ const build = ({ dy = 0, blink = false, sway = 0, tassel = 0 } = {}) => {
   // the far leg (behind), then the near leg
   FAR_LEG.forEach((row, j) => { g = P(g, FAR_X(j), 42 + j, [row]); });
   g = P(g, 16, 57, FAR_FOOT);
-  g = P(g, 28, 42, NEAR_LEG); g = P(g, 26, 58, NEAR_FOOT);
+  g = P(g, 29, 42, NEAR_LEG); g = P(g, 27, 58, NEAR_FOOT);   // the hips sit a column toward the weight-bearing leg
   // the tabard's skirt and the belt stay with the hips
-  g = P(g, 18, 34, SKIRT); g = P(g, 23, 37, EMBLEM);
+  g = P(g, 19, 34, SKIRT); g = P(g, 24, 37, EMBLEM);
   // everything above the belt rides the breath; the far shoulder and arm go first, behind the chest
   g = P(g, 15, 17 + dy, FAR_PAULDRON); g = P(g, 13, 26 + dy, FAR_ARM); g = P(g, 7, 27, GAUNTLET);
   g = P(g, 20, 20 + dy, TORSO);
   for (let k = 0; k < 6; k++) g = P(g, 30 - 2 * k, 21 + dy + k, [k === 3 ? "OHGO" : "LQNM"]);   // the baldric and its buckle
-  g = P(g, 19, 32, BELT_L); g = P(g, 30, 31, BELT_R);
+  g = P(g, 20, 32, BELT_L); g = P(g, 31, 31, BELT_R);
   g = P(g, 32, 26 + dy, NEAR_ARM); g = P(g, 31, 14 + dy, NEAR_PAULDRON);
   g = P(g, 17, 2 + dy, HEAD.map((r) => r.padEnd(27, ".")));
   if (blink) g = P(g, 21, 14 + dy, SHUT);
