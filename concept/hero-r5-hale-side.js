@@ -147,8 +147,9 @@ const FAR_FOOT = [       // at (23, 58)
   "ADDDCCBBBA",
   "LMMMMMMMML",
 ];
-const PAULDRON = [       // the near pauldron, at (22, 19)
-  "....AAAA....",
+const PAULDRON = [       // the near pauldron with its ridge (the front's raised comb, seen along its length), at (22, 18)
+  "....AAA.....",
+  "...AEEDA....",
   "..AAEEDDAA..",
   ".AEEZZDDCBA.",
   "AEZZEDDDCCBA",
@@ -250,7 +251,7 @@ const left = ({ dy = 0, blink = false, scowl = false, sway = 0, tassel = 0 } = {
   g = lay(g, legsLayer());
   g = lay(g, torsoLayer(dy));
   g = put(g, 24, 29 + dy, HIP_ARM.slice(0, 5)); g = put(g, 24, 34, HIP_ARM.slice(5));
-  g = put(g, 22, 19 + dy, PAULDRON);
+  g = put(g, 22, 18 + dy, PAULDRON);
   g = lay(g, headLayer(dy, blink, scowl));
   return g;
 };
@@ -283,7 +284,7 @@ const right = ({ dy = 0, blink = false, scowl = false, sway = 0, tassel = 0 } = 
   g = lay(g, relight(legsLayer()));
   g = lay(g, relight(torsoLayer(dy)));
   g = put(g, 27, 25 + dy, RIGHT_ARM.slice(0, 3)); g = put(g, 27, 28, RIGHT_ARM.slice(3));
-  g = lay(g, relight(put(blank(), 22, 19 + dy, PAULDRON)));
+  g = lay(g, relight(put(blank(), 22, 18 + dy, PAULDRON)));
   g = lay(g, relight(headLayer(dy, blink, scowl)));
   g = lay(g, relight(halberd(tassel)));      // the near side: the pole and its back hook over him
   g = put(g, 38, 27, NEAR_FIST);

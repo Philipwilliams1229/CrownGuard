@@ -77,10 +77,11 @@ const draw = (dir, st = {}) => {
   // painted pixels at a screen position, per facing (no turning at all)
   const abs = (x, y, rows, pid = ++pidN) => { rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== "." && ch !== " ") set(x + i, y + j, { pid, ch }); })); return pid; };
   // a span mask from [[y, x0, x1], ...] (left-facing coordinates)
-  const spans = (list, mat, off = 0, wide = false) => {
+  // rim: the shaded edge (right on screen) goes to the deepest tone, a dark line parting a sleeve from the body
+  const spans = (list, mat, off = 0, wide = false, rim = false) => {
     const pid = ++pidN;
     for (const [y, x0, x1] of list) for (let x = x0; x <= x1; x++) {
-      const X = mir ? W - 1 - x : x; set(X, y, { pid, mat, off, wide });
+      const X = mir ? W - 1 - x : x; set(X, y, { pid, mat, off, wide, rim });
     }
     return pid;
   };
@@ -89,8 +90,8 @@ const draw = (dir, st = {}) => {
 
   // ======== the pieces, each a function; the order below lays them near over far ========
   const hipArm = (off) => {   // her RIGHT arm: the sleeve down and back to the elbow, the bracer forward, the fist on the hip
-    spans([[24 + b, 20, 23], [25 + b, 20, 24], [26 + b, 21, 24], [27 + b, 21, 25], [28 + b, 22, 26], [29 + b, 23, 27], [30 + b, 23, 27]], "tun", off);
-    spans([[31 + b, 23, 27], [32 + b, 22, 26], [33 + b, 21, 25]], "lea", off);
+    spans([[24 + b, 20, 23], [25 + b, 20, 24], [26 + b, 21, 25], [27 + b, 22, 26], [28 + b, 23, 27], [29 + b, 24, 28], [30 + b, 24, 28]], "tun", off >= 0 ? 1 : off, false, true);   // near: a step lighter than the body, as the front's sleeve
+    spans([[31 + b, 23, 28], [32 + b, 22, 26], [33 + b, 21, 25]], "lea", off);
     spans([[34 + b, 20, 22], [35 + b, 20, 22], [36 + b, 20, 22]], "skn", off);
   };
   const cloak = () => {
@@ -167,7 +168,7 @@ const draw = (dir, st = {}) => {
     det(26, 15 + b, ["KMN"], pid, true);   // the leather tie
     for (const [y, x] of [[17, 28], [18, 28], [19, 29], [20, 28], [21, 29], [23, 29], [24, 29], [25, 29]]) det(x + (y >= 22 ? sw : 0), y + b, ["u"], pid);   // strand gaps
   };
-  const sleeveBow = (off) => spans([[24, 19, 22], [25, 18, 22], [26, 18, 21], [27, 17, 21], [28, 17, 20], [29, 16, 20], [30, 16, 19]].map(([y, a, c]) => [y + b, a, c]), "tun", off);
+  const sleeveBow = (off) => spans([[24, 19, 22], [25, 18, 22], [26, 18, 21], [27, 17, 21], [28, 17, 20], [29, 16, 20], [30, 16, 19]].map(([y, a, c]) => [y + b, a, c]), "tun", off >= 0 ? 1 : off, false, true);
   const forearmBow = (off) => {   // the bracer forward from the elbow to the fist (the fist holds still with the bow)
     spans([[31 + b, 13, 18], [32 + b, 10, 16], [33, 10, 12]], "lea", off);
     spans([[32, 6, 9], [33, 6, 9], [34, 6, 9]], "skn", off);   // the bow fist, a plain closed 4 x 3, the grip above and below
@@ -272,7 +273,7 @@ const draw = (dir, st = {}) => {
     if (T) t = L ? 4 : 3;
     if (R) t = 1;
     else if (c.wide && !same(x + 2, y, c.pid)) t = Math.min(t, 1);
-    if (R && B) t = 0;
+    if (R && (B || c.rim)) t = 0;
     else if (B && !L) t = Math.max(1, t - 1);
     t = Math.max(0, Math.min(4, t + c.off));
     g[y][x] = RAMP[c.mat][t];
