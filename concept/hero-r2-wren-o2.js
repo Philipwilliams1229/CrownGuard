@@ -75,27 +75,27 @@ const cloak = () => {
   }
   return rows;
 };
-// ---- quiver over her right shoulder (our left); x 7..10, rows 20..27 ----
+// ---- quiver on her back, its mouth and fletchings over the far shoulder; x 28..33, rows 16..23 (her far shoulder, our right) ----
 const QUIVER = [
-  "..F.P.",
-  ".FF.PO",
-  ".FH.O.",
-  "..Y.Y.",
+  "..F..P",
+  ".FF.PP",
+  ".FH.PO",
+  ".HY.OY",
   ".TTTTv",
   ".Tvvvx",
   "..Tvvx",
   "..Tvvx",
 ];
-// ---- ponytail blowing back; x 5..14, rows 11..19. TAIL2 is the same tail a pixel lower at its tip ----
+// ---- ponytail blowing back; x 5..14, rows 11..24. TAIL2 is the same tail a pixel lower at its tip ----
 const TAIL = [
   "......TTv.",
   "....QQTvRr",
   "...QqQRRrr",
   "..QQRRRrr.",
-  ".QQRRRrr..",
-  ".QqRRrw...",
-  ".QQRRrw...",
-  ".QRRrrw...",
+  "..QRRRrr..",
+  "..qRRrw...",
+  "..QRRrw...",
+  "..QRrrw...",
   "..QRRrw...",
   "..QqRrw...",
   "...QRrw...",
@@ -108,10 +108,10 @@ const TAIL2 = [
   "....QQTvRr",
   "...QqQRRrr",
   "..QQRRRrr.",
-  ".QQRRRrr..",
-  ".QqRRrw...",
-  ".QQRRrw...",
-  ".QRRrrw...",
+  "..QRRRrr..",
+  "..qRRrw...",
+  "..QRRrw...",
+  "..QRrrw...",
   ".QQRRrw...",
   ".QqRrw....",
   "..QRrw....",
@@ -119,29 +119,29 @@ const TAIL2 = [
   "...Rrw....",
   "...rw.....",
 ];
-// ---- legs: weight on the near (our left) one, the far one a step forward and lower; x 14..29, rows 45..59 ----
+// ---- legs: weight on the near (our left) one, the far one a step forward and lower; x 14..30, rows 42..59 ----
 const LEGS = [
   ".LLlmm..LLlmm....",
-  ".Lllmm..Lllmm....",
-  ".Lllmm..Lllmm....",
+  ".LLlmm..Lllmm....",
   ".Lllmn..Lllmm....",
-  ".Lllmn..LLlmm....",
-  ".LLlmn...Lllmn...",
-  ".LLlmm...LLlmm...",
-  ".Lllmm...LLlmm...",
-  ".TTTvv...Lllmm...",
-  ".Tvvvx...TTTvv...",
+  ".Lllmn..LLlmn....",
+  ".lllmn..LLLlm....",
+  ".LLlmn...LLlmm...",
+  ".LLLmm...llmmn...",
+  ".llmmn...Lllmm...",
+  ".TTTvv...Lllmn...",
+  ".Tvvvx...TTTTv...",
   ".Booop...Tvvvx...",
-  ".Booop...Booop...",
+  ".Booop...BBoop...",
   ".gGoop...Booop...",
-  ".Booop...gGoop...",
-  ".BBoopp..Booop...",
-  "BBoooppp.BBoopp..",
-  "ooopppp9.BBoooppp",
-  ".........oooppp99",
+  ".Boopp...gGoop...",
+  ".BBoop...Boopp...",
+  "BBBoopp..BBooop..",
+  "ooopp99..BBBooopp",
+  ".........ooooppp9",
 ];
 // ---- tunic: chest, the quiver strap across it, belt and buckle, the flared skirt with a trim band and dagged hem;
-// x 12..29, rows 26..44 ----
+// x 12..29, rows 26..41 ----
 const TORSO = [
   "...eeefffffffhh...",
   "...eeefffffffhh...",
@@ -172,14 +172,14 @@ const ARM_N = [
   "...TvSSs",
   "....xSst",
 ];
-// ---- far arm (her left, our right): out to the bow, a leather bracer; x 28..35, rows 29..32 ----
+// ---- far arm (her left, our right): out to the bow, a leather bracer; x 28..37, rows 29..34 ----
 const ARM_F = [
   "fhh.......",
   "ffhh......",
-  ".fhh......",
-  ".ffhTTv...",
-  "..hiTvvvv.",
-  "...ixxvvvx",
+  ".fhhTTT...",
+  ".ffhTTvvv.",
+  "..hiTvvvvx",
+  "...ixxxxx.",
 ];
 const FIST = [
   "SSs.",
@@ -192,9 +192,9 @@ const MANTLE = [
   ".......aaaMMMNbb.....",
   "....1aaaaabMG*Nbbcc..",
   "..11aaaaabbbGgbbbbccc",
-  ".11aaaaabbbbbbbbbbccc",
-  "1aaaaaabbbbbbbbbbbccd",
-  "aaaabbbbbbbbcbbbbbccd",
+  ".11aaabaabbbbbcbbbccc",
+  "1aaaabaabbbbbbcbbbccd",
+  "aaabbabbbcbbbbcbbcbcd",
   "abbbdbbbbcdbbbccdbccd",
   ".bc...bbc...bc...cd..",
 ];
@@ -247,7 +247,7 @@ const FEATHER2 = [
   "....HFF",
   ".....HF",
 ];
-// the longbow's stave: left column at row y (tips at rows 5 and 55)
+// the longbow's stave: left column at row y (tips at rows 9 and 55)
 const bowX = (y) => { const t = (y - 32) / 23; return 35 + Math.round(5 * (1 - t * t)); };
 
 const BLINK = ["SSuuuSSSuu", "SSSSSSSsSS"];   // lids down: laid over the eyes at x 18, rows 16..17
@@ -257,7 +257,7 @@ const build = ({ dy = 0, tail = 0, feather = 0, blink = 0 } = {}) => {
   let g = blank();
   g = lay(g, 6, 24, cloak(), "k");
   for (let y = 10; y <= 54; y++) g = raw(g, 35, y, ["z"]);                       // the bowstring, behind her arm
-  g = lay(g, 27, 15 + dy, QUIVER, "K");
+  g = lay(g, 28, 16 + dy, QUIVER, "K");
   g = tail ? lay(g, 5, 11 + dy, TAIL2, "K") : lay(g, 5, 11 + dy, TAIL, "K");
   g = lay(g, 14, 42, LEGS, "K");
   g = lay(g, 12, 26 + dy, TORSO, "k");

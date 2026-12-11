@@ -12,7 +12,7 @@ export const NOTE = "A three-quarter turn with her weight on the near foot, the 
 // Letters by material (hi, lit, body, shade, deep, line):
 //   hair W w H h G g; skin J s S t T q; indigo robe B b n N m M; grey mantle K k c C d D;
 //   silver V v u U x X; wood e E f F 1; boots p P o O Q; crystal Z z y R j;
-//   face: I eye white, i iris (storm blue), r pupil / lash, l lips, y blush
+//   face: I eye white, i iris (storm blue), r pupil / lash, l lips, a blush
 export const LEGEND = { "1": "#1e140c", "W": "#ffffff", "w": "#eef1fb", "H": "#d6dbee", "h": "#aab1d0", "G": "#7e86ac", "g": "#454a72", "J": "#fff0e0", "s": "#f8e2cc", "S": "#eccfb2", "t": "#d6ae90", "T": "#b48468", "q": "#7e5240", "b": "#5c56bc", "n": "#443f98", "N": "#312c74", "m": "#211d52", "M": "#110e2e", "k": "#a6aec2", "c": "#7e869c", "C": "#5d637a", "d": "#41455c", "D": "#22242f", "V": "#ffffff", "v": "#e4eaf8", "u": "#b8c2da", "U": "#8a96b4", "x": "#646e8e", "X": "#363e58", "e": "#957252", "E": "#644a34", "F": "#36261a", "p": "#5a5680", "P": "#34304e", "o": "#262340", "Q": "#0c0b18", "Z": "#ffffff", "z": "#d8f4ff", "y": "#5ea8e6", "R": "#3a7cc4", "j": "#22508a", "I": "#f4f6ff", "i": "#4f86c4", "r": "#1e1a34", "l": "#c47676", "a": "#efa89c" };
 const BODY = [
   "..............................................",
@@ -39,8 +39,8 @@ const BODY = [
   ".........gHGgHHgkkkVqqqqkkdgg.................",
   ".........gHGgHHgkccuzykkccD.g.................",
   ".........ghGgHhgkkkkyRckdCCD..................",
-  ".........gGGghhgkckCckCccdCCD.................",
-  ".........gGughGgckCcckCccdCCDM................",
+  ".........gGGghhgkkkCckCccdCCD.................",
+  ".........gGughGgkkCcckCccdCCDM................",
   ".........gGMbgGgkCccckCcCcddDM................",
   ".........gGMnghgkCccckCCuuddVM................",
   "........ghGMbghgCcuuucdubbuVbnM...............",
@@ -51,15 +51,15 @@ const BODY = [
   "........gGMnmNgMuUxuuUxVuUX.MuXXqqqq..........",
   "........gGMbmNbmbbbXXUXbbbM..X................",
   "........gGMnmNNmbbbbbVVbbbnM..................",
-  "........gVVvvvvvvbbnnVubnnnM..................",
+  ".......gHVVvvvvvvbbnnVubnnnM..................",
   ".......ghVVuuuUxxbbNnuubNnnM..................",
   ".......ghHHqsSTqbnbNnuUbNnnM..................",
   ".......ghHHqJsSqbnbNnUUbNnnM..................",
   ".......ghHGqsSSqbnbNnUxbNnbNM.................",
-  ".......ghHGqSqtqbnbNnVxbNnbNM.................",
-  "........gHGGqbqnnnbNNubbNnbNM.................",
-  "........ghgMbbnnnbNNNubbNnbNM.................",
-  ".........g.MbbNnnbmNNUbbNnbNnM................",
+  ".......ghhGqSqtqbnbNnVxbNnbNM.................",
+  ".......ghgGGqbqnnnbNNubbNnbNM.................",
+  ".......gg.gMbbnnnbNNNubbNnbNM.................",
+  ".......g..gMbbNnnbmNNUbbNnbNnM................",
   "...........MbbNnnnmNNUVbNnnbNM................",
   "...........MbbNnnnmNNbVbNnnnNM................",
   "..........MbbNnnnnmNNNVnbNNnmM................",
@@ -103,8 +103,8 @@ const SWAY = [
   ".........gHGgHHgkkkVqqqqkkdgg.................",
   ".........gHGgHHgkccuzykkccD.g.................",
   ".........ghGgHhgkkkkyRckdCCD..................",
-  ".........gGGghhgkckCckCccdCCD.................",
-  ".........gGughGgckCcckCccdCCDM................",
+  ".........gGGghhgkkkCckCccdCCD.................",
+  ".........gGughGgkkCcckCccdCCDM................",
   ".........gGMbgGgkCccckCcCcddDM................",
   ".........gGMnghgkCccckCCuuddVM................",
   "........ghGMbghgCcuuucdubbuVbnM...............",
@@ -115,16 +115,16 @@ const SWAY = [
   "........gGMnmNgguUxuuUxVuUX.MuXXqqqq..........",
   "........gGMnmmgbbbbXXUXbbbM..X................",
   "........gGMnmNbmbbbbbVVbbbnM..................",
-  "........gVVvvvvvvbbnnVubnnnM..................",
+  ".......gHVVvvvvvvbbnnVubnnnM..................",
   ".......ghVVuuuUxxbbNnuubNnnM..................",
-  ".......gHHHqsSTqbnbNnuUbNnnM..................",
+  ".......ghHHqsSTqbnbNnuUbNnnM..................",
   ".......ghHHqJsSqbnbNnUUbNnnM..................",
-  ".......ghHGqsSSqbnbNnUxbNnbNM.................",
-  ".......ghHGqSqtqbnbNnVxbNnbNM.................",
-  "........gHGGqbqnnnbNNubbNnbNM.................",
-  "........ghGMbbnnnbNNNubbNnbNM.................",
-  "........gGgMbbNnnbmNNUbbNnbNnM................",
-  ".........g.MbbNnnnmNNUVbNnnbNM................",
+  ".......ghHhqsSSqbnbNnUxbNnbNM.................",
+  ".......ghhhqSqtqbnbNnVxbNnbNM.................",
+  ".......ghgGGqbqnnnbNNubbNnbNM.................",
+  ".......gg.gMbbnnnbNNNubbNnbNM.................",
+  ".......g..gMbbNnnbmNNUbbNnbNnM................",
+  ".......g..gMbbNnnnmNNUVbNnnbNM................",
   "...........MbbNnnnmNNbVbNnnnNM................",
   "..........MbbNnnnnmNNNVnbNNnmM................",
   "..........MnbNnnnnmNNNunbNnnmNM...............",
@@ -210,7 +210,7 @@ const STAFF = [
 const WAIST = 44;                                            // rows 0..44: everything above the robe's lower skirt
 const stand = (body, staff) => put(staff, 0, 0, body);       // the staff behind, her hand over it
 const down = (g) => shift(g, 0, WAIST, 0, 1);                // a breath: 1 px down
-const blink = (g) => put(g, 17, 14, ["TTT...TT", "sss...ss", "ss.....s"]);
+const blink = (g) => put(g, 17, 14, ["TTT.....TT", "ss......ss", "ss.......s"]);
 const glow1 = swap(swap(STAFF, "y", "z"), "R", "y");         // the crystal brightens
 const glow2 = put(swap(swap(STAFF, "y", "Z"), "R", "z"), 28, 0, ["....Z.......", "............", "Z..........Z", "............", "............", "............", "Z.........Z."]);
 export const CLIPS = { idle: { ms: 1800, frames: [

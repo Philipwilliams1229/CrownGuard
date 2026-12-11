@@ -72,17 +72,17 @@ const BODY = [
   "......RNNOOOPRHHIJKjgggggggghhhiiFNNOOPPR.............",
   "......RNNOOOPRHHIIJIjfgggZZbhfhiiFFNaOPRa.............",
   "......RZNOOPPRHHIJJjgggggZjchhhiiFEDNaaa..............",
-  ".......RZZZZZRHIJKRRRRRRRRRRRRRRRFEDE.................",
-  "........RRRFFEFFRRNNOOOOOOPZQPbQQFDEE.................",
-  "...........FBEBFNNNPNOOOOOPZQPaQQFDEE.................",
-  "...........FBDBFNNNPNOOOOOPZQPbQQFDEE.................",
-  "...........FBDBFNNNPNOOOOOPZQPaQOFDEE.................",
-  "...........FBDFNNNNPNOOOOOOZQPbQOQDEE.................",
-  "............FDFNNNNPNOOOOOOZQPaQOQDF..................",
-  ".............FFNNNNPNOOPOOOZQ1x1OQF..F................",
-  "...........F..FNNNNPNOOPOOOZQPzQOQ..F.F...............",
-  "..............FDNNNFNOOPOOOZQP1QOFD...................",
-  "............F.RFNNPNOOOPOOOPZQPQOQF...................",
+  ".......RZZZZZRHIJKRRRRRRRRRRRRRRRFEDEF................",
+  "........RRRFFEFFRRNNOOOOOOPZQPbQQFDEEF................",
+  "...........FBEBFNNNPNOOOOOPZQPaQQFDEEF................",
+  "...........FBDBFNNNPNOOOOOPZQPbQQFDEEF................",
+  "...........FBDBFNNNPNOOOOOPZQPaQOFDEEF................",
+  "...........FBDDNNNNPNOOOOOOZQPbQOQDDEF................",
+  "...........FBDDNNNNPNOOOOOOZQPaQOQDDEF................",
+  "...........FBBFNNNNPNOOPOOOZQ1x1OQFEED................",
+  "............FBFNNNNPNOOPOOOZQPzQOQFCFF................",
+  "............FFZNNNNPNOOPOOOZQP1QOQbF.F................",
+  "..............RNNNPNOOOPOOOPZQPQOQR...................",
   "..............RNNNPNOOOPOOOPZQPQQOQ...................",
   "..............RNNNPNOOOPOOOPZQPQQOQ...................",
   "..............RNNNPNOOOPOOOOZQPPQOQR..................",
@@ -235,7 +235,7 @@ const WAIST = 39;                                            // rows 0..39 are e
 const stand = (body, hand, staff = STAFF) => put(put(body, 0, 0, staff), 0, 0, hand);
 const down = (g) => shift(g, 0, WAIST, 0, 1);                // a breath: everything above the waist 1 px down
 const blink = (g) => put(g, 22, 16, ["JJJJ..JJJ", "777I..77J", "IIII..IJ."]);
-const sway = (g) => put(put(g, 9, 46, ["F..", "F..", ".F."]), 37, 45, ["..F", "..F", "...F"]);   // the hair's ends stir outward a pixel
+const sway = (g) => put(put(g, 12, 48, ["D", "F"]), 38, 48, ["D", "F"]);   // the tips stir: each fall swings out a pixel
 const glow1 = swap(swap(STAFF, "y", "x"), "z", "y");      // the crystal brightens...
 const glow2 = put(swap(glow1, "x", "w"), 37, 0, ["x...........", "...........x", "............", "..w........."]);   // ...flares, sparks off it
 const BASE = stand(BODY, HAND);

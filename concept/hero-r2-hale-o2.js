@@ -33,23 +33,23 @@ export const LEGEND = {
 };
 const GW = 48, GH = 62;
 // ---------------- the parts (each a small grid; "." leaves what is under it) ----------------
-const HALBERD_HEAD = [   // at (2, 2): spike, crescent blade toward our left, back hook, collar
+const HALBERD_HEAD = [   // at (2, 2): spike, a crescent blade toward our left (horns clear of the socket), back hook, collar
   ".......AA......",
   "......AEDA.....",
   "......AEDA.....",
   "......AZDA.....",
-  "......AEDA.....",
-  "..AA.AAEDAA....",
-  ".AEDAACEDCAAAA.",
-  "AEEDDDCEDCDDDCA",
-  "AEZDDDCEDCBBCBA",
-  "AEZDDDCEDCAAACA",
-  "AEDDDCBEDCA.ABA",
-  "AEDDCBAEDCA..A.",
-  ".AEDCBAEDBA....",
-  ".AEDBAAEDBA....",
-  "..AECA.AAAA....",
-  "...AA.OHGPO....",
+  ".AA...AEDA.....",
+  "AEEA..AEDA.....",
+  "AEZEA.AEDAAAAA.",
+  "AEZDDAAEDCDDDCA",
+  "AEZDDDCEDCBBBCA",
+  "AEEDDDCEDCAAACA",
+  "AEDDDCAEDCA.ABA",
+  "AEDDCAAEDA...A.",
+  "AEDCA.AEDA.....",
+  "ADCBA.AEDA.....",
+  ".AAA..AAAA.....",
+  "......OHGO.....",
 ];
 const TASSEL = [         // at (12, 18)
   "RR..",
@@ -136,13 +136,13 @@ const BELT = [           // at (19, 36)
 ];
 const SKIRT = [          // the tabard's skirt, at (18, 38): one unbroken gold hem
   ".nrsrqqpqrqqpqpon.",
-  ".nrsrqqpqrqqpqpon.",
-  "nrsrqqpqqrqqpoqpon",
-  "nrsrqqpqqrqqpoqpon",
-  "nrrqqqpqqrqppoqpon",
-  "nrrqqppqqrqppoqpon",
-  "nrrqqpoqrrqpooqpon",
-  "nrqqqpoqrqqpooqpon",
+  ".nrsrqqpqrsqpqpon.",
+  "nrsrqqpoqrsqpoqpon",
+  "nrsrqqpoqrrqpoqpon",
+  "nrrqqqpoqrrqpoqpon",
+  "nrrqqppoqrqqpoqoon",
+  "nrrqqpooqrqqpooqon",
+  "nrqqqpooqrqppooqon",
   "nOHGGGGGGGGGGPPPOn",
   ".nnnnnnnnnnnnnnnn.",
 ];
@@ -190,30 +190,31 @@ const FOOT_R = [         // at (27, 57)
   "ADDDCCBBA",
   "LMMMNMMML",
 ];
-const HEAD = [           // at (17, 3): the crest sweeping back, the sallet, gold brow band, the face, the moustache
-  "..........RRRRR........",
-  "........RRUVVUTRR......",
-  ".......RUVVUUTTUTRR....",
-  "......RUVUTTUTSTTSTR...",
-  "......RTAAAAAASTTSTSR..",
-  ".....AAAEEEEDDAASTTSTR.",
-  "....AEEZZEEDDDDCARSTSR.",
-  "...AEEZZEDDDDDDCCARSTSR",
-  "...AEEZEDDDDDDDCCBARSTR",
-  "..AEEEDDDDDDDDCCCBARSSR",
-  "..AEDDDDDDDDDDCCBBBARSR",
-  "..OHHGGGGGGGGGPPPPOBARR",
-  "..AEEDDDDDDDCCCCBBBBAR.",
-  "...AiyYiiyyYiitBCCBA...",
-  "...hifyhhfyyiitBtCBA...",
-  "...hjexkjeexjitBtBA....",
-  "...hjexkieexjitBtBA....",
-  "...hkjkkijjjiitBtA.....",
-  "...fyYyyymmmgitBA......",
-  "..fyyymjhjmmmgtBA......",
-  "..fygfjjjjifmgfBA......",
-  "...ff.hjjiih.fftA......",
-  ".......hhhh............",
+const HEAD = [           // at (17, 2): the crest sweeping back, the sallet, gold brow band, the face, the moustache
+  "...........RRRR.........",
+  ".........RRUVUTRR.......",
+  "........RUVVUTUTSRR.....",
+  ".......RUVUTUTSTTSTR....",
+  "......RUVTUTTSTTSTTSR...",
+  "......RTAAAAAASTSTTSTR..",
+  ".....AAAEEEEDDAARSTSTSR.",
+  "....AEEZZEEDDDDCARTSTSR.",
+  "...AEEZZEDDDDDDCCARSTSR.",
+  "...AEEZEDDDDDDDCCBARSTSR",
+  "..AEEEDDDDDDDDCCCBARTSSR",
+  "..AEDDDDDDDDDDCCBBBARTSR",
+  "..OHHGGGGGGGGGPPPPOBARSR",
+  "..AEEDDDDDDDCCCCBBBBARSR",
+  "...AiyYiiyyYiitBCCBA.RR.",
+  "...hifyhhfyyiitBtCBA....",
+  "...hjexkjeexjitBtBA.....",
+  "...hjexkijexjitBtBA.....",
+  "...hkjkkijjjiitBtA......",
+  "...fyYyyymmmgitBA.......",
+  "..fyyymjijmmmgtBA.......",
+  "..fygfjjjjifmgfBA.......",
+  "...ff.hjjiih.fftA.......",
+  ".......hhhh.............",
 ];
 const SHUT = ["jhhkjhhhj", "jiikiiiij"];              // the blink, over the two eye rows at (21, 18)
 // ---------------- the cloak (behind everything): generated rows of fold bands along its outer edge ----------------
@@ -225,7 +226,12 @@ const cloak = (g, dy, sway) => {
   const bandR = "noppqpooppqpoop";
   for (let y = 29 + dy; y <= 56; y++) {
     const edge = (y < 34 ? 42 : y < 41 ? 43 : y < 50 ? 44 : 45) + (y >= 50 ? sway : 0);
-    let row = ""; for (let x = 34; x <= edge; x++) row += y === 56 ? "n" : bandR[edge - x];
+    const drift = Math.floor((y - 29) / 9);                      // the folds lean a little as they fall
+    let row = "";
+    for (let x = 34; x <= edge; x++) {
+      const k = edge - x, low = k % 6 < 3;                       // a scalloped hem: every other fold hangs a pixel lower
+      row += k === 0 ? (y === 56 && !low ? "." : "n") : y === 56 ? (low ? "n" : ".") : y === 55 && !low ? "n" : bandR[(k + drift) % bandR.length || 1];
+    }
     g = put(g, 34, y, [row]);
   }
   // our left: a narrow strip past the far arm, catching the light
@@ -255,7 +261,7 @@ const build = ({ dy = 0, blink = false, sway = 0, tassel = 0 } = {}) => {
   g = put(g, 19, 36, BELT);
   g = put(g, 13, 30 + dy, FAR_ARM); g = put(g, 15, 21 + dy, FAR_PAULDRON); g = put(g, 7, 31, GAUNTLET);
   g = put(g, 32, 30 + dy, NEAR_ARM); g = put(g, 31, 18 + dy, NEAR_PAULDRON);
-  g = put(g, 17, 3 + dy, HEAD);
+  g = put(g, 17, 2 + dy, HEAD);
   if (blink) g = put(g, 21, 18 + dy, SHUT);
   return g;
 };
