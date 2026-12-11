@@ -119,7 +119,7 @@ const UPPER = grid((x, y) => (y <= 43 || TIP.has(x + "," + y) ? at(BODY, x, y) :
 // the cape behind the legs: its own pixels right of the legs (from the base), its lining between and beside them
 const CAPE = grid((x, y) => {
   if (y < 44 || TIP.has(x + "," + y)) return ".";
-  if (x >= 36) return at(SRC, x, y);
+  if (x >= 36) return "NKk".includes(at(SRC, x, y)) ? at(SRC, x, y) : ".";
   if (x < 19) return ".";
   if (y <= 55) return x === 19 ? "k" : (x >= 34 ? "K" : "N");
   return y === 56 ? "k" : ".";
@@ -128,44 +128,53 @@ const CAPE = grid((x, y) => {
 // ---- the legs, hand-pixelled stamps (lit from the upper left: D lit, C body, B shade, A deep, E shine; gold f I H G F J) ----
 // A leg is 6 px wide: cuisse (thigh) rows, the gold poleyn (knee, 8 wide), the greave (shin) rows, the sabaton (foot).
 const THIGH = ["aDDCBa", "aDCCBa"];                 // first row under the hem, then repeated
-const SHIN = ["aEDCBa", "aDCCBa"];                  // first row under the knee (a shine), then repeated
+const SHIN = ["aDECBa", "aDECBa"];                  // the greave: a rounded tube, its shine left of the middle
+const SHADE = "aBCBAa";                             // the greave's top row in the shadow of a raised knee
 const KNEE = {
   n: [".fIIHGf.",                                   // the knee straight: a small winged poleyn
       "fIJIHGFf",
       ".fHGGFf."],
-  up: [".fIIHGf.",                                  // the knee raised toward us: the cap seen whole, a row taller
+  up: [".fIJIHf.",                                  // the knee raised toward us: the cap seen whole, a row taller
        "fIJJIHGf",
        "fHIIHGFf",
        ".fGGGFf."],
 };
-// sabatons: [x offset from the leg, rows]; the last row is the sole line, which stands on the foot's ground row
+// sabatons: [x offset from the leg, rows]; the first row is the narrow ankle, the last the sole line on the foot's ground row
 const FOOT = {
-  near: [-1, [".aDCCBa.",      // the foot nearest us, flat: ankle lame, instep plate, the lame's seam, toe cap with its shine, sole
-              "aEDDCCBa",
-              "aBCCBBAa",
-              "aDEDCCBa",
-              ".aaaaaa."]],
-  heel: [-1, [".aDCCBa.",      // heel strike: the toe tipped up, the leather sole showing under the toe cap
-              "aEDDCCBa",
-              "aDEDCBBa",
-              "aVWWWWVa",
-              ".aaaaaa."]],
-  mid: [-1, [".aDCCBa.",       // flat, under him: one plate fewer
-             "aEDDCCBa",
-             "aDEDCBAa",
+  near: [-2, ["...aDCa...",   // the foot nearest us, flat: ankle, ankle lame, instep plate, toe cap with its shine, sole
+              "..aEDCBa..",
+              ".aDDDCCBa.",
+              "aEDDDCCBBa",
+              "aCCCCBBBAa",
+              ".aaaaaaaa."]],
+  heel: [-2, ["...aDCa...",   // heel strike: the toe tipped up, the leather sole showing under the toe cap
+              "..aEDCBa..",
+              ".aDEDCCBa.",
+              "aDDDCCBBAa",
+              "aVWWWWWWVa",
+              ".aaaaaaaa."]],
+  mid: [-1, ["..aDCa..",       // flat, under him: one plate fewer
+             ".aEDCBa.",
+             "aDEDCCBa",
+             "aCCCBBAa",
              ".aaaaaa."]],
-  back: [0, ["aDCCBa",         // flat, behind: a touch smaller
+  back: [0, [".aDCa.",         // flat, behind: narrower and shorter
              "aEDCBa",
-             "aaaaaa"]],
-  toe: [0, ["aDCCBa",          // pushing off: the heel up, the foot pitched toe-down (the instep long, the toe tip small)
+             "aCCBAa",
+             ".aaaa."]],
+  toe: [0, [".aDCa.",          // pushing off: the heel up, the foot pitched toe-down (the instep long, the toe tip small)
             "aEDCBa",
+            "aDCCBa",
             ".aCBa.",
             "..aa.."]],
-  hang: [0, ["aDCCBa",         // lifted, hanging under the knee, toe down
-             "aCCBAa",
-             ".aBAa."]],
-  reach: [-1, [".aDCCBa.",     // swinging down toward us: the toe up, the sole showing
-               "aEDDCCBa",
+  hang: [0, [".aDCa.",         // lifted, hanging under the knee, toe down
+             "aEDCBa",
+             "aDCBAa",
+             ".aBAa.",
+             "..aa.."]],
+  reach: [-1, ["..aDCa..",     // swinging down toward us: the toe up, the sole showing
+               ".aEDCBa.",
+               "aDEDCCBa",
                "aVWWWWVa",
                ".aaaaaa."]],
 };
@@ -174,7 +183,7 @@ const leg = (g, { x, hip, kneeOff, knee, sole, foot, far }) => {
   const kn = KNEE[knee], [fx, ft] = FOOT[foot], kTop = hip + kneeOff, fTop = sole - ft.length + 1;
   const rows = [];   // [x, y, row]
   for (let y = hip; y < kTop; y++) rows.push([x, y, THIGH[y === hip ? 0 : 1]]);
-  for (let y = kTop + kn.length; y < fTop; y++) rows.push([x, y, SHIN[y === kTop + kn.length ? 0 : 1]]);
+  for (let y = kTop + kn.length; y < fTop; y++) rows.push([x, y, y === kTop + kn.length ? (knee === "up" ? SHADE : SHIN[0]) : SHIN[1]]);
   rows.push(...kn.map((r, j) => [x - 1, kTop + j, r]));
   rows.push(...ft.map((r, j) => [x + fx, fTop + j, r]));
   for (const [rx, ry, r] of rows) g = put(g, rx, ry, [far ? [...r].map((c) => DARK[c] || c).join("") : r]);
@@ -187,7 +196,7 @@ const PH = [
   { kneeOff: 4, knee: "n", sole: 62, foot: "mid" },     // 2 under him
   { kneeOff: 4, knee: "n", sole: 61, foot: "back" },    // 3 behind: higher on screen, smaller
   { kneeOff: 3, knee: "n", sole: 60, foot: "toe" },     // 4 push-off: the heel lifts, the knee bends
-  { kneeOff: 2, knee: "up", sole: 58, foot: "hang" },   // 5 lifted: the knee comes up toward us
+  { kneeOff: 2, knee: "up", sole: 59, foot: "hang" },   // 5 lifted: the knee comes up toward us
   { kneeOff: 1, knee: "up", sole: 58, foot: "hang" },   // 6 passing: the knee highest, the foot hanging under it
   { kneeOff: 2, knee: "up", sole: 62, foot: "reach" },  // 7 reaching: the foot swings down toward us, toe up
 ];

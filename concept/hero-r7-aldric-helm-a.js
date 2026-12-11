@@ -51,27 +51,27 @@ export const LEGEND = {
 
 const BASE = [
   "........................................................",  // 0
-  "..............................kkkkkkkk..................",  // 1
-  ".............................kQQPPPPPPkk................",  // 2
-  "..........................fIGfPPPPOOPPPPk...............",  // 3
-  "........................aafHFfaOOOOOOOPPPk..............",  // 4
-  "......................aaDDDDCCBaNNOOOOOOPPk.............",  // 5
-  ".....................aDEEEEDCCBBAaNNOOOOOPPk............",  // 6
-  "....................aDEEEDDDCCCBBAaNNOOOOOPPk...........",  // 7
-  "...................aDEEDDDDDDCCBBAAaNNOOOOONk...........",  // 8
-  "......a............aDEDDDDDDCCCBBAAaNNPOOONNk...........",  // 9
-  "......aa..........aDEDDDDDDDCCCBBAAAaNPOOONNk...........",  // 10
-  "......aEa.........aDDDDDDDDCCCBBBAAAaNPOOONk............",  // 11
-  "......aDEa........aDDDDDDDCCCBBBAAAAaNOPOONk............",  // 12
-  "......aDEa........aCDDEEDDDDCCBBAAAAaNOPONNk............",  // 13
+  "..............................kkkkkkkkk.................",  // 1
+  ".............................kPQQQQPPPPkk...............",  // 2
+  "..........................fIGfPPPOOOQQPPPk..............",  // 3
+  "........................aafHFfaOOOOOOOPQQPk.............",  // 4
+  "......................aaDDDEBCBaNNOOOOOOOPQPk...........",  // 5
+  ".....................aDEEEEEBCBBAaNNOOOOOOPPk...........",  // 6
+  "....................aDEEEDDEBCCBBAaNNOOOOOOPk...........",  // 7
+  "...................aDEEDDDDDBCCBBAAaNNOOONONk...........",  // 8
+  "......a............aDEDDDDDDBCCBBAAaNNPOOONNk...........",  // 9
+  "......aa..........aDEDDDDDDDBCCBBAAAaNPOONONk...........",  // 10
+  "......aEa.........aDDDDDDDDDBCBBBAAAaNPOOONk............",  // 11
+  "......aDEa........aDDDDDDDCDABBBAAAAaNOPONNNk...........",  // 12
+  "......aDEa........aCDDEEDDDDCCBBAAAAaNOPOONk............",  // 13
   "......aBDa........aDCBBRRRRssRCCBBAAaNOPONk.............",  // 14
-  ".......aCEa.......aDCBttSSttttRCBBAAaNOPNNk.............",  // 15
-  ".......aCEa.......aDCBtqTSeqtSRCBBAAaNPONk..............",  // 16
-  ".......aBCE.......aDCBepTSepeSRCBBAAaNONNk..............",  // 17
-  "........aCEa......aDCBSSTRSSSRUCBBAAaNNONk..............",  // 18
-  "........aCEa......aDCBSSSRSSSRUCBBAAakNNk...............",  // 19
-  ".........BCEa......aCBSSUuuRRUaBAAAa..kk................",  // 20
-  ".........aCEa.......aarSTTRUraaaaaa.....................",  // 21
+  ".......aCEa.......aDCBttSSttttRCBBAAaNOPONNk............",  // 15
+  ".......aCEa.......aDCBtqTSeqtSRCBBAAaNOONk..............",  // 16
+  ".......aBCE.......aDCBepTSepeSRCBBAAaNNONNk.............",  // 17
+  "........aCEa......aDCBSSTRSSSRUCBBAAakNONk..............",  // 18
+  "........aCEa......aDCBSSSRSSSRUCBBAAakkNONk.............",  // 19
+  ".........BCEa......aCBSSUuuRRUaBAAAa...kNNNk............",  // 20
+  ".........aCEa.......aarSTTRUraaaaaa.....kkk.............",  // 21
   ".........aCDa........acccbbbbbZZYaaaaa..................",  // 22
   "..........aCEa...aaaaaYYbbbbZZaaaDEDDCaa................",  // 23
   "..........aCEa..aEEDDaDDZYYDBaCaEEDDCCBa................",  // 24
@@ -118,12 +118,8 @@ const BASE = [
 // ---- the idle loop: a breath (everything above the hem, sword and shield with it, down a pixel), the plume's tail
 // and the cape's hem sway, a glance aside and a blink ----
 const breath = (g) => shift(g, 0, 43, 0, 1);
-// the plume's falling tail swings a pixel to the right (box given in BASE rows; dy follows a breath); the column it
-// leaves is refilled from the frame so no hole opens
-const plume = (g, dy = 0) => {
-  const moved = nudge(g, 38, 12 + dy, 44, 20 + dy, 1, 0);
-  return put(moved, 38, 12 + dy, g.slice(12 + dy, 21 + dy).map((r) => r[38]));
-};
+// the plume's tail lifts a pixel to the right (box given in BASE rows; dy follows a breath)
+const plume = (g, dy = 0) => { const moved = nudge(g, 38, 12 + dy, 44, 21 + dy, 1, 0); return put(moved, 38, 12 + dy, g.slice(12 + dy, 22 + dy).map((r) => r[38])); };
 // the cape's back edge swings a pixel out; the column it leaves is refilled from BASE so no hole opens
 const hem = (g) => {
   const moved = nudge(g, 42, 40, 48, 58, 1, 0);

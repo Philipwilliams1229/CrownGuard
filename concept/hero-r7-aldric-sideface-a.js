@@ -1,3 +1,10 @@
+// Sir Aldric, round 7, side face approach a ("a true profile done well"; art/briefs/hero-style.md "# Round 7", "The side face"):
+// concept/hero-r6-aldric-side.js with only the face rows of HEAD_L / HEAD_R redrawn (stamp rows 11-19): a brow ridge that
+// overhangs the eye, a wedge eye (lid line over iris and white), a nose with a dipped bridge and a tip 1 px past the brow,
+// a nostril, a set mouth, a firm chin, a jaw line rising back to a cheek guard whose front edge now slants forward below
+// the eye (the face 1 px shallower), the throat under the chin. 4 skin tones; LEFT lit on its front edges, RIGHT on the
+// cheek and the back with the front edges shaded. Body, helmet cap, plume, idle untouched; blinks redone for the new eyes.
+// Round 6 header follows.
 // Sir Aldric, round 6: the side views again (the owner: "His helmet needs another pass. Left and right views don't look
 // good, face too long"). Brief: art/briefs/hero-style.md "# Round 6", Step 2. Concept only, nothing in src/.
 // Started from concept/hero-r5-aldric-side.js. The head matches the front (concept/hero-r5-aldric-base.js) row for row:
@@ -19,8 +26,8 @@
 //   Cape behind the back: x 8-20 rows 23-56 (RIGHT). Ground line row 62.
 import { put, shift, nudge } from "./hero-r1-kit.js";
 
-export const NAME = "Sir Aldric, round 6 side views (left and right)";
-export const NOTE = "Profiles redone on the front's head measurements: helmet top, brow band and chin on the front's rows (face 8 rows, chin row 21). A rounded helmet in three planes (lit crown, side, shaded front), a gold brow band with a small lip, a cheek and neck guard; the head is its own stamp (HEAD_L / HEAD_R). Facing left the shield is near and the sword far; facing right the sword is near and the shield far. One sun, upper left.";
+export const NAME = "Sir Aldric, round 7 side face a (a true profile)";
+export const NOTE = "Round 7 a: the face as a true profile: an overhanging brow ridge, a wedge eye with its lid, a nose with bridge, tip and nostril, a set mouth, a firm chin and a jaw line back to a slanted cheek guard. Round 6: Profiles redone on the front's head measurements: helmet top, brow band and chin on the front's rows (face 8 rows, chin row 21). A rounded helmet in three planes (lit crown, side, shaded front), a gold brow band with a small lip, a cheek and neck guard; the head is its own stamp (HEAD_L / HEAD_R). Facing left the shield is near and the sword far; facing right the sword is near and the shield far. One sun, upper left.";
 
 export const LEGEND = {
   A: "#4a5168", B: "#707a92", C: "#9ca6bb", D: "#c8d0de", E: "#f4f7fb", a: "#20243a",
@@ -47,13 +54,13 @@ const HEAD_L = [
   "..fHHHHHGGGGGFFFFf........",  // 10
   "..rTsssSSSRRaDCCCBa.......",  // 11
   "...rTtttSSRRaDECCBa.......",  // 12
-  "..rTSpeRSSRRaDACCBa.......",  // 13
-  ".rTSSRTTSSRUaBBBBBBa......",  // 14
-  ".rRUSSSRSSRUaDDDCCCBa.....",  // 15
-  "...rTSSSSSRUaCCCCBBBa.....",  // 16
-  "...ruUSSSSRraBAAAAAAa.....",  // 17
-  "..rSTSSSrrUUaaaaaaaa......",  // 18
-  "...rrrrrUR................",  // 19
+  "..rTSpeRSSRaDACCCBa.......",  // 13
+  ".rTSSRTTSRUaBBBBBBBa......",  // 14
+  ".rRUSSSRSRUaDDDDCCCBa.....",  // 15
+  "...rTSSSSRUaCCCCCBBBa.....",  // 16
+  "...ruUSSSRraBBAAAAAAa.....",  // 17
+  "..rSTSSrrUUaaaaaaaaa......",  // 18
+  "...rrrrUR.................",  // 19
 ];
 // the head, facing right (laid at x 8, row 3)
 const HEAD_R = [
@@ -70,13 +77,13 @@ const HEAD_R = [
   "........fHHHHHGGGGGFFFFf..",  // 10
   ".......aDCCCBaTSSSSsssTr..",  // 11
   ".......aDECCBaTSSStttSr...",  // 12
-  ".......aDACCBaTSSSRepSSr..",  // 13
-  "......aBBBBBBaSTSSTTRSSSr.",  // 14
-  ".....aDDDCCCBaSSSSRSSSURr.",  // 15
-  ".....aCCCCBBBaRSSSSSSSr...",  // 16
-  ".....aBAAAAAAarSSSSSUur...",  // 17
-  "......aaaaaaaaRUrrSSSSRr..",  // 18
-  "................RUrrrrr...",  // 19
+  ".......aDACCCBaTSSRepSSr..",  // 13
+  "......aBBBBBBBaSTSTTRSSSr.",  // 14
+  ".....aDDDDCCCBaSSSRSSSURr.",  // 15
+  ".....aCCCCCBBBaRSSSSSSr...",  // 16
+  ".....aBBAAAAAAarSSSSUur...",  // 17
+  "......aaaaaaaaaRUrrSSSRr..",  // 18
+  ".................RUrrrr...",  // 19
 ];
 
 // the body facing left, no head
