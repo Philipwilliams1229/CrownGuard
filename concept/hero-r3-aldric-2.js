@@ -1,14 +1,16 @@
-// Hero style round 2 (art/briefs/hero-style.md, "# Round 2"): Sir Aldric the Steadfast, attempt O1, "the detailed RPG style".
-// The new references' way of drawing (about three heads tall, a three-quarter turn with weight in the stance, a tinted
-// near-black line round every part, 4-5 tones a material in clusters that follow the form, detail everywhere) on OUR
-// Aldric: steel plate lit from the upper left on today's ramp (#98a2b6 body, a lit top, a shaded right, a white shine),
-// gold trim, a red surcoat, cape and plume, an open-faced helm with a gold brow band, a kite shield, a longsword.
-// He stands turned a little to screen-left (toward the sun): the far (sword) shoulder narrower, the near (shield) side
-// nearer; the far foot steps forward. BASE is one hand-finished grid (62 rows of 56; written by a scratch painter that lays shaded parts and outlines them, then hand-finished: face, hilt, trims); the idle frames are made from it.
+// Hero style round 3 (art/briefs/hero-style.md, "# Round 3"): Sir Aldric, version 2 "bolder turn", from a copy of
+// concept/hero-r2-aldric-o1.js (its head, plume, blade, palette and rendering kept). The body is redrawn in a true
+// three-quarter turn toward screen-left: the far (sword) shoulder small and shaded, half behind the chest's bulge; the
+// breastplate's ridge and the surcoat's front crease off centre and curving toward the belt, the near side plane in
+// shade; the shoulders tilt against the hips (near pauldron lower, the belt riding up over the planted near leg); the
+// far leg behind, a tone darker and its foot higher; the kite shield narrower, turned with him; the cape trailing right.
+// Weak spots fixed from O1: a steel gauntlet with knuckles and a vambrace from the elbow; the neck a clean mail row and
+// gorget (no dark bracket); a straight, earnest mouth; the whole upper body breathes; longer legs under a shorter skirt.
+// BASE written by a scratch painter (parts laid back to front, each outlined where it overlaps) and hand-tuned.
 import { put, nudge } from "./hero-r1-kit.js";
 
-export const NAME = "Sir Aldric, attempt O1";
-export const NOTE = "Aldric in the detailed RPG style: turned three-quarters toward the sun, the far foot forward, the longsword raised beside him and the red kite shield on the near arm; steel, gold and red each on a 4-5 step ramp lit from the upper left like today's figure, with a tinted near-black line round every part.";
+export const NAME = "Sir Aldric, round 3, version 2 (bolder turn)";
+export const NOTE = "O1's Aldric with the whole body in a true three-quarter turn: far shoulder and leg small, shaded and behind, the chest's centre line off centre and curving, hips over the planted near leg with the shoulders tilted against them, a narrower turned shield, a real gauntlet, an earnest mouth.";
 
 export const LEGEND = {
   // steel plate (and the blade): deep, shade, body (today's #98a2b6 family), lit, shine; line
