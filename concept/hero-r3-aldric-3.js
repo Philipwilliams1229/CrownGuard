@@ -73,12 +73,12 @@ const BASE = [
   "............aCCBBAGCCCDBavvfIIfvkIHPGGGGFOONGk..........",  // 36
   "............aEDCCBHCBBCAavvfHGfvkIPPPPPOOONNGkk.........",  // 37
   "............aCBBAAGBAaaa.kQQPPPOkHHPPPHOOONGGkk.........",  // 38
-  ".............aavWvaaa....PPNPPOOOkNPPPGOONNGkKk.........",  // 39
-  "...............fIf.......PPNOOOkOkNHOOFOONGGkNKk........",  // 40
-  "...............fGf.......OONOOOkNNNHOOOONNFkKKNk........",  // 41
+  ".............aavWvaaa...kPPNPPOOOkNPPPGOONNGkKk.........",  // 39
+  "...............fIf......kPPNOOOkOkNHOOFOONGGkNKk........",  // 40
+  "...............fGf......kOONOOOkNNNHOOOONNFkKKNk........",  // 41
   "................f.....kkIIIIHHHkHHkGGOOONFFkKKNKk.......",  // 42
   "......................kkkkkkkkkkkkkkGGONFFkKKKKNk.......",  // 43
-  "......................kNaCCCBaKKKaCCkGOFFkKKKKKNk.......",  // 44
+  "......................kKaCCCBaKKKaCCkGOFFkKKKKKNk.......",  // 44
   "......................kaCBaaaKKKKaCCkFFFkKNKKKKKk.......",  // 45
   "......................kaffBBaKKKKaBaakFFkKNKKKKKNk......",  // 46
   "......................ffIHffKKKKKafffGkkKKKNKKKKNk......",  // 47
