@@ -148,7 +148,7 @@ function Board({ ui, s, board }) {
   if (board?.vw) {
     const k = board.w / 840;                                   // css px a board unit
     const top = Math.max(0, board.y) + EDGE * s;
-    const bot = Math.min(board.vh ?? board.h, board.y + board.h) - EDGE * s;
+    const bot = (board.ch || board.y + (board.vh ?? board.h)) - EDGE * s;   // the SCREEN's foot (the tray's container), level with the wave button
     const right = board.x + board.vw - EDGE * s;               // css px from the layer's left
     // the gate's band, css px
     const gy = gate ? board.y + gate.y * (board.h / 560) : null;
@@ -159,22 +159,15 @@ function Board({ ui, s, board }) {
     const both = (t) => need(nh, t) + SPLIT + need(nc, t);
     const fitT = (room, f) => { for (let t = 48; t >= 34; t--) if (f(t) <= room) return t; return 0; };
     const len = ([a, b]) => (b - a) / s;
-    // 1) everything in the taller stretch; 2) heroes in one, crews in the other; 3) over the gate, at the smallest size
-    const tall = segs.reduce((m, x) => (len(x) > len(m) ? x : m), segs[0]);
-    let plan = null, t = fitT(len(tall), both);
-    if (t) plan = { runs: [[tall, "all"]] };
-    else if (segs.length === 2) {
-      const [up, dn] = segs;
-      const a = Math.min(fitT(len(up), (q) => need(nh, q)), fitT(len(dn), (q) => need(nc, q)));
-      const b = Math.min(fitT(len(dn), (q) => need(nh, q)), fitT(len(up), (q) => need(nc, q)));
-      if (a || b) { t = Math.max(a, b); plan = a >= b ? { runs: [[up, "heroes"], [dn, "crews"]] } : { runs: [[dn, "heroes"], [up, "crews"]] }; }
-    }
-    if (!plan) { t = 34; plan = { runs: [[[top, bot], "all"]], overGate: true }; }
-    // where each hero tile's top lands (css), to open his fan downward when the board below has room, else upward
-    const [hSeg, hWhat] = plan.runs.find((r) => r[1] !== "crews");
-    const hFoot = hWhat === "all" && gy != null && hSeg[0] >= gy;
-    const runH = (hWhat === "all" ? both(t) : need(nh, t)) + 5;
-    const runTop = hFoot ? hSeg[1] - runH * s : hSeg[0];
+    // PINNED TO THE FOOT (owner, 2026-12-11: "pinned to the bottom of the screen, like the other menu"): the whole column
+    // stands on the board's bottom edge. Its size fits the stretch below the gate if it can (48 down to 34); else the
+    // stretch from the bottom to the board's top at the size that fits, and it runs past the gate.
+    const below = segs[segs.length - 1];
+    let t = fitT(len(below), both), overGate = false;
+    if (!t) { t = fitT(len([top, bot]), both) || 34; overGate = gy != null; }
+    const plan = { runs: [[[top, bot], "all"]], overGate };
+    const runH = both(t) + 5;
+    const runTop = bot - runH * s;
     const heroTiles = heroes.map((hh, i) => {
       const tileTop = runTop + (2 + i * (t + GAP)) * s;
       const lower = bot - tileTop < FANH * s;
@@ -195,7 +188,7 @@ function Board({ ui, s, board }) {
         : what === "heroes" ? heroTiles : crewTiles;
       const n = what === "all" ? null : what;
       // heroes hang from the top of their stretch, crews stand on its foot (a run below the gate stands on the foot)
-      const atFoot = what === "crews" || (what === "all" && gy != null && a >= gy);
+      const atFoot = true;
       return (
         <div key={key} style={{ position: "absolute", right: `calc(100% - ${right}px)`, ...(atFoot ? { bottom: `calc(100% - ${b}px)` } : { top: a }),
           transform: `scale(${s})`, transformOrigin: atFoot ? "bottom right" : "top right" }}>
