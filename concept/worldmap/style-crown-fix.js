@@ -140,7 +140,7 @@ const FIELDS = [   // patch-unit quads, kinds stubble | plough | green | pasture
   { k: "plough", p: [[106, 160], [132, 158], [134, 175], [106, 175]], rows: 0 },
 ];
 
-const MAT = { BANK: 18, GRASS: 1, MOOR: 2, STUB: 3, PLOU: 4, GREEN: 5, ROCK: 6, BAS: 7, SCREE: 8, SNOW: 9, ROAD: 10, PAVE: 11, SHING: 12, QUAY: 13, EARTH: 14, PAST: 15, LANE: 16, BRACK: 17 };
+const MAT = { TRAMP: 19, BANK: 18, GRASS: 1, MOOR: 2, STUB: 3, PLOU: 4, GREEN: 5, ROCK: 6, BAS: 7, SCREE: 8, SNOW: 9, ROAD: 10, PAVE: 11, SHING: 12, QUAY: 13, EARTH: 14, PAST: 15, LANE: 16, BRACK: 17 };
 const RAMP = {
   [MAT.GRASS]: ["#3a3e24", "#50562c", "#666c36", "#7e8042", "#96944f"],
   [MAT.BRACK]: ["#4a2a1c", "#6a3c22", "#8a522a", "#a66a34", "#bc8644"],
@@ -158,6 +158,7 @@ const RAMP = {
   [MAT.PAVE]: ["#4e4844", "#68605a", "#827870", "#9c9184", "#b0a594"],
   [MAT.SHING]: ["#5a564e", "#767064", "#928a7a", "#aca390", "#c2baa4"],
   [MAT.QUAY]: ["#44434a", "#605e62", "#7e7a78", "#9c9690", "#b6aea4"],
+  [MAT.TRAMP]: ["#4a4230", "#5e553c", "#746a4a", "#8a7f58", "#9e9264"],
   [MAT.BANK]: ["#2e3220", "#3a3e24", "#444a28", "#50562c", "#5c6232"],
   [MAT.EARTH]: ["#33241a", "#4a3424", "#62462e", "#7a5a3a", "#906e48"],
 };
@@ -471,11 +472,10 @@ function build(sunId) {
           if (add > 1) { ridge = back * cut; h += add; rc = 10; }
           else if (u < 214 && v > vf + 0.2 && v < vf + 1.6 + hash(Math.round(u * 1.5), 4) * 1.2) rc = 12;
         } else {
-          // a gap: the rock stands back at 122 and spills a scree fan down to the foot
-          const hg = 0.5 * 54, vb = 121.5 + (hash(Math.round(u), 9) - 0.5);
-          const add = back * (v < vb ? hg : Math.max(0, hg * (1 - (v - vb) / 7)));
-          if (add > 1) { ridge = back; h += add; rc = v < vb - 1 ? 10 : 11; }
-          else if (u < 214 && v > vb + 7 && v < vb + 8.4 + hash(Math.round(u * 1.5), 4) * 1.2) rc = 12;
+          // a gap: a scree chute climbing from the foot to the cap, no face of its own
+          const vEnd = 129 + (hash(Math.round(u), 9) - 0.5), add = back * 56 * clamp((vEnd - v) / 11);
+          if (add > 1) { ridge = back; h += add; rc = 11; }
+          else if (u < 214 && v > vEnd && v < vEnd + 1.4 + hash(Math.round(u * 1.5), 4) * 1.2) rc = 12;
         }
       }
     }
@@ -524,11 +524,21 @@ function build(sunId) {
   // roads and lanes (paved road edged with a darker kerb; earth lanes)
   const paintRoad = (P, half, mm) => {
     for (let wy = Math.max(WY0, Math.floor(P.bb[1] * S)); wy < Math.min(WY1, P.bb[3] * S); wy++) for (let x = Math.max(0, Math.floor(P.bb[0] * S)); x < Math.min(W, P.bb[2] * S); x++) {
-      const u = x / S, v = wy / S; const [d] = nearest(P, u, v); if (d > half + 0.4) continue;
+      const u = x / S, v = wy / S; const [d] = nearest(P, u, v); if (d > half + 0.25) continue;
       const i = I(x, wy); if (wat[i]) continue;
-      mat[i] = mm; tone[i] = d > half - 0.3 ? -1 : (hash((x >> 1) + ((wy >> 2) & 1), wy >> 1) - 0.5) * 0.3;
+      if (mat[i] === mm && tone[i] > -1 && d > half) continue;              // never edge over a road already laid
+      // the edge: a 1-px lit line on the north-west side, a 1-px shaded line on the south-east
+      let tn = (hash((x >> 1) + ((wy >> 2) & 1), wy >> 1) - 0.5) * 0.16;
+      if (d > half) tn = nearest(P, u - 0.3, v - 0.3)[0] < d ? -1 : -2;
+      mat[i] = mm; tone[i] = tn;
     }
   };
+  // each stop: a trampled clearing round the road, one tone of worn ground with a broken edge (never a disc or ring)
+  for (const [su, sv] of Object.values(STOPS)) for (let wy = Math.round((sv - 7) * S); wy < (sv + 7) * S; wy++) for (let x = Math.max(0, Math.round((su - 7) * S)); x < Math.min(W, (su + 7) * S); x++) {
+    const u = x / S, v = wy / S, i = I(x, wy); if (wy < WY0 || wy >= WY1 || wat[i]) continue;
+    const r = Math.hypot((u - su) / 5.6, (v - sv) / 4.4) + (fbm(u / 1.6, v / 1.6 + 40, 2) - 0.5) * 0.7;
+    if (r < 1 && mat[i] !== MAT.PAVE && mat[i] !== MAT.QUAY) { mat[i] = MAT.TRAMP; tone[i] = r < 0.6 ? 0.55 : 0.4; }
+  }
   for (const P of ROAD) paintRoad(P, 1.5, MAT.ROAD);
   for (const P of LANES) paintRoad(P, 0.75, P === LANES[1] || P === LANES[2] ? MAT.ROAD : MAT.LANE);
   // quays: the island and Blackcliff's head get stone embankments
@@ -536,10 +546,10 @@ function build(sunId) {
     const i = I(x, wy); if (wat[i]) continue;
     const u = x / S, v = wy / S;
     const xw = xAtY(WARM.pts, v), xe = xAtY(EARM.pts, v);
-    const isl = v > 84 && v < 160 && xw !== null && xe !== null && u > xw && u < xe && Math.hypot((u - CITY.u) / (CITY.rx + 12), (v - CITY.v) / (CITY.ry + 10)) < 1;   // the city side only
+    const isl = v > 84 && v < 160 && xw !== null && xe !== null && u > xw && u < xe;   // the island's banks are the city's quays; the outer banks stay grass
     const head = u > 176 && u < 186 && v > 60 && v < 70;
     let near = 99; for (let k = 1; k <= 5 && near > k; k++) for (const [dx, dy] of [[k, 0], [-k, 0], [0, k], [0, -k]]) { const xx = x + dx, yy = wy + dy; if (xx >= 0 && xx < W && wat[I(xx, yy)] === 1) near = Math.min(near, k); }
-    if ((isl || head) && near <= 5 && !(mat[i] === MAT.SHING)) { mat[i] = MAT.QUAY; Hf[i] = Math.max(Hf[i], 6); }
+    if ((isl || head) && near <= 3 && !(mat[i] === MAT.SHING)) { mat[i] = MAT.QUAY; Hf[i] = Math.max(Hf[i], 6); }
     else if (near <= 2 && v < 190 && (mat[i] === MAT.GRASS || mat[i] === MAT.MOOR || mat[i] === MAT.BRACK || mat[i] === MAT.PAST)) { mat[i] = MAT.BANK; }
   }
 
@@ -655,7 +665,7 @@ function build(sunId) {
     add(wallPiece(5, 7, Math.cos(a), Math.sin(a)), u - 0.6, v, { wall: 1 });
   }
   add(house(26, 8, 10, ROOF_SLATE, WALL_STONE, { rise: 4, door: false }), ROCK.u + 1, ROCK.v - 3.5, { big: 1 });   // the great hall behind
-  add(keep(), ROCK.u - 2.5, ROCK.v + 2.8, { keep: 1 });
+  { const kp = keep(); kp.chim = kp.top ? [kp.top[0] - 6, kp.top[1] + 6] : [kp.w >> 1, 6]; kp.smoke = 1; add(kp, ROCK.u - 2.5, ROCK.v + 2.8, { keep: 1 }); }
   add(tower(5, 46, ROOF_SLATE, { cone: 13, win: true }), ROCK.u - 0.5, ROCK.v + 1.2, { spire: 1 });              // the donjon above it all
   for (const [du, dv] of [[-7, -3], [3.5, -3], [-7, 3.2], [3.5, 3.2]]) add(tower(3, 34, ROOF_SLATE, { cone: 9, win: true }), ROCK.u - 2.5 + du + 1.8, ROCK.v + dv + 0.2, { ctower: 1 });
   // suburbs at the bridge feet, Blackcliff, Undercliff, the farms
@@ -699,7 +709,7 @@ function build(sunId) {
     if (!landAt(uu, vv) || waterNear(uu, vv, 1.4) || stopClear(uu, vv, 7) || roadNear(uu, vv, 1.8) || HAt(uu * S, vv * S) > 20 || rnd() < 0.1) continue;
     cottage(uu, vv, rnd() < 0.6 ? ROOF_SLATE : ROOF_TILE, rnd() < 0.7 ? WALL_LIME : WALL_TIMBER, rnd() < 0.45);
   } } }
-  add(house(16, 6, 7, ROOF_SLATE, WALL_STONE, { ol: 0.5, door: false }), 172, 61, { hamlet: 1 });      // the salt store
+  { const ss = house(24, 8, 8, ROOF_SLATE, WALL_STONE, { ol: 0.5, door: false, chimney: true, rise: 4 }); ss.smoke = 1; add(ss, 172, 61, { hamlet: 1 }); }      // the salt store (its pans smoke)
   { const lt = tower(3, 18, ROOF_SLATE, { flat: true, win: true }); add(lt, 186.5, 57.4, { harbour: 1 }); }
   { // the pier: a stone mole out from the head, its face to the water
     const L = 38, pier = new Sp(L + 2, 10, 1, 8);
@@ -801,7 +811,7 @@ function build(sunId) {
             if (fm === MAT.BAS) t += 0.12 + (((x + ((sy >> 3) & 1)) % 3) === 0 ? -0.16 : 0.04);   // basalt columns
           } else if (rcl[i] && !wk && (rcl[i] !== 10 || isFace)) {
             // the Rimewall's planes: flat stepped tones, no dither, no speckle
-            const k = rcl[i], west = SUNS_WEST(), shade = k >= 5 ? sh[i] : 0;   // the planes take their tone from their facing
+            const k = rcl[i], west = SUNS_WEST(), shade = k >= 5 && k !== 10 ? sh[i] : 0;   // the planes take their tone from their facing
             let idx, RR = RAMP[MAT.ROCK];
             if (k === 1 || k === 2) idx = (k === 1) === west ? 3 : 1;
             else if (k === 7) idx = 3; else if (k === 8) idx = 1;
@@ -810,8 +820,7 @@ function build(sunId) {
             else if (k === 12) { RR = RAMP[MAT.SCREE]; idx = 3; }
             else if (k === 10) {          // a buttress face: lit cap, mid face, dark east return, one joint
               const u = x / S; let e = 99, w0 = 0; for (const b of BUTT) if (u >= b[0] - 0.3 && u <= b[1] + 0.3) { e = (b[1] - u) * S; w0 = (u - b[0]) * S; }
-              idx = sy - top < 3 ? 3 : (e > 90 || e < Math.min(6, (e + w0) / 3)) ? 1 : 2;   // gaps stand back in shade
-              if (idx === 2 && ((w0 | 0) % 13 === 7) && sy - top > 4) idx = 1;
+              idx = sy - top < 3 ? 3 : e < Math.min(6, (e + w0) / 3) ? 1 : 2;
             }
             else if (k === 6) idx = 2; else { RR = FOOT; idx = h < 26 ? 1 : 2; }
             const lit = idx >= 3;
@@ -835,16 +844,16 @@ function build(sunId) {
             else if (range && h > snowLine - 18 && Math.hypot(gx, gy) < 0.6) mm = MAT.SNOW;
             R = RAMP[mm];
             t = (mm === MAT.SNOW || mm === MAT.ROCK || mm === MAT.SCREE) ? 0.1 + 1.0 * b + (h > 40 ? (fbm(x / 6, wy / 4, 2) - 0.5) * 0.3 : 0) : 0.2 + 0.58 * b;
-            if (mm === MAT.GRASS || mm === MAT.MOOR || mm === MAT.BRACK) t += (tone[i] - 0.5) * 0.3 + (fbm(x / 9, wy / 9, 3) - 0.5) * 0.45;
-            else if (mm === MAT.ROAD || mm === MAT.LANE) t = tone[i] === -1 ? 0.28 + 0.3 * b : 0.36 + 0.42 * b + tone[i];
+            if (mm === MAT.GRASS || mm === MAT.MOOR || mm === MAT.BRACK) t += (tone[i] - 0.5) * 0.1 + (fbm(x / 16, wy / 16, 2) - 0.5) * 0.32;
+            else if (mm === MAT.ROAD || mm === MAT.LANE) t = tone[i] === -1 ? 0.12 + 0.2 * b : tone[i] === -2 ? 0.78 + 0.25 * b : 0.4 + 0.36 * b + tone[i];
+            else if (mm === MAT.TRAMP) t = 0.42 + 0.3 * b + (tone[i] - 0.5) * 0.25;
             else if (mm === MAT.STUB || mm === MAT.PLOU || mm === MAT.GREEN || mm === MAT.PAST) t += (tone[i] - 0.5) * 1.1;
             else if (mm === MAT.PAVE) t += ((x % 6 === 0 || wy % 4 === 0) ? -0.1 : 0) + (hash(x >> 2, wy >> 1) - 0.5) * 0.12;
             else t += (hash(x, wy) - 0.5) * 0.06;
             if (shade) t -= 0.32 * shade;
             // russet leaf-fall dabs and pale grass tussocks on the turf
-            if ((mm === MAT.GRASS || mm === MAT.PAST) && hash(x * 3, wy * 5) > 0.993) R = RAMP[MAT.BRACK];
           }
-          c = grade(pick(R, t, x, sy, (R === RAMP[MAT.SNOW] || R === RAMP[MAT.ROCK] || R === RAMP[MAT.SCREE]) ? (h > 40 ? 0.12 : 0.3) : 0.55), t);
+          c = grade(pick(R, t, x, sy, (R === RAMP[MAT.SNOW] || R === RAMP[MAT.ROCK] || R === RAMP[MAT.SCREE]) ? 0.1 : 0.22), t);
           if (shade && SUN.warm) c = mix(c, [40, 30, 78], 0.18 * SUN.cool);
         }
         const o = (sy * W + x) * 4; pix[o] = c[0]; pix[o + 1] = c[1]; pix[o + 2] = c[2]; pix[o + 3] = 255; depth[sy * W + x] = wy;
@@ -879,7 +888,7 @@ function build(sunId) {
       const o = (py * W + px) * 4; pix[o] = sp.c[i * 3]; pix[o + 1] = sp.c[i * 3 + 1]; pix[o + 2] = sp.c[i * 3 + 2];
     }
     if (sp.win && !skipWin) for (const [wx, wy] of sp.win) WINDOWS.push([x0 + wx, y0 + wy]);
-    if (sp.chim) CHIMNEYS.push([x0 + sp.chim[0], y0 + sp.chim[1]]);
+    if (sp.chim) CHIMNEYS.push([x0 + sp.chim[0], y0 + sp.chim[1], sp.smoke ? 1 : 0]);
     return [x0, y0];
   };
   for (const o of objs) o.sy = o.Y - HAt(o.X, o.Y) * KZ;
@@ -941,19 +950,26 @@ function animate(d, B, f) {
       } else if (((x + y * 3 + f * 2) % 37) === 0 && hash(x >> 3, y >> 2) > 0.6) put(d, x, y, [170, 206, 206], 0.6);
     }
   }
-  // a cloud shadow drifting east (in the game it runs on its own clock)
-  const ccx = 120 + f * 9, ccy = 330;
-  for (let y = ccy - 70; y < ccy + 70; y++) for (let x = ccx - 150; x < ccx + 150; x++) {
+  // a cloud shadow drifting east: it thickens in and thins out over the loop, so the loop never jumps
+  const cfade = Math.sin(Math.PI * ph) ** 2, ccx = 300 + f * 9, ccy = 330;
+  if (cfade > 0.05) for (let y = ccy - 70; y < ccy + 70; y++) for (let x = ccx - 150; x < ccx + 150; x++) {
     if (x < 0 || y < 0 || x >= W || y >= H) continue;
     const r = ((x - ccx) / 150) ** 2 + ((y - ccy) / 70) ** 2 + (fbm(x / 30, y / 20, 2) - 0.5) * 0.7;
-    if (r < 1 && bay(x, y) < 0.55 * (1 - r) + 0.2) { const o = (y * W + x) * 4; d[o] *= 0.84; d[o + 1] *= 0.85; d[o + 2] *= 0.9; }
+    if (r < 1 && bay(x, y) < (0.55 * (1 - r) + 0.2) * cfade) { const o = (y * W + x) * 4; d[o] *= 0.84; d[o + 1] *= 0.85; d[o + 2] *= 0.9; }
   }
-  // chimney smoke: puffs rising and leaning east, loop-seamless
+  // chimney smoke: about one house in six, plus the citadel and the port. Puffs 3x3, 4x4, 5x4 in two solid
+  // tones, all drifting east as they rise; never fainter than 70%
+  const SM_L = SUN.warm ? [232, 206, 186] : [214, 212, 206], SM_D = SUN.warm ? [176, 150, 146] : [160, 158, 158];
   for (let c = 0; c < B.chim.length; c++) {
-    const [cx, cy] = B.chim[c];
-    for (let k = 0; k < 4; k++) {
-      const a = (ph + k / 4 + hash(c, 1) * 0.25) % 1, x = cx + a * 10 + Math.sin(a * 6 + c) * 1.2, y = cy - 2 - a * 18, r = 1 + a * 2;
-      for (let yy = -3; yy <= 3; yy++) for (let xx = -3; xx <= 3; xx++) { const q = xx * xx + yy * yy; if (q <= r * r) put(d, x + xx, y + yy, q < r * r * 0.4 && yy < 0 ? (SUN.warm ? [236, 212, 190] : [228, 226, 220]) : (SUN.warm ? [196, 170, 160] : [178, 176, 174]), 0.75 * (1 - a * 0.85)); }
+    const [cx, cy, force] = B.chim[c];
+    if (!force && hash(c, 3) > 0.17) continue;
+    for (let k = 0; k < 3; k++) {
+      const a = (ph + k / 3 + hash(c, 1) / 3) % 1, pw = a < 0.33 ? 3 : a < 0.66 ? 4 : 5, phh = a < 0.33 ? 3 : 4;
+      const x0 = Math.round(cx + a * 10 - pw / 2), y0 = Math.round(cy - 3 - a * 15);
+      for (let yy = 0; yy < phh; yy++) for (let xx = 0; xx < pw; xx++) {
+        if ((xx === 0 || xx === pw - 1) && (yy === 0 || yy === phh - 1) && pw > 3) continue;   // round the corners
+        put(d, x0 + xx, y0 + yy, xx + yy < (pw + phh) / 2 ? SM_L : SM_D, 0.82);
+      }
     }
   }
   // the beacon's fire and its glow
@@ -973,15 +989,19 @@ function animate(d, B, f) {
       put(d, bx + x, by - 7 + y + wave, (y === 1 && x > 1 && x < L) ? BANNER_GOLD : BANNER_BLUE, 1);
     }
   }
-  // lit windows at a low sun (and a few flickering)
+  // lit windows at a low sun: 2x2 bright yellow, one orange pixel beside or below, no soft glow
   if (SUN.lamps) for (let k = 0; k < B.windows.length; k++) {
     const [x, y] = B.windows[k];
-    if (hash(k, 9) > 0.3 + 0.4 * (1 - SUN.lamps)) { const fl = hash(k, f) > 0.9 ? 0.55 : 1; put(d, x, y, WIN_LIT, fl); put(d, x, y - 1, WIN_HOT, 0.85 * fl); put(d, x + 1, y, [255, 170, 80], 0.35 * fl); put(d, x, y + 1, [255, 160, 70], 0.3 * fl); }
+    if (hash(k, 9) > 0.25 + 0.4 * (1 - SUN.lamps)) {
+      const dim = hash(k, f >> 2) > 0.93, c = dim ? [240, 176, 80] : [255, 216, 112];
+      put(d, x, y, c); put(d, x + 1, y, c); put(d, x, y + 1, c); put(d, x + 1, y + 1, c);
+      if (k & 1) put(d, x + 2, y + 1, [232, 132, 56]); else put(d, x + 1, y + 2, [232, 132, 56]);
+    }
   }
-  // a cog sails up the firth (its own clock in the game), the moored ones bob
+  // a cog rides at anchor in the firth roads: she swings on her cable and lifts on the swell (no jump at the loop's end)
   {
-    const sp = B.ship, sx = 868 - f * 1.5, sy = 236 + Math.round(Math.sin(ph * 6.283 * 2) * 0.6);
-    for (let k = 0; k < 6; k++) put(d, sx + 14 + k * 2, sy - 1 + (k & 1), [220, 234, 232], 0.5 - k * 0.07);
+    const sp = B.ship, sw = Math.sin(ph * 6.283), sx = Math.round(858 + sw * 2), sy = 236 + Math.round(Math.sin(ph * 6.283 * 2) * 0.6);
+    for (let k = 0; k < 5; k++) { const a = (ph + k / 5) % 1; put(d, sx - 16 - a * 10, sy - 1 + (k & 1), [220, 234, 232], 0.75 * (1 - a)); }
     for (let y = 0; y < sp.h; y++) for (let x = 0; x < sp.w; x++) { const i = y * sp.w + x; if (sp.a[i]) put(d, sx - sp.ax + x, sy - sp.ay + y, [sp.c[i * 3], sp.c[i * 3 + 1], sp.c[i * 3 + 2]], 1); }
   }
   // crows wheeling over the moor, gulls over the firth
@@ -1006,6 +1026,7 @@ export async function paint(cv, { frame = 0, sun = "noon" } = {}) {
 }
 
 export const note =
+  "FIX PASS (art/briefs/worldmap-patch-fixes.md): the Rimewall as ridge spines in flat planes, Undercliff's buttresses, a wide slow west arm and a narrow kinked east arm, edge-lined road legs, trampled stops, cottages at the brief's scale, two-tone smoke, a cog at anchor. " +
   "The Crownlands in late autumn: a real piece of layout L (map units 668-908 x 550-710). Kingshold on its river " +
   "island where the Aldwater splits, the citadel on its rock, the town wall, three stone bridges; the Aldwater out of " +
   "the Kingsgate Gorge under the Rimewall's snowy feet; the Hoarfirth's head with Blackcliff under its black cliffs; " +
