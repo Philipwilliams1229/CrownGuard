@@ -1397,6 +1397,15 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   later): the audit and plan are `art/briefs/two-heroes.md` (engine mostly ready: heroes are bands; the work is the
   ~25 "the hero" call sites, saves, aims, and the tray's foot on a phone). Nothing built; the owner's answers (2026-12-11): harder levels, player picks all, XP and valor each as if alone, no
   duplicates, buffs don't stack, ANY number of heroes (the tray must scale).
+  **The hero tray concept round** (2026-12-11, owner: "design a new hero tray ... we need an upgrade on that anyways"; the
+  foot takes too much space; options for placement; the whole foot; with every hero count RAISED and its abilities OPEN):
+  brief `art/briefs/hero-tray.md`; options `concept/herotray-{a,b,c}.jsx` (A slim foot, Opus; B a rail on the board's bottom
+  edge, Opus; C medallions along the board's top edge that widen when picked, Fable) and `-fix.jsx` copies with Fable's fix
+  (one gold count tab for ready abilities, gold only means ready, picked = the War Room's PICKED). Lab
+  `herotray-lab.html?opt=&n=&state=idle|fight|dead|aim|menu&masons=` (a dev-only `window.__cgFoot` seam in
+  CrownguardGame.jsx, `FOOT_LAB`, swaps the foot), shots `node scripts/herotray-render.mjs opt=<a|a-fix|...|today>`. Private
+  Artifact "Crownguard Hero Tray Concepts" (slug 211e8c07-ea78-4180-80a0-04ea9116bb7a). The ENGINE for several heroes is
+  built on branch `claude/multi-hero-engine` (see the brief's Status), waiting on the tray pick. Awaiting the pick.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
