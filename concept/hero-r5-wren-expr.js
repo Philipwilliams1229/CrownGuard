@@ -366,8 +366,8 @@ const EXPR = {
   // happy: a quick, crooked grin with teeth, the far corner higher, eyes squeezed up into smiling arcs, cheeks lit
   happy: [
     "rsvvurw~",
-    "sr@s@r@s",
-    "s@ss@@ss",
+    "srq@qr@@",
+    "ss@s@rqs",
     "r^^srqr^",
     "qr^~~~~~",
     "qrr~==~q",
@@ -440,7 +440,7 @@ const EXPR = {
   ],
 };
 EXPR.happyBlink = EXPR.happy;   // her grin's eyes are already arcs: the beat is the grin widening
-EXPR.happy2 = ["rsvvurw~", "sr@s@r@s", "s@ss@@ss", "r^^srqr^", "q~~~~~~~", "qr~===~q", "pqr~~~q."];
+EXPR.happy2 = ["rsvvurw~", "srq@qr@@", "ss@s@rqs", "r^^srqr^", "q~~~~~~~", "qr~===~q", "pqr~~~q."];
 EXPR.surprised2 = ["rsvvur~~", "sr@@@rrr", "ss=@=r=@", "rs===q==", "qr^rrrrq", "qrrr~@~q", "pqrr~~q."];
 EXPR.surpriseBlink = ["rsvvur~~", "srqqqrrr", "ss@@@r@@", "rsqqqqqq", "qr^rr~~q", "qrrr~@~q", "pqrr~~q."];
 EXPR.hurt2 = ["rsvvu@rr", "srq@@rq@", "s@@qqr@@", "rs^srqqr", "q~~~~~~q", "q~~===~q", "pq~r~~q."];
