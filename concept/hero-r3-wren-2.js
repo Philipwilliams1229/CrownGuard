@@ -90,7 +90,7 @@ function draw(br = 0, sw = 0) {
 
   // ---- the cloak behind her back (our left), swung out by the turn; folds placed by hand ----
   for (let y = 24; y <= 47; y++) {
-    const t = (y - 24) / 23, L = Math.round(12 - t * 6) + (y >= 43 ? sw : 0), R = 31 + (y > 30 ? 1 : 0);
+    const t = (y - 24) / 23, L = Math.round(12 - t * 6) + (y >= 43 ? sw : 0), R = y <= 30 ? 31 : y <= 38 ? 32 : y <= 41 ? 31 : 29;   // past the far arm a sliver, tucked behind the skirt below
     let s = "";
     for (let x = L; x <= R; x++) {
       const i = x - L;
