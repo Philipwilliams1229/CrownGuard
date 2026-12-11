@@ -66,16 +66,15 @@ function HeroTile({ h, i, wide, H }) {
       </span>
       {h.picked && <span aria-hidden style={{ position: "absolute", left: "50%", top: -8, marginLeft: -6, width: 0, height: 0, borderLeft: "6px solid transparent", borderRight: "6px solid transparent", borderBottom: "6px solid #e8e0c8", zIndex: 4 }} />}
       {/* the corner marks of a small tile: level top left, ability lamps top right, the move flag while aiming */}
-      {!wide && <span style={{ position: "absolute", left: 3, top: 2, ...num(13), color: "var(--cream)" }}>{h.level}</span>}
+      <span style={{ position: "absolute", left: wide ? 5 : 3, top: wide ? 4 : 2, zIndex: 3, ...num(13), color: "var(--cream)" }}>{h.level}</span>
       {!wide && <Tab abilities={h.abilities} dead={h.dead} />}
       {h.aiming && <span style={{ position: "absolute", left: 2, bottom: wide ? 3 : 12, width: 16, height: 14, boxSizing: "border-box", border: "1px solid var(--ink)", background: "var(--cream)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", color: "var(--wood-deep)", zIndex: 3 }}><FlagIcon size={13} /></span>}
       {wide && (
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3, overflow: "hidden" }}>
           <span style={{ fontSize: 10, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, textAlign: "left" }}>{h.short}</span>
           <span className="cg-bar" style={{ height: 6 }}><i style={{ width: `${Math.round(100 * hpf)}%`, background: hpCol(hpf) }} /></span>
-          <span style={{ display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}>
-            <span style={{ ...num(11), color: "var(--cream)" }}>Lv{h.level}</span>
-            <span className="cg-bar" style={{ height: 3, flex: 1, minWidth: 10, border: "none" }}><i style={{ width: `${Math.round(100 * Math.min(1, h.xp / h.next))}%`, background: "var(--blue)", boxShadow: "none" }} /></span>
+          <span style={{ display: "flex", alignItems: "center", gap: 3, whiteSpace: "nowrap" }}>
+            <span className="cg-bar" style={{ height: 3, flex: 1, minWidth: 0, border: "none" }}><i style={{ width: `${Math.round(100 * Math.min(1, h.xp / h.next))}%`, background: "var(--blue)", boxShadow: "none" }} /></span>
             <Tab abilities={h.abilities} dead={h.dead} inline />
           </span>
         </span>

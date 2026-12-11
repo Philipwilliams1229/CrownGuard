@@ -94,11 +94,11 @@ function Card({ hero, i, preHorn }) {
     <span style={{ position: "relative", display: "flex", alignItems: "center", flexShrink: 0 }}>
       <span style={{ position: "relative", zIndex: 2, display: "flex" }}><Medal hero={hero} ring onTap={() => set({ state: "idle" })} /></span>
       <Ribbon on>
-        <span style={{ width: 74, display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
+        <span style={{ width: 74, display: "flex", flexDirection: "column", gap: 2, minWidth: 0, paddingBottom: 4 }}>
           {hero.aiming
             ? <span className="cg-display" style={{ fontSize: 9, color: "var(--cream)", textShadow: "1px 1px 0 var(--ink)", display: "flex", alignItems: "center", gap: 3, whiteSpace: "nowrap" }}><FlagIcon size={10} />Tap the road</span>
             : <span className="cg-display" style={{ fontSize: 10, textShadow: "1px 1px 0 var(--ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{hero.short}</span>}
-          <span className="cg-bar" style={{ height: 8 }}><i style={{ width: `${Math.round(100 * f)}%`, background: hpCol(f) }} /></span>
+          <span className="cg-bar" style={{ height: 7 }}><i style={{ width: `${Math.round(100 * f)}%`, background: hpCol(f) }} /></span>
           <span className="cg-num" style={{ fontSize: 9, lineHeight: 1, color: "var(--muted)", textShadow: "1px 1px 0 var(--ink)", whiteSpace: "nowrap" }}>{hero.hp}<span style={{ opacity: 0.7 }}>/{hero.maxHp}</span></span>
         </span>
         {hero.abilities.map((a) => <Coin key={a.id} a={a} onFire={() => set({ state: "idle" })} />)}
