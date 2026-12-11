@@ -52,17 +52,17 @@ export const LEGEND = {
 
 const BASE = [
   "........................................................",  // 0
-  "...........................kkkkkkkkkk...................",  // 1
-  "..........................kQQQQQPPOOOkk.................",  // 2
-  "..........................kOPPQPPOOPONk.................",  // 3
-  ".........................aakOOOOONNNOONkk...............",  // 4
-  "......................aaDEEDDfIfkONPOONk................",  // 5
-  ".....................aDEEEDDCfGfBa.kONONk...............",  // 6
-  "....................aaaaaaaaaaaaaaakONNNk...............",  // 7
-  "...................aDEEEEEDDDDCCCBBakkkk................",  // 8
-  "......a............aDEaaaaDCaaaaCBAa....................",  // 9
-  "......aa...........aDDDDDCEBCCCCBBAa....................",  // 10
-  "......aEa..........aDCaCaCEBCaCaBBAa....................",  // 11
+  ".........................kkkkkkkkkk.....................",  // 1
+  "........................kQQQQQPPOOOkk...................",  // 2
+  "........................kOPPQPPOOPONk...................",  // 3
+  "......................aaakOOOOONNNOONkk.................",  // 4
+  ".....................aDEEDfIfCCBBkONPONk................",  // 5
+  "....................aDEEEDfGfCCBBAakONOk................",  // 6
+  "....................aDDaaaaaaaaaBAakNNNk................",  // 7
+  "....................aDaEEEDDDCCBaAa.kkk.................",  // 8
+  "......a.............aaDaaaDCaaaBAaa.....................",  // 9
+  "......aa............aDDDDDEBCCCBBAa.....................",  // 10
+  "......aEa..........aDDaDaDEBCaCaBBAa....................",  // 11
   "......aDEa.........fJIIIIHHHHHHGGGFf....................",  // 12
   "......aDEa..........aIABBBBBAAAAAGa.....................",  // 13
   "......aBDa..........aCsRRRRssRUaBAa.....................",  // 14
@@ -122,8 +122,8 @@ const breath = (g) => shift(g, 0, 43, 0, 1);
 // the plume's tail lifts a pixel to the right (box given in BASE rows; dy follows a breath); the column it leaves is refilled
 // so no hole opens
 const plume = (g, dy = 0) => {
-  const moved = nudge(g, 36, 4 + dy, 41, 8 + dy, 1, 0);
-  return put(moved, 36, 4 + dy, g.slice(4 + dy, 9 + dy).map((r) => r[36]));
+  const moved = nudge(g, 35, 4 + dy, 40, 8 + dy, 1, 0);
+  return put(moved, 35, 4 + dy, g.slice(4 + dy, 9 + dy).map((r) => r[35]));
 };
 // the cape's back edge swings a pixel out; the column it leaves is refilled from BASE so no hole opens
 const hem = (g) => {

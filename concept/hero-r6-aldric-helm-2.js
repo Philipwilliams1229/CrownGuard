@@ -147,11 +147,11 @@ const SALLET = [
   [12, 18, "aDDDDDDECCCCBBBAa"],
   [13, 19, "afIJIIHHHHGGGFf"],
   // the near (left) side: down beside the cheek, flaring out at the jaw, a gold rivet, a gold roll at the hem
-  [14, 20, "aC"], [15, 20, "aC"], [16, 19, "aDC"], [17, 18, "aDDC"], [18, 18, "aDIC"], [19, 17, "aDDCC"],
-  [20, 17, "aIHHa"], [21, 18, "fff"],
+  [14, 19, "aDC"], [15, 19, "aDC"], [16, 18, "aDDC"], [17, 18, "aDDC"], [18, 17, "aDIDC"], [19, 17, "aDDDC"],
+  [20, 16, "aIHHHa"], [21, 17, "ffff"],
   // the far (right) side and the tail, swept out behind the ear, a gold rivet, a gold roll at its hem
-  [14, 31, "aBBAa"], [15, 31, "aBBAa"], [16, 31, "aCBBAa"], [17, 31, "aCBBBAa"], [18, 31, "aCBHBAAa"],
-  [19, 31, "aCBBBBAAa"], [20, 30, "aaCBBBBAAAa"], [21, 31, "afIHHGGGFf"],
+  [14, 31, "aCBAa"], [15, 31, "aCBBAa"], [16, 31, "aCBBAAa"], [17, 31, "aCBBBACa"], [18, 31, "aCBHBBACa"],
+  [19, 31, "aCCBBBBAAa"], [20, 30, "aaCBBBBBAAAa"], [21, 31, "afIIHHGGGFFf"],
 ];
 const BASE = SALLET.reduce((g, [y, x, px]) => put(g, x, y, [px]), clearHelm(BASE0));
 
