@@ -52,8 +52,6 @@ import {
 } from "./engine/actions.js";
 import { updateGame } from "./engine/update.js";
 import { draw } from "./render/draw.js";
-import { weatherVeil, paintWeatherEdge } from "./render/weatherfx.js";
-import { paintApron } from "./render/apron.js";
 import { VIEW, setView } from "./render/view.js";
 import TowerPortrait from "./ui/TowerPortrait.jsx";
 import EnemyIcon from "./ui/EnemyIcon.jsx";
@@ -255,9 +253,6 @@ export default function Crownguard() {
   const boardCellRef = useRef(null);
   // the canvas behind the map that paints the realm's landscape beyond it,
   // and the tower being dragged out of the tray
-  const apronRef = useRef(null);
-  const veilRef = useRef(null);
-  const edgeRef = useRef(null);
   const tileDrag = useRef(null);
   // the tower picture that follows a finger dragging it out of the tray,
   // and whether a phone's tray shows its locked halls
@@ -335,18 +330,6 @@ export default function Crownguard() {
   // the world rect the battle canvas shows: the board and the land past it, as far as the play cell
   // runs (render/view.js; owner 2026-12-11: "extend the drawn map, but not the playable area")
   useEffect(() => { if (boardCss.cw) setView(viewOf(boardCss)); }, [boardCss]);
-
-  // the realm's landscape beyond the map: repainted (cached) whenever the
-  // play area, the map's place in it or the realm changes
-  useEffect(() => {
-    const cv = apronRef.current;
-    if (screen !== "game" || !cv || !boardCss.cw) return;
-    const cropY = Math.round((boardCss.vh - boardCss.h) / 2);
-    try {
-      paintApron(cv, { cssW: boardCss.cw, cssH: boardCss.ch, dpr: Math.min(2, window.devicePixelRatio || 1),
-        board: { x: boardCss.x, y: boardCss.y + cropY, w: boardCss.w, h: boardCss.h } });
-    } catch (err) { console.error("paintApron failed", err); }
-  }, [screen, realmId, boardCss]);
 
   // opts (the Free Play sandbox): { lives, wave, rush, hero: false, heroKey, heroLevel }
   const initGame = useCallback((startGold = 250, freeplay = true, castle = emptyWorks(), opts = {}) => {
@@ -742,15 +725,6 @@ export default function Crownguard() {
       // the crash recorder's heartbeat (native/crashlog.js): only while a battle is on screen
       if (screenRef.current === "game" && g.phase !== "lost") { const b = bakeStats(); heartbeat(now, { realm: REALM.id, faction: FACTION.id, wave: g.wave, phase: g.phase, bakeMB: Math.round(b.bytes / 1048576), clips: b.clips }); }
       else quietBeat();
-      // the weather darkens the landscape beyond the board too (render/weatherfx.js weatherVeil)
-      if (veilRef.current) { const v = weatherVeil(g) || "transparent"; if (veilRef.current.style.background !== v) veilRef.current.style.background = v; }
-      // and fog / mist run out over it (weatherfx.js paints them wide enough)
-      { const bc = boardCssRef.current, ec = edgeRef.current;
-        if (paint && ec && bc.cw) {
-          const dpr = Math.min(2, window.devicePixelRatio || 1);
-          if (ec.width !== Math.round(bc.cw * dpr) || ec.height !== Math.round(bc.ch * dpr)) { ec.width = Math.round(bc.cw * dpr); ec.height = Math.round(bc.ch * dpr); ec._wxOn = true; }
-          paintWeatherEdge(ec, { x: bc.x, y: bc.y + Math.round((bc.vh - bc.h) / 2), w: bc.w, h: bc.h }, dpr);
-        } }
       if (screenRef.current === "game") music.play(battleScore(g, FACTION.id));
       // the storm's rain, heard: loudness with the downpour, hushed under the pause menu
       { const w = g.weather, rain = screenRef.current === "game" && w && w.paint === "storm" && g.phase !== "won" && g.phase !== "lost" ? w.k : 0;
@@ -2002,11 +1976,8 @@ export default function Crownguard() {
       )}
 
       {/* ---- the play area: the realm's landscape, the map against the tray ---- */}
-      <div ref={boardCellRef} style={{ position: "absolute", left: 0, top: 0, bottom: 0, right: trayW, overflow: "hidden" }}
-        onPointerDown={(e) => { if (e.target === e.currentTarget || e.target === apronRef.current) trayHome(); }}>
-        <canvas ref={apronRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", opacity: ui.zoom > 1 ? 0.45 : 1, transition: "opacity 0.3s" }} />
-        <div ref={veilRef} aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
-        <canvas ref={edgeRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", pointerEvents: "none" }} />
+      <div ref={boardCellRef} style={{ position: "absolute", left: 0, top: 0, bottom: 0, right: trayW, overflow: "hidden", background: REALMS[realmId].GRASS }}
+        onPointerDown={(e) => { if (e.target === e.currentTarget) trayHome(); }}>
         {/* the battle: the board and the land past it, one canvas over the whole play cell (render/view.js) */}
         <canvas
           ref={canvasRef}

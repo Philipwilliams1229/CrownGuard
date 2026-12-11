@@ -39,6 +39,45 @@ const vignetteFor = (ctx, strength) => {
 // whole-board passes a frame, the second a live radial gradient). The vignette's own colour is nearly
 // black, so multiplying by it is the same picture to within a shade in the far corners (measured: see
 // CLAUDE.md "A cooler phone"). A realm with a `glow` keeps the old three passes: its glow sits between them.
+// The land past the board darkens and quietens with distance from it (it was the old apron's own
+// `falloff`, apron.js; 2026-12-11 it is ONE pass here, last, over the margin only: the board is untouched).
+// A small mask, one texel per FALL_S world units, laid smooth; baked once per view.
+const FALL_S = 6, FALL_A = 0.42, FALL_D = 260, FALL_RGB = [20, 16, 26];
+const FALL = {};   // per kind ("plain" laid on top, "mul" folded into the grade): { cv, key }
+const outside = (x, y) => {
+  const dx = x < 0 ? -x : x > W ? x - W : 0, dy = y < 0 ? -y : y > H ? y - H : 0;
+  return dx && dy ? Math.hypot(dx, dy) : dx + dy;
+};
+const fallMask = (mul = false) => {
+  const key = viewKey(), F = FALL[mul] || (FALL[mul] = {});
+  if (F.key === key) return F.cv;
+  const { x0, y0 } = VIEW, mw = Math.ceil(viewW() / FALL_S) + 1, mh = Math.ceil(viewH() / FALL_S) + 1;
+  const cv = F.cv || document.createElement("canvas");
+  cv.width = mw; cv.height = mh;
+  const c = cv.getContext("2d"), img = c.createImageData(mw, mh), d = img.data;
+  for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {
+    const o = (j * mw + i) * 4, t = Math.min(1, outside(x0 + i * FALL_S, y0 + j * FALL_S) / FALL_D);
+    const a = FALL_A * t * t * (3 - 2 * t);
+    if (mul) { for (let k = 0; k < 3; k++) d[o + k] = Math.round(255 - a * (255 - FALL_RGB[k])); d[o + 3] = 255; }
+    else { d[o] = FALL_RGB[0]; d[o + 1] = FALL_RGB[1]; d[o + 2] = FALL_RGB[2]; d[o + 3] = Math.round(255 * a); }
+  }
+  c.putImageData(img, 0, 0);
+  F.cv = cv; F.key = key;
+  return cv;
+};
+// laid on plain, strip by strip over the margin alone (only a realm with a `glow`, which keeps live passes)
+const drawMarginFalloff = (ctx) => {
+  if (isBoardView()) return;
+  const cv = fallMask(), sm = ctx.imageSmoothingEnabled, { x0, y0, x1, y1 } = VIEW;
+  ctx.imageSmoothingEnabled = true;
+  const strip = (dx, dy, dw, dh) => { if (dw > 0 && dh > 0) ctx.drawImage(cv, (dx - x0) / FALL_S, (dy - y0) / FALL_S, dw / FALL_S, dh / FALL_S, dx, dy, dw, dh); };
+  strip(x0, y0, x1 - x0, -y0);          // above (corners included)
+  strip(x0, H, x1 - x0, y1 - H);        // below
+  strip(x0, 0, -x0, H);                 // left
+  strip(W, 0, x1 - W, H);               // right
+  ctx.imageSmoothingEnabled = sm;
+};
+
 let gradeCv = null, gradeKey = "";
 // (since 2026-12-11 the layer covers the whole VIEW, render/view.js: the board plus the land past it on a
 // screen of another shape; the vignette's radial falloff runs on round the board's middle, as the old
@@ -53,44 +92,15 @@ const gradeLayer = (L) => {
   c.fillStyle = "#fff"; c.fillRect(0, 0, vw, vh);
   if (L.amount > 0) { c.globalCompositeOperation = "multiply"; c.fillStyle = `rgba(${L.tint},${L.amount})`; c.fillRect(0, 0, vw, vh); c.globalCompositeOperation = "source-over"; }
   if (L.vignette > 0) { vignetteKey = ""; c.translate(ox, oy); c.fillStyle = vignetteFor(c, L.vignette); c.fillRect(-ox, -oy, vw, vh); c.setTransform(1, 0, 0, 1, 0, 0); vignetteKey = ""; }
+  // the margin's falloff, folded in as a multiply (no pass of its own a frame; within a few shades of laying it on plain)
+  if (!isBoardView()) {
+    const m = fallMask(true), sm = c.imageSmoothingEnabled;
+    c.imageSmoothingEnabled = true; c.globalCompositeOperation = "multiply";
+    c.drawImage(m, 0, 0, m.width * FALL_S, m.height * FALL_S);
+    c.globalCompositeOperation = "source-over"; c.imageSmoothingEnabled = sm;
+  }
   gradeCv = cv; gradeKey = key;
   return cv;
-};
-
-// The land past the board darkens and quietens with distance from it (it was the old apron's own
-// `falloff`, apron.js; 2026-12-11 it is ONE pass here, last, over the margin only: the board is untouched).
-// A small mask, one texel per FALL_S world units, laid smooth; baked once per view.
-const FALL_S = 6, FALL_A = 0.42, FALL_D = 260, FALL_RGB = [20, 16, 26];
-let fallCv = null, fallKey = "";
-const outside = (x, y) => {
-  const dx = x < 0 ? -x : x > W ? x - W : 0, dy = y < 0 ? -y : y > H ? y - H : 0;
-  return dx && dy ? Math.hypot(dx, dy) : dx + dy;
-};
-const fallMask = () => {
-  const key = viewKey();
-  if (fallKey === key) return fallCv;
-  const { x0, y0 } = VIEW, mw = Math.ceil(viewW() / FALL_S) + 1, mh = Math.ceil(viewH() / FALL_S) + 1;
-  const cv = fallCv || document.createElement("canvas");
-  cv.width = mw; cv.height = mh;
-  const c = cv.getContext("2d"), img = c.createImageData(mw, mh), d = img.data;
-  for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {
-    const o = (j * mw + i) * 4, t = Math.min(1, outside(x0 + i * FALL_S, y0 + j * FALL_S) / FALL_D);
-    d[o] = FALL_RGB[0]; d[o + 1] = FALL_RGB[1]; d[o + 2] = FALL_RGB[2]; d[o + 3] = Math.round(255 * FALL_A * t * t * (3 - 2 * t));
-  }
-  c.putImageData(img, 0, 0);
-  fallCv = cv; fallKey = key;
-  return cv;
-};
-const drawMarginFalloff = (ctx) => {
-  if (isBoardView()) return;
-  const cv = fallMask(), sm = ctx.imageSmoothingEnabled;
-  ctx.imageSmoothingEnabled = true;
-  ctx.save();
-  // the board stays exactly as it was: the mask is clipped to the margin
-  ctx.beginPath(); ctx.rect(VIEW.x0, VIEW.y0, viewW(), viewH()); ctx.rect(W, 0, -W, H); ctx.clip("evenodd");
-  ctx.drawImage(cv, VIEW.x0, VIEW.y0, cv.width * FALL_S, cv.height * FALL_S);
-  ctx.restore();
-  ctx.imageSmoothingEnabled = sm;
 };
 
 export const drawGrade = (ctx) => {
@@ -103,7 +113,6 @@ export const drawGrade = (ctx) => {
     ctx.drawImage(gradeLayer(L), vx, vy, vw, vh);
     ctx.globalCompositeOperation = "source-over";
     ctx.imageSmoothingEnabled = sm;
-    drawMarginFalloff(ctx);
     return;
   }
   if (L.amount > 0) {
