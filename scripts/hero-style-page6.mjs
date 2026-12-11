@@ -41,7 +41,7 @@ canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto}
 .cell b{font-family:"Jersey 15",sans-serif;font-weight:400;font-size:22px;line-height:1}
 .stage{background:var(--stage);border-radius:8px;display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:8px}
 .weak{border-left:3px solid var(--gold);padding-left:8px;color:var(--mute);font-size:14px;line-height:1.45;max-width:90ch}
-.strip{overflow-x:auto;background:var(--stage);border-radius:8px;padding:8px}.strip canvas{max-width:none}
+.g1{max-width:520px}.strip{margin:6px 0 14px;overflow-x:auto;background:var(--stage);border-radius:8px;padding:8px}.strip canvas{max-width:none}
 </style></head><body><div class="band">
 <h1>Hero style concepts, round 6: Sir Aldric</h1>
 <p>One hero at a time, starting with Sir Aldric. You asked for another pass on his helmet with options for the front view, better left and right views (the face was too long), and his animations in the new style.</p>
@@ -65,8 +65,8 @@ const notes=(into,key)=>{for(const w of WEAK[key]||[])into.append(el("p","weak",
 const card=(title,k,z,o={})=>{if(!D[k])return null;const c=D[k],cell=el("div","cell"+(o.ref?" ref":""));cell.append(el("b",null,esc(title)));
   if(o.head){const hb={x:Math.round(c.w*0.18),y:0,w:Math.round(c.w*0.64),h:Math.round(c.h*o.head)},f=el("div","stage");f.append(fig(k,8,hb,"Sir Aldric, "+title+", head close-up"));cell.append(f);}
   const big=el("div","stage");big.append(fig(k,z,null,"Sir Aldric, "+title));cell.append(big);const sm=el("div","stage");sm.append(fig(k,1,null,"Sir Aldric, "+title+", board size"),fig(k,2,null,"Sir Aldric, "+title+", twice board size"));cell.append(sm);
-  if(o.frames)cell.append(strip(k,2,"Sir Aldric, "+title));if(o.note)notes(cell,o.note);return cell;};
-const row=(M,cls,cards)=>{const g=el("div","grid "+cls);for(const c of cards)if(c)g.append(c);M.append(g);};
+  if(o.note)notes(cell,o.note);if(o.frames)cell._strip=[title,strip(k,3,"Sir Aldric, "+title)];return cell;};
+const row=(M,cls,cards)=>{const g=el("div","grid "+cls);for(const c of cards)if(c)g.append(c);M.append(g);for(const c of cards)if(c&&c._strip){M.append(el("p","mute",esc(c._strip[0])+", every frame:"),c._strip[1]);}};
 Promise.all(Object.keys(D).map(load)).then(()=>{
   const M=document.getElementById("main");
   M.append(el("h2",null,"The helmet, front view"),el("p",null,"The picked front from round 5, then three helmets on the same body and face. Only the helmet changes."));
@@ -74,7 +74,7 @@ Promise.all(Object.keys(D).map(load)).then(()=>{
   M.append(el("h2",null,"Left and right views"),el("p",null,"Round 5's side views beside the redrawn ones: a shorter face matched to the front's, the helmet redone in profile."));
   row(M,"g4",[card("Round 5, left","r5side_idle",4,{ref:1}),card("New, left","r6side_idle",4),card("Round 5, right","r5side_right",4,{ref:1}),card("New, right","r6side_right",4)]);notes(M,"side");
   M.append(el("h2",null,"Animations"),el("p",null,"Each loop plays at the top; every frame is laid out underneath (scroll sideways). The heads are separate pieces, so the helmet you pick drops into every frame."));
-  M.append(el("h3",null,"Attack"));row(M,"g2",[card("Attack, facing left","r6atk_attack",5,{frames:1,note:"atk"})]);
+  M.append(el("h3",null,"Attack"));row(M,"g1",[card("Attack, facing left","r6atk_attack",5,{frames:1,note:"atk"})]);
   M.append(el("h3",null,"Walk"));row(M,"g2",[card("Walk, side","r6walks_walk",5,{frames:1,note:"walks"})]);row(M,"g2",[card("Walk, toward us","r6walkf_walk",5,{frames:1,note:"walkf"}),card("Walk, away from us","r6walkb_walk",5,{frames:1,note:"walkb"})]);
   let t0=performance.now(),tm=0;const tick=(now)=>{tm+=(now-t0)*speed;t0=now;for(const d of draws)d(tm);requestAnimationFrame(tick);};requestAnimationFrame(tick);
 });

@@ -443,6 +443,19 @@ Ysolde's side views had one fix pass (plainer than their fronts); weak spots are
 side and back views are a step plainer than the fronts; Hale's halberd crowds his face facing right; subtle expressions fade at 1x).
 Which way a back view is turned was left to each artist (Osric and Hale mirror the front's silhouette). Awaiting the owner's notes.
 
+**Round 6, Sir Aldric alone** (same day; the owner: "Calmer hands across the board. Ok let's just focus on one at a time now. Started with aldric.
+His helmet needs another pass. Left and right views don't look good, face too long. Can you give me some options for his helmet too for the
+front view. And then ... rig all this to his attack animations and whatnot."). The brief's "# Round 6" section. `concept/hero-r6-aldric-helm-<1|2|3>.js`
+(copies of the r5 base, only the helmet changed: 1 today's cleaned up, 2 an open sallet, 3 a raised visor (Fable)), `-side.js` (the r5 side
+artist resumed: the face matched row for row to the front's, a round cap, the head a `HEAD_L` / `HEAD_R` stamp), and the first animations, each
+with the HEAD as its own stamp so the picked helmet swaps in: `-walkfront.js`, `-walkback.js`, `-walkside.js` (8 frames each), `-attack.js`
+(12 frames, 88 x 80 grid, facing LEFT; the arm and blade drawn per frame by a small rasteriser in the file). A clip's `ms` is the WHOLE loop.
+Render tags `aldric_r6helm<n>|r6side|r6walkf|r6walkb|r6walks|r6atk`; page `node scripts/hero-style-page6.mjs out=... notes=...`. Private Artifact
+"Crownguard Hero Style Concepts, Round 6: Sir Aldric" (slug 8196e48a-ca9a-4982-9e97-4b9774b296da). Weak spots labelled on the page, not sent to
+Fable first (the front and back walks are subtle; in the attack the sword is in the far hand, so the wind-up arm hides behind the helmet; side
+walk's passing frames read one-legged). Not drawn yet: right-facing walk / attack, his Charge, the animations with the picked helmet. Still
+concepts: nothing in `src/`. Awaiting the helmet pick and notes.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
