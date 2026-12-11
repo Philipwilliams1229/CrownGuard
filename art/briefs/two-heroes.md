@@ -55,14 +55,24 @@ The hero menu (`talentPanel`) stays one hero at a time, opened from that hero's 
 
 ### Data
 - A level's `window` (campaign.js) gets `heroes: 2` (default 1). Free Play: a "Heroes 1-3" choice in
-  the Hero tab (`sandbox.js`, `heroKeys` list instead of `heroKey`; not in `isHonest`).
+  the Hero tab (`sandbox.js`, `heroKeys` list instead of `heroKey`; not in `isHonest`; no upper limit).
 - The map's level card: a "Two heroes" line so the player knows before the battle.
 
 ### Tools
 - `sim.mjs --hero aldric,wren`, posts with `--hero-at 0.6,0.9`; `bench-hall.mjs` untouched.
 - The phone harness (`src/dev/repro.js`) reads `window.__cg`; check it after the rename.
 
-## Rules the owner must decide
+## The owner's answers (2026-12-11)
+1. Two-hero levels get HARDER to match (more / tougher foes or less gold); which levels, later.
+2. The player picks both heroes.
+3. XP: each hero earns as if alone.
+4. Valor: both bank their own stars on a win.
+5. Never the same hero twice.
+6. Overlapping damage boosts: the larger applies (as today, `Math.max`).
+7. ANY number of heroes: no cap in the code; the tray needs a layout that scales (scrolling or switching),
+   so the tray concept round must show how three or more fit on a phone.
+
+## Rules the owner was asked (kept for the record)
 1. **Which levels**, and do they get harder to match (more foes, less gold), or is a second hero a
    reward / a level gimmick? A second hero is a big jump (Hale's levy measured the strongest ability).
 2. **Who picks:** the player picks both, or the level names one (e.g. a story level: "Wren rides
