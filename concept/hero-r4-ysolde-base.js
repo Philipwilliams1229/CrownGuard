@@ -1,3 +1,6 @@
+// Hero style round 4 (art/briefs/hero-style.md, "# Round 4", step 1), the hands pass, from a copy of hero-r3-ysolde-1.js:
+// only the hands, wrists and grip changed. The staff fist holds still on the breath frames (the shoulders drop, the
+// hand stays on the pole), so nothing slides in the grip.
 // Hero style round 3 (art/briefs/hero-style.md, "# Round 3"), version 1 "fixed", from a copy of hero-r2-ysolde-o1.js.
 // Round 2's note: Ysolde the Stormcaller, attempt O1, the detailed
 // RPG style. About three heads tall, turned three-quarters to our right with her weight on the near foot, the staff
@@ -9,8 +12,8 @@
 // and HAND (the staff hand, laid over the staff). The grids were laid out with a scratch painter (shapes lit from the
 // upper left, then outlined) and finished pixel by pixel; the file is the grids.
 import { put, shift, nudge, swap } from "./hero-r1-kit.js";
-export const NAME = "Ysolde the Stormcaller, round 3, version 1 (fixed)";
-export const NOTE = "Round 3, version 1 (fixed): O1's Ysolde with Detailed 2's hair (a rounded crown parted over the far eye, a lock falling in front of the far shoulder, the long fall down her back flaring out past the hip arm and splitting at the ends) redrawn in O1's ramp; the collar opened (neck and indigo robe under the chin, a silver collar band and the storm stone, the grey only on the shoulders), a shaped hand on the hip with a silver cuff, a clean blink, the staff 3 px shorter (61 tall)";
+export const NAME = "Ysolde the Stormcaller, round 4, base (hands)";
+export const NOTE = "Round 4 base (hands): the staff hand a closed fist round the pole (thumb on the wrist side, three fingers wrapped across the front with dark gaps, the pole showing above and below, a silver cuff at the wrist; it holds still while she breathes); the hip hand the back of a hand with knuckle lights and fingers draped over the belt, the thumb tucked back, wrist bent under the cuff. Round 3: Round 3, version 1 (fixed): O1's Ysolde with Detailed 2's hair (a rounded crown parted over the far eye, a lock falling in front of the far shoulder, the long fall down her back flaring out past the hip arm and splitting at the ends) redrawn in O1's ramp; the collar opened (neck and indigo robe under the chin, a silver collar band and the storm stone, the grey only on the shoulders), a shaped hand on the hip with a silver cuff, a clean blink, the staff 3 px shorter (61 tall)";
 export const LEGEND = {
   // hair: highlight, light, base, shade, deep, line
   A: "#ffffff", B: "#eff2fb", C: "#d8ddee", D: "#b2b8d3", E: "#8a90b0", F: "#4b4e72",
@@ -70,11 +73,11 @@ const BODY = [
   "..FBCDERN.OOPOPPQQRNNOOOOOPPPQQQRNNOPPPQR.............",
   "...FCDERNNOOPOZaabRNOOOOOOOOPPQQORNNOOPPQR............",
   "......RNNNOOPRLHGHHIJLRRRRRRRRRRRRNNOOPPQR............",
-  "......RNNOOOPRLHHHHIJKLggggghhhii.NNOOPPR.............",
-  "......RNNOOOPRLIHIGJGJLggZZbhfhii..NaOPRa.............",
-  "......RZNOOPPRLJLIKIKILggZjchhhii...Naaa..............",
-  ".......RZZZZZRLKLJLJLJLRRRRRRRRRR.....................",
-  ".....FBCRRRDDEELRLLLLLLOOOPZQPbQQR....................",
+  "......RNNOOOPRLHHHIJKLgggggghhhii.NNOOPPR.............",
+  "......RNNOOOPRLIHGJGJLgggZZbhfhii..NaOPRa.............",
+  "......RZNOOPPRLJLIKIKLgggZjchhhii...Naaa..............",
+  ".......RZZZZZRLKLJLJLLRRRRRRRRRRR.....................",
+  ".....FBCRRRDDEELRLLLLOOOOOPZQPbQQR....................",
   "......FBCBCDDEFDNNNPNOOOOOPZQPaQQR....................",
   "......FBCBCDEEFDNNNPNOOOOOPZQPbQQR....................",
   "......FBCCBDEFFDNNNPNOOOOOPZQPaQOR....................",
@@ -196,13 +199,13 @@ const HAND = [
   "......................................................",
   "......................................................",
   "......................................................",
-  "........................................LLLLLL........",
+  ".........................................LLLLL........",
   ".......................................bLGHHIJL.......",
   ".......................................cLHLKKJL.......",
   ".......................................bLIHHIJL.......",
   ".......................................cLJLKKKL.......",
-  "........................................LLJIJKL.......",
-  "......................................................",
+  ".........................................LJIKLL.......",
+  "...........................................LL.........",
   "......................................................",
   "......................................................",
   "......................................................",

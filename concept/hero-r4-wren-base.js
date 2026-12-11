@@ -300,21 +300,25 @@ const bow = (g0) => {
 
 // ---- the far arm, in shade: the sleeve and a leather bracer (they ride the breath), the hand closed on the grip
 // (it stays with the bow) ----
-// round 4: the string runs unbroken past the forearm (laid after it), so it reads clear of the arm
-const restring = (g) => { for (let y = 27; y <= 34; y++) g = put(g, 34, y, ["'"]); return g; };
-const farArm = (g, dy) => restring(put(put(g, 30, 27 + dy, [
-  "hgf.......",
-  "hggf......",
-  ".hggf.....",
-  "..NMLK....",
-  "...NMLK...",
+// round 4b: the bow arm drawn whole and IN FRONT of the string and cloak: the shaded sleeve out of the shoulder, a
+// bent elbow, the brown bracer forearm running down-right into the wrist and the fist on the grip. The sleeve and
+// bracer ride the breath; the fist stays with the bow.
+const farArm = (g, dy) => put(put(g, 29, 25 + dy, [
+  "ihg.........",
+  "ihgf........",
+  "jhggf.......",
+  ".ihggf......",
+  "..hggfK.....",
+  "..hgfONNML..",
+  "...gfNMMLLK.",
+  "....&KLLLK..",
 ]), 30, 31, [
   ".......s...",
   "......qrssrq",
   "......prqrqp",
   ".......rssrq",
   ".......pqqp.",
-]));
+]);
 
 const BASE = ink(farArm(bow(G), 0));
 
