@@ -2599,6 +2599,9 @@ export function updateGame(g, dt) {
           k.lane = e.lane;
           k.x = e.x; k.y = e.y; k.face = e.face;
           k.born = undefined;
+          // (and keeps its heading on the board, render/march.js vertOf: dropped on a road running up or
+          // down the screen he lands in the back / front view, not side-on until he moves; render-only state)
+          if (e._mv !== undefined) { k._mv = e._mv; k._mx = k.x; k._my = k.y; }
           k.dropAt = tms;                        // the renderer drops him from the saddle
           k.stunUntil = tms + e.dropStun;        // dazed by the fall (`dropStun`, 650 ms unless the foe says)
         }
@@ -2616,6 +2619,7 @@ export function updateGame(g, dt) {
       if (e.reforms) {
         const u = spawnAt(g, e.type, e.mult, e.dist, tms);
         u.lane = e.lane; u.x = e.x; u.y = e.y; u.face = e.face;
+        if (e._mv !== undefined) { u._mv = e._mv; u._mx = u.x; u._my = u.y; }   // (its heading on the board, as a dropped rider's)
         u.hp = Math.max(1, Math.round(u.maxHp * e.reassemble));
         u.bounty = Math.max(1, Math.ceil(u.bounty / 2));
         u.revived = true;
