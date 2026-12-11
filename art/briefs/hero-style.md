@@ -200,3 +200,9 @@ report", plus one line per weak spot: fixed / partly / not, and how.
 - **ysolde, the owner's note (same day):** "I like Ysolde's hair from Detailed 2". ALL THREE of her versions wear the
   hair of `concept/hero-r2-ysolde-o2.js` (sheet `.shots/hs_ysolde_r2o2_sheet.png`): its shape, length, parting and
   how it falls, redrawn in O1's rendering and hair ramp. Everything else stays O1's.
+- **hale, the owner's note (same day):** "Hale is the roughest here for D1, I think his D2 might actually be better."
+  So HALE'S BASE IS DETAILED 2: `concept/hero-r2-hale-o2.js` (sheet `.shots/hs_hale_r2o2_sheet.png`), not o1; the o1
+  list above does not apply to him. O2's weak spots: the turn is mild (shoulders and hips still near square); the
+  halberd's blade is a broad axe, not today's crescent with a spike and a back hook (see fig-captain.js /
+  `.shots/hs_hale_today_sheet.png`); check the crest keeps the head at 30-34% and that the cloak's red lining and the
+  belt hold on every breath frame. His version 1 is drawn by a fresh artist (same "fixed" task, from o2).
