@@ -104,7 +104,9 @@ export const takeSnapshot = (g) => ({
     barricades: g.barricades ? g.barricades.map((r) => ({ ...r, segs: r.segs.map((sg) => ({ ...sg })) })) : null, spikeKey: g._spikeKey,
     militiaCd: g.militiaCd || 0, masonCd: g.masonCd || 0,
     towerXp: { ...(g.towerXp || {}) },
-    hero: (() => { const b = g.bands?.find((x) => x.kind === "hero"); return b ? { key: b.hero, level: b.level, xp: b.xp, talents: { ...(b.talents || {}) }, rally: { ...b.rally }, abCd: { ...(b.abCd || {}) } } : null; })(),
+    // every hero on the field (several on some levels: art/briefs/two-heroes.md); a record kept before that has
+    // one `hero` instead (read both with snapHeroes)
+    heroes: heroBands(g).map((b) => ({ key: b.hero, level: b.level, xp: b.xp, talents: { ...(b.talents || {}) }, rally: { ...b.rally }, abCd: { ...(b.abCd || {}) } })),
 });
 export const startWave = (g) => {
   if (!g || g.phase !== "build") return;
@@ -246,10 +248,11 @@ export const restartWave = (g) => {
   g.volleys = [];
   // the newer heroes clear their own lingering effects (engine/heroes/<key>.js reset)
   for (const k in HERO_HOOKS) HERO_HOOKS[k].reset?.(g);
-  if (s.hero) {
-    const b = fieldHero(g, s.hero.key, s.hero.level, s.hero.rally.x, s.hero.rally.y, s.hero.talents);
-    if (b) { b.xp = s.hero.xp; b.abCd = { ...(s.hero.abCd || {}) }; }
+  for (const h of snapHeroes(s)) {
+    const b = fieldHero(g, h.key, h.level, h.rally.x, h.rally.y, h.talents);
+    if (b) { b.xp = h.xp; b.abCd = { ...(h.abCd || {}) }; }
   }
+  g.heroPick = null; g.heroSwap = null;
   g.phase = "build"; g.selectedId = null; g.buildMode = null; g.rallyFor = null; g.paused = false; g.buildUntil = null;
 };
 
@@ -521,9 +524,11 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
     // the hero learns only from deaths: his own kills in full, and a share
     // of any that fall within a few strides of him (bands.js killXp)
     {
-      const hb = g.bands?.find((b) => b.kind === "hero");
-      const hu = hb?.units[0];
-      if (hb && (src === hb || (hu && hu.state !== "dead" && Math.hypot(hu.x - e.x, hu.y - e.y) < KILL_NEAR))) hb.xp = (hb.xp || 0) + killXp(e, src === hb);
+      // each hero as if he fought alone (owner, 2026-12-11)
+      for (const hb of heroBands(g)) {
+        const hu = hb.units[0];
+        if (src === hb || (hu && hu.state !== "dead" && Math.hypot(hu.x - e.x, hu.y - e.y) < KILL_NEAR)) hb.xp = (hb.xp || 0) + killXp(e, src === hb);
+      }
     }
     e.dead = true;
     // a necromancer's risen fall with him (owner, 2026-11-17): back to bones,
@@ -752,18 +757,30 @@ export const fieldHero = (g, key, level = 1, x, y, talents = {}, xp = 0) => {
   g.bands.push(band);
   return band;
 };
-export const heroBand = (g) => g?.bands?.find((b) => b.kind === "hero") || null;
+// Several heroes may stand on one level (art/briefs/two-heroes.md). heroBands: every hero on the field, in the
+// order they were fielded (a leaving one included, as before). heroBand(g, id): that hero; with no id, the one the
+// player is commanding (g.heroPick), else the first, so one-hero code reads as it always did.
+export const heroBands = (g) => (g?.bands ? g.bands.filter((b) => b.kind === "hero") : []);
+export const heroBand = (g, id = null) => {
+  const all = heroBands(g);
+  const want = id ?? g?.heroPick;
+  return (want != null && all.find((b) => b.id === want)) || all[0] || null;
+};
+// a kept record's heroes: a list since 2026-12-11, one `hero` before
+export const snapHeroes = (s) => (s?.heroes ? s.heroes : s?.hero ? [s.hero] : []);
 
 // Changing heroes: allowed only before the first horn (wave 0, in the build
 // phase — towers may already stand). The hero in the field runs to the gate
 // and is gone inside; then the new one walks out of it to the same post (the
 // engine finishes the job: update.js, the `leaving` hero).
-export const canSwapHero = (g) => !!g && g.wave === 0 && g.phase === "build" && !g.heroSwap && !!heroBand(g);
-export const swapHero = (g, key, talents = {}) => {
-  const b = heroBand(g);
-  if (!canSwapHero(g) || !HEROES[key] || b.hero === key) return false;
+// With several heroes each swaps on his own (g.heroSwap is keyed by the leaving band's id); never into a hero
+// already on the field (owner: never the same hero twice).
+export const canSwapHero = (g, id = null) => { const b = heroBand(g, id); return !!g && g.wave === 0 && g.phase === "build" && !!b && !b.leaving && !g.heroSwap?.[b.id]; };
+export const swapHero = (g, key, talents = {}, id = null) => {
+  const b = heroBand(g, id);
+  if (!canSwapHero(g, id) || !HEROES[key] || (heroBands(g).some((o) => o.hero === key && !o.leaving) || Object.values(g.heroSwap || {}).some((w) => w.key === key))) return false;
   const [gx, gy] = PTS[PTS.length - 1];
-  g.heroSwap = { key, talents: { ...(talents || {}) }, rally: { ...b.rally } };
+  g.heroSwap = { ...(g.heroSwap || {}), [b.id]: { key, talents: { ...(talents || {}) }, rally: { ...b.rally } } };
   b.leaving = true;
   b.rally = { x: gx, y: gy };
   b.units[0].dash = null;
@@ -793,8 +810,8 @@ export const heartseekerMark = (g, x, y, pick) => {
   return best;
 };
 // Fire ability `id` (at the map point x, y when it takes aim). True if it went.
-export const fireHeroAbility = (g, id, x, y) => {
-  const b = heroBand(g);
+export const fireHeroAbility = (g, id, x, y, heroId = null) => {
+  const b = heroBand(g, heroId);
   if (!b) return false;
   const def = heroAbilities(b.hero).find((a) => a.id === id);
   if (!def || heroAbilityState(b, def).state !== "ready") return false;

@@ -60,7 +60,7 @@ if (flag("no-landings")) MECH.landings = false;
 if (flag("no-weather")) MECH.weather = false;
 if (flag("no-freeze")) MECH.freeze = false;
 const { updateGame } = await import("../src/engine/update.js");
-const { startWave, placeTower, upgradeTower, branchTower, ascendTower, buildableAt, fieldHero, callMilitia, heroBand, placeBarricade } = await import("../src/engine/actions.js");
+const { startWave, placeTower, upgradeTower, branchTower, ascendTower, buildableAt, fieldHero, callMilitia, heroBand, heroBands, placeBarricade } = await import("../src/engine/actions.js");
 const { PTS } = await import("../src/engine/path.js");
 // --hero aldric|wren|osric|hale|ysolde|none : who rides with the commander (default: Sir Aldric,
 // because a real player always has one). --no-militia skips the free farmers.
@@ -283,9 +283,12 @@ function runOnce(opts, quiet, planName) {
   // parks him a little up the road so he meets what the towers let through
   const [gx, gy] = PTS[PTS.length - 1];
   if (HERO !== "none" && !HERO_OFF) {
-    const b = fieldHero(g, HERO, 1, gx - 70, gy + (gy > H / 2 ? -50 : 50));
-    const [hx, hy] = HERO_AT ? posAt(TOTAL_LEN * HERO_AT) : posAt(TOTAL_LEN - 110);
-    if (b) b.rally = { x: hx, y: hy };
+    // --hero a,b: several heroes (art/briefs/two-heroes.md), each posted 40 steps further up the road
+    HERO.split(",").forEach((k, i) => {
+      const b = fieldHero(g, k, 1, gx - 70 - 34 * i, gy + (gy > H / 2 ? -50 : 50));
+      const [hx, hy] = HERO_AT ? posAt(TOTAL_LEN * HERO_AT - 40 * i) : posAt(TOTAL_LEN - 110 - 40 * i);
+      if (b) b.rally = { x: hx, y: hy };
+    });
   }
   const total = waves ?? (SB ? (Number.isFinite(victoryWave()) ? victoryWave() : Number(after("to")) || 30) : scriptedWaves());
   let ticks = 0;
@@ -347,8 +350,7 @@ function runOnce(opts, quiet, planName) {
   }
 
   const result = g.victory ? "WON" : g.phase === "lost" ? "LOST" : "STUCK";
-  const hb = heroBand(g);
-  const towers = g.towers.map((t) => `${t.kind}${t.level}${t.branch || ""}${t.rank4 || ""}`).join(" ") + (hb ? ` + ${hb.name} L${hb.level}` : "");
+  const towers = g.towers.map((t) => `${t.kind}${t.level}${t.branch || ""}${t.rank4 || ""}`).join(" ") + heroBands(g).map((hb) => ` + ${hb.name} L${hb.level}`).join("");
   if (flag("ledger")) console.log("   ledger: " + g.towers.map((t) => ({ n: `${t.kind}${t.level}${t.branch || ""}${t.rank4 || ""}`, d: t.dmgOut || 0, k: t.kills || 0 }))
     .sort((a, b) => b.d - a.d).map((x) => `${x.n} ${Math.round(x.d / 1000)}k/${x.k}`).join("  "));
   // --xp: what each hall type learned over the level (data/towerxp.js)
