@@ -57,11 +57,11 @@ const BASE = [
   "......aDEa..........afHHHHHHGGGJFFf.....................",  // 13
   "......aBDa..........aCsRRRRssRUaBAa.....................",  // 14
   ".......aCEa.........aCttSSttttRaBAa.....................",  // 15
-  ".......aCEa.........aCtqTStqqSRaBAa.....................",  // 16
+  ".......aCEa.........aCtqTSeqtSRaBAa.....................",  // 16
   ".......aBCE.........aCepTSepeSRaBAa.....................",  // 17
   "........aCEa........aCSSTRSSSRUaBAa.....................",  // 18
   "........aCEa........aCSSSRSSSRUaBAa.....................",  // 19
-  ".........BCEa.......aaSRrrrRRUaaAAa.....................",  // 20
+  ".........BCEa.......aaSSUuuRRUaaAAa.....................",  // 20
   ".........aCEa........arSTTRUraaZZa......................",  // 21
   ".........aCDa........acccbbbbbZZYaaaaa..................",  // 22
   "..........aCEa...aaaaaYYbbbbZZaaaDEDDCaa................",  // 23
@@ -119,7 +119,7 @@ const hem = (g) => {
 // the blink: both lids down, the lash line where the irises were (far eye 2 px, near eye 3 px)
 const blink = (g) => put(g, 22, 16, ["SS..SSS", "tt..ttt"]);
 // the expression beat: a glance off to screen-left, down the road he faces (both irises move left)
-const glance = (g) => put(g, 22, 17, ["pe..pee"]);
+const glance = (g) => put(g, 22, 16, ["qe..qet", "pe..pee"]);
 
 export const CLIPS = {
   idle: { ms: 1800, frames: [BASE, breath(BASE), plume(breath(BASE), 1), glance(hem(plume(BASE))), glance(hem(BASE)), blink(BASE)] },

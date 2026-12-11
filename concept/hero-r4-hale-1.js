@@ -1,3 +1,5 @@
+// Round 4 face, version 1 "clearest" (art/briefs/hero-style.md, "Round 4", step 2): the base's stern face redrawn to read at
+// board size; only the face rows of HEAD and SHUT differ from concept/hero-r4-hale-base.js.
 // Round 4 base (art/briefs/hero-style.md, "Round 4", step 1): the hands pass on round 3 version 1. Only the hands,
 // wrists, forearms and grips changed (FAR_HAND, NEAR_HAND, fixed to the halberd and the hip); everything else is r3-1.
 // Hero style round 3 (art/briefs/hero-style.md, "Round 3", version 1 "fixed"): Captain Hale from round 2's O2
@@ -13,8 +15,8 @@
 // The drawing exists once, as hand-pixelled PARTS laid on the grid by build(); the idle's frames are the same
 // parts with the upper body a pixel lower (the breath), the eyes shut, the cloak hem and the tassel a pixel over.
 import { put, nudge } from "./hero-r1-kit.js";
-export const NAME = "Captain Hale, round 4 base (hands)";
-export const NOTE = "Round 2's O2 with its weak spots fixed: a stronger turn, today's crescent halberd with spike and back hook, the crest swept back low. The old captain turned three-quarters, halberd grounded in his far fist, the near fist on his hip, elbow out, a foot forward. Steel plate with gold edges, a baldric and buckle, a navy tabard with a gold hem under a navy cloak lined in dark red, the tall red crest sweeping back. Today's own ramps and upper-left light.";
+export const NAME = "Captain Hale, round 4 face 1 (clearest)";
+export const NOTE = "The same stern old captain, his face redrawn to read at board size: dark grey brows set low and angled in over the eyes, clear eye whites and dark pupils, the nose as one shade step under a lit bridge, a solid grey moustache, and a short firm mouth line under it. Everything but the face is the round 4 base.";
 export const LEGEND = {
   // steel plate (sallet, pauldrons, breastplate, arms, legs, halberd head): line, deep shade, shade, base, lit, shine
   A: "#2c3048", B: "#5a627e", C: "#7a8296", D: "#98a2b6", E: "#c4ccdc", Z: "#f4f7fc",

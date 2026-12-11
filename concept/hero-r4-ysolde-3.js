@@ -35,6 +35,8 @@ export const LEGEND = {
   w: "#ffffff", x: "#d8f2ff", y: "#a6dcff", z: "#6cb4ec", 0: "#3c80c4", 1: "#1f4f8a",
   // face: eye white, iris (storm blue), pupil, lips, blush, lash line
   2: "#f6f4fb", 3: "#5f86c8", 4: "#1d1b36", 5: "#c4747a", 6: "#ec9e96", 7: "#2e2240",
+  // face, version 3: the mouth line (deep rose)
+  8: "#8e3f52",
 };
 const BODY = [
   "......................................................",
@@ -236,18 +238,31 @@ const HAND = [
 ];
 // ---- frames ----
 const WAIST = 39;                                            // rows 0..39 are everything above the waist
+// ---- the face, version 3 "boldest" (laid over BODY at col 22, row 14; "." keeps BODY's pixel) ----
+const FACE = [
+  ".......FF.",   // the far brow, lifted clear of its eye
+  ".FFFFIJHI.",   // the near brow, low and level on the lid; the far lid lit
+  ".7777IJ777",   // lashes
+  ".2y42IJ24.",   // whites, a lit iris, the pupil
+  ".J332IJ23.",   // the lower lid pushed up at the outer corner, storm-blue iris
+  "HIIIIIJJK.",
+  "..........",
+  "..8.......",   // the smirk's raised corner
+  "...885....",   // the mouth: a dark line ending in the lip's rose
+];
+const BODY3 = put(BODY, 22, 14, FACE);
 const stand = (body, hand, staff = STAFF) => put(put(body, 0, 0, staff), 0, 0, hand);
 const down = (g) => shift(g, 0, WAIST, 0, 1);                // a breath: everything above the waist 1 px down
-const blink = (g) => put(g, 23, 16, ["JJJJ..JJL", "7777IJ77J", "KIII..IJ."]);   // lids shut: the near lash a curve with a tail, the far one two pixels, the face line kept
+const blink = (g) => put(g, 23, 16, ["HIII..IIL", "7777IJ77J", "JIII..IJ."]);   // lids shut: the near lash a curve with a tail, the far one two pixels, the face line kept
 const sway = (g) => nudge(g, 6, 46, 12, 48, -1, 0);         // the tips of the long fall behind her stir a pixel
 const glow1 = swap(swap(STAFF, "y", "x"), "z", "y");      // the crystal brightens...
 const glow2 = put(swap(glow1, "x", "w"), 37, 3, ["x...........", "...........x", "............", "..w........."]);   // ...flares, sparks off it
-const BASE = stand(BODY, HAND);
+const BASE = stand(BODY3, HAND);
 export const CLIPS = { idle: { ms: 1800, frames: [
   BASE,
-  stand(BODY, HAND, glow1),
-  stand(down(BODY), HAND, glow2),                             // the fist holds the staff still while the shoulders breathe
-  stand(down(sway(BODY)), HAND, glow1),
-  stand(sway(BODY), HAND),
-  stand(blink(BODY), HAND),
+  stand(BODY3, HAND, glow1),
+  stand(down(BODY3), HAND, glow2),                             // the fist holds the staff still while the shoulders breathe
+  stand(down(sway(BODY3)), HAND, glow1),
+  stand(sway(BODY3), HAND),
+  stand(blink(BODY3), HAND),
 ] } };

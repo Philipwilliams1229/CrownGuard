@@ -325,7 +325,7 @@ const farArm = (g, dy) => put(put(g, 29, 25 + dy, [
 // "rest" keen eyes on the road ahead, "glance" a sidelong look back at us with the smirk widening, "blink" ----
 const FACES = {
   rest: [
-    "rsvvurwv",   // the fringe is her near brow, low and level; the far brow cocked up a row, a lighter auburn than the lock above it
+    "rsvvurw~",   // the fringe is her near brow, low and level; the far brow cocked up a row, a lighter auburn than the lock above it, its tail in the lip colour so the head keeps its skin outline
     "sr@@@rs@",   // the near lid heavy, the far eye left open under its brow (only its outer lash, the brow bone lit)
     "ss=9@r9@",   // irises to the far side: she watches the road
     "rs^srqrr",   // the nose's near side one shade step
@@ -334,7 +334,7 @@ const FACES = {
     "pqrrsrq.",   // the lower lip's light
   ],
   glance: [
-    "rsvvurwv",
+    "rsvvurw~",
     "sr@@@rs@",
     "ss9@=r@9",   // the eyes slide back toward us
     "rs^srqrr",
@@ -343,7 +343,7 @@ const FACES = {
     "pqrrsrq.",
   ],
   blink: [
-    "rsvvurwv",
+    "rsvvurw~",
     "srqqqrsq",
     "ssq@@r@@",   // the lids down, a smiling closed line
     "rs^srqrr",

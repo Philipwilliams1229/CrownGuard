@@ -242,7 +242,7 @@ const FACE = [
   "LK33KIJ3KL",   // 18 the lower lids drawn up a shade: the knowing squint
   "IHIIIIJJKL",   // 19 the near cheek lifted a pixel under the eye
   "I6IIIIKKK6",   // 20 one pixel of blush, not two
-  "HIIIIJKKLE",   // 21 the smirk's far corner ticks up (a shade step, col 28)
+  "HIIIIJ5KLE",   // 21 the smirk's far corner ticks up (col 28, on the diagonal from the lips)
   "HHII55JLFE",   // 22 the mouth set to one side: no near corner, the far end lifts
 ];
 const face = (g) => put(put(g, 23, 14, ["KFFF"]), 22, 15, FACE);   // the near brow: level, darkest at the nose

@@ -8,8 +8,8 @@
 // belt, near arm, ponytail, mantle, head, feather, cap, bow, far arm); `ink` then lays the outline round every frame.
 import { put, shift, nudge } from "./hero-r1-kit.js";
 
-export const NAME = "Wren, attempt O1";
-export const NOTE = "The detailed RPG way on our Wren: turned three-quarters with a hand on her hip and the longbow planted at her side, keen eyes and a wry half-smile under the peaked cap's upturned brim, today's five-tone ramps and tinted outline on every material.";
+export const NAME = "Wren, round 4, face 1 (clearest)";
+export const NOTE = "Round 4 face 1, clearest: the hands-pass Wren with only the face redrawn to read at board size. Each eye is two rows (a dark lash line over white, green iris and pupil), the brows are auburn lines parted from the lash by colour, the near one ending on bare skin; the cheek blush is gone, the nose is the profile's one shade step, and the half-smile is a three-pixel lip line lifting at the far corner. The blink closes both eyes to a lid line and keeps the brows.";
 
 export const LEGEND = {
   // cap and mantle, ranger green (today's RANGER ramp): deep, shade, body, light, highlight

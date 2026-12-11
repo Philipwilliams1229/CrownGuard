@@ -107,13 +107,13 @@ const BODY = [
 
 // ---- the face, version 3 "boldest" (columns 22-30, rows 14-20; "." keeps the base's pixel) ----
 const FACE = [
-  "ttRRRtttU",  // 14 brows, heavy, right under the gold band (far 2 px, near 3 px)
-  "qtTRtqqSR",  // 15 the brows' inner ends drop to the bridge; the lash line of each eye
-  "eqTReqeSR",  // 16 catch-light, pupil, white
-  "qpTRqpeRR",  // 17 pupil and blue iris
-  "SSTRSSSRU",  // 18 cheeks, the nose's lit ridge
+  "tRRRRRttU",  // 14 the brows' outer ends thicken upward, so each brow slopes down to the nose
+  "ttSRtttt.",  // 15 brows, dark and heavy, sitting on the eyes (far 2 px, near 4 px)
+  "eqTReeqeR",  // 16 far eye: catch-light, pupil; near eye (4 px wide): white, catch-light, pupil, white
+  "qpTReqpRR",  // 17 pupil and blue iris, the lower lid's shade
+  "SSTRSSSRU",  // 18 cheeks; the nose a lit ridge with a shade step beside it
   "SSSRSSSRU",  // 19
-  "SurruRRU.",  // 20 the mouth: four pixels, firm and level
+  "SUuuuURU.",  // 20 the mouth: three pixels of red-brown, firm and level, soft corners
 ];
 const BASE = put(BODY, 22, 14, FACE);
 
@@ -127,8 +127,8 @@ const hem = (g) => {
   const moved = nudge(g, 42, 40, 48, 58, 1, 0);
   return put(moved, 42, 40, BASE.slice(40, 59).map((r) => r[42]));
 };
-// the blink: both lids down to a dark lash line on the eyes' bottom row (far eye 2 px, near eye 3 px); the brows stay
-const blink = (g) => put(g, 22, 15, ["R....RR", "SS..SSS", "tt..ttt"]);
+// the blink: both lids down to a dark lash line on the eyes' bottom row (far eye 2 px, near eye 4 px); the brows stay
+const blink = (g) => put(g, 22, 16, ["SS..SSSS", "tt..tttt"]);
 
 export const CLIPS = {
   idle: { ms: 1800, frames: [BASE, breath(BASE), plume(breath(BASE), 1), hem(plume(BASE)), hem(BASE), blink(BASE)] },
