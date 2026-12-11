@@ -197,3 +197,6 @@ report", plus one line per weak spot: fixed / partly / not, and how.
   show neck skin and the indigo robe under the chin, keep the grey to the shoulders); the turn is modest; the blink's
   far eye is a smudge; the hand on the hip is a plain block; with the crystal she is 64 tall (bring the staff down to
   ~61-62).
+- **ysolde, the owner's note (same day):** "I like Ysolde's hair from Detailed 2". ALL THREE of her versions wear the
+  hair of `concept/hero-r2-ysolde-o2.js` (sheet `.shots/hs_ysolde_r2o2_sheet.png`): its shape, length, parting and
+  how it falls, redrawn in O1's rendering and hair ramp. Everything else stays O1's.
