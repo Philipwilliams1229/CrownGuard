@@ -35,33 +35,33 @@ export const LEGEND = {
 const BASE = [
   "........................................................",  // 0
   "........................................................",  // 1
-  "...........................kkkkkkkk.....................",  // 2
-  "..........................kQQQQQPPPkk...................",  // 3
-  ".........................kQPPQPPPOOONk..................",  // 4
-  ".........................kOPPPPOOOONNOk.................",  // 5
-  ".........................akffIHfkkONNONk................",  // 6
-  ".......................aaDCEBCaa.kONNONk................",  // 7
-  "......................aDDCCEBCBBakONNNOk................",  // 8
-  ".....................aDDDCCEBCCBBakNONNk...........a....",  // 9
-  ".....................aDDCCCEBCBBBakNNKk...........aEa...",  // 10
-  ".....................aDDCCCEBCBBBa.kkk............aECa..",  // 11
-  "....................fJJIIIIIIIHHHHf...............aECa..",  // 12
-  "....................fIHHHHHHHGGGGGf...............aECa..",  // 13
-  "....................aDCCCCCDBBBBBAa..............aECa...",  // 14
-  "....................aDCDCCCDBBBDBAa..............aECa...",  // 15
-  "....................aCCACCCDBBBABAa..............aECa...",  // 16
-  "....................aBBBAAAAAAAAAAa..............aECa...",  // 17
-  "....................aEEEEDDDDDCCCCa.............aECa....",  // 18
-  "....................aCCCCCCDBBBAAAa.............aECa....",  // 19
-  "....................aaaaaaaaaaaaaaa.............aECa....",  // 20
-  ".................aaaCCCacbbbbbZZYYaaaaaa........aECa....",  // 21
-  "................aDDCCCCacbbbbZZZYaDDCCCCa.......aECa....",  // 22
-  "................aDCCCCBabbbbZZZYaDDCCCCCBa.....aECa.....",  // 23
-  "...............aDCCCkkkkkkkkkkkaDCCCCCCBBBa....aECa.....",  // 24
-  "................aCCkQQQOOOOONNNaCCCCCCBBBBa....aECa.....",  // 25
-  "................aCCkQQQOOOOOONNNaCCCCBBBBa.....aECa.....",  // 26
-  "................faCkQQQQOOOOOONNNaCaaaaaa.....aECa......",  // 27
-  "...........fffffHGkQQOOONNOOOOOONNaaaDCBa.....aECa......",  // 28
+  "........................................................",  // 2
+  "...........................kkkkkkkk.....................",  // 3
+  "..........................kQQQQQPPPkk...................",  // 4
+  ".........................kQPPQPPPOOONk..................",  // 5
+  ".........................kOPPPPOOOONNOk.................",  // 6
+  ".........................akffIHfkkONNONk................",  // 7
+  ".......................aaDCCCCaa.kONNONk................",  // 8
+  "......................aEDCCCCDBBakONNNOk...........a....",  // 9
+  ".....................aDDDCCCCDBBBakNONNk..........aEa...",  // 10
+  ".....................aDDCCCCCDBBBakNNKk...........aECa..",  // 11
+  ".....................fJJIIIIIIHHHf.kkk............aECa..",  // 12
+  "....................fIIHHHHHHHGGGGf...............aECa..",  // 13
+  "....................aDCCCCCCCBBBBBa..............aECa...",  // 14
+  "....................aDCCCCCCCBBBBAa..............aECa...",  // 15
+  "....................aCCCCCCCBBBBBAa..............aECa...",  // 16
+  "....................aCCCCCCCBBBBAAa..............aECa...",  // 17
+  "....................aCCCCCCBBBBBAAa.............aECa....",  // 18
+  "....................aDDDDDCCCCCBBBa.............aECa....",  // 19
+  "..................aaaaCCaaaaaaaaaaa.............aECa....",  // 20
+  "................aaDCCCaacbbbbbZZYa.aaa..........aECa....",  // 21
+  "...............aDDCCCCCBabbbbZZZYaaCCCaa........aECa....",  // 22
+  "...............aDCCCCCCBBabbZZZYYaDCCCCBa......aECa.....",  // 23
+  "..............aICCCCCCBBBakkkkkkaDCCCCBBa......aECa.....",  // 24
+  "...............aCCCCCBBBGaQQOOONaHCCCBBBa......aECa.....",  // 25
+  "...............aIICCBBBGaQQOOOONNaHHGGGGa......aECa.....",  // 26
+  "................aaHHHHHaQQOOOOONNaaaaaaaa.....aECa......",  // 27
+  "...........fffffHGaaaaaQONOOOOOOONNaaDCBa.....aECa......",  // 28
   "...........fIIHHHXkQQOOONNOOOOOONNkBaCCBa.....aECa......",  // 29
   "...........fIXXWWWkPPOOONNOOOOOONNkBaCCBBa....aECa......",  // 30
   "...........fIXXWWWkONOOOONNNNNNKKkBBAaCfff....aECa......",  // 31
@@ -77,19 +77,19 @@ const BASE = [
   "............fIHXkPOKOOOKNNNNNKkONNNNNNk.....fHGf........",  // 41
   ".............fIXkPOKOOKKNNNNKkONNNNNNKk......ff.........",  // 42
   ".............fIXkPOKOOKNNNNNKkNNNNNNKKk.................",  // 43
-  "..............fIkPOKOOKNNNNNKkNNNNNKKKk.................",  // 44
+  "..............fIkPOKOOKNNNNNKkIIIHHHGGk.................",  // 44
   "..............fkPOOKOOKNNNNNKkkkkkkkkkk.................",  // 45
   "...............kPOOKOOKNNNNKk..aDCCBa...................",  // 46
   "...............kOOKKNKNNKKKKk..aDCCBa...................",  // 47
-  "...............kOOKNNKNNKKKKk..aGGGGa...................",  // 48
-  "...............kOOKNNKNNKKKKk..aZZZZa...................",  // 49
-  "..............kOOOKNNKNNKKKk...abbbba...................",  // 50
-  "..............kOOOKNNKNKKKk....aDCCBa...................",  // 51
-  "..............kOOOKNKNKKkka....aDCBBa...................",  // 52
-  "..............kOOOKNKNKkBBa....aCCBBa...................",  // 53
-  "..............kOOOKNNkkkBAa....aCCBBa...................",  // 54
-  "..............kOOkkkkDCCBAa....aCCBBa...................",  // 55
-  "..............kkk...aDCCBAa..aaaaaaaa...................",  // 56
+  "...............kOOKNNKNNKKKk...aGGGGa...................",  // 48
+  "...............kOOKNNKNKKKk....aZZZZa...................",  // 49
+  "..............kOOOKNNKNKKka....abbbba...................",  // 50
+  "..............kOOOKNNKKkkBa....aDCCBa...................",  // 51
+  "..............kOOOKNKNkCBBa....aDCBBa...................",  // 52
+  "..............kOOOKNkkCkBBa....aCCBBa...................",  // 53
+  "..............kOOkkkDDCCBAa....aCCBBa...................",  // 54
+  "..............kkk...aDCCBAa....aCCBBa...................",  // 55
+  "....................aDCCBAa..aaaaaaaa...................",  // 56
   "..................aaaaaaaaa..aDDCCCCBa..................",  // 57
   "..................aDDCCCCBa..aBBBBBBBa..................",  // 58
   "..................aBBBBBBBa..aCCCCBBBa..................",  // 59
@@ -102,7 +102,7 @@ const BASE = [
 // down a pixel), the plume's tail and the cape's outer edge sway; no face, so no glance or blink ----
 const breath = (g) => shift(g, 0, 44, 0, 1);
 // the plume's tail lifts a pixel to the right (box in BASE rows; dy follows a breath)
-const plume = (g, dy = 0) => nudge(g, 33, 6 + dy, 40, 12 + dy, 1, 0);
+const plume = (g, dy = 0) => nudge(g, 33, 7 + dy, 40, 13 + dy, 1, 0);
 // the cape's outer (left) edge swings a pixel out; the column it leaves is refilled from BASE
 const hem = (g) => {
   const moved = nudge(g, 13, 44, 19, 57, -1, 0);
