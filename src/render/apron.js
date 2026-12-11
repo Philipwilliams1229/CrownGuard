@@ -52,6 +52,7 @@ import { groundKind, pixelTuft } from "./groundblend.js";
 import { paintRoadStrip } from "./road.js";
 import { coastTones, coastPixel } from "./coast.js";
 import { gateCrag, hasCrag } from "../data/gatecrag.js";
+import { riverOut } from "./riverout.js";
 
 // ---- shared bits -----------------------------------------------------------
 
@@ -246,16 +247,9 @@ const roadIndex = (pts) => {
 
 // A river that runs off the left, top or bottom edge keeps running (the
 // right-hand end goes in under the castle wall and stays there).
-const riversOut = () => RIVERS.map((rv, i) => {
-  const pts = rv.pts;
-  const off = ([x, y]) => x < 0 || y < 0 || y > H;
-  const grow = (a, b) => runOut(a[0], a[1], Math.atan2(a[1] - b[1], a[0] - b[0]), i * 3.1 + 1.7, 1400, 10, 30);
-  const head = off(pts[0]) ? grow(pts[0], pts[Math.min(2, pts.length - 1)]).reverse() : [];
-  const n = pts.length;
-  const tail = off(pts[n - 1]) ? grow(pts[n - 1], pts[Math.max(0, n - 3)]) : [];
-  const all = [...head, ...pts, ...tail];
-  return { pts: all, w: rv.w, segs: segsOf(all) };
-});
+// one course for every river past the board, shared with the live water (riverout.js): rivers whose ends
+// meet off the board run on as one (Glacier Foot's two arms used to cross in an X past its bottom edge)
+const riversOut = () => RIVERS.map((rv, i) => riverOut(rv, i, 1400, RIVERS));
 
 // ---- small things ----------------------------------------------------------
 
