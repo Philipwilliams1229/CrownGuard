@@ -533,7 +533,7 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
         if (o.dead || o.raisedBy !== e.id) continue;
         o.dead = true; o.hp = 0;
         g.risenFell = (g.risenFell || 0) + 1;
-        g.effects.push({ type: "death", etype: o.sprite || o.type, x: o.x, y: o.y, face: o.face, ttl: 550, life: 550, revived: true, lite: true });
+        g.effects.push({ type: "death", etype: o.sprite || o.type, x: o.x, y: o.y, face: o.face, mv: o.swimming ? 0 : o._mv, ttl: 550, life: 550, revived: true, lite: true });
       }
     }
     // a Risen knocked apart by steel, arrows or stones gets back up, once
@@ -572,6 +572,8 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
       }
     }
     // death animation: flash white, then crumble into pixels — a mixed-party
+    // (`mv`: the heading up / down the screen the board last drew it with, render/march.js
+    // vertOf; the crumble uses the same front / back / foreshortened view, draw.js)
     // foe crumbles in the look it actually wore. When the road is already
     // littered with crumbling bodies, the rest just flash and puff: a
     // hundred-goblin rout must not cost a hundred thousand pixels a frame.
@@ -581,7 +583,7 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
     // a boar rider's lancer leaps clear half the time, `splitChance`, and the
     // boar crumbles alone — otherwise the pair go down together)
     if (e.splitInto) e.splits = e.splitChance == null || (!e.revived && Math.random() < e.splitChance);
-    g.effects.push({ type: "death", etype: (e.splitInto && e.splits !== false && ENEMIES[e.type]?.deathSkin) || e.sprite || e.type, x: e.x, y: e.y, face: e.face, ttl: 550, life: 550, revived: !!e.revived, lite: dying >= 16 && !e.boss });
+    g.effects.push({ type: "death", etype: (e.splitInto && e.splits !== false && ENEMIES[e.type]?.deathSkin) || e.sprite || e.type, x: e.x, y: e.y, face: e.face, mv: e.swimming ? 0 : e._mv, ttl: 550, life: 550, revived: !!e.revived, lite: dying >= 16 && !e.boss });
     // the fallen lie where they fell — a necromancer may call them back (once)
     // — but only while the wave that felled them goes on: when it is cleared
     // they dissolve (update.js dissolveCorpses), and a necromancer raises only
