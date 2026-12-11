@@ -400,6 +400,16 @@ idle loops only: side walks, fights and views follow a pick. `node scripts/hero-
 out=<dir>/index.html notes=<weak notes json>` builds the page (line-ups per attempt, then hero by hero beside TODAY).
 Private Artifact "Crownguard Hero Style Concepts" (slug c30ca242-4927-4ab1-aa89-1f355a42d2a3). Weak spots are labelled
 on the page and were NOT sent to Fable for a fix pass first (a wide style round; fix after the pick). Awaiting the pick.
+**Round 2** (same day; the owner: "I like the tallness of B but with the designs of C. More expressive faces are nice", two new
+references of detailed HD-2D style RPG sprites, "do some like B and C, but then also some in this other style. I like our color
+palette and stuff better", then "I like the shading a lot on our 'OG' ones from today, so lets be careful not to lose that", and
+"go nuts" on usage). The brief's "# Round 2" section; refs `art/briefs/ref/hero-style-ref2-*.png`. Twenty files
+`concept/hero-r2-<hero>-<t|o1|o2|o3>.js`: **T** "Tall C" (each round-1 C artist resumed: C on B's taller body, head ~30%, livelier
+face, today's own ramps), **O1 / O3** (Opus) and **O2** (Fable) "Detailed" (about three heads tall, a three-quarter turn, dark
+tinted outline, 4-6 tone clusters, detail on every part, our colours and today's light). Render tags `<hero>_r2<x>`; page
+`node scripts/hero-style-page.mjs round=2 out=... notes=...` (today, round-1 B and C, then the four new). Private Artifact
+"Crownguard Hero Style Concepts, Round 2". Weak spots labelled on the page, not fixed first (common one: the face turns, the body
+stays square; two Osrics carry an added lantern). Awaiting the pick.
 
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
