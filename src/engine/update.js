@@ -1017,13 +1017,18 @@ const syncGateGuard = (g) => {
 const RETINUE_SLOTS = { melee: [[-17, 9], [17, 9]], ranged: [[-16, 13], [16, 13]] };
 const syncRetinue = (g) => {
   if (!g.bands) return;
-  const hero = g.bands.find((x) => x.kind === "hero");
-  let b = g.bands.find((x) => x.kind === "retinue");
-  const def = hero && HERO_RETINUE[hero.hero];
+  // one retinue per hero on the field (several heroes on some levels); a retinue whose hero is gone goes too
+  const heroes = g.bands.filter((x) => x.kind === "hero" && !x.leaving);
+  const ids = new Set(heroes.map((h) => h.id));
+  if (g.bands.some((x) => x.kind === "retinue" && !ids.has(x.heroId))) g.bands = g.bands.filter((x) => x.kind !== "retinue" || ids.has(x.heroId));
+  for (const hero of heroes) syncRetinueOf(g, hero);
+};
+const syncRetinueOf = (g, hero) => {
+  let b = g.bands.find((x) => x.kind === "retinue" && x.heroId === hero.id);
+  const def = HERO_RETINUE[hero.hero];
   const n = def ? retinueAt(hero.hero, hero.level) : 0;
   if (!n) { if (b) g.bands = g.bands.filter((x) => x !== b); return; }
-  if (!b || b.heroId !== hero.id) {
-    if (b) g.bands = g.bands.filter((x) => x !== b);
+  if (!b) {
     b = { id: nextId(), kind: "retinue", heroId: hero.id, hero: hero.hero, name: def.name, rig: def.rig, st: { ...def.st, count: 0 }, rally: hero.rally, units: [] };
     g.bands.push(b);
   }
@@ -1480,7 +1485,7 @@ export function updateGame(g, dt) {
         }
         if (b.kind === "hero" && b.leaving) {
           // he runs into the castle; when he is through the gate the new hero walks out of it
-          const u = b.units[0], sw = g.heroSwap, [gx, gy] = PTS[PTS.length - 1];
+          const u = b.units[0], sw = g.heroSwap?.[b.id], [gx, gy] = PTS[PTS.length - 1];
           const dx = gx - u.x, dy = gy - u.y, d = Math.hypot(dx, dy);
           const step = ((b.st?.unitSpeed || 105) * 1.5) * sdt;
           u.face = dx >= 0 ? 1 : -1;
@@ -1494,7 +1499,7 @@ export function updateGame(g, dt) {
               if (nb) { nb.rally = sw.rally; nb.units[0].emerge = 0; nb.units[0].fade = 0; nb.units[0].face = -1; }
               g.effects.push({ type: "flash", x: gx, y: gy - 6, ttl: 380 });
             }
-            g.heroSwap = null;
+            if (g.heroSwap) { delete g.heroSwap[b.id]; if (!Object.keys(g.heroSwap).length) g.heroSwap = null; }
           } else { u.x += (dx / d) * step; u.y += (dy / d) * step; }
           continue;
         }

@@ -48,7 +48,7 @@ const CREW_NAME = { riverwatch: "Skiff", falconry: "Falcon", assassin: "Blade", 
 const CREW_LABELS = { gunpowder: [["Bombs", "The bombardier"], ["Musket", "The musketeer"]] };
 import {
   towerNear, buildableAt, placeTower, upgradeTower, branchTower, ascendTower, sellTower,
-  startWave, restartWave, takeSnapshot, masterPlan, masterPlans, placeMasterTower, MASTER_MIN, buyCastleWork, raiseCastleWork, nextCastleWork, lowerAllWorks, callMilitia, placeBarricade, fieldHero, heroBand, heroAbilityState, fireHeroAbility, canSwapHero, swapHero,
+  startWave, restartWave, takeSnapshot, masterPlan, masterPlans, placeMasterTower, MASTER_MIN, buyCastleWork, raiseCastleWork, nextCastleWork, lowerAllWorks, callMilitia, placeBarricade, fieldHero, heroBand, heroBands, snapHeroes, heroAbilityState, fireHeroAbility, canSwapHero, swapHero,
 } from "./engine/actions.js";
 import { updateGame } from "./engine/update.js";
 import { draw } from "./render/draw.js";
@@ -135,7 +135,7 @@ const parkBattle = (g, leaving = true) => {
 // as it stands now, the hero wears the talents bought since.
 const resumeBattle = (g, ck, scope) => {
   const snap = JSON.parse(JSON.stringify(ck.snap));
-  if (snap.hero) snap.hero.talents = heroRecord(loadProfile(), snap.hero.key).talents;
+  for (const h of snapHeroes(snap)) h.talents = heroRecord(loadProfile(), h.key).talents;
   g.snapshot = snap;
   restartWave(g);
   g.castle = { ...loadCastle(scope) };
@@ -370,8 +370,10 @@ export default function Crownguard() {
     // won map's scripted waves at is paid out as his stars (see below).
     if (opts.hero !== false) {
       const [gx, gy] = PTS[PTS.length - 1];
-      const hk = opts.heroKey && HEROES[opts.heroKey] ? opts.heroKey : heroKey;
-      fieldHero(G.current, hk, opts.heroLevel || 1, gx - 70, gy + (gy > H / 2 ? -50 : 50), heroRecord(loadProfile(), hk).talents);
+      // several heroes on some levels (opts.heroKeys, art/briefs/two-heroes.md): each a step further up the road,
+      // never the same hero twice
+      const keys = (opts.heroKeys || [opts.heroKey && HEROES[opts.heroKey] ? opts.heroKey : heroKey]).filter((k, i, a) => HEROES[k] && a.indexOf(k) === i);
+      keys.forEach((hk, i) => fieldHero(G.current, hk, opts.heroLevel || 1, gx - 70 - 34 * i, gy + (gy > H / 2 ? -50 : 50), heroRecord(loadProfile(), hk).talents));
     }
     setHeroAward(null);
     setBuildOpen(false);
