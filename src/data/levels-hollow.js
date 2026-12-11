@@ -87,7 +87,7 @@ export const HOLLOW_LEVELS = [
       // ...and the boss, thirty waves deep
       {
         id: "hl5", name: "The Throne of Dust", realm: "thronedust", short: "Throne of Dust",
-        window: { from: 11, to: 34, count: 30, boss: true, heroes: 2 }, gold: 1200,
+        window: { from: 11, to: 34, count: 30, boss: true, heroes: 3 }, gold: 1100,
         blurb: "The drowned throne itself. Crypt wardens, amalgams that will not stay dead — and the Hollow King, calling his court out of the ground.",
       },
 ];

@@ -1423,8 +1423,19 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   saved in `crownguard.heroes`, then roster order; an array of keys is taken as is); a Change hero in a battle of several
   saves the band for the next such level; Free Play's Hero tab has a "Riding alongside" row (`heroMore` in sandbox.js;
   any makes the run easier than Classic, so no stars or XP). Buffs already take the larger (`Math.max`).
-  **The levels** (owner, 2026-12-11: "double heroes on the final levels of each campaign area, and all 5 for the final
-  fight"): `heroes: 2` on gw5, ir5, hl5; `heroes: 5` on the Jarl's Fjord (the campaign's last level). Not retuned yet.
+  **The levels** (owner, 2026-12-11): `heroes: 3` on each chapter's boss level (gw5, ir5, hl5; first 2, then "3 on the
+  final levels in each section instead"), `heroes: 5` on the Jarl's Fjord (the campaign's last level, "all 5 for the
+  final fight"). Starting gold cut a little for it: gw5 1500 -> 1350, ir5 1400 -> 1250, hl5 1200 -> 1100, the Jarl's
+  Fjord 1300 -> 1150. More to come on these levels: see the wishlist's "Boss levels fight back" and "Mid-chapter mini-bosses".
+- **Boss levels fight back** (2026-12-11, owner, with the extra heroes: "make the crowd swell more and the bosses
+  tougher. They're too easy to kill rn"): on each chapter's boss level (gw5, ir5, hl5, the Jarl's Fjord) a bigger crowd
+  swell (waves.js `crowd` / a level's own lever) and tougher bosses (the dragon, the Lord Marshal, the Hollow King, the Rime
+  Jarl: health, armor or phases). Re-sim each against the one-hero numbers before showing the owner.
+- **Mid-chapter mini-bosses** (2026-12-11, owner: "a second in command type battle that happens on level 8 of each place.
+  Two guys there too"): level 8 of every chapter (the Barrowfields gw4, Kestrel Head, Wightwood hl3, Glacier Foot) becomes a
+  battle against the chief's second in command, with 2 heroes (`window.heroes: 2`, set only once the mini-boss is in, so the
+  level is not just easier). Needs a lieutenant per army (figure, rules, Field Guide row) and its wave(s); put designs to
+  the owner first.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
