@@ -49,11 +49,11 @@ const HEAD_L = [
   "...rTtttSSRRaDECCBa.......",  // 12
   "..rTSpeRSSRRaDACCBa.......",  // 13
   ".rTSSRTSSSRUaBBBBBBa......",  // 14
-  ".rRUSSSSSRRUaDDDCCCBa.....",  // 15
-  "...rTSSSSRRUaCCCCBBBa.....",  // 16
-  "...ruuRSSRUUaBAAAAAAa.....",  // 17
-  "..rSTSSRRUUUaaaaaaaa......",  // 18
-  "...rrrrrRU................",  // 19
+  ".rRUSRRSSSRUaDDDCCCBa.....",  // 15
+  "...rTSSSSSRUaCCCCBBBa.....",  // 16
+  "...ruuRSSSRraBAAAAAAa.....",  // 17
+  "..rSTSSSrrUUaaaaaaaa......",  // 18
+  "...rrrrrUR................",  // 19
 ];
 // the head, facing right (laid at x 8, row 3)
 const HEAD_R = [
@@ -72,11 +72,11 @@ const HEAD_R = [
   ".......aDECCBaTSSStttSr...",  // 12
   ".......aDACCBaTSSSRepSSr..",  // 13
   "......aBBBBBBaSTSSSTRSSSr.",  // 14
-  ".....aDDDCCCBaSSSSSSSRURr.",  // 15
+  ".....aDDDCCCBaSSSSSRRSURr.",  // 15
   ".....aCCCCBBBaRSSSSSSSr...",  // 16
-  ".....aBAAAAAAaURSSSRuur...",  // 17
-  "......aaaaaaaaUURRSSSSRr..",  // 18
-  "................URrrrrr...",  // 19
+  ".....aBAAAAAAarSSSSRuur...",  // 17
+  "......aaaaaaaaRUrrSSSSRr..",  // 18
+  "................RUrrrrr...",  // 19
 ];
 
 // the body facing left, no head
@@ -224,8 +224,8 @@ const sway = (base, s) => (g, dy = 0) => {
   const keep = s.d < 0 ? s.hx1 : s.hx0;
   return put(h, keep, 48, base.slice(48, 58).map((r) => r[keep]));
 };
-const blinkL = (g) => put(g, 19, 15, ["SSS", "tSS"]);
-const blinkR = (g) => put(g, 26, 15, ["SSS", "SSt"]);
+const blinkL = (g) => put(g, 19, 15, ["SSS", "ttR"]);
+const blinkR = (g) => put(g, 26, 15, ["SSS", "Rtt"]);
 const swayL = sway(LEFT, { px0: 33, px1: 39, hx0: 33, hx1: 40, d: 1 });
 const swayR = sway(RIGHT, { px0: 8, px1: 14, hx0: 7, hx1: 14, d: -1 });
 export const CLIPS = {

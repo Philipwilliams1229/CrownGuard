@@ -4,6 +4,10 @@
 // head is turned a little toward the camera so the front's face 2 (concept/hero-r5-aldric-base.js) carries over: the near
 // eye whole (brow, lid, white, iris) as in the front, the far eye a one-pixel sliver under its brow, the nose breaking the
 // far cheek's line, the front's mouth and chin. The body, cap, plume and guard are round 6's. One sun, upper left.
+// The cap turned to match, kept simple: a one-pixel sliver of the FAR side of the helm shows beside the far brow and eye
+// (stamp rows 11-13), the brow band is one pixel wider toward the face, and the near guard is round 6's. The nose is a small
+// wedge (rows 14-15) that breaks the far cheek's line by one pixel; the jaw tapers to the chin and the mail neck shows under it.
+// Stamp positions and sizes are unchanged (20 x 26 at LEFT (14, 3), RIGHT (8, 3)); blinkL / blinkR close both eyes.
 //
 // LAYOUT for the walk / attack artists who build on this file (screen x, rows; LEFT = 47 - x of RIGHT):
 //   HEAD_L / HEAD_R: the head as its own stamp, 20 rows x 26 cols, laid with put() at
@@ -45,14 +49,14 @@ const HEAD_L = [
   "...aDCCCCCCCCCBBBAa...kKk.",  // 8
   "..fJJJIIIIIIIHHHGGf.......",  // 9
   ".fHHHHHHGGGGGFFFFf........",  // 10
-  ".aCsRRRssRUaDCCCBa........",  // 11
-  ".aCtSSttttRaDECCBa........",  // 12
-  ".aCqTSeqtSRaDACCBa........",  // 13
-  ".aCpTSepeSRaBBBBBBa.......",  // 14
-  ".rSTTRSSSRUaDDDCCCBa......",  // 15
-  "..rSSRSSSRUaCCCCBBBa......",  // 16
-  "..rRuuUSRRUaBAAAAAAa......",  // 17
-  "...rSTTRUrraaaaaaaa.......",  // 18
+  ".aCsRRRssRRaDCCCBa........",  // 11
+  ".aCtSSttttSaDECCBa........",  // 12
+  ".aCqTSeqtSSaDACCBa........",  // 13
+  ".rSpTSepeSRaBBBBBBa.......",  // 14
+  "rSTTSRSSSSRaDDDCCCBa......",  // 15
+  ".rrSSRSSSRUaCCCCBBBa......",  // 16
+  "..rRuuUSRUraBAAAAAAa......",  // 17
+  "...rSTTRrZYaaaaaaaa.......",  // 18
   "....rrrrr.................",  // 19
 ];
 // the head, facing right (laid at x 8, row 3)
@@ -71,11 +75,11 @@ const HEAD_R = [
   "........aDCCCBaRRssRRUsBa.",  // 11
   "........aDECCBaSttttSRtBa.",  // 12
   "........aDACCBaTStqeSSqBa.",  // 13
-  ".......aBBBBBBaTSepeSSpBa.",  // 14
-  "......aDDDCCCBaSTSSSRSSRr.",  // 15
-  "......aCCCCBBBaRSSSSRSRr..",  // 16
-  "......aBAAAAAAaURSSUuuRr..",  // 17
-  ".......aaaaaaaarrUSSSRr...",  // 18
+  ".......aBBBBBBaTSepeSSpSr.",  // 14
+  "......aDDDCCCBaSTSSSRSSSRr",  // 15
+  "......aCCCCBBBaRSSSSRSRrr.",  // 16
+  "......aBAAAAAAarRSSUuuRr..",  // 17
+  ".......aaaaaaaaYZrRSSRr...",  // 18
   ".................rrrrr....",  // 19
 ];
 

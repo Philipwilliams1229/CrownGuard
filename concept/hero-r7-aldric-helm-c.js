@@ -93,19 +93,19 @@ const BODY = [
 
 // the helmet, one stamp laid at (14, 1): "_" empties the base's old cap and plume, "." keeps the base (the face)
 const HELM = [
-  "_________________________kkk__",  // 1
-  "_kkk___________________kkQPOk_",  // 2
-  "kQQPkk________________kQQPPOk_",  // 3
-  "kQPPOOk___aaaaaaa____kQQPPOKk_",  // 4
-  "_kQPPOk_aaDEEDCCBaa__kQPPOKPOk",  // 5
-  "kkKQPOkaDDEEECCCBBBakQPPOKPPOk",  // 6
-  "kQPKPOaCDEEDECCCBBBAaQPOKPPONk",  // 7
-  "kPPOKOaCDEDDECCCBBBAaPPOKPOKOk",  // 8
-  "_kPOKffDDDDDECCCBBBfffOOKOOKNk",  // 9
-  "__kkfIHfDDDDDCCBBBfIIHfNKONkk_",  // 10
-  "____fIHfCCCCCBBBBAfIHGf_______",  // 11
-  "____fHGfIIIJIHHHHGfHGFf_______",  // 12
-  "_____ffHHHHHHGGGGGFfff________",  // 13
+  "_________________________ff___",  // 1
+  "__ff____________________fJIf__",  // 2
+  "_fJIf__________________fJIHf__",  // 3
+  "_fIIHf____aaaaaaa_____fJIHGf__",  // 4
+  "__fIHGf_aaDEEDCCBaa__fJIHGf___",  // 5
+  "__ffIHGfDDEEECCCBBBafJIHHff___",  // 6
+  "__fJIHGGfEEDECCCBBBAfIIHGIf___",  // 7
+  "__fIIHGGfEDDECCCBBBfJIHHGf____",  // 8
+  "___fIHGGfDDDECCCBBBfIIHGff____",  // 9
+  "___ffIHGfDDDDCCBBBfJIHGGIf____",  // 10
+  "____fHGfCCCCCBBBBAAfHHGGf_____",  // 11
+  "_____fIJIIIfQOfHHGGGFf________",  // 12
+  "_____fHHHHHfONfGGGFFFf________",  // 13
   "......aD.........aCBAa........",  // 14
   ".....aDC.........aCBAa........",  // 15
   ".....aDC.........aCBAa........",  // 16
@@ -117,11 +117,11 @@ const HELM = [
 ];
 const BASE = put(BODY, 14, 1, HELM);
 
-// ---- the idle loop (the base's): a breath (everything above the hem down a pixel), the near wing's tip and the cape's
-// hem sway, a glance aside and a blink ----
+// ---- the idle loop (the base's): a breath (everything above the hem down a pixel), the cape's hem sways, a glint runs
+// up the near wing, a glance aside and a blink ----
 const breath = (g) => shift(g, 0, 43, 0, 1);
-// the near wing's upper feathers lean a pixel back (box in BASE rows; dy follows a breath)
-const wing = (g, dy = 0) => nudge(g, 36, 1 + dy, 43, 5 + dy, 1, 0);
+// a glint on the near wing's leading edge (gold wings do not flutter): two shine pixels, higher on the second call
+const wing = (g, dy = 0, hi = 0) => (hi ? put(g, 38, 3 + dy, [".J", "J."]) : put(g, 35, 7 + dy, ["JJ"]));
 // the cape's back edge swings a pixel out; the column it leaves is refilled from BASE so no hole opens
 const hem = (g) => {
   const moved = nudge(g, 42, 40, 48, 58, 1, 0);
@@ -133,5 +133,5 @@ const blink = (g) => put(g, 22, 16, ["SS..SSS", "tt..ttt"]);
 const glance = (g) => put(g, 22, 16, ["qq..qqt", "pe..pee"]);
 
 export const CLIPS = {
-  idle: { ms: 1800, frames: [BASE, breath(BASE), wing(breath(BASE), 1), glance(hem(wing(BASE))), glance(hem(BASE)), blink(BASE)] },
+  idle: { ms: 1800, frames: [BASE, breath(BASE), wing(breath(BASE), 1), glance(hem(wing(BASE, 0, 1))), glance(hem(BASE)), blink(BASE)] },
 };
