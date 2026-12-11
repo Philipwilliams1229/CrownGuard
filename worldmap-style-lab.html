@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Dev tool, world map rework round 1 (the look): /worldmap-style-lab.html?mod=greenwood[&only=still]
+     -> .shots/wms_<mod>.png, wms_<mod>_golden.png, wms_<mod>_loop_c<cols>r<rows>_fps8.png -->
+<html><head><meta charset="utf-8"><title>world map style lab</title>
+<style>body{background:#20242c;color:#e8e0c8;font-family:monospace;padding:12px}canvas{image-rendering:pixelated}</style></head>
+<body><pre id="status">painting…</pre><script type="module">
+const q = new URLSearchParams(location.search), mod = q.get("mod") || "greenwood";
+const M = await import(`/concept/worldmap/style-${mod}.js?t=${Date.now()}`);
+const save = (cv, name) => fetch("/__shot?name=" + name, { method: "POST", body: cv.toDataURL("image/png").slice(22) });
+const mk = () => document.createElement("canvas");
+const t0 = performance.now(); const a = mk(); await M.paint(a, { frame: 0, sun: "noon" }); const ms = performance.now() - t0;
+document.body.appendChild(a); await save(a, `wms_${mod}`);
+let msg = `saved .shots/wms_${mod}.png  ${a.width}x${a.height}  first paint ${ms.toFixed(0)}ms`;
+if (q.get("only") !== "still") {
+  for (const s of (q.get("suns") || "golden").split(",")) { const g = mk(); await M.paint(g, { frame: 0, sun: s }); await save(g, `wms_${mod}_${s}`); }
+  const n = M.FRAMES || 8, cols = Math.min(4, n), rows = Math.ceil(n / cols), sh = mk();
+  sh.width = a.width / 2 * cols; sh.height = a.height / 2 * rows;     // the loop at half size: a centre crop
+  const c = sh.getContext("2d"); let tl = 0;
+  const [cx, cy] = (q.get("loopAt") || `${a.width / 4},${a.height / 4}`).split(",").map(Number);
+  for (let i = 0; i < n; i++) { const f = mk(); const t = performance.now(); await M.paint(f, { frame: i, sun: "noon" }); tl += performance.now() - t; c.drawImage(f, cx, cy, a.width / 2, a.height / 2, (i % cols) * a.width / 2, Math.floor(i / cols) * a.height / 2, a.width / 2, a.height / 2); }
+  await save(sh, `wms_${mod}_loop_c${cols}r${rows}_fps8`);
+  msg += `\ngolden saved; loop ${n} frames (crop from ${cx},${cy}; &loopAt=x,y moves it), mean frame paint ${(tl / n).toFixed(0)}ms`;
+}
+document.getElementById("status").textContent = msg; document.title = "DONE";
+</script></body></html>
