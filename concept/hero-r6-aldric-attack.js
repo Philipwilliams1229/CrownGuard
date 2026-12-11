@@ -11,11 +11,11 @@
 //     (stamp cols >= 13, rows 0-9) is cut off and laid with a lag (PLUME).
 //   BODY_L is the side file's body with the far sword arm erased (cols 0-14, rows 8-38), cut into:
 //     UPPER (rows 0-50 without the cape), CAPE (the red cape behind the back, sheared per row to lag), FRONT leg and BACK
-//     leg (rows 51-62). The back leg has a heel-up foot (TIPTOE) for the lunge.
+//     leg (rows 51-62). The lunge has its own hand-pixelled legs (LUNGE: front knee out, back leg straight, heel up).
 //   The far arm + sword are drawn per frame (draw order: smear, upper arm, forearm, couter, sword, fist) UNDER the body,
 //     so the body, shield and head hide what is behind them.
-// Frames: 12 at 80 ms (960 ms): 0 guard, 1 lift, 2 cock, 3-4 wind-up held, 5 the blade comes over, 6 strike (lunge, a
-// bright smear), 7 follow-through low (a dim smear), 8 hold, 9-10 recover, 11 guard.
+// Frames: 12 at 80 ms (960 ms): 0 guard, 1 lift, 2 cock, 3-4 wind-up held, 5 the blade comes over, 6 strike (lunge, the
+// smear: a cream crescent with a pale inner edge), 7 follow-through low, 8 hold, 9-10 recover, 11 guard.
 import { put } from "./hero-r1-kit.js";
 import { CLIPS as SIDE } from "./hero-r6-aldric-side.js";
 
@@ -252,18 +252,18 @@ const drawSmear = (L, p0, p1, bright) => {
 // fist = where the far fist is, deg = the blade's angle (0 forward / left, 90 up, 180 back), bend = the elbow's side,
 // plume / cape = how far they lag (+ = trailing right).
 const P = [
-  { fist: [9.7, 33], deg: 81, bend: 1, sh: [0, 0], legs: 0, plume: 0, cape: 0 },      // 0 guard
-  { fist: [11, 24], deg: 92, bend: 1, sh: [0, 0], legs: 0, plume: 0, cape: 0 },       // 1 the lift: fist up the front
-  { fist: [33, 17], deg: 125, bend: -1, sh: [1, 0], legs: 0, plume: -1, cape: 0 },   // 2 cock: the fist goes back past the helm
-  { fist: [37, 17], deg: 145, bend: -1, sh: [1, 0], legs: 0, plume: -1, cape: -1 },  // 3 wind-up: blade back behind the head
-  { fist: [37, 18], deg: 152, bend: -1, sh: [1, 0], legs: 0, plume: 0, cape: -1 },   // 4 held, a little deeper
-  { fist: [12, 11], deg: 100, bend: 1, sh: [0, 0], legs: 1, plume: 1, cape: 0 },     // 5 the blade comes over the helm
-  { fist: [4, 27], deg: -20, bend: 1, sh: [-2, 1], legs: 2, plume: 2, cape: 2, smear: 2 },   // 6 STRIKE
-  { fist: [9, 40], deg: -55, bend: 1, sh: [-2, 2], legs: 2, plume: 1, cape: 2 },   // 7 follow-through low
-  { fist: [10, 40], deg: -58, bend: 1, sh: [-2, 2], legs: 2, plume: 0, cape: 1 },    // 8 held
-  { fist: [8, 36], deg: 10, bend: 1, sh: [-1, 1], legs: 1, plume: 0, cape: 1 },      // 9 recover: the blade rises
-  { fist: [9, 34], deg: 55, bend: 1, sh: [0, 0], legs: 0, plume: 0, cape: 0 },       // 10
-  { fist: [9.7, 33], deg: 76, bend: 1, sh: [0, 0], legs: 0, plume: 0, cape: 0 },     // 11 back in guard
+  { fist: [9.7, 33], deg: 81, bend: -1, sh: [0, 0], legs: 0, plume: 0, cape: 0 },      // 0 guard
+  { fist: [11, 24], deg: 92, bend: -1, sh: [0, 0], legs: 0, plume: 0, cape: 0 },       // 1 the lift: fist up the front
+  { fist: [33, 17], deg: 125, bend: 1, sh: [1, 0], legs: 0, plume: -1, cape: 0 },   // 2 cock: the fist goes back past the helm
+  { fist: [37, 17], deg: 145, bend: 1, sh: [1, 0], legs: 0, plume: -1, cape: -1 },  // 3 wind-up: blade back behind the head
+  { fist: [37, 18], deg: 152, bend: 1, sh: [1, 0], legs: 0, plume: 0, cape: -1 },   // 4 held, a little deeper
+  { fist: [8, 15], deg: 100, bend: -1, sh: [0, 0], legs: 1, plume: 1, cape: 0 },     // 5 the blade comes over the helm
+  { fist: [4, 27], deg: -20, bend: -1, sh: [-2, 1], legs: 2, plume: 2, cape: 2, smear: 2 },   // 6 STRIKE
+  { fist: [9, 40], deg: -55, bend: -1, sh: [-2, 2], legs: 2, plume: 1, cape: 2 },   // 7 follow-through low
+  { fist: [10, 40], deg: -58, bend: -1, sh: [-2, 2], legs: 2, plume: 0, cape: 1 },    // 8 held
+  { fist: [8, 36], deg: 10, bend: -1, sh: [-1, 1], legs: 1, plume: 0, cape: 1 },      // 9 recover: the blade rises
+  { fist: [9, 34], deg: 55, bend: -1, sh: [0, 0], legs: 0, plume: 0, cape: 0 },       // 10
+  { fist: [9.7, 33], deg: 76, bend: -1, sh: [0, 0], legs: 0, plume: 0, cape: 0 },     // 11 back in guard
 ];
 const SHOULDER = [24, 26];
 function shoulder(p) { return [SHOULDER[0] + OX + p.sh[0], SHOULDER[1] + OY + p.sh[1]]; }
