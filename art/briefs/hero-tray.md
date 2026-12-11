@@ -104,3 +104,11 @@ means ready, picked = the War Room's PICKED: `#4a5162` + `inset 0 -3px 0 #e8e0c8
   column clear of the gold / lives chips, the wave chip, speed buttons and the tray head. Check where the road meets the gate
   (it ends on the right): the column should not sit over the gate itself if it can be avoided.
 Render with `node scripts/herotray-render.mjs opt=d` / `opt=e` (all phone and iPad cases).
+
+## The pick (2026-12-11)
+
+The owner picked **E** ("E for sure. I like the even boxes. and i like how it goes vertical to keep things
+out of the way"). Asked to see five heroes: rendered `n5-idle / fight / menu / aim / dead` (phone) and
+`n5-idle / menu` (iPad) and added at the top of the page. All five tiles, the Masons and the militia fit
+below the gate on a phone; the menu fans left over the board's last stretch of road. The tray's foot is
+now empty on the right, room to spare. Not built yet.

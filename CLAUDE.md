@@ -1408,7 +1408,7 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   built on branch `claude/multi-hero-engine` (see the brief's Status), waiting on the tray pick. Round 2 (owner: "the today
   view, but just split the box", "like B but on the right side"): D `concept/herotray-d.jsx` (today's foot, hero box split
   per hero) and E `concept/herotray-e.jsx` (B fixed as a column on the board's right edge over the castle, clear of the
-  gate), added to the same page. Awaiting the pick.
+  gate), added to the same page. **The owner picked E** ("I like the even boxes ... it goes vertical to keep things out of the way"); five heroes shown on the same page (cases `n5-*` in herotray-render.mjs): all five fit below the gate on a phone. Next (when asked): build E into the game and wire the UI side on the engine branch.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in

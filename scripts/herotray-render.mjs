@@ -9,8 +9,8 @@ const ROOT = new URL("..", import.meta.url).pathname;
 const CASES = {
   phone: ["n1-idle", "n2-idle", "n3-fight", "n4-idle", "n2-dead", "n2-aim", "n2-menu", "n1-idle-nomasons",
     // the owner (2026-12-11): every count with a hero raised and his abilities open
-    "n1-menu", "n3-menu", "n4-menu", "n4-aim"],
-  ipad: ["n1-idle", "n3-fight", "n2-menu", "n1-menu", "n4-menu"],
+    "n1-menu", "n3-menu", "n4-menu", "n4-aim", "n5-idle", "n5-fight", "n5-menu", "n5-aim", "n5-dead"],
+  ipad: ["n1-idle", "n3-fight", "n2-menu", "n1-menu", "n4-menu", "n5-idle", "n5-menu"],
 };
 const SIZES = { phone: [844, 390, true], ipad: [1180, 820, false] };
 const want = q.cases ? new Set(q.cases.split(",")) : null;
