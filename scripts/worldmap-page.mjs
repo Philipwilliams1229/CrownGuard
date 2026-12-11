@@ -23,7 +23,8 @@ const REG = [
     weak: ["The ruin's tower reads more square than round at this size.", "The delta's side threads meet the main channel in stiff T shapes; the oxbow ponds look a little stamped."] },
   { id: "crown", name: "The Crownlands", season: "late autumn", at: [656, 100],
     what: "Kingshold, the walled capital with its citadel on the river island, three bridges, the Rimewall across the north, Blackcliff's harbour on the Hoarfirth, hedged fields and autumn woods.",
-    fixed: "", weak: [] },
+    fixed: "The Rimewall is rebuilt as ridges with one lit and one shaded side (it was streaky), the river's two arms now differ (a wide slow west arm with an islet, a narrow kinked east arm), the road runs in legs between the bridges instead of a perfect arc, the outer houses are proper cottages, the smoke shows.",
+    weak: ["The Rimewall is cleaner but its peaks now stand in a rather even row.", "Undercliff's crag (lower right) goes flat at golden hour.", "The moor west of the gorge is still mottled."] },
   { id: "rime", name: "The Rimewater", season: "deep winter", at: [362, -486],
     what: "The north fjord coast: Wolfsound and the Seal Fjord, pack ice, the glacier that feeds the Aldwater, its milky tarn, a steading with beached longships, spruce woods.",
     fixed: "Snow in three flat tones in big wind shapes (the scribbles are gone), rock in a few big faces, pack ice graded from huge plates to small brash, a bigger steading on a trampled yard, a packed-snow road with sledge ruts instead of the highway.",
@@ -34,7 +35,7 @@ const REG = [
     weak: ["The bridge is still a small slab at this size.", "The middle may now read a little empty.", "The churchyard is a neat rectangle."] },
 ];
 const has = (f) => fs.existsSync(SH + f);
-const loopOf = (tag) => fs.readdirSync(SH).find((f) => f.startsWith(`wms_${tag}_loop_c`));
+const loopOf = (tag) => { const l = fs.readdirSync(SH).filter((f) => f.startsWith(`wms_${tag}_loop_`)); return l.find((f) => f.includes("town")) || l[0]; };
 const DATA = REG.map((r) => {
   const fix = has(`wms_${r.id}-fix.png`) ? r.id + "-fix" : null, v = {};
   v.today = today(...r.at);
