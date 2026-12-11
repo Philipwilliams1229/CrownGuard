@@ -104,7 +104,7 @@ costumes or poses): `art/briefs/ref/hero-style-ref2-tall.png` (one figure at two
 proportion guide; the taller one is the target), `hero-style-ref2-sheet.png` (many small figures in many poses),
 `hero-style-ref2-close.png` (a row enlarged).
 
-Round 1's files stay as they are (`concept/hero-r1-*`). Round 2's are `concept/hero-r2-<hero>-<t|o1|o2>.js`, same
+Round 1's files stay as they are (`concept/hero-r1-*`). Round 2's are `concept/hero-r2-<hero>-<t|o1|o2|o3>.js`, same
 format and kit (`import ... from "./hero-r1-kit.js"`), same renderer
 (`node scripts/hero-style-render.mjs mod=concept/hero-r2-<hero>-<x>.js tag=<hero>_r2<x>`), same "Before you report".
 Every hero keeps OUR colours and gear (the list above); the owner likes our palette better than the references'.
@@ -123,7 +123,7 @@ upturned brim and the crown). osric: the tonsure read as a bowl cut (an older ma
 ring low at the sides, grey in it). hale: the tabard read as blue shorts (an unbroken skirt hem across), brows lost.
 ysolde: the hair read as a veil (loose locks breaking the outline, a visible hairline and parting).
 
-## O1 and O2, "the detailed RPG style" (two fresh artists per hero, each on their own; do not look at each other's)
+## O1, O2 and O3, "the detailed RPG style" (three fresh artists per hero, each on their own; do not look at each other's)
 Our hero drawn the way the new references draw theirs. What makes those sprites "so detailed besides being so
 pixelated" (copy these things):
 - **Proportions:** about 3 heads tall at this size (head ~30-33% with hair or helm), a real torso, arms that reach
@@ -145,6 +145,14 @@ pixelated" (copy these things):
 - **High contrast and saturation**, light from the upper left.
 Use OUR hero's palette (start from the fig file's colours and build a 4-5 step ramp for each; push saturation a
 little), OUR gear, and a pose that suits the hero. The weapon large and readable, clear of the face.
-O1 and O2 are the same ask given to two artists; make it your own best version.
+O1, O2 and O3 are the same ask given to three artists; make it your own best version.
 Idle loop as before (4-6 frames: breath, blink, one live thing); with a turned pose, a cloak or hair sway reads well.
 Budget about 40 tool calls. Report the same things, plus: does every area have detail, and does it still read at 1x?
+
+## Keep today's shading (the owner, same day, after round 2 started; applies to T, O1, O2, O3)
+"I like the shading a lot on our 'OG' ones from today, so let's be careful not to lose that." So: open today's
+figure of your hero (`.shots/hs_<hero>_today_sheet.png`, and its colours in `src/render/pix/fig-*.js`) and carry its
+SHADING over: the same light from the upper left, the same ramp of tones on each material (its lit top, its body
+tone, its shaded right and underside, the bright shine on steel, the darker tinted one-pixel line), the same
+softness of step between them. The new style changes the proportions, pose, face and amount of detail; the way a
+surface is lit should still look like ours. Never flat fills. Say in your report how you matched it.
