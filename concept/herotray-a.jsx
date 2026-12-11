@@ -38,7 +38,8 @@ function HeroTile({ h, i, wide, H }) {
     <button className={cls} aria-label={`${h.name}: move and abilities`}
       style={{ flex: wide ? "1 1 0" : "1 1 0", minWidth: 0, height: H, padding: wide ? "3px 6px 3px 3px" : "2px 2px 3px", gap: wide ? 6 : 0,
         flexDirection: wide ? "row" : "column", justifyContent: wide ? "flex-start" : "center", alignItems: "center", position: "relative",
-        overflow: h.picked && !h.dead ? "visible" : "hidden", transform: h.picked ? "translateY(-2px)" : "none" }}
+        overflow: h.picked && !h.dead ? "visible" : "hidden", transform: h.picked ? "translateY(-6px)" : "none", zIndex: h.picked ? 2 : "auto",
+        boxShadow: h.picked ? "inset 0 0 0 2px var(--gold), inset 3px 3px 0 var(--wood-deep), 0 6px 0 var(--ink)" : undefined }}
       onClick={() => set({ state: h.menu ? "idle" : "menu", sel: i })}>
       <span className={wide ? "cg-well" : undefined} style={{ position: "relative", width: wide ? 30 : "100%", height: wide ? H - 8 : face, flexShrink: 0,
         display: "flex", alignItems: "center", justifyContent: "center", filter: h.dead ? "grayscale(1) brightness(0.55)" : "none" }}>
@@ -50,7 +51,7 @@ function HeroTile({ h, i, wide, H }) {
       {!wide && <span style={{ position: "absolute", right: 3, top: 3 }}><Lamps abilities={h.abilities} size={6} /></span>}
       {h.aiming && <span style={{ position: "absolute", left: wide ? 26 : 2, bottom: wide ? 4 : 9, color: "var(--gold-lt)", zIndex: 3 }}><FlagIcon size={10} /></span>}
       {wide && (
-        <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
+        <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3, overflow: "hidden" }}>
           <span style={{ fontSize: 10, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, textAlign: "left" }}>{h.short}</span>
           <span className="cg-bar" style={{ height: 6 }}><i style={{ width: `${Math.round(100 * hpf)}%`, background: hpCol(hpf) }} /></span>
           <span style={{ display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}>
@@ -142,7 +143,7 @@ function Foot({ compact }) {
   const wide = heroes.length === 1;
   return (
     <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 4, flexShrink: 0 }}>
-      {picked && <div style={{ position: "absolute", left: 0, right: 0, bottom: "100%", marginBottom: 4, zIndex: 5 }}><Orders h={picked} compact={compact} /></div>}
+      {picked && <div style={{ position: "absolute", left: 0, right: 0, bottom: "100%", marginBottom: 10, zIndex: 5 }}><Orders h={picked} compact={compact} /></div>}
       <div style={{ display: "flex", gap: 4, alignItems: "stretch" }}>
         {heroes.map((h, i) => <HeroTile key={h.key} h={h} i={i} wide={wide} H={H} />)}
         {oneRow && crewList.map(([k, c]) => <CrewTile key={k} kind={k} c={c} H={H} />)}

@@ -70,7 +70,7 @@ function HeroTile({ h, i, t }) {
       {h.dead && (<>
         <span aria-hidden style={{ position: "absolute", left: 2, right: 2, top: 2, zIndex: 2, height: `calc(${Math.round(100 * (1 - h.back))}% - 4px)`,
           background: "rgba(20,12,22,0.55)", borderBottom: "2px solid rgba(240,210,120,0.85)" }} />
-        <span className="cg-num" style={{ position: "absolute", inset: 0, zIndex: 4, display: "flex", alignItems: "center", justifyContent: "center", fontSize: t > 42 ? 15 : 13, color: "#e07a72" }}>{h.respawn}</span>
+        <span className="cg-num" style={{ position: "absolute", left: 0, right: 0, top: 8, bottom: "45%", zIndex: 4, display: "flex", alignItems: "center", justifyContent: "center", fontSize: t > 42 ? 15 : 13, color: "#e07a72" }}>{h.respawn}</span>
       </>)}
       {/* aiming the move: a flag over his tile */}
       {h.aiming && (
@@ -104,6 +104,9 @@ function Fan({ h, wave0 }) {
   return (
     <div style={{ position: "absolute", left: 0, bottom: "calc(100% + 10px)", transform: `scale(${1 / 1.12})`, transformOrigin: "bottom left" }}>
     <div className="cg-pop" style={{ display: "flex", flexDirection: "column", gap: 4, transformOrigin: "bottom left" }}>
+      <span className="cg-label" style={{ alignSelf: "flex-start", padding: "3px 6px", background: "var(--slate)", border: "2px solid var(--ink)", fontSize: 10, whiteSpace: "nowrap" }}>
+        {h.name} · Lv <span className="cg-num" style={{ fontSize: 10, textShadow: "1px 1px 0 var(--ink)" }}>{h.level}</span>
+      </span>
       {wave0 && <button className="cg-btn cg-btn--slate" style={{ ...row, height: 28, minHeight: 28, width: 104, fontSize: 9 }}>Change hero</button>}
       {list.map((a) => {
         const ready = a.state === "ready";

@@ -171,7 +171,7 @@ function Seal({ crew, label, armed, onTap, children }) {
   );
 }
 
-function Board({ s = 1 }) {
+function Board({ s = 1, compact }) {
   const lab = useLab();
   const heroes = mockHeroes(lab), crews = mockCrews(lab);
   const [armed, setArmed] = useState(null);     // a crew waiting for its spot on the road (the lab has no state for it)
@@ -179,7 +179,9 @@ function Board({ s = 1 }) {
   return (
     <div className="cg-hud" style={{ position: "absolute", left: 0, top: 0, transform: `scale(${s})`, transformOrigin: "0 0", pointerEvents: "none" }}>
       <style>{CSS}</style>
-      <div style={{ position: "absolute", left: LEFT, top: TOP, display: "flex", alignItems: "center", gap: 7, pointerEvents: "auto", width: "max-content" }}>
+      {/* a phone stacks gold over lives, so the band runs beside the gold chip; a tall screen lays its chips (gold, lives,
+          the level's name) in one row, so there the band is the line under them */}
+      <div style={{ position: "absolute", left: compact ? LEFT : 10, top: compact ? TOP : 58, display: "flex", alignItems: "center", gap: 7, pointerEvents: "auto", width: "max-content" }}>
         {heroes.map((h, i) => (h.picked ? <Card key={h.key} hero={h} i={i} />
           : h.dead ? <Fallen key={h.key} hero={h} i={i} />
           // while one hero is raised into his card the others step back a shade (still whole, still tappable)
