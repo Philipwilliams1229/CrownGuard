@@ -12,22 +12,29 @@ const TAKES = [["today", "Today", "the hero as he or she is in the game now (sid
 const R2 = q.round === "2";
 if (R2) TAKES.splice(0, TAKES.length, ["today", "Today", "the hero in the game now (side view): the shading you like"], ["b", "Round 1 · B", "the taller body you liked"], ["c", "Round 1 · C", "the design you liked"],
   ["r2t", "Tall C", "C's design on B's taller body, with a more expressive face"], ["r2o1", "Detailed 1", "the detailed RPG-sprite way of drawing, in our colours and gear"], ["r2o2", "Detailed 2", "the same ask, a second artist"], ["r2o3", "Detailed 3", "the same ask, a third artist"]);
-const modOf = (h, t) => t.startsWith("r2") ? `concept/hero-r2-${h}-${t.slice(2)}.js` : `concept/hero-r1-${h}-${t}.js`;
+const R3 = q.round === "3";
+// round 3: "pick" is the drawing the owner picked as the base (Detailed 1; Hale's is Detailed 2)
+const PICK = { hale: "r2o2" }, shotOf = (h, t) => t === "pick" ? (PICK[h] || "r2o1") : t;
+if (R3) TAKES.splice(0, TAKES.length, ["pick", "Your pick", "the round-2 drawing these start from (Detailed 1; for Hale, Detailed 2)"], ["r3v1", "1 · Fixed", "the same pose with its weak spots fixed"], ["r3v2", "2 · Bolder turn", "the whole body turned, with more weight and attitude"], ["r3v3", "3 · A second eye", "a different artist's own fix, free to change the pose"]);
+const modOf = (h, t0) => { const t = shotOf(h, t0); return t.startsWith("r3v") ? `concept/hero-r3-${h}-${t.slice(3)}.js` : t.startsWith("r2") ? `concept/hero-r2-${h}-${t.slice(2)}.js` : `concept/hero-r1-${h}-${t}.js`; };
 const data = {};
 for (const [h] of HEROES) for (const [t] of TAKES) {
-  const mp = `${SH}hs_${h}_${t}_meta.json`; if (!fs.existsSync(mp)) continue;
+  const st = shotOf(h, t), mp = `${SH}hs_${h}_${st}_meta.json`; if (!fs.existsSync(mp)) continue;
   const m = JSON.parse(fs.readFileSync(mp, "utf8")), c = m.clips.idle;
   let note = "";
   if (t !== "today") { try { const M = await import(`${ROOT}${modOf(h, t)}?${Date.now()}`); note = M.NOTE || ""; } catch {} }
-  data[`${h}_${t}`] = { ...c, tall: m.tall, note, weak: weak[`${h}_${t}`] || [], src: "data:image/png;base64," + fs.readFileSync(`${SH}hs_${h}_${t}_idle.png`).toString("base64") };
+  data[`${h}_${t}`] = { ...c, tall: m.tall, note, weak: weak[`${h}_${t}`] || [], src: "data:image/png;base64," + fs.readFileSync(`${SH}hs_${h}_${st}_idle.png`).toString("base64") };
 }
-const ref = R2 ? "data:image/png;base64," + fs.readFileSync(ROOT + "art/briefs/ref/hero-style-ref2-tall.png").toString("base64") : "data:image/jpeg;base64," + fs.readFileSync(ROOT + "art/briefs/ref/hero-style-ref.jpg").toString("base64");
-const INTRO = R2 ? `<h1>Hero style concepts, round 2</h1>
+const ref = R2 || R3 ? "data:image/png;base64," + fs.readFileSync(ROOT + "art/briefs/ref/hero-style-ref2-tall.png").toString("base64") : "data:image/jpeg;base64," + fs.readFileSync(ROOT + "art/briefs/ref/hero-style-ref.jpg").toString("base64");
+const INTRO = R3 ? `<h1>Hero style concepts, round 3</h1>
+<p>You picked Detailed 1, asked for its weak spots fixed and for three more of each hero. Your notes on the way: Ysolde keeps Detailed 2's hair, Hale starts from his Detailed 2, and Osric is slimmed down.</p>
+<p><b>1 · Fixed</b> keeps the pose and fixes the weak spots. <b>2 · Bolder turn</b> turns the whole body, not just the face. <b>3 · A second eye</b> is another artist's own fix, free to change the pose. The first figure in every row is the drawing you picked, for comparison.</p>
+` : R2 ? `<h1>Hero style concepts, round 2</h1>
 <p>You said: the tallness of B with the designs of C, more expressive faces, and some in the style of your new references, in our own colours. And: keep the shading of today's heroes.</p>
 <p><b>Tall C</b> is each hero's round-1 C redrawn on B's taller body with a livelier face, by the same artist. <b>Detailed 1, 2 and 3</b> are three artists' tries at the way your new references are drawn: about three heads tall, turned a little to one side, a dark outline, many small steps of tone, detail on every part.</p>
 <p class="mute">Round 1's B and C and today's figure stand first in each row to compare. Standing poses with a small idle loop only; the small figures are about board size.</p>` : null;
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${R2 ? "Crownguard Hero Style Concepts, Round 2" : "Crownguard Hero Style Concepts"}</title>
+<title>${R3 ? "Crownguard Hero Style Concepts, Round 3" : R2 ? "Crownguard Hero Style Concepts, Round 2" : "Crownguard Hero Style Concepts"}</title>
 <meta name="claude:search" content="A concept review sheet for the Crownguard tower defense game: its five heroes redrawn three ways each in a big-headed, front-facing pixel style, beside the heroes as they are today. Small animated pixel figures play in rows on dark grey or grass; buttons switch the background and speed.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -67,7 +74,7 @@ ${INTRO || `<h1>Hero style concepts</h1>
 <p>Your five heroes, tried three ways each in the style of the picture you sent: facing us, big heads, short bodies, flat colour, a face of a few pixels, one large clear weapon. Each attempt was drawn by its own artist.</p>
 <p><b>A · Straight</b> follows the reference's recipe most closely. <b>B · Taller</b> draws the same way on a more grown-up body. <b>C · Our finish</b> keeps the reference's proportions and finishes them like the rest of the game (tinted outline, light from the upper left).</p>
 <p class="mute">These are standing poses only, with a small idle loop. The game mostly shows heroes from the side, walking and fighting; those views get drawn once a direction is picked. The small figures under each one are about the size they would be on the board.</p>
-`}</div><figure style="margin:0"><img alt="The reference picture" src="${ref}"><small>${R2 ? "Your new reference (size and proportions)" : "Your reference"}</small></figure></div>
+`}</div><figure style="margin:0"><img alt="The reference picture" src="${ref}"><small>${R3 ? "Your reference from round 2" : R2 ? "Your new reference (size and proportions)" : "Your reference"}</small></figure></div>
 <div class="bar" role="group" aria-label="View"><span class="mute">Background</span><button data-stage="dark" aria-pressed="true">Dark grey</button><button data-stage="grass" aria-pressed="false">Grass</button><span class="sep"></span><span class="mute">Speed</span><button data-speed="1" aria-pressed="true">Playing</button><button data-speed="0" aria-pressed="false">Paused</button></div>
 <h2>The line-ups</h2><p class="mute">Each attempt as a set of five, the way your reference shows its characters.</p>
 <div id="lines"></div>
@@ -94,7 +101,7 @@ Promise.all(Object.keys(D).map(load)).then(()=>{
   for(const [t,name,what] of TAKES){const cv=lineup(t,4);if(!cv)continue;L.append(el("h3",null,esc(name)));L.append(el("p","mute",esc(what)));const d=el("div","line");d.append(cv);L.append(d);}
   const Hs=document.getElementById("heroes");
   for(const [h,name,what] of HEROES){Hs.append(el("h3",null,esc(name)));Hs.append(el("p","mute",esc(what)));const grid=el("div","grid");
-    for(const [t,tn] of TAKES){const k=h+"_"+t,c=D[k];if(!c)continue;const cell=el("div","cell"+((t==="today"||t==="b"||t==="c")&&TAKES.length>4||t==="today"?" ref":""));cell.append(el("b",null,esc(tn)));
+    for(const [t,tn] of TAKES){const k=h+"_"+t,c=D[k];if(!c)continue;const cell=el("div","cell"+((t==="today"||t==="b"||t==="c")&&TAKES.length>4||t==="today"||t==="pick"?" ref":""));cell.append(el("b",null,esc(tn)));
       const big=el("div","stage big");big.append(fig(k,6));cell.append(big);
       const sm=el("div","stage small");sm.append(fig(k,2),fig(k,1));cell.append(sm);
       if(c.note)cell.append(el("p",null,esc(c.note)));for(const w of c.weak)cell.append(el("p","weak",esc(w)));
