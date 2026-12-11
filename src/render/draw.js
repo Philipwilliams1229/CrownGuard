@@ -10,6 +10,7 @@
 // actual pixels. Sprites that opt into `px: 1` (see sprites.js) now get four
 // times the pixels inside the same footprint.
 
+import { VIEW, viewW, viewH } from "./view.js";
 import { pmStart, pm } from "./perfmark.js";
 import { W, H, CELL, S, INK, CASTLE_HP, RALLY_RANGE, RES } from "../data/constants.js";
 import { REALM } from "../data/maps.js";
@@ -123,7 +124,10 @@ export function draw(g, canvas, bufRef) {
   if (!cv) return;
   // The buffer is RES times the board on each side: everything below draws
   // in world units and the transform does the rest, so curves come out curved.
-  if (cv.width !== W * RES) { cv.width = W * RES; cv.height = H * RES; }
+  // (since 2026-12-11 the canvas shows the whole VIEW, render/view.js: the board plus the land past it
+  // on a screen of another shape; a lab's board-sized canvas keeps the board-only view)
+  const PW = Math.round(viewW() * RES), PH = Math.round(viewH() * RES);
+  if (cv.width !== PW || cv.height !== PH) { cv.width = PW; cv.height = PH; }
   // Painted straight onto the screen's canvas (2026-11-22: it used to go to a hidden copy first and be
   // copied across, a whole board of pixels a frame for nothing; the browser shows a canvas only once
   // the frame's work is done, so nothing half-drawn is ever seen). `bufRef` is no longer used.
@@ -133,11 +137,12 @@ export function draw(g, canvas, bufRef) {
   // how packed the road is this frame, for the crowd's small extras (render/lod.js)
   lodFrame(g, typeof performance !== "undefined" ? performance.now() : g.time * 1000);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, W * RES, H * RES);
+  ctx.clearRect(0, 0, PW, PH);
   ctx.save();
   // cached art is stamped pixel for pixel; zoom scales those pixels whole
   ctx.imageSmoothingEnabled = false;
   ctx.scale(RES, RES);
+  ctx.translate(-VIEW.x0, -VIEW.y0);
   if (g.shake > 0 && prefs.shake) ctx.translate(S((Math.random() - 0.5) * g.shake), S((Math.random() - 0.5) * g.shake));
   ctx.scale(g.cam.zoom, g.cam.zoom);
   ctx.translate(-g.cam.x, -g.cam.y);
@@ -814,6 +819,7 @@ export function draw(g, canvas, bufRef) {
   // zoom and screen shake can't drag the vignette around with them.
   ctx.save();
   ctx.scale(RES, RES);
+  ctx.translate(-VIEW.x0, -VIEW.y0);
   drawGrade(ctx);
   drawBanner(ctx, g);
   ctx.restore();
@@ -825,8 +831,9 @@ export function draw(g, canvas, bufRef) {
   if (g.paused && g.phase !== "won" && g.phase !== "lost") {
     sc.save();
     sc.scale(RES, RES);
+    sc.translate(-VIEW.x0, -VIEW.y0);
     sc.fillStyle = "rgba(16,14,20,0.5)";
-    sc.fillRect(0, 0, W, H);
+    sc.fillRect(VIEW.x0, VIEW.y0, VIEW.x1 - VIEW.x0, VIEW.y1 - VIEW.y0);
     sc.fillStyle = "#e8d47a";
     sc.font = canvasFont("board", 24, true);
     sc.textAlign = "center"; sc.textBaseline = "middle";

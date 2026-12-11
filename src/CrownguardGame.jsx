@@ -54,6 +54,7 @@ import { updateGame } from "./engine/update.js";
 import { draw } from "./render/draw.js";
 import { weatherVeil, paintWeatherEdge } from "./render/weatherfx.js";
 import { paintApron } from "./render/apron.js";
+import { VIEW, setView } from "./render/view.js";
 import TowerPortrait from "./ui/TowerPortrait.jsx";
 import EnemyIcon from "./ui/EnemyIcon.jsx";
 import EnemyTooltip from "./ui/EnemyTooltip.jsx";
@@ -269,6 +270,11 @@ export default function Crownguard() {
   // the canvas's css size (w, h), and the visible box it's shown in (vw, vh)
   const [boardCss, setBoardCss] = useState({ w: 720, h: 480, vw: 720, vh: 480, x: 0, y: 0 });
   const boardCssRef = useRef(boardCss);
+  // the view (world units) a board placement shows: the board at (x, y + crop) in the cell, the cell round it
+  const viewOf = (b) => {
+    const k = b.w / W, oy = b.y + Math.round((b.vh - b.h) / 2);
+    return { x0: Math.floor(-b.x / k), y0: Math.floor(-oy / k), x1: Math.ceil((b.cw - b.x) / k), y1: Math.ceil((b.ch - oy) / k) };
+  };
   boardCssRef.current = boardCss;
   // The screen, and the whole battle screen's box inside the safe area. When
   // the screen is wider than the 3:2 board (a phone on its side, a desktop),
@@ -324,6 +330,10 @@ export default function Crownguard() {
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen, wide]);
+
+  // the world rect the battle canvas shows: the board and the land past it, as far as the play cell
+  // runs (render/view.js; owner 2026-12-11: "extend the drawn map, but not the playable area")
+  useEffect(() => { if (boardCss.cw) setView(viewOf(boardCss)); }, [boardCss]);
 
   // the realm's landscape beyond the map: repainted (cached) whenever the
   // play area, the map's place in it or the realm changes
@@ -705,7 +715,7 @@ export default function Crownguard() {
       // a painter's fault must cost one frame's picture, never freeze the board for good
       // (anything the player does to the board changes one of these: then it is painted at once, at full pace)
       const hv = g.hover, up = g.upPreview;
-      const k2 = `${g.selectedId}|${g.buildMode}|${hv ? `${hv[0] | 0},${hv[1] | 0}` : ""}|${g.cam.x}|${g.cam.y}|${g.cam.zoom}|${g.rallyFor}|${g.towers.length}|${g.phase}|${Math.floor(g.gold)}|${up ? up.id : ""}|${g.masterBuild ? 1 : 0}|${g.skiffPick ?? ""}|${g.paused ? 1 : 0}|${g.lives}|${canvasRef.current ? 1 : 0}`;
+      const k2 = `${g.selectedId}|${g.buildMode}|${hv ? `${hv[0] | 0},${hv[1] | 0}` : ""}|${g.cam.x}|${g.cam.y}|${g.cam.zoom}|${g.rallyFor}|${g.towers.length}|${g.phase}|${Math.floor(g.gold)}|${up ? up.id : ""}|${g.masterBuild ? 1 : 0}|${g.skiffPick ?? ""}|${g.paused ? 1 : 0}|${g.lives}|${canvasRef.current ? 1 : 0}|${VIEW.x0},${VIEW.y0},${VIEW.x1},${VIEW.y1}`;
       if (k2 !== sig) { sig = k2; stirred = now; }
       const calm = now - stirred > CALM_MS;
       // nothing on the move (owner, 2026-11-30: "drop to 30 when non movement"): no foe on the field, no shot
@@ -831,9 +841,7 @@ export default function Crownguard() {
       const g = G.current;
       if (!g) return;
       ev.preventDefault();
-      const rect = cv.getBoundingClientRect();
-      const px = ((ev.clientX - rect.left) / rect.width) * W;
-      const py = ((ev.clientY - rect.top) / rect.height) * H;
+      const [px, py] = boardPx(ev.clientX, ev.clientY);
       const z0 = g.cam.zoom;
       const z = Math.min(3, Math.max(1, z0 * Math.exp(-ev.deltaY * 0.0022)));
       if (z === z0) return;
@@ -848,17 +856,22 @@ export default function Crownguard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen]);
 
-  const screenPos = (ev) => {
+  // a point on the screen in the board's own screen units (0..W across the board at any zoom; the
+  // canvas shows the whole VIEW, so a point beside the board reads below 0 or past W)
+  const boardPx = (clientX, clientY) => {
     const cv = canvasRef.current;
     const rect = cv.getBoundingClientRect();
-    return [((ev.clientX - rect.left) / rect.width) * W, ((ev.clientY - rect.top) / rect.height) * H];
+    return [VIEW.x0 + ((clientX - rect.left) / rect.width) * (VIEW.x1 - VIEW.x0), VIEW.y0 + ((clientY - rect.top) / rect.height) * (VIEW.y1 - VIEW.y0)];
   };
+  const screenPos = (ev) => boardPx(ev.clientX, ev.clientY);
   const worldPos = (ev) => {
     const g = G.current;
     const [px, py] = screenPos(ev);
     if (!g) return [px, py];
     return [g.cam.x + px / g.cam.zoom, g.cam.y + py / g.cam.zoom];
   };
+  // the same, or null past the board (no hover, no ghost out there)
+  const boardPos = (ev) => { const p = worldPos(ev); return p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H ? null : p; };
   const clampCam = (g) => {
     const z = g.cam.zoom;
     g.cam.x = Math.min(Math.max(0, g.cam.x), W - W / z);
@@ -905,6 +918,8 @@ export default function Crownguard() {
   const handleTap = (x, y) => {
     const g = G.current;
     if (!g || g.phase === "won" || g.phase === "lost" || g.paused) return;
+    // a tap on the land past the board (render/view.js) plays nothing: it folds the tray home, as before
+    if (x < 0 || x > W || y < 0 || y > H) { trayHome(); return; }
     if (g.rallyFor === "hero") {
       const b = heroBand(g);
       // he goes only where the foe walks: a tap off the road sends him to
@@ -1007,7 +1022,7 @@ export default function Crownguard() {
     // a parked hall: the finger nudges it from where it stands
     const nudge = g.buildMode && ev.pointerType !== "mouse" && parkRef.current === g.buildMode && g.hover;
     if (nudge) dragRef.current.nudge = { hx: g.hover[0], hy: g.hover[1], moved: false };
-    else if (g.buildMode) g.hover = worldPos(ev);
+    else if (g.buildMode) g.hover = boardPos(ev);
   };
   const onCanvasMove = (ev) => {
     const g = G.current;
@@ -1038,7 +1053,7 @@ export default function Crownguard() {
       }
       return;
     }
-    g.hover = worldPos(ev);
+    g.hover = boardPos(ev);
     if (d.down && !g.buildMode && g.cam.zoom > 1) {
       const [px, py] = screenPos(ev);
       if (d.panned || Math.hypot(px - d.sx, py - d.sy) > 6) {
@@ -1206,6 +1221,13 @@ export default function Crownguard() {
   // things over the middle (the tower card) keep the full inset
   const cornerBot = compact && vp.landscape ? 0 : inset.bottom;
   const cropTop = Math.round((boardCss.vh - boardCss.h) / 2);
+  // the battle canvas's place in the play cell: the VIEW the board's placement gives (render/view.js),
+  // capped as setView caps it
+  const viewCss = (() => {
+    const k = boardCss.w / W, v = viewOf(boardCss), cap = (a) => Math.min(160, Math.max(0, a));
+    const x0 = -cap(-v.x0), y0 = -cap(-v.y0), x1 = W + cap(v.x1 - W), y1 = H + cap(v.y1 - H);
+    return { left: boardCss.x + x0 * k, top: boardCss.y + cropTop + y0 * k, width: (x1 - x0) * k, height: (y1 - y0) * k };
+  })();
   const scaleAt = (origin) => (s === 1 ? {} : { transform: `scale(${s})`, transformOrigin: origin });
   // what the next tap will do, on a parchment ribbon across the top of the board
   const ribbon = (text, label, cancel) => (
@@ -1794,8 +1816,9 @@ export default function Crownguard() {
       if (!cv || !g) return null;
       const r = cv.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return null;
-      const px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * H;
-      return [g.cam.x + px / g.cam.zoom, g.cam.y + py / g.cam.zoom];
+      const [px, py] = boardPx(e.clientX, e.clientY);
+      const x = g.cam.x + px / g.cam.zoom, y = g.cam.y + py / g.cam.zoom;
+      return x < 0 || x > W || y < 0 || y > H ? null : [x, y];   // the land past the board is only picture
     };
     const move = (e) => {
       const d = tileDrag.current, g = G.current;
@@ -1979,14 +2002,15 @@ export default function Crownguard() {
         <canvas ref={apronRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", opacity: ui.zoom > 1 ? 0.45 : 1, transition: "opacity 0.3s" }} />
         <div ref={veilRef} aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
         <canvas ref={edgeRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", left: boardCss.x, top: boardCss.y, width: boardCss.vw, height: boardCss.vh, overflow: "hidden", background: REALMS[realmId].GRASS }}>
-          <canvas
-            ref={canvasRef} width={W * RES} height={H * RES}
-            onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasCancel}
-            onPointerLeave={(ev) => { if (ev.pointerType === "mouse" && G.current) G.current.hover = null; }}
-            onContextMenu={(ev) => ev.preventDefault()}
-            style={{ position: "absolute", left: 0, top: cropTop, width: boardCss.w, height: boardCss.h, display: "block", cursor: ui.buildMode ? "copy" : ui.zoom > 1 ? "grab" : "pointer", touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
-          />
+        {/* the battle: the board and the land past it, one canvas over the whole play cell (render/view.js) */}
+        <canvas
+          ref={canvasRef}
+          onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasCancel}
+          onPointerLeave={(ev) => { if (ev.pointerType === "mouse" && G.current) G.current.hover = null; }}
+          onContextMenu={(ev) => ev.preventDefault()}
+          style={{ position: "absolute", left: viewCss.left, top: viewCss.top, width: viewCss.width, height: viewCss.height, display: "block", cursor: ui.buildMode ? "copy" : ui.zoom > 1 ? "grab" : "pointer", touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
+        />
+        <div className="cg-boardbox" style={{ position: "absolute", left: boardCss.x, top: boardCss.y, width: boardCss.vw, height: boardCss.vh, overflow: "hidden", pointerEvents: "none" }}>
 
           {/* top centre: what the next tap will do */}
           {ui.buildMode && ribbon(
