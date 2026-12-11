@@ -641,9 +641,9 @@ function build(sunId) {
     if (Math.hypot(u - 101, v - 128) < 4.2) continue;                        // the market square
     if (u > 112 && u < 124 && v > 112 && v < 122) continue;                  // the cathedral close
     if (rnd() < 0.04) continue;
-    const w = 8 + ((rnd() * 4) | 0), d = 4 + ((rnd() * 2) | 0), wh = 3 + ((rnd() * 3) | 0);
+    const gable = rnd() < 0.3, w = gable ? 8 + ((rnd() * 2) | 0) : 9 + ((rnd() * 4) | 0), d = gable ? 6 : 4 + ((rnd() * 2) | 0), wh = 4 + ((rnd() * 2) | 0);
     const roof = rnd() < 0.7 ? ROOF_TILE : ROOF_SLATE;
-    const sp = house(w, d, wh, roof, rnd() < 0.55 ? WALL_LIME : rnd() < 0.5 ? WALL_TIMBER : WALL_STONE, { chimney: rnd() < 0.3, ol: 0.38 });
+    const sp = house(w, d, wh, roof, rnd() < 0.55 ? WALL_LIME : rnd() < 0.5 ? WALL_TIMBER : WALL_STONE, { chimney: rnd() < 0.3, ol: 0.38, gable });
     houses.push(sp); add(sp, u + (rnd() - 0.5) * 0.8, v + (rnd() - 0.5) * 0.6, { town: 1 });
   }
   // the cathedral: a long slate nave and a west tower
@@ -660,7 +660,16 @@ function build(sunId) {
   for (const [du, dv] of [[-7, -3], [3.5, -3], [-7, 3.2], [3.5, 3.2]]) add(tower(3, 34, ROOF_SLATE, { cone: 9, win: true }), ROCK.u - 2.5 + du + 1.8, ROCK.v + dv + 0.2, { ctower: 1 });
   // suburbs at the bridge feet, Blackcliff, Undercliff, the farms
   RNG = 4242;
-  const hamlet = (list) => { for (const [u, v, w, d, wh, roof, wall, ch] of list) add(house(w, d, wh, roof, wall, { chimney: ch, ol: 0.45 }), u, v, { hamlet: 1 }); };
+  // a cottage at the town's edge: 10x7, 14x7 or an L, a third gable-on, each with a lean-to or a hedged yard
+  let CK = 0;
+  const hedge = (wpx, hpx) => { const sp = new Sp(wpx + 2, hpx + 2, 1, hpx); for (let x = 0; x < wpx; x++) for (const y of [0, hpx - 1]) if ((x * 7 + y) % 9) sp.set(x + 1, y, grade(RAMP[MAT.GRASS][y ? 0 : 1], 0.4)); for (let y = 0; y < hpx; y++) for (const x of [0, wpx - 1]) sp.set(x + 1, y, grade(RAMP[MAT.GRASS][0], 0.4)); return sp; };
+  const cottage = (u, v, roof, wall, ch) => {
+    const k = CK++ % 6, gable = k === 1 || k === 4, L = k === 3, w = gable ? 9 : k % 2 ? 14 : 10;
+    add(house(w, 7, 5, roof, wall, { chimney: ch, ol: 0.45, gable, lean: !gable && k % 2 === 0 ? 4 : 0 }), u, v, { hamlet: 1 });
+    if (L) add(house(7, 7, 5, roof, wall, { ol: 0.45, gable: true, door: false }), u - w / (2 * S) + 0.6, v + 1.6, { hamlet: 1 });
+    else if (gable || k % 2) add(hedge(9, 6), u - w / (2 * S) - 1.6, v + 0.4);
+  };
+  const hamlet = (list) => { for (const [u, v, w, d, wh, roof, wall, ch] of list) cottage(u, v, roof, wall, ch); };
   hamlet([
     [203, 140.5, 9, 4, 5, ROOF_THATCH, WALL_LIME, 1], [209, 143, 10, 5, 5, ROOF_SLATE, WALL_STONE, 1], [204, 146, 7, 4, 4, ROOF_THATCH, WALL_TIMBER, 0],
     [7, 104, 11, 5, 5, ROOF_THATCH, WALL_LIME, 1], [3, 108, 14, 6, 7, ROOF_TILE, WALL_TIMBER, 0],
@@ -672,23 +681,24 @@ function build(sunId) {
   RNG = 99;
   for (const [u, v] of [[72, 100], [76, 95], [130, 100], [126, 95], [65, 112], [137, 112], [118, 147], [84, 148], [90, 150]]) {
     if (stopClear(u, v, 7)) continue;
-    add(house(8 + ((rnd() * 4) | 0), 4, 4, rnd() < 0.5 ? ROOF_TILE : ROOF_THATCH, rnd() < 0.5 ? WALL_TIMBER : WALL_LIME, { chimney: rnd() < 0.5, ol: 0.45 }), u, v, { hamlet: 1 });
+    cottage(u, v, rnd() < 0.5 ? ROOF_TILE : ROOF_THATCH, rnd() < 0.5 ? WALL_TIMBER : WALL_LIME, rnd() < 0.5);
   }
   for (let k = 0; k < 26; k++) { const u = 76 + (k % 6) * 2.2 + (rnd() - 0.5) * 0.6, v = 141 + ((k / 6) | 0) * 2.4 + (rnd() - 0.5) * 0.5; if (!inCity(u, v, 1.04) && landAt(u, v) && !waterNear(u, v, 1.5) && !stopClear(u, v, 6.5)) place("oak", u, v, 0.05); }
   // farmsteads in the open country: a house, a barn, a rick, a thorn-hedged paddock
   for (const [u, v] of [[124, 72], [72, 68], [226, 102]]) {
-    add(house(10, 5, 5, ROOF_THATCH, WALL_LIME, { chimney: true, ol: 0.45 }), u, v, { hamlet: 1 });
-    add(house(14, 6, 6, ROOF_TILE, WALL_TIMBER, { ol: 0.45, door: false }), u + 4.2, v - 2.2, { hamlet: 1 });
+    add(house(14, 7, 5, ROOF_THATCH, WALL_LIME, { chimney: true, ol: 0.45 }), u, v, { hamlet: 1 });
+    add(house(22, 9, 8, ROOF_TILE, WALL_TIMBER, { ol: 0.45, door: false, rise: 4 }), u + 5.6, v - 2.6, { hamlet: 1 });   // the barn, a landmark
     const rick = new Sp(7, 7, 3, 6); blob(rick, 3.5, 3.5, 2.6, 2.4, ROOF_THATCH, { seed: u, rag: 0.2, tex: 0.1 }); rick.outline(0.5); add(rick, u - 3, v - 1.5);
     for (let a = 0; a < 40; a++) { const e = (a / 10) | 0, t = (a % 10) / 10, cs = [[-7, -4], [9, -4], [9, 6], [-7, 6]], p0 = cs[e], p1 = cs[(e + 1) % 4], uu = u + lerp(p0[0], p1[0], t), vv = v + lerp(p0[1], p1[1], t) + (e === 1 || e === 3 ? 0 : (rnd() - 0.5) * 0.4); if (landAt(uu, vv) && !roadNear(uu, vv, 1.8) && !stopClear(uu, vv, 6.5) && !waterNear(uu, vv, 1.2)) place(rnd() < 0.1 ? "oak" : "thorn", uu, vv, rnd() * 0.6); }
   }
   // Blackcliff: a harbour town packed under its black cliff at the firth's head, a pier, a harbour light
   RNG = 31337;
-  for (let v = 60.5; v < 82; v += 2.7) for (let u = 162; u < 186; u += 2.6 + rnd() * 0.6) {
-    const uu = u + (((v * 10) | 0) % 2) * 1.2;
-    if (!landAt(uu, v) || waterNear(uu, v, 1.4) || stopClear(uu, v, 7) || roadNear(uu, v, 1.6) || HAt(uu * S, v * S) > 20 || rnd() < 0.12) continue;
-    add(house(8 + ((rnd() * 4) | 0), 4, 4 + ((rnd() * 2) | 0), rnd() < 0.6 ? ROOF_SLATE : ROOF_TILE, rnd() < 0.7 ? WALL_LIME : WALL_TIMBER, { chimney: rnd() < 0.45, ol: 0.45 }), uu, v, { hamlet: 1 });
-  }
+  { let row = 0; for (let v = 60.5; v < 82; v += 3.6, row++) { let col = 0; for (let u = 161 + (row % 2) * 1.3; u < 186; col++) {
+    const vv = v + (row % 2 ? 0.6 : 0) + (col % 2) * 0.5, gw = col % 3 === 2 ? 2.2 : 0;    // staggered rows, a lane every third house
+    const uu = u; u += 3.4 + gw + rnd() * 0.5;
+    if (!landAt(uu, vv) || waterNear(uu, vv, 1.4) || stopClear(uu, vv, 7) || roadNear(uu, vv, 1.8) || HAt(uu * S, vv * S) > 20 || rnd() < 0.1) continue;
+    cottage(uu, vv, rnd() < 0.6 ? ROOF_SLATE : ROOF_TILE, rnd() < 0.7 ? WALL_LIME : WALL_TIMBER, rnd() < 0.45);
+  } } }
   add(house(16, 6, 7, ROOF_SLATE, WALL_STONE, { ol: 0.5, door: false }), 172, 61, { hamlet: 1 });      // the salt store
   { const lt = tower(3, 18, ROOF_SLATE, { flat: true, win: true }); add(lt, 186.5, 57.4, { harbour: 1 }); }
   { // the pier: a stone mole out from the head, its face to the water
