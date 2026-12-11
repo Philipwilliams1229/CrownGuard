@@ -8,10 +8,11 @@
 // halberd). The halberd stays in his RIGHT hand: it crossed from screen left (front) to screen right, grounded and
 // plumb, the crescent blade still facing outward (now our right), the back hook toward his body, the tassel between.
 // What a back shows: the sallet's dome and its flared tail over the mail at the nape, the red crest as a ridge down the
-// back of the dome streaming past the nape, a sliver of cheek and the tip of the grey moustache past the helmet's left
-// edge (no face), the navy cloak over the whole back with its folds and a red lining turned at the near edge, the far
-// forearm reaching out from behind the body to the haft, the near elbow out and the plain fist on the hip, the heels.
-// Hidden by drawing (never deleted): the far elbow and upper arm under the cloak, the boots' calves under the hem.
+// back of the dome streaming past the nape, the drooping tip of the grey moustache past the helmet's left edge (no
+// face), the navy cloak over the whole back with its folds and a red lining turned at the near edge, the far
+// forearm reaching out from behind the body to the haft, the near elbow out and the plain fist on the hip, the cloak parted behind the
+// near leg (the front's parting) over the tabard's gold hem and the back of the leg, the heels.
+// Hidden by drawing (never deleted): the far elbow and upper arm under the cloak, the legs and the tabard under the cloak.
 import { put, nudge } from "./hero-r1-kit.js";
 export const NAME = "Captain Hale, round 5, back view";
 export const NOTE = "Hale seen from behind, facing up the screen with the front's slight turn: the near shoulder and the fist on the hip on our left, the halberd in his right hand on our right, grounded, its blade facing out. The crest runs down the back of the sallet and over the nape; a sliver of cheek and his moustache tip show past the helmet. In the idle he breathes, the cloak's hem swings and the tassel stirs, and as in the front's glance he turns his head a hair further away (the cheek goes).";
@@ -109,36 +110,66 @@ const HEAD = [           // at (10, 6): the crest's ridge down the back of the d
   "..AEEDDDDRTSSSRCCBBA.",
   "..OHHGGGGRTSSRPPPPPO.",
   "..AEEDDDDRTSSRCCCCBBA",
-  "hkAEDDDDDRTSSRCCCCBBA",
-  "hjAEDDDDDRTSSRCCCBBBA",
+  "..AEDDDDDRTSSRCCCCBBA",
+  ".fAEDDDDDRTSSRCCCBBBA",
   "fmyAEDDDDCRSSRCCCBBBA",
-  "fmgAAAAAAARTSRAAAAAA.",
+  ".fgAAAAAAARTSRAAAAAA.",
   "..f.ABtBtBRSSRtBA....",
   ".....AtBtBRSRBtA.....",
   ".....ABtBtBRRtBA.....",
   ".....AtBtBtBtBtA.....",
 ];
-// the glance beat (the front's frames 5-6): his head turned a hair further away, the cheek gone, only the moustache's tip
-const TURN = ["__", "__", "_f", "_fm", "_fg"];   // at (10, 16)
-const LEG_NEAR = [       // at (13, 54): his left leg, nearer us, on the ground row: the greave's back, the heel, the sole
-  ".ADDCBA.",
+// the glance beat (the front's frames 5-6): his head turned a hair further away, the moustache's tip shrinks to two pixels
+const TURN = ["._", "_fm", "__f", "___"];   // at (10, 17)
+const LEG_NEAR = [       // at (13, 45): his left leg, nearer us, on the ground row: the greave's back, mail behind the knee,
+  ".ADDCBA.",           // the calf, the heel cup, the sole (the front's set-back leg seen from behind)
   ".AEDCBA.",
+  ".AEDCBA.",
+  ".AEDCBA.",
+  ".AEDCBA.",
+  "AABtBtAA",
+  "ABtBtBBA",
+  "AEEDCBBA",
   ".AEDCBA.",
   ".AEZDCA.",
+  ".AEDDCA.",
+  ".AEDCBA.",
+  ".AEDCBA.",
   "AAEDDCBA",
   "AEEDDCBA",
   "ADDDCCBA",
   "LMMNMMML",
 ];
-const LEG_FAR = [        // at (22, 53): his right leg, a tone darker and a row higher (it is the forward one, farther off)
+const LEG_FAR = [        // at (22, 44): his right leg, a tone darker and a row higher (the forward one, farther off)
+  ".ADDCBA.",
+  ".ADDCBA.",
+  ".ADDCBA.",
+  ".ADDCBA.",
+  ".ADDCBA.",
+  "AABtBtAA",
+  "ABtBtBBA",
+  "ADDCCBBA",
   ".ADDCBA.",
   ".ADDCBA.",
   ".ADDCBA.",
   ".AEDCBA.",
+  ".ADDCBA.",
   "AADDCBAA",
   "AEDDCCBA",
   "ADDCCBBA",
   "LMMNMMML",
+];
+const SKIRT = [          // at (12, 38): the tabard's back under the cloak, seen only where the cloak parts (its gold hem)
+  "nrqqpqqpqqppqppoon",
+  "nrqqpqqpqqppqppoon",
+  "nrqqpqqpqqppqppoon",
+  "nrqqpqqpqqppqppoon",
+  "nrqqpqqpqqppqppoon",
+  "nrqqpqqpqqppqppoon",
+  "nrqqpqqpqqppqppoon",
+  "nrqqpqqpqqppqppoon",
+  "nOHGGGGGGGGGGPPPOn",
+  ".nnnnnnnnnnnnnnnn.",
 ];
 // ---------------- the cloak over his back ----------------
 const DARK = { s: "r", r: "q", q: "p", p: "o", o: "o" }, LITE = { q: "r", p: "q", r: "s", o: "p", s: "s" };
@@ -159,7 +190,14 @@ const cloak = (g, dy, sway) => {
         ch = "rqqppo"[(x + Math.floor((y - 32) / 8)) % 6];
         if (u > 0.66) ch = DARK[ch]; else if (u < 0.15) ch = LITE[ch];
       }
-      if (y >= 46 && y <= 54 && x === L + 1) ch = y < 52 ? "c" : "d";     // the red lining turned at the near edge
+      // the cloak parts behind the near leg (as in front), widening to the hem: the red lining at its edges, the
+      // tabard's hem and the leg's back inside ("." leaves what is under it)
+      if (y >= 44) {
+        const hw = Math.floor((y - 44) / 3), a = 16 - hw, b = 17 + hw;
+        if (x >= a && x <= b) ch = ".";
+        else if (x === a - 1 && y < 56) ch = "c";
+        else if (x === b + 1 && y < 56) ch = "d";
+      }
       row += ch;
     }
     g = put(g, L, y, [row]);
@@ -174,14 +212,14 @@ const build = ({ dy = 0, turn = false, sway = 0, tassel = 0 } = {}) => {
   g = put(g, 36, 59, BUTT); g = put(g, 31, 4, HALBERD_HEAD);
   g = put(g, 32, 20, TASSEL); if (tassel) g = nudge(g, 32, 23, 35, 25, -1, 0);
   // legs (their calves under the hem), the far arm (its elbow under the cloak), then the cloak over his back
-  g = put(g, 22, 53, LEG_FAR); g = put(g, 13, 54, LEG_NEAR);
+  g = put(g, 22, 44, LEG_FAR); g = put(g, 13, 45, LEG_NEAR); g = put(g, 12, 38, SKIRT);
   g = put(g, 24, 28, FAR_HAND);
   g = cloak(g, dy, sway);
   // the near arm over the cloak's edge: only the upper arm rides the breath, the fist rests on the hip
   g = put(g, 6, 30 + dy, NEAR_UPPER); g = put(g, 5, 34, NEAR_HAND);
   g = put(g, 23, 21 + dy, FAR_PAULDRON); g = put(g, 6, 18 + dy, NEAR_PAULDRON);
   g = put(g, 10, 6 + dy, HEAD);
-  if (turn) g = put(g, 10, 16 + dy, TURN);
+  if (turn) g = put(g, 10, 17 + dy, TURN);
   // the base's longer legs: the row at the knee repeated LEGS more times, the empty rows on top dropped
   g = [...g.slice(LEGS, KNEE + 1), ...Array(LEGS).fill(g[KNEE]), ...g.slice(KNEE + 1)];
   return g;

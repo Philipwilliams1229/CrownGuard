@@ -156,6 +156,10 @@ const draw = (dir, st = {}) => {
   const torso = () => {
     const pid = spans([[22, 18, 24], [23, 17, 25], [24, 16, 26], [25, 16, 26], [26, 15, 26], [27, 15, 26], [28, 15, 26], [29, 16, 26], [30, 16, 25], [31, 16, 25], [32, 17, 25], [33, 17, 25], [34, 17, 25]].map(([y, a, c]) => [y + b, a, c]), "tun", 0, true);
     det(16, 29 + b, ["L"], pid);   // the shirt's lacing at the front
+    // the quiver's strap (her right shoulder to her left hip): facing left it wraps her near hip, rising to the back;
+    // facing right it comes down her chest from under the mantle toward the front, a brass button on it
+    if (!mir) for (const [x, y] of [[17, 34], [18, 33], [19, 33], [20, 32], [21, 32], [22, 31], [23, 31], [24, 30], [25, 30]]) abs(x, y + b, ["N"], pid);
+    else { for (const [x, y] of [[23, 29], [24, 30], [25, 31], [26, 32], [27, 33], [28, 34]]) abs(x, y + b, ["NL"], pid); abs(25, 31 + b, ["X"], pid); }
   };
   const belt = () => {
     const pid = spans([[35 + b, 16, 26], [36 + b, 16, 26]], "lea");
