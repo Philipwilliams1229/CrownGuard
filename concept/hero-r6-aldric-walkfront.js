@@ -148,16 +148,16 @@ const sole = (g) => {
   return g.map((r, y) => (y !== low - 1 ? r : r.replace(/[A-E]+/g, (m) => (m.length < 3 ? "V".repeat(m.length) : "V" + "W".repeat(m.length - 2) + "V"))));
 };
 // one leg: thigh + knee moved by k rows, shin + foot by f rows (f < k: the foot comes up under the knee, which stays in front)
-const leg = (UP, LO, k, f, lifted) => lay(move(lifted ? sole(LO) : LO, 0, f), move(UP, 0, k));
+const leg = (UP, LO, k, f, lifted, dx = 0) => lay(move(lifted ? sole(LO) : LO, dx, f), move(UP, dx, k));
 
 // one walk frame.  l / r: each foot's place, in rows above the ground line ("front" 0, "back" 1, lifted 2-3; the right foot
-// stands a row higher in the base, so its offsets are one more).  bob: the body down a row.  rockS / rockN: the sword side /
+// stands a row higher in the base, so its offsets are one more; the lifted foot (3) also swings a column in under him).  bob: the body down a row.  rockS / rockN: the sword side /
 // the shield side down a row.  plume: the plume's tail [dx, dy].  cape: the cape's hem dx.
 const LEG = { 0: [0, 0], 1: [-1, -1], 2: [-1, -2], 3: [-1, -3] };
 const frame = ({ l, r, bob = 0, rockS = 0, rockN = 0, plume = [0, 0], cape = 0 }) => {
   const [lk, lf] = LEG[l], [rk, rf] = LEG[r];
-  let g = lay(BACK, leg(L_UP, L_LO, lk, lf, l >= 2));
-  g = lay(g, leg(R_UP, R_LO, rk + 1, rf + 1, r >= 2));
+  let g = lay(BACK, leg(L_UP, L_LO, lk, lf, l >= 2, l === 3 ? 1 : 0));   // a lifted foot swings in under the body
+  g = lay(g, leg(R_UP, R_LO, rk + 1, rf + 1, r >= 2, r === 3 ? -1 : 0));
   let up = slide(UPPER, 6, 8, 20, 41, rockS);           // the far (sword) arm and the sword
   up = slide(slide(up, 29, 22, 31, 41, rockN), 32, 22, 44, 48, rockN);   // the near pauldron, the shield arm and the shield
   up = move(up, 0, bob);

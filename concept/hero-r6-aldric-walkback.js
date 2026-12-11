@@ -54,6 +54,7 @@ const BODY = BASE.map((row, y) => [...row].map((ch, x) => {
   if (y >= 46 && x >= 29 && x <= 38) return ".";                    // his right leg (screen right), whole
   if (y >= 56 && x >= 17 && x <= 27) return ".";                    // his left foot
   if (y >= 46 && x >= 19 && x <= 27 && STEEL.has(ch)) return ".";   // his left shin, where it shows past the cape
+  if (y === 53 && x === 23) return ".";                              // a lone cape pixel that sat on that shin
   return ch;
 }).join(""));
 
@@ -70,8 +71,8 @@ const move = (g, x0, y0, x1, y1, dx, dy, keep = () => true) => {
   for (const [x, y, ch] of moved) if (out[y] && x >= 0 && x < W) out[y][x] = ch;
   return out.map((r) => r.join(""));
 };
-// shoulders counter-rock: the shoulder over the TRAILING leg drops a pixel (moved down, so what it leaves at its top
-// is open sky past his outline, never a hole inside him)
+// shoulders counter-rock: the shoulder on the side of the REACHING leg swings back toward us, read as a pixel lower
+// (moved down, so what it leaves at its top is open sky past his outline, never a hole inside him)
 // the far (right) shoulder group: pauldron, arm, cuff, fist, guard, blade, pommel
 const FAR_SHOULDER = (g, dy) => dy ? move(g, 34, 9, 55, 43, 0, dy, (ch, x, y) => y <= 34 ? x >= 35 || y <= 27 : x >= 39) : g;
 // the near (left) shoulder group: pauldron and the shield on that arm
@@ -98,7 +99,7 @@ const leg = (g, x, near, bob, lift, sole, dx = 0) => {
   const knee = near ? ["..aGGGGGa", "..aZZZZZa", "..abbbbba"] : ["..aGGGGa.", "..aZZZZa.", "..abbbba."];
   for (let y = 44; y < footTop; y++) {
     const k = y - (48 + bob);
-    rows.push([y, k >= 0 && k < 3 ? knee[k] : y > 50 + bob && !near ? (y % 3 ? "..aDCBBa." : "..aCCBBa.") : shin]);
+    rows.push([y, k >= 0 && k < 3 ? knee[k] : !near && y === 52 + bob ? "..aDCBBa." : !near && y > 52 + bob ? "..aCCBBa." : shin]);
   }
   // the sabaton from behind: heel cap, then the sole as it tips toward us
   const foot = sole === 0
@@ -126,8 +127,8 @@ const STEP = [
 ];
 // per frame: right leg phase f, left leg phase f + 4
 const BOB = [0, 1, 0, 0, 0, 1, 0, 0];               // the two down frames
-const FAR_DOWN = [1, 1, 0, 0, 0, 0, 0, 1];          // the sword shoulder drops while his right leg trails behind
-const NEAR_DOWN = [0, 0, 0, 1, 1, 1, 0, 0];         // the shield shoulder while his left leg trails
+const FAR_DOWN = [1, 1, 0, 0, 0, 0, 0, 1];          // the sword shoulder comes back while his right leg reaches / lands
+const NEAR_DOWN = [0, 0, 0, 1, 1, 1, 0, 0];         // the shield shoulder while his left leg reaches / lands
 const CAPE = [-1, 0, 1, 2, 1, 0, -1, -2];            // a frame behind the hips (over the right foot, frames 1-2)
 const PLUME_LAG = [[0, 0], [0, -1], [1, 0], [1, 0], [0, 0], [0, -1], [-1, 0], [0, 0]];   // [dx, dy] of the tail
 
