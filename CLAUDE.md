@@ -456,6 +456,15 @@ Fable first (the front and back walks are subtle; in the attack the sword is in 
 walk's passing frames read one-legged). Not drawn yet: right-facing walk / attack, his Charge, the animations with the picked helmet. Still
 concepts: nothing in `src/`. Awaiting the helmet pick and notes.
 
+**Round 7, Aldric again** (same day; the owner on round 6: "The helmet is all bad. I'd give it a fresh 3 designs. The feet also look bad, especially
+the walking towards us animation. His legs move almost sideways. Side views on the face are still bad."). Round 6's three helmets (cap with a
+brow band, sallet, raised visor) are ALL turned down: don't offer them again. The brief's "# Round 7" section. `concept/hero-r7-aldric-helm-<a|b|c>.js`
+(A a broad knight's helm with a full plume, B bare-headed with brown hair, C a winged helm (Fable)), `-walkfront.js` (new forward-pointing sabatons in
+three depth sizes; each foot in its own column, knees rising: the front-walk rule in the brief), `-sideface-<a|b>.js` (a true profile; a
+three-quarter side (Fable)), `-walkside.js` (new pointed sabatons, passing frames). Page `node scripts/hero-style-page7.mjs out=... notes=...`.
+Private Artifact "Crownguard Hero Style Concepts, Round 7: Sir Aldric" (slug eae5ab90-0f65-4a23-86bd-b198be2bf591). Weak spots labelled on the
+page, not sent to Fable first (the new front walk's legs are narrow straight tubes; helm C lost the red). Awaiting the picks.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
