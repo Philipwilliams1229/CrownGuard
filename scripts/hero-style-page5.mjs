@@ -61,10 +61,10 @@ const fig=(k,z,bx,label)=>{const c=D[k],b=bx||{x:0,y:0,w:c.w,h:c.h},cv=el("canva
   draws.push((t)=>{g.clearRect(0,0,cv.width,cv.height);g.drawImage(imgs[k],frameOf(c,t)*c.w+b.x,b.y,b.w,b.h,0,0,b.w*z,b.h*z);});return cv;};
 const pix=(k)=>{const c=D[k],cv=el("canvas");cv.width=c.w*c.n;cv.height=c.h;const g=cv.getContext("2d");g.drawImage(imgs[k],0,0);return g.getImageData(0,0,cv.width,cv.height).data;};
 // the head close-up: where any expression differs from the neutral's first frame, padded
-const faceBox=(h)=>{const b=D[h+"_r5expr_idle"];if(!b)return null;const A=pix(h+"_r5expr_idle");let x0=1e9,y0=1e9,x1=-1,y1=-1;
+const faceBox=(h)=>{const b=D[h+"_r5expr_idle"];if(!b)return null;const A=pix(h+"_r5expr_angry"),an=D[h+"_r5expr_angry"].n;let x0,y0,x1=-1,y1;const xs=[],ys=[];
   for(const [e] of EXPR){const c=D[h+"_r5expr_"+e];if(!c||c.w!==b.w||c.h!==b.h)continue;const B=pix(h+"_r5expr_"+e);
-    for(let f=0;f<c.n;f++)for(let y=0;y<Math.round(b.h*0.5);y++)for(let x=0;x<b.w;x++){const i=(y*c.w*c.n+f*c.w+x)*4,j=(y*b.w*b.n+x)*4;if(A[j]!==B[i]||A[j+1]!==B[i+1]||A[j+2]!==B[i+2]||A[j+3]!==B[i+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}}
-  if(x1<0)return {x:0,y:0,w:b.w,h:Math.round(b.h*0.42)};const P=7;x0=Math.max(0,x0-P);y0=Math.max(0,y0-P);x1=Math.min(b.w-1,x1+P);y1=Math.min(b.h-1,y1+P);return {x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};};
+    if(e==='idle')continue;for(let f=0;f<1;f++)for(let y=0;y<Math.round(b.h*0.5);y++)for(let x=0;x<b.w;x++){const i=(y*c.w*c.n+f*c.w+x)*4,j=(y*b.w*an+x)*4;if(A[j]!==B[i]||A[j+1]!==B[i+1]||A[j+2]!==B[i+2]||A[j+3]!==B[i+3]){xs.push(x);ys.push(y);}}}
+  if(!xs.length)return {x:0,y:0,w:b.w,h:Math.round(b.h*0.42)};xs.sort((p,q)=>p-q);ys.sort((p,q)=>p-q);const mx=xs[xs.length>>1],my=ys[ys.length>>1];x0=Math.max(0,mx-12);y0=Math.max(0,my-11);x1=Math.min(b.w-1,mx+12);y1=Math.min(b.h-1,my+10);return {x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};};
 const card=(title,k,z,name,ref)=>{if(!D[k])return null;const cell=el("div","cell"+(ref?" ref":""));cell.append(el("b",null,esc(title)));const big=el("div","stage");big.append(fig(k,z,null,name+", "+title));cell.append(big);const sm=el("div","stage");sm.append(fig(k,2,null,name+", "+title+", twice board size"),fig(k,1,null,name+", "+title+", board size"));cell.append(sm);return cell;};
 const notes=(into,key)=>{for(const w of WEAK[key]||[])into.append(el("p","weak",esc(w)));};
 Promise.all(Object.keys(D).map(load)).then(()=>{

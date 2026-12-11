@@ -128,15 +128,15 @@ for (let y = 28; y <= 41; y++) P(15, y, [y === 35 ? "MMLLLLLLLLLLLLLKK" : y === 
 
 // ---- the far arm (her left, screen left): sleeve out of the shoulder, the elbow, the bracer down to the bow
 // fist (the fist itself is laid over the stave below) ----
-P(5, 25, [
-  ".........jih",
-  "........jihg",
-  ".......jihhg",
+P(4, 25, [
+  "........jih.",
+  ".......jihg.",
   "......jihgf.",
-  ".....Ojihg..",
-  "..ONNMLihg..",
-  ".ONNMLKhg...",
-  "..NMLLK&....",
+  ".....jihgf..",
+  "....Ojihg&..",
+  "...ONNMLK...",
+  "..ONMMLK....",
+  "...KLLK.....",
 ]);
 
 // ---- the near arm (her right, screen right): the sleeve out from under the mantle, the elbow out, the bracer
@@ -157,7 +157,7 @@ P(28, 27, [
 // a scalloped hem notched at each fold ----
 {
   for (let y = 24; y <= 46; y++) {
-    const t = (y - 24) / 22, L = Math.round(14 - t * 3), R = Math.round(32 + t * 2.5);
+    const t = (y - 24) / 22, L = Math.round(15 - t * 4), R = Math.round(32 + t * 2.5);
     const span = R - L;
     const folds = [];
     if (y >= 27) folds.push(Math.round(L + 3 + t * 1.5));
@@ -167,11 +167,10 @@ P(28, 27, [
     let s = "";
     for (let x = L; x <= R; x++) {
       const i = x - L, k = R - x;
-      let ch = x - L < span * 0.3 ? "m" : "m";
-      if (i === 0) ch = "n";
-      else if (i === 1 && y < 40) ch = "n";
+      let ch = "m";
+      if (i <= 1 || (i === 2 && y < 34)) ch = "n";
       else if (k === 0) ch = "k";
-      else if (k === 1) ch = "l";
+      else if (k <= 2) ch = "l";
       for (const c of folds) {
         if (k <= 0 || i === 0) continue;
         if (x === c) ch = y >= 42 ? "k" : "l";
@@ -222,32 +221,30 @@ P(28, 12, [
 // ---- the head from behind: auburn hair in strands, the cheek and ear's edge just showing on the right (she is
 // turned a little up-right), the nape in shade ----
 P(14, 12, [
-  ".vwxxyxxwwwvu..",
-  "uwxyyxwxwwvvvu.",
-  "uwxyxwxwwvwvvu.",
-  "uwxxwwxwvwvvuqr",
-  "uvwxwvwwvvwvuqr",
-  ".uwxwvwvvvvuupq",
-  ".uvwvvvuvvuu.p.",
-  "..uvvuuuvuu....",
+  ".uvwxyxwvwvuu..",
+  "uvwxyywxwvwvuu.",
+  "uwxwxwvwxvwuvu.",
+  "uwwvwxvwvuwvuqr",
+  "uvwvwvuwvvuvuqr",
+  ".uvwvuvwvuvuupq",
+  ".uvvuvuvvuvu.p.",
+  "..uuvuuuvuu....",
   ".....pqqqp.....",
 ]);
 
 // ---- the ponytail, tied at the nape, hanging down the middle of her back over the mantle and cloak ----
 P(18, 19, [
-  "..KMN.",
-  ".wxwv.",
-  "wxwvu.",
-  "wxwvuu",
-  "wxwvu.",
-  "wxwvu.",
-  ".wxwvu",
-  ".wxvu.",
-  ".wwvu.",
-  "..wvu.",
-  "..wvu.",
-  "..uvu.",
-  "...u..",
+  "..KM.",
+  ".uwv.",
+  ".wxu.",
+  ".wvu.",
+  ".wxu.",
+  ".uwv.",
+  "..wvu",
+  "..wu.",
+  "..uv.",
+  "..uu.",
+  "...u.",
 ]);
 
 // ---- the feather, as in front: it rides the back of the cap's crown ----
@@ -290,6 +287,6 @@ const fist = (g) => put(g, 4, 32, ["rssq", "qrrq", "pqqp"]);
 const lay = (body) => ink(fist(put(bow(), 0, 0, body)));
 const breathe = (g) => shift(g, 0, 37, 0, 1);
 // the ponytail swings a pixel and the cloak's hem with it (the hem trails to the left, as in front)
-const sway = (g) => nudge(nudge(g, 18, 27, 24, 31, -1, 0), 11, 44, 35, 46, -1, 0);
+const sway = (g) => nudge(nudge(g, 18, 26, 24, 30, -1, 0), 11, 44, 35, 46, -1, 0);
 const BASE = lay(G);
 export const CLIPS = { idle: { ms: 1800, frames: [BASE, lay(sway(G)), lay(breathe(sway(G))), lay(breathe(G)), lay(G), BASE] } };
