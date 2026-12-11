@@ -1,4 +1,5 @@
-// Hero style round 2 (art/briefs/hero-style.md, "O1, O2 and O3"): Ysolde the Stormcaller, attempt O1, the detailed
+// Hero style round 3 (art/briefs/hero-style.md, "# Round 3"), version 1 "fixed", from a copy of hero-r2-ysolde-o1.js.
+// Round 2's note: Ysolde the Stormcaller, attempt O1, the detailed
 // RPG style. About three heads tall, turned three-quarters to our right with her weight on the near foot, the staff
 // planted and held out to her side, her free hand at her hip. Lit the way today's figure is: one sun from the upper
 // left, each material a ramp of five tones (a few highlight pixels, a lit left / top edge, the body tone, the shaded
@@ -8,8 +9,8 @@
 // and HAND (the staff hand, laid over the staff). The grids were laid out with a scratch painter (shapes lit from the
 // upper left, then outlined) and finished pixel by pixel; the file is the grids.
 import { put, shift, nudge, swap } from "./hero-r1-kit.js";
-export const NAME = "Ysolde the Stormcaller, attempt O1";
-export const NOTE = "Ysolde turned three-quarters with her weight on one foot, the long white hair falling in strands past her waist, the grey mantle clasped with a storm stone, silver hems and a belt charm on the indigo robe, and the staff planted at her side with the crystal held high in its silver claw; lit from the upper left in five-tone ramps like today's figure.";
+export const NAME = "Ysolde the Stormcaller, round 3, version 1 (fixed)";
+export const NOTE = "Round 3, version 1 (fixed): O1's Ysolde with Detailed 2's hair (a rounded crown parted over the far eye, a lock falling in front of the far shoulder, the long fall down her back flaring out past the hip arm and splitting at the ends) redrawn in O1's ramp; the collar opened (neck and indigo robe under the chin, a silver collar band and the storm stone, the grey only on the shoulders), a shaped hand on the hip with a silver cuff, a clean blink, the staff 3 px shorter (61 tall)";
 export const LEGEND = {
   // hair: highlight, light, base, shade, deep, line
   A: "#ffffff", B: "#eff2fb", C: "#d8ddee", D: "#b2b8d3", E: "#8a90b0", F: "#4b4e72",
@@ -38,8 +39,8 @@ const BODY = [
   "......................................................",
   "......................................................",
   "......................................................",
-  "....................FFFFFFFFF.........................",
-  "..................FFBAABBBCCEBFF......................",
+  ".....................FFFFFFFF.........................",
+  "...................FBAABBBCCEBF.......................",
   "................FFBAAABBCCCCEBCFF.....................",
   "...............FBAABBBCCCCDCEBBCDF....................",
   "..............FBABBCCCDDCCDCEBBCDDF...................",
@@ -60,27 +61,27 @@ const BODY = [
   "..........FBBCACDDEEEFFLLLLLFEDBCDF...................",
   "........FBBBCDDXXXXXXXLJKKLX.FCBCDFXX.................",
   "......FBBCCRRXSSTTTTUUVZLIJKLFCBDEFTUX................",
-  "....FBBCDRNNXSTTTUUUVVWZZaabcFDBCEFUVX................",
-  "...FBBCDRNNOXTTUUUVUVVWWZNdwydFCBDFUWX................",
-  "..FBBCCDRNNOXTUUVUVVWVWXZNOz0QFCDFVVWX................",
-  "..FBBCDRNNOOXUVVWVWWXWXXZNO11QaFDFWWWX................",
+  "....FBBCDRNNXSTTTUUUUUWZZaabcFDBCEFUVX................",
+  "...FBBCDRNNOXTTUUUUUUUWWZNdwydFCBDFUWX................",
+  "..FBBCCDRNNOXTUUUUUUVUWXZNOz0QFCDFVVWX................",
+  "..FBBCDRNNOOXUVVVVVVXVXXZNO11QaFDFWWWX................",
   "..FBBCDRNNOXZaabbcbccddNOOPQdabbbcccddX...............",
   "..FBCDERNNOOPOPPQQRNNOOOOOOPPQQRRNNPOPQR..............",
   "..FBCDERN.OOPOPPQQRNNOOOOOPPPQQQRNNOPPPQR.............",
-  "...FCDERNNOOPOPRRRRNOOOOOOOOPPQQORNNOOPPQR............",
-  "......RNNNOOPRHHHIIRRRRRRRRRRRRRRRNNOOPPQR............",
-  "......RNNOOOPRHHIJKjgggggggghhhii.NNOOPPR.............",
-  "......RNNOOOPRHHIIJIjfgggZZbhfhii..NaOPRa.............",
-  "......RZNOOPPRHHIJJjgggggZjchhhii...Naaa..............",
-  ".......RZZZZZRHIJKRRRRRRRRRRRRRRR.....................",
+  "...FCDERNNOOPOZaabRNOOOOOOOOPPQQORNNOOPPQR............",
+  "......RNNNOOPRLHHIJLRRRRRRRRRRRRRRNNOOPPQR............",
+  "......RNNOOOPRLGHIIJLggggggghhhii.NNOOPPR.............",
+  "......RNNOOOPRLHIKJKLfgggZZbhfhii..NaOPRa.............",
+  "......RZNOOPPRLIJJKJLggggZjchhhii...Naaa..............",
+  ".......RZZZZZRLJKKLLRRRRRRRRRRRRR.....................",
   ".....FBCRRRDDEEFRRNNOOOOOOPZQPbQQR....................",
   "......FBCBCDDEFDNNNPNOOOOOPZQPaQQR....................",
   "......FBCBCDEEFDNNNPNOOOOOPZQPbQQR....................",
   "......FBCCBDEFFDNNNPNOOOOOPZQPaQOR....................",
   "......FCBCBDEFFNNNNPNOOOOOOZQPbQOQR...................",
-  ".......FBCBDEF.NNNNPNOOOOOOZQPaQOQR...................",
-  ".......FCBFCEF.NNNNPNOOPOOOZQ1x1OQR...................",
-  "........FDFFDF.NNNNPNOOPOOOZQPzQOQR...................",
+  ".......FBCBDEFRNNNNPNOOOOOOZQPaQOQR...................",
+  ".......FCBFCEFRNNNNPNOOPOOOZQ1x1OQR...................",
+  "........FDFFDFRNNNNPNOOPOOOZQPzQOQR...................",
   ".........F..F.ZNNNNPNOOPOOOZQP1QOQb...................",
   "..............RNNNPNOOOPOOOPZQPQOQR...................",
   "..............RNNNPNOOOPOOOPZQPQQOQ...................",
@@ -234,10 +235,10 @@ const HAND = [
 const WAIST = 39;                                            // rows 0..39 are everything above the waist
 const stand = (body, hand, staff = STAFF) => put(put(body, 0, 0, staff), 0, 0, hand);
 const down = (g) => shift(g, 0, WAIST, 0, 1);                // a breath: everything above the waist 1 px down
-const blink = (g) => put(g, 22, 16, ["JJJJ..JJJ", "777I..77J", "IIII..IJ."]);
-const sway = (g) => put(put(g, 12, 48, ["D", "F"]), 38, 48, ["D", "F"]);   // the tips stir: each fall swings out a pixel
+const blink = (g) => put(g, 23, 16, ["JJJJ..JJL", "7777IJ77J", "KIII..IJ."]);   // lids shut: the near lash a curve with a tail, the far one two pixels, the face line kept
+const sway = (g) => nudge(g, 6, 46, 12, 48, -1, 0);         // the tips of the long fall behind her stir a pixel
 const glow1 = swap(swap(STAFF, "y", "x"), "z", "y");      // the crystal brightens...
-const glow2 = put(swap(glow1, "x", "w"), 37, 0, ["x...........", "...........x", "............", "..w........."]);   // ...flares, sparks off it
+const glow2 = put(swap(glow1, "x", "w"), 37, 3, ["x...........", "...........x", "............", "..w........."]);   // ...flares, sparks off it
 const BASE = stand(BODY, HAND);
 export const CLIPS = { idle: { ms: 1800, frames: [
   BASE,
