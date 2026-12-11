@@ -233,7 +233,7 @@ function buildGeo() {
       }
     }
     if (k === 1 && xu > 146 && yu < coastY(xu) + 10 + fbm(xu * 0.05, 2, 401, 2) * 6) {
-      const n = fbm(xu * 0.09, yu * 0.13, 402, 3);
+      const n = fbm(xu * 0.05, yu * 0.08, 402, 2);
       if (n > 0.5 + (yu - coastY(xu)) * 0.02 + clamp((160 - xu) / 14) * 0.3) bar[y * W + x] = 2;
     }
     if (k === 1) { // the islet
@@ -323,7 +323,7 @@ function buildGeo() {
     const a = Math.hypot((xu - 94) / 12, (yu - 14) / 24) + n < 1 && Math.hypot(xu - 76, yu - 12) > 12 && xu < creekC(yu) - creekHW(yu) - 2;
     const b = Math.hypot((xu - 140) / 17, (yu - 14) / 27) + n < 1 && Math.hypot(xu - 133, yu - 57) > 20 && xu > creekC(yu) + creekHW(yu) + 3 && xu < 155;
     const c = Math.hypot((xu - 148) / 10, (yu - 96) / 13) + n < 1 && xu > creekC(yu) + creekHW(yu) + 5;
-    const d = Math.hypot((xu - 56) / 13, (yu - 64) / 7) + n < 1;
+    const d = Math.hypot((xu - 52) / 21, (yu - 67) / 9) + n < 1 && Math.hypot((xu - LAKEF[0]) / (LAKEF[2] + 4), (yu - LAKEF[1]) / (LAKEF[3] + 4)) > 1 && Math.hypot(xu - 25, yu - 55) > 9;
     const e = Math.hypot((xu - 98) / 6, (yu - 63) / 12) + n < 1 && xu < creekC(yu) - creekHW(yu) - 3;
     return a || b || c || d || e;
   };
@@ -378,6 +378,7 @@ function placeObjects(G) {
   B("house", 140, 67.5, { w: 12, roof: THATCH, fish: true });
   B("house", 127, 81, { w: 11, roof: THATCH, fish: true });
   B("house", 30, 66, { w: 13, roof: TILE });   // the reeve's house above the mere
+  B("barn", 39, 68.5, { w: 13, roof: THATCH });
   B("barn", 146, 5, { w: 15, roof: THATCH });  // a farm up the Thornbrook road
   objs.push({ t: "ruin", x: 13 * U, y: 35 * U, by: 35 * U + 6 }); occupied.push([13 * U, 32 * U, 26]);
   objs.push({ t: "bridge", by: 41 * U + 8 });
@@ -416,7 +417,7 @@ function placeObjects(G) {
     if (G.hedge[i] && R3() < 0.3) { tryTree(x, y, 3.4 + R3() * 1.6, R3() < 0.6 ? OAK : BEECH, 1.6); continue; }
     if (G.fieldId[i] >= 0 || G.woodK[i]) continue;
     const w = G.wet[i];
-    if (w > 0.45) { if (R3() < 0.06) tryTree(x, y, 3.6 + R3() * 1.8, R3() < 0.5 ? WILLOW : ALDER, 2.2); continue; }
+    if (w > 0.45) { if (R3() < (w > 0.7 ? 0.015 : 0.05)) tryTree(x, y, 3.6 + R3() * 1.8, R3() < 0.5 ? WILLOW : ALDER, 2.2); continue; }
     if (R3() < 0.025) {
       const m = 1 + ((R3() * 4) | 0), sp = R3() < 0.55 ? OAK : BEECH;
       for (let q = 0; q < m * 3; q++) { const a = R3() * TAU, d = q ? 5 + R3() * 5 : 0, tx = x + Math.cos(a) * d, ty = y + Math.sin(a) * d * 0.7, j = at(tx, ty);
@@ -431,6 +432,12 @@ function placeObjects(G) {
     if (G.kind[i] || G.bar[i] || G.roadD[i] < 9 || inStop(x / U, y / U, 8) || G.dS[i] < 16) continue;
     if (G.dL[i] > 4 && G.dL[i] < 11 && R3() < 0.09) tryTree(x, y, 3.6 + R3() * 1.6, R3() < 0.55 ? WILLOW : ALDER, 1.5);
   }
+  // lily pads and a punt on the mere
+  for (let n = 0; n < 5000; n++) {
+    const x = R3() * W, y = R3() * H, i = at(x, y); if (i < 0) continue;
+    if (G.kind[i] === 4 && G.dW[i] > 2 && G.dW[i] < 9 && x / U > LAKEF[0] - 4 && R3() < 0.25) objs.push({ t: "lily", x: x | 0, y: y | 0, by: y - 1000, n });
+  }
+  objs.push({ t: "boat", x: (LAKEF[0] - 6) * U, y: (LAKEF[1] - 5) * U, f: 1, by: (LAKEF[1] - 5) * U });
   // haycocks in the hay fields
   for (let n = 0; n < 600; n++) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (i < 0) continue;
@@ -522,12 +529,12 @@ function loafSprite(sc, seed, L) {
     const [lf] = hit, nx = (px - lf[0]) / lf[2], ny = (py - lf[1]) / lf[3];
     // the rock rule: lit top, mid south face, shaded east shoulder
     let v;
-    if (ny < -0.25) v = 0.72 + (-nx * L[0] > 0 ? 0.12 : 0) - Math.abs(nx) * 0.1;
-    else if (nx * Math.sign(-L[0]) > 0.45) v = 0.18;
-    else v = 0.42 - ny * 0.08;
+    if (ny < -0.05) v = 0.78 + (-nx * L[0] > 0 ? 0.12 : 0) - Math.abs(nx) * 0.12;
+    else if (nx * Math.sign(-L[0]) > 0.4) v = 0.2;
+    else v = 0.5 - ny * 0.22;
     v += (h2(i, j >> 1, seed) - 0.5) * 0.12;
     if (ny > 0.1 && h2(i, 0, seed + 3) > 0.84) v -= 0.12; // a crack down the face
-    sset(s, i, j, pick(ROCK, v, i, j), ny < -0.25 ? 0.9 : 0.3);
+    sset(s, i, j, pick(ROCK, v, i, j), ny < -0.05 ? 0.9 : 0.3);
   }
   return s;
 }
@@ -643,7 +650,7 @@ function bake(sunName) {
       const sw = (xu < 37 ? 0 : xu < 46 ? (xu - 37) * 1.4 : xu > 150 ? 7 + fbm(xu * 0.1, yu * 0.1, 77, 2) * 10 : 9 + fbm(xu * 0.1, 1, 78, 2) * 10)
         + (yu > 84 && Math.abs(xu - creekC(yu)) < creekHW(yu) + 16 ? 16 : 0);
       const up = yu < coastY(xu) - 26 && Math.abs(xu - creekC(yu)) < creekHW(yu) + 12; // the creek's upper banks
-      if (G.bar[i] === 2) c = pick(MUD, 0.5 + (fbm(x * 0.06, y * 0.06, 403, 2) - 0.5) * 0.7 + tex, x, y);
+      if (G.bar[i] === 2) c = G.dL[i] < 2 && G.dW[i] < 1 ? pick(MUD, 0.55, x, y) : mix(pick(MUD, 0.7 + (fbm(x * 0.06, y * 0.06, 403, 2) - 0.5) * 0.5 + tex, x, y), SEA[1], 0.25 + (Math.sin(x * 0.5 + y * 1.1) > 0.7 ? 0.15 : 0));
       else if (G.bar[i]) c = up || yu < 70 ? pick(MUD, 0.62 + (fbm(x * 0.05, y * 0.05, 79, 2) - 0.5) * 0.5 + tex, x, y) : pick(WSAND, 0.55 + (fbm(x * 0.05, y * 0.05, 79, 2) - 0.5) * 0.5 + tex + (Math.sin(x * 0.55 + y * 0.9 + vn(x / 9, y / 9, 407) * 6) > 0.6 ? 0.18 : 0) - (G.dL[i] < 2 ? 0.25 : 0), x, y);
       else if (up && G.dS[i] < 3) c = pick(MUD, 0.45 + tex, x, y);
       else if (up && G.dS[i] < 13 + fbm(x * 0.05, y * 0.05, 90, 2) * 8) c = (h2(x >> 1, y, 91) > 0.82 ? pick(MUD, 0.5, x, y) : pick(WETM, 0.55 + rel + mott + tex * 2, x, y));
@@ -702,7 +709,7 @@ function bake(sunName) {
       lk = 0.55;
       // the bank face: the north bank's earth seen across the water; the cliff on the headland
       const above = (n) => y - n >= 0 && G.kind[i - n * W] === 0 && !G.bar[i - n * W];
-      const cliff = xu < 40 && k === 1 ? Math.round(5 + fbm(xu * 0.2, 7, 86, 2) * 6) : (k === 1 && yu > 140 ? 3 : 0);
+      const cliff = xu < 40 && k === 1 ? Math.round(5 + fbm(xu * 0.2, 7, 86, 2) * 6) : (k === 1 && Math.hypot(xu - ISLE[0], yu - ISLE[1]) < 14 ? 3 : 0);
       if (cliff && [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].some((n) => n <= cliff && above(n))) {
         let n = 1; while (n <= cliff && !above(n)) n++;
         c = pick(ROCK, 0.62 - (n / cliff) * 0.45 + (h2(x, 0, 87) - 0.5) * 0.25 + (x % 5 === 0 ? -0.1 : 0), x, y); lk = 0.6 - n * 0.04;
@@ -732,13 +739,14 @@ function bake(sunName) {
       if (ho.chimney) CH.push([o.x + ho.chimney[0], o.y + ho.chimney[1] - 1]);
       if (golden) for (let j = 0; j < ho.s.h; j++) for (let i = 0; i < ho.s.w; i++) { const c = ho.s.c[j * ho.s.w + i]; if (c && c[0] === 255 && c[1] === 210) WINS.push([o.x - ho.s.ox + i, o.y - ho.s.oy + j]); }
       if (o.t === "mill") GEO.wheel = [o.x - 5, o.y - 4];
-    } else if (o.t === "crag") stamp(F, loafSprite(o.s, (o.x + o.y) | 0, L), o.x, o.y, sh, side);
-    else if (o.t === "ruin") stamp(F, scaleSprite(ruinSprite(L), 1.6), o.x, o.y, sh, side);
+    } else if (o.t === "crag") stamp(F, loafSprite(o.s, (o.x + o.y) | 0, L), o.x, o.y, sh & 1, side);
+    else if (o.t === "ruin") stamp(F, ruinSprite(L), o.x, o.y, sh & 1, side);
     else if (o.t === "bridge") stamp(F, bridgeSprite(L), 307, 41 * U, 0, side);
     else if (o.t === "jetty") stamp(F, jettySprite(o, L), o.x, o.y, sh, side, 0.6);
     else if (o.t === "boat") stamp(F, boatSprite(o.f, L), o.x, o.y, sh, side);
     else if (o.t === "rack") stamp(F, rackSprite(), o.x, o.y, sh, side, 0.5);
     else if (o.t === "hay") stamp(F, haySprite(L), o.x, o.y, sh, side);
+    else if (o.t === "lily") { const s = sprite(3, 2, 1, 1); sset(s, 0, 1, LUSH[2]); sset(s, 1, 1, LUSH[3]); sset(s, 1, 0, LUSH[4]); sset(s, 2, 1, LUSH[2]); if (o.n % 7 === 0) sset(s, 1, 0, hx("#f0d8e0")); stamp(F, s, o.x, o.y, 0, side, 0); }
     else if (o.t === "garden") stamp(F, gardenSprite(o.n, L), o.x, o.y, sh, side, 0);
     else if (o.t === "reeds") stamp(F, reedSprite(o.n, L), o.x, o.y, sh, side, 0.35);
   }
@@ -758,7 +766,7 @@ function gradeOf(r, g, b, lk, sh, SUN) {
   if (!SUN.tone) return sh ? [r * 0.62 + 4, g * 0.68 + 6, b * 0.8 + 16] : [r, g, b];
   const a = sh ? 0 : clamp(lk);
   if (SUN.tone === "amber") {
-    if (sh) return [r * 0.5 + 14, g * 0.48 + 8, b * 0.66 + 26];
+    if (sh) return [r * 0.6 + 12, g * 0.58 + 8, b * 0.74 + 22];
     return [r * (0.9 + 0.34 * a) + 12 * a, g * (0.88 + 0.1 * a) + 2, b * (0.8 - 0.12 * a)];
   }
   if (sh) return [r * 0.52 + 18, g * 0.5 + 10, b * 0.68 + 30];
@@ -817,22 +825,37 @@ function scaleSprite(s, k) {
   for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) { const a = Math.floor(i / k), b = Math.floor(j / k); if (a < s.w && b < s.h && s.c[b * s.w + a]) { o.c[j * o.w + i] = s.c[b * s.w + a]; o.lk[j * o.w + i] = s.lk[b * s.w + a]; } }
   return o;
 }
-function ruinSprite(L) { // the king's outwork: a broken square of wall and a corner tower stump
-  const s = sprite(34, 30, 17, 22), lt = L[0] < 0;
-  const wall = (i, j, hgt) => { for (let k = 0; k < hgt; k++) sset(s, i, j - k, pick(STONE, k === hgt - 1 ? 0.85 : 0.45 - k * 0.04 + (h2(i, j - k, 9) - 0.5) * 0.25, i, j), k === hgt - 1 ? 0.9 : 0.4); };
-  for (let i = 4; i < 30; i++) { if (i > 14 && i < 19) continue; wall(i, 10, i < 9 ? 3 : 2); }   // north wall
-  for (let i = 4; i < 30; i++) { if ((i > 9 && i < 13) || i > 25) continue; wall(i, 22, 3); } // south wall, the gate gap
-  for (let j = 10; j < 23; j++) { wall(4, j, 3); if (j < 15 || j > 18) wall(29, j, 2); }      // west / east
-  // the corner tower stump, north-west, broken top
-  const tx = 2, ty = 13;
-  for (let j = 0; j < 12; j++) for (let i = 0; i < 7; i++) {
-    const broken = j > 8 && h2(i, 0, 5) > 0.5 - (j - 8) * 0.1; if (broken) continue;
-    const v = j === 11 || (j > 8 && h2(i, j, 6) > 0.6) ? 0.85 : 0.68 - ((lt ? i : 6 - i) / 6) * 0.42;
-    sset(s, tx + i, ty - j, pick(STONE, v + (h2(i, j, 7) - 0.5) * 0.15, i, j), 0.7);
+function ruinSprite(L) { // the king's outwork: a broken curtain with a north-west tower, seen from the south
+  const s = sprite(46, 44, 20, 32), lt = L[0] < 0, X = 8, Y = 14; // footprint origin in the sprite
+  const st = (i, j, v, lk) => sset(s, X + i, Y + j, pick(STONE, v + (h2(i, j, 11) - 0.5) * 0.14 + ((j & 1) === 0 && (i + (j >> 1)) % 4 === 0 ? -0.1 : 0), i, j), lk);
+  const wallEW = (x0, x1, y, hgt, gap) => { // a wall running east-west: lit top, its south face below
+    for (let i = x0; i <= x1; i++) {
+      if (gap && i >= gap[0] && i <= gap[1]) { if (h2(i, y, 12) > 0.5) st(i, y + 2, 0.5, 0.5); continue; }
+      const h = Math.max(1, hgt - ((h2(i >> 1, y, 13) * 3) | 0) + (i % 7 === 3 ? -1 : 0));
+      for (let t = 0; t < 2; t++) st(i, y - h + t, 0.88 - t * 0.08, 0.9);
+      for (let k = 0; k < h; k++) st(i, y - h + 2 + k, 0.56 - k * 0.05, 0.4);
+    }
+  };
+  const wallNS = (x, y0, y1, hgt, w = 3) => { // a wall running north-south: its top, its sunward side face
+    for (let j = y0; j <= y1; j++) for (let i = 0; i < w; i++) {
+      if (h2(x, j >> 1, 14) > 0.8) continue;
+      st(x + i, j - hgt, (lt ? i === 0 : i === w - 1) ? 0.9 : 0.74, 0.9);
+    }
+    for (let k = 0; k < hgt; k++) for (let i = 0; i < w; i++) st(x + i, y1 - hgt + 2 + k, 0.5 - k * 0.05, 0.4);
+  };
+  wallNS(0, 0, 20, 4); wallNS(27, 2, 9, 3); wallNS(27, 15, 20, 2);
+  wallEW(0, 29, 2, 5, [12, 16]);
+  wallEW(0, 29, 22, 4, [8, 12]);
+  // the corner tower: taller, crenels, an arrow slit, its east shoulder in shade, top broken on the east
+  for (let j = -18; j <= 4; j++) for (let i = -4; i <= 5; i++) {
+    const top = j <= -15, broke = i >= 3 && j < -11 && h2(i, j, 15) > 0.35;
+    if (broke || (j === -18 && i % 2 === 0)) continue;
+    let v = top ? 0.86 : 0.64 - ((lt ? i + 4 : 5 - i) / 9) * 0.34 - (j > 0 ? 0.08 : 0);
+    st(i, j, v, top ? 0.95 : 0.5);
   }
-  sset(s, tx + 3, ty - 5, hx("#241e26")); sset(s, tx + 3, ty - 6, hx("#241e26")); // an arrow slit
-  for (const [i, j] of [[8, 25], [11, 24], [26, 25], [22, 9], [31, 18]]) sset(s, i, j, pick(STONE, 0.6, i, j), 0.6); // rubble
-  for (const [i, j] of [[5, 9], [6, 21], [28, 12], [20, 21], [13, 10]]) sset(s, i, j, pick(OAK.p, 0.5, i, j), 0.5); // ivy
+  st(0, -9, 0.02, 0.2); st(0, -8, 0.02, 0.2); st(1, -3, 0.02, 0.2); st(1, -2, 0.02, 0.2);
+  for (const [i, j] of [[10, 27], [13, 26], [31, 24], [33, 14], [22, 4], [-6, 8]]) st(i, j, 0.6, 0.6); // rubble
+  for (const [i, j] of [[1, 12], [2, 13], [28, 6], [20, 20], [-3, -2], [-2, -1], [-3, 0], [24, -1]]) sset(s, X + i, Y + j, pick(OAK.p, 0.45 + h2(i, j, 16) * 0.3, i, j), 0.5); // ivy
   return s;
 }
 function bridgeSprite(L) { // a stone bridge with one arch, deck along the road
