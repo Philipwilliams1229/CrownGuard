@@ -14,7 +14,7 @@
 // parts with the upper body a pixel lower (the breath), the eyes shut, the cloak hem and the tassel a pixel over.
 import { put, nudge } from "./hero-r1-kit.js";
 export const NAME = "Captain Hale, round 4 face 3 (boldest)";
-export const NOTE = "Round 2's O2 with its weak spots fixed: a stronger turn, today's crescent halberd with spike and back hook, the crest swept back low. The old captain turned three-quarters, halberd grounded in his far fist, the near fist on his hip, elbow out, a foot forward. Steel plate with gold edges, a baldric and buckle, a navy tabard with a gold hem under a navy cloak lined in dark red, the tall red crest sweeping back. Today's own ramps and upper-left light.";
+export const NOTE = "Face 3, boldest: heavy grey brows two pixels thick slanting down to a crease over the nose, half-lidded glaring eyes (dark lid, a 2 x 2 pupil, whites in the lower corners), a harder nose shadow, a fuller walrus moustache closed over the lip with a grim straight mouth under it. Body: Round 2's O2 with its weak spots fixed: a stronger turn, today's crescent halberd with spike and back hook, the crest swept back low. The old captain turned three-quarters, halberd grounded in his far fist, the near fist on his hip, elbow out, a foot forward. Steel plate with gold edges, a baldric and buckle, a navy tabard with a gold hem under a navy cloak lined in dark red, the tall red crest sweeping back. Today's own ramps and upper-left light.";
 export const LEGEND = {
   // steel plate (sallet, pauldrons, breastplate, arms, legs, halberd head): line, deep shade, shade, base, lit, shine
   A: "#2c3048", B: "#5a627e", C: "#7a8296", D: "#98a2b6", E: "#c4ccdc", Z: "#f4f7fc",
@@ -233,7 +233,7 @@ const HEAD = [           // at (17, 6): the crest swept BACK low over the sallet
   "..AEEDDDDDDDCCCCBBBBARSSR.",
   "...AyYiiiiiyYytBCCBA.RSR..",
   "...himYyhyYygitBtCBA..RR..",
-  "...hjeekjeeeeitBtBA.......",
+  "...hjehkjheehitBtBA.......",
   "...hjexkixeexitBtBA.......",
   "...hkijkhjiijitBtA........",
   "...fyYYymyYymgtBA.........",
@@ -242,7 +242,7 @@ const HEAD = [           // at (17, 6): the crest swept BACK low over the sallet
   "...ff.hjjiih.fftA.........",
   ".......hhhh...............",
 ];
-const SHUT = ["jkkkjkkkk", "jeekieeee"];              // the blink, over the lid row and the eye row at (21, 18)
+const SHUT = ["jkkkjkkkk", "jehkiheeh"];              // the blink, over the lid row and the eye row at (21, 18)
 // ---------------- the cloak (behind everything): generated rows of fold bands along its outer edge ----------------
 const P = (g, x, y, rows) => put(g, x + OX, y, rows);
 const cloak = (g, dy, sway) => {
