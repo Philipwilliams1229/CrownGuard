@@ -51,17 +51,17 @@ const BASE = [
   ".........BCEa.......aaSSTSSRRUaaAAa.....................",  // 20
   ".........aCEa........arSRRUUraaZZa......................",  // 21
   ".........aCDa....aa.acccbbbZZYaaaaaaaa..................",  // 22
-  "..........aCEa..aCCaEEDDDDCCCBBaaEEDDCaa................",  // 23
-  "..........aCEa.aCCBaaDDDDCCCBBaEEEDDDCCBa...............",  // 24
-  "..........aBCEaCCBaEDDDEDDCCCaEEDDDDCCCBBa..............",  // 25
-  "...........aCEaBBBaDDDDEDDCCaEDDDDCCCCBBAa..............",  // 26
-  "...........aCDaGGGFaDDDDEDCCaDDDCCCCCBBBAa..............",  // 27
+  "..........aCEa..aCCaEEDDDCCCBBAaaEEDDCaa................",  // 23
+  "..........aCEa.aCCBaaDDDCCBBBAaEEEDDDCCBa...............",  // 24
+  "..........aBCEaCCBaEDDDECCBBBaEEDDDDCCCBBa..............",  // 25
+  "...........aCEaBBBaDDDDECCBBaEDDDDCCCCBBAa..............",  // 26
+  "...........aCDaGGGFaDDDDECBBaDDDCCCCCBBBAa..............",  // 27
   "............aaaaCfffIHHJIHHHfIIffffffffffff.............",  // 28
   "............aBDEaHGFfQPQNOOOaCfIJJJJIIHHHGFf............",  // 29
-  "........fffffffafCCBAaPPQNOOOafIQQQPPPOONGFf............",  // 30
-  ".......fIJJIHHGGFfCBAaPPQNOOONaIQQPPPPOONGFf............",  // 31
-  ".......fFGGHGFFffCBBAaPPPQNOOOfIQPIPIPIONGFf............",  // 32
-  "........faCDDCBaCBBAkOPPPPNOOOfIQPIIIIHONGFf............",  // 33
+  ".........ffffffafCCBAaPPQNOONafIQQQPPPOONGFf............",  // 30
+  "........fJIIHHGGFfCBAaPPQNOOONaIQQPPPPOONGFf............",  // 31
+  "........fFFGGFFffCBBAaPPPQNOOOfIQPIPIPIONGFf............",  // 32
+  ".........aCDDCBaCBBAkOPPPPNOOOfIQPIIIIHONGFf............",  // 33
   "........aDECDCBAaBAakOPPPPQNOOfIQPHJHJGONGFf............",  // 34
   "........aABABAAa.aa..kOPPPPNXXfIQPGGGGFNNGFf............",  // 35
   "........aDCDCBAa....vXXXXXXHIXfIQPPPOOONNGFf............",  // 36

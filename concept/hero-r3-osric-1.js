@@ -1,10 +1,11 @@
-// Hero style round 2: Brother Osric the Lantern, attempt O1 ("the detailed RPG style").
-// A stout old friar in a three-quarter turn to our right: the flanged gold mace raised in his near fist, his far fist
+// Hero style round 3: Brother Osric the Lantern, version 1 ("fixed"), a copy of round 2's O1 with its weak spots fixed.
+// A sturdy, broad-shouldered battle friar of ordinary build (not fat: the habit falls near straight from the shoulders
+// to the rope belt, the face a normal width, no jowls) in a three-quarter turn to our right: the flanged gold mace raised in his near fist, his far fist
 // on his hip, the near foot forward. Lit like today's figure: one sun from the upper left, each material a soft ramp
 // (lit top and left, body tone, shaded right and underside) closed by a one-pixel line that is a dark tint of it.
 import { put, shift, nudge, swap } from "./hero-r1-kit.js";
-export const NAME = "Brother Osric, attempt O1";
-export const NOTE = "The detailed RPG look on today's friar: three heads tall, turned three-quarters with the gold mace raised and a fist on his hip, a smiling old face under a bald dome and a grey ring of hair, the habit's cowl, cuffs, rope belt, pouch, patch and sandals all modelled in today's warm brown ramp.";
+export const NAME = "Brother Osric, version 1 (fixed)";
+export const NOTE = "O1 slimmed to a sturdy friar of ordinary build (34 px wide without the mace): the habit falls straight from a shaped cowl and shoulder cape to the rope belt and turns with him (lit near side, a front line right of centre, a darker far side), a clean hem; three heads tall, turned three-quarters with the gold mace raised and a fist on his hip, a smiling old face under a bald dome and a grey ring of hair, the habit's cowl, cuffs, rope belt, pouch, patch and sandals all modelled in today's warm brown ramp.";
 export const LEGEND = {
   // the habit (today's #86502f wool): highlight, lit, base, shade, deep, outline
   A: "#b8774a", B: "#9c6038", C: "#86502f", D: "#6a3b22", F: "#4f2a18", N: "#2c140c",
