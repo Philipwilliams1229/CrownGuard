@@ -119,7 +119,7 @@ const hem = (g) => {
 // the blink: both lids down, the lash line where the irises were (far eye 2 px, near eye 3 px)
 const blink = (g) => put(g, 22, 16, ["SS..SSS", "tt..ttt"]);
 // the expression beat: a glance off to screen-left, down the road he faces (both irises move left)
-const glance = (g) => put(g, 22, 16, ["qe..qet", "pe..pee"]);
+const glance = (g) => put(g, 22, 16, ["qq..qqt", "pe..pee"]);
 
 export const CLIPS = {
   idle: { ms: 1800, frames: [BASE, breath(BASE), plume(breath(BASE), 1), glance(hem(plume(BASE))), glance(hem(BASE)), blink(BASE)] },
