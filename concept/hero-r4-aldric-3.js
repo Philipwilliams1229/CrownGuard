@@ -20,7 +20,7 @@
 import { put, shift, nudge } from "./hero-r1-kit.js";
 
 export const NAME = "Sir Aldric, round 4 face 3 (boldest)";
-export const NOTE = "Face 3, boldest: eyes three pixels tall (a dark lash line, a pupil with a white catch-light over a blue iris), heavy dark brows right under the gold band whose inner ends drop to the bridge of the nose, a lit nose ridge, and a four-pixel firm red-brown mouth. A resolute, level stare: the steady knight with his mind made up. Everything outside the face is the round 4 base, pixel for pixel.";
+export const NOTE = "Face 3, boldest: wider eyes (the near one four pixels, each a black pupil with a white catch-light beside it over a blue iris, clear whites), heavy dark brows sitting on the eyes and thickening outward so they slope down to the nose, a lit nose ridge with a shade step beside it, and a firm level red-brown mouth. A resolute, level stare: the steady knight with his mind made up. Everything outside the face is the round 4 base, pixel for pixel.";
 
 export const LEGEND = {
   // steel plate (and the blade): deep, shade, body (today's #98a2b6 family), lit, shine; line
@@ -109,11 +109,11 @@ const BODY = [
 const FACE = [
   "tRRRRRttU",  // 14 the brows' outer ends thicken upward, so each brow slopes down to the nose
   "ttSRtttt.",  // 15 brows, dark and heavy, sitting on the eyes (far 2 px, near 4 px)
-  "eqTReeqeR",  // 16 far eye: catch-light, pupil; near eye (4 px wide): white, catch-light, pupil, white
-  "qpTReqpRR",  // 17 pupil and blue iris, the lower lid's shade
+  "qeTReqeeR",  // 16 far eye: pupil, catch-light; near eye (4 px wide): white, pupil, catch-light, white
+  "qpTReqpeR",  // 17 pupil and blue iris; the dark sits toward the way he faces, so he looks straight ahead
   "SSTRSSSRU",  // 18 cheeks; the nose a lit ridge with a shade step beside it
   "SSSRSSSRU",  // 19
-  "SUuuuURU.",  // 20 the mouth: three pixels of red-brown, firm and level, soft corners
+  "SRuuuURU.",  // 20 the mouth: three pixels of red-brown, firm and level, a soft near corner
 ];
 const BASE = put(BODY, 22, 14, FACE);
 

@@ -12,8 +12,8 @@
 // and HAND (the staff hand, laid over the staff). The grids were laid out with a scratch painter (shapes lit from the
 // upper left, then outlined) and finished pixel by pixel; the file is the grids.
 import { put, shift, nudge, swap } from "./hero-r1-kit.js";
-export const NAME = "Ysolde the Stormcaller, round 4, base (hands)";
-export const NOTE = "Round 4 base (hands): the staff hand a closed fist round the pole (thumb on the wrist side, three fingers wrapped across the front with dark gaps, the pole showing above and below, a silver cuff at the wrist; it holds still while she breathes); the hip hand the back of a hand with knuckle lights and fingers draped over the belt, the thumb tucked back, wrist bent under the cuff. Round 3: Round 3, version 1 (fixed): O1's Ysolde with Detailed 2's hair (a rounded crown parted over the far eye, a lock falling in front of the far shoulder, the long fall down her back flaring out past the hip arm and splitting at the ends) redrawn in O1's ramp; the collar opened (neck and indigo robe under the chin, a silver collar band and the storm stone, the grey only on the shoulders), a shaped hand on the hip with a silver cuff, a clean blink, the staff 3 px shorter (61 tall)";
+export const NAME = "Ysolde the Stormcaller, round 4, face 3 (boldest)";
+export const NOTE = "Round 4, face 3 (boldest): only the face changed from the hands base. A sidelong smirk (a dark mouth line lifting at the near corner, ending in the lip's rose), the far brow lifted clear of its eye and the near brow low on the lid, eyes with full whites, a lit iris beside the pupil and the lower lid pushed up, one pixel of blush instead of two. Cool, proud, amused.";
 export const LEGEND = {
   // hair: highlight, light, base, shade, deep, line
   A: "#ffffff", B: "#eff2fb", C: "#d8ddee", D: "#b2b8d3", E: "#8a90b0", F: "#4b4e72",
@@ -37,6 +37,8 @@ export const LEGEND = {
   2: "#f6f4fb", 3: "#5f86c8", 4: "#1d1b36", 5: "#c4747a", 6: "#ec9e96", 7: "#2e2240",
   // face, version 3: the mouth line (deep rose)
   8: "#8e3f52",
+  // face, version 3: the brows (a dark storm grey, a step lighter than the lash line)
+  9: "#3a3a5c",
 };
 const BODY = [
   "......................................................",
@@ -240,13 +242,13 @@ const HAND = [
 const WAIST = 39;                                            // rows 0..39 are everything above the waist
 // ---- the face, version 3 "boldest" (laid over BODY at col 22, row 14; "." keeps BODY's pixel) ----
 const FACE = [
-  ".......FF.",   // the far brow, lifted clear of its eye
-  ".FFFFIJHI.",   // the near brow, low and level on the lid; the far lid lit
+  ".......99.",   // the far brow, lifted clear of its eye
+  ".9999IJHI.",   // the near brow, low and level on the lid; the far lid lit
   ".7777IJ777",   // lashes
   ".2y42IJ24.",   // whites, a lit iris, the pupil
   ".J332IJ23.",   // the lower lid pushed up at the outer corner, storm-blue iris
   "HIIIIIJJK.",
-  "..........",
+  ".I........",   // one pixel of blush on the near cheek, not two
   "..8.......",   // the smirk's raised corner
   "...885....",   // the mouth: a dark line ending in the lip's rose
 ];
