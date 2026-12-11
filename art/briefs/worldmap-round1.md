@@ -172,3 +172,27 @@ read whole) AND shrunk to half (how it sits on a phone). About 90 tool calls; at
 **Before you report:** the still, golden and four frames of the loop looked at; at half size it still reads
 (woods as woods, the place as a place); name plainly what is WEAK; paint time for one still (ms) and a guess at
 what a whole 1200 x 1200-unit map at this density costs to paint and hold in memory; shot paths.
+
+## Round 1b: the owner on the first three sketches (2026-12-11)
+
+"Eh I feel like c is closer to my vision but I'm imagining more of a thin river that goes around the main area.
+I'm thinking kind of the layout of oblivion. Can you give me 3 more?" (Oblivion's Cyrodiil: ONE continent, the
+capital on an island in a lake at the very centre of the heartland, a ring of water and a ring road round it,
+the great river draining from the lake to a long bay in the south, the provinces all round, mountains on the
+rim.) So: no inland sea. One continent (bays, capes and islands on the outside), the Crownlands in the middle
+set off by a THIN RIVER RING, not open water. Three sketches, `layout-d.js`, `-e.js`, `-f.js`, same kit, same
+rules, same clockwise story march (kept from 1a: Warrens in the Greenwood's north; Rimewater west to east; the
+Grave Road at the fen's north; the Throne of Dust on the fen's inner edge; King's Road in to the Citadel;
+story links under ~200). Rivers take `even: true` now (one width; close a ring by repeating its first point).
+- **D: the river ring.** Two rivers rise in the northern mountains, run round either side of the Crownlands and
+  meet in the south, leaving by one great river to a long southern bay between the Greenwood and the fen. The
+  Crownlands are everything inside the ring; marches cross it at a few named bridges and fords.
+- **E: the Oblivion layout.** A lake in the very middle with the capital on an island in it (bridged); the
+  Crownlands are the heartland round the lake, bounded by a ring river some way out; the lake drains by a great
+  river south to a long bay. The Crownlands march circles the lake inward to the Citadel.
+- **F: ring and spokes.** A full ring river round the Crownlands, and three rivers leaving it like spokes to
+  the western bay, the eastern bay and the southern gulf: each spoke is the border between two outer regions,
+  so every border on the map is water or mountain.
+Mind the water rules with so much river about: a board with no river on it stays 16+ from every river, so the
+ring is crossed between stops (at named bridges), and the river boards (Thornbrook, Millrace, Wolfrun,
+Ironmouth, Ironford, Coldwater, the fen's and Rime's river boards) can sit on the ring, a spoke or a tributary.

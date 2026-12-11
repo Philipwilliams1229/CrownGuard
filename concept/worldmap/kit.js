@@ -13,7 +13,7 @@
 //                                     // closed outlines, smoothed; may run past the coast (clipped to land).
 //                                     // Land in no region is wild country (passes, borderland).
 //   ranges: [ { pts: [[x,y]...], w } ],          // mountain chains (a polyline, w = width in units)
-//   rivers: [ { pts: [[x,y]...], w, name? } ],   // source first, mouth last
+//   rivers: [ { pts: [[x,y]...], w, name?, even? } ],   // source first, mouth last; even: one width all along (a ring river: repeat the first point last)
 //   lakes:  [ { x, y, rx, ry, name? } ],
 //   woods:  [ { x, y, rx, ry } ],
 //   places: [ { name, x, y, kind } ], // kind: capital | town | fort | ruin | hall | port | pass | isle
@@ -206,7 +206,7 @@ export function paint(cv, L, LEVELS, { S = 2, order = ORDER_STORY, labels = true
   for (const m of L.lakes || []) { c.beginPath(); c.ellipse(m.x, m.y, m.rx, m.ry, 0, 0, 7); c.fillStyle = PAL.lake; c.fill(); c.strokeStyle = "#1d3a55"; c.lineWidth = 0.8; c.stroke(); }
   for (const rv of G.rivers) {
     const n = rv.line.length;
-    for (let i = 0; i + 1 < n; i++) { c.beginPath(); c.moveTo(...rv.line[i]); c.lineTo(...rv.line[i + 1]); c.strokeStyle = PAL.river; c.lineWidth = (rv.w || 4) * (0.35 + 0.65 * i / n); c.stroke(); }
+    for (let i = 0; i + 1 < n; i++) { c.beginPath(); c.moveTo(...rv.line[i]); c.lineTo(...rv.line[i + 1]); c.strokeStyle = PAL.river; c.lineWidth = (rv.w || 4) * (rv.even ? 1 : 0.35 + 0.65 * i / n); c.stroke(); }
   }
   // ranges: a chain of peaks
   for (const rg of G.ranges) {
