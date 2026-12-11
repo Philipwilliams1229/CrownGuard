@@ -70,7 +70,7 @@ const row=(M,cls,cards)=>{const g=el("div","grid "+cls);for(const c of cards)if(
 Promise.all(Object.keys(D).map(load)).then(()=>{
   const M=document.getElementById("main");
   M.append(el("h2",null,"The helmet, front view"),el("p",null,"The picked front from round 5, then three helmets on the same body and face. Only the helmet changes."));
-  row(M,"g4",[card("Round 5 (now)","r5base_idle",4,{ref:1,head:0.42}),card("1: today's helmet, cleaned up","r6helm1_idle",4,{head:0.42,note:"helm1"}),card("2: a different classic shape","r6helm2_idle",4,{head:0.42,note:"helm2"}),card("3: the boldest","r6helm3_idle",4,{head:0.42,note:"helm3"})]);
+  row(M,"g4",[card("Round 5 (now)","r5base_idle",4,{ref:1,head:0.42}),card("1: today's helmet, cleaned up","r6helm1_idle",4,{head:0.42,note:"helm1"}),card("2: an open sallet","r6helm2_idle",4,{head:0.42,note:"helm2"}),card("3: a raised visor","r6helm3_idle",4,{head:0.42,note:"helm3"})]);
   M.append(el("h2",null,"Left and right views"),el("p",null,"Round 5's side views beside the redrawn ones: a shorter face matched to the front's, the helmet redone in profile."));
   row(M,"g4",[card("Round 5, left","r5side_idle",4,{ref:1}),card("New, left","r6side_idle",4),card("Round 5, right","r5side_right",4,{ref:1}),card("New, right","r6side_right",4)]);notes(M,"side");
   M.append(el("h2",null,"Animations"),el("p",null,"Each loop plays at the top; every frame is laid out underneath (scroll sideways). The heads are separate pieces, so the helmet you pick drops into every frame."));
