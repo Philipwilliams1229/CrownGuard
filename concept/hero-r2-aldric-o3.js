@@ -101,19 +101,14 @@ const LEGS = [
   ".ooooooooooo",
 ];
 
-// ---- the empty scabbard at his near hip: x 14, rows 38..48 ----
-const SCABBARD = [
-  "......zJlz",
-  "......zJlz",
-  ".....zJlz",
-  ".....zJlz",
-  ".....zJlz",
-  "....zJlz",
-  "....zJlz",
-  "....zJlz",
-  "...hYgh",
-  "...hGgh",
-  "....h",
+// ---- the tasset, a hinged steel plate over the near hip: x 16, rows 38..43 ----
+const TASSET = [
+  ".oLWMMmno",
+  "oLWMMmmno",
+  "hYwGGgggh",
+  "oLMMmmnno",
+  ".oLMmmno.",
+  "..ooooo..",
 ];
 
 // ---- the torso: x 17, rows 24..46 (gorget, breastplate, surcoat with the gold crown, belt, surcoat skirt) ----
@@ -174,9 +169,9 @@ const SHIELD = [
 const PLUME = [
   "......uuuuu...",
   "....uuPPPRRu..",
-  "..uuPPRRRRrqu.",
-  ".uPPRRRrrrrqqu",
-  "uPRRRrrqqqq...",
+  "..uuPPRRqRrqu.",
+  ".uPPRqRRrqrqqu",
+  "uPRRqrrqqqq...",
   "uPRrrqquu.....",
   "uRrqqu........",
   "uRrqu.........",
@@ -254,7 +249,7 @@ g = put(g, 8, 23, CAPE);
 g = put(g, 30, 23, FAR_PAULDRON);
 g = put(g, 14, 47, LEGS);
 g = put(g, 17, 24, TORSO);
-g = put(g, 14, 38, SCABBARD);
+g = put(g, 16, 38, TASSET);
 g = put(g, 29, 27, SHIELD);
 g = put(g, 16, 2, PLUME);
 g = put(g, 17, 6, HELM);
@@ -267,7 +262,7 @@ const BASE = g;
 // the breath: everything above the belt's foot down 1 px (the grip and pommel with it, so the sword stays whole)
 const breathe = (f) => shift(nudge(f, 4, 38, 11, 41, 0, 1), 0, 37, 0, 1);
 // the plume's trailing end and the cape's hem stir a pixel to the left
-const sway = (f, dy = 0) => nudge(nudge(f, 15, 8 + dy, 19, 11 + dy, -1, 0), 8, 55, 25, 57, -1, 0);
+const sway = (f, dy = 0) => nudge(nudge(f, 15, 8 + dy, 18, 11 + dy, -1, 0), 8, 55, 25, 57, -1, 0);
 // the blink: the lids come down over both eyes
 const blink = (f, dy = 0) => put(f, 26, 17 + dy, ["sss..ss", "EEE..EE"]);
 

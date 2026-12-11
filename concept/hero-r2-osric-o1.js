@@ -52,15 +52,15 @@ const BASE = [
   ".......ZwvZ.......NNNABCCDN144444443NAAABCCNN..........",
   ".......ZwvZ....NAAABBAABBBADDDDDDDDDCCDDNNNNNFN........",
   ".......ZwvZ...NAABBBCCCCCCCCCCCCCCCCCDDDDDFFFFNN.......",
-  "........ZwvZ.NABBBBBCCCCCCCCCCCCCCCCCDDDDDFFFFNCNN.....",
-  "........ZwvZ.NABBBBBCCCCCCCCCCCCCCCCCDDDDDFFFFNCCDN....",
-  "........ZwvZNNABBBBBCCCCCCCCCCCCCCCCCDDDDDFFFFNNBCDN...",
-  "........ZwvZNNAABBBBCCCCCCCCCCCCCCCCCDDDDDFFCCN.NACDN..",
-  "........ZwvZNNNNAAAACCCCCCCCCCCCCCCCCDDDDCCCNN..NACDN..",
-  "........OaaceNAANNNNAAAAACCCCCCCCCCCCDCCCNNNCDN.NACDN..",
-  ".......OaabceeNABDFNNNNNNAAAAACCCCCBBBNNNBCCCDNNACCDN..",
-  ".......OabccefNABDFNBBADNCCCNNBBBBBNNNDFFCCDNNAACCDN...",
-  ".......OacceeONNDFNABBADCCCCDFNNNNNFFDDDDDDNAABCCDN....",
+  "........ZwvZ.NABBBBBCCCCCCCCCCCCCCCDDDDDDDFFFFNCNN.....",
+  "........ZwvZ.NABBBBBCCCCCCCCCCCCCCDDDDDDDDFFFFNCCDN....",
+  "........ZwvZNNABBBBBCCCCCBDCCCCCCCCCCDDDDDFFFFNNBCDN...",
+  "........ZwvZNNAABBBBCCCCCBDCCCCCCCCCCDDDDDFFCCN.NACDN..",
+  "........ZwvZNNNNAAAACCCCCBDCCCCCCCCCCDDDDCCCNN..NACDN..",
+  "........baaceNAANNNNAAAAABDCCCCCCCCCCDCCCNNNCDN.NACDN..",
+  ".......OaafceeNABDFNNNNNNAAAAACCCCCBBBNNNBCCCDNNACCDN..",
+  ".......OabecefNABDFNBBADNCCCNNBBBBBNNNDFFCCDNNAACCDN...",
+  ".......OacfeeONNDFNABBADCCCCDFNNNNNFFDDDDDDNAABCCDN....",
   "........ObceO...NNABBBBBBBBBCCCNNNNNNNNNNNNAABBDDN.....",
   ".........ZwvZ...NNNNNNNNNNNNNXRRSXRRRRRRSSSABXXNN......",
   ".........ZwvZ...XRRRRRRRRRRRRXRSTXSSSTTXXXXXTTX........",
@@ -90,8 +90,27 @@ const BASE = [
   "..............OabcLceefO............OccLeefOO..........",
   "..............PlLLLLLLpP............PLLLLLpPP..........",
 ];
-// the breath: everything above the belt down a pixel; the mace goes with the fist
+// the breath: everything above the belt down a pixel; the mace's lower haft and pommel go down with the fist
 const down = (f) => shift(nudge(f, 0, 34, 13, 40, 0, 1), 0, 33, 0, 1);
-const blink = (f) => put(f, 27, 12, ["eee.....ee", "EEE.....EE"]);
-export const CLIPS = { idle: { ms: 1800, frames: [BASE, down(BASE), down(BASE), blink(BASE)] } };
+// a blink: the smiling eyes close to a line
+const blink = (f, dy = 0) => put(f, 27, 12 + dy, ["ccc....cc", "EEE....EE"]);
+// the sun runs along the mace's flange
+const glint = (f) => put(f, 6, 4, ["Y*"]);
+// the rope's two hanging ends swing a pixel to the right below the knot (the habit behind them made good)
+const SWAY = [
+  "BBSTFCCSTFCCCCCC",
+  "CCCRXFCCSXFCCCCC",
+  "CCCRTFCCCRTFCCCC",
+  "CCCSTFCCXRSXCDFC",
+  "CCCRXFCCXTTXCDFC",
+  "CCCRTFCCCXXCCDFC",
+  "CCXRSXCCCCDBTBTD",
+  "CCXTTXCCCCDBBBBD",
+  "CCCXXCCCCCDTBBTD",
+  "DFCCCCCDCCDBBBDD",
+];
+const sway = (f) => put(f, 28, 41, SWAY);
+export const CLIPS = {
+  idle: { ms: 1800, frames: [BASE, glint(BASE), down(BASE), sway(down(BASE)), blink(sway(down(BASE)), 1), sway(BASE)] },
+};
 

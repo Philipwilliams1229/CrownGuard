@@ -106,7 +106,7 @@ const FAR_LEG = [
   ".ADDCBBA.",
   "..AFDCA..",
   "..AFDCA..",
-  "..AFDCBA.",
+  "..ABCBA..",
   "..AFDCBA.",
   "..LNNMML.",
   ".LNQNNML.",
@@ -128,7 +128,7 @@ const NEAR_LEG = [
   ".ADDCCBA.",
   "..AFDCBA.",
   "..AFDCBA.",
-  "..AFDCBA.",
+  "..ABCCBA.",
   "..AFDCBA.",
   "..LNQNML.",
   ".LNQNNMML",
@@ -269,14 +269,16 @@ const TASSEL = [
 ];
 // the head: crest, sallet with its tail, gold brow band, the face turned to our left
 const HEAD = [
-  "......RRR...........",
-  ".....RmTTRR.........",
-  "....RTTtTTtttRR.....",
-  "...RTTtTttttrttRR...",
-  "...RTtTtttrtrrrtrR..",
-  "...RTtAAAAAAArrtrrR.",
-  "..RtAAFZFDDDDAArrrrR",
-  "..RAFZFDDDDDDCCARrrR",
+  "........RRR.........",
+  ".......RmTTRR.......",
+  "......RmTTtTtRR.....",
+  "......RTTtTttrtRR...",
+  ".....RTtTttrtrrtrR..",
+  ".....RTttrtrrrrrrR..",
+  "....AARRRRtrrrrrRR..",
+  "...AFZFDDARRRRRDCA..",
+  "..AFZFDDDDDDDDCCCA..",
+  "..AFDDDDDDDDDCCCBBA.",
   "..AOHGGGGGGGPCCCBBA.",
   "..AOGGGGGGGPOBCBBBBA",
   "..hiiiiiiiiiADBBBBBA",
@@ -310,11 +312,11 @@ g = put(g, 32, 29, NEAR_ARM);
 g = put(g, 39, 31, FIST);
 g = put(g, 35, 3, HALBERD);
 g = put(g, 44, 18, TASSEL);
-g = put(g, 13, 4, HEAD);
+g = put(g, 13, 2, HEAD);
 const BASE = g;
 
 // idle: a breath (everything of him above the belt down a pixel, the grounded halberd stays), a blink, the tassel sways
-const breath = (f) => nudge(f, 0, 3, 38, 33, 0, 1);
+const breath = (f) => nudge(f, 0, 1, 38, 33, 0, 1);
 const tassel = (f, dx) => nudge(f, 45, 20, 50, 26, dx, 0);
 const blink = (f, dy = 0) => put(f, 17, 16 + dy, ["i...ii", "j...ij"]);
 export const CLIPS = {
