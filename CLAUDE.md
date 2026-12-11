@@ -410,6 +410,15 @@ tinted outline, 4-6 tone clusters, detail on every part, our colours and today's
 `node scripts/hero-style-page.mjs round=2 out=... notes=...` (today, round-1 B and C, then the four new). Private Artifact
 "Crownguard Hero Style Concepts, Round 2". Weak spots labelled on the page, not fixed first (common one: the face turns, the body
 stays square; two Osrics carry an added lantern). Awaiting the pick.
+**Round 3** (same day; the owner: "Wow detailed 1 is I think what Im looking for, lets work on the weak spots, and go ahead and give
+me another 3 per character", then "I like ysoldes hair from detailed 2", "Hale is the roughest here for D1, I think his D2 might
+actually be better", "I dont like how fat you made osric"). The brief's "# Round 3" section. Base: each hero's O1 (Hale's O2).
+Fifteen files `concept/hero-r3-<hero>-<1|2|3>.js`: **1 fixed** (same pose, listed weak spots fixed; Opus), **2 bolder turn** (the
+whole body turned; Opus), **3 a second eye** (another artist's own fix; Fable). Osric slimmed to ~34-37 px wide in all three;
+Ysolde wears O2's hair in all three. Resuming the O1 artists with SendMessage failed, so fresh artists drew every file. Render tags
+`<hero>_r3v<n>`; page `node scripts/hero-style-page.mjs round=3 out=... notes=...` (the pick, then versions 1-3). Private Artifact
+"Crownguard Hero Style Concepts, Round 3". Weak spots labelled on the page, not sent to Fable first (common: turns read from shading
+more than outline; Ysolde's hair is one big white mass and her grey shoulder cape reads like armour). Awaiting the pick.
 
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
