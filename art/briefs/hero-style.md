@@ -307,3 +307,48 @@ ground line under the body; the weapon IN the fist. Osric stays slim (body 34-38
 is narrower). Ysolde keeps Detailed 2's hair. Check with `node scripts/hero-style-render.mjs mod=<file> tag=<tag>`
 (must print "checks ok"), look at the sheet at zoom and at 1x beside the base's sheet. Report: sizes (tall / wide per
 direction against the base), what is in which hand on which side, and every weak spot named plainly.
+
+# Round 6: Sir Aldric alone (2026-12-11)
+
+The owner: "Calmer hands across the board. Ok let's just focus on one at a time now. Started with aldric. His helmet
+needs another pass. Left and right views don't look good, face too long. Can you give me some options for his helmet
+too for the front view. And then since we're doing one at a time, go ahead and rig all this to his attack animations
+and whatnot." Still concepts (nothing in `src/`). Everything from rounds 1-5 stands: `concept/hero-r5-aldric-base.js`
+is the approved front (face 2, calm hands); our colours, the one sun upper left, the shading of today's figure
+(`src/render/pix/fig-knight.js`, read it for his design cues and his clips).
+
+## Step 1, helmet options for the FRONT: `concept/hero-r6-aldric-helm-<1|2|3>.js` (tags `aldric_r6helm<n>`)
+Each is a copy of the r5 base with ONLY the helmet changed (crown, brow, cheek pieces, crest / plume, what frames the
+face; the face itself, body, hands and idle rhythm stay pixel for pixel, except face pixels the new helmet covers or
+uncovers). CLIPS.idle only. The helmet must read as steel at 1x, sit ON the head (no floating rim, a clear brow
+line), keep the face open and readable, and keep his red.
+- **1, today's helmet done properly** (the base's own artist): the same design, another pass: cleaner silhouette,
+  clear planes (lit crown, mid side, shaded far side), a clean brow line, the plume / crest tidy.
+- **2, a different classic shape**: e.g. an open sallet or barbute with a nasal-less open face and a red plume
+  swept back; the artist picks ONE and says which.
+- **3, the boldest**: the artist's own (a raised visor, a tall crest, a mail coif under a kettle helm, a circlet...),
+  still plainly Sir Aldric.
+Report: what the helmet is, its size against the base's (w x h), how it reads at 1x, weak spots.
+
+## Step 2, the sides again: `concept/hero-r6-aldric-side.js` (tag `aldric_r6side`), the r5 side artist
+"Left and right views don't look good, face too long." Measure the front's head (helmet top to chin, brow to chin)
+and make both profiles match it: the face from brow to chin no taller than the front's, the chin no lower. Redraw
+the helmet in profile with clear planes and a clean brow line, and bring the rest up to the front's finish (same
+tone count on plate, cape and shield). CLIPS.idle = LEFT, CLIPS.right = RIGHT, as before. Build the head as its own
+stamp (a `HEAD_L` / `HEAD_R` grid laid on the body with the kit's `put`) so a new helmet can be swapped in later.
+
+## Step 3, the animations (one artist per file; hand-pixelled frames, the body cut into stamps where it helps)
+Every file keeps the HEAD as its own stamp grid placed per frame (so the picked helmet swaps in), the feet on one
+ground line, the weapon IN the fist in every frame, the shield clear of the head, the near arm never behind the head.
+Timing and character come from today's clips in fig-knight.js (his approved swing: keep its beats: guard, wind-up,
+strike, follow-through, recover).
+- `concept/hero-r6-aldric-walkfront.js` (tag `aldric_r6walkf`): CLIPS.idle = the r5 base's idle, CLIPS.walk = 8
+  frames walking toward us (feet under the body, a 1-px bob, cape and plume lagging, sword and shield carried).
+- `concept/hero-r6-aldric-walkback.js` (tag `aldric_r6walkb`): the same from behind, on `hero-r5-aldric-back.js`.
+- `concept/hero-r6-aldric-walkside.js` (tag `aldric_r6walks`): on the r6 side (LEFT): CLIPS.idle, CLIPS.walk
+  (8 frames, a real stride: contact, down, pass, up for each leg; arms and cape counter-swing).
+- `concept/hero-r6-aldric-attack.js` (tag `aldric_r6atk`): on the r6 side (LEFT): CLIPS.idle, CLIPS.attack
+  (10-12 frames, `ms` per frame as needed: the sword swing with a 1-2 frame smear arc on the strike, the body's
+  weight shifting onto the front foot, the shield held in guard).
+Check every clip with `node scripts/hero-style-render.mjs mod=<file> tag=<tag>` ("checks ok"), look at every frame
+at zoom and at 1x. Report frame counts, timing, and every weak spot named plainly ("NOT CHECKED" where you did not look).
