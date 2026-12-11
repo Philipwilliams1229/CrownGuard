@@ -117,25 +117,19 @@ const draw = (dir, st = {}) => {
     det(30, 19 + b, ["ON"], pid, true); det(31, 20 + b, ["K"], pid);   // the mouth's rim
     det(28, 26 + b, ["V"], pid);   // a brass ring for the strap
   };
-  const fletch = () => {   // over her RIGHT shoulder; per facing, the vanes lit on their upper left
-    if (!mir) abs(30, 12 + b, [
-      "4...1..",
-      "34.10.1",
-      "23.0Z10",
-      ".2.Z.0Z",
-      ".Q.Q.Q.",
-      "..QQQ..",
-      "..Q.Q..",
-    ]);
-    else abs(9, 12 + b, [
-      "..1...4",
-      "1.10.43",
-      "10Z0.32",
-      "0Z.Z.2.",
-      ".Q.Q.Q.",
-      "..QQQ..",
-      "..Q.Q..",
-    ]);
+  const fletch = () => {   // over her RIGHT shoulder, the shafts running down into the quiver's mouth; the vanes lit on
+    // their upper left facing either way (the right facing's rows are turned and their lit / shade pairs put back)
+    const R = [
+      "1.4..1...",
+      "10.43.10.",
+      ".0Z.32.0Z",
+      "..Z..2..Z",
+      "..Q..Q.Q.",
+      "...Q.Q.Q.",
+      "....QQQ..",
+    ];
+    const T = R.map((r) => [...r].reverse().join("").replace(/01/g, "10").replace(/Z0/g, "0Z").replace(/34/g, "43").replace(/23/g, "32"));
+    abs(mir ? 11 : 26, 12 + b, mir ? T : R);
   };
   const legFwd = (off) => {   // her RIGHT leg, forward, the knee lit, the boot's turned-down cuff
     spans([[42, 15, 20], [43, 15, 20], [44, 15, 20], [45, 15, 20], [46, 15, 20], [47, 15, 19], [48, 15, 19], [49, 15, 19]], "trs", off);
@@ -173,9 +167,9 @@ const draw = (dir, st = {}) => {
     det(26, 15 + b, ["KMN"], pid, true);   // the leather tie
     for (const [y, x] of [[17, 28], [18, 28], [19, 29], [20, 28], [21, 29], [23, 29], [24, 29], [25, 29]]) det(x + (y >= 22 ? sw : 0), y + b, ["u"], pid);   // strand gaps
   };
-  const sleeveBow = (off) => spans([[24, 19, 22], [25, 18, 22], [26, 18, 22], [27, 18, 22], [28, 18, 22], [29, 18, 22], [30, 18, 21]].map(([y, a, c]) => [y + b, a, c]), "tun", off);
+  const sleeveBow = (off) => spans([[24, 19, 22], [25, 18, 22], [26, 18, 21], [27, 17, 21], [28, 17, 20], [29, 16, 20], [30, 16, 19]].map(([y, a, c]) => [y + b, a, c]), "tun", off);
   const forearmBow = (off) => {   // the bracer forward from the elbow to the fist (the fist holds still with the bow)
-    spans([[31 + b, 13, 20], [32 + b, 10, 19], [33, 10, 14]], "lea", off);
+    spans([[31 + b, 13, 18], [32 + b, 10, 16], [33, 10, 12]], "lea", off);
     spans([[32, 6, 9], [33, 6, 9], [34, 6, 9]], "skn", off);   // the bow fist, a plain closed 4 x 3, the grip above and below
   };
   const mantle = () => {

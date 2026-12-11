@@ -63,10 +63,10 @@ const LEFT = [
   ".........fHGFFfkIPPPPHGONNGkvvvKKKKKk...........",  // 35
   "..........ffWf.kIPPPPGFONNGkWWWvKKKKk...........",  // 36
   "..........fHHFfkIPPPOGFONNGkkkkvKKKKk...........",  // 37
-  "...........fff..kIPPOOONNGkNNNNkKKKKKk..........",  // 38
+  "...........fff..kIPPOOONNGkKKKKkKKKKKk..........",  // 38
   "................kHPOOONNGFkKKKKkKKKKKk..........",  // 39
-  "................kkHOOONNGkNKKKKNkKKKKk..........",  // 40
-  "................kkHOONNGFkNKKKKKkKKKKk..........",  // 41
+  "................kkHOOONNGkKKKKKKkKKKKk..........",  // 40
+  "................kkHOONNGFkKKKKKKkKKKKk..........",  // 41
   "...............kGGkHONNGkaaaaaIIIkKKKk..........",  // 42
   "................kkkGONGFkDDDCBakkKKKKKk.........",  // 43
   "..................akGNFkDDCCBAaKKKKKKKk.........",  // 44
@@ -109,13 +109,13 @@ const RIGHT = [
   "...............aaDDCCBaTSSSttUr....aECa.........",  // 15
   "...............aaDDCCBaTTSStqRRr...aECa.........",  // 16
   "...............aaCDCCBaTTSSepRUr...aECa.........",  // 17
-  "..............accaDDCAaTTSSSRRRUr.aECa..........",  // 18
-  "..............accaCCBaSTSSSRRUrr..aECa..........",  // 19
-  "..............acccaCAarTTSSuuUr...aECa..........",  // 20
-  "..............abccbaabrSSRRRUUr...aECa..........",  // 21
-  "...............acccaaaaaaDarrr....aECa..........",  // 22
-  "...............acbaDDDDDDBCaa....aECa...........",  // 23
-  "...............abaaDDDDCCCBCCa...aECa...........",  // 24
+  "..............acbaDDCAaTTSSSRRRUr.aECa..........",  // 18
+  "..............abbaCCBaSTSSSRRUrr..aECa..........",  // 19
+  "..............abbbaCAarTTSSuuUr...aECa..........",  // 20
+  "..............aZbbbaaYrSSRRRUUr...aECa..........",  // 21
+  "...............abbbaaaaaaDarrr....aECa..........",  // 22
+  "...............abZaDDDDDDBCaa....aECa...........",  // 23
+  "...............aZaaDDDDCCCBCCa...aECa...........",  // 24
   "...............kaaDDDDCCCCBBBa...aECa...........",  // 25
   "..............kOaaDDDDCCCCBBBaa..aECakk.........",  // 26
   "..............kOaaCDDDCCCCBBBaa..aECaHk.........",  // 27
@@ -129,10 +129,10 @@ const RIGHT = [
   "...........kOONNKvvvaDDDCCCCAAAfHGFFfHk.........",  // 35
   "...........kOONNvXXXaCCBCAAAaaaafWffNGk.........",  // 36
   "...........kOONNvkkkkaaaCaaakkVfHHFfNGk.........",  // 37
-  "..........kOONNNkPPPPPNPaPKOOOk.fffKNGk.........",  // 38
-  "..........kOONNNkPPPPPNOOOKNNNk...kKNGk.........",  // 39
-  "..........kOONNkPPPPPPNOOOKNNNOk...kNGk.........",  // 40
-  "..........kONNNkPPPPPPNOOOKNNNNk...kKGk.........",  // 41
+  "..........kOONNNkOOOOONOaOKNNNk.fffKNGk.........",  // 38
+  "..........kOONNNkOOOOONNNNKKKKk...kKNGk.........",  // 39
+  "..........kOONNkOOOOOONNNNKKKKNk...kNGk.........",  // 40
+  "..........kONNNkOOOOOONNNNKKKKKk...kKGk.........",  // 41
   "..........kONNkIIIaaaaaaHHHHGGGGk..kGFk.........",  // 42
   ".........kOONNNkkaDDDDCBakkkkkkk....kGk.........",  // 43
   ".........kOONNNNKaDDCCBAaBBAAa......kFk.........",  // 44
