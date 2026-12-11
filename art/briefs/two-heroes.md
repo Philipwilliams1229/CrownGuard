@@ -94,3 +94,18 @@ hero's part of the tray for every level, one hero or many. A concept round (the 
 1. Engine + saves behind a list (one hero behaves exactly as today: sims byte-identical, kept battles
    from before still resume). 2. A Free Play switch to play two heroes with the current tray (a
    plain second row) for the owner to feel it. 3. Tray concept round (A / B / C). 4. Campaign levels.
+
+## Status (2026-12-11, evening)
+
+- **Engine: done** on branch `claude/multi-hero-engine` (commit "Engine: several heroes on one battlefield"),
+  to be merged once the tray is picked. Every hero is its own band; kill XP pays each as if alone; one retinue
+  per hero (update.js `syncRetinue` / `syncRetinueOf`); the retry snapshot and the kept battle hold `heroes: [...]`
+  (actions.js `snapHeroes` still reads an old one-hero `hero`); `swapHero(g, key, talents, id)` per hero, keyed
+  `g.heroSwap[bandId]`, never into a hero already out or already coming; `fireHeroAbility(g, id, x, y, heroId)`;
+  `heroBand(g, id)` falls back to `g.heroPick` then the first; `initGame` takes `opts.heroKeys`; `sim.mjs --hero a,b`.
+  One-hero sims byte-identical (gw3, ir2 with Hale). Two / three heroes run clean (gw3 aldric+wren 129 / 118, ir2
+  hale+osric+ysolde 182 / 153).
+- **Not done (waits on the tray pick):** `ui.heroes` and every "the hero" read in CrownguardGame.jsx (the `"hero"`
+  and `"ab:<id>"` aims set `g.heroPick`), `payHero` per hero, the saved hero list, the pickers, level data
+  `window.heroes`, Free Play `heroKeys`.
+- **The tray:** concept round `art/briefs/hero-tray.md` (A slim foot, B the board's edge, C expanding portraits).

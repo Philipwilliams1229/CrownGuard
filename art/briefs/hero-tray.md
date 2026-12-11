@@ -1,0 +1,63 @@
+# The hero tray: a concept round (2026-12-11)
+
+## The ask
+Owner, 2026-12-11: some levels will field two or more heroes (`art/briefs/two-heroes.md`; ANY number, the player
+picks them all), and "We can design a new hero tray for when this happens. I've been thinking we need an upgrade on
+that anyways". What bothers them most about today's: **it takes too much space**. Placement: "show me options"
+(the tray's foot, a slim strip along the board's edge, portraits that expand). Masons and militia are redesigned
+WITH the heroes, as one piece.
+
+## Today (`.shots/ht_today_*`, CrownguardGame.jsx `heroBtn`, `barricadeBtn`, `militiaBtn`, the "foot" block)
+The tray's foot: the hero on a full-width 56-px row (portrait, short name, level, health bar, xp bar), then the
+Masons and the militia sharing a 50-px row under him, half each (full width when only one). Tapping the hero opens
+his menu (`talentPanel`: his two abilities, Change hero) in the tray, over the build grid on a phone, and arms his
+move (the next tap on the road sends him). Weak: on a phone (844x390) the foot is ~118 of the tray's ~390 px, a
+third of it, for one hero; a second hero would need another 56; the abilities are hidden behind a tap; the bars are
+thin and say little at a glance; the dead hero is a dark shutter over the row.
+
+## What every option must do
+- Show, for EACH hero, at a glance: who (the real pix figure), alive / dead and coming back (seconds or a fill),
+  health, level, and whether an ability is READY (today a gold horn glow, `cg-horn`). XP is optional at a glance.
+- Scale from 1 to 5 heroes on a PHONE (844x390) without growing past today's foot; one hero must take clearly LESS
+  room than today. The `n4` shots are the test.
+- Commanding a hero: pick him, then (a) move him (next tap on the road), (b) fire his abilities (two each; the
+  second locked until his level 5; cooling shows seconds). Show the "picked" and "aiming" states (`state=aim`,
+  `menu`). Change hero stays reachable before the first horn (a small button in the menu is enough).
+- Masons (barricade) and militia (horn): tap to arm, recharge drains visibly, both ready / both cooling; the Masons
+  only when the guild is built (`masons=0` shot).
+- Never cover: the gold and lives chips (top left), the wave chip and speed buttons (bottom left), the road's end and
+  the gate at the board's right edge (13 maps have the road end low), the tray's head (wave, pause).
+- Touch targets at least ~40 design px on a phone. The game's own look: slate panels, `cg-btn` / `cg-btn--slate` /
+  `cg-well` / `cg-bar` (src/ui/hud/hud.css), the pixel fonts already on the page, gold only for "ready/affordable"
+  (the War Room rule), the real figures (`HeroFace`), the real icons (`abilIcon`, `PixHammer`, militia rig).
+- An iPad (1180x820) too: it may use its room, never look broken.
+
+## The options (one artist each, one file each)
+- **A, the slim foot** (Opus): everything stays in the tray's foot, redesigned to take about half of today's height.
+  E.g. one row of square hero tiles (figure, level pip, a health rim or bar, a ready glow), with the two crews as
+  smaller tiles at the row's end or in a thin row; more heroes than fit: they shrink or the row scrolls. The picked
+  hero's abilities open as a compact row over the foot, not a whole panel.
+- **B, the board's edge** (Opus): the heroes (and crews, if it reads well) leave the tray for a slim strip along an
+  edge of the BOARD (left edge, or the bottom between the wave chip and the castle), portraits only, the tray keeps
+  all its height for the grid and the tower menu. Abilities fan out from the picked portrait. Must stay readable over
+  every board's ground and never sit on the road's end; say which edge and why.
+- **C, the expanding portraits** (Fable): small round or shield medallions for every hero and crew; the hero you are
+  commanding (or one with something to tell: ready ability, just died) grows into a card with bars and abilities while
+  the rest stay small. Placement is the artist's call, but it must differ clearly from A and B.
+
+## Files and tools
+- Your file: `concept/herotray-<a|b|c>.jsx`, default export `{ Foot, Board, hideMenu }` (each optional): `Foot`
+  renders in the tray's foot (design px, the tray scales it), `Board` renders over the board cell (a full-size
+  `pointerEvents: none` layer: set `auto` on your own pieces; props `{ ui, compact, vp, s, board }`, `board` = the
+  board's CSS box). `hideMenu: true` hides today's hero menu so yours replaces it. Read state with `useLab()`, data
+  with `mockHeroes(lab)` / `mockCrews(lab)` (concept/herotray-kit.jsx; ask the lead for any change there).
+- NEVER edit `src/`, the kit, the lab or the render script. Stay inside the repo.
+- Look: `node scripts/herotray-render.mjs opt=<a|b|c> [only=phone] [cases=n2-idle,n4-idle]` writes
+  `.shots/ht_<opt>_<size>_<case>.png` (2x); the dev server on 5173 must answer (`bash scripts/dev-server.sh status`,
+  never stop it). Today for comparison: `.shots/ht_today_*`. Crop what you need with python3/PIL to check details.
+- Budget: about 50 tool calls.
+
+## Before you report
+Render every case on both sizes. Look at each at full size AND at 1x (how a phone shows it). Check: nothing covered
+(list above), 1-5 heroes fit, every state reads, no text clipped. Report: the file, what you drew and why, how much
+room it takes on a phone vs today (px), and every WEAK spot named plainly (or NOT CHECKED).

@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- The hero tray concept round (art/briefs/hero-tray.md). The REAL game with an option's foot in place of today's
+     (CrownguardGame.jsx FOOT_LAB, dev only). ?opt=a|b|c|today &n=1..5 &state=idle|fight|dead|aim|menu &masons=0|1
+     &realm=millrace. window.setFoot({ n, state, masons, sel }) switches the mock state live; window.__footReady is set
+     once the battle is on screen. -->
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Hero tray lab</title>
+<style>html,body{margin:0;background:#20242c}#root{position:fixed;inset:0;overflow:hidden}</style></head>
+<body><div id="root"></div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const opt = q.get("opt") || "today";
+window.__cgFootState = { n: +(q.get("n") || 1), state: q.get("state") || "idle", masons: q.get("masons") !== "0", sel: +(q.get("sel") || 0) };
+window.setFoot = (p) => { Object.assign(window.__cgFootState, p); window.dispatchEvent(new Event("cgfoot")); };
+if (opt !== "today") window.__cgFoot = (await import(`/concept/herotray-${opt}.jsx`)).default;
+await import("/src/main.jsx");
+const until = async (f) => { for (let i = 0; i < 300 && !f(); i++) await new Promise((r) => setTimeout(r, 100)); };
+await until(() => window.__cg);
+await new Promise((r) => setTimeout(r, 800));
+window.__cg.startLevel(window.__cg.levelById(q.get("realm") || "millrace"));
+await new Promise((r) => setTimeout(r, 2500));
+window.__footReady = true;
+</script></body></html>

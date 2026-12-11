@@ -4,6 +4,9 @@
 // React state for the panels, handles mouse input, and renders the UI.
 
 import { useRef, useEffect, useState, useCallback } from "react";
+// The hero tray concept round (2026-12-11, art/briefs/hero-tray.md): herotray-lab.html sets window.__cgFoot to an
+// option's { Foot, Board, hideMenu } before the game loads; dev builds only, the real build never reads it.
+const FOOT_LAB = import.meta.env.DEV && typeof window !== "undefined" ? window.__cgFoot || null : null;
 import { W, H, MY, RES, CASTLE_HP, RALLY_RANGE, ASSASSIN_RALLY_RANGE } from "./data/constants.js";
 import { REALMS, REALM, selectRealm } from "./data/maps.js";
 import { noteCrash, heartbeat, quietBeat } from "./native/crashlog.js";
@@ -1405,7 +1408,7 @@ export default function Crownguard() {
   const ABIL_ICON = { slam: <HammerIcon size={13} />, charge: <SwordIcon size={13} />, volley: <ArrowIcon size={13} />, heart: <TargetIcon size={13} />,
     sanctuary: <HeartIcon size={13} />, consecrate: <MagicIcon size={13} />, brace: <ShieldIcon size={13} />, levy: <PitchforkIcon size={13} />,
     storm: <BoltIcon size={13} />, thunder: <TargetIcon size={13} /> };
-  const talentPanel = talentsOpen && ui.hero && ui.result == null && (() => {
+  const talentPanel = !FOOT_LAB?.hideMenu && talentsOpen && ui.hero && ui.result == null && (() => {
     const h = ui.hero;
     const g = G.current;
     const close = () => trayHome();
@@ -1979,6 +1982,7 @@ export default function Crownguard() {
         <canvas ref={apronRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", opacity: ui.zoom > 1 ? 0.45 : 1, transition: "opacity 0.3s" }} />
         <div ref={veilRef} aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
         <canvas ref={edgeRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", pointerEvents: "none" }} />
+        {FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}><FOOT_LAB.Board ui={ui} compact={compact} vp={vp} s={s} board={boardCss} /></div>}
         <div style={{ position: "absolute", left: boardCss.x, top: boardCss.y, width: boardCss.vw, height: boardCss.vh, overflow: "hidden", background: REALMS[realmId].GRASS }}>
           <canvas
             ref={canvasRef} width={W * RES} height={H * RES}
@@ -2424,7 +2428,9 @@ export default function Crownguard() {
             {/* foot (owner, 2026-11-24, option A; it stood on the board's bottom right from 11-18 to
                 11-24, where on a phone it covered the gate on maps whose road ends low): the hero on a
                 row of his own, the Masons and the militia sharing the row under him, each half of it */}
-            {ui.result == null && (heroBtn || barricadeBtn || militiaBtn) && (
+            {/* the hero tray concept round (dev only, herotray-lab.html): an option's foot in place of today's */}
+            {FOOT_LAB?.Foot && ui.result == null && <FOOT_LAB.Foot ui={ui} compact={compact} vp={vp} s={s} trayW={trayW} />}
+            {!FOOT_LAB?.Foot && ui.result == null && (heroBtn || barricadeBtn || militiaBtn) && (
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginRight: cornerR / 3, flexShrink: 0 }}>
                 {(heroBtn || talentBtn) && <div style={{ display: "flex", gap: 6, alignItems: "stretch" }}>{heroBtn}{talentBtn}</div>}
                 {(barricadeBtn || militiaBtn) && <div style={{ display: "flex", gap: 6, alignItems: "stretch" }}>{barricadeBtn}{militiaBtn}</div>}
