@@ -87,9 +87,9 @@ const FAR_ARM = [        // at (13, 30): upper arm down from the (tucked-in) pau
 const FAR_HAND = [       // round 4, the far arm and fist, drawn in GRID coordinates from (11, 25); it holds the grounded
   ".AAAA............",  // halberd, so it does not breathe (the pauldron rides over its top). The haft runs through the
   "AZEEDA...........",  // fist (seen above and below it), the thumb over the top, two finger seams, knuckle lights on
-  "AEDDCBAA...AEDCA.",  // the front; the wrist leads into a forearm that drops to a bent elbow at the waist, the upper
-  "AZBCCBEEAA.AEDCA.",  // arm coming straight down from the pauldron to it
-  "AEDDCBCDEEAAtBtA.",
+  "AEDCCBAA...AEDCA.",  // the front; the wrist leads into a forearm that drops to a bent elbow at the waist, the upper
+  "ABACCBEEAA.AEDCA.",  // arm coming straight down from the pauldron to it
+  "AZDCBBCDEEAAtBtA.",
   ".AAAAABCDDEEDCBA.",
   "......AABCCDDCBA.",
   "........AABCCBA..",
@@ -138,7 +138,7 @@ const NEAR_ARM = [       // at (32, 30): upper arm, mail at the elbow, the elbow
 const NEAR_HAND = [      // round 4, the near forearm and fist on the hip, GRID coordinates from (34, 31); it rests on the
   "......AEDDCBA",      // belt, so it does not breathe. The elbow out at the side, the forearm sloping in, the wrist
   "......AEZDCBA",      // bent down; the thumb a lit nub lying forward along the belt, the back of the hand, the
-  ".AAA.AEDDCBA.",      // knuckles pressed down into the hip with lights between them, a dark line all round
+  ".AAAAAEDDCBA.",      // knuckles pressed down into the hip with lights between them, a dark line all round
   "AEZEAEDDCBA..",
   "AAEDDDCBBA...",
   ".AZDCCBAA....",
