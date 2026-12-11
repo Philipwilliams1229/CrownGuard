@@ -258,3 +258,52 @@ moustache or clean chin, the same turn of the head. Who they are: **aldric** ste
   the most readable mouth; the strongest expression that is still this hero. Must not turn cute or chibi.
 All three: check frame by frame at zoom AND at 1x; the eyes must show at 1x. Report what changed, feature by
 feature, and how it reads at 1x.
+
+# Round 5 (2026-12-11): face 2, calmer hands, expression sheets, four directions
+
+The owner: "Ok face 2 for sure! And you can dial back the hand detail a bit. They got a little big on some of the
+characters. Finger detail isn't super necessary. Can you do an expression sheet now for all of them? And let's see
+them in their 4 directions as well." Base: `concept/hero-r4-<hero>-2.js`. Still concepts only: nothing in `src/`.
+
+## Step 1, calmer hands: `concept/hero-r5-<hero>-base.js` (tag `<hero>_r5base`), the face-2 artist resumed
+Copy the r4-2 file; change ONLY the hands (and a wrist pixel where a smaller hand needs it). Keep where each hand is
+and what it holds (the round 4 grips, elbows and forearms were right). Make every hand a SIMPLE small closed shape:
+- No finger gaps, no knuckle rows, no separate thumb unless it is one pixel that helps the read. Two or three tones
+  at most (lit, mid, shade) plus the outline.
+- Size: a fist is about as wide as the wrist plus 1-2 px, never wider than the face's eye-to-eye distance plus 2 and
+  never bigger than it was in round 3. If a hand got bigger in round 4, shrink it back.
+- The weapon still passes through the fist (visible above and below); the hand on a hip still reads apart from the
+  hip by one value step.
+Report per hand: size before -> after (w x h px), and how it reads at 1x.
+
+## Step 2, the expression sheet: `concept/hero-r5-<hero>-expr.js` (tag `<hero>_r5expr`), the same artist
+Import nothing from the base at run time: copy it. The body, hair, headgear and pose stay pixel for pixel; only the
+face changes (brows, lids, eyes, mouth, cheeks, moustache where he has one; a 1-px head tilt or hair pixel is
+allowed only for `hurt` and `shout`). One CLIP per expression, each a short loop of 2-4 frames (`ms` 900-1600) that
+settles into the expression and holds it (a blink or a small beat allowed):
+`idle` (neutral, the base's face), `happy` (their own kind of smile or laugh), `angry`, `surprised`, `hurt`
+(a wince: eyes shut tight or one eye shut, teeth set), `shout` (battle cry / casting a spell, mouth open),
+`worn` (tired or grieving: lids low, brows up in the middle, mouth down).
+Each must be THIS hero: Aldric earnest, Wren quick with a half-smile, Osric warm and jolly (his anger is a
+disappointed scowl), Hale stern (his happy is a small grim smile under the moustache), Ysolde cool and proud (her
+happy is a smirk, her surprise is one raised brow). Every expression must be told apart from the others at 1x: check
+the 1x row of the sheet. Report one line per expression and which pairs are hard to tell apart at 1x.
+
+## Step 3, four directions (one artist per file, fresh Opus artists)
+The base is the FRONT (facing down the screen, the three-quarter turn as approved). Draw the other three as standing
+idle loops (2-4 frames: breathing, cloth, the base's rhythm and `ms`), the same height, head size, proportions,
+palette (the base's LEGEND, add letters only if needed), outline, light (ONE sun, upper left, in every direction:
+a mirrored figure is NOT a direction) and the base's calmer hands.
+- `concept/hero-r5-<hero>-back.js` (tag `<hero>_r5back`): CLIPS.idle = facing UP the screen, seen from behind with
+  the same slight turn as the front. Hair / helmet back, cloak or cape, belt, what hangs on the back; the weapon and
+  shield stay in the SAME hands as the front (so they swap screen sides) and are hidden only where the body covers
+  them. No face (at most a cheek or ear edge).
+- `concept/hero-r5-<hero>-side.js` (tag `<hero>_r5side`): CLIPS.idle = facing LEFT, CLIPS.right = facing RIGHT. True
+  profiles: one eye, the nose and chin in outline, the expression of face 2. Left and right are two drawings: the
+  weapon stays in its own hand, so in one it is on the near side and in the other on the far side (partly behind the
+  body); a shield or cloak likewise. The light stays upper left in both.
+The owner's standing rules for views: shields clear of the head; every weapon kept, at its true depth; feet on one
+ground line under the body; the weapon IN the fist. Osric stays slim (body 34-38 px wide from the front; a profile
+is narrower). Ysolde keeps Detailed 2's hair. Check with `node scripts/hero-style-render.mjs mod=<file> tag=<tag>`
+(must print "checks ok"), look at the sheet at zoom and at 1x beside the base's sheet. Report: sizes (tall / wide per
+direction against the base), what is in which hand on which side, and every weak spot named plainly.
