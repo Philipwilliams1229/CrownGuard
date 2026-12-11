@@ -72,6 +72,10 @@ The hero menu (`talentPanel`) stays one hero at a time, opened from that hero's 
 7. ANY number of heroes: no cap in the code; the tray needs a layout that scales (scrolling or switching),
    so the tray concept round must show how three or more fit on a phone.
 
+**The hero tray gets a redesign** (owner, 2026-12-11: "We can design a new hero tray for when this happens.
+I've been thinking we need an upgrade on that anyways"): not just room for more heroes, an upgrade of the
+hero's part of the tray for every level, one hero or many. A concept round (the `concept-round` skill).
+
 ## Rules the owner was asked (kept for the record)
 1. **Which levels**, and do they get harder to match (more foes, less gold), or is a second hero a
    reward / a level gimmick? A second hero is a big jump (Hale's levy measured the strongest ability).
