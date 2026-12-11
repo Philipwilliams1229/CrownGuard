@@ -1,5 +1,9 @@
-// Hero style round 2 (art/briefs/hero-style.md, "O1, O2 and O3"): Captain Hale of the Watch, attempt O2,
-// "the detailed RPG style". About three heads tall, a three-quarter turn toward our left, a dark tinted line all
+// Hero style round 3 (art/briefs/hero-style.md, "Round 3", version 1 "fixed"): Captain Hale from round 2's O2
+// (the owner's pick for him), its weak spots fixed: a stronger three-quarter turn (the far shoulder tucked behind the
+// moustache, the breastplate's ridge, buckle and emblem off-centre toward our left, the far side of waist and skirt
+// narrower), today's halberd head (a crescent blade with two horns, a top spike and a back hook), the crest swept BACK
+// low over the sallet so the head is a third of his height, longer legs. Round 2's header follows.
+// Round 2: "the detailed RPG style". About three heads tall, a three-quarter turn toward our left, a dark tinted line all
 // round, 4-5 tones a material in small clusters, detail in every area. The shading is TODAY's (fig-captain.js):
 // the same base colours (steel #98a2b6, navy #2e4a7a, red #c8383a, gold #e0b84a, skin #e2b08a, moustache #b0aca4,
 // wood #7a5232, leather #5a3c28) with the lit top / left, the body tone, the shaded right and underside, and the
@@ -7,8 +11,8 @@
 // The drawing exists once, as hand-pixelled PARTS laid on the grid by build(); the idle's frames are the same
 // parts with the upper body a pixel lower (the breath), the eyes shut, the cloak hem and the tassel a pixel over.
 import { put, nudge } from "./hero-r1-kit.js";
-export const NAME = "Captain Hale, attempt O2";
-export const NOTE = "The old captain turned three-quarters, halberd grounded in his far fist, the near fist on his hip, elbow out, a foot forward. Steel plate with gold edges, a baldric and buckle, a navy tabard with a gold hem under a navy cloak lined in dark red, the tall red crest sweeping back. Today's own ramps and upper-left light.";
+export const NAME = "Captain Hale, round 3, version 1 (fixed)";
+export const NOTE = "Round 2's O2 with its weak spots fixed: a stronger turn, today's crescent halberd with spike and back hook, the crest swept back low. The old captain turned three-quarters, halberd grounded in his far fist, the near fist on his hip, elbow out, a foot forward. Steel plate with gold edges, a baldric and buckle, a navy tabard with a gold hem under a navy cloak lined in dark red, the tall red crest sweeping back. Today's own ramps and upper-left light.";
 export const LEGEND = {
   // steel plate (sallet, pauldrons, breastplate, arms, legs, halberd head): line, deep shade, shade, base, lit, shine
   A: "#2c3048", B: "#5a627e", C: "#7a8296", D: "#98a2b6", E: "#c4ccdc", Z: "#f4f7fc",
@@ -31,24 +35,26 @@ export const LEGEND = {
   // leather (belt, baldric, soles): line, shade, base, lit
   L: "#26160e", M: "#422a1a", N: "#5a3c28", Q: "#84603c",
 };
-const GW = 52, GH = 62, OX = 4;   // every part below is placed in its own coordinates, OX columns in from the grid's left
+const GW = 52, GH = 62, OX = 4, LEGS = 3, KNEE = 53;   // LEGS rows added to the shins at row KNEE (round 3)   // every part below is placed in its own coordinates, OX columns in from the grid's left
 // ---------------- the parts (each a small grid; "." leaves what is under it) ----------------
-const HALBERD_HEAD = [   // at (-1, 2): spike, a broad crescent blade toward our left (horns clear of the socket), back hook, collar
+const HALBERD_HEAD = [   // at (-1, 4): today's head: a top spike, a crescent blade toward our left (its two horns curling back
+  // toward the haft, the neck between them), a back hook curling down on our right, the gold collar
   "..........AA......",
   ".........AEDA.....",
-  ".........AEDA.....",
-  ".........AZDA.....",
-  "..AAA....AEDA.....",
-  ".AEEDA...AEDA.....",
-  "AEZEDDA..AEDAAAAA.",
-  "AEZEDDDAAAEDCDDDCA",
-  "AEZDDDDDDCEDCBBBCA",
-  "AEZDDDDDDCEDCAAACA",
-  "AEEDDDDCCBEDCA.ABA",
-  "AEEDDDCBAAEDA...A.",
-  ".AEDDCBA.AEDA.....",
-  ".AEDCBA..AEDA.....",
-  "..AAAA...AAAA.....",
+  "...AA....AEDA.....",
+  "..AEA....AZDA.....",
+  ".AEDA....AEDA.....",
+  ".AEDA....AEDA.....",
+  "AEZDDA...AEDA.....",
+  "AEZDDDAAAAEDA.....",
+  "AEZDDDDDDCEDAAAA..",
+  "AEZDDDDDDCEDCDDDA.",
+  "AEEDDDCAAAEDCCCBBA",
+  "AEDDDA...AEDAAAABA",
+  ".AEDCA...AEDA..ABA",
+  ".ADCA....AEDA...A.",
+  "..ACA....AEDA.....",
+  "...AA....AAAA.....",
   ".........OHGO.....",
 ];
 const TASSEL = [         // at (12, 18)
@@ -68,13 +74,13 @@ const GAUNTLET = [       // the far fist round the haft, at (7, 31)
   "ADDCBA",
   ".AAAA.",
 ];
-const FAR_ARM = [        // at (13, 30): upper arm down from the pauldron, the forearm reaching to the haft
-  "...AEDCA",
-  "...AEDCA",
-  ".AAAtBtA",
-  "AEEDDDCA",
-  "ADDCCCBA",
-  ".AAAAAA.",
+const FAR_ARM = [        // at (13, 30): upper arm down from the (tucked-in) pauldron, the forearm reaching to the haft
+  ".....AEDCA",
+  ".....AEDCA",
+  ".AAAAAtBtA",
+  "AEEDDDDDCA",
+  "ADDCCCCCBA",
+  ".AAAAAAAA.",
 ];
 const FAR_PAULDRON = [   // at (15, 21)
   ".A......",
@@ -116,37 +122,37 @@ const NEAR_ARM = [       // at (32, 30): upper arm, mail at the elbow, the elbow
   "ABABA......",
   ".AAA.......",
 ];
-const TORSO = [          // at (19, 24): gorget, breastplate with its ridge, gold edge, mail and two fauld lames
-  "....AEEDDDCBA...",
-  "..AAEZEDDDCCBAA.",
-  ".AEEEDEZCDDDCCBA",
-  ".AEEDDEZCDDDCCBA",
-  ".AEDDDEECDDDCCBA",
-  ".AEDDDDECDDCCBBA",
-  ".AEDDDDECDDCCBBA",
-  "..AEDDDDCDDCCBA.",
-  "..AOHGGGGGGPPOA.",
-  "..AtBtBtBtBtBtA.",
-  "..AEDDDDCCCCBBA.",
-  "..AAAAAAAAAAAAA.",
+const TORSO = [          // at (19, 24): gorget, breastplate with its ridge (off-centre: he is turned), gold edge, mail, fauld
+  ".....AEDDDCBA...",
+  "...AAEZDDDCCBAA.",
+  "...AEEZCDDDDCCBA",
+  "...AEDZCDDDDCCBA",
+  "...AEDECDDDDCCBA",
+  "...AEDECDDDCCBBA",
+  "...AEDECDDDCCBBA",
+  "....AEDCDDDCCBA.",
+  "....AOHGGGGPPOA.",
+  "....AtBtBtBtBtA.",
+  "....AEDDDCCCBBA.",
+  "....AAAAAAAAAAA.",
 ];
-const BELT = [           // at (19, 36)
-  "LQNNNNOHGONNNMML",
-  "LNMMMMOGPOMMMMML",
+const BELT = [           // at (21, 36): the buckle under the ridge
+  "LQNOHGONNNNMML",
+  "LNMOGPOMMMMMML",
 ];
-const SKIRT = [          // the tabard's skirt, at (18, 38): one unbroken gold hem
-  ".nrsrqqpqrqqpqpon.",
-  ".nrsrqqpqrsqpqpon.",
-  "nrsrqqpoqrsqpoqpon",
-  "nrsrqqpoqrrqpoqpon",
-  "nrrqqqpoqrrqpoqpon",
-  "nrrqqppoqrqqpoqoon",
+const SKIRT = [          // the tabard's skirt, at (18, 38): narrow at the far waist, flaring; one unbroken gold hem
+  "...nsrqpqrqqpqpon.",
+  "...nsrqpqrsqpqpon.",
+  "..nrsqpoqrsqpoqpon",
+  "..nrsqpoqrrqpoqpon",
+  ".nrrqqpoqrrqpoqpon",
+  ".nrrqppoqrqqpoqoon",
   "nrrqqpooqrqqpooqon",
   "nrqqqpooqrqppooqon",
   "nOHGGGGGGGGGGPPPOn",
   ".nnnnnnnnnnnnnnnn.",
 ];
-const EMBLEM = [".H.", "HGP", ".P."];                    // the Watch's gold lozenge, at (22, 41)
+const EMBLEM = [".H.", "HGP", ".P."];                    // the Watch's gold lozenge, at (24, 41), under the buckle
 const LEG_L = [          // our left leg (forward), at (18, 44)
   ".ADDDCA.",
   ".AEDDCA.",
@@ -190,31 +196,28 @@ const FOOT_R = [         // at (27, 57)
   "ADDDCCBBA",
   "LMMMNMMML",
 ];
-const HEAD = [           // at (17, 2): the crest sweeping back, the sallet, gold brow band, the face, the moustache
-  "...........RRRR.........",
-  ".........RRUVUTRR.......",
-  "........RUVVUTUTSRR.....",
-  ".......RUVUTUTSTTSTR....",
-  "......RUVTUTTSTTSTTSR...",
-  "......RTAAAAAASTSTTSTR..",
-  ".....AAAEEEEDDAARSTSTSR.",
-  "....AEEZZEEDDDDCARTSTSR.",
-  "...AEEZZEDDDDDDCCARSTSR.",
-  "...AEEZEDDDDDDDCCBARSTSR",
-  "..AEEEDDDDDDDDCCCBARTSSR",
-  "..AEDDDDDDDDDDCCBBBARTSR",
-  "..OHHGGGGGGGGGPPPPOBARSR",
-  "..AEEDDDDDDDCCCCBBBBARSR",
-  "...AiyYiiyyYiitBCCBA.RR.",
-  "...hifyhhfyyiitBtCBA....",
-  "...hjexkjeexjitBtBA.....",
-  "...hjexkijexjitBtBA.....",
-  "...hkjkkijjjiitBtA......",
-  "...fyYyyymmmgitBA.......",
-  "..fyyymjijmmmgtBA.......",
-  "..fygfjjjjifmgfBA.......",
-  "...ff.hjjiih.fftA.......",
-  ".......hhhh.............",
+const HEAD = [           // at (17, 6): the crest swept BACK low over the sallet and streaming down behind, the sallet,
+  // gold brow band, the face, the moustache (20 rows: a third of his 59)
+  "........RRRRRRRR..........",
+  "......RRUVVUUTUTSRRR......",
+  "......RTAAAAAASTSTTSTSRR..",
+  ".....AAAEEEEDDAARSTSTSTR..",
+  "....AEEZZEEDDDDCARTSTSTSR.",
+  "...AEEZZEDDDDDDCCARSTSTSR.",
+  "..AEEEDDDDDDDDCCCBARTSSTSR",
+  "..AEDDDDDDDDDDCCBBBARTSTSR",
+  "..OHHGGGGGGGGGPPPPOBARSTSR",
+  "..AEEDDDDDDDCCCCBBBBARSSR.",
+  "...AiyYiiyyYiitBCCBA.RSR..",
+  "...hifyhhfyyiitBtCBA..RR..",
+  "...hjexkjeexjitBtBA.......",
+  "...hjexkijexjitBtBA.......",
+  "...hkjkkijjjiitBtA........",
+  "...fyYyyymmmgitBA.........",
+  "..fyyymjijmmmgtBA.........",
+  "..fygfjjjjifmgfBA.........",
+  "...ff.hjjiih.fftA.........",
+  ".......hhhh...............",
 ];
 const SHUT = ["jhhkjhhhj", "jiikiiiij"];              // the blink, over the two eye rows at (21, 18)
 // ---------------- the cloak (behind everything): generated rows of fold bands along its outer edge ----------------
@@ -250,20 +253,22 @@ const build = ({ dy = 0, blink = false, sway = 0, tassel = 0 } = {}) => {
   g = cloak(g, dy, sway);
   // the halberd: grounded, it does not breathe
   for (let y = 18; y <= 58; y++) g = P(g, 8, y, [y % 9 === 4 ? "WIXW" : "WlXW"]);
-  g = P(g, 8, 59, BUTT); g = P(g, -1, 2, HALBERD_HEAD);
-  g = P(g, 12, 18, TASSEL); if (tassel) g = nudge(g, 12 + OX, 21, 15 + OX, 23, 1, 0);
+  g = P(g, 8, 59, BUTT); g = P(g, -1, 4, HALBERD_HEAD);
+  g = P(g, 12, 20, TASSEL); if (tassel) g = nudge(g, 12 + OX, 23, 15 + OX, 25, 1, 0);
   // legs and feet
   g = P(g, 18, 44, LEG_L); g = P(g, 16, 58, FOOT_L); g = P(g, 27, 44, LEG_R); g = P(g, 27, 57, FOOT_R);
   // the tabard's skirt and the belt stay with the hips
-  g = P(g, 18, 38, SKIRT); g = P(g, 22, 41, EMBLEM);
+  g = P(g, 18, 38, SKIRT); g = P(g, 24, 41, EMBLEM);
   // everything above the belt rides the breath
   g = P(g, 19, 24 + dy, TORSO);
-  for (let k = 0; k < 6; k++) g = P(g, 30 - 2 * k, 25 + dy + k, [k === 3 ? "OHGO" : "LQNM"]);   // the baldric and its buckle
-  g = P(g, 19, 36, BELT);
-  g = P(g, 13, 30 + dy, FAR_ARM); g = P(g, 15, 21 + dy, FAR_PAULDRON); g = P(g, 7, 31, GAUNTLET);
+  for (let k = 0; k < 6; k++) g = P(g, 32 - 2 * k, 25 + dy + k, [k === 3 ? "OHGO" : "LQNM"]);   // the baldric and its buckle
+  g = P(g, 21, 36, BELT);
+  g = P(g, 13, 30 + dy, FAR_ARM); g = P(g, 17, 21 + dy, FAR_PAULDRON); g = P(g, 7, 31, GAUNTLET);
   g = P(g, 32, 30 + dy, NEAR_ARM); g = P(g, 31, 18 + dy, NEAR_PAULDRON);
-  g = P(g, 17, 2 + dy, HEAD);
+  g = P(g, 17, 6 + dy, HEAD);
   if (blink) g = P(g, 21, 18 + dy, SHUT);
+  // longer legs (round 3): the shin row under the knees repeated LEGS more times, the empty rows on top dropped
+  g = [...g.slice(LEGS, KNEE + 1), ...Array(LEGS).fill(g[KNEE]), ...g.slice(KNEE + 1)];
   return g;
 };
 const BASE = build();

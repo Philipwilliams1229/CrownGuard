@@ -87,22 +87,22 @@ const build = (dy = 0) => {
   const U = (x, y, rows) => P(x, y + dy, rows);
 
   // ---- the cloak behind her (rows 24..46): two long folds on the near side, the far side in shade, a scalloped
-  // hem, and its near bottom corner turned up to show the russet lining (a lit triangle, not a stripe) ----
+  // hem, and its near bottom corner turned up to show the russet lining (a small russet curl at the hem, not a stripe) ----
   for (let y = 24; y <= 46; y++) {
     const t = (y - 24) / 22, L = Math.round(11 - t * 5), R = Math.round(31 + t * 2);
-    const flap = y >= 39 ? Math.min(4, (y - 37) >> 1) : 0;
+    const flap = y >= 42 ? Math.min(3, y - 41) : 0;
     const f1 = L + 3 + (y >= 41 ? 1 : 0);
     let s = "";
     for (let x = L; x <= R; x++) {
       const i = x - L, k = R - x;
       let ch = "m";
-      if (i < flap) ch = i === flap - 1 && flap > 1 ? "5" : i === 0 ? (y <= 43 ? "8" : "7") : y % 2 ? "7" : "6";
+      if (i < flap) ch = i === flap - 1 && flap > 1 ? "5" : i === 0 && y <= 44 ? "7" : "6";
       else if (i === flap && flap) ch = "l";
       else if (i === 0) ch = "n";
-      else if (x === f1) ch = "k";
-      else if (x === f1 - 1) ch = "l";
-      else if (x === f1 + 1 && y >= 36) ch = "n";
-      else if (x === 12 && y >= 38 && y <= 43) ch = "l";
+      else if (x === f1 && y >= 35) ch = "k";
+      else if (x === f1 - 1 && y >= 33) ch = "l";
+      else if (x === f1 + 1 && y >= 37 && y <= 42) ch = "n";
+      else if (x === 12 && y >= 41 && y <= 44) ch = "l";
       else if (x === 13 && y >= 37) ch = "k";
       else if (k === 0) ch = "k";
       else if (k === 3 && y >= 36) ch = "k";
@@ -118,8 +118,8 @@ const build = (dy = 0) => {
   // cock feather between them), dark shafts with gaps between, a leather mouth ----
   U(3, 13, [
     "....4....",
-    ".1..32...",
-    ".0Z.32.1.",
+    ".0..32...",
+    ".1Z.32.0.",
     ".0Z.R..0Z",
     "..R.R..0Z",
     "..R.R.R..",
@@ -204,12 +204,12 @@ const build = (dy = 0) => {
   // leather bracer. A dark gap (the cloak's deep shade inside a line) stands between the arm and her side ----
   U(7, 27, [
     "....&fgf...",
-    "..gihgff...",
-    ".jihggf&...",
+    "..gihgf&...",
+    ".jihgff&...",
     "jihhgf&k...",
     "jihgf&kk...",
     "ihhgf&kk...",
-    ".g0ONMLK&..",
+    ".10ONMLK&..",
     "..ZNOXMLsr.",
     "....LMMLrrq",
     ".......Kqp.",
