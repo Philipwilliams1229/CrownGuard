@@ -3,7 +3,7 @@
 // tint of the colour it bounds, one sun from the upper left (three flat tones a material), a pixel of shine on gold.
 import { put, shift, nudge, swap } from "./hero-r1-kit.js";
 export const NAME = "Brother Osric, attempt C";
-export const NOTE = "A stout friar facing us: a big bald head with the tonsure's two grey tufts, a round habit under a thick cowl, the rope belt's knotted ends, the gold flanged mace stood up at his side. Tinted outlines and three flat tones lit from the upper left.";
+export const NOTE = "A stout friar facing us: a big bald dome over a band of grey hair, a round habit under a thick cowl, the rope belt's knotted ends, the gold flanged mace stood up at his side. Tinted outlines and three flat tones lit from the upper left.";
 export const LEGEND = {
   // the habit (brown wool): lit, base, shade, outline
   H: "#c07a44", h: "#9a5a2e", d: "#743e20", D: "#472312",

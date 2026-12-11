@@ -387,6 +387,20 @@ spread, hind legs hanging with bent knees and dark hooves. Private Artifact "Cro
 the long foot with sharp talons at the end" both were redone; the owner picked **Version 1 (held pose)**, now IN `fig-gryphon.js`
 (pixel-identical to concept/gryphon-legs-1.js; BOX 126 x 86, ox 62, oy 76; `give` in `beat()`, legs held at leg 0.5 / talon 0.3).
 
+## The hero style round (2026-12-11, owner request; concepts only, nothing in the game)
+
+The owner sent a reference (`art/briefs/ref/hero-style-ref.jpg`: front-facing, big-headed, flat-colour pixel
+characters): "I like this style ... the 5 main heroes for now ... 3 attempts for each character", and "keep our design
+cues ... armor and colors ... but just adopt this and similar styles". Brief `art/briefs/hero-style.md`. Fifteen
+artists, one a file (`concept/hero-r1-<aldric|wren|osric|hale|ysolde>-<a|b|c>.js`): hand-pixelled grids (LEGEND + CLIPS.idle,
+helpers in `concept/hero-r1-kit.js`), no sculptor. A "straight" (the reference's recipe, head ~40%; Opus), B "taller"
+(head ~30%; Opus), C "our finish" (reference proportions, tinted outline, one sun, three tones; Fable). Standing front
+idle loops only: side walks, fights and views follow a pick. `node scripts/hero-style-render.mjs mod=<file> tag=<hero>_<x>`
+(or `fig=<knight|archer|friar|captain|storm> tag=<hero>_today`) writes `.shots/hs_<tag>_*`; `node scripts/hero-style-page.mjs
+out=<dir>/index.html notes=<weak notes json>` builds the page (line-ups per attempt, then hero by hero beside TODAY).
+Private Artifact "Crownguard Hero Style Concepts" (slug c30ca242-4927-4ab1-aa89-1f355a42d2a3). Weak spots are labelled
+on the page and were NOT sent to Fable for a fix pass first (a wide style round; fix after the pick). Awaiting the pick.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
