@@ -119,8 +119,8 @@ const HEAD = [           // at (10, 6): the crest's ridge down the back of the d
   ".....ABtBtBRRtBA.....",
   ".....AtBtBtBtBtA.....",
 ];
-// the crest's tail streaming down past the nape and splaying over the cloak's collar, at (19, 22)
-const CREST_TAIL = ["..RSR.", ".RSTSR", ".RTSSR", "RSRRSR", "R..R.R"];
+// the crest's tail streaming down past the nape onto the cloak's collar, at (19, 22)
+const CREST_TAIL = ["..RSR", "..RTR", "..RSR", "...R."];
 // the glance beat (the front's frames 5-6): his head turned a hair further away, the moustache's tip shrinks to two pixels
 const TURN = ["._", "_fm", "__f", "___"];   // at (10, 17)
 const LEG_NEAR = [       // at (13, 45): his left leg, nearer us, on the ground row: the greave's back, mail behind the knee,
