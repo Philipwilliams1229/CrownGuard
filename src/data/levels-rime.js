@@ -55,6 +55,6 @@ export const RIME_LEVELS = [
         blurb: "The skalds' hold above the strand. The road goes the long way round it, and the last landing beaches under your own walls." },
       // ...and the boss, thirty waves deep
       { id: "jarlsfjord", name: "The Jarl's Fjord", realm: "jarlsfjord", short: "Jarl's Fjord",
-        window: { from: 11, to: 34, count: 30, boss: true }, gold: 1300,
+        window: { from: 11, to: 34, count: 30, boss: true, heroes: 5 }, gold: 1300,
         blurb: "The Rime Jarl's own fjord. The road dips twice to the shore, his longships beach at either crest — then the war-mammoth comes down the road." },
 ];

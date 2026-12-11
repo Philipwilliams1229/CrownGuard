@@ -1422,8 +1422,9 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   a level's `window.heroes` is a COUNT (`heroesFor(n)` in CrownguardGame.jsx: the lead `heroKey` first, then the last band
   saved in `crownguard.heroes`, then roster order; an array of keys is taken as is); a Change hero in a battle of several
   saves the band for the next such level; Free Play's Hero tab has a "Riding alongside" row (`heroMore` in sandbox.js;
-  any makes the run easier than Classic, so no stars or XP). No campaign level sets `heroes` yet (the owner picks them);
-  buffs already take the larger (`Math.max`).
+  any makes the run easier than Classic, so no stars or XP). Buffs already take the larger (`Math.max`).
+  **The levels** (owner, 2026-12-11: "double heroes on the final levels of each campaign area, and all 5 for the final
+  fight"): `heroes: 2` on gw5, ir5, hl5; `heroes: 5` on the Jarl's Fjord (the campaign's last level). Not retuned yet.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in

@@ -87,7 +87,7 @@ export const IRON_LEVELS = [
       // ...and the boss, thirty waves deep
       {
         id: "ir5", name: "The Citadel Gate", realm: "citadel", short: "The Citadel",
-        window: { from: 10, to: 34, count: 30, boss: true }, gold: 1400,
+        window: { from: 10, to: 34, count: 30, boss: true, heroes: 2 }, gold: 1400,
         blurb: "The last mile. The Lord Marshal's banner drives the army faster and harder — cut down the banner.",
       },
 ];
