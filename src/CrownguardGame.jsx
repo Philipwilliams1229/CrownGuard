@@ -3,7 +3,7 @@
 // animation loop (update + draw each frame), mirrors a small snapshot into
 // React state for the panels, handles mouse input, and renders the UI.
 
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useState, useCallback, cloneElement } from "react";
 // The hero tray concept round (2026-12-11, art/briefs/hero-tray.md): herotray-lab.html sets window.__cgFoot to an
 // option's { Foot, Board, hideMenu } before the game loads; dev builds only, the real build never reads it.
 const FOOT_LAB = import.meta.env.DEV && typeof window !== "undefined" ? window.__cgFoot || null : null;
@@ -33,6 +33,7 @@ import { SANDBOX, startSandbox, endSandbox, runHonest, tierOpen, hallOpen, loadS
 import { CHAPTERS, loadProgress, markCleared, resetProgress, currentLevel, nextLevel, levelById, loadCastle, saveCastle, towerUnlocked, hallRank, unlocksFor, unlockLevel, bankTreasury, spendTreasury, firstWinGift, giftWords } from "./data/campaign.js";
 import CastleWorksList from "./ui/CastleWorks.jsx";
 import PixHammer from "./ui/PixHammer.jsx";
+import HeroRail from "./ui/HeroRail.jsx";
 import { CASTLE_WORKS, emptyWorks, worksBonusHp, worksValue, workTier } from "./data/castle.js";
 import { MILITIA, militiaStats, militiaBlurb, HEROES, heroXpFor, HERO_MAX_LEVEL, heroAbilities } from "./data/bands.js";
 import { PTS, onRoad, onRoadNear } from "./engine/path.js";
@@ -429,7 +430,9 @@ export default function Crownguard() {
     setXpAward(null);
     setArrive(null);
     castleScope.current = lv.chapter.id;
-    initGame(lv.gold, false, loadCastle(castleScope.current));
+    // several heroes on a level: its window's `heroes` (art/briefs/two-heroes.md; none yet), or a lab's window.__cgHeroes
+    const heroKeys = (import.meta.env.DEV && typeof window !== "undefined" && window.__cgHeroes) || lv.window?.heroes || null;
+    initGame(lv.gold, false, loadCastle(castleScope.current), heroKeys ? { heroKeys } : {});
     const g = G.current;
     g.ckLevel = lv.id;
     if (ck && ck.levelId === lv.id) resumeBattle(g, ck, castleScope.current);
@@ -770,11 +773,20 @@ export default function Crownguard() {
       // how far back to his feet a fallen hero is, 0..1, in 50 steps (his button fills with it)
       const heroBack = hu && hu.state === "dead" && isFinite(hu.respawnMax) && hu.respawnMax > 0 ? Math.round(50 * Math.min(1, Math.max(0, 1 - hu.respawn / hu.respawnMax))) / 50 : 0;
       const heroKeyUi = hb ? `${hb.hero}|${hb.level}|${hb.xp}|${hu.state}|${Math.round(hu.hp)}|${hu.maxHp}|${hu.state === "dead" ? Math.ceil(hu.respawn / 1000) : 0}|${heroBack}|${heroAbs.map((x) => x.state + (x.sec || "")).join(",")}|${canSwapHero(g) ? 1 : 0}${g.heroSwap ? 2 : 0}` : "";
+      // every hero on the field, for the hero rail (owner, 2026-12-11: option E); `hero` above stays the picked one
+      const heroesUi = heroBands(g).map((b) => {
+        const v = b.units[0];
+        const back = v.state === "dead" && isFinite(v.respawnMax) && v.respawnMax > 0 ? Math.round(50 * Math.min(1, Math.max(0, 1 - v.respawn / v.respawnMax))) / 50 : 0;
+        const abs = heroAbilities(b.hero).map((a) => ({ id: a.id, name: a.name, aim: a.aim, aimHint: a.aimHint, desc: a.desc, ...heroAbilityState(b, a) }));
+        return { id: b.id, key: b.hero, name: b.name, level: b.level, dead: v.state === "dead", hp: Math.max(0, Math.round(v.hp)), maxHp: v.maxHp,
+          respawn: v.state === "dead" ? Math.ceil(v.respawn / 1000) : 0, back, abilities: abs, canSwap: canSwapHero(g, b.id), swapping: !!g.heroSwap?.[b.id] };
+      });
+      const heroesKey = heroesUi.map((h) => `${h.id}:${h.key}|${h.level}|${h.dead ? h.respawn + "/" + h.back : Math.round(20 * h.hp / h.maxHp)}|${h.abilities.map((a) => a.state + (a.sec || "")).join(",")}|${h.canSwap ? 1 : 0}${h.swapping ? 2 : 0}`).join(";") + `@${hb?.id ?? ""}`;
       const militiaSec = Math.ceil((g.militiaCd || 0) / 1000);
       const masonSec = Math.ceil((g.masonCd || 0) / 1000);
-      if (u.masterShow !== masterShow || u.masterOn !== !!g.masterBuild || u.masterPick !== pickKey || u.rallyFor !== rallyFor || u.gold !== Math.floor(g.gold) || u.lives !== g.lives || u.wave !== g.wave || u.phase !== g.phase || u.selKey !== selKey || u.buildMode !== g.buildMode || u.speed !== g.speed || u.paused !== g.paused || u.canRestart !== canRestart || u.cdSec !== cdSec || u.zoom !== g.cam.zoom || u.camX !== camX || u.camY !== camY || u.rush !== g.rush || u.castleKey !== castleKey || u.heroKey !== heroKeyUi || u.militiaSec !== militiaSec || u.masonSec !== masonSec) {
+      if (u.masterShow !== masterShow || u.masterOn !== !!g.masterBuild || u.masterPick !== pickKey || u.rallyFor !== rallyFor || u.gold !== Math.floor(g.gold) || u.lives !== g.lives || u.wave !== g.wave || u.phase !== g.phase || u.selKey !== selKey || u.buildMode !== g.buildMode || u.speed !== g.speed || u.paused !== g.paused || u.canRestart !== canRestart || u.cdSec !== cdSec || u.zoom !== g.cam.zoom || u.camX !== camX || u.camY !== camY || u.rush !== g.rush || u.castleKey !== castleKey || u.heroKey !== heroKeyUi || u.heroesKey !== heroesKey || u.militiaSec !== militiaSec || u.masonSec !== masonSec) {
         setUi({
-          heroKey: heroKeyUi, militiaSec, masonSec,
+          heroKey: heroKeyUi, heroesKey, heroes: heroesUi, heroPick: hb?.id ?? null, militiaSec, masonSec,
           hero: hb ? { key: hb.hero, name: hb.name, level: hb.level, xp: hb.xp, next: heroXpFor(hb.level), dead: hu.state === "dead", hp: Math.max(0, Math.round(hu.hp)), maxHp: hu.maxHp, respawn: hu.state === "dead" ? Math.ceil(hu.respawn / 1000) : 0, back: heroBack, abilities: heroAbs, canSwap: canSwapHero(g), swapping: !!g.heroSwap } : null,
           castleKey, castle: { ...(g.castle || emptyWorks()) }, castleRanks: { ...(g.castleRanks || {}) }, maxLives: (SANDBOX ? SANDBOX.lives : CASTLE_HP) + worksBonusHp(g.castle, g.castleRanks),
           gold: Math.floor(g.gold), lives: g.lives, wave: g.wave, phase: g.phase,
@@ -972,9 +984,9 @@ export default function Crownguard() {
     // tapping the hero himself opens his menu, as his button does: the
     // next tap on the field sends him there
     {
-      const b = heroBand(g);
-      const u = b?.units[0];
-      if (u && u.state !== "dead" && Math.hypot(x - u.x, y - (u.y - 6)) < 16) { openHeroMenu(); return; }
+      const near = heroBands(g).map((b) => ({ b, u: b.units[0] })).filter(({ u }) => u && u.state !== "dead")
+        .map((o) => ({ ...o, d: Math.hypot(x - o.u.x, y - (o.u.y - 6)) })).filter((o) => o.d < 16).sort((p, q) => p.d - q.d)[0];
+      if (near) { openHeroMenu(near.b.id); return; }
     }
     // a tap on the field only closes a selected hall's menu: its rally flag
     // (or a Log Roller's aim) moves only after "Move Rally Flag" / "Aim the
@@ -1296,9 +1308,10 @@ export default function Crownguard() {
   // field sends him there; the menu folding away by any road disarms it.
   // An ability takes over the aim when it is picked. (The disarming effect
   // sits with the other hooks, above the screens' early returns.)
-  const openHeroMenu = () => {
+  const openHeroMenu = (id) => {
     const g = G.current;
     if (!g) return;
+    if (id != null) g.heroPick = id;
     trayHome();
     g.buildMode = null;
     setBuildOpen(false);
@@ -1326,80 +1339,12 @@ export default function Crownguard() {
   // (owner, 2026-11-18: the hero, the Masons and the militia stand on the battlefield's bottom
   // right, beside the castle; the Masons and the horn are squares the size of the speed button)
   // the Masons and the militia share the row under the hero in the tray's foot, half each
-  const HALF = { flex: 1, minWidth: 0, minHeight: 50, height: 50, gap: 6, padding: "2px 6px", overflow: "hidden", justifyContent: "center" };
   // (the Levy works change how many answer, for how long, and how soon again)
   const militiaSt = militiaStats(ui.castle, ui.castleRanks);
-  const militiaBtn = ui.result == null && !(mode === "free" && SANDBOX?.militia === false) && (
-    <button aria-label="Call the militia" title={militiaBlurb(militiaSt)}
-      className={cls("cg-btn", ui.rallyFor === "militia" && "is-on")}
-      style={HALF}
-      disabled={ui.militiaSec > 0}
-      onClick={() => { const g = G.current; if (!g) return; g.rallyFor = g.rallyFor === "militia" ? null : "militia"; g.selectedId = null; g.buildMode = null; setBuildOpen(false); setCastleOpen(false); setTalentsOpen(false); }}>
-      {/* the cooldown drains down the plank like sand */}
-      {ui.militiaSec > 0 && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.min(100, (100 * ui.militiaSec * 1000) / militiaSt.cooldown)}%`, background: "rgba(20,12,22,0.45)" }} />}
-      {/* the man the horn raises at the Levy's tier: a farmer, a yeoman, the crown's squire (castle.js militia `rig`) */}
-      {hasRig(militiaSt.rig || "farmer") ? <EnemyIcon type={militiaSt.rig || "farmer"} box={28} /> : <span style={{ fontSize: 18 }}>{MILITIA.icon}</span>}
-      <span style={{ fontSize: 12, position: "relative" }}>{ui.militiaSec > 0 ? `${ui.militiaSec}s` : "Militia"}</span>
-    </button>
-  );
   // the Masons' barricade (owner, 2026-11-18: like the militia horn): tap, then tap the road, and a
   // row of spiked frames goes up there; the masons rest `cooldown` before the next (engine/actions.js
   // placeBarricade). Only while the Masons' Guild is built.
   const masonSt = ui.castle ? workTier(ui.castle, "masons", ui.castleRanks) : null;
-  const barricadeBtn = ui.result == null && masonSt && (
-    <button aria-label="Call the masons: set a barricade" title="The masons set a row of spiked barricades where you tap on the road"
-      className={cls("cg-btn", ui.rallyFor === "barricade" && "is-on")}
-      style={HALF}
-      disabled={ui.masonSec > 0}
-      onClick={() => { const g = G.current; if (!g) return; g.rallyFor = g.rallyFor === "barricade" ? null : "barricade"; g.selectedId = null; g.buildMode = null; setBuildOpen(false); setCastleOpen(false); setTalentsOpen(false); }}>
-      {ui.masonSec > 0 && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.min(100, (100 * ui.masonSec * 1000) / masonSt.cooldown)}%`, background: "rgba(20,12,22,0.45)" }} />}
-      <PixHammer box={26} />
-      <span style={{ fontSize: 12, position: "relative" }}>{ui.masonSec > 0 ? `${ui.masonSec}s` : "Masons"}</span>
-    </button>
-  );
-  // the hero stands in the tray's foot, where only his portrait and bars fit
-  const heroSlim = true;
-  // the hero is taking aim (moving, or an ability waiting for its spot)
-  const aiming = ui.rallyFor === "hero" || (typeof ui.rallyFor === "string" && ui.rallyFor.startsWith("ab:"));
-  const anyReady = !!ui.hero?.abilities?.some((a) => a.state === "ready");
-  const heroBtn = ui.result == null && ui.hero && (() => {
-    // a fallen hero's health bar stays empty until he is back on his feet
-    const hpf = ui.hero.dead ? 0 : ui.hero.hp / ui.hero.maxHp;
-    const max = ui.hero.level >= HERO_MAX_LEVEL;
-    return (
-      <button aria-label={`${ui.hero.name}: move and abilities`} title={HEROES[ui.hero.key]?.blurb}
-        className={cls("cg-btn cg-btn--slate", (talentsOpen || aiming) && "is-on", anyReady && !talentsOpen && "cg-horn")}
-        style={{ flex: 1, minWidth: 0, minHeight: 56, height: 56, padding: "4px 8px 4px 4px", gap: 7, justifyContent: "flex-start" }}
-        onClick={() => {
-          const g = G.current;
-          if (!g) return;
-          // open: a second tap folds the menu and the move away
-          if (talentsOpen) { g.rallyFor = null; trayHome(); return; }
-          // an ability waiting for its spot: the tap calls it off
-          if (aiming) { g.rallyFor = null; return; }
-          openHeroMenu();
-        }}>
-        {ui.hero.dead && <span aria-hidden style={{ position: "absolute", right: 0, top: 0, bottom: 0, zIndex: 2, width: `${Math.round(100 * (1 - ui.hero.back))}%`, background: "rgba(20,12,22,0.6)", borderLeft: ui.hero.back > 0 && ui.hero.back < 1 ? "2px solid rgba(240,210,120,0.8)" : "none", transition: "width 0.3s linear", pointerEvents: "none" }} />}
-        <span className="cg-well" style={{ width: 40, height: 44, position: "relative", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          {hasRig(HEROES[ui.hero.key]?.rig) ? <EnemyIcon type={HEROES[ui.hero.key].rig} box={34} /> : <span style={{ fontSize: 20 }}>{HEROES[ui.hero.key]?.icon}</span>}
-        </span>
-        <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 3, minWidth: 0, position: "relative" }}>
-          <span style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 6 }}>
-            <span style={{ fontSize: 10, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{ui.hero.name.replace(/^(Sir|Brother|Captain) /, "")}</span>
-            <span style={{ fontSize: 10, color: "var(--gold-lt)" }}>Lv <span className="cg-num" style={{ fontSize: 10, textShadow: "1px 1px 0 var(--ink)" }}>{ui.hero.level}</span></span>
-          </span>
-          <span className="cg-bar"><i style={{ width: `${Math.round(100 * hpf)}%`, background: hpf > 0.5 ? "#7ad06a" : hpf > 0.25 ? "#e8c14a" : "#e07a72" }} /></span>
-          <span className="cg-bar" style={{ height: 5 }}><i style={{ width: max ? "100%" : `${Math.round(100 * Math.min(1, ui.hero.xp / ui.hero.next))}%`, background: "var(--blue)" }} /></span>
-          <span style={{ fontFamily: "var(--body)", fontWeight: "normal", textShadow: "none", fontSize: 9, color: "var(--muted)", display: heroSlim ? "none" : "flex", justifyContent: "space-between", gap: 6 }}>
-            <span>{ui.hero.dead ? `back in ${ui.hero.respawn}s` : `${ui.hero.hp}/${ui.hero.maxHp}`}</span>
-            <span>{max ? "MAX" : `xp ${ui.hero.xp}/${ui.hero.next}`}</span>
-          </span>
-        </span>
-      </button>
-    );
-  })();
-
-
   // -- the hero's menu: his two abilities (opening it arms his move, see
   // openHeroMenu: the next tap on the field sends him there). It opens
   // in the tray right above his button, never over the field, so the slam
@@ -1410,83 +1355,48 @@ export default function Crownguard() {
   const ABIL_ICON = { slam: <HammerIcon size={13} />, charge: <SwordIcon size={13} />, volley: <ArrowIcon size={13} />, heart: <TargetIcon size={13} />,
     sanctuary: <HeartIcon size={13} />, consecrate: <MagicIcon size={13} />, brace: <ShieldIcon size={13} />, levy: <PitchforkIcon size={13} />,
     storm: <BoltIcon size={13} />, thunder: <TargetIcon size={13} /> };
-  const talentPanel = !FOOT_LAB?.hideMenu && talentsOpen && ui.hero && ui.result == null && (() => {
-    const h = ui.hero;
-    const g = G.current;
-    const close = () => trayHome();
-    const fire = (a) => {
-      if (!g || a.state !== "ready") return;
-      close();
-      if (a.aim === "none") { fireHeroAbility(g, a.id); return; }
-      g.rallyFor = `ab:${a.id}`; g.selectedId = null; g.buildMode = null; setBuildOpen(false);
+  // (the hero's menu fans out of his tile on the hero rail now; the tray keeps the towers)
+  const talentPanel = null;
+
+  // -- the hero rail (owner, 2026-12-11, option E: src/ui/HeroRail.jsx): a tile per hero, then the Masons and the
+  // militia, down the board's right edge; a hero's menu fans out of his tile --
+  const heroRail = ui.result == null && (() => {
+    const crews = [];
+    if (masonSt) crews.push(["masons", { sec: ui.masonSec, frac: (ui.masonSec * 1000) / masonSt.cooldown, on: ui.rallyFor === "barricade",
+      title: "The masons set a row of spiked barricades where you tap on the road" }]);
+    if (!(mode === "free" && SANDBOX?.militia === false)) crews.push(["militia", { sec: ui.militiaSec, frac: (ui.militiaSec * 1000) / militiaSt.cooldown,
+      on: ui.rallyFor === "militia", rig: militiaSt.rig || "farmer", icon: MILITIA.icon, title: militiaBlurb(militiaSt) }]);
+    const openId = talentsOpen ? ui.heroPick : null;
+    const crewAim = (kind) => {
+      const g = G.current; if (!g) return;
+      const want = kind === "masons" ? "barricade" : "militia";
+      g.rallyFor = g.rallyFor === want ? null : want; g.selectedId = null; g.buildMode = null; setBuildOpen(false); setCastleOpen(false); setTalentsOpen(false);
     };
-    const swap = (key) => {
-      if (!g || !swapHero(g, key, heroRecord(loadProfile(), key).talents)) return;
-      pickHero(key);          // he rides out at the next map too
-      close();
-    };
-    const max = h.level >= HERO_MAX_LEVEL;
-    // one plank per order, the tray's full width, never under a thumb's 44
-    // on a phone the planks share out the whole panel, so no dead band hangs
-    // over them; they never squash below their words (the menu scrolls then)
-    const row = { width: "100%", minHeight: 44, flex: compact ? "1 0 auto" : "0 0 auto", padding: compact ? "4px 6px 5px" : "6px 9px 7px", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: compact ? 2 : 3, textAlign: "left", position: "relative", overflow: "hidden" };
-    const title = { fontSize: compact ? 11 : 12, fontWeight: 700, position: "relative", display: "inline-flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" };
-    // the small print is the body face, never the planks' display face
-    const fine = { fontFamily: "var(--body)", fontWeight: "normal", textShadow: "none", fontSize: compact ? 9 : 10, lineHeight: 1.3, position: "relative" };
-    // on a phone an order that is asleep or recharging keeps one line of its tale
-    const oneLine = { alignSelf: "stretch", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
-    return (<>
-      {/* the hero's name and level in the head, beside the ✕ */}
-      <div className="cg-drawer-head" style={{ margin: 0, padding: compact ? "3px 3px 3px 8px" : "3px 3px 3px 10px", gap: compact ? 4 : 6, ...(compact ? {} : { borderTop: "2px solid var(--ink)" }) }}>
-        <span className="cg-label" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "baseline", gap: compact ? 4 : 5, fontSize: compact ? 10 : 12, letterSpacing: compact ? 0.5 : 1 }}>
-          <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{h.name}</span>
-          <span style={{ flexShrink: 0, color: "var(--muted)" }}>·</span>
-          <span style={{ flexShrink: 0 }}>Lv <span className="cg-num" style={{ fontSize: compact ? 10 : 12, textShadow: "1px 1px 0 var(--ink)" }}>{h.level}</span></span>
-        </span>
-        <button aria-label="Close the hero's menu" className="cg-btn cg-btn--slate cg-x" onClick={close}><CloseIcon size={11} /></button>
-      </div>
-      <div className="cg-scroll" style={{ flex: compact ? 1 : "0 1 auto", minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: compact ? 5 : 6, padding: compact ? "5px 6px 6px" : "7px 8px 8px" }}>
-        {/* his numbers on one slim line; the bars are on his button below */}
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", columnGap: 8, fontSize: compact ? 9 : 10, lineHeight: 1.25, color: "var(--muted)", padding: "0 1px" }}>
-          <span style={h.dead ? { color: "#e07a72" } : undefined}>{h.dead ? `back in ${h.respawn}s` : `${h.hp}/${h.maxHp} hp`}</span>
-          <span title="Experience comes only from kills nearby">{max ? "max level" : `xp ${h.xp}/${h.next}${compact ? "" : " · from kills"}`}</span>
-        </div>
-        {h.abilities.map((a) => {
-          const ready = a.state === "ready";
-          const label = ready ? (a.aim === "none" ? "Ready — tap to use" : a.aim === "foe" ? "Ready — tap a foe" : "Ready — tap to aim")
-            : a.state === "cooling" ? `Recharging · ${a.sec}s` : a.state === "locked" ? `Wakes at level ${a.unlock}` : "Hero is down";
-          const brief = compact && !ready;
-          return (
-            <button key={a.id} title={brief ? a.desc : undefined} className={cls("cg-btn", ready ? "cg-btn--gold" : "cg-btn--slate is-off")} disabled={!ready} style={row} onClick={() => fire(a)}>
-              {/* the recharge drains down the plank like the militia's horn */}
-              {a.state === "cooling" && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.round(100 * Math.min(1, a.frac))}%`, background: "rgba(20,12,22,0.4)" }} />}
-              <span className="cg-display" style={title}>{ABIL_ICON[a.id] || <BoltIcon size={13} />} {a.name}</span>
-              <span className="cg-num" style={{ fontSize: 9, textShadow: "none", position: "relative", color: ready ? "var(--wood-deep)" : "var(--gold-lt)" }}>{label}</span>
-              <span style={{ ...fine, color: ready ? "var(--wood-deep)" : "var(--muted)", ...(brief ? oneLine : {}) }}>{a.desc}</span>
-            </button>
-          );
-        })}
-        {/* before the first horn only: swap him for another hero — he runs into the castle, and the other rides out */}
-        {/* changing heroes: one plank, a portrait tile per other hero (four no longer fit as planks of their own) */}
-        {(h.canSwap || h.swapping) && (
-          <div className={cls("cg-btn", h.swapping ? "cg-btn--slate is-off" : "cg-btn--parch")} style={{ ...row, cursor: "default" }}>
-            <span className="cg-display" style={title}>{h.swapping ? "Changing heroes…" : "Change hero"}</span>
-            <span style={{ ...fine, color: h.swapping ? "var(--muted)" : "#5a4630" }}>{h.swapping ? "One runs into the castle as the other comes out." : `${h.name} runs into the castle and the one you pick rides out. Only before the first wave.`}</span>
-            {!h.swapping && (
-              <span style={{ display: "flex", gap: 5, marginTop: 5, width: "100%", alignSelf: "stretch" }}>
-                {Object.entries(HEROES).filter(([key]) => key !== h.key).map(([key, other]) => (
-                  <button key={key} className="cg-btn cg-btn--slate" title={`${other.name} ${other.title}`} aria-label={`Change hero to ${other.name}`}
-                    style={{ flex: 1, minWidth: 0, minHeight: 44, padding: 2, justifyContent: "center", flexDirection: "column", gap: 1 }} onClick={() => swap(key)}>
-                    {hasRig(other.rig) && <EnemyIcon type={other.rig} box={24} />}
-                    <span style={{ fontSize: 8.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{other.name.split(" ").pop()}</span>
-                  </button>
-                ))}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-    </>);
+    return (
+      <HeroRail heroes={ui.heroes || []} open={openId} moving={ui.rallyFor === "hero" ? ui.heroPick : null} crews={crews} board={boardCss} s={s}
+        icons={(id, size) => ABIL_ICON[id] ? cloneElement(ABIL_ICON[id], { size }) : <BoltIcon size={size} />}
+        onHero={(id) => {
+          const g = G.current; if (!g) return;
+          // his menu open: a second tap folds it (and the move) away; an ability of his taking aim: the tap calls it off
+          if (talentsOpen && ui.heroPick === id) { g.rallyFor = null; trayHome(); return; }
+          if (ui.heroPick === id && typeof g.rallyFor === "string" && g.rallyFor.startsWith("ab:")) { g.rallyFor = null; return; }
+          openHeroMenu(id);
+        }}
+        onFire={(id, a) => {
+          const g = G.current; if (!g || a.state !== "ready") return;
+          g.heroPick = id;
+          trayHome();
+          if (a.aim === "none") { fireHeroAbility(g, a.id, undefined, undefined, id); return; }
+          g.rallyFor = `ab:${a.id}`; g.selectedId = null; g.buildMode = null; setBuildOpen(false);
+        }}
+        onSwap={(id, key) => {
+          const g = G.current; if (!g) return;
+          if (!swapHero(g, key, heroRecord(loadProfile(), key).talents, id)) return;
+          if ((ui.heroes || []).length <= 1) pickHero(key);          // one hero: he rides out at the next map too
+          trayHome();
+        }}
+        onCrew={crewAim} />
+    );
   })();
 
   // -- the tower panel: everything about the selected hall --
@@ -1985,6 +1895,8 @@ export default function Crownguard() {
         <div ref={veilRef} aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
         <canvas ref={edgeRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", pointerEvents: "none" }} />
         {FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}><FOOT_LAB.Board ui={ui} compact={compact} vp={vp} s={s} board={boardCss} /></div>}
+        {/* the hero rail: every hero, the Masons and the militia, down the board's right edge on the screen's foot */}
+        {!FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}>{heroRail}</div>}
         <div style={{ position: "absolute", left: boardCss.x, top: boardCss.y, width: boardCss.vw, height: boardCss.vh, overflow: "hidden", background: REALMS[realmId].GRASS }}>
           <canvas
             ref={canvasRef} width={W * RES} height={H * RES}
@@ -2432,12 +2344,6 @@ export default function Crownguard() {
                 row of his own, the Masons and the militia sharing the row under him, each half of it */}
             {/* the hero tray concept round (dev only, herotray-lab.html): an option's foot in place of today's */}
             {FOOT_LAB?.Foot && ui.result == null && <FOOT_LAB.Foot ui={ui} compact={compact} vp={vp} s={s} trayW={trayW} />}
-            {!FOOT_LAB?.Foot && ui.result == null && (heroBtn || barricadeBtn || militiaBtn) && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginRight: cornerR / 3, flexShrink: 0 }}>
-                {(heroBtn || talentBtn) && <div style={{ display: "flex", gap: 6, alignItems: "stretch" }}>{heroBtn}{talentBtn}</div>}
-                {(barricadeBtn || militiaBtn) && <div style={{ display: "flex", gap: 6, alignItems: "stretch" }}>{barricadeBtn}{militiaBtn}</div>}
-              </div>
-            )}
           </div>
         </div>
       </div>

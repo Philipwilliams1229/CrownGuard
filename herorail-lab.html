@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- The hero rail in the real game (src/ui/HeroRail.jsx): ?heroes=aldric,wren,osric &realm=millrace &masons=1
+     window.__ready once the battle is on screen. -->
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Hero rail lab</title>
+<style>html,body{margin:0;background:#20242c}#root{position:fixed;inset:0;overflow:hidden}</style></head>
+<body><div id="root"></div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+window.__cgHeroes = (q.get("heroes") || "aldric").split(",");
+await import("/src/main.jsx");
+const until = async (f) => { for (let i = 0; i < 300 && !f(); i++) await new Promise((r) => setTimeout(r, 100)); };
+await until(() => window.__cg);
+await new Promise((r) => setTimeout(r, 800));
+window.__cg.startLevel(window.__cg.levelById(q.get("realm") || "millrace"));
+await until(() => window.__cg.G.current?.bands);
+if (q.get("masons") !== "0") { const g = window.__cg.G.current; g.castle = { ...g.castle, masons: 2 }; }
+await new Promise((r) => setTimeout(r, 2000));
+window.__ready = true;
+</script></body></html>

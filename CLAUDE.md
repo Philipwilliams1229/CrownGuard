@@ -1408,7 +1408,17 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   built on branch `claude/multi-hero-engine` (see the brief's Status), waiting on the tray pick. Round 2 (owner: "the today
   view, but just split the box", "like B but on the right side"): D `concept/herotray-d.jsx` (today's foot, hero box split
   per hero) and E `concept/herotray-e.jsx` (B fixed as a column on the board's right edge over the castle, clear of the
-  gate), added to the same page. **The owner picked E** ("I like the even boxes ... it goes vertical to keep things out of the way"); five heroes shown on the same page (cases `n5-*` in herotray-render.mjs): all five fit below the gate on a phone. Next (when asked): build E into the game and wire the UI side on the engine branch.
+  gate), added to the same page. **The owner picked E** ("I like the even boxes ... it goes vertical to keep things out of the way"); five heroes shown on the same page (cases `n5-*` in herotray-render.mjs): all five fit below the gate on a phone. Then (owner: "lets do E, but i want it pinned to the bottom of the screen, like the other menu") **E is IN THE GAME**
+  (pending the owner's playtest): `src/ui/HeroRail.jsx`, rendered over the board (CrownguardGame.jsx `heroRail`): a tile
+  per hero, then the Masons and the militia, standing on the SCREEN's foot (level with the wave button) down the board's
+  right edge, sized 48-34 design px to fit below the gate, else running past it. The tray's foot (hero box, Masons,
+  militia) and the tray's hero menu are gone; a tile opens that hero's menu fanned to its left (name, Change hero before
+  the first horn with portraits of the heroes not on the field, abilities) and arms his move. `g.heroPick` is the hero
+  commanded (openHeroMenu(id); a tap on any hero on the field picks the nearest). The engine branch is merged (see the
+  brief's Status). A level's `window.heroes` (none set yet) or `window.__cgHeroes` in a dev lab fields several:
+  `herorail-lab.html?heroes=aldric,wren,osric&realm=<level id>`. Not shown any more: the hero's XP bar and name (only his
+  level is on the tile). Still to do for several heroes: hero stars per hero (`payHero`), the saved list and pickers,
+  Free Play's `heroKeys`.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
