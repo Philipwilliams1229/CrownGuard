@@ -1390,6 +1390,26 @@ the owner's decisions and a 9-question report checklist. The owner's calls the s
   empty copy (empty BRIDGES, unregistered overhaul slots): find the loaded URL in
   `performance.getEntriesByType("resource")` (as ovh-millrace.html's `loaded()` does).
 
+## The world map rework (2026-12-11, owner request; concept rounds, nothing built)
+
+"More circular. With three areas around the outside and one in the middle ... higher fidelity, seasonal changes ...
+a realistic march through an area." Brief with every owner note in order: `art/briefs/worldmap-round1.md`. Answers:
+map only for now (today's play order kept, the map laid for the STORY's order), a fixed season per region, the centre
+renamed the Crownlands, a living map, the time of day on the map. Layout sketches are data files
+`concept/worldmap/layout-<a..l>.js` painted and checked by `concept/worldmap/kit.js` (`worldmap-lab.html?opt=<x>`,
+`node scripts/worldmap-check.mjs opt=<x>`: crossings, doubling back, leg lengths, water truth, chapter links in both
+orders; shots with `NODE_PATH=$(npm root -g) node scripts/worldmap-shot.cjs "<lab url>"`). The owner's path: C (inland
+sea) "closer", wanted a thin river like Oblivion; F (ring and spokes) best of the next three, but water only round the
+capital and natural borders; I (the great river) of the next three, but no bay between every pair; J; then **L is the
+pick**: one continent, the Rimewater behind a mountain wall, a land border (the Greyfells, the Ravengate) to the
+Greenwood, ONE bay (the Hoarfirth) between the Rimewater and the fen reaching to the Crownlands' north-east, the great
+river (the Aldwater) from a glacier through a gorge, round the capital's river island, to a DELTA where meadow grades
+into fen. The story march is one clockwise trip (Warrens in the Greenwood's north, Rime west to east, the fen from its
+north in to the Throne of Dust, the King's Road in to the Citadel); today's order has long chapter jumps until the
+reorder. The Crownlands' three coast boards (Brinewick, Kestrel, Blackcliff: 4th / 8th / 13th) are what forces sea
+into the heartland in any layout. Next: `layout-final.js` (L polished), then the look (PART B, four close-up patches).
+A sketch means a sketch: the owner asked for quick layouts before any detailed art.
+
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.

@@ -246,3 +246,15 @@ Two sketches that differ in where the Crownlands' coast boards get their water:
 - **L: the bay's head.** No great lake: the capital on its river island as in J. The eastern bay reaches in to
   the Crownlands' north-east corner, and the Crownlands get what sea they need from that bay's head and the
   delta's tidal head; the artist finds the most natural arrangement and says what it costs.
+
+## The owner's pick: L (2026-12-11)
+
+Shown K (a great lake at the heart) and L (the bay's head; the capital on its river island; two tidal creeks
+framing the delta), with the lead recommending K, the owner answered: "L". **Layout L is the continent.**
+`concept/worldmap/layout-l.js` stays as picked; the polish pass works in `layout-final.js` (the same geography:
+names and places filled in, the outer coast drawn with intent, the Crownlands' west border made a real thing,
+nothing the owner saw moved without saying so). PART B (the look, close up) now paints real pieces of L:
+- greenwood: the south coast about Gullwick and Millrace with the delta's west edge (meadow going to reed);
+- crown: Kingshold on its river island, the Hoarfirth's head and Blackcliff, the Rimewall behind;
+- rime: the north fjord coast with the Aldwater's glacier (Glacier Foot);
+- hollow: the delta's east side going to true fen, toward the Drowned Heart.
