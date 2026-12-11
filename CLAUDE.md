@@ -1416,9 +1416,14 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   the first horn with portraits of the heroes not on the field, abilities) and arms his move. `g.heroPick` is the hero
   commanded (openHeroMenu(id); a tap on any hero on the field picks the nearest). The engine branch is merged (see the
   brief's Status). A level's `window.heroes` (none set yet) or `window.__cgHeroes` in a dev lab fields several:
-  `herorail-lab.html?heroes=aldric,wren,osric&realm=<level id>`. Not shown any more: the hero's XP bar and name (only his
-  level is on the tile). Still to do for several heroes: hero stars per hero (`payHero`), the saved list and pickers,
-  Free Play's `heroKeys`.
+  `herorail-lab.html?heroes=aldric,wren,osric&realm=<level id>`. The hero's name, level and a gold XP bar show on the menu a tile opens
+  (owner: "XP can be shown on clicking the hero"). **Every piece for several heroes is in** (2026-12-11, pending the owner's
+  playtest): a won battle pays EACH hero his valor as if alone (`payHero` loops `heroBands`; the victory card a row each);
+  a level's `window.heroes` is a COUNT (`heroesFor(n)` in CrownguardGame.jsx: the lead `heroKey` first, then the last band
+  saved in `crownguard.heroes`, then roster order; an array of keys is taken as is); a Change hero in a battle of several
+  saves the band for the next such level; Free Play's Hero tab has a "Riding alongside" row (`heroMore` in sandbox.js;
+  any makes the run easier than Classic, so no stars or XP). No campaign level sets `heroes` yet (the owner picks them);
+  buffs already take the larger (`Math.max`).
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in

@@ -200,6 +200,13 @@ export default function Crownguard() {
   // which hero rides with the crown; chosen in the pause menu, kept in the browser
   const [heroKey, setHeroKey] = useState(() => { try { return HEROES[localStorage.getItem("crownguard.hero")] ? localStorage.getItem("crownguard.hero") : "aldric"; } catch { return "aldric"; } });
   const pickHero = (key) => { setHeroKey(key); try { localStorage.setItem("crownguard.hero", key); } catch { /* private mode */ } };
+  // the heroes picked for a level that fields several (its window's `heroes`: a count, art/briefs/two-heroes.md):
+  // the lead (heroKey) first, then the last band chosen (crownguard.heroes), then the rest in roster order
+  const heroesFor = (n) => {
+    let saved = []; try { saved = JSON.parse(localStorage.getItem("crownguard.heroes") || "[]"); } catch { /* none */ }
+    return [heroKey, ...(Array.isArray(saved) ? saved : []), ...Object.keys(HEROES)].filter((k, i, a) => HEROES[k] && a.indexOf(k) === i).slice(0, n);
+  };
+  const saveHeroes = (keys) => { try { localStorage.setItem("crownguard.heroes", JSON.stringify(keys)); } catch { /* private mode */ } };
   // which castle the works belong to: a campaign chapter, or a free-play realm
   const castleScope = useRef(null);
   const [realmId, setRealmId] = useState(REALM.id);
@@ -406,6 +413,7 @@ export default function Crownguard() {
     initGame(Math.max(sb.gold, REALMS[id]?.startGold ?? 0), true, loadCastle(castleScope.current), {
       lives: sb.lives, wave: sb.startWave - 1, rush: sb.autoWaves,
       hero: sb.hero, heroKey: sb.heroKey, heroLevel: sb.heroLevel,
+      ...(sb.heroMore?.length ? { heroKeys: [sb.heroKey && HEROES[sb.heroKey] ? sb.heroKey : heroKey, ...sb.heroMore] } : {}),
     });
     setRealmOpen(false);
     setSandboxPanel(false);
@@ -431,7 +439,9 @@ export default function Crownguard() {
     setArrive(null);
     castleScope.current = lv.chapter.id;
     // several heroes on a level: its window's `heroes` (art/briefs/two-heroes.md; none yet), or a lab's window.__cgHeroes
-    const heroKeys = (import.meta.env.DEV && typeof window !== "undefined" && window.__cgHeroes) || lv.window?.heroes || null;
+    const want = lv.window?.heroes;
+    const heroKeys = (import.meta.env.DEV && typeof window !== "undefined" && window.__cgHeroes)
+      || (Array.isArray(want) ? want : want > 1 ? heroesFor(want) : null);
     initGame(lv.gold, false, loadCastle(castleScope.current), heroKeys ? { heroKeys } : {});
     const g = G.current;
     g.ckLevel = lv.id;
@@ -520,7 +530,7 @@ export default function Crownguard() {
     setScreen("map");
   };
   // dev only: the self-running slow-level test (dev/repro.js, ?repro) drives the game through these
-  if (import.meta.env.DEV || import.meta.env.VITE_REPRO) window.__cg = { startLevel, marchOn, openMap, G, screen, startWave, placeTower, upgradeTower, buildableAt, levelById, PERF, TIDY, RELEASED, W, H, sfx };
+  if (import.meta.env.DEV || import.meta.env.VITE_REPRO) window.__cg = { startLevel, startSandboxRun, marchOn, openMap, G, screen, startWave, placeTower, upgradeTower, buildableAt, levelById, PERF, TIDY, RELEASED, W, H, sfx };
 
   // The side menu IS the pause screen: opening it halts the battle, and every
   // way out of it (Resume, ✕, tapping the board) starts things moving again.
@@ -596,10 +606,12 @@ export default function Crownguard() {
       if (ui.result !== "won" || !g || g.heroPaid) return;
       // a sandbox run made easier than Classic pays no stars
       if (mode !== "campaign" && !runHonest()) return;
-      const hb = heroBand(g);
-      if (!hb) return;
+      // every hero on the field is paid as if he had fought alone (art/briefs/two-heroes.md)
+      const hbs = heroBands(g);
+      if (!hbs.length) return;
       g.heroPaid = true;
-      setHeroAward({ key: hb.hero, name: hb.name, ...bankHeroStars(hb.hero, mode === "campaign" && levelId ? levelId : `free:${realmId}`, hb.level) });
+      const where = mode === "campaign" && levelId ? levelId : `free:${realmId}`;
+      setHeroAward(hbs.map((hb) => ({ key: hb.hero, name: hb.name, ...bankHeroStars(hb.hero, where, hb.level) })));
       setProfile(loadProfile());
     };
     // a Free Play run has no level to rate, but its tallies still count
@@ -778,10 +790,10 @@ export default function Crownguard() {
         const v = b.units[0];
         const back = v.state === "dead" && isFinite(v.respawnMax) && v.respawnMax > 0 ? Math.round(50 * Math.min(1, Math.max(0, 1 - v.respawn / v.respawnMax))) / 50 : 0;
         const abs = heroAbilities(b.hero).map((a) => ({ id: a.id, name: a.name, aim: a.aim, aimHint: a.aimHint, desc: a.desc, ...heroAbilityState(b, a) }));
-        return { id: b.id, key: b.hero, name: b.name, level: b.level, dead: v.state === "dead", hp: Math.max(0, Math.round(v.hp)), maxHp: v.maxHp,
+        return { id: b.id, key: b.hero, name: b.name, level: b.level, xp: b.xp, next: heroXpFor(b.level), maxLevel: b.level >= HERO_MAX_LEVEL, dead: v.state === "dead", hp: Math.max(0, Math.round(v.hp)), maxHp: v.maxHp,
           respawn: v.state === "dead" ? Math.ceil(v.respawn / 1000) : 0, back, abilities: abs, canSwap: canSwapHero(g, b.id), swapping: !!g.heroSwap?.[b.id] };
       });
-      const heroesKey = heroesUi.map((h) => `${h.id}:${h.key}|${h.level}|${h.dead ? h.respawn + "/" + h.back : Math.round(20 * h.hp / h.maxHp)}|${h.abilities.map((a) => a.state + (a.sec || "")).join(",")}|${h.canSwap ? 1 : 0}${h.swapping ? 2 : 0}`).join(";") + `@${hb?.id ?? ""}`;
+      const heroesKey = heroesUi.map((h) => `${h.id}:${h.key}|${h.level}|${Math.round(50 * h.xp / Math.max(1, h.next))}|${h.dead ? h.respawn + "/" + h.back : Math.round(20 * h.hp / h.maxHp)}|${h.abilities.map((a) => a.state + (a.sec || "")).join(",")}|${h.canSwap ? 1 : 0}${h.swapping ? 2 : 0}`).join(";") + `@${hb?.id ?? ""}`;
       const militiaSec = Math.ceil((g.militiaCd || 0) / 1000);
       const masonSec = Math.ceil((g.masonCd || 0) / 1000);
       if (u.masterShow !== masterShow || u.masterOn !== !!g.masterBuild || u.masterPick !== pickKey || u.rallyFor !== rallyFor || u.gold !== Math.floor(g.gold) || u.lives !== g.lives || u.wave !== g.wave || u.phase !== g.phase || u.selKey !== selKey || u.buildMode !== g.buildMode || u.speed !== g.speed || u.paused !== g.paused || u.canRestart !== canRestart || u.cdSec !== cdSec || u.zoom !== g.cam.zoom || u.camX !== camX || u.camY !== camY || u.rush !== g.rush || u.castleKey !== castleKey || u.heroKey !== heroKeyUi || u.heroesKey !== heroesKey || u.militiaSec !== militiaSec || u.masonSec !== masonSec) {
@@ -1392,7 +1404,9 @@ export default function Crownguard() {
         onSwap={(id, key) => {
           const g = G.current; if (!g) return;
           if (!swapHero(g, key, heroRecord(loadProfile(), key).talents, id)) return;
-          if ((ui.heroes || []).length <= 1) pickHero(key);          // one hero: he rides out at the next map too
+          const out = (ui.heroes || []).map((h) => (h.id === id ? key : h.key));
+          if (out.length <= 1) pickHero(key);          // one hero: he rides out at the next map too
+          else { pickHero(out[0]); saveHeroes(out); }   // several: the band rides out together at the next such map
           trayHome();
         }}
         onCrew={crewAim} />
@@ -2000,13 +2014,13 @@ export default function Crownguard() {
                   {!won && <SkullIcon size={40} />}
 
                   {/* the hero's level at the end of the waves, paid in their own valor */}
-                  {won && heroAward && (
-                    <div className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
+                  {won && heroAward && heroAward.map((heroAward) => (
+                    <div key={heroAward.key} className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
                       {hasRig(HEROES[heroAward.key]?.rig) ? <EnemyIcon type={HEROES[heroAward.key].rig} box={26} /> : <Star size={20} lit />}
                       <span><b style={{ color: "var(--gold-lt)" }}>{heroAward.name}</b> finished at level <b className="cg-num">{heroAward.level}</b> · <b className="cg-num" style={{ fontSize: 14, color: "var(--gold-lt)", textShadow: "1px 1px 0 var(--ink)" }}>+{heroAward.paid}</b> <ValorIcon size={13} style={{ display: "inline-block", verticalAlign: "-2px" }} /> valor<br />
                         <span style={{ color: "var(--muted)" }}>{heroAward.prev ? (heroAward.level > heroAward.prev ? `a new best here (was ${heroAward.prev}) · ` : `best here is ${heroAward.prev}: a replay pays half · `) : "first win here · "}{heroAward.total} to spend in the War Room</span></span>
                     </div>
-                  )}
+                  ))}
 
                   {campaign && won && banked > 0 && (
                     <div className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>

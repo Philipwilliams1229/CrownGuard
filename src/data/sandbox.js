@@ -59,6 +59,7 @@ export const DEFAULTS = {
   hero: true,
   heroKey: null,          // which hero (HEROES key); null = the one picked in the game
   heroLevel: 1,           // 1-20
+  heroMore: [],           // more heroes riding alongside (HEROES keys); any makes the run easier than Classic
   militia: true,
 
   // THE PACE
@@ -143,7 +144,7 @@ export const allTowers = () => Object.keys(TOWERS);
 export const isHonest = (s) => !!s && !s.infiniteGold && !s.invincible
   && s.gold <= DEFAULTS.gold && s.lives <= DEFAULTS.lives
   && s.bountyMul <= 1 && s.waveBonusMul <= 1 && s.sellRefund <= DEFAULTS.sellRefund
-  && s.hpMul >= 1 && s.speedMul >= 1 && s.heroLevel <= 1 && s.startWave <= 1;
+  && s.hpMul >= 1 && s.speedMul >= 1 && s.heroLevel <= 1 && s.startWave <= 1 && !(s.hero && s.heroMore?.length);
 
 // Clamp every number into its limits and drop unknown types and halls, so a
 // stale save can never break a run.
@@ -158,6 +159,7 @@ export const sanitize = (raw) => {
   if (Array.isArray(s.towers)) { s.towers = s.towers.filter((k) => TOWERS[k]); if (!s.towers.length) s.towers = null; } else s.towers = null;
   for (const k of ["script", "bosses", "crowd", "infiniteGold", "invincible", "hero", "militia", "autoWaves"]) s[k] = !!s[k];
   if (typeof s.heroKey !== "string" || !s.heroKey) s.heroKey = null;
+  s.heroMore = Array.isArray(s.heroMore) ? s.heroMore.filter((k, i, a) => typeof k === "string" && a.indexOf(k) === i).slice(0, 8) : [];
   if (!WEATHER_CHOICES.includes(s.weather)) s.weather = DEFAULTS.weather;
   if (!SUN_ORDER.includes(s.sun)) s.sun = DEFAULTS.sun;
   return s;

@@ -114,8 +114,13 @@ function Fan({ h, up, icons, others, onFire, onSwap }) {
   return (
     <div style={{ position: "absolute", right: "calc(100% + 12px)", ...(up ? { bottom: -4 } : { top: -4 }), transform: `scale(${1 / 1.12})`, transformOrigin: up ? "bottom right" : "top right" }}>
       <div className="cg-pop" style={{ display: "flex", flexDirection: up ? "column-reverse" : "column", alignItems: "flex-end", gap: 4, transformOrigin: up ? "bottom right" : "top right" }}>
-        <span className="cg-label" style={{ alignSelf: "flex-end", padding: "3px 6px", background: "var(--slate)", border: "2px solid var(--ink)", fontSize: 10, whiteSpace: "nowrap" }}>
-          {h.name} · Lv <span className="cg-num" style={{ fontSize: 10, textShadow: "1px 1px 0 var(--ink)" }}>{h.level}</span>
+        {/* his name and level, and under them his experience toward the next level as a gold bar (owner, 2026-12-11) */}
+        <span className="cg-label" style={{ alignSelf: "flex-end", padding: "3px 6px 4px", background: "var(--slate)", border: "2px solid var(--ink)", fontSize: 10, whiteSpace: "nowrap",
+          display: "flex", flexDirection: "column", alignItems: "stretch", gap: 3 }}>
+          <span>{h.name} · Lv <span className="cg-num" style={{ fontSize: 10, textShadow: "1px 1px 0 var(--ink)" }}>{h.level}</span></span>
+          <span className="cg-bar" title={h.maxLevel ? "Highest level" : `xp ${h.xp}/${h.next}`} style={{ height: 5 }}>
+            <i style={{ width: h.maxLevel ? "100%" : `${Math.round(100 * Math.min(1, h.xp / Math.max(1, h.next)))}%`, background: "var(--gold)" }} />
+          </span>
         </span>
         {swapRow}
         {(up ? list.slice().reverse() : list).map((a) => {

@@ -109,3 +109,10 @@ hero's part of the tray for every level, one hero or many. A concept round (the 
   and `"ab:<id>"` aims set `g.heroPick`), `payHero` per hero, the saved hero list, the pickers, level data
   `window.heroes`, Free Play `heroKeys`.
 - **The tray:** concept round `art/briefs/hero-tray.md` (A slim foot, B the board's edge, C expanding portraits).
+
+## Built (2026-12-11, night)
+
+The tray (option E, `src/ui/HeroRail.jsx`) and everything on the "Not done" list above: `ui.heroes`, per-hero aims,
+`payHero` per hero, `window.heroes` as a count with the saved band (`crownguard.heroes`), Change hero per tile saving the
+band, Free Play's `heroMore`. Checked headless: 2 / 3 heroes from a count, a swap saved, a win paying both, Free Play
+fielding three. Left: choosing which levels field several (the owner's call) and their tuning.
