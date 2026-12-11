@@ -39,24 +39,24 @@ export const LEGEND = {
 };
 const GW = 52, GH = 62, OX = 4;   // every part below is placed in its own coordinates, OX columns in from the grid's left
 // ---------------- the parts (each a small grid; "." leaves what is under it) ----------------
-const HALBERD_HEAD = [   // at (-2, 0): the spike, the crescent blade toward our left (horns clear of the socket), the back hook, the collar
-  "..........A........",
-  ".........AEA.......",
-  ".........AEA.......",
-  ".........AZDA......",
-  "..A......AEDA......",
-  ".AEA.....AEDA......",
-  ".AEEA....AEDA......",
-  "AEZEDA...AEDA.AAAA.",
-  "AEZDDDAAAAEDCDDDDCA",
-  "AEZDDDDDDCEDCCCCCBA",
-  "AEEDDDDDCBEDAAAACBA",
-  "AEEDDDAAAAEDA..ACBA",
-  "AEEDCA...AEDA..ABA.",
-  ".AEDA....AEDA...A..",
-  ".AECA....AEDA......",
-  "..AA.....AAAA......",
-  ".........OHGO......",
+const HALBERD_HEAD = [   // at (-3, 0): the spike, the crescent blade toward our left (horns clear of the socket), the back hook turning down, the collar
+  "...........A........",
+  "..........AEA.......",
+  "..........AEA.......",
+  "..A.......AZDA......",
+  ".AEA......AEDA......",
+  ".AEEA.....AEDA......",
+  "AEZEDA....AEDA......",
+  "AEZDDDA...AEDA.AAAA.",
+  "AEZDDDDAAAAEDCDDDDCA",
+  "AEZDDDDDDDCEDCCCCCBA",
+  "AEZDDDDDDCBEDCBAACBA",
+  "AEEDDDDAAAAEDAA.ACBA",
+  "AEEDDCA...AEDA..ACBA",
+  ".AEDCA....AEDA..ABA.",
+  ".AECA.....AEDA...A..",
+  "..AA......AAAA......",
+  "..........OHGO......",
 ];
 const TASSEL = [         // at (11, 17)
   "RR..",
@@ -83,10 +83,9 @@ const FAR_ARM = [        // at (12, 26): the upper arm down from the pauldron, t
   "ADDCCCBA",
   ".AAAAAA.",
 ];
-const FAR_PAULDRON = [   // at (15, 18): small, its inner edge behind the chest
-  "..A....",
-  ".AEA...",
-  ".AEDAA.",
+const FAR_PAULDRON = [   // at (15, 19): small and round, its inner edge behind the chest
+  "..AAA..",
+  ".AEEDA.",
   "AEZEDCA",
   "AEEDDCA",
   "AOHGPOA",
@@ -122,11 +121,12 @@ const NEAR_ARM = [       // at (32, 26): upper arm, mail at the elbow, the elbow
   "ABABA......",
   ".AAA.......",
 ];
-const TORSO = [          // at (19, 20): gorget, the breastplate turned (its ridge left of centre), gold edge, mail, a fauld lame
+const TORSO = [          // at (19, 20): gorget, the breastplate turned (its ridge left of centre), gold edge, mail
   "......AEEDDDCBA..",
   "....AAEZEDDDCCBA.",
   "..AAEEZEDDDCCCBBA",
   ".AEEZECDDDDDCCCBA",
+  ".AEEZECDDDDDCCBBA",
   ".AEEZECDDDDDCCBBA",
   ".AEDEECDDDDCCCBBA",
   ".AEDDECDDDDCCBBBA",
@@ -134,7 +134,6 @@ const TORSO = [          // at (19, 20): gorget, the breastplate turned (its rid
   "..AEDDECDDCCCBBA.",
   "..AOHGGGGGPPPPOA.",
   "..AtBtBtBtBtBtBA.",
-  "..AEDDDDCCCCBBBA.",
   "..AAAAAAAAAAAAAA.",
 ];
 const BELT = [           // at (20, 33): the buckle toward the side he faces
@@ -199,8 +198,8 @@ const FOOT_FAR = [       // at (16, 57): a pixel further back than the near foot
   "LMMMNMMML",
 ];
 const HEAD = [           // at (17, 3): the crest lying back over the dome and down behind it, the sallet, gold brow band, the face, the moustache
-  ".........RRRRRR.........",
-  ".......RRUVUTUTRRR......",
+  "........RRRRRRRR........",
+  "......RRUVVUTUTSRRR.....",
   "......RUVAAAAAATSTSRR...",
   ".....AAAEEEEDDAASTTSTR..",
   "....AEEZZEEDDDDCARSTSTR.",
@@ -254,10 +253,10 @@ const build = ({ dy = 0, blink = false, sway = 0, tassel = 0 } = {}) => {
   g = cloak(g, dy, sway);
   // the halberd: grounded, it does not breathe
   for (let y = 17; y <= 58; y++) g = P(g, 7, y, [y % 9 === 4 ? "WIXW" : "WlXW"]);
-  g = P(g, 7, 59, BUTT); g = P(g, -2, 0, HALBERD_HEAD);
+  g = P(g, 7, 59, BUTT); g = P(g, -3, 0, HALBERD_HEAD);
   g = P(g, 11, 17, TASSEL); if (tassel) g = nudge(g, 11 + OX, 20, 14 + OX, 22, 1, 0);
   // the far shoulder and arm, behind the chest
-  g = P(g, 15, 18 + dy, FAR_PAULDRON); g = P(g, 12, 26 + dy, FAR_ARM); g = P(g, 6, 28, GAUNTLET);
+  g = P(g, 15, 19 + dy, FAR_PAULDRON); g = P(g, 12, 26 + dy, FAR_ARM); g = P(g, 6, 28, GAUNTLET);
   // legs and feet: the far one first
   g = P(g, 19, 44, LEG_FAR); g = P(g, 16, 57, FOOT_FAR); g = P(g, 26, 44, LEG_NEAR); g = P(g, 24, 58, FOOT_NEAR);
   // the tabard's skirt stays with the hips

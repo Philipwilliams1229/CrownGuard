@@ -42,18 +42,18 @@ const HALBERD_HEAD = [   // at (-1, 4): today's head: a top spike, a crescent bl
   "..........AA......",
   ".........AEDA.....",
   "...AA....AEDA.....",
-  "..AEA....AZDA.....",
+  "..AEDA...AZDA.....",
+  ".AEDDA...AEDA.....",
   ".AEDA....AEDA.....",
-  ".AEDA....AEDA.....",
-  "AEZDDA...AEDA.....",
-  "AEZDDDAAAAEDA.....",
+  "AEZDA....AEDA.....",
+  "AEZDDAAAAAEDA.....",
   "AEZDDDDDDCEDAAAA..",
-  "AEZDDDDDDCEDCDDDA.",
-  "AEEDDDCAAAEDCCCBBA",
-  "AEDDDA...AEDAAAABA",
-  ".AEDCA...AEDA..ABA",
-  ".ADCA....AEDA...A.",
-  "..ACA....AEDA.....",
+  "AEZDDCCCCCEDCDDDA.",
+  "AEDDDAAAAAEDCCCBBA",
+  "AEDDA....AEDAAAABA",
+  ".AEDA....AEDA..ABA",
+  ".ADDCA...AEDA...A.",
+  "..ACBA...AEDA.....",
   "...AA....AAAA.....",
   ".........OHGO.....",
 ];
@@ -251,6 +251,8 @@ const cloak = (g, dy, sway) => {
 const build = ({ dy = 0, blink = false, sway = 0, tassel = 0 } = {}) => {
   let g = Array.from({ length: GH }, () => ".".repeat(GW));
   g = cloak(g, dy, sway);
+  // round 3: the red lining shows again where the cloak parts behind the near leg, widening toward the hem
+  for (let y = 46; y <= 54; y++) g = P(g, 34, y, [y < 50 ? "d" : y < 54 ? "dc" : "nn"]);
   // the halberd: grounded, it does not breathe
   for (let y = 18; y <= 58; y++) g = P(g, 8, y, [y % 9 === 4 ? "WIXW" : "WlXW"]);
   g = P(g, 8, 59, BUTT); g = P(g, -1, 4, HALBERD_HEAD);

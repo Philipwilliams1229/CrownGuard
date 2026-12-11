@@ -90,13 +90,13 @@ function draw(br = 0, sw = 0) {
 
   // ---- the cloak behind her back (our left), swung out by the turn; folds placed by hand ----
   for (let y = 24; y <= 47; y++) {
-    const t = (y - 24) / 23, L = Math.round(10 - t * 6.4) + (y >= 43 ? sw : 0), R = 31 + (y > 30 ? 1 : 0);
+    const t = (y - 24) / 23, L = Math.round(12 - t * 6) + (y >= 43 ? sw : 0), R = 31 + (y > 30 ? 1 : 0);
     let s = "";
     for (let x = L; x <= R; x++) {
       const i = x - L;
-      const lw = y >= 31 ? 2 + Math.floor((y - 31) / 6) : 0;   // the lining band widens toward the hem
+      const lw = y >= 31 ? Math.min(3, 2 + Math.floor((y - 31) / 8)) : 0;   // the lining band widens toward the hem
       let ch = "m";
-      if (lw && i < lw) ch = i === 0 ? "8" : i === lw - 1 ? "6" : "7";
+      if (lw && i < lw) ch = i === 0 ? (y >= 44 ? "8" : "7") : i === lw - 1 ? "5" : "6";
       else if (lw && i === lw) ch = "5";
       else if (lw && i === lw + 1) ch = "n";                    // the turned edge catches the light
       else if (!lw && i === 0) ch = "n";
@@ -176,47 +176,45 @@ function draw(br = 0, sw = 0) {
   // ---- the tunic's skirt (does not breathe): the near hip out, a fold from the hip to the far knee, the front
   // opening swung to the far side, dagged hem ----
   P(12, 37, [
-    ".jiihhhhhhhhhgfgff.",
-    "jiiihhhhhhhhhgfhgf.",
-    "jiihhhhhhhhhhgfhgff",
-    "jiihhhfhhhhhhgfhggf",
-    "jihhhhhfhhhhhgfhgff",
-    "jihfhhihfhhhfgfhgfg",
-    "j.hf.hh.gh.fh.f.gf.",
+    ".jiihhhhhhhhhgfggf.",
+    "jiiihhhhhhhhhgfggf.",
+    "jiihhhhhhhhhhgfgfff",
+    "jiihhhfhhhhhhgfggff",
+    "jihhhhhfhhhhhgfgfff",
+    "jihfhhihfhhhfgfgfff",
+    "j.hf.hh.gh.fh.f.ff.",
   ]);
 
   // ---- the chest, turned: lit near side, the centre seam swung right and curving, the far side a narrow shade ----
   U(14, 28, [
-    ".giihhhhhghhgggf.",
-    ".jiihhhhhhhhgLgf.",
-    ".jiiihhhhhhhgLgf.",
-    ".jiihhhhhhhhhgff.",
-    ".jiihhhhhhhhhggf.",
-    ".jihhhhhhhhhhgff.",
-    ".jihhhhhhhhhgggf.",
-    ".......hhhhhhhgff",
+    ".giihhhhhhhggggf.",
+    ".jiihhhhhhLggfff.",
+    ".jiiihhhhhhLgfff.",
+    ".jiihhhhhhhfggff.",
+    ".jiihhhhhhhfggff.",
+    ".jihhhhhhhhhfgff.",
+    ".jihhhhhhhhhfgff.",
+    ".......hhhhhfggff",
   ]);
   // the quiver strap from the near shoulder over the chest to the far hip, a brass buckle on it
   for (let k = 0; k <= 6; k++) U(15 + 2 * k, 28 + k, [k === 2 ? "XW" : "NL"]);
   // the belt, tilted: high on the near hip, down a row toward the far hip; the buckle on the centre line
-  U(12, 35, [".NONMMMMM", ".MMLLLLLL"]);
+  U(12, 35, ["..ONMMMMM", "..MLLLLLL"]);
   U(21, 36, ["MMMMXYMLLK", "LLLLVWLKKK"]);
   U(28, 38, ["NML", "MLK", "LKK"]);   // the pouch at the far hip
 
   // ---- the near arm, hand on her hip, elbow out: a lighter sleeve, a leather bracer, dark cloak in the crook ----
-  U(12, 30, ["k"]); U(12, 31, ["kl"]); U(12, 32, ["lkl"]); U(13, 33, ["l"]);
-  U(6, 27, [
-    "......jhgf.",
-    ".....jiihgf",
-    "....jiihgf.",
-    "...jihgf...",
-    "..jihgf....",
-    ".jihgf.....",
-    ".ihgff.....",
-    ".gfNOON....",
-    "..KLMMNOON.",
-    "....KLLMNsr",
-    ".......KLqrq",
+  U(5, 27, [
+    ".......jhgf",      // 27 the shoulder, under the mantle
+    "......fggf&",      // 28 the sleeve in the mantle's shadow, a dark line between it and the chest
+    ".....jiihg&",      // 29
+    "....jihgf&k",      // 30
+    "...jihgfkkl",      // 31 dark cloak in the crook of the elbow
+    "..ihgNOOkl.",      // 32 the elbow sticks out past the cloak; the bracer begins
+    "..gfKMNNOO.",      // 33 the leather bracer, lit along its top
+    ".....KLMMrsr",     // 34 the hand on her hip
+    ".......KLqrrq",    // 35
+    ".........pqq.",    // 36
   ]);
 
   // ---- the ponytail (O1's), its lower half swaying ----

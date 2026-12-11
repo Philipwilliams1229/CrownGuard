@@ -1,14 +1,20 @@
+// Hero style round 3 (art/briefs/hero-style.md, "# Round 3"): Sir Aldric, version 1 "fixed": round 2's O1 (the owner's
+// pick, concept/hero-r2-aldric-o1.js) with its weak spots fixed and nothing else changed: a real gauntlet with knuckles
+// and a visible far forearm (upper arm, couter, vambrace, flared cuff); the upper chest's dark bracket softened (coif
+// shadow and a gold-trimmed neckline in place of near-black lines); a level, earnest mouth; the breath moves the whole
+// upper body (sword and shield with it); the legs longer (the surcoat hem a row higher, one more row of greave).
+// Round 2's header follows.
 // Hero style round 2 (art/briefs/hero-style.md, "# Round 2"): Sir Aldric the Steadfast, attempt O1, "the detailed RPG style".
 // The new references' way of drawing (about three heads tall, a three-quarter turn with weight in the stance, a tinted
 // near-black line round every part, 4-5 tones a material in clusters that follow the form, detail everywhere) on OUR
 // Aldric: steel plate lit from the upper left on today's ramp (#98a2b6 body, a lit top, a shaded right, a white shine),
 // gold trim, a red surcoat, cape and plume, an open-faced helm with a gold brow band, a kite shield, a longsword.
 // He stands turned a little to screen-left (toward the sun): the far (sword) shoulder narrower, the near (shield) side
-// nearer; the far foot steps forward. BASE is one hand-finished grid (62 rows of 56; written by a scratch painter that lays shaded parts and outlines them, then hand-finished: face, hilt, trims); the idle frames are made from it.
-import { put, nudge } from "./hero-r1-kit.js";
+// nearer; the far foot steps forward. BASE is one hand-finished grid (63 rows of 56 in round 3; written by a scratch painter that lays shaded parts and outlines them, then hand-finished: face, hilt, trims); the idle frames are made from it.
+import { put, shift, nudge } from "./hero-r1-kit.js";
 
-export const NAME = "Sir Aldric, attempt O1";
-export const NOTE = "Aldric in the detailed RPG style: turned three-quarters toward the sun, the far foot forward, the longsword raised beside him and the red kite shield on the near arm; steel, gold and red each on a 4-5 step ramp lit from the upper left like today's figure, with a tinted near-black line round every part.";
+export const NAME = "Sir Aldric, round 3 version 1 (fixed)";
+export const NOTE = "Detailed 1 with its weak spots fixed (gauntlet and forearm, the chest lines, an earnest mouth, a whole-body breath, longer legs). Aldric in the detailed RPG style: turned three-quarters toward the sun, the far foot forward, the longsword raised beside him and the red kite shield on the near arm; steel, gold and red each on a 4-5 step ramp lit from the upper left like today's figure, with a tinted near-black line round every part.";
 
 export const LEGEND = {
   // steel plate (and the blade): deep, shade, body (today's #98a2b6 family), lit, shine; line
@@ -93,18 +99,19 @@ const BASE = [
   "..............aaaaaaaaaaa...............................",  // 62
 ];
 
-// ---- the idle loop: a breath (the head and plume dip a pixel), the plume's tail and the cape's hem sway, a blink ----
-const dip = (g) => nudge(g, 17, 0, 55, 22, 0, 1);
-// the plume's tail lifts a pixel to the right (box given in BASE rows; dy follows a dip)
+// ---- the idle loop: a breath (everything above the hem, sword and shield with it, down a pixel), the plume's tail
+// and the cape's hem sway, a blink ----
+const breath = (g) => shift(g, 0, 43, 0, 1);
+// the plume's tail lifts a pixel to the right (box given in BASE rows; dy follows a breath)
 const plume = (g, dy = 0) => nudge(g, 34, 6 + dy, 41, 11 + dy, 1, 0);
 // the cape's back edge swings a pixel out; the column it leaves is refilled from BASE so no hole opens
 const hem = (g) => {
-  const moved = nudge(g, 42, 40, 48, 57, 1, 0);
-  return put(moved, 42, 40, BASE.slice(40, 58).map((r) => r[42]));
+  const moved = nudge(g, 42, 44, 48, 58, 1, 0);
+  return put(moved, 42, 44, BASE.slice(44, 59).map((r) => r[42]));
 };
 // the blink: both lids down (far eye 2 px, near eye 3 px)
 const blink = (g) => put(g, 22, 16, ["SS..SSS", "UU..UUU"]);
 
 export const CLIPS = {
-  idle: { ms: 1800, frames: [BASE, dip(BASE), plume(dip(BASE), 1), hem(plume(BASE)), hem(BASE), blink(BASE)] },
+  idle: { ms: 1800, frames: [BASE, breath(BASE), plume(breath(BASE), 1), hem(plume(BASE)), hem(BASE), blink(BASE)] },
 };
