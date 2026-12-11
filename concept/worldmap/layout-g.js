@@ -54,10 +54,10 @@ const COAST = [
   // Frostwake Bay: south shore in to the head, north shore out
   [95, 655], [220, 615], [320, 598], [410, 603], [490, 623], W_HEAD, [490, 607], [410, 581], [320, 562], [220, 535], [95, 495],
   // the Rime: the west coast, Whalebone Fjord, the north coast and its fjords, the slanting north-east
-  [80, 440], [120, 385], [180, 345], [240, 318], [320, 372], [392, 412], [335, 350], [275, 290],
-  [300, 240], [370, 200], [450, 180], [530, 165], [600, 175], [622, 250], [632, 332], [650, 250], [662, 178],   // Wolfsound
-  [720, 165], [775, 175], [790, 260], [803, 336], [870, 338], [882, 260], [896, 182],                            // the Seal Fjord
-  [960, 190], [1040, 215], [1120, 250], [1200, 300], [1270, 360], [1340, 425], [1405, 495],
+  [80, 440], [120, 385], [180, 345], [240, 318], [320, 372], [392, 412], [335, 350], [275, 295],
+  [300, 267], [370, 245], [450, 234], [530, 226], [600, 231], [622, 273], [632, 332], [650, 273], [662, 233],   // Wolfsound
+  [720, 226], [775, 231], [790, 278], [803, 336], [870, 338], [882, 278], [896, 235],                            // the Seal Fjord
+  [960, 240], [1040, 253], [1120, 273], [1200, 300], [1270, 360], [1340, 425], [1405, 495],
   // Mourning Bay: north shore in (with Kraken Firth, a side arm), south shore out
   [1280, 535], [1180, 562], [1130, 562], [1114, 522], [1096, 566], [1010, 607], E_HEAD, [1010, 623], [1090, 603],
   [1180, 598], [1280, 615], [1405, 655],
@@ -107,11 +107,11 @@ export default {
 
   rivers: [
     // the Crownlands
-    { name: "Ford Water", w: 4, pts: [[680, 578], [675, 625], [700, 690], [730, 750], [748, 798]] },
-    { name: "Iron Beck", w: 4, pts: [[845, 580], [835, 622], [815, 690], [785, 750], [762, 790], [752, 798]] },
-    { name: "Coldwater", w: 4, pts: [[570, 800], [598, 825], [650, 838], [705, 832], [728, 822]] },
-    { name: "The Citadel's loop", w: 5, even: true, pts: loop(750, 820, 22) },
-    { name: "The Kingsflow", w: 7, even: true, pts: [[750, 842], [752, 900], [750, 950], [750, 990]] },
+    { name: "Ford Water", w: 4, pts: [[680, 578], [675, 625], [700, 690], [730, 750], [744, 791]] },
+    { name: "Iron Beck", w: 4, pts: [[845, 580], [835, 622], [815, 690], [785, 750], [766, 782], [758, 792]] },
+    { name: "Coldwater", w: 4, pts: [[570, 800], [598, 825], [650, 838], [700, 832], [721, 824]] },
+    { name: "The Citadel's loop", w: 5, even: true, pts: loop(750, 820, 30) },
+    { name: "The Kingsflow", w: 7, even: true, pts: [[750, 850], [752, 900], [750, 950], [750, 990]] },
     { name: "The Wend", w: 6, pts: WEND },
     // the Greenwood
     { name: "Thornbrook", w: 4, pts: [[580, 930], [545, 1000], [525, 1085], [560, 1170], [600, 1260], [625, 1345]] },
@@ -123,8 +123,8 @@ export default {
     { name: "Drownwater", w: 5, pts: [[1235, 935], [1285, 1040], [1262, 1115], [1195, 1140], [1135, 1100], [1095, 1160], [1088, 1288]] },
     // the Rimewater
     { name: "The Isa", w: 4, pts: [[590, 500], [490, 492], [385, 515], [360, 550], [355, 570]] },
-    { name: "Glacier Water", w: 4, pts: [[720, 455], [715, 375], [712, 280], [718, 168]] },
-    { name: "The Drake", w: 4, pts: [[1070, 395], [1030, 442], [1050, 520], [1058, 582]] },
+    { name: "Glacier Water", w: 4, pts: [[720, 455], [715, 375], [712, 290], [716, 238]] },
+    { name: "The Drake", w: 4, pts: [[1085, 490], [1052, 464], [1030, 442], [1024, 400], [1034, 335], [1046, 268]] },
   ],
 
   lakes: [
@@ -162,7 +162,7 @@ export default {
   ],
 
   places: [
-    { name: "The Capital", x: 772, y: 806, kind: "capital" },
+    { name: "The Capital", x: 763, y: 807, kind: "capital" },
     // passes, gaps, crossings
     { name: "Frostgate Pass", x: 750, y: 556, kind: "pass" },
     { name: "The Valegate", x: 628, y: 938, kind: "pass" },
@@ -181,7 +181,7 @@ export default {
     { name: "Baywatch", x: 250, y: 632, kind: "ruin" },
     // the Rimewater
     { name: "Hrafnsted", x: 300, y: 420, kind: "hall" },
-    { name: "Ulfheim", x: 560, y: 262, kind: "town" },
+    { name: "Ulfheim", x: 545, y: 300, kind: "town" },
     { name: "Jarlshall", x: 990, y: 562, kind: "hall" },
     { name: "Stormhaven", x: 1210, y: 330, kind: "port" },
     // the Hollowfen
@@ -252,7 +252,7 @@ export default {
     wardenmoor: [690, 935],    // the moor on the scarp's back
     blackcliff: [726, 975],    // the scarp meets the Gulf
     undercliff: [780, 900],
-    ir5: [750, 820],           // the Citadel Gate, inside the river's loop
+    ir5: [744, 829],           // the Citadel Gate, inside the river's loop
     // ---- Hollowfen: from the Sallows round the Drowned Heart to the Wend ----
     hl1: [950, 705],           // the Grave Road, on the young Wend
     saltgrave: [1015, 645],    // Saltgrave Strand, on Mourning Firth
