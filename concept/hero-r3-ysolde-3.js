@@ -1,15 +1,16 @@
-// Hero style round 2 (art/briefs/hero-style.md, "O1, O2 and O3"): Ysolde the Stormcaller, attempt O1, the detailed
-// RPG style. About three heads tall, turned three-quarters to our right with her weight on the near foot, the staff
-// planted and held out to her side, her free hand at her hip. Lit the way today's figure is: one sun from the upper
-// left, each material a ramp of five tones (a few highlight pixels, a lit left / top edge, the body tone, the shaded
-// right, a deep shade) laid in clusters along folds and strands, and a one-pixel line that is a dark tint of what it
-// bounds, inside and out.
-// The drawing exists once, as three grids: BODY (her), STAFF (the staff alone, planted, so a breath never moves it)
-// and HAND (the staff hand, laid over the staff). The grids were laid out with a scratch painter (shapes lit from the
-// upper left, then outlined) and finished pixel by pixel; the file is the grids.
+// Hero style round 3 (art/briefs/hero-style.md, "# Round 3"): Ysolde the Stormcaller, version 3, "a second eye".
+// Detailed 1 (concept/hero-r2-ysolde-o1.js) with its weak spots mended: the same figure, palette, ramps, tinted line
+// and upper-left light. What changed: she wears Detailed 2's HAIR (a parting, the fringe swept both ways off the
+// brow, straight falls framing the face, the mass down her back and out past the near elbow, one lock in front of
+// the far shoulder) drawn in O1's hair ramp; the collar is open (neck skin, a silver V neckline and the indigo robe
+// under her chin, the grey mantle only as two shoulder capes with silver hems, the storm stone a pendant); the far
+// shoulder is narrow and half hidden behind the lock, the far sleeve darker; the hand on her hip has knuckles and
+// fingers past a silver cuff; the blink is a clean lash line on both eyes; the staff is 3 px shorter (61 tall).
+// The drawing exists once, as four grids: BACK (the hair behind her), FRONT (her), STAFF (the staff alone, planted,
+// so a breath never moves it) and HAND (the staff hand, laid over the staff).
 import { put, shift, nudge, swap } from "./hero-r1-kit.js";
-export const NAME = "Ysolde the Stormcaller, attempt O1";
-export const NOTE = "Ysolde turned three-quarters with her weight on one foot, the long white hair falling in strands past her waist, the grey mantle clasped with a storm stone, silver hems and a belt charm on the indigo robe, and the staff planted at her side with the crystal held high in its silver claw; lit from the upper left in five-tone ramps like today's figure.";
+export const NAME = "Ysolde the Stormcaller, round 3, version 3";
+export const NOTE = "Detailed 1's Ysolde with Detailed 2's hair (parted, the fringe swept both ways, a long fall down her back and a lock over the far shoulder), an open collar showing her neck and the indigo robe with the grey mantle kept to the shoulders, a storm-stone pendant, a narrower far shoulder, a hand with fingers on her hip, a clean blink and a shorter staff.";
 export const LEGEND = {
   // hair: highlight, light, base, shade, deep, line
   A: "#ffffff", B: "#eff2fb", C: "#d8ddee", D: "#b2b8d3", E: "#8a90b0", F: "#4b4e72",
@@ -32,56 +33,122 @@ export const LEGEND = {
   // face: eye white, iris (storm blue), pupil, lips, blush, lash line
   2: "#f6f4fb", 3: "#5f86c8", 4: "#1d1b36", 5: "#c4747a", 6: "#ec9e96", 7: "#2e2240",
 };
-const BODY = [
+const BACK = [
   "......................................................",
   "......................................................",
   "......................................................",
   "......................................................",
   "......................................................",
-  ".....................FFFFFFFFF........................",
-  "...................FFBCCEBBBBDFF......................",
-  "..................FBAAAAECAAAAAEF.....................",
-  "..................FAAAAECCCCDDDDEF....................",
-  ".................FBBCCCECCDDDBDDEF....................",
-  ".................FBBBDCCCCCDDDBDDEF...................",
-  ".................FBBDCCCCDCCDDDBEEF...................",
-  "................FCBDBCCCCCDCCDDDBDF...................",
-  "..............FFBBBCCCDDELLLLBDCBEF...................",
-  "..............FFBBBDEJJJJJJJJJJJBEF...................",
-  ".............FBFBBACDCLEEEIIJEELBDF...................",
-  ".............FBFBBBCDEL7777IJ777BDF...................",
-  ".............FFBBCBDDEL2242IJ34JBDF...................",
-  "............FBFBBDBDDELI33IIJ33LBDEF..................",
-  "............FBFBBDBDELIIIIIIJJKLBDEF..................",
-  "............FBFBBDADEL66IIIIKKK6BDEF..................",
-  "............FBFBBDBDELHIIIIJJKFFBDEFF.................",
-  "............FBFBBDBDEFHHIJ55KFDFBDEFF.................",
-  "............FBFBBDBEXXLHIIJKFDFXBDEFF.................",
-  "............FFXBBDBETTHLLZbbZFUXBDEFE.................",
-  "...........FFXXBBDAEXTXRRdwydRXBCDEXE.................",
-  "...........RNOXFFDBEXUUUROz0RUXBCDEXX.................",
-  "..........RNOOOOOBDEXSWWRN11RVXBCDEXX.F...............",
-  ".........RNNOOPPQOFETVVWUNPRTTTBDDVVWDF...............",
-  "........RNNOOOPPQQFXTVVWWRNRTTTBDDXWRRD...............",
-  "........RNFOPOPPQQFVUTVVWURTTUXBDEXWRQRF..............",
-  ".......RNNFDPOPPQQFXUUUUUUUVVVWXBRPRPPQR..............",
-  ".......RNNOOPOPPQQFRRRTTUUUVVWRRRNNPOPQR..............",
-  ".......RNFOOPOPPQQFROORRRRTUWRQQRNNOPPPQR.............",
-  ".......RNNOOPOPRRRRNOOOOOORRRPQQORNNOOPPQR............",
-  "......RNNNOOPRHHHIIRRRRRRRRRRRRRRRNNOOPPQR............",
-  "......RNNOOOPRHHIJKjgggggggghhhiiFNNOOPPR.............",
-  "......RNNOOOPRHHIIJIjfgggZZbhfhiiFFNaOPRa.............",
-  "......RZNOOPPRHHIJJjgggggZjchhhiiFEDNaaa..............",
-  ".......RZZZZZRHIJKRRRRRRRRRRRRRRRFEDEF................",
-  "........RRRFFEFFRRNNOOOOOOPZQPbQQFDEEF................",
-  "...........FBEBFNNNPNOOOOOPZQPaQQFDEEF................",
-  "...........FBDBFNNNPNOOOOOPZQPbQQFDEEF................",
-  "...........FBDBFNNNPNOOOOOPZQPaQOFDEEF................",
-  "...........FBDDNNNNPNOOOOOOZQPbQOQDDEF................",
-  "...........FBDDNNNNPNOOOOOOZQPaQOQDDEF................",
-  "...........FBBFNNNNPNOOPOOOZQ1x1OQFEED................",
-  "............FBFNNNNPNOOPOOOZQPzQOQFCFF................",
-  "............FFZNNNNPNOOPOOOZQP1QOQbF.F................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "...........FBC........................................",
+  "..........FBBC........................................",
+  ".........FBABC........................................",
+  "........FBABC.........................................",
+  "........FBABC.........................................",
+  ".......FBAABC.........................................",
+  ".......FBABC..........................................",
+  "......FBABC...........................................",
+  ".....FBABCC...........................................",
+  ".....FBABDC...........................................",
+  ".....FBABDC...........................................",
+  ".....FBBADC...........................................",
+  ".....FBBADCCCCC.......................................",
+  ".....FBBADCBBCD.......................................",
+  ".....FBBADCBBCD.......................................",
+  ".....FBBADCBACD.......................................",
+  ".....FBABDEBBCD.......................................",
+  "......FBADFBCD........................................",
+  "......FBDFFBCD........................................",
+  ".......FDFFBCD........................................",
+  "........F.FBDF........................................",
+  "...........FDF........................................",
+  "............F.........................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+];
+const FRONT = [
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................................................",
+  "......................FFFFFFFF........................",
+  "...................FFFBBAAABCFFF......................",
+  ".................FFBBAAAAAABBECDFF....................",
+  "................FBBAAAAAABBBCEBCDDF...................",
+  "...............FBBAAAABBBBBCCEBBCDEF..................",
+  "..............FBBAABBBBBBCCCDEBBCDDEF.................",
+  "..............FBAABBBBBBCCCDDEBBCCDEF.................",
+  ".............FBBAABBBBCCCDDDELEBCCDEF.................",
+  ".............FBAABBBBBCCDELJJJJLCDDEF.................",
+  ".............FBAABBCDELJJJJIIIIJBCDEF.................",
+  ".............FBAABBCDELEEEIIJEELBCDEF.................",
+  ".............FBAABBCDEL7777IJ777BCDEF.................",
+  ".............FBAABBCDEL2242IJ34JBCDEF.................",
+  ".............FBBAABCDELI33IIJ33LBCDEF.................",
+  ".............FBBAABCELIIIIIIJJKLBCDEF.................",
+  ".............FBBAABCEL66IIIIKKK6BCDEF.................",
+  ".............FBAABBCELHIIIIJJKFCBCDEF.................",
+  ".............FBAABBCEFHHIJ55KFDCBCDEF.................",
+  ".............FBAABBCDELHIIJKFDDCBCDEF.................",
+  ".............FBAABBCDEELKKJJKLDCBCDEF.................",
+  ".............FBAABBCDEELJIIJKLDCBCDEF.................",
+  ".............FBABBCDDEFZJIIJbFDCBCDEF.................",
+  ".............XXXXXXXXXXNZIJaPFDCBCDFXXX...............",
+  "............XSSSSTTTUUXNNZbPPFCBBCDFTUUX..............",
+  "............XSSTTTUUUVXNdwydQFCBCDEFTUVX..............",
+  "............XSTTTUTUVVXNOz0PQPFBCDFTUUVX..............",
+  "............XTTTUUVUVWXNO11PQPFCDFTTUVVX..............",
+  "............dZZZaaabbcdNOOOZQPQFFdZaabcd..............",
+  "...........RNOOPPQQRPPQOOOOZQPPQQRPPQQQQ..............",
+  "..........RNNOOOPPQRNOOOOOOZQPPQQROPPQQQ..............",
+  ".........RNNOPZGHHHILRRRRRRRRRRRRROOPPQQR.............",
+  ".........RNNOPZHHHIJLggggZYbhhhiijOOPPQQR.............",
+  ".........RNOOPaHKIKJLfgggZZbhfhiijROPPQQR.............",
+  ".........ROOPQbHKIKJLggggZjchhhiijdZaabcd.............",
+  ".........RZZZabIKJKKLRRRRRRRRRRRRRddddddd.............",
+  ".........RRRRRRLLLLLOOOOOOPZQPbQQR....................",
+  "...............RNNNPNOOOOOPZQPaQQR....................",
+  "...............RNNNPNOOOOOPZQPbQQR....................",
+  "...............RNNNPNOOOOOPZQPaQOR....................",
+  "..............RNNNNPNOOOOOOZQPbQOQR...................",
+  "..............RNNNNPNOOOOOOZQPaQOQR...................",
+  "..............RNNNNPNOOPOOOZQ1x1OQR...................",
+  "..............RNNNNPNOOPOOOZQPzQOQR...................",
+  "..............RNNNNPNOOPOOOZQP1QOQR...................",
   "..............RNNNPNOOOPOOOPZQPQOQR...................",
   "..............RNNNPNOOOPOOOPZQPQQOQ...................",
   "..............RNNNPNOOOPOOOPZQPQQOQ...................",
@@ -99,6 +166,9 @@ const BODY = [
   "............ppppppppppp...............................",
 ];
 const STAFF = [
+  "......................................................",
+  "......................................................",
+  "......................................................",
   "...........................................111........",
   "..........................................1xyz1.......",
   ".........................................1xyyz1.......",
@@ -114,9 +184,6 @@ const STAFF = [
   ".........................................dYaabbd......",
   "..........................................dZabd.......",
   "..........................................ddddd.......",
-  "..........................................vrtv........",
-  "..........................................vrtv........",
-  "..........................................vrtv........",
   "..........................................vruv........",
   "..........................................vrtv........",
   "..........................................vrtv........",
@@ -232,18 +299,18 @@ const HAND = [
 ];
 // ---- frames ----
 const WAIST = 39;                                            // rows 0..39 are everything above the waist
-const stand = (body, hand, staff = STAFF) => put(put(body, 0, 0, staff), 0, 0, hand);
+const stand = (back, front, hand, staff = STAFF) => put(put(put(back, 0, 0, staff), 0, 0, front), 0, 0, hand);
 const down = (g) => shift(g, 0, WAIST, 0, 1);                // a breath: everything above the waist 1 px down
-const blink = (g) => put(g, 22, 16, ["JJJJ..JJJ", "777I..77J", "IIII..IJ."]);
-const sway = (g) => put(put(g, 12, 48, ["D", "F"]), 38, 48, ["D", "F"]);   // the tips stir: each fall swings out a pixel
-const glow1 = swap(swap(STAFF, "y", "x"), "z", "y");      // the crystal brightens...
-const glow2 = put(swap(glow1, "x", "w"), 37, 0, ["x...........", "...........x", "............", "..w........."]);   // ...flares, sparks off it
-const BASE = stand(BODY, HAND);
+const downBack = (g) => shift(g, 0, 49, 0, 1);               // ...and the hair behind her with it
+const blink = (g) => put(g, 23, 16, ["IIII..IJJ", "IIII..IJJ", "7777..77."]);   // both lids down: a lash line each
+const sway = (g) => nudge(g, 5, 43, 13, 49, -1, 0);          // the ends of her hair drift a pixel
+const glow1 = swap(swap(STAFF, "y", "x"), "z", "y");         // the crystal brightens...
+const glow2 = put(swap(glow1, "x", "w"), 38, 4, ["x...........", "............", "...........x", "............", ".w.........."]);   // ...flares, sparks off it
 export const CLIPS = { idle: { ms: 1800, frames: [
-  BASE,
-  stand(BODY, HAND, glow1),
-  stand(down(BODY), down(HAND), glow2),
-  stand(down(sway(BODY)), down(HAND), glow1),
-  stand(sway(BODY), HAND),
-  stand(blink(BODY), HAND),
+  stand(BACK, FRONT, HAND),
+  stand(BACK, FRONT, HAND, glow1),
+  stand(downBack(BACK), down(FRONT), down(HAND), glow2),
+  stand(downBack(sway(BACK)), down(FRONT), down(HAND), glow1),
+  stand(sway(BACK), FRONT, HAND),
+  stand(BACK, blink(FRONT), HAND),
 ] } };

@@ -13,7 +13,7 @@
 // nearer; the far foot steps forward. BASE is one hand-finished grid (62 rows of 56; written by a scratch painter that lays shaded parts and outlines them, then hand-finished: face, hilt, trims); the idle frames are made from it.
 import { put, nudge, shift } from "./hero-r1-kit.js";
 
-export const NAME = "Sir Aldric, attempt O1";
+export const NAME = "Sir Aldric, round 3, version 3";
 export const NOTE = "Detailed 1's Aldric with a second eye on its weak spots: the sword carried further out on a whole arm with a knuckled gauntlet, a clean chest with a gold V collar, a level mouth, longer shins, and a breath that moves the whole upper body.";
 
 export const LEGEND = {
