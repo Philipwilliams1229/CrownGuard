@@ -420,6 +420,17 @@ Ysolde wears O2's hair in all three. Resuming the O1 artists with SendMessage fa
 "Crownguard Hero Style Concepts, Round 3". Weak spots labelled on the page, not sent to Fable first (common: turns read from shading
 more than outline; Ysolde's hair is one big white mass and her grey shoulder cape reads like armour). Awaiting the pick.
 
+**Round 4** (same day; the owner picked **1 Fixed** for all five: "Fixed is about right ... pay special attention to the way weapons are
+held, hand position, etc. And then lets do 3 versions of each face. Keep the general features, but focus on readability and
+expressiveness"). The brief's "# Round 4" section. Step 1, the hands pass: each Fixed artist resumed, `concept/hero-r4-<hero>-base.js`
+(only hands, wrists, forearms, grips; Wren's bow arm sent back once: the fist floated with no arm leading to it). Step 2: fifteen files
+`concept/hero-r4-<hero>-<1|2|3>.js`, each a copy of the base with ONLY the face changed (checked by pixel diff): **1 clearest**
+(Opus), **2 in character** (Opus; one expression beat in the idle besides the blink), **3 boldest** (Fable). Render tags
+`<hero>_r4base`, `<hero>_r4v<n>`; page `node scripts/hero-style-page.mjs round=4 out=... notes=...` (Fixed, hands pass, faces 1-3, a
+head close-up in each card cut where the faces differ). Private Artifact "Crownguard Hero Style Concepts, Round 4" (slug
+160f47dd-c91f-43d4-9910-e61f4c0b8685). Weak spots labelled on the page, not sent to Fable first (common: brow and lash merge at
+board size, smirks and glances fade at 1x, Hale's mouth can read as open). Awaiting the pick.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
