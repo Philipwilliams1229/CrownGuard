@@ -1,12 +1,12 @@
-// Hero style round 4, the hands pass: Brother Osric, a copy of round 3's version 1 ("fixed") with only the hands, forearms,
+// Hero style round 4, face 2 ("in character"): Brother Osric, a copy of the round 4 base (hands) with only the face redrawn.
 // sleeves and grips redrawn: the mace held at its balance below the head, a long forearm in a wide bell sleeve, a real fist on the hip.
 // A sturdy, broad-shouldered battle friar of ordinary build (not fat: the habit falls near straight from the shoulders
 // to the rope belt, the face a normal width, no jowls) in a three-quarter turn to our right: the flanged gold mace raised in his near fist, his far fist
 // on his hip, the near foot forward. Lit like today's figure: one sun from the upper left, each material a soft ramp
 // (lit top and left, body tone, shaded right and underside) closed by a one-pixel line that is a dark tint of it.
 import { put, shift, nudge, swap } from "./hero-r1-kit.js";
-export const NAME = "Brother Osric, round 4 base (hands)";
-export const NOTE = "Round 4 hands pass on round 3 Fixed: the mace gripped mid-haft below its head (haft through the fist, finger bands, thumb across), the forearm in a wide friar's sleeve, the far fist on the hip with knuckles and a bent wrist. Round 3: O1 slimmed to a sturdy friar of ordinary build (34 px wide without the mace): the habit falls straight from a shaped cowl and shoulder cape to the rope belt and turns with him (lit near side, a front line right of centre, a darker far side), a clean hem; three heads tall, turned three-quarters with the gold mace raised and a fist on his hip, a smiling old face under a bald dome and a grey ring of hair, the habit's cowl, cuffs, rope belt, pouch, patch and sandals all modelled in today's warm brown ramp.";
+export const NAME = "Brother Osric, round 4 face 2 (in character)";
+export const NOTE = "Face 2, in character: the warm, jolly old friar pushed further. Kindly brows raised high and sloping down at their outer ends, eyes narrowed by apple cheeks (a lit cheek top and a ruddy round under each eye, a laugh crease at the far eye's corner), a round nose with a lit tip, a broad smile turned up at both corners over a shaded lower lip. The idle's beat: a chuckle over two frames as he breathes out, eyes squeezed to happy arcs, cheeks lifted, the mouth opened on a row of teeth.";
 export const LEGEND = {
   // the habit (today's #86502f wool): highlight, lit, base, shade, deep, outline
   A: "#b8774a", B: "#9c6038", C: "#86502f", D: "#6a3b22", F: "#4f2a18", N: "#2c140c",
@@ -39,15 +39,15 @@ const BASE = [
   "..UY*UYyyUyuU..........OabbbbbbbcccceO...........",
   "..UYyUYyyUyuU..........ObbbbbbbccccceeO..........",
   "..UYyUYyuUuuU.........QgbbbbbbbcccccceO..........",
-  "...UuUyyuUuU..........QgGbbbbbcccccccqO..........",
-  "....UUyuuUU...........QGqbbbGGqcccGqcqO..........",
+  "...UuUyyuUuU..........QgGbbbbGGcccGccqO..........",
+  "....UUyuuUU...........QGqbbbqbbccccGcqO..........",
   ".....UUUUU............QgqbfbEEEcccEEcfO..........",
-  ".....ZijjkZ...........QGqbebWzEcceWzcfO..........",
-  ".....ZjkkkZ...........QqGbcbccccefcccfO..........",
-  "......ZwvZ............QqGgbrrccceccrcfO..........",
-  "......ZwvZ............QqggbbcnccccccefO..........",
-  "......ZwvZ..........NNNQObbcccnnnncefO...........",
-  ".......ZwvZ........NABCDObbcceeecccfO............",
+  ".....ZijjkZ...........QGqbebWzEcceWzefO..........",
+  ".....ZjkkkZ...........QqGbcbaccbefcccfO..........",
+  "......ZwvZ............QqGgbrrccbecrrcfO..........",
+  "......ZwvZ............QqggbcncccccncefO..........",
+  "......ZwvZ..........NNNQObbccnnnnncefO...........",
+  ".......ZwvZ........NABCDObbccceeeccfO............",
   ".......ZwvZ.......NABBCDFOabcccceefO.............",
   ".......ZwvZ.......NABBCDFFOOcceefOO..............",
   ".......ZwvZ.......NBCCDFF4ecceeff4NNNNN..........",
@@ -95,8 +95,20 @@ const BASE = [
 // the breath: everything above the belt down a pixel (the rope belt never moves, so it is never covered); the
 // mace's lower haft and pommel go down with the fist
 const down = (f) => shift(nudge(f, 0, 34, 12, 40, 0, 1), 0, 33, 0, 1);
-// a blink: the smiling eyes close to a line (the far eye a pixel narrower)
+// a blink: the eyes close to a line under the lids (the far eye a pixel narrower)
 const blink = (f, dy = 0) => put(f, 28, 11 + dy, ["ccc...cc", "EEE...EE"]);
+// the chuckle (the idle's expression beat): the eyes squeeze to happy arcs, the cheeks lift a pixel, the mouth opens
+// on a row of teeth (rows 11-17, columns 27-36, the same face as BASE elsewhere)
+const CHUCKLE = [
+  "bcEcccccEc",
+  "bEcEcceEce",
+  "brrcbefcrc",
+  "rrccbecrrc",
+  "cncccccnce",
+  "ccnWWWnce",
+  "cccnnnccf",
+];
+const chuckle = (f, dy = 0) => put(f, 27, 11 + dy, CHUCKLE);
 // the sun runs along the mace's flange
 const glint = (f) => put(f, 6, 4, ["Y*"]);
 // the rope's two hanging ends swing a pixel to the right below the knot (the habit behind them made good)
@@ -114,5 +126,5 @@ const SWAY = [
 ];
 const sway = (f) => put(f, 28, 41, SWAY);
 export const CLIPS = {
-  idle: { ms: 1800, frames: [BASE, glint(BASE), down(BASE), sway(down(BASE)), blink(sway(down(BASE)), 1), sway(BASE)] },
+  idle: { ms: 1800, frames: [BASE, chuckle(glint(BASE)), chuckle(down(BASE), 1), sway(down(BASE)), blink(sway(down(BASE)), 1), sway(BASE)] },
 };

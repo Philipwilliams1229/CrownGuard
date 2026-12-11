@@ -8,8 +8,8 @@
 // belt, near arm, ponytail, mantle, head, feather, cap, bow, far arm); `ink` then lays the outline round every frame.
 import { put, shift, nudge } from "./hero-r1-kit.js";
 
-export const NAME = "Wren, attempt O1";
-export const NOTE = "The detailed RPG way on our Wren: turned three-quarters with a hand on her hip and the longbow planted at her side, keen eyes and a wry half-smile under the peaked cap's upturned brim, today's five-tone ramps and tinted outline on every material.";
+export const NAME = "Wren, round 4, face 2: in character";
+export const NOTE = "Round 4 face 2, \"in character\": the hands-pass Wren with her temper pushed, a low keen near brow, the far brow cocked up over a wider far eye, a longer lopsided smirk with a dimple; in the idle she slides a sidelong glance back at us and the smirk widens, then a blink.";
 
 export const LEGEND = {
   // cap and mantle, ranger green (today's RANGER ramp): deep, shade, body, light, highlight
@@ -320,13 +320,48 @@ const farArm = (g, dy) => put(put(g, 29, 25 + dy, [
   ".......pqqp.",
 ]);
 
-const BASE = ink(farArm(bow(G), 0));
+// ---- round 4, face 2 ("in character"): only the face's pixels (x20..27, rows 14..20) are redrawn; every pixel that
+// was filled stays filled and every empty one empty, so the head's outline is unchanged. FACE(g, look):
+// "rest" keen eyes on the road ahead, "glance" a sidelong look back at us with the smirk widening, "blink" ----
+const FACES = {
+  rest: [
+    "rsvvurwv",   // the fringe is her near brow, low and level; the far brow cocked up a row, a lighter auburn than the lock above it
+    "sr@@@rs@",   // the near lid heavy, the far eye left open under its brow (only its outer lash, the brow bone lit)
+    "ss=9@r9@",   // irises to the far side: she watches the road
+    "rs^srqrr",   // the nose's near side one shade step
+    "qr^rrr~q",   // the smirk's far corner up, a dimple beside it
+    "qrrq~~rq",   // the smirk runs long and low on the near side, tucked at its corner
+    "pqrrsrq.",   // the lower lip's light
+  ],
+  glance: [
+    "rsvvurwv",
+    "sr@@@rs@",
+    "ss9@=r@9",   // the eyes slide back toward us
+    "rs^srqrr",
+    "qr^rr~~q",   // the smirk widens and lifts
+    "qrr~~~rq",
+    "pqrrsrq.",
+  ],
+  blink: [
+    "rsvvurwv",
+    "srqqqrsq",
+    "ssq@@r@@",   // the lids down, a smiling closed line
+    "rs^srqrr",
+    "qr^rrr~q",
+    "qrrq~~rq",
+    "pqrrsrq.",
+  ],
+};
+const FACE = (g, look) => put(g, 20, 14, FACES[look]);
+
+const BASE = ink(farArm(bow(FACE(G, "rest")), 0));
 
 // ---- the idle: a breath (everything above the hips down a pixel, the bow and its hand held still), the ponytail
 // and the cloak's hem swaying a pixel, one blink ----
-const EYES = (g) => g.map((r, y) => (y === 15 ? r.replace(/@/g, "q") : y === 16 ? r.slice(0, 22) + r.slice(22, 28).replace(/[=9@]/g, "@") + r.slice(28) : r));
 const breathe = (g) => shift(g, 0, 37, 0, 1);
 const sway = (g) => nudge(nudge(g, 9, 21, 11, 27, -1, 0), 5, 43, 12, 46, -1, 0);
 const still = (g) => ink(farArm(bow(g), 0)), breath = (g) => ink(farArm(bow(breathe(g)), 1));
-// the order: rest, the hair swings, the breath with it, the hair settles, rest, blink
-export const CLIPS = { idle: { ms: 1800, frames: [BASE, still(sway(G)), breath(sway(G)), breath(G), BASE, still(EYES(G))] } };
+// the order: rest, the hair swings, the breath with it, the hair settles as she glances back at us and the smirk
+// widens, the glance held, then a blink as her eyes go back to the road
+const R = FACE(G, "rest"), GL = FACE(G, "glance"), BL = FACE(G, "blink");
+export const CLIPS = { idle: { ms: 1800, frames: [BASE, still(sway(R)), breath(sway(R)), breath(GL), still(GL), still(BL)] } };

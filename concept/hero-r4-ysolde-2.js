@@ -12,8 +12,8 @@
 // and HAND (the staff hand, laid over the staff). The grids were laid out with a scratch painter (shapes lit from the
 // upper left, then outlined) and finished pixel by pixel; the file is the grids.
 import { put, shift, nudge, swap } from "./hero-r1-kit.js";
-export const NAME = "Ysolde the Stormcaller, round 4, base (hands)";
-export const NOTE = "Round 4 base (hands): the staff hand a closed fist round the pole (thumb on the wrist side, three fingers wrapped across the front with dark gaps, the pole showing above and below, a silver cuff at the wrist; it holds still while she breathes); the hip hand the back of a hand with knuckle lights and fingers draped over the belt, the thumb tucked back, wrist bent under the cuff. Round 3: Round 3, version 1 (fixed): O1's Ysolde with Detailed 2's hair (a rounded crown parted over the far eye, a lock falling in front of the far shoulder, the long fall down her back flaring out past the hip arm and splitting at the ends) redrawn in O1's ramp; the collar opened (neck and indigo robe under the chin, a silver collar band and the storm stone, the grey only on the shoulders), a shaped hand on the hip with a silver cuff, a clean blink, the staff 3 px shorter (61 tall)";
+export const NAME = "Ysolde the Stormcaller, round 4, face 2 (in character)";
+export const NOTE = "Round 4, face 2, in character: cool, proud, a little amused. Level dark brows (the far one a touch higher), heavy straight lash lines over storm-blue eyes, the lower lids drawn up a shade into a knowing squint, a one-pixel lift under the near eye, less blush, and a smirk: the mouth set to one side with its far corner ticked up. Her beat in the idle: the far brow arches and her eyes slide aside to us (frames 4-5), then the blink. Hair, head outline and everything below the chin are the base's, pixel for pixel.";
 export const LEGEND = {
   // hair: highlight, light, base, shade, deep, line
   A: "#ffffff", B: "#eff2fb", C: "#d8ddee", D: "#b2b8d3", E: "#8a90b0", F: "#4b4e72",
@@ -234,20 +234,39 @@ const HAND = [
   "......................................................",
   "......................................................",
 ];
+// ---- the face (round 4, face 2): rows 14-22, columns 22-31; outline pixels kept as the base has them ----
+const FACE = [
+  "LIIIIIJFFL",   // 15 the far brow sits low over its eye (cool, sceptical); the near brow is a row up, on the fringe's shade
+  "L7777IJ777",   // 16 lash lines, straight and heavy: a cool half-lidded look
+  "L2342IJ34J",   // 17 white, iris, pupil, white | far: iris, pupil
+  "LK33KIJ3KL",   // 18 the lower lids drawn up a shade: the knowing squint
+  "IHIIIIJJKL",   // 19 the near cheek lifted a pixel under the eye
+  "I6IIIIKKK6",   // 20 one pixel of blush, not two
+  "HIIIIJKKLE",   // 21 the smirk's far corner ticks up (a shade step, col 28)
+  "HHII55JLFE",   // 22 the mouth set to one side: no near corner, the far end lifts
+];
+const face = (g) => put(put(g, 23, 14, ["KFFF"]), 22, 15, FACE);   // the near brow: level, darkest at the nose
+const glance = (g) => put(put(g, 29, 14, ["FF"]), 22, 15, [ // the beat: the far brow arches into the fringe's shade, the eyes slide aside to us
+  ".......JJ.",
+  "..........",
+  ".3422..43.",
+  ".33IK..3K.",
+]);
 // ---- frames ----
 const WAIST = 39;                                            // rows 0..39 are everything above the waist
 const stand = (body, hand, staff = STAFF) => put(put(body, 0, 0, staff), 0, 0, hand);
 const down = (g) => shift(g, 0, WAIST, 0, 1);                // a breath: everything above the waist 1 px down
-const blink = (g) => put(g, 23, 16, ["JJJJ..JJL", "7777IJ77J", "KIII..IJ."]);   // lids shut: the near lash a curve with a tail, the far one two pixels, the face line kept
+const blink = (g) => put(g, 23, 16, ["JJJJ..JJ", "7777..77", "KIIK..IK"]);   // lids shut: heavy lids, the lashes a line, the squint kept under them
 const sway = (g) => nudge(g, 6, 46, 12, 48, -1, 0);         // the tips of the long fall behind her stir a pixel
 const glow1 = swap(swap(STAFF, "y", "x"), "z", "y");      // the crystal brightens...
 const glow2 = put(swap(glow1, "x", "w"), 37, 3, ["x...........", "...........x", "............", "..w........."]);   // ...flares, sparks off it
-const BASE = stand(BODY, HAND);
+const FB = face(BODY);
+const BASE = stand(FB, HAND);
 export const CLIPS = { idle: { ms: 1800, frames: [
   BASE,
-  stand(BODY, HAND, glow1),
-  stand(down(BODY), HAND, glow2),                             // the fist holds the staff still while the shoulders breathe
-  stand(down(sway(BODY)), HAND, glow1),
-  stand(sway(BODY), HAND),
-  stand(blink(BODY), HAND),
+  stand(FB, HAND, glow1),
+  stand(down(FB), HAND, glow2),                             // the fist holds the staff still while the shoulders breathe
+  stand(down(sway(glance(FB))), HAND, glow1),               // the beat: a raised brow and a sidelong look
+  stand(sway(glance(FB)), HAND),
+  stand(blink(FB), HAND),
 ] } };

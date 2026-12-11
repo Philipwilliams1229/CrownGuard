@@ -27,7 +27,7 @@ export const LEGEND = {
   // red horsehair crest and tassel: line, shade, base, lit, highlight
   R: "#4c0e1a", S: "#8a2630", T: "#c8383a", U: "#ea5c48", V: "#fa9070",
   // skin: line, shade (under the brim, the far side of the nose), base, lit;  e the eyes' dark, x their white
-  h: "#6a3a2c", i: "#b87c5c", j: "#e2b08a", k: "#f6d2ae", e: "#2a1c2c", x: "#f6f4ee", w: "#8e9cc4",   // w the glint in the near pupil (face 3)
+  h: "#6a3a2c", i: "#b87c5c", j: "#e2b08a", k: "#f6d2ae", e: "#2a1c2c", x: "#f6f4ee",
   // grey moustache and brows: line, shade, base, lit, highlight
   f: "#56545a", g: "#8a8884", m: "#b0aca4", y: "#d8d4cc", Y: "#fbfaf4",
   // gold (brow band, trims, buckles, hem): line, shade, base, shine
@@ -231,18 +231,18 @@ const HEAD = [           // at (17, 6): the crest swept BACK low over the sallet
   "..AEDDDDDDDDDDCCBBBARTSTSR",
   "..OHHGGGGGGGGGPPPPOBARSTSR",
   "..AEEDDDDDDDCCCCBBBBARSSR.",
-  "...AyYyiimyYygtBCCBA.RSR..",
-  "...hfemhymeefitBtCBA..RR..",
-  "...hjexkjxwexitBtBA.......",
-  "...hjexkixeejitBtBA.......",
+  "...AyYiiiiiyYytBCCBA.RSR..",
+  "...himYyhyYygitBtCBA..RR..",
+  "...hjeekjeeeeitBtBA.......",
+  "...hjexkixeexitBtBA.......",
   "...hkijkhjiijitBtA........",
   "...fyYYymyYymgtBA.........",
-  "..fyYymhhhmymgtBA.........",
-  "..fygfhkjihfmgfBA.........",
+  "..fyYymgggmymgtBA.........",
+  "..fygfjhhhifmgfBA.........",
   "...ff.hjjiih.fftA.........",
   ".......hhhh...............",
 ];
-const SHUT = ["ffmhymfff", "jkkkjkkkj", "jhhkihhhh"];   // the blink, over the lid row and the two eye rows at (21, 17)
+const SHUT = ["jkkkjkkkk", "jeekieeee"];              // the blink, over the lid row and the eye row at (21, 18)
 // ---------------- the cloak (behind everything): generated rows of fold bands along its outer edge ----------------
 const P = (g, x, y, rows) => put(g, x + OX, y, rows);
 const cloak = (g, dy, sway) => {
@@ -292,7 +292,7 @@ const build = ({ dy = 0, blink = false, sway = 0, tassel = 0 } = {}) => {
   g = P(g, 11 - OX, 25 + LEGS, FAR_HAND); g = P(g, 17, 21 + dy, FAR_PAULDRON);
   g = P(g, 32, 30 + dy, NEAR_ARM.slice(0, 4)); g = P(g, 34 - OX, 31 + LEGS, NEAR_HAND); g = P(g, 31, 18 + dy, NEAR_PAULDRON);
   g = P(g, 17, 6 + dy, HEAD);
-  if (blink) g = P(g, 21, 17 + dy, SHUT);
+  if (blink) g = P(g, 21, 18 + dy, SHUT);
   // longer legs (round 3): the shin row under the knees repeated LEGS more times, the empty rows on top dropped
   g = [...g.slice(LEGS, KNEE + 1), ...Array(LEGS).fill(g[KNEE]), ...g.slice(KNEE + 1)];
   return g;

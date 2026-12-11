@@ -231,18 +231,18 @@ const HEAD = [           // at (17, 6): the crest swept BACK low over the sallet
   "..AEDDDDDDDDDDCCBBBARTSTSR",
   "..OHHGGGGGGGGGPPPPOBARSTSR",
   "..AEEDDDDDDDCCCCBBBBARSSR.",
-  "...AiyYiiyyYiitBCCBA.RSR..",
-  "...hifyhhfyyiitBtCBA..RR..",
+  "...AgffiifffgitBCCBA.RSR..",
+  "...hjjfjjfjjjitBtCBA..RR..",
   "...hjexkjeexjitBtBA.......",
-  "...hjexkijexjitBtBA.......",
-  "...hkjkkijjjiitBtA........",
+  "...hjexkjeexjitBtBA.......",
+  "...hkjjjijjjiitBtA........",
   "...fyYyyymmmgitBA.........",
-  "..fyyymjijmmmgtBA.........",
-  "..fygfjjjjifmgfBA.........",
-  "...ff.hjjiih.fftA.........",
+  "..fyyymmmmmmmgtBA.........",
+  "..fygfjhhhifmgfBA.........",
+  "...ff.hjjjih.fftA.........",
   ".......hhhh...............",
 ];
-const SHUT = ["jhhkjhhhj", "jiikiiiij"];              // the blink, over the two eye rows at (21, 18)
+const SHUT = ["jiikjiiij", "jhhkjhhhj"];              // the blink, over the two eye rows at (21, 18)
 // ---------------- the cloak (behind everything): generated rows of fold bands along its outer edge ----------------
 const P = (g, x, y, rows) => put(g, x + OX, y, rows);
 const cloak = (g, dy, sway) => {

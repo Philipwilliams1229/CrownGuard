@@ -254,11 +254,11 @@ P(14, 24, ["X"]); P(17, 25, ["Y"]); P(17, 26, ["V"]);   // brass studs on the ne
 P(14, 13, [
   "uvwxxwxyxwvqvu.",
   "uvwxxwrsvvurrr.",
-  "uvwxwvsr@@@r@@.",
-  "uvwwvqss=9@r9@r",
-  "uvwvuqrs^srrrrq",
-  ".uvvupqr^rrr~r.",
-  ".uvu.pqrrr~~rq.",
+  "uvwxwvsvvvrrvv.",
+  "uvwwvqss@@@r@@r",
+  "uvwvuqrs=9@r9@q",
+  ".uvvupqrsrrr~r.",
+  ".uvu.pqrr~~~rq.",
   "..u...pqrrrrq..",
   "......ppqqqp...",
 ]);
@@ -324,7 +324,8 @@ const BASE = ink(farArm(bow(G), 0));
 
 // ---- the idle: a breath (everything above the hips down a pixel, the bow and its hand held still), the ponytail
 // and the cloak's hem swaying a pixel, one blink ----
-const EYES = (g) => g.map((r, y) => (y === 15 ? r.replace(/@/g, "q") : y === 16 ? r.slice(0, 22) + r.slice(22, 28).replace(/[=9@]/g, "@") + r.slice(28) : r));
+// round 4 v1: the blink closes each eye to one dark lid line on the eye's own row; the brows stay
+const EYES = (g) => g.map((r, y) => (y === 16 ? r.slice(0, 22) + r.slice(22, 28).replace(/@/g, "q") + r.slice(28) : y === 17 ? r.slice(0, 22) + r.slice(22, 28).replace(/[=9@]/g, "@") + r.slice(28) : r));
 const breathe = (g) => shift(g, 0, 37, 0, 1);
 const sway = (g) => nudge(nudge(g, 9, 21, 11, 27, -1, 0), 5, 43, 12, 46, -1, 0);
 const still = (g) => ink(farArm(bow(g), 0)), breath = (g) => ink(farArm(bow(breathe(g)), 1));

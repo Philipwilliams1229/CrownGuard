@@ -256,10 +256,10 @@ P(14, 13, [
   "uvwxxwrvuuurrr.",
   "uvwxwvs@@@@r@@.",
   "uvwwvqss=%@r=@r",
-  "uvwvuqrs=9@r9@q",
+  "uvwvuqrsq9@r9@q",
   ".uvvupq^^rrr!r.",
-  ".uvu.pqrr!!!rq.",
-  "..u...pqrr~rq..",
+  ".uvu.pqrr~!!rq.",
+  "..u...pqrrrrq..",
   "......ppqqqp...",
 ]);
 P(12, 12, ["vw"]); P(12, 13, ["v"]);   // hair swept back under the cap

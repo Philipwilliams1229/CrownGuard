@@ -1,3 +1,6 @@
+// Hero style round 4, step 2, face 1 "clearest" (art/briefs/hero-style.md): a copy of concept/hero-r4-aldric-base.js with
+// only the face changed (eyes 2 px tall, white + pupil + iris, gaze at us; the nose only a shade step; a 3-px mouth in a
+// darker lip colour; the blink a skin-line lash). The base's header follows.
 // Hero style round 4, step 1 (art/briefs/hero-style.md, "# Round 4"): Sir Aldric's base for the faces, the owner's pick
 // (concept/hero-r3-aldric-1.js) with only hands, wrists, forearms and grips redrawn: a leather grip pixel between the guard
 // and the knuckles (the grip passes through the fist), a lit thumb over it; the shield arm's steel shows under the pauldron
@@ -18,7 +21,7 @@
 import { put, shift, nudge } from "./hero-r1-kit.js";
 
 export const NAME = "Sir Aldric, round 4 face 1 (clearest)";
-export const NOTE = "Round 4 hands pass: the sword grip shows above and below the fist, the thumb wraps it; the shield arm runs down behind the shield to an elbow past its rim. Fixed Aldric: detailed 1 with its weak spots fixed (gauntlet and forearm, the chest lines, an earnest mouth, a whole-body breath, longer legs). Aldric in the detailed RPG style: turned three-quarters toward the sun, the far foot forward, the longsword raised beside him and the red kite shield on the near arm; steel, gold and red each on a 4-5 step ramp lit from the upper left like today's figure, with a tinted near-black line round every part.";
+export const NOTE = "Round 4 face 1, clearest: the same steady, earnest look, drawn to read at board size: both eyes a 2-px-tall white beside a dark pupil over a blue iris, looking at us; level brows; the nose one shade step; a 3-px darker mouth that cannot pass for shadow; clean cheeks; the blink a dark lash line under the brow. Everything else is the round 4 base, pixel for pixel.";
 
 export const LEGEND = {
   // steel plate (and the blade): deep, shade, body (today's #98a2b6 family), lit, shine; line
@@ -34,7 +37,7 @@ export const LEGEND = {
   // mail coif: deep, shade, body, lit
   Y: "#3c4256", Z: "#5a6176", b: "#7c849a", c: "#a0a8bb",
   // eyes: white, iris, pupil; brows / hair: body, shade; mouth
-  e: "#f6f2ea", p: "#3c4c7c", q: "#141020", s: "#6a4428", t: "#3c2416", u: "#9c4840",
+  e: "#f6f2ea", p: "#3c4c7c", q: "#141020", s: "#6a4428", t: "#3c2416", u: "#86343a",
 };
 
 const BASE = [
@@ -54,11 +57,11 @@ const BASE = [
   "......aDEa..........afHHHHHHGGGJFFf.....................",  // 13
   "......aBDa..........aCRRRRRRRRUaBAa.....................",  // 14
   ".......aCEa.........aCttSSttttRaBAa.....................",  // 15
-  ".......aCEa.........aCqeTSeqeSRaBAa.....................",  // 16
-  ".......aBCE.........aCpRTSRpRSRaBAa.....................",  // 17
+  ".......aCEa.........aCeqTSeqqSRaBAa.....................",  // 16
+  ".......aBCE.........aCepTSeppSRaBAa.....................",  // 17
   "........aCEa........aCSSTRSSSRUaBAa.....................",  // 18
-  "........aCEa........aCSSSRSSSRUaBAa.....................",  // 19
-  ".........BCEa.......aaSRUURRRUaaAAa.....................",  // 20
+  "........aCEa........aCSSSSSSSRUaBAa.....................",  // 19
+  ".........BCEa.......aaSSuuuSRUaaAAa.....................",  // 20
   ".........aCEa........arSTSRUraaZZa......................",  // 21
   ".........aCDa........acccbbbbbZZYaaaaa..................",  // 22
   "..........aCEa...aaaaaYYbbbbZZaaaDEDDCaa................",  // 23
@@ -114,7 +117,7 @@ const hem = (g) => {
   return put(moved, 42, 40, BASE.slice(40, 59).map((r) => r[42]));
 };
 // the blink: both lids down (far eye 2 px, near eye 3 px)
-const blink = (g) => put(g, 22, 16, ["SS..SSS", "UU..UUU"]);
+const blink = (g) => put(g, 22, 16, ["SS..SSS", "rr..rrr"]);
 
 export const CLIPS = {
   idle: { ms: 1800, frames: [BASE, breath(BASE), plume(breath(BASE), 1), hem(plume(BASE)), hem(BASE), blink(BASE)] },

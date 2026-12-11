@@ -1,3 +1,5 @@
+// Round 4 face 2, "in character" (art/briefs/hero-style.md, "Round 4", step 2): the base below with only the face
+// redrawn (brows, eyes, nose, cheeks, moustache, mouth, the blink, and a narrowed glance as the idle's expression beat).
 // Round 4 base (art/briefs/hero-style.md, "Round 4", step 1): the hands pass on round 3 version 1. Only the hands,
 // wrists, forearms and grips changed (FAR_HAND, NEAR_HAND, fixed to the halberd and the hip); everything else is r3-1.
 // Hero style round 3 (art/briefs/hero-style.md, "Round 3", version 1 "fixed"): Captain Hale from round 2's O2
@@ -13,8 +15,8 @@
 // The drawing exists once, as hand-pixelled PARTS laid on the grid by build(); the idle's frames are the same
 // parts with the upper body a pixel lower (the breath), the eyes shut, the cloak hem and the tassel a pixel over.
 import { put, nudge } from "./hero-r1-kit.js";
-export const NAME = "Captain Hale, round 4 base (hands)";
-export const NOTE = "Round 2's O2 with its weak spots fixed: a stronger turn, today's crescent halberd with spike and back hook, the crest swept back low. The old captain turned three-quarters, halberd grounded in his far fist, the near fist on his hip, elbow out, a foot forward. Steel plate with gold edges, a baldric and buckle, a navy tabard with a gold hem under a navy cloak lined in dark red, the tall red crest sweeping back. Today's own ramps and upper-left light.";
+export const NAME = "Captain Hale, round 4 face 2 (in character)";
+export const NOTE = "In character: the stern old captain pushed further. Heavy grey brows pulled down into a scowl with a furrow between them, narrowed eyes under flat lids, a drooping walrus moustache over a hard, down-cornered mouth. In the idle he blinks, then the near brow drops and his eyes slide sideways in a narrowed glance before settling back. Only the face changed from the round 4 base.";
 export const LEGEND = {
   // steel plate (sallet, pauldrons, breastplate, arms, legs, halberd head): line, deep shade, shade, base, lit, shine
   A: "#2c3048", B: "#5a627e", C: "#7a8296", D: "#98a2b6", E: "#c4ccdc", Z: "#f4f7fc",
@@ -231,18 +233,26 @@ const HEAD = [           // at (17, 6): the crest swept BACK low over the sallet
   "..AEDDDDDDDDDDCCBBBARTSTSR",
   "..OHHGGGGGGGGGPPPPOBARSTSR",
   "..AEEDDDDDDDCCCCBBBBARSSR.",
-  "...AiyYiiyyYiitBCCBA.RSR..",
-  "...hifyhhfyyiitBtCBA..RR..",
-  "...hjexkjeexjitBtBA.......",
-  "...hjexkijexjitBtBA.......",
-  "...hkjkkijjjiitBtA........",
-  "...fyYyyymmmgitBA.........",
-  "..fyyymjijmmmgtBA.........",
-  "..fygfjjjjifmgfBA.........",
-  "...ff.hjjiih.fftA.........",
+  "...AyYiiiimyYitBCCBA.RSR..",
+  "...hfmyhymgfiitBtCBA..RR..",
+  "...hjeekieeejitBtBA.......",
+  "...hjexkiexxjitBtBA.......",
+  "...hkikkijiijitBtA........",
+  "...fyYymgyYymgtBA.........",
+  "..fymmmgfmmmggtBA.........",
+  "..fmgfhhhhfgmgfBA.........",
+  "...ff.hjkjih.fftA.........",
   ".......hhhh...............",
 ];
-const SHUT = ["jhhkjhhhj", "jiikiiiij"];              // the blink, over the two eye rows at (21, 18)
+const SHUT = ["jhhkihhhj", "jiikiiiij"];              // the blink, over the two eye rows at (21, 18): the lids as hard lines
+// version 2's expression beat, at (21, 16) over the brows and eyes: the near brow drops flat into a squint and both
+// pupils slide to our right, a narrowed sidelong glance (the far brow and the frown's furrow stay)
+const GLANCE = [
+  "yYiiiiiii",
+  "fmyhymmgf",
+  "jeekieeej",
+  "jxekixxej",
+];
 // ---------------- the cloak (behind everything): generated rows of fold bands along its outer edge ----------------
 const P = (g, x, y, rows) => put(g, x + OX, y, rows);
 const cloak = (g, dy, sway) => {
@@ -271,7 +281,7 @@ const cloak = (g, dy, sway) => {
   return g;
 };
 // ---------------- one frame ----------------
-const build = ({ dy = 0, blink = false, sway = 0, tassel = 0 } = {}) => {
+const build = ({ dy = 0, blink = false, glance = false, sway = 0, tassel = 0 } = {}) => {
   let g = Array.from({ length: GH }, () => ".".repeat(GW));
   g = cloak(g, dy, sway);
   // round 3: the red lining shows again where the cloak parts behind the near leg, widening toward the hem
@@ -293,6 +303,7 @@ const build = ({ dy = 0, blink = false, sway = 0, tassel = 0 } = {}) => {
   g = P(g, 32, 30 + dy, NEAR_ARM.slice(0, 4)); g = P(g, 34 - OX, 31 + LEGS, NEAR_HAND); g = P(g, 31, 18 + dy, NEAR_PAULDRON);
   g = P(g, 17, 6 + dy, HEAD);
   if (blink) g = P(g, 21, 18 + dy, SHUT);
+  if (glance) g = P(g, 21, 16 + dy, GLANCE);
   // longer legs (round 3): the shin row under the knees repeated LEGS more times, the empty rows on top dropped
   g = [...g.slice(LEGS, KNEE + 1), ...Array(LEGS).fill(g[KNEE]), ...g.slice(KNEE + 1)];
   return g;
@@ -304,7 +315,7 @@ export const CLIPS = {
     build({ sway: 1 }),
     build({ dy: 1, sway: 1, tassel: 1 }),
     build({ dy: 1, blink: true, tassel: 1 }),
-    build({ dy: 1, tassel: 1 }),
-    build({ tassel: 1 }),
+    build({ dy: 1, glance: true, tassel: 1 }),
+    build({ glance: true, tassel: 1 }),
   ] },
 };

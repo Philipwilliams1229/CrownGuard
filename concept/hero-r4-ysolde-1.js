@@ -1,4 +1,6 @@
-// Hero style round 4 (art/briefs/hero-style.md, "# Round 4", step 1), the hands pass, from a copy of hero-r3-ysolde-1.js:
+// Hero style round 4, step 2, face version 1 "clearest" (from a copy of hero-r4-ysolde-base.js): only the face changed
+// (brows, eyes, nose, mouth, cheeks, the blink); hair, head outline and everything below the chin are the base's.
+// The base's own header: Hero style round 4 (art/briefs/hero-style.md, "# Round 4", step 1), the hands pass, from a copy of hero-r3-ysolde-1.js:
 // only the hands, wrists and grip changed. The staff fist holds still on the breath frames (the shoulders drop, the
 // hand stays on the pole), so nothing slides in the grip.
 // Hero style round 3 (art/briefs/hero-style.md, "# Round 3"), version 1 "fixed", from a copy of hero-r2-ysolde-o1.js.
@@ -12,8 +14,8 @@
 // and HAND (the staff hand, laid over the staff). The grids were laid out with a scratch painter (shapes lit from the
 // upper left, then outlined) and finished pixel by pixel; the file is the grids.
 import { put, shift, nudge, swap } from "./hero-r1-kit.js";
-export const NAME = "Ysolde the Stormcaller, round 4, base (hands)";
-export const NOTE = "Round 4 base (hands): the staff hand a closed fist round the pole (thumb on the wrist side, three fingers wrapped across the front with dark gaps, the pole showing above and below, a silver cuff at the wrist; it holds still while she breathes); the hip hand the back of a hand with knuckle lights and fingers draped over the belt, the thumb tucked back, wrist bent under the cuff. Round 3: Round 3, version 1 (fixed): O1's Ysolde with Detailed 2's hair (a rounded crown parted over the far eye, a lock falling in front of the far shoulder, the long fall down her back flaring out past the hip arm and splitting at the ends) redrawn in O1's ramp; the collar opened (neck and indigo robe under the chin, a silver collar band and the storm stone, the grey only on the shoulders), a shaped hand on the hip with a silver cuff, a clean blink, the staff 3 px shorter (61 tall)";
+export const NAME = "Ysolde the Stormcaller, round 4, face 1 (clearest)";
+export const NOTE = "Round 4, face 1 (clearest): the base's cool, proud, faintly amused look redrawn to read at board size: the brows filled in (they were empty pixels showing the ground through), the near eye a lash line over white, iris and pupil (a 2 x 2 dark block with white either side), the far eye a pixel narrower, the nose one shade step and a nostril, a small rose mouth with a darker near corner and the far corner tucked up, one blush pixel on the near cheek and none on the far edge; the blink re-drawn to match";
 export const LEGEND = {
   // hair: highlight, light, base, shade, deep, line
   A: "#ffffff", B: "#eff2fb", C: "#d8ddee", D: "#b2b8d3", E: "#8a90b0", F: "#4b4e72",
@@ -52,14 +54,14 @@ const BODY = [
   ".............FBBCCDCCCDDCCDDDEEBBCDEF.................",
   ".............FACDDCCDEELLLLLEEDBBCDEF.................",
   ".............FACCDCDEEJJJJJJJJJJDBCEF.................",
-  ".............FACCDDCEDL...IIJ..LCBCEF.................",
-  ".............FBACDCDEEL7777IJ777CBCEF.................",
-  ".............FBACDDCEEL2242IJ34JCBBEF.................",
-  ".............FBACCDDEELI33IIJ33LCBBEF.................",
+  ".............FACCDDCEDLEFFIIIFFLCBCEF.................",
+  ".............FBACDCDEEL7777II777CBCEF.................",
+  ".............FBACDDCEEL2342II24JCBBEF.................",
+  ".............FBACCDDEELJ34JIJI3LCBBEF.................",
   ".............FCACDCDELIIIIIIJJKLCBBEF.................",
-  ".............FCACDDDEL66IIIIKKK6DCBEF.................",
-  ".............FCBACDDELHIIIIJJKLEDBCEF.................",
-  ".............FCBACDEFLHHIJ55KLFEDBCEF.................",
+  ".............FCACDDDELI6IIIIKJKLDCBEF.................",
+  ".............FCBACDDELHIIIIIKJLEDBCEF.................",
+  ".............FCBACDEFLHHIK55JLFEDBCEF.................",
   ".............FCBACDEEFLHIIJKLFEDBCEF..................",
   "..........FBBCACDDEEEFFLLLLLFEDBCDF...................",
   "........FBBBCDDXXXXXXXLJKKLX.FCBCDFXX.................",
@@ -238,7 +240,7 @@ const HAND = [
 const WAIST = 39;                                            // rows 0..39 are everything above the waist
 const stand = (body, hand, staff = STAFF) => put(put(body, 0, 0, staff), 0, 0, hand);
 const down = (g) => shift(g, 0, WAIST, 0, 1);                // a breath: everything above the waist 1 px down
-const blink = (g) => put(g, 23, 16, ["JJJJ..JJL", "7777IJ77J", "KIII..IJ."]);   // lids shut: the near lash a curve with a tail, the far one two pixels, the face line kept
+const blink = (g) => put(g, 23, 16, ["JJJJ..JJJ", "7777..77J", "IIIJ..II."]);   // lids shut: the lids drawn down in skin shade, each lash a line across the middle of its eye, the far one a pixel shorter, the face line kept
 const sway = (g) => nudge(g, 6, 46, 12, 48, -1, 0);         // the tips of the long fall behind her stir a pixel
 const glow1 = swap(swap(STAFF, "y", "x"), "z", "y");      // the crystal brightens...
 const glow2 = put(swap(glow1, "x", "w"), 37, 3, ["x...........", "...........x", "............", "..w........."]);   // ...flares, sparks off it
