@@ -291,6 +291,7 @@ const BASE = ink(G);
 const EYES = (g) => g.map((r, y) => (y === 15 ? r.replace(/@/g, "q") : y === 16 ? r.slice(0, 22) + r.slice(22, 28).replace(/[=9@]/g, "@") + r.slice(28) : r));
 const breathe = (g) => shift(g, 0, 37, 0, 1);
 const sway = (g) => nudge(nudge(g, 9, 21, 11, 27, -1, 0), 5, 43, 12, 46, -1, 0);
-const F0 = G, F1 = sway(G), F2 = breathe(G), F3 = breathe(sway(G)), F5 = EYES(G);
+// the order: rest, the hair swings, the breath with it, the hair settles, rest, blink
+const F1 = sway(G), F2 = breathe(sway(G)), F3 = breathe(G), F5 = EYES(G);
 
-export const CLIPS = { idle: { ms: 1800, frames: [BASE, ink(F1), ink(F2), ink(F3), ink(F0), ink(F5)] } };
+export const CLIPS = { idle: { ms: 1800, frames: [BASE, ink(F1), ink(F2), ink(F3), BASE, ink(F5)] } };

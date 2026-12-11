@@ -22,6 +22,8 @@ export const LEGEND = {
   u: "#3c0f1e", q: "#6e1c30", r: "#9a2a3c", R: "#c03a48", P: "#e2625e",
   // skin (today's #e8b990): line, shade, mid, body, lit
   v: "#5c2c24", t: "#bc7a5e", s: "#dca07e", S: "#f2c4a0", F: "#fde2c6",
+  // hair (the lock under the brow band): shade, body
+  a: "#5a3c24", A: "#8a6440",
   // eyes: lid / lash, pupil, iris, white; brows, mouth, blush
   E: "#241826", I: "#1c2848", i: "#4a74ae", e: "#f6f2ec", b: "#5a3420", x: "#a24c48", y: "#eca08c",
   // leather (belt, grip): line, shade, body, lit
@@ -82,21 +84,36 @@ const FAR_PAULDRON = [
 
 // ---- the legs: x 14, rows 47..61; the near leg (ours left) a step forward, the far one behind the shield ----
 const LEGS = [
-  ".....oLMMmno..oMMmmno",
-  ".....oLMMmno..oMMmnno",
-  ".....oLMMmmo..oMmmnno",
   ".....oLMMmno..oMmmnno",
-  "....hYwYGggh..hYGggh",
-  "....hGGGgggh..hGgggh",
-  ".....oLWMmno..oMMmnno",
-  ".....oLWMmno..oMMmnno",
+  ".....oLMMmno..oMmmnno",
+  ".....oLMMmmo..oMmmnno",
+  "....hYwYGggh..hGggggh",
+  "....hGwGgggh..hGgggh",
+  ".....oLWMmno..oMmmnno",
+  ".....oLWMmno..oMmmnno",
+  ".....oLWMmno..oMmmnno",
   ".....oLWMmno..oMmmnno",
   ".....oLMMmno..oMmmnno",
-  ".....oLMMmno..oMmmnno",
   "....oLLMMmmno.oMMmmnno",
-  "..ooLWLMMmmno.oMMMmmnnoo",
-  ".oLWLMMMmmmno.oMMMmmmnnno",
-  ".ooooooooooo..ooooooooooo",
+  "....hYGGgggh..oMMMmmnnoo",
+  "..ooLWLMMmmno.oMMmmmnnnno",
+  ".oLWLMMMmmmno.ooooooooooo",
+  ".ooooooooooo",
+];
+
+// ---- the empty scabbard at his near hip: x 14, rows 38..48 ----
+const SCABBARD = [
+  "......zJlz",
+  "......zJlz",
+  ".....zJlz",
+  ".....zJlz",
+  ".....zJlz",
+  "....zJlz",
+  "....zJlz",
+  "....zJlz",
+  "...hYgh",
+  "...hGgh",
+  "....h",
 ];
 
 // ---- the torso: x 17, rows 24..46 (gorget, breastplate, surcoat with the gold crown, belt, surcoat skirt) ----
@@ -130,18 +147,18 @@ const TORSO = [
 const SHIELD = [
   "...hhhhhhhhhh...",
   "..hYYwYYGGGGgh..",
-  ".hYGPPRRRRRRqgh.",
-  "hwGPRRRRRRRrqqgh",
-  "hYGPRRRRRRRrqqgh",
+  ".hYGPPPPRRRrqgh.",
+  "hwGPPPRRRRRrqqgh",
+  "hYGPPRRRRRrrqqgh",
   "hYGPRRRYRYRYqqgh",
   "hYGPRRRYYYYYqqgh",
   "hYGPRRRGGGGgqqgh",
-  "hwGPRRRRRRRrqqgh",
-  "hYGPRRRRRRRrqqgh",
-  "hYGPRRRRRRrrqqgh",
-  ".hYGPRRRRRrrqgh.",
-  ".hwGPRRRRRrqqgh.",
-  ".hYGRRRRRrrqqgh.",
+  "hwGPRRRRRRrrqqgh",
+  "hYGPRRRRRrrrqqgh",
+  "hYGPRRRRRrrqqqgh",
+  ".hYGPRRRRrrqqgh.",
+  ".hwGPRRRrrqqqgh.",
+  ".hYGRRRRrrqqqgh.",
   "..hYGRRRRrrqgh..",
   "..hYGRRRRrqqgh..",
   "...hYGRRrrqgh...",
@@ -176,17 +193,17 @@ const HELM = [
   "..oLLMMMMMMMMMmmmnno..",
   "..hYwYYGGGGGGGGGGgggh.",
   "..hGGGGGGGGGGGGGgggh..",
-  "..oLMmv" + "sssttttttt" + "vno..",
-  "..oLMmv" + "SbbbSsbbst" + "vno..",
-  "..oLMmv" + "FSSSSsSsst" + "vno..",
-  "..oLMmv" + "FEEESsEEst" + "vno..",
-  "..oLMmv" + "SeiISseIst" + "vno..",
-  "..oLMmv" + "SeIISsiIst" + "vno..",
-  "..oLMmv" + "SyySStsyst" + "vno..",
-  "...oMmv" + "SSSsxxsstt" + "vno..",
-  "...oMmv" + "tssssttttv" + "no...",
-  "...omcckvvvvvvvvkcno...",
-  "....okccccckkkkkko....",
+  "..oLMMmv" + "aAAasttttt" + "vo..",
+  "..oLMMmv" + "abbbSsbbst" + "vo..",
+  "..oLMMmv" + "aFSSSsSsst" + "vo..",
+  "..oLMMmv" + "FEEESsEEst" + "vo..",
+  "..oLMMmv" + "SeiISseIst" + "vo..",
+  "..oLMMmv" + "SeIISsiIst" + "vo..",
+  "..oLMMmv" + "SyySStsyst" + "vo..",
+  "...oMMmv" + "SSSsxxsstt" + "vo..",
+  "...oMmmv" + "tssssttttv" + "o...",
+  "...oomcckvvvvvvvvkco...",
+  "....okcccccckkkkko....",
 ];
 const SOCKET = ["hYh", "hGh"];
 
@@ -212,8 +229,9 @@ const SWORD = [
   "...oWo..",
   "...oWBo.",
   "...oWBdo",
-  ...Array(21).fill("...oWBdo"),
+  ...Array(20).fill("...oWBdo"),
   "hYwYYGGGggh",
+  ".hgggggggh.",
   "...oWBdo",
   "...oWBdo",
   "...oWBdo",
@@ -236,6 +254,7 @@ g = put(g, 8, 23, CAPE);
 g = put(g, 30, 23, FAR_PAULDRON);
 g = put(g, 14, 47, LEGS);
 g = put(g, 17, 24, TORSO);
+g = put(g, 14, 38, SCABBARD);
 g = put(g, 29, 27, SHIELD);
 g = put(g, 16, 2, PLUME);
 g = put(g, 17, 6, HELM);
@@ -250,7 +269,7 @@ const breathe = (f) => shift(nudge(f, 4, 38, 11, 41, 0, 1), 0, 37, 0, 1);
 // the plume's trailing end and the cape's hem stir a pixel to the left
 const sway = (f, dy = 0) => nudge(nudge(f, 15, 8 + dy, 19, 11 + dy, -1, 0), 8, 55, 25, 57, -1, 0);
 // the blink: the lids come down over both eyes
-const blink = (f, dy = 0) => put(f, 25, 17 + dy, ["sss..ss", "EEE..EE"]);
+const blink = (f, dy = 0) => put(f, 26, 17 + dy, ["sss..ss", "EEE..EE"]);
 
 export const CLIPS = {
   idle: { ms: 1800, frames: [BASE, breathe(BASE), sway(breathe(BASE), 1), sway(BASE), BASE, blink(BASE)] },

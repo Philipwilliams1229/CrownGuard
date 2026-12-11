@@ -98,6 +98,8 @@ const FAR_LEG = [
   ".AFDDCA..",
   ".AFDDCA..",
   ".AFDDCA..",
+  ".AFDDCA..",
+  ".AFDDCA..",
   ".AFDCCA..",
   ".AFZDCBA.",
   ".AFFDCBA.",
@@ -114,6 +116,8 @@ const FAR_LEG = [
 ];
 // the front leg (his left), stepping forward, wider
 const NEAR_LEG = [
+  ".AFDDDCA.",
+  ".AFDDDCA.",
   ".AFDDDCA.",
   ".AFDDDCA.",
   ".AFDDDCBA",
@@ -137,11 +141,9 @@ const TABARD = [
   "..nsqqqqqqqqqqqppn..",
   "..nsqqqoqqqqqqoppn..",
   ".nsqqqqoqqqqqqoppon.",
-  ".nsqqqoqqqqsqqopppn.",
   ".nsqqqoqqqqsqqoppon.",
   ".nsqqoqqqqqsqqqoppn.",
   "nsqqqoqqqqqsqqqoppon",
-  "nsqqqoqqqqsqqqqooppn",
   "nsqqoqqqqqsqqqqopppn",
   "nOHGGGGGGGGGGGGPPPOn",
   "nOPPPPPPPPPPPPPPOOOn",
@@ -163,9 +165,7 @@ const BREAST = [
   "..AAFFDDDDDDDCCA..",
   ".AFZFDFCDDDDDCCBA.",
   ".AFZDDFCDDDDDCCBA.",
-  "AFFDDDFCDDDDDCCBBA",
   "AFDDDDFCDDDDCCCBBA",
-  "AFDDDFFCCDDDCCCBBA",
   "ABDDDFCCDDDCCCBBBA",
   "ABBDDDDDDDCCCCBBBA",
   ".ABBCCCCCCCCCCBBA.",
@@ -174,13 +174,11 @@ const BREAST = [
 const BALDRIC = [
   "...............LNL",
   ".............LNNL.",
-  "............LNNL..",
-  "..........LNNL....",
-  "........OGHGO.....",
-  ".......LPGPL......",
-  ".....LNNL.........",
-  "....LNNL..........",
-  "..LNNL............",
+  "...........LNNL...",
+  ".........OGHGO....",
+  "........LPGPL.....",
+  "......LNNL........",
+  "...LNNNL..........",
   ".LNNL.............",
 ];
 const BELT = [
@@ -273,14 +271,12 @@ const TASSEL = [
 const HEAD = [
   "......RRR...........",
   ".....RmTTRR.........",
-  "....RmTTTTtRR.......",
   "....RTTtTTtttRR.....",
   "...RTTtTttttrttRR...",
   "...RTtTtttrtrrrtrR..",
   "...RTtAAAAAAArrtrrR.",
   "..RtAAFZFDDDDAArrrrR",
   "..RAFZFDDDDDDCCARrrR",
-  "..AFDDDDDDDDCCCCARR.",
   "..AOHGGGGGGGPCCCBBA.",
   "..AOGGGGGGGPOBCBBBBA",
   "..hiiiiiiiiiADBBBBBA",
@@ -298,27 +294,27 @@ const HEAD = [
 let g = EMPTY;
 g = put(g, 6, 24, CLOAK_L);
 g = put(g, 31, 30, CLOAK_R);
-g = put(g, 13, 45, FAR_LEG);
-g = put(g, 23, 45, NEAR_LEG);
-g = put(g, 13, 36, TABARD);
-g = put(g, 21, 38, EMBLEM);
+g = put(g, 13, 43, FAR_LEG);
+g = put(g, 23, 43, NEAR_LEG);
+g = put(g, 13, 34, TABARD);
+g = put(g, 21, 35, EMBLEM);
 g = put(g, 14, 24, BREAST);
 g = put(g, 14, 24, BALDRIC);
-g = put(g, 14, 34, BELT);
+g = put(g, 14, 32, BELT);
 g = put(g, 10, 23, FAR_PAULDRON);
-g = put(g, 6, 30, FAR_ARM);
+g = put(g, 6, 28, FAR_ARM);
 g = put(g, 18, 22, GORGET);
 g = put(g, 41, 19, HAFT);
 g = put(g, 25, 20, NEAR_PAULDRON);
-g = put(g, 32, 30, NEAR_ARM);
-g = put(g, 39, 32, FIST);
+g = put(g, 32, 29, NEAR_ARM);
+g = put(g, 39, 31, FIST);
 g = put(g, 35, 3, HALBERD);
 g = put(g, 44, 18, TASSEL);
-g = put(g, 13, 2, HEAD);
+g = put(g, 13, 4, HEAD);
 const BASE = g;
 
 // idle: a breath (everything of him above the belt down a pixel, the grounded halberd stays), a blink, the tassel sways
-const breath = (f) => nudge(f, 0, 1, 38, 35, 0, 1);
+const breath = (f) => nudge(f, 0, 3, 38, 33, 0, 1);
 const tassel = (f, dx) => nudge(f, 45, 20, 50, 26, dx, 0);
 const blink = (f, dy = 0) => put(f, 17, 16 + dy, ["i...ii", "j...ij"]);
 export const CLIPS = {
