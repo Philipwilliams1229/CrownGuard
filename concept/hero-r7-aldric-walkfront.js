@@ -141,42 +141,44 @@ const KNEE = {
 };
 // sabatons: [x offset from the leg, rows]; the first row is the narrow ankle, the last the sole line on the foot's ground row
 const FOOT = {
-  near: [-2, ["...aDCa...",   // the foot nearest us, flat: ankle, ankle lame, instep plate, toe cap with its shine, sole
-              "..aEDCBa..",
-              ".aDDDCCBa.",
-              "aEDDDCCBBa",
-              "aCCCCBBBAa",
-              ".aaaaaaaa."]],
-  heel: [-2, ["...aDCa...",   // heel strike: the toe tipped up, the leather sole showing under the toe cap
-              "..aEDCBa..",
-              ".aDEDCCBa.",
+  near: [-2, ["...fHGf...",   // the foot nearest us, flat: a gold ankle rim, the ankle lame, the lit instep plate (its
+              "..aDDCBa..",   // widest), the toe cap's darker front face rounding off toward us, the sole
+              ".aEDDCCBa.",
+              "aDDDCCCBAa",
+              "aBCCCBBBAa",
+              ".aCCBBBAa.",
+              "..aaaaaa.."]],
+  heel: [-2, ["...fHGf...",   // heel strike: the toe tipped up, the leather sole showing under the toe cap
+              "..aDDCBa..",
+              ".aEDDCCBa.",
               "aDDDCCBBAa",
-              "aVWWWWWWVa",
-              ".aaaaaaaa."]],
-  mid: [-1, ["..aDCa..",       // flat, under him: one plate fewer
-             ".aEDCBa.",
-             "aDEDCCBa",
-             "aCCCBBAa",
-             ".aaaaaa."]],
-  back: [0, [".aDCa.",         // flat, behind: narrower and shorter
+              ".aVWWWWVa.",
+              "..aaaaaa.."]],
+  mid: [-1, ["..fHGf..",       // flat, under him: a size smaller
+             ".aDDCBa.",
+             "aEDDCCBa",
+             "aBCCBBAa",
+             ".aCBBAa.",
+             "..aaaa.."]],
+  back: [0, [".fHGf.",         // flat, behind: smaller again
              "aEDCBa",
-             "aCCBAa",
+             "aBCBAa",
              ".aaaa."]],
-  toe: [0, [".aDCa.",          // pushing off: the heel up, the foot pitched toe-down (the instep long, the toe tip small)
+  toe: [0, [".fHGf.",          // pushing off: the heel up, the foot pitched toe-down (the instep long, the toe tip small)
             "aEDCBa",
             "aDCCBa",
             ".aCBa.",
             "..aa.."]],
-  hang: [0, [".aDCa.",         // lifted, hanging under the knee, toe down
+  hang: [0, [".fHGf.",         // lifted, hanging under the knee, toe down
              "aEDCBa",
              "aDCBAa",
              ".aBAa.",
              "..aa.."]],
-  reach: [-1, ["..aDCa..",     // swinging down toward us: the toe up, the sole showing
-               ".aEDCBa.",
-               "aDEDCCBa",
-               "aVWWWWVa",
-               ".aaaaaa."]],
+  reach: [-1, ["..fHGf..",     // swinging down toward us: the toe up, the sole showing
+               ".aDDCBa.",
+               "aEDDCCBa",
+               ".aVWWVa.",
+               "..aaaa.."]],
 };
 const DARK = { E: "D", D: "C", C: "B", B: "A", J: "I", I: "H", H: "G", G: "F" };   // the far leg, a tone darker
 const leg = (g, { x, hip, kneeOff, knee, sole, foot, far }) => {
