@@ -366,7 +366,7 @@ function placeObjects(G) {
     const x = Math.round(xu * U), y = Math.round(yu * U); objs.push({ t, x, y, by: y, o }); occupied.push([x + (o.w || 8) / 2, y - 3, (o.w || 8) * 0.8]);
     if (t === "house" && !o.nog) { const gx = x + (o.w > 12 ? -10 : o.w + 2), gy = y + 3; objs.push({ t: "garden", x: gx, y: gy, by: gy - 4, n: x + y }); occupied.push([gx + 4, gy - 2, 6]); }
   };
-  B("mill", 62, 10, { w: 18, roof: TILE, wheel: true });
+  B("mill", 59.8, 10.5, { w: 18, roof: TILE, wheel: true, nog: 1 });
   B("house", 71, 4, { w: 14, roof: THATCH });
   B("house", 78, 11, { w: 15, roof: TILE });
   B("house", 70, 16.5, { w: 12, roof: THATCH });
@@ -606,7 +606,7 @@ function bake(sunName) {
   }
 
   // ---- cast shadows: ray toward the sun over height + occluders ----
-  const SH = new Uint8Array(N);
+  const SH = new Uint8Array(N); void 0;
   const hyp = Math.hypot(L[0], L[1]), sx = L[0] / hyp, sy = L[1] / hyp, gain = L[2] / hyp;
   let top = 0; for (let i = 0; i < N; i++) top = Math.max(top, G.H[i] + O[i]);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -616,13 +616,15 @@ function bake(sunName) {
       const qx = (x + sx * k) | 0, qy = (y + sy * k) | 0;
       if (qx < 0 || qy < 0 || qx >= W || qy >= H) break;
       const q = qy * W + qx;
-      if (G.H[q] + O[q] > h0 + k * gain + 0.6) { SH[i] = 1; break; }
+      const lim = h0 + k * gain + 0.6;
+      if (G.H[q] + O[q] > lim) { SH[i] = G.H[q] > lim ? 2 : 1; break; }
     }
   }
   // soften: a lone shadow pixel is dropped, a lone lit pixel inside shadow is filled
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
     const i = y * W + x, n = SH[i - 1] + SH[i + 1] + SH[i - W] + SH[i + W];
-    if (SH[i] && n === 0) SH[i] = 0; else if (!SH[i] && n >= 3) SH[i] = 1;
+    const nb = (SH[i - 1] > 0) + (SH[i + 1] > 0) + (SH[i - W] > 0) + (SH[i + W] > 0);
+    if (SH[i] && nb === 0) SH[i] = 0; else if (!SH[i] && nb >= 3) SH[i] = SH[i - 1] || SH[i + 1] || SH[i - W] || 1;
   }
 
   // ---- the ground and the water ----
@@ -633,7 +635,7 @@ function bake(sunName) {
       const xl = Math.max(0, x - 1), xr = Math.min(W - 1, x + 1), yt = Math.max(0, y - 1), yb = Math.min(H - 1, y + 1);
       const gx = (G.H[y * W + xr] - G.H[y * W + xl]) / 2, gy = (G.H[yb * W + x] - G.H[yt * W + x]) / 2;
       const n = norm3(-gx, -gy, 1.4), dot = n[0] * L[0] + n[1] * L[1] + n[2] * L[2];
-      const rel = (dot - L[2]) * (golden ? 1.4 : 2.2);
+      const rel = (dot - L[2]) * (golden ? 1.0 : 2.2);
       lk = clamp(golden ? dot * 1.5 : dot * 1.1);
       const mott = (fbm(x * 0.025, y * 0.025, 71, 3) - 0.5) * 0.36, tex = (h2(x >> 1, y >> 1, 72) - 0.5) * 0.12;
       const w = G.wet[i], wd = G.woodK[i];
@@ -671,7 +673,7 @@ function bake(sunName) {
         else {
           const lush = G.dL[i] < 10 && G.dS[i] >= 20 ? 1 : 0;
           c = pick(lush ? LUSH : MEADOW, bv + (lush ? 0.05 : 0), x, y);
-          if (h2(x, y, 76) > 0.9975 && !SH[i]) c = h2(x, y, 77) > 0.5 ? hx("#f2ecd0") : hx("#e8c450"); // flowers
+          if (h2(x, y, 76) > 0.9975 && !SH[i]) c = h2(x, y, 77) > 0.5 ? hx("#d88aa0") : hx("#e8c450"); // flowers
         }
       }
       // the scarp: a south face of rock under the knoll, lit lip, strata, scree at its foot
@@ -752,11 +754,12 @@ function bake(sunName) {
   return (BAKED[sunName] = { img, wins: WINS, sun: SUN });
 }
 function gradeOf(r, g, b, lk, sh, SUN) {
+  if (sh === 2) { const a = gradeOf(r, g, b, lk * 0.5, 0, SUN), s = gradeOf(r, g, b, lk, 1, SUN); return [(a[0] + s[0]) / 2, (a[1] + s[1]) / 2, (a[2] + s[2]) / 2]; }
   if (!SUN.tone) return sh ? [r * 0.62 + 4, g * 0.68 + 6, b * 0.8 + 16] : [r, g, b];
   const a = sh ? 0 : clamp(lk);
   if (SUN.tone === "amber") {
     if (sh) return [r * 0.5 + 14, g * 0.48 + 8, b * 0.66 + 26];
-    return [r * (0.88 + 0.42 * a) + 16 * a, g * (0.86 + 0.14 * a) + 3, b * (0.8 - 0.14 * a)];
+    return [r * (0.9 + 0.34 * a) + 12 * a, g * (0.88 + 0.1 * a) + 2, b * (0.8 - 0.12 * a)];
   }
   if (sh) return [r * 0.52 + 18, g * 0.5 + 10, b * 0.68 + 30];
   return [r * (0.88 + 0.34 * a) + 14 * a, g * (0.86 + 0.08 * a) + 2, b * (0.84 + 0.02 * a) + 6 * a];
@@ -907,7 +910,7 @@ function live(D, f, B) {
     const id = G.rId[i], s = G.rS[i], lat = G.rLat[i], lane = Math.floor(lat / 2.5);
     const sp = id === 0 ? 1 : 0.5;
     const w = frac(s / P - ph * sp * 2 + h2(lane, id, 3));
-    if (w < (id === 0 ? 0.07 : 0.04) && h2(lane, id, 4) > (id === 0 ? 0.35 : 0.6) && G.dW[i] > 1.2) set(i % W, (i / W) | 0, GL, 0.85);
+    if (w < (id === 0 ? 0.05 : 0.035) && h2(lane, id, 4) > (id === 0 ? 0.5 : 0.65) && G.dW[i] > 1.2) set(i % W, (i / W) | 0, GL, 0.85);
   }
   for (const i of G.still) if (((h2(i, 1, 106) * 16 + f) | 0) % 16 < 3) set(i % W, (i / W) | 0, golden ? hx("#ffe6b0") : hx("#e8f8f4"));
   // the mill wheel turns
@@ -927,8 +930,12 @@ function live(D, f, B) {
   for (let k = 0; k < 3; k++) set(fx + (t > 0.5 ? 10 + k : -2 - k), fy + 2, SPRAY, 0.6);
   // smoke from every chimney
   for (const [cx, cy] of G.chimneys) for (let k = 0; k < 3; k++) {
-    const a = frac(ph + k / 3 + (cx % 7) / 7), py = cy - 2 - a * 16, px = cx + a * 7 + Math.sin(a * 5 + cx) * 1.2, r = 0.8 + a * 2;
-    for (let yy = -3; yy <= 3; yy++) for (let xx = -3; xx <= 3; xx++) if (Math.hypot(xx, yy) < r) set(px + xx, py + yy, mix(hx("#efeae0"), hx("#b8b2aa"), yy > 0 ? 0.5 : 0), (1 - a) * 0.75);
+    const a = frac(ph + k / 3 + (cx % 7) / 7), py = cy - 2 - a * 18, px = cx + a * 9 + Math.sin(a * 5 + cx) * 1.2, r = 1.3 + a * 2.6;
+    for (let yy = -4; yy <= 4; yy++) for (let xx = -4; xx <= 4; xx++) {
+      const d = Math.hypot(xx, yy); if (d >= r) continue;
+      const col = mix(hx("#ece8e0"), hx("#9e9a94"), clamp((yy + xx * 0.5) / r + 0.3));
+      if (a < 0.55 || d < r * 0.55) set(px + xx, py + yy, col, a < 0.55 ? 1 : 0.5); else set(px + xx, py + yy, col, 0.45);
+    }
   }
   // the fishing cog off the headland, bobbing
   const bx = 300, by = 588 + ((f % 8) < 4 ? 0 : 1);
