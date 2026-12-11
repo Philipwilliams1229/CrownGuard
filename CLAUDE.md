@@ -1392,6 +1392,9 @@ the owner's decisions and a 9-question report checklist. The owner's calls the s
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.
+- **Two (or more) heroes on some levels** (2026-12-11, owner: "start figuring out what needs to change"; levels decided
+  later): the audit and plan are `art/briefs/two-heroes.md` (engine mostly ready: heroes are bands; the work is the
+  ~25 "the hero" call sites, saves, aims, and the tray's foot on a phone). Nothing built; seven rules await the owner.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
