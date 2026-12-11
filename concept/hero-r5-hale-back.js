@@ -100,25 +100,27 @@ const NEAR_HAND = [      // at (5, 34): the elbow out at the side, the forearm s
   "......AAAA...",
 ];
 const HEAD = [           // at (10, 6): the crest's ridge down the back of the dome, the sallet's flared tail, the gold band
-  "..........RRRR.......",   // round it, the mail at the nape; the cheek and the moustache's tip past the left edge
-  ".........RUVTSR......",
-  "......AAARUVTSRAA....",
-  "....AAEEERUVTSRDCAA..",
-  "...AEZZEERUTTSRDDCBA.",
-  "..AEZZEDDRUTTSRDCCBA.",
-  "..AEZEDDDRTTSSRCCCBA.",
-  "..AEEDDDDRTSSSRCCBBA.",
+  "..........RRRR.......",   // round it, the mail at the nape; the moustache's drooping tip past the left edge
+  ".........RUVSR.......",
+  "......AAARUVSRAAA....",
+  "....AAEEERUTSRDDCAA..",
+  "...AEZZEERUTSRDDDCBA.",
+  "..AEZZEDDRUTSRDDCCBA.",
+  "..AEZEDDDRUTSRDCCCBA.",
+  "..AEEDDDDRTTSRDCCBBA.",
   "..OHHGGGGRTSSRPPPPPO.",
   "..AEEDDDDRTSSRCCCCBBA",
   "..AEDDDDDRTSSRCCCCBBA",
   ".fAEDDDDDRTSSRCCCBBBA",
-  "fmyAEDDDDCRSSRCCCBBBA",
+  "fmyAEEEEEERSSREEDDCBA",
   ".fgAAAAAAARTSRAAAAAA.",
   "..f.ABtBtBRSSRtBA....",
   ".....AtBtBRSRBtA.....",
   ".....ABtBtBRRtBA.....",
   ".....AtBtBtBtBtA.....",
 ];
+// the crest's tail streaming down past the nape and splaying over the cloak's collar, at (19, 22)
+const CREST_TAIL = ["..RSR.", ".RSTSR", ".RTSSR", "RSRRSR", "R..R.R"];
 // the glance beat (the front's frames 5-6): his head turned a hair further away, the moustache's tip shrinks to two pixels
 const TURN = ["._", "_fm", "__f", "___"];   // at (10, 17)
 const LEG_NEAR = [       // at (13, 45): his left leg, nearer us, on the ground row: the greave's back, mail behind the knee,
@@ -218,7 +220,7 @@ const build = ({ dy = 0, turn = false, sway = 0, tassel = 0 } = {}) => {
   // the near arm over the cloak's edge: only the upper arm rides the breath, the fist rests on the hip
   g = put(g, 6, 30 + dy, NEAR_UPPER); g = put(g, 5, 34, NEAR_HAND);
   g = put(g, 23, 21 + dy, FAR_PAULDRON); g = put(g, 6, 18 + dy, NEAR_PAULDRON);
-  g = put(g, 10, 6 + dy, HEAD);
+  g = put(g, 10, 6 + dy, HEAD); g = put(g, 19, 22 + dy, CREST_TAIL);
   if (turn) g = put(g, 10, 17 + dy, TURN);
   // the base's longer legs: the row at the knee repeated LEGS more times, the empty rows on top dropped
   g = [...g.slice(LEGS, KNEE + 1), ...Array(LEGS).fill(g[KNEE]), ...g.slice(KNEE + 1)];
