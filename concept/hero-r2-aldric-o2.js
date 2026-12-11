@@ -27,7 +27,7 @@ export const LEGEND = {
   // skin: highlight, lit, body, shade, blush, line
   A: "#fbe0c0", S: "#f2c8a0", s: "#dba888", t: "#c08a68", p: "#e89a88", v: "#5a3428",
   // eyes: white, pupil, blue iris; brows
-  I: "#f6f8fc", E: "#2a1c2c", e: "#3c5a8c", b: "#553420",
+  I: "#f6f8fc", E: "#2a1c2c", e: "#3c5a8c", b: "#3e2616",
   // leather (belt, grip): lit, body, outline
   L: "#80563a", l: "#5a3c28", j: "#2c1a12",
 };
@@ -66,70 +66,74 @@ for (let y = 26; y <= 55; y++) {
 
 // ---- the plume (behind the helm): x 10, rows 2..9 (one empty column on the left for the sway) ----
 const PLUME = [
-  ".......PPRRr.....",
-  ".....PPRRRrrq....",
-  "...PPRRuRrrqqq...",
-  "..PRRRurrqqqqu...",
-  ".PRRrurrqquu.....",
-  ".RRrrqqquu.......",
-  ".Rrqquu..........",
-  "..quu............",
+  ".........PPRRRr.....",
+  ".....PPRRRuRRrrrq...",
+  "...PPRRRuRRrurrqqq..",
+  "..PRRRuRRrruqrqqqu..",
+  ".PRRuRRrruqqqquuu...",
+  ".RRuRrrqqquu........",
+  ".RrRrrqquu..........",
+  ".Rrrqquu............",
+  "..rqquu.............",
+  "..quu...............",
 ];
 
 // ---- the far leg (back, a pixel shorter): x 25, rows 42..58 ----
 const FARLEG = [
-  "Mmmnnx...",
-  "MMmnnx...",
-  "YGGggz...",
-  "YGGGgz...",
-  "Mmmnnx...",
-  "MMmnnx...",
-  "MMmnnx...",
-  "MMmnnx...",
-  "xxxxxx...",
-  "Mmmnnx...",
-  "Mmnnxx...",
-  ".mnnx....",
-  ".mnnx....",
-  "Mmmnnx...",
-  "MMmmnnx..",
-  "MMmmnnnxx",
-  "nnnnnxxxx",
+  "MMmmnnx...",
+  "MMmmnnx...",
+  "MMmmnnx...",
+  "Mmmnnxx...",
+  "Mmmnnx....",
+  "YGGGggz...",
+  "YYGGGgzz..",
+  "GGgggz....",
+  ".Mmnnx....",
+  "MMmmnnx...",
+  "MMmmnnx...",
+  "MMmnnnx...",
+  "Mmmnnx....",
+  ".Mmnnx....",
+  ".xxxxx....",
+  ".MMmnnx...",
+  ".MMmmnnnx.",
+  "MMMmmnnnxx",
+  "nnnnnxxxxx",
 ];
 
 // ---- the near leg (forward): x 15, rows 42..59 (cuisse, gold knee cop, greave, sabaton) ----
 const NEARLEG = [
-  "..MMmmmnx..",
-  "..MWMmmnx..",
-  "..YYGGGgz..",
-  ".YYGGGGgzz.",
-  "..YGGggzz..",
-  "..MWMmmnx..",
-  "..MWMmmnx..",
-  "..MWMmmnx..",
-  "..MMMmmnx..",
-  "..nnnnxxx..",
-  "..MMmmnnx..",
-  "...Mmmnnx..",
-  "...Mmmnx...",
-  "..MMmmnnx..",
-  "..MWMmmnnx.",
-  ".MWWMmmmnnx",
-  ".MMMmmmnnxx",
-  ".nnnnnnxxxx",
+  "..MMMmmmnx...",
+  "..MWMMmmnx...",
+  "..MWMmmmnx...",
+  "..MMMmmnnx...",
+  "...MMmmnnx...",
+  "..YYGGGGgz...",
+  ".YYGYGGGggz..",
+  "..GGGGgggz...",
+  "...MMmmnx....",
+  "..MWMMmmnx...",
+  "..MWMMmmnx...",
+  "..MWMmmmnx...",
+  "..MMMmmnnx...",
+  "...MMmmnx....",
+  "...MMmmnx....",
+  "...xxxxxx....",
+  "..MMMmmnnx...",
+  "..MWMMmmmnnx.",
+  ".MWWMMmmmnnnx",
+  ".nnnnnnnxxxxx",
 ];
 
 // ---- the surcoat's skirt: x 14, rows 33..41 (folds, a gold hem) ----
 const SKIRT = [
-  "...RRrrRrrqrrqqqu...",
-  "..PRRrrRRrqrrrqquu..",
-  "..PRRrqRRrqrrrqquu..",
-  "..PRrrqRRrqqrrqquu..",
-  ".PRRrrqPRrrqrrqqquu.",
-  ".PRRrquPRrrqrrrqquu.",
-  ".PRRrquRRrrqurrqquu.",
-  ".RRrrquRRrqqurrqqqu.",
-  ".YYGGgzYGGGgzGGgggz.",
+  "....RRrrRrrqrrqqqu....",
+  "...PRRrrRRrqrrrqquu...",
+  "...PRRrqRRrqrrrqquu...",
+  "..PRRrrqPRrrqrrqqquu..",
+  "..PRRrquPRrrqurrqqquu.",
+  ".PRRrrquRRrrqurrrqqquu",
+  ".YYGGGgzYGGGGgzGGGgggz",
 ];
 
 // ---- the torso: x 14, rows 20..32 (mail collar, gorget, ridged breastplate, gold band, fauld, belt and buckle) ----
@@ -160,18 +164,18 @@ const FARPAULD = [
 // ---- the head: x 16, rows 5..20 (domed helm, gold brow band, cheek guard, the open face turned to our right) ----
 const HEAD = [
   "......MMMMm......",
-  "....MWWMMmmmn....",
-  "..MMWWMMMmmmmnn..",
-  ".MMWWMMMmmmmmnnx.",
-  ".MWWMMMmmmmmmnnx.",
-  ".MMMMMmmmmmmnnxx.",
-  ".YYYGYGGGGGGGggz.",
-  ".GGggggggggggzzz.",
-  ".Mmnxtbbbttbbttn.",
-  ".MmnxSIESAtIEstn.",
-  ".MmnxSIeSAtIestx.",
-  ".MmnxSSpSStssstx.",
-  "..mnxsSSSvvsstk..",
+  "....MWWMMmMnn....",
+  "..MMWWMMMmMnmnn..",
+  ".MMWWMMMmmMnmnnx.",
+  ".MWWMMMmmmMnmnnx.",
+  ".MMMMMmmmmMnnnxx.",
+  ".YYYGYGGGGPRGggz.",
+  ".GGggggggggqgzzz.",
+  ".Mmnxtbbbtttbbtn.",
+  ".MmnxSSIESAtIEtn.",
+  ".MmnxSSIeSAtIetx.",
+  ".MmnxSppSSAtsstx.",
+  "..mnxsSSSvvtstk..",
   "...nxksSSSsstk...",
   "....ckktsstkk....",
   "....cckkttkkk....",
@@ -182,9 +186,14 @@ const BLINK = HEAD.map((r, i) => (i === 9 ? r.replace(/[IE]/g, "S") : i === 10 ?
 const SWORD = [
   "....LLl....",
   "....Lll....",
-  "YYGGGGGGggz",
-  "Gz..WBd..gz",
-  ...Array(21).fill("....WBd...."),
+  "YYGGGYGGggz",
+  "Gz.WBdBd.gz",
+  ...Array(4).fill("...WBdBd..."),
+  "...WWWBd...",
+  "...WWdBd...",
+  ...Array(13).fill("...WBdBd..."),
+  "....WBd....",
+  "....WBd....",
   ".....B.....",
 ];
 
@@ -202,7 +211,7 @@ const ARM = [
   ".....MMmmnnx..",
   "..YGMMMmmnx...",
   ".MWMMmmnnx....",
-  ".MMMmmnnx.....",
+  ".MnMnmnnx.....",
   "..nmmnx.......",
 ];
 
@@ -238,10 +247,10 @@ const SHIELD = [
 const build = ({ dy = 0, sway = 0, blink = 0 } = {}) => {
   let g = EMPTY;
   g = lay(g, sway ? nudge(CAPE, 0, 24, 13, 29, 1, 0) : CAPE, 5, 26);
-  g = lay(g, sway ? nudge(PLUME, 0, 3, 16, 7, -1, 0) : PLUME, 9, 2 + dy);
-  g = lay(g, FARLEG, 25, 42);
-  g = lay(g, NEARLEG, 15, 42);
-  g = lay(g, SKIRT, 14, 33);
+  g = lay(g, sway ? nudge(PLUME, 0, 5, 19, 9, -1, 0) : PLUME, 8, 2 + dy);
+  g = lay(g, FARLEG, 27, 40);
+  g = lay(g, NEARLEG, 14, 40);
+  g = lay(g, SKIRT, 13, 33);
   g = lay(g, TORSO, 14, 20 + dy);
   g = lay(g, FARPAULD, 29, 21 + dy);
   g = lay(g, blink ? BLINK : HEAD, 16, 5 + dy);
