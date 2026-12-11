@@ -184,12 +184,12 @@ const leg = (g, { x, hip, kneeOff, knee, sole, foot, far }) => {
 const PH = [
   { kneeOff: 4, knee: "n", sole: 62, foot: "heel" },    // 0 contact: the heel comes down nearest us, the lowest on screen
   { kneeOff: 4, knee: "n", sole: 62, foot: "near" },    // 1 down: flat, taking the weight
-  { kneeOff: 4, knee: "n", sole: 61, foot: "mid" },     // 2 under him
-  { kneeOff: 4, knee: "n", sole: 60, foot: "back" },    // 3 behind: higher on screen, smaller
+  { kneeOff: 4, knee: "n", sole: 62, foot: "mid" },     // 2 under him
+  { kneeOff: 4, knee: "n", sole: 61, foot: "back" },    // 3 behind: higher on screen, smaller
   { kneeOff: 3, knee: "n", sole: 60, foot: "toe" },     // 4 push-off: the heel lifts, the knee bends
   { kneeOff: 2, knee: "up", sole: 58, foot: "hang" },   // 5 lifted: the knee comes up toward us
   { kneeOff: 1, knee: "up", sole: 58, foot: "hang" },   // 6 passing: the knee highest, the foot hanging under it
-  { kneeOff: 2, knee: "up", sole: 61, foot: "reach" },  // 7 reaching: the foot swings down toward us, toe up
+  { kneeOff: 2, knee: "up", sole: 62, foot: "reach" },  // 7 reaching: the foot swings down toward us, toe up
 ];
 const LX = 21, RX = 30;   // the walk's two legs, each in its own column under its hip (the idle stands wider: 19)
 const legs = (g, l, r, hipL, hipR, lx = LX) => {

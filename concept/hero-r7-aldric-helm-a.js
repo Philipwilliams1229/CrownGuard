@@ -118,8 +118,12 @@ const BASE = [
 // ---- the idle loop: a breath (everything above the hem, sword and shield with it, down a pixel), the plume's tail
 // and the cape's hem sway, a glance aside and a blink ----
 const breath = (g) => shift(g, 0, 43, 0, 1);
-// the plume's tail lifts a pixel to the right (box given in BASE rows; dy follows a breath)
-const plume = (g, dy = 0) => nudge(g, 37, 8 + dy, 44, 20 + dy, 1, 0);
+// the plume's falling tail swings a pixel to the right (box given in BASE rows; dy follows a breath); the column it
+// leaves is refilled from the frame so no hole opens
+const plume = (g, dy = 0) => {
+  const moved = nudge(g, 38, 12 + dy, 44, 20 + dy, 1, 0);
+  return put(moved, 38, 12 + dy, g.slice(12 + dy, 21 + dy).map((r) => r[38]));
+};
 // the cape's back edge swings a pixel out; the column it leaves is refilled from BASE so no hole opens
 const hem = (g) => {
   const moved = nudge(g, 42, 40, 48, 58, 1, 0);

@@ -48,10 +48,10 @@ const HEAD_L = [
   "..rTsssSSSRRaDCCCBa.......",  // 11
   "...rTtttSSRRaDECCBa.......",  // 12
   "..rTSpeRSSRRaDACCBa.......",  // 13
-  ".rTSSRTSSSRUaBBBBBBa......",  // 14
-  ".rRUSRRSSSRUaDDDCCCBa.....",  // 15
+  ".rTSSRTTSSRUaBBBBBBa......",  // 14
+  ".rRUSSSRSSRUaDDDCCCBa.....",  // 15
   "...rTSSSSSRUaCCCCBBBa.....",  // 16
-  "...ruuRSSSRraBAAAAAAa.....",  // 17
+  "...ruUSSSSRraBAAAAAAa.....",  // 17
   "..rSTSSSrrUUaaaaaaaa......",  // 18
   "...rrrrrUR................",  // 19
 ];
@@ -71,10 +71,10 @@ const HEAD_R = [
   ".......aDCCCBaTSSSSsssTr..",  // 11
   ".......aDECCBaTSSStttSr...",  // 12
   ".......aDACCBaTSSSRepSSr..",  // 13
-  "......aBBBBBBaSTSSSTRSSSr.",  // 14
-  ".....aDDDCCCBaSSSSSRRSURr.",  // 15
+  "......aBBBBBBaSTSSTTRSSSr.",  // 14
+  ".....aDDDCCCBaSSSSRSSSURr.",  // 15
   ".....aCCCCBBBaRSSSSSSSr...",  // 16
-  ".....aBAAAAAAarSSSSRuur...",  // 17
+  ".....aBAAAAAAarSSSSSUur...",  // 17
   "......aaaaaaaaRUrrSSSSRr..",  // 18
   "................RUrrrrr...",  // 19
 ];
