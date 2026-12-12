@@ -246,16 +246,16 @@ function buildWorld() {
     }
     let hp = 0;
     for (const P of PEAKS) {
-      const dx = ux - P.x, dy = (uy - P.y) * 1.25; if (Math.abs(dx) > P.r * 1.3 || Math.abs(dy) > P.r * 1.3) continue;
+      const dx = ux - P.x, dy = (uy - P.y) * 0.9; if (Math.abs(dx) > P.r * 1.4 || Math.abs(dy) > P.r * 1.4) continue;
       const th = Math.atan2(dy, dx), R = P.r * (1 + 0.16 * Math.sin(3 * th + P.s * 1.7) + 0.09 * Math.sin(5 * th + P.s * 2.3) + 0.05 * Math.sin(8 * th + P.s));
       const d = Math.hypot(dx, dy) / R + (fbm(x / 9, y / 9, 90 + P.s) - 0.5) * 0.16; if (d >= 1) continue;
-      const k = Math.pow(1 - d, 1.45) * (0.82 + 0.32 * ridged(x / 13, y / 13, 91 + P.s) * d + 0.18 * (1 - d));   // spurs and gullies, a gentle foot
+      const k = Math.pow(1 - d, 1.15) * (0.82 + 0.32 * ridged(x / 13, y / 13, 91 + P.s) * d + 0.18 * (1 - d));   // spurs and gullies, a gentle foot
       if (P.h * k > hp) { hp = P.h * k; pk[i] = P.h; }
     }
     hm = Math.max(hm, hp);
     let H = Math.max(hb, hm + hb * 0.25);
     // the low ground between the fells' feet runs green up toward the crest (meadow and wood fingers)
-    warm[i] = Math.min(1, warm[i] + 0.4 * sstep(26, 8, hm) * Math.exp(-(((uy - RIDGE_Y - 8) / 12) ** 2)));
+    warm[i] = Math.min(1, warm[i] + 0.4 * sstep(26, 8, hm) * sstep(0.12, 0.4, warm[i]) * Math.exp(-(((uy - RIDGE_Y - 12) / 12) ** 2)));   // only lengthens the warm fingers
     H += (ridged(x / 40, y / 40, 12) - 0.55) * Math.min(8, H * 0.14);
     // the road's country: low and even, climbing to the saddle at the gate
     const r = near(road, x, y), rb = near(branch, x, y), rd = Math.min(r.d, rb.d);

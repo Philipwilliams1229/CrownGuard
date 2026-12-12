@@ -61,7 +61,7 @@ const FLOE = RP(["#6e8fb2", "#a9c3da", "#d3e3f0", "#eef5fb", "#ffffff"]);
 const INK = hx("#1a1626");
 const SNOW3 = [SNOW[1], SNOW[3], SNOW[5]], ROCK3 = [ROCK[1], ROCK[2], ROCK[4]], ICE3 = [ICE[1], ICE[2], ICE[3]], GRAV2 = [GRAV[2], GRAV[3]];
 const SEAB = [SEA[5], SEA[3], SEA[2], SEA[1]], SHELF = hx("#3f8c9c");
-const STOPC = RP(["#8c97c2", "#a6b1d6"]), YARDC = RP(["#6f7898", "#868faf"]);
+const STOPC = RP(["#8c97c2", "#a6b1d6"]), YARDC = RP(["#7a7280", "#9c94a0"]);
 const OGIVES = [];   // filled once the glacier's length is known
 const CREV = [[0.17, -0.32], [0.2, 0.22], [0.23, -0.04], [0.5, 0.42], [0.54, 0.12], [0.91, -0.24], [0.94, 0.26], [0.965, 0.0]];
 const WARM = hx("#ffc864"), WARM2 = hx("#ff9a3c");
