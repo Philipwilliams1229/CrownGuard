@@ -159,15 +159,17 @@ const horn = (sh, hd, ang, z, o = {}) => {
   const u = [Math.cos(ang), Math.sin(ang)], n = [u[1], -u[0]], bk = o.back ?? 3.2, L = o.len ?? 6.4, cu = o.curl ?? 1.4;
   const at = (t, s = 0) => [hd[0] + u[0] * t + n[0] * s, hd[1] + u[1] * t + n[1] * s];
   const pts = [at(-bk, -0.3 * cu), at(-bk * 0.3, 0.1 * cu), at(L * 0.45, 0.45 * cu), at(L, cu)];
-  sh.tube(pts, [1.1, 1.5, 2.1, 2.9], "efj", z, { lit: (q) => q < 0.7 });
-  sh.tube([at(L - 0.4, cu), at(L + 0.3, cu * 1.05)], 2.9, "gGG", z + 0.01, { lit: () => true });
+  sh.tube(pts, [1.3, 1.8, 2.5, 3.3], "efj", z, { lit: (q) => q < 0.7 });
+  sh.line(at(L + 0.4, cu - 3), at(L + 0.4, cu + 3), "G", z + 0.01);   // the gold rim across the bell's mouth
   sh.dot(...at(-bk * 0.55, -0.2 * cu), "G", z + 0.02);
   return at(L + 0.6, cu * 1.1);   // the bell's mouth
 };
+// where the horn hangs: the front of his belt (the levy's hand takes it from here)
+const HORN_AT = (P) => [P[0] + 4.4, P[1] - 7], HANG = 1.75, HANG_O = { back: 1.4, len: 4.6, curl: 1 };
 // the horn's blast: two or three pale arcs leaving the bell (free-flying FX letters), opening as they travel
 const blast = (sh, bell, ang, k, z) => {
   for (let i = 0; i < 3; i++) {
-    const t = (k * 1.6 + i * 0.34) % 1, r = 2.5 + t * 8, sp = 0.45 + t * 0.45, a0 = ang - sp, a1 = ang + sp;
+    const t = (k * 1.6 + i * 0.34) % 1, r = 2 + t * 6, sp = 0.3 + t * 0.25, a0 = ang - sp, a1 = ang + sp;
     if (k <= 0 || t > 0.95) continue;
     const pts = []; for (let q = 0; q <= 4; q++) { const a = a0 + ((a1 - a0) * q) / 4; pts.push([bell[0] + Math.cos(a) * r, bell[1] + Math.sin(a) * r]); }
     for (let q = 0; q < 4; q++) sh.line(pts[q], pts[q + 1], t < 0.5 ? "x" : "y", z);
@@ -208,19 +210,26 @@ export const drawSide = (sh, F, o = {}) => {
   const hk = p.horn != null ? R.clamp(p.horn, 0, 1) : null;
   if (hk != null) {
     // the mouth: stamp column 8.5, row 13 of the helm (on N); the fist holds the horn 3 px ahead of it, a little low
-    const mouth = [Nl[0] + 1.5 + 2.8, Nl[1] - 1 + 0.6], hb = [P[0] + 4.4, P[1] - 7];
+    // second look (lead): the free arm comes ACROSS IN FRONT of the chest, elbow dropped, the fist at the mouth from the near-front
+    // side, so the horn's bell points up and forward clear of the haft and the brim
+    const mouth = [Nl[0] + 4.6, Nl[1] - 1], hb = HORN_AT(P);
     const e = hk * hk * (3 - 2 * hk), arc = Math.sin(Math.PI * hk) * 3;   // the hand rises on an arc out in front of the chest
-    gp = [hb[0] + (mouth[0] - hb[0]) * e + arc, hb[1] + (mouth[1] - hb[1]) * e]; side = 1;
+    gp = [hb[0] + (mouth[0] - hb[0]) * e + arc, hb[1] + (mouth[1] - hb[1]) * e]; side = hk < 0.15 ? 1 : -1;   // the fold turns over while the arm is near straight
   }
   const sF2 = [sF[0], sF[1] + 0.4], fa = p.free ? { mid: sk.eF, end: sk.hdF } : R.ik(sF2[0], sF2[1], gp[0], gp[1], BONES.upper, BONES.fore, side);
-  sh.tube([sF2, fa.mid, fa.end], [2.8, 2.4, 2.1], "bBc", 1, { body: "sleeveF", weld: true });
-  // the horn and its fist go OVER the haft once lifted (the haft would cut the small horn in two) and under the helm
-  const fz = hk != null ? (hk > 0.5 ? 5.46 : 5.3) : p.ft ? (p.fz ?? (p.ft[0] < 8 && p.ft[1] > 6 ? 5.3 : 1.2)) : p.free ? (p.fz ?? 1.2) : hipK > 0.5 ? 5.3 : 5.6;
+  sh.tube([sF2, fa.mid, fa.end], [2.8, 2.4, 2.1], "bBc", hk != null && hk > 0.3 ? 4.5 : 1, { body: "sleeveF", weld: true });
+  // lifted, the fist and horn are in FRONT of his face's lower half (held from the near-front side), over the haft
+  const fz = hk != null ? (hk > 0.55 ? 6.05 : 5.3) : p.ft ? (p.fz ?? (p.ft[0] < 8 && p.ft[1] > 6 ? 5.3 : 1.2)) : p.free ? (p.fz ?? 1.2) : hipK > 0.5 ? 5.3 : 5.6;
   if (hk != null) {
     // the horn: hanging bell-down from the belt at rest, turned bell-up and forward at the mouth
-    const ang = 1.9 + ((p.hornA ?? -0.5) - 1.9) * (hk * hk * (3 - 2 * hk));
-    const bell = horn(sh, fa.end, ang, fz - 0.02, { back: 2.2 + 0.4 * hk, len: 6 + 0.8 * hk });
-    if (p.blow) blast(sh, bell, ang - 0.25, p.blow, 5.5);   // over the haft (they must read at 1x), under the helm and near arm
+    const eh = hk * hk * (3 - 2 * hk), ang = HANG + ((p.hornA ?? -0.5) - HANG) * eh;
+    const bell = horn(sh, fa.end, ang, hk > 0.05 ? fz - 0.01 : 4.15, { back: HANG_O.back + (3.6 - HANG_O.back) * eh, len: HANG_O.len + (7 - HANG_O.len) * eh, curl: 1 + 0.4 * eh });   // lifted, the mouthpiece reaches back past the fist into his mouth
+    if (p.blow) blast(sh, bell, -1.4, p.blow, 5.39);   // up (and a touch forward) from the bell, between the brim and the haft; under the halberd
+  } else {
+    // the horn's place in his kit: hanging from the front of his belt in every side clip, swinging a beat behind the hips
+    const sw = R.clamp(-(P[0] - lag1.P[0]) * 0.3 + (P[1] - lag1.P[1]) * 0.25 + (S ? S.c[0] * 0.12 : 0) - (lag1.P[0] - lag2.P[0]) * 0.15, -0.45, 0.45);
+    // hung, it is turned edge-on against his hip (foreshortened: shorter, the bell toward his leg); lifted it turns into view
+    horn(sh, HORN_AT(P), HANG + sw, 4.15, HANG_O);
   }
   if (p.finger > 0.5) {   // a pointing finger: one steel finger on along the forearm
     const e = fa.mid, h = fa.end, L = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1;
@@ -326,17 +335,19 @@ const LEVY = {
     const q = R.sampleKeys([
       { t: 0, p: { ...GD, horn: 0 } },
       { t: 0.13, e: "io", p: { ...GD, horn: 0.04, drop: 0.7, lean: 0.05, hy: 0.5, twist: -0.12, rise: 0.2 } },
-      { t: 0.32, e: "out", p: { ...GD, aN: [1.3, 0.92, 0], horn: 1, drop: 0, lean: -0.05, hy: -0.2, hx: -0.4, twist: 0.12, rise: 1.1, hornA: -0.15, upright: 0.08 } },
-      { t: 0.4, e: "over", p: { ...GD, aN: [1.34, 0.93, 0], horn: 1, lean: -0.09, hy: -0.3, hx: -0.9, twist: 0.2, rise: 1.8, hornA: -0.35, upright: 0.08 } },
-      { t: 0.5, e: "io", p: { ...GD, aN: [1.32, 0.93, 0], horn: 1, lean: -0.08, hy: -0.3, hx: -0.8, twist: 0.18, rise: 1.6, hornA: -0.3, upright: 0.08 } },
-      { t: 0.74, e: "lin", p: { ...GD, aN: [1.3, 0.92, 0], horn: 1, lean: -0.02, hy: -0.2, hx: -0.4, twist: 0.1, rise: 0.3, hornA: -0.15, upright: 0.08 } },
-      { t: 0.8, e: "io", p: { ...GD, horn: 0.92, lean: -0.02, hy: -0.1, twist: 0.08, rise: 0.3, hornA: 0, upright: 0.08 } },
+      { t: 0.3, e: "out", p: { ...GD, aN: [1.4, 0.96, 0], horn: 1, drop: 0, lean: -0.05, hx: -0.8, twist: 0.12, rise: 1.4, hornA: -1, upright: 0.06 } },
+      // the breath in: chest up, the head tipped well back (2 px past the lift), the bell up
+      { t: 0.38, e: "over", p: { ...GD, aN: [1.42, 0.97, 0], horn: 1, lean: -0.1, hx: -2, twist: 0.2, rise: 2.4, hornA: -1.25, upright: 0.06 } },
+      { t: 0.45, e: "io", p: { ...GD, aN: [1.42, 0.97, 0], horn: 1, lean: -0.09, hx: -1.9, twist: 0.19, rise: 2.2, hornA: -1.22, upright: 0.06 } },
+      // the held blow (~0.37 s): only the chest empties
+      { t: 0.74, e: "lin", p: { ...GD, aN: [1.4, 0.96, 0], horn: 1, lean: -0.06, hx: -1.5, twist: 0.15, rise: 0.3, hornA: -1.15, upright: 0.06 } },
+      { t: 0.82, e: "io", p: { ...GD, horn: 0.9, lean: -0.02, hx: -0.4, twist: 0.08, rise: 0.3, hornA: -0.8, upright: 0.05 } },
       { t: 0.91, e: "out", p: { ...GD, horn: -0.06, drop: 0.5, lean: 0.04, hy: 0.4, twist: -0.06, rise: 0.3 } },
       { t: 1, e: "io", p: { ...GD, horn: 0 } },
     ], ph);
-    const blow = ph > 0.47 && ph < 0.79 ? (ph - 0.47) / 0.32 : 0;
+    const blow = ph > 0.44 && ph < 0.77 ? (ph - 0.44) / 0.33 : 0;
     // while he blows the effort shakes the horn a little (a quarter pixel of the head, every other frame)
-    return { ...q, blow, hx: q.hx + (blow ? 0.25 * Math.sin(ph * 90) : 0) };
+    return { ...q, blow, hx: q.hx + (blow ? 0.2 * Math.sin(ph * 90) : 0) };
   },
 };
 const SIDE = {
@@ -345,9 +356,9 @@ const SIDE = {
   // stands clear of the brim; the sweep's keys and timing are the game's
   // Fourth pass: it starts from and settles back into the standing guard of the idle (the haft upright before him, not the
   // game's GUARD, which leans it across his chest and face in this build): the guard's near arm and haft angle blend into the
-  // game's keys over the first 0.1 and back over the last 0.15 of the clip
+  // game's keys over the first 0.2 and back over the last 0.15 of the clip
   attack: (() => { const A = clipOf(GAME.attack), gA = guard({}).aN, ssf = (t) => { t = R.clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-    return { ...A, pose: (ph) => { const q = A.pose(ph), k = Math.max(0, 1 - Math.abs(ph - 0.72) / 0.2), g = Math.max(1 - ssf(ph / 0.1), ssf((ph - 0.85) / 0.15));
+    return { ...A, pose: (ph) => { const q = A.pose(ph), k = Math.max(0, 1 - Math.abs(ph - 0.72) / 0.2), g = Math.max(1 - ssf(ph / 0.2), ssf((ph - 0.85) / 0.15));
       const aN = [q.aN[0], Math.min(1, q.aN[1] + 0.13 * k), q.aN[2]];
       return g > 0 ? { ...q, aN: [aN[0] + (gA[0] - aN[0]) * g, aN[1] + (gA[1] - aN[1]) * g, g > 0.5 ? 0 : aN[2]], upright: 0.05, upK: g } : { ...q, aN }; } }; })(),
   spin: clipOf(GAME.spin),
