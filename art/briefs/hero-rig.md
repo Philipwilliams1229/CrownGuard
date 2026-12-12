@@ -101,3 +101,25 @@ were thin outlined tubes, every garment was cut by lines, the trunk was one rigi
   already scored 0.75-1.3 of the game's, so stiffness was about HOW parts move, not how many pixels change).
 - Page: `node scripts/hero-rig-page.mjs out=... notes=... [prev=v2]` now shows game today | last seen | new attempt.
 Weak spots were labelled on the page and NOT sent to Fable this round (a fast turn on the owner's note).
+
+## Third pass (same day; the owner's notes on the second page, their words)
+"issues with aldric shield, it sits in front of his shoulder pad. sword looks different on front view. feet look weird on new
+attempt front view. his legs could be wider as well. chest plat blends into helmer when moving. Gold stripe on shoulder pad moves
+separately. osric attack was actyally better in the body on the first attempt, but i like the new attack swing on the new attempt.
+can you lighten his skin abit too he blends in with his robe. head separates from body on rear view. Have hale hold the lance with
+one hand while awlking. More upright. side view. Can you also lighten up his armor again. On front and back views he looks
+bowlegged. Ysoldes hair went grey. Also she doestnt have the lighting effect on her from her mage staff. Take this and run with it.
+I want highger quality results! no floating body parts, check to make sure the legs walk correctly, polish! do your best. Review it
+and fix before bringing it back to me."
+Rules for every hero from these notes (not only the one named):
+- NO FLOATING PARTS: `scripts/hero-rig-check.mjs` now fails any loose piece of 3+ px in any frame (8-way); free-flying fx use
+  letters of their own listed in the module's `FX` export. A head always has a neck / collar joining it from every view.
+- One weapon, one drawing: the weapon in FRONT / BACK is the side view's and the idle's (same size, same letters).
+- A piece and its trim are ONE part on ONE anchor (a pauldron's gold stripe never moves by itself).
+- Gear order follows the body: a shield hangs from the forearm BELOW / BEHIND the pauldron.
+- Toward / away: feet under their hips, knees straight between (viewPose `kneeOut` 0), end-on feet drawn for that view.
+- Tones stay the picked idle's (Hale's steel, Ysolde's pale hair): compare against the idle after any redraw; skin must stand
+  off the garment behind it (Osric).
+- A caster's light falls ON her (Ysolde): a lit rim on the parts facing the crystal, as the game's spell light.
+- `-v3.js` = the second published pass (what these notes are about). The lead reviews every clip and sends work back BEFORE the
+  owner sees it (owner: "Review it and fix before bringing it back to me").
