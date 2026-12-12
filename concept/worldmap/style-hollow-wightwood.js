@@ -688,6 +688,7 @@ function wallArcs() {
   for (let k = 0; k < NA; k++) {
     const a0 = -Math.PI + (k / NA) * 2 * Math.PI, a1 = a0 + 2 * Math.PI / NA, pts = [];
     for (let a = a0; a < a1; a += 0.0025) { const h = wallH(a); if (!h) continue;
+      const qx = WR.x + Math.cos(a) * WR.rx, qy = WR.y + Math.sin(a) * WR.ry; if (sunk(qx, qy) || qE(BITE, qx, qy) < 1.25) continue;   // gone under the water, or into the bite
       for (const r of [0.985, 1.01]) pts.push([WR.x + Math.cos(a) * WR.rx * r, WR.y + Math.sin(a) * WR.ry * r, h, a]); }
     if (!pts.length) continue;
     const x0 = Math.floor(Math.min(...pts.map((p) => p[0]))) - 1, x1 = Math.ceil(Math.max(...pts.map((p) => p[0]))) + 1;
@@ -706,6 +707,20 @@ function wallArcs() {
   }
   return out;
 }
+
+// a stretch of the old wall standing up out of the water: lit top, a pale waterline at its foot
+function wallFrag(seed, len, h, slope) { return memo(`wf${seed}`, () => { const St = P.stone, rise = Math.round(Math.abs(slope) * len), s = new Spr(len, h + rise + 1, slope < 0 ? 0 : len - 1, h + rise);
+  for (let x = 0; x < len; x++) { const base = h + rise - Math.round((slope < 0 ? x : len - 1 - x) * Math.abs(slope)), end = Math.min(x, len - 1 - x);
+    const hh = Math.max(2, h - (end < 2 ? 3 - end : 0) - (hash(x, seed, 881) > 0.8 ? 1 : 0));
+    for (let y = base - hh; y <= base; y++) s.set(x, y, y === base ? [150, 160, 146] : y === base - hh ? St[4] : y === base - hh + 1 ? St[3] : (x + y) % 5 === 0 ? St[1] : slope < 0 ? St[2] : St[1]); }
+  return outlined(s); }); }
+// a drowned house: only its slate ridge above the water, a 1-px pale waterline round its foot
+function sunkRoof(seed) { return memo(`sr${seed}`, () => { const w = 11 + (seed % 3) * 2, mid = w >> 1, h = 5 + (seed % 2), s = new Spr(w, h + 1, mid, h), rr = P.slate;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (Math.abs(x - mid) <= y + 1 + (w - 11) / 2 * (y / h)) s.set(x, y, x === mid ? rr[3] : x < mid ? rr[y === 0 ? 3 : 2] : rr[1]);
+  if (seed % 3 === 1) for (let y = 1; y < h; y++) s.set(mid + 2, y, y % 2 ? P.bark[1] : null);   // rafters through a stripped patch
+  if (seed % 3 === 2) { s.set(mid - 3, 0, P.stone[3]); s.set(mid - 3, 1, P.stone[2]); }   // a chimney stub
+  for (let x = 0; x < w; x++) if (s.c[(h - 1) * w + x]) s.set(x, h, [150, 160, 146]);
+  return outlined(s); }); }
 
 // ---------- the bake ----------
 const CACHE = {};
@@ -922,7 +937,19 @@ function bake(sunId) {
   const kp = add(seatKeep(), 526, 422, { seat: 1 });
   add(gatehouse(), WR.x, WR.y - WR.ry + 4, { seat: 1 });
   add(church(), 632, 430, { seat: 1 });
-  for (const [a, big] of [[Math.PI, 1], [-0.55, 1], [2.55, 1], [1.2, 1], [0.02, 1]]) add(stump(), WR.x + Math.cos(a) * WR.rx, WR.y + Math.sin(a) * WR.ry + 3);
+  for (const [a, big] of [[Math.PI, 1], [-0.55, 1], [2.55, 1], [0.02, 1]]) add(stump(), WR.x + Math.cos(a) * WR.rx, WR.y + Math.sin(a) * WR.ry + 3);
+  // the sunk end: the wall's stubs standing in the water, the drowned houses' ridges inside them
+  for (const [a, len, h, sd] of [[0.3, 8, 7, 1], [0.56, 14, 6, 2], [1.0, 18, 8, 3], [1.2, 10, 5, 4]]) { const tx = -Math.sin(a) * WR.rx, ty = Math.cos(a) * WR.ry, sl = clamp(ty / (Math.abs(tx) || 1), -0.8, 0.8);
+    add(wallFrag(sd, len, h, sl), WR.x + Math.cos(a) * WR.rx, WR.y + Math.sin(a) * WR.ry + 2, { wet: 1, reflect: 1 }); }
+  for (const [x, y, sd] of [[608, 462, 0], [628, 456, 1], [646, 450, 2], [628, 470, 3], [604, 478, 4]]) add(sunkRoof(sd), x, y, { wet: 1, reflect: 1 });
+  // the arms of the mere: dead trunks standing out in them
+  for (const o of ARMS) for (let k = 0; k < 60; k++) { const x = o.x + (R() - 0.5) * 2 * o.rx, y = o.y + (R() - 0.5) * 2 * o.ry, i = (y | 0) * W + (x | 0);
+    if (x < 0 || y < 0 || x >= W || y >= H || kind[i] !== 1 || dL[i] < 2 || qE(o, x, y) > 1.1 || R() < 0.45 || road[i] || dR[i] < 6) continue;
+    if (items.some((it) => it.wet && Math.abs(it.x - x) < 7 && Math.abs(it.y - y) < 4)) continue;
+    add(R() < 0.15 ? bole((R() * 8) | 0) : deadB((R() * 14) | 0, 0.7 + R() * 0.5, R() < 0.4), x, y, { wet: 1, reflect: R() < 0.5, tree: 1 }); }
+  // the beck's delta: reeds on its mud bars
+  for (let k = 0; k < 160; k++) { const x = 662 + (R() - 0.5) * 44, y = 346 + (R() - 0.5) * 30, i = (y | 0) * W + (x | 0);
+    if (kind[i] || road[i] || qE({ x: 662, y: 346, rx: 22, ry: 16 }, x, y) > 1 || R() < 0.4) continue; add(tuft((R() * 8) | 0, true), x, y); }
   for (const [g] of GAPS.slice(1)) for (let k = -1; k <= 1; k++) { const a = g + k * 0.06, x = WR.x + Math.cos(a) * WR.rx * (1.04 + 0.03 * k), y = WR.y + Math.sin(a) * WR.ry * 1.05 + 2;
     add(cairn(60 + k + Math.round(g * 10), 0.7 + 0.2 * (k === 0)), x, y, { wet: kind[(y | 0) * W + (x | 0)] ? 1 : 0 }); }
   // the houses: roofless shells and fallen-roofed houses along the lanes; nothing where the keep, church, gate and yard stand

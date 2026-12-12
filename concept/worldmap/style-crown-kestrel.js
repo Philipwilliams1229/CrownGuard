@@ -696,7 +696,7 @@ function build(sunId) {
   // the warehouses on the quay, gable-on to the water, a gap where the high street comes down
   for (const [u, v, roof, wall] of [[94.6, 96.6, ROOF_SLATE, WALL_STONE], [99.6, 95.6, ROOF_TILE, WALL_TIMBER], [111.2, 94.9, ROOF_SLATE, WALL_STONE], [116.2, 95.4, ROOF_TILE, WALL_LIME]]) add(house(17, 7, 7, roof, wall, { rise: 3, ol: 0.45, door: true }), u, v, { big: 1 });
   add(craneSprite(), 104.4, 96.6);
-  { const lt = tower(2, 9, ROOF_SLATE, { flat: true, win: true }); add(lt, 88.8, 101.4, { harbour: 1 }); }      // the harbour light at the quay's end
+  { const lt = tower(2, 9, ROOF_SLATE, { flat: true, win: true }); add(lt, 104.2, 117.4, { harbour: 1 }); }      // the beacon light on the west mole's tip
   // the watermill on the beck, its race and weir; the ropewalk; salt pans and net racks on the shore
   { const ml = house(18, 8, 8, ROOF_THATCH, WALL_LIME, { rise: 4, chimney: true }); add(ml, MILL.u - 5.6, MILL.v + 0.4, { big: 1 }); }
   { const rw = house(64, 4, 3, ROOF_TILE, WALL_TIMBER, { rise: 2, ol: 0.45, door: false }); add(rw, 119, 52.8); }
@@ -802,6 +802,9 @@ function build(sunId) {
           if (shade) idx += 0.8;
           c = WATER[clamp(Math.round(idx), 1, 6)]; t = 0.6 - (shade ? 0.3 : 0);
           if (wy > WY0 + 3 && !wat[I(x, wy - 2)] && mat[I(x, wy - 2)] !== MAT.MUD) c = mix(c, WATER[6], 0.35);
+          // the open sea: a broken foam line on every shore, mole and reef
+          if (wk === 2 && along[i] === 9000 && dd < 0.45 && ((x + (sy >> 1)) % 7) < 5) c = mix(c, [236, 240, 232], 0.75);
+          else if (wk === 2 && along[i] === 9000 && dd > 0.45 && dd < 0.9 && ((x + sy * 2) % 11) < 3) c = mix(c, WATER[1], 0.5);
           c = grade(c, t);
           if (SUN.warm && !shade) {
             c = mix(c, [236, 150, 96], 0.12 * SUN.warm);

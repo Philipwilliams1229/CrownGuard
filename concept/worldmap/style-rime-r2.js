@@ -813,12 +813,15 @@ function bake(sunId) {
     const w0 = sc.findIndex((q) => q.wet); if (w0 < 1) continue;
     let b0 = w0; while (b0 > 0 && Math.hypot(P[b0][0] - P[w0][0], P[b0][1] - P[w0][1]) < 4.6) b0--;   // the lip, a few steps back from the water
     const A = sc[b0], Z = sc[w0], n = Math.max(Math.abs(Z.sy - A.sy), Math.abs(Z.gx - A.gx), 1);
-    for (let q = 0; q <= n; q++) { const X = Math.round(A.gx + (Z.gx - A.gx) * q / n), Y = Math.round(A.sy + (Z.sy - A.sy) * q / n) - 1;
-      if (Y < 0 || Y >= PH) continue;
-      const top = q < 2;                                                 // wet dark rock either side of the white water
-      setp(X - 2, Y, top ? FALL2 : ROCK[1]); setp(X - 1, Y, MILK[3]); setp(X, Y, hx("#ffffff")); setp(X + 1, Y, q % 3 ? hx("#ffffff") : FALL); setp(X + 2, Y, MILK[2]); setp(X + 3, Y, top ? FALL2 : ROCK[0]);
-      for (const dx of [-2, -1, 0, 1, 2, 3]) own[Y * PW + X + dx] = -1; falls.push([X, Y, q], [X + 1, Y, q]); }
-    for (let j = -1; j <= 3; j++) for (let q = -6; q <= 6; q++) if (Math.abs(q) + Math.abs(j - 1) * 2.6 < 7 && bay(Z.gx + q, Z.sy + j) < (Math.abs(q) < 3 ? 1 : 0.55)) { setp(Z.gx + q, Z.sy + j, FOAM); own[(Z.sy + j) * PW + Z.gx + q] = -1; }   // the pool's foam
+    const pts = []; for (let q = 0; q <= n; q++) pts.push([Math.round(A.gx + (Z.gx - A.gx) * q / n), Math.round(A.sy + (Z.sy - A.sy) * q / n) - 1, q]);
+    for (const [X, Y, q] of pts) for (let dx = -6; dx <= 6; dx++) {                       // a dark wet rock face behind the fall, 12 px wide
+      if (Y < 0 || Y >= PH || X + dx < 0 || X + dx >= PW) continue; const e = Math.abs(dx) + (q < 2 ? 3 : 0) + hash(X + dx, Y, 89) * 1.5; if (e > 6.5) continue;
+      setp(X + dx, Y, Math.abs(dx) > 4 ? ROCK[1] : ROCK[0]); own[Y * PW + X + dx] = -1; }
+    for (const [X, Y, q] of pts) { if (Y < 0 || Y >= PH) continue;                         // the fall: two white, one pale blue
+      setp(X - 1, Y, hx("#ffffff")); setp(X, Y, q % 4 === 1 ? FALL : hx("#ffffff")); setp(X + 1, Y, MILK[4]); falls.push([X - 1, Y, q], [X, Y, q]); }
+    for (let j = -2; j <= 4; j++) for (let q = -7; q <= 7; q++) {                          // a ring of dark open water, then the foam fan
+      const e = (q / 7) ** 2 + ((j - 1) / 3) ** 2, X = Z.gx + q, Y = Z.sy + j; if (X < 0 || X >= PW || Y < 0 || Y >= PH || e > 1) continue;
+      const foam = (q / 3.4) ** 2 + ((j - 0.5) / 1.6) ** 2 < 1; setp(X, Y, foam ? (bay(X, Y) < 0.85 ? FOAM : hx("#ffffff")) : SEA[1]); own[Y * PW + X] = -1; }
   }
   const visible = (gx, gy) => { const { sy, i } = at(gx, gy); if (sy < 0 || sy >= PH) return false; const o = own[sy * PW + gx]; return o >= 0 && Math.abs(((o / PW) | 0) - gy) <= 3; };
   // sprite shadows, then sprites (back to front)
