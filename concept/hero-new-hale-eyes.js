@@ -22,7 +22,7 @@ export const LEGEND = {
   // skin in the brim's shadow: dark, body, lit
   s: "#8a5a4c", S: "#b5836a", k: "#d2a486",
   // the eyes: a warm brown iris, lightened to read in the brim's shadow (its glint is the steel glint, w)
-  i: "#6b4632",
+  i: "#5a3a2c",
 };
 
 const F0 = [

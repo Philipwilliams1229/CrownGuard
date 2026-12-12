@@ -1,7 +1,8 @@
 // Hero style round 18 (art/briefs/hero-style.md, "# Round 18"): Wren with the eye recipe. A copy of
 // hero-new-wren-jaw-2.js (the owner's pick) with ONLY the face pixels changed: each eye is a navy lash over a cream
-// glint and a green iris (the near eye), the far eye a lash and iris sliver beside the nose, both looking right; the
-// mouth a muted rose; a fifth frame blinks (the eye closes to the lash line one row down). Written by
+// glint and a green iris, the far eye a 1-px lash and iris beside the nose, the eyes one row lower than jaw-2's dots so
+// a row of brow skin parts the lashes from the hat's brim, both looking right; the
+// mouth a muted rose, one pixel, moved one column toward the face's front; a fifth frame blinks (the eye closes to the lash line one row down). Written by
 // scratchpad/r18-wren-eyes/gen.py. The jaw-2 header follows.
 // Hero style round 14, Wren's jaw version 2 (art/briefs/hero-style.md, "# Round 14"): a copy of round 13's figure fix 1
 // (the owner's pick) with ONLY the head changed. The face is one row taller (the cap, brim and hair lifted 1 px; the
@@ -50,10 +51,10 @@ const F0 = [
   "............afvvvvvFFfffaaNa......",  // 8
   "........a...aaaafffffffffaNa......",  // 9
   ".....a.aRa.aHHHaaaaaaaaaaaana.....",  // 10
-  "....aRaaCa.aoohassaasasa.aNna.....",  // 11
-  "....aCCaCaaooHhakkCiSiSa.aNna.....",  // 12
-  ".....acacaaHHHhakSSSSsa...abna....",  // 13
-  ".....acacaooHahaSSSmsSa...abna....",  // 14
+  "....aRaaCa.aoohakkSSSSsa.aNna.....",  // 11
+  "....aCCaCaaooHhakSaaSaSa.aNna.....",  // 12
+  ".....acacaaHHHhakSCiSia...abna....",  // 13
+  ".....acacaooHahaSSSSmSa...abna....",  // 14
   ".....aanaaoHhaaasaSSSa....aNna....",  // 15
   ".....abNnaHHhaaassaaa.....aNna....",  // 16
   ".....abNnaHHhaaassSaaa....cabna...",  // 17
@@ -109,10 +110,10 @@ const F1 = [
   "............afvvvvvFFfffaaNa......",  // 8
   "........a...aaaafffffffffaNa......",  // 9
   ".....a.aRa.aHHHaaaaaaaaaaaana.....",  // 10
-  "....aRaaCa.aoohassaasasa.aNna.....",  // 11
-  "....aCCaCaaooHhakkCiSiSa.aNna.....",  // 12
-  ".....acacaaHHHhakSSSSsa...abna....",  // 13
-  ".....acacaooHahaSSSmsSa...abna....",  // 14
+  "....aRaaCa.aoohakkSSSSsa.aNna.....",  // 11
+  "....aCCaCaaooHhakSaaSaSa.aNna.....",  // 12
+  ".....acacaaHHHhakSCiSia...abna....",  // 13
+  ".....acacaooHahaSSSSmSa...abna....",  // 14
   ".....aanaaoHhaaasaSSSa....aNna....",  // 15
   ".....abNnaHHhaaassaaa.....aNna....",  // 16
   ".....abNnaHHhaaassSaaa....cabna...",  // 17
@@ -167,10 +168,10 @@ const F2 = [
   "............afvvvvvFFfffaaNa......",  // 7
   "........a...aaaafffffffffaNa......",  // 8
   ".....a.aRa.aHHHaaaaaaaaaaaana.....",  // 9
-  "....aRaaCa.aoohassaasasa.aNna.....",  // 10
-  "....aCCaCaaooHhakkCiSiSa.aNna.....",  // 11
-  ".....acacaaHHHhakSSSSsa...abna....",  // 12
-  ".....acacaooHahaSSSmsSa...abna....",  // 13
+  "....aRaaCa.aoohakkSSSSsa.aNna.....",  // 10
+  "....aCCaCaaooHhakSaaSaSa.aNna.....",  // 11
+  ".....acacaaHHHhakSCiSia...abna....",  // 12
+  ".....acacaooHahaSSSSmSa...abna....",  // 13
   ".....aanaaoHhaaasaSSSa....aNna....",  // 14
   ".....abNnaHHhaaassaaa.....aNna....",  // 15
   ".....abNnaHHhaaassSaaa....cabna...",  // 16
@@ -226,10 +227,10 @@ const F3 = [
   "............afvvvvvFFfffaaNa......",  // 7
   "........a...aaaafffffffffaNa......",  // 8
   ".....a.aRa.aHHHaaaaaaaaaaaana.....",  // 9
-  "....aRaaCa.aoohassaasasa.aNna.....",  // 10
-  "....aCCaCaaooHhakkCiSiSa.aNna.....",  // 11
-  ".....acacaaHHHhakSSSSsa...abna....",  // 12
-  ".....acacaooHahaSSSmsSa...abna....",  // 13
+  "....aRaaCa.aoohakkSSSSsa.aNna.....",  // 10
+  "....aCCaCaaooHhakSaaSaSa.aNna.....",  // 11
+  ".....acacaaHHHhakSCiSia...abna....",  // 12
+  ".....acacaooHahaSSSSmSa...abna....",  // 13
   ".....aanaaoHhaaasaSSSa....aNna....",  // 14
   ".....abNnaHHhaaassaaa.....aNna....",  // 15
   ".....abNnaHHhaaassSaaa....cabna...",  // 16
@@ -286,10 +287,10 @@ const F4 = [
   "............afvvvvvFFfffaaNa......",  // 8
   "........a...aaaafffffffffaNa......",  // 9
   ".....a.aRa.aHHHaaaaaaaaaaaana.....",  // 10
-  "....aRaaCa.aoohasssssssa.aNna.....",  // 11
-  "....aCCaCaaooHhakkaaSaSa.aNna.....",  // 12
-  ".....acacaaHHHhakSSSSsa...abna....",  // 13
-  ".....acacaooHahaSSSmsSa...abna....",  // 14
+  "....aRaaCa.aoohakkSSSSsa.aNna.....",  // 11
+  "....aCCaCaaooHhakSSSSSSa.aNna.....",  // 12
+  ".....acacaaHHHhakSaaSaa...abna....",  // 13
+  ".....acacaooHahaSSSSmSa...abna....",  // 14
   ".....aanaaoHhaaasaSSSa....aNna....",  // 15
   ".....abNnaHHhaaassaaa.....aNna....",  // 16
   ".....abNnaHHhaaassSaaa....cabna...",  // 17
