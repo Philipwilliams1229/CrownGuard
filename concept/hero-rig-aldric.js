@@ -5,8 +5,8 @@
 // concept/hero-rig.js draws them. Brief: art/briefs/hero-rig-artist.md.
 // Fourth pass (2026-12-12): + idle (the game's, 8 f / 1700 ms), slam (Shield Slam, 14 f / 1100 ms, keyed: coil, drive,
 // jolt, press, recover; impact flash in FX letters), charge (Valiant Charge, 16 f / 1200 ms: two running strides on the
-// walk's foot path, then a lunge with the sword pointed ahead; dust in FX letters); FRONT now wears a true front-facing
-// helm (HEAD_F). walk / back / attack untouched (pixel-identical to -v4). Every new clip is tested so the BLADE never
+// walk's foot path, then a lunge with the sword pointed ahead; dust in FX letters). walk / front / back / attack
+// untouched (pixel-identical to -v4; a front-facing helm was tried and set aside: the owner preferred v4's helm toward us). Every new clip is tested so the BLADE never
 // touches the helm (BLADE_HITS; the approved attack is exempt: its wind-up passes behind the helm by design).
 // drawSide takes optional cutscene inputs (late chest / head anchors, springs, rolling feet, a tipped helm) for
 // concept/hero-rig-aldric-cut.js; with none of them it draws exactly as before.
@@ -48,25 +48,6 @@ export const HEAD = [
   "...admmlamda",
   "...admmmamda",
   "...aaaaaaaa.",
-];
-// the helm seen FROM THE FRONT (drawn, for the walk toward us): the same closed helm squared to us, the thin T (a 1-px
-// eye slit right across, a 1-px stem down the bevor: the owner's pick, round 10), the gold brow band, lit from the upper
-// left (light on his right cheek-plate, screen left; dark on the far one). Not a mirror: the stem sits a pixel left of
-// the middle, as the side helm's visor does
-const HEAD_F = [
-  "...aaaaaa...",
-  "..alwmmmmda.",
-  ".alwlmmmmda.",
-  "alwlmmmmmdda",
-  "awlmmmmmmdda",
-  "almmmmmmmdda",
-  "agGGGGGGGGga",
-  "adaaaaaaaada",
-  "admmmamlmdda",
-  "admmmamlmdda",
-  ".admmamlmda.",
-  ".addmmmmdda.",
-  "..aaaaaaaa..",
 ];
 // the helm from behind (drawn): no visor, the brow band all the way round, the back of the bevor and a nape plate
 const HEAD_BK = [
@@ -331,7 +312,7 @@ const drawView = (sh, F, s) => {
   // the head and the plume (toward us it arches up and back over the crown; from behind it runs down the helm's back)
   const pl = cl(vx * 2 + vx2 * 1.5 + 1.2 * Math.sin(ph * TAU * 2 - 2.2), -3.5, 3.5), N = [V.N[0], V.N[1] + by];
   N[1] = seat(sh, chY, N[1]);
-  sh.stamp(front ? HEAD_F : HEAD_BK, N[0], N[1], Z.head, { ax: 5, ay: 13 });
+  sh.stamp(front ? HEAD : HEAD_BK, N[0], N[1], Z.head, { ax: 5, ay: 13 });
   if (!front) for (const [x0, x1] of [[-3, -3.5 + t2 * 0.6], [2.5, 3 + t2 * 0.7], [-6, -6.5 + t2 * 0.9], [5.6, 6 + t2 * 0.9]]) sh.line([sx + x0, chY + 3], [sx + x1, hemY + 0.5], "r", Z.cape + 0.05);
   const r0 = [N[0], N[1] - 13.5], ply = 0.7 * Math.sin(ph * TAU * 2 - 2.6);
   if (front) sh.tube([r0, [r0[0] - 2.2 - pl * 0.3, r0[1] - 3], [r0[0] - 5.4 - pl * 0.8, r0[1] - 2.4 + ply * 0.5], [r0[0] - 6.8 - pl, r0[1] + 1 + ply]], [1.4, 2, 1.8, 1.1], RED, Z.plume, { body: "plume", weld: true, lit: (u) => u < 0.5 });
