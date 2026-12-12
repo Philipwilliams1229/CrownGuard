@@ -48,7 +48,7 @@ if (q.fig) {
           const [r, gg, b] = hex(col), k = (y * W + x) * 4; d[k] = r; d[k + 1] = gg; d[k + 2] = b; d[k + 3] = 255;
         });
       });
-      if (g[H - 1] && !/[^. ]/.test(g[H - 1])) { console.log(`CHECK FAIL ${name} frame ${fi}: the last row is empty (the feet stand on the last row)`); bad++; }
+      if (/^(idle|stand)$/.test(name) && g[H - 1] && !/[^. ]/.test(g[H - 1])) { /* only a standing clip: a walk toward or away from us lifts both feet off the last row at times */ console.log(`CHECK FAIL ${name} frame ${fi}: the last row is empty (the feet stand on the last row)`); bad++; }
       frames.push({ w: W, h: H, data: d });
     });
     clips[name] = { ms: clip.ms || 1600, frames };
