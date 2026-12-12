@@ -124,7 +124,7 @@ const WILD = R("#4b652c", "#5d7a36", "#728f42", "#8aa24f", "#a3b262");
 const HIDE = R("#3e2c20", "#5a402c", "#79583a", "#987650", "#b39467", "#c9ae82");
 const CHAR = R("#1c1714", "#2a221d", "#3a2f27", "#4c3e32");
 const TRAMP = R("#5e5034", "#74643f", "#8a784c", "#9e8c5c", "#b0a06e");
-const BARG = R("#33502a", "#466a2e", "#5c8434", "#749c3e", "#8eb04c", "#a8c460", "#c2d47a");
+const BARG = R("#33502a", "#466a2e", "#5a8234", "#6f973c", "#86aa48", "#9cbb58", "#afc86c");
 const DOWNS = R("#62843a", "#74963f", "#88a64a", "#9cb458");
 const BONE = hx("#e8e0c8"), BLOOD = hx("#8e2a22"), BLACKC = hx("#2a2228"), GOBG = hx("#5a7a2a");
 
@@ -750,7 +750,7 @@ function bake(sunName) {
         const rim = Q(x - 1, y) >= 1 || Q(x + 1, y) >= 1 || Q(x, y - 1) >= 1 || Q(x, y + 1) >= 1;
         const f = (nx * Lx + ny * Ly) / Math.max(0.3, Math.sqrt(q)) * Math.sqrt(q);
         c = rim ? mix(f > 0.2 ? BARG[4] : BARG[1], INK, 0.4) : q < 0.1 && bk !== "long" ? BARG[6] : f > 0.3 ? BARG[6] : f > -0.05 ? BARG[5] : f > -0.4 ? BARG[3] : BARG[2];
-        lk = f > 0 ? 0.9 : 0.3;
+        lk = f > 0 ? 0.62 : 0.3;
         if (op) { // a robbers' cut: a dark pit in the crown, its sunward lip lit, spoil thrown out beside it
           const px = (nx + 0.08) / (bk === "long" ? 0.14 : 0.24) * (brx > 30 ? 1.2 : 1), py = (ny + 0.05) / 0.36, pq = px * px + py * py;
           if (pq < 1) { c = pq > 0.6 && px * Lx + py * Ly < 0 ? FACE[2] : py > 0.3 ? FACE[1] : CHAR[2]; lk = 0.3; }
