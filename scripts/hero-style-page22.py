@@ -30,12 +30,16 @@ HER=[('wren','Wren','wren_eyes2',
    'Reads almost straight-on; the cowl reads as a V more than a hood.']),
  ('hale','Captain Hale','hale_face3',
   ['The far arm and cloak hang still.',
-   'His steel breastplate is missing (blue tunic) and the legs are flat grey: being fixed now.',
+   'Fixed once (arm moved back, lit leg plates), but the steel breastplate still shows only a little under the shoulder plate.',
    'The back plate looks like the breastplate; a big plain steel area under the brim.']),
  ('ysolde','Ysolde','ysolde_mouth2',
   ['The steps are subtle: dark boots under a dark hem.',
    'A faint stride; the grey shoulder cape hardly shows; a plainer robe.',
    'The far arm does not swing; the cape is flat; the back of the head is a plain pale dome.'])]
+ATK={'wren':('She takes an arrow from the quiver, draws to the cheek, holds and looses. The arrow in flight is not drawn.','The reach to the quiver is a tangle of hand, hair and feathers; the hand after the loose is still a closed fist.'),
+'osric':('The mace goes up and back over his shoulder, then comes down in front with a step.','The body stays fairly upright; the mace jumps a long way between two frames with no blur; at game size it reads as a gold ball on a stick.'),
+'hale':('Both hands take the halberd: a level thrust with a step, then a raise and a chop down in front.','The second blow is a downward chop, not a sweep across; the axe head blurs into a round blob when the halberd is level.'),
+'ysolde':('She draws the staff in as the crystal brightens, thrusts it forward, and a spark flashes at the tip. The bolt itself is not drawn.','Her free hand hardly shows; the tilted staff is a little ragged up close; the body barely leans.')}
 for h,name,pick,wk in HER:
     H.append(f'<section><h2>{name}</h2><div class="row">')
     H.append(card('Your pick (standing, front)',clip(pick,'idle')))
@@ -44,9 +48,10 @@ for h,name,pick,wk in HER:
     H.append(card('Side, walking',clip(h+'_side','walk'),'',wk[1]))
     H.append(card('From behind, standing',clip(h+'_bk','stand')))
     H.append(card('From behind, walking away',clip(h+'_bk','walk'),'',wk[2]))
+    H.append('</div>')
     a=clip(h+'_atk','attack')
-    if a: H.append(card('Attack',a,ATK.get(h,'')) if False else card('Attack',a))
-    H.append('</div></section>')
+    if a: H.append('<div class="row wide">'+card('Attack (side)',a,ATK[h][0],ATK[h][1])+'</div>')
+    H.append('</section>')
 html=f'''<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crownguard Hero Style Concepts, Round 22: Directions and Walks</title>
 <style>
 :root{{--bg:#1d2028;--panel:#272b35;--ink:#e9e4d6;--mute:#a9a595;--gold:#e0b040;--weak:#e08a5a;--grass:#5f8c50}}
@@ -55,6 +60,7 @@ main{{max-width:1280px;margin:0 auto;padding:20px 16px 60px}}
 h1{{font-size:24px;margin:0 0 6px;text-wrap:balance}}h2{{font-size:19px;color:var(--gold);margin:34px 0 8px}}
 .lede{{color:var(--mute);max-width:70ch;margin:0 0 12px}}
 .row{{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}}
+.row.wide{{grid-template-columns:repeat(auto-fill,minmax(300px,420px))}}
 .card{{margin:0;background:var(--panel);border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}}
 canvas{{image-rendering:pixelated;background:var(--grass);border-radius:4px;max-width:100%}}
 figcaption{{font-size:13px;width:100%}}figcaption p{{margin:4px 0 0;color:var(--mute)}}
@@ -63,11 +69,11 @@ figcaption{{font-size:13px;width:100%}}figcaption p{{margin:4px 0 0;color:var(--
 .ask li{{margin:4px 0}}
 </style></head><body><main>
 <h1>Hero Style Concepts, Round 22: directions and walks</h1>
-<p class="lede">Every hero now turns to face four ways and walks. Each card plays its loop large, with the same loop at game size underneath. Side views are drawn facing right only for now. These are still concepts: nothing is in the game. Weak spots are labelled and not yet fixed. Attacks are being drawn now and will be added to this page.</p>
+<p class="lede">Every hero now turns to face four ways and walks. Each card plays its loop large, with the same loop at game size underneath. Side views are drawn facing right only for now. These are still concepts: nothing is in the game. Weak spots are labelled and not yet fixed. Each hero's attack is at the end of their section.</p>
 {''.join(H)}
 <div class="ask"><b>What I need from you</b><ul>
 <li>Aldric: pose 1 or pose 2 (or a mix)?</li>
-<li>For each of the other four: do the walks and the side and back views look right, and which weak spots bother you?</li>
+<li>For each of the other four: do the walks, the side and back views and the attack look right, and which weak spots bother you?</li>
 <li>Osric: should the mace rest on the ground when he stands and lift when he walks (as drawn), or be carried always?</li>
 <li>Side views facing left: mirror the right-facing drawing (the light flips sides), or draw a separate left-facing one for each hero?</li></ul></div>
 </main><script>
