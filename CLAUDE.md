@@ -511,6 +511,17 @@ bodies are take 2's by pixel diff. Finding: at 1x only big marks read (a white g
 indistinguishable at 1x and mostly at 2x, B's read at 2x. Page `node scripts/hero-style-page12.mjs out=... notes=...`. Private Artifact
 "Crownguard Hero Style Concepts, Round 12: Faces and Expressions" (slug 6e1cc28b-f4e2-4493-99c2-ffe7768a44f3). Awaiting the pick.
 
+**Round 13, figure fixes** (same day; the owner on round 12, no face pick yet: "Remove the cross from osric ... Hale is a little curvy in
+the back, looks like he hurts. And then what is his helm/hat? ... Wren is very blocky, she could use some more shape ... something is wrong
+with her head and neck proportions. Maybe needs a thicker neck."). The brief's "# Round 13" section. Osric's cross is GONE (a plain gold
+clasp; edited in place in `hero-new-osric-2.js` and both face files; no religious symbols on any hero: Hale's skirt plus became a diamond
+too). `concept/hero-new-hale-fig-<1|2>.js` (1 upright with a clearer kettle helm, his take-2 artist resumed; 2 upright with the crested
+sallet today's Hale wears, Opus), `concept/hero-new-wren-fig-<1|2>.js` (1 the smallest fix: neck, waist, hips; 2 a freer redraw, Opus);
+tags `<hero>_fig<n>`, the versions before kept as `<hero>_old2` (copies in `.shots/`, not re-renderable). Page
+`node scripts/hero-style-page13.mjs out=... notes=...`. Private Artifact "Crownguard Hero Style Concepts, Round 13: Figure Fixes" (slug
+9ff6c0d7-b972-4652-80e9-b4d877984e02). Weak spots labelled on the page, not sent to Fable first (both Hales stiff). Faces (round 12) still
+unpicked; whichever is picked goes back on the fixed bodies. Awaiting the picks.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
