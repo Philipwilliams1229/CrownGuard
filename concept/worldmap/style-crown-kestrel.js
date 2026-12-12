@@ -4,15 +4,17 @@
 // (Kingshold): its helpers are COPIED here (not imported), its water bands, paved road, cottages, town wall,
 // autumn trees, hedged fields, suns and loop.
 // A real piece of layout L (concept/worldmap/layout-final.js): map units x 540..780, y 900..1060 (240 x 160) at
-// 4 art px a unit. Kestrel Head, the port at the Kestrel Creek's head: a harbour basin where the tidal creek ends,
-// a stone quay with a crane and warehouses, cogs and fishing boats, a half-ring of town wall on the landward side
-// (one north gate, a tower at each end where the wall meets the water), St Ives' church and the guild hall on the
-// market square (a market cross and a well), a suburb straggling up the King's Road north, a watermill and its
-// weir on the Kestrel Beck (which rises at a spring under a rock and is bridged by the Ironford road), a ropewalk,
-// salt pans and net racks on the shore. Down the creek at low water: mud flats with rills, sand shoals, beached
-// boats; over it the red sandstone bluff of Kestrel Head with its beacon and the stump of the old sea-fort.
-// The Marchbrook (the Greenwood border) comes in at the top edge as a full river, is forded by the Greenwood lane
-// and falls into the creek; the Thorn Water comes past Ironford (the ford) and splits into the Mire Water; Ford
+// 4 art px a unit. Kestrel Head, a sea port: open sea (the Kestrel Water, brought up the bottom of the frame: the
+// layout's Kestrel Creek would have to widen into a sea inlet reaching ~y 1020 here) with a foam line on every shore;
+// a harbour basin opening through a 52-px mouth between two stone moles (a light on the west tip), a reef beside the
+// mouth, a stone quay with a crane and warehouses, three castled war cogs moored bow-on and one riding at anchor in the
+// roads; a half-ring of town wall (one north gate, a tower at each end at the water), the church and the guild hall on
+// the market square (a cross and a well), a suburb up the King's Road, a watermill on the Kestrel Beck (rising at a
+// spring under a rock), a ropewalk, salt pans skewed to the west shore and net racks; the Marshal's sea-keep on its
+// rock over the harbour; east of it the red sandstone cliffs of Kestrel Head with the beacon and the gutted sea-fort.
+// The Marchbrook (the Greenwood border) comes in at the top edge, is forded by the Greenwood lane and meets the sea over
+// a bar; the Thorn Water comes past Ironford (the ford) to its own mouth east of the Head; the beck enters the basin's
+// corner over a bar. Ford
 // Mere has a beck in and a stream out (bridged by the road from Ironmouth). The road runs (from the east edge,
 // Ironmouth) Gallows Cross, Ironford, Kestrel Head, and leaves by the top edge for Greyhelm (ir4).
 //
@@ -517,7 +519,7 @@ function build(sunId) {
     const jit = (fbm(u / 5, v / 5, 2) - 0.5) * 1.2;
     // the sea, the harbour basin inside the moles, the reef, the river bars
     const bas = Math.hypot((u - BASIN.u) / BASIN.rx, (v - BASIN.v) / BASIN.ry) + jit * 0.05;
-    const cy = coastY(u) + jit * 0.5, [dco] = nearest(COAST, u, v);
+    const cy = coastY(u) + jit * 0.5, dco = Math.min(nearest(COAST, u, v)[0], Math.abs(v - coastY(u)));   // the coast's bbox ends a few rows out: past it, the plain drop
     const inHarb = inPoly(HARB, u, v);
     if (bas < 1 || (v > cy && inHarb)) { wk = 2; d = 5.2 + clamp(1 - bas) * 3; s = 8000; }
     else if (v > cy) { wk = 2; d = Math.max(dco, 23 * (1 - Math.hypot(u - 111, (v - 117.6) * 1.2) / 20)); s = 9000; }   // a dredged channel runs out through the mouth
@@ -809,6 +811,7 @@ function build(sunId) {
           if (wk === 2 && along[i] === 9000 && dd < 0.45 && ((x + (sy >> 1)) % 7) < 5) c = mix(c, [236, 240, 232], 0.75);
           else if (wk === 2 && along[i] === 9000 && dd > 0.45 && dd < 0.9 && ((x + sy * 2) % 11) < 3) c = mix(c, WATER[1], 0.5);
           c = grade(c, t);
+          if (shade && SUN.warm) c = mix(c, [24, 34, 60], 0.3);   // a cast shadow on the water is darker, never paler
           if (SUN.warm && !shade) {
             c = mix(c, [236, 150, 96], 0.12 * SUN.warm);
             if (hash(x >> 1, sy) < 0.012 * SUN.warm) c = mix(c, [255, 214, 150], 0.7);
@@ -930,7 +933,7 @@ const put = (d, x, y, c, a = 1) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= 
 function animate(d, B, f) {
   SUN = B.sun;
   const ph = f / FRAMES;
-  // water: flow dashes slide downstream (one period per loop); the tide laps the creek's mud edges
+  // water: flow dashes slide downstream (one period per loop); the surf laps every shore, the swell rolls in
   const wp = B.wpx;
   for (let k = 0; k < wp.length; k += 5) {
     const idx = wp[k], wk = wp[k + 1], dd = wp[k + 2], s = wp[k + 3], x = idx % W, y = (idx / W) | 0;
@@ -939,6 +942,7 @@ function animate(d, B, f) {
       if (pos < (wk === 4 ? 1.6 : 2.2) && hash(lane, (s * 1.6 / per) | 0) > 0.45 && dd > 0.6) put(d, x, y, [190, 222, 218], wk === 4 ? 0.55 : 0.4);
     } else if (wk === 2 && dd > 0.3) {
       if (dd < 1.4) { const wave = (dd * 0.8 + ph * 2) % 1; if (wave < 0.22) put(d, x, y, [226, 236, 232], (1 - dd / 1.4) * 0.55); }
+      else if (s === 9000 && dd < 12 && ((dd / 3 + ph * 2) % 1) < 0.07 && hash(x >> 2, y) > 0.35) put(d, x, y, [200, 226, 222], 0.32 * (1 - dd / 12));   // the swell rolls in, sets of crests toward the shore
       else if (((x + y * 3 + f * 2) % 41) === 0 && hash(x >> 3, y >> 2) > 0.6) put(d, x, y, [170, 206, 206], 0.55);
     }
   }
@@ -1002,14 +1006,14 @@ function animate(d, B, f) {
       if (k & 1) put(d, x + 2, y + 1, [232, 132, 56]); else put(d, x + 1, y + 2, [232, 132, 56]);
     }
   }
-  // a cog rides at anchor in the creek's pool below the basin: she swings on her cable and lifts on the swell
+  // a cog rides at anchor in the roads outside the moles: she swings on her cable and lifts on the swell
   {
     const sp = B.ship, sw = Math.sin(ph * 6.283), sx = Math.round(ANCHOR.u * S + sw * 1.5), sy = ANCHOR.v * S + Math.round(Math.sin(ph * 6.283 * 2) * 0.6);
     for (let k = 0; k < 6; k++) { const a = (ph + k / 6) % 1, side = k & 1 ? 1 : -1; put(d, sx + side * (5 + a * 4), sy - 30 + a * 6, [220, 234, 232], 0.6 * (1 - a)); }
     for (let x = -4; x <= 4; x++) put(d, sx + x, sy + 1, [40, 60, 80], 0.35);
     for (let y = 0; y < sp.h; y++) for (let x = 0; x < sp.w; x++) { const i = y * sp.w + x; if (sp.a[i]) put(d, sx - sp.ax + x, sy - sp.ay + y, [sp.c[i * 3], sp.c[i * 3 + 1], sp.c[i * 3 + 2]], 1); }
   }
-  // gulls over the creek, crows over Gallows Holt and the fort, and a kestrel hanging over the Head
+  // gulls over the harbour, crows over Gallows Holt and the fort, and a kestrel hanging over the Head
   const flock = (cx, cy, rx, ry, n, col, spd) => {
     for (let k = 0; k < n; k++) {
       const a = ph * 6.283 * spd + k * 0.55, x = cx + Math.cos(a) * rx + hash(k, 1) * 10, y = cy + Math.sin(a) * ry + hash(k, 2) * 8, up = ((f + k) & 2) === 0;
@@ -1033,11 +1037,11 @@ export async function paint(cv, { frame = 0, sun = "noon" } = {}) {
 }
 
 export const note =
-  "KESTREL HEAD, the Crownlands' 8th level and MID-CHAPTER BOSS SEAT: the Lord Marshal's sea-keep on its rock over the harbour mouth, his oxblood banners on every tower and along the wall, a war fleet of castled cogs at the quay (one more at anchor under red sail), his muster camp outside the north gate. Round 2 (the owner asked for a medium-sized town) (round 2: the owner asked for a medium-sized town). Map units 540-780 x 900-1060 of layout L. " +
+  "KESTREL HEAD, the Crownlands' 8th level and MID-CHAPTER BOSS SEAT: the Lord Marshal's sea-keep on its rock over the harbour mouth, his one great oxblood banner on the keep and a few along the wall, a war fleet of castled cogs at the quay (one more at anchor under red sail), his muster camp outside the north gate. Round 2 (the owner asked for a medium-sized town). Map units 540-780 x 900-1060 of layout L. " +
   "The port at the Kestrel Creek's head: a harbour basin with a stone quay, a crane, warehouses, cogs and fishing boats; a half-ring of wall " +
   "on the landward side with its north gate and a tower at each end where it meets the water; the church and the guild hall on the market " +
   "square (a cross, a well); a suburb up the King's Road; a watermill on the Kestrel Beck, which rises at a spring under a rock; a ropewalk, " +
-  "salt pans and net racks. Down the creek at low water, mud flats with rills, sand shoals and boats lying on the mud, under the red sandstone " +
+  "salt pans skewed to the shore and net racks. The basin opens to the open sea (brought up the frame: the layout's Kestrel Creek must become a sea inlet here) between two moles, a reef beside the mouth, one more war cog at anchor in the roads; east of it the red sandstone " +
   "bluff of Kestrel Head with its beacon and the gutted sea-fort. The Marchbrook (the Greenwood border) is forded by the Greenwood lane; the " +
   "King's Road comes from Ironmouth by Gallows Cross (a gibbet), bridges Ford Mere's stream, wades the Thorn Water at Ironford, bridges the " +
   "beck and runs north out of the patch toward Greyhelm.";
