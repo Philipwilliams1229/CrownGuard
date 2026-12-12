@@ -21,7 +21,7 @@ const cutBox = (rows, y0, y1, x0, x1, keep = (x, y, ch) => ch) => {
 // ---- his bones, in this figure's pixels: hips 21 above the ground (under the belt), chest 14.5 above the hips,
 // the shoulders as wide as the idle's capelet. The game's poses were drawn for the 40 px Osric and grown x1.4 for
 // the 56 px one; this figure stands 49, so lengths in the poses grow by K = 1.2.
-export const BONES = { thigh: 10.3, shin: 9.4, ankle: 2, spine: 14.5, neck: 3, upper: 7, fore: 6.5, shN: -7.5, shF: 7.5, hipN: -3, hipF: 3 };
+export const BONES = { thigh: 10.3, shin: 9.4, ankle: 2, spine: 14.5, neck: 3, upper: 7, fore: 6.5, shN: -5.5, shF: 7.5, hipN: -3, hipF: 3 };
 const K = 1.2;
 const SK = ["rx", "drop", "rise", "hx", "hy"];
 const grow = (p) => { const o = { ...p }; for (const k of SK) if (typeof o[k] === "number") o[k] *= K; if (o.fN) o.fN = [o.fN[0] * K, o.fN[1] * K]; if (o.fF) o.fF = [o.fF[0] * K, o.fF[1] * K]; return o; };
@@ -75,7 +75,8 @@ const drawMace = (sh, hd, a, z) => {
   sh.tube([B(11), B(12.2)], 2.2, "dmm", z + 0.02);                      // the iron collar
   // the gold head: a round flanged head (ribs along the haft, as the idle draws it; nothing crosswise, so it never
   // reads as a cross), no spike
-  sh.tube([B(12.8), B(16.6)], [3.7, 3.1], "gGY", z + 0.03, { lit: (u) => u < 0.7 });
+  sh.tube([B(12.8), B(15.8)], 3.3, "gGG", z + 0.03, { lit: (u) => u < 0.35 });
+  sh.dot(...B(17), "a", z + 0.05);                                       // a navy cap stud
   for (const s of [-1, 1]) sh.line(B(12.6, 1.7 * s), B(17.4, 1.4 * s), "a", z + 0.04);
   return B(15);
 };
@@ -94,14 +95,14 @@ const W = 68, H = 64, OX = 35.5;
 const skirt = (sh, top, legs, trail, z) => {
   const [fr, bk] = legs[0].an[0] >= legs[1].an[0] ? legs : [legs[1], legs[0]];
   const hemAt = (l) => l.an[1] - 1.5 + Math.min(0, -l.lift * 0.15);
-  const fx = Math.min(top[0] + 10, Math.max(top[0] + 7.6, fr.an[0] + 3.6)), bx = Math.min(top[0] - 6.6, bk.an[0] - 3.4) - R.clamp(trail * 0.6, -2, 2);
+  const fx = Math.min(top[0] + 10, Math.max(top[0] + 7.6, fr.an[0] + 3.6)), bx = Math.max(top[0] - 9.5, Math.min(top[0] - 6.6, bk.an[0] - 3.4)) - R.clamp(trail * 0.6, -2, 2);
   const pts = [[top[0] - 6, top[1] - 1], [top[0] + 6.5, top[1] - 1], [top[0] + 7.2, top[1] + 5], [fx, hemAt(fr) - 0.4],
     [fr.an[0] + 1.5, hemAt(fr) + 0.6], [(fr.an[0] + bk.an[0]) / 2, Math.max(hemAt(fr), hemAt(bk)) - 0.4],
-    [bk.an[0] - 0.5, hemAt(bk) + 0.6], [bx, hemAt(bk) - 0.6], [top[0] - 7, top[1] + 5]];
+    [Math.max(bx + 2, bk.an[0] - 0.5), hemAt(bk) + 0.6], [bx, hemAt(bk) - 0.6], [top[0] - 7, top[1] + 5]];
   sh.poly(pts, "khH", z, { lit: () => true });
   // the folds: one from the belt down to each knee's push (the stride shows in the cloth)
   sh.line([top[0] + 1.5, top[1] + 2], [fr.k[0] * 0.5 + fr.an[0] * 0.5 + 0.5, hemAt(fr) - 1.5], "k", z + 0.05);
-  sh.line([top[0] - 2.5, top[1] + 2], [bk.an[0] - 1, hemAt(bk) - 1.5], "k", z + 0.05);
+  sh.line([top[0] - 2.5, top[1] + 2], [Math.max(bx + 2.5, bk.an[0] - 1), hemAt(bk) - 1.5], "k", z + 0.05);   // kept inside the cloth
 };
 
 const drawSide = (sh, F) => {
@@ -216,16 +217,16 @@ const RAW = {
   // further forward than the game's 1.1 / 0.9 so the mace head clears the face of this wider-shouldered build)
   walk: {
     n: 8, ms: 800, loop: true, lag: 0.08,
-    pose: (ph) => { const w = R.walkPose(ph, { stride: 4.6 * 1.4, lift: 2.2 * 1.4, swing: 0.3, bob: 1 * 1.4 }), a = Math.cos(ph * Math.PI * 2); return { ...w, nb: 0, aN: [1.55 + 0.05 * a, 1, 0], wrist: 0.32 + 0.03 * a, aF: [0.12 - 0.35 * a, 0.94, 0], sway: a * 1.2, flash: 0 }; },
+    pose: (ph) => { const w = R.walkPose(ph, { stride: 4.6, lift: 2.2, swing: 0.3, bob: 1 }), a = Math.cos(ph * Math.PI * 2); return { ...w, nb: 0, aN: [1.3 + 0.05 * a, 1, 0], wrist: 0.35, aF: [0.12 - 0.35 * a, 0.94, 0], sway: a * 1.2, flash: 0 }; },
   },
   attack: {
     n: 12, ms: 860, loop: false, lag: 0.07,
     pose: (ph) => R.sampleKeys([
       { t: 0, p: GUARD },
-      { t: 0.09, e: "out", p: { rx: -0.4, drop: 0.28, lean: -0.04, twist: -0.2, rise: 0.14, aN: [1.55, 0.9, 0], nb: 0, flash: 0, wrist: 0.35, aF: [0.6, 0.85, 0], fN: [-2, 0], fF: [2.4, 0] } },
+      { t: 0.09, e: "out", p: { rx: -0.4, drop: 0.28, lean: -0.04, twist: -0.2, rise: 0.14, aN: [1.55, 1, 0], nb: 0, flash: 0, wrist: 0.35, aF: [0.6, 0.85, 0], fN: [-2, 0], fF: [2.4, 0] } },
       { t: 0.19, e: "out", p: { rx: -1.1, drop: 0.6, lean: -0.1, twist: -0.6, rise: 0.35, hx: 0.6, aN: [3.4, 1, 0], nb: 0, flash: 0, wrist: 0.35, aF: [0.9, 0.8, 0], fN: [-2, 0], fF: [2.4, 0] } },
       { t: 0.42, e: "io", p: { rx: -1.7, drop: 0.9, lean: -0.16, twist: -0.8, rise: 0.5, hx: 0.7, aN: [3.5, 1, 0], nb: 0, flash: 0, wrist: 0.35, aF: [1.05, 0.8, 0], fN: [-2, 0], fF: [2.4, 0] } },
-      { t: 0.46, e: "out", p: { rx: 0.5, drop: 1.1, lean: 0.05, twist: 0.1, rise: 0.2, hx: 0.6, aN: [1.7, 0.95, 0], nb: 0, wrist: 0.2, aF: [0.5, 0.8, 0], fN: [-2.4, 0], fF: [4, 0], flash: 0 } },
+      { t: 0.46, e: "out", p: { rx: 0.5, drop: 1.1, lean: 0.05, twist: 0.1, rise: 0.2, hx: 0.6, aN: [1.5, 1, 0], nb: 0, wrist: 0.35, aF: [0.5, 0.8, 0], fN: [-2.4, 0], fF: [4, 0], flash: 0 } },
       { t: 0.56, e: "in3", p: { rx: 2.6, drop: 1.8, lean: 0.24, twist: 0.8, hx: 0.5, aN: [0.6, 1, 0], nb: 0, wrist: 0.35, aF: [0.2, 0.8, 0], fN: [-2.6, 0], fF: [6, 0], flash: 1 } },
       { t: 0.68, e: "out", p: { rx: 3, drop: 2, lean: 0.27, twist: 0.9, hx: 0.6, aN: [0.3, 0.96, 0], wrist: 0.1, aF: [0.1, 0.82, 0], fN: [-2.6, 0], fF: [6, 0], flash: 0.6 } },
       { t: 0.82, e: "io", p: { rx: 2.2, drop: 1.4, lean: 0.18, twist: 0.5, aN: [0.5, 0.94, 0], wrist: 0.1, aF: [0.2, 0.84, 0], fN: [-2.6, 0], fF: [5, 0], flash: 0.15 } },

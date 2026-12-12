@@ -94,7 +94,7 @@ const drawSide = (sh, F) => {
   const dC = C[0] - P[0], tx = P[0] + dC * 0.6;
   sh.stamp(TORSO, tx, P[1], 4, { ax: 7, ay: 22 });
   sh.stamp(PAUL_F, R.clamp(sF[0] - dC * 0.4, tx + 5.5, tx + 8), sF[1] + by, 4.6, { ax: 2, ay: 2 });
-  halberd(sh, hdN, a, butt, 5.4, { tw: -vx * 1.4 + sway * 0.8 });
+  halberd(sh, hdN, a, butt, 5.4, { tw: -vx * 1.4 + sway * 0.8, hook: 0.6 });
   sh.stamp(HEAD, N[0], N[1] + by, 6, { ax: 7, ay: 14 });
   // the near arm: gambeson sleeve, steel gauntlet closed on the haft, the great pauldron over the shoulder
   sh.tube([sN, eN], 2.5, "bBc", 7);
@@ -139,7 +139,16 @@ const drawView = (sh, F, s) => {
   return V;
 };
 
-const SIDE = { walk: clipOf(GAME.walk), attack: clipOf(GAME.attack), spin: clipOf(GAME.spin) };
+// the march's carry (Fable's fix): the game's aN [0.8, 0.8] put this build's fist only 2 px ahead of the neck, so the
+// haft grazed the face; the fist is carried higher and further forward (6.5 px ahead of the neck), the wrist straight
+const WALK = clipOf(GAME.walk);
+const SIDE = {
+  walk: { ...WALK, pose: (ph) => { const a = Math.cos(ph * Math.PI * 2); return { ...WALK.pose(ph), aN: [1.25 + 0.05 * a, 0.95, 0], wrist: 0 }; } },
+  // the high finish: the same fist carried a little further out (reach up to +0.13 round t 0.72) so the upright haft
+  // stands clear of the brim; the sweep's keys and timing are the game's
+  attack: (() => { const A = clipOf(GAME.attack); return { ...A, pose: (ph) => { const q = A.pose(ph), k = Math.max(0, 1 - Math.abs(ph - 0.72) / 0.2); return { ...q, aN: [q.aN[0], Math.min(1, q.aN[1] + 0.13 * k), q.aN[2]] }; } }; })(),
+  spin: clipOf(GAME.spin),
+};
 const out = {}; export const PROBLEMS = [];
 for (const [name, s] of [["front", 1], ["back", -1]]) {
   const b = bake({ w: 52, h: H, ox: 25.5, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { const V = drawView(sh, F, s); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });

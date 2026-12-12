@@ -101,8 +101,14 @@ const drawStaff = (sh, hd, a, z, glow = 0, crackle = 0, seed = 0, slide = 0) => 
   for (const sd of [-1, 1]) sh.rod(at(U + 4, sd * 3.1), at(U + 7.6, sd * 3.1), sd < 0 ? "m" : "d", z + 0.03);
   sh.dot(...at(U + 2.6, -1.6), "w", z + 0.035);
   const c = at(U + 8.6);
-  const st = glow > 1.15 ? CRYSTAL_HOT : glow > 0.6 ? CRYSTAL_LIT : CRYSTAL;
-  sh.stamp(st, c[0], c[1], z + 0.04, { ax: 2, ay: 3 });
+  if (Math.abs(a) < 0.2) {
+    const st = glow > 1.15 ? CRYSTAL_HOT : glow > 0.6 ? CRYSTAL_LIT : CRYSTAL;
+    sh.stamp(st, c[0], c[1], z + 0.04, { ax: 2, ay: 3 });
+  } else {
+    // tilted: a kite along the staff's axis, seated between the prongs (Fable's shape, moved up the cup's 4.5 px)
+    const K0 = U + 4.5, tone = glow > 1.15 ? { d: "X", b: "Y", l: "Y" } : glow > 0.6 ? { d: "C", b: "X", l: "Y" } : { d: "c", b: "C", l: "X" };
+    sh.poly([at(K0 + 0.5, -2), at(K0 + 3.5, -3.6), at(K0 + 8.5, 0), at(K0 + 3.5, 3.6), at(K0 + 0.5, 2)], tone, z + 0.05);
+  }
   // the spell light: a few lit pixels about the crystal, never more than a ring of sparks
   if (crackle > 0.3) for (let i = 0; i < 5; i++) {
     const an = (seed * 1.7 + i * 1.256) % (Math.PI * 2), r = 4.4 + (i % 2) * 1.4 * crackle;
@@ -155,7 +161,7 @@ const drawSide = (sh, F, o = {}) => {
   sh.stamp(MANTLE, C[0], C[1] + by, 6, { ax: 9, ay: 2 });
   sh.stamp(HEAD, N[0], N[1] + by, 7, { ax: 7, ay: 12 });
   // the staff (under the head, so it never covers her face) and the fist round it
-  const a = staffAngle(sk), slide = R.clamp((a - 0.3) * 9, 0, 6);
+  const a = staffAngle(sk), slide = R.clamp((a - 0.3) * 40, 0, 12);
   drawStaff(sh, hdN, a, 6.6, p.glow || 0, p.crackle || 0, Math.round(F.ph * 40), slide);
   sh.stamp(FIST, Math.round(sh.gx(hdN[0])) - sh.ox, hdN[1], 7.5, { ax: 2, ay: 2 });
   return sk;
@@ -220,7 +226,9 @@ const drawView = (sh, F, s) => {
 // ---- the game's clips, scaled ----
 const SIDE = {
   walk: { ...GAME.walk, pose: (ph) => spread(GAME.walk.pose(ph)) },
-  attack: { ...GAME.attack, pose: (ph) => spread(GAME.attack.pose(ph)) },
+  // Fable's fix: at the thrust she raises the fist (up to +0.35 on the staff arm, weighted by the lunge's lean), so the
+  // staff points from the chest instead of levelling at the hip; the ready frames (lean 0) are the game's exactly
+  attack: { ...GAME.attack, pose: (ph) => { const g = GAME.attack.pose(ph), k = R.clamp((g.lean || 0) / 0.24, 0, 1); return spread({ ...g, aN: [g.aN[0] + 0.35 * k, g.aN[1], g.aN[2]] }); } },
 };
 const out = {}; export const PROBLEMS = [];
 for (const [name, s] of [["front", 1], ["back", -1]]) {

@@ -126,7 +126,7 @@ const drawSide = (sh, F, o = {}) => {
   // the far arm under it all, the shield on its forearm (the game's centre: 0.7 of the way to the fist)
   sh.tube([sF, eF], [2.5, 2.3], STEEL, 1.5);
   sh.tube([eF, hdF], 2.2, STEEL, 1.6);
-  const sx = hdF[0] * 0.7 + eF[0] * 0.3 + 1.8, sy = hdF[1] * 0.7 + eF[1] * 0.3 + 2.5;
+  const sx = Math.max(C[0] + 9.5, hdF[0] * 0.7 + eF[0] * 0.3 + 1.8), sy = hdF[1] * 0.7 + eF[1] * 0.3 + 2.5;
   sh.stamp(SHIELD, sx, sy, 3.5, { ax: 5, ay: 8 });
   // legs: one plated tube hip-knee-ankle, a knee cop, the sabaton
   const leg = (h, k, an, z) => {
@@ -150,11 +150,14 @@ const drawSide = (sh, F, o = {}) => {
       arc(0, 11, "lll", 4.8); arc(0.45, 16, "www", 4.85);
     }
   }
-  sh.stamp(HEAD, N[0] + (p.hx || 0) * 0, N[1] + by, 5, { ax: 5, ay: 13 });
+  sh.stamp(HEAD, N[0], N[1] + by, 5, { ax: 5, ay: 13 });
   // the plume: rooted on the crown, arching back, its tail a beat behind the body
   const pl = cl(vx * 2 + vx2 * 1.5, -3, 3) - sway * 0.5, rx0 = N[0], ry0 = N[1] + by - 13.5;
   sh.tube([[rx0, ry0 + 0.5], [rx0 - 2.4 - pl * 0.3, ry0 - 3], [rx0 - 5.8 - pl * 0.8, ry0 - 2.4 + Math.abs(pl) * 0.2], [rx0 - 7.4 - pl * 1.2, ry0 + 1]], [1.4, 2, 1.8, 1.1], RED, 6.5, { lit: (u) => u < 0.5 });
   // the near arm: vambrace, elbow cop, gauntlet on the grip, the pauldron over the shoulder
+  // a contact shadow under the near arm so steel on steel separates (the vambrace itself keeps its tones)
+  sh.tube([[sN[0] + 1, sN[1] + 1], [eN[0] + 1, eN[1] + 1]], [2.6, 2.3], "ddd", 5.85, { noLine: true });
+  sh.tube([[eN[0] + 1, eN[1] + 1], [hdN[0] + 1, hdN[1] + 1]], 2.2, "ddd", 5.86, { noLine: true });
   sh.tube([sN, eN], [2.6, 2.3], STEEL, 5.9);
   sh.tube([eN, hdN], 2.2, STEEL, 5.92);
   sh.tube([eN, [eN[0] + 0.01, eN[1]]], 1.7, STEEL, 5.95);
@@ -215,11 +218,25 @@ const drawView = (sh, F, s) => {
 };
 
 const GUARD = { aN: [1.1, 0.95, 0], aF: [0.55, 0.72, 0], wrist: 0.35, shield: 0.06, fN: [-2, 0], fF: [2.4, 0] };
+const GUARD_A = { aN: [1.1, 0.95, 0], aF: [0.55, 0.72, 0], wrist: 0.35, shield: 0.06, fN: [-2, 0], fF: [2.4, 0] };
+// the game's nine keys (fig-knight.js), copied; two transit keys straightened (advisor's fix) so the blade stands
+// clear of the helm: t 0.09 aN reach 0.8 -> 1.0, t 0.45 aN reach 0.95 -> 1.0 and wrist 0.20 -> 0.35. Every other key untouched.
+const ATTACK_KEYS = [
+  { t: 0, p: GUARD_A },
+  { t: 0.09, e: "out", p: { rx: -0.4, drop: 0.25, lean: -0.04, twist: -0.2, rise: 0.15, aN: [1.1, 1.0, 0], wrist: 0.35, aF: [0.5, 0.75, 0], shield: -0.02, fN: [-2, 0], fF: [2.4, 0] } },
+  { t: 0.18, e: "out", p: { rx: -1.1, drop: 0.55, lean: -0.1, twist: -0.6, rise: 0.35, hx: 0.6, aN: [3.4, 1, 0], wrist: 0.35, aF: [0.9, 0.8, 0], shield: -0.08, fN: [-2, 0], fF: [2.4, 0] } },
+  { t: 0.38, e: "io", p: { rx: -1.6, drop: 0.8, lean: -0.15, twist: -0.8, rise: 0.5, hx: 0.7, aN: [3.5, 1, 0], wrist: 0.35, aF: [1.05, 0.8, 0], shield: -0.1, fN: [-2, 0], fF: [2.4, 0] } },
+  { t: 0.45, e: "out", p: { rx: 0.4, drop: 1.0, lean: 0.05, twist: 0.1, rise: 0.2, hx: 0.6, aN: [1.7, 1.0, 0], wrist: 0.35, aF: [0.5, 0.8, 0], shield: 0.1, fN: [-2.4, 0], fF: [4, 0] } },
+  { t: 0.5, e: "in3", p: { rx: 2.4, drop: 1.6, lean: 0.2, twist: 0.8, hx: 0.5, aN: [0.6, 1, 0], wrist: 0.35, aF: [0.2, 0.8, 0], shield: 0.25, fN: [-2.6, 0], fF: [6, 0] } },
+  { t: 0.62, e: "out", p: { rx: 3, drop: 2, lean: 0.27, twist: 0.9, hx: 0.6, aN: [0.3, 0.96, 0], wrist: 0.1, aF: [0.05, 0.82, 0], shield: 0.3, fN: [-2.6, 0], fF: [6, 0] } },
+  { t: 0.74, e: "io", p: { rx: 2.6, drop: 1.6, lean: 0.2, twist: 0.6, hx: 0.4, aN: [0.5, 0.94, 0], wrist: 0.1, aF: [0.15, 0.8, 0], shield: 0.25, fN: [-2.6, 0], fF: [6, 0] } },
+  { t: 1, e: "io", p: GUARD_A },
+];
 const SIDE = {
   // the game's walk, verbatim, its stride scaled to this build
   walk: { ...GAME.walk, pose: (ph) => { const w = R.walkPose(ph, { stride: 6 * K, lift: 2.8 * K, swing: 0.4, bob: 1.2 * K }), a = Math.cos(ph * Math.PI * 2); return spread({ ...w, aN: [1.1 + 0.05 * a, 0.9, 0], wrist: 0.3 + 0.05 * a, aF: [0.5 + 0.18 * a, 0.72, 0], shield: 0.06 + 0.05 * a }); } },
-  // the APPROVED cut: the game's nine keys, 12 frames, 760 ms, read straight from fig-knight.js
-  attack: { ...GAME.attack, pose: (ph) => spread(GAME.attack.pose(ph)) },
+  // the APPROVED cut: the game's nine keys (ATTACK_KEYS above), its 12 frames and 760 ms
+  attack: { ...GAME.attack, pose: (ph) => spread(R.sampleKeys(ATTACK_KEYS, ph)) },
 };
 void GUARD;
 

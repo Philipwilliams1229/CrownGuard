@@ -33,15 +33,16 @@ const data = [];
 for (const [h, figName, label] of HEROES) {
   const side = await import(`${ROOT}/src/render/pix/fig-${figName}.js`), V = await import(`${ROOT}/src/render/pix/fig-${figName}-views.js`);
   const rig = await tryImport(`concept/hero-rig-${h}.js`); if (!rig) continue;
+  const v1 = await tryImport(`concept/hero-rig-${h}-v1.js`);   // the first pass, before the advisor's fixes
   const old = { walk: await tryImport(`concept/hero-new-${h}-side.js`), attack: await tryImport(`concept/hero-new-${h}-attack.js`), front: await tryImport(`concept/hero-new-${h}-down.js`), back: await tryImport(`concept/hero-new-${h}-back.js`) };
   const rows = [];
   for (const [c, cl] of CL) {
     if (!rig.CLIPS[c]) continue;
     const g = c === "walk" ? game(side, side.CLIPS.walk) : c === "attack" ? game(side, side.CLIPS.attack) : c === "front" ? game(V.FRONT, V.FRONT.CLIPS.walk) : game(V.BACK, V.BACK.CLIPS.walk);
     const o = old[c], oc = o && (c === "attack" ? o.CLIPS.attack : o.CLIPS.walk);
-    rows.push({ clip: cl, cells: [g, o && oc ? grid(o, oc) : null, grid(rig, rig.CLIPS[c])] });
+    rows.push({ clip: cl, cells: [g, o && oc ? grid(o, oc) : null, v1 && v1.CLIPS[c] ? grid(v1, v1.CLIPS[c]) : null, grid(rig, rig.CLIPS[c])] });
   }
-  for (const [c, clip] of Object.entries(rig.CLIPS)) if (!CL.some(([k]) => k === c)) rows.push({ clip: c === "spin" ? "Whirlwind" : c === "stand" ? "Standing" : c, cells: [side.CLIPS[c === "stand" ? "idle" : c] ? game(side, side.CLIPS[c === "stand" ? "idle" : c]) : null, null, grid(rig, clip)] });
+  for (const [c, clip] of Object.entries(rig.CLIPS)) if (!CL.some(([k]) => k === c)) rows.push({ clip: c === "spin" ? "Whirlwind" : c === "stand" ? "Standing" : c, cells: [side.CLIPS[c === "stand" ? "idle" : c] ? game(side, side.CLIPS[c === "stand" ? "idle" : c]) : null, null, v1 && v1.CLIPS[c] ? grid(v1, v1.CLIPS[c]) : null, grid(rig, clip)] });
   data.push({ hero: label, rows, notes: notes[h] || [] });
 }
 const html = `<title>Hero animations on the game's skeleton</title>
@@ -69,7 +70,8 @@ button[aria-pressed="true"] { background: var(--gold); color: #20242c; border-co
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 section { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--rule); padding-top: 20px; }
 .row { display: flex; flex-direction: column; gap: 6px; }
-.cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 760px) { .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 figure { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .stage { background: var(--grass); height: var(--stage, 230px); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; overflow: hidden; }
 .stage.none { background: var(--panel); align-items: center; padding: 0; color: var(--dim); font-size: 13px; }
@@ -83,10 +85,12 @@ figcaption { font-size: 12.5px; color: var(--dim); } figcaption.new { color: var
 <h3>Crownguard · hero style · concepts only, nothing in the game yet</h3>
 <h1>The new heroes, moving on the game's own skeleton</h1>
 <p>You asked me to go back to how the heroes are rigged in the game and try again. This time nothing is animated by hand: every arm and leg is driven by the same skeleton and the same walk and attack poses the game's heroes already use, so knees bend forward, elbows bend back, feet plant and pass. The new drawings (heads, bodies, gear) ride on top of it. A machine check runs on every frame.</p>
-<p>Each row plays three versions side by side: <b>the game today</b>, <b>the last attempt you turned down</b>, and <b>the new version</b>.</p>
+<p>Each row plays four versions side by side: <b>the game today</b>, <b>the last attempt you turned down</b>, <b>the new version as first drawn</b>, and <b>the new version after a fix pass</b> on the weak spots I could see (Fable diagnosed them). Where the last two look the same, that clip had no fix. If you like a first pass better, say so.</p>
+<p>One thing is knowingly unfinished: walking toward us still uses each hero's three-quarter head from the standing pose, so nobody looks straight at you yet. True front-facing heads are the next step if the movement is right.</p>
 </div>
 <div class="ask"><h3>What I need from you</h3><ol>
 <li>Does the movement now feel right: walks, attacks, toward us and away? Name any hero or clip that still looks off.</li>
+<li>Where the first pass and the fixed version differ, which do you prefer?</li>
 <li>Sideways views face right only. Should facing left be a mirror (as the game does now) or its own drawing?</li>
 <li>Sir Aldric is shown in re-pose 1 (our own drawing). Say if you prefer re-pose 2.</li>
 </ol></div>
@@ -99,7 +103,7 @@ figcaption { font-size: 12.5px; color: var(--dim); } figcaption.new { color: var
 </main>
 <script>
 const DATA = ${JSON.stringify(data)};
-const CAP = [["In the game today", ""], ["Last attempt (turned down)", "old"], ["New: on the game's skeleton", "new"]];
+const CAP = [["In the game today", ""], ["Last attempt (turned down)", "old"], ["New, first pass", ""], ["New, with fixes", "new"]];
 let Z = 3, SP = 1, paused = false, tick = 0; const players = [];
 const root = document.getElementById("heroes"); root.style.display = "flex"; root.style.flexDirection = "column"; root.style.gap = "28px";
 for (const H of DATA) {
