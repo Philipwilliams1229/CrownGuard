@@ -94,9 +94,13 @@ const COAST = [
   [1072, 500], [1086, 470], [1104, 452], [1124, 450], [1140, 466], [1150, 492],
   ...shore([[1150, 492], [1220, 486], [1300, 474], [1380, 458], [1440, 472], [1470, 500]], 6, 20, 16),
   // its drowned east coast: a marsh peninsula, a drowned bight full of islets, then the long ragged south-east shore
-  ...shore([[1470, 500], [1490, 556], [1508, 612], [1500, 668], [1468, 708], [1430, 756], [1416, 816], [1438, 872],
-    [1482, 920], [1494, 990], [1450, 1030], [1390, 1066], [1330, 1110], [1270, 1160], [1220, 1210], [1170, 1250],
-    [1120, 1290], [1080, 1320]], 9, 14, 13),
+  ...shore([[1470, 500], [1490, 556], [1508, 612], [1500, 668], [1468, 708]], 14, 14, 9),
+  // the drowned bight: a lagoon behind a barrier spit (open to the north), islets in it
+  ...shore([[1468, 708], [1432, 748], [1412, 796], [1414, 846], [1440, 884], [1470, 900]], 6, 21, 10),
+  [1470, 900], [1474, 860], [1476, 812], [1478, 770], [1484, 748], [1494, 760], [1496, 812], [1500, 862], [1504, 900],
+  // the long ragged south-east shore: creeks, mud points
+  ...shore([[1504, 900], [1500, 950], [1494, 990], [1450, 1030], [1390, 1066], [1330, 1110], [1270, 1160], [1220, 1210],
+    [1170, 1250], [1120, 1290], [1080, 1320]], 15, 14, 9),
   // the Kingsbay, a funnel: the fen's reedy east shore up to the head, the Black Cliffs, the Greenwood's sandy west shore
   ...shore([[1080, 1320], [1030, 1290], [990, 1240], [960, 1180], [934, 1120], [912, 1070], [890, 1032], [860, 1010]], 7, 15, 13),
   ...shore([[860, 1010], [800, 1004], [740, 1006], [690, 1014]], 1, 16, 24),
@@ -138,7 +142,7 @@ export default {
     COAST,
     blob(12, 318, 8, 0.4), blob(10, 240, 6, 1.7), blob(62, 100, 7, 1.3), blob(1232, 330, 8, 2.0),                 // skerries: the Rime's west face, the NW cape, off the arm's tip
     blob(760, 486, 11, 0.9),                                                            // Gull Holm, in the gulf
-    blob(1452, 780, 8, 0.3), blob(1470, 830, 6, 1.6), blob(1446, 860, 5, 2.4), blob(1512, 950, 6, 0.8),   // the drowned bight's islets
+    blob(1446, 790, 6, 0.3), blob(1450, 846, 5, 1.6), blob(1528, 960, 6, 0.8), blob(1520, 1010, 5, 2.2), blob(1470, 1080, 6, 1.2),   // the drowned corner's islets
     blob(80, 1300, 11, 1.1),                                                           // Holy Isle off the Greenwood's cape
   ],
 
