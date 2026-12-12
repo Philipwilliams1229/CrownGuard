@@ -1,0 +1,65 @@
+# Hero rig: animate the new hero designs on the game's own skeleton (handover, 2026-12-12)
+
+## Why this exists
+Round 22 (art/briefs/hero-style.md "# Round 22"; CLAUDE.md "Round 22") gave the five picked hero designs walks,
+side / back views and attacks. The owner turned the whole round down: "oh boy. Listen i need you to go back and
+look at the animations we hade for these guys, how their bodies are rigged up, skeleton logic, etc. and try again.
+Take your time ... Use as many opus agents as you want", then "wrens joints are all the wrong way."
+
+What went wrong (the lead's diagnosis): every round-22 artist animated by hand or wrote a private, ad-hoc limb drawer
+in its own scratch generator. None used the game's skeleton. Wren's side view drew arms and legs from its own two-bone
+IK with the fold on the wrong side (knees and elbows bend backwards); other files move limbs by sliding pixels, so
+strides are faint, arms hang still, weapons are rotated bitmaps. The lead also only judged frame strips, never motion.
+
+## What the game already has (read these first; do not change anything in src/)
+- `src/render/pix/rig.js` (137 lines): THE skeleton. A pose is a small bag of numbers (rx, drop, rise, lean, twist,
+  hx, hy, aN / aF = [angle, reach, flip] for the near / far arm, fN / fF = [x, lift] for the feet). `solve(pose, BONES)`
+  returns every joint (P hips, C chest, N neck, sN sF shoulders, eN eF elbows, hdN hdF hands, hN hF hips, kN kF knees,
+  anN anF ankles). Bones keep their length; `ik(..., side)` picks the fold: ELBOWS FOLD BACK AND DOWN, KNEES FORWARD
+  (leg side -1; arm side +1 unless flip). `walkPose(ph, {stride, lift, swing, bob})`: feet on a real path (planted half
+  the cycle, swung on an arc the other half), hips sink at each footfall, shoulders counter the hips, arms swing against
+  the legs. `sampleKeys(keys, ph)` eases between keyed poses; `frameAt(clip, f, B)` gives the skeleton plus two lagged
+  ones (`lag1`, `lag2`) for things that trail (capes, plumes, hair, hems).
+- Each hero's approved animation, as poses on that skeleton (`CLIPS` = idle / walk / attack and more, `BONES`, the
+  weapon's grip derived from the solved forearm, the static depth order):
+  Aldric `fig-knight.js` (the approved cut: `GUARD`, the attack's nine keys, `swordAngle`), Wren `fig-archer.js`
+  (draw and loose, `AIM`), Osric `fig-friar.js`, Hale `fig-captain.js` (sweep, whirlwind `spin`), Ysolde `fig-storm.js`.
+- Front and back views: `fig-<name>-views.js` and `art/briefs/views-artist.md` (the BACK stack: in BACK, higher z is
+  behind him; held things at the bottom, arms just above the torso, back gear above them; shields clear of the head in
+  FRONT; every weapon kept from behind; feet connected; the weapon IN the fist). Style guide: "Joints and motion",
+  "Arms and the head", "Walking up and down the screen", "Front and back views", "The joint kit".
+- Renders of the game's figures: `node scripts/hero-style-render.mjs fig=<knight|archer|friar|captain|storm> tag=<t>`,
+  `node scripts/concept-render.mjs`, `node scripts/views-render.mjs`.
+
+## The designs to animate (picked by the owner; concepts only, hand-pixelled grids, ~34 x 56)
+Aldric `concept/hero-new-aldric.js` (too close to a stock picture to ship; two re-poses `-aldric-pose-1.js` /
+`-pose-2.js` await the owner's pick: ask which, or animate pose 1 and say so), Wren `concept/hero-new-wren-eyes-2.js`,
+Osric `-osric-eyes.js`, Hale `-hale-face-3.js`, Ysolde `-ysolde-mouth-2.js`. Rules: `art/HERO-DIRECTION.md`.
+Round 22's files (`concept/hero-new-<hero>-{down,side,back,attack}.js`) are the REJECTED attempt: keep them for the
+before | after, reuse a drawing only where it is right (heads, torsos), never their motion.
+
+## The job
+1. Study first (the lead, not only agents): play the game's five heroes' idle / walk / attack and views as LOOPS, read
+   rig.js and the five fig files, and write down per hero the skeleton proportions, the walk's numbers, the attack's
+   keys and what trails. An Opus agent per hero may do the per-hero study in parallel.
+2. Build ONE shared rig for the new style in `concept/` (e.g. `concept/hero-rig.js`) that IMPORTS rig.js's `solve`,
+   `walkPose`, `sampleKeys`, `frameAt` (read-only) and each old figure's clip poses, scaled to the new figures' size
+   (they are ~56 px tall, close to the old 55-56), and draws a new-style figure from the solved joints into a letter
+   grid: hand-pixelled stamps for the head and torso (cut from the picked idle) pinned to N / C / P; limbs as tubes
+   through shoulder-elbow-hand and hip-knee-ankle with the design's flat tones and ONE navy 1-px line laid by the rig;
+   the weapon a drawing placed by the fist and the forearm's angle (never a rotated bitmap: redraw per angle step);
+   depth order per view from the old figure. Side, FRONT (toward us) and BACK (away) views. Output stays the same
+   module shape (`LEGEND`, `CLIPS = { <clip>: { ms, frames } }`) so `scripts/hero-style-render.mjs` and the page work.
+3. Prove the rig on ONE pilot hero (Wren: her joints were the complaint) before the others: side walk, front walk,
+   back walk, attack. Check by machine that every knee bends forward and every elbow back (sign of the cross product
+   at each joint, every frame) and that bone lengths never change; look at the loop PLAYING (a browser page or a GIF /
+   APNG), not only strips; put it beside the game's own Wren playing the same clip.
+4. Then one Opus artist per hero on the proven rig, in parallel; each owns its hero's stamps and tuning only.
+5. One page for the owner with every loop playing: the game's figure | round 22 (rejected) | the rigged retry, per
+   hero and clip. Weak spots go to a Fable advisor before the owner sees them (CLAUDE.md, "Who does what").
+
+## Standing notes
+Plain words to the owner, no jargon. Nothing goes in `src/`. No religious symbols on heroes. Artists never search
+outside the repo and run no git that changes anything. Side views were drawn facing right only; whether left is a
+mirror or its own drawing is still an open question to the owner (the game's figures mirror). Osric's mace: resting
+or carried is also still open. Keep CLAUDE.md and art/HERO-DIRECTION.md current.

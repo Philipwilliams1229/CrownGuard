@@ -588,6 +588,12 @@ attacks added when their strips exist). Private Artifact "Crownguard Hero Style 
 f1e57fab-3937-409c-92c2-cfdbdf0dc230). Weak spots labelled on the page, not sent to Fable first. Open questions put to the owner: Aldric pose 1
 or 2; Osric's mace carried or resting; left-facing sides mirrored or drawn. Aldric's views and attack wait for his pose pick.
 
+**Round 22 was turned down** (owner, same day: "go back and look at the animations we hade for these guys, how their bodies are rigged up,
+skeleton logic, etc. and try again", "wrens joints are all the wrong way", and asked for a NEW SESSION to do it). The artists had animated by hand
+or with private limb drawers, never on the game's skeleton (`src/render/pix/rig.js`). **The handover and the plan are `art/briefs/hero-rig.md`**:
+one shared rig in `concept/` on rig.js's `solve` / `walkPose` / `sampleKeys` and each old hero's clip poses, a pilot on Wren with a machine check
+that knees bend forward and elbows back, loops judged PLAYING, then one Opus artist a hero. Round 22's files stay as the rejected "before".
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
