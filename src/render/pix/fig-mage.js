@@ -34,6 +34,9 @@ const LIVERY = {
   b: { robe: "#2e4a7a", hat: "#1f3252", trim: "#8ce8f0", orb: "#8ce8f0" },
   ba: { robe: "#24406e", hat: "#182a48", trim: "#a8f0f8", orb: "#a8f0f8" },
   bb: { robe: "#3a3a80", hat: "#22224e", trim: "#f0e070", orb: "#f0e070" },
+  // Ysolde's apprentices (her retinue, PIX "apprentice"; owner, 2026-12-12): her own robe (fig-storm.js
+  // ROBE), white where the halls' mages wear gold
+  ysolde: { robe: "#3c3a7e", hat: "#2c2a60", trim: "#eceef4", orb: "#b08ad8" },
 };
 const CONCEPT = { robe: "#3b5b92", hat: "#34528a", trim: "#d8b34a", orb: "#ffb040" };
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));

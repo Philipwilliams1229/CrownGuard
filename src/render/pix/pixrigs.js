@@ -121,7 +121,7 @@ export const PIX = {
   heroStorm: { fig: mk("storm", storm), atk: "attack", hit: 0.6, legacy: [0, 7, 8, 11], sky: [0, 1, 2, 3], fx: true },
   // Ysolde's retinue (owner, 2026-12-12): the Wizard Spire's level-1 apprentice, the orb over his palm
   // (render/enemies.js draws the orb at his "tip" mark; the engine's orb leaves on the cast's hit frame)
-  apprentice: { fig: mk("apprentice", mage), variant: "1|base", atk: "cast", hit: 7 / 13, legacy: [6, 7, 9, 12], fx: false },
+  apprentice: { fig: mk("apprentice", mage), variant: "1|ysolde", atk: "cast", hit: 7 / 13, legacy: [6, 7, 9, 12], fx: false },
   // the crown's soldiers (walk by time, so no per)
   knight: { fig: mk("garrison", garrison), atk: "attack", hit: 0.5, legacy: [0, 4, 6, 7], fx: true },
   paladin: { fig: mk("paladin", paladin), atk: "attack", hit: 0.5, legacy: [0, 4, 6, 7], fx: true },
