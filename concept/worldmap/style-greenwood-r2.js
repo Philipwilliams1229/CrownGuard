@@ -120,8 +120,8 @@ const ROAD_N = [[151, -6], [150, 6], [146, 20], [140, 36], [135, 49], [133, 57],
 const ROAD_W = [[100, 60], [95, 53], [91, 45], [86, 41], [70, 41], [66, 34], [62, 26], [60, 20], [53, 25], [46, 32],
   [38, 42], [31, 50], [25, 55], [17, 53], [9, 51], [-6, 49]];
 const CP = [[-12, 127], [0, 129], [10, 134], [22, 132], [32, 125], [44, 120], [58, 117], [72, 118], [84, 119],
-  [94, 122], [104, 125], [112, 126], [130, 126], [142, 128], [152, 132], [160, 136], [168, 142], [175, 138], [183, 139], [189, 144], [197, 137], [206, 139], [213, 145],
-  [221, 139], [229, 140], [236, 145], [246, 139], [256, 140]];
+  [94, 122], [104, 125], [112, 126], [130, 126], [142, 128], [152, 132], [160, 135], [167, 139], [172, 137.5], [178, 140], [186, 138], [196, 137], [205, 138.5], [212, 142],
+  [220, 139.5], [230, 138.5], [240, 139.5], [256, 139]]; // a lobed delta front: the land juts only at the channels' mouths
 const RIVERS = [ // pts, w (units), fresh kind: 3 = river, 5 = delta channel
   { id: 0, k: 3, w: 2.0, src: 1, pts: [[47.5, 6.2], [52, 7.2], [57, 10], [64, 18], [70, 28], [76, 36], [77.5, 44], [74, 54], [77, 64], [85, 72], [87, 84], [89, 98], [92, 110], [93, 118], [95, 126]] },
   { id: 1, k: 5, w: 2.0, pts: [[158, -6], [163, 8], [156, 22], [162, 38], [157, 54], [165, 70], [159, 86], [166, 102], [160, 118], [166, 132], [167, 146]] },
@@ -137,10 +137,10 @@ const RIVERS = [ // pts, w (units), fresh kind: 3 = river, 5 = delta channel
   { id: 11, k: 3, w: 1.45, pts: [[48.6, 87.5], [51.5, 94], [52.4, 101], [51.3, 108.5], [52.8, 115.5], [54, 124]] }, // the mere's outflow to the sea
 ];
 const TARN = [45.2, 4.6, 3.6, 2.3]; // the race's source: a tarn in a glade of the old wood
-const SPRINGS = [[29.6, 16.4], [187.5, 9]]; // wet green ground round a spring / a seep
+const SPRINGS = [[29.6, 16.4], [187.5, 9], [42.2, 2.2]]; // the third feeds the tarn // wet green ground round a spring / a seep
 const FORKS = [[161.2, 57.2, 1.7, 1.1], [214.6, 50.8, 1.2, 0.9], [173.6, 92.6, 1.2, 0.8], [176.2, 111.4, 1.2, 0.8], [203.4, 35.3, 1.0, 0.7]]; // small bars in the Y of a split or a join
 const ISLE = [22, 151, 7.5, 4.4];
-const OXBOWS = [[185, 61, 6.5, 3.6, 0.6, 0.35], [195, 99, 7.5, 4.6, 3.4, -0.5], [224, 76, 5.2, 4.0, 4.4, 0.25], [190, 127, 5.4, 3.0, 5.4, -0.2]]; // cx, cy, rx, ry, where it is open, tilt
+const OXBOWS = [[185, 61, 6.5, 3.6, 0.6, 0.35], [191, 99, 6.4, 4.4, 3.4, -0.5], [224, 76, 5.2, 4.0, 4.4, 0.25], [190, 127, 5.4, 3.0, 5.4, -0.2]]; // cx, cy, rx, ry, where it is open, tilt
 const RMEAN = RIVERS.map((r) => r.pts.reduce((a, p) => a + p[0], 0) / r.pts.length);
 const LANES = [ // village lanes and tracks, 1.5 px either side
   [[62, 23], [68, 19.5], [74, 17], [80, 15], [86, 15], [92, 16]], [[74, 17], [73, 8], [76, 3], [79, -4]], [[86, 15], [86, 8], [88, 4]],
@@ -173,7 +173,7 @@ function interp(P, x) {
   }
   return P[P.length - 1][1];
 }
-const coastY = (xu) => interp(CP, xu) + (fbm(xu * 0.08, 3.3, 5, 3) - 0.5) * 7 + (xu > 150 ? (fbm(xu * 0.25, 8.1, 6, 2) - 0.5) * 4 : 0);
+const coastY = (xu) => interp(CP, xu) + (fbm(xu * 0.08, 3.3, 5, 3) - 0.5) * 7 + (xu > 150 ? (fbm(xu * 0.25, 8.1, 6, 2) - 0.5) * 2.4 : 0);
 const creekC = (yu) => 113 + 3 * Math.sin(yu * 0.06) + 2 * Math.sin(yu * 0.17);
 const creekHW = (yu) => 5 + 1 * Math.sin(yu * 0.11 + 1) + (yu > 90 ? (yu - 90) * 0.4 : 0);
 
@@ -255,7 +255,7 @@ function buildGeo() {
         const thread = r.w < 1, bend = r.k === 5 && !thread ? 1 + 0.4 * clamp(Math.abs(xu - RMEAN[r.id]) / 6 - 0.35) : 1;
         const reach = r.id === 0 ? 1 + 0.6 * Math.exp(-(((prog - 0.68) / 0.08) ** 2)) : 1;
         const srcK = r.src ? 0.28 + 0.72 * sstep(0, r.id === 0 ? 0.08 : 0.45, prog) : 1;
-        const hw = srcK * r.w * U / 2 * (thread ? 1.5 - 1.2 * prog : (1 + 0.3 * prog) * bend * reach) + (vn(rS[i] / 14, r.id, 31) - 0.5) * (r.k === 5 ? (thread ? 1.6 : 3) : 1.5);
+        const hw = srcK * r.w * U / 2 * (thread ? 1.95 - 1.3 * prog : (1 + 0.3 * prog) * bend * reach) + (vn(rS[i] / 14, r.id, 31) - 0.5) * (r.k === 5 ? (thread ? 1.6 : 3) : 1.5);
         if (rD[i] < hw && k === 0) k = r.k;
       }
     }
@@ -292,10 +292,10 @@ function buildGeo() {
     const i = y * W + x, dx = (lx * ct + ly * st) / rx, dy = (-lx * st + ly * ct) / ry;
     let a = Math.atan2(dy, dx) - open; a = ((a % TAU) + TAU) % TAU; // 0..TAU from the open side
     const t = (a - 1.1 + q * 0.15) / (TAU - 2.4); if (t <= 0 || t >= 1) continue;
-    const rr = Math.hypot(dx, dy) * (1 + (vn(a * 1.6, q, 36) - 0.5) * 0.36); // a meander's loop, not a stamped C
-    const th = (1.0 + 3.4 * Math.sin(Math.PI * t) ** 0.6 * (0.55 + vn(a * 2.2, q, 37)) ) / (Math.min(rx, ry) * U);
+    const rr = Math.hypot(dx, dy) * (1 + (vn(a * 1.6, q, 36) - 0.5) * 0.16); // a meander's loop, not a stamped C
+    const th = (1.8 + 3.4 * Math.sin(Math.PI * t) ** 0.6 * (0.55 + vn(a * 2.2, q, 37)) ) / (Math.min(rx, ry) * U);
     if (kind[i] || Math.abs(rr - 1 + (vn(x / 9, y / 9, 34) - 0.5) * 0.2) >= th) continue;
-    if (vn(a * 2.6, q, 38) < 0.3 || t < 0.08 || t > 0.94) silt[i] = 1; else kind[i] = 5; // silted ends and a choked neck go to reed
+    if (t < 0.1 || t > 0.9 || (q === 1 && t > 0.42 && t < 0.5)) silt[i] = 1; else kind[i] = 5; // silted ends and a choked neck go to reed
   } });
   const reed = new Uint8Array(N);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -835,7 +835,7 @@ function bake(sunName) {
     else if (o.t === "house" || o.t === "barn" || o.t === "chapel" || o.t === "mill") {
       const ho = houseSprite({ ...o.o, t: o.t === "mill" ? "house" : o.t }, L, golden);
       stamp(F, ho.s, o.x, o.y, sh, side);
-      if (ho.chimney) CH.push([o.x + ho.chimney[0], o.y + ho.chimney[1] - 1]);
+      if (ho.chimney && !(o.o.nog && o.x > 300 && ((o.x + o.y) >> 2) % 2)) CH.push([o.x + ho.chimney[0], o.y + ho.chimney[1] - 1]);
       if (golden) for (let j = 0; j < ho.s.h; j++) for (let i = 0; i < ho.s.w; i++) { const c = ho.s.c[j * ho.s.w + i]; if (c && c[0] === 255 && c[1] === 216) WINS.push([o.x - ho.s.ox + i, o.y - ho.s.oy + j]); }
       if (o.t === "mill") GEO.wheel = [o.x - 5, o.y - 4];
     } else if (o.t === "crag") stamp(F, loafSprite(o.s, (o.x + o.y) | 0, L), o.x, o.y, sh & 1, side);
@@ -848,7 +848,7 @@ function bake(sunName) {
     else if (o.t === "lily") { const s = sprite(3, 2, 1, 1); sset(s, 0, 1, LUSH[2]); sset(s, 1, 1, LUSH[3]); sset(s, 1, 0, LUSH[4]); sset(s, 2, 1, LUSH[2]); if (o.n % 7 === 0) sset(s, 1, 0, hx("#f0d8e0")); stamp(F, s, o.x, o.y, 0, side, 0); }
     else if (o.t === "garden") stamp(F, gardenSprite(o.n, L), o.x, o.y, sh, side, 0);
     else if (o.t === "reeds") stamp(F, reedSprite(o.n, L), o.x, o.y, sh, side, 0.35);
-    else if (o.t === "stockade") stamp(F, stockadeSprite(L), o.x, o.y, sh & 1, side);
+    else if (o.t === "stockade") stamp(F, stockadeSprite(L), o.x, o.y, 0, side, 0.3);
     else if (o.t === "cross") stamp(F, crossSprite(L), o.x, o.y, sh, side);
     else if (o.t === "well") stamp(F, wellSprite(L), o.x, o.y, sh, side);
     else if (o.t === "cart") stamp(F, cartSprite(o.f, L), o.x, o.y, sh, side);
@@ -1026,13 +1026,17 @@ function crossSprite(L) { // the market cross: a stepped base, a shaft, the arms
   sset(s, 2, 3, STONE[lt ? 5 : 3]); sset(s, 4, 3, STONE[lt ? 3 : 5]);
   return s;
 }
-function wellSprite(L) { // a well-head: a stone ring with dark water, two posts, a little roof
-  const s = sprite(7, 10, 3, 8), lt = L[0] < 0;
-  for (let i = 0; i < 7; i++) for (let j = 6; j <= 8; j++) { const e = i === 0 || i === 6; if (e && j === 8) continue; sset(s, i, j, j === 6 ? STONE[5] : STONE[(lt ? i > 4 : i < 2) ? 2 : 3], j === 6 ? 0.9 : 0.4); }
-  for (let i = 1; i < 6; i++) sset(s, i, 6, i === 1 || i === 5 ? STONE[4] : hx("#1e3038"), 0.3);
-  for (const i of [1, 5]) for (let j = 2; j < 6; j++) sset(s, i, j, TIMBER[i === 1 === lt ? 3 : 1], 0.5);
-  for (let i = 0; i < 7; i++) { sset(s, i, 1, THATCH[i < 3 === lt ? 4 : 2], 0.8); if (i > 0 && i < 6) sset(s, i, 0, THATCH[3], 0.9); }
-  sset(s, 3, 4, hx("#2a2018")); // the bucket's rope
+function wellSprite(L) { // a well-head: a round stone curb (lit top, dark water), a timber frame and its little roof
+  const s = sprite(9, 11, 4, 9), lt = L[0] < 0;
+  for (let i = 0; i < 9; i++) for (let j = 6; j <= 9; j++) {
+    const dx = (i - 4) / 4.5; if (Math.abs(dx) >= 1 || (j === 9 && Math.abs(dx) > 0.7)) continue;
+    const sd = lt ? dx : -dx;
+    sset(s, i, j, j === 6 ? STONE[5] : STONE[sd > 0.5 ? 2 : sd < -0.4 ? 4 : 3], j === 6 ? 0.9 : 0.4);
+  }
+  for (let i = 2; i < 7; i++) sset(s, i, 6, i === 2 || i === 6 ? STONE[5] : hx("#26404a"), 0.4);
+  for (const i of [1, 7]) for (let j = 2; j < 6; j++) sset(s, i, j, TIMBER[(i === 1) === lt ? 3 : 1], 0.5);
+  for (let i = 0; i < 9; i++) { sset(s, i, 2, TIMBER[1], 0.5); if (i > 0 && i < 8) sset(s, i, 1, THATCH[(i < 4) === lt ? 5 : 3], 0.9); if (i > 2 && i < 6) sset(s, i, 0, THATCH[4], 0.9); }
+  sset(s, 4, 3, TIMBER[0]); sset(s, 4, 4, TIMBER[0]); sset(s, 4, 5, hx("#6a5236"));
   return s;
 }
 function cartSprite(f, L) { // a farm cart with a load of hay or sacks
@@ -1046,7 +1050,7 @@ function cartSprite(f, L) { // a farm cart with a load of hay or sacks
 function stockadeSprite(L) { // the abandoned outpost: a broken palisade ring, its gate fallen out, a burnt blockhouse
   const s = sprite(66, 46, 33, 38), lt = L[0] < 0, cx = 33, cy = 23, RX = 27, RY = 13;
   const T = (i, j, c, lk = 0.5) => sset(s, i, j, c, lk);
-  const CH = R("#1e1a18", "#2e2622", "#433630"), ASH = R("#4a4842", "#5e5a52");
+  const CH = R("#2a2422", "#4a3e38", "#6e6058"), ASH = R("#6a665c", "#827c70");
   const broken = (a) => vn(a * 2.4, 0, 340) < 0.3, gate = (a) => Math.abs(a - (-2.45)) < 0.32; // the gate stands to the road (north-west)
   const ring = (back) => {
     for (let k = 0; k < 220; k++) {
@@ -1059,12 +1063,15 @@ function stockadeSprite(L) { // the abandoned outpost: a broken palisade ring, i
   };
   ring(true);
   // inside: ash on the ground, the burnt blockhouse (a charred frame, roofless), a fallen beam
-  for (let j = cy - 6; j <= cy + 6; j++) for (let i = cx - 2; i <= cx + 18; i++) if (Math.hypot((i - cx - 8) / 9, (j - cy) / 5) + (vn(i / 3, j / 3, 343) - 0.5) * 0.5 < 1) T(i, j, ASH[(i + j) & 1 && vn(i / 2, j / 2, 344) > 0.5 ? 1 : 0], 0.3);
+  for (let j = cy - 6; j <= cy + 6; j++) for (let i = cx - 2; i <= cx + 18; i++) if (Math.hypot((i - cx - 9) / 7, (j - cy - 2) / 3.5) + (vn(i / 3, j / 3, 343) - 0.5) * 0.6 < 1 && vn(i / 2, j / 2, 344) > 0.35) T(i, j, ASH[vn(i / 2, j / 2, 345) > 0.5 ? 1 : 0], 0.3);
   const bx = cx + 2, by = cy + 4, bw = 15;
-  for (let i = 0; i < bw; i++) { const h = i < 3 ? 8 : i < 7 ? 4 : i < 11 ? 6 : 3; for (let j = 0; j < h; j++) T(bx + i, by - j, j === h - 1 ? CH[2] : CH[(lt ? i === bw - 1 : i === 0) ? 0 : 1], 0.35); }
+  for (let i = 1; i < bw - 1; i++) T(bx + i, by - 8 - (i >> 2), CH[1], 0.4); // the back wall's charred top beam
+  for (let i = 0; i < bw; i++) { // the front: burnt posts with daylight between them, a low sill
+    const post = i % 3 === 0, h = post ? (i < 4 ? 8 : i < 10 ? 5 : 7) : 2;
+    for (let j = 0; j < h; j++) T(bx + i, by - j, j === h - 1 ? CH[2] : CH[post ? 1 : 0], j === h - 1 ? 0.8 : 0.35);
+  }
   for (let j = 0; j < 12; j++) T(bx, by - j, j > 9 ? CH[2] : CH[1], 0.4); // a corner post still standing
   for (let j = 0; j < 9; j++) T(bx + bw - 1, by - j - 1, CH[1], 0.4);
-  for (let i = 1; i < bw - 1; i++) T(bx + i, by - 7 - (i >> 2), CH[0], 0.3); // the back wall's charred top seen over the front
   for (let i = 0; i < 7; i++) T(bx + 3 + i, by + 2 + (i > 3 ? 1 : 0), TIMBER[1], 0.5); // a fallen beam
   ring(false);
   // the gate leaves, fallen outward toward the road
