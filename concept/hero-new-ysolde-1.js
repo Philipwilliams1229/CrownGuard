@@ -17,9 +17,9 @@ export const LEGEND = {
   // pale hair: dark, body, light (no brighter than the steel's light tone)
   h: "#80869f", H: "#b0b6cc", i: "#cdd3e0",
   // storm robe (indigo-violet): dark, body, light
-  o: "#2e2c63", O: "#4b4893", p: "#6b68b0",
+  o: "#3d3a7e", O: "#5e5aa8", p: "#7f7cc4",
   // storm-blue capelet, cuffs and hem band: dark, body, light
-  t: "#2c3552", T: "#4b5a80", s: "#7584aa",
+  t: "#364262", T: "#58688f", s: "#8291b4",
   // skin in shadow: dark, body, light
   k: "#8d6457", K: "#b68a73", e: "#cfa58a",
   // plum belt: dark, body
@@ -61,17 +61,17 @@ const F0 = [
   "....aHapOOoaTttTTTTtaHhaoaaua.....",  // 23
   "....aHaOOOoaTTTTTttaahhaOoaua.....",  // 24
   "...aHHapOOoaTTTtaaOOoaaTaaaaaa....",  // 25
-  "...aHaOOOooaaaaaOOOOoaaaaKKKka....",  // 26
-  "...aapOOoOoaaOOOOOOOoa..akKkka....",  // 27
-  "...aapOOoOoaaaaaaaaaaa..aaaaaa....",  // 28
-  "...aOOOOoOoaaBBBBlBBba....aua.....",  // 29
-  "...asTTTTTtaabBBBdBbba....aua.....",  // 30
-  "...aaaaaaaaaaaaaaaaaaa....aua.....",  // 31
-  "...ahHHaKKkappOastOooa....aua.....",  // 32
-  "....ahHakkkapOOastOooa....aua.....",  // 33
-  "....ahHaaaaapOOastOooa....aua.....",  // 34
-  ".....ahhhaaOOOOastOOooa...aua.....",  // 35
-  "......aaa.aOoOOastOOooa...aua.....",  // 36
+  "...aHiaOOOoaaaaaOOOOoaaaaKKKka....",  // 26
+  "...aHapOOoOaaOOOOOOOoa..akKkka....",  // 27
+  "...aHapOOoOaaaaaaaaaaa..aaaaaa....",  // 28
+  "..aHiaOOOoOoaBBBBlBBba....aua.....",  // 29
+  "..aHHasTTTTtabBBBdBbba....aua.....",  // 30
+  "..aHiaaaaaaaaaaaaaaaaa....aua.....",  // 31
+  "..aHHHHaKKkappOastOooa....aua.....",  // 32
+  "...ahHHakkkapOOastOooa....aua.....",  // 33
+  "...ahHhaaaaapOOastOooa....aua.....",  // 34
+  "....ahhha.aOOOOastOOooa...aua.....",  // 35
+  ".....aaa..aOoOOastOOooa...aua.....",  // 36
   "..........apoOOastOOooa...aua.....",  // 37
   ".........aOpooOaTtOOooa...aua.....",  // 38
   ".........aOpooOaTtOOooa...aua.....",  // 39
@@ -120,17 +120,17 @@ const F1 = [
   "....aHapOOoaTttTTTTtaHhaoaaua.....",  // 23
   "....aHaOOOoaTTTTTttaahhaOoaua.....",  // 24
   "...aHHapOOoaTTTtaaOOoaaTaaaaaa....",  // 25
-  "...aHaOOOooaaaaaOOOOoaaaaKKKka....",  // 26
-  "...aapOOoOoaaOOOOOOOoa..akKkka....",  // 27
-  "...aapOOoOoaaaaaaaaaaa..aaaaaa....",  // 28
-  "...aOOOOoOoaaBBBBlBBba....aua.....",  // 29
-  "...asTTTTTtaabBBBdBbba....aua.....",  // 30
-  "..aaaaaaaaaaaaaaaaaaaa....aua.....",  // 31
-  "..ahHHaKKKkappOastOooa....aua.....",  // 32
-  "...ahHakkkkapOOastOooa....aua.....",  // 33
-  "...ahHaa.aaapOOastOooa....aua.....",  // 34
-  "....ahhh.aaOOOOastOOooa...aua.....",  // 35
-  ".....aaa..aOoOOastOOooa...aua.....",  // 36
+  "...aHiaOOOoaaaaaOOOOoaaaaKKKka....",  // 26
+  "...aHapOOoOaaOOOOOOOoa..akKkka....",  // 27
+  "...aHapOOoOaaaaaaaaaaa..aaaaaa....",  // 28
+  "..aHiaOOOoOoaBBBBlBBba....aua.....",  // 29
+  "..aHHasTTTTtabBBBdBbba....aua.....",  // 30
+  ".aHiaaaaaaaaaaaaaaaaaa....aua.....",  // 31
+  ".aHHHHaKKKkappOastOooa....aua.....",  // 32
+  "..ahHHakkkkapOOastOooa....aua.....",  // 33
+  "..ahHhaa.aaapOOastOooa....aua.....",  // 34
+  "...ahhha..aOOOOastOOooa...aua.....",  // 35
+  "....aaa...aOoOOastOOooa...aua.....",  // 36
   "..........apoOOastOOooa...aua.....",  // 37
   ".........aOpooOaTtOOooa...aua.....",  // 38
   ".........aOpooOaTtOOooa...aua.....",  // 39
@@ -179,17 +179,17 @@ const F2 = [
   "....aHapOOoaTttTTTTtaHhaoaaua.....",  // 23
   "....aHaOOOoaTTTTTttaahhaOoaua.....",  // 24
   "...aHHapOOoaTTTtaaOOoaaTaaaaaa....",  // 25
-  "...aHaOOOooaaaaaOOOOoaaaaKKKka....",  // 26
-  "...aapOOoOoaaOOOOOOOoa..akKkka....",  // 27
-  "...aapOOoOoaaaaaaaaaaa..aaaaaa....",  // 28
-  "...aOOOOoOoaaBBBBlBBba....aua.....",  // 29
-  "...asTTTTTtaabBBBdBbba....aua.....",  // 30
-  "..aaaaaaaaaaaaaaaaaaaa....aua.....",  // 31
-  "..ahHHaKKKkappOastOooa....aua.....",  // 32
-  "...ahHakkkkapOOastOooa....aua.....",  // 33
-  "...ahHaa.aaapOOastOooa....aua.....",  // 34
-  "....ahhh.aaOOOOastOOooa...aua.....",  // 35
-  ".....aaa..aOoOOastOOooa...aua.....",  // 36
+  "...aHiaOOOoaaaaaOOOOoaaaaKKKka....",  // 26
+  "...aHapOOoOaaOOOOOOOoa..akKkka....",  // 27
+  "...aHapOOoOaaaaaaaaaaa..aaaaaa....",  // 28
+  "..aHiaOOOoOoaBBBBlBBba....aua.....",  // 29
+  "..aHHasTTTTtabBBBdBbba....aua.....",  // 30
+  ".aHiaaaaaaaaaaaaaaaaaa....aua.....",  // 31
+  ".aHHHHaKKKkappOastOooa....aua.....",  // 32
+  "..ahHHakkkkapOOastOooa....aua.....",  // 33
+  "..ahHhaa.aaapOOastOooa....aua.....",  // 34
+  "...ahhha..aOOOOastOOooa...aua.....",  // 35
+  "....aaa...aOoOOastOOooa...aua.....",  // 36
   "..........apoOOastOOooa...aua.....",  // 37
   ".........aOpooOaTtOOooa...aua.....",  // 38
   ".........aOpooOaTtOOooa...aua.....",  // 39
@@ -238,17 +238,17 @@ const F3 = [
   "....aHapOOoaTttTTTTtaHhaoaaua.....",  // 23
   "....aHaOOOoaTTTTTttaahhaOoaua.....",  // 24
   "...aHHapOOoaTTTtaaOOoaaTaaaaaa....",  // 25
-  "...aHaOOOooaaaaaOOOOoaaaaKKKka....",  // 26
-  "...aapOOoOoaaOOOOOOOoa..akKkka....",  // 27
-  "...aapOOoOoaaaaaaaaaaa..aaaaaa....",  // 28
-  "...aOOOOoOoaaBBBBlBBba....aua.....",  // 29
-  "...asTTTTTtaabBBBdBbba....aua.....",  // 30
-  "...aaaaaaaaaaaaaaaaaaa....aua.....",  // 31
-  "...ahHHaKKkappOastOooa....aua.....",  // 32
-  "....ahHakkkapOOastOooa....aua.....",  // 33
-  "....ahHaaaaapOOastOooa....aua.....",  // 34
-  ".....ahhhaaOOOOastOOooa...aua.....",  // 35
-  "......aaa.aOoOOastOOooa...aua.....",  // 36
+  "...aHiaOOOoaaaaaOOOOoaaaaKKKka....",  // 26
+  "...aHapOOoOaaOOOOOOOoa..akKkka....",  // 27
+  "...aHapOOoOaaaaaaaaaaa..aaaaaa....",  // 28
+  "..aHiaOOOoOoaBBBBlBBba....aua.....",  // 29
+  "..aHHasTTTTtabBBBdBbba....aua.....",  // 30
+  "..aHiaaaaaaaaaaaaaaaaa....aua.....",  // 31
+  "..aHHHHaKKkappOastOooa....aua.....",  // 32
+  "...ahHHakkkapOOastOooa....aua.....",  // 33
+  "...ahHhaaaaapOOastOooa....aua.....",  // 34
+  "....ahhha.aOOOOastOOooa...aua.....",  // 35
+  ".....aaa..aOoOOastOOooa...aua.....",  // 36
   "..........apoOOastOOooa...aua.....",  // 37
   ".........aOpooOaTtOOooa...aua.....",  // 38
   ".........aOpooOaTtOOooa...aua.....",  // 39
