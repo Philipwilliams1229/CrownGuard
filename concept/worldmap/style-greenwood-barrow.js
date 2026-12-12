@@ -357,7 +357,7 @@ function buildGeo() {
   GEO.objs = placeObjects(GEO);
   const flow = [], still = [];
   for (let i = 0; i < N; i++) {
-    if (kind[i] === 3) flow.push(i);
+    if (kind[i] === 3 && !(Math.abs(i % W - 37.9 * U) < 9 && Math.abs(((i / W) | 0) - 13.4 * U) < 16)) flow.push(i); // none on the bridge deck
     if (kind[i] === 4 && dW[i] >= 3 && h2(i, 0, 91) > 0.992) still.push(i);
   }
   GEO.flow = flow; GEO.still = still;
@@ -434,7 +434,7 @@ function placeObjects(G) {
   crag(82 * U + 1, 67.6 * U, 0.75); crag(225 * U + 2, 84.6 * U, 0.6); crag(77 * U, 68.5 * U, 0.5);
 
   // ---- Wolfrun's bridge; the hamlet that survived ----
-  P("bridge", 36.9 * U, 13.4 * U, { by: 13.4 * U + 10 });
+  P("bridge", 37.9 * U, 13.4 * U, { by: 13.4 * U + 10 });
   const HAM = [[30, 121, 13, THATCH], [40, 116.5, 12, TILE], [53, 119, 14, THATCH], [57, 128.5, 12, THATCH], [33, 132, 12, TILE], [47, 136, 13, THATCH]];
   for (const [xu, yu, w, roof] of HAM) B("house", Math.round(xu * U), Math.round(yu * U), { w, roof, smoke: 1 });
   B("barn", 64 * U, 122 * U, { w: 17, roof: THATCH });
@@ -471,7 +471,7 @@ function placeObjects(G) {
   for (let n = 0; n < 9000; n++) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (!okLand(i, x, y) || G.fieldId[i] >= 0 || G.woodK[i] || G.wet[i] > 0.4) continue;
     const near = BARROWS.some(([bx, by, brx]) => Math.hypot(x / U - bx, y / U - by) < brx / U + 9);
-    if (near && fbm(x * 0.012, y * 0.014, 511, 3) > 0.5 && R3() < 0.05) lone(x, y, 2.6 + R3() * 1.2, R3() < 0.5 ? YEW : ALDER);
+    if (near && fbm(x * 0.012, y * 0.014, 511, 3) > 0.5 && R3() < 0.05) lone(x, y, 2.6 + R3() * 1.2, R3() < 0.5 ? OLD : ALDER);
   }
   for (const [xu, yu] of [[44, 98], [88, 36], [158, 60], [200, 108], [10, 92], [128, 106]]) lone(xu * U, yu * U, 6.5, OAK);
   // willows and alders along the Wolfrun, the beck and the tarn
@@ -802,7 +802,9 @@ function bake(sunName) {
   // ---- what stands, in y order ----
   const side = L[0] < 0 ? 1 : -1, CH = [], WINS = [], FIRES = [], BANNERS = [];
   for (const o of G.objs) {
-    const bi = clamp(Math.round(o.by), 0, H - 1) * W + clamp(Math.round(o.x || 0), 0, W - 1);
+    const small = o.t === "tent" || o.t === "stone" || o.t === "totem" || o.t === "skull" || o.t === "banner" || o.t === "stakes" || o.t === "well" || o.t === "hay";
+    const off = small ? (o.o && o.o.w ? o.o.w / 2 + 3 : 4) : 0; // a small thing's own occluder must not shade it: sample beside it, toward the sun
+    const bi = clamp(Math.round(o.by + Ly * off), 0, H - 1) * W + clamp(Math.round((o.x || 0) + Lx * off), 0, W - 1);
     const sh = SH[bi] && o.t !== "bridge" && o.t !== "wallN" && o.t !== "wallS" ? 1 : 0;
     const winsOf = (s, x, y) => { if (golden) for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const c = s.c[j * s.w + i]; if (c && c[0] === 255 && c[1] === 216) WINS.push([x - s.ox + i, y - s.oy + j]); } };
     if (o.t === "tree") continue;
@@ -1119,13 +1121,17 @@ function wellSprite(L) { // a well-head: a stone ring, dark water, a little roof
   for (let i = -0; i < 7; i++) sset(s, i, 0, THATCH[(L[0] < 0) === (i < 3) ? 4 : 2], 0.8);
   return s;
 }
-function bridgeSprite(L) { // Wolfrun's timber bridge, running north-south: plank deck, rails, a dark trestle face on its south end
-  const s = sprite(16, 30, 8, 15);
-  for (let j = 0; j < 28; j++) for (let i = 1; i < 15; i++) {
-    const rail = i === 1 || i === 14;
-    sset(s, i, j, rail ? (i === 1 ? TIMBER[3] : TIMBER[0]) : pick(TIMBER, j % 3 === 0 ? 0.25 : 0.7 + (h2(i, j, 3) - 0.5) * 0.3, i, j), 0.7);
+function bridgeSprite(L) { // Wolfrun's timber bridge, running north-south (up the screen): plank deck shore to shore, rails on both
+  // flanks, piles standing in the water with a wet foot and a wake downstream (west), its shadow on the water away from the sun
+  const s = sprite(20, 30, 10, 15), away = L[0] < 0 ? 1 : -1, WET = [8, 22];
+  for (let j = 0; j < 28; j++) for (let i = 3; i < 17; i++) {
+    const rail = i === 3 || i === 16;
+    sset(s, i, j, rail ? ((i === 3) === (L[0] < 0) ? TIMBER[3] : TIMBER[0]) : pick(TIMBER, j % 3 === 0 ? 0.25 : 0.7 + (h2(i, j, 3) - 0.5) * 0.3, i, j), 0.7);
   }
-  for (let i = 1; i < 15; i++) { sset(s, i, 28, TIMBER[0], 0.3); if (i % 4 === 1) sset(s, i, 29, TIMBER[0], 0.3); }
+  for (let i = 3; i < 17; i++) { sset(s, i, 28, TIMBER[0], 0.3); if (i % 4 === 3) sset(s, i, 29, TIMBER[0], 0.3); }
+  for (let j = WET[0]; j <= WET[1]; j++) { const x = away > 0 ? 17 : 2; sset(s, x, j, mix(RIV3[2], INK, 0.45), 0.2); sset(s, x + away, j, mix(RIV3[2], INK, 0.25), 0.2); } // the deck's shadow on the water
+  for (const j of [11, 18]) for (const x of [2, 17]) { sset(s, x, j, TIMBER[0], 0.3); sset(s, x, j + 1, hx("#20323a"), 0.2); }  // piles, wet foot
+  for (const j of [12, 19]) { sset(s, 1, j, hx("#d8f4ec"), 0.8); sset(s, 0, j, RIV3[0], 0.8); }                            // wakes, downstream (west)
   return s;
 }
 
@@ -1166,7 +1172,7 @@ function live(D, f, B) {
     for (let yy = -5; yy <= 5; yy++) for (let xx = -5; xx <= 5; xx++) {
       const d = Math.hypot(xx, yy); if (d >= r) continue;
       const lt = clamp((yy + xx * 0.5) / r + 0.3);
-      set(px + xx, py + yy, kd ? mix(hx("#b8b2aa"), hx("#625c58"), lt) : mix(hx("#ece8e0"), hx("#9e9a94"), lt));
+      set(px + xx, py + yy, kd ? mix(hx("#d4cec4"), hx("#7e7872"), lt) : mix(hx("#ece8e0"), hx("#9e9a94"), lt));
     }
   }
   // banners: crude cloth on poles, flapping east; red with a bone mark, black with a red one, the horde's great banner
