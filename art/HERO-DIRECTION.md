@@ -100,6 +100,27 @@ hero's own eye colour, both eyes looking the way the figure is turned; a blink f
 rose mouth under the nose (never plum or grey: the owner found that "weird"); a brow only where a row is free, never
 on the lash. A pixel holds one colour: finer eyes belong in big portraits, not on the board figure.
 
+### Draft face rules from Ysolde's gamut (round 19; awaiting the owner's mark-up)
+
+From `concept/hero-new-ysolde-gamut.js` (14 clips on her picked face, only face pixels changed):
+1. At game size only BIG marks read: white (teeth, a wide eye) or dark red (an open mouth, a cut). An emotion that
+   must show in play needs one; the rest is for close-ups and portraits.
+2. The eye: glint and iris swap to look the other way; no glint = narrowed; the lash one row down = shut; the lash
+   over the glint pixel only = half lid; a wide eye grows DOWN a row (white + iris), never up into the hair row.
+3. Emotion brows are navy, 1 px, one row above the lash: the outer end for anger, the inner end for worry / pain /
+   sadness. Hair-coloured brows vanish at 2x; no brows at all reads doll-like.
+4. Mouths under the nose column: rose closed (flat, U smile, frown, smirk), dark red open (2x2 shout, 1x2 surprise,
+   3 wide clenched), white teeth (grin over red = laugh; white with navy corners = grimace). Never grey or plum.
+5. Recipes: angry = outer brows + 3 dark px; shout = angry + 2x2 dark; laugh = shut eyes + white grin + red under;
+   hurt = one eye shut + white grimace + red cut; surprised = 2-row white eyes + dark 1x2; sad = inner brows + no
+   glint + frown; happy = U mouth; worn = half lid + bags; focus = narrowed eyes + flat mouth; smirk = one brow, one
+   narrowed eye, mouth offset.
+6. Both eyes do the same thing unless on purpose; never a mirrored face (the far side stays shaded).
+7. Reads at 1x: laugh, hurt. From 2x: surprised, angry, shout, look down. Only enlarged: happy, worn, sad, smirk,
+   focus, look left / right (rest / happy / smirk / focus collapse at 2x).
+Eyes applied to the others (round 18): `concept/hero-new-wren-eyes.js` (green), `-osric-eyes.js` (brown),
+`-hale-eyes.js` (brown, weak under the brim: the lash merges with the brim's line).
+
 ## Open questions (to settle as the trial goes)
 
 - How this size sits on the board beside the soldiers and foes (a hero is 55-56 art px tall in the game today).

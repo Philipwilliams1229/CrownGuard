@@ -553,6 +553,15 @@ brows read stern and its head is a touch bigger than Wren's). Awaiting the pick.
 `r #b0605e`): `concept/hero-new-ysolde-mouth-1.js` (one pixel under the nose) and `-mouth-2.js` (two pixels, moved one left); tags
 `ysolde_mouth<n>`. Private Artifact "Crownguard Hero Style Concepts, Round 17: Ysolde's Mouth". Awaiting the pick.
 
+**Rounds 18-19** (same day; the owner: "Mouth 2", so **Ysolde is `concept/hero-new-ysolde-mouth-2.js`**; "I like the eyes though as
+more than just dots ... apply it to the others with visible faces", and "run a quick face gambit so we can get some design rules
+down"). The brief's "# Round 18" (the eye recipe: a 2-px navy lash over a glint + an iris in the hero's own colour, a blink, a rose
+mouth) and "# Round 19" sections. `concept/hero-new-<wren|osric|hale>-eyes.js` (each picked artist resumed; face pixels only; tags
+`<hero>_eyes`) and `concept/hero-new-ysolde-gamut.js` (14 one-frame clips, tag `ysolde_gamut`; fresh Opus). The rules that came out are
+in `art/HERO-DIRECTION.md` ("Faces", "Draft face rules"): only white or dark red marks read at 1x. One hand-built page: private Artifact
+"Crownguard Hero Style Concepts, Round 19: Eyes and the Face Rules". Weak, labelled, not sent to Fable: Hale's eyes under the brim,
+Osric's brown iris. Awaiting the owner's mark-up of the rules and the eyes.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
