@@ -196,9 +196,10 @@ export const drawSide = (sh, F, o = {}) => {
   // the halberd: the game's grip (angle from the near forearm; butt raised, or planted at rest), or level in the whirlwind
   // The MARCH (owner, third pass: "hold the lance with one hand while walking. More upright"): p.upright = the haft's
   // angle, held nearly vertical in the near fist, its butt kept ~1.5 px off the ground so it bobs with the step
-  const a = p.upright != null ? p.upright : p.level != null ? p.level : haftAngle(sk);
+  // p.upK (0..1) blends the derived angle toward the upright one (the attack leaving and returning to the standing guard)
+  const a = p.upK != null ? haftAngle(sk) + ((p.upright ?? 0.05) - haftAngle(sk)) * p.upK : p.upright != null ? p.upright : p.level != null ? p.level : haftAngle(sk);
   const plantedButt = R.clamp(hdN[1] / Math.max(0.3, Math.cos(a)) + 0.6, -30, -8), pl = R.clamp(p.plant || 0, 0, 1);
-  const butt = p.upright != null ? hdN[1] / Math.cos(a) + 2.5 - 1.9 * pl : p.buttT != null ? p.buttT * 0.9 : -GRIP + (plantedButt + GRIP) * pl;
+  const butt = p.upright != null && p.upK == null ? hdN[1] / Math.cos(a) + 2.5 - 1.9 * pl : p.buttT != null ? p.buttT * 0.9 : -GRIP + (plantedButt + GRIP) * pl;
   // the far arm: on his belt (the march), solved onto the haft (both hands on it), as fig-captain does, FREE (the rig's own
   // far arm from aF: a hail, a point), or carrying the levy horn from the belt (p.horn 0) to his mouth (p.horn 1)
   const hipK = R.clamp(p.hip ?? 0, 0, 1), g0 = along(hdN, a)(p.grip ?? -10), belt = [P[0] + 5, P[1] - 9];
@@ -344,7 +345,13 @@ const SIDE = {
   walk: march(clipOf(GAME.walk)),
   // the high finish: the same fist carried a little further out (reach up to +0.13 round t 0.72) so the upright haft
   // stands clear of the brim; the sweep's keys and timing are the game's
-  attack: (() => { const A = clipOf(GAME.attack); return { ...A, pose: (ph) => { const q = A.pose(ph), k = Math.max(0, 1 - Math.abs(ph - 0.72) / 0.2); return { ...q, aN: [q.aN[0], Math.min(1, q.aN[1] + 0.13 * k), q.aN[2]] }; } }; })(),
+  // Fourth pass: it starts from and settles back into the standing guard of the idle (the haft upright before him, not the
+  // game's GUARD, which leans it across his chest and face in this build): the guard's near arm and haft angle blend into the
+  // game's keys over the first 0.1 and back over the last 0.15 of the clip
+  attack: (() => { const A = clipOf(GAME.attack), gA = guard({}).aN, ssf = (t) => { t = R.clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+    return { ...A, pose: (ph) => { const q = A.pose(ph), k = Math.max(0, 1 - Math.abs(ph - 0.72) / 0.2), g = Math.max(1 - ssf(ph / 0.1), ssf((ph - 0.85) / 0.15));
+      const aN = [q.aN[0], Math.min(1, q.aN[1] + 0.13 * k), q.aN[2]];
+      return g > 0 ? { ...q, aN: [aN[0] + (gA[0] - aN[0]) * g, aN[1] + (gA[1] - aN[1]) * g, g > 0.5 ? 0 : aN[2]], upright: 0.05, upK: g } : { ...q, aN }; } }; })(),
   spin: clipOf(GAME.spin),
   // the game's idle (GUARD: the halberd planted, the far hand on his belt; a breath, a sway, a blink)
   idle: clipOf({ ...GAME.idle, pose: (ph) => guard(GAME.idle.pose(ph), Math.sin(ph * Math.PI * 2)) }),

@@ -181,7 +181,7 @@ export const glowAt = (sh, c, g) => {
 // r its half width, fade 0..1 (it thins to a dashed ring as it fades). The far half behind him, the near half in front.
 export const ringAt = (sh, c, r, fade, zBack = 0.3, zFront = 9) => {
   if (!(r > 0)) return;
-  const ry = r * 0.2, n = Math.ceil(r * 7);
+  const ry = r * 0.18, n = Math.ceil(r * 7);
   for (let s = 0; s < n; s++) {
     const t = (s / n) * Math.PI * 2, x = c[0] + Math.cos(t) * r, y = c[1] + Math.sin(t) * ry, front = Math.sin(t) > 0;
     const seg = Math.floor((t / (Math.PI * 2)) * Math.max(8, Math.round(r))), dash = fade > 0.35 && seg % 3 === 2, gone = fade > 0.7 && seg % 3 === 1;
@@ -269,9 +269,9 @@ const drawSide = (sh, F) => {
   // fourth pass, the abilities' light: a glow round the mace's head, SANCTUARY's ring, CONSECRATE's pool on the
   // ground; each lights the side of him that faces it
   glowAt(sh, head, p.glow || 0);
-  // round his chest, flat enough that its near arc never reaches the belt: it never crosses the hanging rope's end (a
+  // round his middle, between the mace (held high) and the belt, flat enough never to cross the hanging rope or the haft (a
   // pale upright crossed by a pale level line would read as a cross)
-  if (p.ring > 0) ringAt(sh, [C[0] + 1, C[1] + 2], p.ring, p.ringFade || 0);
+  if (p.ring > 0) ringAt(sh, [C[0] + 1, C[1] + 6], p.ring, p.ringFade || 0);
   const poolX = Math.round(head[0] + 1);  // the pool lies under the mace's head, where its light falls
   if (p.pool > 0) poolAt(sh, poolX, p.pool, p.poolK ?? 1);
   // the light falling from the mace's head to the ground: three motes drifting down (FX, single pixels)
@@ -410,7 +410,7 @@ RAW.sanctuary = {
       { t: 0.9, e: "out", p: { ...G0, drop: 0.6, lean: 0.03, hy: 0.35, twist: 0.08, aN: [1.25, 0.95, 0], aF: [0.5, 0.88, 0] } },
       { t: 1, e: "io", p: G0 },
     ], ph);
-    const u = (ph - 0.36) / 0.52;               // the ring: out from his middle, thinning as it goes
+    const u = (ph - 0.36) / 0.44;               // the ring (gone before the mace comes down through its height): out from his middle, thinning as it goes
     return u > 0 && u < 1 ? { ...k, ring: 7 + 25 * eo(u), ringFade: u ** 1.3 } : k;
   },
 };
