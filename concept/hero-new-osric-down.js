@@ -144,11 +144,11 @@ const W1 = [
   "..aaYYaGGagHhhakkkhhhakka.........",  // 47
   ".aYaYGaGgagahhakkkhhkakkka........",  // 48
   "..aaGGaGgagHhhakkkhhkakkka........",  // 49
-  "...aggaGgGaHhhakkkaaaaaaaa........",  // 50
-  "....aGGgGaaHhhakkk.anNNNa.........",  // 51
+  "...aggaGgGaHhhakkkhhkakkka........",  // 50
+  "....aGGgGaaHhhakkkaaaaaaaa........",  // 51
   ".....aGga.aaaaaaaa.anNNNa.........",  // 52
-  ".....aaaa..annNNa..aaaaaa.........",  // 53
-  "...........anNNNa.................",  // 54
+  ".....aaaa..annNNa..anNNNa.........",  // 53
+  "...........anNNNa..aaaaaa.........",  // 54
   "...........aaaaaa.................",  // 55
 ];
 
@@ -380,11 +380,11 @@ const W5 = [
   ".aYaYGaGgagHhhakkkhhhakka.........",  // 47
   "..aaGGaGgagahhakkkhhkakkka........",  // 48
   "...aggaGgGaHhhakkkhhkakkka........",  // 49
-  "....aGGgGaaaaaaaaahhkakkka........",  // 50
-  ".....aGga...anNNa.hhkakkka........",  // 51
+  "....aGGgGaaHhhakkkhhkakkka........",  // 50
+  ".....aGga.aaaaaaaahhkakkka........",  // 51
   ".....aaaa...anNNa.aaaaaaaa........",  // 52
-  "............aaaaa.annNNNNa........",  // 53
-  "..................anNNNNNa........",  // 54
+  "............anNNa.annNNNNa........",  // 53
+  "............aaaaa.anNNNNNa........",  // 54
   "..................aaaaaaaa........",  // 55
 ];
 
