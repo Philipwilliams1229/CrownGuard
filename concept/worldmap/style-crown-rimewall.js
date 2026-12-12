@@ -89,7 +89,7 @@ const OX = 68, OY = 80;
 const C = (pts) => pts.map(([a, b]) => [a + OX, b + OY]);
 const RIDGEL = [[-40, 102], [-25, 96], [0, 92], [60, 92], [120, 98], [165, 94], [210, 98], [270, 98], [300, 98]];
 const rvAt = (u) => yAtX(RIDGEL, clamp(u, -39, 299)) ?? 95;
-const MAIN = polyInfo([[118, -60], [130, -30], [152, 0], [160, 16], [165, 30], [166, 50], ...C([[97, -20], [98, -10], [99, 0], [99, 22], [99.5, 45], [97, 58], [96, 63]])]);
+const MAIN = polyInfo([[118, -60], [124, -42], [136, -30], [146, -18], [150, -6], [152.6, 0.8], [158, 10], [163, 20], [164, 32], [168, 44], [167.5, 56], [168.5, 64], [171, 72], [170, 80], [165.5, 87], [162.5, 95], [164, 104], [166.5, 112], [167.3, 118], ...C([[99.5, 45], [97, 58], [96, 63]])]);
 const WARM = polyInfo(C([[94.4, 62], [86, 72], [75, 84], [65, 96], [57, 108]]));
 const EARM = polyInfo(C([[98.4, 62], [108, 70], [120, 79], [130, 90], [134, 101]]));
 // the north burn: a spring under a snow bank west of the pass road, east across the upland to the young Aldwater
@@ -108,7 +108,7 @@ const ISLES = [
   [84.4 + OX, 77.0 + OY, -0.68, 0.74, 1.0, 0.6, 2, 3],   // the Crownlands patch's: a shingle tongue below the fork
   [62 + OX, 47.3 + OY, 0.25, 0.97, 0.5, 0.5, 2, 4],      // and the moor beck's join
 ];
-const BOULDERS = [[165.3, 46], [166.2, 60], [166.6, 74], [166.9, 86]];    // rocks in the gorge: a foam collar, a wake
+const BOULDERS = [[167.4, 47], [170.4, 76], [163.4, 92]];    // rocks in the gorge: a foam collar, a wake
 const FALLS = [C([[41.5, 27.5], [42.4, 30.5], [42.8, 33.5], [43.6, 36.5], [44, 38.5]]), C([[61.5, 25.5], [60.2, 28.5], [58.6, 31], [57, 33.5]])];
 const EALDWATCH = { u: 9 + OX, v: 52 + OY, rx: 7, ry: 5.2 };    // the ruined border fort (layout 677,602)
 const ALDBRIDGE = { u: 113 + OX, v: 42 + OY, rx: 9.5, ry: 9 };  // the bridge town at the North Bridge (layout 781,592)
@@ -125,6 +125,8 @@ const RIDGES = [
   { u: 278, v: 111, h: 160, len: 12, ww: 24, we: 21 },
   { u: 82, v: 107, h: 58, len: 9, ww: 14, we: 10 },
   { u: 144, v: 106, h: 120, len: 11, ww: 22, we: 18 },
+  { u: 152, v: 94, h: 138, len: 9, ww: 14, we: 11 },     // the two fells the gorge is cut between
+  { u: 181, v: 97, h: 132, len: 9, ww: 11, we: 15 },
   { u: 252, v: 102, h: 104, len: 10, ww: 18, we: 18 },
   { u: -14, v: 124, h: 150, len: 12, ww: 20, we: 17 },   // the west range
   { u: 22, v: 120, h: 165, len: 13, ww: 23, we: 19 },
@@ -145,7 +147,7 @@ const ROAD = [
   polyInfo(C([[22, 150], [21, 138], [22, 126], [25.5, 106], [26.5, 98], [30, 84], [44, 68], [57, 55]])),   // from Crowstair up to Warden Moor
   polyInfo(C([[57, 55], [70, 48], [80, 43.6], [89, 40], [93, 40], [97, 40], [101, 40], [105, 40], [109, 40], [112.5, 41.1], [128, 50], [143, 60], [157, 68]])),   // over the North Bridge, through Aldbridge, to Blackcliff
   // the pass road: up from Warden Moor past the beacon, over the Greyhelm Pass, down the Rime side (packed snow)
-  polyInfo([[125, 135], [116, 131], [106, 128.4], [98, 122], [91, 112.5], [85.5, 103], [81.5, 93], [79, 82], [75.5, 68], [69.5, 50], [62, 30], [54, 8], [47, -22]]),
+  polyInfo([[125, 135], [116, 131], [106, 128.4], [98, 122], [91, 112.5], [85.5, 103], [81.5, 93], [79.5, 85], [74, 77], [72.5, 68], [75, 58], [72, 48], [63, 40], [57.5, 29], [55, 14], [51, 0], [47, -22]]),
 ];
 const LANES = [
   polyInfo(C([[32, 64], [24, 59], [15, 55.5]])),      // a hollow-way up to Ealdwatch's breach
@@ -533,8 +535,12 @@ function build(sunId) {
     }
     if (wk === 4 && Math.hypot(u - FORD[0], v - FORD[1]) < 2.2) d = Math.min(d, 0.15);
     let foam = 0;
-    const gorge = v > 38 && v < 100;
-    if (wk === 1 && gorge && (hash(Math.round(u * 2), Math.round(v * 1.5)) > 0.35 || v > 64 && v < 98)) foam = 1;     // white water down the gorge
+    const gorge = v > 38 && v < 112;
+    if (wk === 1 && gorge) for (const dv of [69, 86.5, 104]) {     // white water at three drops, a broken tail below each
+      const t = v - dv - (fbm(u / 2, dv, 2) - 0.5) * 1.6;
+      if ((t > -0.9 && t < 0.9) || (t >= 0.9 && t < 4 && hash(Math.round(u * 3), Math.round(v * 3)) > 0.45 + t * 0.12)) foam = 1;
+    }
+    if (wk === 1 && gorge && hash(Math.round(u * 2), Math.round(v * 2)) > 0.95) foam = 1;
     for (const [bu, bv] of BOULDERS) { const r = Math.hypot(u - bu, (v - bv) * 1.2); if (wk === 1 && r < 2.2) foam = 1; }
     if (wk === 1 || wk === 4) {
       let best = 99, bk = 0, bc = 0;
@@ -578,20 +584,20 @@ function build(sunId) {
       }
       // the apron: foothills on the south, the snow upland on the north (lower away from the wall: the Rime side
       // falls toward the young Aldwater's valley and the top edge)
-      const aspur = 1 - Math.abs(2 * fbm(u / 1.9 + 40, v / 5.5, 3) - 1);
+      const aspur = north ? 0.5 + 0.5 * Math.sin((v + 9 * fbm(u / 22 + 5, v / 9, 2)) / 2.6) * (0.4 + 0.6 * fbm(u / 16 + 3, v / 4, 2)) : 1 - Math.abs(2 * fbm(u / 1.9 + 40, v / 5.5, 3) - 1);
       const away = sstep(rv - 4, rv - 50, v);
       const roll = (fbm(u / 18 + 3, v / 12, 3) - 0.5) * 40;      // wind-carved snow swells on the upland
-      const apron = Math.max(0, (46 - 14 * away) * rw + rw * (north ? 0.25 : 1) * (1 - 0.9 * away) * (26 * (aspur - 0.55) + 9 * (fbm(u / 1.1, v / 1.1 + 5, 2) - 0.5)) + away * roll);
+      const apron = Math.max(0, (46 - 14 * away) * rw + (north ? rw * (1 - 0.6 * away) * 10 * (aspur - 0.5) : rw * (1 - 0.9 * away) * (26 * (aspur - 0.55) + 9 * (fbm(u / 1.1, v / 1.1 + 5, 2) - 0.5))) + away * roll);
       spr[i] = Math.round(clamp(best > apron ? spur : aspur) * 255);
       let hm = Math.max(best, apron);
       rc = best > apron + 2 ? (best - second < 5 && second > apron + 10 ? 3 : side) : apron > 8 ? (apron < 24 ? 5 : 6) : 0;
       if (scree && best < 110 && rc !== 0) rc = 4;
       // the Aldwater's cut: a broad snowy valley in the north, the Kingsgate Gorge through the wall, opening south
       const gu = (xAtY(MAIN.pts, clamp(v, -69, 199)) ?? 166) + (fbm(v / 2.6, u > 165 ? 4 : 9, 2) - 0.5) * 2.6, du = Math.abs(u - gu), rg = rvAt(gu);
-      const gw = (v > 100 ? 4.5 + Math.max(0, 112 - v) * 0.45 : 5.4 + Math.min(16, Math.max(0, 58 - v) * 0.5)) * (0.85 + 0.3 * fbm(v / 4 + 30, u > 165 ? 1 : 2, 2));   // the gorge: narrow through the wall, opening to the Crownlands patch's mouth and to a snowy valley north
+      const gw = (v > 100 ? 4.5 + Math.max(0, 112 - v) * 0.45 : 5.4 + Math.min(18, Math.max(0, 82 - v) * 0.55)) * (0.85 + 0.3 * fbm(v / 4 + 30, u > 165 ? 1 : 2, 2));   // the gorge: narrow through the wall, opening to the Crownlands patch's mouth and to a snowy valley north
       const cutG = 0.04 + 0.96 * sstep(gw * 0.45, gw * 2.2, du);
       hm *= cutG;
-      if (rc && cutG < 0.93 && v > 56) rc = (u < gu) === (SUNS_WEST()) ? 8 : 7;   // gorge walls: the one facing the sun lit
+      if (rc && cutG < 0.93 && v > 68 - 6 * fbm(u / 3, 9, 2)) rc = (u < gu) === (SUNS_WEST()) ? 8 : 7;   // gorge walls: the one facing the sun lit
       if (north && rc >= 4 && rc !== 7 && rc !== 8) rc = 13;      // the snow upland (and its spruce) on the Rime side
       h += hm;
     }
@@ -781,6 +787,13 @@ function build(sunId) {
     if (nearW && waterNear(u, v, 1.6)) continue;
     place(nearW ? "oak" : ["beech", "larch", "oak", "thorn"][(rnd() * 4) | 0], u, v);
   }
+  // a few spruce clinging to the gorge's ledges
+  for (let v = 60; v < 112; v += 5.5) for (const sd of [-1, 1]) {
+    const gu = xAtY(MAIN.pts, v); if (gu == null || rnd() < 0.35) continue;
+    const uu = gu + sd * (3.5 + rnd() * 3), vv = v + rnd() * 2;
+    if (!landAt(uu, vv) || waterNear(uu, vv, 1.4) || HAt(uu * S, vv * S) < 10) continue;
+    place("spruce", uu, vv, 0.2 + rnd() * 0.3);
+  }
   // bare thorn hedges round every field
   for (const f of FIELDS) for (let e = 0; e < 4; e++) {
     const a = f.p[e], b = f.p[(e + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -852,7 +865,7 @@ function build(sunId) {
     grp = 0;
   }
   // the Rime-side shieling below the pass: two snow-roofed longhouses and a byre round a trampled yard, a drying rack,
-  // a rune-stone cairn by the road; the last roof before the wall
+  // the last roof before the wall
   RNG = 515;
   {
     const ROOF_SNOW = RAMP[MAT.SNOW];
@@ -861,7 +874,6 @@ function build(sunId) {
     add(house(16, 8, 5, ROOF_SNOW, WALL_TIMBER, { rise: 4, chimney: true, ol: 0.5 }), STEAD.u - 7, STEAD.v + 3.4, { hamlet: 1 });
     add(house(12, 7, 4, ROOF_SNOW, WALL_TIMBER, { rise: 3, door: false, ol: 0.5, gable: true }), STEAD.u + 2.2, STEAD.v + 4.2, { hamlet: 1 });
     const rack = new Sp(12, 8, 1, 7); for (let x = 0; x < 10; x++) { rack.set(x + 1, 2, grade(WALL_TIMBER[1], 0.3)); if (x % 2 === 0) for (let y = 3; y < 6; y++) rack.set(x + 1, y, grade(hex(x % 4 ? "#b8a888" : "#8a7458"), 0.55)); } rack.set(1, 6, grade(WALL_TIMBER[1], 0.3)); rack.set(10, 6, grade(WALL_TIMBER[1], 0.3)); rack.outline(0.5); add(rack, STEAD.u - 10.6, STEAD.v - 3.2);
-    add(stone(3, 4, 9), STEAD.u + 6.8, STEAD.v - 3.2);
   }
   // the Greyhelm watch at the saddle: a square tower beside the road, a short curtain with a gate across it, the
   // beacon on the west shoulder
@@ -1051,8 +1063,18 @@ function build(sunId) {
               }
             }
             // the gorge walls keep their sun side, broken into buttresses and chutes with a stratum every 5 px
-            else if (k === 7) idx = Math.max(1, Math.min(4, 3 + (sp > 0.82 ? 1 : 0) - (sp < 0.3 ? 1 : 0) - ((sy + (x >> 3)) % 5 === 0 ? 1 : 0)));
-            else if (k === 8) idx = Math.max(0, Math.min(2, 1 + (sp > 0.75 ? 1 : 0) - (sp < 0.3 ? 1 : 0) - ((sy + (x >> 3)) % 5 === 0 ? 1 : 0)));
+            // the gorge walls: stepped crags, each step a lit ledge on top, its face by the wall's sun side, odd blocks
+            // a step lighter or darker, a crack now and then; scree fans at the foot by the water
+            else if (k === 7 || k === 8) {
+              const st = 6.5 + 2 * hash(x >> 3, 17), band = Math.floor(h / st), crag = hash(x >> 2, band + 40), rim = h - band * st;
+              idx = k === 7 ? 3 : 1;
+              if (rim < 1.3 && sy - top < 2) idx++;
+              else if (crag < 0.22) idx--;
+              else if (crag > 0.86) idx++;
+              if (sy - top > 2 && hash(x >> 1, (sy >> 2) + band * 7) > 0.93) idx--;
+              idx = k === 7 ? Math.max(1, Math.min(4, idx)) : Math.max(0, Math.min(2, idx));
+              if (h < 9 + 4 * hash(x >> 2, 23)) { RR = RAMP[MAT.SCREE]; idx = (k === 7 ? 2 : 1) + (hash(x, sy) > 0.86 ? 1 : 0) - (hash(x, sy + 5) < 0.1 ? 1 : 0); }
+            }
             else if (k === 4 || k === 11) {            // scree: stepped by facing, a speckle of stones, streaks down the fan
               RR = RAMP[MAT.SCREE]; idx = b > 0.35 ? 3 : b > -0.1 ? 2 : 1;
               const hs = hash(x, sy);

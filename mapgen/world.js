@@ -37,7 +37,7 @@ export const REGIONS = [CROWN, RIME, HOLLOW, GREENWOOD];
 export const RID = { crown: 0, rime: 1, hollow: 2, greenwood: 3 };
 const NR = 4;
 // the two soft borders: [region A, region B, half-width of the blend (units)]
-const SOFT = [[RID.greenwood, RID.hollow, 40], [RID.crown, RID.hollow, 44]];
+const SOFT = [[RID.greenwood, RID.hollow, 60], [RID.crown, RID.hollow, 80]];
 
 // the coarse grid: 1 unit a cell, cell (i, j) centred on (GX + i + 0.5, GY + j + 0.5)
 const GX = -48, GY = -48, GW = 1616, GH = 1528;
@@ -337,7 +337,7 @@ function biomeOf(W, x, y, rHard) {
 }
 const pickRegion = (b, x, y, ax, ay) => {
   if (b.w2 <= 0) return b.r;
-  const th = clamp(0.5 + (vn(x / 2.5, y / 2.5, 91) - 0.5) * 0.85 + (bay(ax, ay) - 0.5) * 0.2);
+  const th = clamp(0.5 + (fbm(x / 7, y / 7, 91, 2) - 0.5) * 1.5 + (vn(x / 1.7, y / 1.7, 92) - 0.5) * 0.35 + (bay(ax, ay) - 0.5) * 0.12);
   return b.w2 > th ? b.r2 : b.r;
 };
 
@@ -415,8 +415,10 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
       const isLand = inSpans(sp, x);
       const rh = regionWarped(W, x, y, px);
       const b = biomeOf(W, x, y, rh);
-      S.region[k] = pickRegion(b, x, y, ax, ay); S.r2[k] = b.r2; S.w2[k] = b.r2 === S.region[k] ? 1 - b.w2 : b.w2;
-      if (S.region[k] === b.r2 && b.r2 !== b.r) S.r2[k] = b.r;
+      // region: the dithered pick; r2 / w2: the OTHER region and its weight (0 where the ground is pure)
+      const pk = pickRegion(b, x, y, ax, ay); S.region[k] = pk;
+      if (b.w2 > 0 && b.r2 !== b.r) { S.r2[k] = pk === b.r ? b.r2 : b.r; S.w2[k] = pk === b.r ? b.w2 : 1 - b.w2; }
+      else { S.r2[k] = pk; S.w2[k] = 0; }
       let sh = bil(W.shore, x, y);
       if (Math.abs(sh) < 7) { const q = W.coastIx.near(x, y); if (q) sh = q.d; else sh = Math.abs(sh); sh = isLand ? sh : -sh; }
       S.shore[k] = sh; S.land[k] = isLand ? 1 : 0;
@@ -479,7 +481,7 @@ function groundLayer(S, W) {
     else if (S.wet[k] > 0.7 + nw) ramp = g.reed;
     else if (S.wet[k] > 0.46 + nw) ramp = g.wet;
     else if (g.high && h > R.highFrom + n1 * 2.5) ramp = g.high;
-    else if (R.rust && n2 < 0.3 && h > 2.2) ramp = R.rust;                      // bracken rust on the downs' side
+    else if (R.rust && n2 < 0.3 && h > 2.2 && S.w2[k] < 0.1) ramp = R.rust;                      // bracken rust on the downs' side
     else if (n2 > 1 - R.altK) ramp = g.alt;
     else ramp = g.base;
     put(S, k, grade(pick(ramp, t, ax, ay), t, sun));

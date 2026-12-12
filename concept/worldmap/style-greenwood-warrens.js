@@ -170,7 +170,7 @@ const streetAt = (sU) => {
 };
 const LANES = [
   [[110, 75], [116.5, 70.5], [121, 64.5]], [[110.5, 75.5], [119, 81], [128, 84.5]], // up to the lodge; to the muster ground
-  [[118, 61], [126, 57.5], [134, 56.5]], [[101, 67.5], [95, 60], [88.5, 51.5]],     // to the knolls
+  [[121.5, 62.5], [127, 58.5], [134, 56.5]], [[101, 67.5], [95, 60], [88.5, 51.5]],     // to the knolls
   [[64.6, 97], [67.4, 92.4], [69.5, 88.6]],                                          // the charcoal burners' track
 ];
 const inStop = (x, y, r = 7) => Object.values(STOPS).some(([sx, sy]) => Math.hypot(x - sx, y - sy) < r);
@@ -357,10 +357,11 @@ function buildGeo() {
     const i = y * W + x, xu = x / U, yu = y / U;
     if (kind[i] || bar[i] || roadD[i] < 4.2 * U || laneD[i] < 6 || busy(x, y) || dL[i] < 5 || mW[i] > 0.3) continue;
     const n = (fbm(xu * 0.07, yu * 0.07, 9, 3) - 0.5) * 0.45;
-    const dark = 1 - Math.hypot((xu - 64) / 104, (yu - 72) / 31) + n;
+    const dark = 1 - Math.hypot((xu - 62) / 104, (yu - 68) / 35) + n;
+    const cop = Math.max(1 - Math.hypot((xu - 132) / 13, (yu - 130) / 7), 1 - Math.hypot((xu - 156) / 15, (yu - 150) / 8), 1 - Math.hypot((xu - 170) / 9, (yu - 124) / 6)) * 0.55 + n * 0.6;
     const eld = 1 - Math.hypot((xu - 236) / 82, (yu - 152) / 58) + n;
     const foot = 1 - Math.hypot((xu - 172) / 62, (yu - 58) / 15) + n, spr = 1 - Math.hypot((xu - 166) / 13, (yu - 104) / 8);
-    let k = Math.max(dark, eld * 0.95, foot * 0.9 - Math.max(0, spr) * 2 - (rD[i] < 30 ? 1 : 0)) - mW[i] * 1.5;
+    let k = Math.max(dark, eld * 0.95, cop, foot * 0.9 - Math.max(0, spr) * 2 - (rD[i] < 30 ? 1 : 0)) - mW[i] * 1.5;
     if (k > 0.1 && cutK[i] > 0) { if (cutK[i] < 0.42) stumpZ[i] = 1; continue; }
     if (k > 0.1) woodK[i] = k;
   }
@@ -451,12 +452,12 @@ function placeObjects(G) {
   const roadOK = (x, y, d) => { const j = at(x, y); return j >= 0 && G.roadD[j] >= d && G.laneD[j] >= 3 && !G.kind[j]; };
 
   // ---- the warren hill: the warchief's lodge on its crown, burrow mouths round every flank, palisade runs on the brows ----
-  P("lodge", 438, 247, { w: 30, by: 247 }, 18); occupied.push([453, 236, 20]);
+  P("lodge", 430, 250, { w: 40, by: 250 }, 22); occupied.push([450, 236, 24]);
   P("fire", 470, 262, {}, 3); P("fire", 428, 268, {}, 3);
   const burrows = [];
   const tryBurrow = (x, y, big) => {
     x = Math.round(x); y = Math.round(y);
-    if (!roadOK(x, y, 16) || !roadOK(x, y + 9, 12) || !free(x, y, big ? 9 : 7) || G.mW[at(x, y)] > 0.15) return false;
+    if (!roadOK(x, y, 16) || !roadOK(x, y + 9, 12) || G.laneD[at(x, y)] < 9 || G.laneD[at(x, y + 6)] < 6 || !free(x, y, big ? 9 : 7) || G.mW[at(x, y)] > 0.15) return false;
     burrows.push([x, y, big]); P("burrow", x, y, { big, lit: h2(x, y, 5) < 0.4 }, big ? 9 : 7); return true;
   };
   HILLS.forEach(([hx0, hy0, hr], hi) => {
@@ -566,7 +567,7 @@ function placeObjects(G) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (i < 0 || G.kind[i] || !roadOK(x, y, 9)) continue;
     const m = G.mW[i]; if (m < 0.06 || m > 0.62 || G.H[i] > 70) continue;
     const pass = Math.hypot(x / U - 46, (y / U - 40) / 1.5) < 18;
-    if (R3() > (pass ? 0.08 : 0.04) * (1 - m) || !free(x, y, 3.4)) continue;
+    if (R3() > (pass ? 0.12 : 0.09) * (1 - m) || !free(x, y, 3.2)) continue;
     const h = Math.round(9 + R3() * 5 - m * 3); objs.push({ t: "pine", x: Math.round(x), y: Math.round(y), h, by: y }); occupied.push([x, y, 3]);
   }
   const okLand = (j, x, y) => j >= 0 && !G.kind[j] && !G.bar[j] && G.roadD[j] >= 9 && G.laneD[j] >= 4 && !G.croft[j] && !inStop(x / U, y / U, 8) && G.mW[j] < 0.08 && G.digK[j] < 0.05 && !G.stumpZ[j];
@@ -771,13 +772,13 @@ function bake(sunName) {
     if (o.t === "tree") disc(o.x, o.y + o.r * 0.55, o.r * 0.85, o.r * 0.7, o.r * 1.9 + 2);
     else if (o.t === "pine") disc(o.x, o.y - 1, 2.5, 1.5, o.h);
     else if (o.t === "house" || o.t === "barn") disc(o.x + o.o.w / 2, o.y - 1, o.o.w / 2 + 1, 2.5, o.t === "barn" ? 9 : 7);
-    else if (o.t === "lodge") disc(o.x + o.o.w / 2, o.y - 2, o.o.w / 2 + 1, 4, 14);
+    else if (o.t === "lodge") disc(o.x + o.o.w / 2, o.y - 2, o.o.w / 2 + 1, 4, 18);
     else if (o.t === "burnt") disc(o.x + o.o.w / 2, o.y - 1, o.o.w / 2 + 1, 2.5, 4);
     else if (o.t === "tower") disc(o.x, o.y - 1, 6, 3, 11);
     else if (o.t === "tent" || o.t === "hut") disc(o.x, o.y - 2, (o.o.w || 10) / 2, 3, 7);
     else if (o.t === "watch") disc(o.x, o.y - 1, 4, 2, 14);
     else if (o.t === "totem" || o.t === "skull") disc(o.x, o.y, 1, 1, 10);
-    else if (o.t === "stakes") disc(o.x, o.y, 4, 1.5, 5);
+    else if (o.t === "stakes") disc(o.x, o.y, 4.5, 1.5, 2.5);
     else if (o.t === "crag") disc(o.x, o.y - 4 * o.s, 7 * o.s, 4 * o.s, 12 * o.s);
     else if (o.t === "hay" || o.t === "logs" || o.t === "clamp") disc(o.x, o.y, 2.5, 1.4, 3);
   }
@@ -922,11 +923,11 @@ function bake(sunName) {
     const winsOf = (s, x, y) => { if (golden) for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const c = s.c[j * s.w + i]; if (c && c[0] === 255 && c[1] === 216) WINS.push([x - s.ox + i, y - s.oy + j]); } };
     if (o.t === "tree") continue;
     else if (o.t === "house" || o.t === "barn" || o.t === "lodge") {
-      const ho = houseSprite(o.t === "lodge" ? { w: o.o.w, roof: HIDE, t: "barn" } : { ...o.o, t: o.t }, L, golden);
+      const ho = houseSprite(o.t === "lodge" ? { w: o.o.w, roof: HIDE, t: "barn", big: 1 } : { ...o.o, t: o.t }, L, golden);
       stamp(F, ho.s, o.x, o.y, sh, side);
       if (ho.chimney && o.o.smoke) CH.push([o.x + ho.chimney[0], o.y + ho.chimney[1] - 1, 0]);
-      if (o.t === "lodge") { BANNERS.push([o.x + 15, o.y - 26, 2]); CH.push([o.x + 6, o.y - 16, 1]); stamp(F, poleSprite(10), o.x + 15, o.y - 15, 0, side, 0.5);
-        for (const dx of [2, 27]) stamp(F, skullPoleSprite(L), o.x + dx, o.y + 1, sh, side, 0.5); }
+      if (o.t === "lodge") { BANNERS.push([o.x + 20, o.y - 31, 2]); CH.push([o.x + 8, o.y - 20, 1]); CH.push([o.x + 32, o.y - 20, 1]); stamp(F, poleSprite(12), o.x + 20, o.y - 19, 0, side, 0.5);
+        for (const dx of [2, 37]) stamp(F, skullPoleSprite(L), o.x + dx, o.y + 1, sh, side, 0.5); }
       winsOf(ho.s, o.x, o.y);
     }
     else if (o.t === "burnt") stamp(F, burntSprite(o.o.w, (o.x * 3 + o.y) | 0, L), o.x, o.y, sh, side);

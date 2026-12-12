@@ -156,28 +156,33 @@ const MISTC = { noon: hx("#c2cac2"), golden: hx("#e6b68e"), sunrise: hx("#e2b6b4
 const CREEKP = [[-14, 94], [0, 88], [30, 72], [60, 96], [92, 80], [122, 108], [155, 88], [176, 96]];
 const CMEAN = 88;
 const RIVERS = [ // all delta channels (kind 5); w in units; layout points minus (770, 1140)
-  { id: 0, w: 3.3, pts: [[19, -10], [18, 4], [16, 20], [21, 50], [20, 81], [30, 110], [33, 145], [29, 172]] },          // the Ald's mouth
-  { id: 1, w: 1.9, pts: [[16, 20], [10, 33], [5, 42], [2, 53], [4, 66], [-1, 80], [1, 94], [-4, 106], [-3, 118], [-6, 128], [-12, 140]] }, // its branch south-west (layout-final, synced 2026-12-12)
-  { id: 2, w: 1.9, pts: [[30, 110], [40, 128], [50, 146], [56, 172]] },                                               // its branch south
+  { id: 0, w: 3.3, pts: [[19, -10], [18, 4], [16, 20], [11, 34], [17, 50], [12, 66], [20, 81], [27, 96], [30, 110], [37, 128], [29, 146], [29, 172]] },          // the Ald's mouth
+  { id: 1, w: 1.9, pts: [[16, 20], [8, 30], [6, 42], [-1, 53], [5, 66], [2, 80], [-4, 92], [2, 106], [-3, 118], [-6, 128], [-12, 140]] }, // its branch south-west (layout-final, synced 2026-12-12)
+  { id: 2, w: 1.9, pts: [[30, 110], [44, 122], [42, 136], [54, 150], [51, 162], [56, 172]] },                                               // its branch south
   { id: 3, w: 1.7, pts: [[54, -10], [62, 0], [72, 7], [84, 13]] },                                                    // an Ald branch into the creek
   { id: 4, w: 1.6, pts: [[80, 92], [68, 96], [56, 100], [44, 106], [31, 111]] },                                      // creek side, to the Ald
   { id: 5, w: 1.6, pts: [[90, 3], [102, 6], [114, 10], [126, 16], [135, 20]] },                                       // creek side, to the Wend
-  { id: 6, w: 3.6, pts: [[150, -12], [146, -2], [138, 14], [135, 20], [136, 51], [125, 80], [125, 110], [131, 144], [124, 172]] }, // the Wend
+  { id: 6, w: 3.6, pts: [[150, -12], [146, -2], [138, 14], [135, 20], [128, 34], [138, 51], [131, 66], [122, 80], [128, 95], [121, 110], [133, 128], [131, 144], [120, 160], [124, 172]] }, // the Wend
   { id: 7, w: 1.9, pts: [[135, 20], [124, 42], [110, 65], [100, 86], [92, 100]] },                                    // Wend branch to the creek
-  { id: 8, w: 1.8, pts: [[125, 110], [116, 128], [107, 146], [97, 158]] },                                            // Wend branch to the creek
-  { id: 9, w: 1.8, pts: [[183, -12], [189, 8], [193, 40], [198, 70], [205, 100], [211, 133], [208, 172]] },          // Wend branch east
+  { id: 8, w: 1.8, pts: [[121, 110], [116, 128], [107, 146], [97, 158]] },                                            // Wend branch to the creek
+  { id: 9, w: 1.8, pts: [[183, -12], [189, 8], [184, 26], [194, 40], [203, 55], [196, 70], [203, 86], [205, 100], [214, 117], [211, 133], [203, 150], [208, 172]] },          // Wend branch east
   { id: 10, w: 1.6, pts: [[205, 100], [198, 116], [193, 131], [180, 156], [174, 172]] },
-  { id: 11, w: 1.5, pts: [[108, 121], [118, 124], [126, 126]] },                                                      // creek side, to the Wend
-  { id: 12, w: 0.98, pts: [[129, 127], [138, 130], [146, 134], [152, 140], [156, 147]] },                             // a thread dying into reed
+  { id: 11, w: 1.5, pts: [[108, 121], [118, 124], [131, 126]] },                                                      // creek side, to the Wend
+  { id: 12, w: 0.98, pts: [[133, 128], [138, 130], [146, 134], [152, 140], [156, 147]] },                             // a thread dying into reed
   { id: 13, w: 1.05, pts: [[47, 70], [40, 73], [32, 76], [22, 79]] },                                                 // the west reed pool's outflow
   { id: 14, w: 1.05, pts: [[153, 66], [145, 69], [136, 72], [127, 74]] },                                             // the east reed pool's outflow to the Wend
   { id: 15, w: 1.05, pts: [[196, 70], [186, 67], [176, 65], [167, 65]] },                                             // ... and its inflow off the east branch
-  { id: 16, w: 1.05, pts: [[220, 47], [211, 48], [203, 47], [193, 45]] },                                             // the fen pool's outflow
+  { id: 16, w: 1.05, pts: [[220, 47], [211, 48], [203, 47], [197, 46]] },                                             // the fen pool's outflow
   { id: 17, w: 1.05, pts: [[252, 38], [243, 42], [235, 45]] },                                                        // its inflow from the east
+  { id: 18, w: 1.5, pts: [[184, 26], [177, 42], [183, 58], [196, 70]] },                                             // the east branch braids round a holm and rejoins
+  { id: 19, w: 1.7, pts: [[122, 80], [114, 92], [117, 103], [121, 110]] },                                           // the Wend braids and rejoins
+  { id: 20, w: 1.05, pts: [[209, 108], [198, 110], [187, 112], [175, 113]] },                                        // the small fen pool's inflow off the east branch
+  { id: 21, w: 1.05, pts: [[165, 116], [154, 121], [143, 125], [133, 128]] },                                        // ... and its outflow to the Wend
 ];
-const POOLS = [[52, 69, 5.6, 3.4, -3.5, 1.6, 3.6, 2.4], [160, 65, 7.2, 4.2, 4.6, -1.8, 4.2, 2.6], [227, 46, 7, 4.2, -4, 2, 3.8, 2.2]]; // main lobe + a second lobe [dx, dy, rx, ry] // layout's reed pools and fen pool
+const POOLS = [[52, 69, 5.6, 3.4, -3.5, 1.6, 3.6, 2.4], [160, 65, 7.2, 4.2, 4.6, -1.8, 4.2, 2.6], [227, 46, 7, 4.2, -4, 2, 3.8, 2.2], [170, 114, 4.6, 2.7, 2.6, 1.1, 2.9, 1.8]]; // main lobe + a second lobe [dx, dy, rx, ry] // layout's reed pools and fen pool
+const SEDGEF = [[198, 84, 17, 6.5], [156, 150, 16, 6], [234, 63, 13, 5]]; // pale sedge flats breaking the fen's olive
 const SEEPS = [[57, 63.5]];   // the west reed pool is spring-fed from the meadow: a wet green flush
-const FORKS = [[15.2, 25.5, 1.1, 0.6], [33.4, 116.5, 1.2, 0.7], [132.4, 26.5, 1.2, 0.7], [125.4, 116.5, 1.2, 0.7], [205.2, 106.5, 1.0, 0.55]];
+const FORKS = [[15.2, 25.5, 1.1, 0.6], [33.4, 116.5, 1.2, 0.7], [132.4, 26.5, 1.2, 0.7], [121.4, 116.5, 1.2, 0.7], [205.2, 106.5, 1.0, 0.55]];
 const EYOTS = [[131.2, 62, 1.6, 1.0]];   // a grassy eyot in the Wend
 const THREAD_ENDS = [[156, 147]];
 const LANES = [ // Saltcote's lane: from the north (to Brinewick) down to the staithe on the creek
@@ -295,7 +300,23 @@ const creekC = (yu) => interp(CREEKP, yu) + (fbm(yu * 0.07, 2.2, 5, 2) - 0.5) * 
 const creekHW = (yu) => 5.4 + 0.7 * Math.sin(yu * 0.13 + 1) + Math.max(0, yu) * 0.007;
 const softU = (yu) => interp(SOFTV, yu);
 // 0 = the Greenwood's meadow, 1 = the Hollowfen's fen; fingers run east-west (long along x, short along y)
-const fenAt = (xu, yu) => sstep(-95, 185, xu - softU(yu) * 0.85 + (fbm(xu * 0.012, yu * 0.075, 501, 3) - 0.5) * 170 + (vn(xu * 0.06, yu * 0.26, 502) - 0.5) * 22);
+// the blend's middle does NOT follow the creek: ~40 units east of it in the north, ~40 west in the south, so the
+// creek crosses the border at an angle; tongues push meadow east over the creek and reed/sedge west toward Saltcote
+const BORDER = (yu) => creekC(yu) + 48 - 100 * sstep(25, 135, yu) + (softU(yu) - 30) * 0.25;
+const TONGUES = [ // [u0, v0, u1, v1, half-width, +1 fen / -1 meadow]
+  [116, 24, 172, 16, 10, -1], [94, 128, 170, 134, 11, -1], [104, 104, 152, 110, 8, -1],
+  [82, 70, 24, 64, 8, 1], [90, 98, 14, 96, 9, 1],
+];
+function tongue(xu, yu) {
+  let t = 0;
+  for (const [u0, v0, u1, v1, hw, sg] of TONGUES) {
+    const dx = u1 - u0, dy = v1 - v0, L2 = dx * dx + dy * dy, q = clamp(((xu - u0) * dx + (yu - v0) * dy) / L2);
+    const d = Math.hypot(xu - u0 - dx * q, yu - v0 - dy * q) + (vn(xu * 0.18, yu * 0.3, 520 + u0) - 0.5) * 5, w = hw * (1 - 0.75 * q * q);
+    t += sg * 62 * (1 - sstep(w * 0.4, w * 1.1, d));
+  }
+  return t;
+}
+const fenAt = (xu, yu) => sstep(-62, 62, xu - BORDER(yu) + tongue(xu, yu) + (fbm(xu * 0.012, yu * 0.075, 501, 3) - 0.5) * 120 + (vn(xu * 0.06, yu * 0.26, 502) - 0.5) * 22);
 // four flat steps across the border, an ordered 2-px seam between them (no gradient)
 const fenStep = (f, x, y) => { const g = clamp(f) * 3, fl = Math.floor(g), r = g - fl; return Math.min(3, fl + (r > 0.6 ? 1 : r < 0.4 ? 0 : bay(x, y) < (r - 0.4) / 0.2 ? 1 : 0)) / 3; };
 const inHolm = (xu, yu, pad = 0) => HOLMS.some(([hx0, hy0, rx, ry]) => Math.hypot((xu - hx0) / (rx + pad), (yu - hy0) / (ry + pad * 0.7)) < 1);
@@ -328,7 +349,7 @@ function buildGeo() {
     }
     if (k === 0 && rD[i] < 1e8) {
       const r = RIVERS[rId[i]], prog = clamp(rS[i] / rLen[rId[i]]), thread = r.w < 1;
-      const hw2 = thread ? 1.6 - 1.15 * prog : r.w * U / 2 * (1 + 0.15 * prog);
+      const hw2 = thread ? 1.6 - 1.15 * prog : r.w * U / 2 * (1 + 0.15 * prog) * (1 + 0.18 * Math.sin(rS[i] / (34 + r.id * 9) + r.id * 1.7));
       if (rD[i] < hw2 + (vn(rS[i] / 14, r.id, 31) - 0.5) * (thread ? 0.5 : 2.4)) k = 5;
     }
     kind[i] = k;
@@ -386,7 +407,7 @@ function buildGeo() {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x; if (kind[i] || bar[i]) continue;
     const xu = x / U, yu = y / U;
-    const f = fen[i], bed = fbm(x * 0.02, y * 0.032, 92, 4) + 0.34 * clamp(1 - dL[i] / 56) + 0.26 * Math.sin(Math.PI * f) + 0.12 * wet[i] - (dS[i] < 10 ? 0.25 : 0);
+    const f = fen[i], bed = fbm(x * 0.02, y * 0.032, 92, 4) + 0.34 * clamp(1 - dL[i] / 56) + 0.36 * f - 0.12 + 0.12 * wet[i] - (dS[i] < 10 ? 0.25 : 0);
     const endR = THREAD_ENDS.some(([ex, ey]) => Math.hypot(xu - ex, (yu - ey) * 0.8) + (vn(x / 5, y / 5, 39) - 0.5) * 2 < 3.6);
     const pool = POOLS.some(([px, py, rx, ry]) => { const q = Math.hypot((xu - px) / (rx + 4), (yu - py) / (ry + 3)); return q < 1 && q > 0.55 && vn(x / 6, y / 6, 41) > 0.35; });
     if (inHamlet(xu, yu, 4) || inHolm(xu, yu, 1 + (vn(xu * 0.4, yu * 0.4, 45) - 0.5) * 3) || dL[i] < 2) continue;
@@ -433,9 +454,9 @@ function buildGeo() {
   const MW = W + 64, MH = H + 16, mist = new Float32Array(MW * MH);
   for (let yy = 0; yy < MH; yy++) for (let x = 0; x < MW; x++) {
     const xx = clamp(x - 32, 0, W - 1), yv = clamp(yy - 8, 0, H - 1), j = yv * W + xx;
-    const wisp = fbm((x - 32) * 0.0035, yv * 0.022, 301, 4), brk = fbm((x - 32) * 0.012, yv * 0.05, 302, 3);
+    const wisp = fbm((x - 32) * 0.006, yv * 0.016, 301, 4), brk = fbm((x - 32) * 0.012, yv * 0.05, 302, 3);
     const low = clamp(1 - (Hs[j] - 1) / 5);
-    mist[yy * MW + x] = sstep(0.5, 0.7, wisp) * sstep(0.35, 0.65, brk) * low * sstep(0.25, 0.75, fen[j]);
+    mist[yy * MW + x] = sstep(0.57, 0.76, wisp) * (1 - 0.45 * sstep(560, 900, xx)) * sstep(0.35, 0.65, brk) * low * sstep(0.25, 0.75, fen[j]);
   }
   GEO.mist = mist; GEO.MW = MW;
   return GEO;
@@ -785,6 +806,12 @@ function bake(sunName) {
         cH = am ? pick(HP.ochre, ft + 0.05, x, y) : t > 0.72 ? pick(HP.sedge, ft + 0.08, x, y) : pick(HP.fen, ft + 0.1, x, y);
         if (G.dL[i] < 2.5 && vn(x * 0.06, y * 0.06, 110) > 0.55) cH = pick(HP.ochre, 0.7 + rel * 0.5, x, y); // a pale sedge rim round the water
       }
+      { const f = G.fen[i];
+        if (f > 0.03 && f < 0.5) cG = mix(cG, hx("#7a8048"), f > 0.2 ? 0.36 : 0.24);
+        if (f < 0.94 && f > 0.5) cH = mix(cH, hx("#9c9a5a"), 0.2);
+        // pale sedge flats on the fen side
+        for (const [su, sv, sr, sq] of SEDGEF) { const e = Math.hypot((xu - su) / sr, (yu - sv) / sq) + (fbm(xu * 0.25, yu * 0.4, 540 + su, 2) - 0.5) * 0.6; if (e < 1 && w < 0.75) cH = pick(HP.ochre, 0.62 + rel * 0.5 + (e > 0.82 ? -0.18 : 0) + (vn(x / 3, y / 6, 541) > 0.75 ? 0.15 : 0), x, y); }
+      }
       c = fs <= 0 ? cG : fs >= 1 ? cH : mix(cG, cH, fs);
       // the seep's wet green flush, above the west reed pool
       for (const [sx, sy] of SEEPS) { const dd = Math.hypot(xu - sx, (yu - sy) * 1.3) + (vn(x / 4, y / 4, 330) - 0.5) * 2.2; if (dd < 4.4) c = dd < 2.4 ? LUSH[4] : LUSH[3]; }
@@ -797,7 +824,7 @@ function bake(sunName) {
     } else {
       const d = G.dW[i], wob = (vn(x / 16, y / 11, 85) - 0.5) * 7;
       let bi, cG, cH;
-      if (k === 2) { bi = Math.min(3, band(d, x, y, [1.5, 6 + wob * 0.3, 14 + wob])); cG = SEA5[bi]; cH = CREEKH[bi]; }
+      if (k === 2) { bi = Math.min(3, band(d, x, y, [1.5, 6 + wob * 0.3, 14 + wob])); cG = cH = mix(SEA5[bi], CREEKH[bi], 0.5); }
       else if (k === 4) { bi = band(d, x, y, [2.2, 6 + wob * 0.3]); cG = LAKE3[bi]; cH = POOLH[bi]; }
       else { bi = band(d, x, y, [1.5, 4.5]); cG = FEN3[bi]; cH = FENH[bi]; }
       c = fs <= 0 ? cG : fs >= 1 ? cH : mix(cG, cH, fs);

@@ -95,21 +95,21 @@ const catmull = (pts, closed, step = 8) => {
 const COAST = [[-30, 104], [-14, 99], [0, 94], [9, 89], [15, 81], [22, 71], [28, 60], [29, 51], [25, 43], [20, 36], [16, 29],
   [14, 22], [15, 14], [14, 4], [10, -4], [12, -20], [262, -20], [262, 210], [-30, 210]];
 const ISLES = [{ x: 5, y: 31, r: 1.9 }, { x: 8, y: 17, r: 1.2 }, { x: 2, y: 62, r: 2.6 }, { x: 13, y: 76, r: 1.0 }, { x: -1, y: 46, r: 1.5 }, { x: 4, y: 8, r: 0.9 }];
-// the Greyfells: a west massif and a higher east one, the Ravengate's saddle between, spurs north and south
+// the Greyfells (fix pass): separate fells in two staggered ranks, each a cone (lit west face, shaded east face, a
+// snowcap, a foot), deep saddles between them where the low ground shows through; the crest wanders 76..97.
+// x, y: summit; r: foot radius; h: height; s: seed for its lobes. E and F are the Ravengate's shoulders.
+const PEAKS = [
+  { x: 14, y: 95, r: 11, h: 38, s: 1 }, { x: 38, y: 80, r: 15, h: 58, s: 2 }, { x: 62, y: 95, r: 12, h: 44, s: 3 },
+  { x: 85, y: 78, r: 13, h: 52, s: 4 }, { x: 103, y: 90, r: 8, h: 32, s: 5 }, { x: 130, y: 89, r: 8.5, h: 34, s: 6 },
+  { x: 153, y: 76, r: 15, h: 64, s: 7 }, { x: 178, y: 97, r: 13, h: 46, s: 8 }, { x: 205, y: 79, r: 17, h: 72, s: 9 },
+  { x: 233, y: 94, r: 13, h: 50, s: 10 },
+  { x: 193, y: 133, r: 9, h: 14, s: 11 },                          // the Warrens' knoll, dug through
+];
+// the spurs the corries sit on, and a low hill in the north
 const RIDGES = [
-  { p: [[10, 94], [28, 87], [48, 84], [70, 86], [88, 90]], w: 15, h: 64 },
-  { p: [[46, 84], [52, 72], [49, 62]], w: 13, h: 30 },
-  { p: [[64, 88], [60, 100], [56, 108]], w: 12, h: 20 },
-  { p: [[86, 90], [97, 88], [106, 87]], w: 8, h: 40 },
-  { p: [[126, 87.5], [135, 89], [146, 91]], w: 8, h: 42 },
-  { p: [[30, 88], [26, 100], [20, 108]], w: 12, h: 20 },
-  { p: [[208, 82], [214, 96], [210, 108]], w: 12, h: 22 },
-  { p: [[144, 92], [160, 88], [184, 84], [208, 82], [232, 80], [254, 80]], w: 16, h: 80 },
-  { p: [[196, 82], [200, 70], [197, 60]], w: 13, h: 32 },
-  { p: [[170, 88], [166, 102], [160, 112]], w: 12, h: 22 },
-  { p: [[226, 82], [232, 98], [240, 104]], w: 12, h: 22 },
+  { p: [[44, 78], [51, 71], [49, 62]], w: 10, h: 26 },
+  { p: [[200, 76], [200, 70], [197, 60]], w: 10, h: 28 },
   { p: [[150, 10], [180, 4], [222, -4]], w: 12, h: 26 },
-  { p: [[186, 125], [196, 131], [200, 138]], w: 10, h: 8 },               // the Warrens' hill, dug through
 ];
 const RIDGE_Y = 88;                                               // the border along the crest (layout's RIDGE, y 580-582)
 // becks: each springs from a small corrie on a north face (src: cx, cy, rx, ry) and runs to the sea or out of the patch
@@ -140,6 +140,16 @@ const WOODS = [                                                    // k: "spruce
   { x: 106, y: 140, rx: 76, ry: 28, d: 0.95, k: "oak" }, { x: 218, y: 142, rx: 28, ry: 16, d: 0.85, k: "oak" },
   { x: 24, y: 128, rx: 26, ry: 30, d: 0.8, k: "oak" },
 ];
+// a wood's reach at (ux, uy) (units): < 1 inside. Oak woods (fix pass) get a ragged north edge, bays and tongues,
+// and outlying clumps beyond it.
+const woodE = (w, ux, uy) => {
+  let e = ((ux - w.x) / w.rx) ** 2 + ((uy - w.y) / w.ry) ** 2 + (fbm(ux / 4.5, uy / 4.5, 50) - 0.5) * 0.9;
+  if (w.k !== "oak") return e;
+  const north = sstep(w.y, w.y - w.ry, uy);
+  e += (fbm(ux / 7, uy / 5, 57) - 0.5) * 2.4 * north + (fbm(ux / 2.5, uy / 2.5, 59) - 0.5) * 0.35 * north;
+  if (e > 1 && e < 2.4 && fbm(ux / 2.6, uy / 2.6, 58) > 0.64 + (e - 1) * 0.1) return 0.85;   // an outlying clump
+  return e;
+};
 const inEll = (E, ux, uy, k = 1) => ((ux - E.x) / E.rx) ** 2 + ((uy - E.y) / E.ry) ** 2 < k;
 // how far into the Greenwood's warmth a place lies: 0 the Rime's snow, 1 the Greenwood; the line wanders in fingers
 const warmthAt = (x, y) => sstep(RIDGE_Y - 6, RIDGE_Y + 40, y / S + (fbm(x / 26, y / 70, 7) - 0.5) * 36 + (fbm(x / 60, y / 60, 9) - 0.5) * 14 + (fbm(x / 10, y / 10, 8) - 0.5) * 6);
@@ -225,7 +235,7 @@ function buildWorld() {
   for (let y = 0; y < GH; y++) for (let x = 0; x < PW; x++) {
     const i = y * PW + x, ux = x / S, uy = y / S; warm[i] = warmthAt(x, y);
     if (!land[i]) { h[i] = 0; mat[i] = M.SEA; continue; }
-    const swell = 16 * Math.exp(-(((uy - RIDGE_Y) / 24) ** 2));                     // the land rises under the fells
+    const swell = 7 * Math.exp(-(((uy - RIDGE_Y) / 18) ** 2));                     // the land rises under the fells
     let hb = 4 + 5 * sstep(0, U(9), dL[i]) + swell * sstep(0, U(14), dL[i]);
     hb += (fbm(x / 46, y / 46, 5) - 0.5) * 9 + (fbm(x / 14, y / 14, 6) - 0.5) * 2.5;
     let hm = 0;
@@ -234,7 +244,18 @@ function buildWorld() {
       const k = Math.pow(1 - q.d / w, 1.35) * (0.6 + 0.75 * ridged(x / 34, y / 34, 11)) * (0.5 + 0.5 * fbm(q.s / 90, 2.5, 13 + r.h, 3) + 0.12 * Math.sin(q.t * 9.4 + 1));   // summits and saddles along it
       hm = Math.max(hm, r.h * k);
     }
+    let hp = 0;
+    for (const P of PEAKS) {
+      const dx = ux - P.x, dy = (uy - P.y) * 1.25; if (Math.abs(dx) > P.r * 1.3 || Math.abs(dy) > P.r * 1.3) continue;
+      const th = Math.atan2(dy, dx), R = P.r * (1 + 0.16 * Math.sin(3 * th + P.s * 1.7) + 0.09 * Math.sin(5 * th + P.s * 2.3) + 0.05 * Math.sin(8 * th + P.s));
+      const d = Math.hypot(dx, dy) / R + (fbm(x / 9, y / 9, 90 + P.s) - 0.5) * 0.16; if (d >= 1) continue;
+      const k = Math.pow(1 - d, 1.25) * (0.8 + 0.35 * ridged(x / 13, y / 13, 91 + P.s) * d + 0.2 * (1 - d));   // spurs and gullies on the flanks
+      hp = Math.max(hp, P.h * k);
+    }
+    hm = Math.max(hm, hp);
     let H = Math.max(hb, hm + hb * 0.25);
+    // the low ground between the fells' feet runs green up toward the crest (meadow and wood fingers)
+    if (uy > RIDGE_Y - 8) warm[i] = Math.min(1, warm[i] + 0.4 * sstep(20, 9, hm) * sstep(RIDGE_Y - 8, RIDGE_Y + 10, uy));
     H += (ridged(x / 40, y / 40, 12) - 0.55) * Math.min(8, H * 0.14);
     // the road's country: low and even, climbing to the saddle at the gate
     const r = near(road, x, y), rb = near(branch, x, y), rd = Math.min(r.d, rb.d);
@@ -283,7 +304,7 @@ function buildWorld() {
     else if (dL[i] < 5 + n * 5 && h[i] < 9) { mat[i] = M.GRAV; mat0[i] = M.GRAV; }
     else if (dL[i] < 4 && h[i] >= 9) mat[i] = M.ROCK;
     if (mat[i] === M.GRASS || mat[i] === M.FELL) for (const w of WOODS) if (w.k === "oak") {
-      const e = ((ux - w.x) / w.rx) ** 2 + ((uy - w.y) / w.ry) ** 2 + (fbm(x / 18, y / 18, 50) - 0.5) * 0.9;
+      const e = woodE(w, ux, uy);
       if (e < 0.92 && warm[i] > 0.5) { mat[i] = M.WOODF; mat0[i] = M.WOODF; }
     }
     { const se = ((ux - SHINGLE.x) / SHINGLE.rx) ** 2 + ((uy - SHINGLE.y) / SHINGLE.ry) ** 2 + (fbm(x / 6, y / 6, 39) - 0.5) * 0.6; if (se < 1) { mat[i] = M.SHING; mat0[i] = M.SHING; } }
@@ -332,9 +353,9 @@ function buildWorld() {
   }
   // trees: spruce on the Rime side, pines on the fell, broadleaf crowns in the Greenwood
   const trees = [];
-  for (const w of WOODS) for (let gy0 = w.y - w.ry; gy0 < w.y + w.ry; gy0 += 1.0) for (let gx0 = w.x - w.rx; gx0 < w.x + w.rx; gx0 += 1.3) {
+  for (const w of WOODS) for (let gy0 = w.y - w.ry * 1.5; gy0 < w.y + w.ry * 1.5; gy0 += 1.0) for (let gx0 = w.x - w.rx * 1.3; gx0 < w.x + w.rx * 1.3; gx0 += 1.3) {
     const k = Math.round(gx0 * 31 + gy0 * 97), tx = gx0 + (hash(k, 1, 51) - 0.5) * 1.1, ty = gy0 + (hash(k, 2, 52) - 0.5) * 0.9;
-    const e = ((tx - w.x) / w.rx) ** 2 + ((ty - w.y) / w.ry) ** 2 + (fbm(tx / 6, ty / 6, 50) - 0.5) * 0.9;
+    const e = woodE(w, tx, ty);
     if (e < 1 && hash(k, 3, 53) < w.d * (e < 0.6 ? 1 : 0.7)) trees.push([tx, ty, k]);
   }
   for (let k = 0; k < 260; k++) {                                   // copses and strays on the fell and the strand's shelf
@@ -775,14 +796,17 @@ function bake(sunId) {
       case M.SNOW: c = pick(SNOW3, t * 1.12 - 0.04, x, y, 0.15); break;
       case M.ROCK: {
         const v = fbm(x / 22, (y + ((hash(x >> 1, 0, 65) * 3) | 0)) / 22, 64);
-        if (h[i] > 26 + wv * 20 && v > 0.53 && t > 0.3) c = pick(SNOW3, 0.55 + t * 0.5, x, y, 0);
+        const cap = 33 + wv * 10 + (v - 0.5) * 10 + (fbm(x / 5, y / 5, 66) - 0.5) * 6;   // a snowcap on each fell, ragged at its foot
+        if (h[i] > cap) c = pick(SNOW3, 0.3 + t * 0.75, x, y, 0);
+        else if (h[i] > cap - 9 && v > 0.56 && t > 0.3) c = pick(SNOW3, 0.55 + t * 0.5, x, y, 0);
         else c = wv > 0.55 ? pick([GROCK[1], GROCK[2], GROCK[4]], t * 1.1, x, y, 0) : pick(ROCK3, t * 1.1, x, y, 0);
         break; }
       case M.GRAV: c = wv > 0.5 ? pick(SANDG, t, x, y, 0.15) : pick(GRAV2, t, x, y, 0.15); if (wv < 0.3 && dL[i] > 6 && fbm(x / 18, y / 18, 71) > 0.58) c = pick(SNOW3, 0.4 + t * 0.6, x, y, 0); break;
       case M.SHING: c = t > 0.45 ? GRAV[2] : GRAV[1]; break;
       case M.GRASS: c = pick(MEADG, t * 0.9 + (fbm(x / 70, y / 50, 81) - 0.5) * 0.35 + 0.05, x, y, 0.2); break;
-      case M.FELL: { const b = fbm(x / 22, y / 22, 82), hz = fbm(x / 18, y / 20, 83);
-        c = b > 0.62 ? pick(BRACK, t, x, y, 0.2) : hz > 0.66 ? pick(HEATH, t, x, y, 0.2) : pick(FELLG, t * 0.95 + 0.05, x, y, 0.2); break; }
+      case M.FELL: { const gul = ridged(x / 9, y / 26, 35), sl = Math.hypot(gx, gy), hz = fbm(x / 90, y / 60, 83);
+        const brk = sl > 0.22 && gul > 0.8 + (fbm(x / 6, y / 6, 84) - 0.5) * 0.12;                 // bracken down the gullies
+        c = brk ? pick(BRACK, t, x, y, 0.2) : hz > 0.7 ? pick(HEATH, t, x, y, 0.2) : pick(FELLG, t * 0.9 + 0.08 + (fbm(x / 80, y / 55, 85) - 0.5) * 0.3, x, y, 0.2); break; }
       case M.WOODF: c = pick(FLOORG, t, x, y, 0.2); break;
       case M.WET: c = pick(LUSHG, 0.45 + t * 0.55, x, y, 0.2); if (hash(x >> 1, y, 87) < 0.06) c = hx("#2f5a4a"); break;
       case M.CLEARG: c = aux[i] < 0.72 ? (t > 0.35 ? DIRTG[3] : DIRTG[2]) : (t > 0.35 ? MEADG[2] : MEADG[1]); break;

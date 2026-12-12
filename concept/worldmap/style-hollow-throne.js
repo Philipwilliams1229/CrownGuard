@@ -178,7 +178,7 @@ function fields() {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x;
     const dx = (x - CASTLE.x) / 176, dy = (y - CASTLE.y - 6) / 108;   // Dusthold's rock (the base's downs field, reused)
-    let downs = clamp(1 - Math.sqrt(dx * dx + dy * dy) + (fbm(x * 0.014, y * 0.014, 3) - 0.5) * 0.45);
+    let downs = clamp(1 - Math.sqrt(dx * dx + dy * dy) + (fbm(x * 0.02, y * 0.02, 3) - 0.5) * 0.75 + (vnoise(x * 0.06, y * 0.06, 4) - 0.5) * 0.12);   // ragged: spurs and bays, not a disc
     D[i] = downs;
     downs = smoothstep(0.15, 0.235, downs) * 5 + smoothstep(0.235, 0.6, downs) * 3 + downs * 2;   // a low rock: its cast shadow stays a short band
     const hum = 4 * clamp(1 - Math.hypot((x - HAMLET.x) / 66, (y - HAMLET.y) / 44)) ** 1.5;
@@ -889,7 +889,7 @@ function bake(sunId) {
       const i = y * W + x, h0 = Hf[i];
       for (let k = 2; k < 70; k += 2) { const sx = Math.round(x + dx * k), sy = Math.round(y + dy * k); if (sx < 0 || sy < 0 || sx >= W || sy >= H) break;
         if (Hf[sy * W + sx] > h0 + k * tanE) { shadow[i] = 1; break; } }
-      if (lit[i] < 0.35 && crownAt(x, y) < 0.5 && blightAt(x, y) < 0.3) shadow[i] = 1;
+      if (lit[i] < 0.35 && crownAt(x, y) < 0.02 && blightAt(x, y) < 0.3) shadow[i] = 1;
     }
   }
   // ---- the sprites ----

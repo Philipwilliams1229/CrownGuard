@@ -19,6 +19,8 @@
 //   - a fishing steading on Frostmere's west shore, a steading at Runestead with a cairn by the stop.
 // The rules that bite (worldmap-look-r3.md): no building on a road (CHECK() below, run by node), every water has a
 // source and an end, nothing in water is a clean shape, no standing stones / rune stones / circles.
+export const FRAMES = 16;
+
 const UW = 240, UH = 160, S = 4, PW = UW * S, PH = UH * S, MB = 48, GH = PH + MB;
 const KP = 0.42;                                     // screen lift a pixel of height
 const U = (v) => v * S;
@@ -245,6 +247,7 @@ function buildWorld() {
     if (!l) for (let k = 0; k < ISLES.length; k++) if (isleIn(ISLES[k], k, x, y)) { l = true; isl[i] = 1; isk[i] = k; break; }
     land[i] = l ? 1 : 0;
   }
+  console.log('T mask', performance.now()|0);
   const dL = distTo(land, PW, GH, 0), dW = distTo(land, PW, GH, 1);
   const dI = distTo(isl, PW, GH, 1);
 
@@ -302,6 +305,7 @@ function buildWorld() {
       if (bk) continue; }
     mat[i] = M.SNOW;
   }
+  console.log('T heights', performance.now()|0);
   const jrock = new Uint8Array(N);
   const slope = new Float32Array(N);
   for (let y = 1; y < GH - 1; y++) for (let x = 1; x < PW - 1; x++) {
@@ -372,6 +376,7 @@ function buildWorld() {
     const lead = zone === 2 ? 10 : zone === 1 ? 13 : 3, shrink = zone ? 0 : hash(id, 3, 49) * C * 0.45;
     if (keep && d2 - d1 > lead + shrink && dW[i] > 3) { mat[i] = M.FLOE; floe[i] = id; aux[i] = zone; }
   }
+  console.log('T ice', performance.now()|0);
   // trees
   const trees = [];
   for (const w of WOODS) for (let gy0 = w.y - w.ry; gy0 < w.y + w.ry; gy0 += 1.05) for (let gx0 = w.x - w.rx; gx0 < w.x + w.rx; gx0 += 1.35) {
@@ -395,6 +400,7 @@ function buildWorld() {
     return true;
   };
   const TREES = trees.filter(([x, y]) => okTree(x, y)).map(([x, y, s]) => ({ x: Math.round(U(x)), y: Math.round(U(y)), s, sz: 8 + Math.floor(hash(s, 0, 59) * 5) }));
+  console.log('T trees', performance.now()|0);
   WORLD = { jrock, fj, land, dL, dW, dI, isk, h, mat, aux, aux2, gwid, glLen: 1, floe, crack, slope, TREES, port };
   return WORLD;
 }
