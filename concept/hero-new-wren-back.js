@@ -51,8 +51,8 @@ const STAND = [
   ".....abNac.aSoooHHhHHhaaCaCCa.....",  // 12
   "....abNac..aSooHHhHHhhaCaCaca.....",  // 13
   "....abNac..asaoHHhHhhhacacaca.....",  // 14
-  "....abnac...asHHhHHhhhaaaaaaa.....",  // 15
-  "....abNac....aahaGgaha.abbNna.....",  // 16
+  "....abnac...asHHhHHhha.aaaaaa.....",  // 15
+  "....abNac....aahaGgaa..abbNna.....",  // 16
   "...abNac....aaaaoHHhaaaabNnna.....",  // 17
   "...abNac...avvvaoHHhaFFabNnna.....",  // 18
   "...abnac..avvvFaoHhaFFabNnna......",  // 19
@@ -61,20 +61,20 @@ const STAND = [
   "..abNac.aFaFFFanaaFFFFabNnna......",  // 22
   "..abnacaFfaFfaFFFfaFFabNnnaaa.....",  // 23
   "..abNaabNnaaFaaaaaFaaabNnnaaa.....",  // 24
-  "..abNaabNnaFFFFfFFFFFabNnnaaa.....",  // 25
-  "..abNaaaaavFFFFfFFFFFaNnnnaaa.....",  // 26
-  "..aNakSsaavFFFFfFFFFFannnnaaa.....",  // 27
-  "..aNaSSsaavFFFFfFFFFFaaaaafaa.....",  // 28
-  "..aNasssaaFFFFFffFFFFFfffffa......",  // 29
-  "..aNaaaa.aFFFFFffFFFFfffffa.......",  // 30
-  "..aNnac..aFFFFFffFFFFfffffa.......",  // 31
-  "..aNnac..aFFFFfffFFFFfffffa.......",  // 32
-  "..aNnac..aFFFFfffFFFffffffa.......",  // 33
-  "..aNnac..aFFFfffaFFFffffffa.......",  // 34
-  "..aNnac..aFFFfffaFFffffffa........",  // 35
-  "...aNnac.aFFfffaaFfffffffa........",  // 36
-  "...aNnac.aFFfaFFFffaFfffa.........",  // 37
-  "...aNnac..aaaNaaaaaaaaaa..........",  // 38
+  "..abNaabNnaFFFavFFFfFabNnnaaa.....",  // 25
+  "..abNaaaaavFFFavFFFfFaNnnnaaa.....",  // 26
+  "..aNakSsaavFFFavFFFfFannnnaaa.....",  // 27
+  "..aNaSSsa.avFFaFFFFfFaaaaafaa.....",  // 28
+  "..aNasssa.aaaaaFFFFffFffffaa......",  // 29
+  "..aNaaaa..abNNaFFFFffFffffa.......",  // 30
+  "..aNnac...aaaaaFFFFffFffffa.......",  // 31
+  "..aNnac...avFFaFFFfffFffffa.......",  // 32
+  "..aNnac..avFFFaFFFfffFffffa.......",  // 33
+  "..aNnac..avFFFaFFFfffFfffa........",  // 34
+  "..aNnac..aFFFFaFFFfffFfffa........",  // 35
+  "...aNnac.aFFfFaFFffffFfffa........",  // 36
+  "...aNnac.aFfaFaFFfaFFfffa.........",  // 37
+  "...aNnac..aabaaaaaaaaaaa..........",  // 38
   "...aNnac...abNnna.aNnnna..........",  // 39
   "....aNnac..abNnna.aNnnna..........",  // 40
   "....aNnac..abNnna.aNnnna..........",  // 41
@@ -111,8 +111,8 @@ const W0 = [
   ".....abNac.aSoooHHhHHhaaCaCCa.....",  // 13
   "....abNac..aSooHHhHHhhaCaCaca.....",  // 14
   "....abNac..asaoHHhHhhhacacaca.....",  // 15
-  "....abnac...asHHhHHhhhaaaaaaa.....",  // 16
-  "....abNac....aahaGgaha.abbNna.....",  // 17
+  "....abnac...asHHhHHhha.aaaaaa.....",  // 16
+  "....abNac....aahaGgaa..abbNna.....",  // 17
   "...abNac....aaaaoHHhaaaabNnna.....",  // 18
   "...abNac...avvvaoHHhaFFabNnna.....",  // 19
   "...abnac..avvvFaoHhaFFabNnna......",  // 20
@@ -121,20 +121,20 @@ const W0 = [
   "..abNac.aFaFFFanaaFFFFabNnna......",  // 23
   "..abnacaFfaFfaFFFfaFFabNnnaaa.....",  // 24
   "..abNaabNnaaFaaaaaFaaabNnnaaa.....",  // 25
-  "..abNaabNnaFFFFfFFFFFabNnnaaa.....",  // 26
-  "..abNaaaaavFFFFfFFFFFaNnnnaaa.....",  // 27
-  "..aNakSsaavFFFFfFFFFFannnnaaa.....",  // 28
-  "..aNaSSsaavFFFFfFFFFFaaaaafaa.....",  // 29
-  "..aNasssaaFFFFFffFFFFFfffffa......",  // 30
-  "..aNaaaa.aFFFFFffFFFFfffffa.......",  // 31
-  "..aNnac..aFFFFFffFFFFfffffa.......",  // 32
-  "..aNnac..aFFFFfffFFFFfffffa.......",  // 33
-  "..aNnac..aFFFFfffFFFffffffa.......",  // 34
-  "..aNnac..aFFFfffaFFFffffffa.......",  // 35
-  "..aNnac..aFFFfffaFFffffffa........",  // 36
-  "...aNnac.aFFfffaaFfffffffa........",  // 37
-  "...aNnac.aFFfaFFFffaFfffa.........",  // 38
-  "...aNnac..aaaNaaaaaaaaaa..........",  // 39
+  "..abNaabNnaFFFavFFFfFabNnnaaa.....",  // 26
+  "..abNaaaaavFFFavFFFfFaNnnnaaa.....",  // 27
+  "..aNakSsaavFFFavFFFfFannnnaaa.....",  // 28
+  "..aNaSSsa.avFFaFFFFfFaaaaafaa.....",  // 29
+  "..aNasssa.aaaaaFFFFffFffffaa......",  // 30
+  "..aNaaaa..abNNaFFFFffFffffa.......",  // 31
+  "..aNnac...aaaaaFFFFffFffffa.......",  // 32
+  "..aNnac...avFFaFFFfffFffffa.......",  // 33
+  "..aNnac..avFFFaFFFfffFffffa.......",  // 34
+  "..aNnac..avFFFaFFFfffFfffa........",  // 35
+  "..aNnac..aFFFFaFFFfffFfffa........",  // 36
+  "...aNnac.aFFfFaFFffffFfffa........",  // 37
+  "...aNnac.aFfaFaFFfaFFfffa.........",  // 38
+  "...aNnac..aabaaaaaaaaaaa..........",  // 39
   "...aNnac...abNnna.aNnnna..........",  // 40
   "....aNnac..abNnna.aNnnna..........",  // 41
   "....aNnac..aNnna..aNnnna..........",  // 42
@@ -169,8 +169,8 @@ const W1 = [
   ".....abNac.aSoooHHhHHhaaCaCCa.....",  // 12
   "....abNac..aSooHHhHHhhaCaCaca.....",  // 13
   "....abNac..asaoHHhHhhhacacaca.....",  // 14
-  "....abnac...asHHhHHhhhaaaaaaa.....",  // 15
-  "....abNac....aahaGgaha.abbNna.....",  // 16
+  "....abnac...asHHhHHhha.aaaaaa.....",  // 15
+  "....abNac....aahaGgaa..abbNna.....",  // 16
   "...abNac....aaaaoHHhaaaabNnna.....",  // 17
   "...abNac...avvvaoHHhaFFabNnna.....",  // 18
   "...abnac..avvvFaoHhaFFabNnna......",  // 19
@@ -179,20 +179,20 @@ const W1 = [
   "..abNac.aFaFFFanaaFFFFabNnna......",  // 22
   "..abnacaFfaFfaFFFfaFFabNnnaa......",  // 23
   "..abNaabNnaaFaaaaaFaaabNnnaaa.....",  // 24
-  "..abNaabNnaFFFFfFFFFFabNnnaaa.....",  // 25
-  "..abNaaaaavFFFFfFFFFFaNnnnaaa.....",  // 26
-  "..aNakSsaavFFFFfFFFFFannnnaaa.....",  // 27
-  "..aNaSSsaavFFFFfFFFFFaaaaafaa.....",  // 28
-  "..aNasssaaFFFFFffFFFFFfffffaa.....",  // 29
-  "..aNaaaa.aFFFFFffFFFFfffffaa......",  // 30
-  "..aNnac..aFFFFFffFFFFfffffa.......",  // 31
-  "..aNnac..aFFFFfffFFFFfffffa.......",  // 32
-  "..aNnac..aFFFFfffFFFffffffa.......",  // 33
-  "..aNnac..aFFFfffaFFFffffffa.......",  // 34
-  "..aNnac..aFFFfffaFFffffffa........",  // 35
-  "...aNnac.aFFfffaaFfffffffa........",  // 36
-  "...aNnacaFFfaFFFffaFfffa..........",  // 37
-  "...aNnac.aaabaaaa.aaaaaa..........",  // 38
+  "..abNaabNnaFFFavFFFfFabNnnaaa.....",  // 25
+  "..abNaaaaavFFFavFFFfFaNnnnaaa.....",  // 26
+  "..aNakSsaavFFFavFFFfFannnnaaa.....",  // 27
+  "..aNaSSsa.avFFaFFFFfFaaaaafaa.....",  // 28
+  "..aNasssa.aaaaaFFFFffFffffasa.....",  // 29
+  "..aNaaaa..abNNaFFFFffFffffaa......",  // 30
+  "..aNnac...aaaaaFFFFffFffffa.......",  // 31
+  "..aNnac...avFFaFFFfffFffffa.......",  // 32
+  "..aNnac..avFFFaFFFfffFffffa.......",  // 33
+  "..aNnac..avFFFaFFFfffFfffa........",  // 34
+  "..aNnac..aFFFFaFFFfffFfffa........",  // 35
+  "...aNnac.aFFfFaFFffffFfffa........",  // 36
+  "...aNnac.aFfaaFFfaFFfffa..........",  // 37
+  "...aNnac..aabaaaaaaaaaaa..........",  // 38
   "...aNnac...abNnna.aNnnna..........",  // 39
   "....aNnac..abNnna.aNnnna..........",  // 40
   "....aNnac..abNnna.aNnnna..........",  // 41
@@ -228,8 +228,8 @@ const W2 = [
   ".....abNac.aSoooHHhHHhaaCaCCa.....",  // 12
   ".....abNac.aSooHHhHHhhaCaCaca.....",  // 13
   "....abNac..asaoHHhHhhhacacaca.....",  // 14
-  "....abNac...asHHhHHhhhaaaaaaa.....",  // 15
-  "....abnac....aahaGgaha.abbNna.....",  // 16
+  "....abNac...asHHhHHhha.aaaaaa.....",  // 15
+  "....abnac....aahaGgaa..abbNna.....",  // 16
   "....abNac...aaaaoHHhaaaabNnna.....",  // 17
   "...abNac...avvvvaoHHhaFabNnna.....",  // 18
   "...abNac..avvvFFaoHhaFabNnna......",  // 19
@@ -238,20 +238,20 @@ const W2 = [
   "..abNac..aFFFFanaFaFFFabNnna......",  // 22
   "..abNac.aFaFfaFFFfaFFabNnnaa......",  // 23
   "..abnacaFfaaFaaaaaFaaabNnnaaa.....",  // 24
-  "..abNaabNnaFFFFfFFFFFabNnnaaa.....",  // 25
-  "..abNaabNnaFFFFfFFFFFaNnnnaaa.....",  // 26
-  "..abNaaaaavFFFFfFFFFFannnnaaa.....",  // 27
-  "..aNakSsaavFFFFfFFFFFaaaaafaa.....",  // 28
-  "..aNaSSsaaFFFFFffFFFFFfffffaa.....",  // 29
-  "..aNasssaaFFFFFffFFFFfffffaa......",  // 30
-  "..aNaaaa.aFFFFFffFFFFfffffa.......",  // 31
-  "..aNnac..aFFFFfffFFFFfffffa.......",  // 32
-  "..aNnac..aFFFFfffFFFffffffa.......",  // 33
-  "..aNnac..aFFFfffaFFFffffffa.......",  // 34
-  "..aNnac..aFFFfffaFFffffffa........",  // 35
-  "..aNnac..aFFfffaaFfffffffa........",  // 36
-  "...aNnacaFFfaFFFffaFfffa..........",  // 37
-  "...aNnac.aaabaaaa.aaaaaa..........",  // 38
+  "..abNaabNnaFFFavFFFfFabNnnaaa.....",  // 25
+  "..abNaabNnaFFFavFFFfFaNnnnaaa.....",  // 26
+  "..abNaaaaavFFFavFFFfFannnnaaa.....",  // 27
+  "..aNakSsa.avFFaFFFFfFaaaaafaa.....",  // 28
+  "..aNaSSsa.aaaaaFFFFffFffffasa.....",  // 29
+  "..aNasssa.abNNaFFFFffFffffaa......",  // 30
+  "..aNaaaa..aaaaaFFFFffFffffa.......",  // 31
+  "..aNnac...avFFaFFFfffFffffa.......",  // 32
+  "..aNnac..avFFFaFFFfffFffffa.......",  // 33
+  "..aNnac..avFFFaFFFfffFfffa........",  // 34
+  "..aNnac..aFFFFaFFFfffFfffa........",  // 35
+  "..aNnac..aFFfFaFFffffFfffa........",  // 36
+  "...aNnac.aFfaaFFfaFFfffa..........",  // 37
+  "...aNnac..aabaaaaaaaaaaa..........",  // 38
   "...aNnac...abNnna.aNnnna..........",  // 39
   "...aNnac...abNnna.aNnnna..........",  // 40
   "....aNnac..abNnna.aNnnna..........",  // 41
@@ -287,8 +287,8 @@ const W3 = [
   ".....abNac.aSoooHHhHHha.aCaCCa....",  // 12
   ".....abNac.aSooHHhHHhhaaCaCaca....",  // 13
   "....abNac..asaoHHhHhhhaacacaca....",  // 14
-  "....abNac...asHHhHHhhhaaaaaaa.....",  // 15
-  "....abnac....aahaGgaha.abbNna.....",  // 16
+  "....abNac...asHHhHHhha.aaaaaa.....",  // 15
+  "....abnac....aahaGgaa..abbNna.....",  // 16
   "....abNac...aaaaoHHhaaaabNnna.....",  // 17
   "...abNac...avvvvaoHHhaFabNnna.....",  // 18
   "...abNac..avvvFFaoHhaFabNnna......",  // 19
@@ -297,20 +297,20 @@ const W3 = [
   "..abNac..aFFFFanaFaFFFabNnna......",  // 22
   "..abNac.aFaFfaFFFfaFFabNnnaaa.....",  // 23
   "..abnacaFfaaFaaaaaFaaabNnnaaa.....",  // 24
-  "..abNaabNnaFFFFfFFFFFabNnnaaa.....",  // 25
-  "..abNaabNnaFFFFfFFFFFaNnnnaaa.....",  // 26
-  "..abNaaaaavFFFFfFFFFFannnnaaa.....",  // 27
-  "..aNakSsaavFFFFfFFFFFaaaaafaa.....",  // 28
-  "..aNaSSsaaFFFFFffFFFFFfffffa......",  // 29
-  "..aNasssaaFFFFFffFFFFfffffa.......",  // 30
-  "..aNaaaa.aFFFFFffFFFFfffffa.......",  // 31
-  "..aNnac..aFFFFfffFFFFfffffa.......",  // 32
-  "..aNnac..aFFFFfffFFFffffffa.......",  // 33
-  "..aNnac..aFFFfffaFFFffffffa.......",  // 34
-  "..aNnac..aFFFfffaFFffffffa........",  // 35
-  "..aNnac..aFFfffaaFfffffffa........",  // 36
-  "...aNnac.aFFfaFFFffaFfffa.........",  // 37
-  "...aNnac..aaaNaaaaaaaaaa..........",  // 38
+  "..abNaabNnaFFFavFFFfFabNnnaaa.....",  // 25
+  "..abNaabNnaFFFavFFFfFaNnnnaaa.....",  // 26
+  "..abNaaaaavFFFavFFFfFannnnaaa.....",  // 27
+  "..aNakSsa.avFFaFFFFfFaaaaafaa.....",  // 28
+  "..aNaSSsa.aaaaaFFFFffFffffaa......",  // 29
+  "..aNasssa.abNNaFFFFffFffffa.......",  // 30
+  "..aNaaaa..aaaaaFFFFffFffffa.......",  // 31
+  "..aNnac...avFFaFFFfffFffffa.......",  // 32
+  "..aNnac..avFFFaFFFfffFffffa.......",  // 33
+  "..aNnac..avFFFaFFFfffFfffa........",  // 34
+  "..aNnac..aFFFFaFFFfffFfffa........",  // 35
+  "..aNnac..aFFfFaFFffffFfffa........",  // 36
+  "...aNnac.aFfaFaFFfaFFfffa.........",  // 37
+  "...aNnac..aabaaaaaaaaaaa..........",  // 38
   "...aNnac...abNnna.aNnnna..........",  // 39
   "...aNnac...abNnna.aNnnna..........",  // 40
   "....aNnac..abNnna.annna...........",  // 41
@@ -347,8 +347,8 @@ const W4 = [
   ".....abNac.aSoooHHhHHha.aCaCCa....",  // 13
   ".....abNac.aSooHHhHHhhaaCaCaca....",  // 14
   "....abNac..asaoHHhHhhhaacacaca....",  // 15
-  "....abNac...asHHhHHhhhaaaaaaa.....",  // 16
-  "....abnac....aahaGgaha.abbNna.....",  // 17
+  "....abNac...asHHhHHhha.aaaaaa.....",  // 16
+  "....abnac....aahaGgaa..abbNna.....",  // 17
   "....abNac...aaaaoHHhaaaabNnna.....",  // 18
   "...abNac...avvvaoHHhaFFabNnna.....",  // 19
   "...abNac..avvvFaoHhaFFabNnna......",  // 20
@@ -357,20 +357,20 @@ const W4 = [
   "..abNac..aFFFFanaaFFFFabNnna......",  // 23
   "..abNac.aFaFfaFFFfaFFabNnnaaa.....",  // 24
   "..abnacaFfaaFaaaaaFaaabNnnaaa.....",  // 25
-  "..abNaabNnaFFFFfFFFFFabNnnaaa.....",  // 26
-  "..abNaabNnaFFFFfFFFFFaNnnnaaa.....",  // 27
-  "..abNaaaaavFFFFfFFFFFannnnaaa.....",  // 28
-  "..aNakSsaavFFFFfFFFFFaaaaafaa.....",  // 29
-  "..aNaSSsaaFFFFFffFFFFFfffffa......",  // 30
-  "..aNasssaaFFFFFffFFFFfffffa.......",  // 31
-  "..aNaaaa.aFFFFFffFFFFfffffa.......",  // 32
-  "..aNnac..aFFFFfffFFFFfffffa.......",  // 33
-  "..aNnac..aFFFFfffFFFffffffa.......",  // 34
-  "..aNnac..aFFFfffaFFFffffffa.......",  // 35
-  "..aNnac..aFFFfffaFFffffffa........",  // 36
-  "..aNnac..aFFfffaaFfffffffa........",  // 37
-  "...aNnac.aFFfaFFFffaFfffa.........",  // 38
-  "...aNnac..aaaNaaaaaaaaaa..........",  // 39
+  "..abNaabNnaFFFavFFFfFabNnnaaa.....",  // 26
+  "..abNaabNnaFFFavFFFfFaNnnnaaa.....",  // 27
+  "..abNaaaaavFFFavFFFfFannnnaaa.....",  // 28
+  "..aNakSsa.avFFaFFFFfFaaaaafaa.....",  // 29
+  "..aNaSSsa.aaaaaFFFFffFffffaa......",  // 30
+  "..aNasssa.abNNaFFFFffFffffa.......",  // 31
+  "..aNaaaa..aaaaaFFFFffFffffa.......",  // 32
+  "..aNnac...avFFaFFFfffFffffa.......",  // 33
+  "..aNnac..avFFFaFFFfffFffffa.......",  // 34
+  "..aNnac..avFFFaFFFfffFfffa........",  // 35
+  "..aNnac..aFFFFaFFFfffFfffa........",  // 36
+  "..aNnac..aFFfFaFFffffFfffa........",  // 37
+  "...aNnac.aFfaFaFFfaFFfffa.........",  // 38
+  "...aNnac..aabaaaaaaaaaaa..........",  // 39
   "...aNnac...abNnna.aNnnna..........",  // 40
   "...aNnac...abNnna.aNnnna..........",  // 41
   "....aNnac..abNnna.annna...........",  // 42
@@ -405,8 +405,8 @@ const W5 = [
   ".....abNac.aSoooHHhHHhaaCaCCa.....",  // 12
   ".....abNac.aSooHHhHHhhaCaCaca.....",  // 13
   "....abNac..asaoHHhHhhhacacaca.....",  // 14
-  "....abNac...asHHhHHhhhaaaaaaa.....",  // 15
-  "....abnac....aahaGgaha.abbNna.....",  // 16
+  "....abNac...asHHhHHhha.aaaaaa.....",  // 15
+  "....abnac....aahaGgaa..abbNna.....",  // 16
   "....abNac...aaaaoHHhaaaabNnna.....",  // 17
   "...abNac...avvvaoHHhaFFabNnna.....",  // 18
   "...abNac..avvvFaoHhaFFabNnna......",  // 19
@@ -415,20 +415,20 @@ const W5 = [
   "..abNac..aFFFFanaaFFFFabNnnaa.....",  // 22
   "..abNac.aFaFfaFFFfaFFabNnnaaa.....",  // 23
   "..abnacaFfaaFaaaaaFaaabNnnaaa.....",  // 24
-  "..abNaabNnaFFFFfFFFFFabNnnaaa.....",  // 25
-  "..abNaabNnaFFFFfFFFFFaNnnnaaa.....",  // 26
-  "..abNaaaaavFFFFfFFFFFannnnaaa.....",  // 27
-  "..aNakSsaavFFFFfFFFFFaaaaafa......",  // 28
-  "..aNaSSsaaFFFFFffFFFFFfffffa......",  // 29
-  "..aNasssaaFFFFFffFFFFfffffa.......",  // 30
-  "..aNaaaa.aFFFFFffFFFFfffffa.......",  // 31
-  "..aNnac..aFFFFfffFFFFfffffa.......",  // 32
-  "..aNnac..aFFFFfffFFFffffffa.......",  // 33
-  "..aNnac..aFFFfffaFFFffffffa.......",  // 34
-  "..aNnac..aFFFfffaFFffffffa........",  // 35
-  "..aNnac..aFFfffaaFfffffffa........",  // 36
-  "...aNnac..aFFfaFFFffaFfffa........",  // 37
-  "...aNnac...aaanaaaaNaaaaa.........",  // 38
+  "..abNaabNnaFFFavFFFfFabNnnaaa.....",  // 25
+  "..abNaabNnaFFFavFFFfFaNnnnaaa.....",  // 26
+  "..abNaaaaavFFFavFFFfFannnnaaa.....",  // 27
+  "..aNakSsa.avFFaFFFFfFaaaaafa......",  // 28
+  "..aNaSSsa.aaaaaFFFFffFffffa.......",  // 29
+  "..aNasssa.abNNaFFFFffFffffa.......",  // 30
+  "..aNaaaa..aaaaaFFFFffFffffa.......",  // 31
+  "..aNnac...avFFaFFFfffFffffa.......",  // 32
+  "..aNnac..avFFFaFFFfffFffffa.......",  // 33
+  "..aNnac..avFFFaFFFfffFfffa........",  // 34
+  "..aNnac..aFFFFaFFFfffFfffa........",  // 35
+  "..aNnac..aFFfFaFFffffFfffa........",  // 36
+  "...aNnac.aFfaFFaFFfaFFfffa........",  // 37
+  "...aNnac..aabaaaaaaaaaaaa.........",  // 38
   "...aNnac...abNnna.aNnnna..........",  // 39
   "...aNnac...abNnna.aNnnna..........",  // 40
   "....aNnac..abNnna.aNnnna..........",  // 41
@@ -464,8 +464,8 @@ const W6 = [
   ".....abNac.aSoooHHhHHhaaCaCCa.....",  // 12
   "....abNac..aSooHHhHHhhaCaCaca.....",  // 13
   "....abNac..asaoHHhHhhhacacaca.....",  // 14
-  "....abnac...asHHhHHhhhaaaaaaa.....",  // 15
-  "....abNac....aahaGgaha.abbNna.....",  // 16
+  "....abnac...asHHhHHhha.aaaaaa.....",  // 15
+  "....abNac....aahaGgaa..abbNna.....",  // 16
   "...abNac....aaaaoHHhaaaabNnna.....",  // 17
   "...abNac...avvaoHHhaaFFabNnna.....",  // 18
   "...abnac..avvvaoHhaaFFabNnna......",  // 19
@@ -474,20 +474,20 @@ const W6 = [
   "..abNac.aFaFFFanaFFFFFabNnnaa.....",  // 22
   "..abnacaFfaFfaFFFfaFFabNnnaaa.....",  // 23
   "..abNaabNnaaFaaaaaFaaabNnnaaa.....",  // 24
-  "..abNaabNnaFFFFfFFFFFabNnnaaa.....",  // 25
-  "..abNaaaaavFFFFfFFFFFaNnnnaaa.....",  // 26
-  "..aNakSsaavFFFFfFFFFFannnnaaa.....",  // 27
-  "..aNaSSsaavFFFFfFFFFFaaaaafa......",  // 28
-  "..aNasssaaFFFFFffFFFFFfffffa......",  // 29
-  "..aNaaaa.aFFFFFffFFFFfffffa.......",  // 30
-  "..aNnac..aFFFFFffFFFFfffffa.......",  // 31
-  "..aNnac..aFFFFfffFFFFfffffa.......",  // 32
-  "..aNnac..aFFFFfffFFFffffffa.......",  // 33
-  "..aNnac..aFFFfffaFFFffffffa.......",  // 34
-  "..aNnac..aFFFfffaFFffffffa........",  // 35
-  "...aNnac.aFFfffaaFfffffffa........",  // 36
-  "...aNnac..aFFfaFFFffaFfffa........",  // 37
-  "...aNnac...aaanaaaaNaaaaa.........",  // 38
+  "..abNaabNnaFFFavFFFfFabNnnaaa.....",  // 25
+  "..abNaaaaavFFFavFFFfFaNnnnaaa.....",  // 26
+  "..aNakSsaavFFFavFFFfFannnnaaa.....",  // 27
+  "..aNaSSsa.avFFaFFFFfFaaaaafa......",  // 28
+  "..aNasssa.aaaaaFFFFffFffffa.......",  // 29
+  "..aNaaaa..abNNaFFFFffFffffa.......",  // 30
+  "..aNnac...aaaaaFFFFffFffffa.......",  // 31
+  "..aNnac...avFFaFFFfffFffffa.......",  // 32
+  "..aNnac..avFFFaFFFfffFffffa.......",  // 33
+  "..aNnac..avFFFaFFFfffFfffa........",  // 34
+  "..aNnac..aFFFFaFFFfffFfffa........",  // 35
+  "...aNnac.aFFfFaFFffffFfffa........",  // 36
+  "...aNnac.aFfaFFaFFfaFFfffa........",  // 37
+  "...aNnac..aabaaaaaaaaaaaa.........",  // 38
   "...aNnac...abNnna.aNnnna..........",  // 39
   "....aNnac..abNnna.aNnnna..........",  // 40
   "....aNnac..abNnna.aNnnna..........",  // 41
@@ -523,8 +523,8 @@ const W7 = [
   ".....abNac.aSoooHHhHHhaCaCCa......",  // 12
   "....abNac..aSooHHhHHhaCaCaca......",  // 13
   "....abNac..asaoHHhHhhacacaca......",  // 14
-  "....abnac...asHHhHHhhhaaaaaaa.....",  // 15
-  "....abNac....aahaGgaha.abbNna.....",  // 16
+  "....abnac...asHHhHHhha.aaaaaa.....",  // 15
+  "....abNac....aahaGgaa..abbNna.....",  // 16
   "...abNac....aaaaoHHhaaaabNnna.....",  // 17
   "...abNac...avvaoHHhaaFFabNnna.....",  // 18
   "...abnac..avvvaoHhaaFFabNnna......",  // 19
@@ -533,20 +533,20 @@ const W7 = [
   "..abNac.aFaFFFanaFFFFFabNnna......",  // 22
   "..abnacaFfaFfaFFFfaFFabNnnaaa.....",  // 23
   "..abNaabNnaaFaaaaaFaaabNnnaaa.....",  // 24
-  "..abNaabNnaFFFFfFFFFFabNnnaaa.....",  // 25
-  "..abNaaaaavFFFFfFFFFFaNnnnaaa.....",  // 26
-  "..aNakSsaavFFFFfFFFFFannnnaaa.....",  // 27
-  "..aNaSSsaavFFFFfFFFFFaaaaafaa.....",  // 28
-  "..aNasssaaFFFFFffFFFFFfffffa......",  // 29
-  "..aNaaaa.aFFFFFffFFFFfffffa.......",  // 30
-  "..aNnac..aFFFFFffFFFFfffffa.......",  // 31
-  "..aNnac..aFFFFfffFFFFfffffa.......",  // 32
-  "..aNnac..aFFFFfffFFFffffffa.......",  // 33
-  "..aNnac..aFFFfffaFFFffffffa.......",  // 34
-  "..aNnac..aFFFfffaFFffffffa........",  // 35
-  "...aNnac.aFFfffaaFfffffffa........",  // 36
-  "...aNnac.aFFfaFFFffaFfffa.........",  // 37
-  "...aNnac..aaaNaaaaaaaaaa..........",  // 38
+  "..abNaabNnaFFFavFFFfFabNnnaaa.....",  // 25
+  "..abNaaaaavFFFavFFFfFaNnnnaaa.....",  // 26
+  "..aNakSsaavFFFavFFFfFannnnaaa.....",  // 27
+  "..aNaSSsa.avFFaFFFFfFaaaaafaa.....",  // 28
+  "..aNasssa.aaaaaFFFFffFffffaa......",  // 29
+  "..aNaaaa..abNNaFFFFffFffffa.......",  // 30
+  "..aNnac...aaaaaFFFFffFffffa.......",  // 31
+  "..aNnac...avFFaFFFfffFffffa.......",  // 32
+  "..aNnac..avFFFaFFFfffFffffa.......",  // 33
+  "..aNnac..avFFFaFFFfffFfffa........",  // 34
+  "..aNnac..aFFFFaFFFfffFfffa........",  // 35
+  "...aNnac.aFFfFaFFffffFfffa........",  // 36
+  "...aNnac.aFfaFaFFfaFFfffa.........",  // 37
+  "...aNnac..aabaaaaaaaaaaa..........",  // 38
   "...aNnac...abNnna.aNnnna..........",  // 39
   "....aNnac..abNnna.aNnnna..........",  // 40
   "....aNnac..aNnna..aNnnna..........",  // 41

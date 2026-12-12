@@ -9,8 +9,10 @@ import numpy as np
 q = dict(a.split("=") for a in sys.argv[1:])
 tag = q["tag"]; root = __file__.rsplit("/scripts/", 1)[0]
 ref = np.asarray(Image.open(root + "/art/briefs/ref/hero-style-ref3-native.png").convert("RGB")).astype(int)
-meta = json.load(open(f"{root}/.shots/hs_{tag}_meta.json"))["clips"]["idle"]
-fig = np.asarray(Image.open(f"{root}/.shots/hs_{tag}_idle.png").convert("RGBA")).astype(int)[:, : meta["w"]]
+_clips = json.load(open(f"{root}/.shots/hs_{tag}_meta.json"))["clips"]
+_clip = next(c for c in ("idle", "stand", *_clips) if c in _clips)   # a walk-only file has no idle
+meta = _clips[_clip]
+fig = np.asarray(Image.open(f"{root}/.shots/hs_{tag}_{_clip}.png").convert("RGBA")).astype(int)[:, : meta["w"]]
 rm = ref.sum(2) < 690; fm = fig[:, :, 3] > 40
 def box(m):
     ys, xs = np.where(m); return ys.min(), ys.max() + 1, xs.min(), xs.max() + 1

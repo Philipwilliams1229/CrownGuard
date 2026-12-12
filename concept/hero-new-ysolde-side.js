@@ -626,6 +626,4 @@ const WALK_7 = [
 export const CLIPS = {
   stand: { ms: 2400, frames: [STAND_0, STAND_0, STAND_0, STAND_1] },
   walk: { ms: 800, frames: [WALK_0, WALK_1, WALK_2, WALK_3, WALK_4, WALK_5, WALK_6, WALK_7] },
-  // the render script's 2x / 1x rows on grass read CLIPS.idle: it is the walk, so the walk is judged at board size
-  idle: { ms: 800, frames: [WALK_0, WALK_1, WALK_2, WALK_3, WALK_4, WALK_5, WALK_6, WALK_7] },
 };
