@@ -4,7 +4,7 @@
 // part, 3-4 flat tones a material leaning dark, light only in small patches on the upper left. His gear and colours from
 // the game's captain (concept/hero-r5-hale-base.js): a sallet with its tail swept back and a red horsehair crest laid
 // back along it, a gold brow band, the brim shading the face (two dark eyes, a two-pixel grey moustache); steel
-// pauldrons and breastplate over a navy gambeson (sleeves and a long skirt with a gold cross); a navy cloak behind;
+// pauldrons and breastplate over a navy gambeson (sleeves and a long skirt with a gold mark); a navy cloak behind;
 // steel greaves, leather boots; the halberd planted on his far side, the far hand on the haft, its crescent blade
 // forward, a top spike and a small back hook. No banner. Idle: a 1 px breath of everything above the belt (the hand
 // slides on the haft, the halberd stays planted) and the crest's tail swaying.

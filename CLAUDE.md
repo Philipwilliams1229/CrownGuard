@@ -532,6 +532,13 @@ ring seen from above, Aldric's steel tones, his artist resumed; 2 redrawn with a
 Concepts, Round 14: Wren's Jaw, Hale's Helm". Weak spots labelled on the page, not sent to Fable first (mouths and the helm's ring only
 read from 2x). Faces (round 12) still unpicked. Awaiting the picks.
 
+**Round 15** (same day; the owner on round 14: "Helm refined is awesome. It just still looks a little lopsided like a pixel to the
+right. And for wren 2"): **the picks are `hero-new-wren-jaw-2.js` (the taller face with a profile) and Hale's refined kettle helm**,
+centred by the lead as `concept/hero-new-hale-helm-1b.js` (one column taken out of the helm's right half in every frame; tag
+`hale_helm1b`). A small hand-built page (before | after, the five together): private Artifact "Crownguard Hero Style Concepts,
+Round 15: Hale's Helm Centred". `art/HERO-DIRECTION.md` carries the picks. Faces (round 12) still unpicked; Osric and Ysolde are
+take 2 (Osric without the cross).
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab

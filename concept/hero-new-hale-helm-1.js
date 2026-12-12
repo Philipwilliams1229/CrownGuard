@@ -6,7 +6,7 @@
 // Literal grids written by scratchpad/new-hale-2/gen-helm1.mjs from hand-written rows.
 
 export const NAME = "Captain Hale, kettle helm refined, version 1";
-export const NOTE = "Kettle helm with a wide brim shading the face, steel breastplate and pauldrons over navy gambeson sleeves and a navy skirt with a gold cross and hem, the halberd planted at his near side with a red tassel. No banner.";
+export const NOTE = "Kettle helm with a wide brim shading the face, steel breastplate and pauldrons over navy gambeson sleeves and a navy skirt with a gold diamond and hem, the halberd planted at his near side with a red tassel. No banner.";
 
 export const LEGEND = {
   // the one line: very dark navy

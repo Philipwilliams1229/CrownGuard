@@ -80,12 +80,14 @@ the owner's pick: round 9 version 3 with the thin T visor). Look at both before 
 Each keeps the gear and colours it has in the game (see the rig's figure and `concept/hero-r5-<hero>-base.js`).
 - **Sir Aldric** (done, standing pose): closed armet with a thin T visor and a gold brow band, red plume, slate
   steel, a steel shield with a gold chevron, red cloth under the belt, a dark red cape edge, sword held low.
-- **Wren** (archer): leather and forest green, the hunting cap and feather the owner chose, a longbow, a quiver.
-  The cap's brim shades the face. Slimmer than Aldric, the same height.
-- **Brother Osric** (battle friar): a brown habit with a cowl, a rope belt, a mace, something holy in gold. Not fat
-  (owner, round 3). The cowl or tonsure does the head.
-- **Captain Hale** (the Watch): a kettle helm or sallet, a breastplate over a gambeson in the Watch's colours, the
-  halberd planted at his side (no banner on it). The helm's brim shades the face; the moustache may be two pixels.
+- **Wren** (archer; body and head PICKED, round 15: `concept/hero-new-wren-jaw-2.js`): leather and forest green, the
+  hunting cap and feather the owner chose, a longbow, a quiver. A neck, a waist and hips (not a block), a chin that
+  overhangs the neck, a face with a profile and a small mouth. Slimmer than Aldric, the same height.
+- **Brother Osric** (battle friar; `concept/hero-new-osric-2.js`): a brown habit with a cowl, a rope belt, a mace, a
+  plain gold clasp. NO cross (owner, round 13): no religious symbols on any hero. Not fat (owner, round 3).
+- **Captain Hale** (the Watch; body and helm PICKED, round 15: `concept/hero-new-hale-helm-1b.js`): standing upright
+  (a curved back read as hurt), a KETTLE helm (round bowl inside a brim drawn as a ring seen from above, Aldric's
+  steel tones, centred over the face), a breastplate over a navy gambeson, the halberd planted at his side (no banner).
 - **Ysolde** (stormcaller): robes in her storm colours, long pale hair as a flat mass, a staff with its head above
   her own, a small spell light in one tone.
 
