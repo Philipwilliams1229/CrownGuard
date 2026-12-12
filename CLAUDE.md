@@ -475,6 +475,16 @@ standing idle only. Page `node scripts/hero-style-page8.mjs out=... notes=...`. 
 Sir Aldric" (slug b01fdc3f-85bb-4780-a280-cda8cc75dc5f). Rounds 2-7's big-headed faced figures are set aside for Aldric. Weak spots labelled
 on the page, not sent to Fable first. Awaiting the pick.
 
+**Round 9, closer** (same day; the owner on round 8: "Not close enough keep iterating until you get there"). The reference measured at its
+true grid (`art/briefs/ref/hero-style-ref3-native.png`, `-native-x12.png`): 30 wide x 54 tall, a tall narrow pointed helm, three-quarter to
+screen-right, line `#050824` (~39% of his pixels), DARK slate steel `#4d5e79 / #8592a5 / #b3c0ce / #d0daea` in irregular clusters (no bevels).
+`python3 scripts/hero-ref-compare.py tag=<tag>` prints size, silhouette overlap, brightness and line share against it and writes
+`.shots/hs_<tag>_cmp.png` (reference | figure | overlap); artists loop on it. `concept/hero-r9-aldric-<1|2|3>.js` (34 x 56 grid: 1 steel shield
+with a gold crown, Opus; 2 red shield, Opus; 3 a cape edge and a gold helm band, Fable); overlap 0.97-0.99, so the BODY OUTLINE IS IN EFFECT THE
+STOCK PICTURE'S (the brief's 0.85 bar drove the artists to draw against its grid): fine for agreeing the look, but the idle must be re-posed
+as our own drawing in this style before anything ships (told to the owner on the page). Page `node scripts/hero-style-page9.mjs out=...
+notes=...`. Private Artifact "Crownguard Hero Style Concepts, Round 9: Sir Aldric" (slug 1733a690-934d-4073-89b7-84edf107ebbe). Awaiting the pick.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
