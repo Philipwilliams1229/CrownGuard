@@ -34,7 +34,29 @@ const rep = (rows, j, i, s) => { rows[j] = rows[j].slice(0, i) + s + rows[j].sli
 export const BONES = { thigh: 9.6, shin: 8.6, ankle: 2, spine: 15, neck: 3, upper: 7, fore: 6.5, shN: -6.5, shF: 6, hipN: -3.5, hipF: 3.5 };
 // walking, the hips close up so the two feet's paths lie almost on one line and the legs scissor (second pass, point 5)
 const WALK_BONES = { ...BONES, hipN: -1.5, hipF: 1.5 };
-const K = 7 / 6;                       // the old figure drew its poses 7/6 up; strides and bobs scale the same
+const K = 7 / 6;
+// THE DRAW AS THE GAME DRAWS IT (owner, seventh page: "elbow still bends up ... on the draw of the bow"). This build's
+// near shoulder sits ~6.5 px behind the chest (three-quarter), so a hand at the chin could only be reached with the
+// elbow folded UP beside the hat. As the game's archer (whose near shoulder sits under her head), the draw brings the
+// near shoulder forward (pose key `fwdN`, px) and the near arm is re-solved from there with the rig's own two-bone
+// ik (R.ik, as rig.js solve() places an arm). fwdN 0 changes nothing (every walk / idle frame).
+const shiftNear = (sk, B = BONES) => {
+  const d = sk.p.fwdN || 0;
+  if (!d) return sk;
+  const sN = [sk.sN[0] + d, sk.sN[1] - d * 0.08], [ang, reach, flip] = sk.p.aN, L = B.upper + B.fore;
+  const r = R.ik(sN[0], sN[1], sN[0] + Math.sin(ang) * reach * L, sN[1] + Math.cos(ang) * reach * L, B.upper, B.fore, flip > 0.5 ? -1 : 1);
+  return { ...sk, sN, eN: r.mid, hdN: r.end };
+};
+// a draw key: the string hand put at chest C + off (off [-1, -2.2] = under her chin, clear of the face). fwd "auto" sets
+// the near shoulder right under the hand (0.4 px behind it), so the folded arm's elbow lies straight BACK at the hand's height, the
+// forearm level along the arrow (the game's full draw); a number gives that shift (the hand on its way back to the chin).
+const zeroFwd = (keys) => keys.map((k) => ({ ...k, p: { fwdN: 0, ...k.p } }));   // a key with no fwdN has none
+const handAt = (p, off, fwd = "auto") => {
+  const sk = R.solve({ ...p, fwdN: 0 }, BONES), t = [sk.C[0] + off[0], sk.C[1] + off[1]];
+  const f = fwd === "auto" ? t[0] - 0.4 - sk.sN[0] : fwd, s0 = [sk.sN[0] + f, sk.sN[1] - f * 0.08], dx = t[0] - s0[0], dy = t[1] - s0[1];
+  const ang = Math.atan2(dx, dy);                                   // 0..2PI, so keys never swing the arm round the wrong way
+  return { ...p, fwdN: f, aN: [ang < 0 ? ang + 2 * Math.PI : ang, Math.min(0.999, Math.hypot(dx, dy) / (BONES.upper + BONES.fore)), 1] };
+};                       // the old figure drew its poses 7/6 up; strides and bobs scale the same
 // the feet's paths sit under their own hips (three-quarter stance when standing; nearly one line walking)
 const spreadBy = (B) => (p) => ({ ...p, fN: [p.fN[0] + B.hipN * 0.85, p.fN[1]], fF: [p.fF[0] + B.hipF * 0.85, p.fF[1]] });
 const spread = spreadBy(BONES), spreadWalk = spreadBy(WALK_BONES);
@@ -113,7 +135,7 @@ const softHead = (sh, N, z, tx, ty) => {
 
 const W = 52, H = 60, OX = 22.5;
 const drawSide = (sh, F, o = {}) => {
-  const { sk, lag1, lag2 } = F, { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk;
+  const { lag1, lag2 } = F, sk = shiftNear(F.sk), { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk;
   const vx = R.clamp(C[0] - lag1.C[0], -2.5, 2.5), vy = R.clamp(lag1.C[1] - C[1], -2, 2);
   const step = o.walk ? Math.sin(F.ph * TAU * 2 - 1.9) : 0;    // the step's bob, a beat late: what hangs answers it
   const by = Math.round(P[1]) - P[1];
@@ -190,9 +212,10 @@ const drawSide = (sh, F, o = {}) => {
 // End-on boots (owner, sixth page: "pidgeontoed"): a boot of real size (the shin's width and a pixel more, a toe cap, a
 // sole), drawn per side with its toe turned a hair OUT; the screen-left one is the mirror in shape, re-lit so the light
 // still comes from the upper left. Ankle column 3 (right) / 4 (left), sole on the last row.
-const FOOT_FR = [".aNNNa..", "aNbNNNa.", "aNbNNNna", "anNNnnna", ".aaaaaa."];
-const FOOT_FL = ["..aNNNa.", ".aNbNNNa", "aNbNNNna", "anNNnnna", ".aaaaaa."];
-const FOOT_UP = [".aNNNa.", "aNbNNna", "anNNnna", ".annna.", "..aaa.."];        // lifted: the sole tilts toward us
+// seventh page (owner: "they look like duck feet ... make wrens feet narrower"): NARROW and STRAIGHT, the shin's width and
+// a pixel (6 across with the line), the toe cap straight ahead, no flare out, no tuck in; one drawing, both feet.
+const FOOT_F = ["aNNNna", "aNbNna", "aNbNna", "anNnna", ".aaaa."];
+const FOOT_UP = [".aNNa.", "aNbNna", "anNnna", ".aaaa."];        // lifted: rises straight up, a row shorter
 // a lifted foot reads as lifted: it rises a little more than the view's default and its knee comes up with it
 // Toward / away from us the step must read at 1x (as the game's fig-archer-views.js does): the LIFTED leg bends (its
 // boot rises 3-4 px and tucks a pixel toward the centre line, the knee sits low in the leg and a pixel out, so a kink
@@ -203,7 +226,7 @@ const liftLegs = (V) => {
   for (const l of V.legs) {
     l.hip = [l.hip[0] + shift, l.hip[1]];
     // a lifted foot rises straight up under its own hip, a hair OUT (never tucked in toward the centre line: pigeon-toed)
-    const up = Math.min(3.6, l.lift * 1.15), out0 = Math.min(0.4, l.lift * 0.15);
+    const up = Math.min(3.6, l.lift * 1.15), out0 = 0;   // straight up under its own hip
     l.foot = [l.foot[0] + l.side * out0, l.foot[1] - up];
     const k = 0.5 + Math.min(0.14, l.lift * 0.05), out = Math.min(0.4, l.lift * 0.15);   // the knee only a hair out: a lifted leg comes toward us, it does not kink sideways
     l.knee = [l.hip[0] + (l.foot[0] - l.hip[0]) * k + l.side * out, l.hip[1] + (l.foot[1] - l.hip[1]) * k];
@@ -263,7 +286,7 @@ const softFront = (sh, N, z, tx, ty) => {
   sh.tube([root, mid, tip], [2, 1.9, 1.3], "hHh", z - 0.4, { body: "hair", weld: 5, lit: () => false });
 };
 const drawFront = (sh, F) => {
-  const V = liftLegs(viewPose(F, BONES, 1, { sway: 0.55, hipW: 4, footW: 4.3 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
+  const V = liftLegs(viewPose(F, BONES, 1, { sway: 0.55, hipW: 3.8, footW: 3.8 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const step = Math.sin(F.ph * TAU * 2 - 1.9), t = 1.6 * Math.sin(F.ph * TAU * 2 - 1.3);
   // toward us the cloak hangs behind her: only its edge shows past her left side, swinging 1-2 px, never a wing
   sh.poly([[sx - 7, C[1] + 1], [sx - 3, C[1] + 3], [sx - 3, P[1] + 3], [sx - 5 + t * 0.3, P[1] + 5 + step * 0.5], [sx - 7.5 + t * 0.5, P[1] + 3.5 + step * 0.7], [sx - 8.5 + t * 0.3, P[1] - 4], [sx - 8.5, C[1] + 6]], "fFv", 1, { body: "cloak" });
@@ -279,8 +302,8 @@ const drawFront = (sh, F) => {
     const z = 3 + (l.fwd > 0 ? 0.5 : 0);
     sh.tube([l.hip, l.knee, l.foot], LEG_R, "nNb", z);
     boot(sh, l.knee, l.foot, z + 0.1);
-    if (l.lift > 1.2) sh.stamp(FOOT_UP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 3 });
-    else sh.stamp(l.side > 0 ? FOOT_FR : FOOT_FL, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: l.side > 0 ? 3 : 4, ay: 4 });
+    if (l.lift > 1.2) sh.stamp(FOOT_UP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 3 });
+    else sh.stamp(FOOT_F, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 4 });
   }
   const hem = Math.round(-0.9 * Math.sin(F.ph * TAU * 2 - 0.4));
   sh.stamp(liftHem(nudge(HIPS, [5, 9, 0, 15], hem), 7, V.hem, 6), sx, P[1], 5, { ax: 7, ay: 7, ...GREEN });
@@ -311,11 +334,10 @@ const BK_BODY = (() => {
 // the ponytail: four wide with its line, a dark right edge, so the mantle shows on both sides (column 2 = under the neck)
 const BK_TAIL = [".aHha.", ".aHha.", ".aHha.", ".aHha.", ".aha..", "..a..."];
 // heels from behind, per side: the shin's width and a pixel, the toe just showing past the heel on the OUTER side
-const FOOT_BR = ["aNNNNa.", "aNbNNna", "aNNNnnna", ".aaaaaa."].map((r) => r.padEnd(8, "."));
-const FOOT_BL = [".aNNNNa.", ".aNbNNna", "aNNNnnna", ".aaaaaa."];
-const FOOT_BUP = [".aNNNa.", "anbbbna", ".annna.", "..aaa.."];                  // lifted: the sole shows
+const FOOT_B = ["aNNNna", "aNbNna", "annnna", ".aaaa."];                    // a heel from behind: the same width, straight
+const FOOT_BUP = [".aNNa.", "anbbna", ".aaaa."];                                // lifted: the sole shows
 const drawBack = (sh, F) => {
-  const V = liftLegs(viewPose(F, BONES, -1, { sway: 0.55, shW: 8.2, hipW: 4, footW: 4.3 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
+  const V = liftLegs(viewPose(F, BONES, -1, { sway: 0.55, shW: 8.2, hipW: 3.8, footW: 3.8 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const [aN, aF] = V.arms;                                       // aN on screen-right (her right), aF screen-left (the bow)
   // her right arm hangs 1.5 px further out, so its sleeve and fist show past the quiver and the cloak's edge
   for (const k of ["sh", "el", "hd"]) aN[k] = [aN[k][0] + 1.5, aN[k][1]];
@@ -328,8 +350,8 @@ const drawBack = (sh, F) => {
     const z = 2 + (l.fwd > 0 ? 0.5 : 0);
     sh.tube([l.hip, l.knee, l.foot], LEG_R, "nNb", z);
     boot(sh, l.knee, l.foot, z + 0.1);
-    if (l.lift > 1.2) sh.stamp(FOOT_BUP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
-    else sh.stamp(l.side > 0 ? FOOT_BR : FOOT_BL, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: l.side > 0 ? 3 : 4, ay: 3 });
+    if (l.lift > 1.2) sh.stamp(FOOT_BUP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 2 });
+    else sh.stamp(FOOT_B, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 3 });
   }
   // fists (small, no highlight), then both arms at one depth just over the torso, under the cloak and quiver
   for (const a of [aN, aF]) sh.tube([a.hd, [a.hd[0] + 0.01, a.hd[1]]], 1.8, "sSS", 3.6);
@@ -364,14 +386,17 @@ const SIDE = {
 };
 SIDE.attack = {
   n: 14, ms: 1000, loop: false, lag: 0.06,
-  pose: (ph) => spread(R.sampleKeys([
+  pose: (ph) => spread(R.sampleKeys(zeroFwd([
     { t: 0, p: { ...READY, arrow: 1 } },
     // the string hand reaches out straight to the string (the elbow changes side ONLY here, where the arm is straight),
     // then draws back with the elbow kept BACK and UP (flip 1) (owner, sixth page: "her arm goes upside down when she shoots")
     { t: 0.14, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.45, 0.99, 0], draw: 0.1, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
     { t: 0.15, e: "lin", p: { aw: 0.42, aF: [1.07, 0.87, 0], bow: 0.115, aN: [1.45, 0.99, 1], draw: 0.12, arrow: 1, twist: -0.22, fN: [-1.82, 0], fF: [2.02, 0] } },
-    { t: 0.4, e: "out", p: { aw: 1, rx: -0.6, lean: -0.06, twist: -0.7, rise: 0.6, aF: [1.5, 1, 0], bow: 0, aN: [1.45, 0.66, 1], draw: 1, arrow: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
-    { t: 0.58, e: "io", p: { aw: 1, rx: -0.8, lean: -0.08, twist: -0.8, rise: 1, aF: [1.52, 1, 0], bow: 0, aN: [1.47, 0.68, 1], draw: 1, arrow: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
+    // the hand comes back LEVEL under the chin (the near shoulder coming forward under it), elbow straight back
+    { t: 0.25, e: "io", p: handAt({ aw: 0.7, rx: -0.3, lean: -0.03, twist: -0.45, rise: 0.3, aF: [1.3, 0.94, 0], bow: 0.06, draw: 0.5, arrow: 1, fN: [-2.1, 0], fF: [2.3, 0] }, [5, -2], 3) },
+    { t: 0.32, e: "io", p: handAt({ aw: 0.85, rx: -0.45, lean: -0.045, twist: -0.6, rise: 0.45, aF: [1.42, 0.98, 0], bow: 0.02, draw: 0.8, arrow: 1, fN: [-2.3, 0], fF: [2.5, 0] }, [1, -2.1]) },
+    { t: 0.4, e: "out", p: handAt({ aw: 1, rx: -0.6, lean: -0.06, twist: -0.7, rise: 0.6, aF: [1.5, 1, 0], bow: 0, draw: 1, arrow: 1, fN: [-2.4, 0], fF: [2.6, 0] }, [-1, -2.2]) },
+    { t: 0.58, e: "io", p: handAt({ aw: 1, rx: -0.8, lean: -0.08, twist: -0.8, rise: 1, aF: [1.52, 1, 0], bow: 0, draw: 1, arrow: 1, fN: [-2.4, 0], fF: [2.6, 0] }, [-1.5, -2.2]) },
     { t: 0.64, e: "in3", p: { aw: 1, rx: -0.3, lean: -0.02, twist: -1, rise: 0.6, aF: [1.46, 1, 0], bow: 0.16, aN: [2.5, 0.48, 1], draw: 0, arrow: 0, fN: [-2.4, 0], fF: [2.6, 0] } },
     // the hand flies back past the ear, elbow back and up; it folds down by the neck (elbow still up behind her), reaches
     // out straight again to nock the next arrow (where the elbow changes side back), and settles
@@ -380,7 +405,7 @@ SIDE.attack = {
     { t: 0.925, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.5, 0.99, 1], draw: 0.1, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
     { t: 0.93, e: "lin", p: { aw: 0.4, aF: [1.04, 0.86, 0], bow: 0.12, aN: [1.49, 0.99, 0], draw: 0.1, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
     { t: 1, e: "io", p: { ...READY, arrow: 1 } },
-  ], ph)),
+  ]), ph)),
 };
 // ---- Arrow Volley (the game's `sky` clip: full draw aimed high, the loose, the reach to the quiver, the nock; 4 frames
 // 400 ms in the game). Here the same keys as a loop of 8 frames, 800 ms (the same 100 ms a pose), so each reads at 1x.
@@ -398,8 +423,9 @@ SIDE.volley = {
   n: 8, ms: 800, loop: true, lag: 0.06,
   pose: (ph) => spread({ fN: [-2.4, 0], fF: [2.6, 0], ...R.sampleKeys([
     { t: 0, p: V_NOCK },
-    { t: 0.22, e: "io", p: V_DRAW },
-    { t: 0.4, e: "io", p: { ...V_DRAW, aN: [1.69, 0.61, 1], rise: 0.95, lean: -0.11, draw: 1.1 } },
+    { t: 0.12, e: "io", p: handAt({ ...R.mixPose(V_NOCK, V_DRAW, 0.5), draw: 0.6 }, [2.5, -2]) },
+    { t: 0.22, e: "io", p: handAt(V_DRAW, [-1, -2.2]) },
+    { t: 0.4, e: "io", p: handAt({ ...V_DRAW, rise: 0.95, lean: -0.11, draw: 1.1 }, [-1.4, -2.2]) },
     { t: 0.48, e: "in3", p: { aF: [2.4, 1, 0], bow: -0.52, aN: [2.5, 0.48, 1], draw: 0, arrow: 0, lean: -0.06, twist: -0.9, rise: 0.5, hy: -0.6 } },
     { t: 0.56, e: "out", p: { aF: [2.25, 0.98, 0], bow: -0.42, aN: [3.14, 0.995, 1], draw: 0, arrow: 0, lean: -0.05, twist: -0.85, rise: 0.6, hy: -0.5 } },
     { t: 0.565, e: "lin", p: { aF: [2.24, 0.98, 0], bow: -0.42, aN: [3.14, 0.995, 0], draw: 0, arrow: 0, lean: -0.05, twist: -0.85, rise: 0.6, hy: -0.5 } },
@@ -407,7 +433,7 @@ SIDE.volley = {
     { t: 0.78, e: "io", p: { aF: [1.95, 0.92, 0], bow: -0.28, aN: [3.14, 0.995, 0], draw: 0, arrow: 0, lean: -0.03, twist: -0.6, hy: -0.3, rise: 0.2 } },
     { t: 0.785, e: "lin", p: { aF: [1.95, 0.92, 0], bow: -0.28, aN: [3.14, 0.995, 1], draw: 0, arrow: 0, lean: -0.03, twist: -0.6, hy: -0.3, rise: 0.2 } },
     { t: 1, e: "io", p: V_NOCK },
-  ].map((k) => ({ ...k, p: { fN: [-2.4, 0], fF: [2.6, 0], ...k.p } })), ph) }),
+  ].map((k) => ({ ...k, p: { fwdN: 0, fN: [-2.4, 0], fF: [2.6, 0], ...k.p } })), ph) }),
 };
 // ---- Heartseeker: the attack's own keys stretched into a long, held, aimed shot. Raise and draw with the chest leaning
 // back (anticipation), a held full draw that shakes faintly as it is held (the bow hand, the string hand and the
@@ -418,20 +444,22 @@ const shake = (ph) => { const a = 0.9 * R.clamp((ph - 0.3) / 0.32, 0, 1) * (ph <
 SIDE.heart = {
   n: 16, ms: 1400, loop: false, lag: 0.05,
   pose: (ph) => {
-    const p = R.sampleKeys([
+    const p = R.sampleKeys(zeroFwd([
       { t: 0, p: { ...READY, arrow: 1 } },
       { t: 0.1, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.45, 0.99, 0], draw: 0.1, arrow: 1, twist: -0.2, drop: 0.4, fN: [-2, 0], fF: [2.2, 0] } },
       { t: 0.105, e: "lin", p: { aw: 0.41, aF: [1.06, 0.86, 0], bow: 0.12, aN: [1.45, 0.99, 1], draw: 0.12, arrow: 1, twist: -0.21, drop: 0.4, fN: [-2, 0], fF: [2.2, 0] } },
-      { t: 0.26, e: "out", p: { ...H_DRAW, rx: -0.9, lean: -0.11, rise: 0.8, hy: -0.4 } },
-      { t: 0.34, e: "io", p: { ...H_DRAW } },
-      { t: 0.64, e: "io", p: { ...H_DRAW, aN: [1.44, 0.66, 1], draw: 1.15, rise: 1.1, lean: -0.1 } },
+      { t: 0.16, e: "io", p: handAt({ ...H_DRAW, aw: 0.7, rx: -0.4, lean: -0.04, twist: -0.45, rise: 0.4, aF: [1.3, 0.94, 0], draw: 0.5 }, [5, -2], 3) },
+      { t: 0.21, e: "io", p: handAt({ ...H_DRAW, aw: 0.85, rx: -0.6, lean: -0.07, twist: -0.6, rise: 0.6, aF: [1.42, 0.98, 0], draw: 0.8 }, [1, -2.1]) },
+      { t: 0.26, e: "out", p: handAt({ ...H_DRAW, rx: -0.9, lean: -0.11, rise: 0.8, hy: -0.4 }, [-1, -2.2]) },
+      { t: 0.34, e: "io", p: handAt({ ...H_DRAW }, [-1, -2.2]) },
+      { t: 0.64, e: "io", p: handAt({ ...H_DRAW, draw: 1.15, rise: 1.1, lean: -0.1 }, [-1.6, -2.2]) },
       { t: 0.68, e: "in3", p: { aw: 1, rx: -0.2, lean: 0.02, twist: -1.05, rise: 0.6, aF: [1.5, 1, 0], bow: 0.1, aN: [2.5, 0.48, 1], draw: 0, arrow: 0, hx: 0.4, fN: [-2.6, 0], fF: [2.8, 0] } },
       { t: 0.78, e: "out", p: { aw: 0.6, rx: 0.2, lean: 0.03, twist: -0.95, rise: 0.4, aF: [1.45, 1, 0], bow: 0.18, aN: [2.66, 0.46, 1], draw: 0, arrow: 0, hx: 0.5, fN: [-2.6, 0], fF: [2.8, 0] } },
       { t: 0.85, e: "io", p: { aw: 0.4, twist: -0.4, aF: [1.15, 0.9, 0], bow: 0.18, aN: [2.2, 0.32, 1], draw: 0, arrow: 0, hx: 0.2, fN: [-2.3, 0], fF: [2.5, 0] } },
       { t: 0.92, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.5, 0.99, 1], draw: 0.1, arrow: 1, twist: -0.2, fN: [-2, 0], fF: [2.2, 0] } },
       { t: 0.925, e: "lin", p: { aw: 0.4, aF: [1.04, 0.86, 0], bow: 0.12, aN: [1.49, 0.99, 0], draw: 0.1, arrow: 1, twist: -0.2, fN: [-2, 0], fF: [2.2, 0] } },
       { t: 1, e: "io", p: { ...READY, arrow: 1 } },
-    ], ph), k = shake(ph);
+    ]), ph), k = shake(ph);
     return spread({ ...p, rise: p.rise + 0.35 * k, aF: [p.aF[0] + 0.03 * k, p.aF[1], p.aF[2]], aN: [p.aN[0] - 0.035 * k, p.aN[1], p.aN[2]], bow: p.bow + 0.025 * k });
   },
 };
@@ -447,7 +475,9 @@ const upsideDown = (sk) => {
   const side = ((e[0] - s[0]) * n[0] + (e[1] - s[1]) * n[1]) / (Math.hypot(...n) || 1);
   return side < -0.3 ? [`the drawing arm is upside down: elbow ${side.toFixed(1)} px below the shoulder-hand line with the hand up`] : [];
 };
-const checkArm = (sk, B) => [...checkSide(sk, B), ...upsideDown(sk)];
+// and at full draw the elbow lies back LEVEL with the hand, as the game's: more than 1.5 px above the hand is a problem
+const elbowUp = (sk) => ((sk.p.draw || 0) > 0.8 && sk.eN[1] < sk.hdN[1] - 1.5 ? [`full draw with the elbow ${(sk.hdN[1] - sk.eN[1]).toFixed(1)} px above the drawing hand`] : []);
+const checkArm = (sk, B) => [...checkSide(sk, B), ...upsideDown(sk), ...elbowUp(sk)];
 const out = {}; export const PROBLEMS = [];
 for (const [name, drawView] of [["front", drawFront], ["back", drawBack]]) {
   const b = bake({ w: 44, h: H, ox: 20.5, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { const V = drawView(sh, F); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });

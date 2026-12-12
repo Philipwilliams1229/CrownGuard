@@ -239,3 +239,17 @@ Sixth pass DONE and republished (last seen = `-v6.js`; weak spots `art/briefs/he
 ## Seventh pass: the owner's notes on the sixth page (their words)
 "Just make wrens feet narrower. The look like duck feet. Elbow still bends up on attack animation. On the draw of the bow.
 Feet fix needs to go in for all. Hales body looks even thinner now?!"
+Seventh pass DONE and republished (last seen = `-v7.js`; weak spots `art/briefs/hero-rig-notes-v8.json`):
+- Wren's draw: with her near shoulder ~6.5 px behind the chest, a hand at the chin could only be reached by folding the
+  elbow up by the hat. The near shoulder now comes forward for the draw (`fwdN` / `shiftNear` in the board file, the arm
+  re-solved with `R.ik`), `handAt()` puts the string hand under the chin, the elbow straight back at its height, the forearm
+  level along the arrow (the game archer's full draw). PROBLEMS fails an elbow > 1.5 px above the hand at draw > 0.8.
+- THE FEET RULE (owner: "Feet fix needs to go in for all"), toward / away: end-on feet about the shin's width + 1 (a boot,
+  not a flipper), toe straight ahead, no outward flare (duck feet), no inward tuck (pigeon toes), each under its own hip,
+  the lifted foot rising straight up. Wren's redrawn (6 px); Aldric and Ysolde already met it; Osric's sandals were cut off
+  by the sheet's bottom edge or hidden by the hem (ground raised 3 rows in front / back, sandals over the hem's edge); Hale's
+  lifted foot lost its tuck.
+- Hale "even thinner": measured, the front was the idle's width; the LONG halberd (haft 66) made him read tall and lanky,
+  and the side trunk was narrow. Haft back to the idle's length (55: the head's top just above the helm's top), the side
+  breastplate curved 2-3 px forward (trunk ~16 deep), skirt wider, thighs ~8 px, front / back legs 7-8 px with wider knee
+  cops. RULE: judge thinness against the picked idle at the same zoom, and watch what makes a figure read TALLER.

@@ -1,0 +1,56 @@
+{
+ "wren": [
+  "Your notes: at full draw her forearm is level along the arrow with the elbow straight back at chin height, as the game's archer (it rode up by her hat before), in the attack, Heartseeker and Arrow Volley; a check now fails an elbow that rides up",
+  "Your notes: her feet toward and away are narrow and straight (about the shin's width), under each hip, no duck feet",
+  "At full draw her shoulder comes forward to make the draw, but the back of her cape does not narrow with it (seen at 4x)",
+  "Arrow Volley: the reach back over her shoulder lasts about one frame; quick at game size"
+ ],
+ "wren-cut": [
+  "Nodding is only 1-2 pixels; it reads at 4x, faint at game size",
+  "Greeting: when her shoulder comes forward to wave, the back of her cape does not narrow with it",
+  "The waving hand stays a little low beside her face so it never covers it"
+ ],
+ "aldric": [
+  "Valiant Charge: in the run-up both feet leave the ground by only about a pixel; clear at 4x, subtle at game size",
+  "Shield Slam: one frame shows the sword level at his hip as it swings round",
+  "Walking toward us: back to last time's helm (the face-on helm I tried was not as good, as you said)",
+  "Your feet rule: his were already narrow and straight (unchanged)"
+ ],
+ "aldric-cut": [
+  "He has no free hand (sword in one, shield strapped to the other) and a closed helm, so talking, greeting and pointing are acted with the sword hand, the head and the body",
+  "Greeting: the wrist turns further on the sweep than the game's grip allows; check it looks natural",
+  "Nodding is small: the helm sits on the collar, so the dip is about a pixel"
+ ],
+ "osric": [
+  "Your feet rule: his sandals now show whole below the robe walking toward and away (they were cut off at the frame's edge or hidden under the hem)",
+  "His mace is redrawn as the game's: a round steel head with short gold points on a wooden handle, the same from every side; it is a little bigger than the game's",
+  "Consecrate: the mace stops at waist height, not on the ground; the glow on the ground carries the blessing"
+ ],
+ "osric-cut": [
+  "Greeting: on two frames the mace handle touches the edge of his chin",
+  "Pointing: the mace points straight ahead at chest height, not up toward something far off",
+  "His sandals are small and show mostly as toes under the robe"
+ ],
+ "hale": [
+  "Your notes: the halberd is back to your drawing's length (its head just above his helm: the long haft made him read tall and thin), deeper chest and wider skirt from the side, thicker thighs, thicker legs and wider knee plates toward and away",
+  "From the side he is still a bit narrower than your front drawing, much closer than before",
+  "Sound the Levy: with the shorter halberd, his face, the horn and the blade crowd together",
+  "The horn hanging on his belt: keep it there, or only show it when he blows it? And the gold diamond on his tabard: keep it, or change its shape?"
+ ],
+ "hale-cut": [
+  "Greeting and talking: his arms are too short to lift a hand above the helm, and the halberd blade is in that space, so the hand stays at chin height",
+  "Nodding is subtle at game size; the talking gesture is small",
+  "His hand resting on his belt is mostly hidden behind the halberd"
+ ],
+ "ysolde": [
+  "Thunderclap: the staff rises to about head height, not fully overhead (her grip ties the staff to her forearm)",
+  "Chain Storm: at game size her two hands on the staff read as one",
+  "Standing: her free hand is small and reads as a stub at 4x",
+  "Your feet rule: hers were already narrow and straight (unchanged)"
+ ],
+ "ysolde-cut": [
+  "Nodding is about 2 pixels; it reads from 2x",
+  "Talking: the open hand comes close to the staff hand mid-gesture",
+  "Pointing: the finger is thin at 4x"
+ ]
+}
