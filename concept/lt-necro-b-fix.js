@@ -322,7 +322,7 @@ export const fx = (px, { ph }, info, clip) => {
   }
 };
 
-const READY = { lean: 0.08, hx: 1.6, hy: 0.7, aF: [0.95, 0.72, 0], aN: [0.38, 0.8, 0], fN: [-2.1, 0], fF: [2.3, 0], staff: 0.05, lift: 0, glow: 0.3, claw: 0.1, sway: 0, eye: 0, gust: 0, lsw: 0, drain: 0 };
+const READY = { lean: 0.08, hx: 1.6, hy: 0.7, aF: [0.95, 0.72, 0], aN: [0.38, 0.8, 0], fN: [-2.1, 0], fF: [2.3, 0], staff: 0.05, lift: 0, glow: 0.3, claw: 0.1, sway: 0, eye: 0, gust: 0, lsw: 0, drain: 0, armX: 0 };
 export const CLIPS = {
   idle: {
     n: 8, ms: 2400, loop: true, lag: 0.12,

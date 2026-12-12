@@ -1,4 +1,6 @@
-// ============ CONCEPT: the Troll Warlord, option C, "the old mossback" ============
+// ============ CONCEPT: the Troll Warlord, option C, "the old mossback", FIX PASS ============
+// (the advisor's two fixes: a stouter oak with a bigger root ball of four thick roots and pale torn wood; the slam keeps
+// his hunch and a bent elbow, and the far hand is on the trunk through the wind-up.)
 // (art/briefs/lieutenants-r1.md; a whole copy of src/render/pix/fig-troll.js, redrawn.)
 // An ancient troll a quarter taller than his kin: greyer skin, a thatch of moss and lichen over the hump of his
 // back and both shoulders (hanging strands, a bracket fungus or two), a crest of stag antlers lashed to his brow,
@@ -88,7 +90,7 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 // the oak: p.club is its bearing from the fist, 0 = straight up, PI/2 = level before him, minus = behind him.
 // CL from the fist to the middle of the root ball. The root ball never sinks into the ground: asked to, it lies
 // ON it (that is how it drags and rests). All in the skeleton's units.
-const CL = 30, FLOOR = 6.4;
+const CL = 30, FLOOR = 8.4;
 export const MUST = [["nearArm", "notOver", "eyes"]];
 const clubOf = (sk) => {
   let a = sk.p.club ?? -1.9;
@@ -120,12 +122,12 @@ export const draw = (raw, { sk, lag1, lag2 }) => {
   const K = clubOf(sk), g2 = p.grip2 || 0;
 
   // the far arm, a tone down: it hangs to the knee, or reaches across to the oak's trunk
-  const tgt = mix(sk.hdF, K(8.5, 0), g2), fa = ik(sF[0], sF[1], tgt[0], tgt[1], B.upper, B.fore, 1), eF = fa.mid, hdF = fa.end;
+  const tgt = mix(sk.hdF, K(-6.4, 0), g2), fa = ik(sF[0], sF[1], tgt[0], tgt[1], B.upper, B.fore, 1), eF = fa.mid, hdF = fa.end;
   const fz = 1;
   // ONE BODY (the joint kit): skin, limbs and trunk share a part id; each arm and leg is one welded tube
   const BID = px.body(1);
   px.limb([[sF[0], sF[1] + 1], eF, hdF], [6, 4.9, 5.4], SKIN, fz, { bias: -1 });
-  px.ellipse(hdF[0], hdF[1] + 0.4, 5, 4.6, SKIN, g2 > 0.5 && Math.hypot(hdF[0] - tgt[0], hdF[1] - tgt[1]) < 1.5 ? 8.25 : fz + 0.1, { bias: -1 });
+  px.ellipse(hdF[0], hdF[1] + 0.4, 5, 4.6, SKIN, g2 > 0.5 && Math.hypot(hdF[0] - tgt[0], hdF[1] - tgt[1]) < 3 ? 8.25 : fz + 0.1, { bias: -1 });
 
   // short bowed legs, big flat feet with pale nails
   for (const [hp, kn, an, z, b] of [[hF, kF, anF, 2, -1], [hN, kN, anN, 3, 0]]) {
@@ -210,24 +212,26 @@ export const draw = (raw, { sk, lag1, lag2 }) => {
   // the oak: a young tree torn up roots and all. He holds the trunk; the root ball is the head of the club.
   const zc = (p.cz || 0) > 0.5 ? -2.7 : 0;      // hauled up behind his head, it passes on the far side of it
   px.part(); const clubId = px._pid;
-  px.capsule(...K(-4.6), 1.7, ...K(10), 2.5, WOOD, 8.1 + zc, { edge: true });
-  px.capsule(...K(10), 2.6, ...K(CL - 3), 3.5, BARK, 8.1 + zc, { edge: true });
-  px.ellipse(...K(-5.4), 1.5, 1.5, CUT, 8.12 + zc, { fix: 3 });                    // where the crown snapped off
-  // the roots: many, thin and crooked, each a knee and a tip, pale where they tore
-  for (const [s0, f1, s1, f2, s2, r] of [[2.4, 3.6, 7.4, 6.6, 9.6, 1.1], [-2.4, 3, -7.6, 5, -10.8, 1.1], [1.4, 7.6, 4.6, 12, 4, 1], [-1.2, 7.4, -3.4, 11.6, -6, 1], [0.2, 9, 0.6, 13.6, -1, 0.9],
-    [3, 0.4, 8.4, -1.6, 11.6, 0.9], [-3, 0.2, -8.6, 0.6, -12.4, 0.9], [2, 6, 7.4, 9.6, 8.4, 0.8], [-2, 6, -6.6, 10, -9.4, 0.8]]) {
-    px.capsule(...K(CL - 1, s0), r + 0.5, ...K(CL + f1, s1), r, ROOT, 8.09 + zc, { edge: true });
-    px.capsule(...K(CL + f1, s1), r, ...K(CL + f2, s2), 0.5, ROOT, 8.09 + zc, { edge: true });
-    px.dot(...K(CL + f2 + 0.5, s2 + Math.sign(s2) * 0.3), CUT, 8.1 + zc, { fix: 2 });
+  px.capsule(...K(-9.6), 2, ...K(10), 3.1, WOOD, 8.1 + zc, { edge: true });
+  px.capsule(...K(10), 3.2, ...K(CL - 3), 4.6, BARK, 8.1 + zc, { edge: true });
+  px.ellipse(...K(-10.6), 1.9, 1.9, CUT, 8.12 + zc, { fix: 3 });                    // where the crown snapped off
+  // (fix pass) the roots: FOUR thick ones, each a knee and a tip, a pale face of torn wood on every end
+  for (const [s0, f1, s1, f2, s2, r] of [[3.4, 4, 9.4, 8.4, 13.6, 2.3], [-3.4, 3.6, -9.6, 7.4, -14, 2.3], [1.4, 9.6, 4.8, 15.6, 6, 2.1], [-1.4, 9.4, -4.4, 15, -7.6, 2]]) {
+    px.capsule(...K(CL - 1, s0), r + 0.9, ...K(CL + f1, s1), r, ROOT, 8.09 + zc, { edge: true });
+    px.capsule(...K(CL + f1, s1), r, ...K(CL + f2, s2), 1.2, ROOT, 8.09 + zc, { edge: true });
+    px.ellipse(...K(CL + f2 + 0.6, s2 + Math.sign(s2) * 0.4), 1.2, 1.2, CUT, 8.1 + zc, { fix: 3 });
   }
-  // the ball of earth they still hold, a rag of turf on its collar
+  // the ball of earth they still hold (1.4x), a pale face of torn wood on its crown, a rag of turf on its collar
   px.part();
-  px.ellipse(...K(CL + 2.4), 5.6, 5.2, EARTH, 8.13 + zc, {});
-  px.ellipse(...K(CL + 5.4, 3.4), 2.6, 2.3, EARTH, 8.13 + zc, {});
-  px.ellipse(...K(CL + 5, -3.6), 2.4, 2.2, EARTH, 8.13 + zc, {});
-  for (const [f, s, t] of [[CL + 1, 2, 3], [CL + 3.6, -1.6, 3], [CL + 4.6, 1.4, 1], [CL + 0.6, -2.6, 1], [CL + 6.4, 0, 3], [CL + 2.6, 4, 1]]) px.dot(...K(f, s), EARTH, 8.14 + zc, { fix: t });
+  px.ellipse(...K(CL + 3), 7.8, 7.2, EARTH, 8.13 + zc, {});
+  px.ellipse(...K(CL + 7.6, 4), 3, 2.7, EARTH, 8.13 + zc, {});
+  px.ellipse(...K(CL + 7, -4.4), 2.8, 2.6, EARTH, 8.13 + zc, {});
+  for (const [f, s, t] of [[CL + 1, 3, 3], [CL + 4.6, -2.6, 3], [CL + 6.6, 2.4, 1], [CL + 0.6, -4, 1], [CL + 9, 0, 3], [CL + 3.6, 5.6, 1], [CL + 2, -5.6, 3]]) px.dot(...K(f, s), EARTH, 8.14 + zc, { fix: t });
   px.part();
-  for (const [f, s] of [[CL - 2.6, 3.6], [CL - 2.2, 4.6], [CL - 2.8, -3.6], [CL - 2.2, -4.8], [CL - 3.2, 2.4], [CL - 3.2, -2.4], [CL - 1.6, 5.6], [CL - 1.6, -5.6]]) px.dot(...K(f, s), s > 0 ? LEAF_L : LEAF, 8.15 + zc, {});
+  px.ellipse(...K(CL + 4.6, 0.4), 2.7, 2.3, CUT, 8.15 + zc, { fix: 3 });
+  px.dot(...K(CL + 4.6, 0.4), CUT, 8.16 + zc, { fix: 1 }); px.dot(...K(CL + 5.6, -0.6), CUT, 8.16 + zc, { fix: 2 });
+  px.part();
+  for (const [f, s] of [[CL - 3.6, 4.8], [CL - 3, 5.8], [CL - 3.8, -4.8], [CL - 3, -6], [CL - 4.4, 3.6], [CL - 4.4, -3.6], [CL - 2.2, 7], [CL - 2.2, -7]]) px.dot(...K(f, s), s > 0 ? LEAF_L : LEAF, 8.15 + zc, {});
   px.toneLine(...K(12, -1.6), ...K(22, -2.4), -1, clubId);
   px.toneLine(...K(15, 1.8), ...K(24, 2.4), 1, clubId);
   // two boughs still on the trunk, the last oak leaves on them (a beat behind the swing)
@@ -384,7 +388,7 @@ export const CLIPS = {
         { t: 0, p: GUARD },
         // he sinks and takes the weight of it: the root ball leaves the ground behind him
         { t: 0.12, e: "io", p: { ...GUARD, rx: -2, drop: 4, lean: 0.38, aN: [-0.3, 0.97, 1], aF: [0.5, 0.8, 0], club: -1.65, grip2: 0.3 } },
-        { t: 0.24, e: "io", p: { ...GUARD, rx: -3.6, drop: 2.6, lean: 0.2, twist: -0.3, aN: [-1.15, 0.64, 1], aF: [1.2, 0.7, 0], club: -1.15, grip2: 1 } },
+        { t: 0.24, e: "io", p: { ...GUARD, rx: -3.6, drop: 2.6, lean: 0.2, twist: -0.3, aN: [-1.1, 0.5, 1], aF: [1.2, 0.7, 0], club: -1.1, grip2: 1 } },
         // the heave: up and back with the whole of his weight, both hands on it, the front foot off the ground
         { t: 0.38, e: "out", p: { ...GUARD, rx: -5, drop: 0.6, rise: 2, lean: -0.1, twist: -0.6, hx: 6, hy: -1, aN: [-2.75, 0.62, 1], fF: [6, 3], club: -1.05, grip2: 1 } },
         // ... and held there, still tipping back
@@ -411,10 +415,10 @@ export const CLIPS = {
       const p = sampleKeys([
         { t: 0, p: GUARD },
         { t: 2 / 19, e: "io", p: { ...GUARD, rx: -2, drop: 4.6, lean: 0.42, aN: [-0.3, 0.97, 1], aF: [0.5, 0.8, 0], club: -1.65, grip2: 0.4 } },
-        { t: 5 / 19, e: "io", p: { ...GUARD, rx: -3, drop: 3, lean: 0.24, twist: -0.3, aN: [-1.15, 0.64, 1], club: -1.1, grip2: 1 } },
+        { t: 5 / 19, e: "io", p: { ...GUARD, rx: -3, drop: 3, lean: 0.24, twist: -0.3, aN: [-1.1, 0.5, 1], club: -1.05, grip2: 1 } },
         // up: arms straight, the tree standing over him, heels off the ground
-        { t: 8 / 19, e: "out", p: { ...GUARD, rx: -4, drop: 0, rise: 3, lean: 0.02, twist: -0.5, hx: 6, hy: -1.6, aN: [-3.03, 0.9, 1], fF: [6.2, 0.6], club: 0.12, grip2: 1, roar: 1 } },
-        { t: S0, e: "io", p: { ...GUARD, rx: -5, drop: 0, rise: 3.8, lean: -0.1, twist: -0.7, hx: 5.6, hy: -2, aN: [-2.93, 0.96, 1], fF: [6.4, 1.6], club: -0.12, grip2: 1, roar: 1 } },
+        { t: 8 / 19, e: "out", p: { ...GUARD, rx: -4, drop: 0, rise: 2.4, lean: 0.24, twist: -0.5, hx: 6.6, hy: -0.6, aN: [-2.75, 0.74, 1], fF: [6.2, 0.6], club: -0.2, grip2: 1, roar: 1 } },
+        { t: S0, e: "io", p: { ...GUARD, rx: -5, drop: 0, rise: 3, lean: 0.2, twist: -0.7, hx: 6.4, hy: -1, aN: [-2.7, 0.78, 1], fF: [6.4, 1.6], club: -0.4, grip2: 1, roar: 1 } },
         // down, in one frame, the whole of him behind it
         { t: SLAM, e: "in3", p: { ...GUARD, rx: 3, drop: 6.4, lean: 0.52, twist: 1.6, hx: 8.6, hy: 2.4, aN: [0.5 - TAU, 0.8, 0], fF: [11.5, 0], club: 1.8, grip2: 1, roar: 1 } },
         { t: 0.7, e: "out", p: { ...GUARD, rx: 3.6, drop: 7.6, lean: 0.56, twist: 1.7, hx: 9, hy: 3, aN: [0.56 - TAU, 0.76, 0], fF: [11.5, 0], club: 1.66, grip2: 1, roar: 1 } },
