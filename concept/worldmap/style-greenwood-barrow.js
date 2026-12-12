@@ -149,32 +149,59 @@ const GATE = Math.PI / 2, GATE_HW = 0.135, POSTERN = Math.PI, POSTERN_HW = 0.07;
 const BREACH = [ // [angle, half width (rad), "pal" = a goblin palisade fills it | "open" = rubble]
   [0.42, 0.15, "pal"], [2.62, 0.12, "pal"], [-1.22, 0.14, "open"], [-0.25, 0.09, "pal"],
 ];
-const BARROWS = [ // [units x, y, rx px, ry px, kind, opened]
-  [61, 42, 44, 32, "king", 0],
-  [22, 50, 44, 16, "long", 0], [14, 72, 21, 16, "round", 1], [30, 88, 38, 14, "long", 1], [76, 90, 22, 16, "round", 0],
-  [98, 104, 35, 13, "long", 0], [117, 22, 42, 14, "long", 0], [92, 26, 19, 14, "round", 0], [160, 24, 21, 16, "round", 1],
-  [176, 46, 42, 16, "long", 0], [188, 68, 21, 16, "round", 0], [150, 127, 24, 16, "round", 0], [118, 124, 19, 14, "round", 0],
-  [6, 36, 18, 13, "round", 0], [140, 11, 16, 12, "round", 0], [36, 64, 10, 8, "round", 0], [99, 41, 11, 8, "round", 1], [197, 92, 12, 9, "round", 0],
+const BARROWS = [ // [units x, y, rx px, ry px, kind, opened, axis turn]: six king-barrows, each a grass hill with a stone door on its south side
+  [61, 42, 46, 34, "round", 0, 0],   // the king's barrow, the avenue's end
+  [24, 54, 13, 34, "long", 0, 0.12], // long barrows run north-south, the head (high, with the door) to the south
+  [100, 18, 12, 30, "long", 0, -0.1],
+  [142, 14, 32, 23, "round", 0, 0],
+  [188, 68, 34, 24, "round", 1, 0],  // broken open by the goblins: a trench in its crown, spoil, a ladder
+  [76, 89, 30, 22, "round", 0, 0],
 ];
-// long barrows: [index]: a small turn off east-west, and what sets each apart (robbed, a hawthorn on the tail, bracken on the lee)
-const LONG_V = { 1: { a: 0.08 }, 3: { a: -0.1, robbed: 1 }, 5: { a: 0.05, thorn: 1 }, 6: { a: -0.06, bracken: 1 }, 9: { a: 0.12 } };
-const DISH = new Set([4, 10, 12, 14]); // round barrows with a dished top
-const longLocal = (bi, x, y) => { // lx along the axis (east = the head), ly across (south +)
-  const b = BARROWS[bi], v = LONG_V[bi] || { a: 0 }, ca = Math.cos(v.a), sa = Math.sin(v.a), dx = x + 0.5 - b[0] * U, dy = y + 0.5 - b[1] * U;
-  return [dx * ca + dy * sa, -dx * sa + dy * ca, v];
+const longLocal = (bi, x, y) => { // along the ridge (+ toward the head, which faces south), across it
+  const b = BARROWS[bi], a = b[6], ca = Math.cos(a), sa = Math.sin(a), dx = x + 0.5 - b[0] * U, dy = y + 0.5 - b[1] * U;
+  return [dx * sa + dy * ca, dx * ca - dy * sa];
 };
-const longHW = (u, lx, bi) => (5.5 + 7 * (u + 1) / 2 + (vn(lx / 4, bi * 5.3, 700) - 0.5) * 1.8) * (u < -0.86 ? Math.sqrt(Math.max(0, 1 - ((u + 0.86) / 0.14) ** 2)) : 1);
+const longHW = (bi, u) => { // half-width: the tail narrow and rounded, the head broad and blunt
+  let w = BARROWS[bi][2] * (0.5 + 0.25 * (u + 1));
+  if (u < -0.75) w *= Math.sqrt(Math.max(0, 1 - ((u + 0.75) / 0.25) ** 2));
+  if (u > 0.9) w *= 0.8 + 0.2 * Math.sqrt(Math.max(0, 1 - ((u - 0.9) / 0.1) ** 2));
+  return w;
+};
 const roundQ = (bi, x, y) => { // a round mound's lumpy unit distance (< 1 inside)
   const [bx, by, brx, bry] = BARROWS[bi], nx = (x + 0.5 - bx * U) / brx, ny = (y + 0.5 - by * U) / bry, a = Math.atan2(ny, nx);
   return Math.hypot(nx, ny) / Math.sqrt(1 + (vn(Math.cos(a) * 2 + bi, Math.sin(a) * 2, 701) - 0.5) * 0.12);
 };
-const barrowIn = (bi, x, y) => {
-  const [bx, by, brx, bry, bk] = BARROWS[bi];
-  if (Math.abs(x - bx * U) > brx + 4 || Math.abs(y - by * U) > Math.max(bry, 14) + 4) return false;
-  if (bk === "long") { const [lx, ly] = longLocal(bi, x, y), u = lx / brx; return u > -1 && u <= 1 && Math.abs(ly) < longHW(u, lx, bi); }
-  return roundQ(bi, x, y) < 1;
+const barrowH = (bi, x, y) => { // the mound's height above the meadow, px (0 off it)
+  const [bx, by, brx, bry, bk] = BARROWS[bi], m = Math.max(brx, bry) + 3;
+  if (Math.abs(x - bx * U) > m || Math.abs(y - by * U) > m) return 0;
+  if (bk === "long") {
+    const [al, ac] = longLocal(bi, x, y), u = al / bry; if (u <= -1 || u >= 1) return 0;
+    const t = Math.abs(ac) / longHW(bi, u); if (t >= 1) return 0;
+    return 14 * (0.28 + 0.72 * ((u + 1) / 2) ** 0.9) * (1 - t * t) ** 0.6 * Math.min(1, (1 - u) / 0.07);
+  }
+  const q = roundQ(bi, x, y); return q < 1 ? bry * 0.5 * (1 - q * q) ** 0.65 : 0;
 };
-const AVENUE = [[105, 59], [97, 56.5], [90, 53.5], [84, 51], [79, 49], [74.5, 47]];
+const barrowIn = (bi, x, y) => barrowH(bi, x, y) > 0;
+const barrowDoor = (bi) => { // the door's sill, px: the foot of the south flank, or of a long barrow's head
+  const [bx, by, , bry, bk, , a] = BARROWS[bi];
+  return bk === "long" ? [Math.round(bx * U + Math.sin(a) * bry * 0.96), Math.round(by * U + Math.cos(a) * bry * 0.96)] : [bx * U, Math.round(by * U + bry * 0.95)];
+};
+const barrowDig = (bi) => { const [bx, by, brx, bry] = BARROWS[bi]; return { cx: bx * U + brx * 0.05, cy: by * U - bry * 0.2, sx: bx * U - brx - 10, sy: by * U + 3 }; };
+const DOORS = BARROWS.map((_, bi) => barrowDoor(bi)), DIGS = BARROWS.map((_, bi) => barrowDig(bi));
+const GRB = R("#2c4f24", "#3a6429", "#4a7a30", "#5b8f38", "#6da242", "#84b54f", "#9cc760"); // a mound's grass, flank away to flank toward the sun
+const LADDER = [hx("#b07c3e"), hx("#8e602e"), hx("#6e4a26")];
+const doorPx = (dx, dy, wide, lx) => { // a stone door seen from the south: two uprights and a lintel round a black opening, a facade's side slabs, a sill
+  const ax = Math.abs(dx), lit = (dx < 0) === (lx < 0);
+  if (dy < -11 || dy > 2 || ax > (wide ? 10 : 7)) return null;
+  if (dy >= 1) return ax <= 3 ? (dy === 1 ? DIRT[1] : DIRT[2]) : ax === 4 && dy === 1 ? ROCK[4] : null;
+  if (dy === -11) return ax <= 6 ? INK : null;
+  if (dy >= -10 && dy <= -9 && ax <= 6) return ax === 6 ? INK : dy === -10 ? ROCK[5] : ROCK[3];
+  if (dy >= -8 && ax <= 3) return dy === -8 ? CHAR[1] : CHAR[0];
+  if (dy >= -8 && ax <= 6) return ax === 6 ? INK : ax === 4 ? (lit ? ROCK[3] : ROCK[1]) : lit ? ROCK[5] : ROCK[2];
+  if (wide && dy >= -6 && ax >= 7) return ax === 10 || dy === -6 ? INK : lit ? ROCK[4] : ROCK[2];
+  return null;
+};
+const AVENUE = [[105, 59], [97, 57], [89, 55.2], [81, 53.6], [73, 52.6], [65, 52], [61.5, 51.6]]; // ends at the king door
 const MUSTER = [612, 352, 50, 22];                     // px ellipse
 const LANES = [
   [[130, 76], [130.5, 82], [128.5, 88], [124.5, 91.5]], [[130, 76], [130, 66], [130, 62]], [[106, 59], [116, 60], [124, 62]],              // gate lane, up to the keep
@@ -489,29 +516,18 @@ function placeObjects(G) {
   for (const [x, y, prx, pry] of [[712, 330, 17, 9], [722, 360, 14, 8], [700, 388, 12, 7]]) { P("pen", x, y, { rx: prx, ry: pry, by: y - pry }); occupied.push([x, y, prx + 2]); }
   for (let k = 0; k < 22; k++) { const a = -1.75 + k * 0.17, x = Math.round(mx + Math.cos(a) * 118), y = Math.round(my + 4 + Math.sin(a) * 54); if (G.roadD[at(x, y)] < 10 || h2(k, 3, 9) < 0.2) continue; P("stakes", x, y, { n: k }); }
 
-  // ---- the barrow field: kerbs, entrances, standing stones, the avenue and its stepping stones ----
+  // ---- the barrow field: big kerb stones round each round mound's foot, the door left clear; the avenue's stepping stones ----
   for (let bi = 0; bi < BARROWS.length; bi++) {
     const [bxu, byu, brx, bry, bk] = BARROWS[bi], bx = bxu * U, by = byu * U;
-    if (bk === "long") { // kerbs along the wedge's sides; a hawthorn grown on one tail
-      const v = LONG_V[bi] || { a: 0 }, ca = Math.cos(v.a), sa = Math.sin(v.a);
-      for (const u of [-0.6, -0.15, 0.3, 0.7]) for (const sg of [-1, 1]) {
-        if (h2(u * 10, bi + sg, 6) < 0.22) continue; const lx = u * brx, ly = sg * (longHW(u, lx, bi) + 0.5);
-        P("kerb", Math.round(bx + lx * ca - ly * sa), Math.round(by + lx * sa + ly * ca));
-      }
-      if (v.thorn) addTree(Math.round(bx - brx * 0.78 * ca), Math.round(by - brx * 0.78 * sa) - 1, 3, OLD);
-    } else {
-      const nk = bk === "king" ? 16 : 6;
-      for (let k = 0; k < nk; k++) { const a = TAU * k / nk + 0.3 + (h2(k, bx, 5) - 0.5) * 0.3; if (h2(k, by, 6) < 0.22) continue;
-        const kx = bx + Math.cos(a) * (brx + (bk === "king" ? 6 : 2)), ky = by + Math.sin(a) * (bry + (bk === "king" ? 5 : 2)); P("kerb", Math.round(kx), Math.round(ky)); }
+    if (bk === "round") {
+      const nk = bi === 0 ? 11 : 7;
+      for (let k = 0; k < nk; k++) { const a = -0.35 + (Math.PI + 0.7) * k / (nk - 1) + (h2(k, bx, 5) - 0.5) * 0.12; if (Math.abs(a - Math.PI / 2) < 0.3) continue;
+        P("kerb", Math.round(bx + Math.cos(a) * (brx + 1)), Math.round(by + Math.sin(a) * (bry + 1))); }
     }
     occupied.push([bx, by, Math.max(brx, bry) + 4]);
-  }
-  for (let k = 1; k < AVENUE.length - 1; k++) {
-    const [ax, ay] = AVENUE[k], [bx, by] = AVENUE[k + 1], l = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / l, ny = (bx - ax) / l;
-    for (const sg of [-1, 1]) { const x = (ax + nx * 2.6 * sg) * U, y = (ay + ny * 2.6 * sg) * U; if (G.kind[at(x, y)] || G.dL[at(x, y)] < 2) continue; P("stone", Math.round(x), Math.round(y), { h: 6 }, 3); }
+    if (BARROWS[bi][5]) { const d = barrowDig(bi); occupied.push([d.sx, d.sy, 12]); }
   }
   { const p = cat(AVENUE).map(([x, y]) => [x * U, y * U]); for (const [x, y] of p) if (G.kind[at(x, y)] === 3) P("step", Math.round(x), Math.round(y), { by: y - 50 }); }
-  for (const [x, y, h] of [[36, 120, 6], [300, 168, 6], [660, 140, 6], [720, 230, 6], [128, 300, 6], [404, 470, 6]]) P("stone", x, y, { h }, 3);
   // the springs' rocks (uphill of each pool), the hollow the beck rises in
   const crag = (x, y, s) => { objs.push({ t: "crag", x, y, s, by: y + s * 2 }); occupied.push([x, y, s * 4]); };
   crag(82 * U + 1, 67.6 * U, 0.75); crag(225 * U + 2, 84.6 * U, 0.6); crag(77 * U, 68.5 * U, 0.5);
@@ -744,10 +760,12 @@ function bake(sunName) {
     }
   };
   const BIN = new Uint8Array(N); // which barrow's mound a pixel is on (+1)
-  for (let bi = 0; bi < BARROWS.length; bi++) {
-    const [bxu, byu, brx, bry] = BARROWS[bi], bx = bxu * U, by = byu * U;
-    for (let y = Math.max(0, Math.floor(by - Math.max(bry, 14) - 4)); y <= Math.min(H - 1, by + Math.max(bry, 14) + 4); y++)
-      for (let x = Math.max(0, Math.floor(bx - brx - 4)); x <= Math.min(W - 1, bx + brx + 4); x++) if (barrowIn(bi, x, y)) BIN[y * W + x] = bi + 1;
+  for (let bi = 0; bi < BARROWS.length; bi++) { // the mounds stand in the occluder map at their own height, so they cast long shadows
+    const [bxu, byu, brx, bry] = BARROWS[bi], bx = bxu * U, by = byu * U, m = Math.max(brx, bry) + 3;
+    for (let y = Math.max(0, Math.floor(by - m)); y <= Math.min(H - 1, by + m); y++)
+      for (let x = Math.max(0, Math.floor(bx - m)); x <= Math.min(W - 1, bx + m); x++) { const h = barrowH(bi, x, y); if (h > 0) { const i = y * W + x; BIN[i] = bi + 1; O[i] = Math.max(O[i], h); OB[i] = Math.max(OB[i], h); } }
+    const [dx, dy] = barrowDoor(bi); disc(dx, dy - 1, 7, 1.5, 9);
+    if (BARROWS[bi][5]) { const d = barrowDig(bi); disc(d.sx, d.sy, 10, 6, 4); }
   }
   for (let t = -Math.PI; t < Math.PI; t += 0.03) {
     if (angD(t, GATE) < GATE_HW || angD(t, POSTERN) < POSTERN_HW) continue; const h = breachAt(t) ? (breachAt(t)[2] === "pal" ? 7 : 0) : wallH(t); if (!h) continue;
@@ -786,10 +804,6 @@ function bake(sunName) {
   }
   { // hard-edged cast shadows, laid away from the sun: every mound 3 px, every standing stone 3 px, the burgh's hill 14 px
     const m = Math.max(Math.abs(Lx), Math.abs(Ly)), ux = Lx / m, uy = Ly / m;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = y * W + x; if (BIN[i] || G.kind[i]) continue;
-      for (let k = 1; k <= 3; k++) { const qx = Math.round(x + ux * k), qy = Math.round(y + uy * k); if (qx >= 0 && qy >= 0 && qx < W && qy < H && BIN[qy * W + qx]) { SH[i] = 1; break; } }
-    }
     for (const o of G.objs) if (o.t === "stone") for (let k = 1; k <= 3; k++) for (let w = -1; w <= 1; w++) {
       const qx = Math.round(o.x + w - ux * k), qy = Math.round(o.y - uy * k); if (qx >= 0 && qy >= 0 && qx < W && qy < H && !G.kind[qy * W + qx]) SH[qy * W + qx] = 1;
     }
@@ -859,45 +873,37 @@ function bake(sunName) {
       }
       if (G.fieldId[i] < 0 && !wd && camp >= 1 && be > 12 && w < 0.45 && BARROWS.some(([bx, by, brx]) => Math.hypot(xu - bx, yu - by) < brx / U + 9) && fbm(x * 0.012, y * 0.014, 511, 3) > 0.47)
         c = pick(DOWNS, 0.4 + rel * 0.9 + (vn(x / 3, y / 2, 512) > 0.7 ? 0.25 : 0), x, y); // rough downland turf among the barrows
-      // the barrows: two flat tones each (the flank to the sun, the flank away), a crisp spine, a tinted rim, a ditch round them
+      // the barrows: grass hills in the meadow's greens, shaded by their own slope to the sun (lit NW flank, shaded SE flank), the long
+      // shadow cast by the ray-march (they stand in the occluder map); a stone door at the south foot says "tomb"
       const nb = BIN[i];
       if (nb) {
-        const bi = nb - 1, [bxu, byu, brx, bry, bk, op] = BARROWS[bi], bx = bxu * U, by = byu * U;
-        const rim = !(x > 0 && BIN[i - 1] === nb && x < W - 1 && BIN[i + 1] === nb && y > 0 && BIN[i - W] === nb && y < H - 1 && BIN[i + W] === nb);
-        lk = 0.3;
-        if (bk === "long") {
-          const [lx, ly, v] = longLocal(bi, x, y), litN = Ly <= 0.1, lit = litN ? ly < 0 : ly > 0;
-          c = Math.abs(ly) < 0.55 ? BARG[6] : lit ? BARG[5] : BARG[2]; if (lit) lk = 0.62;
-          if (v.bracken && !lit && Math.abs(ly) > 1.5 && vn(x / 3, y / 2, 712) > 0.48) c = h2(x, y, 713) > 0.75 ? hx("#9a6430") : hx("#7c4e26");
-          if (v.robbed && Math.abs(lx + 0.15 * brx) < 2 && Math.abs(ly) <= 4) { c = ly < -3 ? FACE[2] : CHAR[1]; lk = 0.3; }
-          if (lx >= brx - 2) { // the facade: pale orthostats across the head, a dark doorway in the middle
-            const st = [-10, -5, 5, 10].some((cc) => Math.abs(ly - cc) <= 2);
-            if (Math.abs(ly + 0.5) <= 2) { c = CHAR[0]; lk = 0.2; } else if (st) { c = lx >= brx - 1 ? hx("#e2ddc6") : ROCK[4]; lk = 0.8; }
-          } else if (rim) c = mix(c, INK, 0.4);
-        } else {
-          const nx = (x + 0.5 - bx) / brx, ny = (y + 0.5 - by) / bry, lit = nx * Lx + ny * Ly > -0.12;
-          c = lit ? BARG[5] : BARG[2]; if (lit) lk = 0.62;
-          if (DISH.has(bi) && Math.abs(x + 0.5 - bx) <= 3 && y - by >= -2.5 && y - by < 0.5) c = y - by < -1.5 ? BARG[2] : BARG[3];
-          if (op) { // a robbers' cut: a dark pit in the crown, its sunward lip lit, spoil thrown out beside it
-            const px = (nx + 0.08) / 0.24 * (brx > 30 ? 1.2 : 1), py = (ny + 0.05) / 0.36, pq = px * px + py * py;
-            if (pq < 1) { c = pq > 0.6 && px * Lx + py * Ly < 0 ? FACE[2] : py > 0.3 ? FACE[1] : CHAR[2]; lk = 0.3; }
-            else if (Math.hypot((nx - 0.55) / 0.3, (ny + 0.15) / 0.38) < 1) c = (h2(x, y, 509) > 0.5) === lit ? DIRT[4] : DIRT[2];
+        const bi = nb - 1, brx = BARROWS[bi][2], op = BARROWS[bi][5];
+        const gx = (barrowH(bi, x + 1, y) - barrowH(bi, x - 1, y)) / 2, gy = (barrowH(bi, x, y + 1) - barrowH(bi, x, y - 1)) / 2;
+        const Ln = Math.hypot(L[0], L[1], L[2]), lz = L[2] / Ln;
+        const sl = (-gx * L[0] / Ln - gy * L[1] / Ln + lz) / Math.hypot(gx, gy, 1) - lz, bay = ((x & 1) + 2 * (y & 1)) / 4 - 0.375;
+        const st = Math.max(-3, Math.min(3, Math.round(sl * 5.5 + bay * 0.7)));
+        c = GRB[3 + st]; lk = 0.45 + st * 0.07;
+        if ((BIN[i - 1] !== nb || BIN[i + 1] !== nb || BIN[i - W] !== nb || BIN[i + W] !== nb) && st <= 0) c = mix(c, INK, 0.28);
+        if (op) { // the goblins' trench, cut from the crown down the north-east flank, its spoil thrown up as a lip
+          const d = DIGS[bi], ex = x + 0.5 - d.cx, ey = y + 0.5 - d.cy, ax = ex * 0.8 - ey * 0.6, ac = ex * 0.6 + ey * 0.8, hw = ax > brx * 0.5 ? 2.6 : 3.6;
+          if (ax > -7 && ax < brx * 0.72) {
+            if (Math.abs(ac) < hw) { const wl = 0.6 * Lx + 0.8 * Ly; c = ac < -hw + 1.6 ? (wl < 0 ? FACE[1] : FACE[3]) : ac > hw - 1.6 ? (wl > 0 ? FACE[1] : FACE[3]) : ax > brx * 0.6 || ax < -5.5 ? CHAR[2] : CHAR[0]; lk = 0.25; }
+            else if (Math.abs(ac) < hw + 1.3) { c = DIRT[(x + y) & 1 ? 2 : 1]; lk = 0.4; }
           }
-          if (rim) c = mix(c, INK, 0.4);
         }
-      } else for (let bi = 0; bi < BARROWS.length; bi++) { // outside a mound: its ditch, a long barrow's forecourt, a robbed one's spoil
-        const [bxu, byu, brx, bry, bk] = BARROWS[bi], bx = bxu * U, by = byu * U;
-        if (Math.abs(x - bx) > brx + 14 || Math.abs(y - by) > Math.max(bry, 14) + 10) continue;
-        if (bk === "long") {
-          const [lx, ly, v] = longLocal(bi, x, y), u = lx / brx, hw = longHW(Math.max(-1, Math.min(1, u)), lx, bi);
-          if (lx > brx && lx <= brx + 10 && Math.abs(ly + 0.5) < 3) { c = (x + y) % 3 ? hx("#d4cc9e") : hx("#c4bc8c"); lk = 0.7; break; }
-          if (v.robbed && Math.hypot((lx + 0.15 * brx) / 5, (ly - hw - 2) / 2.6) < 1) { c = ly - hw > 2.5 ? DIRT[2] : DIRT[4]; lk = 0.5; break; }
-          if (u > -0.97 && u < 0.98 && Math.abs(ly) >= hw + 1 && Math.abs(ly) < hw + 4) { c = mix(c, hx("#2c4424"), 0.42); lk = 0.3; break; }
-        } else if (bk === "king") { // the ditch round the king-barrow, broken by a causeway toward the avenue
-          const nx = (x + 0.5 - bx) / brx, ny = (y + 0.5 - by) / bry, dq = Math.hypot(nx, ny);
-          if (dq > 1.16 && dq < 1.3 && !(nx > 0.55 && Math.abs(ny) < 0.5)) { c = pick(WETM, 0.25 + (dq > 1.22 ? 0.2 : 0), x, y); lk = 0.3; break; }
-        } else {
-          const q = roundQ(bi, x, y); if (q >= 1 && q < 1 + 2.3 / Math.min(brx, bry)) { c = mix(c, hx("#2c4424"), 0.4); lk = 0.3; break; }
+      } else for (let bi = 0; bi < BARROWS.length; bi++) if (BARROWS[bi][5]) { // the spoil heap beside the broken barrow
+        const d = DIGS[bi], nx = (x + 0.5 - d.sx) / 10, ny = (y + 0.5 - d.sy) / 6, q = Math.hypot(nx, ny) * (1 + (vn(x / 3, y / 3, 715) - 0.5) * 0.3);
+        if (q < 1) { const s = nx * Lx + ny * Ly; c = q < 0.4 && s > -0.15 ? DIRT[3] : s > 0 ? DIRT[4] : DIRT[1]; if (h2(x, y, 716) > 0.9) c = ROCK[3]; if (q > 0.85 && s <= 0) c = mix(c, INK, 0.3); lk = 0.5; }
+      }
+      for (let bi = 0; bi < BARROWS.length; bi++) { // the doors, and the ladder down into the goblins' trench
+        const ex = x - DOORS[bi][0], ey = y - DOORS[bi][1];
+        if (ex >= -10 && ex <= 10 && ey >= -11 && ey <= 2) { const dc = doorPx(ex, ey, bi === 0 || BARROWS[bi][4] === "long", Lx); if (dc) { c = dc; lk = 0.5; } }
+        if (BARROWS[bi][5]) {
+          const d = DIGS[bi], lx = x - Math.round(d.cx + 2), ly = y - Math.round(d.cy - 1);
+          if (lx >= -1 && lx <= 2 && ly >= -8 && ly <= 1) {
+            if (lx === -1 || lx === 2) { c = (lx === -1) === (Lx < 0) ? LADDER[0] : LADDER[2]; lk = 0.6; }
+            else if (!(ly & 1) && ly > -8) { c = LADDER[1]; lk = 0.6; }
+          }
         }
       }
       // the stops: trampled clearings by the road, never a disc
