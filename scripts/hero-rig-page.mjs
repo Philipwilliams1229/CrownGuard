@@ -45,6 +45,12 @@ for (const [h, figName, label] of HEROES) {
   for (const [c, clip] of Object.entries(rig.CLIPS)) if (!CL.some(([k]) => k === c)) rows.push({ clip: c === "spin" ? "Whirlwind" : c === "stand" ? "Standing" : c, cells: [side.CLIPS[c === "stand" ? "idle" : c] ? game(side, side.CLIPS[c === "stand" ? "idle" : c]) : null, v1 && v1.CLIPS[c] ? grid(v1, v1.CLIPS[c]) : null, grid(rig, clip)] });
   data.push({ hero: label, rows, notes: notes[h] || [] });
 }
+// the cutscene pilot (concept/hero-rig-wren-cut.js): the same walk at 16 frames, a long standing idle, one gesture
+{ const cut = await tryImport("concept/hero-rig-wren-cut.js"), rig = await tryImport("concept/hero-rig-wren.js"), side = await import(`${ROOT}/src/render/pix/fig-archer.js`);
+  if (cut && rig) data.push({ hero: "Wren, cutscene pilot", caps: [["In the game today", ""], ["Board version (8 frames)", ""], ["Cutscene version", "new"]], notes: notes["wren-cut"] || [], rows: [
+    { clip: "Walking: 8 frames beside 16", cells: [game(side, side.CLIPS.walk), grid(rig, rig.CLIPS.walk), grid(cut, cut.CLIPS.walk16)] },
+    { clip: "Standing (a 3.5 second loop)", cells: [game(side, side.CLIPS.idle), rig.CLIPS.stand ? grid(rig, rig.CLIPS.stand) : null, grid(cut, cut.CLIPS.idle)] },
+    { clip: "A greeting (plays once, then repeats)", cells: [null, null, grid(cut, cut.CLIPS.hail)] }] }); }
 const html = `<title>Hero animations on the game's skeleton</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Crownguard concept review page. Playing pixel-art animation loops for five heroes (Wren, Sir Aldric, Brother Osric, Captain Hale, Ysolde): walking sideways, attacking, walking toward and away, each shown three ways: the game today, the rejected last attempt, and the new version animated on the game's skeleton. Speed and size controls.">
@@ -111,7 +117,7 @@ for (const H of DATA) {
     R.cells.forEach((c, i) => {
       const fig = document.createElement("figure"), st = document.createElement("div"); st.className = "stage" + (c ? "" : " none"); fig.appendChild(st);
       if (c) { const cv = document.createElement("canvas"), img = new Image(); img.src = c.src; st.appendChild(cv); players.push({ cv, img, c }); } else st.textContent = "not drawn";
-      const cap = document.createElement("figcaption"); cap.className = CAP[i][1]; cap.textContent = CAP[i][0] + (c ? " · " + c.n + " frames" : ""); fig.appendChild(cap);
+      const CP = H.caps || CAP, cap = document.createElement("figcaption"); cap.className = CP[i][1]; cap.textContent = CP[i][0] + (c ? " · " + c.n + " frames" : ""); fig.appendChild(cap);
       row.lastChild.appendChild(fig);
     });
     sec.appendChild(row);
