@@ -21,12 +21,14 @@ const cutBox = (rows, y0, y1, x0, x1, keep = (x, y, ch) => ch) => {
 // ---- his bones, in this figure's pixels: hips 21 above the ground (under the belt), chest 14.5 above the hips,
 // the shoulders as wide as the idle's capelet. The game's poses were drawn for the 40 px Osric and grown x1.4 for
 // the 56 px one; this figure stands 49, so lengths in the poses grow by K = 1.2.
-export const BONES = { thigh: 10.3, shin: 9.4, ankle: 2, spine: 14.5, neck: 3, upper: 7, fore: 6.5, shN: -5.5, shF: 7.5, hipN: -3, hipF: 3 };
+export const BONES = { thigh: 10.3, shin: 9.4, ankle: 2, spine: 14.5, neck: 3, upper: 7, fore: 6.5, shN: -5.5, shF: 7.5, hipN: -2, hipF: 2 };
 const K = 1.2;
 const SK = ["rx", "drop", "rise", "hx", "hy"];
 const grow = (p) => { const o = { ...p }; for (const k of SK) if (typeof o[k] === "number") o[k] *= K; if (o.fN) o.fN = [o.fN[0] * K, o.fN[1] * K]; if (o.fF) o.fF = [o.fF[0] * K, o.fF[1] * K]; return o; };
 // the feet's paths under their own hips (three-quarter stance)
-const spread = (p) => ({ ...p, fN: [p.fN[0] + BONES.hipN * 0.85, p.fN[1]], fF: [p.fF[0] + BONES.hipF * 0.85, p.fF[1]] });
+// second pass: in the walk the feet's paths lie almost on one line (+-1.5) so the legs scissor; the attack keeps a
+// wider stance (+-2.6)
+const spread = (p, k = 0.75) => ({ ...p, fN: [p.fN[0] + BONES.hipN * k, p.fN[1]], fF: [p.fF[0] + BONES.hipF * k, p.fF[1]] });
 
 // ---- THE GRIP (fig-friar.js): the mace's angle is the forearm's + GRIP + a wrist of at most +-0.35 ----
 const GRIP = -1.7, WRIST = 0.35;
@@ -82,61 +84,110 @@ const drawMace = (sh, hd, a, z) => {
 };
 
 
-// the rope belt's knotted end: two cream strands with the navy line between and round them (the idle's "aCaCa"),
-// hanging from the belt's front to a tip that trails (dx)
-const rope = (sh, x, y, dx, z) => {
-  // all five lines the same length and slant, so they step together and never leave a gap between the strands
-  for (const [o, ch] of [[-2, "a"], [-1, "C"], [0, "a"], [1, "C"], [2, "a"]]) sh.line([x + o, y], [x + o + dx, y + 9.5], ch, z + (ch === "C" ? 0.01 : 0));
-  for (let o = -2; o <= 2; o++) sh.dot(x + o + dx, y + 10.6, "a", z);    // the ends, cut off square
-};
-
 const W = 68, H = 64, OX = 35.5;
-// the habit below the belt: a poly from the waist to a hem that rides the ankles (a lifted foot lifts the cloth)
-const skirt = (sh, top, legs, trail, z) => {
-  const [fr, bk] = legs[0].an[0] >= legs[1].an[0] ? legs : [legs[1], legs[0]];
-  const hemAt = (l) => l.an[1] - 1.5 + Math.min(0, -l.lift * 0.15);
-  const fx = Math.min(top[0] + 10, Math.max(top[0] + 7.6, fr.an[0] + 3.6)), bx = Math.max(top[0] - 9.5, Math.min(top[0] - 6.6, bk.an[0] - 3.4)) - R.clamp(trail * 0.6, -2, 2);
-  const pts = [[top[0] - 6, top[1] - 1], [top[0] + 6.5, top[1] - 1], [top[0] + 7.2, top[1] + 5], [fx, hemAt(fr) - 0.4],
-    [fr.an[0] + 1.5, hemAt(fr) + 0.6], [(fr.an[0] + bk.an[0]) / 2, Math.max(hemAt(fr), hemAt(bk)) - 0.4],
-    [Math.max(bx + 2, bk.an[0] - 0.5), hemAt(bk) + 0.6], [bx, hemAt(bk) - 0.6], [top[0] - 7, top[1] + 5]];
-  sh.poly(pts, "khH", z, { lit: () => true });
-  // the folds: one from the belt down to each knee's push (the stride shows in the cloth)
-  sh.line([top[0] + 1.5, top[1] + 2], [fr.k[0] * 0.5 + fr.an[0] * 0.5 + 0.5, hemAt(fr) - 1.5], "k", z + 0.05);
-  sh.line([top[0] - 2.5, top[1] + 2], [Math.max(bx + 2.5, bk.an[0] - 1), hemAt(bk) - 1.5], "k", z + 0.05);   // kept inside the cloth
+const HABIT = "khH", HAB = { body: "habit" };
+// ---- the trunk in three pieces (second pass): chest + capelet + cowl on C, the rope belt on P, the head on N ----
+const CHEST = cutBox(F0, 14, 31, 6, 28, (x, y, ch) => {
+  if (y <= 16 && x >= 13) return x <= 20 ? "k" : ".";
+  if (y >= 23 && x <= 10) return y === 23 && x === 10 ? "a" : ".";
+  if (y >= 23 && y <= 30 && x >= 23) return y === 23 && x === 23 ? "a" : ".";
+  if (y >= 30 && x >= 23) return ".";
+  return ch;
+});
+const BELT = cutBox(F0, 32, 34, 11, 23);                                  // the rope belt: anchor column 17, row 34 (P)
+const FIST = [".aaaa.", "aTTSsa", "aTSSsa", "aSSssa", ".aaaa."];         // a 4 x 3 fist of skin, line all round
+// sandals with bare toes: the near / far foot planted, and the toe-off
+const SANDAL = [".aTTSa.", "aTSSSsa", "anNNNNa", ".aaaaa."], SANDAL_TOE = ["aSa....", "aTSa...", ".aSSa..", ".anNNa.", "..aaaa."];
+
+// a wide habit sleeve over the forearm: narrow at the elbow, a bell at the cuff whose lower lip HANGS (gravity) and
+// swings a beat behind the arm (drop + lag). Elbow points first so its weld (3 px) is only at the elbow joint: a
+// sleeve that crosses the chest keeps its line there.
+const sleeve = (sh, e, h, mat, z, lag = [0, 0]) => {
+  const L = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1, d = [(h[0] - e[0]) / L, (h[1] - e[1]) / L];
+  let n = [-d[1], d[0]]; if (n[1] < 0) n = [-n[0], -n[1]];          // n points DOWN the screen: the side that hangs
+  const cuff = [h[0] - d[0] * 1.6, h[1] - d[1] * 1.6], drop = 1.4 + 1.4 * Math.abs(d[0]);
+  const pts = [[e[0] - n[0] * 2.4, e[1] - n[1] * 2.4], [e[0] + n[0] * 2.4, e[1] + n[1] * 2.4],
+    [cuff[0] + n[0] * (3.4 + drop) + lag[0], cuff[1] + n[1] * (3.4 + drop) + lag[1]],
+    [cuff[0] + n[0] * 2.6 + d[0] * 0.8, cuff[1] + n[1] * 2.6 + d[1] * 0.8], [cuff[0] - n[0] * 3 + d[0] * 0.6, cuff[1] - n[1] * 3 + d[1] * 0.6]];
+  sh.poly(pts, mat, z, { body: "habit", weld: 3, lit: () => true });
 };
+// the habit below the belt: from under the chest (it leans with C) to a hem that rides the ankles, its corners
+// trailing the stride by a beat and overshooting (swing), fold lines from the belt to each knee's push
+const skirt = (sh, top, waist, legs, swing, z) => {
+  const [fr, bk] = legs[0].an[0] >= legs[1].an[0] ? legs : [legs[1], legs[0]];
+  const hemAt = (l) => l.an[1] - 1.4 - l.lift * 0.25;
+  const fx = Math.min(waist[0] + 10.5, Math.max(waist[0] + 7.4, fr.an[0] + 3.6)) + swing * 0.6;
+  const bx = Math.max(waist[0] - 10, Math.min(waist[0] - 6.8, bk.an[0] - 3.4)) + swing;
+  const mid = (fr.an[0] + bk.an[0]) / 2;
+  sh.poly([[top[0] - 6.2, top[1]], [top[0] + 6.6, top[1]], [waist[0] + 7, waist[1] + 2], [fx, hemAt(fr) - 0.8],
+    [fr.an[0] + 1.6, hemAt(fr) + 0.5], [mid + swing * 0.4, Math.max(hemAt(fr), hemAt(bk)) - 0.5],
+    [Math.max(bx + 2, bk.an[0] - 0.6), hemAt(bk) + 0.5], [bx, hemAt(bk) - 0.6], [waist[0] - 6.8, waist[1] + 2]], HABIT, z, { ...HAB, lit: () => true });
+  sh.line([waist[0] + 2, waist[1] + 2], [fr.k[0] * 0.4 + fr.an[0] * 0.6 + 0.5, hemAt(fr) - 1.2], "k", z + 0.05);
+  sh.line([waist[0] - 2.5, waist[1] + 2], [Math.max(bx + 2.5, bk.an[0] - 1) + swing * 0.5, hemAt(bk) - 1.2], "k", z + 0.05);
+  sh.line([waist[0] + 4.5, waist[1] + 3], [fx - 2.5, hemAt(fr) - 2], "H", z + 0.04);   // the lit fold down the front
+};
+// the rope belt's knotted end: a 2-px cream cord with the navy line round it (the idle's two strands read as one
+// cord at this size),
+// the tip swinging a beat behind the body and lifting as it swings (follow-through)
+const rope = (sh, x, y, dx, z, dy = 0) => {
+  for (const [o, ch] of [[-1.5, "a"], [-0.5, "C"], [0.5, "O"], [1.5, "a"]]) sh.line([x + o, y], [x + o + dx, y + 9.5 + dy], ch, z + (ch === "a" ? 0 : 0.01));
+  for (const o of [-1.5, -0.5, 0.5, 1.5]) sh.dot(x + o + dx, y + 10.6 + dy, "a", z);
+  sh.dot(x - 0.5 + dx, y + 9.6 + dy, "c", z + 0.02); sh.dot(x + 0.5 + dx, y + 9.6 + dy, "C", z + 0.02);   // the knot
+}
 
 const drawSide = (sh, F) => {
-  const { sk, lag1, lag2 } = F, { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk;
-  const vx = R.clamp(C[0] - lag1.C[0], -2.5, 2.5), vx2 = R.clamp(lag1.C[0] - lag2.C[0], -2.5, 2.5);
-  const by = Math.round(C[1]) - C[1], belt = [C[0], C[1] + 14];
+  const { sk, lag1, lag2, ph } = F, { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk;
+  const walk = p.walking;
+  // the body's own speed a beat ago and two beats ago: what the soft things follow (and overshoot)
+  const v1 = C[0] - lag1.C[0], v2 = lag1.C[0] - lag2.C[0];
+  const swing = walk ? 1.6 * Math.cos((ph - 0.14) * Math.PI * 2) : R.clamp(-v1 * 1.3 - v2 * 0.7, -3.5, 3.5);
+  const ropeDx = walk ? R.clamp(-1.2 * Math.cos((ph - 0.2) * Math.PI * 2) * 2.4, -3, 3) : R.clamp(-v1 * 1.6 - v2 * 1.0, -4, 4);
+  const ropeDy = walk ? -Math.abs(Math.sin((ph - 0.2) * Math.PI * 4)) : -Math.min(2, Math.abs(v1) * 0.6);
+  // the chest leads or trails the hips with the twist (walk) and the lean (attack), by whole pixels
+  // and the lean is pushed a little further in the chest and further again in the head (the game's figure bends; a
+  // stamp cannot, so the accent is carried by the pieces leading each other)
+  const lean = p.lean || 0, cx = C[0] + (p.twist || 0) * 1.6 + lean * 4, cy = C[1];
+  const HN = [N[0] + lean * 7, N[1] + Math.max(0, lean) * 3];
+  const waist = [P[0], P[1]];
   // the far arm (a sleeve in shade) and the book in its fist
-  sh.tube([sF, eF], [2.6, 2.5], "kkh", 1);
-  sh.tube([eF, hdF], [2.5, 2.2], "kkh", 1.1);
+  const hl = [hdF[0] - lag1.hdF[0], hdF[1] - lag1.hdF[1]];
+  sh.tube([sF, eF], [2.9, 2.6], "kkh", 1, { body: "habitF" });
+  sleeve(sh, eF, hdF, "kkh", 1.1, [-hl[0] * 1.2, -hl[1] * 0.5]);
   sh.stamp(BOOK, hdF[0], hdF[1], 1.2, { ax: 1, ay: 1 });
-  // legs: a bare shin under the habit, the sandal
+  // legs: bare shins (thick at the calf) under the habit, the sandal
   const leg = (h, k, an, z, lift) => {
-    sh.tube([h, k, an], 1.7, "sST", z);
+    sh.tube([h, k, an], [2.6, 2.3, 1.9], "sST", z);
     const toe = lift > 1.2 && k[0] - an[0] > 2.5;
-    sh.stamp(toe ? FOOT_TOE : FOOT, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 2, ay: toe ? 3 : 2 });
+    sh.stamp(toe ? SANDAL_TOE : SANDAL, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 3, ay: toe ? 4 : 3 });
   };
   leg(hF, kF, anF, 2, p.fF[1]); leg(hN, kN, anN, 2.5, p.fN[1]);
-  skirt(sh, belt, [{ an: anN, k: kN, lift: p.fN[1] }, { an: anF, k: kF, lift: p.fF[1] }], vx * 1.5, 3);
-  sh.stamp(TORSO, C[0], C[1], 4, { ax: 11, ay: 6 });
-  // the rope's knotted end, a beat behind the body
-  rope(sh, belt[0] + 0.5, belt[1] + 0.6, R.clamp(-vx * 0.8 - vx2 * 0.5 + (p.sway || 0) * 0.4, -2, 2), 4.4);
-  // the near arm: the sleeve's top under the capelet, the forearm and fist over the mace
-  sh.tube([sN, eN], [2.7, 2.6], "khH", 4.6);
-  sh.stamp(CAPE, C[0], C[1], 5, { ax: 11, ay: 6 });
-  sh.stamp(HEAD, N[0], N[1] + by, 6, { ax: 5, ay: 10 });
-  // the mace goes UNDER the head when it is cocked behind it, or when its line would cross the face (the swing passing
-  // overhead): never over the face
+  skirt(sh, [cx, cy + 9], waist, [{ an: anN, k: kN, lift: p.fN[1] }, { an: anF, k: kF, lift: p.fF[1] }], swing, 3);
+  sh.stamp(CHEST, cx, cy, 4, { ax: 11, ay: 6, body: "habit", fill: HABIT });
+  sh.stamp(BELT, waist[0], waist[1], 4.3, { ax: 6, ay: 2 });
+  rope(sh, waist[0] + 0.5, waist[1] + 0.6, Math.round(ropeDx), 4.4, ropeDy);
+  // the near upper arm: one cloth with the capelet (welded at the shoulder), under the head
+  sh.tube([sN, eN], [3, 2.7], HABIT, 4.6, { body: "habit", weld: 6 });
+  sh.stamp(HEAD, HN[0], HN[1], 6, { ax: 5, ay: 10 });
+  // the mace goes UNDER the head when it is cocked behind it, or when its line would cross the face
   const a = maceAngle(sk), md = [Math.sin(a), -Math.cos(a)];
-  let behind = hdN[0] < N[0] - 3;
-  for (let t = -3; t <= 18 && !behind; t += 0.5) { const x = hdN[0] + md[0] * t, y = hdN[1] + md[1] * t; if (x > N[0] - 2 && x < N[0] + 6 && y > N[1] - 9 && y < N[1] - 1) behind = true; }
+  let behind = hdN[0] < HN[0] - 3;
+  for (let t = -3; t <= 18 && !behind; t += 0.5) { const x = hdN[0] + md[0] * t, y = hdN[1] + md[1] * t; if (x > HN[0] - 2 && x < HN[0] + 6 && y > HN[1] - 9 && y < HN[1] - 1) behind = true; }
   const head = drawMace(sh, hdN, a, behind ? 5.5 : 7);
-  sh.tube([eN, hdN], [2.6, 2.2], "khH", 7.5);
-  sh.tube([hdN, [hdN[0] + 0.01, hdN[1]]], 2.1, "sST", 7.6);
-  // the smash's light: a few lit pixels round the mace head
+  // the smear: on the drive (the mace swinging forward fast) an arc of light along the path the head swept since a
+  // beat ago: the hand and the mace's angle are both eased between then and now, so the streak curves over him
+  const s2 = lag1, a2 = maceAngle(s2), was = [s2.hdN[0] + Math.sin(a2) * 15, s2.hdN[1] - Math.cos(a2) * 15];
+  if (!walk && head[0] - was[0] > 5) {
+    let prev = null;
+    for (let t = 0; t <= 0.8; t += 0.1) {
+      const hx = s2.hdN[0] + (hdN[0] - s2.hdN[0]) * t, hy = s2.hdN[1] + (hdN[1] - s2.hdN[1]) * t, aa = a2 + (a - a2) * t;
+      const q = [hx + Math.sin(aa) * 15, hy - Math.cos(aa) * 15];
+      if (prev) { sh.line(prev, q, t < 0.4 ? "Y" : "O", 5.4); } prev = q;
+    }
+  }
+  // the near forearm's wide sleeve, the cuff's lip swinging a beat behind, the fist coming out of it
+  const nl = [hdN[0] - lag1.hdN[0], hdN[1] - lag1.hdN[1]];
+  sleeve(sh, eN, hdN, HABIT, 7.5, [R.clamp(-nl[0] * 0.8, -3, 3), R.clamp(-nl[1] * 0.4, -2, 2)]);
+  sh.stamp(FIST, hdN[0], hdN[1], 7.6, { ax: 2, ay: 2 });
   const k = p.flash || 0;
   if (k > 0.3) for (let i = 0; i < 8; i++) { const ang = (i / 8) * Math.PI * 2 + 0.3, r = 5 + (i % 2 ? 1 : 2.5) * k; sh.dot(head[0] + Math.cos(ang) * r, head[1] + Math.sin(ang) * r * 0.85, i % 2 ? "Y" : "O", 9); }
   return sk;
@@ -148,8 +199,8 @@ const drawFront = (sh, F) => {
   const V = viewPose(F, BONES, 1, { sway: 0.8, hipW: 3, footW: 3.2, shW: 7.5 }), { sk } = F, { P, C } = sk, by = Math.round(C[1]) - C[1], sx = V.sx;
   const [aN, aF] = V.arms, belt = [sx * 0.6, C[1] + 14];
   // the far arm (his left, screen right) hanging, the book in its fist
-  sh.tube([aF.sh, aF.el], [2.6, 2.5], "kkh", 1);
-  sh.tube([aF.el, aF.hd], [2.5, 2.2], "kkh", 1.1);
+  sh.tube([aF.sh, aF.el], [2.9, 2.6], "kkh", 1, { body: "habitF" });
+  sleeve(sh, aF.el, aF.hd, "kkh", 1.1);
   sh.stamp(BOOK, aF.hd[0], aF.hd[1], 1.2, { ax: 1, ay: 1 });
   // legs under the habit, sandals stepping down the screen
   for (const l of [...V.legs].sort((a, b) => a.fwd - b.fwd)) {
@@ -161,20 +212,19 @@ const drawFront = (sh, F) => {
   const [lL, lR] = V.legs[0].foot[0] < V.legs[1].foot[0] ? V.legs : [V.legs[1], V.legs[0]];
   sh.poly([[belt[0] - 6, belt[1] - 1], [belt[0] + 6.5, belt[1] - 1], [belt[0] + 7.4, belt[1] + 5], [belt[0] + 8.4, hem(lR) - 0.8],
     [lR.foot[0] + 1, hem(lR) + 0.6], [belt[0], Math.max(hem(lL), hem(lR)) - 0.6], [lL.foot[0] - 1, hem(lL) + 0.6],
-    [belt[0] - 8, hem(lL) - 0.8], [belt[0] - 7, belt[1] + 5]], "khH", 3, { lit: () => true });
+    [belt[0] - 8, hem(lL) - 0.8], [belt[0] - 7, belt[1] + 5]], HABIT, 3, { body: "habit", lit: () => true });
   sh.line([belt[0] - 2, belt[1] + 2], [lL.foot[0] + 0.5, hem(lL) - 1.4], "k", 3.05);
   sh.line([belt[0] + 2.5, belt[1] + 2], [lR.foot[0] + 0.5, hem(lR) - 1.4], "k", 3.05);
-  sh.stamp(TORSO, sx * 0.6, C[1], 4, { ax: 11, ay: 6 });
+  sh.stamp(TORSO, sx * 0.6, C[1], 4, { ax: 11, ay: 6, body: "habit", fill: HABIT });
   const t = 0.8 * Math.sin(F.ph * Math.PI * 2 - 0.8);
   rope(sh, belt[0] + 0.5, belt[1] + 0.6, Math.round(t), 4.4);
   // the near (right) arm out to screen left, the fist at the side walk's height, the mace standing up out of it
   const lift = -0.6 * Math.sin(F.ph * Math.PI * 2), hd = [sx - 12, C[1] + 6.5 + lift], el = [sx - 10.3, C[1] + 8.4];
-  sh.tube([aN.sh, el], [2.7, 2.6], "khH", 4.6);
-  sh.stamp(CAPE, sx * 0.6, C[1], 5, { ax: 11, ay: 6 });
+  sh.tube([aN.sh, el], [3, 2.7], HABIT, 4.6, { body: "habit", weld: 6 });
   sh.stamp(HEAD, V.N[0], V.N[1] + by, 6, { ax: 5, ay: 10 });
   drawMace(sh, hd, 0.06, 7);
-  sh.tube([el, hd], [2.6, 2.2], "khH", 7.5);
-  sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2.1, "sST", 7.6);
+  sleeve(sh, el, hd, HABIT, 7.5);
+  sh.stamp(FIST, hd[0], hd[1], 7.6, { ax: 2, ay: 2 });
   return V;
 };
 
@@ -194,15 +244,15 @@ const drawBack = (sh, F) => {
   const [lL, lR] = V.legs[0].foot[0] < V.legs[1].foot[0] ? V.legs : [V.legs[1], V.legs[0]];
   sh.poly([[belt[0] - 6, belt[1] - 1], [belt[0] + 6.5, belt[1] - 1], [belt[0] + 7.4, belt[1] + 5], [belt[0] + 8.4, hem(lR) - 0.8],
     [lR.foot[0] + 1, hem(lR) + 0.6], [belt[0], Math.max(hem(lL), hem(lR)) - 0.6], [lL.foot[0] - 1, hem(lL) + 0.6],
-    [belt[0] - 8, hem(lL) - 0.8], [belt[0] - 7, belt[1] + 5]], "khH", 3, { lit: () => true });
+    [belt[0] - 8, hem(lL) - 0.8], [belt[0] - 7, belt[1] + 5]], HABIT, 3, { body: "habit", lit: () => true });
   sh.line([belt[0] + 0.5, belt[1] + 1], [belt[0] + 0.5 - (V.sx - sx * 0.6) * 0.5, Math.max(hem(lL), hem(lR)) - 1.5], "k", 3.05);   // the back seam
-  sh.stamp(TORSO_B, sx * 0.6, C[1], 4, { ax: 11, ay: 5 });
+  sh.stamp(TORSO_B, sx * 0.6, C[1], 4, { ax: 11, ay: 5, body: "habit", fill: HABIT });
   // the arms hang at his sides: the far (left) one on screen left with the book, the right one round the mace
-  sh.tube([aF.sh, aF.el], [2.4, 2.3], "khH", 4.5);
-  sh.tube([aF.el, aF.hd], [2.3, 2.1], "khH", 4.5);
+  sh.tube([aF.sh, aF.el], [2.6, 2.4], HABIT, 4.5, { body: "habit", weld: 6 });
+  sleeve(sh, aF.el, aF.hd, HABIT, 4.5);
   sh.stamp(BOOK_B, aF.hd[0], aF.hd[1], 4.55, { ax: 4, ay: 0 });
-  sh.tube([aN.sh, el], [2.4, 2.3], "kkh", 4.5);
-  sh.tube([el, hd], [2.3, 2.1], "kkh", 4.5);
+  sh.tube([aN.sh, el], [2.6, 2.4], "kkh", 4.5, { body: "habit", weld: 6 });
+  sleeve(sh, el, hd, "kkh", 4.5);
   sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2, "sSS", 4.6);       // the back of the fist, closed over the haft
   sh.stamp(HEAD_B, V.N[0], V.N[1] + by, 6, { ax: 5, ay: 10 });
   return V;
@@ -235,7 +285,7 @@ const RAW = {
   },
 };
 const SIDE = {};
-for (const k in RAW) SIDE[k] = { ...RAW[k], pose: (ph) => spread(grow(RAW[k].pose(ph))) };
+for (const k in RAW) SIDE[k] = { ...RAW[k], pose: (ph) => ({ ...spread(grow(RAW[k].pose(ph)), k === "walk" ? 0.75 : 1.3), walking: k === "walk" }) };
 
 const out = {}; export const PROBLEMS = [];
 for (const [name, draw] of [["front", drawFront], ["back", drawBack]]) {
