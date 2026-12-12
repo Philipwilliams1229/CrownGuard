@@ -95,14 +95,14 @@ const COAST = [[-20, 176], [-20, 150], [-6, 150], [0, 131], [9, 119], [16, 110],
 const FJORDS = [
   { id: 1, p: [[112, -8], [113, 6], [110, 18], [105, 30], [104, 42], [110, 54], [118, 64], [117, 76], [111, 88], [112, 99], [115, 106]],
     w: [8, 8, 7.6, 7.2, 7, 6.8, 6.6, 6.4, 6.2, 5.8, 5.2] },
-  { id: 2, p: [[106, 41], [98, 44.5], [91, 50], [86, 56.5], [84, 61.5]], w: [4.8, 4.3, 3.9, 3.3, 2.5] },
+  { id: 2, p: [[106, 46], [99.5, 48.6], [94.5, 52.6], [91.6, 57.4], [88.6, 61.2], [87.4, 63.4]], w: [3.5, 3.3, 3.1, 2.9, 2.5, 2.0] },
 ];
 const ISLES = [{ x: 22, y: 44, r: 4.4 }, { x: 41, y: 21, r: 3 }, { x: 11, y: 72, r: 2.2 }, { x: 59, y: 31, r: 1.6 },
   { x: 30, y: 61, r: 1.3 }, { x: 71, y: 11, r: 2 }, { x: 8, y: 16, r: 1.4 }, { x: 48, y: 50, r: 1.0 }, { x: 33, y: 8, r: 1.1 },
   { x: 117.6, y: 70.5, r: 1.5, a: 1.66 }];                       // the last: the islet partway up the fjord, lying along it
 // hanging valleys: becks from a snow corrie to a fall off a wall (the last point lies in the water)
 const BECKS = [
-  { p: [[71, 71], [75, 68], [79, 65.5], [82.5, 63.4], [84.4, 62.4]], src: [69, 73, 3.2, 1.8] },   // into the side arm's head
+  { p: [[74, 73], [78, 70], [81.6, 67.4], [85, 65.2], [87.4, 64.2]], src: [72, 75, 3.2, 1.8] },   // into the side arm's head
   { p: [[94, 93], [98.5, 91], [102.5, 89.4], [107, 88.6]], src: [92, 94, 3, 1.7] },               // off the fjord's west wall
   { p: [[199, 15], [200, 11], [201, 7.5], [202, 3.5]], src: [198, 18, 3.2, 1.8] },                // off the north cliffs into the sea
 ];
@@ -134,7 +134,7 @@ const STOPS = [[115, 152], [205, 118]];
 const ROADP = [[93, 170], [104, 159], [115, 152], [127, 151.5], [140, 151], [152, 148], [166, 140], [180, 131], [193, 123.5],
   [205, 118], [222, 111], [246, 101]];
 const PORTP = [[152, 148], [156, 141], [157, 133], [157, 127], [156, 121], [151, 113], [143, 105], [135, 96], [130, 85],
-  [129, 74], [131, 64], [132, 54], [132, 46], [133, 38], [134, 31], [134.5, 25]];
+  [129, 74], [131, 64], [132, 54], [132, 46], [133, 38], [134, 31], [134.8, 23.6]];
 const portPts = () => catmull(PORTP, false, 6);
 const LANES = [[[213, 114.2], [213, 111], [213, 108.6]], [[107, 150.8], [106, 147], [105.2, 143.8]]];   // to the steadings' doors
 const TOWN = { x: 129, y: 32, rx: 16, ry: 15 }, MERE = { x: 104, y: 143, rx: 9.5, ry: 5 }, RUNE = { x: 213, y: 106.5, rx: 11, ry: 4.6 };
@@ -213,6 +213,11 @@ const isleIn = (s, k, x, y) => {
   const lob = 1 + 0.2 * Math.sin(2 * th + k * 1.7) + 0.07 * Math.sin(3 * th + k * 2.9) + 0.1 * Math.sin(5 * th + k * 0.8) + 0.06 * Math.sin(7 * th + k * 2.3);
   return Math.hypot(u, vv) < R * lob + ((fbm(x / 7, y / 7, 9) - 0.5) * 9 + (fbm(x / 3, y / 3, 19) - 0.5) * 3) * Math.max(0.5, Math.min(1, R / U(3)));
 };
+const lakeE = (x, y) => {                                        // Frostmere's shore: lobed (a bay north-west at the outflow, a point south-east), never an oval
+  const dx = (x - U(LAKE.x)) / U(LAKE.rx), dy = (y - U(LAKE.y)) / U(LAKE.ry), th = Math.atan2(dy, dx);
+  const lob = 1 + 0.13 * Math.sin(2 * th + 0.9) + 0.09 * Math.sin(3 * th + 2.4) + 0.06 * Math.sin(5 * th + 0.3) + 0.035 * Math.sin(7 * th + 1.7);
+  return (dx * dx + dy * dy) / (lob * lob);
+};
 const ell = (x, y, E, k = 3) => ((x / S - E.x) / (E.rx + k)) ** 2 + ((y / S - E.y) / (E.ry + k)) ** 2;
 
 // ---------- the world (sun-independent), built once ----------
@@ -272,7 +277,7 @@ function buildWorld() {
     let H = Math.max(hb, hm + hb * 0.25);
     H += (ridged(x / 40, y / 40, 12) - 0.55) * Math.min(8, H * 0.14);
     // the mere's basin
-    const le = ((x - U(LAKE.x)) / U(LAKE.rx)) ** 2 + ((y - U(LAKE.y)) / U(LAKE.ry)) ** 2;
+    const le = lakeE(x, y);
     if (le < 3.2) H = H + (LAKE.lvl + 3 + le * 2 - H) * sstep(3.2, 1.2, le);
     // the outflow and the torrent cut down
     const a = near(out, x, y), aw = U(1.2 + 0.6 * a.t), alv = LAKE.lvl * (1 - a.t) + 1;
@@ -285,7 +290,7 @@ function buildWorld() {
     { const f = fanAt(x, y, DELTA); if (f.r < 1.3) H = H + (Math.min(H, 1.5 + 3 * (1 - f.u)) - H) * sstep(1.3, 0.95, f.r); }
     for (const [E, top] of [[TOWN, 7], [MERE, 7], [RUNE, 7]]) { const e = ell(x, y, E); if (e < 1) H = H + (Math.min(H, top) - H) * sstep(1, 0.6, e); }
     h[i] = Math.max(0.5, H);
-    if (le < 1 + (fbm(x / 8, y / 8, 21) - 0.5) * 0.45 + (fbm(x / 26, y / 26, 20) - 0.5) * 0.55) { mat[i] = M.LAKE; h[i] = LAKE.lvl; aux[i] = Math.max(0, 1 - le); continue; }
+    if (le < 1 + (fbm(x / 8, y / 8, 21) - 0.5) * 0.45 + (fbm(x / 26, y / 26, 20) - 0.5) * 0.4) { mat[i] = M.LAKE; h[i] = LAKE.lvl; aux[i] = Math.max(0, 1 - le); continue; }
     if (a.d < aw + (fbm(x / 5, y / 5, 22) - 0.5) * 3 && le > 0.8) { mat[i] = M.RIVER; aux[i] = a.s; aux2[i] = a.d / aw; h[i] = Math.min(h[i], alv); continue; }
     if (t.d < tw && t.s > 6) { mat[i] = M.RIVER; aux[i] = t.s + 5000; aux2[i] = t.d / tw; h[i] = Math.min(h[i], LAKE.lvl + 34 * Math.pow(1 - t.t, 1.4)); continue; }
     { let ice = false;                                          // the small hanging glaciers the becks and the torrent spring from
@@ -322,8 +327,10 @@ function buildWorld() {
     else if (dL[i] < 4 && h[i] >= 9) mat[i] = M.ROCK;
     { const f = fanAt(x, y, DELTA); if (f.r < 1 && h[i] < 10) { mat[i] = M.FAN; aux[i] = f.u + 10; aux2[i] = f.a; } }
     for (const [E, s1, s2] of [[TOWN, 37, 41], [MERE, 29, 30], [RUNE, 41, 42]]) {
-      const ye = ell(x, y, E, 0) + (fbm(x / 26, y / 26, s1) - 0.5) * 1.3 + (fbm(x / 7, y / 7, s2) - 0.5) * 0.5;
-      if (ye < 0.62 || (ye < 1 && bay(x, y) > (ye - 0.62) / 0.38)) mat[i] = M.YARD;
+      if (ell(x, y, E, 0) > 1.3) continue;                                   // trampled ground round each building and between them
+      let ye = 9; for (const b of BUILD) { const dd = Math.hypot((x / S - b.x) / (b.w / 8 + 2.2), (y / S - b.y + b.d * 0.5) / (b.d * 0.5 + 1.8)); if (dd < ye) ye = dd; }
+      ye += (fbm(x / 9, y / 9, s1) - 0.5) * 0.7 + (fbm(x / 4, y / 4, s2) - 0.5) * 0.3;
+      if (ye < 0.75 || (ye < 1.05 && bay(x, y) > (ye - 0.75) / 0.3)) mat[i] = M.YARD;
     }
     lanes.forEach((ln, k) => { const ve = near(ln, x, y); if (ve.d < U(0.65) + (fbm(x / 3, y / 3, 45 + k) - 0.5) * 2) { mat[i] = M.ROAD; aux[i] = U(1.2); aux2[i] = ve.s; } });
     for (const rd of [road, port]) { const r = near(rd, x, y);
@@ -358,12 +365,13 @@ function buildWorld() {
     const i = y * PW + x; if (land[i]) continue;
     const ux = x / S, uy = y / S;
     if (fj[i] === 2) {                                              // the side arm: fast ice in three plates, two leads
-      const c1 = 46.5 + (ux - 98) * 0.55 + (fbm(x / 14, 3, 64) - 0.5) * 3, c2 = 53 + (ux - 91) * 1.1 + (fbm(x / 14, 5, 65) - 0.5) * 3;
+      const c1 = 51.5 + (ux - 97) * 0.7 + (fbm(x / 14, 3, 64) - 0.5) * 2, c2 = 57.5 + (ux - 92) * 1.2 + (fbm(x / 14, 5, 65) - 0.5) * 2;
       const lead = Math.min(Math.abs(uy - c1), Math.abs(uy - c2)) * S, id = uy < c1 ? 1 : uy < c2 ? 2 : 3;
-      if (lead > 2.2 && dW[i] > 3 && ux < 103) { mat[i] = M.FLOE; floe[i] = 9000 + id; aux[i] = 3; } else if (ux < 103) mat[i] = M.FAST;
+      const lim = 100.5 + (fbm(3, y / 10, 67) - 0.5) * 3;
+      if (lead > 2.2 && dW[i] > 3 && ux < lim) { mat[i] = M.FLOE; floe[i] = 9000 + id; aux[i] = 3; } else if (ux < lim) mat[i] = M.FAST;
       continue;
     }
-    let dens = sstep(70, 4, uy + ux * 0.25) * (0.35 + 0.85 * fbm(x / 70, y / 50, 44));
+    let dens = sstep(62, 4, uy + ux * 0.25) * (0.35 + 0.85 * fbm(x / 70, y / 50, 44));
     if (fj[i] === 1) dens *= 0.22;                                 // the Hrafn Fjord: the ships' lane, nearly open
     if (uy < 20 && ux > 150) dens = Math.max(dens, 0.5 * fbm(x / 30, y / 30, 66));   // brash along the north cliffs
     if (dens < 0.1) continue;
@@ -720,7 +728,7 @@ function bake(sunId) {
         c = k < 0.07 ? MILK[5] : k < 0.3 ? MILK[4] : k < 0.62 ? MILK[3] : MILK[2];
         if (k < 0.12 && y > 2 && land[i - 2 * PW] && mat[i - 2 * PW] !== M.LAKE) c = hx("#244e5a");   // the waterline under the north bank
         // Frostmere: shore ice on the shaded north side, plates split by a few cracks, a dark wet edge to the open water
-        const ux = x / S, uy = y / S, ib = (0.34 + (fbm(x / 10, y / 10, 81) - 0.5) * 0.32) * sstep(LAKE.y + 3, LAKE.y - 3, uy);
+        const ux = x / S, uy = y / S, ib = (0.46 + (fbm(x / 10, y / 10, 81) - 0.5) * 0.4) * sstep(LAKE.y + 3, LAKE.y - 3, uy);
         if (k < ib && Math.hypot(ux - 125, uy - 129.5) > 3.2 && Math.hypot(ux - 142.5, uy - 132.5) > 2.6) {
           c = k > ib - 0.06 ? FLOE[1] : k < 0.05 ? FLOE[4] : FLOE[3];
           if (k < ib - 0.06 && Math.abs(fbm(x / 16, y / 6, 82) - 0.5) < 0.022) c = FLOE[2]; }
@@ -922,8 +930,8 @@ function bake(sunId) {
     for (let x = 1; x < ss.w - 1; x++) if (hash(x, 3, 70) < 0.7) setp(gx - (ss.w >> 1) + x, y0 + 1, mix(SEA[2], hx("#0a1424"), 0.4));   // its dark reflection
     stamp(ss, gx - (ss.w >> 1), y0 - ss.h + 2); for (let y = 0; y < ss.h; y++) for (let x = 0; x < ss.w; x++) if (ss.c[y * ss.w + x]) { const X = gx - (ss.w >> 1) + x, Y = y0 - ss.h + 2 + y; if (X >= 0 && Y >= 0 && X < PW && Y < PH) own[Y * PW + X] = -1; } };
   jetty([114.6, 34.2], [108.2, 34.6]); jetty([113.6, 42.6], [107.4, 43.2]);
-  moor(108.6, 32.6, longship(false)); moor(107.8, 41.0, longship(false)); moor(106.2, 36.6, longship(false)); moor(110.6, 25.4, longship(false));
-  moor(119.4, 141.2, skiff()); moor(121.6, 143.0, skiff());          // skiffs on Frostmere by the steading
+  moor(108.6, 32.6, longship(false)); moor(107.8, 41.0, longship(false)); moor(110.6, 25.4, longship(false));
+  moor(123.6, 139.8, skiff()); moor(126.6, 142.2, skiff());          // skiffs on Frostmere by the steading
   // the bridge: the port road carried over the torrent, its deck the road continued (same line, same width)
   { const P = W.port, n = Math.ceil(P.L); let a0 = -1, a1 = -1;
     const pt = (s) => { let k = 1; while (k < P.len.length - 1 && P.len[k] < s) k++; const t = (s - P.len[k - 1]) / (P.len[k] - P.len[k - 1] || 1);
@@ -1021,7 +1029,7 @@ function animate(base, frame, sunId) {
     setp(X + 1, Y + 5, hx("#5a6690"), 0.4);
   }
   // seals on the side arm's ice edge and the skerries, lifting their heads now and then
-  for (const [ux, uy, k] of [[100, 46.6, 0], [94, 50.4, 1], [22, 41, 2], [41, 19.6, 3], [71, 10, 4]]) {
+  for (const [ux, uy, k] of [[98.6, 50.4, 0], [93.4, 54.6, 1], [22, 41, 2], [41, 19.6, 3], [71, 10, 4]]) {
     const X = Math.round(U(ux)), Y = sY(ux, uy), up = (frame + k * 3) % 8 < 2;
     setp(X, Y, hx("#3a3644")); setp(X + 1, Y, hx("#4c4858")); setp(X + 2, Y, hx("#3a3644")); setp(X - 1 + (up ? 0 : 1), Y - (up ? 1 : 0), hx("#5a5668")); setp(X + 1, Y - 1, hx("#6a6678"), 0.5);
   }

@@ -269,7 +269,8 @@ function buildGeo() {
       const r = RIVERS[rId[i]], prog = clamp(rS[i] / rLen[rId[i]]);
       let hw = r.w * U / 2 * (r.src + (1 - r.src) * Math.sqrt(prog)) + (vn(rS[i] / 14, r.id, 31) - 0.5) * (r.id ? 0.8 : 1.6);
       for (const [id, p0, add] of CONFL) if (id === r.id && prog > p0) hw += add * sstep(p0, p0 + 0.06, prog);
-      if (r.id === 1 && yu > FALL[1] && yu < FALL[1] + 2.2) hw += 1.6 * Math.sin((yu - FALL[1]) / 2.2 * Math.PI); // the plunge pool under the fall
+      if (r.id === 1 && yu > FALL[1] && yu < FALL[1] + 2.6) hw += 2.4 * Math.sin((yu - FALL[1]) / 2.6 * Math.PI);
+      if (r.id === 1 && yu > FALL[0] && yu < FALL[1]) hw += 0.9; // the plunge pool under the fall
       if (rD[i] < hw) k = 3;
     }
     kind[i] = k;
@@ -830,7 +831,7 @@ function bake(sunName) {
         const src = Math.hypot((xu - SNOWSRC[0]) / SNOWSRC[2], (yu - SNOWSRC[1]) / SNOWSRC[3]) + (vn(x / 4, y / 3, 45) - 0.5) * 0.35 < 1;
         const tone = sv > 0.05 ? 2 : sv < -0.07 ? 0 : 1;                       // lit / mid / shaded, hard edges
         const snow = src || hh > 64 + nz * 60 || (gul && hh > 44 + nz * 50 && tone < 2);
-        if (snow) { c = SNOW[[1, 3, 4][tone]]; lk = 0.85; }
+        if (snow) { c = SNOW[src ? [2, 3, 4][tone] + (vn(x / 3, y / 2, 51) > 0.7 ? 0 : 0) : [1, 3, 4][tone]]; if (src && yu > SNOWSRC[1] + 1.2 && G.dL[i] < 3) c = hx("#a8d8d4"); lk = 0.85; }
         else if (hh > 30 + nz * 40 || slope > 1.6) { c = ROCK[[1, 3, 5][tone]]; lk = 0.6; }
         else {
           c = FELL[[1, 2, 4][tone]];
@@ -903,7 +904,8 @@ function bake(sunName) {
         const lane = Math.floor((G.rLat[i] + 40) / 3), id = G.rId[i];
         if ((G.rLat[i] + 40) % 3 < 1 && h2(lane, id, 9) > 0.55 && frac(G.rS[i] / 17 + h2(lane, id, 10)) < 0.2) c = RIV3[0];
       }
-      if (k === 3 && G.rId[i] === 1 && yu > FALL[0] && yu < FALL[1] + 0.6) c = h2(x, y >> 1, 87) > 0.3 ? hx("#eaf6f2") : hx("#b8e2da"); // the fall
+      if (k === 3 && G.rId[i] === 1 && yu > FALL[0] && yu < FALL[1] + 0.6) c = h2(x, y >> 1, 87) > 0.25 ? hx("#f4fbf8") : hx("#c4e8e0"); // the fall
+      if (k === 3 && G.rId[i] === 1 && yu >= FALL[1] + 0.6 && yu < FALL[1] + 1.4 && h2(x, y, 89) > 0.4) c = hx("#e0f2ee");              // foam in the plunge pool
       if (k === 4 && ((y > 0 && G.kind[i - W] === 0) || (x > 0 && G.kind[i - 1] === 0))) c = hx("#1e3a44");
       lk = 0.55;
       if (golden && d > 2 && h2(x >> 1, y, 88) > 0.993) c = hx("#f6dc9c");
