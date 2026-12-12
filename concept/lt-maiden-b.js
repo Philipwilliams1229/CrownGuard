@@ -22,10 +22,10 @@ import { QUAD, beastFrames, tailPts, walkGait, legChain } from "../src/render/pi
 // the bear
 const FUR = mat("#e6e8e4"), CREAMF = mat("#e8dcbc"), CLAW = mat("#3a3238"), PAD = mat("#2e2a30");
 const BEYE = flat("#1e1820"), BNOSE = flat("#1e1820"), BMOUTH = flat("#3a1820"), TONGUE = flat("#c0505c"), FANG = mat("#f4ecd8");
-const RUNE = flat("#3e78b4"), RUNEHOT = flat("#d8f2ff", { emis: true, line: "#3a86c8" });
+const RUNE = flat("#3e78b4"), RUNEHOT = flat("#48c0ff", { emis: true, line: "#1e6aa8" }), RUNEHALO = flat("#a8e2ff", { emis: true, line: "#a8e2ff" });
 const BONE = mat("#ece0c4"), THONG = mat("#5a3a28");
 // the rider
-const SKIN = mat("#e6b690"), HAIR = mat("#c8703a"), PELT = mat("#5a4436", { contrast: 1.15 }), PELTD = mat("#3e2c22");
+const SKIN = mat("#e6b690"), HAIR = mat("#c8703a"), PELT = mat("#4e3a2c", { contrast: 1.2 }), PELTD = mat("#3e2c22");
 const TEAL = mat("#2f5a5e", { contrast: 1.15 }), WOOL = mat("#4a5a60"), LEATHER = mat("#4a3426"), FURB = mat("#8a7a62"), BRASS = mat("#c8a040");
 const STEEL = mat("#d0dae2", { contrast: 1.3 }), IRON = mat("#7e8692", { contrast: 1.3 }), IRON_D = mat("#4e5560"), WOOD = mat("#7a5632"), CREAM = mat("#e8e2d0");
 const EYE = flat("#2a1c2c"), WAR = flat("#3e78b4");
@@ -63,12 +63,12 @@ const BGLOW = BHEAD.map((r) => r.replace(/R/g, "G")), BLEG_BASE = {
 // nose), a brow (b) over the eyes (E), the woad stripe across both cheeks (R), the mouth (M).
 // The far eye sits a pixel higher than the near one and the stripe is longer on the near cheek.
 const HEAD = [
-  "....kK...........",
-  "...kKKKKKK.......",
-  "..kKKKKKKKKKK....",
-  ".kKKKKKKoKKKKKKX.",
-  "kKKKKKKKKKKKKKKXX",
-  "kKKKKTKKKTKKTKT..",
+  "...kKk...........",
+  "..kKKKKKKK.......",
+  ".kKKKKKKKKKKK....",
+  "kKKKKKKKoKKKKKK..",
+  "kKKKKKKKKKKKKKKKX",
+  "kKKKKKKKKKKKTKTX.",
   "kKKHsSbbSSSbS....",
   "kKHHsSSESSSSEN...",
   "kKHHsRRRSSSRSN...",
@@ -105,7 +105,7 @@ const leg = (px, l, z, bias) => {
   const { j, k, a } = l, near = !l.far, o = { bias, cast: 1, weld: near ? 3 : 0, weldRoot: near ? 5 : 0 };
   if (l.fore) {
     px.limb(legChain(l), [4.9, 3.6, 2.9], FUR, z, o);
-    if (near) px.ellipse(j[0] - 0.6, j[1] - 0.8, 5.6, 6.8, FUR, z + 0.01, { ...o, rot: 0.3, weld: 3, weldRoot: 0 });
+    if (near) px.ellipse(j[0] - 0.6, j[1] + 0.6, 5.4, 5.6, FUR, z + 0.01, { ...o, rot: 0.3, weld: 3, weldRoot: 0 });
   } else {
     const mx = (j[0] + k[0]) / 2, my = (j[1] + k[1]) / 2, dx = k[0] - j[0], dy = k[1] - j[1], d = Math.hypot(dx, dy) || 1;
     px.limb(legChain(l), [6.8, 3.5, 2.9], FUR, z, o);
@@ -268,12 +268,17 @@ export const draw = (px, F, o = {}) => {
   px.body(1);
   leg(px, b.NH, 7, 0);
   leg(px, b.NF, 7.2, 0);
+  // the runes: blazing in the song, each stroke haloed in pale blue a pixel round
+  const rl = (ax, ay, bx, by, m, z, o) => {
+    if (glow > 0.5) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) px.line(ax + dx, ay + dy, bx + dx, by + dy, RUNEHALO, z - 0.01, { noLine: true });
+    px.line(ax, ay, bx, by, m, z, o);
+  };
   const sj = b.NF.j, hj = b.NH.j;
-  for (let i = 0; i < 3; i++) px.line(sj[0] - 3 + i * 2.4, sj[1] - 7 + i * 0.4, sj[0] - 4 + i * 2.4, sj[1] - 2 + i * 0.4, RM, 7.3, { noLine: true });
-  px.line(hj[0] - 3, hj[1] - 6, hj[0], hj[1] - 3, RM, 7.3, { noLine: true });
-  px.line(hj[0], hj[1] - 3, hj[0] + 3, hj[1] - 6, RM, 7.3, { noLine: true });
-  px.line(hj[0] - 2, hj[1] - 2, hj[0], hj[1] + 0.4, RM, 7.3, { noLine: true });
-  px.line(hj[0], hj[1] + 0.4, hj[0] + 2, hj[1] - 2, RM, 7.3, { noLine: true });
+  for (let i = 0; i < 3; i++) rl(sj[0] - 3 + i * 2.4, sj[1] - 7 + i * 0.4, sj[0] - 4 + i * 2.4, sj[1] - 2 + i * 0.4, RM, 7.3, { noLine: true });
+  rl(hj[0] - 3, hj[1] - 6, hj[0], hj[1] - 3, RM, 7.3, { noLine: true });
+  rl(hj[0], hj[1] - 3, hj[0] + 3, hj[1] - 6, RM, 7.3, { noLine: true });
+  rl(hj[0] - 2, hj[1] - 2, hj[0], hj[1] + 0.4, RM, 7.3, { noLine: true });
+  rl(hj[0], hj[1] + 0.4, hj[0] + 2, hj[1] - 2, RM, 7.3, { noLine: true });
 
   px.body(0);
 
@@ -348,11 +353,11 @@ export const CLIPS = {
       // the gather: the bear sinks back onto its haunches, she draws the spear back
       { t: 0.16, e: "out", p: { ...STAND, ...SEAT, rx: -2, drop: 2.4, pitch: 0.02, arch: 0.12, neck: 0, jaw: 0, rLean: -0.08, rTwist: -0.5, rArm: [1.1, 0.6], rShield: [3.4, 1.6] } },
       // the rear: the forequarters up, a forepaw raised high, the jaws wide; she leans in over its neck, the spear cocked high
-      { t: 0.36, e: "io", p: { ...STAND, ...SEAT, rx: -1, drop: 1.8, pitch: -0.42, arch: -0.06, neck: 0.5, hx: 1, hy: -1, jaw: 1, tail: -0.9,
-        fNF: [12, 15], fFF: [8, 11], fNH: [2, 0], fFH: [4, 0], rLean: 0.32, rTwist: -0.7, rArm: [0.95, 0.5], rShield: [3.6, 1.2] } },
+      { t: 0.38, e: "io", p: { ...STAND, ...SEAT, rx: -3, drop: 2.4, pitch: -0.7, arch: -0.08, neck: 0.75, hx: 1, hy: -1, jaw: 1, tail: -1.1,
+        fNF: [13, 22], fFF: [8, 17], fNH: [2, 0], fFH: [4, 0], rLean: 0.42, rTwist: -0.7, rArm: [0.95, 0.5], rShield: [3.6, 1.2] } },
       // the swipe and the thrust together: the paw raked down and forward, the spear driven down past its head
-      { t: 0.5, e: "in3", p: { ...STAND, ...SEAT, rx: 3, drop: 1, pitch: -0.12, arch: -0.1, neck: 0.2, hx: 3, hy: 1, jaw: 1, swipe: 1, tail: -0.6,
-        fNF: [17, 3], fFF: [9, 5], fNH: [2, 0], fFH: [4, 0], rLean: 0.62, rTwist: 0.6, rHx: 1.4, rHy: 0.8, rArm: [1.22, 1.0], wrist: 0.2, rThrust: 1, rShield: [1.6, 3.6] } },
+      { t: 0.5, e: "in3", p: { ...STAND, ...SEAT, rx: 3, drop: 1, pitch: -0.2, arch: -0.1, neck: 0.25, hx: 3, hy: 1, jaw: 1, swipe: 1, tail: -0.6,
+        fNF: [18, 6], fFF: [9, 5], fNH: [2, 0], fFH: [4, 0], rLean: 0.62, rTwist: 0.6, rHx: 1.4, rHy: 0.8, rArm: [1.22, 1.0], wrist: 0.2, rThrust: 1, rShield: [1.6, 3.6] } },
       { t: 0.6, e: "out", p: { ...STAND, ...SEAT, rx: 4, drop: 1.6, pitch: 0.06, arch: 0, neck: 0.06, hx: 3, hy: 2, jaw: 0.6, swipe: 0,
         fNF: [15, 0], fFF: [8, 0], fNH: [2, 0], fFH: [4, 0], rLean: 0.66, rTwist: 0.7, rHx: 1.6, rHy: 1, rArm: [1.18, 1.0], wrist: 0.25, rThrust: 1, rShield: [1.6, 3.6] } },
       // and back: the spear pulled free and lifted, the bear settling its forefeet

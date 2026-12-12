@@ -60,20 +60,21 @@ const legend = (eye) => ({
 const LEG = legend(EYE), LEG_DIM = legend(EYE_DIM), LEG_HOT = legend(EYE_HOT);
 // the crow, perched, facing +x: K feather (k its sheen), t the tail, e its eye, Y the beak, f its feet
 const BIRD = [
-  "....KK..",
-  "...KKeYY",
-  ".KKKKKK.",
-  "KKkkKKK.",
-  "tKKkkK..",
-  "t..KK...",
-  "...f.f..",
+  ".....KK...",
+  "....KKeYY.",
+  "....KKKK..",
+  "..KKKKKK..",
+  ".KKkkkKK..",
+  "tKKKkkK...",
+  "tt.KKK....",
+  "....f.f...",
 ];
 const BIRD_FLY = [
-  "....KK..",
-  "...KKeYY",
-  ".KKKKKK.",
-  "tKKKKK..",
-  "t.......",
+  ".....KK...",
+  "....KKeYY.",
+  "..KKKKKK..",
+  "ttKKKKK...",
+  "t.........",
 ];
 const BIRD_LEG = { K: { m: CROW }, k: { m: CROW, bias: 2 }, t: { m: CROW, bias: -1 }, e: { m: EYE }, Y: { m: BEAK }, f: { m: BEAK, bias: -1 } };
 
@@ -262,16 +263,22 @@ export const draw = (px, { sk, lag1, lag2, ph }) => {
   // spell breaks it lifts off and beats above him, then settles again
   {
     const up = p.crow || 0, fl = Math.round(ph * 32) % 2;
-    const bx = Math.round(C[0] - 9.6 - up * 0.45 + (up > 0.5 ? w1 * 0.8 : 0)), by = Math.round(C[1] - 3 - up + (up < 0.5 ? cl(vy * 0.8, -1, 1) : fl ? -0.6 : 0.6));
+    const bx = Math.round(C[0] - 10 - up * 0.5 + (up > 0.5 ? w1 * 0.8 : 0)), by = Math.round(C[1] - 3 - up * 1.5 + (up < 0.5 ? cl(vy * 0.8, -1, 1) : fl ? -0.6 : 0.6));
     px.part();
     if (up > 0.5) {
-      px.stamp(BIRD_FLY, bx, by, BIRD_LEG, 9.3, { ax: 4, ay: 5, ball: [3.5, 2.5, 4.5, 3.5] });
-      // the wings: up and spread, or beaten down
-      if (fl) { px.poly([[bx - 3, by - 3.4], [bx + 1.6, by - 3.4], [bx + 1, by - 7], [bx - 2.2, by - 10.4], [bx - 5, by - 8.6]], CROW, 9.32, { bias: 1, round: 0.7 }); px.line(bx - 4.2, by - 8.4, bx - 1.4, by - 4.4, CROW, 9.33, { fix: 4 }); }
-      else { px.poly([[bx - 3.4, by - 3], [bx + 1.8, by - 3], [bx + 2.4, by + 0.6], [bx - 0.6, by + 3.8], [bx - 4.4, by + 2]], CROW, 9.32, { bias: 1, round: 0.7 }); px.line(bx - 3.6, by + 1.6, bx + 0.6, by - 2.2, CROW, 9.33, { fix: 4 }); }
+      // the wings: thrown up and spread (the far one a tone down behind), or beaten down past the body
+      if (fl) {
+        px.poly([[bx - 1, by - 3], [bx + 2.6, by - 3.4], [bx + 4.6, by - 8], [bx + 5.4, by - 11.6], [bx + 1.6, by - 8.4]], CROW, 9.26, { bias: -1, round: 0.7 });
+        px.poly([[bx - 3.4, by - 3], [bx + 1.4, by - 3.4], [bx - 0.6, by - 8.6], [bx - 3.6, by - 13], [bx - 6.4, by - 11.4], [bx - 5, by - 7]], CROW, 9.32, { bias: 2, round: 0.7 });
+        px.line(bx - 5.2, by - 10.6, bx - 1.6, by - 4.6, CROW, 9.33, { fix: 0 }); px.line(bx - 3.8, by - 11.6, bx - 0.4, by - 5.4, CROW, 9.33, { fix: 0 });
+      } else {
+        px.poly([[bx - 3.6, by - 3.4], [bx + 1.6, by - 3.4], [bx + 2.6, by + 0.4], [bx + 0.6, by + 4.6], [bx - 3.4, by + 6], [bx - 5.6, by + 3]], CROW, 9.32, { bias: 2, round: 0.7 });
+        px.line(bx - 4.4, by + 3, bx + 0.2, by - 2.2, CROW, 9.33, { fix: 0 }); px.line(bx - 2.6, by + 4.6, bx + 1.4, by - 1, CROW, 9.33, { fix: 0 });
+      }
+      px.stamp(BIRD_FLY, bx, by, BIRD_LEG, fl ? 9.34 : 9.3, { ax: 5, ay: 5, ball: [4.5, 2.5, 5.5, 3.5] });
     } else {
-      px.stamp(BIRD, bx, by, BIRD_LEG, 9.3, { ax: 4, ay: 7, ball: [3.5, 3, 4.5, 4] });
-      if (p.caw > 0.5) { px.dot(bx + 3, by - 4.6, BEAK, 9.31, { bias: -1 }); px.poly([[bx - 3.6, by - 4.4], [bx - 0.4, by - 4.4], [bx - 3, by - 8], [bx - 5.6, by - 6.4]], CROW, 9.28, { bias: 1, round: 0.7 }); }   // wings half-lifted, beak open
+      px.stamp(BIRD, bx, by, BIRD_LEG, 9.3, { ax: 5, ay: 8, ball: [4.5, 3.5, 5.5, 4.5] });
+      if (p.caw > 0.5) { px.dot(bx + 3, by - 5.6, BEAK, 9.31, { bias: -1 }); px.poly([[bx - 3.6, by - 4.4], [bx - 0.4, by - 4.4], [bx - 3, by - 9], [bx - 5.6, by - 7.4]], CROW, 9.28, { bias: 2, round: 0.7 }); }   // wings half-lifted, beak open
     }
   }
 
@@ -294,8 +301,8 @@ export const draw = (px, { sk, lag1, lag2, ph }) => {
 
   px.tag(null);
   const k = cl(g, 0, 1.4), bm = p.beam || 0;
-  const staffLight = k > 0.05 ? { x: orb[0], y: orb[1], r: 24 + 40 * cl(k, 0, 1), col: "#a8f4d0", k } : null;
-  const handLight = bm > 0.1 ? { x: hb[0] + u[0] * 3, y: hb[1] + u[1] * 3, r: 20 + 22 * bm, col: "#a8f4d0", k: 0.5 + 0.7 * bm } : null;
+  const staffLight = k > 0.05 ? { x: orb[0], y: orb[1], r: 18 + 26 * cl(k, 0, 1), col: "#a8f4d0", k: k * 0.5 } : null;
+  const handLight = bm > 0.1 ? { x: hb[0] + u[0] * 3, y: hb[1] + u[1] * 3, r: 13 + 11 * bm, col: "#a8f4d0", k: 0.25 + 0.3 * bm } : null;
   return {
     light: bm > k ? handLight : staffLight, lights: [staffLight, handLight].filter(Boolean),
     orb, tip, foot, d, nn, hemB, hemF, feet: [P[0], 0], hand: [hb[0] + u[0] * 3, hb[1] + u[1] * 3], beam: bm, ring: p.ring || 0, burst: p.flare || 0,
@@ -391,7 +398,7 @@ export const fx = (px, { ph }, info, clip) => {
         if (h < 1) continue;
         px.dot(x - 1, y + 1, F_DEEP, 20.3, NL); px.dot(x + 1, y + 1, F_DEEP, 20.3, NL); px.dot(x, y + 1, F_DEEP, 20.3, NL);   // the broken earth, lit from below
         for (let j = 0; j < h; j++) px.dot(x, y - j, F_BONE, 20.4);
-        if (h >= 4) { const gr = Math.round(ph * 24 + fx0 * 9) % 2; px.dot(x - 1, y - h, F_BONE, 20.4); px.dot(x + 1, y - h, F_BONE, 20.4); px.dot(x - 1 - gr, y - h - 1, F_BONE, 20.4); px.dot(x + 1 + gr, y - h - 1, F_BONE, 20.4); px.dot(x, y - h - 1, F_BONE, 20.4); }
+        if (h >= 4) { const gr = Math.round(ph * 24 + fx0 * 9) % 2; for (const dx of [-1, 0, 1]) px.dot(x + dx, y - h, F_BONE, 20.4); for (const dx of [-2, 0, 2]) px.dot(x + dx, y - h - 1, F_BONE, 20.4); px.dot(x + (gr ? -2 : 2), y - h - 2, F_BONE, 20.4); px.dot(x, y - h - 2, F_BONE, 20.4); }
       }
     }
     // grave-light rising inside the ring
@@ -477,12 +484,12 @@ export const CLIPS = {
       // gather: the free hand rises clawed before him, the fire wakes
       { t: 0.3, e: "io", p: { ...READY, drop: 0.4, lean: 0.09, aF: [0.9, 0.74, 0], aN: [1.5, 0.78, 0], staff: -0.03, lift: 2, glow: 0.55, claw: 1, ring: 0.2, eye: 1 } },
       // staff and hand thrown high, head back; the crow goes up
-      { t: 0.45, e: "out", p: { ...READY, rx: -1, rise: 1.6, lean: -0.07, hx: 0.9, hy: -0.9, aF: [2.05, 0.9, 0], aN: [2.25, 0.9, 0], staff: -0.08, lift: 16, glow: 0.95, claw: 0.9, open: 1, eye: 1, sway: 0.6, ring: 0.7, crow: 5, gust: 0.3 } },
+      { t: 0.45, e: "out", p: { ...READY, rx: -1, rise: 1.6, lean: -0.07, hx: 0.9, hy: -0.9, aF: [2.05, 0.9, 0], aN: [-2.2, 0.92, 0], staff: -0.08, lift: 16, glow: 0.95, claw: 0.9, open: 1, eye: 1, sway: 0.6, ring: 0.7, crow: 5, gust: 0.3 } },
       // held there, still climbing
-      { t: 0.6, e: "io", p: { ...READY, rx: -1.2, rise: 2.2, lean: -0.1, hx: 0.7, hy: -1.3, aF: [2.12, 0.93, 0], aN: [2.38, 0.94, 0], staff: -0.1, lift: 18, glow: 1.05, claw: 1, open: 1, eye: 1, sway: -0.6, ring: 0.95, crow: 9 } },
+      { t: 0.6, e: "io", p: { ...READY, rx: -1.2, rise: 2.2, lean: -0.1, hx: 0.7, hy: -1.3, aF: [2.12, 0.93, 0], aN: [-2.34, 0.95, 0], staff: -0.1, lift: 18, glow: 1.05, claw: 1, open: 1, eye: 1, sway: -0.6, ring: 0.95, crow: 9 } },
       // it breaks: a last heave upward
-      { t: 0.66, e: "in3", p: { ...READY, rx: 0.4, rise: 2.8, lean: 0.03, hx: 1.3, hy: -0.5, aF: [2.22, 0.98, 0], aN: [2.5, 1, 0], staff: 0, lift: 20.5, glow: 1.4, claw: 0.4, open: 1, eye: 1, flare: 1, gust: 1, ring: 1, crow: 11 } },
-      { t: 0.76, e: "out", p: { ...READY, rx: 0.8, rise: 1.6, drop: 0.4, lean: 0.1, hx: 1.8, hy: 0.3, aF: [2.08, 0.94, 0], aN: [2.2, 0.96, 0], staff: 0.04, lift: 18, glow: 1, claw: 0.3, open: 1, eye: 1, flare: 1, gust: 0.7, ring: 0.95, crow: 10 } },
+      { t: 0.66, e: "in3", p: { ...READY, rx: 0.4, rise: 2.8, lean: 0.03, hx: 1.3, hy: -0.5, aF: [2.22, 0.98, 0], aN: [-2.5, 1, 0], staff: 0, lift: 20.5, glow: 1.4, claw: 0.4, open: 1, eye: 1, flare: 1, gust: 1, ring: 1, crow: 11 } },
+      { t: 0.76, e: "out", p: { ...READY, rx: 0.8, rise: 1.6, drop: 0.4, lean: 0.1, hx: 1.8, hy: 0.3, aF: [2.08, 0.94, 0], aN: [-2.3, 0.96, 0], staff: 0.04, lift: 18, glow: 1, claw: 0.3, open: 1, eye: 1, flare: 1, gust: 0.7, ring: 0.95, crow: 10 } },
       // he lets it down; the ring gutters, the crow comes back to his shoulder
       { t: 0.9, e: "io", p: { ...READY, rx: 0.3, drop: 1, lean: 0.17, hx: 2.4, hy: 1.4, aF: [1.0, 0.74, 0], aN: [0.5, 0.86, 0], staff: 0.06, lift: 0, glow: 0.35, claw: 0.1, gust: -0.25, ring: 0.35, crow: 2.5 } },
       { t: 1, e: "io", p: READY },

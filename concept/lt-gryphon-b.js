@@ -345,19 +345,21 @@ const rider = (px, F, B, info) => {
   const at = (f, s = 0) => [hd[0] + d[0] * f + nn[0] * s, hd[1] + d[1] * f + nn[1] * s];
   const BL = 16;
   px.part();
-  px.poly([at(2.2, -1.4), at(BL - 2, -1.2), at(BL + 0.8, 0), at(BL - 2, 1.2), at(2.2, 1.4)], STEEL, 11, { fix: 2, cast: 1 });
+  px.poly([at(2.2, -1.4), at(BL - 2, -1.2), at(BL + 0.8, 0), at(BL - 2, 1.2), at(2.2, 1.4)], IRON, 11, { fix: 2, cast: 1 });
   px.line(...at(2.6, -0.6), ...at(BL - 1, -0.4), STEELB, 11.02, { fix: 4, noLine: true });
   px.part();
   px.capsule(...at(1.6, -2.6), 0.75, ...at(1.6, 2.6), 0.75, BRASS, 11.1, { fix: 3 });
   px.capsule(...at(-1.6), 0.7, ...at(1), 0.7, LEATHER, 11.05);
   px.ellipse(...at(-2.4), 1.1, 1.1, BRASS, 11.1, { fix: 3 });
   px.part();
-  px.ellipse(sN[0] - 0.2, sN[1] + 0.2, 2.4, 2.2, IRON, 10.4, { cast: 0, bias: 1 });
+  // B: armZ lifts the near arm over the raised near wing (10.75) while the sword is cocked back over his shoulder
+  const az = p.armZ ?? 0;
+  px.ellipse(sN[0] - 0.2, sN[1] + 0.2, 2.4, 2.2, IRON, 10.4 + az, { cast: 0, bias: 1 });
   px.tag("nearArm");
-  px.limb([[sN[0], sN[1] + 0.6], na.mid, hd], [2.4, 2.1, 1.7], IRON, 10.5, { cast: 1 });
-  px.ellipse(na.mid[0], na.mid[1], 2, 1.9, IRON, 10.55, { cast: 1 });
+  px.limb([[sN[0], sN[1] + 0.6], na.mid, hd], [2.4, 2.1, 1.7], IRON, 10.5 + az, { cast: 1 });
+  px.ellipse(na.mid[0], na.mid[1], 2, 1.9, IRON, 10.55 + az, { cast: 1 });
   px.part();
-  px.ellipse(hd[0], hd[1], 1.9, 1.9, LEATHER, 10.7);
+  px.ellipse(hd[0], hd[1], 1.9, 1.9, LEATHER, 10.7 + az);
   px.tag(null);
   info.lance = { hd, d, nn, len: BL };
 };
@@ -577,12 +579,12 @@ export const fx = (px, F, info, clip) => {
   }
   // the strike at the bottom: a burst of light at the forefeet
   if (F.ph >= 0.48 && F.ph < 0.62) {
-    const k = (F.ph - 0.48) / 0.14, ft = R(22, 12), r = 3 + k * 6;
+    const k = (F.ph - 0.48) / 0.14, ft = R(23, 10), r = 5 + k * 9;
     for (let i = 0; i < 8; i++) {
       const an = (i / 8) * Math.PI * 2 + 0.2, r0 = r * 0.45, r1 = r * (i % 2 ? 0.8 : 1.15);
       px.line(ft[0] + Math.cos(an) * r0, ft[1] + Math.sin(an) * r0 * 0.7, ft[0] + Math.cos(an) * r1, ft[1] + Math.sin(an) * r1 * 0.7, k < 0.5 ? SMEAR : SMEAR2, 20.2, { noLine: true });
     }
-    if (k < 0.5) px.ellipse(ft[0], ft[1], 2.2, 1.6, SMEAR, 20.3, { noLine: true });
+    if (k < 0.6) { px.ellipse(ft[0], ft[1], 3.4 - k * 2, 2.4 - k * 1.4, SMEAR2, 20.25, { noLine: true }); px.ellipse(ft[0], ft[1], 2 - k * 1.5, 1.4 - k, SMEAR, 20.3, { noLine: true }); }
   }
 };
 
@@ -591,7 +593,7 @@ export const fx = (px, F, info, clip) => {
 // leg the hind legs trailing (0 tucked .. 1 streaming); talon the forelegs (0 tucked .. 1 thrown
 // forward and up), rake the talons dragged down; tail the tail's lift; hx hy the head thrust fwd /
 // down; lean the knight about his seat; hand the near fist and lance its angle (rad, up is negative)
-const FLY = { give: 0, wp: 0, bob: 0, bx: 0, leg: 0.5, talon: 0.3, rake: 0, tail: 0, hx: 0, hy: 0, cry: 0, lean: 0.1, hand: [5, -14.5], lance: -0.72, sword: -0.8, pitch: 0, fold: 0, knee: 0, rTwist: 0.2, flut: 0, rHx: 0, rHy: 0, seatY: 0 };
+const FLY = { give: 0, wp: 0, bob: 0, bx: 0, leg: 0.5, talon: 0.3, rake: 0, tail: 0, hx: 0, hy: 0, cry: 0, lean: 0.1, hand: [5, -14.5], lance: -0.72, sword: -0.8, pitch: 0, fold: 0, knee: 0, rTwist: 0.2, flut: 0, armZ: 0, rHx: 0, rHy: 0, seatY: 0 };
 const beat = (ph) => {
   const w = Math.cos(ph * TAU);                      // +1 wings high, -1 low
   // R4: the wing's place eases in at the top (ph 0) and the bottom (ph 0.5), fastest through the middle, the
@@ -609,8 +611,8 @@ export const CLIPS = {
       // guard: levelled at the foe on a mid wingbeat
       { t: 0, p: { ...FLY, wp: 1, bob: 0, lean: 0.12, hand: [5, -14.5], sword: -0.8, leg: 0.4, talon: 0.6, flut: 0.8 } },
       // wind-up: the beast rears on a raised wing, the knight sits back and draws the lance in
-      { t: 0.26, e: "out", p: { ...FLY, wp: 0, bob: 1, bx: -3.4, lean: -0.14, hand: [-5, -25], sword: -2.7, leg: 0, talon: 0, tail: 1.5, hy: -1.4, hx: -1.6, rHx: -0.6, flut: -1.2, seatY: 0.4 } },
-      { t: 0.4, e: "io", p: { ...FLY, wp: 0.1, bob: 1.2, bx: -4, lean: -0.18, hand: [-6, -26], sword: -2.85, leg: 0, talon: 0, tail: 1.6, hy: -1.6, hx: -2, rHx: -0.8, flut: -1.4, seatY: 0.6 } },
+      { t: 0.26, e: "out", p: { ...FLY, wp: 0, bob: 1, bx: -3.4, lean: -0.14, hand: [-13, -19], sword: -2.6, armZ: 0.4, leg: 0, talon: 0, tail: 1.5, hy: -1.4, hx: -1.6, rHx: -0.6, flut: -1.2, seatY: 0.4 } },
+      { t: 0.4, e: "io", p: { ...FLY, wp: 0.1, bob: 1.2, bx: -4, lean: -0.18, hand: [-14, -19.6], sword: -2.75, armZ: 0.4, leg: 0, talon: 0, tail: 1.6, hy: -1.6, hx: -2, rHx: -0.8, flut: -1.4, seatY: 0.6 } },
       // the strike: the downstroke drives it in, the lance thrust out level, the talons thrown forward to rake, the beak lunging
       { t: 0.5, e: "in3", p: { ...FLY, wp: 1.9, bob: -1.6, bx: 6.4, lean: 0.38, hand: [12.4, -11], sword: 0.05, leg: 1, talon: 1, tail: -1, hx: 3.4, hy: 1, cry: 1, rTwist: 0.7, rHx: 1.2, flut: 2, knee: 1 } },
       { t: 0.6, e: "out", p: { ...FLY, wp: 2.15, bob: -0.8, bx: 7.2, lean: 0.42, hand: [12, -8.6], sword: 0.55, leg: 0.9, talon: 1.2, rake: 1, tail: -0.4, hx: 3.8, hy: 1.6, cry: 1, rTwist: 0.8, rHx: 1.3, flut: 2, knee: 1 } },
@@ -630,10 +632,10 @@ export const CLIPS = {
       // the fold: the wings sweep back and the nose goes over
       { t: 0.3, e: "io", p: { ...FLY, wp: 0.3, fold: 1.8, bob: -3, bx: -1, pitch: 0.45, leg: 0.3, talon: 0, tail: 1.6, lean: 0.3, hand: [8, -12], sword: -0.4, hx: 1.6, hy: 0.6, flut: 1.6 } },
       // the stoop: wings folded tight, steep, fast, the blade levelled down past the beak
-      { t: 0.44, e: "in3", p: { ...FLY, wp: 0.3, fold: 2, bob: 6, bx: 7, pitch: 0.7, leg: 0.8, talon: 0.05, tail: 2, lean: 0.4, hand: [11, -10], sword: -0.15, hx: 2.4, hy: 1, flut: 2.4, seatY: 0.4 } },
+      { t: 0.44, e: "in3", p: { ...FLY, wp: 0.3, fold: 2, bob: 3, bx: 7, pitch: 0.75, leg: 0.8, talon: 0.05, tail: 2, lean: 0.4, hand: [11, -10], sword: -0.15, hx: 2.4, hy: 1, flut: 2.4, seatY: 0.4 } },
       // the bottom: the wings snap open (the downstroke), the talons thrown forward and raking, the blade cuts down
-      { t: 0.5, e: "out", p: { ...FLY, wp: 1.9, fold: 0, bob: 8, bx: 9, pitch: 0.28, leg: 1, talon: 1, rake: 1, tail: -0.6, lean: 0.38, hand: [12.4, -8.4], sword: 0.7, hx: 3.4, hy: 1.4, cry: 1, rTwist: 0.7, flut: 2, knee: 1 } },
-      { t: 0.6, e: "io", p: { ...FLY, wp: 2.2, bob: 7, bx: 8, pitch: 0.05, leg: 0.8, talon: 0.9, rake: 0.6, tail: -0.4, lean: 0.3, hand: [11, -7.4], sword: 1, hx: 2.4, hy: 1, cry: 1, flut: 1.6, knee: 1 } },
+      { t: 0.5, e: "out", p: { ...FLY, wp: 1.9, fold: 0, bob: 5, bx: 9, pitch: 0.28, leg: 1, talon: 1, rake: 0.55, tail: -0.6, lean: 0.38, hand: [12.4, -8.4], sword: 0.7, hx: 3.4, hy: 1.4, cry: 1, rTwist: 0.7, flut: 2, knee: 1 } },
+      { t: 0.6, e: "io", p: { ...FLY, wp: 2.2, bob: 4.5, bx: 8, pitch: 0.05, leg: 0.8, talon: 0.9, rake: 0.6, tail: -0.4, lean: 0.3, hand: [11, -7.4], sword: 1, hx: 2.4, hy: 1, cry: 1, flut: 1.6, knee: 1 } },
       // the climb out: nose up on a high wing, then a hard downstroke
       { t: 0.72, e: "io", p: { ...FLY, wp: 4, bob: 4, bx: 5, pitch: -0.3, leg: 0.4, talon: 0.3, tail: 1, lean: 0.02, hand: [7, -12], sword: -0.8, hy: -0.8, flut: -1 } },
       { t: 0.86, e: "io", p: { ...FLY, wp: 5.9, bob: 1, bx: 2, pitch: -0.18, leg: 0.5, talon: 0.3, tail: -0.6, lean: 0.08, hand: [5, -14.5], sword: -0.8, flut: 0.6 } },

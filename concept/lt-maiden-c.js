@@ -20,11 +20,11 @@ import { QUAD, beastFrames, solveBeast, tailPts, walkGait, legChain } from "../s
 const BEAR = mat("#ece9e0", { contrast: 1.2 }), BEARD = mat("#cfd2d0", { contrast: 1.1 }), CLAW = flat("#2e2a32"), NOSE = flat("#2a2430"), MOUTH = flat("#4a1c28"), TONGUE = flat("#c0505c"), BONE = mat("#ece0c4");
 const BEYE = flat("#1e1620");
 // its trappings
-const MAIL = mat("#8a929c", { contrast: 1.25 }), MAIL_D = mat("#5a626e"), FURW = mat("#f4f2ec"), IRON = mat("#7e8692", { contrast: 1.3 }), IRON_D = mat("#4e5560");
+const MAIL = mat("#8a929c", { contrast: 1.25 }), MAIL_D = mat("#5a626e"), MAIL_M = mat("#6c7480"), FURW = mat("#f4f2ec"), IRON = mat("#7e8692", { contrast: 1.3 }), IRON_D = mat("#4e5560");
 const TEAL = mat("#2f5a58", { contrast: 1.15 }), LEATHER = mat("#4a3426"), BRASS = mat("#c8a040", { contrast: 1.2 });
 const ICEM = mat("#a8dcf2", { contrast: 1.3 }), ICE = flat("#9ad8f2", { emis: true, line: "#3a86b0" }), ICEHOT = flat("#f4fcff", { emis: true, line: "#9ad8f2" }), RIME = flat("#f4fcff");
 // the rider
-const SKIN = mat("#e8b896"), BLOND = mat("#ece2c4"), STEEL = mat("#d8e4ec", { contrast: 1.3 }), HELM = mat("#aab4c0", { contrast: 1.3 }), FEATHER = mat("#f6f4ee");
+const SKIN = mat("#e8b896"), BLOND = mat("#ece2c4"), STEEL = mat("#d8e4ec", { contrast: 1.3 }), HELM = mat("#77828f", { contrast: 1.35 }), FEATHER = mat("#f6f4ee");
 const CLOAK = mat("#6fa6cc", { contrast: 1.15 }), CLOAK_D = mat("#4a7ea8"), SHIELD = mat("#8fbcd8", { contrast: 1.1 }), WOOL = mat("#4a5a60");
 const EYE = flat("#2a3a48"), LIP = flat("#a8504a"), SMEAR = flat("#f4fcff", { emis: true, line: "#9ad8f2" }), SMEAR2 = flat("#bfe6f6", { emis: true, line: "#7ab8d8" });
 const BREATH = flat("#eaf6ff", { emis: true, line: "#b8d8ec" }), BREATH2 = flat("#c8e4f4", { emis: true, line: "#9ac8e0" });
@@ -83,7 +83,7 @@ const LEG = { H: { m: HELM }, h: { m: HELM, bias: -1 }, B: { m: BRASS, fix: 3 },
 export const BOX = { w: 148, h: 112, ox: 62, oy: 102 };
 export const BONES = HUMAN;               // unused: the bear stands on beast.js's bones
 // the bear's bones: about 1.6x the wolf's, shorter in the leg for its bulk, a stub of a tail
-const Q = { ...QUAD, spine: 30, height: 33, sh: [-2, 9], hip: [2, 8], foreU: 12.5, foreL: 11, hindU: 13, hindL: 10.5, paw: 2.6,
+const Q = { ...QUAD, spine: 33, height: 35, sh: [-2, 9], hip: [2, 8], foreU: 13.5, foreL: 12, hindU: 14, hindL: 11.5, paw: 2.6,
   neckAt: [2, 4.5], neck: 11, tailAt: [-2, 4], tail: [2.6, 2], far: [2.6, -1.4], foreX: 1, hindX: -3 };
 const R = { thigh: 6.2, shin: 5.6, spine: 7.6, upper: 5.2, fore: 5.2 };
 
@@ -107,7 +107,7 @@ const leg = (px, l, z, bias) => {
     px.ellipse(mx + (dy / d) * 3 - (dx / d) * 2, my - (dx / d) * 3 - (dy / d) * 2, 5.2, 5.2, BEAR, z + 0.01, { ...o, weld: 4, weldRoot: 0 });
   }
   // the paw: flat on the ground; in the air it hangs on down the leg's line, the toes turned forward
-  const up = cl(l.lift / 4, 0, 1), pa = 0.06 + up * (Math.atan2(a[1] - k[1], a[0] - k[0]) - 0.7 - 0.06);
+  const up = cl(l.lift / 4, 0, 1), pa = 0.06 + up * 0.5;
   const tx = a[0] + Math.cos(pa) * 5, ty = a[1] + 0.2 + Math.sin(pa) * 5 + (1 - up) * 0.3;
   px.capsule(a[0] - 0.6, a[1] + 0.2, 3.1, tx, ty, 2.5, BEAR, z, { ...o, weld: 0, weldRoot: 0 });
   // three claws off the toes
@@ -171,16 +171,16 @@ export const draw = (px, F, o = {}) => {
   px.body(0);
 
   // ---- the barding: a mail blanket over back and flanks, a white fur hem, icicles off it -------
-  const S0 = -0.47, S1 = 0.5, TOPD = -4.6, BOTD = 9.6, top = [], bot = [];
+  const S0 = -0.47, S1 = 0.5, TOPD = -4.6, BOTD = 12.4, top = [], bot = [];
   for (let i = 0; i <= 10; i++) { const s = S0 + (S1 - S0) * (i / 10), hang = BOTD + 1.6 * Math.sin(Math.PI * (i / 10)); top.push(b.at(s, 0, TOPD - (s > 0.1 && s < 0.45 ? 1.6 : 0))); bot.unshift(b.at(s, 0, hang)); }
   px.part();
   px.poly([...top, ...bot], MAIL, 7.6, { round: 0.5, cast: 1 });
   // the rings, in staggered rows
   let row = 0;
-  for (let d = -2.4; d < BOTD - 1; d += 2.3, row++) for (let s = S0 + 0.03 + (row % 2) * 0.03; s < S1 - 0.02; s += 0.06) { const q = b.at(s, 0, d); px.dot(q[0], q[1], MAIL_D, 7.62, { noLine: true }); }
-  // the hem of white fur
+  for (let d = -2.4; d < BOTD - 1; d += 2.6, row++) for (let s = S0 + 0.03 + (row % 2) * 0.035; s < S1 - 0.02; s += 0.07) { const q = b.at(s, 0, d); px.dot(q[0], q[1], MAIL_M, 7.62, { noLine: true }); }
+  // the hem: a band of the clan's teal
   px.part();
-  for (let i = 0; i < 10; i++) { const s0 = S0 + (S1 - S0) * (i / 10), s1 = S0 + (S1 - S0) * ((i + 1) / 10), h0 = BOTD + 1.6 * Math.sin(Math.PI * (i / 10)), h1 = BOTD + 1.6 * Math.sin(Math.PI * ((i + 1) / 10)); const a = b.at(s0, 0, h0), c = b.at(s1, 0, h1); px.capsule(a[0], a[1], 1.5, c[0], c[1], 1.5, FURW, 7.64, { cast: 1 }); }
+  for (let i = 0; i < 10; i++) { const s0 = S0 + (S1 - S0) * (i / 10), s1 = S0 + (S1 - S0) * ((i + 1) / 10), h0 = BOTD + 1.6 * Math.sin(Math.PI * (i / 10)), h1 = BOTD + 1.6 * Math.sin(Math.PI * ((i + 1) / 10)); const a = b.at(s0, 0, h0), c = b.at(s1, 0, h1); px.capsule(a[0], a[1], 1.5, c[0], c[1], 1.5, TEAL, 7.64, { cast: 1 }); }
   // the icicles: they hang plumb and swing a beat late
   px.part();
   ICIC.forEach((len, i) => {
@@ -193,7 +193,7 @@ export const draw = (px, F, o = {}) => {
   px.part();
   px.poly([sd0, sd1, sd2, sd3], TEAL, 7.7, { round: 0.6, cast: 1 });
   px.line(sd2[0], sd2[1], sd3[0], sd3[1], BRASS, 7.72, { fix: 3 });
-  const gi0 = b.at(0.17, 0, 5), gi1 = b.at(0.17, 0, 18);
+  const gi0 = b.at(0.17, 0, BOTD + 2), gi1 = b.at(0.17, 0, 19);
   px.line(gi0[0], gi0[1], gi1[0], gi1[1], LEATHER, 7.61, { fix: 1 });
   const ca = b.at(0.02, 0, TOPD - 0.6), ca1 = b.at(0.0, 0, TOPD - 4.6);
   px.capsule(ca[0], ca[1], 2, ca1[0], ca1[1], 1.5, LEATHER, 7.74, { cast: 1 });
@@ -220,8 +220,8 @@ export const draw = (px, F, o = {}) => {
   const hd = fa.end, fAng = Math.atan2(hd[1] - fa.mid[1], hd[0] - fa.mid[0]), la = fAng + GRIP + cl(p.wrist || 0, -0.5, 0.5), d = [Math.cos(la), Math.sin(la)], nn = [-d[1], d[0]];
   const at = (f, s = 0) => [hd[0] + d[0] * f + nn[0] * s, hd[1] + d[1] * f + nn[1] * s];
   px.part(); px.tag("weapon");
-  px.poly([at(2, -1.3), at(15, -1.1), at(18.4, 0), at(15, 1.1), at(2, 1.3)], STEEL, 7.8, { cast: 1 });
-  px.line(...at(3, 0), ...at(16, 0), RIME, 7.82, { noLine: true });
+  px.poly([at(2, -1.5), at(15, -1.3), at(18.6, 0), at(15, 1.3), at(2, 1.5)], STEEL, 7.8, { cast: 1, fix: 3 });
+  px.poly([at(2, 0.2), at(15.6, 0.2), at(15, 1.3), at(2, 1.5)], STEEL, 7.81, { fix: 4, noLine: true });
   px.line(...at(1.6, -2.8), ...at(1.6, 2.8), BRASS, 7.84, { fix: 3 });
   px.capsule(...at(-2.6), 0.9, ...at(1), 0.8, LEATHER, 7.79);
   px.dot(...at(-3.4), ICE, 7.85, { noLine: true });
@@ -269,17 +269,19 @@ export const draw = (px, F, o = {}) => {
   px.dot(nx - 7.4 + tuft * 1.4, ny + 7, BRASS, 9.32, { noLine: true });
 
   // the helm's wings: the far one a tone down behind the head, the near one over the temple
-  const wing = (x, y, m, z, bias) => {
+  const wing = (x, y, m, z, bias, sc = 1) => {
     const bk = tuft * 0.5 + (p.rWing ?? 0);
-    px.poly([[x, y], [x + 2.4, y - 1.6], [x + 1 + bk * 0.4, y - 5.4], [x - 1.6 + bk, y - 9.4 + tv * 0.5], [x - 3 + bk, y - 7], [x - 4.4 + bk, y - 7.6], [x - 4.6 + bk * 0.8, y - 4.6], [x - 5.6 + bk * 0.8, y - 4.4], [x - 4.4 + bk * 0.4, y - 1.6], [x - 2.4, y + 0.6]], m, z, { round: 0.5, cast: 1, bias });
+    const k = sc;
+    px.poly([[x, y], [x + 1 * k, y - 2.5 * k], [x - 2 * k + bk * 0.4, y - 6.4 * k], [x - 6.4 * k + bk, y - 11 * k + tv * 0.5], [x - 6 * k + bk, y - 7.6 * k], [x - 9.4 * k + bk, y - 8.2 * k + tv * 0.4], [x - 7.6 * k + bk * 0.8, y - 5 * k],
+      [x - 10 * k + bk * 0.8, y - 4.2 * k], [x - 6.6 * k + bk * 0.5, y - 2.2 * k], [x - 3 * k, y - 0.2]], m, z, { round: 0.4, cast: 1, bias });
   };
-  px.part(); wing(nx + 2.4, ny - 6.4, FEATHER, 9.35, -1);
+  px.part(); wing(nx + 2.6, ny - 7.6, FEATHER, 9.35, -1, 0.85);
   px.part();
   const hgrid = sing > 0.5 ? SING : (p.rRoar ?? 0) > 0.5 ? SHOUT : p.rBlink ? BLINK : HEAD;
   px.stamp(hgrid, nx, ny, LEG, 9.5, { ax: 7, ay: 9, cast: 2, ball: [8, 5.5, 8, 7] });
   px.dot(nx + 2, ny - 5, sing > 0.5 ? ICEHOT : ICE, 9.52, { noLine: true });        // the brow band's ice stone
-  px.part(); wing(nx - 1.6, ny - 5.6, FEATHER, 9.6, 0);
-  px.toneLine(nx - 3, ny - 7, nx - 4.6, ny - 12, -1, px._pid);
+  px.part(); wing(nx - 2.4, ny - 5.2, FEATHER, 9.6, 0);
+  px.toneLine(nx - 5.4, ny - 8.4, nx - 8.4, ny - 12.6, -1, px._pid); px.toneLine(nx - 6.6, ny - 6.8, nx - 10.6, ny - 9.6, -1, px._pid);
 
   // the near arm and the shield: round, limewood painted frost blue, rimed white round its rim,
   // six frost spokes, an iron boss with an ice stone, icicles off the lower rim
@@ -391,10 +393,10 @@ export const CLIPS = {
       // REAR: the forefeet leave the ground, the head thrown up to roar; she stands in the saddle, the sword high behind her
       { t: 0.36, e: "io", p: { ...STAND, rx: -6, drop: -5, pitch: -0.6, arch: 0.12, neck: 0.5, hx: 0, hy: 0, jaw: 1, tail: -0.5,
         fNF: [12, 22], fFF: [9, 27], fNH: [-1, 0], fFH: [3, 0],
-        ...SEAT, rLean: 0.34, rTwist: -0.5, rArm: [2.75, 0.86], wrist: -0.2, rSh: [2, -1], rRoar: 1, rCloak: 1.6, rWing: 1 } },
+        ...SEAT, rLean: 0.34, rTwist: -0.5, rArm: [2.75, 0.86], wrist: 0.3, rSh: [2, -1], rRoar: 1, rCloak: 1.6, rWing: 1 } },
       { t: 0.46, e: "io", p: { ...STAND, rx: -5.4, drop: -5.6, pitch: -0.64, arch: 0.06, neck: 0.56, hx: 0, hy: 0, jaw: 1, tail: -0.5,
         fNF: [17, 30], fFF: [9, 24], fNH: [-1, 0], fFH: [3, 0],
-        ...SEAT, rLean: 0.3, rTwist: -0.6, rArm: [3.05, 0.9], wrist: -0.3, rSh: [2, -1], rRoar: 1, rCloak: 2, rWing: 1 } },
+        ...SEAT, rLean: 0.3, rTwist: -0.6, rArm: [3.05, 0.9], wrist: 0.2, rSh: [2, -1], rRoar: 1, rCloak: 2, rWing: 1 } },
       // the rake: the near paw thrown out and down, the sword brought over with it
       { t: 0.58, e: "in3", p: { ...STAND, rx: 1, drop: -1, pitch: -0.2, arch: -0.1, neck: 0.2, hx: 2, hy: 1, jaw: 1,
         fNF: [24, 12], fFF: [12, 9], fNH: [0, 0], fFH: [3, 0], swipe: 1,
@@ -413,7 +415,6 @@ export const CLIPS = {
   special: {
     n: 12, ms: 1600, loop: false, lag: 0.07,
     pose: (ph) => {
-      const w = Math.sin(ph * TAU * 3), on = cl((ph - 0.3) / 0.12, 0, 1) * cl((0.92 - ph) / 0.1, 0, 1);
       return sampleKeys([
         { t: 0, p: { ...STAND, ...SEAT } },
         // the breath in: she folds a little, shield in to the chest
@@ -421,11 +422,11 @@ export const CLIPS = {
           ...SEAT, rLean: 0.3, rHy: 0.8, rArm: [1.5, 0.6], rSh: [0.6, -0.6] } },
         // the song: up and back, arms wide, the stones alight
         { t: 0.38, e: "io", p: { ...STAND, drop: 2, neck: -0.4, hx: 2, hy: 3, jaw: 0.5, fNF: [1, 0], fFF: [4, 0],
-          ...SEAT, rLean: -0.14, rRise: 2, rHx: -1.6, rHy: -1, rArm: [2.5, 0.92], wrist: -0.35, rSh: [3.4, -1.6], rSing: 1, rCloak: 1.6, rWing: 1 } },
+          ...SEAT, rLean: -0.14, rRise: 2, rHx: -1.6, rHy: -1, rArm: [2.5, 0.92], wrist: 0.5, rSh: [3.4, -1.6], rSing: 1, rCloak: 1.6, rWing: 1 } },
         { t: 0.6, e: "io", p: { ...STAND, drop: 2.4, neck: -0.44, hx: 2, hy: 3, jaw: 0.5, fNF: [1, 0], fFF: [4, 0],
-          ...SEAT, rLean: -0.18, rRise: 2.4, rHx: -1.8, rHy: -1.2, rArm: [2.62, 0.95], wrist: -0.35, rSh: [3.8, -2], rSing: 1, rCloak: 2.6, rWing: 1.4 } },
+          ...SEAT, rLean: -0.18, rRise: 2.4, rHx: -1.8, rHy: -1.2, rArm: [2.62, 0.95], wrist: 0.5, rSh: [3.8, -2], rSing: 1, rCloak: 2.6, rWing: 1.4 } },
         { t: 0.82, e: "io", p: { ...STAND, drop: 2, neck: -0.4, hx: 2, hy: 3, jaw: 0.5, fNF: [1, 0], fFF: [4, 0],
-          ...SEAT, rLean: -0.14, rRise: 2, rHx: -1.6, rHy: -1, rArm: [2.5, 0.92], wrist: -0.35, rSh: [3.4, -1.6], rSing: 1, rCloak: 1.6, rWing: 1 } },
+          ...SEAT, rLean: -0.14, rRise: 2, rHx: -1.6, rHy: -1, rArm: [2.5, 0.92], wrist: 0.5, rSh: [3.4, -1.6], rSing: 1, rCloak: 1.6, rWing: 1 } },
         { t: 1, e: "out", p: { ...STAND, ...SEAT } },
       ], ph);
     },

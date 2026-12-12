@@ -74,7 +74,7 @@ const SC = {
 };
 const scl = (px) => new Proxy(px, { get(t, k) { const f = t[k]; if (typeof f !== "function") return f; const sc = SC[k]; return sc ? (...a) => { sc(a); return f.apply(t, a); } : f.bind(t); } });
 
-export const BOX = { w: 184, h: 168, ox: 84, oy: 156 };
+export const BOX = { w: 212, h: 178, ox: 100, oy: 160 };
 export const BONES = scaled(HUMAN, 1.5, { thigh: 9.5, shin: 9, ankle: 3, spine: 34, neck: 0, upper: 21, fore: 21, shN: -12, shF: 11, hipN: -5.5, hipF: 5.5 });
 
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;

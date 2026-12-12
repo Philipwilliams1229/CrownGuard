@@ -41,7 +41,7 @@ import { HUMAN, sampleKeys, ik } from "../src/render/pix/rig.js";
 // LTC: the black gryphon: blue-black hide and plumage, a paler slate face so the head still reads
 const TAWNY = mat("#3e4153", { contrast: 1.3 }), CREAM = mat("#5e647c", { contrast: 1.2 }), MANE = mat("#34384a", { contrast: 1.25 }), WING = mat("#3c4054", { contrast: 1.2 }), WINGD = mat("#23252f", { contrast: 1.2 }), GOLD = mat("#e0b040", { contrast: 1.25 });
 const GILT = mat("#e8bc48", { contrast: 1.35 }), GILTK = mat("#a87824", { contrast: 1.2 }), WOODK = mat("#2c2a30", { contrast: 1.2 });
-const STEEL = mat("#5a6072", { contrast: 1.35 }), STEELB = mat("#b4bac8", { contrast: 1.3 }), IRON = mat("#484c5c", { contrast: 1.35 }), IRONK = mat("#22242c", { contrast: 1.1 });   // LTC: blackened plate
+const STEEL = mat("#5a6072", { contrast: 1.35 }), STEELB = mat("#b4bac8", { contrast: 1.3 }), IRON = mat("#3a3e4c", { contrast: 1.4 }), IRONK = mat("#22242c", { contrast: 1.1 });   // LTC: blackened plate
 const OX = mat("#7a2a2c", { contrast: 1.1 }), OXK = mat("#561c20"), BRASS = mat("#c8a040", { contrast: 1.2 }), LEATHER = mat("#5a3c28"), GREY = mat("#8e94a2", { contrast: 1.2 }), CREAMC = mat("#e6dfd0");
 const TROUS = mat("#2c2e3c", { contrast: 1.2 });   // LG1: the eagle forelegs' dark-feathered "trousers"
 const HOOF = mat("#3e3230", { contrast: 1.2, floor: 1 });   // LG1: dark horn hooves on the hind legs
@@ -61,7 +61,7 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
 // shadow d; the yellow cere Y and gape y running back under the eye; a long horn beak H (h its shade, m the
 // mouth line, L the lower mandible, k the hard hooked tip); the face's cream warms to tawny hackles N / T / t
 // at the nape, ragged tips breaking the outline at the back and lying down over the neck ----
-const HORN = mat("#4a4650", { contrast: 1.2 }), NAPE = mat("#565a70"), EYEO = flat("#f4a830", { emis: true }), MOUTH = flat("#5a2228");
+const HORN = mat("#4a4650", { contrast: 1.2 }), NAPE = mat("#565a70"), EYEO = flat("#ff5226", { emis: true }), MOUTH = flat("#5a2228");
 const HEAD = [
   "..........PPPPP........",
   "......CCCCPPPPPPPP.....",
@@ -135,7 +135,7 @@ const shape = (wp) => {
 //   between each), the primaries (five long, darkest, each its own feather, separate at the tips with sky
 //   between). No armour on the wing. Every row is lit by the one sun on one flat wing normal, its tone set
 //   by a bias, so the rows keep their order under any sun.
-const LEAD = mat("#66708e", { contrast: 1.2 });   // LTC: a steel-blue sheen   // FIX: the pale band (lead and lesser coverts)
+const LEAD = mat("#58627e", { contrast: 1.2 });   // LTC: a steel-blue sheen   // FIX: the pale band (lead and lesser coverts)
 const WG = 1.12;                                   // the wing's span against today's (the brief allows ~15%)
 const N_W = [-0.12, -0.3, 0.95];                   // the wing's surface normal (tone 3 at noon, before the bias)
 const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
@@ -172,7 +172,7 @@ const wing = (px, R, wp, wp1, wp2, zIn, far, steelOn, avoid, helm) => {
   {
     const ex = W[0] - E[0], ey = W[1] - E[1], el = Math.hypot(ex, ey) || 1;
     const ch = T.reduce((a, t) => a + Math.abs(ex * (t[1] - E[1]) - ey * (t[0] - E[0])) / el, 0) / T.length, want = 10 * sc;
-    if (ch < want && ch > 0.5) { const g = Math.min(2.5, want / ch); for (const t of T) { t[0] = W[0] + (t[0] - W[0]) * g; t[1] = W[1] + (t[1] - W[1]) * g; } }
+    if (ch < want && ch > 0.5) { const g = 1 + (Math.min(2.5, want / ch) - 1) * (1 - FOLD); /* LTC: a tucking wing is allowed to close */ for (const t of T) { t[0] = W[0] + (t[0] - W[0]) * g; t[1] = W[1] + (t[1] - W[1]) * g; } }
   }
   const T2 = A2.T.map((t, i) => { const a = mix(A.T[i], t, 0.35), e = mix(A.E, A2.E, 0.35); return P([A.E[0] + (a[0] - e[0]) * 0.9, A.E[1] + (a[1] - e[1]) * 0.9]); });
   // R3 reading 2: the raised wing's primaries close their fan up toward the outermost (the most upright) and come in
@@ -425,31 +425,34 @@ const standard = (px, F, B, pitch) => {
   const u = nrm(butt, top);
   px.part();
   px.capsule(butt[0], butt[1], 1.15, top[0], top[1], 1.0, WOODK, 7.2, { cast: 1 });
+  const ZF = 10.9;   // the staff's upper part, the finial and the field stand IN FRONT of the raised near wing (10.75), as his helmet does: the banner is never hidden
+  px.capsule(butt[0] + u[0] * 19, butt[1] + u[1] * 19, 1.0, top[0], top[1], 1.0, WOODK, ZF, { cast: 0 });
   px.capsule(butt[0] + u[0] * 1, butt[1] + u[1] * 1, 1.9, butt[0] + u[0] * 4.4, butt[1] + u[1] * 4.4, 1.7, IRON, 7.22, { cast: 1 });   // the socket on the cantle
   px.line(butt[0] + u[0] * 4.6 - 1.6, butt[1] + u[1] * 4.6, butt[0] + u[0] * 4.6 + 1.6, butt[1] + u[1] * 4.6, GILT, 7.24, { fix: 3, noLine: true });
-  for (const f of [13, 22]) px.capsule(butt[0] + u[0] * f, butt[1] + u[1] * f, 1.3, butt[0] + u[0] * (f + 1), butt[1] + u[1] * (f + 1), 1.3, GILT, 7.23, { fix: 3 });
+  px.capsule(butt[0] + u[0] * 13, butt[1] + u[1] * 13, 1.3, butt[0] + u[0] * 14, butt[1] + u[1] * 14, 1.3, GILT, 7.23, { fix: 3 });
+  px.capsule(butt[0] + u[0] * 22, butt[1] + u[1] * 22, 1.3, butt[0] + u[0] * 23, butt[1] + u[1] * 23, 1.3, GILT, ZF + 0.02, { fix: 3 });
   // the finial: a gilt ball and a spear point
   px.part();
-  px.ellipse(top[0], top[1] - 0.6, 1.7, 1.7, GILT, 7.3, { cast: 0 });
-  px.poly([[top[0] - 1.3, top[1] - 1.6], [top[0] + u[0] * 5, top[1] + u[1] * 5], [top[0] + 1.3, top[1] - 1.6]], GILT, 7.3, { fix: 3 });
+  px.ellipse(top[0], top[1] - 0.6, 1.7, 1.7, GILT, ZF + 0.1, { cast: 0 });
+  px.poly([[top[0] - 1.3, top[1] - 1.6], [top[0] + u[0] * 5, top[1] + u[1] * 5], [top[0] + 1.3, top[1] - 1.6]], GILT, ZF + 0.1, { fix: 3 });
   // the field: hoist along the staff under the finial, the fly streaming back; a + b: a down the hoist, b out along the fly
   const fa = (p.flyA ?? 2.96) - pitch + cl((p1.bob - p.bob) * 0.09, -0.2, 0.2), fd = [Math.cos(fa), Math.sin(fa)];
   const rip = cl((p1.bob - p.bob) * 0.9 + (p2.bob - p1.bob) * 0.6 + (p.flut || 0) * 0.5, -2.6, 2.6);
   const h0 = [top[0] - u[0] * 2.2, top[1] - u[1] * 2.2], dn = [-u[0], -u[1]];
   const at = (a, b, r = 0) => [h0[0] + dn[0] * a + fd[0] * b - fd[1] * r * (b / 22), h0[1] + dn[1] * a + fd[1] * b + fd[0] * r * (b / 22)];
   px.part(); const bid = px._pid;
-  px.poly([at(0, 0), at(0.4, 8, -rip * 0.5), at(0.2, 16, rip * 0.6), at(-0.6, 23, rip), at(4.6, 17.4, rip * 0.9), at(7.2, 15.6, rip * 0.8), at(10, 17.4, rip * 0.9), at(14.8, 22, rip * 1.2), at(14.2, 15, rip * 0.7), at(14.4, 8, -rip * 0.3), at(14.4, 0)], OX, 7.4, { round: 0.35, cast: 1 });
+  px.poly([at(0, 0), at(0.4, 8, -rip * 0.5), at(0.2, 16, rip * 0.6), at(-0.6, 23, rip), at(4.6, 17.4, rip * 0.9), at(7.2, 15.6, rip * 0.8), at(10, 17.4, rip * 0.9), at(14.8, 22, rip * 1.2), at(14.2, 15, rip * 0.7), at(14.4, 8, -rip * 0.3), at(14.4, 0)], OX, ZF + 0.2, { round: 0.35, cast: 1 });
   px.toneLine(...at(2, 6.5, -rip * 0.4), ...at(12.4, 6.5, -rip * 0.4), -1, bid);
   px.toneLine(...at(1.6, 13.4, rip * 0.5), ...at(12.8, 13.4, rip * 0.5), 1, bid);
-  px.line(...at(0.6, 1), ...at(13.8, 1), GILT, 7.44, { fix: 3, noLine: true });                                            // gilt along the hoist
-  px.line(...at(0.4, 17, rip * 0.7), ...at(0, 22, rip), GILT, 7.44, { fix: 2, noLine: true });
-  px.line(...at(14, 16.4, rip * 0.8), ...at(14.4, 21, rip * 1.1), GILT, 7.44, { fix: 2, noLine: true });
+  px.line(...at(0.6, 1), ...at(13.8, 1), GILT, ZF + 0.24, { fix: 3, noLine: true });                                            // gilt along the hoist
+  px.line(...at(0.4, 17, rip * 0.7), ...at(0, 22, rip), GILT, ZF + 0.24, { fix: 2, noLine: true });
+  px.line(...at(14, 16.4, rip * 0.8), ...at(14.4, 21, rip * 1.1), GILT, ZF + 0.24, { fix: 2, noLine: true });
   // the grey tower
   px.part();
-  const tc = at(7.4, 8.4, rip * 0.2);
-  px.rect(tc[0] - 2, tc[1] - 2.4, 4, 5.4, GREY, 7.5, { fix: 3 });
-  for (const dx of [-2, 0, 1.4]) px.dot(tc[0] + dx, tc[1] - 3.2, GREY, 7.5, { fix: 3 });
-  px.rect(tc[0] - 0.5, tc[1] + 0.8, 1, 2.2, OXK, 7.52, { noLine: true });
+  const tc = at(ZF + 0.2, 8.4, rip * 0.2);
+  px.rect(tc[0] - 2, tc[1] - 2.4, 4, 5.4, GREY, ZF + 0.3, { fix: 3 });
+  for (const dx of [-2, 0, 1.4]) px.dot(tc[0] + dx, tc[1] - 3.2, GREY, ZF + 0.3, { fix: 3 });
+  px.rect(tc[0] - 0.5, tc[1] + 0.8, 1, 2.2, OXK, ZF + 0.32, { noLine: true });
 };
 
 export const draw = (px0, F, o = {}) => {
@@ -687,9 +690,9 @@ export const CLIPS = {
       // gather: a high wing, nose up, hanging a moment
       { t: 0.16, e: "out", p: { ...FLY, wp: 0, bob: -2.4, bx: -4, pitch: -0.2, lean: -0.06, tail: 1.4, hy: -1, leg: 0.4, talon: 0.2, hand: [3, -11], lance: -0.7, flyA: 2.7 } },
       // tipping over: the wings start to close, the head goes down first
-      { t: 0.3, e: "io", p: { ...FLY, wp: 0.3, fold: 0.5, bob: -2.4, bx: -4.6, pitch: 0.34, lean: 0.2, tail: 1.2, hx: 1.6, hy: 2.2, leg: 0.2, talon: 0, hand: [6, -11], lance: -0.5, flyA: 3.5, rTwist: 0.4 } },
+      { t: 0.3, e: "io", p: { ...FLY, wp: 0.3, fold: 0.5, bob: -1.2, bx: -4.6, pitch: 0.34, lean: 0.2, tail: 1.2, hx: 1.6, hy: 2.2, leg: 0.2, talon: 0, hand: [6, -11], lance: -0.5, flyA: 3.2, rTwist: 0.4 } },
       // the stoop: steep, tucked, everything streaming up behind
-      { t: 0.42, e: "in", p: { ...FLY, wp: 0.3, fold: 1, bob: 1.6, bx: -1, pitch: 0.82, lean: 0.4, tail: -1.4, hx: 2.6, hy: 2.6, leg: 0.9, talon: 0, hand: [9, -10.6], lance: -0.42, flyA: 3.7, rTwist: 0.6, rHx: 1, knee: 1, cry: 1 } },
+      { t: 0.42, e: "in", p: { ...FLY, wp: 0.3, fold: 1, bob: 2.2, bx: -1, pitch: 0.82, lean: 0.4, tail: -1.4, hx: 2.6, hy: 2.6, leg: 0.9, talon: 0, hand: [9, -10.6], lance: -0.42, flyA: 3.7, rTwist: 0.6, rHx: 1, knee: 1, cry: 1 } },
       { t: 0.53, e: "in", p: { ...FLY, wp: 0.3, fold: 1, bob: 5, bx: 3.6, pitch: 0.82, lean: 0.42, tail: -1.6, hx: 2.8, hy: 2.8, leg: 1, talon: 0.1, hand: [9.4, -10.6], lance: -0.34, flyA: 3.75, rTwist: 0.6, rHx: 1, knee: 1, cry: 1 } },
       // the strike: the wings flare wide to brake, the talons thrown forward and down into it
       { t: 0.6, e: "in3", p: { ...FLY, wp: 1.9, fold: 0, bob: 5.6, bx: 6, pitch: 0.2, lean: 0.34, tail: -0.6, hx: 3.2, hy: 1.6, leg: 0.8, talon: 1, rake: 0.9, hand: [5, -11.4], lance: -0.66, flyA: 3.6, strike: 1, cry: 1, rTwist: 0.7, knee: 1, flut: 2 } },

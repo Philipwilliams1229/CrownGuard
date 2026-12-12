@@ -82,7 +82,7 @@ const BLEG = { W: { m: FUR }, w: { m: FUR, bias: -1 }, E: { m: EYEB }, g: { m: G
 const BEAR_EAR = [".RR.", "RddR", "RRRR"];
 const EARL = { R: { m: FUR }, d: { m: FURS, fix: 1 } }, EARL_F = { R: { m: FUR, bias: -1 }, d: { m: FURS, fix: 0 } };
 
-export const BOX = { w: 150, h: 104, ox: 64, oy: 92 };
+export const BOX = { w: 96, h: 76, ox: 32, oy: 72 };
 export const BONES = HUMAN;               // unused: the bear stands on beast.js's bones
 // the bear's bones: about 1.6x the wolf's, heavier in the leg
 const Q = { ...QUAD, spine: 30, height: 33, sh: [-1.5, 8], hip: [1.5, 6.5], foreU: 14, foreL: 12, hindU: 14.5, hindL: 12.5, paw: 2.4,
@@ -371,18 +371,18 @@ export const CLIPS = {
       { t: 0, p: { ...STAND, ...SEAT } },
       // the gather: the bear sinks onto its haunches, she draws the sword up and back
       { t: 0.16, e: "out", p: { ...STAND, ...SEAT, rx: -2, drop: 3, pitch: 0.12, arch: 0.12, neck: -0.12, fNH: [2, 0], fFH: [5, 0],
-        rLean: 0.32, rArm: [2.4, 0.74], rTwist: -0.4, wrist: -0.2 } },
+        rLean: 0.3, rArm: [3.35, 0.86], rTwist: -0.5, wrist: 0.2 } },
       // the rear: up on its hind legs, forepaws high, jaws wide; she holds the blade over her head
       { t: 0.34, e: "io", p: { ...STAND, ...SEAT, rx: -5, drop: -1, pitch: -0.62, arch: 0.08, neck: 0.55, jaw: 1, tail: -0.9,
-        fNF: [-10, 14], fFF: [-7, 16], fNH: [6, 0], fFH: [9, 0], rLean: 0.5, rArm: [3.1, 0.8], rTwist: -0.6, rCry: 1, wrist: -0.3, rShY: -1 } },
+        fNF: [-10, 14], fFF: [-7, 16], fNH: [6, 0], fFH: [9, 0], rLean: 0.5, rArm: [3.5, 0.9], rTwist: -0.6, rCry: 1, wrist: 0.35, rShY: -1 } },
       { t: 0.44, e: "io", p: { ...STAND, ...SEAT, rx: -5.4, drop: -1.4, pitch: -0.68, arch: 0.06, neck: 0.62, jaw: 1, tail: -0.9,
-        fNF: [-6, 18], fFF: [-9, 14], fNH: [6, 0], fFH: [9, 0], rLean: 0.52, rArm: [3.25, 0.82], rTwist: -0.6, rCry: 1, wrist: -0.3, rShY: -1 } },
+        fNF: [-6, 18], fFF: [-9, 14], fNH: [6, 0], fFH: [9, 0], rLean: 0.52, rArm: [3.55, 0.9], rTwist: -0.6, rCry: 1, wrist: 0.4, rShY: -1 } },
       // the swipe and the cut: the near paw raked forward and down, the blade brought over its head
-      { t: 0.56, e: "in3", p: { ...STAND, ...SEAT, rx: 0, drop: 0, pitch: -0.3, arch: -0.04, neck: 0.3, hx: 2, jaw: 1, tail: -0.6, swipe: 1,
-        fNF: [16, 8], fFF: [4, 14], fNH: [5, 0], fFH: [8, 0], rLean: 0.42, rArm: [0.55, 0.96], rTwist: 0.6, rHx: 1.2, rCry: 1, rChop: 1, wrist: 0.4 } },
+      { t: 0.52, e: "in3", p: { ...STAND, ...SEAT, rx: 0, drop: 0, pitch: -0.3, arch: -0.04, neck: 0.3, hx: 2, jaw: 1, tail: -0.6, swipe: 1,
+        fNF: [16, 8], fFF: [4, 14], fNH: [5, 0], fFH: [8, 0], rLean: 0.42, rArm: [0.55, 0.96], rTwist: 0.6, rHx: 1.2, rCry: 1, rChop: 1, wrist: 0.6 } },
       // down: the forefeet slam to the road, the follow-through
       { t: 0.68, e: "out", p: { ...STAND, ...SEAT, rx: 3, drop: 2.4, pitch: 0.1, arch: -0.06, neck: 0.02, hx: 2, jaw: 0.6, swipe: 1,
-        fNF: [9, 0], fFF: [6, 0], fNH: [4, 0], fFH: [6, 0], rLean: 0.36, rArm: [0.4, 0.95], rTwist: 0.7, rHx: 1.4, rHy: 0.6, rChop: 0, wrist: 0.5 } },
+        fNF: [9, 0], fFF: [6, 0], fNH: [4, 0], fFH: [6, 0], rLean: 0.36, rArm: [0.4, 0.95], rTwist: 0.7, rHx: 1.4, rHy: 0.6, rChop: 0, wrist: 0.25 } },
       { t: 0.86, e: "io", p: { ...STAND, ...SEAT, rx: 1, drop: 1, neck: -0.02, fNF: [4, 2], fFF: [3, 0], fNH: [1, 0], fFH: [3, 0], rLean: 0.2, rArm: [1.2, 0.7] } },
       { t: 1, e: "out", p: { ...STAND, ...SEAT } },
     ], ph),
