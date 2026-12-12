@@ -574,7 +574,7 @@ dark mark and his dome a little flatter. The face rules (round 19) are still unm
 **Wren's pick is `concept/hero-new-wren-eyes-2.js`.** Hale's artist resumed: `concept/hero-new-hale-face-3.js` (tag `hale_face3`:
 lash and eyes up a row, right under the brim; the freed row is cheek and nose; the brim's bottom line over the face is dark steel so
 the lash stands clear). Hand-built page: private Artifact "Crownguard Hero Style Concepts, Round 21: Hale's Eyes Raised". Weak,
-labelled: the brim reads a pixel thicker over the face; the far eye is a dark mark. Awaiting the owner's look; face rules still unmarked.
+labelled: the brim reads a pixel thicker over the face; the far eye is a dark mark. The owner: "Yes perfect": **Hale's pick is `concept/hero-new-hale-face-3.js`.** Open: Osric's eyes (`hero-new-osric-eyes.js`) not yet confirmed; the face rules (round 19) still unmarked.
 
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
