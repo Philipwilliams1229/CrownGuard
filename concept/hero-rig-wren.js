@@ -184,8 +184,12 @@ const drawSide = (sh, F, o = {}) => {
 };
 
 // ---- toward us: a true front head (FRONT_HEAD, fourth pass), the idle's own torso, the legs and arms walking down the screen ----
-const FOOT_F = [".aNNa.", "aNbNNa", "aNNNna", "annnna", ".aaaa."];          // the toe cap, end on
-const FOOT_UP = [".aNNa.", "aNbNna", ".anna.", "..aa.."];             // a lifted foot: smaller, the sole tucked under
+// End-on boots (owner, sixth page: "pidgeontoed"): a boot of real size (the shin's width and a pixel more, a toe cap, a
+// sole), drawn per side with its toe turned a hair OUT; the screen-left one is the mirror in shape, re-lit so the light
+// still comes from the upper left. Ankle column 3 (right) / 4 (left), sole on the last row.
+const FOOT_FR = [".aNNNa..", "aNbNNNa.", "aNbNNNna", "anNNnnna", ".aaaaaa."];
+const FOOT_FL = ["..aNNNa.", ".aNbNNNa", "aNbNNNna", "anNNnnna", ".aaaaaa."];
+const FOOT_UP = [".aNNNa.", "aNbNNna", "anNNnna", ".annna.", "..aaa.."];        // lifted: the sole tilts toward us
 // a lifted foot reads as lifted: it rises a little more than the view's default and its knee comes up with it
 // Toward / away from us the step must read at 1x (as the game's fig-archer-views.js does): the LIFTED leg bends (its
 // boot rises 3-4 px and tucks a pixel toward the centre line, the knee sits low in the leg and a pixel out, so a kink
@@ -195,8 +199,9 @@ const liftLegs = (V) => {
   const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1);
   for (const l of V.legs) {
     l.hip = [l.hip[0] + shift, l.hip[1]];
-    const up = Math.min(3.6, l.lift * 1.15), tuck = Math.min(1, l.lift * 0.4);
-    l.foot = [l.foot[0] - l.side * tuck, l.foot[1] - up];
+    // a lifted foot rises straight up under its own hip, a hair OUT (never tucked in toward the centre line: pigeon-toed)
+    const up = Math.min(3.6, l.lift * 1.15), out0 = Math.min(0.4, l.lift * 0.15);
+    l.foot = [l.foot[0] + l.side * out0, l.foot[1] - up];
     const k = 0.5 + Math.min(0.14, l.lift * 0.05), out = Math.min(1, l.lift * 0.4);
     l.knee = [l.hip[0] + (l.foot[0] - l.hip[0]) * k + l.side * out, l.hip[1] + (l.foot[1] - l.hip[1]) * k];
   }
@@ -255,7 +260,7 @@ const softFront = (sh, N, z, tx, ty) => {
   sh.tube([root, mid, tip], [2, 1.9, 1.3], "hHh", z - 0.4, { body: "hair", weld: 5, lit: () => false });
 };
 const drawFront = (sh, F) => {
-  const V = liftLegs(viewPose(F, BONES, 1, { sway: 0.55 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
+  const V = liftLegs(viewPose(F, BONES, 1, { sway: 0.55, hipW: 4, footW: 4.3 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const step = Math.sin(F.ph * TAU * 2 - 1.9), t = 1.6 * Math.sin(F.ph * TAU * 2 - 1.3);
   // toward us the cloak hangs behind her: only its edge shows past her left side, swinging 1-2 px, never a wing
   sh.poly([[sx - 7, C[1] + 1], [sx - 3, C[1] + 3], [sx - 3, P[1] + 3], [sx - 5 + t * 0.3, P[1] + 5 + step * 0.5], [sx - 7.5 + t * 0.5, P[1] + 3.5 + step * 0.7], [sx - 8.5 + t * 0.3, P[1] - 4], [sx - 8.5, C[1] + 6]], "fFv", 1, { body: "cloak" });
@@ -271,7 +276,8 @@ const drawFront = (sh, F) => {
     const z = 3 + (l.fwd > 0 ? 0.5 : 0);
     sh.tube([l.hip, l.knee, l.foot], LEG_R, "nNb", z);
     boot(sh, l.knee, l.foot, z + 0.1);
-    sh.stamp(l.lift > 1.2 ? FOOT_UP : FOOT_F, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: l.lift > 1.2 ? 3 : 4 });
+    if (l.lift > 1.2) sh.stamp(FOOT_UP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 3 });
+    else sh.stamp(l.side > 0 ? FOOT_FR : FOOT_FL, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: l.side > 0 ? 3 : 4, ay: 4 });
   }
   const hem = Math.round(-0.9 * Math.sin(F.ph * TAU * 2 - 0.4));
   sh.stamp(liftHem(nudge(HIPS, [5, 9, 0, 15], hem), 7, V.hem, 6), sx, P[1], 5, { ax: 7, ay: 7, ...GREEN });
@@ -301,10 +307,12 @@ const BK_BODY = (() => {
 })();
 // the ponytail: four wide with its line, a dark right edge, so the mantle shows on both sides (column 2 = under the neck)
 const BK_TAIL = [".aHha.", ".aHha.", ".aHha.", ".aHha.", ".aha..", "..a..."];
-const FOOT_B = ["aNNNna", "aNNNna", "annnna", ".aaaa."];                    // a heel seen from behind
-const FOOT_BUP = [".aNNa.", ".abba.", "..aa.."];                  // lifted: the sole shows
+// heels from behind, per side: the shin's width and a pixel, the toe just showing past the heel on the OUTER side
+const FOOT_BR = ["aNNNNa.", "aNbNNna", "aNNNnnna", ".aaaaaa."].map((r) => r.padEnd(8, "."));
+const FOOT_BL = [".aNNNNa.", ".aNbNNna", "aNNNnnna", ".aaaaaa."];
+const FOOT_BUP = [".aNNNa.", "anbbbna", ".annna.", "..aaa.."];                  // lifted: the sole shows
 const drawBack = (sh, F) => {
-  const V = liftLegs(viewPose(F, BONES, -1, { sway: 0.55, shW: 8.2 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
+  const V = liftLegs(viewPose(F, BONES, -1, { sway: 0.55, shW: 8.2, hipW: 4, footW: 4.3 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const [aN, aF] = V.arms;                                       // aN on screen-right (her right), aF screen-left (the bow)
   // her right arm hangs 1.5 px further out, so its sleeve and fist show past the quiver and the cloak's edge
   for (const k of ["sh", "el", "hd"]) aN[k] = [aN[k][0] + 1.5, aN[k][1]];
@@ -317,7 +325,8 @@ const drawBack = (sh, F) => {
     const z = 2 + (l.fwd > 0 ? 0.5 : 0);
     sh.tube([l.hip, l.knee, l.foot], LEG_R, "nNb", z);
     boot(sh, l.knee, l.foot, z + 0.1);
-    sh.stamp(l.lift > 1.2 ? FOOT_BUP : FOOT_B, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: l.lift > 1.2 ? 2 : 3 });
+    if (l.lift > 1.2) sh.stamp(FOOT_BUP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
+    else sh.stamp(l.side > 0 ? FOOT_BR : FOOT_BL, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: l.side > 0 ? 3 : 4, ay: 3 });
   }
   // fists (small, no highlight), then both arms at one depth just over the torso, under the cloak and quiver
   for (const a of [aN, aF]) sh.tube([a.hd, [a.hd[0] + 0.01, a.hd[1]]], 1.8, "sSS", 3.6);
