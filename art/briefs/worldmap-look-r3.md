@@ -59,3 +59,12 @@ Report: what you changed (art px), the checks you ran, NOT CHECKED items. Shots 
       facade of upright slabs and a black doorway at the high end. Never a pale bar: no stone along its length.
     - One may be broken open (goblin diggings: a dark trench into the mound, spoil heap, a ladder).
     - Test: at board size, with no label, it must read as "grass hill with a tomb door".
+
+## Note 11 (2026-12-12): the Barrowfields' farm hamlet
+
+Owner: "also in barrowfields i know we said square plots but that village inside the farms looks strange."
+
+Reading: the hamlet sat in a dark green, stair-stepped cut-out of the field grid, houses dotted evenly with no street.
+Rule for every map patch: a village among fields is built ALONG its lane (houses fronting the road, a small green at the
+junction), each house with a long croft running back to a hedge; the fields begin where the crofts end. No
+village-coloured block cut out of the fields, no stair-stepped grid-cell edges on fields or yards.
