@@ -556,17 +556,20 @@ const CLEARS = [[598, 262, 30], [426, 594, 26]];              // the worn muddy 
 const ROAD = [[674, -14], [654, 62], [624, 150], [598, 214], [584, 252], [530, 278], [452, 294], [386, 334], [344, 402], [348, 480],
   [380, 548], [414, 588], [406, 624], [398, 662]];
 const SPUR = [[584, 262], [580, 302], [575, 338], [570, 380]]; // the causeway in to the seat's gate
-const MEND = [306, 334];                                      // the broken span, mended in timber
+const MEND = [336, 370];                                      // the broken span, mended in timber
 const BRIDGE = [404, 620];                                    // Drownholm's bridge over the Drown
 const HEART = { x: -60, y: 330, rx: 232, ry: 140 };          // the Drowned Heart, its east shore on the left edge
-const MERE = { x: 562, y: 424, rx: 152, ry: 94 };             // the black mere (the layout's Wight Pool): its main body
-const LOBES = [MERE, { x: 440, y: 500, rx: 120, ry: 48 }, { x: 690, y: 486, rx: 70, ry: 30 }, { x: 400, y: 420, rx: 70, ry: 26 }, { x: 540, y: 548, rx: 70, ry: 30 }];   // and its arms
+const MERE = { x: 566, y: 436, rx: 146, ry: 86 };             // the black mere (the layout's Wight Pool): its main body, its north shore close under the gate
+const ARMS = [{ x: 372, y: 452, rx: 78, ry: 15 }, { x: 498, y: 566, rx: 17, ry: 64 }];   // two arms reaching out into the dead wood, west and south
+const LOBES = [MERE, ...ARMS, { x: 690, y: 492, rx: 66, ry: 30 }];
 const ISLE = { x: 566, y: 432, rx: 112, ry: 62 };             // the seat's holm
 const ABBEY = { x: 742, y: -24, rx: 80, ry: 40 };             // Abbeymere, its south shore on the top edge
 const FLOOD = 1.5;                                            // the drowned wood: the mere's flood out to this (on the flood field)
 const CHANNELS = [                                            // [points, width at head, width at tail]
   [[[150, 372], [214, 428], [268, 494], [318, 552], [372, 602], [430, 636], [480, 680]], 14, 18],   // the Drown, out of the Drowned Heart
-  [[[730, 0], [724, 60], [718, 120], [710, 180], [698, 238], [682, 290], [660, 324], [636, 344]], 4, 9],   // the Wight Beck, from Abbeymere
+  [[[726, 20], [722, 38], [704, 62], [690, 92], [698, 124], [726, 148], [740, 174], [732, 202], [706, 230], [690, 262], [688, 294], [674, 318], [656, 340], [644, 354]], 3, 6],   // the Wight Beck, from Abbeymere's seep: three bends
+  [[[674, 318], [662, 334], [650, 352], [640, 362]], 2, 3],   // the beck's delta threads
+  [[[674, 318], [676, 336], [672, 352], [668, 362]], 2, 3],
   [[[708, 402], [738, 392], [764, 376], [790, 356], [830, 340]], 9, 12],                            // the Lode, out by the sluice to the sea
 ];
 const COAST = [[-20, 852], [80, 930], [168, 1010], [262, 884], [336, 782], [420, 830], [528, 910], [620, 812], [700, 740]];   // [y, x]: sea east of x
@@ -581,16 +584,28 @@ const floodQ = (x, y) => mereQ(x, y) - (fbm(x * 0.008, y * 0.011, 57) - 0.42) * 
 // the drowned wood: a broad ragged tract round the mere, more of it west and south; > 0 inside
 const woodZ = (x, y) => 1 - Math.hypot((x - 500) / 330, (y - 450) / 205) + (fbm(x * 0.006, y * 0.008, 61) - 0.5) * 0.9;
 const lagoon = (x, y, wz) => fbm(x * 0.022, y * 0.03, 62, 4) + wz * 0.45 > 0.6;   // the black water between the drowned trunks
-const isleQ = (x, y) => qE(ISLE, x, y) + (fbm(x * 0.03, y * 0.03, 53) - 0.5) * 0.3;
+// the holm: its south-east third sunk under the mere, a bite out of its north-west: a kidney, not an oval
+const sunk = (x, y) => { const n = (fbm(x * 0.06, y * 0.06, 54) - 0.5) * 16; return x > 594 + n * 0.5 && y > 444 - n * 0.4 && (x - 594) + (y - 444) * 1.6 > 18 + n; };
+const BITE = { x: 474, y: 384, rx: 34, ry: 20 };
+const holmQ = (x, y) => qE(ISLE, x, y) + (fbm(x * 0.03, y * 0.03, 53) - 0.5) * 0.3;
+const isleQ = (x, y) => holmQ(x, y) + (sunk(x, y) ? 3 : 0) + (qE(BITE, x, y) < 1 + (fbm(x * 0.05, y * 0.05, 55) - 0.5) * 0.6 ? 3 : 0);
+const MERE_DK = hex("#0a1210");
+const SEEP = { x: 722, y: 30, rx: 6, ry: 4 };                 // the seep pool below the weir, a wet-green patch round it
 const dryQ = (x, y) => DRY.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1);
 // the drowned streets of the seat's low east end
-const floodSt = (x, y) => x > 590 && y > 432 && isleQ(x, y) < 0.86 && ((y >= 444 && y <= 447) || (y >= 466 && y <= 469) || (x >= 606 && x <= 609) || (x >= 638 && x <= 641) || ((x - 624) / 10) ** 2 + ((y - 456) / 5) ** 2 < 1);
+const floodSt = (x, y) => x > 590 && y > 420 && y < 446 && isleQ(x, y) < 0.86 && ((y >= 438 && y <= 440) || (x >= 606 && x <= 608));   // the last streets before the sunk end, standing in water
 const coastX = (y) => { for (let i = 0; i < COAST.length - 1; i++) { const a = COAST[i], b = COAST[i + 1]; if (y >= a[0] && y <= b[0]) return lerp(a[1], b[1], (y - a[0]) / (b[0] - a[0])); } return 1e9; };
-const PEATS = (() => { const R = rng(91), out = [];
-  for (let r = 0; r < 5; r++) { let x = 244 + (R() * 20 | 0) + r * 6; const y = 122 + r * 18; while (x < 450 - r * 16) { const w = 22 + (R() * 16 | 0);
-    if (R() > 0.3 && !(x > 330 && x < 372 && r > 1)) out.push([x, y + (R() * 4 | 0) - 2, w, R() < 0.25]); x += w + 6 + (R() * 14 | 0); } }
+// the peat cuttings: staggered trenches 20-30 x 6, each with a black water strip, a pale lip north and west, turves stacked beside it
+const PEATS = (() => { const R = rng(93), out = [];
+  for (let t = 0; t < 400 && out.length < 11; t++) { const w = 20 + (R() * 11 | 0), x = 250 + (R() * (170 - w) | 0), y = 115 + (R() * 60 | 0);
+    if (x > 326 && x < 378 && y > 150) continue;
+    if (out.some(([px, py, pw]) => x < px + pw + 8 && x + w + 8 > px && Math.abs(y - py) < 13)) continue;
+    const tv = []; for (let k = 0, n = 3 + (R() < 0.5 ? 1 : 0); k < n; k++) tv.push([R() < 0.5 ? x - 4 + (R() * 3 | 0) - 1 + (R() < 0.5 ? 0 : w + 5) : x + (R() * (w - 2) | 0), R() < 0.5 ? y - 4 : y + 8 + (R() * 2 | 0)]);
+    out.push([x, y, w, (R() * 3 | 0) - 1, tv]); }
   return out; })();
-const inPeat = (x, y) => { for (const [px, py, pw, wet] of PEATS) if (x >= px && x < px + pw && y >= py && y < py + 7) return { dy: Math.min(5, y - py), wet }; return null; };
+const inPeat = (x, y) => { for (const [px, py, pw, sk] of PEATS) { const ox = px + (y - py > 2 ? sk : 0), e = hash(px, y, 95) > 0.7 ? 1 : 0;
+  if (x >= ox + e && x < ox + pw - e && y >= py && y < py + 6) return { dy: y - py, dx: x - ox - e, wet: 1 }; } return null; };
+const inTurf = (x, y) => PEATS.some(([, , , , tv]) => tv.some(([tx, ty]) => x >= tx && x < tx + 2 && y >= ty && y < ty + 2));
 
 // ---------- field building ----------
 function fields() {
@@ -609,6 +624,8 @@ function fields() {
     const m = mereQ(x, y), wz = woodZ(x, y); fz[i] = m; ff[i] = wz;
     if (kind[i] !== 3 && (m < 1 || (wz > 0 && lagoon(x, y, wz))) && !dryQ(x, y)) kind[i] = 1;
     if (iq < 1) kind[i] = floodSt(x, y) ? 1 : 0;
+    else if (holmQ(x, y) < 1.2 && x > 560 && y > 420) kind[i] = 1;   // the sunk end: all water now
+    if (qE(SEEP, x, y) < 1 + (vnoise(x * 0.3, y * 0.3, 56) - 0.5) * 0.5) kind[i] = 1;
   }
   for (const [px, py, rx, ry] of POOLS) for (let y = Math.max(0, py - ry - 4); y < Math.min(H, py + ry + 4); y++) for (let x = Math.max(0, px - rx - 4); x < Math.min(W, px + rx + 4); x++) {
     const q = ((x - px) / rx) ** 2 + ((y - py) / ry) ** 2; if (q < 1 + (vnoise(x * 0.15, y * 0.15, 31) - 0.5) * 0.7) { const i = y * W + x; if (kind[i] === 0 && isleQ(x, y) > 1) kind[i] = 1; } }
@@ -620,7 +637,7 @@ function fields() {
       if (comp.length < 120 && !comp.some((j) => isleQ(j % W, (j / W) | 0) < 1)) for (const j of comp) kind[j] = 0; } }
   const lay = ([pts, w0, w1], tag) => {
     const sp0 = smooth(pts, 10), sp = sp0.map((p, i) => { const a = sp0[Math.max(0, i - 1)], b = sp0[Math.min(sp0.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      const m = (fbm(i * 0.1, tag * 3.1, 44, 3) - 0.5) * 22 * Math.min(1, i / 12, (sp0.length - 1 - i) / 12); return [p[0] - (b[1] - a[1]) / l * m, p[1] + (b[0] - a[0]) / l * m]; });
+      const m = (fbm(i * 0.1, tag * 3.1, 44, 3) - 0.5) * (tag === 1 ? 5 : tag < 4 && tag > 1 ? 1 : 22) * Math.min(1, i / 12, (sp0.length - 1 - i) / 12); return [p[0] - (b[1] - a[1]) / l * m, p[1] + (b[0] - a[0]) / l * m]; });
     const L = [0];
     for (let i = 1; i < sp.length; i++) L.push(L[i - 1] + Math.hypot(sp[i][0] - sp[i - 1][0], sp[i][1] - sp[i - 1][1]));
     const tot = L[L.length - 1];
@@ -756,7 +773,10 @@ function bake(sunId) {
         c = mix(c, pickG(P.bone, 2.2 + relief, x, y), smoothstep(0.5, 0.62, fbm(x * 0.04, y * 0.05, 109)) * 0.45 * blight);   // grass gone grey by the seat
         if (dW[i] < 2.5 && vnoise(x * 0.06, y * 0.06, 110) > 0.55) c = mix(c, pickG(P.ochre, 3.5 + relief, x, y), 0.6);
       }
-      if (pe) c = pe.dy === 0 ? mix(c, P.peat[3], 0.6) : pe.dy < 3 ? P.peat[pe.dy === 1 ? 3 : 2] : pe.wet ? (pe.dy === 3 ? P.fenW[4] : P.fenW[2]) : P.peat[pe.dy === 5 ? 0 : 1];   // a peat cutting: lip, cut face, floor (or black water)
+      if (pe) c = pe.dy === 0 || pe.dx === 0 ? mix(P.peat[3], P.bone[3], 0.45) : pe.dy < 3 ? P.peat[pe.dy === 1 ? 2 : 1] : pe.dy === 3 ? P.fenW[3] : pe.dy === 4 ? P.fenW[1] : MERE_DK;   // a peat cutting: pale lip north and west, cut face, black water
+      else if (inTurf(x, y)) c = (x + y) % 2 ? P.peat[2] : P.peat[3];   // turves set out to dry
+      { const sq = qE({ x: SEEP.x, y: SEEP.y + 3, rx: 15, ry: 10 }, x, y) + (vnoise(x * 0.2, y * 0.2, 57) - 0.5) * 0.6; if (sq < 1) c = mix(c, sq < 0.5 ? [30, 52, 34] : [44, 66, 42], 0.75); }   // the seep's wet green ground
+      { const dq = qE({ x: 662, y: 346, rx: 22, ry: 16 }, x, y); if (dq < 1 && vnoise(x * 0.18, y * 0.18, 58) > 0.45) c = mix(c, P.mud[dq < 0.5 ? 2 : 3], 0.7); }   // mud bars in the beck's delta
     }
     if (sd < 0 && !road[i]) {   // a stop: the ground trampled to bare mud in drifts, worn grass between, a ragged edge
       const bare = vnoise(x * 0.06, y * 0.06, 171) - sd * 0.02;

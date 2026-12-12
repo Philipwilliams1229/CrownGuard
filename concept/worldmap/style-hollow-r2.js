@@ -112,14 +112,22 @@ const ROAD = [[478, -14], [452, 54], [421, 140], [404, 232], [418, 340], [440, 4
   [726, 562], [764, 536], [800, 522], [880, 506], [975, 494]];
 const HEART = { x: 1010, y: -40, rx: 260, ry: 160 };       // the Drowned Heart
 const MAZE = { x: 532, y: 566, rx: 58, ry: 30 };           // the Reedmaze's mere
-const CHANNELS = [                                           // [points, width at head, width at tail]
-  [[[150, -20], [96, 50], [44, 112], [8, 180], [-20, 236]], 24, 22],                    // the Wend (west, leaving)
-  [[[150, -20], [204, 70], [244, 150], [296, 268], [318, 360], [326, 470], [334, 560], [344, 660]], 15, 14],  // east branch
-  [[[44, 112], [86, 176], [120, 252], [138, 340], [150, 430], [178, 520], [214, 590], [236, 660]], 11, 12],
-  [[[8, 180], [32, 260], [44, 340], [60, 420], [70, 500]], 8, 9],
-  [[[296, 268], [256, 330], [232, 400], [226, 470], [242, 560], [268, 650]], 9, 10],
-  [[[150, 430], [110, 470], [86, 540]], 6, 7],
-  [[[342, -20], [300, 30], [252, 52], [204, 70]], 7, 7, "in"],   // a side river coming in from the north
+const CHANNELS = [                                           // [points, width at head, width at tail, "in" = flows in at its head]
+  // the Wend comes in at the top and splits at once into the delta's two main threads (rank 10)
+  [[[150, -20], [147, 10], [138, 40]], 16, 14],
+  [[[138, 40], [112, 66], [100, 100], [74, 126], [58, 160], [42, 184], [24, 212], [6, 234], [-20, 250]], 10, 10],     // the west thread, leaving west
+  [[[138, 40], [168, 76], [188, 114], [220, 138], [240, 178], [252, 222], [282, 254], [296, 298], [316, 330], [322, 372], [318, 410],
+    [326, 450], [322, 494], [334, 540], [330, 590], [344, 660]], 10, 10],                                                // the east thread (the town beck joins it)
+  // the second rank (6): each leaves a main thread at a Y and winds south to the sea or the patch's foot
+  [[[74, 126], [98, 158], [104, 198], [128, 234], [130, 278], [150, 314], [146, 358], [162, 398], [150, 432], [172, 470], [176, 518], [204, 558], [214, 602], [236, 660]], 6, 6],
+  [[[42, 184], [48, 222], [34, 262], [50, 300], [44, 340], [62, 380], [56, 420], [72, 460], [70, 500]], 6, 5],
+  [[[282, 254], [262, 292], [246, 330], [250, 368], [232, 404], [238, 440], [226, 480], [244, 520], [240, 560], [262, 602], [268, 650]], 6, 6],
+  // the third rank (3): short threads that die out in the reed
+  [[[130, 278], [110, 300], [98, 328], [92, 350]], 3, 1],
+  [[[172, 470], [150, 486], [126, 500], [110, 528]], 3, 2],
+  [[[250, 368], [272, 388], [278, 420]], 3, 1],
+  [[[252, 222], [230, 238], [210, 256], [198, 280]], 3, 1],
+  [[[342, -20], [326, 12], [298, 30], [270, 58], [244, 76], [214, 96], [188, 114]], 6, 6, "in"],   // a side river coming in from the north
 ];
 const CAIRN = [[[880, 70], [858, 150], [834, 240], [810, 330], [782, 430], [764, 520], [748, 600], [730, 700]], 13, 16];
 const COAST = [[-20, 448], [40, 470], [92, 520], [140, 548], [190, 576], [234, 598], [270, 612], [320, 626], [360, 652]];
@@ -199,7 +207,7 @@ function fields() {
   // channels: the Wend's branches and the Cairn Water
   const lay = ([pts, w0, w1], tag) => {
     const sp0 = smooth(pts, 10), sp = sp0.map((p, i) => { const a = sp0[Math.max(0, i - 1)], b = sp0[Math.min(sp0.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      const m = (fbm(i * 0.1, tag * 3.1, 44, 3) - 0.5) * 30 * Math.min(1, i / 12, (sp0.length - 1 - i) / 12); return [p[0] - (b[1] - a[1]) / l * m, p[1] + (b[0] - a[0]) / l * m]; });
+      const m = (fbm(i * 0.1, tag * 3.1, 44, 3) - 0.5) * (tag === 20 ? 30 : 9) * Math.min(1, i / 12, (sp0.length - 1 - i) / 12); return [p[0] - (b[1] - a[1]) / l * m, p[1] + (b[0] - a[0]) / l * m]; });
     const L = [0];
     for (let i = 1; i < sp.length; i++) L.push(L[i - 1] + Math.hypot(sp[i][0] - sp[i - 1][0], sp[i][1] - sp[i - 1][1]));
     const tot = L[L.length - 1];
@@ -229,7 +237,7 @@ function fields() {
   const dirAt = (P0, skip) => { let best = 1e9, dir = [0, 1], w = 8; for (const c of CHANNELS) { if (c === skip) continue; const p = c[0];
     for (let i = 0; i < p.length - 1; i++) { const d = Math.hypot(p[i][0] - P0[0], p[i][1] - P0[1]); if (d < best) { best = d; dir = nrm(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); w = lerp(c[1], c[2], i / (p.length - 1)); } } } return [dir, w]; };
   for (const c of CHANNELS.slice(1)) { if (c[3]) continue; const p = c[0], [dp, wp] = dirAt(p[0], c), dc = nrm(p[1][0] - p[0][0], p[1][1] - p[0][1]), b = nrm(dp[0] + dc[0], dp[1] + dc[1]);
-    barAt(p[0][0] + b[0] * (wp / 2 + 5), p[0][1] + b[1] * (wp / 2 + 5), b[0], b[1], 6, 2.2); }
+    const o = Math.min(wp, c[1]) / 2 + 2.5; barAt(p[0][0] + b[0] * o, p[0][1] + b[1] * o, b[0], b[1], 4.5, 1.8); }
   for (const [p, own] of [...[3, 4, 5].map((k) => [BECKS[k][0], null]), ...CHANNELS.filter((c) => c[3]).map((c) => [c[0], c])]) { const n = p.length, Q = p[n - 1], [dp] = dirAt(Q, own), di = nrm(Q[0] - p[n - 2][0], Q[1] - p[n - 2][1]), b = nrm(dp[0] + di[0], dp[1] + di[1]);
     barAt(Q[0] + b[0] * 5, Q[1] + b[1] * 5, b[0], b[1], 4, 1.6); }
   // under each sluice a small plunge pool
@@ -451,16 +459,46 @@ function post(seed) { return memo(`p${seed}`, () => { const h = 3 + seed % 3, s 
 
 // ---------- round 2: the causeway town's kit, the punts, the sluices, the ruins ----------
 const TIMBER = [[40, 34, 30], [56, 48, 40], [74, 64, 52]];   // tarred boards: shaded, mid, lit
-// a town house: steep slate roof over tarred timber walls, two floors of windows, a door
-function townhouse(seed) {
-  return memo(`th${seed}`, () => {
-    const w = 10 + (seed % 3), rh = 7, h = 16, s = new Spr(w, h, w >> 1, h - 1), rr = P.slate, mid = Math.floor((w - 1) / 2);
-    for (let y = 0; y < rh; y++) for (let x = 0; x < w; x++) s.set(x, y, x === mid ? rr[3] : x < mid ? rr[y === rh - 1 ? 0 : 2] : rr[y === rh - 1 ? 0 : 1]);
-    for (let y = rh - 2; y < rh; y++) for (let x = 0; x < w; x++) if (Math.abs(x - mid) <= (y - rh + 3) * 1.5 - 1) s.set(x, y, x > mid ? TIMBER[0] : TIMBER[1]);
-    for (let y = rh; y < h; y++) for (let x = 0; x < w; x++) s.set(x, y, y === rh ? TIMBER[0] : y === rh + 4 ? [34, 28, 24] : x === 0 ? TIMBER[2] : x >= w - 2 ? TIMBER[0] : x % 3 === 2 ? mix(TIMBER[1], TIMBER[0], 0.5) : TIMBER[1]);
-    windowAt(s, 2, rh + 1, 2, 2, 1); windowAt(s, w - 4, rh + 1, 2, 2, 0.85); windowAt(s, w - 4, rh + 6, 2, 2, 0.9);
-    for (let y = rh + 6; y < h; y++) { s.set(2, y, P.bark[0]); s.set(3, y, P.bark[0]); } s.set(2, rh + 6, TIMBER[2]);
-    if (seed % 2) { const cx = mid + 2; s.set(cx, 0, P.stone[2]); s.set(cx, 1, P.stone[1]); s.smoke.push([cx, -1]); }
+// a town house: tarred timber under slate. Forms: "w10" / "w14" eaves-on (back slope, 1-px ridge, front slope, the west end
+// lit), "gable" gable-on (lit west slope, dark east slope, 1-px ridge running back), "L" a 14-wide house with a gable-on wing
+function townhouse(seed, form = "w10") {
+  return memo(`th${seed}${form}`, () => {
+    const L = form === "L", gab = form === "gable", w = form === "w14" || L ? 14 : 10, rh = gab ? 6 : 5, wh = 7, h = rh + wh + (L ? 4 : 0);
+    const s = new Spr(w, h, w >> 1, h - 1), rr = P.slate;
+    const walls = (x0, x1, y0, y1) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++)
+      s.set(x, y, y === y0 ? TIMBER[0] : x === x0 ? TIMBER[2] : x >= x1 - 2 ? TIMBER[0] : (x - x0) % 3 === 2 ? mix(TIMBER[1], TIMBER[0], 0.5) : TIMBER[1]); };
+    const gableRoof = (x0, x1, y0, y1) => { const mid = Math.floor((x0 + x1 - 1) / 2);
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) s.set(x, y, x === mid ? rr[3] : y === y1 - 1 ? rr[0] : x < mid ? rr[2] : rr[1]);
+      for (let y = y1 - 2; y < y1; y++) for (let x = x0; x < x1; x++) if (Math.abs(x - mid) <= (y - y1 + 3) * 1.5 - 1) s.set(x, y, x > mid ? TIMBER[0] : TIMBER[1]); };
+    let wy = rh + 2, slots;
+    if (gab) { gableRoof(0, w, 0, rh); walls(0, w, rh, h); slots = [2, w - 4]; }
+    else {
+      const bw = L ? 8 : w;
+      for (let y = 0; y < rh; y++) for (let x = 0; x < w; x++) s.set(x, y, y === 2 ? rr[3] : y === rh - 1 ? rr[0] : x === 0 ? rr[3] : x === w - 1 ? rr[0] : y < 2 ? rr[2] : rr[1]);
+      walls(0, bw, rh, rh + wh);
+      if (L) { gableRoof(8, 14, rh - 1, rh + 4); walls(8, 14, rh + 4, h); }
+      slots = L ? [2, 5, 10] : w === 14 ? [2, 6, 10] : [2, 6];
+    }
+    const nW = 1 + (seed % 3);
+    slots.slice(0, nW).forEach((x, k) => windowAt(s, x, L && x >= 8 ? rh + 6 : wy, 2, 2, 1 - k * 0.08));
+    const dx = gab ? (seed % 2 ? 3 : w - 5) : L ? 6 : w - 3;
+    for (let y = (L && dx >= 8 ? h : rh + wh) - 3; y < (L && dx >= 8 ? h : rh + wh); y++) s.set(dx, y, P.bark[0]);
+    if (seed % 2 === 0 || form === "w14") { const cx = gab ? Math.floor((w - 1) / 2) + 2 : 3 + (seed % 3) * 2; s.set(cx, 0, P.stone[2]); s.set(cx, 1, P.stone[1]); s.smoke.push([cx, -1]); }
+    return s;
+  });
+}
+// the guildhall by the market hall: 22 wide, stone below and tarred timber above, two dormers, a double door
+function guildhall() {
+  return memo("guild", () => {
+    const w = 22, rh = 7, h = 19, s = new Spr(w, h, 11, h - 1), rr = P.slate, St = P.stone;
+    for (let y = 0; y < rh; y++) for (let x = 0; x < w; x++) s.set(x, y, y === 2 ? rr[3] : y === rh - 1 ? rr[0] : x === 0 ? rr[3] : x === w - 1 ? rr[0] : y < 2 ? rr[2] : rr[1]);
+    for (const dx of [5, 15]) { for (let y = 3; y < 6; y++) for (let x = dx - 1; x <= dx + 2; x++) s.set(x, y, y === 3 ? rr[3] : x === dx + 2 ? TIMBER[0] : TIMBER[1]); windowAt(s, dx, 4, 1, 2, 0.9); }
+    for (let y = rh; y < h; y++) for (let x = 0; x < w; x++) { const up = y < rh + 5;
+      s.set(x, y, y === rh ? TIMBER[0] : up ? (x === 0 ? TIMBER[2] : x >= w - 2 ? TIMBER[0] : x % 4 === 3 ? mix(TIMBER[1], TIMBER[0], 0.5) : TIMBER[1])
+        : y === rh + 5 ? St[1] : x === 0 ? St[4] : x >= w - 2 ? St[1] : (y + (x >> 2)) % 3 === 0 ? St[2] : St[3]); }
+    for (const x of [2, 7, 13, 18]) windowAt(s, x, rh + 2, 2, 2, 1);
+    for (const x of [2, 17]) windowAt(s, x, rh + 8, 2, 2, 0.9);
+    for (let y = rh + 7; y < h; y++) for (let x = 9; x < 13; x++) s.set(x, y, y === rh + 7 ? St[2] : x === 11 ? P.bark[1] : P.bark[0]);
     return s;
   });
 }
@@ -524,12 +562,12 @@ function keep() {
   });
 }
 // a round watchtower stump on the skerry: broken top, a window open to the sky beyond
-function stump() { return memo("stump", () => { const w = 11, h = 15, s = new Spr(w, h, 5, h - 1), St = P.stone;
-  const tops = [5, 4, 3, 3, 4, 6, 8, 8, 7, 9, 10];
-  for (let x = 0; x < w; x++) { const t = tops[x], nx = (x + 0.5 - w / 2) / (w / 2);
-    for (let y = t; y < h; y++) s.set(x, y, y === t ? (hash(x, 9, 806) > 0.5 ? P.willow[4] : St[4]) : nx < -0.6 ? St[4] : nx > 0.5 ? St[1] : nx > 0.1 ? St[2] : St[3]); }
-  for (let x = 3; x < 7; x++) s.set(x, tops[x] + 1, P.peat[1]);
-  for (let y = 8; y < 10; y++) s.c[y * w + 4] = null;
+function stump() { return memo("stump", () => { const w = 14, h = 18, s = new Spr(w, h, 7, h - 1), St = P.stone;
+  const top = (x) => Math.round(2 + x * 0.5 + (x === 5 || x === 9 ? 1 : 0));                 // the diagonal break, high on the west
+  for (let x = 0; x < w; x++) { const t = top(x), nx = (x + 0.5 - w / 2) / (w / 2);
+    for (let y = t; y < h; y++) s.set(x, y, y === t ? (hash(x, 9, 806) > 0.55 ? P.willow[4] : St[5]) : nx < -0.7 ? St[4] : nx > 0.55 ? St[1] : nx > 0.15 ? St[2] : y % 4 === 0 && hash(x, y, 809) > 0.5 ? St[2] : St[3]); }
+  for (let x = 2; x < w - 2; x++) { const t = top(x), d = 1 + (x > 3 && x < w - 4 ? 1 : 0); for (let k = 1; k <= d; k++) s.set(x, t + k, k === d && d > 1 ? P.peat[2] : P.peat[0]); }   // the hollow inside: a dark crescent
+  for (let y = 10; y < 13; y++) for (let x = 6; x < 8; x++) s.c[y * w + x] = null;          // a 2 x 3 hole, the sea through it
   for (let x = 0; x < w; x++) for (let y = h - 2; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [40, 60, 52], 0.45));
   return s; }); }
 
@@ -623,8 +661,11 @@ function bake(sunId) {
     if (reedy[i] > 0 && reedy[i + W] <= 0 && !kind[i + W]) put(i, mix([img[i * 3], img[i * 3 + 1], img[i * 3 + 2]], INK, 0.45));
     else if (reedy[i] > 0 && reedy[i - W] <= 0 && hash(x, y, 111) > 0.4) put(i, P.reed[6]);
   }
+  // the town's plank walk behind its west row, from the north end down to the staithe on the beck
+  { const rsp = smooth(ROAD, 10), rxW = (yy) => { for (let k = 0; k < rsp.length - 1; k++) { const a = rsp[k], b = rsp[k + 1]; if ((a[1] - yy) * (b[1] - yy) <= 0 && a[1] !== b[1]) return lerp(a[0], b[0], (yy - a[1]) / (b[1] - a[1])); } return TOWN.x; };
+    for (let y = 338; y < 402; y++) { const x = Math.round(rxW(y) - 37); for (const xx of [x, x + 1]) { const i = y * W + xx; if (road[i]) continue; if (kind[i]) { if (y > 396) put(i, P.bark[3]); continue; } put(i, xx === x ? [150, 140, 112] : [124, 114, 92]); } } }
   // yards and gardens behind the houses: vegetable rows, a wattle fence round each
-  for (const [gx, gy, gw, gh] of [[384, 342, 13, 9], [446, 340, 14, 9], [398, 418, 12, 9], [630, 278, 12, 8]])
+  for (const [gx, gy, gw, gh] of [[364, 336, 12, 8], [452, 334, 14, 8], [372, 432, 12, 9], [630, 278, 12, 8]])
     for (let y = gy; y < gy + gh; y++) for (let x = gx; x < gx + gw; x++) { const i = y * W + x; if (kind[i] || road[i]) continue;
       const edge = x === gx || y === gy || x === gx + gw - 1 || y === gy + gh - 1;
       put(i, edge ? (y === gy + gh - 1 || x === gx + gw - 1 ? P.bark[1] : P.bark[3]) : (y - gy) % 2 ? P.mud[2] : P.fen[5]); }
@@ -763,12 +804,18 @@ function bake(sunId) {
   // hall, cross, well and stalls, lanterns, gardens behind, a staithe on the town beck with punts
   const wetY = (x, y) => { for (let d = 0; d < 10; d++) for (const sg of [1, -1]) { const yy = y + d * sg; if (yy >= 0 && yy < H && kind[yy * W + x] && dL[yy * W + x] >= 2) return yy; } return y; };
   { const rsp = smooth(ROAD, 10), rx = (yy) => { for (let k = 0; k < rsp.length - 1; k++) { const a = rsp[k], b = rsp[k + 1]; if ((a[1] - yy) * (b[1] - yy) <= 0 && a[1] !== b[1]) return lerp(a[0], b[0], (yy - a[1]) / (b[1] - a[1])); } return TOWN.x; };
-    for (const [yy, dx, sd] of [[352, -14, 11], [352, 15, 12], [364, -15, 13], [364, 16, 14], [376, -25, 15], [389, -25, 16], [373, -40, 17], [387, -41, 18], [428, -14, 19], [440, -15, 20], [432, 16, 21], [443, 20, 22]])
-      add(townhouse(sd), rx(yy) + dx, yy, { house: 1 });
+    for (const [yy, dx, sd, fm] of [
+      [344, -14, 11, "w10"], [355, -17, 12, "gable"], [366, -15, 13, "w10"], [378, -27, 14, "w14"], [390, -25, 15, "gable"],      // west, on the road
+      [349, -47, 16, "w10"], [360, -49, 17, "L"], [372, -46, 18, "gable"], [384, -49, 19, "w14"],                             // west, behind, on the plank walk
+      [346, 15, 20, "w14"], [356, 14, 21, "gable"], [367, 16, 22, "w10"],                                                      // east, on the road
+      [425, -14, 23, "gable"], [436, -18, 24, "w14"], [447, -14, 25, "w10"], [430, -32, 26, "L"], [442, -32, 27, "w10"],        // south of the beck, west
+      [428, 17, 28, "w14"], [439, 15, 29, "gable"], [437, 31, 30, "w10"]])                                                     // south of the beck, east
+      add(townhouse(sd, fm), rx(yy) + dx + (sd % 3) - 1, yy + ((sd * 7) % 3), { house: 1 });
+    add(guildhall(), rx(364) + 35, 364, { house: 1 });
     add(marketHall(), rx(386) + 28, 386, { house: 1 });
-    add(stall(1), rx(375) - 8, 375); add(stall(2), rx(385) + 8, 385); add(cross(), rx(381), 381); add(wellHead(), rx(388) - 9, 389);
+    add(stall(1), rx(375) - 8, 375); add(stall(2), rx(385) + 8, 385); add(stall(3), rx(372) + 8, 372); add(stall(4), rx(386) - 9, 386); add(cross(), rx(381), 381); add(wellHead(), rx(380) - 9, 381);
     for (const [yy, dx] of [[367, -17], [367, 17], [394, -12], [394, 13], [414, -10], [414, 11]]) add(lantern(), rx(yy) + dx, yy);
-    add(punt(1), 404, wetY(404, 403) + 1, { reflect: 1 }); add(punt(2), 374, wetY(374, 401) + 1, { reflect: 1 });
+    add(punt(1), 404, wetY(404, 403) + 1, { reflect: 1 }); add(punt(2), 389, wetY(389, 401) + 1, { reflect: 1 }); add(punt(5), 366, wetY(366, 404) + 1, { reflect: 1 });
   }
   // lone fen cottages on their holms, each with a punt drawn up and a peat stack
   HOLMS.forEach(([hx, hy, rx], k) => { add(cottage(30 + k, k === 1 ? "slate" : "thatch"), hx - 1, hy + 2, { house: 1 });
@@ -798,9 +845,10 @@ function bake(sunId) {
   for (let k = 0; k < 9; k++) add(post(k), 40 + k * 9, 532 + k * 3.6, { reflect: 1 });
   for (let k = 0; k < 6; k++) add(post(k + 2), 236 + k * 7, 630 - k * 2, { reflect: 1 });
   for (const [x, y] of [[70, 560], [206, 628], [118, 604]]) add(deadTree(x % 12, 0.9), x, y, { reflect: 1 });
-  add(stump(), 96, 605, { reflect: 1 });                    // a watchtower stump on the skerry
+  add(stump(), 94, 606, { reflect: 1 });                    // a watchtower stump on the skerry
+  for (const [dx, dy] of [[9, 1], [12, 2], [14, 0]]) add(kerb(), 94 + dx, 606 + dy, { reflect: 1 });   // its fallen blocks spilling east
   // withy fences across the delta channels (eel traps)
-  for (let k = 0; k < 5; k++) add(post(k), 296 + k * 3, 262 + k);
+  for (let k = 0; k < 5; k++) add(post(k), 278 + k * 3, 250 + k);
   items.sort((a, b) => a.y - b.y);
   // shadows: every sprite pixel thrown along the fall by its height above its base
   const len = S.len;
@@ -904,6 +952,7 @@ function frameInto(d, B, frame) {
   for (const [fx, fy, ux, uy] of B.falls) for (let k = 0; k < 7; k++) for (let l = -1; l <= 1; l++) {   // white water tumbling out under each sluice
     const x = Math.round(fx + ux * k - uy * l), y = Math.round(fy + uy * k + ux * l); if (!kind[y * W + x]) continue;
     if (k < 2 || hash(k * 3 + l, frame, 511) > 0.35 + k * 0.08) set(x, y, [226, 232, 224], k < 2 ? 0.9 : 0.75 - k * 0.07); }
+  for (let k = 0; k < 2; k++) { const a = ph + k * 3.14; bird(94 + Math.cos(a) * 14, 578 + Math.sin(a) * 5, (frame + k) % 3 === 2, [30, 26, 30]); }   // two crows over the stump
   for (let k = 0; k < 3; k++) { const a = -ph + k * 2.1; bird(110 + Math.cos(a) * 40, 560 + Math.sin(a) * 14, (frame + k) % 4 < 2, [226, 228, 222]); }
   // a punt on the Reedmaze's mere, drifting along its north side and back
   { const x = Math.round(MAZE.x - 20 + 16 * Math.sin(ph)), y = MAZE.y - 4;
