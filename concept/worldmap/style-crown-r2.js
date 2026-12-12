@@ -458,7 +458,7 @@ const ruinWall = (hs, nx, ny, seed) => {
       else { const t = 0.3 + 0.55 * fb + course; sp.set(x + 1, yy, grade(WALL_STONE[Math.round(clamp(t * 4, 0, 4))], t)); }
     }
     // the broken top: a row of turf, the walk's far edge where the wall still stands full
-    const tt = top + 3 - hx; sp.set(x + 1, tt, grade(RAMP[MAT.GRASS][3], 0.7)); if (hx > top - 3) sp.set(x + 1, tt - 1, grade(RAMP[MAT.GRASS][2], 0.6));
+    const tt = top + 3 - hx, turf = hash(x >> 1, seed + 5) < 0.4; sp.set(x + 1, tt, turf ? grade(RAMP[MAT.GRASS][3], 0.7) : grade(WALL_STONE[4], 0.85)); if (hx > top - 3) sp.set(x + 1, tt - 1, turf ? grade(RAMP[MAT.GRASS][2], 0.6) : grade(WALL_STONE[3], 0.7));
   }
   sp.outline(0.6); return sp;
 };
@@ -474,13 +474,13 @@ const ruinTower = (r, wh, seed) => {
       sp.set(x + r + 1, base - y, y < ivy ? grade(RAMP_IVY[Math.round(clamp(t * 3, 0, 4))], t) : grade(WALL_STONE[Math.round(clamp(t * 4, 0, 4))], t));
     }
     // the far wall's inner face over the broken rim: shaded stone, a little turf on its top
-    const far = wh - Math.max(0, brk(-x) - 3), rim = Math.round(r * 0.5);
-    for (let y = hx; y < Math.min(far, hx + rim + 2); y++) { if (Math.abs(x) > r - 1) continue; sp.set(x + r + 1, base - y, grade(WALL_STONE[1], 0.25)); }
-    sp.set(x + r + 1, base - hx, grade(RAMP[MAT.GRASS][3], 0.7));
+    const rim = Math.max(1, Math.round(r * 0.35));      // only a sliver of the far wall's inner face shows over each broken column
+    for (let y = hx; y < hx + rim; y++) { if (Math.abs(x) > r - 1) continue; sp.set(x + r + 1, base - y, grade(WALL_STONE[1], 0.25)); }
+    sp.set(x + r + 1, base - hx - rim, hash(x, seed + 2) < 0.5 ? grade(RAMP[MAT.GRASS][3], 0.7) : grade(WALL_STONE[4], 0.85));
   }
   for (const [hx, hy] of [[-Math.round(r * 0.35), 7], [Math.round(r * 0.3), 15], [-1, 22]]) if (hy < wh - brk(hx) - 2) holes.push([hx + r + 1, base - hy]);
   sp.outline(0.6);
-  for (const [x, y] of holes) for (const [dx, dy] of [[0, 0], [0, -1], [1, 0], [1, -1]]) { const i = (y + dy) * sp.w + x + dx; if (i >= 0 && i < sp.a.length) sp.a[i] = 0; }   // see right through
+  for (const [x, y] of holes) for (const [dx, dy] of [[0, 0], [0, -1], [0, -2], [1, 0], [1, -1], [1, -2]]) { const i = (y + dy) * sp.w + x + dx; if (i >= 0 && i < sp.a.length) sp.a[i] = 0; }   // see right through
   return sp;
 };
 
