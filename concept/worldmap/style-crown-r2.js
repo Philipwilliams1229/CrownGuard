@@ -135,12 +135,12 @@ const SKERRY = { u: 229, v: 51, r: 2.6 };
 const STOPS = { crowstair: [22, 150], wardenmoor: [57, 55], blackcliff: [157, 68], undercliff: [194, 150], ir5: [101, 152] };
 const ROAD = [   // straightish legs, soft corners: bends toward each bridge, hugs a field edge
   polyInfo([[22, 150], [21, 138], [22, 126], [25.5, 106], [26.5, 98], [30, 84], [44, 68], [57, 55]]),
-  polyInfo([[57, 55], [70, 48], [86, 42], [99, 40], [112, 41], [128, 50], [143, 60], [157, 68]]),
+  polyInfo([[57, 55], [70, 48], [80, 43.6], [89, 40], [93, 40], [97, 40], [101, 40], [105, 40], [109, 40], [112.5, 41.1], [128, 50], [143, 60], [157, 68]]),   // round 3: straight from u 93 to 105, square over the Aldwater
   polyInfo([[157, 68], [165, 77], [171, 88], [176, 100], [178.5, 114], [181, 128], [187, 142], [194, 150]]),
-  polyInfo([[194, 150], [180, 154], [164, 154.5], [146.5, 152], [130, 152.5], [114, 152.5], [101, 152]]),
+  polyInfo([[194, 150], [180, 154], [164, 154.5], [156, 152.3], [152, 152.3], [148, 152.3], [144, 152.3], [140, 152.3], [130, 152.5], [114, 152.5], [101, 152]]),
 ];
 const LANES = [
-  polyInfo([[22, 150], [38, 143], [55, 138], [63, 134], [70, 129]]),          // over the West Bridge to the west gate
+  polyInfo([[22, 150], [34, 144.5], [41.96, 141.28], [45.84, 140.32], [49.72, 139.36], [53.6, 138.4], [57.48, 137.44], [61.36, 136.48], [65.24, 135.52], [70, 129]]),   // over the West Bridge to the west gate, straight and square across the arm
   polyInfo([[101, 152], [101, 143]]),                                          // the gate stop to the south gate
   polyInfo([[132, 129], [138, 140], [140, 152]]),                              // the east gate down to the road
   polyInfo([[157, 68], [168, 68], [178, 66]]),                                 // Blackcliff to its quay
@@ -149,10 +149,14 @@ const LANES = [
   polyInfo([[174.9, 97.6], [178.5, 97], [182.2, 96.6]]),                       // round 2: up to Thornhill's gate
   polyInfo([[32, 64], [24, 59], [15, 55.5]]),                                  // a hollow-way up to Ealdwatch's breach
 ];
-const BRIDGES = [  // [u, v, half-span (units), deck rise]
-  { u: 99, v: 40, half: 7, along: "x" },
-  { u: 54.5, v: 138, half: 7, along: "x" },
-  { u: 146.5, v: 152, half: 4.5, along: "x" },
+// round 3, note 7: a bridge is the road continued. Each names the road it carries and a point in the water; its
+// deck is that road's own pixels (same centre line, heading, width), lifted over the water in a hump that starts and
+// ends at the road's own height on each bank, its kerbs parapet stone, arches cut in its south face
+const BRIDGES = [
+  { P: ROAD[1], u: 99, v: 40, hump: 10, half: 1.5 },           // the North Bridge
+  { P: LANES[0], u: 53.6, v: 138.4, hump: 10, half: 0.75 },    // the West Bridge
+  { P: ROAD[3], u: 146.5, v: 152.3, hump: 7, half: 1.5 },      // the south bridge over the east arm
+  { P: ROAD[1], u: FORD[0], v: FORD[1], hump: 3, half: 1.5, culvert: 1 },   // the moor beck's culvert
 ];
 const FIELDS = [   // patch-unit quads, kinds stubble | plough | green | pasture
   { k: "stubble", p: [[28, 86], [47, 83], [49, 100], [30, 104]], rows: 0.25 },
@@ -493,7 +497,7 @@ function build(sunId) {
   SUN = SUNS[sunId] || SUNS.noon;
   WINDOWS = []; CHIMNEYS = []; BANNERS = []; LAMPS = [];
   const Hf = new Float32Array(W * WR), mat = new Uint8Array(W * WR), wat = new Uint8Array(W * WR), dep = new Float32Array(W * WR), along = new Float32Array(W * WR);
-  const tone = new Float32Array(W * WR), rcl = new Uint8Array(W * WR), fom = new Uint8Array(W * WR), ealP = new Uint8Array(W * WR);
+  const tone = new Float32Array(W * WR), rcl = new Uint8Array(W * WR), spr = new Uint8Array(W * WR), fom = new Uint8Array(W * WR), ealP = new Uint8Array(W * WR);
   const I = (x, wy) => (wy - WY0) * W + x;
 
   // --- heights, water, materials
@@ -542,15 +546,28 @@ function build(sunId) {
     const rw = sstep(crest + 6, crest - 52, v);
     let rc = 0;
     if (rw > 0) {
-      let best = 0, second = 0, side = 0, scree = false;
-      for (const R of RIDGES) {
-        const pu = u - R.u, pv = v - R.v, al = pu * RDX + pv * RDY, pp = pu * RNX + pv * RNY;
+      let best = 0, second = 0, side = 0, scree = false, bal = 0, bpp = 0, bri = -1;
+      for (let ri = 0; ri < RIDGES.length; ri++) {
+        const R = RIDGES[ri], pu = u - R.u, pv = v - R.v, al = pu * RDX + pv * RDY, pp = pu * RNX + pv * RNY;
         const t = R.h * sstep(-4, R.len, al) * sstep(R.len + 7, R.len + 1, al) * Math.max(0, 1 - Math.abs(pp) / (pp < 0 ? R.ww : R.we));
-        if (t > best) { second = best; best = t; side = pp < 0 ? 1 : 2; } else if (t > second) second = t;
+        if (t > best) { second = best; best = t; side = pp < 0 ? 1 : 2; bal = al; bpp = pp; bri = ri; } else if (t > second) second = t;
         if (al > -9 && al < 9 && Math.abs(pp) < (9 - al) * 0.55) scree = true;
       }
       best *= sstep(0, 0.3, rw);
-      const apron = 46 * rw;
+      // round 3, note 8: spurs running down each flank from the spine with gullies between them (a ridged noise
+      // stretched across the spine), and finer buttress breaks, so the light breaks the flanks into planes of
+      // ~10-20 art px instead of two flat triangles
+      let spur = 0.5;
+      if (bri >= 0 && best > 6) {
+        const R = RIDGES[bri];
+        spur = 1 - Math.abs(2 * fbm(bal / 2.2 + bri * 7.3, bpp / 6 + bri * 3.1, 3) - 1);
+        const fine = fbm(u / 1.2 + 11, v / 1.2, 2) - 0.5;
+        best = Math.max(0, best + (best / R.h) * (50 * (spur - 0.55) + 18 * fine) * sstep(4, 34, best));
+      }
+      // the foothill apron gets its own spurs, running down the screen from the crest
+      const aspur = 1 - Math.abs(2 * fbm(u / 1.9 + 40, v / 5.5, 3) - 1);
+      const apron = Math.max(0, 46 * rw + rw * (26 * (aspur - 0.55) + 9 * (fbm(u / 1.1, v / 1.1 + 5, 2) - 0.5)));
+      spr[i] = Math.round(clamp(best > apron ? spur : aspur) * 255);
       let hm = Math.max(best, apron);
       rc = best > apron + 2 ? (best - second < 5 && second > apron + 10 ? 3 : side) : apron > 8 ? (apron < 24 ? 5 : 6) : 0;
       if (scree && best < 110 && rc !== 0) rc = 4;
@@ -655,12 +672,38 @@ function build(sunId) {
     if (r < 1 && mat[i] !== MAT.PAVE && mat[i] !== MAT.QUAY) { mat[i] = MAT.TRAMP; tone[i] = r < 0.6 ? 0.55 : 0.4; }
   }
   for (const P of ROAD) paintRoad(P, 1.5, MAT.ROAD);
-  for (const P of LANES) paintRoad(P, 0.75, P === LANES[1] || P === LANES[2] ? MAT.ROAD : MAT.LANE);
-  // the culvert: where the road meets the moor beck a stone slab carries it over, the beck dark in its mouth below
-  for (let wy = Math.round((FORD[1] - 3) * S); wy < (FORD[1] + 3) * S; wy++) for (let x = Math.round((FORD[0] - 3) * S); x < (FORD[0] + 3) * S; x++) {
-    const i = I(x, wy), [dr] = nearest(ROAD[1], x / S, wy / S);
-    if (dr < 1.75 && (wat[i] === 4 || Math.hypot(x / S - FORD[0], wy / S - FORD[1]) < 1.2)) { wat[i] = 0; mat[i] = MAT.QUAY; Hf[i] = 2.5; }
+  for (const P of LANES) paintRoad(P, 0.75, P === LANES[0] || P === LANES[1] || P === LANES[2] ? MAT.ROAD : MAT.LANE);
+  // bridges (round 3, note 7): walk the road's own centre line out of the water both ways, then lift every pixel
+  // of the road between the two abutments into a deck; nothing is placed by hand
+  const ptAt = (P, sq) => { const L = P.L, p = P.pts; let k = 0; while (k < L.length - 2 && L[k + 1] < sq) k++; const t = clamp((sq - L[k]) / ((L[k + 1] - L[k]) || 1)); return [lerp(p[k][0], p[k + 1][0], t), lerp(p[k][1], p[k + 1][1], t)]; };
+  const DECKS = []; REPORT.bridges = [];
+  for (const br of BRIDGES) {
+    const P = br.P, [, sc] = nearest(P, br.u, br.v), w = br.half + 0.25;
+    const wetAt = (sq) => { const a = ptAt(P, sq), b = ptAt(P, sq + 0.05), tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1;
+      for (let o = -w; o <= w; o += 0.25) { const x = Math.round((a[0] - ty / tl * o) * S), wy = Math.round((a[1] + tx / tl * o) * S); if (wat[I(clamp(x, 0, W - 1), wy)]) return true; } return false; };
+    let sA = sc, sB = sc; while (sA > sc - 20 && wetAt(sA - 0.1)) sA -= 0.1; while (sB < sc + 20 && wetAt(sB + 0.1)) sB += 0.1;
+    const m = br.culvert ? 0.6 : 1.6, eA = sA - m, eB = sB + m, pa = ptAt(P, eA), pb = ptAt(P, eB);
+    const HA = HAt(pa[0] * S, pa[1] * S), HB = HAt(pb[0] * S, pb[1] * S);
+    const dk = { br, sA, sB, eA, eB, cols: new Map() };
+    const x0 = Math.floor(Math.min(pa[0], pb[0]) * S - 12), x1 = Math.ceil(Math.max(pa[0], pb[0]) * S + 12), y0 = Math.floor(Math.min(pa[1], pb[1]) * S - 12), y1 = Math.ceil(Math.max(pa[1], pb[1]) * S + 12);
+    for (let wy = y0; wy <= y1; wy++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) {
+      const [d, sq] = nearest(P, x / S, wy / S); if (d > w || sq < eA || sq > eB) continue;
+      const i = I(x, wy), f = (sq - eA) / (eB - eA), wet = wat[i];
+      const end = Math.min(sstep(0, 0.35, (sq - eA)), sstep(0, 0.35, (eB - sq)));
+      Hf[i] = lerp(HA, HB, f) + br.hump * Math.sin(Math.PI * f) + (d > br.half ? 1.5 * end : 0);
+      wat[i] = 0; rcl[i] = 0;
+      if (d > br.half) { mat[i] = MAT.QUAY; tone[i] = 0.5; }
+      else { mat[i] = MAT.ROAD; tone[i] = ((x + (wy >> 2)) % 5 === 0 || wy % 4 === 0 ? -0.08 : 0) + (hash(x >> 1, wy >> 1) - 0.5) * 0.12; }
+      // the south face: the deck's nearest row in each column, kept with whether water lies under it
+      const c = dk.cols.get(x); if (!c || wy > c.wy) dk.cols.set(x, { wy, H: Hf[i], f, fw: (sq - sA) / ((sB - sA) || 1), wet: wet || wat[I(x, Math.min(WY1 - 1, wy + 2))] ? 1 : 0 });
+    }
+    DECKS.push(dk);
+    const ta = ptAt(P, sA), tb = ptAt(P, sB), hd = Math.atan2(tb[1] - ta[1], tb[0] - ta[0]) * 180 / Math.PI;
+    REPORT.bridges.push({ at: [+br.u.toFixed(1), +br.v.toFixed(1)], span: +(sB - sA).toFixed(1), heading: +hd.toFixed(1), HA: +HA.toFixed(1), HB: +HB.toFixed(1) });
   }
+  // every place a road or lane still runs into water (it should be none: each crossing above is a bridge)
+  REPORT.wetRoads = [];
+  [...ROAD, ...LANES].forEach((P, k) => { for (let sq = 0; sq < P.L[P.L.length - 1]; sq += 0.25) { const [u, v] = ptAt(P, sq), wy = Math.round(v * S), x = Math.round(u * S); if (x >= 0 && x < W && wy >= WY0 && wy < WY1 && wat[I(x, wy)]) { REPORT.wetRoads.push([k, +u.toFixed(1), +v.toFixed(1)]); sq += 3; } } });
   // round 3, rule 1: no slivers. Each field's pieces left after the roads, lanes and water cut it are
   // flood-filled; a piece under ~56 x 40 art px (or thinner than 28 px either way) goes back to verge grass
   {
@@ -880,7 +923,7 @@ function build(sunId) {
     // round 3: the high street's houses stand back from the road on both sides: a north row whose feet are
     // 2.4 units north of the road's line, a south row far enough south that its roofs (~19 px tall) clear it
     [106.6, 36.8, ROOF_TILE, WALL_LIME, 1], [109.8, 36.2, ROOF_THATCH, WALL_TIMBER, 0], [106, 35.4, ROOF_TILE, WALL_TIMBER, 0], [109.4, 35, ROOF_SLATE, WALL_LIME, 1], [113.2, 35.2, ROOF_TILE, WALL_LIME, 0],
-    [106.6, 47.9, ROOF_TILE, WALL_TIMBER, 1], [110.2, 48.1, ROOF_SLATE, WALL_LIME, 0],
+    [106.6, 47.9, ROOF_TILE, WALL_TIMBER, 1], [110.4, 49.4, ROOF_SLATE, WALL_LIME, 0],
     [116.4, 51.4, ROOF_TILE, WALL_LIME, 1], [113.2, 52.4, ROOF_THATCH, WALL_TIMBER, 0],
     [105.8, 52.2, ROOF_THATCH, WALL_LIME, 0], [109.4, 52.6, ROOF_TILE, WALL_TIMBER, 1],
     [88.6, 45.6, ROOF_THATCH, WALL_LIME, 1], [92, 46.4, ROOF_TILE, WALL_TIMBER, 0], [89.8, 49.6, ROOF_THATCH, WALL_TIMBER, 0],
@@ -1084,24 +1127,58 @@ function build(sunId) {
             // the Rimewall's planes: flat stepped tones, no dither, no speckle
             const k = rcl[i], west = SUNS_WEST(), shade = k >= 5 && k !== 10 ? sh[i] : 0;   // the planes take their tone from their facing
             let idx, RR = RAMP[MAT.ROCK];
-            if (k === 1 || k === 2) idx = (k === 1) === west ? 3 : 1;
-            else if (k === 7) idx = 3; else if (k === 8) idx = 1;
-            else if (k === 3) idx = 2;
-            else if (k === 4 || k === 11) { RR = RAMP[MAT.SCREE]; idx = 2; }
+            const sp = spr[i] / 255;
+            // the facing read pixel by pixel (the smoothed one above blurs the spurs away)
+            const g1x = (Hf[I(Math.min(W - 1, x + 1), wy)] - Hf[I(Math.max(0, x - 1), wy)]) / 2, g1y = (Hf[I(x, Math.min(WY1 - 1, wy + 1))] - Hf[I(x, Math.max(WY0, wy - 1))]) / 2;
+            const n1 = Math.hypot(g1x, g1y, 1), b = lightOf(-g1x / n1, -g1y / n1, 1 / n1);
+            if (k === 1 || k === 2 || k === 3) {
+              // round 3, note 8: each facet takes its step from its own facing (the rock rule: lit / mid / shaded
+              // / deep), the spur crests catch a lighter edge, the gully floors drop a step
+              idx = b > 0.48 ? 3 : b > 0.12 ? 2 : b > -0.25 ? 1 : 0;
+              if (idx === 0) idx = sp > 0.78 ? 2 : sp > 0.42 ? 1 : 0;      // the shaded flank: spurs catch the sky, gullies sink
+              else if (sp > 0.8) idx = Math.min(4, idx + 1);
+              else if (sp < 0.3) idx--;
+              // a steep face seen head-on runs many rows from one ground pixel: ledges and cracks break the run
+              if (sy - top > 2) {
+                if ((sy + (x >> 2) + ((hash(x >> 2, 9) * 5) | 0)) % 6 === 0) idx = Math.max(0, idx - 1);
+                else if (hash(x >> 1, sy >> 2) > 0.84) idx = Math.min(4, idx + 1);
+              }
+            }
+            // the gorge walls keep their sun side, broken into buttresses and chutes with a stratum every 5 px
+            else if (k === 7) idx = Math.max(1, Math.min(4, 3 + (sp > 0.82 ? 1 : 0) - (sp < 0.3 ? 1 : 0) - ((sy + (x >> 3)) % 5 === 0 ? 1 : 0)));
+            else if (k === 8) idx = Math.max(0, Math.min(2, 1 + (sp > 0.75 ? 1 : 0) - (sp < 0.3 ? 1 : 0) - ((sy + (x >> 3)) % 5 === 0 ? 1 : 0)));
+            else if (k === 4 || k === 11) {            // scree: stepped by facing, a speckle of stones, streaks down the fan
+              RR = RAMP[MAT.SCREE]; idx = b > 0.35 ? 3 : b > -0.1 ? 2 : 1;
+              const hs = hash(x, sy);
+              if (hs > 0.9) idx = Math.min(4, idx + 1); else if (hs < 0.08 || (x + (sy >> 2)) % 7 === 0) idx = Math.max(0, idx - 1);
+            }
             else if (k === 12) { RR = RAMP[MAT.SCREE]; idx = 3; }
             else if (k === 10) {          // a buttress face: lit cap, mid face, dark east return, one joint
               const u = x / S; let e = 99, w0 = 0; for (const b of BUTT) if (u >= b[0] - 0.3 && u <= b[1] + 0.3) { e = (b[1] - u) * S; w0 = (u - b[0]) * S; }
               idx = sy - top < 3 ? 3 : e < Math.min(6, (e + w0) / 3) ? 1 : 2;
             }
-            else if (k === 6) idx = 2; else { RR = FOOT; idx = h < 26 ? 1 : 2; }
+            else if (k === 6 || k === 5) {
+              // the foothills under the tree line: olive turf stepped by facing, a dark conifer belt below ~40
+              RR = k === 6 ? RAMP[MAT.SCREE] : FOOT; idx = k === 6 ? (b > 0.45 ? 3 : b > 0.1 ? 2 : b > -0.25 ? 1 : 0) : (b > 0.3 ? 2 : b > -0.1 ? 1 : 0);
+              if (k === 6 && sp > 0.88) idx = Math.min(4, idx + 1); else if (k === 6 && sp < 0.12 && idx > 0) idx--;
+              const xs = x + ((sy >> 2) & 1) * 2 + ((hash(sy >> 2, 61) * 3) | 0), cxp = xs >> 2, cyp = sy >> 2, dx = xs & 3, dy = sy & 3, belt = 40 + 14 * (fbm(x / 30, 5.5, 2) - 0.5);
+              if (h < belt && hash(cxp, cyp + 300) < 0.75 * sstep(belt, belt - 10, h) && dx < 3 && dy >= Math.abs(dx - 1)) {
+                RR = TREE.pine.crown; idx = (dx === 0) === west ? 2 : dy === 3 ? 0 : 1;
+              }
+            }
+            else { RR = FOOT; idx = h < 26 ? 1 : 2; }
             const lit = idx >= 3;
-            if (shade && idx > 0 && k < 5) idx = Math.min(idx, 1);
+            if (shade && idx > 0 && k < 5) idx = (k === 1 || k === 2 || k === 3) ? Math.max(0, idx - 1) : Math.min(idx, 1);   // in cast shadow the facets keep their steps, one down
             if (shade && k >= 5) idx = Math.max(0, idx - 1);
             // snow: the sunward planes above one stepped snowline, pale-blue shade on the far planes
             const sl = SNOWLINE + 14 * Math.floor(hash(x >> 4, 77) * 3);
             if ((k === 1 || k === 2 || k === 7 || k === 3) && h > sl) {
-              if (lit && !shade) { RR = RAMP[MAT.SNOW]; idx = 4; }
-              else if (h > sl + 20) { RR = RAMP[MAT.SNOW]; idx = shade && lit ? 2 : 1; }
+              if (lit && !shade) { RR = RAMP[MAT.SNOW]; idx = sp > 0.72 ? 4 : sp > 0.3 ? 3 : 2; }
+              else if (h > sl + 20) { RR = RAMP[MAT.SNOW]; idx = sp > 0.75 ? 2 : sp > 0.35 ? 1 : 0; }
+            }
+            // snow lies on in the gullies well below the line, toned by their facing
+            if ((k === 1 || k === 2 || k === 3) && RR !== RAMP[MAT.SNOW] && sp < 0.22 + 0.25 * sstep(sl - 50, sl, h) && h > sl - 46) {
+              RR = RAMP[MAT.SNOW]; idx = b > 0.48 ? 3 : b > 0.12 ? 2 : 1;
             }
             c = grade(RR[idx], lit && !shade ? 0.85 : idx >= 2 ? 0.5 : 0.25);
             if (shade && SUN.warm) c = mix(c, [40, 30, 78], 0.18 * SUN.cool);
@@ -1172,6 +1249,27 @@ function build(sunId) {
     for (let yy = -1; yy <= 2; yy++) for (let xx = -4; xx <= 4; xx++) if ((xx / 4.5) ** 2 + (yy / 2.2) ** 2 < 1) { const o = ((fsy + yy) * W + fx + xx) * 4; if (o >= 0 && o < pix.length) { const cc = (xx + yy) & 1 ? [210, 230, 228] : [150, 196, 196]; pix[o] = cc[0]; pix[o + 1] = cc[1]; pix[o + 2] = cc[2]; wpx.push((fsy + yy) * W + fx + xx, 6, 1, xx * 3 + yy * 7, fwy); } }
   }
 
+  // bridge arches (round 3, note 7): cut into each deck's south face where it stands over water. The face is the
+  // projection's own (the deck's kerb stone, lit by its facing); each arch is a dark round opening with a pale
+  // voussoir ring, the middle one the widest
+  for (const dk of DECKS) {
+    const n = dk.br.culvert ? 1 : (dk.sB - dk.sA) > 6 ? 3 : 1, edges = n === 1 ? [0, 1] : [0, 0.3, 0.7, 1];
+    for (const [x, c] of dk.cols) {
+      if (!c.wet) continue;
+      const fw = c.fw; let k = 0; while (k < n - 1 && fw > edges[k + 1]) k++;
+      const a = ((fw - edges[k]) / (edges[k + 1] - edges[k])) * 2 - 1, pier = n === 1 ? 0.06 : 0.16;
+      if (Math.abs(a) > 1 - pier || fw < -0.02 || fw > 1.02) continue;
+      const top = Math.floor(c.wy - c.H * KZ), faceH = c.wy - top, aa = a / (1 - pier), rise = Math.sqrt(Math.max(0, 1 - aa * aa)) * Math.max(1, faceH - 2);
+      for (let sy = top + 1; sy <= c.wy + 1 && sy < H; sy++) {
+        if (sy < 0 || Math.abs(depth[sy * W + x] - c.wy) > 2) continue;
+        const hh = c.wy + 1 - sy, o = (sy * W + x) * 4;
+        let col = null;
+        if (hh < rise) col = grade(mix(WATER[6], INK, 0.45), 0.2);
+        else if (hh < rise + 1 && rise > 1) col = grade(WALL_STONE[3], 0.75);
+        if (col) { pix[o] = col[0]; pix[o + 1] = col[1]; pix[o + 2] = col[2]; }
+      }
+    }
+  }
   // --- the objects, in depth order
   const blit = (sp, X, sy, skipWin) => {
     const x0 = Math.round(X - sp.ax), y0 = Math.round(sy - sp.ay);
@@ -1191,30 +1289,6 @@ function build(sunId) {
     if (o.keep || o.ctower || o.spire) BANNERS.push([x0 + (o.sp.top ? o.sp.top[0] : 24), y0 + (o.sp.top ? o.sp.top[1] : 20), o.keep ? 2 : 1]);
     if (o.beacon) LAMPS.push([x0 + 5, y0 + 5]);
     if (o.harbour) LAMPS.push([x0 + o.sp.top[0], y0 + o.sp.top[1] + 1, 1]);
-  }
-  // bridges: stone humpbacks across each arm, the deck in the road's flags, arches over the water
-  for (const br of BRIDGES) {
-    const cx = br.u * S, cy = br.v * S, half = br.half * S, deckH = 7;
-    for (let x = Math.round(cx - half); x <= cx + half; x++) {
-      const t = (x - cx) / half, hump = Math.round((1 - t * t) * 4), base = Math.round(cy - deckH - hump);
-      for (let y = -5; y <= 0; y++) {                                         // the deck (top view, 6 px deep)
-        const edge = y === -5 || y === 0, c = edge ? grade(pick(WALL_STONE, 0.65, x, y), 0.7) : grade(pick(RAMP[MAT.ROAD], 0.5 + (hash(x >> 1, y) - 0.5) * 0.3, x, y), 0.6);
-        const o = ((base + y) * W + x) * 4; pix[o] = c[0]; pix[o + 1] = c[1]; pix[o + 2] = c[2];
-      }
-      const o2 = ((base - 6) * W + x) * 4, cp = grade(WALL_STONE[3], 0.7); pix[o2] = cp[0]; pix[o2 + 1] = cp[1]; pix[o2 + 2] = cp[2];
-      // the south face down to the water, two arches
-      const faceB = Math.round(cy + 1);
-      for (let y = base + 1; y <= faceB; y++) {
-        const ax = Math.abs(t) * 2 - 1, archTop = faceB - Math.round(Math.sqrt(Math.max(0, 1 - ax * ax)) * (deckH + 1));
-        const inArch = Math.abs(t) > 0.12 && Math.abs(t) < 0.92 && y > archTop + 1;
-        let c;
-        if (inArch) c = grade(mix(WATER[6], INK, 0.4), 0.2);
-        else { const tt = 0.3 + 0.55 * lightOf(0, 1, 0.1) + (((x >> 2) + y) % 3 === 0 ? -0.1 : 0) + (y === base + 1 ? -0.15 : 0); c = grade(pick(WALL_STONE, tt, x, y), tt); }
-        const o = (y * W + x) * 4; pix[o] = c[0]; pix[o + 1] = c[1]; pix[o + 2] = c[2];
-      }
-      const ob = ((faceB + 1) * W + x) * 4, ci = mix([pix[ob], pix[ob + 1], pix[ob + 2]], INK, 0.5); pix[ob] = ci[0]; pix[ob + 1] = ci[1]; pix[ob + 2] = ci[2];
-    }
-    for (const sx of [Math.round(cx - half) - 1, Math.round(cx + half) + 1]) for (let y = Math.round(cy - deckH - 7); y <= cy + 1; y++) { const o = (y * W + sx) * 4, c = mix([pix[o], pix[o + 1], pix[o + 2]], INK, 0.5); pix[o] = c[0]; pix[o + 1] = c[1]; pix[o + 2] = c[2]; }
   }
   // moored ships at the quay
   blit(SHIP_MOORED[0], 187 * S, 66.4 * S);
