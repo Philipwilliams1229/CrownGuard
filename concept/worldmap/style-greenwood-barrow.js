@@ -425,7 +425,7 @@ function placeObjects(G) {
   }
   for (let k = 1; k < AVENUE.length - 1; k++) {
     const [ax, ay] = AVENUE[k], [bx, by] = AVENUE[k + 1], l = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / l, ny = (bx - ax) / l;
-    for (const sg of [-1, 1]) { const x = (ax + nx * 2.6 * sg) * U, y = (ay + ny * 2.6 * sg) * U; if (G.kind[at(x, y)] || G.dL[at(x, y)] < 2) continue; P("stone", Math.round(x), Math.round(y), { h: 6 + (k % 2) }, 3); }
+    for (const sg of [-1, 1]) { const x = (ax + nx * 2.6 * sg) * U, y = (ay + ny * 2.6 * sg) * U; if (G.kind[at(x, y)] || G.dL[at(x, y)] < 2) continue; P("stone", Math.round(x), Math.round(y), { h: 8 + (k % 2) }, 3); }
   }
   { const p = cat(AVENUE).map(([x, y]) => [x * U, y * U]); for (const [x, y] of p) if (G.kind[at(x, y)] === 3) P("step", Math.round(x), Math.round(y), { by: y - 50 }); }
   for (const [x, y, h] of [[36, 120, 8], [300, 168, 6], [660, 140, 7], [720, 230, 6], [128, 300, 7], [404, 470, 6]]) P("stone", x, y, { h }, 3);
@@ -647,7 +647,7 @@ function bake(sunName) {
   const lh = Math.hypot(L[0], L[1]), Lx = L[0] / lh, Ly = L[1] / lh;
 
   // ---- the occluder map: what stands up and how high (px) ----
-  const O = new Float32Array(N);
+  const O = new Float32Array(N), OB = new Float32Array(N);
   const disc = (cx, cy, rx, ry, h) => {
     for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
@@ -658,7 +658,7 @@ function bake(sunName) {
     const bx = bxu * U, by = byu * U, hb = bk === "king" ? 12 : bk === "long" ? 5 : 4 + bry * 0.25;
     for (let y = Math.floor(by - bry); y <= by + bry; y++) for (let x = Math.floor(bx - brx); x <= bx + brx; x++) {
       if (x < 0 || y < 0 || x >= W || y >= H) continue; const q = ((x - bx) / brx) ** 2 + ((y - by) / bry) ** 2;
-      if (q < 1) { const i = y * W + x; O[i] = Math.max(O[i], hb * Math.sqrt(1 - q)); }
+      if (q < 1) { const i = y * W + x; O[i] = Math.max(O[i], hb * Math.sqrt(1 - q)); OB[i] = O[i]; }
     }
   }
   for (let t = -Math.PI; t < Math.PI; t += 0.03) {
@@ -686,7 +686,7 @@ function bake(sunName) {
   const sx = Lx, sy = Ly, gain = L[2] / lh;
   let top = 0; for (let i = 0; i < N; i++) top = Math.max(top, G.H[i] + O[i]);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, h0 = G.H[i] + O[i] * 0.15, K = Math.min(150, (top - h0) / gain);
+    const i = y * W + x, h0 = G.H[i] + OB[i] + Math.max(0, O[i] - OB[i]) * 0.15, K = Math.min(150, (top - h0) / gain);
     for (let k = 1.5; k < K; k += 1) {
       const qx = (x + sx * k) | 0, qy = (y + sy * k) | 0;
       if (qx < 0 || qy < 0 || qx >= W || qy >= H) break;
@@ -1068,7 +1068,7 @@ function tentSprite(o, L, golden) { // a hide tent: ridge running into the pictu
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const half = (j + 1) / h * (w / 2 + 0.4); if (Math.abs(i - mid) > half) continue;
     const lit = sunL ? i < mid : i > mid, ridge = Math.abs(i - mid) < 0.6;
-    let t = ridge ? 5 : lit ? 3 : 1; if (j === h - 1) t -= 1;
+    let t = ridge ? 5 : lit ? 4 : 2; if (j === h - 1) t -= 1;
     if (o.paint && j === h - 3 && !ridge) sset(s, i + 1, s.oy - h + j + 1, lit ? BLOOD : mix(BLOOD, INK, 0.4), 0.6);
     else sset(s, i + 1, s.oy - h + j + 1, HIDE[clamp(t, 0, 5)], lit ? 0.8 : 0.35);
   }
@@ -1095,7 +1095,7 @@ function penSprite(rx, ry, L) { // a wolf pen: wattle hurdles round trampled dir
   return s;
 }
 function stakesSprite(n, L) { const s = sprite(9, 7, 4, 5); for (let k = 0; k < 4; k++) { const i = 1 + k * 2, hgt = 3 + ((h2(n, k, 3) * 2) | 0); for (let j = 0; j < hgt; j++) sset(s, i, 5 - j, TIMBER[j === hgt - 1 ? 3 : 1], 0.6); } return s; }
-function kerbSprite(L) { const s = sprite(2, 2, 1, 1), lt = L[0] < 0; sset(s, 0, 0, STONE[lt ? 5 : 3]); sset(s, 1, 0, STONE[lt ? 3 : 5]); sset(s, 0, 1, STONE[2]); sset(s, 1, 1, STONE[1]); return s; }
+function kerbSprite(L) { const s = sprite(3, 3, 1, 2), lt = L[0] < 0; sset(s, 0, 0, ROCK[lt ? 6 : 4]); sset(s, 1, 0, ROCK[5]); sset(s, 2, 0, ROCK[lt ? 4 : 6]); sset(s, 0, 1, ROCK[lt ? 4 : 2]); sset(s, 1, 1, ROCK[3]); sset(s, 2, 1, ROCK[lt ? 2 : 4]); return s; }
 function standingSprite(h, L) { // a standing stone: lit top, sunward edge lit, the far edge dark, by the rock rule
   const s = sprite(3, h + 2, 1, h), lt = L[0] < 0;
   for (let j = 0; j < h; j++) for (let i = 0; i < 3; i++) { if (j === h - 1 && i !== 1) continue; sset(s, i, h - j, j === h - 1 ? ROCK[6] : (lt ? i === 0 : i === 2) ? ROCK[5] : (lt ? i === 2 : i === 0) ? ROCK[2] : ROCK[4], 0.6); }

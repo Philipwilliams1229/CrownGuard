@@ -477,10 +477,12 @@ function shell(seed) {
 function caveHouse(seed) {
   return memo(`ch${seed}`, () => {
     const w = 10 + (seed % 3), rh = 7, h = 16, s = new Spr(w, h, w >> 1, h - 1), rr = P.slate, mid = Math.floor((w - 1) / 2);
-    for (let y = 0; y < rh; y++) for (let x = 0; x < w; x++) s.set(x, y, x === mid ? rr[3] : x < mid ? rr[y === rh - 1 ? 0 : 2] : rr[y === rh - 1 ? 0 : 1]);
-    const hx = 1 + (seed * 3) % (w - 4);
-    for (let y = 1; y < rh - 1; y++) for (let x = hx; x < hx + 3; x++) if (y < 5 || x > hx) s.set(x, y, (x + y) % 3 === 0 ? P.bark[2] : HOLE);
-    for (let y = rh; y < h; y++) for (let x = 0; x < w; x++) s.set(x, y, y === rh ? TIMBER[0] : x === 0 ? TIMBER[2] : x >= w - 2 ? TIMBER[0] : TIMBER[1]);
+    const rot = seed % 3 === 2, Rf = rot ? P.thatch : rr, n = Rf.length - 1;
+    for (let y = 0; y < rh; y++) for (let x = 0; x < w; x++) s.set(x, y, x === mid ? Rf[n] : x < mid ? Rf[y === rh - 1 ? 1 : n - 1] : Rf[y === rh - 1 ? 0 : 1]);
+    for (let y = rh - 2; y < rh; y++) for (let x = 0; x < w; x++) if (Math.abs(x - mid) <= (y - rh + 3) * 1.5 - 1) s.set(x, y, x > mid ? TIMBER[0] : TIMBER[1]);
+    const hx = mid + 1 + (seed % 2), hy = 1 + (seed % 3);
+    for (let y = hy; y < hy + 3; y++) for (let x = hx; x < Math.min(w - 1, hx + 3 - (y === hy ? 1 : 0)); x++) s.set(x, y, y === hy + 1 && x === hx + 1 ? P.bark[2] : HOLE);
+    for (let y = rh; y < h; y++) for (let x = 0; x < w; x++) s.set(x, y, y === rh ? TIMBER[0] : x === 0 ? P.wall[1] : x >= w - 2 ? TIMBER[0] : seed % 2 ? P.wall[0] : TIMBER[2]);
     if (seed % 4 === 1) windowG(s, 2, rh + 2, 2, 2); else holeAt(s, 2, rh + 2, 2, 2);
     holeAt(s, w - 4, rh + 2, 2, 2); holeAt(s, w - 4, rh + 6, 2, 2);
     for (let y = rh + 6; y < h; y++) { s.set(2, y, HOLE); s.set(3, y, HOLE); }
@@ -557,7 +559,7 @@ const MEND = [314, 332];                                      // the broken span
 const BRIDGE = [404, 620];                                    // Drownholm's bridge over the Drown
 const HEART = { x: -60, y: 330, rx: 232, ry: 140 };          // the Drowned Heart, its east shore on the left edge
 const MERE = { x: 562, y: 424, rx: 152, ry: 94 };             // the black mere (the layout's Wight Pool): its main body
-const LOBES = [MERE, { x: 440, y: 492, rx: 80, ry: 34 }, { x: 676, y: 478, rx: 60, ry: 28 }, { x: 404, y: 420, rx: 56, ry: 22 }, { x: 520, y: 540, rx: 50, ry: 24 }];   // and its arms
+const LOBES = [MERE, { x: 440, y: 500, rx: 120, ry: 48 }, { x: 690, y: 486, rx: 70, ry: 30 }, { x: 400, y: 420, rx: 70, ry: 26 }, { x: 540, y: 548, rx: 70, ry: 30 }];   // and its arms
 const ISLE = { x: 566, y: 432, rx: 112, ry: 62 };             // the seat's holm
 const ABBEY = { x: 742, y: -34, rx: 74, ry: 40 };             // Abbeymere, its south shore on the top edge
 const FLOOD = 1.5;                                            // the drowned wood: the mere's flood out to this (on the flood field)
@@ -664,7 +666,7 @@ function wallArcs() {
   for (let k = 0; k < NA; k++) {
     const a0 = -Math.PI + (k / NA) * 2 * Math.PI, a1 = a0 + 2 * Math.PI / NA, pts = [];
     for (let a = a0; a < a1; a += 0.0025) { const h = wallH(a); if (!h) continue;
-      for (const r of [0.975, 1, 1.025]) pts.push([WR.x + Math.cos(a) * WR.rx * r, WR.y + Math.sin(a) * WR.ry * r, h, a]); }
+      for (const r of [0.985, 1.01]) pts.push([WR.x + Math.cos(a) * WR.rx * r, WR.y + Math.sin(a) * WR.ry * r, h, a]); }
     if (!pts.length) continue;
     const x0 = Math.floor(Math.min(...pts.map((p) => p[0]))) - 1, x1 = Math.ceil(Math.max(...pts.map((p) => p[0]))) + 1;
     const y0 = Math.floor(Math.min(...pts.map((p) => p[1] - p[2]))) - 1, y1 = Math.ceil(Math.max(...pts.map((p) => p[1]))) + 1;
@@ -673,7 +675,7 @@ function wallArcs() {
     for (const [fx, fy, h, a] of pts) { const X = Math.round(fx) - x0, Y = Math.round(fy) - y0;
       const vx = Math.sin(a) > 0 ? Math.cos(a) : -Math.cos(a);   // the face we see: the outer one on the south, the inner on the north
       for (let y = Y - h; y <= Y; y++) {
-        let c = y <= Y - h + 1 ? (hash(X, y, 841) > 0.62 ? P.willow[4] : St[5]) : vx < -0.45 ? St[4] : vx > 0.45 ? St[1] : St[3];
+        let c = y <= Y - h + 1 ? (hash(X, y, 841) > 0.62 ? P.willow[3] : y === Y - h ? St[4] : St[3]) : vx < -0.45 ? St[3] : vx > 0.45 ? St[1] : St[2];
         if (y > Y - h + 1 && (Y - y) % 3 === 0 && hash(X >> 1, y, 842) > 0.4) c = mix(c, St[1], 0.5);
         if (y > Y - h + 2 && hash(X, 7, 843) > 0.86 && y < Y - 1) c = P.willow[3];                // ivy
         if (y === Y) c = mix(c, St[0], 0.5);
@@ -793,6 +795,7 @@ function bake(sunId) {
       const v = vnoise(x * 0.06, y * 0.11, 175) + (1 - dC[i] / 26) * 0.3;
       if (v > 0.72) c = P.mud[4]; else if (v > 0.6) c = P.mud[3];
     }
+    if (k === 1 && isleQ(x, y) < 0.95) { put(i, y > 0 && !kind[i - W] ? P.bank[1] : hash(x, y, 197) > 0.9 ? P.fenW[3] : P.fenW[1]); continue; }   // water standing in the streets
     const up1 = y > 0 && !kind[i - W], up2 = y > 1 && !kind[i - 2 * W];
     if (k !== 3 && up1) c = road[i - W] ? P.stone[1] : P.bank[2];
     else if (k !== 3 && up2 && kind[i - W]) c = BANDS[k].col[0];
@@ -963,7 +966,7 @@ function bake(sunId) {
     for (const [wx, wy, ...r] of s.win) wins.push([x0 + wx, y0 + wy, ...r]);
     for (const [sx, sy] of s.smoke) smokes.push([x0 + sx, y0 + sy]);
   }
-  { const s = kp.s; glow = [kp.x - s.ax + 8, kp.y - s.ay + 9]; }
+  { const s = kp.s; glow = [kp.x - s.ax + 9, kp.y - s.ay + 5]; }
   // ---- the hour's grade ----
   if (S.warm) {
     for (let i = 0; i < N; i++) { const x = i % W; const sh = spr[i] ? spr[i] === 2 && shadow[i] : shadow[i];
@@ -978,8 +981,8 @@ function bake(sunId) {
     const xx = clamp(x - 32, 0, W - 1), hh = Hf[y * W + xx];
     const wisp = fbm((x - 32) * 0.0035, y * 0.022, 301, 4), brk = fbm((x - 32) * 0.012, y * 0.05, 302, 3);
     const low = clamp(1 - (hh - 1) / 6);
-    const overMere = 0.42 * smoothstep(1.9, 1.1, mereQ(xx, y)) * smoothstep(0.42, 0.6, fbm((x - 32) * 0.005, y * 0.04, 303, 3));   // the mere breathes its own mist
-    mistBase[y * MW + x] = Math.max(smoothstep(0.52, 0.72, wisp) * smoothstep(0.35, 0.65, brk) * low, overMere);
+    const overMere = 0.42 * smoothstep(1.9, 1.1, mereQ(xx, y)) * smoothstep(0.95, 1.5, isleQ(xx, y)) * smoothstep(0.42, 0.6, fbm((x - 32) * 0.005, y * 0.04, 303, 3));   // the mere breathes its own mist
+    mistBase[y * MW + x] = Math.max(smoothstep(0.52, 0.72, wisp) * smoothstep(0.35, 0.65, brk) * low * (0.35 + 0.65 * smoothstep(0.9, 1.6, isleQ(xx, y))), overMere);
   }
   const wisps = []; { const R2 = rng(77); for (let k = 0; k < 8000 && wisps.length < 14; k++) { const x = R2() * W | 0, y = R2() * H | 0, i = y * W + x;
     if (kind[i] !== 1 || dL[i] < 3 || isleQ(x, y) < 1.2 || ff[i] < 0 || wisps.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; wisps.push([x, y, R2() * 6.28]); } }
@@ -1018,7 +1021,7 @@ function frameInto(d, B, frame) {
   // the pale glow over the keep: a hard stepped halo that swells and ebbs, a bright core
   if (B.glow) { const [gx, gy] = B.glow, f = 0.5 + 0.5 * Math.sin(ph), R0 = 9 + 3 * f;
     for (let yy = -16; yy <= 16; yy++) for (let xx = -16; xx <= 16; xx++) { const r = Math.hypot(xx, yy * 1.15); if (r > R0) continue;
-      const a = r < R0 * 0.35 ? 0.55 : r < R0 * 0.7 ? 0.3 : (bay(gx + xx, gy + yy) < 0.5 ? 0.18 : 0);
+      const a = r < R0 * 0.3 ? 0.5 : r < R0 * 0.6 ? 0.2 : (bay(gx + xx, gy + yy) < 0.5 ? 0.12 : 0);
       if (a) set(gx + xx, gy + yy, r < R0 * 0.35 ? [214, 246, 214] : [150, 220, 170], a * (0.7 + 0.3 * f)); }
     set(gx, gy, [236, 255, 236], 0.9); }
   // lit windows: amber ones in the hamlet (lit at golden, or in mist), witch-green ones in the seat at every hour
