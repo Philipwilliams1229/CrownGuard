@@ -1,3 +1,6 @@
+// ROUND 2, VERSION 2 (art/briefs/lieutenants-r1.md "Round 2"): option A fixed (lt-gryphon-a-fix.js: chanfron, peytral,
+// caparison, the solid oxblood pennant, the lance) on option B's silver-white gryphon with B fixed's cooler near wing,
+// the rider in B's WINGED helm, and B fixed's dive timing (nose down 0.78 rad, wings folded, held three frames).
 // FIX PASS (the advisor, lieutenants-r1.md "Fix pass"): a STEELB chanfron and a peytral in front of the wing, the
 // caparison 3.5 px lower, a solid oxblood swallowtail with one brass device, the helm's STEELB crown line and brass brow band.
 // LIEUTENANTS ROUND 1, option A "the Marshal's colours" (art/briefs/lieutenants-r1.md): the Gryphon Marshal of
@@ -39,10 +42,11 @@ import { mat, flat } from "../src/render/pix/pix.js";
 import { stampFace } from "../src/render/pix/bowlayers.js";
 import { HUMAN, sampleKeys, ik } from "../src/render/pix/rig.js";
 
-const TAWNY = mat("#b08850"), CREAM = mat("#e8e0cc"), MANE = mat("#8a6a3e"), WING = mat("#7a5a3c"), WINGD = mat("#4e3828"), GOLD = mat("#d8a838", { contrast: 1.2 });
+// R2-2: the white gryphon of option B (lt-gryphon-b-fix.js): silver-white body, grey breast, silver coverts, slate primaries
+const TAWNY = mat("#d6d6d2"), CREAM = mat("#f2f0ea"), MANE = mat("#aeb0b8"), WING = mat("#a6aab6"), WINGD = mat("#7a7e8e"), GOLD = mat("#d8a838", { contrast: 1.2 });
 const STEEL = mat("#8a90a0", { contrast: 1.3 }), STEELB = mat("#c4c8d0", { contrast: 1.3 }), IRON = mat("#6c7280", { contrast: 1.25 }), IRONK = mat("#3c4048", { contrast: 1.1 });
 const OX = mat("#7a2a2c", { contrast: 1.1 }), OXK = mat("#561c20"), BRASS = mat("#c8a040", { contrast: 1.2 }), LEATHER = mat("#5a3c28"), GREY = mat("#8e94a2", { contrast: 1.2 }), CREAMC = mat("#e6dfd0");
-const TROUS = mat("#6a4c30");   // LG1: the eagle forelegs' dark-feathered "trousers"
+const TROUS = mat("#9ea0aa");   // LG1: the eagle forelegs' dark-feathered "trousers"
 const HOOF = mat("#3e3230", { contrast: 1.2, floor: 1 });   // LG1: dark horn hooves on the hind legs
 const PLATE = mat("#646a78", { contrast: 1.3 }), PLATEK = mat("#3a3e4a", { contrast: 1.15 }), PLUME = mat("#e8e0cc", { contrast: 1.15 }), CAPE = mat("#6a2226", { contrast: 1.1 }), VEYE = flat("#dde8ff", { emis: true });
 const SKIN = mat("#e0b088"), EYEK = flat("#2a1c2c"), BROW = mat("#4a3426"), BOOT = mat("#2a2a30", { contrast: 1.2, floor: 1 });
@@ -61,7 +65,7 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
 // shadow d; the yellow cere Y and gape y running back under the eye; a long horn beak H (h its shade, m the
 // mouth line, L the lower mandible, k the hard hooked tip); the face's cream warms to tawny hackles N / T / t
 // at the nape, ragged tips breaking the outline at the back and lying down over the neck ----
-const HORN = mat("#7e6c5c", { contrast: 1.2 }), NAPE = mat("#c8a464"), EYEO = flat("#f4a830", { emis: true }), MOUTH = flat("#5a2228");
+const HORN = mat("#9a907e", { contrast: 1.2 }), NAPE = mat("#e2ded4"), EYEO = flat("#f4a830", { emis: true }), MOUTH = flat("#5a2228");
 const HEAD = [
   "..........PPPPP........",
   "......CCCCPPPPPPPP.....",
@@ -135,7 +139,9 @@ const shape = (wp) => {
 //   between each), the primaries (five long, darkest, each its own feather, separate at the tips with sky
 //   between). No armour on the wing. Every row is lit by the one sun on one flat wing normal, its tone set
 //   by a bias, so the rows keep their order under any sun.
-const LEAD = mat("#b89868");   // FIX: the pale band (lead and lesser coverts)
+const LEAD = mat("#e8e7e0");
+// R2-2 (B fixed): the near wing a step cooler and darker than the white body, so it lines against the barrel
+const LEADN = mat("#b8c0cc"), WINGN = mat("#9099ac");   // FIX: the pale band (lead and lesser coverts)
 const WG = 1.12;                                   // the wing's span against today's (the brief allows ~15%)
 const N_W = [-0.12, -0.3, 0.95];                   // the wing's surface normal (tone 3 at noon, before the bias)
 const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
@@ -145,6 +151,7 @@ const ss = (t) => { const u = cl(t, 0, 1); return u * u * (3 - 2 * u); };
 const raised = (wp) => ss((1.25 - bounce(wp)) / 0.6) * (1 - FOLD);   // R4: on the bounce, the way up is the way down
 const BROAD = { fan: 0.42, short: 0.2, bow: 0.3, under: 0.28, cov: 0.17, pcov: 0.18, les: 0.12, hand: 0.15 };
 const wing = (px, R, wp, wp1, wp2, zIn, far, steelOn, avoid, helm) => {
+  const LEAD_ = far ? LEAD : LEADN, WING_ = far ? WING : WINGN;
   const r = raised(wp);
   const span = Array.isArray(zIn) ? 34 : 0, z0 = Array.isArray(zIn) ? zIn[0] : zIn;
   const A = shape(wp), A1 = shape(wp1), A2 = shape(wp2), dk = far ? -1 : 0, sc = (far ? 0.9 : 1) * WG;
@@ -233,49 +240,52 @@ const wing = (px, R, wp, wp1, wp2, zIn, far, steelOn, avoid, helm) => {
     low.push(mix(Hi[i], T[i], 0.27 + BROAD.pcov * r));
     if (i > 0) low.push(mix(mix(Hi[i], Hi[i - 1], 0.5), mix(T[i], T[i - 1], 0.5), 0.33 + BROAD.pcov * r));
   }
-  lay([Ht, ...Aj, ...low], WING, 0, 0.04);
+  lay([Ht, ...Aj, ...low], WING_, 0, 0.04);
   // FIX: a 2-px pale wing-bar along the greater-covert tips (the scallop edge and the row just inside it)
   const ctr = mix(W, E, 0.5);
   for (let k = 0; k + 1 < low.length; k++) {
-    fl(low[k], low[k + 1], LEAD, 1, 0.041);
+    fl(low[k], low[k + 1], LEAD_, 1, 0.041);
     const a = mix(low[k], ctr, 0.12), b = mix(low[k + 1], ctr, 0.12);
-    fl(a, b, LEAD, 0, 0.042);
-    if (r > 0.5) { const a2 = mix(low[k], ctr, 0.22), b2 = mix(low[k + 1], ctr, 0.22); fl(a2, b2, LEAD, 0, 0.043); }   // R3: a 3-px bar while up
+    fl(a, b, LEAD_, 0, 0.042);
+    if (r > 0.5) { const a2 = mix(low[k], ctr, 0.22), b2 = mix(low[k + 1], ctr, 0.22); fl(a2, b2, LEAD_, 0, 0.043); }   // R3: a 3-px bar while up
   }
   // the lesser coverts: the light row under the leading edge, flecked
   const les = Aj.map((a, j) => mix(a, Sj[j], 0.18 + BROAD.les * r)).reverse();
-  lay([mix(W, Ht, 0.6), ...Aj, ...les, mix(Hi[2], T[2], 0.12 + BROAD.les * r)], LEAD, 0, 0.05);
-  for (let j = 0; j < NS; j++) { const m = mix(mix(Aj[j], Aj[j + 1], 0.5), mix(Sj[j], Sj[j + 1], 0.5), 0.12 + (j % 2) * 0.05); px.dot(m[0], m[1], LEAD, zAt(...m) + 0.051, { n: N_W, bias: -1 + dk, cast: 0 }); }
+  lay([mix(W, Ht, 0.6), ...Aj, ...les, mix(Hi[2], T[2], 0.12 + BROAD.les * r)], LEAD_, 0, 0.05);
+  for (let j = 0; j < NS; j++) { const m = mix(mix(Aj[j], Aj[j + 1], 0.5), mix(Sj[j], Sj[j + 1], 0.5), 0.12 + (j % 2) * 0.05); px.dot(m[0], m[1], LEAD_, zAt(...m) + 0.051, { n: N_W, bias: -1 + dk, cast: 0 }); }
   // the leading edge: the marginal coverts as a pale rounded ridge (a thickness, read from the front too),
   // casting a thin shade on the row below, flecked like scales
   px.part(); const lid = px._pid;
   for (const [a, b, ra, rb] of [[mix(R, E, 0.15), E, 1.9, 1.6], [E, W, 1.6, 1.35], [W, Ht, 1.35, 0.9]])
-    px.capsule(a[0], a[1], ra * (far ? 0.9 : 1), b[0], b[1], rb * (far ? 0.9 : 1), LEAD, zAt(...a) + 0.07, { zb: zAt(...b) + 0.07, limb: false, noSeam: true, bias: dk, cast: 1 });
+    px.capsule(a[0], a[1], ra * (far ? 0.9 : 1), b[0], b[1], rb * (far ? 0.9 : 1), LEAD_, zAt(...a) + 0.07, { zb: zAt(...b) + 0.07, limb: false, noSeam: true, bias: dk, cast: 1 });
   for (let s = 0.15; s < 0.95; s += 0.16) { const m = armAt(1 - s); px.tone(m[0] + 0.3, m[1] + 0.6, -1, lid); }
   return { W, T };
 };
 
 // ---- the rider (the Iron knight of fig-cavalier.js, seated, lance raised) ----
 const RB = { thigh: 7, shin: 6, spine: 9.4, upper: 5.5, fore: 5.3 };
-// LT-A: the Marshal's great helm made smaller (12 wide): M plate, W glint, m dark, K a brass brow band (no crown: that is
-// the Marshal's alone), E his pale eyes in the slit (e shut), the breaths a dark dot row
+// R2-2: option B's WINGED helm (the owner: "I really like that helmet"): a steel sallet with a brass crown band (K), the
+// face open under the brim (eyes, nose, a mail bevor), two steel feather wings at its side drawn after the stamp (rider())
 const SALLET = [
-  "...HHHHHHHH.",
-  "..HMMMMMMMMM",
-  ".HWWMMMMMMMM",
-  ".KKKKKKKKKKK",
-  ".MMMMMmmmmmM",
-  ".MMMMmEEmEEm",
-  ".MMMMMmmmmmM",
-  ".MMMMMMMmMmM",
-  ".MMMMMMMMMMM",
-  "..MMMMMMMMMM",
-  "..KKKKKKKKK.",
+  "......MMMMM.....",
+  "....MMMMMMMMM...",
+  "...MMWWMMMMMMM..",
+  "..KKKKKKKKKKKKK.",
+  "MMMMMMMMMMMMMMMM",
+  "MMmmmmmmmmmmmmmm",
+  "MMMMsSSbbSbbS...",
+  "MMMMsSSSESSSEN..",
+  "mMMMsSSSSSSSSN..",
+  ".mMMBBBBBBBSS...",
+  "..mMBBBBBBBBS...",
+  "...mBBBBBBBB....",
 ];
 const blink = (rows) => rows.map((r) => r.replace(/E/g, "e"));
 const SLEG = {
-  M: { m: PLATE }, W: { m: PLATE, bias: 1 }, m: { m: PLATEK }, K: { m: BRASS }, E: { m: VEYE }, e: { m: PLATEK }, H: { m: STEELB, fix: 4 },
+  M: { m: IRON }, W: { m: IRON, bias: 1 }, K: { m: BRASS, fix: 3 }, m: { m: IRONK }, B: { m: IRON, bias: -1 }, S: { m: SKIN }, s: { m: SKIN, bias: -1 }, N: { m: SKIN, bias: 1 },
+  b: { m: BROW, fix: 1 }, E: { m: EYEK }, e: { m: SKIN, fix: 0 },
 };
+const HELMW = mat("#d4d8e0", { contrast: 1.25 });
 
 const LANCE = 39;   // LT-A: the Marshal's long lance (the Knight's is 36)
 const rider = (px, F, B, info) => {
@@ -341,15 +351,21 @@ const rider = (px, F, B, info) => {
     px.dot(s[0] + 0.6, s[1] - 1.6, STEELB, zz + 0.02, { fix: 4 });
   }
 
-  // the head: LT-A the Marshal's off-white horsehair plume streaming back off the helm's crown, a beat late, then the great helm
+  // the head: R2-2 option B's winged helm (the face under it, then the steel wings at its side, the far one behind and
+  // darker, streaming a beat late)
   const tuft = cl(-vx * 1.5 - 0.4, -2.4, 2.4), tv = cl(-vy * 1.0, -1.4, 1.4);
   px.part();
-  px.poly([[hx - 2, hy - 10.4], [hx + 2.6, hy - 10.6], [hx + 2.8, hy - 13.2], [hx - 0.4 + tuft * 0.2, hy - 15.6 + tv * 0.4], [hx - 5 + tuft * 0.6, hy - 16.2 + tv * 0.8],
-    [hx - 10 + tuft * 1.3, hy - 14 + tv], [hx - 13.2 + tuft * 2, hy - 9.6 + tv * 1.1], [hx - 11.6 + tuft * 1.8, hy - 6.4 + tv], [hx - 8.2 + tuft, hy - 9.4 + tv * 0.7], [hx - 4.6, hy - 9.8]], PLUME, 9.4, { round: 0.8, cast: 1 });
-  px.toneLine(hx + 0.6, hy - 12, hx - 9 + tuft, hy - 12.4 + tv, -1, px._pid);
-  px.part();
-  stampFace(px, p.rBlink ? blink(SALLET) : SALLET, hx, hy, SLEG, 9.5, 9.5, { ax: 5, ay: 10, cast: 2, ball: [6, 5, 7, 6] }, "Ee");
-  px.dot(hx + 3, hy - 8, STEELB, 9.6, { fix: 4 });
+  stampFace(px, p.rBlink ? blink(SALLET) : SALLET, hx, hy, SLEG, 9.5, 9.5, { ax: 7, ay: 12, cast: 2, ball: [8, 6, 8, 7] }, "SsNEelb");
+  px.dot(hx + 2, hy - 10.6, BRASS, 9.6, { fix: 3 });
+  const hw = (dx, z, bias) => {
+    const w = (x, y) => [hx + dx + x + tuft * (y < -12 ? 0.4 : 0.15), hy + y + tv * (y < -12 ? 0.4 : 0)];
+    px.part(); const id = px._pid;
+    px.poly([w(-2, -11), w(-4.6, -15.4), w(-8.4, -18.4), w(-7.6, -15.6), w(-10.6, -15.4), w(-8.2, -13), w(-10.4, -11.6), w(-6.4, -10.4), w(-3.2, -8.6)], HELMW, z, { round: 0.5, cast: 1, bias });
+    px.toneLine(...w(-3.4, -10.4), ...w(-7.8, -15.4), -1, id);
+    px.toneLine(...w(-3.6, -9.6), ...w(-8.4, -12.4), -1, id);
+  };
+  hw(3.2, 9.3, -1);
+  hw(0, 9.62, 0);
 
   // the near arm and the lance: banded oxblood and cream, a steel head, a pennon streaming
   const hand = add(B, p.hand ?? [4, -11]);
@@ -615,8 +631,8 @@ export const fx = (px, F, info, clip) => {
     // LT-A: the stoop's wind streaks trailing up and back off the folded wings, then the strike at the bottom: a white
     // burst at the talons and a ring of dust thrown off the hall's roof below him
     const ph = F.ph, r = info.rot || 0, B = info.B, R = (x, y) => [B[0] + x * Math.cos(r) - y * Math.sin(r), B[1] + x * Math.sin(r) + y * Math.cos(r)];
-    if (ph > 0.3 && ph < 0.5) for (const [x, y, l] of [[-10, -16, 14], [-4, -12, 10], [-18, -6, 12], [2, 6, 9]]) { const a = R(x, y), b = R(x - l, y); px.line(...a, ...b, FXW, 20, { noLine: true }); }
-    if (ph >= 0.46 && ph <= 0.68) {
+    if (ph > 0.3 && ph < 0.52) for (const [x, y, l] of [[-10, -16, 14], [-4, -12, 10], [-18, -6, 12], [2, 6, 9]]) { const a = R(x, y), b = R(x - l, y); px.line(...a, ...b, FXW, 20, { noLine: true }); }
+    if (ph >= 0.5 && ph <= 0.7) {
       const k = (ph - 0.46) / 0.22, c = R(20, 10), rr = 3 + k * 9;
       if (k < 0.55) for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + 0.3, L = (i % 2 ? 3 : 5) + k * 6; px.line(c[0] + Math.cos(a) * 1.5, c[1] + Math.sin(a) * 1.2, c[0] + Math.cos(a) * L, c[1] + Math.sin(a) * L * 0.7, FXW, 20, { noLine: true }); }
       for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; if (Math.sin(a) < -0.2) continue; px.dot(c[0] + Math.cos(a) * rr * 1.3, c[1] + 3 + Math.sin(a) * rr * 0.45, FXD, 19, { noLine: true }); }
@@ -652,13 +668,13 @@ export const CLIPS = {
   // wings fold and he stoops nose down, lance couched, the knight crouched; at the bottom the wings flare open, the talons
   // rake and the lance strikes (`hit`); then two hard beats climb him out
   special: {
-    n: 16, ms: 1400, loop: false, lag: 0.06, hit: 0.5,
+    n: 16, ms: 1400, loop: false, lag: 0.06, hit: 0.52,
     pose: (ph) => sampleKeys([
       { t: 0, p: { ...FLY, wp: 0, rot: 0 } },
       { t: 0.14, e: "out", p: { ...FLY, wp: 0, rot: -0.28, bob: -5, bx: -2, lance: -0.4, hand: [3, -11], leg: 0.3, talon: 0.2, hy: -1, tail: 1, lean: 0.05, flut: -1 } },
-      { t: 0.28, e: "io", p: { ...FLY, wp: 0.3, fold: 0.85, rot: 0.42, bob: -3, bx: 2, lance: 0.02, hand: [8, -10.4], lean: 0.32, leg: 0.9, talon: 0, tail: -0.6, hx: 1, hy: 1.4, flut: 1.6, rHx: 0.8 } },
-      { t: 0.42, e: "in", p: { ...FLY, wp: 0, fold: 1, rot: 0.9, bob: -1, bx: 5, lance: -0.1, hand: [10, -10], lean: 0.42, leg: 1, talon: 0, tail: -1, hx: 2, hy: 1.6, cry: 1, flut: 2.2, rHx: 1.2 } },
-      { t: 0.5, e: "in3", p: { ...FLY, wp: 1.9, fold: 0, rot: 0.2, bob: 2.6, bx: 8, lance: -0.06, hand: [14, -9.6], lean: 0.42, leg: 0.8, talon: 1.2, rake: 1, tail: -0.4, hx: 3.4, hy: 1.4, cry: 1, rTwist: 0.8, rHx: 1.3, flut: 2, knee: 1 } },
+      { t: 0.3, e: "io", p: { ...FLY, wp: 0.3, fold: 1, rot: 0.78, bob: -3, bx: 2, lance: 0.02, hand: [8, -10.4], lean: 0.32, leg: 0.9, talon: 0, tail: -0.6, hx: 1, hy: 1.4, flut: 1.6, rHx: 0.8 } },
+      { t: 0.47, e: "in", p: { ...FLY, wp: 0, fold: 1, rot: 0.78, bob: -1, bx: 5, lance: -0.1, hand: [10, -10], lean: 0.42, leg: 1, talon: 0, tail: -1, hx: 2, hy: 1.6, cry: 1, flut: 2.2, rHx: 1.2 } },
+      { t: 0.52, e: "in3", p: { ...FLY, wp: 1.9, fold: 0, rot: 0.2, bob: 2.6, bx: 8, lance: -0.06, hand: [14, -9.6], lean: 0.42, leg: 0.8, talon: 1.2, rake: 1, tail: -0.4, hx: 3.4, hy: 1.4, cry: 1, rTwist: 0.8, rHx: 1.3, flut: 2, knee: 1 } },
       { t: 0.6, e: "out", p: { ...FLY, wp: 2.2, rot: 0.04, bob: 3.4, bx: 7, lance: -0.05, hand: [13, -9.8], lean: 0.36, leg: 0.8, talon: 1, rake: 1, hx: 2.6, hy: 1.2, cry: 1, flut: 1.6, knee: 1 } },
       { t: 0.74, e: "io", p: { ...FLY, wp: 0.2, rot: -0.36, bob: 0, bx: 3, lance: -0.5, hand: [6, -10.8], lean: 0.08, leg: 0.6, talon: 0.4, tail: 1, hy: -0.8, flut: -1 } },
       { t: 0.88, e: "io", p: { ...FLY, wp: 1.9, rot: -0.16, bob: -1.2, bx: 1, lance: -0.66, leg: 0.5, talon: 0.3, tail: 0.4 } },

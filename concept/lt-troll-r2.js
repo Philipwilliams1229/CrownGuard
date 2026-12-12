@@ -1,4 +1,8 @@
-// ============ CONCEPT: the Troll Warlord, option B "goblin-forged", FIX PASS (art/briefs/lieutenants-r1.md, "Fix pass") ============
+// ============ CONCEPT: the Troll Warlord, ROUND 2 (art/briefs/lieutenants-r1.md, "Round 2"), from B fixed ============
+// Round 2: the helm's dragon horns given a real shape (a tapering curve, growth rings, a lit edge, an iron socket, a
+// dark tip), and the dragon-scale kilt made long and wide enough that the legs come out from UNDER it in every frame
+// (its hem spans both knees and hangs over their tops).
+// (B fixed's header follows.)
 // The fix pass over concept/lt-troll-b.js: the boulder ~1.4x, the chain sagging behind the handle when cocked, the
 // attack's rising arc moved up and back over the horns, the overhead keys leaning forward with a bent elbow (no lanky
 // upright pole), the iron warmed toward gunmetal with a brighter rim on the pauldron.
@@ -21,7 +25,7 @@ import { walkPose, sampleKeys, HUMAN, scaled, ik } from "../src/render/pix/rig.j
 
 const SKIN = mat("#7a8a5a"), BELLY = mat("#8f9a6a"), HIDE_D = mat("#40342a"), HAIR = mat("#3a3a2a");
 const IRON = mat("#5a5e66"), IRON_D = mat("#3e4248"), RUST = mat("#94502c"), RIVET = mat("#b8b4a8");
-const HIDE_R = mat("#94382e"), PAINT = mat("#b4463a"), HORN = mat("#e8dfc6"), HORN_D = mat("#b0a080"), FANG = mat("#f6eedc");
+const HIDE_R = mat("#94382e"), PAINT = mat("#b4463a"), HORN = mat("#e8dfc6"), HORN_D = mat("#b0a080"), HORN_T = mat("#5a4636"), FANG = mat("#f6eedc");
 const WOOD = mat("#6e5234"), STONE = mat("#9a8e7a"), STONE_D = mat("#746a5a"), NAIL = mat("#c8c2a0");
 const NOSE = mat("#9c8c62"), EYE = flat("#e8c14a"), GLINT = flat("#fff0a0"), MOUTH = flat("#2c1a22");
 const DAUB = flat("#c4503c", { line: "#7a2a22" });
@@ -149,9 +153,11 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   px.dot(kN[0] + 0.4, kN[1] + 1.6, RUST, 3.06, { fix: 1 });
 
   // the dragon-hide kilt, red scale, the ragged hem a beat behind
-  const kh = P[1] + 8, kf = P[0] + 11 - bx * 1.4 - bx2 * 0.8, kb = P[0] - 11 - bx * 1.8 - bx2 * 1.2, km = (t) => kb + (kf - kb) * t;
+  // the hem spans both knees (whatever the stride) and hangs over their tops, so the legs come out from UNDER it
+  const kh = Math.max(P[1] + 8, Math.max(kN[1], kF[1]) - 1.2), kf = Math.max(P[0] + 11, Math.max(kN[0], kF[0]) + 6.5) - bx * 1.4 - bx2 * 0.8,
+    kb = Math.min(P[0] - 11, Math.min(kN[0], kF[0]) - 6.5) - bx * 1.8 - bx2 * 1.2, km = (t) => kb + (kf - kb) * t;
   px.part(); const kiltId = px._pid;
-  px.poly([[P[0] - 10.4, P[1] - 2], [P[0] + 10.6, P[1] - 2], [kf, kh - 1.6], [km(0.88), kh + 1.2], [km(0.76), kh - 1], [km(0.6), kh + 2], [km(0.46), kh - 0.4], [km(0.3), kh + 1.6], [km(0.14), kh - 0.6], [kb, kh - 2.4]], HIDE_R, 3.6, { round: 0.85, cast: 1 });
+  px.poly([[P[0] - 11.6, P[1] - 2], [P[0] + 11.8, P[1] - 2], [kf, kh - 1.6], [km(0.88), kh + 1.2], [km(0.76), kh - 1], [km(0.6), kh + 2], [km(0.46), kh - 0.4], [km(0.3), kh + 1.6], [km(0.14), kh - 0.6], [kb, kh - 2.4]], HIDE_R, 3.6, { round: 0.85, cast: 1 });
   px.toneLine(P[0] + 3, P[1] + 1, km(0.64), kh - 1, -1, kiltId);
   px.toneLine(P[0] - 4, P[1] + 1, km(0.28), kh - 1.4, -1, kiltId);
   px.toneLine(P[0] + 7, P[1] + 0.4, km(0.86), kh - 1.6, -1, kiltId);
@@ -193,13 +199,39 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   px0.part();
   px0.stamp(p.blink ? BLINK : p.roar > 0.5 ? ROAR : HEAD, hx, hy, LEG, 6, { ax: 7, ay: 14, ball: [8.5, 8, 9, 9], cast: 1 });
   const sway = cl(vx * 1.8 + vx2 * 1.4, -3, 3.5), hop = cl(vy * 1.4 + vy2, -2.5, 2.5);
-  // the horns: the far one up and back behind the dome, the near one curling up from the brim's front, each tipped dark
-  for (const [pts, z] of [[[[hx - 4, hy - 9], [hx - 8.4, hy - 12.6], [hx - 10.6, hy - 17.4], [hx - 9.6, hy - 21.6]], 5.9], [[[hx + 4, hy - 9.6], [hx + 8.6, hy - 12.4], [hx + 10.8, hy - 16.8], [hx + 10.2, hy - 21.2]], 6.2]]) {
+  // the dragon horns: each a tapering curve out of an iron socket on the dome, sweeping out and back, then hooking up,
+  // with growth rings across it, a lit edge on the sun's side, and the last third darkening to a near-black tip
+  const hornAt = (p0, p1, p2, t) => [(1 - t) ** 2 * p0[0] + 2 * t * (1 - t) * p1[0] + t * t * p2[0], (1 - t) ** 2 * p0[1] + 2 * t * (1 - t) * p1[1] + t * t * p2[1]];
+  const HORNS = [
+    [[hx - 4.6, hy - 9.4], [hx - 13.4, hy - 10.6], [hx - 11.4, hy - 22.4], 5.9],     // the far horn, behind the dome
+    [[hx + 3.4, hy - 10.2], [hx + 12.4, hy - 11.6], [hx + 11, hy - 23], 6.25],       // the near horn, before it
+  ];
+  for (const [p0, p1, p2, z] of HORNS) {
+    px0.part(); const hid = px0._pid, N_ = 9;
+    const pts = [], rad = [];
+    for (let i = 0; i <= N_; i++) { const t = i / N_; pts.push(hornAt(p0, p1, p2, t)); rad.push(2.3 * (1 - t) + 0.45 * t); }
+    for (let i = 0; i < N_; i++) {
+      const t = i / N_, m = t < 0.62 ? HORN : t < 0.8 ? HORN_D : HORN_T;
+      px0.capsule(...pts[i], rad[i], ...pts[i + 1], rad[i + 1], m, z, { edge: true, weld: 1 });
+    }
+    // the lit edge: a lighter line along the side facing the sun (up and left), stopping before the dark tip
+    for (let i = 0; i < 6; i++) {
+      const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+      let nx = -dy / l, ny = dx / l; if (nx + ny > 0) { nx = -nx; ny = -ny; }
+      const o = Math.max(0.4, rad[i] - 0.8);
+      px0.toneLine(a[0] + nx * o, a[1] + ny * o, b[0] + nx * o, b[1] + ny * o, 1, hid);
+    }
+    // three growth rings across the horn's lower half, darker
+    for (const t of [0.2, 0.36, 0.52]) {
+      const i = Math.floor(t * N_), c = hornAt(p0, p1, p2, t), d = hornAt(p0, p1, p2, t + 0.02), dx = d[0] - c[0], dy = d[1] - c[1], l = Math.hypot(dx, dy) || 1;
+      const nx = -dy / l, ny = dx / l, r = rad[i] - 0.2;
+      px0.toneLine(c[0] - nx * r, c[1] - ny * r, c[0] + nx * r, c[1] + ny * r, -1, hid);
+    }
+    // the iron socket: a riveted collar where the horn is fixed to the helm
     px0.part();
-    px0.capsule(...pts[0], 1.9, ...pts[1], 1.6, HORN, z, { edge: true });
-    px0.capsule(...pts[1], 1.6, ...pts[2], 1.1, HORN, z, { edge: true });
-    px0.capsule(...pts[2], 1.1, ...pts[3], 0.5, HORN_D, z, { edge: true });
-    px0.dot(pts[0][0] + 0.4, pts[0][1] + 0.6, IRON_D, z + 0.01, { fix: 1 });
+    const s0 = hornAt(p0, p1, p2, 0.04);
+    px0.ellipse(s0[0], s0[1], 2.9, 2.5, IRON_D, z + 0.02, {});
+    px0.dot(s0[0] - 0.6, s0[1] - 1, RIVET, z + 0.03, { fix: 4 });
   }
   // two lank strands down the back of the neck from under the helm, a beat behind
   px0.part();
