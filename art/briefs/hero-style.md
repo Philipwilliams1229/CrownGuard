@@ -665,3 +665,9 @@ Owner on round 19: "you gotta move wrens eyes back up a row. And maybe add a row
 better. Maybe you can take it from the hat." Wren: `hero-new-wren-eyes-2.js` from `-eyes.js`, eyes on jaw-2's row, the brim handled so
 the lash does not merge (a lighter brim underside). Hale: `hero-new-hale-face-2.js` from `-eyes.js`, one row out of the helm's dome
 given to the face, calmer glints, room for a lip. Face and helm pixels only, proved by pixel diff.
+
+# Round 21 (2026-12-12): Hale's eyes raised a row
+
+Owner on round 20: "now that you've taken a row from the helm raise his eyes up. Wren looks good." Wren is picked
+(`hero-new-wren-eyes-2.js`). Hale: `hero-new-hale-face-3.js` from `-face-2.js`: lash and eyes up one row, the freed row below them,
+the brim's bottom line over the face a steel tone so the lash does not fuse with it. Face rows and that line only.

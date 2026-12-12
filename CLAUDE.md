@@ -570,6 +570,12 @@ steel-toned glint, a rose lower lip `o`; tag `hale_face2`). Hand-built page: pri
 Wren's Eyes, Hale's Taller Face". Weak, labelled, not sent to Fable: Wren's light brim strip can read as a hat band; Hale's far eye is a
 dark mark and his dome a little flatter. The face rules (round 19) are still unmarked. Awaiting the owner's look.
 
+**Round 21** (same day; the owner on round 20: "now that you've taken a row from the helm raise his eyes up. Wren looks good"):
+**Wren's pick is `concept/hero-new-wren-eyes-2.js`.** Hale's artist resumed: `concept/hero-new-hale-face-3.js` (tag `hale_face3`:
+lash and eyes up a row, right under the brim; the freed row is cheek and nose; the brim's bottom line over the face is dark steel so
+the lash stands clear). Hand-built page: private Artifact "Crownguard Hero Style Concepts, Round 21: Hale's Eyes Raised". Weak,
+labelled: the brim reads a pixel thicker over the face; the far eye is a dark mark. Awaiting the owner's look; face rules still unmarked.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab

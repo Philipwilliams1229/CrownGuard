@@ -120,6 +120,11 @@ From `concept/hero-new-ysolde-gamut.js` (14 clips on her picked face, only face 
    focus, look left / right (rest / happy / smirk / focus collapse at 2x).
 Eyes applied to the others (round 18): `concept/hero-new-wren-eyes.js` (green), `-osric-eyes.js` (brown),
 `-hale-eyes.js` (brown, weak under the brim: the lash merges with the brim's line).
+**Wren's face is PICKED (round 21, owner: "Wren looks good"): `concept/hero-new-wren-eyes-2.js`** (eyes on jaw-2's row; the
+brim's bottom line over the eyes is the hat's mid green so the navy lash stands clear). Hale (pending): `hero-new-hale-face-3.js`
+(a row taken from the helm's dome for the face, eyes right under the brim, the brim's line over the face dark steel).
+Rule from both: where a lash would touch a hat's dark bottom line, turn that line over the eyes to one of the hat's own
+tones; never drop the eyes a row to clear it.
 
 ## Open questions (to settle as the trial goes)
 
