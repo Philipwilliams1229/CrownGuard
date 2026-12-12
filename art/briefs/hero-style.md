@@ -402,3 +402,46 @@ the same skin ramp and eye colours) and read at 1x. CLIPS.idle = LEFT, CLIPS.rig
 ## The side walk's feet and passing frames: `concept/hero-r7-aldric-walkside.js` (tag `aldric_r7walks`)
 The round 6 side walk with the sabatons redrawn (toe cap, instep, heel, as above) and frames 3 and 7 fixed so two
 legs read at 1x (the passing leg's knee forward and its foot clearly behind / above the standing shin).
+
+# Round 8: Sir Aldric after the owner's knight reference (2026-12-12)
+
+The owner turned down all of round 7 ("Don't like any. Maybe we need him in a helmet.") and sent a reference:
+`art/briefs/ref/hero-style-ref3-knight.jpg` (a small stock pixel knight). "It honestly looks like it could fit into
+our game pretty neatly. Can you use it as a reference and keep building aldric until he looks like this? Use his
+colors and stuff." LOOK AT THE PICTURE FIRST (Read it). Concepts only: nothing in `src/`.
+
+**What the reference does (copy the WAY it is drawn, never trace its pixels: this is our own Aldric):**
+- LOW resolution: the whole knight is about 30 px wide and 46-48 tall. Every pixel is big and counts.
+- Grown-up proportions: about five heads tall, a small head, broad pauldrons, a solid chest, sturdy straight legs.
+- A CLOSED helm IS the character: no face. A rounded visored helm with two dark eye slits and a centre ridge, a
+  plume curling up and back from the crown.
+- One dark navy line, 1 px, round the outside and between the big parts (never black, never tinted per material).
+- FEW colours: the steel is 4 tones (dark, mid, light, a white glint) in big flat blocks with hard edges; the light
+  comes from the upper left; a glint is a 1-2 px block or a short line, placed once per plate. No dithering, no
+  gradients, no texture.
+- Every plate is one clear shape: round pauldron, breastplate with a centre line, banded tassets, a couter, a
+  gauntlet, knee cops, greaves. Small warm accents (brown leather belt, tabard, boots) break the grey.
+- A three-quarter stance turned a little to one side, shield on the forward arm, sword held low and angled down.
+- Feet are simple chunky blocks, flat on the ground, a pixel or two of toe.
+
+**Ours:** Aldric's colours from `concept/hero-r5-aldric-base.js` LEGEND, cut down to the reference's economy: steel
+(4 tones of the #98a2b6 family), RED plume and a red tabard / surcoat skirt between the tassets and a red field on
+the shield, GOLD for a few trims (helm ridge or brow, shield rim or device, belt buckle, sword guard), brown leather.
+The light from the UPPER LEFT. A heater shield (ours: red with a gold device, not the reference's cross), a
+longsword. Kit: `concept/hero-r1-kit.js`. Module shape as every round: `NAME, NOTE, LEGEND, CLIPS` with
+`CLIPS.idle` (4-6 frames, `ms` = the WHOLE loop, ~1200-1600: a 1 px breath of the upper body, the plume sways; no
+blink, he has no face). Render: `node scripts/hero-style-render.mjs mod=<file> tag=<tag>` until it prints
+"checks ok" (a foot on the last row every frame), then READ `.shots/hs_<tag>_sheet.png` and the strip, and compare
+with the reference side by side. At most three look-fix passes. Stay inside the repo. Own only your file.
+
+- **A, the reference's size and recipe** `concept/hero-r8-aldric-a.js` (tag `aldric_r8a`): a grid about 34 x 50,
+  the knight ~46-48 tall. As close to the reference's build, stance and economy as our Aldric can stand.
+- **B, the same size, more Aldric** `concept/hero-r8-aldric-b.js` (tag `aldric_r8b`): the same grid and recipe, but
+  his own gear pushed: a bigger red plume, a short red cape showing behind the shoulders, the red tabard, gold trim
+  on the helm and shield, his kite / heater shield larger. Still a closed helm, still few tones.
+- **C, our grid, the reference's recipe** `concept/hero-r8-aldric-c.js` (tag `aldric_r8c`): a grid about 44 x 62,
+  the knight ~56-58 tall (today's hero size in the game), the same proportions and the same economy (4 steel
+  tones, flat blocks, one navy line); the extra pixels go to cleaner curves, not more detail or more tones.
+
+Report: grid and figure size, tone count per material, how it reads at 1x, what differs from the reference on
+purpose, weak spots (say "NOT CHECKED" for anything you did not look at).
