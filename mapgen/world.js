@@ -37,7 +37,7 @@ export const REGIONS = [CROWN, RIME, HOLLOW, GREENWOOD];
 export const RID = { crown: 0, rime: 1, hollow: 2, greenwood: 3 };
 const NR = 4;
 // the two soft borders: [region A, region B, half-width of the blend (units)]
-const SOFT = [[RID.greenwood, RID.hollow, 30], [RID.crown, RID.hollow, 26]];
+const SOFT = [[RID.greenwood, RID.hollow, 40], [RID.crown, RID.hollow, 44]];
 
 // the coarse grid: 1 unit a cell, cell (i, j) centred on (GX + i + 0.5, GY + j + 0.5)
 const GX = -48, GY = -48, GW = 1616, GH = 1528;
@@ -459,7 +459,7 @@ function groundLayer(S, W) {
     // lowland: the sun on gentle relief plus broad flat shapes; steep ground: the ROCK RULE (lit west plane, mid
     // south face, dark east shoulder, light top), turned with the sun's side
     const nx = S.nx[k], ny = S.ny[k], nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
-    const tLow = 0.52 + (S.light[k] - Lz) * 1.3 + (fbm(x / 26, y / 26, 21, 3) - 0.5) * (R.allSnow ? 0.3 : 0.5);
+    const ms = R.allSnow ? 55 : 26, tLow = 0.52 + (S.light[k] - Lz) * 1.3 + (fbm(x / ms, y / ms, 21, 3) - 0.5) * (R.allSnow ? 0.45 : 0.5);
     const tRock = 0.5 + nx * Math.sign(sun.L[0] || -1) * 0.9 + (nz - 0.72) * 0.6 - Math.max(0, ny) * 0.08;
     let t = lerp(tLow, tRock, sstep(0.25, 0.8, sl));
     // a CAST shadow is one step darker; a face turned from the sun keeps its rock-rule tone (a south face stays mid)
