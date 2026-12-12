@@ -1,0 +1,25 @@
+// ============ THE WORLD MAP: the Crownlands' skin (stage 1: ramps, season, materials) ============
+// Tones from the approved patch, concept/worldmap/style-crown-r2.js (RAMP: GRASS, PAST, MOOR, BRACK, SHING, ROCK,
+// SCREE, SNOW, ROAD; WATER, the reference water). Early autumn: olive turf, brown moor on the high ground.
+import { R, INK } from "../kit/core.js";
+
+export default {
+  id: "crown", name: "The Crownlands", season: "autumn", ink: INK,
+  ground: {
+    base: R("#3a3e24", "#50562c", "#666c36", "#7e8042", "#96944f"),          // GRASS
+    alt: R("#3e4628", "#525e30", "#687438", "#808a44", "#989e52"),           // PAST: the greener pasture shapes
+    wet: R("#36452a", "#4a5c30", "#5e7238", "#768844", "#8e9e52"),           // GREEN: damp ground by the water
+    reed: R("#435a2f", "#566f36", "#6c8340", "#86954c", "#a3a65c"),          // (the delta's head: the Greenwood's reed)
+    shore: R("#5a564e", "#767064", "#928a7a", "#aca390", "#c2baa4"),         // SHING
+    high: R("#3a2c2a", "#544036", "#6c5640", "#84704c", "#9a8858"),          // MOOR
+  },
+  altK: 0.35, shoreW: 1.0, highFrom: 7.5,
+  rock: R("#2c2830", "#443e46", "#5e5658", "#7e746c", "#9e9282"),
+  scree: R("#44403f", "#5e5852", "#7a7268", "#988e7e", "#b0a692"),
+  snow: R("#6e7ca0", "#94a2c4", "#bcc8e0", "#dde4f0", "#f4f6fb"),
+  snowline: 17, rockSlope: 0.85, rockline: 13,
+  sea: R("#d8e6e2", "#8cbab0", "#5e9894", "#2c6274", "#1a3c56"),             // WATER: the reference water
+  river: R("#d8e6e2", "#5e9894", "#3e7a82"),
+  lake: R("#d8e6e2", "#3e7a82", "#224e66"),
+  road: R("#625a52", "#7c7368", "#988e80", "#b2a796", "#c8bdaa"),            // ROAD: paving
+};

@@ -94,11 +94,11 @@ const COAST = [[-20, -20], [148, -20], [152, -6], [160, 6], [170, 15], [178, 26]
   [228, 138], [222, 143], [208, 148], [196, 154], [186, 162], [176, 176], [168, 200], [-20, 200]];
 // the Jarl's Fjord: a winding trough west from the bay under the headland, a dog-leg under the hall, a gravel head
 const FJORDS = [
-  { id: 1, p: [[190, 127], [176, 125], [162, 121.5], [148, 119.5], [137, 115], [127, 110.5], [117, 112], [105, 115.5], [94, 113.5], [86, 109], [80.5, 105.5]],
-    w: [8.5, 7.5, 6.8, 6.4, 5.8, 5.4, 5.2, 5.2, 4.8, 4.4, 3.8] },
+  { id: 1, p: [[190, 127], [178, 126], [166, 121.5], [156, 122], [146, 119], [137, 114.5], [128, 110.6], [118, 112.4], [108, 117], [98, 116.4], [90, 111.4], [84, 106.8], [80.5, 104.5]],
+    w: [8.5, 7.6, 6.9, 6.7, 6.4, 5.8, 5.4, 5.2, 5.2, 5, 4.7, 4.3, 3.8] },
 ];
-const ISLES = [{ x: 200, y: 18, r: 2.2 }, { x: 214, y: 30, r: 1.3 }, { x: 222, y: 60, r: 3.2 }, { x: 232, y: 98, r: 2.4 },
-  { x: 236, y: 120, r: 1.4 }, { x: 228, y: 154, r: 1.8 }, { x: 186, y: 4, r: 1.1 }, { x: 226, y: 10, r: 1.0 }, { x: 211, y: 76, r: 1.0 }];
+const ISLES = [{ x: 182, y: 8, r: 2 }, { x: 189, y: 24, r: 1.2 }, { x: 214, y: 82, r: 1.8 }, { x: 213, y: 95, r: 1.0 },
+  { x: 234, y: 146, r: 1.3 }, { x: 203, y: 48, r: 1.1 }];
 // hanging valleys: becks from a snow cirque to a fall off the fjord wall (the last point lies in the water)
 const BECKS = [
   { p: [[98, 130], [100, 126], [102, 122], [104, 120.5]], src: [97, 131, 3.2, 1.8] },
@@ -126,13 +126,14 @@ const RAMP = [[121, 80.2], [120.7, 82.4], [120.4, 84.4], [120.2, 86.4]];
 const JLANE = [[150, 17.8], [144, 20.4], [138, 22.6], [131, 23.4]];        // Skaldhold's lane
 const BLANE = [[164.6, 70], [154, 73.4], [144, 76.4], [134, 78.6], [125, 79.8], [121, 80.2]];   // the hall's lane from the road to its gate ramp
 const RIDGES = [
-  { p: [[-8, 116], [20, 122], [48, 134], [74, 150], [86, 162]], w: 18, h: 82 },       // the Ice Crown
-  { p: [[40, 128], [62, 124], [80, 132]], w: 12, h: 58 },
-  { p: [[-12, 36], [14, 42]], w: 13, h: 60 },                                            // the Drakefells' end
-  { p: [[58, 26], [76, 44], [86, 62], [92, 74]], w: 15, h: 74 },                       // the fell behind the hall
-  { p: [[62, -6], [92, 6], [112, 4]], w: 12, h: 52 },
-  { p: [[104, 146], [128, 148], [150, 156]], w: 11, h: 40 },                            // the fjord's south fell
-  { p: [[110, 40], [124, 52], [132, 64]], w: 10, h: 40 },
+  { p: [[-8, 112], [20, 120], [48, 134], [74, 150], [86, 164]], w: 24, h: 104 },      // the Ice Crown
+  { p: [[34, 126], [62, 122], [84, 130], [96, 140]], w: 16, h: 78 },
+  { p: [[-14, 30], [6, 38], [18, 46]], w: 17, h: 82 },                                  // the Drakefells' end
+  { p: [[56, 22], [74, 40], [84, 58], [90, 72]], w: 19, h: 94 },                       // the fell behind the hall
+  { p: [[60, -8], [90, 4], [110, 2]], w: 15, h: 70 },
+  { p: [[0, 72], [10, 88], [14, 102]], w: 13, h: 72 },
+  { p: [[100, 146], [126, 146], [150, 156]], w: 14, h: 56 },                            // the fjord's south fell
+  { p: [[106, 38], [120, 50], [130, 64]], w: 12, h: 54 },
 ];
 const GLACIER = [[-400, -400], [-390, -390], [-380, -380]];
 const LAKE = { x: -400, y: -400, rx: 12.5, ry: 6.5, lvl: 4 };
@@ -156,7 +157,7 @@ const CORRIES = [[CIRQUE, DRAKE_LIP], ...BECKS.map((b) => [b.src, b.p])].map(([[
 const BERGS = [];
 const ALD = [[-400, -400], [-399, -399], [-398, -398]];
 // the Drake: from its corrie's lip north-west down its own valley between the Drakefells and the fell behind the hall
-const TORRENT = [[45, 100], [40, 89], [35.5, 77], [32, 64], [29.5, 51], [24, 38], [16, 25], [8, 13], [0, 3], [-8, -8]];
+const TORRENT = [[45, 100], [40, 89], [37.5, 80], [32.5, 72.5], [33.5, 62], [29, 52], [25, 42.5], [17.5, 32], [13, 21], [5.5, 11], [-1, 2.5], [-8, -8]];
 const FAN = { x: -400, y: -400, r: 1, ax: -400, ay: -400, dir: 0, len: 1, half: 0.4 };
 const DELTA = { ax: 73.2, ay: 111.2, dir: Math.atan2(-4.5, 5.5), len: 8.5, half: 0.62 };   // the fjord's head: a gravel delta
 const YARD = { x: 42.5, y: 69, rx: 7, ry: 3.4 }, SHINGLE = { x: 143, y: 111.4, rx: 6.5, ry: 1.8 };   // the Drake steading; the strand under the drawn-up ships
@@ -279,20 +280,20 @@ function buildWorld() {
     // rivers cut down
     const a = near(ald, x, y), aw = U(1.3 + 0.5 * a.t);
     if (a.d < aw + U(7)) H = H + (LAKE.lvl - 2 * a.t + 1.5 - H) * sstep(aw + U(7), aw, a.d);
-    const t = near(tor, x, y), tw = U(0.55 + 1.3 * Math.min(1, t.t * 1.6));
+    const t = near(tor, x, y), tw = U(0.5 + 1.9 * Math.min(1, t.t * 1.5));
     if (t.d < tw + U(9)) { const fl = 34 * Math.pow(1 - t.t, 1.4) + 3; if (H > fl) H = H + (fl - H) * sstep(tw + U(9), tw, t.d); }
     // the road's country stays low and even
     const r = near(road, x, y); if (r.d < U(12)) H = H + (Math.min(H, 7 + Math.max(0, r.d - U(2)) * 0.55) - H) * sstep(U(12), U(2), r.d);
     for (const [sx, sy] of STOPS) { const d = Math.hypot(x - U(sx), y - U(sy)); if (d < U(8)) H = H + (Math.min(H, 6) - H) * sstep(U(8), U(5), d); }
     { const f = fanAt(x, y, DELTA); if (f.r < 1.3) H = H + (Math.min(H, 1.5 + 3 * (1 - f.u)) - H) * sstep(1.3, 0.95, f.r); }
-    { const e = ((x / S - YARD.x) / (YARD.rx + 3)) ** 2 + ((y / S - YARD.y) / (YARD.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 7) - H) * sstep(1, 0.6, e); }
+    
     { const e = ((x / S - VYARD.x) / (VYARD.rx + 3)) ** 2 + ((y / S - VYARD.y) / (VYARD.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 5) - H) * sstep(1, 0.6, e); }
     { const d = knollD(x, y);                                     // the jarl's rock: a plinth with a stepped foot, a flat top
-      if (d < JARL.r + 7) H = H + (Math.min(H, 6) - H) * sstep(JARL.r + 7, JARL.r + 4, d);
+      if (d < JARL.r + 16) H = H + (Math.min(H, 8) - H) * sstep(JARL.r + 16, JARL.r + 3, d) * (y / S > JARL.y ? 1 : 0.85);
       if (d < JARL.r + 4) H = Math.max(H, 4 + 3 * sstep(JARL.r + 1.6, JARL.r + 1.3, d) + 30 * sstep(JARL.r + 0.5, JARL.r + 0.1, d));
       const q = near(ramp, x, y); if (q.d < U(1.5) && d < JARL.r + 3.5) { H = 5 + 30 * q.t; } }
     { const e = ((x / S - CAMP.x) / (CAMP.rx + 3)) ** 2 + ((y / S - CAMP.y) / (CAMP.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 5) - H) * sstep(1, 0.6, e); }
-    { const e = ((x / S - JEAST.x) / (JEAST.rx + 3)) ** 2 + ((y / S - JEAST.y) / (JEAST.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 6) - H) * sstep(1, 0.6, e); }
+    // Skaldhold sits on the slope as it lies (no cut bowl)
     { const e = Math.hypot(x / S - FORT.x, (y / S - FORT.y) * 1.3); if (e < 9) H = H + (Math.min(H, 9) - H) * sstep(9, 5, e); }
     h[i] = Math.max(0.5, H);
     if (mat[i] === M.ICE) continue;
@@ -340,7 +341,7 @@ function buildWorld() {
     { const q = near(ramp, x, y); if (q.d < U(1.25) && knollD(x, y) < JARL.r + 3.5) { mat[i] = M.ROAD; aux[i] = q.d; aux2[i] = q.s; jrock[i] = 2; } }
     { const ye = ((x / S - CAMP.x) / CAMP.rx) ** 2 + ((y / S - CAMP.y) / CAMP.ry) ** 2 + (fbm(x / 20, y / 20, 30) - 0.5) * 1.2 + (fbm(x / 6, y / 6, 32) - 0.5) * 0.5; if (ye < 0.6 || (ye < 1 && bay(x, y) > (ye - 0.6) / 0.4)) mat[i] = M.YARD; }
     { const ve = near(blane, x, y); if (ve.d < U(0.65) + (fbm(x / 3, y / 3, 31) - 0.5) * 2) { mat[i] = M.ROAD; aux[i] = U(1.2); aux2[i] = ve.s; } }
-    { const ye = ((x / S - JEAST.x) / JEAST.rx) ** 2 + ((y / S - JEAST.y) / JEAST.ry) ** 2 + (fbm(x / 9, y / 9, 29) - 0.5) * 0.6; if (ye < 1) mat[i] = M.YARD; }
+    { const ye = ((x / S - JEAST.x) / JEAST.rx) ** 2 + ((y / S - JEAST.y) / JEAST.ry) ** 2 + (fbm(x / 22, y / 22, 29) - 0.5) * 1.4 + (fbm(x / 6, y / 6, 30) - 0.5) * 0.6; if (ye < 0.5 || (ye < 0.85 && bay(x, y) > (ye - 0.5) / 0.35)) mat[i] = M.YARD; }   // a trampled yard with a broken, dithered edge
     { const ve = near(jlane, x, y); if (ve.d < U(0.65) + (fbm(x / 3, y / 3, 28) - 0.5) * 2) { mat[i] = M.ROAD; aux[i] = U(1.2); aux2[i] = ve.s; } }
     { const ye = ((x / S - VYARD.x) / VYARD.rx) ** 2 + ((y / S - VYARD.y) / VYARD.ry) ** 2 + (fbm(x / 26, y / 26, 41) - 0.5) * 1.3 + (fbm(x / 7, y / 7, 42) - 0.5) * 0.5; if (ye < 0.62 || (ye < 1 && bay(x, y) > (ye - 0.62) / 0.38)) mat[i] = M.YARD; }
    // the beck's little delta
@@ -945,7 +946,7 @@ function bake(sunId) {
   place(YARD.x, YARD.y - 1, longhouse(night)); place(YARD.x + 6, YARD.y + 1.8, hut(12, false)); place(YARD.x - 6.2, YARD.y + 1.6, rack()); place(YARD.x + 2.6, YARD.y + 2.6, woodpile());
   // Skaldhold: a small hold on its lane off the road, the skald's long hall, a well
   place(135, 19.4, longhouse(night, 30, 13)); place(126.6, 21.2, hut(12, night)); place(138.6, 27.6, longhouse(false, 26, 11));
-  place(130.2, 28.2, hut(12, false)); place(133.6, 25.6, wellhead()); place(145.4, 25.4, rack()); place(124.5, 25.8, woodpile());
+  place(130.2, 28.2, hut(12, false)); place(133.6, 26.6, wellhead()); place(145.4, 25.4, rack()); place(124.5, 25.8, woodpile());
   // Jarlshall (the chapter's last level): the great hall on the squared shelf over the fjord, walled on the landward side
   { const J = JARL;
     const wl = 99.4, wr = 136.8, wy = 86.4;                                       // the north wall: two runs with the gate between
@@ -967,7 +968,7 @@ function bake(sunId) {
   place(149.6, 97.0, longhouse(night, 26, 11)); place(157.6, 94.4, longhouse(false, 24, 11));
   place(150.6, 104.6, longhouse(night, 28, 12)); place(158.4, 102.8, longhouse(false, 24, 11)); place(162.8, 99.6, hut(11, night, 9));
   place(141.4, 105.8, boatshed(16)); place(155.4, 108.4, boatshed(18)); place(162, 106.6, boatshed(16));
-  place(154.2, 100.9, wellhead()); place(145.2, 102.6, rack()); place(160.8, 97.6, woodpile());
+  place(155, 102, wellhead()); place(144.2, 104.4, rack());
   place(SHINGLE.x - 4.6, SHINGLE.y + 0.5, longship(false), false); place(SHINGLE.x + 4.4, SHINGLE.y + 0.9, longship(false), false);
   // the fleet moored in the fjord
   for (const [fx, fy] of [[152.5, 117.6], [162.5, 119.6], [172.5, 122.4], [157.5, 123.6], [167.5, 126.2], [131, 113.6]]) place(fx, fy, longship(false), false);
@@ -1027,7 +1028,7 @@ function animate(base, frame, sunId) {
     if (v > 0.34 && bay(x, y) < env * 0.85) setp(x, y, hx("#4c5488"), 0.22);
   }
   // smoke from the longhouse, drifting east on the wind
-  for (const [hx0, hy0, ox, oy, k0] of [[61, 120, 6, -14, 0], [205, 114.5, 4, -11, 0.5], [JARL.x, JARL.y + 1.2, 9, -21, 0.75], [JARL.x - 6.5, JARL.y - 3.2, 4, -11, 0.15], [145, 124.8, 4, -10, 0.3], [CAMP.x - 0.4, CAMP.y + 0.1, 0, -3, 0.6]]) {
+  for (const [hx0, hy0, ox, oy, k0] of [[YARD.x, YARD.y - 1, 6, -14, 0], [135, 19.4, 4, -11, 0.5], [JARL.x, JARL.y + 2.4, 10, -23, 0.75], [103.6, 93.6, 4, -11, 0.15], [150.6, 104.6, 4, -10, 0.3], [157.6, 94.4, 3, -9, 0.85], [CAMP.x - 0.3, CAMP.y + 0.2, 0, -3, 0.6]]) {
   const chim = [Math.round(U(hx0)) + ox, scrY[Math.round(U(hy0)) * PW + Math.round(U(hx0))] + oy];
   for (let k = 0; k < 6; k++) {
     const p = (ph + k / 6 + k0) % 1, r = 1.6 + p * 3.6, px = chim[0] + p * 30 + Math.sin(p * 7 + k) * 2, py = chim[1] - 2 - p * 34;
@@ -1040,15 +1041,15 @@ function animate(base, frame, sunId) {
   }
   // the steading's light flickers (on at golden / sunrise; a door glow at noon)
   if (true) {
-    const gx = Math.round(U(61)), sy = scrY[Math.round(U(120)) * PW + gx];
+    const gx = Math.round(U(YARD.x)), sy = scrY[Math.round(U(YARD.y - 1)) * PW + gx];
     const fl = hash(frame, 1, 97) < 0.5 ? WARM : hx("#ffe0a0");
     if (warm) { for (const [dx, dy] of [[-1, -4], [0, -4], [-1, -3], [0, -3], [-12, -4], [-11, -4], [10, -4], [11, -4]]) setp(gx + dx, sy + dy, fl);
       for (let j = -2; j <= 3; j++) for (let i = -4; i <= 4; i++) if (bay(gx + i, sy + j) < 0.25) setp(gx + i, sy + 1 + j, WARM2, 0.35); }
   }
   // the village's windows flicker at golden and sunrise
-  if (warm) for (const [vx, vy, pts] of [[JARL.x, JARL.y + 1.2, [[-1, -6], [0, -6], [-1, -5], [0, -5], [-19, -6], [-18, -6], [16, -6], [17, -6]]], [205, 114.5, [[-1, -3], [0, -3]]], [194.5, 112.6, [[-1, -3], [0, -3], [-9, -3], [-8, -3]]], [196.5, 120.2, [[-1, -3], [0, -3]]]]) {
+  if (warm) for (const [vx, vy, pts] of [[JARL.x, JARL.y + 2.4, [[-1, -9], [0, -9], [-1, -8], [0, -8], [-22, -9], [-21, -9], [18, -9], [19, -9]]], [103.6, 93.6, [[-1, -4], [0, -4]]], [149.6, 97.0, [[-1, -3], [0, -3]]], [150.6, 104.6, [[-1, -3], [0, -3]]]]) {
     const gx = Math.round(U(vx)), sy = scrY[Math.round(U(vy)) * PW + gx], fl = hash(frame, vx, 98) < 0.5 ? WARM : hx("#ffe0a0");
-    for (const [dx, dy] of pts) setp(gx + dx, sy + dy, fl);
+    for (const [dx, dy] of pts) setp(sunId === "sunrise" ? gx - dx - 1 : gx + dx, sy + dy, fl);
   }
   // the falls: bright dashes running down
   for (const [X, Y, k] of base.falls) if ((k - frame + 64) % 4 === 0) setp(X, Y, hx("#ffffff"));
@@ -1058,19 +1059,19 @@ function animate(base, frame, sunId) {
     setp(X, Y, C); setp(X - 1, Y + (up ? -1 : 0), C); setp(X + 1, Y + (up ? -1 : 0), C);
   }
   // a longship rowing up the Wolfsound, bobbing
-  { const s0 = longship(true, frame), s = sunId === "sunrise" ? flipS(s0) : s0, gx = Math.round(U(24)), gy = Math.round(U(46)) + (frame % 8 < 4 ? 0 : 1);
+  { const s0 = longship(true, frame), s = sunId === "sunrise" ? flipS(s0) : s0, gx = Math.round(U(184)), gy = Math.round(U(129.5)) + (frame % 8 < 4 ? 0 : 1);
     for (let i = -10; i < 12; i++) { const wy = gy + 2 + (i % 3 === 0 ? 1 : 0), wx = gx - 16 - i * 0.0 + i; if (i > 2) continue; setp(wx - 4, wy + Math.abs(i) * 0, hx("#7aa6b8"), 0.6); }
     for (let i = 0; i < 6; i++) { setp(gx + 18 + i * 2, gy + 1 + (i % 2), hx("#9cc2cc"), 0.6 - i * 0.08); setp(gx + 18 + i * 2, gy - 1 - (i % 2), hx("#9cc2cc"), 0.5 - i * 0.08); }
     for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const c = s.c[y * s.w + x]; if (c) setp(gx - (s.w >> 1) + x, gy - s.h + 3 + y, warm ? mix(c, SUNS[sunId].lit, 0.15) : c); } }
   // gulls on a loop over the fjord heads
   for (let k = 0; k < 4; k++) {
-    const a = (ph + k / 4) * TAU, bx = U(k < 2 ? 40 : 208) + Math.cos(a) * U(9 + k), by = U(k < 2 ? 92 : 100) + Math.sin(a) * U(4) - k * 6;
+    const a = (ph + k / 4) * TAU, bx = U(k < 2 ? 150 : 204) + Math.cos(a) * U(9 + k), by = U(k < 2 ? 112 : 40) + Math.sin(a) * U(4) - k * 6;
     const up = (frame + k) % 4 < 2, X = Math.round(bx), Y = Math.round(by), C = hx("#f4f6fa"), D = hx("#2a2a3a");
     setp(X, Y, C); setp(X - 1, Y + (up ? -1 : 0), C); setp(X + 1, Y + (up ? -1 : 0), C); setp(X - 2, Y + (up ? -2 : 1), D); setp(X + 2, Y + (up ? -2 : 1), D);
     setp(X + 1, Y + 5, hx("#5a6690"), 0.4);
   }
   // seals on the fast ice edge and the skerries, lifting their heads now and then
-  for (const [ux, uy, k] of [[206, 74, 0], [210, 77, 1], [197, 25, 2], [141, 9, 3], [216, 80, 4]]) {
+  for (const [ux, uy, k] of [[221, 59, 0], [232, 97, 1], [200, 17.5, 2], [228, 153.5, 3], [223, 61.5, 4]]) {
     const X = Math.round(U(ux)), Y = scrY[Math.round(U(uy)) * PW + X], up = (frame + k * 3) % 8 < 2;
     setp(X, Y, hx("#3a3644")); setp(X + 1, Y, hx("#4c4858")); setp(X + 2, Y, hx("#3a3644")); setp(X - 1 + (up ? 0 : 1), Y - (up ? 1 : 0), hx("#5a5668")); setp(X + 1, Y - 1, hx("#6a6678"), 0.5);
   }

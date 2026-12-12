@@ -127,7 +127,7 @@ const CHANNELS = [                                           // [points, width a
 const CAIRN = [[[-40, -40], [-30, -30]], 1, 1];              // (no Cairn Water here)
 const COAST = [];
 const HAMLET = { x: 552, y: 584 };                           // the weir hamlet, along the causeway south of the bridge
-const LAWN = { x: 120, y: 190, rx: 110, ry: 66 };            // the calm: the Crownlands' open grass by the abbey
+const LAWN = { x: -900, y: -900, rx: 10, ry: 10 };            // (no flat lawn here: the Crownlands' grass is the calm)
 const lawnQ = (x, y) => ((x - LAWN.x) / LAWN.rx) ** 2 + ((y - LAWN.y) / LAWN.ry) ** 2 + (vnoise(x * 0.03, y * 0.03, 161) - 0.5) * 0.5;
 const MERES = [[770, 392, 30, 12], [700, 248, 24, 10], [180, 556, 26, 11]];   // fen pools (seeps)
 // every water has a source and an end: the Heart spills west as the Wend into the Weir Pool, over the weir and on to the
@@ -136,7 +136,7 @@ const MERES = [[770, 392, 30, 12], [700, 248, 24, 10], [180, 556, 26, 11]];   //
 const BECKS = [                                               // [points from source to mouth, width at source, at mouth]
   [[[474, 376], [458, 386], [442, 396], [430, 404]], 3, 5],                  // the spring under the rock into the Dust Mere
   [[[414, 446], [418, 466], [424, 488], [432, 506]], 5, 7],                  // the Dust Mere's sluice, under the causeway, into the Wend
-  [[[812, -14], [808, 56], [826, 132], [846, 214], [872, 312], [894, 410], [906, 500], [912, 546]], 4, 8],   // the beck off the north into the Heart
+  [[[806, -14], [796, 40], [818, 92], [842, 128], [832, 186], [858, 236], [886, 270], [876, 336], [896, 392], [922, 438], [912, 496], [918, 548]], 4, 8],   // the beck off the north into the Heart
 ];
 const SPRING = [476, 374], SEEP = [-200, -200];
 const FLUSH = [[84, 104, 56], [100, 124, 62]];   // the wet green flush round a spring
@@ -163,7 +163,7 @@ const clearAt = (x, y, r = 0) => CLEAR.some(([cx, cy, cr]) => Math.hypot(x - cx,
 const inWard = (x, y) => { let c = false; for (let i = 0, j = WARD.length - 1; i < WARD.length; j = i++) { const [xi, yi] = WARD[i], [xj, yj] = WARD[j];
   if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 // the blight: grey dust round Dusthold, ragged, fading out into the fen
-const blightAt = (x, y) => clamp(1 - Math.hypot((x - CASTLE.x) / 236, (y - CASTLE.y - 14) / 150) + (fbm(x * 0.018, y * 0.022, 909) - 0.5) * 0.8);
+const blightAt = (x, y) => clamp(1 - Math.hypot((x - CASTLE.x) / 250, (y - CASTLE.y - 14) / 160) + (fbm(x * 0.02, y * 0.026, 909) - 0.5) * 1.1 + (vnoise(x * 0.07, y * 0.07, 910) - 0.5) * 0.25);
 // the Crownlands' open country west of the border (no reed, no black water)
 const crownAt = (x, y) => smoothstep(250, 170, x + (fbm(x * 0.01, y * 0.012, 919) - 0.5) * 90 + (y > 500 ? (y - 500) * 0.6 : 0));
 
@@ -196,7 +196,7 @@ function fields() {
     // the true fen's black water: lagoons in a maze of peat banks, more of it toward the Heart and the east
     const g = clamp((x - 300) / 600) * 0.6 + clamp((y - 200) / 400) * 0.4 * clamp((x - 400) / 400);
     const fw = fbm(x * 0.016, y * 0.024, 24, 4) + (vnoise(x * 0.12, y * 0.12, 25) - 0.5) * 0.06;
-    if (x > 300 && crownAt(x, y) < 0.05 && D[i] < 0.15 && !inWard(x, y) && fw > 0.71 - g * 0.12 && h < 6 && lawnQ(x, y) > 1.3 && Math.hypot(x - HAMLET.x, y - HAMLET.y) > 70 && !clearAt(x, y, 12) && !STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + 14)) kind[i] = 1;
+    if (x > 300 && crownAt(x, y) < 0.05 && D[i] < 0.15 && !inWard(x, y) && !(y > 480 && x > 540 && x < 880) && !(y > 440 && x < 560) && fw > 0.71 - g * 0.12 && h < 6 && lawnQ(x, y) > 1.3 && Math.hypot(x - HAMLET.x, y - HAMLET.y) > 70 && !clearAt(x, y, 12) && !STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + 14)) kind[i] = 1;
   }
   // pools: the real fen pool west of the Reedmaze, then scattered black pools, thicker toward true fen
   const pools = [...MERES];
@@ -290,9 +290,13 @@ function fields() {
   for (let j = 0; j < N; j++) if (lane[j] && road[j]) lane[j] = 0;
   return { Hf, kind, rs, rd, road, pools, coastY, D, bar, lane };
 }
-const WOODS = [[905, 300, 115, 200], [650, 400, 110, 46], [470, 622, 120, 40], [760, 206, 44, 26], [560, 160, 50, 22]];
+const WOODS = [[900, 452, 96, 44], [148, 612, 96, 40], [-50, -30, 150, 96], [716, 330, 56, 30]];   // the Heart's carr, the bend's carr, the King's Chase, a carr east
 const woodD = (x, y) => { let d = 0; for (const [cx, cy, rx, ry] of WOODS) d = Math.max(d, 1 - Math.hypot((x - cx) / rx, (y - cy) / ry)); return d + (fbm(x * 0.03, y * 0.035, 211) - 0.5) * 0.55 + 0.22; };
-const BARROWS = [[874, 594, 30, 12, "long"], [792, 618, 15, 11, "round"], [940, 552, 15, 11, "round"]];   // [cx, cy, rx, ry, kind]
+const BARROWS = [];
+// the weir hamlet: houses fronting the causeway both sides, each with its croft running back to a hedge
+const HOUSES = [[536, 548, 41, "w14"], [536, 566, 42, "gable"], [535, 586, 43, "w10"], [534, 606, 44, "L"], [533, 626, 45, "gable"],
+  [571, 556, 46, "gable"], [571, 573, 47, "w10"], [570, 607, 48, "w14"], [569, 626, 49, "gable"]];
+const CROFTS = HOUSES.map(([x, y, , f]) => x < 552 ? [x - 34, y - 10, 24, 10] : [x + 8, y - 10, 26, 10]);
 
 // chamfer distance to a mask (1 = source)
 function dist(mask) {
@@ -589,6 +593,107 @@ function stump() { return memo("stump", () => { const w = 14, h = 18, s = new Sp
   for (let x = 0; x < w; x++) for (let y = h - 2; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [40, 60, 52], 0.45));
   return s; }); }
 
+// ---------- round 4: Dusthold, the dead king's seat ----------
+const WG = [92, 196, 146];                                    // witch-light: a window lit green from within
+const windowG = (s, x, y, w = 1, h = 2) => { for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) s.set(x + xx, y + yy, WG); s.win.push([x, y, 1, w, h, 1]); };
+// a curtain wall along a run of ground samples [gx, gy, h, tx, ty] (h = height there, 0 = fallen to rubble): every column a
+// face (south-facing faces mid, west-facing lit, east-facing shaded), a 3-px cap on top lit on its north / west rim, grass
+// on the broken tops. Its own per-pixel heights (s.gz) let the shadow pass throw a true band east of a north-south wall.
+function wallPiece(pts, seed) {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const [gx, gy, h] of pts) { x0 = Math.min(x0, gx - 4); x1 = Math.max(x1, gx + 4); y0 = Math.min(y0, gy - h - 4); y1 = Math.max(y1, gy + 1); }
+  x0 = Math.floor(x0); y0 = Math.floor(y0); x1 = Math.ceil(x1); y1 = Math.ceil(y1);
+  const s = new Spr(x1 - x0 + 1, y1 - y0 + 1, 0, y1 - y0), St = P.stone, gz = new Float32Array(s.w * s.h);
+  const put = (x, y, c, z) => { if (x < 0 || y < 0 || x >= s.w || y >= s.h) return; s.set(x, y, c); gz[y * s.w + x] = z; };
+  for (const [gx, gy, h, tx, ty] of pts) { const X = Math.round(gx) - x0, G = Math.round(gy) - y0;
+    if (h < 1) { if (hash(X, G, seed) > 0.3) put(X, G, St[hash(X, 1, seed) > 0.5 ? 3 : 1], 0); if (hash(X, G, seed + 1) > 0.55) put(X, G - 1, St[4], 1); continue; }
+    const fx = -ty, tone = 2.9 - fx * 1.2;                     // the face's normal (-ty, tx): west-facing is lit
+    for (let r = 0; r <= h; r++) { const y = G - h + r; let t = tone + (hash(X, y, seed + 2) - 0.5) * 0.5;
+      if (r === 1) t -= 0.9;                                   // the shadow line under the cap
+      if (((Math.round(gy) - h + r) & 3) === 0 && hash(X >> 1, y, seed) > 0.4) t -= 0.8;   // the courses
+      if (r >= h - 1) t -= 0.7;                                 // the dark foot
+      put(X, y, pick(St, t, X, y), h - r); } }
+  for (const [gx, gy, h, tx, ty] of pts) { if (h < 1) continue; let nx = -ty, ny = tx; if (ny > 0) { nx = -nx; ny = -ny; } if (Math.abs(ny) < 0.35 && nx > 0) { nx = -nx; ny = -ny; }
+    const X = Math.round(gx) - x0, Y = Math.round(gy) - h - y0;
+    for (let k = 0; k < 3; k++) { const px = Math.round(X + nx * k), py = Math.round(Y + ny * k), ld = k === 2 ? 5 : k === 1 ? 4 : Math.abs(ny) < 0.35 ? 2 : 4;
+      put(px, py, hash(px, py, seed + 3) > 0.8 ? P.willow[hash(px, 1, seed) > 0.5 ? 4 : 3] : St[ld], h + k * Math.abs(ny)); } }
+  const o = outlined(s); o.gz = new Float32Array(o.w * o.h); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) o.gz[(y + 1) * o.w + x + 1] = gz[y * s.w + x];
+  o.wx = x0; o.wy = y1; return o;
+}
+// sample a straight run of wall from A to B, its height broken by `brk` [[from, to, depth]] (fractions of the run) in 2-px steps
+function wallRun(A, B, h0, brk = []) {
+  const L = Math.hypot(B[0] - A[0], B[1] - A[1]), tx = (B[0] - A[0]) / L, ty = (B[1] - A[1]) / L, out = [];
+  for (let k = 0; k <= L * 2; k++) { const f = k / (L * 2); let h = h0;
+    for (const [a, b, d] of brk) if (f > a && f < b) { const e = Math.min(f - a, b - f) / (b - a) * 2; h = Math.min(h, h0 - Math.round(d * Math.min(1, e * 3)) * 2 / 2); }
+    h = Math.max(0, Math.round(h / 2) * 2 - (h < h0 ? 0 : 0)); out.push([A[0] + tx * f * L, A[1] + ty * f * L, h, tx, ty]); }
+  return out;
+}
+// a round tower: shaded round its curve, a dark hollow crescent in its broken top, arrow slits (witch-lit if `lit`)
+function tower(seed, w = 16, h = 30, lit = 1, flag = 0) {
+  return memo(`tw${seed}${w}${h}${flag}`, () => { const fh = flag ? 9 : 0, s = new Spr(w, h + fh, w >> 1, h + fh - 1), St = P.stone, R = rng(seed + 91);
+    const brk = [R() * 4 | 0, R() * 4 | 0], top = (x) => fh + Math.round(2 + (x < w / 2 ? brk[0] : brk[1]) * (Math.abs(x - w / 2) / (w / 2)) + (hash(x, 3, seed) > 0.8 ? 1 : 0));
+    for (let x = 0; x < w; x++) { const t = top(x), nx = (x + 0.5 - w / 2) / (w / 2);
+      for (let y = t; y < h + fh; y++) s.set(x, y, y === t ? (hash(x, 9, seed) > 0.55 ? P.willow[4] : St[5]) : nx < -0.65 ? St[4] : nx > 0.6 ? St[1] : nx > 0.2 ? St[2] : ((y - fh) & 3) === 0 && hash(x, y, seed) > 0.5 ? St[2] : St[3]); }
+    for (let x = 2; x < w - 2; x++) { const t = top(x); for (let k = 1; k <= 2; k++) s.set(x, t + k, k === 2 ? P.peat[2] : P.peat[0]); }
+    for (const [sx, sy] of [[w * 0.4 | 0, fh + 10], [w * 0.4 | 0, fh + 19], [w * 0.7 | 0, fh + 14]]) if (sy < h + fh - 4) { if (lit && hash(sx, sy, seed) > 0.35) windowG(s, sx, sy, 1, 3); else for (let y = sy; y < sy + 3; y++) s.set(sx, y, [24, 22, 26]); }
+    for (let x = 0; x < w; x++) for (let y = h + fh - 3; y < h + fh; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [46, 52, 44], 0.35));
+    if (flag) { const px = w >> 1; for (let y = 0; y < fh + 3; y++) s.set(px, y, P.bark[2]);       // a black banner on the tower top
+      for (let y = 1; y < 6; y++) for (let x = px + 1; x < px + 6 - (y > 3 ? (x & 1) : 0); x++) s.set(x, y, y === 1 ? [52, 46, 54] : [28, 24, 30]);
+      s.set(px + 3, 3, P.bone[4]); }
+    return s; });
+}
+// the throne hall: roofless, both gables standing, the north wall's inner face witch-lit, the throne on its dais at the
+// east end, the south wall broken down in steps with tall empty lancets
+function throneHall() {
+  return memo("thall", () => { const w = 78, h = 42, s = new Spr(w, h, 40, h - 1), St = P.stone;
+    for (const [g0, lit] of [[0, 1], [70, 0]]) for (let x = g0; x < g0 + 8; x++) { const t = Math.round(1 + Math.abs(x + 0.5 - (g0 + 4)) * 1.6);
+      for (let y = t; y < h; y++) s.set(x, y, y === t ? St[5] : lit ? (x < g0 + 4 ? St[4] : St[3]) : (x < g0 + 4 ? St[2] : St[1])); }
+    for (let x = 8; x < 70; x++) { s.set(x, 7, St[4]); s.set(x, 8, St[3]); for (let y = 9; y < 20; y++) s.set(x, y, (y & 3) === 1 && hash(x >> 1, y, 851) > 0.4 ? St[1] : St[2]); }   // the north wall's inner face
+    for (const lx of [16, 26, 36, 46]) windowG(s, lx, 11, 1, 4);                                                          // its witch-lit lancets
+    s.c[4 * w + 3] = null; s.c[5 * w + 3] = null; windowG(s, 74, 9, 1, 3);
+    for (let y = 20; y < 32; y++) for (let x = 8; x < 70; x++) s.set(x, y, hash(x >> 1, y >> 1, 852) > 0.72 ? P.willow[2] : hash(x, y, 853) > 0.85 ? St[3] : (y < 22 ? P.peat[1] : P.peat[2]));   // the floor: rubble and grass
+    for (let y = 22; y < 31; y++) for (let x = 54; x < 66; x++) s.set(x, y, y < 25 ? (x === 54 ? St[4] : St[3]) : y === 25 ? St[1] : x === 54 ? St[3] : St[2]);   // the dais
+    for (let y = 12; y < 24; y++) for (let x = 57; x < 63; x++) s.set(x, y, y === 12 ? St[3] : x === 57 ? P.bone[2] : y > 19 ? [22, 20, 24] : [30, 28, 32]);   // the throne, black, its back to the east gable
+    s.set(57, 11, St[3]); s.set(62, 11, St[2]); windowG(s, 59, 15, 2, 1);                                               // a cold light on the throne
+    const tops = [3, 3, 4, 4, 6, 6, 9, 9, 12, 12, 12, 8, 8, 5, 5, 4, 3, 3, 3, 3, 2, 2, 2, 4, 4, 7, 7, 11, 11, 14, 14, 14, 14, 10, 10, 7, 7, 5, 5, 4, 4, 3, 3, 3];
+    for (let x = 8; x < 70; x++) { const t = 22 + tops[Math.min(tops.length - 1, (x - 8) * tops.length / 62 | 0)];
+      s.set(x, t, hash(x, 4, 854) > 0.45 ? P.willow[4] : St[5]);
+      for (let y = t + 1; y < h; y++) s.set(x, y, (y & 3) === 0 && hash(x >> 1, y, 855) > 0.35 ? St[2] : x > 64 ? St[2] : St[3]); }
+    for (const lx of [14, 24, 40, 50]) for (let y = 30; y < h - 3; y++) for (let x = lx; x < lx + 3; x++) if (s.get(x, y) && y > 22 + tops[Math.min(tops.length - 1, (x - 8) * tops.length / 62 | 0)] + 2) s.set(x, y, y < 32 ? St[1] : [26, 24, 28]);   // tall lancets, dark within
+    for (let x = 0; x < w; x++) for (let y = h - 2; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [46, 52, 44], 0.35));
+    return s; });
+}
+// the gatehouse in the south wall: two half-round towers, the dark arch between them, green braziers either side
+function gatehouse() {
+  return memo("gate", () => { const w = 26, h = 40, s = new Spr(w, h, 13, h - 1), St = P.stone;
+    for (const [x0, cut] of [[0, 3], [16, 6]]) for (let x = x0; x < x0 + 10; x++) { const nx = (x + 0.5 - x0 - 5) / 5, t = 9 + (x - x0 > 5 ? cut : 0) + (hash(x, 1, 861) > 0.8 ? 1 : 0);
+      for (let y = t; y < h; y++) s.set(x, y, y === t ? St[5] : nx < -0.6 ? St[4] : nx > 0.55 ? St[1] : nx > 0.15 ? St[2] : St[3]); }
+    for (let y = 15; y < h; y++) for (let x = 10; x < 16; x++) s.set(x, y, y === 15 ? St[4] : y === 16 ? St[2] : St[3]);
+    for (let y = 26; y < h; y++) for (let x = 11; x < 15; x++) if (y > 27 || (x > 11 && x < 14)) s.set(x, y, y < 29 ? [40, 34, 38] : [18, 16, 20]);   // the arch, black within
+    windowG(s, 4, 18, 1, 3); windowG(s, 21, 21, 1, 2);
+    for (let y = 0; y < 12; y++) s.set(4, y, P.bark[2]);                                                                  // the black banner
+    for (let y = 1; y < 7; y++) for (let x = 5; x < 11 - (y > 4 ? (x & 1) : 0); x++) s.set(x, y, y === 1 ? [52, 46, 54] : [28, 24, 30]);
+    s.set(7, 3, P.bone[5]); s.set(8, 4, P.bone[3]);
+    for (let x = 0; x < w; x++) for (let y = h - 2; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [46, 52, 44], 0.35));
+    return s; });
+}
+function brazier() { return memo("braz", () => { const s = new Spr(5, 7, 2, 6); for (let y = 3; y < 7; y++) s.set(2, y, P.bark[1]); s.set(1, 6, P.bark[1]); s.set(3, 6, P.bark[0]);
+  for (let x = 0; x < 5; x++) s.set(x, 2, x < 2 ? P.stone[3] : P.stone[1]); windowG(s, 1, 0, 3, 2); return s; }); }
+// the Dead Weir's gutted mill: stone walls, half its slate roof fallen in, the broken wheel on its east side
+function mill() {
+  return memo("mill", () => { const w = 26, h = 22, s = new Spr(w, h, 11, h - 1), St = P.stone, Sl = P.slate;
+    for (let y = 9; y < h; y++) for (let x = 0; x < 20; x++) s.set(x, y, y === 9 ? St[1] : x === 0 ? St[4] : x > 17 ? St[1] : (y & 3) === 1 && hash(x >> 1, y, 871) > 0.4 ? St[2] : St[3]);
+    for (let y = 0; y < 9; y++) for (let x = 0; x < 12; x++) if (x <= 11 - Math.max(0, y - 6) * 0) s.set(x, y, x === 0 ? Sl[3] : y === 8 ? Sl[0] : y === 3 ? Sl[3] : y < 3 ? Sl[2] : Sl[1]);   // the roof's west half still on
+    for (let y = 3; y < 9; y++) for (let x = 12; x < 20; x++) s.set(x, y, y === 3 ? St[4] : y < 5 ? P.peat[0] : P.peat[1]);   // fallen in: the dark inside
+    for (const [rx, ry] of [[12, 1], [13, 2], [14, 2], [15, 3]]) s.set(rx, ry, P.bark[1]);                              // a bare rafter
+    for (let y = 12; y < 15; y++) { s.c[y * w + 4] = null; s.c[y * w + 5] = null; } windowAt(s, 13, 12, 2, 2, 0.7);
+    for (let y = 18; y < h; y++) s.set(9, y, P.bark[0]);
+    for (let a = 0; a < 20; a++) { if (a > 14 && a < 18) continue; const t = a / 20 * 6.283, x = Math.round(22 + Math.cos(t) * 3.2), y = Math.round(15 + Math.sin(t) * 4.5); s.set(x, y, a % 3 ? P.bark[2] : P.bark[0]); }
+    s.set(22, 15, P.bark[1]); s.set(22, 13, P.bark[1]); s.set(21, 16, P.bark[1]);
+    for (let x = 0; x < w; x++) for (let y = h - 2; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [46, 52, 44], 0.4));
+    return s; });
+}
+
 // ---------- the bake ----------
 const CACHE = {};
 function bake(sunId) {
@@ -616,7 +721,10 @@ function bake(sunId) {
     const downs = D[i] > 0.235 ? 1 : 0, scarp = D[i] > 0.195 && D[i] <= 0.235;
     const lq = lawnQ(x, y), sd = Math.min(...STOPS.map(([sx, sy]) => Math.hypot(sx - x, sy - y) - STOP_R - 1 - (vnoise(x * 0.07, y * 0.07, 170) - 0.5) * 22 - (vnoise(x * 0.2, y * 0.2, 172) - 0.5) * 6));
     let c;
-    if (road[i]) { // the causeway: cobbles in a 3 x 2 bond, a lit line on the north-west edge, a shaded one on the south-east
+    if (inWard(x, y) && !road[i]) {   // Dusthold's ward: cracked flags under grey dust, grass in the joints
+      const fr = y >> 1, fc = Math.floor((x + (fr & 1) * 3) / 6), cell = hash(fc, fr, 941), j = (x + (fr & 1) * 3) % 6 === 0 || (y & 1) === 0 && cell > 0.6;
+      c = j ? (hash(x, y, 942) > 0.6 ? P.fen[3] : P.road[1]) : cell > 0.88 ? P.fen[4] : pick(P.bone, 2.2 + (cell - 0.5) * 1.4 + relief * 0.4, x, y);
+    } else if (road[i]) { // the causeway: cobbles in a 3 x 2 bond, a lit line on the north-west edge, a shaded one on the south-east
       const ry = y >> 1, lx = (x + (ry & 1) * 2) % 3, cell = hash(Math.floor((x + (ry & 1) * 2) / 3), ry, 62);
       const nw = !road[i - W] || !road[i - 1], se = !road[i + W] || !road[i + 1];
       if (nw) c = P.road[5];
@@ -639,14 +747,15 @@ function bake(sunId) {
       const br = smoothstep(0.5, 0.64, b) * (vnoise(x * 0.12, y * 0.12, 88) > 0.3 ? 1 : 0.4), hm = smoothstep(0.6, 0.74, he) * 0.6;
       c = mix(mix(pickG(P.downs, t, x, y), pickG(P.heather, t * 0.7 + 0.6, x, y), hm), pickG(P.rust, t + 0.6, x, y), br);
     } else if (scarp) { // the down's north-west scarp: a lit rim, a mid face, a dark foot
-      c = D[i] > 0.226 ? P.downs[5] : D[i] < 0.203 ? P.downs[0] : P.downs[2];
+      c = D[i] > 0.226 ? P.stone[4] : D[i] < 0.203 ? mix(P.stone[0], INK, 0.2) : P.stone[2];   // Dusthold's rock: a lit lip, a grey face, a dark foot
     } else if (lq < 1) { // the resting place: one calm tone of open fen, relief only
       c = lq > 0.8 && bay(x, y) < (lq - 0.8) * 5 ? P.fen[2] : P.fen[clamp(Math.round(3 + relief * 0.8), 2, 4)];
     } else {
       // reed ground: dense in the delta, in beds round the water in the fen
       const rn = fbm(x * 0.022, y * 0.03, 91);
-      const rv = rn * 0.9 + wet * 0.45 * (vnoise(x * 0.03, y * 0.03, 94) > 0.4 ? 1 : 0.3) + delta * 0.5 + (vnoise(x * 0.12, y * 0.12, 95) - 0.5) * 0.25 - 1.0 - downs - (D[i] > 0.17 ? 1 : 0);
-      const stopClear = sd < 6 || lq < 1.3 || clearAt(x, y, -10) || Math.hypot(x - HAMLET.x, y - HAMLET.y) < 52 || Math.hypot(x - 380, y - 130) < 64;
+      const cr = crownAt(x, y);
+      const rv = -cr * 3 + rn * 0.9 + wet * 0.45 * (vnoise(x * 0.03, y * 0.03, 94) > 0.4 ? 1 : 0.3) + delta * 0.5 + (vnoise(x * 0.12, y * 0.12, 95) - 0.5) * 0.25 - 1.0 - downs - (D[i] > 0.17 ? 1 : 0);
+      const stopClear = sd < 6 || lq < 1.3 || clearAt(x, y, -10) || Math.hypot(x - HAMLET.x, y - HAMLET.y) < 52 || Math.hypot(x - ABBEY.x, y - ABBEY.y) < 60;
       reedy[i] = stopClear ? 0 : rv;
       if (rv > 0 && !stopClear) {
         // reed texture: vertical strokes, ochre heads, green at the foot near water, a shadow row at the bed's south edge
@@ -662,15 +771,18 @@ function bake(sunId) {
         c = mix(mix(pickG(P.fen, ft, x, y), pickG(P.sedge, ft, x, y), wm), pickG(P.ochre, ft - 0.2, x, y), am);
         if (delta > 0.35 && wet < 0.5) c = mix(c, pickG(P.fen, ft + 1, x, y), clamp((delta - 0.35) * 2) * 0.5 * (1 - am));   // the delta's greener wet meadow
         const rp = fbm(x * 0.03, y * 0.04, 108);
-        const rustAt = clamp(1 - Math.hypot(x - 860, y - 70) / 210) * 1.6 + smoothstep(600, 720, x) * smoothstep(430, 520, y);   // only by the abbey and on the barrow side
+        const rustAt = clamp(1 - Math.hypot(x - 700, y - 330) / 200) * 1.4;   // deer grass turning east of the grave-rows
         if (rustAt > 0) c = mix(c, pickG(P.rust, 2.6 + relief, x, y), smoothstep(0.6, 0.7, rp) * 0.55 * clamp(rustAt));   // deer grass turning
         if (dW[i] < 2.5 && vnoise(x * 0.06, y * 0.06, 110) > 0.55) c = mix(c, pickG(P.ochre, 3.5 + relief, x, y), 0.6);   // a pale sedge rim round the water
-        if (D[i] > 0.17) c = mix(c, pickG(P.downs, 2.6 + relief, x, y), 0.6);   // the down's foot
+        if (D[i] > 0.17) c = mix(c, pickG(P.downs, 2.6 + relief, x, y), 0.6);   // the rock's foot
+        if (cr > 0) c = mix(c, pickG(P.downs, 3.4 + relief * 1.2 + (fbm(x * 0.02, y * 0.025, 921) - 0.5) * 1.4, x, y), cr * 0.85);   // the Crownlands' open grass
       }
     }
     { const dsp = Math.hypot(x - SPRING[0], y - SPRING[1]) + (vnoise(x * 0.3, y * 0.3, 191) - 0.5) * 5, dse = Math.hypot(x - SEEP[0], (y - SEEP[1]) * 1.3) + (vnoise(x * 0.3, y * 0.3, 192) - 0.5) * 5;
       if (dsp < 12 && !road[i]) c = dsp < 8 ? FLUSH[1] : FLUSH[0];               // the spring's wet green patch
       if (dse < 13 && !road[i]) c = dse < 8 ? FLUSH[1] : FLUSH[0]; }   // the seep: a wet green flush, standing water at its heart
+    { const bl = blightAt(x, y);   // the dust: the fen dead and grey round the dead king's seat
+      if (bl > 0.1 && !road[i] && !bar[i] && !lane[i] && !inWard(x, y)) c = mix(c, pickG(P.bone, 1.8 + relief * 0.9 + (fbm(x * 0.03, y * 0.03, 931) - 0.5) * 1.6, x, y), smoothstep(0.1, 0.5, bl) * 0.5); }
     if (sd < 0 && !road[i]) {   // a stop: the ground trampled to bare mud in drifts, worn grass between, a ragged edge
       const bare = vnoise(x * 0.06, y * 0.06, 171) - sd * 0.02;
       c = mix(c, bare > 0.62 ? P.mud[3] : P.mud[4], bare > 0.45 ? 0.6 : 0.32);
@@ -684,11 +796,8 @@ function bake(sunId) {
     if (reedy[i] > 0 && reedy[i + W] <= 0 && !kind[i + W]) put(i, mix([img[i * 3], img[i * 3 + 1], img[i * 3 + 2]], INK, 0.45));
     else if (reedy[i] > 0 && reedy[i - W] <= 0 && hash(x, y, 111) > 0.4) put(i, P.reed[6]);
   }
-  // the town's plank walk behind its west row, from the north end down to the staithe on the beck
-  { const rsp = smooth(ROAD, 10), rxW = (yy) => { for (let k = 0; k < rsp.length - 1; k++) { const a = rsp[k], b = rsp[k + 1]; if ((a[1] - yy) * (b[1] - yy) <= 0 && a[1] !== b[1]) return lerp(a[0], b[0], (yy - a[1]) / (b[1] - a[1])); } return TOWN.x; };
-    for (let y = 338; y < 402; y++) { const x = Math.round(rxW(y) - 37); for (const xx of [x, x + 1]) { const i = y * W + xx; if (road[i]) continue; if (kind[i]) { if (y > 396) put(i, P.bark[3]); continue; } put(i, xx === x ? [150, 140, 112] : [124, 114, 92]); } } }
-  // yards and gardens behind the houses: vegetable rows, a wattle fence round each
-  for (const [gx, gy, gw, gh] of [[364, 336, 12, 8], [452, 334, 14, 8], [372, 432, 12, 9], [630, 278, 12, 8]])
+  // the crofts behind the weir hamlet's houses: vegetable rows, a wattle fence round each, running back from the house
+  for (const [gx, gy, gw, gh] of CROFTS)
     for (let y = gy; y < gy + gh; y++) for (let x = gx; x < gx + gw; x++) { const i = y * W + x; if (kind[i] || road[i]) continue;
       const edge = x === gx || y === gy || x === gx + gw - 1 || y === gy + gh - 1;
       put(i, edge ? (y === gy + gh - 1 || x === gx + gw - 1 ? P.bark[1] : P.bark[3]) : (y - gy) % 2 ? P.mud[2] : P.fen[5]); }
@@ -752,22 +861,11 @@ function bake(sunId) {
           put(i, mix([img[i * 3], img[i * 3 + 1], img[i * 3 + 2]], P.fenW[0], 0.88));
         }
       } } }
-  // ---- the barrows: lit north-west flank, dark south-east flank with bracken on the lee, a 2-px cast shadow ----
-  for (const [cx, cy, rx, ry] of BARROWS) for (let y = Math.floor(cy - ry - 4); y <= cy + ry + 4; y++) for (let x = Math.floor(cx - rx - 4); x <= cx + rx + 4; x++) {
-    if (x < 0 || y < 0 || x >= W || y >= H) continue; const i = y * W + x, nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry, q = nx * nx + ny * ny;
-    if (q < 1) { const f = -0.7 * nx - 0.7 * ny, Q = (xx, yy) => ((xx + 0.5 - cx) / rx) ** 2 + ((yy + 0.5 - cy) / ry) ** 2;
-      const rim = Q(x - 1, y) >= 1 || Q(x + 1, y) >= 1 || Q(x, y - 1) >= 1 || Q(x, y + 1) >= 1;
-      const lee = vnoise(x * 0.18, y * 0.18, 177) > 0.45;
-      put(i, rim ? mix(f > 0.2 ? P.downs[2] : P.downs[0], INK, 0.35) : q < 0.14 ? P.downs[6] : f > 0.25 ? P.downs[5] : f > -0.05 ? P.downs[4]
-        : f > -0.35 ? (lee ? P.rust[4] : P.downs[3]) : (lee ? P.rust[3] : P.downs[2])); }
-    else { const ex = (x + 0.5 - cx - 2) / rx, ey = (y + 0.5 - cy - 2) / ry; if (ex * ex + ey * ey < 1 && nx + ny > 0) { img[i * 3] *= 0.62; img[i * 3 + 1] *= 0.64; img[i * 3 + 2] *= 0.74; } }
-  }
-  { const [cx, cy, rx] = BARROWS[0]; for (let y = cy - 1; y < cy + 3; y++) for (let x = cx + rx - 5; x < cx + rx - 2; x++) put(y * W + x, y === cy - 1 ? P.peat[2] : P.peat[0]); }   // the long barrow's entrance
-  // ---- the low churchyard wall round the Lichgate's yard (a gap at the lychgate) ----
-  { const X0 = 322, X1 = 398, Y0 = 118, Y1 = 178;
-    const wl = (x, y, top) => { if (road[y * W + x] || kind[y * W + x] || vnoise(x * 0.3, y * 0.3, 181) > 0.78) return; put(y * W + x, top ? P.stone[3] : P.stone[2]); if (y + 1 < H && !road[(y + 1) * W + x]) put((y + 1) * W + x, mix(P.stone[1], INK, 0.3)); };
-    for (let x = X0; x <= X1; x++) { wl(x, Y0, 1); wl(x, Y1, 1); }
-    for (let y = Y0; y <= Y1; y++) { wl(X0, y, 1); if (Math.abs(y - 158) > 5) wl(X1, y, 0); } }
+  // ---- the Dead Weir: a stone sill across the Wend's outlet, its lit top, its wet dark downstream face ----
+  { const { x: wx, y: wy, ux, uy, hl } = WEIR;
+    for (let y = wy - 20; y <= wy + 20; y++) for (let x = wx - 20; x <= wx + 20; x++) { const i = y * W + x, u = (x + 0.5 - wx) * ux + (y + 0.5 - wy) * uy, v = -(x + 0.5 - wx) * uy + (y + 0.5 - wy) * ux;
+      if (Math.abs(v) > hl || u < -2 || u > 2.2) continue; if (!kind[i] && Math.abs(v) < hl - 4) continue;
+      put(i, u < -0.8 ? P.stone[4] : u < 0.8 ? (hash(x, y, 951) > 0.7 ? P.stone[2] : P.stone[3]) : mix(P.stone[1], P.fenW[1], 0.4)); } }
   // ---- relief shade at the cast sun (the downs throw a long shadow east) ----
   const shadow = new Uint8Array(N);
   if (S.cast) {
@@ -783,6 +881,7 @@ function bake(sunId) {
   const items = [], R = rng(1234);
   const free = (x, y, r = 8) => { if (x < 2 || y < 4 || x > W - 2 || y > H + 6) return false; const i = (Math.min(H - 1, y) | 0) * W + (x | 0);
     if (kind[i] || road[i]) return false; if (dW[i] < 2) return false;
+    for (let oy = -14; oy <= 0; oy += 2) for (let ox = -7; ox <= 7; ox += 2) { const xx = (x | 0) + ox, yy = Math.min(H - 1, y | 0) + oy; if (xx >= 0 && yy >= 0 && xx < W && (lane[yy * W + xx] || road[yy * W + xx])) return false; }
     if (STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + r)) return false; if (lawnQ(x, y) < 1.15 || clearAt(x, y, r)) return false; return true; };
   const add = (s, x, y, o = {}) => items.push({ s, x: Math.round(x), y: Math.round(y), ...o });
   // the willow carr: massed crowns packed on a jittered grid, so the canopy closes and only dark gaps show
@@ -792,7 +891,7 @@ function bake(sunId) {
     if (!free(x, y, 4) || Math.hypot(x - HAMLET.x, y - HAMLET.y) < 54) continue;
     if (wd < 0.62 && R() < 0.5) continue;                                      // a ragged edge
     const r = R(), seed = (R() * 12) | 0;
-    add(r < 0.4 ? willow(seed, R() < 0.15) : r < 0.86 ? alder(seed + (R() < 0.5 ? 20 : 0)) : r < 0.93 ? deadTree(seed) : birch(seed % 6), x, y, { tree: 1 });
+    add(crownAt(x, y) > 0.5 ? (r < 0.75 ? alder(seed + (R() < 0.5 ? 20 : 0)) : birch(seed % 6)) : r < 0.4 ? willow(seed, R() < 0.15) : r < 0.86 ? alder(seed + (R() < 0.5 ? 20 : 0)) : r < 0.93 ? deadTree(seed) : birch(seed % 6), x, y, { tree: 1 });
   }
   // the wood floor: dark under the canopy, only where a wood tree really stands
   { const under = new Uint8Array(N);
@@ -800,7 +899,7 @@ function bake(sunId) {
     for (let i = 0; i < N; i++) if (under[i] && !kind[i] && !road[i]) { img[i * 3] *= 0.6; img[i * 3 + 1] *= 0.64; img[i * 3 + 2] *= 0.66; } }
   // reed tufts on the pools' edges, sedge clumps across the open fen
   for (let k = 0; k < 5000; k++) { const x = R() * W, y = R() * H, i = (y | 0) * W + (x | 0);
-    if (kind[i] || road[i] || lane[i] || D[i] > 0.17 || lawnQ(x, y) < 1.15 || clearAt(x, y, 4) || STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + 8)) continue;
+    if (kind[i] || road[i] || lane[i] || lane[Math.min(N - 1, i + 3)] || lane[Math.max(0, i - 3)] || lane[Math.max(0, i - 3 * W)] || lane[Math.min(N - 1, i + 2 * W)] || D[i] > 0.17 || lawnQ(x, y) < 1.15 || clearAt(x, y, 4) || STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + 8)) continue;
     const nearR = road[Math.min(N - 1, i + 3)] || road[Math.max(0, i - 3)] || road[Math.max(0, i - 4 * W)] || road[Math.max(0, i - 4 * W + 3)] || road[Math.max(0, i - 4 * W - 3)] || road[Math.min(N - 1, i + 2 * W)] || road[Math.min(N - 1, i + 2 * W + 3)] || road[Math.min(N - 1, i + 2 * W - 3)];   // a tuft's blades would lie on the causeway
     if (dW[i] < 5 && x > 300 && R() < 0.15) { const t = tuft((R() * 8) | 0, true); if (!nearR) add(t, x, y); }
     else if (x > 360 && reedy[i] <= 0 && R() < 0.03) { const t = tuft((R() * 8) | 0, false); if (!nearR) add(t, x, y); }
@@ -809,70 +908,55 @@ function bake(sunId) {
   for (let k = 0; k < 900; k++) {
     const x = R() * W, y = R() * H, i = (y | 0) * W + (x | 0); if (!free(x, y, 6)) continue;
     if (items.some((it) => Math.abs(it.x - x) < 9 && Math.abs(it.y - y) < 6)) continue;
-    if (dW[i] < 7 && R() < (x < 420 ? 0.12 : 0.025)) add(R() < (x < 420 ? 0.6 : 0.3) ? willow((R() * 12) | 0, R() < 0.4) : deadTree((R() * 12) | 0), x, y, { tree: 1 });
-    else if (x > 420 && Hf[i] < 6 && R() < 0.01) add(deadTree((R() * 12) | 0, 0.8 + R() * 0.4), x, y, { tree: 1 });
+    const dl = x < 300 && crownAt(x, y) < 0.5;
+    if (dW[i] < 7 && R() < (dl ? 0.12 : 0.025)) add(R() < (dl ? 0.6 : 0.3) ? willow((R() * 12) | 0, R() < 0.4) : deadTree((R() * 12) | 0), x, y, { tree: 1 });
+    else if (x > 300 && Hf[i] < 6 && R() < 0.01) add(deadTree((R() * 12) | 0, 0.8 + R() * 0.4), x, y, { tree: 1 });
   }
   // dead trees drowned in the pools and the Heart's shallows
   for (let k = 0; k < 400; k++) { const x = R() * W, y = R() * H, i = (y | 0) * W + (x | 0);
-    if (kind[i] !== 1 || dL[i] < 2 || dL[i] > 12 || x < 380) continue; if (R() < 0.85) continue; add(deadTree((R() * 12) | 0, 0.9), x, y, { wet: 1 }); }
-  // the Lichgate: the chapel, its lychgate by the causeway, graves in the yard
-  add(chapel(), 356, 140); add(lychgate(), 398, 160);
-  for (let k = 0; k < 24; k++) { const x = 328 + R() * 64, y = 150 + R() * 24; if (Math.hypot(x - 420, y - 140) < STOP_R + 4 || (x > 336 && x < 376 && y < 146)) continue; add(grave(k), x, y); }
-  for (let k = 0; k < 4; k++) add(birch(k), 318 + k * 6, 112 - (k % 2) * 4, { tree: 1 });
-  // the hamlet on its hump: five houses, a slate-roofed one, a jetty, peat stacks
-  for (const [dx, dy, sd, rf] of [[-26, -10, 1, "thatch"], [-6, -18, 2, "thatch"], [16, -8, 3, "slate"], [-14, 10, 4, "thatch"], [10, 14, 5, "thatch"], [34, 6, 6, "thatch"]])
-    add(cottage(sd, rf), HAMLET.x + dx, HAMLET.y + dy, { house: 1 });
-  add(belltower(), HAMLET.x + 2, HAMLET.y - 2);
-  add(wellHead(), HAMLET.x - 4, HAMLET.y + 6);
-  // the causeway town at its bridge: tarred timber and slate both sides of the road, a market place on the causeway with its
-  // hall, cross, well and stalls, lanterns, gardens behind, a staithe on the town beck with punts
-  const wetY = (x, y) => { for (let d = 0; d < 10; d++) for (const sg of [1, -1]) { const yy = y + d * sg; if (yy >= 0 && yy < H && kind[yy * W + x] && dL[yy * W + x] >= 2) return yy; } return y; };
-  { const rsp = smooth(ROAD, 10), rx = (yy) => { for (let k = 0; k < rsp.length - 1; k++) { const a = rsp[k], b = rsp[k + 1]; if ((a[1] - yy) * (b[1] - yy) <= 0 && a[1] !== b[1]) return lerp(a[0], b[0], (yy - a[1]) / (b[1] - a[1])); } return TOWN.x; };
-    for (const [yy, dx, sd, fm] of [
-      [344, -14, 11, "w10"], [355, -17, 12, "gable"], [366, -15, 13, "w10"], [378, -27, 14, "w14"], [390, -25, 15, "gable"],      // west, on the road
-      [349, -47, 16, "w10"], [360, -49, 17, "L"], [372, -46, 18, "gable"], [384, -49, 19, "w14"],                             // west, behind, on the plank walk
-      [346, 15, 20, "w14"], [356, 14, 21, "gable"], [367, 16, 22, "w10"],                                                      // east, on the road
-      [425, -14, 23, "gable"], [436, -18, 24, "w14"], [447, -14, 25, "w10"], [430, -32, 26, "L"], [442, -32, 27, "w10"],        // south of the beck, west
-      [428, 17, 28, "w14"], [439, 15, 29, "gable"], [437, 31, 30, "w10"]])                                                     // south of the beck, east
-      add(townhouse(sd, fm), rx(yy) + dx + (sd % 3) - 1, yy + ((sd * 7) % 3), { house: 1 });
-    add(guildhall(), rx(364) + 35, 364, { house: 1 });
-    add(marketHall(), rx(386) + 28, 386, { house: 1 });
-    add(stall(1), rx(375) - 8, 375); add(stall(2), rx(385) + 8, 385); add(stall(3), rx(372) + 8, 372); add(stall(4), rx(386) - 9, 386); add(cross(), rx(381), 381); add(wellHead(), rx(380) - 9, 381);
-    for (const [yy, dx] of [[367, -17], [367, 17], [391, -17], [394, 13], [414, -10], [414, 11]]) add(lantern(), rx(yy) + dx, yy);
-    add(punt(1), 404, wetY(404, 403) + 1, { reflect: 1 }); add(punt(2), 389, wetY(389, 401) + 1, { reflect: 1 }); add(punt(5), 366, wetY(366, 404) + 1, { reflect: 1 });
-  }
-  // lone fen cottages on their holms, each with a punt drawn up and a peat stack
-  HOLMS.forEach(([hx, hy, rx], k) => { add(cottage(30 + k, k === 1 ? "slate" : "thatch"), hx - 1, hy + 2, { house: 1 });
-    add(punt(3 + k), hx + rx + 7, wetY(hx + rx + 7, hy + 2) + 1, { reflect: 1 }); add(cairn(50 + k, 0.5), hx - rx + 3, hy + 3); });
-  // the gutted tower-house, fallen blocks round its foot in the water
-  add(keep(), KEEP.x, KEEP.y, { reflect: 1 });
-  for (const [dx, dy, sd] of [[32, 3, 61], [-16, 5, 62], [38, 6, 63], [22, 7, 64]]) add(cairn(sd, 0.5), KEEP.x + dx, KEEP.y + dy, { reflect: 1 });
-  // the sluices where the meres drain: a timber gate across the beck
+    if (kind[i] !== 1 || dL[i] < 2 || dL[i] > 12 || x < 280) continue; if (R() < 0.85) continue; add(deadTree((R() * 12) | 0, 0.9), x, y, { wet: 1 }); }
+  // ---- Dusthold, the dead king's seat: towers at the corners, curtain walls broken in steps, the throne hall against the
+  // north wall, the keep in the north-east corner, the gatehouse in the south wall, a breach spilling blocks down the rock ----
+  const wall = (pts, sd) => { const o = wallPiece(pts, sd); add(o, o.wx, o.wy); };
+  add(tower(1, 18, 34, 1, 1), 410, 262);
+  wall(wallRun([420, 257], [528, 252], 14, [[0.5, 0.74, 6]]), 901);
+  add(keep(), KEEP.x, KEEP.y);
+  add(throneHall(), 472, 296);
+  wall(wallRun([407, 270], [404, 334], 12, [[0.32, 0.56, 5]]), 902);
+  wall(wallRun([557, 286], [566, 328], 12, [[0.35, 0.75, 8]]), 903);
+  wall(wallRun([414, 342], [556, 336], 11, [[0.07, 0.21, 11], [0.5, 0.68, 11]]), 904);
+  add(tower(2, 16, 26, 1, 0), 406, 347); add(tower(3, 16, 30, 1, 1), 565, 341);
+  add(gatehouse(), 432, 346);
+  add(brazier(), 414, 357); add(brazier(), 451, 357);
+  for (const [dx, dy, sd, b] of [[480, 352, 81, 0.7], [494, 357, 82, 0.6], [506, 351, 83, 0.5], [488, 364, 84, 0.45], [512, 360, 85, 0.4]]) add(cairn(sd, b), dx, dy);   // the breach's fallen blocks
+  // the grave-rows by the east wall: the necromancers' harvest, in ranks
+  for (let r = 0; r < 5; r++) for (let k = 0; k < 9; k++) { const x = 586 + k * 7 + (r & 1) * 3 + (hash(k, r, 961) - 0.5) * 2, y = 354 + r * 9; if (hash(k, r, 962) < 0.12) continue; add(grave(k + r * 9), x, y); }
+  // the blighted dead wood round the rock
+  for (let k = 0; k < 900; k++) { const x = R() * W, y = R() * H, i = (y | 0) * W + (x | 0); const bl = blightAt(x, y);
+    if (bl < 0.22 || inWard(x, y) || !free(x, y, 6) || Hf[i] > 9 || R() > 0.07 + bl * 0.1) continue;
+    if (items.some((it) => Math.abs(it.x - x) < 10 && Math.abs(it.y - y) < 7)) continue; add(deadTree((R() * 12) | 0, 0.8 + R() * 0.5), x, y, { tree: 1 }); }
+  // the spring under the rock
+  add(cairn(70, 0.8), SPRING[0] + 4, SPRING[1] + 1);
+  // the Dead Weir: the gutted mill on the north-east bank, the hamlet along the causeway, its staithe and punts, a well
+  add(mill(), 640, 524);
+  for (const [x, y, sd, fm] of HOUSES) add(townhouse(sd, fm), x, y, { house: 1 });
+  add(wellHead(), 573, 538); add(lantern(), 567, 536); add(lantern(), 541, 536);
+  const wetY = (x, y) => { for (let d = 0; d < 14; d++) for (const sg of [1, -1]) { const yy = y + d * sg; if (yy >= 0 && yy < H && kind[yy * W + x] && dL[yy * W + x] >= 2) return yy; } return y; };
+  add(punt(1), 638, wetY(638, 592) + 1, { reflect: 1 }); add(punt(4), 650, wetY(650, 596) + 2, { reflect: 1 });
+  add(punt(2), 380, wetY(380, 432) + 1, { reflect: 1 });                                                // a punt on the Dust Mere
+  // the lone holm in the Heart, the drowned watchtower in its shallows
+  HOLMS.forEach(([hx, hy, rx], k) => { add(cottage(30 + k, "thatch"), hx - 1, hy + 2, { house: 1 });
+    add(punt(3 + k), hx + rx + 7, wetY(hx + rx + 7, hy + 2) + 1, { reflect: 1 }); });
+  add(stump(), 872, 646, { reflect: 1 }); for (const [dx, dy] of [[9, 1], [12, 2], [15, 0]]) add(kerb(), 872 + dx, 646 + dy, { reflect: 1 });
+  // the sluices where the Dust Mere drains
   const falls = [];
   for (const k of SLUICES) { const [a, b] = BECKS[k][0], l = Math.hypot(b[0] - a[0], b[1] - a[1]); add(sluice(), lerp(a[0], b[0], 0.32), lerp(a[1], b[1], 0.32) + 2);
-    falls.push([lerp(a[0], b[0], 0.36), lerp(a[1], b[1], 0.36), (b[0] - a[0]) / l, (b[1] - a[1]) / l]); }
-  // the spring: water out from under a rock
-  add(cairn(70, 0.7), SPRING[0] + 2, SPRING[1] + 1);
-  for (let k = 0; k < 4; k++) add(cairn(40 + k, 0.6), HAMLET.x - 40 + k * 5, HAMLET.y + 26 + (k % 2), { noShade: 0 });
-  // the Barrow Downs: cairns on the barrows, a stone row climbing the rise
-  for (const [bx, by, rx, ry, bk] of BARROWS) { const nk = bk === "long" ? 7 : 5;
-    for (let k = 0; k < nk; k++) { const a = Math.PI * (0.15 + 1.7 * k / (nk - 1)) + 0.4; add(kerb(), bx + Math.cos(a) * (rx + 1.5), by + Math.sin(a) * (ry + 1.5) + 1); }
-    if (bk === "long") { const ex = bx + rx - 2; add(stone(1), ex, by - 1); add(stone(2), ex, by + 4); } }
-  for (let k = 0; k < 6; k++) add(stone(k), 760 + k * 11, 640 - k * 5);
-  // thorn and gorse on the downs, a lone hawthorn by the stone row
-  for (let k = 0; k < 220; k++) { const x = 760 + R() * 200, y = 520 + R() * 130, i = (Math.min(H - 1, y) | 0) * W + (x | 0);
-    if (D[i] < 0.25 || !free(x, y, 4) || R() < 0.95 || BARROWS.some(([bx, by, rx, ry]) => ((x - bx) / (rx + 6)) ** 2 + ((y - by) / (ry + 6)) ** 2 < 1) || fbm(x * 0.03, y * 0.03, 230) < 0.5) continue; add(R() < 0.6 ? alder(20 + (k % 6)) : birch(k % 6), x, y, { tree: 1 }); }
-  // the Drowned Heart: the abbey arcade and a drowned tower stump
-  add(arcade(), 846, 50, { reflect: 1 }); add(cairn(77, 1.2), 905, 66, { reflect: 1 });
-  // the drowned coast: half-sunk roofs, old posts in rows, drowned trees
-  add(drownedRoof(1), 140, 590, { reflect: 1 }); add(drownedRoof(2), 176, 612, { reflect: 1 });
-  for (let k = 0; k < 9; k++) add(post(k), 40 + k * 9, 532 + k * 3.6, { reflect: 1 });
-  for (let k = 0; k < 6; k++) add(post(k + 2), 236 + k * 7, 630 - k * 2, { reflect: 1 });
-  for (const [x, y] of [[70, 560], [206, 628], [118, 604]]) add(deadTree(x % 12, 0.9), x, y, { reflect: 1 });
-  add(stump(), 94, 606, { reflect: 1 });                    // a watchtower stump on the skerry
-  for (const [dx, dy] of [[9, 1], [12, 2], [14, 0]]) add(kerb(), 94 + dx, 606 + dy, { reflect: 1 });   // its fallen blocks spilling east
-  // withy fences across the delta channels (eel traps)
-  for (let k = 0; k < 5; k++) add(post(k), 278 + k * 3, 250 + k);
+    falls.push([lerp(a[0], b[0], 0.36), lerp(a[1], b[1], 0.36), (b[0] - a[0]) / l, (b[1] - a[1]) / l, 1]); }
+  // white water all along the weir's foot
+  for (let v = -WEIR.hl + 3; v <= WEIR.hl - 3; v += 3) falls.push([WEIR.x + WEIR.ux * 3 + -WEIR.uy * v, WEIR.y + WEIR.uy * 3 + WEIR.ux * v, WEIR.ux, WEIR.uy, 1]);
+  // Wealdstow Abbey at the west edge: its church, the bell tower, the grange
+  add(chapel(), ABBEY.x, ABBEY.y); add(belltower(), ABBEY.x - 26, ABBEY.y - 2); add(cottage(9), ABBEY.x + 34, ABBEY.y + 16, { house: 1 });
+  add(cross(), 96, 306);                                                                               // the King's Road's wayside cross
   items.sort((a, b) => a.y - b.y);
   // rule 5 check (round 3): every placed sprite whose opaque pixels lie on the causeway or a lane, read by the lab
   CHECKS.onRoad = items.map((it) => { const s = it.s; let n = 0;
@@ -882,6 +966,10 @@ function bake(sunId) {
   // shadows: every sprite pixel thrown along the fall by its height above its base
   const len = S.len;
   for (const it of items) { const s = it.s;
+    if (s.gz) { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const z = s.gz[y * s.w + x]; if (!s.c[y * s.w + x] || z < 1.5) continue;
+        const X = it.x - s.ax + x, G = it.y - s.ay + y + z;
+        for (let k = 0; k <= 2; k++) { const zz = z * (0.7 + k * 0.15), px = Math.round(X + S.fall[0] * zz * len), py = Math.round(G + S.fall[1] * zz * len * 0.8); if (px >= 0 && py >= 0 && px < W && py < H) shadow[py * W + px] = 2; } }
+      continue; }
     for (let x = 0; x < s.w; x++) { let top = -1; for (let y = 0; y < s.h; y++) if (s.c[y * s.w + x]) { top = y; break; } if (top < 0) continue;
       const z = s.ay - top; if (z < 1) continue; const X = it.x - s.ax + x, n = Math.ceil(z * len * 1.1) + 1;
       for (let k = 0; k <= n; k++) { const zz = (k / n) * z; if (!s.c[Math.max(0, Math.round(s.ay - zz)) * s.w + x] && zz > 1.5) continue;
@@ -926,7 +1014,7 @@ function bake(sunId) {
     mistBase[yy * MW + x] = Math.max(smoothstep(0.52, 0.72, wisp) * smoothstep(0.35, 0.65, brk) * low, lawnMist);
   }
   const wisps = []; { const R2 = rng(77); for (let k = 0; k < 6000 && wisps.length < 16; k++) { const x = R2() * W | 0, y = R2() * H | 0, i = y * W + x;
-    if (kind[i] !== 1 || dL[i] < 3 || x < 380 || wisps.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; wisps.push([x, y, R2() * 6.28]); } }
+    if (kind[i] !== 1 || dL[i] < 3 || x < 280 || wisps.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; wisps.push([x, y, R2() * 6.28]); } }
   return { out, kind, dL, rs, rd, road, mistBase, MW, wins, smokes, wisps, S, shadow, falls };
 }
 
@@ -960,8 +1048,13 @@ function frameInto(d, B, frame) {
       const q = ((x - cx) / 210) ** 2 + ((y - cy) / 110) ** 2 + (vnoise(x * 0.02, y * 0.03, 601) - 0.5) * 0.6; if (q > 1) continue;
       if ((1 - q) * 1.4 > bay(x, y)) { const i = (y * W + x) * 4; d[i] *= 0.86; d[i + 1] *= 0.87; d[i + 2] *= 0.92; } } }
   // lit windows: the amber pane over the mist, and at golden (or in mist) a hard one-tone warm halo, no soft glow
-  for (const [x, y, b, ww = 2, hh = 2] of B.wins) {
+  for (const [x, y, b, ww = 2, hh = 2, g = 0] of B.wins) {
     const f = 0.85 + 0.15 * hash(x, frame, 701), on = S.lamps > 0.6, fog = B.mistBase[(Math.min(H - 1, y) + dy) * B.MW + clamp(x + dx, 0, B.MW - 1)] > 0.18;
+    if (g) {   // witch-light: always burning, a cold green that pulses slowly, a hard one-tone halo at golden or in mist
+      const p = 0.8 + 0.2 * Math.sin(phL * 2 + x * 0.7);
+      if (on || fog) for (let yy = -1; yy <= hh; yy++) for (let xx = -1; xx <= ww; xx++) if (xx < 0 || yy < 0 || xx >= ww || yy >= hh) set(x + xx, y + yy, [70, 170, 120], on ? 0.45 : 0.3);
+      for (let yy = 0; yy < hh; yy++) for (let xx = 0; xx < ww; xx++) set(x + xx, y + yy, p > 0.95 ? [190, 255, 210] : [120, 232, 168], p);
+      continue; }
     if (on || fog) for (let yy = -1; yy <= hh; yy++) for (let xx = -1; xx <= ww; xx++) if (xx < 0 || yy < 0 || xx >= ww || yy >= hh) set(x + xx, y + yy, [222, 140, 62], on ? 0.5 * b : 0.32);
     const c = on ? (f > 0.93 ? [255, 236, 150] : [255, 208, 110]) : [206, 144, 62];
     for (let yy = 0; yy < hh; yy++) for (let xx = 0; xx < ww; xx++) set(x + xx, y + yy, c, on ? 1 : 0.8);
@@ -978,13 +1071,13 @@ function frameInto(d, B, frame) {
     set(x, y + 7, [140, 230, 200], 0.35 * f); set(x, y + 8, [110, 200, 170], 0.25 * f); });
   // crows wheeling over the Lichgate, gulls over the drowned coast: circling, so the loop closes
   const bird = (x, y, flap, c) => { x = Math.round(x); y = Math.round(y); set(x, y, c); if (flap) { set(x - 1, y - 1, c); set(x + 1, y - 1, c); } else { set(x - 1, y, c); set(x + 1, y, c); set(x - 2, y + 1, c, 0.6); set(x + 2, y + 1, c, 0.6); } };
-  for (let k = 0; k < 4; k++) { const a = ph + k * 1.57; bird(360 + Math.cos(a) * 46, 70 + Math.sin(a) * 18 + k * 3, (frame + k) % 3 === 0, [30, 26, 30]); }
+  for (let k = 0; k < 4; k++) { const a = ph + k * 1.57; bird(618 + Math.cos(a) * 40, 318 + Math.sin(a) * 14 + k * 3, (frame + k) % 3 === 0, [30, 26, 30]); }
   for (let k = 0; k < 3; k++) { const a = ph * 1 + k * 2.09; bird(KEEP.x + 6 + Math.cos(a) * 26, KEEP.y - 44 + Math.sin(a) * 9, (frame + k) % 3 === 1, [30, 26, 30]); }
   for (const [fx, fy, ux, uy] of B.falls) for (let k = 0; k < 7; k++) for (let l = -1; l <= 1; l++) {   // white water tumbling out under each sluice
     const x = Math.round(fx + ux * k - uy * l), y = Math.round(fy + uy * k + ux * l); if (!kind[y * W + x]) continue;
     if (k < 2 || hash(k * 3 + l, frame, 511) > 0.35 + k * 0.08) set(x, y, [226, 232, 224], k < 2 ? 0.9 : 0.75 - k * 0.07); }
-  for (let k = 0; k < 2; k++) { const a = ph + k * 3.14; bird(94 + Math.cos(a) * 14, 578 + Math.sin(a) * 5, (frame + k) % 3 === 2, [30, 26, 30]); }   // two crows over the stump
-  for (let k = 0; k < 3; k++) { const a = -ph + k * 2.1; bird(110 + Math.cos(a) * 40, 560 + Math.sin(a) * 14, (frame + k) % 4 < 2, [226, 228, 222]); }
+  for (let k = 0; k < 2; k++) { const a = ph + k * 3.14; bird(872 + Math.cos(a) * 14, 610 + Math.sin(a) * 5, (frame + k) % 3 === 2, [30, 26, 30]); }   // two crows over the stump
+  for (let k = 0; k < 3; k++) { const a = -ph + k * 2.1; bird(960 - 70 + Math.cos(a) * 40, 560 + Math.sin(a) * 14, (frame + k) % 4 < 2, [226, 228, 222]); }
   // a punt on the Reedmaze's mere, drifting along its north side and back
   { const x = Math.round(MAZE.x - 20 + 16 * Math.sin(ph)), y = MAZE.y - 4;
     for (let k = -4; k <= 4; k++) { set(x + k, y, P.bark[3]); set(x + k, y + 1, P.bark[1]); set(x + k, y + 2, [20, 30, 26], 0.4); }

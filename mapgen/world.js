@@ -1,0 +1,528 @@
+// ============ THE WORLD MAP: the world model (stage 1, art/briefs/worldmap-build-plan.md) ============
+// ONE world built from the layout (concept/worldmap/layout-final.js, its format in concept/worldmap/kit.js), sampled
+// in WORLD UNITS (the layout's map units, 1520 x 1430) at any resolution. Deterministic: the same point gives the
+// same answer in every bake window, so tiles meet with no seam.
+//
+//   const W = buildWorld(L);               // the coarse continent pass (1 unit a cell), ~1-2 s
+//   W.at(x, y)                             // every field at one point (slow, for places and checks)
+//   paintWindow(W, [x0, y0, x1, y1], px, "noon")   // one bake window: { w, h, data (RGBA), ms, S }
+//
+// The fields (all in units):
+//   land / sea        exact (scanline of the smoothed outlines, per pixel row)
+//   shore             signed distance to the coast, + on land (exact within 7 units, the coarse EDT beyond)
+//   height            lowland per region, coast ramp, mountain chains (ridged), river and lake valleys carved
+//   water             kind sea | lake | river, depth 0 (edge) .. 1, width, flow direction (rivers, source to mouth)
+//   road              distance to the march's road (each chapter's waypoints in order + the story's links)
+//   wet               0..1: near water and low, the fen
+//   biome             weights per region (crown, rime, hollow, greenwood); hard at the natural lines, SOFT across
+//                     the delta (greenwood | hollow) and the open country east of the King's Road (crown | hollow)
+//   scatter           a global seeded list keyed by world cell, so neighbouring windows agree on what stands where
+//
+// The bake pass (paintWindow): fields on a SAMPLE GRID in world space (one sample an art px, an apron of one
+// sample round it and the rows south of the window that can rise into it), then the LAYERS in order, each
+// writing colour into the grid, then the oblique PROJECTION (core.js LIFT): columns marched south to north, every
+// sample drawn LIFT * height up, nearer ground hiding what stands behind it, a tinted line on each skyline.
+// Stage-2 kit files plug in with register(name, fn) (see the LAYERS comment).
+import {
+  LIFT, clamp, lerp, sstep, tint, pick, qStep, bay, h2, vn, fbm, ridged, smooth, SegIndex, segsOf, edt, boxBlur,
+  sunOf, shadowSweep, grade,
+} from "./kit/core.js";
+import CROWN from "./regions/crown.js";
+import RIME from "./regions/rime.js";
+import HOLLOW from "./regions/hollow.js";
+import GREENWOOD from "./regions/greenwood.js";
+
+// index order = the layout's `regions` key order (the kit's regionAt walks them in this order)
+export const REGIONS = [CROWN, RIME, HOLLOW, GREENWOOD];
+export const RID = { crown: 0, rime: 1, hollow: 2, greenwood: 3 };
+const NR = 4;
+// the two soft borders: [region A, region B, half-width of the blend (units)]
+const SOFT = [[RID.greenwood, RID.hollow, 30], [RID.crown, RID.hollow, 26]];
+
+// the coarse grid: 1 unit a cell, cell (i, j) centred on (GX + i + 0.5, GY + j + 0.5)
+const GX = -48, GY = -48, GW = 1616, GH = 1528;
+const WK = { LAND: 0, SEA: 1, LAKE: 2, RIVER: 3 };
+export { WK };
+
+// ---------- scanline spans ----------
+function edgeTable(polys) {
+  const rows = new Map();
+  polys.forEach((p, pi) => {
+    for (let i = 0; i < p.length; i++) {
+      const a = p[i], b = p[(i + 1) % p.length];
+      if (a[1] === b[1]) continue;
+      const e = [a[0], a[1], b[0], b[1], pi];
+      for (let y = Math.floor(Math.min(a[1], b[1])); y <= Math.floor(Math.max(a[1], b[1])); y++) {
+        let r = rows.get(y); if (!r) rows.set(y, (r = [])); r.push(e);
+      }
+    }
+  });
+  return { rows, n: polys.length };
+}
+// crossings of every polygon at row y, as per-polygon sorted arrays
+function crossings(T, y) {
+  const out = Array.from({ length: T.n }, () => []);
+  const r = T.rows.get(Math.floor(y));
+  if (r) for (const [ax, ay, bx, by, pi] of r) if ((ay > y) !== (by > y)) out[pi].push(ax + ((y - ay) * (bx - ax)) / (by - ay));
+  for (const c of out) c.sort((a, b) => a - b);
+  return out;
+}
+// the union of the polygons' insides at row y: merged [a0, b0, a1, b1, ...]
+function unionSpans(T, y) {
+  const iv = [];
+  for (const c of crossings(T, y)) for (let k = 0; k + 1 < c.length; k += 2) iv.push([c[k], c[k + 1]]);
+  iv.sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const [a, b] of iv) {
+    if (out.length && a <= out[out.length - 1]) out[out.length - 1] = Math.max(out[out.length - 1], b);
+    else out.push(a, b);
+  }
+  return out;
+}
+const inSpans = (sp, x) => { for (let k = 0; k < sp.length; k += 2) { if (x < sp[k]) return false; if (x < sp[k + 1]) return true; } return false; };
+
+// ---------- bilinear on a coarse grid ----------
+function bil(A, x, y) {
+  const fx = x - GX - 0.5, fy = y - GY - 0.5;
+  let i = Math.floor(fx), j = Math.floor(fy); const tx = fx - i, ty = fy - j;
+  if (i < 0) i = 0; if (j < 0) j = 0; if (i > GW - 2) i = GW - 2; if (j > GH - 2) j = GH - 2;
+  const k = j * GW + i;
+  return (A[k] * (1 - tx) + A[k + 1] * tx) * (1 - ty) + (A[k + GW] * (1 - tx) + A[k + GW + 1] * tx) * ty;
+}
+
+// ============================================================ the coarse continent pass
+export function buildWorld(L) {
+  const t0 = Date.now();
+  const land = L.land.map((p) => smooth(p));
+  const regPolys = Object.keys(RID).map((k) => smooth(L.regions[k]));
+  const rivers = (L.rivers || []).map((r) => ({ ...r, line: smooth(r.pts, false) }));
+  const ranges = (L.ranges || []).map((r) => ({ ...r, line: smooth(r.pts, false) }));
+  const lakes = (L.lakes || []).map((m) => ({ ...m, rmin: Math.min(m.rx, m.ry) }));
+  const landT = edgeTable(land), regT = edgeTable(regPolys);
+
+  // coast: segments for the exact distance near the shore
+  const coastSegs = []; land.forEach((p) => coastSegs.push(...segsOf(p, () => ({}), true)));
+  const coastIx = new SegIndex(coastSegs, 8, 8);
+
+  // rivers: half-width along each (an `even` river keeps one width; others widen from 45% at the source)
+  const rivSegs = [];
+  rivers.forEach((r, ri) => rivSegs.push(...segsOf(r.line, (i, a, tot) => {
+    const f = tot ? a / tot : 1, hw = (r.w / 2) * (r.even ? 1 : 0.45 + 0.55 * f);
+    const p = r.line[i], q = r.line[i + 1], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    return { hw, ri, fx: (q[0] - p[0]) / l, fy: (q[1] - p[1]) / l, name: r.name };
+  })));
+  const rivIx = new SegIndex(rivSegs, 6, 8);
+
+  // the road: each chapter's waypoints in today's order, smoothed as the kit draws the march, plus the story's
+  // links between chapters (straight; never drawn over open water)
+  const roadSegs = [], CH = L.chapters || CHAPTERS;
+  for (const ch in CH) {
+    const P = CH[ch].map((id) => L.pos[id]).filter(Boolean);
+    if (P.length > 1) roadSegs.push(...segsOf(smooth(P, false, 6), () => ({ ch })));
+  }
+  for (let i = 0; i + 1 < STORY.length; i++) {
+    const a = L.pos[CH[STORY[i]]?.at(-1)], b = L.pos[CH[STORY[i + 1]]?.[0]];
+    if (a && b) roadSegs.push(...segsOf([a, b], () => ({ ch: "link" })));
+  }
+  const roadIx = new SegIndex(roadSegs, 5, 8);
+
+  // range segments carry their width and peak height
+  const rangeSegs = [];
+  ranges.forEach((r) => {
+    const mid = r.line[r.line.length >> 1];
+    let H = r.w >= 18 ? r.w * 1.15 : r.w * 0.75;
+    if (regionAtPoly(regPolys, mid[0], mid[1]) === RID.hollow) H *= 0.5;    // the Barrow Downs are low
+    rangeSegs.push(...segsOf(r.line, (i, a) => ({ w: r.w, H, along: a })));
+  });
+  const rangeIx = new SegIndex(rangeSegs, 40, 16);
+
+  // --- grids ---
+  const N = GW * GH;
+  const landM = new Uint8Array(N), reg = new Uint8Array(N).fill(255);
+  for (let j = 0; j < GH; j++) {
+    const y = GY + j + 0.5, sp = unionSpans(landT, y), rc = crossings(regT, y);
+    for (let i = 0; i < GW; i++) {
+      const x = GX + i + 0.5, k = j * GW + i;
+      landM[k] = inSpans(sp, x) ? 1 : 0;
+      for (let r = 0; r < NR; r++) if (oddLeft(rc[r], x)) { reg[k] = r; break; }
+    }
+  }
+  // signed shore distance (+ land)
+  const seaM = new Uint8Array(N); for (let k = 0; k < N; k++) seaM[k] = 1 - landM[k];
+  const dToSea = edt(seaM, GW, GH), dToLand = edt(landM, GW, GH), shore = new Float32Array(N);
+  for (let k = 0; k < N; k++) shore[k] = landM[k] ? dToSea[k] - 0.5 : -(dToLand[k] - 0.5);
+  // cells in no region (where two smoothed outlines part): the nearest region's
+  {
+    const known = new Uint8Array(N); for (let k = 0; k < N; k++) known[k] = reg[k] !== 255 ? 1 : 0;
+    if (known.some((v) => !v)) {
+      for (let k = 0; k < N; k++) if (reg[k] === 255) {
+        const i = k % GW, j = (k / GW) | 0;
+        for (let rr = 1; rr < 12 && reg[k] === 255; rr++) for (let dj = -rr; dj <= rr && reg[k] === 255; dj++) for (let di = -rr; di <= rr; di++) {
+          const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= GW || jj >= GH) continue;
+          const v = reg[jj * GW + ii]; if (v !== 255 && known[jj * GW + ii]) { reg[k] = v; break; }
+        }
+        if (reg[k] === 255) reg[k] = RID.rime;
+      }
+    }
+  }
+  // blurred region weights (the sea's colours, the lowland's heights blend across borders)
+  const regW = [];
+  for (let r = 0; r < NR; r++) {
+    const one = new Float32Array(N); for (let k = 0; k < N; k++) one[k] = reg[k] === r ? 1 : 0;
+    regW.push(boxBlur(one, GW, GH, 18));
+  }
+  // the soft borders: signed distance to the shared line (+ toward B)
+  const soft = SOFT.map(([A, B]) => {
+    const m = new Uint8Array(N);
+    for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) {
+      const k = j * GW + i; if (reg[k] !== A) continue;
+      if (reg[k - 1] === B || reg[k + 1] === B || reg[k - GW] === B || reg[k + GW] === B) m[k] = 1;
+    }
+    const d = edt(m, GW, GH), s = new Float32Array(N);
+    for (let k = 0; k < N; k++) s[k] = reg[k] === B ? d[k] : reg[k] === A ? -d[k] : NaN;
+    return s;
+  });
+  // rivers and lakes: distance to the water's edge (for valleys and wetness), one EDT over the inland water
+  const wm = new Uint8Array(N);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const k = j * GW + i; if (!landM[k]) continue;
+    const x = GX + i + 0.5, y = GY + j + 0.5, q = rivIx.near(x, y);
+    if ((q && q.d < q.s.hw) || lakeDist(lakes, x, y, 1) < 0) wm[k] = 1;
+  }
+  const dWat = edt(wm, GW, GH); for (let k = 0; k < N; k++) dWat[k] = Math.max(0, dWat[k] - 0.5);
+  const dRiv = dWat, dLake = dWat;
+  const tH = Date.now();
+  // height
+  const H = new Float32Array(N); let maxH = 0;
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const k = j * GW + i;
+    if (shore[k] <= 0) { H[k] = 0; continue; }
+    const x = GX + i + 0.5, y = GY + j + 0.5;
+    const bg = 1.2 + 3.2 * fbm(x / 80, y / 80, 11, 3), bc = 1.5 + 3.6 * fbm(x / 70, y / 70, 12, 3);
+    const br = 2.5 + 7 * ridged(x / 46, y / 46, 13, 3) * fbm(x / 120, y / 120, 14, 2), bh = 0.35 + 0.9 * fbm(x / 60, y / 60, 15, 3);
+    const base = regW[0][k] * bc + regW[1][k] * br + regW[2][k] * bh + regW[3][k] * bg;
+    const rise = sstep(-1, 12, shore[k]);
+    let h = base * rise;
+    const q = rangeIx.near(x, y);
+    if (q) {
+      const s = q.s, prof = clamp(1 - q.d / (s.w * 0.62));
+      if (prof > 0) {
+        const m = Math.pow(prof, 1.35) * (0.55 + 0.6 * ridged(x / 11, y / 11, 5, 3)) * (0.8 + 0.35 * vn(s.along / 30, 0.5, 6));
+        h = Math.max(h, h + s.H * m * sstep(0, 5, shore[k]));
+      }
+    }
+    h = Math.min(h, 0.25 + dWat[k] * 0.6);
+    H[k] = Math.max(0, h); if (H[k] > maxH) maxH = H[k];
+  }
+  // wetness
+  const wet = new Float32Array(N);
+  for (let k = 0; k < N; k++) {
+    if (!landM[k]) { wet[k] = 1; continue; }
+    const near = sstep(14, 0, dWat[k]), low = sstep(3.5, 0.3, H[k]);
+    wet[k] = clamp(0.5 * near + 0.35 * low * near + 0.4 * regW[RID.hollow][k] * low + 0.2 * low);
+  }
+
+  const W = {
+    L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
+    land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, rivIx, roadIx, rangeIx,
+    landM, reg, shore, regW, soft, dRiv, dLake, H, wet, maxH, LIFT, sunGrids: new Map(),
+    buildMs: Date.now() - t0, heightMs: Date.now() - tH,
+  };
+  W.at = (x, y) => pointAt(W, x, y);
+  W.scatter = scatter;
+  W.heightAt = (x, y) => bil(H, x, y);
+  W.liftAt = (x, y) => LIFT * bil(H, x, y);
+  return W;
+}
+const oddLeft = (c, x) => { let n = 0; for (let k = 0; k < c.length && c[k] < x; k++) n++; return (n & 1) === 1; };
+function regionAtPoly(polys, x, y) {
+  for (let r = 0; r < polys.length; r++) {
+    const p = polys[r]; let c = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      const [xi, yi] = p[i], [xj, yj] = p[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    if (c) return r;
+  }
+  return -1;
+}
+// distance to the nearest lake's edge (< 0 inside), with a wobbled shore; also returns the lake through LAKE_HIT
+let LAKE_HIT = null;
+function lakeDist(lakes, x, y, far = 60) {
+  let best = far; LAKE_HIT = null;
+  for (const m of lakes) {
+    if (Math.abs(x - m.x) > m.rx + far || Math.abs(y - m.y) > m.ry + far) continue;
+    const k = Math.hypot((x - m.x) / m.rx, (y - m.y) / m.ry);
+    const d = (k - 1) * m.rmin + (vn(x / 3, y / 3, 77) - 0.5) * m.rmin * 0.16;
+    if (d < best) { best = d; LAKE_HIT = m; }
+  }
+  return best;
+}
+
+// today's chapter order (concept/worldmap/levels.json) and the story's order of chapters
+export const CHAPTERS = {
+  greenwood: ["gw1", "gw2", "gullwick", "millrace", "foxmere", "gw3", "bramblewick", "gw4", "wolfrun", "thistlecrag", "kingstones", "ravenscar", "blackbriar", "cinderholt", "gw5"],
+  iron: ["ir1", "muster", "ir2", "brinewick", "ironmouth", "gallowscross", "ir3", "kestrel", "ir4", "coldwater", "crowstair", "wardenmoor", "blackcliff", "undercliff", "ir5"],
+  hollow: ["hl1", "saltgrave", "hl2", "bellmarsh", "stillmere", "lanternfen", "abbeymere", "hl3", "drownholm", "barrowdowns", "hl4", "reedmaze", "lichgate", "deadweir", "hl5"],
+  rime: ["frostwake", "skerryway", "icefjord", "whalebone", "frostmere", "runestead", "wolfsound", "glacierfoot", "sealrocks", "saltreach", "bergwater", "drakesfell", "krakenfirth", "skaldhold", "jarlsfjord"],
+};
+export const STORY = ["greenwood", "rime", "hollow", "iron"];
+
+// ---------- per-sun grids (light, slope, shadow), built once a sun ----------
+function sunGrid(W, sunId) {
+  let g = W.sunGrids.get(sunId); if (g) return g;
+  const sun = sunOf(sunId), N = GW * GH, H = W.H;
+  const light = new Float32Array(N), slope = new Float32Array(N);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const k = j * GW + i;
+    const gx = (H[j * GW + Math.min(GW - 1, i + 1)] - H[j * GW + Math.max(0, i - 1)]) / 2;
+    const gy = (H[Math.min(GH - 1, j + 1) * GW + i] - H[Math.max(0, j - 1) * GW + i]) / 2;
+    const l = Math.hypot(gx, gy, 1);
+    light[k] = (-gx * sun.L[0] - gy * sun.L[1] + sun.L[2]) / l;
+    slope[k] = Math.hypot(gx, gy);
+  }
+  g = { sun, light, slope, shadow: shadowSweep(H, GW, GH, sun) };
+  W.sunGrids.set(sunId, g); return g;
+}
+
+// ---------- biome weights at a point ----------
+// hard region r, and (for the soft borders) the other region r2 with its weight w2 (0..1). Dithered picks read
+// it as "r2 if w2 > threshold".
+function biomeOf(W, x, y, rHard) {
+  let r = rHard; if (r < 0) { let b = -1; for (let q = 0; q < NR; q++) { const v = bil(W.regW[q], x, y); if (v > b) { b = v; r = q; } } }
+  let r2 = r, w2 = 0;
+  for (let s = 0; s < SOFT.length; s++) {
+    const [A, B, S] = SOFT[s]; if (r !== A && r !== B) continue;
+    const sd = bil(W.soft[s], x, y); if (!(Math.abs(sd) < S * 2.2)) continue;   // NaN-safe: far or not this pair
+    const warp = (fbm(x / 45, y / 45, 61 + s, 3) - 0.5) * 2 * S * 0.9;
+    const wb = sstep(-S, S, sd + warp), other = r === A ? B : A, wo = r === A ? wb : 1 - wb;
+    if (wo > w2) { w2 = wo; r2 = other; }
+  }
+  return { r, r2, w2 };
+}
+const pickRegion = (b, x, y, ax, ay) => {
+  if (b.w2 <= 0) return b.r;
+  const th = clamp(0.5 + (vn(x / 2.5, y / 2.5, 91) - 0.5) * 0.85 + (bay(ax, ay) - 0.5) * 0.2);
+  return b.w2 > th ? b.r2 : b.r;
+};
+
+// ---------- one point, every field (slow; for places, checks, tests) ----------
+function pointAt(W, x, y) {
+  const isLand = inSpans(unionSpans(W.landT, y), x);
+  const rc = crossings(W.regT, y); let rh = -1; for (let r = 0; r < NR; r++) if (oddLeft(rc[r], x)) { rh = r; break; }
+  const b = biomeOf(W, x, y, rh);
+  let shore = bil(W.shore, x, y);
+  if (Math.abs(shore) < 7) { const q = W.coastIx.near(x, y); if (q) shore = isLand ? q.d : -q.d; }
+  const water = { kind: isLand ? null : "sea", depth: isLand ? 0 : clamp(-shore / 16) };
+  if (isLand) {
+    const dl = lakeDist(W.lakes, x, y, 4);
+    if (dl < 0) Object.assign(water, { kind: "lake", depth: clamp(-dl / LAKE_HIT.rmin), name: LAKE_HIT.name });
+    else { const q = W.rivIx.near(x, y); if (q && q.d < q.s.hw) Object.assign(water, { kind: "river", depth: 1 - q.d / q.s.hw, width: q.s.hw * 2, flow: [q.s.fx, q.s.fy], name: q.s.name }); }
+  }
+  const rq = W.roadIx.near(x, y);
+  const weights = [0, 0, 0, 0]; weights[b.r] += 1 - b.w2; weights[b.r2] += b.w2;
+  return {
+    land: isLand, shore, height: bil(W.H, x, y), water, road: rq ? rq.d : Infinity, wet: bil(W.wet, x, y),
+    biome: Object.fromEntries(Object.keys(RID).map((k) => [k, weights[RID[k]]])), region: Object.keys(RID)[b.r],
+  };
+}
+
+// ---------- the global scatter ----------
+// Every world cell of `cell` units holds n candidates at hashed spots: the same list whatever window asks.
+// Returns [{ x, y, r (0..1), i, j, k }] for cells overlapping [x0, y0, x1, y1]. A kit file filters (land, not on
+// road, wet...) with W.at or the sample grid; it never draws randomly.
+export function scatter(cell, seed, x0, y0, x1, y1, n = 1) {
+  const out = [];
+  for (let j = Math.floor(y0 / cell); j <= Math.floor(y1 / cell); j++) for (let i = Math.floor(x0 / cell); i <= Math.floor(x1 / cell); i++)
+    for (let k = 0; k < n; k++) {
+      const s = seed * 131 + k * 7;
+      out.push({ x: (i + h2(i, j, s)) * cell, y: (j + h2(i, j, s + 1)) * cell, r: h2(i, j, s + 2), i, j, k });
+    }
+  return out;
+}
+
+// ============================================================ the bake pass
+// LAYERS: each fn(S, W) writes colour into S.rgb (and may read / change any field). Order matters. Stage-2 kit
+// files replace or add layers: register("water", fn) replaces the default; register("woods", fn, "roads") adds
+// a layer before "roads". Defaults: ground (land tones), water (sea, lakes, rivers: banded with the edge line),
+// banks (the one-pixel tinted line on land along every water's edge), roads (plain lines with the edge lines).
+const LAYERS = [];
+export function register(name, fn, before = null) {
+  const at = LAYERS.findIndex((l) => l.name === name);
+  if (at >= 0) { LAYERS[at].fn = fn; return; }
+  const b = before ? LAYERS.findIndex((l) => l.name === before) : -1;
+  if (b >= 0) LAYERS.splice(b, 0, { name, fn }); else LAYERS.push({ name, fn });
+}
+export const layers = () => LAYERS.map((l) => l.name);
+
+export function paintWindow(W, win, px = 4, sunId = "noon") {
+  const t0 = (typeof performance !== "undefined" ? performance : Date).now();
+  const [x0, y0, x1, y1] = win;
+  const ow = Math.round((x1 - x0) * px), oh = Math.round((y1 - y0) * px);
+  const south = Math.ceil(W.maxH * LIFT * px) + 2;
+  const gw = ow + 2, gh = oh + 1 + south;                 // grid col i <-> art col i-1; row j <-> art row j-1
+  const AX = Math.round(x0 * px), AY = Math.round(y0 * px);
+  const G = sunGrid(W, sunId), sun = G.sun, n = gw * gh;
+  const S = {
+    win, px, gw, gh, ow, oh, AX, AY, sun, x0, y0, n,
+    xs: (i) => x0 + (i - 1 + 0.5) / px, ys: (j) => y0 + (j - 1 + 0.5) / px,
+    land: new Uint8Array(n), kind: new Uint8Array(n), region: new Uint8Array(n), r2: new Uint8Array(n), w2: new Float32Array(n),
+    h: new Float32Array(n), shore: new Float32Array(n), depth: new Float32Array(n), wid: new Float32Array(n),
+    flowX: new Float32Array(n), flowY: new Float32Array(n), road: new Float32Array(n).fill(Infinity), roadNW: new Int8Array(n),
+    wet: new Float32Array(n), light: new Float32Array(n), slope: new Float32Array(n), shade: new Uint8Array(n),
+    rgb: new Uint8ClampedArray(n * 3),
+  };
+  const eps = Math.max(0.3, 1.05 / px);                   // the edge line: about one art px, never under 0.3 unit
+  for (let j = 0; j < gh; j++) {
+    const y = S.ys(j), sp = unionSpans(W.landT, y), rc = crossings(W.regT, y);
+    for (let i = 0; i < gw; i++) {
+      const x = S.xs(i), k = j * gw + i, ax = AX + i - 1, ay = AY + j - 1;
+      const isLand = inSpans(sp, x);
+      let rh = -1; for (let r = 0; r < NR; r++) if (oddLeft(rc[r], x)) { rh = r; break; }
+      const b = biomeOf(W, x, y, rh);
+      S.region[k] = pickRegion(b, x, y, ax, ay); S.r2[k] = b.r2; S.w2[k] = b.r2 === S.region[k] ? 1 - b.w2 : b.w2;
+      if (S.region[k] === b.r2 && b.r2 !== b.r) S.r2[k] = b.r;
+      let sh = bil(W.shore, x, y);
+      if (Math.abs(sh) < 7) { const q = W.coastIx.near(x, y); if (q) sh = q.d; else sh = Math.abs(sh); sh = isLand ? sh : -sh; }
+      S.shore[k] = sh; S.land[k] = isLand ? 1 : 0;
+      S.h[k] = isLand ? bil(W.H, x, y) : 0;
+      S.light[k] = bil(G.light, x, y); S.slope[k] = bil(G.slope, x, y);
+      S.shade[k] = isLand && bil(G.shadow, x, y) > 0.35 ? 1 : 0;
+      S.wet[k] = bil(W.wet, x, y);
+      if (!isLand) { S.kind[k] = WK.SEA; S.depth[k] = -sh; continue; }
+      const dl = lakeDist(W.lakes, x, y, 3);
+      if (dl < 0) { S.kind[k] = WK.LAKE; S.depth[k] = -dl; S.wid[k] = LAKE_HIT.rmin; }
+      else {
+        const q = W.rivIx.near(x, y);
+        if (q && q.d < q.s.hw + (vn(x / 2, y / 2, 33) - 0.5) * 0.3) {
+          S.kind[k] = WK.RIVER; S.depth[k] = q.s.hw - q.d; S.wid[k] = q.s.hw; S.flowX[k] = q.s.fx; S.flowY[k] = q.s.fy;
+        }
+      }
+      const rq = W.roadIx.near(x, y);
+      if (rq) {
+        S.road[k] = rq.d;
+        const s = rq.s, px_ = s.ax + rq.t * (s.bx - s.ax), py_ = s.ay + rq.t * (s.by - s.ay);
+        S.roadNW[k] = (x - px_) + (y - py_) < 0 ? 1 : -1;
+      }
+    }
+  }
+  for (const l of LAYERS) l.fn(S, W);
+  const data = project(S);
+  const t1 = (typeof performance !== "undefined" ? performance : Date).now();
+  return { w: ow, h: oh, data, ms: t1 - t0, S };
+}
+
+// ---------- the default layers ----------
+const put = (S, k, c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
+const get = (S, k) => [S.rgb[k * 3], S.rgb[k * 3 + 1], S.rgb[k * 3 + 2]];
+
+function groundLayer(S, W) {
+  const { gw, gh, sun } = S, Lz = sun.L[2];
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const k = j * gw + i; if (!S.land[k]) continue;
+    const x = S.xs(i), y = S.ys(j), ax = S.AX + i - 1, ay = S.AY + j - 1;
+    const R = REGIONS[S.region[k]], g = R.ground, h = S.h[k], sl = S.slope[k];
+    let t = 0.52 + (S.light[k] - Lz) * 1.9 + (fbm(x / 26, y / 26, 21, 3) - 0.5) * 0.5;
+    if (S.shade[k]) t -= 0.32;
+    const n1 = vn(x / 5, y / 5, 23) - 0.5, n2 = fbm(x / 34, y / 34, 31, 3);
+    let ramp;
+    const rock = sl > R.rockSlope + n1 * 0.35 || h > R.rockline + n1 * 3;
+    const snow = h > R.snowline + n1 * 3 && (R.allSnow || S.light[k] > Lz - 0.04 || h > R.snowline + 6);
+    if (R.allSnow) {
+      ramp = rock ? R.rock : S.shore[k] < R.shoreW + n1 && S.h[k] < 3 ? g.shore : n2 > 1 - R.altK ? g.alt : g.base;
+      if (rock && h > 9 && S.light[k] > Lz + 0.02 && n1 > -0.1) ramp = R.snow;     // snow lies on the lit planes
+    } else if (snow && (rock || h > R.snowline + 2)) ramp = R.snow;
+    else if (rock) ramp = R.rock;
+    else if (sl > R.rockSlope - 0.3 && h > 5) ramp = R.scree;
+    else if (S.shore[k] < R.shoreW + n1 * 1.6 && h < 2.5) ramp = g.shore;
+    else if (S.wet[k] > 0.68 + n1 * 0.2) ramp = g.reed;
+    else if (S.wet[k] > 0.44 + n1 * 0.2) ramp = g.wet;
+    else if (g.high && h > R.highFrom + n1 * 2.5) ramp = g.high;
+    else if (R.rust && n2 < 0.2) ramp = R.rust;
+    else if (n2 > 1 - R.altK) ramp = g.alt;
+    else ramp = g.base;
+    put(S, k, grade(pick(ramp, t, ax, ay), t, sun));
+  }
+}
+// the colour of a water band, blended between two regions in flat quarter steps (never alpha)
+function waterCol(S, k, rampKey, band, ax, ay) {
+  const a = REGIONS[S.region[k]][rampKey], w = S.w2[k];
+  const ca = a[Math.min(band, a.length - 1)];
+  if (!(w > 0.02) || S.r2[k] === S.region[k]) return ca;
+  const b = REGIONS[S.r2[k]][rampKey], cb = b[Math.min(band, b.length - 1)], q = qStep(w, ax, ay);
+  return [ca[0] + (cb[0] - ca[0]) * q, ca[1] + (cb[1] - ca[1]) * q, ca[2] + (cb[2] - ca[2]) * q];
+}
+function waterLayer(S, W) {
+  const { gw, gh, px } = S, eps = Math.max(0.3, 1.05 / px);
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const k = j * gw + i, kind = S.kind[k]; if (kind === WK.LAND) continue;
+    const x = S.xs(i), y = S.ys(j), ax = S.AX + i - 1, ay = S.AY + j - 1;
+    if (kind === WK.SEA) {
+      const d = S.depth[k], wob = (vn(x / 7, y / 7, 41) - 0.5) * 3.2 + (bay(ax, ay) - 0.5) * 0.4;
+      const band = d < eps ? 0 : d + wob < 2.6 ? 1 : d + wob < 7 ? 2 : d + wob < 16 ? 3 : 4;
+      // the sea takes the blurred region weights (no hard line runs out across open water)
+      let c = [0, 0, 0], tot = 0;
+      for (let r = 0; r < NR; r++) {
+        const wr = qStep(clamp(bil(W.regW[r], x, y)), ax, ay, 4); if (!wr) continue;
+        const cr = REGIONS[r].sea[band]; c[0] += cr[0] * wr; c[1] += cr[1] * wr; c[2] += cr[2] * wr; tot += wr;
+      }
+      if (!tot) { const cr = REGIONS[S.region[k]].sea[band]; c = cr.slice(); tot = 1; }
+      put(S, k, [c[0] / tot, c[1] / tot, c[2] / tot]);
+    } else if (kind === WK.LAKE) {
+      const d = S.depth[k], q = d / S.wid[k] + (vn(x / 4, y / 4, 43) - 0.5) * 0.15;
+      put(S, k, waterCol(S, k, "lake", d < eps ? 0 : q < 0.38 ? 1 : 2, ax, ay));
+    } else {
+      const d = S.depth[k], hw = S.wid[k];
+      put(S, k, waterCol(S, k, "river", d < eps ? 0 : hw > 1.3 && d > hw * 0.5 ? 2 : 1, ax, ay));
+    }
+  }
+}
+function bankLayer(S) {
+  const { gw, gh } = S, mark = new Uint8Array(gw * gh);
+  for (let j = 1; j < gh - 1; j++) for (let i = 1; i < gw - 1; i++) {
+    const k = j * gw + i; if (S.kind[k] !== WK.LAND) continue;
+    if (S.kind[k - 1] || S.kind[k + 1] || S.kind[k - gw] || S.kind[k + gw]) mark[k] = 1;
+  }
+  for (let k = 0; k < gw * gh; k++) if (mark[k]) put(S, k, tint(get(S, k), 0.42, REGIONS[S.region[k]].ink));
+}
+function roadLayer(S) {
+  const { gw, gh, px, sun } = S, hw = 1.5, eps = Math.max(0.3, 1.05 / px);
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const k = j * gw + i, d = S.road[k];
+    if (!(d < hw) || S.kind[k] === WK.SEA || S.kind[k] === WK.LAKE) continue;
+    const ax = S.AX + i - 1, ay = S.AY + j - 1, R = REGIONS[S.region[k]], ramp = R.road;
+    let c;
+    if (d > hw - eps) c = S.roadNW[k] > 0 ? ramp[ramp.length - 1] : tint(ramp[1], 0.5, R.ink);
+    else c = pick(ramp, 0.55 + (S.light[k] - sun.L[2]) * 1.2 - (S.shade[k] ? 0.3 : 0), ax, ay);
+    put(S, k, c);
+  }
+}
+register("ground", groundLayer);
+register("water", waterLayer);
+register("banks", bankLayer);
+register("roads", roadLayer);
+
+// ---------- the oblique projection ----------
+// Each art column marches its samples from the south edge of the grid northward; a sample stands LIFT * h up the
+// screen and fills from its top down to what is already drawn. Where nearer ground has hidden a run of samples,
+// the crest pixel takes the tinted line (a skyline).
+function project(S) {
+  const { gw, gh, ow, oh, px } = S, out = new Uint8ClampedArray(ow * oh * 4), K = LIFT * px;
+  for (let c = 0; c < ow; c++) {
+    const i = c + 1; let ybuf = oh, hidden = 0, crest = -1;
+    for (let j = gh - 1; j >= 0; j--) {
+      const k = j * gw + i, top = Math.round(j - 1 - S.h[k] * K);
+      if (top >= ybuf) { hidden++; continue; }
+      if (hidden >= 2 && crest >= 0 && crest < oh) {
+        const o = (crest * ow + c) * 4; const t = tint([out[o], out[o + 1], out[o + 2]], 0.5, REGIONS[S.region[k]].ink);
+        out[o] = t[0]; out[o + 1] = t[1]; out[o + 2] = t[2];
+      }
+      hidden = 0;
+      const r = S.rgb[k * 3], g = S.rgb[k * 3 + 1], b = S.rgb[k * 3 + 2];
+      for (let y = Math.max(0, top); y < ybuf; y++) { const o = (y * ow + c) * 4; out[o] = r; out[o + 1] = g; out[o + 2] = b; out[o + 3] = 255; }
+      ybuf = Math.max(0, Math.min(ybuf, top)); crest = ybuf;
+      if (ybuf <= 0) break;
+    }
+  }
+  return out;
+}
