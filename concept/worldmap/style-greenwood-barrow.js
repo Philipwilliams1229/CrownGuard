@@ -370,10 +370,12 @@ function buildGeo() {
   // area and enough of it is left once the road, water and wood have cut it, so the farm's outer edge is the plots' hedged edges,
   // never an oval; plots cut by a road, stream or wood are bounded by that; a cut-down remnant (sliver) stays meadow.
   const ca = 0.3, cs = Math.cos(ca), sn = Math.sin(ca), PU = 14, PV = 10.5;
+  const YARDS = [...[[30, 121, 13], [40, 116.5, 12], [53, 119, 14], [57, 128.5, 12], [33, 132, 12], [47, 136, 13]].map(([hx2, hy2, w]) => [hx2 + w / U / 2, hy2 - 1]) /* HAM in placeObjects */, [64 + 17 / U / 2, 121], [44, 125.5], ...Array.from({ length: 6 }, (_, n) => [24 + n * 9 + 2.2, 139.5 + (n % 2) * 1.5])];
   const cellOf = new Int32Array(N).fill(-1), cellUV = new Float32Array(N * 2), cells = new Map();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xu = x / U, yu = y / U;
-    if (kind[i] || bar[i] || roadD[i] < 6.5 || woodK[i] || busy(x, y)) continue;
+    if (kind[i] || bar[i] || roadD[i] < 6.5 || laneD[i] < 2.5 || woodK[i] || busy(x, y)) continue; // a lane bounds its plots
+    if (YARDS.some(([hx2, hy2]) => Math.abs(xu - hx2) < 5 && Math.abs(yu - hy2) < 3.6)) continue; // the hamlet's houses, gardens and well keep their yards
     const wx = xu + (vn(xu * 0.05, yu * 0.05, 16) - 0.5) * 9, wy = yu + (vn(xu * 0.05, yu * 0.05, 17) - 0.5) * 9;
     const u = (wx * cs + wy * sn) / PU, v0 = (-wx * sn + wy * cs) / PV;
     const gu = Math.floor(u), v = v0 + h2(gu, 0, 18) * 0.7, gv = Math.floor(v), key = (gu + 500) * 1000 + gv + 500;
@@ -382,23 +384,26 @@ function buildGeo() {
     cellOf[i] = key; cellUV[i * 2] = u; cellUV[i * 2 + 1] = v;
   }
   const full = PU * PV * U * U, ck = (gu, gv) => (gu + 500) * 1000 + gv + 500;
-  for (const c of cells.values()) { c.fk = c.n > full * 0.3 ? inFields(c.sx / c.n, c.sy / c.n) : 0; c.to = c; c.open = new Set(); }
-  // a plot under ~56 x 40 art px (cut down by a road, stream or wood) joins its biggest farmed neighbour with no hedge between; one
-  // with no farmed neighbour stays meadow
-  const small = (c) => c.n < 2240 || c.x1 - c.x0 < 48 || c.y1 - c.y0 < 34;
-  for (const c of [...cells.values()].sort((p, q) => p.n - q.n)) {
-    if (!c.fk || !small(c)) continue;
-    let best = null, bd = null;
-    for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nb = cells.get(ck(c.gu + du, c.gv + dv)); if (nb && nb.fk === c.fk && nb.to === nb && !small(nb) && (!best || nb.n > best.n)) { best = nb; bd = [du, dv]; } }
-    if (!best) { c.fk = 0; continue; }
-    c.to = best; c.open.add(bd + ""); best.open.add([-bd[0], -bd[1]] + ""); best.n += c.n;
+  for (const c of cells.values()) { c.fk = c.n > full * 0.15 ? inFields(c.sx / c.n, c.sy / c.n) : 0; c.up = c; c.gn = c.n; c.gx0 = c.x0; c.gx1 = c.x1; c.gy0 = c.y0; c.gy1 = c.y1; }
+  // a plot under ~56 x 40 art px (cut down by a road, lane, stream, yard or wood) joins a farmed neighbour with no hedge between,
+  // smallest first, until it is big enough; a group still too small stays meadow
+  const root = (c) => { while (c.up !== c) c = c.up = c.up.up; return c; };
+  const small = (r) => r.gn < 2240 || r.gx1 - r.gx0 < 54 || r.gy1 - r.gy0 < 38;
+  const NB = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let pass = 0; pass < 4; pass++) for (const c of [...cells.values()].sort((p, q) => root(p).gn - root(q).gn)) {
+    const r = root(c); if (!c.fk || !small(r)) continue;
+    let best = null;
+    for (const [du, dv] of NB) { const nb = cells.get(ck(c.gu + du, c.gv + dv)); if (!nb || nb.fk !== c.fk) continue; const q = root(nb); if (q !== r && (!best || q.gn < best.gn)) best = q; }
+    if (!best) continue;
+    r.up = best; best.gn += r.gn; best.gx0 = Math.min(best.gx0, r.gx0); best.gx1 = Math.max(best.gx1, r.gx1); best.gy0 = Math.min(best.gy0, r.gy0); best.gy1 = Math.max(best.gy1, r.gy1);
   }
+  for (const c of cells.values()) if (c.fk && small(root(c))) c.fk = 0;
   for (let i = 0; i < N; i++) {
     if (cellOf[i] < 0) continue; const c = cells.get(cellOf[i]), fk = c.fk; if (!fk) continue;
-    const x = i % W, y = (i / W) | 0, u = cellUV[i * 2], v = cellUV[i * 2 + 1];
-    fieldId[i] = ((c.to.gu * 31 + c.to.gv * 17) % 400 + 400) % 400; fieldKind[i] = fk;
-    const su = frac(u) < 0.5 ? -1 : 1, sv = frac(v) < 0.5 ? -1 : 1; // the near edge's side; an opened (merged) edge keeps no hedge
-    const eu = c.open.has([su, 0] + "") ? 99 : Math.min(frac(u), 1 - frac(u)) * PU, ev = c.open.has([0, sv] + "") ? 99 : Math.min(frac(v), 1 - frac(v)) * PV;
+    const x = i % W, y = (i / W) | 0, u = cellUV[i * 2], v = cellUV[i * 2 + 1], r = root(c);
+    fieldId[i] = ((r.gu * 31 + r.gv * 17) % 400 + 400) % 400; fieldKind[i] = fk;
+    const su = frac(u) < 0.5 ? -1 : 1, sv = frac(v) < 0.5 ? -1 : 1, same = (du, dv) => { const nb = cells.get(ck(c.gu + du, c.gv + dv)); return nb && nb.fk && root(nb) === r; };
+    const eu = same(su, 0) ? 99 : Math.min(frac(u), 1 - frac(u)) * PU, ev = same(0, sv) ? 99 : Math.min(frac(v), 1 - frac(v)) * PV; // no hedge inside one plot
     const hw = fk === 2 ? 0.75 + (vn(x / 7, y / 7, 19) - 0.5) * 0.6 : 0.42; // wild hedges grow out, and break
     if ((eu < hw || ev < hw) && !(fk === 2 && vn(x / 9, y / 9, 20) > 0.72)) hedge[i] = 1;
   }
@@ -423,7 +428,7 @@ function placeObjects(G) {
   const P = (t, x, y, o = {}, occ = 0) => { objs.push({ t, x, y, by: o.by ?? y, o }); if (occ) occupied.push([x, y - 2, occ]); };
   const B = (t, x, y, o) => { objs.push({ t, x, y, by: y, o }); occupied.push([x + (o.w || 8) / 2, y - 3, (o.w || 8) * 0.8]); };
   // round 3, rule 5: no building stands on a road or lane: its whole footprint (and a pixel round it) must be clear of both
-  const clearOf = (x0, y0, x1, y1) => { for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) { const j = at(x, y); if (j >= 0 && (G.roadD[j] < 7 || G.laneD[j] < 2.6)) return false; } return true; };
+  const clearOf = (x0, y0, x1, y1) => { for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) { const j = at(x, y); if (j >= 0 && (G.roadD[j] < 6 || G.laneD[j] < 1.6)) return false; } return true; };
 
   // ---- the burgh: the wall (north half early, south half late), towers, the gate, the keep, the church, the houses ----
   const { cx, cy, rx, ry } = BURGH;

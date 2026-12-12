@@ -245,9 +245,13 @@ function buildGeo() {
       if (lat < 1 + (fbm(xu * 0.2, yu * 0.2, 8, 2) - 0.5) * 0.25) {
         k = 2;
         const n = fbm(xu * 0.09, yu * 0.06, 21, 3) + (yu > 92 ? 0.12 : 0) + lat * 0.18;
-        if (yu >= 86 && lat > 0.3 && n > 0.66 + clamp((86 - yu) / 30) * 0.4) bar[i] = 1;
-        const dev = cc - 113 - 3 * Math.sin(0.06 * yu + 0) * 0; // the bend's sideways reach
-        if (yu < 86 && lat > 0.42 && Math.abs(dev) > 2.2 && Math.sign(xu - cc) === -Math.sign(dev) && fbm(xu * 0.3, yu * 0.3, 22, 2) > 0.3) bar[i] = 1;
+        // the mouth: the channel's open water widens smoothly to the sea (no neck, no step); the sands grow in
+        // on both flanks from nothing, outside that channel, and the bend's point bars fade out above them
+        const chw = 4.6 + Math.max(0, yu - 78) * 0.17 + (vn(yu * 0.2, 3, 409) - 0.5) * 0.8, outer = chw / hw;
+        const grow = sstep(78, 98, yu);
+        if (grow > 0 && lat > outer + (1 - outer) * (1 - grow) + (n - 0.55) * 0.12) bar[i] = 1;
+        const dev = cc - 113; // the bend's sideways reach
+        if (yu < 84 && lat > 0.42 + sstep(64, 84, yu) * 0.58 && Math.abs(dev) > 2.2 && Math.sign(xu - cc) === -Math.sign(dev) && fbm(xu * 0.3, yu * 0.3, 22, 2) > 0.3) bar[i] = 1;
       } else {
         const lk = Math.hypot((xu - LAKEF[0]) / LAKEF[2], (yu - LAKEF[1]) / LAKEF[3]) + (fbm(xu * 0.15, yu * 0.15, 13, 2) - 0.5) * 0.35;
         if (lk < 1) k = 4;
@@ -363,28 +367,70 @@ function buildGeo() {
   const fieldId = new Int16Array(N).fill(-1), hedge = new Uint8Array(N);
   const R2 = rng(5), crops = [];
   for (let n = 0; n < 400; n++) { const r = R2(); crops.push({ c: r < 0.24 ? 0 : r < 0.38 ? 1 : r < 0.56 ? 2 : r < 0.93 ? 3 : 4, a: R2() * Math.PI, t: R2() }); }
-  const inFields = (xu, yu) => {
-    const n = (fbm(xu * 0.06, yu * 0.06, 15, 3) - 0.5) * 0.7;
-    const a = Math.hypot((xu - 94) / 12, (yu - 14) / 24) + n < 1 && yu < 33 && Math.hypot(xu - 76, yu - 12) > 12 && xu < creekC(yu) - creekHW(yu) - 2;
-    const b = Math.hypot((xu - 140) / 17, (yu - 14) / 27) + n < 1 && Math.hypot(xu - 133, yu - 57) > 20 && xu > creekC(yu) + creekHW(yu) + 3 && xu < 155;
-    const c = Math.hypot((xu - 148) / 10, (yu - 96) / 13) + n < 1 && xu > creekC(yu) + creekHW(yu) + 5;
-    const d = Math.hypot((xu - 52) / 21, (yu - 67) / 9) + n < 1 && xu < 72 && Math.hypot((xu - LAKEF[0]) / (LAKEF[2] + 4), (yu - LAKEF[1]) / (LAKEF[3] + 4)) > 1 && Math.hypot(xu - 25, yu - 55) > 9;
-    const e = false;
-    const f2 = Math.hypot((xu - 9) / 11, (yu - 98) / 13) + n < 1 && Math.hypot((xu - LAKEF[0]) / (LAKEF[2] + 4), (yu - LAKEF[1]) / (LAKEF[3] + 4)) > 1;
-    const g = Math.hypot((xu - 66) / 9, (yu - 94) / 11) + n < 1;
-    return a || b || c || d || e || f2 || g;
-  };
-  const ca = 0.26, cs = Math.cos(ca), sn = Math.sin(ca);
+  // each farm: plots on a slightly warped grid turned to its bounding road / stream; a plot belongs to the farm
+  // when its centre is inside the farm's outline, so the farm's outer edge is its plots' own hedged edges. Roads,
+  // lanes, water, woods and buildings cut a plot; one cut below half its size (or thinner than 40 x 32 px) is
+  // dropped to meadow, so no sliver is left. Plots are at least 14 x 10 units (56 x 40 px).
+  const FARMS = [ // outline (units), plot size along / across, turn (rad)
+    { p: [[87, -4], [110, -4], [110, 36], [87, 36]], su: 19, sv: 13.5, a: 0.06 },
+    { p: [[118, -4], [153, -4], [145, 39], [118, 41]], su: 15.5, sv: 12, a: 0.3 },
+    { p: [[139, 81], [159, 79], [159, 116], [137, 118]], su: 17, sv: 12.5, a: 0.12 },
+    { p: [[36, 56], [74, 54], [74, 78], [38, 76]], su: 16, sv: 11.5, a: -0.06 },
+    { p: [[-3, 84], [22, 85], [20, 113], [-3, 111]], su: 12.5, sv: 14.5, a: 0.04 },
+    { p: [[57, 79], [78, 79], [78, 105], [58, 103]], su: 16, sv: 12, a: 0.18 },
+  ];
+  const inPoly = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+  const KEEP_OFF = [[84, 9, 98, 21], [25, 59, 45, 71]]; // boxes: the chapel, the reeve's house and barn
+  const cellOf = new Int32Array(N).fill(-1), cellA = new Map();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xu = x / U, yu = y / U;
-    if (kind[i] || bar[i] || !inFields(xu, yu) || roadD[i] < 6.5) continue;
-    if (!inFields(xu + 0.5, yu) || !inFields(xu - 0.5, yu) || !inFields(xu, yu + 0.5) || !inFields(xu, yu - 0.5)) { if (bay(x, y) < 0.5) continue; }
-    const wx = xu + (vn(xu * 0.05, yu * 0.05, 16) - 0.5) * 9, wy = yu + (vn(xu * 0.05, yu * 0.05, 17) - 0.5) * 9;
-    const u = (wx * cs + wy * sn) / 8.5, v0 = (-wx * sn + wy * cs) / 6.2;
-    const gu = Math.floor(u), v = v0 + h2(gu, 0, 18) * 0.7, gv = Math.floor(v);
-    fieldId[i] = ((gu * 31 + gv * 17) % 400 + 400) % 400;
-    const eu = Math.min(frac(u), 1 - frac(u)) * 8.5, ev = Math.min(frac(v), 1 - frac(v)) * 6.2;
-    if (eu < 0.42 || ev < 0.42) hedge[i] = 1;
+    if (kind[i] || bar[i] || roadD[i] < 12 || laneD[i] < 6 || dL[i] < 6 || woodK[i] > 0 || inStop(xu, yu, 7) || KEEP_OFF.some(([a0, b0, a1, b1]) => xu > a0 && xu < a1 && yu > b0 && yu < b1)) continue;
+    const wx = xu + (vn(xu * 0.05, yu * 0.05, 16) - 0.5) * 4.5, wy = yu + (vn(xu * 0.05, yu * 0.05, 17) - 0.5) * 4.5;
+    for (let f = 0; f < FARMS.length; f++) {
+      const Fm = FARMS[f], cs = Math.cos(Fm.a), sn = Math.sin(Fm.a);
+      const u = (wx * cs + wy * sn) / Fm.su, gu = Math.floor(u), v = (-wx * sn + wy * cs) / Fm.sv + h2(gu, f, 18) * 0.6, gv = Math.floor(v);
+      const cu = (gu + 0.5) * Fm.su, cv = (gv + 0.5 - h2(gu, f, 18) * 0.6) * Fm.sv, cx = cu * cs - cv * sn, cy = cu * sn + cv * cs;
+      if (!inPoly(Fm.p, cx, cy)) continue;
+      const key = f * 1000000 + (gu + 500) * 1000 + (gv + 500);
+      cellOf[i] = key; const e = cellA.get(key) || { n: 0, x0: 1e9, x1: -1, y0: 1e9, y1: -1, nom: Fm.su * Fm.sv * U * U };
+      e.n++; e.x0 = Math.min(e.x0, x); e.x1 = Math.max(e.x1, x); e.y0 = Math.min(e.y0, y); e.y1 = Math.max(e.y1, y); cellA.set(key, e);
+      if (Math.min(frac(u), 1 - frac(u)) * Fm.su < 0.42 || Math.min(frac(v), 1 - frac(v)) * Fm.sv < 0.42) hedge[i] = 1;
+      break;
+    }
+  }
+  const ok = (key) => { const e = cellA.get(key); return e && e.n > 0.5 * e.nom && e.x1 - e.x0 >= 40 && e.y1 - e.y0 >= 32; };
+  for (let i = 0; i < N; i++) {
+    const key = cellOf[i]; if (key < 0) continue;
+    if (!ok(key)) { hedge[i] = 0; continue; }
+    fieldId[i] = (Math.imul(key, 2654435761) >>> 0) % 400;
+  }
+  for (let pass = 0; pass < 2; pass++) { // no slivers: a strip of a plot under 20 px across or 16 px down goes to meadow
+    for (let y = 0; y < H; y++) for (let x = 0; x < W;) {
+      const f = fieldId[y * W + x]; let e = x + 1; while (e < W && fieldId[y * W + e] === f) e++;
+      if (f >= 0 && e - x < 20) for (let k = x; k < e; k++) { fieldId[y * W + k] = -1; hedge[y * W + k] = 0; }
+      x = e;
+    }
+    for (let x = 0; x < W; x++) for (let y = 0; y < H;) {
+      const f = fieldId[y * W + x]; let e = y + 1; while (e < H && fieldId[e * W + x] === f) e++;
+      if (f >= 0 && e - y < 16) for (let k = y; k < e; k++) { fieldId[k * W + x] = -1; hedge[k * W + x] = 0; }
+      y = e;
+    }
+  }
+  { // and what is left of each plot must still be a whole field: 56 x 40 px or near it, half its full size
+    const box = new Map();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x; if (fieldId[i] < 0) continue;
+      const e = box.get(cellOf[i]) || { n: 0, x0: 1e9, x1: -1, y0: 1e9, y1: -1 }; e.n++;
+      e.x0 = Math.min(e.x0, x); e.x1 = Math.max(e.x1, x); e.y0 = Math.min(e.y0, y); e.y1 = Math.max(e.y1, y); box.set(cellOf[i], e);
+    }
+    for (let i = 0; i < N; i++) {
+      if (fieldId[i] < 0) continue; const e = box.get(cellOf[i]), w = e.x1 - e.x0 + 1, h = e.y1 - e.y0 + 1;
+      if (Math.max(w, h) < 52 || Math.min(w, h) < 38 || e.n < 0.45 * cellA.get(cellOf[i]).nom) { fieldId[i] = -1; hedge[i] = 0; }
+    }
+  }
+  for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { // the farm's outer edge is a hedge too
+    const i = y * W + x; if (fieldId[i] < 0) continue;
+    if (fieldId[i - 2] < 0 || fieldId[i + 2] < 0 || fieldId[i - 2 * W] < 0 || fieldId[i + 2 * W] < 0) hedge[i] = 1;
   }
 
   const wi = Math.round(55.4 * U) + Math.round(8.9 * U) * W; let wS = rS[wi];
@@ -418,7 +464,7 @@ function placeObjects(G) {
     const x0 = x - s.ox, y0 = y - s.oy;
     for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
       if (!s.c[j * s.w + i]) continue; const X = x0 + i, Y = y0 + j; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
-      const k = Y * W + X; if (G.roadD[k] < 8 || G.laneD[k] < 3 || G.kind[k] || G.bar[k]) return true;
+      const k = Y * W + X; if (G.roadD[k] < 8 || G.laneD[k] < 3 || G.kind[k] || G.bar[k] || G.fieldId[k] >= 0) return true;
     }
     return false;
   };
@@ -448,7 +494,7 @@ function placeObjects(G) {
   B("house", 127, 81, { w: 11, roof: THATCH, fish: true });
   B("house", 30, 66, { w: 13, roof: TILE });   // the reeve's house above the mere
   B("barn", 39, 68.5, { w: 13, roof: THATCH });
-  B("barn", 146, 5, { w: 15, roof: THATCH });  // a farm up the Thornbrook road
+  B("barn", 156, 7, { w: 15, roof: THATCH });  // a farm up the Thornbrook road
   // Thornford: a market town round its green and cross, its church, the inn at the road to the ferry
   const T = (xu, yu, w, roof, o = {}) => B(o.t || "house", xu, yu, { w, roof, nog: 1, ...o });
   T(80.4, 37.6, 13, THATCH); T(84.3, 36.8, 12, TILE); T(88.5, 39.4, 26, null, { t: "chapel", big: 1 }); T(95.6, 38.6, 13, THATCH); T(99.4, 39.8, 12, TILE);
@@ -759,7 +805,7 @@ function bake(sunName) {
       const sw = (xu < 37 ? 0 : xu < 46 ? (xu - 37) * 1.4 : xu > 150 ? Math.max(0, -9 + fbm(xu * 0.06, yu * 0.06, 77, 3) * 26) : 9 + fbm(xu * 0.1, 1, 78, 2) * 10)
         + (yu > 84 && Math.abs(xu - creekC(yu)) < creekHW(yu) + 16 ? 16 : 0);
       const up = yu < coastY(xu) - 26 && Math.abs(xu - creekC(yu)) < creekHW(yu) + 12; // the creek's upper banks
-      if (G.bar[i] && yu < 86) c = G.dL[i] < 1.5 ? SAND[2] : SAND[4]; // a pale point bar
+      if (G.bar[i] && yu < 80 + vn(x / 6, y / 6, 410) * 6) c = G.dL[i] < 1.5 ? SAND[2] : SAND[4]; // a pale point bar
       else if (false) c = G.dL[i] < 2 && G.dW[i] < 1 ? pick(MUD, 0.55, x, y) : mix(pick(MUD, 0.7 + (fbm(x * 0.06, y * 0.06, 403, 2) - 0.5) * 0.5 + tex, x, y), SEA[1], 0.25 + (Math.sin(x * 0.5 + y * 1.1) > 0.7 ? 0.15 : 0));
       else if (G.bar[i] && (yu >= 80 || (!up && yu >= 70))) { const dc = coastY(xu) - yu, rip = dc > 2 && dc < 22 && Math.abs(frac((dc + (vn(x / 14, y / 9, 408) - 0.5) * 1.6) / 5.5) - 0.5) < 0.06;
         c = rip ? SAND[4] : G.dL[i] < 2 ? hx("#9c8158") : vn(x / 10, y / 8, 409) > 0.55 ? hx("#a88c60") : SAND[1]; }

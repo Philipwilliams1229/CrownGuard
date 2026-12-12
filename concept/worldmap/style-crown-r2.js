@@ -968,16 +968,29 @@ function build(sunId) {
       const [a, b, c, d] = foot(o), cx = (a + b) / 2, cy = (c + d) / 2; let vx = 0, vy = 0;
       for (let y = c - 8; y <= d + 8; y++) for (let x = a - 8; x <= b + 8; x++) if (isRd(x, y)) { vx += cx - x; vy += cy - y; }
       const L = Math.hypot(vx, vy) || 1; vx /= L; vy /= L;
+      // nor onto a neighbour: the other buildings' footprints (not its own yard or wing)
+      const occ = new Set();
+      for (let j = GUARD_FROM; j < objs.length; j++) { const q = objs[j]; if (!guarded(q) || grpO.includes(q)) continue; const [qa, qb, qc, qd] = foot(q); for (let y = qc; y <= qd; y++) for (let x = qa; x <= qb; x++) occ.add(y * 4096 + x); }
+      const isOcc = (x, y) => occ.has(y * 4096 + x);
       let done = false;
-      for (let t = 1; t <= 60 && !done; t++) {
-        const dx = Math.round(vx * t), dy = Math.round(vy * t);
-        if (grpO.every((q) => !guarded(q) || (!hits(q, dx, dy, isRd) && !hits(q, dx, dy, isWet)))) {
+      for (let t = 1; t <= 14 && !done; t++) for (const tw of [0, 0.6, -0.6, 1.2, -1.2]) {
+        if (done) break;
+        const ca = Math.cos(tw), sa = Math.sin(tw), ux = vx * ca - vy * sa, uy = vx * sa + vy * ca;
+        const dx = Math.round(ux * t), dy = Math.round(uy * t);
+        if (grpO.every((q) => !guarded(q) || (!hits(q, dx, dy, isRd) && !hits(q, dx, dy, isWet) && !hits(q, dx, dy, isOcc)))) {
           for (const q of grpO) { q.X += dx; q.Y += dy; }
           moved.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} by ${dx},${dy}px`); done = true;
         }
       }
-      if (!done) stuck.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)}`);
+      // no clear spot within 14 px: a short step off the road that leans on a neighbour (drawn behind it, never
+      // deleted), else the cottage was never built there (it stood in the road) and its group goes
+      for (let t = 1; t <= 10 && !done; t++) {
+        const dx = Math.round(vx * t), dy = Math.round(vy * t);
+        if (grpO.every((q) => { if (!guarded(q)) return true; const [qa, qb, qc, qd] = foot(q); return !hits(q, dx, dy, isRd) && !hits(q, dx, dy, isWet) && hits(q, dx, dy, isOcc) <= 0.35 * (qb - qa + 1) * (qd - qc + 1); })) { for (const q of grpO) { q.X += dx; q.Y += dy; } moved.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} by ${dx},${dy}px (leans)`); done = true; }
+      }
+      if (!done) { for (const q of grpO) q.gone = 1; stuck.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} removed`); }
     }
+    for (let k = objs.length - 1; k >= GUARD_FROM; k--) if (objs[k].gone) objs.splice(k, 1);
     const left = []; for (let k = GUARD_FROM; k < objs.length; k++) if (guarded(objs[k]) && hits(objs[k], 0, 0, isRd)) left.push(`${(objs[k].X / S).toFixed(1)},${(objs[k].Y / S).toFixed(1)}`);
     let n = 0; for (let k = GUARD_FROM; k < objs.length; k++) if (guarded(objs[k])) n++;
     REPORT.road = { checked: n, moved, stuck, left };

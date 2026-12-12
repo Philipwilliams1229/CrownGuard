@@ -15,7 +15,7 @@
 // bakes once per sun; a frame adds flow, surf, mist, cloud shadow, wisps, smoke, green bone-fire smoke, the keep's
 // glow, rooks, a punt and the windows.
 
-export const FRAMES = 12;
+export const FRAMES = 48;   // 48 frames at 8 fps: the mist drifts one way and comes round with no snap; the rest loops every 12
 export const note =
   "Wightwood, the Hollowfen's eighth level and a boss seat: a black mere in a drowned wood (grey dead trunks standing " +
   "in the water, fallen boles, old man's beard, a few living alders and willows at the edge), and on its holm the " +
@@ -574,7 +574,9 @@ const CHANNELS = [                                            // [points, width 
 ];
 const COAST = [[-20, 852], [80, 930], [168, 1010], [262, 884], [336, 782], [420, 830], [528, 910], [620, 812], [700, 740]];   // [y, x]: sea east of x
 const HAMLET = { x: 184, y: 252 };
-const LANE = [[204, 254], [262, 270], [326, 300], [386, 334]];
+const LANE = [[214, 268], [262, 276], [326, 300], [386, 334]];   // leaves the hamlet below its cottages, clear of every wall
+const laneD = (x, y) => { let m = 1e9; for (let k = 1; k < LANE.length; k++) { const [ax, ay] = LANE[k - 1], [bx, by] = LANE[k], vx = bx - ax, vy = by - ay;
+  const t = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy)); m = Math.min(m, Math.hypot(ax + vx * t - x, ay + vy * t - y)); } return m; };
 const DRY = [[584, 252, 46, 38], [640, 276, 54, 26], [HAMLET.x, HAMLET.y, 44, 28], [414, 588, 34, 30]];
 const WOODS = [[470, 570, 110, 32], [772, 470, 40, 64], [70, 120, 100, 56], [300, 470, 46, 60]];
 const POOLS = [[300, 168, 22, 9], [108, 520, 28, 12], [560, 606, 30, 10], [784, 584, 22, 9]];
@@ -894,11 +896,15 @@ function bake(sunId) {
   const free = (x, y, r = 8) => { if (x < 2 || y < 4 || x > W - 2 || y > H + 6) return false; const i = (Math.min(H - 1, y) | 0) * W + (x | 0);
     if (kind[i] || road[i]) return false; if (dW[i] < 2 || dR[i] < 4) return false; if (isleQ(x, y) < 1.1 || dryQ(x, y) || inPeat(x, y)) return false;
     if (STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + r)) return false; return true; };
-  const add = (s, x, y, o = {}) => { const it = { s, x: Math.round(x), y: Math.round(y), ...o }; items.push(it); return it; };
+  const onWay = (s, x, y) => { for (let r = 0; r < s.h; r++) for (let c = 0; c < s.w; c++) { if (r < 0 || !s.c[r * s.w + c]) continue;   // any of it over a road?
+    const X = x - s.ax + c, Y = y - s.ay + r; if (X >= 0 && Y >= 0 && X < W && Y < H && road[Y * W + X]) return true; } return false; };
+  const add = (s, x, y, o = {}) => { const it = { s, x: Math.round(x), y: Math.round(y), ...o };
+    if (!o.house && !o.seat && !o.tree && (laneD(x, y) < 6 || onWay(s, it.x, it.y))) return it;   // rule 5: nothing stands on a way
+    items.push(it); return it; };
   // the drowned wood: grey trunks standing in the shallows, thinning toward the open mere; fallen boles among them
   for (let gy = 150; gy < 660; gy += 5) for (let gx = (gy / 5) % 2 ? 3 : 0; gx < 860; gx += 7) {
     const x = gx + (R() - 0.5) * 5, y = gy + (R() - 0.5) * 4, i = (y | 0) * W + (x | 0);
-    if (x < 0 || y < 0 || x >= W || y >= H || ff[i] < 0 || fz[i] < 1.06 || dC[i] < 9 || isleQ(x, y) < 1.15 || road[i] || dR[i] < 5 || dryQ(x, y) || nearSpur(x, y, 11)) continue;
+    if (x < 0 || y < 0 || x >= W || y >= H || ff[i] < 0 || fz[i] < 1.06 || dC[i] < 9 || isleQ(x, y) < 1.15 || road[i] || dR[i] < 5 || laneD(x, y) < 8 || dryQ(x, y) || nearSpur(x, y, 11)) continue;
     if (STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + 6) || kind[i] === 2 || kind[i] === 3) continue;
     const wetI = kind[i] === 1;
     const dens = (0.18 + 0.42 * smoothstep(0, 0.35, ff[i])) * (0.3 + 0.7 * smoothstep(0.3, 0.6, fbm(x * 0.03, y * 0.03, 215))) * smoothstep(1.06, 1.3, fz[i]) * (wetI ? 1 : 0.6);
@@ -956,8 +962,8 @@ function bake(sunId) {
   // the beck's delta: reeds on its mud bars
   for (let k = 0; k < 160; k++) { const x = 662 + (R() - 0.5) * 44, y = 346 + (R() - 0.5) * 30, i = (y | 0) * W + (x | 0);
     if (kind[i] || road[i] || qE({ x: 662, y: 346, rx: 22, ry: 16 }, x, y) > 1 || R() < 0.4) continue; add(tuft((R() * 8) | 0, true), x, y); }
-  for (const [g] of GAPS.slice(1)) for (let k = -1; k <= 1; k++) { const a = g + k * 0.06, x = WR.x + Math.cos(a) * WR.rx * (1.04 + 0.03 * k), y = WR.y + Math.sin(a) * WR.ry * 1.05 + 2;
-    add(cairn(60 + k + Math.round(g * 10), 0.7 + 0.2 * (k === 0)), x, y, { wet: kind[(y | 0) * W + (x | 0)] ? 1 : 0 }); }
+  for (const [g] of GAPS.slice(1)) for (const k of [-1, 1]) { const a = g + k * 0.075, x = WR.x + Math.cos(a) * WR.rx * (1.04 + 0.03 * k), y = WR.y + Math.sin(a) * WR.ry * 1.05 + 2;
+    add(cairn(60 + k + Math.round(g * 10), 0.85), x, y, { wet: kind[(y | 0) * W + (x | 0)] ? 1 : 0 }); }
   // the houses: roofless shells and fallen-roofed houses along the lanes; nothing where the keep, church, gate and yard stand
   { let n = 0;
     for (const gy of [396, 408, 420, 434, 450, 464, 478]) for (let gx = 466 + (gy % 3) * 5; gx < 672; gx += 13) {
@@ -978,7 +984,7 @@ function bake(sunId) {
     add(hash(gx, gy, 871) < 0.55 ? openGrave(gx * 3 + gy) : grave(gx + gy * 5), x, y); }
   { const sp = smooth(SPUR, 20); let acc = 0;
     for (let k = 1; k < sp.length; k++) { acc += Math.hypot(sp[k][0] - sp[k - 1][0], sp[k][1] - sp[k - 1][1]); if (acc < 16) continue; acc = 0;
-      const [x, y] = sp[k]; if (y < 284 || y > 370) continue; add(lanternG(), x - 9, y); add(lanternG(), x + 9, y + 1); } }
+      const [x, y] = sp[k]; if (y < 284 || y > 370) continue; add(lanternG(), x - 11, y); add(lanternG(), x + 11, y + 1); } }
   // the sluices: where the mere drains to the Lode, and the weir at Abbeymere's outlet
   add(sluiceV(), 724, 404);
   add(sluice(), 730, 12);
@@ -992,8 +998,7 @@ function bake(sunId) {
     shore.sort((a, b) => Math.hypot(a[0] - HAMLET.x, a[1] - HAMLET.y) - Math.hypot(b[0] - HAMLET.x, b[1] - HAMLET.y));
     for (let k = 0; k < 2 && k * 9 < shore.length; k++) add(punt(k), shore[k * 9][0], shore[k * 9][1], { reflect: 1 });
     const st = shore[0]; if (st) for (let k = 0; k < 3; k++) add(post(k), st[0] + 8 + k * 3, st[1] - 3 + k); }
-  for (const [x, y] of [[392, 568], [436, 610]]) add(cairn(x, 0.8), x, y);                    // Drownholm's marker stones
-  if (globalThis.__wwItems) globalThis.__wwItems(items, road);   // a check hook for rule 5 (scripts only)
+  for (const [x, y] of [[381, 578], [436, 610]]) add(cairn(x, 0.8), x, y);                    // Drownholm's marker stones
   items.sort((a, b) => a.y - b.y);
   // shadows: every sprite pixel thrown along the fall by its height above its base
   const len = S.len;
@@ -1035,30 +1040,30 @@ function bake(sunId) {
   const out = new Uint8ClampedArray(N * 4);
   for (let i = 0; i < N; i++) { out[i * 4] = img[i * 3]; out[i * 4 + 1] = img[i * 3 + 1]; out[i * 4 + 2] = img[i * 3 + 2]; out[i * 4 + 3] = 255; }
   // ---- what the frames need ----
-  const mistBase = new Float32Array((W + 64) * H), MW = W + 64;
-  for (let y = 0; y < H; y++) for (let x = 0; x < MW; x++) {
-    const xx = clamp(x - 32, 0, W - 1), hh = Hf[y * W + xx];
-    const wisp = fbm((x - 32) * 0.0035, y * 0.022, 301, 4), brk = fbm((x - 32) * 0.012, y * 0.05, 302, 3);
-    const low = clamp(1 - (hh - 1) / 6);
-    const overMere = 0.42 * smoothstep(1.9, 1.1, mereQ(xx, y)) * smoothstep(0.95, 1.5, isleQ(xx, y)) * smoothstep(0.42, 0.6, fbm((x - 32) * 0.005, y * 0.04, 303, 3));   // the mere breathes its own mist
-    mistBase[y * MW + x] = Math.max(smoothstep(0.52, 0.72, wisp) * smoothstep(0.35, 0.65, brk) * low * (0.35 + 0.65 * smoothstep(0.9, 1.6, isleQ(xx, y))), overMere);
-  }
+  const MP = 96, MW = W + 2 * MP, mistN = new Float32Array(MW * H), merN = new Float32Array(MW * H), mistM = new Float32Array(N), mistO = new Float32Array(N);
+  for (let y = 0; y < H; y++) for (let x = 0; x < MW; x++) { const X = x - MP;   // the noise that drifts
+    mistN[y * MW + x] = smoothstep(0.52, 0.72, fbm(X * 0.0035, y * 0.022, 301, 4)) * smoothstep(0.35, 0.65, fbm(X * 0.012, y * 0.05, 302, 3));
+    merN[y * MW + x] = smoothstep(0.42, 0.6, fbm(X * 0.005, y * 0.04, 303, 3)); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, low = clamp(1 - (Hf[i] - 1) / 6);   // where it may lie (fixed)
+    mistM[i] = low * (0.35 + 0.65 * smoothstep(0.9, 1.6, isleQ(x, y)));
+    mistO[i] = 0.42 * smoothstep(1.9, 1.1, mereQ(x, y)) * smoothstep(0.95, 1.5, isleQ(x, y)); }   // the mere breathes its own mist
   const wisps = []; { const R2 = rng(77); for (let k = 0; k < 8000 && wisps.length < 14; k++) { const x = R2() * W | 0, y = R2() * H | 0, i = y * W + x;
     if (kind[i] !== 1 || dL[i] < 3 || isleQ(x, y) < 1.2 || ff[i] < 0 || wisps.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; wisps.push([x, y, R2() * 6.28]); } }
-  return { out, kind, dL, rs, rd, road, mistBase, MW, wins, smokes, wisps, S, shadow, fires, glow, seatM };
+  return { out, kind, dL, rs, rd, road, mistN, merN, mistM, mistO, MP, MW, wins, smokes, wisps, S, shadow, fires, glow, seatM };
 }
 
 // ---------- a frame ----------
-function frameInto(d, B, frame) {
-  const { kind, dL, rs, rd, S } = B, ph = (frame / FRAMES) * Math.PI * 2;
+function frameInto(d, B, mf) {
+  const frame = mf % 12, F12 = 12;   // flow, surf, smoke, glow, birds keep their 12-frame beat; the mist uses the whole loop
+  const { kind, dL, rs, rd, S } = B, ph = (frame / F12) * Math.PI * 2;
   const set = (x, y, c, a = 1) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; d[i] = lerp(d[i], c[0], a); d[i + 1] = lerp(d[i + 1], c[1], a); d[i + 2] = lerp(d[i + 2], c[2], a); };
   const warm = S.warm ? S.col : [230, 236, 228];
-  const FP = 36, shift = (frame / FRAMES) * FP;
+  const FP = 36, shift = (frame / F12) * FP;
   for (let i = 0; i < W * H; i++) {
     if (kind[i] === 2 && rs[i] >= 0 && rd[i] < 0.7) { const u = ((rs[i] - shift) % FP + FP) % FP, slot = Math.floor(u / 9), lat = Math.floor(rd[i] * 3);
       if (u % 9 < 2.2 && hash(slot, lat + (i % 7), 501) > 0.5) set(i % W, (i / W) | 0, mix(P.chan[5], warm, S.warm ? 0.25 : 0.1), 0.7); }
     else if (kind[i] === 3) { const x = i % W, y = (i / W) | 0, dd = dL[i];
-      const u = ((dd + (frame / FRAMES) * 14) % 14 + 14) % 14;
+      const u = ((dd + (frame / F12) * 14) % 14 + 14) % 14;
       if (dd > 4 && u < 1 && vnoise(x * 0.08, y * 0.08, 502) > 0.5) set(x, y, mix(P.sea[7], warm, 0.15), 0.6);
       const surf = 1.5 + 1.5 * (0.5 + 0.5 * Math.sin(ph + x * 0.03 + y * 0.02));
       if (dd < surf && hash(x, y, 503 + frame) > 0.35) set(x, y, [196, 204, 196], 0.55);
@@ -1066,11 +1071,13 @@ function frameInto(d, B, frame) {
   }
   // white water under the sluice and the weir
   for (const [fx, fy, dx, dy] of [[730, 401, 1, -0.35], [730, 18, 0, 1]]) for (let k = 0; k < 7; k++) {
-    const t = ((k / 7 + frame / FRAMES) % 1), x = Math.round(fx + dx * t * 12 + (hash(k, frame, 511) - 0.5) * 3), y = Math.round(fy + dy * t * 12 + (hash(k, frame, 512) - 0.5) * 2);
+    const t = ((k / 7 + frame / F12) % 1), x = Math.round(fx + dx * t * 12 + (hash(k, frame, 511) - 0.5) * 3), y = Math.round(fy + dy * t * 12 + (hash(k, frame, 512) - 0.5) * 2);
     set(x, y, [214, 222, 210], 0.8 - t * 0.5); set(x + 1, y, [170, 186, 172], 0.5 - t * 0.3); }
-  // the mist, breathing east and back
-  const dx = Math.round(10 * Math.sin(ph)) + 32, mc = S.mist;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = B.mistBase[y * B.MW + x + dx];
+  // the mist, drifting slowly east: two copies of the noise one period apart cross-fade, so the last frame runs into the first
+  const sh = (mf / FRAMES) * B.MP, si = Math.round(sh), t = sh / B.MP, nk = 1 / Math.sqrt((1 - t) ** 2 + t ** 2), mc = S.mist;
+  const mistAt = (x, y) => { const ja = y * B.MW + x - si + B.MP, jb = ja + B.MP, i = y * W + x;
+    return Math.max(Math.min(1, (B.mistN[ja] * (1 - t) + B.mistN[jb] * t) * nk) * B.mistM[i], Math.min(1, (B.merN[ja] * (1 - t) + B.merN[jb] * t) * nk) * B.mistO[i]); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = mistAt(x, y);
     const aa = a * (0.9 + 0.1 * Math.sin(ph + y * 0.03)) * (B.road[y * W + x] ? 0.5 : 1) * (B.seatM[y * W + x] ? 0.2 : 1); if (aa < 0.05) continue;
     set(x, y, mc, aa > 0.55 ? 0.3 : aa > 0.25 ? 0.2 : (bay(x, y) < 0.5 ? 0.12 : 0.06)); }
   { const cx = 420 + 70 * Math.sin(ph), cy = 300 + 20 * Math.cos(ph);
@@ -1089,13 +1096,13 @@ function frameInto(d, B, frame) {
     if (g) { const fl = 0.75 + 0.25 * Math.sin(ph * 2 + x * 0.7 + y);
       for (let yy = -1; yy <= hh; yy++) for (let xx = -1; xx <= ww; xx++) if (xx < 0 || yy < 0 || xx >= ww || yy >= hh) set(x + xx, y + yy, [70, 190, 110], (S.lamps > 0.6 ? 0.45 : 0.3) * fl);
       for (let yy = 0; yy < hh; yy++) for (let xx = 0; xx < ww; xx++) set(x + xx, y + yy, fl > 0.9 ? [200, 255, 210] : [120, 230, 150], 1); continue; }
-    const on = S.lamps > 0.6, fog = B.mistBase[Math.min(H - 1, y) * B.MW + clamp(x + dx, 0, B.MW - 1)] > 0.18;
+    const on = S.lamps > 0.6, fog = mistAt(clamp(x, 0, W - 1), clamp(y, 0, H - 1)) > 0.18;
     if (on || fog) for (let yy = -1; yy <= hh; yy++) for (let xx = -1; xx <= ww; xx++) if (xx < 0 || yy < 0 || xx >= ww || yy >= hh) set(x + xx, y + yy, [222, 140, 62], on ? 0.5 * b : 0.32);
     const c = on ? (f > 0.93 ? [255, 236, 150] : [255, 208, 110]) : [206, 144, 62];
     for (let yy = 0; yy < hh; yy++) for (let xx = 0; xx < ww; xx++) set(x + xx, y + yy, c, on ? 1 : 0.8);
   }
   // chimney smoke from the hamlet
-  for (const [sx, sy] of B.smokes) for (let k = 0; k < 4; k++) { const age = ((frame / FRAMES) + k / 4) % 1, px = sx + age * 7 + Math.sin(age * 6 + sx) * 1.2, py = sy - age * 16, r = 1.3 + age * 1.8;
+  for (const [sx, sy] of B.smokes) for (let k = 0; k < 4; k++) { const age = ((frame / F12) + k / 4) % 1, px = sx + age * 7 + Math.sin(age * 6 + sx) * 1.2, py = sy - age * 16, r = 1.3 + age * 1.8;
     for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) { const q = (x * x + y * y) / (r * r); if (q > 1) continue;
       const c = y < 0 && x <= 0 ? (S.warm ? [214, 186, 170] : [190, 192, 188]) : (S.warm ? [150, 126, 130] : [150, 154, 152]);
       set(Math.round(px + x), Math.round(py + y), c, (0.7 - age * 0.55) * (q > 0.6 ? 0.6 : 1)); } }
@@ -1103,7 +1110,7 @@ function frameInto(d, B, frame) {
   for (const [fx, fy] of B.fires) {
     for (let k = 0; k < 5; k++) { const hgt = 2 + ((hash(k, frame, 721) * 4) | 0), x = fx - 2 + k;
       for (let y = 0; y < hgt; y++) set(x, fy - y, y === hgt - 1 ? [170, 250, 190] : y > 1 ? [90, 210, 130] : [40, 150, 90], 0.95); }
-    for (let k = 0; k < 5; k++) { const age = ((frame / FRAMES) + k / 5) % 1, px = fx + age * 10 + Math.sin(age * 6 + fx) * 1.5, py = fy - 6 - age * 24, r = 1.4 + age * 2.4;
+    for (let k = 0; k < 5; k++) { const age = ((frame / F12) + k / 5) % 1, px = fx + age * 10 + Math.sin(age * 6 + fx) * 1.5, py = fy - 6 - age * 24, r = 1.4 + age * 2.4;
       for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const q = (x * x + y * y) / (r * r); if (q > 1) continue;
         set(Math.round(px + x), Math.round(py + y), y < 0 && x <= 0 ? [150, 206, 160] : [84, 128, 98], (0.75 - age * 0.6) * (q > 0.6 ? 0.6 : 1)); } } }
   // will-o'-wisps over the drowned wood
