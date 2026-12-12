@@ -29,7 +29,7 @@ const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt
 const LAB = { before: "What you saw", now: "Now", golden: "Golden hour", sunrise: "Sunrise", loop: "Moving (zoomed in)" };
 const card = (r, i) => `<div class="card" id="${r.tag}"><h2>${esc(r.name)} <span class="mute" style="font-size:22px">${esc(r.sub)}</span></h2>
 <p>${esc(r.what)}</p>
-<div class="bar" data-r="${i}">${Object.keys(r.v).concat(r.loop ? ["loop"] : []).map((k) => `<button data-k="${k}" aria-pressed="${k === "now"}">${k === "now" && !r.v.before ? "Noon" : LAB[k]}</button>`).join("")}</div>
+<div class="bar" data-r="${i}">${Object.keys(r.v).concat(r.loop ? ["loop"] : []).map((k) => `<button data-k="${k}" aria-pressed="${k === "now"}">${k === "before" && r.own ? "Before the review" : LAB[k]}</button>`).join("")}</div>
 <canvas width="960" height="640" data-c="${i}"></canvas>
 ${r.asked ? `<p style="margin-top:10px"><b>You asked, we did:</b></p><ul>${r.asked.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
 ${r.weak && r.weak.length ? `<div class="weak"><b>Still weak:</b><ul>${r.weak.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}</div>`;
