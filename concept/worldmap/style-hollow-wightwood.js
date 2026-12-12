@@ -1036,6 +1036,7 @@ function bake(sunId) {
     for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { let c = s.c[y * s.w + x]; if (!c) continue;
       const px = x0 + x, py = y0 + y; if (px < 0 || py < 0 || px >= W || py >= H) continue;
       if (it.wet && py > it.y - 1) c = mix(c, [30, 44, 40], 0.5);
+      else if (it.isle && py > it.y - 1 - s.h * 0.4 && !(it.s.ay - y > s.h * 0.4 && hash(px, py, 898) < 0.3)) c = mix(c, hash(px, py, 899) < 0.25 ? [52, 66, 46] : [34, 44, 40], 0.35);   // stone the water laps: darker, wet, a little weed
       if (S.rimSide && s.get(x + S.rimSide, y) && !s.get(x + 2 * S.rimSide, y)) c = mix(c, S.col, 0.45);
       else if (S.rimSide && !s.get(x + S.rimSide, y)) c = mix(c, S.col, 0.2);
       put(py * W + px, c); spr[py * W + px] = x < s.w / 2 === (S.rimSide < 0) ? 1 : 2; if (it.seat || it.house) seatM[py * W + px] = 1; }

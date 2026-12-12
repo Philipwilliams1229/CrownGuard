@@ -297,7 +297,7 @@ function buildGeo() {
   // downstream, an uneven outline; barE is each bar pixel's depth in from its edge (px), read for the wet edge, the lit and
   // shaded flanks and the top. The water's own pale band against land rings them in shallows.)
   const barE = new Float32Array(N);
-  for (const [bx, by, R, Hd, T, seed] of [[59.6, 12.2, 4.2, 5, 15, 47], [84, 6.2, 5, 6, 19, 49]]) {
+  for (const [bx, by, R, Hd, T, seed] of [[59.6, 12.2, 4.4, 5, 11, 47], [84, 6.2, 5.4, 6, 13, 49]]) {
     const ci = Math.round(by * U) * W + Math.round(bx * U), s0 = rS[ci], l0 = rLat[ci], id0 = rId[ci];
     for (let y = Math.floor((by - 6) * U); y < (by + 6) * U; y++) for (let x = Math.floor((bx - 8) * U); x < (bx + 8) * U; x++) {
       if (x < 0 || y < 0 || x >= W || y >= H) continue; const i = y * W + x;
@@ -306,7 +306,7 @@ function buildGeo() {
       let hw = a < 0 ? R * Math.sqrt(Math.max(0, 1 - (a / Hd) ** 2)) ** 0.6 : R * Math.max(0, 1 - a / T) ** 1.4;
       hw += (vn(x / 2.5, y / 2.5, seed) - 0.5) * (a < 0 ? 2.2 : 1.2) + (c > 0 ? 0.6 : -0.4) * Math.min(1, Math.max(0, a) / 6); // ragged; the tail leans
       const f = hw - Math.abs(c - Math.max(0, a) * 0.08);
-      if (f > 0) { bar[i] = seed === 49 ? 2 : 1; kind[i] = 0; barE[i] = f; }
+      if (f > 0.7) { bar[i] = seed === 49 ? 2 : 1; kind[i] = 0; barE[i] = f; }
     }
   }
   const water = new Uint8Array(N), land = new Uint8Array(N);
@@ -818,10 +818,10 @@ function bake(sunName) {
       if (G.bar[i]) { // a gravel bar: wet dark rim, flanks lit toward the sun, a few stones; the bigger one a grassy crown
         const e = G.barE[i], gx = G.barE[i + 1] - G.barE[i - 1], gy = G.barE[i + W] - G.barE[i - W], gl = Math.hypot(gx, gy) || 1;
         const lit = -(gx * Lx + gy * Ly) / gl; // outward normal toward the sun: lit
-        if (e < 1.1) c = mix(WSAND[0], hx("#3c5a52"), lit > 0.3 ? 0.25 : 0.45);
+        if (e < 1.7) c = mix(e < 1.2 ? WSAND[1] : WSAND[2], hx("#4f9eac"), lit > 0.3 ? 0.18 : 0.32); // wet edge, darker than the dry top
         else {
           c = pick(WSAND, 0.5 + lit * 0.32 + Math.min(0.12, (e - 1.1) * 0.05) + (h2(x, y, 48) - 0.5) * 0.18, x, y);
-          if (G.bar[i] === 2 && e > 2.6 + (vn(x / 2, y / 2, 52) - 0.5) * 1.4) c = pick(LUSH, 0.45 + lit * 0.35, x, y); // a tuft of grass on its crown
+          if (G.bar[i] === 2 && e > 3.3 + (vn(x / 2, y / 2, 52) - 0.5) * 1.4) c = pick(LUSH, 0.45 + lit * 0.35, x, y); // a tuft of grass on its crown
           else if (e > 1.6 && h2(x, y, 50) < 0.07) c = WSAND[1]; // a stone, its sunward pixel lit
           else if (e > 1.6 && h2(x - Math.round(Lx * 1.4), y - Math.round(Ly * 1.4), 50) < 0.07) c = WSAND[4];
         }
