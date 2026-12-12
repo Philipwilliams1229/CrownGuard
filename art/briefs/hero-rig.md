@@ -217,3 +217,7 @@ copies so "last seen" stays frozen; weak spots `art/briefs/hero-rig-notes-v6.jso
   the free direction); compare thickness against the picked idle after every pass (limbs drift thin).
 Still open to the owner: Hale's horn always on the belt or only when used; his tabard's diamond; which acting clips next;
 facing left; Aldric's re-pose.
+
+## Sixth pass: the owner's notes on the fifth page (their words)
+"Looking so much better. Wrens arm goes upside down when she shoots, watch that elbow bending the wrong way. And also the feet in
+the front and back walking views look strange. Can we try to fix that? It looks like she's like pidgeontoed"
