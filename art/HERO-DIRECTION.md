@@ -6,8 +6,8 @@ direction to all the other heroes. Can you create a separate design doc, we'll s
 **The plan (owner, 2026-12-12):** "My idea is to nail down the design system on our bigger characters, heroes,
 lieutenants, bosses, and then we can apply changes across the roster."
 1. **Heroes** (now): Aldric is picked; Wren, Osric, Hale and Ysolde are being drawn.
-2. **Lieutenants:** the named or special foes and men that stand out of the rank and file (warchief, necromancer,
-   Aegis Magister, gravecaller, Rime seer, skald, the Grand Champion...). The exact list is the owner's to confirm.
+2. **Lieutenants:** special mid-chapter mini bosses, being designed in another session (owner: "More info
+   soon"). They are NOT today's special foes (warchief, necromancer, magister...). Wait for the owner's list.
 3. **Bosses:** the dragon, Lord Marshal, Hollow King, Rime Jarl. Big bodies test the rules hardest (what "few big
    pixels" means on a figure three times a hero's size).
 4. **The roster:** only once 1-3 have settled the system, the rank and file, crews and the rest, a group at a time.
