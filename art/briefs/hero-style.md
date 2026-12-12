@@ -556,3 +556,25 @@ Render with `node scripts/hero-style-render.mjs mod=<file> tag=<tag>` until it p
 
 Report: what you changed, the numbers from `python3 scripts/hero-ref-compare.py tag=<tag>` (line share and brightness
 only), and any weak spot you could not fix, named plainly.
+
+# Round 14: Wren's jaw and mouth, Hale's kettle helm (owner, 2026-12-12)
+
+The owner on round 13: "Smallest fix for wren is good, but can we also fix her jaw? Then we can probably get her a
+mouth too haha. For hale, I like the kettle helm, but it does need a bit of work." So `hero-new-wren-fig-1.js` and
+`hero-new-hale-fig-1.js` are the picks (Hale's crested sallet and Wren's freer redraw are set aside). Osric's cross
+stays gone. Read `art/HERO-DIRECTION.md` first. Idle clip only; render to "checks ok"; look at 1x, 2x and enlarged
+beside the pick and Aldric (`.shots/hs_aldric_new_idle.png`); report changes, line share / brightness, weak spots.
+ONLY the head changes (helm / face / hair / neck join); the body below the shoulders stays pixel for pixel.
+
+- **Wren** (`concept/hero-new-wren-jaw-<1|2>.js`, tags `wren_jaw1|2`, copies of fig-1): look hard at her jaw first
+  and say what is wrong with it (too square, too wide, juts, no chin, merges with the neck?). Give her a clean
+  jawline that tapers to a chin, set off from the neck by a shadow, and a MOUTH (1-2 px, darker skin or a muted
+  red, never a black hole) with room around it. Keep the cap, feather, ponytail and eye. Version 1: the smallest
+  change inside the same head size. Version 2: the face one row taller / redrawn a little more freely if that is
+  what the jaw and mouth need, the head still in keeping with Aldric's helm.
+- **Hale** (`concept/hero-new-hale-helm-<1|2>.js`, tags `hale_helm1|2`, copies of fig-1): the kettle helm stays but
+  must look like a well-drawn piece of armour that sits ON his head: bowl and brim in proportion to the face, the
+  brim reading as a ring seen slightly from above (near edge lower and lit, far edge behind the bowl), a shadow
+  under it across the brow, steel tones as on Aldric's helm, no hat-like droop. Version 1: refine the helm as drawn.
+  Version 2: redraw it from scratch with the three-quarter turn shown in the helm itself (the brim an ellipse, the
+  bowl's highlight off-centre, a chin strap), whatever reads best at 1x.
