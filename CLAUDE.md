@@ -465,6 +465,16 @@ three-quarter side (Fable)), `-walkside.js` (new pointed sabatons, passing frame
 Private Artifact "Crownguard Hero Style Concepts, Round 7: Sir Aldric" (slug eae5ab90-0f65-4a23-86bd-b198be2bf591). Weak spots labelled on the
 page, not sent to Fable first (the new front walk's legs are narrow straight tubes; helm C lost the red). Awaiting the picks.
 
+**Round 8, a new direction** (2026-12-12; the owner on round 7: "Don't like any. Maybe we need him in a helmet", with a reference,
+`art/briefs/ref/hero-style-ref3-knight.jpg`: a small stock pixel knight, "it honestly looks like it could fit into our game pretty neatly ...
+keep building aldric until he looks like this. Use his colors"). The reference's recipe (the brief's "# Round 8"): LOW resolution (~30 x 47),
+about five heads tall, a CLOSED visored helm (no face), one navy 1-px line, 4 flat steel tones with hard-edged glints, big clear plates,
+block feet; copy the way it is drawn, never trace it. `concept/hero-r8-aldric-<a|b|c>.js` (A the reference's size and build, 34 x 50, Opus;
+B the same size with more of his gear: bigger plume, cape, larger shield, Opus; C today's hero size, 44 x 62, the same economy, Fable);
+standing idle only. Page `node scripts/hero-style-page8.mjs out=... notes=...`. Private Artifact "Crownguard Hero Style Concepts, Round 8:
+Sir Aldric" (slug b01fdc3f-85bb-4780-a280-cda8cc75dc5f). Rounds 2-7's big-headed faced figures are set aside for Aldric. Weak spots labelled
+on the page, not sent to Fable first. Awaiting the pick.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
