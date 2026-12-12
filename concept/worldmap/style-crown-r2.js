@@ -147,7 +147,6 @@ const LANES = [
   polyInfo([[57, 55], [46, 47], [38, 43]]),                                    // the moor track to the beacon
   polyInfo([[19, 132], [8, 120], [-4, 112]]),                                  // a farm lane off west
   polyInfo([[174.9, 97.6], [178.5, 97], [182.2, 96.6]]),                       // round 2: up to Thornhill's gate
-  polyInfo([[105.5, 46.6], [109, 46.4], [112.5, 46.8]]),                       // Aldbridge's back lane to the green
   polyInfo([[32, 64], [24, 59], [15, 55.5]]),                                  // a hollow-way up to Ealdwatch's breach
 ];
 const BRIDGES = [  // [u, v, half-span (units), deck rise]
@@ -358,7 +357,7 @@ const house = (w, d, wh, roof, wall, o = {}) => {
 // a round tower: radius r, wall height wh, cone or flat crenellated top
 const tower = (r, wh, roof, o = {}) => {
   const cone = o.cone ?? Math.round(r * 1.7), w = r * 2 + 1;
-  const sp = new Sp(w + 2, wh + r + cone + 6, r + 1, wh + r + cone + 4), base = wh + r + cone + 3;
+  const sp = new Sp(w + 2, wh + r + cone + 6, r + 1, wh + r + cone + 4), base = wh + r + cone + 3; sp.tower = 1; sp.fd = r + 1;
   for (let y = 0; y < wh; y++) for (let x = -r; x <= r; x++) {
     const nx = x / (r + 0.5), b = lightOf(nx, Math.sqrt(1 - nx * nx), 0.05);
     const t = 0.3 + 0.55 * b + ((y % 4 === 0 && (x + y) % 3) ? -0.06 : 0) + (hash(x + 9, y) - 0.5) * 0.1;
@@ -878,10 +877,12 @@ function build(sunId) {
   add(house(20, 7, 7, ROOF_SLATE, WALL_STONE, { rise: 4, door: false }), 113.6, 39.6, { big: 1 });                      // the church: nave
   add(tower(3, 17, ROOF_SLATE, { cone: 10, win: true }), 113.2, 40.0, { spire: 1 });                                 // and its west tower
   for (const [u, v, rf, wl, ch] of [
-    [106.6, 38.7, ROOF_TILE, WALL_LIME, 1], [109.8, 38.4, ROOF_THATCH, WALL_TIMBER, 0], [106, 35.4, ROOF_TILE, WALL_TIMBER, 0], [109.4, 35, ROOF_SLATE, WALL_LIME, 1], [113.2, 35.2, ROOF_TILE, WALL_LIME, 0],
-    [106.6, 44.6, ROOF_TILE, WALL_TIMBER, 1], [109.8, 44.7, ROOF_SLATE, WALL_LIME, 0],
-    [117.6, 48.6, ROOF_TILE, WALL_LIME, 1], [115.4, 51.6, ROOF_THATCH, WALL_TIMBER, 0],
-    [106.4, 50, ROOF_THATCH, WALL_LIME, 0], [110, 50.4, ROOF_TILE, WALL_TIMBER, 1],
+    // round 3: the high street's houses stand back from the road on both sides: a north row whose feet are
+    // 2.4 units north of the road's line, a south row far enough south that its roofs (~19 px tall) clear it
+    [106.6, 36.8, ROOF_TILE, WALL_LIME, 1], [109.8, 37.7, ROOF_THATCH, WALL_TIMBER, 0], [106, 35.4, ROOF_TILE, WALL_TIMBER, 0], [109.4, 35, ROOF_SLATE, WALL_LIME, 1], [113.2, 35.2, ROOF_TILE, WALL_LIME, 0],
+    [106.6, 47.9, ROOF_TILE, WALL_TIMBER, 1], [110.2, 48.1, ROOF_SLATE, WALL_LIME, 0],
+    [116.4, 51.4, ROOF_TILE, WALL_LIME, 1], [113.2, 52.4, ROOF_THATCH, WALL_TIMBER, 0],
+    [105.8, 52.2, ROOF_THATCH, WALL_LIME, 0], [109.4, 52.6, ROOF_TILE, WALL_TIMBER, 1],
     [88.6, 45.6, ROOF_THATCH, WALL_LIME, 1], [92, 46.4, ROOF_TILE, WALL_TIMBER, 0], [89.8, 49.6, ROOF_THATCH, WALL_TIMBER, 0],
   ]) cottage(u, v, rf, wl, ch);
   add(mcross(), 114.6, 46.4); add(well(), 112.8, 47.6); add(trough(), 116.2, 47.9);
@@ -963,25 +964,28 @@ function build(sunId) {
     const pic = (o) => { const sp = o.sp, x0 = Math.round(o.X - sp.ax), y1 = Math.round(o.Y) + 1; return [x0, x0 + sp.w - 1, y1 - sp.ay - 1, y1]; };
     const hitsR = (o, dx, dy) => { const [a, b, c, d] = pic(o); let n = 0; for (let y = c + dy; y <= d + dy; y++) for (let x = a + dx; x <= b + dx; x++) if (isRd(x, y)) n++; return n; };
     const hits = (o, dx, dy, f) => { if (f === isRd) return hitsR(o, dx, dy); const [a, b, c, d] = foot(o); let n = 0; for (let y = c + dy; y <= d + dy; y++) for (let x = a + dx; x <= b + dx; x++) if (f(x, y)) n++; return n; };
-    const guarded = (o) => o.sp.fd !== undefined || o.sp.well;
+    const guarded = (o) => !o.sp.tower && (o.sp.fd !== undefined || o.sp.well);
+    const solid = (o) => guarded(o) || o.sp.tower || o.wall;
+    const townOf = (u, v) => TOWNS.find((T) => Math.hypot((u - T.u) / T.rx, (v - T.v) / T.ry) < 1.05);
+    const inTown = (T, X, Y) => !T || Math.hypot((X / S - T.u) / T.rx, (Y / S - T.v) / T.ry) < 0.88;
     const moved = [], stuck = [];
     for (let k = GUARD_FROM; k < objs.length; k++) {
       const o = objs[k]; if (!guarded(o) || !hits(o, 0, 0, isRd)) continue;
-      const grpO = o.g ? objs.filter((q) => q.g === o.g) : [o];
+      const grpO = o.g ? objs.filter((q) => q.g === o.g) : [o], T0 = townOf(o.X / S, o.Y / S);
       // away from the road: the mean of (footprint centre - road pixel) over the road pixels near it
       const [a, b, c, d] = foot(o), cx = (a + b) / 2, cy = (c + d) / 2; let vx = 0, vy = 0;
       for (let y = c - 8; y <= d + 8; y++) for (let x = a - 8; x <= b + 8; x++) if (isRd(x, y)) { vx += cx - x; vy += cy - y; }
       const L = Math.hypot(vx, vy) || 1; vx /= L; vy /= L;
       // nor onto a neighbour: the other buildings' footprints (not its own yard or wing)
       const occ = new Set();
-      for (let j = GUARD_FROM; j < objs.length; j++) { const q = objs[j]; if (!guarded(q) || grpO.includes(q)) continue; const [qa, qb, qc, qd] = foot(q); for (let y = qc; y <= qd; y++) for (let x = qa; x <= qb; x++) occ.add(y * 4096 + x); }
+      for (let j = GUARD_FROM; j < objs.length; j++) { const q = objs[j]; if (!solid(q) || grpO.includes(q)) continue; const [qa, qb, qc, qd] = foot(q); for (let y = qc; y <= qd; y++) for (let x = qa; x <= qb; x++) occ.add(y * 4096 + x); }
       const isOcc = (x, y) => occ.has(y * 4096 + x);
       let done = false;
       for (let t = 1; t <= 14 && !done; t++) for (const tw of [0, 0.6, -0.6, 1.2, -1.2]) {
         if (done) break;
         const ca = Math.cos(tw), sa = Math.sin(tw), ux = vx * ca - vy * sa, uy = vx * sa + vy * ca;
         const dx = Math.round(ux * t), dy = Math.round(uy * t);
-        if (grpO.every((q) => !guarded(q) || (!hits(q, dx, dy, isRd) && !hits(q, dx, dy, isWet) && !hits(q, dx, dy, isOcc)))) {
+        if (grpO.every((q) => !guarded(q) || (!hits(q, dx, dy, isRd) && !hits(q, dx, dy, isWet) && !hits(q, dx, dy, isOcc) && inTown(T0, q.X + dx, q.Y + dy)))) {
           for (const q of grpO) { q.X += dx; q.Y += dy; }
           moved.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} by ${dx},${dy}px`); done = true;
         }
@@ -990,7 +994,7 @@ function build(sunId) {
       // beside the road, facing it), else the cottage was never built there and its group goes
       for (let r = 2; r <= 40 && !done; r += 2) for (let a = 0; a < 6.283 && !done; a += 1.2 / r) {
         const dx = Math.round(Math.cos(a) * r), dy = Math.round(Math.sin(a) * r * 0.8);
-        if (grpO.every((q) => !guarded(q) || (!hits(q, dx, dy, isRd) && !hits(q, dx, dy, isWet) && !hits(q, dx, dy, isOcc) && HAt(q.X + dx, q.Y + dy) < 20))) { for (const q of grpO) { q.X += dx; q.Y += dy; } moved.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} by ${dx},${dy}px (re-seated)`); done = true; }
+        if (grpO.every((q) => !guarded(q) || (!hits(q, dx, dy, isRd) && !hits(q, dx, dy, isWet) && !hits(q, dx, dy, isOcc) && HAt(q.X + dx, q.Y + dy) < 20 && inTown(T0, q.X + dx, q.Y + dy)))) { for (const q of grpO) { q.X += dx; q.Y += dy; } moved.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} by ${dx},${dy}px (re-seated)`); done = true; }
       }
       if (!done) { for (const q of grpO) q.gone = 1; stuck.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} removed`); }
     }

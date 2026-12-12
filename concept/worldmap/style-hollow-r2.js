@@ -157,7 +157,7 @@ const TOWN = { x: 426, y: 396 };                              // the causeway to
 const MARKET = { x: 423, y: 378, rx: 15, ry: 10 };           // the market place: the causeway widened north of the bridge
 const HOLMS = [[742, 380, 14, 7], [600, 461, 12, 6], [558, 579, 13, 6]];    // lone fen cottages on their holms
 const KEEP = { x: 650, y: 149 };                              // the gutted tower-house, its foot in the north mere
-const LANES = [[[590, 262], [548, 240], [480, 232], [416, 236]], [[409, 384], [396, 386], [380, 381]], [[688, 270], [664, 268], [640, 266]]];   // the hamlet's lane to the causeway, the town's back lane, the hamlet's path to its beck
+const LANES = [[[583, 262], [570, 258], [556, 248], [548, 240], [480, 232], [416, 236]], [[409, 393], [396, 394], [386, 392]], [[688, 272], [670, 272], [656, 270]]];   // round 3: each lane stops at a door or runs past the houses, never under one   // the hamlet's lane to the causeway, the town's back lane, the hamlet's path to its beck
 const CLEAR = [[TOWN.x, TOWN.y - 8, 56], [KEEP.x + 6, KEEP.y - 10, 28], [SPRING[0], SPRING[1], 10], [SEEP[0], SEEP[1], 8], ...HOLMS.map(([x, y, rx]) => [x, y, rx + 6]), ...SLUICES.map((k) => { const [a, b] = BECKS[k][0]; return [lerp(a[0], b[0], 0.34), lerp(a[1], b[1], 0.34), 12]; })];
 const clearAt = (x, y, r = 0) => CLEAR.some(([cx, cy, cr]) => Math.hypot(x - cx, y - cy) < cr + r);
 
@@ -780,8 +780,9 @@ function bake(sunId) {
   // reed tufts on the pools' edges, sedge clumps across the open fen
   for (let k = 0; k < 5000; k++) { const x = R() * W, y = R() * H, i = (y | 0) * W + (x | 0);
     if (kind[i] || road[i] || lane[i] || D[i] > 0.17 || lawnQ(x, y) < 1.15 || clearAt(x, y, 4) || STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + 8)) continue;
-    if (dW[i] < 5 && x > 300 && R() < 0.15) add(tuft((R() * 8) | 0, true), x, y);
-    else if (x > 360 && reedy[i] <= 0 && R() < 0.03) add(tuft((R() * 8) | 0, false), x, y);
+    const nearR = road[Math.min(N - 1, i + 3)] || road[Math.max(0, i - 3)] || road[Math.max(0, i - 4 * W)] || road[Math.max(0, i - 4 * W + 3)] || road[Math.max(0, i - 4 * W - 3)] || road[Math.min(N - 1, i + 2 * W)] || road[Math.min(N - 1, i + 2 * W + 3)] || road[Math.min(N - 1, i + 2 * W - 3)];   // a tuft's blades would lie on the causeway
+    if (dW[i] < 5 && x > 300 && R() < 0.15) { const t = tuft((R() * 8) | 0, true); if (!nearR) add(t, x, y); }
+    else if (x > 360 && reedy[i] <= 0 && R() < 0.03) { const t = tuft((R() * 8) | 0, false); if (!nearR) add(t, x, y); }
   }
   // loose trees: willows on the channel banks in the delta, dead trees standing in the fen
   for (let k = 0; k < 900; k++) {
@@ -816,7 +817,7 @@ function bake(sunId) {
     add(guildhall(), rx(364) + 35, 364, { house: 1 });
     add(marketHall(), rx(386) + 28, 386, { house: 1 });
     add(stall(1), rx(375) - 8, 375); add(stall(2), rx(385) + 8, 385); add(stall(3), rx(372) + 8, 372); add(stall(4), rx(386) - 9, 386); add(cross(), rx(381), 381); add(wellHead(), rx(380) - 9, 381);
-    for (const [yy, dx] of [[367, -17], [367, 17], [394, -12], [394, 13], [414, -10], [414, 11]]) add(lantern(), rx(yy) + dx, yy);
+    for (const [yy, dx] of [[367, -17], [367, 17], [391, -17], [394, 13], [414, -10], [414, 11]]) add(lantern(), rx(yy) + dx, yy);
     add(punt(1), 404, wetY(404, 403) + 1, { reflect: 1 }); add(punt(2), 389, wetY(389, 401) + 1, { reflect: 1 }); add(punt(5), 366, wetY(366, 404) + 1, { reflect: 1 });
   }
   // lone fen cottages on their holms, each with a punt drawn up and a peat stack
