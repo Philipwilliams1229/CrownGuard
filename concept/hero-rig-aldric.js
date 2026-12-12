@@ -16,6 +16,9 @@ const cut = (rows, ranges) => { const x0 = Math.min(...Object.values(ranges).map
 // the game's knight stands 21 px at the hip; this build 17.8, so the game's strides and lunges are used at K = 0.98
 export const BONES = { thigh: 8.5, shin: 8, ankle: 2, spine: 15.5, neck: 3, upper: 7.2, fore: 6.8, shN: -5.2, shF: 6.5, hipN: -3.5, hipF: 4 };
 const K = 0.98;
+// the walk straddles one line (hips 1.6 px each way, the feet's paths under them); standing and the attack keep the wide stance
+export const BONES_W = { ...BONES, hipN: -1.6, hipF: 1.6 };
+const spreadW = (p) => ({ ...p, fN: [p.fN[0] * K + BONES_W.hipN * 0.85, p.fN[1] * K], fF: [p.fF[0] * K + BONES_W.hipF * 0.85, p.fF[1] * K] });
 // three-quarter stance: each foot's path runs under its own hip (the idle's feet stand 11 px apart)
 const spread = (p) => ({ ...p, fN: [p.fN[0] * K + BONES.hipN * 0.85, p.fN[1] * K], fF: [p.fF[0] * K + BONES.hipF * 0.8, p.fF[1] * K], rx: (p.rx || 0) * K, drop: (p.drop || 0) * K });
 
@@ -94,7 +97,7 @@ const SHIELD_BK = [
   "....aa....",
 ];
 const PAULD = ["..aaaa..", ".admmla.", "admlwmma", "admlmmda", "addmmdda", "aaddddaa", ".aaaaaa."];
-const FOOT = ["anNNna.", "annNNNa", "aaaaaaa"];                         // the side's leather sabaton, toe forward
+const FOOT = ["anNNnaa.", "annNNNNa", "aaaaaaaa"];                         // the side's leather sabaton, toe forward
 const FOOT_F = ["anNNa", "anNNa", "aaaaa"];                             // toward us / away: the foot end on
 const STEEL = "dml", RED = "rRP";
 
@@ -115,31 +118,56 @@ const sword = (sh, hd, a, z, o = {}) => {
 };
 
 const W = 48, H = 60, OX = 21.5;
+const TAU = Math.PI * 2;
+// the second pass (art/briefs/hero-rig-artist.md "Second pass"): limbs at the idle's widths, one garment = one `body`
+// (no navy line where plate meets plate of the same piece), the trunk in pieces on their own points (skirt on P,
+// breastplate on C, pauldrons on the shoulders, helm on N), the cape and plume trailing a beat and overshooting.
+const FOOT_TOE = ["anNa....", ".anNNa..", "..anNNNa", "...aaaaa"];   // heel up, the toe dug in: a push-off
+const leg = (sh, h, k, an, z, foot) => {
+  // ONE plated leg (cuisse, knee, greave): thigh wide, the knee narrower, the greave flaring a little to the ankle
+  const mid = [k[0] * 0.45 + an[0] * 0.55, k[1] * 0.45 + an[1] * 0.55];
+  sh.tube([h, k, mid, an], [3.2, 2.6, 2.3, 2.6], STEEL, z, { body: "harness", weld: 4, lit: (u) => u < 0.28 || (u > 0.4 && u < 0.62) });
+  sh.tube([[k[0] + 0.9, k[1] - 0.2], [k[0] + 0.91, k[1] - 0.2]], 1.8, STEEL, z + 0.05, { body: "harness", weld: 2.5, lit: () => true });
+  if (foot === "toe") sh.stamp(FOOT_TOE, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 3 });
+  else sh.stamp(FOOT, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 2 });
+};
+const kneeOut = (s) => Math.max(s.kN[0] - s.hN[0], s.kF[0] - s.hF[0]), kneeIn = (s) => Math.min(s.kN[0] - s.hN[0], s.kF[0] - s.hF[0]);
+
 const drawSide = (sh, F, o = {}) => {
-  const { sk, lag1, lag2 } = F, { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk;
+  const { sk, lag1, lag2, ph } = F, { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk;
   const vx = cl(C[0] - lag1.C[0], -2.5, 2.5), vx2 = cl(lag1.C[0] - lag2.C[0], -2.5, 2.5);
-  const sway = (p.sway || 0) + (o.walk ? -1.1 * Math.sin(F.ph * Math.PI * 4 - 0.6) : 0);
-  const by = Math.round(P[1]) - P[1];
-  // the cape: from the near shoulder down behind the hips to the knee, its tail a beat behind (the game's t1 / t2)
-  const t1 = -vx * 1.6 + sway * 0.6, t2 = -vx * 2.2 - vx2 * 1.8 + sway;
-  sh.poly([[C[0] - 2, C[1] - 6.5], [C[0] - 5.5, C[1] - 7], [C[0] - 8, C[1] + 2], [P[0] - 9 + t1, P[1] + 1], [P[0] - 10.5 + t2, P[1] + 8], [P[0] - 6.5 + t2 * 0.7, P[1] + 8.5], [P[0] - 4, P[1] - 1], [C[0] - 2, C[1] + 3]], "rRR", 0.5, { lit: () => false });
-  // the far arm under it all, the shield on its forearm (the game's centre: 0.7 of the way to the fist)
-  sh.tube([sF, eF], [2.5, 2.3], STEEL, 1.5);
-  sh.tube([eF, hdF], 2.2, STEEL, 1.6);
+  const wk = o.walk ? Math.sin(ph * TAU * 2 - 0.9) : 0;               // the walk's beat, a step behind the bob
+  const sway = (p.sway || 0) - 1.6 * wk;
+  const lean = p.lean || 0, twist = p.twist || 0;
+  // accents: the breastplate leads the hips with the lean and twist, the helm a beat further (whole pixels)
+  const ch = [C[0] + lean * 4.5 + twist * 0.6, C[1]];
+  const hd = [N[0] + lean * 8, N[1] + (o.walk ? 0.55 * Math.sin(ph * TAU * 2 - 1.6) : 0)];
+
+  // the cape: from the near shoulder down behind the hips to the knee; its hem trails, then snaps past on a stop
+  const acc = vx - vx2, t1 = -vx * 1.6 + sway * 0.6, t2 = cl(-vx * 2.2 - vx2 * 1.8 - acc * 2.4 + sway, -10, 4);
+  sh.poly([[ch[0] - 2, ch[1] - 6.5], [ch[0] - 5.5, ch[1] - 7], [ch[0] - 8, ch[1] + 2], [P[0] - 9 + t1, P[1] + 1], [P[0] - 10.5 + t2, P[1] + 8 - Math.abs(t2) * 0.4],
+    [P[0] - 8 + t2 * 0.85, P[1] + 9.2 - Math.abs(t2) * 0.25], [P[0] - 5.5 + t2 * 0.6, P[1] + 8.5], [P[0] - 4, P[1] - 1], [ch[0] - 2, ch[1] + 3]], "rRP", 0.5, { body: "cape", lit: (i, j) => j < sh.gy(P[1]) - 6 });
+  sh.line([ch[0] - 5.5, ch[1] + 2], [P[0] - 7.5 + t2 * 0.8, P[1] + 7.5], "r", 0.55);
+  // the far arm under it all, its pauldron one plate with it; the shield on its forearm, kept clear of the chest
+  sh.tube([sF, eF, hdF], [2.7, 2.3, 2.1], STEEL, 1.5, { body: "armF", weld: true });
+  sh.tube([[sF[0] + 0.3, sF[1] - 0.8], [sF[0] + 0.31, sF[1] - 0.8]], 3.2, STEEL, 1.6, { body: "armF", weld: true, lit: () => true });
   const sx = Math.max(C[0] + 9.5, hdF[0] * 0.7 + eF[0] * 0.3 + 1.8), sy = hdF[1] * 0.7 + eF[1] * 0.3 + 2.5;
   sh.stamp(SHIELD, sx, sy, 3.5, { ax: 5, ay: 8 });
-  // legs: one plated tube hip-knee-ankle, a knee cop, the sabaton
-  const leg = (h, k, an, z) => {
-    sh.tube([h, k, an], [2.8, 2.5, 2.3], STEEL, z);
-    sh.tube([[k[0] + 0.6, k[1]], [k[0] + 0.61, k[1]]], 1.7, STEEL, z + 0.05);
-    sh.stamp(FOOT, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 2 });
-  };
-  leg(hF, kF, anF, 2); leg(hN, kN, anN, 3);
-  // the trunk: a steel waist under the two stamps (so a lean opens no gap), faulds on the hips, breastplate on the chest
-  sh.tube([[P[0], P[1] - 4], [C[0], C[1] + 5]], 4.6, STEEL, 3.95);
-  sh.stamp(SKIRT, P[0], P[1], 4, { ax: 5, ay: 7 });
-  sh.stamp(CHEST, C[0], C[1] + by, 4.1, { ax: 5, ay: 4 });
-  // the sword (under the helm: it never crosses the face) and the near arm over it all
+  // legs: the far one, then the near one; the back foot digs its toe in on a lunge or a push-off
+  const lunge = p.fF[0] - p.fN[0] > 7;
+  const toe = (an, h, lift) => (lift > 0.7 && an[0] < h[0] - 1.5) ? "toe" : "flat";
+  leg(sh, hF, kF, anF, 2, toe(anF, hF, p.fF[1]));
+  leg(sh, hN, kN, anN, 3, lunge ? "toe" : toe(anN, hN, p.fN[1]));
+  // the trunk: a steel waist under it all, then the faulds on the hips (one harness with the thighs: no line where the
+  // cuisse comes out), the red surcoat panel swinging with the knees a beat behind, the belt; the breastplate on C
+  sh.tube([[P[0], P[1] - 4], [ch[0], ch[1] + 5]], 4.6, STEEL, 3.95, { body: "torso", weld: true });
+  const hF0 = kneeOut(lag1) * 0.3 - vx * 0.8, hB0 = kneeIn(lag1) * 0.3 - vx * 1.2, hM = (hF0 + hB0) / 2;
+  sh.poly([[P[0] - 5.8, P[1] - 7], [P[0] + 6.6, P[1] - 7], [P[0] + 7 + hF0, P[1] + 0.6], [P[0] + 1.5 + hM, P[1] + 1.2], [P[0] - 5.6 + hB0, P[1] + 0.6]], STEEL, 4, { body: "harness", lit: (i, j) => j < sh.gy(P[1]) - 4 });
+  sh.poly([[P[0] - 1.2, P[1] - 6.4], [P[0] + 4.4, P[1] - 6.4], [P[0] + 4.8 + hF0 * 0.8, P[1] + 0.8], [P[0] + 1.7 + hM, P[1] + 1.6], [P[0] - 1.6 + hB0 * 0.8, P[1] + 0.8]], "rRP", 4.2, { lit: (i) => i < sh.gx(P[0] + 1.5) });
+  sh.tube([[P[0] - 5.8, P[1] - 7], [P[0] + 6.6, P[1] - 7]], 1.25, "nnN", 4.3, { lit: () => true });
+  sh.dot(P[0] + 2.4, P[1] - 7, "G", 4.35); sh.dot(P[0] + 3.4, P[1] - 7, "g", 4.35);
+  sh.stamp(CHEST, ch[0], ch[1], 4.1, { ax: 5, ay: 4, body: "torso", fill: "dmlw" });
+  // the sword (under the helm: it never crosses the face)
   const a = swordAngle(sk);
   sword(sh, hdN, a, 4.9);
   if (o.smear) {   // the cut's smear (the game's fx): on the fastest frames a fan of light where the blade swept
@@ -150,70 +178,75 @@ const drawSide = (sh, F, o = {}) => {
       arc(0, 11, "lll", 4.8); arc(0.45, 16, "www", 4.85);
     }
   }
-  sh.stamp(HEAD, N[0], N[1] + by, 5, { ax: 5, ay: 13 });
-  // the plume: rooted on the crown, arching back, its tail a beat behind the body
-  const pl = cl(vx * 2 + vx2 * 1.5, -3, 3) - sway * 0.5, rx0 = N[0], ry0 = N[1] + by - 13.5;
-  sh.tube([[rx0, ry0 + 0.5], [rx0 - 2.4 - pl * 0.3, ry0 - 3], [rx0 - 5.8 - pl * 0.8, ry0 - 2.4 + Math.abs(pl) * 0.2], [rx0 - 7.4 - pl * 1.2, ry0 + 1]], [1.4, 2, 1.8, 1.1], RED, 6.5, { lit: (u) => u < 0.5 });
-  // the near arm: vambrace, elbow cop, gauntlet on the grip, the pauldron over the shoulder
-  // a contact shadow under the near arm so steel on steel separates (the vambrace itself keeps its tones)
+  sh.stamp(HEAD, hd[0], hd[1], 5, { ax: 5, ay: 13 });
+  // the plume: rooted on the crown, arching back; its tip lags the helm by two beats and overshoots (2-4 px)
+  const nvx = N[0] - lag1.N[0], nvx2 = lag1.N[0] - lag2.N[0], nvy = N[1] - lag2.N[1];
+  const pl = cl(nvx * 2.2 + nvx2 * 1.6 - (nvx - nvx2) * 1.4, -3.5, 3.5) - sway * 0.5 + (o.walk ? 1.3 * Math.sin(ph * TAU * 2 - 2.2) : 0);
+  const ply = cl(-nvy * 1.4, -2.5, 2.5) + (o.walk ? 0.8 * Math.sin(ph * TAU * 2 - 2.6) : 0);
+  const r0 = [hd[0], hd[1] - 13.5];
+  sh.tube([r0, [r0[0] - 2.4 - pl * 0.3, r0[1] - 3 + ply * 0.2], [r0[0] - 5.8 - pl * 0.8, r0[1] - 2.4 + ply * 0.6], [r0[0] - 7.4 - pl * 1.2, r0[1] + 1 + ply]], [1.4, 2, 1.8, 1.1], RED, 6.5, { body: "plume", weld: true, lit: (u) => u < 0.5 });
+  // the near arm: ONE plate from the pauldron cap down the vambrace (no line between them), a contact shadow on the
+  // breastplate under it, the gauntlet on the grip (its own piece: it keeps its line)
   sh.tube([[sN[0] + 1, sN[1] + 1], [eN[0] + 1, eN[1] + 1]], [2.6, 2.3], "ddd", 5.85, { noLine: true });
   sh.tube([[eN[0] + 1, eN[1] + 1], [hdN[0] + 1, hdN[1] + 1]], 2.2, "ddd", 5.86, { noLine: true });
-  sh.tube([sN, eN], [2.6, 2.3], STEEL, 5.9);
-  sh.tube([eN, hdN], 2.2, STEEL, 5.92);
-  sh.tube([eN, [eN[0] + 0.01, eN[1]]], 1.7, STEEL, 5.95);
-  sh.tube([hdN, [hdN[0] + 0.01, hdN[1]]], 2.2, STEEL, 6.1, { lit: () => true });
-  sh.stamp(PAULD, sN[0], sN[1], 6.2, { ax: 4, ay: 4 });
+  sh.tube([sN, eN, hdN], [2.9, 2.4, 2.2], STEEL, 5.9, { body: "armN", weld: true });
+  sh.tube([[eN[0] - 0.3, eN[1] + 0.3], [eN[0] - 0.29, eN[1] + 0.3]], 1.7, STEEL, 5.95, { body: "armN", weld: true });
+  sh.tube([hdN, [hdN[0] + 0.01, hdN[1]]], 2.3, STEEL, 6.1, { lit: () => true });
+  sh.tube([[sN[0] - 0.4, sN[1] - 0.9], [sN[0] - 0.39, sN[1] - 0.9]], 3.5, STEEL, 6.2, { body: "armN", weld: true, lit: () => true });
+  sh.line([sN[0] - 3, sN[1] + 1.8], [sN[0] + 2.2, sN[1] + 1.8], "G", 6.25);
   return sk;
 };
 
 // ---- the views (fig-knight-views.js): s = +1 toward us, -1 away. His right (the sword) is screen-left toward us ----
+const FOOT_F2 = ["aanNNaa", "anNNNNa", "aaaaaaa"];
 const drawView = (sh, F, s) => {
-  const V = viewPose(F, BONES, s, { sway: 0.5, hipW: 3.4, shW: 7 }), { sk, ph } = F, { p, P, C } = sk, TAU = Math.PI * 2;
+  const V = viewPose(F, BONES, s, { sway: 0.5, hipW: 3.4, shW: 7 }), { sk, ph } = F, { p, P, C } = sk;
   const by = Math.round(P[1]) - P[1], sx = V.sx, rs = -s, ls = s, hipY = P[1], chY = C[1] + by;
   const sw = (q) => rs * 0.5 * Math.sin(q * TAU), vx = cl((sw(ph) - sw(ph - 0.08)) * 2, -2.5, 2.5), vx2 = cl((sw(ph - 0.08) - sw(ph - 0.16)) * 2, -2.5, 2.5);
-  const t1 = vx * 1.4, t2 = vx * 2 + vx2 * 1.6, swing = (p.aN[0] - 1.1) * 3.4, swingF = cl((p.aF[0] - 0.5) * 2.2, -1.2, 1.2);
+  const wk = Math.sin(ph * TAU * 2 - 0.9);
+  const t1 = vx * 1.4, t2 = vx * 2.4 + vx2 * 1.8 + 1.2 * wk, swing = (p.aN[0] - 1.1) * 3.4, swingF = cl((p.aF[0] - 0.5) * 2.2, -1.2, 1.2);
   const front = s > 0;
   // z: in FRONT higher is nearer us; from BEHIND higher is further behind him (views-artist.md, "The BACK stack")
   const Z = front ? { cape: 0.5, shield: 5.6, sword: 8.4, legs: 3, fist: 8.7, torso: 4, arm: 7.4, pauld: 8.1, head: 6.2, plume: 6.6, shArm: 1 }
                   : { cape: 5.2, shield: 1, sword: 1, legs: 3, fist: 3.6, torso: 4, arm: 4.3, pauld: 5.5, head: 6, plume: 6.1, shArm: 4.3 };
-  // the cape: two edges behind him toward us; his whole back from behind, the hem a beat behind the sway
-  const cape = [[sx - 7, chY - 2], [sx + 7, chY - 2], [sx + 7.8, chY + 4], [sx + 8.4 + t1, hipY + 4], [sx + 8.6 + t2, -9], [sx + 4.2 + t2 * 0.8, -7.4], [sx + 0.2 + t2 * 0.6, -9.6], [sx - 3.8 + t2 * 0.8, -7.2], [sx - 8.6 + t2, -9], [sx - 8.4 + t1, hipY + 4], [sx - 7.8, chY + 4]];
-  sh.poly(cape, front ? "rRR" : RED, Z.cape, { lit: (i) => !front && i % 5 === 1 });
+  // the cape: two edges behind him toward us; his whole back from behind, the hem swinging a beat behind the sway
+  const hemY = -9 + 0.6 * Math.sin(ph * TAU * 2 - 1.8);
+  const cape = [[sx - 7, chY - 2], [sx + 7, chY - 2], [sx + 7.8, chY + 4], [sx + 8.4 + t1, hipY + 4], [sx + 8.6 + t2, hemY], [sx + 4.2 + t2 * 0.8, hemY + 1.6], [sx + 0.2 + t2 * 0.6, hemY - 0.6], [sx - 3.8 + t2 * 0.8, hemY + 1.8], [sx - 8.6 + t2, hemY], [sx - 8.4 + t1, hipY + 4], [sx - 7.8, chY + 4]];
+  sh.poly(cape, front ? "rRR" : RED, Z.cape, { body: "cape", lit: (i, j) => !front && j < sh.gy(chY + 6) });
   if (!front) { sh.line([sx - 3, chY - 1.5], [sx + 3, chY - 1.5], "G", Z.cape + 0.1); sh.dot(sx - 3.8, chY - 1.2, "G", Z.cape + 0.1); sh.dot(sx + 3.8, chY - 1.2, "G", Z.cape + 0.1); }
   // the shield on his left arm
   const shC = [ls * 10.4 + sx, chY + (front ? 9.4 : 7.5) + swingF * 0.4];
   const aF = [[ls * 7 + sx, chY + 0.6], [ls * 9 + sx, chY + 4.2], [shC[0] - ls * 0.5, shC[1] + 0.5]];
-  if (front) { sh.tube([aF[0], aF[1]], [2.5, 2.3], STEEL, Z.shArm); sh.tube([aF[1], aF[2]], 2.2, STEEL, Z.shArm + 0.01); }
+  if (front) sh.tube(aF, [2.7, 2.3, 2.1], STEEL, Z.shArm, { body: "armF", weld: true });
   sh.stamp(front ? SHIELD : SHIELD_BK, shC[0], shC[1], Z.shield, { ax: 5, ay: 8 });
   // the sword upright in his right fist at the side's hand height (ONE pose: the carry)
   const hd = [rs * 9.8 + sx, chY + (sk.hdN[1] - sk.C[1])], el = [rs * 9.2 + sx, chY + 4 + swing * 0.3], shd = [rs * 7 + sx, chY + 0.6];
   sword(sh, hd, 0, Z.sword);
-  // legs: forward is down the screen toward us, up it away
+  // legs: forward is down the screen toward us, up it away; each one plated piece with its knee cop
   for (const l of [...V.legs].sort((a, b) => (front ? a.fwd - b.fwd : b.fwd - a.fwd))) {
-    const z = Z.legs + (front ? (l.fwd > 0 ? 0.5 : 0) : (l.fwd > 0 ? 0 : 0.5)) - 1;
-    sh.tube([l.hip, l.knee, l.foot], [2.8, 2.5, 2.3], STEEL, z);
-    sh.tube([[l.knee[0], l.knee[1] + (front ? 0.3 : -0.3)], [l.knee[0] + 0.01, l.knee[1]]], 1.7, STEEL, z + 0.05);
-    sh.stamp(FOOT_F, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 2 });
+    const z = Z.legs + (front ? (l.fwd > 0 ? 0.5 : 0) : (l.fwd > 0 ? 0 : 0.5)) - 1, mid = [l.knee[0] * 0.45 + l.foot[0] * 0.55, l.knee[1] * 0.45 + l.foot[1] * 0.55];
+    sh.tube([l.hip, l.knee, mid, l.foot], [3.1, 2.6, 2.3, 2.5], STEEL, z, { body: "harness", weld: 4 });
+    sh.tube([[l.knee[0], l.knee[1] + (front ? 0.3 : -0.3)], [l.knee[0] + 0.01, l.knee[1]]], 1.8, STEEL, z + 0.05, { body: "harness", weld: 2.5, lit: () => true });
+    sh.stamp(FOOT_F2, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
   }
-  // the trunk
-  sh.tube([[sx, hipY - 4], [sx, C[1] + 5]], 4.6, STEEL, Z.torso - 0.05);
+  // the trunk: waist, faulds on the hips, the breastplate on the chest
+  sh.tube([[sx, hipY - 4], [sx, C[1] + 5]], 4.6, STEEL, Z.torso - 0.05, { body: "torso", weld: true });
   sh.stamp(SKIRT, sx, hipY, Z.torso, { ax: 5, ay: 7 });
-  if (front) sh.stamp(CHEST, sx, chY, Z.torso + 0.1, { ax: 5, ay: 4 });
-  else sh.poly([[sx - 6, chY - 2], [sx + 6, chY - 2], [sx + 6.5, chY + 4], [sx + 5, hipY - 3], [sx - 5, hipY - 3], [sx - 6.5, chY + 4]], STEEL, Z.torso + 0.1);
-  // the sword arm (front: over the body; behind: just above the torso, the fist under its cuff)
-  sh.tube([shd, el], [2.6, 2.3], STEEL, Z.arm);
-  sh.tube([el, hd], 2.2, STEEL, Z.arm + 0.01);
-  sh.tube([hd, [hd[0] + 0.01, hd[1]]], front ? 2.2 : 1.6, STEEL, Z.fist, { lit: () => front });
-  if (!front) { sh.tube([aF[0], aF[1]], [2.5, 2.3], STEEL, Z.shArm); sh.tube([aF[1], aF[2]], 2.2, STEEL, Z.shArm + 0.01); sh.tube([aF[2], [aF[2][0] + 0.01, aF[2][1]]], 1.6, STEEL, Z.fist); }
-  sh.stamp(PAULD, shd[0], shd[1], Z.pauld, { ax: 4, ay: 4, flip: rs < 0 });
-  sh.stamp(PAULD, aF[0][0], aF[0][1], Z.pauld, { ax: 4, ay: 4, flip: ls < 0 });
+  if (front) sh.stamp(CHEST, sx, chY, Z.torso + 0.1, { ax: 5, ay: 4, body: "torso", fill: "dmlw" });
+  else sh.poly([[sx - 6, chY - 2], [sx + 6, chY - 2], [sx + 6.5, chY + 4], [sx + 5, hipY - 3], [sx - 5, hipY - 3], [sx - 6.5, chY + 4]], STEEL, Z.torso + 0.1, { body: "torso" });
+  // the arms: each ONE plate with its pauldron (front: over the body; behind: just above the torso, the fist under its cuff)
+  sh.tube([shd, el, hd], [2.9, 2.4, 2.2], STEEL, Z.arm, { body: "armN", weld: true });
+  sh.tube([hd, [hd[0] + 0.01, hd[1]]], front ? 2.3 : 1.6, STEEL, Z.fist, { lit: () => front });
+  if (!front) { sh.tube(aF, [2.7, 2.3, 2.1], STEEL, Z.shArm, { body: "armF", weld: true }); sh.tube([aF[2], [aF[2][0] + 0.01, aF[2][1]]], 1.6, STEEL, Z.fist); }
+  sh.tube([[shd[0], shd[1] - 0.9], [shd[0] + 0.01, shd[1] - 0.9]], 3.5, STEEL, Z.pauld, { body: "armN", weld: true, lit: () => true });
+  sh.tube([[aF[0][0], aF[0][1] - 0.9], [aF[0][0] + 0.01, aF[0][1] - 0.9]], 3.5, STEEL, Z.pauld, { body: "armF", weld: true, lit: () => true });
   // the head and the plume (toward us it arches up and back over the crown; from behind it runs down the helm's back)
-  const pl = cl(vx * 2 + vx2 * 1.5, -3, 3), N = [V.N[0], V.N[1] + by];
+  const pl = cl(vx * 2 + vx2 * 1.5 + 1.2 * Math.sin(ph * TAU * 2 - 2.2), -3.5, 3.5), N = [V.N[0], V.N[1] + by];
   sh.stamp(front ? HEAD : HEAD_BK, N[0], N[1], Z.head, { ax: 5, ay: 13 });
-  if (!front) for (const [x0, x1] of [[-3, -3.5 + t2 * 0.6], [2.5, 3 + t2 * 0.7], [-6, -6.5 + t2 * 0.9], [5.6, 6 + t2 * 0.9]]) sh.line([sx + x0, chY + 3], [sx + x1, -8.5], "r", Z.cape + 0.05);
-  const r0 = [N[0], N[1] - 13.5];
-  if (front) sh.tube([r0, [r0[0] - 2.2 - pl * 0.3, r0[1] - 3], [r0[0] - 5.4 - pl * 0.8, r0[1] - 2.4], [r0[0] - 6.8 - pl, r0[1] + 1]], [1.4, 2, 1.8, 1.1], RED, Z.plume, { lit: (u) => u < 0.5 });
-  else sh.tube([[r0[0] + 0.5, r0[1]], [r0[0] + 0.5 + pl * 0.2, r0[1] + 3.6], [r0[0] + 0.5 + pl * 0.5, r0[1] + 7.6], [r0[0] + 0.5 + pl * 1.1, r0[1] + 11.4]], [1.5, 2, 1.9, 1.2], RED, Z.plume, { lit: (u) => u < 0.3 });
+  if (!front) for (const [x0, x1] of [[-3, -3.5 + t2 * 0.6], [2.5, 3 + t2 * 0.7], [-6, -6.5 + t2 * 0.9], [5.6, 6 + t2 * 0.9]]) sh.line([sx + x0, chY + 3], [sx + x1, hemY + 0.5], "r", Z.cape + 0.05);
+  const r0 = [N[0], N[1] - 13.5], ply = 0.7 * Math.sin(ph * TAU * 2 - 2.6);
+  if (front) sh.tube([r0, [r0[0] - 2.2 - pl * 0.3, r0[1] - 3], [r0[0] - 5.4 - pl * 0.8, r0[1] - 2.4 + ply * 0.5], [r0[0] - 6.8 - pl, r0[1] + 1 + ply]], [1.4, 2, 1.8, 1.1], RED, Z.plume, { body: "plume", weld: true, lit: (u) => u < 0.5 });
+  else sh.tube([[r0[0] + 0.5, r0[1]], [r0[0] + 0.5 + pl * 0.2, r0[1] + 3.6], [r0[0] + 0.5 + pl * 0.5, r0[1] + 7.6], [r0[0] + 0.5 + pl * 1.1, r0[1] + 11.4 + ply]], [1.5, 2, 1.9, 1.2], RED, Z.plume, { body: "plume", weld: true, lit: (u) => u < 0.3 });
   return V;
 };
 
@@ -234,7 +267,7 @@ const ATTACK_KEYS = [
 ];
 const SIDE = {
   // the game's walk, verbatim, its stride scaled to this build
-  walk: { ...GAME.walk, pose: (ph) => { const w = R.walkPose(ph, { stride: 6 * K, lift: 2.8 * K, swing: 0.4, bob: 1.2 * K }), a = Math.cos(ph * Math.PI * 2); return spread({ ...w, aN: [1.1 + 0.05 * a, 0.9, 0], wrist: 0.3 + 0.05 * a, aF: [0.5 + 0.18 * a, 0.72, 0], shield: 0.06 + 0.05 * a }); } },
+  walk: { ...GAME.walk, pose: (ph) => { const w = R.walkPose(ph, { stride: 6 * K, lift: 2.8 * K, swing: 0.4, bob: 1.2 * K }), a = Math.cos(ph * Math.PI * 2); return spreadW({ ...w, aN: [1.1 + 0.05 * a, 0.9, 0], wrist: 0.3 + 0.05 * a, aF: [0.5 + 0.18 * a, 0.72, 0], shield: 0.06 + 0.05 * a }); } },
   // the APPROVED cut: the game's nine keys (ATTACK_KEYS above), its 12 frames and 760 ms
   attack: { ...GAME.attack, pose: (ph) => spread(R.sampleKeys(ATTACK_KEYS, ph)) },
 };
@@ -242,7 +275,7 @@ void GUARD;
 
 const out = {}; export const PROBLEMS = [];
 for (const [name, clip, w, ox] of [["walk", SIDE.walk, W, OX], ["attack", SIDE.attack, 80, 40.5]]) {
-  const b = bake({ w, h: name === "attack" ? 64 : H, ox, clip, bones: BONES, name, draw: (sh, F) => drawSide(sh, F, { walk: name === "walk", smear: name === "attack" }) });
+  const b = bake({ w, h: name === "attack" ? 64 : H, ox, clip, bones: name === "walk" ? BONES_W : BONES, name, draw: (sh, F) => drawSide(sh, F, { walk: name === "walk", smear: name === "attack" }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 for (const [name, s] of [["front", 1], ["back", -1]]) {
