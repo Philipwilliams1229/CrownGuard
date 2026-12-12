@@ -31,7 +31,7 @@ export const LEGEND = {
   // boots: dark, body
   b: "#2a2944", B: "#4d4b72",
   // face: brows, pupils, eye whites, mouth, open mouth, blush
-  g: "#5a5880", y: "#1c2046", Y: "#e6eaf2", r: "#6e2e3a", R: "#3a1426", u: "#c47a74",
+  g: "#2e2b52", y: "#1c2046", Y: "#e6eaf2", r: "#6e2e3a", R: "#3a1426", u: "#d0867e",
 };
 
 const IDLE_0 = [
