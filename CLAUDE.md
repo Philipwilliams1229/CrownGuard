@@ -485,6 +485,12 @@ STOCK PICTURE'S (the brief's 0.85 bar drove the artists to draw against its grid
 as our own drawing in this style before anything ships (told to the owner on the page). Page `node scripts/hero-style-page9.mjs out=...
 notes=...`. Private Artifact "Crownguard Hero Style Concepts, Round 9: Sir Aldric" (slug 1733a690-934d-4073-89b7-84edf107ebbe). Awaiting the pick.
 
+**Round 10** (same day; the owner on round 9: "Wow that's great 3 is sick. Can you make it so the helmet is just one slit down the middle?
+T shape"): round 9's **version 3 is the pick** (the reference's look: this is the hero style now). `concept/hero-r10-aldric-<1|2>.js` = version 3
+with only the visor changed (1 a thin T: a 1-px eye slit and stem; 2 a bold T, 2 px, a barbute), its artist resumed. Page
+`node scripts/hero-style-page10.mjs out=... notes=...`. Private Artifact "Crownguard Hero Style Concepts, Round 10: Sir Aldric" (slug
+da267915-017f-40b4-9710-163d31d1222d). Still owed before anything ships: the idle re-posed as our own drawing (round 9's note). Awaiting the pick.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
