@@ -108,7 +108,7 @@ const BECKS = [
 ];
 // Frostmere: fed by a torrent from a corrie under the Hrafn massif, drained north by a short river to the fjord's head
 const LAKE = { x: 132, y: 137, rx: 16, ry: 9, lvl: 6 };
-const INFLOW = [[181, 103], [175, 109.5], [169.5, 116], [165, 121], [161, 123.9], [157, 124.7], [153, 124.9], [149, 126.2], [145.4, 129.4], [142.5, 132.5]];
+const INFLOW = [[181, 103], [175, 109.5], [170, 115.4], [166.6, 121.4], [162.4, 124.2], [157, 124.8], [153, 124.9], [149, 126.2], [145.4, 129.4], [142.5, 132.5]];
 const CIRQUE = [183.4, 100.6, 4.2, 2.4];
 const OUTFLOW = [[125, 129.5], [122, 124], [120, 119], [118, 114], [116.4, 109.6]];
 const DELTA = { ax: 119.2, ay: 118.5, dir: Math.atan2(-10, -3.4), len: 10.5, half: 0.58 };   // the fjord's head: a gravel delta
@@ -136,8 +136,8 @@ const ROADP = [[93, 170], [104, 159], [115, 152], [127, 151.5], [140, 151], [152
 const PORTP = [[152, 148], [156, 141], [157, 134], [157, 128.5], [157, 124.5], [157, 120.5], [156.4, 116], [152.6, 110], [146, 104], [138.6, 97.6], [133.2, 90], [130, 82],
   [129, 74], [131, 64], [132, 54], [132, 46], [133, 38], [134, 31], [134.8, 23.6]];
 const portPts = () => catmull(PORTP, false, 6);
-const LANES = [[[213, 114.2], [213, 111], [213, 108.6]], [[107, 150.8], [106, 147], [105.2, 143.8]]];   // to the steadings' doors
-const TOWN = { x: 129, y: 32, rx: 16, ry: 15 }, MERE = { x: 104, y: 143, rx: 9.5, ry: 5 }, RUNE = { x: 213, y: 106.5, rx: 11, ry: 4.6 };
+const LANES = [[[212.6, 115.8], [212.8, 118.2], [213, 120.4]], [[107, 150.8], [106, 147], [105.2, 143.8]]];   // to the steadings' doors
+const TOWN = { x: 129, y: 32, rx: 16, ry: 15 }, MERE = { x: 104, y: 143, rx: 9.5, ry: 5 }, RUNE = { x: 213.4, y: 123.6, rx: 11, ry: 4.6 };
 const WOODS = [{ x: 55, y: 150, rx: 34, ry: 12, d: 0.8 }, { x: 178, y: 157, rx: 36, ry: 7, d: 0.85 }, { x: 232, y: 136, rx: 14, ry: 14, d: 0.75 },
   { x: 86, y: 119, rx: 10, ry: 8, d: 0.6 }, { x: 60, y: 108, rx: 12, ry: 9, d: 0.5 }, { x: 160, y: 104, rx: 9, ry: 6, d: 0.45 }];
 // every building, sprite and anchor (x, y = the sprite's foot, in units); the same list is drawn and checked
@@ -154,8 +154,8 @@ const BUILD = [
   { k: "house", x: 104.6, y: 141.6, w: 30, d: 3, lit: 1 }, { k: "hut", x: 96.6, y: 141.2, w: 12, d: 2.4 }, { k: "rack", x: 99.4, y: 146.4, w: 9, d: 1.5 },
   { k: "well", x: 109.6, y: 146.2, w: 7, d: 1.6 },
   // the steading at Runestead
-  { k: "house", x: 213, y: 106, w: 30, d: 3, lit: 1 }, { k: "hut", x: 204.6, y: 105.4, w: 12, d: 2.4 }, { k: "hut", x: 221.4, y: 104.6, w: 12, d: 2.4 },
-  { k: "rack", x: 219, y: 100.4, w: 9, d: 1.5 }, { k: "wood", x: 208, y: 108.8, w: 4, d: 1 }, { k: "cairn", x: 199, y: 113, w: 7, d: 1.5 },
+  { k: "house", x: 213.4, y: 124.2, w: 30, d: 3, lit: 1 }, { k: "hut", x: 204.6, y: 126.4, w: 12, d: 2.4 }, { k: "hut", x: 221.8, y: 123, w: 12, d: 2.4 },
+  { k: "rack", x: 219.4, y: 128.2, w: 9, d: 1.5 }, { k: "wood", x: 208.6, y: 126.8, w: 4, d: 1 }, { k: "cairn", x: 199, y: 113, w: 7, d: 1.5 },
 ];
 const BRIDGE_T = [0.26, 0.315];                                 // the port road's arc fraction over the torrent (filled in at bake)
 // nearest point on a polyline (px): distance, arc length, side, t
@@ -252,7 +252,6 @@ function buildWorld() {
     if (!l) for (let k = 0; k < ISLES.length; k++) if (isleIn(ISLES[k], k, x, y)) { l = true; isl[i] = 1; isk[i] = k; break; }
     land[i] = l ? 1 : 0;
   }
-  console.log('T mask', performance.now()|0);
   const dL = distTo(land, PW, GH, 0), dW = distTo(land, PW, GH, 1);
   const dI = distTo(isl, PW, GH, 1);
 
@@ -310,7 +309,6 @@ function buildWorld() {
       if (bk) continue; }
     mat[i] = M.SNOW;
   }
-  console.log('T heights', performance.now()|0);
   const jrock = new Uint8Array(N);
   const slope = new Float32Array(N);
   for (let y = 1; y < GH - 1; y++) for (let x = 1; x < PW - 1; x++) {
@@ -378,7 +376,6 @@ function buildWorld() {
     const lead = zone === 2 ? 10 : zone === 1 ? 13 : 3, shrink = zone ? 0 : hash(id, 3, 49) * C * 0.45;
     if (keep && d2 - d1 > lead + shrink && dW[i] > 3) { mat[i] = M.FLOE; floe[i] = id; aux[i] = zone; }
   }
-  console.log('T ice', performance.now()|0);
   // trees
   const trees = [];
   for (const w of WOODS) for (let gy0 = w.y - w.ry; gy0 < w.y + w.ry; gy0 += 1.05) for (let gx0 = w.x - w.rx; gx0 < w.x + w.rx; gx0 += 1.35) {
@@ -402,7 +399,6 @@ function buildWorld() {
     return true;
   };
   const TREES = trees.filter(([x, y]) => okTree(x, y)).map(([x, y, s]) => ({ x: Math.round(U(x)), y: Math.round(U(y)), s, sz: 8 + Math.floor(hash(s, 0, 59) * 5) }));
-  console.log('T trees', performance.now()|0);
   WORLD = { jrock, fj, land, dL, dW, dI, isk, h, mat, aux, aux2, gwid, glLen: 1, floe, crack, slope, TREES, port };
   return WORLD;
 }
@@ -845,7 +841,7 @@ function bake(sunId) {
     const w0 = sc.findIndex((q) => q.wet); if (w0 < 1) continue;
     let b0 = w0; while (b0 > 0 && Math.hypot(P[b0][0] - P[w0][0], P[b0][1] - P[w0][1]) < 4.6) b0--;   // the lip, a few steps back from the water
     const A = sc[b0], Z = sc[w0], n = Math.max(Math.abs(Z.sy - A.sy), Math.abs(Z.gx - A.gx), 1);
-    if (Z.sy - A.sy < 10) continue;                                                     // no wall to fall off here: the beck runs in
+    if (Z.sy - A.sy < 10 || Math.abs(Z.gx - A.gx) > (Z.sy - A.sy) * 0.6) continue;   // only where a wall faces us; elsewhere                                                     // no wall to fall off here: the beck runs in
     const pts = []; for (let q = 0; q <= n; q++) pts.push([Math.round(A.gx + (Z.gx - A.gx) * q / n), Math.round(A.sy + (Z.sy - A.sy) * q / n) - 1, q]);
     for (const [X, Y, q] of pts) for (let dx = -6; dx <= 6; dx++) {                       // a dark wet rock face behind the fall, 12 px wide
       if (Y < 0 || Y >= PH || X + dx < 0 || X + dx >= PW) continue; const e = Math.abs(dx) + (q < 2 ? 3 : 0) + hash(X + dx, Y, 89) * 1.5; if (e > 6.5) continue;
@@ -990,7 +986,7 @@ function animate(base, frame, sunId) {
     if (v > 0.34 && bay(x, y) < env * 0.85) setp(x, y, hx("#4c5488"), 0.22);
   }
   // smoke from the hall, the houses and the steadings, drifting east on the wind
-  for (const [hx0, hy0, ox, oy, k0] of [[136.5, 19.4, 6, -15, 0], [127, 36.4, 3, -11, 0.35], [140.6, 34.6, 3, -11, 0.7], [104.6, 141.6, 4, -11, 0.2], [213, 106, 4, -11, 0.55]]) {
+  for (const [hx0, hy0, ox, oy, k0] of [[136.5, 19.4, 6, -15, 0], [127, 36.4, 3, -11, 0.35], [140.6, 34.6, 3, -11, 0.7], [104.6, 141.6, 4, -11, 0.2], [213.4, 124.2, 4, -11, 0.55]]) {
     const chim = [Math.round(U(hx0)) + ox, sY(hx0, hy0) + oy];
     for (let k = 0; k < 6; k++) {
       const p = (ph + k / 6 + k0) % 1, r = 1.6 + p * 3.6, px = chim[0] + p * 30 + Math.sin(p * 7 + k) * 2, py = chim[1] - 2 - p * 34;

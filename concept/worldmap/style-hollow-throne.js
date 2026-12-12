@@ -145,25 +145,31 @@ const BRIDGES = [[556, 512, 13], [424, 476, 7]];             // [x, y, half leng
 const TOWN = { x: -300, y: -300 };
 const MARKET = { x: -300, y: -300, rx: 1, ry: 1 };
 const HOLMS = [[934, 588, 14, 7]];                            // a lone cottage on its holm in the Heart
-const KEEP = { x: 546, y: 266 };                              // Dusthold's broken keep (the north-east corner)
-const CASTLE = { x: 486, y: 298 };                            // Dusthold: the middle of its ward
-// the ward's ground plan (a skewed quadrilateral, NOT an oval): NW, NE, SE, SW at the walls' feet
-const WARD = [[408, 258], [548, 252], [566, 336], [404, 342]];
-const GATE = { x: 432, y: 341 };                              // the gatehouse in the south wall
+const KEEP = { x: 540, y: 262 };                              // Dusthold's great keep (the inner ward's north-east)
+const CASTLE = { x: 482, y: 290 };                            // Dusthold: the middle of its two wards
+// two tiers stepping up the rock, NOT an oval: the INNER (upper) ward and the OUTER (lower) ward wrapped round its south
+const INNER = [[400, 226], [476, 218], [556, 224], [574, 264], [564, 302], [404, 308], [392, 268]];
+const OUTER = [[372, 296], [404, 308], [564, 302], [592, 314], [580, 348], [500, 354], [432, 364], [374, 350]];
+const WARD = INNER;
+const GATE = { x: 470, y: 306 };                              // the inner gate (between two towers) in the inner south wall
+const GATE2 = { x: 440, y: 364 };                             // the outer gatehouse, where the processional way leaves
+const inPoly = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j];
+  if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+const polyD = (P, x, y) => { let d = 1e9; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, ay] = P[j], [bx, by] = P[i], dx = bx - ax, dy = by - ay;
+  const t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)); d = Math.min(d, Math.hypot(x - ax - t * dx, y - ay - t * dy)); } return inPoly(P, x, y) ? -d : d; };
 const WEIR = { x: 614, y: 538, ux: -0.72, uy: -0.69, hl: 13 };   // the Dead Weir across the Wend's outlet (u = downstream)
 const ABBEY = { x: 44, y: 100 };                              // Wealdstow Abbey at the west edge
 const LANES = [
-  [[430, 350], [424, 366], [404, 380], [372, 388], [342, 404], [320, 428], [306, 452], [302, 460]],     // the old processional way from the gate to the Throne
+  [[438, 372], [426, 380], [404, 386], [372, 392], [342, 406], [320, 428], [306, 452], [302, 460]],     // the old processional way from the gate to the Throne
   [[562, 588], [584, 588], [604, 590], [622, 594]],                                                      // the hamlet's lane to its staithe on the Weir Pool
   [[56, 316], [50, 280], [46, 240], [44, 200], [44, 154], [46, 118], [48, 104]],                                    // the abbey lane off the King's Road
 ];
-const CLEAR = [[CASTLE.x, CASTLE.y, 96], [HAMLET.x, HAMLET.y - 10, 50], [ABBEY.x, ABBEY.y - 6, 40], [SPRING[0], SPRING[1], 10], [626, 512, 22], [618, 374, 44],
+const CLEAR = [ [HAMLET.x, HAMLET.y - 10, 50], [ABBEY.x, ABBEY.y - 6, 40], [SPRING[0], SPRING[1], 10], [626, 512, 22], [664, 366, 62],
   ...HOLMS.map(([x, y, rx]) => [x, y, rx + 6]), ...SLUICES.map((k) => { const [a, b] = BECKS[k][0]; return [lerp(a[0], b[0], 0.34), lerp(a[1], b[1], 0.34), 12]; })];
-const clearAt = (x, y, r = 0) => CLEAR.some(([cx, cy, cr]) => Math.hypot(x - cx, y - cy) < cr + r);
-const inWard = (x, y) => { let c = false; for (let i = 0, j = WARD.length - 1; i < WARD.length; j = i++) { const [xi, yi] = WARD[i], [xj, yj] = WARD[j];
-  if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+const clearAt = (x, y, r = 0) => polyD(OUTER, x, y) < 14 + r || polyD(INNER, x, y) < 14 + r || CLEAR.some(([cx, cy, cr]) => Math.hypot(x - cx, y - cy) < cr + r);
+const inWard = (x, y) => inPoly(INNER, x, y) || inPoly(OUTER, x, y);
 // the blight: grey dust round Dusthold, ragged, fading out into the fen
-const blightAt = (x, y) => clamp(clamp(1 - Math.hypot((x - CASTLE.x - 20) / 300, (y - CASTLE.y - 20) / 190)) * 1.25 - 0.4 + (fbm(x * 0.016, y * 0.021, 909) - 0.5) * 1.7 + (vnoise(x * 0.07, y * 0.07, 910) - 0.5) * 0.2);   // fingers and patches, never a disc
+const blightAt = (x, y) => clamp(clamp(1 - Math.hypot((x - CASTLE.x - 20) / 400, (y - CASTLE.y - 10) / 250)) * 1.35 - 0.38 + (fbm(x * 0.016, y * 0.021, 909) - 0.5) * 1.7 + (vnoise(x * 0.07, y * 0.07, 910) - 0.5) * 0.2);   // fingers and patches, never a disc
 // the Crownlands' open country west of the border (no reed, no black water)
 const crownAt = (x, y) => smoothstep(250, 170, x + (fbm(x * 0.01, y * 0.012, 919) - 0.5) * 90 + (y > 500 ? (y - 500) * 0.6 : 0));
 
@@ -172,15 +178,16 @@ function fields() {
   const N = W * H;
   const Hf = new Float32Array(N), kind = new Uint8Array(N), rs = new Float32Array(N).fill(-1);
   const rd = new Float32Array(N).fill(9);  // channel: distance / half-width
-  const road = new Uint8Array(N), D = new Float32Array(N);
+  const road = new Uint8Array(N), D = new Float32Array(N), QI = new Float32Array(N), QO = new Float32Array(N);
   const coastY = (x) => { for (let i = 0; i < COAST.length - 1; i++) { const a = COAST[i], b = COAST[i + 1]; if (x >= a[0] && x <= b[0]) return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } return 1e9; };
   // height: the Barrow Downs (bottom right), the hamlet's hump, the Lichgate's knoll, fen hummocks
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x;
-    const dx = (x - CASTLE.x) / 176, dy = (y - CASTLE.y - 6) / 108;   // Dusthold's rock (the base's downs field, reused)
-    let downs = clamp(1 - Math.sqrt(dx * dx + dy * dy) + (fbm(x * 0.02, y * 0.02, 3) - 0.5) * 0.75 + (vnoise(x * 0.06, y * 0.06, 4) - 0.5) * 0.12);   // ragged: spurs and bays, not a disc
-    D[i] = downs;
-    downs = smoothstep(0.15, 0.235, downs) * 5 + smoothstep(0.235, 0.6, downs) * 3 + downs * 2;   // a low rock: its cast shadow stays a short band
+    // Dusthold's rock: two plateaus round the two wards, ragged only OUTWARD (never under a wall), held back by the spring
+    const pi = polyD(INNER, x, y), po = Math.min(polyD(OUTER, x, y), pi), keepS = clamp(Math.hypot(x - SPRING[0], y - SPRING[1]) / 40);
+    const qI = pi - (fbm(x * 0.05, y * 0.05, 3) - 0.2) * 7 * keepS, qO = po - ((fbm(x * 0.03, y * 0.04, 4) - 0.2) * 15 + (vnoise(x * 0.12, y * 0.12, 5) - 0.5) * 2) * keepS;
+    QI[i] = qI; QO[i] = qO; D[i] = clamp(0.2 - qO * 0.004);
+    let downs = 6 * smoothstep(4, 2, qO) + 6 * smoothstep(5, 3, qI) + smoothstep(30, 4, qO) * 1.5;   // steep tiers: lower 6, upper 12 over the fen
     const hum = 4 * clamp(1 - Math.hypot((x - HAMLET.x) / 66, (y - HAMLET.y) / 44)) ** 1.5;
     const knoll = 5 * clamp(1 - Math.hypot((x - ABBEY.x) / 90, (y - ABBEY.y) / 60)) ** 1.5 + crownAt(x, y) * 2.5;
     let h = 1 + downs + hum + knoll + (fbm(x * 0.05, y * 0.05, 7, 3) - 0.5) * 2.2;
@@ -291,7 +298,7 @@ function fields() {
     const q = ((x - MARKET.x) / MARKET.rx) ** 2 + ((y - MARKET.y) / MARKET.ry) ** 2 + (vnoise(x * 0.3, y * 0.3, 49) - 0.5) * 0.25; if (q < 1) road[y * W + x] = Math.max(road[y * W + x], q < 0.85 ? 2 : 1); }
   for (let j = 0; j < N; j++) if (road[j]) { const x = j % W, y = (j / W) | 0; if (kind[j] === 2 && BRIDGES.some(([bx, by]) => Math.abs(x - bx) < 26 && Math.abs(y - by) < 26)) road[j] = road[j] === 2 ? 4 : 3; else kind[j] = 0; }
   for (let j = 0; j < N; j++) if (lane[j] && road[j]) lane[j] = 0;
-  return { Hf, kind, rs, rd, road, pools, coastY, D, bar, lane };
+  return { Hf, kind, rs, rd, road, pools, coastY, D, bar, lane, QI, QO };
 }
 const WOODS = [[900, 452, 96, 44], [148, 612, 96, 40], [-50, -30, 150, 96], [716, 330, 56, 30]];   // the Heart's carr, the bend's carr, the King's Chase, a carr east
 const woodD = (x, y) => { let d = 0; for (const [cx, cy, rx, ry] of WOODS) d = Math.max(d, 1 - Math.hypot((x - cx) / rx, (y - cy) / ry)); return d + (fbm(x * 0.03, y * 0.035, 211) - 0.5) * 0.55 + 0.22; };
@@ -713,7 +720,7 @@ function mill() {
 const CACHE = {};
 function bake(sunId) {
   const S = SUNS[sunId] || SUNS.noon;
-  const F = fields(), { Hf, kind, rs, rd, road, D, bar, lane } = F, N = W * H;
+  const F = fields(), { Hf, kind, rs, rd, road, D, bar, lane, QI, QO } = F, N = W * H;
   const water = new Uint8Array(N); for (let i = 0; i < N; i++) water[i] = kind[i] ? 1 : 0;
   const land = new Uint8Array(N); for (let i = 0; i < N; i++) land[i] = kind[i] ? 0 : 1;
   const dW = dist(water), dL = dist(land);
@@ -733,10 +740,28 @@ function bake(sunId) {
     const relief = clamp((r - 1) * (S.cast ? 1.1 : 2.2), -2.4, 1.6);
     const delta = clamp((470 - x) / 380) * clamp((600 - y * 0.4) / 400 + 0.4);    // how much delta (reed) vs true fen
     const wet = clamp(1 - dW[i] / 26);
-    const south = smoothstep(CASTLE.y - 30, CASTLE.y + 10, y), downs = D[i] > 0.235 - south * 0.05 ? 1 : 0, scarp = south > 0.5 && D[i] > 0.15 && D[i] <= 0.185 + south * 0.05;   // the rock's face on its south side only
+    const t2 = QI[i] < 4, t1 = QO[i] < 3, downs = t1 || t2 ? 1 : 0, scarp = false;
+    // the rock's faces (the rock rule): a mid south face under each plateau's edge with a lit lip and a dark foot, the
+    // east shoulder shaded, the west side lit; nothing pointing at the camera
+    let face = 0, fk = 0, fn = 0, side = 0;
+    if (!road[i] && !lane[i]) {
+      if (!t2) for (let k = 1; k <= 9 && y - k >= 0; k++) if (QI[i - k * W] < 4) { face = 2; fk = k; fn = 9; break; }
+      if (!face && !t1) for (let k = 1; k <= 8 && y - k >= 0; k++) if (QO[i - k * W] < 3) { face = 1; fk = k; fn = 8; break; }
+      if (face) { const Q = face === 2 ? QI : QO, lim = face === 2 ? 4 : 3, e = i - fk * W;
+        if (x > 3 && Q[e - 4] >= lim) side = -1; else if (x < W - 4 && Q[e + 4] >= lim) side = 1; }
+      else if (!t1 && !t2) for (let k = 1; k <= 3; k++) { if (x - k >= 0 && QO[i - k] < 3) { face = 3; side = 1; break; } if (x + k < W && QO[i + k] < 3) { face = 3; side = -1; break; } }
+    }
     const lq = lawnQ(x, y), sd = Math.min(...STOPS.map(([sx, sy]) => Math.hypot(sx - x, sy - y) - STOP_R - 1 - (vnoise(x * 0.07, y * 0.07, 170) - 0.5) * 22 - (vnoise(x * 0.2, y * 0.2, 172) - 0.5) * 6));
     let c;
-    if (inWard(x, y) && !road[i]) {   // Dusthold's ward: cracked flags under grey dust, grass in the joints
+    if (face) {
+      const St = P.stone, sh = side === 1 ? -1.3 : side === -1 ? 0.9 : 0;
+      let t = 2.3 + sh + (hash(x >> 1, y, 972) - 0.5) * 0.7 + ((x * 7 + (y >> 2) * 3) % 11 === 0 ? -0.9 : 0);
+      if (face < 3 && fk === 1) t = 4.6 + sh * 0.4; else if (face < 3 && fk === 2) t = 3.6 + sh * 0.5;
+      if (face < 3 && fk >= fn - 1) t -= 1.3;
+      c = pick(St, t, x, y); if (face < 3 && fk >= fn - 1 && hash(x, y, 973) > 0.6) c = P.willow[2];
+    } else if (inWard(x, y) && !road[i] && inPoly(INNER, x, y) === false && inPoly(OUTER, x, y)) {   // the outer ward: dust, rubble, grey grass
+      const r = hash(x >> 1, y >> 1, 944); c = r > 0.86 ? P.stone[hash(x, y, 945) > 0.5 ? 3 : 1] : r > 0.7 ? P.fen[2] : pickG(P.bone, 2.4 + relief * 0.6 + (fbm(x * 0.05, y * 0.05, 946) - 0.5) * 1.4, x, y);
+    } else if (inWard(x, y) && !road[i]) {   // Dusthold's ward: cracked flags under grey dust, grass in the joints
       const fr = y >> 1, fc = Math.floor((x + (fr & 1) * 3) / 6), cell = hash(fc, fr, 941), j = (x + (fr & 1) * 3) % 6 === 0 || (y & 1) === 0 && cell > 0.6;
       c = j ? (hash(x, y, 942) > 0.6 ? P.fen[3] : P.road[1]) : cell > 0.88 ? P.fen[4] : pick(P.bone, 2.2 + (cell - 0.5) * 1.4 + relief * 0.4, x, y);
     } else if (road[i]) { // the causeway: cobbles in a 3 x 2 bond, a lit line on the north-west edge, a shaded one on the south-east
@@ -756,7 +781,9 @@ function bake(sunId) {
     } else if (dS[i] < 10 + vnoise(x * 0.05, y * 0.05, 71) * 10) { // the drowned shore: silt and mud flats, a little salt grass
       const t = 1.6 + dS[i] * 0.14 + (vnoise(x * 0.12, y * 0.3, 72) - 0.5) * 1.6 + relief * 0.4;
       c = dS[i] > 9 && vnoise(x * 0.08, y * 0.08, 73) > 0.5 ? pickG(P.sedge, t, x, y) : pickG(P.mud, t, x, y);
-    } else if (downs > 0.5) { // the Barrow Downs: grass, heather and turning bracken in drifts
+    } else if (downs > 0.5) { // the rock's top outside the walls: pale dust and grey grass, rubble
+      const r = hash(x >> 1, y >> 1, 947); c = r > 0.9 ? P.stone[3] : mix(pickG(P.bone, 2.0 + relief * 0.8 + (fbm(x * 0.04, y * 0.04, 948) - 0.5) * 1.6, x, y), pickG(P.downs, 2.4 + relief, x, y), smoothstep(0.55, 0.75, fbm(x * 0.03, y * 0.03, 949)) * 0.6);
+    } else if (false) {
       const b = fbm(x * 0.02, y * 0.026, 81) + (vnoise(x * 0.25, y * 0.25, 84) - 0.5) * 0.1, he = fbm(x * 0.03, y * 0.03, 82) + (vnoise(x * 0.25, y * 0.25, 85) - 0.5) * 0.1;
       const t = 3 + relief * 1.3 + (fbm(x * 0.03, y * 0.03, 83) - 0.5) * 1.6;
       const br = smoothstep(0.5, 0.64, b) * (vnoise(x * 0.12, y * 0.12, 88) > 0.3 ? 1 : 0.4), hm = smoothstep(0.6, 0.74, he) * 0.6;
