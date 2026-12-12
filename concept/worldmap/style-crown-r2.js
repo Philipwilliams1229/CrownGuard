@@ -99,7 +99,15 @@ const TOUT = polyInfo([[229.5, 154.5], [233, 159], [236.5, 166], [239, 174], [24
 const STREAMS = [[MBECK_A, 0.36, 0.38, 600], [MBECK_B, 0.36, 0.38, 700], [MBECK, 0.5, 0.52, 800], [TIN, 0.36, 0.38, 900], [TOUT, 0.36, 0.4, 1000]];   // [course, half-width at the source, at the end, flow offset]
 const SPRINGS = [[44, 38.5], [57, 33.5], [226.4, 113.2]];
 const FORD = [65.4, 50.4];
-const BARS = [[62, 47.5, 0.55, 0.65], [84.2, 77.4, 0.6, 1.3], [230.6, 156.4, 0.4, 0.6]];   // a shingle tongue at each join and mouth
+// round 3, note 9: everything standing in a river: [u, v, downstream dx, dy, half-length upstream, half-width,
+// 1 grass eyot (shingle rim) | 2 shingle bar, seed]; the tail runs 1.7x the head's length downstream
+const ISLES = [
+  [52.6, 112.6, -0.2, 0.98, 2.4, 1.5, 1, 1],      // the eyot in the west arm's bulge (a willow-ish oak and reeds)
+  [70.6, 90.4, -0.64, 0.77, 2.2, 1.15, 2, 2],     // the gravel bar inside its upper bend
+  [84.4, 77.0, -0.68, 0.74, 1.0, 0.6, 2, 3],      // a shingle tongue below the fork
+  [62, 47.3, 0.25, 0.97, 0.5, 0.5, 2, 4],         // the moor beck's join
+  [230.6, 156.2, 0.4, 0.92, 0.4, 0.42, 2, 5],     // the tarn's outflow
+];
 // falls: threads of white water down rock, world points [u, v] from the top of the drop to its foot
 const FALLS = [
   [[41.5, 27.5], [42.4, 30.5], [42.8, 33.5], [43.6, 36.5], [44, 38.5]],          // melt off the moor peak's snow to the first spring
@@ -497,7 +505,7 @@ function build(sunId) {
   SUN = SUNS[sunId] || SUNS.noon;
   WINDOWS = []; CHIMNEYS = []; BANNERS = []; LAMPS = [];
   const Hf = new Float32Array(W * WR), mat = new Uint8Array(W * WR), wat = new Uint8Array(W * WR), dep = new Float32Array(W * WR), along = new Float32Array(W * WR);
-  const tone = new Float32Array(W * WR), rcl = new Uint8Array(W * WR), spr = new Uint8Array(W * WR), fom = new Uint8Array(W * WR), ealP = new Uint8Array(W * WR);
+  const tone = new Float32Array(W * WR), rcl = new Uint8Array(W * WR), spr = new Uint8Array(W * WR), isc = new Uint8Array(W * WR), fom = new Uint8Array(W * WR), ealP = new Uint8Array(W * WR);
   const I = (x, wy) => (wy - WY0) * W + x;
 
   // --- heights, water, materials
@@ -511,12 +519,7 @@ function build(sunId) {
     const hwW = 3.2 + 1.5 * Math.exp(-(((v - 113) / 8) ** 2)), hwE = 1.8;
     const rv = Math.min(dm - hwMain, dw - hwW, de - hwE) - jit * 0.3;
     if (rv < 0) { wk = 1; d = -rv; s = dm - hwMain < Math.min(dw - hwW, de - hwE) ? sm : (dw - hwW < de - hwE ? 70 + sw : 400 + se); }
-    // the eyot in the west arm's bulge, a gravel bar inside its upper bend, the pointed shoal at the fork
-    const eyot = Math.hypot((u - 52.5) / 1.4, (v - 113) / 3.2) + (hash(Math.round(u * 4), Math.round(v * 4)) - 0.5) * 0.12;
-    const bar = Math.hypot((u - 70.5) / 1.3, (v - 91) / 3.6);
-    const shoal = v > 58.5 && v < 64 && Math.abs(u - 96) < (v - 58.5) * 0.36;
-    let isle = 0;
-    if (wk === 1 && (eyot < 1 || bar < 1 || shoal)) { isle = eyot < 1 ? 1 : 2; wk = 0; }
+    let isle = 0, icore = 0;
     const [db, sb] = nearest(BECK, u, v), bw = 0.85 + sstep(50, 64, v) * 0.9;
     if (!wk && db < bw) { wk = 4; d = bw - db; s = sb; }
     let sd = 99;      // the nearest stream's bank distance (round 2)
@@ -529,7 +532,27 @@ function build(sunId) {
     if (wk === 4 && Math.hypot(u - FORD[0], v - FORD[1]) < 2.2) d = Math.min(d, 0.15);     // the ford runs shallow and pale
     let foam = 0;
     if ((wk === 1 && v > 14.5 && v < 19.5 && u < 105) || (wk === 4 && v < 10 && u > 160)) foam = 1;   // rapids at the gorge mouth, the beck's cascade out of the range
-    for (const [bu, bv, brx, bry] of BARS) if (Math.hypot((u - bu) / brx, (v - bv) / bry) < 1) { wk = 0; isle = 2; }
+    // round 3, note 9: islands, bars and the fork's point are shaped by the flow (a blunt ragged head upstream, a tail
+    // tapering downstream), sit in a ring of pale shallows the channel bands follow, and the flow marks part round them
+    if (wk === 1 || wk === 4) {
+      let best = 99, bk = 0, bc = 0;
+      for (const [cu, cv, fx, fy, a, b, kind, seed] of ISLES) {
+        const du = u - cu, dv = v - cv, al = du * fx + dv * fy, cr = -du * fy + dv * fx;
+        if (Math.abs(al) > a * 2.2 + 2 || Math.abs(cr) > b + 2) continue;
+        const tt = al < 0 ? al / a : al / (a * 1.7), rag = 1 + (fbm(tt * 2.6 + seed * 5, cr * 1.4 + seed, 2) - 0.5) * (tt < 0 ? 0.55 : 0.3);
+        const w = b * Math.pow(Math.max(0, 1 - tt * tt), tt < 0 ? 0.32 : 0.75) * rag;
+        const dd = Math.abs(tt) < 1 ? Math.abs(cr) - w : Math.hypot(Math.abs(cr), (Math.abs(tt) - 1) * (al < 0 ? a : a * 1.7));
+        if (dd < best) { best = dd; bk = kind; bc = w > 0 ? clamp(1 - Math.abs(cr) / w) * clamp((1 - Math.abs(tt)) * 3) : 0; }
+      }
+      // the fork's point: a shingle nose, rounded and ragged, broadening downstream into the land between the arms
+      if (wk === 1 && v > 56 && v < 66 && Math.abs(u - 96.2) < 5) {
+        const v0 = 58.2 + (fbm(u * 1.2, 3.3, 2) - 0.5) * 0.5, hw = 1.25 * Math.sqrt(Math.max(0, v - v0)) * (1 + (fbm(u * 1.6, v * 1.2 + 9, 2) - 0.5) * 0.4);
+        const dd = v > v0 ? Math.abs(u - 96.2) - hw : Math.hypot(u - 96.2, v - v0);
+        if (dd < best) { best = dd; bk = v - v0 > 2.6 + (hash(Math.round(u * 3), 7) - 0.5) ? 1 : 2; bc = hw > 0 ? clamp(1 - Math.abs(u - 96.2) / hw) * clamp((v - v0) / 1.2) : 0; }
+      }
+      if (best < 0) { isle = bk; icore = bc; wk = 0; }
+      else if (best < 1.8) d = Math.min(d, best * 0.75 + 0.04);      // the pale ring, and the lanes bend round
+    }
     const yn = yAtX(FN, u), ys = yAtX(FS, u);
     let fd = -1;
     if (u >= 178 && yn !== null) { const j2 = (fbm(u / 4, v / 4 + 9, 2) - 0.5) * 2.2; fd = Math.min(v - yn - j2 * 0.6, ys - v + j2 * 0.4, (u - 180) * 1.2 + 0.6); const ds = Math.hypot(u - SKERRY.u, (v - SKERRY.v) * 1.3) - SKERRY.r - (fbm(u, v, 2) - 0.5) * 1.2;
@@ -619,7 +642,8 @@ function build(sunId) {
     const wd = Math.min(rv, yn !== null ? -fd : 99, db - bw, (dt - 1) * 5, sd * 1.6);
     if (!wk) { const capH = 3.5 + Math.max(0, wd) * 1.6; if (plat < 0.5 && rw < 0.05 && ridge < 0.2 && rr > 1 && Math.hypot(u - SKERRY.u, v - SKERRY.v) > 5) h = Math.min(h, capH); }
     if (wk) h = 0;
-    if (isle) h = isle === 1 ? 4.5 : 1.2;
+    if (isle) h = isle === 1 ? 1.1 + 3.6 * sstep(0.05, 0.75, icore) : 0.5 + 1.3 * sstep(0, 0.8, icore);   // domed, so each takes a lit and a shaded side
+    isc[i] = isle ? Math.max(1, Math.round(icore * 250)) : 0;
     Hf[i] = h; wat[i] = wk; dep[i] = d; along[i] = s; rcl[i] = wk ? 0 : rc; fom[i] = foam;
     // materials
     let m = MAT.GRASS;
@@ -635,7 +659,7 @@ function build(sunId) {
     if (Math.hypot(u - SKERRY.u, (v - SKERRY.v) * 1.3) < SKERRY.r * 1.3) m = MAT.BAS;
     if (!wk && yn !== null && u > 186 && -fd < 2.6 && -fd > -1 && v > (yn + ys) / 2) m = MAT.SHING;      // the firth's south strand
     if (cr < 0.97 && rr > 1) m = MAT.PAVE;
-    if (isle) m = isle === 1 ? MAT.GRASS : MAT.SHING;
+    if (isle) m = isle === 1 && icore > 0.3 ? MAT.GRASS : MAT.SHING;
     { const r = Math.hypot((u - EALDWATCH.u) / 10, (v - EALDWATCH.v - 0.8) / 7.5) + (fbm(u / 2, v / 2 + 30, 2) - 0.5) * 0.35; if (!wk && r < 1) { m = r < 0.7 ? MAT.GRASS : MAT.TRAMP; tone[i] = 0.62; ealP[i] = 1; } }   // the fort's pale patch
     for (const [su, sv] of SPRINGS) { const r = Math.hypot((u - su) / 2.2, (v - sv) / 1.6) + (fbm(u, v + 70, 2) - 0.5) * 0.5; if (!wk && r < 1 && m !== MAT.ROCK) { m = MAT.GRASS; tone[i] = r < 0.5 ? 0.66 : 0.56; } }   // a wet flush of lush grass, not a field
     mat[i] = m;
@@ -995,6 +1019,7 @@ function build(sunId) {
   const SHIP_MOORED = [shipSprite(20, false), shipSprite(16, false)];
   const SHIP_SAIL = shipSprite(13, true);
 
+  place("oak", 52.7, 112.0, 0.15); place("thorn", 52.3, 114.6, 0.4);    // round 3, note 9: the eyot's tree and bush
   // ---- round 3, rule 5: no building, yard fence, well or trough on a road or a lane. Each one's ground
   // footprint (its width x its depth behind its foot) is tested against the painted road mask; one that
   // touches is walked straight away from the road, 1 px at a time, with its yard / wing / farm, until clear
@@ -1202,6 +1227,12 @@ function build(sunId) {
             // russet leaf-fall dabs and pale grass tussocks on the turf
           }
           c = grade(pick(R, t, x, sy, (R === RAMP[MAT.SNOW] || R === RAMP[MAT.ROCK] || R === RAMP[MAT.SCREE]) ? 0.1 : 0.22), t);
+          if (isc[i] && !isFace) {          // round 3, note 9: what an island is made of
+            const ic = isc[i] / 250, hs = hash(x, wy * 3 + 1);
+            if (ic < 0.16) c = mix(c, grade(WATER[5], 0.3), 0.5);                                   // the wet dark edge
+            else if (m === MAT.SHING) { if (hs > 0.88) c = mix(c, [238, 230, 212], 0.4); else if (hs < 0.1 || (hs < 0.16 && ic < 0.5)) c = mix(c, INK, 0.32); }   // gravel, a few stones
+            else if (ic < 0.5 && hash(x, wy >> 1) > 0.5) c = mix(c, grade(TREE.pine.crown[hs > 0.6 ? 3 : 2], 0.5), 0.75);   // reeds round the grass
+          }
           if (shade && SUN.warm) c = mix(c, [40, 30, 78], 0.18 * SUN.cool);
         }
         const o = (sy * W + x) * 4; pix[o] = c[0]; pix[o + 1] = c[1]; pix[o + 2] = c[2]; pix[o + 3] = 255; depth[sy * W + x] = wy;

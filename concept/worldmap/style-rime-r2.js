@@ -133,6 +133,17 @@ const RIDGES = [
 ];
 const GLACIER = [[152, 36], [160, 46], [160, 58], [150, 70], [133, 82], [116, 94], [104, 104], [99, 110]];
 const LAKE = { x: 97, y: 117, rx: 12.5, ry: 6.5, lvl: 4 };
+// note 9: a skerry is never a circle. It lies along the drift (blunt, ragged head into the current, a tail tapering
+// downstream), lobed, with a shallows skirt that blends into the sea, a dark wet rim, snow-capped rock on top.
+const isleA = (s, k) => s.a ?? (0.15 + (k % 3) * 0.15);              // the drift runs east-south-east along the coast
+const isleIn = (s, k, x, y) => {
+  const a = isleA(s, k), ca = Math.cos(a), sa = Math.sin(a), dx = x - U(s.x), dy = (y - U(s.y)) * 1.2, R = U(s.r);
+  let u = dx * ca + dy * sa; const v = -dx * sa + dy * ca, th = Math.atan2(v, u);
+  u = u > 0 ? u / 1.7 : u / 0.95;
+  const vv = v * (u > 0 ? 1 + u / (R * 1.4) : 1);
+  const lob = 1 + 0.22 * Math.sin(2 * th + k * 1.7) + 0.14 * Math.sin(3 * th + k * 2.9) + 0.07 * Math.sin(5 * th + k * 0.8);
+  return Math.hypot(u, vv) < R * lob + ((fbm(x / 7, y / 7, 9) - 0.5) * 9 + (fbm(x / 3, y / 3, 19) - 0.5) * 3) * Math.min(1, R / U(3));
+};
 const BERGS = [[391, 452, 2.2], [407, 451, 1.6], [400, 458, 1.2], [378, 450, 4], [398, 445, 3], [366, 460, 2.5], [410, 458, 2], [388, 466, 3.5], [352, 452, 2]];
 const ALD = [[101, 122], [107, 131], [116, 138], [120, 145], [124, 152], [129, 160], [133, 170]];
 const TORRENT = [[88, 72], [81, 83], [72, 94], [64, 101], [58, 104], [53.5, 106], [49.2, 107.6]];   // round 3: on into the fjord's head
@@ -218,16 +229,17 @@ function buildWorld() {
   const din = distTo(m0, PW, GH, 0), dout = distTo(m0, PW, GH, 1);
   const fjAny = new Uint8Array(N); for (let i = 0; i < N; i++) fjAny[i] = fj[i] ? 1 : 0;
   const dFj = distTo(fjAny, PW, GH, 1);                          // how far a pixel stands from fjord water
-  const land = new Uint8Array(N);
+  const land = new Uint8Array(N), isl = new Uint8Array(N), isk = new Int16Array(N).fill(-1);
   for (let y = 0; y < GH; y++) for (let x = 0; x < PW; x++) {
     const i = y * PW + x, sd = m0[i] ? din[i] : -dout[i];
     const calm = 0.3 + 0.7 * sstep(10, 44, dFj[i]);              // fjord walls stay near parallel: little wobble there
     const n = ((fbm(x / 22, y / 22, 3) - 0.5) * 18 + (fbm(x / 6, y / 6, 4) - 0.5) * 4) * calm;
     let l = sd + n > 0;
-    for (const s of ISLES) { const r = Math.hypot(x - U(s.x), (y - U(s.y)) * 1.2); if (r < U(s.r) + (fbm(x / 7, y / 7, 9) - 0.5) * 9) l = true; }
+    if (!l) for (let k = 0; k < ISLES.length; k++) if (isleIn(ISLES[k], k, x, y)) { l = true; isl[i] = 1; isk[i] = k; break; }
     land[i] = l ? 1 : 0;
   }
   const dL = distTo(land, PW, GH, 0), dW = distTo(land, PW, GH, 1);   // into land from water, into water from land
+  const dI = distTo(isl, PW, GH, 1);                                 // how far a sea pixel stands from a skerry
 
   // 2. heights (px)
   const ridges = RIDGES.map((r) => ({ ...r, pi: pathInfo(r.p) }));
@@ -706,9 +718,12 @@ function bake(sunId) {
       case M.LAKE: { const k = Math.max(0, aux[i]);
         c = k < 0.07 ? MILK[5] : k < 0.3 ? MILK[4] : k < 0.62 ? MILK[3] : MILK[2];
         if (k < 0.12 && y > 2 && land[i - 2 * PW] && mat[i - 2 * PW] !== M.LAKE) c = hx("#244e5a");   // the waterline under the north bank
-        for (const [bx, by, br] of BERGS) { const dx = x - bx, dy = y - by, e = dx * dx / (br * br) + dy * dy / (br * br * 0.5);   // calved bergs off the snout
-          if (e < 1 + (hash(x, y, 89) - 0.5) * 0.5) c = dx + dy < -br * 0.3 ? FLOE[4] : dx + dy > br * 0.5 ? FLOE[1] : FLOE[3];
-          else if (e < 1.6 && dy > 0 && dx > -1) c = MILK[1]; }
+        for (let bk = 0; bk < BERGS.length; bk++) { const [bx, by, br] = BERGS[bk], dx = x - bx, dy = (y - by) * 1.41;   // calved bergs off the snout (note 9: faceted, never ovals)
+          const th = Math.atan2(dy, dx), rr = br * (1 + 0.28 * Math.sin(3 * th + bk * 2.1) + 0.16 * Math.sin(5 * th + bk * 1.3)) + 0.6, d = Math.hypot(dx, dy);
+          if (d < rr) { const cr = dx * 0.55 - dy * 0.35 + (bk % 2 ? 0.4 : -0.4);                         // a crease splits a lit plane from a shaded one
+            c = d > rr - 1 && dy > 0 ? hx("#3d6a96") : cr < -br * 0.15 ? FLOE[4] : cr < br * 0.35 ? FLOE[3] : FLOE[1]; }   // dark wet waterline below
+          else if (d < rr + 1.6 && bay(x, y) < 0.75) c = dy > 0 && dx > -1 ? MILK[1] : MILK[4];             // a pale meltwater skirt, the shadow down-right
+        }
         break; }
       case M.RIVER: {
         const k = aux2[i], tor = aux[i] >= 5000;
@@ -733,17 +748,34 @@ function bake(sunId) {
         break; }
       default: {                                                                                 // the sea in flat bands
         const fan = Math.hypot(x / S - FAN.x, y / S - FAN.y) + (fbm(x / 16, y / 16, 90) - 0.5) * 10;
-        const dd = dW[i] + (fbm(x / 28, y / 28, 92) - 0.5) * 7;
+        const ni = dI[i] <= dW[i] + 0.5 && dI[i] < 18;                                          // nearest land is a skerry (note 9)
+        const dd = dW[i] + (fbm(x / 28, y / 28, 92) - 0.5) * 7 + (ni ? (fbm(x / 8, y / 8, 97) - 0.5) * 9 : 0);
         if (false && Math.abs(fbm(x / 26, y / 10, 87) - 0.5) < 0.03) { c = GRAV[3]; break; }  // gravel bars off the fan
-        const ths = [8, 24, 52]; let b2 = 0; for (const th of ths) if (dd > th) b2++;
-        for (let q = 0; q < 3; q++) if (Math.abs(dd - ths[q]) < 1) b2 = q + (bay(x, y) < (dd - ths[q] + 1) / 2 ? 1 : 0);   // 2-px dither at each join
+        const ths = [8, 24, 52], dw = ni ? 2.5 : 1; let b2 = 0; for (const th of ths) if (dd > th) b2++;
+        for (let q = 0; q < 3; q++) if (Math.abs(dd - ths[q]) < dw) b2 = q + (bay(x, y) < (dd - ths[q] + dw) / (2 * dw) ? 1 : 0);   // dither at each join (wider round a skerry: it blends)
         c = SEAB[b2];
         let ice = false; if (x > 1 && y > 1) { const up = [i - PW, i - 1, i - PW - 1, i - 2 * PW - 1, i - PW - 2, i - 2 * PW - 2]; ice = up.some((q) => floe[q] >= 0); }
         if (ice) { c = SHELF; break; }                                                         // the submerged shelf, lower right
         const q = x < PW - 1 && y < GH - 1 ? (floe[i + PW] >= 0 ? i + PW : floe[i + 1] >= 0 ? i + 1 : -1) : -1;
         if (q >= 0 && aux[q] <= 1) { c = FLOE[4]; break; }                                     // a white collar on the seaward floes
-        if (dW[i] < 2.2 && fbm(x / 6, y / 6, 93) < 0.76 && !(mat[i - 1] === M.FAST || mat[i + 1] === M.FAST)) c = FLOE[4];        // the waterline, broken
+        if (ni) {                                                                               // a skerry: foam collar upstream, a short wake down the drift, no ring
+          let bk = 0, bd = 1e9; for (let k = 0; k < ISLES.length; k++) { const s = ISLES[k], e = Math.hypot(x - U(s.x), y - U(s.y)) - U(s.r); if (e < bd) { bd = e; bk = k; } }
+          const s = ISLES[bk], a = isleA(s, bk), R = U(s.r), ex = x - U(s.x), ey = (y - U(s.y)) * 1.2;
+          const u = ex * Math.cos(a) + ey * Math.sin(a), v = -ex * Math.sin(a) + ey * Math.cos(a);
+          if (dW[i] < 2.2 + (u < 0 ? 1 : 0) && u < R * 0.3 && fbm(x / 5, y / 5, 98) < (u < 0 ? 0.8 : 0.5)) c = FLOE[4];
+          else { const w0 = R * 1.8, sp = 1 + (u - w0) * 0.22;                                   // two thin wake lines spreading behind the tail
+            if (u > w0 && u < w0 + U(3) + R && Math.abs(Math.abs(v) - sp) < 0.6 && (((u + hash(bk, 0, 99) * 4) | 0) % 4) < 3) c = SEA[6]; }
+        } else if (dW[i] < 2.2 && fbm(x / 6, y / 6, 93) < 0.76 && !(mat[i - 1] === M.FAST || mat[i + 1] === M.FAST)) c = FLOE[4];        // the waterline, broken
         else if (dW[i] >= 4 && dW[i] < 5.2 && ((((x + y) >> 2) + ((fbm(x / 9, y / 9, 94) * 4) | 0)) & 1)) c = SEA[6];          // dashed pale line 4-5 px out
+      }
+    }
+    if (isk[i] >= 0) {                                                                         // note 9: a skerry's top is rock by the rock rule, snow on it
+      const s = ISLES[isk[i]], R = U(s.r), dl = dL[i], lt = lit[i], ex = x - U(s.x);
+      if (dl < 1.4 + hash(x, y, 95) * 0.9) c = bay(x, y) < 0.7 ? ROCK[0] : ROCK[1];             // the dark wet edge at the waterline
+      else {
+        c = lt > 0.62 ? ROCK[3] : lt > 0.3 ? ROCK[2] : ROCK[1];
+        if (ex > R * 0.35 && lt < 0.55) c = ROCK[1];                                              // the shaded shoulder
+        if (dl > Math.max(2.2, R * 0.22) && lt > 0.25 && fbm(x / 5, y / 5, 96) > 0.5 - 0.35 * Math.min(1, dl / R)) c = lt > 0.6 ? SNOW[5] : lt > 0.4 ? SNOW[4] : SNOW[2];
       }
     }
     // the time of day: warm on what the sun reaches, cool violet in shade
@@ -821,8 +853,9 @@ function bake(sunId) {
     for (const [X, Y, q] of pts) { if (Y < 0 || Y >= PH) continue;                         // the fall: two white, one pale blue
       setp(X - 1, Y, hx("#ffffff")); setp(X, Y, q % 4 === 1 ? FALL : hx("#ffffff")); setp(X + 1, Y, MILK[4]); falls.push([X - 1, Y, q], [X, Y, q]); }
     for (let j = -2; j <= 4; j++) for (let q = -7; q <= 7; q++) {                          // a ring of dark open water, then the foam fan
-      const e = (q / 7) ** 2 + ((j - 1) / 3) ** 2, X = Z.gx + q, Y = Z.sy + j; if (X < 0 || X >= PW || Y < 0 || Y >= PH || e > 1) continue;
-      const foam = (q / 3.4) ** 2 + ((j - 0.5) / 1.6) ** 2 < 1; setp(X, Y, foam ? (bay(X, Y) < 0.85 ? FOAM : hx("#ffffff")) : SEA[1]); own[Y * PW + X] = -1; }
+      const X = Z.gx + q, Y = Z.sy + j, e = (q / (q > 0 ? 7.5 : 6)) ** 2 + ((j - 1) / 3) ** 2 + (hash(X >> 1, Y, 91) - 0.5) * 0.55;   // note 9: ragged, not an oval
+      if (X < 0 || X >= PW || Y < 0 || Y >= PH || e > 1) continue;
+      const foam = (q / 3.4) ** 2 + ((j - 0.5) / 1.6) ** 2 + (hash(X, Y, 92) - 0.5) * 0.7 < 1; setp(X, Y, foam ? (bay(X, Y) < 0.85 ? FOAM : hx("#ffffff")) : SEA[1]); own[Y * PW + X] = -1; }
   }
   const visible = (gx, gy) => { const { sy, i } = at(gx, gy); if (sy < 0 || sy >= PH) return false; const o = own[sy * PW + gx]; return o >= 0 && Math.abs(((o / PW) | 0) - gy) <= 3; };
   // sprite shadows, then sprites (back to front)

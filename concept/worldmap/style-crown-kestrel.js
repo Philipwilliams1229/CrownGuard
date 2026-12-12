@@ -88,7 +88,17 @@ const coastY = (u) => yAtX(COAST.pts, clamp(u, -7.9, 247.9));
 const HARB = [[87.5, 108.5], [94, 113], [100, 116], [104.5, 117.6], [117.5, 117.6], [122.5, 115], [126.5, 110], [127.5, 104], [110, 99], [88, 103]];
 const MOLES = [polyInfo([[87.5, 108.5], [94, 113], [100, 116], [104.5, 117.6]]), polyInfo([[127.5, 104], [126.5, 110], [122.5, 115], [117.5, 117.6]])];
 const REEF = [{ u: 121.2, v: 121.4, r: 1.3 }, { u: 124.6, v: 123.6, r: 1.6 }, { u: 128.4, v: 122.2, r: 1.1 }, { u: 126.2, v: 126.4, r: 0.9 }];
-const BARS = [{ u: 79.5, v: 121.4, rx: 2.6, ry: 1.0 }, { u: 157.6, v: 124.6, rx: 2.8, ry: 1.1 }, { u: 129.6, v: 107.6, rx: 1.0, ry: 0.6 }];
+// round 3, note 9: a bar is shaped by the flow (a blunt ragged head upstream, a tail tapering downstream), not an oval;
+// `a` = the flow's heading (u, v), `grass` = a marram tuft on its head
+const BARS = [{ u: 79.5, v: 121.0, rx: 2.6, ry: 1.05, a: [0.05, 1], grass: 1 }, { u: 157.4, v: 124.2, rx: 2.8, ry: 1.15, a: [0.29, 0.96], grass: 1 }, { u: 129.7, v: 107.4, rx: 1.15, ry: 0.6, a: [-0.31, 0.95] }];
+// where (u, v) lies against a bar: p along the flow (-0.75 the head .. 1.35 the tail's tip), q across (< 1 = on it), r the
+// egg-shaped distance used for its ring of shallows (stretched downstream)
+const barAt = (b, u, v) => {
+  const du = u - b.u, dv = v - b.v, p = (du * b.a[0] + dv * b.a[1]) / b.rx, n = (-du * b.a[1] + dv * b.a[0]) / b.ry;
+  const wn = p < 0 ? Math.sqrt(Math.max(0, 1 - (p / 0.75) ** 4)) : Math.max(0, 1 - p / 1.35) ** 1.15;
+  const rag = (fbm(u * 1.4 + b.u, v * 1.4, 2) - 0.5) * (p < 0 ? 0.55 : 0.3);
+  return { p, q: wn > 0.02 ? Math.abs(n) / wn + rag : 9, r: Math.hypot(p < 0 ? p / 0.75 : p / 2.2, n) + rag * 0.5 };
+};
 const ANCHOR = { u: 111, v: 131 };   // the cog riding in the roads outside the moles
 // rivers (k 1) and becks (k 4): each with its half-width along its own length s
 const SPRING = { u: 148, v: 34 };
@@ -401,6 +411,7 @@ MAT.MUD = 20; MAT.SAND = 21; MAT.SALTP = 22; MAT.SANDST = 23;
 RAMP[MAT.MUD] = ["#2a2420", "#3c3328", "#4e4434", "#625640", "#76684c"].map(hex);
 RAMP[MAT.SAND] = ["#6e6450", "#8c8064", "#a89a78", "#c2b48e", "#d6caa2"].map(hex);
 RAMP[MAT.SALTP] = ["#4a4844", "#6e7676", "#98a8aa", "#c4d0d0", "#eaeee8"].map(hex);
+MAT.BARG = 24; RAMP[MAT.BARG] = RAMP[MAT.SAND];   // a river or sea bar: sand and gravel
 RAMP[MAT.SANDST] = ["#3a2220", "#5a3428", "#7c4a34", "#9c6444", "#b88058"].map(hex);   // Kestrel Head's red sandstone
 // a stacked-loaf rock (the rock rule): lit top, mid south face, shaded east shoulder, outline C
 const rockSprite = (w, h, seed) => {
@@ -531,8 +542,15 @@ function build(sunId) {
     let mole = 0;
     for (const M of MOLES) { const [dmo] = nearest(M, u, v); if (dmo < 1) mole = 1; else if (wk === 2 && s === 9000 && dmo < 3) d = Math.min(d, (dmo - 1) * (dmo - 1) * 6); }
     if (mole) { wk = 0; }
-    for (const r of REEF) { const rr = Math.hypot(u - r.u, (v - r.v) * 1.3) / r.r + (hash(Math.round(u * 3), Math.round(v * 3)) - 0.5) * 0.2; if (rr < 1) { wk = 0; isle = 2; } else if (wk === 2 && rr < 2.4) d = Math.min(d, (rr - 1) * (rr - 1) * 4); }
-    for (const b of BARS) if (Math.hypot((u - b.u) / b.rx, (v - b.v) / b.ry) + (hash(Math.round(u * 3), Math.round(v * 3)) - 0.5) * 0.15 < 1) { wk = 0; isle = 1; }
+    // the reef: ragged rocks (the loaves are sprites on top); a foam collar on the swell's side (south), a pale wake inshore
+    for (const r of REEF) {
+      const dv = v - r.v, rr = Math.hypot(u - r.u, dv * (dv > 0 ? 1.5 : 1.1)) / r.r + (fbm(u * 1.6 + r.u, v * 1.6, 2) - 0.5) * 0.45;
+      if (rr < 1) { wk = 0; isle = 2; }
+      else if (wk === 2 && dv > 0 && rr < 2.2) d = Math.min(d, (rr - 1) * (rr - 1) * 4);
+      else if (wk === 2 && dv <= 0 && Math.abs(u - r.u) < r.r * (1.1 + dv / (r.r * 4))) d = Math.min(d, Math.max(0.6, d * 0.35, 0.6 + (rr - 1) * 0.9));
+    }
+    let bq = 9, barG = 0, barR = 9;
+    for (const b of BARS) { const o = barAt(b, u, v); barR = Math.min(barR, o.r); if (o.q < 1 && o.q < bq) { wk = 0; isle = 1; bq = o.q; barG = b.grass && o.p < 0.35 && o.q < 0.5 + (fbm(u * 3, v * 3, 2) - 0.5) * 0.4 ? 1 : 0; } }
     const ck = Math.hypot(u - CASTLE.u, (v - CASTLE.v) * 1.15) / CASTLE.r + (fbm(u / 2.5, v / 2.5, 2) - 0.5) * 0.18;
     if (ck < 1.05) { wk = 0; }
     // rivers and becks
@@ -543,6 +561,7 @@ function build(sunId) {
       if (!wk && !isle && !mole && ck >= 1.05 && dr < hw + j) { wk = R.k; d = (hw + j - dr) * (R.mouthL ? 1 - 0.55 * sstep(R.mouthL - 12, R.mouthL, sr) : 1); s = sr + R.off; }
       if (wk === 2 && s === 9000 && R.mouthL && sr > R.mouthL - 0.5 && dr < hw + 2.5) d = Math.max(d, 1.2 + 0.4 * (hw + 2.5 - dr));   // no surf line across a river's mouth
     }
+    if (wk && barR < 2.4) d = Math.min(d, Math.max(0.5, (barR - 0.9) * (barR - 0.9) * 2.2));   // the bar's ring of shallows, no foam
     const dm = Math.hypot((u - MERE.u) / MERE.rx, (v - MERE.v) / MERE.ry) + (fbm(u / 3, v / 3, 2) - 0.5) * 0.22;
     if (dm < 1) { wk = 3; d = (1 - dm) * 4; mud = 0; }
     wd = Math.min(wd, (dm - 1) * MERE.ry);
@@ -556,7 +575,7 @@ function build(sunId) {
     if (!wk && bluff < 0.5) h = Math.min(h, 3.5 + Math.max(0, wd) * 3);
     if (bluff > 0.3 && !wk) { wk = 0; }
     if (ck < 1.15) h = Math.max(h, 6 + 24 * sstep(1.0, 0.9, ck) + 3 * sstep(0.85, 0.4, ck));
-    if (wk) h = 0; if (isle) h = isle === 2 ? 3 : 1.1; if (mole) h = 5;
+    if (wk) h = 0; if (isle) h = isle === 2 ? 2.2 : 0.9 + 1.3 * clamp(1 - bq); if (mole) h = 5;
     Hf[i] = h; wat[i] = wk; dep[i] = d; along[i] = s;
     // materials
     let m = MAT.GRASS;
@@ -564,7 +583,8 @@ function build(sunId) {
     if (n1 > 0.64 && n3 > 0.64) m = MAT.BRACK;
     tone[i] = n3;
     if (bluff > 0.5) m = n3 > 0.52 ? MAT.BRACK : MAT.MOOR;
-    if (isle) m = isle === 2 ? MAT.ROCK : MAT.SAND;
+    if (isle === 2) m = MAT.ROCK;
+    if (isle === 1) { m = barG ? MAT.GRASS : MAT.BARG; tone[i] = bq > 0.74 ? 0 : hash(Math.round(u * 4), Math.round(v * 4)) < 0.09 ? 0.12 : 0.55 + (n3 - 0.5) * 0.3; }   // wet rim, a few stones, gravel
     if (mole) { m = MAT.QUAY; tone[i] = 0.5; }
     if (Math.hypot(u - SPRING.u, (v - SPRING.v) * 1.3) < 3.2 + (n3 - 0.5) * 2) { m = MAT.GREEN; tone[i] = 0.75; }   // the wet green flush round the spring
     if (cr < 0.97 && !wk && ck >= 1.05) m = MAT.PAVE;
@@ -714,6 +734,8 @@ function build(sunId) {
   add(miniSprite("gibbet"), 199, 91.6);
   { const ss = house(12, 6, 5, ROOF_THATCH, WALL_TIMBER, { ol: 0.45, chimney: true }); ss.smoke = 1; add(ss, 70.5, 113.5, { hamlet: 1 }); }   // the salt boiling house
   // the spring: a rock outcrop with the beck rising at its foot
+  // the reef's rocks by the rock rule (note 9): a stacked loaf on each wet ledge, its lit top, south face, dark east shoulder
+  REEF.forEach((r, k) => { const w = Math.round(r.r * 2 * S * 0.8), h = Math.max(4, Math.round(w * (0.5 + 0.12 * (k % 2)))); add(rockSprite(w, h, 11 + k * 7), r.u - 0.15 * (k % 2), r.v + r.r * 0.45); });
   add(rockSprite(14, 8, 3), SPRING.u + 1.5, SPRING.v - 0.8); add(rockSprite(9, 6, 9), SPRING.u + 4.5, SPRING.v + 0.6);
   // the suburb up the King's Road and along the Ironford road; fishermen's cottages outside the west wall
   RNG = 4242;
@@ -846,6 +868,7 @@ function build(sunId) {
             else if (mm === MAT.PAVE) t += ((x % 6 === 0 || wy % 4 === 0) ? -0.1 : 0) + (hash(x >> 2, wy >> 1) - 0.5) * 0.12;
             else if (mm === MAT.MUD) t = 0.3 + 0.2 * b + (tone[i] === 1 ? 0.2 : (tone[i] - 0.5) * 0.3);
             else if (mm === MAT.ROCK && Math.hypot(u - CASTLE.u, v - CASTLE.v) < CASTLE.r * 1.6) t = 0.8 + (hash(x >> 1, wy >> 1) - 0.5) * 0.1;   // the rock's light warm top shelf
+            else if (mm === MAT.BARG) t = tone[i] === 0 ? 0.08 + 0.18 * b : tone[i] === 0.12 ? 0.14 + 0.2 * b : 0.24 + 0.6 * b + (tone[i] - 0.5) * 0.5;
             else if (mm === MAT.SALTP) { if (tone[i] < 0) { R = RAMP[MAT.EARTH]; t = 0.45 + 0.2 * b; } else t = 0.22 + 0.74 * tone[i]; }
             else t += (hash(x, wy) - 0.5) * 0.06;
             if (shade) t -= 0.32 * shade;

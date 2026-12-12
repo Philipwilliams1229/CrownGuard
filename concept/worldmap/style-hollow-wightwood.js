@@ -718,11 +718,19 @@ function wallFrag(seed, len, h, slope) { return memo(`wf${seed}`, () => { const 
     for (let y = base - hh; y <= base; y++) s.set(x, y, y === base ? [150, 160, 146] : y === base - hh ? St[4] : y === base - hh + 1 ? St[3] : (x + y) % 5 === 0 ? St[1] : slope < 0 ? St[2] : St[1]); }
   return outlined(s); }); }
 // a drowned house: only its slate ridge above the water, a 1-px pale waterline round its foot
-function sunkRoof(seed) { return memo(`sr${seed}`, () => { const w = 11 + (seed % 3) * 2, mid = w >> 1, h = 5 + (seed % 2), s = new Spr(w, h + 1, mid, h), rr = P.slate;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (Math.abs(x - mid) <= y + 1 + (w - 11) / 2 * (y / h)) s.set(x, y, x === mid ? rr[3] : x < mid ? rr[y === 0 ? 3 : 2] : rr[1]);
+function sunkRoof(seed) { return memo(`sr${seed}`, () => { const w = 11 + (seed % 3) * 2, mid = (w >> 1) + (seed % 2 ? 1 : -1), h = 5 + (seed % 2), s = new Spr(w, h + 1, w >> 1, h), rr = P.slate;
+  // a drowned house's ridge breaking the surface: the slopes sag unevenly, slates gone in a gap, weed on the wet courses
+  const gap = 2 + (seed * 3) % (w - 4);
+  for (let y = 0; y < h; y++) { const sag = (hash(seed, y, 893) < 0.35 ? 1 : 0), lw = y + 1 + (w - 11) / 2 * (y / h) - sag, rw = y + 1 + (w - 11) / 2 * (y / h) - (hash(seed, y, 894) < 0.35 ? 1 : 0);
+    for (let x = 0; x < w; x++) { const d = x - mid; if (d < -lw || d > rw) continue; if (y === 0 && Math.abs(d) > 0) continue;
+      if (y >= 1 && y <= 2 && x === gap && x !== mid) { s.set(x, y, [36, 40, 38]); continue; }   // slates fallen through: the dark loft
+      let c = x === mid ? rr[3] : x < mid ? rr[y === 0 ? 3 : 2] : rr[1];
+      if (y >= h - 2 && hash(x, y + seed * 7, 895) < 0.4) c = [62, 74, 52];                     // weed on the courses the water laps
+      if (y === 1 && x === mid && seed % 2) c = [92, 104, 72];                                    // moss on the ridge
+      s.set(x, y, c); } }
   if (seed % 3 === 1) for (let y = 1; y < h; y++) s.set(mid + 2, y, y % 2 ? P.bark[1] : null);   // rafters through a stripped patch
   if (seed % 3 === 2) { s.set(mid - 3, 0, P.stone[3]); s.set(mid - 3, 1, P.stone[2]); }   // a chimney stub
-  for (let x = 0; x < w; x++) if (s.c[(h - 1) * w + x]) s.set(x, h, [150, 160, 146]);
+  for (let x = 0; x < w; x++) if (s.c[(h - 1) * w + x]) s.set(x, h, hash(x, seed, 896) < 0.5 ? [40, 52, 46] : [54, 66, 58]);   // the wet waterline, ragged
   return outlined(s); }); }
 
 // ---------- the bake ----------
@@ -948,12 +956,12 @@ function bake(sunId) {
   for (const [a, big] of [[Math.PI, 1], [-0.55, 1], [2.55, 1], [0.02, 1]]) add(stump(), WR.x + Math.cos(a) * WR.rx, WR.y + Math.sin(a) * WR.ry + 3);
   // the sunk end: the wall's stubs standing in the water, the drowned houses' ridges inside them
   for (const [a, len, h, sd] of [[0.3, 8, 7, 1], [0.62, 14, 6, 2], [0.98, 18, 8, 3], [1.32, 10, 5, 4]]) { const tx = -Math.sin(a) * WR.rx, ty = Math.cos(a) * WR.ry, sl = clamp(ty / (Math.abs(tx) || 1), -0.8, 0.8);
-    add(wallFrag(sd, len, h, sl), WR.x + Math.cos(a) * WR.rx, WR.y + Math.sin(a) * WR.ry + 2, { wet: 1, reflect: 1 }); }
+    add(wallFrag(sd, len, h, sl), WR.x + Math.cos(a) * WR.rx, WR.y + Math.sin(a) * WR.ry + 2, { wet: 1, reflect: 1, isle: 1 }); }
   { const got = [], frag = items.filter((it) => it.wet && it.reflect && it.y > 440 && it.x > 580);   // five drowned ridges, spread over the sunk end
     for (let t = 0; t < 600 && got.length < 5; t++) { const x = 590 + hash(t, 1, 891) * 90, y = 444 + hash(t, 2, 892) * 46;
       if (!sunk(x, y) || qE(WR, x, y) > 0.86 || kind[(y | 0) * W + (x | 0)] !== 1) continue;
       if (got.some(([gx, gy]) => Math.abs(gx - x) < 17 && Math.abs(gy - y) < 10) || frag.some((f) => Math.abs(f.x - x) < 16 && Math.abs(f.y - y) < 9)) continue; got.push([x, y]); }
-    got.forEach(([x, y], k) => add(sunkRoof(k), x, y, { wet: 1, reflect: 1 })); }
+    got.forEach(([x, y], k) => add(sunkRoof(k), x, y, { wet: 1, reflect: 1, isle: 1 })); }
   // the arms of the mere: dead trunks standing out in them
   for (const o of ARMS) for (let k = 0; k < 60; k++) { const x = o.x + (R() - 0.5) * 2 * o.rx, y = o.y + (R() - 0.5) * 2 * o.ry, i = (y | 0) * W + (x | 0);
     if (x < 0 || y < 0 || x >= W || y >= H || kind[i] !== 1 || dL[i] < 2 || qE(o, x, y) > 1.1 || R() < 0.45 || road[i] || dR[i] < 6) continue;
@@ -963,7 +971,7 @@ function bake(sunId) {
   for (let k = 0; k < 160; k++) { const x = 662 + (R() - 0.5) * 44, y = 346 + (R() - 0.5) * 30, i = (y | 0) * W + (x | 0);
     if (kind[i] || road[i] || qE({ x: 662, y: 346, rx: 22, ry: 16 }, x, y) > 1 || R() < 0.4) continue; add(tuft((R() * 8) | 0, true), x, y); }
   for (const [g] of GAPS.slice(1)) for (const k of [-1, 1]) { const a = g + k * 0.075, x = WR.x + Math.cos(a) * WR.rx * (1.04 + 0.03 * k), y = WR.y + Math.sin(a) * WR.ry * 1.05 + 2;
-    add(cairn(60 + k + Math.round(g * 10), 0.85), x, y, { wet: kind[(y | 0) * W + (x | 0)] ? 1 : 0 }); }
+    add(cairn(60 + k + Math.round(g * 10), 0.85), x, y, kind[(y | 0) * W + (x | 0)] ? { wet: 1, isle: 1 } : {}); }
   // the houses: roofless shells and fallen-roofed houses along the lanes; nothing where the keep, church, gate and yard stand
   { let n = 0;
     for (const gy of [396, 408, 420, 434, 450, 464, 478]) for (let gx = 466 + (gy % 3) * 5; gx < 672; gx += 13) {
@@ -1019,6 +1027,10 @@ function bake(sunId) {
       const ry = it.y + (s.ay - y) + 1, rx = x0 + x + ((ry >> 1) % 2 ? 1 : 0); if (rx < 0 || ry < 0 || rx >= W || ry >= H) continue; const j = ry * W + rx; if (!kind[j]) continue;
       if (hash(rx, ry, 7) < 0.15) continue; put(j, mix(get(j), c, 0.38)); }
   }
+  for (const it of items) if (it.isle) { const s = it.s, rx = s.w * 0.5 + 3.5, ry = 3.2, cx = it.x - s.ax + s.w / 2;
+    for (let yy = -4; yy <= 4; yy++) for (let xx = -Math.ceil(rx) - 1; xx <= Math.ceil(rx) + 1; xx++) { const px = Math.round(cx + xx), py = it.y + yy; if (px < 0 || py < 0 || px >= W || py >= H) continue;
+      const j = py * W + px; if (!kind[j]) continue; const q = (xx / rx) ** 2 + ((yy - 0.5) / ry) ** 2 + (vnoise(px * 0.5, py * 0.7, 897) - 0.5) * 0.5; if (q > 1) continue;
+      put(j, q < 0.45 ? mix(get(j), [26, 36, 32], 0.45) : q < 0.8 ? mix(get(j), [116, 134, 122], 0.28) : mix(get(j), [116, 134, 122], 0.14)); } }
   let glow = null; const seatM = new Uint8Array(N);
   for (const it of items) { const s = it.s, x0 = it.x - s.ax, y0 = it.y - s.ay;
     for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { let c = s.c[y * s.w + x]; if (!c) continue;

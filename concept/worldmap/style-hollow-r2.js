@@ -234,13 +234,22 @@ function fields() {
   const bar = new Uint8Array(N);
   const nrm = (a, b) => { const l = Math.hypot(a, b) || 1; return [a / l, b / l]; };
   CHECKS.bars = [];
-  const barAt = (cx, cy, ax, ay, rx, ry) => { CHECKS.bars.push([Math.round(cx), Math.round(cy), ax, ay, rx, ry]); for (let y = Math.floor(cy - rx - 1); y <= cy + rx + 1; y++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
-    if (x < 0 || y < 0 || x >= W || y >= H) continue; const u = (x + 0.5 - cx) * ax + (y + 0.5 - cy) * ay, v = -(x + 0.5 - cx) * ay + (y + 0.5 - cy) * ax;
-    if ((u / rx) ** 2 + (v / ry) ** 2 < 1) { const j = y * W + x; if (kind[j] === 2) { kind[j] = 0; bar[j] = 1; } } } };
+  // round 3 (owner: "the little triangles and circles in the rivers need some polish"): a bar is shaped by the flow, a
+  // blunt ragged head upstream and a tail tapering downstream (ax, ay points downstream), its outline broken by noise;
+  // bar 1 = gravel, 2 = a sedge tuft on the crown of the bigger ones. The water bands ring it with pale shallows.
+  const barAt = (cx, cy, ax, ay, rx, ry) => { CHECKS.bars.push([Math.round(cx), Math.round(cy), ax, ay, rx, ry]);
+    const head = rx * 0.7, tail = rx * 2.8, wd = ry * 1.6, sd = (cx * 7 + cy * 13) | 0, R = Math.ceil(tail + 2);
+    for (let y = Math.floor(cy - R); y <= cy + R; y++) for (let x = Math.floor(cx - R); x <= cx + R; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue; const u = (x + 0.5 - cx) * ax + (y + 0.5 - cy) * ay, v = -(x + 0.5 - cx) * ay + (y + 0.5 - cy) * ax;
+      const t = (u + head) / (head + tail); if (t < 0 || t > 1) continue;
+      const hw = wd * (t < 0.28 ? Math.pow(t / 0.28, 0.45) : Math.pow((1 - t) / 0.72, 0.9)) * (0.82 + 0.4 * vnoise(x * 0.45, y * 0.45, 180 + sd % 7)) + (v > 0 ? 0.3 : -0.1);
+      if (Math.abs(v) >= hw) continue;
+      const j = y * W + x; if (kind[j] !== 2) continue; kind[j] = 0;
+      bar[j] = rx > 4.2 && t > 0.14 && t < 0.5 && Math.abs(v) < hw - 1.2 && hash(x, y, 181) > 0.25 ? 2 : 1; } };
   const dirAt = (P0, skip) => { let best = 1e9, dir = [0, 1], w = 8; for (const c of CHANNELS) { if (c === skip) continue; const p = c[0];
     for (let i = 0; i < p.length - 1; i++) { const d = Math.hypot(p[i][0] - P0[0], p[i][1] - P0[1]); if (d < best) { best = d; dir = nrm(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); w = lerp(c[1], c[2], i / (p.length - 1)); } } } return [dir, w]; };
   for (const c of CHANNELS.slice(1)) { if (c[3]) continue; const p = c[0], [dp, wp] = dirAt(p[0], c), dc = nrm(p[1][0] - p[0][0], p[1][1] - p[0][1]), b = nrm(dp[0] + dc[0], dp[1] + dc[1]);
-    const o = Math.min(wp, c[1]) / 2 + 2.5; barAt(p[0][0] + b[0] * o, p[0][1] + b[1] * o, b[0], b[1], 4.5, 1.8); }
+    const o = Math.min(wp, c[1]) / 2; barAt(p[0][0] + b[0] * o, p[0][1] + b[1] * o, b[0], b[1], 5.5, 2); }   // the island's gravel head, joined to the land point, blunt upstream
   for (const [p, own] of [...[3, 4, 5].map((k) => [BECKS[k][0], null]), ...CHANNELS.filter((c) => c[3]).map((c) => [c[0], c])]) { const n = p.length, Q = p[n - 1], [dp] = dirAt(Q, own), di = nrm(Q[0] - p[n - 2][0], Q[1] - p[n - 2][1]), b = nrm(dp[0] + di[0], dp[1] + di[1]);
     barAt(Q[0] + b[0] * 5, Q[1] + b[1] * 5, b[0], b[1], 4, 1.6); }
   // under each sluice a small plunge pool
@@ -608,7 +617,12 @@ function bake(sunId) {
       else if (se) c = mix(P.road[0], INK, 0.35);
       else if ((y & 1) && (lx === 2 || cell > 0.75)) c = P.road[1];
       else c = P.road[clamp(Math.round(3 + (cell - 0.5) * 1.4 + ((y & 1) ? 0 : 0.4) + relief * 0.3), 2, 4)];
-    } else if (bar[i]) { c = !bar[i - W] ? P.mud[5] : !bar[i + W] ? P.mud[3] : P.mud[4];   // a gravel bar in a fork
+    } else if (bar[i]) {   // a bar: lit rim on the north-west, a wet dark edge on the south-east, gravel with stones, sedge on its crown
+      const wN = kind[i - W], wW = kind[i - 1], wS = kind[i + W], wE = kind[i + 1];
+      if (wS || (wE && !wN)) c = (x + y) & 1 ? P.mud[1] : P.mud[2];
+      else if (wN || wW) c = P.mud[5];
+      else if (bar[i] === 2) c = bar[i - W] === 2 ? P.sedge[hash(x, y, 183) > 0.5 ? 4 : 3] : P.sedge[2];
+      else { const h = hash(x, y, 182); c = h > 0.86 ? P.stone[4] : h > 0.78 ? P.mud[2] : P.mud[(x + 2 * y) % 3 ? 4 : 3]; }
     } else if (lane[i]) { c = !lane[i - W] || !lane[i - 1] ? P.mud[5] : !lane[i + W] || !lane[i + 1] ? mix(P.mud[2], INK, 0.2) : P.mud[4];   // the hamlet's lane
     } else if (dS[i] < 10 + vnoise(x * 0.05, y * 0.05, 71) * 10) { // the drowned shore: silt and mud flats, a little salt grass
       const t = 1.6 + dS[i] * 0.14 + (vnoise(x * 0.12, y * 0.3, 72) - 0.5) * 1.6 + relief * 0.4;

@@ -292,10 +292,22 @@ function buildGeo() {
     }
     kind[i] = k;
   }
-  // a gravel bar on the downstream lip of the beck's mouth, and one inside the Wolfrun's bend
-  for (const [bx, by, br] of [[59.6, 12.2, 1.3], [84, 6.2, 1.6]]) for (let y = Math.floor((by - 3) * U); y < (by + 3) * U; y++) for (let x = Math.floor((bx - 4) * U); x < (bx + 4) * U; x++) {
-    if (x < 0 || y < 0) continue; const i = y * W + x;
-    if (kind[i] === 3 && Math.hypot(x / U - bx, (y / U - by) * 1.6) < br + (vn(x / 3, y / 3, 47) - 0.5) * 0.6) { bar[i] = 1; kind[i] = 0; }
+  // a gravel bar on the downstream lip of the beck's mouth, and one inside the Wolfrun's bend (round 3, note 9: shaped by the
+  // flow in the river's own frame, rS along it (downstream +), rLat across: a blunt ragged head upstream, a tail tapering
+  // downstream, an uneven outline; barE is each bar pixel's depth in from its edge (px), read for the wet edge, the lit and
+  // shaded flanks and the top. The water's own pale band against land rings them in shallows.)
+  const barE = new Float32Array(N);
+  for (const [bx, by, R, Hd, T, seed] of [[59.6, 12.2, 4.2, 5, 15, 47], [84, 6.2, 5, 6, 19, 49]]) {
+    const ci = Math.round(by * U) * W + Math.round(bx * U), s0 = rS[ci], l0 = rLat[ci], id0 = rId[ci];
+    for (let y = Math.floor((by - 6) * U); y < (by + 6) * U; y++) for (let x = Math.floor((bx - 8) * U); x < (bx + 8) * U; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue; const i = y * W + x;
+      if (kind[i] !== 3 || rId[i] !== id0) continue;
+      const a = rS[i] - s0, c = rLat[i] - l0;
+      let hw = a < 0 ? R * Math.sqrt(Math.max(0, 1 - (a / Hd) ** 2)) ** 0.6 : R * Math.max(0, 1 - a / T) ** 1.4;
+      hw += (vn(x / 2.5, y / 2.5, seed) - 0.5) * (a < 0 ? 2.2 : 1.2) + (c > 0 ? 0.6 : -0.4) * Math.min(1, Math.max(0, a) / 6); // ragged; the tail leans
+      const f = hw - Math.abs(c - Math.max(0, a) * 0.08);
+      if (f > 0) { bar[i] = seed === 49 ? 2 : 1; kind[i] = 0; barE[i] = f; }
+    }
   }
   const water = new Uint8Array(N), land = new Uint8Array(N);
   for (let i = 0; i < N; i++) { water[i] = kind[i] ? 1 : 0; land[i] = kind[i] ? 0 : 1; }
@@ -409,7 +421,7 @@ function buildGeo() {
     if ((eu < hw || ev < hw) && !(fk === 2 && vn(x / 9, y / 9, 20) > 0.72)) hedge[i] = 1;
   }
 
-  GEO = { laneD, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, H: Hs, woodK, fieldId, fieldKind, hedge, crops, objs: null };
+  GEO = { barE, laneD, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, H: Hs, woodK, fieldId, fieldKind, hedge, crops, objs: null };
   GEO.objs = placeObjects(GEO);
   const flow = [], still = [];
   for (let i = 0; i < N; i++) {
@@ -803,7 +815,17 @@ function bake(sunName) {
       const [be, bt] = burghE(x, y), mq = Math.hypot((x - MUSTER[0]) / MUSTER[2], (y - MUSTER[1]) / MUSTER[3]) + (fbm(x * 0.05, y * 0.05, 501, 2) - 0.5) * 0.4;
       const camp = Math.min(Math.hypot((x - 612) / 92, (y - 356) / 50), Math.hypot((x - 520) / 20, (y - 318) / 22)) + (fbm(x * 0.04, y * 0.04, 502, 2) - 0.5) * 0.5;
       const w = G.wet[i], wd = G.woodK[i];
-      if (G.bar[i]) c = pick(WSAND, 0.6 + (h2(x >> 1, y >> 1, 48) - 0.5) * 0.4, x, y);
+      if (G.bar[i]) { // a gravel bar: wet dark rim, flanks lit toward the sun, a few stones; the bigger one a grassy crown
+        const e = G.barE[i], gx = G.barE[i + 1] - G.barE[i - 1], gy = G.barE[i + W] - G.barE[i - W], gl = Math.hypot(gx, gy) || 1;
+        const lit = -(gx * Lx + gy * Ly) / gl; // outward normal toward the sun: lit
+        if (e < 1.1) c = mix(WSAND[0], hx("#3c5a52"), lit > 0.3 ? 0.25 : 0.45);
+        else {
+          c = pick(WSAND, 0.5 + lit * 0.32 + Math.min(0.12, (e - 1.1) * 0.05) + (h2(x, y, 48) - 0.5) * 0.18, x, y);
+          if (G.bar[i] === 2 && e > 2.6 + (vn(x / 2, y / 2, 52) - 0.5) * 1.4) c = pick(LUSH, 0.45 + lit * 0.35, x, y); // a tuft of grass on its crown
+          else if (e > 1.6 && h2(x, y, 50) < 0.07) c = WSAND[1]; // a stone, its sunward pixel lit
+          else if (e > 1.6 && h2(x - Math.round(Lx * 1.4), y - Math.round(Ly * 1.4), 50) < 0.07) c = WSAND[4];
+        }
+      }
       else if (be < -3) c = fbm(x * 0.05, y * 0.05, 503, 3) > 0.56 ? pick(MEAD3, 0.3 + rel * 0.6, x, y) : pick(TRAMP, 0.45 + rel * 0.6 + (vn(x / 4, y / 4, 504) - 0.5) * 0.3, x, y);
       else if (mq < 1) c = pick(TRAMP, 0.62 + rel * 0.5 + (mq > 0.85 ? -0.2 : 0) + (vn(x / 3, y / 2, 505) > 0.75 ? -0.18 : 0), x, y);
       else if (camp < 1) c = fbm(x * 0.07, y * 0.07, 506, 2) > 0.55 - (1 - camp) * 0.2 ? pick(TRAMP, 0.35 + rel * 0.5, x, y) : pick(MEAD3, 0.18 + rel * 0.6, x, y);
