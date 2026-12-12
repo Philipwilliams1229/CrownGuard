@@ -22,6 +22,7 @@
 // oblique voxel projection; sculpted sprites in depth order; the living loop stamped over a still baked per sun).
 
 export const FRAMES = 16;
+export const DBG = {};   // lab checks only
 
 const S = 4;                     // art px per map unit
 const W = 960, H = 640;          // the patch, in art px
@@ -98,6 +99,9 @@ const RIVERS = [
   { name: "Ford Mere's beck in", k: 4, P: polyInfo([[248, 20], [234, 31], [224, 42], [217, 51]]), hw: (s) => 0.7 + 0.35 * sstep(0, 30, s), off: 4000 },
   { name: "Ford Mere's stream out", k: 4, P: polyInfo([[216, 61], [222, 70], [229, 79], [236, 91], [248, 104]]), hw: () => 1.05, off: 5000 },
 ];
+// rule (round 3, note 2): a river meets the sea by WIDENING smoothly over its last 12 units, shallowing as it goes,
+// so the banks run out into the shore with no neck or square step (the Marchbrook and the Thorn Water)
+for (const R of RIVERS.slice(0, 2)) { const L = R.P.L[R.P.L.length - 1], b = R.hw; R.mouthL = L; R.hw = (s) => b(s) + 3.4 * sstep(L - 12, L, s) ** 1.6; }
 const MERE = { u: 210, v: 56, rx: 10, ry: 6 };
 const CASTLE = { u: 123.5, v: 99.5, r: 6 };   // the Marshal's sea-keep on its rock over the harbour mouth
 const CAMP = [88, 65];                         // his muster camp outside the north gate
@@ -119,7 +123,7 @@ const LANES = [
   polyInfo([[108, 63], [108, 73]]),                                              // the stop to the north gate
   polyInfo([[108, 73], [108, 97]]),                                              // the high street to the quay
   polyInfo([[87, 90.5], [129, 90.5]]),                                               // the cross street
-  polyInfo([[-6, 98], [20, 94], [44, 90], [62, 86], [73, 82], [82, 77], [92, 73], [101, 72], [108, 73]]),   // the Greenwood lane, over the Marchbrook ford
+  polyInfo([[-6, 98], [20, 94], [44, 90], [62, 86], [73, 82], [82, 77], [92, 72.5], [100, 70.5], [105, 68.6], [108, 68]]),   // the Greenwood lane (joins the King's Road north of the gate towers), over the Marchbrook ford
   polyInfo([[195, 95], [194, 108], [192, 121]]),          // Gallows Cross south to the delta
   polyInfo([[139, 58], [142, 70], [143, 85], [142, 100], [140, 112]]),                                  // up onto Kestrel Head
 ];
@@ -131,9 +135,7 @@ const FORDS = [ { a: [166.5, 40.5], b: [176.5, 50] }, { a: [69.5, 83.6], b: [76,
 const FIELDS = [   // patch-unit quads, kinds stubble | plough | green | pasture
   { k: "stubble", p: [[60, 12], [86, 8], [90, 26], [64, 30]], rows: 0.25 },
   { k: "plough", p: [[66, 32], [92, 28], [96, 44], [70, 48]], rows: -0.2 },
-  { k: "green", p: [[84, 50], [92, 49], [93, 56], [85, 57]], rows: 0.1 },              // kitchen gardens under the wall
-  { k: "plough", p: [[93, 49], [100, 48], [101, 55], [94, 56]], rows: 1.4 },
-  { k: "plough", p: [[114, 61], [124, 61], [124, 67], [115, 68]], rows: 0.2 },
+  { k: "green", p: [[84, 47], [100, 46], [101.5, 57], [85, 58]], rows: 0.1 },          // the kitchen gardens under the wall, one plot (rule 1: no slivers)
   { k: "plough", p: [[116, 8], [142, 6], [144, 22], [118, 26]], rows: 1.1 },
   { k: "pasture", p: [[186, 34], [203, 31], [205, 45], [190, 49]], rows: 0 },
   { k: "stubble", p: [[166, 100], [188, 102], [187, 116], [168, 116]], rows: 1.2 },
@@ -284,6 +286,7 @@ let WINDOWS = [], CHIMNEYS = [], BANNERS = [], LAMPS = [];
 const house = (w, d, wh, roof, wall, o = {}) => {
   const rise = o.rise ?? Math.max(2, Math.round(d * 0.4)), lean = o.lean || 0, W2 = w + lean;
   const sp = new Sp(W2 + 2, d + wh + rise + 4, 1, d + wh + rise + 2), top = 2;
+  sp.fp = [W2, d];   // ground footprint (art px) for the road-overlap check
   const nL = lightOf(0, -0.7, 0.72), sL = lightOf(0, 0.6, 0.8), fL = lightOf(0, 1, 0.15), eL = lightOf(1, 0, 0.1);
   const wsL = lightOf(-0.7, 0, 0.72), esL = lightOf(0.7, 0, 0.72);
   const roofH = d + rise, half = Math.ceil(roofH / 2), mid = (w - 1) / 2;
@@ -331,6 +334,7 @@ const house = (w, d, wh, roof, wall, o = {}) => {
 const tower = (r, wh, roof, o = {}) => {
   const cone = o.cone ?? Math.round(r * 1.7), w = r * 2 + 1;
   const sp = new Sp(w + 2, wh + r + cone + 6, r + 1, wh + r + cone + 4), base = wh + r + cone + 3;
+  sp.fp = [w, r * 2]; sp.fpc = 1;
   for (let y = 0; y < wh; y++) for (let x = -r; x <= r; x++) {
     const nx = x / (r + 0.5), b = lightOf(nx, Math.sqrt(1 - nx * nx), 0.05);
     const t = 0.3 + 0.55 * b + ((y % 4 === 0 && (x + y) % 3) ? -0.06 : 0) + (hash(x + 9, y) - 0.5) * 0.1;
@@ -536,7 +540,8 @@ function build(sunId) {
       const [dr, sr] = nearest(R.P, u, v); if (dr > 6) continue;
       const hw = R.hw(sr), j = (fbm(u / 4 + R.off, v / 4, 2) - 0.5) * 0.35;
       wd = Math.min(wd, dr - hw);
-      if (!wk && !isle && !mole && ck >= 1.05 && dr < hw + j) { wk = R.k; d = hw + j - dr; s = sr + R.off; }
+      if (!wk && !isle && !mole && ck >= 1.05 && dr < hw + j) { wk = R.k; d = (hw + j - dr) * (R.mouthL ? 1 - 0.55 * sstep(R.mouthL - 12, R.mouthL, sr) : 1); s = sr + R.off; }
+      if (wk === 2 && s === 9000 && R.mouthL && sr > R.mouthL - 0.5 && dr < hw + 2.5) d = Math.max(d, 1.2 + 0.4 * (hw + 2.5 - dr));   // no surf line across a river's mouth
     }
     const dm = Math.hypot((u - MERE.u) / MERE.rx, (v - MERE.v) / MERE.ry) + (fbm(u / 3, v / 3, 2) - 0.5) * 0.22;
     if (dm < 1) { wk = 3; d = (1 - dm) * 4; mud = 0; }
@@ -677,7 +682,7 @@ function build(sunId) {
     for (let j = 0; j < steps; j++) { const t = (j + 0.5) / steps; add(wallPiece(3, 8, Math.cos(a0), Math.sin(a0)), lerp(u0, u1, t) - 0.375, lerp(v0, v1, t), { wall: 1, wban: k % 14 === 7 && j === 0 }); }
   }
   for (const k of [firstK, lastK]) add(tower(4, 15, ROOF_SLATE, { win: true, cone: 9 }), wallPts[k][0], wallPts[k][1] + 0.2, { ctower: 1 });
-  { const [gu, gv] = wallPts[gateK]; for (const du of [-2.2, 2.2]) add(tower(4, 16, ROOF_SLATE, { win: true, cone: 9 }), gu + du - 0.4, gv + 0.2, du < 0 ? { ctower: 1 } : {}); }
+  { const [gu, gv] = wallPts[gateK]; for (const du of [-2.5, 2.5]) add(tower(4, 16, ROOF_SLATE, { win: true, cone: 9 }), gu + du - 0.4, gv + 0.2, du < 0 ? { ctower: 1 } : {}); }
   // the market square: a cross and a well; St Ives' church to its west, the guild hall to its east
   add(miniSprite("cross"), 106.6, 84.6); add(miniSprite("well"), 110, 87.2);
   add(house(28, 9, 11, ROOF_SLATE, WALL_STONE, { rise: 5, door: false }), 91.5, 85, { big: 1 });
@@ -880,6 +885,15 @@ function build(sunId) {
   };
   for (const o of objs) o.sy = o.Y - HAt(o.X, o.Y) * KZ;
   objs.sort((a, b) => a.Y - b.Y);
+  // check (rule 5): no building's footprint on a road or lane
+  DBG.hits = [];
+  for (const o of objs) if (o.sp.fp) {
+    const [fw, fd] = o.sp.fp, x0 = (o.X - (o.sp.fpc ? fw / 2 : 1)) / S, y1 = o.Y / S + (o.sp.fpc ? fd / (2 * S) : 0), y0 = y1 - fd / S;
+    for (let u = x0; u <= x0 + fw / S + 1e-6; u += 0.25) for (let v = y0; v <= y1 + 1e-6; v += 0.25) {
+      const r = ROAD.some((P) => nearest(P, u, v)[0] < 1.5), l = LANES.some((P) => nearest(P, u, v)[0] < 0.75);
+      if (r || l) { DBG.hits.push([+(o.X / S).toFixed(1), +(o.Y / S).toFixed(1), r ? "road" : "lane", fw, fd]); u = 1e9; break; }
+    }
+  }
   for (const o of objs) {
     const [x0, y0] = blit(o.sp, o.X, o.sy);
     if (o.keep) BANNERS.push([x0 + o.sp.top[0], y0 + o.sp.top[1], 2]);
