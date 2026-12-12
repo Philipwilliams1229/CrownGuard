@@ -108,7 +108,7 @@ const FALLS = [
 // the two small towns and the ruin (round 2)
 const ALDBRIDGE = { u: 113, v: 42, rx: 9.5, ry: 9 };   // a bridge town at the North Bridge, walled on its north and east
 const THORNHILL = { u: 190, v: 96, rx: 8, ry: 6.5 };   // a hill town on a knoll by the east fields, a full small ring
-const EALDWATCH = { u: 8, v: 52, rx: 6, ry: 4.6 };     // the ruined border fort at the west edge
+const EALDWATCH = { u: 9, v: 52, rx: 7, ry: 5.2 };     // the ruined border fort at the west edge
 const TOWNS = [ALDBRIDGE, THORNHILL, EALDWATCH];
 const ROCK = { u: 101, v: 100, r: 10.5 };                       // the citadel's rock
 const CITY = { u: 101, v: 120, rx: 33, ry: 24 };                // the walled town
@@ -521,7 +521,7 @@ function build(sunId) {
     }
     if (wk === 4 && Math.hypot(u - FORD[0], v - FORD[1]) < 2.2) d = Math.min(d, 0.15);     // the ford runs shallow and pale
     let foam = 0;
-    if ((wk === 1 && v > 13 && v < 21 && u < 105) || (wk === 4 && v < 10 && u > 160)) foam = 1;   // rapids at the gorge mouth, the beck's cascade out of the range
+    if ((wk === 1 && v > 14.5 && v < 19.5 && u < 105) || (wk === 4 && v < 10 && u > 160)) foam = 1;   // rapids at the gorge mouth, the beck's cascade out of the range
     for (const [bu, bv, brx, bry] of BARS) if (Math.hypot((u - bu) / brx, (v - bv) / bry) < 1) { wk = 0; isle = 2; }
     const yn = yAtX(FN, u), ys = yAtX(FS, u);
     let fd = -1;
@@ -672,7 +672,7 @@ function build(sunId) {
   const inCity = (u, v, k = 1) => Math.hypot((u - CITY.u) / CITY.rx, (v - CITY.v) / CITY.ry) < k;
   const add = (sp, u, v, o = {}) => objs.push({ sp, X: u * S, Y: v * S, ...o });
   const place = (kind, u, v, s = rnd()) => add(treeSprite(kind, s, (u * 131 + v * 71) | 0), u, v);
-  const fieldAt = (u, v) => FIELDS.some((f) => inPoly(f.p, u, v)) || TOWNS.some((T) => Math.hypot((u - T.u) / (T.rx + 1.5), (v - T.v) / (T.ry + 1.5)) < 1);
+  const fieldAt = (u, v) => FIELDS.some((f) => inPoly(f.p, u, v)) || TOWNS.some((T) => Math.hypot((u - T.u) / (T.rx + 1.5), (v - T.v) / (T.ry + 1.5)) < 1) || FALLS.some((F) => F.some(([a, b]) => Math.hypot(u - a, v - b) < 2.4));
   // woods: by density fields
   RNG = 12345;
   const woods = [
@@ -878,11 +878,11 @@ function build(sunId) {
     const breachA = Math.abs(a - 35), breachB = Math.abs(a + 120);          // two breaches; the wall steps down into each
     const k = Math.min(breachA / 26, breachB / 18, 1);
     if (k < 0.25) { if (rnd() < 0.5) add(stone(2 + ((rnd() * 2) | 0), 2, a | 0), u + (rnd() - 0.5) * 1.5, v + (rnd() - 0.2) * 1.2); continue; }
-    const hgt = Math.round(2 + 6 * k * k), hs = [hgt, hgt - (k < 0.8 ? 1 : 0), Math.max(1, hgt - (k < 0.8 ? 2 : 0))];
+    const hgt = Math.round(3 + 8 * k * k), hs = [hgt, hgt - (k < 0.8 ? 1 : 0), Math.max(1, hgt - (k < 0.8 ? 2 : 0))];
     add(ruinWall(rnd() < 0.5 ? hs : hs.reverse(), Math.cos(r), Math.sin(r), a | 0), u - 0.375, v, { wall: 1 });
   }
-  { const [u, v] = at(EALDWATCH, -60); add(ruinTower(5, 30, 3), u, v); }
-  { const [u, v] = at(EALDWATCH, 130); add(ruinTower(4, 14, 8), u, v); }
+  { const [u, v] = at(EALDWATCH, -60); add(ruinTower(7, 28, 3), u, v); }
+  { const [u, v] = at(EALDWATCH, 130); add(ruinTower(5, 16, 8), u, v); }
   { const [u, v] = at(EALDWATCH, 200); add(ruinTower(3, 9, 12), u, v); }                                      // the gate stump
   for (let k = 0; k < 9; k++) add(stone(2 + ((rnd() * 2) | 0), 1 + ((rnd() * 2) | 0), k), EALDWATCH.u - 4 + rnd() * 8, EALDWATCH.v + 2 + rnd() * 3.5);
   place("thorn", EALDWATCH.u + 1.2, EALDWATCH.v + 0.6, 0.9); place("beech", EALDWATCH.u - 1.6, EALDWATCH.v - 0.6, 0.15);
@@ -978,7 +978,7 @@ function build(sunId) {
             if (wk === 2 && band > 0.93 && hash(x >> 1, sy) < 0.5) c = mix(c, [255, 214, 150], 0.65);
             else if (hash(x >> 1, sy) < 0.01 * SUN.warm) c = mix(c, [255, 214, 150], 0.7);
           }
-          if (fom[i]) { c = mix(c, [226, 238, 234], 0.35 + 0.25 * ((x + (sy >> 1)) & 1)); wpx.push(sy * W + x, 6, dep[i], along[i], wy); }
+          if (fom[i]) { c = mix(c, [226, 238, 234], hash(x >> 1, wy >> 3) > 0.5 ? 0.6 : 0.12); wpx.push(sy * W + x, 6, dep[i], along[i], wy); }
           else wpx.push(sy * W + x, wk, dep[i], along[i], wy);
         } else {
           const m = wk ? MAT.EARTH : mat[i];
@@ -1065,14 +1065,20 @@ function build(sunId) {
   // falls (round 2): a two-pixel thread of white water down the rock, a darker wet line beside it, a pool of foam
   // at its foot. Drawn only where the land it lies on is what the camera sees there.
   for (const F of FALLS) {
-    const P = polyInfo(F), tot = P.L[P.L.length - 1];
+    const P = polyInfo(F), tot = P.L[P.L.length - 1]; let last = null;
     for (let a = 0; a <= tot; a += 0.08) {
       let k = 0; while (k + 2 < P.L.length && P.L[k + 1] < a) k++;
       const t = clamp((a - P.L[k]) / ((P.L[k + 1] - P.L[k]) || 1)), u = lerp(P.pts[k][0], P.pts[k + 1][0], t), v = lerp(P.pts[k][1], P.pts[k + 1][1], t);
       const x = Math.round(u * S), wy = Math.round(v * S), sy = Math.round(wy - HAt(x, wy) * KZ);
-      if (x < 1 || x >= W - 2 || sy < 0 || sy >= H || Math.abs(depth[sy * W + x] - wy) > 6) continue;
-      for (const [dx, cc] of [[0, [232, 242, 240]], [1, [176, 212, 210]], [2, mix(WATER[4], INK, 0.2)]]) { const o = (sy * W + x + dx) * 4; pix[o] = cc[0]; pix[o + 1] = cc[1]; pix[o + 2] = cc[2]; }
-      wpx.push(sy * W + x, 6, 1, a * 4, wy);
+      if (x < 1 || x >= W - 2 || sy < 0 || sy >= H || Math.abs(depth[sy * W + x] - wy) > 6) { last = null; continue; }
+      // one unbroken thread: fill the rows between this sample and the last one seen
+      const y0 = last && Math.abs(last[1] - sy) < 14 ? last[1] : sy;
+      for (let yy = Math.min(y0, sy); yy <= Math.max(y0, sy); yy++) {
+        const xx = last && y0 !== sy ? Math.round(lerp(last[0], x, (yy - y0) / (sy - y0))) : x;
+        for (const [dx, cc] of [[0, [232, 242, 240]], [1, [176, 212, 210]], [2, mix(WATER[4], INK, 0.2)]]) { const o = (yy * W + xx + dx) * 4; pix[o] = cc[0]; pix[o + 1] = cc[1]; pix[o + 2] = cc[2]; }
+        wpx.push(yy * W + xx, 6, 1, a * 4, wy);
+      }
+      last = [x, sy];
     }
     const [fu, fv] = F[F.length - 1], fx = Math.round(fu * S), fwy = Math.round(fv * S), fsy = Math.round(fwy - HAt(fx, fwy) * KZ);
     for (let yy = -1; yy <= 2; yy++) for (let xx = -4; xx <= 4; xx++) if ((xx / 4.5) ** 2 + (yy / 2.2) ** 2 < 1) { const o = ((fsy + yy) * W + fx + xx) * 4; if (o >= 0 && o < pix.length) { const cc = (xx + yy) & 1 ? [210, 230, 228] : [150, 196, 196]; pix[o] = cc[0]; pix[o + 1] = cc[1]; pix[o + 2] = cc[2]; wpx.push((fsy + yy) * W + fx + xx, 6, 1, xx * 3 + yy * 7, fwy); } }
