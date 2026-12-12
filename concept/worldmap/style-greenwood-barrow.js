@@ -468,6 +468,12 @@ function placeObjects(G) {
         if (!okLand(j, tx, ty) || G.fieldId[j] >= 0) continue; lone(tx, ty, 5.5 + R3() * 1.5, sp); }
     }
   }
+  for (let n = 0; n < 9000; n++) {
+    const x = R3() * W, y = R3() * H, i = at(x, y); if (!okLand(i, x, y) || G.fieldId[i] >= 0 || G.woodK[i] || G.wet[i] > 0.4) continue;
+    const near = BARROWS.some(([bx, by, brx]) => Math.hypot(x / U - bx, y / U - by) < brx / U + 9);
+    if (near && fbm(x * 0.012, y * 0.014, 511, 3) > 0.5 && R3() < 0.05) lone(x, y, 2.6 + R3() * 1.2, R3() < 0.5 ? YEW : ALDER);
+  }
+  for (const [xu, yu] of [[44, 98], [88, 36], [158, 60], [200, 108], [10, 92], [128, 106]]) lone(xu * U, yu * U, 6.5, OAK);
   // willows and alders along the Wolfrun, the beck and the tarn
   for (let n = 0; n < 3000; n++) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (!okLand(i, x, y)) continue;
@@ -709,7 +715,9 @@ function bake(sunName) {
       const n = norm3(-gx, -gy, 1.4), dot = n[0] * L[0] + n[1] * L[1] + n[2] * L[2];
       const rel = (dot - L[2]) * (golden ? 1.0 : 2.2);
       lk = clamp(golden ? dot * 1.5 : dot * 1.1);
-      const mott = (fbm(x * 0.018, y * 0.018, 71, 3) - 0.5) * 0.5, bv = 0.52 + rel + mott;
+      const dhl = Math.hypot(xu - HILL[0], (yu - HILL[1]) * 1.15) + (fbm(xu * 0.12, yu * 0.12, 321, 2) - 0.5) * 6;
+      const hillT = dhl < 30 ? ((xu - HILL[0]) * Lx + (yu - HILL[1]) * Ly) / Math.max(8, dhl) : 0; // + toward the sun
+      const mott = (fbm(x * 0.018, y * 0.018, 71, 3) - 0.5) * 0.5, bv = 0.52 + rel + mott + (dhl < 30 ? (hillT > 0.35 ? 0.14 : hillT < -0.35 ? -0.24 : 0) : 0);
       const [be] = burghE(x, y), mq = Math.hypot((x - MUSTER[0]) / MUSTER[2], (y - MUSTER[1]) / MUSTER[3]) + (fbm(x * 0.05, y * 0.05, 501, 2) - 0.5) * 0.4;
       const camp = Math.min(Math.hypot((x - 612) / 92, (y - 356) / 50), Math.hypot((x - 520) / 20, (y - 318) / 22)) + (fbm(x * 0.04, y * 0.04, 502, 2) - 0.5) * 0.5;
       const w = G.wet[i], wd = G.woodK[i];
@@ -734,6 +742,7 @@ function bake(sunName) {
       else {
         const lush = G.dL[i] < 10 ? 1 : 0;
         c = lush ? pick(LUSH, bv + 0.05, x, y) : pick(MEAD3, 0.44 + (bv - 0.52) * 1.25 + (vn(x / 30, y / 22, 79) - 0.5) * 0.35, x, y);
+        if (dhl < 30 && hillT < -0.35 && G.roadD[i] > 6) c = mix(c, INK, 0.12);
       }
       if (be > 7 && be < 12 && angD(burghE(x, y)[1], GATE) > 0.16 && angD(burghE(x, y)[1], POSTERN) > 0.1 && G.roadD[i] > 6) { c = pick(WETM, be < 9 ? 0.12 : 0.32, x, y); lk = 0.3; } // the burgh's old ditch
       else if (G.fieldId[i] < 0 && !wd && camp >= 1 && be > 12 && w < 0.45 && BARROWS.some(([bx, by, brx]) => Math.hypot(xu - bx, yu - by) < brx / U + 9) && fbm(x * 0.012, y * 0.014, 511, 3) > 0.47)
@@ -809,7 +818,7 @@ function bake(sunName) {
     else if (o.t === "tower") { const s = towerSprite(o.o.st, (o.x + o.y) | 0, L, golden); stamp(F, s, o.x, o.y, 0, side); winsOf(s, o.x, o.y); if (o.o.st === "hide" && h2(o.x, o.y, 3) > 0.4) BANNERS.push([o.x, o.y - 27, (o.x & 1)]); }
     else if (o.t === "gatehouse") { stamp(F, gateSprite(L, golden), o.x, o.y, 0, side); BANNERS.push([o.x, o.y - 30, 0]); }
     else if (o.t === "rubble") stamp(F, rubbleSprite(o.o.n, L), o.x, o.y, sh, side, 0.6);
-    else if (o.t === "tent") { const s = tentSprite(o.o, L, golden); stamp(F, s, o.x, o.y, sh, side); winsOf(s, o.x, o.y); if (o.o.chief) BANNERS.push([o.x, o.y - 18, 1]); }
+    else if (o.t === "tent") { const s = tentSprite(o.o, L, golden); stamp(F, s, o.x, o.y, sh, side, 0.4); winsOf(s, o.x, o.y); if (o.o.chief) BANNERS.push([o.x, o.y - 18, 1]); }
     else if (o.t === "fire") { stamp(F, fireSprite(), o.x, o.y, 0, side, 0); FIRES.push([o.x, o.y]); CH.push([o.x, o.y - 2, 2]); }
     else if (o.t === "totem") stamp(F, totemSprite((o.x + o.y) | 0, L), o.x, o.y, sh, side, 0.6);
     else if (o.t === "skull") stamp(F, skullPoleSprite(L), o.x, o.y, sh, side, 0.5);

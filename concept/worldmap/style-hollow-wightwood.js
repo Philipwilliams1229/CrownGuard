@@ -552,16 +552,17 @@ function sluiceV() { return memo("sluV", () => { const s = new Spr(5, 14, 2, 13)
 // ---------- the country (art px; map units x 1215..1455, y 878..1038) ----------
 const STOPS = [[584, 252], [414, 588]];                       // Wightwood (hl3), Drownholm
 const STOP_R = 26;
+const CLEARS = [[598, 262, 30], [426, 594, 26]];              // the worn muddy clearing beside each stop, the road along its edge
 const ROAD = [[674, -14], [654, 62], [624, 150], [598, 214], [584, 252], [530, 278], [452, 294], [386, 334], [344, 402], [348, 480],
   [380, 548], [414, 588], [406, 624], [398, 662]];
 const SPUR = [[584, 262], [580, 302], [575, 338], [570, 380]]; // the causeway in to the seat's gate
-const MEND = [314, 332];                                      // the broken span, mended in timber
+const MEND = [306, 334];                                      // the broken span, mended in timber
 const BRIDGE = [404, 620];                                    // Drownholm's bridge over the Drown
 const HEART = { x: -60, y: 330, rx: 232, ry: 140 };          // the Drowned Heart, its east shore on the left edge
 const MERE = { x: 562, y: 424, rx: 152, ry: 94 };             // the black mere (the layout's Wight Pool): its main body
 const LOBES = [MERE, { x: 440, y: 500, rx: 120, ry: 48 }, { x: 690, y: 486, rx: 70, ry: 30 }, { x: 400, y: 420, rx: 70, ry: 26 }, { x: 540, y: 548, rx: 70, ry: 30 }];   // and its arms
 const ISLE = { x: 566, y: 432, rx: 112, ry: 62 };             // the seat's holm
-const ABBEY = { x: 742, y: -34, rx: 74, ry: 40 };             // Abbeymere, its south shore on the top edge
+const ABBEY = { x: 742, y: -24, rx: 80, ry: 40 };             // Abbeymere, its south shore on the top edge
 const FLOOD = 1.5;                                            // the drowned wood: the mere's flood out to this (on the flood field)
 const CHANNELS = [                                            // [points, width at head, width at tail]
   [[[150, 372], [214, 428], [268, 494], [318, 552], [372, 602], [430, 636], [480, 680]], 14, 18],   // the Drown, out of the Drowned Heart
@@ -569,8 +570,8 @@ const CHANNELS = [                                            // [points, width 
   [[[708, 402], [738, 392], [764, 376], [790, 356], [830, 340]], 9, 12],                            // the Lode, out by the sluice to the sea
 ];
 const COAST = [[-20, 852], [80, 930], [168, 1010], [262, 884], [336, 782], [420, 830], [528, 910], [620, 812], [700, 740]];   // [y, x]: sea east of x
-const HAMLET = { x: 178, y: 228 };
-const LANE = [[196, 236], [262, 262], [326, 298], [386, 334]];
+const HAMLET = { x: 184, y: 252 };
+const LANE = [[204, 254], [262, 270], [326, 300], [386, 334]];
 const DRY = [[584, 252, 46, 38], [640, 276, 54, 26], [HAMLET.x, HAMLET.y, 44, 28], [414, 588, 34, 30]];
 const WOODS = [[470, 570, 110, 32], [772, 470, 40, 64], [70, 120, 100, 56], [300, 470, 46, 60]];
 const POOLS = [[300, 168, 22, 9], [108, 520, 28, 12], [560, 606, 30, 10], [784, 584, 22, 9]];
@@ -579,7 +580,7 @@ const mereQ = (x, y) => Math.min(...LOBES.map((o) => qE(o, x, y))) + (fbm(x * 0.
 const floodQ = (x, y) => mereQ(x, y) - (fbm(x * 0.008, y * 0.011, 57) - 0.42) * 2.2 - smoothstep(560, 300, x) * 0.25;
 // the drowned wood: a broad ragged tract round the mere, more of it west and south; > 0 inside
 const woodZ = (x, y) => 1 - Math.hypot((x - 500) / 330, (y - 450) / 205) + (fbm(x * 0.006, y * 0.008, 61) - 0.5) * 0.9;
-const lagoon = (x, y, wz) => fbm(x * 0.022, y * 0.03, 62, 4) + wz * 0.4 > 0.64;   // the black water between the drowned trunks
+const lagoon = (x, y, wz) => fbm(x * 0.022, y * 0.03, 62, 4) + wz * 0.45 > 0.6;   // the black water between the drowned trunks
 const isleQ = (x, y) => qE(ISLE, x, y) + (fbm(x * 0.03, y * 0.03, 53) - 0.5) * 0.3;
 const dryQ = (x, y) => DRY.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1);
 // the drowned streets of the seat's low east end
@@ -589,7 +590,7 @@ const PEATS = (() => { const R = rng(91), out = [];
   for (let r = 0; r < 5; r++) { let x = 244 + (R() * 20 | 0) + r * 6; const y = 122 + r * 18; while (x < 450 - r * 16) { const w = 22 + (R() * 16 | 0);
     if (R() > 0.3 && !(x > 330 && x < 372 && r > 1)) out.push([x, y + (R() * 4 | 0) - 2, w, R() < 0.25]); x += w + 6 + (R() * 14 | 0); } }
   return out; })();
-const inPeat = (x, y) => { for (const [px, py, pw, wet] of PEATS) if (x >= px && x < px + pw && y >= py && y < py + 6) return { dy: y - py, wet }; return null; };
+const inPeat = (x, y) => { for (const [px, py, pw, wet] of PEATS) if (x >= px && x < px + pw && y >= py && y < py + 7) return { dy: Math.min(5, y - py), wet }; return null; };
 
 // ---------- field building ----------
 function fields() {
@@ -624,7 +625,7 @@ function fields() {
     for (let i = 1; i < sp.length; i++) L.push(L[i - 1] + Math.hypot(sp[i][0] - sp[i - 1][0], sp[i][1] - sp[i - 1][1]));
     const tot = L[L.length - 1];
     for (let i = 0; i < sp.length - 1; i++) {
-      const a = sp[i], b = sp[i + 1], wmax = Math.max(w0, w1) / 2 + 3;
+      const a = sp[i], b = sp[i + 1], wmax = Math.max(w0, w1) * 1.25 + 3;
       const x0 = Math.max(0, Math.floor(Math.min(a[0], b[0]) - wmax)), x1 = Math.min(W - 1, Math.ceil(Math.max(a[0], b[0]) + wmax));
       const y0 = Math.max(0, Math.floor(Math.min(a[1], b[1]) - wmax)), y1 = Math.min(H - 1, Math.ceil(Math.max(a[1], b[1]) + wmax));
       const ddx = b[0] - a[0], ddy = b[1] - a[1], ll = ddx * ddx + ddy * ddy || 1;
@@ -634,11 +635,15 @@ function fields() {
         const w = lerp(w0, w1, sp_ / tot) * (0.85 + 0.3 * vnoise(sp_ * 0.05, tag, 41)) / 2;
         const q = (d + (vnoise(x * 0.3, y * 0.3, 43) - 0.5) * 1.2) / w;
         const j = y * W + x;
-        if (q < 1 && q < rd[j]) { rd[j] = q; rs[j] = sp_; if (kind[j] !== 3 && kind[j] !== 1) kind[j] = 2; else if (kind[j] === 1) rs[j] = -1; }
+        if (q < 2.4) bank[j] = 1;
+        if (q < 1 && q < rd[j]) { rd[j] = q; rs[j] = sp_; const open = kind[j] === 1 && (fz[j] < 1 || qE(HEART, x, y) < 1.05 || qE(ABBEY, x, y) < 1.05);
+          if (kind[j] !== 3 && !open) kind[j] = 2; else if (kind[j] === 1) rs[j] = -1; }
       }
     }
   };
+  const bank = new Uint8Array(N);
   CHANNELS.forEach((c, k) => lay(c, k));
+  for (let j = 0; j < N; j++) if (bank[j] && kind[j] === 1 && fz[j] >= 1.05) { const x = j % W, y = (j / W) | 0; if (qE(HEART, x, y) > 1.1 && qE(ABBEY, x, y) > 1.1) kind[j] = 0; }   // the river keeps its banks through the drowned wood
   // the roads: the King's-era causeway and the spur in to the seat (made ground over the water, save the mended span)
   const pave = (pts, v) => { const sp = smooth(pts, 10);
     for (let i = 0; i < sp.length - 1; i++) { const a = sp[i], b = sp[i + 1];
@@ -711,7 +716,7 @@ function bake(sunId) {
     const relief = clamp((r - 1) * (S.cast ? 1.1 : 2.2), -2.4, 1.6);
     const wet = Math.max(clamp(1 - dW[i] / 26), ff[i] > 0 ? 0.85 : 0), iq = isleQ(x, y);
     const blight = clamp(ff[i] * 1.6 + 0.35);            // the ground dying toward the seat
-    const sd = Math.min(...STOPS.map(([sx, sy]) => Math.hypot(sx - x, sy - y) - STOP_R - 1 - (vnoise(x * 0.07, y * 0.07, 170) - 0.5) * 22 - (vnoise(x * 0.2, y * 0.2, 172) - 0.5) * 6));
+    const sd = Math.min(...CLEARS.map(([sx, sy, sr]) => Math.hypot(sx - x, sy - y) - sr - 1 - (vnoise(x * 0.07, y * 0.07, 170) - 0.5) * 22 - (vnoise(x * 0.2, y * 0.2, 172) - 0.5) * 6));
     const pe = inPeat(x, y);
     let c;
     if (road[i]) { // the causeway: cobbles in a 3 x 2 bond, a lit line on the north-west edge, a shaded one on the south-east
@@ -751,11 +756,11 @@ function bake(sunId) {
         c = mix(c, pickG(P.bone, 2.2 + relief, x, y), smoothstep(0.5, 0.62, fbm(x * 0.04, y * 0.05, 109)) * 0.45 * blight);   // grass gone grey by the seat
         if (dW[i] < 2.5 && vnoise(x * 0.06, y * 0.06, 110) > 0.55) c = mix(c, pickG(P.ochre, 3.5 + relief, x, y), 0.6);
       }
-      if (pe) c = pe.dy === 0 ? P.mud[3] : pe.dy < 3 ? P.peat[pe.dy === 1 ? 3 : 2] : pe.wet ? (pe.dy === 3 ? P.fenW[4] : P.fenW[2]) : P.peat[pe.dy === 5 ? 1 : 2];   // a peat cutting: lip, cut face, floor (or black water)
+      if (pe) c = pe.dy === 0 ? mix(c, P.peat[3], 0.6) : pe.dy < 3 ? P.peat[pe.dy === 1 ? 3 : 2] : pe.wet ? (pe.dy === 3 ? P.fenW[4] : P.fenW[2]) : P.peat[pe.dy === 5 ? 0 : 1];   // a peat cutting: lip, cut face, floor (or black water)
     }
     if (sd < 0 && !road[i]) {   // a stop: the ground trampled to bare mud in drifts, worn grass between, a ragged edge
       const bare = vnoise(x * 0.06, y * 0.06, 171) - sd * 0.02;
-      c = mix(c, bare > 0.62 ? P.mud[3] : P.mud[4], bare > 0.45 ? 0.6 : 0.32);
+      c = mix(c, bare > 0.62 ? P.mud[3] : P.mud[4], bare > 0.45 ? 0.75 : 0.45);
       if (sd > -2 && bay(x, y) < 0.5) c = mix(c, P.mud[3], 0.2);
     }
     put(i, c);
@@ -856,10 +861,10 @@ function bake(sunId) {
   // the drowned wood: grey trunks standing in the shallows, thinning toward the open mere; fallen boles among them
   for (let gy = 150; gy < 660; gy += 5) for (let gx = (gy / 5) % 2 ? 3 : 0; gx < 860; gx += 7) {
     const x = gx + (R() - 0.5) * 5, y = gy + (R() - 0.5) * 4, i = (y | 0) * W + (x | 0);
-    if (x < 0 || y < 0 || x >= W || y >= H || ff[i] < 0 || fz[i] < 1.06 || isleQ(x, y) < 1.15 || road[i] || dR[i] < 5 || dryQ(x, y) || nearSpur(x, y, 11)) continue;
+    if (x < 0 || y < 0 || x >= W || y >= H || ff[i] < 0 || fz[i] < 1.06 || dC[i] < 9 || isleQ(x, y) < 1.15 || road[i] || dR[i] < 5 || dryQ(x, y) || nearSpur(x, y, 11)) continue;
     if (STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + 6) || kind[i] === 2 || kind[i] === 3) continue;
     const wetI = kind[i] === 1;
-    const dens = (0.22 + 0.5 * smoothstep(0, 0.35, ff[i])) * (0.35 + 0.65 * smoothstep(0.3, 0.6, fbm(x * 0.03, y * 0.03, 215))) * smoothstep(1.06, 1.3, fz[i]);
+    const dens = (0.18 + 0.42 * smoothstep(0, 0.35, ff[i])) * (0.3 + 0.7 * smoothstep(0.3, 0.6, fbm(x * 0.03, y * 0.03, 215))) * smoothstep(1.06, 1.3, fz[i]) * (wetI ? 1 : 0.6);
     if (R() > dens) continue;
     if (R() < 0.06) { add(bole((R() * 8) | 0), x, y, wetI ? { wet: 1, reflect: 1 } : {}); continue; }
     if (!wetI && R() < 0.12) { add(R() < 0.5 ? alder((R() * 12) | 0) : willow((R() * 12) | 0, true), x, y, { tree: 1 }); continue; }   // a living tree on a hummock
@@ -895,8 +900,8 @@ function bake(sunId) {
   // ---- the seat ----
   for (const w of wallArcs()) items.push(w);
   const kp = add(seatKeep(), 526, 422, { seat: 1 });
-  add(gatehouse(), WR.x, WR.y - WR.ry + 4);
-  add(church(), 632, 430);
+  add(gatehouse(), WR.x, WR.y - WR.ry + 4, { seat: 1 });
+  add(church(), 632, 430, { seat: 1 });
   for (const [a, big] of [[Math.PI, 1], [-0.55, 1], [2.55, 1], [1.2, 1], [0.02, 1]]) add(stump(), WR.x + Math.cos(a) * WR.rx, WR.y + Math.sin(a) * WR.ry + 3);
   for (const [g] of GAPS.slice(1)) for (let k = -1; k <= 1; k++) { const a = g + k * 0.06, x = WR.x + Math.cos(a) * WR.rx * (1.04 + 0.03 * k), y = WR.y + Math.sin(a) * WR.ry * 1.05 + 2;
     add(cairn(60 + k + Math.round(g * 10), 0.7 + 0.2 * (k === 0)), x, y, { wet: kind[(y | 0) * W + (x | 0)] ? 1 : 0 }); }
@@ -916,7 +921,7 @@ function bake(sunId) {
   for (const [x, y] of [[541, 458], [567, 424], [650, 300]]) if (!kind[y * W + x]) { add(bonePyre(), x, y); fires.push([x, y - 3]); }
   // the landing: a gibbet by the stop, a field of opened graves, green lanterns along the causeway
   add(gibbet(), 628, 252);
-  for (let gy = 264; gy < 294; gy += 6) for (let gx = 614; gx < 668; gx += 6) { const x = gx + (gy % 3), y = gy, i = y * W + x; if (kind[i] || road[i] || dR[i] < 3 || Math.hypot(x - 650, y - 300) < 9) continue;
+  for (let gy = 264; gy < 294; gy += 6) for (let gx = 614; gx < 668; gx += 6) { const x = gx + Math.round((hash(gx, gy, 872) - 0.5) * 4), y = gy + Math.round((hash(gx, gy, 873) - 0.5) * 3), i = y * W + x; if (kind[i] || road[i] || dR[i] < 3 || Math.hypot(x - 650, y - 300) < 9 || hash(gx, gy, 874) < 0.35 || Math.hypot((x - 640) / 30, (y - 278) / 16) > 1) continue;
     add(hash(gx, gy, 871) < 0.55 ? openGrave(gx * 3 + gy) : grave(gx + gy * 5), x, y); }
   { const sp = smooth(SPUR, 20); let acc = 0;
     for (let k = 1; k < sp.length; k++) { acc += Math.hypot(sp[k][0] - sp[k - 1][0], sp[k][1] - sp[k - 1][1]); if (acc < 16) continue; acc = 0;
@@ -929,7 +934,7 @@ function bake(sunId) {
   add(wellHead(), HAMLET.x - 8, HAMLET.y + 10);
   add(lantern(), HAMLET.x + 26, HAMLET.y + 8);
   for (let k = 0; k < 3; k++) add(peatStack(k), HAMLET.x + 36 + k * 8, HAMLET.y - 10 + k * 3);
-  for (let k = 0; k < 7; k++) { const p = PEATS[(k * 5) % PEATS.length]; add(peatStack(k + 3), p[0] + p[2] + 2, p[1] + 3); }
+  for (let k = 0; k < 7; k++) { const p = PEATS[(k * 5) % PEATS.length]; add(peatStack(k + 3), p[0] + 4 + (k * 7) % Math.max(1, p[2] - 8), p[1] - 3); }   // stacks drying on the bank above each cut
   { const shore = []; for (let y = HAMLET.y + 6; y < HAMLET.y + 70; y += 2) for (let x = HAMLET.x - 70; x < HAMLET.x + 10; x += 2) { const i = y * W + x; if (kind[i] === 1 && dL[i] > 2 && dL[i] < 4) shore.push([x, y]); }
     shore.sort((a, b) => Math.hypot(a[0] - HAMLET.x, a[1] - HAMLET.y) - Math.hypot(b[0] - HAMLET.x, b[1] - HAMLET.y));
     for (let k = 0; k < 2 && k * 9 < shore.length; k++) add(punt(k), shore[k * 9][0], shore[k * 9][1], { reflect: 1 });
@@ -955,14 +960,14 @@ function bake(sunId) {
       const ry = it.y + (s.ay - y) + 1, rx = x0 + x + ((ry >> 1) % 2 ? 1 : 0); if (rx < 0 || ry < 0 || rx >= W || ry >= H) continue; const j = ry * W + rx; if (!kind[j]) continue;
       if (hash(rx, ry, 7) < 0.15) continue; put(j, mix(get(j), c, 0.38)); }
   }
-  let glow = null;
+  let glow = null; const seatM = new Uint8Array(N);
   for (const it of items) { const s = it.s, x0 = it.x - s.ax, y0 = it.y - s.ay;
     for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { let c = s.c[y * s.w + x]; if (!c) continue;
       const px = x0 + x, py = y0 + y; if (px < 0 || py < 0 || px >= W || py >= H) continue;
       if (it.wet && py > it.y - 1) c = mix(c, [30, 44, 40], 0.5);
       if (S.rimSide && s.get(x + S.rimSide, y) && !s.get(x + 2 * S.rimSide, y)) c = mix(c, S.col, 0.45);
       else if (S.rimSide && !s.get(x + S.rimSide, y)) c = mix(c, S.col, 0.2);
-      put(py * W + px, c); spr[py * W + px] = x < s.w / 2 === (S.rimSide < 0) ? 1 : 2; }
+      put(py * W + px, c); spr[py * W + px] = x < s.w / 2 === (S.rimSide < 0) ? 1 : 2; if (it.seat || it.house) seatM[py * W + px] = 1; }
     for (const [wx, wy, ...r] of s.win) wins.push([x0 + wx, y0 + wy, ...r]);
     for (const [sx, sy] of s.smoke) smokes.push([x0 + sx, y0 + sy]);
   }
@@ -986,7 +991,7 @@ function bake(sunId) {
   }
   const wisps = []; { const R2 = rng(77); for (let k = 0; k < 8000 && wisps.length < 14; k++) { const x = R2() * W | 0, y = R2() * H | 0, i = y * W + x;
     if (kind[i] !== 1 || dL[i] < 3 || isleQ(x, y) < 1.2 || ff[i] < 0 || wisps.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; wisps.push([x, y, R2() * 6.28]); } }
-  return { out, kind, dL, rs, rd, road, mistBase, MW, wins, smokes, wisps, S, shadow, fires, glow };
+  return { out, kind, dL, rs, rd, road, mistBase, MW, wins, smokes, wisps, S, shadow, fires, glow, seatM };
 }
 
 // ---------- a frame ----------
@@ -1012,15 +1017,15 @@ function frameInto(d, B, frame) {
   // the mist, breathing east and back
   const dx = Math.round(10 * Math.sin(ph)) + 32, mc = S.mist;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = B.mistBase[y * B.MW + x + dx];
-    const aa = a * (0.9 + 0.1 * Math.sin(ph + y * 0.03)) * (B.road[y * W + x] ? 0.5 : 1); if (aa < 0.05) continue;
+    const aa = a * (0.9 + 0.1 * Math.sin(ph + y * 0.03)) * (B.road[y * W + x] ? 0.5 : 1) * (B.seatM[y * W + x] ? 0.2 : 1); if (aa < 0.05) continue;
     set(x, y, mc, aa > 0.55 ? 0.3 : aa > 0.25 ? 0.2 : (bay(x, y) < 0.5 ? 0.12 : 0.06)); }
   { const cx = 420 + 70 * Math.sin(ph), cy = 300 + 20 * Math.cos(ph);
     for (let y = Math.max(0, cy - 120 | 0); y < Math.min(H, cy + 120); y++) for (let x = Math.max(0, cx - 220 | 0); x < Math.min(W, cx + 220); x++) {
       const q = ((x - cx) / 210) ** 2 + ((y - cy) / 110) ** 2 + (vnoise(x * 0.02, y * 0.03, 601) - 0.5) * 0.6; if (q > 1) continue;
       if ((1 - q) * 1.4 > bay(x, y)) { const i = (y * W + x) * 4; d[i] *= 0.86; d[i + 1] *= 0.87; d[i + 2] *= 0.92; } } }
   // the pale glow over the keep: a hard stepped halo that swells and ebbs, a bright core
-  if (B.glow) { const [gx, gy] = B.glow, f = 0.5 + 0.5 * Math.sin(ph), R0 = 9 + 3 * f;
-    for (let yy = -16; yy <= 16; yy++) for (let xx = -16; xx <= 16; xx++) { const r = Math.hypot(xx, yy * 1.15); if (r > R0) continue;
+  if (B.glow) { const [gx, gy] = B.glow, f = 0.5 + 0.5 * Math.sin(ph), R0 = 12 + 4 * f;
+    for (let yy = -20; yy <= 20; yy++) for (let xx = -20; xx <= 20; xx++) { const r = Math.hypot(xx, yy * 1.15); if (r > R0) continue;
       const a = r < R0 * 0.3 ? 0.5 : r < R0 * 0.6 ? 0.2 : (bay(gx + xx, gy + yy) < 0.5 ? 0.12 : 0);
       if (a) set(gx + xx, gy + yy, r < R0 * 0.35 ? [214, 246, 214] : [150, 220, 170], a * (0.7 + 0.3 * f)); }
     set(gx, gy, [236, 255, 236], 0.9); }
