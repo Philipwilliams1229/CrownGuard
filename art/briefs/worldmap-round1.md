@@ -258,3 +258,61 @@ nothing the owner saw moved without saying so). PART B (the look, close up) now 
 - crown: Kingshold on its river island, the Hoarfirth's head and Blackcliff, the Rimewall behind;
 - rime: the north fjord coast with the Aldwater's glacier (Glacier Foot);
 - hollow: the delta's east side going to true fen, toward the Drowned Heart.
+
+## Round 2: new continent shapes (2026-12-12)
+
+The owner saw the first whole-continent bake of L (`.shots/map/continent_noon_z1.png`, the page "Crownguard World Map: the
+build begins") and said: "Bare continent needs rework. Looks quite bad. Want to give me some more options, and we can
+leave the circular idea behind for some." Their answers to the lead's questions:
+- What is wrong: **the overall shape** (a blob with a snow cap, not a believable continent), **regions as blocks** (four
+  flat colour blocks with straight borders, like a pie chart), **the coastline** (the same wavy scallop all the way round
+  and a ring of little islets).
+- Shapes to try: **peninsula and mainland** (the Crownlands on a peninsula or headland, the others on the mainland behind
+  it), and **surprise me** (quite different shapes, one may keep a centre region).
+- Borders: **natural barriers** (mountains, a big river, sea, deep forest), with one or two soft blends like the delta.
+- Format: **quick flat sketches first** (like C, F, I, L), pick one, then it gets painted.
+The LOOK of the close-ups stays approved; only the continent's shape and how the regions sit is reopened.
+
+### Rules for every round-2 sketch (on top of PART A's)
+1. **A believable landmass, not a blob.** Think of a real coast on an atlas page: one or two big gestures (a long
+   peninsula, a deep gulf, an isthmus, a sound, a cape), then medium bays and headlands, then small coves. The three scales
+   must be UNEVEN round the coast: a smooth sweeping stretch (beach, cliff line), then a shattered one (fjords, skerries),
+   then a low drowned one (delta, marsh, lagoons). Never the same wobble all the way round.
+2. **Islands only where they belong**: off a fjord coast, in a strait, a drowned corner of the fen, one or two named
+   islands. No ring of islets round the whole continent.
+3. **Regions are not blocks.** Each region's shape comes from its ground: a region may be long, bent, wrap round a gulf,
+   reach a finger along a river valley. No border is a straight line; every border IS a named natural thing (a range
+   with passes, a great river, a gulf or sound, a forest belt, an escarpment), drawn as that thing, except one or two soft
+   blends. Regions should be clearly UNEQUAL in size and shape.
+4. **The coast differs by region**: Rimewater fjords and ice; Greenwood beaches, coves, a river mouth; Crownlands cliffs,
+   a harbour, an estuary; Hollowfen low, ragged, drowned.
+5. Keep: the four regions and their seasons, 15 stops a chapter, today's play order must be walkable and the STORY order
+   (Greenwood, Rimewater, Hollowfen, Crownlands last, ending at the Citadel) should make a sensible march; every board's
+   water truth (a coast board at the sea, a river board on a river, a dry board dry: `node scripts/worldmap-check.mjs`);
+   the great river (the Aldwater) with a real source and a real mouth; the capital on its river island is liked but may
+   move; the level-8 seats (Barrowfields, Glacier Foot, Wightwood, Kestrel Head) and last-level seats (Goblin Warrens,
+   Jarl's Fjord, Throne of Dust, the Citadel) placed as the most significant spots of their regions.
+6. The Crownlands' three coast boards (Brinewick, Kestrel, Blackcliff: 4th / 8th / 13th) need sea: on a peninsula this
+   is free.
+7. The map need not fill a square: a wide or tall continent is fine (say so; the kit's canvas is 1520 x 1430 units, use
+   what fits, leave open sea elsewhere).
+
+### How (one Opus artist per option, ~45 tool calls)
+A data file `concept/worldmap/layout-<x>.js` in exactly layout-l.js's format (read it and `concept/worldmap/kit.js` first;
+do not edit kit.js), shot with `NODE_PATH=$(npm root -g) node scripts/worldmap-shot.cjs "worldmap-lab.html?opt=<x>"`
+(a path, not a full URL) -> `.shots/wm_<x>.png`, checked with `node scripts/worldmap-check.mjs opt=<x>` (FAIL 0). Look at
+your sketch small (as a thumbnail) FIRST: does the outline alone, filled black, read as a real place? Then against rules
+1-4. Compare with `.shots/wm_final.png` (L): yours must be clearly a different shape. Report: the idea in two sentences,
+the named barriers between each pair of regions, the march in both orders (longest leg, any long jump), checker output,
+what you looked at, NOT CHECKED, weak spots. Only your one file; no git; stay inside the repo.
+
+### The options
+- **M (peninsula, Opus)**: the Crownlands is a great peninsula thrust south (or south-east) into the sea from a
+  mountain-backed mainland; the Rimewater across the mainland's north behind the range, the Greenwood on the west
+  mainland, the Hollowfen on the east, drowned lowland; the Aldwater runs down the peninsula's spine to the capital.
+- **N (headland and gulf, Opus)**: a mainland wrapped round one deep gulf; the Crownlands is the headland between the
+  gulf and the open sea, joined by a narrow neck; the regions ring the gulf unevenly (the fen at its drowned head).
+- **O (long coast, Fable's choice of gesture)**: surprise: a long bent landmass (a crescent or an S) where the march runs
+  end to end; no centre region; the Crownlands at the far end or the bend.
+- **P (centre kept, Opus)**: surprise: keeps a centre region but breaks the circle: an irregular continent with one great
+  gulf and one long peninsula, the centre defined by a river basin ringed by uplands, the outer regions very unequal.
