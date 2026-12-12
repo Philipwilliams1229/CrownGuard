@@ -173,3 +173,25 @@ every frame's skeleton to `BAKED`, and `scripts/hero-rig-check.mjs` FAILS any si
 planted leg at or ahead of its hip is under 165 degrees, or a leg never straightens; it now also checks the `-cut.js` files.
 `-v4.js` = every file as the owner last saw it (third pass + Wren's pilot), kept for the page's last seen | new.
 Any NEW walk (a 16-frame cutscene walk, a march, a carry) must wrap its pose in `straightWalk` too.
+
+### Fourth pass DONE and republished (2026-12-12, Opus lead + five Opus artists, no Fable)
+(The `artist` agent type did not load in this session: the session started one folder above the repo. The artists were
+general Opus agents told to read and follow `.claude/agents/artist.md`; same rules, same result.)
+Every hero now has, board file `concept/hero-rig-<hero>.js`: `idle`, `walk`, `front` (a true FRONT-FACING head on all five),
+`back`, `attack`, and its two abilities: Aldric `slam`, `charge`; Wren `volley`, `heart`; Osric `sanctuary`, `consecrate`;
+Hale `sweep`, `levy` (+ `spin`); Ysolde `storm`, `thunder`. Cut file `concept/hero-rig-<hero>-cut.js`: `walk16`, `idle`
+(28-32 frames, 3.5-4 s), `hail`, `talk`, `nod`, `point` (one-shots start and end on the idle pose so they chain).
+`node scripts/hero-rig-check.mjs`: 0 problems on all ten files (knees straight, joints, loose parts, sizes).
+The lead's review (zoomed frame sheets of every new clip) sent back: Wren (hail and point acted BEHIND her: the near shoulder
+sits ~6 px back; fixed with a per-clip `fwdN` that brings the near shoulder forward and re-solves the arm with `R.ik`),
+Aldric (hail too small -> a real sword salute with a `tilt` wrist key; the charge's run-in had no flight phase; slam's
+wind-up hid the shield), Hale (the levy horn unreadable -> bigger, across the chest; the horn now hangs on his belt in every
+side clip so it never pops in; the attack's first frame jumped -> blended over 0.2). Ysolde and Osric passed first time.
+Lessons: (1) this build's near shoulder sits far back, so any gesture with the near arm (wave, point, talk, horn) must turn
+the shoulders into it or it happens behind the body; (2) a weapon held in a fixed grip limits salutes and pointing: add a
+keyed wrist term in the hero's own file, never a turned bitmap; (3) the nod is 1-2 px on every hero (the head moves as a
+whole stamp): it reads at 4x, faint at 1x.
+Page republished on the same Artifact (game today | `-v4.js` | new; a cutscene section per hero; weak spots from
+`art/briefs/hero-rig-notes-v5.json`). Questions put to the owner: do the knees look right; do the abilities read; which acting
+clips next (flinch, kneel, turn not made); Hale's horn always on the belt or only when used; the gold diamond on Hale's tabard
+(from the picked idle) can read as a "+" at 1x: keep or reshape; facing left mirror or own drawing; Aldric re-pose 1 or 2.

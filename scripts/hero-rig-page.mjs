@@ -90,7 +90,7 @@ button { font: 600 13px var(--body); color: var(--ink); background: var(--panel)
 #jump button.sub { font-weight: 400; color: var(--dim); }
 button[aria-pressed="true"] { background: var(--gold); color: #20242c; border-color: var(--gold); }
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-section { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--rule); padding-top: 20px; }
+section { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--rule); padding-top: 20px; scroll-margin-top: 120px; }
 .row { display: flex; flex-direction: column; gap: 6px; }
 .cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
