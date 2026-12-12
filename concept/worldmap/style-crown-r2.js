@@ -24,6 +24,7 @@
 
 export const FRAMES = 16;
 
+export const REPORT = {};
 const S = 4;                     // art px per map unit
 const W = 960, H = 640;          // the patch, in art px
 const WY0 = -300, WY1 = 760;     // world rows sampled (mountains behind the top edge, ground past the bottom)
@@ -341,6 +342,7 @@ const house = (w, d, wh, roof, wall, o = {}) => {
     for (let y = lt; y < wy0 + 1; y++) for (let x = w; x < W2; x++) { const t = 0.12 + 0.4 * sL; sp.set(x + 1, y, grade(R(t), t)); }
     for (let y = wy0 + 1; y < wy0 + wh; y++) for (let x = w; x < W2; x++) { const t = 0.3 + 0.3 * fL; sp.set(x + 1, y, grade(Wl(t), t)); }
   }
+  sp.fd = d;                                   // its depth on the ground (round 3: the road check)
   // 2x2 windows and a door on the south face
   sp.win = [];
   if (wh >= 4) for (let x = 2; x + 1 < w - 2; x += 4) {
@@ -419,7 +421,7 @@ const BANNER_BLUE = hex("#2c4a9a"), BANNER_GOLD = hex("#e8b830");
 // ---- the small things that make a place real (round 2). Each returns a sprite anchored at its foot.
 // a well-head: a round stone kerb with dark water, two posts and a little tiled roof
 const well = () => {
-  const sp = new Sp(9, 11, 4, 9);
+  const sp = new Sp(9, 11, 4, 9); sp.well = 1; sp.fd = 3;
   for (let y = 0; y < 3; y++) for (let x = 1; x < 8; x++) { if (Math.abs(x - 4) > 0.6 + y * 1.3) continue; const t = x < 4 ? 0.3 + 0.5 * lightOf(-0.7, 0, 0.7) : x === 4 ? 0.85 : 0.1 + 0.45 * lightOf(0.7, 0, 0.7); sp.set(x, y + 1, grade(ROOF_TILE[Math.round(clamp(t * 4, 0, 4))], t)); }
   for (let y = 4; y < 7; y++) { sp.set(2, y, grade(WALL_TIMBER[2], 0.4)); sp.set(6, y, grade(WALL_TIMBER[1], 0.3)); }
   for (let y = 6; y < 10; y++) for (let x = 1; x < 8; x++) {
@@ -430,7 +432,7 @@ const well = () => {
   sp.outline(0.55); return sp;
 };
 // a stone trough by a well or a farm gate: a long box with a strip of water
-const trough = () => { const sp = new Sp(9, 5, 1, 4); for (let x = 0; x < 7; x++) { sp.set(x + 1, 1, grade(WALL_STONE[3], 0.7)); sp.set(x + 1, 2, x > 0 && x < 6 ? WATER[3] : grade(WALL_STONE[3], 0.7)); sp.set(x + 1, 3, grade(WALL_STONE[2], 0.45)); } sp.outline(0.55); return sp; };
+const trough = () => { const sp = new Sp(9, 5, 1, 4); sp.fd = 2; for (let x = 0; x < 7; x++) { sp.set(x + 1, 1, grade(WALL_STONE[3], 0.7)); sp.set(x + 1, 2, x > 0 && x < 6 ? WATER[3] : grade(WALL_STONE[3], 0.7)); sp.set(x + 1, 3, grade(WALL_STONE[2], 0.45)); } sp.outline(0.55); return sp; };
 // a market cross: a stepped base, a shaft, a little head
 const mcross = () => {
   const sp = new Sp(9, 13, 4, 11);
@@ -619,11 +621,12 @@ function build(sunId) {
     if (cr < 0.97 && rr > 1) m = MAT.PAVE;
     if (isle) m = isle === 1 ? MAT.GRASS : MAT.SHING;
     { const r = Math.hypot((u - EALDWATCH.u) / 10, (v - EALDWATCH.v - 0.8) / 7.5) + (fbm(u / 2, v / 2 + 30, 2) - 0.5) * 0.35; if (!wk && r < 1) { m = r < 0.7 ? MAT.GRASS : MAT.TRAMP; tone[i] = 0.62; ealP[i] = 1; } }   // the fort's pale patch
-    for (const [su, sv] of SPRINGS) { const r = Math.hypot((u - su) / 2.2, (v - sv) / 1.6) + (fbm(u, v + 70, 2) - 0.5) * 0.5; if (!wk && r < 1 && m !== MAT.ROCK) { m = MAT.GREEN; tone[i] = r < 0.5 ? 0.62 : 0.5; } }
+    for (const [su, sv] of SPRINGS) { const r = Math.hypot((u - su) / 2.2, (v - sv) / 1.6) + (fbm(u, v + 70, 2) - 0.5) * 0.5; if (!wk && r < 1 && m !== MAT.ROCK) { m = MAT.GRASS; tone[i] = r < 0.5 ? 0.66 : 0.56; } }   // a wet flush of lush grass, not a field
     mat[i] = m;
   }
   const HAt = (x, wy) => { x = clamp(Math.round(x), 0, W - 1); wy = clamp(Math.round(wy), WY0, WY1 - 1); return Hf[I(x, wy)]; };
   // fields
+  const fid = new Uint8Array(W * WR);
   for (const f of FIELDS) {
     const xs = f.p.map((p) => p[0] * S), ys = f.p.map((p) => p[1] * S), poly = f.p.map((p) => [p[0] * S, p[1] * S]);
     for (let wy = Math.floor(Math.min(...ys)); wy <= Math.max(...ys); wy++) for (let x = Math.max(0, Math.floor(Math.min(...xs))); x <= Math.min(W - 1, Math.max(...xs)); x++) {
@@ -631,7 +634,7 @@ function build(sunId) {
       const i = I(x, wy); if (wat[i]) continue;
       mat[i] = f.k === "stubble" ? MAT.STUB : f.k === "plough" ? MAT.PLOU : f.k === "green" ? MAT.GREEN : MAT.PAST;
       const row = ((x * Math.cos(f.rows) + wy * Math.sin(f.rows)) % 4 + 4) % 4; tone[i] = (f.k === "plough" ? (row < 1.3 ? 0.25 : row < 2.6 ? 0.5 : 0.62) : f.k === "stubble" ? (row < 1 ? 0.36 : 0.55) : 0.45 + (row < 1 ? -0.1 : 0.04));
-      Hf[i] = Math.min(Hf[i], 11);
+      Hf[i] = Math.min(Hf[i], 11); fid[i] = FIELDS.indexOf(f) + 1;
     }
   }
   // roads and lanes (paved road edged with a darker kerb; earth lanes)
@@ -659,6 +662,22 @@ function build(sunId) {
     const i = I(x, wy), [dr] = nearest(ROAD[1], x / S, wy / S);
     if (dr < 1.75 && (wat[i] === 4 || Math.hypot(x / S - FORD[0], wy / S - FORD[1]) < 1.2)) { wat[i] = 0; mat[i] = MAT.QUAY; Hf[i] = 2.5; }
   }
+  // round 3, rule 1: no slivers. Each field's pieces left after the roads, lanes and water cut it are
+  // flood-filled; a piece under ~56 x 40 art px (or thinner than 28 px either way) goes back to verge grass
+  {
+    const isF = (i) => fid[i] && (mat[i] === MAT.STUB || mat[i] === MAT.PLOU || mat[i] === MAT.GREEN || mat[i] === MAT.PAST);
+    const seen = new Uint8Array(W * WR), kept = [], dropped = [];
+    for (let wy = WY0; wy < WY1; wy++) for (let x = 0; x < W; x++) {
+      const i0 = I(x, wy); if (seen[i0] || !isF(i0)) continue;
+      const id = fid[i0], st = [[x, wy]], px = []; seen[i0] = 1; let x0 = x, x1 = x, y0 = wy, y1 = wy;
+      while (st.length) { const [cx, cy] = st.pop(); px.push(I(cx, cy)); x0 = Math.min(x0, cx); x1 = Math.max(x1, cx); y0 = Math.min(y0, cy); y1 = Math.max(y1, cy);
+        for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) { if (nx < 0 || nx >= W || ny < WY0 || ny >= WY1) continue; const j = I(nx, ny); if (!seen[j] && isF(j) && fid[j] === id) { seen[j] = 1; st.push([nx, ny]); } } }
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+      if (px.length < 1600 || bw < 28 || bh < 28) { for (const j of px) { mat[j] = MAT.GRASS; tone[j] = 0.5; } dropped.push(`f${id} ${bw}x${bh} ${px.length}px`); }
+      else kept.push(`f${id} ${bw}x${bh}`);
+    }
+    REPORT.fields = { kept, dropped };
+  }
   // quays: the island and Blackcliff's head get stone embankments
   for (let wy = 0; wy < 640; wy++) for (let x = 0; x < W; x++) {
     const i = I(x, wy); if (wat[i]) continue;
@@ -678,7 +697,8 @@ function build(sunId) {
   const landAt = (u, v) => { const x = Math.round(u * S), wy = Math.round(v * S); if (x < 0 || x >= W || wy < WY0 || wy >= WY1) return false; return !wat[I(x, wy)]; };
   const waterNear = (u, v, r) => { for (let a = 0; a < 6.28; a += 0.8) if (!landAt(u + Math.cos(a) * r, v + Math.sin(a) * r)) return true; return !landAt(u, v); };
   const inCity = (u, v, k = 1) => Math.hypot((u - CITY.u) / CITY.rx, (v - CITY.v) / CITY.ry) < k;
-  const add = (sp, u, v, o = {}) => objs.push({ sp, X: u * S, Y: v * S, ...o });
+  let GRP = 0, grp = 0;                        // round 3: a cottage and its yard / wing move together
+  const add = (sp, u, v, o = {}) => objs.push({ sp, X: u * S, Y: v * S, g: grp, ...o });
   const place = (kind, u, v, s = rnd()) => add(treeSprite(kind, s, (u * 131 + v * 71) | 0), u, v);
   const fieldAt = (u, v) => FIELDS.some((f) => inPoly(f.p, u, v)) || TOWNS.some((T) => Math.hypot((u - T.u) / (T.rx + 1.5), (v - T.v) / (T.ry + 1.5)) < 1) || FALLS.some((F) => F.some(([a, b]) => Math.hypot(u - a, v - b) < 2.4));
   // woods: by density fields
@@ -787,14 +807,17 @@ function build(sunId) {
   for (const [du, dv] of [[-7, -3], [3.5, -3], [-7, 3.2], [3.5, 3.2]]) add(tower(3, 34, ROOF_SLATE, { cone: 9, win: true }), ROCK.u - 2.5 + du + 1.8, ROCK.v + dv + 0.2, { ctower: 1 });
   // suburbs at the bridge feet, Blackcliff, Undercliff, the farms
   RNG = 4242;
+  const GUARD_FROM = objs.length;               // round 3: everything from here on is held off the roads (Kingshold above is not touched)
   // a cottage at the town's edge: 10x7, 14x7 or an L, a third gable-on, each with a lean-to or a hedged yard
   let CK = 0;
-  const hedge = (wpx, hpx) => { const sp = new Sp(wpx + 2, hpx + 2, 1, hpx); for (let x = 0; x < wpx; x++) for (const y of [0, hpx - 1]) if ((x * 7 + y) % 9) sp.set(x + 1, y, grade(RAMP[MAT.GRASS][y ? 0 : 1], 0.4)); for (let y = 0; y < hpx; y++) for (const x of [0, wpx - 1]) sp.set(x + 1, y, grade(RAMP[MAT.GRASS][0], 0.4)); return sp; };
+  const hedge = (wpx, hpx) => { const sp = new Sp(wpx + 2, hpx + 2, 1, hpx); for (let x = 0; x < wpx; x++) for (const y of [0, hpx - 1]) if ((x * 7 + y) % 9) sp.set(x + 1, y, grade(RAMP[MAT.GRASS][y ? 0 : 1], 0.4)); for (let y = 0; y < hpx; y++) for (const x of [0, wpx - 1]) sp.set(x + 1, y, grade(RAMP[MAT.GRASS][0], 0.4)); sp.fd = hpx; sp.yard = 1; return sp; };
   const cottage = (u, v, roof, wall, ch) => {
+    grp = ++GRP;
     const k = CK++ % 6, gable = k === 1 || k === 4, L = k === 3, w = gable ? 9 : k % 2 ? 14 : 10;
     add(house(w, 7, 5, roof, wall, { chimney: ch, ol: 0.45, gable, lean: !gable && k % 2 === 0 ? 4 : 0 }), u, v, { hamlet: 1 });
     if (L) add(house(7, 7, 5, roof, wall, { ol: 0.45, gable: true, door: false }), u - w / (2 * S) + 0.6, v + 1.6, { hamlet: 1 });
     else if (gable || k % 2) add(hedge(9, 6), u - w / (2 * S) - 1.6, v + 0.4);
+    grp = 0;
   };
   const hamlet = (list) => { for (const [u, v, w, d, wh, roof, wall, ch] of list) cottage(u, v, roof, wall, ch); };
   hamlet([
@@ -812,11 +835,13 @@ function build(sunId) {
   for (let k = 0; k < 26; k++) { const u = 76 + (k % 6) * 2.2 + (rnd() - 0.5) * 0.6, v = 141 + ((k / 6) | 0) * 2.4 + (rnd() - 0.5) * 0.5; if (!inCity(u, v, 1.04) && landAt(u, v) && !waterNear(u, v, 1.5) && !stopClear(u, v, 6.5)) place("oak", u, v, 0.05); }
   // farmsteads in the open country: a house, a barn, a rick, a thorn-hedged paddock
   for (const [u, v] of [[124, 72], [70, 68.5], [226, 102]]) {
+    grp = ++GRP;
     add(house(14, 7, 5, ROOF_THATCH, WALL_LIME, { chimney: true, ol: 0.45 }), u, v, { hamlet: 1 });
     add(house(22, 9, 8, ROOF_TILE, WALL_TIMBER, { ol: 0.45, door: false, rise: 4 }), u + 5.6, v - 2.6, { hamlet: 1 });   // the barn, a landmark
     add(trough(), u + 2.6, v + 1.2);
     const rick = new Sp(7, 7, 3, 6); blob(rick, 3.5, 3.5, 2.6, 2.4, ROOF_THATCH, { seed: u, rag: 0.2, tex: 0.1 }); rick.outline(0.5); add(rick, u - 3, v - 1.5);
     for (let a = 0; a < 40; a++) { const e = (a / 10) | 0, t = (a % 10) / 10, cs = [[-7, -4], [9, -4], [9, 6], [-7, 6]], p0 = cs[e], p1 = cs[(e + 1) % 4], uu = u + lerp(p0[0], p1[0], t), vv = v + lerp(p0[1], p1[1], t) + (e === 1 || e === 3 ? 0 : (rnd() - 0.5) * 0.4); if (landAt(uu, vv) && !roadNear(uu, vv, 1.8) && !stopClear(uu, vv, 6.5) && !waterNear(uu, vv, 1.2)) place(rnd() < 0.1 ? "oak" : "thorn", uu, vv, rnd() * 0.6); }
+    grp = 0;
   }
   // Blackcliff: a harbour town packed under its black cliff at the firth's head, a pier, a harbour light
   RNG = 31337;
@@ -925,6 +950,38 @@ function build(sunId) {
   };
   const SHIP_MOORED = [shipSprite(20, false), shipSprite(16, false)];
   const SHIP_SAIL = shipSprite(13, true);
+
+  // ---- round 3, rule 5: no building, yard fence, well or trough on a road or a lane. Each one's ground
+  // footprint (its width x its depth behind its foot) is tested against the painted road mask; one that
+  // touches is walked straight away from the road, 1 px at a time, with its yard / wing / farm, until clear
+  {
+    const isRd = (x, wy) => { if (x < 0 || x >= W || wy < WY0 || wy >= WY1) return false; const m = mat[I(x, wy)]; return m === MAT.ROAD || m === MAT.LANE; };
+    const isWet = (x, wy) => x >= 0 && x < W && wy >= WY0 && wy < WY1 && wat[I(x, wy)] > 0;
+    const foot = (o) => { const sp = o.sp, x0 = Math.round(o.X - sp.ax), fd = sp.fd ?? 2, y1 = Math.round(o.Y) + 1; return [x0, x0 + sp.w - 1, y1 - fd - 2, y1]; };
+    const hits = (o, dx, dy, f) => { const [a, b, c, d] = foot(o); let n = 0; for (let y = c + dy; y <= d + dy; y++) for (let x = a + dx; x <= b + dx; x++) if (f(x, y)) n++; return n; };
+    const guarded = (o) => o.sp.fd !== undefined || o.sp.well;
+    const moved = [], stuck = [];
+    for (let k = GUARD_FROM; k < objs.length; k++) {
+      const o = objs[k]; if (!guarded(o) || !hits(o, 0, 0, isRd)) continue;
+      const grpO = o.g ? objs.filter((q) => q.g === o.g) : [o];
+      // away from the road: the mean of (footprint centre - road pixel) over the road pixels near it
+      const [a, b, c, d] = foot(o), cx = (a + b) / 2, cy = (c + d) / 2; let vx = 0, vy = 0;
+      for (let y = c - 8; y <= d + 8; y++) for (let x = a - 8; x <= b + 8; x++) if (isRd(x, y)) { vx += cx - x; vy += cy - y; }
+      const L = Math.hypot(vx, vy) || 1; vx /= L; vy /= L;
+      let done = false;
+      for (let t = 1; t <= 60 && !done; t++) {
+        const dx = Math.round(vx * t), dy = Math.round(vy * t);
+        if (grpO.every((q) => !guarded(q) || (!hits(q, dx, dy, isRd) && !hits(q, dx, dy, isWet)))) {
+          for (const q of grpO) { q.X += dx; q.Y += dy; }
+          moved.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} by ${dx},${dy}px`); done = true;
+        }
+      }
+      if (!done) stuck.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)}`);
+    }
+    const left = []; for (let k = GUARD_FROM; k < objs.length; k++) if (guarded(objs[k]) && hits(objs[k], 0, 0, isRd)) left.push(`${(objs[k].X / S).toFixed(1)},${(objs[k].Y / S).toFixed(1)}`);
+    let n = 0; for (let k = GUARD_FROM; k < objs.length; k++) if (guarded(objs[k])) n++;
+    REPORT.road = { checked: n, moved, stuck, left };
+  }
 
   // --- shadows (world space): terrain marched toward the sun, then every object's silhouette cast along the fall
   const sh = new Float32Array(W * WR);

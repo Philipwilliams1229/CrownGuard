@@ -411,9 +411,29 @@ function placeObjects(G) {
   const addTree = (x, y, r, sp, o = {}) => { objs.push({ t: "tree", x, y, r, sp, o, by: y + r }); occupied.push([x, y, r * 0.8]); };
 
   // buildings (px); order matters only for `occupied`
+  // rule: no building, yard or fence stands on a road or lane (or in water); a spot that does is moved to the
+  // nearest clear one beside it, never onto another building
+  const LN = SUNS.noon.L, spr = (t, o, n) => t === "garden" ? gardenSprite(n, LN) : t === "well" ? wellSprite(LN) : t === "cross" ? crossSprite(LN) : houseSprite({ ...o, t: t === "mill" ? "house" : t }, LN, false).s;
+  const foul = (s, x, y) => {
+    const x0 = x - s.ox, y0 = y - s.oy;
+    for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
+      if (!s.c[j * s.w + i]) continue; const X = x0 + i, Y = y0 + j; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+      const k = Y * W + X; if (G.roadD[k] < 8 || G.laneD[k] < 3 || G.kind[k] || G.bar[k]) return true;
+    }
+    return false;
+  };
+  const clearSpot = (t, o, n, x, y, r) => {
+    const s = spr(t, o, n);
+    for (let d = 0; d <= 30; d++) for (let a = 0; a < Math.max(1, d * 6); a++) {
+      const q = a / Math.max(1, d * 6) * Math.PI * 2, X = Math.round(x + Math.cos(q) * d), Y = Math.round(y + Math.sin(q) * d);
+      if (!foul(s, X, Y) && free(X + r[0], Y + r[1], r[2])) return [X, Y];
+    }
+    return [x, y];
+  };
   const B = (t, xu, yu, o) => {
-    const x = Math.round(xu * U), y = Math.round(yu * U); objs.push({ t, x, y, by: y, o }); occupied.push([x + (o.w || 8) / 2, y - 3, (o.w || 8) * 0.8]);
-    if (t === "house" && !o.nog) { const gx = x + (o.w > 12 ? -10 : o.w + 2), gy = y + 3; objs.push({ t: "garden", x: gx, y: gy, by: gy - 4, n: x + y }); occupied.push([gx + 4, gy - 2, 6]); }
+    const w = o.w || 8, [x, y] = clearSpot(t, o, 0, Math.round(xu * U), Math.round(yu * U), [w / 2, -3, w * 0.8]);
+    objs.push({ t, x, y, by: y, o }); occupied.push([x + w / 2, y - 3, w * 0.8]);
+    if (t === "house" && !o.nog) { const n = x + y, [gx, gy] = clearSpot("garden", null, n, x + (o.w > 12 ? -10 : o.w + 2), y + 3, [4, -2, 6]); objs.push({ t: "garden", x: gx, y: gy, by: gy - 4, n }); occupied.push([gx + 4, gy - 2, 6]); }
   };
   B("mill", 59.8, 10.5, { w: 30, roof: TILE, wheel: true, nog: 1, big: 1 });
   B("house", 71, 4, { w: 14, roof: THATCH });
@@ -435,9 +455,9 @@ function placeObjects(G) {
   T(101.3, 44.6, 12, THATCH); T(102.2, 49.2, 13, TILE); T(99.6, 53.6, 12, THATCH);
   T(82.8, 47.4, 13, TILE); T(86.6, 51.2, 12, THATCH); T(83.0, 54.2, 12, THATCH); T(88.4, 57.8, 12, TILE);
   T(91.6, 55.0, 13, THATCH); T(92.4, 59.6, 19, TILE, { inn: 1, big: 0 });
-  for (const [gx, gy] of [[79.4, 33.4], [96, 34.2], [80.6, 51.6], [104.6, 40.2]]) { objs.push({ t: "garden", x: gx * U, y: gy * U, by: gy * U - 4, n: gx * 7 }); }
-  objs.push({ t: "cross", x: 95.5 * U, y: 46 * U, by: 46 * U });
-  for (const [xu, yu] of [[92.6, 47.6], [63.8, 23.6], [136.6, 62.2]]) objs.push({ t: "well", x: xu * U, y: yu * U, by: yu * U });
+  for (const [gu, gv] of [[79.4, 33.4], [96, 34.2], [80.6, 51.6], [104.6, 40.2]]) { const n = gu * 7, [gx, gy] = clearSpot("garden", null, n, Math.round(gu * U), Math.round(gv * U), [4, -2, 6]); objs.push({ t: "garden", x: gx, y: gy, by: gy - 4, n }); occupied.push([gx + 4, gy - 2, 6]); }
+  { const [cx, cy] = clearSpot("cross", null, 0, Math.round(95.5 * U), Math.round(46 * U), [0, -3, 3]); objs.push({ t: "cross", x: cx, y: cy, by: cy }); occupied.push([cx, cy - 3, 3]); }
+  for (const [xu, yu] of [[92.6, 47.6], [63.8, 23.6], [136.6, 62.2]]) { const [wx, wy] = clearSpot("well", null, 0, Math.round(xu * U), Math.round(yu * U), [0, -2, 3]); objs.push({ t: "well", x: wx, y: wy, by: wy }); occupied.push([wx, wy - 2, 3]); }
   for (const [xu, yu, f] of [[97.2, 58.4, 0], [57.6, 15.6, 1], [146.2, 12.2, 0]]) objs.push({ t: "cart", x: xu * U, y: yu * U, f, by: yu * U });
   objs.push({ t: "stockade", x: STOCK[0] * U, y: STOCK[1] * U + 14, by: STOCK[1] * U + 14 }); occupied.push([STOCK[0] * U, STOCK[1] * U, 26]);
   objs.push({ t: "ruin", x: 13 * U, y: 35 * U, by: 35 * U + 6 }); occupied.push([65, 124, 46], [44, 134, 22]);
@@ -1168,4 +1188,26 @@ export async function paint(cv, { frame = 0, sun = "noon" } = {}) {
   const img = new ImageData(new Uint8ClampedArray(B.img.data), W, H);
   live(img.data, ((frame % FRAMES) + FRAMES) % FRAMES, B);
   cv.getContext("2d").putImageData(img, 0, 0);
+}
+
+// a check for the lead (no drawing): every building, yard and fence against the roads and lanes
+export function audit() {
+  const G = GEO || buildGeo(), L = SUNS.noon.L, bad = [];
+  for (const o of G.objs) {
+    let s = null;
+    if (o.t === "house" || o.t === "barn" || o.t === "chapel" || o.t === "mill") s = houseSprite({ ...o.o, t: o.t === "mill" ? "house" : o.t }, L, false).s;
+    else if (o.t === "garden") s = gardenSprite(o.n, L);
+    else if (o.t === "stockade") s = stockadeSprite(L);
+    else if (o.t === "well") s = wellSprite(L);
+    else if (o.t === "cross") s = crossSprite(L);
+    else if (o.t === "cart") s = cartSprite(o.f, L);
+    if (!s) continue;
+    const x0 = Math.round(o.x) - s.ox, y0 = Math.round(o.y) - s.oy; let road = 0, lane = 0;
+    for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
+      if (!s.c[j * s.w + i]) continue; const X = x0 + i, Y = y0 + j; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+      const k = Y * W + X; if (G.roadD[k] < 7) road++; if (G.laneD[k] < 2.5) lane++;
+    }
+    if (road || lane) bad.push([o.t, +(o.x / U).toFixed(1), +(o.y / U).toFixed(1), road, lane]);
+  }
+  return bad;
 }

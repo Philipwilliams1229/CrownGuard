@@ -92,7 +92,7 @@ const COAST = [[-20, 30], [0, 27], [15, 24], [45, 25], [60, 27], [75, 24], [95, 
   [131, 9], [135, 15], [150, 15], [165, 12], [180, 16], [192, 14], [225, 14], [240, 18], [262, 16], [262, 210], [-20, 210]];
 // the Wolfsound: long and narrow, a dog-leg and a sill; the Seal Fjord: broader, an island, a side arm east
 const FJORDS = [
-  { id: 1, p: [[33, -6], [31, 12], [26, 32], [22, 50], [25, 60], [35, 70], [43, 82], [43, 96], [40, 107]], w: [8, 7.5, 6.5, 6, 3.6, 5.6, 6, 5.6, 4.8] },
+  { id: 1, p: [[33, -6], [31, 12], [26, 32], [22, 50], [25, 60], [35, 70], [43, 82], [43, 96], [42, 103], [43.5, 108.4]], w: [8, 7.5, 6.5, 6, 3.6, 5.6, 6, 5.6, 6, 6.2] },   // round 3: the head filled with water up to the longships
   { id: 2, p: [[213, -6], [212, 14], [208, 32], [208, 48], [214, 60], [214, 74], [212, 86], [212, 96]], w: [12.5, 12.5, 12.5, 12.5, 12.5, 12.5, 9.5, 8.2] },   // parallel walls, a dog-leg at 48-60, a blunt round head
   { id: 2, p: [[216, 70], [223, 72], [229, 76], [234, 82], [237, 88]], w: [5, 4.4, 4, 3.6, 2.6] },
 ];
@@ -135,11 +135,11 @@ const GLACIER = [[152, 36], [160, 46], [160, 58], [150, 70], [133, 82], [116, 94
 const LAKE = { x: 97, y: 117, rx: 12.5, ry: 6.5, lvl: 4 };
 const BERGS = [[378, 450, 4], [398, 445, 3], [366, 460, 2.5], [410, 458, 2], [388, 466, 3.5], [352, 452, 2]];
 const ALD = [[101, 122], [107, 131], [116, 138], [120, 145], [124, 152], [129, 160], [133, 170]];
-const TORRENT = [[88, 72], [81, 83], [72, 94], [64, 101], [58, 104]];
+const TORRENT = [[88, 72], [81, 83], [72, 94], [64, 101], [58, 104], [53.5, 106], [49.2, 107.6]];   // round 3: on into the fjord's head
 // the gravel fan: apex at the valley mouth, spreading west-south-west to the fjord head
 const FAN = { x: 41, y: 113, r: 10, ax: 59, ay: 104, dir: Math.atan2(6.5, -21), len: 23, half: 0.42 };
 const DELTA = { ax: 220.5, ay: 111.6, dir: Math.atan2(-9, -6), len: 10.5, half: 0.62 };   // the Seal Fjord's head: a gravel delta
-const YARD = { x: 62, y: 121, rx: 15, ry: 7.5 }, SHINGLE = { x: 44, y: 112.5, rx: 8, ry: 3.2 };
+const YARD = { x: 62, y: 121, rx: 15, ry: 7.5 }, SHINGLE = { x: 44, y: 115.2, rx: 7.5, ry: 2 };   // round 3: a shingle strip at the waterline under the boats
 const fanAt = (x, y, F = FAN) => {                             // r < 1 inside the fan; u along (0 apex), a across (-1..1)
   const FAN = F, dx = x / S - FAN.ax, dy = y / S - FAN.ay, c = Math.cos(FAN.dir), sn = Math.sin(FAN.dir);
   const along = dx * c + dy * sn, lat = -dx * sn + dy * c;
@@ -264,7 +264,6 @@ function buildWorld() {
     // the road's country stays low and even
     const r = near(road, x, y); if (r.d < U(12)) H = H + (Math.min(H, 7 + Math.max(0, r.d - U(2)) * 0.55) - H) * sstep(U(12), U(2), r.d);
     for (const [sx, sy] of STOPS) { const d = Math.hypot(x - U(sx), y - U(sy)); if (d < U(8)) H = H + (Math.min(H, 6) - H) * sstep(U(8), U(5), d); }
-    { const f = fanAt(x, y); if (f.r < 1.25) H = H + (Math.min(H, 2 + 5 * f.u) - H) * sstep(1.25, 0.95, f.r); }
     { const f = fanAt(x, y, DELTA); if (f.r < 1.3) H = H + (Math.min(H, 1.5 + 3 * (1 - f.u)) - H) * sstep(1.3, 0.95, f.r); }
     { const e = ((x / S - YARD.x) / (YARD.rx + 3)) ** 2 + ((y / S - YARD.y) / (YARD.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 7) - H) * sstep(1, 0.6, e); }
     { const e = ((x / S - VYARD.x) / (VYARD.rx + 3)) ** 2 + ((y / S - VYARD.y) / (VYARD.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 5) - H) * sstep(1, 0.6, e); }
@@ -276,7 +275,9 @@ function buildWorld() {
     { const e = Math.hypot(x / S - FORT.x, (y / S - FORT.y) * 1.3); if (e < 9) H = H + (Math.min(H, 9) - H) * sstep(9, 5, e); }
     h[i] = Math.max(0.5, H);
     if (mat[i] === M.ICE) continue;
-    if (le < 1 + (fbm(x / 8, y / 8, 21) - 0.5) * 0.45 + (fbm(x / 26, y / 26, 20) - 0.5) * 0.7) { mat[i] = M.LAKE; h[i] = LAKE.lvl; aux[i] = 1 - le; continue; }
+    { const ge = (1 - g.t) * gl.L, de = Math.hypot(x - U(GLACIER[GLACIER.length - 1][0]), y - U(GLACIER[GLACIER.length - 1][1]));   // round 3: the snout stands in the tarn
+      if ((ge < U(9) && g.d < gw + U(2.4)) || de < gw + U(2.4) || (le < 1.6 && de < U(11))) { mat[i] = M.LAKE; h[i] = LAKE.lvl; aux[i] = Math.min(Math.max(0, 1 - le), 0.02 + de / U(20)); continue; } }
+    if (le < 1 + (fbm(x / 8, y / 8, 21) - 0.5) * 0.45 + (fbm(x / 26, y / 26, 20) - 0.5) * 0.7) { mat[i] = M.LAKE; h[i] = LAKE.lvl; aux[i] = Math.min(1 - le, 0.02 + Math.hypot(x - U(GLACIER[GLACIER.length - 1][0]), y - U(GLACIER[GLACIER.length - 1][1])) / U(20)); continue; }
     if (a.d < aw + (fbm(x / 5, y / 5, 22) - 0.5) * 3 && a.s > 10) { mat[i] = M.RIVER; aux[i] = a.s; aux2[i] = a.d / aw; h[i] = LAKE.lvl - 2 * a.t; continue; }
     if (t.d < tw) { mat[i] = M.RIVER; aux[i] = t.s + 5000; aux2[i] = t.d / tw; h[i] = Math.min(h[i], 40 * Math.pow(1 - t.t, 1.4)); continue; }
     { let ice = false;                                          // the small hanging glaciers the becks and the torrent spring from
@@ -303,7 +304,6 @@ function buildWorld() {
     if (h[i] > 12 && (slope[i] > 0.95 + (n - 0.5) * 0.7 || (slope[i] > 0.5 && gul > 0.86))) mat[i] = M.ROCK;
     else if (dL[i] < 5 + n * 5 && h[i] < 9) mat[i] = M.GRAV;
     else if (dL[i] < 4 && h[i] >= 9) mat[i] = M.ROCK;
-    { const f = fanAt(x, y); if (f.r < 1 && h[i] < 12) { mat[i] = M.FAN; aux[i] = f.u; aux2[i] = f.a; } }
     { const f = fanAt(x, y, DELTA); if (f.r < 1 && h[i] < 10) { mat[i] = M.FAN; aux[i] = f.u + 10; aux2[i] = f.a; } }
     { const ye = ((x / S - YARD.x) / YARD.rx) ** 2 + ((y / S - YARD.y) / YARD.ry) ** 2 + (fbm(x / 9, y / 9, 37) - 0.5) * 0.7; if (ye < 1) mat[i] = M.YARD; }
     { const se = ((x / S - SHINGLE.x) / SHINGLE.rx) ** 2 + ((y / S - SHINGLE.y) / SHINGLE.ry) ** 2 + (fbm(x / 6, y / 6, 39) - 0.5) * 0.6; if (se < 1) mat[i] = M.SHING; }
@@ -733,8 +733,8 @@ function bake(sunId) {
         break; }
       default: {                                                                                 // the sea in flat bands
         const fan = Math.hypot(x / S - FAN.x, y / S - FAN.y) + (fbm(x / 16, y / 16, 90) - 0.5) * 10;
-        const dd = dW[i] * (fan < 16 ? 0.35 + 0.65 * fan / 16 : 1) + (fbm(x / 28, y / 28, 92) - 0.5) * 7;
-        if (fan < 14 && dW[i] < 16 && Math.abs(fbm(x / 26, y / 10, 87) - 0.5) < 0.03) { c = GRAV[3]; break; }  // gravel bars off the fan
+        const dd = dW[i] + (fbm(x / 28, y / 28, 92) - 0.5) * 7;
+        if (false && Math.abs(fbm(x / 26, y / 10, 87) - 0.5) < 0.03) { c = GRAV[3]; break; }  // gravel bars off the fan
         const ths = [8, 24, 52]; let b2 = 0; for (const th of ths) if (dd > th) b2++;
         for (let q = 0; q < 3; q++) if (Math.abs(dd - ths[q]) < 1) b2 = q + (bay(x, y) < (dd - ths[q] + 1) / 2 ? 1 : 0);   // 2-px dither at each join
         c = SEAB[b2];

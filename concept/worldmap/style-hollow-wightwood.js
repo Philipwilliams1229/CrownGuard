@@ -993,6 +993,7 @@ function bake(sunId) {
     for (let k = 0; k < 2 && k * 9 < shore.length; k++) add(punt(k), shore[k * 9][0], shore[k * 9][1], { reflect: 1 });
     const st = shore[0]; if (st) for (let k = 0; k < 3; k++) add(post(k), st[0] + 8 + k * 3, st[1] - 3 + k); }
   for (const [x, y] of [[392, 568], [436, 610]]) add(cairn(x, 0.8), x, y);                    // Drownholm's marker stones
+  if (globalThis.__wwItems) globalThis.__wwItems(items, road);   // a check hook for rule 5 (scripts only)
   items.sort((a, b) => a.y - b.y);
   // shadows: every sprite pixel thrown along the fall by its height above its base
   const len = S.len;

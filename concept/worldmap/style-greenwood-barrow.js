@@ -366,17 +366,39 @@ function buildGeo() {
     if (Math.hypot((xu - 96) / 14, (yu - 128) / 12) + n < 1) return 2;
     return 0;
   };
-  const ca = 0.3, cs = Math.cos(ca), sn = Math.sin(ca);
+  // round 3, rule 1: whole plots (14 x 10.5 units = 56 x 42 art px) are the unit. A plot is farmed when its own middle lies in a farm
+  // area and enough of it is left once the road, water and wood have cut it, so the farm's outer edge is the plots' hedged edges,
+  // never an oval; plots cut by a road, stream or wood are bounded by that; a cut-down remnant (sliver) stays meadow.
+  const ca = 0.3, cs = Math.cos(ca), sn = Math.sin(ca), PU = 14, PV = 10.5;
+  const cellOf = new Int32Array(N).fill(-1), cellUV = new Float32Array(N * 2), cells = new Map();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xu = x / U, yu = y / U;
     if (kind[i] || bar[i] || roadD[i] < 6.5 || woodK[i] || busy(x, y)) continue;
-    const fk = inFields(xu, yu); if (!fk) continue;
-    if (!inFields(xu + 0.5, yu) || !inFields(xu - 0.5, yu) || !inFields(xu, yu + 0.5) || !inFields(xu, yu - 0.5)) { if (bay(x, y) < 0.5) continue; }
     const wx = xu + (vn(xu * 0.05, yu * 0.05, 16) - 0.5) * 9, wy = yu + (vn(xu * 0.05, yu * 0.05, 17) - 0.5) * 9;
-    const u = (wx * cs + wy * sn) / 9, v0 = (-wx * sn + wy * cs) / 6.6;
-    const gu = Math.floor(u), v = v0 + h2(gu, 0, 18) * 0.7, gv = Math.floor(v);
-    fieldId[i] = ((gu * 31 + gv * 17) % 400 + 400) % 400; fieldKind[i] = fk;
-    const eu = Math.min(frac(u), 1 - frac(u)) * 9, ev = Math.min(frac(v), 1 - frac(v)) * 6.6;
+    const u = (wx * cs + wy * sn) / PU, v0 = (-wx * sn + wy * cs) / PV;
+    const gu = Math.floor(u), v = v0 + h2(gu, 0, 18) * 0.7, gv = Math.floor(v), key = (gu + 500) * 1000 + gv + 500;
+    let c = cells.get(key); if (!c) cells.set(key, c = { n: 0, sx: 0, sy: 0, x0: 1e9, x1: -1, y0: 1e9, y1: -1, gu, gv });
+    c.n++; c.sx += xu; c.sy += yu; if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y;
+    cellOf[i] = key; cellUV[i * 2] = u; cellUV[i * 2 + 1] = v;
+  }
+  const full = PU * PV * U * U, ck = (gu, gv) => (gu + 500) * 1000 + gv + 500;
+  for (const c of cells.values()) { c.fk = c.n > full * 0.3 ? inFields(c.sx / c.n, c.sy / c.n) : 0; c.to = c; c.open = new Set(); }
+  // a plot under ~56 x 40 art px (cut down by a road, stream or wood) joins its biggest farmed neighbour with no hedge between; one
+  // with no farmed neighbour stays meadow
+  const small = (c) => c.n < 2240 || c.x1 - c.x0 < 48 || c.y1 - c.y0 < 34;
+  for (const c of [...cells.values()].sort((p, q) => p.n - q.n)) {
+    if (!c.fk || !small(c)) continue;
+    let best = null, bd = null;
+    for (const [du, dv] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nb = cells.get(ck(c.gu + du, c.gv + dv)); if (nb && nb.fk === c.fk && nb.to === nb && !small(nb) && (!best || nb.n > best.n)) { best = nb; bd = [du, dv]; } }
+    if (!best) { c.fk = 0; continue; }
+    c.to = best; c.open.add(bd + ""); best.open.add([-bd[0], -bd[1]] + ""); best.n += c.n;
+  }
+  for (let i = 0; i < N; i++) {
+    if (cellOf[i] < 0) continue; const c = cells.get(cellOf[i]), fk = c.fk; if (!fk) continue;
+    const x = i % W, y = (i / W) | 0, u = cellUV[i * 2], v = cellUV[i * 2 + 1];
+    fieldId[i] = ((c.to.gu * 31 + c.to.gv * 17) % 400 + 400) % 400; fieldKind[i] = fk;
+    const su = frac(u) < 0.5 ? -1 : 1, sv = frac(v) < 0.5 ? -1 : 1; // the near edge's side; an opened (merged) edge keeps no hedge
+    const eu = c.open.has([su, 0] + "") ? 99 : Math.min(frac(u), 1 - frac(u)) * PU, ev = c.open.has([0, sv] + "") ? 99 : Math.min(frac(v), 1 - frac(v)) * PV;
     const hw = fk === 2 ? 0.75 + (vn(x / 7, y / 7, 19) - 0.5) * 0.6 : 0.42; // wild hedges grow out, and break
     if ((eu < hw || ev < hw) && !(fk === 2 && vn(x / 9, y / 9, 20) > 0.72)) hedge[i] = 1;
   }
@@ -400,6 +422,8 @@ function placeObjects(G) {
   const addTree = (x, y, r, sp, o = {}) => { objs.push({ t: "tree", x, y, r, sp, o, by: y + r }); occupied.push([x, y, r * 0.8]); };
   const P = (t, x, y, o = {}, occ = 0) => { objs.push({ t, x, y, by: o.by ?? y, o }); if (occ) occupied.push([x, y - 2, occ]); };
   const B = (t, x, y, o) => { objs.push({ t, x, y, by: y, o }); occupied.push([x + (o.w || 8) / 2, y - 3, (o.w || 8) * 0.8]); };
+  // round 3, rule 5: no building stands on a road or lane: its whole footprint (and a pixel round it) must be clear of both
+  const clearOf = (x0, y0, x1, y1) => { for (let y = y0 - 1; y <= y1 + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) { const j = at(x, y); if (j >= 0 && (G.roadD[j] < 7 || G.laneD[j] < 2.6)) return false; } return true; };
 
   // ---- the burgh: the wall (north half early, south half late), towers, the gate, the keep, the church, the houses ----
   const { cx, cy, rx, ry } = BURGH;
@@ -418,11 +442,13 @@ function placeObjects(G) {
   P("well", 552, 268, {}, 4); occupied.push([520, 262, 6]);
   P("tent", 548, 236, { w: 12, chief: 1 }, 7);
   for (let gy = cy - 56; gy <= cy + 58; gy += 15) for (let gx = cx - 96; gx <= cx + 96; gx += 17) {
-    const row = Math.round((gy - cy) / 15), x = gx + (row & 1 ? 8 : 0) + Math.round((h2(gx, gy, 41) - 0.5) * 5), y = gy + Math.round((h2(gx, gy, 42) - 0.5) * 4);
+    const row = Math.round((gy - cy) / 15); let x = gx + (row & 1 ? 8 : 0) + Math.round((h2(gx, gy, 41) - 0.5) * 5), y = gy + Math.round((h2(gx, gy, 42) - 0.5) * 4);
     const [e] = burghE(x + 6, y), [e2] = burghE(x, y - 12), [e3] = burghE(x + 13, y - 12);
     if (e > -16 || e2 > -14 || e3 > -14 || Math.abs(x + 6 - cx) < 12 && y > cy + 8 || Math.abs(x + 6 - cx) < 30 && Math.abs(y - cy + 8) < 24 || !free(x + 6, y - 3, 7)) continue;
     if (x < 482 && y > 250) continue;
     const w = 10 + ((h2(x, y, 43) * 5) | 0);
+    const dx = [0, -4, 4, -7, 7].find((d) => clearOf(x + d, y - 12, x + d + w - 1, y)); if (dx === undefined) continue; // stepped aside off the lane
+    x += dx;
     if (h2(x, y, 44) < 0.4) B("burnt", x, y, { w }); else B("house", x, y, { w, roof: h2(x, y, 45) < 0.5 ? TILE : THATCH, nog: 1, smoke: h2(x, y, 46) < 0.6 });
   }
   P("banner", 534, 270, { c: 0 }); P("banner", 470, 236, { c: 1 }); P("banner", 590, 210, { c: 0 });
@@ -435,7 +461,9 @@ function placeObjects(G) {
     const a = (k / n0) * TAU + R4() * 0.15 + ring, rr2 = ring + R4() * 0.18;
     const x = Math.round(mx + Math.cos(a) * mrx * rr2), y = Math.round(my + Math.sin(a) * mry * rr2 * 1.1);
     if (x < 548 || G.roadD[at(x, y)] < 14 || G.laneD[at(x, y)] < 4 || !free(x, y, 5.5)) continue;
-    P("tent", x, y, { w: 9 + ((R4() * 5) | 0), paint: R4() < 0.3 }, 5.5);
+    const tw = 9 + ((R4() * 5) | 0), paint = R4() < 0.3;
+    if (!clearOf(x - (tw >> 1) - 1, y - 8, x + (tw >> 1) + 1, y)) continue;
+    P("tent", x, y, { w: tw, paint }, 5.5);
   }
   for (const [x, y] of [[612, 340], [576, 366], [650, 362], [600, 374], [628, 336]]) P("fire", x, y, {}, 3);
   for (const [x, y] of [[612, 318], [660, 340], [566, 340], [646, 384]]) P(R4() < 0.5 ? "totem" : "skull", x, y, {}, 2);

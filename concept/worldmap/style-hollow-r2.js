@@ -13,7 +13,8 @@
 // every sprite and the downs cast a shadow along the sun's fall. The land bakes ONCE per sun (cached); a frame
 // only adds the moving bits (flow, swell and surf, mist, cloud shadow, wisps, smoke, birds, a punt, windows).
 
-export const FRAMES = 12;
+export const FRAMES = 48;   // the mist and the cloud take the whole 48-frame loop; everything else repeats every BASE frames as before
+const BASE = 12;
 export const note =
   "The Hollowfen where the Ald Delta gives out: on the left the Wend splits into a fan of little channels through " +
   "reed beds and wet ground, running out to a drowned bit of coast (half-sunk roofs, dead trees and old posts in the " +
@@ -888,13 +889,13 @@ function bake(sunId) {
   const out = new Uint8ClampedArray(N * 4);
   for (let i = 0; i < N; i++) { out[i * 4] = img[i * 3]; out[i * 4 + 1] = img[i * 3 + 1]; out[i * 4 + 2] = img[i * 3 + 2]; out[i * 4 + 3] = 255; }
   // ---- what the frames need ----
-  const mistBase = new Float32Array((W + 64) * H), MW = W + 64;
-  for (let y = 0; y < H; y++) for (let x = 0; x < MW; x++) {
-    const xx = x - 32, hh = Hf[y * W + clamp(xx, 0, W - 1)];
+  const MW = W + 64, MH = H + 16, mistBase = new Float32Array(MW * MH);   // 32 px of margin east and west, 8 north and south, for the drift
+  for (let yy = 0; yy < MH; yy++) for (let x = 0; x < MW; x++) {
+    const xx = x - 32, y = clamp(yy - 8, 0, H - 1), hh = Hf[y * W + clamp(xx, 0, W - 1)];
     const wisp = fbm(xx * 0.0035, y * 0.022, 301, 4), brk = fbm(xx * 0.012, y * 0.05, 302, 3);
     const low = clamp(1 - (hh - 1) / 6);
     const lq = lawnQ(clamp(xx, 0, W - 1), y), lawnMist = 0.4 * smoothstep(1.4, 0.6, lq) * smoothstep(0.46, 0.62, fbm(xx * 0.004, y * 0.045, 303, 3));
-    mistBase[y * MW + x] = Math.max(smoothstep(0.52, 0.72, wisp) * smoothstep(0.35, 0.65, brk) * low, lawnMist);
+    mistBase[yy * MW + x] = Math.max(smoothstep(0.52, 0.72, wisp) * smoothstep(0.35, 0.65, brk) * low, lawnMist);
   }
   const wisps = []; { const R2 = rng(77); for (let k = 0; k < 6000 && wisps.length < 16; k++) { const x = R2() * W | 0, y = R2() * H | 0, i = y * W + x;
     if (kind[i] !== 1 || dL[i] < 3 || x < 380 || wisps.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; wisps.push([x, y, R2() * 6.28]); } }
@@ -903,40 +904,42 @@ function bake(sunId) {
 
 // ---------- a frame ----------
 function frameInto(d, B, frame) {
-  const { kind, dL, rs, rd, S } = B, ph = (frame / FRAMES) * Math.PI * 2;
+  const { kind, dL, rs, rd, S } = B, f12 = frame % BASE, ph = (f12 / BASE) * Math.PI * 2, phL = (frame / FRAMES) * Math.PI * 2;
   const set = (x, y, c, a = 1) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; d[i] = lerp(d[i], c[0], a); d[i + 1] = lerp(d[i + 1], c[1], a); d[i + 2] = lerp(d[i + 2], c[2], a); };
   const warm = S.warm ? S.col : [230, 236, 228];
   // the channels flow: dashes slide downstream, a whole pattern period per loop (seamless)
-  const FP = 36, shift = (frame / FRAMES) * FP;
+  const FP = 36, shift = (f12 / BASE) * FP;
   for (let i = 0; i < W * H; i++) {
     if (kind[i] === 2 && rs[i] >= 0 && rd[i] < 0.7) { const u = ((rs[i] - shift) % FP + FP) % FP, slot = Math.floor(u / 9), lat = Math.floor(rd[i] * 3);
       if (u % 9 < 2.2 && hash(slot, lat + (i % 7), 501) > 0.5) set(i % W, (i / W) | 0, mix(P.chan[5], warm, S.warm ? 0.25 : 0.1), 0.7); }
     else if (kind[i] === 3) { const x = i % W, y = (i / W) | 0, dd = dL[i];
-      const u = ((dd + (frame / FRAMES) * 14) % 14 + 14) % 14;
+      const u = ((dd + (f12 / BASE) * 14) % 14 + 14) % 14;
       if (dd > 4 && u < 1 && vnoise(x * 0.08, y * 0.08 + frame * 0, 502) > 0.5) set(x, y, mix(P.sea[7], warm, 0.15), 0.6);
       const surf = 1.5 + 1.5 * (0.5 + 0.5 * Math.sin(ph + x * 0.03 + y * 0.02));
       if (dd < surf && hash(x, y, 503 + frame) > 0.35) set(x, y, [196, 204, 196], 0.55);
     }
   }
-  // the mist, breathing east and back; quantised to three steps by the Bayer matrix
-  const dx = Math.round(10 * Math.sin(ph)) + 32, mc = S.mist;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = B.mistBase[y * B.MW + x + dx];
-    const aa = a * (0.9 + 0.1 * Math.sin(ph + y * 0.03)) * (B.road[y * W + x] ? 0.5 : 1); if (aa < 0.05) continue;
+  // the mist drifts round a long flat ellipse once a loop (40 px east-west, 12 north-south): a long drift one way, a
+  // turn, and back along a different line, so it never stops and the loop's seam is just the next step; at most
+  // 20 x 2pi/48 = 2.6 px a frame (it was 10 x 2pi/12 = 5.2 back and forth). Quantised to three steps by the Bayer matrix
+  const dx = Math.round(20 * Math.cos(phL)) + 32, dy = Math.round(6 * Math.sin(phL)) + 8, mc = S.mist;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = B.mistBase[(y + dy) * B.MW + x + dx];
+    const aa = a * (0.9 + 0.1 * Math.sin(phL + y * 0.03)) * (B.road[y * W + x] ? 0.5 : 1); if (aa < 0.05) continue;
     set(x, y, mc, aa > 0.55 ? 0.3 : aa > 0.25 ? 0.2 : (bay(x, y) < 0.5 ? 0.12 : 0.06)); }
   // a cloud's shadow drifting over the fen
-  { const cx = 560 + 70 * Math.sin(ph), cy = 360 + 20 * Math.cos(ph);
+  { const cx = 560 + 70 * Math.sin(phL), cy = 360 + 20 * Math.cos(phL);   // the whole loop: 9 px a frame at most (was 37)
     for (let y = Math.max(0, cy - 120 | 0); y < Math.min(H, cy + 120); y++) for (let x = Math.max(0, cx - 220 | 0); x < Math.min(W, cx + 220); x++) {
       const q = ((x - cx) / 210) ** 2 + ((y - cy) / 110) ** 2 + (vnoise(x * 0.02, y * 0.03, 601) - 0.5) * 0.6; if (q > 1) continue;
       if ((1 - q) * 1.4 > bay(x, y)) { const i = (y * W + x) * 4; d[i] *= 0.86; d[i + 1] *= 0.87; d[i + 2] *= 0.92; } } }
   // lit windows: the amber pane over the mist, and at golden (or in mist) a hard one-tone warm halo, no soft glow
   for (const [x, y, b, ww = 2, hh = 2] of B.wins) {
-    const f = 0.85 + 0.15 * hash(x, frame, 701), on = S.lamps > 0.6, fog = B.mistBase[Math.min(H - 1, y) * B.MW + clamp(x + dx, 0, B.MW - 1)] > 0.18;
+    const f = 0.85 + 0.15 * hash(x, frame, 701), on = S.lamps > 0.6, fog = B.mistBase[(Math.min(H - 1, y) + dy) * B.MW + clamp(x + dx, 0, B.MW - 1)] > 0.18;
     if (on || fog) for (let yy = -1; yy <= hh; yy++) for (let xx = -1; xx <= ww; xx++) if (xx < 0 || yy < 0 || xx >= ww || yy >= hh) set(x + xx, y + yy, [222, 140, 62], on ? 0.5 * b : 0.32);
     const c = on ? (f > 0.93 ? [255, 236, 150] : [255, 208, 110]) : [206, 144, 62];
     for (let yy = 0; yy < hh; yy++) for (let xx = 0; xx < ww; xx++) set(x + xx, y + yy, c, on ? 1 : 0.8);
   }
   // smoke from the chimneys: puffs rising and leaning east, a whole cycle per loop
-  for (const [sx, sy] of B.smokes) for (let k = 0; k < 4; k++) { const age = ((frame / FRAMES) + k / 4) % 1, px = sx + age * 7 + Math.sin(age * 6 + sx) * 1.2, py = sy - age * 16, r = 1.3 + age * 1.8;
+  for (const [sx, sy] of B.smokes) for (let k = 0; k < 4; k++) { const age = ((f12 / BASE) + k / 4) % 1, px = sx + age * 7 + Math.sin(age * 6 + sx) * 1.2, py = sy - age * 16, r = 1.3 + age * 1.8;
     for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) { const q = (x * x + y * y) / (r * r); if (q > 1) continue;
       const c = y < 0 && x <= 0 ? (S.warm ? [214, 186, 170] : [190, 192, 188]) : (S.warm ? [150, 126, 130] : [150, 154, 152]);
       set(Math.round(px + x), Math.round(py + y), c, (0.7 - age * 0.55) * (q > 0.6 ? 0.6 : 1)); } }
