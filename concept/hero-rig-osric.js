@@ -84,11 +84,12 @@ const drawMace = (sh, hd, a, z) => {
 // the rope belt's knotted end: two cream strands with the navy line between and round them (the idle's "aCaCa"),
 // hanging from the belt's front to a tip that trails (dx)
 const rope = (sh, x, y, dx, z) => {
-  for (const [o, ch, L] of [[-2, "a", 10], [-1, "C", 10], [0, "a", 10.5], [1, "C", 9], [2, "a", 9]]) sh.line([x + o, y], [x + o + dx, y + L], ch, z + (ch === "C" ? 0.01 : 0));
-  sh.dot(x - 1 + dx, y + 10.6, "a", z); sh.dot(x + 1 + dx, y + 9.6, "a", z);
+  // all five lines the same length and slant, so they step together and never leave a gap between the strands
+  for (const [o, ch] of [[-2, "a"], [-1, "C"], [0, "a"], [1, "C"], [2, "a"]]) sh.line([x + o, y], [x + o + dx, y + 9.5], ch, z + (ch === "C" ? 0.01 : 0));
+  for (let o = -2; o <= 2; o++) sh.dot(x + o + dx, y + 10.6, "a", z);    // the ends, cut off square
 };
 
-const W = 60, H = 64, OX = 28.5;
+const W = 68, H = 64, OX = 35.5;
 // the habit below the belt: a poly from the waist to a hem that rides the ankles (a lifted foot lifts the cloth)
 const skirt = (sh, top, legs, trail, z) => {
   const [fr, bk] = legs[0].an[0] >= legs[1].an[0] ? legs : [legs[1], legs[0]];

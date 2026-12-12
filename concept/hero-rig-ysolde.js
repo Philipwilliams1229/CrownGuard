@@ -57,9 +57,19 @@ const CRYSTAL_HOT = ["..aa..", ".aYXa.", "aYYYa.", "aYYYXa", "aXYYCa", ".aYXa."]
 
 // ---- from behind (concept/hero-new-ysolde-back.js; anchors N = col 19 row 17, C = col 19 row 19) ----
 const BHEAD = cut(B0, span(5, 16, 12, 25));                                                   // x0 12, y0 5
-const BMANTLE = cut(B0, span(17, 23, 8, 30));                                                 // x0 8, y0 17 (the hair's top inside it)
-const BHAIR = cut(B0, { 23: [17, 22], 24: [17, 22], 25: [17, 22], 26: [17, 22], 27: [17, 22], 28: [17, 22], 29: [17, 22], 30: [17, 22], 31: [17, 22], 32: [17, 22], 33: [17, 22], 34: [17, 21], 35: [18, 20], 36: [18, 20] });   // x0 17, y0 23
-
+// the mantle from behind, drawn to this body's shoulders (the round-22 one was cut for a wider back), lit upper left
+const BMANTLE = [
+  "....aaaaaaaaa....",
+  "..aaTTTTSSSSsaa..",
+  ".aTTTSSSSSSSsssa.",
+  "aTTSSSSSSSSSssssa",
+  "aTSSSSSSSSSsssssa",
+  "aSSSSSSSSSssssssa",
+  ".aassSSSSSssssaa.",
+  "...aaaaaaaaaaa...",
+];                                                                                            // centre col 8, C on row 2
+const BHAIR_TOP = cut(B0, span(16, 26, 16, 22));                                              // x0 16, y0 16: the tie and the hair over the mantle
+const BHAIR = cut(B0, { 27: [17, 22], 28: [17, 22], 29: [17, 22], 30: [17, 22], 31: [17, 22], 32: [17, 22], 33: [17, 22], 34: [17, 21], 35: [18, 20], 36: [18, 20] });   // x0 17, y0 27
 const ROBE = { d: "q", b: "Q", l: "V" }, WOODM = { d: "n", b: "N", l: "O" };
 
 // the hem band: under the skirt's bottom line, a row of mid robe, then the storm-blue band (lit left, dark right)
@@ -75,35 +85,40 @@ const hemBand = (sh, part, split) => {
 const shadeRight = (sh, part, x0) => { for (const [k, ch] of part.cells) { const i = k % sh.w; if (i > x0 && ch === "Q") part.cells.set(k, "q"); } };
 
 // the staff from the fist: a 2-px shaft with the navy line on both sides, a silver cup and claw, the crystal upright in it
-const STAFF_DN = 26, STAFF_UP = 16;
-const drawStaff = (sh, hd, a, z, glow = 0, crackle = 0, seed = 0) => {
+const STAFF_DN = 26, STAFF_UP = 15;
+const SILVER = { d: "d", b: "m", l: "l" };
+// slide: how far the shaft has run up through the fist (a thrust lets the staff slide forward; 0 = the idle's grip)
+const drawStaff = (sh, hd, a, z, glow = 0, crackle = 0, seed = 0, slide = 0) => {
   const d = [Math.sin(a), -Math.cos(a)], n = [-d[1], d[0]];
   const hx = Math.round(sh.gx(hd[0])) + 0.5 - sh.ox, hy = hd[1];          // the shaft's centre line between two pixels
-  const at = (t, s = 0) => [hx + d[0] * t + n[0] * s, hy + d[1] * t + n[1] * s];
-  const q = (t0, t1, w) => [at(t0, -w), at(t1, -w), at(t1, w), at(t0, w)];
-  sh.poly(q(-STAFF_DN, STAFF_UP, 2), WOODM, z);
-  sh.poly(q(-STAFF_DN - 0.2, -STAFF_DN + 3, 2.05), { d: "d", b: "m", l: "l" }, z + 0.01);   // the iron foot
-  // the cup: a silver collar flaring to the claw's two prongs
-  sh.poly([at(STAFF_UP - 1, -2.3), at(STAFF_UP + 3, -3.2), at(STAFF_UP + 5.5, -4.2), at(STAFF_UP + 4, -2), at(STAFF_UP + 4, 2), at(STAFF_UP + 5.5, 4.2), at(STAFF_UP + 3, 3.2), at(STAFF_UP - 1, 2.3)], { d: "d", b: "m", l: "l" }, z + 0.02);
-  sh.dot(...at(STAFF_UP + 1.2, -1.2), "w", z + 0.03);
-  const c = at(STAFF_UP + 7);
+  const at = (t, s = 0) => [hx + d[0] * (t + slide) + n[0] * s, hy + d[1] * (t + slide) + n[1] * s];
+  const q = (t0, t1, w, w1 = w) => [at(t0, -w), at(t1, -w1), at(t1, w1), at(t0, w)];
+  const U = STAFF_UP;
+  sh.poly(q(-STAFF_DN, U, 2), WOODM, z);
+  sh.poly(q(-STAFF_DN - 0.3, -STAFF_DN + 3, 2.05), SILVER, z + 0.01);   // the iron foot
+  // the idle's cup: a silver bowl widening from the shaft, two prongs standing up from its rim round the crystal
+  sh.poly(q(U - 0.5, U + 4.5, 2.3, 4.2), SILVER, z + 0.02);
+  for (const sd of [-1, 1]) sh.rod(at(U + 4, sd * 3.1), at(U + 7.6, sd * 3.1), sd < 0 ? "m" : "d", z + 0.03);
+  sh.dot(...at(U + 2.6, -1.6), "w", z + 0.035);
+  const c = at(U + 8.6);
   const st = glow > 1.15 ? CRYSTAL_HOT : glow > 0.6 ? CRYSTAL_LIT : CRYSTAL;
   sh.stamp(st, c[0], c[1], z + 0.04, { ax: 2, ay: 3 });
   // the spell light: a few lit pixels about the crystal, never more than a ring of sparks
   if (crackle > 0.3) for (let i = 0; i < 5; i++) {
-    const an = (seed * 1.7 + i * 1.256) % (Math.PI * 2), r = 4.2 + (i % 2) * 1.4 * crackle;
+    const an = (seed * 1.7 + i * 1.256) % (Math.PI * 2), r = 4.4 + (i % 2) * 1.4 * crackle;
     sh.dot(c[0] + 0.5 + Math.cos(an) * r, c[1] - 0.5 + Math.sin(an) * r, i % 2 ? "X" : "Y", z + 0.05);
   }
   return c;
 };
+export const STAFF_LOG = [];
 
-const W = 62, H = 62, OX = 24;
+const W = 72, H = 62, OX = 22;
 const drawSide = (sh, F, o = {}) => {
   const { sk, lag1, lag2 } = F, { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk;
   const vx = R.clamp(C[0] - lag1.C[0], -2.5, 2.5), vx2 = R.clamp(lag1.C[0] - lag2.C[0], -2.5, 2.5), sway = p.sway || 0;
   const by = Math.round(P[1]) - P[1];
   // the hair down her back, its tail a beat behind (the game's t1 / t2, scaled)
-  const t1 = (-vx * 1.6 + sway * 0.6) * K, t2 = (-vx * 2.4 - vx2 * 2 + sway) * K, hx = N[0], hy = N[1] + by;
+  const t1 = R.clamp(-(-vx * 1.6 + sway * 0.6) * K, -3, 3), t2 = R.clamp(-(-vx * 2.4 - vx2 * 2 + sway) * K, -4, 4), hx = N[0], hy = N[1] + by;
   const hair = sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10 + t1 * 0.2, hy], [hx - 12 + t1 * 0.5, hy + 3], [hx - 13 + t1 * 0.8, hy + 8], [hx - 13 + t2 * 0.8, hy + 15], [hx - 12 + t2, hy + 18.5], [hx - 9 + t2, hy + 18], [hx - 7.5 + t2 * 0.6, hy + 11], [hx - 7, hy + 4], [hx - 6, hy - 3]], { d: "h", b: "H", l: "I" }, 1);
   sh.line([hx - 9.5 + t1 * 0.4, hy + 2], [hx - 10.5 + t2 * 0.8, hy + 15], "h", 1.1);
   // the legs walk under the robe; only the boots (and a lifted shin) show below the hem
@@ -117,8 +132,8 @@ const drawSide = (sh, F, o = {}) => {
   const fx0 = Math.min(anN[0], anF[0]), fx1 = Math.max(anN[0], anF[0]), fc = (anN[0] + anF[0]) / 2;
   const hemF = Math.max(fx1 + 5.5, fc + 9) - vx * 0.9 * K, hemB = Math.min(fx0 - 6, fc - 10) - vx * 2.2 * K;
   const sw = p.fN[1] > p.fF[1] ? { x: anN[0], l: p.fN[1] } : { x: anF[0], l: p.fF[1] };
-  const kick = Math.min(3.5, sw.l * 0.9), hemY = -3.5, kx = R.clamp(sw.x + 1.5 - vx, hemB + 3, hemF - 3);
-  const skirt = sh.poly([[P[0] - 3.5, P[1] - 2.5], [P[0] + 6.5, P[1] - 2.5], [(P[0] + 7.5 + hemF) / 2 + 1, (P[1] + hemY) / 2], [hemF, hemY - kick * 0.3], [kx + 2.5, hemY - kick], [kx - 2.5, hemY - kick], [hemB, hemY + 0.2], [(P[0] - 5 + hemB) / 2 - 0.5, (P[1] + hemY) / 2]], ROBE, 3);
+  const kick = Math.min(3.5, sw.l * 0.9), hemY = -3.5, kx = R.clamp(sw.x + 1.5 - vx, hemB + 5, hemF - 5);
+  const skirt = sh.poly([[P[0] - 3.5, P[1] - 2.5], [P[0] + 6.5, P[1] - 2.5], [(P[0] + 7.5 + hemF) / 2 + 1, (P[1] + hemY) / 2], [hemF, hemY - kick * 0.3], [kx + 2, hemY - kick], [kx - 2, hemY - kick], [hemB, hemY + 0.2], [(P[0] - 5 + hemB) / 2 - 0.5, (P[1] + hemY) / 2]], ROBE, 3);
   shadeRight(sh, skirt, Math.round(sh.gx(fc + 1.5)));
   hemBand(sh, skirt, Math.round(sh.gx(fc - 2)));
   // two folds from the belt that swing with the hem
@@ -139,8 +154,9 @@ const drawSide = (sh, F, o = {}) => {
   sh.stamp(MANTLE, C[0], C[1] + by, 6, { ax: 9, ay: 2 });
   sh.stamp(HEAD, N[0], N[1] + by, 7, { ax: 7, ay: 12 });
   // the staff (under the head, so it never covers her face) and the fist round it
-  const a = staffAngle(sk);
-  drawStaff(sh, hdN, a, 6.6, p.glow || 0, p.crackle || 0, Math.round(F.ph * 40));
+  const a = staffAngle(sk), slide = R.clamp((a - 0.3) * 9, 0, 6);
+  STAFF_LOG.push([o.name, F.ph.toFixed(2), a.toFixed(2), slide.toFixed(1), hdN.map((v) => v.toFixed(1)).join(",")]);
+  drawStaff(sh, hdN, a, 6.6, p.glow || 0, p.crackle || 0, Math.round(F.ph * 40), slide);
   sh.stamp(FIST, Math.round(sh.gx(hdN[0])) - sh.ox, hdN[1], 7.5, { ax: 2, ay: 2 });
   return sk;
 };
@@ -193,8 +209,9 @@ const drawView = (sh, F, s) => {
     sh.stamp(HEAD, V.N[0], V.N[1] + by, 7, { ax: 7, ay: 12 });
   } else {
     // from behind (the BACK stack: staff lowest, arms over the robe, mantle, then the hair curtain, the head on top)
-    sh.stamp(BMANTLE, sx, C[1] + by, 6, { ax: 11, ay: 2 });
-    sh.stamp(BHAIR, sx + Math.round(lagS2 * 1.2), C[1] + by, 7, { ax: 2, ay: -4 });
+    sh.stamp(BMANTLE, sx, C[1] + by, 6, { ax: 8, ay: 2 });
+    sh.stamp(BHAIR_TOP, V.N[0], C[1] + by, 7, { ax: 3, ay: 3 });
+    sh.stamp(BHAIR, V.N[0] + Math.round(lagS2 * 1.2), C[1] + by, 6.9, { ax: 2, ay: -8 });
     sh.stamp(BHEAD, V.N[0], V.N[1] + by, 8, { ax: 7, ay: 12 });
   }
   return V;
@@ -211,7 +228,7 @@ for (const [name, s] of [["front", 1], ["back", -1]]) {
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {
-  const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: checkSide, draw: (sh, F) => drawSide(sh, F) });
+  const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: checkSide, draw: (sh, F) => drawSide(sh, F, { name }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = { walk: out.walk, front: out.front, back: out.back, attack: out.attack };
