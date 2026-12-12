@@ -498,6 +498,11 @@ then the roster; keep it current). Aldric's pick is `concept/hero-new-aldric.js`
 other four heroes, two artists each (1 Opus, 2 Fable), own drawings with no picture to draw against: `concept/hero-new-<hero>-<1|2>.js`,
 tags `<hero>_new<n>`. Still concepts: nothing in `src/`.
 
+Round 11 is published: page `node scripts/hero-style-page11.mjs out=... notes=...` (line-ups of the five, then two takes a hero beside
+Aldric). Private Artifact "Crownguard Hero Style Concepts, Round 11: The Other Four Heroes" (slug bebe0981-60a0-4b5c-b778-70ab0c92f095). Lieutenants = special mid-chapter
+mini bosses being designed in ANOTHER session (not today's special foes); wait for the owner's list. Weak spots labelled on the page, not sent
+to Fable first (common: cloth figures read flatter and darker than Aldric's steel, weak three-quarter turns, eyes vanish at 1x). Awaiting picks.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
