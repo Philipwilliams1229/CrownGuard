@@ -1,37 +1,121 @@
 [
-  { "tag": "greenwood-barrow", "before": "greenwood-barrow_pre", "seat": true, "own": true, "loop": "",
-    "name": "The Barrowfields", "sub": "the Greenwood's level 8, high summer",
-    "what": "A field of old king-barrows, and among them a half-ruined walled burgh on a low hill, held by the goblin horde: palisades in the breaches, hide roofs on the towers, a war camp and muster ground outside the gate, wolf pens, totems. A hamlet that survived sits to the south-west; the fields near the burgh have gone wild.",
-    "asked": ["\"What you saw\" here is the version before the advisor's review: the barrows looked like cushions and the burgh was a plain oval. Now the barrows have ditches, stone fronts and hard shadows, and the burgh sits on a scarp with a straight south front."],
-    "weak": ["The houses inside the wall stand on a loose grid, not along streets.", "Standing stones are tiny at this size."] },
-  { "tag": "hollow-wightwood", "before": "hollow-wightwood_pre", "seat": true, "own": true, "loop": "",
-    "name": "Wightwood", "sub": "the Hollowfen's level 8, misty early autumn",
-    "what": "A dead, drowned wood round a black mere, and in it the necromancers' seat: a gutted keep with witch-green windows over a half-fallen wall, roofless houses, opened graves, green bone-fires, a causeway in with a broken span mended in timber. A living hamlet with amber windows hangs on by the Drowned Heart.",
-    "asked": ["\"What you saw\" is before the advisor's review: an oval island in an oval moat. Now the south-east end of the town has sunk (walls and roofs stand in the water), the mere has arms into the dead wood, and the beck that feeds it winds from a seep to a small reed delta."],
-    "weak": ["The mere's arms are faint under the mist at small size.", "The keep's glow is faint at golden hour."] },
-  { "tag": "crown-kestrel", "before": "crown-kestrel_pre", "seat": true, "own": true, "loop": "",
-    "name": "Kestrel Head", "sub": "the Crownlands' level 8, late autumn",
-    "what": "A walled port: harbour moles, a quay with a crane and warehouses, a church and guild hall, lanes, a suburb up the King's Road, a mill, salt pans. The Lord Marshal's sea-keep stands on its rock at the harbour mouth with his banner, three war cogs at the quay and one in the roads, and his muster camp outside the north gate. On the red headland: the old sea-fort, in ruins, and the beacon.",
-    "asked": ["\"What you saw\" is before the advisor's review: the harbour was a pond with no sea in sight. Now it opens to the sea between two moles. For this the planned continent has to bring a sea inlet up to Kestrel (today the creek there is narrow)."],
-    "weak": ["At golden hour and sunrise the meadows look blotchy.", "The ships are small at this size."] },
-  { "tag": "rime-r2", "before": "rime-fix", "seat": true, "loop": "",
-    "name": "The Rimewater", "sub": "deep winter, with Glacier Foot (level 8)",
-    "what": "The north fjord coast, with the jarl's stronghold at Glacier Foot: a palisaded ring on a rock by the glacier's tarn, a great hall, a bailey, a war camp, longships drawn up on the shore.",
-    "asked": ["The glacier is the first pass's again.", "The two triangles are gone: the west fjord is a long narrow trough with a dog-leg, the east one a wider trough with an island, a side arm and a round head with a gravel delta; a headland and skerries between them.", "Every beck starts at a hanging glacier or a spring and drops into the fjord as a fall.", "A village at the east fjord's head, the old steading as the small place, and a broken ring-fort on the headland (top, middle)."],
-    "weak": ["The east fjord's gravel delta is faint.", "The ruined ring-fort is small."] },
-  { "tag": "greenwood-r2", "before": "greenwood-fix", "loop": "",
-    "name": "The Greenwood", "sub": "high summer",
-    "what": "The south coast round Gullwick and Millrace.",
-    "asked": ["Water: the mill race now rises from a tarn fed by a spring in the old wood, a second beck joins it above the mill, the mere has a beck in and a beck out to the beach, and the delta's side channels fork off like real ones, with crescent oxbows.", "A market town, Thornford, at the bridge (church, inn, green with a market cross), beside the mill village, the fishing hamlet and the farms.", "Ruins: the outwork's tower is a round broken stump now, and an abandoned stockade lies by the west road."],
-    "weak": ["The stockade still reads a little like a sheep pen."] },
-  { "tag": "crown-r2", "before": "crown-fix", "loop": "_loop_c",
-    "name": "The Crownlands", "sub": "late autumn",
-    "what": "Kingshold and the country round it. Kingshold itself is untouched.",
-    "asked": ["Two smaller walled towns: Aldbridge at the north bridge and Thornhill on its knoll east of the capital (half-walled, so Kingshold keeps the only full ring).", "A ruin: Ealdwatch, a broken castle on the moor at the west edge.", "Water: the moor beck rises at two springs under the Rimewall's snow and crosses the road by a culvert; the tarn at Undercliff is fed by a fall and drains away; rapids at the gorge mouth; wells in every village."],
-    "weak": ["Undercliff's crag (lower right) can still look a little like masonry."] },
-  { "tag": "hollow-r2", "before": "hollow-fix", "loop": "",
-    "name": "The Hollowfen", "sub": "misty early autumn",
-    "what": "From the delta's last channels in to the true fen.",
-    "asked": ["Water: the meres now drain one into the next through timber sluices and out to the delta; the becks rise at a spring and a marsh seep; the delta's threads wind and fork instead of running straight.", "A causeway town with a market hall and guildhall, the hamlet, and lone cottages on islets with their punts.", "Ruins: a gutted tower-house standing in the north mere, a round watchtower stump on the skerry, and the abbey arches as before."],
-    "weak": ["The thinnest delta threads are faint at small size."] }
+ {
+  "tag": "greenwood-barrow",
+  "before": "greenwood-barrow_pre",
+  "seat": true,
+  "own": true,
+  "loop": "",
+  "name": "The Barrowfields",
+  "sub": "the Greenwood's level 8, high summer",
+  "what": "A field of old king-barrows, and among them a half-ruined walled burgh on a low hill, held by the goblin horde: palisades in the breaches, hide roofs on the towers, a war camp and muster ground outside the gate, wolf pens, totems. A hamlet that survived sits to the south-west; the fields near the burgh have gone wild.",
+  "asked": [
+   "\"What you saw\" here is the version before the advisor's review: the barrows looked like cushions and the burgh was a plain oval. Now the barrows have ditches, stone fronts and hard shadows, and the burgh sits on a scarp with a straight south front."
+  ],
+  "weak": [
+   "At small size the long barrows read as pale narrow sticks.",
+   "The houses inside the wall stand on a loose grid, not along streets.",
+   "Standing stones are tiny at this size."
+  ]
+ },
+ {
+  "tag": "hollow-wightwood",
+  "before": "hollow-wightwood_pre",
+  "seat": true,
+  "own": true,
+  "loop": "",
+  "name": "Wightwood",
+  "sub": "the Hollowfen's level 8, misty early autumn",
+  "what": "A dead, drowned wood round a black mere, and in it the necromancers' seat: a gutted keep with witch-green windows over a half-fallen wall, roofless houses, opened graves, green bone-fires, a causeway in with a broken span mended in timber. A living hamlet with amber windows hangs on by the Drowned Heart.",
+  "asked": [
+   "\"What you saw\" is before the advisor's review: an oval island in an oval moat. Now the south-east end of the town has sunk (walls and roofs stand in the water), the mere has arms into the dead wood, and the beck that feeds it winds from a seep to a small reed delta."
+  ],
+  "weak": [
+   "The mere's arms are faint under the mist at small size.",
+   "The keep's glow is faint at golden hour."
+  ]
+ },
+ {
+  "tag": "crown-kestrel",
+  "before": "crown-kestrel_pre",
+  "seat": true,
+  "own": true,
+  "loop": "",
+  "name": "Kestrel Head",
+  "sub": "the Crownlands' level 8, late autumn",
+  "what": "A walled port: harbour moles, a quay with a crane and warehouses, a church and guild hall, lanes, a suburb up the King's Road, a mill, salt pans. The Lord Marshal's sea-keep stands on its rock at the harbour mouth with his banner, three war cogs at the quay and one in the roads, and his muster camp outside the north gate. On the red headland: the old sea-fort, in ruins, and the beacon.",
+  "asked": [
+   "\"What you saw\" is before the advisor's review: the harbour was a pond with no sea in sight. Now it opens to the sea between two moles. For this the planned continent has to bring a sea inlet up to Kestrel (today the creek there is narrow)."
+  ],
+  "weak": [
+   "At golden hour and sunrise the meadows look blotchy.",
+   "The ships are small at this size."
+  ]
+ },
+ {
+  "tag": "rime-r2",
+  "before": "rime-fix",
+  "seat": true,
+  "loop": "",
+  "name": "The Rimewater",
+  "sub": "deep winter, with Glacier Foot (level 8)",
+  "what": "The north fjord coast, with the jarl's stronghold at Glacier Foot: a palisaded ring on a rock by the glacier's tarn, a great hall, a bailey, a war camp, longships drawn up on the shore.",
+  "asked": [
+   "The glacier is the first pass's again.",
+   "The two triangles are gone: the west fjord is a long narrow trough with a dog-leg, the east one a wider trough with an island, a side arm and a round head with a gravel delta; a headland and skerries between them.",
+   "Every beck starts at a hanging glacier or a spring and drops into the fjord as a fall.",
+   "A village at the east fjord's head, the old steading as the small place, and a broken ring-fort on the headland (top, middle)."
+  ],
+  "weak": [
+   "The east fjord's gravel delta is faint.",
+   "The ruined ring-fort is small."
+  ]
+ },
+ {
+  "tag": "greenwood-r2",
+  "before": "greenwood-fix",
+  "loop": "",
+  "name": "The Greenwood",
+  "sub": "high summer",
+  "what": "The south coast round Gullwick and Millrace.",
+  "asked": [
+   "Water: the mill race now rises from a tarn fed by a spring in the old wood, a second beck joins it above the mill, the mere has a beck in and a beck out to the beach, and the delta's side channels fork off like real ones, with crescent oxbows.",
+   "A market town, Thornford, at the bridge (church, inn, green with a market cross), beside the mill village, the fishing hamlet and the farms.",
+   "Ruins: the outwork's tower is a round broken stump now, and an abandoned stockade lies by the west road."
+  ],
+  "weak": [
+   "The stockade still reads a little like a sheep pen."
+  ]
+ },
+ {
+  "tag": "crown-r2",
+  "before": "crown-fix",
+  "loop": "_loop_c",
+  "name": "The Crownlands",
+  "sub": "late autumn",
+  "what": "Kingshold and the country round it. Kingshold itself is untouched.",
+  "asked": [
+   "Two smaller walled towns: Aldbridge at the north bridge and Thornhill on its knoll east of the capital (half-walled, so Kingshold keeps the only full ring).",
+   "A ruin: Ealdwatch, a broken castle on the moor at the west edge.",
+   "Water: the moor beck rises at two springs under the Rimewall's snow and crosses the road by a culvert; the tarn at Undercliff is fed by a fall and drains away; rapids at the gorge mouth; wells in every village."
+  ],
+  "weak": [
+   "Undercliff's crag (lower right) can still look a little like masonry."
+  ]
+ },
+ {
+  "tag": "hollow-r2",
+  "before": "hollow-fix",
+  "loop": "",
+  "name": "The Hollowfen",
+  "sub": "misty early autumn",
+  "what": "From the delta's last channels in to the true fen.",
+  "asked": [
+   "Water: the meres now drain one into the next through timber sluices and out to the delta; the becks rise at a spring and a marsh seep; the delta's threads wind and fork instead of running straight.",
+   "A causeway town with a market hall and guildhall, the hamlet, and lone cottages on islets with their punts.",
+   "Ruins: a gutted tower-house standing in the north mere, a round watchtower stump on the skerry, and the abbey arches as before."
+  ],
+  "weak": [
+   "The thinnest delta threads are faint at small size."
+  ]
+ }
 ]
