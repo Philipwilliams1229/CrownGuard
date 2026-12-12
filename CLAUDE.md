@@ -1390,6 +1390,35 @@ the owner's decisions and a 9-question report checklist. The owner's calls the s
   empty copy (empty BRIDGES, unregistered overhaul slots): find the loaded URL in
   `performance.getEntriesByType("resource")` (as ovh-millrace.html's `loaded()` does).
 
+## The drawn map runs past the board (2026-12-11, owner: "extend the drawn map, but not the playable area")
+
+On a screen not 3:2 (an iPad: above and below the board; a phone: its left) the land past the board was a
+separate css canvas (the old apron) with its own copies of the painters, a flat weather veil and an edge canvas:
+it looked like another picture, overhaul rivers stopped dead at the edge, most weather and light stopped there.
+Now ONE battle canvas covers the whole play cell. Fable's plan C (brief `art/briefs/extend-view.md`, four Opus agents).
+- `src/render/view.js`: `VIEW {x0,y0,x1,y1}` (world units; board = 0..W x 0..H; margins capped at 160; the
+  right edge is always W), `setView` (CrownguardGame's `viewOf(boardCss)`), `spread()`. **Labs and sims never
+  set it: VIEW = the board, so every lab, hash and sim is unchanged.** draw() sizes its canvas to the VIEW and
+  translates by `-VIEW.x0, -VIEW.y0`; any painter that drew 0..W / 0..H by hand must read VIEW to reach the margin.
+- Play is the board: taps past it fold the tray (`handleTap`), no hover or build ghost there (`boardPos`).
+  `boardPx` maps a screen point to the board's screen units (below 0 / past W beside the board).
+- apron.js `drawApronGround` / `drawApronFront` (draw.js): world-space strips at RES for the margin, baked per
+  realm / VIEW / sun / overhaul. No baked light in them: atmosphere.js `gradeLayer` covers the VIEW with the
+  margin's falloff folded in; daygrade.js and bloodmoon.js bake over the VIEW when it has a margin.
+- Rivers past the edge: `src/render/riverout.js` `riverOut` is THE course for every river past the board (the
+  apron and the live water both read it; ends that meet off the board run on as one). overhaul field.js
+  `bodies()` runs each off-board end on; `riverIndex(rv)` maps the apron's copy to its board river (the bug:
+  `RIVERS.indexOf` of a copy was -1, so nothing drew). Live marks and the sea's swell run over the margin.
+- Weather: weatherfx.js paints every kind over the VIEW (`VR()`, `VA()`); `paintWeatherEdge` / `weatherVeil`
+  are no-ops (their DOM layers are gone). Lightning, puddles, floods, scorches stay on the board.
+- Foes past the board's edge fade out over 25 units (enemies.js `edgeFade`).
+- Look at it: `node scripts/view-shot.mjs level=<id> [view=1180x820] [wx=storm:1|bloodmoon:1:whole|...]
+  [sun=golden] [fight=1] [clock=S]` (dev-only `?wx=` / `?sun=` knobs in startLevel).
+- Measured (headless, noisy): the margin bake ~1 s once per level (3.5 MB), its frame cost ~0.1 ms; the whole-
+  view light passes cost ~1.3x (the area), the Blood Moon's three passes 8.4-9.8 -> 11-14 ms in software
+  Chromium. Not seen on an iPad yet. Weak: the Ember Wastes' `glow` path and the edge fade not seen in a shot;
+  reeds / ducks / lilies stay on the board; a screen past the 160 cap shows the realm's GRASS colour.
+
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.

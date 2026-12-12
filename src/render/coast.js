@@ -57,6 +57,7 @@ import { lighten, darken, mix, rgb, rgba, hash, PX } from "./paint.js";
 import { tintRing } from "./scenery-gwpix.js";
 import { waterLook, waterPal, BAYER4 } from "./waterlook.js";
 import { DAY } from "../data/sun.js";
+import { VIEW, isBoardView } from "./view.js";
 // the one-pixel tinted line
 const inkOutline = (cv) => tintRing(cv);
 // (rivers and their mouths are water.js's; read defensively, it may not export them yet)
@@ -833,8 +834,11 @@ const SW_S = 36, SW_N = 3, SW_K = SW_S * SW_N, SW_KS = 2, SW_SPEED = 5.5;
 export const SEA_ICE = { at: null };
 let LIVE = null;
 const liveGeo = () => {
-  if (LIVE && LIVE.coast === COAST && LIVE.id === REALM.id && LIVE.ice === SEA_ICE.at && LIVE.day === DAY.v) return LIVE;
-  const G = geo(), T = coastTones(REALM), X = T.hex, R = T.ramp, ice = SEA_ICE.at;
+  // (a screen that shows the land beyond the board: the swell runs in from past the board's edge too, so its
+  // crests and glints come on over the sea beyond instead of starting at the board's edge; 2026-12-11)
+  const G0 = geo(), vMin = isBoardView() ? 0 : -Math.max(0, G0.edge === "top" ? -VIEW.y0 : G0.edge === "bottom" ? VIEW.y1 - H : G0.edge === "left" ? -VIEW.x0 : VIEW.x1 - W);
+  if (LIVE && LIVE.coast === COAST && LIVE.id === REALM.id && LIVE.ice === SEA_ICE.at && LIVE.day === DAY.v && LIVE.vMin === vMin) return LIVE;
+  const G = G0, T = coastTones(REALM), X = T.hex, R = T.ramp, ice = SEA_ICE.at;
   const cold = REALM.groundArt === "rime";
   const speed = cold ? SW_SPEED * 0.65 : SW_SPEED;
   // a narrow inlet is sheltered: a smaller swell, a shorter swash
@@ -858,7 +862,7 @@ const liveGeo = () => {
     // breaking first
     cbK[c] = deep(cb, (lineS - line + cb / nf) * nfS) + Math.min(5, Math.max(0, lineS - line) * 0.22);
     let kNext = 0, pK = -1, pV = line;
-    for (let v = line; v >= 0 && kNext < NK; v -= 0.25) {
+    for (let v = line; v >= vMin && kNext < NK; v -= 0.25) {
       const sd = line - v, K = deep(sd * nf, (lineS - v) * nfS);
       while (kNext < NK && K >= kNext * SW_KS) {
         const tk = kNext * SW_KS, f = K > pK ? (tk - pK) / (K - pK) : 1;
@@ -937,7 +941,7 @@ const liveGeo = () => {
   const foam = cold ? mix(X.ramp[0], "#e6eef2", 0.5) : mix(X.ramp[0], "#ffffff", 0.5);
   const lace = cold ? mix(X.ramp[1], "#c8d4da", 0.4) : mix(X.ramp[1], "#f4f8f4", 0.35);
   LIVE = {
-    coast: COAST, id: REALM.id, ice, edge: G.edge, along: G.along, speed, open, cold,
+    coast: COAST, id: REALM.id, ice, vMin, edge: G.edge, along: G.along, speed, open, cold,
     nc, NK, VT, cbK, ok, mt, arcC, stC, xC, yC, maxK, rocks, rockOf, rockDu, chop, crest: [],
     n: us.length, us: Float32Array.from(us), vs: Float32Array.from(vs), reach: Float32Array.from(reach), del: Float32Array.from(del), hs: Float32Array.from(hs),
     sheet: `rgba(${T.shal[0].join(",")},0.55)`,

@@ -9,6 +9,7 @@ import { lineAt, probe, hs, vn, clamp } from "./field.js";
 import { underBridge } from "../../data/terrain.js";
 import { W, H, WALL_W } from "../../data/constants.js";
 import { groundLayer } from "../world.js";
+import { VIEW, isBoardView, MARGIN_CAP } from "../view.js";
 import { ovhBridgePiers } from "./bridges.js";
 
 const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
@@ -63,6 +64,13 @@ function ringSprites() {
 const fieldAt = (F, x, y) => { const i = Math.floor((x - F.x0) * F.k), j = Math.floor((y - F.y0) * F.k); return i < 0 || j < 0 || i >= F.w || j >= F.h ? -1 : j * F.w + i; };
 const lumaOf = (r, g, b) => r * 0.3 + g * 0.59 + b * 0.11;
 
+// a point of a river past the board (2026-12-11, extend-view): live marks there are drawn only on a screen
+// that shows the land beyond. In reach of any view (MARGIN_CAP), clear of the castle, in this river's open water.
+const PO = {};
+const pastIn = (x, y) => x > -MARGIN_CAP - 8 && y > -MARGIN_CAP - 8 && y < H + MARGIN_CAP + 8 && x < W - WALL_W - 1;
+const pastOk = (B, x, y) => (pastIn(x, y) && probe(x, y, PO, true).B === B && PO.d < -2 ? 2 : 0);
+const inView = (x, y) => x > VIEW.x0 - 6 && y > VIEW.y0 - 6 && x < VIEW.x1 + 6 && y < VIEW.y1 + 6;
+
 export function buildLive(F, img) {
   if (!F) { LIVE = null; return; }
   const lanes = [], feet = [], rings = [], weirs = [];
@@ -96,7 +104,7 @@ export function buildLive(F, img) {
         const p = lineAt(B, s, pt), x = p.x - p.uy * lat * p.hw, y = p.y + p.ux * lat * p.hw;
         xs[s] = Math.round(x * 2) / 2; ys[s] = Math.round(y * 2) / 2;
         an[s] = ((Math.round((Math.atan2(p.uy, p.ux) / TAU) * NA) % NA) + NA) % NA;
-        if (x < 1 || y < 1 || x > XR - 1 || y > H - 1) continue;
+        if (x < 1 || y < 1 || x > XR - 1 || y > H - 1) { ok[s] = pastOk(B, x, y); continue; }
         if (weir != null && s > weir - 4 && s < weir + 26) continue;
         const q = fieldAt(F, x, y); if (q < 0 || F.BODY[q] < 0) continue;
         if (F.D[q] > -4) continue;                           // keep off the edge (a river's faces stand on its land side)
@@ -106,15 +114,32 @@ export function buildLive(F, img) {
       const v = (24 - 14 * Math.abs(lat) / 0.62) * flow, nd = Math.round(B.total / (lat === 0 ? 20 : 28));
       const dashes = Array.from({ length: nd }, (_, i) => ({ ph: hs(i, Math.round(lat * 100), 7 + bi) * B.total, len: hs(i, 3, 9 + bi) > 0.6 ? 2 : hs(i, 4, 9) > 0.35 ? 1 : 0, tone: Math.abs(lat) < 0.4 && hs(i, 5, 11) > 0.45 ? 0 : 1 }));
       lanes.push({ xs, ys, an, ok, lum, shade: new Uint8Array(n), n, v, dashes });
+      // the river's run past the board (field.js bodies(): s < 0 before its first point, s > total after its
+      // last): lanes of their own, so the board's own dashes are exactly as before; drawn only on a screen
+      // that shows the land beyond (ok 2)
+      for (const [a, b] of [[B.s0 || 0, 0], [B.total, B.s1 || B.total]]) {
+        const m = Math.floor(b - a); if (m < 8) continue;
+        const ex = new Float32Array(m), ey = new Float32Array(m), ea = new Uint8Array(m), eo = new Uint8Array(m);
+        for (let k = 0; k < m; k++) {
+          const p = lineAt(B, a + k, pt), x = p.x - p.uy * lat * p.hw, y = p.y + p.ux * lat * p.hw;
+          ex[k] = Math.round(x * 2) / 2; ey[k] = Math.round(y * 2) / 2;
+          ea[k] = ((Math.round((Math.atan2(p.uy, p.ux) / TAU) * NA) % NA) + NA) % NA;
+          eo[k] = pastOk(B, x, y);
+        }
+        const ed = Math.max(1, Math.round(m / (lat === 0 ? 20 : 28)));
+        lanes.push({ xs: ex, ys: ey, an: ea, ok: eo, lum: new Float32Array(m), shade: new Uint8Array(m), n: m, v, past: 1,
+          dashes: Array.from({ length: ed }, (_, i) => ({ ph: hs(i, Math.round(lat * 100) + (a < 0 ? 0 : 50), 17 + bi) * m, len: hs(i, 3, 19 + bi) > 0.6 ? 2 : hs(i, 4, 19) > 0.35 ? 1 : 0, tone: Math.abs(lat) < 0.4 && hs(i, 5, 21) > 0.45 ? 0 : 1 })) });
+      }
     }
     // foam at the feet of far faces (cut banks, quay walls) and along their lap
-    for (const side of [-1, 1]) for (let s = 0; s < B.total; s += 1.25) {
+    for (const side of [-1, 1]) for (let s = B.s0 < 0 ? -1.25 * Math.ceil(-B.s0 / 1.25) : 0; s < (B.s1 ?? B.total); s += 1.25) {
       const p = lineAt(B, s, pt), px = -p.uy * side, py = p.ux * side;
       const o = probe(p.x + px * (p.hw - 0.4), p.y + py * (p.hw - 0.4));
       if (!o.B || o.B !== B || o.fw < 2 || o.ny > 0.35) continue;
       const r = p.hw - 0.5, x = Math.round((p.x + px * r) * 2) / 2, y = Math.round((p.y + py * r) * 2) / 2;
-      if (x < 0 || y < 0 || x > XR || y > H || underBridge(x, y, 2)) continue;
-      feet.push({ x, y, s, side, quay: o.kind === "quay" });
+      const past = s < 0 || s >= B.total || x < 0 || y < 0 || y > H;
+      if (past ? !pastIn(x, y) : (x > XR || underBridge(x, y, 2))) continue;
+      feet.push({ x, y, s, side, quay: o.kind === "quay", past });
     }
     // the weir: 6 frames of its fall and churn over the baked sill
     if (weir != null) {
@@ -186,13 +211,15 @@ export function drawLive(ctx, g) {
   if (!LIVE) return;
   const T0 = performance.now();
   if (!LIVE.shaded) findShade();
-  const D = dashSprites(), time = g.time || 0;
+  const D = dashSprites(), time = g.time || 0, board = isBoardView();
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   // the current: dashes travelling down each lane
   for (const L of LIVE.lanes) {
+    if (board && L.past) continue;
     for (const d of L.dashes) {
       const s = Math.floor((((d.ph + time * L.v) % L.n) + L.n) % L.n);
       if (!L.ok[s]) continue;
+      if (L.ok[s] === 2 && (board || !inView(L.xs[s], L.ys[s]))) continue;
       const t = L.shade[s] ? 2 : d.tone;
       ctx.drawImage(D[t][d.len][L.an[s]], L.xs[s] - 4, L.ys[s] - 4, 8, 8);
     }
@@ -237,12 +264,14 @@ export function drawLive(ctx, g) {
   const tq = Math.floor(time * 10) / 10;
   ctx.fillStyle = FOAM;
   for (const f of LIVE.feet) {
+    if (f.past && (board || !inView(f.x, f.y))) continue;
     const cell = Math.floor((f.s - tq * (f.quay ? 9 : 6)) / 1.25);
     const h = hs(cell, f.side, f.quay ? 41 : 43);
     if (h > (f.quay ? 0.78 : 0.62)) ctx.fillRect(f.x, f.y, h > 0.85 ? 1 : 0.5, 0.5);
   }
   ctx.fillStyle = FOAM2;
   for (const f of LIVE.feet) {
+    if (f.past && (board || !inView(f.x, f.y))) continue;
     const cell = Math.floor((f.s - tq * 6) / 2.5), h = hs(cell, f.side, 47);
     if (h > 0.7) ctx.fillRect(f.x + 0.5, f.y + 0.5, 0.5, 0.5);
   }

@@ -17,6 +17,7 @@
 
 import { W, H } from "../data/constants.js";
 import { PX } from "./paint.js";
+import { VIEW } from "./view.js";
 
 // ---- pixels ----------------------------------------------------------------
 const CC = {};
@@ -267,8 +268,10 @@ const put = (G, x, y, s, k, a = 255) => { for (let j = 0; j < s; j++) for (let i
 // level's ~150 strokes used to grow by hundreds of MB and then clear whole, fog and all.
 const BOLTS = new Map();
 const boltMemo = (key, make) => { let s = BOLTS.get(key); if (!s) { s = make(); BOLTS.set(key, s); if (BOLTS.size > 8) BOLTS.delete(BOLTS.keys().next().value); } return s; };
-export const boltSprite = (x, y, seed, hot) => boltMemo(`bolt|${Math.round(x)}|${Math.round(y)}|${seed}|${hot ? 1 : 0}`, () => {
-  const top = -12, x0 = x + (h2(seed, 1, 71) - 0.5) * 70;
+// (from the top of the VIEW: above the board on an iPad, render/view.js; -12 with the board-only view)
+export const boltTop = () => Math.floor(VIEW.y0) - 12;
+export const boltSprite = (x, y, seed, hot) => boltMemo(`bolt|${Math.round(x)}|${Math.round(y)}|${seed}|${hot ? 1 : 0}|${boltTop()}`, () => {
+  const top = boltTop(), x0 = x + (h2(seed, 1, 71) - 0.5) * 70;
   const pts = [[x0, top]], n = 14;
   for (let i = 1; i < n; i++) {
     const u = i / n, j = (h2(seed, i + 3, 71) - 0.5) * 30 * (1 - u * 0.6);
@@ -430,9 +433,10 @@ export const mistShade = (v) => memo(`msh|${v}`, () => {
 // a rime crust hugging the edge, then fern-like fronds growing in. A stage
 // canvas holds every pixel whose stage is <= s, so the creep only ever grows.
 // side: "t" | "b" | "l" | "r"; D: the strip's depth (units).
-export const frostStrip = (side, D, s) => memo(`fr2|${side}|${D}|${s}`, () => {
+// L: the strip's length in units (the VIEW's width or height; the board's by default)
+export const frostStrip = (side, D, s, L = 0) => memo(`fr2|${side}|${D}|${s}${L && L !== (side === "t" || side === "b" ? W : H) ? `|${L}` : ""}`, () => {
   const horiz = side === "t" || side === "b";
-  const len = horiz ? W : H, w = len * PX, d = D * PX;     // the side strips run the full height, under the top and bottom ones: no step at the corners
+  const len = L || (horiz ? W : H), w = len * PX, d = D * PX;     // the side strips run the full height, under the top and bottom ones: no step at the corners
   const G = grid(horiz ? w : d, horiz ? d : w);
   const stage = new Float32Array(w * d).fill(9);       // [along * d + inward]
   const mark = (a, e, st) => { a = Math.round(a); e = Math.round(e); if (a < 0 || a >= w || e < 0 || e >= d) return; const i = a * d + e; if (st < stage[i]) stage[i] = st; };
@@ -678,11 +682,15 @@ export const rainDrop = (v, lean = 0) => memo(`drop2|${v}|${lean}`, () => {
 // gust's full lean), streaky along the slant, lumpy along its length; stepped
 // and dithered, 1 texel a unit. Its centre line is at x = CURTAIN_W/2 at mid-height.
 export const CURTAIN_W = 240;
-export const rainCurtain = () => memo("curtain2", () => {
-  const s = RAIN_LEAN[3], tw = Math.ceil(CURTAIN_W + s * H) + 4, G = grid(tw, H);
+// (rows y0..y1 of the world: the VIEW's height, render/view.js; the board's by default. Its band is
+// centred in the sprite at the rows' middle, ym; weatherfx.js places it by that)
+export const rainCurtain = (y0 = 0, y1 = H) => memo(y0 === 0 && y1 === H ? "curtain2" : `curtain2|${y0}|${y1}`, () => {
+  const hh = y1 - y0, ym = (y0 + y1) / 2;
+  const s = RAIN_LEAN[3], tw = Math.ceil(CURTAIN_W + s * hh) + 4, G = grid(tw, hh);
   const cols = [C("#7c889e"), C("#8a96ac"), C("#9ca8bc"), C("#b0bacb")], al = [0, 30, 50, 70, 90];
-  for (let y = 0; y < H; y++) for (let x = 0; x < tw; x++) {
-    const u = (x - s * (H / 2 - y) - (tw - CURTAIN_W) / 2) / CURTAIN_W;    // 0..1 across the band
+  for (let gy = 0; gy < hh; gy++) for (let x = 0; x < tw; x++) {
+    const y = gy + y0;
+    const u = (x - s * (ym - y) - (tw - CURTAIN_W) / 2) / CURTAIN_W;    // 0..1 across the band
     if (u <= 0 || u >= 1) continue;
     const prof = Math.pow(Math.sin(u * Math.PI), 1.4);
     const along = x + s * y;                                                // constant along a streak
@@ -690,7 +698,7 @@ export const rainCurtain = () => memo("curtain2", () => {
     let lv = Math.min(1, v) * 4, b = Math.floor(lv);
     if (lv - b > thr(x, y)) b++;
     b = Math.min(4, b);
-    if (b > 0) G.set(x, y, cols[b - 1], al[b]);
+    if (b > 0) G.set(x, gy, cols[b - 1], al[b]);
   }
   return plain(G.done());
 });

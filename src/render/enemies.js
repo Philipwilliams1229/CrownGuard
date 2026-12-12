@@ -4,7 +4,8 @@
 
 import { ringFlash } from "./ringflash.js";
 import { LOD, smallFoe, shortShade } from "./lod.js";
-import { INK, CELL, S } from "../data/constants.js";
+import { INK, CELL, S, W, H } from "../data/constants.js";
+import { isBoardView } from "./view.js";
 import { REALM } from "../data/maps.js";
 import { ASSASSIN_PALS } from "../sprites/sprites.js";
 import { hasRig, rigDef, drawRig, rigFrame } from "./rigs.js";
@@ -86,7 +87,22 @@ const FOOT_RATE = {
 // how long and from how high an unseated rider falls (engine: splitDrop)
 const DROP_MS = 420, DROP_H = 17;
 
+// A foe past the board's edge (walking in from the Iron camp, the Rime gate, a flier's path) fades out over
+// EDGE_FADE units of the land beyond it (2026-12-11: that land is drawn now, render/view.js). A board-only view
+// (every lab and hash) draws exactly as before.
+export const EDGE_FADE = 25;
+export const edgeFade = (x, y) => {
+  if (isBoardView()) return 1;
+  const out = Math.max(-x, x - W, -y, y - H);
+  return out <= 0 ? 1 : Math.max(0, 1 - out / EDGE_FADE);
+};
 export const drawEnemy = (ctx, e, time, tms) => {
+  const fade = edgeFade(e.x, e.y);
+  if (fade <= 0) return;
+  if (fade < 1) { const pa = ctx.globalAlpha; ctx.globalAlpha = pa * fade; drawEnemyIn(ctx, e, time, tms, fade); ctx.globalAlpha = pa; return; }
+  drawEnemyIn(ctx, e, time, tms, 1);
+};
+const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // mixed-party foes carry their drawn look on e.sprite; everyone else
   // wears their type's sheet; a berserker past half health wears his
   // frenzied sheet (his rage grows as he is wounded: engine/rime.js)
@@ -123,11 +139,11 @@ export const drawEnemy = (ctx, e, time, tms) => {
   const age = e.born === undefined ? 999 : tms - e.born;
   const emerging = age < 340;
   const baseAlpha = emerging ? Math.max(0.05, age / 340) : 1;
-  if (emerging) ctx.globalAlpha = baseAlpha;
+  if (emerging) ctx.globalAlpha = baseAlpha * fade;
   // a wraith rising out of the body of a knight it killed: it lifts out of the
   // ground on the very spot, solidifying as it comes (engine raiseFrom)
   const rise = e.riseAt !== undefined && tms - e.riseAt < e.riseMs ? (tms - e.riseAt) / e.riseMs : 1;
-  if (rise < 1) ctx.globalAlpha = 0.12 + 0.88 * rise * rise;
+  if (rise < 1) ctx.globalAlpha = (0.12 + 0.88 * rise * rise) * fade;
   // a solid hit knocks them back a pixel or two before they lean in again
   const knock = e.hitFlash > tms ? -e.face * CELL : 0;
   const lunge = (e.atkAnim > 0 ? CELL * e.face : 0) + knock;
@@ -188,7 +204,7 @@ export const drawEnemy = (ctx, e, time, tms) => {
   LOD.small = false;
   if (climbing) ctx.restore();
   // under a blood moon the undead's eyes glow red in their own sockets (render/bloodmoon.js; drawn over the shade)
-  if (rise >= 1) noteEyes(e, skin, e.x + lunge, feet, tn.face, ps, pf, aim, time);
+  if (rise >= 1 && fade > 0.5) noteEyes(e, skin, e.x + lunge, feet, tn.face, ps, pf, aim, time);
   // Status tells — slow's stars, a freeze's ice, a stun's ring, cracks,
   // licking flames, poison bubbles, mending motes — each a few cached sprites
   // (render/fx.js), cheap enough for a crowd of three hundred all on fire.
@@ -231,7 +247,7 @@ export const drawEnemy = (ctx, e, time, tms) => {
   // be swallowed whole, on the health bar's own line (over it when it shows)
   // so you can see them being spent
   if (e.guard > 0) statusShield(ctx, e, time, tms, barY + (e.boss ? 1.5 : 1));
-  if (emerging || rise < 1) ctx.globalAlpha = 1;
+  if (emerging || rise < 1) ctx.globalAlpha = fade;
 };
 
 // A blade of the Covert in the grass: no shield wall, no banner — a hooded

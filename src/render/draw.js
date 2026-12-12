@@ -10,6 +10,8 @@
 // actual pixels. Sprites that opt into `px: 1` (see sprites.js) now get four
 // times the pixels inside the same footprint.
 
+import { VIEW, viewW, viewH } from "./view.js";
+import { drawApronGround, drawApronFront } from "./apron.js";   // the land past the board (agent 1, extend-view)
 import { pmStart, pm } from "./perfmark.js";
 import { W, H, CELL, S, INK, CASTLE_HP, RALLY_RANGE, RES } from "../data/constants.js";
 import { REALM } from "../data/maps.js";
@@ -92,12 +94,14 @@ function drawBanner(ctx, g) {
   ctx.translate(-slide, 0);
   // the ribbon: dark bar, a bright rule top and bottom, ends bleeding off-board
   // drawn wider than the board so the slide never uncovers its own edge
+  // (a4, 2026-12-11: the ribbon spans the whole VIEW, render/view.js, and its words sit in the VIEW's middle)
+  const rx0 = Math.min(-160, VIEW.x0 - 160), rw = Math.max(W, VIEW.x1) + 160 - rx0, mx = (VIEW.x0 + VIEW.x1) / 2;
   ctx.fillStyle = `rgba(14,12,18,${a * 0.72})`;
-  ctx.fillRect(-160, cy - hh, W + 320, hh * 2);
+  ctx.fillRect(rx0, cy - hh, rw, hh * 2);
   const edge = b.boss ? "224,90,80" : "216,179,74";
   ctx.fillStyle = `rgba(${edge},${a * 0.85})`;
-  ctx.fillRect(-160, cy - hh, W + 320, 2);
-  ctx.fillRect(-160, cy + hh - 2, W + 320, 2);
+  ctx.fillRect(rx0, cy - hh, rw, 2);
+  ctx.fillRect(rx0, cy + hh - 2, rw, 2);
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -106,12 +110,12 @@ function drawBanner(ctx, g) {
   // letter-spacing the hard way: canvas has no such property here
   const chars = [...b.text];
   const gap = 22 * 0.72 + 5;
-  let px = W / 2 - ((chars.length - 1) * gap) / 2;
+  let px = mx - ((chars.length - 1) * gap) / 2;
   for (const ch of chars) { ctx.fillText(ch, Math.round(px), cy + (b.sub ? -7 : 0)); px += gap; }
   if (b.sub) {
     ctx.font = canvasFont("board", 11);
     ctx.fillStyle = `rgba(196,190,176,${a * 0.85})`;
-    ctx.fillText(b.sub, W / 2, cy + 13);
+    ctx.fillText(b.sub, mx, cy + 13);
   }
   ctx.restore();
 }
@@ -123,7 +127,10 @@ export function draw(g, canvas, bufRef) {
   if (!cv) return;
   // The buffer is RES times the board on each side: everything below draws
   // in world units and the transform does the rest, so curves come out curved.
-  if (cv.width !== W * RES) { cv.width = W * RES; cv.height = H * RES; }
+  // (since 2026-12-11 the canvas shows the whole VIEW, render/view.js: the board plus the land past it
+  // on a screen of another shape; a lab's board-sized canvas keeps the board-only view)
+  const PW = Math.round(viewW() * RES), PH = Math.round(viewH() * RES);
+  if (cv.width !== PW || cv.height !== PH) { cv.width = PW; cv.height = PH; }
   // Painted straight onto the screen's canvas (2026-11-22: it used to go to a hidden copy first and be
   // copied across, a whole board of pixels a frame for nothing; the browser shows a canvas only once
   // the frame's work is done, so nothing half-drawn is ever seen). `bufRef` is no longer used.
@@ -133,11 +140,12 @@ export function draw(g, canvas, bufRef) {
   // how packed the road is this frame, for the crowd's small extras (render/lod.js)
   lodFrame(g, typeof performance !== "undefined" ? performance.now() : g.time * 1000);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, W * RES, H * RES);
+  ctx.clearRect(0, 0, PW, PH);
   ctx.save();
   // cached art is stamped pixel for pixel; zoom scales those pixels whole
   ctx.imageSmoothingEnabled = false;
   ctx.scale(RES, RES);
+  ctx.translate(-VIEW.x0, -VIEW.y0);
   if (g.shake > 0 && prefs.shake) ctx.translate(S((Math.random() - 0.5) * g.shake), S((Math.random() - 0.5) * g.shake));
   ctx.scale(g.cam.zoom, g.cam.zoom);
   ctx.translate(-g.cam.x, -g.cam.y);
@@ -145,6 +153,10 @@ export function draw(g, canvas, bufRef) {
 
   // the ground, painted once per realm at full detail, then the water that
   // lives on it and the road's kindling chevrons
+  // (the land past the board, in the VIEW's margin first: apron.js; nothing on a board-only view. Its strips
+  // stop at the board's edge, and its bake tells the ground layer which trees out there throw shadows onto
+  // the board, so the ground bakes once, not twice, at a level's start)
+  drawApronGround(ctx);
   const ground = groundLayer();
   ctx.drawImage(ground, 0, 0, W, H);
   // A River Watch's reach is its water: the river, pond or sea stretch its
@@ -473,6 +485,7 @@ export function draw(g, canvas, bufRef) {
   drawables.sort((a, b) => a.y - b.y);
   pm("prep");
   for (const d of drawables) d.fn();
+  drawApronFront(ctx);   // the landmarks south of the board, in front of everything north of them (apron.js)
   pm("actors");
   drawBandNotes(ctx, g);   // the King's Band: a note over every hall it plays for, on the beat
   // the Masons' barricades' health, over the foes hacking at them (barricade.js)
@@ -814,6 +827,7 @@ export function draw(g, canvas, bufRef) {
   // zoom and screen shake can't drag the vignette around with them.
   ctx.save();
   ctx.scale(RES, RES);
+  ctx.translate(-VIEW.x0, -VIEW.y0);
   drawGrade(ctx);
   drawBanner(ctx, g);
   ctx.restore();
@@ -825,8 +839,9 @@ export function draw(g, canvas, bufRef) {
   if (g.paused && g.phase !== "won" && g.phase !== "lost") {
     sc.save();
     sc.scale(RES, RES);
+    sc.translate(-VIEW.x0, -VIEW.y0);
     sc.fillStyle = "rgba(16,14,20,0.5)";
-    sc.fillRect(0, 0, W, H);
+    sc.fillRect(VIEW.x0, VIEW.y0, VIEW.x1 - VIEW.x0, VIEW.y1 - VIEW.y0);
     sc.fillStyle = "#e8d47a";
     sc.font = canvasFont("board", 24, true);
     sc.textAlign = "center"; sc.textBaseline = "middle";

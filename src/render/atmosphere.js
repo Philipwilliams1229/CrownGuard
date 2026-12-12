@@ -12,6 +12,7 @@
 import { W, H, S, CELL } from "../data/constants.js";
 import { REALM } from "../data/maps.js";
 import { COAST, inSea } from "../data/terrain.js";
+import { VIEW, viewW, viewH, viewKey, isBoardView } from "./view.js";
 
 // ---- light ----------------------------------------------------------------
 // Per-realm grade, keyed by REALM.light. `tint` is multiplied over the whole
@@ -38,27 +39,78 @@ const vignetteFor = (ctx, strength) => {
 // whole-board passes a frame, the second a live radial gradient). The vignette's own colour is nearly
 // black, so multiplying by it is the same picture to within a shade in the far corners (measured: see
 // CLAUDE.md "A cooler phone"). A realm with a `glow` keeps the old three passes: its glow sits between them.
+// The land past the board darkens and quietens with distance from it (it was the old apron's own
+// `falloff`, apron.js; 2026-12-11 it is ONE pass here, last, over the margin only: the board is untouched).
+// A small mask, one texel per FALL_S world units, laid smooth; baked once per view.
+const FALL_S = 6, FALL_A = 0.42, FALL_D = 260, FALL_RGB = [20, 16, 26];
+const FALL = {};   // per kind ("plain" laid on top, "mul" folded into the grade): { cv, key }
+const outside = (x, y) => {
+  const dx = x < 0 ? -x : x > W ? x - W : 0, dy = y < 0 ? -y : y > H ? y - H : 0;
+  return dx && dy ? Math.hypot(dx, dy) : dx + dy;
+};
+const fallMask = (mul = false) => {
+  const key = viewKey(), F = FALL[mul] || (FALL[mul] = {});
+  if (F.key === key) return F.cv;
+  const { x0, y0 } = VIEW, mw = Math.ceil(viewW() / FALL_S) + 1, mh = Math.ceil(viewH() / FALL_S) + 1;
+  const cv = F.cv || document.createElement("canvas");
+  cv.width = mw; cv.height = mh;
+  const c = cv.getContext("2d"), img = c.createImageData(mw, mh), d = img.data;
+  for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {
+    const o = (j * mw + i) * 4, t = Math.min(1, outside(x0 + i * FALL_S, y0 + j * FALL_S) / FALL_D);
+    const a = FALL_A * t * t * (3 - 2 * t);
+    if (mul) { for (let k = 0; k < 3; k++) d[o + k] = Math.round(255 - a * (255 - FALL_RGB[k])); d[o + 3] = 255; }
+    else { d[o] = FALL_RGB[0]; d[o + 1] = FALL_RGB[1]; d[o + 2] = FALL_RGB[2]; d[o + 3] = Math.round(255 * a); }
+  }
+  c.putImageData(img, 0, 0);
+  F.cv = cv; F.key = key;
+  return cv;
+};
+// laid on plain, strip by strip over the margin alone (only a realm with a `glow`, which keeps live passes)
+const drawMarginFalloff = (ctx) => {
+  if (isBoardView()) return;
+  const cv = fallMask(), sm = ctx.imageSmoothingEnabled, { x0, y0, x1, y1 } = VIEW;
+  ctx.imageSmoothingEnabled = true;
+  const strip = (dx, dy, dw, dh) => { if (dw > 0 && dh > 0) ctx.drawImage(cv, (dx - x0) / FALL_S, (dy - y0) / FALL_S, dw / FALL_S, dh / FALL_S, dx, dy, dw, dh); };
+  strip(x0, y0, x1 - x0, -y0);          // above (corners included)
+  strip(x0, H, x1 - x0, y1 - H);        // below
+  strip(x0, 0, -x0, H);                 // left
+  strip(W, 0, x1 - W, H);               // right
+  ctx.imageSmoothingEnabled = sm;
+};
+
 let gradeCv = null, gradeKey = "";
+// (since 2026-12-11 the layer covers the whole VIEW, render/view.js: the board plus the land past it on a
+// screen of another shape; the vignette's radial falloff runs on round the board's middle, as the old
+// apron's own grade did. A board-only view bakes exactly the board-sized layer it always did.)
 const gradeLayer = (L) => {
-  const key = `${L.tint}|${L.amount}|${L.vignette}`;
+  const key = `${L.tint}|${L.amount}|${L.vignette}|${viewKey()}`;
   if (gradeKey === key) return gradeCv;
+  const vw = viewW(), vh = viewH(), ox = -VIEW.x0, oy = -VIEW.y0;
   const cv = gradeCv || document.createElement("canvas");
-  cv.width = W; cv.height = H;
+  cv.width = vw; cv.height = vh;
   const c = cv.getContext("2d");
-  c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
-  if (L.amount > 0) { c.globalCompositeOperation = "multiply"; c.fillStyle = `rgba(${L.tint},${L.amount})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "source-over"; }
-  if (L.vignette > 0) { vignetteKey = ""; c.fillStyle = vignetteFor(c, L.vignette); c.fillRect(0, 0, W, H); vignetteKey = ""; }
+  c.fillStyle = "#fff"; c.fillRect(0, 0, vw, vh);
+  if (L.amount > 0) { c.globalCompositeOperation = "multiply"; c.fillStyle = `rgba(${L.tint},${L.amount})`; c.fillRect(0, 0, vw, vh); c.globalCompositeOperation = "source-over"; }
+  if (L.vignette > 0) { vignetteKey = ""; c.translate(ox, oy); c.fillStyle = vignetteFor(c, L.vignette); c.fillRect(-ox, -oy, vw, vh); c.setTransform(1, 0, 0, 1, 0, 0); vignetteKey = ""; }
+  // the margin's falloff, folded in as a multiply (no pass of its own a frame; within a few shades of laying it on plain)
+  if (!isBoardView()) {
+    const m = fallMask(true), sm = c.imageSmoothingEnabled;
+    c.imageSmoothingEnabled = true; c.globalCompositeOperation = "multiply";
+    c.drawImage(m, 0, 0, m.width * FALL_S, m.height * FALL_S);
+    c.globalCompositeOperation = "source-over"; c.imageSmoothingEnabled = sm;
+  }
   gradeCv = cv; gradeKey = key;
   return cv;
 };
 
 export const drawGrade = (ctx) => {
   const L = REALM.light || DEFAULT_LIGHT;
+  const vx = VIEW.x0, vy = VIEW.y0, vw = viewW(), vh = viewH();
   if (!L.glow && (L.amount > 0 || L.vignette > 0)) {
     const sm = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = true;
     ctx.globalCompositeOperation = "multiply";
-    ctx.drawImage(gradeLayer(L), 0, 0, W, H);
+    ctx.drawImage(gradeLayer(L), vx, vy, vw, vh);
     ctx.globalCompositeOperation = "source-over";
     ctx.imageSmoothingEnabled = sm;
     return;
@@ -66,24 +118,25 @@ export const drawGrade = (ctx) => {
   if (L.amount > 0) {
     ctx.globalCompositeOperation = "multiply";
     ctx.fillStyle = `rgba(${L.tint},${L.amount})`;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(vx, vy, vw, vh);
     ctx.globalCompositeOperation = "source-over";
   }
   if (L.glow) {
-    // heat/haze rising off the ground, added rather than mixed
+    // heat/haze rising off the ground, added rather than mixed (from the board's bottom edge down past it, full)
     const gg = ctx.createLinearGradient(0, H, 0, H * 0.45);
     gg.addColorStop(0, `rgba(${L.glow},${L.glowAmount || 0.12})`);
     gg.addColorStop(1, `rgba(${L.glow},0)`);
     ctx.globalCompositeOperation = "lighter";
     ctx.fillStyle = gg;
-    ctx.fillRect(0, H * 0.45, W, H * 0.55);
+    ctx.fillRect(vx, H * 0.45, vw, Math.max(0, VIEW.y1 - H * 0.45));
     ctx.globalCompositeOperation = "source-over";
   }
   if (L.vignette > 0) {
     // the gradient is built in buffer space, so it can be cached across frames
     ctx.fillStyle = vignetteFor(ctx, L.vignette);
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(vx, vy, vw, vh);
   }
+  drawMarginFalloff(ctx);
 };
 
 // ---- cloud shadows --------------------------------------------------------
@@ -100,9 +153,13 @@ const CLOUDS = [
 
 export const drawCloudShadows = (ctx, time) => {
   if (!REALM.clouds) return;
-  const span = W + 560;
-  for (const c of CLOUDS) {
-    const x = ((c.off + time * c.sp) % span) - 280;
+  // (over the whole VIEW since 2026-12-11: the drift spans it and the six lanes spread over its height;
+  // a board-only view keeps the old numbers exactly)
+  const vx = VIEW.x0, vy = VIEW.y0, ky = viewH() / H;
+  const span = viewW() + 560;
+  for (const c0 of CLOUDS) {
+    const c = ky === 1 ? c0 : { ...c0, y: vy + c0.y * ky };
+    const x = vx + ((c.off + time * c.sp) % span) - 280;
     // shadows breathe a little as the cloud above them deforms
     const rx = c.rx * (1 + Math.sin(time * 0.11 + c.off) * 0.06);
     const gr = ctx.createRadialGradient(x, c.y, 0, x, c.y, rx);
@@ -162,7 +219,16 @@ const fogBank = (v) => {
   return cv;
 };
 
+// The specks blow over the whole VIEW (2026-12-11): drawn in the view's own frame, so a board-only view
+// (labs, sims) is exactly as it was; the sea test still asks the world.
 export const drawAmbient = (ctx, time) => {
+  if (isBoardView()) { ambientIn(ctx, time, W, H, 0, 0); return; }
+  const ox = Math.round(VIEW.x0), oy = Math.round(VIEW.y0);
+  ctx.save(); ctx.translate(ox, oy);
+  ambientIn(ctx, time, Math.round(viewW()), Math.round(viewH()), ox, oy);
+  ctx.restore();
+};
+const ambientIn = (ctx, time, W, H, ox, oy) => {
   const kind = REALM.ambient;
 
   if (kind === "snow") {
@@ -251,7 +317,7 @@ export const drawAmbient = (ctx, time) => {
       const t = time * sp + i * 260;
       const x = ((t % (W + 120)) + W + 120) % (W + 120) - 60;
       const y = ((i * 71.3 + t * 0.34 + Math.sin(time * 1.1 + i) * 20) % (H + 60) + H + 60) % (H + 60) - 30;
-      if (COAST && inSea(x, y, -4)) continue;   // nothing blows about over the open sea
+      if (COAST && inSea(x + ox, y + oy, -4)) continue;   // nothing blows about over the open sea
       const spin = Math.sin(time * 3.4 + i * 1.9);
       ctx.fillStyle = LEAF_COLS[i % LEAF_COLS.length];
       const sx = S(x), sy = S(y);
@@ -317,7 +383,7 @@ export const drawAmbient = (ctx, time) => {
       const sp = 90 + (i % 6) * 34;
       const x = (((i * 157.1 + time * sp) % (W + 60)) + W + 60) % (W + 60) - 30;
       const y = ((i * 113.7 + Math.sin(time * 0.9 + i * 2.2) * 9 + time * 8) % H + H) % H;
-      if (COAST && inSea(x, y, -4)) continue;
+      if (COAST && inSea(x + ox, y + oy, -4)) continue;
       const len = i % 4 === 0 ? 5 : 3;
       ctx.fillStyle = i % 5 === 0 ? "rgba(206,200,186,0.3)" : "rgba(150,146,138,0.26)";
       ctx.fillRect(S(x), S(y), len, 2);

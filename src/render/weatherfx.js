@@ -52,12 +52,11 @@ import { forestDepthAt, inRiver, inSea, COAST, RIVERS, PONDS, BRIDGES, BRIDGE_HA
 import { canvasFont } from "../ui/fonts.js";
 import { PX } from "./paint.js";
 import * as B from "./weatherbake.js";
-import { apronShade } from "./apron.js";
+import { VIEW, viewW, viewH, isBoardView } from "./view.js";
 import { drawnSpans } from "./bridge.js";
 import { ovhOn, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
 ovhDefaults({ drawnSpans });
 import { bloodmoonPaint, bloodmoonGround } from "./bloodmoon.js";
-import { sunCurves } from "./sunset.js";
 import { fogLampTick, drawLampPools, drawLampBloom, swapLamps, clearLamps } from "./nightlight.js";
 import { footOf } from "../engine/footing.js";
 
@@ -68,24 +67,34 @@ const step4 = (a) => Math.ceil(clamp01(a) * 4) / 4;
 // stamp a baked sprite { cv, ax, ay } (art pixels) at a world point
 const put = (ctx, s, x, y) => ctx.drawImage(s.cv, sn(x) - s.ax / PX, sn(y) - s.ay / PX, s.cv.width / PX, s.cv.height / PX);
 const putC = (ctx, cv, x, y) => ctx.drawImage(cv, sn(x), sn(y), cv.width / PX, cv.height / PX);
+// The VIEW (render/view.js, 2026-12-11): the battle's canvas shows the board plus the land past it, so
+// every sky-wide wash, sheet and fall covers the VIEW, not 0..W x 0..H. With the board-only view of every
+// lab and sim, VR() is [0, 0, W, H] and nothing changes. VA(): the view's area in boards (densities).
+const VR = () => [Math.floor(VIEW.x0), Math.floor(VIEW.y0), Math.ceil(VIEW.x1), Math.ceil(VIEW.y1)];
+const VA = () => (viewW() * viewH()) / (W * H);
 
 // ---- a 1-unit layer for washes with clearings cut in them ----
-let LAYER = null;
+// (as big as the VIEW, its context in world units: LR is its world rect)
+let LAYER = null, LR = [0, 0, W, H];
 const layer = () => {
-  if (!LAYER && typeof document !== "undefined") LAYER = B.mk(W, H);
-  if (!LAYER) return null;
+  if (typeof document === "undefined") return null;
+  LR = VR();
+  const lw = LR[2] - LR[0], lh = LR[3] - LR[1];
+  if (!LAYER) LAYER = B.mk(lw, lh);
+  if (LAYER.width !== lw || LAYER.height !== lh) { LAYER.width = lw; LAYER.height = lh; }
   const c = LAYER.getContext("2d");
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
   c.imageSmoothingEnabled = false;
-  c.clearRect(0, 0, W, H);
+  c.clearRect(0, 0, lw, lh);
+  c.setTransform(1, 0, 0, 1, -LR[0], -LR[1]);
   return c;
 };
 const showLayer = (ctx, a = 1, box = null) => {
   ctx.save();
   ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a;
-  if (box) ctx.drawImage(LAYER, box[0], box[1], box[2] - box[0], box[3] - box[1], box[0], box[1], box[2] - box[0], box[3] - box[1]);
-  else ctx.drawImage(LAYER, 0, 0, W, H);
+  if (box) ctx.drawImage(LAYER, box[0] - LR[0], box[1] - LR[1], box[2] - box[0], box[3] - box[1], box[0], box[1], box[2] - box[0], box[3] - box[1]);
+  else ctx.drawImage(LAYER, LR[0], LR[1], LR[2] - LR[0], LR[3] - LR[1]);
   ctx.restore();
 };
 // ragged clearings round the halls (r in units; a ladder of baked sizes)
@@ -93,7 +102,7 @@ const RUNGS = [28, 34, 40, 48, 56, 64, 76, 88, 100, 116, 132, 150, 172, 196, 224
 const rung = (r) => { for (const q of RUNGS) if (q >= r) return q; return 0; };
 const clearHalls = (c, g, r, box = null, alpha = 1) => {
   const q = rung(r);
-  if (!q) { const R = c.canvas === WIDE ? WR : [0, 0, W, H]; c.clearRect(R[0], R[1], R[2] - R[0], R[3] - R[1]); return; }
+  if (!q) { const R = c.canvas === WIDE ? WR : LR; c.clearRect(R[0], R[1], R[2] - R[0], R[3] - R[1]); return; }
   const s = B.clearing(q);
   c.globalCompositeOperation = "destination-out"; c.globalAlpha = alpha;
   for (const t of g.towers) {
@@ -105,22 +114,22 @@ const clearHalls = (c, g, r, box = null, alpha = 1) => {
 };
 
 // ---- the weather beyond the board ----
-// Fog and mist live on the board's own canvas, so a screen taller or wider than
-// the board (an iPad) showed them stop dead at its edge. So they paint into a
-// WIDE layer that runs as far past each edge as the screen needs (NEED, set by
-// the last paintWeatherEdge; 0 on a screen with nothing beyond the board) —
-// the same banks (periodic both ways, so they tile on), the land's field
-// easing out (weatherbake.js bakeFogWide), the clearings round halls near the
-// edge — and the board shows its middle while paintWeatherEdge lays the whole
-// of it, once and unmirrored, on a canvas under the board. (Until 2026-11-07 it
-// MIRRORED the board's layer at each edge: seams, and flipped clearings.)
-let NEED = [0, 0, 0, 0], NEED_RAW = [0, 0, 0, 0];   // units past the left, top, right, bottom edge
+// Fog and mist paint into a WIDE layer that runs as far past each edge as the VIEW does (render/view.js;
+// NEED, units past the left, top, right, bottom edge; 0 with the board-only view of labs and sims): the
+// same banks (periodic both ways, so they tile on), the land's field easing out (weatherbake.js
+// bakeFogWide), the clearings round halls near the edge. Since 2026-12-11 the battle's own canvas shows the
+// whole VIEW, so the layer is drawn straight in the frame. (Before, the board showed its middle and
+// paintWeatherEdge laid the whole of it on a canvas under the board; until 2026-11-07 it MIRRORED the
+// board's layer at each edge.)
+let NEED = [0, 0, 0, 0];                             // units past the left, top, right, bottom edge
 let WIDE = null, WR = [0, 0, W, H];                 // the wide layer and its world rect
-let EDGE = null;                                     // { a } while fog or mist is up
+const needOf = (v) => (v <= 0.5 ? 0 : Math.min(B.FOG_WIDE, Math.ceil(v / 8) * 8));
+const setNeed = () => { NEED = [needOf(-VIEW.x0), needOf(-VIEW.y0), needOf(VIEW.x1 - W), needOf(VIEW.y1 - H)]; };
 const isWide = () => WR[0] < 0 || WR[1] < 0 || WR[2] > W || WR[3] > H;
 // the wide layer, cleared, its context in world units
 const wideLayer = () => {
   if (typeof document === "undefined") return null;
+  setNeed();
   const [l, t, r, b] = NEED, ww = W + l + r, hh = H + t + b;
   if (!WIDE) WIDE = B.mk(ww, hh);
   if (WIDE.width !== ww || WIDE.height !== hh) { WIDE.width = ww; WIDE.height = hh; }
@@ -133,10 +142,11 @@ const wideLayer = () => {
   c.setTransform(1, 0, 0, 1, l, t);
   return c;
 };
-// the board's part of it (or of a box in it) onto the board
+// the view's part of it (or of a box in it) into the frame
 const showWide = (ctx, a = 1, box = null) => {
-  const x0 = Math.max(0, box ? box[0] : 0), y0 = Math.max(0, box ? box[1] : 0);
-  const x1 = Math.min(W, box ? box[2] : W), y1 = Math.min(H, box ? box[3] : H);
+  const V = VR();
+  const x0 = Math.max(V[0], WR[0], box ? box[0] : -1e9), y0 = Math.max(V[1], WR[1], box ? box[1] : -1e9);
+  const x1 = Math.min(V[2], WR[2], box ? box[2] : 1e9), y1 = Math.min(V[3], WR[3], box ? box[3] : 1e9);
   if (x1 <= x0 || y1 <= y0) return;
   ctx.save();
   ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a;
@@ -149,54 +159,10 @@ const tile = (c, cv, ox) => {
   const sx = Math.floor((WR[0] + ox) / tw) * tw - ox, sy = Math.floor(WR[1] / th) * th;
   for (let y = sy; y < WR[3]; y += th) for (let x = sx; x < WR[2]; x += tw) c.drawImage(cv, x, y);
 };
-const FADE = 48;   // past the wide layer's reach (a screen far bigger than the board) its rim fades out
-export const paintWeatherEdge = (cv, board, dpr = 1) => {
-  if (!cv) return;
-  const ok = !!(board && board.w > 0 && board.h > 0);
-  if (ok) {
-    // how far the screen runs past each edge, for the next frame's wide layer
-    const sx = board.w / W, sy = board.h / H, cw = cv.width / dpr, ch = cv.height / dpr;
-    NEED_RAW = [board.x / sx, board.y / sy, (cw - board.x - board.w) / sx, (ch - board.y - board.h) / sy];
-    NEED = NEED_RAW.map((v) => (v <= 1 ? 0 : Math.min(B.FOG_WIDE, Math.ceil(v / 8) * 8 + 8)));
-  }
-  const e = EDGE;
-  const fogOn = !!(ok && e && e.a > 0.01 && WIDE && isWide());
-  // the storm's rain falls past the board too (owner, 2026-11-09: on an iPad
-  // the strips above and below the board had only a flat veil, no rain)
-  const rain = ok && RAIN_EDGE && RAIN_EDGE.rk > 0.01 && NEED_RAW.some((v) => v > 1) ? RAIN_EDGE : null;
-  if (!fogOn && !rain) { if (cv._wxOn) { cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); cv._wxOn = false; } return; }
-  const c = cv.getContext("2d");
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  c.clearRect(0, 0, cv.width, cv.height);
-  c.imageSmoothingEnabled = false;
-  const sx = board.w / W, sy = board.h / H;
-  c.setTransform(dpr * sx, 0, 0, dpr * sy, dpr * board.x, dpr * board.y);   // world units
-  if (rain) edgeRain(c, rain, [-NEED_RAW[0] - 2, -NEED_RAW[1] - 2, W + NEED_RAW[2] + 2, H + NEED_RAW[3] + 2]);
-  if (!fogOn) { c.setTransform(1, 0, 0, 1, 0, 0); cv._wxOn = true; return; }
-  c.globalAlpha = e.a;
-  c.drawImage(WIDE, WR[0], WR[1]);
-  c.globalAlpha = 1;
-  // the apron under it was baked with the board's vignette and a falloff with
-  // distance; the fog takes the same shade, as the board's fog takes its grade
-  apronShade(c, WR[0], WR[1], WR[2], WR[3]);
-  // a side the layer can't reach the screen's edge on fades out at its rim
-  const capped = NEED_RAW.map((v, i) => v > NEED[i] + 1);
-  if (capped.some(Boolean)) {
-    c.globalCompositeOperation = "destination-out";
-    const [x0, y0, x1, y1] = WR;
-    const side = (gx0, gy0, gx1, gy1, rx, ry, rw, rh) => {
-      const gr = c.createLinearGradient(gx0, gy0, gx1, gy1);
-      gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,1)");
-      c.fillStyle = gr; c.fillRect(rx, ry, rw, rh);
-    };
-    if (capped[0]) side(x0 + FADE, 0, x0, 0, x0, y0, FADE, y1 - y0);
-    if (capped[1]) side(0, y0 + FADE, 0, y0, x0, y0, x1 - x0, FADE);
-    if (capped[2]) side(x1 - FADE, 0, x1, 0, x1 - FADE, y0, FADE, y1 - y0);
-    if (capped[3]) side(0, y1 - FADE, 0, y1, x0, y1 - FADE, x1 - x0, FADE);
-    c.globalCompositeOperation = "source-over";
-  }
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  cv._wxOn = true;
+// The old edge canvas and veil (CrownguardGame.jsx) are no longer needed: the weather plays over the
+// whole VIEW in the frame itself. Both are kept as do-nothings until the lead removes the DOM layers.
+export const paintWeatherEdge = (cv) => {
+  if (cv && cv._wxOn) { cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); cv._wxOn = false; }
 };
 
 // ---- patterns: a baked sheet scrolled over the whole board in one fill ----
@@ -212,23 +178,25 @@ const fillSheet = (ctx, cv, scale, ox, oy, a, rect = null) => {
   ctx.save();
   ctx.imageSmoothingEnabled = false;
   ctx.globalAlpha = a; ctx.fillStyle = p;
-  if (rect) ctx.fillRect(rect[0], rect[1], rect[2] - rect[0], rect[3] - rect[1]);
-  else ctx.fillRect(0, 0, W, H);
+  const r = rect || VR();
+  ctx.fillRect(r[0], r[1], r[2] - r[0], r[3] - r[1]);
   ctx.restore();
 };
 // n things falling across the board at (vx, vy) units/s, each its own sprite
-// (`spr(i)`), wrapped round the board; stateless (seeded by i)
+// (`spr(i)`), wrapped round the VIEW (n is a board's worth; the view gets as many more as it is bigger);
+// stateless (seeded by i)
 const fall = (ctx, n, spr, vx, vy, t, seed, wob = 0) => {
-  const PW = W + 40, PH = H + 40;
+  const [X0, Y0, X1, Y1] = VR(), PW = X1 - X0 + 40, PH = Y1 - Y0 + 40;
+  n = Math.round(n * VA());
   for (let i = 0; i < n; i++) {
     const sp = 0.85 + 0.3 * B.h2(i, 3, seed);
-    const x = ((B.h2(i, 1, seed) * PW + vx * sp * t) % PW + PW) % PW - 20;
-    const y = ((B.h2(i, 2, seed) * PH + vy * sp * t + (wob ? Math.sin(t * 1.7 + i) * wob : 0)) % PH + PH) % PH - 20;
+    const x = ((B.h2(i, 1, seed) * PW + vx * sp * t) % PW + PW) % PW - 20 + X0;
+    const y = ((B.h2(i, 2, seed) * PH + vy * sp * t + (wob ? Math.sin(t * 1.7 + i) * wob : 0)) % PH + PH) % PH - 20 + Y0;
     const s = spr(i);
     ctx.drawImage(s.cv, sn(x) - s.ax / PX, sn(y) - s.ay / PX, s.cv.width / PX, s.cv.height / PX);
   }
 };
-const wash = (ctx, col, a) => { if (a <= 0.005) return; ctx.fillStyle = `rgba(${col},${a.toFixed(3)})`; ctx.fillRect(-8, -8, W + 16, H + 16); };
+const wash = (ctx, col, a) => { if (a <= 0.005) return; const [x0, y0, x1, y1] = VR(); ctx.fillStyle = `rgba(${col},${a.toFixed(3)})`; ctx.fillRect(x0 - 8, y0 - 8, x1 - x0 + 16, y1 - y0 + 16); };
 
 // ---- idle-time warming of the per-realm bakes ----
 const realmKey = () => `${REALM?.id || "?"}|${REALM?.seed || 0}|${TOTAL_LEN | 0}`;
@@ -241,7 +209,7 @@ const warm = (kind) => {
   // one bake per idle slice, so no slice runs long
   const jobs = {
     fog: [fogArt, B.fogShafts,
-      () => { if (NEED.some((v) => v > 0)) fogLandWide(); }, () => { if (NEED.some((v) => v > 0)) B.fogShafts(B.FOG_WIDE); }],
+      () => { if (!isBoardView()) fogLandWide(); }, () => { if (!isBoardView()) B.fogShafts(B.FOG_WIDE); }],
     storm: [B.stormShade, () => { B.rainFar(0); B.rainMid(0); B.rainMid(3); }, () => [0, 1, 2].forEach((v) => [0, 1, 2, 3].forEach((l) => B.rainDrop(v, l))),
       B.rainSpray, B.rainCurtain, B.floodTex, wetRoadArt, () => { if (RIVERS.length) siltArt(); }, waterSpots, riverLines,
       () => puddles().forEach((p) => { for (let wu = 4; wu <= p.wu; wu += 2) B.puddle(wu, p.v, p.mud ? "mud" : p.edge ? "grass" : "road"); })],
@@ -360,7 +328,6 @@ const fog = (ctx, g, w, def) => {
   // the fog thins over each hall (thinHalls, above)
   thinHalls(c, g);
   showWide(ctx, 1);
-  EDGE = { a: 1 };
   // the lamps, glowing through it, the same strength in any fog (owner, 2026-11-24: "dont make the
   // lights brighter for denser fog"); the pools at half: on the pale fog a full one burns to a white smear
   fogLampTick(t);
@@ -945,23 +912,14 @@ const leanSheet = (c, sheetOf, vy, t, wind, a, lean = true, rect = null) => {
   if (wind.G < 0.98 || !lean) fillSheet(c, sheetOf(0), 1, ox, oy, lean ? a * (1 - wind.G) : a, rect);
   if (wind.G > 0.02 && lean) fillSheet(c, sheetOf(3), 1, ox, oy, a * wind.G, rect);
 };
-// the rain beyond the board (paintWeatherEdge): the far and mid sheets run on
-// seamlessly (the same patterns at the same offsets, in world units), and
-// near drops fall over the whole screen at the board's density (the board's
-// own canvas covers its middle)
-let RAIN_EDGE = null;           // { t, wind, rk, more } from the last storm frame
-const edgeRain = (c, R, box) => {
-  const { t, wind, rk, more } = R;
-  leanSheet(c, B.rainFar, 330, t, wind, Math.min(1, 1.1 * rk), false, box);
-  leanSheet(c, B.rainMid, 440, t, wind, Math.min(1, 0.95 * rk), true, box);
-  const li = Math.round(wind.G * 3), area = Math.max(0, (box[2] - box[0]) * (box[3] - box[1]) - W * H) / (W * H);
-  for (let v = 0; v < 3; v++) rainFall(c, Math.round(RAIN_N[v] * more * area), v, li, t, wind, 401 + v, box);
-};
-// near drops falling across the board, stateless (seeded by i)
-const rainFall = (ctx, n, v, li, t, wind, seed, box = null) => {
+// near drops falling across the VIEW, stateless (seeded by i); n is a board's worth, the view gets as
+// many more as it is bigger
+const rainFall = (ctx, n, v, li, t, wind, seed) => {
   const s = B.rainDrop(v, li), w = s.cv.width / PX, h = s.cv.height / PX, vy = RAIN_VY[v];
-  const X0 = box ? box[0] - 30 : -30, Y0 = box ? box[1] - 30 : -30;
-  const PW = box ? box[2] - box[0] + 60 : W + 60, PH = box ? box[3] - box[1] + 60 : H + 60;
+  const box = VR();
+  n = Math.round(n * VA());
+  const X0 = box[0] - 30, Y0 = box[1] - 30;
+  const PW = box[2] - box[0] + 60, PH = box[3] - box[1] + 60;
   for (let i = 0; i < n; i++) {
     const sp = 0.85 + 0.3 * B.h2(i, 3, seed), dy = vy * sp;
     const x = ((B.h2(i, 1, seed) * PW - driftOf(dy, t, wind.E)) % PW + PW) % PW + X0;
@@ -987,15 +945,17 @@ const storm = (ctx, g, w) => {
     leanSheet(c, B.rainMid, 440, t, wind, Math.min(1, 0.95 * rk));
     // the gust's curtain of heavier rain sweeping across
     if (wind.G > 0.01 && k > 0.2) {
-      const cv = B.rainCurtain(), cw = cv.width, xc = W + 160 - ((W + 320) * wind.u) / GUST_D;
+      // (it sweeps the VIEW, top to bottom and side to side: the board alone in labs)
+      const [vx0, vy0, vx1, vy1] = VR(), ym = (vy0 + vy1) / 2;
+      const cv = B.rainCurtain(vy0, vy1), cw = cv.width, xc = vx1 + 160 - ((vx1 - vx0 + 320) * wind.u) / GUST_D;
       const a = k * wind.str * Math.sqrt(Math.sin((Math.PI * wind.u) / GUST_D)) * RAIN_LOOK;
-      c.globalAlpha = a;
-      c.drawImage(cv, Math.round(xc - cw / 2), 0);
-      c.save();
       const s = LEAN1, hw = B.CURTAIN_W * 0.3;
+      c.globalAlpha = a;
+      c.drawImage(cv, Math.round(xc - cw / 2 - s * (ym - H / 2)), vy0);
+      c.save();
       c.beginPath();
-      c.moveTo(xc + s * (H / 2) - hw, 0); c.lineTo(xc + s * (H / 2) + hw, 0);
-      c.lineTo(xc - s * (H / 2) + hw, H); c.lineTo(xc - s * (H / 2) - hw, H);
+      c.moveTo(xc + s * (H / 2 - vy0) - hw, vy0); c.lineTo(xc + s * (H / 2 - vy0) + hw, vy0);
+      c.lineTo(xc + s * (H / 2 - vy1) + hw, vy1); c.lineTo(xc + s * (H / 2 - vy1) - hw, vy1);
       c.closePath(); c.clip();
       fillSheet(c, B.rainMid(3), 1, -driftOf(520, t, wind.E) + 37, t * 520 + 51, a * 0.75);
       c.restore();
@@ -1006,7 +966,6 @@ const storm = (ctx, g, w) => {
   // the near rain, crisp at the art grid, in three depths; a gust leans it
   // over and thickens it
   const li = Math.round(wind.G * 3), more = (1 + 0.35 * wind.G) * rainOf(k) * RAIN_LOOK;
-  RAIN_EDGE = { t, wind, rk: rainOf(k) * RAIN_LOOK, more };
   rainFall(ctx, Math.round(RAIN_N[0] * more), 0, li, t, wind, 301);
   rainFall(ctx, Math.round(RAIN_N[1] * more), 1, li, t, wind, 302);
   rainFall(ctx, Math.round(RAIN_N[2] * more), 2, li, t, wind, 303);
@@ -1035,9 +994,10 @@ const storm = (ctx, g, w) => {
     if (p > 0.55) {
       // the leader feels its way down the very path the bolt will take
       const s = (ovhOn() && OVH.stormBolt(m.x, m.y, boltSeed(m.x, m.y), false)) || B.boltSprite(m.x, m.y, boltSeed(m.x, m.y), false);
-      const yl = -12 + (m.y + 12) * Math.min(1, (p - 0.55) / 0.45) * 0.9;
+      const top = B.boltTop(), yl = top + (m.y - top) * Math.min(1, (p - 0.55) / 0.45) * 0.9;
+      const V = VR();
       ctx.save();
-      ctx.beginPath(); ctx.rect(-20, -20, W + 40, yl + 20); ctx.clip();
+      ctx.beginPath(); ctx.rect(V[0] - 20, top - 8, V[2] - V[0] + 40, yl - top + 8); ctx.clip();
       ctx.globalAlpha = (Math.floor(tms / 40) % 2 ? 0.28 : 0.16);
       ctx.drawImage(s.cv, s.x, s.y, s.cv.width / PX, s.cv.height / PX);
       ctx.restore();
@@ -1100,7 +1060,6 @@ const gravemist = (ctx, g, w) => {
   for (const box of boxes) clearHalls(c, g, 36, box);
   const a = step4(k);
   for (const box of boxes) if (box[2] > box[0] && box[3] > box[1]) showWide(ctx, a, box);
-  EDGE = { a };
   // wisps curling up off the banks, and now and then a face or a hand in one
   w.banks.forEach((b, bi) => {
     for (let i = 0; i < 3; i++) {
@@ -1134,13 +1093,14 @@ const frost = (ctx, lvl) => {
   ctx.save();
   ctx.setTransform(RES, 0, 0, RES, 0, 0);       // the edges of the view, whatever the camera does
   ctx.imageSmoothingEnabled = false;
+  const vw = Math.ceil(viewW()), vh = Math.ceil(viewH());   // (the VIEW's size: the board's in labs)
   for (const [st, a] of [[s0, 1], [s0 + 1, f]]) {
     if (st < 1 || st > 4 || a < 0.02) continue;
     ctx.globalAlpha = a;
     const s = st / 4;
     for (const side of ["l", "r", "t", "b"]) {
-      const cv = B.frostStrip(side, FROST_D[side], s), w = cv.width / PX, h = cv.height / PX;
-      const x = side === "r" ? W - w : 0, y = side === "b" ? H - h : 0;
+      const cv = B.frostStrip(side, FROST_D[side], s, side === "t" || side === "b" ? vw : vh), w = cv.width / PX, h = cv.height / PX;
+      const x = side === "r" ? vw - w : 0, y = side === "b" ? vh - h : 0;
       ctx.drawImage(cv, x, y, w, h);
     }
   }
@@ -1169,7 +1129,8 @@ const blizzard = (ctx, g, w, def) => {
     // eases off in a small soft clearing round every hall
     c.globalCompositeOperation = "destination-out";
     const band = B.thinBand(WALL_W + 20 + 40, 40, 0.6);
-    c.drawImage(band, W - band.width, 0);
+    // (it only varies across: repeated down the VIEW, seamless on the dither's period)
+    for (let y = -Math.ceil(-LR[1] / H) * H; y < LR[3]; y += H) c.drawImage(band, W - band.width, y);
     clearHalls(c, g, 34, null, 0.8);
     showLayer(ctx, 1);
   }
@@ -1193,10 +1154,12 @@ const eruptionGround = (ctx, g, w) => {
   }
 };
 const embers = (ctx, t, n) => {
+  const [X0, Y0, X1, Y1] = VR();
+  n = Math.round(n * VA());
   for (let i = 0; i < n; i++) {
     const P = 2.6 + B.h2(i, 1, 250) * 2.2, q = (t + B.h2(i, 2, 250) * P) / P, f = frac(q), cyc = Math.floor(q);
-    const x = B.h2(i, cyc, 251) * (W - 40) + f * 34 + Math.sin(t * 2 + i) * 4;
-    const y = H * (0.25 + 0.75 * B.h2(i, cyc, 252)) - f * 110;
+    const x = X0 + B.h2(i, cyc, 251) * (X1 - X0 - 40) + f * 34 + Math.sin(t * 2 + i) * 4;
+    const y = Y0 + (Y1 - Y0) * (0.25 + 0.75 * B.h2(i, cyc, 252)) - f * 110;
     if (f > 0.85 && (Math.floor(t * 14) + i) % 2) continue;      // guttering out
     const c = (Math.floor(t * 9) + i) % 3;
     putC(ctx, B.mote(c ? "#ffe08a" : "#fff3d2", c === 2 ? "#d8683a" : "#f0a040"), x, y);
@@ -1332,7 +1295,7 @@ const drawToast = (ctx, g) => {
   if (age < 0 || age > TOAST_S) { if (age > TOAST_S || age < -1) TOAST = null; return; }
   const a = step4(Math.min(1, age / 0.3, (TOAST_S - age) / 0.6));
   ctx.save();
-  ctx.setTransform(RES, 0, 0, RES, 0, 0);
+  ctx.setTransform(RES, 0, 0, RES, -VIEW.x0 * RES, -VIEW.y0 * RES);   // at the board's top, whatever the camera does
   ctx.globalAlpha = a;
   ctx.font = canvasFont("board", 10, true);
   const tw = Math.ceil(ctx.measureText(TOAST.name).width), wd = tw + 19, ht = 14;
@@ -1361,8 +1324,6 @@ export const drawWeatherGround = (ctx, g) => {
 };
 // over everything (world space, inside the camera)
 export const drawWeather = (ctx, g) => {
-  EDGE = null;
-  RAIN_EDGE = null;
   hallFires(ctx, g);
   hallShocks(ctx, g);
   dazed(ctx, g);
@@ -1374,18 +1335,10 @@ export const drawWeather = (ctx, g) => {
   drawToast(ctx, g);
 };
 
-// The weather's veil over the landscape BEYOND the board (the apron is baked
-// once, so the game lays this colour over it each frame): the same darkening
-// the board's own layer gets, so a long storm leaves no lit edge. null = none.
-// (No fog veil: the board gets no fog wash, so a flat one beyond it read as a
-// band; the fog itself runs out past the board now, see paintWeatherEdge.)
-const VEIL = { storm: ["14,20,40", 0.42 * SKY_LOOK], blizzard: ["224,236,248", 0.3], eruption: ["136,54,26", 0.22], bloodmoon: ["34,6,26", 0.5] };
-export const weatherVeil = (g) => {
-  const w = g?.weather, v = w && VEIL[w.paint];
-  if (!v || !(w.k > 0.01)) return null;
-  const k = w.paint === "bloodmoon" ? sunCurves(Math.min(1, w.k)).shade : Math.min(1, w.k);   // the moon's night follows the sunset
-  return `rgba(${v[0]},${(v[1] * k).toFixed(3)})`;
-};
+// The weather's veil over the landscape BEYOND the board: no longer needed (2026-12-11): every kind
+// plays over the whole VIEW in the frame itself (render/view.js). A do-nothing until the lead removes the
+// veil div from CrownguardGame.jsx.
+export const weatherVeil = () => null;
 
 // how far a flier comes down in this weather (px; draw.js nudges fliers by it)
 export const flierDrop = (g) => (g.weather && g.weather.k > 0 && WEATHER_KINDS[g.weather.kind]?.fx?.fliersLow ? 6 * g.weather.k : 0);
