@@ -89,7 +89,7 @@ const LEG = { H: { m: HELM }, h: { m: HELM, bias: -1 }, B: { m: BRASS, fix: 3 },
 export const BOX = { w: 100, h: 96, ox: 40, oy: 90 };
 export const BONES = HUMAN;               // unused: the bear stands on beast.js's bones
 // the bear's bones: about 1.6x the wolf's, shorter in the leg for its bulk, a stub of a tail
-const Q = { ...QUAD, spine: 33, height: 35, sh: [-2, 9], hip: [2, 8], foreU: 11, foreL: 14.2, hindU: 12, hindL: 13.4, paw: 2.6,
+const Q = { ...QUAD, spine: 33, height: 35, sh: [-2, 9], hip: [2, 8], foreU: 12, foreL: 12.2, hindU: 12.6, hindL: 12.8, paw: 2.6,
   neckAt: [2, 4.5], neck: 11, tailAt: [-2, 4], tail: [2.6, 2], far: [2.6, -1.4], foreX: 1, hindX: -3 };
 const R = { thigh: 6.2, shin: 5.6, spine: 7.6, upper: 5.2, fore: 5.2 };
 
@@ -107,19 +107,19 @@ const TAU = Math.PI * 2;
 const leg = (px, l, z, bias) => {
   const { j, a } = l, near = !l.far, U = l.fore ? Q.foreU : Q.hindU, L = l.fore ? Q.foreL : Q.hindL;
   const k = ik(j[0], j[1], a[0], a[1], U, L, l.fore ? 1 : -1).mid;
-  const o = { bias, cast: 0, weld: near ? 5 : 0, weldRoot: near ? 13 : 0 };
+  const o = { bias, cast: 1, weld: near ? 5 : 0, weldRoot: near ? 11 : 0 };
   if (l.fore) {
     // the shoulder's mass first (under the tube, so the tube's root fades into it), then the arm and forearm
     if (near) px.ellipse(j[0] + 0.4, j[1] - 0.6, 7, 8, BEAR, z - 0.01, { bias, cast: 0, weld: 6 });
-    px.limb([j, k, a], [6, 4.9, 3.7], BEAR, z, o);
+    px.limb([j, k, a], [6.6, 5.5, 4.4], BEAR, z, o);
   } else {
     if (near) px.ellipse(j[0] + 1.2, j[1] + 0.6, 8, 8.6, BEAR, z - 0.01, { bias, cast: 0, weld: 6 });
-    px.limb([j, k, a], [7.2, 5.2, 3.8], BEAR, z, o);
+    px.limb([j, k, a], [8, 6, 4.5], BEAR, z, o);
   }
   // the paw: flat on the ground under the heel; in the air it hangs on from the shin, the toes a little forward
   const up = cl(l.lift / 4, 0, 1), sh = Math.atan2(a[1] - k[1], a[0] - k[0]), pa = 0.04 + up * cl(sh - 1.05, -0.2, 0.9);
   const tx = a[0] + Math.cos(pa) * 5.2, ty = a[1] + 0.3 + Math.sin(pa) * 5.2;
-  px.limb([[a[0] - 1.2, a[1] + 0.2], [a[0] + Math.cos(pa) * 2.4, a[1] + 0.4 + Math.sin(pa) * 2.4], [tx, ty]], [3.6, 3.2, 2.6], BEAR, z, { bias, cast: 0, noSeam: true });
+  px.limb([[a[0] - 1.2, a[1] + 0.2], [a[0] + Math.cos(pa) * 2.4, a[1] + 0.4 + Math.sin(pa) * 2.4], [tx, ty]], [4.2, 3.6, 2.8], BEAR, z, { bias, cast: 1, noSeam: true });
   // three claws off the toes
   const nx = -Math.sin(pa), ny = Math.cos(pa);
   for (const c of [-1.2, 0.4, 1.8]) px.dot(tx + Math.cos(pa) * 2.5 + nx * c * 0.2, ty + Math.sin(pa) * 2.5 + ny * (1.2 + c * 0.5), CLAW, z + 0.03, { noLine: true });
@@ -377,9 +377,9 @@ const STAND = { rx: 0, drop: 0.6, pitch: 0.03, arch: 0.05, neck: -0.2, hx: 1, hy
 const SEAT = { rLean: 0.14, rArm: [1.25, 0.72], wrist: 0, rTwist: 0, rHx: 0, rHy: 0, rKnee: 0, rBlink: 0, rRoar: 0, rChop: 0, rSing: 0, rRise: 0, rSh: [0, 0], rCloak: 0, rCloakY: 0, rWing: 0 };
 
 const walkPose = (ph) => {
-  const g = walkGait(ph, { travel: 34, duty: 0.64, lift: 4.2, bob: 1.5, rock: 0.045, flex: 0.06, nod: 0.09 });
+  const g = walkGait(ph, { travel: 26, duty: 0.64, lift: 4.2, bob: 1.5, rock: 0.045, flex: 0.06, nod: 0.09 });
   const s = Math.sin(ph * TAU), c2 = Math.cos(ph * TAU * 2);
-  return { ...STAND, ...g, drop: g.drop + 0.4, neck: -0.2 + g.nod, hx: 1 + 1.2 * s, hy: 1.5 + 0.8 * c2, jaw: ph > 0.55 && ph < 0.8 ? 0.5 : 0,
+  return { ...STAND, ...g, drop: g.drop + 1.4, neck: -0.2 + g.nod, hx: 1 + 1.2 * s, hy: 1.5 + 0.8 * c2, jaw: ph > 0.55 && ph < 0.8 ? 0.5 : 0,
     ...SEAT, rLean: 0.16 + 0.03 * c2, rArm: [1.3 + 0.05 * s, 0.72], rSh: [0, 0.5 * c2], rBlink: 0 };
 };
 
