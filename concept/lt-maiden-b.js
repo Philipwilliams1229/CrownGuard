@@ -5,7 +5,7 @@
 // clawed paws. It wears NO armour: blue rune paint (the clans' woad) on its shoulder, haunch and brow,
 // and bone charms on a thong round its neck. Astride its back the bear-sister at a soldier's size: a
 // brown bear's pelt for a cloak, its head worn as her hood (the upper jaw's fangs over her brow), its
-// paws knotted on her chest, auburn braids, a woad stripe across her cheek like her bear's, the Jarl's
+// paws knotted on her chest, auburn braids, woad drawn down from her eyes like her bear's runes, the Jarl's
 // teal under the pelt, a long ash spear with a leaf blade in the near fist and a round shield on the
 // far arm, painted in the Jarl's quarters (teal and cream, iron rim and boss).
 // The chief's echo: the Jarl's teal and his shield paint, and in her FROST SONG the rune paint on the

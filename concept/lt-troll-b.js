@@ -103,7 +103,7 @@ const ballOf = (sk) => {
   let B = [T[0] + Math.sin(b) * LC, T[1] - Math.cos(b) * LC], front = null;
   const wk = cl(p.wk || 0, 0, 1);
   if (wk > 0) {
-    const w = p.whirl || 0, W = [T[0] + Math.cos(w) * LC, T[1] + 1 + Math.sin(w) * 3.2];
+    const w = p.whirl || 0, W = [T[0] + Math.cos(w) * LC, T[1] + 1.5 + Math.sin(w) * 4.6];
     B = mix(B, W, wk); front = Math.sin(w) > 0;
   }
   return { T, B, b, t, wk, front };
@@ -118,7 +118,7 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   const K = haftOf(sk), g2 = p.grip2 || 0, FL = ballOf(sk);
   // where the boulder goes in depth: behind his body when it hangs or drags behind him, over his head's depth only on
   // the near half of the whirl, otherwise before him (between the trunk and the near arm, as the troll's club)
-  const ballZ = FL.wk > 0.5 ? (FL.front ? 8.6 : 5.5) : FL.B[0] < C[0] - 2 && FL.B[1] > N[1] - 4 ? 1.5 : 8.12;
+  const ballZ = FL.wk > 0.5 ? (FL.front ? 8.6 : 5.5) : FL.B[0] < Math.min(hdN[0] - 5, C[0] - 2) && FL.B[1] > N[1] - 4 ? 1.5 : 8.12;
 
   // the far arm, a tone down: it hangs to the knee, or reaches across to the haft (both hands on it)
   const tgt = mix(sk.hdF, K(5, 0), g2), fa = ik(sF[0], sF[1], tgt[0], tgt[1], B.upper, B.fore, 1), eF = fa.mid, hdF = fa.end;
@@ -276,6 +276,14 @@ const ST0 = 12 / 21, SHIT = 13 / 21;            // special: the cocked frame and
 export const fx = (px0, F, info, clip) => {
   if (clip !== "attack" && clip !== "special") return;
   const px = scl(px0), big = clip === "special", t0 = big ? ST0 : T0, hit = big ? SHIT : HIT, { ph } = F;
+  // the whirl: a short streak trailing the boulder round its circle over his head
+  if (big && (F.sk.p.wk || 0) > 0.6) {
+    const { T } = ballOf(F.sk), w = F.sk.p.whirl || 0;
+    for (let i = 1; i <= 7; i++) {
+      const a = w - i * 0.16, k = 1 - i / 8;
+      px.ellipse(T[0] + Math.cos(a) * LC, T[1] + 1.5 + Math.sin(a) * 4.6, BR * 0.8 * k + 0.6, BR * 0.55 * k + 0.5, i < 3 ? SMEAR1 : SMEAR2, 19 - i * 0.1, { noLine: true });
+    }
+  }
   if (ph > hit - 0.01 && ph < hit + 0.02) {
     // the boulder's arc over the top, read from the skeleton between the cocked frame and the landing
     const pts = [], n = 12;
@@ -313,7 +321,7 @@ export const fx = (px0, F, info, clip) => {
       px.line(x, -0.6, mx, my, CRACK, 18, { noLine: true }); px.line(mx, my, ex, ey, CRACK, 18, { noLine: true });
     }
     if (t < 0.92) {
-      const R = 4 + 30 * Math.sqrt(t), n = 18, pr = 3.4 * (1 - t * 0.6);
+      const R = 5 + 38 * Math.sqrt(t), n = 22, pr = 3.8 * (1 - t * 0.55);
       for (let i = 0; i < n; i++) {
         const a = (i / n) * TAU, near = Math.sin(a) > 0, cx = x + Math.cos(a) * R, cy = -1 + Math.sin(a) * R * 0.32 - pr * 0.5;
         const rr = pr * (near ? 1 : 0.7) * (1 + ((i * 5) % 3) * 0.15);
