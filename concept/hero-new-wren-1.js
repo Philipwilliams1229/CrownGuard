@@ -13,9 +13,9 @@ export const NOTE = "Wren in Aldric's new style: ranger-green cap, mantle and tu
 
 export const LEGEND = {
   a: "#050824",
-  c: "#33563f",
-  C: "#4c7a55",
-  h: "#74a068",
+  c: "#375b42",
+  C: "#52825a",
+  h: "#78a66c",
   y: "#46653a",
   Y: "#6e9048",
   z: "#8fac5a",
@@ -49,8 +49,8 @@ const F0 = [
   ".....arRa.........................",  // 2
   "......arRa.....a..................",  // 3
   ".......apPa...aha.................",  // 4
-  "........apPa.aChha.......a........",  // 5
-  ".........apPacChCCa.....aBa.......",  // 6
+  "........apPa.ahhha.......a........",  // 5
+  ".........apPacChhCa.....aBa.......",  // 6
   "..........apPaChhCCa....avBa......",  // 7
   "..........apacChCCCCa....svBa.....",  // 8
   "..........aaccCCCCCCaa...svBa.....",  // 9
@@ -63,14 +63,14 @@ const F0 = [
   ".....anNoaqQQaqQkKKka....s.aBba...",  // 16
   "......anNaqQaaaakKkaa....s.aBba...",  // 17
   "......anNaqQahhCaaaCcaa..s..avba..",  // 18
-  "......anaaqqahCCChCCCCca.s..avba..",  // 19
+  ".......aaaqqahCCChCCCCca.s..avba..",  // 19
   ".......achaqaCCCCChCCCccas..aBba..",  // 20
   ".......acChaCCCCCCCCCCCccs..aBba..",  // 21
-  ".......aaCCCCCCCCCCCCCccas..aBba..",  // 22
-  "......azYaCCCCCCcCCCCCcays..aBba..",  // 23
-  ".....azYyaCCCCCCCCCCccaYys..aBba..",  // 24
-  "....azYyaaaccCCCCccaaaaYYya.aBba..",  // 25
-  "...aYYya.azaaaaaaaaYyyaaYya.aBba..",  // 26
+  ".......aacCCCCCCCCCCCccaas..aBba..",  // 22
+  "......azYaaccCCCCccaaaaYys..aBba..",  // 23
+  ".....azYyanaaaaaaaaYyyaYys..aBba..",  // 24
+  "....azYyaaaNNnaaYYYYyyaYYya.aBba..",  // 25
+  "...aYYya.azaaNNnaaYYyyaaYya.aBba..",  // 26
   "...anNna..azzaaNNnaayyaanNnaaBba..",  // 27
   "....anNnaaaYYYYaaNNnaaa.anNoaaaa..",  // 28
   ".....aanNnaaYYYYYaaNNna..saKjKKa..",  // 29
@@ -108,8 +108,8 @@ const F1 = [
   "....arRa..........................",  // 2
   ".....arRaa.....a..................",  // 3
   "......aapPa...aha.................",  // 4
-  "........apPa.aChha.......a........",  // 5
-  ".........apPacChCCa.....aBa.......",  // 6
+  "........apPa.ahhha.......a........",  // 5
+  ".........apPacChhCa.....aBa.......",  // 6
   "..........apPaChhCCa....avBa......",  // 7
   "..........apacChCCCCa....svBa.....",  // 8
   "..........aaccCCCCCCaa...svBa.....",  // 9
@@ -122,14 +122,14 @@ const F1 = [
   ".....anNoaqQQaqQkKKka....s.aBba...",  // 16
   "......anNaqQaaaakKkaa....s.aBba...",  // 17
   "......anNaqQahhCaaaCcaa..s..avba..",  // 18
-  "......anaaqqahCCChCCCCca.s..avba..",  // 19
+  ".......aaaqqahCCChCCCCca.s..avba..",  // 19
   ".......achaqaCCCCChCCCccas..aBba..",  // 20
   ".......acChaCCCCCCCCCCCccs..aBba..",  // 21
-  ".......aaCCCCCCCCCCCCCccas..aBba..",  // 22
-  "......azYaCCCCCCcCCCCCcays..aBba..",  // 23
-  ".....azYyaCCCCCCCCCCccaYys..aBba..",  // 24
-  "....azYyaaaccCCCCccaaaaYYya.aBba..",  // 25
-  "...aYYya.azaaaaaaaaYyyaaYya.aBba..",  // 26
+  ".......aacCCCCCCCCCCCccaas..aBba..",  // 22
+  "......azYaaccCCCCccaaaaYys..aBba..",  // 23
+  ".....azYyanaaaaaaaaYyyaYys..aBba..",  // 24
+  "....azYyaaaNNnaaYYYYyyaYYya.aBba..",  // 25
+  "...aYYya.azaaNNnaaYYyyaaYya.aBba..",  // 26
   "...anNna..azzaaNNnaayyaanNnaaBba..",  // 27
   "....anNnaaaYYYYaaNNnaaa.anNoaaaa..",  // 28
   ".....aanNnaaYYYYYaaNNna..saKjKKa..",  // 29
@@ -166,8 +166,8 @@ const F2 = [
   ".....arRa.........................",  // 1
   "......arRa.....a..................",  // 2
   ".......apPa...aha.................",  // 3
-  "........apPa.aChha.......a........",  // 4
-  ".........apPacChCCa.....aBa.......",  // 5
+  "........apPa.ahhha.......a........",  // 4
+  ".........apPacChhCa.....aBa.......",  // 5
   "..........apPaChhCCa....avBa......",  // 6
   "..........apacChCCCCa....svBa.....",  // 7
   "..........aaccCCCCCCaa...svBa.....",  // 8
@@ -180,14 +180,14 @@ const F2 = [
   ".....anNoaqQQaqQkKKka....s.aBba...",  // 15
   "......anNaqQaaaakKkaa....s.aBba...",  // 16
   "......anNaqQahhCaaaCcaa..s..avba..",  // 17
-  "......anaaqqahCCChCCCCca.s..avba..",  // 18
+  ".......aaaqqahCCChCCCCca.s..avba..",  // 18
   ".......achaqaCCCCChCCCccas..aBba..",  // 19
   ".......acChaCCCCCCCCCCCccs..aBba..",  // 20
-  ".......aaCCCCCCCCCCCCCccas..aBba..",  // 21
-  "......azYaCCCCCCcCCCCCcays..aBba..",  // 22
-  ".....azYyaCCCCCCCCCCccaYys..aBba..",  // 23
-  "....azYyaaaccCCCCccaaaaYYya.aBba..",  // 24
-  "...aYYya.azaaaaaaaaYyyaaYya.aBba..",  // 25
+  ".......aacCCCCCCCCCCCccaas..aBba..",  // 21
+  "......azYaaccCCCCccaaaaYys..aBba..",  // 22
+  ".....azYyanaaaaaaaaYyyaYys..aBba..",  // 23
+  "....azYyaaaNNnaaYYYYyyaYYya.aBba..",  // 24
+  "...aYYya.azaaNNnaaYYyyaaYya.aBba..",  // 25
   "...anNna..azzaaNNnaayyaanNnaaBba..",  // 26
   "....anNnaaaYYYYaaNNnaaa.anNoaaaa..",  // 27
   ".....aanNnaaYYYYYaaNNna..saKjKKa..",  // 28
@@ -225,8 +225,8 @@ const F3 = [
   "....arRa..........................",  // 1
   ".....arRaa.....a..................",  // 2
   "......aapPa...aha.................",  // 3
-  "........apPa.aChha.......a........",  // 4
-  ".........apPacChCCa.....aBa.......",  // 5
+  "........apPa.ahhha.......a........",  // 4
+  ".........apPacChhCa.....aBa.......",  // 5
   "..........apPaChhCCa....avBa......",  // 6
   "..........apacChCCCCa....svBa.....",  // 7
   "..........aaccCCCCCCaa...svBa.....",  // 8
@@ -239,14 +239,14 @@ const F3 = [
   ".....anNoaqQQaqQkKKka....s.aBba...",  // 15
   "......anNaqQaaaakKkaa....s.aBba...",  // 16
   "......anNaqQahhCaaaCcaa..s..avba..",  // 17
-  "......anaaqqahCCChCCCCca.s..avba..",  // 18
+  ".......aaaqqahCCChCCCCca.s..avba..",  // 18
   ".......achaqaCCCCChCCCccas..aBba..",  // 19
   ".......acChaCCCCCCCCCCCccs..aBba..",  // 20
-  ".......aaCCCCCCCCCCCCCccas..aBba..",  // 21
-  "......azYaCCCCCCcCCCCCcays..aBba..",  // 22
-  ".....azYyaCCCCCCCCCCccaYys..aBba..",  // 23
-  "....azYyaaaccCCCCccaaaaYYya.aBba..",  // 24
-  "...aYYya.azaaaaaaaaYyyaaYya.aBba..",  // 25
+  ".......aacCCCCCCCCCCCccaas..aBba..",  // 21
+  "......azYaaccCCCCccaaaaYys..aBba..",  // 22
+  ".....azYyanaaaaaaaaYyyaYys..aBba..",  // 23
+  "....azYyaaaNNnaaYYYYyyaYYya.aBba..",  // 24
+  "...aYYya.azaaNNnaaYYyyaaYya.aBba..",  // 25
   "...anNna..azzaaNNnaayyaanNnaaBba..",  // 26
   "....anNnaaaYYYYaaNNnaaa.anNoaaaa..",  // 27
   ".....aanNnaaYYYYYaaNNna..saKjKKa..",  // 28
