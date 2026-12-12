@@ -136,7 +136,11 @@ const drawSide = (sh, F, o = {}) => {
   const vx = C[0] - lag1.C[0];
   skirt(sh, P, [C[0] * 0.35 + P[0] * 0.65, P[1] - 9.5], kN, kF, -vx * 1.5, 3.9, { diamond: true });
   sh.stamp(CHEST, C[0], C[1], 4.2, { ax: 5, ay: 2 });
-  sh.stamp(PAUL_F, R.clamp(sF[0], C[0] + 5, C[0] + 7), sF[1], 4.6, { ax: 2, ay: 2 });   // the twist swings it, the chest's edge holds it
+  // the top of the far sleeve, drawn over the chest's far edge and under the pauldron, so the pauldron always sits on an
+  // arm (it read as a loose fist on the attack's coil, where the rest of that arm is behind his back)
+  { const fx = R.clamp(sF[0], C[0] + 5, C[0] + 7), d = Math.hypot(fa.mid[0] - sF2[0], fa.mid[1] - sF2[1]) || 1, k = Math.min(1, 4 / d);
+    sh.tube([[fx, sF2[1]], [fx + (fa.mid[0] - sF2[0]) * k, sF2[1] + (fa.mid[1] - sF2[1]) * k]], [2.6, 2.4], "bBc", 4.45, { body: "sleeveF", weld: true });
+    sh.stamp(PAUL_F, fx, sF[1], 4.6, { ax: 2, ay: 2 }); }   // the twist swings it, the chest's edge holds it
   if (o.smear) smear(sh, F, a, butt + LEN - 2, 5.3);
   // the tassel trails the hand two beats and overshoots
   const tw = -((hdN[0] - lag1.hdN[0]) * 1.6 + (lag1.hdN[0] - lag2.hdN[0]) * 1.4) + (p.sway || 0) * 0.6;

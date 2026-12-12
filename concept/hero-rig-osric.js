@@ -117,11 +117,11 @@ const sleeve = (sh, e, h, mat, z, lag = [0, 0]) => {
 };
 // the habit below the belt: from under the chest (it leans with C) to a hem that rides the ankles, its corners
 // trailing the stride by a beat and overshooting (swing), fold lines from the belt to each knee's push
-const skirt = (sh, top, waist, legs, swing, z) => {
+const skirt = (sh, top, waist, legs, swing, z, reach = 10) => {
   const [fr, bk] = legs[0].an[0] >= legs[1].an[0] ? legs : [legs[1], legs[0]];
   const hemAt = (l) => l.an[1] - 1.4 - l.lift * 0.25;
   const fx = Math.min(waist[0] + 10.5, Math.max(waist[0] + 7.4, fr.an[0] + 3.6)) + swing * 0.6;
-  const bx = Math.max(waist[0] - 10, Math.min(waist[0] - 6.8, bk.an[0] - 3.4)) + swing;
+  const bx = Math.max(waist[0] - reach, Math.min(waist[0] - 6.8, bk.an[0] - 3.4)) + swing;
   const mid = (fr.an[0] + bk.an[0]) / 2;
   const kx = Math.max(waist[0] + 7.4, legs[0].k[0] + 3.2, legs[1].k[0] + 3.2), ky = Math.min(legs[0].k[1], legs[1].k[1]) + 1;   // the knee pushes the cloth
   sh.poly([[top[0] - 6.2, top[1]], [top[0] + 6.6, top[1]], [waist[0] + 7, waist[1] + 2], [kx, ky], [Math.max(fx, kx - 0.5), hemAt(fr) - 0.8],
@@ -170,7 +170,7 @@ const drawSide = (sh, F) => {
     sh.stamp(toe ? SANDAL_TOE : SANDAL, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 3, ay: toe ? 4 : 3 });
   };
   leg(hF, kF, anF, 2, p.fF[1]); leg(hN, kN, anN, 2.5, p.fN[1]);
-  skirt(sh, [cx, cy + 9], waist, [{ an: anN, k: kN, lift: p.fN[1] }, { an: anF, k: kF, lift: p.fF[1] }], swing, 3);
+  skirt(sh, [cx, cy + 9], waist, [{ an: anN, k: kN, lift: p.fN[1] }, { an: anF, k: kF, lift: p.fF[1] }], swing, 3, walk ? 10 : 18);
   if (walk) {
     sh.stamp(CHEST, cx, cy, 4, { ax: 11, ay: 6, body: "habit", fill: HABIT });
     sh.stamp(BELT, waist[0], waist[1], 4.3, { ax: 6, ay: 2 });

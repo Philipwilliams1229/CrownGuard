@@ -57,6 +57,7 @@ const BELT = ["aaaaaaaa.", "allpppppa", "ammpppppa", "aaaaaaaaa"];              
 const FOOT = ["aBBBba.", "abBbbba", ".aaaaa."], FOOT_TOE = ["aBba...", "aBBba..", ".abbba.", "..aaa.."];
 const FIST = ["aaaaaa", "aLKKka", "aKKKka", "akkkka", ".aaaa."];                                // round the staff, idle rows 22..26
 const HAND = ["aKKka", "akkka", ".aaa."];                                                     // the free hand, idle rows 35..37
+const STAFF_HEAD = cut(F0, { 0: [27, 28], 1: [26, 29], 2: [25, 29], 3: [25, 30], 4: [25, 30], 5: [24, 31], 6: [24, 31], 7: [24, 31], 8: [25, 30], 9: [25, 30], 10: [26, 29] });   // x0 24, y0 0
 const CRYSTAL = ["..aa..", ".aCca.", "aCXCa.", "aXXCca", "aCXcca", ".aCca."];                  // idle rows 0..5, cols 25..30
 const CRYSTAL_LIT = ["..aa..", ".aXCa.", "aXYXa.", "aYYXCa", "aXYCca", ".aXCa."];
 const CRYSTAL_HOT = ["..aa..", ".aYXa.", "aYYYa.", "aYYYXa", "aXYYCa", ".aYXa."];
@@ -134,19 +135,18 @@ const drawStaff = (sh, hd, a, z, glow = 0, crackle = 0, seed = 0, slide = 0) => 
   const U = STAFF_UP;
   sh.poly(q(-STAFF_DN, U, 2), WOODM, z);
   sh.poly(q(-STAFF_DN - 0.3, -STAFF_DN + 3, 2.05), SILVER, z + 0.01);   // the iron foot
-  // the idle's cup: a silver bowl widening from the shaft, two prongs standing up from its rim round the crystal
-  sh.poly(q(U - 0.5, U + 4.5, 2.3, 4.2), SILVER, z + 0.02);
-  // the claw's two prongs as the idle draws them: a silver pixel inside, the navy line outside (no 3-px rods: they left a notch)
-  for (const sd of [-1, 1]) { sh.line(at(U + 4, sd * 3.2), at(U + 7.4, sd * 3.2), "a", z + 0.03); sh.line(at(U + 4, sd * 2.3), at(U + 6.6, sd * 2.3), sd < 0 ? "m" : "d", z + 0.031); }
-  sh.dot(...at(U + 2.6, -1.6), "w", z + 0.035);
-  const c = at(U + 8.6);
-  // the crystal: the picked stamp while near upright; tilting, it eases through a short wide kite (one frame) to the long
-  // kite along the staff's axis (Fable's shape, seated between the prongs), so the change of shape never pops
-  const bl = R.clamp((Math.abs(a) - 0.2) / 0.3, 0, 1);
+  const c = at(U + 8.6), bl = R.clamp((Math.abs(a) - 0.2) / 0.3, 0, 1);
   if (bl === 0) {
-    const st = glow > 1.15 ? CRYSTAL_HOT : glow > 0.6 ? CRYSTAL_LIT : CRYSTAL;
-    sh.stamp(st, c[0], c[1], z + 0.04, { ax: 2, ay: 3 });
+    // near upright: the picked idle's own staff head, pixel for pixel (cup, claw, crystal), its crystal brightened by the glow
+    const T = at(U), lit = glow > 1.15 ? { c: "X", C: "Y", X: "Y" } : glow > 0.6 ? { c: "C", C: "X", X: "Y" } : null;
+    const rows = lit ? STAFF_HEAD.map((r, j) => (j < 6 ? r.replace(/[cCX]/g, (m) => lit[m]) : r)) : STAFF_HEAD;
+    sh.stamp(rows, Math.floor(sh.gx(T[0])) - sh.ox, T[1] + 0.5, z + 0.04, { ax: 3, ay: 10 });
   } else {
+    // tilting: the cup as a silver bowl, two prongs (a silver pixel inside, the navy line outside) and the crystal a kite
+    // along the staff's axis (Fable's shape), a short wide one first so the change of shape never pops
+    sh.poly(q(U - 0.5, U + 4.5, 2.3, 4.2), SILVER, z + 0.02);
+    for (const sd of [-1, 1]) { sh.line(at(U + 4.5, sd * 3.2), at(U + 7.4, sd * 3.2), "a", z + 0.03); sh.line(at(U + 4.5, sd * 2.3), at(U + 6.6, sd * 2.3), sd < 0 ? "m" : "d", z + 0.031); }
+    sh.dot(...at(U + 2.6, -1.6), "w", z + 0.035);
     const K0 = U + 4.5, tone = glow > 1.15 ? { d: "X", b: "Y", l: "Y" } : glow > 0.6 ? { d: "C", b: "X", l: "Y" } : { d: "c", b: "C", l: "X" };
     const len = bl < 0.6 ? 7 : 8.5, wid = bl < 0.6 ? 3.4 : 3.6;
     sh.poly([at(K0 + 0.5, -2), at(K0 + len * 0.4, -wid), at(K0 + len, 0), at(K0 + len * 0.4, wid), at(K0 + 0.5, 2)], tone, z + 0.05);
