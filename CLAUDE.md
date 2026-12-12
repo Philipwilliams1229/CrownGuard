@@ -562,6 +562,14 @@ in `art/HERO-DIRECTION.md` ("Faces", "Draft face rules"): only white or dark red
 "Crownguard Hero Style Concepts, Round 19: Eyes and the Face Rules". Weak, labelled, not sent to Fable: Hale's eyes under the brim,
 Osric's brown iris. Awaiting the owner's mark-up of the rules and the eyes.
 
+**Round 20** (same day; the owner on round 19: "you gotta move wrens eyes back up a row. And maybe add a row to the height of hales
+face so we can fit things in better. Maybe you can take it from the hat"). Each artist resumed: `concept/hero-new-wren-eyes-2.js` (eyes
+back on jaw-2's row; the brim's bottom line over the eyes is the hat's mid green so the navy lashes stand clear; tag `wren_eyes2`) and
+`concept/hero-new-hale-face-2.js` (one row out of the helm's dome given to the face: a row of shaded skin between brim and lash, one
+steel-toned glint, a rose lower lip `o`; tag `hale_face2`). Hand-built page: private Artifact "Crownguard Hero Style Concepts, Round 20:
+Wren's Eyes, Hale's Taller Face". Weak, labelled, not sent to Fable: Wren's light brim strip can read as a hat band; Hale's far eye is a
+dark mark and his dome a little flatter. The face rules (round 19) are still unmarked. Awaiting the owner's look.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab

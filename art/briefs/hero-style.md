@@ -658,3 +658,10 @@ as short rules another artist can follow for ANY hero's face in this style:
 - anything that broke the face (looked cross-eyed, sleepy, like a moustache...).
 Say NOT CHECKED for anything you did not look at. Check with `node scripts/hero-style-render.mjs mod=... tag=ysolde_gamut`
 to "checks ok". Own only that file. No git commands that change anything. About 45 tool calls.
+
+# Round 20 (2026-12-12): Wren's eyes back up, Hale's face a row taller
+
+Owner on round 19: "you gotta move wrens eyes back up a row. And maybe add a row to the height of hales face so we can fit things in
+better. Maybe you can take it from the hat." Wren: `hero-new-wren-eyes-2.js` from `-eyes.js`, eyes on jaw-2's row, the brim handled so
+the lash does not merge (a lighter brim underside). Hale: `hero-new-hale-face-2.js` from `-eyes.js`, one row out of the helm's dome
+given to the face, calmer glints, room for a lip. Face and helm pixels only, proved by pixel diff.
