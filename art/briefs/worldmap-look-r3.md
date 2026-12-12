@@ -47,3 +47,15 @@ Report: what you changed (art px), the checks you ran, NOT CHECKED items. Shots 
    few stones, or grass / reeds / a bush or tree on a bigger one), lit on the sun's side and shaded on the other.
    A fork's point is land or shingle shaped the same way, not a wedge. A rock is a rock by the rock rule with a foam
    collar upstream and a short wake. In the loop, the flow marks part round them.
+
+10. (the owner, on the Barrowfields) "the circles and laid down pillar things in the barrowfields also dont read like
+    anything lol Idk what they are. Take them out or reqork." The round barrows (circles) and long barrows (laid-down
+    pillars) do not read as burial mounds. Rework, and remove any that still do not read:
+    - FEWER and BIGGER: about five or six king-barrows, not a scatter. No tiny ones, no tiny standing stones.
+    - A round barrow is a grassy HILL: a tall dome in the meadow's own greens (lit NW flank, shaded SE flank, a long
+      cast shadow), not a pale disc or ring. What says "tomb" is a dark stone DOORWAY on its south side: two upright
+      slabs and a lintel round a black opening, a short stone-lined passage mouth, a few big kerb stones at the foot.
+    - A long barrow is a long grassy RIDGE (same greens, highest at the door end, tapering away), with a stone
+      facade of upright slabs and a black doorway at the high end. Never a pale bar: no stone along its length.
+    - One may be broken open (goblin diggings: a dark trench into the mound, spoil heap, a ladder).
+    - Test: at board size, with no label, it must read as "grass hill with a tomb door".
