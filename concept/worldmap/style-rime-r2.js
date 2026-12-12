@@ -144,6 +144,11 @@ const isleIn = (s, k, x, y) => {
   const lob = 1 + 0.2 * Math.sin(2 * th + k * 1.7) + 0.07 * Math.sin(3 * th + k * 2.9) + 0.1 * Math.sin(5 * th + k * 0.8) + 0.06 * Math.sin(7 * th + k * 2.3);
   return Math.hypot(u, vv) < R * lob + ((fbm(x / 7, y / 7, 9) - 0.5) * 9 + (fbm(x / 3, y / 3, 19) - 0.5) * 3) * Math.max(0.5, Math.min(1, R / U(3)));
 };
+// the corries: each lies down its beck's slope, its low end (the lip) on the beck's first point
+const CORRIES = [[CIRQUE, [[88, 72], [81, 83]]], ...BECKS.map((b) => [b.src, b.p])].map(([[cx0, cy0, rx, ry], p]) => {
+  const [lx, ly] = p[0], [bx, by] = p[1], dl = Math.hypot(bx - lx, by - ly) || 1, dx = (bx - lx) / dl, dy = (by - ly) / dl, R = rx * 0.95;
+  return { cx: lx - dx * R, cy: ly - dy * R, rx: R, ry: ry * 1.25, dx, dy, lx, ly };
+});
 const BERGS = [[391, 452, 2.2], [407, 451, 1.6], [400, 458, 1.2], [378, 450, 4], [398, 445, 3], [366, 460, 2.5], [410, 458, 2], [388, 466, 3.5], [352, 452, 2]];
 const ALD = [[101, 122], [107, 131], [116, 138], [120, 145], [124, 152], [129, 160], [133, 170]];
 const TORRENT = [[88, 72], [81, 83], [72, 94], [64, 101], [58, 104], [53.5, 106], [49.2, 107.6]];   // round 3: on into the fjord's head
@@ -293,9 +298,17 @@ function buildWorld() {
     if (a.d < aw + (fbm(x / 5, y / 5, 22) - 0.5) * 3 && a.s > 10) { mat[i] = M.RIVER; aux[i] = a.s; aux2[i] = a.d / aw; h[i] = LAKE.lvl - 2 * a.t; continue; }
     if (t.d < tw) { mat[i] = M.RIVER; aux[i] = t.s + 5000; aux2[i] = t.d / tw; h[i] = Math.min(h[i], 40 * Math.pow(1 - t.t, 1.4)); continue; }
     { let ice = false;                                          // the small hanging glaciers the becks and the torrent spring from
-      for (const [cx, cy, rx, ry] of [CIRQUE, ...BECKS.map((b) => b.src)]) { const e = ((x / S - cx) / rx) ** 2 + ((y / S - cy) / ry) ** 2 + (fbm(x / 6, y / 6, 24) - 0.5) * 0.7;
-        if (e < 1) { mat[i] = M.ICE; aux[i] = 9 + e; ice = true; break; } }
-      if (ice) continue; }
+      for (let k = 0; k < CORRIES.length; k++) { const C = CORRIES[k], du = x / S - C.cx, dv = y / S - C.cy;   // note 9: a lobed bowl lying down the slope, never an oval
+        const u = du * C.dx + dv * C.dy, v = -du * C.dy + dv * C.dx, th = Math.atan2(v / C.ry, u / C.rx);
+        const lob = 1 + 0.16 * Math.sin(2 * th + k * 1.9) + 0.1 * Math.sin(3 * th + k * 0.7) + 0.06 * Math.sin(5 * th + k * 2.6);
+        const tw = u > 0 ? 1 + 0.9 * u / C.rx : 1;                                          // narrowing to the lip downhill
+        const e = Math.hypot(u / C.rx, v * tw / C.ry) / lob + (fbm(x / 5, y / 5, 24) - 0.5) * 0.3 + (fbm(x / 2.5, y / 2.5, 28) - 0.5) * 0.22;
+        const lipD = Math.hypot(x / S - C.lx, y / S - C.ly);
+        if (lipD < 0.55) { mat[i] = M.RIVER; aux[i] = 5000; aux2[i] = lipD / 0.55; ice = true; break; }   // the beck breaks out through the lip
+        if (e < 1) { mat[i] = M.ICE; aux[i] = 9 + e; aux2[i] = v / C.ry - u / C.rx * 0.35 + (k % 2 ? 0.2 : -0.2); ice = true; break; }
+        if (e < 1.38 + (u < 0 ? 0.25 : 0) && (u < C.rx * 0.35 || lipD < 1.4) && fbm(x / 3, y / 3, 25) > (lipD < 1.4 ? 0.2 : 0.38)) { mat[i] = M.ROCK; ice = true; break; }   // the broken rim: rock uphill, a lip at the outflow
+        if (e < 1.7 && u < 0 && fbm(x / 6, y / 6, 26) > 0.55) { mat[i] = M.SNOW; h[i] += 1.5; ice = true; break; } }   // drifted snow on the headwall
+      if (ice && mat[i] !== M.SNOW) continue; }
     { let bk = false;                                           // becks: thin at the source, wider toward the fall
       for (const b of becks) { const q = near(b, x, y), bw = U(0.4 + 0.4 * q.t); if (q.d < bw) { mat[i] = M.RIVER; aux[i] = q.s + 5000; aux2[i] = q.d / bw; bk = true; break; } }
       if (bk) continue; }
@@ -699,8 +712,10 @@ function bake(sunId) {
         }
         break; }
       case M.ICE: {
-        if (aux[i] >= 9) { const e = aux[i] - 9; c = pick(ICE3, t * 0.9, x, y, 0); if (e < 0.45 && t > 0.3) c = ICE[3];   // a small corrie glacier: flat ice, a pale middle
-          if (y < GH - 2 && mat[i + 2 * PW] !== M.ICE) c = ICE[0]; break; }                      // its snout, dark
+        if (aux[i] >= 9) { const e = aux[i] - 9, fc = aux2[i] + (fbm(x / 4, y / 4, 27) - 0.5) * 0.3;   // a small corrie glacier: a lit facet, a mid one, a shaded one
+          c = fc < -0.2 ? ICE[4] : fc < 0.25 ? ICE[3] : ICE[1]; if (t < 0.25 && c === ICE[4]) c = ICE[3];
+          if (e > 0.8 && fc > -0.1) c = fc > 0.25 ? ICE[0] : ICE[2];                                                     // its shaded edge
+          if (y < GH - 2 && mat[i + 2 * PW] !== M.ICE && mat[i + 2 * PW] !== M.ROCK) c = ICE[0]; break; }   // its snout, dark
         // round 2: the first pass's glacier, as the owner preferred it
         const tt = aux[i], lat = aux2[i], al = Math.abs(lat), along = tt * 520;
         const n1 = fbm(x / 5, y / 5, 71);
