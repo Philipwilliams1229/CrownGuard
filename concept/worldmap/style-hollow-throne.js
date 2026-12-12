@@ -157,7 +157,7 @@ const LANES = [
   [[562, 588], [584, 588], [604, 590], [622, 594]],                                                      // the hamlet's lane to its staithe on the Weir Pool
   [[56, 316], [50, 280], [46, 240], [44, 200], [44, 154], [46, 120]],                                    // the abbey lane off the King's Road
 ];
-const CLEAR = [[CASTLE.x, CASTLE.y, 96], [HAMLET.x, HAMLET.y - 10, 50], [ABBEY.x, ABBEY.y - 6, 40], [SPRING[0], SPRING[1], 10], [626, 512, 22],
+const CLEAR = [[CASTLE.x, CASTLE.y, 96], [HAMLET.x, HAMLET.y - 10, 50], [ABBEY.x, ABBEY.y - 6, 40], [SPRING[0], SPRING[1], 10], [626, 512, 22], [618, 374, 44],
   ...HOLMS.map(([x, y, rx]) => [x, y, rx + 6]), ...SLUICES.map((k) => { const [a, b] = BECKS[k][0]; return [lerp(a[0], b[0], 0.34), lerp(a[1], b[1], 0.34), 12]; })];
 const clearAt = (x, y, r = 0) => CLEAR.some(([cx, cy, cr]) => Math.hypot(x - cx, y - cy) < cr + r);
 const inWard = (x, y) => { let c = false; for (let i = 0, j = WARD.length - 1; i < WARD.length; j = i++) { const [xi, yi] = WARD[i], [xj, yj] = WARD[j];
@@ -296,7 +296,7 @@ const BARROWS = [];
 // the weir hamlet: houses fronting the causeway both sides, each with its croft running back to a hedge
 const HOUSES = [[536, 548, 41, "w14"], [536, 566, 42, "gable"], [535, 586, 43, "w10"], [534, 606, 44, "L"], [533, 626, 45, "gable"],
   [571, 556, 46, "gable"], [571, 573, 47, "w10"], [570, 607, 48, "w14"], [569, 626, 49, "gable"]];
-const CROFTS = HOUSES.map(([x, y, , f]) => x < 552 ? [x - 34, y - 10, 24, 10] : [x + 8, y - 10, 26, 10]);
+const CROFTS = HOUSES.map(([x, y, , f]) => x < 552 ? [x - 31, y - 10, 25, 10] : [x + 6, y - 10, 26, 10]);
 
 // chamfer distance to a mask (1 = source)
 function dist(mask) {
@@ -718,7 +718,7 @@ function bake(sunId) {
     const relief = clamp((r - 1) * (S.cast ? 1.1 : 2.2), -2.4, 1.6);
     const delta = clamp((470 - x) / 380) * clamp((600 - y * 0.4) / 400 + 0.4);    // how much delta (reed) vs true fen
     const wet = clamp(1 - dW[i] / 26);
-    const downs = D[i] > 0.235 ? 1 : 0, scarp = D[i] > 0.195 && D[i] <= 0.235;
+    const south = smoothstep(CASTLE.y - 30, CASTLE.y + 10, y), downs = D[i] > 0.235 - south * 0.05 ? 1 : 0, scarp = south > 0.5 && D[i] > 0.15 && D[i] <= 0.185 + south * 0.05;   // the rock's face on its south side only
     const lq = lawnQ(x, y), sd = Math.min(...STOPS.map(([sx, sy]) => Math.hypot(sx - x, sy - y) - STOP_R - 1 - (vnoise(x * 0.07, y * 0.07, 170) - 0.5) * 22 - (vnoise(x * 0.2, y * 0.2, 172) - 0.5) * 6));
     let c;
     if (inWard(x, y) && !road[i]) {   // Dusthold's ward: cracked flags under grey dust, grass in the joints
@@ -747,7 +747,7 @@ function bake(sunId) {
       const br = smoothstep(0.5, 0.64, b) * (vnoise(x * 0.12, y * 0.12, 88) > 0.3 ? 1 : 0.4), hm = smoothstep(0.6, 0.74, he) * 0.6;
       c = mix(mix(pickG(P.downs, t, x, y), pickG(P.heather, t * 0.7 + 0.6, x, y), hm), pickG(P.rust, t + 0.6, x, y), br);
     } else if (scarp) { // the down's north-west scarp: a lit rim, a mid face, a dark foot
-      c = D[i] > 0.226 ? P.stone[4] : D[i] < 0.203 ? mix(P.stone[0], INK, 0.2) : P.stone[2];   // Dusthold's rock: a lit lip, a grey face, a dark foot
+      c = D[i] > 0.225 ? P.stone[4] : D[i] < 0.16 ? mix(P.stone[0], INK, 0.2) : hash(x >> 2, y, 971) > 0.75 ? P.stone[1] : P.stone[2];   // Dusthold's rock: a lit lip, a grey face, a dark foot
     } else if (lq < 1) { // the resting place: one calm tone of open fen, relief only
       c = lq > 0.8 && bay(x, y) < (lq - 0.8) * 5 ? P.fen[2] : P.fen[clamp(Math.round(3 + relief * 0.8), 2, 4)];
     } else {
@@ -930,7 +930,7 @@ function bake(sunId) {
   add(brazier(), 414, 357); add(brazier(), 451, 357);
   for (const [dx, dy, sd, b] of [[480, 352, 81, 0.7], [494, 357, 82, 0.6], [506, 351, 83, 0.5], [488, 364, 84, 0.45], [512, 360, 85, 0.4]]) add(cairn(sd, b), dx, dy);   // the breach's fallen blocks
   // the grave-rows by the east wall: the necromancers' harvest, in ranks
-  for (let r = 0; r < 5; r++) for (let k = 0; k < 9; k++) { const x = 586 + k * 7 + (r & 1) * 3 + (hash(k, r, 961) - 0.5) * 2, y = 354 + r * 9; if (hash(k, r, 962) < 0.12) continue; add(grave(k + r * 9), x, y); }
+  for (let r = 0; r < 5; r++) for (let k = 0; k < 9; k++) { const x = 586 + k * 7 + (r & 1) * 3 + (hash(k, r, 961) - 0.5) * 2, y = 354 + r * 9; if (hash(k, r, 962) < 0.12 || kind[(y | 0) * W + (x | 0)] || dW[(y | 0) * W + (x | 0)] < 3) continue; add(grave(k + r * 9), x, y); }
   // the blighted dead wood round the rock
   for (let k = 0; k < 900; k++) { const x = R() * W, y = R() * H, i = (y | 0) * W + (x | 0); const bl = blightAt(x, y);
     if (bl < 0.22 || inWard(x, y) || !free(x, y, 6) || Hf[i] > 9 || R() > 0.07 + bl * 0.1) continue;

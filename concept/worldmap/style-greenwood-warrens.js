@@ -1214,19 +1214,21 @@ function bridgeSprite(L) { // Wolfrun's timber bridge, running north-south (up t
 
 
 // ---------- the warrens' sprites ----------
-function burrowSprite(o, L, golden) { // a burrow mouth in the hillside: a black arch under a timber lintel on two props, an earth lip
-  const big = !!o.big, w = big ? 11 : 8, h = big ? 7 : 5, s = sprite(w + 2, h + 3, (w >> 1) + 1, h + 1), lt = L[0] < 0;
+function burrowSprite(o, L, golden) { // a burrow mouth dug into the slope: a black hole under a timber lintel on two thin props, the turf torn back over it
+  const big = !!o.big, w = big ? 13 : 9, h = big ? 7 : 5, s = sprite(w + 2, h + 3, (w >> 1) + 1, h + 1), lt = L[0] < 0, mid = (w - 1) / 2;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const px = i - (w - 1) / 2, py = h - 1 - j, inner = Math.abs(px) < w / 2 - 1.5 && py < h - 2.2 - (Math.abs(px) > w / 2 - 2.8 ? 1 : 0);
-    const post = !inner && (Math.abs(px) >= w / 2 - 1.5) && py < h - 1;
-    const lintel = py >= h - 2;
+    const px = i - mid, py = h - 1 - j, edge = Math.abs(px) / (w / 2);           // py 0 = the sill, h-1 = the torn turf above
+    if (py === h - 1 && edge > 0.75) continue;                                   // a rounded top
     let c, lk = 0.5;
-    if (lintel) { c = TIMBER[py === h - 1 ? 3 : 1]; lk = 0.8; }
-    else if (post) { c = (px < 0) === lt ? TIMBER[2] : TIMBER[0]; }
-    else { c = py === 0 ? CHAR[1] : CHAR[0]; lk = 0.1; if (golden && o.lit && py === 0 && Math.abs(px) < 1) { c = hx("#ffd870"); lk = 1; } else if (golden && o.lit && py === 1 && Math.abs(px) < 1) { c = hx("#e8902c"); lk = 1; } }
+    if (py === h - 1) { c = (lt ? px < 0 : px > 0) ? SPOIL[4] : SPOIL[3]; lk = 0.85; }  // the turf torn back, lit
+    else if (py === h - 2) { c = edge > 0.8 ? SPOIL[2] : TIMBER[3]; lk = 0.8; }       // the lintel
+    else if (edge > 0.8) { c = SPOIL[(lt ? px < 0 : px > 0) ? 3 : 1]; }               // the cut sides
+    else if (edge > 0.62) { c = TIMBER[(px < 0) === lt ? 2 : 0]; }                   // the props
+    else { c = CHAR[0]; lk = 0.05;
+      if (golden && o.lit && py <= 1 && Math.abs(px) < 1.2) { c = py === 0 ? hx("#ffd870") : hx("#e8902c"); lk = 1; } }
     sset(s, i + 1, s.oy - j, c, lk);
   }
-  for (let i = 0; i < w + 2; i++) sset(s, i, s.oy + 1, SPOIL[i < 2 || i > w - 1 ? 1 : 2], 0.5); // the trodden lip
+  for (let i = 1; i < w + 1; i++) sset(s, i, s.oy + 1, SPOIL[2], 0.5); // the trodden sill
   return s;
 }
 function ventSprite() { const s = sprite(4, 3, 2, 2); for (const [i, j] of [[0, 1], [3, 1], [1, 2], [2, 2], [1, 0], [2, 0]]) sset(s, i, j, SPOIL[1], 0.4); sset(s, 1, 1, CHAR[0], 0.1); sset(s, 2, 1, CHAR[1], 0.1); return s; }

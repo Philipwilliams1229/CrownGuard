@@ -1057,7 +1057,7 @@ function build(sunId) {
               if (sp > 0.9 && idx < 4) idx++;
               const xs = x + ((sy >> 2) & 1) * 2 + ((hash(sy >> 2, 61) * 3) | 0), cxp = xs >> 2, cyp = sy >> 2, dx = xs & 3, dy = sy & 3, belt = 62 + 16 * (fbm(x / 30, 7.5, 2) - 0.5);
               const grove = fbm(x / 34 + 9, sy / 22, 3);
-              if (h < belt && h > 14 && grove > 0.74 && hash(cxp, cyp + 500) < 0.8 * sstep(0.74, 0.8, grove) && dx < 3 && dy >= Math.abs(dx - 1)) {
+              if (h < belt && h > 14 && grove > 9 && hash(cxp, cyp + 500) < 0.8 * sstep(0.74, 0.8, grove) && dx < 3 && dy >= Math.abs(dx - 1)) {
                 RR = dy === 1 ? RAMP[MAT.SNOW] : TREE.pine.crown; idx = dy === 1 ? 3 : (dx === 0) === west ? 2 : dy === 3 ? 0 : 1;
               }
             }

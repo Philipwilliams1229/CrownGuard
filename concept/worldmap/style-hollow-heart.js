@@ -119,7 +119,7 @@ const STOP_R = 16;
 const ROAD = [[1004, 172], [968, 250], [926, 330], [888, 408], [862, 476], [850, 518], [846, 556], [840, 598], [828, 634], [812, 668]];
 // the lake: lobes of one body, its outline broken by noise, two headlands cut into it
 const LOBES = [[360, 282, 232, 140], [196, 246, 96, 62], [470, 330, 118, 66], [296, 374, 118, 52], [520, 206, 66, 44], [250, 192, 80, 46]];
-const CAPES = [[436, 144, 40, 22], [128, 318, 42, 30], [566, 396, 36, 22], [404, 418, 30, 16]];   // + a reed point in the south-east, a spit in the south      // the watchtower's headland, the carr's point
+const CAPES = [[446, 142, 52, 25], [128, 318, 42, 30], [566, 396, 36, 22], [404, 418, 30, 16]];   // + a reed point in the south-east, a spit in the south      // the watchtower's headland, the carr's point
 const lakeQ = (x, y) => { let q = 9; for (const [cx, cy, rx, ry] of LOBES) q = Math.min(q, ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2);
   return q + (fbm(x * 0.011, y * 0.015, 21) - 0.5) * 0.8 + (fbm(x * 0.04, y * 0.05, 26, 2) - 0.5) * 0.22 + (vnoise(x * 0.09, y * 0.09, 22) - 0.5) * 0.06; };
 const capeIn = (x, y) => CAPES.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 + (vnoise(x * 0.12, y * 0.12, 23) - 0.5) * 0.5);

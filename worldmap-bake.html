@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- The world map bake (stage 1, art/briefs/worldmap-build-plan.md): paints one window of the continent from
+     mapgen/world.js. /worldmap-bake.html?win=x0,y0,x1,y1&px=4|2|1&sun=noon[&save=name]
+     (win in map units; save=name also writes .shots/<name>.png through /__shot). Driven by scripts/worldmap-bake.cjs,
+     which calls window.bake() / window.seamTest() on one page so the continent pass is built once. -->
+<html><head><meta charset="utf-8"><title>world map bake</title>
+<style>body{background:#20242c;color:#e8e0c8;font-family:monospace;padding:12px}canvas{image-rendering:pixelated;max-width:100%}</style></head>
+<body><pre id="status">building the world…</pre><script type="module">
+const q = new URLSearchParams(location.search);
+// the layout is read at run time (another session may be editing it): a fresh copy every load
+const L = (await import(`/concept/worldmap/layout-final.js?t=${Date.now()}`)).default;
+const M = await import(`/mapgen/world.js`);
+const st = document.getElementById("status");
+const t0 = performance.now(); const W = M.buildWorld(L); const buildMs = performance.now() - t0;
+const toCanvas = (r) => { const cv = document.createElement("canvas"); cv.width = r.w; cv.height = r.h; cv.getContext("2d").putImageData(new ImageData(r.data, r.w, r.h), 0, 0); return cv; };
+// bake one window: returns { b64 (PNG, no header), w, h, ms }
+window.bake = (win, px = 4, sun = "noon") => {
+  const r = M.paintWindow(W, win, px, sun), cv = toCanvas(r);
+  return { b64: cv.toDataURL("image/png").slice(22), w: r.w, h: r.h, ms: r.ms };
+};
+// the seam test: two windows meeting at x = xm (or y = ym), each baked with a gutter g (units) on every side;
+// the band they share (2 g wide) is compared pixel by pixel. Returns the count of differing pixels.
+window.seamTest = (a, b, px, sun = "noon") => {
+  const ra = M.paintWindow(W, a, px, sun), rb = M.paintWindow(W, b, px, sun);
+  const ox = Math.max(a[0], b[0]), oy = Math.max(a[1], b[1]), ex = Math.min(a[2], b[2]), ey = Math.min(a[3], b[3]);
+  const w = Math.round((ex - ox) * px), h = Math.round((ey - oy) * px);
+  const axo = Math.round((ox - a[0]) * px), ayo = Math.round((oy - a[1]) * px), bxo = Math.round((ox - b[0]) * px), byo = Math.round((oy - b[1]) * px);
+  let diff = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const ia = ((y + ayo) * ra.w + x + axo) * 4, ib = ((y + byo) * rb.w + x + bxo) * 4;
+    if (ra.data[ia] !== rb.data[ib] || ra.data[ia + 1] !== rb.data[ib + 1] || ra.data[ia + 2] !== rb.data[ib + 2]) diff++;
+  }
+  return { diff, shared: w * h, msA: ra.ms, msB: rb.ms };
+};
+window.world = W;
+let msg = `world built in ${buildMs.toFixed(0)} ms (max height ${W.maxH.toFixed(1)} units, lift ${W.LIFT})\nlayers: ${M.layers().join(", ")}`;
+if (q.get("win")) {
+  const win = q.get("win").split(",").map(Number), px = +(q.get("px") || 4), sun = q.get("sun") || "noon";
+  const r = M.paintWindow(W, win, px, sun), cv = toCanvas(r); document.body.appendChild(cv);
+  msg += `\nwindow ${win.join(",")} @${px}px ${sun}: ${r.w}x${r.h} in ${r.ms.toFixed(0)} ms`;
+  if (q.get("save")) { await fetch("/__shot?name=" + q.get("save"), { method: "POST", body: cv.toDataURL("image/png").slice(22) }); msg += `\nsaved .shots/${q.get("save")}.png`; }
+}
+st.textContent = msg; window.READY = true; document.title = "DONE";
+</script></body></html>
