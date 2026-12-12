@@ -449,13 +449,18 @@ function buildGeo() {
     cellOf[i] = key; cellUV[i * 2] = u; cellUV[i * 2 + 1] = v;
   }
   const full = PU * PV * U * U, ck = (gu, gv) => (gu + 500) * 1000 + gv + 500;
-  for (const c of cells.values()) { c.fk = c.n > full * 0.15 ? inFields(c.sx / c.n, c.sy / c.n) : 0; c.up = c; c.gn = c.n; c.gx0 = c.x0; c.gx1 = c.x1; c.gy0 = c.y0; c.gy1 = c.y1; }
+  for (const c of cells.values()) c.fk = c.n > full * 0.15 ? inFields(c.sx / c.n, c.sy / c.n) : 0;
+  for (const c of cells.values()) if (!c.fk && c.n > full * 0.3) { // a notch in a farm's edge (a meadow cell with farm on three sides) is farmed too: no staircase
+    const ks = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([du, dv]) => cells.get((c.gu + du + 500) * 1000 + c.gv + dv + 500)?.fk || 0).filter(Boolean);
+    if (ks.length >= 3) c.fn = ks[0];
+  }
+  for (const c of cells.values()) { if (c.fn) c.fk = c.fn; c.up = c; c.gn = c.n; c.gx0 = c.x0; c.gx1 = c.x1; c.gy0 = c.y0; c.gy1 = c.y1; }
   // a plot under ~56 x 40 art px (cut down by a road, lane, stream, yard or wood) joins a farmed neighbour with no hedge between,
   // smallest first, until it is big enough; a group still too small stays meadow
   const root = (c) => { while (c.up !== c) c = c.up = c.up.up; return c; };
   const small = (r) => r.gn < 2240 || r.gx1 - r.gx0 < 54 || r.gy1 - r.gy0 < 38;
   const NB = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  for (let pass = 0; pass < 4; pass++) for (const c of [...cells.values()].sort((p, q) => root(p).gn - root(q).gn)) {
+  for (let pass = 0; pass < 8; pass++) for (const c of [...cells.values()].sort((p, q) => root(p).gn - root(q).gn)) {
     const r = root(c); if (!c.fk || !small(r)) continue;
     let best = null;
     for (const [du, dv] of NB) { const nb = cells.get(ck(c.gu + du, c.gv + dv)); if (!nb || nb.fk !== c.fk) continue; const q = root(nb); if (q !== r && (!best || q.gn < best.gn)) best = q; }
@@ -885,7 +890,7 @@ function bake(sunName) {
       else if (wd > 0) c = pick(FLOOR, 0.5, x, y);
       else if (G.croft[i]) { // the hamlet: a trodden frontage along the street, the green, crofts behind hedges
         const ck2 = G.croft[i], nz = (vn(x / 4, y / 3, 931) - 0.5) * 0.3;
-        if (ck2 === 1) c = pick(TRAMP, 0.6 + rel * 0.5 + nz + (vn(x / 6, y / 6, 932) > 0.62 ? -0.25 : 0) + (Math.abs(G.stL[i]) > 15 ? -0.12 : 0), x, y);
+        if (ck2 === 1) c = pick(TRAMP, 0.42 + rel * 0.5 + nz + (vn(x / 6, y / 6, 932) > 0.62 ? -0.25 : 0) + (Math.abs(G.stL[i]) > 15 ? -0.12 : 0), x, y);
         else if (ck2 === 6) c = pick(LUSH, bv + 0.12 + nz, x, y);
         else if (ck2 === 5) c = pick(HEDGE, 0.55 + rel + nz * 2, x, y);
         else if (ck2 === 2) c = Math.sin(G.stS[i] * 1.6) > 0.1 ? pick(FALLOW, 0.4 + rel * 0.5 + nz, x, y) : pick(LUSH, 0.55 + rel * 0.6 + nz, x, y);
