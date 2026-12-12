@@ -285,6 +285,7 @@ export const fx = (px0, F, info, clip) => {
     const { T } = ballOf(F.sk), w = F.sk.p.whirl || 0;
     for (let i = 1; i <= 7; i++) {
       const a = w - i * 0.16, k = 1 - i / 8;
+      if (Math.sin(a) < 0.15) continue;          // the far half is behind his head: no streak drawn over it
       px.ellipse(T[0] + Math.cos(a) * LC, T[1] + 1.5 + Math.sin(a) * 4.6, BR * 0.8 * k + 0.6, BR * 0.55 * k + 0.5, i < 3 ? SMEAR1 : SMEAR2, 19 - i * 0.1, { noLine: true });
     }
   }

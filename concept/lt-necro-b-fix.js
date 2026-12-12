@@ -186,7 +186,8 @@ export const draw = (px, { sk, lag1, lag2 }) => {
   }
 
   // ---- the near arm: long and thin in a belled sleeve with a green-grey cuff
-  const u = unit(eN, hdN), n = [-u[1], u[0]], wr = mix(eN, hdN, 0.76);
+  // `armX` stretches the forearm along its own line (the raising's hand flung high over the hood)
+  const u = unit(eN, hdN), n = [-u[1], u[0]], hN = [hdN[0] + u[0] * (p.armX || 0), hdN[1] + u[1] * (p.armX || 0)], wr = mix(eN, hN, 0.76 + 0.02 * (p.armX || 0));
   px.part(); px.tag("nearArm");
   px.capsule(sN[0], sN[1], 2.7, eN[0], eN[1], 2.6, COWL, 8, { cast: 2 });
   px.capsule(eN[0], eN[1], 2.6, wr[0], wr[1], 3.5, COWL, 8, { cast: 2 });
@@ -361,9 +362,9 @@ export const CLIPS = {
     pose: (ph) => sampleKeys([
       { t: 0, p: READY },
       { t: 0.12, e: "out", p: { ...READY, drop: 1.4, lean: 0.24, hx: 2, hy: 1.6, aF: [0.5, 0.64, 0], aN: [0.2, 0.62, 0], staff: 0.08, glow: 0.45, claw: 0.6 } },
-      { t: 0.3, e: "in3", p: { ...READY, rx: -0.8, rise: 1.6, lean: -0.06, hx: 0.6, hy: -0.8, aF: [2.3, 0.94, 0], aN: [2.7, 1, 0], staff: -0.06, lift: 22, glow: 0.9, claw: 0, eye: 1, gust: 0.8, lsw: -0.4 } },
-      { t: 0.5, e: "io", p: { ...READY, rx: -1, rise: 2.2, lean: -0.1, hx: 0.4, hy: -1.1, aF: [2.4, 0.97, 0], aN: [2.95, 1, 0], staff: -0.08, lift: 27, glow: 1.3, claw: 1, eye: 1, sway: 0.6, lsw: 0.3 } },
-      { t: 0.72, e: "io", p: { ...READY, rx: -1, rise: 2.4, lean: -0.11, hx: 0.4, hy: -1.2, aF: [2.42, 0.98, 0], aN: [2.9, 1, 0], staff: -0.08, lift: 28, glow: 1.4, claw: 1, eye: 1, sway: -0.6, lsw: -0.25 } },
+      { t: 0.3, e: "in3", p: { ...READY, rx: -0.8, rise: 1.6, lean: -0.06, hx: 0.6, hy: -0.8, aF: [2.3, 0.94, 0], aN: [2.7, 1, 0], armX: 3, staff: -0.06, lift: 22, glow: 0.9, claw: 0, eye: 1, gust: 0.8, lsw: -0.4 } },
+      { t: 0.5, e: "io", p: { ...READY, rx: -1, rise: 2.2, lean: -0.1, hx: 0.4, hy: 0.4, aF: [2.4, 0.97, 0], aN: [2.95, 1, 0], armX: 5.5, staff: -0.08, lift: 27, glow: 1.3, claw: 1, eye: 1, sway: 0.6, lsw: 0.3 } },
+      { t: 0.72, e: "io", p: { ...READY, rx: -1, rise: 2.4, lean: -0.11, hx: 0.4, hy: 0.4, aF: [2.42, 0.98, 0], aN: [2.9, 1, 0], armX: 5.5, staff: -0.08, lift: 28, glow: 1.4, claw: 1, eye: 1, sway: -0.6, lsw: -0.25 } },
       { t: 0.88, e: "io", p: { ...READY, rx: 0.3, drop: 0.8, lean: 0.14, hx: 1.6, hy: 1, aF: [1.0, 0.74, 0], aN: [0.5, 0.84, 0], staff: 0.06, lift: 0, glow: 0.5, claw: 0.1, gust: -0.3, lsw: 0.35 } },
       { t: 1, e: "io", p: READY },
     ], ph),

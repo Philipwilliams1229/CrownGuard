@@ -258,7 +258,7 @@ export const draw = (px, F, o = {}) => {
   for (const x of [-5, -2.4, 0.4, 3]) px.dot(C[0] + x, C[1] + 1.6 + (x < 0 ? 0.4 : 0), FURW, 8.7, { noLine: true });
 
   // the shield: a rim of iron, the face in teal and flax quarters, an iron boss
-  const sc = [fa.end[0] + 0.6, fa.end[1] - 0.4];
+  const sc = [fa.end[0] - 0.6, fa.end[1] - 1.6];   // a little up and back, so the boss clears the sword fist
   px.part();
   px.ellipse(sc[0], sc[1], 6.8, 8, IRON_D, 8.87, { fix: 0, cast: 1 });      // the dark line where it lies over her
   px.ellipse(sc[0], sc[1], 6, 7.2, IRON, 8.88, { cast: 1 });
