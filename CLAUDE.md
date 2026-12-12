@@ -576,6 +576,18 @@ lash and eyes up a row, right under the brim; the freed row is cheek and nose; t
 the lash stands clear). Hand-built page: private Artifact "Crownguard Hero Style Concepts, Round 21: Hale's Eyes Raised". Weak,
 labelled: the brim reads a pixel thicker over the face; the far eye is a dark mark. The owner: "Yes perfect": **Hale's pick is `concept/hero-new-hale-face-3.js`.** Then "Osric looks good": **Osric's pick is `concept/hero-new-osric-eyes.js`.** ALL FIVE HERO IDLES ARE PICKED: Aldric `hero-new-aldric.js`, Wren `-wren-eyes-2.js`, Osric `-osric-eyes.js`, Hale `-hale-face-3.js`, Ysolde `-ysolde-mouth-2.js`. Open: the face rules (round 19) still unmarked; Aldric's idle re-posed as our own drawing; then walks, views, attacks.
 
+**Round 22, directions and walks** (same day; the owner: "The faces, fine for now. Let's go ahead and do the repose and then rigging up
+the new designs for all directions and animations", and wants to revisit Aldric and his animations after). The brief's "# Round 22" section.
+Aldric re-posed as our own drawing: `concept/hero-new-aldric-pose-<1|2>.js` (tags `aldric_pose<n>`; overlap with the reference 0.72 / 0.68).
+For wren | osric | hale | ysolde, one fresh Opus artist a file: `concept/hero-new-<hero>-down.js` (`CLIPS.walk`, toward us; tag `<hero>_down`),
+`-side.js` (facing RIGHT only, `stand` + `walk`; tag `<hero>_side`), `-back.js` (`stand` + `walk` away; tag `<hero>_bk`); walks are 8 frames,
+800 ms. Step B, attacks: `concept/hero-new-<hero>-attack.js` (`CLIPS.attack`, tag `<hero>_atk`), each by its side-view artist resumed.
+`scripts/hero-style-render.mjs` and `hero-ref-compare.py` no longer need `CLIPS.idle` (some files still set `CLIPS.idle = CLIPS.walk`: ignore it).
+Page: `python3 scripts/hero-style-page22.py` (edit its output folder; every loop PLAYS on a canvas from its frame strip, game size underneath,
+attacks added when their strips exist). Private Artifact "Crownguard Hero Style Concepts, Round 22: Directions and Walks" (slug
+f1e57fab-3937-409c-92c2-cfdbdf0dc230). Weak spots labelled on the page, not sent to Fable first. Open questions put to the owner: Aldric pose 1
+or 2; Osric's mace carried or resting; left-facing sides mirrored or drawn. Aldric's views and attack wait for his pose pick.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
