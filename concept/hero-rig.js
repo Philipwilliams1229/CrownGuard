@@ -171,7 +171,7 @@ export const viewPose = (F, B, s, o = {}) => {
     const hw = hwOf(near), fw = o.footW ?? hw, lift = f[1], fx = sx * 0.5 + side * fw, fy = -B.ankle - lift + s * f[0] * FWD;
     const hip = [sx * 0.5 + side * hw, hipY];
     // the knee: half way, pushed out a touch; a lifted leg's knee comes up and (front) toward us
-    const knee = [(hip[0] + fx) / 2 + side * 0.6, (hip[1] + fy) / 2 + (s > 0 ? Math.min(1.2, lift * 0.4) : -Math.min(1, lift * 0.3))];
+    const knee = [(hip[0] + fx) / 2 + side * (o.kneeOut ?? 0) /* knees straight between hip and foot: 0.6 out read as bow legs (owner) */, (hip[1] + fy) / 2 + (s > 0 ? Math.min(1.2, lift * 0.4) : -Math.min(1, lift * 0.3))];
     return { side, near, hip, knee, foot: [fx, fy], lift, fwd: s * f[0] };
   };
   const arm = (a, side, near) => {
