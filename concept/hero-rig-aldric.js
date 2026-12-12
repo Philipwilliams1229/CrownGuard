@@ -42,15 +42,15 @@ const HEAD = [
 // the helm from behind (drawn): no visor, the brow band all the way round, the back of the bevor and a nape plate
 const HEAD_BK = [
   "...aaaaaa...",
-  "..addmmlla..",
-  ".addmmmllma.",
-  ".adddmmmlma.",
-  "addddmmmlmda",
-  "adddmmmmmmda",
+  "..admdlmla..",
+  ".addmmdllma.",
+  ".adddmdmlma.",
+  "addddmdmlmda",
+  "adddmmdmmmda",
   "agGGGGGGGGga",
-  "adddmmmmmdda",
-  "adddmmmmmdda",
-  "aaddddmmddaa",
+  "adddmmdmmdda",
+  "adddmmdmmdda",
+  "aaddddddddaa",
   ".aaaaaaaaaa.",
   "..adddddda..",
   ".addmmmmdda.",
@@ -273,7 +273,9 @@ const drawView = (sh, F, s) => {
   if (!front) for (const [x0, x1] of [[-3, -3.5 + t2 * 0.6], [2.5, 3 + t2 * 0.7], [-6, -6.5 + t2 * 0.9], [5.6, 6 + t2 * 0.9]]) sh.line([sx + x0, chY + 3], [sx + x1, hemY + 0.5], "r", Z.cape + 0.05);
   const r0 = [N[0], N[1] - 13.5], ply = 0.7 * Math.sin(ph * TAU * 2 - 2.6);
   if (front) sh.tube([r0, [r0[0] - 2.2 - pl * 0.3, r0[1] - 3], [r0[0] - 5.4 - pl * 0.8, r0[1] - 2.4 + ply * 0.5], [r0[0] - 6.8 - pl, r0[1] + 1 + ply]], [1.4, 2, 1.8, 1.1], RED, Z.plume, { body: "plume", weld: true, lit: (u) => u < 0.5 });
-  else sh.tube([[r0[0] + 0.5, r0[1]], [r0[0] + 0.5 + pl * 0.2, r0[1] + 3.6], [r0[0] + 0.5 + pl * 0.5, r0[1] + 7.6], [r0[0] + 0.5 + pl * 1.1, r0[1] + 11.4 + ply]], [1.5, 2, 1.9, 1.2], RED, Z.plume, { body: "plume", weld: true, lit: (u) => u < 0.3 });
+  // from behind: a tuft rising over the crown and falling to one side, trailing with the walk; it never runs down
+  // the helm across the gold band (lead: that read as a cross)
+  else sh.tube([[r0[0], r0[1] + 0.5], [r0[0] + 1 + pl * 0.2, r0[1] - 2.6], [r0[0] + 4 + pl * 0.7, r0[1] - 1.8 + ply * 0.4], [r0[0] + 5.6 + pl, r0[1] + 1.8 + ply]], [1.4, 2, 1.8, 1.1], RED, Z.plume, { body: "plume", weld: true, lit: (u) => u < 0.5 });
   return V;
 };
 
@@ -294,7 +296,7 @@ const ATTACK_KEYS = [
 ];
 const SIDE = {
   // the game's walk, verbatim, its stride scaled to this build
-  walk: { ...GAME.walk, pose: (ph) => { const w = R.walkPose(ph, { stride: 6 * K, lift: 2.8 * K, swing: 0.4, bob: 1.2 * K }), a = Math.cos(ph * Math.PI * 2); return spreadW({ ...w, aN: [1.1 + 0.05 * a, 0.9, 0], wrist: 0.3 + 0.05 * a, aF: [0.5 + 0.18 * a, 0.72, 0], shield: 0.06 + 0.05 * a }); } },
+  walk: { ...GAME.walk, pose: (ph) => { const w = R.walkPose(ph, { stride: 6 * K, lift: 2.8 * K, swing: 0.4, bob: 1.2 * K }), a = Math.cos(ph * Math.PI * 2); return spreadW({ ...w, aN: [1.1 + 0.05 * a, 0.97, 0], wrist: 0.3 + 0.05 * a, aF: [0.5 + 0.18 * a, 0.72, 0], shield: 0.06 + 0.05 * a }); } },
   // the APPROVED cut: the game's nine keys (ATTACK_KEYS above), its 12 frames and 760 ms
   attack: { ...GAME.attack, pose: (ph) => spread(R.sampleKeys(ATTACK_KEYS, ph)) },
 };
