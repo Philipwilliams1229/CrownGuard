@@ -15,7 +15,11 @@ import { CLIPS as GAME, BONES as GAME_BONES, staffAngle as gameStaff } from "../
 
 export const NAME = "Ysolde on the game's skeleton";
 // Y: the spell light's white-hot core (only while she casts)
-export const LEGEND = { ...L0, Y: "#eaf8ff" };
+// Y the crystal's white-hot core. THE STAFF'S LIGHT ON HER (third pass): lit robe u, lit mantle v, lit hair e, lit
+// skin f, the storm-blue rim c on the outline that faces the crystal. Free-flying fx (never part of the body): j the
+// crystal's glow, y sparks, x / z the thrust's streak.
+export const LEGEND = { ...L0, Y: "#eaf8ff", u: "#8f9ee8", v: "#9db8e4", e: "#e6f3ff", f: "#efd6da", j: "#8fd0ff", y: "#e8f8ff", x: "#a6dcff", z: "#62a6dc" };
+export const FX = "jyxz";
 const F0 = IDLE.idle.frames[0], B0 = BK.stand.frames[0];
 const cut = (rows, ranges) => { const x0 = Math.min(...Object.values(ranges).map((r) => r[0])), x1 = Math.max(...Object.values(ranges).map((r) => r[1])); const ys = Object.keys(ranges).map(Number); const out = []; for (let y = Math.min(...ys); y <= Math.max(...ys); y++) { const r = ranges[y]; out.push([...Array(x1 - x0 + 1)].map((_, i) => (r && x0 + i >= r[0] && x0 + i <= r[1] ? rows[y][x0 + i] : ".")).join("")); } return out; };
 const span = (y0, y1, x0, x1) => Object.fromEntries([...Array(y1 - y0 + 1)].map((_, i) => [y0 + i, [x0, x1]]));
@@ -72,7 +76,8 @@ const BMANTLE = [
 ];                                                                                            // centre col 8, C on row 2
 const BHAIR_TOP = cut(B0, span(16, 26, 16, 22));                                              // x0 16, y0 16: the tie and the hair over the mantle
 const BHAIR = cut(B0, { 27: [17, 22], 28: [17, 22], 29: [17, 22], 30: [17, 22], 31: [17, 22], 32: [17, 22], 33: [17, 22], 34: [17, 21], 35: [18, 20], 36: [18, 20] });   // x0 17, y0 27
-const ROBE = { d: "q", b: "Q", l: "V" }, WOODM = { d: "n", b: "N", l: "O" }, MANT = { d: "s", b: "S", l: "T" }, HAIR = { d: "h", b: "H", l: "I" };
+// the hair as the idle paints it: pale I for its body, H only on its lower-right edge and in a few strands
+const ROBE = { d: "q", b: "Q", l: "V" }, WOODM = { d: "n", b: "N", l: "O" }, MANT = { d: "s", b: "S", l: "T" }, HAIR = { d: "H", b: "I", l: "I" };
 // ONE GARMENT, NO LINE: the robe (bodice, skirt, both sleeves) is one body, the mantle another
 const RB = { body: "robe" }, MB = { body: "mantle", fill: "sST" };
 
@@ -131,7 +136,8 @@ const drawStaff = (sh, hd, a, z, glow = 0, crackle = 0, seed = 0, slide = 0) => 
   sh.poly(q(-STAFF_DN - 0.3, -STAFF_DN + 3, 2.05), SILVER, z + 0.01);   // the iron foot
   // the idle's cup: a silver bowl widening from the shaft, two prongs standing up from its rim round the crystal
   sh.poly(q(U - 0.5, U + 4.5, 2.3, 4.2), SILVER, z + 0.02);
-  for (const sd of [-1, 1]) sh.rod(at(U + 4, sd * 3.1), at(U + 7.6, sd * 3.1), sd < 0 ? "m" : "d", z + 0.03);
+  // the claw's two prongs as the idle draws them: a silver pixel inside, the navy line outside (no 3-px rods: they left a notch)
+  for (const sd of [-1, 1]) { sh.line(at(U + 4, sd * 3.2), at(U + 7.4, sd * 3.2), "a", z + 0.03); sh.line(at(U + 4, sd * 2.3), at(U + 6.6, sd * 2.3), sd < 0 ? "m" : "d", z + 0.031); }
   sh.dot(...at(U + 2.6, -1.6), "w", z + 0.035);
   const c = at(U + 8.6);
   // the crystal: the picked stamp while near upright; tilting, it eases through a short wide kite (one frame) to the long
@@ -148,12 +154,44 @@ const drawStaff = (sh, hd, a, z, glow = 0, crackle = 0, seed = 0, slide = 0) => 
   // the spell light: a few lit pixels about the crystal, never more than a ring of sparks
   if (crackle > 0.3) for (let i = 0; i < 5; i++) {
     const an = (seed * 1.7 + i * 1.256) % (Math.PI * 2), r = 4.4 + (i % 2) * 1.4 * crackle;
-    sh.dot(c[0] + 0.5 + Math.cos(an) * r, c[1] - 0.5 + Math.sin(an) * r, i % 2 ? "X" : "Y", z + 0.05);
+    sh.dot(c[0] + 0.5 + Math.cos(an) * r, c[1] - 0.5 + Math.sin(an) * r, i % 2 ? "x" : "y", z + 0.05);
   }
   return c;
 };
 
 const W = 72, H = 62, OX = 22;
+// ---- THE STAFF'S LIGHT ON HER: a pass over the finished frame. The game's figure lights her with
+// { r: (16 + 26 g) * 1.22, k: clamp(0.5 g, 0, 0.7) } at the crystal (fig-storm.js draw's `lights`); the same curve here,
+// with a faint floor at rest. Every body pixel within r whose step toward the crystal leaves the figure (or meets the
+// outline) is the edge that faces the light: it takes its lit letter, two deep where the light is strong; the outline
+// itself turns storm blue there; a dithered glow rings the crystal when it is charged.
+const LIT = { q: "u", Q: "u", V: "u", s: "v", S: "v", T: "v", h: "e", H: "e", I: "e", k: "f", K: "f", L: "f" };
+const litBy = (sh, c, g, crackle, ph) => {
+  const rows0 = sh.rows.bind(sh);
+  sh.rows = () => {
+    const G = rows0().map((r) => [...r]), W = sh.w, Hh = sh.h, cx = sh.gx(c[0]) + 0.5, cy = sh.gy(c[1]);
+    const k = Math.max(0.15, R.clamp(0.5 * g, 0, 0.7)) * (1 + 0.12 * crackle * Math.sin(ph * 40)), r = (16 + 26 * g) * 1.22;
+    const at = (i, j) => (i < 0 || j < 0 || i >= W || j >= Hh ? "." : G[j][i]);
+    const out = G.map((row) => row.slice());
+    for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) {
+      const ch = G[j][i]; if (ch === ".") continue;
+      const dx = cx - i, dy = cy - j, d = Math.hypot(dx, dy); if (d > r || d < 0.5) continue;
+      const I = (k / 0.7) * (1 - d / r), sx = Math.sign(dx), sy = Math.sign(dy);
+      const nb = []; if (Math.abs(dx) >= Math.abs(dy) * 0.4) nb.push([i + sx, j]); if (Math.abs(dy) >= Math.abs(dx) * 0.4) nb.push([i, j + sy]);
+      const open = (q) => at(...q) === "." || at(...q) === "a";
+      if (ch === "a") { if (I > 0.45 && nb.some((q) => at(...q) === ".") && nb.some(([a, b]) => LIT[at(i - (a - i), j - (b - j))])) out[j][i] = "c"; continue; }
+      if (!LIT[ch]) continue;
+      if (I > 0.06 && nb.some(open)) out[j][i] = LIT[ch];
+      else if (I > 0.4 && nb.some(([a, b]) => open([a + (a - i), b + (b - j)]))) out[j][i] = LIT[ch];
+    }
+    if (g > 0.6) for (let j = Math.floor(cy - 5); j <= cy + 5; j++) for (let i = Math.floor(cx - 5); i <= cx + 5; i++) {
+      const d = Math.hypot(i - cx, j - cy); if (d < 3.2 || d > 3.2 + 1.4 * Math.min(g, 1.5) || (i + j) % 2) continue;
+      if (i >= 0 && j >= 0 && i < W && j < Hh && at(i, j) === ".") out[j][i] = "j";
+    }
+    return out.map((row) => row.join(""));
+  };
+};
+
 // where the crystal sits for a skeleton (for the thrust's streak)
 const tipOf = (sk) => { const a = staffAngle(sk), sl = R.clamp((a - 0.3) * 40, 0, 12); return [sk.hdN[0] + Math.sin(a) * (STAFF_UP + 8.6 + sl), sk.hdN[1] - Math.cos(a) * (STAFF_UP + 8.6 + sl)]; };
 const drawSide = (sh, F, o = {}) => {
@@ -165,9 +203,8 @@ const drawSide = (sh, F, o = {}) => {
   const tailO = chain(clip, "tail", (q) => q.C[0], 2, 300, 8, 3)(F.ph);
   // the hair down her back: a chain from the back of the head, each link a beat behind the last, the tip overshooting
   const hx = N[0], hy = N[1], [h0, h1, h2, h3] = hairO;
-  sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10 + h0 * 0.5, hy], [hx - 12 + h0, hy + 3], [hx - 13 + h1, hy + 8], [hx - 13 + h2, hy + 13.5], [hx - 12.5 + h3, hy + 18.5], [hx - 9.5 + h3, hy + 18.5], [hx - 7.5 + h2, hy + 12], [hx - 7 + h1 * 0.5, hy + 5], [hx - 6, hy - 3]], HAIR, 1, { body: "hair" });
-  sh.line([hx - 9.5 + h0 * 0.6, hy + 2], [hx - 10.5 + h2, hy + 14], "h", 1.1);
-  sh.line([hx - 11.5 + h1, hy + 6], [hx - 11.5 + h3, hy + 16], "I", 1.1);
+  sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10 + h0 * 0.5, hy], [hx - 12 + h0, hy + 3], [hx - 13 + h1, hy + 8], [hx - 13 + h2, hy + 13.5], [hx - 12.5 + h3 * 0.8, hy + 18], [hx - 11 + h3 * 0.8, hy + 19.5], [hx - 9 + h3 * 0.8, hy + 18.5], [hx - 7.5 + h2, hy + 12], [hx - 7 + h1 * 0.5, hy + 5], [hx - 6, hy - 3]], HAIR, 1, { body: "hair" });
+  sh.line([hx - 9.5 + h0 * 0.6, hy + 2], [hx - 10.5 + h2, hy + 14], "H", 1.1);
   // the mantle's tail behind her shoulders, trailing
   sh.poly([[C[0] - 7.5, C[1] - 1.5], [C[0] - 3, C[1] + 1], [C[0] - 4 + tailO[1] * 0.6, C[1] + 7], [C[0] - 7.5 + tailO[1], C[1] + 8.5], [C[0] - 9.5 + tailO[0], C[1] + 3]], MANT, 1.5, MB);
   // the legs walk under the robe (tapered: thigh > knee > shin); only the boots (and a lifted shin) show below the hem
@@ -199,9 +236,19 @@ const drawSide = (sh, F, o = {}) => {
   sh.line([C[0] - 1.5, C[1] + 3], [P[0] - 1.5, P[1] - 3.5], "V", 4.05);
   sh.stamp(BELT, P[0], P[1], 4.5, { ax: 2, ay: 4 });
   // the free arm's wide sleeve (over the mantle when raised to gesture, still under her head), its hand out of the mouth
-  const fz = p.aF[0] > 1.45 ? 6.2 : 5;
-  sleeve(sh, sF, eF, hdF, fz, -tailO[0] * 0.4);
-  sh.stamp(HAND, hdF[0], hdF[1] + 0.5, fz + 0.1, { ax: 2, ay: 0 });
+  // At the cast's thrust the free hand reaches out ABOVE the staff, as the game's does: that arm's shoulder is on her back
+  // (screen left) here, so as the arm rises past 1.2 rad its shoulder is carried round to the chest's front edge (k), the
+  // same arm angle and reach solved again by the game's own ik (elbow folding down), and the check reads the arm drawn.
+  const ka = R.clamp((p.aF[0] - 1.2) / 0.35, 0, 1);
+  let sF2 = sF, eF2 = eF, hdF2 = hdF;
+  if (ka > 0) {
+    sF2 = [sF[0] + (C[0] + 3.5 - sF[0]) * ka, sF[1] + 0.5 * ka];
+    const L = (BONES.upper + BONES.fore) * p.aF[1], r = R.ik(sF2[0], sF2[1], sF2[0] + Math.sin(p.aF[0]) * L, sF2[1] + Math.cos(p.aF[0]) * L, BONES.upper, BONES.fore, 1);
+    eF2 = r.mid; hdF2 = r.end;
+  }
+  const fz = ka > 0.5 ? 6.2 : 5;
+  sleeve(sh, sF2, eF2, hdF2, fz, -tailO[0] * 0.4);
+  sh.stamp(HAND, hdF2[0], hdF2[1] + 0.5, fz + 0.1, { ax: 2, ay: 0 });
   // the staff arm's sleeve (under the mantle's edge, under the head)
   sleeve(sh, sN, eN, hdN, 5.2, -tailO[0] * 0.4);
   sh.stamp(MANTLE, C[0], C[1], 6, { ax: 9, ay: 2, ...MB });
@@ -214,11 +261,12 @@ const drawSide = (sh, F, o = {}) => {
   // the thrust's streak: a trail of spell light from where the crystal was a beat ago
   if (o.name === "attack" && a > 0.3) {
     const t0 = tipOf(F.lag1), t1 = tipOf(sk), d = Math.hypot(t1[0] - t0[0], t1[1] - t0[1]);
-    if (d > 6) for (let i = 1; i < 5; i++) { const u = i / 6; sh.dot(t0[0] + (t1[0] - t0[0]) * u, t0[1] + (t1[1] - t0[1]) * u, i > 2 ? "X" : "C", 6.55); sh.dot(t0[0] + (t1[0] - t0[0]) * u + 0.5, t0[1] + (t1[1] - t0[1]) * u + 1, "C", 6.55); }
+    if (d > 6) for (let i = 1; i < 5; i++) { const u = i / 6; sh.dot(t0[0] + (t1[0] - t0[0]) * u, t0[1] + (t1[1] - t0[1]) * u, i > 2 ? "x" : "z", 6.55); sh.dot(t0[0] + (t1[0] - t0[0]) * u + 0.5, t0[1] + (t1[1] - t0[1]) * u + 1, "z", 6.55); }
   }
-  drawStaff(sh, hdN, a, 6.6, p.glow || 0, p.crackle || 0, Math.round(F.ph * 40), slide);
+  const cpos = drawStaff(sh, hdN, a, 6.6, p.glow || 0, p.crackle || 0, Math.round(F.ph * 40), slide);
+  litBy(sh, cpos, p.glow || 0, p.crackle || 0, F.ph);
   sh.stamp(FIST, rnd(sh.gx(hdN[0])) - sh.ox, hdN[1], 7.5, { ax: 2, ay: 2 });
-  return sk;
+  return ka > 0 ? { ...sk, sF: sF2, eF: eF2, hdF: hdF2 } : sk;
 };
 
 // ---- toward us (s +1) and away (s -1): the side walk's skeleton, the body redrawn as the game's views do ----
@@ -233,7 +281,8 @@ const drawView = (sh, F, s) => {
   const zz = (front, back) => (s > 0 ? front : back);
   // the staff carried upright at her side, the fist at the hip's height
   const fist = [sx + staffSide * 11, C[1] + 9 + by];
-  drawStaff(sh, fist, staffSide * 0.03, zz(6.6, 1), p.glow || 0, 0, 0);
+  const cpos = drawStaff(sh, fist, staffSide * 0.03, zz(6.6, 1), p.glow || 0, 0, 0);
+  litBy(sh, cpos, p.glow || 0, 0, ph);
   sh.stamp(FIST, Math.round(sh.gx(fist[0])) - sh.ox, fist[1], zz(7.5, 5.4), { ax: 2, ay: 2 });
   // legs and boots, the forward one nearer
   for (const l of [...V.legs].sort((a, b) => a.fwd - b.fwd)) {
@@ -268,7 +317,7 @@ const drawView = (sh, F, s) => {
     // toward us: the hair down her back shows past her near shoulder, swaying a beat behind
     const hx = V.N[0], hy = V.N[1] + by, [f0, f1, f2, f3] = chain(SIDE.walk, "hairF", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph);
     sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10, hy], [hx - 12 + f0, hy + 3], [hx - 13 + f1, hy + 8], [hx - 13 + f2, hy + 15], [hx - 12 + f3, hy + 18.5], [hx - 9 + f3, hy + 18], [hx - 7.5 + f2, hy + 11], [hx - 7, hy + 4], [hx - 6, hy - 3]], { d: "h", b: "H", l: "I" }, 1);
-    sh.line([hx - 9.5, hy + 2], [hx - 10.5 + f2, hy + 15], "h", 1.1);
+    sh.line([hx - 9.5, hy + 2], [hx - 10.5 + f2, hy + 15], "H", 1.1);
     sh.stamp(MANTLE, cx, C[1] + by, 6, { ax: 9, ay: 2, ...MB });
     sh.stamp(HEAD, V.N[0], V.N[1] + by, 7, { ax: 7, ay: 12 });
   } else {
@@ -278,7 +327,7 @@ const drawView = (sh, F, s) => {
     // the hair below the tie: a chain swinging side to side a beat behind the sway, the tip overshooting
     const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph), nx = V.N[0];
     sh.poly([[nx - 2.5, C[1] + by + 3], [nx + 3.5, C[1] + by + 3], [nx + 3.5 + g0, C[1] + 8], [nx + 3 + g1, C[1] + 12], [nx + 2 + g2, C[1] + 15.5], [nx + 0.5 + g3, C[1] + 18], [nx - 1.5 + g2, C[1] + 15.5], [nx - 2.5 + g1, C[1] + 11], [nx - 3 + g0, C[1] + 7]], HAIR, 6.9, { body: "hair" });
-    sh.line([nx + 0.5, C[1] + 4], [nx + 0.5 + g2, C[1] + 15], "h", 6.95);
+    sh.line([nx + 0.5, C[1] + 4], [nx + 0.5 + g2, C[1] + 15], "H", 6.95);
     sh.stamp(BHEAD, V.N[0], V.N[1] + by, 8, { ax: 7, ay: 12 });
   }
   return V;
@@ -303,7 +352,7 @@ for (const [name, s] of [["front", 1], ["back", -1]]) {
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {
-  const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: checkSide, draw: (sh, F) => drawSide(sh, F, { name, clip }) });
+  const b = bake({ w: W, h: H + 8, ox: OX, clip, bones: BONES, name, check: checkSide, draw: (sh, F) => drawSide(sh, F, { name, clip }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = { walk: out.walk, front: out.front, back: out.back, attack: out.attack };

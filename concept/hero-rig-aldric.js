@@ -37,6 +37,7 @@ const HEAD = [
   "aaaadmllamma",
   "...admmlamda",
   "...admmmamda",
+  "...aaaaaaaa.",
 ];
 // the helm from behind (drawn): no visor, the brow band all the way round, the back of the bevor and a nape plate
 const HEAD_BK = [
@@ -50,15 +51,15 @@ const HEAD_BK = [
   "adddmmmmmdda",
   "adddmmmmmdda",
   "aaddddmmddaa",
-  ".adddddddda.",
-  ".aaddmmddaa.",
+  ".aaaaaaaaaa.",
   "..adddddda..",
-  "..aaaaaaaa..",
+  ".addmmmmdda.",
+  "aaaaaaaaaaaa",
 ];
 // the breastplate with NO arms on it (drawn in the idle's letters): col 0 = idle x 11, row 0 = idle row 18; C = idle (16, 22)
 const CHEST = [
-  "..aaddmmlaa..",
-  ".addmmllwmda.",
+  "...aaaaaaa...",
+  "..addddddda..",
   "admmlwmmmlmda",
   "admlwmmmlmmda",
   "addmmmmlmmmda",
@@ -108,9 +109,12 @@ const swordAngle = (sk) => forearm(sk) + GRIP + cl(sk.p.wrist || 0, -WRIST, WRIS
 
 // the sword from a fist `hd` at angle `a` (from upright, + forward): blade, tip, crossguard, grip, pommel
 const sword = (sh, hd, a, z, o = {}) => {
+  // the fist's cell (whole pixels, so the blade never shimmers), then everything placed from it along the blade
+  hd = [Math.round(sh.gx(hd[0])) - sh.ox, Math.round(sh.gy(hd[1]) - 0.0001) - sh.gy(0)];
   const d = [Math.sin(a), -Math.cos(a)], n = [-d[1], d[0]], len = o.len ?? 20;
-  const B = (t, s = 0) => [hd[0] + d[0] * t + n[0] * s, hd[1] + d[1] * t + n[1] * s];
-  sh.tube([B(3.6), B(len), B(len + 3.2)], [1.9, 1.8, 0.6], { d: "m", b: "l", l: "w" }, z, { lit: (u) => u < 0.8 });
+  const B = (t, q = 0) => [hd[0] + d[0] * t + n[0] * q, hd[1] + d[1] * t + n[1] * q];
+  // the blade: 4 px across like the idle's ("awma"), a point at the tip
+  sh.poly([B(3.2, -1.55), B(len, -1.55), B(len + 3.4, 0.25), B(len, 2.05), B(3.2, 2.05)], { d: "m", b: "m", l: "w" }, z, { lit: () => true });
   sh.tube([B(-2.6), B(1.4)], 1.1, "nnN", z + 0.02);
   sh.tube([B(2.6, -3.2), B(2.6, 3.2)], 1.15, "gGG", z + 0.25, { lit: () => true });
   sh.tube([B(-3.9), B(-3.89)], 1.35, "gGG", z + 0.05);
@@ -126,10 +130,26 @@ const FOOT_TOE = ["anNa....", ".anNNa..", "..anNNNa", "...aaaaa"];   // heel up,
 const leg = (sh, h, k, an, z, foot) => {
   // ONE plated leg (cuisse, knee, greave): thigh wide, the knee narrower, the greave flaring a little to the ankle
   const mid = [k[0] * 0.45 + an[0] * 0.55, k[1] * 0.45 + an[1] * 0.55];
-  sh.tube([h, k, mid, an], [3.2, 2.6, 2.3, 2.6], STEEL, z, { body: "harness", weld: 4, lit: (u) => u < 0.28 || (u > 0.4 && u < 0.62) });
+  legPoly(sh, [h, k, mid, an], [3.5, 3, 3, 3.5], z, { body: "harness", weld: 4, lit: () => true });
   sh.tube([[k[0] + 0.9, k[1] - 0.2], [k[0] + 0.91, k[1] - 0.2]], 1.8, STEEL, z + 0.05, { body: "harness", weld: 2.5, lit: () => true });
   if (foot === "toe") sh.stamp(FOOT_TOE, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 3 });
   else sh.stamp(FOOT, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 2 });
+};
+// the pauldron: a plated cap welded to its own arm (no line into the upper arm), its gold rim drawn from the same
+// grid cell, so the stripe moves with the cap pixel for pixel
+const pauldron = (sh, c, z, body) => {
+  const gx = Math.round(sh.gx(c[0])), gy = Math.round(sh.gy(c[1]) - 0.0001), x = gx - sh.ox, y = gy - sh.gy(0);
+  sh.tube([[x, y], [x + 0.01, y]], 3.5, STEEL, z, { body, weld: true, lit: () => true });
+  for (let i = -2; i <= 2; i++) sh.dot(x + i, y + 2, i === 2 ? "g" : "G", z + 0.05);
+};
+// the helm sits ON the gorget: its bottom line 3-4 rows above the breastplate's anchor, never sunk into the chest
+// (owner: the chest plate "blends into the helm when moving") and never lifted off it (no floating head)
+const seat = (sh, chY, hdY) => { const c = Math.round(sh.gy(chY) - 0.0001), h = Math.round(sh.gy(hdY) - 0.0001); return cl(h, c - 4, c - 3) - sh.gy(0); };
+const legPoly = (sh, pts, half, z, o) => {
+  const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [-dy / L, dx / L]; };
+  const ns = pts.map((pt, i) => { const a = nrm(pts[Math.max(0, i - 1)], pts[Math.min(pts.length - 1, Math.max(1, i))]), b = nrm(pts[Math.min(i, pts.length - 2)], pts[Math.min(pts.length - 1, i + 1)]); const m = [a[0] + b[0], a[1] + b[1]], L = Math.hypot(...m) || 1; return [m[0] / L, m[1] / L]; });
+  const L = pts.map((pt, i) => [pt[0] + ns[i][0] * half[i], pt[1] + ns[i][1] * half[i]]), Rr = pts.map((pt, i) => [pt[0] - ns[i][0] * half[i], pt[1] - ns[i][1] * half[i]]);
+  return sh.poly([[pts[0][0] - half[0], pts[0][1] - 1.5], ...L.slice(1), ...Rr.slice(1).reverse(), [pts[0][0] + half[0], pts[0][1] - 1.5]], STEEL, z, o);
 };
 const kneeOut = (s) => Math.max(s.kN[0] - s.hN[0], s.kF[0] - s.hF[0]), kneeIn = (s) => Math.min(s.kN[0] - s.hN[0], s.kF[0] - s.hF[0]);
 
@@ -150,9 +170,10 @@ const drawSide = (sh, F, o = {}) => {
   sh.line([ch[0] - 5.5, ch[1] + 2], [P[0] - 7.5 + t2 * 0.8, P[1] + 7.5], "r", 0.55);
   // the far arm under it all, its pauldron one plate with it; the shield on its forearm, kept clear of the chest
   sh.tube([sF, eF, hdF], [2.7, 2.3, 2.1], STEEL, 1.5, { body: "armF", weld: true });
-  sh.tube([[sF[0] + 0.3, sF[1] - 0.8], [sF[0] + 0.31, sF[1] - 0.8]], 3.2, STEEL, 1.6, { body: "armF", weld: true, lit: () => true });
+
   const sx = Math.max(C[0] + 9.5, hdF[0] * 0.7 + eF[0] * 0.3 + 1.8), sy = hdF[1] * 0.7 + eF[1] * 0.3 + 2.5;
-  sh.stamp(SHIELD, sx, sy, 3.5, { ax: 5, ay: 8 });
+  sh.stamp(SHIELD, sx, Math.max(sy, sF[1] + 9), 3.5, { ax: 5, ay: 8 });
+  pauldron(sh, [sF[0] + 0.3, sF[1] - 0.8], 3.6, "armF");   // the far pad hangs OVER the shield's top edge (owner)
   // legs: the far one, then the near one; the back foot digs its toe in on a lunge or a push-off
   const lunge = p.fF[0] - p.fN[0] > 7;
   const toe = (an, h, lift) => (lift > 0.7 && an[0] < h[0] - 1.5) ? "toe" : "flat";
@@ -178,6 +199,7 @@ const drawSide = (sh, F, o = {}) => {
       arc(0, 11, "lll", 4.8); arc(0.45, 16, "www", 4.85);
     }
   }
+  hd[1] = seat(sh, ch[1], hd[1]);
   sh.stamp(HEAD, hd[0], hd[1], 5, { ax: 5, ay: 13 });
   // the plume: rooted on the crown, arching back; its tip lags the helm by two beats and overshoots (2-4 px)
   const nvx = N[0] - lag1.N[0], nvx2 = lag1.N[0] - lag2.N[0], nvy = N[1] - lag2.N[1];
@@ -192,15 +214,18 @@ const drawSide = (sh, F, o = {}) => {
   sh.tube([sN, eN, hdN], [2.9, 2.4, 2.2], STEEL, 5.9, { body: "armN", weld: true });
   sh.tube([[eN[0] - 0.3, eN[1] + 0.3], [eN[0] - 0.29, eN[1] + 0.3]], 1.7, STEEL, 5.95, { body: "armN", weld: true });
   sh.tube([hdN, [hdN[0] + 0.01, hdN[1]]], 2.3, STEEL, 6.1, { lit: () => true });
-  sh.tube([[sN[0] - 0.4, sN[1] - 0.9], [sN[0] - 0.39, sN[1] - 0.9]], 3.5, STEEL, 6.2, { body: "armN", weld: true, lit: () => true });
-  sh.line([sN[0] - 3, sN[1] + 1.8], [sN[0] + 2.2, sN[1] + 1.8], "G", 6.25);
+  pauldron(sh, [sN[0] - 0.4, sN[1] - 0.9], 6.2, "armN");
   return sk;
 };
 
 // ---- the views (fig-knight-views.js): s = +1 toward us, -1 away. His right (the sword) is screen-left toward us ----
-const FOOT_F2 = ["aanNNaa", "anNNNNa", "aaaaaaa"];
+const FOOT_F2 = [".aNNNa.", "anNNNna", "annnnna", "aaaaaaa"];   // toward us: the rounded toe cap, wider than the greave
+const FOOT_F2U = [".aNNa.", "anNNna", ".aaaa."];                    // a lifted foot: higher, a touch smaller
+const HEEL = [".anna.", "annnnna", "annnnna", "aaaaaaa"].map((r) => r.padEnd(7, ".").slice(0, 7));   // from behind: the heel
+const HEEL_U = [".ana..", "annna.", ".aaaa."].map((r) => r.padEnd(6, "."));
 const drawView = (sh, F, s) => {
-  const V = viewPose(F, BONES, s, { sway: 0.5, hipW: 3.4, shW: 7 }), { sk, ph } = F, { p, P, C } = sk;
+  sh.gy = (y) => sh.h - 3.5 + y;
+  const V = viewPose(F, BONES, s, { sway: 0.5, hipW: 3.7, shW: 7 }), { sk, ph } = F, { p, P, C } = sk;
   const by = Math.round(P[1]) - P[1], sx = V.sx, rs = -s, ls = s, hipY = P[1], chY = C[1] + by;
   const sw = (q) => rs * 0.5 * Math.sin(q * TAU), vx = cl((sw(ph) - sw(ph - 0.08)) * 2, -2.5, 2.5), vx2 = cl((sw(ph - 0.08) - sw(ph - 0.16)) * 2, -2.5, 2.5);
   const wk = Math.sin(ph * TAU * 2 - 0.9);
@@ -225,9 +250,10 @@ const drawView = (sh, F, s) => {
   // legs: forward is down the screen toward us, up it away; each one plated piece with its knee cop
   for (const l of [...V.legs].sort((a, b) => (front ? a.fwd - b.fwd : b.fwd - a.fwd))) {
     const z = Z.legs + (front ? (l.fwd > 0 ? 0.5 : 0) : (l.fwd > 0 ? 0 : 0.5)) - 1, mid = [l.knee[0] * 0.45 + l.foot[0] * 0.55, l.knee[1] * 0.45 + l.foot[1] * 0.55];
-    sh.tube([l.hip, l.knee, mid, l.foot], [3.1, 2.6, 2.3, 2.5], STEEL, z, { body: "harness", weld: 4 });
+    legPoly(sh, [l.hip, l.knee, mid, l.foot], [3.5, 3, 3, 3.5], z, { body: "harness", weld: 4, lit: () => true });
     sh.tube([[l.knee[0], l.knee[1] + (front ? 0.3 : -0.3)], [l.knee[0] + 0.01, l.knee[1]]], 1.8, STEEL, z + 0.05, { body: "harness", weld: 2.5, lit: () => true });
-    sh.stamp(FOOT_F2, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
+    const up = l.lift > 0.8;
+    sh.stamp(front ? (up ? FOOT_F2U : FOOT_F2) : (up ? HEEL_U : HEEL), l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: up ? 2 : 3, ay: up ? 2 : 3 });
   }
   // the trunk: waist, faulds on the hips, the breastplate on the chest
   sh.tube([[sx, hipY - 4], [sx, C[1] + 5]], 4.6, STEEL, Z.torso - 0.05, { body: "torso", weld: true });
@@ -238,10 +264,11 @@ const drawView = (sh, F, s) => {
   sh.tube([shd, el, hd], [2.9, 2.4, 2.2], STEEL, Z.arm, { body: "armN", weld: true });
   sh.tube([hd, [hd[0] + 0.01, hd[1]]], front ? 2.3 : 1.6, STEEL, Z.fist, { lit: () => front });
   if (!front) { sh.tube(aF, [2.7, 2.3, 2.1], STEEL, Z.shArm, { body: "armF", weld: true }); sh.tube([aF[2], [aF[2][0] + 0.01, aF[2][1]]], 1.6, STEEL, Z.fist); }
-  sh.tube([[shd[0], shd[1] - 0.9], [shd[0] + 0.01, shd[1] - 0.9]], 3.5, STEEL, Z.pauld, { body: "armN", weld: true, lit: () => true });
-  sh.tube([[aF[0][0], aF[0][1] - 0.9], [aF[0][0] + 0.01, aF[0][1] - 0.9]], 3.5, STEEL, Z.pauld, { body: "armF", weld: true, lit: () => true });
+  pauldron(sh, [shd[0], shd[1] - 0.9], Z.pauld, "armN");
+  pauldron(sh, [aF[0][0], aF[0][1] - 0.9], Z.pauld, "armF");
   // the head and the plume (toward us it arches up and back over the crown; from behind it runs down the helm's back)
   const pl = cl(vx * 2 + vx2 * 1.5 + 1.2 * Math.sin(ph * TAU * 2 - 2.2), -3.5, 3.5), N = [V.N[0], V.N[1] + by];
+  N[1] = seat(sh, chY, N[1]);
   sh.stamp(front ? HEAD : HEAD_BK, N[0], N[1], Z.head, { ax: 5, ay: 13 });
   if (!front) for (const [x0, x1] of [[-3, -3.5 + t2 * 0.6], [2.5, 3 + t2 * 0.7], [-6, -6.5 + t2 * 0.9], [5.6, 6 + t2 * 0.9]]) sh.line([sx + x0, chY + 3], [sx + x1, hemY + 0.5], "r", Z.cape + 0.05);
   const r0 = [N[0], N[1] - 13.5], ply = 0.7 * Math.sin(ph * TAU * 2 - 2.6);

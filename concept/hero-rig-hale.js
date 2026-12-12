@@ -9,7 +9,12 @@ import { CLIPS as BK } from "./hero-new-hale-back.js";
 import { CLIPS as GAME, haftAngle } from "../src/render/pix/fig-captain.js";
 
 export const NAME = "Captain Hale on the game's skeleton";
-export const LEGEND = { ...L0 };
+// x / y: the blade's smear only (free-flying light, exempt from the loose-part check through FX)
+export const LEGEND = { ...L0, x: "#f2f6fc", y: "#c8d2e4" };
+export const FX = "xy";
+// steel on a tube (legs, fists, halberd fittings): lit body, light patch, the dark tone only on the lower-right edge
+// (owner, third pass: "lighten up his armor again")
+const STEEL = { d: "d", b: "l", l: "w" }, STEEL_M = { d: "d", b: "m", l: "l" };
 const F0 = IDLE.idle.frames[0], B0 = BK.stand.frames[0];
 // cut(rows, { row: [x0, x1] }): the cells in those ranges, "." elsewhere; column 0 = the smallest x0
 const cut = (rows, ranges) => { const x0 = Math.min(...Object.values(ranges).map((r) => r[0])), x1 = Math.max(...Object.values(ranges).map((r) => r[1])); const ys = Object.keys(ranges).map(Number); const out = []; for (let y = Math.min(...ys); y <= Math.max(...ys); y++) { const r = ranges[y]; out.push([...Array(x1 - x0 + 1)].map((_, i) => (r && x0 + i >= r[0] && x0 + i <= r[1] ? rows[y][x0 + i] : ".")).join("")); } return out; };
@@ -59,24 +64,24 @@ const along = (hd, a, bs = 1) => { const d = [Math.sin(a), -Math.cos(a)], n = [-
 const halberd = (sh, hd, a, butt, z, o = {}) => {
   const len = o.len ?? LEN, B = along(hd, a, o.bs ?? 1), tipT = butt + len, H = (t, s = 0) => B(tipT - (31 - t) * HK, s * HK);
   sh.rod(B(butt), H(21), "Nn", z);
-  sh.tube([B(butt), B(butt + 1.2)], 1.5, "dmm", z + 0.01);
-  sh.tube([H(21), H(31)], [1.4, 0.4], "dml", z + 0.05);
-  sh.tube([H(18), H(21.4)], 1.6, "dmm", z + 0.06);
-  sh.poly([H(23.6, 0.8), H(25.4, 4), H(24.4, 7.6), H(20.8, 9), H(16.6, 7.4), H(18.8, 6), H(20.6, 5.2), H(20.6, 3.4), H(18.6, 1)], "dml", z + 0.07);
+  sh.tube([B(butt), B(butt + 1.2)], 1.5, STEEL_M, z + 0.01);
+  sh.tube([H(21), H(31)], [1.4, 0.4], STEEL, z + 0.05);
+  sh.tube([H(18), H(21.4)], 1.6, STEEL_M, z + 0.06);
+  sh.poly([H(23.6, 0.8), H(25.4, 4), H(24.4, 7.6), H(20.8, 9), H(16.6, 7.4), H(18.8, 6), H(20.6, 5.2), H(20.6, 3.4), H(18.6, 1)], STEEL, z + 0.07);
   const k = o.hook ?? 1;   // the back hook; seen from the front or behind it points at his head, so it is drawn shorter there
-  sh.poly([H(19.4, -0.8), H(21.8, -0.8), H(21.4, -0.8 - 3.8 * k), H(19.6, -0.8 - 5.2 * k), H(19.6, -0.8 - 2.4 * k)], "dml", z + 0.07);
+  sh.poly([H(19.4, -0.8), H(21.8, -0.8), H(21.4, -0.8 - 3.8 * k), H(19.6, -0.8 - 5.2 * k), H(19.6, -0.8 - 2.4 * k)], STEEL, z + 0.07);
   const w = R.clamp(o.tw ?? 0, -3, 3), t0 = H(15, 0.6), t1 = [t0[0] + w * 0.6 - 0.3, t0[1] + 3], t2 = [t0[0] + w * 1.1, t0[1] + 6];
   sh.tube([t0, t1, t2], [1, 1.3, 0.8], "rRP", z + 0.08);
 };
-const fist = (sh, hd, z) => sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2.2, "dml", z);
+const fist = (sh, hd, z) => sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2.2, STEEL, z);
 
 const W = 92, H = 80, OX = 36.5;
 // ---- shared pieces of the second pass ----
 // a leg: ONE steel tube that tapers (cuisse 3.3 > knee 3.0 > greave 2.6: 5-6 px of colour, the idle's width), the knee
 // cop a separate plate over it, the leather boot (toe-off on a lifted, trailing foot)
 const legSide = (sh, h, k, an, z, lift) => {
-  sh.tube([h, k, an], [3.3, 3.0, 2.6], "dml", z, { lit: (u) => u < 0.7 });
-  sh.tube([[k[0] + 0.5, k[1]], [k[0] + 0.51, k[1]]], 2.6, "dml", z + 0.05);
+  sh.tube([h, k, an], [3.3, 3.0, 2.6], STEEL, z, { lit: (u) => u < 0.45 });
+  sh.tube([[k[0] + 0.5, k[1]], [k[0] + 0.51, k[1]]], 2.6, STEEL, z + 0.05);
   const toe = lift > 0.8 && k[0] - an[0] > 2;
   sh.stamp(toe ? BOOT_TOE : BOOT, an[0], an[1] + BONES.ankle, z + 0.2, toe ? { ax: 3, ay: 3 } : { ax: 3, ay: 2 });
 };
@@ -106,7 +111,7 @@ const smear = (sh, F, a, len, z) => {
   const n = 8, at = (t, r) => { const q = a0 + (a - a0) * t; return [gx + (hx - gx) * t + Math.sin(q) * r, gy + (hy - gy) * t - Math.cos(q) * r]; };
   const out = [], inn = [];
   for (let i = 0; i <= n; i++) { const t = 0.3 + 0.7 * (i / n); out.push(at(t, len)); inn.unshift(at(t, len - len * 0.35 * ((i / n) ** 1.3) - 1)); }
-  sh.poly([...out, ...inn], { d: "l", b: "w", l: "w" }, z, { noLine: true });
+  sh.poly([...out, ...inn], { d: "y", b: "x", l: "x" }, z, { noLine: true });
 };
 
 const drawSide = (sh, F, o = {}) => {
@@ -114,15 +119,17 @@ const drawSide = (sh, F, o = {}) => {
   const by = Math.round(P[1]) - P[1];
   cloak(sh, F, 0.5);
   // the halberd: the game's grip (angle from the near forearm; butt raised, or planted at rest), or level in the whirlwind
-  const a = p.level != null ? p.level : haftAngle(sk);
+  // The MARCH (owner, third pass: "hold the lance with one hand while walking. More upright"): p.upright = the haft's
+  // angle, held nearly vertical in the near fist, its butt kept ~1.5 px off the ground so it bobs with the step
+  const a = p.upright != null ? p.upright : p.level != null ? p.level : haftAngle(sk);
   const plantedButt = R.clamp(hdN[1] / Math.max(0.3, Math.cos(a)) + 0.6, -30, -8), pl = R.clamp(p.plant || 0, 0, 1);
-  const butt = p.buttT != null ? p.buttT * 0.9 : -GRIP + (plantedButt + GRIP) * pl;
+  const butt = p.upright != null ? hdN[1] / Math.cos(a) + 1.5 : p.buttT != null ? p.buttT * 0.9 : -GRIP + (plantedButt + GRIP) * pl;
   // the far arm: on his belt (the march), or solved onto the haft (both hands on it), as fig-captain does
   const hipK = R.clamp(p.hip ?? 0, 0, 1), g0 = along(hdN, a)(p.grip ?? -10), belt = [P[0] + 5, P[1] - 9];
   const gp = [g0[0] + (belt[0] - g0[0]) * hipK, g0[1] + (belt[1] - g0[1]) * hipK], side = hipK > 0.5 ? -1 : 1;
-  const sF2 = [sF[0], sF[1] + 0.4], fa = R.ik(sF2[0], sF2[1], gp[0], gp[1], BONES.upper, BONES.fore, side);
+  const sF2 = [sF[0], sF[1] + 0.4], fa = p.free ? { mid: sk.eF, end: sk.hdF } : R.ik(sF2[0], sF2[1], gp[0], gp[1], BONES.upper, BONES.fore, side);
   sh.tube([sF2, fa.mid, fa.end], [2.8, 2.4, 2.1], "bBc", 1, { body: "sleeveF", weld: true });
-  fist(sh, fa.end, hipK > 0.5 ? 5.3 : 5.6);
+  fist(sh, fa.end, p.free ? 1.2 : hipK > 0.5 ? 5.3 : 5.6);
   legSide(sh, hF, kF, anF, 2, p.fF[1]); legSide(sh, hN, kN, anN, 3, p.fN[1]);
   // the trunk in pieces: skirt on the hips, chest on C (leading or trailing the hips with lean / rx), pauldrons on the
   // shoulders (they counter-swing with the twist), helm on N
@@ -133,13 +140,13 @@ const drawSide = (sh, F, o = {}) => {
   if (o.smear) smear(sh, F, a, butt + LEN - 2, 5.3);
   // the tassel trails the hand two beats and overshoots
   const tw = -((hdN[0] - lag1.hdN[0]) * 1.6 + (lag1.hdN[0] - lag2.hdN[0]) * 1.4) + (p.sway || 0) * 0.6;
-  halberd(sh, hdN, a, butt, 5.4, { tw, hook: 0.6 });
+  halberd(sh, hdN, a, butt, 5.4, { tw, hook: p.upright != null ? 0.4 : 0.6 });
   sh.stamp(HEAD, N[0], N[1], 6, { ax: 7, ay: 14 });
   // the near arm: one gambeson sleeve shoulder to wrist (no line at the elbow), the steel gauntlet on the haft, the pauldron
   sh.tube([sN, eN, hdN], [2.9, 2.5, 2.1], "bBc", 7, { body: "sleeveN", weld: true });
   fist(sh, hdN, 7.2);
   sh.stamp(PAUL_N, sN[0], sN[1], 7.5, { ax: 3, ay: 3 });
-  return { ...sk, eF: fa.mid, hdF: fa.end, sF: sF2, p: { ...p, aF: [0, 1, side < 0 ? 1 : 0] } };
+  return p.free ? sk : { ...sk, eF: fa.mid, hdF: fa.end, sF: sF2, p: { ...p, aF: [0, 1, side < 0 ? 1 : 0] } };
 };
 
 // ---- toward us (s +1) and away (s -1): viewPose on the side walk; the halberd carried upright in the near fist,
@@ -147,7 +154,8 @@ const drawSide = (sh, F, o = {}) => {
 const drawView = (sh, F, s) => {
   const V = viewPose(F, BONES, s, { sway: 0.9, hipW: 4.2, footW: 4.2 }), { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
   const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 12.5, bob + 10.5], el = [tx + rs * 11.2, bob + 5.6], shN = [tx + rs * 7.4, bob + 0.9];
-  const shF = [tx + ls * 6.8, bob + 0.9], elF = [tx + ls * 10, bob + 6.4], hdF = [tx + ls * 6.4, P[1] - 9];
+  // the far arm swings free, as in the side march (viewPose's arm: the hand rises and falls with its swing)
+  const fA = V.arms.find((q) => !q.near), shF = [tx + ls * 6.8, bob + 0.9], elF = [tx + ls * 8.6, (bob + 0.9 + fA.hd[1]) / 2 - 0.2], hdF = [tx + ls * 8.2, fA.hd[1]];
   const a = rs * 0.06, front = s > 0;
   const Z = front ? { cloak: 0.5, halb: 6.5, legs: 3, fistF: 5.5, skirt: 4.9, torso: 5, armF: 1.8, paulF: 5.2, head: 6, armN: 7, fistN: 7.2, paulN: 7.5 }
                   : { cloak: 5.1, halb: 1, legs: 2, fistF: 3.6, skirt: 3.9, torso: 4, armF: 4.3, paulF: 5.2, head: 6, armN: 4.3, fistN: 3.6, paulN: 5.2 };
@@ -158,8 +166,8 @@ const drawView = (sh, F, s) => {
   halberd(sh, hd, a, -GRIP, Z.halb, { len: front ? LEN * 0.92 : LEN * 0.96, bs: rs, tw: tw * rs, hook: 0.45 });
   for (const l of [...V.legs].sort((p, q) => (q.fwd - p.fwd) * s)) {
     const z = Z.legs + (l.fwd * s < 0 ? 0.5 : 0);
-    sh.tube([l.hip, l.knee, l.foot], [3.3, 3.0, 2.6], "dml", z, { lit: (u) => u < 0.7 });
-    sh.tube([[l.knee[0], l.knee[1] + 0.4], [l.knee[0] + 0.01, l.knee[1] + 0.4]], 2.6, "dml", z + 0.05);
+    sh.tube([l.hip, l.knee, l.foot], [3.3, 3.0, 2.6], STEEL, z, { lit: (u) => u < 0.45 });
+    sh.tube([[l.knee[0], l.knee[1] + 0.4], [l.knee[0] + 0.01, l.knee[1] + 0.4]], 2.6, STEEL, z + 0.05);
     sh.stamp(front ? BOOT_F : BOOT_B, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
   }
   // the skirt: its two hem corners ride the knees (a lifted knee lifts its side of the hem)
@@ -187,17 +195,20 @@ const drawView = (sh, F, s) => {
 // the march's carry (Fable's fix): the game's aN [0.8, 0.8] put this build's fist only 2 px ahead of the neck, so the
 // haft grazed the face; the fist is carried higher and further forward (6.5 px ahead of the neck), the wrist straight
 const carry = (c) => ({ ...c, pose: (ph) => { const a = Math.cos(ph * Math.PI * 2); return { ...c.pose(ph), aN: [1.25 + 0.05 * a, 0.95, 0], wrist: 0 }; } });
+// the side march (third pass): the near fist forward at the side, the halberd upright in it (8 degrees forward, rocking a
+// degree with the step), the far arm FREE, swinging against the legs; the game's legs, bob and twist unchanged
+const march = (c) => ({ ...c, pose: (ph) => { const q = c.pose(ph), a = Math.cos(ph * Math.PI * 2); return { ...q, aN: [1.15 + 0.03 * a, 0.95, 0], wrist: 0, upright: 0.12 + 0.02 * Math.sin(ph * Math.PI * 4), free: 1, hip: 0, aF: [0.12 + 0.42 * a, 0.92, 0] }; } });
 const SIDE = {
-  walk: carry(clipOf(GAME.walk)),
+  walk: march(clipOf(GAME.walk)),
   // the high finish: the same fist carried a little further out (reach up to +0.13 round t 0.72) so the upright haft
   // stands clear of the brim; the sweep's keys and timing are the game's
   attack: (() => { const A = clipOf(GAME.attack); return { ...A, pose: (ph) => { const q = A.pose(ph), k = Math.max(0, 1 - Math.abs(ph - 0.72) / 0.2); return { ...q, aN: [q.aN[0], Math.min(1, q.aN[1] + 0.13 * k), q.aN[2]] }; } }; })(),
   spin: clipOf(GAME.spin),
 };
-const VIEW_WALK = carry(clipOf(GAME.walk, false));   // toward / away from us: the feet's x is the stride, no side spread
+const VIEW_WALK = march(clipOf(GAME.walk, false));   // toward / away from us: the feet's x is the stride, no side spread
 const out = {}; export const PROBLEMS = [];
 for (const [name, s] of [["front", 1], ["back", -1]]) {
-  const b = bake({ w: 52, h: H, ox: 25.5, clip: VIEW_WALK, bones: BONES, name, check: null, draw: (sh, F) => { const V = drawView(sh, F, s); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
+  const b = bake({ w: 52, h: H, ox: 25.5, clip: VIEW_WALK, bones: BONES, name, check: null, draw: (sh, F) => { sh.gy = (y) => sh.h - 3.5 + y; /* the ground 3 rows up: a foot stepping toward us (or the back foot from behind) comes down the screen below the ground line */ const V = drawView(sh, F, s); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {
