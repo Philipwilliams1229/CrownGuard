@@ -316,3 +316,29 @@ what you looked at, NOT CHECKED, weak spots. Only your one file; no git; stay in
   end to end; no centre region; the Crownlands at the far end or the bend.
 - **P (centre kept, Opus)**: surprise: keeps a centre region but breaks the circle: an irregular continent with one great
   gulf and one long peninsula, the centre defined by a river basin ringed by uplands, the outer regions very unequal.
+
+## Round 3: the Crownlands in the centre, for sure (2026-12-12)
+
+The owner on M / N / O / P: "none of those. Want the crownlands to have a centered position for sure. try again".
+
+So: every option puts the Crownlands in the MIDDLE of the land, touching all three other regions, the Citadel
+near the map's centre. Everything from Round 2 still holds (what was wrong with L: the overall shape a blob, regions
+as blocks with straight borders, one scalloped coast all round with a ring of islets; natural barriers between
+regions; unequal regions; a coast per region; flat sketches first). Centred does NOT mean a circle with three equal
+wedges round it: that is what was turned down first.
+
+Rules on top of Round 2's seven:
+8. The Crownlands sit in the centre and border the Greenwood, the Rimewater and the Hollowfen. The Citadel (last
+   stop of the story) within ~120 units of the centre of the land's bounding box.
+9. The three outer regions are different sizes and sit at uneven angles and distances; none is a wedge.
+10. The snow country is never a flat-bottomed cap across the top over one straight mountain line (every earlier
+    round came back like that first). Ranges arch, split into named ranges with gaps and passes.
+11. The Crownlands still need sea for their three coast boards (Brinewick 4th, Kestrel 8th, Blackcliff 13th): a
+    gulf, firth or sound must reach in to them; say which.
+12. The outline has big, medium and small gestures; islands only where a range or spit runs out to sea.
+
+Options: Q "three arms" (a hub with three unequal peninsulas, deep bays between), R "the long vale" (a long
+slanting land, the Crownlands a great river vale across its middle, snow highlands at one end), S "snow down one
+side" (the Rimewater a mountain coast down the east or west flank, not the top), T "the narrow seas" (the Crownlands
+a central mainland, the others across straits and sounds, joined by necks or short crossings).
+Files `concept/worldmap/layout-<q..t>.js`, shot and checked as before.
