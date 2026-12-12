@@ -143,7 +143,7 @@ const CONFL = [[1, 0.6, 0.85], [2, 0, 0]]; // beck: past the rill's join (prog 0
 const TARN = [207, 120, 12, 8];
 const SPRINGS = [[82, 64.2, 1.5], [225, 81.4, 1.2]]; // spring pools [x, y, r] (units): each beck's source
 const SEEP = [53, 27.5];                               // the rill's head: a wet seep, no pool
-const BURGH = { cx: 520, cy: 236, rx: 100, ry: 66 };    // px: the curtain wall's ellipse
+const BURGH = { cx: 520, cy: 236, rx: 112, ry: 92 };    // px: the egg's centre and a box round it (the wall line is eggR)
 const HILL = [130, 60, 24];                             // units: the low hill under the burgh
 const GATE = Math.PI / 2, GATE_HW = 0.135, POSTERN = Math.PI, POSTERN_HW = 0.07;
 const BREACH = [ // [angle, half width (rad), "pal" = a goblin palisade fills it | "open" = rubble]
@@ -166,10 +166,20 @@ const LANES = [
 ];
 const inStop = (x, y, r = 7) => Object.values(STOPS).some(([sx, sy]) => Math.hypot(x - sx, y - sy) < r);
 const inBarrow = (xu, yu, pad = 0) => BARROWS.some(([bx, by, rx, ry]) => Math.hypot((xu - bx) * U / (rx + pad * U), (yu - by) * U / (ry + pad * U)) < 1);
-const burghE = (x, y) => { // px: elliptical distance to the wall line (negative inside) and the angle
-  const dx = (x + 0.5 - BURGH.cx) / BURGH.rx, dy = (y + 0.5 - BURGH.cy) / BURGH.ry, r = Math.hypot(dx, dy), t = Math.atan2(dy, dx);
-  return [(r - 1) * Math.hypot(BURGH.rx * Math.cos(t), BURGH.ry * Math.sin(t)), t];
+// the curtain's line: an egg on its hill, not an ellipse: wide in the east, pinched in the west, a rounded salient
+// thrown out north-east, and the south front a near-straight run (~120 px) with the gate in it
+const eggR = (t) => {
+  const c = Math.cos(t), s = Math.sin(t), rx = c > 0 ? 108 : 100, ry = (s > 0 ? 84 : 76) * (1 - 0.32 * Math.max(0, -c) ** 2);
+  let R = 1 / Math.hypot(c / rx, s / ry);
+  const dn = Math.abs(t + 0.78); R += 18 * Math.exp(-((Math.min(dn, TAU - dn) / 0.3) ** 2));
+  if (s > 0.05) { const Lf = 64 / s, k = 7; R = -k * Math.log(Math.exp(-R / k) + Math.exp(-Lf / k)); }
+  return R;
 };
+const burghE = (x, y) => { // px: distance to the wall line (negative inside) and the angle
+  const dx = x + 0.5 - BURGH.cx, dy = y + 0.5 - BURGH.cy, r = Math.hypot(dx, dy), t = Math.atan2(dy, dx), R = eggR(t);
+  return [(r - R) / Math.hypot(1, (eggR(t + 0.01) - eggR(t - 0.01)) / 0.02 / R), t];
+};
+const eggAt = (t, e = 0) => { const R = eggR(t) + e; return [BURGH.cx + Math.cos(t) * R, BURGH.cy + Math.sin(t) * R]; };
 const angD = (a, b) => { let d = Math.abs(a - b) % TAU; return d > Math.PI ? TAU - d : d; };
 const wallH = (t) => { // the curtain's height at angle t: 9, stepping down 6 / 3 into each breach
   let h = 9;
@@ -377,7 +387,7 @@ function placeObjects(G) {
   const { cx, cy, rx, ry } = BURGH;
   P("wallN", cx, cy, { by: cy - ry - 20 });
   P("wallS", cx, cy, { by: cy + ry + 1 });
-  const ringAt = (t, e = -2) => { const R = Math.hypot(rx * Math.cos(t), ry * Math.sin(t)), k = 1 + e / R; return [cx + Math.cos(t) * rx * k, cy + Math.sin(t) * ry * k]; };
+  const ringAt = (t, e = -2) => eggAt(t, e);
   for (const [t, st] of [[-2.05, "hide"], [-1.55, "broken"], [-0.85, "hide"], [0.0, "broken"], [0.95, "whole"], [GATE - 0.2, "gate"], [GATE + 0.2, "gate"], [2.25, "broken"], [3.05, "hide"], [-2.7, "broken"]]) {
     const [x, y] = ringAt(t); P("tower", Math.round(x), Math.round(y) + 2, { st, by: y + 3 + (Math.sin(t) > 0 ? 6 : 0) });
   }
@@ -669,8 +679,7 @@ function bake(sunName) {
   }
   for (let t = -Math.PI; t < Math.PI; t += 0.03) {
     if (angD(t, GATE) < GATE_HW || angD(t, POSTERN) < POSTERN_HW) continue; const h = breachAt(t) ? (breachAt(t)[2] === "pal" ? 7 : 0) : wallH(t); if (!h) continue;
-    const R0 = Math.hypot(BURGH.rx * Math.cos(t), BURGH.ry * Math.sin(t)), k = 1 - 2 / R0;
-    disc(BURGH.cx + Math.cos(t) * BURGH.rx * k, BURGH.cy + Math.sin(t) * BURGH.ry * k, 3, 2.5, h);
+    const [wx, wy] = eggAt(t, -2); disc(wx, wy, 3, 2.5, h);
   }
   for (const o of G.objs) {
     if (o.t === "tree") disc(o.x, o.y + o.r * 0.55, o.r * 0.85, o.r * 0.7, o.r * 1.9 + 2);
@@ -863,7 +872,7 @@ function drawWall(F, south, Lx, golden) {
     const TB = band(x, y + h);
     const nx = south ? Math.cos(t) : -Math.cos(t), lit = nx * Lx; // the face's turn toward the sun
     if (TB) { // the top
-      const e = TB[0], R0 = Math.hypot(rx * Math.cos(t), ry * Math.sin(t));
+      const e = TB[0], R0 = eggR(t);
       if (pal) { if (e > -2.6 && e < -0.4) put(x, y, (x & 1) ? TIMBER[3] : TIMBER[2], 0.8); continue; }
       if (!h) { if (h2(x, y, 601) > 0.45) put(x, y, STONE[h2(x, y, 602) > 0.5 ? 4 : 2], 0.6); continue; }
       const merlon = Math.floor((t * R0) / 3) % 2 === 0;

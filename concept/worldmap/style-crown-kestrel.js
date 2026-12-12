@@ -81,6 +81,8 @@ const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length 
 const BASIN = { u: 110, v: 105, rx: 22, ry: 9 };
 const COAST = polyInfo([[-8, 128], [20, 126], [45, 129], [62, 125], [76, 121], [82, 117], [86, 112], [89, 108], [93, 104], [110, 103], [127, 104], [130, 109], [133, 117], [138, 125], [146, 128], [153, 124], [158, 121], [172, 123], [195, 127], [220, 122], [248, 126]]);
 const coastY = (u) => yAtX(COAST.pts, clamp(u, -7.9, 247.9));
+// the harbour inside the moles: the west mole, the mouth, the east mole, the quay
+const HARB = [[87.5, 108.5], [94, 113], [100, 116], [104.5, 117.6], [117.5, 117.6], [122.5, 115], [126.5, 110], [127.5, 104], [110, 99], [88, 103]];
 const MOLES = [polyInfo([[87.5, 108.5], [94, 113], [100, 116], [104.5, 117.6]]), polyInfo([[127.5, 104], [126.5, 110], [122.5, 115], [117.5, 117.6]])];
 const REEF = [{ u: 121.2, v: 121.4, r: 1.3 }, { u: 124.6, v: 123.6, r: 1.6 }, { u: 128.4, v: 122.2, r: 1.1 }, { u: 126.2, v: 126.4, r: 0.9 }];
 const BARS = [{ u: 79.5, v: 121.4, rx: 2.6, ry: 1.0 }, { u: 157.6, v: 124.6, rx: 2.8, ry: 1.1 }, { u: 129.6, v: 107.6, rx: 1.0, ry: 0.6 }];
@@ -367,6 +369,7 @@ const wallPiece = (len, wh, nx, ny) => {
   sp.outline(0.6); return sp;
 };
 // the keep: a great square tower block with corner turrets
+const KEEP_ROOF = ["#28324a", "#384868", "#4e6690", "#6a84ac", "#8aa2c4"].map(hex);   // the keep's slate-blue roof
 const keep = (w = 34, d = 18, wh = 30) => {
   const sp = new Sp(w + 14, d + wh + 34, 7, d + wh + 30), top = 22;
   const fL = lightOf(0, 1, 0.1), eL = lightOf(1, 0, 0.1), tL = lightOf(0, 0, 1);
@@ -374,7 +377,7 @@ const keep = (w = 34, d = 18, wh = 30) => {
     const inner = x > 1 && x < w - 2 && y > 1 && y < d - 2;
     if (inner) {   // a lead-and-slate hipped roof inside the parapet walk
       const hx = (x - w / 2) / (w / 2 - 2), hy = (y - d / 2) / (d / 2 - 2), nx = Math.abs(hx) > Math.abs(hy) * 1.6 ? Math.sign(hx) : 0, ny = nx ? 0 : Math.sign(hy) || -1;
-      const t = 0.3 + 0.5 * lightOf(nx * 0.7, ny * 0.7, 0.7) + (hash(x, y) - 0.5) * 0.1; sp.set(x + 7, top + y, grade(pick(ROOF_SLATE, t, x, y, 0.3), t));
+      const t = 0.3 + 0.5 * lightOf(nx * 0.7, ny * 0.7, 0.7) + (hash(x, y) - 0.5) * 0.1; sp.set(x + 7, top + y, grade(pick(KEEP_ROOF, t, x, y, 0.3), t));
     } else { const t = (y < 2 || x < 2) ? 0.92 : 0.6 + 0.2 * tL; sp.set(x + 7, top + y, grade(pick(WALL_STONE, t, x, y, 0.1), t)); }
   }
   for (let y = 0; y < wh; y++) for (let x = 0; x < w; x++) { const t = (x < 3 ? 0.82 : x >= w - 3 ? 0.2 : 0.56) + ((y % 4 === 3 && (x + (y >> 2)) % 5 === 0) ? -0.12 : 0); sp.set(x + 7, top + d + y, grade(pick(WALL_STONE, t, x, y, 0.1), t)); }
@@ -515,9 +518,9 @@ function build(sunId) {
     // the sea, the harbour basin inside the moles, the reef, the river bars
     const bas = Math.hypot((u - BASIN.u) / BASIN.rx, (v - BASIN.v) / BASIN.ry) + jit * 0.05;
     const cy = coastY(u) + jit * 0.5, [dco] = nearest(COAST, u, v);
-    const inHarb = v < 117.8 && u > 88 && u < 128;
-    if (bas < 1 || (v > cy && inHarb)) { wk = 2; d = 1.5 + clamp(1 - bas) * 6 + (v > cy ? 3 : 0); s = 8000; }
-    else if (v > cy) { wk = 2; d = dco; s = 9000; }
+    const inHarb = inPoly(HARB, u, v);
+    if (bas < 1 || (v > cy && inHarb)) { wk = 2; d = 5.2 + clamp(1 - bas) * 3; s = 8000; }
+    else if (v > cy) { wk = 2; d = Math.max(dco, 23 * (1 - Math.hypot(u - 111, (v - 117.6) * 1.2) / 20)); s = 9000; }   // a dredged channel runs out through the mouth
     wd = v > cy || bas < 1 ? -1 : Math.min(dco, (bas - 1) * BASIN.ry);
     let mole = 0;
     for (const M of MOLES) { const [dmo] = nearest(M, u, v); if (dmo < 1) mole = 1; else if (wk === 2 && s === 9000) d = Math.min(d, (dmo - 1) * 1.2); }
@@ -796,7 +799,7 @@ function build(sunId) {
         let c, t;
         if (wk && !isFace) {
           // shelving water: pale shallows, dark channel; the basin dredged deep, the rills barely wet
-          const dd = dep[i], k = wk === 2 ? clamp(dd / 6.5) : wk === 3 ? clamp(dd / 3.2) : wk === 4 ? clamp(dd / 1.2) * 0.45 : clamp(dd / 2.6);
+          const dd = dep[i], k = wk === 2 ? (along[i] === 9000 ? clamp(dd / 26) : clamp(dd / 6.5)) : wk === 3 ? clamp(dd / 3.2) : wk === 4 ? clamp(dd / 1.2) * 0.45 : clamp(dd / 2.6);
           let idx = 1 + k * 5 + (bay(x, sy) - 0.5) * 0.9 + (fbm(x / 22, wy / 9, 2) - 0.5) * 0.9;
           if (wk === 2 && dd < 0.3) idx = 1.4 + (bay(x, sy) - 0.5) * 0.6;
           if (shade) idx += 0.8;
@@ -822,6 +825,8 @@ function build(sunId) {
             const gl = Math.hypot(gx, gy) || 1, fb = 0.35 + 0.55 * (-gx / gl) * SUN.L[0] / Math.hypot(SUN.L[0], SUN.L[1]) - (SUN.warm ? 0 : 0.05);
             const strata = (fm === MAT.SANDST && ((sy + (x >> 3)) % 4 === 0)) ? -0.12 : 0;
             t = 0.18 + 0.5 * fb + strata + (hash(x, sy) - 0.5) * 0.08 - (shade ? 0.25 : 0) - (sy - top) * 0.004;
+            // the keep's rock by the rock rule: a mid south face, a dark east return, nothing else
+            if (fm === MAT.ROCK && Math.hypot(u - CASTLE.u, v - CASTLE.v) < CASTLE.r * 1.6) t = (gx / gl < -0.4 ? 0.1 : 0.46) + (hash(x >> 1, sy >> 1) - 0.5) * 0.08 + (((sy + (x >> 2)) % 5 === 0) ? -0.06 : 0) - (shade ? 0.12 : 0);
             if (sy === top + 1 && run >= 6) t += 0.2;
           } else {
             const mm = m;
@@ -832,6 +837,7 @@ function build(sunId) {
             else if (mm === MAT.STUB || mm === MAT.PLOU || mm === MAT.GREEN || mm === MAT.PAST) t += (tone[i] - 0.5) * 1.1;
             else if (mm === MAT.PAVE) t += ((x % 6 === 0 || wy % 4 === 0) ? -0.1 : 0) + (hash(x >> 2, wy >> 1) - 0.5) * 0.12;
             else if (mm === MAT.MUD) t = 0.3 + 0.2 * b + (tone[i] === 1 ? 0.2 : (tone[i] - 0.5) * 0.3);
+            else if (mm === MAT.ROCK && Math.hypot(u - CASTLE.u, v - CASTLE.v) < CASTLE.r * 1.6) t = 0.8 + (hash(x >> 1, wy >> 1) - 0.5) * 0.1;   // the rock's light warm top shelf
             else if (mm === MAT.SALTP) { if (tone[i] < 0) { R = RAMP[MAT.EARTH]; t = 0.45 + 0.2 * b; } else t = 0.22 + 0.74 * tone[i]; }
             else t += (hash(x, wy) - 0.5) * 0.06;
             if (shade) t -= 0.32 * shade;

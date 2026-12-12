@@ -115,7 +115,7 @@ const FORT = { x: 123, y: 11.5 };
 const JARL = { x: 126, y: 122.5, r: 16 }, JEAST = { x: 147, y: 126.5, rx: 7.5, ry: 4.6 }, CAMP = { x: 157.5, y: 131.6, rx: 6.4, ry: 2.6 };
 const BUTT = [114.5, 124, 133.5];                                 // three buttresses on the rock's south face
 const knollD = (x, y) => {                                        // distance (units, y squashed) to the jarl's rock, buttresses pushing out
-  const ux = x / S, uy = y / S; let d = Math.hypot(ux - JARL.x, (uy - JARL.y) * 1.9) + (fbm(x / 10, y / 10, 26) - 0.5) * 1.6;
+  const ux = x / S, uy = y / S; let d = Math.hypot(ux - JARL.x, (uy - JARL.y) * 1.9) + (fbm(x / 10, y / 10, 26) - 0.5) * (uy > JARL.y ? 0.5 : 1.6);
   if (uy > JARL.y) for (const b of BUTT) d -= 2.2 * Math.exp(-(((ux - b) / 1.6) ** 2));
   return d;
 };
@@ -269,7 +269,7 @@ function buildWorld() {
     { const e = ((x / S - YARD.x) / (YARD.rx + 3)) ** 2 + ((y / S - YARD.y) / (YARD.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 7) - H) * sstep(1, 0.6, e); }
     { const e = ((x / S - VYARD.x) / (VYARD.rx + 3)) ** 2 + ((y / S - VYARD.y) / (VYARD.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 5) - H) * sstep(1, 0.6, e); }
     { const d = knollD(x, y);                                     // the jarl's rock: a plinth with a stepped foot, a flat top
-      if (d < JARL.r + 4) H = Math.max(H, 4 + 5 * sstep(JARL.r + 2.4, JARL.r + 1.9, d) + 26 * sstep(JARL.r + 1.0, JARL.r + 0.2, d));
+      if (d < JARL.r + 4) H = Math.max(H, 4 + 3 * sstep(JARL.r + 1.6, JARL.r + 1.3, d) + 30 * sstep(JARL.r + 0.5, JARL.r + 0.1, d));
       const q = near(ramp, x, y); if (q.d < U(1.5) && d < JARL.r + 3.5) { H = 5 + 30 * q.t; } }
     { const e = ((x / S - CAMP.x) / (CAMP.rx + 3)) ** 2 + ((y / S - CAMP.y) / (CAMP.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 5) - H) * sstep(1, 0.6, e); }
     { const e = ((x / S - JEAST.x) / (JEAST.rx + 3)) ** 2 + ((y / S - JEAST.y) / (JEAST.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 6) - H) * sstep(1, 0.6, e); }
@@ -670,7 +670,7 @@ function bake(sunId) {
     let c;
     switch (m) {
       case M.SNOW: c = pick(SNOW3, t * 1.12 - 0.04, x, y, 0.15); break;
-      case M.ROCK: {
+      case M.ROCK: { if (jrock[i] === 1) { c = t > 0.35 ? ROCK[2] : ROCK[1]; break; }
         const v = fbm(x / 22, (y + ((hash(x >> 1, 0, 65) * 3) | 0)) / 22, 64);                 // a solid snow cap, stepped drip edge
         if (h[i] > 26 && v > 0.53 && t > 0.3) c = pick(SNOW3, 0.55 + t * 0.5, x, y, 0);
         else c = pick(ROCK3, t * 1.1, x, y, 0);
@@ -752,8 +752,8 @@ function bake(sunId) {
       else c = mix(c, sun.shade, 0.3);
     } else if (sun.warm) c = mix(c, sun.shade, 0.1);
     else if (shd && land[i]) c = mix(c, sun.shade, 0.18);
-    if ((m === M.SNOW || m === M.ROCK) && y < GH - 3 && (h[i] - h[i + 2 * PW]) / 2 > 1 / KP * 0.8) { c = faceCol(x, y, 10, m); if (sun.warm) c = mix(c, sun.shade, 0.25); }
-    if ((m === M.SNOW || m === M.ROCK) && h[i] > 22 && x > 3 && y > 3 && x < PW - 4 && y < GH - 4) {   // crests: a lit rim on the ridge line
+    if (!jrock[i] && (m === M.SNOW || m === M.ROCK) && y < GH - 3 && (h[i] - h[i + 2 * PW]) / 2 > 1 / KP * 0.8) { c = faceCol(x, y, 10, m); if (sun.warm) c = mix(c, sun.shade, 0.25); }
+    if (!jrock[i] && (m === M.SNOW || m === M.ROCK) && h[i] > 22 && x > 3 && y > 3 && x < PW - 4 && y < GH - 4) {   // crests: a lit rim on the ridge line
       const lap = 4 * h[i] - h[i - 4] - h[i + 4] - h[i - 4 * PW] - h[i + 4 * PW];
       if (lap > 8 && t > 0.35) c = sun.warm ? mix(SNOW[5], sun.lit, 0.5) : SNOW[5];
     }
@@ -787,7 +787,8 @@ function bake(sunId) {
         let c = flen < 5 && m !== M.ICE ? col[i] : faceCol(x, yy, dep, m);                       // a short step is the slope itself
         if (jrock[i] === 1) {                                                                       // the jarl's plinth, by the rock rule
           const gx = x / S, east = gx > JARL.x + JARL.r * 0.74, bw = BUTT.some((b) => gx > b - 1.5 && gx < b - 0.7), bb = BUTT.some((b) => Math.abs(gx - b) < 1.6);
-          c = dep < 2 ? SNOW[3] : dep < 2 + ((hash(x >> 1, 9, 86) * 3) | 0) ? SNOW[2] : east ? (dep % 7 === 5 ? ROCK[0] : mix(ROCK[0], ROCK[1], 0.5)) : bw ? ROCK[3] : bb ? ROCK[2] : (dep === 8 && hash(x >> 2, 8, 87) > 0.3 ? ROCK[0] : ROCK[1]);
+          const foot = flen - dep <= 3;                                                             // the stepped foot: a lighter course
+          c = dep < 2 ? SNOW[4] : dep < 2 + ((hash(x >> 2, 9, 86) * 2) | 0) ? SNOW[2] : east ? ROCK[0] : foot ? (bw ? ROCK[3] : ROCK[2]) : bw ? ROCK[3] : bb ? mix(ROCK[1], ROCK[2], 0.5) : (dep === 7 && hash(x >> 3, 8, 87) > 0.4 ? ROCK[0] : ROCK[1]);
         }
         if (sun.warm) c = mix(c, sun.shade, 0.25);
         setp(x, yy, c);

@@ -560,8 +560,8 @@ const MEND = [336, 370];                                      // the broken span
 const BRIDGE = [404, 620];                                    // Drownholm's bridge over the Drown
 const HEART = { x: -60, y: 330, rx: 232, ry: 140 };          // the Drowned Heart, its east shore on the left edge
 const MERE = { x: 566, y: 436, rx: 146, ry: 86 };             // the black mere (the layout's Wight Pool): its main body, its north shore close under the gate
-const ARMS = [{ x: 372, y: 452, rx: 78, ry: 15 }, { x: 498, y: 566, rx: 17, ry: 64 }];   // two arms reaching out into the dead wood, west and south
-const LOBES = [MERE, ...ARMS, { x: 690, y: 492, rx: 66, ry: 30 }];
+const ARMS = [{ x: 390, y: 452, rx: 66, ry: 17 }, { x: 500, y: 568, rx: 19, ry: 66 }];   // two arms reaching out into the dead wood, west and south
+const LOBES = [MERE, { x: 664, y: 486, rx: 96, ry: 52 }, { x: 452, y: 486, rx: 70, ry: 40 }];   // the sunk end opens into wide water
 const ISLE = { x: 566, y: 432, rx: 112, ry: 62 };             // the seat's holm
 const ABBEY = { x: 742, y: -24, rx: 80, ry: 40 };             // Abbeymere, its south shore on the top edge
 const FLOOD = 1.5;                                            // the drowned wood: the mere's flood out to this (on the flood field)
@@ -579,14 +579,15 @@ const DRY = [[584, 252, 46, 38], [640, 276, 54, 26], [HAMLET.x, HAMLET.y, 44, 28
 const WOODS = [[470, 570, 110, 32], [772, 470, 40, 64], [70, 120, 100, 56], [300, 470, 46, 60]];
 const POOLS = [[300, 168, 22, 9], [108, 520, 28, 12], [560, 606, 30, 10], [784, 584, 22, 9]];
 const qE = (o, x, y) => ((x - o.x) / o.rx) ** 2 + ((y - o.y) / o.ry) ** 2;
-const mereQ = (x, y) => Math.min(...LOBES.map((o) => qE(o, x, y))) + (fbm(x * 0.02, y * 0.024, 51) - 0.5) * 0.55;   // < 1 the open mere
+const armQ = (x, y) => Math.min(...ARMS.map((o) => qE(o, x, y))) + (fbm(x * 0.04, y * 0.04, 59) - 0.5) * 0.35;
+const mereQ = (x, y) => Math.min(armQ(x, y), Math.min(...LOBES.map((o) => qE(o, x, y))) + (fbm(x * 0.011, y * 0.013, 51) - 0.5) * 1.1 + (fbm(x * 0.03, y * 0.034, 52) - 0.5) * 0.3);   // a lobed shore, not an oval   // < 1 the open mere
 const floodQ = (x, y) => mereQ(x, y) - (fbm(x * 0.008, y * 0.011, 57) - 0.42) * 2.2 - smoothstep(560, 300, x) * 0.25;
 // the drowned wood: a broad ragged tract round the mere, more of it west and south; > 0 inside
 const woodZ = (x, y) => 1 - Math.hypot((x - 500) / 330, (y - 450) / 205) + (fbm(x * 0.006, y * 0.008, 61) - 0.5) * 0.9;
 const lagoon = (x, y, wz) => fbm(x * 0.022, y * 0.03, 62, 4) + wz * 0.45 > 0.6;   // the black water between the drowned trunks
 // the holm: its south-east third sunk under the mere, a bite out of its north-west: a kidney, not an oval
-const sunk = (x, y) => { const n = (fbm(x * 0.06, y * 0.06, 54) - 0.5) * 16; return x > 594 + n * 0.5 && y > 444 - n * 0.4 && (x - 594) + (y - 444) * 1.6 > 18 + n; };
-const BITE = { x: 474, y: 384, rx: 34, ry: 20 };
+const sunk = (x, y) => { const n = (fbm(x * 0.06, y * 0.06, 54) - 0.5) * 16; return x > 586 + n * 0.5 && y > 436 - n * 0.4 && (x - 586) + (y - 436) * 1.5 > 16 + n; };
+const BITE = { x: 470, y: 400, rx: 26, ry: 19 };
 const holmQ = (x, y) => qE(ISLE, x, y) + (fbm(x * 0.03, y * 0.03, 53) - 0.5) * 0.3;
 const isleQ = (x, y) => holmQ(x, y) + (sunk(x, y) ? 3 : 0) + (qE(BITE, x, y) < 1 + (fbm(x * 0.05, y * 0.05, 55) - 0.5) * 0.6 ? 3 : 0);
 const MERE_DK = hex("#0a1210");
@@ -603,8 +604,8 @@ const PEATS = (() => { const R = rng(93), out = [];
     const tv = []; for (let k = 0, n = 3 + (R() < 0.5 ? 1 : 0); k < n; k++) tv.push([R() < 0.5 ? x - 4 + (R() * 3 | 0) - 1 + (R() < 0.5 ? 0 : w + 5) : x + (R() * (w - 2) | 0), R() < 0.5 ? y - 4 : y + 8 + (R() * 2 | 0)]);
     out.push([x, y, w, (R() * 3 | 0) - 1, tv]); }
   return out; })();
-const inPeat = (x, y) => { for (const [px, py, pw, sk] of PEATS) { const ox = px + (y - py > 2 ? sk : 0), e = hash(px, y, 95) > 0.7 ? 1 : 0;
-  if (x >= ox + e && x < ox + pw - e && y >= py && y < py + 6) return { dy: y - py, dx: x - ox - e, wet: 1 }; } return null; };
+const inPeat = (x, y) => { for (const [px, py, pw, sk] of PEATS) { const ox = px + (y - py > 2 ? sk : 0), e0 = (hash(px, y, 95) * 3) | 0, e1 = (hash(px, y, 96) * 3) | 0;
+  if (x >= ox + e0 && x < ox + pw - e1 && y >= py && y < py + 6) return { dy: y - py, dx: x - ox - e0, wet: 1 }; } return null; };
 const inTurf = (x, y) => PEATS.some(([, , , , tv]) => tv.some(([tx, ty]) => x >= tx && x < tx + 2 && y >= ty && y < ty + 2));
 
 // ---------- field building ----------
@@ -788,7 +789,7 @@ function bake(sunId) {
         c = mix(c, pickG(P.bone, 2.2 + relief, x, y), smoothstep(0.5, 0.62, fbm(x * 0.04, y * 0.05, 109)) * 0.45 * blight);   // grass gone grey by the seat
         if (dW[i] < 2.5 && vnoise(x * 0.06, y * 0.06, 110) > 0.55) c = mix(c, pickG(P.ochre, 3.5 + relief, x, y), 0.6);
       }
-      if (pe) c = pe.dy === 0 || pe.dx === 0 ? mix(P.peat[3], P.bone[3], 0.45) : pe.dy < 3 ? P.peat[pe.dy === 1 ? 2 : 1] : pe.dy === 3 ? P.fenW[3] : pe.dy === 4 ? P.fenW[1] : MERE_DK;   // a peat cutting: pale lip north and west, cut face, black water
+      if (pe) c = pe.dy === 0 || pe.dx === 0 ? mix(P.peat[3], P.ochre[3], 0.35) : pe.dy < 3 ? P.peat[pe.dy === 1 ? 1 : 0] : pe.dy === 3 ? P.fenW[1] : (pe.dx % 9 === 4 && pe.dy === 4) ? P.fenW[3] : MERE_DK;   // a peat cutting: pale lip north and west, cut face, black water
       else if (inTurf(x, y)) c = (x + y) % 2 ? P.peat[2] : P.peat[3];   // turves set out to dry
       { const sq = qE({ x: SEEP.x, y: SEEP.y + 3, rx: 15, ry: 10 }, x, y) + (vnoise(x * 0.2, y * 0.2, 57) - 0.5) * 0.6; if (sq < 1) c = mix(c, sq < 0.5 ? [30, 52, 34] : [44, 66, 42], 0.75); }   // the seep's wet green ground
       { const dq = qE({ x: 662, y: 346, rx: 22, ry: 16 }, x, y); if (dq < 1 && vnoise(x * 0.18, y * 0.18, 58) > 0.45) c = mix(c, P.mud[dq < 0.5 ? 2 : 3], 0.7); }   // mud bars in the beck's delta
@@ -829,7 +830,8 @@ function bake(sunId) {
     else if (k === 1 && fz[i] > 1.02 && ff[i] > -0.05 && isleQ(x, y) > 1) {               // the drowned wood: shallow, never past the mid band, sedge tussocks
       c = band(BANDS[1], Math.min(d, 5.5), x, y);
       if (vnoise(x * 0.22, y * 0.22, 191) > 0.8 && d > 2) c = hash(x, y, 192) > 0.5 ? P.sedge[2] : P.sedge[1];
-    } else if (k === 1 && fz[i] <= 1.02 && d > 16) c = bay(x, y) < clamp((d - 16) / 8) ? MERE_DEEP : P.fenW[0];   // the mere's black heart
+    } else if (k === 1 && d > 2.5 && armQ(x, y) < 1) c = bay(x, y) < clamp((d - 2.5) / 3) ? MERE_DEEP : P.fenW[0];   // the arms: black water reaching into the wood
+    else if (k === 1 && fz[i] <= 1.02 && d > 16) c = bay(x, y) < clamp((d - 16) / 8) ? MERE_DEEP : P.fenW[0];   // the mere's black heart
     else c = band(BANDS[k], d, x, y);
     if (k === 3 && dC[i] < 26 && d > 2 && d < 20) {
       const v = vnoise(x * 0.06, y * 0.11, 175) + (1 - dC[i] / 26) * 0.3;
@@ -939,9 +941,13 @@ function bake(sunId) {
   add(church(), 632, 430, { seat: 1 });
   for (const [a, big] of [[Math.PI, 1], [-0.55, 1], [2.55, 1], [0.02, 1]]) add(stump(), WR.x + Math.cos(a) * WR.rx, WR.y + Math.sin(a) * WR.ry + 3);
   // the sunk end: the wall's stubs standing in the water, the drowned houses' ridges inside them
-  for (const [a, len, h, sd] of [[0.3, 8, 7, 1], [0.56, 14, 6, 2], [1.0, 18, 8, 3], [1.2, 10, 5, 4]]) { const tx = -Math.sin(a) * WR.rx, ty = Math.cos(a) * WR.ry, sl = clamp(ty / (Math.abs(tx) || 1), -0.8, 0.8);
+  for (const [a, len, h, sd] of [[0.3, 8, 7, 1], [0.62, 14, 6, 2], [0.98, 18, 8, 3], [1.32, 10, 5, 4]]) { const tx = -Math.sin(a) * WR.rx, ty = Math.cos(a) * WR.ry, sl = clamp(ty / (Math.abs(tx) || 1), -0.8, 0.8);
     add(wallFrag(sd, len, h, sl), WR.x + Math.cos(a) * WR.rx, WR.y + Math.sin(a) * WR.ry + 2, { wet: 1, reflect: 1 }); }
-  for (const [x, y, sd] of [[608, 462, 0], [628, 456, 1], [646, 450, 2], [628, 470, 3], [604, 478, 4]]) add(sunkRoof(sd), x, y, { wet: 1, reflect: 1 });
+  { const got = [], frag = items.filter((it) => it.wet && it.reflect && it.y > 440 && it.x > 580);   // five drowned ridges, spread over the sunk end
+    for (let t = 0; t < 600 && got.length < 5; t++) { const x = 590 + hash(t, 1, 891) * 90, y = 444 + hash(t, 2, 892) * 46;
+      if (!sunk(x, y) || qE(WR, x, y) > 0.86 || kind[(y | 0) * W + (x | 0)] !== 1) continue;
+      if (got.some(([gx, gy]) => Math.abs(gx - x) < 17 && Math.abs(gy - y) < 10) || frag.some((f) => Math.abs(f.x - x) < 16 && Math.abs(f.y - y) < 9)) continue; got.push([x, y]); }
+    got.forEach(([x, y], k) => add(sunkRoof(k), x, y, { wet: 1, reflect: 1 })); }
   // the arms of the mere: dead trunks standing out in them
   for (const o of ARMS) for (let k = 0; k < 60; k++) { const x = o.x + (R() - 0.5) * 2 * o.rx, y = o.y + (R() - 0.5) * 2 * o.ry, i = (y | 0) * W + (x | 0);
     if (x < 0 || y < 0 || x >= W || y >= H || kind[i] !== 1 || dL[i] < 2 || qE(o, x, y) > 1.1 || R() < 0.45 || road[i] || dR[i] < 6) continue;
