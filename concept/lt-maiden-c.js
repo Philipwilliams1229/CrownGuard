@@ -189,14 +189,16 @@ export const draw = (px, F, o = {}) => {
     px.poly([[x - 1.1, y], [x + 1.1, y], [x + sw, y + len]], ICEM, 7.66, { fix: i % 3 ? 3 : 4, cast: 0 });
   });
   // the saddle: a teal cloth with a brass edge, a girth, a high cantle behind the seat
-  const sd0 = b.at(0.3, 0, TOPD - 1.4), sd1 = b.at(0, 0, TOPD - 0.4), sd2 = b.at(-0.04, 0, 5), sd3 = b.at(0.3, 0, 5.4);
+  const sd0 = b.at(0.3, 0, TOPD - 0.2), sd1 = b.at(0.02, 0, TOPD + 0.4), sd2 = b.at(-0.03, 0, 5), sd3 = b.at(0.31, 0, 5.4);
   px.part();
   px.poly([sd0, sd1, sd2, sd3], TEAL, 7.7, { round: 0.6, cast: 1 });
   px.line(sd2[0], sd2[1], sd3[0], sd3[1], BRASS, 7.72, { fix: 3 });
   const gi0 = b.at(0.17, 0, BOTD + 2), gi1 = b.at(0.17, 0, 19);
   px.line(gi0[0], gi0[1], gi1[0], gi1[1], LEATHER, 7.61, { fix: 1 });
-  const ca = b.at(0.02, 0, TOPD - 0.6), ca1 = b.at(0.0, 0, TOPD - 4.6);
-  px.capsule(ca[0], ca[1], 2, ca1[0], ca1[1], 1.5, LEATHER, 7.74, { cast: 1 });
+  const ca = b.at(0.03, 0, TOPD + 0.2), ca1 = b.at(0.0, 0, TOPD - 3.2), po = b.at(0.29, 0, TOPD - 0.4), se = b.at(0.16, 0, TOPD - 0.6);
+  px.capsule(ca[0], ca[1], 2.2, ca1[0], ca1[1], 1.6, LEATHER, 7.74, { cast: 1 });
+  px.capsule(ca[0], ca[1], 2, se[0], se[1], 1.4, LEATHER, 7.74, { cast: 1 });
+  px.capsule(se[0], se[1], 1.4, po[0], po[1] - 1, 1.6, LEATHER, 7.74, { cast: 1 });
 
   const out = { npaw, bearHead: [hx, hy], light: null };
   if (loose) return out;
@@ -313,7 +315,7 @@ export const fx = (px, F, info, clip) => {
   if (clip === "attack") {
     if ((p.swipe ?? 0) > 0.5 && (l.swipe ?? 0) < 1.01 && info.npaw) {
       const [tx, ty] = info.npaw;
-      for (const s of [-4.4, 0, 4.4]) px.poly([[tx + 1 + s * 0.5, ty - 17 + s * 0.6], [tx + 7.4 + s * 0.5, ty - 9 + s * 0.6], [tx + 7 + s * 0.5, ty + 1 + s * 0.4], [tx + 4.6 + s * 0.5, ty + 1.4 + s * 0.4], [tx + 4.8 + s * 0.5, ty - 8 + s * 0.6]], s ? SMEAR2 : SMEAR, 20, { noLine: true });
+      for (const s of [-4.4, 0, 4.4]) px.poly([[tx + 2 + s * 1.3, ty - 15 + s * 0.5], [tx + 7 + s * 1.3, ty - 8 + s * 0.5], [tx + 6.6 + s * 1.3, ty + s * 0.3], [tx + 4.8 + s * 1.3, ty + 0.4 + s * 0.3], [tx + 5 + s * 1.3, ty - 7.4 + s * 0.5]], s ? SMEAR2 : SMEAR, 20 + s * 0.01, { noLine: true });
     }
     if ((p.rChop ?? 0) > 0.5 && (l.rChop ?? 0) < 1.01 && info.sword) {
       const { hd, d, nn } = info.sword, at = (f, s = 0) => [hd[0] + d[0] * f + nn[0] * s, hd[1] + d[1] * f + nn[1] * s];

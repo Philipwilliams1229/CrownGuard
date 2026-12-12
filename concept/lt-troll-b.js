@@ -76,7 +76,7 @@ const SC = {
 };
 const scl = (px) => new Proxy(px, { get(t, k) { const f = t[k]; if (typeof f !== "function") return f; const sc = SC[k]; return sc ? (...a) => { sc(a); return f.apply(t, a); } : f.bind(t); } });
 
-export const BOX = { w: 212, h: 178, ox: 100, oy: 160 };
+export const BOX = { w: 232, h: 180, ox: 100, oy: 160 };
 export const BONES = scaled(HUMAN, 1.5, { thigh: 9.5, shin: 9, ankle: 3, spine: 34, neck: 0, upper: 21, fore: 21, shN: -12, shF: 11, hipN: -5.5, hipF: 5.5 });
 
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
@@ -288,7 +288,7 @@ export const fx = (px0, F, info, clip) => {
     // the boulder's arc over the top, read from the skeleton between the cocked frame and the landing
     const pts = [], n = 12;
     for (let i = 0; i <= n; i++) { const u = 1 - 0.85 * (i / n); pts.push(ballOf(F.at(t0 + (hit - t0) * Math.cbrt(u))).B); }
-    for (let i = 0; i + 1 < pts.length; i++) {
+    for (let i = 1; i + 1 < pts.length; i++) {
       const t = i / (pts.length - 1), r = BR * (1 - t * 0.7);
       px.capsule(...pts[i], r, ...pts[i + 1], r * 0.92, t < 0.35 ? SMEAR1 : SMEAR2, 20 - t, { noLine: true });
     }
@@ -320,15 +320,15 @@ export const fx = (px0, F, info, clip) => {
       const mx = x + Math.cos(a + 0.25) * L * 0.5, my = -0.6 + Math.sin(a + 0.25) * L * 0.15;
       px.line(x, -0.6, mx, my, CRACK, 18, { noLine: true }); px.line(mx, my, ex, ey, CRACK, 18, { noLine: true });
     }
-    if (t < 0.92) {
-      const R = 5 + 38 * Math.sqrt(t), n = 22, pr = 3.8 * (1 - t * 0.55);
+    if (t > 0.05 && t < 0.92) {
+      const R = 10 + 33 * Math.sqrt(t), n = 22, pr = 3.8 * (1 - t * 0.55);
       for (let i = 0; i < n; i++) {
         const a = (i / n) * TAU, near = Math.sin(a) > 0, cx = x + Math.cos(a) * R, cy = -1 + Math.sin(a) * R * 0.32 - pr * 0.5;
         const rr = pr * (near ? 1 : 0.7) * (1 + ((i * 5) % 3) * 0.15);
         px.ellipse(cx, cy, rr * 1.4, rr * 0.8, near && t < 0.5 ? DUST : DUST2, near ? 19.6 : 19.2, { noLine: true });
       }
       // the puff at the heart of it, rising and thinning
-      if (t < 0.6) { const r = 3 + 5 * t; px.ellipse(x, -2 - r * 0.6 - t * 6, r * 1.3, r * 0.8, t < 0.3 ? DUST : DUST2, 19.8, { noLine: true }); }
+      if (t < 0.6) { const r = 3 + 5 * t; px.ellipse(x - 2, -2 * BR - 3 - r * 0.6 - t * 8, r * 1.3, r * 0.8, t < 0.3 ? DUST : DUST2, 19.8, { noLine: true }); }
     }
   }
 };

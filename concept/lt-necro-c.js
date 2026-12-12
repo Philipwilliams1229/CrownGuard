@@ -266,14 +266,16 @@ export const draw = (px, { sk, lag1, lag2, ph }) => {
     const bx = Math.round(C[0] - 10 - up * 0.5 + (up > 0.5 ? w1 * 0.8 : 0)), by = Math.round(C[1] - 3 - up * 1.5 + (up < 0.5 ? cl(vy * 0.8, -1, 1) : fl ? -0.6 : 0.6));
     px.part();
     if (up > 0.5) {
-      // the wings: thrown up and spread (the far one a tone down behind), or beaten down past the body
+      // the wings: thrown up and spread (the far one a tone down behind), or out flat
       if (fl) {
         px.poly([[bx - 1, by - 3], [bx + 2.6, by - 3.4], [bx + 4.6, by - 8], [bx + 5.4, by - 11.6], [bx + 1.6, by - 8.4]], CROW, 9.26, { bias: -1, round: 0.7 });
         px.poly([[bx - 3.4, by - 3], [bx + 1.4, by - 3.4], [bx - 0.6, by - 8.6], [bx - 3.6, by - 13], [bx - 6.4, by - 11.4], [bx - 5, by - 7]], CROW, 9.32, { bias: 2, round: 0.7 });
         px.line(bx - 5.2, by - 10.6, bx - 1.6, by - 4.6, CROW, 9.33, { fix: 0 }); px.line(bx - 3.8, by - 11.6, bx - 0.4, by - 5.4, CROW, 9.33, { fix: 0 });
       } else {
-        px.poly([[bx - 3.6, by - 3.4], [bx + 1.6, by - 3.4], [bx + 1.6, by + 0.4], [bx - 2.4, by + 4.6], [bx - 7.4, by + 7], [bx - 6.6, by + 2.6]], CROW, 9.32, { bias: 2, round: 0.7 });
-        px.line(bx - 5.6, by + 4, bx - 0.4, by - 2.2, CROW, 9.33, { fix: 0 }); px.line(bx - 4, by + 5, bx + 0.8, by - 1, CROW, 9.33, { fix: 0 });
+        // the beat's other half: both wings out flat, swept back
+        px.poly([[bx - 0.6, by - 3], [bx + 2.6, by - 3.4], [bx + 6.4, by - 6.4], [bx + 3, by - 6.6]], CROW, 9.26, { bias: -1, round: 0.7 });
+        px.poly([[bx - 3, by - 2.6], [bx + 1.6, by - 3.4], [bx - 3.4, by - 6.4], [bx - 9.4, by - 6.6], [bx - 7, by - 4]], CROW, 9.32, { bias: 2, round: 0.7 });
+        px.line(bx - 7.6, by - 5.6, bx - 1.6, by - 3.6, CROW, 9.33, { fix: 0 });
       }
       px.stamp(BIRD_FLY, bx, by, BIRD_LEG, fl ? 9.34 : 9.3, { ax: 5, ay: 5, ball: [4.5, 2.5, 5.5, 3.5] });
     } else {
