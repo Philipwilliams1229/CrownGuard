@@ -89,7 +89,10 @@ const COAST = [
   [704, 566], [712, 552], [726, 552], [736, 568],
   ...shore([[736, 568], [790, 566], [846, 572], [900, 566], [958, 574]], 2, 12, 24),
   // the Hollowfen's north shore out past the Narrows to a low marsh point in the north-east
-  ...shore([[958, 574], [1000, 546], [1060, 520], [1140, 498], [1220, 480], [1300, 470], [1380, 456], [1440, 472], [1470, 500]], 6, 13, 16),
+  ...shore([[958, 574], [1000, 546], [1046, 526], [1072, 500]], 5, 13, 16),
+  // Grave Head, a low point thrust north that pinches the Narrows
+  [1072, 500], [1086, 470], [1104, 452], [1124, 450], [1140, 466], [1150, 492],
+  ...shore([[1150, 492], [1220, 486], [1300, 474], [1380, 458], [1440, 472], [1470, 500]], 6, 20, 16),
   // its drowned east coast: a marsh peninsula, a drowned bight full of islets, then the long ragged south-east shore
   ...shore([[1470, 500], [1490, 556], [1508, 612], [1500, 668], [1468, 708], [1430, 756], [1416, 816], [1438, 872],
     [1482, 920], [1494, 990], [1450, 1030], [1390, 1066], [1330, 1110], [1270, 1160], [1220, 1210], [1170, 1250],
@@ -109,14 +112,14 @@ const COAST = [
 ];
 
 // shared borders
-const GREY = [[-60, 562], [62, 552], [150, 542], [230, 530], [285, 528], [350, 522], [392, 506]];   // Greyfells crest, W to E
+const GREY = [[-60, 540], [62, 556], [130, 586], [200, 594], [250, 580], [285, 572], [318, 566], [350, 540], [392, 506]];   // Greyfells crest, W to E
 const GULF = [[392, 506], [470, 492], [560, 496], [700, 490], [850, 484], [960, 478], [1040, 470],
-  [1110, 452], [1170, 440], [1250, 410], [1580, 380]];                                          // the Hoar Gulf's mid-line
+  [1112, 428], [1170, 430], [1250, 410], [1580, 380]];                                          // the Hoar Gulf's mid-line
 const LOCHW = [[560, 496], [566, 600], [568, 700], [580, 790]];                                // Kestrel Water's mid-line
-const WEALD = [[580, 790], [592, 830], [588, 880], [600, 950], [650, 1000], [690, 1040]];       // the Weald Edge, N to S
-const BAYC = [[690, 1040], [780, 1080], [790, 1500]];                                         // down the Kingsbay
-const MOURN = [[960, 478], [962, 575], [966, 650], [962, 720], [958, 760]];                    // the Mournfells, N to S
-const SOFT = [[958, 760], [944, 790], [984, 812], [950, 842], [978, 872], [936, 900], [968, 930], [930, 960],
+const WEALD = [[580, 790], [574, 836], [562, 888], [576, 944], [620, 990], [690, 1040]];       // the Weald Edge, N to S
+const BAYC = [[690, 1040], [780, 1080], [840, 1300], [850, 1500]];                                         // down the Kingsbay
+const MOURN = [[960, 478], [968, 575], [998, 630], [1010, 690], [986, 740], [958, 770]];                    // the Mournfells, N to S
+const SOFT = [[958, 770], [944, 795], [984, 812], [950, 842], [978, 872], [936, 900], [968, 930], [930, 960],
   [956, 990], [910, 1020], [880, 1050], [780, 1080]];                                          // the Wend levels, frayed
 
 export default {
@@ -144,13 +147,13 @@ export default {
     greenwood: [...GREY, ...GULF.slice(1, 3), ...LOCHW.slice(1), ...WEALD.slice(1), ...BAYC.slice(1), [-60, 1500]],
     crown: [...GULF.slice(2, 6), ...MOURN.slice(1), ...SOFT.slice(1), [690, 1040], ...WEALD.slice(0, -1).reverse(),
       ...LOCHW.slice(1, -1).reverse()],
-    hollow: [...GULF.slice(5), [1580, 1500], [790, 1500], ...SOFT.slice().reverse(), ...MOURN.slice(1, -1).reverse()],
+    hollow: [...GULF.slice(5), [1580, 1500], [850, 1500], [840, 1300], ...SOFT.slice().reverse(), ...MOURN.slice(1, -1).reverse()],
   },
 
   ranges: [
     // the Greyfells, with the Ravengate between its two parts
-    { pts: [[72, 550], [150, 542], [236, 530]], w: 20 },
-    { pts: [[322, 526], [380, 512]], w: 16 },
+    { pts: [[72, 562], [130, 588], [200, 596], [250, 582]], w: 22 },
+    { pts: [[318, 566], [350, 540], [380, 512]], w: 16 },
     // the arm's broken spine: the Hrafnfells, the Ice Crown (the glacier), the Saltfells, the Drakefells, the Jarl's Horns
     { pts: [[190, 300], [240, 316]], w: 16 },
     { pts: [[326, 156], [366, 146], [412, 154]], w: 22 },
@@ -161,8 +164,8 @@ export default {
     // the Crownlands' rim: the gulf downs, the Weald Edge, the Mournfells and the Kingsfells at their south end
     { pts: [[620, 606], [668, 600]], w: 10 },
     { pts: [[880, 610], [930, 604]], w: 10 },
-    { pts: [[596, 826], [590, 880], [604, 944]], w: 12 },
-    { pts: [[962, 590], [966, 660], [960, 735]], w: 18 },
+    { pts: [[578, 832], [566, 885], [578, 940]], w: 12 },
+    { pts: [[972, 592], [1000, 640], [1006, 696], [984, 740]], w: 18 },
     { pts: [[968, 862], [982, 930]], w: 14 },
     // the Barrow Downs, the fen's one dry rise
     { pts: [[1220, 1132], [1290, 1112], [1330, 1094]], w: 12 },
@@ -180,7 +183,7 @@ export default {
     { name: "The Glacierwater", w: 4, pts: [[364, 176], [368, 252], [378, 320], [400, 390], [420, 448]] },
     { name: "The Drake", w: 4, pts: [[720, 300], [720, 245], [736, 190], [752, 140], [760, 92]] },
     { name: "Grave Water", w: 4, pts: [[1060, 650], [1042, 604], [1030, 560], [1024, 530]] },
-    { name: "The Bellwater", w: 4, pts: [[1160, 610], [1205, 540], [1250, 548], [1290, 570], [1340, 580], [1400, 566], [1458, 556]] },
+    { name: "The Bellwater", w: 4, pts: [[1140, 600], [1175, 525], [1220, 535], [1265, 560], [1320, 575], [1400, 562], [1460, 552]] },
     { name: "The Lantern", w: 4, pts: [[1300, 704], [1340, 716], [1385, 725], [1440, 742], [1476, 744]] },
     { name: "The Drown", w: 4, pts: [[1270, 950], [1310, 976], [1345, 995], [1400, 1014], [1430, 1026]] },
     { name: "Cairn Water", w: 4, pts: [[1172, 960], [1184, 1030], [1190, 1090], [1200, 1150], [1222, 1214]] },
@@ -197,10 +200,10 @@ export default {
     { name: "Frostmere", x: 150, y: 240, rx: 16, ry: 9 },
     { name: "Bergwater", x: 645, y: 296, rx: 16, ry: 9 },
     { name: "The Drowned Heart", x: 1205, y: 795, rx: 76, ry: 48 },
-    { name: "Saltgrave Pool", x: 1118, y: 530, rx: 10, ry: 6 },
-    { name: "Causeway Mere", x: 1215, y: 560, rx: 10, ry: 6 },
-    { name: "Bell Pool", x: 1300, y: 590, rx: 9, ry: 6 },
-    { name: "The Stillmere", x: 1365, y: 660, rx: 18, ry: 10 },
+    { name: "Saltgrave Pool", x: 1100, y: 495, rx: 10, ry: 6 },
+    { name: "Causeway Mere", x: 1185, y: 545, rx: 10, ry: 6 },
+    { name: "Bell Pool", x: 1275, y: 580, rx: 9, ry: 6 },
+    { name: "The Stillmere", x: 1355, y: 645, rx: 18, ry: 10 },
     { name: "Lantern Pool", x: 1370, y: 742, rx: 10, ry: 6 },
     { name: "Abbeymere", x: 1350, y: 832, rx: 16, ry: 9 },
     { name: "Wight Pool", x: 1365, y: 920, rx: 10, ry: 6 },
@@ -218,15 +221,15 @@ export default {
     { x: 330, y: 700, rx: 60, ry: 34 },                                       // the deep wood about the Warrens
     { x: 250, y: 1040, rx: 60, ry: 40 }, { x: 380, y: 1150, rx: 45, ry: 30 }, { x: 160, y: 690, rx: 40, ry: 26 },
     { x: 840, y: 770, rx: 28, ry: 20 },                                       // the King's Chase
-    { x: 300, y: 400, rx: 60, ry: 22 },                                       // taiga on the arm's root
+    { x: 300, y: 400, rx: 60, ry: 22 }, { x: 150, y: 520, rx: 70, ry: 24 },                                       // taiga on the arm's root
     { x: 1330, y: 950, rx: 40, ry: 30 }, { x: 1140, y: 680, rx: 40, ry: 22 }, { x: 1240, y: 1080, rx: 34, ry: 20 },
   ],
 
   places: [
     { name: "Kingshold", x: 798, y: 851, kind: "capital" },
-    { name: "The Ravengate", x: 286, y: 528, kind: "pass" },
+    { name: "The Ravengate", x: 285, y: 574, kind: "pass" },
     { name: "The King's Gap", x: 958, y: 790, kind: "pass" },
-    { name: "Jarl's Narrows ferry", x: 1040, y: 470, kind: "pass" },
+    { name: "Jarl's Narrows ferry", x: 1112, y: 430, kind: "pass" },
     { name: "The Aldwell", x: 952, y: 904, kind: "ruin" },
     { name: "Glacier of the Ice Crown", x: 360, y: 205, kind: "ruin" },
     { name: "Jarlshall", x: 1040, y: 300, kind: "hall" },
@@ -242,13 +245,13 @@ export default {
     { t: "THE HOLLOWFEN", x: 1250, y: 900, size: 12 },
     { t: "THE CROWNLANDS", x: 790, y: 740, size: 8 },
     { t: "The Hoar Gulf", x: 800, y: 465, size: 10 },
-    { t: "Jarl's Narrows", x: 1150, y: 445, size: 7 },
+    { t: "Jarl's Narrows", x: 1180, y: 440, size: 7 },
     { t: "Kestrel Water", x: 530, y: 680, size: 6 },
     { t: "The Kingsbay", x: 780, y: 1160, size: 9 },
     { t: "Frostwake Firth", x: 150, y: 480, size: 6 },
-    { t: "The Greyfells", x: 160, y: 572, size: 7 },
-    { t: "The Weald Edge", x: 640, y: 830, size: 6 },
-    { t: "The Mournfells", x: 1000, y: 680, size: 6 },
+    { t: "The Greyfells", x: 170, y: 622, size: 7 },
+    { t: "The Weald Edge", x: 520, y: 960, size: 6 },
+    { t: "The Mournfells", x: 1045, y: 690, size: 6 },
     { t: "The Wend levels", x: 925, y: 1000, size: 5 },
     { t: "The Ice Crown", x: 360, y: 160, size: 7 },
     { t: "The Drakefells", x: 700, y: 140, size: 7 },
@@ -291,11 +294,11 @@ export default {
     skaldhold: [880, 292],      // at the head of Skald Bay
     jarlsfjord: [972, 330],     // the Jarl's Fjord, near the arm's tip
     hl1: [1030, 560],           // the Grave Road, over the Narrows on the fen's north shore
-    saltgrave: [1115, 512],
-    hl2: [1205, 540],
-    bellmarsh: [1290, 570],
-    stillmere: [1350, 640],
-    lanternfen: [1385, 725],
+    saltgrave: [1092, 478],     // Saltgrave Strand, on Grave Head facing the Narrows
+    hl2: [1175, 525],
+    bellmarsh: [1265, 560],
+    stillmere: [1340, 625],
+    lanternfen: [1385, 722],
     abbeymere: [1365, 815],
     hl3: [1380, 905],           // Wightwood
     drownholm: [1345, 995],
