@@ -602,7 +602,8 @@ laid by the rig, weapons redrawn every frame from the fist) and checks every fra
 scripts/hero-rig-play.py <hero>` (GIFs, onion sheets), `node scripts/hero-rig-page.mjs out=...` (the page: game today | round 22 |
 first pass `-v1.js` | with Fable's fixes, every loop playing). Status, lessons and gaps: `art/briefs/hero-rig.md` "STATUS". Private
 Artifact "Hero animations on the game's skeleton" (https://claude.ai/artifact/6HqwatvK7kdnURqGBCzrj7; rebuild with the page script and `notes=` a weak-spots json, republish with `url`). Gaps told to the owner: no true front-facing heads yet (toward us uses the
-three-quarter head), sideways faces right only, Aldric in re-pose 1. Still concepts: nothing in `src/`. Awaiting the owner's look.
+three-quarter head), sideways faces right only, Aldric in re-pose 1. Still concepts: nothing in `src/`.
+**Second pass** (owner on that page: "they dont look as good as the old animations still ... more expressive and fluid", and Wren's shoulder: "its one shirt but there is a hard black line ... it should be green all through"): the rig welds parts of ONE garment with no line (`body` / `fill` / `weld`), and every hero was redone on six points (solid tapered limbs, one garment no line, the trunk split and pinned to hips / chest / shoulders / head, 2-4 px follow-through, walk feet on one line, attack accents in the trunk): `art/briefs/hero-rig-artist.md` "# Second pass", `art/briefs/hero-rig.md` "Second pass"; tools `scripts/hero-rig-compare.py` (game's figure over the rig at one zoom) and `hero-rig-motion.mjs`. Same Artifact, republished (game today | last seen `-v2.js` | new attempt). Weak spots labelled, not sent to Fable this round. Awaiting the owner's look.
 
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 

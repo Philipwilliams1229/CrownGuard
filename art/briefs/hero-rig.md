@@ -87,3 +87,17 @@ Lessons:
 - Depth: a weapon goes UNDER the head (never over the face), the near arm over it.
 Known gaps (said on the page): walking toward us uses the idle's three-quarter head (no true front heads yet; round
 22's `-down.js` files are three-quarter too, not usable); sideways faces right only; Aldric uses re-pose 1.
+
+## Second pass (same day; owner on the first rigged page: "they dont look as good as the old animations still. The other ones
+were a lot more expressive and fluid ... where the shoulder meets the torso on wren. Its one shirt but there is a hard black line")
+The lead's diagnosis (game's Wren beside the rigged Wren at one zoom, `python3 scripts/hero-rig-compare.py <hero> clip=`): limbs
+were thin outlined tubes, every garment was cut by lines, the trunk was one rigid stamp, nothing trailed, the walk straddled.
+- Rig: SAME-GARMENT WELDING (`body` / `fill` / `weld` on tube, poly, stamp; `_join` and `rows()` in hero-rig.js): a part's navy rim
+  is dropped where it lies over fill of the same body near its root; a dark tone stays on its lower-right edge.
+- Brief: "# Second pass" in hero-rig-artist.md (six points: solid tapered limbs at the idle's widths; one garment no line; the
+  trunk split and pinned to P / C / shoulders / N; follow-through of 2-4 px; walk feet nearly on one line; attack accents in the
+  trunk). Each artist resumed; `-v2.js` = what the owner saw before this pass.
+- `node scripts/hero-rig-motion.mjs` prints the share of pixels changing a frame, game vs rig (a guide only: the first pass
+  already scored 0.75-1.3 of the game's, so stiffness was about HOW parts move, not how many pixels change).
+- Page: `node scripts/hero-rig-page.mjs out=... notes=... [prev=v2]` now shows game today | last seen | new attempt.
+Weak spots were labelled on the page and NOT sent to Fable this round (a fast turn on the owner's note).
