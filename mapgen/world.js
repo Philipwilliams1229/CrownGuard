@@ -245,11 +245,11 @@ export function buildWorld(L) {
   W.liftAt = (x, y) => LIFT * bil(H, x, y);
   return W;
 }
-// the hard region at a point, looked up at a gently warped spot (+-5 units) so a border that the layout drew as a
+// the hard region at a point, looked up at a warped spot (up to ~RWARP units) so a border that the layout drew as a
 // straight segment (the Ravengate's gap, the delta's head) wiggles like a natural line; still hard (no blend).
-const RWARP = 5;
+const RWARP = 9;
 function regionWarped(W, x, y, px) {
-  const wx = (fbm(x / 21, y / 21, 71, 2) - 0.5) * 2 * RWARP, wy = (fbm(x / 21, y / 21, 72, 2) - 0.5) * 2 * RWARP;
+  const wx = (fbm(x / 30, y / 30, 71, 3) - 0.5) * 4 * RWARP, wy = (fbm(x / 30, y / 30, 72, 3) - 0.5) * 4 * RWARP;
   const yy = Math.round((y + wy) * px * 2) / (px * 2), key = yy;
   let rc = W.regRows.get(key);
   if (!rc) { if (W.regRows.size > 30000) W.regRows.clear(); rc = crossings(W.regT, yy); W.regRows.set(key, rc); }
@@ -313,7 +313,7 @@ function biomeOf(W, x, y, rHard) {
   for (let s = 0; s < SOFT.length; s++) {
     const [A, B, S] = SOFT[s]; if (r !== A && r !== B) continue;
     const sd = bil(W.soft[s], x, y); if (!(Math.abs(sd) < S * 2.2)) continue;   // NaN-safe: far or not this pair
-    const warp = (fbm(x / 70, y / 70, 61 + s, 3) - 0.5) * 2 * S * 1.5 + (vn(x / 14, y / 14, 63 + s) - 0.5) * S * 0.6;
+    const warp = (fbm(x / 60, y / 60, 61 + s, 3) - 0.5) * 2 * S * 3.2 + (vn(x / 13, y / 13, 63 + s) - 0.5) * S * 0.9;
     const wb = sstep(-S, S, sd + warp), other = r === A ? B : A, wo = r === A ? wb : 1 - wb;
     if (wo > w2) { w2 = wo; r2 = other; }
   }
