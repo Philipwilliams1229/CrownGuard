@@ -88,7 +88,7 @@ const PAUL_BN = cut(B0, span(20, 25, () => [19, 26]));   // the near (screen rig
 const PAUL_BF = cut(B0, span(21, 25, () => [3, 10]));    // the far one, anchor back (7, 22)
 
 // ---- the halberd: one size in every pose (fig-captain's LEN / GRIP / HK, sized to the idle's 55-px halberd) ----
-const LEN = 66, GRIP = 22, HK = 1.15;   // fourth pass: the head well above the helm when it stands upright
+const LEN = 55, GRIP = 22, HK = 1.15;   // the idle's length: planted upright, the head's top is level with the helm's top (owner: "even thinner now")
 // a point along the haft: t from the near fist toward the tip, s across it (+ = the blade's side)
 const along = (hd, a, bs = 1) => { const d = [Math.sin(a), -Math.cos(a)], n = [-d[1] * bs, d[0] * bs]; return (t, s = 0) => [hd[0] + d[0] * t + n[0] * s, hd[1] + d[1] * t + n[1] * s]; };
 // THE HALBERD (owner: "the halberd still needs work"; the game's captain and the picked idle): a long brown haft (2 px of wood
@@ -117,7 +117,7 @@ const W = 92, H = 80, OX = 36.5;
 // a leg: ONE steel tube that tapers (cuisse 3.3 > knee 3.0 > greave 2.6: 5-6 px of colour, the idle's width), the knee
 // cop a separate plate over it, the leather boot (toe-off on a lifted, trailing foot)
 const legSide = (sh, h, k, an, z, lift, roll = null) => {
-  sh.tube([h, k, an], [3.8, 3.4, 3.0], STEEL, z, { lit: (u) => u < 0.45 });
+  sh.tube([h, k, an], [4.0, 3.5, 3.1], STEEL, z, { lit: (u) => u < 0.45 });
   sh.tube([[k[0] + 0.5, k[1]], [k[0] + 0.51, k[1]]], 3.5, STEEL, z + 0.05);
   // the boot: heel first as the leading foot comes down (toe up), flat while planted, pushing off on the toe behind
   if (roll != null) return bootPoly(sh, an, roll, z + 0.2);
@@ -129,7 +129,7 @@ const legSide = (sh, h, k, an, z, lift, roll = null) => {
 // the navy skirt from the belt to the knee: one cloth (body "skirt"), its hem carried by the knees so the stride swings it,
 // a beat late at the back; the gold hem and diamond ride on it
 const skirt = (sh, P, top, kA, kB, lagX, z, o = {}) => {
-  const fw = Math.max(kA[0], kB[0]), bk = Math.min(kA[0], kB[0]), hy = P[1] - 0.6, w = o.w ?? 6.4;
+  const fw = Math.max(kA[0], kB[0]), bk = Math.min(kA[0], kB[0]), hy = P[1] - 0.6, w = o.w ?? 7.4;
   const front = Math.min(o.maxFront ?? 1e9, Math.max(P[0] + w, fw + 2.6)), back = Math.min(P[0] - w, bk - 2.6) + R.clamp(lagX, -2.5, 2.5);
   const open = R.clamp((fw - P[0]) * 0.35, 0, 1.6);   // the leading knee lifts the front of the hem and opens it
   const pts = [[top[0] - w + 0.2, top[1]], [top[0] + w - 0.2, top[1]], [front, hy - 0.4 - open], [(front + P[0]) / 2, hy + 0.4 - open * 0.5], [(back + P[0]) / 2, hy + 0.4], [back, hy - 0.4]];
@@ -267,6 +267,9 @@ export const drawSide = (sh, F, o = {}) => {
   // his bulk (owner: "too thin"): the back plate's edge seen past the breastplate, so the trunk is as deep as the idle's is broad
   sh.poly([[Cl[0] - 4.5, Cl[1] - 1.5], [Cl[0] - 7.6, Cl[1] - 0.6], [Cl[0] - 8, Cl[1] + 4], [Cl[0] - 7.2, Cl[1] + 9.4], [Cl[0] - 4.5, Cl[1] + 9.4]], STEEL_M, 4.1);
   sh.stamp(CHEST, Cl[0], Cl[1], 4.2, { ax: 5, ay: 2 });
+  // the breastplate's curve forward (owner: "even thinner now"): the plate swells 2-3 px past the stamp's front at the chest,
+  // so chest + pauldron are 16-17 px deep front to back, as stocky as the idle reads
+  sh.poly([[Cl[0] + 4.5, Cl[1] - 1], [Cl[0] + 6.6, Cl[1] + 0.6], [Cl[0] + 7.6, Cl[1] + 3.6], [Cl[0] + 7, Cl[1] + 6.4], [Cl[0] + 5.2, Cl[1] + 8.4], [Cl[0] + 4.5, Cl[1] + 8.4]], STEEL_M, 4.15, { lit: (i, j) => true });
   // the top of the far sleeve, drawn over the chest's far edge and under the pauldron, so the pauldron always sits on an
   // arm (it read as a loose fist on the attack's coil, where the rest of that arm is behind his back)
   { const fx = R.clamp(sF[0] + dC[0], Cl[0] + 5, Cl[0] + 7), d = Math.hypot(fa.mid[0] - sF2[0], fa.mid[1] - sF2[1]) || 1, k = Math.min(1, 4 / d);
@@ -295,8 +298,8 @@ const liftLegs = (V) => {
   const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1) * 0.4;   // a heavy captain: at most half a px over the planted foot
   for (const l of V.legs) {
     l.hip = [l.hip[0] + shift, l.hip[1]];
-    const up = Math.min(3.6, l.lift * 1.15), tuck = Math.min(1, l.lift * 0.4);
-    l.foot = [l.foot[0] - l.side * tuck + shift * 0.3, l.foot[1] - up];
+    const up = Math.min(3.6, l.lift * 1.15);
+    l.foot = [l.foot[0] + shift, l.foot[1] - up];   // the foot rises straight up under its own hip (the feet rule: no tuck, no flare)
     const k = 0.5 + Math.min(0.14, l.lift * 0.05), out = Math.min(1, l.lift * 0.4);
     l.knee = [l.hip[0] + (l.foot[0] - l.hip[0]) * k + l.side * out, l.hip[1] + (l.foot[1] - l.hip[1]) * k];
   }
@@ -309,7 +312,7 @@ const liftLegs = (V) => {
   return V;
 };
 const drawView = (sh, F, s) => {
-  const V = liftLegs(viewPose(F, BONES, s, { sway: 0.1, hipW: 3.9, footW: 3.9 }))   /* the legs close together under him, as the idle stands */, { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
+  const V = liftLegs(viewPose(F, BONES, s, { sway: 0.1, hipW: 4.3, footW: 4.3 }))   /* the legs close together under him, as the idle stands */, { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
   // the near (halberd) arm HANGS from a pauldron seated level with the other one, down to the fist on the haft at his hip
   const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 11.4, bob + 10.5], el = [tx + rs * 10.6, bob + 5.8], shN = [tx + rs * 8, bob + 0.9];   // the idle's span: pauldrons stand out past the chest
   // the far arm swings free, as in the side march (viewPose's arm: the hand rises and falls with its swing)
@@ -324,8 +327,8 @@ const drawView = (sh, F, s) => {
   halberd(sh, hd, a, -GRIP, Z.halb, { len: front ? LEN * 0.92 : LEN * 0.96, bs: rs, tw: tw * rs, hook: 0.45 });
   for (const l of [...V.legs].sort((p, q) => (q.fwd - p.fwd) * s)) {
     const z = Z.legs + (l.fwd * s < 0 ? 0.5 : 0);
-    sh.tube([l.hip, l.knee, l.foot], [3.4, 3.1, 2.8], STEEL, z, { lit: (u) => u < 0.45 });   // 7 px legs, the idle's
-    sh.tube([[l.knee[0], l.knee[1] + 0.4], [l.knee[0] + 0.01, l.knee[1] + 0.4]], 3.2, STEEL, z + 0.05);
+    sh.tube([l.hip, l.knee, l.foot], [3.7, 3.4, 3.1], STEEL, z, { lit: (u) => u < 0.45 });   // 7-8 px legs with their dark side, the idle's
+    sh.tube([[l.knee[0], l.knee[1] + 0.4], [l.knee[0] + 0.01, l.knee[1] + 0.4]], 3.9, STEEL, z + 0.05);   // the knee cop wider than the leg
     sh.stamp(front ? BOOT_F : BOOT_B, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
   }
   // the skirt: its two hem corners ride the knees (a lifted knee lifts its side of the hem)

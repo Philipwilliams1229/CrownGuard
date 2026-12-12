@@ -334,7 +334,7 @@ const drawView = (s) => (sh, F) => {
     sh.tube([l.hip, l.knee, l.foot], [2.3, 2.1, 1.8], "sST", z);
     sh.stamp(s > 0 ? SANDAL_F : l.lift > 1.2 ? SOLE_B : SANDAL_B, f[0], f[1] + BONES.ankle, z + 0.2, { ax: 2, ay: s > 0 || l.lift <= 1.2 ? 3 : 2 });
   }
-  const hem = (l) => l.foot[1] - 1.4 - l.lift * (s > 0 ? 0.15 : 0.4);
+  const hem = (l) => l.foot[1] - 1.4 - l.lift * 0.95;   // the hem lifts with the raised knee so the lifted sandal still shows under it (owner: feet below the hem)
   const [lL, lR] = V.legs[0].foot[0] < V.legs[1].foot[0] ? V.legs : [V.legs[1], V.legs[0]];
   const top = [chX, cy + 9];
   sh.poly([[top[0] - 6.2, top[1]], [top[0] + 6.6, top[1]], [hipX + 7.4, py + 4], [hipX + 8.4 + hs, hem(lR) - 0.8],
@@ -452,7 +452,10 @@ for (const k in RAW) SIDE[k] = { ...RAW[k], pose: (ph) => { const q = { ...sprea
 
 const out = {}; export const PROBLEMS = [];
 for (const [name, draw] of [["front", drawFront], ["back", drawBack]]) {
-  const b = bake({ w: 44, h: H, ox: 21.5, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { const V = draw(sh, F); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
+  // fourth pass (owner: the feet fix "needs to go in for all"): a step toward us moves the foot DOWN the screen, which
+  // put the near sandal below the sheet's bottom edge (only its top two rows showed: a stub, not a foot). The views'
+  // ground is drawn 3 rows up so every end-on sandal shows whole: narrow, straight, under its own hip, below the hem.
+  const b = bake({ w: 44, h: H, ox: 21.5, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { sh.gy = (y) => sh.h - 3.5 + y; const V = draw(sh, F); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {
