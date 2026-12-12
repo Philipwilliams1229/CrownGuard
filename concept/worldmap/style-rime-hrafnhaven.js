@@ -61,7 +61,7 @@ const FLOE = RP(["#6e8fb2", "#a9c3da", "#d3e3f0", "#eef5fb", "#ffffff"]);
 const INK = hx("#1a1626");
 const SNOW3 = [SNOW[1], SNOW[3], SNOW[5]], ROCK3 = [ROCK[1], ROCK[2], ROCK[4]], ICE3 = [ICE[1], ICE[2], ICE[3]], GRAV2 = [GRAV[2], GRAV[3]];
 const SEAB = [SEA[5], SEA[3], SEA[2], SEA[1]], SHELF = hx("#3f8c9c");
-const STOPC = RP(["#8c97c2", "#a6b1d6"]), YARDC = RP(["#7f88a8", "#979fbb"]);
+const STOPC = RP(["#8c97c2", "#a6b1d6"]), YARDC = RP(["#6f7898", "#868faf"]);
 const OGIVES = [];   // filled once the glacier's length is known
 const CREV = [[0.17, -0.32], [0.2, 0.22], [0.23, -0.04], [0.5, 0.42], [0.54, 0.12], [0.91, -0.24], [0.94, 0.26], [0.965, 0.0]];
 const WARM = hx("#ffc864"), WARM2 = hx("#ff9a3c");
@@ -111,7 +111,7 @@ const LAKE = { x: 132, y: 137, rx: 16, ry: 9, lvl: 6 };
 const INFLOW = [[181, 103], [175, 109.5], [170, 115.4], [166.6, 121.4], [162.4, 124.2], [157, 124.8], [153, 124.9], [149, 126.2], [145.4, 129.4], [142.5, 132.5]];
 const CIRQUE = [183.4, 100.6, 4.2, 2.4];
 const OUTFLOW = [[125, 129.5], [122, 124], [120, 119], [118, 114], [116.4, 109.6]];
-const DELTA = { ax: 119.2, ay: 118.5, dir: Math.atan2(-10, -3.4), len: 10.5, half: 0.58 };   // the fjord's head: a gravel delta
+const DELTA = { ax: 119.6, ay: 119.5, dir: Math.atan2(-10, -3.4), len: 14.5, half: 0.66 };   // the fjord's head: a gravel delta
 const FAN = { x: -99, y: -99, r: 0, ax: -99, ay: -99, dir: 0, len: 1, half: 0.4 };          // (the base's fan: none here)
 const fanAt = (x, y, F = FAN) => {                             // r < 1 inside the fan; u along (0 apex), a across (-1..1)
   const dx = x / S - F.ax, dy = y / S - F.ay, c = Math.cos(F.dir), sn = Math.sin(F.dir);
@@ -284,7 +284,8 @@ function buildWorld() {
     const t = near(inf, x, y), tw = U(0.55 + 0.55 * t.t);
     if (t.d < tw + U(5)) { const fl = LAKE.lvl + 34 * Math.pow(1 - t.t, 1.4); if (H > fl) H = H + (fl - H) * sstep(tw + U(5), tw, t.d); }
     // the roads' country stays low and even
-    for (const rd of [road, port]) { const r = near(rd, x, y); if (r.d < U(12)) H = H + (Math.min(H, 7 + Math.max(0, r.d - U(2)) * 0.55) - H) * sstep(U(12), U(2), r.d); }
+    // the road lies ON the snow: no cutting, only a light easing of the cross-slope (at most 2.5 units, spread wide)
+    for (const rd of [road, port]) { const r = near(rd, x, y); if (r.d < U(14)) H -= Math.min(2.5, Math.max(0, H - 7) * 0.12) * sstep(U(14), U(3), r.d); }
     for (const [sx, sy] of STOPS) { const d = Math.hypot(x - U(sx), y - U(sy)); if (d < U(8)) H = H + (Math.min(H, 6) - H) * sstep(U(8), U(5), d); }
     { const f = fanAt(x, y, DELTA); if (f.r < 1.3) H = H + (Math.min(H, 1.5 + 3 * (1 - f.u)) - H) * sstep(1.3, 0.95, f.r); }
     for (const [E, top] of [[TOWN, 7], [MERE, 7], [RUNE, 7]]) { const e = ell(x, y, E); if (e < 1) H = H + (Math.min(H, top) - H) * sstep(1, 0.6, e); }
@@ -320,15 +321,22 @@ function buildWorld() {
     if (mat[i] !== M.SNOW) continue;
     const n = fbm(x / 10, y / 10, 31);
     const gul = ridged(x / 9, y / 26, 35);
-    if (h[i] > 12 && (slope[i] > 0.95 + (n - 0.5) * 0.7 || (slope[i] > 0.5 && gul > 0.86))) mat[i] = M.ROCK;
+    const rdd = Math.min(near(road, x, y).d, near(port, x, y).d), verge = rdd < U(9) ? 0.9 * sstep(U(9), U(5), rdd) : 0;   // a snow verge either side of the road
+    if (h[i] > 12 && (slope[i] > 0.95 + verge + (n - 0.5) * 0.7 || (slope[i] > 0.5 + verge && gul > 0.86))) mat[i] = M.ROCK;
     else if (dL[i] < 5 + n * 5 && h[i] < 9) mat[i] = M.GRAV;
     else if (dL[i] < 4 && h[i] >= 9) mat[i] = M.ROCK;
     { const f = fanAt(x, y, DELTA); if (f.r < 1 && h[i] < 10) { mat[i] = M.FAN; aux[i] = f.u + 10; aux2[i] = f.a; } }
     for (const [E, s1, s2] of [[TOWN, 37, 41], [MERE, 29, 30], [RUNE, 41, 42]]) {
       if (ell(x, y, E, 0) > 1.3) continue;                                   // trampled ground round each building and between them
-      let ye = 9; for (const b of BUILD) { const dd = Math.hypot((x / S - b.x) / (b.w / 8 + 2.2), (y / S - b.y + b.d * 0.5) / (b.d * 0.5 + 1.8)); if (dd < ye) ye = dd; }
-      ye += (fbm(x / 9, y / 9, s1) - 0.5) * 0.7 + (fbm(x / 4, y / 4, s2) - 0.5) * 0.3;
-      if (ye < 0.75 || (ye < 1.05 && bay(x, y) > (ye - 0.75) / 0.3)) mat[i] = M.YARD;
+      // a tight doorstep round each building, a wide yard before the hall, and footpaths from each door to the street
+      let ye = 9; const ux = x / S, uy = y / S;
+      for (const b of BUILD) { const hall = b.k === "hall", dd = Math.hypot((ux - b.x) / (b.w / 8 + (hall ? 3.6 : 0.9)), (uy - b.y + b.d * 0.5 - (hall ? 1.6 : 0)) / (b.d * 0.5 + (hall ? 3.4 : 0.7))); if (dd < ye) ye = dd; }
+      ye += (fbm(x / 9, y / 9, s1) - 0.5) * 0.5 + (fbm(x / 4, y / 4, s2) - 0.5) * 0.3;
+      let path = false;
+      if (E === TOWN) for (const b of BUILD) { if (b.k === "hall" || ell(b.x * S, b.y * S, TOWN, 0) > 1.3) continue;
+        const sx = 133.4, x0 = Math.min(b.x, sx), x1 = Math.max(b.x, sx), py = b.y + 0.4 + 0.35 * Math.sin(ux * 0.9 + b.y);
+        if (ux > x0 && ux < x1 && Math.abs(uy - py) < 0.5 + (fbm(x / 3, y / 3, s2) - 0.5) * 0.5) { path = true; break; } }
+      if (path || ye < 0.75 || (ye < 1.05 && bay(x, y) > (ye - 0.75) / 0.3)) mat[i] = M.YARD;
     }
     lanes.forEach((ln, k) => { const ve = near(ln, x, y); if (ve.d < U(0.65) + (fbm(x / 3, y / 3, 45 + k) - 0.5) * 2) { mat[i] = M.ROAD; aux[i] = U(1.2); aux2[i] = ve.s; } });
     for (const rd of [road, port]) { const r = near(rd, x, y);
@@ -692,7 +700,7 @@ function bake(sunId) {
         if (u > 0.04) for (let j = 0; j < (dl ? 3 : 4); j++) {                                  // braided meltwater threads
           const aj = dl ? -0.55 + j * 0.55 + 0.16 * Math.sin(u * 9 + j * 2.3) : -0.66 + j * 0.42 + 0.17 * Math.sin(u * 8.5 + j * 2.1) + 0.06 * Math.sin(u * 23 + j);
           if (!dl && j === 3 && u < 0.35) continue;
-          if (Math.abs(a - aj) * wpx < 1.05) { c = MILK[1]; break; }
+          if (Math.abs(a - aj) * wpx < (dl ? 1.3 : 1.05)) { c = MILK[1]; break; }
         }
         break; }
       case M.ICE: {
@@ -745,7 +753,15 @@ function bake(sunId) {
         else if (x < PW - 1 && y < GH - 1 && (floe[i + PW] !== id || floe[i + 1] !== id)) c = FLOE[1];
         break; }
       default: {                                                                                 // the sea in flat bands
-        const fan = Math.hypot(x / S - FAN.x, y / S - FAN.y) + (fbm(x / 16, y / 16, 90) - 0.5) * 10;
+        { const f = fanAt(x, y, DELTA);                                                            // the delta's toe runs out under the water: wet gravel, threads, a shallows ring
+          if (f.u > 0.55 && f.r < 1.4) {
+            const wpx = (f.u * DELTA.len * Math.tan(DELTA.half) + 1.2) * S;
+            if (f.r < 1) { c = f.r > 0.86 ? GRAV[1] : (t > 0.4 ? GRAV[2] : GRAV[1]);
+              for (let j = 0; j < 3; j++) { const aj = -0.55 + j * 0.55 + 0.16 * Math.sin(f.u * 9 + j * 2.3); if (Math.abs(f.a - aj) * wpx < 1.3) { c = MILK[1]; break; } }
+              if (f.r > 0.7 && f.u > 0.85 && bay(x, y) < (f.r - 0.7) / 0.3) c = SEAB[0];
+              break; }
+            if (bay(x, y) < 1.15 - (f.r - 1) / 0.4) { c = MILK[4]; break; } } }
+        const fan =Math.hypot(x / S - FAN.x, y / S - FAN.y) + (fbm(x / 16, y / 16, 90) - 0.5) * 10;
         const ni = dI[i] <= dW[i] + 0.5 && dI[i] < 18;                                          // nearest land is a skerry (note 9)
         let iu = 0, iv = 0, iR = 0, ib = 0;
         if (ni) { let bd = 1e9; for (let k = 0; k < ISLES.length; k++) { const s = ISLES[k], e = Math.hypot(x - U(s.x), y - U(s.y)) - U(s.r); if (e < bd) { bd = e; ib = k; } }

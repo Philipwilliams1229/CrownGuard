@@ -680,7 +680,7 @@ function throneHallLow() {
       for (let y = t + 1; y < h; y++) s.set(x, y, (y & 3) === 0 && hash(x >> 1, y, 855) > 0.35 ? St[2] : x > 64 ? St[2] : St[3]); }
     for (const lx of [14, 24, 40, 50]) for (let y = 30; y < h - 3; y++) for (let x = lx; x < lx + 3; x++) if (s.get(x, y) && y > 22 + tops[Math.min(tops.length - 1, (x - 8) * tops.length / 62 | 0)] + 2) s.set(x, y, y < 32 ? St[1] : [26, 24, 28]);   // tall lancets, dark within
     for (let x = 0; x < w; x++) for (let y = h - 2; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [46, 52, 44], 0.35));
-    return s; });
+    return s; })();
 }
 // the gatehouse in the south wall: two half-round towers, the dark arch between them, green braziers either side
 function gatehouse() {
@@ -871,7 +871,7 @@ function bake(sunId) {
       if (dsp < 12 && !road[i]) c = dsp < 8 ? FLUSH[1] : FLUSH[0];               // the spring's wet green patch
       if (dse < 13 && !road[i]) c = dse < 8 ? FLUSH[1] : FLUSH[0]; }   // the seep: a wet green flush, standing water at its heart
     { const bl = blightAt(x, y);   // the dust: the fen dead and grey round the dead king's seat
-      if (bl > 0.1 && !road[i] && !bar[i] && !lane[i] && !inWard(x, y)) c = mix(c, pickG(P.bone, 1.8 + relief * 0.9 + (fbm(x * 0.03, y * 0.03, 931) - 0.5) * 1.6, x, y), smoothstep(0.1, 0.5, bl) * 0.5); }
+      if (bl > 0.1 && !road[i] && !bar[i] && !lane[i] && !inWard(x, y)) c = mix(c, pickG(P.bone, 1.8 + relief * 0.9 + (fbm(x * 0.03, y * 0.03, 931) - 0.5) * 1.6, x, y), smoothstep(0.1, 0.5, bl) * 0.72); }
     if (sd < 0 && !road[i]) {   // a stop: the ground trampled to bare mud in drifts, worn grass between, a ragged edge
       const bare = vnoise(x * 0.06, y * 0.06, 171) - sd * 0.02;
       c = mix(c, bare > 0.62 ? P.mud[3] : P.mud[4], bare > 0.45 ? 0.6 : 0.32);
@@ -1007,19 +1007,39 @@ function bake(sunId) {
   // ---- Dusthold, the dead king's seat: towers at the corners, curtain walls broken in steps, the throne hall against the
   // north wall, the keep in the north-east corner, the gatehouse in the south wall, a breach spilling blocks down the rock ----
   const wall = (pts, sd) => { const o = wallPiece(pts, sd); add(o, o.wx, o.wy); };
-  add(tower(1, 18, 34, 1, 1), 410, 262);
-  wall(wallRun([420, 257], [528, 252], 14, [[0.5, 0.74, 6]]), 901);
-  add(keep(), KEEP.x, KEEP.y);
-  add(throneHall(), 472, 296);
-  wall(wallRun([407, 270], [404, 334], 12, [[0.32, 0.56, 5]]), 902);
-  wall(wallRun([557, 286], [566, 328], 12, [[0.35, 0.75, 8]]), 903);
-  wall(wallRun([414, 342], [556, 336], 11, [[0.07, 0.21, 11], [0.5, 0.68, 11]]), 904);
-  add(tower(2, 16, 26, 1, 0), 406, 347); add(tower(3, 16, 30, 1, 1), 565, 341);
-  add(gatehouse(), 432, 346);
-  add(brazier(), 414, 357); add(brazier(), 451, 357);
-  for (const [dx, dy, sd, b] of [[480, 352, 81, 0.7], [494, 357, 82, 0.6], [506, 351, 83, 0.5], [488, 364, 84, 0.45], [512, 360, 85, 0.4]]) add(cairn(sd, b), dx, dy);   // the breach's fallen blocks
-  // the grave-rows by the east wall: the necromancers' harvest, in ranks
-  for (let r = 0; r < 5; r++) for (let k = 0; k < 9; k++) { const x = 586 + k * 7 + (r & 1) * 3 + (hash(k, r, 961) - 0.5) * 2, y = 354 + r * 9; if (hash(k, r, 962) < 0.12 || kind[(y | 0) * W + (x | 0)] || dW[(y | 0) * W + (x | 0)] < 3) continue; add(grave(k + r * 9), x, y); }
+  const run = (A, B, h, brk, sd) => wall(wallRun(A, B, h, brk), sd);
+  // the inner (upper) ward: tall curtain walls broken in steps, towers of different heights, the great keep, the throne hall
+  run([408, 225], [476, 218], 18, [[0.55, 0.8, 6]], 901); run([476, 218], [548, 223], 18, [[0.2, 0.36, 4]], 905);
+  run([559, 232], [574, 264], 16, [], 906); run([574, 264], [565, 298], 16, [[0.3, 0.8, 9]], 903);
+  run([557, 302], [492, 305], 15, [[0.4, 0.62, 7]], 904); run([448, 307], [412, 308], 15, [], 907);
+  run([400, 300], [392, 268], 16, [[0.3, 0.6, 6]], 902); run([392, 268], [399, 234], 16, [], 908);
+  add(throneHall(), 476, 270);
+  add(greatKeep(), KEEP.x, KEEP.y);
+  add(tower(1, 18, 54, 1, 1), 401, 231); add(tower(4, 16, 44, 1, 0), 556, 229); add(tower(5, 16, 34, 1, 0), 575, 268);
+  add(tower(3, 18, 48, 1, 1), 565, 307); add(tower(2, 16, 40, 1, 0), 405, 312); add(tower(6, 14, 30, 1, 0), 392, 271);
+  add(tower(7, 14, 44, 1, 1), 457, 310); add(tower(8, 14, 50, 1, 0), 484, 309);                              // the inner gate's two towers
+  // the outer (lower) ward: a lower wall, broken right down on the south-east, its own gatehouse and towers
+  run([373, 302], [374, 346], 10, [[0.4, 0.7, 5]], 911); run([378, 351], [426, 363], 10, [[0.5, 0.75, 4]], 912);
+  run([454, 361], [500, 354], 10, [], 913); run([500, 354], [576, 348], 10, [[0.15, 0.7, 10]], 914);
+  run([582, 344], [591, 318], 10, [[0.3, 0.6, 4]], 915); run([589, 312], [568, 303], 9, [], 916);
+  add(tower(11, 14, 28, 1, 0), 372, 300); add(tower(12, 14, 24, 1, 1), 375, 353); add(tower(13, 14, 30, 1, 1), 592, 318); add(tower(14, 14, 22, 1, 0), 580, 351);
+  add(gatehouse(), GATE2.x, GATE2.y + 2);
+  add(brazier(), 420, 371); add(brazier(), 460, 368);
+  for (const [dx, dy, sd, b] of [[516, 364, 81, 0.8], [530, 369, 82, 0.6], [544, 362, 83, 0.6], [524, 377, 84, 0.45], [552, 372, 85, 0.5], [538, 381, 86, 0.4]]) add(cairn(sd, b), dx, dy);   // the breach's fallen blocks
+  // the grave-rows: a field of ranks east of the rock, the necromancers' harvest
+  for (let r = 0; r < 8; r++) for (let k = 0; k < 14; k++) { const x = 612 + k * 7 + (r & 1) * 3 + (hash(k, r, 961) - 0.5) * 2, y = 330 + r * 8, i = (y | 0) * W + (x | 0);
+    if (hash(k, r, 962) < 0.1 || kind[i] || dW[i] < 3 || road[i] || lane[i] || QO[i] < 6) continue; add(grave(k + r * 14), x, y); }
+  // the dead town at the rock's foot, along the processional way: house shells, a few still roofed with green light
+  { const lp = smooth(LANES[0], 8), fits = (sp, x, y) => { for (let yy = 0; yy < sp.h; yy++) for (let xx = 0; xx < sp.w; xx++) { if (!sp.c[yy * sp.w + xx]) continue;
+        const X = x - sp.ax + xx, Y = y - sp.ay + yy; if (X < 0 || Y < 0 || X >= W || Y >= H) return false; const j = Y * W + X;
+        for (const o of [0, 1, -1, W, -W]) { const q = clamp(j + o, 0, N - 1); if (road[q] || lane[q]) return false; } if (kind[j] || dW[j] < 2) return false; }
+      if (items.some((it) => it.house && Math.abs(it.x - x) < 14 && Math.abs(it.y - y) < 10)) return false; return !STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + 6); };
+    let acc = 0, n = 0;
+    for (let k = 0; k < lp.length - 1 && n < 15; k++) { const [ax, ay] = lp[k], [bx, by] = lp[k + 1], L = Math.hypot(bx - ax, by - ay); acc += L; if (acc < 15) continue; acc = 0;
+      const nx = -(by - ay) / L, ny = (bx - ax) / L;
+      for (const sg of [-1, 1]) { const sp = shell(n * 7 + 3, n % 4 === 1); let ok = false;
+        for (const off of [9, 11, 13, 15]) { const x = Math.round(ax + nx * sg * off), y = Math.round(ay + ny * sg * off) + (ny * sg > 0 ? sp.h - 4 : 2);
+          if (fits(sp, x, y)) { add(sp, x, y, { house: 1 }); n++; ok = true; break; } } } } }
   // the blighted dead wood round the rock
   for (let k = 0; k < 900; k++) { const x = R() * W, y = R() * H, i = (y | 0) * W + (x | 0); const bl = blightAt(x, y);
     if (bl < 0.22 || inWard(x, y) || !free(x, y, 6) || D[i] > 0.2 || R() > 0.07 + bl * 0.1) continue;
@@ -1099,10 +1119,11 @@ function bake(sunId) {
   const MW = W + 64, MH = H + 16, mistBase = new Float32Array(MW * MH);   // 32 px of margin east and west, 8 north and south, for the drift
   for (let yy = 0; yy < MH; yy++) for (let x = 0; x < MW; x++) {
     const xx = x - 32, y = clamp(yy - 8, 0, H - 1), hh = Hf[y * W + clamp(xx, 0, W - 1)];
-    const wisp = fbm(xx * 0.0035, y * 0.022, 301, 4), brk = fbm(xx * 0.012, y * 0.05, 302, 3);
+    const wisp = fbm(xx * 0.0072, y * 0.0105, 301, 3), brk = fbm(xx * 0.018, y * 0.024, 302, 2);   // few, large, rounded banks
     const low = clamp(1 - (hh - 1) / 6);
     const lq = lawnQ(clamp(xx, 0, W - 1), y), lawnMist = 0.4 * smoothstep(1.4, 0.6, lq) * smoothstep(0.46, 0.62, fbm(xx * 0.004, y * 0.045, 303, 3));
-    mistBase[yy * MW + x] = Math.max(smoothstep(0.52, 0.72, wisp) * smoothstep(0.35, 0.65, brk) * low, lawnMist);
+    const xc = clamp(xx, 0, W - 1), thin = 0.15 + 0.85 * clamp(Math.min(polyD(OUTER, xc, y), polyD(INNER, xc, y)) / 60);   // thin over Dusthold
+    mistBase[yy * MW + x] = Math.max(smoothstep(0.56, 0.7, wisp) * smoothstep(0.36, 0.6, brk) * low, lawnMist) * thin;
   }
   const wisps = []; { const R2 = rng(77); for (let k = 0; k < 6000 && wisps.length < 16; k++) { const x = R2() * W | 0, y = R2() * H | 0, i = y * W + x;
     if (kind[i] !== 1 || dL[i] < 3 || x < 280 || wisps.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; wisps.push([x, y, R2() * 6.28]); } }
@@ -1163,7 +1184,7 @@ function frameInto(d, B, frame) {
   // crows wheeling over the Lichgate, gulls over the drowned coast: circling, so the loop closes
   const bird = (x, y, flap, c) => { x = Math.round(x); y = Math.round(y); set(x, y, c); if (flap) { set(x - 1, y - 1, c); set(x + 1, y - 1, c); } else { set(x - 1, y, c); set(x + 1, y, c); set(x - 2, y + 1, c, 0.6); set(x + 2, y + 1, c, 0.6); } };
   for (let k = 0; k < 4; k++) { const a = ph + k * 1.57; bird(618 + Math.cos(a) * 40, 318 + Math.sin(a) * 14 + k * 3, (frame + k) % 3 === 0, [30, 26, 30]); }
-  for (let k = 0; k < 3; k++) { const a = ph * 1 + k * 2.09; bird(KEEP.x + 6 + Math.cos(a) * 26, KEEP.y - 44 + Math.sin(a) * 9, (frame + k) % 3 === 1, [30, 26, 30]); }
+  for (let k = 0; k < 3; k++) { const a = ph * 1 + k * 2.09; bird(KEEP.x + 6 + Math.cos(a) * 30, KEEP.y - 96 + Math.sin(a) * 9, (frame + k) % 3 === 1, [30, 26, 30]); }
   for (const [fx, fy, ux, uy] of B.falls) for (let k = 0; k < 7; k++) for (let l = -1; l <= 1; l++) {   // white water tumbling out under each sluice
     const x = Math.round(fx + ux * k - uy * l), y = Math.round(fy + uy * k + ux * l); if (!kind[y * W + x]) continue;
     if (k < 2 || hash(k * 3 + l, frame, 511) > 0.35 + k * 0.08) set(x, y, [226, 232, 224], k < 2 ? 0.9 : 0.75 - k * 0.07); }

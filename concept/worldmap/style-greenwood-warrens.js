@@ -123,6 +123,7 @@ const SUNS = {
 // ---------- the barrow country's own ramps ----------
 const WILD = R("#4b652c", "#5d7a36", "#728f42", "#8aa24f", "#a3b262");
 const HIDE = R("#3e2c20", "#5a402c", "#79583a", "#987650", "#b39467", "#c9ae82");
+const HIDE_D = R("#21160f", "#33231a", "#4a3222", "#634530", "#7f5c3e", "#9c7850"); // the warchief's lodge: smoked hides
 const CHAR = R("#1c1714", "#2a221d", "#3a2f27", "#4c3e32");
 const TRAMP = R("#5e5034", "#74643f", "#8a784c", "#9e8c5c", "#b0a06e");
 const BARG = R("#33502a", "#466a2e", "#5a8234", "#6f973c", "#86aa48", "#9cbb58", "#afc86c");
@@ -140,17 +141,23 @@ const ROAD_S = [[-6, 136], [0, 133.2], [6, 130], [18, 123], [28, 117], [40, 111]
 const ROAD_N = [[110, 75], [101, 68.5], [90, 61.5], [78, 54], [66, 47], [57, 40], [50.5, 33], [47, 25], [45, 16], [44, 7], [43.5, -6]];
 const RIVERS = [ // pts, w (units) at the mouth end; src: thin at the source, full at the end; k 3 = fresh running water
   { id: 0, k: 3, w: 3.4, src: 0.3, pts: [[165, 107.2], [172, 103.6], [181, 100.8], [190, 99.2], [199, 97.4], [208, 95.4], [218, 93], [228, 90.8], [238, 89], [250, 87.4]] },
-  { id: 1, k: 3, w: 1.25, src: 0.35, pts: [[184, 23.6], [184.8, 28.5], [183.6, 33.5], [184.6, 39.5], [185.4, 46], [185.6, 56], [188, 63], [187.2, 70.5], [189.6, 78.5], [191.6, 85.5], [195.2, 91.6], [200.6, 96.4]] },
+  { id: 1, k: 3, w: 1.25, src: 0.35, pts: [[184, 23.6], [185.6, 26.2], [184.2, 29], [184.5, 31.4], [184.8, 34.4], [186.9, 36.8], [185.2, 39.6], [182.4, 43.4], [183, 47.6], [186.8, 50.8], [189.2, 54.8], [186.8, 59.2], [183.6, 62.8], [184.4, 67.2], [188.8, 70.2], [192.2, 74.2], [190.4, 78.8], [188.4, 83], [190.8, 87.4], [195.4, 90.8], [200.6, 96.4]] },
 ];
 const CONFL = [[0, 0.4, 1.5]];          // the Elder past the beck's join is this many px wider
 const SPRINGS = [[165, 107.9, 1.7]];     // the Elder's spring pool under its rock [x, y, r]
 const SNOWSRC = [184.2, 20.4, 2.3, 3.6];   // the snow patch the beck is born under
 const FALL = [30.4, 33.8];               // the beck falls over a rock step between these rows (units)
+const inFall = (yu, e = 0) => (yu > FALL[0] && yu < FALL[1] + e) || (yu > 37.4 && yu < 38.5 + e * 0.5) || (yu > 42.2 && yu < 43.1 + e * 0.5); // the big fall and two small ones lower on the fell
 const SPINE = [[-12, 17], [20, 18.5], [50, 23], [82, 20], [150, 16], [210, 12], [252, 9]];
-const HILLS = [[112, 66, 20, 30], [140, 55.5, 11, 15], [84, 47.5, 9, 12], [133, 97, 8, 10]]; // the warren hill and its knolls [x, y, r, height px]
+const HILLS = [[112, 66, 22, 74], [140, 55.5, 12, 36], [84, 47.5, 10, 28], [133, 97, 9, 24]]; // the warren hill and its knolls [x, y, r, height px]
+const PEAKS = [ // [x, foot below the spine, half-width at the foot, height] (units); back rank first, the front rank drawn over it
+  [-6, 7, 14, 26], [16, 6, 13, 24], [33, 5, 8, 17], [60, 5, 9, 18], [82, 7, 14, 28], [110, 6, 15, 31], [140, 6, 13, 26], [184, 3, 11, 20], [214, 6, 14, 27], [246, 6, 13, 24],
+  [4, 16, 15, 24], [29, 17, 13, 27], [68, 17, 11, 23], [96, 16, 15, 28], [124, 15, 13, 22], [152, 15, 14, 27], [166, 15, 9, 18], [204, 15, 12, 23], [229, 14, 13, 26],
+];
 const CRAGS = [[35.5, 34.5, 1.05], [60.5, 37, 0.85]]; // the Ravengate's two shoulders
 const RUIN = [67, 33.5];                                 // the old border watchtower on the east shoulder
-const GLADE = [70, 86, 6.5];                             // the charcoal burners' glade in the Darkholt
+const GLADE = [70, 86, 6.5];
+const OUTLIERS = [[150, 44, 4, 3], [203, 50, 5, 3], [118, 140, 4, 2.6], [146, 139, 3.5, 2.4], [182, 139, 4, 3], [163, 114, 3.2, 2.2], [199, 129, 4, 3], [215, 74, 4.4, 3], [229, 60, 3.6, 2.6], [124, 122, 3, 2.2]]; // spinneys standing off the woods' edges                             // the charcoal burners' glade in the Darkholt
 const MUSTER = [530, 342, 44, 18];                       // px ellipse: the horde's trampled muster ground
 const PALIS = [ // the palisade runs along the brows (broken, never a ring); a road through one leaves a gate
   [[90.5, 71], [93, 64.5], [97.5, 58.5], [103.5, 54], [110, 51.5]],
@@ -317,7 +324,7 @@ function buildGeo() {
     if (fd > -9) { // the fells: ridged noise at three scales (spurs, ribs, knuckles) under an envelope falling to the foot;
       // the bake reads it in three hard tones a material (lit / mid / shaded), so faces stay small and crisp (round 3, note 8)
       const g = Math.exp(-(((xu - 47) / 17) ** 2));
-      const Hc = (62 + 14 * fbm(xu * 0.03, 2.2, 45, 2)) * (1 - 0.74 * g) * (0.7 + 0.3 * sstep(8, 30, xu));
+      const Hc = (20 + 6 * fbm(xu * 0.03, 2.2, 45, 2)) * (1 - 0.5 * g) * (0.7 + 0.3 * sstep(8, 30, xu));
       const t = (yu - ys) / (yf - ys), env = Hc * (t < 0 ? 1 + Math.max(-0.3, t * 0.25) : Math.pow(1 - clamp(t / 1.25), 1.7));
       const rid = (fx, fy, sd) => 1 - Math.abs(2 * fbm(fx, fy, sd, 3) - 1);
       const rl = rid(x * 0.011, y * 0.02, 43), rm = rid(x * 0.028, y * 0.042, 48), rs = rid(x * 0.07, y * 0.09, 49);
@@ -340,6 +347,22 @@ function buildGeo() {
     }
     Hs[y * W + x] = kind[y * W + x] ? 0 : s / n;
   }
+  // the peaks (round 4 note 3): each a cone seen from the south, a ragged silhouette, its ridge wandering; pk = index + 1,
+  // pkU = across the face (-1 west edge .. 1 east edge), pkV = up the peak (0 foot .. 1 summit)
+  const pk = new Int16Array(N), pkU = new Float32Array(N), pkV = new Float32Array(N);
+  PEAKS.forEach(([px, off, b, ht], pi) => {
+    const fy = spineY(px) + off, ay = fy - ht;
+    for (let y = Math.max(0, Math.floor(ay * U)); y < Math.min(H, Math.ceil((fy + 1) * U)); y++) {
+      const yu = y / U, t = (fy - yu) / ht; if (t < 0 || t > 1) continue;
+      const rx = px + (vn(t * 4, pi, 701) - 0.5) * b * 0.25 * t;
+      const hw = (b * Math.pow(1 - t, 0.95) + (t < 0.22 ? (0.22 - t) * b * 0.9 : 0)) * (1 + (vn(yu * 0.9, pi * 3, 702) - 0.5) * 0.34);
+      for (let x = Math.max(0, Math.floor((rx - hw - 1) * U)); x < Math.min(W, Math.ceil((rx + hw + 1) * U)); x++) {
+        const xu = x / U, u = (xu - rx) / Math.max(0.3, hw), i = y * W + x;
+        if (Math.abs(u) > 1 || kind[i] || roadD[i] < 9) continue;
+        pk[i] = pi + 1; pkU[i] = u; pkV[i] = t; Hs[i] = Math.max(Hs[i], 24);
+      }
+    }
+  });
 
   // the warrens: dug ground on the hill and knolls (digK), the felled ring round them eating into the Darkholt (cutK)
   const digK = new Float32Array(N), cutK = new Float32Array(N);
@@ -359,10 +382,13 @@ function buildGeo() {
     if (kind[i] || bar[i] || roadD[i] < 4.2 * U || laneD[i] < 6 || busy(x, y) || dL[i] < 5 || mW[i] > 0.3) continue;
     const n = (fbm(xu * 0.07, yu * 0.07, 9, 3) - 0.5) * 0.45;
     const dark = 1 - Math.hypot((xu - 62) / 104, (yu - 68) / 35) + n;
-    const cop = Math.max(1 - Math.hypot((xu - 132) / 13, (yu - 130) / 7), 1 - Math.hypot((xu - 156) / 15, (yu - 150) / 8), 1 - Math.hypot((xu - 170) / 9, (yu - 124) / 6)) * 0.55 + (fbm(xu * 0.16, yu * 0.16, 12, 2) - 0.5) * 0.5;
-    const eld = 1 - Math.hypot((xu - 236) / 82, (yu - 152) / 58) + n;
-    const foot = 1 - Math.hypot((xu - 172) / 62, (yu - 58) / 15) + n, spr = 1 - Math.hypot((xu - 166) / 13, (yu - 104) / 8);
-    let k = Math.max(dark, eld * 0.95, cop, foot * 0.9 - Math.max(0, spr) * 2 - (rD[i] < 30 ? 1 : 0)) - mW[i] * 1.5;
+    const wx = xu + (fbm(xu * 0.05, yu * 0.05, 301, 3) - 0.5) * 26, wy = yu + (fbm(xu * 0.05, yu * 0.05, 302, 3) - 0.5) * 16; // warped: bays and tongues
+    const bays = (fbm(xu * 0.17, yu * 0.17, 303, 2) - 0.5) * 0.42;
+    const cop = Math.max(1 - Math.hypot((wx - 132) / 13, (wy - 130) / 7), 1 - Math.hypot((wx - 156) / 15, (wy - 150) / 8), 1 - Math.hypot((wx - 170) / 9, (wy - 124) / 6)) * 0.55 + (fbm(xu * 0.16, yu * 0.16, 12, 2) - 0.5) * 0.5 + bays;
+    const eld = 1 - Math.hypot((wx - 236) / 82, (wy - 152) / 58) + n + bays;
+    let outl = -1; for (const [ox, oy, orx, ory] of OUTLIERS) outl = Math.max(outl, (1 - Math.hypot((xu - ox) / orx, (yu - oy) / ory)) * 0.5 + (vn(xu / 1.5, yu / 1.5, 304) - 0.5) * 0.3);
+    const foot = 1 - Math.hypot((wx - 172) / 62, (wy - 58) / 15) + n + bays, spr = 1 - Math.hypot((xu - 166) / 13, (yu - 104) / 8);
+    let k = Math.max(dark, eld * 0.95, cop, outl, foot * 0.9 - Math.max(0, spr) * 2 - (rD[i] < 30 ? 1 : 0)) - mW[i] * 1.5;
     if (k > 0.1 && cutK[i] > 0) { if (cutK[i] < 0.42) stumpZ[i] = 1; continue; }
     if (k > 0.1) woodK[i] = k;
   }
@@ -418,19 +444,27 @@ function buildGeo() {
     if ((eu < hw || ev < hw) && !(fk === 2 && vn(x / 9, y / 9, 20) > 0.72)) hedge[i] = 1;
   }
 
-  GEO = { croft, stS, stL, barE, laneD, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, H: Hs, mW, rdg: rdgA, gul: gulA, digK, cutK, stumpZ, woodK, fieldId, fieldKind, hedge, crops, inGlade, objs: null };
+  GEO = { pk, pkU, pkV, croft, stS, stL, barE, laneD, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, H: Hs, mW, rdg: rdgA, gul: gulA, digK, cutK, stumpZ, woodK, fieldId, fieldKind, hedge, crops, inGlade, objs: null };
   GEO.objs = placeObjects(GEO);
   // the spoil fans under the burrow mouths (index of the burrow + 1), laid after the objects are placed
   const spoil = new Int16Array(N);
   GEO.burrows.forEach(([bx, by, big], bi) => {
     const L2 = big ? 1.4 : 1;
-    for (let dy = 0; dy <= 12 * L2; dy++) for (let dx = -10 * L2; dx <= 10 * L2; dx++) {
+    for (let dy = 0; dy <= 7 * L2; dy++) for (let dx = -16 * L2; dx <= 16 * L2; dx++) {
       const x = Math.round(bx + dx), y = Math.round(by + dy); if (x < 0 || y < 0 || x >= W || y >= H) continue;
-      const q = Math.hypot(dx / ((3.6 + dy * 0.55) * L2), dy / (10 * L2)) + (vn(x / 2.5, y / 2.5, 81 + bi) - 0.5) * 0.35;
+      const q = Math.hypot(dx / ((5.5 + dy * 1.4) * L2), dy / (6.5 * L2)) + (vn(x / 2.5, y / 2.5, 81 + bi) - 0.5) * 0.35; // a low apron spreading downhill
       const j = y * W + x; if (q < 1 && !kind[j] && roadD[j] > 6.5) spoil[j] = bi + 1;
     }
   });
   GEO.spoil = spoil;
+  // worn earth tracks between neighbouring mouths and up to the lodge; the midden east of the lodge
+  const track = new Uint8Array(N), BW = GEO.burrows;
+  const lay = (ax, ay, bx, by) => { const l = Math.hypot(bx - ax, by - ay); for (let s = 0; s <= l; s += 0.5) { const t = s / l, wob = (vn(s / 9, ax + ay, 711) - 0.5) * 5, x = Math.round(ax + (bx - ax) * t - (by - ay) / l * wob), y = Math.round(ay + (by - ay) * t + (bx - ax) / l * wob);
+    for (const [dx, dy] of [[0, 0], [1, 0]]) { const j = (y + dy) * W + x + dx; if (j >= 0 && j < N && !kind[j] && roadD[j] > 5) track[j] = 1; } } };
+  BW.forEach(([ax, ay], bi) => { const nb = BW.map(([bx, by], bj) => [Math.hypot(bx - ax, by - ay), bx, by, bj]).filter((q) => q[3] !== bi && q[0] < 64).sort((p2, q) => p2[0] - q[0]).slice(0, 2);
+    for (const [, bx, by] of nb) lay(ax, ay + 2, bx, by + 2); if (Math.hypot(ax - 451, ay - 250) < 90 && bi % 2) lay(ax, ay + 2, 451, 256); });
+  for (let y = 258; y < 286; y++) for (let x = 466; x < 500; x++) { const j = y * W + x; if (Math.hypot((x - 483) / 13, (y - 271) / 7) + (vn(x / 3, y / 3, 712) - 0.5) * 0.45 < 1 && !kind[j] && roadD[j] > 6) track[j] = 2; }
+  GEO.track = track;
   const flow = [], still = [];
   for (let i = 0; i < N; i++) {
     if (kind[i] === 3) flow.push(i);
@@ -453,13 +487,13 @@ function placeObjects(G) {
   const roadOK = (x, y, d) => { const j = at(x, y); return j >= 0 && G.roadD[j] >= d && G.laneD[j] >= 3 && !G.kind[j]; };
 
   // ---- the warren hill: the warchief's lodge on its crown, burrow mouths round every flank, palisade runs on the brows ----
-  P("lodge", 430, 250, { w: 40, by: 250 }, 22); occupied.push([450, 236, 24]);
+  P("lodge", 424, 251, { w: 54, by: 251 }, 26); occupied.push([451, 234, 30]);
   P("fire", 470, 262, {}, 3); P("fire", 428, 268, {}, 3);
   const burrows = [];
   const tryBurrow = (x, y, big) => {
     x = Math.round(x); y = Math.round(y);
     if (!roadOK(x, y, 16) || !roadOK(x, y + 9, 12) || G.laneD[at(x, y)] < 9 || G.laneD[at(x, y + 6)] < 6 || !free(x, y, big ? 9 : 7) || G.mW[at(x, y)] > 0.15) return false;
-    burrows.push([x, y, big]); P("burrow", x, y, { big, lit: h2(x, y, 5) < 0.4 }, big ? 9 : 7); return true;
+    burrows.push([x, y, big]); P("burrow", x, y, { big, lit: h2(x, y, 5) < 0.4 }, big ? 10 : 8); return true;
   };
   HILLS.forEach(([hx0, hy0, hr], hi) => {
     const want = [15, 6, 5, 4][hi];
@@ -566,7 +600,7 @@ function placeObjects(G) {
   // pines on the fells' foot thinning up to a tree line; a dark knot of them each side of the pass
   for (let n = 0; n < 30000; n++) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (i < 0 || G.kind[i] || !roadOK(x, y, 9)) continue;
-    const m = G.mW[i]; if (m < 0.06 || m > 0.62 || G.H[i] > 70) continue;
+    const m = G.mW[i], onPk = G.pk[i]; if (onPk ? G.pkV[i] > 0.32 || G.pkV[i] < 0.03 : (m < 0.06 || m > 0.62 || G.H[i] > 70)) continue;
     const pass = Math.hypot(x / U - 46, (y / U - 40) / 1.5) < 18;
     if (R3() > (pass ? 0.12 : 0.09) * (1 - m) || !free(x, y, 3.2)) continue;
     const h = Math.round(9 + R3() * 5 - m * 3); objs.push({ t: "pine", x: Math.round(x), y: Math.round(y), h, by: y }); occupied.push([x, y, 3]);
@@ -593,6 +627,12 @@ function placeObjects(G) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (!okLand(i, x, y)) continue;
     if (G.dL[i] > 5 && G.dL[i] < 11 && R3() < 0.05) lone(x, y, 4.4 + R3() * 1.5, R3() < 0.55 ? ALDER : WILLOW);
   }
+  // alders on the outside of the beck's bends in the meadow
+  { const P0 = RIVERS[1].pts;
+    for (let k = 7; k < P0.length - 1; k++) {
+      const [ax, ay] = P0[k - 1], [bx, by] = P0[k], [cx, cy] = P0[k + 1], nx = bx - (ax + cx) / 2, ny = by - (ay + cy) / 2, l = Math.hypot(nx, ny); if (l < 0.6) continue;
+      for (const [d, s2] of [[2.9, 0], [3.4, 2.4], [3.2, -2.4]]) { const tx = (bx + nx / l * d - ny / l * s2) * U, ty = (by + ny / l * d + nx / l * s2) * U, j = at(tx, ty); if (okLand(j, tx, ty) && G.dL[j] > 3) lone(tx, ty, 3.8 + R3() * 1.4, R3() < 0.7 ? ALDER : WILLOW); }
+    } }
   // reeds at the spring head and the join
   for (let n = 0; n < 2400; n++) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (i < 0 || G.kind[i] || G.roadD[i] < 8) continue;
@@ -784,6 +824,7 @@ function bake(sunName) {
     else if (o.t === "hay" || o.t === "logs" || o.t === "clamp") disc(o.x, o.y, 2.5, 1.4, 3);
   }
 
+  for (let i = 0; i < N; i++) if (G.pk[i]) O[i] = Math.max(O[i], G.pkV[i] * PEAKS[G.pk[i] - 1][3] * U * 0.4);
   // ---- cast shadows: ray toward the sun over height + occluders ----
   const SH = new Uint8Array(N);
   const sx = Lx, sy = Ly, gain = L[2] / lh;
@@ -806,7 +847,7 @@ function bake(sunName) {
   const Ln = Math.hypot(L[0], L[1], L[2]);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xu = x / U, yu = y / U, k = G.kind[i];
-    let c, lk = 0.5;
+    let c, lk = 0.5, hillOn = false;
     if (k === 0) {
       const xl = Math.max(0, x - 1), xr = Math.min(W - 1, x + 1), yt = Math.max(0, y - 1), yb = Math.min(H - 1, y + 1);
       const gx = (G.H[y * W + xr] - G.H[y * W + xl]) / 2, gy = (G.H[yb * W + x] - G.H[yt * W + x]) / 2;
@@ -816,6 +857,7 @@ function bake(sunName) {
       const mott = (fbm(x * 0.018, y * 0.018, 71, 3) - 0.5) * 0.5, bv = 0.52 + rel + mott;
       const mq = Math.hypot((x - MUSTER[0]) / MUSTER[2], (y - MUSTER[1]) / MUSTER[3]) + (fbm(x * 0.05, y * 0.05, 501, 2) - 0.5) * 0.45;
       const w = G.wet[i], wd = G.woodK[i], m = G.mW[i], dg = G.digK[i], sp = G.spoil[i];
+      hillOn = !G.pk[i] && G.digK[i] > -0.15 && G.H[i] > 18 && G.mW[i] < 0.05;
       if (G.bar[i]) { // a gravel bar: wet dark rim, flanks lit toward the sun, a few stones
         const e = G.barE[i], bgx = G.barE[i + 1] - G.barE[i - 1], bgy = G.barE[i + W] - G.barE[i - W], gl = Math.hypot(bgx, bgy) || 1;
         const lit = -(bgx * Lx + bgy * Ly) / gl;
@@ -825,6 +867,20 @@ function bake(sunName) {
           if (e > 1.6 && h2(x, y, 50) < 0.08) c = WSAND[1];
           else if (e > 1.6 && h2(x - Math.round(Lx * 1.4), y - Math.round(Ly * 1.4), 50) < 0.08) c = WSAND[4];
         }
+      } else if (G.pk[i]) { // a peak: lit face toward the sun, shaded face away, spur ribs and gullies, a snowcap reaching down the gullies, a green foot
+        const p = G.pk[i] - 1, u = G.pkU[i], t = G.pkV[i], pz = vn(u * 3 + p * 5, t * 3, 721) - 0.5;
+        const lit = u * Lx > 0, r = frac(Math.abs(u) * 2.6 - t * 0.9 + pz * 0.5 + p * 0.37), crease = r > 0.5 && r < 0.57, rib = r < 0.2;
+        let tone = lit ? 2 : 0; if (rib && Math.abs(u) > 0.08) tone = 1; if (crease) tone = -1;
+        const sl = 0.6 + (h2(p, 0, 722) - 0.5) * 0.16 + pz * 0.14;
+        const snow = t > sl || (crease && t > sl - 0.3) || (rib && t > sl - 0.12);
+        const green = t < 0.17 + pz * 0.16 || (t < 0.3 && h2(x >> 1, y >> 1, 723) < (0.3 - t) * 4);
+        if (snow) c = SNOW[[1, 2, 3, 4][tone + 1]];
+        else if (green) c = FELL[[0, 1, 3, 4][tone + 1]];
+        else c = ROCK[[1, 2, 3, 5][tone + 1]];
+        lk = [0.2, 0.3, 0.6, 0.88][tone + 1];
+        if (Math.abs(u) < 0.05 && t > 0.2 && !lit) c = mix(c, INK, 0.22);                       // the crest line
+        const ed = (j) => G.pk[j] < G.pk[i];                                                        // ground or a peak behind
+        if (ed(i - 1) || ed(i + 1) || ed(i - W) || (t > 0.14 && ed(i + W))) c = mix(c, INK, t < 0.2 ? 0.3 : 0.55);
       } else if (m > 0.05 && G.roadD[i] > 6) { // the Greyfells: snow in the gullies up high, rock on the steep, heather and bent below
         const slope = Math.hypot(gx, gy), sv = (dot - L[2]) / Ln, t = G.rdg[i], hh = G.H[i], gul = G.gul[i];
         const nz = (fbm(x * 0.03, y * 0.03, 44, 2) - 0.5) * 0.16;
@@ -852,6 +908,11 @@ function bake(sunName) {
         if (edge && s <= 0) c = mix(c, INK, 0.25);
         lk = s > 0 ? 0.75 : 0.4;
       }
+      else if (G.track[i] === 2) { // the midden: dark refuse, bones, ash
+        c = h2(x, y, 731) < 0.08 ? hx("#e2d6b8") : vn(x / 2, y / 2, 732) > 0.55 ? SPOIL[0] : vn(x / 3, y / 2, 733) > 0.5 ? CHAR[1] : SPOIL[1];
+        if (!G.track[i + W] || !G.track[i - 1] || !G.track[i + 1]) c = mix(c, INK, 0.35); lk = 0.3;
+      }
+      else if (G.track[i] === 1) c = pick(TRAMP, 0.62 + rel * 0.5 + (h2(x, y, 734) - 0.5) * 0.2, x, y); // worn earth between the mouths
       else if (dg > 0.18) { // the dug hill: torn turf, worn earth paths, bare patches round the lodge
         const bare = fbm(x * 0.06, y * 0.06, 513, 3) + (dg - 0.18) * 0.7;
         c = bare > 0.72 ? pick(SPOIL, 0.45 + rel * 0.6, x, y) : bare > 0.6 ? pick(TRAMP, 0.45 + rel * 0.6 + (vn(x / 3, y / 3, 514) - 0.5) * 0.25, x, y) : pick(WILD, 0.38 + rel * 0.7 + mott * 0.4, x, y);
@@ -904,11 +965,16 @@ function bake(sunName) {
         const lane = Math.floor((G.rLat[i] + 40) / 3), id = G.rId[i];
         if ((G.rLat[i] + 40) % 3 < 1 && h2(lane, id, 9) > 0.55 && frac(G.rS[i] / 17 + h2(lane, id, 10)) < 0.2) c = RIV3[0];
       }
-      if (k === 3 && G.rId[i] === 1 && yu > FALL[0] && yu < FALL[1] + 0.6) c = h2(x, y >> 1, 87) > 0.25 ? hx("#f4fbf8") : hx("#c4e8e0"); // the fall
+      if (k === 3 && G.rId[i] === 1 && inFall(yu, 0.6)) c = h2(x, y >> 1, 87) > 0.25 ? hx("#f4fbf8") : hx("#c4e8e0"); // the fall
       if (k === 3 && G.rId[i] === 1 && yu >= FALL[1] + 0.6 && yu < FALL[1] + 1.4 && h2(x, y, 89) > 0.4) c = hx("#e0f2ee");              // foam in the plunge pool
       if (k === 4 && ((y > 0 && G.kind[i - W] === 0) || (x > 0 && G.kind[i - 1] === 0))) c = hx("#1e3a44");
       lk = 0.55;
       if (golden && d > 2 && h2(x >> 1, y, 88) > 0.993) c = hx("#f6dc9c");
+    }
+    if (k === 0 && G.pk[i]) SH[i] = 0;
+    if (k === 0 && hillOn && !G.spoil[i] && !G.track[i]) { // the warren hills stand up: a lit face toward the sun, a shaded one away
+      const gx2 = G.H[i + 2] - G.H[i - 2], gy2 = G.H[Math.min(N - 1, i + 2 * W)] - G.H[Math.max(0, i - 2 * W)], sv = -(gx2 * Lx + gy2 * Ly) / 4;
+      if (sv < -0.35) c = mix(c, hx("#2a2238"), sv < -1.1 ? 0.42 : 0.26); else if (sv > 0.4) c = mix(c, hx("#f4e0aa"), sv > 1.1 ? 0.2 : 0.1);
     }
     F.rgb[i * 3] = c[0]; F.rgb[i * 3 + 1] = c[1]; F.rgb[i * 3 + 2] = c[2]; F.lk[i] = lk; F.sh[i] = k && SH[i] ? 2 : SH[i];
   }
@@ -925,10 +991,10 @@ function bake(sunName) {
     const winsOf = (s, x, y) => { if (golden) for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const c = s.c[j * s.w + i]; if (c && c[0] === 255 && c[1] === 216) WINS.push([x - s.ox + i, y - s.oy + j]); } };
     if (o.t === "tree") continue;
     else if (o.t === "house" || o.t === "barn" || o.t === "lodge") {
-      const ho = houseSprite(o.t === "lodge" ? { w: o.o.w, roof: HIDE, t: "barn", big: 1 } : { ...o.o, t: o.t }, L, golden);
+      const ho = houseSprite(o.t === "lodge" ? { w: o.o.w, roof: HIDE_D, t: "barn", big: 1 } : { ...o.o, t: o.t }, L, golden);
       stamp(F, ho.s, o.x, o.y, sh, side);
       if (ho.chimney && o.o.smoke) CH.push([o.x + ho.chimney[0], o.y + ho.chimney[1] - 1, 0]);
-      if (o.t === "lodge") { BANNERS.push([o.x + 20, o.y - 31, 2]); CH.push([o.x + 8, o.y - 20, 1]); CH.push([o.x + 32, o.y - 20, 1]); stamp(F, poleSprite(12), o.x + 20, o.y - 19, 0, side, 0.5);
+      if (o.t === "lodge") { BANNERS.push([o.x + 27, o.y - 35, 2]); CH.push([o.x + 9, o.y - 22, 1]); CH.push([o.x + 44, o.y - 22, 1]); CH.push([o.x + 27, o.y - 24, 1]); stamp(F, poleSprite(12), o.x + 27, o.y - 23, 0, side, 0.5);
         for (const dx of [2, 37]) stamp(F, skullPoleSprite(L), o.x + dx, o.y + 1, sh, side, 0.5); }
       winsOf(ho.s, o.x, o.y);
     }
@@ -1225,7 +1291,7 @@ function bridgeSprite(L) { // Wolfrun's timber bridge, running north-south (up t
 
 // ---------- the warrens' sprites ----------
 function burrowSprite(o, L, golden) { // a burrow mouth dug into the slope: a black hole under a timber lintel on two thin props, the turf torn back over it
-  const big = !!o.big, w = big ? 13 : 9, h = big ? 7 : 5, s = sprite(w + 2, h + 3, (w >> 1) + 1, h + 1), lt = L[0] < 0, mid = (w - 1) / 2;
+  const big = !!o.big, w = big ? 15 : 11, h = big ? 6 : 5, s = sprite(w + 2, h + 3, (w >> 1) + 1, h + 1), lt = L[0] < 0, mid = (w - 1) / 2;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const px = i - mid, py = h - 1 - j, edge = Math.abs(px) / (w / 2);           // py 0 = the sill, h-1 = the torn turf above
     if (py === h - 1 && edge > 0.75) continue;                                   // a rounded top
@@ -1293,7 +1359,7 @@ function live(D, f, B) {
     const w = frac(s / P - ph * (id === 0 ? 2 : 3) + h2(lane, id, 3));
     if (w < (id === 0 ? 0.06 : 0.08) && h2(lane, id, 4) > (id === 0 ? 0.5 : 0.35) && G.dW[i] > (id === 0 ? 1.2 : 0.5)) set(i % W, (i / W) | 0, GL, 0.85);
   }
-  for (const i of G.flow) { const y = (i / W) | 0, yu = y / U; if (G.rId[i] === 1 && yu > FALL[0] && yu < FALL[1] + 0.6 && frac(y / 6 - ph * 4 + h2(i % W, 0, 5) * 0.3) < 0.3) set(i % W, y, hx("#ffffff")); }
+  for (const i of G.flow) { const y = (i / W) | 0, yu = y / U; if (G.rId[i] === 1 && inFall(yu, 0.6) && frac(y / 6 - ph * 4 + h2(i % W, 0, 5) * 0.3) < 0.3) set(i % W, y, hx("#ffffff")); }
   for (const i of G.still) if (((h2(i, 1, 106) * 16 + f) | 0) % 16 < 2) set(i % W, (i / W) | 0, golden ? hx("#ffe6b0") : hx("#cfeee8"));
   for (const [sx, sy] of SPRINGS) { const a = ph * TAU; set(sx * U + Math.cos(a) * 1.5, sy * U + Math.sin(a), GL); set(sx * U - Math.cos(a) * 1.5, sy * U - Math.sin(a), GL, 0.6); }
   // fires flicker

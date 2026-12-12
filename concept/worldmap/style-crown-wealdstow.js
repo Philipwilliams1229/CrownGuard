@@ -100,10 +100,10 @@ const stAlong = (u, v) => (u - ST0[0]) * STT[0] + (v - ST0[1]) * STT[1];
 const stCross = (u, v) => (u - ST0[0]) * STN[0] + (v - ST0[1]) * STN[1];
 const stPt = (a, c) => [ST0[0] + STT[0] * a + STN[0] * c, ST0[1] + STT[1] * a + STN[1] * c];
 // croft slots: edges along the street; the lane west leaves at along ~10, the green is on the east at 8.4..14.6
-const CROFT_W = [-1, 3.6, 8.2, 12.6, 16.8, 21.2, 25.4, 29.8];
-const CROFT_E = [-1, 3.8, 8.4, 14.6, 18.8, 23.4, 27.6, 31];
+const CROFT_W = [-12.6, -8.8, -5, -1, 3.6, 8.2, 12.6, 16.8, 21.2, 25.4, 29.8, 33.6, 37.2];
+const CROFT_E = [-1, 3.8, 8.4, 14.6, 18.8, 23.4, 27.6, 31, 35, 38.6];
 const LANE_GAP = [8.2, 12.6], GREEN = [8.4, 14.6];
-const croftLen = (side, k) => 9.5 + 6 * hash(k * 7 + 3, side * 11 + 5);       // how far back each croft runs: a ragged back-line
+const croftLen = (side, k) => ((side ? CROFT_E : CROFT_W)[k] >= 29 ? 8 : 9.5) + ((side ? CROFT_E : CROFT_W)[k] >= 29 ? 3 : 6) * hash(k * 7 + 3, side * 11 + 5);       // how far back each croft runs: a ragged back-line
 const croftKind = (side, k) => [2, 3, 4, 2, 4, 3, 2, 3][(k * 3 + side * 5) % 8];   // 2 garden, 3 orchard, 4 paddock
 
 // water: every water has a source and an end. The Wealdbrook rises at a spring under the Chase's edge, takes a side
@@ -112,7 +112,13 @@ const croftKind = (side, k) => [2, 3, 4, 2, 4, 3, 2, 3][(k * 3 + side * 5) % 8];
 // the Ald. The Wend comes in full from the fen's Weir Pool at the east edge and leaves south; the Dust Mere is fed by
 // a fen burn from the north-east edge and drains into the Wend.
 const WEND = polyInfo([[252, 130], [238, 136.4], [222, 141], [208, 144.2], [196, 147.8], [187, 155], [181, 167], [177, 180]]);
-const BROOK = polyInfo([[68, 8], [70, 20], [74, 32], [78, 44], [81, 56], [83.4, 64.4], [86, 74], [90, 88], [93, 100], [95, 114], [96.6, 126], [97, 132.6]]);
+// the Wealdbrook wanders (lead's fix pass): its old straight course bent by three meanders of different sizes; held
+// straight and square to the lane through the mill reach (the Y, the weir, the bridge), quiet at the spring and the tank
+const BROOK_BASE = [[68, 8], [70, 20], [74, 32], [78, 44], [81, 56], [83.4, 64.4], [86, 74], [90, 88], [93, 100], [95, 114], [96.6, 126], [97, 132.6]];
+const brookAmp = (v) => sstep(8, 20, v) * (1 - sstep(46, 53, v) * (1 - sstep(68, 76, v))) * (1 - sstep(118, 129, v));
+const brookU = (v) => xAtY(BROOK_BASE, clamp(v, 8, 132.6)) + brookAmp(v) * (1 + 0.35 * sstep(74, 90, v)) * (3.4 * Math.sin(v / 8.6 + 0.7) + 1.8 * Math.sin(v / 4.3 + 2.3) + 0.55 * Math.sin(v / 2.4 + 0.5));
+const BROOK = polyInfo([...Array.from({ length: 83 }, (_, k) => [brookU(8 + k * 1.5), 8 + k * 1.5]), [97, 132.6]]);
+const POOLS = [[34.5, 2.6, 0.95], [101, 2.3, 0.8]];   // two pools in the meanders: [v, half-length, extra half-width]
 const SIDE = polyInfo([[44, 26], [49.5, 37], [57, 46], [67, 52], [76, 55], [80.8, 56.2]]);
 const SPILL = polyInfo([[96, 139.4], [96.3, 141.4], [96.5, 143.8]]);
 const OVER = polyInfo([[86.4, 150.6], [82, 154.4], [76, 158], [68, 162], [60, 167], [52, 173]]);
@@ -132,22 +138,7 @@ const ISLES = [
   [229, 139.2, -0.95, 0.3, 2.2, 0.85, 1, 3],      // a reedy eyot in the Wend
   [210.2, 142.6, 0.1, 1, 0.45, 0.4, 2, 4],        // the mere burn's join
 ];
-// fields: big hedged fields (plots far above ~14 x 10 units), bounded by the roads, the brook, the lanes and the Chase
-const FIELDS = [
-  { k: "stubble", p: [[2, 12], [34, 10], [36, 29], [4, 33]], rows: 0.2 },
-  { k: "plough", p: [[4, 37], [38, 33], [48, 50], [6, 58]], rows: -0.3 },
-  { k: "green", p: [[6, 81], [46, 75], [48, 96], [8, 102]], rows: 0.1 },
-  { k: "stubble", p: [[50, 75], [78, 71], [84, 92], [52, 98]], rows: 1.25 },
-  { k: "plough", p: [[8, 106], [48, 101], [52, 128], [10, 134]], rows: 0.15 },
-  { k: "pasture", p: [[55, 102], [87, 98], [90, 122], [57, 127]], rows: 0 },
-  { k: "stubble", p: [[10, 139], [52, 133], [56, 163], [12, 167]], rows: -0.1 },
-  { k: "green", p: [[59, 133], [84, 129], [82, 147], [61, 154]], rows: 0.4 },
-  { k: "plough", p: [[92, 84], [118, 84], [121.5, 100], [96, 102]], rows: 1.1 },
-  { k: "stubble", p: [[100, 106], [123, 104], [119, 124], [102, 126]], rows: 0.3 },
-  { k: "plough", p: [[156, 73], [172, 71], [173, 96], [158, 98]], rows: -0.2 },
-  { k: "green", p: [[136, 109], [156, 118], [152, 140], [130, 137]], rows: 0.6 },
-  { k: "stubble", p: [[132, 148.6], [156, 149.6], [156, 168], [128, 168]], rows: 0.05 },
-];
+// fields: generated as one countryside in build() (a lattice of shared hedge lines); the old list is gone
 
 const MAT = { TRAMP: 19, BANK: 18, GRASS: 1, MOOR: 2, STUB: 3, PLOU: 4, GREEN: 5, ROCK: 6, BAS: 7, SCREE: 8, SNOW: 9, ROAD: 10, PAVE: 11, SHING: 12, QUAY: 13, EARTH: 14, PAST: 15, LANE: 16, BRACK: 17 };
 const RAMP = {
@@ -477,6 +468,7 @@ function build(sunId) {
   const Hf = new Float32Array(W * WR), mat = new Uint8Array(W * WR), wat = new Uint8Array(W * WR), dep = new Float32Array(W * WR), along = new Float32Array(W * WR);
   const tone = new Float32Array(W * WR), isc = new Uint8Array(W * WR), fom = new Uint8Array(W * WR), fenK = new Float32Array(W * WR);
   const I = (x, wy) => (wy - WY0) * W + x;
+  const wdA = new Float32Array(W * WR), cro = new Uint8Array(W * WR);
   const borderAt = (v) => xAtY(BORDER, clamp(v, -39, 209)) ?? 180;
 
   // --- heights, water, materials
@@ -491,7 +483,7 @@ function build(sunId) {
     let sd = 99;
     for (const [P, h0, h1, s0] of STREAMS) {
       const [dq, sq] = nearest(P, u, v); if (dq > 6) continue;
-      const hw = lerp(h0, h1, clamp(sq / P.L[P.L.length - 1])) + (P === BROOK && sq > 48 ? 0.08 : 0);   // the brook gains width below the Y
+      const hw = lerp(h0, h1, clamp(sq / P.L[P.L.length - 1])) + (P === BROOK && sq > 48 ? 0.08 : 0) + (P === BROOK ? POOLS.reduce((a, [pv, pl, pw]) => a + pw * Math.exp(-(((v - pv) / pl) ** 2)), 0) * (0.75 + 0.5 * fbm(u / 1.5, v / 1.5 + 9, 2)) : 0);   // the brook gains width below the Y
       sd = Math.min(sd, dq - hw);
       if (!wk && dq < hw) { wk = 4; d = hw - dq; s = s0 + sq; }
     }
@@ -527,11 +519,13 @@ function build(sunId) {
     // land height: a gently rolling plain, a long low swell that the abbey and the street stand on, the fen low and level
     let h = 7 + 6 * fbm(u / 26, v / 26, 3);
     h += 5 * Math.exp(-(((u - 128) / 30) ** 2 + ((v - 42) / 32) ** 2));
-    const fen = sstep(-6, 9, u - borderAt(v) + (fbm(u / 7, v / 7 + 3, 2) - 0.5) * 14);       // 0 Crownlands .. 1 fen: the border wanders, never a line
+    // 0 Crownlands .. 1 fen over ~46 units; long east-west noise makes turf tongues run east and rush tongues run west
+    const fen = sstep(-24, 22, u - borderAt(v) + (fbm(u / 16 + 40, v / 5.5, 3) - 0.5) * 34 + (fbm(u / 6, v / 6 + 3, 2) - 0.5) * 10);
     h = lerp(h, 4.6 + 1.4 * fbm(u / 5, v / 5, 2), fen * 0.85);
     { const kr = Math.hypot((u - RUIN.u) / 11, (v - RUIN.v) / 8.5) + (fbm(u / 2, v / 2, 2) - 0.5) * 0.15; if (kr < 1.25) h += 9 * sstep(1.25, 0.55, kr); }
     // banks: the land comes down to the water in a low face; the tanks keep a stone kerb
     const wd = Math.min(rv * 1.2, sd * 3.2, (dm - 1) * 5, td * 2.2);       // the brooks run in shallow grassy beds, not trenches
+    wdA[i] = wk ? -1 : wd;
     if (!wk) h = Math.min(h, 3.5 + Math.max(0, wd) * 1.6);
     if (!wk && td >= 0 && td < 1.0) h = Math.max(h, 3.4);
     if (wk) h = 0;
@@ -543,11 +537,12 @@ function build(sunId) {
     const n1 = fbm(u / 9, v / 9, 3), n3 = fbm(u / 1.6 + 7, v / 1.6, 2);
     if (n1 > 0.64 && fbm(u / 4 + 21, v / 4, 2) > 0.62) m = MAT.BRACK;          // a few broad drifts of dead bracken, not speckle
     tone[i] = n3;
-    const fenF = fen + (fbm(u / 5 + 60, v / 5 + 80, 2) - 0.5) * 0.7;
-    if (fenF > 0.12) {                                  // rough pasture going over to fen: dark rush patches grow in number toward the east,
-      const nb = fbm(u / 7 + 5, v / 7 + 90, 3), nf = fbm(u / 10, v / 10 + 50, 3);   // then brown peat flats; no line anywhere
-      m = nb < fenF * 0.95 - 0.12 ? MAT.BANK : MAT.PAST; tone[i] = 0.5 + (fbm(u / 6, v / 6 + 4, 2) - 0.5) * 0.3;
-      if (fenF > 0.5 && nf > 0.66 - fen * 0.1) m = MAT.MOOR;
+    // both grounds are painted and mixed in four flat dithered steps (2-px cells), as the delta border does
+    const fenF = clamp(fen + (fbm(u / 5 + 60, v / 5 + 80, 2) - 0.5) * 0.3), fq = Math.round(fenF * 4) / 4;
+    if (fq > [0, 0.5, 0.75, 0.25][((x >> 1) & 1) * 2 + ((wy >> 1) & 1)]) {   // the fen's ground: rough pasture, rush patches growing
+      const nb = fbm(u / 7 + 5, v / 7 + 90, 3), nf = fbm(u / 10, v / 10 + 50, 3);   // in number and darkness eastward, then peat flats
+      m = nb < fen * 0.85 - 0.08 ? MAT.BANK : MAT.PAST; tone[i] = 0.5 + (fbm(u / 6, v / 6 + 4, 2) - 0.5) * 0.3 - fen * 0.12;
+      if (fen > 0.55 && nf > 0.72 - fen * 0.14) m = MAT.MOOR;
       if (fbm(u / 6 + 30, v / 6, 2) > 0.72 && fen > 0.4 && fen < 0.9) m = MAT.BRACK;
     }
     if (!wk && td >= 0 && td < 1.0) m = MAT.QUAY;
@@ -558,16 +553,6 @@ function build(sunId) {
   const HAt = (x, wy) => { x = clamp(Math.round(x), 0, W - 1); wy = clamp(Math.round(wy), WY0, WY1 - 1); return Hf[I(x, wy)]; };
   // fields
   const fid = new Uint8Array(W * WR);
-  for (const f of FIELDS) {
-    const xs = f.p.map((p) => p[0] * S), ys = f.p.map((p) => p[1] * S), poly = f.p.map((p) => [p[0] * S, p[1] * S]);
-    for (let wy = Math.floor(Math.min(...ys)); wy <= Math.max(...ys); wy++) for (let x = Math.max(0, Math.floor(Math.min(...xs))); x <= Math.min(W - 1, Math.max(...xs)); x++) {
-      if (wy < WY0 || wy >= WY1 || !inPoly(poly, x, wy)) continue;
-      const i = I(x, wy); if (wat[i]) continue;
-      mat[i] = f.k === "stubble" ? MAT.STUB : f.k === "plough" ? MAT.PLOU : f.k === "green" ? MAT.GREEN : MAT.PAST;
-      const row = ((x * Math.cos(f.rows) + wy * Math.sin(f.rows)) % 4 + 4) % 4; tone[i] = (f.k === "plough" ? (row < 1.3 ? 0.25 : row < 2.6 ? 0.5 : 0.62) : f.k === "stubble" ? (row < 1 ? 0.36 : 0.55) : 0.45 + (row < 1 ? -0.1 : 0.04));
-      Hf[i] = Math.min(Hf[i], 11); fid[i] = FIELDS.indexOf(f) + 1;
-    }
-  }
   // roads and lanes (paved road edged with a darker kerb; earth lanes)
   const paintRoad = (P, half, mm) => {
     for (let wy = Math.max(WY0, Math.floor(P.bb[1] * S)); wy < Math.min(WY1, P.bb[3] * S); wy++) for (let x = Math.max(0, Math.floor(P.bb[0] * S)); x < Math.min(W, P.bb[2] * S); x++) {
@@ -589,9 +574,9 @@ function build(sunId) {
   for (const P of ROAD) paintRoad(P, 1.5, MAT.ROAD);
   for (const P of LANES) paintRoad(P, 0.75, P === LANES[1] ? MAT.ROAD : MAT.LANE);
   // the street's frontage and the green, and the cloister garth: worn ground before the houses, a lawn with a cross path
-  for (let wy = Math.round(44 * S); wy < 80 * S; wy++) for (let x = Math.round(105 * S); x < 150 * S; x++) {
+  for (let wy = Math.round(34 * S); wy < 90 * S; wy++) for (let x = Math.round(100 * S); x < 150 * S; x++) {
     const u = x / S, v = wy / S, i = I(x, wy), a = stAlong(u, v), c = stCross(u, v);
-    if (wat[i] || mat[i] === MAT.ROAD || mat[i] === MAT.LANE || a < -1.5 || a > 31) continue;
+    if (wat[i] || mat[i] === MAT.ROAD || mat[i] === MAT.LANE || a < -13 || a > 39) continue;
     const ac = Math.abs(c);
     if (c > 0 && a > GREEN[0] && a < GREEN[1] && c < 8.5 + 1.2 * Math.sin(a * 1.1)) { mat[i] = MAT.GRASS; tone[i] = 0.74; }   // the green
     else if (ac < 4.4 && ac > 1.6) { mat[i] = MAT.TRAMP; tone[i] = 0.5; }
@@ -610,16 +595,78 @@ function build(sunId) {
     if (!side && ed[k] === LANE_GAP[0]) return null;
     if (side && ed[k] === GREEN[0]) return null;
     const len = croftLen(side, k) + (fbm(a / 3, side * 9, 2) - 0.5) * 1.6;
-    if (ac > len || inPoly(PRECINCT, u, v)) return null;
+    if (ac > len || inPoly(PRECINCT, u, v) || Math.hypot(u - STOPS.ir1[0], v - STOPS.ir1[1]) < 7) return null;
     return { side, k, a, ac, len, kind: croftKind(side, k) };
   };
-  for (let wy = Math.round(40 * S); wy < 84 * S; wy++) for (let x = Math.round(98 * S); x < 150 * S; x++) {
+  for (let wy = Math.round(32 * S); wy < 92 * S; wy++) for (let x = Math.round(95 * S); x < 155 * S; x++) {
     const u = x / S, v = wy / S, i = I(x, wy); if (wat[i] || mat[i] === MAT.ROAD || mat[i] === MAT.LANE) continue;
     const cf = croftAt(u, v); if (!cf) continue;
-    fid[i] = 0;
+    fid[i] = 0; cro[i] = 1;
     if (cf.kind === 2) { mat[i] = MAT.GREEN; const row = ((cf.ac * S) % 3 + 3) % 3; tone[i] = row < 1 ? 0.34 : 0.58; }            // beds and rows
-    else if (cf.kind === 4) { mat[i] = MAT.STUB; tone[i] = 0.5 + (hash(x >> 2, wy >> 2) - 0.5) * 0.1; }
-    else { mat[i] = MAT.PAST; tone[i] = 0.62; }
+    else if (cf.kind === 4) { mat[i] = MAT.STUB; const row = ((cf.a * S) % 4 + 4) % 4; tone[i] = row < 1.2 ? 0.46 : 0.76; }   // hay, in windrows
+    else { mat[i] = MAT.GREEN; tone[i] = 0.82; }                                                                // orchard grass, mown short and pale
+  }
+  // THE FIELDS (lead's fix pass): one countryside, not stickers. A jittered lattice of hedge lines over the whole
+  // farmland, so neighbours share ONE hedge; some cells pair into bigger fields; each field is clipped by the roads,
+  // lanes, brook, crofts, the close, the woods and the yards, so what lies between fields is a lane, a hedge or water.
+  // Crops give way to pasture toward the village and the fen; no field is laid out in the fen itself.
+  const GX = [-6, 15, 35, 56, 78, 100, 120, 142, 163, 186, 210, 246], GY = [-8, 12, 29, 46, 63, 80, 97, 113, 130, 147, 172];
+  const NX = GX.length, NY = GY.length, NC = NX - 1;
+  const gv = (i, j) => { const e = i === 0 || i === NX - 1 || j === 0 || j === NY - 1; const ex = i === 0 || i === NX - 1, ey = j === 0 || j === NY - 1;   // whole rows and columns kink, so no hedge line runs on across the map
+    return [GX[i] + (ex ? 0 : 5.5 * Math.sin(j * 1.9 + i * 0.7) + (hash(i * 13 + 1, j * 7 + 3) - 0.5) * 9), GY[j] + (ey ? 0 : 4.2 * Math.sin(i * 2.3 + j * 0.9) + (hash(i * 5 + 9, j * 11 + 2) - 0.5) * 6)]; };
+  const par = []; const root = (a) => (par[a] === a ? a : (par[a] = root(par[a])));
+  for (let k = 0; k < NC * (NY - 1); k++) par[k] = k;
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NC; i++) { const k = j * NC + i, r = hash(i * 31 + 7, j * 17 + 5); if (r < 0.2 && i + 1 < NC) par[root(k + 1)] = root(k); else if (r > 0.84 && j + 2 < NY) par[root(k + NC)] = root(k); }
+  const FK = [null], gid = new Map();
+  const fenAtC = (u, v) => fenK[I(clamp(Math.round(u * S), 0, W - 1), clamp(Math.round(v * S), WY0, WY1 - 1))];
+  const fidOfCell = (k) => {
+    const r = root(k); if (gid.has(r)) return gid.get(r);
+    const i = r % NC, j = (r / NC) | 0, q = [gv(i, j), gv(i + 1, j), gv(i + 1, j + 1), gv(i, j + 1)];
+    const cu = (q[0][0] + q[2][0]) / 2, cv = (q[0][1] + q[2][1]) / 2, fc = fenAtC(cu, cv), h = hash(i * 7 + 2, j * 23 + 9);
+    let id = 0;
+    if (fc < 0.4 + (hash(i * 3, j * 5 + 1) - 0.5) * 0.24) {
+      const pPast = 0.16 + 0.5 * sstep(42, 22, Math.hypot(cu - 126, cv - 62)) + 0.7 * sstep(0.08, 0.3, fc);
+      const k2 = h < pPast ? "pasture" : ["stubble", "plough", "green", "stubble", "plough"][(hash(i + 40, j + 7) * 5) | 0];
+      const edge = hash(i + 3, j + 77) < 0.5 ? Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) : Math.atan2(q[3][1] - q[0][1], q[3][0] - q[0][0]);
+      FK.push({ k: k2, rows: edge + Math.PI / 2, cow: hash(i, j + 3) < 0.35 }); id = FK.length - 1;
+    }
+    gid.set(r, id); return id;
+  };
+  const paintF = (i, x, wy, id) => {
+    const f = FK[id]; mat[i] = f.k === "stubble" ? MAT.STUB : f.k === "plough" ? MAT.PLOU : f.k === "green" ? MAT.GREEN : MAT.PAST;
+    const row = ((x * Math.cos(f.rows) + wy * Math.sin(f.rows)) % 4 + 4) % 4;
+    tone[i] = f.k === "plough" ? (row < 1.3 ? 0.25 : row < 2.6 ? 0.5 : 0.62) : f.k === "stubble" ? (row < 1 ? 0.36 : 0.55) : f.k === "green" ? 0.45 + (row < 1 ? -0.1 : 0.04) : 0.52 + (hash(x >> 2, wy >> 2) - 0.5) * 0.08;
+    Hf[i] = Math.min(Hf[i], 11); fid[i] = id;
+  };
+  const XWOODS = [[CHASE.u, CHASE.v, CHASE.rx, CHASE.ry], [44, 21, 9, 6], [168, 4, 12, 9], [212, 52, 13, 7], [232, 18, 9, 6], [196, 98, 6, 4]];
+  const XYARDS = [[24, 65.6], [150.4, 63.4], [160.6, 142.4]];
+  const hardM = (j) => { const m = mat[j]; return m === MAT.ROAD || m === MAT.LANE || m === MAT.PAVE || m === MAT.QUAY || m === MAT.TRAMP; };
+  const noField = (u, v, x, wy, i) => {
+    if (wat[i] || wdA[i] < 2.4 || cro[i] || hardM(i)) return true;
+    for (const [dx, dy] of [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]]) { const xx = x + dx, yy = wy + dy; if (xx >= 0 && xx < W && yy >= WY0 && yy < WY1 && hardM(I(xx, yy))) return true; }
+    if (fenK[i] > 0.62) return true;
+    if (inPoly(PRECINCT, u, v) || [[-0.8, 0], [0.8, 0], [0, -0.8], [0, 0.8]].some(([a, b]) => inPoly(PRECINCT, u + a, v + b))) return true;
+    const a = stAlong(u, v), c = stCross(u, v);
+    if (a > -13 && a < 39 && Math.abs(c) < 5) return true;
+    if (c > 0 && a > GREEN[0] - 0.5 && a < GREEN[1] + 0.5 && c < 10.5) return true;
+    if (Object.values(STOPS).some(([p, q]) => Math.hypot(u - p, v - q) < 7.5)) return true;
+    if (TANKS.some(([p, q, r2, e]) => u > p - 2.5 && u < r2 + 2.5 && v > q - 2.5 && v < e + 2.5)) return true;
+    if (Math.hypot(u - RUIN.u, (v - RUIN.v) * 1.2) < 11) return true;
+    if (XWOODS.some(([wu, wv, rx, ry]) => Math.hypot((u - wu) / rx, (v - wv) / ry) < 1.08)) return true;
+    if (XYARDS.some(([fu, fv]) => u > fu - 7 && u < fu + 12.5 && v > fv - 6.2 && v < fv + 5.8)) return true;
+    if (u > 79.5 && u < 93.5 && v > 55 && v < 63.6) return true;                       // the mill and its shed
+    if (SPRINGS.some(([p, q]) => Math.hypot(u - p, v - q) < 3.6)) return true;
+    return false;
+  };
+  for (let j = 0; j < NY - 1; j++) for (let ii = 0; ii < NC; ii++) {
+    const id = fidOfCell(j * NC + ii); if (!id) continue;
+    const poly = [gv(ii, j), gv(ii + 1, j), gv(ii + 1, j + 1), gv(ii, j + 1)].map(([a, b]) => [a * S, b * S]);
+    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+    for (let wy = Math.max(WY0, Math.floor(Math.min(...ys))); wy <= Math.min(WY1 - 1, Math.ceil(Math.max(...ys))); wy++) for (let x = Math.max(0, Math.floor(Math.min(...xs))); x <= Math.min(W - 1, Math.ceil(Math.max(...xs))); x++) {
+      if (!inPoly(poly, x + 0.5, wy + 0.5)) continue;
+      const i = I(x, wy); if (fid[i] || noField(x / S, wy / S, x, wy, i)) continue;
+      paintF(i, x, wy, id);
+    }
   }
   // bridges (round 3, note 7): walk the road's own centre line out of the water both ways, then lift every pixel
   // of the road between the two abutments into a deck; nothing is placed by hand
@@ -656,17 +703,26 @@ function build(sunId) {
   // flood-filled; a piece under ~56 x 40 art px (or thinner than 28 px either way) goes back to verge grass
   {
     const isF = (i) => fid[i] && (mat[i] === MAT.STUB || mat[i] === MAT.PLOU || mat[i] === MAT.GREEN || mat[i] === MAT.PAST);
-    const seen = new Uint8Array(W * WR), kept = [], dropped = [];
+    let kept = []; const dropped = [], merged = [], paddocks = [];
+    for (let pass = 0; pass < 3; pass++) { const seen = new Uint8Array(W * WR); kept = [];
     for (let wy = WY0; wy < WY1; wy++) for (let x = 0; x < W; x++) {
       const i0 = I(x, wy); if (seen[i0] || !isF(i0)) continue;
       const id = fid[i0], st = [[x, wy]], px = []; seen[i0] = 1; let x0 = x, x1 = x, y0 = wy, y1 = wy;
       while (st.length) { const [cx, cy] = st.pop(); px.push(I(cx, cy)); x0 = Math.min(x0, cx); x1 = Math.max(x1, cx); y0 = Math.min(y0, cy); y1 = Math.max(y1, cy);
         for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) { if (nx < 0 || nx >= W || ny < WY0 || ny >= WY1) continue; const j = I(nx, ny); if (!seen[j] && isF(j) && fid[j] === id) { seen[j] = 1; st.push([nx, ny]); } } }
       const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-      if (px.length < 1600 || bw < 28 || bh < 28) { for (const j of px) { mat[j] = MAT.GRASS; tone[j] = 0.5; } dropped.push(`f${id} ${bw}x${bh} ${px.length}px`); }
-      else kept.push(`f${id} ${bw}x${bh}`);
+      if (px.length >= 1600 && bw >= 28 && bh >= 28) { kept.push(`f${id} ${bw}x${bh}`); continue; }
+      // a small piece joins the field it shares a hedge with; alone (cut off by roads and water) it is a hedged paddock
+      // of pasture if it is big enough to read, else verge grass
+      const cnt = new Map();
+      for (const j of px) { const x_ = j % W, y_ = ((j / W) | 0) + WY0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x_ + dx, yy = y_ + dy; if (xx < 0 || xx >= W || yy < WY0 || yy >= WY1) continue; const o = fid[I(xx, yy)]; if (o && o !== id && isF(I(xx, yy))) cnt.set(o, (cnt.get(o) || 0) + 1); } }
+      let nb = 0, best = 0; for (const [o, c] of cnt) if (c > best) { best = c; nb = o; }
+      if (nb) { for (const j of px) paintF(j, j % W, ((j / W) | 0) + WY0, nb); merged.push(`f${id}->f${nb} ${px.length}px`); }
+      else if (px.length >= 1200 && bw >= 28 && bh >= 28) { for (const j of px) { mat[j] = MAT.PAST; tone[j] = 0.55; } paddocks.push(`f${id} ${bw}x${bh} at ${x0},${y0}`); }
+      else { for (const j of px) { mat[j] = MAT.GRASS; tone[j] = 0.5; fid[j] = 0; } dropped.push(`f${id} ${bw}x${bh} ${px.length}px at ${x0},${y0}`); }
     }
-    REPORT.fields = { kept, dropped };
+    }
+    REPORT.fields = { kept: kept.length, merged, paddocks, dropped };
   }
 
   // wet banks: a darker lip of grass where the land meets the brook, the river and the mere
@@ -684,11 +740,12 @@ function build(sunId) {
   const waterNear = (u, v, r) => { for (let a = 0; a < 6.28; a += 0.8) if (!landAt(u + Math.cos(a) * r, v + Math.sin(a) * r)) return true; return !landAt(u, v); };
   const matAt = (u, v) => { const x = clamp(Math.round(u * S), 0, W - 1), wy = clamp(Math.round(v * S), WY0, WY1 - 1); return mat[I(x, wy)]; };
   const inClose = (u, v, k = 0) => inPoly(PRECINCT, u, v) || (k && [[-k, 0], [k, 0], [0, -k], [0, k]].some(([a, b]) => inPoly(PRECINCT, u + a, v + b)));
-  const inStreet = (u, v) => { const a = stAlong(u, v); return a > -2 && a < 32 && Math.abs(stCross(u, v)) < 5; };
+  const inStreet = (u, v) => { const a = stAlong(u, v); return a > -13 && a < 39 && Math.abs(stCross(u, v)) < 5; };
   let GRP = 0, grp = 0;
   const add = (sp, u, v, o = {}) => objs.push({ sp, X: u * S, Y: v * S, g: grp, ...o });
   const place = (kind, u, v, s = rnd()) => add(treeSprite(kind, s, (u * 131 + v * 71) | 0), u, v);
-  const fieldAt = (u, v) => FIELDS.some((f) => inPoly(f.p, u, v)) || croftAt(u, v) || inStreet(u, v) || inClose(u, v, 1.5) || Math.hypot(u - RUIN.u, (v - RUIN.v) * 1.2) < 10 ||
+  const fidAt = (u, v) => fid[I(clamp(Math.round(u * S), 0, W - 1), clamp(Math.round(v * S), WY0, WY1 - 1))];
+  const fieldAt = (u, v) => fidAt(u, v) > 0 || croftAt(u, v) || inStreet(u, v) || inClose(u, v, 1.5) || Math.hypot(u - RUIN.u, (v - RUIN.v) * 1.2) < 10 ||
     TANKS.some(([a, b, c, e]) => u > a - 2.5 && u < c + 2.5 && v > b - 2.5 && v < e + 2.5);
   // woods: the King's Chase (old oak and beech with gold larch), a spinney over the side burn's spring
   RNG = 12345;
@@ -721,13 +778,39 @@ function build(sunId) {
     if (nearW && waterNear(u, v, 1.6)) continue;
     place(nearW ? (rnd() < 0.7 ? "oak" : "thorn") : fenL ? (rnd() < 0.6 ? "thorn" : "oak") : ["beech", "oak", "oak", "thorn"][(rnd() * 4) | 0], u, v);
   }
-  // bare thorn hedges round every field, with an oak standard here and there
-  for (const f of FIELDS) for (let e = 0; e < 4; e++) {
-    const a = f.p[e], b = f.p[(e + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    for (let t = 0; t < L; t += 1.15 + rnd() * 0.5) {
-      const u = lerp(a[0], b[0], t / L), v = lerp(a[1], b[1], t / L);
-      if (!landAt(u, v) || waterNear(u, v, 0.9) || roadNear(u, v, 1.9) || stopClear(u, v, 6.5) || rnd() < 0.08) continue;
-      place(rnd() < 0.06 ? "oak" : "thorn", u, v, rnd() * 0.6);
+  // the hedges: laid along the painted fields' edges, one hedge on every shared edge (from the lower id's side), one along
+  // a road, a lane or the brook; none where a croft's own back hedge already stands; an oak standard here and there
+  {
+    const G = 6, TW = Math.ceil(W / G) + 1, taken = new Uint8Array(TW * (Math.ceil(WR / G) + 2));
+    for (let wy = WY0 + 1; wy < WY1 - 1; wy++) for (let x = 1; x < W - 1; x++) {
+      const i = I(x, wy), id = fid[i]; if (!id) continue;
+      let edge = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const o = fid[I(x + dx, wy + dy)]; if (o !== id && (o === 0 || o > id)) edge = 1; }
+      if (!edge) continue;
+      let nearC = 0, nearW = 0;
+      for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [4, 0], [-4, 0], [0, 4], [0, -4]]) { const xx = clamp(x + dx, 0, W - 1), yy = clamp(wy + dy, WY0, WY1 - 1), j = I(xx, yy); if (cro[j]) nearC = 1; if (wat[j] || wdA[j] < 1.2) nearW = 1; }
+      if (nearC) continue;
+      const t = (((wy - WY0) / G) | 0) * TW + ((x / G) | 0); if (taken[t]) continue; taken[t] = 1;
+      if (rnd() < (nearW ? 0.7 : 0.07)) continue;          // along the water the hedge thins to a few bushes: the bends show
+      const u = x / S, v = wy / S;
+      place(nearW ? (rnd() < 0.3 ? "oak" : "thorn") : rnd() < 0.05 ? "oak" : "thorn", u, v, nearW ? 0.15 + rnd() * 0.3 : rnd() * 0.6);
+    }
+  }
+  // alders on the outside of the Wealdbrook's bends
+  for (let v = 12; v < 127; v += 0.7) {
+    const c2 = brookU(v + 1.2) - 2 * brookU(v) + brookU(v - 1.2); if (Math.abs(c2) < 0.13) continue;
+    const sg = c2 > 0 ? -1 : 1, u = brookU(v) + sg * (1.4 + rnd() * 1.2), vv = v + (rnd() - 0.5) * 0.6;
+    if (rnd() < 0.62 || !landAt(u, vv) || waterNear(u, vv, 0.9) || roadNear(u, vv, 2.2) || stopClear(u, vv) || inClose(u, vv)) continue;
+    place(rnd() < 0.85 ? "oak" : "thorn", u, vv, 0.15 + rnd() * 0.35);
+  }
+  // sheep, and a few cattle, out on the pasture fields: small flocks, never on an edge
+  {
+    const beast = (cow) => { const w = cow ? 4 : 3, sp = new Sp(w + 1, 3, 2, 2), c = cow ? ["#4a2a1c", "#7a4a2a"] : ["#b8b09a", "#e8e0cc"];
+      for (let x = 0; x < w; x++) { sp.set(x, 0, grade(c[1], 0.85)); sp.set(x, 1, grade(c[0], 0.6)); } sp.set(w, 0, grade(cow ? "#2c1e18" : "#3a3436", 0.5)); sp.set(0, 2, grade("#2c1e18", 0.4)); sp.set(w - 1, 2, grade("#2c1e18", 0.4)); return sp; };
+    for (let wy = WY0 + 8; wy < WY1 - 8; wy += 5) for (let x = 8; x < W - 8; x += 5) {
+      const i = I(x, wy), id = fid[i]; if (!id || FK[id].k !== "pasture") continue;
+      if (fbm(x / 22 + id, wy / 22, 2) < 0.6 || hash(x, wy + 5) > 0.42) continue;
+      if ([[8, 0], [-8, 0], [0, 8], [0, -8]].some(([dx, dy]) => fid[I(x + dx, wy + dy)] !== id)) continue;
+      add(beast(FK[id].cow), (x + (hash(x, wy) - 0.5) * 3) / S, (wy + (hash(wy, x) - 0.5) * 3) / S);
     }
   }
   // the crofts' hedges: down each side and across the back; apple trees in the orchards
@@ -763,7 +846,7 @@ function build(sunId) {
     for (let k = 0; k + 1 < ed.length; k++) {
       if ((!side && ed[k] === LANE_GAP[0]) || (side && ed[k] === GREEN[0])) continue;
       const a = (ed[k] + ed[k + 1]) / 2 + (hash(k, side + 40) - 0.5) * 0.6, [u, v] = stPt(a, sg * (side ? 3.9 : 4.0));
-      if (stopClear(u, v, 6.5) || (!side && k === 1)) continue;   // the west slot by the lane is the inn's
+      if (stopClear(u, v, 6.5) || (!side && ed[k] === 3.6)) continue;   // the west slot by the lane is the inn's
       cottage(u, v, ROOFS[(k + side * 3) % 4], WALLS[(k * 5 + side) % 4], hash(k, side) < 0.5, { gable: (k + side) % 3 === 1 });
     }
   }
@@ -808,7 +891,7 @@ function build(sunId) {
     add(trough(), u + 2.4, v + 1.2);
     const rick = new Sp(7, 7, 3, 6); blob(rick, 3.5, 3.5, 2.6, 2.4, ROOF_THATCH, { seed: u, rag: 0.2, tex: 0.1 }); rick.outline(0.5); add(rick, u - 2.4, v - 1.6);
     grp = 0;
-    for (let a = 0; a < 40; a++) { const e = (a / 10) | 0, t = (a % 10) / 10, cs = [[-6, -5], [11, -5], [11, 4.5], [-6, 4.5]], p0 = cs[e], p1 = cs[(e + 1) % 4], uu = u + lerp(p0[0], p1[0], t), vv = v + lerp(p0[1], p1[1], t); if (landAt(uu, vv) && !roadNear(uu, vv, 1.8) && !stopClear(uu, vv, 6.5) && !waterNear(uu, vv, 1.2) && !FIELDS.some((f) => inPoly(f.p, uu, vv))) place(rnd() < 0.1 ? "oak" : "thorn", uu, vv, rnd() * 0.6); }
+    for (let a = 0; a < 40; a++) { const e = (a / 10) | 0, t = (a % 10) / 10, cs = [[-6, -5], [11, -5], [11, 4.5], [-6, 4.5]], p0 = cs[e], p1 = cs[(e + 1) % 4], uu = u + lerp(p0[0], p1[0], t), vv = v + lerp(p0[1], p1[1], t); if (landAt(uu, vv) && !roadNear(uu, vv, 1.8) && !stopClear(uu, vv, 6.5) && !waterNear(uu, vv, 1.2) && !fidAt(uu, vv)) place(rnd() < 0.1 ? "oak" : "thorn", uu, vv, rnd() * 0.6); }
   };
   RNG = 99;
   farm(24, 65.6); farm(150.4, 63.4); farm(160.6, 142.4);
