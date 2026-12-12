@@ -141,8 +141,8 @@ const isleIn = (s, k, x, y) => {
   let u = dx * ca + dy * sa; const v = -dx * sa + dy * ca, th = Math.atan2(v, u);
   u = u > 0 ? u / 1.7 : u / 0.95;
   const vv = v * (u > 0 ? 1 + u / (R * 1.4) : 1);
-  const lob = 1 + 0.22 * Math.sin(2 * th + k * 1.7) + 0.14 * Math.sin(3 * th + k * 2.9) + 0.07 * Math.sin(5 * th + k * 0.8);
-  return Math.hypot(u, vv) < R * lob + ((fbm(x / 7, y / 7, 9) - 0.5) * 9 + (fbm(x / 3, y / 3, 19) - 0.5) * 3) * Math.min(1, R / U(3));
+  const lob = 1 + 0.2 * Math.sin(2 * th + k * 1.7) + 0.07 * Math.sin(3 * th + k * 2.9) + 0.1 * Math.sin(5 * th + k * 0.8) + 0.06 * Math.sin(7 * th + k * 2.3);
+  return Math.hypot(u, vv) < R * lob + ((fbm(x / 7, y / 7, 9) - 0.5) * 9 + (fbm(x / 3, y / 3, 19) - 0.5) * 3) * Math.max(0.5, Math.min(1, R / U(3)));
 };
 const BERGS = [[391, 452, 2.2], [407, 451, 1.6], [400, 458, 1.2], [378, 450, 4], [398, 445, 3], [366, 460, 2.5], [410, 458, 2], [388, 466, 3.5], [352, 452, 2]];
 const ALD = [[101, 122], [107, 131], [116, 138], [120, 145], [124, 152], [129, 160], [133, 170]];
@@ -771,7 +771,7 @@ function bake(sunId) {
     }
     if (isk[i] >= 0) {                                                                         // note 9: a skerry's top is rock by the rock rule, snow on it
       const s = ISLES[isk[i]], R = U(s.r), dl = dL[i], lt = lit[i], ex = x - U(s.x);
-      if (dl < 1.4 + hash(x, y, 95) * 0.9) c = bay(x, y) < 0.7 ? ROCK[0] : ROCK[1];             // the dark wet edge at the waterline
+      if (dl < 1 + hash(x, y, 95) * 0.7) c = lt > 0.5 ? ROCK[2] : bay(x, y) < 0.6 ? ROCK[0] : ROCK[1];   // the darker wet edge at the waterline, a step darker than the rock above
       else {
         c = lt > 0.62 ? ROCK[3] : lt > 0.3 ? ROCK[2] : ROCK[1];
         if (ex > R * 0.35 && lt < 0.55) c = ROCK[1];                                              // the shaded shoulder
