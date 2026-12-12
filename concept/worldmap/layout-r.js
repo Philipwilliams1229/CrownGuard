@@ -53,11 +53,11 @@ const COAST = [
   [-52, -392], [-40, -374], [-44, -345], [-40, -296], [-30, -260], [-20, -222], [-6, -176], [12, -130],
   [24, -100], [30, -80], [45, -55], [64, -28],
   // the firth's head, then OUT along its east shore
-  [82, -32], [97, -58], [117, -92], [132, -135], [138, -180], [130, -225], [108, -262], [70, -296], [30, -326],
+  [82, -32], [97, -58], [117, -92], [132, -135], [138, -180], [130, -225], [108, -262], [68, -292], [22, -318],
   [-12, -360],
   // ---- the Hollowfen's coast: a low, ragged run of lagoons and marsh, south-east to the delta ----
   [-5, -388], [30, -398], [80, -402], [108, -386], [130, -394], [175, -400], [226, -388], [240, -368], [252, -346], [266, -360], [272, -376], [290, -362],
-  [312, -342], [330, -352], [350, -330], [372, -338], [386, -318], [398, -294], [410, -308], [422, -322], [452, -308],
+  [300, -352], [316, -326], [342, -308], [370, -306], [390, -296], [404, -304], [422, -322],      // the Mournlagoon [452, -308],
   [465, -290], [470, -262], [478, -246], [492, -252], [500, -278], [522, -300],                                // the Lantern Inlet
   [540, -272], [552, -256], [575, -252], [600, -220], [618, -214], [640, -186], [662, -178], [690, -140],
   [705, -118], [726, -92], [745, -40], [740, -10], [752, 20], [745, 60], [728, 98], [700, 112], [668, 118], [640, 124], [652, 140], [690, 146], [722, 158],
@@ -105,7 +105,8 @@ export default {
     // Gull Rock in the Kingsfirth, off Kestrel Head
     blob(70, -150, 9, 0.9, 1, 1),
     // sand bars off the fen coast (the Mournlagoon's bar)
-    blob(470, -340, 12, 1.7, 1.8, 0.45), blob(560, -296, 9, 0.3, 1.6, 0.5), blob(340, -384, 9, 0.9, 1.8, 0.45),
+    blob(470, -340, 12, 1.7, 1.8, 0.45), blob(560, -296, 9, 0.3, 1.6, 0.5), [[300, -372], [330, -366], [362, -352], [395, -336], [418, -334], [392, -344], [360, -360], [328, -374]].map(T),   // the Mournlagoon's bar
+   
     // skerries off the Rimewater's arm
     blob(-445, -340, 8, 0.5, 1, 1), blob(-300, -340, 7, 1.9, 1, 1), blob(-610, -290, 9, 2.4, 1, 1),
   ],
@@ -147,7 +148,7 @@ export default {
     { name: "The Sedge", w: 4, pts: M(SEDGE.slice(0, 3)) },
     { name: "The Isa", w: 4, pts: M([[-650, 120], [-605, 190], [-604, 228]]) },
     { name: "The Drake", w: 4, pts: M([[-396, -200], [-380, -258], [-386, -316]]) },
-    { name: "Grave Water", w: 4, pts: M([[110, -282], [65, -322], [27, -352], [14, -398]]) },
+    { name: "Grave Water", w: 4, pts: M([[110, -282], [70, -320], [36, -350], [20, -399]]) },
     { name: "The Bellwater", w: 4, pts: M([[330, -250], [280, -320], [190, -350], [170, -398]]) },
     { name: "The Lantern", w: 4, pts: M([[400, -185], [430, -255], [452, -306]]) },
     { name: "The Drown", w: 4, pts: M([[565, -50], [600, -75], [630, -100], [692, -136]]) },
@@ -160,7 +161,7 @@ export default {
     ["The Muster Tanks", 266, -44, 12, 7], ["Ford Mere", 32, 47, 12, 7], ["Undercliff Tarn", -57, -181, 10, 6],
     ["Frostmere", -680, 108, 14, 9], ["Bergwater", -458, -202, 14, 9],
     ["Saltgrave Pool", 110, -357, 10, 6], ["Causeway Mere", 200, -326, 12, 8], ["Bell Pool", 300, -305, 10, 6],
-    ["The Stillmere", 375, -270, 16, 10], ["Lantern Pool", 446, -240, 10, 6], ["Abbeymere", 520, -196, 14, 9],
+    ["The Stillmere", 380, -246, 14, 9], ["Lantern Pool", 446, -240, 10, 6], ["Abbeymere", 520, -196, 14, 9],
     ["Wight Pool", 585, -146, 10, 6], ["The Reedmaze", 540, 145, 14, 8], ["Weir Pool", 420, 50, 10, 6],
     ["The Dust Mere", 356, -8, 10, 6],
   ].map(([name, u, v, rx, ry]) => { const [x, y] = T([u, v]); return { name, x, y, rx, ry }; }),
@@ -203,7 +204,7 @@ export default {
     runestead: [-712, 20], wolfsound: [-630, -48], glacierfoot: [-685, -140], sealrocks: [-655, -245], saltreach: [-560, -195],
     bergwater: [-475, -215], drakesfell: [-380, -258], krakenfirth: [-282, -284], skaldhold: [-190, -340], jarlsfjord: [-85, -372],
     // the Hollowfen: over the Narrows, down the fen coast, round the delta, up the Wend
-    hl1: [27, -352], saltgrave: [110, -378], hl2: [190, -350], bellmarsh: [280, -320], stillmere: [355, -290],
+    hl1: [36, -350], saltgrave: [110, -378], hl2: [190, -350], bellmarsh: [280, -320], stillmere: [362, -262],
     lanternfen: [430, -255], abbeymere: [500, -215], hl3: [570, -165], drownholm: [630, -100], barrowdowns: [650, -15],
     hl4: [610, 70], reedmaze: [530, 125], lichgate: [465, 110], deadweir: [400, 70], hl5: [340, 10],
     // the Crownlands: the King's Road up the vale, round the firth's head, in to Kingshold
