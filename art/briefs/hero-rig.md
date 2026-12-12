@@ -123,3 +123,9 @@ Rules for every hero from these notes (not only the one named):
 - A caster's light falls ON her (Ysolde): a lit rim on the parts facing the crystal, as the game's spell light.
 - `-v3.js` = the second published pass (what these notes are about). The lead reviews every clip and sends work back BEFORE the
   owner sees it (owner: "Review it and fix before bringing it back to me").
+Third pass DONE and republished (same Artifact, game today | `-v3.js` | new): each artist resumed with its notes; the lead
+reviewed every hero's clips on a zoomed sheet and sent back Wren (a dotted band behind her cap read as a face; front legs were
+stiff posts), Hale (the halberd ran up the middle of him, a twig free arm, the skirt hid the walk) and Aldric (the plume stripe
+over the gold band read as a cross from behind; blade touching the helm). All five: joint + loose-parts check 0 problems.
+Remaining weak spots are labelled on the page. Not sent to Fable. Page copy for a pass is edited in the built file after
+`hero-rig-page.mjs ... prev=v3` (the lede and the ask are per pass).
