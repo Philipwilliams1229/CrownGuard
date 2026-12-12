@@ -88,8 +88,17 @@ Each keeps the gear and colours it has in the game (see the rig's figure and `co
 - **Captain Hale** (the Watch; body and helm PICKED, round 15: `concept/hero-new-hale-helm-1b.js`): standing upright
   (a curved back read as hurt), a KETTLE helm (round bowl inside a brim drawn as a ring seen from above, Aldric's
   steel tones, centred over the face), a breastplate over a navy gambeson, the halberd planted at his side (no banner).
-- **Ysolde** (stormcaller): robes in her storm colours, long pale hair as a flat mass, a staff with its head above
-  her own, a small spell light in one tone.
+- **Ysolde** (stormcaller; head PICKED, round 17: `concept/hero-new-ysolde-eyes-2.js`, its mouth fixed in
+  `hero-new-ysolde-mouth-2.js`, the working version until the owner names a mouth): robes in her storm colours, long
+  pale hair pulled back from the cheek, an open face with BLUE eyes, a staff with its head above her own.
+
+## Faces: eyes are more than dots (owner, 2026-12-12)
+
+"I like the eyes though as more than just dots ... apply it to the others with visible faces." On every hero with a
+visible face (not Aldric's closed helm): a 2-px navy lash directly over 2 px of eye, a light glint and an iris in the
+hero's own eye colour, both eyes looking the way the figure is turned; a blink frame in the idle; a 1-2 px muted
+rose mouth under the nose (never plum or grey: the owner found that "weird"); a brow only where a row is free, never
+on the lash. A pixel holds one colour: finer eyes belong in big portraits, not on the board figure.
 
 ## Open questions (to settle as the trial goes)
 

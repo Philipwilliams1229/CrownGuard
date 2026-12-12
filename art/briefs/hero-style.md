@@ -603,3 +603,32 @@ Check: `node scripts/hero-style-render.mjs mod=<file> tag=<tag>` until "checks o
 `.shots/hs_<tag>_sheet.png` at 1x and enlarged beside `hs_wren_jaw2_idle.png` and `hs_aldric_new_idle.png`.
 Report: what changed, the diff proof, the numbers, what is weak (say NOT CHECKED for anything you did not look at).
 Own only your one file. No git commands that change anything. About 40 tool calls.
+
+# Round 18: the eye recipe on the other visible faces
+
+Owner (2026-12-12), on Ysolde's picked face (`concept/hero-new-ysolde-mouth-2.js`): "I like the eyes though as more
+than just dots. So let's get it down here and then we can apply it to the others with visible faces."
+
+**The eye recipe (now a rule in art/HERO-DIRECTION.md).** An eye is never a lone dark dot. It is a 2-px navy lash
+(the line colour) directly over 2 px of eye: a light glint pixel and an iris pixel in the hero's own eye colour,
+both eyes looking the same way (the way the figure is turned). The far eye may lose a pixel where the face turns
+away, but keeps its iris. A brow only if a row is free; never sitting on the lash (it reads stern). A blink frame
+closes the eye to the lash line one row down. The mouth is 1-2 px of a muted rose under the nose, never plum or grey.
+Read Ysolde's head rows in `hero-new-ysolde-mouth-2.js` as the worked example.
+
+Each file: a copy of the hero's pick with ONLY the head's face pixels changed (prove it by pixel diff: nothing
+outside the face block differs in any frame). At most 2 new legend colours (iris, glint; reuse a light tone for the
+glint if one fits). Eye colour from `concept/hero-r5-<hero>-base.js` (colour reference only; that style is set aside).
+Add a blink frame if the idle has none (keep the per-frame pace). The head must not grow.
+
+- Wren: from `concept/hero-new-wren-jaw-2.js` -> `concept/hero-new-wren-eyes.js` (tag `wren_eyes`). She is in
+  profile / three-quarter, so one full eye and at most a sliver of the other.
+- Osric: from `concept/hero-new-osric-2.js` -> `concept/hero-new-osric-eyes.js` (tag `osric_eyes`). Rose mouth too if
+  it fits his face; no cross anywhere.
+- Hale: from `concept/hero-new-hale-helm-1b.js` -> `concept/hero-new-hale-eyes.js` (tag `hale_eyes`). His eyes sit
+  in the brim's shadow: the iris must still read at 2x (a lighter iris than you think), the helm untouched.
+
+Check: `node scripts/hero-style-render.mjs mod=<file> tag=<tag>` to "checks ok"; `python3 scripts/hero-ref-compare.py
+tag=<tag>`; look at 1x, 2x and the head at 12x beside `.shots/hs_ysolde_mouth2_idle.png` and your own before.
+Report: what changed, diff proof, numbers, weak spots, NOT CHECKED for what you did not look at. Own only your one
+file. No git commands that change anything. About 35 tool calls.
