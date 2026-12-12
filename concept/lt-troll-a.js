@@ -76,7 +76,7 @@ const grow = (px) => {
   };
 };
 
-export const BOX = { w: 184, h: 180, ox: 84, oy: 168 };
+export const BOX = { w: 224, h: 180, ox: 84, oy: 168 };
 export const BONES = scaled(HUMAN, 1.5, { thigh: 9.5, shin: 9, ankle: 3, spine: 34, neck: 0, upper: 21, fore: 21, shN: -12, shF: 11, hipN: -5.5, hipF: 5.5 });
 
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
@@ -213,7 +213,7 @@ const drawT = (px, { sk, lag1, lag2 }) => {
   {
     const a = mix(eN, hdN, 0.62), dx = hdN[0] - eN[0], dy = hdN[1] - eN[1], l = Math.hypot(dx, dy) || 1, n = [-dy / l, dx / l];
     px.part();
-    px.capsule(a[0] - n[0] * 5.4, a[1] - n[1] * 5.4, 1.1, a[0] + n[0] * 5.4, a[1] + n[1] * 5.4, 1.1, GOLD, 8.2);
+    px.capsule(a[0] - n[0] * 4.4, a[1] - n[1] * 4.4, 1.1, a[0] + n[0] * 4.4, a[1] + n[1] * 4.4, 1.1, GOLD, 8.2);
   }
 
   return { head: K(CL + 2, 0) };
@@ -333,9 +333,9 @@ export const CLIPS = {
         { t: 0.24, e: "io", p: { ...GUARD, rx: -3.6, drop: 2.6, lean: 0.16, twist: -0.3, aN: [1.2, 0.6, 0], aF: [1.2, 0.7, 0], grip2: 0.4 } },
         { t: 0.38, e: "out", p: { ...GUARD, rx: -5, drop: 0.6, rise: 2, lean: -0.1, twist: -0.6, hx: 6, hy: -1, aN: [3.3, 0.5, 0], fF: [6, 3], grip2: 1 } },
         { t: T0, e: "io", p: { ...GUARD, rx: -6, drop: 0.2, rise: 2.8, lean: -0.16, twist: -0.8, hx: 5.6, hy: -1.4, aN: [3.4, 0.53, 0], fF: [6.4, 4.4], grip2: 1, roar: 1 } },
-        { t: HIT, e: "in3", p: { ...GUARD, rx: 2, drop: 4.4, lean: 0.4, twist: 1.5, hx: 8, hy: 1.6, aN: [0.3, 0.76, 0], fF: [11, 0], grip2: 1, roar: 1 } },
-        { t: 0.67, e: "out", p: { ...GUARD, rx: 2.6, drop: 5.4, lean: 0.44, twist: 1.6, hx: 8.4, hy: 2.2, aN: [0.36, 0.72, 0], fF: [11, 0], grip2: 1, roar: 1 } },
-        { t: 0.76, e: "io", p: { ...GUARD, rx: 2.2, drop: 4.6, lean: 0.4, twist: 1.5, hx: 8, hy: 1.8, aN: [0.3, 0.76, 0], fF: [11, 0], grip2: 1 } },
+        { t: HIT, e: "in3", p: { ...GUARD, rx: 2, drop: 4.4, lean: 0.4, twist: 1.5, hx: 8, hy: 1.6, aN: [0.5, 1, 0], fF: [11, 0], grip2: 1, roar: 1, wrist: 0.35 } },
+        { t: 0.67, e: "out", p: { ...GUARD, rx: 2.6, drop: 5.4, lean: 0.44, twist: 1.6, hx: 8.4, hy: 2.2, aN: [0.55, 1, 0], fF: [11, 0], grip2: 1, roar: 1, wrist: 0.35 } },
+        { t: 0.76, e: "io", p: { ...GUARD, rx: 2.2, drop: 4.6, lean: 0.4, twist: 1.5, hx: 8, hy: 1.8, aN: [0.5, 1, 0], fF: [11, 0], grip2: 1, wrist: 0.35 } },
         { t: 0.9, e: "io", p: { ...GUARD, rx: -1, drop: 2.6, lean: 0.34, twist: 0.4, hy: 0.6, aN: [0.1, 0.62, 0], fF: [8.4, 0.8], grip2: 0 } },
         { t: 1, e: "out", p: { ...GUARD } },
       ], ph);
@@ -354,9 +354,9 @@ export const CLIPS = {
         { t: 0.22, e: "io", p: { ...GUARD, rx: -3, drop: 3.6, lean: 0.2, twist: -0.2, aN: [1.7, 0.62, 0], aF: [1.5, 0.7, 0], grip2: 0.8 } },
         { t: 0.38, e: "out", p: { ...GUARD, rx: -4, drop: 1.2, rise: 2.4, lean: 0.06, twist: -0.4, hx: 6, hy: -1.6, aN: [2.95, 0.9, 0], fF: [6.4, 3], grip2: 1, wrist: 0.35, roar: 1 } },
         { t: ST0, e: "io", p: { ...GUARD, rx: -5, drop: 0.8, rise: 3, lean: 0.02, twist: -0.6, hx: 5.6, hy: -2, aN: [2.9, 0.95, 0], fF: [6.8, 5.4], fN: [-6.4, 0.6], grip2: 1, wrist: 0.35, roar: 1 } },
-        { t: SHIT, e: "in3", p: { ...GUARD, rx: 3, drop: 7, lean: 0.56, twist: 1.6, hx: 9, hy: 2.8, aN: [0.55, 0.92, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: -0.1, roar: 1 } },
-        { t: 13 / 19, e: "out", p: { ...GUARD, rx: 3.4, drop: 8.2, lean: 0.62, twist: 1.7, hx: 9.4, hy: 3.4, aN: [0.6, 0.9, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: -0.1, roar: 1 } },
-        { t: 16 / 19, e: "io", p: { ...GUARD, rx: 3, drop: 7, lean: 0.56, twist: 1.6, hx: 9, hy: 2.8, aN: [0.55, 0.92, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: -0.1, roar: 1 } },
+        { t: SHIT, e: "in3", p: { ...GUARD, rx: 3, drop: 7, lean: 0.56, twist: 1.6, hx: 9, hy: 2.8, aN: [0.62, 1, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: 0.35, roar: 1 } },
+        { t: 13 / 19, e: "out", p: { ...GUARD, rx: 3.4, drop: 8.2, lean: 0.62, twist: 1.7, hx: 9.4, hy: 3.4, aN: [0.66, 1, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: 0.35, roar: 1 } },
+        { t: 16 / 19, e: "io", p: { ...GUARD, rx: 3, drop: 7, lean: 0.56, twist: 1.6, hx: 9, hy: 2.8, aN: [0.62, 1, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: 0.35, roar: 1 } },
         { t: 0.93, e: "io", p: { ...GUARD, rx: -0.6, drop: 3.4, lean: 0.36, twist: 0.4, hy: 0.6, aN: [0.1, 0.66, 0], fF: [8.6, 0.6], grip2: 0 } },
         { t: 1, e: "out", p: { ...GUARD } },
       ], ph);
