@@ -845,6 +845,7 @@ function bake(sunId) {
     const w0 = sc.findIndex((q) => q.wet); if (w0 < 1) continue;
     let b0 = w0; while (b0 > 0 && Math.hypot(P[b0][0] - P[w0][0], P[b0][1] - P[w0][1]) < 4.6) b0--;   // the lip, a few steps back from the water
     const A = sc[b0], Z = sc[w0], n = Math.max(Math.abs(Z.sy - A.sy), Math.abs(Z.gx - A.gx), 1);
+    if (Z.sy - A.sy < 10) continue;                                                     // no wall to fall off here: the beck runs in
     const pts = []; for (let q = 0; q <= n; q++) pts.push([Math.round(A.gx + (Z.gx - A.gx) * q / n), Math.round(A.sy + (Z.sy - A.sy) * q / n) - 1, q]);
     for (const [X, Y, q] of pts) for (let dx = -6; dx <= 6; dx++) {                       // a dark wet rock face behind the fall, 12 px wide
       if (Y < 0 || Y >= PH || X + dx < 0 || X + dx >= PW) continue; const e = Math.abs(dx) + (q < 2 ? 3 : 0) + hash(X + dx, Y, 89) * 1.5; if (e > 6.5) continue;
