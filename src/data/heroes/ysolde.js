@@ -51,5 +51,9 @@ export default {
     abilityLine("storm", "Chain Storm", "one more leap a rank", (a, r) => { a.jumps += r; }),
     abilityLine("thunder", "Thunderclap", "a wider storm", (a, r) => { a.r += 5 * r; }),
   ],
-  // no retinue yet (none of the crown's rigs is a mage's apprentice)
+  // her retinue (owner, 2026-12-12): two apprentices of the Wizard Spire (its level-1 mage, the orb over
+  // his open palm) join at levels 10 and 20 and cast the Spire's plain purple orb (magic: it glances off
+  // shield pips as hers does). About Wren's archers' damage a second, a little shorter reach, frailer.
+  retinue: { name: "Apprentice", rig: "apprentice", at: [10, 20], joins: "an apprentice of the Spire takes his place beside her!",
+    st: { hp: 150, dmg: 34, rate: 1100, range: 140, unitSpeed: 110, respawnMs: 9000, ranged: true, magic: true } },
 };

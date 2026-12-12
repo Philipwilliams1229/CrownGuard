@@ -9,14 +9,14 @@ import { isBoardView } from "./view.js";
 import { REALM } from "../data/maps.js";
 import { ASSASSIN_PALS } from "../sprites/sprites.js";
 import { hasRig, rigDef, drawRig, rigFrame } from "./rigs.js";
-import { atkFrac, walkByGait, walkByTime, marchSheet, vertSheet, PIX } from "./pix/pixrigs.js";
+import { atkFrac, walkByGait, walkByTime, marchSheet, vertSheet, PIX, pixRec, isViewSheet } from "./pix/pixrigs.js";
 import { vertOf, turnOf, drawTurned } from "./march.js";
 import { skiffGunPose, skiffRowFrame, skiffBlade, skiffBob, SKIFF_LIFT } from "./rigs-skiff.js";
 import { fillWet } from "./waterreach.js";
 import * as CROWN from "./rigs-crown.js";
 import { getStats } from "../engine/towers.js";
 import { PX } from "./paint.js";
-import { shadow as softShadow } from "./paint.js";
+import { shadow as softShadow, ball, glow } from "./paint.js";
 import { drawStatus } from "./fx.js";
 import { statusShield } from "./statusfx.js";
 import { noteEyes } from "./bloodmoon.js";
@@ -535,6 +535,19 @@ export const drawBandUnit = (ctx, u, b, time) => {
   const fc = own && own.face ? own.face : tn.face;
   if (u.dazedUntil > time * 1000 && ovhOn()) u._rf = { skin: kind, ps: psheet, pf: frame, face: fc, x: u.x, y: u.y + 9 - lift };   // the Iron storm's sparks read the frame drawn
   drawTurned(ctx, u.x, u.y + 9 - lift, tn.sx, () => drawRig(ctx, kind, u.x, u.y + 9 - lift, fc, psheet, frame, "", 1, u.aimDeg || 0));
+  // an apprentice's orb floats over his open palm (the figure's "tip" mark), swelling as his next cast
+  // gathers; gone the moment it flies (the engine's orb takes over)
+  if (kind === "apprentice" && !isViewSheet(psheet)) {
+    const m = pixRec(kind, psheet, frame, fc < 0)?.marks?.tip;
+    const rate = b.st?.rate || 1100, since = rate - (u.atkCd || 0);
+    const charge = fighting ? Math.max(0, Math.min(1, since / rate)) : 0.35;
+    if (m && !(fighting && since < 120)) {
+      const ox = u.x + (fc < 0 ? -1 : 1) * tn.sx * m[0] / 2, oy = u.y + 9 - lift + m[1] / 2 + (fighting ? 0 : Math.sin(time * 2.5 + u.id) * 0.5);
+      const r = 1.4 + charge * 0.9, col = "#b08ad8";
+      glow(ctx, ox, oy, r * (2 + charge), col, 0.25 + charge * 0.25);
+      ball(ctx, ox, oy, r, r, col, { hi: 0.6, lo: 0.3 });
+    }
+  }
   // the huntress at the string: a short pull when she has just loosed
   if (u.healGlow > 0) { ctx.fillStyle = "rgba(150,224,150,0.5)"; ctx.fillRect(S(u.x - 4), S(u.y - 26), CELL * 4, CELL); }
   // health (owner, 2026-11-18: friendly bars as the soldiers' are): the hero, halberdiers, militia

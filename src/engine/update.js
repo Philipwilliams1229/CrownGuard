@@ -27,7 +27,7 @@ import { registerSeaTools, seaHold } from "./serpent.js";
 import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
-import { facing, musketFacing, planShot, bowFeet, wallFeet, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
+import { facing, musketFacing, planShot, bowFeet, wallFeet, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
 // A cast bird reaches its prey STOOP_HIT ms later (following it down) and is
@@ -894,7 +894,7 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     u.state = "fighting";
     // between shots the bow follows its mark (eased, then drawn at AIM_STEP; aim.js)
     const ar = u._ar || (u._ar = {});
-    if (!(b.kind === "hero" && heroHook(b.hero)?.shoot)) {
+    if (!(b.kind === "hero" && heroHook(b.hero)?.shoot) && !st.magic) {
       const W = planShot(best, tms, bandFeet(u), u.face, bandKey(u, b.kind === "hero"), bandArrowFrom(u, b.kind === "hero"), 440);
       u.aimDeg = quantAim(easeAim(ar, "a", W.deg, sdt));
     }
@@ -904,6 +904,18 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     const [bx0, by0] = bandArrowFrom(u, b.kind === "hero");   // from the bow hand
     const own = b.kind === "hero" ? heroHook(b.hero)?.shoot : null;
     if (own) { own(g, b, u, best, tms); return; }
+    // a caster (Ysolde's apprentices): the Wizard Spire's plain purple orb, homing, magic, its arcane
+    // burst where it lands (look only, as the Court Wizards': the blow is on the one foe)
+    if (st.magic) {
+      const [ox, oy] = bandOrbFrom(u);
+      g.projectiles.push({
+        id: nextId(), x: ox, y: oy, targetId: best.id, tx: best.x, ty: best.y, speed: 300, delay: 0,
+        dmg: st.dmg * (1 + (u.atkBuff || 0)), dtype: "magic", pierce: false, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0,
+        kind: "orb", src: b.id, chain: 0, chainRange: 0, push: 0, wallBlast: BAND_BLAST,
+      });
+      sfx.play("zap");
+      return;
+    }
     // a straight flight to where the foe will be (aim.js); the shooter's angle is kept for the figure (`u.aimDeg`)
     const shoot = (e) => { const P = planShot(e, tms, bandFeet(u), u.face, bandKey(u, b.kind === "hero"), [bx0, by0], 440, undefined, e === best ? ar.a : undefined); if (e === best) u.aimDeg = quantAim(ar.a ?? P.deg); g.projectiles.push({ id: nextId(), x: P.mx, y: P.my, straight: true, targetId: e.id, tx: P.ax, ty: P.ay, speed: 440, delay: 0, dmg: st.dmg * (1 + (u.atkBuff || 0)), dtype: "phys", pierce: !!st.pierce, splash: 0, burn: 0, burnDur: 0, slow: st.slow || 0, slowDur: st.slowDur || 0, kind: "arrow", src: b.id }); };
     shoot(best);
@@ -1387,6 +1399,8 @@ const runGarrison = (g, t, st, slots, sdt, tms) => {
 
 // The size of a Court Wizard's burst where his orb lands (look only): the Wizard Spire's level-2 splash
 const WALL_BLAST = 30;
+// ...and an apprentice's (Ysolde's retinue) a little smaller: a level-1 Spire's
+const BAND_BLAST = 22;
 // The Gate Ballista's chain harpoon (castle works tier 4): every third bolt carries it, but never
 // into a boss or a siege ram (owner, 2026-11-30): a harpoon due while the ballista shoots at one is
 // kept for its next bolt at a foe it can hold, so none is wasted on a target it would not pin.

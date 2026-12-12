@@ -3557,7 +3557,9 @@ own, so several sessions can work on heroes side by side:
   `hale-lab.html?fire=brace|levy` snaps either on the real engine. Provisional.
 - **Ysolde**: ranged magic lightning that chains and prefers bare targets
   (magic glances off pips); Chain Storm (aim foe), Thunderclap (aim
-  ground, a thunderhead then a stroke; fliers twice). No retinue.
+  ground, a thunderhead then a stroke; fliers twice). Retinue (owner, 2026-12-12): two apprentices at levels 10 and 20 (PIX `apprentice` = the
+  Wizard Spire's level-1 mage), casting the Spire's purple orb (magic, homing: `st.magic` in runRangedBand,
+  a look-only arcane burst `BAND_BLAST` 22); their palm orb is drawn at the figure's `tip` mark (drawBandUnit).
 - Measured (sims, best post and doctrine, seeds 1-2; abilities never fire
   in sims): each sits level with Aldric/Wren overall — Osric ahead in the
   Hollow, Hale ahead in the Iron Marches, Ysolde weak against Iron shields.

@@ -53,6 +53,7 @@ import * as risen from "./fig-risen.js";
 import * as friar from "./fig-friar.js";
 import * as captain from "./fig-captain.js";
 import * as storm from "./fig-storm.js";
+import * as mage from "./fig-mage.js";
 import * as levy from "./fig-levy.js";
 import * as magister from "./fig-magister.js";
 import * as crossbow from "./fig-crossbow.js";
@@ -118,6 +119,9 @@ export const PIX = {
   heroFriar: { fig: mk("friar", friar), atk: "attack", hit: 0.56, legacy: [0, 4, 7, 9], fx: true },
   heroCaptain: { fig: mk("captain", captain), atk: "attack", hit: 0.52, legacy: [0, 4, 6, 8], sweep: [0, 1, 2, 3, 4, 5], fx: true },
   heroStorm: { fig: mk("storm", storm), atk: "attack", hit: 0.6, legacy: [0, 7, 8, 11], sky: [0, 1, 2, 3], fx: true },
+  // Ysolde's retinue (owner, 2026-12-12): the Wizard Spire's level-1 apprentice, the orb over his palm
+  // (render/enemies.js draws the orb at his "tip" mark; the engine's orb leaves on the cast's hit frame)
+  apprentice: { fig: mk("apprentice", mage), variant: "1|base", atk: "cast", hit: 7 / 13, legacy: [6, 7, 9, 12], fx: false },
   // the crown's soldiers (walk by time, so no per)
   knight: { fig: mk("garrison", garrison), atk: "attack", hit: 0.5, legacy: [0, 4, 6, 7], fx: true },
   paladin: { fig: mk("paladin", paladin), atk: "attack", hit: 0.5, legacy: [0, 4, 6, 7], fx: true },

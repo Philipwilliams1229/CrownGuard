@@ -222,6 +222,9 @@ export const bowFeet = (t, [dx, dy]) => { const lay = archerLayout(t); return [t
 // the wall's mage is the Wizard Spire's figure, drawn at his feet (render/castle.js).
 export const courtWizardTip = ([x, y], dir = -1) => { const [tx, ty] = mageTip(2, "strike"); return [x + dir * tx, y + ty]; };
 export const wallFeet = (bowX, slotY) => [bowX + 2 + (Math.round(slotY / 24) % 2 ? 4 : -1), slotY + 8];
+// Ysolde's apprentices (data/heroes/ysolde.js retinue): the orb leaves the open palm as he thrusts it
+// at the foe (the Spire's level-1 mage, folk-casters.js mageTip(1, "strike"), from his feet)
+export const bandOrbFrom = (u) => { const [tx, ty] = mageTip(1, "strike"); return [u.x + (u.face < 0 ? -1 : 1) * tx, u.y + 9 + ty]; };
 export const bandFeet = (u) => [u.x, u.y + 9];
 export const foeFeet = (e) => [e.x, e.y + (e.size || 14) * 0.55];
 export const musketFeet = (t) => { const lvl = t.branch ? 3 : t.level; return [t.x + powderHome(t) * 6.5, t.y - 9 - lvl - 2.5]; };
