@@ -42,14 +42,16 @@ const blob = (x, y, r, k = 0, sx = 1.2, sy = 0.8) => [0, 1, 2, 3, 4, 5, 6].map((
 const COAST = [
   // ---- the Greywater Gulf's head (the Crownlands' short gulf shore: Kestrel), then the Rime arm's west coast ----
   [582, 645], [586, 618], [562, 594], [540, 580],
-  // Frostwake Ness, then the Skerry Fjord
-  [510, 578], [476, 572], [446, 556], [432, 532], [446, 514], [480, 510], [515, 506], [490, 496], [458, 490], [434, 472],
-  // the Ice Fjord, the Ice river at its head
-  [446, 452], [480, 441], [520, 436], [552, 433], [528, 422], [494, 416], [460, 408], [438, 390],
-  // the Whale Fjord
-  [456, 370], [500, 356], [545, 346], [575, 338], [550, 326], [510, 320], [472, 310], [452, 290],
+  // Frostwake Ness, then the wide Skerry Bay (the skerries in its mouth)
+  [510, 580], [470, 585], [436, 572], [424, 552], [440, 540], [470, 535], [495, 518], [512, 500], [500, 490], [490, 480],
+  [470, 470], [440, 466], [410, 462], [390, 450],
+  // the Ice Fjord: long and winding, the Ice river at its head
+  [382, 432], [420, 425], [455, 432], [485, 424], [515, 432], [540, 427], [552, 433], [530, 414], [505, 407], [475, 412],
+  [445, 402], [415, 404], [385, 394],
+  // the outer coast slanting in to the short Whale notch
+  [410, 374], [460, 364], [510, 356], [552, 348], [578, 340], [560, 328], [530, 316], [500, 300], [470, 282],
   // the Hrafn Fjord, cut south-east
-  [470, 262], [500, 244], [540, 232], [578, 222], [605, 215], [584, 200], [552, 192], [530, 172],
+  [480, 258], [510, 244], [540, 232], [578, 222], [605, 215], [584, 200], [552, 192], [530, 172],
   [560, 148], [600, 134], [650, 118], [700, 100], [735, 92],
   // Wolf Sound
   [745, 112], [752, 130], [758, 142], [770, 128], [785, 100], [800, 80],
@@ -64,17 +66,17 @@ const COAST = [
   // Skald Bay, then IN along the Hoarfirth's north shore to its head
   [1140, 392], [1118, 428], [1070, 448], [1035, 462], [1015, 482], [998, 500], [970, 520], [940, 535], [918, 548], [904, 560],
   // OUT along its south shore (the Hollowfen's north coast), then the fen's coast bending south-east
-  [914, 578], [936, 592], [970, 598], [1005, 590], [1045, 582], [1090, 575], [1140, 580], [1190, 595], [1240, 615],
-  [1290, 640], [1330, 660], [1360, 690],
-  // ---- the Hollowfen's ragged east tip: inlets and bars ----
-  // Mourn Point, then the long Mourn Inlet cut west toward the abbey
-  [1392, 735], [1418, 790], [1444, 828], [1434, 848], [1408, 846], [1386, 845], [1376, 852], [1396, 864],
-  [1422, 884], [1430, 914], [1410, 952], [1418, 986], [1392, 1008], [1370, 1010], [1348, 998], [1332, 984], [1340, 1006], [1362, 1030],
+  [914, 578], [936, 592], [970, 598], [1005, 590], [1045, 582], [1090, 575], [1140, 580], [1190, 606], [1240, 632],
+  [1290, 664], [1330, 694], [1350, 716],
+  // ---- the Hollowfen's east tip: Mourn Point and the Mourn Inlet ----
+  [1378, 752], [1404, 792], [1424, 826], [1414, 846], [1392, 846], [1374, 850], [1386, 866], [1404, 884],
+  [1408, 914], [1392, 950], [1398, 984], [1378, 1004], [1356, 996], [1336, 982], [1342, 1006], [1360, 1030],
   // the drowned south corner: lagoons, the Drown's and the Cairn's mouths
-  [1345, 1058], [1305, 1052], [1280, 1075], [1245, 1060], [1215, 1082], [1185, 1056],
+  [1345, 1058], [1305, 1052], [1270, 1062], [1235, 1048], [1205, 1030],
+  // the Reed Bight: a long drowned bight cut north into the fen, a bar across its mouth
+  [1195, 990], [1196, 950], [1194, 915], [1185, 888], [1170, 872], [1150, 882], [1128, 905], [1118, 940], [1112, 975], [1100, 1008],
   // up the Sunward Bay's east shore
-  [1150, 1046], [1122, 1034], [1090, 1010], [1050, 1000], [1030, 984], [1022, 960], [1016, 936], [1004, 956],
-  [988, 966], [972, 952], [946, 966], [905, 958],
+  [1070, 1000], [1040, 980], [1022, 960], [1016, 936], [1004, 956], [988, 966], [972, 952], [946, 966], [905, 958],
   // ---- the Crownlands' south coast: cliffs, Brinewick's harbour, the Ald's estuary ----
   [880, 968], [852, 982], [826, 966], [800, 946], [772, 934], [745, 940], [712, 926], [690, 922], [672, 908],
   [656, 898], [646, 906], [636, 922], [612, 936],
@@ -92,11 +94,11 @@ const COAST = [
 ];
 
 // Crownlands | Rimewater: the Rimewall, gulf to firth (the Hollin Edge | Kingsgate Gorge | the Ice Teeth).
-const WALL = [[568, 598], [620, 542], [690, 503], [765, 480], [800, 470], [840, 476], [875, 500], [900, 530]];
+const WALL = [[568, 598], [600, 550], [640, 522], [672, 488], [710, 472], [752, 458], [790, 452], [812, 480], [840, 500], [870, 520], [900, 535]];
 // Crownlands | Greenwood: the Eldscarp, gulf's head to the bay.
-const ELD = [[575, 665], [562, 720], [548, 780], [560, 840], [590, 890], [612, 940], [640, 1020]];
+const ELD = [[575, 665], [548, 705], [520, 745], [492, 785], [528, 808], [560, 840], [585, 895], [612, 940], [640, 1020]];
 // Crownlands | Hollowfen: the Sallow Marsh, firth's head to the bay.
-const MARSH = [[920, 600], [930, 650], [935, 700], [936, 760], [938, 812], [930, 870], [915, 930], [905, 960], [900, 1020]];
+const MARSH = [[920, 600], [925, 650], [915, 700], [880, 730], [918, 752], [938, 790], [935, 840], [960, 880], [985, 905], [945, 925], [915, 955], [900, 1020]];
 // The Hoarfirth's mid-line, head to the open Hoarsea; the Greywater Gulf's, head to the ocean.
 const FIRTH = [[915, 565], [960, 568], [1050, 545], [1200, 520], [1580, 480]];
 const GULF = [[540, 630], [480, 620], [400, 600], [300, 560], [200, 430], [-60, 300]];
@@ -108,7 +110,7 @@ export default {
     "the longest and broadest, out to the west-south-west, ending in the Ravenhorn that curls round Raven Bay. The " +
     "Rimewater is a high arm thrust north, the Ald valley up its spine between two ranges that split from the " +
     "Rimewall and arch apart round the glacier, fjords on both coasts and the Kraken Ness running out north-east. The " +
-    "Hollowfen is a low wide arm out east-south-east, fraying into lagoons and bars. Three seas reach in to the hub: " +
+    "Hollowfen is a low arm out east-south-east, cut almost in two by the Reed Bight behind its bar. Three seas reach in to the hub: " +
     "the Greywater Gulf (Kestrel), the narrow Hoarfirth (Blackcliff) and the broad Sunward Bay with the Aldwater's " +
     "estuary (Brinewick). The story: out along the Greenwood's south shore and back along its north to the Warrens; " +
     "the Warrens' ferry over the gulf's head to Frostwake; round the Rime arm to the Jarl's Fjord; the Jarl's Ferry " +
@@ -119,7 +121,7 @@ export default {
   land: [
     COAST,
     // the Skerries off the Skerry Way, where the west coast's spit runs out
-    blob(414, 500, 9, 0.4), blob(410, 462, 7, 1.2), blob(420, 428, 6, 2.0),
+    blob(418, 512, 9, 0.4), blob(448, 498, 6, 1.2), blob(372, 448, 6, 2.0),
     // the Seal Rocks off the Seal Bay
     blob(930, 60, 7, 2.1, 1.4, 0.7),
     // Raven Isle off the Ravenhorn's tip
@@ -127,7 +129,7 @@ export default {
     // the bars and islets of the fen's drowned corner
     [[1440, 940], [1456, 965], [1460, 1000], [1444, 1030], [1436, 1000], [1432, 966]],
     blob(1360, 1086, 10, 1.7, 1.6, 0.6), blob(1270, 1100, 9, 0.2, 1.5, 0.6), blob(1420, 1062, 8, 0.6, 1.6, 0.6),
-    blob(1185, 1096, 9, 1.1, 1.8, 0.5),
+    [[1100, 1036], [1140, 1030], [1186, 1040], [1210, 1052], [1170, 1050], [1130, 1046]],
   ],
 
   regions: {
@@ -139,12 +141,16 @@ export default {
 
   ranges: [
     // the Rimewall: the Hollin Edge (west of the Kingsgate Gorge) and the Ice Teeth (east of it)
-    { pts: [[572, 592], [620, 540], [690, 502], [770, 478]], w: 22 },
-    { pts: [[830, 474], [872, 496], [902, 526]], w: 22 },
-    // the Hrafnfells: split off the Hollin Edge, arching north up the valley's west side
-    { pts: [[690, 470], [708, 400], [730, 330], [752, 272], [782, 232]], w: 20 },
-    // the Drakefells: split off the Ice Teeth, arching north up the valley's east side to the glacier
-    { pts: [[905, 480], [926, 404], [938, 330], [930, 264], [906, 214]], w: 22 },
+    { pts: [[572, 592], [600, 548], [640, 520], [672, 486], [710, 470], [752, 456], [784, 452]], w: 22 },
+    { pts: [[818, 492], [850, 506], [874, 528], [898, 540]], w: 18 },
+    // the Hrafnfells: off the Hollin Edge, a long crooked spine bending north-east to the glacier, a spur thrown west
+    { pts: [[705, 468], [712, 410], [700, 350], [715, 300], [748, 262], [790, 236]], w: 20 },
+    { pts: [[702, 352], [662, 332]], w: 12 },
+    // the Drakefells: off the Ice Teeth, shorter, swinging north-east then splitting (a branch east to the Kraken Firth)
+    { pts: [[862, 500], [890, 440], [930, 400], [940, 340], [925, 290]], w: 22 },
+    { pts: [[930, 400], [985, 395]], w: 14 },
+    // the Kingsridge: the Crownlands' ridge pushed east into the fen
+    { pts: [[900, 880], [945, 895], [975, 905]], w: 8 },
     // the Ness Ridge, out along the Kraken Ness (the Seal Rocks at its foot)
     { pts: [[1090, 140], [1150, 108], [1210, 76]], w: 12 },
     // the Ravenhorn's spine
@@ -152,9 +158,9 @@ export default {
     // the Thistle Downs, old high ground over the Wolfrun
     { pts: [[110, 940], [130, 880], [170, 830]], w: 10 },
     // the Barrow Rise: the fen's one dry ground
-    { pts: [[1185, 1040], [1220, 1046], [1255, 1036]], w: 8 },
+    { pts: [[1235, 1010], [1265, 1020], [1295, 1040]], w: 8 },
     // the Eldscarp: the escarpment under the Eldwood
-    { pts: [[570, 682], [558, 740], [550, 795], [566, 850], [595, 900]], w: 8 },
+    { pts: [[566, 680], [540, 722], [514, 762], [500, 790], [528, 812], [562, 848], [592, 900]], w: 8 },
   ],
 
   rivers: [
@@ -168,12 +174,12 @@ export default {
     { name: "The Thornbrook", w: 4, pts: [[440, 845], [455, 880], [465, 905], [475, 940], [488, 978]] },
     { name: "The Millrace", w: 4, pts: [[320, 955], [338, 985], [350, 1010], [358, 1035], [362, 1058]] },
     { name: "The Wolfrun", w: 4, pts: [[190, 1010], [155, 995], [120, 990], [85, 988], [58, 990]] },
-    { name: "The Wend", w: 5, pts: [[1030, 790], [1000, 815], [975, 790], [965, 750], [972, 715], [985, 690], [978, 660],
+    { name: "The Wend", w: 5, pts: [[1060, 845], [1025, 825], [990, 795], [965, 750], [972, 715], [985, 690], [978, 660],
       [970, 635], [962, 612], [958, 598]] },
     { name: "The Bellwater", w: 4, pts: [[1200, 710], [1195, 688], [1190, 665], [1160, 648], [1120, 630], [1105, 605], [1098, 578]] },
-    { name: "The Lantern", w: 4, pts: [[1270, 820], [1285, 800], [1300, 775], [1325, 740], [1350, 705], [1362, 690]] },
+    { name: "The Lantern", w: 4, pts: [[1270, 820], [1285, 800], [1300, 775], [1325, 740], [1340, 720], [1347, 712]] },
     { name: "The Drown", w: 4, pts: [[1270, 950], [1282, 975], [1290, 1000], [1298, 1025], [1305, 1052]] },
-    { name: "Cairn Water", w: 4, pts: [[1165, 945], [1152, 965], [1145, 985], [1135, 1010], [1122, 1034]] },
+    { name: "Cairn Water", w: 4, pts: [[1265, 880], [1245, 892], [1225, 900], [1196, 908]] },
   ],
 
   lakes: [
@@ -192,22 +198,22 @@ export default {
     { name: "Lantern Pool", x: 1315, y: 790, rx: 9, ry: 6 },
     { name: "Abbeymere", x: 1355, y: 870, rx: 14, ry: 8 },
     { name: "Wight Pool", x: 1360, y: 955, rx: 10, ry: 6 },
-    { name: "The Reedmaze", x: 1065, y: 965, rx: 14, ry: 8 },
-    { name: "Weir Pool", x: 1020, y: 835, rx: 10, ry: 6 },
+    { name: "The Reedmaze", x: 1140, y: 820, rx: 14, ry: 8 },
+    { name: "Weir Pool", x: 1045, y: 845, rx: 10, ry: 6 },
     { name: "The Dust Mere", x: 990, y: 745, rx: 10, ry: 6 },
   ],
 
   woods: [
     // the Eldwood: the hanging wood down the Eldscarp, a belt between the Greenwood and the hub
-    { x: 552, y: 690, rx: 20, ry: 26 }, { x: 540, y: 750, rx: 22, ry: 30 }, { x: 538, y: 810, rx: 20, ry: 28 },
-    { x: 562, y: 868, rx: 20, ry: 24 },
+    { x: 548, y: 700, rx: 18, ry: 24 }, { x: 520, y: 752, rx: 20, ry: 26 }, { x: 508, y: 800, rx: 16, ry: 20 },
+    { x: 548, y: 838, rx: 18, ry: 22 }, { x: 578, y: 890, rx: 16, ry: 22 },
     // the Greenwood proper: the Thornwood, the deep wood inside the march's loop, the Ravenhorn's wood
     { x: 330, y: 870, rx: 90, ry: 50 }, { x: 250, y: 960, rx: 50, ry: 40 }, { x: 420, y: 800, rx: 40, ry: 24 },
     { x: 110, y: 640, rx: 30, ry: 60 }, { x: 200, y: 520, rx: 30, ry: 14 },
     // the King's Chase
     { x: 700, y: 800, rx: 26, ry: 22 },
     // the Wightwood (dead), the fen's alders
-    { x: 1305, y: 930, rx: 26, ry: 22 }, { x: 1170, y: 820, rx: 40, ry: 26 },
+    { x: 1305, y: 925, rx: 24, ry: 20 }, { x: 1230, y: 790, rx: 36, ry: 24 },
     // Rime taiga
     { x: 620, y: 470, rx: 30, ry: 22 }, { x: 600, y: 230, rx: 26, ry: 22 }, { x: 990, y: 400, rx: 30, ry: 26 },
   ],
@@ -231,7 +237,7 @@ export default {
     { t: "THE GREENWOOD", x: 300, y: 940, size: 12 },
     { t: "THE RIMEWATER", x: 800, y: 300, size: 12 },
     { t: "THE CROWNLANDS", x: 760, y: 770, size: 9 },
-    { t: "THE HOLLOWFEN", x: 1170, y: 880, size: 11 },
+    { t: "THE HOLLOWFEN", x: 1250, y: 760, size: 11 },
     { t: "The Greywater Gulf", x: 330, y: 610, size: 9 },
     { t: "The Hoarfirth", x: 1080, y: 530, size: 7 },
     { t: "The Hoarsea", x: 1330, y: 400, size: 10 },
@@ -245,7 +251,11 @@ export default {
     { t: "The Ravenhorn", x: 120, y: 450, size: 7 },
     { t: "Raven Bay", x: 205, y: 630, size: 6 },
     { t: "The Eldscarp", x: 545, y: 900, size: 5 },
-    { t: "The Sallow Marsh", x: 945, y: 880, size: 5 },
+    { t: "The Sallow Marsh", x: 900, y: 760, size: 5 },
+    { t: "The Kingsridge", x: 950, y: 920, size: 5 },
+    { t: "The Reed Bight", x: 1160, y: 960, size: 5 },
+    { t: "Skerry Bay", x: 440, y: 520, size: 5 },
+    { t: "Ice Fjord", x: 420, y: 418, size: 5 },
     { t: "The Western Ocean", x: 160, y: 1280, size: 10 },
     { t: "The Whale Road", x: 420, y: 120, size: 11 },
   ],
@@ -290,11 +300,11 @@ export default {
     abbeymere: [1335, 850],
     hl3: [1340, 935],          // Wightwood, the drowned keep-town at the arm's tip
     drownholm: [1290, 1000],
-    barrowdowns: [1215, 1010],
-    hl4: [1145, 985],
-    reedmaze: [1085, 945],
-    lichgate: [1040, 880],
-    deadweir: [1000, 815],
+    barrowdowns: [1245, 975],
+    hl4: [1225, 900],
+    reedmaze: [1160, 840],
+    lichgate: [1090, 880],
+    deadweir: [1025, 825],
     hl5: [965, 750],           // the Throne of Dust, on the Wend at the marsh's edge
     ir1: [895, 815],           // the King's Road, in from the Sallow Marsh
     muster: [835, 860],

@@ -39,38 +39,41 @@ const blob = (u, v, r, k = 0, su = 1.3, sv = 0.7) => [0, 1, 2, 3, 4, 5, 6].map((
 });
 
 const COAST = [
-  // ---- the Rimewater's north-west tip: Wolf Sound ----
-  [-805, -20], [-795, -58], [-768, -72], [-748, -80], [-772, -96], [-792, -122],
-  // the glacier coast, then the north-east fjord coast running east along the arm
-  [-770, -170], [-730, -210], [-690, -245], [-650, -262], [-605, -260],
-  [-575, -250], [-560, -238], [-548, -232], [-536, -246], [-528, -266], [-500, -282],              // the Salt Reach
-  [-460, -288], [-420, -300], [-390, -312], [-360, -308],
-  [-330, -304], [-305, -305], [-288, -298], [-270, -306], [-255, -318], [-240, -338],             // the Kraken Firth
-  [-225, -352], [-200, -368], [-165, -365], [-140, -380], [-110, -384], [-80, -388],
+  // ---- the Rimewater's north-west end: Hrafn Head, Wolf Sound (a long fjord), the Whale Ness ----
+  [-842, 30], [-858, -10], [-835, -28], [-790, -32], [-745, -38], [-700, -42], [-662, -50], [-646, -64],
+  [-664, -84], [-705, -92], [-750, -100], [-800, -104], [-850, -110],
+  [-872, -140], [-866, -182], [-835, -214], [-790, -236], [-745, -250], [-705, -262], [-660, -264],
+  // the Salt Reach, a broad bay
+  [-622, -258], [-600, -240], [-578, -220], [-556, -212], [-534, -224], [-518, -252], [-498, -280], [-470, -298],
+  [-440, -306], [-405, -318], [-372, -318],
+  // the Kraken Bay, then the arm's broken north-east coast
+  [-350, -302], [-325, -292], [-300, -294], [-276, -306], [-252, -330],
+  [-225, -350], [-195, -362], [-160, -368], [-130, -384], [-100, -392], [-75, -396],
   // the Jarl's Ness, then IN through the Narrows along the Kingsfirth's west shore
-  [-55, -378], [-45, -360], [-46, -330], [-40, -296], [-30, -260], [-20, -222], [-6, -176], [12, -130],
+  [-52, -392], [-40, -374], [-44, -345], [-40, -296], [-30, -260], [-20, -222], [-6, -176], [12, -130],
   [24, -100], [30, -80], [45, -55], [64, -28],
   // the firth's head, then OUT along its east shore
   [82, -32], [97, -58], [117, -92], [132, -135], [138, -180], [130, -225], [108, -262], [70, -296], [30, -326],
-  [-14, -358],
+  [-12, -360],
   // ---- the Hollowfen's coast: a low, ragged run of lagoons and marsh, south-east to the delta ----
-  [-5, -386], [30, -398], [80, -402], [130, -392], [175, -400], [230, -386], [290, -362],
+  [-5, -388], [30, -398], [80, -402], [130, -392], [175, -400], [230, -386], [290, -362],
   [330, -352], [350, -330], [372, -338], [410, -322], [452, -308],
-  [480, -296], [505, -282], [520, -292], [552, -252], [600, -218], [640, -184], [690, -138],
-  [705, -118], [726, -92], [745, -40], [740, -10], [752, 20], [740, 60], [720, 100],
+  [465, -290], [470, -262], [478, -246], [492, -252], [500, -278], [522, -300],                                // the Lantern Inlet
+  [552, -256], [600, -220], [640, -186], [690, -140],
+  [705, -118], [726, -92], [745, -40], [740, -10], [752, 20], [745, 60], [728, 98], [700, 112], [668, 118], [640, 124], [652, 140], [690, 146], [722, 158],
   // the delta's drowned face
-  [700, 118], [680, 140], [650, 170], [628, 165], [606, 196], [580, 214], [555, 240], [530, 262],
+  [702, 180], [672, 176], [650, 186], [628, 165], [606, 196], [580, 214], [555, 240], [530, 262],
   [505, 290], [470, 302], [420, 316], [385, 326],
-  // ---- the Greenwood's south-west coast: long sandy sweeps, one cape, a spit, cliffs ----
-  [330, 326], [270, 320], [210, 316], [175, 312], [120, 318], [80, 325], [40, 330],
-  [0, 344], [-30, 356], [-60, 338], [-110, 328],                                                   // Gull Ness
-  [-155, 322], [-190, 316], [-205, 300], [-200, 286], [-220, 296], [-240, 320],                    // Wolfrun mouth and spit
-  [-280, 334], [-305, 330], [-330, 342], [-360, 352], [-375, 346],                                 // Ravenscar cliffs, Grey Head
-  // ---- the Rimewater's south-west fjord coast ----
-  [-398, 300], [-412, 262], [-424, 236], [-436, 208], [-446, 186], [-458, 196], [-462, 232], [-474, 258],  // Frost Fjord
-  [-500, 254], [-530, 250],
-  [-545, 228], [-552, 200], [-560, 180], [-572, 196], [-576, 228], [-598, 240],                    // Isa Fjord
-  [-626, 220], [-656, 214], [-690, 190], [-722, 150], [-742, 110], [-768, 70], [-792, 30],
+  // ---- the Greenwood's south-west coast: long sandy sweeps, the Gull Ness, the Wolfrun's mouth, cliffs ----
+  [330, 326], [270, 320], [210, 316], [175, 312], [120, 318], [80, 325], [45, 332],
+  [50, 360], [35, 400], [15, 445], [-8, 492], [-30, 505], [-52, 488], [-62, 445], [-76, 400], [-90, 362], [-115, 340],                // the Gull Ness
+  [-150, 328], [-185, 322], [-200, 300], [-216, 292], [-232, 302], [-242, 322],                    // Wolfrun mouth
+  [-280, 336], [-305, 332], [-330, 344], [-360, 354], [-378, 346],                                 // Ravenscar cliffs, Grey Head
+  // ---- the Rimewater's south-west coast: the Frost Fjord, the Isa's mouth, the Hrafn bight ----
+  [-398, 302], [-418, 276], [-430, 250], [-440, 220], [-450, 190], [-458, 165], [-470, 152], [-482, 160], [-490, 185], [-500, 215], [-512, 245], [-528, 268],
+  [-560, 266],
+  [-588, 256], [-596, 238], [-604, 228], [-612, 240], [-622, 258],
+  [-655, 248], [-690, 232], [-718, 205], [-750, 175], [-785, 140], [-812, 100], [-832, 62],
 ];
 
 // borders (u, v)
@@ -98,7 +101,7 @@ export default {
   land: [
     M(COAST),
     // the Skerry Isles: the Hrafnfells running out to sea off the north-west tip
-    blob(-850, 10, 14, 0.4), blob(-835, -60, 9, 1.3), blob(-880, 55, 8, 2.2),
+    blob(-850, 40, 14, 0.4), blob(-845, -60, 10, 1.3), blob(-880, 0, 8, 2.2),
     // Gull Rock in the Kingsfirth, off Kestrel Head
     blob(70, -150, 9, 0.9, 1, 1),
     // sand bars off the fen coast (the Mournlagoon's bar)
@@ -116,12 +119,12 @@ export default {
     // the Hoar Edge: arches along the arm, from the gorge to the Jarl's Ness
     { pts: M([[-388, -168], [-336, -228], [-262, -268], [-180, -292], [-110, -308], [-66, -322]]), w: 20 },
     // the Ice Crown: an arc round the glacier, south of the young Aldwater
-    { pts: M([[-428, -72], [-488, -56], [-556, -60], [-616, -78], [-660, -98]]), w: 24 },
+    { pts: M([[-428, -72], [-488, -56], [-556, -60], [-602, -76]]), w: 24 },
     // the Hrafnfells: from the Wyrd Moor west to the tip, where they run out to sea as the Skerry Isles
-    { pts: M([[-520, 40], [-590, 30], [-650, 22], [-700, -8], [-760, 0]]), w: 16 },
+    { pts: M([[-520, 40], [-590, 30], [-650, 30], [-720, 0], [-790, -5]]), w: 16 },
     // the Greyfells, two runs either side of the Ravengate
-    { pts: M([[-374, 330], [-384, 270], [-392, 214]]), w: 20 },
-    { pts: M([[-398, 166], [-404, 110], [-410, 40]]), w: 20 },
+    { pts: M([[-374, 330], [-384, 270], [-392, 228]]), w: 20 },
+    { pts: M([[-402, 118], [-406, 80], [-412, 30]]), w: 20 },
     // the Kingswold: low hills in the vale west of Kingshold
     { pts: M([[-250, -40], [-210, -10], [-170, 20]]), w: 8 },
     // the Barrow Rise: the fen's one dry ground
@@ -129,7 +132,7 @@ export default {
   ],
 
   rivers: [
-    { name: "The Aldwater", w: 8, pts: M([[-730, -158], [-680, -148], [-630, -132], [-580, -122], [-510, -118], [-450, -112],
+    { name: "The Aldwater", w: 8, pts: M([[-780, -195], [-730, -165], [-685, -140], [-630, -130], [-590, -126], [-510, -118], [-450, -112],
       [-396, -110], [-330, -118], [-260, -128], [-200, -128], [-140, -120], [-105, -150], [-65, -152], [-30, -125],
       [-12, -70], [5, -20], [20, 30], [70, 75], [150, 110], [250, 130], [340, 145], [420, 165], [500, 190], [560, 190], [620, 178]]) },
     { name: "Kingshold's south arm", w: 6, pts: M([[-140, -120], [-105, -90], [-65, -82], [-30, -125]]) },
@@ -140,9 +143,9 @@ export default {
     { name: "The Millrace", w: 4, pts: M([[125, 178], [110, 255], [100, 320]]) },
     { name: "The Wolfrun", w: 4, pts: M([[-150, 180], [-160, 255], [-182, 285], [-203, 296]]) },
     { name: "The Sedge", w: 4, pts: M(SEDGE.slice(0, 3)) },
-    { name: "The Isa", w: 4, pts: M([[-585, 100], [-565, 145], [-560, 180]]) },
-    { name: "The Drake", w: 4, pts: M([[-392, -205], [-370, -260], [-372, -308]]) },
-    { name: "Grave Water", w: 4, pts: M([[110, -282], [65, -322], [20, -355], [12, -398]]) },
+    { name: "The Isa", w: 4, pts: M([[-650, 120], [-605, 190], [-604, 228]]) },
+    { name: "The Drake", w: 4, pts: M([[-396, -200], [-380, -258], [-386, -316]]) },
+    { name: "Grave Water", w: 4, pts: M([[110, -282], [65, -322], [27, -352], [14, -398]]) },
     { name: "The Bellwater", w: 4, pts: M([[330, -250], [280, -320], [190, -350], [170, -398]]) },
     { name: "The Lantern", w: 4, pts: M([[400, -185], [430, -255], [452, -306]]) },
     { name: "The Drown", w: 4, pts: M([[565, -50], [600, -75], [630, -100], [692, -136]]) },
@@ -153,7 +156,7 @@ export default {
   lakes: [
     ["Foxmere", 30, 220, 14, 9], ["Oakmere", 15, 268, 14, 9], ["Bramble Tarn", -80, 215, 12, 8],
     ["The Muster Tanks", 266, -44, 12, 7], ["Ford Mere", 32, 47, 12, 7], ["Undercliff Tarn", -57, -181, 10, 6],
-    ["Frostmere", -630, 95, 16, 9], ["Bergwater", -440, -186, 16, 9],
+    ["Frostmere", -680, 108, 14, 9], ["Bergwater", -458, -202, 14, 9],
     ["Saltgrave Pool", 110, -357, 10, 6], ["Causeway Mere", 200, -326, 12, 8], ["Bell Pool", 300, -305, 10, 6],
     ["The Stillmere", 375, -270, 16, 10], ["Lantern Pool", 446, -240, 10, 6], ["Abbeymere", 520, -196, 14, 9],
     ["Wight Pool", 585, -146, 10, 6], ["The Reedmaze", 540, 145, 14, 8], ["Weir Pool", 420, 50, 10, 6],
@@ -175,7 +178,7 @@ export default {
 
   places: [
     ["Kingshold", -65, -108, "capital"], ["Kingsgate Gorge", -396, -110, "pass"], ["The Ravengate", -396, 190, "pass"],
-    ["The Wyrd Moor", -416, 0, "pass"], ["The Narrows (Jarl's ferry)", -30, -372, "pass"], ["Glacier of the Ald", -740, -150, "ruin"],
+    ["The Wyrd Moor", -416, 0, "pass"], ["The Narrows (Jarl's ferry)", -30, -372, "pass"], ["Glacier of the Ald", -790, -205, "ruin"],
     ["Jarlshall", -118, -362, "hall"], ["Kestrel Keep", 34, -100, "fort"], ["Gullhaven", 140, 300, "port"],
     ["Saltmouth", 680, 200, "port"], ["Mourn Abbey", 545, -216, "ruin"],
   ].map(([name, u, v, kind]) => { const [x, y] = T([u, v]); return { name, x, y, kind }; }),
@@ -184,7 +187,7 @@ export default {
     ["THE RIMEWATER", -600, -10, 12], ["THE GREENWOOD", 120, 260, 10], ["THE CROWNLANDS", 160, -10, 9],
     ["THE HOLLOWFEN", 500, -60, 11], ["The Hoar Edge", -260, -220, 6], ["The Ice Crown", -540, -40, 6],
     ["The Greyfells", -430, 290, 6], ["The Eldweald", -150, 120, 6], ["The Kingsfirth", 70, -230, 7],
-    ["The Narrows", -30, -420, 5], ["The Sallows", 300, 80, 6], ["Gull Ness", -30, 385, 5],
+    ["The Narrows", -30, -420, 5], ["The Sallows", 300, 80, 6], ["Gull Ness", -30, 540, 6],
     ["The Whale Road", -450, -400, 11], ["The Western Ocean", -200, 480, 10], ["The Sunrise Sea", 520, -420, 10],
   ].map(([t, u, v, size]) => { const [x, y] = T([u, v]); return { t, x, y, size }; }),
 
@@ -192,13 +195,13 @@ export default {
     // the Greenwood: up the flank, south-east to north-west
     gw1: [290, 190], gw2: [230, 215], gullwick: [175, 294], millrace: [110, 255], foxmere: [50, 210],
     gw3: [-5, 255], bramblewick: [-60, 205], gw4: [-110, 285], wolfrun: [-160, 255], thistlecrag: [-210, 200],
-    kingstones: [-250, 265], ravenscar: [-300, 315], blackbriar: [-345, 255], cinderholt: [-300, 190], gw5: [-350, 140],
+    kingstones: [-250, 265], ravenscar: [-300, 315], blackbriar: [-345, 255], cinderholt: [-300, 190], gw5: [-375, 150],
     // the Rimewater: over the Ravengate, round the north-west end, east along the arm
-    frostwake: [-452, 170], skerryway: [-515, 232], icefjord: [-565, 145], whalebone: [-625, 200], frostmere: [-650, 112],
-    runestead: [-710, 30], wolfsound: [-735, -70], glacierfoot: [-680, -148], sealrocks: [-625, -240], saltreach: [-548, -212],
-    bergwater: [-450, -206], drakesfell: [-370, -260], krakenfirth: [-270, -285], skaldhold: [-185, -345], jarlsfjord: [-95, -366],
+    frostwake: [-468, 132], skerryway: [-524, 222], icefjord: [-605, 190], whalebone: [-680, 214], frostmere: [-700, 122],
+    runestead: [-712, 20], wolfsound: [-630, -48], glacierfoot: [-685, -140], sealrocks: [-655, -245], saltreach: [-560, -195],
+    bergwater: [-475, -215], drakesfell: [-380, -258], krakenfirth: [-282, -284], skaldhold: [-190, -340], jarlsfjord: [-85, -372],
     // the Hollowfen: over the Narrows, down the fen coast, round the delta, up the Wend
-    hl1: [20, -355], saltgrave: [110, -378], hl2: [190, -350], bellmarsh: [280, -320], stillmere: [355, -290],
+    hl1: [27, -352], saltgrave: [110, -378], hl2: [190, -350], bellmarsh: [280, -320], stillmere: [355, -290],
     lanternfen: [430, -255], abbeymere: [500, -215], hl3: [570, -165], drownholm: [630, -100], barrowdowns: [650, -15],
     hl4: [610, 70], reedmaze: [530, 125], lichgate: [465, 110], deadweir: [400, 70], hl5: [340, 10],
     // the Crownlands: the King's Road up the vale, round the firth's head, in to Kingshold
