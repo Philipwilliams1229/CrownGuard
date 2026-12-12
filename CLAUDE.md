@@ -601,7 +601,7 @@ laid by the rig, weapons redrawn every frame from the fist) and checks every fra
 `front`, `back` (+ Wren `stand`, Hale `spin`). `node scripts/hero-rig-check.mjs` (0 problems on all five), `python3
 scripts/hero-rig-play.py <hero>` (GIFs, onion sheets), `node scripts/hero-rig-page.mjs out=...` (the page: game today | round 22 |
 first pass `-v1.js` | with Fable's fixes, every loop playing). Status, lessons and gaps: `art/briefs/hero-rig.md` "STATUS". Private
-Artifact "Hero animations on the game's skeleton". Gaps told to the owner: no true front-facing heads yet (toward us uses the
+Artifact "Hero animations on the game's skeleton" (https://claude.ai/artifact/6HqwatvK7kdnURqGBCzrj7; rebuild with the page script and `notes=` a weak-spots json, republish with `url`). Gaps told to the owner: no true front-facing heads yet (toward us uses the
 three-quarter head), sideways faces right only, Aldric in re-pose 1. Still concepts: nothing in `src/`. Awaiting the owner's look.
 
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
