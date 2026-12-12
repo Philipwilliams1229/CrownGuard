@@ -1,0 +1,62 @@
+[
+ {
+  "tag": "greenwood-warrens", "name": "The Goblin Warrens", "sub": "the Greenwood's last level, high summer",
+  "what": "The goblin horde's seat under the Greyfells: a dug-out hill of burrow mouths, the warchief's hide lodge, broken palisades, wolf pens and a muster ground, eating into old forest. Cinderholt, a half-burnt street village, lies south-west; the Elder river rises here.",
+  "asked": ["Burrows, lodge, totems, pens, a ring of felled stumps cut into the wood.", "Cinderholt along its road with a croft behind each house; its far fields gone wild.", "The Elder rises at a spring; a fell beck falls from a snow gully and joins it.", "The horde drills, goblins run between burrows, wolves pace, ravens circle the pass."],
+  "weak": []
+ },
+ {
+  "tag": "rime-jarlshall", "name": "Jarlshall", "sub": "the Rimewater's last level, deep winter",
+  "what": "The Rime Jarl's hall on a rock shelf above his fjord, the fleet below, a shore town, Skaldhold across the water and a broken tower on the headland.",
+  "asked": ["A winding fjord with water up to the boats.", "The hall, the fleet at its jetties, a shore town along the strand.", "A ruined watchtower; becks from corrie ice to the fjord."],
+  "weak": ["Faint rings show round the sea rocks.", "The fjord is not in the layout sketch yet; the layout will follow this picture."]
+ },
+ {
+  "tag": "hollow-throne", "name": "Dusthold and the Throne of Dust", "sub": "the Hollowfen's last level, misty spring",
+  "what": "The dead king's seat: a two-tier ruined fortress on its rock with a great keep, a roofless throne hall lit green, a dead town at its foot and a field of graves, grey dust spreading into the fen. The Dead Weir and its hamlet lie south on the causeway.",
+  "asked": ["Rebuilt once after my review: the first version was a small grey box; now it is the first thing the eye lands on.", "The Wend runs out of the Drowned Heart over the Dead Weir; a spring under the rock feeds the Dust Mere.", "A hamlet along the causeway with a croft behind each house; a gutted mill."],
+  "weak": ["The mist banks read as pale blobs.", "The lower courtyard is empty.", "The throne itself is too small to see at this size.", "Only a corner of the Drowned Heart shows."]
+ },
+ {
+  "tag": "crown-rimewall", "name": "The Rimewall", "sub": "the mountain wall between the Rimewater and the Crownlands",
+  "what": "Snow upland to the north, autumn country to the south, and the wall between: Kingsgate Gorge where the great river cuts through, and Greyhelm Pass with its watch tower.",
+  "asked": ["Fixed once after my review: the gorge was two flat slabs with a ruler-straight river; now it is a notch between peaks with the river bending through.", "The pass road winds; Ealdwatch ruin on its knoll; Warden Moor with its becks.", "It joins the earlier Crownlands close-up along its south edge."],
+  "weak": ["The gorge now bends where the earlier Crownlands close-up has it straight; the two will be made to agree.", "The gorge's shaded west wall is one dark mass.", "A dark lip juts onto the snow at the gorge's north end."]
+ },
+ {
+  "tag": "rime-ravengate", "name": "The Ravengate", "sub": "the pass between the Rimewater and the Greenwood",
+  "what": "The Greyfells with the old kingdom's gutted gatehouse in the pass: snow and a Rime hamlet (Frostwake) to the north, the Darkholt wood and a woodcutters' hamlet to the south.",
+  "asked": ["Fixed once after my review: the mountains were one flat purple band; now they are separate snow-capped peaks.", "Snow turns to fell to forest in fingers, no line.", "The ruined gate towers stand either side of the road; ravens wheel over it."],
+  "weak": ["Thin white snow tongues hang between the mountain feet like icicles.", "The golden hour is very blue: the peaks throw big shadows.", "The goblin knoll at the east edge barely reads."]
+ },
+ {
+  "tag": "hollow-heart", "name": "The Drowned Heart", "sub": "the Hollowfen's great lake",
+  "what": "The lake at the fen's heart: Drownholm, a causeway town; an island tower-house; a drowned church; a fishing hamlet.",
+  "asked": ["Two streams feed the lake; the Wend drains it.", "Mist drifts slowly on a long loop."],
+  "weak": ["The fen between the lake and the town is plain."]
+ },
+ {
+  "tag": "delta-border", "name": "The delta", "sub": "where the Greenwood's meadow turns to fen",
+  "what": "The great river's delta: the one place two regions meet with no border at all. Meadow grades into reed and fen across braided channels; Saltcote hamlet on the meadow side, fen cottages and a gutted sluice tower on the other.",
+  "asked": ["Fixed once after my review: the main creek marked the border; now the change runs at a slant and the creek crosses it.", "Channels bend, braid and rejoin; pools have a way in and out."],
+  "weak": ["The north-west meadow is still much brighter than everything else.", "A short cut-off channel in the south-west reads as a stray dash."]
+ },
+ {
+  "tag": "greenwood-eldwood", "name": "The old forest and Wolfrun Bridge", "sub": "the Greenwood's interior, high summer",
+  "what": "Deep old forest: the Wolfrun rising from a woodland tarn, a woodcutters' hamlet at its bridge with a sawmill, charcoal burners, a forester's croft and Aldwin's Tower, a gutted round tower on a knoll.",
+  "asked": ["The forest darkens with depth; beech and yew stands, tree-fall gaps.", "The bridge deck is the road continued.", "Deer graze in a glade; the mill wheel turns."],
+  "weak": ["The small clearings are still a little oval."]
+ },
+ {
+  "tag": "rime-hrafnhaven", "name": "Hrafnhaven", "sub": "a clan port on the Rimewater's north coast",
+  "what": "A port town along its street inside a winding fjord: the clan hall, boat sheds, jetties and longships, a beacon tower on the headland. Frostmere lake behind it, fed by glacier ice and draining to the fjord.",
+  "asked": ["Fixed once after my review: the road ran in what looked like a walled trench; now it lies on the snow.", "Pack ice offshore; seals on the skerries."],
+  "weak": ["The stream runs dead straight down the middle of its gravel fan."]
+ },
+ {
+  "tag": "crown-wealdstow", "name": "Wealdstow", "sub": "the Crownlands' farm country, autumn",
+  "what": "A market village along the King's Road with its abbey, a ruined march keep, a mill on a winding brook, the Muster's stone tanks, and hedged fields running to the edge of the fen.",
+  "asked": ["Fixed once after my review: the brook was a ruler line and the fields sat apart like stickers; now the brook winds and the fields share hedges.", "The fen edge fades over a wide band."],
+  "weak": ["The fields may be too much of a patchwork: many plots, the crop changing often. You turned down something similar on the boards.", "The fen's edge still shows as a dotted band.", "The livestock are specks."]
+ }
+]
