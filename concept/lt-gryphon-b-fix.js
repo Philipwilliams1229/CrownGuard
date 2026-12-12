@@ -1,3 +1,5 @@
+// FIX PASS (the advisor's recipe, lieutenants-r1.md "Fix pass"): the stoop held ~0.72-0.78 rad nose-down with the
+// wings folded (fold 2) for three frames; the near wing's coverts and leading edge a cooler blue-grey than the body.
 // ============ CONCEPT: the Gryphon Marshal, option B "the white gryphon" (art/briefs/lieutenants-r1.md) ============
 // A whole copy of src/render/pix/fig-gryphon.js (the owner's approved gryphon: wings, bounce beat, golden-eagle head,
 // the held flying legs, BOX 126 x 86, the `loose` variant) with the barding, colours, rider and gear changed, never the
@@ -110,7 +112,9 @@ const shape = (wp, fold) => {
 //   between each), the primaries (five long, darkest, each its own feather, separate at the tips with sky
 //   between). No armour on the wing. Every row is lit by the one sun on one flat wing normal, its tone set
 //   by a bias, so the rows keep their order under any sun.
-const LEAD = mat("#e8e7e0");   // FIX: the pale band (lead and lesser coverts)
+const LEAD = mat("#e8e7e0");
+// FIX (advisor): the near wing a step cooler and darker than the white body, so it lines against the barrel and lifts the sword
+const LEADN = mat("#b8c0cc"), WINGN = mat("#9099ac");   // FIX: the pale band (lead and lesser coverts)
 const WG = 1.12;                                   // the wing's span against today's (the brief allows ~15%)
 const N_W = [-0.12, -0.3, 0.95];                   // the wing's surface normal (tone 3 at noon, before the bias)
 const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
@@ -120,6 +124,7 @@ const ss = (t) => { const u = cl(t, 0, 1); return u * u * (3 - 2 * u); };
 const raised = (wp) => ss((1.25 - bounce(wp)) / 0.6);   // R4: on the bounce, the way up is the way down
 const BROAD = { fan: 0.42, short: 0.2, bow: 0.3, under: 0.28, cov: 0.17, pcov: 0.18, les: 0.12, hand: 0.15 };
 const wing = (px, R, wp, wp1, wp2, zIn, far, steelOn, avoid, helm, folds = [0, 0, 0]) => {
+  const LEAD_ = far ? LEAD : LEADN, WING_ = far ? WING : WINGN;
   const r = raised(wp) * (1 - cl(folds[0], 0, 1));
   const span = Array.isArray(zIn) ? 34 : 0, z0 = Array.isArray(zIn) ? zIn[0] : zIn;
   const A = shape(wp, folds[0]), A1 = shape(wp1, folds[1]), A2 = shape(wp2, folds[2]), dk = far ? -1 : 0, sc = (far ? 0.9 : 1) * WG;
@@ -208,24 +213,24 @@ const wing = (px, R, wp, wp1, wp2, zIn, far, steelOn, avoid, helm, folds = [0, 0
     low.push(mix(Hi[i], T[i], 0.27 + BROAD.pcov * r));
     if (i > 0) low.push(mix(mix(Hi[i], Hi[i - 1], 0.5), mix(T[i], T[i - 1], 0.5), 0.33 + BROAD.pcov * r));
   }
-  lay([Ht, ...Aj, ...low], WING, 0, 0.04);
+  lay([Ht, ...Aj, ...low], WING_, 0, 0.04);
   // FIX: a 2-px pale wing-bar along the greater-covert tips (the scallop edge and the row just inside it)
   const ctr = mix(W, E, 0.5);
   for (let k = 0; k + 1 < low.length; k++) {
-    fl(low[k], low[k + 1], LEAD, 1, 0.041);
+    fl(low[k], low[k + 1], LEAD_, 1, 0.041);
     const a = mix(low[k], ctr, 0.12), b = mix(low[k + 1], ctr, 0.12);
-    fl(a, b, LEAD, 0, 0.042);
-    if (r > 0.5) { const a2 = mix(low[k], ctr, 0.22), b2 = mix(low[k + 1], ctr, 0.22); fl(a2, b2, LEAD, 0, 0.043); }   // R3: a 3-px bar while up
+    fl(a, b, LEAD_, 0, 0.042);
+    if (r > 0.5) { const a2 = mix(low[k], ctr, 0.22), b2 = mix(low[k + 1], ctr, 0.22); fl(a2, b2, LEAD_, 0, 0.043); }   // R3: a 3-px bar while up
   }
   // the lesser coverts: the light row under the leading edge, flecked
   const les = Aj.map((a, j) => mix(a, Sj[j], 0.18 + BROAD.les * r)).reverse();
-  lay([mix(W, Ht, 0.6), ...Aj, ...les, mix(Hi[2], T[2], 0.12 + BROAD.les * r)], LEAD, 0, 0.05);
-  for (let j = 0; j < NS; j++) { const m = mix(mix(Aj[j], Aj[j + 1], 0.5), mix(Sj[j], Sj[j + 1], 0.5), 0.12 + (j % 2) * 0.05); px.dot(m[0], m[1], LEAD, zAt(...m) + 0.051, { n: N_W, bias: -1 + dk, cast: 0 }); }
+  lay([mix(W, Ht, 0.6), ...Aj, ...les, mix(Hi[2], T[2], 0.12 + BROAD.les * r)], LEAD_, 0, 0.05);
+  for (let j = 0; j < NS; j++) { const m = mix(mix(Aj[j], Aj[j + 1], 0.5), mix(Sj[j], Sj[j + 1], 0.5), 0.12 + (j % 2) * 0.05); px.dot(m[0], m[1], LEAD_, zAt(...m) + 0.051, { n: N_W, bias: -1 + dk, cast: 0 }); }
   // the leading edge: the marginal coverts as a pale rounded ridge (a thickness, read from the front too),
   // casting a thin shade on the row below, flecked like scales
   px.part(); const lid = px._pid;
   for (const [a, b, ra, rb] of [[mix(R, E, 0.15), E, 1.9, 1.6], [E, W, 1.6, 1.35], [W, Ht, 1.35, 0.9]])
-    px.capsule(a[0], a[1], ra * (far ? 0.9 : 1), b[0], b[1], rb * (far ? 0.9 : 1), LEAD, zAt(...a) + 0.07, { zb: zAt(...b) + 0.07, limb: false, noSeam: true, bias: dk, cast: 1 });
+    px.capsule(a[0], a[1], ra * (far ? 0.9 : 1), b[0], b[1], rb * (far ? 0.9 : 1), LEAD_, zAt(...a) + 0.07, { zb: zAt(...b) + 0.07, limb: false, noSeam: true, bias: dk, cast: 1 });
   for (let s = 0.15; s < 0.95; s += 0.16) { const m = armAt(1 - s); px.tone(m[0] + 0.3, m[1] + 0.6, -1, lid); }
   return { W, T };
 };
@@ -563,7 +568,7 @@ export const fx = (px, F, info, clip) => {
   const p = F.sk.p, [cx, cy, a] = info.tilt, c = Math.cos(a), s = Math.sin(a);
   const T = (q) => [cx + (q[0] - cx) * c - (q[1] - cy) * s, cy + (q[0] - cx) * s + (q[1] - cy) * c];
   const { hd, d, nn, len } = info.lance, at = (f, k = 0) => T([hd[0] + d[0] * f + nn[0] * k, hd[1] + d[1] * f + nn[1] * k]);
-  const cut = (clip === "attack" && F.ph >= 0.44 && F.ph <= 0.62) || (clip === "special" && F.ph >= 0.46 && F.ph <= 0.6);
+  const cut = (clip === "attack" && F.ph >= 0.44 && F.ph <= 0.62) || (clip === "special" && F.ph >= 0.5 && F.ph <= 0.62);
   if (cut) {
     px.poly([at(len, 0), at(len * 0.95, -6), at(len * 0.6, -6.5), at(3, -1)], SMEAR2, 20, { noLine: true });
     px.poly([at(len, 0), at(len * 0.85, -3.4), at(len * 0.5, -3.2), at(3, -0.4)], SMEAR, 20.1, { noLine: true });
@@ -571,16 +576,16 @@ export const fx = (px, F, info, clip) => {
   if (clip !== "special") return;
   const R = (x, y) => T([cx + x, cy + y]);
   // the stoop: pale streaks trailing up and back off the folded wings and the tail
-  if (F.ph >= 0.28 && F.ph < 0.5) {
-    const k = cl((F.ph - 0.28) / 0.1, 0, 1);
+  if (F.ph >= 0.28 && F.ph < 0.52) {
+    const k = cl((F.ph - 0.28) / 0.08, 0, 1);
     for (const [x, y, L] of [[-6, -14, 14], [-20, -6, 12], [2, -18, 10], [-14, 4, 9]]) {
       const q0 = R(x, y), q1 = R(x - L * k, y - L * 0.25 * k);
       px.line(...q0, ...q1, SMEAR2, 19, { noLine: true });
     }
   }
   // the strike at the bottom: a burst of light at the forefeet
-  if (F.ph >= 0.48 && F.ph < 0.62) {
-    const k = (F.ph - 0.48) / 0.14, ft = R(23, 10), r = 5 + k * 9;
+  if (F.ph >= 0.5 && F.ph < 0.64) {
+    const k = (F.ph - 0.5) / 0.14, ft = R(23, 10), r = 5 + k * 9;
     for (let i = 0; i < 8; i++) {
       const an = (i / 8) * Math.PI * 2 + 0.2, r0 = r * 0.45, r1 = r * (i % 2 ? 0.8 : 1.15);
       px.line(ft[0] + Math.cos(an) * r0, ft[1] + Math.sin(an) * r0 * 0.7, ft[0] + Math.cos(an) * r1, ft[1] + Math.sin(an) * r1 * 0.7, k < 0.5 ? SMEAR : SMEAR2, 20.2, { noLine: true });
@@ -625,17 +630,17 @@ export const CLIPS = {
   // B: the DIVE (the game uses it to stun a hall): a climb on a high wing, the wings fold back, a steep stoop nose
   // down, the wings snap open at the bottom as the talons rake and the blade cuts (`hit` 0.5), then the climb out
   special: {
-    n: 16, ms: 1400, loop: false, lag: 0.06, hit: 0.5,
+    n: 16, ms: 1400, loop: false, lag: 0.06, hit: 0.52,
     pose: (ph) => sampleKeys([
       { t: 0, p: { ...FLY, wp: 1, bob: 0, hand: [5, -14.5], sword: -0.8, talon: 0.3 } },
       // the climb: nose up, wings high, legs drawn in, he lifts the blade
       { t: 0.16, e: "out", p: { ...FLY, wp: 0, bob: -4, bx: -3, pitch: -0.22, leg: 0.1, talon: 0.05, tail: 1.2, lean: 0.02, hand: [4, -15], sword: -1.6, hy: -1, flut: -1 } },
       // the fold: the wings sweep back and the nose goes over
-      { t: 0.3, e: "io", p: { ...FLY, wp: 0.3, fold: 1.8, bob: -3, bx: -1, pitch: 0.45, leg: 0.3, talon: 0, tail: 1.6, lean: 0.3, hand: [8, -12], sword: -0.4, hx: 1.6, hy: 0.6, flut: 1.6 } },
+      { t: 0.31, e: "io", p: { ...FLY, wp: 0.3, fold: 2, bob: -2, bx: 1, pitch: 0.72, leg: 0.3, talon: 0, tail: 1.6, lean: 0.3, hand: [8, -12], sword: -0.4, hx: 1.6, hy: 0.6, flut: 1.6 } },
       // the stoop: wings folded tight, steep, fast, the blade levelled down past the beak
-      { t: 0.44, e: "in3", p: { ...FLY, wp: 0.3, fold: 2, bob: 3, bx: 7, pitch: 0.75, leg: 0.8, talon: 0.05, tail: 2, lean: 0.4, hand: [11, -10], sword: -0.15, hx: 2.4, hy: 1, flut: 2.4, seatY: 0.4 } },
+      { t: 0.47, e: "in", p: { ...FLY, wp: 0.3, fold: 2, bob: 3, bx: 7, pitch: 0.78, leg: 0.8, talon: 0.05, tail: 2, lean: 0.4, hand: [11, -10], sword: -0.15, hx: 2.4, hy: 1, flut: 2.4, seatY: 0.4 } },
       // the bottom: the wings snap open (the downstroke), the talons thrown forward and raking, the blade cuts down
-      { t: 0.5, e: "out", p: { ...FLY, wp: 1.9, fold: 0, bob: 5, bx: 9, pitch: 0.28, leg: 1, talon: 1, rake: 0.55, tail: -0.6, lean: 0.38, hand: [12.4, -8.4], sword: 0.7, hx: 3.4, hy: 1.4, cry: 1, rTwist: 0.7, flut: 2, knee: 1 } },
+      { t: 0.52, e: "out", p: { ...FLY, wp: 1.9, fold: 0, bob: 5, bx: 9, pitch: 0.28, leg: 1, talon: 1, rake: 0.55, tail: -0.6, lean: 0.38, hand: [12.4, -8.4], sword: 0.7, hx: 3.4, hy: 1.4, cry: 1, rTwist: 0.7, flut: 2, knee: 1 } },
       { t: 0.6, e: "io", p: { ...FLY, wp: 2.2, bob: 4.5, bx: 8, pitch: 0.05, leg: 0.8, talon: 0.9, rake: 0.6, tail: -0.4, lean: 0.3, hand: [11, -7.4], sword: 1, hx: 2.4, hy: 1, cry: 1, flut: 1.6, knee: 1 } },
       // the climb out: nose up on a high wing, then a hard downstroke
       { t: 0.72, e: "io", p: { ...FLY, wp: 4, bob: 4, bx: 5, pitch: -0.3, leg: 0.4, talon: 0.3, tail: 1, lean: 0.02, hand: [7, -12], sword: -0.8, hy: -0.8, flut: -1 } },

@@ -1,4 +1,6 @@
-// ============ CONCEPT: the Shield-maiden on her white bear, option B "the bear-sister" ============
+// ============ CONCEPT: the Shield-maiden on her white bear, option B "the bear-sister", FIX PASS ============
+// (the fix pass: runes 2 px in saturated woad in every clip; a shorter, deeper bear head with small round ears
+// set wide, a thicker neck running into it, forelegs thicker at the shoulder)
 // (art/briefs/lieutenants-r1.md; started from fig-wolfrider.js and the beast kit.) The Rime Jarl's
 // shield-maiden at Glacier Foot. A great white bear, about 1.6x the dire wolf: a long body higher at
 // the rump, a heavy shoulder, a long neck and a small long-muzzled head, cream underneath, big dark-
@@ -22,7 +24,7 @@ import { QUAD, beastFrames, tailPts, walkGait, legChain } from "../src/render/pi
 // the bear
 const FUR = mat("#e6e8e4"), CREAMF = mat("#e8dcbc"), CLAW = mat("#3a3238"), PAD = mat("#2e2a30");
 const BEYE = flat("#1e1820"), BNOSE = flat("#1e1820"), BMOUTH = flat("#3a1820"), TONGUE = flat("#c0505c"), FANG = mat("#f4ecd8");
-const RUNE = flat("#3e78b4"), RUNEHOT = flat("#48c0ff", { emis: true, line: "#1e6aa8" }), RUNEHALO = flat("#a8e2ff", { emis: true, line: "#a8e2ff" });
+const RUNE = flat("#3a6a9c"), RUNEHOT = flat("#48c0ff", { emis: true, line: "#1e6aa8" }), RUNEHALO = flat("#a8e2ff", { emis: true, line: "#a8e2ff" });
 const BONE = mat("#ece0c4"), CHARM = mat("#d4b880", { contrast: 1.3 }), BEAD = flat("#b0402e"), THONG = mat("#4a2e20");
 // the rider
 const SKIN = mat("#e6b690"), HAIR = mat("#c8703a"), PELT = mat("#4e3a2c", { contrast: 1.2 }), PELTD = mat("#3e2c22");
@@ -36,22 +38,23 @@ const FROST = flat("#f2faff", { emis: true, line: "#9ccae8" }), FROST2 = flat("#
 // blue rune stroke on the brow (R), a small dark eye (E), the long straight muzzle lit along its
 // top (L), the black nose (N) proud, the mouth's line (M), the cream jaw (p).
 const BHEAD = [
-  "..ww..............",
-  ".wWWwWW...........",
-  "wWRRRWWWW.........",
-  "WWWWWWWWWWLL......",
-  "WWWWWWWEWWWWLLL...",
-  "WWWWWWWWWWWWWWWLNN",
-  "wWWWWWWWWWWWWWWWNN",
-  "wwWWWWWWWWWMMMMM..",
-  ".wwWWWWWpppppp....",
-  "..wwwpppp.........",
+  ".ww...ww........",
+  "wWWwWWWWw.......",
+  "WWRRRWWWWWW.....",
+  "WWWWWWWEWWWWLL..",
+  "WWWWWWWWWWWWWLLN",
+  "WWWWWWWWWWWWWWNN",
+  "wWWWWWWWWWWWWWWN",
+  "wWWWWWWWWWMMMMM.",
+  "wwWWWWWWpppppp..",
+  ".wwWWWpppppp....",
+  "..wwppppp.......",
 ];
 const swap = (rows, map) => { const out = rows.map((r, i) => map[i] ?? r); for (const k of Object.keys(map)) if (+k >= rows.length) out[+k] = map[k]; return out; };
 // the roar: the lower jaw dropped, fangs top and bottom, the tongue in the dark
 const BROAR = swap(BHEAD, {
-  5: "WWWWWWWWWWWWWWWLNN", 6: "wWWWWWWWWWTMTMTMNN", 7: "wwWWWWWWWMMMMMMM..", 8: ".wwWWWWWMMKKKMM...",
-  9: "..wwwppMMKKKM.....", 10: "....pppTMTMp......", 11: ".....pppppp.......",
+  6: "wWWWWWWWWWTMTMTN", 7: "wwWWWWWWMMMMMMM.", 8: "wwWWWWWMMKKKMM..",
+  9: ".wwWWWpMMKKKM...", 10: "..wwpppTMTMp....", 11: "....pppppp......",
 });
 const BGLOW = BHEAD.map((r) => r.replace(/R/g, "G")), BLEG_BASE = {
   W: { m: FUR }, w: { m: FUR, bias: -1 }, L: { m: FUR, fix: 4 }, p: { m: CREAMF, bias: -1 }, E: { m: BEYE }, N: { m: BNOSE },
@@ -104,8 +107,8 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const leg = (px, l, z, bias) => {
   const { j, k, a } = l, near = !l.far, o = { bias, cast: 1, weld: near ? 3 : 0, weldRoot: near ? 5 : 0 };
   if (l.fore) {
-    px.limb(legChain(l), [4.9, 3.6, 2.9], FUR, z, o);
-    if (near) px.ellipse(j[0] - 0.6, j[1] + 0.6, 5.4, 5.6, FUR, z + 0.01, { ...o, rot: 0.3, weld: 3, weldRoot: 0 });
+    px.limb(legChain(l), [5.9, 3.8, 2.9], FUR, z, o);
+    if (near) px.ellipse(j[0] - 0.6, j[1] + 0.6, 6.4, 6, FUR, z + 0.01, { ...o, rot: 0.3, weld: 3, weldRoot: 0 });
   } else {
     const mx = (j[0] + k[0]) / 2, my = (j[1] + k[1]) / 2, dx = k[0] - j[0], dy = k[1] - j[1], d = Math.hypot(dx, dy) || 1;
     px.limb(legChain(l), [6.8, 3.5, 2.9], FUR, z, o);
@@ -241,8 +244,8 @@ export const draw = (px, F, o = {}) => {
   for (let i = 0; i < 7; i++) { const q = b.at(0.28 - i * 0.09, 0, 15.8 + (i % 2) * 0.8); px.dot(q[0] + cl(-wx * 0.5, -1, 1), q[1] + 0.4, CREAMF, 4.03, { noLine: i % 3 !== 0 }); }
 
   // the long neck, the cream throat
-  const n0 = b.at(0.42, 0, 3.4), n1 = [b.K[0] - 2.4, b.K[1] + 1.2];
-  px.capsule(n0[0], n0[1], 8.2, n1[0], n1[1], 5.6, FUR, 4.3);
+  const n0 = b.at(0.42, 0, 3.4), n1 = [b.K[0] - 1.6, b.K[1] + 2];
+  px.capsule(n0[0], n0[1], 9, n1[0], n1[1], 7, FUR, 4.3);
   px.capsule(n0[0] + 3.6, n0[1] + 5.2, 3, n1[0] + 1.4, n1[1] + 3.4, 2.4, CREAMF, 4.32);
 
   // the shading down the back, and the rune paint: three strokes down the shoulder, a chevron on the haunch, dots on the spine
@@ -252,7 +255,7 @@ export const draw = (px, F, o = {}) => {
   px.part();
   const roar = (p.jaw ?? 0) > 0.5;
   const legend = BLEG_BASE;
-  px.stamp(roar ? (glow > 0.5 ? BROAR.map((r) => r.replace(/R/g, "G")) : BROAR) : glow > 0.5 ? BGLOW : BHEAD, hx, hy, legend, 6, { ax: 5, ay: 5, ball: [7, 5, 9, 6], cast: 1 });
+  px.stamp(roar ? (glow > 0.5 ? BROAR.map((r) => r.replace(/R/g, "G")) : BROAR) : glow > 0.5 ? BGLOW : BHEAD, hx, hy, legend, 6, { ax: 4, ay: 5, ball: [7, 5.5, 8, 6.5], cast: 1 });
 
   // the bone charms: a thong round the neck, three teeth and a small skull hanging, swinging a beat late
   const c0 = b.at(0.46, 2, 7.4), c1 = [b.K[0] - 5.4, b.K[1] + 5.4], dv = cl(-vx * 0.8, -1.6, 1.6);
@@ -270,8 +273,8 @@ export const draw = (px, F, o = {}) => {
   leg(px, b.NF, 7.2, 0);
   // the runes: blazing in the song, each stroke haloed in pale blue a pixel round
   const rl = (ax, ay, bx, by, m, z, o) => {
-    if (glow > 0.5) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) px.line(ax + dx, ay + dy, bx + dx, by + dy, RUNEHALO, z - 0.01, { noLine: true });
-    px.line(ax, ay, bx, by, m, z, o);
+    if (glow > 0.5) for (const [dx, dy] of [[-1, 0], [2, 0], [0, -1], [1, -1], [0, 1], [1, 1]]) px.line(ax + dx, ay + dy, bx + dx, by + dy, RUNEHALO, z - 0.01, { noLine: true });
+    px.line(ax, ay, bx, by, m, z, o); px.line(ax + 1, ay, bx + 1, by, m, z, o);
   };
   const sj = b.NF.j, hj = b.NH.j;
   for (let i = 0; i < 3; i++) rl(sj[0] - 3 + i * 2.4, sj[1] - 7 + i * 0.4, sj[0] - 4 + i * 2.4, sj[1] - 2 + i * 0.4, RM, 7.3, { noLine: true });
