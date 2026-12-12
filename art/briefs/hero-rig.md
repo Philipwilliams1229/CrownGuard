@@ -129,3 +129,35 @@ stiff posts), Hale (the halberd ran up the middle of him, a twig free arm, the s
 over the gold band read as a cross from behind; blade touching the helm). All five: joint + loose-parts check 0 problems.
 Remaining weak spots are labelled on the page. Not sent to Fable. Page copy for a pass is edited in the built file after
 `hero-rig-page.mjs ... prev=v3` (the lede and the ask are per pass).
+
+## Fourth pass: ALL the animations for all five heroes (owner, 2026-12-12; a NEW Opus session leads it)
+The owner on the third pass + Wren's cutscene pilot: "looking really good though! Lets go ahead and do the all animations for
+all heroes. Start a new session with opus to do it. Im almost out of fable for the week." and "can you fix wrens knees too,
+they never go straight when shes walking."
+**No Fable this pass** (no advisor, no Fable artists): Opus lead, Opus artists (`subagent_type: "artist"`, `model: "opus"`).
+Still concepts: NOTHING changes in `src/`. Plain words to the owner. Commit and push as you go; no PR.
+1. FIRST, Wren's knees: in her side walk (`concept/hero-rig-wren.js` `walk`, and `hero-rig-wren-cut.js` `walk16`) the knee
+   stays bent through the whole stride. A walking leg is STRAIGHT at heel strike and through mid-stance (the standing leg
+   carries her), and bends only as it lifts and swings through. Likely cause: the hips ride too low for the leg bones
+   (`drop` / bob) or the feet reach too little, so `ik` always folds the knee; raise the hips / lengthen the reach at contact
+   until thigh + shin are nearly in line on the contact and passing frames. Then check the SAME on the other four heroes and
+   add it to `scripts/hero-rig-check.mjs` (each leg must be nearly straight, e.g. knee angle >= ~165 degrees, on at least one
+   walk frame; fail otherwise).
+2. Then the full set for each hero, one Opus artist a hero, each owning only `concept/hero-rig-<hero>.js` (+ a
+   `-cut.js` for cutscene clips, as `hero-rig-wren-cut.js`): everything the game's figure has that is not yet rigged (read
+   each `src/render/pix/fig-*.js` and `-views.js` for its clips: idle / stand, walk, attack, abilities such as Aldric's
+   Charge, Wren's sky volley, Osric's Sanctuary / Consecrate casts, Hale's spin (done) and levy horn, Ysolde's Chain Storm and
+   Thunderclap casts, hurt / fall if the game has them), front and back walks, and the cutscene set the pilot proved on
+   Wren: a 16-frame walk, a long standing loop, a greeting; plus acting gestures (talk, nod, point, flinch, kneel, turn: the
+   owner has not picked which matter most; draw talk + nod + point first and ask).
+   Known gaps to close along the way: true front-facing heads for the toward-us views (they use the three-quarter head),
+   left-facing sides (ask the owner: mirror or own drawing), Aldric is re-pose 1 (pose pick still open), the cutscene pilot's
+   weak spots (raised arm nearly straight, hand a stub on two frames, ~0.5 s near-still in the idle).
+3. The lead reviews every clip PLAYING or on zoomed frame sheets and sends work back before the owner sees it. Every hero:
+   `node scripts/hero-rig-check.mjs` 0 problems, `hero-style-render.mjs` checks ok.
+4. Publish on the SAME Artifact (https://claude.ai/artifact/6HqwatvK7kdnURqGBCzrj7; `Artifact` read it first, then publish
+   with `url`), built by `node scripts/hero-rig-page.mjs out=<scratchpad>/rigpage/index.html notes=<json> prev=v3` (extend the
+   script for the new clips; the cutscene section is per hero now). Copy each current file to `-v4.js` before changing it so
+   the page can show last seen | new. Weak spots labelled on the page.
+Artists from the earlier passes cannot be resumed from a new session: brief fresh ones with `art/briefs/hero-rig-artist.md`,
+this file, and each hero file's own header notes.
