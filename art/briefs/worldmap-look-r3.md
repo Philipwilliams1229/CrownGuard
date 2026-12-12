@@ -68,3 +68,12 @@ Reading: the hamlet sat in a dark green, stair-stepped cut-out of the field grid
 Rule for every map patch: a village among fields is built ALONG its lane (houses fronting the road, a small green at the
 junction), each house with a long croft running back to a hedge; the fields begin where the crofts end. No
 village-coloured block cut out of the fields, no stair-stepped grid-cell edges on fields or yards.
+
+## Note 12 (2026-12-12): the barrows come out; the full map is next
+
+Owner, after seeing the reworked barrows: "oh i see, yeah take those out. They dont look good and dont add much. The
+barrows." All six barrows and the avenue are removed from the Barrowfields patch (plain meadow, quiet natural filler
+only). Rule: no barrow mounds, standing stones or stone circles as map decoration unless the owner asks.
+
+Same message: "But ok i think were about ready for the full map rework." The look round is closed; next is the whole
+continent (plan: `art/briefs/worldmap-build-plan.md`, to be written).
