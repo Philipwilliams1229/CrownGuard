@@ -358,7 +358,7 @@ function buildGeo() {
     if (kind[i] || bar[i] || roadD[i] < 4.2 * U || laneD[i] < 6 || busy(x, y) || dL[i] < 5 || mW[i] > 0.3) continue;
     const n = (fbm(xu * 0.07, yu * 0.07, 9, 3) - 0.5) * 0.45;
     const dark = 1 - Math.hypot((xu - 62) / 104, (yu - 68) / 35) + n;
-    const cop = Math.max(1 - Math.hypot((xu - 132) / 13, (yu - 130) / 7), 1 - Math.hypot((xu - 156) / 15, (yu - 150) / 8), 1 - Math.hypot((xu - 170) / 9, (yu - 124) / 6)) * 0.55 + n * 0.6;
+    const cop = Math.max(1 - Math.hypot((xu - 132) / 13, (yu - 130) / 7), 1 - Math.hypot((xu - 156) / 15, (yu - 150) / 8), 1 - Math.hypot((xu - 170) / 9, (yu - 124) / 6)) * 0.55 + (fbm(xu * 0.16, yu * 0.16, 12, 2) - 0.5) * 0.5;
     const eld = 1 - Math.hypot((xu - 236) / 82, (yu - 152) / 58) + n;
     const foot = 1 - Math.hypot((xu - 172) / 62, (yu - 58) / 15) + n, spr = 1 - Math.hypot((xu - 166) / 13, (yu - 104) / 8);
     let k = Math.max(dark, eld * 0.95, cop, foot * 0.9 - Math.max(0, spr) * 2 - (rD[i] < 30 ? 1 : 0)) - mW[i] * 1.5;
