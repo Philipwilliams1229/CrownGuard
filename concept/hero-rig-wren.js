@@ -177,7 +177,10 @@ const drawSide = (sh, F, o = {}) => {
   softHead(sh, hN0, 5.8, tx, ty);
   sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
   // the near arm in front of her: green sleeve welded to the mantle, cream cuff, light bracer, fist
-  armOf(sh, sN, eN, hdN, (p.draw || 0) < 0.12 && hdN[1] < sN[1] - 1 ? 4.9 : 7, false);   // reaching back over the shoulder for the next arrow: behind her trunk and head
+  // reaching up past her head with no arrow drawn: behind her trunk and head, UNLESS the hand is back over her hair (clear
+  // of the face): then the whole arm is drawn over the hair, so the arm flying back after the loose stays visible
+  const overHair = hdN[0] + 2.5 < hN0[0] - 1.5;
+  armOf(sh, sN, eN, hdN, (p.draw || 0) < 0.12 && hdN[1] < sN[1] - 1 && !overHair ? 4.9 : 7, false);
   // the loose: a pale streak behind the drawing hand as it flies back
   if (loosed === 0) { sh.line([hdN[0] + 4, hdN[1]], [hdN[0] + 1.5, hdN[1]], "y", 5.9); }   // under the head: never over her face
   return sk;
@@ -363,12 +366,19 @@ SIDE.attack = {
   n: 14, ms: 1000, loop: false, lag: 0.06,
   pose: (ph) => spread(R.sampleKeys([
     { t: 0, p: { ...READY, arrow: 1 } },
-    { t: 0.14, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.2, 0.56, 0], draw: 0.15, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
+    // the string hand reaches out straight to the string (the elbow changes side ONLY here, where the arm is straight),
+    // then draws back with the elbow kept BACK and UP (flip 1) (owner, sixth page: "her arm goes upside down when she shoots")
+    { t: 0.14, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.45, 0.99, 0], draw: 0.1, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
+    { t: 0.15, e: "lin", p: { aw: 0.42, aF: [1.07, 0.87, 0], bow: 0.115, aN: [1.45, 0.99, 1], draw: 0.12, arrow: 1, twist: -0.22, fN: [-1.82, 0], fF: [2.02, 0] } },
     { t: 0.4, e: "out", p: { aw: 1, rx: -0.6, lean: -0.06, twist: -0.7, rise: 0.6, aF: [1.5, 1, 0], bow: 0, aN: [1.45, 0.66, 1], draw: 1, arrow: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
     { t: 0.58, e: "io", p: { aw: 1, rx: -0.8, lean: -0.08, twist: -0.8, rise: 1, aF: [1.52, 1, 0], bow: 0, aN: [1.47, 0.68, 1], draw: 1, arrow: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
-    { t: 0.64, e: "in3", p: { aw: 1, rx: -0.3, lean: -0.02, twist: -1, rise: 0.6, aF: [1.46, 1, 0], bow: 0.16, aN: [2.75, 0.62, 1], draw: 0, arrow: 0, fN: [-2.4, 0], fF: [2.6, 0] } },
-    { t: 0.78, e: "out", p: { aw: 0.4, rx: 0, lean: 0, twist: -0.8, aF: [1.3, 0.96, 0], bow: 0.24, aN: [3.1, 0.6, 1], draw: 0, arrow: 0, fN: [-2.4, 0], fF: [2.6, 0] } },
-    { t: 0.9, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.2, 0.56, 0], draw: 0.15, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
+    { t: 0.64, e: "in3", p: { aw: 1, rx: -0.3, lean: -0.02, twist: -1, rise: 0.6, aF: [1.46, 1, 0], bow: 0.16, aN: [2.5, 0.48, 1], draw: 0, arrow: 0, fN: [-2.4, 0], fF: [2.6, 0] } },
+    // the hand flies back past the ear, elbow back and up; it folds down by the neck (elbow still up behind her), reaches
+    // out straight again to nock the next arrow (where the elbow changes side back), and settles
+    { t: 0.78, e: "out", p: { aw: 0.4, rx: 0, lean: 0, twist: -0.8, aF: [1.3, 0.96, 0], bow: 0.24, aN: [2.66, 0.46, 1], draw: 0, arrow: 0, fN: [-2.4, 0], fF: [2.6, 0] } },
+    { t: 0.86, e: "io", p: { aw: 0.4, twist: -0.4, aF: [1.15, 0.9, 0], bow: 0.18, aN: [2.2, 0.32, 1], draw: 0, arrow: 0, fN: [-2.1, 0], fF: [2.3, 0] } },
+    { t: 0.925, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.5, 0.99, 1], draw: 0.1, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
+    { t: 0.93, e: "lin", p: { aw: 0.4, aF: [1.04, 0.86, 0], bow: 0.12, aN: [1.49, 0.99, 0], draw: 0.1, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
     { t: 1, e: "io", p: { ...READY, arrow: 1 } },
   ], ph)),
 };
@@ -377,8 +387,10 @@ SIDE.attack = {
 // Numbers changed from the game's SKY, because this build's near shoulder sits ~6 px further back than the game's:
 // the bow arm is raised to 2.45 (game 2.2) and the draw hand set at the chin (aN [1.66, 0.64]) so the shot's line runs
 // chin -> bow hand, 38 degrees up, under the face; the nock keeps the drawing elbow up (flip 1) so the elbow never
-// pops between nock and draw. Between the quiver and the nock the hand stays behind her head (draw 0) until it is
-// below the chin, so the arm never crosses the face.
+// pops between nock and draw. Sixth page (owner: "her arm goes upside down"): the loose sends the hand back past the ear
+// with the elbow back and up; the arm goes up straight (the elbow changes side only there), reaches back over the
+// shoulder to the quiver with the elbow UP, goes up straight again and comes forward to the nock behind her head (draw 0)
+// until it is below the chin, so the arm never crosses the face.
 const SKY_DIR = [Math.cos(-0.66), Math.sin(-0.66)];
 const V_NOCK = { aF: [1.8, 0.85, 0], bow: -0.2, aN: [1.62, 0.92, 1], draw: 0.2, arrow: 1, lean: -0.03, twist: -0.4, hy: -0.2, rise: 0.2 };
 const V_DRAW = { aF: [2.45, 1, 0], bow: -0.66, aN: [1.66, 0.64, 1], draw: 1, arrow: 1, lean: -0.1, twist: -0.7, rise: 0.8, hy: -0.6 };
@@ -388,9 +400,12 @@ SIDE.volley = {
     { t: 0, p: V_NOCK },
     { t: 0.22, e: "io", p: V_DRAW },
     { t: 0.4, e: "io", p: { ...V_DRAW, aN: [1.69, 0.61, 1], rise: 0.95, lean: -0.11, draw: 1.1 } },
-    { t: 0.48, e: "in3", p: { aF: [2.4, 1, 0], bow: -0.52, aN: [3.25, 0.6, 1], draw: 0, arrow: 0, lean: -0.06, twist: -0.9, rise: 0.5, hy: -0.6 } },
-    { t: 0.62, e: "out", p: { aF: [2.1, 0.96, 0], bow: -0.34, aN: [3.3, 0.55, 1], draw: 0, arrow: 0, lean: -0.03, twist: -0.8, hy: -0.3 } },
-    { t: 0.82, e: "io", p: { aF: [1.95, 0.92, 0], bow: -0.28, aN: [2.85, 0.6, 1], draw: 0, arrow: 0, lean: -0.03, twist: -0.6, hy: -0.3, rise: 0.1 } },
+    { t: 0.48, e: "in3", p: { aF: [2.4, 1, 0], bow: -0.52, aN: [2.5, 0.48, 1], draw: 0, arrow: 0, lean: -0.06, twist: -0.9, rise: 0.5, hy: -0.6 } },
+    { t: 0.56, e: "out", p: { aF: [2.25, 0.98, 0], bow: -0.42, aN: [3.14, 0.995, 1], draw: 0, arrow: 0, lean: -0.05, twist: -0.85, rise: 0.6, hy: -0.5 } },
+    { t: 0.565, e: "lin", p: { aF: [2.24, 0.98, 0], bow: -0.42, aN: [3.14, 0.995, 0], draw: 0, arrow: 0, lean: -0.05, twist: -0.85, rise: 0.6, hy: -0.5 } },
+    { t: 0.66, e: "io", p: { aF: [2.1, 0.96, 0], bow: -0.34, aN: [3.63, 0.31, 0], draw: 0, arrow: 0, lean: -0.03, twist: -0.8, hy: -0.3 } },
+    { t: 0.78, e: "io", p: { aF: [1.95, 0.92, 0], bow: -0.28, aN: [3.14, 0.995, 0], draw: 0, arrow: 0, lean: -0.03, twist: -0.6, hy: -0.3, rise: 0.2 } },
+    { t: 0.785, e: "lin", p: { aF: [1.95, 0.92, 0], bow: -0.28, aN: [3.14, 0.995, 1], draw: 0, arrow: 0, lean: -0.03, twist: -0.6, hy: -0.3, rise: 0.2 } },
     { t: 1, e: "io", p: V_NOCK },
   ].map((k) => ({ ...k, p: { fN: [-2.4, 0], fF: [2.6, 0], ...k.p } })), ph) }),
 };
@@ -405,18 +420,34 @@ SIDE.heart = {
   pose: (ph) => {
     const p = R.sampleKeys([
       { t: 0, p: { ...READY, arrow: 1 } },
-      { t: 0.1, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.2, 0.56, 0], draw: 0.15, arrow: 1, twist: -0.2, drop: 0.4, fN: [-2, 0], fF: [2.2, 0] } },
+      { t: 0.1, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.45, 0.99, 0], draw: 0.1, arrow: 1, twist: -0.2, drop: 0.4, fN: [-2, 0], fF: [2.2, 0] } },
+      { t: 0.105, e: "lin", p: { aw: 0.41, aF: [1.06, 0.86, 0], bow: 0.12, aN: [1.45, 0.99, 1], draw: 0.12, arrow: 1, twist: -0.21, drop: 0.4, fN: [-2, 0], fF: [2.2, 0] } },
       { t: 0.26, e: "out", p: { ...H_DRAW, rx: -0.9, lean: -0.11, rise: 0.8, hy: -0.4 } },
       { t: 0.34, e: "io", p: { ...H_DRAW } },
       { t: 0.64, e: "io", p: { ...H_DRAW, aN: [1.44, 0.66, 1], draw: 1.15, rise: 1.1, lean: -0.1 } },
-      { t: 0.68, e: "in3", p: { aw: 1, rx: -0.2, lean: 0.02, twist: -1.05, rise: 0.6, aF: [1.5, 1, 0], bow: 0.1, aN: [2.85, 0.62, 1], draw: 0, arrow: 0, hx: 0.4, fN: [-2.6, 0], fF: [2.8, 0] } },
-      { t: 0.78, e: "out", p: { aw: 0.6, rx: 0.2, lean: 0.03, twist: -0.95, rise: 0.4, aF: [1.45, 1, 0], bow: 0.18, aN: [3.2, 0.6, 1], draw: 0, arrow: 0, hx: 0.5, fN: [-2.6, 0], fF: [2.8, 0] } },
-      { t: 0.88, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.2, 0.56, 0], draw: 0.15, arrow: 1, twist: -0.2, fN: [-2, 0], fF: [2.2, 0] } },
+      { t: 0.68, e: "in3", p: { aw: 1, rx: -0.2, lean: 0.02, twist: -1.05, rise: 0.6, aF: [1.5, 1, 0], bow: 0.1, aN: [2.5, 0.48, 1], draw: 0, arrow: 0, hx: 0.4, fN: [-2.6, 0], fF: [2.8, 0] } },
+      { t: 0.78, e: "out", p: { aw: 0.6, rx: 0.2, lean: 0.03, twist: -0.95, rise: 0.4, aF: [1.45, 1, 0], bow: 0.18, aN: [2.66, 0.46, 1], draw: 0, arrow: 0, hx: 0.5, fN: [-2.6, 0], fF: [2.8, 0] } },
+      { t: 0.85, e: "io", p: { aw: 0.4, twist: -0.4, aF: [1.15, 0.9, 0], bow: 0.18, aN: [2.2, 0.32, 1], draw: 0, arrow: 0, hx: 0.2, fN: [-2.3, 0], fF: [2.5, 0] } },
+      { t: 0.92, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.5, 0.99, 1], draw: 0.1, arrow: 1, twist: -0.2, fN: [-2, 0], fF: [2.2, 0] } },
+      { t: 0.925, e: "lin", p: { aw: 0.4, aF: [1.04, 0.86, 0], bow: 0.12, aN: [1.49, 0.99, 0], draw: 0.1, arrow: 1, twist: -0.2, fN: [-2, 0], fF: [2.2, 0] } },
       { t: 1, e: "io", p: { ...READY, arrow: 1 } },
     ], ph), k = shake(ph);
     return spread({ ...p, rise: p.rise + 0.35 * k, aF: [p.aF[0] + 0.03 * k, p.aF[1], p.aF[2]], aN: [p.aN[0] - 0.035 * k, p.aN[1], p.aN[2]], bow: p.bow + 0.025 * k });
   },
 };
+// THE DRAWING ARM NEVER UPSIDE DOWN (owner, sixth page): with the near hand above the shoulder, its elbow must not sit
+// below the line from shoulder to hand ("below" = the side of that line facing the ground; a line straight up counts its
+// back side as up). Every side clip is checked; any such frame goes to PROBLEMS.
+const upsideDown = (sk) => {
+  const s = sk.sN, e = sk.eN, h = sk.hdN;
+  if (h[1] >= s[1] - 1) return [];
+  const d = [h[0] - s[0], h[1] - s[1]];
+  let n = [d[1], -d[0]];
+  if (n[1] > 1e-6 || (Math.abs(n[1]) <= 1e-6 && n[0] > 0)) n = [-n[0], -n[1]];
+  const side = ((e[0] - s[0]) * n[0] + (e[1] - s[1]) * n[1]) / (Math.hypot(...n) || 1);
+  return side < -0.3 ? [`the drawing arm is upside down: elbow ${side.toFixed(1)} px below the shoulder-hand line with the hand up`] : [];
+};
+const checkArm = (sk, B) => [...checkSide(sk, B), ...upsideDown(sk)];
 const out = {}; export const PROBLEMS = [];
 for (const [name, drawView] of [["front", drawFront], ["back", drawBack]]) {
   const b = bake({ w: 44, h: H, ox: 20.5, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { const V = drawView(sh, F); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
@@ -424,7 +455,7 @@ for (const [name, drawView] of [["front", drawFront], ["back", drawBack]]) {
 }
 for (const [name, clip] of Object.entries(SIDE)) {
   const atk = name === "attack" || name === "heart" || name === "volley";        // the shots' sheets are wider: the loosed arrow flies on past the bow
-  const b = bake({ w: atk ? 82 : W, h: H, ox: OX, clip, bones: name === "walk" ? WALK_BONES : BONES, name, draw: (sh, F) => drawSide(sh, F, { walk: name === "walk", flight: atk ? (q) => clip.pose(q).arrow : null, step: clip.loop ? 1 / clip.n : 1 / (clip.n - 1), loop: clip.loop, dir: name === "volley" ? SKY_DIR : null, long: name === "heart" ? 6 : 0 }) });
+  const b = bake({ w: atk ? 82 : W, h: H, ox: OX, clip, bones: name === "walk" ? WALK_BONES : BONES, name, check: checkArm, draw: (sh, F) => drawSide(sh, F, { walk: name === "walk", flight: atk ? (q) => clip.pose(q).arrow : null, step: clip.loop ? 1 / clip.n : 1 / (clip.n - 1), loop: clip.loop, dir: name === "volley" ? SKY_DIR : null, long: name === "heart" ? 6 : 0 }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = out;
