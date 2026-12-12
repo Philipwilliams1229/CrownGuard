@@ -127,6 +127,18 @@ brim's bottom line over the eyes is the hat's mid green so the navy lash stands 
 Rule from both: where a lash would touch a hat's dark bottom line, turn that line over the eyes to one of the hat's own
 tones; never drop the eyes a row to clear it.
 
+## These figures are also the CUTSCENE actors (owner, 2026-12-12)
+
+"these are the characters i want to use for animations for cut scense and stuff too so we need to make sure they have a high
+level of polish and fluidity." So the bar is higher than a board sprite's: a figure will be seen LARGE (3-6x) and held on
+screen, where a one-pixel pop, a stiff trunk or a floating part shows at once. What follows from it:
+- Every motion is on the game's skeleton through `concept/hero-rig.js` (art/briefs/hero-rig.md), so a clip can be baked at any
+  frame count: 8 frames for the board, 12-16 for a cutscene walk, with the same poses.
+- Each hero needs ACTING clips besides walk / attack / views: a rigged standing idle (breath, blink, weight shift), talk,
+  nod / shake, point, hail, flinch, kneel, turn; faces from the picked expression sets (round 12 / 19 rules).
+- Judge at cutscene size (4x and up) as well as at 1x; follow-through, arcs and eased starts and stops matter more than on
+  the board.
+
 ## Open questions (to settle as the trial goes)
 
 - How this size sits on the board beside the soldiers and foes (a hero is 55-56 art px tall in the game today).
