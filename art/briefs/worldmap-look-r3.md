@@ -36,3 +36,14 @@ Report: what you changed (art px), the checks you ran, NOT CHECKED items. Shots 
    The mountains along the Crownlands' north edge are big flat triangles. Redraw them at the patch's own detail:
    ridges and spurs, lit / mid / shaded planes by the rock rule, scree, snow lying in gullies, tree line; no flat
    facets larger than about 20 art px.
+
+9. (the owner, after the Crownlands fixes: "thats great") "across the board the little triangles and circles in the
+   rivers need some polish." These are the small things standing IN the water: the grey triangle where the Aldwater
+   splits above Kingshold, the pale ovals (eyots, gravel bars, shoals, rocks) in the river arms, and their like in
+   every patch. Today they are plain geometric shapes in one flat tone.
+   RULE for every map patch: nothing in a river is a clean triangle, circle or oval. An island or bar is shaped by
+   the flow (blunt, ragged upstream end; a tail tapering downstream; an uneven outline), sits in a ring of pale
+   shallows that blends into the channel bands, has a wet darker edge, and a top that says what it is (gravel with a
+   few stones, or grass / reeds / a bush or tree on a bigger one), lit on the sun's side and shaded on the other.
+   A fork's point is land or shingle shaped the same way, not a wedge. A rock is a rock by the rock rule with a foam
+   collar upstream and a short wake. In the loop, the flow marks part round them.
