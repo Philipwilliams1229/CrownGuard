@@ -491,6 +491,13 @@ with only the visor changed (1 a thin T: a 1-px eye slit and stem; 2 a bold T, 2
 `node scripts/hero-style-page10.mjs out=... notes=...`. Private Artifact "Crownguard Hero Style Concepts, Round 10: Sir Aldric" (slug
 da267915-017f-40b4-9710-163d31d1222d). Still owed before anything ships: the idle re-posed as our own drawing (round 9's note). Awaiting the pick.
 
+**The new direction is the plan** (owner, same day, on round 10: "Thin. That looks so good forreal. That's like my original idea in my head
+for the game"; then "My idea is to nail down the design system on our bigger characters, heroes, lieutenants, bosses, and then we can apply
+changes across the roster"). **`art/HERO-DIRECTION.md` is the design doc** (the rules, the palette, the order: heroes, lieutenants, bosses,
+then the roster; keep it current). Aldric's pick is `concept/hero-new-aldric.js` (round 9 version 3 + the thin T visor). **Round 11:** the
+other four heroes, two artists each (1 Opus, 2 Fable), own drawings with no picture to draw against: `concept/hero-new-<hero>-<1|2>.js`,
+tags `<hero>_new<n>`. Still concepts: nothing in `src/`.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab

@@ -1,11 +1,20 @@
-# The new hero direction (a trial; owner, 2026-12-12)
+# The new character design system (in the making; owner, 2026-12-12)
 
 "That looks so good forreal. That's like my original idea in my head for the game ... I'd like to take this new
 direction to all the other heroes. Can you create a separate design doc, we'll see how it works out."
 
-This is a TRIAL for the five heroes only. Nothing here is in the game; the board's figures, halls and scenery
-still follow `art/STYLE-GUIDE.md`. If the trial works out, this page becomes the heroes' section of the style guide.
-The record of how we got here is `art/briefs/hero-style.md` (rounds 1-10).
+**The plan (owner, 2026-12-12):** "My idea is to nail down the design system on our bigger characters, heroes,
+lieutenants, bosses, and then we can apply changes across the roster."
+1. **Heroes** (now): Aldric is picked; Wren, Osric, Hale and Ysolde are being drawn.
+2. **Lieutenants:** the named or special foes and men that stand out of the rank and file (warchief, necromancer,
+   Aegis Magister, gravecaller, Rime seer, skald, the Grand Champion...). The exact list is the owner's to confirm.
+3. **Bosses:** the dragon, Lord Marshal, Hollow King, Rime Jarl. Big bodies test the rules hardest (what "few big
+   pixels" means on a figure three times a hero's size).
+4. **The roster:** only once 1-3 have settled the system, the rank and file, crews and the rest, a group at a time.
+Each step may change the rules below; keep this page current so the roster is redrawn once, from a settled system.
+
+Nothing here is in the game; the board's figures, halls and scenery still follow `art/STYLE-GUIDE.md` until the
+system is settled. The record of how we got here is `art/briefs/hero-style.md` (rounds 1-11).
 
 ## Where it came from
 
