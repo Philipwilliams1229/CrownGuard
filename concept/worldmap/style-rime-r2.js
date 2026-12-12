@@ -133,7 +133,7 @@ const RIDGES = [
 ];
 const GLACIER = [[152, 36], [160, 46], [160, 58], [150, 70], [133, 82], [116, 94], [104, 104], [99, 110]];
 const LAKE = { x: 97, y: 117, rx: 12.5, ry: 6.5, lvl: 4 };
-const BERGS = [[378, 450, 4], [398, 445, 3], [366, 460, 2.5], [410, 458, 2], [388, 466, 3.5], [352, 452, 2]];
+const BERGS = [[391, 452, 2.2], [407, 451, 1.6], [400, 458, 1.2], [378, 450, 4], [398, 445, 3], [366, 460, 2.5], [410, 458, 2], [388, 466, 3.5], [352, 452, 2]];
 const ALD = [[101, 122], [107, 131], [116, 138], [120, 145], [124, 152], [129, 160], [133, 170]];
 const TORRENT = [[88, 72], [81, 83], [72, 94], [64, 101], [58, 104], [53.5, 106], [49.2, 107.6]];   // round 3: on into the fjord's head
 // the gravel fan: apex at the valley mouth, spreading west-south-west to the fjord head
@@ -276,7 +276,7 @@ function buildWorld() {
     h[i] = Math.max(0.5, H);
     if (mat[i] === M.ICE) continue;
     { const ge = (1 - g.t) * gl.L, de = Math.hypot(x - U(GLACIER[GLACIER.length - 1][0]), y - U(GLACIER[GLACIER.length - 1][1]));   // round 3: the snout stands in the tarn
-      if ((ge < U(9) && g.d < gw + U(2.4)) || de < gw + U(2.4) || (le < 1.6 && de < U(11))) { mat[i] = M.LAKE; h[i] = LAKE.lvl; aux[i] = Math.min(Math.max(0, 1 - le), 0.02 + de / U(20)); continue; } }
+      if ((ge < U(4.5) && g.d < gw + U(1.6)) || de < gw + U(2) || (le < 1.6 && de < U(11))) { mat[i] = M.LAKE; h[i] = LAKE.lvl; aux[i] = Math.min(Math.max(0, 1 - le), 0.02 + de / U(20)); continue; } }
     if (le < 1 + (fbm(x / 8, y / 8, 21) - 0.5) * 0.45 + (fbm(x / 26, y / 26, 20) - 0.5) * 0.7) { mat[i] = M.LAKE; h[i] = LAKE.lvl; aux[i] = Math.min(1 - le, 0.02 + Math.hypot(x - U(GLACIER[GLACIER.length - 1][0]), y - U(GLACIER[GLACIER.length - 1][1])) / U(20)); continue; }
     if (a.d < aw + (fbm(x / 5, y / 5, 22) - 0.5) * 3 && a.s > 10) { mat[i] = M.RIVER; aux[i] = a.s; aux2[i] = a.d / aw; h[i] = LAKE.lvl - 2 * a.t; continue; }
     if (t.d < tw) { mat[i] = M.RIVER; aux[i] = t.s + 5000; aux2[i] = t.d / tw; h[i] = Math.min(h[i], 40 * Math.pow(1 - t.t, 1.4)); continue; }
@@ -305,15 +305,15 @@ function buildWorld() {
     else if (dL[i] < 5 + n * 5 && h[i] < 9) mat[i] = M.GRAV;
     else if (dL[i] < 4 && h[i] >= 9) mat[i] = M.ROCK;
     { const f = fanAt(x, y, DELTA); if (f.r < 1 && h[i] < 10) { mat[i] = M.FAN; aux[i] = f.u + 10; aux2[i] = f.a; } }
-    { const ye = ((x / S - YARD.x) / YARD.rx) ** 2 + ((y / S - YARD.y) / YARD.ry) ** 2 + (fbm(x / 9, y / 9, 37) - 0.5) * 0.7; if (ye < 1) mat[i] = M.YARD; }
+    { const ye = ((x / S - YARD.x) / YARD.rx) ** 2 + ((y / S - YARD.y) / YARD.ry) ** 2 + (fbm(x / 26, y / 26, 37) - 0.5) * 1.3 + (fbm(x / 7, y / 7, 38) - 0.5) * 0.5; if (ye < 0.62 || (ye < 1 && bay(x, y) > (ye - 0.62) / 0.38)) mat[i] = M.YARD; }
     { const se = ((x / S - SHINGLE.x) / SHINGLE.rx) ** 2 + ((y / S - SHINGLE.y) / SHINGLE.ry) ** 2 + (fbm(x / 6, y / 6, 39) - 0.5) * 0.6; if (se < 1) mat[i] = M.SHING; }
     { const d = knollD(x, y); if (d < JARL.r - 0.6) mat[i] = M.YARD; else if (d < JARL.r + 2.5 && y > U(JARL.y) - U(3)) { mat[i] = M.ROCK; jrock[i] = 1; } }
     { const q = near(ramp, x, y); if (q.d < U(1.25) && knollD(x, y) < JARL.r + 3.5) { mat[i] = M.ROAD; aux[i] = q.d; aux2[i] = q.s; jrock[i] = 2; } }
-    { const ye = ((x / S - CAMP.x) / CAMP.rx) ** 2 + ((y / S - CAMP.y) / CAMP.ry) ** 2 + (fbm(x / 7, y / 7, 30) - 0.5) * 0.6; if (ye < 1) mat[i] = M.YARD; }
+    { const ye = ((x / S - CAMP.x) / CAMP.rx) ** 2 + ((y / S - CAMP.y) / CAMP.ry) ** 2 + (fbm(x / 20, y / 20, 30) - 0.5) * 1.2 + (fbm(x / 6, y / 6, 32) - 0.5) * 0.5; if (ye < 0.6 || (ye < 1 && bay(x, y) > (ye - 0.6) / 0.4)) mat[i] = M.YARD; }
     { const ve = near(blane, x, y); if (ve.d < U(0.65) + (fbm(x / 3, y / 3, 31) - 0.5) * 2) { mat[i] = M.ROAD; aux[i] = U(1.2); aux2[i] = ve.s; } }
     { const ye = ((x / S - JEAST.x) / JEAST.rx) ** 2 + ((y / S - JEAST.y) / JEAST.ry) ** 2 + (fbm(x / 9, y / 9, 29) - 0.5) * 0.6; if (ye < 1) mat[i] = M.YARD; }
     { const ve = near(jlane, x, y); if (ve.d < U(0.65) + (fbm(x / 3, y / 3, 28) - 0.5) * 2) { mat[i] = M.ROAD; aux[i] = U(1.2); aux2[i] = ve.s; } }
-    { const ye = ((x / S - VYARD.x) / VYARD.rx) ** 2 + ((y / S - VYARD.y) / VYARD.ry) ** 2 + (fbm(x / 9, y / 9, 41) - 0.5) * 0.6; if (ye < 1) mat[i] = M.YARD; }
+    { const ye = ((x / S - VYARD.x) / VYARD.rx) ** 2 + ((y / S - VYARD.y) / VYARD.ry) ** 2 + (fbm(x / 26, y / 26, 41) - 0.5) * 1.3 + (fbm(x / 7, y / 7, 42) - 0.5) * 0.5; if (ye < 0.62 || (ye < 1 && bay(x, y) > (ye - 0.62) / 0.38)) mat[i] = M.YARD; }
    // the beck's little delta
     { const ve = near(vlane, x, y); if (ve.d < U(0.6) + (fbm(x / 3, y / 3, 45) - 0.5) * 2) { mat[i] = M.ROAD; aux[i] = U(1.2); aux2[i] = ve.s; } }
     const fp = near(foot, x, y); if (fp.d < U(0.55) + (fbm(x / 3, y / 3, 36) - 0.5) * 2) { mat[i] = M.ROAD; aux[i] = U(1.2); aux2[i] = fp.s; }
@@ -872,7 +872,7 @@ function bake(sunId) {
     place(J.x - 10, J.y + 1.6, hut(12, night)); place(J.x + 10.2, J.y + 2.6, hut(12, false));
     for (const [bx, by, k] of [[-8.6, 0.8, 0], [8.8, 1.4, 1], [-11.5, -2.5, 1], [11.6, -0.6, 0]]) place(J.x + bx, J.y + by, banner(k), false);
     ring(palisade(true, 58, 24, true, null, [1.0, 1.22, 1.88, 2.1, 2.32]), J.x, J.y, J.y + 6.2);
-    place(J.x - 2.2, J.y + 6.5, banner(1), false); place(J.x + 2.0, J.y + 6.5, banner(0), false);
+    place(J.x + 1.8, J.y + 6.5, banner(1), false); place(J.x + 4.0, J.y + 6.5, banner(0), false);   // both clear of the ramp
     { const gx = Math.round(U(J.x)), gy = Math.round(U(J.y + 1.2)), gx2 = gableX();                          // carved crossed gable-ends over the hall's ridge
       items.push({ y: gy + 1, f: () => { const { sy } = at(gx, gy); for (const ex of [-31, 31]) stamp(gx2, gx + ex - 3, sy - 23); } }); }
     // the bailey: the east ring joined to the main ring by two palisade runs, a gatehouse on the road side
@@ -891,8 +891,8 @@ function bake(sunId) {
     [[-4.6, -0.8, 0], [-1.6, -1.4, 1], [1.8, -1.1, 0], [4.7, -0.5, 1], [-2.9, 1.1, 1], [1.4, 1.2, 0]].forEach(([dx, dy, k]) => place(CAMP.x + dx, CAMP.y + dy, tent(k)));
     place(CAMP.x - 0.4, CAMP.y + 0.1, cookfire(), false); place(CAMP.x + 6.6, CAMP.y - 1.8, banner(1), false);
     // boats on the tarn: sheds on the east shore, two longships drawn up on the south shore, a skiff
-    place(104.8, 123.5, boatshed(16));
-    place(93.6, 124.3, longship(false), false); place(98.0, 124.9, longship(false), false);
+    place(106.0, 123.5, boatshed(16));
+    place(92.6, 124.3, longship(false), false); place(96.6, 124.9, longship(false), false);
   }
   place(205, 114.5, longhouse(night, 30, 13)); place(194.5, 112.6, longhouse(night, 26, 11)); place(215.5, 117.2, longhouse(false, 24, 11));
   place(196.5, 120.2, longhouse(night, 24, 11)); place(213.5, 112.4, hut(12, false));
