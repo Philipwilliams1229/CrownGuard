@@ -70,7 +70,7 @@ const SKULL = [
 const skullLeg = (eye) => ({ B: { m: BONE }, b: { m: BONE, bias: -1 }, e: { m: SOCK }, E: { m: eye }, n: { m: SOCK }, T: { m: BONE, fix: 3 } });
 const SK_DIM = skullLeg(EYE_DIM), SK = skullLeg(EYE), SK_HOT = skullLeg(EYE_HOT);
 
-export const BOX = { w: 104, h: 112, ox: 42, oy: 103 };
+export const BOX = { w: 104, h: 120, ox: 42, oy: 111 };
 export const BONES = scaled(HUMAN, 1.44, { shN: -3.2, shF: 3.5, upper: 9.5, fore: 9.2 });
 const STAFF = 52;                      // the shaft, foot to the collar under the skull
 const K = 1.2;                         // his size against the necromancer's, for the cloth's offsets
@@ -239,7 +239,7 @@ export const draw = (px, { sk, lag1, lag2 }) => {
   let book = null;
   const bs = p.bshow || 0, bo = p.book || 0;
   if (bs > 0.5) {
-    const fr = [C[0] + 17, C[1] + 8 - (p.bky || 0)], ah = [hb[0] + 1, hb[1] - 10], t = p.bat || 0;
+    const fr = [C[0] + 17, C[1] + 8 - (p.bky || 0)], ah = [hb[0] + 8, hb[1] + 8], t = p.bat || 0;
     book = [Math.round(fr[0] + (ah[0] - fr[0]) * t), Math.round(fr[1] + (ah[1] - fr[1]) * t + (1 - bs) * 8)];
     grimoire(px, book[0] + 0.5, book[1] + 0.5, bo, g, -0.28 + 0.1 * (p.bk || 0), 9.8);
   }

@@ -81,7 +81,7 @@ const big = (px) => {
   };
 };
 
-export const BOX = { w: 236, h: 195, ox: 106, oy: 181 };
+export const BOX = { w: 244, h: 199, ox: 110, oy: 181 };
 export const BONES = scaled(HUMAN, 1.5, { thigh: 9.5, shin: 9, ankle: 3, spine: 34, neck: 0, upper: 21, fore: 21, shN: -12, shF: 11, hipN: -5.5, hipF: 5.5 });
 
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;

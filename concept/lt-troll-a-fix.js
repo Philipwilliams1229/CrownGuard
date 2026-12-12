@@ -356,8 +356,8 @@ export const CLIPS = {
         { t: 0.1, e: "io", p: { ...GUARD, rx: -2, drop: 5.4, lean: 0.46, aN: [0.4, 0.92, 0], aF: [0.6, 0.85, 0], grip2: 0.3 } },
         { t: 0.2, e: "io", p: { ...GUARD, rx: -3, drop: 3.6, lean: 0.24, twist: -0.2, aN: [1.7, 0.62, 0], aF: [1.5, 0.7, 0], grip2: 0.8 } },
         // up: still hunched forward, the elbow bent, the stone hanging behind and over his head
-        { t: 5 / 19, e: "out", p: { ...GUARD, rx: -4, drop: 2.6, rise: 0.6, lean: 0.4, twist: -0.5, hx: 7, hy: 0, aN: [2.6, 0.7, 0], fF: [6.6, 3.6], grip2: 1, wrist: 0.35, roar: 1 } },
-        { t: ST0, e: "io", p: { ...GUARD, rx: -4.6, drop: 2.2, rise: 1, lean: 0.36, twist: -0.6, hx: 6.8, hy: -0.4, aN: [2.66, 0.68, 0], fF: [6.8, 4.6], fN: [-6.4, 0.6], grip2: 1, wrist: 0.35, roar: 1 } },
+        { t: 5 / 19, e: "out", p: { ...GUARD, rx: -4, drop: 2.2, rise: 1, lean: 0.3, twist: -0.5, hx: 8.4, hy: 0.4, aN: [3.25, 0.56, 0], fF: [6.6, 3.6], grip2: 1, wrist: 0.35, roar: 1 } },
+        { t: ST0, e: "io", p: { ...GUARD, rx: -4.6, drop: 1.8, rise: 1.4, lean: 0.27, twist: -0.6, hx: 8.4, hy: 0, aN: [3.32, 0.54, 0], fF: [6.8, 4.6], fN: [-6.4, 0.6], grip2: 1, wrist: 0.35, roar: 1 } },
         // the fall, over two frames: the stone comes over his head and down
         { t: 8 / 19, e: "in", p: { ...GUARD, rx: 0, drop: 3.6, lean: 0.42, twist: 0.6, hx: 7.6, hy: 0.6, aN: [1.8, 0.82, 0], fF: [10, 1.6], fN: [-6.6, 0], grip2: 1, wrist: 0.2, roar: 1 } },
         { t: SHIT, e: "in", p: { ...GUARD, rx: 3, drop: 7, lean: 0.56, twist: 1.6, hx: 9, hy: 2.8, aN: [0.62, 1, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: 0.35, roar: 1 } },
