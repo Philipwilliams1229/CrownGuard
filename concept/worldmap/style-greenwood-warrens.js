@@ -487,7 +487,7 @@ function placeObjects(G) {
   const roadOK = (x, y, d) => { const j = at(x, y); return j >= 0 && G.roadD[j] >= d && G.laneD[j] >= 3 && !G.kind[j]; };
 
   // ---- the warren hill: the warchief's lodge on its crown, burrow mouths round every flank, palisade runs on the brows ----
-  P("lodge", 424, 251, { w: 54, by: 251 }, 26); occupied.push([451, 234, 30]);
+  P("lodge", 426, 251, { w: 50, by: 251 }, 26); occupied.push([451, 232, 32]); P("tent", 413, 254, { chief: 1 }, 6); P("tent", 506, 264, { chief: 1 }, 6);
   P("fire", 470, 262, {}, 3); P("fire", 428, 268, {}, 3);
   const burrows = [];
   const tryBurrow = (x, y, big) => {
@@ -602,7 +602,7 @@ function placeObjects(G) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (i < 0 || G.kind[i] || !roadOK(x, y, 9)) continue;
     const m = G.mW[i], onPk = G.pk[i]; if (onPk ? G.pkV[i] > 0.32 || G.pkV[i] < 0.03 : (m < 0.06 || m > 0.62 || G.H[i] > 70)) continue;
     const pass = Math.hypot(x / U - 46, (y / U - 40) / 1.5) < 18;
-    if (R3() > (pass ? 0.12 : 0.09) * (1 - m) || !free(x, y, 3.2)) continue;
+    if (R3() > (onPk ? 0.16 : (pass ? 0.12 : 0.09) * (1 - m)) || !free(x, y, 3.2)) continue;
     const h = Math.round(9 + R3() * 5 - m * 3); objs.push({ t: "pine", x: Math.round(x), y: Math.round(y), h, by: y }); occupied.push([x, y, 3]);
   }
   const okLand = (j, x, y) => j >= 0 && !G.kind[j] && !G.bar[j] && G.roadD[j] >= 9 && G.laneD[j] >= 4 && !G.croft[j] && !inStop(x / U, y / U, 8) && G.mW[j] < 0.08 && G.digK[j] < 0.05 && !G.stumpZ[j];
@@ -735,7 +735,7 @@ function loafSprite(sc, seed, L) { // 2-3 stacked loaves: lit top + rim, mid sou
 }
 function houseSprite(o, L, golden) {
   const w = o.w, barn = o.t === "barn", chapel = o.t === "chapel", big = !!o.big;
-  const wallH = big ? 8 : barn ? 6 : 5, roofH = big ? 11 : barn ? 8 : 7, tower = chapel ? 20 : 0;
+  const wallH = o.huge ? 11 : big ? 8 : barn ? 6 : 5, roofH = o.huge ? 17 : big ? 11 : barn ? 8 : 7, tower = chapel ? 20 : 0;
   const s = sprite(w + 6, wallH + roofH + tower + 9, 3, wallH + roofH + tower + 3);
   const sunL = L[0] < 0, yb = s.oy, mid = (w - 1) / 2;
   const roof = chapel ? SLATE : o.roof, wallR = chapel ? STONE : barn ? TIMBER : WALL;
@@ -813,7 +813,7 @@ function bake(sunName) {
     if (o.t === "tree") disc(o.x, o.y + o.r * 0.55, o.r * 0.85, o.r * 0.7, o.r * 1.9 + 2);
     else if (o.t === "pine") disc(o.x, o.y - 1, 2.5, 1.5, o.h);
     else if (o.t === "house" || o.t === "barn") disc(o.x + o.o.w / 2, o.y - 1, o.o.w / 2 + 1, 2.5, o.t === "barn" ? 9 : 7);
-    else if (o.t === "lodge") disc(o.x + o.o.w / 2, o.y - 2, o.o.w / 2 + 1, 4, 18);
+    else if (o.t === "lodge") disc(o.x + o.o.w / 2, o.y - 2, o.o.w / 2 + 1, 5, 28);
     else if (o.t === "burnt") disc(o.x + o.o.w / 2, o.y - 1, o.o.w / 2 + 1, 2.5, 4);
     else if (o.t === "tower") disc(o.x, o.y - 1, 6, 3, 11);
     else if (o.t === "tent" || o.t === "hut") disc(o.x, o.y - 2, (o.o.w || 10) / 2, 3, 7);
@@ -857,7 +857,7 @@ function bake(sunName) {
       const mott = (fbm(x * 0.018, y * 0.018, 71, 3) - 0.5) * 0.5, bv = 0.52 + rel + mott;
       const mq = Math.hypot((x - MUSTER[0]) / MUSTER[2], (y - MUSTER[1]) / MUSTER[3]) + (fbm(x * 0.05, y * 0.05, 501, 2) - 0.5) * 0.45;
       const w = G.wet[i], wd = G.woodK[i], m = G.mW[i], dg = G.digK[i], sp = G.spoil[i];
-      hillOn = !G.pk[i] && G.digK[i] > -0.15 && G.H[i] > 18 && G.mW[i] < 0.05;
+      hillOn = !G.pk[i] && G.mW[i] < 0.05;
       if (G.bar[i]) { // a gravel bar: wet dark rim, flanks lit toward the sun, a few stones
         const e = G.barE[i], bgx = G.barE[i + 1] - G.barE[i - 1], bgy = G.barE[i + W] - G.barE[i - W], gl = Math.hypot(bgx, bgy) || 1;
         const lit = -(bgx * Lx + bgy * Ly) / gl;
@@ -873,7 +873,7 @@ function bake(sunName) {
         let tone = lit ? 2 : 0; if (rib && Math.abs(u) > 0.08) tone = 1; if (crease) tone = -1;
         const sl = 0.6 + (h2(p, 0, 722) - 0.5) * 0.16 + pz * 0.14;
         const snow = t > sl || (crease && t > sl - 0.3) || (rib && t > sl - 0.12);
-        const green = t < 0.17 + pz * 0.16 || (t < 0.3 && h2(x >> 1, y >> 1, 723) < (0.3 - t) * 4);
+        const green = t < 0.25 + pz * 0.16 || (t < 0.38 && h2(x >> 1, y >> 1, 723) < (0.38 - t) * 4);
         if (snow) c = SNOW[[1, 2, 3, 4][tone + 1]];
         else if (green) c = FELL[[0, 1, 3, 4][tone + 1]];
         else c = ROCK[[1, 2, 3, 5][tone + 1]];
@@ -902,10 +902,11 @@ function bake(sunName) {
       else if (mq < 1) c = pick(TRAMP, 0.6 + rel * 0.5 + (mq > 0.85 ? -0.2 : 0) + (vn(x / 3, y / 2, 505) > 0.75 ? -0.18 : 0), x, y);
       else if (sp) { // a burrow's spoil fan: raw earth, lit on the sun's side, darker and wetter at the mouth
         const [bx, by] = G.burrows[sp - 1], dx = x - bx, dy = y - by, s = dx * Lx;
-        c = dy < 3 ? SPOIL[1] : s > 1 ? SPOIL[3] : s < -1 ? SPOIL[1] : SPOIL[2];
+        c = dy < 1 ? SPOIL[1] : s > 1 ? SPOIL[3] : SPOIL[2];
+        if (h2(x, y, 518) < dy / (G.burrows[sp - 1][2] ? 9 : 6.5) * 0.7) c = pick(WILD, 0.4 + rel * 0.6, x, y);
         if (dy > 2 && h2(x, y, 517) < 0.07) c = ROCK[3];
         const edge = !G.spoil[i + 1] || !G.spoil[i - 1] || !G.spoil[i + W];
-        if (edge && s <= 0) c = mix(c, INK, 0.25);
+        if (edge && dy > 3) c = mix(c, INK, 0.12);
         lk = s > 0 ? 0.75 : 0.4;
       }
       else if (G.track[i] === 2) { // the midden: dark refuse, bones, ash
@@ -972,9 +973,13 @@ function bake(sunName) {
       if (golden && d > 2 && h2(x >> 1, y, 88) > 0.993) c = hx("#f6dc9c");
     }
     if (k === 0 && G.pk[i]) SH[i] = 0;
-    if (k === 0 && hillOn && !G.spoil[i] && !G.track[i]) { // the warren hills stand up: a lit face toward the sun, a shaded one away
-      const gx2 = G.H[i + 2] - G.H[i - 2], gy2 = G.H[Math.min(N - 1, i + 2 * W)] - G.H[Math.max(0, i - 2 * W)], sv = -(gx2 * Lx + gy2 * Ly) / 4;
-      if (sv < -0.35) c = mix(c, hx("#2a2238"), sv < -1.1 ? 0.42 : 0.26); else if (sv > 0.4) c = mix(c, hx("#f4e0aa"), sv > 1.1 ? 0.2 : 0.1);
+    if (k === 0 && hillOn) { // the warren hills stand up: read from the clean domes (no noise), a lit face toward the sun, a shaded one away, hard steps
+      let gxh = 0, gyh = 0, hs = 0;
+      for (const [a, b2, r2, hh2] of HILLS) { const s2 = (r2 * 0.62 * U) ** 2, dx = x - a * U, dy = (y - b2 * U) * 1.15, e = hh2 * Math.exp(-(dx * dx + dy * dy) / (2 * s2)); gxh -= dx / s2 * e; gyh -= dy * 1.15 / s2 * e; hs += e; }
+      if (hs > 4) {
+        const nh = norm3(-gxh, -gyh, 1), sv = nh[0] * L[0] + nh[1] * L[1] + nh[2] * L[2] - L[2] + (h2(x, y, 741) - 0.5) * 0.03;
+        if (sv < -0.3) c = mix(c, hx("#261f34"), 0.36); else if (sv < -0.12) c = mix(c, hx("#2a2238"), 0.2); else if (sv > 0.05) c = mix(c, hx("#f8e6b0"), sv > 0.2 ? 0.26 : 0.17);
+      }
     }
     F.rgb[i * 3] = c[0]; F.rgb[i * 3 + 1] = c[1]; F.rgb[i * 3 + 2] = c[2]; F.lk[i] = lk; F.sh[i] = k && SH[i] ? 2 : SH[i];
   }
@@ -991,10 +996,10 @@ function bake(sunName) {
     const winsOf = (s, x, y) => { if (golden) for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const c = s.c[j * s.w + i]; if (c && c[0] === 255 && c[1] === 216) WINS.push([x - s.ox + i, y - s.oy + j]); } };
     if (o.t === "tree") continue;
     else if (o.t === "house" || o.t === "barn" || o.t === "lodge") {
-      const ho = houseSprite(o.t === "lodge" ? { w: o.o.w, roof: HIDE_D, t: "barn", big: 1 } : { ...o.o, t: o.t }, L, golden);
+      const ho = houseSprite(o.t === "lodge" ? { w: o.o.w, roof: HIDE_D, t: "barn", big: 1, huge: 1 } : { ...o.o, t: o.t }, L, golden);
       stamp(F, ho.s, o.x, o.y, sh, side);
       if (ho.chimney && o.o.smoke) CH.push([o.x + ho.chimney[0], o.y + ho.chimney[1] - 1, 0]);
-      if (o.t === "lodge") { BANNERS.push([o.x + 27, o.y - 35, 2]); CH.push([o.x + 9, o.y - 22, 1]); CH.push([o.x + 44, o.y - 22, 1]); CH.push([o.x + 27, o.y - 24, 1]); stamp(F, poleSprite(12), o.x + 27, o.y - 23, 0, side, 0.5);
+      if (o.t === "lodge") { BANNERS.push([o.x + 25, o.y - 42, 2]); CH.push([o.x + 9, o.y - 28, 1]); CH.push([o.x + 41, o.y - 28, 1]); CH.push([o.x + 25, o.y - 30, 1]); stamp(F, poleSprite(12), o.x + 25, o.y - 30, 0, side, 0.5);
         for (const dx of [2, 37]) stamp(F, skullPoleSprite(L), o.x + dx, o.y + 1, sh, side, 0.5); }
       winsOf(ho.s, o.x, o.y);
     }
@@ -1291,12 +1296,12 @@ function bridgeSprite(L) { // Wolfrun's timber bridge, running north-south (up t
 
 // ---------- the warrens' sprites ----------
 function burrowSprite(o, L, golden) { // a burrow mouth dug into the slope: a black hole under a timber lintel on two thin props, the turf torn back over it
-  const big = !!o.big, w = big ? 15 : 11, h = big ? 6 : 5, s = sprite(w + 2, h + 3, (w >> 1) + 1, h + 1), lt = L[0] < 0, mid = (w - 1) / 2;
+  const big = !!o.big, w = big ? 15 : 11, h = big ? 7 : 6, s = sprite(w + 2, h + 3, (w >> 1) + 1, h + 1), lt = L[0] < 0, mid = (w - 1) / 2;
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const px = i - mid, py = h - 1 - j, edge = Math.abs(px) / (w / 2);           // py 0 = the sill, h-1 = the torn turf above
     if (py === h - 1 && edge > 0.75) continue;                                   // a rounded top
     let c, lk = 0.5;
-    if (py === h - 1) { c = (lt ? px < 0 : px > 0) ? SPOIL[4] : SPOIL[3]; lk = 0.85; }  // the turf torn back, lit
+    if (py === h - 1) { c = (lt ? px < 0 : px > 0) ? WILD[2] : WILD[0]; lk = 0.6; }  // the turf lip over the mouth
     else if (py === h - 2) { c = edge > 0.8 ? SPOIL[2] : TIMBER[3]; lk = 0.8; }       // the lintel
     else if (edge > 0.8) { c = SPOIL[(lt ? px < 0 : px > 0) ? 3 : 1]; }               // the cut sides
     else if (edge > 0.62) { c = TIMBER[(px < 0) === lt ? 2 : 0]; }                   // the props
