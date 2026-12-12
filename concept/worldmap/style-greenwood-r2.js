@@ -215,8 +215,8 @@ function lineField(ptsU, pad, D, S, LAT, ID, id) {
   return s0;
 }
 const TOWN = [92.5, 48, 14, 12.5]; // Thornford, the market town at the race's bridge and the road to the ferry
-const STOCK = [55, 37.5]; // the abandoned stockade outpost by the road (gw1's story)
-const inStop = (x, y, r = 7) => Object.values(STOPS).some(([sx, sy]) => Math.hypot(x - sx, y - sy) < r) || Math.hypot((x - TOWN[0]) / TOWN[2], (y - TOWN[1]) / TOWN[3]) < 1 || Math.hypot((x - STOCK[0]) / 7, (y - STOCK[1]) / 5.5) < 1;
+const STOCK = [55.5, 38]; // the abandoned stockade outpost by the road (gw1's story)
+const inStop = (x, y, r = 7) => Object.values(STOPS).some(([sx, sy]) => Math.hypot(x - sx, y - sy) < r) || Math.hypot((x - TOWN[0]) / TOWN[2], (y - TOWN[1]) / TOWN[3]) < 1 || Math.hypot((x - STOCK[0]) / 9.5, (y - STOCK[1]) / 7) < 1;
 
 // =============== the geography: built once ===============
 let GEO = null;
@@ -427,7 +427,7 @@ function placeObjects(G) {
   objs.push({ t: "cross", x: 95.5 * U, y: 46 * U, by: 46 * U });
   for (const [xu, yu] of [[92.6, 47.6], [63.8, 23.6], [136.6, 62.2]]) objs.push({ t: "well", x: xu * U, y: yu * U, by: yu * U });
   for (const [xu, yu, f] of [[97.2, 58.4, 0], [57.6, 15.6, 1], [146.2, 12.2, 0]]) objs.push({ t: "cart", x: xu * U, y: yu * U, f, by: yu * U });
-  objs.push({ t: "stockade", x: STOCK[0] * U, y: STOCK[1] * U + 14, by: STOCK[1] * U + 14 }); occupied.push([STOCK[0] * U, STOCK[1] * U, 18]);
+  objs.push({ t: "stockade", x: STOCK[0] * U, y: STOCK[1] * U + 14, by: STOCK[1] * U + 14 }); occupied.push([STOCK[0] * U, STOCK[1] * U, 26]);
   objs.push({ t: "ruin", x: 13 * U, y: 35 * U, by: 35 * U + 6 }); occupied.push([65, 124, 46], [44, 134, 22]);
   objs.push({ t: "bridge", by: 41 * U + 8 });
   objs.push({ t: "jetty", x: 101 * U - 2, y: 60 * U + 2, dir: 1, by: 60 * U + 3 });
@@ -436,7 +436,7 @@ function placeObjects(G) {
   for (const [xu, yu, f] of [[121, 86, 0], [124, 90, 1], [119.5, 92, 0]]) objs.push({ t: "boat", x: xu * U, y: yu * U, f, by: yu * U });
   objs.push({ t: "rack", x: 142 * U, y: 80 * U, by: 80 * U });
 
-  addTree(STOCK[0] * U - 6, STOCK[1] * U - 2, 5.5, OAK, { lone: 1 }); // a young oak grown up inside the stockade
+  addTree(STOCK[0] * U - 11, STOCK[1] * U - 3, 7, OAK, { lone: 1 }); // a young oak grown up inside the stockade
   // crags on the knoll's south and east faces, rocks on the headland and isle
   const crag = (xu, yu, s) => { objs.push({ t: "crag", x: xu * U, y: yu * U, s, by: yu * U + s * 2 }); occupied.push([xu * U, yu * U, s * 4]); };
   crag(5, 49.5, 1.0); crag(21, 45.5, 0.9); crag(28.5, 41, 0.8); crag(3, 36, 1.7); crag(23, 31, 1.5); crag(19, 26, 1.0);
@@ -682,7 +682,7 @@ function bake(sunName) {
     else if (o.t === "crag") disc(o.x, o.y - 4 * o.s, 7 * o.s, 4 * o.s, 12 * o.s);
     else if (o.t === "ruin") { disc(o.x - 12, o.y - 6, 9, 3, 24); disc(o.x + 17, o.y - 12, 21, 2, 10); disc(o.x - 7, o.y - 4, 3, 7, 8); }
     else if (o.t === "hay") disc(o.x, o.y, 1.6, 1.2, 3);
-    else if (o.t === "stockade") { disc(o.x, o.y - 24, 18, 2, 6); disc(o.x - 16, o.y - 14, 2, 9, 6); disc(o.x + 16, o.y - 14, 2, 9, 5); disc(o.x + 4, o.y - 14, 6, 3, 8); }
+    else if (o.t === "stockade") { disc(o.x, o.y - 27, 26, 2, 7); disc(o.x - 26, o.y - 15, 2, 12, 7); disc(o.x + 26, o.y - 15, 2, 12, 6); disc(o.x + 9, o.y - 16, 8, 3, 10); disc(o.x, o.y - 2, 20, 2, 7); }
     else if (o.t === "cross") disc(o.x, o.y, 1.5, 1.2, 9);
     else if (o.t === "well") disc(o.x, o.y - 1, 2.5, 1.5, 5);
     else if (o.t === "cart") disc(o.x, o.y - 1, 4, 1.5, 4);
@@ -1044,7 +1044,7 @@ function cartSprite(f, L) { // a farm cart with a load of hay or sacks
   return s;
 }
 function stockadeSprite(L) { // the abandoned outpost: a broken palisade ring, its gate fallen out, a burnt blockhouse
-  const s = sprite(48, 36, 24, 30), lt = L[0] < 0, cx = 24, cy = 17, RX = 19, RY = 9;
+  const s = sprite(66, 46, 33, 38), lt = L[0] < 0, cx = 33, cy = 23, RX = 27, RY = 13;
   const T = (i, j, c, lk = 0.5) => sset(s, i, j, c, lk);
   const CH = R("#1e1a18", "#2e2622", "#433630"), ASH = R("#4a4842", "#5e5a52");
   const broken = (a) => vn(a * 2.4, 0, 340) < 0.3, gate = (a) => Math.abs(a - (-2.45)) < 0.32; // the gate stands to the road (north-west)
@@ -1053,22 +1053,23 @@ function stockadeSprite(L) { // the abandoned outpost: a broken palisade ring, i
       const a = -Math.PI + (k / 220) * TAU, X = Math.round(cx + Math.cos(a) * RX), Y = Math.round(cy + Math.sin(a) * RY);
       if ((Y < cy) !== back || gate(a)) continue;
       if (broken(a)) { if (k % 9 === 0) for (let q = 0; q < 4; q++) T(X + q - 1, Y + 1 + (q >> 1), TIMBER[q & 1 ? 1 : 2], 0.5); continue; } // stakes fallen flat
-      const hgt = 5 + (h2(X, 0, 341) > 0.75 ? -2 : 0) + (h2(X, 1, 342) > 0.85 ? 1 : 0), litS = lt ? Math.cos(a) < -0.3 : Math.cos(a) > 0.3;
-      for (let j = 0; j < hgt; j++) T(X, Y - j, j === hgt - 1 ? TIMBER[3] : X % 2 ? TIMBER[back ? 1 : litS ? 3 : 2] : TIMBER[back ? 0 : litS ? 2 : 1], j === hgt - 1 ? 0.9 : 0.45);
+      const hgt = 7 + (h2(X, 0, 341) > 0.75 ? -3 : 0) + (h2(X, 1, 342) > 0.85 ? 1 : 0), litS = lt ? Math.cos(a) < -0.3 : Math.cos(a) > 0.3;
+      for (let j = 0; j < hgt; j++) T(X, Y - j, j === hgt - 1 ? WALL[1] : X % 2 ? TIMBER[back ? 2 : litS ? 3 : 2] : TIMBER[back ? 1 : litS ? 3 : 1], j === hgt - 1 ? 0.9 : 0.45);
     }
   };
   ring(true);
   // inside: ash on the ground, the burnt blockhouse (a charred frame, roofless), a fallen beam
-  for (let j = cy - 6; j <= cy + 6; j++) for (let i = cx - 6; i <= cx + 14; i++) if (Math.hypot((i - cx - 5) / 9, (j - cy) / 5) + (vn(i / 3, j / 3, 343) - 0.5) * 0.5 < 1) T(i, j, ASH[(i + j) & 1 && vn(i / 2, j / 2, 344) > 0.5 ? 1 : 0], 0.3);
-  const bx = cx + 1, by = cy + 3, bw = 11;
-  for (let i = 0; i < bw; i++) { const h = i < 3 ? 6 : i < 7 ? 3 : i < 9 ? 5 : 2; for (let j = 0; j < h; j++) T(bx + i, by - j, j === h - 1 ? CH[2] : CH[(lt ? i === bw - 1 : i === 0) ? 0 : 1], 0.35); }
-  for (let j = 0; j < 9; j++) T(bx, by - j, j > 6 ? CH[2] : CH[1], 0.4); // a corner post still standing
-  for (let i = 1; i < 10; i++) T(bx + i, by - 5 - (i >> 2), CH[0], 0.3); // the back wall's charred top seen over the front
+  for (let j = cy - 6; j <= cy + 6; j++) for (let i = cx - 2; i <= cx + 18; i++) if (Math.hypot((i - cx - 8) / 9, (j - cy) / 5) + (vn(i / 3, j / 3, 343) - 0.5) * 0.5 < 1) T(i, j, ASH[(i + j) & 1 && vn(i / 2, j / 2, 344) > 0.5 ? 1 : 0], 0.3);
+  const bx = cx + 2, by = cy + 4, bw = 15;
+  for (let i = 0; i < bw; i++) { const h = i < 3 ? 8 : i < 7 ? 4 : i < 11 ? 6 : 3; for (let j = 0; j < h; j++) T(bx + i, by - j, j === h - 1 ? CH[2] : CH[(lt ? i === bw - 1 : i === 0) ? 0 : 1], 0.35); }
+  for (let j = 0; j < 12; j++) T(bx, by - j, j > 9 ? CH[2] : CH[1], 0.4); // a corner post still standing
+  for (let j = 0; j < 9; j++) T(bx + bw - 1, by - j - 1, CH[1], 0.4);
+  for (let i = 1; i < bw - 1; i++) T(bx + i, by - 7 - (i >> 2), CH[0], 0.3); // the back wall's charred top seen over the front
   for (let i = 0; i < 7; i++) T(bx + 3 + i, by + 2 + (i > 3 ? 1 : 0), TIMBER[1], 0.5); // a fallen beam
   ring(false);
   // the gate leaves, fallen outward toward the road
-  for (const [gx, gy] of [[cx - 22, cy - 9], [cx - 19, cy - 6]]) for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) T(gx + i, gy + j + (i >> 2), j === 0 ? TIMBER[3] : i % 3 === 0 ? TIMBER[0] : TIMBER[2], j ? 0.4 : 0.85);
-  for (const [i, j] of [[cx + 17, cy + 6], [cx + 18, cy + 5], [cx - 15, cy + 7], [cx + 9, cy + 9]]) T(i, j, OAK.p[(i + j) % 2 ? 3 : 2], 0.5); // weeds over the stakes
+  for (const [gx, gy] of [[cx - 30, cy - 13], [cx - 27, cy - 8]]) for (let j = 0; j < 3; j++) for (let i = 0; i < 8; i++) T(gx + i, gy + j + (i >> 2), j === 0 ? TIMBER[3] : i % 3 === 0 ? TIMBER[0] : TIMBER[2], j ? 0.4 : 0.85);
+  for (const [i, j] of [[cx + 23, cy + 8], [cx + 24, cy + 7], [cx - 20, cy + 9], [cx + 12, cy + 12], [cx - 6, cy + 13]]) T(i, j, OAK.p[(i + j) % 2 ? 3 : 2], 0.5); // weeds over the stakes
   return s;
 }
 // =============== the living loop ===============
