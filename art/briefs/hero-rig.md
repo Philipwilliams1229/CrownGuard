@@ -253,3 +253,7 @@ Seventh pass DONE and republished (last seen = `-v7.js`; weak spots `art/briefs/
   and the side trunk was narrow. Haft back to the idle's length (55: the head's top just above the helm's top), the side
   breastplate curved 2-3 px forward (trunk ~16 deep), skirt wider, thighs ~8 px, front / back legs 7-8 px with wider knee
   cops. RULE: judge thinness against the picked idle at the same zoom, and watch what makes a figure read TALLER.
+
+## Eighth pass: the owner's note on Hale, with a marked-up screenshot (`art/briefs/ref/hero-rig-hale-owner-v8.png`)
+"Here's the problem with hale. His left side in this photo goes in a lot, makes him look skinny. And on the back his back
+should be the same width as his waist. Make his upper back a bit wider to make sure the shoulders don't float off"
