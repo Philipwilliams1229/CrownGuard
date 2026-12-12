@@ -23,7 +23,7 @@ import { QUAD, beastFrames, tailPts, walkGait, legChain } from "../src/render/pi
 
 // the bear
 const FUR = mat("#e6e8e4"), CREAMF = mat("#e8dcbc"), CLAW = mat("#3a3238"), PAD = mat("#2e2a30");
-const BEYE = flat("#1e1820"), BNOSE = flat("#1e1820"), BMOUTH = flat("#3a1820"), TONGUE = flat("#c0505c"), FANG = mat("#f4ecd8");
+const EARIN = flat("#8a8c96"), BEYE = flat("#1e1820"), BNOSE = flat("#1e1820"), BMOUTH = flat("#3a1820"), TONGUE = flat("#c0505c"), FANG = mat("#f4ecd8");
 const RUNE = flat("#3a6a9c"), RUNEHOT = flat("#48c0ff", { emis: true, line: "#1e6aa8" }), RUNEHALO = flat("#a8e2ff", { emis: true, line: "#a8e2ff" });
 const BONE = mat("#ece0c4"), CHARM = mat("#d4b880", { contrast: 1.3 }), BEAD = flat("#b0402e"), THONG = mat("#4a2e20");
 // the rider
@@ -38,8 +38,9 @@ const FROST = flat("#f2faff", { emis: true, line: "#9ccae8" }), FROST2 = flat("#
 // blue rune stroke on the brow (R), a small dark eye (E), the long straight muzzle lit along its
 // top (L), the black nose (N) proud, the mouth's line (M), the cream jaw (p).
 const BHEAD = [
-  ".ww...ww........",
-  "wWWwWWWWw.......",
+  ".ww....ww.......",
+  "weew..wee.......",
+  "wWWWWWWWWw......",
   "WWRRRWWWWWW.....",
   "WWWWWWWEWWWWLL..",
   "WWWWWWWWWWWWWLLN",
@@ -53,12 +54,12 @@ const BHEAD = [
 const swap = (rows, map) => { const out = rows.map((r, i) => map[i] ?? r); for (const k of Object.keys(map)) if (+k >= rows.length) out[+k] = map[k]; return out; };
 // the roar: the lower jaw dropped, fangs top and bottom, the tongue in the dark
 const BROAR = swap(BHEAD, {
-  6: "wWWWWWWWWWTMTMTN", 7: "wwWWWWWWMMMMMMM.", 8: "wwWWWWWMMKKKMM..",
-  9: ".wwWWWpMMKKKM...", 10: "..wwpppTMTMp....", 11: "....pppppp......",
+  7: "wWWWWWWWWWTMTMTN", 8: "wwWWWWWWMMMMMMM.", 9: "wwWWWWWMMKKKMM..",
+  10: ".wwWWWpMMKKKM...", 11: "..wwpppTMTMp....", 12: "....pppppp......",
 });
 const BGLOW = BHEAD.map((r) => r.replace(/R/g, "G")), BLEG_BASE = {
   W: { m: FUR }, w: { m: FUR, bias: -1 }, L: { m: FUR, fix: 4 }, p: { m: CREAMF, bias: -1 }, E: { m: BEYE }, N: { m: BNOSE },
-  M: { m: BMOUTH }, T: { m: FANG, fix: 4 }, K: { m: TONGUE }, R: { m: RUNE }, G: { m: RUNEHOT },
+  M: { m: BMOUTH }, T: { m: FANG, fix: 4 }, K: { m: TONGUE }, R: { m: RUNE }, G: { m: RUNEHOT }, e: { m: EARIN },
 };
 
 // The bear-sister's head, facing +x a quarter turned: the pelt's skull worn as a hood (K, k a tone
@@ -255,7 +256,7 @@ export const draw = (px, F, o = {}) => {
   px.part();
   const roar = (p.jaw ?? 0) > 0.5;
   const legend = BLEG_BASE;
-  px.stamp(roar ? (glow > 0.5 ? BROAR.map((r) => r.replace(/R/g, "G")) : BROAR) : glow > 0.5 ? BGLOW : BHEAD, hx, hy, legend, 6, { ax: 4, ay: 5, ball: [7, 5.5, 8, 6.5], cast: 1 });
+  px.stamp(roar ? (glow > 0.5 ? BROAR.map((r) => r.replace(/R/g, "G")) : BROAR) : glow > 0.5 ? BGLOW : BHEAD, hx, hy, legend, 6, { ax: 4, ay: 6, ball: [7, 6.5, 8, 6.5], cast: 1 });
 
   // the bone charms: a thong round the neck, three teeth and a small skull hanging, swinging a beat late
   const c0 = b.at(0.46, 2, 7.4), c1 = [b.K[0] - 5.4, b.K[1] + 5.4], dv = cl(-vx * 0.8, -1.6, 1.6);

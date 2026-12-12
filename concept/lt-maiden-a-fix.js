@@ -14,7 +14,7 @@
 // head and sings, frost breath and a cold shimmer round her), loose (variant: the bare bear).
 import { mat, flat } from "../src/render/pix/pix.js";
 import { HUMAN, sampleKeys, ik } from "../src/render/pix/rig.js";
-import { QUAD, beastFrames, tailPts, walkGait, legChain } from "../src/render/pix/beast.js";
+import { QUAD, scaledQuad, beastFrames, tailPts, walkGait, legChain } from "../src/render/pix/beast.js";
 
 // the bear
 const FUR = mat("#ebe7dc"), FURS = mat("#d2c8b2"), MUZ = mat("#ddd2bc"), BONE = mat("#ece0c4");
@@ -25,6 +25,7 @@ const CLOTH = mat("#2f5a58", { contrast: 1.15 }), FLAX = mat("#d8b868"), OAK = m
 // the maiden
 const SKIN = mat("#e8b892"), HAIR = mat("#c0703a"), TEAL = mat("#2c4e5a"), MAIL = mat("#8a929c", { contrast: 1.25 });
 const FURW = mat("#ece8e0"), SILVER = mat("#c8d0d8", { contrast: 1.3 }), STEEL = mat("#d8e4ec", { contrast: 1.3 }), BRASS = mat("#c8a040");
+const SHF = mat("#1f4048", { contrast: 1.1 }), CREAM = mat("#ece2c6");
 const EYE = flat("#2a3a48"), LIP = flat("#b05a58"), MOUTH = flat("#4a2028");
 const SMEAR = flat("#f4fcff", { emis: true, line: "#9ad8f2" }), SMEAR2 = flat("#c8e8f8", { emis: true, line: "#7ab8d8" });
 const ICE = flat("#9ad8f2", { emis: true, line: "#3a86b0" }), ICEHOT = flat("#f4fcff", { emis: true, line: "#9ad8f2" }), BREATH = flat("#e4f4fc", { emis: true, line: "#a8d0e8" });
@@ -85,8 +86,10 @@ const EARL = { R: { m: FUR }, d: { m: FURS, fix: 1 } }, EARL_F = { R: { m: FUR, 
 export const BOX = { w: 96, h: 76, ox: 32, oy: 72 };
 export const BONES = HUMAN;               // unused: the bear stands on beast.js's bones
 // the bear's bones: about 1.6x the wolf's, heavier in the leg
-const Q = { ...QUAD, spine: 30, height: 33, sh: [-1.5, 8], hip: [1.5, 6.5], foreU: 14, foreL: 12, hindU: 14.5, hindL: 12.5, paw: 2.4,
+const Q0 = { ...QUAD, spine: 30, height: 33, sh: [-1.5, 8], hip: [1.5, 6.5], foreU: 14, foreL: 12, hindU: 14.5, hindL: 12.5, paw: 2.4,
   neckAt: [1, 4], neck: 12, tailAt: [-0.5, 3], tail: [3, 2], far: [2.2, -1.6], foreX: 1, hindX: -3 };
+// the fix pass: the bear grown 8% toward 1.6x the wolf (the rider is not)
+const KB = 1.08, Q = scaledQuad(Q0, KB);
 // the maiden: a soldier's size, a hair over the wolf rider
 const R = { thigh: 6.6, shin: 6, spine: 8.2, upper: 5.5, fore: 5.5 };
 
@@ -101,20 +104,20 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const leg = (px, l, z, bias) => {
   const { j, k, a } = l, near = !l.far, o = { bias, cast: 1, weld: near ? 4 : 0, weldRoot: near ? 7 : 0 };
   if (l.fore) {
-    px.limb(legChain(l), [5, 3.6, 2.8], FUR, z, o);
-    if (near) px.ellipse(j[0] - 0.6, j[1] - 0.8, 5.2, 6.2, FUR, z + 0.01, { ...o, rot: 0.3, weld: 4, weldRoot: 0 });
+    px.limb(legChain(l), [5.4, 3.9, 3], FUR, z, o);
+    if (near) px.ellipse(j[0] - 0.6, j[1] - 0.8, 5.6, 6.7, FUR, z + 0.01, { ...o, rot: 0.3, weld: 4, weldRoot: 0 });
     // the shag down the back of the forearm
     const mx = (k[0] + a[0]) / 2, my = (k[1] + a[1]) / 2;
     px.poly([[k[0] - 2.6, k[1] - 1], [mx - 4.4, my + 1.4], [a[0] - 2.4, a[1] - 0.6]], FUR, z + 0.005, { ...o, weld: 0, weldRoot: 0, round: 0.5 });
   } else {
     const mx = (j[0] + k[0]) / 2, my = (j[1] + k[1]) / 2, dx = k[0] - j[0], dy = k[1] - j[1], d = Math.hypot(dx, dy) || 1;
-    px.limb(legChain(l), [6.4, 3.4, 2.8], FUR, z, o);
-    px.ellipse(mx + (dy / d) * 3.4 - (dx / d) * 2, my - (dx / d) * 3.4 - (dy / d) * 2, 5, 5, FUR, z + 0.01, { ...o, weld: 4, weldRoot: 0 });
+    px.limb(legChain(l), [6.9, 3.7, 3], FUR, z, o);
+    px.ellipse(mx + (dy / d) * 3.4 - (dx / d) * 2, my - (dx / d) * 3.4 - (dy / d) * 2, 5.4, 5.4, FUR, z + 0.01, { ...o, weld: 4, weldRoot: 0 });
   }
   // the paw: flat on the ground, tipped up a little in the air; the claws at its toe
   const up = cl(l.lift / 4, 0, 1), pa = 0.05 + up * (Math.atan2(a[1] - k[1], a[0] - k[0]) - 0.5 - 0.05);
-  const tx = a[0] + Math.cos(pa) * 4.4, ty = a[1] + 0.6 + Math.sin(pa) * 4;
-  px.capsule(a[0] - 0.6, a[1] + 0.4, 2.8, tx, ty, 2.2, FUR, z, { ...o, weld: 0, weldRoot: 0 });
+  const tx = a[0] + Math.cos(pa) * 4.8, ty = a[1] + 0.6 + Math.sin(pa) * 4.3;
+  px.capsule(a[0] - 0.6, a[1] + 0.4, 3, tx, ty, 2.4, FUR, z, { ...o, weld: 0, weldRoot: 0 });
   for (let i = 0; i < 3; i++) px.dot(tx + 1.6 + Math.cos(pa) * 0.6, ty + 0.2 - i * 1.1 + Math.sin(pa) * 0.6 + 1, CLAW, z + 0.02, { noLine: true });
 };
 
@@ -132,49 +135,49 @@ const drawBear = (px, F, o) => {
   px.capsule(t[0][0], t[0][1], 2.6, t[2][0], t[2][1], 1.6, FUR, 2.5);
 
   // the body: a deep chest, a long barrel, a round rump; the shoulders a little proud of the back
-  const ch = b.at(0.26, 0, 8.4), hn = b.at(-0.34, 0, 7.2), wa = b.at(-0.06, 0, 7.4), hm = b.at(0.36, 0, 2.6);
-  px.ellipse(ch[0], ch[1], 11.4, 10.4, FUR, 4, { rot: b.ang(0.26) });
-  px.capsule(ch[0] - 2, ch[1] - 0.4, 9.6, wa[0], wa[1], 9, FUR, 4);
-  px.ellipse(hn[0], hn[1], 9.6, 9.4, FUR, 4);
-  px.ellipse(hm[0], hm[1], 7, 5, FUR, 4.01, { weld: 4 });
+  const ch = b.at(0.26, 0, (8.4) * KB), hn = b.at(-0.34, 0, (7.2) * KB), wa = b.at(-0.06, 0, (7.4) * KB), hm = b.at(0.36, 0, (2.6) * KB);
+  px.ellipse(ch[0], ch[1], 12.3, 11.6, FUR, 4, { rot: b.ang(0.26) });
+  px.capsule(ch[0] - 2, ch[1] - 0.4, 10.4, wa[0], wa[1], 9.7, FUR, 4);
+  px.ellipse(hn[0], hn[1], 10.4, 10.2, FUR, 4);
+  px.ellipse(hm[0], hm[1] - 1.2, 7.8, 6.2, FUR, 4.01, { weld: 4 });
   // the cream belly and the shaded underside
-  const be0 = b.at(0.3, 0, 16.4), be1 = b.at(-0.28, 0, 14.6);
+  const be0 = b.at(0.3, 0, (16.4) * KB), be1 = b.at(-0.28, 0, (14.6) * KB);
   px.capsule(be0[0], be0[1], 2.8, be1[0], be1[1], 2.6, FURS, 4.02, { weld: 3 });
   // the neck: long, low, thick at the shoulder
-  const n0 = b.at(0.44, 1, 6), n1 = [b.K[0] - 2.4, b.K[1] + 2];
-  px.capsule(n0[0], n0[1], 7.6, n1[0], n1[1], 5.2, FUR, 4.3, { weld: 4 });
+  const n0 = b.at(0.44, 1, (6) * KB), n1 = [b.K[0] - 2.4, b.K[1] + 2];
+  px.capsule(n0[0], n0[1], 8.2, n1[0], n1[1], 5.6, FUR, 4.3, { weld: 4 });
   px.capsule(n0[0] + 3, n0[1] + 5, 3.6, n1[0] + 1.6, n1[1] + 3.4, 2.6, FURS, 4.32, { weld: 3 });
 
   const ride = o.variant !== "loose";
   if (ride) {
     px.body(0);
     // the fur collar ringed with iron
-    const c0 = b.at(0.47, 2.4, -0.4), c1 = b.at(0.47, 5.2, 13.6);
+    const c0 = b.at(0.47, 2.4, (-0.4) * KB), c1 = b.at(0.47, 5.2, (13.6) * KB);
     px.part();
     px.capsule(c0[0], c0[1], 2.6, c1[0], c1[1], 2.4, FURB, 7.6, { floor: 1 });
     const ring = mix(c0, c1, 0.55);
     px.ellipse(ring[0] + 1.6, ring[1], 1.5, 1.5, IRON, 7.65, { fix: 2 });
     // the breast strap down the chest to the girth, iron studs on it
-    const bs0 = mix(c0, c1, 0.7), bs1 = b.at(0.16, 0, 18);
+    const bs0 = mix(c0, c1, 0.7), bs1 = b.at(0.16, 0, (18) * KB);
     px.part();
     px.line(bs0[0], bs0[1], bs1[0], bs1[1], LEATHER, 7.62, { fix: 1 });
     px.line(bs0[0] + 0.8, bs0[1], bs1[0] + 0.8, bs1[1], LEATHER, 7.62, { fix: 1 });
     for (let u = 0.2; u < 0.95; u += 0.25) { const q = mix(bs0, bs1, u); px.dot(q[0] + 0.4, q[1], IRON, 7.64, { fix: 3, noLine: true }); }
     // the saddle cloth: the Jarl's teal, a flax border and iron studs, swinging a beat behind
     const vx = cl(b.W[0] - b1.W[0], -3, 3), sw = cl(-vx * 0.6, -1.6, 1.6);
-    const s0 = b.at(0.3, 0, -2), s1 = b.at(-0.32, 0, -2), d0 = b.at(0.27, 0, 13), d1 = b.at(-0.3, 0, 13);
+    const s0 = b.at(0.3, 0, (-2) * KB), s1 = b.at(-0.32, 0, (-2) * KB), d0 = b.at(0.27, 0, (13) * KB), d1 = b.at(-0.3, 0, (13) * KB);
     px.part(); const cid = px._pid;
     px.poly([s0, s1, [d1[0] + sw, d1[1]], [d0[0] + sw, d0[1]]], CLOTH, 7.4, { round: 0.6, cast: 1 });
     px.toneLine(d1[0] + sw, d1[1] - 1.4, d0[0] + sw, d0[1] - 1.4, 2, cid);
     px.line(d1[0] + sw, d1[1] - 0.4, d0[0] + sw, d0[1] - 0.4, FLAX, 7.42, { fix: 2 });
     for (let u = 0.1; u < 1; u += 0.2) { const q = mix([d1[0] + sw, d1[1] - 2], [d0[0] + sw, d0[1] - 2], u); px.dot(q[0], q[1], IRON, 7.44, { fix: 3, noLine: true }); }
     // the girth under the belly
-    const g0 = b.at(0.12, 0, 11), g1 = b.at(0.14, 0, 18.4);
+    const g0 = b.at(0.12, 0, (11) * KB), g1 = b.at(0.14, 0, (18.4) * KB);
     px.part();
     px.line(g0[0], g0[1], g1[0], g1[1], LEATHER, 7.36, { fix: 1 });
     px.line(g0[0] + 1, g0[1], g1[0] + 1, g1[1], LEATHER, 7.36, { fix: 1 });
     // the war-saddle: a dark seat, a high cantle behind, a pommel before, iron-shod
-    const sa = b.at(0.08, 0, -2.6), sb = b.at(-0.08, 0, -2.6);
+    const sa = b.at(0.08, 0, (-2.6) * KB), sb = b.at(-0.08, 0, (-2.6) * KB);
     px.part();
     px.poly([[sb[0] - 1, sb[1] - 4], [sb[0] + 1.4, sb[1] - 4.2], [sb[0] + 2, sb[1] + 1], [sa[0] + 2, sa[1] + 1], [sa[0] + 2.6, sa[1] - 1.4], [sa[0] + 3.6, sa[1] - 1.2], [sa[0] + 3.6, sa[1] + 2.2], [sb[0] - 1.4, sb[1] + 2.2]], LEATHER, 7.5, { round: 0.7, floor: 1 });
     px.line(sb[0] - 1, sb[1] - 4, sb[0] + 1.4, sb[1] - 4.2, IRON, 7.52, { fix: 3 });
@@ -209,7 +212,7 @@ export const draw = (px, F, o = {}) => {
   const mouthB = [b.K[0] + 10, b.K[1] + 2];
   if (o.variant === "loose") return { mouthB };
   // the seat: in the saddle, a beat behind the back
-  const s0 = b.at(0.0, 0, -2.2), s1 = b1.at(0.0, 0, -2.2);
+  const s0 = b.at(0.0, 0, (-2.2) * KB), s1 = b1.at(0.0, 0, (-2.2) * KB);
   const H = s0;
   const lean = p.rLean ?? 0.15, sp = R.spine;
   const C = [H[0] + Math.sin(lean) * sp, H[1] - Math.cos(lean) * sp];
@@ -257,16 +260,18 @@ export const draw = (px, F, o = {}) => {
   // the shield: a rim of iron, the face in teal and flax quarters, an iron boss
   const sc = [fa.end[0] + 0.6, fa.end[1] - 0.4];
   px.part();
+  px.ellipse(sc[0], sc[1], 6.8, 8, IRON_D, 8.87, { fix: 0, cast: 1 });      // the dark line where it lies over her
   px.ellipse(sc[0], sc[1], 6, 7.2, IRON, 8.88, { cast: 1 });
   px.part(); const shid = px._pid;
-  px.ellipse(sc[0], sc[1], 5, 6.2, FLAX, 8.9, { cast: 1, round: 0.6 });
+  px.ellipse(sc[0], sc[1], 5, 6.2, SHF, 8.9, { cast: 1, round: 0.6 });
   // two quarters in teal, cut to the face's own round (a pie, so nothing past the rim is painted)
   const pie = (a0) => { const pts = [[sc[0], sc[1]]]; for (let i = 0; i <= 6; i++) { const a = a0 + (i / 6) * (Math.PI / 2); pts.push([sc[0] + Math.cos(a) * 5, sc[1] + Math.sin(a) * 6.2]); } return pts; };
-  px.poly(pie(-Math.PI / 2), TEAL, 8.91, { round: 0.6 });
-  px.poly(pie(Math.PI / 2), TEAL, 8.91, { round: 0.6 });
+  // a cream device: a cross over the dark field, its arms to the rim
+  px.line(sc[0], sc[1] - 5.6, sc[0], sc[1] + 5.6, CREAM, 8.92, { fix: 3, noLine: true });
+  px.line(sc[0] - 4.4, sc[1], sc[0] + 4.4, sc[1], CREAM, 8.92, { fix: 3, noLine: true });
   px.part();
-  px.ellipse(sc[0] + 0.2, sc[1] - 0.2, 1.6, 1.6, IRON, 8.95, { fix: 2 });
-  px.dot(sc[0] - 0.4, sc[1] - 0.8, SILVER, 8.96, { fix: 4, noLine: true });
+  px.ellipse(sc[0] + 0.2, sc[1] - 0.2, 1.8, 1.8, STEEL, 8.95, {});
+  px.dot(sc[0] - 0.4, sc[1] - 0.8, ICEHOT, 8.96, { noLine: true });
 
   // the head
   const g = p.rSing > 0.5 ? SING : p.rBlink ? BLINK : (p.rCry ?? 0) > 0.5 ? CRY : HEAD;

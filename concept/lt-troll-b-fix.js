@@ -1,4 +1,7 @@
-// ============ CONCEPT: the Troll Warlord, option B "goblin-forged" (art/briefs/lieutenants-r1.md) ============
+// ============ CONCEPT: the Troll Warlord, option B "goblin-forged", FIX PASS (art/briefs/lieutenants-r1.md, "Fix pass") ============
+// The fix pass over concept/lt-troll-b.js: the boulder ~1.4x, the chain sagging behind the handle when cocked, the
+// attack's rising arc moved up and back over the horns, the overhead keys leaning forward with a bent elbow (no lanky
+// upright pole), the iron warmed toward gunmetal with a brighter rim on the pauldron.
 // Started as a whole copy of src/render/pix/fig-troll.js and redrawn. The troll grown a quarter bigger (every
 // shape is drawn in the troll's own units and scaled by KS as it rasterises, so the skeleton, the poses and the
 // grip maths are the troll's), and dressed by the goblins: crude riveted iron plate beaten out for him (a great
@@ -17,7 +20,7 @@ import { mat, flat } from "../src/render/pix/pix.js";
 import { walkPose, sampleKeys, HUMAN, scaled, ik } from "../src/render/pix/rig.js";
 
 const SKIN = mat("#7a8a5a"), BELLY = mat("#8f9a6a"), HIDE_D = mat("#40342a"), HAIR = mat("#3a3a2a");
-const IRON = mat("#56565e"), IRON_D = mat("#3a3a42"), RUST = mat("#94502c"), RIVET = mat("#b8b4a8");
+const IRON = mat("#5a5e66"), IRON_D = mat("#3e4248"), RUST = mat("#94502c"), RIVET = mat("#b8b4a8");
 const HIDE_R = mat("#94382e"), PAINT = mat("#b4463a"), HORN = mat("#e8dfc6"), HORN_D = mat("#b0a080"), FANG = mat("#f6eedc");
 const WOOD = mat("#6e5234"), STONE = mat("#9a8e7a"), STONE_D = mat("#746a5a"), NAIL = mat("#c8c2a0");
 const NOSE = mat("#9c8c62"), EYE = flat("#e8c14a"), GLINT = flat("#fff0a0"), MOUTH = flat("#2c1a22");
@@ -88,7 +91,7 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 // taut, it flies out at the posed angle `fl`. It never sinks into the road: asked to, it lies ON it, sliding round
 // the ring on the side it was going (that is how it drags on the march and how it lands). While `wk` > 0 it whirls
 // round over his head on a flat circle (`whirl`, the angle round that circle; front half sin > 0).
-const HL = 11, LC = 20, BR = 6.2, GRIP = -1.2, HANG = -2.2, REST_GRIP = 0.4;
+const HL = 11, LC = 20, BR = 8.6, GRIP = -1.2, HANG = -2.2, REST_GRIP = 0.4;
 export const MUST = [["nearArm", "notOver", "eyes"]];
 const haftOf = (sk) => {
   const a = Math.atan2(sk.hdN[0] - sk.eN[0], -(sk.hdN[1] - sk.eN[1])) + REST_GRIP + (GRIP - REST_GRIP) * cl((sk.p.aN[0] - 0.05) / 0.4, 0, 1) + cl(sk.p.wrist || 0, -0.35, 0.35), h = sk.hdN;
@@ -211,7 +214,7 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   px.toneLine(...K(3.6, -0.9), ...K(8, -1.2), -1, hId);
   px.ellipse(...K(HL + 0.8), 1.3, 1.3, IRON_D, 8.12, {});
   const { T, B: BL } = FL, lz = ballZ;
-  const sag = (1 - Math.max(FL.t, FL.wk)) * 2.2, mid = [(T[0] + BL[0]) / 2, (T[1] + BL[1]) / 2 + sag], q = (u) => [
+  const sag = Math.max((1 - Math.max(FL.t, FL.wk)) * 2.2, p.sag || 0), mid = [(T[0] + BL[0]) / 2, (T[1] + BL[1]) / 2 + sag], q = (u) => [
     (1 - u) * (1 - u) * T[0] + 2 * u * (1 - u) * mid[0] + u * u * BL[0], (1 - u) * (1 - u) * T[1] + 2 * u * (1 - u) * mid[1] + u * u * BL[1]];
   const nL = 8;
   for (let i = 0; i < nL; i++) {
@@ -259,6 +262,7 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   px.ellipse(sN[0] - 0.8, sN[1] - 0.2, 9.4, 7.4, IRON, 8.05, { cast: 2 });
   px.toneLine(sN[0] - 8.6, sN[1] + 4.4, sN[0] + 7.6, sN[1] + 4.6, -1, paId);
   px.toneLine(sN[0] - 5.4, sN[1] - 5.4, sN[0] + 1.4, sN[1] - 7, 1, paId);
+  px.toneLine(sN[0] - 8, sN[1] - 3.2, sN[0] + 4.6, sN[1] - 7.4, 2, paId);
   for (const x of [-7.6, -4, -0.4, 3.2, 6.8]) px.dot(sN[0] + x, sN[1] + 5.6 - Math.abs(x) * 0.12, RIVET, 8.06, { fix: 4 });
   for (const [x, y] of [[5.6, -2.4], [-6.4, 1.4], [2, 2.6]]) px.dot(sN[0] + x, sN[1] + y, RUST, 8.06, { fix: 1 });
   for (const [x, y, ex, ey] of [[-5, -5.4, -8.4, -12.4], [0.4, -7, -1.4, -14.4]]) {
@@ -333,7 +337,7 @@ export const fx = (px0, F, info, clip) => {
   }
 };
 
-const GUARD = { rx: -3, drop: 2, lean: 0.3, twist: 0, hx: 7, hy: 0, rise: 0, aN: [-0.08, 0.97, 0], aF: [0.2, 0.95, 0], fN: [-6, 0], fF: [6.5, 0], grip2: 0, roar: 0, nb: 0, fl: HANG, taut: 0, wk: 0, whirl: 0, roll: 0 };
+const GUARD = { rx: -3, drop: 2, lean: 0.3, twist: 0, hx: 7, hy: 0, rise: 0, aN: [-0.08, 0.97, 0], aF: [0.2, 0.95, 0], fN: [-6, 0], fF: [6.5, 0], grip2: 0, roar: 0, nb: 0, fl: HANG, taut: 0, wk: 0, whirl: 0, roll: 0, sag: 0 };
 const shake = (p, ph, from, to, amp) => { if (ph > from + 0.01 && ph < to) { const k = (to - ph) / (to - from), s = Math.sin(ph * 140); p.hx += s * amp * k; p.twist += s * 0.35 * k; p.rx += Math.cos(ph * 170) * amp * 0.5 * k; p.drop += Math.abs(s) * amp * 0.4 * k; } return p; };
 export const CLIPS = {
   idle: {
@@ -363,9 +367,9 @@ export const CLIPS = {
     pose: (ph) => shake(sampleKeys([
       { t: 0, p: GUARD },
       { t: 0.12, e: "io", p: { ...GUARD, rx: -2, drop: 4, lean: 0.38, aN: [0.3, 0.9, 0], aF: [0.5, 0.8, 0], fl: 1.0, taut: 0.35 } },
-      { t: 0.24, e: "io", p: { ...GUARD, rx: -3.6, drop: 2.6, lean: 0.16, twist: -0.3, aN: [1.4, 0.6, 0], aF: [1.2, 0.7, 0], fl: 1.6, taut: 0.6 } },
-      { t: 0.36, e: "out", p: { ...GUARD, rx: -5, drop: 0.6, rise: 2, lean: -0.1, twist: -0.6, hx: 6, hy: -1, aN: [3.2, 0.5, 0], fF: [6, 3], fl: -0.8, taut: 0.8 } },
-      { t: T0, e: "io", p: { ...GUARD, rx: -6, drop: 0.2, rise: 2.8, lean: -0.16, twist: -0.8, hx: 5.6, hy: -1.4, aN: [3.4, 0.53, 0], fF: [6.4, 4.4], fl: -2.0, taut: 0.4, roar: 1 } },
+      { t: 0.24, e: "io", p: { ...GUARD, rx: -4.4, drop: 2.2, lean: 0.12, twist: -0.4, aN: [1.7, 0.6, 0], aF: [1.2, 0.7, 0], fl: 0.1, taut: 0.85 } },
+      { t: 0.36, e: "out", p: { ...GUARD, rx: -4.6, drop: 0.8, rise: 2, lean: 0.06, twist: -0.6, hx: 6, hy: -1, aN: [3.2, 0.5, 0], fF: [6, 3], fl: -0.8, taut: 0.8 } },
+      { t: T0, e: "io", p: { ...GUARD, rx: -5, drop: 0.6, rise: 2.4, lean: 0.12, twist: -0.8, hx: 5.6, hy: -1.4, aN: [3.3, 0.5, 0], fF: [6.4, 4.4], fl: -2.4, taut: 0.7, sag: 3.8, roar: 1 } },
       { t: HIT, e: "in3", p: { ...GUARD, rx: 2, drop: 4.4, lean: 0.4, twist: 1.5, hx: 8, hy: 1.6, aN: [0.3, 0.76, 0], fF: [11, 0], fl: 2.3, taut: 1, roar: 1 } },
       { t: 0.64, e: "out", p: { ...GUARD, rx: 2.6, drop: 5.4, lean: 0.44, twist: 1.6, hx: 8.4, hy: 2.2, aN: [0.36, 0.72, 0], fF: [11, 0], fl: 2.5, taut: 1, roar: 1 } },
       { t: 0.76, e: "io", p: { ...GUARD, rx: 2.2, drop: 4.6, lean: 0.4, twist: 1.5, hx: 8, hy: 1.8, aN: [0.3, 0.76, 0], fF: [11, 0], fl: 2.4, taut: 0.7 } },
@@ -383,10 +387,10 @@ export const CLIPS = {
       { t: 0, p: GUARD },
       { t: 0.08, e: "io", p: { ...GUARD, rx: -2, drop: 4.4, lean: 0.4, aN: [0.4, 0.9, 0], aF: [0.6, 0.8, 0], grip2: 0.6, fl: 1.0, taut: 0.35 } },
       { t: 0.2, e: "out", p: { ...GUARD, rx: -3, drop: 1, rise: 1.6, lean: 0.05, hx: 6.6, hy: -0.6, aN: [2.5, 0.8, 0], grip2: 1, fl: 2.2, taut: 0.5 } },
-      { t: 0.26, e: "io", p: { ...GUARD, rx: -3.4, drop: 0.6, rise: 2.2, lean: 0, hx: 6.4, hy: -1, aN: [2.95, 0.88, 0], grip2: 1, wk: 1, whirl: 0, wrist: 0.35 } },
-      { t: 0.5, e: "lin", p: { ...GUARD, rx: -3.4, drop: 0.6, rise: 2.4, lean: -0.02, hx: 6.4, hy: -1, aN: [2.95, 0.88, 0], grip2: 1, wk: 1, whirl: 3 * Math.PI, wrist: 0.35, roar: 1 } },
+      { t: 0.26, e: "io", p: { ...GUARD, rx: -3, drop: 1.4, rise: 1.8, lean: 0.27, hx: 6.8, hy: -0.4, aN: [2.75, 0.62, 0], grip2: 1, wk: 1, whirl: 0, wrist: 0.35 } },
+      { t: 0.5, e: "lin", p: { ...GUARD, rx: -3, drop: 1.4, rise: 2, lean: 0.25, hx: 6.8, hy: -0.4, aN: [2.75, 0.62, 0], grip2: 1, wk: 1, whirl: 3 * Math.PI, wrist: 0.35, roar: 1 } },
       // cocked back, the chain taut behind him, a held bellow: the top of it
-      { t: ST0, e: "io", p: { ...GUARD, rx: -6, drop: 0.2, rise: 3, lean: -0.18, twist: -0.8, hx: 5.6, hy: -1.4, aN: [3.4, 0.53, 0], fF: [6.4, 4.4], grip2: 1, fl: -1.5, taut: 1, roar: 1 } },
+      { t: ST0, e: "io", p: { ...GUARD, rx: -5, drop: 0.8, rise: 2.4, lean: 0.12, twist: -0.8, hx: 6, hy: -1, aN: [3.3, 0.5, 0], fF: [6.4, 4.4], grip2: 1, fl: -1.9, taut: 1, sag: 3.8, roar: 1 } },
       { t: SHIT, e: "in3", p: { ...GUARD, rx: 3, drop: 6, lean: 0.48, twist: 1.6, hx: 8.4, hy: 2, aN: [0.42, 0.8, 0], fF: [12, 0], grip2: 1, fl: 2.4, taut: 1, roar: 1 } },
       { t: 0.72, e: "out", p: { ...GUARD, rx: 3.4, drop: 7, lean: 0.5, twist: 1.7, hx: 8.8, hy: 2.6, aN: [0.46, 0.76, 0], fF: [12, 0], grip2: 1, fl: 2.5, taut: 1, roar: 1 } },
       { t: 0.84, e: "io", p: { ...GUARD, rx: 2.6, drop: 5.6, lean: 0.44, twist: 1.5, hx: 8.2, hy: 2, aN: [0.4, 0.8, 0], fF: [12, 0], grip2: 0.6, fl: 2.4, taut: 0.8 } },

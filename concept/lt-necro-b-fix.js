@@ -1,4 +1,6 @@
-// ============ CONCEPT FIGURE: the Head Necromancer, option B "the bone priest" ============
+// ============ CONCEPT FIGURE: the Head Necromancer, option B "the bone priest", FIX PASS ============
+// (the fix pass of art/briefs/lieutenants-r1.md: the raising's free hand high over the hood and the lantern
+// above his head; the bone mantle cut to a three-row yoke over shoulders and chest; spell light on the mask halved)
 // (art/briefs/lieutenants-r1.md; started as a whole copy of src/render/pix/fig-necro.js)
 // The necromancer grown a head taller (1.2x) and gone over to the Hollow Court: the same deep cowl,
 // staff and stoop, now in the Court's rotten purple-black with drowned green-grey trim. Over the robe a
@@ -159,27 +161,28 @@ export const draw = (px, { sk, lag1, lag2 }) => {
   px.rect(P[0] + 2.6, P[1] - 3.8, 2, 2.4, VERD, 4.06, { fix: 3 });
   const sw = cl(-vx * 1.1 - vx2 * 0.9 + w1 * 0.6, -1.5, 1.5);
 
-  // ---- the MANTLE of bone over the shoulders: a dark backing, ribs curving round the chest to a
-  // breastbone, and a fringe of finger bones along its foot that sways a beat behind
+  // ---- the YOKE of bone over shoulders and chest: a collar bone along the shoulders, then three short
+  // rows of rib curving round the chest to a breastbone clasp, the robe showing between and below them,
+  // and a short fringe of finger bones under the last row (well above the girdle)
   {
     const x0 = C[0], y0 = C[1];
-    px.part(); const mid = px._pid;
-    px.poly([[x0 - 6.8, top + 0.4], [x0 + 4.8, top - 0.2], [x0 + 6.6, y0 + 4], [x0 + 5.4, y0 + 9], [x0 - 0.6, y0 + 10], [x0 - 7.4, y0 + 8.6], [x0 - 8, y0 + 3]], ROBE, 4.4, { round: 0.85, bias: -1 });
-    for (let i = 0; i < 4; i++) {
-      const yy = y0 + 0.8 + i * 2.1, s = i === 3 ? 0 : 1;
-      px.line(x0 - 6.6 + i * 0.4, yy - 0.6, x0 - 1, yy + 1.1, BONE, 4.5, { fix: 1 + s });
-      px.line(x0 - 1, yy + 1.1, x0 + 4.6 - i * 0.5, yy + 0.2, BONE, 4.5, { fix: 2 + (i === 0 ? 1 : 0) - (i === 3 ? 1 : 0) });
+    px.part();
+    px.line(x0 - 5.6, top + 0.6, x0 - 0.6, top - 0.2, BONE, 4.5, { fix: 3 });
+    px.line(x0 - 0.6, top - 0.2, x0 + 4.4, top + 0.6, BONE, 4.5, { fix: 2 });
+    for (let i = 0; i < 3; i++) {
+      const yy = y0 + 0.6 + i * 2.2, a = i * 0.9;
+      px.line(x0 - 5.8 + a, yy - 0.4, x0 - 0.8, yy + 0.9 - i * 0.2, BONE, 4.5, { fix: i === 2 ? 1 : 2 });
+      px.line(x0 - 0.8, yy + 0.9 - i * 0.2, x0 + 4.2 - a * 0.6, yy + 0.2, BONE, 4.5, { fix: i === 0 ? 3 : i === 1 ? 2 : 1 });
     }
-    px.line(x0 + 4.9, y0 + 0.2, x0 + 4.2, y0 + 7.4, BONE, 4.52, { fix: 3 });
-    // finger bones hanging off the mantle's foot, each with a knuckle
+    px.line(x0 + 4.6, y0 - 0.6, x0 + 4.2, y0 + 5, BONE, 4.52, { fix: 3 });
+    px.dot(x0 + 4.4, y0 + 5.8, VERD, 4.53, { fix: 3 });
     let k = 0;
-    for (let x = x0 - 6.6; x <= x0 + 4.6; x += 1.6, k++) {
-      const t = (x - (x0 - 7.4)) / 12.8, ye = y0 + 8.6 + Math.sin(t * Math.PI) * 1.3, L = 2.2 + (k % 3 === 1 ? 1.4 : k % 3 === 2 ? 0.6 : 0);
-      const ex = x + sw * 0.5 * L / 3;
+    for (let x = x0 - 4.6; x <= x0 + 3; x += 1.9, k++) {
+      const ye = y0 + 6.2 + Math.sin(((x - x0 + 5) / 8.5) * Math.PI) * 0.6, L = 1.4 + (k % 2 ? 0.9 : 0);
+      const ex = x + sw * 0.35 * L / 2;
       px.line(x, ye, ex, ye + L, BONE, 4.46, { fix: k % 2 ? 1 : 2 });
       px.dot(ex, ye + L + 0.2, BONE, 4.47, { fix: 3 });
     }
-    px.toneLine(x0 - 7, y0 + 7.6, x0 + 5, y0 + 8.4, -1, mid);
   }
 
   // ---- the near arm: long and thin in a belled sleeve with a green-grey cuff
@@ -222,8 +225,10 @@ export const draw = (px, { sk, lag1, lag2 }) => {
 
   px.tag(null);
   const k = cl(g, 0, 1.4);
-  const lights = [{ x: lb[0], y: lb[1], r: 16 + 26 * cl(k, 0, 1), col: "#7ce0b8", k: 0.25 + 0.6 * cl(k, 0, 1) }];
-  if (p.drain > 0.05) lights.push({ x: hb[0], y: hb[1], r: 12 + 12 * p.drain, col: "#a6ec84", k: 0.55 * p.drain });
+  // the lantern and the drinking hand both sit by his face: their light on him is halved so the mask
+  // stays bone-coloured (the robe and staff still catch it)
+  const lights = [{ x: lb[0], y: lb[1], r: 16 + 26 * cl(k, 0, 1), col: "#7ce0b8", k: 0.5 * (0.25 + 0.6 * cl(k, 0, 1)) }];
+  if (p.drain > 0.05) lights.push({ x: hb[0], y: hb[1], r: 12 + 12 * p.drain, col: "#a6ec84", k: 0.28 * p.drain });
   return { lights, lb, hand: hb, tip, foot, d, nn, hemB, hemF, feet: [P[0], 0] };
 };
 
@@ -356,9 +361,9 @@ export const CLIPS = {
     pose: (ph) => sampleKeys([
       { t: 0, p: READY },
       { t: 0.12, e: "out", p: { ...READY, drop: 1.4, lean: 0.24, hx: 2, hy: 1.6, aF: [0.5, 0.64, 0], aN: [0.2, 0.62, 0], staff: 0.08, glow: 0.45, claw: 0.6 } },
-      { t: 0.3, e: "in3", p: { ...READY, rx: -0.8, rise: 1.6, lean: -0.06, hx: 0.6, hy: -0.8, aF: [2.15, 0.9, 0], aN: [1.95, 1, 0], staff: -0.06, lift: 15, glow: 0.9, claw: 0, eye: 1, gust: 0.8, lsw: -0.4 } },
-      { t: 0.5, e: "io", p: { ...READY, rx: -1, rise: 2.2, lean: -0.1, hx: 0.4, hy: -1.1, aF: [2.2, 0.93, 0], aN: [2.08, 1, 0], staff: -0.08, lift: 17.5, glow: 1.3, claw: 1, eye: 1, sway: 0.6, lsw: 0.3 } },
-      { t: 0.72, e: "io", p: { ...READY, rx: -1, rise: 2.4, lean: -0.1, hx: 0.4, hy: -1.2, aF: [2.22, 0.94, 0], aN: [2.02, 1, 0], staff: -0.08, lift: 18.5, glow: 1.4, claw: 1, eye: 1, sway: -0.6, lsw: -0.25 } },
+      { t: 0.3, e: "in3", p: { ...READY, rx: -0.8, rise: 1.6, lean: -0.06, hx: 0.6, hy: -0.8, aF: [2.3, 0.94, 0], aN: [2.7, 1, 0], staff: -0.06, lift: 22, glow: 0.9, claw: 0, eye: 1, gust: 0.8, lsw: -0.4 } },
+      { t: 0.5, e: "io", p: { ...READY, rx: -1, rise: 2.2, lean: -0.1, hx: 0.4, hy: -1.1, aF: [2.4, 0.97, 0], aN: [2.95, 1, 0], staff: -0.08, lift: 27, glow: 1.3, claw: 1, eye: 1, sway: 0.6, lsw: 0.3 } },
+      { t: 0.72, e: "io", p: { ...READY, rx: -1, rise: 2.4, lean: -0.11, hx: 0.4, hy: -1.2, aF: [2.42, 0.98, 0], aN: [2.9, 1, 0], staff: -0.08, lift: 28, glow: 1.4, claw: 1, eye: 1, sway: -0.6, lsw: -0.25 } },
       { t: 0.88, e: "io", p: { ...READY, rx: 0.3, drop: 0.8, lean: 0.14, hx: 1.6, hy: 1, aF: [1.0, 0.74, 0], aN: [0.5, 0.84, 0], staff: 0.06, lift: 0, glow: 0.5, claw: 0.1, gust: -0.3, lsw: 0.35 } },
       { t: 1, e: "io", p: READY },
     ], ph),

@@ -1,3 +1,5 @@
+// FIX PASS (lieutenants-r1.md, gryphon C): (1) the helm crest brass, the banner owns the red; (2) plumage mid and shadow
+// tones about 15% darker, a cold blue-grey highlight on the wing's top edge only. Nothing else differs from lt-gryphon-c.js.
 // ============ CONCEPT, the lieutenants round 1 (art/briefs/lieutenants-r1.md): the Gryphon Marshal, option C ============
 // "The black gryphon": a whole copy of src/render/pix/fig-gryphon.js (its size, beat, wings, legs and loose variant
 // kept) recoloured and re-geared: blue-black plumage with a steel-blue sheen on the wing's leading rows, a GILDED
@@ -39,11 +41,11 @@ import { stampFace } from "../src/render/pix/bowlayers.js";
 import { HUMAN, sampleKeys, ik } from "../src/render/pix/rig.js";
 
 // LTC: the black gryphon: blue-black hide and plumage, a paler slate face so the head still reads
-const TAWNY = mat("#3e4153", { contrast: 1.3 }), CREAM = mat("#5e647c", { contrast: 1.2 }), MANE = mat("#34384a", { contrast: 1.25 }), WING = mat("#3c4054", { contrast: 1.2 }), WINGD = mat("#23252f", { contrast: 1.2 }), GOLD = mat("#e0b040", { contrast: 1.25 });
+const TAWNY = mat("#353747", { contrast: 1.3 }), CREAM = mat("#5e647c", { contrast: 1.2 }), MANE = mat("#2c303f", { contrast: 1.25 }), WING = mat("#333647", { contrast: 1.2 }), WINGD = mat("#1e1f28", { contrast: 1.2 }), GOLD = mat("#e0b040", { contrast: 1.25 });
 const GILT = mat("#e8bc48", { contrast: 1.35 }), GILTK = mat("#a87824", { contrast: 1.2 }), WOODK = mat("#2c2a30", { contrast: 1.2 });
 const STEEL = mat("#5a6072", { contrast: 1.35 }), STEELB = mat("#b4bac8", { contrast: 1.3 }), IRON = mat("#3a3e4c", { contrast: 1.4 }), IRONK = mat("#22242c", { contrast: 1.1 });   // LTC: blackened plate
 const OX = mat("#7a2a2c", { contrast: 1.1 }), OXK = mat("#561c20"), BRASS = mat("#c8a040", { contrast: 1.2 }), LEATHER = mat("#5a3c28"), GREY = mat("#8e94a2", { contrast: 1.2 }), CREAMC = mat("#e6dfd0");
-const TROUS = mat("#2c2e3c", { contrast: 1.2 });   // LG1: the eagle forelegs' dark-feathered "trousers"
+const TROUS = mat("#252733", { contrast: 1.2 });   // LG1: the eagle forelegs' dark-feathered "trousers"
 const HOOF = mat("#3e3230", { contrast: 1.2, floor: 1 });   // LG1: dark horn hooves on the hind legs
 const SKIN = mat("#e0b088"), EYEK = flat("#2a1c2c"), BROW = mat("#4a3426"), BOOT = mat("#2a2a30", { contrast: 1.2, floor: 1 });
 const EYE = flat("#f0c040", { emis: true }), PUPIL = flat("#1a1016"), SMEAR = flat("#fff3d2", { emis: true, line: "#c8ccd8" }), SMEAR2 = flat("#c8d2e4", { emis: true, line: "#9aa4bc" });
@@ -61,7 +63,7 @@ const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
 // shadow d; the yellow cere Y and gape y running back under the eye; a long horn beak H (h its shade, m the
 // mouth line, L the lower mandible, k the hard hooked tip); the face's cream warms to tawny hackles N / T / t
 // at the nape, ragged tips breaking the outline at the back and lying down over the neck ----
-const HORN = mat("#4a4650", { contrast: 1.2 }), NAPE = mat("#565a70"), EYEO = flat("#ff5226", { emis: true }), MOUTH = flat("#5a2228");
+const HORN = mat("#4a4650", { contrast: 1.2 }), NAPE = mat("#494c5f"), EYEO = flat("#ff5226", { emis: true }), MOUTH = flat("#5a2228");
 const HEAD = [
   "..........PPPPP........",
   "......CCCCPPPPPPPP.....",
@@ -135,7 +137,8 @@ const shape = (wp) => {
 //   between each), the primaries (five long, darkest, each its own feather, separate at the tips with sky
 //   between). No armour on the wing. Every row is lit by the one sun on one flat wing normal, its tone set
 //   by a bias, so the rows keep their order under any sun.
-const LEAD = mat("#58627e", { contrast: 1.2 });   // LTC: a steel-blue sheen   // FIX: the pale band (lead and lesser coverts)
+const LEAD = mat("#3c4458", { contrast: 1.2 }), EDGE = mat("#8296b8", { contrast: 1.25 });   // FIX PASS: the covert band and wing-bar darker; EDGE, a cold blue-grey highlight, on the wing's top (leading) edge only
+const _LEAD0 = 0;   // LTC: a steel-blue sheen   // FIX: the pale band (lead and lesser coverts)
 const WG = 1.12;                                   // the wing's span against today's (the brief allows ~15%)
 const N_W = [-0.12, -0.3, 0.95];                   // the wing's surface normal (tone 3 at noon, before the bias)
 const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
@@ -250,7 +253,7 @@ const wing = (px, R, wp, wp1, wp2, zIn, far, steelOn, avoid, helm) => {
   // casting a thin shade on the row below, flecked like scales
   px.part(); const lid = px._pid;
   for (const [a, b, ra, rb] of [[mix(R, E, 0.15), E, 1.9, 1.6], [E, W, 1.6, 1.35], [W, Ht, 1.35, 0.9]])
-    px.capsule(a[0], a[1], ra * (far ? 0.9 : 1), b[0], b[1], rb * (far ? 0.9 : 1), LEAD, zAt(...a) + 0.07, { zb: zAt(...b) + 0.07, limb: false, noSeam: true, bias: dk, cast: 1 });
+    px.capsule(a[0], a[1], ra * (far ? 0.9 : 1), b[0], b[1], rb * (far ? 0.9 : 1), EDGE, zAt(...a) + 0.07, { zb: zAt(...b) + 0.07, limb: false, noSeam: true, bias: dk, cast: 1 });
   for (let s = 0.15; s < 0.95; s += 0.16) { const m = armAt(1 - s); px.tone(m[0] + 0.3, m[1] + 0.6, -1, lid); }
   return { W, T };
 };
@@ -330,7 +333,7 @@ const rider = (px, F, B, info) => {
   // the head: the oxblood crest streams back, a beat late
   const tuft = cl(-vx * 1.5 - 0.4, -2.4, 2.4), tv = cl(-vy * 1.0, -1.4, 1.4);
   px.part();
-  px.poly([[hx - 4, hy - 11.4], [hx + 3, hy - 11.8], [hx + 3.2, hy - 14], [hx - 3.4 + tuft * 0.5, hy - 15 + tv * 0.4], [hx - 9 + tuft * 1.7, hy - 12 + tv], [hx - 11.6 + tuft * 2.3, hy - 7.4 + tv], [hx - 10.2 + tuft * 1.5, hy - 3.2], [hx - 7.4 + tuft, hy - 5.8], [hx - 5.4, hy - 8.8]], OX, 9.4, { round: 0.85, cast: 1 });
+  px.poly([[hx - 4, hy - 11.4], [hx + 3, hy - 11.8], [hx + 3.2, hy - 14], [hx - 3.4 + tuft * 0.5, hy - 15 + tv * 0.4], [hx - 9 + tuft * 1.7, hy - 12 + tv], [hx - 11.6 + tuft * 2.3, hy - 7.4 + tv], [hx - 10.2 + tuft * 1.5, hy - 3.2], [hx - 7.4 + tuft, hy - 5.8], [hx - 5.4, hy - 8.8]], BRASS, 9.4, { round: 0.85, cast: 1 });   // FIX PASS: a brass crest, so it never merges with the flag
   px.part();
   stampFace(px, p.rBlink ? blink(SALLET) : SALLET, hx, hy, SLEG, 9.5, 9.5, { ax: 7, ay: 12, cast: 2, ball: [8, 6, 8, 7] }, "SsNEelb");
   px.dot(hx + 2, hy - 10.6, GILT, 9.6, { fix: 3 }); px.dot(hx + 1, hy - 10.6, GILT, 9.6, { fix: 3 });
