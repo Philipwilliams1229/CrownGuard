@@ -1448,6 +1448,19 @@ day: stage 0 (layout-final synced to the patches), stage 1 (world model, core ki
 only) and ten more close-up patches as look references (`art/briefs/worldmap-patches-r4.md`: the Goblin Warrens, Jarlshall,
 the Throne of Dust, the Rimewall, the Ravengate, the Drowned Heart, the delta border, the Eldwood, Hrafnhaven, Wealdstow). Patches moved a few layout features (fjord lines, Ford Mere,
 the Wight Pool's size, Kestrel's stop): `layout-final.js` has not followed yet.
+**The continent's shape is reopened** (owner, 2026-12-12, on the first whole-continent bake of L, page "Crownguard World Map: the
+build begins", slug 13288f5c-2284-4df7-aade-175ae90d4cf8: "Bare continent needs rework. Looks quite bad ... we can leave the
+circular idea behind for some"): wrong were the overall shape (a blob with a snow cap), regions as blocks with straight borders,
+and the same scalloped coast all round with a ring of islets. Stage 1 of the build IS done (`mapgen/world.js`, `mapgen/kit/core.js`,
+`mapgen/regions/*.js`, `worldmap-bake.html`, `scripts/worldmap-bake.cjs`: seams 0 px, a 4-px window in 2-5 s) and reads any layout
+file; the Greenwood pilot is ON HOLD until a shape is picked. Round 2 of shapes (brief: the end of `art/briefs/worldmap-round1.md`;
+rules: big uneven gestures, islands only where they belong, regions unequal and shaped by named natural barriers, a coast per
+region): flat sketches `layout-m.js` (the peninsula; the lead's pick), `-n.js` (headland and gulf), `-o.js` (the sickle, no centre),
+`-p.js` (centre kept under a snow arm), all checker FAIL 0; page `node scripts/worldmap-shapes-page.mjs out=<dir>/index.html`,
+private Artifact "Crownguard World Map: four new continent shapes". Awaiting the owner's pick. The ten r4 close-ups are drawn
+(page builder `scripts/worldmap-page3.mjs` + `.json`); their look stands, their coordinates belong to L. Lesson: in every layout
+round the first drafts came back with the snow country as a flat-bottomed cap over one straight mountain line; ask for the range
+to arch and split into named ranges with gaps from the start.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
