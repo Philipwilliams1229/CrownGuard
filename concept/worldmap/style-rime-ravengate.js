@@ -103,7 +103,7 @@ const PEAKS = [
   { x: 84, y: 79, r: 18, h: 110, s: 4 }, { x: 101, y: 92, r: 10, h: 58, s: 5 }, { x: 132, y: 91, r: 11, h: 64, s: 6 },
   { x: 153, y: 77, r: 20, h: 140, s: 7 }, { x: 177, y: 98, r: 16, h: 94, s: 8 }, { x: 205, y: 79, r: 22, h: 152, s: 9 },
   { x: 234, y: 96, r: 17, h: 100, s: 10 },
-  { x: 193, y: 133, r: 10, h: 22, s: 11 },                         // the Warrens' knoll, dug through
+  { x: 193, y: 133, r: 10, h: 28, s: 11 },                         // the Warrens' knoll, dug through
 ];
 // the spurs the corries sit on, and a low hill in the north
 const RIDGES = [
@@ -300,7 +300,7 @@ function buildWorld() {
   for (let y = 0; y < GH; y++) for (let x = 0; x < PW; x++) {
     const i = y * PW + x; if (!OPEN(mat[i])) continue;
     const ux = x / S, uy = y / S, n = fbm(x / 10, y / 10, 31), gul = ridged(x / 9, y / 26, 35);
-    if (h[i] > 12 && (slope[i] > 0.95 + (n - 0.5) * 0.7 || (slope[i] > 0.5 && gul > 0.86))) mat[i] = M.ROCK;
+    if (h[i] > 12 && !(pk[i] && pk[i] < 40) && (slope[i] > 0.95 + (n - 0.5) * 0.7 || (slope[i] > 0.5 && gul > 0.86))) mat[i] = M.ROCK;
     else if (dL[i] < 5 + n * 5 && h[i] < 9) { mat[i] = M.GRAV; mat0[i] = M.GRAV; }
     else if (dL[i] < 4 && h[i] >= 9) mat[i] = M.ROCK;
     if (mat[i] === M.GRASS || mat[i] === M.FELL) for (const w of WOODS) if (w.k === "oak") {
@@ -796,7 +796,7 @@ function bake(sunId) {
       case M.SNOW: c = pick(SNOW3, t * 1.12 - 0.04, x, y, 0.15); break;
       case M.ROCK: {
         const v = fbm(x / 22, (y + ((hash(x >> 1, 0, 65) * 3) | 0)) / 22, 64);
-        const cap = pk[i] ? pk[i] * (0.6 + wv * 0.12) + (v - 0.5) * 14 + (fbm(x / 5, y / 5, 66) - 0.5) * 8 : 40 + wv * 12;   // a snowcap on each fell
+        const cap = pk[i] > 40 ? pk[i] * (0.6 + wv * 0.12) + (v - 0.5) * 14 + (fbm(x / 5, y / 5, 66) - 0.5) * 8 : 40 + wv * 12;   // a snowcap on each fell
         if (h[i] > cap) c = pick(SNOW3, 0.3 + t * 0.75, x, y, 0);
         else if (h[i] > cap - 9 && v > 0.56 && t > 0.3) c = pick(SNOW3, 0.55 + t * 0.5, x, y, 0);
         else c = wv > 0.55 ? pick([GROCK[1], GROCK[2], GROCK[4]], t * 1.1, x, y, 0) : pick(ROCK3, t * 1.1, x, y, 0);
@@ -968,8 +968,8 @@ function bake(sunId) {
         if (sun.warm) c = mix(c, j === hh - 1 ? sun.lit : sun.shade, 0.22); setp(gx, sy - j, c); }
       setp(gx, sy + 1, STONEG[0]);
     } } }); };
-  wallRun([109.8, 88.5], [99, 86.2], 12, [[0.42, 0.55]], 1); wallRun([99, 86.2], [90, 89.6], 10, [[0.6, 1.01]], 2);
-  wallRun([122.2, 88.5], [133, 89.6], 12, [[0.3, 0.38], [0.8, 1.01]], 3);
+  wallRun([109.8, 88.5], [103.6, 90.8], 12, [[0.45, 0.58]], 1); wallRun([100, 92.6], [93.5, 94.2], 9, [[0.55, 1.01]], 2);   // up the west shoulder, on past its top
+  wallRun([122.2, 88.5], [129.4, 90.4], 12, [[0.3, 0.4]], 3); wallRun([132.8, 92.4], [138.6, 94.4], 9, [[0.7, 1.01]], 4);
   for (const [bx, by] of [[109.6, 91.2], [108.6, 90.6], [122.8, 91.0], [100.2, 88.6], [127.4, 92.0]]) items.push({ y: Math.round(U(by)), f: () => {
     const gx = Math.round(U(bx)), { sy } = at(gx, Math.round(U(by))); setp(gx, sy, STONEG[4]); setp(gx + 1, sy, STONEG[2]); setp(gx, sy + 1, STONEG[1]); setp(gx + 1, sy + 1, STONEG[0]); setp(gx + 2, sy + 1, STONEG[1]); } });
   // a stake fence across the Warrens' hill, a spring stone
