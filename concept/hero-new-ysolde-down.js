@@ -91,10 +91,10 @@ const WALK_0 = [
   "......aVVQQaQVVQqaQqqqaa..aNna....",  // 48
   "......aVVQaqQVVQqaQqqqaqa.aNna....",  // 49
   ".....aQQVQaqQQQQqaQqqqaqa.aaaa....",  // 50
-  ".....aQQVQaqQQQccccccccca.alda....",  // 51
-  ".....aCCaBBBbacQqqqqqqqqa.amda....",  // 52
-  ".....aQaBBBBbbaaaaaaaaaa..amda....",  // 53
-  "......aabBBbbbaabBbbbba...amda....",  // 54
+  ".....aQQVCCCCccccccccccca.alda....",  // 51
+  ".....aCCCQQQQQQQqqqqqqqqa.amda....",  // 52
+  ".....aQQaBBBbaaaaaaaaaaa..amda....",  // 53
+  "......aaBBBBbbaabBbbbba...amda....",  // 54
   "........aaaaaa..aaaaaa.....aa.....",  // 55
 ];
 
@@ -208,10 +208,10 @@ const WALK_2 = [
   "......aVVQQaQVVQqaQqqqaa..aNna....",  // 47
   "......aVVQaqQVVQqaQqqqaqa.aaaa....",  // 48
   ".....aQQVQaqQQQQqaQqqqaqa.alda....",  // 49
-  ".....aCCCCCCCccccccccccca.amda....",  // 50
-  ".....aQQQQQQQQQQqqqqqqqqa.amda....",  // 51
-  "......aaaaaaaaaaaaaaaaaa..amda....",  // 52
-  "........aBBBba.............aa.....",  // 53
+  ".....aCCCCCCCccQqaQqqqaqa.amda....",  // 50
+  ".....aQQQQQQQQQccccccccca.amda....",  // 51
+  "......aaaaaaaaaQqqqqqqqqa.amda....",  // 52
+  "........aBBBbaaaaaaaaaaa...aa.....",  // 53
   "........abBbbba...................",  // 54
   ".........aaaaa....................",  // 55
 ];
@@ -327,10 +327,10 @@ const WALK_4 = [
   "......aVVQQaQVVQqaQqqqaa..aNna....",  // 48
   "......aVVQaqQVVQqaQqqqaqa.aaaa....",  // 49
   ".....aQQVQaqQQQQqaQqqqaqa.alda....",  // 50
-  ".....aCCCCCCCccQqaQqqqaqa.amda....",  // 51
-  ".....aQQQQQQQQQcaBBBbacca.amda....",  // 52
-  "......aaaaaaaaaaBBBBbbbaa.amda....",  // 53
-  "........abBbbbaabBBbbbba...aa.....",  // 54
+  ".....aCCCCCCCccccccccqaqa.amda....",  // 51
+  ".....aQQQQQQQQQQqqqqqccca.amda....",  // 52
+  "......aaaaaaaaaaaBBBbbaqa.amda....",  // 53
+  "........abBbbbaaBBBBbbba...aa.....",  // 54
   ".........aaaaa..aaaaaaa...........",  // 55
 ];
 
@@ -444,10 +444,10 @@ const WALK_6 = [
   "......aVVQQaQVVQqaQqqqaa..aNna....",  // 47
   "......aVVQaqQVVQqaQqqqaqa.aNna....",  // 48
   ".....aQQVQaqQQQQqaQqqqaqa.aaaa....",  // 49
-  ".....aCCCCCCCccccccccccca.alda....",  // 50
-  ".....aQQQQQQQQQQqqqqqqqqa.amda....",  // 51
-  "......aaaaaaaaaaaaaaaaaa..amda....",  // 52
-  "...............aBBBbba....amda....",  // 53
+  ".....aQQVQaqQQQccccccccca.alda....",  // 50
+  ".....aCCCCCCCccQqqqqqqqqa.amda....",  // 51
+  ".....aQQQQQQQQQaaaaaaaaa..amda....",  // 52
+  "......aaaaaaaaaaBBBbba....amda....",  // 53
   "...............abBbbbba....aa.....",  // 54
   "................aaaaaa............",  // 55
 ];

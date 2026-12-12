@@ -70,12 +70,13 @@ for (const [name, c] of Object.entries(clips)) {
   meta.clips[name] = { w, h, n: c.frames.length, ms: c.ms };
 }
 // the figure's own size (frame 0 of idle)
-{ const f = clips.idle.frames[0]; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (f.data[(y * f.w + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } meta.tall = y1 - y0 + 1; meta.wide = x1 - x0 + 1; }
+const lead = clips.idle || clips.stand || Object.values(clips)[0];   // a walk-only file has no idle
+{ const f = lead.frames[0]; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (f.data[(y * f.w + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } meta.tall = y1 - y0 + 1; meta.wide = x1 - x0 + 1; }
 fs.writeFileSync(`${ROOT}/.shots/hs_${tag}_meta.json`, JSON.stringify(meta));
 // the review sheet
 const rows = [];   // { frames, zoom, bg }
 for (const c of Object.values(clips)) rows.push({ frames: c.frames, zoom: Z, bg: [0x2e, 0x2e, 0x30] });
-rows.push({ frames: clips.idle.frames, zoom: 2, bg: [0x82, 0xb2, 0x56] }, { frames: clips.idle.frames, zoom: 1, bg: [0x82, 0xb2, 0x56] });
+for (const c of Object.values(clips)) rows.push({ frames: c.frames, zoom: 2, bg: [0x82, 0xb2, 0x56] }, { frames: c.frames, zoom: 1, bg: [0x82, 0xb2, 0x56] });
 const W = Math.max(...rows.map((r) => r.frames.length * r.frames[0].w * r.zoom)), H = rows.reduce((a, r) => a + r.frames[0].h * r.zoom, 0), buf = Buffer.alloc(W * H * 4);
 let oy = 0;
 for (const r of rows) {

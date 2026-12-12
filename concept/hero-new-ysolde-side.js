@@ -60,10 +60,10 @@ const STAND_0 = [
   "...........aHHaSSSSSSSSaaa....aNna......",  // 23
   "...........aHIaSSSSSaaaQqa..aaaaaa......",  // 24
   "..........aHHaSSSaaaVqaaaaaaQaLKKa......",  // 25
-  "..........aIHaaaaQQaaaVQQQQQaaKKka......",  // 26
-  "..........aHIa.aVQQaQVaaaaaa.akkka......",  // 27
-  "..........aIHa.aaaaaaaaaa....aaaaa......",  // 28
-  "..........aHIa.aPPPPPalla.....aNna......",  // 29
+  "..........aIHaaaaQQaaaVQQQQQQaKKka......",  // 26
+  "..........aHIa.aVQQaQVaQQQQqaakkka......",  // 27
+  "..........aIHa.aaaaaaaaaaQQqaaaaaa......",  // 28
+  "..........aHIa.aPPPPPallaaaaa.aNna......",  // 29
   "..........aHIaaapppppamma.....aNna......",  // 30
   "..........aHHaaaaaaaaaaaa.....aNna......",  // 31
   "..........aIa.aVQQQQQQQqa.....aNna......",  // 32
@@ -119,10 +119,10 @@ const STAND_1 = [
   "...........aHHaSSSSSSSSaaa....aNna......",  // 23
   "...........aHIaSSSSSaaaQqa..aaaaaa......",  // 24
   "..........aHHaSSSaaaVqaaaaaaQaLKKa......",  // 25
-  "..........aIHaaaaQQaaaVQQQQQaaKKka......",  // 26
-  "..........aHIa.aVQQaQVaaaaaa.akkka......",  // 27
-  "..........aIHa.aaaaaaaaaa....aaaaa......",  // 28
-  "..........aHIa.aPPPPPalla.....aNna......",  // 29
+  "..........aIHaaaaQQaaaVQQQQQQaKKka......",  // 26
+  "..........aHIa.aVQQaQVaQQQQqaakkka......",  // 27
+  "..........aIHa.aaaaaaaaaaQQqaaaaaa......",  // 28
+  "..........aHIa.aPPPPPallaaaaa.aNna......",  // 29
   "..........aHIaaapppppamma.....aNna......",  // 30
   "..........aHHaaaaaaaaaaaa.....aNna......",  // 31
   "..........aIa.aVQQQQQQQqa.....aNna......",  // 32
@@ -178,10 +178,10 @@ const WALK_0 = [
   "..........aIHaSSSSSSSSSaaa....aNna......",  // 23
   "..........aHHaSSSSSSaaaQqa..aaaaaa......",  // 24
   "..........aHHaSSSaaaVqaaaaaaQaLKKa......",  // 25
-  "..........aIHaaaaQQaaaVQQQQQaaKKka......",  // 26
-  "..........aHIa.aVQQaQVaaaaaa.akkka......",  // 27
-  "..........aIHa.aaaaaaaaaaa...aaaaa......",  // 28
-  "..........aHIa.aPPPPPallaa....aNna......",  // 29
+  "..........aIHaaaaQQaaaVQQQQQQaKKka......",  // 26
+  "..........aHIa.aVQQaQVaQQQQqaakkka......",  // 27
+  "..........aIHa.aaaaaaaaaaQQqaaaaaa......",  // 28
+  "..........aHIa.aPPPPPallaaaaa.aNna......",  // 29
   "..........aHIaaapppppammaqa...aNna......",  // 30
   ".........aHHa.aaaaaaaaaaaqa...aNna......",  // 31
   ".........aHa..aVQQQQQQQqaaaaa.aNna......",  // 32
@@ -238,10 +238,10 @@ const WALK_1 = [
   "..........aHHaSSSSSSSSSaaa....aNna......",  // 24
   "..........aHHaSSSSSSaaaQqa..aaaaaa......",  // 25
   "..........aIHaSSSaaaVqaaaaaaQaLKKa......",  // 26
-  "..........aHIaaaaQQaaaVQQQQQaaKKka......",  // 27
-  "..........aIHa.aVQQaVVaaaaaa.akkka......",  // 28
-  ".........aIHa..aaaaaaaaaa....aaaaa......",  // 29
-  ".........aIHa..aPPPPPalla.....aNna......",  // 30
+  "..........aHIaaaaQQaaaVQQQQQQaKKka......",  // 27
+  "..........aIHa.aVQQaVVaQQQQqaakkka......",  // 28
+  ".........aIHa..aaaaaaaaaaQQqaaaaaa......",  // 29
+  ".........aIHa..aPPPPPallaaaaa.aNna......",  // 30
   ".........aHHa.aapppppammaa....aNna......",  // 31
   ".........aHIa.aaaaaaaaaaaqa...aNna......",  // 32
   ".........aHa..aQQQQQQQQqaaaa..aNna......",  // 33
@@ -296,10 +296,10 @@ const WALK_2 = [
   "..........aIHaSSSSSSSSSaaa....aNna......",  // 23
   "..........aHHaSSSSSSaaaQqa..aaaaaa......",  // 24
   "..........aHHaSSSaaaVqaaaaaaQaLKKa......",  // 25
-  "..........aIHaaaaQQaaaVQQQQQaaKKka......",  // 26
-  "..........aHIa.aVQQaQVaaaaaa.akkka......",  // 27
-  "..........aIHa.aaaaaaaaaa....aaaaa......",  // 28
-  "..........aHIa.aPPPPPalla.....aNna......",  // 29
+  "..........aIHaaaaQQaaaVQQQQQQaKKka......",  // 26
+  "..........aHIa.aVQQaQVaQQQQqaakkka......",  // 27
+  "..........aIHa.aaaaaaaaaaQQqaaaaaa......",  // 28
+  "..........aHIa.aPPPPPallaaaaa.aNna......",  // 29
   "..........aHIaaapppppamma.....aNna......",  // 30
   ".........aHHa.aaaaaaaaaaa.....aNna......",  // 31
   ".........aHa..aVQQQQQQQqa.....aNna......",  // 32
@@ -355,10 +355,10 @@ const WALK_3 = [
   "...........aHHaSSSSSSSSaaa....aNna......",  // 23
   "...........aHIaSSSSSaaaQqa..aaaaaa......",  // 24
   "..........aHHaSSSaaaVqaaaaaaQaLKKa......",  // 25
-  "..........aIHaaaaQQaaaVQQQQQaaKKka......",  // 26
-  "..........aHIa.aVQQaQVaaaaaa.akkka......",  // 27
-  "..........aIHa.aaaaaaaaaa....aaaaa......",  // 28
-  "..........aHIa.aPPPPPalla.....aNna......",  // 29
+  "..........aIHaaaaQQaaaVQQQQQQaKKka......",  // 26
+  "..........aHIa.aVQQaQVaQQQQqaakkka......",  // 27
+  "..........aIHa.aaaaaaaaaaQQqaaaaaa......",  // 28
+  "..........aHIa.aPPPPPallaaaaa.aNna......",  // 29
   "..........aHIaaapppppamma.....aNna......",  // 30
   "..........aHHaaaaaaaaaaaa.....aNna......",  // 31
   "..........aIa.aVQQQQQQQqa.....aNna......",  // 32
@@ -414,10 +414,10 @@ const WALK_4 = [
   "..........aIHaSSSSSSSSSaaa....aNna......",  // 23
   "..........aHHaSSSSSSaaaQqa..aaaaaa......",  // 24
   "..........aHHaSSSaaaVqaaaaaaQaLKKa......",  // 25
-  "..........aIHaaaaQQaaaVQQQQQaaKKka......",  // 26
-  "..........aHIa.aVQQaQVaaaaaa.akkka......",  // 27
-  "..........aIHa.aaaaaaaaaa....aaaaa......",  // 28
-  "..........aHIa.aPPPPPalla.....aNna......",  // 29
+  "..........aIHaaaaQQaaaVQQQQQQaKKka......",  // 26
+  "..........aHIa.aVQQaQVaQQQQqaakkka......",  // 27
+  "..........aIHa.aaaaaaaaaaQQqaaaaaa......",  // 28
+  "..........aHIa.aPPPPPallaaaaa.aNna......",  // 29
   "..........aHIaaapppppamma.....aNna......",  // 30
   ".........aHHaaaaaaaaaaaaa.....aNna......",  // 31
   ".........aHaa.aVQQQQQQQqa.....aNna......",  // 32
@@ -474,10 +474,10 @@ const WALK_5 = [
   "..........aHHaSSSSSSSSSaaa....aNna......",  // 24
   "..........aHHaSSSSSSaaaQqa..aaaaaa......",  // 25
   "..........aIHaSSSaaaVqaaaaaaQaLKKa......",  // 26
-  "..........aHIaaaaQQaaaVQQQQQaaKKka......",  // 27
-  "..........aIHaaaVQQaVVaaaaaa.akkka......",  // 28
-  ".........aIHa.aaaaaaaaaaa....aaaaa......",  // 29
-  ".........aIHaaqaPPPPPalla.....aNna......",  // 30
+  "..........aHIaaaaQQaaaVQQQQQQaKKka......",  // 27
+  "..........aIHaaaVQQaVVaQQQQqaakkka......",  // 28
+  ".........aIHa.aaaaaaaaaaaQQqaaaaaa......",  // 29
+  ".........aIHaaqaPPPPPallaaaaa.aNna......",  // 30
   ".........aHHaqaapppppamma.....aNna......",  // 31
   ".........aHIaqaaaaaaaaaaa.....aNna......",  // 32
   ".........aHaqaaQQQQQQQQqa.....aNna......",  // 33
@@ -532,10 +532,10 @@ const WALK_6 = [
   "..........aIHaSSSSSSSSSaaa....aNna......",  // 23
   "..........aHHaSSSSSSaaaQqa..aaaaaa......",  // 24
   "..........aHHaSSSaaaVqaaaaaaQaLKKa......",  // 25
-  "..........aIHaaaaQQaaaVQQQQQaaKKka......",  // 26
-  "..........aHIa.aVQQaQVaaaaaa.akkka......",  // 27
-  "..........aIHa.aaaaaaaaaa....aaaaa......",  // 28
-  "..........aHIa.aPPPPPalla.....aNna......",  // 29
+  "..........aIHaaaaQQaaaVQQQQQQaKKka......",  // 26
+  "..........aHIa.aVQQaQVaQQQQqaakkka......",  // 27
+  "..........aIHa.aaaaaaaaaaQQqaaaaaa......",  // 28
+  "..........aHIa.aPPPPPallaaaaa.aNna......",  // 29
   "..........aHIaaapppppamma.....aNna......",  // 30
   ".........aHHa.aaaaaaaaaaa.....aNna......",  // 31
   ".........aHa..aVQQQQQQQqa.....aNna......",  // 32
@@ -591,10 +591,10 @@ const WALK_7 = [
   "...........aHHaSSSSSSSSaaa....aNna......",  // 23
   "...........aHIaSSSSSaaaQqa..aaaaaa......",  // 24
   "..........aHHaSSSaaaVqaaaaaaQaLKKa......",  // 25
-  "..........aIHaaaaQQaaaVQQQQQaaKKka......",  // 26
-  "..........aHIa.aVQQaQVaaaaaa.akkka......",  // 27
-  "..........aIHa.aaaaaaaaaa....aaaaa......",  // 28
-  "..........aHIa.aPPPPPalla.....aNna......",  // 29
+  "..........aIHaaaaQQaaaVQQQQQQaKKka......",  // 26
+  "..........aHIa.aVQQaQVaQQQQqaakkka......",  // 27
+  "..........aIHa.aaaaaaaaaaQQqaaaaaa......",  // 28
+  "..........aHIa.aPPPPPallaaaaa.aNna......",  // 29
   "..........aHIaaapppppamma.....aNna......",  // 30
   "..........aHHaaaaaaaaaaaa.....aNna......",  // 31
   "..........aIa.aVQQQQQQQqa.....aNna......",  // 32
