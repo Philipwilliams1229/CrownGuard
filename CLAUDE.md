@@ -1422,6 +1422,13 @@ Now ONE battle canvas covers the whole play cell. Fable's plan C (brief `art/bri
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.
+- **The heroes' followers dressed like their heroes** (2026-12-12, owner: "a little design overhaul for the rest ...
+  look more like their heroes", WAITING on the owner's hero overhaul, done in another session: start only once the new
+  heroes are settled, and draw the followers from them). Aldric's squires (`squire`), Wren's archers (`bowman` =
+  fig-fieldbow.js), Osric's Templars (`paladin`), Hale's watchmen (`halberdier`) borrow other figures today
+  (`HERO_RETINUE` in bands.js / `retinue` in data/heroes/<key>.js names the rig). Ysolde's apprentices already match her
+  (fig-mage.js livery `ysolde`: her robe, white trim instead of gold), the model to follow: the hero's colours and
+  trim, smaller and plainer. See `.shots/entourages.png` for today's lineup.
 - **Two (or more) heroes on some levels** (2026-12-11, owner: "start figuring out what needs to change"; levels decided
   later): the audit and plan are `art/briefs/two-heroes.md` (engine mostly ready: heroes are bands; the work is the
   ~25 "the hero" call sites, saves, aims, and the tray's foot on a phone). Nothing built; the owner's answers (2026-12-11): harder levels, player picks all, XP and valor each as if alone, no
