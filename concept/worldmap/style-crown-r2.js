@@ -546,7 +546,7 @@ function build(sunId) {
       }
       // the fork's point: a shingle nose, rounded and ragged, broadening downstream into the land between the arms
       if (wk === 1 && v > 56 && v < 66 && Math.abs(u - 96.2) < 5) {
-        const v0 = 58.2 + (fbm(u * 1.2, 3.3, 2) - 0.5) * 0.5, hw = 1.25 * Math.sqrt(Math.max(0, v - v0)) * (1 + (fbm(u * 1.6, v * 1.2 + 9, 2) - 0.5) * 0.4);
+        const v0 = 58.2 + (fbm(u * 1.2, 3.3, 2) - 0.5) * 0.5, hw = 1.25 * Math.sqrt(Math.max(0, v - v0)) * (1 + (fbm(v * 1.9 + (u < 96.2 ? 7 : 0), 2.2, 2) - 0.5) * 0.9 + (hash(Math.round(v * 2.5), u < 96.2 ? 3 : 4) - 0.5) * 0.18);
         const dd = v > v0 ? Math.abs(u - 96.2) - hw : Math.hypot(u - 96.2, v - v0);
         if (dd < best) { best = dd; bk = v - v0 > 2.6 + (hash(Math.round(u * 3), 7) - 0.5) ? 1 : 2; bc = hw > 0 ? clamp(1 - Math.abs(u - 96.2) / hw) * clamp((v - v0) / 1.2) : 0; }
       }
@@ -628,7 +628,7 @@ function build(sunId) {
         }
       }
     }
-    { const ds = Math.hypot(u - SKERRY.u, (v - SKERRY.v) * 1.3) / SKERRY.r; if (ds < 1.3 && u > 200) h = 6 + 20 * sstep(1.1, 0.5, ds) * (0.8 + 0.4 * fbm(u * 2, v * 2, 2)); }
+    { const ds = Math.hypot(u - SKERRY.u, (v - SKERRY.v) * 1.3) / SKERRY.r; if (ds < 1.3 && u > 200) h = 6 + 20 * sstep(1.1, 0.5, ds) * (0.75 + 0.3 * fbm(u * 2, v * 2, 2) + 0.25 * (1 - Math.abs(2 * fbm(u * 1.3 + 4, v * 1.3, 2) - 1))); }   // round 3, note 9: broken into planes
     // knolls: Thornhill's hill, Ealdwatch's fort mound
     { const kt = Math.hypot((u - THORNHILL.u) / 11, (v - THORNHILL.v) / 9); if (kt < 1.2) h += 9 * sstep(1.2, 0.55, kt); }
     { const ke = Math.hypot((u - EALDWATCH.u) / 9, (v - EALDWATCH.v) / 7) + (fbm(u / 2, v / 2, 2) - 0.5) * 0.15; if (ke < 1.25) h += 13 * sstep(1.25, 0.6, ke); }
@@ -643,6 +643,7 @@ function build(sunId) {
     if (!wk) { const capH = 3.5 + Math.max(0, wd) * 1.6; if (plat < 0.5 && rw < 0.05 && ridge < 0.2 && rr > 1 && Math.hypot(u - SKERRY.u, v - SKERRY.v) > 5) h = Math.min(h, capH); }
     if (wk) h = 0;
     if (isle) h = isle === 1 ? 1.1 + 3.6 * sstep(0.05, 0.75, icore) : 0.5 + 1.3 * sstep(0, 0.8, icore);   // domed, so each takes a lit and a shaded side
+    if (!wk && v > 60.5 && v < 67.5 && Math.abs(u - 96.2) < 6) h = lerp(isle ? Math.min(h, 1.2 + 2.2 * sstep(60.5, 62.5, v)) : 3.4, h, sstep(65.5, 67.5, v));   // the fork's nose meets the land between the arms at its height, no seam
     isc[i] = isle ? Math.max(1, Math.round(icore * 250)) : 0;
     Hf[i] = h; wat[i] = wk; dep[i] = d; along[i] = s; rcl[i] = wk ? 0 : rc; fom[i] = foam;
     // materials
@@ -1222,6 +1223,7 @@ function build(sunId) {
             else if (mm === MAT.TRAMP) t = 0.42 + 0.3 * b + (tone[i] - 0.5) * 0.25;
             else if (mm === MAT.STUB || mm === MAT.PLOU || mm === MAT.GREEN || mm === MAT.PAST) t += (tone[i] - 0.5) * 1.1;
             else if (mm === MAT.PAVE) t += ((x % 6 === 0 || wy % 4 === 0) ? -0.1 : 0) + (hash(x >> 2, wy >> 1) - 0.5) * 0.12;
+            else if (mm === MAT.BAS && !isFace) t = b > 0.55 ? 0.78 : b > 0.2 ? 0.5 : b > -0.15 ? 0.3 : 0.16;   // the skerry by the rock rule: stepped planes
             else t += (hash(x, wy) - 0.5) * 0.06;
             if (shade) t -= 0.32 * shade;
             // russet leaf-fall dabs and pale grass tussocks on the turf

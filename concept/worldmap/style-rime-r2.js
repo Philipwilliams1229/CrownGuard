@@ -406,7 +406,7 @@ function buildWorld() {
     return true;
   };
   const TREES = trees.filter(([x, y]) => okTree(x, y)).map(([x, y, s]) => ({ x: Math.round(U(x)), y: Math.round(U(y)), s, sz: 8 + Math.floor(hash(s, 0, 59) * 5) }));
-  WORLD = { jrock, fj, land, dL, dW, h, mat, aux, aux2, gwid, glLen: gl.L, floe, crack, slope, TREES };
+  WORLD = { jrock, fj, land, dL, dW, dI, isk, h, mat, aux, aux2, gwid, glLen: gl.L, floe, crack, slope, TREES };
   return WORLD;
 }
 
@@ -643,7 +643,7 @@ function ribs() {
 const BASE = new Map();
 function bake(sunId) {
   const W = WORLD || buildWorld(); const sun = SUNS[sunId] || SUNS.noon;
-  const { jrock, land, dL, dW, h, mat, aux, aux2, gwid, glLen, floe } = W; const N = PW * GH;
+  const { jrock, land, dL, dW, dI, isk, h, mat, aux, aux2, gwid, glLen, floe } = W; const N = PW * GH;
   const Ln = Math.hypot(...sun.L), L = sun.L.map((v) => v / Ln);
   // terrain shadow at half resolution
   const HW = PW >> 1, HH = GH >> 1, sh = new Uint8Array(HW * HH);

@@ -90,13 +90,13 @@ const MOLES = [polyInfo([[87.5, 108.5], [94, 113], [100, 116], [104.5, 117.6]]),
 const REEF = [{ u: 121.2, v: 121.4, r: 1.3 }, { u: 124.6, v: 123.6, r: 1.6 }, { u: 128.4, v: 122.2, r: 1.1 }, { u: 126.2, v: 126.4, r: 0.9 }];
 // round 3, note 9: a bar is shaped by the flow (a blunt ragged head upstream, a tail tapering downstream), not an oval;
 // `a` = the flow's heading (u, v), `grass` = a marram tuft on its head
-const BARS = [{ u: 79.5, v: 121.0, rx: 2.5, ry: 1.75, a: [0.05, 1], grass: 1 }, { u: 157.4, v: 124.0, rx: 2.6, ry: 1.85, a: [0.29, 0.96], grass: 1 }, { u: 129.7, v: 107.4, rx: 1.25, ry: 0.8, a: [-0.31, 0.95] }];
+const BARS = [{ u: 79.5, v: 121.0, rx: 2.5, ry: 1.75, a: [0.05, 1], grass: 1 }, { u: 157.4, v: 124.0, rx: 2.6, ry: 1.85, a: [0.29, 0.96], grass: 1, bend: -1 }, { u: 129.7, v: 107.4, rx: 1.25, ry: 0.8, a: [-0.31, 0.95] }];
 // where (u, v) lies against a bar: p along the flow (-0.75 the head .. 1.35 the tail's tip), q across (< 1 = on it), r the
 // egg-shaped distance used for its ring of shallows (stretched downstream)
 const barAt = (b, u, v) => {
-  const du = u - b.u, dv = v - b.v, p = (du * b.a[0] + dv * b.a[1]) / b.rx, n = (-du * b.a[1] + dv * b.a[0]) / b.ry;
+  const du = u - b.u, dv = v - b.v, p = (du * b.a[0] + dv * b.a[1]) / b.rx, n = (-du * b.a[1] + dv * b.a[0]) / b.ry - 0.3 * Math.max(0, p) ** 2 * (b.bend || 1);   // the tail swings with the current
   const wn = p < 0 ? Math.sqrt(Math.max(0, 1 - (p / 0.75) ** 2)) : Math.max(0, 1 - (p / 1.5) ** 1.4) * Math.max(0, 1 - p / 1.5) ** 0.5;
-  const rag = (fbm(u * 1.4 + b.u, v * 1.4, 2) - 0.5) * (p < 0 ? 0.4 : 0.25) + (hash(Math.round(u * 4), Math.round(v * 4)) - 0.5) * 0.12;
+  const rag = (fbm(u * 1.9 + b.u, v * 1.9, 2) - 0.5) * (p < 0 ? 0.65 : 0.4) + (hash(Math.round(u * 4), Math.round(v * 4)) - 0.5) * 0.14;
   return { p, q: wn > 0.02 && p < 1.5 ? Math.abs(n) / wn + rag : 9, r: Math.hypot(p < 0 ? p / 0.75 : p / 2.4, n) + rag * 0.5 };
 };
 const ANCHOR = { u: 111, v: 131 };   // the cog riding in the roads outside the moles

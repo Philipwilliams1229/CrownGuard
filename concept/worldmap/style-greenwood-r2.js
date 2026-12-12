@@ -140,7 +140,47 @@ const TARN = [45.2, 4.6, 3.6, 2.3]; // the race's source: a tarn in a glade of t
 const SPRINGS = [[29.6, 16.4], [187.5, 9], [42.2, 2.2]]; // the third feeds the tarn // wet green ground round a spring / a seep
 const FORKS = [[161.2, 57.2, 1.4, 0.8], [214.4, 47.6, 1.0, 0.5], [169.8, 90.6, 1.0, 0.5], [177.6, 112.4, 1.0, 0.5], [203.4, 35.3, 1.0, 0.5]];
 const THREAD_ENDS = [[229, 82], [228.4, 68.5], [184.6, 106.5], [188.4, 129]]; // each thread dies into a reed patch
-const ISLAND = [168.4, 120, 5.2, 6.5]; // the reed island between the two western channels // small bars in the Y of a split or a join
+const ISLAND = [168.4, 120, 5.2, 6.5];
+// note 9: what stands in the water is shaped by the flow: a blunt head upstream, a tail tapering away downstream,
+// a ragged edge (e < 1 inside; u along the flow, v across it). raw = no ragged noise (for the light).
+function isleE(xu, yu, s, raw) {
+  const px = xu - s.x, py = yu - s.y, u = px * s.dx + py * s.dy, v = -px * s.dy + py * s.dx + Math.sin(u * 1.9 + s.x) * s.R * 0.16;
+  let e;
+  if (u < 0) e = Math.hypot(u / s.a, v / s.R);
+  else { const wu = s.R * Math.pow(Math.max(0, 1 - u / s.b), s.p || 0.75); e = wu > 0.02 ? Math.max(Math.abs(v) / wu, u / s.b) : 9; }
+  if (!raw) e += (vn(xu * 2, yu * 2, s.seed) - 0.5) * (s.sea ? 0.6 : 0.36) + (vn(xu * 5, yu * 5, s.seed + 1) - 0.5) * 0.16;
+  return { e, u, v };
+}
+function isleLit(s, xu, yu, L) { // the bar's own slope against the sun: > 0 lit, < 0 shaded
+  const d = 0.25, ex = isleE(xu + d, yu, s, 1).e - isleE(xu - d, yu, s, 1).e, ey = isleE(xu, yu + d, s, 1).e - isleE(xu, yu - d, s, 1).e;
+  const n = norm3(ex * 1.6, ey * 1.6, 1);
+  return n[0] * L[0] + n[1] * L[1] + n[2] * L[2] - L[2];
+}
+function isleAt(G, xu, yu) { let best = null, be = 9; for (const s of G.isles) { if (Math.abs(xu - s.x) > s.b * 2 + s.R + 2 || Math.abs(yu - s.y) > s.b * 2 + s.R + 2) continue; const o = isleE(xu, yu, s); if (o.e < be) { be = o.e; best = [s, o]; } } return best; }
+function isleTop(s, o, x, y, xu, yu, L) { // the bar itself: a wet dark rim, lit and shaded flanks, a top that says what it is
+  const e = o.e, lit = isleLit(s, xu, yu, L), side = lit > 0.05 ? 2 : lit < -0.05 ? 0 : 1;
+  if (s.sea) { // a sand shoal: wet rim, ripples across its back
+    if (e > 0.8) return WSAND[3];
+    if (side === 1 && Math.abs(frac((o.u + (vn(x / 3, y / 3, s.seed) - 0.5) * 0.3) * 1.6) - 0.5) < 0.08) return WSAND[4];
+    return [WSAND[4], SAND[4], SAND[5]][side];
+  }
+  if (e > 0.78) return h2(x, y, 455) > 0.7 ? MUD[1] : WSAND[1];
+  if (s.grass && e < 0.6 && o.u > -s.a * 0.3) return h2(x, y, 452) > 0.72 ? REED[1 + side] : [REED[2], REED[3], REED[5]][side];
+  if (h2(x, y, 451) > 0.8) return side === 2 ? STONE[4] : side === 0 ? STONE[0] : STONE[2]; // a stone in the shingle
+  return [WSAND[2], SAND[2], SAND[4]][side];
+}
+function isleLand(G, x, y, xu, yu, L) { const h = isleAt(G, xu, yu); return h ? isleTop(h[0], h[1], x, y, xu, yu, L) : SAND[2]; }
+function isleWater(G, c, k, x, y, xu, yu, L) { // the shallows round it, the foam collar at its head, the wake off its tail
+  const h = isleAt(G, xu, yu); if (!h) return c;
+  const [s, o] = h, pale = k === 1 || k === 2 ? SEA5[1] : k === 3 ? RIV3[0] : FEN3[0];
+  if (o.e < 1) return isleTop(s, o, x, y, xu, yu, L);
+  if (o.u < 0 && o.e < 1.16 && h2(x, y, 453) > 0.35) return k === 1 || k === 2 ? SEA5[0] : hx("#c6ece2");
+  if (o.e < 1.22) return pale;
+  if (o.e < 1.45) return (x + y) & 1 ? pale : c;
+  const t = o.u - s.b * 0.6;
+  if (t > 0 && t < s.b) { const off = Math.abs(Math.abs(o.v) - (s.R * 0.5 + t * 0.4)); if (off < 0.13 && h2(x, y, 456) > 0.25) return mix(pale, c, 0.35); }
+  return c;
+} // the reed island between the two western channels // small bars in the Y of a split or a join
 const ISLE = [22, 151, 7.5, 4.4];
 // oxbows (px): beside a main-channel bend's apex P, outward n; a crescent concentric with the bend's outside,
 // 12 px off its bank, tapering to 1 px at both tips; one tip silted to the channel by a reed scar
@@ -279,9 +319,26 @@ function buildGeo() {
     }
     kind[i] = k;
   }
-  for (const [fx, fy, rx, ry] of FORKS) for (let y = Math.floor((fy - ry - 1) * U); y <= (fy + ry + 1) * U; y++) for (let x = Math.floor((fx - rx - 1) * U); x <= (fx + rx + 1) * U; x++) {
-    const i = y * W + x; if (x < 0 || y < 0 || x >= W || y >= H || !kind[i]) continue;
-    if (Math.hypot((x / U - fx) / rx, (y / U - fy) / ry) + (vn(x / 2, y / 2, 35) - 0.5) * 0.4 < 1) bar[i] = 3;
+  // the fork points and the delta-mouth shoals (note 9): flow-shaped, the flow read off the river line's own run
+  const isles = [];
+  FORKS.forEach(([fx, fy, rx, ry], q) => {
+    const cx = Math.round(fx * U), cy = Math.round(fy * U), i0 = cy * W + cx, id = rId[i0];
+    let dx = 0, dy = 1;
+    const ok = (j) => rD[j] < 1e8 && rId[j] === id;
+    if (ok(i0 + 4) && ok(i0 - 4) && ok(i0 + 4 * W) && ok(i0 - 4 * W)) { const gx = rS[i0 + 4] - rS[i0 - 4], gy = rS[i0 + 4 * W] - rS[i0 - 4 * W], l = Math.hypot(gx, gy); if (l > 0) { dx = gx / l; dy = gy / l; } }
+    isles.push({ x: fx, y: fy, dx, dy, a: rx * 0.75, b: rx * 1.9, R: ry * 1.3, seed: 460 + q, grass: q === 0 });
+  });
+  for (const [q, mx] of [167, 178, 212].entries()) isles.push({ x: mx, y: coastY(mx) + 1.6, dx: q === 2 ? 0.25 : -0.2, dy: 0.97, a: 0.75, b: 1.35, R: 1.5, p: 0.35, seed: 470 + q, sea: true });
+  const isleNear = new Uint8Array(N), isleHead = [];
+  for (const s of isles) {
+    const ext = s.b * 2 + s.R + 2;
+    for (let y = Math.max(0, Math.floor((s.y - ext) * U)); y <= Math.min(H - 1, (s.y + ext) * U); y++) for (let x = Math.max(0, Math.floor((s.x - ext) * U)); x <= Math.min(W - 1, (s.x + ext) * U); x++) {
+      const i = y * W + x; if (!kind[i]) continue;
+      const o = isleE(x / U, y / U, s);
+      if (!s.sea && o.e < 1) { bar[i] = 3; continue; }
+      if (o.e < 1.5) isleNear[i] = 1; else if (o.u > s.b * 0.5 && o.u < s.b * 1.7 && Math.abs(o.v) < s.R + s.b) isleNear[i] = 2; // 2: only the wake's reach
+      if (o.u < 0 && o.e >= 1 && o.e < 1.16) isleHead.push(i);
+    }
   }
   for (let i = 0; i < N; i++) if (bar[i]) kind[i] = 0;
 
@@ -435,7 +492,7 @@ function buildGeo() {
 
   const wi = Math.round(55.4 * U) + Math.round(8.9 * U) * W; let wS = rS[wi];
   for (let d = 1; d < 9 && rId[wi] !== 0; d++) wS = rS[wi + d * W];
-  GEO = { silt, weirS: wS, laneD, reed, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, dS, H: Hs, woodK, fieldId, hedge, crops, objs: null };
+  GEO = { isles, isleNear, isleHead, silt, weirS: wS, laneD, reed, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, dS, H: Hs, woodK, fieldId, hedge, crops, objs: null };
   GEO.objs = placeObjects(GEO);
   // lists the living loop walks
   const sea = [], flow = [], still = [];
@@ -805,7 +862,8 @@ function bake(sunName) {
       const sw = (xu < 37 ? 0 : xu < 46 ? (xu - 37) * 1.4 : xu > 150 ? Math.max(0, -9 + fbm(xu * 0.06, yu * 0.06, 77, 3) * 26) : 9 + fbm(xu * 0.1, 1, 78, 2) * 10)
         + (yu > 84 && Math.abs(xu - creekC(yu)) < creekHW(yu) + 16 ? 16 : 0);
       const up = yu < coastY(xu) - 26 && Math.abs(xu - creekC(yu)) < creekHW(yu) + 12; // the creek's upper banks
-      if (G.bar[i] && yu < 80 + vn(x / 6, y / 6, 410) * 6) c = G.dL[i] < 1.5 ? SAND[2] : SAND[4]; // a pale point bar
+      if (G.bar[i] === 3) c = isleLand(G, x, y, xu, yu, L); // a fork point: shingle (the big one an eyot of reeds)
+      else if (G.bar[i] && yu < 80 + vn(x / 6, y / 6, 410) * 6) c = G.dL[i] < 1.5 ? SAND[2] : SAND[4]; // a pale point bar
       else if (false) c = G.dL[i] < 2 && G.dW[i] < 1 ? pick(MUD, 0.55, x, y) : mix(pick(MUD, 0.7 + (fbm(x * 0.06, y * 0.06, 403, 2) - 0.5) * 0.5 + tex, x, y), SEA[1], 0.25 + (Math.sin(x * 0.5 + y * 1.1) > 0.7 ? 0.15 : 0));
       else if (G.bar[i] && (yu >= 80 || (!up && yu >= 70))) { const dc = coastY(xu) - yu, rip = dc > 2 && dc < 22 && Math.abs(frac((dc + (vn(x / 14, y / 9, 408) - 0.5) * 1.6) / 5.5) - 0.5) < 0.06;
         c = rip ? SAND[4] : G.dL[i] < 2 ? hx("#9c8158") : vn(x / 10, y / 8, 409) > 0.55 ? hx("#a88c60") : SAND[1]; }
@@ -885,8 +943,7 @@ function bake(sunName) {
         else if (ds >= 2.6 && ds < 7 && h2(x, y, 333) > (ds - 2.6) / 5) c = hx("#eef8f4");
       }
       if ((k === 3 || k === 5) && G.laneD[i] < 2.4) c = h2(x >> 1, y >> 1, 334) > 0.45 ? STONE[(x + y) & 1 ? 4 : 3] : c; // the ford's stepping stones
-      if (k === 1) for (const mx of [167, 178, 212]) { const my = coastY(mx) + 1.4, e = Math.hypot((xu - mx) / 1.4, (yu - my) / 0.45) + (vn(x / 3, y / 3, 410) - 0.5) * 0.3;
-        if (e < 1) c = e < 0.6 ? SAND[4] : SEA5[0]; }
+      if (G.isleNear[i]) c = isleWater(G, c, k, x, y, xu, yu, L);
       if (k === 4 && ((y > 0 && G.kind[i - W] === 0) || (x > 0 && G.kind[i - 1] === 0))) c = hx("#1e3a44"); // the mere's dark bank line, north and west
       lk = 0.55;
       // the bank face: the north bank's earth seen across the water; the cliff on the headland
@@ -1185,8 +1242,9 @@ function live(D, f, B) {
     const id = G.rId[i], s = G.rS[i], lat = G.rLat[i], lane = Math.floor(lat / 2.5);
     const sp = id === 0 ? 1 : 0.5;
     const w = frac(s / P - ph * sp * 2 + h2(lane, id, 3));
-    if (w < (id === 0 ? 0.05 : 0.035) && h2(lane, id, 4) > (id === 0 ? 0.5 : 0.65) && G.dW[i] > 1.2) set(i % W, (i / W) | 0, GL, 0.85);
+    if (w < (id === 0 ? 0.05 : 0.035) && h2(lane, id, 4) > (id === 0 ? 0.5 : 0.65) && G.dW[i] > 1.2 && G.isleNear[i] !== 1) set(i % W, (i / W) | 0, GL, 0.85); // the marks part round a bar
   }
+  for (const i of G.isleHead) if (((h2(i, 2, 454) * 16 + f) | 0) % 16 < 6) set(i % W, (i / W) | 0, FOAM, 0.7); // the collar at a bar's head
   for (const i of G.still) if (((h2(i, 1, 106) * 16 + f) | 0) % 16 < 3) set(i % W, (i / W) | 0, golden ? hx("#ffe6b0") : hx("#cfeee8"));
   // the mill wheel turns
   if (G.wheel) {
