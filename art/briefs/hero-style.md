@@ -632,3 +632,29 @@ Check: `node scripts/hero-style-render.mjs mod=<file> tag=<tag>` to "checks ok";
 tag=<tag>`; look at 1x, 2x and the head at 12x beside `.shots/hs_ysolde_mouth2_idle.png` and your own before.
 Report: what changed, diff proof, numbers, weak spots, NOT CHECKED for what you did not look at. Own only your one
 file. No git commands that change anything. About 35 tool calls.
+
+# Round 19: the face gamut (Ysolde), to write the face rules from
+
+Owner (2026-12-12): mouth 2 is picked (`concept/hero-new-ysolde-mouth-2.js` IS Ysolde now), and "Want to run a
+quick face gambit so we can get some design rules down?" A quick run through everything this face can do, so the
+rules for every hero's face come from what actually reads.
+
+File: `concept/hero-new-ysolde-gamut.js` (tag `ysolde_gamut`). Body, hair outline, staff: `hero-new-ysolde-mouth-2.js`
+pixel for pixel in every frame (use its rest frame; no breath, so only the face differs between clips). Only pixels
+inside the skin block of the face change (eyes, lash, brow, nose shade, mouth, a cheek pixel). No new legend colours
+except, if needed, one white for teeth / an open eye and one dark red for an open mouth.
+
+CLIPS (each 1-2 frames, `ms` 900 for a still, the blink loop as it is): `idle` (rest + blink), `lookleft`,
+`lookright` (iris and glint swap), `lookdown`, `happy`, `laugh` (open grin), `angry`, `shout`, `surprised`, `hurt`,
+`worn` (tired, half-lidded), `sad`, `smirk`, `focus` (casting: narrowed eyes, set mouth).
+
+The real deliverable is the RULES. For each clip look at 1x, 2x and the head at 12x and write down, in your report,
+as short rules another artist can follow for ANY hero's face in this style:
+- what each part can do in this many pixels (lash up / down / tilted, iris and glint positions, brow or no brow,
+  mouth shapes that read and those that do not);
+- which expressions are told apart at 2x, which only enlarged, which pair collapses into the same face;
+- the smallest set of marks that carries each emotion (e.g. "angry = lash row drops one pixel on the inner side +
+  mouth one pixel wider and darker");
+- anything that broke the face (looked cross-eyed, sleepy, like a moustache...).
+Say NOT CHECKED for anything you did not look at. Check with `node scripts/hero-style-render.mjs mod=... tag=ysolde_gamut`
+to "checks ok". Own only that file. No git commands that change anything. About 45 tool calls.
