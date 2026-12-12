@@ -18,7 +18,8 @@ export const NAME = "Ysolde on the game's skeleton";
 // Y the crystal's white-hot core. THE STAFF'S LIGHT ON HER (third pass): lit robe u, lit mantle v, lit hair e, lit
 // skin f, the storm-blue rim c on the outline that faces the crystal. Free-flying fx (never part of the body): j the
 // crystal's glow, y sparks, x / z the thrust's streak.
-export const LEGEND = { ...L0, Y: "#eaf8ff", u: "#8f9ee8", v: "#9db8e4", e: "#e6f3ff", f: "#efd6da", j: "#8fd0ff", y: "#e8f8ff", x: "#a6dcff", z: "#62a6dc" };
+// her hair WHITER than the picked idle's blue-grey (owner, 2026-12-12: "ysoldes hair could still be whiter")
+export const LEGEND = { ...L0, h: "#8f95b8", H: "#c3c9de", I: "#e9ecf4", Y: "#eaf8ff", u: "#8f9ee8", v: "#9db8e4", e: "#f8fcff", f: "#efd6da", j: "#8fd0ff", y: "#e8f8ff", x: "#a6dcff", z: "#62a6dc" };
 export const FX = "jyxz";
 const F0 = IDLE.idle.frames[0], B0 = BK.stand.frames[0];
 const cut = (rows, ranges) => { const x0 = Math.min(...Object.values(ranges).map((r) => r[0])), x1 = Math.max(...Object.values(ranges).map((r) => r[1])); const ys = Object.keys(ranges).map(Number); const out = []; for (let y = Math.min(...ys); y <= Math.max(...ys); y++) { const r = ranges[y]; out.push([...Array(x1 - x0 + 1)].map((_, i) => (r && x0 + i >= r[0] && x0 + i <= r[1] ? rows[y][x0 + i] : ".")).join("")); } return out; };

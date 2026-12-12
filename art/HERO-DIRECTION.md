@@ -91,6 +91,8 @@ Each keeps the gear and colours it has in the game (see the rig's figure and `co
 - **Ysolde** (stormcaller; head PICKED, round 17: `concept/hero-new-ysolde-eyes-2.js`, its mouth fixed in
   `hero-new-ysolde-mouth-2.js`, the working version until the owner names a mouth): robes in her storm colours, long
   pale hair pulled back from the cheek, an open face with BLUE eyes, a staff with its head above her own.
+  Her hair is near WHITE (owner, 2026-12-12: "could still be whiter"): `#8f95b8 / #c3c9de / #e9ecf4`, set in
+  `concept/hero-rig-ysolde.js`'s LEGEND (the picked idle file still has the older blue-grey: use the new tones from now on).
 
 ## Faces: eyes are more than dots (owner, 2026-12-12)
 
