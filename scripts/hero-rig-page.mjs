@@ -8,6 +8,12 @@ const { Pix } = await import(ROOT + "/src/render/pix/pix.js");
 const { frameAt } = await import(ROOT + "/src/render/pix/rig.js");
 const HEROES = [["wren", "archer", "Wren"], ["aldric", "knight", "Sir Aldric"], ["osric", "friar", "Brother Osric"], ["hale", "captain", "Captain Hale"], ["ysolde", "storm", "Ysolde"]];
 const CL = [["walk", "Walking sideways"], ["attack", "Attacking"], ["front", "Walking toward us"], ["back", "Walking away"]];
+// every other clip's plain name, and which of the game figure's own clips it stands beside (fourth pass: all the animations)
+const NAMES = { idle: "Standing", stand: "Standing", spin: "Whirlwind (Halberd Sweep, from the side)", sweep: "Halberd Sweep", levy: "Sound the Levy", slam: "Shield Slam", charge: "Valiant Charge",
+  volley: "Arrow Volley", heart: "Heartseeker", sanctuary: "Sanctuary", consecrate: "Consecrate", storm: "Chain Storm", thunder: "Thunderclap" };
+const GAMECLIP = { idle: "idle", stand: "idle", spin: "spin", sweep: "sweep", volley: "sky", thunder: "sky" };
+const ORDER = ["idle", "stand", "walk", "front", "back", "attack"];
+const CUT = [["walk16", "Walking, cutscene smooth (16 frames)"], ["idle", "Standing, a long loop"], ["hail", "A greeting"], ["talk", "Talking"], ["nod", "Nodding yes"], ["point", "Pointing"]];
 const png = (W, H, buf) => {
   const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(td) >>> 0); return Buffer.concat([len, td, crc]); };
   const raw = Buffer.alloc((W * 4 + 1) * H);
@@ -33,27 +39,36 @@ const data = [];
 for (const [h, figName, label] of HEROES) {
   const side = await import(`${ROOT}/src/render/pix/fig-${figName}.js`), V = await import(`${ROOT}/src/render/pix/fig-${figName}-views.js`);
   const rig = await tryImport(`concept/hero-rig-${h}.js`); if (!rig) continue;
-  const v1 = await tryImport(`concept/hero-rig-${h}-${q.prev || "v2"}.js`);   // the version the owner last saw
+  const v1 = await tryImport(`concept/hero-rig-${h}-${q.prev || "v4"}.js`);   // the version the owner last saw
+  const last = (c) => v1 && (v1.CLIPS[c] || (c === "idle" && v1.CLIPS.stand)) ? grid(v1, v1.CLIPS[c] || v1.CLIPS.stand) : null;
   const old = { walk: await tryImport(`concept/hero-new-${h}-side.js`), attack: await tryImport(`concept/hero-new-${h}-attack.js`), front: await tryImport(`concept/hero-new-${h}-down.js`), back: await tryImport(`concept/hero-new-${h}-back.js`) };
   const rows = [];
-  for (const [c, cl] of CL) {
-    if (!rig.CLIPS[c]) continue;
+  const keys = [...ORDER.filter((c) => rig.CLIPS[c]), ...Object.keys(rig.CLIPS).filter((c) => !ORDER.includes(c))];
+  for (const c of keys) {
+    const cl = (CL.find(([k]) => k === c) || [])[1];
+    if (!cl) { const gc = side.CLIPS[GAMECLIP[c] || c]; rows.push({ clip: NAMES[c] || c, cells: [gc ? game(side, gc) : null, last(c), grid(rig, rig.CLIPS[c])] }); continue; }
     const g = c === "walk" ? game(side, side.CLIPS.walk) : c === "attack" ? game(side, side.CLIPS.attack) : c === "front" ? game(V.FRONT, V.FRONT.CLIPS.walk) : game(V.BACK, V.BACK.CLIPS.walk);
     const o = old[c], oc = o && (c === "attack" ? o.CLIPS.attack : o.CLIPS.walk);
-    rows.push({ clip: cl, cells: [g, v1 && v1.CLIPS[c] ? grid(v1, v1.CLIPS[c]) : null, grid(rig, rig.CLIPS[c])] });
+    rows.push({ clip: cl, cells: [g, last(c), grid(rig, rig.CLIPS[c])] });
   }
-  for (const [c, clip] of Object.entries(rig.CLIPS)) if (!CL.some(([k]) => k === c)) rows.push({ clip: c === "spin" ? "Whirlwind" : c === "stand" ? "Standing" : c, cells: [side.CLIPS[c === "stand" ? "idle" : c] ? game(side, side.CLIPS[c === "stand" ? "idle" : c]) : null, v1 && v1.CLIPS[c] ? grid(v1, v1.CLIPS[c]) : null, grid(rig, clip)] });
-  data.push({ hero: label, rows, notes: notes[h] || [] });
+  data.push({ hero: label, id: h, rows, notes: notes[h] || [] });
+  // the hero's cutscene clips (concept/hero-rig-<hero>-cut.js): seen large, more frames, acting
+  const cut = await tryImport(`concept/hero-rig-${h}-cut.js`), cutLast = await tryImport(`concept/hero-rig-${h}-cut-${q.prev || "v4"}.js`);
+  if (cut) {
+    const crows = [];
+    for (const [c, cl] of CUT) {
+      if (!cut.CLIPS[c]) continue;
+      const gc = c === "walk16" ? side.CLIPS.walk : c === "idle" ? side.CLIPS.idle : null;
+      const mid = cutLast && cutLast.CLIPS[c] ? [grid(cutLast, cutLast.CLIPS[c]), "What you saw last time"] : c === "walk16" ? [grid(rig, rig.CLIPS.walk), "Board version (8 frames)"] : c === "idle" && (rig.CLIPS.idle || rig.CLIPS.stand) ? [grid(rig, rig.CLIPS.idle || rig.CLIPS.stand), "Board version"] : [null, ""];
+      crows.push({ clip: cl, mid: mid[1], cells: [gc ? game(side, gc) : null, mid[0], grid(cut, cut.CLIPS[c])] });
+    }
+    for (const c of Object.keys(cut.CLIPS)) if (!CUT.some(([k]) => k === c)) crows.push({ clip: c, cells: [null, cutLast && cutLast.CLIPS[c] ? grid(cutLast, cutLast.CLIPS[c]) : null, grid(cut, cut.CLIPS[c])] });
+    data.push({ hero: label + ", for cutscenes", id: h + "-cut", cut: true, caps: [["In the game today", ""], ["", "old"], ["Cutscene version", "new"]], notes: notes[h + "-cut"] || [], rows: crows });
+  }
 }
-// the cutscene pilot (concept/hero-rig-wren-cut.js): the same walk at 16 frames, a long standing idle, one gesture
-{ const cut = await tryImport("concept/hero-rig-wren-cut.js"), rig = await tryImport("concept/hero-rig-wren.js"), side = await import(`${ROOT}/src/render/pix/fig-archer.js`);
-  if (cut && rig) data.push({ hero: "Wren, cutscene pilot", caps: [["In the game today", ""], ["Board version (8 frames)", ""], ["Cutscene version", "new"]], notes: notes["wren-cut"] || [], rows: [
-    { clip: "Walking: 8 frames beside 16", cells: [game(side, side.CLIPS.walk), grid(rig, rig.CLIPS.walk), grid(cut, cut.CLIPS.walk16)] },
-    { clip: "Standing (a 3.5 second loop)", cells: [game(side, side.CLIPS.idle), rig.CLIPS.stand ? grid(rig, rig.CLIPS.stand) : null, grid(cut, cut.CLIPS.idle)] },
-    { clip: "A greeting (plays once, then repeats)", cells: [null, null, grid(cut, cut.CLIPS.hail)] }] }); }
 const html = `<title>Hero animations on the game's skeleton</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Crownguard concept review page. Playing pixel-art animation loops for five heroes (Wren, Sir Aldric, Brother Osric, Captain Hale, Ysolde): walking sideways, attacking, walking toward and away, each shown three ways: the game today, the rejected last attempt, and the new version animated on the game's skeleton. Speed and size controls.">
+<meta name="claude:search" content="Crownguard concept review page. Playing pixel-art animation loops for five heroes (Wren, Sir Aldric, Brother Osric, Captain Hale, Ysolde): standing, walking sideways, toward and away, attacking, both abilities each, and cutscene clips (smooth walk, long idle, greeting, talking, nodding, pointing), each beside the game today and what was seen last time. Speed and size controls.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Inter:wght@400;600&display=swap">
 <style>
 /* layout: one column of hero sections; each clip is a row of three stages on board grass, the new version widest in emphasis */
@@ -72,6 +87,7 @@ p { margin: 0; max-width: 68ch; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
 .seg { display: flex; gap: 4px; align-items: center; } .seg span { color: var(--dim); font-size: 13px; margin-right: 4px; }
 button { font: 600 13px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--rule); padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+#jump button.sub { font-weight: 400; color: var(--dim); }
 button[aria-pressed="true"] { background: var(--gold); color: #20242c; border-color: var(--gold); }
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 section { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--rule); padding-top: 20px; }
@@ -88,20 +104,16 @@ figcaption { font-size: 12.5px; color: var(--dim); } figcaption.new { color: var
 <main>
 <div class="lede">
 <h3>Crownguard · hero style · concepts only, nothing in the game yet</h3>
-<h1>The new heroes, moving on the game's own skeleton</h1>
-<p>You said the last attempt still was not as expressive or fluid as the game's own animations, and that one garment should not be cut by a black line (Wren's shoulder into her shirt). This attempt keeps every limb on the game's skeleton and changes how the figures are drawn on it: solid limbs at the standing figures' thickness, no line inside one garment, a body that leans, turns and bobs in pieces instead of one stiff block, and cloaks, hair, plumes and hems that swing behind the movement.</p>
-<p>Each row plays three versions: <b>the game today</b>, <b>what you saw last time</b>, and <b>the new attempt</b>.</p>
-<p>Still knowingly unfinished: walking toward us uses each hero's three-quarter head, and sideways views face right only.</p>
+<h1>All the animations, for all five heroes</h1>
+<p>${(q.lede || "").replace(/</g, "&lt;")}</p>
+<p>Each hero has two parts. <b>For the board</b>: standing, walking every way, the attack and both abilities, each row playing the game today, what you saw last time, and the new version. <b>For cutscenes</b>: smoother walks, a long standing loop, a greeting, talking, nodding and pointing, made to be seen large.</p>
 </div>
-<div class="ask"><h3>What I need from you</h3><ol>
-<li>Is this now as lively as the game's own animations? Name any hero or clip that still looks stiff or off.</li>
-<li>Are the joins right now (one garment, no black line), on Wren's shoulder and elsewhere?</li>
-<li>Should facing left be a mirror (as the game does now) or its own drawing? Sir Aldric is shown in re-pose 1; say if you prefer re-pose 2.</li>
-</ol></div>
+<div class="ask"><h3>What I need from you</h3><ol>${(q.ask || "").split("|").filter(Boolean).map((a) => "<li>" + a.replace(/</g, "&lt;") + "</li>").join("")}</ol></div>
 <div class="bar">
 <div class="seg" id="zoom"><span>Size</span><button data-z="1">Game size</button><button data-z="2">2x</button><button data-z="3" aria-pressed="true">3x</button><button data-z="4">4x</button></div>
 <div class="seg" id="speed"><span>Speed</span><button data-s="0.25">Quarter</button><button data-s="0.5">Half</button><button data-s="1" aria-pressed="true">Real</button></div>
 <div class="seg"><button id="pause" aria-pressed="false">Pause</button><button id="step">Step one frame</button></div>
+<div class="seg" id="jump"><span>Go to</span></div>
 </div>
 <div id="heroes"></div>
 </main>
@@ -111,13 +123,14 @@ const CAP = [["In the game today", ""], ["What you saw last time", "old"], ["New
 let Z = 3, SP = 1, paused = false, tick = 0; const players = [];
 const root = document.getElementById("heroes"); root.style.display = "flex"; root.style.flexDirection = "column"; root.style.gap = "28px";
 for (const H of DATA) {
-  const sec = document.createElement("section"); sec.innerHTML = "<h2></h2>"; sec.firstChild.textContent = H.hero;
+  const sec = document.createElement("section"); sec.innerHTML = "<h2></h2>"; sec.firstChild.textContent = H.hero; sec.id = "h-" + H.id;
+  { const b = document.createElement("button"); b.textContent = H.cut ? "cutscenes" : H.hero; b.className = H.cut ? "sub" : ""; b.addEventListener("click", () => sec.scrollIntoView({ behavior: "smooth" })); document.getElementById("jump").appendChild(b); }
   for (const R of H.rows) {
     const row = document.createElement("div"); row.className = "row"; row.innerHTML = "<h3></h3><div class='cells'></div>"; row.firstChild.textContent = R.clip;
     R.cells.forEach((c, i) => {
       const fig = document.createElement("figure"), st = document.createElement("div"); st.className = "stage" + (c ? "" : " none"); fig.appendChild(st);
-      if (c) { const cv = document.createElement("canvas"), img = new Image(); img.src = c.src; st.appendChild(cv); players.push({ cv, img, c }); } else st.textContent = "not drawn";
-      const CP = H.caps || CAP, cap = document.createElement("figcaption"); cap.className = CP[i][1]; cap.textContent = CP[i][0] + (c ? " · " + c.n + " frames" : ""); fig.appendChild(cap);
+      if (c) { const cv = document.createElement("canvas"), img = new Image(); img.src = c.src; st.appendChild(cv); players.push({ cv, img, c }); } else st.textContent = i === 0 ? "the game has no clip for this" : "new this time";
+      const CP = H.caps || CAP, cap = document.createElement("figcaption"); cap.className = CP[i][1]; cap.textContent = (i === 1 && R.mid ? R.mid : c ? CP[i][0] : "") + (c ? " · " + c.n + " frames" : ""); fig.appendChild(cap);
       row.lastChild.appendChild(fig);
     });
     sec.appendChild(row);
