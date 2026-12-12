@@ -497,7 +497,7 @@ function build(sunId) {
     }
     let foam = 0;
     if (wk === 4 && s >= 3000 && s < 4000) foam = 1;                                                 // the chute between the tanks
-    if (wk === 4 && s < 2000 && Math.abs(v - WEIR.v - (u - WEIR.u) * 0.28) < 0.32) foam = 1;         // the mill weir's lip
+    if (wk === 4 && s < 2000 && Math.abs(v - WEIR.v - (u - WEIR.u) * 0.28) < 0.55) foam = 1;         // the mill weir's lip
     // the Muster Tanks: stone-lined, square-cut, a little rounded at the corners
     let td = 99;
     for (const [a, b, c, e] of TANKS) {
@@ -531,7 +531,7 @@ function build(sunId) {
     h = lerp(h, 4.6 + 1.4 * fbm(u / 5, v / 5, 2), fen * 0.85);
     { const kr = Math.hypot((u - RUIN.u) / 11, (v - RUIN.v) / 8.5) + (fbm(u / 2, v / 2, 2) - 0.5) * 0.15; if (kr < 1.25) h += 9 * sstep(1.25, 0.55, kr); }
     // banks: the land comes down to the water in a low face; the tanks keep a stone kerb
-    const wd = Math.min(rv, sd * 1.6, (dm - 1) * 5, td * 2.2);
+    const wd = Math.min(rv * 1.2, sd * 3.2, (dm - 1) * 5, td * 2.2);       // the brooks run in shallow grassy beds, not trenches
     if (!wk) h = Math.min(h, 3.5 + Math.max(0, wd) * 1.6);
     if (!wk && td >= 0 && td < 1.0) h = Math.max(h, 3.4);
     if (wk) h = 0;
@@ -543,10 +543,12 @@ function build(sunId) {
     const n1 = fbm(u / 9, v / 9, 3), n3 = fbm(u / 1.6 + 7, v / 1.6, 2);
     if (n1 > 0.64 && fbm(u / 4 + 21, v / 4, 2) > 0.62) m = MAT.BRACK;          // a few broad drifts of dead bracken, not speckle
     tone[i] = n3;
-    if (fen > 0.45) {                                   // rush pasture going to fen: dark wet grass, brown peat moor, rusty bracken
-      const nf = fbm(u / 10, v / 10 + 50, 3);
-      m = nf > 0.6 - fen * 0.06 ? MAT.MOOR : MAT.BANK;               // broad brown peat flats in dark rush grass
-      if (fbm(u / 6 + 30, v / 6, 2) > 0.7 && fen < 0.9) m = MAT.BRACK;
+    const fenF = fen + (fbm(u / 5 + 60, v / 5 + 80, 2) - 0.5) * 0.7;
+    if (fenF > 0.12) {                                  // rough pasture going over to fen: dark rush patches grow in number toward the east,
+      const nb = fbm(u / 7 + 5, v / 7 + 90, 3), nf = fbm(u / 10, v / 10 + 50, 3);   // then brown peat flats; no line anywhere
+      m = nb < fenF * 0.95 - 0.12 ? MAT.BANK : MAT.PAST; tone[i] = 0.5 + (fbm(u / 6, v / 6 + 4, 2) - 0.5) * 0.3;
+      if (fenF > 0.5 && nf > 0.66 - fen * 0.1) m = MAT.MOOR;
+      if (fbm(u / 6 + 30, v / 6, 2) > 0.72 && fen > 0.4 && fen < 0.9) m = MAT.BRACK;
     }
     if (!wk && td >= 0 && td < 1.0) m = MAT.QUAY;
     if (isle) m = isle === 1 && icore > 0.3 ? MAT.GRASS : MAT.SHING;
@@ -694,7 +696,9 @@ function build(sunId) {
     { ...CHASE, kinds: ["oak", "beech", "oak", "larch", "beech", "larch2"], n: 1 },
     { u: 44, v: 21, rx: 9, ry: 6, kinds: ["beech", "oak", "beech"], n: 1 },
     { u: 168, v: 4, rx: 12, ry: 9, kinds: ["oak", "thorn", "oak"], n: 1, step: 2.2 },
-    { u: 64, v: 118, rx: 0.1, ry: 0.1, kinds: ["oak"], n: 0 },
+    { u: 212, v: 52, rx: 13, ry: 7, kinds: ["oak", "oak", "thorn"], n: 1, step: 1.8 },      // alder carrs out on the fen
+    { u: 232, v: 18, rx: 9, ry: 6, kinds: ["oak", "thorn"], n: 1, step: 1.9 },
+    { u: 196, v: 98, rx: 6, ry: 4, kinds: ["oak", "thorn"], n: 1, step: 1.9 },
   ];
   for (const wd of woods) {
     const step = wd.step || 1.55;
@@ -817,12 +821,12 @@ function build(sunId) {
   const RW = [[-7, -4.6], [3.2, -5.6], [7.4, -1.2], [6.2, 4.8], [-2, 5.6], [-7.6, 2]];
   for (let e = 0; e < RW.length; e++) {
     const a = RW[e], b = RW[(e + 1) % RW.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / L, ny = -(b[0] - a[0]) / L;
-    for (let t = 0.2; t < L; t += 0.75) {
+    for (let t = 1; t < L + 0.4; t += 2) {                                             // 8-px stretches of curtain, each with its own broken top
       const u = RUIN.u + lerp(a[0], b[0], t / L), v = RUIN.v + lerp(a[1], b[1], t / L), g = e * 10 + t;
-      const k = Math.min(Math.abs(g - 25) / 5, Math.abs(g - 47) / 4, 1);              // two breaches: the wall steps down into each
-      if (k < 0.25) { if (rnd() < 0.5) add(stone(2 + ((rnd() * 2) | 0), 2, g | 0), u + (rnd() - 0.5) * 1.5, v + (rnd() - 0.2) * 1.2); continue; }
-      const hgt = Math.round(3 + 8 * k * k), hs = [hgt, hgt - (k < 0.8 ? 1 : 0), Math.max(1, hgt - (k < 0.8 ? 2 : 0))];
-      add(ruinWall(rnd() < 0.5 ? hs : hs.reverse(), nx, ny, g | 0), u - 0.375, v, { wall: 1, ruin: 1 });
+      const kAt = (gg) => Math.min(Math.abs(gg - 25) / 5, Math.abs(gg - 47) / 4, 1);     // two breaches: the wall steps down into each
+      if (kAt(g) < 0.25) { for (let q = 0; q < 2; q++) add(stone(2 + ((rnd() * 2) | 0), 2, (g * 3 + q) | 0), u + (rnd() - 0.5) * 2, v + (rnd() - 0.2) * 1.4); continue; }
+      const hs = []; for (let c = 0; c < 8; c++) { const k = kAt(g - 1 + c / 4); hs.push(k < 0.25 ? 0 : Math.round(3 + 8 * k * k - (hash(c + (g * 8 | 0), 31) < 0.25 ? 1 : 0))); }
+      add(ruinWall(hs, nx, ny, g | 0), u - 1, v, { wall: 1, ruin: 1 });
     }
   }
   add(ruinTower(6, 36, 3), RUIN.u - 5.2, RUIN.v - 2.4, { ruin: 1 });

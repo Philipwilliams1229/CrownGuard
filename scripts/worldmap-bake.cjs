@@ -4,7 +4,7 @@
 //   NODE_PATH=$(npm root -g) node scripts/worldmap-bake.cjs [px=4] [sun=noon] [win=1024] [gutter=160]
 //        [only=x0,y0,x1,y1]     re-bake only the windows that touch this rect (map units)
 //        [keep=1]               write each window WITH its gutter (default: the 1024-px core only)
-//        [continent=1]          the whole continent as ONE image: .shots/map/continent_<sun>_z<px>.png
+//        [continent=1 cz=1]     the whole continent as ONE image at cz px a unit: .shots/map/continent_<sun>_z<cz>.png
 //        [shot=x0,y0,x1,y1:name] one window (map units) as .shots/map/<name>.png
 //        [seam=1]               the seam test: two adjacent windows (x and y), shared gutter band diffed
 //        [time=1]               time one 1024 window and extrapolate a whole sun
@@ -33,10 +33,12 @@ const save = (name, b64) => fs.writeFileSync(path.join(OUT, name + ".png"), Buff
   };
   await open();
   console.log(await p.evaluate(() => document.getElementById("status").textContent));
-  const bake = async (win, z = px) => { for (let t = 0; ; t++) { try { return await p.evaluate(([w, z, s]) => window.bake(w, z, s), [win, z, sun]); } catch (e) { if (t > 2) throw e; console.log("retry bake:", e.message.split("\n")[0]); await open(); } } };
+  // every call into the page survives a reload (another session's save reloads lab pages): reopen and retry
+  const call = async (fn, args) => { for (let t = 0; ; t++) { try { return await p.evaluate(fn, args); } catch (e) { if (t > 3) throw e; console.log("retry:", e.message.split("\n")[0]); await open(); } } };
+  const bake = (win, z = px) => call(([w, z, s]) => window.bake(w, z, s), [win, z, sun]);
 
   if (arg.continent) {
-    const z = +(arg.px || 1), r = await bake([0, 0, MAP.w, MAP.h], z);
+    const z = +(arg.cz || 1), r = await bake([0, 0, MAP.w, MAP.h], z);   // cz: the continent's px a unit (default 1)
     save(`continent_${sun}_z${z}`, r.b64); console.log(`continent_${sun}_z${z}.png ${r.w}x${r.h} in ${r.ms.toFixed(0)} ms`);
   }
   if (arg.shot) {
@@ -50,7 +52,7 @@ const save = (name, b64) => fs.writeFileSync(path.join(OUT, name + ".png"), Buff
     const A = [x0 - g, y0 - g, x0 + u + g, y0 + u + g];
     const Bx = [x0 + u - g, y0 - g, x0 + 2 * u + g, y0 + u + g], By = [x0 - g, y0 + u - g, x0 + u + g, y0 + 2 * u + g];
     for (const [name, B] of [["east", Bx], ["south", By]]) {
-      const r = await p.evaluate(([a, b, z, s]) => window.seamTest(a, b, z, s), [A, B, px, sun]);
+      const r = await call(([a, b, z, s]) => window.seamTest(a, b, z, s), [A, B, px, sun]);
       console.log(`seam ${name} @${px}px: ${r.diff} px differ of ${r.shared} shared (windows ${r.msA.toFixed(0)} / ${r.msB.toFixed(0)} ms)`);
     }
   }
@@ -67,7 +69,7 @@ const save = (name, b64) => fs.writeFileSync(path.join(OUT, name + ".png"), Buff
       if (only && (core[2] <= only[0] || core[0] >= only[2] || core[3] <= only[1] || core[1] >= only[3])) continue;
       const res = await bake([core[0] - g, core[1] - g, core[2] + g, core[3] + g]);
       let b64 = res.b64;
-      if (!arg.keep) b64 = await p.evaluate(([b64, G, W]) => new Promise((ok) => {   // crop the gutter off
+      if (!arg.keep) b64 = await call(([b64, G, W]) => new Promise((ok) => {   // crop the gutter off
         const im = new Image(); im.onload = () => { const cv = document.createElement("canvas"); cv.width = W; cv.height = W; cv.getContext("2d").drawImage(im, -G, -G); ok(cv.toDataURL("image/png").slice(22)); }; im.src = "data:image/png;base64," + b64;
       }), [b64, GUT, WIN]);
       save(`${sun}_z${px}_${c}_${r}`, b64); n++; ms += res.ms;

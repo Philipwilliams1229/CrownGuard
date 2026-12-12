@@ -111,7 +111,7 @@ export function buildWorld(L) {
     const p = r.line[i], q = r.line[i + 1], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
     return { hw, ri, fx: (q[0] - p[0]) / l, fy: (q[1] - p[1]) / l, name: r.name };
   })));
-  const rivIx = new SegIndex(rivSegs, 6, 8);
+  const rivIx = new SegIndex(rivSegs, 6, 8), rivFar = new SegIndex(rivSegs, 26, 16);
 
   // the road: each chapter's waypoints in today's order, smoothed as the kit draws the march, plus the story's
   // links between chapters (straight; never drawn over open water)
@@ -190,7 +190,18 @@ export function buildWorld(L) {
     const x = GX + i + 0.5, y = GY + j + 0.5, q = rivIx.near(x, y);
     if ((q && q.d < q.s.hw) || lakeDist(lakes, x, y, 1) < 0) wm[k] = 1;
   }
-  const dWat = edt(wm, GW, GH); for (let k = 0; k < N; k++) dWat[k] = Math.max(0, dWat[k] - 0.5);
+  const dWat = edt(wm, GW, GH);
+  // near the water the EDT's steps would terrace the valley walls: exact distances to the river's edge and the lake
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const k = j * GW + i; let d = Math.max(0, dWat[k] - 0.5);
+    if (d < 22) {
+      const x = GX + i + 0.5, y = GY + j + 0.5; let e = 1e9;
+      rivFar.each(x, y, (s, dd) => { if (dd - s.hw < e) e = dd - s.hw; });
+      e = Math.min(e, lakeDist(lakes, x, y, 30));
+      if (e < 1e8) d = Math.max(0, e);
+    }
+    dWat[k] = d;
+  }
   const dRiv = dWat, dLake = dWat;
   const tH = Date.now();
   // height
@@ -204,16 +215,20 @@ export function buildWorld(L) {
     const base = regW[0][k] * bc + regW[1][k] * br + regW[2][k] * bh + regW[3][k] * bg;
     const rise = sstep(-1, 12, shore[k]);
     let h = base * rise;
-    const q = rangeIx.near(x, y);
-    if (q) {
-      const s = q.s, prof = clamp(1 - q.d / (s.w * (0.95 + 0.35 * vn(x / 23, y / 23, 7))));
-      if (prof > 0) {
-        // a massif: a broad shoulder, spurs (ridged noise) and peaks varying along the chain
-        const m = Math.pow(prof, 1.6) * (0.45 + 0.7 * ridged(x / 9, y / 9, 5, 3)) * (0.75 + 0.4 * vn(s.along / 26, 0.5, 6));
-        h = Math.max(h, h + s.H * m * sstep(0, 5, shore[k]));
-      }
-    }
-    h = Math.min(h, 0.25 + dWat[k] * 0.6);
+    // a massif: a broad shoulder, spurs (ridged noise), peaks varying along the chain; the highest of every chain
+    // segment in reach (the nearest alone made cliffs where two chains' reaches met)
+    let top = 0;
+    const wv = 0.95 + 0.35 * vn(x / 23, y / 23, 7), rd = 0.45 + 0.7 * ridged(x / 9, y / 9, 5, 3);
+    rangeIx.each(x, y, (s, d) => {
+      const prof = 1 - d / (s.w * wv); if (prof <= 0) return;
+      const m = Math.pow(prof, 1.6) * rd * (0.75 + 0.4 * vn(s.along / 26, 0.5, 6));
+      if (s.H * m > top) top = s.H * m;
+    });
+    if (top > 0) h += top * sstep(0, 5, shore[k]);
+    // valleys: a U-section that steepens away from the water (a gorge where a river cuts a range), its wall line
+    // broken by noise so a straight river never cuts a straight trench
+    const dw = dWat[k];
+    h = Math.min(h, 0.25 + dw * 0.55 + dw * dw * 0.028 + (fbm(x / 9, y / 9, 17, 2) - 0.5) * 4 * sstep(4, 16, dw));
     H[k] = Math.max(0, h); if (H[k] > maxH) maxH = H[k];
   }
   // the ground's normal (x, y parts; z = sqrt(1 - x^2 - y^2)), sun-independent: the rock rule reads it
@@ -447,7 +462,8 @@ function groundLayer(S, W) {
     const tLow = 0.52 + (S.light[k] - Lz) * 1.3 + (fbm(x / 26, y / 26, 21, 3) - 0.5) * (R.allSnow ? 0.3 : 0.5);
     const tRock = 0.5 + nx * Math.sign(sun.L[0] || -1) * 0.9 + (nz - 0.72) * 0.6 - Math.max(0, ny) * 0.08;
     let t = lerp(tLow, tRock, sstep(0.25, 0.8, sl));
-    if (S.shade[k]) t -= 0.32;
+    // a CAST shadow is one step darker; a face turned from the sun keeps its rock-rule tone (a south face stays mid)
+    if (S.shade[k]) t -= S.light[k] > 0.1 ? 0.32 : 0.08;
     const n1 = vn(x / 5, y / 5, 23) - 0.5, n2 = fbm(x / (R.allSnow ? 60 : 34), y / (R.allSnow ? 60 : 34), 31, 3), nw = (fbm(x / 12, y / 12, 37, 3) - 0.5) * 0.5;
     let ramp;
     const rock = sl > R.rockSlope + n1 * 0.35 || h > R.rockline + n1 * 3;

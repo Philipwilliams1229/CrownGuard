@@ -145,7 +145,7 @@ const LANES = [ // lanes, tracks and rides, 1.5 px either side
   [[69, 66.4], [78, 64.4], [88, 62.8], [96.4, 58.6], [101, 55.4], [112, 52.4], [126, 49.6], [139, 47], [146, 45.6]], // the ride by the tarn to the deer glade
 ];
 const OPEN = [ // clearings in the wood (units): ellipses, ragged by noise
-  [70.5, 96, 15, 24], [58, 71.5, 13.5, 8], [213, 63, 17.5, 14.5], [136.5, 133, 10, 7], [180, 110, 10, 7.5], [150, 45.5, 11.5, 8], [104.5, 61, 9.5, 6.8],
+  [70.5, 96, 15, 24], [58, 71.5, 13.5, 8], [214.5, 61.5, 15.5, 12.5], [205.5, 73.5, 8.5, 6], [224, 70, 7, 5], [136.5, 133, 10, 7], [180, 110, 10, 7.5], [150, 45.5, 11.5, 8], [104.5, 61, 9.5, 6.8],
   [30, 140, 4, 2.8], [119, 84, 3.4, 2.4], [201, 136, 4, 2.8], [162, 19, 3.6, 2.6], [22, 60, 3.2, 2.4], [230, 120, 3.4, 2.4], // tree-fall gaps
 ];
 const FARMS = [ // outline (units), plot size along / across, turn (rad); the hamlet's two assarts, hedged out of the wood
@@ -767,7 +767,7 @@ function bake(sunName) {
         const brk = vn(x / 5, y / 4, 522) + (rel < 0 ? 0.1 : -0.12) + (fbm(x * 0.05, y * 0.05, 525, 2) - 0.5) * 0.4 > 0.7;
         c = brk ? mix(pick(REEDH, 0.4 + rel * 0.8 + (vn(x / 2, y / 3, 523) - 0.5) * 0.3, x, y), MEAD3[1], 0.35) : pick(MEAD3, 0.5 + (bv - 0.52) * 1.3, x, y);
       } else {
-        const lush = G.dL[i] < 10 || dG < 1 ? 1 : 0, brk = dG < 1 && dG > 0.55 && vn(x / 5, y / 4, 524) > 0.68;
+        const lush = G.dL[i] < 10 || dG < 1 ? 1 : 0, brk = dG < 1 && dG > 0.35 && vn(x / 4, y / 3, 524) + (fbm(x * 0.06, y * 0.06, 526, 2) - 0.5) * 0.5 > 0.74;
         c = brk ? pick(REEDH, 0.5 + rel * 0.6, x, y) : lush ? pick(LUSH, bv + 0.05, x, y) : pick(MEAD3, 0.44 + (bv - 0.52) * 1.25 + (vn(x / 30, y / 22, 79) - 0.5) * 0.35, x, y);
       }
       for (const [sx2, sy2] of SPRINGS) { // wet green ground round a spring, a seep's rushes

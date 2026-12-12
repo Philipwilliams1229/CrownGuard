@@ -295,7 +295,7 @@ const creekC = (yu) => interp(CREEKP, yu) + (fbm(yu * 0.07, 2.2, 5, 2) - 0.5) * 
 const creekHW = (yu) => 5.4 + 0.7 * Math.sin(yu * 0.13 + 1) + Math.max(0, yu) * 0.007;
 const softU = (yu) => interp(SOFTV, yu);
 // 0 = the Greenwood's meadow, 1 = the Hollowfen's fen; fingers run east-west (long along x, short along y)
-const fenAt = (xu, yu) => sstep(-52, 132, xu - softU(yu) * 0.85 + (fbm(xu * 0.012, yu * 0.075, 501, 3) - 0.5) * 120 + (vn(xu * 0.06, yu * 0.26, 502) - 0.5) * 22);
+const fenAt = (xu, yu) => sstep(-95, 185, xu - softU(yu) * 0.85 + (fbm(xu * 0.012, yu * 0.075, 501, 3) - 0.5) * 170 + (vn(xu * 0.06, yu * 0.26, 502) - 0.5) * 22);
 // four flat steps across the border, an ordered 2-px seam between them (no gradient)
 const fenStep = (f, x, y) => { const g = clamp(f) * 3, fl = Math.floor(g), r = g - fl; return Math.min(3, fl + (r > 0.6 ? 1 : r < 0.4 ? 0 : bay(x, y) < (r - 0.4) / 0.2 ? 1 : 0)) / 3; };
 const inHolm = (xu, yu, pad = 0) => HOLMS.some(([hx0, hy0, rx, ry]) => Math.hypot((xu - hx0) / (rx + pad), (yu - hy0) / (ry + pad * 0.7)) < 1);

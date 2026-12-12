@@ -146,7 +146,7 @@ const CONFL = [[0, 0.4, 1.5]];          // the Elder past the beck's join is thi
 const SPRINGS = [[165, 107.9, 1.7]];     // the Elder's spring pool under its rock [x, y, r]
 const SNOWSRC = [184.5, 34.2, 4.2, 2.2];   // the snow patch the beck is born under
 const FALL = [44.5, 48.8];               // the beck falls over a rock step between these rows (units)
-const SPINE = [[-12, 25], [20, 26.5], [50, 30], [82, 27], [150, 23], [210, 19], [252, 15]];
+const SPINE = [[-12, 17], [20, 18.5], [50, 23], [82, 20], [150, 16], [210, 12], [252, 9]];
 const HILLS = [[112, 66, 20, 30], [140, 55.5, 11, 15], [84, 47.5, 9, 12], [133, 97, 8, 10]]; // the warren hill and its knolls [x, y, r, height px]
 const CRAGS = [[35.5, 34.5, 1.05], [60.5, 37, 0.85]]; // the Ravengate's two shoulders
 const RUIN = [67, 33.5];                                 // the old border watchtower on the east shoulder
@@ -305,20 +305,26 @@ function buildGeo() {
 
   // height (px): the lowland's swell, the warren hill and its knolls, the Greyfells (spurs and gullies), the road's notch
   // through the Ravengate, valleys at the water
-  const Hh = new Float32Array(N), mW = new Float32Array(N), rdgA = new Float32Array(N);
+  const Hh = new Float32Array(N), mW = new Float32Array(N), rdgA = new Float32Array(N), gulA = new Uint8Array(N);
+  const SPURS = []; for (let xs = -8, k = 0; xs < 258; xs += 18 + 9 * h2(k, 1, 44), k++) SPURS.push([xs, 4 + 7 * h2(k, 2, 44), 0.84 + 0.22 * h2(k, 3, 44)]);
   const spineC = new Float32Array(W), footC = new Float32Array(W);
   for (let x = 0; x < W; x++) { spineC[x] = spineY(x / U); footC[x] = footY(x / U); }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xu = x / U, yu = y / U;
     let h = 8 + 10 * fbm(xu * 0.03, yu * 0.03, 61, 4) + 4 * fbm(xu * 0.1, yu * 0.1, 62, 3);
     for (const [hx0, hy0, hr, hh] of HILLS) { const d = Math.hypot(xu - hx0, (yu - hy0) * 1.15) + (fbm(xu * 0.12, yu * 0.12, 63, 2) - 0.5) * 6; h += hh * Math.exp(-(d * d) / (2 * (hr * 0.62) ** 2)); }
-    const fd = footC[x] - yu, m = sstep(0, 20, fd);
-    if (m > 0) {
-      const g = Math.exp(-(((xu - 47) / 17) ** 2)), rdg = 1 - Math.abs(2 * fbm(xu * 0.1, yu * 0.042, 43, 3) - 1);
-      rdgA[i] = rdg;
-      let hm = m * (16 + 50 * sstep(3, 40, fd)) * (0.62 + 0.75 * rdg) * (1 - 0.72 * g) * (0.75 + 0.25 * sstep(8, 30, xu));
+    const fd = footC[x] - yu, m = sstep(0, 20, fd), ys = spineC[x], yf = footC[x];
+    if (fd > -9) { // the fells: ridged noise at three scales (spurs, ribs, knuckles) under an envelope falling to the foot;
+      // the bake reads it in three hard tones a material (lit / mid / shaded), so faces stay small and crisp (round 3, note 8)
+      const g = Math.exp(-(((xu - 47) / 17) ** 2));
+      const Hc = (62 + 14 * fbm(xu * 0.03, 2.2, 45, 2)) * (1 - 0.74 * g) * (0.7 + 0.3 * sstep(8, 30, xu));
+      const t = (yu - ys) / (yf - ys), env = Hc * (t < 0 ? 1 + Math.max(-0.3, t * 0.25) : sstep(1.2, 0, t));
+      const rid = (fx, fy, sd) => 1 - Math.abs(2 * fbm(fx, fy, sd, 3) - 1);
+      const rl = rid(x * 0.011, y * 0.02, 43), rm = rid(x * 0.028, y * 0.042, 48), rs = rid(x * 0.07, y * 0.09, 49);
+      let hm = env * (0.3 + 0.48 * rl * rl + 0.22 * rm) + env * 0.07 * rs;
       for (const [cx2, cy2, cs] of CRAGS) hm += 16 * cs * Math.exp(-(((xu - cx2) / 5) ** 2 + ((yu - cy2) / 4) ** 2));
-      h += hm;
+      h += Math.max(0, hm) * sstep(-9, 2, fd);
+      rdgA[i] = t; gulA[i] = rl < 0.35 ? 1 : 0;
     }
     mW[i] = m;
     if (roadD[i] < 44 && yu < 62) h = Math.min(h, 12 + 22 * sstep(48, 6, yu) + roadD[i] * 0.75); // the pass road's notch
@@ -411,7 +417,7 @@ function buildGeo() {
     if ((eu < hw || ev < hw) && !(fk === 2 && vn(x / 9, y / 9, 20) > 0.72)) hedge[i] = 1;
   }
 
-  GEO = { croft, stS, stL, barE, laneD, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, H: Hs, mW, rdg: rdgA, digK, cutK, stumpZ, woodK, fieldId, fieldKind, hedge, crops, inGlade, objs: null };
+  GEO = { croft, stS, stL, barE, laneD, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, H: Hs, mW, rdg: rdgA, gul: gulA, digK, cutK, stumpZ, woodK, fieldId, fieldKind, hedge, crops, inGlade, objs: null };
   GEO.objs = placeObjects(GEO);
   // the spoil fans under the burrow mouths (index of the burrow + 1), laid after the objects are placed
   const spoil = new Int16Array(N);
@@ -819,16 +825,17 @@ function bake(sunName) {
           else if (e > 1.6 && h2(x - Math.round(Lx * 1.4), y - Math.round(Ly * 1.4), 50) < 0.08) c = WSAND[4];
         }
       } else if (m > 0.05 && G.roadD[i] > 6) { // the Greyfells: snow in the gullies up high, rock on the steep, heather and bent below
-        const slope = Math.hypot(gx, gy), sv = (dot - L[2]) / Ln, rdg = G.rdg[i], hh = G.H[i];
-        const snowL = 42 + (fbm(x * 0.02, y * 0.02, 44, 2) - 0.5) * 14;
+        const slope = Math.hypot(gx, gy), sv = (dot - L[2]) / Ln, t = G.rdg[i], hh = G.H[i], gul = G.gul[i];
+        const nz = (fbm(x * 0.03, y * 0.03, 44, 2) - 0.5) * 0.16;
         const src = Math.hypot((xu - SNOWSRC[0]) / SNOWSRC[2], (yu - SNOWSRC[1]) / SNOWSRC[3]) + (vn(x / 4, y / 3, 45) - 0.5) * 0.35 < 1;
-        const rocky = slope > 1.25 - 0.55 * m || (m > 0.75 && rdg > 0.7 && slope > 0.45);
-        if (src || (hh > snowL && rdg < 0.36) || (hh > snowL + 14 && rdg < 0.5)) { c = pick(SNOW, 0.62 + sv * 2.0, x, y); lk = 0.85; }
-        else if (rocky) { c = pick(ROCK, 0.56 + sv * 1.7 + (rdg > 0.8 ? 0.08 : 0), x, y); lk = 0.6; }
+        const tone = sv > 0.05 ? 2 : sv < -0.07 ? 0 : 1;                       // lit / mid / shaded, hard edges
+        const snow = src || hh > 62 + nz * 60 || (gul && hh > 44 + nz * 50 && tone < 2);
+        if (snow) { c = SNOW[[1, 3, 4][tone]]; lk = 0.85; }
+        else if (hh > 22 + nz * 40 || slope > 1.6) { c = ROCK[[1, 3, 5][tone]]; lk = 0.6; }
         else {
-          c = pick(FELL, 0.55 + sv * 1.7 + mott * 0.4 + (vn(x / 6, y / 4, 46) > 0.7 ? -0.15 : 0), x, y);
+          c = FELL[[1, 2, 4][tone]];
           if (m < 0.35 && bay(x, y) > m * 2.8) c = pick(MEAD3, 0.44 + (bv - 0.52) * 1.25, x, y); // the fell foot grades into meadow
-          if (slope > 0.7 && h2(x, y, 47) < 0.06) c = ROCK[3 + (sv > 0 ? 1 : 0)];                // scree
+          if (hh > 15 + nz * 30 && h2(x >> 1, y >> 1, 47) < 0.1) c = ROCK[tone ? 4 : 2];           // scree under the rock
         }
         if (m > 0.4) { // a tinted 1-px line on the spur crests
           const hl = G.H[i - 2] || 0, hr = G.H[i + 2] || 0, hd = G.H[Math.min(N - 1, i + 2 * W)];

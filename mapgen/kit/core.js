@@ -95,6 +95,16 @@ export class SegIndex {
     }
     this.res = { d: 0, t: 0, s: null };
   }
+  // every segment in the bucket (within about R): fn(seg, d, t)
+  each(x, y, fn) {
+    const a = this.map.get(Math.floor(y / this.cell) * 65536 + Math.floor(x / this.cell));
+    if (!a) return;
+    for (let n = 0; n < a.length; n++) {
+      const s = this.segs[a[n]], dx = s.bx - s.ax, dy = s.by - s.ay, l = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (y - s.ay) * dy) / l));
+      fn(s, Math.hypot(x - s.ax - t * dx, y - s.ay - t * dy), t);
+    }
+  }
   near(x, y, R = this.R) {
     const a = this.map.get(Math.floor(y / this.cell) * 65536 + Math.floor(x / this.cell));
     if (!a) return null;

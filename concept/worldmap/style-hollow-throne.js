@@ -155,7 +155,7 @@ const ABBEY = { x: 44, y: 100 };                              // Wealdstow Abbey
 const LANES = [
   [[430, 350], [424, 366], [404, 380], [372, 388], [342, 404], [320, 428], [306, 452], [302, 460]],     // the old processional way from the gate to the Throne
   [[562, 588], [584, 588], [604, 590], [622, 594]],                                                      // the hamlet's lane to its staithe on the Weir Pool
-  [[56, 316], [50, 280], [46, 240], [44, 200], [44, 154], [46, 120]],                                    // the abbey lane off the King's Road
+  [[56, 316], [50, 280], [46, 240], [44, 200], [44, 154], [46, 118], [48, 104]],                                    // the abbey lane off the King's Road
 ];
 const CLEAR = [[CASTLE.x, CASTLE.y, 96], [HAMLET.x, HAMLET.y - 10, 50], [ABBEY.x, ABBEY.y - 6, 40], [SPRING[0], SPRING[1], 10], [626, 512, 22], [618, 374, 44],
   ...HOLMS.map(([x, y, rx]) => [x, y, rx + 6]), ...SLUICES.map((k) => { const [a, b] = BECKS[k][0]; return [lerp(a[0], b[0], 0.34), lerp(a[1], b[1], 0.34), 12]; })];
@@ -180,7 +180,7 @@ function fields() {
     const dx = (x - CASTLE.x) / 176, dy = (y - CASTLE.y - 6) / 108;   // Dusthold's rock (the base's downs field, reused)
     let downs = clamp(1 - Math.sqrt(dx * dx + dy * dy) + (fbm(x * 0.014, y * 0.014, 3) - 0.5) * 0.45);
     D[i] = downs;
-    downs = smoothstep(0.2, 0.235, downs) * 11 + smoothstep(0.235, 0.6, downs) * 10 + downs * 6;
+    downs = smoothstep(0.15, 0.235, downs) * 5 + smoothstep(0.235, 0.6, downs) * 3 + downs * 2;   // a low rock: its cast shadow stays a short band
     const hum = 4 * clamp(1 - Math.hypot((x - HAMLET.x) / 66, (y - HAMLET.y) / 44)) ** 1.5;
     const knoll = 5 * clamp(1 - Math.hypot((x - ABBEY.x) / 90, (y - ABBEY.y) / 60)) ** 1.5 + crownAt(x, y) * 2.5;
     let h = 1 + downs + hum + knoll + (fbm(x * 0.05, y * 0.05, 7, 3) - 0.5) * 2.2;
@@ -192,11 +192,14 @@ function fields() {
     const isle = false;
     if (isle) kind[i] = 0, Hf[i] = 3;
     const e = (o, s, a) => ((x - o.x) / o.rx) ** 2 + ((y - o.y) / o.ry) ** 2 < 1 + (fbm(x * 0.02, y * 0.02, s) - 0.5) * a;
-    if (e(HEART, 21, 0.5) || e(MAZE, 22, 0.6) || e(DUST, 23, 0.6)) kind[i] = 1;
+    const eq = (o, s, a, f) => ((x - o.x) / o.rx) ** 2 + ((y - o.y) / o.ry) ** 2 < 1 + (fbm(x * f, y * f, s) - 0.5) * a + (vnoise(x * 0.16, y * 0.16, s + 5) - 0.5) * 0.18;
+    // the meres' shores are drawn by the ground, not a compass: a lobe and a bay each, the Dust Mere's long arm reaching west
+    const arm = Math.hypot((x - 356) / 30, (y - 428) / 12) < 1 + (vnoise(x * 0.1, y * 0.1, 27) - 0.5) * 0.5;
+    if (e(HEART, 21, 0.5) || eq(MAZE, 22, 1.0, 0.05) || eq(DUST, 23, 1.2, 0.06) || arm) kind[i] = 1;
     // the true fen's black water: lagoons in a maze of peat banks, more of it toward the Heart and the east
     const g = clamp((x - 300) / 600) * 0.6 + clamp((y - 200) / 400) * 0.4 * clamp((x - 400) / 400);
     const fw = fbm(x * 0.016, y * 0.024, 24, 4) + (vnoise(x * 0.12, y * 0.12, 25) - 0.5) * 0.06;
-    if (x > 300 && crownAt(x, y) < 0.05 && D[i] < 0.15 && !inWard(x, y) && !(y > 480 && x > 540 && x < 880) && !(y > 440 && x < 560) && fw > 0.71 - g * 0.12 && h < 6 && lawnQ(x, y) > 1.3 && Math.hypot(x - HAMLET.x, y - HAMLET.y) > 70 && !clearAt(x, y, 12) && !STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + 14)) kind[i] = 1;
+    if (x > 300 && crownAt(x, y) < 0.05 && D[i] < 0.15 && !inWard(x, y) && !(y > 400 + (x - 700) * 0.4 && x > 540) && !(y > 440 && x < 560) && fw > 0.71 - g * 0.12 && h < 6 && lawnQ(x, y) > 1.3 && Math.hypot(x - HAMLET.x, y - HAMLET.y) > 70 && !clearAt(x, y, 12) && !STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + 14)) kind[i] = 1;
   }
   // pools: the real fen pool west of the Reedmaze, then scattered black pools, thicker toward true fen
   const pools = [...MERES];
@@ -677,6 +680,18 @@ function gatehouse() {
     for (let x = 0; x < w; x++) for (let y = h - 2; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [46, 52, 44], 0.35));
     return s; });
 }
+// the Dead King's Gate: a broken stone arch where the processional way leaves the causeway (one pier stands to its
+// springing, the other is a stump; the arch's broken ring hangs from the tall one)
+function deadGate() {
+  return memo("dgate", () => { const w = 20, h = 22, s = new Spr(w, h, 10, h - 1), St = P.stone;
+    for (const [x0, top, lit] of [[1, 4, 1], [14, 13, 0]]) for (let x = x0; x < x0 + 5; x++) for (let y = top; y < h; y++)
+      s.set(x, y, y === top ? St[5] : x === x0 ? St[lit ? 4 : 3] : x === x0 + 4 ? St[1] : (y & 3) === 0 ? St[2] : St[3]);
+    for (let a = 0; a < 7; a++) { const t = Math.PI * (1 - a / 12), x = Math.round(10 + Math.cos(t) * 6.5), y = Math.round(9 - Math.sin(t) * 6); s.set(x, y, St[4]); s.set(x, y + 1, St[2]); }
+    for (const [vx, vy] of [[3, 3], [4, 2]]) s.set(vx, vy, P.willow[4]);
+    windowG(s, 3, 9, 1, 2);
+    for (let x = 0; x < w; x++) for (let y = h - 2; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [46, 52, 44], 0.35));
+    return s; });
+}
 function brazier() { return memo("braz", () => { const s = new Spr(5, 7, 2, 6); for (let y = 3; y < 7; y++) s.set(2, y, P.bark[1]); s.set(1, 6, P.bark[1]); s.set(3, 6, P.bark[0]);
   for (let x = 0; x < 5; x++) s.set(x, 2, x < 2 ? P.stone[3] : P.stone[1]); windowG(s, 1, 0, 3, 2); return s; }); }
 // the Dead Weir's gutted mill: stone walls, half its slate roof fallen in, the broken wheel on its east side
@@ -869,12 +884,12 @@ function bake(sunId) {
   // ---- relief shade at the cast sun (the downs throw a long shadow east) ----
   const shadow = new Uint8Array(N);
   if (S.cast) {
-    const dx = -S.fall[0], dy = -S.fall[1], tanE = 0.3;
+    const dx = -S.fall[0], dy = -S.fall[1], tanE = 0.55;   // a low sun, but the rock's shadow kept a short band
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x, h0 = Hf[i];
       for (let k = 2; k < 70; k += 2) { const sx = Math.round(x + dx * k), sy = Math.round(y + dy * k); if (sx < 0 || sy < 0 || sx >= W || sy >= H) break;
         if (Hf[sy * W + sx] > h0 + k * tanE) { shadow[i] = 1; break; } }
-      if (lit[i] < 0.35) shadow[i] = 1;
+      if (lit[i] < 0.35 && crownAt(x, y) < 0.5 && blightAt(x, y) < 0.3) shadow[i] = 1;
     }
   }
   // ---- the sprites ----
@@ -933,7 +948,7 @@ function bake(sunId) {
   for (let r = 0; r < 5; r++) for (let k = 0; k < 9; k++) { const x = 586 + k * 7 + (r & 1) * 3 + (hash(k, r, 961) - 0.5) * 2, y = 354 + r * 9; if (hash(k, r, 962) < 0.12 || kind[(y | 0) * W + (x | 0)] || dW[(y | 0) * W + (x | 0)] < 3) continue; add(grave(k + r * 9), x, y); }
   // the blighted dead wood round the rock
   for (let k = 0; k < 900; k++) { const x = R() * W, y = R() * H, i = (y | 0) * W + (x | 0); const bl = blightAt(x, y);
-    if (bl < 0.22 || inWard(x, y) || !free(x, y, 6) || Hf[i] > 9 || R() > 0.07 + bl * 0.1) continue;
+    if (bl < 0.22 || inWard(x, y) || !free(x, y, 6) || D[i] > 0.2 || R() > 0.07 + bl * 0.1) continue;
     if (items.some((it) => Math.abs(it.x - x) < 10 && Math.abs(it.y - y) < 7)) continue; add(deadTree((R() * 12) | 0, 0.8 + R() * 0.5), x, y, { tree: 1 }); }
   // the spring under the rock
   add(cairn(70, 0.8), SPRING[0] + 4, SPRING[1] + 1);
@@ -955,8 +970,10 @@ function bake(sunId) {
   // white water all along the weir's foot
   for (let v = -WEIR.hl + 3; v <= WEIR.hl - 3; v += 3) falls.push([WEIR.x + WEIR.ux * 3 + -WEIR.uy * v, WEIR.y + WEIR.uy * 3 + WEIR.ux * v, WEIR.ux, WEIR.uy, 1]);
   // Wealdstow Abbey at the west edge: its church, the bell tower, the grange
-  add(chapel(), ABBEY.x, ABBEY.y); add(belltower(), ABBEY.x - 26, ABBEY.y - 2); add(cottage(9), ABBEY.x + 34, ABBEY.y + 16, { house: 1 });
-  add(cross(), 96, 306);                                                                               // the King's Road's wayside cross
+  add(chapel(), ABBEY.x, ABBEY.y); add(townhouse(51, "w14"), ABBEY.x + 25, ABBEY.y, { house: 1 }); add(cottage(9), ABBEY.x - 26, ABBEY.y + 22, { house: 1 });
+  add(cross(), 96, 306);
+  add(deadGate(), 314, 444, { gate: 1 });                                                                         // the Dead King's Gate: a broken arch over the processional way
+  for (const [tx, ty, sd] of [[28, 162, 21], [66, 206, 22], [30, 248, 23], [70, 270, 24], [126, 300, 25], [150, 270, 2], [196, 330, 26], [118, 418, 3], [168, 452, 27]]) if (free(tx, ty, 4)) add(alder(sd), tx, ty, { tree: 1 });                                                                               // the King's Road's wayside cross
   items.sort((a, b) => a.y - b.y);
   // rule 5 check (round 3): every placed sprite whose opaque pixels lie on the causeway or a lane, read by the lab
   CHECKS.onRoad = items.map((it) => { const s = it.s; let n = 0;

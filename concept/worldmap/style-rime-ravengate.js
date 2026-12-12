@@ -98,14 +98,14 @@ const ISLES = [{ x: 5, y: 31, r: 1.9 }, { x: 8, y: 17, r: 1.2 }, { x: 2, y: 62, 
 // the Greyfells: a west massif and a higher east one, the Ravengate's saddle between, spurs north and south
 const RIDGES = [
   { p: [[10, 94], [28, 87], [48, 84], [70, 86], [88, 90]], w: 15, h: 64 },
-  { p: [[46, 84], [52, 70], [50, 58]], w: 9, h: 34 },
+  { p: [[46, 84], [52, 72], [49, 62]], w: 13, h: 30 },
   { p: [[64, 88], [60, 100], [56, 108]], w: 12, h: 20 },
   { p: [[86, 90], [97, 88], [106, 87]], w: 8, h: 40 },
   { p: [[126, 87.5], [135, 89], [146, 91]], w: 8, h: 42 },
   { p: [[30, 88], [26, 100], [20, 108]], w: 12, h: 20 },
   { p: [[208, 82], [214, 96], [210, 108]], w: 12, h: 22 },
   { p: [[144, 92], [160, 88], [184, 84], [208, 82], [232, 80], [254, 80]], w: 16, h: 80 },
-  { p: [[196, 82], [200, 66], [194, 52]], w: 10, h: 40 },
+  { p: [[196, 82], [200, 70], [197, 60]], w: 13, h: 32 },
   { p: [[170, 88], [166, 102], [160, 112]], w: 12, h: 22 },
   { p: [[226, 82], [232, 98], [240, 104]], w: 12, h: 22 },
   { p: [[150, 10], [180, 4], [222, -4]], w: 12, h: 26 },
@@ -892,11 +892,12 @@ function bake(sunId) {
   const at = (gx, gy) => { const i = gy * PW + gx; return { sy: scrY[i], i }; };
   const visible = (gx, gy) => { const { sy, i } = at(gx, gy); if (sy < 0 || sy >= PH) return false; const o = own[sy * PW + gx]; return o >= 0 && Math.abs(((o / PW) | 0) - gy) <= 3; };
   const shadowCol = (c) => mix(c, sun.warm ? hx("#3c3470") : hx("#4a5488"), sun.warm ? 0.42 : 0.32);
-  const castShadow = (gx, sy0, w, hgt) => {
+  const castShadow = (gx, sy0, w, hgt, rows = 1) => {
     const len = Math.round(hgt * sun.long), dx = sun.dir[0] > 0 ? -1 : 1;
-    for (let k = 0; k <= len; k++) for (let j = -Math.floor(w / 2); j <= Math.floor(w / 2); j++) {
+    for (let r0 = 0; r0 < rows; r0++) for (let k = 0; k <= len; k++) for (let j = -Math.floor(w / 2); j <= Math.floor(w / 2); j++) {
+      if (r0 && sun.long < 1) continue; if (r0 && k > len * (1 - r0 / (rows + 1))) continue;
       const taper = 1 - k / (len + 1) * 0.55; if (Math.abs(j) > w / 2 * taper) continue;
-      const xx = gx + j + (sun.long < 1 ? k : dx * k), yy = sy0 + (sun.long < 1 ? Math.round(k * 0.6) : -((k * 0.18) | 0));
+      const xx = gx + j + (sun.long < 1 ? k : dx * k), yy = sy0 - r0 + (sun.long < 1 ? Math.round(k * 0.6) : -((k * 0.18) | 0));
       if (xx < 0 || xx >= PW || yy < 0 || yy >= PH) continue;
       if ((xx + yy) % 2 && k > len * 0.75) continue;
       const o = (yy * PW + xx) * 4; const c = shadowCol([img[o], img[o + 1], img[o + 2]]);
@@ -922,16 +923,16 @@ function bake(sunId) {
     let s = t.k === "pine" ? pine(t.sz, t.s, W.warm[t.y * PW + t.x] < 0.6) : spruce(t.sz, t.s); if (mirror) s = flipS(s);
     castShadow(t.x, sy, 1, s.h * 0.75); stamp(s, t.x - (s.w >> 1), sy - s.h + 1);
   } });
-  const place = (ux0, uy0, s, sh0 = true) => {
+  const place = (ux0, uy0, s, sh0 = true, rows = 1) => {
     const gx = Math.round(U(ux0)), gy = Math.round(U(uy0));
-    items.push({ y: gy, f: () => { const ss = mirror ? flipS(s) : s; const { sy } = at(gx, gy); if (sh0) castShadow(gx, sy, ss.w - 4, ss.h * 0.8); stamp(ss, gx - (ss.w >> 1), sy - ss.h + 1); } });
+    items.push({ y: gy, f: () => { const ss = mirror ? flipS(s) : s; const { sy } = at(gx, gy); if (sh0) castShadow(gx, sy, ss.w - 4, ss.h * (rows > 1 ? 0.42 : 0.8), rows); stamp(ss, gx - (ss.w >> 1), sy - ss.h + 1); } });
   };
   const night = sunId !== "noon";
   const MK = { hall: () => longhouse(night, 34, 14), long: () => longhouse(night, 24, 11), hut: () => hut(12, false), shed: () => boatshed(16), well: (k) => (k > 60 ? gwWell() : wellhead()),
     rack: () => rack(), wood: () => woodpile(), ship: () => longship(false), ribs: () => ribs(), tower: () => watchtower(), tent: (k) => tent(k), fire: () => cookfire(), banner: () => banner(1),
     gateW: () => gateTower(true), gateE: () => gateTower(false), cot: (k) => cottage(night && k % 2 === 0), inn: () => cottage(night, 16, true), garden: (k) => garden(k), logs: () => logpile(),
     clamp: () => clamp(), burrow: (k) => burrow(k), totem: (k) => totem(k) };
-  BUILD.forEach(([k, bx, by], n) => place(bx, by, MK[k](k === "well" ? bx : n), k !== "ship" && k !== "fire" && k !== "banner"));
+  BUILD.forEach(([k, bx, by], n) => place(bx, by, MK[k](k === "well" ? bx : n), k !== "ship" && k !== "fire" && k !== "banner", k === "gateW" || k === "gateE" ? 5 : k === "tower" ? 3 : 1));   // tall things throw a broader shadow
   // the Ravengate's curtain: broken runs of wall climbing both shoulders, stepped breaks, grass on the tops, fallen blocks
   const wallRun = (a0, a1, hgt, gaps, seed) => { const L0 = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]);
     items.push({ y: Math.round(U(Math.max(a0[1], a1[1]))), f: () => { for (let q = 0; q <= L0; q += 0.25) {

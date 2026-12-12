@@ -79,94 +79,91 @@ const xAtY = (pts, y) => { for (let i = 0; i + 1 < pts.length; i++) { const a = 
 const yAtX = (pts, x) => { for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1]; if ((x - a[0]) * (x - b[0]) <= 0 && a[0] !== b[0]) return lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])); } return null; };
 const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
 
-// ---------------------------------------------------------------- the geography (patch units: u = x - 600, v = y - 430)
-// The Rimewall runs across the middle of the patch (layout-final's RIDGE and its three range pieces): west of the
-// Greyhelm Pass, between the pass and the Kingsgate Gorge, east of the gorge. North of it the Rimewater's snow
-// upland and the young Aldwater in a broad snowy valley; the gorge cuts the wall; south of it the Crownlands' foothills
-// and autumn fields. The pass road climbs from the Rime side over the saddle and down through Helmstead to Warden Moor.
-const RIDGEL = [[-40, 145], [-25, 135], [0, 118], [60, 94], [120, 82], [165, 78], [210, 82], [270, 94], [290, 102]];
-const rvAt = (u) => yAtX(RIDGEL, clamp(u, -39, 289)) ?? 90;
-const MAIN = polyInfo([[116, -70], [120, -35], [126, -8], [136, 14], [150, 34], [160, 50], [166, 60], [161.5, 70], [167, 80], [162.5, 90], [166, 102], [169.5, 115], [165.4, 128], [168.4, 141], [166, 155], [169, 172], [167, 200]]);
-// streams: the north burn rises at a spring under a snow bank west of the road and runs east to the Aldwater; the
-// south beck rises at two springs at the wall's foot, each fed by a melt thread down the rock, meets in a Y, crosses
-// the Ealdwatch lane and the pass road and joins the Aldwater below the gorge with a bar at its mouth
-const NBURN = polyInfo([[38, 52], [48, 50.5], [58, 48.5], [68, 45], [80, 42.5], [94, 39], [108, 35], [122, 30], [134, 25.5], [141.6, 22.6]]);
-const BECK_A = polyInfo([[37, 110], [42, 112.5], [48, 114], [52.5, 115.5]]);
-const BECK_B = polyInfo([[50.5, 105.5], [51.5, 109], [52.2, 112.5], [52.5, 115.5]]);
-const BECK = polyInfo([[52.5, 115.5], [56, 120], [62, 124.5], [72, 128.5], [84, 132], [96, 135.5], [106, 138.5], [116, 141], [128, 143.5], [140, 145.5], [152, 147.6], [161, 148.6], [166, 149.2]]);
-const STREAMS = [[NBURN, 0.34, 0.5, 600], [BECK_A, 0.34, 0.36, 700], [BECK_B, 0.34, 0.36, 760], [BECK, 0.46, 0.62, 800]];   // [course, half-width at the source, at the end, flow offset]
-const SPRINGS = [[37, 110, 1], [50.5, 105.5, 1], [38, 52, 0]];      // [u, v, a green flush (south) or not (snow side)]
-let FORD = [0, 0];
+// ---------------------------------------------------------------- the geography (patch units: u = x - 600, v = y - 470)
+// Window 600..840 x 470..630 (layout-final after its sync to the Crownlands patch). The Rimewall crosses the middle
+// (crest ~ y 556-562, its feet ~ y 585-590); the Greyhelm Pass at u 87, the Kingsgate Gorge at u 166. Everything south
+// of v 80 is the Crownlands patch's own north half (style-crown-r2.js, window 668..908 x 550..710: its coordinates
+// are ours minus OX, OY), redrawn from the same numbers so the two meet: the Aldwater's straight gorge line and the
+// fork, the North Bridge and Aldbridge, Warden Moor with its springs, becks and beacon, Ealdwatch, Blackcliff's top.
+const OX = 68, OY = 80;
+const C = (pts) => pts.map(([a, b]) => [a + OX, b + OY]);
+const RIDGEL = [[-40, 102], [-25, 96], [0, 92], [60, 92], [120, 98], [165, 94], [210, 98], [270, 98], [300, 98]];
+const rvAt = (u) => yAtX(RIDGEL, clamp(u, -39, 299)) ?? 95;
+const MAIN = polyInfo([[118, -60], [130, -30], [152, 0], [160, 16], [165, 30], [166, 50], ...C([[97, -20], [98, -10], [99, 0], [99, 22], [99.5, 45], [97, 58], [96, 63]])]);
+const WARM = polyInfo(C([[94.4, 62], [86, 72], [75, 84], [65, 96], [57, 108]]));
+const EARM = polyInfo(C([[98.4, 62], [108, 70], [120, 79], [130, 90], [134, 101]]));
+// the north burn: a spring under a snow bank west of the pass road, east across the upland to the young Aldwater
+const NBURN = polyInfo([[36, 38], [48, 36], [60, 33], [72, 29.5], [86, 25], [100, 20], [116, 14], [132, 8], [146, 3], [152.6, 0.8]]);
+// Warden Moor's becks (the Crownlands patch's): two springs fed by melt threads off the wall, a Y, a ford, the west arm
+const MBECK_A = polyInfo(C([[44, 38.5], [49, 42], [55, 45.5], [62.5, 48.2]]));
+const MBECK_B = polyInfo(C([[57, 33.5], [59.5, 39], [61.5, 44], [62.5, 48.2]]));
+const MBECK = polyInfo(C([[62.5, 48.2], [65.4, 50.4], [72, 55.5], [79, 60], [83.5, 66], [84, 71], [83, 75.5]]));
+const STREAMS = [[NBURN, 0.34, 0.5, 600], [MBECK_A, 0.36, 0.38, 700], [MBECK_B, 0.36, 0.38, 760], [MBECK, 0.5, 0.52, 800]];   // [course, half-width at the source, at the end, flow offset]
+const SPRINGS = [[44 + OX, 38.5 + OY, 1], [57 + OX, 33.5 + OY, 1], [36, 38, 0]];      // [u, v, a green flush (south) or not (snow side)]
+const FORD = [65.4 + OX, 50.4 + OY];
 // everything standing in a river: [u, v, downstream dx, dy, half-length upstream, half-width, 1 grass | 2 shingle, seed]
 const ISLES = [
-  [139.6, 16.4, 0.57, 0.82, 2.2, 1.05, 2, 1],     // a shingle bar in the north valley's bend
-  [161.4, 47.2, 0.45, 0.89, 1.6, 0.8, 2, 2],      // another above the gorge mouth
-  [142.2, 23.2, 0.55, 0.84, 0.5, 0.45, 2, 3],     // the north burn's join
-  [165.4, 149.6, 0.1, 0.99, 0.5, 0.45, 2, 4],     // the beck's mouth
-  [165.6, 128.2, -0.1, 0.99, 2.0, 1.0, 1, 5],          // a grassy eyot below the gorge, in the widening river
+  [158.6, 14.6, 0.4, 0.92, 2.0, 1.0, 2, 1],       // a shingle bar in the north valley's bend
+  [152.4, 1.4, 0.45, 0.89, 0.5, 0.45, 2, 2],      // the north burn's join
+  [84.4 + OX, 77.0 + OY, -0.68, 0.74, 1.0, 0.6, 2, 3],   // the Crownlands patch's: a shingle tongue below the fork
+  [62 + OX, 47.3 + OY, 0.25, 0.97, 0.5, 0.5, 2, 4],      // and the moor beck's join
 ];
-// rocks in the gorge: [u, v] a boulder in the stream, foam upstream, a short wake
-const BOULDERS = [[164.2, 64.6], [163.4, 75.4], [165.4, 85.2], [163.8, 95]];
-// falls: threads of white water down rock, world points [u, v] from the top of the drop to its foot
-const FALLS = [
-  [[33.5, 99], [34.5, 102], [35.4, 105], [36.2, 107.6], [37, 110]],
-  [[49.4, 96], [49.8, 99.5], [50.2, 102.5], [50.5, 105.5]],
-];
-const EALDWATCH = { u: 15, v: 141, rx: 7, ry: 5.2 };    // the ruined border fort on its knoll, watching the approach to the pass
-const HELM = { u: 108, v: 129, rx: 9, ry: 12 };          // Helmstead, the pass-foot village (for the woods to keep clear)
-const STEAD = { u: 44, v: 29, rx: 9, ry: 6 };            // the Rime-side shieling below the pass
-const TOWNS = [EALDWATCH, HELM, STEAD];
-// the Rimewall's spines: foot [u, v], peak height (art px), length up the spine, west / east half-widths
+const BOULDERS = [[165.3, 46], [166.2, 60], [166.6, 74], [166.9, 86]];    // rocks in the gorge: a foam collar, a wake
+const FALLS = [C([[41.5, 27.5], [42.4, 30.5], [42.8, 33.5], [43.6, 36.5], [44, 38.5]]), C([[61.5, 25.5], [60.2, 28.5], [58.6, 31], [57, 33.5]])];
+const EALDWATCH = { u: 9 + OX, v: 52 + OY, rx: 7, ry: 5.2 };    // the ruined border fort (layout 677,602)
+const ALDBRIDGE = { u: 113 + OX, v: 42 + OY, rx: 9.5, ry: 9 };  // the bridge town at the North Bridge (layout 781,592)
+const STEAD = { u: 38, v: 25, rx: 9, ry: 6 };                    // the Rime-side shieling below the pass
+const TOWNS = [EALDWATCH, ALDBRIDGE, STEAD];
+const HELM = STEAD;
+// the Rimewall's spines: foot [u, v], peak height (art px), length up the spine, west / east half-widths. The first
+// eight are the Crownlands patch's (moved by OX, OY; the one in the pass lowered to a shoulder), the rest ours
 const RIDGES = [
-  { u: -14, v: 138, h: 150, len: 12, ww: 20, we: 17 },   // the west range, front rank
-  { u: 22, v: 121, h: 170, len: 13, ww: 23, we: 19 },
-  { u: 52, v: 108, h: 150, len: 12, ww: 20, we: 16 },
-  { u: 4, v: 112, h: 120, len: 11, ww: 18, we: 18 },     // its back rank
-  { u: 38, v: 98, h: 135, len: 11, ww: 20, we: 17 },
-  { u: 66, v: 86, h: 100, len: 10, ww: 16, we: 12 },
-  { u: 76, v: 99, h: 52, len: 8, ww: 12, we: 9 },        // the pass's two low shoulders
-  { u: 103, v: 96, h: 58, len: 8, ww: 8, we: 12 },
-  { u: 120, v: 93, h: 165, len: 12, ww: 20, we: 17 },    // between the pass and the gorge
-  { u: 134, v: 77, h: 140, len: 11, ww: 18, we: 12 },
-  { u: 194, v: 91, h: 160, len: 12, ww: 12, we: 22 },    // east of the gorge
-  { u: 224, v: 96, h: 172, len: 13, ww: 22, we: 20 },
-  { u: 206, v: 78, h: 128, len: 11, ww: 18, we: 18 },
-  { u: 248, v: 84, h: 132, len: 11, ww: 20, we: 18 },
+  { u: 58, v: 120, h: 160, len: 13, ww: 22, we: 17 },
+  { u: 108, v: 120, h: 175, len: 13, ww: 25, we: 20 },
+  { u: 190, v: 114, h: 150, len: 12, ww: 21, we: 24 },
+  { u: 226, v: 116, h: 130, len: 11, ww: 18, we: 16 },
+  { u: 278, v: 111, h: 160, len: 12, ww: 24, we: 21 },
+  { u: 82, v: 107, h: 58, len: 9, ww: 14, we: 10 },
+  { u: 144, v: 106, h: 120, len: 11, ww: 22, we: 18 },
+  { u: 252, v: 102, h: 104, len: 10, ww: 18, we: 18 },
+  { u: -14, v: 124, h: 150, len: 12, ww: 20, we: 17 },   // the west range
+  { u: 22, v: 120, h: 165, len: 13, ww: 23, we: 19 },
+  { u: 4, v: 104, h: 120, len: 11, ww: 18, we: 18 },
+  { u: 38, v: 100, h: 130, len: 10, ww: 18, we: 14 },
+  { u: 124, v: 95, h: 140, len: 11, ww: 18, we: 14 },    // the wall's back rank, so it reads thick from the Rime side
+  { u: 206, v: 93, h: 130, len: 11, ww: 18, we: 18 },
+  { u: 238, v: 95, h: 120, len: 10, ww: 18, we: 18 },
 ];
 const RDX = 0.35, RDY = -0.937, RNX = 0.937, RNY = 0.35;   // up the spine (up-right on the screen), across it (east)
 const SUNS_WEST = () => SUN.L[0] < 0;
+const u0f = (x) => x / S;
 const SNOWLINE = 104;
 const BUTT = [];
 const FOOT = ["#4e4630", "#6a5e3a", "#7e7246"].map(hex);   // the foothills' two olive-brown steps (+ shade)
-const STOPS = {};
-const ROAD = [   // the pass road: packed snow with sledge ruts on the Rime side, paved from the saddle down
-  polyInfo([[30, -20], [36, -2], [45, 16], [56, 34], [67, 52], [77, 66], [85, 77], [90, 86], [94, 96], [98, 106], [103, 117], [107, 127], [110.5, 136], [114, 146], [117.5, 156], [120, 166], [122, 176]]),
+const STOPS = { wardenmoor: [57 + OX, 55 + OY] };
+const ROAD = [
+  polyInfo(C([[22, 150], [21, 138], [22, 126], [25.5, 106], [26.5, 98], [30, 84], [44, 68], [57, 55]])),   // from Crowstair up to Warden Moor
+  polyInfo(C([[57, 55], [70, 48], [80, 43.6], [89, 40], [93, 40], [97, 40], [101, 40], [105, 40], [109, 40], [112.5, 41.1], [128, 50], [143, 60], [157, 68]])),   // over the North Bridge, through Aldbridge, to Blackcliff
+  // the pass road: up from Warden Moor past the beacon, over the Greyhelm Pass, down the Rime side (packed snow)
+  polyInfo([[125, 135], [116, 131], [106, 128.4], [98, 122], [91, 112.5], [85.5, 103], [81.5, 93], [79, 82], [75.5, 68], [69.5, 50], [62, 30], [54, 8], [47, -22]]),
 ];
 const LANES = [
-  polyInfo([[106.6, 125.5], [96, 126.5], [84, 126], [70, 122.5], [58, 120.5], [44, 124], [32, 130], [24, 136], [19, 139.5]]),   // the old military way west to Ealdwatch
-  polyInfo([[110.8, 137], [122, 136.6], [134, 134.6], [142, 132]]),        // a field lane east off the village
+  polyInfo(C([[32, 64], [24, 59], [15, 55.5]])),      // a hollow-way up to Ealdwatch's breach
+  polyInfo(C([[157, 68], [168, 68], [178, 66]])),     // Blackcliff to its quay
 ];
-const BRIDGES = [];   // filled where each stream crosses a road (crossAt, below): culverts under the road's own pixels
-const FIELDS = [   // patch-unit quads, kinds stubble | plough | green | pasture
-  { k: "stubble", p: [[26, 145], [50, 143], [52, 158], [28, 160]], rows: 0.25 },
-  { k: "plough", p: [[56, 139], [82, 137], [84, 152], [58, 155]], rows: -0.2 },
-  { k: "green", p: [[60, 157], [86, 154], [88, 170], [62, 170]], rows: 0.1 },
-  { k: "pasture", p: [[26, 162], [54, 160], [56, 172], [28, 172]], rows: 0 },
-  { k: "stubble", p: [[124, 110], [150, 107], [152, 126], [126, 130]], rows: 1.2 },
-  { k: "plough", p: [[124, 150], [152, 151], [153, 170], [126, 170]], rows: 1.1 },
-  { k: "stubble", p: [[177, 108], [203, 105], [205, 123], [179, 126]], rows: 0.35 },
-  { k: "plough", p: [[208, 106], [236, 103], [238, 121], [210, 123]], rows: 0.3 },
-  { k: "green", p: [[179, 131], [205, 128], [207, 146], [181, 149]], rows: 0.1 },
-  { k: "pasture", p: [[210, 128], [238, 125], [240, 143], [212, 146]], rows: 0 },
+const BRIDGES = [
+  { P: ROAD[1], u: 99 + OX, v: 40 + OY, hump: 10, half: 1.5 },               // the North Bridge
+  { P: ROAD[1], u: FORD[0], v: FORD[1], hump: 3, half: 1.5, culvert: 1 },   // the moor beck's culvert
 ];
-// where a stream crosses a road: the first road point inside the stream's water
+const FIELDS = [   // patch-unit quads, kinds stubble | plough | green | pasture: west of Ealdwatch, under the west range
+  { k: "stubble", p: [[4, 129], [30, 127], [32, 143], [6, 145]], rows: 0.25 },
+  { k: "plough", p: [[34, 128], [58, 125], [60, 141], [36, 143]], rows: -0.2 },
+  { k: "green", p: [[6, 148], [32, 146], [34, 164], [8, 166]], rows: 0.1 },
+  { k: "pasture", p: [[36, 147], [60, 144], [62, 164], [38, 166]], rows: 0 },
+];
 const crossAt = (P, Q, hw) => { const p = P.pts; for (let i = 0; i + 1 < p.length; i++) for (let t = 0; t < 1; t += 0.05) { const u = lerp(p[i][0], p[i + 1][0], t), v = lerp(p[i][1], p[i + 1][1], t); if (nearest(Q, u, v)[0] < hw) return [u, v]; } return null; };
-{
-  const c1 = crossAt(ROAD[0], NBURN, 0.6), c2 = crossAt(ROAD[0], BECK, 0.7), c3 = crossAt(LANES[0], BECK, 0.6);
-  if (c1) BRIDGES.push({ P: ROAD[0], u: c1[0], v: c1[1], hump: 3, half: 1.5, culvert: 1 });
-  if (c2) { BRIDGES.push({ P: ROAD[0], u: c2[0], v: c2[1], hump: 4, half: 1.5 }); FORD = c2; }
-  if (c3) BRIDGES.push({ P: LANES[0], u: c3[0], v: c3[1], hump: 3, half: 0.75, culvert: 1 });
-}
+for (const Q of [NBURN, MBECK_A, MBECK_B, MBECK]) { const c = crossAt(ROAD[2], Q, 0.6); if (c) BRIDGES.push({ P: ROAD[2], u: c[0], v: c[1], hump: 3, half: 1.5, culvert: 1 }); }
+
 const MAT = { TRAMP: 19, BANK: 18, GRASS: 1, MOOR: 2, STUB: 3, PLOU: 4, GREEN: 5, ROCK: 6, BAS: 7, SCREE: 8, SNOW: 9, ROAD: 10, PAVE: 11, SHING: 12, QUAY: 13, EARTH: 14, PAST: 15, LANE: 16, BRACK: 17, SNOWRD: 20 };
 const RAMP = {
   [MAT.GRASS]: ["#3a3e24", "#50562c", "#666c36", "#7e8042", "#96944f"],
@@ -520,10 +517,12 @@ function build(sunId) {
     // water: the Aldwater (young and narrow in the north valley, broader below the gorge), the streams
     let wk = 0, d = 0, s = 0;
     const jit = (fbm(u / 6, v / 6, 2) - 0.5) * 1.6;
-    const [dm, sm] = nearest(MAIN, u, v);
-    const hwMain = v < 40 ? 2.5 + clamp((v + 40) / 80) * 0.5 : v < 104 ? 2.6 : 2.6 + clamp((v - 104) / 40) * 1.2;
-    const rvW = dm - hwMain - jit * 0.3;
-    if (rvW < 0) { wk = 1; d = -rvW; s = sm; }
+    const uc = u - OX, vc = v - OY;
+    const [dm, sm] = nearest(MAIN, u, v), [dw, sw] = nearest(WARM, u, v), [de, se] = nearest(EARM, u, v);
+    const hwMain = v < 30 ? 2.5 : vc < 30 ? 2.6 + clamp((vc + 20) / 50) * 1.0 : 3.6;     // south of v 80: the Crownlands patch's own widths
+    const hwW = 3.2 + 1.5 * Math.exp(-(((vc - 113) / 8) ** 2)), hwE = 1.8;
+    const rvW = Math.min(dm - hwMain, dw - hwW, de - hwE) - jit * 0.3;
+    if (rvW < 0) { wk = 1; d = -rvW; s = dm - hwMain < Math.min(dw - hwW, de - hwE) ? sm : (dw - hwW < de - hwE ? 170 + sw : 500 + se); }
     let isle = 0, icore = 0;
     let sd = 99;
     for (const [P, h0, h1, s0] of STREAMS) {
@@ -534,7 +533,7 @@ function build(sunId) {
     }
     if (wk === 4 && Math.hypot(u - FORD[0], v - FORD[1]) < 2.2) d = Math.min(d, 0.15);
     let foam = 0;
-    const gorge = v > 58 && v < 102;
+    const gorge = v > 38 && v < 100;
     if (wk === 1 && gorge && (hash(Math.round(u * 2), Math.round(v * 1.5)) > 0.35 || v > 64 && v < 98)) foam = 1;     // white water down the gorge
     for (const [bu, bv] of BOULDERS) { const r = Math.hypot(u - bu, (v - bv) * 1.2); if (wk === 1 && r < 2.2) foam = 1; }
     if (wk === 1 || wk === 4) {
@@ -547,18 +546,25 @@ function build(sunId) {
         const dd = Math.abs(tt) < 1 ? Math.abs(cr) - w : Math.hypot(Math.abs(cr), (Math.abs(tt) - 1) * (al < 0 ? a : a * 1.7));
         if (dd < best) { best = dd; bk = kind; bc = w > 0 ? clamp(1 - Math.abs(cr) / w) * clamp((1 - Math.abs(tt)) * 3) : 0; }
       }
+      if (wk === 1 && vc > 56 && vc < 74 && Math.abs(uc - 96.2) < 8) {   // the fork's shingle nose (the Crownlands patch's)
+        const v0 = 58.2 + (fbm(uc * 1.2, 3.3, 2) - 0.5) * 0.5, hw = 1.25 * Math.sqrt(Math.max(0, vc - v0)) * (1 + (fbm(vc * 1.9 + (uc < 96.2 ? 7 : 0), 2.2, 2) - 0.5) * 0.9 + (hash(Math.round(vc * 2.5), uc < 96.2 ? 3 : 4) - 0.5) * 0.18);
+        const dd = Math.max(vc > v0 ? Math.abs(uc - 96.2) - hw : Math.hypot(uc - 96.2, vc - v0), 1.7 - dw, 1.1 - de);
+        if (dd < best) { best = dd; bk = vc - v0 > 2.6 + (hash(Math.round(uc * 3), 7) - 0.5) ? 1 : 2; bc = hw > 0 ? clamp(1 - Math.abs(uc - 96.2) / hw) * clamp((vc - v0) / 1.2) : 0; }
+      }
       if (best < 0) { isle = bk; icore = bc; wk = 0; }
       else if (best < 1.8) d = Math.min(d, best * 0.75 + 0.04);
     }
     // land height: the low country, then the Rimewall over it
-    let h = 7 + 6 * fbm(u / 26, v / 26, 3);
-    const rw = sstep(rv + 28, rv - 6, v);              // the wall's mass: rising over ~34 units from the south, all of the north
+    let h = 7 + 6 * fbm(uc / 26, vc / 26, 3);
+    const moorK = Math.max(0, 1 - ((uc - 38) / 46) ** 2 - ((vc - 52) / 40) ** 2 + (fbm(uc / 8, vc / 8 + 20, 3) - 0.5) * 0.9);
+    if (!(v < rvAt(u))) h += 16 * moorK * moorK;      // Warden Moor's swell
+    const rw = sstep(rv + 24, rv - 6, v);              // the wall's mass: rising over ~34 units from the south, all of the north
     let rc = 0;
     if (rw > 0) {
       let best = 0, second = 0, side = 0, scree = false, bal = 0, bpp = 0, bri = -1;
       for (let ri = 0; ri < RIDGES.length; ri++) {
         const R = RIDGES[ri], pu = u - R.u, pv = v - R.v, al = pu * RDX + pv * RDY, pp = pu * RNX + pv * RNY;
-        const t = R.h * 1.2 * sstep(-4, R.len, al) * sstep(R.len + 7, R.len + 1, al) * Math.max(0, 1 - Math.abs(pp) / (pp < 0 ? R.ww : R.we));
+        const t = R.h * sstep(-4, R.len, al) * sstep(R.len + 7, R.len + 1, al) * Math.max(0, 1 - Math.abs(pp) / (pp < 0 ? R.ww : R.we));
         if (t > best) { second = best; best = t; side = pp < 0 ? 1 : 2; bal = al; bpp = pp; bri = ri; } else if (t > second) second = t;
         if (al > -9 && al < 9 && Math.abs(pp) < (9 - al) * 0.55 && R.h > 80) scree = true;
       }
@@ -568,32 +574,36 @@ function build(sunId) {
         const R = RIDGES[bri];
         spur = 1 - Math.abs(2 * fbm(bal / 2.2 + bri * 7.3, bpp / 6 + bri * 3.1, 3) - 1);
         const fine = fbm(u / 1.2 + 11, v / 1.2, 2) - 0.5;
-        best = Math.max(0, best + (best / (R.h * 1.2)) * (50 * (spur - 0.55) + 18 * fine) * sstep(4, 34, best));
+        best = Math.max(0, best + (best / R.h) * (50 * (spur - 0.55) + 18 * fine) * sstep(4, 34, best));
       }
       // the apron: foothills on the south, the snow upland on the north (lower away from the wall: the Rime side
       // falls toward the young Aldwater's valley and the top edge)
       const aspur = 1 - Math.abs(2 * fbm(u / 1.9 + 40, v / 5.5, 3) - 1);
       const away = sstep(rv - 4, rv - 50, v);
       const roll = (fbm(u / 18 + 3, v / 12, 3) - 0.5) * 40;      // wind-carved snow swells on the upland
-      const apron = Math.max(0, (46 - 14 * away) * rw + rw * (1 - 0.9 * away) * (26 * (aspur - 0.55) + 9 * (fbm(u / 1.1, v / 1.1 + 5, 2) - 0.5)) + away * roll);
+      const apron = Math.max(0, (46 - 14 * away) * rw + rw * (north ? 0.25 : 1) * (1 - 0.9 * away) * (26 * (aspur - 0.55) + 9 * (fbm(u / 1.1, v / 1.1 + 5, 2) - 0.5)) + away * roll);
       spr[i] = Math.round(clamp(best > apron ? spur : aspur) * 255);
       let hm = Math.max(best, apron);
       rc = best > apron + 2 ? (best - second < 5 && second > apron + 10 ? 3 : side) : apron > 8 ? (apron < 24 ? 5 : 6) : 0;
       if (scree && best < 110 && rc !== 0) rc = 4;
       // the Aldwater's cut: a broad snowy valley in the north, the Kingsgate Gorge through the wall, opening south
       const gu = (xAtY(MAIN.pts, clamp(v, -69, 199)) ?? 166) + (fbm(v / 2.6, u > 165 ? 4 : 9, 2) - 0.5) * 2.6, du = Math.abs(u - gu), rg = rvAt(gu);
-      const gw = (v < rg - 20 ? 4 + Math.min(20, (rg - 20 - v) * 0.6) : v > rg + 18 ? 4 + (v - rg - 18) * 0.8 : 4) * (0.85 + 0.5 * fbm(v / 4 + 30, u > 165 ? 1 : 2, 2));
+      const gw = (v > 100 ? 4.5 + Math.max(0, 112 - v) * 0.45 : 5.4 + Math.min(16, Math.max(0, 58 - v) * 0.5)) * (0.85 + 0.3 * fbm(v / 4 + 30, u > 165 ? 1 : 2, 2));   // the gorge: narrow through the wall, opening to the Crownlands patch's mouth and to a snowy valley north
       const cutG = 0.04 + 0.96 * sstep(gw * 0.45, gw * 2.2, du);
       hm *= cutG;
-      if (rc && cutG < 0.93 && v > rg - 26 && v < rg + 26) rc = (u < gu) === (SUNS_WEST()) ? 8 : 7;   // gorge walls: the one facing the sun lit
+      if (rc && cutG < 0.93 && v > 56) rc = (u < gu) === (SUNS_WEST()) ? 8 : 7;   // gorge walls: the one facing the sun lit
       if (north && rc >= 4 && rc !== 7 && rc !== 8) rc = 13;      // the snow upland (and its spruce) on the Rime side
       h += hm;
     }
     // Ealdwatch's knoll
     { const ke = Math.hypot((u - EALDWATCH.u) / 9, (v - EALDWATCH.v) / 7) + (fbm(u / 2, v / 2, 2) - 0.5) * 0.15; if (ke < 1.25) { h = Math.max(h, 8 + 13 * sstep(1.25, 0.6, ke)); if (ke < 1) rc = 0; } }
+    // Blackcliff: the black basalt plateau (the Crownlands patch's), its west slope in the frame's south-east corner
+    const edgeV = 56.5 + (uc - 142) * 0.16, soft = uc < 166 ? (166 - uc) * 1.1 : 0;
+    const plat = sstep(136, 168, uc) * sstep(0.2, 2.6 + soft, edgeV - vc + (fbm(uc / 3, vc / 3, 2) - 0.5) * 1.8);
+    if (plat > 0) h += 42 * plat * sstep(0.05, 0.4, 1 - rw * 0.0 + 0);
     // banks: the land comes down to the water in a low face
     const wd = Math.min(rvW, sd * 1.6);
-    if (!wk && rw < 0.05) h = Math.min(h, 3.5 + Math.max(0, wd) * 1.6);
+    if (!wk && rw < 0.05 && plat < 0.5) h = Math.min(h, 3.5 + Math.max(0, wd) * 1.6);
     if (wk === 1) h = 0;
     else if (wk === 4) h = Math.max(0, h - 2.2);                // a stream runs down the slope in its own little cut
     if (isle) h = isle === 1 ? 1.1 + 3.6 * sstep(0.05, 0.75, icore) : 0.5 + 1.3 * sstep(0, 0.8, icore);
@@ -603,11 +613,12 @@ function build(sunId) {
     let m = MAT.GRASS;
     const n1 = fbm(u / 9, v / 9, 3), n2 = fbm(u / 3 + 40, v / 3, 2);
     const n3 = fbm(u / 1.6 + 7, v / 1.6, 2);
-    const moor = rw > 0.02 && rw < 0.6 && !north;
-    if (moor && fbm(u / 3, v / 3 + 50, 3) > 0.5) m = n3 > 0.66 ? MAT.BRACK : MAT.MOOR;
+    const moor = moorK > 0.15 && !north;
+    if (moor && fbm(uc / 3, vc / 3 + 50, 3) > 0.56 - moorK * 0.25) m = n3 > 0.66 ? MAT.BRACK : MAT.MOOR;
     else if (n1 > 0.58 && n3 > 0.64) m = MAT.BRACK;
     tone[i] = n3;
     if (rw > 0.08 && h > 30) m = n2 > 0.55 ? MAT.SCREE : MAT.ROCK;
+    if (plat > 0.4 && !(rw > 0.12 && h > 70)) m = n2 > 0.72 ? MAT.MOOR : MAT.GRASS;
     if (north) m = MAT.SNOW;
     if (isle) m = isle === 1 && icore > 0.3 ? (north ? MAT.SNOW : MAT.GRASS) : MAT.SHING;
     { const r = Math.hypot((u - EALDWATCH.u) / 10, (v - EALDWATCH.v - 0.8) / 7.5) + (fbm(u / 2, v / 2 + 30, 2) - 0.5) * 0.35; if (!wk && r < 1) { m = r < 0.7 ? MAT.GRASS : MAT.TRAMP; tone[i] = 0.62; ealP[i] = 1; } }
@@ -646,8 +657,7 @@ function build(sunId) {
       if (d < half + 0.9) rcl[i] = 0;
     }
   };
-  for (const P of ROAD) bench(P, 1.5);
-  bench(LANES[0], 0.75);
+  bench(ROAD[2], 1.5);
   // roads and lanes: paved, edged with a 1-px lit line NW and a shaded line SE; packed snow with sledge ruts on the Rime side
   const paintRoad = (P, half, mm) => {
     for (let wy = Math.max(WY0, Math.floor(P.bb[1] * S)); wy < Math.min(WY1, P.bb[3] * S); wy++) for (let x = Math.max(0, Math.floor(P.bb[0] * S)); x < Math.min(W, P.bb[2] * S); x++) {
@@ -661,11 +671,11 @@ function build(sunId) {
       mat[i] = m2; tone[i] = tn; rcl[i] = 0;
     }
   };
-  // Helmstead's green, where the lane leaves the road: one tone of worn turf with a broken edge
-  for (let wy = Math.round(119 * S); wy < 134 * S; wy++) for (let x = Math.round(96 * S); x < 114 * S; x++) {
-    const u = x / S, v = wy / S, i = I(x, wy); if (wat[i]) continue;
-    const r = Math.hypot((u - 101.6) / 4.8, (v - 121.4) / 3.4) + (fbm(u / 1.6, v / 1.6 + 40, 2) - 0.5) * 0.6;
-    if (r < 1) { mat[i] = MAT.TRAMP; tone[i] = r < 0.6 ? 0.6 : 0.45; Hf[i] = lerp(Hf[i], 8, 0.5); rcl[i] = 0; }
+  // the Warden Moor stop: a trampled clearing round the road, one tone of worn ground with a broken edge
+  for (const [su, sv] of Object.values(STOPS)) for (let wy = Math.round((sv - 7) * S); wy < (sv + 7) * S; wy++) for (let x = Math.max(0, Math.round((su - 7) * S)); x < Math.min(W, (su + 7) * S); x++) {
+    const u = x / S, v = wy / S, i = I(x, wy); if (wy < WY0 || wy >= WY1 || wat[i]) continue;
+    const r = Math.hypot((u - su) / 5.6, (v - sv) / 4.4) + (fbm((u - OX) / 1.6, (v - OY) / 1.6 + 40, 2) - 0.5) * 0.7;
+    if (r < 1) { mat[i] = MAT.TRAMP; tone[i] = r < 0.6 ? 0.55 : 0.4; rcl[i] = 0; }
   }
   for (const P of ROAD) paintRoad(P, 1.5, MAT.ROAD);
   paintRoad(LANES[0], 0.75, MAT.LANE); paintRoad(LANES[1], 0.75, MAT.LANE);
@@ -725,7 +735,7 @@ function build(sunId) {
 
   // --- objects
   const objs = [];
-  const stopClear = (u, v, r = 7.5) => Math.hypot(u - 101.6, (v - 121.4) * 1.2) < 5.2 * (r / 7.5);
+  const stopClear = (u, v, r = 7.5) => Object.values(STOPS).some(([a, b]) => Math.hypot(u - a, v - b) < r);
   const roadNear = (u, v, r) => ROAD.some((P) => nearest(P, u, v)[0] < r) || LANES.some((P) => nearest(P, u, v)[0] < r - 0.6);
   const landAt = (u, v) => { const x = Math.round(u * S), wy = Math.round(v * S); if (x < 0 || x >= W || wy < WY0 || wy >= WY1) return false; return !wat[I(x, wy)]; };
   const waterNear = (u, v, r) => { for (let a = 0; a < 6.28; a += 0.8) if (!landAt(u + Math.cos(a) * r, v + Math.sin(a) * r)) return true; return !landAt(u, v); };
@@ -737,17 +747,16 @@ function build(sunId) {
   // woods: by density fields. Snow-laden spruce on the Rime side, gold larch, russet beech and Scots pine on the Crown side
   RNG = 12345;
   const woods = [
-    { u: 14, v: 30, rx: 24, ry: 16, kinds: ["spruce"], n: 1, hmax: 95 },
-    { u: 96, v: 24, rx: 18, ry: 12, kinds: ["spruce"], n: 1, hmax: 95 },
-    { u: 196, v: 24, rx: 34, ry: 18, kinds: ["spruce"], n: 1, hmax: 95 },
-    { u: 236, v: 58, rx: 16, ry: 10, kinds: ["spruce"], n: 1, hmax: 95 },
-    { u: 112, v: 56, rx: 12, ry: 8, kinds: ["spruce"], n: 1, hmax: 95 },
-    { u: 70, v: 114, rx: 14, ry: 7, kinds: ["larch", "larch", "larch2", "pine"], n: 1, hmax: 45 },          // gold larch on the west foothills
-    { u: 140, v: 102, rx: 10, ry: 5, kinds: ["larch", "larch2", "beech"], n: 1, hmax: 45 },
-    { u: 186, v: 98, rx: 12, ry: 6, kinds: ["pine", "pine", "larch2"], n: 1, hmax: 50 },                    // pines at the gorge's south mouth
-    { u: 232, v: 108, rx: 14, ry: 8, kinds: ["beech", "beech", "oak", "larch"], n: 1, hmax: 45 },           // a russet beech hanger
-    { u: 4, v: 160, rx: 10, ry: 10, kinds: ["beech", "oak", "beech"], n: 1 },
-    { u: 98, v: 154, rx: 7, ry: 9, kinds: ["oak", "beech"], n: 1 },
+    { u: 14, v: 20, rx: 24, ry: 14, kinds: ["spruce"], n: 1, hmax: 95 },
+    { u: 104, v: 36, rx: 16, ry: 10, kinds: ["spruce"], n: 1, hmax: 95 },
+    { u: 200, v: 18, rx: 34, ry: 16, kinds: ["spruce"], n: 1, hmax: 95 },
+    { u: 232, v: 54, rx: 14, ry: 10, kinds: ["spruce"], n: 1, hmax: 95 },
+    { u: 118, v: 6, rx: 12, ry: 8, kinds: ["spruce"], n: 1, hmax: 95 },
+    { u: 74 + OX, v: 26 + OY, rx: 20, ry: 10, kinds: ["larch", "larch", "larch2", "pine"], n: 120, hmax: 40 },    // the Crownlands patch's woods
+    { u: 8 + OX, v: 79 + OY, rx: 14, ry: 18, kinds: ["larch", "larch2", "beech", "pine"], n: 80 },
+    { u: 196 + OX, v: 34 + OY, rx: 44, ry: 14, kinds: ["pine", "pine", "pine", "larch2"], n: 120, hmax: 70 },
+    { u: 132 + OX, v: 34 + OY, rx: 12, ry: 7, kinds: ["larch", "pine"], n: 30, hmax: 45 },
+    { u: 30, v: 116, rx: 22, ry: 6, kinds: ["larch", "larch2", "beech", "pine"], n: 1, hmax: 45 },               // ours: under the west range
   ];
   for (const wd of woods) {
     const step = wd.step || 1.55;
@@ -793,34 +802,48 @@ function build(sunId) {
   };
   const ptAtR = (P, sq) => { const L = P.L, p = P.pts; let k = 0; while (k < L.length - 2 && L[k + 1] < sq) k++; const t = clamp((sq - L[k]) / ((L[k + 1] - L[k]) || 1)); return [lerp(p[k][0], p[k + 1][0], t), lerp(p[k][1], p[k + 1][1], t)]; };
   const sAtV = (P, v) => { let best = 1e9, bs = 0; for (let sq = 0; sq < P.L[P.L.length - 1]; sq += 0.25) { const q = ptAtR(P, sq); if (Math.abs(q[1] - v) < best) { best = Math.abs(q[1] - v); bs = sq; } } return bs; };
-  // HELMSTEAD, the pass-foot village: a street village along the road, houses fronting it on both sides, each with a
-  // long croft running back to a hedge; a green with the well and a market cross where the Ealdwatch lane leaves, a
-  // chapel with a squat tower, an inn by the road for the pass traffic
-  RNG = 2024;
-  {
-    const P = ROAD[0];
-    for (const [v, side, rf, wl, ch] of [
-      [111, -1, ROOF_THATCH, WALL_LIME, 1], [114, -1, ROOF_TILE, WALL_TIMBER, 0],
-      [130.6, -1, ROOF_TILE, WALL_LIME, 0], [133.6, -1, ROOF_THATCH, WALL_LIME, 1], [136.6, -1, ROOF_THATCH, WALL_TIMBER, 1], [142.2, -1, ROOF_THATCH, WALL_TIMBER, 0], [145.2, -1, ROOF_TILE, WALL_LIME, 1],
-      [117.6, 1, ROOF_TILE, WALL_LIME, 1], [120.4, 1, ROOF_THATCH, WALL_TIMBER, 0], [124.6, 1, ROOF_SLATE, WALL_STONE, 1], [127.4, 1, ROOF_THATCH, WALL_LIME, 0],
-      [131, 1, ROOF_TILE, WALL_TIMBER, 1], [140.8, 1, ROOF_THATCH, WALL_LIME, 0], [143.6, 1, ROOF_TILE, WALL_TIMBER, 1],
-    ]) {
-      const sq = sAtV(P, v), a = ptAtR(P, sq), b = ptAtR(P, sq + 0.5), tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1;
-      const nx = ty / tl, ny = -tx / tl;                 // the normal pointing east (side 1) / west (side -1)
-      const off = side < 0 ? 6.2 : 3.2, hu = a[0] + side * nx * off, hv = a[1] + side * ny * off;
-      cottage(hu, hv, rf, wl, ch);
-      // the croft: a hedge running back from the house, square to the street, along its south side
-      for (let t = 2.8; t < 11; t += 1.2 + rnd() * 0.4) { const cu = hu + side * nx * t, cv = hv + side * ny * t + 1.3; if (landAt(cu, cv) && !roadNear(cu, cv, 1.9) && !waterNear(cu, cv, 0.9) && !stopClear(cu, cv, 6)) place(rnd() < 0.1 ? "oak" : "thorn", cu, cv, rnd() * 0.5); }
+  const ringWall = (T, a0, a1, wh, gateAt = null, gap = 14) => {
+    const pts = [];
+    for (let a = a0; a <= a1; a += 2.2) {
+      const r = (a * Math.PI) / 180, u = T.u + Math.cos(r) * T.rx, v = T.v + Math.sin(r) * T.ry;
+      pts.push([u, v, a]);
+      if (gateAt !== null && Math.abs(a - gateAt) < gap / 2) continue;
+      add(wallPiece(3, wh, Math.cos(r), Math.sin(r)), u - 0.375, v, { wall: 1 });
     }
-  }
-  add(house(18, 7, 7, ROOF_SLATE, WALL_STONE, { rise: 4, door: false }), 93.2, 120.6, { big: 1 });              // the chapel: nave
-  add(tower(3, 15, ROOF_SLATE, { cone: 9, win: true }), 89.8, 121, { spire: 1 });                         // and its west tower
-  { const inn = house(20, 8, 7, ROOF_TILE, WALL_TIMBER, { rise: 4, chimney: true, ol: 0.45 }); inn.smoke = 1; add(inn, 115.2, 133.6, { hamlet: 1 }); }   // the inn
-  add(mcross(), 103.2, 122.6); add(well(), 100.4, 120.8); add(trough(), 98.4, 122.4);
+    return pts;
+  };
+  const at = (T, a, k = 1) => { const r = (a * Math.PI) / 180; return [T.u + Math.cos(r) * T.rx * k, T.v + Math.sin(r) * T.ry * k]; };
+  // ALDBRIDGE, the bridge town: the road from the North Bridge is its high street; walled on the north and east
+  // (toward the range), open to its gardens on the south; a church, a green with the market cross and the well,
+  // a gate where the road leaves east, a few houses over the bridge on the west bank
+  RNG = 2024;
+  ringWall(ALDBRIDGE, -150, 62, 7, 28, 16);
+  for (const a of [-150, -95, -40, 62]) { const [u, v] = at(ALDBRIDGE, a); add(tower(3, 11, ROOF_SLATE, { win: true, cone: 7 }), u, v); }
+  for (const da of [-9, 9]) { const [u, v] = at(ALDBRIDGE, 28 + da); add(tower(4, 13, ROOF_SLATE, { win: true, cone: 8 }), u, v); }   // the east gate
+  add(house(20, 7, 7, ROOF_SLATE, WALL_STONE, { rise: 4, door: false }), 113.6 + OX, 39.6 + OY, { big: 1 });                      // the church: nave
+  add(tower(3, 17, ROOF_SLATE, { cone: 10, win: true }), 113.2 + OX, 40.0 + OY, { spire: 1 });                                 // and its west tower
+  for (const [u, v, rf, wl, ch] of [
+    // round 3: the high street's houses stand back from the road on both sides: a north row whose feet are
+    // 2.4 units north of the road's line, a south row far enough south that its roofs (~19 px tall) clear it
+    [106.6, 36.8, ROOF_TILE, WALL_LIME, 1], [109.8, 36.2, ROOF_THATCH, WALL_TIMBER, 0], [106, 35.4, ROOF_TILE, WALL_TIMBER, 0], [109.4, 35, ROOF_SLATE, WALL_LIME, 1], [113.2, 35.2, ROOF_TILE, WALL_LIME, 0],
+    [106.6, 47.9, ROOF_TILE, WALL_TIMBER, 1], [110.4, 49.4, ROOF_SLATE, WALL_LIME, 0],
+    [116.4, 51.4, ROOF_TILE, WALL_LIME, 1], [113.2, 52.4, ROOF_THATCH, WALL_TIMBER, 0],
+    [105.8, 52.2, ROOF_THATCH, WALL_LIME, 0], [109.4, 52.6, ROOF_TILE, WALL_TIMBER, 1],
+    [88.6, 45.6, ROOF_THATCH, WALL_LIME, 1], [92, 46.4, ROOF_TILE, WALL_TIMBER, 0], [89.8, 49.6, ROOF_THATCH, WALL_TIMBER, 0],
+  ]) cottage(u + OX, v + OY, rf, wl, ch);
+  add(mcross(), 114.6 + OX, 46.4 + OY); add(well(), 112.8 + OX, 47.6 + OY); add(trough(), 116.2 + OX, 47.9 + OY);
 
+  // Blackcliff: a harbour town packed under its black cliff at the firth's head, a pier, a harbour light
+  RNG = 31337;
+  { let row = 0; for (let v = 60.5 + OY; v < 82 + OY; v += 3.6, row++) { let col = 0; for (let u = 161 + OX + (row % 2) * 1.3; u < 186 + OX; col++) {
+    const vv = v + (row % 2 ? 0.6 : 0) + (col % 2) * 0.5, gw = col % 3 === 2 ? 2.2 : 0;    // staggered rows, a lane every third house
+    const uu = u; u += 3.4 + gw + rnd() * 0.5;
+    if (!landAt(uu, vv) || waterNear(uu, vv, 1.4) || stopClear(uu, vv, 7) || roadNear(uu, vv, 1.8) || HAt(uu * S, vv * S) > 20 || rnd() < 0.1) continue;
+    cottage(uu, vv, rnd() < 0.6 ? ROOF_SLATE : ROOF_TILE, rnd() < 0.7 ? WALL_LIME : WALL_TIMBER, rnd() < 0.45);
+  } } }
   // farmsteads in the open country: a house, a barn, a rick, a thorn-hedged paddock
   RNG = 99;
-  for (const [u, v] of [[221, 151], [58, 134.5]]) {
+  for (const [u, v] of [[124 + OX, 72 + OY], [70 + OX, 68.5 + OY]]) {
     grp = ++GRP;
     add(house(14, 7, 5, ROOF_THATCH, WALL_LIME, { chimney: true, ol: 0.45 }), u, v, { hamlet: 1 });
     add(house(22, 9, 8, ROOF_TILE, WALL_TIMBER, { ol: 0.45, door: false, rise: 4 }), u + 5.6, v - 2.6, { hamlet: 1 });
@@ -843,7 +866,7 @@ function build(sunId) {
   // the Greyhelm watch at the saddle: a square tower beside the road, a short curtain with a gate across it, the
   // beacon on the west shoulder
   {
-    const P = ROAD[0], sq = sAtV(P, 87), a = ptAtR(P, sq);
+    const P = ROAD[2], sq = sAtV(P, 90), a = ptAtR(P, sq);
     add(tower(6, 30, ROOF_SLATE, { flat: true, win: true }), a[0] + 5.6, a[1] + 0.6, { ctower: 1 });
     for (let k = 0; k < 4; k++) add(wallPiece(3, 7, 0, 1), a[0] + 2.5 + k * 0.75, a[1] + 1.2, { wall: 1 });
     for (let k = 0; k < 6; k++) add(wallPiece(3, 7, 0, 1), a[0] - 2.7 - k * 0.75 - 0.75, a[1] + 1.2, { wall: 1 });
@@ -853,9 +876,8 @@ function build(sunId) {
   const bea = new Sp(11, 24, 5, 22);
   for (let y = 8; y < 23; y++) for (let x = 1; x < 10; x++) { const nx = (x - 5) / 4.5, t = 0.3 + 0.55 * lightOf(nx, 0.6, 0.2) + (hash(x, y) - 0.5) * 0.15; if (Math.abs(nx) <= 1 - (16 - y) * 0.02) bea.set(x, y, grade(pick(WALL_STONE, t, x, y), t)); }
   for (let x = 1; x < 10; x++) { bea.set(x, 7, grade(hex("#2a2424"), 0.3)); if (x % 2) bea.set(x, 6, grade(hex("#3a3030"), 0.3)); }
-  bea.outline(0.6); add(bea, 79.5, 90.5, { beacon: 1 });
+  bea.outline(0.6); add(bea, 38 + OX, 43 + OY, { beacon: 1 });
 
-  const at = (T, a, k = 1) => { const r = (a * Math.PI) / 180; return [T.u + Math.cos(r) * T.rx * k, T.v + Math.sin(r) * T.ry * k]; };
   // EALDWATCH, a border fort gone to ruin at the west edge: its curtain broken into stepped stumps with two
   // breaches, a roofless drum tower with the ground showing through its windows, the gatehouse a single stump,
   // fallen blocks in the grass, a thorn grown up inside the ring, crows over it
@@ -889,7 +911,7 @@ function build(sunId) {
     const hits = (o, dx, dy, f) => { if (f === isRd) return hitsR(o, dx, dy); const [a, b, c, d] = foot(o); let n = 0; for (let y = c + dy; y <= d + dy; y++) for (let x = a + dx; x <= b + dx; x++) if (f(x, y)) n++; return n; };
     const guarded = (o) => !o.sp.tower && (o.sp.fd !== undefined || o.sp.well);
     const solid = (o) => guarded(o) || o.sp.tower || o.wall;
-    const townOf = (u, v) => [EALDWATCH].find((T) => Math.hypot((u - T.u) / T.rx, (v - T.v) / T.ry) < 1.05);
+    const townOf = (u, v) => [EALDWATCH, ALDBRIDGE].find((T) => Math.hypot((u - T.u) / T.rx, (v - T.v) / T.ry) < 1.05);
     const inTown = (T, X, Y) => !T || Math.hypot((X / S - T.u) / T.rx, (Y / S - T.v) / T.ry) < 0.88;
     const moved = [], stuck = [];
     for (let k = GUARD_FROM; k < objs.length; k++) {
@@ -1000,7 +1022,7 @@ function build(sunId) {
           let R = RAMP[m] || RAMP[MAT.GRASS];
           if (isFace && !rcl[i]) {
             // the face: material by what it is (rock, earth bank, quay), lit by the slope's own facing
-            const fm = m === MAT.QUAY || m === MAT.PAVE ? MAT.QUAY : (h > 22 || m === MAT.ROCK || m === MAT.SCREE) ? MAT.ROCK : m === MAT.SNOW ? MAT.SNOW : m === MAT.ROCK ? MAT.ROCK : MAT.EARTH;
+            const fm = m === MAT.QUAY || m === MAT.PAVE ? MAT.QUAY : (h > 22 || m === MAT.ROCK || m === MAT.SCREE) ? (u0f(x) > 140 + OX && wy / S < 75 + OY ? MAT.BAS : MAT.ROCK) : m === MAT.SNOW ? MAT.SNOW : m === MAT.ROCK ? MAT.ROCK : MAT.EARTH;
             R = RAMP[fm];
             const gl = Math.hypot(gx, gy) || 1, fb = 0.35 + 0.55 * (-gx / gl) * SUN.L[0] / Math.hypot(SUN.L[0], SUN.L[1]) - (SUN.warm ? 0 : 0.05);
             const strata = (h < 80 && ((sy + (x >> 3)) % 5 === 0)) ? -0.1 : 0;
@@ -1276,9 +1298,9 @@ function animate(d, B, f) {
       if (up) { put(d, x - 2, y - 1, col, 0.8); put(d, x + 2, y - 1, col, 0.8); }
     }
   };
-  flock(330, 160, 40, 18, 5, [34, 26, 32], 1);       // ravens over the pass
+  flock(330, 250, 40, 18, 5, [34, 26, 32], 1);       // ravens over the pass
   flock(B.crow[0], B.crow[1], 16, 7, 4, [30, 22, 28], -1);      // crows over Ealdwatch
-  flock(700, 330, 30, 12, 3, [34, 26, 32], -1);      // and over the gorge's mouth
+  flock(690, 200, 30, 12, 3, [34, 26, 32], -1);      // and over the gorge's mouth
 }
 
 export async function paint(cv, { frame = 0, sun = "noon" } = {}) {
