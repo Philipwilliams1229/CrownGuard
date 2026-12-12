@@ -18,7 +18,7 @@ export const NAME = "Brother Osric on the game's skeleton";
 // letters used for nothing else (FX: the loose-parts check lets them fly free)
 // fourth pass: u / v / w are the holy light falling ON him (lit habit, lit skin, the warm outline on his lit side);
 // e an open mouth (dark red, art/HERO-DIRECTION.md face rules); z / j the light's brightest core and its dithered glow
-export const LEGEND = { ...L0, s: "#a87560", S: "#d6a283", T: "#ebc4a0", x: "#e4dcc4", y: "#f1dc8c", z: "#fff6d2", j: "#e8c860", u: "#d4ab7e", v: "#fbe0b6", w: "#8c6436", e: "#6e2530" };
+export const LEGEND = { ...L0, s: "#a87560", S: "#d6a283", T: "#ebc4a0", x: "#e4dcc4", y: "#f1dc8c", z: "#fff6d2", j: "#e8c860", u: "#d4ab7e", v: "#fbe0b6", w: "#8c6436", e: "#6e2530", L: "#b4bfcf", V: "#e8eef6" };
 export const FX = "xyzj";
 const F0 = IDLE.idle.frames[0], B0 = BACKREF.stand.frames[0];
 // cut rows y0..y1, columns x0..x1 of a grid; keep(x, y, ch) -> a letter ("." drops it)
@@ -84,18 +84,21 @@ const FOOT_B = ["aSSssa", "aNNNna", "aaaaaa"];
 export const drawMace = (sh, hd, a, z) => {
   const d = [Math.sin(a), -Math.cos(a)], n = [-d[1], d[0]];
   const B = (t, s = 0) => [hd[0] + d[0] * t + n[0] * s, hd[1] + d[1] * t + n[1] * s];
-  sh.rod(B(-3.2), B(10.2), "Nn", z);                                    // the haft (short; the fist is its grip)
-  sh.tube([B(-3.9), B(-3.8)], 1.4, "gGY", z + 0.01);                    // the gold pommel
-  // fourth pass, owner: "osrics mace looks a lot less like a mace" (it read as a gold oval on a stick). Now the game's
-  // flanged mace (fig-friar.js) in the idle's letters: a heavy gold head wider than the haft, IRON flanges standing
-  // out of both sides in two teeth each (a stepped, toothed outline that turns with the angle), an iron collar and a
-  // small iron cap. The teeth run ALONG the haft in pairs, never one bar across it: nothing reads as a cross.
-  sh.tube([B(10.3), B(11.4)], 2.1, "dmm", z + 0.02);                    // the iron collar
-  for (const sd of [-1, 1]) sh.poly([B(11.5, sd * 1.4), B(11.9, sd * 4.6), B(13.7, sd * 4.6), B(14.0, sd * 3.3), B(14.6, sd * 3.3), B(14.9, sd * 4.6),
-    B(16.7, sd * 4.6), B(17.1, sd * 1.4)], "dmm", z + 0.025, { lit: () => sd < 0 });   // a flange each side, notched into two teeth
-  sh.tube([B(12.1), B(16.4)], 2.5, "gGY", z + 0.03, { lit: (u) => u < 0.45 });   // the gold head, over the flanges' roots
-  sh.line(B(12.2, 0.5), B(16.2, 0.5), "g", z + 0.04);                   // its middle flange, end on: a dark rib along it
-  sh.tube([B(17.6), B(17.7)], 1.3, "dmm", z + 0.035);                   // the iron cap
+  sh.rod(B(-3.2), B(11), "Ni", z);                                      // the haft: brown wood
+  sh.tube([B(-3.9), B(-3.8)], 1.4, "gGY", z + 0.01);                    // the gold butt below the fist
+  // fourth pass, owner: "osrics mace looks a lot less like a mace". Now the game's (fig-friar.js): a squat ROUND STEEL
+  // ball, pale grey-blue with its light on the upper left, standing out of the brown robe; short gold points round it
+  // (1-2 px out, six of them at 60 degrees, none on the haft's line, so nothing lines up into a cross); an iron collar.
+  // A ball has one shape from every side: toward us and away it is the same squat head.
+  sh.tube([B(10.8), B(11.8)], 1.9, "dmm", z + 0.02);                    // the iron collar
+  const c = B(14.8);
+  for (let k = 0; k < 6; k++) {
+    const q = ((30 + 60 * k) * Math.PI) / 180, u = [Math.cos(q) * d[0] + Math.sin(q) * n[0], Math.cos(q) * d[1] + Math.sin(q) * n[1]];
+    sh.tube([[c[0] + u[0] * 2.6, c[1] + u[1] * 2.6], [c[0] + u[0] * 4.2, c[1] + u[1] * 4.2]], [1.6, 1.1], "gGY", z + 0.025, { lit: () => true, noLine: true });   // bright gold, no line: light against the ball's
+  }
+  sh.tube([c, [c[0] + 0.01, c[1]]], 3.2, "mLL", z + 0.03, { lit: () => true, tone: (i, j, ch) => {
+    const gx = sh.gx(c[0]), gy = sh.gy(c[1]);                            // the steel ball: a highlight on its upper left
+    return i - gx < -0.4 && j - gy < -0.4 && i - gx > -2.6 && j - gy > -2.6 ? "V" : ch; } });
   return B(15);
 };
 
@@ -155,7 +158,7 @@ export const rope = (sh, x, y, dx, z, dy = 0) => {
 // ---- THE HOLY LIGHT ON HIM (fourth pass; as Ysolde's staff light): a pass over the finished frame. Every body pixel
 // within r of the light whose step toward it leaves the figure (or meets the outline) faces the light and takes its
 // lit letter (two deep where the light is strong); the outline there turns warm. No marks, no rays: plain light.
-const LIT = { k: "h", h: "H", H: "u", u: "u", s: "S", S: "T", T: "v", q: "Q", Q: "C", c: "C", C: "O", g: "G", G: "Y", n: "N", N: "H", d: "m", i: "N" };
+const LIT = { m: "L", k: "h", h: "H", H: "u", u: "u", s: "S", S: "T", T: "v", q: "Q", Q: "C", c: "C", C: "O", g: "G", G: "Y", n: "N", N: "H", d: "m", i: "N" };
 export const litBy = (sh, src, k, r) => {
   if (!(k > 0.05)) return;
   const rows0 = sh.rows.bind(sh);

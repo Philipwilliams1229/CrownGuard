@@ -91,29 +91,34 @@ const PAUL_BF = cut(B0, span(21, 25, () => [3, 10]));    // the far one, anchor 
 const LEN = 60, GRIP = 22, HK = 1.15;
 // a point along the haft: t from the near fist toward the tip, s across it (+ = the blade's side)
 const along = (hd, a, bs = 1) => { const d = [Math.sin(a), -Math.cos(a)], n = [-d[1] * bs, d[0] * bs]; return (t, s = 0) => [hd[0] + d[0] * t + n[0] * s, hd[1] + d[1] * t + n[1] * s]; };
-// draws the halberd from butt to tip through `hd` at angle a; the head (socket, spike, crescent blade, back hook, tassel)
-// is the game's drawing, its points recomputed for this angle every frame
+// THE HALBERD, as the picked idle draws it (owner, fourth-pass notes: "the halberd design took a step back"): a 2-px brown
+// wooden haft in the navy line ("aNna"), a gold socket collar, a blunt 2-px steel spike running ~10 px above the collar, a broad
+// axe blade on the blade side (8 px tall, out to ~7.5 px, its cutting edge catching the light), a small back beak, the red
+// tassel hanging just under the collar on the blade side. Drawn in whole art px along the haft (u down from the tip, v across,
+// + = the blade's side) so it is the idle's size and proportions in every pose, turned with the haft, never a turned bitmap.
 const halberd = (sh, hd, a, butt, z, o = {}) => {
-  const len = o.len ?? LEN, B = along(hd, a, o.bs ?? 1), tipT = butt + len, H = (t, s = 0) => B(tipT - (31 - t) * HK, s * HK);
-  sh.rod(B(butt), H(21), "Nn", z);
-  sh.tube([B(butt), B(butt + 1.2)], 1.5, STEEL_M, z + 0.01);
-  sh.tube([H(21), H(31)], [1.4, 0.4], STEEL, z + 0.05);
-  sh.tube([H(18), H(21.4)], 1.6, STEEL_M, z + 0.06);
-  sh.poly([H(23.6, 0.8), H(25.4, 4), H(24.4, 7.6), H(20.8, 9), H(16.6, 7.4), H(18.8, 6), H(20.6, 5.2), H(20.6, 3.4), H(18.6, 1)], STEEL, z + 0.07);
-  const k = o.hook ?? 1;   // the back hook; seen from the front or behind it points at his head, so it is drawn shorter there
-  sh.poly([H(19.4, -0.8), H(21.8, -0.8), H(21.4, -0.8 - 3.8 * k), H(19.6, -0.8 - 5.2 * k), H(19.6, -0.8 - 2.4 * k)], STEEL, z + 0.07);
-  const w = R.clamp(o.tw ?? 0, -3, 3), t0 = H(15, 0.6), t1 = [t0[0] + w * 0.6 - 0.3, t0[1] + 3], t2 = [t0[0] + w * 1.1, t0[1] + 6];
-  sh.tube([t0, t1, t2], [1, 1.3, 0.8], "rRP", z + 0.08);
+  const len = o.len ?? LEN, B = along(hd, a, o.bs ?? 1), tipT = butt + len, H = (u, v = 0) => B(tipT - u, v);
+  const WOOD = { d: "n", b: "N", l: "N" }, HEAD = { d: "d", b: "m", l: "l" };
+  sh.tube([B(butt), H(10.5)], 2, WOOD, z, { lit: () => true });                                         // the haft
+  sh.tube([B(butt), B(butt + 1.4)], 2, HEAD, z + 0.01, { lit: () => true });                            // the butt's ferrule
+  const k = o.hook ?? 1;                                                                                 // the back beak
+  sh.poly([H(4, -0.8), H(4.2, -0.8 - 1.8 * k), H(5.6, -0.8 - 2.6 * k), H(7.4, -0.8 - 1.8 * k), H(7.6, -0.8)], HEAD, z + 0.05);
+  sh.poly([H(1.8, 0.8), H(1.8, 4.6), H(2.8, 6.4), H(4.6, 7.6), H(6.8, 7.6), H(8.4, 6.6), H(9.4, 4.4), H(9.4, 0.8)], HEAD, z + 0.06);   // the axe blade
+  sh.line(H(3, 6), H(6.6, 6.8), "w", z + 0.065);                                                         // its cutting edge in the light
+  sh.tube([H(0.4), H(1.4), H(10)], [1.1, 1.6, 1.6], HEAD, z + 0.07, { lit: () => true });                 // the spike
+  sh.tube([H(10), H(11.4)], 2.1, "gGG", z + 0.08, { lit: () => true });                                   // the gold collar
+  const w = R.clamp(o.tw ?? 0, -3, 3), t0 = H(11.6, 2.6), t1 = [t0[0] + w * 0.45, t0[1] + 2], t2 = [t0[0] + w * 0.8, t0[1] + 3.6];
+  sh.tube([t0, t1, t2], [1.2, 1.4, 1], "rRP", z + 0.09);                                                 // the tassel
 };
-const fist = (sh, hd, z) => sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2.2, STEEL, z);
+const fist = (sh, hd, z) => sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2.5, STEEL, z);
 
 const W = 92, H = 80, OX = 36.5;
 // ---- shared pieces of the second pass ----
 // a leg: ONE steel tube that tapers (cuisse 3.3 > knee 3.0 > greave 2.6: 5-6 px of colour, the idle's width), the knee
 // cop a separate plate over it, the leather boot (toe-off on a lifted, trailing foot)
 const legSide = (sh, h, k, an, z, lift, roll = null) => {
-  sh.tube([h, k, an], [3.3, 3.0, 2.6], STEEL, z, { lit: (u) => u < 0.45 });
-  sh.tube([[k[0] + 0.5, k[1]], [k[0] + 0.51, k[1]]], 2.6, STEEL, z + 0.05);
+  sh.tube([h, k, an], [3.8, 3.4, 3.0], STEEL, z, { lit: (u) => u < 0.45 });
+  sh.tube([[k[0] + 0.5, k[1]], [k[0] + 0.51, k[1]]], 3.5, STEEL, z + 0.05);
   // the boot: heel first as the leading foot comes down (toe up), flat while planted, pushing off on the toe behind
   if (roll != null) return bootPoly(sh, an, roll, z + 0.2);
   const toe = lift > 0.5 && k[0] - an[0] > 1.5, heel = !toe && an[0] - h[0] > 3 && lift < 1.2;
@@ -124,7 +129,7 @@ const legSide = (sh, h, k, an, z, lift, roll = null) => {
 // the navy skirt from the belt to the knee: one cloth (body "skirt"), its hem carried by the knees so the stride swings it,
 // a beat late at the back; the gold hem and diamond ride on it
 const skirt = (sh, P, top, kA, kB, lagX, z, o = {}) => {
-  const fw = Math.max(kA[0], kB[0]), bk = Math.min(kA[0], kB[0]), hy = P[1] - 0.6, w = o.w ?? 5.6;
+  const fw = Math.max(kA[0], kB[0]), bk = Math.min(kA[0], kB[0]), hy = P[1] - 0.6, w = o.w ?? 6.4;
   const front = Math.min(o.maxFront ?? 1e9, Math.max(P[0] + w, fw + 2.6)), back = Math.min(P[0] - w, bk - 2.6) + R.clamp(lagX, -2.5, 2.5);
   const open = R.clamp((fw - P[0]) * 0.35, 0, 1.6);   // the leading knee lifts the front of the hem and opens it
   const pts = [[top[0] - w + 0.2, top[1]], [top[0] + w - 0.2, top[1]], [front, hy - 0.4 - open], [(front + P[0]) / 2, hy + 0.4 - open * 0.5], [(back + P[0]) / 2, hy + 0.4], [back, hy - 0.4]];
@@ -217,7 +222,7 @@ export const drawSide = (sh, F, o = {}) => {
     gp = [hb[0] + (mouth[0] - hb[0]) * e + arc, hb[1] + (mouth[1] - hb[1]) * e]; side = hk < 0.15 ? 1 : -1;   // the fold turns over while the arm is near straight
   }
   const sF2 = [sF[0], sF[1] + 0.4], fa = p.free ? { mid: sk.eF, end: sk.hdF } : R.ik(sF2[0], sF2[1], gp[0], gp[1], BONES.upper, BONES.fore, side);
-  sh.tube([sF2, fa.mid, fa.end], [2.8, 2.4, 2.1], "bBc", hk != null && hk > 0.3 ? 4.5 : 1, { body: "sleeveF", weld: true });
+  sh.tube([sF2, fa.mid, fa.end], [3.2, 2.8, 2.4], "bBc", hk != null && hk > 0.3 ? 4.5 : 1, { body: "sleeveF", weld: true });
   // lifted, the fist and horn are in FRONT of his face's lower half (held from the near-front side), over the haft
   const fz = hk != null ? (hk > 0.55 ? 6.05 : 5.3) : p.ft ? (p.fz ?? (p.ft[0] < 8 && p.ft[1] > 6 ? 5.3 : 1.2)) : p.free ? (p.fz ?? 1.2) : hipK > 0.5 ? 5.3 : 5.6;
   if (hk != null) {
@@ -250,6 +255,8 @@ export const drawSide = (sh, F, o = {}) => {
   const sc = S ? soft(S.c[0] * 1.6, 2) : -vx * 1.5;
   skirt(sh, P, [C[0] * 0.35 + P[0] * 0.65, P[1] - 9.5], kN, kF, sc, 3.9, { diamond: true, maxFront: p.upright != null && p.upK == null ? haftX(P[1]) - 2.5 : undefined });
   const dC = [Math.round(sh.gx(Cl[0])) - Math.round(sh.gx(C[0])), Math.round(sh.gy(Cl[1])) - Math.round(sh.gy(C[1]))];
+  // his bulk (owner: "too thin"): the back plate's edge seen past the breastplate, so the trunk is as deep as the idle's is broad
+  sh.poly([[Cl[0] - 4.5, Cl[1] - 1.5], [Cl[0] - 7.6, Cl[1] - 0.6], [Cl[0] - 8, Cl[1] + 4], [Cl[0] - 7.2, Cl[1] + 9.4], [Cl[0] - 4.5, Cl[1] + 9.4]], STEEL_M, 4.1);
   sh.stamp(CHEST, Cl[0], Cl[1], 4.2, { ax: 5, ay: 2 });
   // the top of the far sleeve, drawn over the chest's far edge and under the pauldron, so the pauldron always sits on an
   // arm (it read as a loose fist on the attack's coil, where the rest of that arm is behind his back)
@@ -263,7 +270,7 @@ export const drawSide = (sh, F, o = {}) => {
   sh.stamp(headOf(p.blink, p.mouth || 0), Nl[0], Nl[1], 6, { ax: 7, ay: 14 });
   // the near arm: one gambeson sleeve shoulder to wrist (no line at the elbow), the steel gauntlet on the haft, the pauldron
   const sNs = [sN[0] + dC[0], sN[1] + dC[1]];
-  sh.tube([sNs, eN, hdN], [2.9, 2.5, 2.1], "bBc", 7, { body: "sleeveN", weld: true });
+  sh.tube([sNs, eN, hdN], [3.3, 2.9, 2.4], "bBc", 7, { body: "sleeveN", weld: true });
   if (p.upright != null) { const Bq = along(hdN, a); sh.rod(Bq(-3.5), Bq(3.5), "Nn", 7.15); }   // the haft over the forearm, under the fist
   fist(sh, hdN, 7.2);
   sh.stamp(PAUL_N, sNs[0], sNs[1], 7.5, { ax: 3, ay: 3 });
@@ -287,8 +294,8 @@ const drawView = (sh, F, s) => {
   halberd(sh, hd, a, -GRIP, Z.halb, { len: front ? LEN * 0.92 : LEN * 0.96, bs: rs, tw: tw * rs, hook: 0.45 });
   for (const l of [...V.legs].sort((p, q) => (q.fwd - p.fwd) * s)) {
     const z = Z.legs + (l.fwd * s < 0 ? 0.5 : 0);
-    sh.tube([l.hip, l.knee, l.foot], [3.3, 3.0, 2.6], STEEL, z, { lit: (u) => u < 0.45 });
-    sh.tube([[l.knee[0], l.knee[1] + 0.4], [l.knee[0] + 0.01, l.knee[1] + 0.4]], 2.6, STEEL, z + 0.05);
+    sh.tube([l.hip, l.knee, l.foot], [3.8, 3.4, 3.0], STEEL, z, { lit: (u) => u < 0.45 });
+    sh.tube([[l.knee[0], l.knee[1] + 0.4], [l.knee[0] + 0.01, l.knee[1] + 0.4]], 3.5, STEEL, z + 0.05);
     sh.stamp(front ? BOOT_F : BOOT_B, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
   }
   // the skirt: its two hem corners ride the knees (a lifted knee lifts its side of the hem)
@@ -308,8 +315,8 @@ const drawView = (sh, F, s) => {
     sh.stamp(HEAD_B, V.N[0], V.N[1], Z.head, { ax: 8, ay: 14 });
     sh.stamp(PAUL_BN, shN[0], shN[1], Z.paulN, { ax: 3, ay: 2 });
   }
-  sh.tube([shF, elF, hdF], [2.8, 2.4, 2.1], "bBc", Z.armF, { body: "sleeveF", weld: true }); fist(sh, hdF, Z.fistF);
-  sh.tube([shN, el, hd], [2.9, 2.5, 2.1], "bBc", Z.armN, { body: "sleeveN", weld: true }); fist(sh, hd, Z.fistN);
+  sh.tube([shF, elF, hdF], [3.2, 2.8, 2.4], "bBc", Z.armF, { body: "sleeveF", weld: true }); fist(sh, hdF, Z.fistF);
+  sh.tube([shN, el, hd], [3.3, 2.9, 2.4], "bBc", Z.armN, { body: "sleeveN", weld: true }); fist(sh, hd, Z.fistN);
   return V;
 };
 
