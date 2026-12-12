@@ -655,7 +655,16 @@ function tower(seed, w = 16, h = 30, lit = 1, flag = 0) {
 // the throne hall: roofless, both gables standing, the north wall's inner face witch-lit, the throne on its dais at the
 // east end, the south wall broken down in steps with tall empty lancets
 function throneHall() {
-  return memo("thall", () => { const w = 78, h = 42, s = new Spr(w, h, 40, h - 1), St = P.stone;
+  return memo("thall", () => { const t0 = throneHallLow(), w = t0.w, UP = 16, s = new Spr(w, t0.h + UP, t0.ax, t0.ay + UP), St = P.stone;
+    for (let y = 0; y < t0.h; y++) for (let x = 0; x < w; x++) s.c[(y + UP) * w + x] = t0.c[y * w + x];
+    s.win = t0.win.map(([x, y, ...r]) => [x, y + UP, ...r]);
+    for (const [g0, lit, brk] of [[0, 1, 0], [70, 0, 5]]) for (let x = g0; x < g0 + 8; x++) { const t = Math.round(1 + brk * (x > g0 + 4 ? 1 : 0) + Math.abs(x + 0.5 - (g0 + 4)) * 2.4);   // the gables stand tall
+      for (let y = t; y < UP + 6; y++) s.set(x, y, y === t ? St[5] : lit ? (x < g0 + 4 ? St[4] : St[3]) : (x < g0 + 4 ? St[2] : St[1])); }
+    windowG(s, 3, 10, 2, 5); windowG(s, 74, 14, 1, 4);                                                                    // a great west lancet, a slit in the east gable
+    return s; });
+}
+function throneHallLow() {
+  return (() => { const w = 78, h = 42, s = new Spr(w, h, 40, h - 1), St = P.stone;
     for (const [g0, lit] of [[0, 1], [70, 0]]) for (let x = g0; x < g0 + 8; x++) { const t = Math.round(1 + Math.abs(x + 0.5 - (g0 + 4)) * 1.6);
       for (let y = t; y < h; y++) s.set(x, y, y === t ? St[5] : lit ? (x < g0 + 4 ? St[4] : St[3]) : (x < g0 + 4 ? St[2] : St[1])); }
     for (let x = 8; x < 70; x++) { s.set(x, 7, St[4]); s.set(x, 8, St[3]); for (let y = 9; y < 20; y++) s.set(x, y, (y & 3) === 1 && hash(x >> 1, y, 851) > 0.4 ? St[1] : St[2]); }   // the north wall's inner face
@@ -696,6 +705,44 @@ function deadGate() {
     for (let a = 0; a < 7; a++) { const t = Math.PI * (1 - a / 12), x = Math.round(10 + Math.cos(t) * 6.5), y = Math.round(9 - Math.sin(t) * 6); s.set(x, y, St[4]); s.set(x, y + 1, St[2]); }
     for (const [vx, vy] of [[3, 3], [4, 2]]) s.set(vx, vy, P.willow[4]);
     windowG(s, 3, 9, 1, 2);
+    for (let x = 0; x < w; x++) for (let y = h - 2; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [46, 52, 44], 0.35));
+    return s; });
+}
+// the great keep: a tall square tower over everything, lit west face, mid south face, shaded east shoulder, its crown
+// broken in steps, witch-lit lancets, ivy up the west, the black banner on the highest stub
+function greatKeep() {
+  return memo("gkeep", () => { const w = 36, h = 80, s = new Spr(w, h, 18, h - 1), St = P.stone, WL = 8, EL = 29;
+    const tops = [9, 9, 8, 8, 8, 8, 8, 9, 9, 10, 10, 12, 12, 15, 15, 18, 18, 18, 16, 16, 13, 13, 11, 11, 11, 12, 12, 14, 17, 20, 20, 22, 22, 24, 24, 24];
+    for (let x = 0; x < w; x++) { const t = tops[x];
+      for (let y = t; y < h; y++) { let c;
+        if (y === t) c = hash(x, 2, 991) > 0.5 ? P.willow[4] : St[5];
+        else if (x < WL) c = x === WL - 1 ? St[5] : ((y & 3) === 0 && hash(x >> 1, y, 992) > 0.4) ? St[3] : St[4];
+        else if (x >= EL) c = x === EL ? St[2] : ((y & 3) === 0 && hash(x >> 1, y, 993) > 0.4) ? St[0] : St[1];
+        else c = ((y & 3) === 0 && hash(x >> 1, y, 994) > 0.35) ? St[2] : (x === WL || x === EL - 1) ? St[4] : St[3];
+        s.set(x, y, c); } }
+    for (let x = 2; x < w - 2; x++) { const t = tops[x]; if (t > 14) continue; for (let k = 1; k <= 2; k++) s.set(x, t + k, k === 2 ? P.peat[2] : P.peat[0]); }   // the gutted top: dark within
+    for (const [wx, wy, ww, wh] of [[14, 26, 2, 5], [21, 30, 1, 4], [12, 44, 1, 4], [20, 46, 2, 5], [16, 60, 1, 3], [3, 38, 1, 4], [32, 42, 1, 3]]) windowG(s, wx, wy, ww, wh);
+    for (let y = 66; y < h; y++) for (let x = 15; x < 21; x++) if (y > 67 || (x > 15 && x < 20)) s.set(x, y, y < 69 ? [40, 34, 38] : [18, 16, 20]);   // the door, black within
+    for (let y = 20; y < 62; y++) if (hash(y, 1, 995) > 0.35) { s.set(0, y, P.willow[3]); if (hash(y, 2, 995) > 0.5) s.set(1, y, P.willow[2]); if (y > 40 && hash(y, 3, 995) > 0.6) s.set(2, y, P.willow[3]); }
+    const px = 4; for (let y = 0; y < 10; y++) s.set(px, y, P.bark[2]);
+    for (let y = 1; y < 7; y++) for (let x = px + 1; x < px + 8 - (y > 4 ? (x & 1) : 0); x++) s.set(x, y, y === 1 ? [52, 46, 54] : [28, 24, 30]);
+    s.set(px + 3, 3, P.bone[5]); s.set(px + 4, 4, P.bone[3]);
+    for (let x = 0; x < w; x++) for (let y = h - 3; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [46, 52, 44], 0.35));
+    return s; });
+}
+// a dead town house: a roofless shell (gables, the dark inside, a broken front) or, now and then, one still roofed with a
+// witch-lit window
+function shell(seed, roofed) {
+  return memo(`sh${seed}${roofed}`, () => { const w = 12 + (seed % 3), h = 13, fw = h - 6, s = new Spr(w, h, w >> 1, h - 1), St = P.stone, Sl = P.slate;
+    if (roofed) { for (let y = 1; y < fw; y++) for (let x = 0; x < w; x++) s.set(x, y, y === 1 ? Sl[3] : x === 0 ? Sl[3] : x === w - 1 ? Sl[0] : y === fw - 1 ? Sl[0] : (y & 1) ? Sl[2] : Sl[1]); }
+    else { const rb = 2 + (seed % 4);
+      for (let x = 2; x < w - 2; x++) { s.set(x, 3, St[4]); for (let y = 4; y < fw; y++) s.set(x, y, hash(x, y, seed + 51) > 0.82 ? St[2] : y < 5 ? P.peat[1] : P.peat[2]); }
+      for (let x = 0; x < 2; x++) for (let y = 1 + x; y < fw; y++) s.set(x, y, x ? St[3] : St[4]);
+      for (let x = w - 2; x < w; x++) for (let y = rb; y < fw; y++) s.set(x, y, x === w - 1 ? St[1] : St[2]); }
+    for (let x = 0; x < w; x++) { const t = roofed ? fw : fw + (hash(x >> 1, 1, seed + 52) > 0.55 ? 1 : 0) + (x > w * 0.4 && x < w * 0.75 && seed % 2 ? 2 : 0);
+      for (let y = t; y < h; y++) s.set(x, y, y === t && !roofed ? St[4] : x === 0 ? St[4] : x === w - 1 ? St[1] : (y & 3) === 1 && hash(x >> 1, y, seed + 53) > 0.5 ? St[2] : St[3]); }
+    for (let y = h - 4; y < h; y++) s.set(w >> 1, y, [24, 22, 26]);
+    if (roofed) windowG(s, 2, fw + 2, 1, 2); else s.set(2, fw + 2, [30, 28, 32]);
     for (let x = 0; x < w; x++) for (let y = h - 2; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [46, 52, 44], 0.35));
     return s; });
 }
