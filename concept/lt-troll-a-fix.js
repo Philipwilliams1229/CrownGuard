@@ -84,7 +84,7 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 // the stone club: 0 = straight up, PI/2 = level before him, minus = behind him. CL from the fist to the middle of
 // the stone. The stone never sinks into the ground: asked to, it lies ON it (that is how it drags and rests).
-const CL = 32, FLOOR = 7, GRIP = -1.2;
+const CL = 30, FLOOR = 7, GRIP = -1.2;
 export const MUST = [["nearArm", "notOver", "eyes"]];
 const clubOf = (sk) => {
   // locked to the fist: the forearm's direction + GRIP + a small wrist (p.wrist)
@@ -180,19 +180,22 @@ const drawT = (px, { sk, lag1, lag2 }) => {
 
   // the club: a standing stone toppled from a barrow ring, lashed to a haft with rawhide
   px.part(); const haftId = px._pid;
-  px.capsule(...K(-4), 1.8, ...K(14), 2.2, WOOD, 8.1, { edge: true });
-  px.toneLine(...K(-2, -0.8), ...K(10, -0.8), -1, haftId);
+  px.capsule(...K(-4), 1.8, ...K(15), 2.2, WOOD, 8.1, { edge: true });
+  px.toneLine(...K(-2, -0.8), ...K(11, -0.8), -1, haftId);
   px.part(); const stoneId = px._pid;
-  px.poly([K(12, -5.4), K(CL - 2, -6.4), K(CL + 4.6, -5.2), K(CL + 6.6, -1.4), K(CL + 5.8, 4.2), K(CL - 3, 6.2), K(12, 5.6), K(10.6, 0)], STONE, 8.1, { round: 0.75, edge: true });
-  // its weathered face: a crack down it, cup-marks cut by the barrow folk, lichen on the old upper end
-  px.toneLine(...K(18, -3), ...K(25, -0.8), -1, stoneId);
-  px.toneLine(...K(25, -0.8), ...K(34, -2.4), -1, stoneId);
-  px.toneLine(...K(15, 4.4), ...K(CL + 2, 4.2), -1, stoneId);
-  for (const [f, s] of [[21, 1.8], [27, 1], [31, 2.8], [24, -3.6]]) px.dot(...K(f, s), STONE, 8.12, { fix: 0 });
-  for (const [f, s, t] of [[CL + 3.6, -1.6, 3], [CL + 4.4, -0.4, 2], [CL + 2.6, -3, 2], [CL + 1.4, -2, 3], [CL + 4.4, 1.6, 3]]) px.dot(...K(f, s), LICHEN, 8.12, { fix: t });
-  // the rawhide lashings binding it to the haft
+  // one size everywhere: a squat slab about 1.3x his head, its top end a lit plane (the sun's side)
+  px.poly([K(13, -6.6), K(29.6, -7.2), K(32.6, -5.4), K(34, -0.6), K(33, 5), K(29.6, 7.2), K(13, 6.8), K(12, 0)], STONE, 8.1, { round: 0.7, edge: true });
+  px.part(); const topId = px._pid;
+  px.poly([K(30.2, -6.4), K(32.6, -5.2), K(34, -0.6), K(33, 4.8), K(30.2, 6.4), K(29.4, 0)], STONE, 8.11, { round: 0.5, fix: 4 });
+  // its weathered face: one crack, two cup-marks, lichen near the top
+  px.toneLine(...K(17, -3.6), ...K(22, -1), -1, stoneId);
+  px.toneLine(...K(22, -1), ...K(28.4, -2.6), -1, stoneId);
+  px.toneLine(...K(16, 5), ...K(28.6, 5), -1, stoneId);
+  for (const [f, s] of [[20.4, 2.2], [25.6, 1]]) px.dot(...K(f, s), STONE, 8.12, { fix: 0 });
+  for (const [f, s, t] of [[27.6, -4.6, 3], [28.4, -3.6, 2], [26.4, -5.2, 2], [28.2, 3.4, 3]]) px.dot(...K(f, s), LICHEN, 8.12, { fix: t });
+  // one dark rawhide band binding it to the haft
   px.part();
-  for (const f of [12.6, 15, 17.4]) px.capsule(...K(f, -6), 0.85, ...K(f + 0.8, 5.8), 0.85, RAW, 8.14);
+  px.capsule(...K(14.4, -7.2), 1.4, ...K(15, 7), 1.4, HIDE_D, 8.14);
 
   // the near arm over it all: a boulder of shoulder with moss on it, a forearm thicker than the arm, a fist like a ham,
   // a gold arm-ring from a barrow on the forearm (hauled up the front to a fist beside the back of his head; it never goes behind it)
@@ -216,19 +219,19 @@ const drawT = (px, { sk, lag1, lag2 }) => {
     px.capsule(a[0] - n[0] * 4.4, a[1] - n[1] * 4.4, 1.1, a[0] + n[0] * 4.4, a[1] + n[1] * 4.4, 1.1, GOLD, 8.2);
   }
 
-  return { head: K(CL + 2, 0) };
+  return { head: K(31, 0) };
 };
 
 export const draw = (px, F) => drawT(grow(px), F);
 
 // the smash's crescent behind the stone on its one fast frame (both clips), then the ground it broke
 const T0 = 8 / 15, HIT = 9 / 15;             // attack: the last held frame, and the frame the stone lands on (of 16)
-const ST0 = 11 / 19, SHIT = 12 / 19;         // special: the same (of 20)
+const ST0 = 7 / 19, SHIT = 9 / 19;         // special: the same (of 20)
 const smear = (px, F, t0, hit) => {
   const pts = [], n = 10;
   for (let i = 0; i <= n; i++) {
     const prog = 1 - 0.42 * (i / n), K = clubOf(F.at(t0 + (hit - t0) * Math.cbrt(prog)));
-    pts.push([K(CL + 6.2, 0), K(CL - 14, 0)]);
+    pts.push([K(34.6, 0), K(15, 0)]);
   }
   for (let i = 0; i + 1 < pts.length; i++) {
     const t = i / (pts.length - 1), t1 = (i + 1) / (pts.length - 1);
@@ -240,7 +243,7 @@ const fxT = (px, F, info, clip) => {
   if (clip === "attack") {
     if (ph > HIT - 0.01 && ph < HIT + 0.02) smear(px, F, T0, HIT);
     if (ph >= HIT - 0.005 && ph < HIT + 0.3) {
-      const t = (ph - HIT) / 0.3, K = clubOf(F.at(HIT)), [x, y0] = K(CL + 2, 0), y = Math.min(-1, y0 + 4);
+      const t = (ph - HIT) / 0.3, K = clubOf(F.at(HIT)), [x, y0] = K(31, 0), y = Math.min(-1, y0 + 4);
       for (let i = 0; i < 9; i++) {
         const dir = (i - 4) * 0.36 + 0.1, sp = 7 + ((i * 37) % 5) * 2.2;
         const cx = x + Math.sin(dir) * sp * t * 1.3, cy = Math.min(0, y - Math.cos(dir) * sp * t * 2.6 + 26 * t * t);
@@ -260,7 +263,7 @@ const fxT = (px, F, info, clip) => {
   if (ph > SHIT - 0.01 && ph < SHIT + 0.02) smear(px, F, ST0, SHIT);
   const L = 0.36;
   if (ph >= SHIT - 0.005 && ph < SHIT + L) {
-    const t = (ph - SHIT) / L, K = clubOf(F.at(SHIT)), x = K(CL, 0)[0];
+    const t = (ph - SHIT) / L, K = clubOf(F.at(SHIT)), x = K(29, 0)[0];
     // cracks run out through the road from where the stone fell
     if (t < 0.9) for (const [ang, len] of [[0.15, 15], [-0.2, 12], [Math.PI - 0.1, 11], [Math.PI + 0.25, 9], [0.7, 7]]) {
       const ln = len * Math.min(1, 0.45 + t * 2);
@@ -351,12 +354,15 @@ export const CLIPS = {
       const p = sampleKeys([
         { t: 0, p: GUARD },
         { t: 0.1, e: "io", p: { ...GUARD, rx: -2, drop: 5.4, lean: 0.46, aN: [0.4, 0.92, 0], aF: [0.6, 0.85, 0], grip2: 0.3 } },
-        { t: 0.22, e: "io", p: { ...GUARD, rx: -3, drop: 3.6, lean: 0.2, twist: -0.2, aN: [1.7, 0.62, 0], aF: [1.5, 0.7, 0], grip2: 0.8 } },
-        { t: 0.38, e: "out", p: { ...GUARD, rx: -4, drop: 1.2, rise: 2.4, lean: 0.06, twist: -0.4, hx: 6, hy: -1.6, aN: [2.95, 0.9, 0], fF: [6.4, 3], grip2: 1, wrist: 0.35, roar: 1 } },
-        { t: ST0, e: "io", p: { ...GUARD, rx: -5, drop: 0.8, rise: 3, lean: 0.02, twist: -0.6, hx: 5.6, hy: -2, aN: [2.9, 0.95, 0], fF: [6.8, 5.4], fN: [-6.4, 0.6], grip2: 1, wrist: 0.35, roar: 1 } },
-        { t: SHIT, e: "in3", p: { ...GUARD, rx: 3, drop: 7, lean: 0.56, twist: 1.6, hx: 9, hy: 2.8, aN: [0.62, 1, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: 0.35, roar: 1 } },
-        { t: 13 / 19, e: "out", p: { ...GUARD, rx: 3.4, drop: 8.2, lean: 0.62, twist: 1.7, hx: 9.4, hy: 3.4, aN: [0.66, 1, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: 0.35, roar: 1 } },
-        { t: 16 / 19, e: "io", p: { ...GUARD, rx: 3, drop: 7, lean: 0.56, twist: 1.6, hx: 9, hy: 2.8, aN: [0.62, 1, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: 0.35, roar: 1 } },
+        { t: 0.2, e: "io", p: { ...GUARD, rx: -3, drop: 3.6, lean: 0.24, twist: -0.2, aN: [1.7, 0.62, 0], aF: [1.5, 0.7, 0], grip2: 0.8 } },
+        // up: still hunched forward, the elbow bent, the stone hanging behind and over his head
+        { t: 5 / 19, e: "out", p: { ...GUARD, rx: -4, drop: 1.8, rise: 1.6, lean: 0.28, twist: -0.5, hx: 6, hy: -1, aN: [2.75, 0.74, 0], fF: [6.6, 3.6], grip2: 1, wrist: 0.35, roar: 1 } },
+        { t: ST0, e: "io", p: { ...GUARD, rx: -4.6, drop: 1.4, rise: 2, lean: 0.25, twist: -0.6, hx: 5.8, hy: -1.4, aN: [2.82, 0.72, 0], fF: [6.8, 4.6], fN: [-6.4, 0.6], grip2: 1, wrist: 0.35, roar: 1 } },
+        // the fall, over two frames: the stone comes over his head and down
+        { t: 8 / 19, e: "in", p: { ...GUARD, rx: 0, drop: 3.6, lean: 0.42, twist: 0.6, hx: 7.6, hy: 0.6, aN: [1.8, 0.82, 0], fF: [10, 1.6], fN: [-6.6, 0], grip2: 1, wrist: 0.2, roar: 1 } },
+        { t: SHIT, e: "in", p: { ...GUARD, rx: 3, drop: 7, lean: 0.56, twist: 1.6, hx: 9, hy: 2.8, aN: [0.62, 1, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: 0.35, roar: 1 } },
+        { t: 10 / 19, e: "out", p: { ...GUARD, rx: 3.4, drop: 8.2, lean: 0.62, twist: 1.7, hx: 9.4, hy: 3.4, aN: [0.66, 1, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: 0.35, roar: 1 } },
+        { t: 15 / 19, e: "io", p: { ...GUARD, rx: 3, drop: 7, lean: 0.56, twist: 1.6, hx: 9, hy: 2.8, aN: [0.62, 1, 0], fF: [12, 0], fN: [-7, 0], grip2: 1, wrist: 0.35, roar: 1 } },
         { t: 0.93, e: "io", p: { ...GUARD, rx: -0.6, drop: 3.4, lean: 0.36, twist: 0.4, hy: 0.6, aN: [0.1, 0.66, 0], fF: [8.6, 0.6], grip2: 0 } },
         { t: 1, e: "out", p: { ...GUARD } },
       ], ph);

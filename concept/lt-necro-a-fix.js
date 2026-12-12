@@ -4,7 +4,10 @@
 // the same deep violet cowl drawn up to a tall point, a tarnished gold circlet over it with a
 // witch-fire gem at the brow (the Hollow King's crown, echoed), the robe trimmed in old gold at
 // the seam, the hem, the collar and the cuffs, witch-fire teal in the eyes, a skull-topped staff
-// (the violet shard rising out of its crown) and a grimoire floating at his back.
+// (the violet shard rising out of its crown) and a grimoire that floats before him while he casts.
+// FIX PASS (the advisor's recipes): the raising throws the free hand straight up over the hood and
+// the staff higher, leaning back at the peak; the grimoire is hidden on the walk and appears in front
+// of him in the casts, tilted, its cream pages open in a V with a green glow.
 // Clips: idle, walk (8), attack (the DRAIN: a soldier's life drawn out of him in a green beam
 // into the open hand), special (the MASS RAISING: arms and staff high, a great witch-fire ring
 // on the ground with the dead's hands clawing up through it), raise (the march version).
@@ -81,22 +84,26 @@ const unit = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypo
 const TAT = [[1, 0.5], [0.86, 4.6], [0.72, 0], [0.56, 5.6], [0.4, 0.3], [0.27, 4.6], [0.12, 0], [0, 2.8]];
 const CTAT = [[11.4, 4.6], [9.1, 0.6], [7.2, 5.6], [5, 0], [2.9, 5.2], [0.7, 0.2], [-0.5, 3.4]];
 
-// The grimoire floating at his back: its leaves splayed by `open` (0 shut, 1 flat open), the
-// covers under the pages, a gold clasp and corners, a witch-fire sigil on the page when it reads.
-const grimoire = (px, bx, by, open, lit) => {
-  const W = 6, H = 4, lf = 0.6 + 1.8 * open;
-  // the covers: a dark leather rim showing under and round the pages, gold at the corners
+// The grimoire, shown only while he casts: it floats IN FRONT of him (over his free hand in the
+// drain, at his shoulder in the raising), tilted, its pages a cream V opened by `open`, the
+// script glowing witch-fire green. Everything is laid out flat and turned by `tilt` about the spine.
+const CREAM = mat("#efe4c2");
+const grimoire = (px, bx, by, open, lit, tilt, z) => {
+  const W = 7.5, H = 4.5, lf = 1.4 + 3.6 * open, c = Math.cos(tilt), sn = Math.sin(tilt);
+  const R = ([x, y]) => [bx + x * c - y * sn, by + x * sn + y * c];
+  const Q = (pts) => pts.map(R);
+  // the covers: a leather rim showing under and round the pages, gold at the corners
   px.part();
-  px.poly([[bx, by + 0.6], [bx - W - 1, by - lf + 0.6], [bx - W - 1, by - lf + H + 1.4], [bx, by + H + 1.6], [bx + W + 1, by - lf + H + 1.4], [bx + W + 1, by - lf + 0.6]], LEATHER, 0.6, { n: [0, 0.3, 0.95] });
-  px.dot(bx - W - 1, by - lf + H + 1, GOLD, 0.62, { fix: 3 }); px.dot(bx + W + 1, by - lf + H + 1, GOLD, 0.62, { fix: 2 });
-  // the two pages, tipped toward us, the outer edges raised as it opens
+  px.poly(Q([[0, 1.6], [-W - 1, -lf + 0.6], [-W - 1, -lf + H + 1.6], [0, H + 2], [W + 1, -lf + H + 1.6], [W + 1, -lf + 0.6]]), LEATHER, z, { n: [0, 0.3, 0.95] });
+  px.dot(...R([-W - 1, -lf + H + 1]), GOLD, z + 0.02, { fix: 3 }); px.dot(...R([W + 1, -lf + H + 1]), GOLD, z + 0.02, { fix: 2 });
+  // the two pages: a cream V, the spine at its foot
   px.part();
-  px.poly([[bx, by], [bx - W, by - lf], [bx - W, by - lf + H], [bx, by + H]], PAGE, 0.64, { n: [-0.25, -0.4, 0.88] });
-  px.poly([[bx, by], [bx + W, by - lf], [bx + W, by - lf + H], [bx, by + H]], PAGE, 0.64, { n: [0.3, -0.35, 0.88], bias: -1 });
-  px.line(bx, by, bx, by + H, LEATHER, 0.66, { fix: 0 });
-  // lines of script, and the witch-fire sigil when it reads
-  for (const s of [-1, 1]) for (const r of [1.2, 2.6]) px.line(bx + s * 1.6, by + r - lf * 0.3, bx + s * (W - 1.2), by + r - lf * 0.8, s < 0 && lit > 0.3 ? F_TEAL : SOCK, 0.66);
-  if (lit > 0.5) { px.dot(bx - 3, by + 1.8 - lf * 0.5, F_PALE, 0.68); px.dot(bx + 3, by + 1.8 - lf * 0.5, F_PALE, 0.68); }
+  px.poly(Q([[0, 0], [-W, -lf], [-W, -lf + H], [0, H]]), CREAM, z + 0.04, { n: [-0.25, -0.4, 0.88] });
+  px.poly(Q([[0, 0], [W, -lf], [W, -lf + H], [0, H]]), CREAM, z + 0.04, { n: [0.3, -0.35, 0.88], bias: -1 });
+  px.line(...R([0, 0.4]), ...R([0, H]), LEATHER, z + 0.06, { fix: 0 });
+  // the script, green fire when it reads
+  for (const sd of [-1, 1]) for (const r of [1.4, 2.9]) px.line(...R([sd * 1.8, r - lf * 0.25]), ...R([sd * (W - 1.4), r - lf * 0.85]), lit > 0.3 ? F_TEAL : SOCK, z + 0.06);
+  if (lit > 0.5) { px.dot(...R([-3.6, 2.1 - lf * 0.5]), F_PALE, z + 0.08); px.dot(...R([3.6, 2.1 - lf * 0.5]), F_PALE, z + 0.08); }
 };
 
 export const draw = (px, { sk, lag1, lag2 }) => {
@@ -119,11 +126,6 @@ export const draw = (px, { sk, lag1, lag2 }) => {
     // an old-gold edge down the cape's trailing side
     px.line(P[0] - 11.2 + d1, P[1] + 5, P[0] - 12.4 + d1 * 0.8 + d2 * 0.3, P[1] + 10.4, GOLD, 0.45, { bias: -1 });
   }
-
-  // ---- the grimoire, floating at his back, bobbing on its own slow beat
-  const bob = p.bk || 0, bo = p.book || 0;
-  const bkx = Math.round(C[0] - 15 - w1 * 0.6 + (p.bkx || 0)), bky = Math.round(C[1] + 6 + bob * 1.4 - (p.bky || 0));
-  grimoire(px, bkx + 0.5, bky + 0.5, bo, g);
 
   // ---- the staff, in the far fist: a dark shaft, a bronze collar, a skull with the shard rising from its crown
   const lift = p.lift || 0, hgt = -hdF[1] - lift;
@@ -233,11 +235,20 @@ export const draw = (px, { sk, lag1, lag2 }) => {
   }
 
   px.tag(null);
+  // ---- the grimoire, in front, only while he casts: rising from his waist to its place
+  let book = null;
+  const bs = p.bshow || 0, bo = p.book || 0;
+  if (bs > 0.5) {
+    const fr = [C[0] + 17, C[1] + 8 - (p.bky || 0)], ah = [hb[0] + 1, hb[1] - 10], t = p.bat || 0;
+    book = [Math.round(fr[0] + (ah[0] - fr[0]) * t), Math.round(fr[1] + (ah[1] - fr[1]) * t + (1 - bs) * 8)];
+    grimoire(px, book[0] + 0.5, book[1] + 0.5, bo, g, -0.28 + 0.1 * (p.bk || 0), 9.8);
+  }
   const k = cl(g, 0, 1.4), dk = p.drink || 0;
   const lights = [];
+  if (book && g > 0.4) lights.push({ x: book[0], y: book[1], r: 10, col: "#7ce0b8", k: 0.35 * cl(g, 0, 1) });
   if (k > 0.05) lights.push({ x: orb[0], y: orb[1], r: 24 + 30 * cl(k, 0, 1), col: p.flare > 0.5 ? "#a8f4d0" : "#9ad8c0", k });
   if (dk > 0.05) lights.push({ x: hb[0], y: hb[1], r: 12 + 8 * dk, col: "#7ce0b8", k: dk * 0.45 });
-  return { lights, orb, tip, foot, d, nn, hemB, hemF, hand: hb, book: [bkx, bky], feet: [P[0], 0] };
+  return { lights, orb, tip, foot, d, nn, hemB, hemF, hand: hb, book, feet: [P[0], 0] };
 };
 
 // The spells. attack: the drain, a soldier's life drawn off him (off the frame's front edge) in a
@@ -350,7 +361,7 @@ export const fx = (px, { ph, p }, info, clip) => {
   }
 };
 
-const READY = { lean: 0.07, hx: 1.8, hy: 0.7, aF: [0.95, 0.72, 0], aN: [0.38, 0.8, 0], fN: [-2.1, 0], fF: [2.4, 0], staff: 0.05, lift: 0, glow: 0.15, claw: 0.1, palm: 0, sway: 0, eye: 0, flare: 0, gust: 0, bk: 0, book: 0.4, bkx: 0, bky: 0, drink: 0 };
+const READY = { lean: 0.07, hx: 1.8, hy: 0.7, aF: [0.95, 0.72, 0], aN: [0.38, 0.8, 0], fN: [-2.1, 0], fF: [2.4, 0], staff: 0.05, lift: 0, glow: 0.15, claw: 0.1, palm: 0, sway: 0, eye: 0, flare: 0, gust: 0, bk: 0, book: 0.3, bshow: 0, bat: 0, bky: 0, drink: 0 };
 const TAU = Math.PI * 2;
 export const CLIPS = {
   idle: {
@@ -376,11 +387,11 @@ export const CLIPS = {
     n: 12, ms: 1200, loop: false, lag: 0.07,
     pose: (ph) => sampleKeys([
       { t: 0, p: READY },
-      { t: 0.2, e: "out", p: { ...READY, drop: 0.8, lean: 0.2, hx: 2.2, hy: 1.4, aN: [0.9, 0.5, 0], claw: 1, glow: 0.3, book: 0.5, bky: 1 } },
-      { t: 0.34, e: "in3", p: { ...READY, rx: 1.4, lean: 0.12, hx: 2.6, hy: 0.6, aN: [1.62, 1, 0], claw: 0, palm: 1, glow: 0.4, eye: 1, book: 0.9, bky: 3, drink: 0.6, gust: 0.4 } },
-      { t: 0.6, e: "io", p: { ...READY, rx: -0.6, rise: 1.4, lean: -0.04, hx: 1.4, hy: -0.2, aN: [1.66, 1, 0], claw: 0, palm: 1, glow: 0.45, eye: 1, book: 1, bky: 4, drink: 1, sway: -0.5 } },
-      { t: 0.82, e: "io", p: { ...READY, rx: -1.2, rise: 1.8, lean: -0.08, hx: 1.2, hy: -0.4, aN: [1.6, 0.98, 0], claw: 0.4, palm: 0.6, glow: 0.5, eye: 1, book: 1, bky: 4, drink: 1, sway: 0.4 } },
-      { t: 0.9, e: "out", p: { ...READY, rx: 0.4, rise: 0.6, lean: 0.12, aN: [1.0, 0.7, 0], claw: 1, glow: 0.7, eye: 1, book: 0.6, bky: 2, drink: 0.3, gust: -0.3 } },
+      { t: 0.2, e: "out", p: { ...READY, drop: 0.8, lean: 0.2, hx: 2.2, hy: 1.4, aN: [0.9, 0.5, 0], claw: 1, glow: 0.3, book: 0.3, bshow: 0.6, bat: 1 } },
+      { t: 0.34, e: "in3", p: { ...READY, rx: 1.4, lean: 0.12, hx: 2.6, hy: 0.6, aN: [1.62, 1, 0], claw: 0, palm: 1, glow: 0.4, eye: 1, book: 0.9, bshow: 1, bat: 1, drink: 0.6, gust: 0.4 } },
+      { t: 0.6, e: "io", p: { ...READY, rx: -0.6, rise: 1.4, lean: -0.04, hx: 1.4, hy: -0.2, aN: [1.66, 1, 0], claw: 0, palm: 1, glow: 0.45, eye: 1, book: 1, bshow: 1, bat: 1, bk: 1, drink: 1, sway: -0.5 } },
+      { t: 0.82, e: "io", p: { ...READY, rx: -1.2, rise: 1.8, lean: -0.08, hx: 1.2, hy: -0.4, aN: [1.6, 0.98, 0], claw: 0.4, palm: 0.6, glow: 0.5, eye: 1, book: 1, bshow: 1, bat: 1, bk: -1, drink: 1, sway: 0.4 } },
+      { t: 0.9, e: "out", p: { ...READY, rx: 0.4, rise: 0.6, lean: 0.12, aN: [1.0, 0.7, 0], claw: 1, glow: 0.7, eye: 1, book: 0.5, bshow: 0.7, bat: 1, drink: 0.3, gust: -0.3 } },
       { t: 1, e: "io", p: READY },
     ], ph),
   },
@@ -390,13 +401,13 @@ export const CLIPS = {
     n: 16, ms: 1600, loop: false, lag: 0.06,
     pose: (ph) => sampleKeys([
       { t: 0, p: READY },
-      { t: 0.14, e: "out", p: { ...READY, drop: 1.1, lean: 0.2, hx: 2, hy: 1.6, aF: [0.5, 0.66, 0], aN: [0.6, 0.55, 0], staff: 0.06, glow: 0.3, claw: 0.7, book: 0.4 } },
-      { t: 0.32, e: "io", p: { ...READY, drop: 0.3, lean: 0.05, aF: [0.9, 0.76, 0], aN: [1.6, 0.8, 0], staff: -0.03, lift: 2, glow: 0.55, claw: 1, book: 0.8, bky: 3 } },
-      { t: 0.46, e: "out", p: { ...READY, rx: -0.9, rise: 1.5, lean: -0.07, hx: 0.6, hy: -0.8, aF: [2.05, 0.9, 0], aN: [2.12, 1, 0], staff: -0.08, lift: 16, glow: 0.95, claw: 1, eye: 1, sway: 0.6, book: 1, bky: 9, bkx: -2 } },
-      { t: 0.58, e: "io", p: { ...READY, rx: -1.1, rise: 2, lean: -0.1, hx: 0.5, hy: -1.1, aF: [2.12, 0.92, 0], aN: [2.2, 1, 0], staff: -0.1, lift: 17.5, glow: 1.05, claw: 1, eye: 1, sway: -0.6, book: 1, bky: 11, bkx: -3 } },
-      { t: 0.64, e: "in3", p: { ...READY, rx: 0.4, rise: 2.6, lean: 0.02, hx: 1, hy: -0.4, aF: [2.22, 0.97, 0], aN: [2.1, 1, 0], staff: 0, lift: 19.5, glow: 1.4, claw: 0.2, eye: 1, flare: 1, gust: 1, book: 1, bky: 12, bkx: -3 } },
-      { t: 0.74, e: "out", p: { ...READY, rx: 0.8, rise: 1.6, drop: 0.4, lean: 0.09, hx: 1.4, hy: 0.4, aF: [2.05, 0.93, 0], aN: [1.85, 0.98, 0], staff: 0.04, lift: 17, glow: 1, claw: 0.4, eye: 1, flare: 1, gust: 0.7, book: 1, bky: 10, bkx: -2 } },
-      { t: 0.9, e: "io", p: { ...READY, rx: 0.3, drop: 0.9, lean: 0.15, hx: 1.8, hy: 1.1, aF: [1.0, 0.74, 0], aN: [0.5, 0.82, 0], staff: 0.06, lift: 0, glow: 0.35, claw: 0.1, gust: -0.25, book: 0.5, bky: 3 } },
+      { t: 0.14, e: "out", p: { ...READY, drop: 1.1, lean: 0.2, hx: 2, hy: 1.6, aF: [0.5, 0.66, 0], aN: [0.6, 0.55, 0], staff: 0.06, glow: 0.3, claw: 0.7, book: 0.2, bshow: 0.6, bky: 0 } },
+      { t: 0.32, e: "io", p: { ...READY, drop: 0.3, lean: 0.05, aF: [0.9, 0.76, 0], aN: [1.6, 0.8, 0], staff: -0.03, lift: 3, glow: 0.55, claw: 1, book: 0.5, bshow: 1, bky: 2 } },
+      { t: 0.46, e: "out", p: { ...READY, rx: -0.9, rise: 1.5, lean: -0.07, hx: 0.6, hy: -0.8, aF: [2.05, 0.9, 0], aN: [2.75, 1, 0], twist: -0.5, staff: -0.08, lift: 24, glow: 0.95, claw: 1, eye: 1, sway: 0.6, book: 1, bshow: 1, bky: 7 } },
+      { t: 0.58, e: "io", p: { ...READY, rx: -1.1, rise: 2.4, lean: -0.12, hx: 0.5, hy: -1.1, aF: [2.12, 0.92, 0], aN: [2.9, 1, 0], twist: -0.6, staff: -0.1, lift: 26.5, glow: 1.05, claw: 1, eye: 1, sway: -0.6, book: 1, bshow: 1, bky: 8, bk: 1 } },
+      { t: 0.64, e: "in3", p: { ...READY, rx: 0, rise: 2.8, lean: -0.1, hx: 0.6, hy: -0.4, aF: [2.22, 0.97, 0], aN: [2.9, 1, 0], twist: -0.6, staff: 0, lift: 28.5, glow: 1.4, claw: 0.2, eye: 1, flare: 1, gust: 1, book: 1, bshow: 1, bky: 8 } },
+      { t: 0.74, e: "out", p: { ...READY, rx: 0.8, rise: 1.6, drop: 0.4, lean: 0.09, hx: 1.4, hy: 0.4, aF: [2.05, 0.93, 0], aN: [2.6, 0.98, 0], twist: -0.4, staff: 0.04, lift: 24, glow: 1, claw: 0.4, eye: 1, flare: 1, gust: 0.7, book: 1, bshow: 1, bky: 7, bk: -1 } },
+      { t: 0.9, e: "io", p: { ...READY, rx: 0.3, drop: 0.9, lean: 0.15, hx: 1.8, hy: 1.1, aF: [1.0, 0.74, 0], aN: [0.5, 0.82, 0], staff: 0.06, lift: 0, glow: 0.35, claw: 0.1, gust: -0.25, book: 0.4, bshow: 0.6, bky: 2 } },
       { t: 1, e: "io", p: READY },
     ], ph),
   },
@@ -407,6 +418,6 @@ CLIPS.raise = {
   n: 8, ms: 1040, loop: true, lag: 0.09,
   pose: (ph) => {
     const w = CLIPS.walk.pose(ph), s = Math.sin(ph * Math.PI * 4);
-    return { ...w, sx: null, hy: (w.hy || 0) - 1.4, aF: [2.05, 0.9, 0], aN: [1.25, 0.86, 0], staff: -0.08 + 0.03 * s, lift: 16, glow: 1.05 + 0.2 * s, claw: 1, eye: 1, flare: s > 0.4 ? 1 : 0, sway: s * 0.6, book: 0.9, bky: 4 };
+    return { ...w, sx: null, hy: (w.hy || 0) - 1.4, aF: [2.05, 0.9, 0], aN: [1.25, 0.86, 0], staff: -0.08 + 0.03 * s, lift: 16, glow: 1.05 + 0.2 * s, claw: 1, eye: 1, flare: s > 0.4 ? 1 : 0, sway: s * 0.6, book: 0.9, bshow: 1, bky: 6 };
   },
 };

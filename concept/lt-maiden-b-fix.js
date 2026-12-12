@@ -278,7 +278,7 @@ export const draw = (px, F, o = {}) => {
     px.line(ax, ay, bx, by, m, z, o); px.line(ax + 1, ay, bx + 1, by, m, z, o);
   };
   const sj = b.NF.j, hj = b.NH.j;
-  for (let i = 0; i < 3; i++) rl(sj[0] - 3 + i * 2.4, sj[1] - 7 + i * 0.4, sj[0] - 4 + i * 2.4, sj[1] - 2 + i * 0.4, RM, 7.3, { noLine: true });
+  for (let i = 0; i < 3; i++) rl(sj[0] - 4 + i * 3.4, sj[1] - 7 + i * 0.4, sj[0] - 5 + i * 3.4, sj[1] - 2 + i * 0.4, RM, 7.3, { noLine: true });
   rl(hj[0] - 3, hj[1] - 6, hj[0], hj[1] - 3, RM, 7.3, { noLine: true });
   rl(hj[0], hj[1] - 3, hj[0] + 3, hj[1] - 6, RM, 7.3, { noLine: true });
   rl(hj[0] - 2, hj[1] - 2, hj[0], hj[1] + 0.4, RM, 7.3, { noLine: true });
