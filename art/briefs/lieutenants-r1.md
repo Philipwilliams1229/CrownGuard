@@ -148,3 +148,11 @@ not a troll). Keep a forward lean and a bent elbow overhead.
 - **maiden C:** (1) the far-hand sword goes behind the bear's neck and head (z); the shield stays on the near side over
   the rider only. (2) the song: 2-px motes and 2-3 short breath puffs like A's. If budget allows: she is pale on a pale
   bear; deepen the cloak one step (about `#5a8ab8`).
+
+## Status (2026-12-12)
+
+All twelve options and their fixed copies are drawn and published as the private Artifact "Crownguard Lieutenant
+Concepts" (https://claude.ai/artifact/Dro6a6dKYBYbZtp24pjhhf): a tab per figure, TODAY first, then A, A fixed, B, B fixed,
+C, C fixed. Awaiting the owner's picks. Open for the owner: the drain beam comes from IN FRONT of the necromancer (where
+soldiers block him); gryphon A fixed's lance shaft went plain wood; the necromancers' spell light is teal (the brief's
+witch-fire green), not today's violet.

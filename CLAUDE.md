@@ -1439,7 +1439,13 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   **Designed** (2026-12-12, six rounds of the owner's answers; nothing built): `art/briefs/mini-bosses.md`. Troll Warlord
   (Barrowfields, 2nd hero Wren), Gryphon Marshal (Kestrel Head, Hale), Head Necromancer (Wightwood, Ysolde), Shield-maiden on a
   white bear (Glacier Foot, Aldric); each leads the last wave at ~2/3 of his chief's health with his own guard, strong weather
-  peaking on him, ~1/5 more crowd, the muster finale, a first-win gift, the boss theme, a map marker. Next: a figure concept round.
+  peaking on him, ~1/5 more crowd, the muster finale, a first-win gift, the boss theme, a map marker.
+  **Concept round 1** (2026-12-12, brief `art/briefs/lieutenants-r1.md`, its "Fix pass" the advisor's recipes): A / B / C per figure
+  (Opus A/B, Fable C), each in `concept/lt-<troll|gryphon|necro|maiden>-<a|b|c>.js` plus a `-fix.js` copy with the advisor's two fixes;
+  walk / attack / special (+ `loose` for the gryphon and bear) only. `node scripts/lieut-render.mjs mod=<file> tag=<fig>_<x>`
+  writes the strips (`.shots/lt_*`); `scripts/concept-page.mjs` now takes `groups` (a tab per figure). Private Artifact
+  "Crownguard Lieutenant Concepts" (https://claude.ai/artifact/Dro6a6dKYBYbZtp24pjhhf; page built in the lead's scratchpad
+  from notes.json after padding each tab's strips to one shared frame). Awaiting the owner's picks.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
