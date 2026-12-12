@@ -1424,7 +1424,8 @@ Glacier Foot (the jarl's ring-fort, inside `style-rime-r2.js`), Wightwood (a hal
 `style-hollow-wightwood.js`), Kestrel Head (a walled port with the Marshal's sea-keep and fleet, `style-crown-kestrel.js`).
 Round 2 files `style-<region>-r2.js`; the advisor's fix list `art/briefs/worldmap-look-r2-fixes.md` (three seats must not be
 three ovals: Kingshold keeps the only true ring; a coast board shows open sea); page `node scripts/worldmap-page2.mjs
-out=<dir>/index.html` (reads `scripts/worldmap-page2.json`). Patches moved a few layout features (fjord lines, Ford Mere,
+out=<dir>/index.html` (reads `scripts/worldmap-page2.json`). Review page: private Artifact "Crownguard World Map: the look, round 2" (slug
+4e3732b9-d9de-46fd-9acb-e480a1ac95d6); awaiting the owner's verdict on the boss seats. Patches moved a few layout features (fjord lines, Ford Mere,
 the Wight Pool's size, Kestrel's stop): `layout-final.js` has not followed yet.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
