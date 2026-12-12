@@ -99,3 +99,52 @@ About 50 tool calls. Running short: leave the file working (`node --check` clean
 - Name every weak spot plainly as WEAK (a joint, a clip that reads poorly, a size), never shrug one off. What you did not
   check: NOT CHECKED.
 - Report: the file, BOX, each clip's frames and ms, how it echoes the chief, what is weak, the sheet path.
+
+## Fix pass (2026-12-12, the advisor's recipes)
+
+Each artist copies their option to `concept/lt-<figure>-<x>-fix.js` (keep the original untouched: the page shows both),
+applies ONLY the fixes below for their option, and renders it as `tag=<figure>_<x>fix` (same clips as before). About 15
+tool calls. The advisor judged from contact sheets: pose numbers are starting values, tune by eye. Never change the
+gryphon's beat or size; the maiden's rider stays soldier size.
+
+**Shared, all three trolls:** at the top of the slam the hunch is gone (vertical spine, arm a straight pole: a lanky man,
+not a troll). Keep a forward lean and a bent elbow overhead.
+
+- **troll A:** (1) overhead hold: forward lean about 0.25-0.3 rad, elbow bent (fore about 0.5 rad off the upper arm), the
+  stone hanging behind and over the head; cut the six hold frames to two or three and give the time to the fall. (2) the
+  stone at ONE size throughout, about 1.3x the head's width, a lit top plane and one dark lashing band (not a grey block).
+- **troll B:** (1) flail head about 1.5x (near head size); the chain sags when cocked (2-3 links dropping 4-5 px below the
+  straight line, the ball lagging the handle by about 0.4 rad). (2) attack frame 3: move the arc's centre up and back
+  6-8 px so the ball passes over the horns, not across the face. If budget allows: the iron reads blue-violet; warm it
+  toward gunmetal about `#5a5e66` with a brighter rim on the pauldron's top edge.
+- **troll C:** (1) the oak reads as a broom: trunk 5-6 px thick at the root end, root ball about 1.4x with 3-4 distinct
+  roots and a lighter cut-wood face. (2) wind-up and overhead: bend the near elbow (fore about 0.6 rad), the far hand on
+  the trunk (carry the SLAM key's `grip2: 1` into the wind-up keys).
+- **gryphon A:** (1) it is nearly indistinguishable from today's gryphon knight: a steel chanfron on the gryphon's head
+  and a peytral on its chest (in front of the wing), `STEELB` with a brass edge; drop the oxblood caparison 3-4 px lower
+  with a brass hem so it shows under the wing; the pennant a SOLID oxblood swallowtail with one brass device, not stripes.
+  (2) helm: a 1-px `STEELB` highlight along the crown and a brass brow band.
+- **gryphon B:** (1) the dive does not read as a dive: the stoop key's `pitch` must reach about 0.7 rad and hold for at
+  least 3 frames with `fold` 2 (option C's stoop frame is the target). (2) white on white: the near wing one step cooler
+  and darker (coverts blue-grey about `#b8c0cc`, white primaries only), lined against the body; that also lifts the sword.
+- **gryphon C:** (1) crest and flag merge: make the helm crest brass or black (the banner owns the red), or drop it.
+  (2) darken the plumage's mid and shadow tones about 15%, a cold blue-grey highlight on the wing's top edge only.
+- **necro A:** (1) raising pose: free hand clearly above the hood (6-8 px over the tip), staff thrust up 8-10 px, lean back
+  about 0.1 rad at the peak; the grimoire flies open and rises to shoulder height in the same frames. (2) the grimoire
+  reads as a crate: float it in front of him or above his free hand, tilted, pages a pale cream V with a green glow,
+  2 px larger; if it won't read in budget, hide it on the walk and show it only in the casts.
+- **necro B:** (1) raising pose as A's, the lantern swinging above his head. (2) the rib mantle reads as a skeleton's
+  torso (a Risen, not a priest wearing bones): a shoulder-and-chest yoke of 3 rows stopping above the waist, robe visible
+  between and below; spell light on the mask cut to about half so it stays bone-coloured.
+- **necro C:** (1) eyes violet like the approved necromancer's; the staff's mint wash on the face halved. (2) drain
+  clutter: the staff upright in the far hand behind the body, only the near hand in the beam; the crow lifts off in the
+  drain as it does in the special.
+- **maiden A:** (1) she looks to ride a big dog: grow the bear about 8% toward 1.6x the wolf, the rider unchanged (if that
+  is over budget, raise the shoulder hump and deepen the chest 3-4 px). (2) the shield: a dark teal field, a cream device,
+  a bright iron boss, a 1-px dark line where it sits over her chest.
+- **maiden B:** (1) the rune paint shows only in the song: saturated woad blue about `#3a6a9c`, 2-px lines on shoulder and
+  haunch in EVERY clip (the song's glow brightens them). (2) the bear head reads dog-like: shorter deeper muzzle, small
+  round ears set wide, a thicker neck with no step to the head; forelegs 2 px thicker at the shoulder.
+- **maiden C:** (1) the far-hand sword goes behind the bear's neck and head (z); the shield stays on the near side over
+  the rider only. (2) the song: 2-px motes and 2-3 short breath puffs like A's. If budget allows: she is pale on a pale
+  bear; deepen the cloak one step (about `#5a8ab8`).
