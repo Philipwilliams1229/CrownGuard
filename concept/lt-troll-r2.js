@@ -203,13 +203,13 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   // with growth rings across it, a lit edge on the sun's side, and the last third darkening to a near-black tip
   const hornAt = (p0, p1, p2, t) => [(1 - t) ** 2 * p0[0] + 2 * t * (1 - t) * p1[0] + t * t * p2[0], (1 - t) ** 2 * p0[1] + 2 * t * (1 - t) * p1[1] + t * t * p2[1]];
   const HORNS = [
-    [[hx - 4.6, hy - 9.4], [hx - 13.4, hy - 10.6], [hx - 11.4, hy - 22.4], 5.9],     // the far horn, behind the dome
-    [[hx + 3.4, hy - 10.2], [hx + 12.4, hy - 11.6], [hx + 11, hy - 23], 6.25],       // the near horn, before it
+    [[hx - 4.6, hy - 9.6], [hx - 11.6, hy - 13.4], [hx - 17.4, hy - 20.6], 5.9],     // the far horn, swept back behind the dome
+    [[hx + 3.4, hy - 10.4], [hx + 10.6, hy - 16.4], [hx + 4.4, hy - 25], 6.25],       // the near horn, up then hooked back
   ];
   for (const [p0, p1, p2, z] of HORNS) {
     px0.part(); const hid = px0._pid, N_ = 9;
     const pts = [], rad = [];
-    for (let i = 0; i <= N_; i++) { const t = i / N_; pts.push(hornAt(p0, p1, p2, t)); rad.push(2.3 * (1 - t) + 0.45 * t); }
+    for (let i = 0; i <= N_; i++) { const t = i / N_; pts.push(hornAt(p0, p1, p2, t)); rad.push(2.8 * (1 - t) + 0.45 * t); }
     for (let i = 0; i < N_; i++) {
       const t = i / N_, m = t < 0.62 ? HORN : t < 0.8 ? HORN_D : HORN_T;
       px0.capsule(...pts[i], rad[i], ...pts[i + 1], rad[i + 1], m, z, { edge: true, weld: 1 });
@@ -225,13 +225,15 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
     for (const t of [0.2, 0.36, 0.52]) {
       const i = Math.floor(t * N_), c = hornAt(p0, p1, p2, t), d = hornAt(p0, p1, p2, t + 0.02), dx = d[0] - c[0], dy = d[1] - c[1], l = Math.hypot(dx, dy) || 1;
       const nx = -dy / l, ny = dx / l, r = rad[i] - 0.2;
-      px0.toneLine(c[0] - nx * r, c[1] - ny * r, c[0] + nx * r, c[1] + ny * r, -1, hid);
+      px0.line(c[0] - nx * r, c[1] - ny * r, c[0] + nx * r, c[1] + ny * r, HORN_D, z + 0.01, { noLine: true, fix: 2 });
     }
     // the iron socket: a riveted collar where the horn is fixed to the helm
     px0.part();
     const s0 = hornAt(p0, p1, p2, 0.04);
-    px0.ellipse(s0[0], s0[1], 2.9, 2.5, IRON_D, z + 0.02, {});
-    px0.dot(s0[0] - 0.6, s0[1] - 1, RIVET, z + 0.03, { fix: 4 });
+    const sid = px0._pid;
+    px0.ellipse(s0[0], s0[1] + 0.4, 3.4, 2.4, IRON, z + 0.02, {});
+    px0.toneLine(s0[0] - 2.8, s0[1] - 0.6, s0[0] + 2.4, s0[1] - 1.2, 2, sid);
+    px0.dot(s0[0] - 1.6, s0[1] + 0.6, RIVET, z + 0.03, { fix: 4 }); px0.dot(s0[0] + 1.6, s0[1] + 0.4, RIVET, z + 0.03, { fix: 3 });
   }
   // two lank strands down the back of the neck from under the helm, a beat behind
   px0.part();

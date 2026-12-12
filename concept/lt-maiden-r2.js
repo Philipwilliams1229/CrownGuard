@@ -1,4 +1,8 @@
-// ============ CONCEPT: the Shield-maiden on her white bear, option C, "the frost-singer", FIX PASS ============
+// ============ CONCEPT: the Shield-maiden on her white bear, option C, "the frost-singer", ROUND 2 (the bear's joints) ============
+// Round 2 (lieutenants-r1.md "Round 2"): every leg re-solved as a BEAR's, not a wolf's: the foreleg's elbow folds BACK
+// under the chest and the forearm stands as a pillar, the hind leg's knee folds FORWARD into the flank and the shin
+// drops to a flat heel (plantigrade); thicker welded tubes whose roots fade into the barrel, the shoulder and haunch
+// welded on, flat paws that follow the shin, a skull welded into the neck under the head grid.
 // (lieutenants-r1.md "Fix pass": the far-hand sword and arm go BEHIND the bear's neck and head, the shield stays
 // over the rider, the song has 2-px motes and three short breath puffs, the cloak a step deeper.)
 // (art/briefs/lieutenants-r1.md; began as a whole copy of src/render/pix/fig-wolfrider.js, the
@@ -85,7 +89,7 @@ const LEG = { H: { m: HELM }, h: { m: HELM, bias: -1 }, B: { m: BRASS, fix: 3 },
 export const BOX = { w: 100, h: 96, ox: 40, oy: 90 };
 export const BONES = HUMAN;               // unused: the bear stands on beast.js's bones
 // the bear's bones: about 1.6x the wolf's, shorter in the leg for its bulk, a stub of a tail
-const Q = { ...QUAD, spine: 33, height: 35, sh: [-2, 9], hip: [2, 8], foreU: 13.5, foreL: 12, hindU: 14, hindL: 11.5, paw: 2.6,
+const Q = { ...QUAD, spine: 33, height: 35, sh: [-2, 9], hip: [2, 8], foreU: 11, foreL: 14.2, hindU: 12, hindL: 13.4, paw: 2.6,
   neckAt: [2, 4.5], neck: 11, tailAt: [-2, 4], tail: [2.6, 2], far: [2.6, -1.4], foreX: 1, hindX: -3 };
 const R = { thigh: 6.2, shin: 5.6, spine: 7.6, upper: 5.2, fore: 5.2 };
 
@@ -96,25 +100,29 @@ const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const TAU = Math.PI * 2;
 
-// A bear's leg: one welded limb of the one body (thick all the way down), the shoulder's muscle
-// or the haunch wrapped on, a broad flat paw with dark claws.
+// A bear's leg. beast.js folds a leg as a wolf's (wrist forward, hock back); a bear stands on pillars, so the
+// middle joint is solved again here from the same shoulder / hip and the same foot: the ELBOW back under the chest,
+// the KNEE forward in the flank. One welded limb of the one body, its root faded into the barrel (weldRoot), the
+// shoulder's muscle or the haunch welded on at the root, a broad flat paw that carries on from the shin.
 const leg = (px, l, z, bias) => {
-  const { j, k, a } = l, near = !l.far, o = { bias, cast: 1, weld: near ? 4 : 0, weldRoot: near ? 7 : 0 };
+  const { j, a } = l, near = !l.far, U = l.fore ? Q.foreU : Q.hindU, L = l.fore ? Q.foreL : Q.hindL;
+  const k = ik(j[0], j[1], a[0], a[1], U, L, l.fore ? 1 : -1).mid;
+  const o = { bias, cast: 0, weld: near ? 5 : 0, weldRoot: near ? 13 : 0 };
   if (l.fore) {
-    px.limb(legChain(l), [5.4, 4, 3.3], BEAR, z, o);
-    if (near) px.ellipse(j[0] - 0.4, j[1] - 1, 6, 7, BEAR, z + 0.01, { ...o, rot: 0.25, weld: 4, weldRoot: 0 });
+    // the shoulder's mass first (under the tube, so the tube's root fades into it), then the arm and forearm
+    if (near) px.ellipse(j[0] + 0.4, j[1] - 0.6, 7, 8, BEAR, z - 0.01, { bias, cast: 0, weld: 6 });
+    px.limb([j, k, a], [6, 4.9, 3.7], BEAR, z, o);
   } else {
-    const mx = (j[0] + k[0]) / 2, my = (j[1] + k[1]) / 2, dx = k[0] - j[0], dy = k[1] - j[1], d = Math.hypot(dx, dy) || 1;
-    px.limb(legChain(l), [6.6, 4.1, 3.3], BEAR, z, o);
-    px.ellipse(mx + (dy / d) * 3 - (dx / d) * 2, my - (dx / d) * 3 - (dy / d) * 2, 5.2, 5.2, BEAR, z + 0.01, { ...o, weld: 4, weldRoot: 0 });
+    if (near) px.ellipse(j[0] + 1.2, j[1] + 0.6, 8, 8.6, BEAR, z - 0.01, { bias, cast: 0, weld: 6 });
+    px.limb([j, k, a], [7.2, 5.2, 3.8], BEAR, z, o);
   }
-  // the paw: flat on the ground; in the air it hangs on down the leg's line, the toes turned forward
-  const up = cl(l.lift / 4, 0, 1), pa = 0.06 + up * 0.5;
-  const tx = a[0] + Math.cos(pa) * 5, ty = a[1] + 0.2 + Math.sin(pa) * 5 + (1 - up) * 0.3;
-  px.capsule(a[0] - 0.6, a[1] + 0.2, 3.1, tx, ty, 2.5, BEAR, z, { ...o, weld: 0, weldRoot: 0 });
+  // the paw: flat on the ground under the heel; in the air it hangs on from the shin, the toes a little forward
+  const up = cl(l.lift / 4, 0, 1), sh = Math.atan2(a[1] - k[1], a[0] - k[0]), pa = 0.04 + up * cl(sh - 1.05, -0.2, 0.9);
+  const tx = a[0] + Math.cos(pa) * 5.2, ty = a[1] + 0.3 + Math.sin(pa) * 5.2;
+  px.limb([[a[0] - 1.2, a[1] + 0.2], [a[0] + Math.cos(pa) * 2.4, a[1] + 0.4 + Math.sin(pa) * 2.4], [tx, ty]], [3.6, 3.2, 2.6], BEAR, z, { bias, cast: 0, noSeam: true });
   // three claws off the toes
   const nx = -Math.sin(pa), ny = Math.cos(pa);
-  for (const s of [-1.2, 0.4, 1.8]) px.dot(tx + Math.cos(pa) * 2.4 + nx * s * 0.2, ty + Math.sin(pa) * 2.4 + ny * (1.2 + s * 0.5), CLAW, z + 0.03, { noLine: true });
+  for (const c of [-1.2, 0.4, 1.8]) px.dot(tx + Math.cos(pa) * 2.5 + nx * c * 0.2, ty + Math.sin(pa) * 2.5 + ny * (1.2 + c * 0.5), CLAW, z + 0.03, { noLine: true });
   return [tx, ty, pa];
 };
 
@@ -145,7 +153,9 @@ export const draw = (px, F, o = {}) => {
   px.ellipse(rump[0], rump[1], 8.2, 9.4, BEAR, 4);
   // the neck: thick, sloping down to the low head; the throat's long fur under it
   const n0 = b.at(0.47, 0, 6.4), n1 = [b.K[0] - 1, b.K[1] + 1.4];
-  px.capsule(n0[0], n0[1], 9.4, n1[0], n1[1], 6.8, BEAR, 4.3);
+  px.capsule(n0[0], n0[1], 9.6, n1[0], n1[1], 7, BEAR, 4.3);
+  // the skull, welded into the neck: the head grid sits on it, so there is no step behind the ears or under the jaw
+  px.ellipse(b.K[0] + 1.5, b.K[1] + 0.6, 7.4, 6, BEAR, 4.32, { weld: 4 });
   px.capsule(n0[0] + 3, n0[1] + 6.6, 4.4, n1[0] + 1, n1[1] + 4.4, 3.2, BEAR, 4.31, { bias: -1 });
   // the belly's shade
   for (let u = -0.34; u < 0.3; u += 0.03) { const q = b.at(u, 0, 17.4); px.tone(q[0], q[1], -1, BID); px.tone(q[0], q[1] - 1, -1, BID); }
@@ -156,7 +166,7 @@ export const draw = (px, F, o = {}) => {
   px.part();
   px.stamp(BEAR_EAR, hx + 3, hy - 5, EARLEG_F, 5.5, { ax: 1, ay: 2 });
   px.part();
-  px.stamp(grid, hx, hy, BLEG, 6, { ax: 5, ay: 5, ball: [9, 5, 11, 7], cast: 1 });
+  px.stamp(grid, hx, hy, BLEG, 6, { ax: 5, ay: 5, ball: [9, 5, 11, 7], cast: 0 });
   px.part();
   px.stamp(BEAR_EAR, hx, hy - 4, EARLEG, 6.5, { ax: 1, ay: 2 });
   // the brow plate: iron, riveted, one of the Jarl's ice stones set in it
@@ -367,7 +377,7 @@ const STAND = { rx: 0, drop: 0.6, pitch: 0.03, arch: 0.05, neck: -0.2, hx: 1, hy
 const SEAT = { rLean: 0.14, rArm: [1.25, 0.72], wrist: 0, rTwist: 0, rHx: 0, rHy: 0, rKnee: 0, rBlink: 0, rRoar: 0, rChop: 0, rSing: 0, rRise: 0, rSh: [0, 0], rCloak: 0, rCloakY: 0, rWing: 0 };
 
 const walkPose = (ph) => {
-  const g = walkGait(ph, { travel: 38, duty: 0.64, lift: 4.2, bob: 1.5, rock: 0.045, flex: 0.06, nod: 0.09 });
+  const g = walkGait(ph, { travel: 34, duty: 0.64, lift: 4.2, bob: 1.5, rock: 0.045, flex: 0.06, nod: 0.09 });
   const s = Math.sin(ph * TAU), c2 = Math.cos(ph * TAU * 2);
   return { ...STAND, ...g, drop: g.drop + 0.4, neck: -0.2 + g.nod, hx: 1 + 1.2 * s, hy: 1.5 + 0.8 * c2, jaw: ph > 0.55 && ph < 0.8 ? 0.5 : 0,
     ...SEAT, rLean: 0.16 + 0.03 * c2, rArm: [1.3 + 0.05 * s, 0.72], rSh: [0, 0.5 * c2], rBlink: 0 };
