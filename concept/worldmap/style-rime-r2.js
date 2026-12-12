@@ -111,6 +111,9 @@ const SEALBECK = [[226, 108], [222, 109.5], [217, 109], [213, 107]];   // a spri
 const VLANE = [[205, 120], [205, 124], [204, 128]];
 const VYARD = { x: 205, y: 115, rx: 13, ry: 6.5 };
 const FORT = { x: 123, y: 11.5 };
+// Glacier Foot (level 8, a boss seat): the jarl's ring-fort hall-town on a rock knoll by the snout, the tarn and the young Aldwater
+const JARL = { x: 119, y: 124.5, r: 9 }, JTOWN = { x: 126, y: 130.5, rx: 8.5, ry: 4.2 };
+const JLANE = [[119, 128.8], [120, 133.5], [122, 138.5], [123.6, 142.6]];
 const RIDGES = [
   { p: [[58, 46], [71, 63], [80, 80], [85, 97]], w: 14, h: 70 },
   { p: [[78, 38], [100, 34], [120, 36], [132, 46], [128, 62]], w: 15, h: 78 },
@@ -219,7 +222,7 @@ function buildWorld() {
 
   // 2. heights (px)
   const ridges = RIDGES.map((r) => ({ ...r, pi: pathInfo(r.p) }));
-  const gl = pathInfo(catmull(GLACIER, false, 5)), ald = pathInfo(catmull(ALD, false, 4)), tor = pathInfo(catmull(TORRENT, false, 4)), road = pathInfo(roadPts()), becks = [...BECKS.map((b) => pathInfo(catmull(b.p, false, 4))), pathInfo(catmull(SEALBECK, false, 4))], vlane = pathInfo(catmull(VLANE, false, 4)), foot = pathInfo(catmull([[63, 124], [61, 130], [56, 135], [52, 137]], false, 4));
+  const gl = pathInfo(catmull(GLACIER, false, 5)), ald = pathInfo(catmull(ALD, false, 4)), tor = pathInfo(catmull(TORRENT, false, 4)), road = pathInfo(roadPts()), becks = [...BECKS.map((b) => pathInfo(catmull(b.p, false, 4))), pathInfo(catmull(SEALBECK, false, 4))], vlane = pathInfo(catmull(VLANE, false, 4)), jlane = pathInfo(catmull(JLANE, false, 4)), foot = pathInfo(catmull([[63, 124], [61, 130], [56, 135], [52, 137]], false, 4));
   const h = new Float32Array(N), mat = new Uint8Array(N), aux = new Float32Array(N), aux2 = new Float32Array(N), gwid = new Float32Array(N);
   for (let y = 0; y < GH; y++) for (let x = 0; x < PW; x++) {
     const i = y * PW + x;
@@ -255,6 +258,9 @@ function buildWorld() {
     { const f = fanAt(x, y); if (f.r < 1.25) H = H + (Math.min(H, 2 + 5 * f.u) - H) * sstep(1.25, 0.95, f.r); }
     { const e = ((x / S - YARD.x) / (YARD.rx + 3)) ** 2 + ((y / S - YARD.y) / (YARD.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 7) - H) * sstep(1, 0.6, e); }
     { const e = ((x / S - VYARD.x) / (VYARD.rx + 3)) ** 2 + ((y / S - VYARD.y) / (VYARD.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 5) - H) * sstep(1, 0.6, e); }
+    { const d = Math.hypot(x / S - JARL.x, (y / S - JARL.y) * 1.25) + (fbm(x / 10, y / 10, 26) - 0.5) * 2.2;   // the jarl's rock: steep sides, a flat top
+      if (d < JARL.r + 2) H = Math.max(H, 4 + 15 * sstep(JARL.r + 1.5, JARL.r - 1.5, d)); }
+    { const e = ((x / S - JTOWN.x) / (JTOWN.rx + 3)) ** 2 + ((y / S - JTOWN.y) / (JTOWN.ry + 3)) ** 2; if (e < 1) H = H + (Math.min(H, 5.5) - H) * sstep(1, 0.6, e); }
     { const e = Math.hypot(x / S - FORT.x, (y / S - FORT.y) * 1.3); if (e < 9) H = H + (Math.min(H, 9) - H) * sstep(9, 5, e); }
     h[i] = Math.max(0.5, H);
     if (mat[i] === M.ICE) continue;
@@ -287,6 +293,9 @@ function buildWorld() {
     { const f = fanAt(x, y); if (f.r < 1 && h[i] < 12) { mat[i] = M.FAN; aux[i] = f.u; aux2[i] = f.a; } }
     { const ye = ((x / S - YARD.x) / YARD.rx) ** 2 + ((y / S - YARD.y) / YARD.ry) ** 2 + (fbm(x / 9, y / 9, 37) - 0.5) * 0.7; if (ye < 1) mat[i] = M.YARD; }
     { const se = ((x / S - SHINGLE.x) / SHINGLE.rx) ** 2 + ((y / S - SHINGLE.y) / SHINGLE.ry) ** 2 + (fbm(x / 6, y / 6, 39) - 0.5) * 0.6; if (se < 1) mat[i] = M.SHING; }
+    { const d = Math.hypot(x / S - JARL.x, (y / S - JARL.y) * 1.25) + (fbm(x / 10, y / 10, 26) - 0.5) * 2.2; if (d < JARL.r - 2.2) mat[i] = M.YARD; }
+    { const ye = ((x / S - JTOWN.x) / JTOWN.rx) ** 2 + ((y / S - JTOWN.y) / JTOWN.ry) ** 2 + (fbm(x / 9, y / 9, 27) - 0.5) * 0.6; if (ye < 1) mat[i] = M.YARD; }
+    { const ve = near(jlane, x, y); if (ve.d < U(0.65) + (fbm(x / 3, y / 3, 28) - 0.5) * 2) { mat[i] = M.ROAD; aux[i] = U(1.2); aux2[i] = ve.s; } }
     { const ye = ((x / S - VYARD.x) / VYARD.rx) ** 2 + ((y / S - VYARD.y) / VYARD.ry) ** 2 + (fbm(x / 9, y / 9, 41) - 0.5) * 0.6; if (ye < 1) mat[i] = M.YARD; }
     { const se = ((x / S - 214.5) / 3.6) ** 2 + ((y / S - 107.6) / 1.7) ** 2 + (fbm(x / 5, y / 5, 44) - 0.5) * 0.7; if (se < 1) mat[i] = M.SHING; }   // the beck's little delta
     { const ve = near(vlane, x, y); if (ve.d < U(0.6) + (fbm(x / 3, y / 3, 45) - 0.5) * 2) { mat[i] = M.ROAD; aux[i] = U(1.2); aux2[i] = ve.s; } }
@@ -361,7 +370,7 @@ function buildWorld() {
     if (m !== M.SNOW || slope[i] > 0.5 || h[i] > 44) return false;
     if (near(road, x, y).d < U(3)) return false;
     for (const [sx, sy] of STOPS) if (Math.hypot(tx - sx, ty - sy) < 8.5) return false;
-    if (Math.hypot(tx - 60, ty - 118) < 15 || Math.hypot(tx - VYARD.x, ty - VYARD.y) < 17 || Math.hypot(tx - FORT.x, ty - FORT.y) < 8 || Math.hypot(tx - 220, ty - 109) < 6 || Math.hypot(tx - BRIDGE[0], ty - BRIDGE[1]) < 7) return false;
+    if (Math.hypot(tx - 60, ty - 118) < 15 || Math.hypot(tx - JARL.x - 3, ty - JARL.y - 3) < 16 || Math.hypot(tx - VYARD.x, ty - VYARD.y) < 17 || Math.hypot(tx - FORT.x, ty - FORT.y) < 8 || Math.hypot(tx - 220, ty - 109) < 6 || Math.hypot(tx - BRIDGE[0], ty - BRIDGE[1]) < 7) return false;
     return true;
   };
   const TREES = trees.filter(([x, y]) => okTree(x, y)).map(([x, y, s]) => ({ x: Math.round(U(x)), y: Math.round(U(y)), s, sz: 8 + Math.floor(hash(s, 0, 59) * 5) }));
@@ -457,6 +466,29 @@ function wellhead() {                                           // a stone curb 
 function boulder() { const s = spr(7, 5), G = RP(["#3a3644", "#5a5464", "#7c7686", "#a29cac"]);
   for (let y = 0; y < 5; y++) for (let x = 0; x < 7; x++) { if ((y === 0 && (x < 2 || x > 4)) || (y === 1 && (x === 0 || x === 6))) continue; put(s, x, y, y === 0 ? SN : y < 2 && x < 4 ? G[3] : x < 3 ? G[2] : x < 5 ? G[1] : G[0]); }
   return outline(s, hx("#262234")); }
+// the jarl's palisade: a ring of stakes round the knoll's top; drawn as a far half and a near half (gate and towers south)
+function palisade(near) {
+  const W0 = 78, H0 = 42, s = spr(W0, H0), cx = 39, cy = 24, rx = 35, ry = 15, PH0 = 7, ST = RP(["#2a1c14", "#4a3020", "#6e4c32", "#8e6a48"]);
+  for (let k = 0; k < 720; k++) {
+    const a = k / 720 * Math.PI * 2, sn = Math.sin(a); if ((sn > 0) !== near) continue;
+    if (near && Math.abs(a - Math.PI / 2) < 0.11) continue;                                   // the gate
+    const x = Math.round(cx + Math.cos(a) * rx), y = Math.round(cy + sn * ry), lit = Math.cos(a) < 0.2;
+    for (let j = 0; j < PH0; j++) put(s, x, y - j, j === PH0 - 1 ? (x % 2 ? SN : ST[3]) : x % 2 ? (lit ? ST[2] : ST[1]) : (lit ? ST[3] : ST[2]));   // stakes, pointed, snow on alternate tips
+    put(s, x, y - PH0, x % 2 ? null : ST[1]);
+    put(s, x, y - 2, ST[0]);                                                                     // the binding rail
+  }
+  if (near) for (const gx of [cx - 5, cx + 4]) {                                                 // two gate towers
+    for (let y = cy + ry - 13; y <= cy + ry; y++) for (let x = gx; x < gx + 3; x++) put(s, x, y, y < cy + ry - 10 ? SN : x === gx ? ST[3] : ST[1]);
+    for (let x = gx - 1; x < gx + 4; x++) put(s, x, cy + ry - 10, ST[0]);
+  }
+  return outline(s, hx("#20182a"));
+}
+function banner(k) {                                           // a pole and a red-and-white swallowtail
+  const s = spr(6, 12);
+  for (let y = 0; y < 12; y++) put(s, 0, y, TIMBER[y < 1 ? 3 : 1]);
+  for (let y = 1; y < 5; y++) for (let x = 1; x < 6; x++) { if (y === 4 && x === 3 + (k % 2)) continue; if (x === 5 && (y === 2 || y === 3)) continue; put(s, x, y, (y === 2 || y === 3) && x > 1 && x < 4 ? SAILW : SAILR); }
+  return outline(s, hx("#20182a"));
+}
 // the broken ring-fort on the headland: a curtain ring with stepped breaks, fallen blocks, a burnt hall inside, crows
 function ringfort() {
   const W0 = 62, H0 = 34, s = spr(W0, H0), cx = 31, cy = 20, rx = 27, ry = 11, WH = 5;
@@ -769,7 +801,18 @@ function bake(sunId) {
   place(41.5, 112.4, longship(false), false); place(46.5, 113.6, longship(false), false);
   place(56, 122, woodpile()); place(72, 121.2, woodpile());
   // the Seal Fjord's village: a hall amid longhouses round a yard, boat sheds on the shore, a jetty, racks, a well-head
-  place(205, 114.5, longhouse(night)); place(194.5, 112.6, longhouse(night, 28, 12)); place(215.5, 117.2, longhouse(false, 28, 12));
+  // Glacier Foot: the jarl's hall on the rock inside the palisade, a town below it, boat sheds on the tarn, banners
+  { const J = JARL, ry = 15 / S;
+    place(J.x, J.y - ry - 0.2, palisade(false), false);
+    place(J.x, J.y + 0.3, longhouse(night, 52, 20)); place(J.x - 5.6, J.y - 1.6, hut(12, night)); place(J.x + 5.8, J.y - 1.2, hut(12, false));
+    place(J.x - 7.2, J.y - 1.0, banner(0), false); place(J.x + 7.4, J.y - 0.6, banner(1), false);
+    place(J.x, J.y + ry + 0.4, palisade(true), false);
+    place(J.x - 1.8, J.y + ry + 0.6, banner(1), false); place(J.x + 1.6, J.y + ry + 0.6, banner(0), false);
+    place(126.5, 129.4, longhouse(night, 28, 12)); place(131.2, 131.8, longhouse(false, 24, 11)); place(122.6, 132.6, longhouse(night, 24, 11));
+    place(129.8, 127.6, hut(12, false)); place(119.2, 134.8, wellhead()); place(133.6, 128.2, rack()); place(124.2, 135.2, woodpile());
+    place(110.6, 119.8, boatshed(18)); place(108.4, 121.9, boatshed(16));     // boat sheds on the tarn
+  }
+  place(205, 114.5, longhouse(night, 30, 13)); place(194.5, 112.6, longhouse(night, 26, 11)); place(215.5, 117.2, longhouse(false, 24, 11));
   place(196.5, 120.2, longhouse(night, 24, 11)); place(213.5, 112.4, hut(12, false));
   place(204.5, 109.3, boatshed(18)); place(199, 108.4, boatshed(16));
   place(219.5, 114.5, rack()); place(189.5, 116.2, rack()); place(209.2, 119.6, wellhead());
@@ -828,7 +871,7 @@ function animate(base, frame, sunId) {
     if (v > 0.34 && bay(x, y) < env * 0.85) setp(x, y, hx("#4c5488"), 0.22);
   }
   // smoke from the longhouse, drifting east on the wind
-  for (const [hx0, hy0, ox, oy, k0] of [[61, 120, 6, -14, 0], [205, 114.5, 6, -14, 0.5], [194.5, 112.6, 4, -10, 0.25]]) {
+  for (const [hx0, hy0, ox, oy, k0] of [[61, 120, 6, -14, 0], [205, 114.5, 4, -11, 0.5], [JARL.x, JARL.y + 0.3, 8, -18, 0.75], [126.5, 129.4, 4, -10, 0.3]]) {
   const chim = [Math.round(U(hx0)) + ox, scrY[Math.round(U(hy0)) * PW + Math.round(U(hx0))] + oy];
   for (let k = 0; k < 6; k++) {
     const p = (ph + k / 6 + k0) % 1, r = 1.6 + p * 3.6, px = chim[0] + p * 30 + Math.sin(p * 7 + k) * 2, py = chim[1] - 2 - p * 34;
@@ -847,7 +890,7 @@ function animate(base, frame, sunId) {
       for (let j = -2; j <= 3; j++) for (let i = -4; i <= 4; i++) if (bay(gx + i, sy + j) < 0.25) setp(gx + i, sy + 1 + j, WARM2, 0.35); }
   }
   // the village's windows flicker at golden and sunrise
-  if (warm) for (const [vx, vy, pts] of [[205, 114.5, [[-1, -4], [0, -4], [-1, -3], [0, -3], [-12, -4], [-11, -4], [10, -4], [11, -4]]], [194.5, 112.6, [[-1, -3], [0, -3], [-9, -3], [-8, -3]]], [196.5, 120.2, [[-1, -3], [0, -3]]]]) {
+  if (warm) for (const [vx, vy, pts] of [[JARL.x, JARL.y + 0.3, [[-1, -6], [0, -6], [-1, -5], [0, -5], [-16, -6], [-15, -6], [13, -6], [14, -6]]], [205, 114.5, [[-1, -3], [0, -3]]], [194.5, 112.6, [[-1, -3], [0, -3], [-9, -3], [-8, -3]]], [196.5, 120.2, [[-1, -3], [0, -3]]]]) {
     const gx = Math.round(U(vx)), sy = scrY[Math.round(U(vy)) * PW + gx], fl = hash(frame, vx, 98) < 0.5 ? WARM : hx("#ffe0a0");
     for (const [dx, dy] of pts) setp(gx + dx, sy + dy, fl);
   }
