@@ -15,6 +15,7 @@
 
 export const FRAMES = 48;   // the mist and the cloud take the whole 48-frame loop; everything else repeats every BASE frames as before
 const BASE = 12;
+export const CHECKS = {};   // filled at bake: CHECKS.onRoad lists sprites lying over the causeway or a lane
 export const note =
   "The Hollowfen where the Ald Delta gives out: on the left the Wend splits into a fan of little channels through " +
   "reed beds and wet ground, running out to a drowned bit of coast (half-sunk roofs, dead trees and old posts in the " +
@@ -851,6 +852,11 @@ function bake(sunId) {
   // withy fences across the delta channels (eel traps)
   for (let k = 0; k < 5; k++) add(post(k), 278 + k * 3, 250 + k);
   items.sort((a, b) => a.y - b.y);
+  // rule 5 check (round 3): every placed sprite whose opaque pixels lie on the causeway or a lane, read by the lab
+  CHECKS.onRoad = items.map((it) => { const s = it.s; let n = 0;
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { if (!s.c[y * s.w + x]) continue; const X = it.x - s.ax + x, Y = it.y - s.ay + y;
+      if (X >= 0 && Y >= 0 && X < W && Y < H && (road[Y * W + X] || lane[Y * W + X])) n++; }
+    return n ? { x: it.x, y: it.y, w: s.w, h: s.h, n, tags: Object.keys(it).filter((k) => !"sxy".includes(k)).join(",") } : null; }).filter(Boolean);
   // shadows: every sprite pixel thrown along the fall by its height above its base
   const len = S.len;
   for (const it of items) { const s = it.s;

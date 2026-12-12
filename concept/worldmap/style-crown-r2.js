@@ -958,7 +958,11 @@ function build(sunId) {
     const isRd = (x, wy) => { if (x < 0 || x >= W || wy < WY0 || wy >= WY1) return false; const m = mat[I(x, wy)]; return m === MAT.ROAD || m === MAT.LANE; };
     const isWet = (x, wy) => x >= 0 && x < W && wy >= WY0 && wy < WY1 && wat[I(x, wy)] > 0;
     const foot = (o) => { const sp = o.sp, x0 = Math.round(o.X - sp.ax), fd = sp.fd ?? 2, y1 = Math.round(o.Y) + 1; return [x0, x0 + sp.w - 1, y1 - fd - 2, y1]; };
-    const hits = (o, dx, dy, f) => { const [a, b, c, d] = foot(o); let n = 0; for (let y = c + dy; y <= d + dy; y++) for (let x = a + dx; x <= b + dx; x++) if (f(x, y)) n++; return n; };
+    // the road test uses the whole drawn picture (walls and roof rise up the screen over what lies behind),
+    // so a house south of a road never covers it; water and neighbours use the ground footprint
+    const pic = (o) => { const sp = o.sp, x0 = Math.round(o.X - sp.ax), y1 = Math.round(o.Y) + 1; return [x0, x0 + sp.w - 1, y1 - sp.ay - 1, y1]; };
+    const hitsR = (o, dx, dy) => { const [a, b, c, d] = pic(o); let n = 0; for (let y = c + dy; y <= d + dy; y++) for (let x = a + dx; x <= b + dx; x++) if (isRd(x, y)) n++; return n; };
+    const hits = (o, dx, dy, f) => { if (f === isRd) return hitsR(o, dx, dy); const [a, b, c, d] = foot(o); let n = 0; for (let y = c + dy; y <= d + dy; y++) for (let x = a + dx; x <= b + dx; x++) if (f(x, y)) n++; return n; };
     const guarded = (o) => o.sp.fd !== undefined || o.sp.well;
     const moved = [], stuck = [];
     for (let k = GUARD_FROM; k < objs.length; k++) {

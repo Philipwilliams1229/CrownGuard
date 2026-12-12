@@ -405,6 +405,7 @@ function buildGeo() {
     const su = frac(u) < 0.5 ? -1 : 1, sv = frac(v) < 0.5 ? -1 : 1, same = (du, dv) => { const nb = cells.get(ck(c.gu + du, c.gv + dv)); return nb && nb.fk && root(nb) === r; };
     const eu = same(su, 0) ? 99 : Math.min(frac(u), 1 - frac(u)) * PU, ev = same(0, sv) ? 99 : Math.min(frac(v), 1 - frac(v)) * PV; // no hedge inside one plot
     const hw = fk === 2 ? 0.75 + (vn(x / 7, y / 7, 19) - 0.5) * 0.6 : 0.42; // wild hedges grow out, and break
+    if (YARDS.some(([hx2, hy2]) => Math.abs(x / U - hx2) < 5.45 && Math.abs(y / U - hy2) < 4.05)) { hedge[i] = 1; continue; } // a hedge round each yard
     if ((eu < hw || ev < hw) && !(fk === 2 && vn(x / 9, y / 9, 20) > 0.72)) hedge[i] = 1;
   }
 
