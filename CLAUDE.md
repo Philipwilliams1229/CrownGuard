@@ -539,6 +539,15 @@ centred by the lead as `concept/hero-new-hale-helm-1b.js` (one column taken out 
 Round 15: Hale's Helm Centred". `art/HERO-DIRECTION.md` carries the picks. Faces (round 12) still unpicked; Osric and Ysolde are
 take 2 (Osric without the cross).
 
+**Round 16** (same day; the owner: "Can we make ysildes face a bit bigger as well? And I liked her blue eyes", then asked whether a
+pixel can hold two colours: no; told the options are a finer grid, a blended pixel, or finer detail only in big portraits). The brief's
+"# Round 16" section; only the head changes (pixel diff). `concept/hero-new-ysolde-eyes-1.js` (the smallest change: a row taller, a
+column wider, blue eyes under navy lashes, a 1-px mouth; fresh Opus) and `-eyes-2.js` (opened up: hair off the cheek, 2-px blue eyes
+with a glint, brows, nose, mouth; her take-2 artist resumed); both gained a blink frame (5 frames, 1750 ms). Tags `ysolde_eyes<n>`.
+A small hand-built page: private Artifact "Crownguard Hero Style Concepts, Round 16: Ysolde's Face and Blue Eyes" (slug
+d3a635b3-6020-4f8a-b5d1-f99c7dc88a70). Weak spots labelled on the page, not sent to Fable first (blue is faint at 1x; version 2's
+brows read stern and its head is a touch bigger than Wren's). Awaiting the pick.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
