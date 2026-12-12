@@ -282,8 +282,8 @@ const HAPPY_0 = [
   "........aHIHHHHhHHHHha...awmdda...",  // 8
   "........aHIHahggKggkha...amddda...",  // 9
   "........aHIHaLKKKKKkha....aaaa....",  // 10
-  "........aHHhaLyyKyykha....aOna....",  // 11
-  "........aHHhaLuKKkukha....aOna....",  // 12
+  "........aHHhaLYyKYykha....aOna....",  // 11
+  "........aHHhaLLKKkukha....aOna....",  // 12
   "........aHhhaKrKKKrkha....aOna....",  // 13
   "........aHhhaKKrrrkaha....aOna....",  // 14
   "........aHHhhaKKKkaIha....aNna....",  // 15
