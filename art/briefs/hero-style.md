@@ -498,3 +498,28 @@ tags `<hero>_new1` / `<hero>_new2` (1 Opus, 2 Fable). The hero's gear and colour
 Aldric's style (rule 10). Loop: render, `python3 scripts/hero-ref-compare.py tag=<tag>` (line share and brightness
 only), Read the sheet, and stand your frame 0 beside Aldric's at the same zoom; up to five passes. Report: size,
 tones per material, the two numbers, how it reads at 1x beside Aldric, weak spots ("NOT CHECKED" where true).
+
+# Round 12: faces that can carry expressions (2026-12-12)
+
+The owner on round 11: "Yeah take two is fantastic. Can we workshop it a bit? I'd like to see if we can get some more
+face details so we can have those expressions again." **Take 2 is the pick for Wren, Osric, Hale and Ysolde**
+(`concept/hero-new-<hero>-2.js`). This round changes ONLY the head (and for B the neck / shoulder join); the body,
+gear, colours and idle motion stay take 2's, pixel for pixel wherever the head does not touch them.
+
+The problem: a 9-10 px head with two eye pixels cannot smile or scowl. Two ways to buy a face, one file each:
+- **A, the same head, a smarter face** `concept/hero-new-<hero>-face-a.js` (tag `<hero>_newfa`): the head's outline
+  and size unchanged. Inside it, spend every pixel: eyes as 1 px dark + a 1 px white / light beside it where the
+  face is wide enough, a brow as a 2-px dark-tone stroke that can tilt, a mouth of 1-3 px, a nose as one shade
+  pixel. Still flat tones, still the navy line only on the outside. Hats and hair may give up a row to the face.
+- **B, a slightly bigger head** `concept/hero-new-<hero>-face-b.js` (tag `<hero>_newfb`): the head grown to about
+  12 wide and 12-13 tall (about 4.5 heads tall overall), hat / hair / hood grown with it, set on the same shoulders
+  (the figure may gain 1-2 rows of height). The face gets about 7 x 6 px of skin: 2-px eyes (dark + light), brows,
+  a nose shade, a 3-px mouth, a cheek tone. It must still look like Aldric's game beside `concept/hero-new-aldric.js`.
+
+Both files carry these clips (each `ms` = the WHOLE loop; body as in take 2's idle frame 0 unless said):
+`idle` (take 2's loop, now with one blink frame), `happy`, `angry`, `hurt`, `shout`, `worn` (tired, wounded): each
+1-2 frames, only the face (brows, eyes, mouth, a 1-px head tilt at most) changing. The test is at 1x and 2x: can you
+tell happy from angry from hurt WITHOUT zooming? Say honestly which read and which do not.
+Render (`node scripts/hero-style-render.mjs mod=<file> tag=<tag>`, "checks ok"), Read the sheet and the per-clip
+strips `.shots/hs_<tag>_<clip>.png`; make yourself a head close-up of every clip side by side; up to four passes.
+Report: head size, what each expression changes, which read at 1x / 2x, weak spots, "NOT CHECKED" where true.
