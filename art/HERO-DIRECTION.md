@@ -1,0 +1,88 @@
+# The new hero direction (a trial; owner, 2026-12-12)
+
+"That looks so good forreal. That's like my original idea in my head for the game ... I'd like to take this new
+direction to all the other heroes. Can you create a separate design doc, we'll see how it works out."
+
+This is a TRIAL for the five heroes only. Nothing here is in the game; the board's figures, halls and scenery
+still follow `art/STYLE-GUIDE.md`. If the trial works out, this page becomes the heroes' section of the style guide.
+The record of how we got here is `art/briefs/hero-style.md` (rounds 1-10).
+
+## Where it came from
+
+The owner's reference: `art/briefs/ref/hero-style-ref3-knight.jpg` (a small stock pixel knight; its true pixel grid
+is `hero-style-ref3-native.png`). The worked example in our colours: **`concept/hero-new-aldric.js`** (Sir Aldric,
+the owner's pick: round 9 version 3 with the thin T visor). Look at both before drawing anything.
+
+## What makes the look (and how it differs from what we had)
+
+| | Rounds 1-7 (set aside) | The new direction |
+|---|---|---|
+| Size | 48-56 wide, 63 tall | about 30 wide, 49 tall to the top of the head (plumes, hats, staffs above that); grid 34 x 56 |
+| Build | 3 heads tall, a big head for the face | about 5 heads tall, a small head (9-10 wide), grown-up and solid |
+| Face | the main read: brows, lids, a mouth | none, or nearly: a closed helm, or a few flat skin pixels in shadow |
+| Line | tinted per material, soft | ONE very dark navy line, `#050824`, 1 px, round the outside and between every part |
+| Tones | 5-6 a material, blended | 3-4 a material, flat, hard edges, no dithering |
+| Shading | an even bevel round each part | dark-leaning; light in small hand-placed patches on the upper left |
+| Told apart by | the face | silhouette, gear and one or two colours |
+
+## The rules
+
+1. **The grid is 34 x 56.** The body stands about 49 tall on the last row; hats, plumes, bows and staff heads may
+   use the rows above. About 30 wide including what is carried. One art pixel must matter: no 1-px noise.
+2. **The line** is `#050824`, 1 px. It goes round the whole figure AND between every part that overlaps another
+   (arm over body, plate over plate, belt over cloth). About 35-40% of a figure's pixels are line. Never black,
+   never a second line colour.
+3. **Tones:** every material has a dark, a body and a light tone; metal adds one glint. The figure leans DARK:
+   mostly dark and body tones, light only in small irregular patches on the upper left of each part, a glint once
+   per plate. No even bevels, no gradients, no dithering, no texture.
+   - Steel: `#4d5e79`, `#8592a5`, `#b3c0ce`, glint `#dde5f1`.
+   - Red: `#6e1a28`, `#a82c3a`, `#cf4a54`. Gold: `#9c7426`, `#d8ac40`. Leather: `#4b434b`, `#936e57`.
+   - Other cloths and skin: three tones each, taken from the hero's own colours, pulled to the same darkness and
+     the same slightly cool, muted range as the above (nothing brighter than the steel's light tone except a glint).
+4. **The light** comes from the upper left. One sun, as everywhere in the game.
+5. **Proportions:** head 9-10 wide and about a fifth of the height; shoulders the widest part; straight sturdy
+   legs set apart; small plain feet (a block with a pixel or two of toe) flat on the last row.
+6. **Stance:** a three-quarter turn (Aldric faces screen-right). Weight on both feet. Weapons held low or planted,
+   never crossing the head.
+7. **Heads:** a helm, hood, cowl or hat does the work. Where skin shows it is 2-3 flat tones with at most two dark
+   pixels for eyes in the shadow of a brim or hood; no brows, lids, mouths or expressions. Hair is a flat mass of
+   three tones with a hard edge.
+8. **Hands** are closed blocks of 2-3 pixels a side; the weapon passes through or beside them.
+9. **Colour budget:** each hero is mostly ONE dark-leaning material (steel, cloth, leather), one signature colour
+   in two or three places, and a few gold or metal pixels. At board size the signature colour is what you see.
+10. **Every drawing is our own.** The reference is somebody else's artwork: copy the WAY it is drawn, never its
+    pixels or its outline. (Aldric's standing pose still follows the reference's outline closely: it is to be
+    re-posed as our own before anything ships.)
+11. **Idle:** 4-5 frames, about 1400 ms for the whole loop: a 1 px breath of everything above the belt, one small
+    thing swaying (a plume tip, a feather, a robe hem). Nothing else moves.
+
+## Checking a figure
+
+- `node scripts/hero-style-render.mjs mod=<file> tag=<tag>` until "checks ok"; read `.shots/hs_<tag>_sheet.png`
+  (zoomed, 2x and 1x on grass). Judge at 1x first.
+- `python3 scripts/hero-ref-compare.py tag=<tag>` prints tall / wide, mean brightness and the dark-line share
+  beside the reference's (85 and 0.39). Aim: line share 0.33-0.42; brightness 70-95 for cloth and leather figures.
+  Ignore its silhouette overlap for any hero but Aldric: it should NOT match the knight.
+- Stand the figure beside `concept/hero-new-aldric.js`: same height at the shoulder, same line weight, same
+  darkness. If it looks like it came from another game, it is wrong.
+
+## The five heroes in this direction
+
+Each keeps the gear and colours it has in the game (see the rig's figure and `concept/hero-r5-<hero>-base.js`).
+- **Sir Aldric** (done, standing pose): closed armet with a thin T visor and a gold brow band, red plume, slate
+  steel, a steel shield with a gold chevron, red cloth under the belt, a dark red cape edge, sword held low.
+- **Wren** (archer): leather and forest green, the hunting cap and feather the owner chose, a longbow, a quiver.
+  The cap's brim shades the face. Slimmer than Aldric, the same height.
+- **Brother Osric** (battle friar): a brown habit with a cowl, a rope belt, a mace, something holy in gold. Not fat
+  (owner, round 3). The cowl or tonsure does the head.
+- **Captain Hale** (the Watch): a kettle helm or sallet, a breastplate over a gambeson in the Watch's colours, the
+  halberd planted at his side (no banner on it). The helm's brim shades the face; the moustache may be two pixels.
+- **Ysolde** (stormcaller): robes in her storm colours, long pale hair as a flat mass, a staff with its head above
+  her own, a small spell light in one tone.
+
+## Open questions (to settle as the trial goes)
+
+- How this size sits on the board beside the soldiers and foes (a hero is 55-56 art px tall in the game today).
+- Whether soldiers, foes and crews follow, or only the heroes.
+- Faces: none at all, or the two-pixel eyes.
+- The walks, attacks, front / back / side views and each ability's clips in this style.

@@ -484,3 +484,17 @@ CLIPS.idle: 4-5 frames, `ms` ~1400 whole loop, 1 px breath of the upper body, th
   tones, steel rim), a small gold device.
 - **3** `concept/hero-r9-aldric-3.js` (tag `aldric_r9v3`): the same as 1 plus a short dark-red cape edge showing
   behind the near shoulder and hip, and a thin gold band on the helm's brow.
+
+# Round 11: the new direction on the other four heroes (2026-12-12)
+
+The owner picked round 10's thin T ("That looks so good forreal. That's like my original idea in my head for the
+game") and: "I'd like to take this new direction to all the other heroes." The direction is written up in
+**`art/HERO-DIRECTION.md`: read it whole, it is the brief.** The worked example is `concept/hero-new-aldric.js`
+(render it: `node scripts/hero-style-render.mjs mod=concept/hero-new-aldric.js tag=aldric_new`, and Read its sheet).
+Two artists a hero, each drawing their own standing idle from scratch: `concept/hero-new-<wren|osric|hale|ysolde>-<1|2>.js`,
+tags `<hero>_new1` / `<hero>_new2` (1 Opus, 2 Fable). The hero's gear and colours: Read `.shots/hs_<hero>_r5base_sheet.png`
+(the set-aside big-headed version: take the GEAR and COLOURS from it, nothing of its drawing) and the LEGEND of
+`concept/hero-r5-<hero>-base.js`. There is NO picture to draw against this time: the figure must be your own, in
+Aldric's style (rule 10). Loop: render, `python3 scripts/hero-ref-compare.py tag=<tag>` (line share and brightness
+only), Read the sheet, and stand your frame 0 beside Aldric's at the same zoom; up to five passes. Report: size,
+tones per material, the two numbers, how it reads at 1x beside Aldric, weak spots ("NOT CHECKED" where true).
