@@ -156,3 +156,30 @@ Concepts" (https://claude.ai/artifact/Dro6a6dKYBYbZtp24pjhhf): a tab per figure,
 C, C fixed. Awaiting the owner's picks. Open for the owner: the drain beam comes from IN FRONT of the necromancer (where
 soldiers block him); gryphon A fixed's lance shaft went plain wood; the necromancers' spell light is teal (the brief's
 witch-fire green), not today's violet.
+
+## Round 2 (2026-12-12, the owner's picks)
+
+The owner, on the round 1 page:
+- Troll: "I like b for the troll. But he needs some attention to detail on the horns on his helmet and his legs were
+  coming out of his skirt." Start from **B fixed** (`concept/lt-troll-b-fix.js`).
+- Gryphon: "I like the design of A the best, but do it in the white gryphon. But keep all the banners and flags and
+  stuff I really like that helmet!" A's design (A fixed: chanfron, peytral, caparison, the solid oxblood pennant, the
+  lance) on B's silver-white gryphon. Which helmet he means is not certain, so two versions: **1** keeps A's plumed
+  great helm, **2** wears B's winged helm.
+- Necromancer: "Bone priest is sick." Approved (option B; plain or fixed to confirm). No work this round.
+- Shield-maiden: "C but the joints on the bear are all messed up so that would need a fix first." Start from
+  **C fixed** (`concept/lt-maiden-c-fix.js`): fix every joint of the bear (shoulders, elbows, hips, knees, paws, neck to
+  head) in every clip and in `loose`: one welded body (style guide, "The joint kit"), no gaps, no limb drawn over
+  the body where it should tuck in, no bent-backward knees.
+
+Files (each artist ONE): `concept/lt-troll-r2.js`, `concept/lt-gryphon-r2-1.js`, `concept/lt-gryphon-r2-2.js`,
+`concept/lt-maiden-r2.js`. Render tags `troll_r2`, `gryphon_r21`, `gryphon_r22`, `maiden_r2` (same clips as round 1).
+About 25 tool calls each. Same "Before you report" as round 1.
+
+**Troll detail:** the horns are dragon horns on a pot helm: give them a real shape (a curve that tapers to a dark tip,
+two or three growth rings, a lit edge, a socket where they meet the helm) and check them in every frame at zoom and
+1x. The legs must come OUT FROM UNDER the dragon-scale kilt: the kilt is drawn over the thighs (z above them) in every
+frame, its hem hangs over the knees' tops, and no thigh pixel shows over the kilt.
+**Gryphon:** keep A fixed's rider, barding, caparison, pennant and lance exactly; take B's gryphon colours (silver-white
+plumage, the cooler blue-grey near wing from B fixed so it stands off the body), B's beak and talon colours. Keep the
+dive from B fixed (pitch 0.78 held 3 frames). Size and beat unchanged.
