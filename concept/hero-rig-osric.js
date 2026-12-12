@@ -4,6 +4,10 @@
 // art/briefs/hero-rig-artist.md. The habit: the legs walk on the skeleton under it; the skirt is a poly whose hem
 // follows the ankles, so the stride shows as the cloth swinging with the sandals stepping out below it.
 // From behind: head and torso cut from concept/hero-new-osric-back.js (drawings only, none of its motion).
+// Fourth pass: + idle (the game's, 8 f 1800 ms), sanctuary (14 f 1250 ms: the mace raised, a plain ring of light breaking
+// out round him, its light on him), consecrate (16 f 1300 ms: the mace brought down level over the ground ahead, a glow
+// spreading on the ground under it, lighting him from below), and a FRONT-facing head (HEAD_F) on the walk toward us.
+// No religious symbols: plain light, a ring, a glow; nothing crosses to make a cross. Cutscene clips: hero-rig-osric-cut.js.
 import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-osric-eyes.js";
 import { CLIPS as BACKREF } from "./hero-new-osric-back.js";

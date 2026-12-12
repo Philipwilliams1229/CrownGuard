@@ -241,7 +241,7 @@ export const drawSide = (sh, F, o = {}) => {
   // in the march the skirt's front stays behind the carried haft (at least 2 px of clear between them)
   const haftX = (y) => hdN[0] - Math.tan(a) * (y - hdN[1]);
   const sc = S ? soft(S.c[0] * 1.6, 2) : -vx * 1.5;
-  skirt(sh, P, [C[0] * 0.35 + P[0] * 0.65, P[1] - 9.5], kN, kF, sc, 3.9, { diamond: true, maxFront: p.upright != null ? haftX(P[1]) - 2.5 : undefined });
+  skirt(sh, P, [C[0] * 0.35 + P[0] * 0.65, P[1] - 9.5], kN, kF, sc, 3.9, { diamond: true, maxFront: p.upright != null && p.upK == null ? haftX(P[1]) - 2.5 : undefined });
   const dC = [Math.round(sh.gx(Cl[0])) - Math.round(sh.gx(C[0])), Math.round(sh.gy(Cl[1])) - Math.round(sh.gy(C[1]))];
   sh.stamp(CHEST, Cl[0], Cl[1], 4.2, { ax: 5, ay: 2 });
   // the top of the far sleeve, drawn over the chest's far edge and under the pauldron, so the pauldron always sits on an
