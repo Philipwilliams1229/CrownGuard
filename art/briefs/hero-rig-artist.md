@@ -57,3 +57,47 @@ as a few lit pixels at the staff head). No religious symbols on any hero.
 ## Report (short)
 The file, the clips made, the pose numbers you changed from the game's and why, the check's output, each weak spot
 you see named plainly ("WEAK: ..."), anything "NOT CHECKED" or "BLOCKED". Budget: about 90 tool calls.
+
+# Second pass: fluid and expressive (owner, 2026-12-12)
+
+The owner on the first rigged pass: "they dont look as good as the old animations still. The other ones were a lot more
+expressive and fluid. Also watch things like where the shoulder meets the torso on wren. Its one shirt but there is a
+hard black line connecting the two pieces. It should be green all through. Take another attempt!"
+
+The lead's diagnosis, from the game's Wren and the rigged Wren side by side at the same zoom (run
+`python3 scripts/hero-rig-compare.py <hero> clip=walk` after a render and READ it before you change anything):
+1. **Limbs are wires.** The game's arms and legs are solid, clear shapes (a sleeve, a cuff, a fist, a thigh, a boot);
+   ours are thin uniform tubes that are mostly navy line. Every limb must measure what the picked idle measures (a leg
+   5-6 px wide with 3-4 px of colour, a boot wider than the shin with a real foot, a forearm with its cuff or bracer,
+   a fist of 4 x 4) and taper like a limb (thigh > knee > shin; upper arm > wrist). Use per-point radii.
+2. **A line cuts every garment in pieces.** Same garment = one `body`: give the torso stamp `{ body: "tunic", fill: "<its
+   letters>" }` and every tube / poly of the same cloth or plate `{ body: "tunic" }`. The rig then drops the navy line where
+   they join (within `weld` px of the limb's root, default 6; `weld: true` everywhere) and keeps a dark tone on the
+   limb's lower-right edge. Shoulder into chest, sleeve into mantle, thigh into trousers, skirt into robe, hood into
+   cowl: no line. Different materials (skin on cloth, leather on cloth, steel on cloth, a weapon) KEEP the line. Read
+   `concept/hero-rig.js` `_join`.
+3. **The body is a board.** One rigid torso stamp and one rigid head make the figure stiff while only the limbs move.
+   Break the trunk as the game's figures do, each piece pinned to ITS OWN skeleton point and moved by whole pixels:
+   hips / skirt on `P`, chest on `C` (so `lean`, `rise`, `rx` and the twist show as the chest leading or trailing the hips
+   by 1-2 px), shoulders / pauldrons / mantle caps on `sN` / `sF` (they counter-swing with `twist`), head on `N` with `hx` /
+   `hy`. A hem or skirt is a `poly` that swings with the legs. Nothing above the ankles should be identical in two
+   neighbouring frames of a walk.
+4. **Nothing follows through.** Every soft or hanging thing (cloak, cape, hair, ponytail, plume, feather, tassel, rope
+   end, robe hem, quiver, scabbard) lags the body by a beat (`lag1`, `lag2`) and OVERSHOOTS: 2-4 px of travel at the tip,
+   less at the root, drawn as a `poly` or a chain of points, not a stamp nudged one pixel.
+5. **The stance straddles.** In the side walk the two feet's paths lie almost on one line (hip offsets about 1.5 px
+   each way in the walk; keep the wide three-quarter stance only when standing), so the legs scissor and pass as in the
+   game's walk. Stride, lift and bob must read at 1x: compare frame for frame with the game's row.
+6. **Attacks need their accents.** Keep the game's keys and timing, but make sure the anticipation (the wind-up leans the
+   chest back, the head follows), the strike (the chest and head drive forward, the back foot digs in) and the settle are
+   VISIBLE in the trunk and head, not only in the weapon arm. A smear or streak on the fastest frame is welcome where the
+   game's figure has one.
+Keep everything from the first pass that was right: every limb on the skeleton, the check at 0 problems, the weapon in the
+fist and off the face, the picked heads and faces untouched.
+
+Checks for this pass, all three before you report:
+- `node scripts/hero-style-render.mjs ...` "checks ok"; `node scripts/hero-rig-check.mjs <hero>` 0 problems.
+- `python3 scripts/hero-rig-compare.py <hero> clip=walk` and `clip=attack`: read both (crop if wide). Say in your report,
+  for each of the six points above, what you see in the game's row and in yours.
+- `node scripts/hero-rig-motion.mjs <hero>`: report the numbers (not a target to game: a guide).
+Budget: about 60 tool calls. Report as before, with WEAK / NOT CHECKED named plainly.

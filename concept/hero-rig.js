@@ -24,7 +24,13 @@ export class Sheet {
   constructor(w, h, ox) { this.w = w; this.h = h; this.ox = ox; this.parts = []; }
   gx(x) { return this.ox + x; }
   gy(y) { return this.h - 0.5 + y; }
-  _part(z) { const p = { z, n: this.parts.length, cells: new Map() }; this.parts.push(p); return p; }
+  _part(z) { const p = { z, n: this.parts.length, cells: new Map(), soft: new Map(), body: null, fill: null, root: null, weld: 0 }; this.parts.push(p); return p; }
+  // ONE GARMENT, NO LINE (owner: "its one shirt but there is a hard black line ... it should be green all through").
+  // Give parts of the same garment the same `body` name ("tunic", "plate", "habit"): where a tube / poly lies over
+  // fill of the same body, its navy rim is dropped (a dark tone on its lower-right edge keeps it readable) within
+  // `weld` px of its root (its first point; weld: true = everywhere). A stamp joins a body with { body, fill: "fFv" }
+  // (the letters that ARE that garment). Different garments, skin, leather and weapons keep their line.
+  _join(p, o, root) { if (o.body) { p.body = o.body; p.weld = o.weld === true ? 1e9 : o.weld ?? 6; p.root = root; p.fill = o.fill ? new Set(o.fill) : null; } return p; }
   _set(p, i, j, ch) { if (i >= 0 && j >= 0 && i < this.w && j < this.h) p.cells.set(j * this.w + i, ch); }
 
   // a mask (Set of "i,j" as j*w+i) -> a part: the line round its rim, tones inside
@@ -33,7 +39,12 @@ export class Sheet {
     const rim = (i, j) => has(i, j) && !(has(i - 1, j) && has(i + 1, j) && has(i, j - 1) && has(i, j + 1));
     for (const k of mask) {
       const i = k % w, j = (k - i) / w;
-      if (rim(i, j)) { if (!o.noLine) this._set(p, i, j, LINE); else this._set(p, i, j, T.b); continue; }
+      if (rim(i, j)) {
+        if (!o.noLine) this._set(p, i, j, LINE); else this._set(p, i, j, T.b);
+        // where this part is WELDED to the same garment under it, its line gives way to this tone (dark on its lower right)
+        if (i >= 0 && j >= 0 && i < w && j < this.h) p.soft.set(k, !has(i + 1, j) || !has(i, j + 1) ? T.d : T.b);
+        continue;
+      }
       const lit = o.lit ? o.lit(i, j) : true;
       let ch = T.b;
       if (rim(i + 1, j) || rim(i, j + 1)) ch = T.d;
@@ -60,7 +71,7 @@ export class Sheet {
       }
     }
     const lit = o.lit || ((u) => (u * n) % 1 < 0.6);
-    return this._finish(mask, mat, z, { ...o, lit: (i, j) => lit(ua.get(j * this.w + i) ?? 0) });
+    return this._join(this._finish(mask, mat, z, { ...o, lit: (i, j) => lit(ua.get(j * this.w + i) ?? 0) }), o, P[0]);
   }
   // a filled outline (rig coords): a cloak, a hem, a blade
   poly(pts, mat, z, o = {}) {
@@ -75,7 +86,7 @@ export class Sheet {
       }
       if (inside) mask.add(j * this.w + i);
     }
-    return this._finish(mask, mat, z, o);
+    return this._join(this._finish(mask, mat, z, o), { ...o, weld: o.weld ?? true }, P[0]);
   }
   // a hand-pixelled drawing: `rows` of legend letters ("." leaves what is under it), its anchor cell (o.ax, o.ay)
   // put on rig point (x, y). o.flip mirrors it left-right.
@@ -83,7 +94,7 @@ export class Sheet {
     const p = this._part(z), W = rows[0].length, ax = o.ax ?? 0, ay = o.ay ?? rows.length - 1;
     const gx = Math.round(this.gx(x)), gy = Math.round(this.gy(y) - 0.0001);
     rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== EMPTY && ch !== " ") this._set(p, gx + (o.flip ? ax - i : i - ax), gy + j - ay, ch); }));
-    return p;
+    return this._join(p, o, [gx, gy]);
   }
   // one letter, or a 1-px line of one letter (a bowstring, an arrow shaft): no outline of its own
   dot(x, y, ch, z) { const p = this._part(z); this._set(p, Math.round(this.gx(x)), Math.round(this.gy(y) - 0.0001), ch); return p; }
@@ -101,7 +112,13 @@ export class Sheet {
   }
   rows() {
     const g = Array.from({ length: this.h }, () => Array(this.w).fill(EMPTY));
-    for (const p of [...this.parts].sort((a, b) => a.z - b.z || a.n - b.n)) for (const [k, ch] of p.cells) { const i = k % this.w; g[(k - i) / this.w][i] = ch; }
+    const bodyAt = new Array(this.w * this.h).fill(null);
+    for (const p of [...this.parts].sort((a, b) => a.z - b.z || a.n - b.n)) for (let [k, ch] of p.cells) {
+      const i = k % this.w, j = (k - i) / this.w;
+      if (p.body && ch === LINE && p.soft.has(k) && bodyAt[k] === p.body && Math.hypot(i - p.root[0], j - p.root[1]) <= p.weld) ch = p.soft.get(k);
+      g[j][i] = ch;
+      bodyAt[k] = p.body && ch !== LINE && (!p.fill || p.fill.has(ch)) ? p.body : null;
+    }
     return g.map((r) => r.join(""));
   }
 }
