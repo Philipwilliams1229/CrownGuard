@@ -671,8 +671,8 @@ export const CLIPS = {
       // the stoop: wings folded tight, steep, the lance couched down past the beak
       { t: 0.47, e: "in", p: { ...FLY, wp: 0.3, fold: 1, bob: 1, bx: 6, rot: 0.78, leg: 0.8, talon: 0, tail: 2, lean: 0.4, hand: [10, -10], lance: -0.12, hx: 2.4, hy: 1, flut: 2.4, seatY: 0.4, cry: 1 } },
       // the bottom: the wings snap open (the downstroke), the talons thrown forward and raking, the lance strikes
-      { t: 0.52, e: "out", p: { ...FLY, wp: 1.9, fold: 0, bob: 2.6, bx: 6.6, rot: 0.28, leg: 1, talon: 1, rake: 0.55, tail: -0.6, lean: 0.38, hand: [12, -9.6], lance: -0.14, hx: 3.4, hy: 1.4, cry: 1, rTwist: 0.7, flut: 2, knee: 1 } },
-      { t: 0.6, e: "io", p: { ...FLY, wp: 2.2, bob: 2.6, bx: 6, rot: 0.05, leg: 0.8, talon: 0.9, rake: 0.6, tail: -0.4, lean: 0.3, hand: [11.4, -9.8], lance: -0.1, hx: 2.4, hy: 1, cry: 1, flut: 1.6, knee: 1 } },
+      { t: 0.52, e: "out", p: { ...FLY, wp: 1.9, fold: 0, bob: 2.6, bx: 5, rot: 0.28, leg: 1, talon: 1, rake: 0.55, tail: -0.6, lean: 0.38, hand: [12, -9.6], lance: -0.14, hx: 3.4, hy: 1.4, cry: 1, rTwist: 0.7, flut: 2, knee: 1 } },
+      { t: 0.6, e: "io", p: { ...FLY, wp: 2.2, bob: 2.6, bx: 4.6, rot: 0.05, leg: 0.8, talon: 0.9, rake: 0.6, tail: -0.4, lean: 0.3, hand: [11.4, -9.8], lance: -0.1, hx: 2.4, hy: 1, cry: 1, flut: 1.6, knee: 1 } },
       // the climb out: nose up on a high wing, then a hard downstroke
       { t: 0.72, e: "io", p: { ...FLY, wp: 4, bob: 2, bx: 4, rot: -0.3, leg: 0.4, talon: 0.3, tail: 1, lean: 0.02, hand: [6, -10.8], lance: -0.5, hy: -0.8, flut: -1 } },
       { t: 0.86, e: "io", p: { ...FLY, wp: 5.9, bob: 0.5, bx: 2, rot: -0.18, leg: 0.5, talon: 0.3, tail: -0.6, lean: 0.08, lance: -0.66, flut: 0.6 } },
