@@ -56,8 +56,8 @@ const F0 = [
   "...aNNaaaaaaaaamllmmmmdabBbabba...",  // 24
   "...aNnabBcBBbadmlmmmdddabBbabba...",  // 25
   "...aNabBcBBbadaaaaammddabBbabbaa..",  // 26
-  "...aNabBBBbaaddmlmaaaddabbbaBBba..",  // 27
-  "...aabBBbaaaadddmmmmdaaabbbaBBba..",  // 28
+  "...aNabBBBbaaddmlmmaaaaabbbaBBba..",  // 27
+  "...aabBBbaaaadddmmlmmddabbbaBBba..",  // 28
   "..aaaaaaaa..aaaaaaaaaaaabBbaBBba..",  // 29
   "..amlwmma...anNNNNgGgNnabbbabBba..",  // 30
   "..admmmda...aaaaaaaaaaaaaaaabbba..",  // 31
@@ -115,8 +115,8 @@ const F1 = [
   "...aNNaaaaaaaaamllmmmmdabBbabba...",  // 24
   "...aNnabBcBBbadmlmmmdddabBbabba...",  // 25
   "...aNabBcBBbadaaaaammddabBbabbaa..",  // 26
-  "...aNabBBBbaaddmlmaaaddabbbaBBba..",  // 27
-  "...aabBBbaaaadddmmmmdaaabbbaBBba..",  // 28
+  "...aNabBBBbaaddmlmmaaaaabbbaBBba..",  // 27
+  "...aabBBbaaaadddmmlmmddabbbaBBba..",  // 28
   "..aaaaaaaa..aaaaaaaaaaaabBbaBBba..",  // 29
   "..amlwmma...anNNNNgGgNnabbbabBba..",  // 30
   "..admmmda...aaaaaaaaaaaaaaaabbba..",  // 31
@@ -174,8 +174,8 @@ const F2 = [
   "...aNNabBcBBbadmlmmmdddabBbabba...",  // 24
   "...aNnabBcBBbadmlmmmdddabBbabba...",  // 25
   "...aNabBcBBbadaaaaammddabBbabbaa..",  // 26
-  "...aNabBBBbaaddmlmaaaddabbbaBBba..",  // 27
-  "...aabBBbaaaadddmmmmdaaabbbaBBba..",  // 28
+  "...aNabBBBbaaddmlmmaaaaabbbaBBba..",  // 27
+  "...aabBBbaaaadddmmlmmddabbbaBBba..",  // 28
   "..aaaaaaaa..aaaaaaaaaaaabBbaBBba..",  // 29
   "..amlwmma...anNNNNgGgNnabbbabBba..",  // 30
   "..admmmda...aaaaaaaaaaaaaaaabbba..",  // 31
@@ -233,8 +233,8 @@ const F3 = [
   "...aNNabBcBBbadmlmmmdddabBbabba...",  // 24
   "...aNnabBcBBbadmlmmmdddabBbabba...",  // 25
   "...aNabBcBBbadaaaaammddabBbabbaa..",  // 26
-  "...aNabBBBbaaddmlmaaaddabbbaBBba..",  // 27
-  "...aabBBbaaaadddmmmmdaaabbbaBBba..",  // 28
+  "...aNabBBBbaaddmlmmaaaaabbbaBBba..",  // 27
+  "...aabBBbaaaadddmmlmmddabbbaBBba..",  // 28
   "..aaaaaaaa..aaaaaaaaaaaabBbaBBba..",  // 29
   "..amlwmma...anNNNNgGgNnabbbabBba..",  // 30
   "..admmmda...aaaaaaaaaaaaaaaabbba..",  // 31
