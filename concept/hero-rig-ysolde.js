@@ -19,7 +19,8 @@ export const NAME = "Ysolde on the game's skeleton";
 // skin f, the storm-blue rim c on the outline that faces the crystal. Free-flying fx (never part of the body): j the
 // crystal's glow, y sparks, x / z the thrust's streak.
 // her hair WHITER than the picked idle's blue-grey (owner, 2026-12-12: "ysoldes hair could still be whiter")
-export const LEGEND = { ...L0, h: "#8f95b8", H: "#c3c9de", I: "#e9ecf4", Y: "#eaf8ff", u: "#8f9ee8", v: "#9db8e4", e: "#f8fcff", f: "#efd6da", j: "#8fd0ff", y: "#e8f8ff", x: "#a6dcff", z: "#62a6dc" };
+export const LEGEND = { ...L0, h: "#8f95b8", H: "#c3c9de", I: "#e9ecf4", Y: "#eaf8ff", u: "#8f9ee8", v: "#9db8e4", e: "#f8fcff", f: "#efd6da", j: "#8fd0ff", y: "#e8f8ff", x: "#a6dcff", z: "#62a6dc", R: "#7a2430" };
+// R: the open mouth's dark red (art/HERO-DIRECTION.md face rules: an open mouth is dark red, never plum or grey)
 export const FX = "jyxz";
 const F0 = IDLE.idle.frames[0], B0 = BK.stand.frames[0];
 const cut = (rows, ranges) => { const x0 = Math.min(...Object.values(ranges).map((r) => r[0])), x1 = Math.max(...Object.values(ranges).map((r) => r[1])); const ys = Object.keys(ranges).map(Number); const out = []; for (let y = Math.min(...ys); y <= Math.max(...ys); y++) { const r = ranges[y]; out.push([...Array(x1 - x0 + 1)].map((_, i) => (r && x0 + i >= r[0] && x0 + i <= r[1] ? rows[y][x0 + i] : ".")).join("")); } return out; };
@@ -43,7 +44,12 @@ const staffAngle = (sk) => forearm(sk) + GRIP + R.clamp(sk.p.wrist || 0, -0.35, 
 export const GAME_READY_STAFF = gameStaff(R.solve(READY_G, GAME_BONES));
 
 // ---- stamps cut from the picked idle (anchors: N = idle col 15 row 17, C = col 15 row 19, P = col 15 row 32) ----
-const HEAD = cut(F0, span(5, 16, 8, 21));                                                     // x0 8, y0 5
+export const HEAD = cut(F0, span(5, 16, 8, 21));                                              // x0 8, y0 5
+// the blink: the picked idle's own blink frame (its frame 4: the lash one row down over the eye rows)
+export const HEAD_BLINK = cut(IDLE.idle.frames[4], span(5, 16, 8, 21));
+// the mouth (stamp row 9, cols 7-8 = idle row 14, cols 15-16, rose "rr"): 1 = open (dark red), 2 = open wide (the jaw
+// drops a row under the near corner)
+const mouthed = (rows, m) => (!m ? rows : rows.map((r, j) => (j === 9 ? r.slice(0, 7) + "RR" + r.slice(9) : j === 10 && m > 1 ? r.slice(0, 7) + "R" + r.slice(8) : r)));
 const MANTLE = [                                                                              // idle cols 6..23, rows 17..24, arms out
   "..aaaaaaSaaSaIha..",
   ".aSTTTTSawmaaHhaa.",
@@ -85,9 +91,9 @@ const RB = { body: "robe" }, MB = { body: "mantle", fill: "sST" };
 
 // ---- follow-through: a chain of damped springs run over the whole clip (three laps for a loop), so hair, hem and the
 // mantle's tail lag the body by a beat and OVERSHOOT when it stops (a lunge, a footfall). drive(sk) is the root's x.
-const SIMS = new Map();
-const chain = (clip, key, drive, n, k, c, cap) => {
-  const id = clip.ms + key + clip.n; if (SIMS.has(id)) return SIMS.get(id);
+const SIMS = new WeakMap();                                                                   // per clip object, per part
+export const chain = (clip, key, drive, n, k, c, cap) => {
+  if (!SIMS.has(clip)) SIMS.set(clip, new Map()); const M = SIMS.get(clip); if (M.has(key)) return M.get(key);
   const S = 120, dt = clip.ms / 1000 / S, pos = [], vel = [], out = [];
   const at = (ph) => drive(R.solve(clip.pose(clip.loop ? ((ph % 1) + 1) % 1 : R.clamp(ph, 0, 1)), BONES));
   const r0 = at(0); for (let i = 0; i < n; i++) { pos.push(r0); vel.push(0); }
@@ -96,8 +102,10 @@ const chain = (clip, key, drive, n, k, c, cap) => {
     for (let i = 0; i < n; i++) { const tgt = i ? pos[i - 1] : root; vel[i] += (k * (tgt - pos[i]) - c * vel[i]) * dt; pos[i] += vel[i] * dt; }
     out[st] = pos.map((v, i) => R.clamp(v - root, -cap * (i + 1) / n, cap * (i + 1) / n));
   }
-  const f = (ph) => out[Math.round(R.clamp(clip.loop ? ((ph % 1) + 1) % 1 : ph, 0, 1) * S)];
-  SIMS.set(id, f); return f;
+  // a one-shot cutscene clip (clip.fade) hands back to the idle at rest: the throw fades out over its last 15%
+  const fade = (ph) => (clip.loop || !clip.fade ? 1 : 1 - R.clamp((ph - 0.85) / 0.15, 0, 1) ** 2 * (3 - 2 * R.clamp((ph - 0.85) / 0.15, 0, 1)));
+  const f = (ph) => out[Math.round(R.clamp(clip.loop ? ((ph % 1) + 1) % 1 : ph, 0, 1) * S)].map((v) => v * fade(ph));
+  M.set(key, f); return f;
 };
 // a wide sleeve: the upper arm a tapered tube out of the bodice, the forearm's sleeve a bell that hangs below the forearm
 // and trails a little; the hand comes out of its mouth
@@ -194,10 +202,74 @@ const litBy = (sh, c, g, crackle, ph) => {
 };
 
 // where the crystal sits for a skeleton (for the thrust's streak)
-const tipOf = (sk) => { const a = staffAngle(sk), sl = R.clamp((a - 0.3) * 40, 0, 12); return [sk.hdN[0] + Math.sin(a) * (STAFF_UP + 8.6 + sl), sk.hdN[1] - Math.cos(a) * (STAFF_UP + 8.6 + sl)]; };
-const drawSide = (sh, F, o = {}) => {
-  const { sk } = F, { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk, clip = o.clip;
+const slideOf = (p, a) => p.slide ?? R.clamp((a - 0.3) * 40, 0, 12);
+const tipOf = (sk) => { const a = staffAngle(sk), sl = slideOf(sk.p, a); return [sk.hdN[0] + Math.sin(a) * (STAFF_UP + 8.6 + sl), sk.hdN[1] - Math.cos(a) * (STAFF_UP + 8.6 + sl)]; };
+// a cheap fixed hash (the bolt's kinks are the same every time a frame is baked)
+const hash = (n) => { const v = Math.sin(n * 91.7 + 13.1) * 43758.5453; return v - Math.floor(v); };
+// THE BOLT (free-flying fx, FX letters only): a jagged line from `a` to `b`, a white-hot core `y` with a pale glow `x`
+// a pixel above and a deeper `z` under it; `amt` < 0.55 breaks it into fading pieces (what is left a beat after).
+const bolt = (sh, a, b, amt, seed, z) => {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(L / 5)), pts = [a];
+  const nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L;
+  for (let i = 1; i < n; i++) { const u = i / n, k = (hash(seed * 7 + i) - 0.5) * 5.5; pts.push([a[0] + (b[0] - a[0]) * u + nx * k, a[1] + (b[1] - a[1]) * u + ny * k]); }
+  pts.push(b);
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (amt < 0.55 && hash(seed * 3 + i) > amt * 1.4) continue;
+    const core = amt < 0.55 ? "z" : "y";
+    sh.line([pts[i][0], pts[i][1] - 1], [pts[i + 1][0], pts[i + 1][1] - 1], amt < 0.55 ? "j" : "x", z);
+    if (amt >= 0.55) sh.line([pts[i][0], pts[i][1] + 1], [pts[i + 1][0], pts[i + 1][1] + 1], "z", z);
+    sh.line(pts[i], pts[i + 1], core, z + 0.01);
+  }
+  return pts;
+};
+// the free hand's shapes: `HAND` (relaxed), open (`palm`: the fingers carry on past the hand along the forearm), a
+// point (`point`: the fist with one finger out along the forearm), the grip on the staff (`grip2`: the FIST stamp)
+const freeHand = (sh, e, hd, z, p) => {
+  const L = Math.hypot(hd[0] - e[0], hd[1] - e[1]) || 1, ux = (hd[0] - e[0]) / L, uy = (hd[1] - e[1]) / L, SK = { d: "k", b: "K", l: "L" };
+  if ((p.grip2 || 0) > 0.5) return sh.stamp(FIST, Math.round(sh.gx(hd[0])) - sh.ox, hd[1], z + 1.3, { ax: 2, ay: 2 });
+  if ((p.point || 0) > 0.5) {
+    sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2, SK, z + 0.1, { lit: () => true });
+    return sh.tube([[hd[0] + ux * 1.2, hd[1] + uy * 1.2 - 0.6], [hd[0] + ux * 5.2, hd[1] + uy * 5.2 - 0.6]], [1.3, 1.1], SK, z + 0.12, { lit: () => true });
+  }
+  if ((p.palm || 0) > 0.5) return sh.tube([[hd[0] - ux * 0.5, hd[1] - uy * 0.5], [hd[0] + ux * 3, hd[1] + uy * 3]], [2, 1.6], SK, z + 0.1, { lit: (u) => u < 0.5 });
+  return sh.stamp(HAND, hd[0], hd[1] + 0.5, z + 0.1, { ax: 2, ay: 0 });
+};
+// THE ROLLING FOOT (cutscene clips, Wren's pilot's technique): the FOOT stamp as a polygon round its cells about a
+// whole-pixel origin (the ankle's column, the ground row), rolled by `ang` (> 0 heel up about the ball, < 0 toe up about
+// the heel). Flat, it is the stamp itself.
+const FOOT_PTS = [[-2.45, -2.45], [2.45, -2.45], [4.45, -1.45], [4.45, -0.55], [3.45, 0.45], [-1.45, 0.45], [-2.45, -0.55]];
+const footPoly = (sh, an, ang, z) => {
+  if (Math.abs(ang) < 0.08) return sh.stamp(FOOT, an[0], an[1] + BONES.ankle, z, { ax: 2, ay: 2 });
+  const c0 = Math.round(sh.gx(an[0])), r0 = Math.round(sh.gy(an[1] + BONES.ankle) - 0.0001);
+  const pv = ang >= 0 ? [2.8, -0.2] : [-1.6, -0.2], cs = Math.cos(ang), sn = Math.sin(ang);
+  const pts = FOOT_PTS.map(([x, y]) => { const dx = x - pv[0], dy = y - pv[1]; return [c0 + pv[0] + dx * cs + dy * sn, r0 + pv[1] - dx * sn + dy * cs]; });
+  return sh.poly(pts.map(([gx, gy]) => [gx - sh.ox, gy - (sh.h - 0.5)]), { d: "b", b: "B", l: "B" }, z, { lit: () => false });
+};
+// the foot's roll on the walk's own foot clock (q: 0 lands, 0.5 lifts; rig.js walkPose)
+const ss = (t) => { t = R.clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+export const rollAng = (q) => {
+  q = ((q % 1) + 1) % 1;
+  if (q < 0.5) return -0.38 * (1 - ss(q / 0.12)) + 0.5 * ss((q - 0.3) / 0.2);
+  const u = (q - 0.5) * 2;
+  return 0.5 + 0.1 * Math.sin(Math.PI * ss(u / 0.3)) - 0.5 * ss((u - 0.05) / 0.55) - 0.38 * ss((u - 0.5) / 0.5);
+};
+
+// one side frame. o: { clip, name, dl: [chest ms, head ms] late (cutscenes: the trunk's whole-pixel moves come on
+// different frames), roll: the rolling foot (true on a walk: its clock; else the pose's rN / rF) }
+export const drawSide = (sh, F, o = {}) => {
+  const { sk } = F, { p, P } = sk, clip = o.clip;
+  let { C, N, sN, sF, eN, eF, hdN, hdF } = sk;
+  const { hN, hF, kN, kF, anN, anF } = sk;
   const rnd = (v) => Math.round(v);
+  // the chest and head a beat late, each on a WHOLE pixel (what hangs from them is placed from the same anchor); the
+  // arms ride the late chest
+  if (o.dl) {
+    const snap = (q) => [Math.round(sh.gx(q[0])) - sh.ox, Math.round(sh.gy(q[1]) - 0.0001) - (sh.h - 0.5)];
+    const Cl = snap(F.at(F.ph - o.dl[0] / clip.ms).C), Nl = snap(F.at(F.ph - o.dl[1] / clip.ms).N), dC = [Cl[0] - C[0], Cl[1] - C[1]];
+    const add = (q) => [q[0] + dC[0], q[1] + dC[1]];
+    [sN, sF, eN, eF, hdN, hdF] = [sN, sF, eN, eF, hdN, hdF].map(add); C = Cl; N = Nl;
+  }
+  const skD = o.dl ? { ...sk, C, N, sN, sF, eN, eF, hdN, hdF } : sk;
   // follow-through, simulated over the clip: the hair (4 links off the head), the hem (off the hips), the mantle's tail
   const hairO = chain(clip, "hair", (q) => q.N[0] + (q.p.sway || 0) * 1.3, 4, 230, 7, 4)(F.ph);
   const hemO = chain(clip, "hem", (q) => q.P[0] + (q.p.sway || 0) * 0.6, 2, 330, 9, 3.5)(F.ph);
@@ -209,12 +281,14 @@ const drawSide = (sh, F, o = {}) => {
   // the mantle's tail behind her shoulders, trailing
   sh.poly([[C[0] - 7.5, C[1] - 1.5], [C[0] - 3, C[1] + 1], [C[0] - 4 + tailO[1] * 0.6, C[1] + 7], [C[0] - 7.5 + tailO[1], C[1] + 8.5], [C[0] - 9.5 + tailO[0], C[1] + 3]], MANT, 1.5, MB);
   // the legs walk under the robe (tapered: thigh > knee > shin); only the boots (and a lifted shin) show below the hem
-  const leg = (h, k, an, z, lift) => {
+  const leg = (h, k, an, z, lift, ang) => {
     sh.tube([h, k, an], [2.9, 2.4, 2.1], { d: "b", b: "B", l: "B" }, z);
+    if (o.roll) return footPoly(sh, an, ang, z + 0.2);
     const toe = lift > 0.9 * K && k[0] - an[0] > 3;
     sh.stamp(toe ? FOOT_TOE : FOOT, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 2, ay: toe ? 3 : 2 });
   };
-  leg(hF, kF, anF, 2, p.fF[1]); leg(hN, kN, anN, 2.5, p.fN[1]);
+  const walking = o.roll && /walk/.test(o.name || "");
+  leg(hF, kF, anF, 2, p.fF[1], walking ? rollAng(F.ph + 0.5) : p.rF || 0); leg(hN, kN, anN, 2.5, p.fN[1], walking ? rollAng(F.ph) : p.rN || 0);
   // the skirt on P: the hem spreads with the feet, kicks up over the stepping foot, and lags / snaps with the spring
   const fx0 = Math.min(anN[0], anF[0]), fx1 = Math.max(anN[0], anF[0]), fc = (anN[0] + anF[0]) / 2;
   const hemF = Math.max(fx1 + 5.5, fc + 9) + hemO[1] * 0.7, hemB = Math.min(fx0 - 6, fc - 10) + hemO[1] * 1.5;
@@ -236,38 +310,63 @@ const drawSide = (sh, F, o = {}) => {
   sh.line([C[0] + 0.5, C[1] + 3], [P[0] + 0.5, P[1] - 3.5], "q", 4.05);
   sh.line([C[0] - 1.5, C[1] + 3], [P[0] - 1.5, P[1] - 3.5], "V", 4.05);
   sh.stamp(BELT, P[0], P[1], 4.5, { ax: 2, ay: 4 });
+  // the staff's angle from the (late) staff forearm
+  const a = staffAngle(skD), slide = slideOf(p, a);
   // the free arm's wide sleeve (over the mantle when raised to gesture, still under her head), its hand out of the mouth
   // At the cast's thrust the free hand reaches out ABOVE the staff, as the game's does: that arm's shoulder is on her back
   // (screen left) here, so as the arm rises past 1.2 rad its shoulder is carried round to the chest's front edge (k), the
   // same arm angle and reach solved again by the game's own ik (elbow folding down), and the check reads the arm drawn.
-  const ka = R.clamp((p.aF[0] - 1.2) / 0.35, 0, 1);
+  // `grip2` (the two-handed casts): the free hand closes on the shaft a hand's width under the staff fist (ik to it).
+  const g2 = R.clamp(p.grip2 || 0, 0, 1), ka = Math.max(R.clamp((p.aF[0] - 1.2) / 0.35, 0, 1), g2, R.clamp(p.fore || 0, 0, 1));   // fore: a gesture brings the shoulder round
   let sF2 = sF, eF2 = eF, hdF2 = hdF;
   if (ka > 0) {
     sF2 = [sF[0] + (C[0] + 3.5 - sF[0]) * ka, sF[1] + 0.5 * ka];
-    const L = (BONES.upper + BONES.fore) * p.aF[1], r = R.ik(sF2[0], sF2[1], sF2[0] + Math.sin(p.aF[0]) * L, sF2[1] + Math.cos(p.aF[0]) * L, BONES.upper, BONES.fore, 1);
+    const L = (BONES.upper + BONES.fore) * p.aF[1];
+    let tx = sF2[0] + Math.sin(p.aF[0]) * L, ty = sF2[1] + Math.cos(p.aF[0]) * L;
+    if (g2 > 0) { const gx = Math.round(sh.gx(hdN[0])) + 0.5 - sh.ox - Math.sin(a) * 9, gy = hdN[1] + Math.cos(a) * 9; tx += (gx - tx) * g2; ty += (gy - ty) * g2; }
+    const r = R.ik(sF2[0], sF2[1], tx, ty, BONES.upper, BONES.fore, 1);
     eF2 = r.mid; hdF2 = r.end;
   }
-  const fz = ka > 0.5 ? 6.2 : 5;
+  // raised to gesture (open hand, a point, the grip): the whole free arm passes IN FRONT of the staff, under the head
+  const fore = ka > 0.5 && (p.palm > 0.5 || p.point > 0.5 || g2 > 0.5), fz = fore ? 6.62 : ka > 0.5 ? 6.2 : 5;
   sleeve(sh, sF2, eF2, hdF2, fz, -tailO[0] * 0.4);
-  sh.stamp(HAND, hdF2[0], hdF2[1] + 0.5, fz + 0.1, { ax: 2, ay: 0 });
+  freeHand(sh, eF2, hdF2, ka > 0.5 ? Math.max(fz, 6.6) : fz, p);
   // the staff arm's sleeve (under the mantle's edge, under the head)
   sleeve(sh, sN, eN, hdN, 5.2, -tailO[0] * 0.4);
+  // a breath lifts the mantle with the chest (the stamp rides C, which carries `rise`)
   sh.stamp(MANTLE, C[0], C[1], 6, { ax: 9, ay: 2, ...MB });
   // the neck under the head (so a lifted or thrown head never opens a gap over the mantle) and hair behind it
   sh.poly([[N[0] - 1.5, N[1] - 3], [N[0] + 5, N[1] - 3], [C[0] + 5, C[1] - 0.5], [C[0] - 1.5, C[1] - 0.5]], { d: "k", b: "k", l: "K" }, 5.9);
   sh.poly([[N[0] - 6, N[1] - 8], [N[0] - 1, N[1] - 8], [N[0] - 1, C[1] + 1], [N[0] - 7, C[1] + 1]], HAIR, 5.95);
-  sh.stamp(HEAD, N[0], N[1], 7, { ax: 7, ay: 12 });
-  // the staff (under the head, so it never covers her face) and the fist round it
-  const a = staffAngle(sk), slide = R.clamp((a - 0.3) * 40, 0, 12);
+  sh.stamp(mouthed((p.blink || 0) > 0.5 ? HEAD_BLINK : HEAD, Math.round(p.mouth || 0)), N[0], N[1], 7, { ax: 7, ay: 12 });
   // the thrust's streak: a trail of spell light from where the crystal was a beat ago
-  if (o.name === "attack" && a > 0.3) {
+  if ((o.name === "attack" || o.name === "storm") && a > 0.3) {
     const t0 = tipOf(F.lag1), t1 = tipOf(sk), d = Math.hypot(t1[0] - t0[0], t1[1] - t0[1]);
     if (d > 6) for (let i = 1; i < 5; i++) { const u = i / 6; sh.dot(t0[0] + (t1[0] - t0[0]) * u, t0[1] + (t1[1] - t0[1]) * u, i > 2 ? "x" : "z", 6.55); sh.dot(t0[0] + (t1[0] - t0[0]) * u + 0.5, t0[1] + (t1[1] - t0[1]) * u + 1, "z", 6.55); }
   }
+  // the staff (under the head, so it never covers her face) and the fist round it
   const cpos = drawStaff(sh, hdN, a, 6.6, p.glow || 0, p.crackle || 0, Math.round(F.ph * 40), slide);
+  // Chain Storm's bolt leaves the crystal for the foe ahead (and forks on to a second); Thunderclap's strikes the crystal
+  // from the sky. Free-flying light: FX letters only.
+  const seed = Math.round(F.ph * 97);
+  if ((p.bolt || 0) > 0.05) {
+    const end = [sh.w - sh.ox - 2, -30 + 4 * (1 - p.bolt)], pts = bolt(sh, [cpos[0] + 3, cpos[1]], end, p.bolt, seed, 6.58);
+    if (p.bolt < 0.9 && p.bolt > 0.3) bolt(sh, pts[Math.floor(pts.length * 0.6)], [end[0] - 6, -8], p.bolt, seed + 5, 6.58);
+  }
+  // Thunderclap's ring: the clap runs out along the ground round her feet (front half over her, back half behind)
+  if ((p.ring || 0) > 0.05 && p.ring < 0.999) {
+    const fcx = (anN[0] + anF[0]) / 2 + 1, rx = 9 + 30 * p.ring, ry = 2.5 + 3 * p.ring, n = 28;
+    const ch = p.ring < 0.45 ? "y" : p.ring < 0.75 ? "x" : "j";
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2, a1 = ((i + 1) / n) * Math.PI * 2;
+      if (p.ring > 0.75 && i % 3 === 2) continue;                      // breaking up as it spreads
+      sh.line([fcx + Math.cos(a0) * rx, -ry - 0.6 + Math.sin(a0) * ry], [fcx + Math.cos(a1) * rx, -ry - 0.6 + Math.sin(a1) * ry], ch, Math.sin(a0 + 0.1) > 0 ? 8 : 0.5);
+    }
+  }
+  if ((p.strike || 0) > 0.05) bolt(sh, [cpos[0] - 3, -sh.h + 1], [cpos[0], cpos[1] - 4], p.strike, seed + 11, 6.58);
   litBy(sh, cpos, p.glow || 0, p.crackle || 0, F.ph);
   sh.stamp(FIST, rnd(sh.gx(hdN[0])) - sh.ox, hdN[1], 7.5, { ax: 2, ay: 2 });
-  return ka > 0 ? { ...sk, sF: sF2, eF: eF2, hdF: hdF2 } : sk;
+  return ka > 0 || o.dl ? { ...skD, sF: sF2, eF: eF2, hdF: hdF2 } : sk;
 };
 
 // ---- toward us (s +1) and away (s -1): the side walk's skeleton, the body redrawn as the game's views do ----
@@ -335,7 +434,7 @@ const drawView = (sh, F, s) => {
 };
 
 // ---- the game's clips, scaled ----
-const SIDE = {
+export const SIDE = {
   walk: { ...GAME.walk, pose: (ph) => straightWalk(spread(GAME.walk.pose(ph)), BONES) },
 
   // Fable's fix: at the thrust she raises the fist (up to +0.35 on the staff arm, weighted by the lunge's lean), so the
@@ -346,14 +445,55 @@ const SIDE = {
     const g = GAME.attack.pose(ph), k = R.clamp((g.lean || 0) / 0.24, 0, 1), gath = ph > 0.05 && ph < 0.56 ? Math.sin(Math.PI * (ph - 0.05) / 0.51) : 0;
     return spread({ ...g, aN: [g.aN[0] + 0.35 * k, g.aN[1], g.aN[2]], lean: (g.lean || 0) - 0.2 * gath + 0.06 * k, hy: (g.hy || 0) - 0.9 * gath, hx: (g.hx || 0) - 0.8 * gath + 1.6 * k }, 2.5);
   } },
+
+  // IDLE: the game's own (8 frames, 2 s): a breath (rise), the crystal's light breathing a beat behind (glow), the hair
+  // swaying with it, a blink. Standing in the ready's stance.
+  idle: { ...GAME.idle, pose: (ph) => spread(GAME.idle.pose(ph), 2.5) },
+
+  // CHAIN STORM (keyed; the game has no pose for it): a big TWO-HANDED cast. Anticipation: she winds the other way, the
+  // free hand closing on the shaft, the staff drawn back over her shoulder, chest back, head back, the light gathering
+  // to a crackle; the drive (in3): a lunge, both hands thrust the staff at the foe and the bolt leaves the crystal (it
+  // forks on to a second foe as it breaks up); overshoot (out) a touch further; recoil; settle to the ready.
+  storm: { n: 14, ms: 1200, loop: false, lag: 0.07, w: 96, pose: (ph) => spread({ ...R.sampleKeys([
+    { t: 0, p: READY_G },
+    { t: 0.1, e: "io", p: { ...READY_G, rx: -0.3, drop: 0.3, lean: -0.035, twist: -0.1, hy: -0.2, aN: [0.85, 0.72, 0], wrist: 0.1, aF: [0.7, 0.8, 0], grip2: 0.7, glow: 0.5, fN: [-2.2, 0], fF: [2.2, 0] } },
+    { t: 0.3, e: "out", p: { ...READY_G, rx: -1.0, drop: 0.7, lean: -0.12, twist: -0.3, hx: -0.7, hy: -0.8, aN: [0.72, 0.6, 0], wrist: 0.25, aF: [0.9, 0.8, 0], grip2: 1, glow: 1.0, crackle: 0.6, fN: [-2.4, 0], fF: [2.2, 0] } },
+    { t: 0.46, e: "io", p: { ...READY_G, rx: -1.1, drop: 0.8, lean: -0.14, twist: -0.35, hx: -0.8, hy: -0.9, aN: [0.68, 0.58, 0], wrist: 0.28, aF: [0.9, 0.8, 0], grip2: 1, glow: 1.4, crackle: 1, fN: [-2.4, 0], fF: [2.2, 0] } },
+    { t: 0.56, e: "in3", p: { ...READY_G, rx: 2.0, drop: 1.1, lean: 0.22, twist: 0.7, hx: 0.6, hy: 0.2, aN: [0.95, 1, 0], aF: [1.1, 1, 0], grip2: 1, glow: 1.8, crackle: 1, bolt: 1, fN: [-2.8, 0], fF: [5, 0] } },
+    { t: 0.66, e: "out", p: { ...READY_G, rx: 2.5, drop: 1.3, lean: 0.27, twist: 0.8, hx: 0.8, hy: 0.3, aN: [0.85, 1, 0], aF: [1.1, 1, 0], grip2: 1, glow: 1.4, crackle: 0.7, bolt: 0.75, fN: [-2.8, 0], fF: [5, 0] } },
+    { t: 0.8, e: "io", p: { ...READY_G, rx: 1.4, drop: 0.8, lean: 0.1, twist: 0.4, hx: 0.3, aN: [0.9, 0.95, 0], aF: [0.8, 0.9, 0], grip2: 0.4, glow: 0.8, crackle: 0.2, bolt: 0.35, fN: [-2.6, 0], fF: [4, 0] } },
+    { t: 0.91, e: "io", p: { ...READY_G, rx: 0.1, drop: 0.2, lean: -0.015, aN: [0.95, 0.86, 0], glow: 0.3, fN: [-1.9, 0], fF: [2.3, 0] } },
+    { t: 1, e: "io", p: READY_G },
+  ], ph), bolt: ph < 0.53 ? 0 : ph < 0.66 ? 1 : ph < 0.74 ? 0.75 : ph < 0.86 ? 0.35 : 0 }, 2.5) },
+
+  // THUNDERCLAP: the game's `sky` (raise, hold, crackle, hold) made 14 frames. Anticipation: she sinks and dips the staff;
+  // the raise (the arm straightens, its elbow changes fold only while straight, then lifts overhead, the wrist keeping
+  // the staff upright; overshoot); the hold as the light builds; the strike: the sky's bolt hits the crystal, the light
+  // floods her; the hold; the staff comes down and settles to the ready.
+  thunder: { n: 14, ms: 1300, loop: false, lag: 0.06, h: 88, w: 100, ox: 46, pose: (ph) => spread({ ...R.sampleKeys([
+    { t: 0, p: READY_G },
+    { t: 0.12, e: "io", p: { ...READY_G, drop: 0.8, lean: 0.06, hy: 0.5, twist: 0.1, aN: [0.75, 0.8, 0], aF: [0.3, 0.8, 0], glow: 0.4 } },
+    { t: 0.26, e: "in", p: { ...READY_G, drop: 0.1, rise: 0.5, lean: -0.02, hy: -0.2, aN: [1.6, 1.02, 0], aF: [1.1, 0.9, 0], glow: 0.7 } },
+    { t: 0.27, e: "lin", p: { ...READY_G, drop: 0.05, rise: 0.55, lean: -0.022, hy: -0.25, aN: [1.65, 1.02, 1], aF: [1.15, 0.9, 0], glow: 0.72 } },
+    { t: 0.38, e: "over", p: { ...READY_G, rise: 1.2, lean: -0.06, hy: -0.8, hx: -0.3, twist: -0.15, aN: [2.72, 0.86, 1], wrist: 0.35, aF: [1.7, 0.88, 0], palm: 1, glow: 1.0, crackle: 0.5 } },
+    { t: 0.5, e: "io", p: { ...READY_G, rise: 1.0, lean: -0.05, hy: -0.7, hx: -0.3, twist: -0.12, aN: [2.66, 0.87, 1], wrist: 0.35, aF: [1.6, 0.9, 0], palm: 1, glow: 1.3, crackle: 1 } },
+    { t: 0.6, e: "in3", p: { ...READY_G, rise: 0.8, drop: 0.3, lean: -0.04, hy: -0.5, hx: -0.2, twist: -0.1, aN: [2.62, 0.88, 1], wrist: 0.35, aF: [1.8, 0.85, 0], palm: 1, glow: 1.8, crackle: 1, strike: 1 } },
+    { t: 0.7, e: "out", p: { ...READY_G, rise: 1.0, lean: -0.05, hy: -0.6, hx: -0.3, twist: -0.12, aN: [2.66, 0.87, 1], wrist: 0.35, aF: [1.65, 0.88, 0], palm: 1, glow: 1.4, crackle: 0.8, strike: 0.4 } },
+    { t: 0.8, e: "io", p: { ...READY_G, rise: 0.9, lean: -0.04, hy: -0.5, aN: [2.62, 0.88, 1], wrist: 0.35, aF: [1.5, 0.9, 0], palm: 1, glow: 1.1, crackle: 0.4 } },
+    { t: 0.87, e: "in", p: { ...READY_G, rise: 0.4, lean: -0.01, hy: -0.1, aN: [1.65, 1.02, 1], aF: [1.0, 0.9, 0], glow: 0.6 } },
+    { t: 0.88, e: "lin", p: { ...READY_G, rise: 0.38, lean: -0.01, hy: -0.1, aN: [1.6, 1.02, 0], aF: [0.95, 0.9, 0], glow: 0.58 } },
+    { t: 0.95, e: "out", p: { ...READY_G, drop: 0.4, lean: 0.02, hy: 0.2, aN: [0.85, 0.84, 0], aF: [0.2, 0.88, 0], glow: 0.3 } },
+    { t: 1, e: "io", p: READY_G },
+  ], ph), ring: ph < 0.58 ? 0 : R.clamp((ph - 0.58) / 0.3, 0.12, 1) }, 2.5) },
 };
+export { spread, READY_G, K };
 const out = {}; export const PROBLEMS = [];
 for (const [name, s] of [["front", 1], ["back", -1]]) {
   const b = bake({ w: 44, h: H, ox: 21, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { const V = drawView(sh, F, s); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {
-  const b = bake({ w: W, h: H + 8, ox: OX, clip, bones: BONES, name, check: checkSide, draw: (sh, F) => drawSide(sh, F, { name, clip }) });
+  const b = bake({ w: clip.w || W, h: clip.h || H + 8, ox: clip.ox || OX, clip, bones: BONES, name, check: checkSide, draw: (sh, F) => drawSide(sh, F, { name, clip }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
-export const CLIPS = { walk: out.walk, front: out.front, back: out.back, attack: out.attack };
+export const CLIPS = { idle: out.idle, walk: out.walk, front: out.front, back: out.back, attack: out.attack, storm: out.storm, thunder: out.thunder };

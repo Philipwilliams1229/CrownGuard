@@ -1,7 +1,9 @@
 // The hero rig's worked example: WREN (picked idle: concept/hero-new-wren-eyes-2.js) animated on the game's skeleton.
 // Poses are the game's own (src/render/pix/fig-archer.js: READY, the idle, the walk, the attack's seven keys), scaled to
 // this figure; concept/hero-rig.js draws them. Brief: art/briefs/hero-rig.md, art/briefs/hero-rig-artist.md.
-// Clips: walk (side, facing right), front (walking toward us), back (walking away), attack (side), stand (the idle).
+// Clips: walk (side, facing right), front (walking toward us), back (walking away), attack (side), idle (the game's idle;
+// was `stand`), volley (Arrow Volley: the game's `sky` keys at 8 frames, the draw raised high), heart (Heartseeker: a long,
+// held, faintly shaking full draw, the loose, the follow-through). Fourth pass.
 import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-wren-eyes-2.js";
 import { CLIPS as BKC } from "./hero-new-wren-back.js";
@@ -140,13 +142,14 @@ const drawSide = (sh, F, o = {}) => {
   // the loosed arrow (the game draws it as fx): on the first two frames after the loose, flying on ahead of the bow hand
   let loosed = -1;
   if (o.flight != null && p.arrow <= 0.5) {
-    const was = (k) => o.flight(F.ph - k) > 0.5; loosed = was(o.step) ? 0 : was(2 * o.step) ? 1 : -1;
+    const was = (k) => o.flight(o.loop ? (((F.ph - k) % 1) + 1) % 1 : F.ph - k) > 0.5; loosed = was(o.step) ? 0 : was(2 * o.step) ? 1 : -1;
     if (loosed >= 0) {
-      const k = loosed, y = hdF[1] - 0.5, x0 = hdF[0] + 5 + 16 * k, x1 = hdF[0] + 15 + 16 * k;
-      sh.line([x0 - 5, y], [x0 - 1, y], "y", 5.4);
-      sh.line([x0 + 1, y], [x1, y], "x", 5.5);
-      sh.line([x1, y], [x1 + 1.6, y], "y", 5.51);
-      sh.line([x0, y], [x0 + 1.6, y], "z", 5.51);
+      // it flies on along the shot's line (o.dir: level for the attack, raised high for the volley)
+      const k = loosed, [ux, uy] = o.dir || [1, 0], O = [hdF[0], hdF[1] - 0.5], at = (d) => [O[0] + ux * d, O[1] + uy * d], d0 = 5 + 16 * k, d1 = 15 + 16 * k + (o.long || 0);
+      sh.line(at(d0 - 5 - (o.long || 0)), at(d0 - 1), "y", 5.4);
+      sh.line(at(d0 + 1), at(d1), "x", 5.5);
+      sh.line(at(d1), at(d1 + 1.6), "y", 5.51);
+      sh.line(at(d0), at(d0 + 1.6), "z", 5.51);
     }
   }
   // legs: one tapering tube each, the boot wider over the shin (its top the light cuff), then the foot as it rolls
@@ -300,8 +303,8 @@ const SIDE = {
     n: 8, ms: 680, loop: true, lag: 0.08,
     pose: (ph) => { const w = R.walkPose(ph, { stride: 5.6 * K * 0.92, lift: 2.8 * K, swing: 0.5, bob: 1.2 * K }), a = Math.cos(ph * TAU); return straightWalk(spreadWalk({ ...w, aF: [0.62 + 0.14 * a, 0.74, 0], bow: 0.5 + 0.08 * a, draw: 0, arrow: 0 }), WALK_BONES); },   // fourth pass: knees straight at heel strike and mid-stance
   },
-  // the game's idle: a slow breath (rise), the bow arm settling, a sway, a blink
-  stand: {
+  // the game's idle: a slow breath (rise), the bow arm settling, a sway, a blink (fourth pass: renamed from `stand`)
+  idle: {
     n: 8, ms: 1900, loop: true, lag: 0.1,
     pose: (ph) => { const b = Math.sin(ph * TAU), b2 = Math.sin(ph * TAU - 1); return spread({ ...READY, rise: (0.5 + 0.5 * b) * K, aF: [0.72, 0.78 - 0.03 * (0.5 + 0.5 * b), 0], bow: 0.32 + 0.02 * b2, sway: b2 * 0.8, blink: ph >= 0.5 && ph < 0.62 ? 1 : 0 }); },
   },
@@ -319,14 +322,59 @@ SIDE.attack = {
     { t: 1, e: "io", p: { ...READY, arrow: 1 } },
   ], ph)),
 };
+// ---- Arrow Volley (the game's `sky` clip: full draw aimed high, the loose, the reach to the quiver, the nock; 4 frames
+// 400 ms in the game). Here the same keys as a loop of 8 frames, 800 ms (the same 100 ms a pose), so each reads at 1x.
+// Numbers changed from the game's SKY, because this build's near shoulder sits ~6 px further back than the game's:
+// the bow arm is raised to 2.45 (game 2.2) and the draw hand set at the chin (aN [1.66, 0.64]) so the shot's line runs
+// chin -> bow hand, 38 degrees up, under the face; the nock keeps the drawing elbow up (flip 1) so the elbow never
+// pops between nock and draw. Between the quiver and the nock the hand stays behind her head (draw 0) until it is
+// below the chin, so the arm never crosses the face.
+const SKY_DIR = [Math.cos(-0.66), Math.sin(-0.66)];
+const V_NOCK = { aF: [1.8, 0.85, 0], bow: -0.2, aN: [1.62, 0.92, 1], draw: 0.2, arrow: 1, lean: -0.03, twist: -0.4, hy: -0.2, rise: 0.2 };
+const V_DRAW = { aF: [2.45, 1, 0], bow: -0.66, aN: [1.66, 0.64, 1], draw: 1, arrow: 1, lean: -0.1, twist: -0.7, rise: 0.8, hy: -0.6 };
+SIDE.volley = {
+  n: 8, ms: 800, loop: true, lag: 0.06,
+  pose: (ph) => spread({ fN: [-2.4, 0], fF: [2.6, 0], ...R.sampleKeys([
+    { t: 0, p: V_NOCK },
+    { t: 0.22, e: "io", p: V_DRAW },
+    { t: 0.4, e: "io", p: { ...V_DRAW, aN: [1.69, 0.61, 1], rise: 0.95, lean: -0.11, draw: 1.1 } },
+    { t: 0.48, e: "in3", p: { aF: [2.4, 1, 0], bow: -0.52, aN: [3.25, 0.6, 1], draw: 0, arrow: 0, lean: -0.06, twist: -0.9, rise: 0.5, hy: -0.6 } },
+    { t: 0.62, e: "out", p: { aF: [2.1, 0.96, 0], bow: -0.34, aN: [3.3, 0.55, 1], draw: 0, arrow: 0, lean: -0.03, twist: -0.8, hy: -0.3 } },
+    { t: 0.82, e: "io", p: { aF: [1.95, 0.92, 0], bow: -0.28, aN: [2.85, 0.6, 1], draw: 0, arrow: 0, lean: -0.03, twist: -0.6, hy: -0.3, rise: 0.1 } },
+    { t: 1, e: "io", p: V_NOCK },
+  ].map((k) => ({ ...k, p: { fN: [-2.4, 0], fF: [2.6, 0], ...k.p } })), ph) }),
+};
+// ---- Heartseeker: the attack's own keys stretched into a long, held, aimed shot. Raise and draw with the chest leaning
+// back (anticipation), a held full draw that shakes faintly as it is held (the bow hand, the string hand and the
+// chest tremble by a fraction of a pixel, growing), the loose (in3), the string hand flying back past the shoulder and
+// the chest driving after the shot (follow-through, overshoot), the settle and the next arrow. 16 frames, 1400 ms.
+const H_DRAW = { aw: 1, rx: -0.8, lean: -0.09, twist: -0.8, rise: 1, aF: [1.52, 1, 0], bow: 0, aN: [1.47, 0.68, 1], draw: 1, arrow: 1, hy: -0.2, fN: [-2.6, 0], fF: [2.8, 0] };
+const shake = (ph) => { const a = 0.9 * R.clamp((ph - 0.3) / 0.32, 0, 1) * (ph < 0.66 ? 1 : 0), s = Math.sin(ph * TAU * 7.5 + 0.8) * a; return s; };
+SIDE.heart = {
+  n: 16, ms: 1400, loop: false, lag: 0.05,
+  pose: (ph) => {
+    const p = R.sampleKeys([
+      { t: 0, p: { ...READY, arrow: 1 } },
+      { t: 0.1, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.2, 0.56, 0], draw: 0.15, arrow: 1, twist: -0.2, drop: 0.4, fN: [-2, 0], fF: [2.2, 0] } },
+      { t: 0.26, e: "out", p: { ...H_DRAW, rx: -0.9, lean: -0.11, rise: 0.8, hy: -0.4 } },
+      { t: 0.34, e: "io", p: { ...H_DRAW } },
+      { t: 0.64, e: "io", p: { ...H_DRAW, aN: [1.44, 0.66, 1], draw: 1.15, rise: 1.1, lean: -0.1 } },
+      { t: 0.68, e: "in3", p: { aw: 1, rx: -0.2, lean: 0.02, twist: -1.05, rise: 0.6, aF: [1.5, 1, 0], bow: 0.1, aN: [2.85, 0.62, 1], draw: 0, arrow: 0, hx: 0.4, fN: [-2.6, 0], fF: [2.8, 0] } },
+      { t: 0.78, e: "out", p: { aw: 0.6, rx: 0.2, lean: 0.03, twist: -0.95, rise: 0.4, aF: [1.45, 1, 0], bow: 0.18, aN: [3.2, 0.6, 1], draw: 0, arrow: 0, hx: 0.5, fN: [-2.6, 0], fF: [2.8, 0] } },
+      { t: 0.88, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.2, 0.56, 0], draw: 0.15, arrow: 1, twist: -0.2, fN: [-2, 0], fF: [2.2, 0] } },
+      { t: 1, e: "io", p: { ...READY, arrow: 1 } },
+    ], ph), k = shake(ph);
+    return spread({ ...p, rise: p.rise + 0.35 * k, aF: [p.aF[0] + 0.03 * k, p.aF[1], p.aF[2]], aN: [p.aN[0] - 0.035 * k, p.aN[1], p.aN[2]], bow: p.bow + 0.025 * k });
+  },
+};
 const out = {}; export const PROBLEMS = [];
 for (const [name, drawView] of [["front", drawFront], ["back", drawBack]]) {
   const b = bake({ w: 44, h: H, ox: 20.5, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { const V = drawView(sh, F); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {
-  const atk = name === "attack";        // the attack's sheet is wider: the loosed arrow flies on past the bow
-  const b = bake({ w: atk ? 82 : W, h: H, ox: OX, clip, bones: name === "walk" ? WALK_BONES : BONES, name, draw: (sh, F) => drawSide(sh, F, { walk: name === "walk", flight: atk ? (q) => clip.pose(q).arrow : null, step: 1 / (clip.n - 1) }) });
+  const atk = name === "attack" || name === "heart" || name === "volley";        // the shots' sheets are wider: the loosed arrow flies on past the bow
+  const b = bake({ w: atk ? 82 : W, h: H, ox: OX, clip, bones: name === "walk" ? WALK_BONES : BONES, name, draw: (sh, F) => drawSide(sh, F, { walk: name === "walk", flight: atk ? (q) => clip.pose(q).arrow : null, step: clip.loop ? 1 / clip.n : 1 / (clip.n - 1), loop: clip.loop, dir: name === "volley" ? SKY_DIR : null, long: name === "heart" ? 6 : 0 }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = out;

@@ -18,7 +18,7 @@ import { R, bake, checkSide, Sheet, straightWalk } from "./hero-rig.js";
 import { LEGEND as LW, FX as FXW, BONES as BW } from "./hero-rig-wren.js";
 import { CLIPS as IDLE } from "./hero-new-wren-eyes-2.js";
 
-export const NAME = "Wren, cutscene pilot (walk16, idle, hail)";
+export const NAME = "Wren, cutscene clips (walk16, idle, hail, talk, nod, point)";
 export const LEGEND = { ...LW };
 export const FX = FXW;
 export const BONES = { ...BW };
@@ -47,6 +47,12 @@ const spread = spreadBy(BONES), spreadWalk = spreadBy(WALK_BONES);
 const HEAD_R = { 1: [9, 13], 2: [9, 13], 3: [9, 18], 4: [9, 19], 5: [9, 21], 6: [12, 22], 7: [12, 24], 8: [12, 24], 9: [12, 25], 10: [11, 25], 11: [11, 23], 12: [10, 23], 13: [10, 23], 14: [10, 23], 15: [9, 22], 16: [9, 21], 17: [9, 21], 18: [9, 18] };
 const HEAD_CUT = [[0, 3, 0, 4], [4, 4, 0, 3], [15, 17, 0, 4]];
 const HEAD = erase(cut(F0, HEAD_R), HEAD_CUT), HEAD_BLINK = erase(cut(FBLINK, HEAD_R), HEAD_CUT);
+// talking mouths on the picked face (art/HERO-DIRECTION.md, draft face rules 4): the rose mouth (stamp col 11, row 13)
+// opens dark red: 1 px (a syllable), 1 x 2 (an open vowel); shut is the picked face's own mouth
+const mouthed = (rows, k) => { const g = rows.map((r) => [...r]); if (k >= 1) g[13][11] = "r"; if (k >= 2) g[14][11] = "r"; return g.map((r) => r.join("")); };
+const HEADS = [[HEAD, HEAD_BLINK], [mouthed(HEAD, 1), mouthed(HEAD_BLINK, 1)], [mouthed(HEAD, 2), mouthed(HEAD_BLINK, 2)]];
+// a lowered lid (draft face rule 2: the lash over the glint pixel only = half lid): the eyes drop as she nods
+const HEAD_LID = (() => { const g = HEAD.map((r) => [...r]); g[11][9] = "a"; return g.map((r) => r.join("")); })();
 const QUIVER = cut(F0, { 9: [8, 8], 10: [5, 9], 11: [4, 9], 12: [4, 9], 13: [5, 9], 14: [5, 9], 15: [5, 9], 16: [5, 9], 17: [5, 9], 18: [5, 9], 19: [5, 9], 20: [5, 9], 21: [6, 8] });
 const TORSO = [
   "..aFFFaSaFFFaa..",
@@ -77,16 +83,18 @@ const LEG_R = [2.9, 2.5, 2.3], BOOT_R = [2.7, 2.6];
 const cuffTone = (sh, a, b) => { const A = [Math.round(sh.gx(a[0])), Math.round(sh.gy(a[1]))], B = [Math.round(sh.gx(b[0])), Math.round(sh.gy(b[1]))], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
   return (i, j, ch, T) => (ch !== T.d && ((i - A[0]) * dx + (j - A[1]) * dy) / L < 2 ? "b" : ch); };
 const boot = (sh, k, an, z) => { const c = [k[0] * 0.4 + an[0] * 0.6, k[1] * 0.4 + an[1] * 0.6]; sh.tube([c, an], BOOT_R, "nNb", z, { lit: (u) => u < 0.5, tone: cuffTone(sh, c, an) }); };
-// the arm (as the board's); `palm` > 0.5 opens the hand: the fingers carry on past the fist along the forearm
-const armOf = (sh, s, e, hd, z, far, palm = 0) => {
+// the arm (as the board's). The hand is a FULL fist or open hand on every frame (fourth pass: on two hail frames the fist
+// sat inside the bracer's end and showed as a 1-2 px stub): it is drawn a pixel and a half on along the forearm, past the
+// bracer. hand: 0 fist, 1 open palm (the fingers carry on along the forearm), 2 pointing (fist + one finger, 3 px on)
+const armOf = (sh, s, e, hd, z, far, hand = 0) => {
   const m = (t) => [e[0] + (hd[0] - e[0]) * t, e[1] + (hd[1] - e[1]) * t];
+  const L = Math.hypot(hd[0] - e[0], hd[1] - e[1]) || 1, ux = (hd[0] - e[0]) / L, uy = (hd[1] - e[1]) / L, on = (d) => [hd[0] + ux * d, hd[1] + uy * d];
   sh.tube([s, e], [3, 2.5], far ? "fFf" : "fFv", z, GREEN);
   sh.tube([e, m(0.3)], [2.4, 2.3], "cCC", z + 0.05);
   sh.tube([m(0.3), hd], [2.3, 2.1], far ? "nNN" : "Nbb", z + 0.06, { lit: (u) => u < 0.5 });
-  if (palm > 0.5) {
-    const L = Math.hypot(hd[0] - e[0], hd[1] - e[1]) || 1, ux = (hd[0] - e[0]) / L, uy = (hd[1] - e[1]) / L;
-    sh.tube([hd, [hd[0] + ux * 2.6, hd[1] + uy * 2.6]], [2, 1.6], "sSk", z + 0.1);
-  } else sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2, "sSk", z + 0.1);
+  if (hand > 1.5) { sh.tube([on(0.6), on(1.4)], 2, "sSk", z + 0.1); sh.tube([on(2.2), on(4.6)], [1.3, 1.1], "sSS", z + 0.09, { lit: () => true }); }
+  else if (hand > 0.5) sh.tube([on(0.4), on(3)], [2, 1.7], "sSk", z + 0.1);
+  else sh.tube([on(1), on(1.5)], 2, "sSk", z + 0.1);
 };
 const BOW_R = [1.5, 2, 2.2, 2, 1.5];
 const softHead = (sh, N, z, tx, ty) => {
@@ -187,61 +195,120 @@ const drawSide = (sh, F, o = {}) => {
   const ty = o.walk ? step * 1.2 : soft(S.n[1] * o.gain[0] * 0.8, 2);
   DEBUG.push({ P: Ps, C: Cs, Cb, N: hN0, tx, ty, t });
   softHead(sh, hN0, 5.8, tx, ty);
-  sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
+  sh.stamp((p.lid || 0) > 0.5 && !(p.blink > 0.5) ? HEAD_LID : HEADS[R.clamp(Math.round(p.mouth || 0), 0, 2)][p.blink > 0.5 ? 1 : 0], hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
   // the near arm in front of her (raised past her shoulder in the hail: still in front, never over the face)
-  armOf(sh, add(sN, dC), add(eN, dC), add(hdN, dC), 7, false, p.palm || 0);
+  armOf(sh, add(sN, dC), add(eN, dC), add(hdN, dC), 7, false, (p.point || 0) > 0.5 ? 2 : (p.palm || 0) > 0.5 ? 1 : 0);
   return sk;
 };
 
 // ---- the clips ----
 const READY = { aw: 0, aF: [0.72, 0.78, 0], bow: 0.32, aN: [0.42, 0.74, 0], draw: 0, arrow: 0, fN: [-1.8, 0], fF: [2, 0] };
+// the standing idle, before `spread`: periods 1 (weight), 2 (breath), 3 (the near hand) in the loop, each with its own
+// phase; the head turn, the bow hand's regrip and the blink set where nothing else starts (fourth pass: the regrip, a
+// head that lifts as it turns and a livelier near hand fill what was ~0.5 s near-still after the weight shift)
+const idleRaw = (ph) => {
+  const b = 0.5 - 0.5 * Math.cos(TAU * 2 * ph + 0.45);                                      // breath, eased both ways
+  const shift = (q) => -1 + 2 * ss((q - 0.08) / 0.22) - 2 * ss((q - 0.6) / 0.22), wgt = shift(ph), wlate = shift(ph - 0.06);   // -1 on the near (back) foot, +1 on the far; the chest follows the hips ~1.7 frames late
+  const freeF = ss((-wgt - 0.2) / 0.8), freeN = ss((wgt - 0.2) / 0.8);                     // the unweighted leg softens
+  const tq = ph < 0.2 ? ph + 1 : ph, turn = ss((tq - 0.47) / 0.14) - ss((tq - 0.93) / 0.16);   // a 1-px look ahead (and up) in the shift's quiet, back across the loop's seam
+  const grip = ss((ph - 0.3) / 0.1) - ss((ph - 0.44) / 0.14);                               // the bow hand lifts and regrips
+  const h3 = Math.sin(TAU * 3 * ph + 0.5), h1 = Math.sin(TAU * ph + 2.1);
+  return { ...READY,
+    rx: 0.6 * wgt, drop: 0.25 * (1 - wgt * wgt) + 0.15 * (freeF + freeN), rise: b * 1.05 * K, lean: 0.012 * b - 0.004 + (0.6 * (wlate - wgt)) / 15,
+    twist: 0.08 * wgt, hx: 0.75 * turn, hy: -0.15 * b - 0.45 * turn,
+    fN: [-1.8 + 0.6 * freeN, 0.4 * freeN], fF: [2 - 0.6 * freeF, 0.4 * freeF], rN: 0.3 * freeN, rF: 0.3 * freeF,
+    aF: [0.72 + 0.05 * h1 + 0.09 * grip, 0.78 - 0.03 * b - 0.03 * grip, 0], bow: 0.32 + 0.06 * grip,
+    aN: [0.42 + 0.09 * h3 - 0.05 * wgt, 0.74 + 0.03 * h3, 0],
+    blink: ph >= 0.84 && ph < 0.91 ? 1 : 0 };
+};
+const IDLE0 = idleRaw(0);
 const CLIPS0 = {
   // the board walk's own pose function, 16 frames in the same 680 ms
   walk16: {
     n: 16, ms: 680, loop: true, lag: 0.08, bones: WALK_BONES, walk: true, dl: [55, 150],
     pose: (ph) => { const w = R.walkPose(ph, { stride: 5.6 * K * 0.92, lift: 2.8 * K, swing: 0.5, bob: 1.2 * K }), a = Math.cos(ph * TAU); return straightWalk(spreadWalk({ ...w, aF: [0.62 + 0.14 * a, 0.74, 0], bow: 0.5 + 0.08 * a, draw: 0, arrow: 0 }), WALK_BONES); },
   },
-  // the standing idle: periods 1 (weight), 2 (breath), 3 (the near hand) in the loop, each with its own phase, and the
-  // head turn and the blink set where nothing else starts
-  idle: {
-    n: 28, ms: 3500, loop: true, lag: 0.06, bones: BONES, dl: [130, 260], gain: [5, 4.5],
-    pose: (ph) => {
-      const b = 0.5 - 0.5 * Math.cos(TAU * 2 * ph + 0.45);                                      // breath, eased both ways
-      const shift = (q) => -1 + 2 * ss((q - 0.08) / 0.22) - 2 * ss((q - 0.6) / 0.22), wgt = shift(ph), wlate = shift(ph - 0.06);   // -1 on the near (back) foot, +1 on the far; the chest follows the hips ~1.7 frames late
-      const freeF = ss((-wgt - 0.2) / 0.8), freeN = ss((wgt - 0.2) / 0.8);                     // the unweighted leg softens
-      const tq = ph < 0.2 ? ph + 1 : ph, turn = ss((tq - 0.47) / 0.14) - ss((tq - 0.93) / 0.16);   // looks ahead in the shift's quiet, back across the loop's seam                              // a 1-px look ahead and back
-      const h3 = Math.sin(TAU * 3 * ph + 0.5), h1 = Math.sin(TAU * ph + 2.1);
-      return spread({ ...READY,
-        rx: 0.6 * wgt, drop: 0.25 * (1 - wgt * wgt) + 0.15 * (freeF + freeN), rise: b * 1.05 * K, lean: 0.012 * b - 0.004 + (0.6 * (wlate - wgt)) / 15,
-        twist: 0.08 * wgt, hx: 0.75 * turn, hy: -0.15 * b,
-        fN: [-1.8 + 0.6 * freeN, 0.4 * freeN], fF: [2 - 0.6 * freeF, 0.4 * freeF], rN: 0.3 * freeN, rF: 0.3 * freeF,
-        aF: [0.72 + 0.05 * h1, 0.78 - 0.03 * b, 0], bow: 0.32,
-        aN: [0.42 + 0.06 * h3 - 0.05 * wgt, 0.74 + 0.03 * h3, 0],
-        blink: ph >= 0.84 && ph < 0.91 ? 1 : 0 });
-    },
-  },
-  // the hail: anticipation (sink, hand back a touch), the raise with overshoot (chest up, head back), a held beat that
-  // still breathes, the lower (the hand overshoots forward), settle. The elbow changes fold only where the arm is straight.
+  // the standing idle (pose: idleRaw below)
+  idle: { n: 28, ms: 3500, loop: true, lag: 0.06, bones: BONES, dl: [130, 260], gain: [5, 4.5], pose: (ph) => spread(idleRaw(ph)) },
+  // the hail (fourth pass, redone): anticipation (sink, the arm hangs straight back), the raise with the ELBOW LEADING and
+  // bent (reach 0.78-0.84, never a rod: the elbow out at shoulder height, the forearm up, the open hand on top), an
+  // overshoot (chest up, head back), two waves (the forearm rocking about the elbow, the open hand 3 px side to side),
+  // the lower (the arm passes straight only where it hangs, where the elbow changes side), an overshoot forward, settle.
+  // Starts and ends on the idle's first pose so it chains with the idle.
   hail: {
     n: 20, ms: 1500, loop: false, lag: 0.05, bones: BONES, dl: [80, 170], gain: [2, 2.2],
-    pose: (ph) => spread(R.sampleKeys([
-      { t: 0, p: { ...READY } },
-      { t: 0.12, e: "io", p: { ...READY, drop: 0.6, lean: 0.035, hy: 0.4, aN: [0.1, 1.0, 0], twist: 0.12 } },
-      { t: 0.22, e: "io", p: { ...READY, drop: 0.2, rise: 0.4, lean: 0.0, hy: 0, aN: [-1.0, 0.55, 0], twist: 0 } },
-      { t: 0.29, e: "in", p: { ...READY, rise: 0.9, lean: -0.035, hy: -0.4, aN: [-2.2, 1.02, 0], twist: -0.1 } },
-      { t: 0.3, e: "lin", p: { ...READY, rise: 0.95, lean: -0.038, hy: -0.45, aN: [-2.25, 1.02, 1], twist: -0.11 } },
-      { t: 0.38, e: "out", p: { ...READY, rise: 1.5, lean: -0.07, hx: -0.4, hy: -0.9, aN: [-2.55, 0.99, 1], twist: -0.2, palm: 1 } },
-      { t: 0.47, e: "io", p: { ...READY, rise: 1.15, lean: -0.05, hx: -0.3, hy: -0.6, aN: [-2.38, 0.94, 1], twist: -0.15, palm: 1 } },
-      { t: 0.64, e: "io", p: { ...READY, rise: 1.3, lean: -0.055, hx: -0.3, hy: -0.7, aN: [-2.44, 0.95, 1], twist: -0.17, palm: 1 } },
-      { t: 0.755, e: "in", p: { ...READY, rise: 0.8, lean: -0.03, hy: -0.3, aN: [-2.25, 1.02, 1], twist: -0.1 } },
-      { t: 0.765, e: "lin", p: { ...READY, rise: 0.75, lean: -0.028, hy: -0.28, aN: [-2.2, 1.02, 0], twist: -0.1 } },
-      { t: 0.8, e: "out", p: { ...READY, rise: 0.35, lean: -0.01, hy: -0.1, aN: [-1.1, 0.58, 0], twist: -0.02 } },
-      { t: 0.88, e: "io", p: { ...READY, drop: 0.45, lean: 0.025, hy: 0.35, aN: [0.6, 0.77, 0], twist: 0.08 } },
-      { t: 0.95, e: "io", p: { ...READY, drop: 0.1, lean: 0.005, hy: 0.05, aN: [0.38, 0.735, 0], twist: 0.01 } },
-      { t: 1, e: "io", p: { ...READY } },
-    ], ph)),
+    pose: (ph) => spread(R.sampleKeys(keyed([
+      [0, "io", {}],
+      [0.1, "io", { drop: 0.7, lean: 0.035, hy: 0.4, aN: [-0.1, 0.98, 0], twist: 0.12 }],
+      [0.105, "lin", { drop: 0.7, lean: 0.035, hy: 0.4, aN: [-0.11, 0.98, 1], twist: 0.12 }],
+      [0.2, "io", { drop: 0.3, rise: 0.5, lean: 0, hy: 0, aN: [-1.3, 0.8, 1], twist: 0 }],
+      [0.31, "out", { rise: 1.5, lean: -0.07, hx: -0.4, hy: -0.9, aN: [-2.7, 0.79, 1], twist: -0.2, palm: 1 }],
+      [0.4, "io", { rise: 1.15, lean: -0.05, hx: -0.3, hy: -0.6, aN: [-2.3, 0.84, 1], twist: -0.15, palm: 1 }],
+      [0.48, "io", { rise: 1.3, lean: -0.055, hx: -0.3, hy: -0.7, aN: [-2.7, 0.78, 1], twist: -0.17, palm: 1 }],
+      [0.56, "io", { rise: 1.2, lean: -0.05, hx: -0.3, hy: -0.6, aN: [-2.3, 0.84, 1], twist: -0.15, palm: 1 }],
+      [0.64, "io", { rise: 1.25, lean: -0.05, hx: -0.3, hy: -0.65, aN: [-2.55, 0.8, 1], twist: -0.16, palm: 1 }],
+      [0.75, "in", { rise: 0.6, lean: -0.02, hy: -0.2, aN: [-1.2, 0.82, 1], twist: -0.05 }],
+      [0.83, "io", { drop: 0.5, lean: 0.025, hy: 0.3, aN: [-0.1, 0.98, 1], twist: 0.06 }],
+      [0.835, "lin", { drop: 0.5, lean: 0.025, hy: 0.3, aN: [-0.1, 0.98, 0], twist: 0.06 }],
+      [0.92, "io", { drop: 0.15, lean: 0.008, hy: 0.08, aN: [0.62, 0.76, 0], twist: 0.02 }],
+      [1, "io", {}],
+    ]), ph)),
+  },
+  // talk: the bow is let down and tipped back out of the way (as in `point`); the free (near) hand comes up and opens out in front of her, beats with the words; the head bobs on the stresses
+  // a beat after the hand; the mouth opens and shuts on the face rules (shut rose / 1 px dark red / 1 x 2 dark red).
+  talk: {
+    n: 20, ms: 1600, loop: false, lag: 0.05, bones: BONES, dl: [70, 150], gain: [2, 2],
+    pose: (ph) => spread(R.sampleKeys(keyed([
+      [0, "io", {}],
+      [0.12, "io", { hy: 0.25, aN: [0.85, 0.74, 0], drop: 0.15, twist: 0.08, aF: [0.5, 0.84, 0], bow: 0.1 }],
+      [0.24, "out", { rise: 0.5, hy: -0.35, hx: 0.3, aN: [1.5, 0.85, 0], palm: 1, mouth: 2, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.32, "io", { rise: 0.45, hy: 0.3, hx: 0.3, aN: [1.25, 0.8, 0], palm: 1, mouth: 1, twist: 0.38, rx: 0.25, lean: 0.025, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.4, "io", { rise: 0.6, hy: -0.2, hx: 0.2, aN: [1.55, 0.86, 0], palm: 1, mouth: 0, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.48, "io", { rise: 0.5, hy: 0.35, hx: 0.35, aN: [1.3, 0.8, 0], palm: 1, mouth: 2, twist: 0.38, rx: 0.25, lean: 0.025, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.56, "io", { rise: 0.65, hy: -0.15, hx: 0.25, aN: [1.62, 0.86, 0], palm: 1, mouth: 0, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.64, "io", { rise: 0.7, hy: 0.3, hx: 0.3, aN: [1.3, 0.81, 0], palm: 1, mouth: 1, twist: 0.38, rx: 0.25, lean: 0.025, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.72, "io", { rise: 0.55, hy: 0, hx: 0.2, aN: [1.45, 0.83, 0], palm: 1, mouth: 2, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.86, "io", { rise: 0.2, hy: 0.15, aN: [0.55, 0.74, 0], palm: 0, mouth: 0, twist: 0.04, aF: [0.6, 0.8, 0], bow: 0.2 }],
+      [1, "io", {}],
+    ]), ph)),
+  },
+  // nod: a small lift, the head dips twice, the eyes lowered (half lid) on the first, shut on the second (a sure yes), the chest answers
+  // each dip a beat late (leans in, sinks), the feather and ponytail thrown by the head's spring.
+  nod: {
+    n: 16, ms: 1300, loop: false, lag: 0.05, bones: BONES, dl: [60, 160], gain: [3, 2],
+    pose: (ph) => spread(R.sampleKeys(keyed([
+      [0, "io", {}],
+      [0.1, "io", { hy: -0.4, rise: 0.25 }],
+      [0.24, "out", { hy: 1.7, hx: 0.5, rise: 0.1, lid: 1 }],
+      [0.31, "io", { hy: 1.2, hx: 0.4, lean: 0.03, drop: 0.3, lid: 1 }],
+      [0.42, "io", { hy: -0.3, hx: 0.1, lean: 0.01, rise: 0.2 }],
+      [0.55, "out", { hy: 1.5, hx: 0.45, blink: 1, lid: 1, lean: 0.015 }],
+      [0.63, "io", { hy: 1.0, hx: 0.35, blink: 1, lean: 0.03, drop: 0.25 }],
+      [0.76, "io", { hy: -0.15, hx: 0.05, lean: 0.005, rise: 0.15 }],
+      [1, "io", {}],
+    ]), ph)),
+  },
+  // point: anticipation (the shoulders turn away, the arm draws back), the arm shoots forward and up to point ahead
+  // (reach 0.94-0.96: a soft elbow, a fist with one finger), the body turns into it (twist), the weight goes onto the front
+  // foot, the head looks along the arm; the bow is carried low, its top tipped back behind her, out of the arm's way; a held beat that still breathes and drifts; the arm lowers with an overshoot back.
+  point: {
+    n: 22, ms: 1800, loop: false, lag: 0.05, bones: BONES, dl: [80, 170], gain: [2.2, 2.4],
+    pose: (ph) => spread(R.sampleKeys(keyed([
+      [0, "io", {}],
+      [0.12, "io", { twist: -0.15, aN: [0.05, 0.82, 0], hx: -0.2, lean: -0.012, drop: 0.25, aF: [0.55, 0.82, 0], bow: 0.26 }],
+      [0.29, "out", { twist: 0.62, aN: [1.62, 0.96, 0], point: 1, rx: 0.85, lean: 0.075, hx: 0.8, hy: 0.1, rise: 0.4, aF: [0.13, 0.94, 0], bow: -0.36 }],
+      [0.36, "io", { twist: 0.52, aN: [1.5, 0.94, 0], point: 1, rx: 0.72, lean: 0.065, hx: 0.65, hy: 0, rise: 0.5, aF: [0.13, 0.94, 0], bow: -0.36 }],
+      [0.52, "io", { twist: 0.58, aN: [1.57, 0.95, 0], point: 1, rx: 0.8, lean: 0.07, hx: 0.75, hy: -0.2, rise: 0.8, blink: 1, aF: [0.13, 0.94, 0], bow: -0.36 }],
+      [0.68, "io", { twist: 0.5, aN: [1.48, 0.94, 0], point: 1, rx: 0.68, lean: 0.06, hx: 0.6, hy: 0.1, rise: 0.4, aF: [0.13, 0.94, 0], bow: -0.36 }],
+      [0.8, "in", { twist: 0.1, aN: [0.85, 0.76, 0], point: 0, rx: 0.05, lean: 0.005, hx: 0.2, rise: 0.2, aF: [0.5, 0.84, 0], bow: 0.08 }],
+      [0.9, "io", { twist: -0.04, aN: [0.25, 0.78, 0], hx: 0, drop: 0.2, aF: [0.75, 0.78, 0], bow: 0.3 }],
+      [1, "io", {}],
+    ]), ph)),
   },
 };
+// a one-shot acting clip's keys: each key is the idle's first pose with the key's changes (so every clip starts and
+// ends exactly where the idle loop starts: they chain). The blink key needs a short window, so it is placed as given.
+function keyed(ks) { return ks.map(([t, e, p]) => ({ t, e, p: { ...IDLE0, blink: 0, palm: 0, point: 0, mouth: 0, lid: 0, ...p, rise: (IDLE0.rise || 0) + (p.rise || 0), drop: (IDLE0.drop || 0) + (p.drop || 0) } })); }
 
 const out = {}; export const PROBLEMS = [];
 for (const [name, clip] of Object.entries(CLIPS0)) {
@@ -253,3 +320,4 @@ for (const [name, clip] of Object.entries(CLIPS0)) {
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = out;
+export const SRC = CLIPS0;      // the pose functions (for probes)

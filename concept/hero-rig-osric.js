@@ -12,8 +12,10 @@ export const NAME = "Brother Osric on the game's skeleton";
 // third pass: his skin a clear step lighter so face and hands stand off the brown habit (owner: "lighten his skin abit
 // too he blends in with his robe"); the same warm hue family, still muted. x / y are the smear's and flash's light,
 // letters used for nothing else (FX: the loose-parts check lets them fly free)
-export const LEGEND = { ...L0, s: "#a87560", S: "#d6a283", T: "#ebc4a0", x: "#e4dcc4", y: "#f1dc8c" };
-export const FX = "xy";
+// fourth pass: u / v / w are the holy light falling ON him (lit habit, lit skin, the warm outline on his lit side);
+// e an open mouth (dark red, art/HERO-DIRECTION.md face rules); z / j the light's brightest core and its dithered glow
+export const LEGEND = { ...L0, s: "#a87560", S: "#d6a283", T: "#ebc4a0", x: "#e4dcc4", y: "#f1dc8c", z: "#fff6d2", j: "#e8c860", u: "#d4ab7e", v: "#fbe0b6", w: "#8c6436", e: "#6e2530" };
+export const FX = "xyzj";
 const F0 = IDLE.idle.frames[0], B0 = BACKREF.stand.frames[0];
 // cut rows y0..y1, columns x0..x1 of a grid; keep(x, y, ch) -> a letter ("." drops it)
 const cutBox = (rows, y0, y1, x0, x1, keep = (x, y, ch) => ch) => {
@@ -26,24 +28,26 @@ const cutBox = (rows, y0, y1, x0, x1, keep = (x, y, ch) => ch) => {
 // the shoulders as wide as the idle's capelet. The game's poses were drawn for the 40 px Osric and grown x1.4 for
 // the 56 px one; this figure stands 49, so lengths in the poses grow by K = 1.2.
 export const BONES = { thigh: 10.3, shin: 9.4, ankle: 2, spine: 14.5, neck: 3, upper: 7, fore: 6.5, shN: -5.5, shF: 7.5, hipN: -2, hipF: 2 };
-const K = 1.2;
+export const K = 1.2;
 const SK = ["rx", "drop", "rise", "hx", "hy"];
-const grow = (p) => { const o = { ...p }; for (const k of SK) if (typeof o[k] === "number") o[k] *= K; if (o.fN) o.fN = [o.fN[0] * K, o.fN[1] * K]; if (o.fF) o.fF = [o.fF[0] * K, o.fF[1] * K]; return o; };
+export const grow = (p) => { const o = { ...p }; for (const k of SK) if (typeof o[k] === "number") o[k] *= K; if (o.fN) o.fN = [o.fN[0] * K, o.fN[1] * K]; if (o.fF) o.fF = [o.fF[0] * K, o.fF[1] * K]; return o; };
 // the feet's paths under their own hips (three-quarter stance)
 // second pass: in the walk the feet's paths lie almost on one line (+-1.5) so the legs scissor; the attack keeps a
 // wider stance (+-2.6)
-const spread = (p, k = 0.75) => ({ ...p, fN: [p.fN[0] + BONES.hipN * k, p.fN[1]], fF: [p.fF[0] + BONES.hipF * k, p.fF[1]] });
+export const spread = (p, k = 0.75) => ({ ...p, fN: [p.fN[0] + BONES.hipN * k, p.fN[1]], fF: [p.fF[0] + BONES.hipF * k, p.fF[1]] });
 
 // ---- THE GRIP (fig-friar.js): the mace's angle is the forearm's + GRIP + a wrist of at most +-0.35 ----
-const GRIP = -1.7, WRIST = 0.35;
+export const GRIP = -1.7, WRIST = 0.35;
 const forearm = (e, h) => { const f = Math.atan2(h[0] - e[0], -(h[1] - e[1])); return f < -1.9 ? f + Math.PI * 2 : f; };
-const maceAngle = (sk) => forearm(sk.eN, sk.hdN) + GRIP + R.clamp(sk.p.wrist || 0, -WRIST, WRIST);
+export const maceAngle = (sk) => forearm(sk.eN, sk.hdN) + GRIP + R.clamp(sk.p.wrist || 0, -WRIST, WRIST);
 
 // ---- stamps cut from the picked idle (side and FRONT) ----
 // the head: idle rows 7-16, columns 12-21 (the cowl's edge on its left left out). Anchor: column 17, row 17 (the neck)
-const HEAD = cutBox(F0, 7, 16, 12, 21, (x, y, ch) => (y >= 15 && x === 12 ? "." : ch));
+export const HEAD = cutBox(F0, 7, 16, 12, 21, (x, y, ch) => (y >= 15 && x === 12 ? "." : ch));
+// the blink (the picked idle's own frame 4: the lash drops a row over the eye)
+export const HEAD_BLINK = HEAD.map((r, j) => (j === 4 ? "aQQQSssssa" : j === 5 ? "aqQqSaaSaa" : r));
 // the torso, arms and book painted out: idle rows 14-34, columns 6-28. Anchor: column 17, row 20 (the chest C)
-const TORSO = cutBox(F0, 14, 34, 6, 28, (x, y, ch) => {
+export const TORSO = cutBox(F0, 14, 34, 6, 28, (x, y, ch) => {
   if (y <= 16 && x >= 13) return x <= 20 ? "k" : ".";                // behind the head: the cowl's dark inside
   if (y >= 23 && x <= 10) return y === 23 && x === 10 ? "a" : ".";   // the near sleeve, cuff and fist
   if (y >= 23 && y <= 30 && x >= 23) return y === 23 && x === 23 ? "a" : ".";   // the far sleeve
@@ -52,15 +56,15 @@ const TORSO = cutBox(F0, 14, 34, 6, 28, (x, y, ch) => {
   return ch;
 });
 // the capelet and cowl alone, laid again OVER the near upper arm so the sleeve comes out from under it
-const CAPE = cutBox(F0, 14, 23, 6, 28, (x, y, ch) => {
+export const CAPE = cutBox(F0, 14, 23, 6, 28, (x, y, ch) => {
   if (y <= 16 && x >= 13) return ".";
   if (y === 17 && x >= 14 && x <= 18) return ".";
   if (y === 23 && (x < 10 || x > 23)) return ".";
   return ch;
 });
 // the book in the far fist (idle rows 30-37, columns 23-29): anchor the hand, column 24, row 31
-const BOOK = cutBox(F0, 30, 37, 23, 29, (x, y, ch) => (y === 30 && x === 23 ? "." : ch));
-const FOOT = ["aannNa.", "anNNNNa", ".aaaaaa"], FOOT_TOE = ["aNna...", "anNNa..", ".anNNa.", "..aaaa."];
+export const BOOK = cutBox(F0, 30, 37, 23, 29, (x, y, ch) => (y === 30 && x === 23 ? "." : ch));
+export const FOOT = ["aannNa.", "anNNNNa", ".aaaaaa"], FOOT_TOE = ["aNna...", "anNNa..", ".anNNa.", "..aaaa."];
 const FOOT_F = ["aNNNNa", "anNNna", ".aaaa."];
 // ---- from behind (concept/hero-new-osric-back.js's standing drawing) ----
 const HEAD_B = cutBox(B0, 7, 14, 12, 21);                                // the bald crown in its ring of hair
@@ -73,7 +77,7 @@ const BOOK_B = cutBox(B0, 31, 37, 4, 9);                                 // the 
 const FOOT_B = ["aSSssa", "aNNNna", "aaaaaa"];
 
 // ---- the mace, drawn every frame from the fist along angle a (from upright, + toward screen right) ----
-const drawMace = (sh, hd, a, z) => {
+export const drawMace = (sh, hd, a, z) => {
   const d = [Math.sin(a), -Math.cos(a)], n = [-d[1], d[0]];
   const B = (t, s = 0) => [hd[0] + d[0] * t + n[0] * s, hd[1] + d[1] * t + n[1] * s];
   sh.rod(B(-3.2), B(10.5), "Nn", z);                                    // the haft
@@ -89,24 +93,24 @@ const drawMace = (sh, hd, a, z) => {
 
 
 const W = 68, H = 64, OX = 35.5;
-const HABIT = "khH", HAB = { body: "habit" };
+export const HABIT = "khH", HAB = { body: "habit" };
 // ---- the trunk in three pieces (second pass): chest + capelet + cowl on C, the rope belt on P, the head on N ----
-const CHEST = cutBox(F0, 14, 31, 6, 28, (x, y, ch) => {
+export const CHEST = cutBox(F0, 14, 31, 6, 28, (x, y, ch) => {
   if (y <= 16 && x >= 13) return x <= 20 ? "k" : ".";
   if (y >= 23 && x <= 10) return y === 23 && x === 10 ? "a" : ".";
   if (y >= 23 && y <= 30 && x >= 23) return y === 23 && x === 23 ? "a" : ".";
   if (y >= 30 && x >= 23) return ".";
   return ch;
 });
-const BELT = cutBox(F0, 32, 34, 11, 23);                                  // the rope belt: anchor column 17, row 34 (P)
-const FIST = [".aaaa.", "aTTSsa", "aTSSsa", "aSSssa", ".aaaa."];         // a 4 x 3 fist of skin, line all round
+export const BELT = cutBox(F0, 32, 34, 11, 23);                                  // the rope belt: anchor column 17, row 34 (P)
+export const FIST = [".aaaa.", "aTTSsa", "aTSSsa", "aSSssa", ".aaaa."];         // a 4 x 3 fist of skin, line all round
 // sandals with bare toes: the near / far foot planted, and the toe-off
-const SANDAL = [".aTTSa.", "aTSSSsa", "anNNNNa", ".aaaaa."], SANDAL_TOE = ["aSa....", "aTSa...", ".aSSa..", ".anNNa.", "..aaaa."];
+export const SANDAL = [".aTTSa.", "aTSSSsa", "anNNNNa", ".aaaaa."], SANDAL_TOE = ["aSa....", "aTSa...", ".aSSa..", ".anNNa.", "..aaaa."];
 
 // a wide habit sleeve over the forearm: narrow at the elbow, a bell at the cuff whose lower lip HANGS (gravity) and
 // swings a beat behind the arm (drop + lag). Elbow points first so its weld (3 px) is only at the elbow joint: a
 // sleeve that crosses the chest keeps its line there.
-const sleeve = (sh, e, h, mat, z, lag = [0, 0]) => {
+export const sleeve = (sh, e, h, mat, z, lag = [0, 0]) => {
   const L = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1, d = [(h[0] - e[0]) / L, (h[1] - e[1]) / L];
   let n = [-d[1], d[0]]; if (n[1] < 0) n = [-n[0], -n[1]];          // n points DOWN the screen: the side that hangs
   const cuff = [h[0] - d[0] * 1.6, h[1] - d[1] * 1.6], drop = 1.4 + 1.4 * Math.abs(d[0]);
@@ -117,7 +121,7 @@ const sleeve = (sh, e, h, mat, z, lag = [0, 0]) => {
 };
 // the habit below the belt: from under the chest (it leans with C) to a hem that rides the ankles, its corners
 // trailing the stride by a beat and overshooting (swing), fold lines from the belt to each knee's push
-const skirt = (sh, top, waist, legs, swing, z, reach = 10) => {
+export const skirt = (sh, top, waist, legs, swing, z, reach = 10) => {
   const [fr, bk] = legs[0].an[0] >= legs[1].an[0] ? legs : [legs[1], legs[0]];
   const hemAt = (l) => l.an[1] - 1.4 - l.lift * 0.25;
   const fx = Math.min(waist[0] + 10.5, Math.max(waist[0] + 7.4, fr.an[0] + 3.6)) + swing * 0.6;
@@ -134,11 +138,71 @@ const skirt = (sh, top, waist, legs, swing, z, reach = 10) => {
 // the rope belt's knotted end: a 2-px cream cord with the navy line round it (the idle's two strands read as one
 // cord at this size),
 // the tip swinging a beat behind the body and lifting as it swings (follow-through)
-const rope = (sh, x, y, dx, z, dy = 0) => {
+export const rope = (sh, x, y, dx, z, dy = 0) => {
   for (const [o, ch] of [[-1.5, "a"], [-0.5, "C"], [0.5, "O"], [1.5, "a"]]) sh.line([x + o, y], [x + o + dx, y + 9.5 + dy], ch, z + (ch === "a" ? 0 : 0.01));
   for (const o of [-1.5, -0.5, 0.5, 1.5]) sh.dot(x + o + dx, y + 10.6 + dy, "a", z);
   sh.dot(x - 0.5 + dx, y + 9.6 + dy, "c", z + 0.02); sh.dot(x + 0.5 + dx, y + 9.6 + dy, "C", z + 0.02);   // the knot
 }
+
+// ---- THE HOLY LIGHT ON HIM (fourth pass; as Ysolde's staff light): a pass over the finished frame. Every body pixel
+// within r of the light whose step toward it leaves the figure (or meets the outline) faces the light and takes its
+// lit letter (two deep where the light is strong); the outline there turns warm. No marks, no rays: plain light.
+const LIT = { k: "h", h: "H", H: "u", u: "u", s: "S", S: "T", T: "v", q: "Q", Q: "C", c: "C", C: "O", g: "G", G: "Y", n: "N", N: "H", d: "m", i: "N" };
+export const litBy = (sh, src, k, r) => {
+  if (!(k > 0.05)) return;
+  const rows0 = sh.rows.bind(sh);
+  sh.rows = () => {
+    const G = rows0().map((row) => [...row]), Wd = sh.w, Hh = sh.h, cx = sh.gx(src[0]), cy = sh.gy(src[1]);
+    const at = (i, j) => (i < 0 || j < 0 || i >= Wd || j >= Hh ? "." : G[j][i]), out = G.map((row) => row.slice());
+    const open = (q) => at(...q) === "." || at(...q) === "a" || at(...q) === "w" || FX.includes(at(...q));
+    for (let j = 0; j < Hh; j++) for (let i = 0; i < Wd; i++) {
+      const ch = G[j][i]; if (ch === "." || FX.includes(ch)) continue;
+      const dx = cx - i, dy = cy - j, d = Math.hypot(dx, dy); if (d > r || d < 0.5) continue;
+      const I = k * (1 - d / r), sx = Math.sign(dx), sy = Math.sign(dy), nb = [];
+      if (Math.abs(dx) >= Math.abs(dy) * 0.4) nb.push([i + sx, j]); if (Math.abs(dy) >= Math.abs(dx) * 0.4) nb.push([i, j + sy]);
+      if (ch === "a") { if (I > 0.3 && nb.some((q) => at(...q) === "." || FX.includes(at(...q))) && nb.some(([a, b]) => LIT[at(i - (a - i), j - (b - j))])) out[j][i] = "w"; continue; }
+      if (!LIT[ch]) continue;
+      if (I > 0.05 && nb.some(open)) out[j][i] = LIT[ch];
+      else if (I > 0.35 && nb.some(([a, b]) => open([a + (a - i), b + (b - j)]))) out[j][i] = LIT[ch];
+    }
+    return out.map((row) => row.join(""));
+  };
+};
+// a dithered glow round the mace's head (FX letters, only on empty cells)
+export const glowAt = (sh, c, g) => {
+  if (!(g > 0.4)) return;
+  const cx = sh.gx(c[0]), cy = sh.gy(c[1]), r0 = 3.9, r1 = r0 + 1.4 * Math.min(g, 1.3);
+  for (let j = Math.floor(cy - r1 - 1); j <= cy + r1 + 1; j++) for (let i = Math.floor(cx - r1 - 1); i <= cx + r1 + 1; i++) {
+    const d = Math.hypot(i - cx, j - cy); if (d < r0 || d > r1) continue;
+    if ((i + j) % 2 === 0) sh.dot(i - sh.ox, j - (sh.h - 0.5), "j", 0.4);
+  }
+};
+// SANCTUARY's ring: a plain ellipse of light round his middle (never marked, never crossed), breaking out from him:
+// r its half width, fade 0..1 (it thins to a dashed ring as it fades). The far half behind him, the near half in front.
+export const ringAt = (sh, c, r, fade, zBack = 0.3, zFront = 9) => {
+  if (!(r > 0)) return;
+  const ry = r * 0.3, n = Math.ceil(r * 7);
+  for (let s = 0; s < n; s++) {
+    const t = (s / n) * Math.PI * 2, x = c[0] + Math.cos(t) * r, y = c[1] + Math.sin(t) * ry, front = Math.sin(t) > 0;
+    const seg = Math.floor((t / (Math.PI * 2)) * Math.max(8, Math.round(r))), dash = fade > 0.35 && seg % 3 === 2, gone = fade > 0.7 && seg % 3 === 1;
+    if (dash || gone) continue;
+    sh.dot(x, y, fade < 0.25 ? "z" : fade < 0.6 ? "y" : "x", front ? zFront : zBack);
+    // the soft inner edge: a pixel toward the centre in the lower tone (it is a band of light, two wide while young)
+    if (fade < 0.5) sh.dot(c[0] + Math.cos(t) * (r - 1), c[1] + Math.sin(t) * Math.max(0, ry - 1), fade < 0.2 ? "y" : "j", front ? zFront - 0.01 : zBack - 0.01);
+  }
+};
+// CONSECRATE's glow on the ground: a flat pool of light spreading from under the mace's head (only its upper half
+// shows: the ground is the sheet's bottom edge). Bright core, dithered rim.
+export const poolAt = (sh, x, r, k, z = 8.5) => {
+  if (!(r > 0.5) || !(k > 0.05)) return;
+  const ry = Math.max(1.2, r * 0.24), cx = sh.gx(x);
+  for (let j = sh.h - 1; j >= sh.h - 1 - Math.ceil(ry); j--) for (let i = Math.floor(cx - r); i <= Math.ceil(cx + r); i++) {
+    const u = Math.hypot((i - cx) / r, (sh.h - 1 - j) / ry); if (u > 1) continue;
+    const e = u + (1 - k) * 0.6;          // fading: the core shrinks first
+    const ch = e < 0.35 ? "z" : e < 0.65 ? "y" : e < 0.9 ? ((i + j) % 2 ? "j" : "y") : (i + j) % 2 ? "j" : null;
+    if (ch) sh.dot(i - sh.ox, j - (sh.h - 0.5), ch, z);
+  }
+};
 
 const drawSide = (sh, F) => {
   const { sk, lag1, lag2, ph } = F, { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk;
@@ -178,7 +242,7 @@ const drawSide = (sh, F) => {
   rope(sh, waist[0] + 0.5, waist[1] + 0.6, walk ? Math.round(ropeDx) : Math.round(R.clamp(-vx * 0.8 - vx2 * 0.5, -2, 2)), 4.4, walk ? ropeDy : 0);
   // the near upper arm: one cloth with the capelet (welded at the shoulder), under the head
   sh.tube([sN, eN], [3, 2.7], HABIT, 4.6, { body: "habit", weld: 6 });
-  sh.stamp(HEAD, HN[0], HN[1], 6, { ax: 5, ay: 10 });
+  sh.stamp(p.blink > 0.5 ? HEAD_BLINK : HEAD, HN[0] + Math.round(p.hx0 || 0), HN[1] + Math.round(p.hy0 || 0), 6, { ax: 5, ay: 10 });
   // the mace goes UNDER the head when it is cocked behind it, or when its line would cross the face
   const a = maceAngle(sk), md = [Math.sin(a), -Math.cos(a)];
   let behind = hdN[0] < HN[0] - 3;
@@ -197,10 +261,21 @@ const drawSide = (sh, F) => {
   }
   // the near forearm's wide sleeve, the cuff's lip swinging a beat behind, the fist coming out of it
   const nl = [hdN[0] - lag1.hdN[0], hdN[1] - lag1.hdN[1]];
-  sleeve(sh, eN, hdN, HABIT, 7.5, [R.clamp(-nl[0] * 0.8, -3, 3), R.clamp(-nl[1] * 0.4, -2, 2)]);
-  sh.stamp(FIST, hdN[0], hdN[1], 7.6, { ax: 2, ay: 2 });
+  const up = (p.raise || 0) > 0.5;      // a raised forearm passes behind the head (fig-friar.js), the face stays open
+  sleeve(sh, eN, hdN, HABIT, up ? 5.7 : 7.5, [R.clamp(-nl[0] * 0.8, -3, 3), R.clamp(-nl[1] * 0.4, -2, 2)]);
+  sh.stamp(FIST, hdN[0], hdN[1], up ? 5.8 : 7.6, { ax: 2, ay: 2 });
   const k = p.flash || 0;
   if (k > 0.3) for (let i = 0; i < 8; i++) { const ang = (i / 8) * Math.PI * 2 + 0.3, r = 5 + (i % 2 ? 1 : 2.5) * k; sh.dot(head[0] + Math.cos(ang) * r, head[1] + Math.sin(ang) * r * 0.85, i % 2 ? "y" : "x", 9); }
+  // fourth pass, the abilities' light: a glow round the mace's head, SANCTUARY's ring, CONSECRATE's pool on the
+  // ground; each lights the side of him that faces it
+  glowAt(sh, head, p.glow || 0);
+  if (p.ring > 0) ringAt(sh, [P[0] + 1, P[1] + 1.5], p.ring, p.ringFade || 0);
+  const poolX = Math.round(head[0] + 1);  // the pool lies under the mace's head, where its light falls
+  if (p.pool > 0) poolAt(sh, poolX, p.pool, p.poolK ?? 1);
+  // the light falling from the mace's head to the ground: three motes drifting down (FX, single pixels)
+  if (p.pool > 0 && p.glow > 0.3) for (let i = 0; i < 3; i++) { const t = (ph * 5 + i / 3) % 1; sh.dot(head[0] + [-1, 1, 0][i], head[1] + 4 + (-1.5 - head[1] - 4) * t, t < 0.5 ? "z" : "y", 8.6); }
+  if (p.glow > 0.05) litBy(sh, head, R.clamp(0.9 * p.glow, 0, 1), 20 + 14 * Math.min(p.glow, 1.2));
+  if (p.pool > 0) litBy(sh, [poolX, -0.5], 0.8 * (p.poolK ?? 1) * R.clamp(p.pool / 8, 0, 1), 14 + p.pool * 1.4);
   return sk;
 };
 
@@ -265,7 +340,7 @@ const drawFront = drawView(1), drawBack = drawView(-1);
 // ---- the game's clips (fig-friar.js), its numbers grown by K ----
 // the guard and the lift carry the fist higher and further forward than the game (1.1) so the mace head clears
 // this broad face (the same change as the walk); every other key is the game's
-const GUARD = { nb: 0, aN: [1.5, 1, 0], aF: [0.62, 0.9, 0], wrist: 0.35, fN: [-2, 0], fF: [2.4, 0], flash: 0 };
+export const GUARD = { nb: 0, aN: [1.5, 1, 0], aF: [0.62, 0.9, 0], wrist: 0.35, fN: [-2, 0], fF: [2.4, 0], flash: 0 };
 const RAW = {
   // the march: short steps under the robe, the mace carried upright before him (the near arm a touch higher and
   // further forward than the game's 1.1 / 0.9 so the mace head clears the face of this wider-shouldered build)
@@ -288,7 +363,61 @@ const RAW = {
     ], ph),
   },
 };
-const SIDE = {};
+// ---- fourth pass: the game's idle, and the two abilities (the game has no poses for them: keyed here on the attack's
+// manner: anticipation the other way, a fast action, an overshoot, a settle back to the guard) ----
+const G0 = { ...GUARD, glow: 0, ring: 0, ringFade: 0, pool: 0, poolK: 0 };
+const eo = (u) => 1 - (1 - R.clamp(u, 0, 1)) ** 3;
+RAW.idle = {
+  n: 8, ms: 1800, loop: true, lag: 0.1,
+  // fig-friar.js's idle: the breath (rise), the wrist and a sway, the blink; the mace hand settles with the breath
+  pose: (ph) => { const b = Math.sin(ph * Math.PI * 2), b2 = Math.sin(ph * Math.PI * 2 - 0.9); return { ...GUARD, aN: [1.5 + 0.03 * b2, 1, 0], aF: [0.05, 0.95, 0], rise: 0.5 + 0.5 * b, wrist: 0.35 + 0.03 * b2, sway: b2 * 0.9, blink: ph > 0.62 && ph < 0.74 ? 1 : 0 }; },
+};
+// SANCTUARY: he sinks and draws the mace in, then lifts it high before him (the elbow turns over at the straight arm, as Wren's hail, so
+// the mace leans forward out of the fist; the raised forearm passes BEHIND the head,
+// as the game's friar's does, so the face stays open; the fist comes out past his brow), the chest fills and the head goes back; light gathers in the mace's head and a plain
+// ring of light breaks out round him and spreads; he lowers the mace, overshooting into a small bow, and settles
+RAW.sanctuary = {
+  n: 14, ms: 1250, loop: false, lag: 0.07,
+  pose: (ph) => {
+    const k = R.sampleKeys([
+      { t: 0, p: G0 },
+      { t: 0.14, e: "io", p: { ...G0, drop: 0.9, lean: 0.05, hy: 0.6, twist: 0.15, aN: [1.0, 0.86, 0], aF: [0.35, 0.85, 0] } },
+      { t: 0.27, e: "in", p: { ...G0, drop: 0.2, rise: 0.6, lean: -0.01, twist: -0.05, aN: [1.84, 1, 0], aF: [0.7, 0.85, 0], glow: 0.2, raise: 1 } },
+      { t: 0.28, e: "lin", p: { ...G0, drop: 0.15, rise: 0.7, lean: -0.015, twist: -0.06, aN: [1.85, 1, 1], aF: [0.72, 0.85, 0], glow: 0.3, raise: 1 } },
+      { t: 0.38, e: "out", p: { ...G0, rise: 1.6, lean: -0.06, hx: -0.2, hy: -0.5, twist: -0.2, aN: [1.98, 0.89, 1], aF: [0.95, 0.8, 0], glow: 1.3, raise: 1 } },
+      { t: 0.48, e: "io", p: { ...G0, rise: 1.25, lean: -0.045, hx: -0.15, hy: -0.4, twist: -0.15, aN: [1.9, 0.92, 1], aF: [0.85, 0.8, 0], glow: 1.05, raise: 1 } },
+      { t: 0.7, e: "io", p: { ...G0, rise: 1.4, lean: -0.05, hx: -0.15, hy: -0.45, twist: -0.17, aN: [1.93, 0.91, 1], aF: [0.88, 0.8, 0], glow: 0.9, raise: 1 } },
+      { t: 0.8, e: "in", p: { ...G0, rise: 0.7, lean: -0.02, hy: -0.2, twist: -0.08, aN: [1.85, 1, 1], aF: [0.6, 0.85, 0], glow: 0.35, raise: 1 } },
+      { t: 0.81, e: "lin", p: { ...G0, rise: 0.65, lean: -0.018, hy: -0.18, twist: -0.07, aN: [1.84, 1, 0], aF: [0.58, 0.85, 0], glow: 0.3, raise: 1 } },
+      { t: 0.9, e: "out", p: { ...G0, drop: 0.6, lean: 0.03, hy: 0.35, twist: 0.08, aN: [1.25, 0.95, 0], aF: [0.5, 0.88, 0] } },
+      { t: 1, e: "io", p: G0 },
+    ], ph);
+    const u = (ph - 0.36) / 0.52;               // the ring: out from his middle, thinning as it goes
+    return u > 0 && u < 1 ? { ...k, ring: 7 + 25 * eo(u), ringFade: u ** 1.3 } : k;
+  },
+};
+// CONSECRATE: the mace lifts back over the shoulder (anticipation, the chest rising), then he steps in and brings it
+// down and forward in one fast stroke (the knee bends, the trunk bows, the head goes down with it), the mace stops
+// level and low over the ground ahead, light falls from its head in motes and a glow spreads on the ground under it; he rises and steps back to guard
+RAW.consecrate = {
+  n: 16, ms: 1300, loop: false, lag: 0.07,
+  pose: (ph) => {
+    const k = R.sampleKeys([
+      { t: 0, p: G0 },
+      { t: 0.16, e: "io", p: { ...G0, rise: 0.9, rx: -0.5, lean: -0.06, twist: -0.35, hy: -0.3, aN: [2.05, 0.95, 0], aF: [0.5, 0.85, 0] } },
+      { t: 0.27, e: "io", p: { ...G0, rise: 1.0, rx: -0.6, lean: -0.07, twist: -0.4, hy: -0.35, aN: [2.15, 0.95, 0], aF: [0.55, 0.85, 0], glow: 0.3 } },
+      { t: 0.37, e: "in", p: { ...G0, rise: 0.4, rx: 0.4, drop: 0.8, lean: 0.06, twist: 0, hy: 0, aN: [1.3, 1, 0], aF: [0.45, 0.85, 0], fF: [3.6, 1.6], glow: 0.5 } },
+      { t: 0.46, e: "in3", p: { ...G0, rx: 1.6, drop: 2.2, lean: 0.26, twist: 0.45, hx: 0.5, hy: 0.7, aN: [0.45, 1, 0], aF: [-0.25, 0.9, 0], fN: [-2.2, 0], fF: [4.6, 0], glow: 1 } },
+      { t: 0.54, e: "out", p: { ...G0, rx: 1.9, drop: 2.7, lean: 0.31, twist: 0.55, hx: 0.6, hy: 0.9, aN: [0.3, 0.98, 0], aF: [-0.3, 0.9, 0], fN: [-2.2, 0], fF: [4.6, 0], glow: 1.1 } },
+      { t: 0.72, e: "io", p: { ...G0, rx: 1.7, drop: 2.4, lean: 0.28, twist: 0.5, hx: 0.5, hy: 0.8, aN: [0.36, 0.99, 0], aF: [-0.27, 0.9, 0], fN: [-2.2, 0], fF: [4.6, 0], glow: 0.8 } },
+      { t: 0.86, e: "io", p: { ...G0, rx: 0.6, drop: 0.9, lean: 0.06, twist: 0.15, hy: 0.2, aN: [0.9, 0.95, 0], aF: [0.5, 0.88, 0], fN: [-2.1, 0], fF: [3.4, 1.3], glow: 0.1 } },
+      { t: 1, e: "io", p: G0 },
+    ], ph);
+    const u = (ph - 0.5) / 0.32, f = R.clamp((ph - 0.8) / 0.2, 0, 1);
+    return u > 0 ? { ...k, pool: 2.5 + 12 * eo(u), poolK: 1 - f * f } : k;
+  },
+};
+export const SIDE = {};
 // fourth pass: the walk's hips are set from the planted feet so the knees go straight at heel strike and mid-stance
 for (const k in RAW) SIDE[k] = { ...RAW[k], pose: (ph) => { const q = { ...spread(grow(RAW[k].pose(ph)), k === "walk" ? 0.75 : 1.3), walking: k === "walk" }; return k === "walk" ? straightWalk(q, BONES) : q; } };
 
@@ -298,7 +427,7 @@ for (const [name, draw] of [["front", drawFront], ["back", drawBack]]) {
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {
-  const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: checkSide, draw: drawSide });
+  const b = bake({ w: name === "consecrate" ? 76 : W, h: name === "sanctuary" ? 70 : H, ox: OX, clip, bones: BONES, name, check: checkSide, draw: drawSide });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
-export const CLIPS = { walk: out.walk, front: out.front, back: out.back, attack: out.attack };
+export const CLIPS = { walk: out.walk, front: out.front, back: out.back, attack: out.attack, idle: out.idle, sanctuary: out.sanctuary, consecrate: out.consecrate };
