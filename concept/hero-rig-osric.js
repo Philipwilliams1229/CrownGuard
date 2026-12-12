@@ -332,9 +332,9 @@ const drawView = (s) => (sh, F) => {
   for (const l of [...V.legs].sort((a, b) => s * (a.fwd - b.fwd))) {
     const z = 2 + (s * l.fwd > 0 ? 0.5 : 0), f = [Math.round(l.foot[0]), l.foot[1]];
     sh.tube([l.hip, l.knee, l.foot], [2.3, 2.1, 1.8], "sST", z);
-    sh.stamp(s > 0 ? SANDAL_F : l.lift > 1.2 ? SOLE_B : SANDAL_B, f[0], f[1] + BONES.ankle, z + 0.2, { ax: 2, ay: s > 0 || l.lift <= 1.2 ? 3 : 2 });
+    sh.stamp(s > 0 ? SANDAL_F : l.lift > 1.2 ? SOLE_B : SANDAL_B, f[0], f[1] + BONES.ankle, 3.2 + (z - 2) * 0.1, { ax: 2, ay: s > 0 || l.lift <= 1.2 ? 3 : 2 });   // end-on, toes (or heel) come out over the hem.s edge: every sandal shows whole
   }
-  const hem = (l) => l.foot[1] - 1.4 - l.lift * 0.95;   // the hem lifts with the raised knee so the lifted sandal still shows under it (owner: feet below the hem)
+  const hem = (l) => l.foot[1] - 1.4 - l.lift * 0.6;    // the hem lifts with the raised knee
   const [lL, lR] = V.legs[0].foot[0] < V.legs[1].foot[0] ? V.legs : [V.legs[1], V.legs[0]];
   const top = [chX, cy + 9];
   sh.poly([[top[0] - 6.2, top[1]], [top[0] + 6.6, top[1]], [hipX + 7.4, py + 4], [hipX + 8.4 + hs, hem(lR) - 0.8],
