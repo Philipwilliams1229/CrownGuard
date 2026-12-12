@@ -17,9 +17,9 @@ import { mat, flat } from "../src/render/pix/pix.js";
 import { walkPose, sampleKeys, HUMAN, scaled, ik } from "../src/render/pix/rig.js";
 
 const SKIN = mat("#7a8a5a"), BELLY = mat("#8f9a6a"), HIDE_D = mat("#40342a"), HAIR = mat("#3a3a2a");
-const IRON = mat("#6c6862"), IRON_D = mat("#4e4a46"), RUST = mat("#8a5232"), RIVET = mat("#a8a49a");
+const IRON = mat("#56565e"), IRON_D = mat("#3a3a42"), RUST = mat("#94502c"), RIVET = mat("#b8b4a8");
 const HIDE_R = mat("#94382e"), PAINT = mat("#b4463a"), HORN = mat("#e8dfc6"), HORN_D = mat("#b0a080"), FANG = mat("#f6eedc");
-const WOOD = mat("#6e5234"), STONE = mat("#8a8478"), STONE_D = mat("#6e685e"), NAIL = mat("#c8c2a0");
+const WOOD = mat("#6e5234"), STONE = mat("#9a8e7a"), STONE_D = mat("#746a5a"), NAIL = mat("#c8c2a0");
 const NOSE = mat("#9c8c62"), EYE = flat("#e8c14a"), GLINT = flat("#fff0a0"), MOUTH = flat("#2c1a22");
 const SMEAR1 = flat("#f4f0dc", { emis: true, line: "#c8c4a8" }), SMEAR2 = flat("#c8c8a0", { emis: true, line: "#a0a080" });
 const CLOD = flat("#5a4028"), TURF = flat("#4f8a3a"), DUST = flat("#d8ccac", { line: "#b0a484" }), DUST2 = flat("#b8aa88", { line: "#988c6c" });
@@ -30,7 +30,8 @@ const CRACK = flat("#3a2c20"), PEBBLE = flat("#9a9080");
 // the troll's slab of brow, small yellow eyes, the great drooping nose (N, its shine L, nostrils n), the jaw jutting
 // with two blunt tusks (T). The far eye sits a pixel higher than the near one and the paint is not mirrored.
 const HEAD = [
-  ".....iIIIIIII....",
+  "......iIIII......",
+  "....iiIIIIIII....",
   "...iiIIIIIIIIII..",
   "..iiIIIIIIIIIIII.",
   "..iiIIIRIIIIIRII.",
@@ -47,7 +48,7 @@ const HEAD = [
   "...gGGGPGPGPGGGg.",
   ".....ggggggggg...",
 ];
-const swap = (rows, map) => rows.map((r, i) => map[i] ?? r);
+const swap = (rows, map) => rows.map((r, i) => map[i - 1] ?? r);
 const BLINK = swap(HEAD, { 6: ".HHGGgPPPGGmmPPG.", 7: ".HHGGGPbbGNNNNbP." });
 // the bellow: the jaw dropped, the mouth wide on the tusks, the eyes flaring
 const ROAR = swap(HEAD, { 6: ".HHGGgPYYGGmmYYG.", 7: ".HHGGGPYEGNNNNEP.", 11: "..hGGGTTXXXXXXTTG", 12: "..gGGGTTXXXXXXTTG", 13: "..gGGGGPllllllGGG", 14: "..gGGGGPGPGPGGGGG", 15: "...ggGGGGGGGGGgg." });
@@ -86,10 +87,10 @@ const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 // taut, it flies out at the posed angle `fl`. It never sinks into the road: asked to, it lies ON it, sliding round
 // the ring on the side it was going (that is how it drags on the march and how it lands). While `wk` > 0 it whirls
 // round over his head on a flat circle (`whirl`, the angle round that circle; front half sin > 0).
-const HL = 11, LC = 17, BR = 5.2, GRIP = -1.2, HANG = -2.2;
+const HL = 11, LC = 20, BR = 6.2, GRIP = -1.2, HANG = -2.2, REST_GRIP = 0.4;
 export const MUST = [["nearArm", "notOver", "eyes"]];
 const haftOf = (sk) => {
-  const a = Math.atan2(sk.hdN[0] - sk.eN[0], -(sk.hdN[1] - sk.eN[1])) + GRIP + cl(sk.p.wrist || 0, -0.35, 0.35), h = sk.hdN;
+  const a = Math.atan2(sk.hdN[0] - sk.eN[0], -(sk.hdN[1] - sk.eN[1])) + REST_GRIP + (GRIP - REST_GRIP) * cl((sk.p.aN[0] - 0.05) / 0.4, 0, 1) + cl(sk.p.wrist || 0, -0.35, 0.35), h = sk.hdN;
   const d = [Math.sin(a), -Math.cos(a)], n = [Math.cos(a), Math.sin(a)];
   return (f, s = 0) => [h[0] + d[0] * f + n[0] * s, h[1] + d[1] * f + n[1] * s];
 };
@@ -170,10 +171,10 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   px.toneLine(bl[0] - 3, bl[1] + 7.6, bl[0] + 10, bl[1] + 7.8, -1, plId);
   for (const [x, y] of [[-3.4, -5.4], [3, -6.4], [9, -6.6], [13, -1.6], [12.6, 4.4], [7.4, 7.8], [0, 7.6], [-4.6, 2.4]]) px.dot(bl[0] + x, bl[1] + y, RIVET, 4.08, { fix: 4 });
   for (const [x, y] of [[13.4, 1.4], [12.4, 5.8], [-5, 4.4], [10.4, -6.4]]) px.dot(bl[0] + x, bl[1] + y, RUST, 4.08, { fix: 1 });
-  for (let i = 0; i < 3; i++) px.line(bl[0] + 1 + i * 3.4, bl[1] - 3.6, bl[0] + 3.4 + i * 3.4, bl[1] + 3.4, PAINT, 4.09, { noLine: true, fix: 2 });
+  for (let i = 0; i < 3; i++) px.line(bl[0] + 1 + i * 3.4, bl[1] - 3.6, bl[0] + 3.4 + i * 3.4, bl[1] + 3.4, PAINT, 4.09, { noLine: true, fix: 3 });
   // the strap that holds it, over the far shoulder and round under the near arm
   px.part();
-  px.capsule(C[0] + 9, C[1] - 3.4, 1.4, bl[0] + 13, bl[1] - 4, 1.3, HIDE_D, 4.1);
+  px.capsule(C[0] + 10, C[1] - 3, 1.4, bl[0] - 5, bl[1] - 5, 1.3, HIDE_D, 4.1);
   px.capsule(P[0] - 10.6, P[1] - 1.6, 1.2, P[0] + 10.8, P[1] - 1.4, 1.2, HIDE_D, 4.08);
   px.rect(P[0] + 2.4, P[1] - 2.6, 2.6, 2.2, IRON, 4.11, { fix: 3 });
 
@@ -181,12 +182,12 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   px.part();
   const nk = [[2.4, 2.2], [4.6, 4.2], [7.2, 5.2], [9.8, 5], [12, 3.6]];
   for (let i = 0; i < nk.length; i++) px.dot(C[0] + nk[i][0], C[1] + nk[i][1], HIDE_D, 4.3, { fix: 1 });
-  for (const [x, y, l] of [[4.6, 4.6, 3.4], [7.2, 5.6, 4.4], [9.8, 5.4, 3.4]]) px.capsule(C[0] + x, C[1] + y, 0.9, C[0] + x + 0.6, C[1] + y + l, 0.3, FANG, 4.32, { fix: 3 });
+  for (const [x, y, l] of [[4.6, 4.6, 2.2], [7.2, 5.6, 3], [9.8, 5.4, 2.2]]) px.capsule(C[0] + x, C[1] + y, 0.7, C[0] + x + 0.6, C[1] + y + l, 0.25, FANG, 4.32, { fix: 3 });
 
   // the head, sunk between the shoulders, in its pot helm with two dragon horns (drawn at its own pixel size)
   const hx = Math.round(N[0] * KS), hy = Math.round(N[1] * KS);
   px0.part();
-  px0.stamp(p.blink ? BLINK : p.roar > 0.5 ? ROAR : HEAD, hx, hy, LEG, 6, { ax: 7, ay: 13, ball: [8.5, 8, 9, 9], cast: 1 });
+  px0.stamp(p.blink ? BLINK : p.roar > 0.5 ? ROAR : HEAD, hx, hy, LEG, 6, { ax: 7, ay: 14, ball: [8.5, 8, 9, 9], cast: 1 });
   const sway = cl(vx * 1.8 + vx2 * 1.4, -3, 3.5), hop = cl(vy * 1.4 + vy2, -2.5, 2.5);
   // the horns: the far one up and back behind the dome, the near one curling up from the brim's front, each tipped dark
   for (const [pts, z] of [[[[hx - 4, hy - 9], [hx - 8.4, hy - 12.6], [hx - 10.6, hy - 17.4], [hx - 9.6, hy - 21.6]], 5.9], [[[hx + 4, hy - 9.6], [hx + 8.6, hy - 12.4], [hx + 10.8, hy - 16.8], [hx + 10.2, hy - 21.2]], 6.2]]) {
@@ -246,7 +247,7 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   px.body(0);
   // the paint: three red bars round the upper arm
   const ua = [eN[0] - sN[0], eN[1] - sN[1]], ul = Math.hypot(...ua) || 1, un = [-ua[1] / ul, ua[0] / ul];
-  for (const k of [0.5, 0.64, 0.78]) { const c = mix(sN, eN, k); px.line(c[0] - un[0] * 4.4, c[1] - un[1] * 4.4, c[0] + un[0] * 4.4, c[1] + un[1] * 4.4, PAINT, 7.95, { noLine: true, fix: 2 }); }
+  for (const k of [0.46, 0.64]) { const c = mix(sN, eN, k); px.capsule(c[0] - un[0] * 4.6, c[1] - un[1] * 4.6, 0.55, c[0] + un[0] * 4.6, c[1] + un[1] * 4.6, 0.55, PAINT, 7.95, { noLine: true, fix: 3 }); }
   // the bracer
   px.part();
   px.capsule(...mix(eN, hdN, 0.4), 5.8, ...mix(eN, hdN, 0.78), 6, IRON, 8.2, {});
@@ -254,7 +255,7 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   px.dot(...mix(eN, hdN, 0.6), RUST, 8.21, { fix: 1 });
   // the pauldron: one beaten dome over the shoulder, a lip of rivets, rust where it was hammered, two spikes up
   px.part(); const paId = px._pid;
-  px.ellipse(sN[0] - 0.8, sN[1] - 0.6, 10.4, 8.4, IRON, 8.05, { cast: 2 });
+  px.ellipse(sN[0] - 0.8, sN[1] - 0.2, 9.4, 7.4, IRON, 8.05, { cast: 2 });
   px.toneLine(sN[0] - 8.6, sN[1] + 4.4, sN[0] + 7.6, sN[1] + 4.6, -1, paId);
   px.toneLine(sN[0] - 5.4, sN[1] - 5.4, sN[0] + 1.4, sN[1] - 7, 1, paId);
   for (const x of [-7.6, -4, -0.4, 3.2, 6.8]) px.dot(sN[0] + x, sN[1] + 5.6 - Math.abs(x) * 0.12, RIVET, 8.06, { fix: 4 });

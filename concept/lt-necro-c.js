@@ -272,8 +272,8 @@ export const draw = (px, { sk, lag1, lag2, ph }) => {
         px.poly([[bx - 3.4, by - 3], [bx + 1.4, by - 3.4], [bx - 0.6, by - 8.6], [bx - 3.6, by - 13], [bx - 6.4, by - 11.4], [bx - 5, by - 7]], CROW, 9.32, { bias: 2, round: 0.7 });
         px.line(bx - 5.2, by - 10.6, bx - 1.6, by - 4.6, CROW, 9.33, { fix: 0 }); px.line(bx - 3.8, by - 11.6, bx - 0.4, by - 5.4, CROW, 9.33, { fix: 0 });
       } else {
-        px.poly([[bx - 3.6, by - 3.4], [bx + 1.6, by - 3.4], [bx + 2.6, by + 0.4], [bx + 0.6, by + 4.6], [bx - 3.4, by + 6], [bx - 5.6, by + 3]], CROW, 9.32, { bias: 2, round: 0.7 });
-        px.line(bx - 4.4, by + 3, bx + 0.2, by - 2.2, CROW, 9.33, { fix: 0 }); px.line(bx - 2.6, by + 4.6, bx + 1.4, by - 1, CROW, 9.33, { fix: 0 });
+        px.poly([[bx - 3.6, by - 3.4], [bx + 1.6, by - 3.4], [bx + 1.6, by + 0.4], [bx - 2.4, by + 4.6], [bx - 7.4, by + 7], [bx - 6.6, by + 2.6]], CROW, 9.32, { bias: 2, round: 0.7 });
+        px.line(bx - 5.6, by + 4, bx - 0.4, by - 2.2, CROW, 9.33, { fix: 0 }); px.line(bx - 4, by + 5, bx + 0.8, by - 1, CROW, 9.33, { fix: 0 });
       }
       px.stamp(BIRD_FLY, bx, by, BIRD_LEG, fl ? 9.34 : 9.3, { ax: 5, ay: 5, ball: [4.5, 2.5, 5.5, 3.5] });
     } else {

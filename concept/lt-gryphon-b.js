@@ -327,13 +327,14 @@ const rider = (px, F, B, info) => {
 
   // B: the baldric from his far shoulder to his near hip, the ivory war-horn hung on it, swinging a beat late
   px.part();
-  px.line(sF[0] - 0.4, sF[1] + 1, H[0] - 3.4, H[1] - 1.6, LEATHER, 8.76);
-  px.line(sF[0] + 0.4, sF[1] + 1.4, H[0] - 2.6, H[1] - 1.2, LEATHER, 8.76);
+  px.line(sF[0] - 0.4, sF[1] + 1, H[0] - 4.4, H[1] - 3.2, LEATHER, 8.76);
+  px.line(sF[0] + 0.4, sF[1] + 1.4, H[0] - 3.6, H[1] - 2.8, LEATHER, 8.76);
   // the horn rides high on his near side, under the sword arm, its bell forward (so the downstroke wing does not hide it all)
-  const hs = sw * 0.4, hm = [C[0] - 4, C[1] + 2.4], hc = [C[0] - 0.4, C[1] + 5.6 + hs * 0.3], hb = [C[0] + 4 + hs, C[1] + 4.4];
+  const hs = sw * 0.4, hm = [H[0] - 4.4, H[1] - 3.6], hc = [H[0] + 0.2, H[1] - 0.6 + hs * 0.3], hb = [H[0] + 5 + hs, H[1] - 2.6];
   px.part();
   px.capsule(...hm, 0.6, ...hc, 1.05, IVORY, 8.8, { cast: 1 });
-  px.capsule(...hc, 1.05, ...hb, 1.7, IVORY, 8.8, { cast: 1 });
+  px.capsule(...hc, 1.05, ...hb, 2, IVORY, 8.8, { cast: 1 });
+  px.dot(hb[0] + 0.6, hb[1], LEATHER, 8.81, { noLine: true });
   px.dot(hm[0], hm[1], BRASS, 8.82, { fix: 3 });
   px.line(hc[0] - 0.2, hc[1] - 1, hc[0] + 0.4, hc[1] + 1, BRASS, 8.82, { fix: 3 });
   px.line(hb[0] - 0.6, hb[1] - 1.6, hb[0] + 0.2, hb[1] + 1.6, BRASS, 8.82, { fix: 3 });

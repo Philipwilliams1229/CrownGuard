@@ -23,7 +23,7 @@ import { QUAD, beastFrames, tailPts, walkGait, legChain } from "../src/render/pi
 const FUR = mat("#e6e8e4"), CREAMF = mat("#e8dcbc"), CLAW = mat("#3a3238"), PAD = mat("#2e2a30");
 const BEYE = flat("#1e1820"), BNOSE = flat("#1e1820"), BMOUTH = flat("#3a1820"), TONGUE = flat("#c0505c"), FANG = mat("#f4ecd8");
 const RUNE = flat("#3e78b4"), RUNEHOT = flat("#48c0ff", { emis: true, line: "#1e6aa8" }), RUNEHALO = flat("#a8e2ff", { emis: true, line: "#a8e2ff" });
-const BONE = mat("#ece0c4"), THONG = mat("#5a3a28");
+const BONE = mat("#ece0c4"), CHARM = mat("#d4b880", { contrast: 1.3 }), BEAD = flat("#b0402e"), THONG = mat("#4a2e20");
 // the rider
 const SKIN = mat("#e6b690"), HAIR = mat("#c8703a"), PELT = mat("#4e3a2c", { contrast: 1.2 }), PELTD = mat("#3e2c22");
 const TEAL = mat("#2f5a5e", { contrast: 1.15 }), WOOL = mat("#4a5a60"), LEATHER = mat("#4a3426"), FURB = mat("#8a7a62"), BRASS = mat("#c8a040");
@@ -38,8 +38,8 @@ const FROST = flat("#f2faff", { emis: true, line: "#9ccae8" }), FROST2 = flat("#
 const BHEAD = [
   "..ww..............",
   ".wWWwWW...........",
-  "wWWWWWWWW.........",
-  "WWWWWRRWWWLL......",
+  "wWWRRWWWW.........",
+  "WWWWWWWWWWLL......",
   "WWWWWWWEWWWWLLL...",
   "WWWWWWWWWWWWWWWLNN",
   "wWWWWWWWWWWWWWWWNN",
@@ -257,13 +257,13 @@ export const draw = (px, F, o = {}) => {
   // the bone charms: a thong round the neck, three teeth and a small skull hanging, swinging a beat late
   const c0 = b.at(0.46, 2, 7.4), c1 = [b.K[0] - 5.4, b.K[1] + 5.4], dv = cl(-vx * 0.8, -1.6, 1.6);
   px.part();
-  px.line(c0[0], c0[1], c1[0], c1[1], THONG, 6.4, { noLine: true });
+  px.line(c0[0], c0[1], c1[0], c1[1], THONG, 6.4, {});
   [0.2, 0.45, 0.7].forEach((tt, i) => {
     const q = mix(c0, c1, tt);
-    px.line(q[0], q[1], q[0] + dv, q[1] + 2.6 + (i % 2), BONE, 6.5, {});
+    px.line(q[0], q[1], q[0] + dv, q[1] + 3.4 + (i % 2), CHARM, 6.5, {}); px.dot(q[0] + 1.6, q[1] + 0.6, BEAD, 6.51, { noLine: true });
   });
   const sk = mix(c0, c1, 0.95);
-  px.ellipse(sk[0] + dv * 0.6, sk[1] + 2.2, 1.3, 1.2, BONE, 6.52, { cast: 0 });
+  px.ellipse(sk[0] + dv * 0.6, sk[1] + 2.6, 1.8, 1.6, CHARM, 6.52, { cast: 0 }); px.dot(sk[0] + dv * 0.6 + 0.6, sk[1] + 2.6, BEYE, 6.53, { noLine: true });
 
   px.body(1);
   leg(px, b.NH, 7, 0);

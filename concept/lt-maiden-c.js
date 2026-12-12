@@ -323,7 +323,7 @@ export const fx = (px, F, info, clip) => {
     // the forefeet come down: a puff of rime off the road
     if ((p.land ?? 0) > 0.4 && info.npaw) {
       const [tx, ty] = info.npaw, k = p.land;
-      for (const [dx, dy, r] of [[-5, -1, 1.6], [4, -2.4, 2], [9, -1, 1.4], [0, -4.4, 1.2], [12, -3.6, 1]]) px.ellipse(tx + dx * (1.6 - k * 0.6), ty + dy * (1.8 - k), r * k, r * k * 0.8, BREATH2, 20, { noLine: true });
+      for (const [dx, dy, r] of [[-6, -1, 2.4], [5, -2.4, 2.8], [11, -1, 2.2], [0, -5, 1.6], [14, -4, 1.4], [-10, -3, 1.2]]) px.ellipse(tx + dx * (1.6 - k * 0.6), ty + dy * (1.8 - k), r * k, r * k * 0.8, BREATH2, 20, { noLine: true });
     }
     return;
   }
@@ -391,18 +391,18 @@ export const CLIPS = {
       { t: 0.16, e: "out", p: { ...STAND, rx: -3, drop: 3.4, pitch: 0.1, arch: 0.16, neck: -0.3, hy: 2, jaw: 0.5,
         ...SEAT, rLean: 0.3, rArm: [1.9, 0.74], rSh: [1, 0.6] } },
       // REAR: the forefeet leave the ground, the head thrown up to roar; she stands in the saddle, the sword high behind her
-      { t: 0.36, e: "io", p: { ...STAND, rx: -6, drop: -5, pitch: -0.6, arch: 0.12, neck: 0.5, hx: 0, hy: 0, jaw: 1, tail: -0.5,
+      { t: 0.33, e: "io", p: { ...STAND, rx: -6, drop: -5, pitch: -0.6, arch: 0.12, neck: 0.5, hx: 0, hy: 0, jaw: 1, tail: -0.5,
         fNF: [12, 22], fFF: [9, 27], fNH: [-1, 0], fFH: [3, 0],
-        ...SEAT, rLean: 0.34, rTwist: -0.5, rArm: [2.75, 0.86], wrist: 0.3, rSh: [2, -1], rRoar: 1, rCloak: 1.6, rWing: 1 } },
-      { t: 0.46, e: "io", p: { ...STAND, rx: -5.4, drop: -5.6, pitch: -0.64, arch: 0.06, neck: 0.56, hx: 0, hy: 0, jaw: 1, tail: -0.5,
+        ...SEAT, rLean: 0.34, rTwist: -0.5, rArm: [2.45, 0.86], wrist: 0.5, rSh: [2, -1], rRoar: 1, rCloak: 1.6, rWing: 1 } },
+      { t: 0.455, e: "io", p: { ...STAND, rx: -5.4, drop: -5.6, pitch: -0.64, arch: 0.06, neck: 0.56, hx: 0, hy: 0, jaw: 1, tail: -0.5,
         fNF: [17, 30], fFF: [9, 24], fNH: [-1, 0], fFH: [3, 0],
-        ...SEAT, rLean: 0.3, rTwist: -0.6, rArm: [3.05, 0.9], wrist: 0.2, rSh: [2, -1], rRoar: 1, rCloak: 2, rWing: 1 } },
+        ...SEAT, rLean: 0.3, rTwist: -0.6, rArm: [2.6, 0.92], wrist: 0.5, rSh: [2, -1], rRoar: 1, rCloak: 2, rWing: 1 } },
       // the rake: the near paw thrown out and down, the sword brought over with it
-      { t: 0.58, e: "in3", p: { ...STAND, rx: 1, drop: -1, pitch: -0.2, arch: -0.1, neck: 0.2, hx: 2, hy: 1, jaw: 1,
-        fNF: [24, 12], fFF: [12, 9], fNH: [0, 0], fFH: [3, 0], swipe: 1,
-        ...SEAT, rLean: 0.6, rTwist: 0.5, rArm: [0.9, 0.95], wrist: 0.2, rSh: [0, 1], rRoar: 1, rChop: 1, rCloak: -1.5 } },
+      { t: 0.545, e: "io", p: { ...STAND, rx: 0, drop: -2.4, pitch: -0.3, arch: -0.1, neck: 0.2, hx: 2, hy: 1, jaw: 1,
+        fNF: [25, 15], fFF: [12, 12], fNH: [0, 0], fFH: [3, 0], swipe: 1,
+        ...SEAT, rLean: 0.5, rTwist: 0.5, rArm: [1.5, 0.95], wrist: 0.3, rSh: [0, 1], rRoar: 1, rChop: 1, rCloak: -1.5 } },
       // down: the forefeet hit the road, the body sunk over them
-      { t: 0.68, e: "out", p: { ...STAND, rx: 5, drop: 3.6, pitch: 0.14, arch: -0.08, neck: -0.1, hx: 2, hy: 2, jaw: 0.5,
+      { t: 0.636, e: "io", p: { ...STAND, rx: 5, drop: 3.6, pitch: 0.14, arch: -0.08, neck: -0.1, hx: 2, hy: 2, jaw: 0.5,
         fNF: [10, 0], fFF: [9, 0], fNH: [1, 0], fFH: [3.5, 0], land: 1,
         ...SEAT, rLean: 0.66, rTwist: 0.6, rArm: [0.6, 0.95], wrist: 0.3, rSh: [0, 1.4], rRoar: 1, rCloak: -2 } },
       { t: 0.84, e: "io", p: { ...STAND, rx: 2.5, drop: 1.6, pitch: 0.06, neck: -0.16, jaw: 0.5, fNF: [5, 0], fFF: [6, 0], fNH: [0, 0], fFH: [3, 0], land: 0.3,

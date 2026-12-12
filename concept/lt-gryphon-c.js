@@ -692,8 +692,8 @@ export const CLIPS = {
       // tipping over: the wings start to close, the head goes down first
       { t: 0.3, e: "io", p: { ...FLY, wp: 0.3, fold: 0.5, bob: -1.2, bx: -4.6, pitch: 0.34, lean: 0.2, tail: 1.2, hx: 1.6, hy: 2.2, leg: 0.2, talon: 0, hand: [6, -11], lance: -0.5, flyA: 3.2, rTwist: 0.4 } },
       // the stoop: steep, tucked, everything streaming up behind
-      { t: 0.42, e: "in", p: { ...FLY, wp: 0.3, fold: 1, bob: 2.2, bx: -1, pitch: 0.82, lean: 0.4, tail: -1.4, hx: 2.6, hy: 2.6, leg: 0.9, talon: 0, hand: [9, -10.6], lance: -0.42, flyA: 3.7, rTwist: 0.6, rHx: 1, knee: 1, cry: 1 } },
-      { t: 0.53, e: "in", p: { ...FLY, wp: 0.3, fold: 1, bob: 5, bx: 3.6, pitch: 0.82, lean: 0.42, tail: -1.6, hx: 2.8, hy: 2.8, leg: 1, talon: 0.1, hand: [9.4, -10.6], lance: -0.34, flyA: 3.75, rTwist: 0.6, rHx: 1, knee: 1, cry: 1 } },
+      { t: 0.42, e: "in", p: { ...FLY, wp: 0.3, fold: 1, bob: 2.2, bx: -1, pitch: 0.82, lean: 0.4, tail: -1.4, hx: 2.6, hy: 2.6, leg: 0.9, talon: 0, hand: [6, -13], lance: -0.52, flyA: 3.7, rTwist: 0.6, rHx: 1, knee: 1, cry: 1 } },
+      { t: 0.53, e: "in", p: { ...FLY, wp: 0.3, fold: 1, bob: 5, bx: 3.6, pitch: 0.82, lean: 0.42, tail: -1.6, hx: 2.8, hy: 2.8, leg: 1, talon: 0.1, hand: [6.2, -13], lance: -0.5, flyA: 3.75, rTwist: 0.6, rHx: 1, knee: 1, cry: 1 } },
       // the strike: the wings flare wide to brake, the talons thrown forward and down into it
       { t: 0.6, e: "in3", p: { ...FLY, wp: 1.9, fold: 0, bob: 5.6, bx: 6, pitch: 0.2, lean: 0.34, tail: -0.6, hx: 3.2, hy: 1.6, leg: 0.8, talon: 1, rake: 0.9, hand: [5, -11.4], lance: -0.66, flyA: 3.6, strike: 1, cry: 1, rTwist: 0.7, knee: 1, flut: 2 } },
       { t: 0.7, e: "out", p: { ...FLY, wp: 2.1, bob: 5, bx: 6.4, pitch: -0.06, lean: 0.2, tail: 0.4, hx: 2, hy: 1, leg: 0.6, talon: 0.9, rake: 0.6, hand: [5, -11.2], lance: -0.62, flyA: 3.2, strike: 0.35, cry: 1, flut: 1.4 } },
