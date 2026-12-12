@@ -312,30 +312,30 @@ export const fx = (raw, F, info, clip) => {
   // the road cracks under the root ball: five jagged cracks, lying flat, that stay to the end
   const grow = cl(t / 0.12, 0.35, 1), gone = t > 0.86;
   if (!gone) for (let c = 0; c < 5; c++) {
-    const th = [-2.75, -0.35, 0.3, 2.6, 1.5][c], L = [13, 15, 11, 12, 6][c] * grow;
+    const th = [-2.75, -0.35, 0.3, 2.6, 1.5][c], L = [17, 19, 14, 15, 8][c] * grow;
     let jx = 0;
     for (let d = 1.5; d < L; d += 0.8) {
       jx += (rnd(c, Math.round(d * 3)) - 0.5) * 0.9;
       px.dot(x + Math.cos(th) * d + jx * 0.4, 0.8 + Math.sin(th) * d * 0.34 + jx * 0.3, CRACK, 18, { noLine: true });
-      if (d < L * 0.5 && c < 4) px.dot(x + Math.cos(th) * d + jx * 0.4, 1.6 + Math.sin(th) * d * 0.34 + jx * 0.3, CRACK, 18, { noLine: true });
+      if (d < L * 0.75) px.dot(x + Math.cos(th) * d + jx * 0.4, 1.6 + Math.sin(th) * d * 0.34 + jx * 0.3, CRACK, 18, { noLine: true });
     }
   }
   // the dust ring: puffs on a flat ellipse rolling out from the blow, the far half duller, thinning as it goes
-  if (t < 0.62) {
-    const u = t / 0.62, rx = 7 + 27 * Math.sqrt(u), ry = rx * 0.2, N = 16;
+  if (t < 0.8) {
+    const u = t / 0.8, rx = 8 + 30 * Math.sqrt(u), ry = rx * 0.2, N = 18;
     for (let i = 0; i < N; i++) {
       const a = (i + 0.5) / N * TAU, far = Math.sin(a) < 0;
-      if (u > 0.55 && i % 2) continue;
-      if (u > 0.8 && i % 4 !== 0) continue;
-      const r = (3.2 - 1.9 * u) * (0.8 + 0.4 * rnd(i, 3)) * (far ? 0.85 : 1);
-      px.ellipse(x + Math.cos(a) * rx, Math.sin(a) * ry - r * 0.5 - u * 2.4 * rnd(i, 5), r * 1.35, r * 0.8, far || u > 0.5 ? DUST2 : DUST, 19 + Math.sin(a), { noLine: true });
+      if (u > 0.6 && i % 2) continue;
+      if (u > 0.85 && i % 4 !== 0) continue;
+      const r = (4.4 - 2.6 * u) * (0.8 + 0.4 * rnd(i, 3)) * (far ? 0.85 : 1);
+      px.ellipse(x + Math.cos(a) * rx, Math.sin(a) * ry - r * 0.5 - u * 2.4 * rnd(i, 5), r * 1.35, r * 0.8, far || u > 0.6 ? DUST2 : DUST, 19 + Math.sin(a), { noLine: u > 0.6 });
     }
   }
   // clods of the road and turf thrown high and wide
   if (t < 0.7) {
     const u = t / 0.7;
-    for (let i = 0; i < 16; i++) {
-      const dir = (i - 7.5) * 0.2 + 0.06, sp = 12 + rnd(i, 1) * 14;
+    for (let i = 0; i < 22; i++) {
+      const dir = (i - 10.5) * 0.15 + 0.06, sp = 12 + rnd(i, 1) * 14;
       const cx = x + Math.sin(dir) * sp * u * 2, cy = Math.min(0, -2 - Math.cos(dir) * sp * u * 3.4 + 46 * u * u);
       if (cy >= 0 && u > 0.5) continue;
       if (i % 3 === 0) px.rect(cx, cy, 2.4, 2, CLOD, 20, {}); else if (i % 3 === 1) px.rect(cx, cy, 1.4, 1.4, i % 2 ? CLOD : TURF, 20, {}); else px.dot(cx, cy, i % 2 ? CLOD : TURF, 20, { noLine: true });

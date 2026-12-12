@@ -362,7 +362,7 @@ export const CLIPS = {
     // back), a held beat, then one whip: the chain snaps taut and the boulder comes over the top onto the foe
     pose: (ph) => shake(sampleKeys([
       { t: 0, p: GUARD },
-      { t: 0.12, e: "io", p: { ...GUARD, rx: -2, drop: 4, lean: 0.38, aN: [0.3, 0.9, 0], aF: [0.5, 0.8, 0] } },
+      { t: 0.12, e: "io", p: { ...GUARD, rx: -2, drop: 4, lean: 0.38, aN: [0.3, 0.9, 0], aF: [0.5, 0.8, 0], fl: 1.0, taut: 0.35 } },
       { t: 0.24, e: "io", p: { ...GUARD, rx: -3.6, drop: 2.6, lean: 0.16, twist: -0.3, aN: [1.4, 0.6, 0], aF: [1.2, 0.7, 0], fl: 1.6, taut: 0.6 } },
       { t: 0.36, e: "out", p: { ...GUARD, rx: -5, drop: 0.6, rise: 2, lean: -0.1, twist: -0.6, hx: 6, hy: -1, aN: [3.2, 0.5, 0], fF: [6, 3], fl: -0.8, taut: 0.8 } },
       { t: T0, e: "io", p: { ...GUARD, rx: -6, drop: 0.2, rise: 2.8, lean: -0.16, twist: -0.8, hx: 5.6, hy: -1.4, aN: [3.4, 0.53, 0], fF: [6.4, 4.4], fl: -2.0, taut: 0.4, roar: 1 } },
@@ -381,7 +381,7 @@ export const CLIPS = {
     // and bring it down on the road before him. Everything shakes; he sinks behind it, then drags it home.
     pose: (ph) => shake(sampleKeys([
       { t: 0, p: GUARD },
-      { t: 0.08, e: "io", p: { ...GUARD, rx: -2, drop: 4.4, lean: 0.4, aN: [0.4, 0.9, 0], aF: [0.6, 0.8, 0], grip2: 0.6 } },
+      { t: 0.08, e: "io", p: { ...GUARD, rx: -2, drop: 4.4, lean: 0.4, aN: [0.4, 0.9, 0], aF: [0.6, 0.8, 0], grip2: 0.6, fl: 1.0, taut: 0.35 } },
       { t: 0.2, e: "out", p: { ...GUARD, rx: -3, drop: 1, rise: 1.6, lean: 0.05, hx: 6.6, hy: -0.6, aN: [2.5, 0.8, 0], grip2: 1, fl: 2.2, taut: 0.5 } },
       { t: 0.26, e: "io", p: { ...GUARD, rx: -3.4, drop: 0.6, rise: 2.2, lean: 0, hx: 6.4, hy: -1, aN: [2.95, 0.88, 0], grip2: 1, wk: 1, whirl: 0, wrist: 0.35 } },
       { t: 0.5, e: "lin", p: { ...GUARD, rx: -3.4, drop: 0.6, rise: 2.4, lean: -0.02, hx: 6.4, hy: -1, aN: [2.95, 0.88, 0], grip2: 1, wk: 1, whirl: 3 * Math.PI, wrist: 0.35, roar: 1 } },

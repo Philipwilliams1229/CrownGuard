@@ -80,7 +80,7 @@ const SHOUT = swap(HEAD, { 9: "..YYYsSOOOSS.." });
 const LEG = { H: { m: HELM }, h: { m: HELM, bias: -1 }, B: { m: BRASS, fix: 3 }, Y: { m: BLOND }, S: { m: SKIN }, s: { m: SKIN, bias: -1 }, N: { m: SKIN, bias: 1 },
   b: { m: BLOND, fix: 1 }, E: { m: EYE }, e: { m: SKIN, fix: 0 }, M: { m: LIP }, O: { m: MOUTH } };
 
-export const BOX = { w: 148, h: 112, ox: 62, oy: 102 };
+export const BOX = { w: 100, h: 96, ox: 40, oy: 90 };
 export const BONES = HUMAN;               // unused: the bear stands on beast.js's bones
 // the bear's bones: about 1.6x the wolf's, shorter in the leg for its bulk, a stub of a tail
 const Q = { ...QUAD, spine: 33, height: 35, sh: [-2, 9], hip: [2, 8], foreU: 13.5, foreL: 12, hindU: 14, hindL: 11.5, paw: 2.6,
@@ -313,7 +313,7 @@ export const fx = (px, F, info, clip) => {
   if (clip === "attack") {
     if ((p.swipe ?? 0) > 0.5 && (l.swipe ?? 0) < 1.01 && info.npaw) {
       const [tx, ty] = info.npaw;
-      for (const s of [-3.4, 0, 3.4]) px.poly([[tx + 2 + s * 0.3, ty - 13 + s], [tx + 6.4 + s * 0.3, ty - 7 + s], [tx + 5 + s * 0.3, ty + 1 + s * 0.6], [tx + 4.4 + s * 0.3, ty - 6.4 + s]], s ? SMEAR2 : SMEAR, 20, { noLine: true });
+      for (const s of [-4.4, 0, 4.4]) px.poly([[tx + 1 + s * 0.5, ty - 17 + s * 0.6], [tx + 7.4 + s * 0.5, ty - 9 + s * 0.6], [tx + 7 + s * 0.5, ty + 1 + s * 0.4], [tx + 4.6 + s * 0.5, ty + 1.4 + s * 0.4], [tx + 4.8 + s * 0.5, ty - 8 + s * 0.6]], s ? SMEAR2 : SMEAR, 20, { noLine: true });
     }
     if ((p.rChop ?? 0) > 0.5 && (l.rChop ?? 0) < 1.01 && info.sword) {
       const { hd, d, nn } = info.sword, at = (f, s = 0) => [hd[0] + d[0] * f + nn[0] * s, hd[1] + d[1] * f + nn[1] * s];
