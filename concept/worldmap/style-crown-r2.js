@@ -480,7 +480,7 @@ const ruinTower = (r, wh, seed) => {
   }
   for (const [hx, hy] of [[-Math.round(r * 0.35), 7], [Math.round(r * 0.3), 15], [-1, 22]]) if (hy < wh - brk(hx) - 2) holes.push([hx + r + 1, base - hy]);
   sp.outline(0.6);
-  for (const [x, y] of holes) for (const [dx, dy] of [[0, 0], [0, -1], [0, -2], [1, 0], [1, -1], [1, -2]]) { const i = (y + dy) * sp.w + x + dx; if (i >= 0 && i < sp.a.length) sp.a[i] = 0; }   // see right through
+  for (const [x, y] of holes) for (const [dx, dy] of [[0, 0], [0, -1], [0, -2], [1, 0], [1, -1], [1, -2]]) { const i = (y + dy) * sp.w + x + dx; if (i >= 0 && i < sp.a.length && sp.a[i]) sp.set(x + dx, y + dy, dy === 0 ? [150, 166, 176] : [196, 210, 214]); }   // roofless: the light falls in, so the windows read pale, as sky through stone
   return sp;
 };
 
@@ -1236,6 +1236,7 @@ export async function paint(cv, { frame = 0, sun = "noon" } = {}) {
 }
 
 export const note =
+  "ROUND 2 (art/briefs/worldmap-look-r2.md): every stream has a source and an end (two moor springs fed by melt threads off the Rimewall, a Y join, a stone ford, a bar at the mouth; the Undercliff tarn fed by a fall down the crag and draining south-east), rapids at the gorge mouth, well-heads and troughs; two small towns, Aldbridge at the North Bridge (half-walled, church, green, market cross) and Thornhill on its knoll (a ring with a tower-house hall); Ealdwatch, a ruined border fort at the west edge. " +
   "FIX PASS (art/briefs/worldmap-patch-fixes.md): the Rimewall as ridge spines in flat planes, Undercliff's buttresses, a wide slow west arm and a narrow kinked east arm, edge-lined road legs, trampled stops, cottages at the brief's scale, two-tone smoke, a cog at anchor. " +
   "The Crownlands in late autumn: a real piece of layout L (map units 668-908 x 550-710). Kingshold on its river " +
   "island where the Aldwater splits, the citadel on its rock, the town wall, three stone bridges; the Aldwater out of " +
