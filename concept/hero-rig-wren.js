@@ -205,7 +205,7 @@ const liftLegs = (V) => {
     // a lifted foot rises straight up under its own hip, a hair OUT (never tucked in toward the centre line: pigeon-toed)
     const up = Math.min(3.6, l.lift * 1.15), out0 = Math.min(0.4, l.lift * 0.15);
     l.foot = [l.foot[0] + l.side * out0, l.foot[1] - up];
-    const k = 0.5 + Math.min(0.14, l.lift * 0.05), out = Math.min(1, l.lift * 0.4);
+    const k = 0.5 + Math.min(0.14, l.lift * 0.05), out = Math.min(0.4, l.lift * 0.15);   // the knee only a hair out: a lifted leg comes toward us, it does not kink sideways
     l.knee = [l.hip[0] + (l.foot[0] - l.hip[0]) * k + l.side * out, l.hip[1] + (l.foot[1] - l.hip[1]) * k];
   }
   V.sx += shift; V.N = [V.N[0] + shift, V.N[1]];
