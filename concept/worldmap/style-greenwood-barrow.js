@@ -17,14 +17,13 @@
 
 export const FRAMES = 16;
 export const note =
-  "The Barrowfields, the Greenwood's boss seat, summer: Barrowburgh, the old kings' walled hill town among their " +
-  "barrows, half ruined and held by the goblin horde (palisades in the breaches, hide roofs on the towers and the " +
+  "The Barrowfields, the Greenwood's boss seat, summer: Barrowburgh, the old kings' walled hill town, " +
+  "half ruined and held by the goblin horde (palisades in the breaches, hide roofs on the towers and the " +
   "keep, the horde's banner, burnt houses, a roofless church), a war camp of hide tents, cook fires, totems and " +
-  "wolf pens round a trampled muster ground at its gate. West, the great king-barrow at the end of an avenue of " +
-  "standing stones; long and round barrows all round, some broken open. The beck rises at a spring under a rock " +
+  "wolf pens round a trampled muster ground at its gate. West, open rolling meadow with copses and lone oaks. The beck rises at a spring under a rock " +
   "and runs north to the Wolfrun; Bramble Tarn below Brackenholt. Fields gone wild by the burgh, still worked " +
   "round the hamlet that survived. Living: smoke from the camp and the houses, banners, crows, wolves, the " +
-  "horde drilling, river flow, cloud shadows. Golden hour: long shadows east off the barrows, walls and woods.";
+  "horde drilling, river flow, cloud shadows. Golden hour: long shadows east off the walls and woods.";
 
 // ---- helpers copied from style-greenwood-fix.js (same hand) ----
 const U = 4, W = 960, H = 640, N = W * H;
@@ -149,14 +148,7 @@ const GATE = Math.PI / 2, GATE_HW = 0.135, POSTERN = Math.PI, POSTERN_HW = 0.07;
 const BREACH = [ // [angle, half width (rad), "pal" = a goblin palisade fills it | "open" = rubble]
   [0.42, 0.15, "pal"], [2.62, 0.12, "pal"], [-1.22, 0.14, "open"], [-0.25, 0.09, "pal"],
 ];
-const BARROWS = [ // [units x, y, rx px, ry px, kind, opened, axis turn]: six king-barrows, each a grass hill with a stone door on its south side
-  [61, 42, 46, 34, "round", 0, 0],   // the king's barrow, the avenue's end
-  [24, 54, 13, 34, "long", 0, 0.12], // long barrows run north-south, the head (high, with the door) to the south
-  [100, 18, 12, 30, "long", 0, -0.1],
-  [142, 14, 32, 23, "round", 0, 0],
-  [188, 68, 34, 24, "round", 1, 0],  // broken open by the goblins: a trench in its crown, spoil, a ladder
-  [76, 89, 30, 22, "round", 0, 0],
-];
+const BARROWS = []; // owner, 2026-12-12: "take those out": no barrows; the meadow runs on unbroken (helpers kept, unused)
 const longLocal = (bi, x, y) => { // along the ridge (+ toward the head, which faces south), across it
   const b = BARROWS[bi], a = b[6], ca = Math.cos(a), sa = Math.sin(a), dx = x + 0.5 - b[0] * U, dy = y + 0.5 - b[1] * U;
   return [dx * sa + dy * ca, dx * ca - dy * sa];
@@ -218,7 +210,6 @@ const MUSTER = [612, 352, 50, 22];                     // px ellipse
 const LANES = [
   [[130, 76], [130.5, 82], [128.5, 88], [124.5, 91.5]], [[130, 76], [130, 66], [130, 62]], [[106, 59], [116, 60], [124, 62]],              // gate lane, up to the keep
   STREET,                                                                                                // the hamlet's street
-  AVENUE,                                                                                                 // the avenue's worn way
   [[153, 94], [160, 100], [165, 106]], [[146, 95], [140, 100]],                                         // camp tracks
 ];
 const inStop = (x, y, r = 7) => Object.values(STOPS).some(([sx, sy]) => Math.hypot(x - sx, y - sy) < r);
@@ -552,7 +543,6 @@ function placeObjects(G) {
     occupied.push([bx, by, Math.max(brx, bry) + 4]);
     if (BARROWS[bi][5]) { const d = barrowDig(bi); occupied.push([d.sx, d.sy, 12]); }
   }
-  { const p = cat(AVENUE).map(([x, y]) => [x * U, y * U]); for (const [x, y] of p) if (G.kind[at(x, y)] === 3) P("step", Math.round(x), Math.round(y), { by: y - 50 }); }
   // the springs' rocks (uphill of each pool), the hollow the beck rises in
   const crag = (x, y, s) => { objs.push({ t: "crag", x, y, s, by: y + s * 2 }); occupied.push([x, y, s * 4]); };
   crag(82 * U + 1, 67.6 * U, 0.75); crag(225 * U + 2, 84.6 * U, 0.6); crag(77 * U, 68.5 * U, 0.5);
@@ -616,6 +606,15 @@ function placeObjects(G) {
     if (near && fbm(x * 0.012, y * 0.014, 511, 3) > 0.5 && R3() < 0.05) lone(x, y, 2.6 + R3() * 1.2, R3() < 0.5 ? OLD : ALDER);
   }
   for (const [xu, yu] of [[44, 98], [88, 36], [158, 60], [200, 108], [10, 92], [128, 106]]) lone(xu * U, yu * U, 6.5, OAK);
+  // copses where the barrows stood (owner: "take those out"): a knot of crowns in the open meadow, a few strays round it; a beck-side thicket
+  for (const [cx, cy, n, kind] of [[54, 42, 15, "oak"], [16, 74, 9, "oak"], [106, 17, 11, "beech"], [182, 22, 8, "oak"], [80, 34, 6, "wet"], [84, 96, 7, "beech"]]) {
+    for (let k = 0, got = 0; k < n * 14 && got < n; k++) {
+      const a = h2(k, cx, 301) * TAU, d = Math.sqrt(h2(k, cy, 302)) * (got < n - 2 ? 10 + n * 0.9 : 30), x = Math.round(cx * U + Math.cos(a) * d), y = Math.round(cy * U + Math.sin(a) * d * 0.62), j = at(x, y);
+      if (!okLand(j, x, y) || G.fieldId[j] >= 0 || G.woodK[j]) continue;
+      const v = h2(k, cx + cy, 303), sp = kind === "wet" ? (v < 0.55 ? ALDER : WILLOW) : kind === "beech" ? (v < 0.65 ? BEECH : OAK) : (v < 0.7 ? OAK : v < 0.85 ? BEECH : OLD);
+      if (tryTree(x, y, (kind === "wet" ? 4 : 4.8) + h2(k, cx, 304) * 1.8, sp, 0.7)) got++;
+    }
+  }
   // willows and alders along the Wolfrun, the beck and the tarn
   for (let n = 0; n < 3000; n++) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (!okLand(i, x, y)) continue;
@@ -1395,7 +1394,7 @@ function live(D, f, B) {
     const a = ph * TAU * (k % 2 ? -1 : 1) + k * 2.1, x = o.x + Math.cos(a) * o.o.rx * 0.55, y = o.y + Math.sin(a) * o.o.ry * 0.5;
     set(x, y, WOLF[0]); set(x + 1, y, WOLF[1]); set(x + (Math.cos(a) > 0 ? 2 : -1), y - 1, WOLF[1]);
   }
-  // crows: a wheel over the keep, a pair over the king-barrow
+  // crows: a wheel over the keep, a pair over the west meadow
   const bird = (x, y, up) => { set(x, y, INK); set(x - 1, y - (up ? 1 : 0), INK); set(x + 1, y - (up ? 1 : 0), INK); set(x - 2, y - (up ? 2 : 0), hx("#3a3238")); set(x + 2, y - (up ? 2 : 0), hx("#3a3238")); };
   for (let k = 0; k < 5; k++) { const a = ph * TAU + k * 1.26; bird(520 + Math.cos(a) * (44 + k * 4), 150 + Math.sin(a) * 20, (f + k) % 4 < 2); }
   for (let k = 0; k < 2; k++) { const a = -ph * TAU + k * 3.1; bird(240 + Math.cos(a) * 30, 140 + Math.sin(a) * 14, (f + k * 2) % 4 < 2); }
