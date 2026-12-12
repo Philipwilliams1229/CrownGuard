@@ -62,7 +62,7 @@ const springTrack = (clip, B, pick, { hz = 1.6, zeta = 0.3 } = {}) => {
   return out;
 };
 
-const G = { ...GUARD };
+const G = { ...GUARD, tilt: 0 };
 const K = (t, e, p) => ({ t, e, p: { ...G, ...p } });
 const CLIPS0 = {
   walk16: { n: 16, ms: 720, loop: true, lag: 0.08, bones: BONES_W, walk: true, dl: [45, 110], pose: SIDE.walk.pose },
@@ -88,9 +88,9 @@ const CLIPS0 = {
     pose: (ph) => spread(R.sampleKeys([
       K(0, "io", { tilt: 0 }),
       K(0.12, "io", { drop: 0.6, lean: 0.03, hy: 0.4, aN: [0.9, 0.93, 0], twist: 0.05, tilt: 0 }),
-      K(0.22, "in", { rise: 0.6, aN: [1.5, 0.99, 0], twist: 0.25, tilt: 0 }),
-      K(0.225, "lin", { rise: 0.62, aN: [1.52, 0.99, 1], twist: 0.26, tilt: 0 }),
-      K(0.34, "out", { rise: 1.5, lean: -0.06, hx: -0.6, hy: -0.4, tip: -1, aN: [1.95, 0.96, 1], tilt: -0.15, twist: 0.5 }),
+      K(0.22, "in", { rise: 0.6, hx: -0.3, aN: [1.5, 0.99, 0], twist: 0.38, tilt: 0 }),
+      K(0.225, "lin", { rise: 0.62, hx: -0.3, aN: [1.52, 0.99, 1], twist: 0.4, tilt: 0 }),
+      K(0.34, "out", { rise: 1.5, lean: -0.06, hx: -0.75, hy: -0.4, tip: -1, aN: [1.95, 0.96, 1], tilt: -0.1, twist: 0.8 }),
       K(0.42, "io", { rise: 1.25, lean: -0.05, hx: -0.55, hy: -0.3, aN: [1.9, 0.965, 1], tilt: -0.12, twist: 0.47 }),
       K(0.56, "io", { rise: 1.35, lean: -0.055, hx: -0.55, hy: -0.35, aN: [1.92, 0.96, 1], tilt: -0.13, twist: 0.48 }),
       K(0.62, "in", { rise: 0.8, lean: -0.02, hx: -0.2, aN: [1.5, 0.99, 1], tilt: 0.2, twist: 0.3 }),
@@ -142,7 +142,7 @@ const CLIPS0 = {
       K(0.64, "io", { rx: 1.25, drop: 0.65, lean: 0.11, twist: 0.55, hx: 1, hy: -0.1, aN: [1.31, 0.78, 1], wrist: 0.33, fF: [3.6, 0] }),
       K(0.76, "in", { rx: 0.6, drop: 0.4, lean: 0.05, twist: 0.25, hx: 0.4, aN: [1.08, 0.99, 1], fF: [3, 0] }),
       K(0.77, "lin", { rx: 0.55, drop: 0.4, lean: 0.05, twist: 0.24, hx: 0.4, aN: [1.07, 0.99, 0], fF: [3, 0] }),
-      K(0.88, "out", { rx: -0.2, drop: 0.3, lean: -0.01, twist: -0.05, aN: [1.12, 0.94, 0], fF: [2.4, 0] }),
+      K(0.88, "out", { rx: -0.2, drop: 0.3, lean: -0.01, twist: -0.05, aN: [1.12, 0.94, 0], tilt: 0.15, fF: [2.4, 0] }),
       K(1, "io", {}),
     ], ph)),
   },
