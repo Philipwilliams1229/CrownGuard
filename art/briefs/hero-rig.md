@@ -223,3 +223,15 @@ facing left; Aldric's re-pose.
 the front and back walking views look strange. Can we try to fix that? It looks like she's like pidgeontoed"
 Owner, same pass, on Hale: "Hales body still needs work, and the halberd still needs work. Hales body moves side to side a lot
 when walking, and just looks skinny. Especially his hips are set really wide."
+Sixth pass DONE and republished (last seen = `-v6.js`; weak spots `art/briefs/hero-rig-notes-v7.json`):
+- Wren's elbow: the fold changed side while the arm was bent (after the loose, and from rest into the draw), so the arm turned
+  upside down for a frame. Now the fold changes only where the arm is straight (reach ~0.99), the elbow stays back / up
+  through draw, release and the reach to the quiver; her file's PROBLEMS fail any side frame with the near hand above the
+  shoulder and the elbow below the shoulder-hand line (not in cut clips: a waving arm's elbow is rightly below it).
+  RULE for every hero: an arm's fold (flip) may change only on a nearly straight arm.
+- Wren's feet toward / away: no inward tuck on a lifted foot (it rises under its own hip), hips / feet a little wider,
+  end-on boots per side (mirrored, re-lit from the upper left), toes a hair out. RULE: never tuck a foot toward the middle.
+- Hale: hips toward / away 4.6 -> 3.9 (legs ~1 px apart, inside the tabard), sway 0.9 -> 0.1 and the planted-foot shift
+  halved (a heavy figure moves by its legs, not by rocking), side march steps 0.8 of the game's, pauldrons out to the idle's
+  chest + pauldron width, thicker sleeves, the halberd head redrawn (tall spike, ~10 x 7 crescent blade, back beak, langets,
+  gold collar, tassel, haft 66). RULE: copying another hero's view code (Wren's liftLegs) must be re-tuned to the build.
