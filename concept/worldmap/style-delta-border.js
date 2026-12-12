@@ -157,7 +157,7 @@ const CREEKP = [[-14, 94], [0, 88], [30, 72], [60, 96], [92, 80], [122, 108], [1
 const CMEAN = 88;
 const RIVERS = [ // all delta channels (kind 5); w in units; layout points minus (770, 1140)
   { id: 0, w: 3.3, pts: [[19, -10], [18, 4], [16, 20], [21, 50], [20, 81], [30, 110], [33, 145], [29, 172]] },          // the Ald's mouth
-  { id: 1, w: 1.9, pts: [[16, 20], [8, 36], [2, 54], [-6, 72], [-12, 90]] },                                          // its branch west
+  { id: 1, w: 1.9, pts: [[16, 20], [10, 33], [5, 42], [2, 53], [4, 66], [-1, 80], [1, 94], [-4, 106], [-3, 118], [-6, 128], [-12, 140]] }, // its branch south-west (layout-final, synced 2026-12-12)
   { id: 2, w: 1.9, pts: [[30, 110], [40, 128], [50, 146], [56, 172]] },                                               // its branch south
   { id: 3, w: 1.7, pts: [[54, -10], [62, 0], [72, 7], [84, 13]] },                                                    // an Ald branch into the creek
   { id: 4, w: 1.6, pts: [[80, 92], [68, 96], [56, 100], [44, 106], [31, 111]] },                                      // creek side, to the Ald
@@ -399,8 +399,8 @@ function buildGeo() {
     const i = y * W + x, xu = x / U, yu = y / U;
     if (kind[i] || bar[i]) continue;
     let h = (7 * fbm(xu * 0.03, yu * 0.03, 61, 4) + 3) * (1 - 0.8 * fen[i]);
-    h += 7 * clamp(1.25 - Math.hypot((xu - HAMLET[0]) / HAMLET[2], (yu - HAMLET[1]) / HAMLET[3]));
-    for (const [hx0, hy0, rx, ry] of HOLMS) h += 4 * clamp(1.3 - Math.hypot((xu - hx0) / rx, (yu - hy0) / ry));
+    h += 6 * Math.exp(-1.6 * ((xu - HAMLET[0]) ** 2 / HAMLET[2] ** 2 + (yu - HAMLET[1]) ** 2 / HAMLET[3] ** 2));
+    for (const [hx0, hy0, rx, ry] of HOLMS) h += 3.5 * Math.exp(-1.4 * ((xu - hx0) ** 2 / rx ** 2 + (yu - hy0) ** 2 / ry ** 2));
     h *= sstep(0, 26, dL[i]) * 0.45 + 0.55;
     Hh[i] = h;
   }
@@ -471,13 +471,15 @@ function placeObjects(G) {
     if (croft) { const n = x + y, [gx, gy] = clearSpot("garden", null, n, x + (croft < 0 ? -12 : w + 2), y + 2, [5, -2, 6]); objs.push({ t: "garden", x: gx, y: gy, by: gy - 4, n }); occupied.push([gx + 5, gy - 2, 6]); }
   };
   // Saltcote: reed-cutters' and fowlers' houses fronting the lane on both sides, a croft behind each, a well on the green
-  B("house", 34.5, 12, { w: 13, roof: THATCH }, -1);
-  B("house", 45.5, 17, { w: 12, roof: THATCH }, 1);
-  B("house", 35, 24.5, { w: 14, roof: TILE }, -1);
-  B("house", 48, 35, { w: 12, roof: THATCH }, 1);
-  B("barn", 34.5, 37.5, { w: 17, roof: THATCH }, 0);
-  B("house", 39, 48.5, { w: 12, roof: THATCH }, -1);
-  B("house", 56, 47.5, { w: 13, roof: TILE }, 1);
+  // (x = the house's west wall: west-side houses stand 5 px off the lane's west edge, east-side 5 px off its east edge)
+  B("house", 36, 11, { w: 13, roof: THATCH }, -1);
+  B("house", 42.4, 16.5, { w: 12, roof: THATCH }, 1);
+  B("house", 37, 23.5, { w: 14, roof: TILE }, -1);
+  B("house", 44.9, 34, { w: 12, roof: THATCH }, 1);
+  B("barn", 38.8, 37, { w: 17, roof: THATCH }, -1);
+  B("house", 43.4, 48.5, { w: 12, roof: THATCH }, -1);
+  B("house", 56.2, 52.4, { w: 13, roof: TILE }, 1);
+  B("house", 47.6, 43, { w: 11, roof: THATCH }, 1);
   { const [wx, wy] = clearSpot("well", null, 0, Math.round(44.2 * U), Math.round(27.5 * U), [0, -2, 3]); objs.push({ t: "well", x: wx, y: wy, by: wy }); occupied.push([wx, wy - 2, 3]); }
   objs.push({ t: "jetty", x: STAITHE[0] * U + 2, y: STAITHE[1] * U + 1, dir: 1, by: STAITHE[1] * U + 2, long: 1 });
   for (const [xu, yu, f] of [[76.5, 63, 0], [79, 52.5, 1]]) objs.push({ t: "boat", x: xu * U, y: yu * U, f, by: yu * U });
@@ -531,6 +533,11 @@ function placeObjects(G) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (i < 0) continue;
     if (G.kind[i] || G.bar[i] || G.laneD[i] < 8 || inHamlet(x / U, y / U, 2) || inHolm(x / U, y / U, 0.5)) continue;
     if (((G.wet[i] > 0.55 && G.dL[i] < 7) || G.reed[i] && R3() < 0.08) && free(x, y, 1)) objs.push({ t: "reeds", x: x | 0, y: y | 0, by: y, n: (R3() * 1e6) | 0, f: G.fen[i] });
+  }
+  for (let n = 0; n < 9000; n++) { // sedge tussocks on the open fen
+    const x = R3() * W, y = R3() * H, i = at(x, y); if (i < 0) continue;
+    if (G.kind[i] || G.bar[i] || G.reed[i] || G.woodK[i] || G.fen[i] < 0.45 || G.dL[i] < 3 || inHolm(x / U, y / U, 1) || R3() > G.fen[i] * 0.5) continue;
+    if (free(x, y, 2)) objs.push({ t: "tuft", x: x | 0, y: y | 0, by: y, n: (R3() * 1e6) | 0 });
   }
   for (let n = 0; n < 5000; n++) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (i < 0) continue;
@@ -773,8 +780,8 @@ function bake(sunName) {
         const lush = G.dL[i] < 5 + vn(x / 9, y / 9, 47) * 9 ? 1 : 0;
         cG = t > 0.5 ? pick(WETM, bv - 0.04 - (vn(x / 5, y / 3, 94) > 0.7 ? 0.25 : 0), x, y)
           : lush ? pick(LUSH, bv + 0.05, x, y) : pick(MEAD3, 0.44 + (bv - 0.52) * 1.25 + (vn(x / 30, y / 22, 79) - 0.5) * 0.35, x, y);
-        const oc = fbm(x * 0.008, y * 0.011, 101), am = sstep(0.52, 0.68, oc) > bay(x >> 1, y >> 1) * 0.9 + 0.05 ? 1 : 0;
-        const ft = 0.5 + (bv - 0.52) * 0.9 - (t > 0.75 ? 0.12 : 0);
+        const oc = fbm(x * 0.008, y * 0.011, 101), am = sstep(0.47, 0.62, oc) > bay(x >> 1, y >> 1) * 0.9 + 0.05 ? 1 : 0;
+        const ft = 0.5 + (bv - 0.52) * 0.9 - (t > 0.75 ? 0.12 : 0) + (fbm(x * 0.012, y * 0.016, 104, 3) - 0.5) * 0.7;
         cH = am ? pick(HP.ochre, ft + 0.05, x, y) : t > 0.72 ? pick(HP.sedge, ft + 0.08, x, y) : pick(HP.fen, ft + 0.1, x, y);
         if (G.dL[i] < 2.5 && vn(x * 0.06, y * 0.06, 110) > 0.55) cH = pick(HP.ochre, 0.7 + rel * 0.5, x, y); // a pale sedge rim round the water
       }
@@ -837,6 +844,7 @@ function bake(sunName) {
     else if (o.t === "garden") stamp(F, gardenSprite(o.n, L), o.x, o.y, sh, side, 0);
     else if (o.t === "reeds") stamp(F, reedSprite(o.n, L, o.f > 0.55 ? HP.reed : REED), o.x, o.y, sh, side, 0.35);
     else if (o.t === "well") stamp(F, wellSprite(L), o.x, o.y, sh, side);
+    else if (o.t === "tuft") stamp(F, tuftSprite(o.n, L), o.x, o.y, sh, side, 0.25);
   }
   GEO.chimneys = CH;
 
@@ -1009,6 +1017,11 @@ function puntSprite(n, L) { // a flat fen punt moored along the bank, her pole l
 function sheafSprite(L, ramp) { // a stack of reed bundles (or of cut peats): a little ridge, lit on the sun's side
   const s = sprite(7, 5, 3, 4), lt = L[0] < 0;
   for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) if (Math.abs(i - 3) <= j * 0.9 + 0.6) sset(s, i, j + 1, ramp[clamp((lt ? i < 3 : i > 3) ? ramp.length - 1 : 1 + (j === 3 ? 0 : 1), 0, ramp.length - 1)], 0.8);
+  return s;
+}
+function tuftSprite(n, L) { // a sedge tussock: a few blades, the sun's side paler, a dark foot
+  const s = sprite(5, 4, 2, 3), lt = L[0] < 0, Sd = HP.sedge;
+  for (let k = 0; k < 4; k++) { const i = (h2(n, k, 3) * 5) | 0, hg = 1 + ((h2(n, k, 4) * 3) | 0); for (let j = 0; j < hg; j++) sset(s, i, 3 - j, j === hg - 1 ? ((lt ? i < 2 : i > 2) ? HP.ochre[4] : Sd[4]) : Sd[2], 0.6); }
   return s;
 }
 function weirSprite(n) { // an eel weir: a line of posts across the channel

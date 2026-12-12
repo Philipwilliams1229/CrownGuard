@@ -338,7 +338,7 @@ function buildGeo() {
   const open = new Uint8Array(N);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xu = x / U, yu = y / U;
-    if (kind[i] || bar[i] || plank[i] || OK[i] > 0 || roadD[i] < 2.6 * U || laneD[i] < 1.4 * U || dL[i] < 5 || SPRINGS.some(([sx, sy]) => Math.hypot(xu - sx, yu - sy) < 4.5)) open[i] = 1;
+    if (kind[i] || bar[i] || plank[i] || OK[i] > 0 || roadD[i] < (3.7 + (vn(x / 11, y / 11, 531) - 0.5) * 1.4) * U || laneD[i] < 2 * U || dL[i] < 5 || SPRINGS.some(([sx, sy]) => Math.hypot(xu - sx, yu - sy) < 4.5)) open[i] = 1;
   }
   const dO = dist(open), woodK = new Float32Array(N);
   for (let i = 0; i < N; i++) if (!open[i]) woodK[i] = 0.11 + 0.6 * clamp(dO[i] / 64);
@@ -762,7 +762,7 @@ function bake(sunName) {
           c = pick(ramp, 0.5 + rel * 0.8 + st + (f.t - 0.5) * 0.25 + mott * 0.4 + (f.c === 3 ? 0.12 : 0), x, y);
         }
       } else if (dH < 1) { // the hearths' ground: trodden ash and charcoal dust, a green rim
-        c = dH > 0.82 ? pick(MEAD3, 0.3 + rel * 0.5, x, y) : vn(x / 5, y / 4, 520) > 0.58 ? hx("#4a4440") : vn(x / 7, y / 6, 521) > 0.4 ? hx("#5c544c") : hx("#3a3432");
+        c = dH > 0.82 ? pick(MEAD3, 0.3 + rel * 0.5, x, y) : vn(x / 5, y / 4, 520) > 0.62 ? hx("#6e665a") : vn(x / 7, y / 6, 521) > 0.45 ? hx("#857a6a") : hx("#978a74");
       } else if (dK < 1) { // the knoll: short turf over stone, bracken in drifts on its lee
         const brk = vn(x / 5, y / 4, 522) + (rel < 0 ? 0.1 : -0.12) + (fbm(x * 0.05, y * 0.05, 525, 2) - 0.5) * 0.4 > 0.7;
         c = brk ? mix(pick(REEDH, 0.4 + rel * 0.8 + (vn(x / 2, y / 3, 523) - 0.5) * 0.3, x, y), MEAD3[1], 0.35) : pick(MEAD3, 0.5 + (bv - 0.52) * 1.3, x, y);
@@ -823,7 +823,7 @@ function bake(sunName) {
       stamp(F, ho.s, o.x, o.y, sh, side);
       if (ho.chimney && ((o.x + o.y) >> 2) % 3 !== 1) CH.push([o.x + ho.chimney[0], o.y + ho.chimney[1] - 1]);
       if (golden) for (let j = 0; j < ho.s.h; j++) for (let i = 0; i < ho.s.w; i++) { const c = ho.s.c[j * ho.s.w + i]; if (c && c[0] === 255 && c[1] === 216) WINS.push([o.x - ho.s.ox + i, o.y - ho.s.oy + j]); }
-      if (o.t === "mill") GEO.wheel = [o.x + 9, o.y + 5]; // the wheel hangs in the river below the mill
+      if (o.t === "mill") GEO.wheel = [o.x + 10, o.y + 8]; // the wheel hangs in the river below the mill
     } else if (o.t === "crag") stamp(F, loafSprite(o.s, (o.x + o.y) | 0, L), o.x, o.y, sh & 1, side);
     else if (o.t === "tower") stamp(F, towerSprite(L), o.x, o.y, sh & 1, side);
     else if (o.t === "bridge") stamp(F, bridgeSprite(G.span[1] - G.span[0] + 1, L), BRIDGE_X * U, G.span[0], 0, side);
@@ -1047,7 +1047,7 @@ function logsSprite(L) { // a stack of felled trunks at the sawmill: bark sides,
   return s;
 }
 function clampSprite(L) { // a charcoal clamp: a low dome of turf and earth over the stacked wood, a dark vent at its crown
-  const s = sprite(13, 7, 6, 6), lt = L[0] < 0, TURF = R("#2e2a26", "#443d36", "#5a5046", "#6e6656");
+  const s = sprite(13, 7, 6, 6), lt = L[0] < 0, TURF = R("#24221c", "#34362a", "#465034", "#5a6a40");
   for (let j = 0; j < 7; j++) for (let i = 0; i < 13; i++) {
     const dx = (i - 6) / 6.2, dy = (6 - j) / 5.4; if (dx * dx + dy * dy > 1) continue;
     const sd = lt ? dx : -dx, v = 0.6 - sd * 0.45 + (6 - j) * 0.04 + (h2(i, j, 380) - 0.5) * 0.2;
