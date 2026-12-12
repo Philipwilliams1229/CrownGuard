@@ -3486,6 +3486,12 @@ the shamans now walking in the thick of the warband).
 
 ## The newer heroes (2026-10-02, owner's picks)
 
+**Melee heroes reach like knights** (owner, 2026-12-12: they crossed the road to fight foes on another
+stretch): Aldric 100, Hale 95, Osric 90 -> `range` 60 (a Knight Hall's), and the squires, templars and
+watchmen 80 -> 60 (they share the hero's post). runMelee seizes within range x 0.92 of the post. Sims,
+hero posted mid-road (`--hero-at 0.5`), seed default, swarm / burst old -> new: gw3 Aldric 176 / 122 ->
+269 / 132, Osric 175 / 155 -> 286 / 168, Hale 201 / 120 -> 253 / 138; ir3 within ~5%. Provisional.
+
 Brother Osric (battle friar), Captain Hale of the Watch and Ysolde the
 Stormcaller joined Aldric and Wren. Each keeps everything in files of its
 own, so several sessions can work on heroes side by side:
