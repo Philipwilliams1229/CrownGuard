@@ -110,7 +110,6 @@ const drawStaff = (sh, hd, a, z, glow = 0, crackle = 0, seed = 0, slide = 0) => 
   }
   return c;
 };
-export const STAFF_LOG = [];
 
 const W = 72, H = 62, OX = 22;
 const drawSide = (sh, F, o = {}) => {
@@ -130,7 +129,7 @@ const drawSide = (sh, F, o = {}) => {
   leg(hF, kF, anF, 2, p.fF[1]); leg(hN, kN, anN, 2.5, p.fN[1]);
   // the robe's skirt: its hem spreads with the two feet, kicks up over a stepping foot and trails a beat behind
   const fx0 = Math.min(anN[0], anF[0]), fx1 = Math.max(anN[0], anF[0]), fc = (anN[0] + anF[0]) / 2;
-  const hemF = Math.max(fx1 + 5.5, fc + 9) - vx * 0.9 * K, hemB = Math.min(fx0 - 6, fc - 10) - vx * 2.2 * K;
+  const hemF = Math.max(fx1 + 5.5, fc + 9) - R.clamp(vx * 0.9 * K, -1.5, 1.5), hemB = Math.min(fx0 - 6, fc - 10) - R.clamp(vx * 2.2 * K, -2.5, 2.5);
   const sw = p.fN[1] > p.fF[1] ? { x: anN[0], l: p.fN[1] } : { x: anF[0], l: p.fF[1] };
   const kick = Math.min(3.5, sw.l * 0.9), hemY = -3.5, kx = R.clamp(sw.x + 1.5 - vx, hemB + 5, hemF - 5);
   const skirt = sh.poly([[P[0] - 3.5, P[1] - 2.5], [P[0] + 6.5, P[1] - 2.5], [(P[0] + 7.5 + hemF) / 2 + 1, (P[1] + hemY) / 2], [hemF, hemY - kick * 0.3], [kx + 2, hemY - kick], [kx - 2, hemY - kick], [hemB, hemY + 0.2], [(P[0] - 5 + hemB) / 2 - 0.5, (P[1] + hemY) / 2]], ROBE, 3);
@@ -145,9 +144,11 @@ const drawSide = (sh, F, o = {}) => {
   sh.line([C[0] + 0.5, C[1] + 3], [P[0] + 0.5, P[1] - 3.5], "a", 4.05);
   sh.stamp(BELT, P[0], P[1] + by, 4.5, { ax: 2, ay: 4 });
   // the free arm: a bell sleeve from under the mantle, the hand below its cuff
-  sh.tube([sF, eF], [2.3, 2.4], ROBE, 5);
-  sh.tube([eF, hdF], [2.4, 3], ROBE, 5.05);
-  sh.stamp(HAND, hdF[0], hdF[1] + 0.5, 5.1, { ax: 2, ay: 0 });
+  // raised to gesture (the cast), it comes over the mantle, still under her head
+  const fz = p.aF[0] > 1.45 ? 6.2 : 5;
+  sh.tube([sF, eF], [2.3, 2.4], ROBE, fz);
+  sh.tube([eF, hdF], [2.4, 3], ROBE, fz + 0.05);
+  sh.stamp(HAND, hdF[0], hdF[1] + 0.5, fz + 0.1, { ax: 2, ay: 0 });
   // the staff arm's sleeve (under the mantle's edge, under the head)
   sh.tube([sN, eN], [2.3, 2.4], ROBE, 5.2);
   sh.tube([eN, hdN], [2.4, 2.9], ROBE, 5.25);
@@ -155,7 +156,6 @@ const drawSide = (sh, F, o = {}) => {
   sh.stamp(HEAD, N[0], N[1] + by, 7, { ax: 7, ay: 12 });
   // the staff (under the head, so it never covers her face) and the fist round it
   const a = staffAngle(sk), slide = R.clamp((a - 0.3) * 9, 0, 6);
-  STAFF_LOG.push([o.name, F.ph.toFixed(2), a.toFixed(2), slide.toFixed(1), hdN.map((v) => v.toFixed(1)).join(",")]);
   drawStaff(sh, hdN, a, 6.6, p.glow || 0, p.crackle || 0, Math.round(F.ph * 40), slide);
   sh.stamp(FIST, Math.round(sh.gx(hdN[0])) - sh.ox, hdN[1], 7.5, { ax: 2, ay: 2 });
   return sk;
