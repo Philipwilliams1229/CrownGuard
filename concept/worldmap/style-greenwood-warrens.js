@@ -144,7 +144,7 @@ const RIVERS = [ // pts, w (units) at the mouth end; src: thin at the source, fu
 ];
 const CONFL = [[0, 0.4, 1.5]];          // the Elder past the beck's join is this many px wider
 const SPRINGS = [[165, 107.9, 1.7]];     // the Elder's spring pool under its rock [x, y, r]
-const SNOWSRC = [184.4, 21.2, 4.8, 2.5];   // the snow patch the beck is born under
+const SNOWSRC = [184.2, 20.4, 2.3, 3.6];   // the snow patch the beck is born under
 const FALL = [30.4, 33.8];               // the beck falls over a rock step between these rows (units)
 const SPINE = [[-12, 17], [20, 18.5], [50, 23], [82, 20], [150, 16], [210, 12], [252, 9]];
 const HILLS = [[112, 66, 20, 30], [140, 55.5, 11, 15], [84, 47.5, 9, 12], [133, 97, 8, 10]]; // the warren hill and its knolls [x, y, r, height px]
@@ -828,10 +828,10 @@ function bake(sunName) {
       } else if (m > 0.05 && G.roadD[i] > 6) { // the Greyfells: snow in the gullies up high, rock on the steep, heather and bent below
         const slope = Math.hypot(gx, gy), sv = (dot - L[2]) / Ln, t = G.rdg[i], hh = G.H[i], gul = G.gul[i];
         const nz = (fbm(x * 0.03, y * 0.03, 44, 2) - 0.5) * 0.16;
-        const src = Math.hypot((xu - SNOWSRC[0]) / SNOWSRC[2], (yu - SNOWSRC[1]) / SNOWSRC[3]) + (vn(x / 4, y / 3, 45) - 0.5) * 0.35 < 1;
+        const sgx = xu - SNOWSRC[0] + (yu - SNOWSRC[1]) * 0.28, src = Math.min(Math.hypot(sgx / SNOWSRC[2], (yu - SNOWSRC[1]) / SNOWSRC[3]), Math.hypot((sgx + 0.8) / 1.4, (yu - SNOWSRC[1] + 5) / 2.6)) + (vn(x / 2.5, y / 2.5, 45) - 0.5) * 0.7 < 1; // a ragged snow streak lying up its gully
         const tone = sv > 0.05 ? 2 : sv < -0.07 ? 0 : 1;                       // lit / mid / shaded, hard edges
         const snow = src || hh > 64 + nz * 60 || (gul && hh > 44 + nz * 50 && tone < 2);
-        if (snow) { c = SNOW[src ? [2, 3, 4][tone] + (vn(x / 3, y / 2, 51) > 0.7 ? 0 : 0) : [1, 3, 4][tone]]; if (src && yu > SNOWSRC[1] + 1.2 && G.dL[i] < 3) c = hx("#a8d8d4"); lk = 0.85; }
+        if (snow) { c = src ? SNOW[sgx * Lx > 0.3 ? 4 : sgx * Lx < -0.6 ? 2 : 3] : SNOW[[1, 3, 4][tone]]; lk = 0.85; }
         else if (hh > 30 + nz * 40 || slope > 1.6) { c = ROCK[[1, 3, 5][tone]]; lk = 0.6; }
         else {
           c = FELL[[1, 2, 4][tone]];

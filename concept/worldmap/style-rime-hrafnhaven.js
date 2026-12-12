@@ -9,7 +9,7 @@
 // Wolfsound. Drawn with intent:
 //   - the north coast east of the fjord is drawn ~10 units SOUTH of the layout's line (layout y ~100, here ~115) so a
 //     band of sea shows along the top, as the base patch keeps one;
-//   - the fjord is a winding trough of near-even width (two dog-legs, an islet partway, a side arm west with fast ice),
+//   - the fjord is a winding trough of near-even width (two dog-legs, an islet partway, a side arm west),
 //     not the layout's wedge; its mouth is the layout's, its head the layout's;
 //   - Hrafnhaven (layout 286,128, a port in the fjord's mouth) stands on the fjord's EAST shore just inside the mouth
 //     (~layout 310-330, 130-160): a clan port built along its street, the clan hall at the street's head, boat sheds
@@ -91,11 +91,11 @@ const catmull = (pts, closed, step = 8) => {
 const COAST = [[-20, 176], [-20, 150], [-6, 150], [0, 131], [9, 119], [16, 110], [18, 96], [27, 85], [38, 73], [51, 61],
   [63, 49], [75, 37], [87, 29], [99, 23], [111, 19], [124, 14], [137, 11], [150, 9], [163, 8], [176, 7], [189, 5], [203, 6],
   [216, 7], [229, 4], [244, 3], [262, 5], [262, 176]];
-// the Hrafn Fjord: a winding trough of near-even width, two dog-legs; its west side arm under fast ice
+// the Hrafn Fjord: a winding trough of near-even width, two dog-legs; a narrow side arm west
 const FJORDS = [
   { id: 1, p: [[112, -8], [113, 6], [110, 18], [105, 30], [104, 42], [110, 54], [118, 64], [117, 76], [111, 88], [112, 99], [115, 106]],
     w: [8, 8, 7.6, 7.2, 7, 6.8, 6.6, 6.4, 6.2, 5.8, 5.2] },
-  { id: 2, p: [[106, 46], [99.5, 48.6], [94.5, 52.6], [91.6, 57.4], [88.6, 61.2], [87.4, 63.4]], w: [3.5, 3.3, 3.1, 2.9, 2.5, 2.0] },
+  { id: 2, p: [[106, 46], [100.4, 47.2], [96, 50.4], [94, 55], [90.8, 59.4], [87.6, 62.6]], w: [3.1, 2.9, 2.8, 2.7, 2.4, 2.0] },
 ];
 const ISLES = [{ x: 22, y: 44, r: 4.4 }, { x: 41, y: 21, r: 3 }, { x: 11, y: 72, r: 2.2 }, { x: 59, y: 31, r: 1.6 },
   { x: 30, y: 61, r: 1.3 }, { x: 71, y: 11, r: 2 }, { x: 8, y: 16, r: 1.4 }, { x: 48, y: 50, r: 1.0 }, { x: 33, y: 8, r: 1.1 },
@@ -350,7 +350,7 @@ function buildWorld() {
       const f = box(x0, y0, x1, y1) / ((x1 - x0) * (y1 - y0));
       mat[i] = f > 0.5 ? M.ROCK : M.SNOW;
     } }
-  // sea ice: plates in the side arm, floes and brash out at sea thinning to open water, the fjord's lane nearly open
+  // sea ice: floes and brash out at sea thinning to open water, the fjord's lane nearly open
   const floe = new Int32Array(N).fill(-1), crack = new Uint8Array(N);
   const vor = (x, y, C, sd) => {
     const cx0 = Math.floor(x / C), cy0 = Math.floor(y / C); let d1 = 1e9, d2 = 1e9, id = 0;
@@ -364,15 +364,9 @@ function buildWorld() {
   for (let y = 0; y < GH; y++) for (let x = 0; x < PW; x++) {
     const i = y * PW + x; if (land[i]) continue;
     const ux = x / S, uy = y / S;
-    if (fj[i] === 2) {                                              // the side arm: fast ice in three plates, two leads
-      const c1 = 51.5 + (ux - 97) * 0.7 + (fbm(x / 14, 3, 64) - 0.5) * 2, c2 = 57.5 + (ux - 92) * 1.2 + (fbm(x / 14, 5, 65) - 0.5) * 2;
-      const lead = Math.min(Math.abs(uy - c1), Math.abs(uy - c2)) * S, id = uy < c1 ? 1 : uy < c2 ? 2 : 3;
-      const lim = 100.5 + (fbm(3, y / 10, 67) - 0.5) * 3;
-      if (lead > 2.2 && dW[i] > 3 && ux < lim) { mat[i] = M.FLOE; floe[i] = 9000 + id; aux[i] = 3; } else if (ux < lim) mat[i] = M.FAST;
-      continue;
-    }
     let dens = sstep(62, 4, uy + ux * 0.25) * (0.35 + 0.85 * fbm(x / 70, y / 50, 44));
     if (fj[i] === 1) dens *= 0.22;                                 // the Hrafn Fjord: the ships' lane, nearly open
+    if (fj[i] === 2) dens = 0.22 + 0.12 * fbm(x / 20, y / 20, 68);   // the side arm: open water, a little brash drifted in
     if (uy < 20 && ux > 150) dens = Math.max(dens, 0.5 * fbm(x / 30, y / 30, 66));   // brash along the north cliffs
     if (dens < 0.1) continue;
     const zone = dens > 0.62 ? 2 : dens > 0.34 ? 1 : 0;
@@ -1028,8 +1022,8 @@ function animate(base, frame, sunId) {
     setp(X, Y, C); setp(X - 1, Y + (up ? -1 : 0), C); setp(X + 1, Y + (up ? -1 : 0), C); setp(X - 2, Y + (up ? -2 : 1), D); setp(X + 2, Y + (up ? -2 : 1), D);
     setp(X + 1, Y + 5, hx("#5a6690"), 0.4);
   }
-  // seals on the side arm's ice edge and the skerries, lifting their heads now and then
-  for (const [ux, uy, k] of [[98.6, 50.4, 0], [93.4, 54.6, 1], [22, 41, 2], [41, 19.6, 3], [71, 10, 4]]) {
+  // seals on the skerries, lifting their heads now and then
+  for (const [ux, uy, k] of [[22, 46.6, 0], [59, 32.2, 1], [22, 41, 2], [41, 19.6, 3], [71, 10, 4]]) {
     const X = Math.round(U(ux)), Y = sY(ux, uy), up = (frame + k * 3) % 8 < 2;
     setp(X, Y, hx("#3a3644")); setp(X + 1, Y, hx("#4c4858")); setp(X + 2, Y, hx("#3a3644")); setp(X - 1 + (up ? 0 : 1), Y - (up ? 1 : 0), hx("#5a5668")); setp(X + 1, Y - 1, hx("#6a6678"), 0.5);
   }
@@ -1058,7 +1052,7 @@ export function CHECK() {
 
 export const note =
   "Hrafnhaven and the north-west fjord coast: the Hrafn Fjord winds south from the sea to its head as a trough of near-even " +
-  "width (two dog-legs, an islet partway, a side arm under fast ice, becks falling off its walls from corrie ice). Hrafnhaven, " +
+  "width (two dog-legs, an islet partway, a side arm west, becks falling off its walls from corrie ice). Hrafnhaven, " +
   "the clan port, stands on the fjord's east shore inside the mouth, built along its street with the clan hall at the head, " +
   "boat sheds and two jetties on the shore, the fleet moored, a palisade inland and a beacon on the west head. Frostmere lies " +
   "south-east of the fjord's head: a torrent from the Hrafn massif feeds it (bridged by the port road), a short river drains it " +
