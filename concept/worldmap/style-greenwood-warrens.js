@@ -354,7 +354,8 @@ function buildGeo() {
     const n = (fbm(xu * 0.07, yu * 0.07, 9, 3) - 0.5) * 0.45;
     const dark = 1 - Math.hypot((xu - 64) / 104, (yu - 72) / 31) + n;
     const eld = 1 - Math.hypot((xu - 236) / 82, (yu - 152) / 58) + n;
-    let k = Math.max(dark, eld * 0.95) - mW[i] * 1.5;
+    const foot = 1 - Math.hypot((xu - 172) / 62, (yu - 58) / 15) + n, spr = 1 - Math.hypot((xu - 166) / 13, (yu - 104) / 8);
+    let k = Math.max(dark, eld * 0.95, foot * 0.9 - Math.max(0, spr) * 2 - (rD[i] < 30 ? 1 : 0)) - mW[i] * 1.5;
     if (k > 0.1 && cutK[i] > 0) { if (cutK[i] < 0.42) stumpZ[i] = 1; continue; }
     if (k > 0.1) woodK[i] = k;
   }
@@ -819,7 +820,7 @@ function bake(sunName) {
         }
       } else if (m > 0.05 && G.roadD[i] > 6) { // the Greyfells: snow in the gullies up high, rock on the steep, heather and bent below
         const slope = Math.hypot(gx, gy), sv = (dot - L[2]) / Ln, rdg = G.rdg[i], hh = G.H[i];
-        const snowL = 50 + (fbm(x * 0.02, y * 0.02, 44, 2) - 0.5) * 16;
+        const snowL = 42 + (fbm(x * 0.02, y * 0.02, 44, 2) - 0.5) * 14;
         const src = Math.hypot((xu - SNOWSRC[0]) / SNOWSRC[2], (yu - SNOWSRC[1]) / SNOWSRC[3]) + (vn(x / 4, y / 3, 45) - 0.5) * 0.35 < 1;
         const rocky = slope > 1.25 - 0.55 * m || (m > 0.75 && rdg > 0.7 && slope > 0.45);
         if (src || (hh > snowL && rdg < 0.36) || (hh > snowL + 14 && rdg < 0.5)) { c = pick(SNOW, 0.62 + sv * 2.0, x, y); lk = 0.85; }

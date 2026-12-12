@@ -166,10 +166,11 @@ export function buildWorld(L) {
     }
   }
   // blurred region weights (the sea's colours, the lowland's heights blend across borders)
-  const regW = [];
+  const regW = [], seaW = [];   // regW: lowland blends (r 18); seaW: the open sea's colours (r ~70, no line out at sea)
   for (let r = 0; r < NR; r++) {
     const one = new Float32Array(N); for (let k = 0; k < N; k++) one[k] = reg[k] === r ? 1 : 0;
     regW.push(boxBlur(one, GW, GH, 18));
+    seaW.push(boxBlur(boxBlur(one, GW, GH, 40), GW, GH, 40));
   }
   // the soft borders: signed distance to the shared line (+ toward B)
   const soft = SOFT.map(([A, B]) => {
@@ -205,14 +206,23 @@ export function buildWorld(L) {
     let h = base * rise;
     const q = rangeIx.near(x, y);
     if (q) {
-      const s = q.s, prof = clamp(1 - q.d / (s.w * 0.62));
+      const s = q.s, prof = clamp(1 - q.d / (s.w * (0.95 + 0.35 * vn(x / 23, y / 23, 7))));
       if (prof > 0) {
-        const m = Math.pow(prof, 1.35) * (0.55 + 0.6 * ridged(x / 11, y / 11, 5, 3)) * (0.8 + 0.35 * vn(s.along / 30, 0.5, 6));
+        // a massif: a broad shoulder, spurs (ridged noise) and peaks varying along the chain
+        const m = Math.pow(prof, 1.6) * (0.45 + 0.7 * ridged(x / 9, y / 9, 5, 3)) * (0.75 + 0.4 * vn(s.along / 26, 0.5, 6));
         h = Math.max(h, h + s.H * m * sstep(0, 5, shore[k]));
       }
     }
     h = Math.min(h, 0.25 + dWat[k] * 0.6);
     H[k] = Math.max(0, h); if (H[k] > maxH) maxH = H[k];
+  }
+  // the ground's normal (x, y parts; z = sqrt(1 - x^2 - y^2)), sun-independent: the rock rule reads it
+  const NX = new Float32Array(N), NY = new Float32Array(N);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const k = j * GW + i;
+    const gx = (H[j * GW + Math.min(GW - 1, i + 1)] - H[j * GW + Math.max(0, i - 1)]) / 2;
+    const gy = (H[Math.min(GH - 1, j + 1) * GW + i] - H[Math.max(0, j - 1) * GW + i]) / 2;
+    const l = Math.hypot(gx, gy, 1); NX[k] = -gx / l; NY[k] = -gy / l;
   }
   // wetness
   const wet = new Float32Array(N);
@@ -225,14 +235,26 @@ export function buildWorld(L) {
   const W = {
     L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
     land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, rivIx, roadIx, rangeIx,
-    landM, reg, shore, regW, soft, dRiv, dLake, H, wet, maxH, LIFT, sunGrids: new Map(),
+    landM, reg, shore, regW, seaW, soft, NX, NY, dRiv, dLake, H, wet, maxH, LIFT, sunGrids: new Map(),
     buildMs: Date.now() - t0, heightMs: Date.now() - tH,
   };
+  W.regRows = new Map();
   W.at = (x, y) => pointAt(W, x, y);
   W.scatter = scatter;
   W.heightAt = (x, y) => bil(H, x, y);
   W.liftAt = (x, y) => LIFT * bil(H, x, y);
   return W;
+}
+// the hard region at a point, looked up at a gently warped spot (+-5 units) so a border that the layout drew as a
+// straight segment (the Ravengate's gap, the delta's head) wiggles like a natural line; still hard (no blend).
+const RWARP = 5;
+function regionWarped(W, x, y, px) {
+  const wx = (fbm(x / 21, y / 21, 71, 2) - 0.5) * 2 * RWARP, wy = (fbm(x / 21, y / 21, 72, 2) - 0.5) * 2 * RWARP;
+  const yy = Math.round((y + wy) * px * 2) / (px * 2), key = yy;
+  let rc = W.regRows.get(key);
+  if (!rc) { if (W.regRows.size > 30000) W.regRows.clear(); rc = crossings(W.regT, yy); W.regRows.set(key, rc); }
+  for (let r = 0; r < NR; r++) if (oddLeft(rc[r], x + wx)) return r;
+  return -1;
 }
 const oddLeft = (c, x) => { let n = 0; for (let k = 0; k < c.length && c[k] < x; k++) n++; return (n & 1) === 1; };
 function regionAtPoly(polys, x, y) {
@@ -273,13 +295,10 @@ function sunGrid(W, sunId) {
   let g = W.sunGrids.get(sunId); if (g) return g;
   const sun = sunOf(sunId), N = GW * GH, H = W.H;
   const light = new Float32Array(N), slope = new Float32Array(N);
-  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-    const k = j * GW + i;
-    const gx = (H[j * GW + Math.min(GW - 1, i + 1)] - H[j * GW + Math.max(0, i - 1)]) / 2;
-    const gy = (H[Math.min(GH - 1, j + 1) * GW + i] - H[Math.max(0, j - 1) * GW + i]) / 2;
-    const l = Math.hypot(gx, gy, 1);
-    light[k] = (-gx * sun.L[0] - gy * sun.L[1] + sun.L[2]) / l;
-    slope[k] = Math.hypot(gx, gy);
+  for (let k = 0; k < N; k++) {
+    const nx = W.NX[k], ny = W.NY[k], nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+    light[k] = nx * sun.L[0] + ny * sun.L[1] + nz * sun.L[2];
+    slope[k] = Math.sqrt(nx * nx + ny * ny) / Math.max(0.05, nz);
   }
   g = { sun, light, slope, shadow: shadowSweep(H, GW, GH, sun) };
   W.sunGrids.set(sunId, g); return g;
@@ -294,7 +313,7 @@ function biomeOf(W, x, y, rHard) {
   for (let s = 0; s < SOFT.length; s++) {
     const [A, B, S] = SOFT[s]; if (r !== A && r !== B) continue;
     const sd = bil(W.soft[s], x, y); if (!(Math.abs(sd) < S * 2.2)) continue;   // NaN-safe: far or not this pair
-    const warp = (fbm(x / 45, y / 45, 61 + s, 3) - 0.5) * 2 * S * 0.9;
+    const warp = (fbm(x / 70, y / 70, 61 + s, 3) - 0.5) * 2 * S * 1.5 + (vn(x / 14, y / 14, 63 + s) - 0.5) * S * 0.6;
     const wb = sstep(-S, S, sd + warp), other = r === A ? B : A, wo = r === A ? wb : 1 - wb;
     if (wo > w2) { w2 = wo; r2 = other; }
   }
@@ -309,7 +328,7 @@ const pickRegion = (b, x, y, ax, ay) => {
 // ---------- one point, every field (slow; for places, checks, tests) ----------
 function pointAt(W, x, y) {
   const isLand = inSpans(unionSpans(W.landT, y), x);
-  const rc = crossings(W.regT, y); let rh = -1; for (let r = 0; r < NR; r++) if (oddLeft(rc[r], x)) { rh = r; break; }
+  const rh = regionWarped(W, x, y, 4);
   const b = biomeOf(W, x, y, rh);
   let shore = bil(W.shore, x, y);
   if (Math.abs(shore) < 7) { const q = W.coastIx.near(x, y); if (q) shore = isLand ? q.d : -q.d; }
@@ -369,16 +388,16 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
     land: new Uint8Array(n), kind: new Uint8Array(n), region: new Uint8Array(n), r2: new Uint8Array(n), w2: new Float32Array(n),
     h: new Float32Array(n), shore: new Float32Array(n), depth: new Float32Array(n), wid: new Float32Array(n),
     flowX: new Float32Array(n), flowY: new Float32Array(n), road: new Float32Array(n).fill(Infinity), roadNW: new Int8Array(n),
-    wet: new Float32Array(n), light: new Float32Array(n), slope: new Float32Array(n), shade: new Uint8Array(n),
+    nx: new Float32Array(n), ny: new Float32Array(n), wet: new Float32Array(n), light: new Float32Array(n), slope: new Float32Array(n), shade: new Uint8Array(n),
     rgb: new Uint8ClampedArray(n * 3),
   };
   const eps = Math.max(0.3, 1.05 / px);                   // the edge line: about one art px, never under 0.3 unit
   for (let j = 0; j < gh; j++) {
-    const y = S.ys(j), sp = unionSpans(W.landT, y), rc = crossings(W.regT, y);
+    const y = S.ys(j), sp = unionSpans(W.landT, y);
     for (let i = 0; i < gw; i++) {
       const x = S.xs(i), k = j * gw + i, ax = AX + i - 1, ay = AY + j - 1;
       const isLand = inSpans(sp, x);
-      let rh = -1; for (let r = 0; r < NR; r++) if (oddLeft(rc[r], x)) { rh = r; break; }
+      const rh = regionWarped(W, x, y, px);
       const b = biomeOf(W, x, y, rh);
       S.region[k] = pickRegion(b, x, y, ax, ay); S.r2[k] = b.r2; S.w2[k] = b.r2 === S.region[k] ? 1 - b.w2 : b.w2;
       if (S.region[k] === b.r2 && b.r2 !== b.r) S.r2[k] = b.r;
@@ -386,7 +405,7 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
       if (Math.abs(sh) < 7) { const q = W.coastIx.near(x, y); if (q) sh = q.d; else sh = Math.abs(sh); sh = isLand ? sh : -sh; }
       S.shore[k] = sh; S.land[k] = isLand ? 1 : 0;
       S.h[k] = isLand ? bil(W.H, x, y) : 0;
-      S.light[k] = bil(G.light, x, y); S.slope[k] = bil(G.slope, x, y);
+      S.light[k] = bil(G.light, x, y); S.slope[k] = bil(G.slope, x, y); S.nx[k] = bil(W.NX, x, y); S.ny[k] = bil(W.NY, x, y);
       S.shade[k] = isLand && bil(G.shadow, x, y) > 0.35 ? 1 : 0;
       S.wet[k] = bil(W.wet, x, y);
       if (!isLand) { S.kind[k] = WK.SEA; S.depth[k] = -sh; continue; }
@@ -422,23 +441,28 @@ function groundLayer(S, W) {
     const k = j * gw + i; if (!S.land[k]) continue;
     const x = S.xs(i), y = S.ys(j), ax = S.AX + i - 1, ay = S.AY + j - 1;
     const R = REGIONS[S.region[k]], g = R.ground, h = S.h[k], sl = S.slope[k];
-    let t = 0.52 + (S.light[k] - Lz) * 1.9 + (fbm(x / 26, y / 26, 21, 3) - 0.5) * 0.5;
+    // lowland: the sun on gentle relief plus broad flat shapes; steep ground: the ROCK RULE (lit west plane, mid
+    // south face, dark east shoulder, light top), turned with the sun's side
+    const nx = S.nx[k], ny = S.ny[k], nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+    const tLow = 0.52 + (S.light[k] - Lz) * 1.3 + (fbm(x / 26, y / 26, 21, 3) - 0.5) * (R.allSnow ? 0.3 : 0.5);
+    const tRock = 0.5 + nx * Math.sign(sun.L[0] || -1) * 0.9 + (nz - 0.72) * 0.6 - Math.max(0, ny) * 0.08;
+    let t = lerp(tLow, tRock, sstep(0.25, 0.8, sl));
     if (S.shade[k]) t -= 0.32;
-    const n1 = vn(x / 5, y / 5, 23) - 0.5, n2 = fbm(x / 34, y / 34, 31, 3);
+    const n1 = vn(x / 5, y / 5, 23) - 0.5, n2 = fbm(x / (R.allSnow ? 60 : 34), y / (R.allSnow ? 60 : 34), 31, 3), nw = (fbm(x / 12, y / 12, 37, 3) - 0.5) * 0.5;
     let ramp;
     const rock = sl > R.rockSlope + n1 * 0.35 || h > R.rockline + n1 * 3;
-    const snow = h > R.snowline + n1 * 3 && (R.allSnow || S.light[k] > Lz - 0.04 || h > R.snowline + 6);
+    const snow = h > R.snowline + n1 * 3 && (R.allSnow || tRock > 0.5 || h > R.snowline + 7);
     if (R.allSnow) {
       ramp = rock ? R.rock : S.shore[k] < R.shoreW + n1 && S.h[k] < 3 ? g.shore : n2 > 1 - R.altK ? g.alt : g.base;
-      if (rock && h > 9 && S.light[k] > Lz + 0.02 && n1 > -0.1) ramp = R.snow;     // snow lies on the lit planes
+      if (rock && tRock > 0.55 && n1 > -0.2) ramp = R.snow;                       // snow lies on the lit planes
     } else if (snow && (rock || h > R.snowline + 2)) ramp = R.snow;
     else if (rock) ramp = R.rock;
     else if (sl > R.rockSlope - 0.3 && h > 5) ramp = R.scree;
     else if (S.shore[k] < R.shoreW + n1 * 1.6 && h < 2.5) ramp = g.shore;
-    else if (S.wet[k] > 0.68 + n1 * 0.2) ramp = g.reed;
-    else if (S.wet[k] > 0.44 + n1 * 0.2) ramp = g.wet;
+    else if (S.wet[k] > 0.7 + nw) ramp = g.reed;
+    else if (S.wet[k] > 0.46 + nw) ramp = g.wet;
     else if (g.high && h > R.highFrom + n1 * 2.5) ramp = g.high;
-    else if (R.rust && n2 < 0.2) ramp = R.rust;
+    else if (R.rust && n2 < 0.3 && h > 2.2) ramp = R.rust;                      // bracken rust on the downs' side
     else if (n2 > 1 - R.altK) ramp = g.alt;
     else ramp = g.base;
     put(S, k, grade(pick(ramp, t, ax, ay), t, sun));
@@ -463,7 +487,7 @@ function waterLayer(S, W) {
       // the sea takes the blurred region weights (no hard line runs out across open water)
       let c = [0, 0, 0], tot = 0;
       for (let r = 0; r < NR; r++) {
-        const wr = qStep(clamp(bil(W.regW[r], x, y)), ax, ay, 4); if (!wr) continue;
+        const wr = qStep(clamp(bil(W.seaW[r], x, y)), ax, ay, 4); if (!wr) continue;
         const cr = REGIONS[r].sea[band]; c[0] += cr[0] * wr; c[1] += cr[1] * wr; c[2] += cr[2] * wr; tot += wr;
       }
       if (!tot) { const cr = REGIONS[S.region[k]].sea[band]; c = cr.slice(); tot = 1; }

@@ -1,9 +1,12 @@
-// ============ World map rework, PART B: the RIMEWATER, close up (concept round 1) ============
-// Brief: art/briefs/worldmap-round1.md (PART B, then "The owner's pick: L"). A real piece of layout L
-// (concept/worldmap/layout-l.js): the north fjord coast between the Wolfsound and the Seal Fjord, with the
-// Glacier of the Ald calving into its meltwater tarn, the Aldwater leaving it south. Patch = 240 x 160 map units
-// from L's (448, 64), 4 art px a unit. Glacier Foot is drawn ~19 units north of L's waypoint (564,229 -> 564,210)
-// so the tarn, the snout and the stop all fit with a band of sea kept at the top.
+// ============ World map rework, round 4 patches: JARLSHALL and the Jarl's Fjord (the Rimewater's last level) ============
+// Brief: art/briefs/worldmap-patches-r4.md (piece 2). Base: style-rime-r2.js (palette, water, road, sprites, light, suns,
+// loop all kept); the geography and the places are new. Patch = 240 x 160 map units from layout-final's (940, 220), 4 art
+// px a unit. In it: the Jarl's Fjord winding west from the bay under the Hoarfirth's north headland to a gravel head;
+// Jarlshall (layout 1060,300 drawn at 1058,313: on the fjord's north wall) as a long squared rock shelf walled on its
+// landward side only (straight north palisade, corner towers, a gate reached by a ramp; the cliff is its south wall);
+// the shore town and the fleet below it; Skaldhold (1090,238) as a small hold on its lane; the Drake rising from a corrie
+// glacier on the Ice Crown and running north-west out of the patch, a steading in its valley; a gutted watch tower on
+// the headland; the stop jarlsfjord at 1107.4,324 (nudged 2.6 units west, 6 north, off the fjord's shore).
 //
 // How it is made (all per-pixel at bake, no images):
 //   1. A land mask (L's coast, smoothed, edges roughened by noise) and two distance fields (into land / water).
@@ -1086,9 +1089,8 @@ export async function paint(cv, { frame = 0, sun = "noon" } = {}) {
 }
 
 export const note =
-  "Round 2 of the Rimewater: the Wolfsound is a long narrow trough with a dog-leg and a sill, the Seal Fjord a broader one " +
-  "with an island, a side arm east and fast ice to a village at its head; the coast between has a headland with a broken " +
-  "ring-fort and skerries. Becks spring from small corrie glaciers and fall off the fjord walls into foam. The first pass's " +
-  "glacier is back, calving into the milky tarn the Aldwater leaves. Glacier Foot (level 8, a boss seat): the jarl's " +
-  "palisaded hall on a rock by the snout, a town below, boat sheds on the tarn, banners. The steading stays at the " +
-  "Wolfsound's head.";
+  "Jarlshall and the Jarl's Fjord, the Rimewater's last level: the jarl's great hall on a squared rock shelf above a winding " +
+  "fjord, walled only on its landward side (a straight palisade, corner towers, a ramp to the gate), the host's tents " +
+  "behind it, a shore town on its lane with boat sheds, a jetty and the fleet moored in the fjord. Skaldhold is a small " +
+  "hold on the road north; the Drake springs from a corrie glacier on the Ice Crown and runs north-west past a lone " +
+  "steading; becks fall off the fjord walls; a gutted watch tower stands on the Hoarfirth's north headland.";
