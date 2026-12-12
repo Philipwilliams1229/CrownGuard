@@ -266,16 +266,19 @@ const drawView = (sh, F, s) => {
   sleeve(sh, held.sh, elb, [fist[0] - staffSide * 1, fist[1] - 0.5], 5.2, -lagS);
   if (s > 0) {
     // toward us: the hair down her back shows past her near shoulder, swaying a beat behind
-    const hx = V.N[0], hy = V.N[1] + by;
-    sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10, hy], [hx - 12 + lagS, hy + 3], [hx - 13 + lagS, hy + 8], [hx - 13 + lagS2 * 1.4, hy + 15], [hx - 12 + lagS2 * 1.4, hy + 18.5], [hx - 9 + lagS2 * 1.4, hy + 18], [hx - 7.5 + lagS2, hy + 11], [hx - 7, hy + 4], [hx - 6, hy - 3]], { d: "h", b: "H", l: "I" }, 1);
-    sh.line([hx - 9.5, hy + 2], [hx - 10.5 + lagS2, hy + 15], "h", 1.1);
+    const hx = V.N[0], hy = V.N[1] + by, [f0, f1, f2, f3] = chain(SIDE.walk, "hairF", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph);
+    sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10, hy], [hx - 12 + f0, hy + 3], [hx - 13 + f1, hy + 8], [hx - 13 + f2, hy + 15], [hx - 12 + f3, hy + 18.5], [hx - 9 + f3, hy + 18], [hx - 7.5 + f2, hy + 11], [hx - 7, hy + 4], [hx - 6, hy - 3]], { d: "h", b: "H", l: "I" }, 1);
+    sh.line([hx - 9.5, hy + 2], [hx - 10.5 + f2, hy + 15], "h", 1.1);
     sh.stamp(MANTLE, cx, C[1] + by, 6, { ax: 9, ay: 2, ...MB });
     sh.stamp(HEAD, V.N[0], V.N[1] + by, 7, { ax: 7, ay: 12 });
   } else {
     // from behind (the BACK stack: staff lowest, arms over the robe, mantle, then the hair curtain, the head on top)
     sh.stamp(BMANTLE, cx, C[1] + by, 6, { ax: 8, ay: 2, ...MB });
     sh.stamp(BHAIR_TOP, V.N[0], C[1] + by, 7, { ax: 3, ay: 3 });
-    sh.stamp(BHAIR, V.N[0] + Math.round(lagS2 * 1.2), C[1] + by, 6.9, { ax: 2, ay: -8 });
+    // the hair below the tie: a chain swinging side to side a beat behind the sway, the tip overshooting
+    const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph), nx = V.N[0];
+    sh.poly([[nx - 2.5, C[1] + by + 3], [nx + 3.5, C[1] + by + 3], [nx + 3.5 + g0, C[1] + 8], [nx + 3 + g1, C[1] + 12], [nx + 2 + g2, C[1] + 15.5], [nx + 0.5 + g3, C[1] + 18], [nx - 1.5 + g2, C[1] + 15.5], [nx - 2.5 + g1, C[1] + 11], [nx - 3 + g0, C[1] + 7]], HAIR, 6.9, { body: "hair" });
+    sh.line([nx + 0.5, C[1] + 4], [nx + 0.5 + g2, C[1] + 15], "h", 6.95);
     sh.stamp(BHEAD, V.N[0], V.N[1] + by, 8, { ax: 7, ay: 12 });
   }
   return V;
