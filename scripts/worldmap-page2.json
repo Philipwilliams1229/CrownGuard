@@ -9,7 +9,7 @@
     "sub": "the Greenwood's level 8, high summer",
     "what": "A field of old king-barrows, and among them a half-ruined walled burgh on a low hill, held by the goblin horde: palisades in the breaches, hide roofs on the towers, a war camp and muster ground outside the gate, wolf pens, totems. A hamlet that survived sits to the south-west; the fields near the burgh have gone wild.",
     "asked": [
-      "Latest: the barrows are redone. Six big grass hills, each with a dark stone tomb doorway on its south side; two long barrows as grassy ridges with a slab front; one broken open by the goblins (trench, ladder, spoil heap). Every tiny standing stone, ring and pale bar is gone.",
+      "Latest: the barrows are gone, as you asked. Plain rolling meadow with a few copses and a thicket by the stream where they stood.",
       "Latest: the farm village is a street village now: houses line the lane, a small green with the well, and a garden, orchard or paddock strip behind each house. No dark block cut out of the fields.",
       "Latest: the two gravel bars in the river are shaped by the current.",
       "Round 3: the oval farms are now 18 hedged plots, none under the minimum size; the hamlet sits in its own hedged yards; two houses and a tent that touched a lane are gone.",
@@ -17,9 +17,8 @@
     ],
     "weak": [
       "The houses inside the wall stand on a loose grid, not along streets.",
-      "The long barrows look a bit like smooth capsules.",
-      "The stones round the foot of each barrow are only dots at map size; the doorway carries the tomb reading.",
-      "A field edge or two still ends in a step (north-east of the rough plots)."
+      "A field edge or two still ends in a step (north-east of the rough plots).",
+      "A short lane stub from the burgh’s west gate now ends in the meadow (it used to meet the path to the barrows)."
     ]
   },
   {
