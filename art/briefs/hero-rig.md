@@ -63,3 +63,27 @@ Plain words to the owner, no jargon. Nothing goes in `src/`. No religious symbol
 outside the repo and run no git that changes anything. Side views were drawn facing right only; whether left is a
 mirror or its own drawing is still an open question to the owner (the game's figures mirror). Osric's mace: resting
 or carried is also still open. Keep CLAUDE.md and art/HERO-DIRECTION.md current.
+
+## STATUS (2026-12-12, the retry: "round 23")
+Built, concepts only (nothing in `src/`):
+- **`concept/hero-rig.js`** (the lead's): a `Sheet` that draws a skeleton solved by `src/render/pix/rig.js` into a letter
+  grid: `stamp` (hand-pixelled head / armless torso / feet, moved by whole pixels), `tube` (limbs through the solved
+  joints; the rig lays the navy line round each part and the three flat tones inside), `poly`, `rod`, `line`, `dot`;
+  `bake(clip)` on the game's own clip shape; `viewPose(F, BONES, +1 | -1)` for walking toward / away (the game's views'
+  logic); `checkSide` / `checkView` (knees forward, elbows back unless the game's pose flips the arm, bones their
+  length, feet never crossing). Coordinates are the rig's (x forward, y down, ground 0).
+- **`concept/hero-rig-<wren|aldric|osric|hale|ysolde>.js`**: one Opus artist each on `art/briefs/hero-rig-artist.md`;
+  each imports or copies its game figure's poses (`fig-archer|knight|friar|captain|storm.js`). Clips: `walk`, `attack`,
+  `front`, `back` (+ Wren `stand`, Hale `spin`). `-v1.js` = each file before Fable's fix pass (kept for the page).
+- Tools: `node scripts/hero-rig-check.mjs [hero]` (0 problems on all five), `python3 scripts/hero-rig-play.py <hero>`
+  (GIFs + onion sheets from the rendered strips), `node scripts/hero-rig-page.mjs out=<dir>/index.html` (the review
+  page: game today | round 22 | first pass | with fixes, every loop playing; one self-contained file).
+Lessons:
+- The new build's shoulders are set much wider than the game's (a three-quarter stance: shN about -5.5..-7 against
+  -2.6), so the game's arm numbers leave a weapon fist short of the face: Fable's fix for four heroes was a narrower
+  near shoulder and / or more reach on the keys that pass the head, never a depth trick.
+- Feet paths must sit under their own hips (`spread`), and strides scale with the figure ONCE (Osric's walk was scaled
+  twice: a tent of a habit).
+- Depth: a weapon goes UNDER the head (never over the face), the near arm over it.
+Known gaps (said on the page): walking toward us uses the idle's three-quarter head (no true front heads yet; round
+22's `-down.js` files are three-quarter too, not usable); sideways faces right only; Aldric uses re-pose 1.

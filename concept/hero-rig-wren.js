@@ -102,6 +102,17 @@ const drawSide = (sh, F, o = {}) => {
     sh.line(at(0), at(1.6), "R", z + 0.01);
   }
   sh.tube([hdF, [hdF[0] + 0.01, hdF[1]]], 2.1, "sSk", 2.6);
+  // the loosed arrow (the game draws it as fx): on the first two frames after the loose, flying on ahead of the bow hand
+  if (o.flight != null && p.arrow <= 0.5) {
+    const was = (k) => o.flight(F.ph - k) > 0.5, k = was(o.step) ? 0 : was(2 * o.step) ? 1 : -1;
+    if (k >= 0) {
+      const y = hdF[1] - 0.5, x0 = hdF[0] + 5 + 16 * k, x1 = hdF[0] + 15 + 16 * k;
+      sh.line([x0 - 5, y], [x0 - 1, y], "C", 5.4);
+      sh.line([x0 + 1, y], [x1, y], "b", 5.5);
+      sh.line([x1, y], [x1 + 1.6, y], "C", 5.51);
+      sh.line([x0, y], [x0 + 1.6, y], "R", 5.51);
+    }
+  }
   // legs: one tube each, the boot a second tube over the shin (its top is the boot's cuff), then the foot as it rolls
   const leg = (h, k, an, z, q) => {
     sh.tube([h, k, an], LEG_R, "nNb", z);
@@ -166,6 +177,7 @@ const drawFront = (sh, F) => {
 // The BACK stack (art/briefs/views-artist.md; here higher z = nearer us = further behind her):
 //   1 bow, 2-2.5 legs, 3.6 fists, 4.3 arms, 5 cloak + mantle + quiver, 5.6 ponytail, 6 head.
 const BK_HEAD = cut(BK0, { 0: [10, 24], 1: [10, 24], 2: [10, 24], 3: [10, 24], 4: [10, 24], 5: [10, 24], 6: [10, 24], 7: [10, 24], 8: [10, 24], 9: [10, 24], 10: [11, 24], 11: [11, 22], 12: [11, 22], 13: [11, 22], 14: [11, 22], 15: [11, 22], 16: [11, 22] });   // x0 = 10, y0 = 0
+for (const [j, r] of [[11, "aSooHHhHHHha"], [12, "aSooHHhHHHha"], [13, "aSooHHhHHhha"], [14, "asaoHHhHHhha"], [15, "..asoHhHHhha"], [16, "..aaaGGggaa."]]) BK_HEAD[j] = BK_HEAD[j].slice(0, 1) + r + BK_HEAD[j].slice(13);
 const BK_TIP = [0, 2, 10, 14];        // the feather's tip (stamp rows / cols)
 const BK_BODY = (() => {
   const rows = cut(BK0, { 10: [23, 28], 11: [23, 28], 12: [23, 28], 13: [23, 28], 14: [23, 28], 15: [23, 28], 16: [23, 28], 17: [8, 28], 18: [8, 28], 19: [8, 28], 20: [8, 28], 21: [8, 28], 22: [10, 26], 23: [10, 26], 24: [10, 26], 25: [10, 26], 26: [9, 26], 27: [9, 26], 28: [10, 25], 29: [10, 26], 30: [10, 26], 31: [10, 26], 32: [10, 26], 33: [10, 26], 34: [10, 26], 35: [10, 26], 36: [10, 26], 37: [10, 26], 38: [10, 26] });   // x0 = 8, y0 = 10 (the quiver's fletchings stand from row 10)
@@ -175,7 +187,8 @@ const BK_BODY = (() => {
   rep(rows, 16, 1, "a"); rep(rows, 17, 1, "a");
   return rows;
 })();
-const BK_TAIL = cut(BK0, { 17: [15, 20], 18: [15, 20], 19: [15, 19], 20: [16, 19], 21: [16, 18], 22: [16, 17] });   // x0 = 15, y0 = 17
+// the ponytail: four wide with its line, a dark right edge, so the mantle shows on both sides (column 2 = under the neck)
+const BK_TAIL = [".aHha.", ".aHha.", ".aHha.", ".aHha.", ".aha..", "..a..."];
 const FOOT_B = ["aNNNna", "annnna", ".aaaa."];                    // a heel seen from behind
 const FOOT_BUP = [".aNNa.", ".abba.", "..aa.."];                  // lifted: the sole shows
 const drawBack = (sh, F) => {
@@ -223,11 +236,12 @@ SIDE.attack = {
   pose: (ph) => spread(R.sampleKeys([
     { t: 0, p: { ...READY, arrow: 1 } },
     { t: 0.14, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.2, 0.56, 0], draw: 0.15, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
-    { t: 0.4, e: "out", p: { aw: 1, rx: -0.6, lean: -0.06, twist: -0.7, rise: 0.6, aF: [1.5, 1, 0], bow: 0, aN: [1.8, 0.38, 1], draw: 1, arrow: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
-    { t: 0.58, e: "io", p: { aw: 1, rx: -0.8, lean: -0.08, twist: -0.8, rise: 1, aF: [1.52, 1, 0], bow: 0, aN: [1.82, 0.42, 1], draw: 1, arrow: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
+    { t: 0.4, e: "out", p: { aw: 1, rx: -0.6, lean: -0.06, twist: -0.7, rise: 0.6, aF: [1.5, 1, 0], bow: 0, aN: [1.45, 0.66, 1], draw: 1, arrow: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
+    { t: 0.58, e: "io", p: { aw: 1, rx: -0.8, lean: -0.08, twist: -0.8, rise: 1, aF: [1.52, 1, 0], bow: 0, aN: [1.47, 0.68, 1], draw: 1, arrow: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
     { t: 0.64, e: "in3", p: { aw: 1, rx: -0.3, lean: -0.02, twist: -1, rise: 0.6, aF: [1.46, 1, 0], bow: 0.16, aN: [2.75, 0.62, 1], draw: 0, arrow: 0, fN: [-2.4, 0], fF: [2.6, 0] } },
     { t: 0.78, e: "out", p: { aw: 0.4, rx: 0, lean: 0, twist: -0.8, aF: [1.3, 0.96, 0], bow: 0.24, aN: [3.1, 0.6, 1], draw: 0, arrow: 0, fN: [-2.4, 0], fF: [2.6, 0] } },
-    { t: 1, e: "io", p: READY },
+    { t: 0.9, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.2, 0.56, 0], draw: 0.15, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
+    { t: 1, e: "io", p: { ...READY, arrow: 1 } },
   ], ph)),
 };
 const out = {}; export const PROBLEMS = [];
@@ -236,7 +250,8 @@ for (const [name, drawView] of [["front", drawFront], ["back", drawBack]]) {
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {
-  const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, draw: (sh, F) => drawSide(sh, F, { walk: name === "walk" }) });
+  const atk = name === "attack";        // the attack's sheet is wider: the loosed arrow flies on past the bow
+  const b = bake({ w: atk ? 82 : W, h: H, ox: OX, clip, bones: BONES, name, draw: (sh, F) => drawSide(sh, F, { walk: name === "walk", flight: atk ? (q) => clip.pose(q).arrow : null, step: 1 / (clip.n - 1) }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = out;

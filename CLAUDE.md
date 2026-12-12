@@ -594,6 +594,16 @@ or with private limb drawers, never on the game's skeleton (`src/render/pix/rig.
 one shared rig in `concept/` on rig.js's `solve` / `walkPose` / `sampleKeys` and each old hero's clip poses, a pilot on Wren with a machine check
 that knees bend forward and elbows back, loops judged PLAYING, then one Opus artist a hero. Round 22's files stay as the rejected "before".
 
+**The retry on the game's skeleton ("round 23", same day, a new session):** `concept/hero-rig.js` draws a skeleton solved by
+`src/render/pix/rig.js` into a letter grid (stamps for head / armless torso / feet, limbs as tubes with the navy line and flat tones
+laid by the rig, weapons redrawn every frame from the fist) and checks every frame; `concept/hero-rig-<wren|aldric|osric|hale|ysolde>.js`
+(one Opus artist each, brief `art/briefs/hero-rig-artist.md`) use each game figure's own walk and attack poses: clips `walk`, `attack`,
+`front`, `back` (+ Wren `stand`, Hale `spin`). `node scripts/hero-rig-check.mjs` (0 problems on all five), `python3
+scripts/hero-rig-play.py <hero>` (GIFs, onion sheets), `node scripts/hero-rig-page.mjs out=...` (the page: game today | round 22 |
+first pass `-v1.js` | with Fable's fixes, every loop playing). Status, lessons and gaps: `art/briefs/hero-rig.md` "STATUS". Private
+Artifact "Hero animations on the game's skeleton". Gaps told to the owner: no true front-facing heads yet (toward us uses the
+three-quarter head), sideways faces right only, Aldric in re-pose 1. Still concepts: nothing in `src/`. Awaiting the owner's look.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
