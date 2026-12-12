@@ -49,6 +49,23 @@ export const HEAD = cut(F0, span(5, 16, 8, 21));                                
 export const HEAD_BLINK = cut(IDLE.idle.frames[4], span(5, 16, 8, 21));
 // the mouth (stamp row 9, cols 7-8 = idle row 14, cols 15-16, rose "rr"): 1 = open (dark red), 2 = open wide (the jaw
 // drops a row under the near corner)
+// FACING US (the `front` walk; fourth pass): a true front head in the idle's own letters, both eyes (lash over glint +
+// iris), the nose a shade between them, the rose mouth under it, hair framing both cheeks; light from the upper left (the
+// pale hair and lit skin on screen left, the far cheek and hair a tone down). Not a mirrored half: the right side is shaded.
+export const HEAD_FRONT = [
+  "...aaaaaaaa...",
+  "..aHIIIIHHHa..",
+  ".aHIIIIIIHHha.",
+  "aHIIIIHHHHhhha",
+  "aIIIaLLKKKahha",
+  "aIIaLKKKKKkaha",
+  "aIHaaaKKaakaha",
+  "aIHaXiKKXikaha",
+  "aIHaLKKkKkkaha",
+  "aIHhaKrrkkaHha",
+  "aIHhhaKKkkaIha",
+  "aIHHhhaaaaIIha",
+];
 const mouthed = (rows, m) => (!m ? rows : rows.map((r, j) => (j === 9 ? r.slice(0, 7) + "RR" + r.slice(9) : j === 10 && m > 1 ? r.slice(0, 7) + "R" + r.slice(8) : r)));
 const MANTLE = [                                                                              // idle cols 6..23, rows 17..24, arms out
   "..aaaaaaSaaSaIha..",
@@ -419,7 +436,7 @@ const drawView = (sh, F, s) => {
     sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10, hy], [hx - 12 + f0, hy + 3], [hx - 13 + f1, hy + 8], [hx - 13 + f2, hy + 15], [hx - 12 + f3, hy + 18.5], [hx - 9 + f3, hy + 18], [hx - 7.5 + f2, hy + 11], [hx - 7, hy + 4], [hx - 6, hy - 3]], { d: "h", b: "H", l: "I" }, 1);
     sh.line([hx - 9.5, hy + 2], [hx - 10.5 + f2, hy + 15], "H", 1.1);
     sh.stamp(MANTLE, cx, C[1] + by, 6, { ax: 9, ay: 2, ...MB });
-    sh.stamp(HEAD, V.N[0], V.N[1] + by, 7, { ax: 7, ay: 12 });
+    sh.stamp(HEAD_FRONT, V.N[0], V.N[1] + by, 7, { ax: 7, ay: 12 });
   } else {
     // from behind (the BACK stack: staff lowest, arms over the robe, mantle, then the hair curtain, the head on top)
     sh.stamp(BMANTLE, cx, C[1] + by, 6, { ax: 8, ay: 2, ...MB });
@@ -455,15 +472,15 @@ export const SIDE = {
   // to a crackle; the drive (in3): a lunge, both hands thrust the staff at the foe and the bolt leaves the crystal (it
   // forks on to a second foe as it breaks up); overshoot (out) a touch further; recoil; settle to the ready.
   storm: { n: 14, ms: 1200, loop: false, lag: 0.07, w: 96, pose: (ph) => spread({ ...R.sampleKeys([
-    { t: 0, p: READY_G },
-    { t: 0.1, e: "io", p: { ...READY_G, rx: -0.3, drop: 0.3, lean: -0.035, twist: -0.1, hy: -0.2, aN: [0.85, 0.72, 0], wrist: 0.1, aF: [0.7, 0.8, 0], grip2: 0.7, glow: 0.5, fN: [-2.2, 0], fF: [2.2, 0] } },
-    { t: 0.3, e: "out", p: { ...READY_G, rx: -1.0, drop: 0.7, lean: -0.12, twist: -0.3, hx: -0.7, hy: -0.8, aN: [0.72, 0.6, 0], wrist: 0.25, aF: [0.9, 0.8, 0], grip2: 1, glow: 1.0, crackle: 0.6, fN: [-2.4, 0], fF: [2.2, 0] } },
-    { t: 0.46, e: "io", p: { ...READY_G, rx: -1.1, drop: 0.8, lean: -0.14, twist: -0.35, hx: -0.8, hy: -0.9, aN: [0.68, 0.58, 0], wrist: 0.28, aF: [0.9, 0.8, 0], grip2: 1, glow: 1.4, crackle: 1, fN: [-2.4, 0], fF: [2.2, 0] } },
-    { t: 0.56, e: "in3", p: { ...READY_G, rx: 2.0, drop: 1.1, lean: 0.22, twist: 0.7, hx: 0.6, hy: 0.2, aN: [0.95, 1, 0], aF: [1.1, 1, 0], grip2: 1, glow: 1.8, crackle: 1, bolt: 1, fN: [-2.8, 0], fF: [5, 0] } },
-    { t: 0.66, e: "out", p: { ...READY_G, rx: 2.5, drop: 1.3, lean: 0.27, twist: 0.8, hx: 0.8, hy: 0.3, aN: [0.85, 1, 0], aF: [1.1, 1, 0], grip2: 1, glow: 1.4, crackle: 0.7, bolt: 0.75, fN: [-2.8, 0], fF: [5, 0] } },
-    { t: 0.8, e: "io", p: { ...READY_G, rx: 1.4, drop: 0.8, lean: 0.1, twist: 0.4, hx: 0.3, aN: [0.9, 0.95, 0], aF: [0.8, 0.9, 0], grip2: 0.4, glow: 0.8, crackle: 0.2, bolt: 0.35, fN: [-2.6, 0], fF: [4, 0] } },
-    { t: 0.91, e: "io", p: { ...READY_G, rx: 0.1, drop: 0.2, lean: -0.015, aN: [0.95, 0.86, 0], glow: 0.3, fN: [-1.9, 0], fF: [2.3, 0] } },
-    { t: 1, e: "io", p: READY_G },
+    { t: 0, p: { ...READY_G, slide: 0 } },
+    { t: 0.1, e: "io", p: { ...READY_G, slide: 2, rx: -0.3, drop: 0.3, lean: -0.035, twist: -0.1, hy: -0.2, aN: [0.85, 0.72, 0], wrist: 0.1, aF: [0.7, 0.8, 0], grip2: 0.7, glow: 0.5, fN: [-2.2, 0], fF: [2.2, 0] } },
+    { t: 0.3, e: "out", p: { ...READY_G, slide: 5, rx: -1.0, drop: 0.7, lean: -0.12, twist: -0.3, hx: -0.7, hy: -0.8, aN: [0.72, 0.6, 0], wrist: 0.25, aF: [0.9, 0.8, 0], grip2: 1, glow: 1.0, crackle: 0.6, fN: [-2.4, 0], fF: [2.2, 0] } },
+    { t: 0.46, e: "io", p: { ...READY_G, slide: 6, rx: -1.1, drop: 0.8, lean: -0.14, twist: -0.35, hx: -0.8, hy: -0.9, aN: [0.68, 0.58, 0], wrist: 0.28, aF: [0.9, 0.8, 0], grip2: 1, glow: 1.4, crackle: 1, fN: [-2.4, 0], fF: [2.2, 0] } },
+    { t: 0.56, e: "in3", p: { ...READY_G, slide: 12, rx: 2.0, drop: 1.1, lean: 0.22, twist: 0.7, hx: 0.6, hy: 0.2, aN: [0.95, 1, 0], aF: [1.1, 1, 0], grip2: 1, glow: 1.8, crackle: 1, bolt: 1, fN: [-2.8, 0], fF: [5, 0] } },
+    { t: 0.66, e: "out", p: { ...READY_G, slide: 12, rx: 2.5, drop: 1.3, lean: 0.27, twist: 0.8, hx: 0.8, hy: 0.3, aN: [0.85, 1, 0], aF: [1.1, 1, 0], grip2: 1, glow: 1.4, crackle: 0.7, bolt: 0.75, fN: [-2.8, 0], fF: [5, 0] } },
+    { t: 0.8, e: "io", p: { ...READY_G, slide: 6, rx: 1.4, drop: 0.8, lean: 0.1, twist: 0.4, hx: 0.3, aN: [0.9, 0.95, 0], aF: [0.8, 0.9, 0], grip2: 0.4, glow: 0.8, crackle: 0.2, bolt: 0.35, fN: [-2.6, 0], fF: [4, 0] } },
+    { t: 0.91, e: "io", p: { ...READY_G, slide: 1, rx: 0.1, drop: 0.2, lean: -0.015, aN: [0.95, 0.86, 0], glow: 0.3, fN: [-1.9, 0], fF: [2.3, 0] } },
+    { t: 1, e: "io", p: { ...READY_G, slide: 0 } },
   ], ph), bolt: ph < 0.53 ? 0 : ph < 0.66 ? 1 : ph < 0.74 ? 0.75 : ph < 0.86 ? 0.35 : 0 }, 2.5) },
 
   // THUNDERCLAP: the game's `sky` (raise, hold, crackle, hold) made 14 frames. Anticipation: she sinks and dips the staff;

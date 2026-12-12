@@ -11,10 +11,11 @@
 //   walk16  the board walk's own poses at 16 frames, same 720 ms (straightWalk, as the board's)
 //   idle    3.6 s, 30 frames: two breaths, a weight shift each way with the free knee softening, a 1-px look ahead and
 //           back, the sword hand easing its grip, the shield arm settling; springs keep cape and plume alive
-//   hail    1.6 s, 20 frames: a sink, the sword brought up into a salute (blade upright before him, clear of the helm),
-//           the chest up and the helm drawn back, a held beat, then the blade dipped forward with a bow of the helm
-//           (overshoot), settle. (A sword raised HIGH is not possible with the game's grip: the blade would lie back
-//           over the helm, so the greeting is a knight's salute and bow.)
+//   hail    1.6 s, 20 frames: a knight's sword salute. A sink, then the hilt brought up to just under the visor's chin
+//           (the fist in front of the helm's lower edge, the elbow lifting; its fold changes only where the arm is straight),
+//           the blade upright and at least a pixel clear in front of the helm (an extra wrist turn, `tilt`, stands it up
+//           where the game's grip would lay it back), the chest lifted and the helm drawn back; held a beat; then the blade
+//           swept down and out to the side-front with a bow of the helm (overshoot), settle.
 //   talk    1.8 s, 22 frames: three spoken beats: the sword hand pushes forward-down on each (a "you see?"), the helm
 //           nods into it, the chest lifts between them
 //   nod     1.4 s, 18 frames: the helm dips twice (it tips: its crown leans a pixel forward), the chest answers each dip
@@ -85,15 +86,19 @@ const CLIPS0 = {
   hail: {
     n: 20, ms: 1600, loop: false, lag: 0.05, bones: BONES, dl: [80, 170], gain: 1.2,
     pose: (ph) => spread(R.sampleKeys([
-      K(0, "io", {}),
-      K(0.12, "io", { drop: 0.6, lean: 0.03, hy: 0.4, aN: [0.9, 0.93, 0], twist: 0.05 }),
-      K(0.3, "out", { rise: 1.4, lean: -0.06, hx: -0.6, hy: -0.5, tip: -1, aN: [1.5, 0.97, 0], twist: 0.4 }),
-      K(0.38, "io", { rise: 1.1, lean: -0.05, hx: -0.5, hy: -0.4, aN: [1.42, 0.95, 0], twist: 0.26 }),
-      K(0.54, "io", { rise: 1.25, lean: -0.055, hx: -0.5, hy: -0.45, aN: [1.46, 0.95, 0], twist: 0.28 }),
-      K(0.67, "in", { rise: 0.4, lean: 0.06, hx: 0.3, hy: 0.5, tip: 2, aN: [1.0, 0.97, 0], twist: 0.1 }),
-      K(0.75, "out", { rise: 0.2, lean: 0.075, hx: 0.35, hy: 0.7, tip: 2, aN: [0.92, 0.96, 0], twist: 0.08 }),
-      K(0.88, "io", { drop: 0.2, lean: 0.02, hy: 0.2, tip: 1, aN: [1.05, 0.95, 0], twist: 0.02 }),
-      K(1, "io", {}),
+      K(0, "io", { tilt: 0 }),
+      K(0.12, "io", { drop: 0.6, lean: 0.03, hy: 0.4, aN: [0.9, 0.93, 0], twist: 0.05, tilt: 0 }),
+      K(0.22, "in", { rise: 0.6, aN: [1.5, 0.99, 0], twist: 0.25, tilt: 0 }),
+      K(0.225, "lin", { rise: 0.62, aN: [1.52, 0.99, 1], twist: 0.26, tilt: 0 }),
+      K(0.34, "out", { rise: 1.5, lean: -0.06, hx: -0.6, hy: -0.4, tip: -1, aN: [1.95, 0.96, 1], tilt: -0.15, twist: 0.5 }),
+      K(0.42, "io", { rise: 1.25, lean: -0.05, hx: -0.55, hy: -0.3, aN: [1.9, 0.965, 1], tilt: -0.12, twist: 0.47 }),
+      K(0.56, "io", { rise: 1.35, lean: -0.055, hx: -0.55, hy: -0.35, aN: [1.92, 0.96, 1], tilt: -0.13, twist: 0.48 }),
+      K(0.62, "in", { rise: 0.8, lean: -0.02, hx: -0.2, aN: [1.5, 0.99, 1], tilt: 0.2, twist: 0.3 }),
+      K(0.625, "lin", { rise: 0.78, lean: -0.02, hx: -0.2, aN: [1.48, 0.99, 0], tilt: 0.22, twist: 0.29 }),
+      K(0.72, "out", { rise: 0.1, lean: 0.08, hx: 0.35, hy: 0.7, tip: 2, aN: [0.55, 0.98, 0], tilt: 0.85, twist: -0.1 }),
+      K(0.8, "io", { lean: 0.095, hx: 0.4, hy: 0.8, tip: 2, aN: [0.45, 0.97, 0], tilt: 0.9, twist: -0.12 }),
+      K(0.9, "io", { drop: 0.15, lean: 0.02, hy: 0.2, tip: 1, aN: [0.9, 0.95, 0], tilt: 0.3, twist: 0 }),
+      K(1, "io", { tilt: 0 }),
     ], ph)),
   },
   talk: {

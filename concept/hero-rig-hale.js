@@ -63,6 +63,27 @@ const BOOT_F = [".aNNNa.", "anNNNna", "aaaaaaa"], BOOT_B = [".annna.", "anNNNna"
 // from behind (concept/hero-new-hale-back.js: its row r is the idle's r - 2): the helm's bowl, brim and coif; the back
 // plate, belt and skirt with the arms painted out; both pauldrons
 const HEAD_B = cut(B0, { 6: [13, 16], 7: [11, 18], 8: [10, 19], 9: [10, 19], 10: [7, 22], 11: [6, 23], 12: [7, 22], 13: [8, 21], 14: [10, 19], 15: [10, 19], 16: [10, 19], 17: [10, 19], 18: [10, 19], 19: [11, 18] });
+// a TRUE FRONT head for the walk toward us (fourth pass): the kettle helm's dome and brim seen straight on (a ring lit on
+// its left, the brim's underside dark steel over the face so the navy lashes stand clear), both eyes (2-px navy lash over a
+// steel glint and the brown iris), the grey moustache and the rose mouth, the mail coif down both cheeks. In the idle's own
+// letters, light from the upper left: the right half a tone darker (shaded skin, the iris without its glint row's light skin);
+// never a mirrored half.
+export const HEAD_F = [
+  ".......aaaa.......",
+  ".....aamlwmaa.....",
+  "....amllwwmmda....",
+  "....amllmmmdda....",
+  "..aaamlmmmmddaaa..",
+  ".amlwlaaaaaaammda.",
+  "amlllllmmmmmmmddda",
+  ".aammmmmmmmmdddaa.",
+  "...adddddddddda...",
+  "...amSaaSSaasda...",
+  "...amSliSSlisda...",
+  "...amSSSkSSssda...",
+  "...amSllllllsda...",
+  "....adsSoossda....",
+];
 const PAUL_BN = cut(B0, span(20, 25, () => [19, 26]));   // the near (screen right) pauldron, anchor back (22, 22)
 const PAUL_BF = cut(B0, span(21, 25, () => [3, 10]));    // the far one, anchor back (7, 22)
 
@@ -116,7 +137,7 @@ const soft = (v, lim) => lim * Math.tanh(v / lim);   // a soft limit: a tip is t
 const cloak = (sh, F, z, side = -1, throwX = 0) => {
   const { sk, lag1, lag2 } = F, { C, P } = sk;
   const v1 = C[0] - lag1.C[0], v2 = lag1.C[0] - lag2.C[0], vy = P[1] - lag2.P[1];
-  const sway = (sk.p.sway || 0) * 0.7, tip = R.clamp(-(v1 * 1.6 + v2 * 2.2) + sway + throwX, -4.5, 4.5), mid = R.clamp(-(v1 * 1.2 + v2 * 0.8) + sway * 0.5, -2.5, 2.5);
+  const sway = (sk.p.sway || 0) * 0.7, tip = R.clamp(-(v1 * 1.6 + v2 * 2.2) + sway + throwX, throwX ? -4.5 : -4, throwX ? 4.5 : 4), mid = R.clamp(-(v1 * 1.2 + v2 * 0.8) + sway * 0.5, -2.5, 2.5);
   const lift = R.clamp(-vy * 1.2, -1.5, 1.5);
   const X = (x) => C[0] + side * x;
   sh.poly([[X(1), C[1] - 0.5], [X(6), C[1] - 0.5], [X(9.5) + mid * 0.5, C[1] + 6], [X(10.5) + mid, P[1] - 3], [X(11.5) + tip, P[1] + 3 + lift], [X(7.5) + tip * 0.8, P[1] + 4 + lift], [X(4) + tip * 0.5, P[1] + 2], [X(3), P[1] - 6]], "bBc", z, { body: "cloak" });
@@ -124,7 +145,7 @@ const cloak = (sh, F, z, side = -1, throwX = 0) => {
 // the blade's smear on the fastest frames (fig-captain.js fx): a pale fan from where the haft was a beat ago to now
 // dir "up": the attack's rising blade (the angle falls); "down": the Halberd Sweep coming round (the angle rises)
 const smear = (sh, F, a, len, z, dir = "up") => {
-  const L = dir === "up" ? F.at(F.ph - 0.1) : F.lag1, a0 = haftAngle(L.p ? L : L), [hx, hy] = F.sk.hdN, [gx, gy] = L.hdN;
+  const L = dir === "up" ? F.at(F.ph - 0.1) : F.lag1, a0 = haftAngle(L), [hx, hy] = F.sk.hdN, [gx, gy] = L.hdN;
   if ((dir === "up" ? a0 - a : a - a0) < 0.5) return;
   const n = 8, at = (t, r) => { const q = a0 + (a - a0) * t; return [gx + (hx - gx) * t + Math.sin(q) * r, gy + (hy - gy) * t - Math.cos(q) * r]; };
   const out = [], inn = [];
@@ -138,15 +159,15 @@ const horn = (sh, hd, ang, z, o = {}) => {
   const u = [Math.cos(ang), Math.sin(ang)], n = [u[1], -u[0]], bk = o.back ?? 3.2, L = o.len ?? 6.4, cu = o.curl ?? 1.4;
   const at = (t, s = 0) => [hd[0] + u[0] * t + n[0] * s, hd[1] + u[1] * t + n[1] * s];
   const pts = [at(-bk, -0.3 * cu), at(-bk * 0.3, 0.1 * cu), at(L * 0.45, 0.45 * cu), at(L, cu)];
-  sh.tube(pts, [1.1, 1.4, 1.9, 2.5], "efj", z, { lit: (q) => q < 0.7 });
-  sh.tube([at(L - 0.4, cu), at(L + 0.3, cu * 1.05)], 2.5, "gGG", z + 0.01, { lit: () => true });
+  sh.tube(pts, [1.1, 1.5, 2.1, 2.9], "efj", z, { lit: (q) => q < 0.7 });
+  sh.tube([at(L - 0.4, cu), at(L + 0.3, cu * 1.05)], 2.9, "gGG", z + 0.01, { lit: () => true });
   sh.dot(...at(-bk * 0.55, -0.2 * cu), "G", z + 0.02);
   return at(L + 0.6, cu * 1.1);   // the bell's mouth
 };
 // the horn's blast: two or three pale arcs leaving the bell (free-flying FX letters), opening as they travel
 const blast = (sh, bell, ang, k, z) => {
   for (let i = 0; i < 3; i++) {
-    const t = (k * 1.6 + i * 0.34) % 1, r = 2 + t * 7, sp = 0.5 + t * 0.5, a0 = ang - sp, a1 = ang + sp;
+    const t = (k * 1.6 + i * 0.34) % 1, r = 2.5 + t * 8, sp = 0.45 + t * 0.45, a0 = ang - sp, a1 = ang + sp;
     if (k <= 0 || t > 0.95) continue;
     const pts = []; for (let q = 0; q <= 4; q++) { const a = a0 + ((a1 - a0) * q) / 4; pts.push([bell[0] + Math.cos(a) * r, bell[1] + Math.sin(a) * r]); }
     for (let q = 0; q < 4; q++) sh.line(pts[q], pts[q + 1], t < 0.5 ? "x" : "y", z);
@@ -200,7 +221,7 @@ export const drawSide = (sh, F, o = {}) => {
     const ang = 1.9 + ((p.hornA ?? -0.5) - 1.9) * (hk * hk * (3 - 2 * hk));
     const bell = horn(sh, fa.end, ang, fz - 0.02, { back: 2.2 + 0.4 * hk, len: 6 + 0.8 * hk });
     if (o.debug) HDBG.push({ hk: +hk.toFixed(2), fist: fa.end.map((v) => +v.toFixed(1)), bell: bell.map((v) => +v.toFixed(1)), N: Nl.map((v) => +v.toFixed(1)), hd: hdN.map((v) => +v.toFixed(1)), ang: +ang.toFixed(2) });
-    if (p.blow) blast(sh, bell, ang - 0.1, p.blow, 5.39);   // under the halberd: the haft cuts the arcs, never the reverse
+    if (p.blow) blast(sh, bell, ang - 0.25, p.blow, 5.5);   // over the haft (they must read at 1x), under the helm and near arm
   }
   if (p.finger > 0.5) {   // a pointing finger: one steel finger on along the forearm
     const e = fa.mid, h = fa.end, L = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1;
@@ -271,7 +292,7 @@ const drawView = (sh, F, s) => {
     sh.stamp(DIAMOND, sx * 0.5 + 0.5, P[1] - 5, Z.skirt + 0.02, { ax: 2, ay: 2 });
     sh.stamp(CHEST, tx, bob, Z.torso, { ax: 5, ay: 2 });
     sh.stamp(PAUL_F, shF[0], shF[1], Z.paulF, { ax: 2, ay: 2 });
-    sh.stamp(HEAD, V.N[0], V.N[1], Z.head, { ax: 7, ay: 14 });
+    sh.stamp(HEAD_F, V.N[0], V.N[1], Z.head, { ax: 9, ay: 14 });
     sh.stamp(PAUL_N, shN[0], shN[1], Z.paulN, { ax: 3, ay: 3 });
   } else {
     sh.stamp(CHEST_B, tx, bob, Z.torso, { ax: 4, ay: 2 });
@@ -306,11 +327,11 @@ const LEVY = {
     const q = R.sampleKeys([
       { t: 0, p: { ...GD, horn: 0 } },
       { t: 0.13, e: "io", p: { ...GD, horn: 0.04, drop: 0.7, lean: 0.05, hy: 0.5, twist: -0.12, rise: 0.2 } },
-      { t: 0.32, e: "out", p: { ...GD, aN: [1.3, 0.92, 0], horn: 1, drop: 0, lean: -0.05, hy: -0.2, hx: -0.4, twist: 0.12, rise: 1.1, hornA: -0.15, upright: 0.34 } },
-      { t: 0.4, e: "over", p: { ...GD, aN: [1.34, 0.93, 0], horn: 1, lean: -0.09, hy: -0.3, hx: -0.9, twist: 0.2, rise: 1.8, hornA: -0.35, upright: 0.42 } },
-      { t: 0.5, e: "io", p: { ...GD, aN: [1.32, 0.93, 0], horn: 1, lean: -0.08, hy: -0.3, hx: -0.8, twist: 0.18, rise: 1.6, hornA: -0.3, upright: 0.4 } },
-      { t: 0.74, e: "lin", p: { ...GD, aN: [1.3, 0.92, 0], horn: 1, lean: -0.02, hy: -0.2, hx: -0.4, twist: 0.1, rise: 0.3, hornA: -0.15, upright: 0.34 } },
-      { t: 0.8, e: "io", p: { ...GD, horn: 0.92, lean: -0.02, hy: -0.1, twist: 0.08, rise: 0.3, hornA: 0, upright: 0.22 } },
+      { t: 0.32, e: "out", p: { ...GD, aN: [1.3, 0.92, 0], horn: 1, drop: 0, lean: -0.05, hy: -0.2, hx: -0.4, twist: 0.12, rise: 1.1, hornA: -0.15, upright: 0.08 } },
+      { t: 0.4, e: "over", p: { ...GD, aN: [1.34, 0.93, 0], horn: 1, lean: -0.09, hy: -0.3, hx: -0.9, twist: 0.2, rise: 1.8, hornA: -0.35, upright: 0.08 } },
+      { t: 0.5, e: "io", p: { ...GD, aN: [1.32, 0.93, 0], horn: 1, lean: -0.08, hy: -0.3, hx: -0.8, twist: 0.18, rise: 1.6, hornA: -0.3, upright: 0.08 } },
+      { t: 0.74, e: "lin", p: { ...GD, aN: [1.3, 0.92, 0], horn: 1, lean: -0.02, hy: -0.2, hx: -0.4, twist: 0.1, rise: 0.3, hornA: -0.15, upright: 0.08 } },
+      { t: 0.8, e: "io", p: { ...GD, horn: 0.92, lean: -0.02, hy: -0.1, twist: 0.08, rise: 0.3, hornA: 0, upright: 0.08 } },
       { t: 0.91, e: "out", p: { ...GD, horn: -0.06, drop: 0.5, lean: 0.04, hy: 0.4, twist: -0.06, rise: 0.3 } },
       { t: 1, e: "io", p: { ...GD, horn: 0 } },
     ], ph);

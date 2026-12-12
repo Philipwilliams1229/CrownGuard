@@ -94,6 +94,7 @@ const armOf = (sh, s, e, hd, z, far, hand = 0) => {
   sh.tube([m(0.3), hd], [2.3, 2.1], far ? "nNN" : "Nbb", z + 0.06, { lit: (u) => u < 0.5 });
   if (hand > 1.5) { sh.tube([on(0.6), on(1.4)], 2, "sSk", z + 0.1); sh.tube([on(2.2), on(4.6)], [1.3, 1.1], "sSS", z + 0.09, { lit: () => true }); }
   else if (hand > 0.5) sh.tube([on(0.4), on(3)], [2, 1.7], "sSk", z + 0.1);
+  else if (far) sh.tube([hd, on(0.01)], 2, "sSk", z + 0.1);      // the bow hand stays ON the grip (the bow turns about it)
   else sh.tube([on(1), on(1.5)], 2, "sSk", z + 0.1);
 };
 const BOW_R = [1.5, 2, 2.2, 2, 1.5];
@@ -241,13 +242,13 @@ const CLIPS0 = {
       [0, "io", {}],
       [0.1, "io", { drop: 0.7, lean: 0.035, hy: 0.4, aN: [-0.1, 0.98, 0], twist: 0.12 }],
       [0.105, "lin", { drop: 0.7, lean: 0.035, hy: 0.4, aN: [-0.11, 0.98, 1], twist: 0.12 }],
-      [0.2, "io", { drop: 0.3, rise: 0.5, lean: 0, hy: 0, aN: [-1.3, 0.8, 1], twist: 0 }],
+      [0.2, "io", { drop: 0.3, rise: 0.5, lean: 0, hy: 0, aN: [-1.4, 0.7, 1], twist: 0 }],
       [0.31, "out", { rise: 1.5, lean: -0.07, hx: -0.4, hy: -0.9, aN: [-2.7, 0.79, 1], twist: -0.2, palm: 1 }],
       [0.4, "io", { rise: 1.15, lean: -0.05, hx: -0.3, hy: -0.6, aN: [-2.3, 0.84, 1], twist: -0.15, palm: 1 }],
       [0.48, "io", { rise: 1.3, lean: -0.055, hx: -0.3, hy: -0.7, aN: [-2.7, 0.78, 1], twist: -0.17, palm: 1 }],
       [0.56, "io", { rise: 1.2, lean: -0.05, hx: -0.3, hy: -0.6, aN: [-2.3, 0.84, 1], twist: -0.15, palm: 1 }],
       [0.64, "io", { rise: 1.25, lean: -0.05, hx: -0.3, hy: -0.65, aN: [-2.55, 0.8, 1], twist: -0.16, palm: 1 }],
-      [0.75, "in", { rise: 0.6, lean: -0.02, hy: -0.2, aN: [-1.2, 0.82, 1], twist: -0.05 }],
+      [0.75, "in", { rise: 0.6, lean: -0.02, hy: -0.2, aN: [-1.3, 0.72, 1], twist: -0.05 }],
       [0.83, "io", { drop: 0.5, lean: 0.025, hy: 0.3, aN: [-0.1, 0.98, 1], twist: 0.06 }],
       [0.835, "lin", { drop: 0.5, lean: 0.025, hy: 0.3, aN: [-0.1, 0.98, 0], twist: 0.06 }],
       [0.92, "io", { drop: 0.15, lean: 0.008, hy: 0.08, aN: [0.62, 0.76, 0], twist: 0.02 }],

@@ -219,6 +219,7 @@ export const drawSide = (sh, F, o = {}) => {
   const acc = vx - vx2;
   let t1 = -vx * 1.6 + sway * 0.6, t2 = cl(-vx * 2.2 - vx2 * 1.8 - acc * 2.4 + sway, -10, 4);
   if (o.S) { const g = o.gain ?? 1; t1 = soft(o.S.c[0] * 1.6 * g, 3) + sway * 0.6; t2 = cl(soft(o.S.c[0] * 3.2 * g, 6) + sway + (o.walk ? t2 : 0) * 0.5, -10, 4); }
+  if (p.stream) { t1 -= p.stream * 0.5; t2 = cl(t2 - p.stream, -13, 4); }     // running: the cape streams back
   sh.poly([[ch[0] - 2, ch[1] - 6.5], [ch[0] - 5.5, ch[1] - 7], [ch[0] - 8, ch[1] + 2], [P[0] - 9 + t1, P[1] + 1], [P[0] - 10.5 + t2, P[1] + 8 - Math.abs(t2) * 0.4],
     [P[0] - 8 + t2 * 0.85, P[1] + 9.2 - Math.abs(t2) * 0.25], [P[0] - 5.5 + t2 * 0.6, P[1] + 8.5], [P[0] - 4, P[1] - 1], [ch[0] - 2, ch[1] + 3]], "rRP", 0.5, { body: "cape", lit: (i, j) => j < sh.gy(P[1]) - 6 });
   sh.line([ch[0] - 5.5, ch[1] + 2], [P[0] - 7.5 + t2 * 0.8, P[1] + 7.5], "r", 0.55);
@@ -246,7 +247,8 @@ export const drawSide = (sh, F, o = {}) => {
   sh.dot(P[0] + 2.4, P[1] - 7, "G", 4.35); sh.dot(P[0] + 3.4, P[1] - 7, "g", 4.35);
   sh.stamp(CHEST, ch[0], ch[1], 4.1, { ax: 5, ay: 4, body: "torso", fill: "dmlw" });
   // the sword (under the helm: it never crosses the face)
-  const a = swordAngle(sk), n0 = sh.parts.length;
+  // `tilt`: an extra turn of the wrist some keyed clips ask for (the salute, its sweep); the game's clips never set it
+  const a = swordAngle(sk) + (p.tilt || 0), n0 = sh.parts.length;
   sword(sh, hdN, a, 4.9);
   const blade = sh.parts.slice(n0, n0 + 1);     // the blade itself (the hilt may sit by the helm's chin)
   if (o.smear) {   // the cut's smear (the game's fx): on the fastest frames a fan of light where the blade swept
@@ -259,7 +261,7 @@ export const drawSide = (sh, F, o = {}) => {
   }
   hd[1] = seat(sh, ch[1], hd[1]);
   const helm = sh.stamp(o.head || HEAD, hd[0], hd[1], 5, { ax: 5, ay: 13 });
-  if (o.name !== "attack") for (const b of blade) for (const k of b.cells.keys()) { const i = k % sh.w, j = (k - i) / sh.w; if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => helm.cells.has((j + v) * sh.w + i + u))) { BLADE_HITS.push(`${o.name || "?"} ph ${ph.toFixed(2)}: the blade touches the helm`); break; } }
+  if (o.name !== "attack") for (const b of blade) for (const k of b.cells.keys()) { const i = k % sh.w, j = (k - i) / sh.w; if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([u, v]) => helm.cells.has((j + v) * sh.w + i + u))) { BLADE_HITS.push(`${o.name || "?"} ph ${ph.toFixed(2)}: the blade touches the helm`); break; } }
   // the plume: rooted on the crown, arching back; its tip lags the helm by two beats and overshoots (2-4 px)
   const nvx = N[0] - lag1.N[0], nvx2 = lag1.N[0] - lag2.N[0], nvy = N[1] - lag2.N[1];
   let pl = cl(nvx * 2.2 + nvx2 * 1.6 - (nvx - nvx2) * 1.4, -3.5, 3.5) - sway * 0.5 + (o.walk ? 1.3 * Math.sin(ph * TAU * 2 - 2.2) : 0);
@@ -355,36 +357,49 @@ const ATTACK_KEYS = [
   { t: 1, e: "io", p: GUARD_A },
 ];
 const SLAM_KEYS = [
-  { t: 0, p: GUARD },
-  { t: 0.18, e: "io", p: { ...GUARD, rx: -1.6, drop: 1.4, lean: -0.12, twist: 0.15, hy: 0.4, aF: [0.45, 0.5, 0], shield: -0.1, aN: [0.35, 0.86, 0], fF: [2.8, 0.5] } },
-  { t: 0.3, e: "io", p: { ...GUARD, rx: -1.9, drop: 1.6, lean: -0.15, twist: 0.2, hy: 0.5, aF: [0.4, 0.48, 0], shield: -0.12, aN: [0.3, 0.86, 0], fF: [3.8, 1.8] } },
-  { t: 0.4, e: "in3", p: { ...GUARD, rx: 3, drop: 1.9, lean: 0.27, twist: -0.65, hx: 0.6, aF: [1.5, 0.97, 0], shield: 0.3, aN: [0.45, 0.9, 0], fN: [-2.6, 0], fF: [7, 0] } },
-  { t: 0.48, e: "out", p: { ...GUARD, rx: 2.3, drop: 2.3, lean: 0.17, twist: -0.5, hx: 0.2, hy: 0.7, aF: [1.36, 0.88, 0], shield: 0.25, aN: [0.5, 0.9, 0], fN: [-2.6, 0], fF: [7, 0] } },
-  { t: 0.58, e: "io", p: { ...GUARD, rx: 2.8, drop: 1.9, lean: 0.24, twist: -0.6, hx: 0.5, aF: [1.48, 0.95, 0], shield: 0.3, aN: [0.5, 0.9, 0], fN: [-2.6, 0], fF: [7, 0] } },
-  { t: 0.66, e: "io", p: { ...GUARD, rx: 2.6, drop: 1.8, lean: 0.21, twist: -0.55, hx: 0.4, aF: [1.42, 0.93, 0], shield: 0.28, aN: [0.55, 0.9, 0], fN: [-2.6, 0], fF: [7, 0] } },
-  { t: 0.84, e: "io", p: { ...GUARD, rx: 0.9, drop: 0.8, lean: 0.06, twist: -0.1, aF: [0.75, 0.78, 0], shield: 0.1, aN: [0.9, 0.93, 0], fF: [3.6, 0.5] } },
-  { t: 1, e: "io", p: GUARD },
+  { t: 0, p: { ...GUARD, tilt: 0 } },
+  { t: 0.18, e: "io", p: { ...GUARD, rx: -1.6, drop: 1.4, lean: -0.12, twist: 0.15, hy: 0.4, aF: [0.45, 0.5, 0], shield: -0.1, aN: [-0.35, 0.93, 0], tilt: 0.5, fF: [2.8, 0.5] } },
+  { t: 0.3, e: "io", p: { ...GUARD, rx: -1.9, drop: 1.6, lean: -0.15, twist: 0.2, hy: 0.5, aF: [0.4, 0.48, 0], shield: -0.12, aN: [-0.55, 0.95, 0], tilt: 0.65, fF: [3.8, 1.8] } },
+  { t: 0.4, e: "in3", p: { ...GUARD, rx: 3, drop: 1.9, lean: 0.27, twist: -0.65, hx: 0.6, aF: [1.5, 0.97, 0], shield: 0.3, aN: [0.45, 0.9, 0], fN: [-2.6, 0], fF: [7, 0] , tilt: 0 } },
+  { t: 0.48, e: "out", p: { ...GUARD, rx: 2.3, drop: 2.3, lean: 0.17, twist: -0.5, hx: 0.2, hy: 0.7, aF: [1.36, 0.88, 0], shield: 0.25, aN: [0.5, 0.9, 0], fN: [-2.6, 0], fF: [7, 0] , tilt: 0 } },
+  { t: 0.58, e: "io", p: { ...GUARD, rx: 2.8, drop: 1.9, lean: 0.24, twist: -0.6, hx: 0.5, aF: [1.48, 0.95, 0], shield: 0.3, aN: [0.5, 0.9, 0], fN: [-2.6, 0], fF: [7, 0] , tilt: 0 } },
+  { t: 0.66, e: "io", p: { ...GUARD, rx: 2.6, drop: 1.8, lean: 0.21, twist: -0.55, hx: 0.4, aF: [1.42, 0.93, 0], shield: 0.28, aN: [0.55, 0.9, 0], fN: [-2.6, 0], fF: [7, 0] , tilt: 0 } },
+  { t: 0.84, e: "io", p: { ...GUARD, rx: 0.9, drop: 0.8, lean: 0.06, twist: -0.1, aF: [0.75, 0.78, 0], shield: 0.1, aN: [0.9, 0.93, 0], fF: [3.6, 0.5] , tilt: 0 } },
+  { t: 1, e: "io", p: { ...GUARD, tilt: 0 } },
 ];
 // the charge: a run (q 0..1 = two strides) eased in from guard, then the lunge keys
-const RUN = (q) => { const w = R.walkPose(q, { stride: 7.4, lift: 4.2, swing: 0.25, bob: 1.7 }), a = Math.cos(q * TAU);
-  return { ...w, rx: 0.8, drop: w.drop + 0.9, lean: 0.2, twist: w.twist * 0.6, hx: 0.5, aN: [0.55 + 0.06 * a, 0.88, 0], wrist: 0.35, aF: [0.95 - 0.1 * a, 0.78, 0], shield: 0.18 }; };
+// a RUN, not a walk: each foot is planted for only 35% of a stride, so twice a cycle BOTH feet are off the ground (the
+// flight); the hips are lowest as a foot takes the weight and highest in the flight; the body pitched well forward;
+// the shield arm pumps against the near leg, the sword arm a little with it; the cape streams back (p.stream)
+const runFoot = (q, S, lift) => {
+  q = ((q % 1) + 1) % 1; const st = 0.35;
+  if (q < st) return [S - (2 * S * q) / st, 0];
+  const u = (q - st) / (1 - st), e = R.EASE.io(u);
+  return [-S + 2 * S * e, Math.sin(Math.PI * u) ** 0.8 * lift];
+};
+const RUN = (q) => {
+  const S = 6.2, a = Math.cos(q * TAU), stance = (x) => { x = ((x % 1) + 1) % 1; return x < 0.35 ? Math.sin((Math.PI * x) / 0.35) : 0; };
+  const load = Math.max(stance(q), stance(q + 0.5));       // 1 mid-stance (hips low), 0 in the flight (hips high)
+  return { rx: 1.2, drop: 1.1 + 1.5 * load, lean: 0.28, twist: -a * 0.3, hx: 0.6, hy: 0, fN: runFoot(q, S, 4.6), fF: runFoot(q + 0.5, S, 4.6),
+    aN: [0.42 + 0.1 * a, 0.9, 0], wrist: 0.35, tilt: 0.3, aF: [0.85 - 0.35 * a, 0.74, 0], shield: 0.18 - 0.08 * a, stream: 7 + 1.6 * (1 - load) + 0.8 * Math.sin(q * TAU * 2 + 1) };
+};
 const LUNGE = [
   { t: 0.5, p: RUN(1) },
   // the sword arm swings forward nearly straight, and only there does the elbow change its fold (no pop)
-  { t: 0.545, e: "in", p: { ...RUN(1), rx: 1.6, drop: 1.6, lean: 0.24, twist: 0.3, aN: [1.0, 0.99, 0], fN: [-4, 0.5], fF: [4.5, 1.5] } },
-  { t: 0.55, e: "lin", p: { ...RUN(1), rx: 1.7, drop: 1.7, lean: 0.25, twist: 0.32, aN: [1.02, 0.99, 1], fN: [-4.3, 0.4], fF: [5, 1.3] } },
-  { t: 0.62, e: "in3", p: { rx: 3.6, drop: 3.1, lean: 0.33, twist: 0.7, hx: 0.9, aN: [1.3, 0.75, 1], wrist: 0.35, aF: [0.35, 0.8, 0], shield: 0.3, fN: [-7.5, 0], fF: [8.5, 0] } },
-  { t: 0.68, e: "out", p: { rx: 4.1, drop: 3.4, lean: 0.37, twist: 0.8, hx: 1, aN: [1.25, 0.8, 1], wrist: 0.35, aF: [0.3, 0.8, 0], shield: 0.32, fN: [-7.5, 0], fF: [8.5, 0] } },
-  { t: 0.8, e: "io", p: { rx: 3.7, drop: 3.1, lean: 0.33, twist: 0.7, hx: 0.9, aN: [1.3, 0.76, 1], wrist: 0.35, aF: [0.35, 0.8, 0], shield: 0.3, fN: [-7.5, 0], fF: [8.5, 0] } },
-  { t: 0.86, e: "io", p: { rx: 2.4, drop: 2.2, lean: 0.22, twist: 0.45, hx: 0.5, aN: [1.12, 0.97, 1], wrist: 0.35, aF: [0.4, 0.78, 0], shield: 0.2, fN: [-5.5, 0], fF: [6.5, 0] } },
-  { t: 0.865, e: "lin", p: { rx: 2.38, drop: 2.18, lean: 0.22, twist: 0.45, hx: 0.5, aN: [1.12, 0.97, 0], wrist: 0.35, aF: [0.4, 0.78, 0], shield: 0.2, fN: [-5.5, 0], fF: [6.5, 0] } },
-  { t: 0.92, e: "io", p: { rx: 1, drop: 1.3, lean: 0.1, twist: 0.2, aN: [1.2, 0.95, 0], wrist: 0.35, aF: [0.5, 0.75, 0], shield: 0.1, fN: [-3, 0], fF: [3.5, 0.6] } },
-  { t: 1, e: "io", p: { ...GUARD, fN: [-2 * 0.6, 0], fF: [2.4 * 0.7, 0] } },
+  { t: 0.545, e: "in", p: { ...RUN(1), rx: 1.6, drop: 1.6, lean: 0.24, twist: 0.3, aN: [1.0, 0.99, 0], fN: [-4, 0.5], fF: [4.5, 1.5] , stream: 3.5, tilt: 0.15 } },
+  { t: 0.55, e: "lin", p: { ...RUN(1), rx: 1.7, drop: 1.7, lean: 0.25, twist: 0.32, aN: [1.02, 0.99, 1], fN: [-4.3, 0.4], fF: [5, 1.3] , stream: 3.3, tilt: 0.15 } },
+  { t: 0.62, e: "in3", p: { rx: 3.6, drop: 3.1, lean: 0.33, twist: 0.7, hx: 0.9, aN: [1.3, 0.75, 1], wrist: 0.35, aF: [0.35, 0.8, 0], shield: 0.3, fN: [-7.5, 0], fF: [8.5, 0] , stream: 2.5, tilt: 0 } },
+  { t: 0.68, e: "out", p: { rx: 4.1, drop: 3.4, lean: 0.37, twist: 0.8, hx: 1, aN: [1.25, 0.8, 1], wrist: 0.35, aF: [0.3, 0.8, 0], shield: 0.32, fN: [-7.5, 0], fF: [8.5, 0] , stream: 1.5, tilt: 0 } },
+  { t: 0.8, e: "io", p: { rx: 3.7, drop: 3.1, lean: 0.33, twist: 0.7, hx: 0.9, aN: [1.3, 0.76, 1], wrist: 0.35, aF: [0.35, 0.8, 0], shield: 0.3, fN: [-7.5, 0], fF: [8.5, 0] , stream: 1, tilt: 0 } },
+  { t: 0.86, e: "io", p: { rx: 2.4, drop: 2.2, lean: 0.22, twist: 0.45, hx: 0.5, aN: [1.12, 0.97, 1], wrist: 0.35, aF: [0.4, 0.78, 0], shield: 0.2, fN: [-5.5, 0], fF: [6.5, 0] , stream: 0.5, tilt: 0 } },
+  { t: 0.865, e: "lin", p: { rx: 2.38, drop: 2.18, lean: 0.22, twist: 0.45, hx: 0.5, aN: [1.12, 0.97, 0], wrist: 0.35, aF: [0.4, 0.78, 0], shield: 0.2, fN: [-5.5, 0], fF: [6.5, 0] , stream: 0.5, tilt: 0 } },
+  { t: 0.92, e: "io", p: { rx: 1, drop: 1.3, lean: 0.1, twist: 0.2, aN: [1.2, 0.95, 0], wrist: 0.35, aF: [0.5, 0.75, 0], shield: 0.1, fN: [-3, 0], fF: [3.5, 0.6] , stream: 0, tilt: 0 } },
+  { t: 1, e: "io", p: { ...GUARD, fN: [-2 * 0.6, 0], fF: [2.4 * 0.7, 0], stream: 0, tilt: 0 } },
 ];
 const ss = (t) => { t = R.clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const chargePose = (ph) => {
   if (ph >= 0.5) return R.sampleKeys(LUNGE, ph);
-  const start = { ...R.REST, ...GUARD, fN: [-2 * 0.6, 0], fF: [2.4 * 0.7, 0], drop: 0 };
+  const start = { ...R.REST, ...GUARD, fN: [-2 * 0.6, 0], fF: [2.4 * 0.7, 0], drop: 0, stream: 0, tilt: 0 };
   const q = R.clamp((ph - 0.06) / 0.44, 0, 1), run = RUN(q);
   // the first step eases out of the guard (a lean into it, the weight dropping before the feet go)
   return R.mixPose(start, run, ss(ph / 0.14));

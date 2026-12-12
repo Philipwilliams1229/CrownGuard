@@ -30,7 +30,7 @@ const STAND = (o = {}) => spread({ ...READY_G, ...o }, 2.5);
 // keys in the game's units (spread scales them), on the idle's pose
 const keyed = (keys) => (ph) => STAND(R.sampleKeys(keys.map((k) => ({ ...k, p: { ...READY_G, ...k.p } })), ph));
 
-const CLIPS0 = {
+export const CLIPS0 = {
   walk16: { ...SIDE.walk, n: 16, dl: [45, 110] },
 
   idle: {
@@ -41,15 +41,19 @@ const CLIPS0 = {
       const freeF = ss((-wgt - 0.2) / 0.8), freeN = ss((wgt - 0.2) / 0.8);                     // the unweighted leg softens
       const tq = ph < 0.2 ? ph + 1 : ph, turn = ss((tq - 0.47) / 0.14) - ss((tq - 0.93) / 0.16); // a 1-px look ahead and back
       const h3 = Math.sin(TAU * 3 * ph + 0.5), h1 = Math.sin(TAU * ph + 2.1);
-      return STAND({
+      const q = STAND({
         rx: 0.45 * wgt, drop: 0.2 * (1 - wgt * wgt) + 0.12 * (freeF + freeN), rise: b * 0.85, lean: 0.01 * b - 0.004,
         twist: 0.06 * wgt, hx: 0.75 * turn, hy: -0.12 * b, sway: 0.9 * Math.sin(TAU * ph + 1.2) + 0.4 * h3,
         fN: [-1.8 + 0.35 * freeN, 0.3 * freeN], fF: [2 - 0.35 * freeF, 0.3 * freeF], rN: 0.35 * freeN, rF: 0.35 * freeF,
-        aN: [1.0 + 0.035 * h3, 0.86 + 0.02 * h1, 0], wrist: 0.05 * h1,
+        aN: [1.0 + 0.02 * h3, 0.86 + 0.015 * h1, 0], wrist: -0.02 * h3,
         aF: [0.1 + 0.06 * h1 - 0.04 * wgt, 0.9 - 0.02 * b, 0],
         glow: 0.2 + 0.14 * (0.5 + 0.5 * Math.sin(TAU * 2 * ph - 0.6)),
         blink: (ph >= 0.84 && ph < 0.9) || (ph >= 0.31 && ph < 0.34) ? 1 : 0,
       });
+      // the staff settles, never swings: the wrist takes up what the weight shift does to the forearm, leaving a slow
+      // 0.02 rad ease (a pixel at the crystal)
+      const sk = R.solve(q, BONES), fa = Math.atan2(sk.hdN[0] - sk.eN[0], -(sk.hdN[1] - sk.eN[1]));
+      return { ...q, wrist: R.clamp(1.59 - fa + 0.02 * Math.sin(TAU * ph + 0.8), -0.35, 0.35) };
     },
   },
 

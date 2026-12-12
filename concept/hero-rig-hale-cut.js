@@ -7,8 +7,8 @@
 //   walk16  the board march's own poses at 16 frames (same 780 ms), straightWalk (in the board's march)
 //   idle    28 frames, 3.5 s: two breaths, a weight shift with the free knee softening, a 1-px look ahead and back, a blink,
 //           the free hand easing on his belt, the planted halberd rocking a degree with the near fist
-//   hail    20 frames, 1.6 s: the free hand leaves the belt, rises open in front of him (below the halberd's blade, past its
-//           haft), gives two small waves, comes back to the belt; chest lifts, head tips back
+//   hail    20 frames, 1.6 s: the free hand leaves the belt, rises open, palm out, to his chin in front of him (below the
+//           halberd's blade, past its haft), gives two small waves, comes back to the belt; chest lifts, head tips back
 //   talk    20 frames, 1.7 s: the free hand opens out palm up on two beats, the head bobs, the mouth opens and shuts (rose
 //           closed, dark red open: the draft face rules)
 //   nod     16 frames, 1.3 s: the head dips twice (eyes shut at the bottom of the first), the chest answers a beat late
@@ -82,11 +82,11 @@ const CLIPS0 = {
       { t: 0, p: K({}) },
       { t: 0.12, e: "io", p: K({ drop: 0.6, lean: 0.03, hx: 0.3, twist: 0.1, ft: BELT(0.3, -0.8, 1.2) }) },
       { t: 0.3, e: "out", p: K({ rise: 0.9, lean: -0.02, twist: -0.15, ft: [13.5, 0.5] }) },
-      { t: 0.4, e: "over", p: K({ rise: 1.5, lean: -0.05, hx: -0.4, twist: -0.25, ft: [15.8, -5.8], palm: 1, palmUp: 1 }) },
-      { t: 0.49, e: "io", p: K({ rise: 1.2, lean: -0.04, hx: -0.4, twist: -0.22, ft: [14.9, -4.5], palm: 1, palmUp: 0.6 }) },
-      { t: 0.58, e: "io", p: K({ rise: 1.3, lean: -0.045, hx: -0.3, twist: -0.24, ft: [16, -5.4], palm: 1, palmUp: 1 }) },
-      { t: 0.67, e: "io", p: K({ rise: 1.2, lean: -0.04, hx: -0.3, twist: -0.22, ft: [14.9, -4.5], palm: 1, palmUp: 0.6 }) },
-      { t: 0.75, e: "io", p: K({ rise: 1.25, lean: -0.04, hx: -0.2, twist: -0.22, ft: [15.5, -5.2], palm: 1, palmUp: 1 }) },
+      { t: 0.4, e: "over", p: K({ rise: 1.5, lean: -0.05, hx: -0.4, twist: -0.25, ft: [16.6, -3], palm: 1, palmUp: 1 }) },
+      { t: 0.49, e: "io", p: K({ rise: 1.2, lean: -0.04, hx: -0.4, twist: -0.22, ft: [15.8, -1.8], palm: 1, palmUp: 0.6 }) },
+      { t: 0.58, e: "io", p: K({ rise: 1.3, lean: -0.045, hx: -0.3, twist: -0.24, ft: [16.8, -2.6], palm: 1, palmUp: 1 }) },
+      { t: 0.67, e: "io", p: K({ rise: 1.2, lean: -0.04, hx: -0.3, twist: -0.22, ft: [15.8, -1.8], palm: 1, palmUp: 0.6 }) },
+      { t: 0.75, e: "io", p: K({ rise: 1.25, lean: -0.04, hx: -0.2, twist: -0.22, ft: [16.3, -2.4], palm: 1, palmUp: 1 }) },
       { t: 0.86, e: "in", p: K({ rise: 0.6, lean: -0.01, twist: -0.08, ft: [10.5, 4] }) },
       { t: 0.94, e: "out", p: K({ drop: 0.4, lean: 0.02, hx: 0.2, twist: 0.05, ft: BELT(0.3, -0.5, 0.8) }) },
       { t: 1, e: "io", p: K({}) },

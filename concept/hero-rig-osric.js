@@ -195,7 +195,7 @@ export const ringAt = (sh, c, r, fade, zBack = 0.3, zFront = 9) => {
 // shows: the ground is the sheet's bottom edge). Bright core, dithered rim.
 export const poolAt = (sh, x, r, k, z = 8.5) => {
   if (!(r > 0.5) || !(k > 0.05)) return;
-  const ry = Math.max(1.2, r * 0.24), cx = sh.gx(x);
+  const ry = Math.max(1.2, r * 0.3), cx = sh.gx(x);
   for (let j = sh.h - 1; j >= sh.h - 1 - Math.ceil(ry); j--) for (let i = Math.floor(cx - r); i <= Math.ceil(cx + r); i++) {
     const u = Math.hypot((i - cx) / r, (sh.h - 1 - j) / ry); if (u > 1) continue;
     const e = u + (1 - k) * 0.6;          // fading: the core shrinks first
@@ -289,6 +289,22 @@ const SANDAL_B = [".aSSa.", "asSSsa", "anNNna", ".aaaa."], SOLE_B = ["anNNna", "
 const CHEST_B = cutBox(B0, 15, 32, 6, 28, (x, y, ch) => (y >= 20 && (x <= 9 || x >= 24) ? "." : ch));
 const BELT_B = cutBox(B0, 33, 34, 10, 23);
 const HEAD_B2 = cutBox(B0, 7, 15, 12, 21);                       // the crown AND the nape, so the head always meets the cowl
+// fourth pass: a true FRONT-facing head for the walk toward us (the three-quarter HEAD turned to face us), hand-pixelled
+// in the picked idle's own letters: the bald crown lit from the upper left, the grey ring of hair at both temples, both
+// eyes (navy lash over a light glint and the brown iris, as the picked face), the nose's light and shade, the rose mouth.
+// Not a mirrored face: the far (screen-right) side is shaded, its hair darker, its eye's glint a skin tone.
+export const HEAD_F = [
+  "..aaaaaa..",
+  ".aTTTTSSa.",
+  "aTTTTTSSSa",
+  "aQTTTSSSqa",
+  "aQaaTSaaqa",
+  "aqOiSSOisa",
+  "aqSSTsSssa",
+  "aqSSrrSssa",
+  ".aSSSSssa.",
+  "..aSssa...",
+];
 const drawView = (s) => (sh, F) => {
   const V = viewPose(F, BONES, s, { sway: 0.8, hipW: 2.6, footW: 2.6, shW: 7.5 }), { sk, ph } = F, TAU = Math.PI * 2;
   const cy = Math.round(C0(sk)), hipX = V.sx, chX = 0.9 * Math.sin((ph - 0.1) * TAU) * (s > 0 ? -1 : 1), hdX = 1.0 * Math.sin((ph - 0.18) * TAU) * (s > 0 ? -1 : 1);
@@ -326,7 +342,7 @@ const drawView = (s) => (sh, F) => {
   }
   // the right arm: the sleeve welded to the shoulder, the fist round the haft
   sh.tube([[chX + rs * 7.5, cy + 1], el], s > 0 ? [3, 2.7] : [2.6, 2.4], s > 0 ? HABIT : "kkh", s > 0 ? 4.6 : 4.5, { body: "habit", weld: 6 });
-  if (s > 0) sh.stamp(HEAD, hdX, cy - 3, 6, { ax: 5, ay: 10 });
+  if (s > 0) sh.stamp(HEAD_F, hdX, cy - 3, 6, { ax: 5, ay: 10 });
   else sh.stamp(HEAD_B2, hdX, cy - 3, 6, { ax: 5, ay: 10 });
   if (s > 0) drawMace(sh, hd, 0.06, zM);
   sleeve(sh, el, hd, s > 0 ? HABIT : "kkh", zA);
@@ -404,8 +420,8 @@ RAW.consecrate = {
   pose: (ph) => {
     const k = R.sampleKeys([
       { t: 0, p: G0 },
-      { t: 0.16, e: "io", p: { ...G0, rise: 0.9, rx: -0.5, lean: -0.06, twist: -0.35, hy: -0.3, aN: [2.05, 0.95, 0], aF: [0.5, 0.85, 0] } },
-      { t: 0.27, e: "io", p: { ...G0, rise: 1.0, rx: -0.6, lean: -0.07, twist: -0.4, hy: -0.35, aN: [2.15, 0.95, 0], aF: [0.55, 0.85, 0], glow: 0.3 } },
+      { t: 0.16, e: "io", p: { ...G0, rise: 0.9, rx: -0.5, lean: -0.06, twist: -0.35, hy: -0.3, aN: [2.25, 0.9, 0], aF: [0.5, 0.85, 0], raise: 1 } },
+      { t: 0.27, e: "io", p: { ...G0, rise: 1.0, rx: -0.6, lean: -0.07, twist: -0.4, hy: -0.35, aN: [2.4, 0.88, 0], aF: [0.55, 0.85, 0], glow: 0.3, raise: 1 } },
       { t: 0.37, e: "in", p: { ...G0, rise: 0.4, rx: 0.4, drop: 0.8, lean: 0.06, twist: 0, hy: 0, aN: [1.3, 1, 0], aF: [0.45, 0.85, 0], fF: [3.6, 1.6], glow: 0.5 } },
       { t: 0.46, e: "in3", p: { ...G0, rx: 1.6, drop: 2.2, lean: 0.26, twist: 0.45, hx: 0.5, hy: 0.7, aN: [0.45, 1, 0], aF: [-0.25, 0.9, 0], fN: [-2.2, 0], fF: [4.6, 0], glow: 1 } },
       { t: 0.54, e: "out", p: { ...G0, rx: 1.9, drop: 2.7, lean: 0.31, twist: 0.55, hx: 0.6, hy: 0.9, aN: [0.3, 0.98, 0], aF: [-0.3, 0.9, 0], fN: [-2.2, 0], fF: [4.6, 0], glow: 1.1 } },

@@ -92,7 +92,11 @@ const armOf = (sh, s, e, hd, z, far) => {
   sh.tube([s, e], [3, 2.5], far ? "fFf" : "fFv", z, GREEN);
   sh.tube([e, m(0.3)], [2.4, 2.3], far ? "cCC" : "cCC", z + 0.05);
   sh.tube([m(0.3), hd], [2.3, 2.1], far ? "nNN" : "Nbb", z + 0.06, { lit: (u) => u < 0.5 });
-  sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2, "sSk", z + 0.1);
+  // the fist: the bow hand stays on the grip; the near fist sits a pixel on along the forearm, past the bracer's end, so it
+  // is a whole fist on every frame (fourth pass: it could hide inside the bracer and show as a 1-2 px stub)
+  const L = Math.hypot(hd[0] - e[0], hd[1] - e[1]) || 1, on = (d) => [hd[0] + ((hd[0] - e[0]) / L) * d, hd[1] + ((hd[1] - e[1]) / L) * d];
+  if (far) sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2, "sSk", z + 0.1);
+  else sh.tube([on(1), on(1.5)], 2, "sSk", z + 0.1);
 };
 // the bow, the idle's 4 px stave: turned by `bow` about the grip; drawn, the tips come back and the limbs bend deeper
 const BOW_R = [1.5, 2, 2.2, 2, 1.5];
@@ -179,7 +183,7 @@ const drawSide = (sh, F, o = {}) => {
   return sk;
 };
 
-// ---- toward us: the idle's own three-quarter head and torso, the legs and arms walking down the screen ----
+// ---- toward us: a true front head (FRONT_HEAD, fourth pass), the idle's own torso, the legs and arms walking down the screen ----
 const FOOT_F = [".aNNa.", "aNbNNa", "aNNNna", "annnna", ".aaaa."];          // the toe cap, end on
 const FOOT_UP = [".aNNa.", "aNbNna", ".anna.", "..aa.."];             // a lifted foot: smaller, the sole tucked under
 // a lifted foot reads as lifted: it rises a little more than the view's default and its knee comes up with it
@@ -213,6 +217,43 @@ const liftHem = (rows, cx, side, r0) => {
   for (let i = 0; i < g[0].length; i++) if (inC(i)) g[H - 1][i] = ".";
   return g.map((r) => r.join(""));
 };
+// a TRUE FRONT head for walking toward us (fourth pass; hand-pixelled in the picked idle's letters, light from the upper
+// left): the cap seen from the front (crown, the gold pin, the brim's bottom row the hat's mid green over the eyes), both
+// eyes (navy lash over a cream glint and her green iris, the same way round on both: she looks at us; the far cheek and
+// the far side of the nose a tone down, so the face is not mirrored), the rose mouth under the nose, auburn hair framing
+// the face (lit on her right = screen left). Anchor col 8, row 17 (the collar), as the three-quarter head's.
+// The feather and the ponytail are drawn as chains that trail (softFront), not in the stamp.
+const FRONT_HEAD = [
+  ".................",
+  ".................",
+  ".....aaaaa.......",
+  "....avvvFFa......",
+  "...avvvFFFFfa....",
+  "...avvFFFFffa....",
+  "..avFFFGFFffffa..",
+  ".avvvvFFFFFffffa.",
+  "avvvvFFFFFFFffffa",
+  ".aaFFFFFFFFFFFaa.",
+  ".aoHkaaSSSaasHha.",
+  ".aoHkCiSSSCisHha.",
+  ".aHHkSSSSsSssHha.",
+  "..aHakSSmSSsaHa..",
+  "..aHHaaSSsaaHHa..",
+  "...aHa.aSsa.aha..",
+  "......aSSsa......",
+  "......asssa......",
+];
+const FRONT_BLINK = FRONT_HEAD.map((r, j) => (j === 11 ? r.replace("Ci", "aa").replace("Ci", "aa") : j === 10 ? r.replace("aa", "kS").replace("aa", "Ss") : r));
+// toward us: the feather stands up off the crown's right and trails back (up the screen it cannot go: it rakes to the
+// right and bobs), the ponytail hangs behind the head and swings out past her left jaw a beat after each step
+const softFront = (sh, N, z, tx, ty) => {
+  const hx = N[0], hy = N[1];
+  const fb = [hx + 2, hy - 14], fm = [hx + 3.6 - tx * 0.2, hy - 16.2 + ty * 0.2], ft = [hx + 5 - tx * 0.45, hy - 17.6 + ty * 0.4];
+  sh.tube([fb, fm], [1.5, 1.5], "cCC", z - 0.3, { lit: () => true });
+  sh.tube([fm, ft], [1.5, 1.2], "rRR", z - 0.29, { lit: () => true });
+  const root = [hx + 4.5, hy - 5], mid = [hx + 5.5 - tx * 0.25, hy - 1.5], tip = [hx + 5.5 - tx * 0.6, hy + 1.5 + ty * 0.6];
+  sh.tube([root, mid, tip], [2, 1.9, 1.3], "hHh", z - 0.4, { body: "hair", weld: 5, lit: () => false });
+};
 const drawFront = (sh, F) => {
   const V = liftLegs(viewPose(F, BONES, 1, { sway: 0.55 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const step = Math.sin(F.ph * TAU * 2 - 1.9), t = 1.6 * Math.sin(F.ph * TAU * 2 - 1.3);
@@ -236,8 +277,8 @@ const drawFront = (sh, F) => {
   sh.stamp(liftHem(nudge(HIPS, [5, 9, 0, 15], hem), 7, V.hem, 6), sx, P[1], 5, { ax: 7, ay: 7, ...GREEN });
   sh.stamp(CHEST, sx + Math.round(Math.sin(F.ph * TAU) * 0.6), C[1], 5.1, { ax: 7, ay: 3, ...GREEN });
   const hN0 = [V.N[0], V.N[1] + by + Math.round(R.clamp((lag1.N[1] - sk.N[1]) * 0.8, -1, 1))];
-  softHead(sh, hN0, 5.8, -(1 + 1.2 * (1 + Math.sin(F.ph * TAU * 2 - 2.2))), step);
-  sh.stamp(HEAD, hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
+  softFront(sh, hN0, 6, -(1 + 1.2 * (1 + Math.sin(F.ph * TAU * 2 - 2.2))), step);
+  sh.stamp(FRONT_HEAD, hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
   armOf(sh, aN.sh, aN.el, aN.hd, 7, false);
   return V;
 };

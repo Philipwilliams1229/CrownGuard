@@ -188,16 +188,19 @@ const CLIPS0 = {
   // nod: the head dips twice (the second smaller), the chest answers each with a small lean and give
   nod: {
     n: 16, ms: 1200, loop: false, lag: 0.05, dl: [60, 130], gain: 2,
-    pose: (ph) => prep(R.sampleKeys([
+    pose: (ph) => { const e = Math.sin(Math.PI * ph); const k = R.sampleKeys([
       { t: 0, p: REST },
-      { t: 0.1, e: "io", p: { ...REST, hy: -0.4, rise: 0.25 } },
-      { t: 0.28, e: "out", p: { ...REST, hy: 1.5, hx: 0.25, lean: 0.03, drop: 0.25, rise: -0.1 } },
-      { t: 0.42, e: "io", p: { ...REST, hy: -0.2, lean: 0.005, rise: 0.15 } },
-      { t: 0.58, e: "out", p: { ...REST, hy: 1.1, hx: 0.2, lean: 0.022, drop: 0.18 } },
-      { t: 0.74, e: "io", p: { ...REST, hy: -0.1, rise: 0.1 } },
-      { t: 0.88, e: "io", p: { ...REST, hy: 0.15 } },
+      { t: 0.08, e: "io", p: { ...REST, hy: -0.4, rise: 0.3 } },
+      { t: 0.25, e: "out", p: { ...REST, hy: 1.5, hx: 0.25, lean: 0.03, drop: 0.25, rise: -0.1 } },
+      { t: 0.39, e: "io", p: { ...REST, hy: -0.25, lean: 0.005, rise: 0.2 } },
+      { t: 0.54, e: "out", p: { ...REST, hy: 1.15, hx: 0.2, lean: 0.022, drop: 0.18 } },
+      { t: 0.69, e: "io", p: { ...REST, hy: -0.15, rise: 0.25 } },
+      { t: 0.84, e: "io", p: { ...REST, hy: 0.35, rise: -0.05, lean: 0.006 } },
+      { t: 0.94, e: "io", p: { ...REST, hy: -0.1, rise: 0.12 } },
       { t: 1, e: "io", p: REST },
-    ], ph)),
+    ], ph);
+      // under the nods, the body keeps breathing in and out once and the hands ease (never a still beat)
+      return prep({ ...k, rise: k.rise + 0.75 * e, aN: [k.aN[0] - 0.08 * e, k.aN[1], 0], aF: [k.aF[0] + 0.15 * e, k.aF[1], 0] }); },
   },
   // point: the mace drawn back and the shoulders turned away (anticipation), then he turns into it and points the mace
   // ahead and up (soft elbow, overshoot), the head looking along it; held, then back to the stance
@@ -205,7 +208,7 @@ const CLIPS0 = {
     n: 20, ms: 1600, loop: false, lag: 0.05, dl: [80, 170], gain: 2.4,
     pose: (ph) => prep(R.sampleKeys([
       { t: 0, p: REST },
-      { t: 0.14, e: "io", p: { ...REST, rx: -0.3, twist: -0.25, lean: -0.02, hx: -0.15, aN: [1.7, 0.9, 0], aF: [-0.1, 0.95, 0] } },
+      { t: 0.14, e: "io", p: { ...REST, rx: -0.3, twist: -0.25, lean: -0.02, hx: -0.15, aN: [1.62, 1, 0], wrist: 0.2, aF: [-0.1, 0.95, 0] } },
       { t: 0.3, e: "in3", p: { ...REST, rx: 0.6, twist: 0.45, lean: 0.06, hx: 0.6, hy: -0.25, aN: [0.72, 0.96, 0], wrist: 0.35, aF: [-0.25, 0.95, 0], fF: [3.0, 0] } },
       { t: 0.38, e: "out", p: { ...REST, rx: 0.75, twist: 0.55, lean: 0.075, hx: 0.75, hy: -0.3, aN: [0.62, 0.97, 0], wrist: 0.35, aF: [-0.3, 0.95, 0], fF: [3.0, 0] } },
       { t: 0.5, e: "io", p: { ...REST, rx: 0.65, twist: 0.48, lean: 0.065, hx: 0.65, hy: -0.25, aN: [0.68, 0.96, 0], wrist: 0.35, aF: [-0.25, 0.95, 0], fF: [3.0, 0] } },
