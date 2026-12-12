@@ -187,6 +187,8 @@ const barrowDoor = (bi) => { // the door's sill, px: the foot of the south flank
   return bk === "long" ? [Math.round(bx * U + Math.sin(a) * bry * 0.96), Math.round(by * U + Math.cos(a) * bry * 0.96)] : [bx * U, Math.round(by * U + bry * 0.95)];
 };
 const barrowDig = (bi) => { const [bx, by, brx, bry] = BARROWS[bi]; return { cx: bx * U + brx * 0.05, cy: by * U - bry * 0.2, sx: bx * U - brx - 10, sy: by * U + 3 }; };
+const KERBS = BARROWS.flatMap(([bx, by, brx, bry, bk], bi) => bk !== "round" ? [] : (bi === 0 ? [0.1, 0.65, 1.12, 2.02, 2.5, 3.05] : [0.3, 1.08, 2.06, 2.84])
+  .map((a) => [Math.round(bx * U + Math.cos(a) * (brx + 0.5)), Math.round(by * U + Math.sin(a) * (bry + 0.5))])); // a few big kerb stones at each round mound's foot
 const DOORS = BARROWS.map((_, bi) => barrowDoor(bi)), DIGS = BARROWS.map((_, bi) => barrowDig(bi));
 const GRB = R("#2c4f24", "#3a6429", "#4a7a30", "#5b8f38", "#6da242", "#84b54f", "#9cc760"); // a mound's grass, flank away to flank toward the sun
 const LADDER = [hx("#b07c3e"), hx("#8e602e"), hx("#6e4a26")];
@@ -201,11 +203,21 @@ const doorPx = (dx, dy, wide, lx) => { // a stone door seen from the south: two 
   if (wide && dy >= -6 && ax >= 7) return ax === 10 || dy === -6 ? INK : lit ? ROCK[4] : ROCK[2];
   return null;
 };
+// the hamlet is a street village: one lane through it, houses fronting it on both sides, a green with the well, and behind each
+// house its croft (garden, orchard, paddock) running back to a hedge; the fields start where the crofts end
+const STREET = [[35, 166], [39, 146], [43, 131], [44.5, 125], [45, 119], [50, 107], [57, 94], [64, 81], [70, 70]];
+const CROFTS = { w: [23, 28, 33, 38, 43, 48, 53, 58], e: [24, 29, 34, 39, 47, 52, 57], green: [39, 47] }; // slot edges, units along the street from its south end
+const CROFT_KIND = (side, k) => [2, 3, 4, 2, 3, 2, 4, 3][(k * 3 + (side ? 1 : 0) * 5) % 8]; // 2 garden, 3 orchard, 4 paddock
+const croftLen = (side, k) => (10 + 7 * h2(k, side, 91)) * U; // how far back a croft runs, px: the village's ragged back-line
+const streetAt = (sU) => { // a point on the street, units, and its heading
+  let r = sU;
+  for (let k = 0; k < STREET.length - 1; k++) { const [ax, ay] = STREET[k], [bx, by] = STREET[k + 1], l = Math.hypot(bx - ax, by - ay); if (r <= l || k === STREET.length - 2) { const t = r / l; return [ax + (bx - ax) * t, ay + (by - ay) * t, (bx - ax) / l, (by - ay) / l]; } r -= l; }
+};
 const AVENUE = [[105, 59], [97, 57], [89, 55.2], [81, 53.6], [73, 52.6], [65, 52], [61.5, 51.6]]; // ends at the king door
 const MUSTER = [612, 352, 50, 22];                     // px ellipse
 const LANES = [
   [[130, 76], [130.5, 82], [128.5, 88], [124.5, 91.5]], [[130, 76], [130, 66], [130, 62]], [[106, 59], [116, 60], [124, 62]],              // gate lane, up to the keep
-  [[45, 119], [50, 107], [57, 94], [64, 81], [70, 70]], [[43, 131], [39, 146], [35, 166]],            // the hamlet's lanes
+  STREET,                                                                                                // the hamlet's street
   AVENUE,                                                                                                 // the avenue's worn way
   [[153, 94], [160, 100], [165, 106]], [[146, 95], [140, 100]],                                         // camp tracks
 ];
@@ -304,6 +316,21 @@ function buildGeo() {
   lineField(ROAD_W, 16, roadD); lineField(ROAD_E, 16, roadD);
   const laneD = new Float32Array(N).fill(1e9);
   for (const l of LANES) lineField(l, 6, laneD);
+  // the hamlet's ground: 1 frontage (trodden), 2 garden, 3 orchard, 4 paddock, 5 a croft's hedge, 6 the green
+  const stD = new Float32Array(N).fill(1e9), stS = new Float32Array(N), stL = new Float32Array(N), croft = new Uint8Array(N);
+  lineField(STREET, 80, stD, stS, stL);
+  for (let i = 0; i < N; i++) {
+    if (stD[i] > 75) continue; const sU = stS[i] / U, side = stL[i] > 0 ? 0 : 1, ed = side ? CROFTS.e : CROFTS.w, al = Math.abs(stL[i]);
+    if (sU < ed[0] || sU >= ed[ed.length - 1] || al < 1.6) continue;
+    if (side && sU >= CROFTS.green[0] && sU < CROFTS.green[1]) { if (al < 26 + 4 * Math.sin(sU * 1.3)) croft[i] = 6; continue; }
+    let k = 0; while (sU >= ed[k + 1]) k++;
+    const len = croftLen(side, k), wob = (vn(stS[i] / 9, side * 7, 92) - 0.5) * 3;
+    if (al > len + wob + 1) continue;
+    const front = 20 + (h2(k, side, 93) - 0.5) * 4;
+    if (al < front) { croft[i] = 1; continue; }
+    const eS = Math.min(sU - ed[k], ed[k + 1] - sU) * U;
+    croft[i] = al > len + wob || (eS < 0.9 && !(side && (ed[k] === CROFTS.green[1] && sU - ed[k] < 1))) ? 5 : CROFT_KIND(side, k);
+  }
 
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xu = (x + 0.5) / U, yu = (y + 0.5) / U;
@@ -399,7 +426,7 @@ function buildGeo() {
   for (let n = 0; n < 400; n++) { const r = R2(); crops.push({ c: r < 0.26 ? 0 : r < 0.42 ? 1 : r < 0.62 ? 2 : r < 0.9 ? 3 : 4, a: R2() * Math.PI, t: R2() }); }
   const inFields = (xu, yu) => {
     const n = (fbm(xu * 0.06, yu * 0.06, 15, 3) - 0.5) * 0.6;
-    if (Math.hypot((xu - 40) / 44, (yu - 132) / 26) + n < 1 && Math.hypot(xu - 44, (yu - 125) * 1.2) > 11) return 1;
+    if (Math.hypot((xu - 40) / 44, (yu - 132) / 26) + n < 1) return 1;
     if (Math.hypot((xu - 225) / 18, (yu - 152) / 9) + n < 1) return 1;
     if (Math.hypot((xu - 167) / 30, (yu - 128) / 16) + n < 1) return 2;
     if (Math.hypot((xu - 96) / 14, (yu - 128) / 12) + n < 1) return 2;
@@ -409,12 +436,11 @@ function buildGeo() {
   // area and enough of it is left once the road, water and wood have cut it, so the farm's outer edge is the plots' hedged edges,
   // never an oval; plots cut by a road, stream or wood are bounded by that; a cut-down remnant (sliver) stays meadow.
   const ca = 0.3, cs = Math.cos(ca), sn = Math.sin(ca), PU = 14, PV = 10.5;
-  const YARDS = [...[[30, 121, 13], [40, 116.5, 12], [53, 119, 14], [57, 128.5, 12], [33, 132, 12], [47, 136, 13]].map(([hx2, hy2, w]) => [hx2 + w / U / 2, hy2 - 1]) /* HAM in placeObjects */, [64 + 17 / U / 2, 121], [44, 125.5], ...Array.from({ length: 6 }, (_, n) => [24 + n * 9 + 2.2, 139.5 + (n % 2) * 1.5])];
   const cellOf = new Int32Array(N).fill(-1), cellUV = new Float32Array(N * 2), cells = new Map();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, xu = x / U, yu = y / U;
     if (kind[i] || bar[i] || roadD[i] < 6.5 || laneD[i] < 2.5 || woodK[i] || busy(x, y)) continue; // a lane bounds its plots
-    if (YARDS.some(([hx2, hy2]) => Math.abs(xu - hx2) < 5 && Math.abs(yu - hy2) < 3.6)) continue; // the hamlet's houses, gardens and well keep their yards
+    if (croft[i]) continue; // the hamlet's frontage, crofts and green
     const wx = xu + (vn(xu * 0.05, yu * 0.05, 16) - 0.5) * 9, wy = yu + (vn(xu * 0.05, yu * 0.05, 17) - 0.5) * 9;
     const u = (wx * cs + wy * sn) / PU, v0 = (-wx * sn + wy * cs) / PV;
     const gu = Math.floor(u), v = v0 + h2(gu, 0, 18) * 0.7, gv = Math.floor(v), key = (gu + 500) * 1000 + gv + 500;
@@ -444,11 +470,10 @@ function buildGeo() {
     const su = frac(u) < 0.5 ? -1 : 1, sv = frac(v) < 0.5 ? -1 : 1, same = (du, dv) => { const nb = cells.get(ck(c.gu + du, c.gv + dv)); return nb && nb.fk && root(nb) === r; };
     const eu = same(su, 0) ? 99 : Math.min(frac(u), 1 - frac(u)) * PU, ev = same(0, sv) ? 99 : Math.min(frac(v), 1 - frac(v)) * PV; // no hedge inside one plot
     const hw = fk === 2 ? 0.75 + (vn(x / 7, y / 7, 19) - 0.5) * 0.6 : 0.42; // wild hedges grow out, and break
-    if (YARDS.some(([hx2, hy2]) => Math.abs(x / U - hx2) < 5.45 && Math.abs(y / U - hy2) < 4.05)) { hedge[i] = 1; continue; } // a hedge round each yard
     if ((eu < hw || ev < hw) && !(fk === 2 && vn(x / 9, y / 9, 20) > 0.72)) hedge[i] = 1;
   }
 
-  GEO = { barE, laneD, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, H: Hs, woodK, fieldId, fieldKind, hedge, crops, objs: null };
+  GEO = { croft, stS, stL, barE, laneD, kind, bar, rD, rS, rLat, rId, rLen, roadD, wet, dW, dL, H: Hs, woodK, fieldId, fieldKind, hedge, crops, objs: null };
   GEO.objs = placeObjects(GEO);
   const flow = [], still = [];
   for (let i = 0; i < N; i++) {
@@ -519,11 +544,6 @@ function placeObjects(G) {
   // ---- the barrow field: big kerb stones round each round mound's foot, the door left clear; the avenue's stepping stones ----
   for (let bi = 0; bi < BARROWS.length; bi++) {
     const [bxu, byu, brx, bry, bk] = BARROWS[bi], bx = bxu * U, by = byu * U;
-    if (bk === "round") {
-      const nk = bi === 0 ? 11 : 7;
-      for (let k = 0; k < nk; k++) { const a = -0.35 + (Math.PI + 0.7) * k / (nk - 1) + (h2(k, bx, 5) - 0.5) * 0.12; if (Math.abs(a - Math.PI / 2) < 0.3) continue;
-        P("kerb", Math.round(bx + Math.cos(a) * (brx + 1)), Math.round(by + Math.sin(a) * (bry + 1))); }
-    }
     occupied.push([bx, by, Math.max(brx, bry) + 4]);
     if (BARROWS[bi][5]) { const d = barrowDig(bi); occupied.push([d.sx, d.sy, 12]); }
   }
@@ -534,12 +554,30 @@ function placeObjects(G) {
 
   // ---- Wolfrun's bridge; the hamlet that survived ----
   P("bridge", 37.9 * U, 13.4 * U, { by: 13.4 * U + 10 });
-  const HAM = [[30, 121, 13, THATCH], [40, 116.5, 12, TILE], [53, 119, 14, THATCH], [57, 128.5, 12, THATCH], [33, 132, 12, TILE], [47, 136, 13, THATCH]];
-  for (const [xu, yu, w, roof] of HAM) B("house", Math.round(xu * U), Math.round(yu * U), { w, roof, smoke: 1 });
-  B("barn", 64 * U, 122 * U, { w: 17, roof: THATCH });
-  P("well", 44 * U, 126 * U, {}, 4);
-  for (let n = 0; n < 6; n++) { const x = (24 + n * 9) * U + 4, y = 140 * U + (n % 2) * 6; if (free(x, y, 5)) { objs.push({ t: "garden", x, y, by: y - 4, n: x + y }); occupied.push([x + 4, y - 2, 6]); } }
-  for (const [xu, yu] of [[28, 110], [70, 140]]) { const x = xu * U, y = yu * U; for (let n = 0; n < 3; n++) objs.push({ t: "hay", x: x + n * 7, y: y + (n % 2) * 3, by: y }); }
+  { // the street village: houses fronting the street on both sides, the barn, the well on the green, and the crofts' gardens, apples and hay
+    const roofs = [THATCH, TILE, THATCH, THATCH, TILE];
+    const house = (side, sU, w, barn) => {
+      const [xu, yu, tx, ty] = streetAt(sU), px = xu * U, py = yu * U, ex = -ty, ey = tx, sg = side ? 1 : -1;
+      for (const off of [5, 7, 9]) {
+        const cxp = px + ex * sg * (off + w / 2), cyp = py + ey * sg * (off + w / 2), x = Math.round(cxp - w / 2), y = Math.round(cyp + 6);
+        if (clearOf(x, y - 13, x + w, y)) { B(barn ? "barn" : "house", x, y, barn ? { w, roof: THATCH } : { w, roof: roofs[(Math.round(sU) + side) % 5], smoke: 1 }); return; }
+      }
+    };
+    CROFTS.w.slice(0, -1).forEach((e, k) => { if (k !== 2) house(0, e + 2.5, 12 + (k % 3), 0); });
+    CROFTS.e.slice(0, -1).forEach((e, k) => { if (e === CROFTS.green[0]) return; if (k === 5) house(1, e + 2.5, 17, 1); else if (k !== 1) house(1, e + 2.5, 12 + (k % 2) * 2, 0); });
+    { const [xu, yu, tx, ty] = streetAt(43), x = Math.round(xu * U - ty * 14), y = Math.round(yu * U + tx * 14); P("well", x, y, {}, 4); }
+    for (const side of [0, 1]) { const ed = side ? CROFTS.e : CROFTS.w;
+      for (let k = 0; k < ed.length - 1; k++) {
+        if (side && ed[k] === CROFTS.green[0]) continue;
+        const kind2 = CROFT_KIND(side, k), len = croftLen(side, k), sm = (ed[k] + ed[k + 1]) / 2, [xu, yu, tx, ty] = streetAt(sm), sg = side ? 1 : -1;
+        const pt = (o) => [xu * U - ty * sg * o, yu * U + tx * sg * o];
+        if (kind2 === 2) for (let o = 26; o + 8 < len; o += 16) { const [x, y] = pt(o); objs.push({ t: "garden", x: Math.round(x - 5), y: Math.round(y + 3), by: y - 1, n: x + y }); }
+        else if (kind2 === 3) for (let o = 27; o + 4 < len; o += 11) for (const d of [-1, 1]) { const [x, y] = pt(o + (d > 0 ? 5 : 0)); addTree(Math.round(x - tx * d * 5), Math.round(y - ty * d * 5) + 2, 2.6, OAK); }
+        else { const [x, y] = pt(len * 0.6); for (let n = 0; n < 2; n++) objs.push({ t: "hay", x: Math.round(x + n * 6 - 3), y: Math.round(y + (n % 2) * 3), by: y }); }
+      }
+    }
+  }
+  for (const [xu, yu] of [[70, 140]]) { const x = xu * U, y = yu * U; for (let n = 0; n < 3; n++) objs.push({ t: "hay", x: x + n * 7, y: y + (n % 2) * 3, by: y }); }
 
   // ---- the woods: a dense poisson of crowns, deeper = darker and bigger ----
   const tryTree = (x, y, r, sp, minD) => { if (at(x, y) < 0 || !free(x, y, r * minD)) return false; addTree(x, y, r, sp); return true; };
@@ -551,7 +589,7 @@ function placeObjects(G) {
     tryTree(x, y, r, deep > 0.35 ? (R3() < 0.12 ? YEW : OLD) : deep > 0.12 ? (R3() < 0.55 ? OLD : OAK) : (R3() < 0.6 ? OAK : BEECH), 0.68);
   }
   const lone = (x, y, r, sp) => { if (at(x, y) < 0 || !free(x, y, r * 0.85)) return false; addTree(x, y, r, sp, { lone: 1 }); return true; };
-  const okLand = (j, x, y) => j >= 0 && !G.kind[j] && !G.bar[j] && G.roadD[j] >= 9 && G.laneD[j] >= 4 && !inStop(x / U, y / U, 8) && burghE(x, y)[0] > 12 && !inBarrow(x / U, y / U, 1.5);
+  const okLand = (j, x, y) => j >= 0 && !G.kind[j] && !G.bar[j] && G.roadD[j] >= 9 && G.laneD[j] >= 4 && !G.croft[j] && !inStop(x / U, y / U, 8) && burghE(x, y)[0] > 12 && !inBarrow(x / U, y / U, 1.5);
   for (let n = 0; n < 4000; n++) {
     const x = R3() * W, y = R3() * H, i = at(x, y); if (!okLand(i, x, y)) continue;
     if (G.hedge[i] && R3() < (G.fieldKind[i] === 2 ? 0.3 : 0.14)) { // twos and threes along a hedge; scrub thorn on the wild ones
@@ -765,6 +803,7 @@ function bake(sunName) {
     for (let y = Math.max(0, Math.floor(by - m)); y <= Math.min(H - 1, by + m); y++)
       for (let x = Math.max(0, Math.floor(bx - m)); x <= Math.min(W - 1, bx + m); x++) { const h = barrowH(bi, x, y); if (h > 0) { const i = y * W + x; BIN[i] = bi + 1; O[i] = Math.max(O[i], h); OB[i] = Math.max(OB[i], h); } }
     const [dx, dy] = barrowDoor(bi); disc(dx, dy - 1, 7, 1.5, 9);
+    if (bi === 0) for (const [kx, ky] of KERBS) disc(kx, ky - 1, 2.5, 1.2, 4);
     if (BARROWS[bi][5]) { const d = barrowDig(bi); disc(d.sx, d.sy, 10, 6, 4); }
   }
   for (let t = -Math.PI; t < Math.PI; t += 0.03) {
@@ -844,6 +883,15 @@ function bake(sunName) {
       else if (mq < 1) c = pick(TRAMP, 0.62 + rel * 0.5 + (mq > 0.85 ? -0.2 : 0) + (vn(x / 3, y / 2, 505) > 0.75 ? -0.18 : 0), x, y);
       else if (camp < 1) c = fbm(x * 0.07, y * 0.07, 506, 2) > 0.55 - (1 - camp) * 0.2 ? pick(TRAMP, 0.35 + rel * 0.5, x, y) : pick(MEAD3, 0.18 + rel * 0.6, x, y);
       else if (wd > 0) c = pick(FLOOR, 0.5, x, y);
+      else if (G.croft[i]) { // the hamlet: a trodden frontage along the street, the green, crofts behind hedges
+        const ck2 = G.croft[i], nz = (vn(x / 4, y / 3, 931) - 0.5) * 0.3;
+        if (ck2 === 1) c = pick(TRAMP, 0.6 + rel * 0.5 + nz + (vn(x / 6, y / 6, 932) > 0.62 ? -0.25 : 0) + (Math.abs(G.stL[i]) > 15 ? -0.12 : 0), x, y);
+        else if (ck2 === 6) c = pick(LUSH, bv + 0.12 + nz, x, y);
+        else if (ck2 === 5) c = pick(HEDGE, 0.55 + rel + nz * 2, x, y);
+        else if (ck2 === 2) c = Math.sin(G.stS[i] * 1.6) > 0.1 ? pick(FALLOW, 0.4 + rel * 0.5 + nz, x, y) : pick(LUSH, 0.55 + rel * 0.6 + nz, x, y);
+        else if (ck2 === 3) c = pick(MEADOW, 0.5 + rel * 0.7 + nz, x, y);
+        else c = pick(HAY, 0.45 + rel * 0.7 + nz, x, y);
+      }
       else if (G.fieldId[i] >= 0) {
         const f = G.crops[G.fieldId[i]], wild = G.fieldKind[i] === 2;
         const hu = y > 0 && G.hedge[i - W], hd = y < H - 1 && G.hedge[i + W];
@@ -871,7 +919,7 @@ function bake(sunName) {
         else if (!scarp && cs < 0.25 && (be < 18 || (be < 21 && (x + y) & 1))) { c = mix(c, hx("#d2d488"), 0.38); lk = 0.85; }
         if (sn < -0.3 && be >= 2 && be < 6 && angD(bt, POSTERN) > 0.12) { c = be < 3 ? hx("#56602e") : hx("#3a4421"); lk = 0.25; }
       }
-      if (G.fieldId[i] < 0 && !wd && camp >= 1 && be > 12 && w < 0.45 && BARROWS.some(([bx, by, brx]) => Math.hypot(xu - bx, yu - by) < brx / U + 9) && fbm(x * 0.012, y * 0.014, 511, 3) > 0.47)
+      if (G.fieldId[i] < 0 && !wd && camp >= 1 && be > 12 && w < 0.45 && BARROWS.some(([bx, by, brx, bry]) => Math.hypot(xu - bx, yu - by) < Math.max(brx, bry) / U + 4) && fbm(x * 0.012, y * 0.014, 511, 3) > 0.47)
         c = pick(DOWNS, 0.4 + rel * 0.9 + (vn(x / 3, y / 2, 512) > 0.7 ? 0.25 : 0), x, y); // rough downland turf among the barrows
       // the barrows: grass hills in the meadow's greens, shaded by their own slope to the sun (lit NW flank, shaded SE flank), the long
       // shadow cast by the ray-march (they stand in the occluder map); a stone door at the south foot says "tomb"
@@ -895,6 +943,8 @@ function bake(sunName) {
         const d = DIGS[bi], nx = (x + 0.5 - d.sx) / 10, ny = (y + 0.5 - d.sy) / 6, q = Math.hypot(nx, ny) * (1 + (vn(x / 3, y / 3, 715) - 0.5) * 0.3);
         if (q < 1) { const s = nx * Lx + ny * Ly; c = q < 0.4 && s > -0.15 ? DIRT[3] : s > 0 ? DIRT[4] : DIRT[1]; if (h2(x, y, 716) > 0.9) c = ROCK[3]; if (q > 0.85 && s <= 0) c = mix(c, INK, 0.3); lk = 0.5; }
       }
+      for (const [kx, ky] of KERBS) { const ex = x - kx, ey = y - ky; // a kerb stone, 5 x 3: lit top, flank by the sun, dark foot
+        if (Math.abs(ex) <= 2 && ey >= -2 && ey <= 0 && !(ey === -2 && Math.abs(ex) === 2)) { c = ey === -2 ? ROCK[5] : ey === 0 ? ROCK[1] : (ex < 0) === (Lx < 0) ? ROCK[4] : ROCK[2]; lk = 0.6; } }
       for (let bi = 0; bi < BARROWS.length; bi++) { // the doors, and the ladder down into the goblins' trench
         const ex = x - DOORS[bi][0], ey = y - DOORS[bi][1];
         if (ex >= -10 && ex <= 10 && ey >= -11 && ey <= 2) { const dc = doorPx(ex, ey, bi === 0 || BARROWS[bi][4] === "long", Lx); if (dc) { c = dc; lk = 0.5; } }
