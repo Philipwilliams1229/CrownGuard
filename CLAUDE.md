@@ -1437,7 +1437,16 @@ that says what it is, lit and shaded sides); a village among fields is built ALO
 (no village-coloured block cut out of the fields, no stair-stepped field edges). Later notes the same day (7-11 in the brief),
 all done and on the same page (version seq 4): the Crownlands' bridges and mountains redrawn, river islands and bars in all
 seven patches, the Rimewater's corrie ice, the Barrowfields' barrows (six grass hills with a stone tomb door, two long
-barrows, one broken open; no standing stones) and its farm hamlet as a street village. Awaiting the owner's next look. Patches moved a few layout features (fjord lines, Ford Mere,
+barrows, one broken open; no standing stones) and its farm hamlet as a street village. Then the owner had the barrows taken out altogether ("They dont look good and dont add much": no barrow mounds, standing
+stones or stone circles as map decoration unless asked) and called the look "about ready for the full map rework".
+**THE BUILD PLAN is `art/briefs/worldmap-build-plan.md`** (the advisor's; the owner agreed its four decisions: three suns on the
+map (morning, noon, golden), patches win on shapes and the layout on distances, the Greenwood is the pilot region, the old map
+stays behind a Display switch until all four regions are in). The patches are NOT stitched: one world model from layout-final
+in a new top-level `mapgen/` (world.js, kit/, regions/, places/; `src/` never imports it), baked at build time in Chromium to
+512-px tiles in `public/map/<sun>/<z>/` plus `live.json` for the moving bits; the map is 6080 x 5720 art px. Started the same
+day: stage 0 (layout-final synced to the patches), stage 1 (world model, core kit, bake harness, the whole continent as ground
+only) and ten more close-up patches as look references (`art/briefs/worldmap-patches-r4.md`: the Goblin Warrens, Jarlshall,
+the Throne of Dust, the Rimewall, the Ravengate, the Drowned Heart, the delta border, the Eldwood, Hrafnhaven, Wealdstow). Patches moved a few layout features (fjord lines, Ford Mere,
 the Wight Pool's size, Kestrel's stop): `layout-final.js` has not followed yet.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)

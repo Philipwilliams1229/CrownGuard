@@ -1,4 +1,4 @@
-# The world map: build plan (2026-12-12, the advisor's plan; owner decisions at the end are NOT yet confirmed)
+# The world map: build plan (2026-12-12, the advisor's plan; the owner agreed the four decisions the same day)
 
 ONE world model from `concept/worldmap/layout-final.js`, painted by a shared kit plus four regional skins. The approved
 patches are NOT stitched: they are acceptance targets and source material. Bake at build time in Chromium; ship only
@@ -53,7 +53,7 @@ tiles and a small JSON, so no painter code enters `src/`. Sizes and times below 
 - Phone: stage 1b on fake tiles (pan / zoom frame rate, memory, heat).
 - Git weight: commit tiles only at stage ends.
 
-## The owner's decisions (recommendations; NOT yet asked)
+## The owner's decisions (CONFIRMED 2026-12-12: "yep your ideas are good")
 1. Suns: three (morning, noon, golden), not seven.
 2. Patch vs layout: the layout follows the patches for SHAPES, the layout wins on DISTANCES (no compressed coasts).
 3. Pilot region: the Greenwood.
