@@ -1431,7 +1431,13 @@ PATCH from those notes: no farmland inside a round / oval outline ("looks like s
 hedges, minimum ~56 x 40 art px, no slivers); no building, yard or prop over a road or path (each patch now tests this by
 script); a river widens smoothly into the sea (no pinch, no square banks); a glacier ends IN its lake across its width; a
 fjord's head is water up to its boats; fog drifts at half the first speed on a long closed path with no snap (48-frame
-loops). Awaiting the owner's next look. Patches moved a few layout features (fjord lines, Ford Mere,
+loops); a bridge deck is the road continued (same centre line, heading and width; the road bends on land before the bank);
+nothing in a river is a clean triangle, circle or oval (an outline shaped by the flow, a shallows ring, a wet edge, a top
+that says what it is, lit and shaded sides); a village among fields is built ALONG its lane with a croft behind each house
+(no village-coloured block cut out of the fields, no stair-stepped field edges). Later notes the same day (7-11 in the brief),
+all done and on the same page (version seq 4): the Crownlands' bridges and mountains redrawn, river islands and bars in all
+seven patches, the Rimewater's corrie ice, the Barrowfields' barrows (six grass hills with a stone tomb door, two long
+barrows, one broken open; no standing stones) and its farm hamlet as a street village. Awaiting the owner's next look. Patches moved a few layout features (fjord lines, Ford Mere,
 the Wight Pool's size, Kestrel's stop): `layout-final.js` has not followed yet.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
