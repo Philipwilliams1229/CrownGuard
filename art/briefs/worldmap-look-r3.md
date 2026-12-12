@@ -25,3 +25,14 @@ same fault anywhere else in your patch. Rules 1 and 5 are now rules for EVERY ma
 
 Report: what you changed (art px), the checks you ran, NOT CHECKED items. Shots as before
 (`worldmap-shot.cjs "worldmap-style-lab.html?mod=<name>&suns=golden,sunrise"`); the lead copies the old stills first.
+
+## Later the same day (the owner, on the Crownlands picture)
+
+7. "the bridges on crownlands dont line up great with the roads they connect."
+   RULE for every map patch: a bridge's deck is the road continued: same centre line, same heading and same width as
+   the road at both ends, the road running onto the deck with no sideways step, kink or gap; the bridge crosses the
+   water square to the road's line there (bend the road before the bank, not on the deck).
+8. "idk if this is final but the mountains above look very low res compared to everything else."
+   The mountains along the Crownlands' north edge are big flat triangles. Redraw them at the patch's own detail:
+   ridges and spurs, lit / mid / shaded planes by the rock rule, scree, snow lying in gullies, tree line; no flat
+   facets larger than about 20 art px.
