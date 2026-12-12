@@ -185,7 +185,6 @@ const bootPoly = (sh, an, ang, z) => {
 // o (all optional): smear (the attack's / sweep's fan), S = spring throws { c: chest, n: head, h: near hand } from the cutscene
 // file, dl = [chest, head] delays in ms (the trunk's stamps move on later frames than the hips), ms = the clip's length,
 // roll = (F) => [near, far] boot angles (the rolling boot), gain = [cloak, tassel] spring gains
-export const HDBG = [];
 export const drawSide = (sh, F, o = {}) => {
   const { sk, lag1, lag2 } = F, { p, P, C, N, sN, sF, eN, hdN, hN, hF, kN, kF, anN, anF } = sk;
   const S = o.S || null, G2 = o.gain || [1, 1];
@@ -221,7 +220,6 @@ export const drawSide = (sh, F, o = {}) => {
     // the horn: hanging bell-down from the belt at rest, turned bell-up and forward at the mouth
     const ang = 1.9 + ((p.hornA ?? -0.5) - 1.9) * (hk * hk * (3 - 2 * hk));
     const bell = horn(sh, fa.end, ang, fz - 0.02, { back: 2.2 + 0.4 * hk, len: 6 + 0.8 * hk });
-    if (o.debug) HDBG.push({ hk: +hk.toFixed(2), fist: fa.end.map((v) => +v.toFixed(1)), bell: bell.map((v) => +v.toFixed(1)), N: Nl.map((v) => +v.toFixed(1)), hd: hdN.map((v) => +v.toFixed(1)), ang: +ang.toFixed(2) });
     if (p.blow) blast(sh, bell, ang - 0.25, p.blow, 5.5);   // over the haft (they must read at 1x), under the helm and near arm
   }
   if (p.finger > 0.5) {   // a pointing finger: one steel finger on along the forearm
