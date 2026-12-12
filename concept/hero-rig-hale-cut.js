@@ -107,8 +107,8 @@ const CLIPS0 = {
         { t: 1, e: "io", p: K({}) },
       ], ph);
       // syllables: the mouth opens and shuts (0 closed, half, open) and the head bobs down a little on each stress
-      const talk = bump(ph, 0.12, 0.84), syl = Math.abs(Math.sin(ph * Math.PI * 9)) * talk;
-      return { ...q, mouth: syl > 0.66 ? 1 : syl > 0.3 ? 0.5 : 0, hy: q.hy + 0.6 * Math.max(0, Math.sin(ph * TAU * 3 - 0.6)) * talk, hx: q.hx + 0.3 * talk };
+      const talk = bump(ph, 0.12, 0.84), SYL = [0, 0.5, 1, 0.5, 0, 1, 1, 0, 0.5, 1, 0, 0.5], syl = talk > 0.25 ? SYL[Math.round(ph * 19) % SYL.length] : 0;   // open, half, shut on the frames
+      return { ...q, mouth: syl, hy: q.hy + 0.6 * Math.max(0, Math.sin(ph * TAU * 3 - 0.6)) * talk, hx: q.hx + 0.3 * talk };
     },
   },
   nod: {

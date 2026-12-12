@@ -147,9 +147,21 @@ const springTrack = (clip, B, pick, { hz = 1.6, zeta = 0.3 } = {}) => {
 // the whole-pixel anchors of every frame baked (for the smoothness study; not used by anything else)
 export const DEBUG = [];
 const W = 60, H = 63, OX = 27.5;
+// THE NEAR SHOULDER TURNED TOWARD US (lead's review, fourth pass): this build's near shoulder sits ~6.5 px behind the
+// chest (three-quarter), so a greeting / point / open hand happened behind her head or trunk. Pose key `fwdN` (px) brings
+// the near shoulder forward across the chest (the shoulders turning toward us, as a per-clip narrower near shoulder);
+// the near arm is then re-solved from there with the rig's own two-bone ik (R.ik) on the pose's own aN, exactly as
+// rig.js solve() places an arm. fwdN 0 (every idle / walk frame) changes nothing, so the clips still chain.
+const shiftNear = (sk, B) => {
+  const d = sk.p.fwdN || 0;
+  if (!d) return sk;
+  const sN = [sk.sN[0] + d, sk.sN[1] - d * 0.08], [ang, reach, flip] = sk.p.aN, L = B.upper + B.fore;
+  const r = R.ik(sN[0], sN[1], sN[0] + Math.sin(ang) * reach * L, sN[1] + Math.cos(ang) * reach * L, B.upper, B.fore, flip > 0.5 ? -1 : 1);
+  return { ...sk, sN, eN: r.mid, hdN: r.end };
+};
 // one side frame. o.walk: the walk's step terms; S: this frame's spring throws { c: chest spring, n: head spring }
 const drawSide = (sh, F, o = {}) => {
-  const { sk, lag1, lag2 } = F, { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk, S = o.S || { c: [0, 0], n: [0, 0] };
+  const { lag1, lag2 } = F, sk = shiftNear(F.sk, o.B || BONES), { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk, S = o.S || { c: [0, 0], n: [0, 0] };
   const step = o.walk ? Math.sin(F.ph * TAU * 2 - 1.9) : 0;
   // the trunk's whole-pixel moves come on different frames: hips on P now, the chest a third of a beat late, the head later
   const late = (ms) => F.at(F.ph - ms / o.ms), Cl = late(o.dl[0]).C, Cx = Cl[0], Cy = Cl[1];
@@ -231,27 +243,25 @@ const CLIPS0 = {
   },
   // the standing idle (pose: idleRaw below)
   idle: { n: 28, ms: 3500, loop: true, lag: 0.06, bones: BONES, dl: [130, 260], gain: [5, 4.5], pose: (ph) => spread(idleRaw(ph)) },
-  // the hail (fourth pass, redone): anticipation (sink, the arm hangs straight back), the raise with the ELBOW LEADING and
-  // bent (reach 0.78-0.84, never a rod: the elbow out at shoulder height, the forearm up, the open hand on top), an
-  // overshoot (chest up, head back), two waves (the forearm rocking about the elbow, the open hand 3 px side to side),
-  // the lower (the arm passes straight only where it hangs, where the elbow changes side), an overshoot forward, settle.
+  // the hail (fourth pass, redone after the lead's review): the greeting happens on the side she faces. Anticipation
+  // (sink, the bow let down and tipped back), the shoulders turn toward us (fwdN 5 + twist) and the arm comes up IN
+  // FRONT of her, elbow bent and low (reach 0.76-0.92, never a rod), the open hand raised just ahead of her face (never
+  // over it); an overshoot (chest up, head back), two waves (the hand rocking ~3 px), the lower in front, settle.
   // Starts and ends on the idle's first pose so it chains with the idle.
   hail: {
     n: 20, ms: 1500, loop: false, lag: 0.05, bones: BONES, dl: [80, 170], gain: [2, 2.2],
     pose: (ph) => spread(R.sampleKeys(keyed([
       [0, "io", {}],
-      [0.1, "io", { drop: 0.7, lean: 0.035, hy: 0.4, aN: [-0.1, 0.98, 0], twist: 0.12 }],
-      [0.105, "lin", { drop: 0.7, lean: 0.035, hy: 0.4, aN: [-0.11, 0.98, 1], twist: 0.12 }],
-      [0.2, "io", { drop: 0.3, rise: 0.5, lean: 0, hy: 0, aN: [-1.4, 0.7, 1], twist: 0 }],
-      [0.31, "out", { rise: 1.5, lean: -0.07, hx: -0.4, hy: -0.9, aN: [-2.7, 0.79, 1], twist: -0.2, palm: 1 }],
-      [0.4, "io", { rise: 1.15, lean: -0.05, hx: -0.3, hy: -0.6, aN: [-2.3, 0.84, 1], twist: -0.15, palm: 1 }],
-      [0.48, "io", { rise: 1.3, lean: -0.055, hx: -0.3, hy: -0.7, aN: [-2.7, 0.78, 1], twist: -0.17, palm: 1 }],
-      [0.56, "io", { rise: 1.2, lean: -0.05, hx: -0.3, hy: -0.6, aN: [-2.3, 0.84, 1], twist: -0.15, palm: 1 }],
-      [0.64, "io", { rise: 1.25, lean: -0.05, hx: -0.3, hy: -0.65, aN: [-2.55, 0.8, 1], twist: -0.16, palm: 1 }],
-      [0.75, "in", { rise: 0.6, lean: -0.02, hy: -0.2, aN: [-1.3, 0.72, 1], twist: -0.05 }],
-      [0.83, "io", { drop: 0.5, lean: 0.025, hy: 0.3, aN: [-0.1, 0.98, 1], twist: 0.06 }],
-      [0.835, "lin", { drop: 0.5, lean: 0.025, hy: 0.3, aN: [-0.1, 0.98, 0], twist: 0.06 }],
-      [0.92, "io", { drop: 0.15, lean: 0.008, hy: 0.08, aN: [0.62, 0.76, 0], twist: 0.02 }],
+      [0.1, "io", { drop: 0.6, lean: 0.03, hy: 0.35, aN: [0.15, 0.8, 0], twist: 0.1, fwdN: 1, aF: [0.5, 0.84, 0], bow: 0.1 }],
+      [0.2, "io", { drop: 0.25, rise: 0.5, hy: 0, aN: [1.3, 0.76, 0], twist: 0.4, fwdN: 3.5, aF: [0.2, 0.92, 0], bow: -0.25 }],
+      [0.31, "out", { rise: 1.5, lean: -0.05, hx: -0.5, hy: -0.8, aN: [2.42, 0.86, 0], twist: 0.6, fwdN: 5, palm: 1, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.4, "io", { rise: 1.15, lean: -0.04, hx: -0.4, hy: -0.6, aN: [2.12, 0.92, 0], twist: 0.55, fwdN: 5, palm: 1, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.48, "io", { rise: 1.3, lean: -0.045, hx: -0.4, hy: -0.7, aN: [2.4, 0.86, 0], twist: 0.6, fwdN: 5, palm: 1, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.56, "io", { rise: 1.2, lean: -0.04, hx: -0.4, hy: -0.6, aN: [2.12, 0.92, 0], twist: 0.55, fwdN: 5, palm: 1, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.64, "io", { rise: 1.25, lean: -0.04, hx: -0.4, hy: -0.65, aN: [2.3, 0.88, 0], twist: 0.58, fwdN: 5, palm: 1, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.75, "in", { rise: 0.6, lean: -0.01, hy: -0.2, aN: [1.2, 0.76, 0], twist: 0.35, fwdN: 3, aF: [0.25, 0.9, 0], bow: -0.2 }],
+      [0.85, "io", { drop: 0.45, lean: 0.02, hy: 0.3, aN: [0.2, 0.8, 0], twist: 0.08, fwdN: 0.6, aF: [0.6, 0.8, 0], bow: 0.2 }],
+      [0.93, "io", { drop: 0.12, lean: 0.006, hy: 0.06, aN: [0.55, 0.76, 0], twist: 0.02, fwdN: 0.1 }],
       [1, "io", {}],
     ]), ph)),
   },
@@ -261,15 +271,15 @@ const CLIPS0 = {
     n: 20, ms: 1600, loop: false, lag: 0.05, bones: BONES, dl: [70, 150], gain: [2, 2],
     pose: (ph) => spread(R.sampleKeys(keyed([
       [0, "io", {}],
-      [0.12, "io", { hy: 0.25, aN: [0.85, 0.74, 0], drop: 0.15, twist: 0.08, aF: [0.5, 0.84, 0], bow: 0.1 }],
-      [0.24, "out", { rise: 0.5, hy: -0.35, hx: 0.3, aN: [1.5, 0.85, 0], palm: 1, mouth: 2, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
-      [0.32, "io", { rise: 0.45, hy: 0.3, hx: 0.3, aN: [1.25, 0.8, 0], palm: 1, mouth: 1, twist: 0.38, rx: 0.25, lean: 0.025, aF: [0.14, 0.94, 0], bow: -0.34 }],
-      [0.4, "io", { rise: 0.6, hy: -0.2, hx: 0.2, aN: [1.55, 0.86, 0], palm: 1, mouth: 0, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
-      [0.48, "io", { rise: 0.5, hy: 0.35, hx: 0.35, aN: [1.3, 0.8, 0], palm: 1, mouth: 2, twist: 0.38, rx: 0.25, lean: 0.025, aF: [0.14, 0.94, 0], bow: -0.34 }],
-      [0.56, "io", { rise: 0.65, hy: -0.15, hx: 0.25, aN: [1.62, 0.86, 0], palm: 1, mouth: 0, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
-      [0.64, "io", { rise: 0.7, hy: 0.3, hx: 0.3, aN: [1.3, 0.81, 0], palm: 1, mouth: 1, twist: 0.38, rx: 0.25, lean: 0.025, aF: [0.14, 0.94, 0], bow: -0.34 }],
-      [0.72, "io", { rise: 0.55, hy: 0, hx: 0.2, aN: [1.45, 0.83, 0], palm: 1, mouth: 2, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
-      [0.86, "io", { rise: 0.2, hy: 0.15, aN: [0.55, 0.74, 0], palm: 0, mouth: 0, twist: 0.04, aF: [0.6, 0.8, 0], bow: 0.2 }],
+      [0.12, "io", { hy: 0.25, aN: [0.85, 0.74, 0], drop: 0.15, fwdN: 1.5, twist: 0.08, aF: [0.5, 0.84, 0], bow: 0.1 }],
+      [0.24, "out", { rise: 0.5, hy: -0.35, hx: 0.3, aN: [1.5, 0.85, 0], palm: 1, fwdN: 3.5, mouth: 2, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.32, "io", { rise: 0.45, hy: 0.3, hx: 0.3, aN: [1.25, 0.8, 0], palm: 1, fwdN: 3.5, mouth: 1, twist: 0.38, rx: 0.25, lean: 0.025, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.4, "io", { rise: 0.6, hy: -0.2, hx: 0.2, aN: [1.55, 0.86, 0], palm: 1, fwdN: 3.5, mouth: 0, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.48, "io", { rise: 0.5, hy: 0.35, hx: 0.35, aN: [1.3, 0.8, 0], palm: 1, fwdN: 3.5, mouth: 2, twist: 0.38, rx: 0.25, lean: 0.025, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.56, "io", { rise: 0.65, hy: -0.15, hx: 0.25, aN: [1.62, 0.86, 0], palm: 1, fwdN: 3.5, mouth: 0, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.64, "io", { rise: 0.7, hy: 0.3, hx: 0.3, aN: [1.3, 0.81, 0], palm: 1, fwdN: 3.5, mouth: 1, twist: 0.38, rx: 0.25, lean: 0.025, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.72, "io", { rise: 0.55, hy: 0, hx: 0.2, aN: [1.45, 0.83, 0], palm: 1, fwdN: 3.5, mouth: 2, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
+      [0.86, "io", { rise: 0.2, hy: 0.15, aN: [0.55, 0.74, 0], palm: 0, fwdN: 1, mouth: 0, twist: 0.04, aF: [0.6, 0.8, 0], bow: 0.2 }],
       [1, "io", {}],
     ]), ph)),
   },
@@ -297,11 +307,11 @@ const CLIPS0 = {
     pose: (ph) => spread(R.sampleKeys(keyed([
       [0, "io", {}],
       [0.12, "io", { twist: -0.15, aN: [0.05, 0.82, 0], hx: -0.2, lean: -0.012, drop: 0.25, aF: [0.55, 0.82, 0], bow: 0.26 }],
-      [0.29, "out", { twist: 0.62, aN: [1.62, 0.96, 0], point: 1, rx: 0.85, lean: 0.075, hx: 0.8, hy: 0.1, rise: 0.4, aF: [0.13, 0.94, 0], bow: -0.36 }],
-      [0.36, "io", { twist: 0.52, aN: [1.5, 0.94, 0], point: 1, rx: 0.72, lean: 0.065, hx: 0.65, hy: 0, rise: 0.5, aF: [0.13, 0.94, 0], bow: -0.36 }],
-      [0.52, "io", { twist: 0.58, aN: [1.57, 0.95, 0], point: 1, rx: 0.8, lean: 0.07, hx: 0.75, hy: -0.2, rise: 0.8, blink: 1, aF: [0.13, 0.94, 0], bow: -0.36 }],
-      [0.68, "io", { twist: 0.5, aN: [1.48, 0.94, 0], point: 1, rx: 0.68, lean: 0.06, hx: 0.6, hy: 0.1, rise: 0.4, aF: [0.13, 0.94, 0], bow: -0.36 }],
-      [0.8, "in", { twist: 0.1, aN: [0.85, 0.76, 0], point: 0, rx: 0.05, lean: 0.005, hx: 0.2, rise: 0.2, aF: [0.5, 0.84, 0], bow: 0.08 }],
+      [0.29, "out", { twist: 0.62, aN: [1.62, 0.96, 0], point: 1, fwdN: 5, rx: 0.85, lean: 0.075, hx: 0.8, hy: 0.1, rise: 0.4, aF: [0.13, 0.94, 0], bow: -0.36 }],
+      [0.36, "io", { twist: 0.52, aN: [1.5, 0.94, 0], point: 1, fwdN: 5, rx: 0.72, lean: 0.065, hx: 0.65, hy: 0, rise: 0.5, aF: [0.13, 0.94, 0], bow: -0.36 }],
+      [0.52, "io", { twist: 0.58, aN: [1.57, 0.95, 0], point: 1, fwdN: 5, rx: 0.8, lean: 0.07, hx: 0.75, hy: -0.2, rise: 0.8, blink: 1, aF: [0.13, 0.94, 0], bow: -0.36 }],
+      [0.68, "io", { twist: 0.5, aN: [1.48, 0.94, 0], point: 1, fwdN: 5, rx: 0.68, lean: 0.06, hx: 0.6, hy: 0.1, rise: 0.4, aF: [0.13, 0.94, 0], bow: -0.36 }],
+      [0.8, "in", { twist: 0.1, aN: [0.85, 0.76, 0], point: 0, fwdN: 2.5, rx: 0.05, lean: 0.005, hx: 0.2, rise: 0.2, aF: [0.5, 0.84, 0], bow: 0.08 }],
       [0.9, "io", { twist: -0.04, aN: [0.25, 0.78, 0], hx: 0, drop: 0.2, aF: [0.75, 0.78, 0], bow: 0.3 }],
       [1, "io", {}],
     ]), ph)),
@@ -309,7 +319,7 @@ const CLIPS0 = {
 };
 // a one-shot acting clip's keys: each key is the idle's first pose with the key's changes (so every clip starts and
 // ends exactly where the idle loop starts: they chain). The blink key needs a short window, so it is placed as given.
-function keyed(ks) { return ks.map(([t, e, p]) => ({ t, e, p: { ...IDLE0, blink: 0, palm: 0, point: 0, mouth: 0, lid: 0, ...p, rise: (IDLE0.rise || 0) + (p.rise || 0), drop: (IDLE0.drop || 0) + (p.drop || 0) } })); }
+function keyed(ks) { return ks.map(([t, e, p]) => ({ t, e, p: { ...IDLE0, blink: 0, palm: 0, point: 0, mouth: 0, lid: 0, fwdN: 0, ...p, rise: (IDLE0.rise || 0) + (p.rise || 0), drop: (IDLE0.drop || 0) + (p.drop || 0) } })); }
 
 const out = {}; export const PROBLEMS = [];
 for (const [name, clip] of Object.entries(CLIPS0)) {
@@ -317,7 +327,7 @@ for (const [name, clip] of Object.entries(CLIPS0)) {
   const sc = springTrack(clip, B, (sk) => sk.C, { hz: 1.4, zeta: 0.28 }), sn = springTrack(clip, B, (sk) => sk.N, { hz: 1.9, zeta: 0.3 });
   // a one-shot clip hands back to the idle at rest: the springs' throw fades out over its last 15%
   if (!clip.loop) for (let f = 0; f < clip.n; f++) { const k = 1 - ss((f / (clip.n - 1) - 0.85) / 0.15); for (const a of [sc[f], sn[f]]) { a[0] *= k; a[1] *= k; } }
-  const b = bake({ w: W, h: H, ox: OX, clip, bones: B, name, check: checkSide, draw: (sh, F, f) => drawSide(sh, F, { walk: !!clip.walk, ms: clip.ms, dl: clip.dl, gain: clip.gain || [1, 1], S: { c: sc[f], n: sn[f] } }) });
+  const b = bake({ w: W, h: H, ox: OX, clip, bones: B, name, check: checkSide, draw: (sh, F, f) => drawSide(sh, F, { B, walk: !!clip.walk, ms: clip.ms, dl: clip.dl, gain: clip.gain || [1, 1], S: { c: sc[f], n: sn[f] } }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = out;
