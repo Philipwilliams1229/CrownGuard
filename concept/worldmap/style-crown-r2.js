@@ -986,11 +986,11 @@ function build(sunId) {
           moved.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} by ${dx},${dy}px`); done = true;
         }
       }
-      // no clear spot within 14 px: a short step off the road that leans on a neighbour (drawn behind it, never
-      // deleted), else the cottage was never built there (it stood in the road) and its group goes
-      for (let t = 1; t <= 10 && !done; t++) {
-        const dx = Math.round(vx * t), dy = Math.round(vy * t);
-        if (grpO.every((q) => { if (!guarded(q)) return true; const [qa, qb, qc, qd] = foot(q); return !hits(q, dx, dy, isRd) && !hits(q, dx, dy, isWet) && hits(q, dx, dy, isOcc) <= 0.35 * (qb - qa + 1) * (qd - qc + 1); })) { for (const q of grpO) { q.X += dx; q.Y += dy; } moved.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} by ${dx},${dy}px (leans)`); done = true; }
+      // no clear spot straight off the road within 14 px: the nearest clear spot round it, out to 40 px (still
+      // beside the road, facing it), else the cottage was never built there and its group goes
+      for (let r = 2; r <= 40 && !done; r += 2) for (let a = 0; a < 6.283 && !done; a += 1.2 / r) {
+        const dx = Math.round(Math.cos(a) * r), dy = Math.round(Math.sin(a) * r * 0.8);
+        if (grpO.every((q) => !guarded(q) || (!hits(q, dx, dy, isRd) && !hits(q, dx, dy, isWet) && !hits(q, dx, dy, isOcc) && HAt(q.X + dx, q.Y + dy) < 20))) { for (const q of grpO) { q.X += dx; q.Y += dy; } moved.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} by ${dx},${dy}px (re-seated)`); done = true; }
       }
       if (!done) { for (const q of grpO) q.gone = 1; stuck.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)} removed`); }
     }
