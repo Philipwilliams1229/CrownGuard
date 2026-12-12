@@ -25,78 +25,81 @@ const blob = (x, y, r, k = 0, sx = 1.2, sy = 0.8) => [0, 1, 2, 3, 4, 5, 6].map((
 });
 
 const COAST = [
-  // ---- the Greenwood's north coast, west to east: the Raven Ness, then one long smooth beach round the Bramble Bight ----
-  [58, 150], [80, 162], [104, 176], [140, 160], [190, 140], [240, 150], [285, 175], [330, 210], [380, 232], [430, 240],
-  [480, 228], [520, 205], [560, 170], [600, 140], [640, 118], [680, 96], [715, 74],
+  // ---- the Raven Ness: a long cape running out north-west; its east shore falls into the Bramble Bight ----
+  [40, 48], [66, 62], [95, 98], [130, 130], [175, 158], [225, 180],
+  // the Bramble Bight: a real bay cutting the north coast between the Ness and the snow country
+  [268, 226], [318, 266], [380, 292], [440, 300], [500, 290], [558, 268], [608, 238], [648, 200], [680, 150], [700, 110], [715, 74],
   // the Greyfells' headland
   [745, 60], [770, 66],
-  // ---- the Rimewater's north coast: shattered ----
-  // the Frost Fjord: short and narrow, its head under the Ravengate
-  [785, 80], [790, 120], [800, 155], [812, 172], [824, 160], [826, 118], [836, 82],
-  // the skerry coast
-  [870, 74], [895, 88], [910, 80],
+  // ---- the Rimewater's north coast ----
+  // the Frost Notch: short and broad, under the Ravengate
+  [785, 80], [795, 115], [810, 150], [835, 158], [850, 130], [845, 95], [860, 80], [880, 78], [910, 80],
   // the Ice-Fjord's inlet (the river's mouth)
-  [920, 84], [928, 110], [940, 106], [946, 82],
-  [990, 72],
-  // the Whale Fjord
-  [1028, 78], [1028, 125], [1036, 165], [1050, 182], [1062, 168], [1056, 120], [1062, 80],
-  // the Ice Crown's glacier coast: one smooth run of ice cliffs sweeping south-east to the north-east cape
-  [1110, 74], [1160, 90], [1205, 116], [1250, 146], [1300, 172], [1345, 200], [1360, 228],
-  // ---- the east coast, south: every fjord its own ----
-  // Wolf Sound: long, narrow and winding
+  [920, 84], [928, 110], [940, 106], [946, 82], [990, 72],
+  // the Whale Fjord: long, bending south-east under the Ice Crown
+  [1028, 78], [1030, 120], [1045, 160], [1070, 190], [1100, 205], [1110, 195], [1085, 175], [1062, 145], [1058, 110], [1062, 80],
+  // the glacier coast falls away south-east: the north-east corner is open sea
+  [1110, 92], [1150, 128], [1195, 160], [1245, 188], [1295, 205], [1345, 228],
+  // ---- the east coast, south: every inlet its own ----
+  // Wolf Sound: long and bent, in from the north-east
   [1340, 238], [1305, 232], [1275, 240], [1255, 262], [1238, 288], [1212, 306], [1216, 320], [1245, 300], [1268, 272],
   [1290, 256], [1320, 258], [1352, 272],
-  // the Seal Ness
-  [1385, 300], [1410, 340], [1404, 382],
+  // the Seal Ness and its short notch
+  [1385, 300], [1405, 330], [1380, 345], [1365, 360], [1392, 372], [1404, 390],
   // the Salt Reach: one broad open bay, the Seal Rocks in it
-  [1368, 400], [1322, 414], [1284, 432], [1262, 456], [1262, 488], [1276, 512], [1306, 528], [1345, 550], [1380, 580], [1420, 605],
-  // the Kraken Ness, then the Kraken Firth: deep, narrow, its head bending south
-  [1432, 625], [1456, 662], [1450, 700], [1440, 720], [1400, 722], [1360, 716], [1320, 708], [1280, 704], [1250, 708],
-  [1225, 716], [1205, 725], [1212, 738], [1240, 734], [1272, 730], [1310, 738], [1352, 748], [1395, 756], [1438, 766],
-  // Skald Bay: an open wedge of a bay, not a finger
+  [1368, 400], [1322, 414], [1284, 432], [1262, 456], [1262, 488], [1276, 512], [1306, 528], [1345, 550], [1380, 580], [1420, 600],
+  // the Kraken Ness: a headland running far out east
+  [1460, 605], [1500, 616], [1512, 642], [1494, 662], [1460, 670],
+  // the Kraken Firth: in along the Ness's south side, rising west to its head
+  [1430, 672], [1390, 678], [1350, 686], [1310, 694], [1270, 702], [1235, 710], [1205, 722], [1212, 736], [1245, 728],
+  [1285, 722], [1325, 716], [1365, 712], [1405, 710], [1440, 712], [1462, 725], [1450, 752], [1420, 776],
+  // Skald Bay: an open wedge
   [1405, 792], [1350, 792], [1300, 788], [1268, 794], [1262, 808], [1292, 826], [1340, 846], [1388, 864],
-  // the Jarl's Fjord: long and narrow, slanting in west-north-west under the Skaldspine
-  [1400, 890], [1370, 895], [1330, 890], [1290, 880], [1250, 866], [1222, 856], [1214, 868], [1238, 880], [1275, 895],
-  [1318, 910], [1360, 925], [1395, 940],
+  // the Jarl's Fjord: long, slanting in from the south-east under the Skaldspine
+  [1400, 880], [1360, 882], [1320, 876], [1280, 866], [1245, 858], [1222, 856], [1214, 868], [1236, 880], [1270, 892],
+  [1305, 908], [1340, 928], [1375, 950], [1410, 970],
   // the Skaldspine runs out to sea as a long spit
-  [1420, 965], [1440, 1000], [1452, 1032], [1432, 1046], [1396, 1022], [1352, 1006], [1312, 1016],
-  // ---- the Hollowfen's drowned coast: low, ragged, lagoons; uneven spacing ----
+  [1440, 1000], [1452, 1032], [1432, 1046], [1396, 1022], [1352, 1006], [1312, 1016],
+  // ---- the Hollowfen: a drowned coast narrowing south into the Aldwater's long delta foreland ----
   [1296, 1044], [1262, 1068], [1290, 1098], [1276, 1112], [1282, 1140], [1256, 1160], [1264, 1190], [1232, 1210],
-  // the Mourn Water: a drowned bay at the Mourn's mouth
-  [1216, 1246], [1192, 1262], [1172, 1292], [1150, 1300], [1135, 1280], [1110, 1272], [1090, 1286], [1100, 1310],
-  [1080, 1330], [1050, 1350], [1020, 1340],
-  // the Aldwater's delta: lobes pushed out into the sea
-  [998, 1366], [985, 1395], [960, 1380], [945, 1405], [920, 1388], [902, 1410], [882, 1392], [862, 1412], [842, 1385],
-  [820, 1392], [800, 1365],
-  // the lagoon coast west, behind its bars, and the Drowned Bight
-  [770, 1345], [735, 1360], [700, 1335], [670, 1345], [645, 1328], [632, 1292], [604, 1266], [574, 1274], [556, 1300],
-  [520, 1296], [488, 1282], [470, 1262], [440, 1252], [400, 1236], [372, 1232], [350, 1212], [364, 1192], [342, 1172], [372, 1162],
+  [1200, 1240], [1165, 1260], [1130, 1272], [1095, 1292], [1062, 1312], [1032, 1340], [1004, 1368], [980, 1392],
+  // the foreland's tip: delta lobes
+  [958, 1410], [936, 1424], [915, 1410], [896, 1422], [878, 1402], [856, 1386],
+  // its west side, then the lagoon coast falling back north-west (open sea in the south-west)
+  [830, 1362], [800, 1336], [768, 1312], [730, 1298], [690, 1274], [650, 1254], [610, 1240], [570, 1244], [530, 1228],
+  [490, 1206], [450, 1194], [410, 1182], [378, 1164],
   // the fen's shore of the Westering Gulf, north-east to the firth's mouth
   [396, 1146], [420, 1120], [438, 1086], [455, 1046], [470, 1010], [480, 985],
-  // ---- the Kingsfirth: in along its south shore, out along its north (the Crownlands' cliffs and harbours) ----
-  [520, 975], [560, 980], [600, 968], [640, 962], [680, 945], [715, 925], [745, 905], [765, 890], [778, 878], [770, 866],
-  [745, 866], [715, 870], [685, 860], [655, 866], [625, 855], [590, 862], [555, 852], [520, 862], [485, 858],
+  // ---- the Kingsfirth: wide at the mouth; in along its south shore to the head, out along the north ----
+  [520, 975], [560, 980], [600, 968], [640, 962], [680, 945], [715, 925], [748, 910], [778, 898], [796, 890], [804, 880], [795, 870],
+  [770, 866], [745, 866], [715, 868], [685, 860], [655, 866], [630, 858],
+  // the Blackwater: the firth's side arm, north into the Crownlands
+  [618, 830], [612, 800], [604, 775], [590, 762], [575, 765], [568, 785], [562, 815], [555, 845],
+  [530, 848], [500, 835], [470, 830],
   // ---- the Greenwood's gulf shore: sandy bays down to the south-west cape ----
-  [450, 870], [410, 895], [370, 925], [330, 952], [290, 980], [250, 1010], [210, 1040], [170, 1052], [135, 1030], [112, 995],
+  [440, 848], [410, 880], [370, 920], [330, 952], [290, 980], [250, 1010], [210, 1040], [170, 1052], [135, 1030], [112, 995],
   // the west coast north: one long sweep of beach
   [100, 950], [95, 900], [92, 840], [98, 780], [90, 720],
-  // Wolfrun Bay: deep, the big gesture of the west; cliffs at Ravenscar on its north side
+  // Wolfrun Bay: deep, cliffs at Ravenscar on its north side
   [120, 690], [170, 660], [215, 630], [260, 600], [300, 570], [330, 540], [345, 515], [338, 495], [315, 485], [280, 470],
   [240, 460], [200, 448], [160, 430], [125, 410], [100, 385],
-  // the north-west cliffs and the Raven Ness, reaching north-west
-  [80, 350], [92, 310], [70, 270], [56, 232], [44, 196], [40, 165],
+  // the north-west cliffs, up the Raven Ness's west shore
+  [80, 350], [72, 300], [60, 250], [48, 200], [36, 150], [28, 100], [26, 64],
 ];
 
 // Greenwood | Rimewater: the Greyfells, north coast to the Greywall (the Ravengate the gap at 705,250).
 const GF = [[745, -60], [745, 60], [738, 120], [722, 170], [700, 215], [705, 250], [690, 290], [725, 330], [770, 350], [810, 385], [880, 400]];
-// Crownlands | Rimewater: the Greywall (broken at the Kingsgate Gorge, 1000,605), then Rimewater | Hollowfen: the Skaldspine.
-const GREY = [[880, 400], [935, 450], [980, 500], [998, 560], [1000, 605], [1018, 650], [1046, 700], [1052, 760], [1060, 870],
-  [1100, 905], [1160, 945], [1230, 935], [1290, 958], [1340, 985], [1395, 990], [1440, 1010], [1580, 1010]];
-// Greenwood | Crownlands: the Eldscarp, from the Greyfells' foot down to the firth's mouth.
-const ELD = [[880, 400], [840, 412], [760, 440], [680, 472], [600, 512], [540, 572], [500, 642], [470, 720], [455, 800], [468, 866], [470, 920]];
+// Crownlands | Rimewater: the Greywall in two offset ranges with the Kingsgate Gorge (985,580) between, then Rimewater |
+// Hollowfen: the Skaldspine.
+const GREY = [[880, 400], [930, 440], [975, 490], [1005, 545], [985, 580], [945, 600], [935, 640], [955, 700], [975, 780],
+  [1000, 850], [1060, 890], [1100, 905], [1160, 945], [1230, 935], [1290, 958], [1340, 985], [1395, 990], [1440, 1010], [1580, 1010]];
+// Greenwood | Crownlands: the Eldscarp, uneven: the Eldwood pushes a wooded tongue east under the Greyfells, the Crown's
+// downs push a shoulder west toward Wolfrun Bay.
+const ELD = [[880, 400], [840, 420], [790, 465], [760, 520], [700, 545], [640, 525], [590, 545], [540, 595], [500, 635], [440, 652],
+  [405, 682], [422, 716], [468, 740], [460, 800], [464, 850], [470, 920]];
 // Crownlands | Hollowfen: the Sallow Marshes, a soft border south of the firth.
 const SALLOW = [[470, 920], [488, 975], [512, 1040], [550, 1030], [580, 1062], [620, 1040], [660, 1068], [700, 1036], [740, 1060],
-  [790, 1018], [830, 1040], [870, 1000], [920, 1020], [970, 978], [1000, 990], [1020, 945], [1060, 870]];
+  [790, 1018], [830, 1040], [870, 1000], [920, 1020], [970, 978], [1000, 990], [1020, 945], [1060, 890]];
 // Greenwood | Hollowfen: the Westering Gulf's mid-line, firth mouth to open sea.
 const GULF = [[470, 920], [400, 1000], [300, 1100], [200, 1250], [100, 1490]];
 
@@ -122,7 +125,7 @@ export default {
     // two skerries off the Rime's north coast and one off the fjord coast
     blob(882, 50, 6, 0.3, 1.5, 0.7),
     // sand-islets off the delta
-    blob(1006, 1398, 9, 0.9, 1.8, 0.5), blob(850, 1404, 7, 2.0, 1.8, 0.5),
+    blob(1018, 1392, 7, 0.9, 1.8, 0.5), blob(836, 1402, 6, 2.0, 1.8, 0.5), blob(604, 1268, 7, 1.3, 2.2, 0.5),
     // the Isle of Gulls in the Westering Gulf
     blob(282, 1112, 13, 1.1, 1.4, 0.8),
   ],
@@ -130,8 +133,8 @@ export default {
   regions: {
     greenwood: [[-60, -60], ...GF, ...ELD.slice(1), ...GULF.slice(1), [-60, 1490]],
     rime: [[745, -60], [1580, -60], [1580, 1010], ...GREY.slice(0, -1).reverse(), ...GF.slice(1, -1).reverse()],
-    crown: [...ELD, ...SALLOW.slice(1), ...GREY.slice(1, 8).reverse()],
-    hollow: [...SALLOW, ...GREY.slice(9), [1580, 1490], ...GULF.slice(1).reverse()],
+    crown: [...ELD, ...SALLOW.slice(1), ...GREY.slice(1, 10).reverse()],
+    hollow: [...SALLOW, ...GREY.slice(11), [1580, 1490], ...GULF.slice(1).reverse()],
   },
 
   ranges: [
@@ -141,19 +144,18 @@ export default {
     // the Ice Crown: arching off the Greyfells across the north, to the Aldwater's glacier
     { pts: [[880, 336], [930, 304], [985, 294], [1040, 312], [1090, 348], [1132, 352]], w: 26 },
     // the Frost Teeth: broken by every fjord
-    { pts: [[1100, 112], [1160, 150], [1215, 198], [1262, 236]], w: 24 },
-    { pts: [[1292, 332], [1338, 348], [1380, 352]], w: 18 },
-    { pts: [[1380, 652], [1420, 680]], w: 16 },
-    // the Frost Teeth's main crest: the cordillera's spine between the high valley and the fjords (passes at the Seal
-    // Rocks, the Salt Reach and the Drake's head)
+    { pts: [[1140, 195], [1185, 215], [1225, 232]], w: 22 },
+    { pts: [[1290, 330], [1330, 345]], w: 16 },
+    { pts: [[1420, 630], [1480, 640]], w: 16 },
+    // the Frost Teeth's main crest: the cordillera's spine between the high valley and the fjords
     { pts: [[1262, 360], [1250, 392]], w: 16 }, { pts: [[1205, 442], [1212, 496], [1224, 520]], w: 26 },
     { pts: [[1248, 598], [1256, 640], [1250, 668]], w: 22 }, { pts: [[1300, 625], [1360, 640]], w: 18 },
-    // the Aldwater's valley walls under the glacier
-    { pts: [[1050, 400], [1095, 430], [1120, 470]], w: 16 },
-    { pts: [[1060, 560], [1100, 540], [1150, 548]], w: 14 },
-    // the Greywall: the cordillera's inland wall, broken at the Kingsgate Gorge
-    { pts: [[886, 408], [935, 450], [980, 500], [996, 566]], w: 30 },
-    { pts: [[1018, 648], [1046, 700], [1052, 760], [1050, 820], [1060, 870], [1100, 905]], w: 28 },
+    // the Ald Fells, south of the Aldwater's valley
+    { pts: [[1070, 565], [1105, 548], [1150, 552]], w: 14 },
+    // the Greywall, north range: from the Greyfells' foot to the Kingsgate Gorge
+    { pts: [[886, 408], [930, 440], [975, 490], [1002, 540]], w: 30 },
+    // the Greywall, south range: stepped west of the north range across the gorge
+    { pts: [[942, 610], [935, 645], [955, 700], [975, 780], [1000, 850], [1060, 890], [1100, 905]], w: 28 },
     // the Drakefells: the high valley's southern spine
     { pts: [[1090, 662], [1120, 702], [1136, 760], [1160, 822]], w: 20 },
     // the Skaldspine: the last range, out to sea as a spit
@@ -163,22 +165,23 @@ export default {
   ],
 
   rivers: [
-    { name: "The Aldwater", w: 7, pts: [[1172, 362], [1185, 385], [1150, 430], [1100, 490], [1050, 550], [1015, 590], [1000, 605],
-      [960, 630], [920, 680], [890, 750], [878, 815], [876, 880], [882, 950], [890, 1020], [895, 1100], [900, 1180], [905, 1260],
-      [915, 1322], [936, 1386]] },
-    { name: "The Aldwater's west mouth", w: 5, pts: [[905, 1260], [888, 1320], [862, 1378]] },
-    { name: "The Drake", w: 4, pts: [[1212, 590], [1150, 620], [1090, 626], [1040, 612], [1010, 600]] },
+    { name: "The Aldwater", w: 7, pts: [[1172, 362], [1185, 385], [1160, 420], [1118, 440], [1090, 478], [1060, 500], [1040, 535],
+      [1010, 560], [985, 580], [950, 595], [915, 625], [880, 660], [840, 690], [800, 705], [770, 735], [735, 738], [706, 752],
+      [698, 776], [712, 798], [745, 805], [790, 815], [840, 840], [877, 860], [882, 950], [890, 1020], [895, 1100], [900, 1180],
+      [905, 1260], [918, 1330], [930, 1380], [938, 1418]] },
+    { name: "Kingshold's east arm", w: 6, pts: [[770, 735], [774, 770], [762, 795], [745, 805]], even: true },
+    { name: "The Aldwater's west mouth", w: 5, pts: [[905, 1260], [888, 1320], [868, 1372], [858, 1390]] },
+    { name: "The Drake", w: 4, pts: [[1212, 590], [1150, 620], [1090, 626], [1040, 612], [1005, 592], [988, 583]] },
     { name: "The Ice", w: 4, pts: [[965, 240], [955, 200], [948, 160], [936, 120], [934, 100]] },
-    { name: "The Coldwater", w: 4, pts: [[680, 610], [700, 650], [718, 680], [735, 705], [790, 730], [850, 738], [890, 750]] },
-    { name: "The Iron", w: 4, pts: [[820, 990], [795, 950], [780, 915], [774, 886]] },
+    { name: "The Iron", w: 4, pts: [[830, 995], [800, 955], [794, 920], [797, 892]] },
     { name: "The Thornbrook", w: 4, pts: [[400, 760], [380, 800], [370, 835], [372, 880], [385, 915]] },
     { name: "The Millrace", w: 4, pts: [[225, 840], [245, 870], [255, 900], [262, 945], [272, 985]] },
     { name: "The Wolfrun", w: 4, pts: [[370, 740], [335, 718], [300, 700], [278, 662], [262, 615], [258, 600]] },
     { name: "Grave Water", w: 4, pts: [[1150, 945], [1170, 990], [1210, 1010], [1260, 1025], [1300, 1036]] },
     { name: "The Bellwater", w: 4, pts: [[1110, 1080], [1150, 1130], [1195, 1160], [1220, 1200], [1236, 1222]] },
-    { name: "The Mourn", w: 4, pts: [[1080, 1170], [1125, 1205], [1150, 1250], [1172, 1290]] },
+    { name: "The Mourn", w: 4, pts: [[1080, 1170], [1125, 1205], [1142, 1240], [1150, 1264]] },
     { name: "The Lantern", w: 4, pts: [[1000, 1050], [990, 1100], [985, 1140], [960, 1180], [930, 1200], [902, 1210]] },
-    { name: "Cairn Water", w: 4, pts: [[800, 1150], [760, 1220], [730, 1290], [720, 1344]] },
+    { name: "Cairn Water", w: 4, pts: [[800, 1150], [760, 1220], [740, 1262], [730, 1298]] },
     { name: "The Sallow", w: 4, pts: [[650, 1210], [600, 1175], [565, 1150], [530, 1110], [505, 1080], [470, 1075], [440, 1085]] },
   ],
 
@@ -188,7 +191,7 @@ export default {
     { name: "Bramble Tarn", x: 205, y: 795, rx: 12, ry: 8 },
     { name: "The Muster Tanks", x: 600, y: 1018, rx: 12, ry: 7 },
     { name: "Ford Mere", x: 898, y: 852, rx: 12, ry: 7 },
-    { name: "Undercliff Tarn", x: 608, y: 808, rx: 12, ry: 7 },
+    { name: "Undercliff Tarn", x: 690, y: 832, rx: 12, ry: 7 },
     { name: "Frostmere", x: 1060, y: 255, rx: 16, ry: 9 },
     { name: "Bergwater", x: 1225, y: 575, rx: 16, ry: 9 },
     { name: "Saltgrave Pool", x: 1228, y: 1088, rx: 10, ry: 6 },
@@ -204,15 +207,16 @@ export default {
   ],
 
   woods: [
-    // the Eldwood: the hanging wood down the Eldscarp, the whole Greenwood | Crownlands border
-    { x: 830, y: 418, rx: 34, ry: 18 }, { x: 760, y: 446, rx: 36, ry: 20 }, { x: 680, y: 480, rx: 36, ry: 22 },
-    { x: 600, y: 520, rx: 30, ry: 26 }, { x: 545, y: 578, rx: 26, ry: 30 }, { x: 505, y: 645, rx: 24, ry: 30 },
-    { x: 478, y: 718, rx: 20, ry: 30 },
+    // the Eldwood: the hanging wood down the Eldscarp, and its tongue pushed east under the Greyfells
+    { x: 830, y: 430, rx: 34, ry: 18 }, { x: 770, y: 480, rx: 34, ry: 24 }, { x: 720, y: 515, rx: 36, ry: 20 },
+    { x: 650, y: 505, rx: 30, ry: 18 }, { x: 590, y: 530, rx: 30, ry: 22 }, { x: 540, y: 585, rx: 24, ry: 26 },
+    { x: 475, y: 640, rx: 26, ry: 18 },
     // the Greenwood's forests
-    { x: 250, y: 290, rx: 110, ry: 50 }, { x: 600, y: 230, rx: 60, ry: 40 }, { x: 200, y: 330, rx: 50, ry: 40 },
+    { x: 150, y: 260, rx: 70, ry: 60 }, { x: 330, y: 360, rx: 70, ry: 40 }, { x: 560, y: 330, rx: 40, ry: 26 },
     { x: 440, y: 520, rx: 50, ry: 40 }, { x: 330, y: 790, rx: 40, ry: 30 }, { x: 160, y: 740, rx: 34, ry: 24 },
+    { x: 80, y: 140, rx: 30, ry: 40 },
     // the King's Chase
-    { x: 760, y: 560, rx: 50, ry: 36 },
+    { x: 880, y: 520, rx: 50, ry: 36 },
     // the Wightwood (dead) and the fen's alder carr
     { x: 940, y: 1250, rx: 40, ry: 26 }, { x: 760, y: 1120, rx: 30, ry: 20 },
     // Rime taiga in the high valley and the fjord heads
@@ -221,12 +225,12 @@ export default {
   ],
 
   places: [
-    { name: "Kingshold", x: 700, y: 772, kind: "capital" },
-    { name: "Kingsgate Gorge", x: 1000, y: 605, kind: "pass" },
+    { name: "Kingshold", x: 738, y: 772, kind: "capital" },
+    { name: "Kingsgate Gorge", x: 985, y: 580, kind: "pass" },
     { name: "The Ravengate", x: 706, y: 252, kind: "pass" },
     { name: "Glacier of the Ald", x: 1190, y: 350, kind: "ruin" },
     { name: "Jarlshall", x: 1186, y: 858, kind: "hall" },
-    { name: "Kestrel Keep", x: 792, y: 856, kind: "fort" },
+    { name: "Kestrel Keep", x: 812, y: 848, kind: "fort" },
     { name: "Gullhaven", x: 345, y: 935, kind: "port" },
     { name: "Saltmouth", x: 1290, y: 1120, kind: "port" },
     { name: "Mourn Abbey", x: 1060, y: 1260, kind: "ruin" },
@@ -240,12 +244,12 @@ export default {
     { t: "The Greyfells", x: 680, y: 320, size: 6 },
     { t: "The Ice Crown", x: 990, y: 330, size: 6 },
     { t: "The Frost Teeth", x: 1210, y: 160, size: 6 },
-    { t: "The Greywall", x: 1050, y: 760, size: 6 },
+    { t: "The Greywall", x: 1010, y: 720, size: 6 },
     { t: "The Drakefells", x: 1150, y: 730, size: 5 },
     { t: "The Skaldspine", x: 1300, y: 990, size: 6 },
     { t: "The Eldscarp", x: 520, y: 690, size: 6 },
     { t: "The Sallow Marshes", x: 740, y: 1030, size: 6 },
-    { t: "The Kingsfirth", x: 620, y: 918, size: 7 },
+    { t: "The Kingsfirth", x: 640, y: 918, size: 7 }, { t: "The Blackwater", x: 588, y: 740, size: 5 }, { t: "The Bramble Bight", x: 440, y: 230, size: 8 }, { t: "The Raven Ness", x: 90, y: 100, size: 6 }, { t: "The Kraken Ness", x: 1470, y: 595, size: 5 },
     { t: "The Westering Gulf", x: 270, y: 1060, size: 8 },
     { t: "Wolfrun Bay", x: 190, y: 545, size: 8 },
     { t: "The Whale Road", x: 1000, y: 40, size: 11 },
@@ -304,16 +308,16 @@ export default {
     muster: [580, 1005],
     ir2: [650, 1005],
     brinewick: [695, 955],     // the firth's south harbour
-    ironmouth: [790, 940],
+    ironmouth: [800, 955],
     gallowscross: [850, 955],
     ir3: [877, 860],           // Ironford, on the Aldwater
-    kestrel: [775, 850],       // Kestrel Head, the sea-keep over the firth's head
-    ir4: [790, 775],
-    coldwater: [735, 705],
-    crowstair: [655, 690],
-    wardenmoor: [585, 735],
-    blackcliff: [555, 832],    // the cliffs on the firth's north shore
-    undercliff: [620, 825],
-    ir5: [670, 780],           // the Citadel Gate
+    kestrel: [795, 858],       // Kestrel Head, the sea-keep over the firth's head
+    ir4: [820, 785],
+    coldwater: [800, 705],
+    crowstair: [710, 670],
+    wardenmoor: [620, 700],
+    blackcliff: [625, 790],    // the cliffs on the firth's north shore
+    undercliff: [672, 808],
+    ir5: [725, 770],           // the Citadel Gate
   },
 };
