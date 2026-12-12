@@ -548,6 +548,11 @@ A small hand-built page: private Artifact "Crownguard Hero Style Concepts, Round
 d3a635b3-6020-4f8a-b5d1-f99c7dc88a70). Weak spots labelled on the page, not sent to Fable first (blue is faint at 1x; version 2's
 brows read stern and its head is a touch bigger than Wren's). Awaiting the pick.
 
+**Round 17** (same day; the owner on round 16: "Version 2 for sure except the mouth looks a bit weird"): **Ysolde's pick is
+`hero-new-ysolde-eyes-2.js`**; its plum 2-px mouth sat to the right under the far eye. The lead's two fixes, mouth only (a muted rose
+`r #b0605e`): `concept/hero-new-ysolde-mouth-1.js` (one pixel under the nose) and `-mouth-2.js` (two pixels, moved one left); tags
+`ysolde_mouth<n>`. Private Artifact "Crownguard Hero Style Concepts, Round 17: Ysolde's Mouth". Awaiting the pick.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
