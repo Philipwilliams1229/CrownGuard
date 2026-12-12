@@ -101,3 +101,76 @@ Checks for this pass, all three before you report:
   for each of the six points above, what you see in the game's row and in yours.
 - `node scripts/hero-rig-motion.mjs <hero>`: report the numbers (not a target to game: a guide).
 Budget: about 60 tool calls. Report as before, with WEAK / NOT CHECKED named plainly.
+
+# Fourth pass: ALL the animations (owner, 2026-12-12; Opus artists, no Fable)
+
+The owner on the third pass: "looking really good though! Lets go ahead and do the all animations for all heroes", and
+"can you fix wrens knees too, they never go straight when shes walking". These figures are ALSO the cutscene actors
+(art/HERO-DIRECTION.md, last section): judged at 4x and up, held on screen, so polish and fluid motion matter more than
+ever. The repo is `/home/user/CrownGuard` (stay inside it). Read `art/briefs/hero-rig.md` "Fourth pass" first.
+
+## What is already done for you (the lead's)
+- Straight walking knees: `straightWalk(pose, B)` in `concept/hero-rig.js` sets the hips from the planted feet, and every
+  side walk already wraps its pose in it. `node scripts/hero-rig-check.mjs <hero>` FAILS a walk whose standing knee bends.
+  ANY walk you add (`walk16`, a march, a run) wraps its pose in `straightWalk(..., <that clip's bones>)` LAST, after any
+  spread or scaling. A run / charge is not a walk: name it without "walk".
+- `concept/hero-rig-<hero>-v4.js` (and `hero-rig-wren-cut-v4.js`) = what the owner last saw. READ-ONLY: never edit them.
+
+## You own exactly two files
+`concept/hero-rig-<hero>.js` (the board clips) and `concept/hero-rig-<hero>-cut.js` (the cutscene clips; Wren's exists,
+the others make it on Wren's pattern). You may export stamps and drawers from your board file for your cut file to import.
+Do not edit `concept/hero-rig.js`, `scripts/`, another hero's files or anything in `src/`; if you need a rig change,
+add a small helper in YOUR file or ask in the report.
+
+## The clips (side view facing RIGHT unless named; every limb from the game's skeleton, as before)
+Board file, at the game's frame counts and ms where the game has the clip (read `src/render/pix/fig-<fig>.js` CLIPS):
+- keep `walk`, `front`, `back`, `attack` (+ Hale's `spin`); improve them where the review notes in your file's header
+  or the brief's STATUS name a weak spot, keeping the straight knees.
+- `idle`: the game figure's idle (8 frames, its ms; Wren: rename `stand` to `idle`).
+- the hero's TWO abilities, named as the game's ability ids:
+  Aldric `slam` (Shield Slam: shield driven forward off the forearm, the body behind it) and `charge` (Valiant Charge: a
+  short run-in and a lunge, sword forward; NOT a walk). Wren `volley` (Arrow Volley: the game's `sky` clip, 4 frames
+  400 ms, the draw raised high; make it 8 frames from the same keys so it reads) and `heart` (Heartseeker: a long, held,
+  shaking full draw, then the loose and a follow-through). Osric `sanctuary` (the mace / lantern raised, a ring of light
+  breaking round him) and `consecrate` (the mace brought down to bless the ground ahead: a glow on the ground). Hale
+  `sweep` (the game's six-frame sweep) and `levy` (Sound the Levy: a horn lifted to the mouth with the free hand, chest
+  filled, blown, lowered; draw the horn as a small curved part of his kit). Ysolde `storm` (Chain Storm: a big two-handed
+  cast, the bolt leaving the crystal) and `thunder` (Thunderclap: the game's `sky` clip, staff raised overhead, made 8+
+  frames).
+  The game has no poses for most abilities: KEY them yourself with `R.sampleKeys` in the style of the game's attack keys:
+  anticipation (the body winds the other way), the action (fast, `in3` / `out`), an overshoot (`over`), a settle back to
+  the idle pose. 10-16 frames, 800-1400 ms. Each must read at 1x as THAT ability.
+- Light from a cast or a holy blow falls ON the figure (a lit rim on the parts facing it, a few lit pixels), as Ysolde's
+  staff light. Free-flying sparks / bolts / rings use letters listed in your `FX`. NO religious symbols anywhere: Osric's
+  light is a plain ring and glow, never a cross or a halo with marks; no cross-like marks from crossing lines either.
+Cutscene file (`-cut.js`), side view, judged at 4x, every soft part on springs (copy Wren's pilot's techniques: the rolled
+foot polygon, trunk stamps shifting on different frames, damped springs for hair / cloak / hem / plume / rope ends):
+- `walk16`: the board walk's own poses at 16 frames, same ms, `straightWalk` (as Wren's).
+- `idle`: a long standing loop, 24-32 frames, 3-4 s: breath, a weight shift with the free knee softening, a blink, a 1-px
+  head turn, the held weapon settling. Nothing may sit still for more than about 0.3 s.
+- `hail` (a greeting), then the acting set the owner asked for first: `talk` (a speaking gesture: the free hand opens out,
+  the head bobs, the mouth opens and shuts on the picked face's rules: art/HERO-DIRECTION.md "Draft face rules"; Aldric's
+  closed helm: talk with the hand and head only), `nod` (a yes: the head dips twice, the chest answers), `point` (the free
+  arm points ahead, the body turns into it, the head looks along it). 16-24 frames each, 1.2-2 s, start and end on the idle
+  pose so they chain. An arm that lifts keeps a soft elbow (never a straight rod), a hand is a full fist / open hand on every
+  frame (never a 1-2 px stub).
+- Wren's cut file only: fix the pilot's weak spots first (the raised arm in `hail` nearly straight; the hand a stub on two
+  frames; about 0.5 s near-still in `idle`), then add `talk`, `nod`, `point`.
+If budget remains after all the above: a true FRONT-facing head (both eyes, the picked face's look, light from the upper
+left) for the `front` walk, replacing the three-quarter head there. Say plainly if you did not get to it.
+
+## Checks, every one before you report
+- `node scripts/hero-rig-check.mjs <hero>` and `node scripts/hero-rig-check.mjs <hero>-cut`: 0 problems each.
+- `node scripts/hero-style-render.mjs mod=concept/hero-rig-<hero>.js tag=rig<hero> zoom=4` and
+  `mod=concept/hero-rig-<hero>-cut.js tag=rig<hero>-cut`: "checks ok". Then `python3 scripts/hero-rig-play.py <hero>` and
+  `python3 scripts/hero-rig-play.py <hero>-cut` (GIFs and onion sheets). Read the onion sheets of EVERY clip, cropped
+  (ffmpeg or PIL) to a few frames at a time so you see them at 4x; and each clip once at 1x. Ask: does each ability read as
+  itself at 1x? anticipation, action, overshoot, settle all there? any pop, 1-px jitter, a part detaching, a weapon off the
+  fist, a weapon over the face, a straight-rod arm, a stub hand, a held still beat?
+- Compare against the game's own figure where it has the clip: `node scripts/concept-render.mjs fig=<fig> clips=<clip> zoom=3 tag=rigstudy_<fig>`.
+- At most three look-fix passes a clip. Delete scratch images you made beyond the ones the scripts write.
+
+## Report (short)
+Per clip: made / changed, its frames and ms, the keys' idea in one line, and WEAK / NOT CHECKED / BLOCKED named plainly.
+The two checks' output. Whether you drew the front-facing head. Budget: about 160 tool calls; if it runs short, leave every
+file WORKING (checks at 0) and report what is left.
