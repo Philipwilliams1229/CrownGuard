@@ -135,9 +135,9 @@ const W0 = [
   "........akkkkkkkkkkkkkkkkkkkka.agGgga...",  // 50
   "........akkkkkkkkkkkkkkkkkkkka..agga....",  // 51
   "........aaaaaaaaaaaaaaaaaaaaaa...aa.....",  // 52
-  "..........anna........aNNNa.............",  // 53
-  "...........annnSa.....anNNNTa...........",  // 54
-  "............aaaaa.....aaaaaaa...........",  // 55
+  ".............anna....aNNNa..............",  // 53
+  "..............annnSa.anNNNTa............",  // 54
+  "...............aaaaa.aaaaaaa............",  // 55
 ];
 
 const W1 = [
@@ -195,7 +195,7 @@ const W1 = [
   ".........akkkkkkkkkkkkkkkkkka.agGgga....",  // 51
   ".........akkkkkkkkkkkkkkkkkka..agga.....",  // 52
   ".........aaaaaaaaaaaaaaaaaaaa...aa......",  // 53
-  "..............aaaaaanNNNTa..............",  // 54
+  ".................aaanNNNTa..............",  // 54
   "...................aaaaaaa..............",  // 55
 ];
 
@@ -253,9 +253,9 @@ const W2 = [
   "..........akkkkkkkkkkkkkkkka..agGgga....",  // 50
   "..........akkkkkkkkkkkaaaaaa...agga.....",  // 51
   "..........aaaaaaaaaaaa..........aa......",  // 52
-  "................aNNNaaaa................",  // 53
-  "................anNNNTa.................",  // 54
-  "................aaaaaaa.................",  // 55
+  ".................aNNNaaaaa..............",  // 53
+  ".................anNNNTa................",  // 54
+  ".................aaaaaaa................",  // 55
 ];
 
 const W3 = [
@@ -312,9 +312,9 @@ const W3 = [
   ".........akkkkkkkkkkkkkkkkkka.agGgga....",  // 50
   ".........akkkkkkkkkkkkkkkkkka..agga.....",  // 51
   ".........aaaaaaaaaaaaaaaaaaaa...aa......",  // 52
-  ".............aNNa...annnnSa.............",  // 53
-  "..............anNNTa.aaaaaa.............",  // 54
-  "...............aaaaa....................",  // 55
+  "...............aNNa..annnnSa............",  // 53
+  "................anNNTaaaaaaa............",  // 54
+  ".................aaaaa..................",  // 55
 ];
 
 const W4 = [
@@ -371,9 +371,9 @@ const W4 = [
   "........akkkkkkkkkkkkkkkkkkkkaagGgga....",  // 50
   "........akkkkkkkkkkkkkkkkkkkka.agga.....",  // 51
   "........aaaaaaaaaaaaaaaaaaaaaa..aa......",  // 52
-  "..........aNNa........annna.............",  // 53
-  "...........anNNTa.....annnnSa...........",  // 54
-  "............aaaaa.....aaaaaaa...........",  // 55
+  ".............aNNa....annna..............",  // 53
+  "..............anNNTa.annnnSa............",  // 54
+  "...............aaaaa.aaaaaaa............",  // 55
 ];
 
 const W5 = [
@@ -431,7 +431,7 @@ const W5 = [
   ".........akkkkkkkkkkkkkkkkkka.agGgga....",  // 51
   ".........akkkkkkkkkkkkkkkkkka..agga.....",  // 52
   ".........aaaaaaaaaaaaaaaaaaaa...aa......",  // 53
-  "..............aaaaaannnnSa..............",  // 54
+  ".................aaaaaanSa..............",  // 54
   "...................aaaaaaa..............",  // 55
 ];
 
@@ -489,9 +489,9 @@ const W6 = [
   "..........akkkkkkkkkkkkkkkka..agGgga....",  // 50
   "..........akkkkkkkkkkkaaaaaa...agga.....",  // 51
   "..........aaaaaaaaaaaa..........aa......",  // 52
-  "................anaaaaaa................",  // 53
-  "................annnnSa.................",  // 54
-  "................aaaaaaa.................",  // 55
+  ".................annaaaaaa..............",  // 53
+  ".................annnnSa................",  // 54
+  ".................aaaaaaa................",  // 55
 ];
 
 const W7 = [
@@ -548,9 +548,9 @@ const W7 = [
   ".........akkkkkkkkkkkkkkkkkka.agGgga....",  // 50
   ".........akkkkkkkkkkkkkkkkkka..agga.....",  // 51
   ".........aaaaaaaaaaaaaaaaaaaa...aa......",  // 52
-  ".............anna...anNNNTa.............",  // 53
-  "..............annnSa.aaaaaa.............",  // 54
-  "...............aaaaa....................",  // 55
+  "...............anna..anNNNTa............",  // 53
+  "................annnSaaaaaaa............",  // 54
+  ".................aaaaa..................",  // 55
 ];
 
 export const CLIPS = {
