@@ -197,7 +197,10 @@ export const drawSide = (sh, F, o = {}) => {
   const S = o.S || null, G2 = o.gain || [1, 1];
   // late trunk stamps (cutscene): the chest on C a beat late, the helm on N later still; on the board both are on time
   const late = (ms) => (o.dl ? F.at(F.ph - ms / o.ms) : sk);
-  const Cl = late(o.dl ? o.dl[0] : 0).C, Nl = late(o.dl ? o.dl[1] : 0).N;
+  const Cl = late(o.dl ? o.dl[0] : 0).C, Nl0 = late(o.dl ? o.dl[1] : 0).N;
+  // the helm SITS on the collar (owner, cutscene walk: "his head being removed"): its height is the late chest's, rounded with
+  // it, plus the neck as posed (hy, a nod) - only its x trails; a separately lagged height opened a row between chin and gorget
+  const Nl = [Nl0[0], Math.round(sh.gy(Cl[1]) - 0.0001) + Math.round(N[1] - C[1]) - (sh.h - 0.5) + 0.00005];
   cloak(sh, F, 0.5, -1, S ? soft(S.c[0] * G2[0], 3.5) : 0);
   // the halberd: the game's grip (angle from the near forearm; butt raised, or planted at rest), or level in the whirlwind
   // The MARCH (owner, third pass: "hold the lance with one hand while walking. More upright"): p.upright = the haft's
@@ -222,7 +225,11 @@ export const drawSide = (sh, F, o = {}) => {
     gp = [hb[0] + (mouth[0] - hb[0]) * e + arc, hb[1] + (mouth[1] - hb[1]) * e]; side = hk < 0.15 ? 1 : -1;   // the fold turns over while the arm is near straight
   }
   const sF2 = [sF[0], sF[1] + 0.4], fa = p.free ? { mid: sk.eF, end: sk.hdF } : R.ik(sF2[0], sF2[1], gp[0], gp[1], BONES.upper, BONES.fore, side);
-  sh.tube([sF2, fa.mid, fa.end], [3.2, 2.8, 2.4], "bBc", hk != null && hk > 0.3 ? 4.5 : 1, { body: "sleeveF", weld: true });
+  // lifting the horn, only the FOREARM comes in front of the chest (from the elbow, low and hidden behind his front, up to the
+  // mouth): a whole arm drawn across the breastplate read as a band cutting his trunk in two (owner: "his body separates")
+  if (hk != null && hk > 0.3) { sh.tube([sF2, fa.mid], [3.2, 2.8], "bBc", 1, { body: "sleeveF", weld: true }); const vm = [fa.mid[0] + (fa.end[0] - fa.mid[0]) * 0.35, fa.mid[1] + (fa.end[1] - fa.mid[1]) * 0.35];
+    sh.tube([fa.mid, vm], [2.8, 2.6], "bBc", 4.5, { body: "sleeveF", weld: true }); sh.tube([vm, fa.end], [2.6, 2.3], STEEL, 4.55); }   // the steel vambrace up to the fist reads apart from the navy and the plate
+  else sh.tube([sF2, fa.mid, fa.end], [3.2, 2.8, 2.4], "bBc", 1, { body: "sleeveF", weld: true });
   // lifted, the fist and horn are in FRONT of his face's lower half (held from the near-front side), over the haft
   const fz = hk != null ? (hk > 0.55 ? 6.05 : 5.3) : p.ft ? (p.fz ?? (p.ft[0] < 8 && p.ft[1] > 6 ? 5.3 : 1.2)) : p.free ? (p.fz ?? 1.2) : hipK > 0.5 ? 5.3 : 5.6;
   if (hk != null) {
@@ -253,7 +260,9 @@ export const drawSide = (sh, F, o = {}) => {
   // in the march the skirt's front stays behind the carried haft (at least 2 px of clear between them)
   const haftX = (y) => hdN[0] - Math.tan(a) * (y - hdN[1]);
   const sc = S ? soft(S.c[0] * 1.6, 2) : -vx * 1.5;
-  skirt(sh, P, [C[0] * 0.35 + P[0] * 0.65, P[1] - 9.5], kN, kF, sc, 3.9, { diamond: true, maxFront: p.upright != null && p.upK == null ? haftX(P[1]) - 2.5 : undefined });
+  // the skirt's top always meets the belt under the chest stamp (a big breath lifts the chest 2 px: the skirt stretches up to
+  // it, never a hole between belt and skirt: owner, levy "his body separates")
+  skirt(sh, P, [C[0] * 0.35 + P[0] * 0.65, Math.min(P[1] - 9.5, Cl[1] + 9.2)], kN, kF, sc, 3.9, { diamond: true, maxFront: p.upright != null && p.upK == null ? haftX(P[1]) - 2.5 : undefined });
   const dC = [Math.round(sh.gx(Cl[0])) - Math.round(sh.gx(C[0])), Math.round(sh.gy(Cl[1])) - Math.round(sh.gy(C[1]))];
   // his bulk (owner: "too thin"): the back plate's edge seen past the breastplate, so the trunk is as deep as the idle's is broad
   sh.poly([[Cl[0] - 4.5, Cl[1] - 1.5], [Cl[0] - 7.6, Cl[1] - 0.6], [Cl[0] - 8, Cl[1] + 4], [Cl[0] - 7.2, Cl[1] + 9.4], [Cl[0] - 4.5, Cl[1] + 9.4]], STEEL_M, 4.1);
@@ -263,7 +272,7 @@ export const drawSide = (sh, F, o = {}) => {
   { const fx = R.clamp(sF[0] + dC[0], Cl[0] + 5, Cl[0] + 7), d = Math.hypot(fa.mid[0] - sF2[0], fa.mid[1] - sF2[1]) || 1, k = Math.min(1, 4 / d);
     sh.tube([[fx, sF2[1] + dC[1]], [fx + (fa.mid[0] - sF2[0]) * k, sF2[1] + dC[1] + (fa.mid[1] - sF2[1]) * k]], [2.6, 2.4], "bBc", 4.45, { body: "sleeveF", weld: true });
     sh.stamp(PAUL_F, fx, sF[1] + dC[1], 4.6, { ax: 2, ay: 2 }); }   // the twist swings it, the chest's edge holds it
-  if (o.smear) smear(sh, F, a, butt + LEN - 2, 5.3, o.smear);
+  if (o.smear && !(p.upK > 0.3)) smear(sh, F, a, butt + LEN - 2, 5.3, o.smear);
   // the tassel trails the hand two beats and overshoots (or is thrown by the hand's spring)
   const tw = S ? soft(S.h[0] * G2[1], 3) + (p.sway || 0) * 0.6 : -((hdN[0] - lag1.hdN[0]) * 1.6 + (lag1.hdN[0] - lag2.hdN[0]) * 1.4) + (p.sway || 0) * 0.6;
   halberd(sh, hdN, a, butt, 5.4, { tw, hook: p.upright != null ? 0.4 : 0.6 });
@@ -279,9 +288,30 @@ export const drawSide = (sh, F, o = {}) => {
 
 // ---- toward us (s +1) and away (s -1): viewPose on the side walk; the halberd carried upright in the near fist,
 // out at his side as the idle holds it, its blade turned outboard; the far hand on his belt (the side walk's pose) ----
+// toward / away (owner: "his legs also need some work in the front and back walking views"): Wren's liftLegs
+// (concept/hero-rig-wren.js), the walk on viewPose's timing: the lifted leg bends, its knee a pixel out and its boot rising up
+// to 3-4 px; the planted leg straight under its hip; the hips (and the body over them) shift over the planted foot
+const liftLegs = (V) => {
+  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1) * 0.8;
+  for (const l of V.legs) {
+    l.hip = [l.hip[0] + shift, l.hip[1]];
+    const up = Math.min(3.6, l.lift * 1.15), tuck = Math.min(1, l.lift * 0.4);
+    l.foot = [l.foot[0] - l.side * tuck + shift * 0.3, l.foot[1] - up];
+    const k = 0.5 + Math.min(0.14, l.lift * 0.05), out = Math.min(1, l.lift * 0.4);
+    l.knee = [l.hip[0] + (l.foot[0] - l.hip[0]) * k + l.side * out, l.hip[1] + (l.foot[1] - l.hip[1]) * k];
+  }
+  V.sx += shift; V.N = [V.N[0] + shift, V.N[1]];
+  for (const arm of V.arms) {
+    const same = V.legs.find((l) => l.side === arm.side), other = V.legs.find((l) => l.side !== arm.side);
+    const dy = R.clamp((same.lift - other.lift) / 3, -1, 1) * 2;
+    arm.hd = [arm.hd[0], arm.hd[1] - dy]; arm.el = [arm.el[0], arm.el[1] - dy * 0.5];
+  }
+  return V;
+};
 const drawView = (sh, F, s) => {
-  const V = viewPose(F, BONES, s, { sway: 0.9, hipW: 4.2, footW: 4.2 }), { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
-  const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 12.5, bob + 10.5], el = [tx + rs * 11.2, bob + 5.6], shN = [tx + rs * 7.4, bob + 0.9];
+  const V = liftLegs(viewPose(F, BONES, s, { sway: 0.9, hipW: 4.6, footW: 4.6 })), { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
+  // the near (halberd) arm HANGS from a pauldron seated level with the other one, down to the fist on the haft at his hip
+  const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 10.8, bob + 10.5], el = [tx + rs * 9.6, bob + 5.8], shN = [tx + rs * 7, bob + 0.9];
   // the far arm swings free, as in the side march (viewPose's arm: the hand rises and falls with its swing)
   const fA = V.arms.find((q) => !q.near), shF = [tx + ls * 6.8, bob + 0.9], elF = [tx + ls * 8.6, (bob + 0.9 + fA.hd[1]) / 2 - 0.2], hdF = [tx + ls * 8.2, fA.hd[1]];
   const a = rs * 0.06, front = s > 0;
@@ -308,7 +338,7 @@ const drawView = (sh, F, s) => {
     sh.stamp(CHEST, tx, bob, Z.torso, { ax: 5, ay: 2 });
     sh.stamp(PAUL_F, shF[0], shF[1], Z.paulF, { ax: 2, ay: 2 });
     sh.stamp(HEAD_F, V.N[0], V.N[1], Z.head, { ax: 9, ay: 14 });
-    sh.stamp(PAUL_N, shN[0], shN[1], Z.paulN, { ax: 3, ay: 3 });
+    sh.stamp(PAUL_N, shN[0], shN[1], Z.paulN, { ax: 3, ay: 2 });   // its top level with the far pauldron's
   } else {
     sh.stamp(CHEST_B, tx, bob, Z.torso, { ax: 4, ay: 2 });
     sh.stamp(PAUL_BF, shF[0], shF[1], Z.paulF, { ax: 4, ay: 1 });
@@ -334,7 +364,8 @@ const march = (c) => ({ ...c, pose: (ph) => { const q = c.pose(ph), a = Math.cos
 // game's GUARD leans the planted halberd across his chest and past his face here, so the near fist holds it forward of his
 // chest instead (the march's carry, a little lower) with the haft UPRIGHT and its butt on the ground; the far hand stays on
 // his belt. Everything else in the idle (breath, sway, blink, feet) is the game's.
-const guard = (q, k = 0) => ({ ...q, aN: [1.08 + 0.03 * k, 0.86 - 0.02 * k, 0], wrist: 0, upright: 0.05, plant: 1 });
+// (owner notes: the haft must stand clear AHEAD of him, not over his skirt and legs: the arm reaches down and forward to it)
+const guard = (q, k = 0) => ({ ...q, aN: [1.04 + 0.02 * k, 0.97 - 0.01 * k, 0], wrist: 0, upright: 0.05, plant: 1 });
 const GD = (() => { const q = GAME.idle.pose(0); delete q.blink; return guard({ ...q, rise: 0.5, sway: 0 }); })();
 const LEVY = {
   n: 14, ms: 1300, loop: false, lag: 0.07,

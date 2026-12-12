@@ -202,3 +202,18 @@ less like a mace. Hales body looks a bit too thin now, the shoulder of the arm h
 walking twoards us. Also the halberd design took a step back. his legs also need some work in the front and back walking
 views. his body separates on the sound the levy animation. cutscene version of his wlak has his head being removed.
 ysolde looks great."
+Fifth pass DONE and republished (same Artifact, last seen = `-v5.js` | new; `-v5` cut copies import their own `-v5` board
+copies so "last seen" stays frozen; weak spots `art/briefs/hero-rig-notes-v6.json`):
+- Aldric: `front` back to the v4 three-quarter helm (a face-on helm rebuilt from v4's pixels was not clearly better).
+- Osric: the mace redrawn as the GAME's (sent back once: a flanged gold head still read as a corn cob / lantern): a round
+  light-steel ball (new letters `L`, `V`) with six short gold points, an iron collar, a brown wooden haft, a gold butt; one
+  `drawMace`, every clip and view. Lesson: a weapon reads by the game figure's silhouette and VALUE (pale steel on a dark
+  robe), not by detail; compare against the game's figure at the same zoom before redrawing.
+- Hale: bulk back to the picked idle (legs 3.8 / 3.4 / 3.0 and knee cops, thicker arms, wider side skirt, a back-plate edge
+  from the side); near pauldron level toward us; the halberd redrawn as the idle's (2-px wooden haft, gold collar, broad
+  axe blade, back beak, tassel) everywhere; front / back legs on Wren's `liftLegs`; levy's belt-to-skirt gap closed (the
+  skirt's top always meets the belt under the chest); cut walk16's head no longer lags off the collar (the helm takes its
+  height from the chest, only its x trails). Lessons: a part on a lag must never open a gap with what it sits on (lag only
+  the free direction); compare thickness against the picked idle after every pass (limbs drift thin).
+Still open to the owner: Hale's horn always on the belt or only when used; his tabard's diamond; which acting clips next;
+facing left; Aldric's re-pose.

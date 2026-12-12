@@ -66,7 +66,7 @@ const idlePose = (ph) => {
   return { ...GD, rx: 0.55 * wgt, drop: 0.25 * (1 - wgt * wgt) + 0.15 * (freeF + freeN), rise, lean: 0.012 * b - 0.004 + (0.6 * (wlate - wgt)) / 15,
     twist: 0.08 * wgt, hx: 0.75 * turn, hy: 0, sway: 0.5 * Math.sin(TAU * ph + 0.4),
     fN: [GD.fN[0] + 0.6 * freeN, 0.35 * freeN], fF: [GD.fF[0] - 0.6 * freeF, 0.35 * freeF], rN: 0.25 * freeN, rF: 0.25 * freeF,
-    aN: [1.08 + 0.025 * h3 - 0.03 * wgt, 0.86 + 0.02 * h3, 0], upright: 0.05 + 0.012 * h1,
+    aN: [1.04 + 0.02 * h3 - 0.02 * wgt, 0.965 + 0.01 * h3, 0], upright: 0.05 + 0.012 * h1,
     ft: BELT(rise, 0.4 * h1, -0.3 * b), blink: ph >= 0.84 && ph < 0.9 ? 1 : 0, mouth: 0 };
 };
 const I0 = (() => { const q = idlePose(0); delete q.blink; return q; })();
