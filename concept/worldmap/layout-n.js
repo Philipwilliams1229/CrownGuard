@@ -1,0 +1,269 @@
+// ============ World map rework, round 2, option N: HEADLAND AND GULF (a sketch) ============
+// Brief: art/briefs/worldmap-round1.md, "Round 2". Format: the header of ./kit.js.
+//
+// THE IDEA. One mainland wrapped round ONE deep gulf, the Kingsgulf, that comes in from the south through the
+// Narrows and runs north-north-east to a drowned head. The Crownlands are the headland between the gulf and the
+// Sunrise Sea, hung on the mainland by a narrow neck (the King's Gap through the Crownscarp) between the gulf's head
+// and Mourn Bay. Round the gulf, clockwise, stand the Greenwood (its west shore and the whole south-west), the
+// Rimewater (the north, behind the Greyfells and the Rime Edge), the Hollowfen (the drowned ground at the gulf's head
+// and east to Mourn Bay) and the Crownlands: the story's march is one clockwise trip round the gulf, from the Vale
+// Road outpost at the Narrows to Kingshold, which faces it across the same Narrows.
+//
+// THE WATER. The Aldwater rises at the Glacier of the Ald under the Ice Crown, runs south-east across the Rimewater,
+// cuts the Aldgate Gorge between the Greyfells and the Rime Edge, crosses the fen's west and breaks into a drowned
+// delta at the gulf's head. Jarl's Fjord is a long sea loch from the north coast down to the Rime Edge, its head
+// (Saltgrave Strand) inside the fen. The Kingswater crosses the headland and splits round Kingshold's island just
+// above its mouth at the headland's tip.
+//
+// THE BORDERS
+//   Greenwood | Rimewater    the Greyfells, crossed at the Ravengate
+//   Rimewater | Hollowfen    the Rime Edge (an escarpment), cut by the Aldgate Gorge; at the coast, Jarl's Fjord
+//   Greenwood | Hollowfen    the soft one: meadow to reed to fen across the Aldwater's lower course and delta
+//   Hollowfen | Crownlands   the Crownscarp across the neck (the King's Gap), the gulf's head and Mourn Bay
+//   Greenwood | Crownlands   the Kingsgulf itself and the Narrows
+//   Rimewater | Crownlands   they never touch
+//
+// THE COAST, by region: the Rimewater's west and north are shattered fjords with a few skerries; its north-east a
+// smooth high cliff sweep. The Hollowfen's east coast is low, ragged and drowned, with two islets. The Crownlands
+// are cliff all round (a sweep on the Sunrise Sea, Kestrel Head into the gulf). The Greenwood has a long smooth
+// sandy west coast with one cape (Ravenscar), coves and river mouths on the south, beaches on the gulf.
+
+const blob = (x, y, r, k = 0) => [0, 1, 2, 3, 4, 5, 6].map((i) => {
+  const a = (i / 7) * 6.283 + k, s = r * (0.75 + 0.5 * (((i * 7 + k * 10) % 5) / 5));
+  return [Math.round(x + Math.cos(a) * s * 1.2), Math.round(y + Math.sin(a) * s * 0.85)];
+});
+
+const COAST = [
+  // the Rimewater's west coast, from the Greyfells' foot north: shattered, fjord after fjord
+  [110, 470], [92, 446], [132, 430], [180, 422], [218, 418], [176, 408], [122, 398],    // Frostwake Fjord
+  [95, 370], [112, 342], [150, 332], [118, 312], [98, 282],                             // the Skerry Way
+  [116, 246], [148, 236], [112, 218], [130, 192], [168, 182], [198, 176], [158, 162],   // Whale Fjord
+  [138, 124], [186, 96], [248, 88], [298, 108], [318, 140], [330, 152], [340, 112],     // Hrafn Fjord
+  [398, 74], [440, 72], [450, 96], [456, 108], [466, 90], [478, 68],                    // Wolfsound
+  // the north coast: a long glacier-fronted sweep in the middle, then firths
+  [540, 58], [598, 56], [618, 76], [628, 94], [640, 74],                                // Seal Fjord
+  [700, 62], [760, 58], [820, 64], [880, 70], [914, 96], [932, 132], [946, 94], [968, 76], // Kraken Firth
+  [1010, 72], [1042, 74],
+  // JARL'S FJORD: a long sea loch south to the Rime Edge, its head (Saltgrave Strand) in the fen
+  [1046, 130], [1046, 190], [1054, 250], [1072, 305], [1084, 350], [1096, 400], [1118, 428], [1145, 432],
+  [1170, 420], [1160, 385], [1136, 340], [1114, 280], [1104, 210], [1106, 140], [1112, 74],
+  // the Rimewater's north-east: one smooth high cliff sweep
+  [1180, 70], [1252, 84], [1322, 110], [1384, 150], [1424, 204], [1452, 262], [1462, 322], [1455, 382],
+  // the Hollowfen's drowned east coast
+  [1478, 420], [1452, 448], [1492, 480], [1462, 514], [1494, 548], [1456, 584], [1478, 620], [1442, 650],
+  // MOURN BAY, in to the neck
+  [1380, 664], [1322, 672], [1262, 684], [1222, 700],
+  // the Crownlands: a cliff sweep down the Sunrise Sea, Kestrel... no: the Iron's mouth, Blackcliff, the tip
+  [1250, 734], [1318, 760], [1378, 800], [1416, 858], [1424, 918], [1444, 958], [1422, 1006], [1430, 1066],
+  [1402, 1128], [1370, 1190], [1320, 1240], [1250, 1284], [1200, 1312], [1160, 1328], [1100, 1336],
+  [1040, 1336], [990, 1318], [956, 1284],                                               // the tip: the Narrows' east side
+  // the gulf's east shore (the Crownlands' cliffs), north to the neck; Kestrel Head juts into it
+  [962, 1222], [972, 1150], [984, 1082], [996, 1012], [1030, 986], [1078, 962], [1092, 936], [1064, 914], [1034, 904], [1036, 880],
+  [1052, 812], [1070, 752], [1086, 708],
+  // THE GULF'S DROWNED HEAD: ragged, the Aldwater's delta mouths
+  [1070, 672], [1046, 656], [1022, 670], [996, 652], [970, 664], [946, 646], [924, 662],
+  // the gulf's west shore (the Greenwood's beaches and coves), south to the Narrows
+  [904, 702], [876, 762], [856, 830], [834, 900], [816, 968], [800, 1040], [786, 1110], [778, 1180],
+  [782, 1240], [812, 1280], [842, 1300],                                                // the Narrows' west cape
+  // the Greenwood's south coast: coves, the Thorn's and the Millrace's mouths
+  [812, 1326], [760, 1332], [702, 1322], [660, 1332], [606, 1330], [585, 1316], [560, 1332], [512, 1354], [462, 1342],
+  [400, 1350], [342, 1330], [282, 1346], [222, 1322], [172, 1282], [132, 1222],
+  // the Greenwood's west coast: one long smooth sandy sweep, Ravenscar's cape
+  [104, 1140], [90, 1050], [86, 960], [96, 880], [118, 822], [150, 814], [166, 800], [142, 780], [124, 764], [114, 700], [116, 620],
+  [114, 540],
+];
+
+// the shared borders
+const GF = [[-60, 470], [110, 470], [200, 458], [300, 452], [420, 448], [540, 442], [660, 430], [760, 415], [800, 405]];
+const RE = [[800, 405], [880, 400], [960, 395], [1040, 390], [1100, 382], [1160, 375], [1250, 377], [1350, 382], [1455, 388], [1580, 390]];
+const SOFT = [[800, 405], [840, 440], [810, 480], [855, 500], [830, 540], [880, 565], [860, 605], [905, 650], [935, 690]];
+const GULFMID = [[935, 690], [910, 760], [900, 840], [890, 920], [895, 1000], [890, 1080], [880, 1160], [870, 1240], [897, 1295], [900, 1500]];
+const NB = [[935, 690], [1000, 690], [1060, 705], [1100, 716], [1150, 720], [1200, 712], [1230, 700], [1320, 690], [1580, 690]];
+
+export default {
+  name: "N: headland and gulf",
+  note:
+    "One mainland wrapped round one deep gulf, the Kingsgulf, which comes in from the south through the Narrows to " +
+    "a drowned head. The Crownlands are the headland between the gulf and the Sunrise Sea, hung on the mainland by a " +
+    "narrow neck (the King's Gap). The Greenwood holds the gulf's west shore and the south-west, the Rimewater the " +
+    "north behind the Greyfells and the Rime Edge, the Hollowfen the drowned ground at the gulf's head. The story is " +
+    "one clockwise trip round the gulf, from the Vale Road at the Narrows to Kingshold across the same Narrows.",
+  size: { w: 1520, h: 1400 },
+
+  land: [
+    COAST,
+    blob(58, 300, 9, 0.4), blob(68, 196, 8, 1.3), blob(104, 70, 8, 2.0),          // skerries off the fjord coast
+    blob(902, 1040, 13, 0.7),                                                     // Gull Holm, in the gulf
+    blob(1512, 470, 8, 0.3), blob(1512, 604, 7, 1.9),                             // the fen's drowned islets
+  ],
+
+  regions: {
+    rime: [[-60, -60], [1580, -60], ...RE.slice().reverse(), ...GF.slice(0, -1).reverse()],
+    hollow: [...RE, ...NB.slice().reverse(), ...SOFT.slice(1, -1).reverse()],
+    crown: [...NB, [1580, 1500], ...GULFMID.slice().reverse().slice(0, -1)],
+    greenwood: [...GF, ...SOFT.slice(1), ...GULFMID.slice(1), [-60, 1500]],
+  },
+
+  ranges: [
+    // the Greyfells, with the Ravengate between its two parts
+    { pts: [[140, 462], [238, 456]], w: 16 },
+    { pts: [[308, 452], [420, 448], [540, 442], [660, 430], [808, 406]], w: 20 },
+    // the Rime Edge: west of Jarl's Fjord (the Aldgate Gorge between it and the Greyfells), and east of it
+    { pts: [[872, 400], [960, 395], [1040, 390]], w: 18 },
+    { pts: [[1172, 376], [1250, 377], [1350, 382], [1440, 388]], w: 18 },
+    // the Rimewater's mountains: the Hrafnfells, the Ice Crown, the Frost Teeth
+    { pts: [[300, 322], [360, 302], [420, 292]], w: 18 },
+    { pts: [[610, 205], [700, 222], [780, 258], [860, 272], [950, 266], [1010, 244]], w: 26 },
+    { pts: [[1200, 160], [1270, 205], [1340, 270]], w: 22 },
+    // the Crownscarp across the neck, the King's Gap between its two parts
+    { pts: [[1090, 714], [1132, 720]], w: 10 },
+    { pts: [[1168, 720], [1212, 710]], w: 10 },
+    // the Greyhelm Edge, the headland's crag line
+    { pts: [[1180, 1002], [1250, 1006], [1320, 1016]], w: 12 },
+  ],
+
+  rivers: [
+    { name: "The Aldwater", w: 7, pts: [[540, 168], [590, 230], [660, 290], [740, 340], [810, 375], [858, 405], [895, 452], [925, 505], [934, 550], [940, 585], [955, 625], [966, 660]] },
+    { name: "the Ald's east mouth", w: 3, pts: [[940, 585], [985, 604], [1020, 615], [1048, 652]], even: true },
+    { name: "The Isa", w: 4, pts: [[300, 290], [270, 278], [240, 270], [200, 262], [150, 255]] },
+    { name: "The Drake", w: 4, pts: [[880, 250], [870, 225], [860, 200], [865, 160], [880, 110], [905, 90]] },
+    { name: "Grave Water", w: 4, pts: [[1012, 430], [1045, 450], [1080, 455], [1110, 430]] },
+    { name: "The Bellwater", w: 4, pts: [[1200, 398], [1230, 450], [1270, 470], [1310, 470], [1360, 450], [1420, 432], [1470, 432]] },
+    { name: "The Lantern", w: 4, pts: [[1300, 548], [1340, 562], [1380, 575], [1415, 585], [1470, 590]] },
+    { name: "The Drown", w: 4, pts: [[1235, 550], [1210, 580], [1190, 600], [1182, 640], [1205, 692]] },
+    { name: "Cairn Water", w: 3, pts: [[1095, 478], [1065, 498], [1040, 520], [1025, 560], [1020, 600]] },
+    { name: "The Iron", w: 4, pts: [[1140, 870], [1170, 910], [1215, 960], [1280, 965], [1340, 935], [1400, 950], [1446, 962]] },
+    { name: "The Kingswater", w: 4, pts: [[1160, 998], [1150, 1080], [1160, 1150], [1172, 1182], [1140, 1222], [1150, 1282], [1190, 1312], [1196, 1330]] },
+    { name: "Kingshold's east arm", w: 4, pts: [[1172, 1182], [1222, 1202], [1240, 1260], [1215, 1302], [1190, 1312]] },
+    { name: "The Thorn", w: 4, pts: [[720, 1080], [680, 1140], [660, 1190], [655, 1240], [665, 1330]] },
+    { name: "The Millrace", w: 4, pts: [[530, 1120], [515, 1180], [505, 1250], [508, 1300], [512, 1352]] },
+    { name: "Wolfrun", w: 4, pts: [[330, 990], [270, 1010], [220, 1030], [160, 1045], [90, 1050]] },
+  ],
+
+  lakes: [
+    { name: "Foxmere", x: 450, y: 1235, rx: 16, ry: 9 },
+    { name: "Oakmere", x: 370, y: 1195, rx: 16, ry: 9 },
+    { name: "Bramble Tarn", x: 255, y: 1160, rx: 12, ry: 8 },
+    { name: "Frostmere", x: 290, y: 150, rx: 16, ry: 9 },
+    { name: "Bergwater", x: 800, y: 165, rx: 16, ry: 9 },
+    { name: "The Muster Tanks", x: 1235, y: 810, rx: 10, ry: 6 },
+    { name: "Ford Mere", x: 1190, y: 890, rx: 10, ry: 6 },
+    { name: "Undercliff Tarn", x: 1290, y: 1172, rx: 10, ry: 6 },
+    { name: "Saltgrave Pool", x: 1170, y: 460, rx: 10, ry: 6 },
+    { name: "Causeway Mere", x: 1230, y: 470, rx: 10, ry: 6 },
+    { name: "Bell Pool", x: 1305, y: 490, rx: 10, ry: 6 },
+    { name: "The Stillmere", x: 1400, y: 525, rx: 18, ry: 10 },
+    { name: "Lantern Pool", x: 1410, y: 605, rx: 10, ry: 6 },
+    { name: "Abbeymere", x: 1360, y: 600, rx: 14, ry: 8 },
+    { name: "Wight Pool", x: 1268, y: 635, rx: 10, ry: 6 },
+    { name: "The Drowned Heart", x: 1262, y: 530, rx: 34, ry: 18 },
+    { name: "Reedmaze Pool", x: 975, y: 470, rx: 12, ry: 7 },
+    { name: "Weir Pool", x: 915, y: 600, rx: 10, ry: 6 },
+    { name: "The Dust Mere", x: 1028, y: 600, rx: 10, ry: 6 },
+  ],
+
+  woods: [
+    { x: 560, y: 820, rx: 110, ry: 80 },                                     // the Eldwood
+    { x: 450, y: 520, rx: 90, ry: 30 },                                      // the deep wood under the Greyfells
+    { x: 380, y: 980, rx: 60, ry: 40 }, { x: 200, y: 620, rx: 40, ry: 30 }, { x: 620, y: 1050, rx: 50, ry: 30 },
+    { x: 480, y: 330, rx: 70, ry: 26 }, { x: 980, y: 330, rx: 60, ry: 20 },  // snowline taiga above the borders
+    { x: 1275, y: 655, rx: 40, ry: 14 },                                     // the dead wood of Wightwood
+    { x: 1310, y: 880, rx: 30, ry: 20 },                                     // the King's Chase
+  ],
+
+  places: [
+    { name: "Kingshold", x: 1190, y: 1240, kind: "capital" },
+    { name: "The King's Gap", x: 1150, y: 720, kind: "pass" },
+    { name: "The Ravengate", x: 272, y: 455, kind: "pass" },
+    { name: "The Aldgate Gorge", x: 840, y: 402, kind: "pass" },
+    { name: "Glacier of the Ald", x: 530, y: 150, kind: "ruin" },
+    { name: "Gull Holm", x: 902, y: 1040, kind: "isle" },
+    { name: "Gullhaven", x: 600, y: 1320, kind: "port" },
+    { name: "The Marshal's sea-keep", x: 1060, y: 965, kind: "fort" },
+    { name: "Narrows Light", x: 845, y: 1295, kind: "fort" },
+    { name: "Saltmouth", x: 1440, y: 640, kind: "port" },
+  ],
+
+  labels: [
+    { t: "THE GREENWOOD", x: 450, y: 900, size: 12 },
+    { t: "THE RIMEWATER", x: 640, y: 330, size: 12 },
+    { t: "THE HOLLOWFEN", x: 1150, y: 580, size: 10 },
+    { t: "THE CROWNLANDS", x: 1220, y: 1110, size: 10 },
+    { t: "The Kingsgulf", x: 900, y: 900, size: 10 },
+    { t: "The Narrows", x: 897, y: 1330, size: 7 },
+    { t: "Mourn Bay", x: 1340, y: 690, size: 7 },
+    { t: "Jarl's Fjord", x: 1080, y: 160, size: 7 },
+    { t: "The Greyfells", x: 450, y: 475, size: 7 },
+    { t: "The Rime Edge", x: 1300, y: 368, size: 7 },
+    { t: "The Ice Crown", x: 800, y: 300, size: 7 },
+    { t: "The Crownscarp", x: 1150, y: 700, size: 6 },
+    { t: "The Eldwood", x: 560, y: 830, size: 7 },
+    { t: "The Whale Road", x: 700, y: 28, size: 11 },
+    { t: "The Western Ocean", x: 50, y: 680, size: 9 },
+    { t: "The Sunrise Sea", x: 1480, y: 1100, size: 9 },
+    { t: "The Southern Sea", x: 450, y: 1390, size: 9 },
+  ],
+
+  pos: {
+    gw1: [735, 1210],          // the Vale Road: the outpost at the Narrows, across the water from Kingshold
+    gw2: [655, 1240],          // Thornbrook, on the Thorn
+    gullwick: [578, 1298],     // Gullwick Sands
+    millrace: [505, 1250],
+    foxmere: [430, 1260],
+    gw3: [350, 1220],          // Oakmere
+    bramblewick: [275, 1180],
+    gw4: [300, 1095],          // the Barrowfields: the old downland, a goblin-held burgh
+    wolfrun: [220, 1030],
+    thistlecrag: [185, 945],
+    kingstones: [230, 872],
+    ravenscar: [175, 800],     // the sea cliff on Ravenscar's cape
+    blackbriar: [215, 720],
+    cinderholt: [260, 640],
+    gw5: [310, 560],           // the Warrens, in the hills under the Greyfells by the Ravengate
+    frostwake: [235, 405],     // over the Ravengate, down to the strand at Frostwake Fjord's head
+    skerryway: [170, 335],
+    icefjord: [240, 270],
+    whalebone: [215, 185],
+    frostmere: [290, 172],
+    runestead: [385, 190],
+    wolfsound: [455, 125],
+    glacierfoot: [540, 172],   // the jarl's ring-fort under the Glacier of the Ald
+    sealrocks: [625, 115],
+    saltreach: [710, 82],
+    bergwater: [790, 140],
+    drakesfell: [860, 200],
+    krakenfirth: [935, 145],
+    skaldhold: [1025, 200],
+    jarlsfjord: [1050, 285],   // on the loch's west shore, under the Rime Edge
+    hl1: [1080, 455],          // the Grave Road, down off the Edge to the loch's head
+    saltgrave: [1155, 448],    // Saltgrave Strand, the loch's head
+    hl2: [1230, 450],
+    bellmarsh: [1310, 470],
+    stillmere: [1390, 500],
+    lanternfen: [1415, 585],
+    abbeymere: [1350, 625],
+    hl3: [1270, 615],          // Wightwood: the half-drowned keep in the dead wood
+    drownholm: [1190, 600],
+    barrowdowns: [1120, 540],  // the fen's one dry rise
+    hl4: [1040, 520],
+    reedmaze: [960, 490],
+    lichgate: [890, 520],
+    deadweir: [940, 585],
+    hl5: [1020, 615],          // the Throne of Dust, in the delta at the gulf's drowned head
+    ir1: [1150, 755],          // the King's Road, up through the King's Gap
+    muster: [1225, 790],
+    ir2: [1300, 830],
+    brinewick: [1398, 870],
+    ironmouth: [1340, 935],
+    gallowscross: [1250, 925],
+    ir3: [1170, 910],          // Ironford
+    kestrel: [1110, 935],      // Kestrel Head, the Marshal's sea-keep on the gulf
+    ir4: [1100, 1025],         // Greyhelm
+    coldwater: [1150, 1080],
+    crowstair: [1230, 1060],
+    wardenmoor: [1310, 1080],
+    blackcliff: [1370, 1150],
+    undercliff: [1285, 1195],
+    ir5: [1190, 1240],         // the Citadel Gate, on Kingshold's river island
+  },
+};

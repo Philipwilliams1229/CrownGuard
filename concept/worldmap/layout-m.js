@@ -15,8 +15,9 @@
 //
 // THE BORDERS
 //   Rimewater | Greenwood    the Greyfells, crossed at the Ravengate
-//   Rimewater | Crownlands   the Rimewall, cut by the Kingsgate Gorge (the Aldwater)
-//   Rimewater | Hollowfen    the Hoarfirth (the Rimewall's tail runs down to its head)
+//   Rimewater | Crownlands   the Hollin Edge and the Ice Crown, the Ald Vale's two walls, meeting at the Kingsgate
+//                            Gorge (the Aldwater); east of the Ice Crown the Wyrd Moor, then the Hoarfell
+//   Rimewater | Hollowfen    the Hoarfirth
 //   Greenwood | Crownlands   the Eldscarp, a wooded escarpment from the wall down to the gulf's head
 //   Crownlands | Hollowfen   the Mourn Sound; above its head the one SOFT blend, the Sallow Marsh (fingers)
 //   Greenwood | Hollowfen    they never meet: the peninsula and the Ald valley lie between them
@@ -58,10 +59,18 @@ const COAST = [
   [1404, 350], [1346, 366], [1290, 378], [1232, 394], [1176, 410], [1132, 428], [1108, 446], [1126, 460],
   [1170, 462], [1226, 456], [1272, 449], [1336, 440], [1398, 428], [1462, 414],
   // ---- the Hollowfen's drowned coast: low, ragged, lagoons and sand-islets, uneven spacing ----
-  [1470, 452], [1436, 472], [1462, 492], [1478, 540], [1446, 552], [1452, 574], [1496, 610],
-  [1492, 652], [1440, 662], [1448, 690], [1488, 706], [1468, 760], [1432, 768], [1424, 792],
-  [1458, 806], [1440, 858], [1416, 884], [1424, 920], [1398, 950], [1404, 990], [1376, 1030],
-  [1350, 1056], [1352, 1048], [1330, 1072], [1302, 1080], [1272, 1064], [1240, 1088], [1206, 1086],
+  // the dune run: the one smooth stretch
+  [1478, 460], [1488, 520], [1494, 580],
+  // the Bell Inlet: a long tidal inlet up to the Bellwater's mouth
+  [1500, 600], [1474, 604], [1450, 609], [1470, 618], [1500, 628],
+  // the ragged marsh edge
+  [1494, 650], [1480, 662], [1492, 676], [1474, 688], [1488, 704], [1470, 716], [1478, 740],
+  // the Lantern Inlet
+  [1474, 756], [1450, 764], [1432, 771], [1452, 782], [1480, 792],
+  // the Mournlagoon's inner shore, behind the bar
+  [1462, 810], [1438, 830], [1430, 870], [1420, 910], [1404, 948],
+  // the drowned south-east corner
+  [1410, 980], [1390, 998], [1398, 1018], [1370, 1032], [1358, 1058], [1330, 1050], [1316, 1074], [1302, 1080], [1272, 1064], [1240, 1088], [1206, 1086],
   [1182, 1066], [1162, 1074], [1146, 1040],
   // up the Mourn Sound's east (fen) shore to its head
   [1150, 1000], [1134, 968], [1140, 930], [1128, 880], [1118, 836], [1100, 790], [1078, 752], [1052, 724],
@@ -77,13 +86,20 @@ const COAST = [
   [702, 812], [652, 846], [604, 878], [578, 898], [558, 928], [528, 936], [500, 944], [482, 968], [456, 986], [430, 1000], [410, 1016],
   [356, 1050], [304, 1094], [258, 1140],
   // the Greenwood's south-west cape, then its west coast: one long sweep of beach, the Wolfrun's mouth, cliffs at Ravenscar
-  [208, 1158], [158, 1136], [124, 1090], [92, 1030], [70, 960], [62, 900], [66, 840], [78, 780], [96, 724],
-  [112, 680], [118, 630], [106, 596],
+  [208, 1158], [158, 1136], [124, 1090], [92, 1030], [72, 968],
+  // Wolfrun Bay: the river's mouth behind a hooked sand spit
+  [94, 960], [116, 950], [132, 928], [124, 906], [100, 892], [74, 892], [52, 900], [36, 884], [44, 862], [62, 850],
+  [72, 842], [80, 812], [98, 800], [90, 780], [96, 752],
+  // Ravenscar: two cliff heads and the cove between
+  [80, 730], [92, 708], [122, 698], [112, 680], [86, 668], [96, 648], [118, 632], [106, 596],
 ];
 
-// The wall: west coast to the Hoarfirth's head (Greyfells | Ravengate | Rimewall | Kingsgate | Rimewall east).
-const RIDGE = [[60, 560], [150, 530], [250, 505], [350, 500], [440, 486], [480, 480], [520, 482], [600, 496],
-  [680, 505], [760, 500], [840, 492], [920, 474], [1000, 452], [1070, 440], [1108, 448]];
+// The Rimewater's south border, west coast to the Hoarfirth's head: the Greyfells | the Ravengate | the Hollin Edge |
+// the Kingsgate Gorge | the Ice Crown | the Wyrd Moor | the Hoarfell.
+// (Not one wall: it drops to y 650 at the west coast, so the Rimewater comes down the west as a highland arm,
+// and climbs to y 346 at the Kingsgate, where the Ald valley reaches up as a wedge to the glacier.)
+const RIDGE = [[40, 652], [100, 640], [170, 605], [250, 562], [330, 530], [400, 505], [440, 494], [470, 500],
+  [492, 524], [516, 498], [560, 470], [584, 430], [620, 404], [680, 394], [740, 380], [800, 362], [830, 354], [870, 346], [910, 358], [960, 384], [1010, 410], [1060, 434], [1108, 448]];
 // The Hoarfirth's mid-line, head to mouth.
 const FIRTH = [[1108, 448], [1170, 438], [1250, 420], [1330, 404], [1420, 390], [1580, 380]];
 // Crownlands | Hollowfen above the sound: the Sallow Marsh, a soft border of fingers.
@@ -94,7 +110,7 @@ const SOUND = [[1052, 722], [1074, 790], [1092, 870], [1104, 960], [1118, 1050],
 // The Westering Gulf's mid-line, open sea to the head.
 const GULF = [[620, 1490], [610, 1300], [640, 1120], [680, 980], [710, 870], [736, 794]];
 // Greenwood | Crownlands: the Eldscarp, from the wall down to the gulf's head.
-const SCARP = [[736, 794], [690, 760], [700, 712], [650, 676], [668, 626], [620, 580], [640, 540], [600, 496]];
+const SCARP = [[736, 794], [690, 760], [694, 712], [656, 672], [648, 624], [608, 580], [598, 524], [560, 470]];
 
 export default {
   name: "M: the peninsula",
@@ -114,27 +130,30 @@ export default {
     // skerries off the Rime's west coast (the Skerry Isles), one isle in the Hoarfirth's mouth
     blob(24, 470, 9, 0.4), blob(30, 385, 11, 1.2), blob(80, 300, 7, 2.1), blob(1500, 360, 10, 0.9), blob(1040, 196, 8, 0.5, 1.4, 0.7),
     // sand-islets in the fen's drowned corner and the Mourn Sound's mouth
-    blob(1150, 1135, 12, 1.7, 1.6, 0.6), blob(1210, 1130, 9, 0.2, 1.5, 0.6), blob(1500, 820, 8, 2.6, 0.7, 1.4),
+    blob(1150, 1135, 12, 1.7, 1.6, 0.6), blob(1210, 1130, 9, 0.2, 1.5, 0.6), [[1458, 824], [1470, 850], [1476, 890], [1468, 930], [1452, 950], [1460, 920], [1462, 880], [1452, 842]],   // the bar
+    
     // the Isle of Gulls in the Westering Gulf
     blob(560, 1190, 14, 1.1, 1.3, 0.8),
   ],
 
   regions: {
-    rime: [[-60, -60], [1580, -60], ...FIRTH.slice().reverse(), ...RIDGE.slice().reverse(), [-60, 524]],
-    greenwood: [[-60, 560], ...RIDGE.slice(0, 8), ...SCARP.slice().reverse().slice(1), ...GULF.slice().reverse().slice(1), [-60, 1490]],
-    crown: [...RIDGE.slice(7), ...MARSH.slice(1), ...SOUND.slice(1), ...GULF, ...SCARP.slice(1)],
+    rime: [[-60, -60], [1580, -60], ...FIRTH.slice().reverse(), ...RIDGE.slice().reverse(), [-60, 652]],
+    greenwood: [[-60, 652], ...RIDGE.slice(0, 11), ...SCARP.slice().reverse().slice(1), ...GULF.slice().reverse().slice(1), [-60, 1490]],
+    crown: [...RIDGE.slice(10), ...MARSH.slice(1), ...SOUND.slice(1), ...GULF, ...SCARP.slice(1)],
     hollow: [...FIRTH, [1580, 1490], ...SOUND.slice().reverse(), ...MARSH.slice().reverse().slice(1)],
   },
 
   ranges: [
-    // the Greyfells, west of the Ravengate
-    { pts: [[88, 550], [170, 524], [260, 504], [350, 498], [440, 486]], w: 20 },
-    // the Rimewall, the Ravengate to the Kingsgate Gorge, then east of the gorge to the Hoarfirth's head
-    { pts: [[520, 484], [600, 496], [680, 505], [760, 500], [818, 494]], w: 24 },
-    { pts: [[866, 488], [920, 474], [1000, 452], [1060, 440], [1098, 446]], w: 22 },
-    // the Hrafnfells (the Rime's unmarched west) and the Ice Crown (the Aldwater's glacier on its north face)
+    // the Greyfells: from the west coast north-east to the Ravengate (the Rime's highland arm above the Greenwood)
+    { pts: [[104, 632], [170, 600], [250, 558], [330, 526], [430, 494]], w: 20 },
+    // the Hollin Edge: the Ald valley's west wall, the Ravengate up to the Kingsgate Gorge
+    { pts: [[556, 466], [584, 428], [620, 402], [680, 392], [740, 378], [800, 360], [836, 352]], w: 22 },
+    // the Ice Crown: the valley's east wall, from the gorge down to the Wyrd Moor (the glacier on its north face)
+    { pts: [[900, 356], [960, 384], [1004, 406]], w: 26 },
+    // the Hoarfell: the short last range, the Wyrd Moor to the Hoarfirth's head
+    { pts: [[1060, 432], [1100, 446]], w: 14 },
+    // the Hrafnfells (the Rime's unmarched west)
     { pts: [[190, 360], [270, 380], [360, 372], [410, 400]], w: 20 },
-    { pts: [[930, 392], [990, 378], [1050, 372], [1100, 384]], w: 22 },
     // the Drakefells, round Drakesfell
     { pts: [[1150, 350], [1200, 336], [1250, 340]], w: 16 },
     // the Barrow Rise: the fen's one dry ground
@@ -145,16 +164,16 @@ export default {
     { name: "The Aldwater", w: 7, pts: [[952, 326], [918, 292], [886, 322], [864, 396], [850, 446], [840, 488], [834, 560],
       [848, 640], [858, 720], [870, 800], [848, 846], [850, 912], [890, 976], [926, 1048], [956, 1118], [960, 1188]] },
     { name: "Kingshold's east arm", w: 6, pts: [[870, 800], [912, 846], [916, 920], [890, 976]] },
-    { name: "The Isa", w: 4, pts: [[616, 440], [602, 370], [590, 292], [560, 252], [497, 242]] },
+    { name: "The Isa", w: 4, pts: [[628, 370], [604, 340], [590, 292], [560, 252], [497, 242]] },
     { name: "The Drake", w: 4, pts: [[1190, 360], [1200, 272], [1240, 226], [1280, 196]] },
     { name: "The Iron", w: 4, pts: [[974, 928], [996, 954], [1020, 970], [1076, 980]] },
     { name: "The Coldwater", w: 4, pts: [[880, 1036], [840, 1052], [805, 1064], [774, 1074]] },
     { name: "The Thornbrook", w: 4, pts: [[516, 720], [556, 780], [585, 830], [602, 878]] },
     { name: "The Millrace", w: 4, pts: [[410, 840], [440, 890], [452, 930], [456, 984]] },
-    { name: "The Wolfrun", w: 4, pts: [[292, 868], [230, 902], [165, 910], [64, 918]] },
+    { name: "The Wolfrun", w: 4, pts: [[292, 868], [230, 902], [165, 910], [128, 922]] },
     { name: "Grave Water", w: 4, pts: [[1236, 600], [1208, 546], [1190, 500], [1170, 462]] },
-    { name: "The Bellwater", w: 4, pts: [[1300, 548], [1345, 515], [1384, 556], [1400, 585], [1440, 602], [1484, 600]] },
-    { name: "The Lantern", w: 4, pts: [[1330, 772], [1385, 745], [1428, 774]] },
+    { name: "The Bellwater", w: 4, pts: [[1300, 548], [1345, 515], [1384, 556], [1400, 585], [1440, 604], [1452, 609]] },
+    { name: "The Lantern", w: 4, pts: [[1330, 772], [1385, 745], [1432, 771]] },
     { name: "The Drown", w: 4, pts: [[1240, 930], [1280, 990], [1302, 1078]] },
     { name: "Cairn Water", w: 4, pts: [[1252, 880], [1190, 920], [1136, 960]] },
     { name: "The Wend", w: 4, pts: [[1232, 700], [1140, 690], [1080, 650], [1048, 690], [1052, 722]] },
@@ -182,20 +201,24 @@ export default {
   ],
 
   woods: [
-    { x: 650, y: 625, rx: 32, ry: 60 },                                       // the Eldscarp's hanging wood
-    { x: 300, y: 600, rx: 120, ry: 40 }, { x: 250, y: 790, rx: 60, ry: 50 },   // the Greenwood under the Greyfells; the Thornwood
+    // the Eldscarp's hanging wood: a belt down the whole Greenwood | Crownlands border
+    { x: 566, y: 486, rx: 26, ry: 26 }, { x: 590, y: 530, rx: 26, ry: 30 }, { x: 614, y: 578, rx: 26, ry: 30 },
+    { x: 642, y: 624, rx: 26, ry: 30 }, { x: 660, y: 672, rx: 26, ry: 30 }, { x: 684, y: 718, rx: 24, ry: 28 },
+    { x: 706, y: 764, rx: 22, ry: 22 },
+    { x: 330, y: 640, rx: 90, ry: 34 }, { x: 250, y: 790, rx: 60, ry: 50 },   // the Greenwood under the Greyfells; the Thornwood
     { x: 470, y: 780, rx: 55, ry: 40 }, { x: 180, y: 1060, rx: 40, ry: 30 },
     { x: 920, y: 560, rx: 30, ry: 40 },                                       // the King's Chase
     { x: 1290, y: 900, rx: 40, ry: 30 },                                      // the Wightwood (dead)
     { x: 1300, y: 620, rx: 36, ry: 22 },
-    { x: 300, y: 440, rx: 120, ry: 24 }, { x: 760, y: 420, rx: 70, ry: 26 },   // Rime taiga under the wall
+    { x: 300, y: 440, rx: 120, ry: 24 }, { x: 700, y: 330, rx: 60, ry: 24 },   // Rime taiga
     { x: 1000, y: 330, rx: 40, ry: 16 },
   ],
 
   places: [
     { name: "Kingshold", x: 878, y: 900, kind: "capital" },
-    { name: "Kingsgate Gorge", x: 840, y: 492, kind: "pass" },
-    { name: "The Ravengate", x: 480, y: 482, kind: "pass" },
+    { name: "Kingsgate Gorge", x: 868, y: 354, kind: "pass" },
+    { name: "The Wyrd Moor", x: 1032, y: 422, kind: "pass" },
+    { name: "The Ravengate", x: 492, y: 506, kind: "pass" },
     { name: "The Jarl's Ferry", x: 1236, y: 430, kind: "pass" },
     { name: "Glacier of the Ald", x: 966, y: 336, kind: "ruin" },
     { name: "Jarlshall", x: 1340, y: 330, kind: "hall" },
@@ -212,16 +235,17 @@ export default {
     { t: "THE GREENWOOD", x: 330, y: 720, size: 12 },
     { t: "THE CROWNLANDS", x: 930, y: 1000, size: 8 },
     { t: "THE HOLLOWFEN", x: 1300, y: 720, size: 11 },
-    { t: "The Greyfells", x: 300, y: 520, size: 7 },
-    { t: "The Rimewall", x: 960, y: 500, size: 7 },
-    { t: "The Ice Crown", x: 1010, y: 410, size: 6 },
+    { t: "The Greyfells", x: 230, y: 560, size: 7 },
+    { t: "The Hollin Edge", x: 680, y: 450, size: 7 },
+    { t: "The Hoarfell", x: 1090, y: 470, size: 5 },
+    { t: "The Ice Crown", x: 960, y: 420, size: 6 },
     { t: "The Hrafnfells", x: 300, y: 400, size: 6 },
     { t: "The Hoarfirth", x: 1250, y: 420, size: 7 },
     { t: "The Westering Gulf", x: 600, y: 1080, size: 9 },
     { t: "The Mourn Sound", x: 1120, y: 1000, size: 6 },
     { t: "The Sallow Marsh", x: 1050, y: 560, size: 6 },
     { t: "The Eldscarp", x: 640, y: 690, size: 6 },
-    { t: "The Aldwater", x: 860, y: 600, size: 6 },
+    { t: "The Ald Vale", x: 870, y: 460, size: 6 },
     { t: "Isle of Gulls", x: 560, y: 1218, size: 5 },
     { t: "The Whale Road", x: 760, y: 40, size: 11 },
     { t: "The Western Ocean", x: 110, y: 1300, size: 10 },
