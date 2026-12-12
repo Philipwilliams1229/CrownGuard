@@ -133,9 +133,9 @@ const ATK_1 = [
   "..............aIHaaaaQQQaaVQQQqaaaaaa.........................",  // 32
   "..............aHIa.aVQQQQaaaQqa..aNna.........................",  // 33
   "..............aIHa.aaaaaaaaaaaaa.aNna.........................",  // 34
-  "..............aHIa.aPPPPPalla....aNna.........................",  // 35
-  "..............aHIaaapppppamma....aNna.........................",  // 36
-  "..............aHHaaaaaaaaaaaa....aNna.........................",  // 37
+  "..............aHIa.aPPPPPallaa...aNna.........................",  // 35
+  "..............aHIaaapppppammaa...aNna.........................",  // 36
+  "..............aHHaaaaaaaaaaaaa...aNna.........................",  // 37
   "..............aIa.aVQQQQQQQqa.....aNna........................",  // 38
   "..............aHa.aQQQQQQQQqa.....aNna........................",  // 39
   "..............aa..aQQQQQQQQqa.....aNna........................",  // 40
@@ -189,17 +189,17 @@ const ATK_2 = [
   "..............aHHhhhhaakKka.....aNna..........................",  // 23
   "..............aHHhhhhhaSaKkaa...aaNna.........................",  // 24
   "..............aHHaSSSSSSSSwma....aNna.........................",  // 25
-  "..............aHHaSSSSSSSSCcaaakaaaaa.........................",  // 26
-  "..............aHIaSSSSSSSSSsaqqaaLKKa.........................",  // 27
+  "..............aHHaSSSSSSSSCca...aaaaa.........................",  // 26
+  "..............aHIaSSSSSSSSSsa..aaLKKa.........................",  // 27
   "..............aIIaSSSSSSSSSsaaaQaKKka.........................",  // 28
   "..............aHHaSSSSSSSSaaaVVQakkka.........................",  // 29
   "..............aHIaSSSSSaaaaVVQqaaaaaa.........................",  // 30
-  ".............aaHHaSSaaaQaaVQQqa..aNna.........................",  // 31
-  ".............aaHIaaaQQQQQaaaQQaa.aNnaa........................",  // 32
-  ".............aaIIaaVQQQQQQaaaa....aNna........................",  // 33
-  "..............aHIaaaaaaaaaaa......aNna........................",  // 34
-  "..............aIIaaPPPPPalla......aNna........................",  // 35
-  "..............aIHaapppppammaa.....aNna........................",  // 36
+  ".............aaHHaSSaaaQaaVQQqaqaaNna.........................",  // 31
+  ".............aaHIaaaQQQQQaaaQQaaaaNnaa........................",  // 32
+  ".............aaIIaaVQQQQQQaaaa.aaKaNna........................",  // 33
+  "..............aHIaaaaaaaaaaa....aKaNna........................",  // 34
+  "..............aIIaaPPPPPalla....akaNna........................",  // 35
+  "..............aIHaapppppammaa...aaaNna........................",  // 36
   "..............aHIaaaaaaaaaaaa.....aNna........................",  // 37
   "..............aIa.aVQQQQQQQqa.....aNna........................",  // 38
   "..............aIa.aQQQQQQQQqa.....aNna........................",  // 39
@@ -250,19 +250,19 @@ const ATK_3 = [
   "..............aHHHhhhhaLXika...aNna...........................",  // 19
   "..............aHHHhhhhaKKKKKa..aNna...........................",  // 20
   "..............aHHhhhhhakKKka...aNna...........................",  // 21
-  "..............aHHhhhhaKKKrka...aNnakkkk.......................",  // 22
-  "..............aHHhhhhaakKka....aNNnaKkk.......................",  // 23
-  "..............aHHhhhhhaSaKkaaaaqaNnakkk.......................",  // 24
-  "..............aHHaSSSSSSSSwmaqqaaaaakkk.......................",  // 25
+  "..............aHHhhhhaKKKrka...aNna...........................",  // 22
+  "..............aHHhhhhaakKka....aNNna..........................",  // 23
+  "..............aHHhhhhhaSaKkaa...aNna..........................",  // 24
+  "..............aHHaSSSSSSSSwma..aaaaa..........................",  // 25
   "..............aHHaSSSSSSSSCcaaaaLKKa..........................",  // 26
   "..............aHIaSSSSSSSSSsaVVaKKka..........................",  // 27
   "..............aIIaSSSSSSSSSaVQqakkka..........................",  // 28
   "..............aHHaSSSSSSSaaQQqaaaaaa..........................",  // 29
-  "..............aHIaSSSSSaaaQQQqa.aNnna.........................",  // 30
-  ".............aaHHaSSaaaQQaaaQaa..aNna.........................",  // 31
-  ".............aaHIaaaQQQQQQaqa....aNna.........................",  // 32
-  ".............aaIIaaVQQQQQQqa.....aNna.........................",  // 33
-  "..............aHIaaaaaaaaaaa.....aNna.........................",  // 34
+  "..............aHIaSSSSSaaaQQQaaaaNnna.........................",  // 30
+  ".............aaHHaSSaaaQQaaaaaaaKaNna.........................",  // 31
+  ".............aaHIaaaQQQQQQaqa..aKaNna.........................",  // 32
+  ".............aaIIaaVQQQQQQqa...akaNna.........................",  // 33
+  "..............aHIaaaaaaaaaaa...aaaNna.........................",  // 34
   "..............aIIaaPPPPPalla.....aNna.........................",  // 35
   "..............aIHaapppppammaa....aNna.........................",  // 36
   "..............aHIaaaaaaaaaaaa....aNna.........................",  // 37
@@ -323,14 +323,14 @@ const ATK_4 = [
   "................aHIaSSSSSSSSSsaa.......aNnaa..................",  // 27
   "................aIIaSSSSSSSSSsaaaaaaaaaaana...................",  // 28
   "................aHHaSSSSSSSSaaaVVQQQQaLKKaa...................",  // 29
-  "................aHIaSSSSSaaaQaaaaQQQQaKKka....................",  // 30
-  "...............aaHHaSSaaaQQQQqaaqaVQaakkka....................",  // 31
-  "...............aaHIaaaQQQQQQQqa.aaaaaaaaa.....................",  // 32
-  "...............aaIIaaVQQQQQQqa.....aaNnakkk...................",  // 33
-  "................aHIaaaaaaaaaaa.....aNNnaKkk...................",  // 34
-  "................aIIaaPPPPPalla.....aNnakkkk...................",  // 35
-  "................aIHaapppppamma....aNNnakkkk...................",  // 36
-  "................aHIaaaaaaaaaaa....aNna........................",  // 37
+  "................aHIaSSSSSaaaQaaaaaaaQaKKka....................",  // 30
+  "...............aaHHaSSaaaQQQQqaaqaa.aakkka....................",  // 31
+  "...............aaHIaaaQQQQQQQqaaqqqaaaaaa.....................",  // 32
+  "...............aaIIaaVQQQQQQqa..aaqaaNna......................",  // 33
+  "................aHIaaaaaaaaaaa....aaNNna......................",  // 34
+  "................aIIaaPPPPPalla.....aNnaa......................",  // 35
+  "................aIHaapppppamma....aNNnaa......................",  // 36
+  "................aHIaaaaaaaaaaa....aNnaaa......................",  // 37
   "................aIaVQQQQQQQQqa...aNnna........................",  // 38
   "................aIaQQQQQQQQQqa...aNna.........................",  // 39
   "................aaaQQQQqaVQQqa..aNnna.........................",  // 40
@@ -388,14 +388,14 @@ const ATK_5 = [
   "...............aHHaSSSSSSSSSSsaaa.......aNNna.................",  // 27
   "...............aHIaSSSSSSSSSSsaaaaaaaaaaaana..................",  // 28
   "...............aIHaSSSSSSSSSaaaaVQVQQQaLKKaa..................",  // 29
-  "...............aHHaSSSSSSaaaQqaaaaQQQQaKKka...................",  // 30
-  "...............aHHaSSSaaaQQQQqaaaqaVQaakkka...................",  // 31
-  "..............aHIaaaaaQQQQQQQqa..aaaaaaaaa....................",  // 32
-  "..............aHHa..aVQQQQQQqa......aNNnakkkk.................",  // 33
-  "..............aHIa..aaaaaaaaaa......aNnaakKkk.................",  // 34
-  "..............aIHa..aPPPPPalla.....aNnaa.kkkk.................",  // 35
-  ".............aHIa.aaapppppamma....aNNna..kkkk.................",  // 36
-  ".............aIHa.aVaaaaaaaaaa....aNna........................",  // 37
+  "...............aHHaSSSSSSaaaQqaaaaaaaQaKKka...................",  // 30
+  "...............aHHaSSSaaaQQQQqaqaqaa.aakkka...................",  // 31
+  "..............aHIaaaaaQQQQQQQqaaaqqqaaaaaa....................",  // 32
+  "..............aHHa..aVQQQQQQqa...aaqaNNna.....................",  // 33
+  "..............aHIa..aaaaaaaaaa.....aaNnaa.....................",  // 34
+  "..............aIHa..aPPPPPalla.....aNnaaa.....................",  // 35
+  ".............aHIa.aaapppppamma....aNNnaka.....................",  // 36
+  ".............aIHa.aVaaaaaaaaaa....aNnaaaa.....................",  // 37
   ".............aHa..aVQQQQQQQQqa...aNnaa........................",  // 38
   "............aHa...aQQQQQQQQQqa..aNNna.........................",  // 39
   "............aa....aQQQQqaVQQQqa.aNna..........................",  // 40
@@ -453,15 +453,15 @@ const ATK_6 = [
   "...............aHHaSSSSSSSSSSsaaa........aNna.................",  // 27
   "...............aHIaSSSSSSSSSSsaaaaaa..aaaanaa.................",  // 28
   "...............aIHaSSSSSSSSSaaaaVQVQaaaLKKaa..................",  // 29
-  "...............aHHaSSSSSSaaaQqaaaaQQQQaKKka...................",  // 30
-  "..............aHHaSSSSaaaQQQQqaqaqaVQaakkka...................",  // 31
-  "..............aHIaaaaaQQQQQQQqaaaqaqaaaaaa....................",  // 32
-  "..............aHHa..aVQQQQQQqa...aaaaaNna.....................",  // 33
-  ".............aHHa...aaaaaaaaaa.....aaNNnakk...................",  // 34
-  ".............aHIa...aPPPPPalla......aNnaKkk...................",  // 35
-  ".............aHIa.aaapppppamma.....aNnaakkk...................",  // 36
-  "............aHIa..aVaaaaaaaaaa....aNNnakkkk...................",  // 37
-  "............aIa...aVQQQQQQQQqa....aNna........................",  // 38
+  "...............aHHaSSSSSSaaaQqaaaaaQQQaKKka...................",  // 30
+  "..............aHHaSSSSaaaQQQQqaqaa.aaaakkka...................",  // 31
+  "..............aHIaaaaaQQQQQQQqaqqqaa.aaaaa....................",  // 32
+  "..............aHHa..aVQQQQQQqa.aaqqqaaNna.....................",  // 33
+  ".............aHHa...aaaaaaaaaa...aaqaNNna.....................",  // 34
+  ".............aHIa...aPPPPPalla.....aaNnaa.....................",  // 35
+  ".............aHIa.aaapppppamma.....aNnaaa.....................",  // 36
+  "............aHIa..aVaaaaaaaaaa....aNNnaka.....................",  // 37
+  "............aIa...aVQQQQQQQQqa....aNnaaaa.....................",  // 38
   "...........aHa....aQQQQQQQQQqa...aNnna........................",  // 39
   "...........aa.....aQQQQqaVQQqa..aaNna.........................",  // 40
   ".................aVQQQQqaVQQqa..aNna..........................",  // 41
@@ -520,15 +520,15 @@ const ATK_7 = [
   "...............aIHaSSSSSSSSSaaaaaaaaaaaaana...................",  // 29
   "...............aHHaSSSSSSaaaaVaQQVQQQaLKKa....................",  // 30
   "...............aHHaSSSaaaQQQQaaaaQQQQaKKka....................",  // 31
-  "..............aHIaaaaaQQQQQQQqaaaaQQaakkka....................",  // 32
-  "..............aHHa..aVQQQQQQqaqqqaaa.aaaa.....................",  // 33
+  "..............aHIaaaaaQQQQQQQqaaaaaaaakkka....................",  // 32
+  "..............aHHa..aVQQQQQQqaqqqa...aaaa.....................",  // 33
   "..............aHIa..aaaaaaaaaaaqqqa.aNnna.....................",  // 34
   "..............aIHa..aPPPPPalla.aqqqaaNna......................",  // 35
-  ".............aHIa.aaapppppamma..aakaNNna......................",  // 36
-  ".............aIHa.aVaaaaaaaaaa....kaNna.......................",  // 37
+  ".............aHIa.aaapppppamma..aaaaNNna......................",  // 36
+  ".............aIHa.aVaaaaaaaaaa....aaNna.......................",  // 37
   ".............aHa..aVQQQQQQQqa.....aaNna.......................",  // 38
-  "............aHa...aQQQQQQQQQqa....aNna........................",  // 39
-  "............aa....aQQQQqaVQQqa....aNna........................",  // 40
+  "............aHa...aQQQQQQQQQqa....aNnaa.......................",  // 39
+  "............aa....aQQQQqaVQQqa....aNnaa.......................",  // 40
   "..................aVQQQqaVQQqa...aNnaa........................",  // 41
   ".................aVQQQQQqaVQqa...aNna.........................",  // 42
   ".................aVQQQQQqaVQqa..aNnna.........................",  // 43
@@ -590,11 +590,11 @@ const ATK_8 = [
   ".............aHIa..aaaaaaaaaa.aVqa.aaaa.......................",  // 34
   ".............aIHa..aPPPPPalla.aaaa.aNna.......................",  // 35
   ".............aIHa.aapppppammaa.....aNna.......................",  // 36
-  ".............aHHa.aaaaaaaaaaakk....aNna.......................",  // 37
-  ".............aHa..aVQQQQQQQqakk...aNna........................",  // 38
-  "............aHa...aQQQQQQQQqakk...aNna........................",  // 39
-  "............aa....aQQQQqaVQqakk...aNna........................",  // 40
-  "..................aVQQQqaVQQqa....aNna........................",  // 41
+  ".............aHHa.aaaaaaaaaaaaaa...aNna.......................",  // 37
+  ".............aHa..aVQQQQQQQqaKka..aNna........................",  // 38
+  "............aHa...aQQQQQQQQqaKka..aNna........................",  // 39
+  "............aa....aQQQQqaVQqakka..aNna........................",  // 40
+  "..................aVQQQqaVQQqaaa..aNna........................",  // 41
   "..................aQQQQqaVQQqa...aNna.........................",  // 42
   ".................aVQQQQQqaVQqa...aNna.........................",  // 43
   ".................aVQQQQQqaVQqa...aNna.........................",  // 44
