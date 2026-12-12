@@ -1445,7 +1445,11 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   walk / attack / special (+ `loose` for the gryphon and bear) only. `node scripts/lieut-render.mjs mod=<file> tag=<fig>_<x>`
   writes the strips (`.shots/lt_*`); `scripts/concept-page.mjs` now takes `groups` (a tab per figure). Private Artifact
   "Crownguard Lieutenant Concepts" (https://claude.ai/artifact/Dro6a6dKYBYbZtp24pjhhf; page built in the lead's scratchpad
-  from notes.json after padding each tab's strips to one shared frame). Awaiting the owner's picks.
+  from notes.json after padding each tab's strips to one shared frame). Owner's picks: troll B, gryphon A's design on
+  the white gryphon, the bone priest ("sick"), maiden C with the bear's joints fixed. **Round 2** (brief's "Round 2"):
+  `concept/lt-troll-r2.js` (horns, legs under the kilt), `lt-gryphon-r2-1.js` (A's plumed helm) / `-r2-2.js` (B's winged helm),
+  `lt-maiden-r2.js` (bear rebuilt: pillar legs, bear joints). Private Artifact "Crownguard Lieutenant Concepts, Round 2"
+  (https://claude.ai/artifact/2pMbSGSgeia7RNX3X1Wppk), also asking which bone priest (plain or fixed). Awaiting the picks.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
