@@ -110,10 +110,7 @@ const ALDBRIDGE = { u: 113, v: 42, rx: 9.5, ry: 9 };   // a bridge town at the N
 const THORNHILL = { u: 190, v: 96, rx: 8, ry: 6.5 };   // a hill town on a knoll by the east fields, a full small ring
 const EALDWATCH = { u: 8, v: 52, rx: 6, ry: 4.6 };     // the ruined border fort at the west edge
 const TOWNS = [ALDBRIDGE, THORNHILL, EALDWATCH];
-const ROCK = { u: 101, v: 100, r: 10.5 };                       // knolls: Thornhill's hill, Ealdwatch's fort mound
-    { const kt = Math.hypot((u - THORNHILL.u) / 11, (v - THORNHILL.v) / 9); if (kt < 1.2) h += 9 * sstep(1.2, 0.55, kt); }
-    { const ke = Math.hypot((u - EALDWATCH.u) / 9, (v - EALDWATCH.v) / 7) + (fbm(u / 2, v / 2, 2) - 0.5) * 0.15; if (ke < 1.25) h += 13 * sstep(1.25, 0.6, ke); }
-    // the citadel's rock
+const ROCK = { u: 101, v: 100, r: 10.5 };                       // the citadel's rock
 const CITY = { u: 101, v: 120, rx: 33, ry: 24 };                // the walled town
 // the Rimewall's spines (fix pass): foot [u, v], peak height (art px), length up the spine, west / east half-widths
 const RIDGES = [
@@ -589,6 +586,9 @@ function build(sunId) {
       }
     }
     { const ds = Math.hypot(u - SKERRY.u, (v - SKERRY.v) * 1.3) / SKERRY.r; if (ds < 1.3 && u > 200) h = 6 + 20 * sstep(1.1, 0.5, ds) * (0.8 + 0.4 * fbm(u * 2, v * 2, 2)); }
+    // knolls: Thornhill's hill, Ealdwatch's fort mound
+    { const kt = Math.hypot((u - THORNHILL.u) / 11, (v - THORNHILL.v) / 9); if (kt < 1.2) h += 9 * sstep(1.2, 0.55, kt); }
+    { const ke = Math.hypot((u - EALDWATCH.u) / 9, (v - EALDWATCH.v) / 7) + (fbm(u / 2, v / 2, 2) - 0.5) * 0.15; if (ke < 1.25) h += 13 * sstep(1.25, 0.6, ke); }
     // the citadel's rock
     const rr = Math.hypot(u - ROCK.u, (v - ROCK.v) * 1.15) / ROCK.r + (fbm(u / 2.5, v / 2.5, 2) - 0.5) * 0.18;
     if (rr < 1.15) h = Math.max(h, 9 + 48 * sstep(1.0, 0.955, rr) + 6 * sstep(0.9, 0.4, rr));

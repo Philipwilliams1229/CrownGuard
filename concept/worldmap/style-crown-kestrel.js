@@ -77,40 +77,40 @@ const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length 
 
 // ---------------------------------------------------------------- the geography (patch units: u = x - 540, v = y - 900)
 // the Kestrel Creek: its head is the harbour basin; below it a low-water channel between mud flats
-const BASIN = { u: 110, v: 101, rx: 16, ry: 6 };
-const CREEK = polyInfo([[112, 99], [117, 108], [116, 118], [112, 128], [108, 140], [106, 152], [104, 172]]);
-const CREEK_W = [[100, 4.2, 4.2], [108, 3.9, 6.5], [118, 3.5, 8], [128, 3.2, 10], [140, 3.5, 12], [152, 4.1, 13], [172, 5, 14]];   // [v, channel, mud] half-widths
+const BASIN = { u: 110, v: 105, rx: 22, ry: 9 };
+const CREEK = polyInfo([[112, 104], [117, 113], [116, 121], [112, 130], [108, 141], [106, 152], [104, 172]]);
+const CREEK_W = [[104, 4.5, 4.5], [112, 3.9, 6.5], [121, 3.5, 8], [130, 3.2, 10], [141, 3.5, 12], [152, 4.1, 13], [172, 5, 14]];   // [v, channel, mud] half-widths
 const creekW = (v) => { for (let k = 0; k + 1 < CREEK_W.length; k++) { const a = CREEK_W[k], b = CREEK_W[k + 1]; if (v <= b[0]) { const t = clamp((v - a[0]) / (b[0] - a[0])); return [lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; } } return CREEK_W.at(-1).slice(1); };
-const SHOALS = [{ u: 113.2, v: 131, rx: 1.1, ry: 3.4 }, { u: 105.5, v: 157, rx: 1.4, ry: 4.2 }];
+const SHOALS = [{ u: 113.6, v: 134, rx: 1.1, ry: 3.4 }, { u: 105.5, v: 158, rx: 1.4, ry: 4.2 }];
 // rivers (k 1) and becks (k 4): each with its half-width along its own length s
 const SPRING = { u: 148, v: 34 };
 const RIVERS = [
-  { name: "the Marchbrook", k: 1, P: polyInfo([[44, -14], [50, 12], [58, 36], [64, 58], [72, 80], [80, 100], [90, 118], [100, 132], [106, 139]]), hw: () => 1.5, off: 0 },
-  { name: "the Thorn Water", k: 1, P: polyInfo([[214, -14], [202, 10], [188, 28], [176, 40], [172, 45], [166, 54], [158, 68], [152, 84], [152, 100], [154, 118], [156, 140], [157, 172]]), hw: () => 1.8, off: 1000 },
-  { name: "the Mire Water", k: 1, P: polyInfo([[156, 139], [161, 148], [166, 158], [171, 172]]), hw: (s) => 0.9 + sstep(0, 8, s) * 0.4, off: 2000 },
-  { name: "the Kestrel Beck", k: 4, P: polyInfo([[SPRING.u, SPRING.v], [145, 42], [142, 50], [139, 57], [137, 66], [136, 74], [134, 84], [131, 92], [126, 99]]), hw: (s) => 0.45 + 0.75 * sstep(0, 50, s) + 1.1 * Math.exp(-(((s - 36) / 5) ** 2)), off: 3000 },   // the millpond above the mill
+  { name: "the Marchbrook", k: 1, P: polyInfo([[44, -14], [50, 12], [58, 36], [64, 58], [72, 80], [80, 100], [90, 118], [100, 132], [106, 139]]), hw: () => 1.15, off: 0 },
+  { name: "the Thorn Water", k: 1, P: polyInfo([[214, -14], [202, 10], [188, 28], [176, 40], [172, 45], [166, 54], [158, 68], [152, 84], [152, 100], [154, 118], [156, 140], [157, 172]]), hw: () => 1.35, off: 1000 },
+  { name: "the Mire Water", k: 1, P: polyInfo([[156, 139], [161, 148], [166, 158], [171, 172]]), hw: (s) => 0.8 + sstep(0, 8, s) * 0.3, off: 2000 },
+  { name: "the Kestrel Beck", k: 4, P: polyInfo([[SPRING.u, SPRING.v], [145, 42], [142, 50], [139, 57], [137, 66], [136, 74], [134, 84], [131, 92], [126, 99]]), hw: (s) => 0.4 + 0.55 * sstep(0, 50, s) + 1.0 * Math.exp(-(((s - 36) / 5) ** 2)), off: 3000 },   // the millpond above the mill
   { name: "Ford Mere's beck in", k: 4, P: polyInfo([[248, 20], [234, 31], [224, 42], [217, 51]]), hw: (s) => 0.7 + 0.35 * sstep(0, 30, s), off: 4000 },
   { name: "Ford Mere's stream out", k: 4, P: polyInfo([[216, 61], [222, 70], [229, 79], [236, 91], [248, 104]]), hw: () => 1.05, off: 5000 },
 ];
 const MERE = { u: 210, v: 56, rx: 10, ry: 6 };
-const BLUFF = { u: 136, v: 118, rx: 10, ry: 7 };
-const CITY = { u: 108, v: 82, rx: 22, ry: 15 };
+const BLUFF = { u: 138, v: 121, rx: 12, ry: 8 };
+const CITY = { u: 108, v: 88, rx: 22, ry: 15 };
 const SALT = [[89, 103], [101, 102], [103, 117], [94, 119]];
 const MILL = { u: 136.4, v: 72 };          // the wheel on the beck, the weir just below it
-const STOPS = { gallowscross: [195, 95], ir3: [172, 45], kestrel: [108, 57] };
+const STOPS = { gallowscross: [195, 95], ir3: [172, 45], kestrel: [108, 63] };
 const ROAD = [   // the King's Road: in from Ironmouth (the east edge), Gallows Cross, Ironford's ford, Kestrel Head, north to Greyhelm
   polyInfo([[246, 73], [236, 76], [226, 78.5], [210, 86], [195, 95]]),
   polyInfo([[195, 95], [187, 81], [181, 66], [176, 54], [172, 45]]),
-  polyInfo([[172, 45], [164, 41], [152, 46], [144, 53.5], [134, 57], [122, 58], [108, 57]]),
-  polyInfo([[108, 57], [106, 46], [102, 32], [97, 16], [93, 0], [91, -14]]),
+  polyInfo([[172, 45], [164, 41], [152, 46], [144, 53.5], [134, 57], [122, 60], [108, 63]]),
+  polyInfo([[108, 63], [106, 50], [102, 32], [97, 16], [93, 0], [91, -14]]),
 ];
 const LANES = [
-  polyInfo([[108, 57], [108, 67]]),                                              // the stop to the north gate
-  polyInfo([[108, 67], [108, 96]]),                                              // the high street to the quay
-  polyInfo([[87, 87], [129, 87]]),                                               // the cross street
-  polyInfo([[-6, 98], [20, 94], [44, 90], [62, 86], [73, 82], [82, 77], [92, 71], [101, 68], [108, 67]]),   // the Greenwood lane, over the Marchbrook ford
+  polyInfo([[108, 63], [108, 73]]),                                              // the stop to the north gate
+  polyInfo([[108, 73], [108, 97]]),                                              // the high street to the quay
+  polyInfo([[87, 90.5], [129, 90.5]]),                                               // the cross street
+  polyInfo([[-6, 98], [20, 94], [44, 90], [62, 86], [73, 82], [82, 77], [92, 73], [101, 72], [108, 73]]),   // the Greenwood lane, over the Marchbrook ford
   polyInfo([[195, 95], [194, 110], [192, 130], [190, 150], [188, 174]]),          // Gallows Cross south to the delta
-  polyInfo([[128, 87], [131, 102], [134, 111]]),                                  // up onto Kestrel Head
+  polyInfo([[139, 58], [142, 70], [143, 85], [141, 100], [137, 114]]),                                  // up onto Kestrel Head
 ];
 const BRIDGES = [  // small stone bridges where the road meets a beck
   { u: 139.6, v: 55.0, half: 2.6 },
@@ -484,9 +484,9 @@ function build(sunId) {
     const bas = Math.hypot((u - BASIN.u) / BASIN.rx, (v - BASIN.v) / BASIN.ry) + jit * 0.05;
     const [dc, sc] = nearest(CREEK, u, v), [cw, cm] = creekW(v);
     if (bas < 1) { wk = 2; d = 1.5 + (1 - bas) * 6; s = sc; }
-    else if (v > 99 && dc < cw + jit * 0.4) { wk = 2; d = (cw + jit * 0.4 - dc) * 1.7; s = sc; }
-    else if (v > 103 && dc < cm + jit * 1.3) mud = 1;
-    wd = Math.min((bas - 1) * BASIN.ry, v > 103 ? dc - cm - jit * 1.3 : dc - cw);
+    else if (v > 103 && dc < cw + jit * 0.4) { wk = 2; d = (cw + jit * 0.4 - dc) * 1.7; s = sc; }
+    else if (v > 107 && dc < cm + jit * 1.3) mud = 1;
+    wd = Math.min((bas - 1) * BASIN.ry, v > 107 ? dc - cm - jit * 1.3 : dc - cw);
     for (const sh of SHOALS) if (wk === 2 && Math.hypot((u - sh.u) / sh.rx, (v - sh.v) / sh.ry) + (hash(Math.round(u * 3), Math.round(v * 3)) - 0.5) * 0.15 < 1) { wk = 0; isle = 1; }
     // rills: thin channels draining the mud
     if (mud && Math.abs(fbm(u / 3.2 + 11, v / 6, 3) - 0.5) < 0.022) { wk = 2; d = 0.25; s = sc; mud = 0; }
@@ -501,26 +501,26 @@ function build(sunId) {
     if (dm < 1) { wk = 3; d = (1 - dm) * 4; mud = 0; }
     wd = Math.min(wd, (dm - 1) * MERE.ry);
     // land height: low rolling country falling toward the delta in the south
-    let h = 7 + 6 * fbm(u / 26, v / 26, 3) + 5 * sstep(90, 10, v) * fbm(u / 14 + 5, v / 14, 2) - 2.5 * sstep(110, 165, v);
+    let h = 7 + 6 * fbm(u / 26, v / 26, 3) + 3 * sstep(90, 10, v) * fbm(u / 14 + 5, v / 14, 2) - 2.5 * sstep(110, 165, v);
     const br = Math.hypot((u - BLUFF.u) / BLUFF.rx, (v - BLUFF.v) / BLUFF.ry) + (fbm(u / 2.5, v / 2.5, 2) - 0.5) * 0.22;
     const bluff = sstep(1.0, 0.8, br);
-    h += 30 * bluff + 5 * sstep(0.8, 0.2, br);
+    h += 34 * bluff + 5 * sstep(0.8, 0.2, br);
     const cr = Math.hypot((u - CITY.u) / CITY.rx, (v - CITY.v) / CITY.ry);
     if (cr < 1.05) h = lerp(h, 9, sstep(1.05, 0.95, cr));
-    if (!wk && !mud && bluff < 0.5) h = Math.min(h, 3.5 + Math.max(0, wd) * 1.6);
+    if (!wk && !mud && bluff < 0.5) h = Math.min(h, 3.5 + Math.max(0, wd) * 3);
     if (wk) h = 0; if (mud) h = 0.7; if (isle) h = 1.1;
     Hf[i] = h; wat[i] = wk; dep[i] = d; along[i] = s;
     // materials
     let m = MAT.GRASS;
     const n1 = fbm(u / 9, v / 9, 3), n3 = fbm(u / 1.6 + 7, v / 1.6, 2);
-    if (n1 > 0.6 && n3 > 0.62) m = MAT.BRACK;
+    if (n1 > 0.64 && n3 > 0.64) m = MAT.BRACK;
     tone[i] = n3;
     if (bluff > 0.5) m = n3 > 0.52 ? MAT.BRACK : MAT.MOOR;
-    if (mud) { m = MAT.MUD; const st = fbm(u / 1.2 + 3, v / 4.5, 2); tone[i] = st > 0.7 ? 1 : st; }
+    if (mud) { m = MAT.MUD; const st = fbm(u / 1.2 + 3, v / 4.5, 2); tone[i] = st > 0.74 ? 1 : st; }
     if (isle) m = MAT.SAND;
     if (Math.hypot(u - SPRING.u, (v - SPRING.v) * 1.3) < 3.2 + (n3 - 0.5) * 2) { m = MAT.GREEN; tone[i] = 0.75; }   // the wet green flush round the spring
     if (cr < 0.97 && !wk) m = MAT.PAVE;
-    if (inPoly(SALT, u, v) && !wk) { m = MAT.SALTP; const cx = ((u - 89) % 2.6 + 2.6) % 2.6, cy = ((v - 102) % 2.2 + 2.2) % 2.2; tone[i] = cx < 0.35 || cy < 0.35 ? 0 : 1; h = Math.min(h, 2.5); Hf[i] = h; }
+    if (inPoly(SALT, u, v) && !wk) { m = MAT.SALTP; const cx = ((u - 89) % 2.6 + 2.6) % 2.6, cy = ((v - 102) % 2.2 + 2.2) % 2.2; tone[i] = cx < 0.3 || cy < 0.3 ? 0 : 0.25 + 0.75 * hash(Math.floor((u - 89) / 2.6), Math.floor((v - 102) / 2.2)); h = Math.min(h, 2.5); Hf[i] = h; }
     mat[i] = m;
   }
   const HAt = (x, wy) => { x = clamp(Math.round(x), 0, W - 1); wy = clamp(Math.round(wy), WY0, WY1 - 1); return Hf[I(x, wy)]; };
@@ -573,13 +573,13 @@ function build(sunId) {
   const add = (sp, u, v, o = {}) => objs.push({ sp, X: u * S, Y: v * S, ...o });
   const place = (kind, u, v, s = rnd()) => add(treeSprite(kind, s, (u * 131 + v * 71) | 0), u, v);
   const fieldAt = (u, v) => FIELDS.some((f) => inPoly(f.p, u, v));
-  const busy = (u, v) => Math.hypot(u - MILL.u, v - MILL.v) < 5 || (u > 140 && u < 158 && v > 61 && v < 68) || Math.hypot(u - 135, v - 116) < 6;
+  const busy = (u, v) => Math.hypot(u - MILL.u, v - MILL.v) < 5 || (u > 117 && u < 137 && v > 48 && v < 55) || Math.hypot(u - 137, v - 119) < 7;
   RNG = 12345;
   const woods = [
     { u: 150, v: -2, rx: 30, ry: 12, kinds: ["larch", "beech", "oak", "larch2", "beech"], n: 1 },       // Gallows Holt
     { u: 18, v: 52, rx: 22, ry: 44, kinds: ["oak", "beech", "oak", "larch"], n: 1 },                     // the Greenwood's edge over the Marchbrook
     { u: 12, v: 142, rx: 14, ry: 18, kinds: ["beech", "oak", "oak"], n: 1 },
-    { u: 144, v: 113, rx: 4.5, ry: 4, kinds: ["beech", "thorn"], n: 1 },                                  // a hanger on the Head's lee
+    { u: 147, v: 116, rx: 4.5, ry: 4, kinds: ["beech", "thorn"], n: 1 },                                  // a hanger on the Head's lee
     { u: 233, v: 112, rx: 8, ry: 9, kinds: ["beech", "oak", "larch"], n: 1 },
     { u: 222, v: 160, rx: 22, ry: 8, kinds: ["beech", "oak", "pine"], n: 1 },
     { u: 236, v: 44, rx: 9, ry: 8, kinds: ["larch", "pine", "larch2"], n: 1 },
@@ -618,9 +618,13 @@ function build(sunId) {
 
   // Kestrel Head: the half-ring of wall on the landward side (open to the basin), its north gate and the end towers
   const WN = 56, wallPts = [];
-  for (let k = 0; k <= WN; k++) { const a = ((128 + (284 * k) / WN) * Math.PI) / 180; wallPts.push([CITY.u + Math.cos(a) * CITY.rx, CITY.v + Math.sin(a) * CITY.ry, a]); }
-  const onLand = wallPts.map(([u, v]) => landAt(u, v) && !waterNear(u, v, 0.9));
-  const gateK = Math.round(WN * (142 / 284));
+  for (let k = 0; k <= WN; k++) { const a = ((160 + (220 * k) / WN) * Math.PI) / 180; wallPts.push([CITY.u + Math.cos(a) * CITY.rx, CITY.v + Math.sin(a) * CITY.ry, a]); }
+  // each end of the arc runs straight down to the water's edge, so the wall closes on the basin and the quay stays open
+  for (const end of [0, 1]) { const [eu, ev] = end ? wallPts.at(-1) : wallPts[0], ext = [];
+    for (let j = 1; j < 14; j++) { const p = [eu + (end ? -0.12 : 0.12) * j, ev + j * 0.9, end ? 0 : Math.PI]; ext.push(p); if (!landAt(p[0], p[1] + 0.6)) break; }
+    if (end) wallPts.push(...ext); else wallPts.unshift(...ext.reverse()); }
+  const onLand = wallPts.map(([u, v]) => landAt(u, v));
+  let gateK = 0; for (let k = 0; k < wallPts.length; k++) if (Math.abs(wallPts[k][0] - CITY.u) < Math.abs(wallPts[gateK][0] - CITY.u) && wallPts[k][1] < CITY.v) gateK = k;
   let firstK = onLand.indexOf(true), lastK = onLand.lastIndexOf(true);
   for (let k = firstK; k < lastK; k++) {
     if (!onLand[k] || !onLand[k + 1] || k === gateK || k === gateK - 1) continue;
@@ -631,34 +635,34 @@ function build(sunId) {
   for (const k of [firstK, lastK]) add(tower(4, 15, ROOF_SLATE, { win: true, cone: 9 }), wallPts[k][0], wallPts[k][1] + 0.2, { ctower: 1 });
   { const [gu, gv] = wallPts[gateK]; for (const du of [-2.2, 2.2]) add(tower(4, 16, ROOF_SLATE, { win: true, cone: 9 }), gu + du - 0.4, gv + 0.2, du < 0 ? { ctower: 1 } : {}); }
   // the market square: a cross and a well; St Ives' church to its west, the guild hall to its east
-  add(miniSprite("cross"), 106.6, 81.6); add(miniSprite("well"), 110, 84.2);
-  add(house(28, 9, 11, ROOF_SLATE, WALL_STONE, { rise: 5, door: false }), 91.5, 80, { big: 1 });
-  add(tower(4, 24, ROOF_SLATE, { cone: 15, win: true }), 91.2, 81, { spire: 1 });
-  { const gh = house(22, 8, 9, ROOF_TILE, WALL_TIMBER, { rise: 4, chimney: true }); gh.smoke = 1; add(gh, 112.5, 80, { big: 1 }); }
+  add(miniSprite("cross"), 106.6, 84.6); add(miniSprite("well"), 110, 87.2);
+  add(house(28, 9, 11, ROOF_SLATE, WALL_STONE, { rise: 5, door: false }), 91.5, 85, { big: 1 });
+  add(tower(4, 24, ROOF_SLATE, { cone: 15, win: true }), 91.2, 86, { spire: 1 });
+  { const gh = house(22, 8, 9, ROOF_TILE, WALL_TIMBER, { rise: 4, chimney: true }); gh.smoke = 1; add(gh, 112.5, 84, { big: 1 }); }
   // houses: jittered rows, leaving the high street, the cross street and the square open
   RNG = 777;
-  for (let v = 70; v < 91; v += 2.6) for (let u = CITY.u - CITY.rx + 2; u < CITY.u + CITY.rx - 1; u += 2.5 + rnd() * 0.8) {
-    if (!inCity(u + 1.2, v, 0.9)) continue;
+  for (let v = 75.5; v < 93; v += 2.2) for (let u = CITY.u - CITY.rx + 1.5; u < CITY.u + CITY.rx - 1; u += 2.35 + rnd() * 0.6) {
+    if (!inCity(u + 1.2, v, 0.93) || waterNear(u + 1.2, v + 0.5, 1.6)) continue;
     if (Math.abs(u + 1.2 - CITY.u) < 2.3) continue;
-    if (Math.abs(v - 87) < 1.5) continue;
-    if (Math.hypot(u + 1.2 - 108, v - 82) < 4.8) continue;
-    if (u > 88 && u < 101.5 && v > 74 && v < 84) continue;
-    if (u > 110 && u < 119.5 && v > 75 && v < 83) continue;
-    if (rnd() < 0.05) continue;
+    if (Math.abs(v - 90.5) < 1.4) continue;
+    if (Math.hypot(u + 1.2 - 108, v - 85.5) < 4.2) continue;
+    if (u > 88 && u < 101.5 && v > 79 && v < 88) continue;
+    if (u > 110 && u < 119.5 && v > 79 && v < 87) continue;
+    if (rnd() < 0.03) continue;
     const gable = rnd() < 0.3, w = gable ? 8 + ((rnd() * 2) | 0) : 9 + ((rnd() * 4) | 0), dd = gable ? 6 : 4 + ((rnd() * 2) | 0), wh = 4 + ((rnd() * 2) | 0);
     const roof = rnd() < 0.55 ? ROOF_TILE : ROOF_SLATE;
     add(house(w, dd, wh, roof, rnd() < 0.55 ? WALL_LIME : rnd() < 0.5 ? WALL_TIMBER : WALL_STONE, { chimney: rnd() < 0.3, ol: 0.38, gable }), u + (rnd() - 0.5) * 0.8, v + (rnd() - 0.5) * 0.6, { town: 1 });
   }
   // the warehouses on the quay, gable-on to the water, a gap where the high street comes down
-  for (const [u, roof, wall] of [[95.5, ROOF_SLATE, WALL_STONE], [100.6, ROOF_TILE, WALL_TIMBER], [111.4, ROOF_SLATE, WALL_STONE], [116.3, ROOF_TILE, WALL_LIME]]) add(house(17, 7, 7, roof, wall, { rise: 3, ol: 0.45, door: true }), u, 93.6, { big: 1 });
-  add(craneSprite(), 104.6, 96.2);
-  { const lt = tower(2, 9, ROOF_SLATE, { flat: true, win: true }); add(lt, 122.2, 96.6, { harbour: 1 }); }      // the harbour light at the quay's end
+  for (const [u, v, roof, wall] of [[94.6, 96.6, ROOF_SLATE, WALL_STONE], [99.6, 95.6, ROOF_TILE, WALL_TIMBER], [111.2, 94.9, ROOF_SLATE, WALL_STONE], [116.2, 95.4, ROOF_TILE, WALL_LIME], [121, 96.4, ROOF_SLATE, WALL_TIMBER]]) add(house(17, 7, 7, roof, wall, { rise: 3, ol: 0.45, door: true }), u, v, { big: 1 });
+  add(craneSprite(), 104.4, 96.6);
+  { const lt = tower(2, 9, ROOF_SLATE, { flat: true, win: true }); add(lt, 126.6, 99.4, { harbour: 1 }); }      // the harbour light at the quay's end
   // the watermill on the beck, its race and weir; the ropewalk; salt pans and net racks on the shore
   { const ml = house(18, 8, 8, ROOF_THATCH, WALL_LIME, { rise: 4, chimney: true }); add(ml, MILL.u - 5.6, MILL.v + 0.4, { big: 1 }); }
-  { const rw = house(64, 4, 3, ROOF_TILE, WALL_TIMBER, { rise: 2, ol: 0.45, door: false }); add(rw, 141.5, 65.5); }
-  add(miniSprite("nets"), 124.5, 106.5); add(miniSprite("nets"), 125.5, 109.5);
+  { const rw = house(64, 4, 3, ROOF_TILE, WALL_TIMBER, { rise: 2, ol: 0.45, door: false }); add(rw, 119, 52.8); }
+  add(miniSprite("nets"), 86.5, 104.5); add(miniSprite("nets"), 85.5, 107.5);
   add(miniSprite("gibbet"), 199, 91.6);
-  { const ss = house(12, 6, 5, ROOF_THATCH, WALL_TIMBER, { ol: 0.45, chimney: true }); ss.smoke = 1; add(ss, 92.5, 100.5, { hamlet: 1 }); }   // the salt boiling house
+  { const ss = house(12, 6, 5, ROOF_THATCH, WALL_TIMBER, { ol: 0.45, chimney: true }); ss.smoke = 1; add(ss, 90.5, 121.5, { hamlet: 1 }); }   // the salt boiling house
   // the spring: a rock outcrop with the beck rising at its foot
   add(rockSprite(14, 8, 3), SPRING.u + 1.5, SPRING.v - 0.8); add(rockSprite(9, 6, 9), SPRING.u + 4.5, SPRING.v + 0.6);
   // the suburb up the King's Road and along the Ironford road; fishermen's cottages outside the west wall
@@ -671,7 +675,7 @@ function build(sunId) {
     if (L) add(house(7, 7, 5, roof, wall, { ol: 0.45, gable: true, door: false }), u - w / (2 * S) + 0.6, v + 1.6, { hamlet: 1 });
     else if (gable || k % 2) add(hedge(9, 6), u - w / (2 * S) - 1.6, v + 0.4);
   };
-  for (const [u, v] of [[98.5, 47.5], [97.4, 41], [95.8, 34], [94.5, 26.5], [110, 49], [108.6, 41.5], [106.5, 34], [104.8, 27], [118.8, 53.2], [125, 53.4], [130.5, 52.4], [83.5, 83.5], [80.5, 88], [86, 92.5], [124.6, 62.8]]) {
+  for (const [u, v] of [[98.5, 47.5], [97.4, 41], [95.8, 34], [94.5, 26.5], [110, 49], [108.6, 41.5], [106.5, 34], [104.8, 27], [116.5, 47.5], [83.5, 86.5], [80.5, 91.5], [86.4, 95.6], [126.5, 63.4], [130.6, 66.5]]) {
     if (stopClear(u, v, 6.8)) continue;
     cottage(u, v, rnd() < 0.5 ? ROOF_TILE : ROOF_THATCH, rnd() < 0.5 ? WALL_TIMBER : WALL_LIME, rnd() < 0.5);
   }
@@ -684,11 +688,11 @@ function build(sunId) {
   }
   cottage(203.5, 99.5, ROOF_THATCH, WALL_TIMBER, true);
   // Kestrel Head: the gutted sea-fort and the beacon
-  add(ruinSprite(), 131.5, 117.2, { ruin: 1 });
+  add(ruinSprite(), 134, 120, { ruin: 1 });
   { const bea = new Sp(11, 24, 5, 22);
     for (let y = 8; y < 23; y++) for (let x = 1; x < 10; x++) { const nx = (x - 5) / 4.5, t = 0.3 + 0.55 * lightOf(nx, 0.6, 0.2) + (hash(x, y) - 0.5) * 0.15; if (Math.abs(nx) <= 1 - (16 - y) * 0.02) bea.set(x, y, grade(pick(WALL_STONE, t, x, y), t)); }
     for (let x = 1; x < 10; x++) { bea.set(x, 7, grade(hex("#2a2424"), 0.3)); if (x % 2) bea.set(x, 6, grade(hex("#3a3030"), 0.3)); }
-    bea.outline(0.6); add(bea, 140.6, 118.4, { beacon: 1 }); }
+    bea.outline(0.6); add(bea, 143.4, 121.4, { beacon: 1 }); }
 
   // --- shadows (world space): terrain marched toward the sun, then every object's silhouette cast along the fall
   const sh = new Float32Array(W * WR);
@@ -768,13 +772,13 @@ function build(sunId) {
             else if (mm === MAT.TRAMP) t = 0.42 + 0.3 * b + (tone[i] - 0.5) * 0.25;
             else if (mm === MAT.STUB || mm === MAT.PLOU || mm === MAT.GREEN || mm === MAT.PAST) t += (tone[i] - 0.5) * 1.1;
             else if (mm === MAT.PAVE) t += ((x % 6 === 0 || wy % 4 === 0) ? -0.1 : 0) + (hash(x >> 2, wy >> 1) - 0.5) * 0.12;
-            else if (mm === MAT.MUD) t = 0.3 + 0.2 * b + (tone[i] === 1 ? 0.45 : (tone[i] - 0.5) * 0.3);
-            else if (mm === MAT.SALTP) t = tone[i] ? 0.72 + 0.2 * b : 0.28;
+            else if (mm === MAT.MUD) t = 0.3 + 0.2 * b + (tone[i] === 1 ? 0.2 : (tone[i] - 0.5) * 0.3);
+            else if (mm === MAT.SALTP) t = tone[i] ? 0.38 + 0.4 * tone[i] : 0.2;
             else t += (hash(x, wy) - 0.5) * 0.06;
             if (shade) t -= 0.32 * shade;
           }
           c = grade(pick(R, t, x, sy, 0.22), t);
-          if (m === MAT.MUD && tone[i] === 1 && !shade) c = mix(c, [150, 170, 172], 0.35);      // the wet sheen on the mud
+          if (m === MAT.MUD && tone[i] === 1 && !shade) c = mix(c, [130, 146, 146], 0.2);      // the wet sheen on the mud
           if (shade && SUN.warm) c = mix(c, [40, 30, 78], 0.18 * SUN.cool);
         }
         const o = (sy * W + x) * 4; pix[o] = c[0]; pix[o + 1] = c[1]; pix[o + 2] = c[2]; pix[o + 3] = 255; depth[sy * W + x] = wy;
@@ -847,7 +851,7 @@ function build(sunId) {
     for (const sx of [Math.round(cx - half) - 1, Math.round(cx + half) + 1]) for (let y = Math.round(cy - deckH - 5); y <= cy + 1; y++) { const o = (y * W + sx) * 4, c = mix([pix[o], pix[o + 1], pix[o + 2]], INK, 0.5); pix[o] = c[0]; pix[o + 1] = c[1]; pix[o + 2] = c[2]; }
   }
   // ships: two cogs at the quay, fishing boats in the basin and lying on the mud at low water
-  const SHIPS = [[shipSprite(20, false), 98.2, 100.6], [shipSprite(17, false), 112.6, 101.4], [shipSprite(9, false, 6), 120.4, 102.4], [shipSprite(9, false, 6), 107.6, 113.6], [shipSprite(8, false, 0), 121.6, 114.2], [shipSprite(9, false, 6), 103.8, 123.8]];
+  const SHIPS = [[shipSprite(20, false), 97.6, 102.2], [shipSprite(17, false), 112.4, 100.6], [shipSprite(9, false, 6), 121.6, 102.4], [shipSprite(16, false), 104.6, 106.4], [shipSprite(9, false, 6), 110.6, 117.2], [shipSprite(8, false, 0), 121.8, 118.2], [shipSprite(9, false, 6), 104.4, 127.6]];
   for (const [sp, u, v] of SHIPS) blit(sp, u * S, v * S - HAt(u * S, v * S) * KZ);
   // the mill wheel's place and the weir under it (for the loop)
   const millX = Math.round(MILL.u * S), millY = Math.round(MILL.v * S - HAt(MILL.u * S, MILL.v * S) * KZ);
@@ -925,7 +929,7 @@ function animate(d, B, f) {
   }
   // a cog rides at anchor in the creek's pool below the basin: she swings on her cable and lifts on the swell
   {
-    const sp = B.ship, sw = Math.sin(ph * 6.283), sx = Math.round(462 + sw * 1.5), sy = 472 + Math.round(Math.sin(ph * 6.283 * 2) * 0.6);
+    const sp = B.ship, sw = Math.sin(ph * 6.283), sx = Math.round(464 + sw * 1.5), sy = 488 + Math.round(Math.sin(ph * 6.283 * 2) * 0.6);
     for (let k = 0; k < 4; k++) { const a = (ph + k / 4) % 1; put(d, sx - 9 - a * 4, sy + 1 + (k & 1), [220, 234, 232], 0.6 * (1 - a)); }
     for (let y = 0; y < sp.h; y++) for (let x = 0; x < sp.w; x++) { const i = y * sp.w + x; if (sp.a[i]) put(d, sx - sp.ax + x, sy - sp.ay + y, [sp.c[i * 3], sp.c[i * 3 + 1], sp.c[i * 3 + 2]], 1); }
   }
@@ -937,9 +941,9 @@ function animate(d, B, f) {
       if (up) { put(d, x - 2, y - 1, col, 0.8); put(d, x + 2, y - 1, col, 0.8); }
     }
   };
-  flock(440, 560, 40, 14, 4, [240, 240, 236], -1);
+  flock(430, 590, 40, 14, 4, [240, 240, 236], -1);
   flock(600, 30, 34, 12, 5, [34, 26, 32], 1);
-  { const kx = 548, ky = 380 + Math.round(Math.sin(ph * 6.283) * 1), up = f & 1, KC = [120, 70, 40];
+  { const kx = 556, ky = 400 + Math.round(Math.sin(ph * 6.283) * 1), up = f & 1, KC = [120, 70, 40];
     put(d, kx, ky, KC); put(d, kx, ky + 1, [90, 56, 36]); put(d, kx - 1, ky - up, KC); put(d, kx + 1, ky - up, KC); put(d, kx - 2, ky - up * 2 + 1, KC, 0.9); put(d, kx + 2, ky - up * 2 + 1, KC, 0.9); }
 }
 

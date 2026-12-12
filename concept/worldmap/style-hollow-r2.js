@@ -119,7 +119,7 @@ const CHANNELS = [                                           // [points, width a
   [[[8, 180], [32, 260], [44, 340], [60, 420], [70, 500]], 8, 9],
   [[[296, 268], [256, 330], [232, 400], [226, 470], [242, 560], [268, 650]], 9, 10],
   [[[150, 430], [110, 470], [86, 540]], 6, 7],
-  [[[204, 70], [252, 52], [300, 30], [342, -20]], 7, 7],
+  [[[342, -20], [300, 30], [252, 52], [204, 70]], 7, 7, "in"],   // a side river coming in from the north
 ];
 const CAIRN = [[[880, 70], [858, 150], [834, 240], [810, 330], [782, 430], [764, 520], [748, 600], [730, 700]], 13, 16];
 const COAST = [[-20, 448], [40, 470], [92, 520], [140, 548], [190, 576], [234, 598], [270, 612], [320, 626], [360, 652]];
@@ -146,9 +146,9 @@ const BRIDGES = [[776, 531, 10], [428, 404, 7]];              // [x, y, half len
 const TOWN = { x: 426, y: 396 };                              // the causeway town, at its bridge over the town beck
 const MARKET = { x: 423, y: 378, rx: 15, ry: 10 };           // the market place: the causeway widened north of the bridge
 const HOLMS = [[742, 380, 14, 7], [600, 461, 12, 6], [558, 579, 13, 6]];    // lone fen cottages on their holms
-const KEEP = { x: 652, y: 147 };                              // the gutted tower-house, its foot in the north mere
-const LANE = [[590, 262], [548, 240], [480, 232], [416, 236]];   // the hamlet's lane to the causeway
-const CLEAR = [[TOWN.x, TOWN.y - 8, 56], [KEEP.x + 6, KEEP.y - 10, 28], [SPRING[0], SPRING[1], 10], [SEEP[0], SEEP[1], 8], ...HOLMS.map(([x, y, rx]) => [x, y, rx + 6])];
+const KEEP = { x: 650, y: 149 };                              // the gutted tower-house, its foot in the north mere
+const LANES = [[[590, 262], [548, 240], [480, 232], [416, 236]], [[409, 384], [396, 386], [380, 381]], [[688, 270], [664, 268], [640, 266]]];   // the hamlet's lane to the causeway, the town's back lane, the hamlet's path to its beck
+const CLEAR = [[TOWN.x, TOWN.y - 8, 56], [KEEP.x + 6, KEEP.y - 10, 28], [SPRING[0], SPRING[1], 10], [SEEP[0], SEEP[1], 8], ...HOLMS.map(([x, y, rx]) => [x, y, rx + 6]), ...SLUICES.map((k) => { const [a, b] = BECKS[k][0]; return [lerp(a[0], b[0], 0.34), lerp(a[1], b[1], 0.34), 12]; })];
 const clearAt = (x, y, r = 0) => CLEAR.some(([cx, cy, cr]) => Math.hypot(x - cx, y - cy) < cr + r);
 
 // ---------- field building ----------
@@ -228,9 +228,9 @@ function fields() {
     if ((u / rx) ** 2 + (v / ry) ** 2 < 1) { const j = y * W + x; if (kind[j] === 2) { kind[j] = 0; bar[j] = 1; } } } };
   const dirAt = (P0, skip) => { let best = 1e9, dir = [0, 1], w = 8; for (const c of CHANNELS) { if (c === skip) continue; const p = c[0];
     for (let i = 0; i < p.length - 1; i++) { const d = Math.hypot(p[i][0] - P0[0], p[i][1] - P0[1]); if (d < best) { best = d; dir = nrm(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); w = lerp(c[1], c[2], i / (p.length - 1)); } } } return [dir, w]; };
-  for (const c of CHANNELS.slice(1)) { const p = c[0], [dp, wp] = dirAt(p[0], c), dc = nrm(p[1][0] - p[0][0], p[1][1] - p[0][1]), b = nrm(dp[0] + dc[0], dp[1] + dc[1]);
+  for (const c of CHANNELS.slice(1)) { if (c[3]) continue; const p = c[0], [dp, wp] = dirAt(p[0], c), dc = nrm(p[1][0] - p[0][0], p[1][1] - p[0][1]), b = nrm(dp[0] + dc[0], dp[1] + dc[1]);
     barAt(p[0][0] + b[0] * (wp / 2 + 5), p[0][1] + b[1] * (wp / 2 + 5), b[0], b[1], 6, 2.2); }
-  for (const k of [3, 4, 5]) { const p = BECKS[k][0], n = p.length, Q = p[n - 1], [dp] = dirAt(Q, null), di = nrm(Q[0] - p[n - 2][0], Q[1] - p[n - 2][1]), b = nrm(dp[0] + di[0], dp[1] + di[1]);
+  for (const [p, own] of [...[3, 4, 5].map((k) => [BECKS[k][0], null]), ...CHANNELS.filter((c) => c[3]).map((c) => [c[0], c])]) { const n = p.length, Q = p[n - 1], [dp] = dirAt(Q, own), di = nrm(Q[0] - p[n - 2][0], Q[1] - p[n - 2][1]), b = nrm(dp[0] + di[0], dp[1] + di[1]);
     barAt(Q[0] + b[0] * 5, Q[1] + b[1] * 5, b[0], b[1], 4, 1.6); }
   // under each sluice a small plunge pool
   for (const k of SLUICES) { const [a, b] = BECKS[k][0], px = lerp(a[0], b[0], 0.55), py = lerp(a[1], b[1], 0.55);
@@ -243,7 +243,7 @@ function fields() {
     for (let y = py - ry - 1 | 0; y <= py + ry + 1; y++) for (let x = px - rx - 1 | 0; x <= px + rx + 1; x++) if (((x - px) / rx) ** 2 + ((y - py) / ry) ** 2 < 1) kind[y * W + x] = 1;
   // the hamlet's lane: a raised earth track along the lawn's north rim to the causeway
   const lane = new Uint8Array(N);
-  { const lp = smooth(LANE, 8); for (let i = 0; i < lp.length - 1; i++) { const a = lp[i], b = lp[i + 1], ddx = b[0] - a[0], ddy = b[1] - a[1], ll = ddx * ddx + ddy * ddy || 1;
+  for (const LANE of LANES) { const lp = smooth(LANE, 8); for (let i = 0; i < lp.length - 1; i++) { const a = lp[i], b = lp[i + 1], ddx = b[0] - a[0], ddy = b[1] - a[1], ll = ddx * ddx + ddy * ddy || 1;
     for (let y = Math.floor(Math.min(a[1], b[1]) - 3); y <= Math.max(a[1], b[1]) + 3; y++) for (let x = Math.floor(Math.min(a[0], b[0]) - 3); x <= Math.max(a[0], b[0]) + 3; x++) {
       const t = clamp(((x - a[0]) * ddx + (y - a[1]) * ddy) / ll), d = Math.hypot(x - a[0] - t * ddx, y - a[1] - t * ddy); if (d < 1.7) { const j = y * W + x; lane[j] = 1; if (kind[j] === 1) kind[j] = 0; } } } }
   // the causeway: road pixels are made ground (raised), save the bridge over the Cairn Water
@@ -505,21 +505,21 @@ function sluice() { return memo("sluice", () => { const s = new Spr(9, 6, 4, 5);
 // a birch grown up inside, grass and ivy on the wall tops, a broken curtain wall running east
 function keep() {
   return memo("keep", () => {
-    const w = 34, h = 32, s = new Spr(w, h, 12, h - 1), St = P.stone, X0 = 3, X1 = 21, FT = 12;
-    const tops = [0, 0, 1, 1, 3, 3, 3, 6, 6, 9, 9, 9, 5, 5, 2, 2, 1, 1];
-    for (let x = X0; x < X1; x++) { s.set(x, 2, hash(x, 2, 807) > 0.6 ? P.willow[4] : St[4]); s.set(x, 3, St[3]); s.set(x, 4, St[3]); s.set(x, 5, St[2]); }
-    for (let y = 2; y < FT; y++) { s.set(X0, y, St[4]); s.set(X0 + 1, y, St[3]); s.set(X1 - 2, y, St[1]); s.set(X1 - 1, y, St[2]); }
-    for (let y = 6; y < FT; y++) for (let x = X0 + 2; x < X1 - 2; x++) s.set(x, y, hash(x, y, 801) > 0.65 ? P.willow[2] : P.peat[2]);
-    for (let y = 6; y < 12; y++) s.set(10, y, P.bone[4]);
-    dome(s, P.birch, 10, 3.5, 4.4, 3.4, 5, 0.2);
+    const w = 46, h = 42, s = new Spr(w, h, 16, h - 1), St = P.stone, X0 = 3, X1 = 28, FT = 15;
+    const tops = [0, 0, 1, 1, 1, 3, 3, 4, 4, 7, 7, 10, 10, 13, 13, 13, 9, 9, 6, 6, 3, 3, 2, 1, 1];   // the gutted top: a stepped break
+    for (let x = X0; x < X1; x++) { s.set(x, 2, hash(x, 2, 807) > 0.6 ? P.willow[4] : St[4]); s.set(x, 3, St[4]); for (let y = 4; y < 7; y++) s.set(x, y, St[3]); s.set(x, 7, St[2]); }
+    for (let y = 2; y < FT; y++) { s.set(X0, y, St[4]); s.set(X0 + 1, y, St[4]); s.set(X0 + 2, y, St[3]); s.set(X1 - 3, y, St[1]); s.set(X1 - 2, y, St[1]); s.set(X1 - 1, y, St[2]); }
+    for (let y = 8; y < FT; y++) for (let x = X0 + 3; x < X1 - 3; x++) s.set(x, y, hash(x >> 1, y >> 1, 801) > 0.6 ? P.willow[2] : y < 10 ? P.peat[1] : P.peat[2]);   // the roofless floor: rubble and grass
+    for (let y = 8; y < 15; y++) { s.set(13, y, P.bone[4]); s.set(14, y, P.bone[2]); }
+    dome(s, P.alder, 13.5, 4.5, 6, 4.6, 5, 0.6, 0.2);                                   // the birch grown up inside, over the back wall
     for (let x = X0; x < X1; x++) { const t = FT + tops[x - X0];
-      s.set(x, t, hash(x, 3, 802) > 0.45 ? P.willow[4] : St[5]);
-      for (let y = t + 1; y < h; y++) s.set(x, y, x === X0 ? St[4] : x >= X1 - 2 ? St[1] : (y - FT) % 4 === 3 && hash(x >> 1, y, 803) > 0.4 ? St[2] : St[3]); }
-    for (const [wx, wy, ww, wh] of [[6, 17, 2, 3], [15, 17, 2, 3], [7, 23, 2, 3], [11, 27, 3, 5]]) for (let y = wy; y < wy + wh && y < h; y++) for (let x = wx; x < wx + ww; x++) s.c[y * w + x] = null;
-    for (let y = FT + 1; y < FT + 14; y++) if (hash(y, 1, 804) > 0.35) { s.set(X0, y, P.willow[3]); if (hash(y, 2, 804) > 0.5) s.set(X0 + 1, y, P.willow[2]); }
-    const ct = [21, 21, 21, 22, 22, 22, 24, 24, 26, 27, 27, 28, 29];
-    for (let k = 0; k < ct.length; k++) { const x = X1 + k, t = ct[k]; s.set(x, t, hash(x, 5, 805) > 0.5 ? P.willow[4] : St[4]); for (let y = t + 1; y < h; y++) s.set(x, y, (y + x) % 5 === 0 ? St[1] : St[2]); }
-    for (let x = 0; x < w; x++) for (let y = h - 3; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [40, 60, 52], 0.45));
+      s.set(x, t, hash(x, 3, 802) > 0.4 ? P.willow[4] : St[5]); if (hash(x, 4, 802) > 0.6) s.set(x, t + 1, P.willow[3]);
+      for (let y = t + (s.get(x, t + 1) ? 2 : 1); y < h; y++) s.set(x, y, x <= X0 + 1 ? St[4] : x >= X1 - 3 ? St[1] : (y - FT) % 4 === 3 && hash(x >> 1, y, 803) > 0.35 ? St[2] : St[3]); }
+    for (const [wx, wy, ww, wh] of [[7, 21, 3, 4], [20, 19, 3, 4], [9, 29, 3, 4], [15, 35, 4, 7]]) for (let y = wy; y < wy + wh && y < h; y++) for (let x = wx; x < wx + ww; x++) s.c[y * w + x] = null;   // open to what lies behind
+    for (let y = FT + 1; y < FT + 20; y++) if (hash(y, 1, 804) > 0.3) { s.set(X0, y, P.willow[3]); if (hash(y, 2, 804) > 0.45) s.set(X0 + 1, y, P.willow[2]); }   // ivy down the west side
+    const ct = [28, 28, 28, 28, 29, 29, 29, 31, 31, 31, 34, 34, 35, 36, 36, 38, 39];   // the curtain wall running east, broken down in steps
+    for (let k = 0; k < ct.length; k++) { const x = X1 + k, t = ct[k]; s.set(x, t, hash(x, 5, 805) > 0.5 ? P.willow[4] : St[4]); for (let y = t + 1; y < h; y++) s.set(x, y, y === t + 1 ? St[3] : y % 3 === 0 && hash(x >> 1, y, 808) > 0.3 ? St[1] : St[2]); }
+    for (let x = 0; x < w; x++) for (let y = h - 3; y < h; y++) if (s.get(x, y)) s.set(x, y, mix(s.get(x, y), [40, 60, 52], 0.45));   // the wet foot
     return s;
   });
 }
@@ -775,7 +775,7 @@ function bake(sunId) {
     add(punt(3 + k), hx + rx + 7, wetY(hx + rx + 7, hy + 2) + 1, { reflect: 1 }); add(cairn(50 + k, 0.5), hx - rx + 3, hy + 3); });
   // the gutted tower-house, fallen blocks round its foot in the water
   add(keep(), KEEP.x, KEEP.y, { reflect: 1 });
-  for (const [dx, dy, sd] of [[24, 3, 61], [-12, 5, 62], [30, 6, 63]]) add(cairn(sd, 0.5), KEEP.x + dx, KEEP.y + dy, { reflect: 1 });
+  for (const [dx, dy, sd] of [[32, 3, 61], [-16, 5, 62], [38, 6, 63], [22, 7, 64]]) add(cairn(sd, 0.5), KEEP.x + dx, KEEP.y + dy, { reflect: 1 });
   // the sluices where the meres drain: a timber gate across the beck
   const falls = [];
   for (const k of SLUICES) { const [a, b] = BECKS[k][0], l = Math.hypot(b[0] - a[0], b[1] - a[1]); add(sluice(), lerp(a[0], b[0], 0.32), lerp(a[1], b[1], 0.32) + 2);

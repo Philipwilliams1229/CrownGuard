@@ -322,7 +322,7 @@ function buildWorld() {
   for (let y = 0; y < GH; y++) for (let x = 0; x < PW; x++) {
     const i = y * PW + x; if (land[i]) continue;
     const ux = x / S, uy = y / S;
-    const fast = fj[i] === 2 && uy > 58 + (fbm(x / 18, y / 18, 43) - 0.5) * 10 && uy < 97 + (fbm(x / 14, y / 14, 46) - 0.5) * 5;
+    const fast = fj[i] === 2 && uy > 70 + (fbm(x / 18, y / 18, 43) - 0.5) * 10 && uy < 97 + (fbm(x / 14, y / 14, 46) - 0.5) * 5;
     if (fast) {                                                     // 2-3 huge plates, long leads between
       const [d1, d2, id] = vor(x + (fbm(x / 30, y / 30, 42) - 0.5) * 30, y, 120, 61);
       if (d2 - d1 > 4 && dW[i] > 3) { mat[i] = M.FLOE; floe[i] = id; aux[i] = 3; } else mat[i] = M.FAST;
@@ -331,7 +331,7 @@ function buildWorld() {
     let dens = sstep(40, 0, uy) * (0.35 + 0.85 * fbm(x / 70, y / 50, 44));
     if (fj[i] === 1) dens *= 0.3;                               // the Wolfsound: the ships' lane, nearly open
     if (fj[i] === 2 && uy > 97) dens = 0;                         // the Seal Fjord's head: open water at the jetty
-    else if (fj[i] === 2) dens = Math.max(dens, 0.95 * sstep(34, 52, uy + (fbm(x / 40, y / 40, 62) - 0.5) * 16));   // pack crowding in ahead of the fast ice
+    else if (fj[i] === 2) dens = Math.max(dens, 0.95 * sstep(44, 66, uy + (fbm(x / 40, y / 40, 62) - 0.5) * 16));   // pack crowding in ahead of the fast ice
     const pol = Math.hypot(ux - 210, (uy - 40) * 1.4) + (fbm(x / 12, y / 12, 63) - 0.5) * 6;  // one open polynya
     if (pol < 8) dens = 0; else if (pol < 13) dens *= sstep(8, 13, pol);
     if (dens < 0.1) continue;
@@ -642,8 +642,9 @@ function bake(sunId) {
       case M.FAST: c = SEA[1]; break;                                                           // a lead in the fast ice
       case M.FLOE: {
         const id = floe[i];
-        c = FLOE[3];
-        if (x > 0 && y > 0 && (floe[i - PW] !== id || floe[i - 1] !== id)) c = FLOE[4];        // the lit upper-left rim
+        const fst = aux[i] === 3;                                                               // fast ice: a step bluer than the snow, so the fjord reads
+        c = fst ? FLOE[2] : FLOE[3];
+        if (x > 0 && y > 0 && (floe[i - PW] !== id || floe[i - 1] !== id)) c = fst ? FLOE[3] : FLOE[4];        // the lit upper-left rim
         else if (x < PW - 1 && y < GH - 1 && (floe[i + PW] !== id || floe[i + 1] !== id)) c = FLOE[1];
         break; }
       default: {                                                                                 // the sea in flat bands
@@ -851,7 +852,7 @@ function animate(base, frame, sunId) {
     for (const [dx, dy] of pts) setp(gx + dx, sy + dy, fl);
   }
   // the falls: bright dashes running down
-  for (const [X, Y, k] of base.falls) if ((k - frame * 2 + 64) % 5 === 0) setp(X, Y, hx("#ffffff"));
+  for (const [X, Y, k] of base.falls) if ((k - frame + 64) % 4 === 0) setp(X, Y, hx("#ffffff"));
   // crows wheeling over the broken ring-fort
   for (let k = 0; k < 3; k++) {
     const a = (ph + k / 3) * TAU * (k === 1 ? -1 : 1), X = Math.round(U(FORT.x) + Math.cos(a) * (10 + k * 4)), Y = Math.round(scrY[Math.round(U(FORT.y)) * PW + Math.round(U(FORT.x))] - 22 - k * 3 + Math.sin(a) * 5), up = (frame + k) % 4 < 2, C = hx("#14121a");
