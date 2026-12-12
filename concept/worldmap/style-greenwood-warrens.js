@@ -140,12 +140,12 @@ const ROAD_S = [[-6, 136], [0, 133.2], [6, 130], [18, 123], [28, 117], [40, 111]
 const ROAD_N = [[110, 75], [101, 68.5], [90, 61.5], [78, 54], [66, 47], [57, 40], [50.5, 33], [47, 25], [45, 16], [44, 7], [43.5, -6]];
 const RIVERS = [ // pts, w (units) at the mouth end; src: thin at the source, full at the end; k 3 = fresh running water
   { id: 0, k: 3, w: 3.4, src: 0.3, pts: [[165, 107.2], [172, 103.6], [181, 100.8], [190, 99.2], [199, 97.4], [208, 95.4], [218, 93], [228, 90.8], [238, 89], [250, 87.4]] },
-  { id: 1, k: 3, w: 1.25, src: 0.35, pts: [[184, 37.6], [184.6, 43], [183.4, 49], [185.6, 56], [188, 63], [187.2, 70.5], [189.6, 78.5], [191.6, 85.5], [195.2, 91.6], [200.6, 96.4]] },
+  { id: 1, k: 3, w: 1.25, src: 0.35, pts: [[184, 23.6], [184.8, 28.5], [183.6, 33.5], [184.6, 39.5], [185.4, 46], [185.6, 56], [188, 63], [187.2, 70.5], [189.6, 78.5], [191.6, 85.5], [195.2, 91.6], [200.6, 96.4]] },
 ];
 const CONFL = [[0, 0.4, 1.5]];          // the Elder past the beck's join is this many px wider
 const SPRINGS = [[165, 107.9, 1.7]];     // the Elder's spring pool under its rock [x, y, r]
-const SNOWSRC = [184.5, 34.2, 4.2, 2.2];   // the snow patch the beck is born under
-const FALL = [44.5, 48.8];               // the beck falls over a rock step between these rows (units)
+const SNOWSRC = [184.4, 21.2, 4.8, 2.5];   // the snow patch the beck is born under
+const FALL = [30.4, 33.8];               // the beck falls over a rock step between these rows (units)
 const SPINE = [[-12, 17], [20, 18.5], [50, 23], [82, 20], [150, 16], [210, 12], [252, 9]];
 const HILLS = [[112, 66, 20, 30], [140, 55.5, 11, 15], [84, 47.5, 9, 12], [133, 97, 8, 10]]; // the warren hill and its knolls [x, y, r, height px]
 const CRAGS = [[35.5, 34.5, 1.05], [60.5, 37, 0.85]]; // the Ravengate's two shoulders
@@ -306,7 +306,6 @@ function buildGeo() {
   // height (px): the lowland's swell, the warren hill and its knolls, the Greyfells (spurs and gullies), the road's notch
   // through the Ravengate, valleys at the water
   const Hh = new Float32Array(N), mW = new Float32Array(N), rdgA = new Float32Array(N), gulA = new Uint8Array(N);
-  const SPURS = []; for (let xs = -8, k = 0; xs < 258; xs += 18 + 9 * h2(k, 1, 44), k++) SPURS.push([xs, 4 + 7 * h2(k, 2, 44), 0.84 + 0.22 * h2(k, 3, 44)]);
   const spineC = new Float32Array(W), footC = new Float32Array(W);
   for (let x = 0; x < W; x++) { spineC[x] = spineY(x / U); footC[x] = footY(x / U); }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -318,7 +317,7 @@ function buildGeo() {
       // the bake reads it in three hard tones a material (lit / mid / shaded), so faces stay small and crisp (round 3, note 8)
       const g = Math.exp(-(((xu - 47) / 17) ** 2));
       const Hc = (62 + 14 * fbm(xu * 0.03, 2.2, 45, 2)) * (1 - 0.74 * g) * (0.7 + 0.3 * sstep(8, 30, xu));
-      const t = (yu - ys) / (yf - ys), env = Hc * (t < 0 ? 1 + Math.max(-0.3, t * 0.25) : sstep(1.2, 0, t));
+      const t = (yu - ys) / (yf - ys), env = Hc * (t < 0 ? 1 + Math.max(-0.3, t * 0.25) : Math.pow(1 - clamp(t / 1.25), 1.7));
       const rid = (fx, fy, sd) => 1 - Math.abs(2 * fbm(fx, fy, sd, 3) - 1);
       const rl = rid(x * 0.011, y * 0.02, 43), rm = rid(x * 0.028, y * 0.042, 48), rs = rid(x * 0.07, y * 0.09, 49);
       let hm = env * (0.3 + 0.48 * rl * rl + 0.22 * rm) + env * 0.07 * rs;
@@ -829,13 +828,13 @@ function bake(sunName) {
         const nz = (fbm(x * 0.03, y * 0.03, 44, 2) - 0.5) * 0.16;
         const src = Math.hypot((xu - SNOWSRC[0]) / SNOWSRC[2], (yu - SNOWSRC[1]) / SNOWSRC[3]) + (vn(x / 4, y / 3, 45) - 0.5) * 0.35 < 1;
         const tone = sv > 0.05 ? 2 : sv < -0.07 ? 0 : 1;                       // lit / mid / shaded, hard edges
-        const snow = src || hh > 62 + nz * 60 || (gul && hh > 44 + nz * 50 && tone < 2);
+        const snow = src || hh > 64 + nz * 60 || (gul && hh > 44 + nz * 50 && tone < 2);
         if (snow) { c = SNOW[[1, 3, 4][tone]]; lk = 0.85; }
-        else if (hh > 22 + nz * 40 || slope > 1.6) { c = ROCK[[1, 3, 5][tone]]; lk = 0.6; }
+        else if (hh > 30 + nz * 40 || slope > 1.6) { c = ROCK[[1, 3, 5][tone]]; lk = 0.6; }
         else {
           c = FELL[[1, 2, 4][tone]];
           if (m < 0.35 && bay(x, y) > m * 2.8) c = pick(MEAD3, 0.44 + (bv - 0.52) * 1.25, x, y); // the fell foot grades into meadow
-          if (hh > 15 + nz * 30 && h2(x >> 1, y >> 1, 47) < 0.1) c = ROCK[tone ? 4 : 2];           // scree under the rock
+          if (hh > 21 + nz * 30 && h2(x >> 1, y >> 1, 47) < 0.1) c = ROCK[tone ? 4 : 2];           // scree under the rock
         }
         if (m > 0.4) { // a tinted 1-px line on the spur crests
           const hl = G.H[i - 2] || 0, hr = G.H[i + 2] || 0, hd = G.H[Math.min(N - 1, i + 2 * W)];

@@ -163,7 +163,7 @@ const clearAt = (x, y, r = 0) => CLEAR.some(([cx, cy, cr]) => Math.hypot(x - cx,
 const inWard = (x, y) => { let c = false; for (let i = 0, j = WARD.length - 1; i < WARD.length; j = i++) { const [xi, yi] = WARD[i], [xj, yj] = WARD[j];
   if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 // the blight: grey dust round Dusthold, ragged, fading out into the fen
-const blightAt = (x, y) => clamp(1 - Math.hypot((x - CASTLE.x) / 250, (y - CASTLE.y - 14) / 160) + (fbm(x * 0.02, y * 0.026, 909) - 0.5) * 1.1 + (vnoise(x * 0.07, y * 0.07, 910) - 0.5) * 0.25);
+const blightAt = (x, y) => clamp(clamp(1 - Math.hypot((x - CASTLE.x - 20) / 300, (y - CASTLE.y - 20) / 190)) * 1.25 - 0.4 + (fbm(x * 0.016, y * 0.021, 909) - 0.5) * 1.7 + (vnoise(x * 0.07, y * 0.07, 910) - 0.5) * 0.2);   // fingers and patches, never a disc
 // the Crownlands' open country west of the border (no reed, no black water)
 const crownAt = (x, y) => smoothstep(250, 170, x + (fbm(x * 0.01, y * 0.012, 919) - 0.5) * 90 + (y > 500 ? (y - 500) * 0.6 : 0));
 
