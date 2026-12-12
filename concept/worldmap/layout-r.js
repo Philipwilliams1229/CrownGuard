@@ -142,8 +142,8 @@ export default {
     { name: "The Sedge", w: 4, pts: M(SEDGE.slice(0, 3)) },
     { name: "The Isa", w: 4, pts: M([[-585, 100], [-565, 145], [-560, 180]]) },
     { name: "The Drake", w: 4, pts: M([[-392, -205], [-370, -260], [-372, -308]]) },
-    { name: "Grave Water", w: 4, pts: M([[110, -282], [75, -318], [30, -360], [22, -394]]) },
-    { name: "The Bellwater", w: 4, pts: M([[330, -250], [280, -320], [205, -345], [176, -398]]) },
+    { name: "Grave Water", w: 4, pts: M([[110, -282], [65, -322], [20, -355], [12, -398]]) },
+    { name: "The Bellwater", w: 4, pts: M([[330, -250], [280, -320], [190, -350], [170, -398]]) },
     { name: "The Lantern", w: 4, pts: M([[400, -185], [430, -255], [452, -306]]) },
     { name: "The Drown", w: 4, pts: M([[565, -50], [600, -75], [630, -100], [692, -136]]) },
     { name: "Cairn Water", w: 4, pts: M([[560, 40], [610, 70], [660, 88], [725, 92]]) },
@@ -154,7 +154,7 @@ export default {
     ["Foxmere", 30, 220, 14, 9], ["Oakmere", 15, 268, 14, 9], ["Bramble Tarn", -80, 215, 12, 8],
     ["The Muster Tanks", 266, -44, 12, 7], ["Ford Mere", 32, 47, 12, 7], ["Undercliff Tarn", -57, -181, 10, 6],
     ["Frostmere", -630, 95, 16, 9], ["Bergwater", -440, -186, 16, 9],
-    ["Saltgrave Pool", 120, -350, 10, 6], ["Causeway Mere", 215, -320, 12, 8], ["Bell Pool", 300, -305, 10, 6],
+    ["Saltgrave Pool", 110, -357, 10, 6], ["Causeway Mere", 200, -326, 12, 8], ["Bell Pool", 300, -305, 10, 6],
     ["The Stillmere", 375, -270, 16, 10], ["Lantern Pool", 446, -240, 10, 6], ["Abbeymere", 520, -196, 14, 9],
     ["Wight Pool", 585, -146, 10, 6], ["The Reedmaze", 540, 145, 14, 8], ["Weir Pool", 420, 50, 10, 6],
     ["The Dust Mere", 356, -8, 10, 6],
@@ -194,11 +194,11 @@ export default {
     gw3: [-5, 255], bramblewick: [-60, 205], gw4: [-110, 285], wolfrun: [-160, 255], thistlecrag: [-210, 200],
     kingstones: [-250, 265], ravenscar: [-300, 315], blackbriar: [-345, 255], cinderholt: [-300, 190], gw5: [-350, 140],
     // the Rimewater: over the Ravengate, round the north-west end, east along the arm
-    frostwake: [-452, 170], skerryway: [-505, 238], icefjord: [-565, 145], whalebone: [-625, 200], frostmere: [-650, 112],
+    frostwake: [-452, 170], skerryway: [-515, 232], icefjord: [-565, 145], whalebone: [-625, 200], frostmere: [-650, 112],
     runestead: [-710, 30], wolfsound: [-735, -70], glacierfoot: [-680, -148], sealrocks: [-625, -240], saltreach: [-548, -212],
     bergwater: [-450, -206], drakesfell: [-370, -260], krakenfirth: [-270, -285], skaldhold: [-185, -345], jarlsfjord: [-95, -366],
     // the Hollowfen: over the Narrows, down the fen coast, round the delta, up the Wend
-    hl1: [10, -368], saltgrave: [130, -372], hl2: [205, -345], bellmarsh: [280, -320], stillmere: [355, -290],
+    hl1: [20, -355], saltgrave: [110, -378], hl2: [190, -350], bellmarsh: [280, -320], stillmere: [355, -290],
     lanternfen: [430, -255], abbeymere: [500, -215], hl3: [570, -165], drownholm: [630, -100], barrowdowns: [650, -15],
     hl4: [610, 70], reedmaze: [530, 125], lichgate: [465, 110], deadweir: [400, 70], hl5: [340, 10],
     // the Crownlands: the King's Road up the vale, round the firth's head, in to Kingshold
