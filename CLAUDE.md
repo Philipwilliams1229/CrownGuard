@@ -503,6 +503,14 @@ Aldric). Private Artifact "Crownguard Hero Style Concepts, Round 11: The Other F
 mini bosses being designed in ANOTHER session (not today's special foes); wait for the owner's list. Weak spots labelled on the page, not sent
 to Fable first (common: cloth figures read flatter and darker than Aldric's steel, weak three-quarter turns, eyes vanish at 1x). Awaiting picks.
 
+**Round 12, faces** (same day; the owner on round 11: "take two is fantastic. Can we workshop it a bit? I'd like to see if we can get some
+more face details so we can have those expressions again"): **take 2 is the pick for Wren, Osric, Hale and Ysolde**
+(`concept/hero-new-<hero>-2.js`). `concept/hero-new-<hero>-face-<a|b>.js` (tags `<hero>_newf<a|b>`): A the same head with a smarter face
+(each take-2 artist resumed), B the head grown to ~12 x 13 (fresh Opus artists); clips idle (with a blink), happy, angry, hurt, shout, worn;
+bodies are take 2's by pixel diff. Finding: at 1x only big marks read (a white grin, a dark or red open mouth, a red cut); A's faces are
+indistinguishable at 1x and mostly at 2x, B's read at 2x. Page `node scripts/hero-style-page12.mjs out=... notes=...`. Private Artifact
+"Crownguard Hero Style Concepts, Round 12: Faces and Expressions" (slug 6e1cc28b-f4e2-4493-99c2-ffe7768a44f3). Awaiting the pick.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
