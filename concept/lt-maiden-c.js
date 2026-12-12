@@ -231,7 +231,7 @@ export const draw = (px, F, o = {}) => {
 
   // the cloak: frost blue, off her shoulders, back over the cantle and down the bear's flank,
   // its hem a beat behind
-  const cw = cl(-vx * 1.2, -2.6, 2.6) + (p.rCloak ?? 0), cy = cl(-vy * 0.8, -1.4, 1.4);
+  const cw = cl(-vx * 1.2, -2.6, 2.6) + (p.rCloak ?? 0), cy = cl(-vy * 0.8, -1.4, 1.4) - (p.rCloakY ?? 0);
   const K0 = [C[0] - 3.6, C[1] - 0.6], K1 = [C[0] + 1.6, C[1] - 1.2];
   px.part(); const cid = px._pid;
   px.poly([K1, K0, [H[0] - 6.4, H[1] - 3.4], [H[0] - 10.6 + cw * 0.5, H[1] + 2.4 + cy * 0.4], [H[0] - 14 + cw, H[1] + 9.6 + cy], [H[0] - 12.4 + cw, H[1] + 12.6 + cy], [H[0] - 9 + cw * 0.8, H[1] + 11.4 + cy],
@@ -303,7 +303,7 @@ export const draw = (px, F, o = {}) => {
 
   const mouth = [nx + 3.6, ny];
   out.sword = { hd, d, nn }; out.mouth = mouth; out.chest = C; out.shield = [sx, sy];
-  if (sing > 0.05) out.light = { x: C[0] + 3, y: C[1] - 2, r: 20 + 30 * sing, col: "#9ad8f2", k: sing };
+  if (sing > 0.05) out.light = { x: sx, y: sy, r: 14 + 12 * sing, col: "#9ad8f2", k: 0.55 * sing };
   return out;
 };
 
@@ -333,9 +333,14 @@ export const fx = (px, F, info, clip) => {
   const ph = F.ph, [mx, my] = info.mouth, [cx, cy] = info.chest;
   // the breath: puffs leave her lips, drift forward and up, swell and thin
   for (let i = 0; i < 6; i++) {
-    const u = ((ph * 2.4 + i / 6) % 1), r = (0.9 + u * 3.2) * sing, x = mx + 2 + u * 17 + Math.sin(u * 5 + i) * 1.2, y = my - u * 9 - u * u * 5;
+    const u = ((ph * 2.4 + i / 6) % 1), r = (1 + u * 4.2) * sing, x = mx + 2 + u * 22 + Math.sin(u * 5 + i) * 1.2, y = my - 1 - u * 11 - u * u * 6;
     if (u < 0.86) px.ellipse(x, y, r, r * 0.8, u < 0.4 ? BREATH : BREATH2, 20 + i * 0.01, { noLine: true });
     else { px.dot(x - 1.2, y, BREATH2, 20, { noLine: true }); px.dot(x + 1.4, y - 1, BREATH2, 20, { noLine: true }); px.dot(x, y + 1.4, BREATH2, 20, { noLine: true }); }
+  }
+  // the song itself: thin arcs of cold going out from her lips, each wider and fainter than the last
+  for (let j = 0; j < 3; j++) {
+    const u = (ph * 3 + j / 3) % 1, r = 5 + u * 17, n = Math.round(6 + r * 0.9);
+    for (let i = 0; i <= n; i++) { if (u > 0.55 && i % 2) continue; const a = -1.25 + 1.5 * (i / n); px.dot(mx + 1 + Math.cos(a) * r, my - 1 + Math.sin(a) * r * 0.9, u < 0.4 ? ICEHOT : SMEAR2, 20.4, { noLine: true }); }
   }
   // the shimmer: motes of rime turning round her, the far half of the ring fainter; a few sparks twinkle
   const RX = 19, RY = 8.5;
@@ -362,7 +367,7 @@ export const fx = (px, F, info, clip) => {
 const STAND = { rx: 0, drop: 0.6, pitch: 0.03, arch: 0.05, neck: -0.2, hx: 1, hy: 1.5, jaw: 0, tail: -0.9, curl: -0.2, blink: 0, swipe: 0, land: 0,
   fNF: [-1, 0], fFF: [3, 0], fNH: [-2, 0], fFH: [3, 0] };
 // ---- the rider's, laid over them ----------------------------------------------------------------
-const SEAT = { rLean: 0.14, rArm: [1.25, 0.72], wrist: 0, rTwist: 0, rHx: 0, rHy: 0, rKnee: 0, rBlink: 0, rRoar: 0, rChop: 0, rSing: 0, rRise: 0, rSh: [0, 0], rCloak: 0, rWing: 0 };
+const SEAT = { rLean: 0.14, rArm: [1.25, 0.72], wrist: 0, rTwist: 0, rHx: 0, rHy: 0, rKnee: 0, rBlink: 0, rRoar: 0, rChop: 0, rSing: 0, rRise: 0, rSh: [0, 0], rCloak: 0, rCloakY: 0, rWing: 0 };
 
 const walkPose = (ph) => {
   const g = walkGait(ph, { travel: 38, duty: 0.64, lift: 4.2, bob: 1.5, rock: 0.045, flex: 0.06, nod: 0.09 });
@@ -422,11 +427,11 @@ export const CLIPS = {
           ...SEAT, rLean: 0.3, rHy: 0.8, rArm: [1.5, 0.6], rSh: [0.6, -0.6] } },
         // the song: up and back, arms wide, the stones alight
         { t: 0.38, e: "io", p: { ...STAND, drop: 2, neck: -0.4, hx: 2, hy: 3, jaw: 0.5, fNF: [1, 0], fFF: [4, 0],
-          ...SEAT, rLean: -0.14, rRise: 2, rHx: -1.6, rHy: -1, rArm: [2.5, 0.92], wrist: 0.5, rSh: [3.4, -1.6], rSing: 1, rCloak: 1.6, rWing: 1 } },
+          ...SEAT, rLean: -0.26, rRise: 2.2, rHx: -2.2, rHy: -1.4, rArm: [2.9, 0.95], wrist: 0.5, rSh: [7, -3], rSing: 1, rCloak: 2, rCloakY: 2.4, rWing: 1 } },
         { t: 0.6, e: "io", p: { ...STAND, drop: 2.4, neck: -0.44, hx: 2, hy: 3, jaw: 0.5, fNF: [1, 0], fFF: [4, 0],
-          ...SEAT, rLean: -0.18, rRise: 2.4, rHx: -1.8, rHy: -1.2, rArm: [2.62, 0.95], wrist: 0.5, rSh: [3.8, -2], rSing: 1, rCloak: 2.6, rWing: 1.4 } },
+          ...SEAT, rLean: -0.32, rRise: 2.8, rHx: -2.6, rHy: -1.8, rArm: [3.0, 0.98], wrist: 0.5, rSh: [8, -4], rSing: 1, rCloak: 3, rCloakY: 4, rWing: 1.6 } },
         { t: 0.82, e: "io", p: { ...STAND, drop: 2, neck: -0.4, hx: 2, hy: 3, jaw: 0.5, fNF: [1, 0], fFF: [4, 0],
-          ...SEAT, rLean: -0.14, rRise: 2, rHx: -1.6, rHy: -1, rArm: [2.5, 0.92], wrist: 0.5, rSh: [3.4, -1.6], rSing: 1, rCloak: 1.6, rWing: 1 } },
+          ...SEAT, rLean: -0.26, rRise: 2.2, rHx: -2.2, rHy: -1.4, rArm: [2.9, 0.95], wrist: 0.5, rSh: [7, -3], rSing: 1, rCloak: 2, rCloakY: 2.4, rWing: 1 } },
         { t: 1, e: "out", p: { ...STAND, ...SEAT } },
       ], ph);
     },

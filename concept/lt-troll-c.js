@@ -13,7 +13,7 @@
 import { mat, flat } from "../src/render/pix/pix.js";
 import { walkPose, sampleKeys, HUMAN, scaled, ik } from "../src/render/pix/rig.js";
 
-const SKIN = mat("#73815e"), BELLY = mat("#8c9670"), HIDE = mat("#5a4a3a"), HIDE_D = mat("#40342a"), HAIR = mat("#bcb8a2"), BEARD = mat("#d2cebc");
+const SKIN = mat("#73815e"), BELLY = mat("#8c9670"), HIDE = mat("#5a4a3a"), HIDE_D = mat("#40342a"), HAIR = mat("#8f8d7e"), BEARD = mat("#a9a796");
 const MOSS = mat("#5c8032"), MOSS_L = mat("#86a83e"), MOSS_D = mat("#3f5e2a"), LICHEN = mat("#c6cc98"), RUST = mat("#c8883a"), FUNGUS = mat("#dcc9a0");
 const WOOD = mat("#6e5234"), BARK = mat("#54402a"), ROOT = mat("#5e4630"), CUT = mat("#b09460"), EARTH = mat("#4a3524"), LEAF = mat("#4f8a3a"), LEAF_L = mat("#7fae42"), LEAF_A = mat("#b8923a");
 const BONE = mat("#ece0c4"), HORN = mat("#e8dfc6"), HORNF = mat("#b0a080"), NAIL = mat("#c8c2a0"), SCAR = mat("#a8a684");
@@ -22,7 +22,7 @@ const NOSE = mat("#96865e"), EYE = flat("#e8c14a"), GLINT = flat("#fff0a0"), MOU
 const SMEAR1 = flat("#f4f0dc", { emis: true, line: "#c8c4a8" }), SMEAR2 = flat("#c8c8a0", { emis: true, line: "#a0a080" });
 const CLOD = flat("#5a4028"), TURF = flat("#4f8a3a"), DUST = flat("#d8ccac", { line: "#b0a484" }), DUST2 = flat("#b8aa88", { line: "#988c6c" }), CRACK = flat("#4a3a2a");
 
-// The head, facing +x, a quarter turned, 21 x 24: lank white hair (H) over a low skull, one slab of brow (B) with
+// The head, facing +x, a quarter turned, 21 x 22: lank white hair (H) over a low skull, one slab of brow (B) with
 // an old scar (S) cut down through the near eye, small yellow eyes (Y), the great drooping nose (N, shine L, the
 // nostrils n), the jaw jutting past the lip, two LONG tusks (T, their shade t) curving up from it to beside the
 // nose, a wisp of white beard (W) under the chin.
@@ -36,26 +36,24 @@ const HEAD = [
   ".HHHGBBBBSBBBGGGBBBBB",
   ".HHHGgBBBBBBBGGBBBBB.",
   ".HHGGgbYYSGGGmmmBYYG.",
-  ".HHGGGgbYYGGNNNNNYYG.",
-  ".HhGGGGGGSGNNNLLNNmG.",
-  ".HhGGGGGGTGNNNNNNNmmT",
+  ".HHGGGgbYYGGNNNNNYYGT",
+  ".HhGGGGGTSGNNNLLNNmGT",
+  ".HhGGGGGTTGNNNNNNNmTT",
   ".HhGGGGGTTgNNNNNNNmTT",
-  ".HhGGGGGTTGgnmmmmnTT.",
-  "..hGGGGTTtGGXXXXXGTTt",
-  "..hGGGGTTtGGXXXXXGTTt",
-  "..gGGGGTTtlllllllTTtG",
-  "..gGGGGGGGGGGGGGGGGGG",
-  "...gGGGGGGGGGGGGGGGg.",
-  "....ggWWWWWWWWWWgg...",
-  "......WWWWwWWWWW.....",
-  ".......WWwWWwWW......",
+  ".HhGGGGGTTtgnmmmmnTTt",
+  "..hGGGGGTTtGXXXXXGTTt",
+  "..hGGGGGTTtGXXXXXGTT.",
+  "..gGGGGGTTtllllllTTG.",
+  "..gGGGGGGGGGGGGGGGGG.",
+  "...gGGGGGGGGGGGGGGg..",
+  "....ggggWWWWWWggg....",
   "........WwWWwW.......",
   ".........WwW.........",
 ];
 const swap = (rows, map) => rows.map((r, i) => map[i] ?? r);
-const BLINK = swap(HEAD, { 8: ".HHGGgGGGSGGGmmmGGGG.", 9: ".HHGGGgBBBGGNNNNNBBG." });
+const BLINK = swap(HEAD, { 8: ".HHGGgGGGSGGGmmmGGGG.", 9: ".HHGGGgBBBGGNNNNNBBGT" });
 // the bellow: the jaw dropped between the tusks, the eyes flaring
-const ROAR = swap(HEAD, { 8: ".HHGGgbYYSGGGmmmBYYG.", 9: ".HHGGGgbYEGGNNNNNYEG.", 14: "..hGGGGTTtXXXXXXXXTTt", 15: "..hGGGGTTtXXXXXXXXTTt", 16: "..gGGGGTTtXXXXXXXXTTt", 17: "..gGGGGGGGlllllllGGGG" });
+const ROAR = swap(HEAD, { 9: ".HHGGGgbYEGGNNNNNYEGT", 14: "..hGGGGGTTtXXXXXXXTTt", 15: "..hGGGGGTTtXXXXXXXTT.", 16: "..gGGGGGTTtXXXXXXXTTG", 17: "..gGGGGGGGGlllllllGG." });
 for (const rows of [HEAD, BLINK, ROAR]) for (const r of rows) if (r.length !== 21) throw new Error("head row " + r);
 const LEG = {
   G: { m: SKIN }, g: { m: SKIN, bias: -1 }, B: { m: SKIN, fix: 0 }, b: { m: SKIN, fix: 0 }, Y: { m: EYE }, E: { m: GLINT },
@@ -415,8 +413,8 @@ export const CLIPS = {
         { t: 2 / 19, e: "io", p: { ...GUARD, rx: -2, drop: 4.6, lean: 0.42, aN: [0.3, 0.9, 0], aF: [0.5, 0.8, 0], club: -1.6, grip2: 0.4 } },
         { t: 5 / 19, e: "io", p: { ...GUARD, rx: -3, drop: 3, lean: 0.24, twist: -0.3, aN: [1.0, 0.62, 0], club: -1.25, grip2: 1, cz: 1 } },
         // up: arms straight, the tree standing over him, heels off the ground
-        { t: 8 / 19, e: "out", p: { ...GUARD, rx: -4, drop: 0, rise: 3, lean: 0.02, twist: -0.5, hx: 6, hy: -1.6, aN: [2.8, 0.9, 0], fF: [6.2, 0.6], club: -0.25, grip2: 1, roar: 1, cz: 1 } },
-        { t: S0, e: "io", p: { ...GUARD, rx: -5, drop: 0, rise: 3.8, lean: -0.1, twist: -0.7, hx: 5.6, hy: -2, aN: [2.95, 0.96, 0], fF: [6.4, 1.6], club: -0.5, grip2: 1, roar: 1, cz: 1 } },
+        { t: 8 / 19, e: "out", p: { ...GUARD, rx: -4, drop: 0, rise: 3, lean: 0.02, twist: -0.5, hx: 6, hy: -1.6, aN: [3.25, 0.9, 0], fF: [6.2, 0.6], club: 0.12, grip2: 1, roar: 1, cz: 1 } },
+        { t: S0, e: "io", p: { ...GUARD, rx: -5, drop: 0, rise: 3.8, lean: -0.1, twist: -0.7, hx: 5.6, hy: -2, aN: [3.35, 0.96, 0], fF: [6.4, 1.6], club: -0.12, grip2: 1, roar: 1, cz: 1 } },
         // down, in one frame, the whole of him behind it
         { t: SLAM, e: "in3", p: { ...GUARD, rx: 3, drop: 6.4, lean: 0.52, twist: 1.6, hx: 8.6, hy: 2.4, aN: [0.5, 0.8, 0], fF: [11.5, 0], club: 1.8, grip2: 1, roar: 1 } },
         { t: 0.7, e: "out", p: { ...GUARD, rx: 3.6, drop: 7.6, lean: 0.56, twist: 1.7, hx: 9, hy: 3, aN: [0.56, 0.76, 0], fF: [11.5, 0], club: 1.66, grip2: 1, roar: 1 } },

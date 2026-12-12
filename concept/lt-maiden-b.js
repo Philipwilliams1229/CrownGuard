@@ -28,7 +28,7 @@ const BONE = mat("#ece0c4"), CHARM = mat("#d4b880", { contrast: 1.3 }), BEAD = f
 const SKIN = mat("#e6b690"), HAIR = mat("#c8703a"), PELT = mat("#4e3a2c", { contrast: 1.2 }), PELTD = mat("#3e2c22");
 const TEAL = mat("#2f5a5e", { contrast: 1.15 }), WOOL = mat("#4a5a60"), LEATHER = mat("#4a3426"), FURB = mat("#8a7a62"), BRASS = mat("#c8a040");
 const STEEL = mat("#d0dae2", { contrast: 1.3 }), IRON = mat("#7e8692", { contrast: 1.3 }), IRON_D = mat("#4e5560"), WOOD = mat("#7a5632"), CREAM = mat("#e8e2d0");
-const EYE = flat("#2a1c2c"), WAR = flat("#3e78b4");
+const EYE = flat("#2a1c2c"), WAR = flat("#2e5a8a");
 const SMEAR = flat("#f4f8ff", { emis: true, line: "#b8c8d8" }), SMEAR2 = flat("#c8d8e8", { emis: true, line: "#98a8c0" });
 const FROST = flat("#f2faff", { emis: true, line: "#9ccae8" }), FROST2 = flat("#bfe2f6", { emis: true, line: "#6aa8d0" }), ICEHOT = flat("#ffffff", { emis: true, line: "#7ac0ea" });
 
@@ -60,8 +60,8 @@ const BGLOW = BHEAD.map((r) => r.replace(/R/g, "G")), BLEG_BASE = {
 
 // The bear-sister's head, facing +x a quarter turned: the pelt's skull worn as a hood (K, k a tone
 // down) with its fangs (T) over her brow, auburn hair and braid (H), the face (S, s shadowed, N the
-// nose), a brow (b) over the eyes (E), the woad stripe across both cheeks (R), the mouth (M).
-// The far eye sits a pixel higher than the near one and the stripe is longer on the near cheek.
+// nose), a brow (b) over the eyes (E), a woad stripe run down from each eye (R), the mouth (M).
+// The far stripe is a pixel shorter than the near one and the far eye sits further from the nose.
 const HEAD = [
   "...kKk...........",
   "..kKKKKKKK.......",
@@ -71,8 +71,8 @@ const HEAD = [
   "kKKKKKKKKKKKTKTX.",
   "kKKHsSbbSSSbS....",
   "kKHHsSSESSSSEN...",
-  "kKHHsRRRSSSRSN...",
-  ".KHHsSSSSSSSS....",
+  "kKHHsSSRSSSSRN...",
+  ".KHHsSSRSSSSS....",
   ".kHHHsSSSMMS.....",
   "..kHHHsSSSS......",
   "...HH............",
@@ -81,7 +81,7 @@ const HEAD = [
 ];
 const SHUT = swap(HEAD, { 7: "kKHHsSSsSSSSsN..." });
 // the song: the eyes shut, the mouth open round on a held note
-const SING = swap(HEAD, { 7: "kKHHsSSsSSSSsN...", 9: ".KHHsSSSSSMMS....", 10: ".kHHHsSSSMMMS....", 11: "..kHHHsSSMS......" });
+const SING = swap(HEAD, { 7: "kKHHsSSsSSSSsN...", 9: ".KHHsSSRSSMMS....", 10: ".kHHHsSSSMMMS....", 11: "..kHHHsSSMS......" });
 const LEG = {
   K: { m: PELT }, k: { m: PELT, bias: -1 }, o: { m: EYE }, X: { m: BNOSE }, T: { m: BONE, fix: 4 }, H: { m: HAIR }, h: { m: HAIR, bias: -1 },
   S: { m: SKIN }, s: { m: SKIN, bias: -1 }, N: { m: SKIN, bias: 1 }, b: { m: HAIR, fix: 1 }, E: { m: EYE }, R: { m: WAR }, M: { m: BMOUTH },
