@@ -81,8 +81,8 @@ const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length 
 
 // ---------------------------------------------------------------- the geography (patch units: u = x - 668, v = y - 550)
 const MAIN = polyInfo([[96, -90], [97, -50], [98, -20], [99, 0], [99, 22], [99.5, 45], [97, 58], [96, 63]]);
-const WARM = polyInfo([[96, 63], [86, 72], [75, 84], [65, 96], [57, 108], [52, 120], [52, 132], [54, 140], [56, 158], [60, 185]]);   // the west arm: wide and slow, one bulge
-const EARM = polyInfo([[96, 63], [108, 70], [120, 79], [130, 90], [134, 101], [141, 107], [143, 118], [145, 134], [146.5, 148], [146, 162], [141, 185]]);   // the east arm: narrow, a tight kink
+const WARM = polyInfo([[94.4, 62], [86, 72], [75, 84], [65, 96], [57, 108], [52, 120], [52, 132], [54, 140], [56, 158], [60, 185]]);   // the west arm: wide and slow, one bulge
+const EARM = polyInfo([[98.4, 62], [108, 70], [120, 79], [130, 90], [134, 101], [141, 107], [143, 118], [145, 134], [146.5, 148], [146, 162], [141, 185]]);   // the east arm: narrow, a tight kink
 const BECK = polyInfo([[176, -70], [172, -40], [177, -18], [173, 2], [178, 18], [175, 32], [180, 44], [178, 54], [182, 64]]);
 const FN = [[180, 63], [188, 58], [198, 51], [210, 43], [224, 34], [240, 26], [262, 18]];    // the firth's north shore
 const FS = [[180, 65], [186, 69], [198, 72.5], [212, 73.5], [226, 72], [242, 69], [262, 67]]; // its south shore
@@ -545,9 +545,9 @@ function build(sunId) {
         if (dd < best) { best = dd; bk = kind; bc = w > 0 ? clamp(1 - Math.abs(cr) / w) * clamp((1 - Math.abs(tt)) * 3) : 0; }
       }
       // the fork's point: a shingle nose, rounded and ragged, broadening downstream into the land between the arms
-      if (wk === 1 && v > 56 && v < 66 && Math.abs(u - 96.2) < 5) {
+      if (wk === 1 && v > 56 && v < 74 && Math.abs(u - 96.2) < 8) {
         const v0 = 58.2 + (fbm(u * 1.2, 3.3, 2) - 0.5) * 0.5, hw = 1.25 * Math.sqrt(Math.max(0, v - v0)) * (1 + (fbm(v * 1.9 + (u < 96.2 ? 7 : 0), 2.2, 2) - 0.5) * 0.9 + (hash(Math.round(v * 2.5), u < 96.2 ? 3 : 4) - 0.5) * 0.18);
-        const dd = v > v0 ? Math.abs(u - 96.2) - hw : Math.hypot(u - 96.2, v - v0);
+        const dd = Math.max(v > v0 ? Math.abs(u - 96.2) - hw : Math.hypot(u - 96.2, v - v0), 1.7 - dw, 1.1 - de);   // it fills the gap between the arms, each arm keeps its channel
         if (dd < best) { best = dd; bk = v - v0 > 2.6 + (hash(Math.round(u * 3), 7) - 0.5) ? 1 : 2; bc = hw > 0 ? clamp(1 - Math.abs(u - 96.2) / hw) * clamp((v - v0) / 1.2) : 0; }
       }
       if (best < 0) { isle = bk; icore = bc; wk = 0; }

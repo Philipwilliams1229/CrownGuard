@@ -749,19 +749,22 @@ function bake(sunId) {
       default: {                                                                                 // the sea in flat bands
         const fan = Math.hypot(x / S - FAN.x, y / S - FAN.y) + (fbm(x / 16, y / 16, 90) - 0.5) * 10;
         const ni = dI[i] <= dW[i] + 0.5 && dI[i] < 18;                                          // nearest land is a skerry (note 9)
-        const dd = dW[i] + (fbm(x / 28, y / 28, 92) - 0.5) * 7 + (ni ? (fbm(x / 8, y / 8, 97) - 0.5) * 9 : 0);
+        let iu = 0, iv = 0, iR = 0, ib = 0;
+        if (ni) { let bd = 1e9; for (let k = 0; k < ISLES.length; k++) { const s = ISLES[k], e = Math.hypot(x - U(s.x), y - U(s.y)) - U(s.r); if (e < bd) { bd = e; ib = k; } }
+          const s = ISLES[ib], a = isleA(s, ib), ex = x - U(s.x), ey = (y - U(s.y)) * 1.2; iR = U(s.r);
+          iu = ex * Math.cos(a) + ey * Math.sin(a); iv = -ex * Math.sin(a) + ey * Math.cos(a); }
+        const dd = dW[i] + (fbm(x / 28, y / 28, 92) - 0.5) * 7
+          + (ni ? (fbm(x / 8, y / 8, 97) - 0.5) * 9 + (iu < 0 ? 3 : -Math.min(7, iu * 0.35)) * sstep(18, 6, dI[i]) : 0);   // the shallows drawn out down the drift
         if (false && Math.abs(fbm(x / 26, y / 10, 87) - 0.5) < 0.03) { c = GRAV[3]; break; }  // gravel bars off the fan
         const ths = [8, 24, 52], dw = ni ? 2.5 : 1; let b2 = 0; for (const th of ths) if (dd > th) b2++;
-        for (let q = 0; q < 3; q++) if (Math.abs(dd - ths[q]) < dw) b2 = q + (bay(x, y) < (dd - ths[q] + dw) / (2 * dw) ? 1 : 0);   // dither at each join (wider round a skerry: it blends)
+        for (let q = 0; q < 3; q++) if (Math.abs(dd - ths[q]) < dw) b2 = q + ((ni ? fbm(x / 3, y / 3, 47) * 0.6 + bay(x, y) * 0.4 : bay(x, y)) < (dd - ths[q] + dw) / (2 * dw) ? 1 : 0);   // dither at each join (wider round a skerry: it blends)
         c = SEAB[b2];
         let ice = false; if (x > 1 && y > 1) { const up = [i - PW, i - 1, i - PW - 1, i - 2 * PW - 1, i - PW - 2, i - 2 * PW - 2]; ice = up.some((q) => floe[q] >= 0); }
         if (ice) { c = SHELF; break; }                                                         // the submerged shelf, lower right
         const q = x < PW - 1 && y < GH - 1 ? (floe[i + PW] >= 0 ? i + PW : floe[i + 1] >= 0 ? i + 1 : -1) : -1;
         if (q >= 0 && aux[q] <= 1) { c = FLOE[4]; break; }                                     // a white collar on the seaward floes
         if (ni) {                                                                               // a skerry: foam collar upstream, a short wake down the drift, no ring
-          let bk = 0, bd = 1e9; for (let k = 0; k < ISLES.length; k++) { const s = ISLES[k], e = Math.hypot(x - U(s.x), y - U(s.y)) - U(s.r); if (e < bd) { bd = e; bk = k; } }
-          const s = ISLES[bk], a = isleA(s, bk), R = U(s.r), ex = x - U(s.x), ey = (y - U(s.y)) * 1.2;
-          const u = ex * Math.cos(a) + ey * Math.sin(a), v = -ex * Math.sin(a) + ey * Math.cos(a);
+          const bk = ib, R = iR, u = iu, v = iv;
           if (dW[i] < 2.2 + (u < 0 ? 1 : 0) && u < R * 0.3 && fbm(x / 5, y / 5, 98) < (u < 0 ? 0.8 : 0.5)) c = FLOE[4];
           else { const w0 = R * 1.8, sp = 1 + (u - w0) * 0.22;                                   // two thin wake lines spreading behind the tail
             if (u > w0 && u < w0 + U(3) + R && Math.abs(Math.abs(v) - sp) < 0.6 && (((u + hash(bk, 0, 99) * 4) | 0) % 4) < 3) c = SEA[6]; }
@@ -775,7 +778,7 @@ function bake(sunId) {
       else {
         c = lt > 0.62 ? ROCK[3] : lt > 0.3 ? ROCK[2] : ROCK[1];
         if (ex > R * 0.35 && lt < 0.55) c = ROCK[1];                                              // the shaded shoulder
-        if (dl > Math.max(2.2, R * 0.22) && lt > 0.25 && fbm(x / 5, y / 5, 96) > 0.5 - 0.35 * Math.min(1, dl / R)) c = lt > 0.6 ? SNOW[5] : lt > 0.4 ? SNOW[4] : SNOW[2];
+        if (dl > Math.max(2.2, R * 0.22) && fbm(x / 5, y / 5, 96) > 0.5 - 0.35 * Math.min(1, dl / R) - (lt > 0.3 ? 0.1 : 0)) c = lt > 0.55 ? SNOW[5] : lt > 0.3 ? SNOW[4] : lt > 0.12 ? SNOW[3] : SNOW[2];
       }
     }
     // the time of day: warm on what the sun reaches, cool violet in shade
@@ -966,6 +969,11 @@ function animate(base, frame, sunId) {
     if (m === M.SEA) {
       const d = dW[i]; if (d < 1.6 || d > 13) continue;
       const gy = (i / PW) | 0, gx = i - gy * PW;
+      if (W.dI[i] <= d + 0.5) {                                                 // note 9: round a skerry the surf breaks on its upstream side only, no ring
+        let bk = 0, bd = 1e9; for (let k = 0; k < ISLES.length; k++) { const s = ISLES[k], e = Math.hypot(gx - U(s.x), gy - U(s.y)) - U(s.r); if (e < bd) { bd = e; bk = k; } }
+        const s = ISLES[bk], a = isleA(s, bk), u = (gx - U(s.x)) * Math.cos(a) + (gy - U(s.y)) * 1.2 * Math.sin(a);
+        if (u > -U(s.r) * 0.4 || d > 7) continue;
+      }
       const front = 13 * (1 - ((ph + fbm(gx / 50, gy / 50, 91) * 0.6) % 1));
       if (Math.abs(d - front) < 0.9 && hash(gx, gy, 92) < 0.75 - d * 0.03) setp(x, y, hx("#e8f2f6"), 0.85);
       else if (d < 3.2 && hash(gx, gy + frame, 93) < 0.35) setp(x, y, hx("#c6dbe4"), 0.7);
