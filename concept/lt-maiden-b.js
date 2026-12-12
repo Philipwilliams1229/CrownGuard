@@ -38,7 +38,7 @@ const FROST = flat("#f2faff", { emis: true, line: "#9ccae8" }), FROST2 = flat("#
 const BHEAD = [
   "..ww..............",
   ".wWWwWW...........",
-  "wWWRRWWWW.........",
+  "wWRRRWWWW.........",
   "WWWWWWWWWWLL......",
   "WWWWWWWEWWWWLLL...",
   "WWWWWWWWWWWWWWWLNN",
