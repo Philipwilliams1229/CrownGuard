@@ -450,7 +450,7 @@ const ruinWall = (hs, nx, ny, seed) => {
   const vis = ny >= 0 ? [nx, ny] : [-nx, -ny], fb = lightOf(vis[0], Math.max(0.3, vis[1]), 0.05);
   for (let x = 0; x < len; x++) {
     const hx = hs[x]; if (hx <= 0) continue;
-    const ivy = hash(x >> 1, seed) < 0.35 ? 1 + ((hash(x, seed + 1) * hx * 0.7) | 0) : 0;
+    const ivy = hash(x >> 1, seed) < 0.2 ? 1 + ((hash(x, seed + 1) * hx * 0.7) | 0) : 0;
     for (let y = 0; y < hx; y++) {
       const yy = top + 3 - y;
       const course = (y % 3 === 1 && (x + (y >> 1)) % 4 === 0) ? -0.12 : 0;
@@ -1069,7 +1069,7 @@ function build(sunId) {
     for (let a = 0; a <= tot; a += 0.08) {
       let k = 0; while (k + 2 < P.L.length && P.L[k + 1] < a) k++;
       const t = clamp((a - P.L[k]) / ((P.L[k + 1] - P.L[k]) || 1)), u = lerp(P.pts[k][0], P.pts[k + 1][0], t), v = lerp(P.pts[k][1], P.pts[k + 1][1], t);
-      const x = Math.round(u * S), wy = Math.round(v * S), sy = Math.round(wy - HAt(x, wy) * KZ);
+      const wob = Math.round((fbm(a * 0.9, F[0][0], 2) - 0.5) * 6), x = Math.round(u * S) + wob, wy = Math.round(v * S), sy = Math.round(wy - HAt(x, wy) * KZ);   // a thread finds its way down the rock, never ruler-straight
       if (x < 1 || x >= W - 2 || sy < 0 || sy >= H || Math.abs(depth[sy * W + x] - wy) > 6) { last = null; continue; }
       // one unbroken thread: fill the rows between this sample and the last one seen
       const y0 = last && Math.abs(last[1] - sy) < 14 ? last[1] : sy;

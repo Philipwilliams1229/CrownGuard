@@ -512,7 +512,7 @@ function build(sunId) {
     if (dm < 1) { wk = 3; d = (1 - dm) * 4; mud = 0; }
     wd = Math.min(wd, (dm - 1) * MERE.ry);
     // land height: low rolling country falling toward the delta in the south
-    let h = 7 + 6 * fbm(u / 26, v / 26, 3) + 3 * sstep(90, 10, v) * fbm(u / 14 + 5, v / 14, 2) - 2.5 * sstep(110, 165, v);
+    let h = 7 + 3.5 * fbm(u / 30, v / 30, 3) + 2 * sstep(90, 10, v) * fbm(u / 14 + 5, v / 14, 2) - 2.5 * sstep(110, 165, v);
     const br = Math.hypot((u - BLUFF.u) / BLUFF.rx, (v - BLUFF.v) / BLUFF.ry) + (fbm(u / 2.5, v / 2.5, 2) - 0.5) * 0.22;
     const bluff = sstep(1.0, 0.8, br);
     h += 34 * bluff + 5 * sstep(0.8, 0.2, br);
@@ -706,8 +706,8 @@ function build(sunId) {
     const a = (k / 20) * 6.283, u = CASTLE.u + Math.cos(a) * CASTLE.r * 0.74, v = CASTLE.v + Math.sin(a) * CASTLE.r * 0.62;
     add(wallPiece(5, 7, Math.cos(a), Math.sin(a)), u - 0.6, v, { wall: 1, wban: k === 5 || k === 15 });
   }
-  { const kp = keep(24, 13, 22); kp.chim = [kp.top[0] - 5, kp.top[1] + 6]; kp.smoke = 1; add(kp, CASTLE.u - 1.5, CASTLE.v + 2.4, { keep: 1 }); }
-  add(tower(4, 34, ROOF_SLATE, { cone: 11, win: true }), CASTLE.u + 3.2, CASTLE.v + 0.6, { spire: 1 });
+  { const kp = keep(28, 14, 26); kp.chim = [kp.top[0] - 5, kp.top[1] + 6]; kp.smoke = 1; add(kp, CASTLE.u - 2.2, CASTLE.v + 2.2, { keep: 1 }); }
+  add(tower(4, 40, ROOF_SLATE, { cone: 12, win: true }), CASTLE.u + 3.4, CASTLE.v + 0.4, { spire: 1 });
   for (const [du, dv] of [[-4.6, -2.4], [3.8, 3.4]]) add(tower(3, 22, ROOF_SLATE, { cone: 8, win: true }), CASTLE.u + du, CASTLE.v + dv, { ctower: 1 });
   // the muster camp: the Marshal's tents in rows, a standard, a cook fire
   const tent = (red) => { const sp = new Sp(11, 9, 5, 8); const C = red ? ["#3a1616", "#5e2020", "#8a2c28", "#a84034", "#bc5846"].map(hex) : ["#5a5040", "#807460", "#a49478", "#c2b292", "#d8cca8"].map(hex);
@@ -734,7 +734,7 @@ function build(sunId) {
       for (let k = 1; k <= steps; k++) {
         const t = k * 2, xx = Math.round(x + dx * t), yy = Math.round(wy + dy * t);
         if (xx < 0 || xx >= W || yy < WY0 || yy >= WY1) break;
-        if (Hf[I(xx, yy)] > h0 + t * rise + 1.5) { s = 1; break; }
+        if (Hf[I(xx, yy)] > h0 + t * rise + 3) { s = 1; break; }
       }
       sh[I(x, wy)] = s;
     }
@@ -803,7 +803,7 @@ function build(sunId) {
             else if (mm === MAT.STUB || mm === MAT.PLOU || mm === MAT.GREEN || mm === MAT.PAST) t += (tone[i] - 0.5) * 1.1;
             else if (mm === MAT.PAVE) t += ((x % 6 === 0 || wy % 4 === 0) ? -0.1 : 0) + (hash(x >> 2, wy >> 1) - 0.5) * 0.12;
             else if (mm === MAT.MUD) t = 0.3 + 0.2 * b + (tone[i] === 1 ? 0.2 : (tone[i] - 0.5) * 0.3);
-            else if (mm === MAT.SALTP) t = tone[i] ? 0.38 + 0.4 * tone[i] : 0.2;
+            else if (mm === MAT.SALTP) t = tone[i] ? 0.3 + 0.3 * tone[i] : 0.18;
             else t += (hash(x, wy) - 0.5) * 0.06;
             if (shade) t -= 0.32 * shade;
           }

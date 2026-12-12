@@ -293,7 +293,7 @@ function buildWorld() {
     { const f = fanAt(x, y); if (f.r < 1 && h[i] < 12) { mat[i] = M.FAN; aux[i] = f.u; aux2[i] = f.a; } }
     { const ye = ((x / S - YARD.x) / YARD.rx) ** 2 + ((y / S - YARD.y) / YARD.ry) ** 2 + (fbm(x / 9, y / 9, 37) - 0.5) * 0.7; if (ye < 1) mat[i] = M.YARD; }
     { const se = ((x / S - SHINGLE.x) / SHINGLE.rx) ** 2 + ((y / S - SHINGLE.y) / SHINGLE.ry) ** 2 + (fbm(x / 6, y / 6, 39) - 0.5) * 0.6; if (se < 1) mat[i] = M.SHING; }
-    { const d = Math.hypot(x / S - JARL.x, (y / S - JARL.y) * 1.25) + (fbm(x / 10, y / 10, 26) - 0.5) * 2.2; if (d < JARL.r - 2.2) mat[i] = M.YARD; }
+    { const d = Math.hypot(x / S - JARL.x, (y / S - JARL.y) * 1.25) + (fbm(x / 10, y / 10, 26) - 0.5) * 2.2; if (d < JARL.r - 2.2) mat[i] = M.YARD; else if (d < JARL.r + 0.6 && y > U(JARL.y) - U(4)) mat[i] = M.ROCK; }   // the rock shows on its flanks and front
     { const ye = ((x / S - JTOWN.x) / JTOWN.rx) ** 2 + ((y / S - JTOWN.y) / JTOWN.ry) ** 2 + (fbm(x / 9, y / 9, 27) - 0.5) * 0.6; if (ye < 1) mat[i] = M.YARD; }
     { const ve = near(jlane, x, y); if (ve.d < U(0.65) + (fbm(x / 3, y / 3, 28) - 0.5) * 2) { mat[i] = M.ROAD; aux[i] = U(1.2); aux2[i] = ve.s; } }
     { const ye = ((x / S - VYARD.x) / VYARD.rx) ** 2 + ((y / S - VYARD.y) / VYARD.ry) ** 2 + (fbm(x / 9, y / 9, 41) - 0.5) * 0.6; if (ye < 1) mat[i] = M.YARD; }
@@ -803,14 +803,16 @@ function bake(sunId) {
   // the Seal Fjord's village: a hall amid longhouses round a yard, boat sheds on the shore, a jetty, racks, a well-head
   // Glacier Foot: the jarl's hall on the rock inside the palisade, a town below it, boat sheds on the tarn, banners
   { const J = JARL, ry = 15 / S;
-    place(J.x, J.y - ry - 0.2, palisade(false), false);
+    const ring = (near, sortY) => { const sp = palisade(near), gx = Math.round(U(J.x)), gy = Math.round(U(J.y));   // both halves anchored on the ring's centre
+      items.push({ y: Math.round(U(sortY)), f: () => { const ss = mirror ? flipS(sp) : sp, { sy } = at(gx, gy); stamp(ss, gx - 39, sy - 24 - 2); } }); };
+    ring(false, J.y - ry - 0.2);
     place(J.x, J.y + 0.3, longhouse(night, 52, 20)); place(J.x - 5.6, J.y - 1.6, hut(12, night)); place(J.x + 5.8, J.y - 1.2, hut(12, false));
     place(J.x - 7.2, J.y - 1.0, banner(0), false); place(J.x + 7.4, J.y - 0.6, banner(1), false);
-    place(J.x, J.y + ry + 0.4, palisade(true), false);
+    ring(true, J.y + ry + 0.4);
     place(J.x - 1.8, J.y + ry + 0.6, banner(1), false); place(J.x + 1.6, J.y + ry + 0.6, banner(0), false);
     place(126.5, 129.4, longhouse(night, 28, 12)); place(131.2, 131.8, longhouse(false, 24, 11)); place(122.6, 132.6, longhouse(night, 24, 11));
     place(129.8, 127.6, hut(12, false)); place(119.2, 134.8, wellhead()); place(133.6, 128.2, rack()); place(124.2, 135.2, woodpile());
-    place(110.6, 119.8, boatshed(18)); place(108.4, 121.9, boatshed(16));     // boat sheds on the tarn
+    place(108.2, 120.6, boatshed(18)); place(106.0, 122.7, boatshed(16));     // boat sheds on the tarn
   }
   place(205, 114.5, longhouse(night, 30, 13)); place(194.5, 112.6, longhouse(night, 26, 11)); place(215.5, 117.2, longhouse(false, 24, 11));
   place(196.5, 120.2, longhouse(night, 24, 11)); place(213.5, 112.4, hut(12, false));
@@ -929,9 +931,9 @@ export async function paint(cv, { frame = 0, sun = "noon" } = {}) {
 }
 
 export const note =
-  "The Rimewater's north fjord coast on layout L: the Wolfsound (left) and the Seal Fjord (right) cut into a frozen " +
-  "coast; between them the Glacier of the Ald comes down from its icefield and calves into a milky meltwater tarn, " +
-  "from which the Aldwater leaves south for Kingshold. A steading with its beached longship stands on the gravel fan " +
-  "at the Wolfsound's head; pack floes crowd the fjord mouths, the Seal Fjord's head is fast ice with seals. The road " +
-  "runs Wolfsound, Glacier Foot (bridged over the young Aldwater), Seal Rocks. Moving: surf, meltwater, smoke, a cloud " +
-  "shadow, gulls, a longship rowing in, the steading's light, seals.";
+  "Round 2 of the Rimewater: the Wolfsound is a long narrow trough with a dog-leg and a sill, the Seal Fjord a broader one " +
+  "with an island, a side arm east and fast ice to a village at its head; the coast between has a headland with a broken " +
+  "ring-fort and skerries. Becks spring from small corrie glaciers and fall off the fjord walls into foam. The first pass's " +
+  "glacier is back, calving into the milky tarn the Aldwater leaves. Glacier Foot (level 8, a boss seat): the jarl's " +
+  "palisaded hall on a rock by the snout, a town below, boat sheds on the tarn, banners. The steading stays at the " +
+  "Wolfsound's head.";
