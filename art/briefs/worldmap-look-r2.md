@@ -64,3 +64,22 @@ stepped tones). Lab: `worldmap-style-lab.html?mod=<region>-r2`.
 Noon, golden and the half-size still beside your `-fix` version; the loop still runs with no jump; `node --check`.
 List each item DONE / PARTLY (what is left) / NOT DONE (why), and anything NOT CHECKED. Shots `.shots/wms_<region>-r2*.png`
 (render golden and sunrise: `&suns=golden,sunrise`). Edit only your `-r2` file. Stay inside the repo. Delete scratch.
+
+## Level 8 of every chapter is a boss seat (owner, 2026-12-12)
+
+"Yeah level 8 on all is going to be a new mid chapter boss. So they should have more significant looking cities or
+something in the map." (A planned mid-chapter boss on the 8th level of each chapter; nothing built in the game.)
+On the map the 8th level's place must be the most significant in its region after the last level's: a seat a boss
+would hold, readable at half size, about half of Kingshold or its equal in presence (a fortress, a hall-town, a
+great ruin), in the region's own style, with the land round it showing who holds it (banners, camps, palisades,
+damage). The four:
+- **Greenwood: The Barrowfields** (gw4, layout-final 290,1115; dry: no river, pond or coast). New patch
+  `style-greenwood-barrow.js`: a field of great old king-barrows with an old fortified hill-burgh among them,
+  half ruined and held by the goblin horde (palisade patches in the broken wall, war camp, totems, cook fires).
+- **Rimewater: Glacier Foot** (glacierfoot; in the Rime patch, at the glacier's snout by the young Aldwater): a
+  jarl's stronghold, a ring-fort hall-town (great hall, longhouses, palisade on a rock, boat sheds on the tarn).
+- **Hollowfen: Wightwood** (hl3, layout-final 1360,942; a pond board). New patch `style-hollow-wightwood.js`: a dead
+  drowned wood round a black mere, and in it the necromancers' seat: a gutted tower-house or small drowned town
+  with witch-lit windows, grave-rows, a causeway in.
+- **Crownlands: Kestrel Head** (kestrel; `style-crown-kestrel.js`): the port town, made a seat: a keep or sea-fort
+  over the harbour, the Marshal's banners, a fleet at the quay.
