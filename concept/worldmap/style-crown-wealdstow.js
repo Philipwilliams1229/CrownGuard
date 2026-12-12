@@ -719,7 +719,11 @@ function build(sunId) {
       let nb = 0, best = 0; for (const [o, c] of cnt) if (c > best) { best = c; nb = o; }
       if (nb) { for (const j of px) paintF(j, j % W, ((j / W) | 0) + WY0, nb); merged.push(`f${id}->f${nb} ${px.length}px`); }
       else if (px.length >= 1200 && bw >= 28 && bh >= 28) { for (const j of px) { mat[j] = MAT.PAST; tone[j] = 0.55; } paddocks.push(`f${id} ${bw}x${bh} at ${x0},${y0}`); }
-      else { for (const j of px) { mat[j] = MAT.GRASS; tone[j] = 0.5; fid[j] = 0; } dropped.push(`f${id} ${bw}x${bh} ${px.length}px at ${x0},${y0}`); }
+      else {
+        // a strip left between the crofts' backs and a lane: the croft beside it simply runs on to the lane
+        let cj = -1; for (const j of px) { const x_ = j % W, y_ = ((j / W) | 0) + WY0; for (let r = 3; r <= 15; r += 3) for (const [dx, dy] of [[r, 0], [-r, 0], [0, r], [0, -r]]) { const xx = x_ + dx, yy = y_ + dy; if (cj < 0 && xx >= 0 && xx < W && yy >= WY0 && yy < WY1 && cro[I(xx, yy)]) cj = I(xx, yy); } if (cj >= 0) break; }
+        if (cj >= 0) { for (const j of px) { mat[j] = mat[cj]; tone[j] = tone[cj]; fid[j] = 0; cro[j] = 1; } paddocks.push(`f${id} ${bw}x${bh} joined to a croft at ${x0},${y0}`); continue; }
+        for (const j of px) { mat[j] = MAT.GRASS; tone[j] = 0.5; fid[j] = 0; } dropped.push(`f${id} ${bw}x${bh} ${px.length}px at ${x0},${y0}`); }
     }
     }
     REPORT.fields = { kept: kept.length, merged, paddocks, dropped };

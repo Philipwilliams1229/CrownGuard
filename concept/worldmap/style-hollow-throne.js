@@ -792,7 +792,7 @@ function bake(sunId) {
     // east shoulder shaded, the west side lit; nothing pointing at the camera
     let face = 0, fk = 0, fn = 0, side = 0;
     if (!road[i] && !lane[i]) {
-      if (!t2) for (let k = 1; k <= 9 && y - k >= 0; k++) if (QI[i - k * W] < 4) { face = 2; fk = k; fn = 9; break; }
+      if (!t2) for (let k = 1; k <= 12 && y - k >= 0; k++) if (QI[i - k * W] < 4) { face = 2; fk = k; fn = 12; break; }
       if (!face && !t1) for (let k = 1; k <= 8 && y - k >= 0; k++) if (QO[i - k * W] < 3) { face = 1; fk = k; fn = 8; break; }
       if (face) { const Q = face === 2 ? QI : QO, lim = face === 2 ? 4 : 3, e = i - fk * W;
         if (x > 3 && Q[e - 4] >= lim) side = -1; else if (x < W - 4 && Q[e + 4] >= lim) side = 1; }
@@ -807,7 +807,7 @@ function bake(sunId) {
       if (face < 3 && fk >= fn - 1) t -= 1.3;
       c = pick(St, t, x, y); if (face < 3 && fk >= fn - 1 && hash(x, y, 973) > 0.6) c = P.willow[2];
     } else if (inWard(x, y) && !road[i] && inPoly(INNER, x, y) === false && inPoly(OUTER, x, y)) {   // the outer ward: dust, rubble, grey grass
-      const r = hash(x >> 1, y >> 1, 944); c = r > 0.86 ? P.stone[hash(x, y, 945) > 0.5 ? 3 : 1] : r > 0.7 ? P.fen[2] : pickG(P.bone, 2.4 + relief * 0.6 + (fbm(x * 0.05, y * 0.05, 946) - 0.5) * 1.4, x, y);
+      const r = hash(x >> 1, y >> 1, 944); c = r > 0.93 ? P.stone[hash(x, y, 945) > 0.5 ? 3 : 1] : r > 0.86 ? P.fen[3] : pickG(P.bone, 3.0 + relief * 0.6 + (fbm(x * 0.05, y * 0.05, 946) - 0.5) * 1.2, x, y);
     } else if (inWard(x, y) && !road[i]) {   // Dusthold's ward: cracked flags under grey dust, grass in the joints
       const fr = y >> 1, fc = Math.floor((x + (fr & 1) * 3) / 6), cell = hash(fc, fr, 941), j = (x + (fr & 1) * 3) % 6 === 0 || (y & 1) === 0 && cell > 0.6;
       c = j ? (hash(x, y, 942) > 0.6 ? P.fen[3] : P.road[1]) : cell > 0.88 ? P.fen[4] : pick(P.bone, 2.2 + (cell - 0.5) * 1.4 + relief * 0.4, x, y);
@@ -1035,10 +1035,10 @@ function bake(sunId) {
         for (const o of [0, 1, -1, W, -W]) { const q = clamp(j + o, 0, N - 1); if (road[q] || lane[q]) return false; } if (kind[j] || dW[j] < 2) return false; }
       if (items.some((it) => it.house && Math.abs(it.x - x) < 14 && Math.abs(it.y - y) < 10)) return false; return !STOPS.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STOP_R + 6); };
     let acc = 0, n = 0;
-    for (let k = 0; k < lp.length - 1 && n < 15; k++) { const [ax, ay] = lp[k], [bx, by] = lp[k + 1], L = Math.hypot(bx - ax, by - ay); acc += L; if (acc < 15) continue; acc = 0;
+    for (let k = 0; k < lp.length - 1 && n < 15; k++) { const [ax, ay] = lp[k], [bx, by] = lp[k + 1], L = Math.hypot(bx - ax, by - ay); acc += L; if (acc < 11) continue; acc = 0;
       const nx = -(by - ay) / L, ny = (bx - ax) / L;
       for (const sg of [-1, 1]) { const sp = shell(n * 7 + 3, n % 4 === 1); let ok = false;
-        for (const off of [9, 11, 13, 15]) { const x = Math.round(ax + nx * sg * off), y = Math.round(ay + ny * sg * off) + (ny * sg > 0 ? sp.h - 4 : 2);
+        for (const off of [9, 11, 13, 15, 17, 19]) { const x = Math.round(ax + nx * sg * off), y = Math.round(ay + ny * sg * off) + (ny * sg > 0 ? sp.h - 4 : 2);
           if (fits(sp, x, y)) { add(sp, x, y, { house: 1 }); n++; ok = true; break; } } } } }
   // the blighted dead wood round the rock
   for (let k = 0; k < 900; k++) { const x = R() * W, y = R() * H, i = (y | 0) * W + (x | 0); const bl = blightAt(x, y);
@@ -1079,13 +1079,13 @@ function bake(sunId) {
   for (const it of items) { const s = it.s;
     if (s.gz) { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const z = s.gz[y * s.w + x]; if (!s.c[y * s.w + x] || z < 1.5) continue;
         const X = it.x - s.ax + x, G = it.y - s.ay + y + z;
-        for (let k = 0; k <= 2; k++) { const zz = z * (0.7 + k * 0.15), px = Math.round(X + S.fall[0] * zz * len), py = Math.round(G + S.fall[1] * zz * len * 0.8); if (px >= 0 && py >= 0 && px < W && py < H) shadow[py * W + px] = 2; } }
+        for (let k = 0; k <= 7; k++) { const zz = z * (0.3 + k * 0.1), px = Math.round(X + S.fall[0] * zz * len), py = Math.round(G + S.fall[1] * zz * len * 0.8); for (const o of [0, 1]) if (px >= 0 && py + o >= 0 && px < W && py + o < H) shadow[(py + o) * W + px] = 2; } }
       continue; }
     for (let x = 0; x < s.w; x++) { let top = -1; for (let y = 0; y < s.h; y++) if (s.c[y * s.w + x]) { top = y; break; } if (top < 0) continue;
       const z = s.ay - top; if (z < 1) continue; const X = it.x - s.ax + x, n = Math.ceil(z * len * 1.1) + 1;
       for (let k = 0; k <= n; k++) { const zz = (k / n) * z; if (!s.c[Math.max(0, Math.round(s.ay - zz)) * s.w + x] && zz > 1.5) continue;
         const px = Math.round(X + S.fall[0] * zz * len), py = Math.round(it.y + S.fall[1] * zz * len * 0.8);
-        if (px >= 0 && py >= 0 && px < W && py < H) shadow[py * W + px] = 2; } } }
+        for (const o of [0, 1]) if (px >= 0 && py + o >= 0 && px < W && py + o < H) shadow[(py + o) * W + px] = 2; } } }
   for (let i = 0; i < N; i++) if (shadow[i]) {
     const m = kind[i] ? [0.75, 0.78, 0.85] : S.shade;
     img[i * 3] *= m[0]; img[i * 3 + 1] *= m[1]; img[i * 3 + 2] *= m[2];
@@ -1123,7 +1123,7 @@ function bake(sunId) {
     const low = clamp(1 - (hh - 1) / 6);
     const lq = lawnQ(clamp(xx, 0, W - 1), y), lawnMist = 0.4 * smoothstep(1.4, 0.6, lq) * smoothstep(0.46, 0.62, fbm(xx * 0.004, y * 0.045, 303, 3));
     const xc = clamp(xx, 0, W - 1), thin = 0.15 + 0.85 * clamp(Math.min(polyD(OUTER, xc, y), polyD(INNER, xc, y)) / 60);   // thin over Dusthold
-    mistBase[yy * MW + x] = Math.max(smoothstep(0.56, 0.7, wisp) * smoothstep(0.36, 0.6, brk) * low, lawnMist) * thin;
+    mistBase[yy * MW + x] = Math.max(smoothstep(0.59, 0.72, wisp) * smoothstep(0.36, 0.6, brk) * low, lawnMist) * thin;
   }
   const wisps = []; { const R2 = rng(77); for (let k = 0; k < 6000 && wisps.length < 16; k++) { const x = R2() * W | 0, y = R2() * H | 0, i = y * W + x;
     if (kind[i] !== 1 || dL[i] < 3 || x < 280 || wisps.some(([a, b]) => Math.hypot(a - x, b - y) < 60)) continue; wisps.push([x, y, R2() * 6.28]); } }

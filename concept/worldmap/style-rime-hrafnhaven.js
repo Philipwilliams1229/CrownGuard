@@ -119,7 +119,8 @@ const fanAt = (x, y, F = FAN) => {                             // r < 1 inside t
   if (along < -0.5) return { r: 9, u: 0, a: 0 };
   const a = lat / (Math.max(1.2, along) * Math.tan(F.half) + 1.2);
   const rag = a < 0 ? (fbm(x / 7, y / 7, 38) - 0.5) * 0.9 + (hash(x >> 2, y >> 2, 36) - 0.5) * 0.25 : 0;
-  return { r: Math.max(Math.abs(a) + rag, along / (F.len * 1.08)), u: cl(along / F.len), a };
+  const front = along / (F.len * 1.08) + a * a * 0.3 + (fbm(x / 6, y / 6, 39) - 0.5) * 0.18;   // a rounded, ragged front, not a straight cut
+  return { r: Math.max(Math.abs(a) + rag, front), u: cl(along / F.len), a };
 };
 const RIDGES = [
   { p: [[20, 104], [36, 88], [52, 75], [62, 60], [72, 46]], w: 12, h: 58 },               // the west head's spine
@@ -280,15 +281,15 @@ function buildWorld() {
     if (le < 3.2) H = H + (LAKE.lvl + 3 + le * 2 - H) * sstep(3.2, 1.2, le);
     // the outflow and the torrent cut down
     const a = near(out, x, y), aw = U(1.2 + 0.6 * a.t), alv = LAKE.lvl * (1 - a.t) + 1;
-    if (a.d < aw + U(7)) H = H + (alv + 0.5 - H) * sstep(aw + U(7), aw, a.d);
+    if (a.d < aw + U(13)) H = H + (Math.min(H, alv + 0.5 + Math.max(0, a.d - aw) * 0.9) - H) * sstep(aw + U(13), aw, a.d);
     const t = near(inf, x, y), tw = U(0.55 + 0.55 * t.t);
-    if (t.d < tw + U(5)) { const fl = LAKE.lvl + 34 * Math.pow(1 - t.t, 1.4); if (H > fl) H = H + (fl - H) * sstep(tw + U(5), tw, t.d); }
+    if (t.d < tw + U(13)) { const fl = LAKE.lvl + 34 * Math.pow(1 - t.t, 1.4) + Math.max(0, t.d - tw) * 0.9; if (H > fl) H = H + (fl - H) * sstep(tw + U(13), tw, t.d); }
     // the roads' country stays low and even
     // the road lies ON the snow: no cutting, only a light easing of the cross-slope (at most 2.5 units, spread wide)
     for (const rd of [road, port]) { const r = near(rd, x, y); if (r.d < U(14)) H -= Math.min(2.5, Math.max(0, H - 7) * 0.12) * sstep(U(14), U(3), r.d); }
     for (const [sx, sy] of STOPS) { const d = Math.hypot(x - U(sx), y - U(sy)); if (d < U(8)) H = H + (Math.min(H, 6) - H) * sstep(U(8), U(5), d); }
     { const f = fanAt(x, y, DELTA); if (f.r < 1.3) H = H + (Math.min(H, 1.5 + 3 * (1 - f.u)) - H) * sstep(1.3, 0.95, f.r); }
-    for (const [E, top] of [[TOWN, 7], [MERE, 7], [RUNE, 7]]) { const e = ell(x, y, E); if (e < 1) H = H + (Math.min(H, top) - H) * sstep(1, 0.6, e); }
+    for (const [E, top] of [[TOWN, 7], [MERE, 7], [RUNE, 7]]) { const e = ell(x, y, E); if (e < 1.9) H = H + (Math.min(H, top + Math.max(0, e - 0.6) * 12) - H) * sstep(1.9, 0.6, e); }
     h[i] = Math.max(0.5, H);
     if (le < 1 + (fbm(x / 8, y / 8, 21) - 0.5) * 0.45 + (fbm(x / 26, y / 26, 20) - 0.5) * 0.4) { mat[i] = M.LAKE; h[i] = LAKE.lvl; aux[i] = Math.max(0, 1 - le); continue; }
     if (a.d < aw + (fbm(x / 5, y / 5, 22) - 0.5) * 3 && le > 0.8) { mat[i] = M.RIVER; aux[i] = a.s; aux2[i] = a.d / aw; h[i] = Math.min(h[i], alv); continue; }
@@ -321,7 +322,7 @@ function buildWorld() {
     if (mat[i] !== M.SNOW) continue;
     const n = fbm(x / 10, y / 10, 31);
     const gul = ridged(x / 9, y / 26, 35);
-    const rdd = Math.min(near(road, x, y).d, near(port, x, y).d), verge = rdd < U(9) ? 0.9 * sstep(U(9), U(5), rdd) : 0;   // a snow verge either side of the road
+    const rdd = Math.min(near(road, x, y).d, near(port, x, y).d, near(inf, x, y).d + U(2)), verge = rdd < U(9) ? 0.9 * sstep(U(9), U(5), rdd) : 0;   // a snow verge either side of the road
     if (h[i] > 12 && (slope[i] > 0.95 + verge + (n - 0.5) * 0.7 || (slope[i] > 0.5 + verge && gul > 0.86))) mat[i] = M.ROCK;
     else if (dL[i] < 5 + n * 5 && h[i] < 9) mat[i] = M.GRAV;
     else if (dL[i] < 4 && h[i] >= 9) mat[i] = M.ROCK;
@@ -754,13 +755,12 @@ function bake(sunId) {
         break; }
       default: {                                                                                 // the sea in flat bands
         { const f = fanAt(x, y, DELTA);                                                            // the delta's toe runs out under the water: wet gravel, threads, a shallows ring
-          if (f.u > 0.55 && f.r < 1.4) {
+          if (f.u > 0.3 && f.r < 1.4) {
             const wpx = (f.u * DELTA.len * Math.tan(DELTA.half) + 1.2) * S;
-            if (f.r < 1) { c = f.r > 0.86 ? GRAV[1] : (t > 0.4 ? GRAV[2] : GRAV[1]);
-              for (let j = 0; j < 3; j++) { const aj = -0.55 + j * 0.55 + 0.16 * Math.sin(f.u * 9 + j * 2.3); if (Math.abs(f.a - aj) * wpx < 1.3) { c = MILK[1]; break; } }
-              if (f.r > 0.7 && f.u > 0.85 && bay(x, y) < (f.r - 0.7) / 0.3) c = SEAB[0];
+            if (f.r < 1) { c = f.r > 0.88 ? GRAV[1] : (t > 0.4 ? GRAV[2] : GRAV[1]);
+              for (let j = 0; j < 3; j++) { const aj = -0.55 + j * 0.55 + 0.16 * Math.sin(f.u * 9 + j * 2.3); if (Math.abs(f.a - aj) * wpx < 1.3) { c = SEAB[0]; break; } }
               break; }
-            if (bay(x, y) < 1.15 - (f.r - 1) / 0.4) { c = MILK[4]; break; } } }
+            if (f.r < 1.12 || (f.r < 1.2 && bay(x, y) > (f.r - 1.12) / 0.08)) { c = SHELF; break; } } }
         const fan =Math.hypot(x / S - FAN.x, y / S - FAN.y) + (fbm(x / 16, y / 16, 90) - 0.5) * 10;
         const ni = dI[i] <= dW[i] + 0.5 && dI[i] < 18;                                          // nearest land is a skerry (note 9)
         let iu = 0, iv = 0, iR = 0, ib = 0;

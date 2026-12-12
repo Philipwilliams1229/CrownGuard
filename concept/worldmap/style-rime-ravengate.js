@@ -99,11 +99,11 @@ const ISLES = [{ x: 5, y: 31, r: 1.9 }, { x: 8, y: 17, r: 1.2 }, { x: 2, y: 62, 
 // snowcap, a foot), deep saddles between them where the low ground shows through; the crest wanders 76..97.
 // x, y: summit; r: foot radius; h: height; s: seed for its lobes. E and F are the Ravengate's shoulders.
 const PEAKS = [
-  { x: 14, y: 95, r: 11, h: 38, s: 1 }, { x: 38, y: 80, r: 15, h: 58, s: 2 }, { x: 62, y: 95, r: 12, h: 44, s: 3 },
-  { x: 85, y: 78, r: 13, h: 52, s: 4 }, { x: 103, y: 90, r: 8, h: 32, s: 5 }, { x: 130, y: 89, r: 8.5, h: 34, s: 6 },
-  { x: 153, y: 76, r: 15, h: 64, s: 7 }, { x: 178, y: 97, r: 13, h: 46, s: 8 }, { x: 205, y: 79, r: 17, h: 72, s: 9 },
-  { x: 233, y: 94, r: 13, h: 50, s: 10 },
-  { x: 193, y: 133, r: 9, h: 14, s: 11 },                          // the Warrens' knoll, dug through
+  { x: 12, y: 96, r: 16, h: 80, s: 1 }, { x: 36, y: 80, r: 20, h: 120, s: 2 }, { x: 60, y: 97, r: 16, h: 92, s: 3 },
+  { x: 84, y: 79, r: 18, h: 110, s: 4 }, { x: 101, y: 92, r: 10, h: 58, s: 5 }, { x: 132, y: 91, r: 11, h: 64, s: 6 },
+  { x: 153, y: 77, r: 20, h: 140, s: 7 }, { x: 177, y: 98, r: 16, h: 94, s: 8 }, { x: 205, y: 79, r: 22, h: 152, s: 9 },
+  { x: 234, y: 96, r: 17, h: 100, s: 10 },
+  { x: 193, y: 133, r: 10, h: 22, s: 11 },                         // the Warrens' knoll, dug through
 ];
 // the spurs the corries sit on, and a low hill in the north
 const RIDGES = [
@@ -152,7 +152,7 @@ const woodE = (w, ux, uy) => {
 };
 const inEll = (E, ux, uy, k = 1) => ((ux - E.x) / E.rx) ** 2 + ((uy - E.y) / E.ry) ** 2 < k;
 // how far into the Greenwood's warmth a place lies: 0 the Rime's snow, 1 the Greenwood; the line wanders in fingers
-const warmthAt = (x, y) => sstep(RIDGE_Y - 6, RIDGE_Y + 40, y / S + (fbm(x / 26, y / 70, 7) - 0.5) * 36 + (fbm(x / 60, y / 60, 9) - 0.5) * 14 + (fbm(x / 10, y / 10, 8) - 0.5) * 6);
+const warmthAt = (x, y) => sstep(RIDGE_Y - 6, RIDGE_Y + 40, y / S + (fbm(x / 26, y / 70, 7) - 0.5) * 60 + (fbm(x / 60, y / 60, 9) - 0.5) * 14 + (fbm(x / 10, y / 10, 8) - 0.5) * 6);
 const isleA = (s, k) => s.a ?? (0.15 + (k % 3) * 0.15);
 const isleIn = (s, k, x, y) => {
   const a = isleA(s, k), ca = Math.cos(a), sa = Math.sin(a), dx = x - U(s.x), dy = (y - U(s.y)) * 1.2, R = U(s.r);
@@ -231,7 +231,7 @@ function buildWorld() {
   const ridges = RIDGES.map((r) => ({ ...r, pi: pathInfo(r.p) }));
   const road = pathInfo(roadPts()), branch = pathInfo(catmull(BRANCH, false, 6)), elder = pathInfo(catmull(ELDER, false, 4));
   const becks = BECKS.map((b) => pathInfo(catmull(b.p, false, 4)));
-  const h = new Float32Array(N), mat = new Uint8Array(N), aux = new Float32Array(N), aux2 = new Float32Array(N), gwid = new Float32Array(N), warm = new Float32Array(N);
+  const h = new Float32Array(N), mat = new Uint8Array(N), aux = new Float32Array(N), aux2 = new Float32Array(N), gwid = new Float32Array(N), warm = new Float32Array(N), pk = new Float32Array(N);
   for (let y = 0; y < GH; y++) for (let x = 0; x < PW; x++) {
     const i = y * PW + x, ux = x / S, uy = y / S; warm[i] = warmthAt(x, y);
     if (!land[i]) { h[i] = 0; mat[i] = M.SEA; continue; }
@@ -249,13 +249,13 @@ function buildWorld() {
       const dx = ux - P.x, dy = (uy - P.y) * 1.25; if (Math.abs(dx) > P.r * 1.3 || Math.abs(dy) > P.r * 1.3) continue;
       const th = Math.atan2(dy, dx), R = P.r * (1 + 0.16 * Math.sin(3 * th + P.s * 1.7) + 0.09 * Math.sin(5 * th + P.s * 2.3) + 0.05 * Math.sin(8 * th + P.s));
       const d = Math.hypot(dx, dy) / R + (fbm(x / 9, y / 9, 90 + P.s) - 0.5) * 0.16; if (d >= 1) continue;
-      const k = Math.pow(1 - d, 1.25) * (0.8 + 0.35 * ridged(x / 13, y / 13, 91 + P.s) * d + 0.2 * (1 - d));   // spurs and gullies on the flanks
-      hp = Math.max(hp, P.h * k);
+      const k = Math.pow(1 - d, 1.45) * (0.82 + 0.32 * ridged(x / 13, y / 13, 91 + P.s) * d + 0.18 * (1 - d));   // spurs and gullies, a gentle foot
+      if (P.h * k > hp) { hp = P.h * k; pk[i] = P.h; }
     }
     hm = Math.max(hm, hp);
     let H = Math.max(hb, hm + hb * 0.25);
     // the low ground between the fells' feet runs green up toward the crest (meadow and wood fingers)
-    if (uy > RIDGE_Y - 8) warm[i] = Math.min(1, warm[i] + 0.4 * sstep(20, 9, hm) * sstep(RIDGE_Y - 8, RIDGE_Y + 10, uy));
+    warm[i] = Math.min(1, warm[i] + 0.4 * sstep(26, 8, hm) * Math.exp(-(((uy - RIDGE_Y - 8) / 12) ** 2)));
     H += (ridged(x / 40, y / 40, 12) - 0.55) * Math.min(8, H * 0.14);
     // the road's country: low and even, climbing to the saddle at the gate
     const r = near(road, x, y), rb = near(branch, x, y), rd = Math.min(r.d, rb.d);
@@ -381,7 +381,7 @@ function buildWorld() {
   };
   const TREES = [];
   for (const [x, y, s] of trees) { const k = okTree(x, y); if (k) TREES.push({ x: Math.round(U(x)), y: Math.round(U(y)), s, k, sz: 8 + Math.floor(hash(s, 0, 59) * 5) }); }
-  WORLD = { fj, land, dL, dW, dI, isk, h, mat, aux, aux2, gwid, floe, crack, slope, TREES, warm };
+  WORLD = { fj, land, dL, dW, dI, isk, h, mat, aux, aux2, gwid, floe, crack, slope, TREES, warm, pk };
   return WORLD;
 }
 
@@ -758,7 +758,7 @@ export function audit() {
 const BASE = new Map();
 function bake(sunId) {
   const W = WORLD || buildWorld(); const sun = SUNS[sunId] || SUNS.noon;
-  const { land, dL, dW, dI, isk, h, mat, aux, aux2, floe, warm } = W; const N = PW * GH;
+  const { land, dL, dW, dI, isk, h, mat, aux, aux2, floe, warm, pk } = W; const N = PW * GH;
   const Ln = Math.hypot(...sun.L), L = sun.L.map((v) => v / Ln);
   const HW = PW >> 1, HH = GH >> 1, sh = new Uint8Array(HW * HH);
   const [ux, uy] = sun.dir, nrm = Math.hypot(ux, uy), sx = ux / nrm, sy = uy / nrm;
@@ -766,7 +766,7 @@ function bake(sunId) {
     const h0 = h[(y * 2) * PW + x * 2]; let px = x * 2, py = y * 2, z = h0;
     for (let k = 0; k < 160; k++) {
       px += sx * 2; py += sy * 2; z += sun.tan * 2;
-      if (z > 104 || px < 0 || py < 0 || px >= PW || py >= GH) break;
+      if (z > 170 || px < 0 || py < 0 || px >= PW || py >= GH) break;
       if (h[(py | 0) * PW + (px | 0)] > z + 1.5) { sh[y * HW + x] = 1; break; }
     }
   }
@@ -796,7 +796,7 @@ function bake(sunId) {
       case M.SNOW: c = pick(SNOW3, t * 1.12 - 0.04, x, y, 0.15); break;
       case M.ROCK: {
         const v = fbm(x / 22, (y + ((hash(x >> 1, 0, 65) * 3) | 0)) / 22, 64);
-        const cap = 33 + wv * 10 + (v - 0.5) * 10 + (fbm(x / 5, y / 5, 66) - 0.5) * 6;   // a snowcap on each fell, ragged at its foot
+        const cap = pk[i] ? pk[i] * (0.6 + wv * 0.12) + (v - 0.5) * 14 + (fbm(x / 5, y / 5, 66) - 0.5) * 8 : 40 + wv * 12;   // a snowcap on each fell
         if (h[i] > cap) c = pick(SNOW3, 0.3 + t * 0.75, x, y, 0);
         else if (h[i] > cap - 9 && v > 0.56 && t > 0.3) c = pick(SNOW3, 0.55 + t * 0.5, x, y, 0);
         else c = wv > 0.55 ? pick([GROCK[1], GROCK[2], GROCK[4]], t * 1.1, x, y, 0) : pick(ROCK3, t * 1.1, x, y, 0);
