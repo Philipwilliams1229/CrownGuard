@@ -522,6 +522,16 @@ tags `<hero>_fig<n>`, the versions before kept as `<hero>_old2` (copies in `.sho
 9ff6c0d7-b972-4652-80e9-b4d877984e02). Weak spots labelled on the page, not sent to Fable first (both Hales stiff). Faces (round 12) still
 unpicked; whichever is picked goes back on the fixed bodies. Awaiting the picks.
 
+**Round 14** (same day; the owner on round 13: "Smallest fix for wren is good, but can we also fix her jaw? Then we can probably get her
+a mouth too haha. For hale, I like the kettle helm, but it does need a bit of work."): **the picks are `hero-new-wren-fig-1.js` and
+`hero-new-hale-fig-1.js`** (Hale's crested sallet and Wren's freer body are set aside). The brief's "# Round 14" section; only the heads
+change (checked by pixel diff). `concept/hero-new-wren-jaw-<1|2>.js` (1 a chin that overhangs the neck + a 2-px red mouth in the same head,
+her artist resumed; 2 a face one row taller with a profile, Opus), `concept/hero-new-hale-helm-<1|2>.js` (1 the helm refined: the brim a
+ring seen from above, Aldric's steel tones, his artist resumed; 2 redrawn with a comb ridge, moustache and chin strap, Opus); tags
+`wren_jaw<n>`, `hale_helm<n>`. Page `node scripts/hero-style-page14.mjs out=... notes=...`. Private Artifact "Crownguard Hero Style
+Concepts, Round 14: Wren's Jaw, Hale's Helm". Weak spots labelled on the page, not sent to Fable first (mouths and the helm's ring only
+read from 2x). Faces (round 12) still unpicked. Awaiting the picks.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab
