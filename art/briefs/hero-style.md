@@ -445,3 +445,42 @@ with the reference side by side. At most three look-fix passes. Stay inside the 
 
 Report: grid and figure size, tone count per material, how it reads at 1x, what differs from the reference on
 purpose, weak spots (say "NOT CHECKED" for anything you did not look at).
+
+# Round 9: closer to the knight reference (2026-12-12)
+
+The owner on round 8: "Not close enough keep iterating until you get there." Round 8's three were too light, too clean
+and bevelled, too wide and too short against the reference. The reference at its true pixel grid is now in the repo:
+`art/briefs/ref/hero-style-ref3-native.png` (1 px = 1 art px) and `-native-x12.png` (to Read). Measured from it:
+- The knight is **30 wide and 54 tall** (plume included; the body without the plume ~49). Use a grid of **34 x 56**.
+- Helm: TALL and narrow, ~10 wide x 13 tall, a pointed armet / sallet shape leaning a little forward, the visor's
+  two eye slits are tall vertical dark bars either side of a lit centre ridge; the plume is a thin stalk that curls
+  forward over the crown. Shoulders ~22 wide at the pauldrons, torso ~16 rows, tassets and the cloth ~7, legs ~16.
+- He is turned THREE-QUARTER to screen-right: the sword-side pauldron (left on screen) is the big near one, the
+  chest's centre line sits right of the middle, the shield hangs on the right edge seen almost edge-on (narrow,
+  ~9 wide x 17 tall), the sword runs from the fist at the left hip down-right across the legs to past the right foot.
+- Tones: line `#050824` (very dark navy, ~39% of his pixels: thick, and it also cuts between EVERY plate); steel
+  dark `#4d5e79`, mid `#8592a5`, light `#b3c0ce`, glint `#d0daea` to near white; leather `#936e57` / `#4b434b`.
+  The steel is DARK SLATE BLUE overall (mean brightness ~85): mostly dark and mid, light only in small hand-placed
+  patches on the upper left of each plate. NOT a bevel round every plate: irregular clusters, like chipped facets.
+- Legs: straight, set apart, plain greaves with one light stripe each, small brown boots.
+
+**The job:** our own redraw that matches all of that: the same grid size, proportions, stance, plate layout, line
+weight, steel values and cluster style, so that side by side they read as the same artist's work. Aldric's marks are
+only colour and device: a RED plume (same thin curling shape), RED cloth where the reference has brown, a few GOLD
+pixels (sword guard / pommel, a buckle, the shield's device). Draw every pixel yourself; do not paste the
+reference's grid (ours must differ in the small things: the helm's exact facets, the shield's device, the plume's
+curl), but the measurements above are to be hit.
+
+**The loop (mandatory):** render (`node scripts/hero-style-render.mjs mod=<file> tag=<tag>`, "checks ok"), then
+`python3 scripts/hero-ref-compare.py tag=<tag>` and READ its `.shots/hs_<tag>_cmp.png` (reference | yours | overlap).
+Keep going, up to SIX passes, until: tall 53-55 and wide 29-32; silhouette overlap 0.85 or better (the plume and
+shield device may differ); mean brightness within 8 of the reference's; dark-line share within 0.05; AND by eye the
+two read as one style. Report the numbers of every pass.
+CLIPS.idle: 4-5 frames, `ms` ~1400 whole loop, 1 px breath of the upper body, the plume's tip sways.
+
+- **1** `concept/hero-r9-aldric-1.js` (tag `aldric_r9v1`): the closest. A steel shield like the reference's with a
+  gold device (not a cross); red plume; red cloth; gold only on guard, pommel, buckle.
+- **2** `concept/hero-r9-aldric-2.js` (tag `aldric_r9v2`): the same, the shield's face RED (three dark-leaning red
+  tones, steel rim), a small gold device.
+- **3** `concept/hero-r9-aldric-3.js` (tag `aldric_r9v3`): the same as 1 plus a short dark-red cape edge showing
+  behind the near shoulder and hip, and a thin gold band on the helm's brow.
