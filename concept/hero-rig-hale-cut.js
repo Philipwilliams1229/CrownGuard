@@ -137,12 +137,12 @@ const CLIPS0 = {
 const out = {}; export const PROBLEMS = [];
 for (const [name, c] of Object.entries(CLIPS0)) {
   const clip = c.walk ? c : clipOf(c);       // the board's march is already adapted (and wrapped in straightWalk last)
-  const sc = springTrack(clip, BONES, (sk) => sk.C, { hz: 1.4, zeta: 0.28 }), sh = springTrack(clip, BONES, (sk) => sk.hdN, { hz: 2.2, zeta: 0.25 });
+  const sc = springTrack(clip, BONES, (sk) => sk.C, { hz: 1.4, zeta: 0.28 }), sh = springTrack(clip, BONES, (sk) => sk.hdN, { hz: 2.2, zeta: 0.25 }); const sn = springTrack(clip, BONES, (sk) => sk.N, { hz: 1.9, zeta: 0.3 });   // the feather's spring
   // a one-shot clip hands back to the idle at rest: the springs' throw fades out over its last 15%
-  if (!clip.loop) for (let f = 0; f < clip.n; f++) { const k = 1 - ss((f / (clip.n - 1) - 0.85) / 0.15); for (const a of [sc[f], sh[f]]) { a[0] *= k; a[1] *= k; } }
+  if (!clip.loop) for (let f = 0; f < clip.n; f++) { const k = 1 - ss((f / (clip.n - 1) - 0.85) / 0.15); for (const a of [sc[f], sh[f], sn[f]]) { a[0] *= k; a[1] *= k; } }
   const roll = c.walk ? (F) => [rollAng(F.ph), rollAng(F.ph + 0.5)] : (F) => [F.sk.p.rN || 0, F.sk.p.rF || 0];
   const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: checkSide,
-    draw: (s, F, f) => drawSide(s, F, { ms: clip.ms, dl: c.dl, gain: c.gain, S: { c: sc[f], h: sh[f] }, roll }) });
+    draw: (s, F, f) => drawSide(s, F, { ms: clip.ms, dl: c.dl, gain: c.gain, S: { c: sc[f], h: sh[f], n: sn[f] }, roll }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = out;

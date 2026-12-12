@@ -171,6 +171,23 @@ const horn = (sh, hd, ang, z, o = {}) => {
 };
 // where the horn hangs: the front of his belt (the levy's hand takes it from here)
 const HORN_AT = (P) => [P[0] + 4.4, P[1] - 7], HANG = 1.75, HANG_O = { back: 1.4, len: 4.6, curl: 1 };
+// THE BLUE FEATHER (owner: "can you add a blue feather to hale?"): one feather set in the helm's band at the back of the crown,
+// on his LEFT (away from the halberd), sweeping up and back, ~8 px, 2-3 px wide at its widest; the tabard's blues (b / B / c) in the
+// navy line, lit on its upper-left edge, a pale quill down it ending short of the tapered tip. R0 = its root on the crown, [vx, vy]
+// its rest line, [tx, ty] the tip's throw (lag or spring). One design projected per view by the caller.
+const feather = (sh, R0, vx, vy, tx, ty, z) => {
+  const tip = [R0[0] + vx + tx, R0[1] + vy + ty], mid = [R0[0] + vx * 0.5 + tx * 0.35 + vy * 0.06, R0[1] + vy * 0.5 + ty * 0.3 - vx * 0.06];
+  sh.tube([R0, mid, tip], [1.2, 2, 0.7], "bBc", z, { lit: (u) => u < 0.9 });
+  const q = [mid[0] + (tip[0] - mid[0]) * 0.6, mid[1] + (tip[1] - mid[1]) * 0.6];
+  sh.line(mid, q, "w", z + 0.01);
+};
+// the feather's throw from the head's motion a beat ago (the board's lag skeletons), or from the cutscene's head spring
+const featherThrow = (F, S, gain = 1) => {
+  const { sk, lag1, lag2 } = F, sway = sk.p.sway || 0;
+  if (S && S.n) return [R.clamp(Math.tanh((S.n[0] * 1.8 * gain + sway * 0.6) / 3) * 3, -3, 3), R.clamp(Math.tanh((S.n[1] * 1.5 * gain) / 2) * 2, -2, 2)];
+  const v1 = sk.N[0] - lag1.N[0], v2 = lag1.N[0] - lag2.N[0], w1 = sk.N[1] - lag1.N[1];
+  return [R.clamp(-(v1 * 1.6 + v2 * 1.2) + sway * 0.6, -3, 3), R.clamp(-w1 * 1.4, -2, 2)];
+};
 // the horn's blast: two or three pale arcs leaving the bell (free-flying FX letters), opening as they travel
 const blast = (sh, bell, ang, k, z) => {
   for (let i = 0; i < 3; i++) {
@@ -280,6 +297,7 @@ export const drawSide = (sh, F, o = {}) => {
   const tw = S ? soft(S.h[0] * G2[1], 3) + (p.sway || 0) * 0.6 : -((hdN[0] - lag1.hdN[0]) * 1.6 + (lag1.hdN[0] - lag2.hdN[0]) * 1.4) + (p.sway || 0) * 0.6;
   halberd(sh, hdN, a, butt, 5.4, { tw, hook: p.upright != null ? 0.4 : 0.6 });
   sh.stamp(headOf(p.blink, p.mouth || 0), Nl[0], Nl[1], 6, { ax: 7, ay: 14 });
+  { const [ftx, fty] = featherThrow(F, S); feather(sh, [Nl[0] - 3.2, Nl[1] - 10.8], -5.2, -6.4, ftx, fty, 5.95); }   // behind the crown, sweeping back
   // the near arm: one gambeson sleeve shoulder to wrist (no line at the elbow), the steel gauntlet on the haft, the pauldron
   const sNs = [sN[0] + dC[0], sN[1] + dC[1]];
   sh.tube([sNs, eN, hdN], [3.3, 2.9, 2.4], "bBc", 7, { body: "sleeveN", weld: true });
@@ -346,11 +364,13 @@ const drawView = (sh, F, s) => {
     sh.stamp(CHEST, tx, bob, Z.torso, { ax: 5, ay: 2 });
     sh.stamp(PAUL_F, shF[0], shF[1], Z.paulF, { ax: 2, ay: 2 });
     sh.stamp(HEAD_F, V.N[0], V.N[1], Z.head, { ax: 9, ay: 14 });
+    { const [, fty] = featherThrow(F, null); feather(sh, [V.N[0] + ls * 3, V.N[1] - 11.6], ls * 2.4, -7.4, ls * Math.abs(fty) * 0.5, fty * 0.6, Z.head - 0.05); }   // rises behind the helm on his left
     sh.stamp(PAUL_N, shN[0], shN[1], Z.paulN, { ax: 3, ay: 2 });   // its top level with the far pauldron's
   } else {
     sh.stamp(CHEST_B, tx, bob, Z.torso, { ax: 4, ay: 2 });
     sh.stamp(PAUL_BF, shF[0], shF[1], Z.paulF, { ax: 4, ay: 1 });
     sh.stamp(HEAD_B, V.N[0], V.N[1], Z.head, { ax: 8, ay: 14 });
+    { const [, fty] = featherThrow(F, null); feather(sh, [V.N[0] + ls * 3, V.N[1] - 11.6], ls * 2.4, -7.4, ls * Math.abs(fty) * 0.5, fty * 0.6, Z.head + 0.05); }   // over the crown on his left, seen from behind
     sh.stamp(PAUL_BN, shN[0], shN[1], Z.paulN, { ax: 3, ay: 2 });
   }
   sh.tube([shF, elF, hdF], [3.6, 3.2, 2.8], "bBc", Z.armF, { body: "sleeveF", weld: true }); fist(sh, hdF, Z.fistF);
