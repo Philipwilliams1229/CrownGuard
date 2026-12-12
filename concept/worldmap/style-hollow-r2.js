@@ -233,7 +233,8 @@ function fields() {
   // bars: a small lens of gravel in the crotch of every fork and where a beck comes in (a Y with a bar, never a T)
   const bar = new Uint8Array(N);
   const nrm = (a, b) => { const l = Math.hypot(a, b) || 1; return [a / l, b / l]; };
-  const barAt = (cx, cy, ax, ay, rx, ry) => { for (let y = Math.floor(cy - rx - 1); y <= cy + rx + 1; y++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
+  CHECKS.bars = [];
+  const barAt = (cx, cy, ax, ay, rx, ry) => { CHECKS.bars.push([Math.round(cx), Math.round(cy), ax, ay, rx, ry]); for (let y = Math.floor(cy - rx - 1); y <= cy + rx + 1; y++) for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
     if (x < 0 || y < 0 || x >= W || y >= H) continue; const u = (x + 0.5 - cx) * ax + (y + 0.5 - cy) * ay, v = -(x + 0.5 - cx) * ay + (y + 0.5 - cy) * ax;
     if ((u / rx) ** 2 + (v / ry) ** 2 < 1) { const j = y * W + x; if (kind[j] === 2) { kind[j] = 0; bar[j] = 1; } } } };
   const dirAt = (P0, skip) => { let best = 1e9, dir = [0, 1], w = 8; for (const c of CHANNELS) { if (c === skip) continue; const p = c[0];
