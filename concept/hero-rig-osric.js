@@ -84,14 +84,18 @@ const FOOT_B = ["aSSssa", "aNNNna", "aaaaaa"];
 export const drawMace = (sh, hd, a, z) => {
   const d = [Math.sin(a), -Math.cos(a)], n = [-d[1], d[0]];
   const B = (t, s = 0) => [hd[0] + d[0] * t + n[0] * s, hd[1] + d[1] * t + n[1] * s];
-  sh.rod(B(-3.2), B(10.5), "Nn", z);                                    // the haft
-  sh.tube([B(-3.8), B(-3.7)], 1.3, "gGY", z + 0.01);                    // the gold pommel
-  sh.tube([B(11), B(12.2)], 2.2, "dmm", z + 0.02);                      // the iron collar
-  // the gold head: a round flanged head (ribs along the haft, as the idle draws it; nothing crosswise, so it never
-  // reads as a cross), no spike
-  sh.tube([B(12.8), B(15.8)], 3.3, "gGG", z + 0.03, { lit: (u) => u < 0.35 });
-  sh.dot(...B(17), "a", z + 0.05);                                       // a navy cap stud
-  for (const s of [-1, 1]) sh.line(B(12.6, 1.7 * s), B(17.4, 1.4 * s), "a", z + 0.04);
+  sh.rod(B(-3.2), B(10.2), "Nn", z);                                    // the haft (short; the fist is its grip)
+  sh.tube([B(-3.9), B(-3.8)], 1.4, "gGY", z + 0.01);                    // the gold pommel
+  // fourth pass, owner: "osrics mace looks a lot less like a mace" (it read as a gold oval on a stick). Now the game's
+  // flanged mace (fig-friar.js) in the idle's letters: a heavy gold head wider than the haft, IRON flanges standing
+  // out of both sides in two teeth each (a stepped, toothed outline that turns with the angle), an iron collar and a
+  // small iron cap. The teeth run ALONG the haft in pairs, never one bar across it: nothing reads as a cross.
+  sh.tube([B(10.3), B(11.4)], 2.1, "dmm", z + 0.02);                    // the iron collar
+  for (const sd of [-1, 1]) sh.poly([B(11.5, sd * 1.4), B(11.9, sd * 4.6), B(13.7, sd * 4.6), B(14.0, sd * 3.3), B(14.6, sd * 3.3), B(14.9, sd * 4.6),
+    B(16.7, sd * 4.6), B(17.1, sd * 1.4)], "dmm", z + 0.025, { lit: () => sd < 0 });   // a flange each side, notched into two teeth
+  sh.tube([B(12.1), B(16.4)], 2.5, "gGY", z + 0.03, { lit: (u) => u < 0.45 });   // the gold head, over the flanges' roots
+  sh.line(B(12.2, 0.5), B(16.2, 0.5), "g", z + 0.04);                   // its middle flange, end on: a dark rib along it
+  sh.tube([B(17.6), B(17.7)], 1.3, "dmm", z + 0.035);                   // the iron cap
   return B(15);
 };
 
