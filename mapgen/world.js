@@ -328,7 +328,8 @@ function biomeOf(W, x, y, rHard) {
   for (let s = 0; s < SOFT.length; s++) {
     const [A, B, S] = SOFT[s]; if (r !== A && r !== B) continue;
     const sd = bil(W.soft[s], x, y); if (!(Math.abs(sd) < S * 2.2)) continue;   // NaN-safe: far or not this pair
-    const warp = (fbm(x / 60, y / 60, 61 + s, 3) - 0.5) * 2 * S * 3.2 + (vn(x / 13, y / 13, 63 + s) - 0.5) * S * 0.9;
+    // the warp bends the blend into fingers; its slope stays under ~1 or the blend would snap into a hard edge
+    const warp = (fbm(x / 90, y / 90, 61 + s, 3) - 0.5) * 2 * S * 2.2 + (vn(x / 16, y / 16, 63 + s) - 0.5) * S * 0.25;
     const wb = sstep(-S, S, sd + warp), other = r === A ? B : A, wo = r === A ? wb : 1 - wb;
     if (wo > w2) { w2 = wo; r2 = other; }
   }

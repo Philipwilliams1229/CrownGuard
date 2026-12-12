@@ -885,6 +885,9 @@ function build(sunId) {
     const left = []; for (let k = GUARD_FROM; k < objs.length; k++) if (guarded(objs[k]) && hits(objs[k], 0, 0, isRd)) left.push(`${(objs[k].X / S).toFixed(1)},${(objs[k].Y / S).toFixed(1)}`);
     let n = 0; for (let k = GUARD_FROM; k < objs.length; k++) if (guarded(objs[k])) n++;
     REPORT.road = { checked: n, moved, stuck, left };
+    // and every other prop (trees, hedges, stones, the market cross): its foot row must not stand on a road or lane
+    const props = []; for (const o of objs) { if (guarded(o)) continue; const x0 = Math.round(o.X - o.sp.ax), y = Math.round(o.Y); let hit = 0; for (let x = x0; x < x0 + o.sp.w; x++) if (o.sp.a[(o.sp.ay) * o.sp.w + (x - x0)] && isRd(x, y)) hit++; if (hit) props.push(`${(o.X / S).toFixed(1)},${(o.Y / S).toFixed(1)}`); }
+    REPORT.propsOnRoad = props;
   }
 
   // --- shadows (world space): terrain marched toward the sun, then every object's silhouette cast along the fall
