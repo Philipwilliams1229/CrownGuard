@@ -235,3 +235,7 @@ Sixth pass DONE and republished (last seen = `-v6.js`; weak spots `art/briefs/he
   halved (a heavy figure moves by its legs, not by rocking), side march steps 0.8 of the game's, pauldrons out to the idle's
   chest + pauldron width, thicker sleeves, the halberd head redrawn (tall spike, ~10 x 7 crescent blade, back beak, langets,
   gold collar, tassel, haft 66). RULE: copying another hero's view code (Wren's liftLegs) must be re-tuned to the build.
+
+## Seventh pass: the owner's notes on the sixth page (their words)
+"Just make wrens feet narrower. The look like duck feet. Elbow still bends up on attack animation. On the draw of the bow.
+Feet fix needs to go in for all. Hales body looks even thinner now?!"
