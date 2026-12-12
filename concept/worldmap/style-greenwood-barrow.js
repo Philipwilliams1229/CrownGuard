@@ -156,6 +156,24 @@ const BARROWS = [ // [units x, y, rx px, ry px, kind, opened]
   [176, 46, 42, 16, "long", 0], [188, 68, 21, 16, "round", 0], [150, 127, 24, 16, "round", 0], [118, 124, 19, 14, "round", 0],
   [6, 36, 18, 13, "round", 0], [140, 11, 16, 12, "round", 0], [36, 64, 10, 8, "round", 0], [99, 41, 11, 8, "round", 1], [197, 92, 12, 9, "round", 0],
 ];
+// long barrows: [index]: a small turn off east-west, and what sets each apart (robbed, a hawthorn on the tail, bracken on the lee)
+const LONG_V = { 1: { a: 0.08 }, 3: { a: -0.1, robbed: 1 }, 5: { a: 0.05, thorn: 1 }, 6: { a: -0.06, bracken: 1 }, 9: { a: 0.12 } };
+const DISH = new Set([4, 10, 12, 14]); // round barrows with a dished top
+const longLocal = (bi, x, y) => { // lx along the axis (east = the head), ly across (south +)
+  const b = BARROWS[bi], v = LONG_V[bi] || { a: 0 }, ca = Math.cos(v.a), sa = Math.sin(v.a), dx = x + 0.5 - b[0] * U, dy = y + 0.5 - b[1] * U;
+  return [dx * ca + dy * sa, -dx * sa + dy * ca, v];
+};
+const longHW = (u, lx, bi) => (5.5 + 7 * (u + 1) / 2 + (vn(lx / 4, bi * 5.3, 700) - 0.5) * 1.8) * (u < -0.86 ? Math.sqrt(Math.max(0, 1 - ((u + 0.86) / 0.14) ** 2)) : 1);
+const roundQ = (bi, x, y) => { // a round mound's lumpy unit distance (< 1 inside)
+  const [bx, by, brx, bry] = BARROWS[bi], nx = (x + 0.5 - bx * U) / brx, ny = (y + 0.5 - by * U) / bry, a = Math.atan2(ny, nx);
+  return Math.hypot(nx, ny) / Math.sqrt(1 + (vn(Math.cos(a) * 2 + bi, Math.sin(a) * 2, 701) - 0.5) * 0.12);
+};
+const barrowIn = (bi, x, y) => {
+  const [bx, by, brx, bry, bk] = BARROWS[bi];
+  if (Math.abs(x - bx * U) > brx + 4 || Math.abs(y - by * U) > Math.max(bry, 14) + 4) return false;
+  if (bk === "long") { const [lx, ly] = longLocal(bi, x, y), u = lx / brx; return u > -1 && u <= 1 && Math.abs(ly) < longHW(u, lx, bi); }
+  return roundQ(bi, x, y) < 1;
+};
 const AVENUE = [[105, 59], [97, 56.5], [90, 53.5], [84, 51], [79, 49], [74.5, 47]];
 const MUSTER = [612, 352, 50, 22];                     // px ellipse
 const LANES = [
@@ -426,19 +444,28 @@ function placeObjects(G) {
   for (let k = 0; k < 22; k++) { const a = -1.75 + k * 0.17, x = Math.round(mx + Math.cos(a) * 118), y = Math.round(my + 4 + Math.sin(a) * 54); if (G.roadD[at(x, y)] < 10 || h2(k, 3, 9) < 0.2) continue; P("stakes", x, y, { n: k }); }
 
   // ---- the barrow field: kerbs, entrances, standing stones, the avenue and its stepping stones ----
-  for (const [bxu, byu, brx, bry, bk, op] of BARROWS) {
-    const bx = bxu * U, by = byu * U, nk = bk === "king" ? 16 : bk === "long" ? 9 : 6;
-    for (let k = 0; k < nk; k++) { const a = TAU * k / nk + 0.3 + (h2(k, bx, 5) - 0.5) * 0.3; if (h2(k, by, 6) < 0.22) continue;
-      const kx = bx + Math.cos(a) * (brx + (bk === "king" ? 6 : 2)), ky = by + Math.sin(a) * (bry + (bk === "king" ? 5 : 2)); P("kerb", Math.round(kx), Math.round(ky)); }
-    if (bk === "long") { P("stone", Math.round(bx + brx + 1), Math.round(by - 1), { h: 5 }); P("stone", Math.round(bx + brx + 1), Math.round(by + 4), { h: 5 }); }
+  for (let bi = 0; bi < BARROWS.length; bi++) {
+    const [bxu, byu, brx, bry, bk] = BARROWS[bi], bx = bxu * U, by = byu * U;
+    if (bk === "long") { // kerbs along the wedge's sides; a hawthorn grown on one tail
+      const v = LONG_V[bi] || { a: 0 }, ca = Math.cos(v.a), sa = Math.sin(v.a);
+      for (const u of [-0.6, -0.15, 0.3, 0.7]) for (const sg of [-1, 1]) {
+        if (h2(u * 10, bi + sg, 6) < 0.22) continue; const lx = u * brx, ly = sg * (longHW(u, lx, bi) + 0.5);
+        P("kerb", Math.round(bx + lx * ca - ly * sa), Math.round(by + lx * sa + ly * ca));
+      }
+      if (v.thorn) addTree(Math.round(bx - brx * 0.78 * ca), Math.round(by - brx * 0.78 * sa) - 1, 3, OLD);
+    } else {
+      const nk = bk === "king" ? 16 : 6;
+      for (let k = 0; k < nk; k++) { const a = TAU * k / nk + 0.3 + (h2(k, bx, 5) - 0.5) * 0.3; if (h2(k, by, 6) < 0.22) continue;
+        const kx = bx + Math.cos(a) * (brx + (bk === "king" ? 6 : 2)), ky = by + Math.sin(a) * (bry + (bk === "king" ? 5 : 2)); P("kerb", Math.round(kx), Math.round(ky)); }
+    }
     occupied.push([bx, by, Math.max(brx, bry) + 4]);
   }
   for (let k = 1; k < AVENUE.length - 1; k++) {
     const [ax, ay] = AVENUE[k], [bx, by] = AVENUE[k + 1], l = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / l, ny = (bx - ax) / l;
-    for (const sg of [-1, 1]) { const x = (ax + nx * 2.6 * sg) * U, y = (ay + ny * 2.6 * sg) * U; if (G.kind[at(x, y)] || G.dL[at(x, y)] < 2) continue; P("stone", Math.round(x), Math.round(y), { h: 8 + (k % 2) }, 3); }
+    for (const sg of [-1, 1]) { const x = (ax + nx * 2.6 * sg) * U, y = (ay + ny * 2.6 * sg) * U; if (G.kind[at(x, y)] || G.dL[at(x, y)] < 2) continue; P("stone", Math.round(x), Math.round(y), { h: 6 }, 3); }
   }
   { const p = cat(AVENUE).map(([x, y]) => [x * U, y * U]); for (const [x, y] of p) if (G.kind[at(x, y)] === 3) P("step", Math.round(x), Math.round(y), { by: y - 50 }); }
-  for (const [x, y, h] of [[36, 120, 8], [300, 168, 6], [660, 140, 7], [720, 230, 6], [128, 300, 7], [404, 470, 6]]) P("stone", x, y, { h }, 3);
+  for (const [x, y, h] of [[36, 120, 6], [300, 168, 6], [660, 140, 6], [720, 230, 6], [128, 300, 6], [404, 470, 6]]) P("stone", x, y, { h }, 3);
   // the springs' rocks (uphill of each pool), the hollow the beck rises in
   const crag = (x, y, s) => { objs.push({ t: "crag", x, y, s, by: y + s * 2 }); occupied.push([x, y, s * 4]); };
   crag(82 * U + 1, 67.6 * U, 0.75); crag(225 * U + 2, 84.6 * U, 0.6); crag(77 * U, 68.5 * U, 0.5);
@@ -670,12 +697,11 @@ function bake(sunName) {
       if (Math.hypot((x - cx) / rx, (y - cy) / ry) < 1) { const i = y * W + x; if (O[i] < h) O[i] = h; }
     }
   };
-  for (const [bxu, byu, brx, bry, bk] of BARROWS) { // the barrows: domes
-    const bx = bxu * U, by = byu * U, hb = bk === "king" ? 12 : bk === "long" ? 5 : 4 + bry * 0.25;
-    for (let y = Math.floor(by - bry); y <= by + bry; y++) for (let x = Math.floor(bx - brx); x <= bx + brx; x++) {
-      if (x < 0 || y < 0 || x >= W || y >= H) continue; const q = ((x - bx) / brx) ** 2 + ((y - by) / bry) ** 2;
-      if (q < 1) { const i = y * W + x; O[i] = Math.max(O[i], hb * Math.sqrt(1 - q)); OB[i] = O[i]; }
-    }
+  const BIN = new Uint8Array(N); // which barrow's mound a pixel is on (+1)
+  for (let bi = 0; bi < BARROWS.length; bi++) {
+    const [bxu, byu, brx, bry] = BARROWS[bi], bx = bxu * U, by = byu * U;
+    for (let y = Math.max(0, Math.floor(by - Math.max(bry, 14) - 4)); y <= Math.min(H - 1, by + Math.max(bry, 14) + 4); y++)
+      for (let x = Math.max(0, Math.floor(bx - brx - 4)); x <= Math.min(W - 1, bx + brx + 4); x++) if (barrowIn(bi, x, y)) BIN[y * W + x] = bi + 1;
   }
   for (let t = -Math.PI; t < Math.PI; t += 0.03) {
     if (angD(t, GATE) < GATE_HW || angD(t, POSTERN) < POSTERN_HW) continue; const h = breachAt(t) ? (breachAt(t)[2] === "pal" ? 7 : 0) : wallH(t); if (!h) continue;
@@ -690,7 +716,6 @@ function bake(sunName) {
     else if (o.t === "tower") disc(o.x, o.y - 1, 6, 3, o.o.st === "broken" ? 11 : 18);
     else if (o.t === "gatehouse") disc(o.x, o.y - 2, 13, 3, 16);
     else if (o.t === "tent") disc(o.x, o.y - 2, (o.o.w || 10) / 2, 3, o.o.chief ? 10 : 7);
-    else if (o.t === "stone") disc(o.x, o.y, 1.6, 1.2, o.o.h || 6);
     else if (o.t === "totem" || o.t === "skull") disc(o.x, o.y, 1, 1, 10);
     else if (o.t === "crag") disc(o.x, o.y - 4 * o.s, 7 * o.s, 4 * o.s, 12 * o.s);
     else if (o.t === "hay") disc(o.x, o.y, 1.6, 1.2, 3);
@@ -713,6 +738,20 @@ function bake(sunName) {
     const i = y * W + x, nb = (SH[i - 1] > 0) + (SH[i + 1] > 0) + (SH[i - W] > 0) + (SH[i + W] > 0);
     if (SH[i] && nb === 0) SH[i] = 0; else if (!SH[i] && nb >= 3) SH[i] = SH[i - 1] || SH[i + 1] || SH[i - W] || 1;
   }
+  { // hard-edged cast shadows, laid away from the sun: every mound 3 px, every standing stone 3 px, the burgh's hill 14 px
+    const m = Math.max(Math.abs(Lx), Math.abs(Ly)), ux = Lx / m, uy = Ly / m;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x; if (BIN[i] || G.kind[i]) continue;
+      for (let k = 1; k <= 3; k++) { const qx = Math.round(x + ux * k), qy = Math.round(y + uy * k); if (qx >= 0 && qy >= 0 && qx < W && qy < H && BIN[qy * W + qx]) { SH[i] = 1; break; } }
+    }
+    for (const o of G.objs) if (o.t === "stone") for (let k = 1; k <= 3; k++) for (let w = -1; w <= 1; w++) {
+      const qx = Math.round(o.x + w - ux * k), qy = Math.round(o.y - uy * k); if (qx >= 0 && qy >= 0 && qx < W && qy < H && !G.kind[qy * W + qx]) SH[qy * W + qx] = 1;
+    }
+    for (let y = 110; y < 360; y++) for (let x = 380; x < 690; x++) {
+      const i = y * W + x; if (G.kind[i]) continue; const [e] = burghE(x, y); if (e < 10 || e > 40) continue;
+      if (burghE(x + Lx * 14, y + Ly * 14)[0] < 9) SH[i] = 1;
+    }
+  }
 
   // ---- the ground and the water ----
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -727,7 +766,7 @@ function bake(sunName) {
       const dhl = Math.hypot(xu - HILL[0], (yu - HILL[1]) * 1.15) + (fbm(xu * 0.12, yu * 0.12, 321, 2) - 0.5) * 6;
       const hillT = dhl < 30 ? ((xu - HILL[0]) * Lx + (yu - HILL[1]) * Ly) / Math.max(8, dhl) : 0; // + toward the sun
       const mott = (fbm(x * 0.018, y * 0.018, 71, 3) - 0.5) * 0.5, bv = 0.52 + rel + mott + (dhl < 30 ? (hillT > 0.35 ? 0.14 : hillT < -0.35 ? -0.24 : 0) : 0);
-      const [be] = burghE(x, y), mq = Math.hypot((x - MUSTER[0]) / MUSTER[2], (y - MUSTER[1]) / MUSTER[3]) + (fbm(x * 0.05, y * 0.05, 501, 2) - 0.5) * 0.4;
+      const [be, bt] = burghE(x, y), mq = Math.hypot((x - MUSTER[0]) / MUSTER[2], (y - MUSTER[1]) / MUSTER[3]) + (fbm(x * 0.05, y * 0.05, 501, 2) - 0.5) * 0.4;
       const camp = Math.min(Math.hypot((x - 612) / 92, (y - 356) / 50), Math.hypot((x - 520) / 20, (y - 318) / 22)) + (fbm(x * 0.04, y * 0.04, 502, 2) - 0.5) * 0.5;
       const w = G.wet[i], wd = G.woodK[i];
       if (G.bar[i]) c = pick(WSAND, 0.6 + (h2(x >> 1, y >> 1, 48) - 0.5) * 0.4, x, y);
@@ -753,29 +792,57 @@ function bake(sunName) {
         c = lush ? pick(LUSH, bv + 0.05, x, y) : pick(MEAD3, 0.44 + (bv - 0.52) * 1.25 + (vn(x / 30, y / 22, 79) - 0.5) * 0.35, x, y);
         if (dhl < 30 && hillT < -0.35 && G.roadD[i] > 6) c = mix(c, INK, 0.12);
       }
-      if (be > 7 && be < 12 && angD(burghE(x, y)[1], GATE) > 0.16 && angD(burghE(x, y)[1], POSTERN) > 0.1 && G.roadD[i] > 6) { c = pick(WETM, be < 9 ? 0.12 : 0.32, x, y); lk = 0.3; } // the burgh's old ditch
-      else if (G.fieldId[i] < 0 && !wd && camp >= 1 && be > 12 && w < 0.45 && BARROWS.some(([bx, by, brx]) => Math.hypot(xu - bx, yu - by) < brx / U + 9) && fbm(x * 0.012, y * 0.014, 511, 3) > 0.47)
+      // the burgh's hill: a dark olive scarp under the south and east wall (a lit crest where the wall stands, a stepped foot),
+      // a pale lit flank under the north-west, a dry ditch crescent outside the north wall
+      if (be >= 0 && be < 24 && !G.bar[i] && G.roadD[i] > 6) {
+        const cs = Math.cos(bt), sn = Math.sin(bt), scarp = sn > 0.05 || (cs > 0.3 && sn > -0.8);
+        const foot = 8 + (h2(sn > 0.5 ? x >> 3 : y >> 3, 0, 611) > 0.5 ? 2 : 0);
+        if (scarp && be < foot) { c = be < 1 ? hx("#c4c27a") : be > foot - 2.5 ? hx("#4e5426") : (vn(x / 3, y / 2, 612) > 0.7 ? hx("#545a2a") : hx("#5c6330")); lk = be < 1 ? 0.9 : 0.25; }
+        else if (!scarp && cs < 0.25 && (be < 18 || (be < 21 && (x + y) & 1))) { c = mix(c, hx("#d2d488"), 0.38); lk = 0.85; }
+        if (sn < -0.3 && be >= 2 && be < 6 && angD(bt, POSTERN) > 0.12) { c = be < 3 ? hx("#56602e") : hx("#3a4421"); lk = 0.25; }
+      }
+      if (G.fieldId[i] < 0 && !wd && camp >= 1 && be > 12 && w < 0.45 && BARROWS.some(([bx, by, brx]) => Math.hypot(xu - bx, yu - by) < brx / U + 9) && fbm(x * 0.012, y * 0.014, 511, 3) > 0.47)
         c = pick(DOWNS, 0.4 + rel * 0.9 + (vn(x / 3, y / 2, 512) > 0.7 ? 0.25 : 0), x, y); // rough downland turf among the barrows
-      // the barrows: turf mounds, lit flank to the sun, dark flank away, a tinted rim; broken ones gape
-      for (const [bxu, byu, brx, bry, bk, op] of BARROWS) {
-        const bx = bxu * U, by = byu * U, nx = (x + 0.5 - bx) / brx, ny = (y + 0.5 - by) / bry, q = nx * nx + ny * ny;
-        if (bk === "king" && q >= 1) { // the ditch round the king-barrow, broken by a causeway toward the avenue
-          const dq = Math.sqrt(q); if (dq > 1.16 && dq < 1.3 && !(nx > 0.55 && Math.abs(ny) < 0.5)) { c = pick(WETM, 0.25 + (dq > 1.22 ? 0.2 : 0), x, y); lk = 0.3; }
-          continue;
+      // the barrows: two flat tones each (the flank to the sun, the flank away), a crisp spine, a tinted rim, a ditch round them
+      const nb = BIN[i];
+      if (nb) {
+        const bi = nb - 1, [bxu, byu, brx, bry, bk, op] = BARROWS[bi], bx = bxu * U, by = byu * U;
+        const rim = !(x > 0 && BIN[i - 1] === nb && x < W - 1 && BIN[i + 1] === nb && y > 0 && BIN[i - W] === nb && y < H - 1 && BIN[i + W] === nb);
+        lk = 0.3;
+        if (bk === "long") {
+          const [lx, ly, v] = longLocal(bi, x, y), litN = Ly <= 0.1, lit = litN ? ly < 0 : ly > 0;
+          c = Math.abs(ly) < 0.55 ? BARG[6] : lit ? BARG[5] : BARG[2]; if (lit) lk = 0.62;
+          if (v.bracken && !lit && Math.abs(ly) > 1.5 && vn(x / 3, y / 2, 712) > 0.48) c = h2(x, y, 713) > 0.75 ? hx("#9a6430") : hx("#7c4e26");
+          if (v.robbed && Math.abs(lx + 0.15 * brx) < 2 && Math.abs(ly) <= 4) { c = ly < -3 ? FACE[2] : CHAR[1]; lk = 0.3; }
+          if (lx >= brx - 2) { // the facade: pale orthostats across the head, a dark doorway in the middle
+            const st = [-10, -5, 5, 10].some((cc) => Math.abs(ly - cc) <= 2);
+            if (Math.abs(ly + 0.5) <= 2) { c = CHAR[0]; lk = 0.2; } else if (st) { c = lx >= brx - 1 ? hx("#e2ddc6") : ROCK[4]; lk = 0.8; }
+          } else if (rim) c = mix(c, INK, 0.4);
+        } else {
+          const nx = (x + 0.5 - bx) / brx, ny = (y + 0.5 - by) / bry, lit = nx * Lx + ny * Ly > -0.12;
+          c = lit ? BARG[5] : BARG[2]; if (lit) lk = 0.62;
+          if (DISH.has(bi) && Math.abs(x + 0.5 - bx) <= 3 && y - by >= -2.5 && y - by < 0.5) c = y - by < -1.5 ? BARG[2] : BARG[3];
+          if (op) { // a robbers' cut: a dark pit in the crown, its sunward lip lit, spoil thrown out beside it
+            const px = (nx + 0.08) / 0.24 * (brx > 30 ? 1.2 : 1), py = (ny + 0.05) / 0.36, pq = px * px + py * py;
+            if (pq < 1) { c = pq > 0.6 && px * Lx + py * Ly < 0 ? FACE[2] : py > 0.3 ? FACE[1] : CHAR[2]; lk = 0.3; }
+            else if (Math.hypot((nx - 0.55) / 0.3, (ny + 0.15) / 0.38) < 1) c = (h2(x, y, 509) > 0.5) === lit ? DIRT[4] : DIRT[2];
+          }
+          if (rim) c = mix(c, INK, 0.4);
         }
-        if (q >= 1) continue;
-        const Q = (xx, yy) => ((xx + 0.5 - bx) / brx) ** 2 + ((yy + 0.5 - by) / bry) ** 2;
-        const rim = Q(x - 1, y) >= 1 || Q(x + 1, y) >= 1 || Q(x, y - 1) >= 1 || Q(x, y + 1) >= 1;
-        const f = (nx * Lx + ny * Ly) / Math.max(0.3, Math.sqrt(q)) * Math.sqrt(q);
-        c = rim ? mix(f > 0.2 ? BARG[4] : BARG[1], INK, 0.4) : q < 0.1 && bk !== "long" ? BARG[6] : f > 0.3 ? BARG[6] : f > -0.05 ? BARG[5] : f > -0.4 ? BARG[3] : BARG[2];
-        lk = f > 0 ? 0.62 : 0.3;
-        if (op) { // a robbers' cut: a dark pit in the crown, its sunward lip lit, spoil thrown out beside it
-          const px = (nx + 0.08) / (bk === "long" ? 0.14 : 0.24) * (brx > 30 ? 1.2 : 1), py = (ny + 0.05) / 0.36, pq = px * px + py * py;
-          if (pq < 1) { c = pq > 0.6 && px * Lx + py * Ly < 0 ? FACE[2] : py > 0.3 ? FACE[1] : CHAR[2]; lk = 0.3; }
-          else if (Math.hypot((nx - 0.55) / 0.3, (ny + 0.15) / 0.38) < 1) c = pick(DIRT, 0.5 + (h2(x, y, 509) - 0.5) * 0.4 + f * 0.4, x, y);
+      } else for (let bi = 0; bi < BARROWS.length; bi++) { // outside a mound: its ditch, a long barrow's forecourt, a robbed one's spoil
+        const [bxu, byu, brx, bry, bk] = BARROWS[bi], bx = bxu * U, by = byu * U;
+        if (Math.abs(x - bx) > brx + 14 || Math.abs(y - by) > Math.max(bry, 14) + 10) continue;
+        if (bk === "long") {
+          const [lx, ly, v] = longLocal(bi, x, y), u = lx / brx, hw = longHW(Math.max(-1, Math.min(1, u)), lx, bi);
+          if (lx > brx && lx <= brx + 10 && Math.abs(ly + 0.5) < 3) { c = (x + y) % 3 ? hx("#d4cc9e") : hx("#c4bc8c"); lk = 0.7; break; }
+          if (v.robbed && Math.hypot((lx + 0.15 * brx) / 5, (ly - hw - 2) / 2.6) < 1) { c = ly - hw > 2.5 ? DIRT[2] : DIRT[4]; lk = 0.5; break; }
+          if (u > -0.97 && u < 0.98 && Math.abs(ly) >= hw + 1 && Math.abs(ly) < hw + 4) { c = mix(c, hx("#2c4424"), 0.3); lk = 0.3; break; }
+        } else if (bk === "king") { // the ditch round the king-barrow, broken by a causeway toward the avenue
+          const nx = (x + 0.5 - bx) / brx, ny = (y + 0.5 - by) / bry, dq = Math.hypot(nx, ny);
+          if (dq > 1.16 && dq < 1.3 && !(nx > 0.55 && Math.abs(ny) < 0.5)) { c = pick(WETM, 0.25 + (dq > 1.22 ? 0.2 : 0), x, y); lk = 0.3; break; }
+        } else {
+          const q = roundQ(bi, x, y); if (q >= 1 && q < 1 + 2.3 / Math.min(brx, bry)) { c = mix(c, hx("#2c4424"), 0.32); lk = 0.3; break; }
         }
-        if (bk === "long" && nx > 0.78 && Math.abs(ny) < 0.36) c = CHAR[1]; // the entrance in its east end
-        break;
       }
       // the stops: trampled clearings by the road, never a disc
       for (const [sx, sy] of Object.values(STOPS)) {
@@ -1116,9 +1183,12 @@ function penSprite(rx, ry, L) { // a wolf pen: wattle hurdles round trampled dir
 }
 function stakesSprite(n, L) { const s = sprite(9, 7, 4, 5); for (let k = 0; k < 4; k++) { const i = 1 + k * 2, hgt = 3 + ((h2(n, k, 3) * 2) | 0); for (let j = 0; j < hgt; j++) sset(s, i, 5 - j, TIMBER[j === hgt - 1 ? 3 : 1], 0.6); } return s; }
 function kerbSprite(L) { const s = sprite(3, 3, 1, 2), lt = L[0] < 0; sset(s, 0, 0, ROCK[lt ? 6 : 4]); sset(s, 1, 0, ROCK[5]); sset(s, 2, 0, ROCK[lt ? 4 : 6]); sset(s, 0, 1, ROCK[lt ? 4 : 2]); sset(s, 1, 1, ROCK[3]); sset(s, 2, 1, ROCK[lt ? 2 : 4]); return s; }
-function standingSprite(h, L) { // a standing stone: lit top, sunward edge lit, the far edge dark, by the rock rule
+function standingSprite(h, L) { // a standing stone, 3 x h: the sunward edge a 1-px lit line, the middle mid, the far edge dark, a lit top
   const s = sprite(3, h + 2, 1, h), lt = L[0] < 0;
-  for (let j = 0; j < h; j++) for (let i = 0; i < 3; i++) { if (j === h - 1 && i !== 1) continue; sset(s, i, h - j, j === h - 1 ? ROCK[6] : (lt ? i === 0 : i === 2) ? ROCK[5] : (lt ? i === 2 : i === 0) ? ROCK[2] : ROCK[4], 0.6); }
+  for (let j = 0; j < h; j++) for (let i = 0; i < 3; i++) {
+    const sun = lt ? i === 0 : i === 2, far = lt ? i === 2 : i === 0;
+    sset(s, i, h - j, j === h - 1 ? (far ? ROCK[4] : ROCK[6]) : sun ? ROCK[6] : far ? ROCK[2] : ROCK[4], 0.6);
+  }
   return s;
 }
 function rubbleSprite(n, L) { const s = sprite(16, 8, 8, 4), rr = rng(n + 7); for (let k = 0; k < 9; k++) { const x = (rr() * 13) | 0, y = 1 + ((rr() * 5) | 0), w = 2 + ((rr() * 2) | 0); for (let i = 0; i < w; i++) { sset(s, x + i, y, STONE[4], 0.9); sset(s, x + i, y + 1, (L[0] < 0 ? i === w - 1 : i === 0) ? STONE[1] : STONE[2], 0.4); } } return s; }

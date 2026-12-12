@@ -635,7 +635,7 @@ function fields() {
       const comp = []; stack.push(s0); seen[s0] = 1;
       while (stack.length) { const j = stack.pop(); comp.push(j); const x = j % W;
         for (const k of [j - 1, j + 1, j - W, j + W]) { if (k < 0 || k >= N || seen[k] || kind[k] !== 1) continue; if ((k === j - 1 && x === 0) || (k === j + 1 && x === W - 1)) continue; seen[k] = 1; stack.push(k); } }
-      if (comp.length < 120 && !comp.some((j) => isleQ(j % W, (j / W) | 0) < 1)) for (const j of comp) kind[j] = 0; } }
+      if (comp.length < 120 && !comp.some((j) => isleQ(j % W, (j / W) | 0) < 1 || qE(SEEP, j % W, (j / W) | 0) < 1.5)) for (const j of comp) kind[j] = 0; } }
   const lay = ([pts, w0, w1], tag) => {
     const sp0 = smooth(pts, 10), sp = sp0.map((p, i) => { const a = sp0[Math.max(0, i - 1)], b = sp0[Math.min(sp0.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       const m = (fbm(i * 0.1, tag * 3.1, 44, 3) - 0.5) * (tag === 1 ? 5 : tag < 4 && tag > 1 ? 1 : 22) * Math.min(1, i / 12, (sp0.length - 1 - i) / 12); return [p[0] - (b[1] - a[1]) / l * m, p[1] + (b[0] - a[0]) / l * m]; });
@@ -654,7 +654,7 @@ function fields() {
         const q = (d + (vnoise(x * 0.3, y * 0.3, 43) - 0.5) * 1.2) / w;
         const j = y * W + x;
         if (q < 2.4) bank[j] = 1;
-        if (q < 1 && q < rd[j]) { rd[j] = q; rs[j] = sp_; const open = kind[j] === 1 && (fz[j] < 1 || qE(HEART, x, y) < 1.05 || qE(ABBEY, x, y) < 1.05);
+        if (q < 1 && q < rd[j]) { rd[j] = q; rs[j] = sp_; const open = kind[j] === 1 && (fz[j] < 1 || qE(HEART, x, y) < 1.05 || qE(ABBEY, x, y) < 1.05 || qE(SEEP, x, y) < 1.2);
           if (kind[j] !== 3 && !open) kind[j] = 2; else if (kind[j] === 1) rs[j] = -1; }
       }
     }
@@ -791,7 +791,7 @@ function bake(sunId) {
       }
       if (pe) c = pe.dy === 0 || pe.dx === 0 ? mix(P.peat[3], P.ochre[3], 0.35) : pe.dy < 3 ? P.peat[pe.dy === 1 ? 1 : 0] : pe.dy === 3 ? P.fenW[1] : (pe.dx % 9 === 4 && pe.dy === 4) ? P.fenW[3] : MERE_DK;   // a peat cutting: pale lip north and west, cut face, black water
       else if (inTurf(x, y)) c = (x + y) % 2 ? P.peat[2] : P.peat[3];   // turves set out to dry
-      { const sq = qE({ x: SEEP.x, y: SEEP.y + 3, rx: 15, ry: 10 }, x, y) + (vnoise(x * 0.2, y * 0.2, 57) - 0.5) * 0.6; if (sq < 1) c = mix(c, sq < 0.5 ? [30, 52, 34] : [44, 66, 42], 0.75); }   // the seep's wet green ground
+      { const sq = qE({ x: SEEP.x, y: SEEP.y + 3, rx: 15, ry: 10 }, x, y) + (vnoise(x * 0.2, y * 0.2, 57) - 0.5) * 0.6; if (sq < 1) c = mix(c, sq < 0.45 ? [20, 38, 26] : [34, 56, 34], 0.85); if (sq < 0.9 && hash(x >> 1, y >> 1, 59) > 0.86) c = [16, 28, 22]; }   // the seep's wet green ground
       { const dq = qE({ x: 662, y: 346, rx: 22, ry: 16 }, x, y); if (dq < 1 && vnoise(x * 0.18, y * 0.18, 58) > 0.45) c = mix(c, P.mud[dq < 0.5 ? 2 : 3], 0.7); }   // mud bars in the beck's delta
     }
     if (sd < 0 && !road[i]) {   // a stop: the ground trampled to bare mud in drifts, worn grass between, a ragged edge

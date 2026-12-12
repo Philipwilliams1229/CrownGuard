@@ -523,9 +523,9 @@ function build(sunId) {
     else if (v > cy) { wk = 2; d = Math.max(dco, 23 * (1 - Math.hypot(u - 111, (v - 117.6) * 1.2) / 20)); s = 9000; }   // a dredged channel runs out through the mouth
     wd = v > cy || bas < 1 ? -1 : Math.min(dco, (bas - 1) * BASIN.ry);
     let mole = 0;
-    for (const M of MOLES) { const [dmo] = nearest(M, u, v); if (dmo < 1) mole = 1; else if (wk === 2 && s === 9000) d = Math.min(d, (dmo - 1) * 1.2); }
+    for (const M of MOLES) { const [dmo] = nearest(M, u, v); if (dmo < 1) mole = 1; else if (wk === 2 && s === 9000 && dmo < 3) d = Math.min(d, (dmo - 1) * (dmo - 1) * 6); }
     if (mole) { wk = 0; }
-    for (const r of REEF) { const rr = Math.hypot(u - r.u, (v - r.v) * 1.3) / r.r + (hash(Math.round(u * 3), Math.round(v * 3)) - 0.5) * 0.2; if (rr < 1) { wk = 0; isle = 2; } else if (wk === 2 && rr < 2.2) d = Math.min(d, (rr - 1) * 0.6); }
+    for (const r of REEF) { const rr = Math.hypot(u - r.u, (v - r.v) * 1.3) / r.r + (hash(Math.round(u * 3), Math.round(v * 3)) - 0.5) * 0.2; if (rr < 1) { wk = 0; isle = 2; } else if (wk === 2 && rr < 2.4) d = Math.min(d, (rr - 1) * (rr - 1) * 4); }
     for (const b of BARS) if (Math.hypot((u - b.u) / b.rx, (v - b.v) / b.ry) + (hash(Math.round(u * 3), Math.round(v * 3)) - 0.5) * 0.15 < 1) { wk = 0; isle = 1; }
     const ck = Math.hypot(u - CASTLE.u, (v - CASTLE.v) * 1.15) / CASTLE.r + (fbm(u / 2.5, v / 2.5, 2) - 0.5) * 0.18;
     if (ck < 1.05) { wk = 0; }
