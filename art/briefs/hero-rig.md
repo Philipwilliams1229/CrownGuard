@@ -263,3 +263,5 @@ hero-rig-hale.js lays a 15-px steel trunk block under the chest stamp, shoulders
 arm hangs against it (elbow 9 px out, fist 10, the haft moved in beside him), the free arm too (8.6); from behind the
 block makes the back as wide as the waist with the pauldrons seated on its top corners. RULE: toward / away, a figure is
 ONE solid block from shoulder to hip: no background between a hanging arm and the trunk, no step in under the pauldrons.
+
+## Ninth pass: the owner, on Hale: "Ok and then can you add a blue feather to hale?"
