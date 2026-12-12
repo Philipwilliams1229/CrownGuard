@@ -146,8 +146,8 @@ const woodE = (w, ux, uy) => {
   let e = ((ux - w.x) / w.rx) ** 2 + ((uy - w.y) / w.ry) ** 2 + (fbm(ux / 4.5, uy / 4.5, 50) - 0.5) * 0.9;
   if (w.k !== "oak") return e;
   const north = sstep(w.y, w.y - w.ry, uy);
-  e += (fbm(ux / 7, uy / 5, 57) - 0.5) * 2.4 * north + (fbm(ux / 2.5, uy / 2.5, 59) - 0.5) * 0.35 * north;
-  if (e > 1 && e < 2.4 && fbm(ux / 2.6, uy / 2.6, 58) > 0.64 + (e - 1) * 0.1) return 0.85;   // an outlying clump
+  e += (fbm(ux / 9, uy / 6, 57) - 0.5) * 4.2 * north + (fbm(ux / 2.5, uy / 2.5, 59) - 0.5) * 0.5 * north;
+  if (e > 1 && e < 2.8 && fbm(ux / 2.4, uy / 2.4, 58) > 0.6 + (e - 1) * 0.08) return 0.85;   // an outlying clump
   return e;
 };
 const inEll = (E, ux, uy, k = 1) => ((ux - E.x) / E.rx) ** 2 + ((uy - E.y) / E.ry) ** 2 < k;
