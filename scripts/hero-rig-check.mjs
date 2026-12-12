@@ -14,7 +14,7 @@ for (const h of heroes) {
   // STRAIGHT WALKING LEGS: in every side walk (a bake named with "walk"), a leg is nearly straight (knee >= 165 degrees)
   // from heel strike through mid-stance: every frame its foot is planted and not yet behind its hip. It bends only as it
   // lifts and swings through. (Only this file's own bakes: a cut file that imports its board file skips those.)
-  const own = RIG.BAKED.filter((b) => b.side && /walk/.test(b.name)), mine = h.endsWith("-cut") ? own.filter((b) => b.name !== "walk") : own;
+  const own = RIG.BAKED.filter((b) => b.side && /walk/.test(b.name)), mine = /-cut(-v\d+)?$/.test(h) ? own.filter((b) => b.name !== "walk") : own;
   for (const b of mine) for (const near of [true, false]) {
     const nm = near ? "near" : "far", angles = b.sks.map((sk) => RIG.kneeAngle(near ? sk.hN : sk.hF, near ? sk.kN : sk.kF, near ? sk.anN : sk.anF));
     if (Math.max(...angles) < 165) P.push(`${b.name}: the ${nm} knee never straightens (best ${Math.max(...angles).toFixed(0)} deg)`);
@@ -44,7 +44,7 @@ for (const h of heroes) {
       P.push(`${n} frame ${fi}: a loose piece of ${cells.length} px at x ${Math.min(...xs)}-${Math.max(...xs)}, y ${Math.min(...ys)}-${Math.max(...ys)} (letters ${[...new Set(cells.map(([x, y]) => g[y][x]))].join("")})`);
     }
   });
-  if (!h.endsWith("-cut")) for (const want of ["walk", "front", "back", "attack"]) if (!M.CLIPS[want]) P.push(`clip "${want}" is missing`);
+  if (!/-cut(-v\d+)?$/.test(h)) for (const want of ["walk", "front", "back", "attack"]) if (!M.CLIPS[want]) P.push(`clip "${want}" is missing`);
   console.log(`${h}: ${Object.entries(M.CLIPS).map(([n, c]) => `${n} ${c.frames.length}f ${c.ms}ms`).join(", ")} -> ${P.length} problems`);
   for (const p of P) console.log("  " + p);
   bad += P.length;

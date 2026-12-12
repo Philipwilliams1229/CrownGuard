@@ -195,3 +195,10 @@ Page republished on the same Artifact (game today | `-v4.js` | new; a cutscene s
 `art/briefs/hero-rig-notes-v5.json`). Questions put to the owner: do the knees look right; do the abilities read; which acting
 clips next (flinch, kneel, turn not made); Hale's horn always on the belt or only when used; the gold diamond on Hale's tabard
 (from the picked idle) can read as a "+" at 1x: keep or reshape; facing left mirror or own drawing; Aldric re-pose 1 or 2.
+
+## Fifth pass: the owner's notes on the fourth page (their words, 2026-12-12)
+"aldric new attempt walking towards us helmet took a step back, looks great in all the other ones. osrics mace looks a lot
+less like a mace. Hales body looks a bit too thin now, the shoulder of the arm holding the halberd is weirdly forward on the
+walking twoards us. Also the halberd design took a step back. his legs also need some work in the front and back walking
+views. his body separates on the sound the levy animation. cutscene version of his wlak has his head being removed.
+ysolde looks great."
