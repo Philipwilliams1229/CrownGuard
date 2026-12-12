@@ -523,3 +523,36 @@ tell happy from angry from hurt WITHOUT zooming? Say honestly which read and whi
 Render (`node scripts/hero-style-render.mjs mod=<file> tag=<tag>`, "checks ok"), Read the sheet and the per-clip
 strips `.shots/hs_<tag>_<clip>.png`; make yourself a head close-up of every clip side by side; up to four passes.
 Report: head size, what each expression changes, which read at 1x / 2x, weak spots, "NOT CHECKED" where true.
+
+# Round 13: figure fixes (owner, 2026-12-12)
+
+The owner on round 12 (no face pick yet): "Remove the cross from osric. And then we need to work on the figure for
+hale and wren. Hale is a little curvy in the back, looks like he hurts. And then what is his helm/hat? It looks a bit
+strange. Not sure what it is. Wren is very blocky, she could use some more shape. And then something is wrong with her
+head and neck proportions. Maybe needs a thicker neck."
+
+Rules for everyone: read `art/HERO-DIRECTION.md` first (the rules, the palette, how to check). Same grid family
+(about 34 x 56), same line, same tones, our own drawing. Only the `idle` clip is needed (keep the breathing loop).
+Render with `node scripts/hero-style-render.mjs mod=<file> tag=<tag>` until it prints "checks ok", LOOK at the PNG at
+1x and enlarged, and compare beside Aldric (`.shots/hs_aldric_new_idle.png`) and the take 2 you start from.
+
+- **Osric** (in place, `concept/hero-new-osric-2.js`, `-face-a.js`, `-face-b.js`): no cross anywhere (chest, book,
+  mace, belt). No other religious symbol in its place: a plain habit front, the rope belt, at most a plain gold clasp
+  or a round sun disc with no arms. Nothing else changes. Tags `osric_new2`, `osric_newfa`, `osric_newfb`.
+- **Hale** (`concept/hero-new-hale-fig-<1|2>.js`, tags `hale_fig1|2`, start from `hero-new-hale-2.js`): he stands
+  UPRIGHT like a watch captain on parade: straight spine, chest up, shoulders square over the hips, head over the
+  shoulders, no hollow back, no forward stoop, no pushed-out seat. The helmet must be readable at 1x as a helmet a
+  player can name. Version 1: keep the kettle helm but make it read (a clear round steel bowl, a wide flat brim, a
+  lit crown, the face under it). Version 2: a different helm that says "captain" at a glance (look at today's Hale,
+  `src/render/pix/fig-captain.js`, for what he wears in the game; a plain open-faced steel helm with a short red
+  crest is the fallback). Keep steel over navy, the halberd, the red tassel.
+- **Wren** (`concept/hero-new-wren-fig-<1|2>.js`, tags `wren_fig1|2`, start from `hero-new-wren-2.js`): she is too
+  blocky and her head and neck are off. Give her a figure: shoulders, a taken-in waist under the belt, hips, legs
+  that taper to the boots, the cloak hanging off the shoulders instead of boxing her in; arms with an elbow. Head and
+  neck: a neck at least 3 px wide and visible, the head sitting ON it (not floating, not sunk into the collar), head
+  size in keeping with Aldric's helm. Version 1: the smallest change that fixes it. Version 2: a freer redraw of the
+  body (a lighter hunter's stance, weight on one leg) with the same gear and colours: cap and red-tipped feather,
+  auburn ponytail, cloak, longbow, quiver.
+
+Report: what you changed, the numbers from `python3 scripts/hero-ref-compare.py tag=<tag>` (line share and brightness
+only), and any weak spot you could not fix, named plainly.
