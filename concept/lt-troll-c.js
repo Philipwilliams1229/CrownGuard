@@ -125,7 +125,7 @@ export const draw = (raw, { sk, lag1, lag2 }) => {
   // ONE BODY (the joint kit): skin, limbs and trunk share a part id; each arm and leg is one welded tube
   const BID = px.body(1);
   px.limb([[sF[0], sF[1] + 1], eF, hdF], [6, 4.9, 5.4], SKIN, fz, { bias: -1 });
-  px.ellipse(hdF[0], hdF[1] + 0.4, 5, 4.6, SKIN, g2 > 0.5 ? 8.25 : fz + 0.1, { bias: -1 });
+  px.ellipse(hdF[0], hdF[1] + 0.4, 5, 4.6, SKIN, g2 > 0.5 && Math.hypot(hdF[0] - tgt[0], hdF[1] - tgt[1]) < 1.5 ? 8.25 : fz + 0.1, { bias: -1 });
 
   // short bowed legs, big flat feet with pale nails
   for (const [hp, kn, an, z, b] of [[hF, kF, anF, 2, -1], [hN, kN, anN, 3, 0]]) {
@@ -242,7 +242,7 @@ export const draw = (raw, { sk, lag1, lag2 }) => {
   }
 
   // the near arm over it all: a boulder of shoulder thatched with moss, a forearm thicker than the arm, a fist like a ham
-  // (hauled up the front to a fist beside the back of his head; it never goes behind it)
+  // (it hauls the oak up behind him and over: it never crosses his face)
   px.body(1); px.tag("nearArm");
   px.limb([[sN[0], sN[1] + 2], eN, hdN], [6.6, 5.3, 6], SKIN, 7.9, { weld: 4, weldRoot: 9 });
   const shId = BID;
@@ -377,26 +377,26 @@ export const CLIPS = {
   },
   attack: {
     n: 16, ms: 1400, loop: false, lag: 0.05,
-    // the two-handed smash. The oak turns ONE way through the clip (up from behind, over the top, down before him,
+    // the two-handed smash. The near arm goes up BEHIND him (never across his face) and the oak turns ONE way through the clip (up from behind, over the top, down before him,
     // round past his leg to trail again), so its bearing runs on past a full turn and no ease unwinds it
     pose: (ph) => {
       const p = sampleKeys([
         { t: 0, p: GUARD },
         // he sinks and takes the weight of it: the root ball leaves the ground behind him
-        { t: 0.12, e: "io", p: { ...GUARD, rx: -2, drop: 4, lean: 0.38, aN: [0.3, 0.9, 0], aF: [0.5, 0.8, 0], club: -1.6, grip2: 0.3 } },
-        { t: 0.24, e: "io", p: { ...GUARD, rx: -3.6, drop: 2.6, lean: 0.16, twist: -0.3, aN: [1.2, 0.6, 0], aF: [1.2, 0.7, 0], club: -1.3, grip2: 1, cz: 1 } },
+        { t: 0.12, e: "io", p: { ...GUARD, rx: -2, drop: 4, lean: 0.38, aN: [-0.3, 0.97, 0], aF: [0.5, 0.8, 0], club: -1.65, grip2: 0.3 } },
+        { t: 0.24, e: "io", p: { ...GUARD, rx: -3.6, drop: 2.6, lean: 0.2, twist: -0.3, aN: [-1.3, 0.86, 1], aF: [1.2, 0.7, 0], club: -1.45, grip2: 1 } },
         // the heave: up and back with the whole of his weight, both hands on it, the front foot off the ground
-        { t: 0.38, e: "out", p: { ...GUARD, rx: -5, drop: 0.6, rise: 2, lean: -0.1, twist: -0.6, hx: 6, hy: -1, aN: [3.3, 0.5, 0], fF: [6, 3], club: -1.05, grip2: 1, cz: 1 } },
+        { t: 0.38, e: "out", p: { ...GUARD, rx: -5, drop: 0.6, rise: 2, lean: -0.1, twist: -0.6, hx: 6, hy: -1, aN: [-2.75, 0.62, 1], fF: [6, 3], club: -1.05, grip2: 1 } },
         // ... and held there, still tipping back
-        { t: T0, e: "io", p: { ...GUARD, rx: -6, drop: 0.2, rise: 2.8, lean: -0.16, twist: -0.8, hx: 5.6, hy: -1.4, aN: [3.4, 0.53, 0], fF: [6.4, 4.4], club: -1.3, grip2: 1, roar: 1, cz: 1 } },
+        { t: T0, e: "io", p: { ...GUARD, rx: -6, drop: 0.2, rise: 2.8, lean: -0.16, twist: -0.8, hx: 5.6, hy: -1.4, aN: [-2.88, 0.6, 1], fF: [6.4, 4.4], club: -1.3, grip2: 1, roar: 1 } },
         // the smash, in one frame: a step in and everything comes down
-        { t: HIT, e: "in3", p: { ...GUARD, rx: 2, drop: 4.4, lean: 0.4, twist: 1.5, hx: 8, hy: 1.6, aN: [0.3, 0.76, 0], fF: [11, 0], club: 1.9, grip2: 1, roar: 1 } },
+        { t: HIT, e: "in3", p: { ...GUARD, rx: 2, drop: 4.4, lean: 0.4, twist: 1.5, hx: 8, hy: 1.6, aN: [0.3 - TAU, 0.76, 0], fF: [11, 0], club: 1.9, grip2: 1, roar: 1 } },
         // the recoil: the oak bounces, he sinks behind it
-        { t: 0.67, e: "out", p: { ...GUARD, rx: 2.6, drop: 5.4, lean: 0.44, twist: 1.6, hx: 8.4, hy: 2.2, aN: [0.36, 0.72, 0], fF: [11, 0], club: 1.72, grip2: 1, roar: 1 } },
-        { t: 0.76, e: "io", p: { ...GUARD, rx: 2.2, drop: 4.6, lean: 0.4, twist: 1.5, hx: 8, hy: 1.8, aN: [0.3, 0.76, 0], fF: [11, 0], club: 1.9, grip2: 1 } },
+        { t: 0.67, e: "out", p: { ...GUARD, rx: 2.6, drop: 5.4, lean: 0.44, twist: 1.6, hx: 8.4, hy: 2.2, aN: [0.36 - TAU, 0.72, 0], fF: [11, 0], club: 1.72, grip2: 1, roar: 1 } },
+        { t: 0.76, e: "io", p: { ...GUARD, rx: 2.2, drop: 4.6, lean: 0.4, twist: 1.5, hx: 8, hy: 1.8, aN: [0.3 - TAU, 0.76, 0], fF: [11, 0], club: 1.9, grip2: 1 } },
         // he straightens, dragging it back to his feet, and lets it swing on past his leg
-        { t: 0.9, e: "io", p: { ...GUARD, rx: -1, drop: 2.6, lean: 0.34, twist: 0.4, hy: 0.6, aN: [0.1, 0.62, 0], fF: [8.4, 0.8], club: 2.9, grip2: 0 } },
-        { t: 1, e: "out", p: { ...GUARD, aN: [-0.08, 0.97, 0], club: TAU - 1.9 } },
+        { t: 0.9, e: "io", p: { ...GUARD, rx: -1, drop: 2.6, lean: 0.34, twist: 0.4, hy: 0.6, aN: [0.1 - TAU, 0.62, 0], fF: [8.4, 0.8], club: 2.9, grip2: 0 } },
+        { t: 1, e: "out", p: { ...GUARD, aN: [-0.08 - TAU, 0.97, 0], club: TAU - 1.9 } },
       ], ph);
       // the blow comes back up his arms
       if (ph > HIT + 0.01 && ph < 0.8) { const k = (0.8 - ph) / 0.2, s = Math.sin(ph * 110); p.hx += s * 0.8 * k; p.twist += s * 0.3 * k; }
@@ -410,17 +410,17 @@ export const CLIPS = {
     pose: (ph) => {
       const p = sampleKeys([
         { t: 0, p: GUARD },
-        { t: 2 / 19, e: "io", p: { ...GUARD, rx: -2, drop: 4.6, lean: 0.42, aN: [0.3, 0.9, 0], aF: [0.5, 0.8, 0], club: -1.6, grip2: 0.4 } },
-        { t: 5 / 19, e: "io", p: { ...GUARD, rx: -3, drop: 3, lean: 0.24, twist: -0.3, aN: [1.0, 0.62, 0], club: -1.25, grip2: 1, cz: 1 } },
+        { t: 2 / 19, e: "io", p: { ...GUARD, rx: -2, drop: 4.6, lean: 0.42, aN: [-0.3, 0.97, 0], aF: [0.5, 0.8, 0], club: -1.65, grip2: 0.4 } },
+        { t: 5 / 19, e: "io", p: { ...GUARD, rx: -3, drop: 3, lean: 0.24, twist: -0.3, aN: [-1.3, 0.86, 1], club: -1.4, grip2: 1 } },
         // up: arms straight, the tree standing over him, heels off the ground
-        { t: 8 / 19, e: "out", p: { ...GUARD, rx: -4, drop: 0, rise: 3, lean: 0.02, twist: -0.5, hx: 6, hy: -1.6, aN: [3.25, 0.9, 0], fF: [6.2, 0.6], club: 0.12, grip2: 1, roar: 1, cz: 1 } },
-        { t: S0, e: "io", p: { ...GUARD, rx: -5, drop: 0, rise: 3.8, lean: -0.1, twist: -0.7, hx: 5.6, hy: -2, aN: [3.35, 0.96, 0], fF: [6.4, 1.6], club: -0.12, grip2: 1, roar: 1, cz: 1 } },
+        { t: 8 / 19, e: "out", p: { ...GUARD, rx: -4, drop: 0, rise: 3, lean: 0.02, twist: -0.5, hx: 6, hy: -1.6, aN: [-3.03, 0.9, 1], fF: [6.2, 0.6], club: 0.12, grip2: 1, roar: 1 } },
+        { t: S0, e: "io", p: { ...GUARD, rx: -5, drop: 0, rise: 3.8, lean: -0.1, twist: -0.7, hx: 5.6, hy: -2, aN: [-2.93, 0.96, 1], fF: [6.4, 1.6], club: -0.12, grip2: 1, roar: 1 } },
         // down, in one frame, the whole of him behind it
-        { t: SLAM, e: "in3", p: { ...GUARD, rx: 3, drop: 6.4, lean: 0.52, twist: 1.6, hx: 8.6, hy: 2.4, aN: [0.5, 0.8, 0], fF: [11.5, 0], club: 1.8, grip2: 1, roar: 1 } },
-        { t: 0.7, e: "out", p: { ...GUARD, rx: 3.6, drop: 7.6, lean: 0.56, twist: 1.7, hx: 9, hy: 3, aN: [0.56, 0.76, 0], fF: [11.5, 0], club: 1.66, grip2: 1, roar: 1 } },
-        { t: 0.8, e: "io", p: { ...GUARD, rx: 3, drop: 6.4, lean: 0.5, twist: 1.6, hx: 8.6, hy: 2.4, aN: [0.5, 0.8, 0], fF: [11.5, 0], club: 1.8, grip2: 1 } },
-        { t: 0.92, e: "io", p: { ...GUARD, rx: -1, drop: 2.6, lean: 0.34, twist: 0.4, hy: 0.6, aN: [0.1, 0.62, 0], fF: [8.4, 0.8], club: 2.9, grip2: 0 } },
-        { t: 1, e: "out", p: { ...GUARD, aN: [-0.08, 0.97, 0], club: TAU - 1.9 } },
+        { t: SLAM, e: "in3", p: { ...GUARD, rx: 3, drop: 6.4, lean: 0.52, twist: 1.6, hx: 8.6, hy: 2.4, aN: [0.5 - TAU, 0.8, 0], fF: [11.5, 0], club: 1.8, grip2: 1, roar: 1 } },
+        { t: 0.7, e: "out", p: { ...GUARD, rx: 3.6, drop: 7.6, lean: 0.56, twist: 1.7, hx: 9, hy: 3, aN: [0.56 - TAU, 0.76, 0], fF: [11.5, 0], club: 1.66, grip2: 1, roar: 1 } },
+        { t: 0.8, e: "io", p: { ...GUARD, rx: 3, drop: 6.4, lean: 0.5, twist: 1.6, hx: 8.6, hy: 2.4, aN: [0.5 - TAU, 0.8, 0], fF: [11.5, 0], club: 1.8, grip2: 1 } },
+        { t: 0.92, e: "io", p: { ...GUARD, rx: -1, drop: 2.6, lean: 0.34, twist: 0.4, hy: 0.6, aN: [0.1 - TAU, 0.62, 0], fF: [8.4, 0.8], club: 2.9, grip2: 0 } },
+        { t: 1, e: "out", p: { ...GUARD, aN: [-0.08 - TAU, 0.97, 0], club: TAU - 1.9 } },
       ], ph);
       // the weight of it trembles in his arms at the top; then the blow comes back up them and the road shakes him
       if (ph > 8 / 19 && ph < S0 + 0.01) { const s = Math.sin(ph * 240); p.club += s * 0.05; p.hx += s * 0.4; }
