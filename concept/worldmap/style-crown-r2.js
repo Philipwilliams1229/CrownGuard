@@ -879,7 +879,7 @@ function build(sunId) {
   for (const [u, v, rf, wl, ch] of [
     // round 3: the high street's houses stand back from the road on both sides: a north row whose feet are
     // 2.4 units north of the road's line, a south row far enough south that its roofs (~19 px tall) clear it
-    [106.6, 36.8, ROOF_TILE, WALL_LIME, 1], [109.8, 37.7, ROOF_THATCH, WALL_TIMBER, 0], [106, 35.4, ROOF_TILE, WALL_TIMBER, 0], [109.4, 35, ROOF_SLATE, WALL_LIME, 1], [113.2, 35.2, ROOF_TILE, WALL_LIME, 0],
+    [106.6, 36.8, ROOF_TILE, WALL_LIME, 1], [109.8, 36.2, ROOF_THATCH, WALL_TIMBER, 0], [106, 35.4, ROOF_TILE, WALL_TIMBER, 0], [109.4, 35, ROOF_SLATE, WALL_LIME, 1], [113.2, 35.2, ROOF_TILE, WALL_LIME, 0],
     [106.6, 47.9, ROOF_TILE, WALL_TIMBER, 1], [110.2, 48.1, ROOF_SLATE, WALL_LIME, 0],
     [116.4, 51.4, ROOF_TILE, WALL_LIME, 1], [113.2, 52.4, ROOF_THATCH, WALL_TIMBER, 0],
     [105.8, 52.2, ROOF_THATCH, WALL_LIME, 0], [109.4, 52.6, ROOF_TILE, WALL_TIMBER, 1],
@@ -1324,6 +1324,7 @@ export async function paint(cv, { frame = 0, sun = "noon" } = {}) {
 }
 
 export const note =
+  "ROUND 3 (art/briefs/worldmap-look-r3.md): no building, yard, well or trough over a road or lane: every one after Kingshold is tested against the road mask with its whole drawn picture and walked clear (Aldbridge's high street relaid by hand, its back lane gone; five Blackcliff cottages that stood on the quay lane are not built); field slivers under ~56 x 40 px go back to verge grass; the spring flushes are lush grass, not field. " +
   "ROUND 2 (art/briefs/worldmap-look-r2.md): every stream has a source and an end (two moor springs fed by melt threads off the Rimewall, a Y join, a stone ford, a bar at the mouth; the Undercliff tarn fed by a fall down the crag and draining south-east), rapids at the gorge mouth, well-heads and troughs; two small towns, Aldbridge at the North Bridge (half-walled, church, green, market cross) and Thornhill on its knoll (a ring with a tower-house hall); Ealdwatch, a ruined border fort at the west edge. " +
   "FIX PASS (art/briefs/worldmap-patch-fixes.md): the Rimewall as ridge spines in flat planes, Undercliff's buttresses, a wide slow west arm and a narrow kinked east arm, edge-lined road legs, trampled stops, cottages at the brief's scale, two-tone smoke, a cog at anchor. " +
   "The Crownlands in late autumn: a real piece of layout L (map units 668-908 x 550-710). Kingshold on its river " +
