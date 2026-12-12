@@ -108,6 +108,8 @@
   "sub": "late autumn",
   "what": "Kingshold and the country round it. Kingshold itself is untouched.",
   "asked": [
+   "Bridges: every bridge is now built from the road it carries, so the deck is the road continued: same line, same width, no sideways step. The roads were straightened over the water and bend on land before the bank.",
+   "Mountains: redrawn at the same detail as the rest, with spurs and gullies, lit and shaded faces, scree, snow lying in the gullies and a dark tree line.",
    "Round 3: every building, yard and well outside Kingshold is tested against the roads; none overlaps one. Blackcliff lost the five cottages on its quay lane; Aldbridge’s high street was relaid.",
    "Round 3: field slivers under the minimum size are gone.",
    "Two smaller walled towns: Aldbridge at the north bridge and Thornhill on its knoll east of the capital (half-walled, so Kingshold keeps the only full ring).",
@@ -115,6 +117,7 @@
    "Water: the moor beck rises at two springs under the Rimewall's snow and crosses the road by a culvert; the tarn at Undercliff is fed by a fall and drains away; rapids at the gorge mouth; wells in every village."
   ],
   "weak": [
+   "The gorge walls beside the falls have evenly spaced rock lines that read a little mechanical up close, and the big peaks’ shaded faces still have a few plain patches.",
    "Undercliff's crag (lower right) can still look a little like masonry."
   ],
   "own": false
