@@ -365,8 +365,8 @@ const wallPiece = (len, wh, nx, ny) => {
   sp.outline(0.6); return sp;
 };
 // the keep: a great square tower block with corner turrets
-const keep = () => {
-  const w = 34, d = 18, wh = 30, sp = new Sp(w + 14, d + wh + 34, 7, d + wh + 30), top = 22;
+const keep = (w = 34, d = 18, wh = 30) => {
+  const sp = new Sp(w + 14, d + wh + 34, 7, d + wh + 30), top = 22;
   const fL = lightOf(0, 1, 0.1), eL = lightOf(1, 0, 0.1), tL = lightOf(0, 0, 1);
   for (let y = 0; y < d; y++) for (let x = 0; x < w; x++) {
     const inner = x > 1 && x < w - 2 && y > 1 && y < d - 2;
@@ -379,6 +379,7 @@ const keep = () => {
   for (let x = 0; x < w; x += 2) sp.set(x + 7, top - 1, grade(WALL_STONE[3], 0.7));
   sp.win = [];
   for (let x = 4; x < w - 3; x += 5) for (const yy of [7, 16]) { sp.set(x + 7, top + d + yy, WIN_DARK); sp.set(x + 7, top + d + yy + 1, WIN_DARK); sp.win.push([x + 7, top + d + yy]); }
+  sp.top = [7 + (w >> 1), top - 2];
   sp.outline(0.6);
   return sp;
 };
@@ -459,11 +460,18 @@ const miniSprite = (kind) => {
   sp.outline(0.45); return sp;
 };
 // ships: a cog with or without a sail, and the small fishing boats
-const shipSprite = (len, sail, mast = 11) => {
+const MARSHAL_RED = hex("#8a2222"), MARSHAL_DARK = hex("#26222a");
+const shipSprite = (len, sail, mast = 11, war = false) => {
   const sp = new Sp(len + 4, 22, 2, 18);
   for (let x = 0; x < len; x++) { const yb = 17 - Math.round(Math.sin((x / (len - 1)) * Math.PI) * (len > 12 ? 2.2 : 1.4)); for (let y = 13 + (len > 12 ? 0 : 1); y <= yb; y++) { const t = 0.25 + 0.4 * (y === 13 || (len <= 12 && y === 14) ? 1 : 0.3) + (x === 0 || x === len - 1 ? -0.1 : 0); sp.set(x + 2, y, grade(pick(WALL_TIMBER, t, x, y), t)); } }
   if (mast) for (let y = 13 - mast; y < 13; y++) sp.set(2 + (len >> 1), y, grade(WALL_TIMBER[1], 0.3));
-  if (sail) for (let y = 3; y < 11; y++) for (let x = -3; x <= 3; x++) { const t = 0.5 + 0.35 * lightOf(0, 1, 0.3) + (x === 3 ? -0.15 : 0); sp.set(2 + (len >> 1) + x, y, grade(pick(["#6a5a48", "#a08e74", "#c8b898", "#e0d2b2", "#f0e6cc"].map(hex), t, x, y), t)); }
+  const SAIL = war ? ["#3a1414", "#5e1c1c", "#8a2626", "#a83a30", "#c45040"] : ["#6a5a48", "#a08e74", "#c8b898", "#e0d2b2", "#f0e6cc"];
+  if (sail) for (let y = 3; y < 11; y++) for (let x = -3; x <= 3; x++) { const t = 0.5 + 0.35 * lightOf(0, 1, 0.3) + (x === 3 ? -0.15 : 0); sp.set(2 + (len >> 1) + x, y, grade(pick(SAIL.map(hex), t, x, y), t)); }
+  if (war) {   // a war cog: fore- and aftcastles with crenels, the sail furled on its yard, the Marshal's pennant
+    for (const x0 of [0, len - 5]) for (let x = x0; x < x0 + 5; x++) for (let y = 9; y < 13; y++) { const t = y === 9 ? ((x & 1) ? 0.75 : -1) : x === x0 + 4 ? 0.2 : 0.45; if (t >= 0) sp.set(x + 2, y, grade(pick(WALL_TIMBER, t, x, y), t)); }
+    if (!sail) for (let x = -4; x <= 4; x++) { sp.set(2 + (len >> 1) + x, 3, grade(SAIL.map(hex)[x < 2 ? 3 : 1], 0.6)); sp.set(2 + (len >> 1) + x, 4, grade(hex(SAIL[1]), 0.3)); }
+    for (let x = 1; x < 5; x++) sp.set(2 + (len >> 1) + x, 13 - mast - 1 + (x > 2 ? 1 : 0), MARSHAL_RED);
+  }
   sp.outline(0.6); return sp;
 };
 
@@ -660,7 +668,7 @@ function build(sunId) {
     add(house(w, dd, wh, roof, rnd() < 0.55 ? WALL_LIME : rnd() < 0.5 ? WALL_TIMBER : WALL_STONE, { chimney: rnd() < 0.3, ol: 0.38, gable }), u + (rnd() - 0.5) * 0.8, v + (rnd() - 0.5) * 0.6, { town: 1 });
   }
   // the warehouses on the quay, gable-on to the water, a gap where the high street comes down
-  for (const [u, v, roof, wall] of [[94.6, 96.6, ROOF_SLATE, WALL_STONE], [99.6, 95.6, ROOF_TILE, WALL_TIMBER], [111.2, 94.9, ROOF_SLATE, WALL_STONE], [116.2, 95.4, ROOF_TILE, WALL_LIME]) add(house(17, 7, 7, roof, wall, { rise: 3, ol: 0.45, door: true }), u, v, { big: 1 });
+  for (const [u, v, roof, wall] of [[94.6, 96.6, ROOF_SLATE, WALL_STONE], [99.6, 95.6, ROOF_TILE, WALL_TIMBER], [111.2, 94.9, ROOF_SLATE, WALL_STONE], [116.2, 95.4, ROOF_TILE, WALL_LIME]]) add(house(17, 7, 7, roof, wall, { rise: 3, ol: 0.45, door: true }), u, v, { big: 1 });
   add(craneSprite(), 104.4, 96.6);
   { const lt = tower(2, 9, ROOF_SLATE, { flat: true, win: true }); add(lt, 88.8, 101.4, { harbour: 1 }); }      // the harbour light at the quay's end
   // the watermill on the beck, its race and weir; the ropewalk; salt pans and net racks on the shore
@@ -693,6 +701,22 @@ function build(sunId) {
     const rick = new Sp(7, 7, 3, 6); blob(rick, 3.5, 3.5, 2.6, 2.4, ROOF_THATCH, { seed: u, rag: 0.2, tex: 0.1 }); rick.outline(0.5); add(rick, u - 2.6, v - 1.5);
   }
   cottage(203.5, 99.5, ROOF_THATCH, WALL_TIMBER, true);
+  // the Marshal's sea-keep on its rock over the harbour: a ring wall on the lip, the keep, a round donjon, two turrets
+  for (let k = 0; k < 20; k++) {
+    const a = (k / 20) * 6.283, u = CASTLE.u + Math.cos(a) * CASTLE.r * 0.74, v = CASTLE.v + Math.sin(a) * CASTLE.r * 0.62;
+    add(wallPiece(5, 7, Math.cos(a), Math.sin(a)), u - 0.6, v, { wall: 1, wban: k === 5 || k === 15 });
+  }
+  { const kp = keep(24, 13, 22); kp.chim = [kp.top[0] - 5, kp.top[1] + 6]; kp.smoke = 1; add(kp, CASTLE.u - 1.5, CASTLE.v + 2.4, { keep: 1 }); }
+  add(tower(4, 34, ROOF_SLATE, { cone: 11, win: true }), CASTLE.u + 3.2, CASTLE.v + 0.6, { spire: 1 });
+  for (const [du, dv] of [[-4.6, -2.4], [3.8, 3.4]]) add(tower(3, 22, ROOF_SLATE, { cone: 8, win: true }), CASTLE.u + du, CASTLE.v + dv, { ctower: 1 });
+  // the muster camp: the Marshal's tents in rows, a standard, a cook fire
+  const tent = (red) => { const sp = new Sp(11, 9, 5, 8); const C = red ? ["#3a1616", "#5e2020", "#8a2c28", "#a84034", "#bc5846"].map(hex) : ["#5a5040", "#807460", "#a49478", "#c2b292", "#d8cca8"].map(hex);
+    for (let y = 1; y < 8; y++) { const hw = (y / 7) * 4.5; for (let x = -Math.ceil(hw); x <= Math.ceil(hw); x++) { if (Math.abs(x) > hw + 0.3) continue; const t = x < 0 ? 0.3 + 0.55 * lightOf(-0.7, 0.3, 0.6) : x === 0 ? 0.8 : 0.1 + 0.4 * lightOf(0.7, 0.3, 0.6); sp.set(5 + x, y, grade(C[Math.round(clamp(t * 4, 0, 4))], t)); } }
+    for (let y = 5; y < 8; y++) sp.set(5, y, hex("#221a1a")); sp.outline(0.55); return sp; };
+  RNG = 515;
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const u = CAMP[0] - 5.5 + c * 3.4 + (r & 1) * 1.4, v = CAMP[1] - 3 + r * 2.8; if (Math.hypot(u - CAMP[0], v - CAMP[1]) < 1.8) continue; add(tent(rnd() < 0.45), u, v); }
+  { const pole = new Sp(3, 4, 1, 3); for (let y = 0; y < 3; y++) pole.set(1, y, grade(WALL_TIMBER[1], 0.3)); add(pole, CAMP[0], CAMP[1] + 0.2, { campban: 1 });
+    const fire = new Sp(5, 3, 2, 2); for (let x = 0; x < 5; x++) fire.set(x, 2, grade(WALL_STONE[1], 0.4)); fire.set(2, 1, hex("#ff9a3a")); fire.set(1, 1, hex("#c85a20")); fire.chim = [2, 1]; fire.smoke = 1; add(fire, CAMP[0] + 2.4, CAMP[1] + 2.2); }
   // Kestrel Head: the gutted sea-fort and the beacon
   add(ruinSprite(), 134, 120, { ruin: 1 });
   { const bea = new Sp(11, 24, 5, 22);
@@ -822,6 +846,7 @@ function build(sunId) {
     const [x0, y0] = blit(o.sp, o.X, o.sy);
     if (o.ctower || o.spire || o.keep) BANNERS.push([x0 + o.sp.top[0], y0 + o.sp.top[1], o.keep ? 2 : 1]);
     if (o.wban) BANNERS.push([x0 + 2, y0 + 1, 0]);
+    if (o.campban) BANNERS.push([x0 + 1, y0, 2]);
     if (o.beacon) LAMPS.push([x0 + 5, y0 + 5]);
     if (o.harbour) LAMPS.push([x0 + o.sp.top[0], y0 + o.sp.top[1] + 1, 1]);
   }
@@ -918,11 +943,13 @@ function animate(d, B, f) {
     for (let k = 0; k < 3; k++) { const a = (ph + k / 3) % 1; put(d, lx + a * 6, ly - 6 - a * 14, [120, 110, 110], 0.5 * (1 - a)); put(d, lx + a * 6 + 1, ly - 6 - a * 14, [120, 110, 110], 0.4 * (1 - a)); }
   }
   // banners on the gate, the end tower and the church: the crown's blue with gold
-  for (const [bx, by] of B.banners) {
-    for (let y = by - 6; y < by; y++) put(d, bx, y, [60, 44, 40], 1);
-    for (let x = 1; x <= 4; x++) for (let y = 0; y < 3; y++) {
-      const wave = Math.round(Math.sin(x * 1.3 - ph * 6.283 * 2) * 0.6);
-      put(d, bx + x, by - 6 + y + wave, (y === 1 && x > 1 && x < 4) ? BANNER_GOLD : BANNER_BLUE, 1);
+  // the Lord Marshal's colours on every tower, along the wall, on the keep and over his camp: oxblood, an iron bar
+  for (const [bx, by, big] of B.banners) {
+    const L = big === 2 ? 6 : 4, ph0 = big === 2 ? 9 : 6, hh = big === 2 ? 4 : 3;
+    for (let y = by - ph0; y < by; y++) put(d, bx, y, [60, 44, 40], 1);
+    for (let x = 1; x <= L; x++) for (let y = 0; y < hh; y++) {
+      const wave = Math.round(Math.sin(x * 1.3 - ph * 6.283 * 2 + bx * 0.1) * 0.6);
+      put(d, bx + x, by - ph0 + y + wave, (y === hh - 2 && x > 1 && x < L) ? MARSHAL_DARK : MARSHAL_RED, 1);
     }
   }
   // lit windows at a low sun: 2x2 bright yellow, one orange pixel beside or below, no soft glow
@@ -964,7 +991,7 @@ export async function paint(cv, { frame = 0, sun = "noon" } = {}) {
 }
 
 export const note =
-  "KESTREL HEAD, the Crownlands' 8th level (round 2: the owner asked for a medium-sized town). Map units 540-780 x 900-1060 of layout L. " +
+  "KESTREL HEAD, the Crownlands' 8th level and MID-CHAPTER BOSS SEAT: the Lord Marshal's sea-keep on its rock over the harbour mouth, his oxblood banners on every tower and along the wall, a war fleet of castled cogs at the quay (one more at anchor under red sail), his muster camp outside the north gate. Round 2 (the owner asked for a medium-sized town) (round 2: the owner asked for a medium-sized town). Map units 540-780 x 900-1060 of layout L. " +
   "The port at the Kestrel Creek's head: a harbour basin with a stone quay, a crane, warehouses, cogs and fishing boats; a half-ring of wall " +
   "on the landward side with its north gate and a tower at each end where it meets the water; the church and the guild hall on the market " +
   "square (a cross, a well); a suburb up the King's Road; a watermill on the Kestrel Beck, which rises at a spring under a rock; a ropewalk, " +
