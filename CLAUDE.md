@@ -1436,6 +1436,10 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   battle against the chief's second in command, with 2 heroes (`window.heroes: 2`, set only once the mini-boss is in, so the
   level is not just easier). Needs a lieutenant per army (figure, rules, Field Guide row) and its wave(s); put designs to
   the owner first.
+  **Designed** (2026-12-12, six rounds of the owner's answers; nothing built): `art/briefs/mini-bosses.md`. Troll Warlord
+  (Barrowfields, 2nd hero Wren), Gryphon Marshal (Kestrel Head, Hale), Head Necromancer (Wightwood, Ysolde), Shield-maiden on a
+  white bear (Glacier Foot, Aldric); each leads the last wave at ~2/3 of his chief's health with his own guard, strong weather
+  peaking on him, ~1/5 more crowd, the muster finale, a first-win gift, the boss theme, a map marker. Next: a figure concept round.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
