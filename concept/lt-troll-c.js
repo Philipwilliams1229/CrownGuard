@@ -79,7 +79,7 @@ const big = (px) => {
   };
 };
 
-export const BOX = { w: 236, h: 200, ox: 96, oy: 186 };
+export const BOX = { w: 236, h: 195, ox: 106, oy: 181 };
 export const BONES = scaled(HUMAN, 1.5, { thigh: 9.5, shin: 9, ankle: 3, spine: 34, neck: 0, upper: 21, fore: 21, shN: -12, shF: 11, hipN: -5.5, hipF: 5.5 });
 
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
@@ -383,8 +383,8 @@ export const CLIPS = {
       const p = sampleKeys([
         { t: 0, p: GUARD },
         // he sinks and takes the weight of it: the root ball leaves the ground behind him
-        { t: 0.12, e: "io", p: { ...GUARD, rx: -2, drop: 4, lean: 0.38, aN: [-0.3, 0.97, 0], aF: [0.5, 0.8, 0], club: -1.65, grip2: 0.3 } },
-        { t: 0.24, e: "io", p: { ...GUARD, rx: -3.6, drop: 2.6, lean: 0.2, twist: -0.3, aN: [-1.3, 0.86, 1], aF: [1.2, 0.7, 0], club: -1.45, grip2: 1 } },
+        { t: 0.12, e: "io", p: { ...GUARD, rx: -2, drop: 4, lean: 0.38, aN: [-0.3, 0.97, 1], aF: [0.5, 0.8, 0], club: -1.65, grip2: 0.3 } },
+        { t: 0.24, e: "io", p: { ...GUARD, rx: -3.6, drop: 2.6, lean: 0.2, twist: -0.3, aN: [-1.15, 0.64, 1], aF: [1.2, 0.7, 0], club: -1.15, grip2: 1 } },
         // the heave: up and back with the whole of his weight, both hands on it, the front foot off the ground
         { t: 0.38, e: "out", p: { ...GUARD, rx: -5, drop: 0.6, rise: 2, lean: -0.1, twist: -0.6, hx: 6, hy: -1, aN: [-2.75, 0.62, 1], fF: [6, 3], club: -1.05, grip2: 1 } },
         // ... and held there, still tipping back
@@ -410,8 +410,8 @@ export const CLIPS = {
     pose: (ph) => {
       const p = sampleKeys([
         { t: 0, p: GUARD },
-        { t: 2 / 19, e: "io", p: { ...GUARD, rx: -2, drop: 4.6, lean: 0.42, aN: [-0.3, 0.97, 0], aF: [0.5, 0.8, 0], club: -1.65, grip2: 0.4 } },
-        { t: 5 / 19, e: "io", p: { ...GUARD, rx: -3, drop: 3, lean: 0.24, twist: -0.3, aN: [-1.3, 0.86, 1], club: -1.4, grip2: 1 } },
+        { t: 2 / 19, e: "io", p: { ...GUARD, rx: -2, drop: 4.6, lean: 0.42, aN: [-0.3, 0.97, 1], aF: [0.5, 0.8, 0], club: -1.65, grip2: 0.4 } },
+        { t: 5 / 19, e: "io", p: { ...GUARD, rx: -3, drop: 3, lean: 0.24, twist: -0.3, aN: [-1.15, 0.64, 1], club: -1.1, grip2: 1 } },
         // up: arms straight, the tree standing over him, heels off the ground
         { t: 8 / 19, e: "out", p: { ...GUARD, rx: -4, drop: 0, rise: 3, lean: 0.02, twist: -0.5, hx: 6, hy: -1.6, aN: [-3.03, 0.9, 1], fF: [6.2, 0.6], club: 0.12, grip2: 1, roar: 1 } },
         { t: S0, e: "io", p: { ...GUARD, rx: -5, drop: 0, rise: 3.8, lean: -0.1, twist: -0.7, hx: 5.6, hy: -2, aN: [-2.93, 0.96, 1], fF: [6.4, 1.6], club: -0.12, grip2: 1, roar: 1 } },
