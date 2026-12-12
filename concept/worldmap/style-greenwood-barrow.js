@@ -403,8 +403,8 @@ function placeObjects(G) {
 
   // ---- the burgh: the wall (north half early, south half late), towers, the gate, the keep, the church, the houses ----
   const { cx, cy, rx, ry } = BURGH;
-  P("wallN", cx, cy, { by: cy - ry - 20 });
-  P("wallS", cx, cy, { by: cy + ry + 1 });
+  P("wallN", cx, cy, { by: cy - 86 });
+  P("wallS", cx, cy, { by: cy + 67 }); // before the south towers and the gate, which stand in front of it
   const ringAt = (t, e = -2) => eggAt(t, e);
   for (const [t, st] of [[-2.05, "hide"], [-1.55, "broken"], [-0.85, "hide"], [0.0, "broken"], [0.95, "whole"], [GATE - 0.2, "gate"], [GATE + 0.2, "gate"], [2.25, "broken"], [3.05, "hide"], [-2.7, "broken"]]) {
     const [x, y] = ringAt(t); P("tower", Math.round(x), Math.round(y) + 2, { st, by: y + 3 + (Math.sin(t) > 0 ? 6 : 0) });
@@ -836,12 +836,12 @@ function bake(sunName) {
           const [lx, ly, v] = longLocal(bi, x, y), u = lx / brx, hw = longHW(Math.max(-1, Math.min(1, u)), lx, bi);
           if (lx > brx && lx <= brx + 10 && Math.abs(ly + 0.5) < 3) { c = (x + y) % 3 ? hx("#d4cc9e") : hx("#c4bc8c"); lk = 0.7; break; }
           if (v.robbed && Math.hypot((lx + 0.15 * brx) / 5, (ly - hw - 2) / 2.6) < 1) { c = ly - hw > 2.5 ? DIRT[2] : DIRT[4]; lk = 0.5; break; }
-          if (u > -0.97 && u < 0.98 && Math.abs(ly) >= hw + 1 && Math.abs(ly) < hw + 4) { c = mix(c, hx("#2c4424"), 0.3); lk = 0.3; break; }
+          if (u > -0.97 && u < 0.98 && Math.abs(ly) >= hw + 1 && Math.abs(ly) < hw + 4) { c = mix(c, hx("#2c4424"), 0.42); lk = 0.3; break; }
         } else if (bk === "king") { // the ditch round the king-barrow, broken by a causeway toward the avenue
           const nx = (x + 0.5 - bx) / brx, ny = (y + 0.5 - by) / bry, dq = Math.hypot(nx, ny);
           if (dq > 1.16 && dq < 1.3 && !(nx > 0.55 && Math.abs(ny) < 0.5)) { c = pick(WETM, 0.25 + (dq > 1.22 ? 0.2 : 0), x, y); lk = 0.3; break; }
         } else {
-          const q = roundQ(bi, x, y); if (q >= 1 && q < 1 + 2.3 / Math.min(brx, bry)) { c = mix(c, hx("#2c4424"), 0.32); lk = 0.3; break; }
+          const q = roundQ(bi, x, y); if (q >= 1 && q < 1 + 2.3 / Math.min(brx, bry)) { c = mix(c, hx("#2c4424"), 0.4); lk = 0.3; break; }
         }
       }
       // the stops: trampled clearings by the road, never a disc
