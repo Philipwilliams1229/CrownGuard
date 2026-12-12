@@ -671,3 +671,67 @@ given to the face, calmer glints, room for a lip. Face and helm pixels only, pro
 Owner on round 20: "now that you've taken a row from the helm raise his eyes up. Wren looks good." Wren is picked
 (`hero-new-wren-eyes-2.js`). Hale: `hero-new-hale-face-3.js` from `-face-2.js`: lash and eyes up one row, the freed row below them,
 the brim's bottom line over the face a steel tone so the lash does not fuse with it. Face rows and that line only.
+
+# Round 22 (2026-12-12): Aldric re-posed; every hero in all directions, walking
+
+Owner: "The faces, fine for now. Let's go ahead and do the repose and then rigging up the new designs for all directions
+and animations." All five idles are PICKED (art/HERO-DIRECTION.md): Aldric `hero-new-aldric.js`, Wren `-wren-eyes-2.js`,
+Osric `-osric-eyes.js`, Hale `-hale-face-3.js`, Ysolde `-ysolde-mouth-2.js`. Still concepts: nothing in `src/`.
+Everything below is hand-pixelled grids in the picked file's format (LEGEND + CLIPS; a clip's `ms` is the WHOLE loop).
+Read `art/HERO-DIRECTION.md` first (the rules of the look), then the hero's picked file: it is the only source for his
+colours, gear, proportions and the way plates / cloth are drawn. Reuse its LEGEND letter for letter (add a letter only
+when a view truly needs a tone the pick lacks, and say so). One artist a file. Scratch files in `scratchpad/<tag>/`
+inside the repo. No git commands that change anything. Never search outside the repo.
+
+## Step A1: Sir Aldric re-posed as our own drawing (two versions, one artist each)
+
+His picked idle's outline is in effect the stock reference picture's (overlap 0.97): fine for agreeing the look, not to
+ship. Redraw him STANDING IN A POSE OF OUR OWN, same look: the same helm (thin T visor, gold brow band, red plume), the
+same palette and plate drawing, the same size (34 x 56 grid, ~54 tall), three-quarter to screen-right, one navy line.
+Change the pose enough that the silhouette is clearly different: arms, sword, shield, the set of the legs and the cape.
+`python3 scripts/hero-ref-compare.py tag=<tag>` now measures DISTANCE: silhouette overlap with the reference must come
+out UNDER 0.75 (line share 0.33-0.42 and brightness 70-95 still apply). Never open the reference picture to draw from.
+- `concept/hero-new-aldric-pose-1.js` (tag `aldric_pose1`): his own artist's choice of stance.
+- `concept/hero-new-aldric-pose-2.js` (tag `aldric_pose2`): the stance of TODAY's game Aldric
+  (`node scripts/hero-style-render.mjs fig=knight tag=aldric_today`: our own art), in the new look.
+Idle: 4-5 frames, a 1 px breath, the plume's tip swaying.
+
+## Step A2: three files a hero (Wren, Osric, Hale, Ysolde now; Aldric after his pose is picked)
+
+Tags and files, `<hero>` = wren | osric | hale | ysolde:
+- **`concept/hero-new-<hero>-down.js`** (tag `<hero>_down`): `CLIPS.walk`, 8 frames, ms 800: walking TOWARD US (down the
+  screen) as the picked three-quarter figure. The upper body is the picked idle's frame 0 with a 1 px bob (down on the
+  two contact frames) and a 1 px sway of arms, weapon and loose gear. The legs follow the front-walk rule: each foot
+  stays in ITS OWN COLUMN under its hip, never sliding sideways; the stepping leg's knee comes UP (the foot is drawn 1-2
+  rows higher and a little smaller), then lands lower and bigger (nearer to us); the other leg does the same half a loop
+  later. Robes (Osric, Ysolde): the hem swings and one toe shows after the other; the robe never splits into trousers.
+- **`concept/hero-new-<hero>-side.js`** (tag `<hero>_side`): the hero in true PROFILE facing screen-RIGHT.
+  `CLIPS.stand` (1-2 frames) and `CLIPS.walk` (8 frames, ms 800). Same height, same head size, same colours and every
+  piece of gear as the pick; the weapon IN the fist. The face in profile: ONE eye by the eye recipe (a navy lash over
+  the iris in the hero's colour), a 1 px nose bump on the outline, the mouth a rose pixel; hats and helms seen from the
+  side keep their picked shape (Hale's kettle brim a thin ring, Wren's cap and feather, Ysolde's hood). The walk:
+  contact, down, passing, up, twice; the far leg and far arm one tone darker so a passing frame never reads one-legged;
+  arms counter-swing; a 1 px bob; cloak, quiver, tassel, robe hem trail a frame behind. The grid may be wider than 34
+  (say how wide); the feet stand on the last row.
+- **`concept/hero-new-<hero>-back.js`** (tag `<hero>_bk`): the picked figure TURNED ROUND ON THE SPOT (three-quarter,
+  seen from behind: what the pick shows on screen-left is now on screen-right). `CLIPS.stand` and `CLIPS.walk`
+  (8 frames, ms 800, walking AWAY up the screen: the front-walk rule seen from behind, heels and calves). No face.
+  Everything worn on the back shows (quiver, cape, hood, pack); everything held stays visible at its true depth, hidden
+  only where the body really covers it: never delete a weapon.
+In every view the light is upper left (never a mirrored drawing), the line is the one navy, and the figure keeps the
+pick's size.
+
+## Before you report (every artist)
+
+1. `node scripts/hero-style-render.mjs mod=<file> tag=<tag>` prints "checks ok".
+2. You LOOKED at `.shots/hs_<tag>_sheet.png`: every frame enlarged, and the 1x row.
+3. Beside the pick: a sheet of the pick's frame 0 next to your stand / first frame at 4x: same height, head, colours.
+4. The walk loops: frame 7 leads into frame 0; no frame where a foot, hand or weapon jumps more than 2 px or vanishes.
+5. Report: grid size, what each frame is, what is weak, and "NOT CHECKED" for anything you did not look at.
+
+## Step B (after A): attacks, one file a hero, by the side view's artist
+
+`concept/hero-new-<hero>-attack.js` (tag `<hero>_atk`): the hero's attack seen from the side, facing right, on the side
+stand's body: 10-12 frames (guard, wind-up, strike, follow-through, recover), a wider grid. The weapon arm is never
+hidden behind the head; the weapon stays in the fist. Wren draws and looses; Ysolde casts from the staff; Osric swings
+the censer / mace; Hale thrusts and sweeps the halberd; Aldric cuts.
