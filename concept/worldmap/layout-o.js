@@ -38,13 +38,12 @@ const COAST = [
   [974, 132], [992, 104],                                                                   // ... Saltreach on its east shore
   [1030, 78], [1078, 84], [1112, 76],
   [1124, 96], [1132, 130], [1140, 160], [1152, 184], [1168, 160], [1178, 126], [1186, 92],  // Kraken Firth (deep)
-  [1208, 86],
-  [1220, 104], [1228, 138], [1236, 164], [1246, 136], [1250, 104],                          // the Skald Fjord
-  [1284, 92], [1312, 100],
-  [1320, 122], [1314, 158], [1310, 204], [1326, 168], [1336, 132], [1350, 116],             // the Jarl's Fjord
-  [1378, 126], [1404, 148],                                                                 // Wall's End: the range meets the sea
+  [1204, 116], [1220, 148], [1238, 163], [1258, 150], [1280, 128], [1298, 108],             // Skald Bay (a low open shore)
+  [1318, 104],
+  [1322, 126], [1314, 160], [1308, 205], [1330, 172], [1344, 138], [1358, 118],             // the Jarl's Fjord
+  [1382, 128], [1402, 150],                                                                 // Wall's End: the range meets the sea
   // ---- THE HOLLOWFEN: the low drowned east, north to south ----
-  [1426, 176], [1448, 206], [1434, 240], [1410, 262], [1398, 280],                          // Saltgrave cove
+  [1414, 180], [1428, 214], [1424, 244], [1408, 264], [1398, 280],                          // Saltgrave cove
   [1424, 288], [1456, 300], [1482, 330], [1466, 360], [1476, 392], [1462, 418],
   [1488, 440], [1472, 470], [1494, 505], [1504, 538],
   [1478, 554], [1452, 566], [1436, 588], [1438, 612], [1456, 630], [1484, 638],             // the Drownmouth (a drowned bay)
@@ -73,13 +72,13 @@ const COAST = [
   [1050, 722], [1040, 690], [1058, 655], [1042, 620], [1060, 585], [1048, 548], [1070, 515], [1100, 482],
   [1135, 452], [1170, 415], [1200, 372], [1226, 334], [1196, 350], [1160, 378], [1120, 398], [1085, 404],
   // ---- the Rimewater's lee: the Glass Cliffs, one long ice wall, east to west ----
-  [1050, 406], [990, 396], [920, 401], [850, 389], [780, 393], [710, 381], [640, 386], [570, 373],
-  [500, 373], [430, 362], [370, 356], [320, 350], [276, 346],
+  [1040, 412], [990, 400], [940, 384], [896, 388], [862, 410], [832, 434], [796, 440], [766, 420],   // the Jokul's ice tongue calves into the bight
+  [746, 392], [700, 372], [650, 362], [600, 358], [550, 351], [500, 352], [430, 350], [370, 352], [320, 348], [276, 346],
 ];
 
 // The Rimewall: Rimewater | Hollowfen, from the ocean (north-east) to the Kingsbight (south-west) and out to sea.
-const WALL = [[1500, 70], [1444, 122], [1398, 168], [1350, 212], [1300, 258], [1250, 300], [1200, 340],
-  [1150, 380], [1100, 420], [1050, 460], [990, 510]];
+const WALL = [[1500, 70], [1444, 122], [1398, 168], [1350, 212], [1300, 258], [1250, 300], [1214, 343],
+  [1182, 383], [1146, 417], [1106, 446], [1050, 480], [990, 520]];
 // Hollowfen | Crownlands. SOFT: fingers through the Ald delta, from the bight to the delta's head. SCARP: the Fen Edge.
 const SOFT = [[930, 730], [990, 776], [1030, 790], [1022, 812], [1062, 822], [1052, 845], [1092, 850],
   [1085, 870], [1125, 870], [1165, 886]];
@@ -110,10 +109,10 @@ export default {
 
   // Every land border is a line two regions share; the rest of each outline runs over open sea.
   regions: {
-    rime: [[-60, -60], [1580, -60], [1580, 40], ...WALL, [900, 520], [500, 450], [-60, 440]],
+    rime: [[-60, -60], [1580, -60], [1580, 40], ...WALL, [900, 540], [500, 450], [-60, 440]],
     hollow: [...WALL.slice().reverse(), [1580, 40], [1580, 800], ...SCARP.slice().reverse(), ...SOFT.slice().reverse()],
     crown: [...SOFT, ...SCARP, [1580, 800], [1580, 1490], ...NECK, [840, 820]],
-    greenwood: [[-60, 600], [300, 610], [600, 720], ...NECK.slice().reverse(), [-60, 1490]],
+    greenwood: [[-60, 550], [300, 565], [600, 700], ...NECK.slice().reverse(), [-60, 1490]],
   },
 
   ranges: [
@@ -121,7 +120,7 @@ export default {
     { pts: [[1398, 168], [1350, 212], [1314, 245]], w: 24 },
     { pts: [[1266, 286], [1240, 310]], w: 22 },
     // the Ice Crown, the Rimewater's spine above the Glass Cliffs (the glacier lies in its gap)
-    { pts: [[470, 322], [550, 326], [640, 318], [730, 314]], w: 20 },
+    { pts: [[470, 304], [550, 308], [640, 304], [716, 310]], w: 18 },
     { pts: [[850, 306], [930, 302], [1010, 312], [1070, 332]], w: 22 },
     // the Kingsfells, the Crownlands' sea-cliff range, with the Greyhelm Pass at their west end
     { pts: [[858, 1314], [896, 1316]], w: 14 },
@@ -195,9 +194,9 @@ export default {
     { name: "Kingshold", x: 1222, y: 1022, kind: "capital" },
     { name: "Aldhead", x: 1183, y: 1286, kind: "ruin" },
     { name: "The Grave Gate", x: 1288, y: 268, kind: "pass" },
-    { name: "Jarlshall", x: 1272, y: 150, kind: "hall" },
-    { name: "Wall's End", x: 1408, y: 196, kind: "fort" },
-    { name: "The Jokul Glacier", x: 792, y: 308, kind: "ruin" },
+    { name: "Jarlshall", x: 1270, y: 182, kind: "hall" },
+    { name: "Wall's End", x: 1392, y: 190, kind: "fort" },
+    { name: "The Jokul Glacier", x: 798, y: 345, kind: "ruin" },
     { name: "Hrafnhaven", x: 392, y: 200, kind: "port" },
     { name: "Lantern Isle", x: 318, y: 520, kind: "isle" },
     { name: "Gullhaven", x: 588, y: 1282, kind: "port" },
@@ -217,7 +216,7 @@ export default {
     { t: "The Rimewall", x: 1375, y: 235, size: 7 },
     { t: "Hoar Bay", x: 1120, y: 440, size: 7 },
     { t: "The Ice Crown", x: 940, y: 285, size: 7 },
-    { t: "The Glass Cliffs", x: 640, y: 405, size: 7 },
+    { t: "The Glass Cliffs", x: 560, y: 378, size: 7 },
     { t: "The Kingsfells", x: 1130, y: 1280, size: 7 },
     { t: "The Fen Edge", x: 1330, y: 950, size: 7 },
     { t: "THE ALD DELTA", x: 1010, y: 742, size: 7 },

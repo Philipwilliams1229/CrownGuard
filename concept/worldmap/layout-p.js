@@ -55,55 +55,57 @@ function shore(line, rough, sd, step = 18) {
 }
 
 const COAST = [
-  // FROSTWAKE FIRTH, opening west-north-west: its south shore in to the head at Frostwake, its north shore out
-  ...shore([[62, 548], [56, 522], [118, 500], [190, 490], [240, 486], [262, 474]], 3, 1, 16),
-  ...shore([[262, 474], [250, 462], [200, 452], [140, 434], [88, 414], [50, 394]], 4, 2, 16),
-  // the Rimewater's west face: shattered skerry coast, the Ice-Fjord's mouth
-  ...shore([[50, 394], [30, 350], [40, 300], [26, 250], [44, 196], [70, 154], [104, 122]], 11, 3, 12),
-  ...shore([[104, 122], [160, 94], [226, 82], [250, 84]], 6, 4, 14),
+  // FROSTWAKE FIRTH, a narrow-mouthed firth opening west: its south shore in to the head at Frostwake, north shore out
+  ...shore([[62, 566], [44, 520], [52, 470], [96, 440], [150, 446], [206, 464], [242, 482], [262, 474]], 3, 1, 16),
+  ...shore([[262, 474], [250, 460], [214, 436], [170, 408], [122, 384], [76, 366], [36, 372]], 4, 2, 16),
+  // the Rimewater's west face, shattered and leaning north-east, so the arm's root tapers
+  ...shore([[36, 372], [28, 334], [44, 300], [40, 270], [62, 228], [96, 196], [140, 166], [196, 132]], 11, 3, 12),
+  ...shore([[196, 132], [226, 104], [250, 88]], 5, 4, 14),
   // Wolfsound, a long fjord bent south-east
-  [250, 84], [258, 112], [270, 144], [284, 172], [294, 174], [292, 146], [298, 116], [318, 88],
-  ...shore([[318, 88], [380, 72], [430, 66]], 5, 5, 16),
-  // the Seal Fjord, short, with a branch east
-  [430, 66], [436, 104], [446, 146], [456, 184], [466, 180], [472, 150], [496, 132], [510, 104], [494, 96], [516, 64],
-  // the long cliff coast of the north: smooth
-  ...shore([[516, 64], [620, 48], [720, 50], [790, 66]], 3, 6, 30),
-  // Kraken Firth, coming in from the north-east
-  [790, 66], [798, 108], [806, 156], [814, 200], [822, 224], [832, 210], [838, 168], [856, 124], [884, 90],
-  // the arm's north-east coast curving round to its hooked tip, then the gulf shore westward
-  ...shore([[884, 90], [960, 98], [1040, 128], [1110, 176], [1160, 232], [1196, 296], [1208, 350], [1192, 394], [1150, 410], [1060, 404]], 5, 7, 18),
-  // the Jarl's Fjord, short and crooked, near the tip
-  [1060, 404], [1030, 396], [1004, 380], [990, 352], [980, 350], [974, 376], [952, 404],
-  ...shore([[952, 404], [934, 410]], 0, 8),
+  [250, 88], [262, 116], [272, 146], [284, 174], [294, 176], [294, 146], [302, 116], [322, 90],
+  ...shore([[322, 90], [380, 74], [428, 66]], 5, 5, 16),
+  // Seal Bay, a broad V full of rocks
+  [428, 66], [422, 100], [430, 140], [446, 170], [456, 186], [470, 178], [488, 150], [506, 120], [520, 92], [518, 64],
+  // the long high cliff coast of the north: smooth, arching up
+  ...shore([[518, 64], [600, 44], [690, 32], [770, 44]], 3, 6, 30),
+  // Kraken Firth, slanting in from the north-east
+  [770, 44], [784, 86], [796, 136], [810, 186], [822, 224], [832, 214], [842, 180], [862, 130], [892, 94], [926, 80],
+  // the arm's north-east coast curving down to its hooked tip, then the gulf shore westward
+  ...shore([[926, 80], [990, 98], [1050, 130], [1110, 176], [1160, 232], [1196, 296], [1208, 350], [1192, 394], [1150, 410], [1060, 404]], 5, 7, 18),
+  // the Jarl's Fjord, short and crooked
+  [1060, 404], [1030, 396], [1004, 380], [990, 352], [980, 350], [974, 376], [952, 404], [934, 410],
   // Skald Bay, a broad bowl
-  [934, 410], [918, 374], [898, 338], [880, 312], [860, 322], [842, 360], [820, 400], [790, 420],
-  ...shore([[790, 420], [700, 430], [620, 426]], 4, 9, 18),
-  // the Salt Reach, a long sound running north into the arm
-  [620, 426], [598, 402], [576, 352], [560, 304], [548, 286], [538, 296], [536, 350], [522, 402], [500, 436],
-  ...shore([[500, 436], [440, 446], [390, 454], [360, 472], [350, 496], [380, 522], [430, 538], [480, 550], [520, 560]], 3, 10, 18),
-  // KESTREL WATER, a sea loch bending into the Crownlands
-  [520, 560], [538, 590], [546, 640], [552, 690], [564, 740], [580, 786], [592, 780], [588, 740], [580, 690],
-  [574, 640], [578, 600], [600, 578],
+  [918, 374], [898, 338], [880, 312], [860, 322], [842, 360], [820, 400], [790, 420],
+  ...shore([[790, 420], [770, 426]], 4, 9, 18),
+  // the Salt Reach, a long narrow sound slanting north-west into the arm
+  [770, 426], [736, 404], [700, 376], [664, 346], [626, 318], [588, 298], [556, 284], [546, 292], [576, 314], [614, 340],
+  [652, 370], [688, 402], [712, 432],
+  ...shore([[712, 432], [640, 436], [570, 438], [500, 442], [440, 448], [390, 456], [360, 474], [350, 496], [380, 522], [430, 540], [480, 552], [520, 562]], 3, 10, 18),
+  // KESTREL WATER, a sea loch bending south into the Crownlands
+  [520, 562], [538, 590], [546, 640], [554, 690], [566, 740], [580, 786], [592, 780], [588, 740], [580, 690],
+  [576, 640], [580, 600], [600, 578],
   // the Crownlands' gulf cliffs and the Aldwater's mouth at Ironmouth
   ...shore([[600, 578], [650, 570], [704, 566]], 2, 11, 24),
   [704, 566], [712, 552], [726, 552], [736, 568],
   ...shore([[736, 568], [790, 566], [846, 572], [900, 566], [958, 574]], 2, 12, 24),
-  // the Hollowfen's north shore out past the Narrows to its rounded north-east corner
-  ...shore([[958, 574], [1000, 546], [1060, 520], [1140, 498], [1220, 478], [1300, 474], [1380, 470], [1440, 500]], 6, 13, 16),
-  // its drowned east coast: a marsh peninsula, a drowned bight full of islets, a broad southern lobe
-  ...shore([[1440, 500], [1482, 556], [1506, 612], [1500, 668], [1468, 708], [1430, 756], [1416, 816], [1438, 872],
-    [1482, 920], [1492, 990], [1472, 1062], [1444, 1130], [1420, 1200], [1380, 1262], [1334, 1322], [1290, 1372],
-    [1230, 1384], [1160, 1352], [1090, 1362], [1030, 1332], [992, 1300]], 9, 14, 13),
-  // the Kingsbay: the fen's reedy east shore up to the head, the Black Cliffs, the Greenwood's smooth sandy west shore
-  ...shore([[992, 1300], [962, 1240], [944, 1170], [930, 1110], [912, 1060], [890, 1028], [860, 1010]], 7, 15, 13),
+  // the Hollowfen's north shore out past the Narrows to a low marsh point in the north-east
+  ...shore([[958, 574], [1000, 546], [1060, 520], [1140, 498], [1220, 480], [1300, 470], [1380, 456], [1440, 472], [1470, 500]], 6, 13, 16),
+  // its drowned east coast: a marsh peninsula, a drowned bight full of islets, then the long ragged south-east shore
+  ...shore([[1470, 500], [1490, 556], [1508, 612], [1500, 668], [1468, 708], [1430, 756], [1416, 816], [1438, 872],
+    [1482, 920], [1494, 990], [1450, 1030], [1390, 1066], [1330, 1110], [1270, 1160], [1220, 1210], [1170, 1250],
+    [1120, 1290], [1080, 1320]], 9, 14, 13),
+  // the Kingsbay, a funnel: the fen's reedy east shore up to the head, the Black Cliffs, the Greenwood's sandy west shore
+  ...shore([[1080, 1320], [1030, 1290], [990, 1240], [960, 1180], [934, 1120], [912, 1070], [890, 1032], [860, 1010]], 7, 15, 13),
   ...shore([[860, 1010], [800, 1004], [740, 1006], [690, 1014]], 1, 16, 24),
-  ...shore([[690, 1014], [652, 1050], [632, 1100], [624, 1160], [630, 1230], [648, 1300], [662, 1352], [646, 1380]], 2, 17, 26),
+  ...shore([[690, 1014], [656, 1044], [632, 1080], [616, 1130], [604, 1190], [596, 1250], [590, 1310], [606, 1354]], 2, 17, 26),
+  // Gull Spit, a sand hook thrown east across the bay's mouth
+  [606, 1354], [650, 1370], [710, 1372], [770, 1364], [812, 1350], [822, 1360], [790, 1380], [730, 1394], [660, 1398], [590, 1392],
   // the Greenwood's south coast: one long shallow sandy bay to the round south-west cape
-  ...shore([[646, 1380], [600, 1368], [550, 1346], [480, 1352], [420, 1364], [360, 1372], [300, 1366], [240, 1350],
-    [190, 1320], [150, 1280], [118, 1226], [96, 1184]], 3, 18, 26),
-  // the Wolfrun's mouth, then the broad west coast: long beaches and the Ravenscar cliffs
+  ...shore([[590, 1392], [530, 1376], [480, 1356], [420, 1362], [360, 1372], [300, 1366], [240, 1350], [190, 1320], [150, 1280],
+    [118, 1226], [96, 1184]], 3, 18, 26),
+  // the Wolfrun's mouth; the west coast: long beaches, Raven Bay and the Raven Head
   [96, 1184], [80, 1160], [64, 1152], [72, 1136],
-  ...shore([[72, 1136], [56, 1070], [42, 990], [38, 920], [46, 880], [40, 830], [36, 760], [46, 690], [58, 620], [62, 570]], 3, 19, 28),
+  ...shore([[72, 1136], [54, 1070], [60, 1000], [84, 950], [112, 905], [118, 860], [96, 828], [60, 800], [30, 762], [28, 700], [46, 630], [62, 590]], 3, 19, 22),
 ];
 
 // shared borders
@@ -150,9 +152,9 @@ export default {
     { pts: [[72, 550], [150, 542], [236, 530]], w: 20 },
     { pts: [[322, 526], [380, 512]], w: 16 },
     // the arm's broken spine: the Hrafnfells, the Ice Crown (the glacier), the Saltfells, the Drakefells, the Jarl's Horns
-    { pts: [[180, 332], [236, 318]], w: 18 },
+    { pts: [[190, 300], [240, 316]], w: 16 },
     { pts: [[326, 156], [366, 146], [412, 154]], w: 22 },
-    { pts: [[600, 356], [660, 368], [700, 352]], w: 18 },
+    { pts: [[580, 380], [620, 396]], w: 14 },
     { pts: [[650, 170], [700, 160], [760, 176]], w: 24 },
     { pts: [[830, 300], [860, 340]], w: 16 },
     { pts: [[1010, 236], [1060, 262], [1090, 300]], w: 20 },
@@ -171,17 +173,17 @@ export default {
     { name: "Kingshold's north arm", w: 5, pts: [[832, 872], [818, 842], [795, 828], [770, 834], [760, 845]] },
     { name: "The Elder", w: 3, pts: [[700, 770], [668, 748], [645, 738], [625, 730], [604, 722], [584, 716]], even: true },
     { name: "Cold Beck", w: 3, pts: [[668, 878], [652, 905], [642, 940], [645, 975], [656, 1020]], even: true },
-    { name: "The Thorn Water", w: 3, pts: [[590, 962], [566, 980], [553, 992], [536, 1028], [528, 1080]], even: true },
-    { name: "The Millrace", w: 4, pts: [[452, 1040], [494, 1064], [528, 1080], [526, 1148], [532, 1222], [548, 1290], [540, 1340]] },
+    { name: "The Thorn Water", w: 3, pts: [[598, 958], [582, 980], [570, 1000], [548, 1036], [528, 1080]], even: true },
+    { name: "The Millrace", w: 4, pts: [[452, 1040], [494, 1064], [528, 1080], [526, 1148], [540, 1200], [570, 1240], [606, 1262]] },
     { name: "Wolfrun", w: 4, pts: [[300, 1104], [244, 1124], [190, 1132], [130, 1142], [76, 1150]] },
-    { name: "The Isa", w: 3, pts: [[176, 394], [148, 380], [120, 372], [80, 368], [44, 368]] },
+    { name: "The Isa", w: 3, pts: [[170, 330], [140, 326], [112, 326], [80, 318], [42, 306]] },
     { name: "The Glacierwater", w: 4, pts: [[364, 176], [368, 252], [378, 320], [400, 390], [420, 448]] },
     { name: "The Drake", w: 4, pts: [[720, 300], [720, 245], [736, 190], [752, 140], [760, 92]] },
     { name: "Grave Water", w: 4, pts: [[1060, 650], [1042, 604], [1030, 560], [1024, 530]] },
     { name: "The Bellwater", w: 4, pts: [[1160, 610], [1205, 540], [1250, 548], [1290, 570], [1340, 580], [1400, 566], [1458, 556]] },
     { name: "The Lantern", w: 4, pts: [[1300, 704], [1340, 716], [1385, 725], [1440, 742], [1476, 744]] },
     { name: "The Drown", w: 4, pts: [[1270, 950], [1310, 976], [1345, 995], [1400, 1014], [1430, 1026]] },
-    { name: "Cairn Water", w: 4, pts: [[1172, 960], [1184, 1030], [1190, 1090], [1196, 1180], [1210, 1260], [1222, 1316]] },
+    { name: "Cairn Water", w: 4, pts: [[1172, 960], [1184, 1030], [1190, 1090], [1200, 1150], [1222, 1214]] },
     { name: "The Wend", w: 4, pts: [[1128, 800], [1080, 814], [1040, 824], [1010, 830], [1024, 870], [1040, 910], [1020, 960], [986, 1008], [962, 1056], [940, 1100]] },
   ],
 
@@ -208,7 +210,7 @@ export default {
     { name: "a fen pool", x: 1250, y: 1000, rx: 9, ry: 5 },
     { name: "a fen pool", x: 1120, y: 1200, rx: 8, ry: 5 },
     { name: "a reed pool", x: 1010, y: 1110, rx: 6, ry: 4 },
-    { name: "a fen pool", x: 1300, y: 1210, rx: 9, ry: 5 },
+    { name: "a fen pool", x: 1160, y: 1170, rx: 9, ry: 5 },
   ],
 
   woods: [
@@ -217,7 +219,7 @@ export default {
     { x: 250, y: 1040, rx: 60, ry: 40 }, { x: 380, y: 1150, rx: 45, ry: 30 }, { x: 160, y: 690, rx: 40, ry: 26 },
     { x: 840, y: 770, rx: 28, ry: 20 },                                       // the King's Chase
     { x: 300, y: 400, rx: 60, ry: 22 },                                       // taiga on the arm's root
-    { x: 1330, y: 950, rx: 40, ry: 30 }, { x: 1140, y: 680, rx: 40, ry: 22 }, { x: 1270, y: 1170, rx: 40, ry: 24 },
+    { x: 1330, y: 950, rx: 40, ry: 30 }, { x: 1140, y: 680, rx: 40, ry: 22 }, { x: 1240, y: 1080, rx: 34, ry: 20 },
   ],
 
   places: [
@@ -228,10 +230,10 @@ export default {
     { name: "The Aldwell", x: 952, y: 904, kind: "ruin" },
     { name: "Glacier of the Ice Crown", x: 360, y: 205, kind: "ruin" },
     { name: "Jarlshall", x: 1040, y: 300, kind: "hall" },
-    { name: "Gullhaven", x: 590, y: 1300, kind: "port" },
-    { name: "Saltmouth", x: 1420, y: 1090, kind: "port" },
+    { name: "Gullhaven", x: 560, y: 1330, kind: "port" },
+    { name: "Saltmouth", x: 1400, y: 1040, kind: "port" },
     { name: "Gull Holm light", x: 760, y: 486, kind: "isle" },
-    { name: "First King's Barrow", x: 1290, y: 1140, kind: "ruin" },
+    { name: "First King's Barrow", x: 1250, y: 1105, kind: "ruin" },
   ],
 
   labels: [
@@ -259,8 +261,8 @@ export default {
 
   pos: {
     gw1: [540, 910],            // the Vale Road, the outpost under the Weald Edge
-    gw2: [553, 992],            // Thornbrook, on the Thorn Water
-    gullwick: [618, 1092],      // Gullwick Sands, on the Kingsbay's west shore
+    gw2: [570, 1000],           // Thornbrook, on the Thorn Water
+    gullwick: [612, 1088],      // Gullwick Sands, on the Kingsbay's west shore
     millrace: [527, 1148],
     foxmere: [495, 1235],
     gw3: [420, 1250],
@@ -269,13 +271,13 @@ export default {
     wolfrun: [190, 1132],
     thistlecrag: [150, 1045],
     kingstones: [160, 955],
-    ravenscar: [64, 872],       // the sea cliffs
+    ravenscar: [132, 888],      // the sea cliffs
     blackbriar: [160, 805],
     cinderholt: [220, 740],
     gw5: [278, 668],            // the Warrens, in the hills under the Ravengate
     frostwake: [270, 462],      // at the head of Frostwake Firth, over the neck
-    skerryway: [185, 444],
-    icefjord: [120, 372],
+    skerryway: [182, 400],
+    icefjord: [112, 326],
     whalebone: [58, 290],
     frostmere: [135, 225],
     runestead: [215, 258],
