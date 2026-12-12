@@ -314,9 +314,9 @@ const liftLegs = (V) => {
 const drawView = (sh, F, s) => {
   const V = liftLegs(viewPose(F, BONES, s, { sway: 0.1, hipW: 4.3, footW: 4.3 }))   /* the legs close together under him, as the idle stands */, { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
   // the near (halberd) arm HANGS from a pauldron seated level with the other one, down to the fist on the haft at his hip
-  const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 11.4, bob + 10.5], el = [tx + rs * 10.6, bob + 5.8], shN = [tx + rs * 8, bob + 0.9];   // the idle's span: pauldrons stand out past the chest
+  const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 10, bob + 10.5], el = [tx + rs * 9, bob + 5.6], shN = [tx + rs * 8, bob + 0.9];   /* owner (v8, the halberd side): the upper arm hangs against the trunk, the haft close beside him, the fist at the end of a short forearm, no gap */   // the idle's span: pauldrons stand out past the chest
   // the far arm swings free, as in the side march (viewPose's arm: the hand rises and falls with its swing)
-  const fA = V.arms.find((q) => !q.near), shF = [tx + ls * 7.4, bob + 0.9], elF = [tx + ls * 9.6, (bob + 0.9 + fA.hd[1]) / 2 - 0.2], hdF = [tx + ls * 9.4, fA.hd[1]];
+  const fA = V.arms.find((q) => !q.near), shF = [tx + ls * 7.4, bob + 0.9], elF = [tx + ls * 8.7, (bob + 0.9 + fA.hd[1]) / 2 - 0.2], hdF = [tx + ls * 8.6, fA.hd[1]];   // the free arm hangs AGAINST his side (owner, v8: no green between arm and trunk)
   const a = rs * 0.06, front = s > 0;
   const Z = front ? { cloak: 0.5, halb: 6.5, legs: 3, fistF: 5.5, skirt: 4.9, torso: 5, armF: 1.8, paulF: 5.2, head: 6, armN: 7, fistN: 7.2, paulN: 7.5 }
                   : { cloak: 5.1, halb: 1, legs: 2, fistF: 3.6, skirt: 3.9, torso: 4, armF: 4.3, paulF: 5.2, head: 6, armN: 4.3, fistN: 3.6, paulN: 5.2 };
@@ -336,6 +336,11 @@ const drawView = (sh, F, s) => {
   const left = lA.side < 0 ? lA : lB, right = lA.side < 0 ? lB : lA, w = 7.2;
   sh.poly([[tx - w + 0.4, P[1] - 9.5], [tx + w - 0.4, P[1] - 9.5], [sx * 0.5 + w + 0.3, hem(right) - 0.4], [sx * 0.5 + 1.5, hem(right) + 0.4], [sx * 0.5 - 1.5, hem(left) + 0.4], [sx * 0.5 - w - 0.3, hem(left) - 0.4]], "bBc", Z.skirt, { body: "skirt" });
   sh.line([sx * 0.5 - w + 1, hem(left) - 0.6], [sx * 0.5 + w - 1, hem(right) - 0.6], "G", Z.skirt + 0.01);
+  // the TRUNK BLOCK (owner, v8: "his left side ... goes in a lot, makes him look skinny"; "his back should be the same width as his
+  // waist ... make his upper back a bit wider ... the shoulders don't float off"): plate 15 px wide from under the pauldrons straight
+  // down to the tabard, under the chest / back stamp, so the silhouette from shoulder to hip is one solid block and the pauldrons
+  // sit on its top corners
+  sh.poly([[tx - 7.6, bob - 0.6], [tx + 7.6, bob - 0.6], [tx + 7.6, P[1] - 8.6], [tx - 7.6, P[1] - 8.6]], STEEL_M, Z.torso - 0.05);
   if (front) {
     sh.stamp(DIAMOND, sx * 0.5 + 0.5, P[1] - 5, Z.skirt + 0.02, { ax: 2, ay: 2 });
     sh.stamp(CHEST, tx, bob, Z.torso, { ax: 5, ay: 2 });

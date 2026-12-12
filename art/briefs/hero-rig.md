@@ -257,3 +257,9 @@ Seventh pass DONE and republished (last seen = `-v7.js`; weak spots `art/briefs/
 ## Eighth pass: the owner's note on Hale, with a marked-up screenshot (`art/briefs/ref/hero-rig-hale-owner-v8.png`)
 "Here's the problem with hale. His left side in this photo goes in a lot, makes him look skinny. And on the back his back
 should be the same width as his waist. Make his upper back a bit wider to make sure the shoulders don't float off"
+(Correction from the owner: "It's more the screen left side I'm concerned about": his right, the halberd side.)
+Eighth pass DONE and republished (last seen = `-v8.js`; weak spots `art/briefs/hero-rig-notes-v9.json`): `drawView` in
+hero-rig-hale.js lays a 15-px steel trunk block under the chest stamp, shoulders to tabard, front and back; the halberd
+arm hangs against it (elbow 9 px out, fist 10, the haft moved in beside him), the free arm too (8.6); from behind the
+block makes the back as wide as the waist with the pauldrons seated on its top corners. RULE: toward / away, a figure is
+ONE solid block from shoulder to hip: no background between a hanging arm and the trunk, no step in under the pauldrons.
