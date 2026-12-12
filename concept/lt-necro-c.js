@@ -301,7 +301,7 @@ export const draw = (px, { sk, lag1, lag2, ph }) => {
 
   px.tag(null);
   const k = cl(g, 0, 1.4), bm = p.beam || 0;
-  const staffLight = k > 0.05 ? { x: orb[0], y: orb[1], r: 18 + 26 * cl(k, 0, 1), col: "#a8f4d0", k: k * 0.5 } : null;
+  const staffLight = k > 0.05 ? { x: orb[0], y: orb[1], r: 18 + 26 * cl(k, 0, 1), col: "#a8f4d0", k: k * 0.4 } : null;
   const handLight = bm > 0.1 ? { x: hb[0] + u[0] * 3, y: hb[1] + u[1] * 3, r: 13 + 11 * bm, col: "#a8f4d0", k: 0.25 + 0.3 * bm } : null;
   return {
     light: bm > k ? handLight : staffLight, lights: [staffLight, handLight].filter(Boolean),
@@ -446,13 +446,13 @@ export const CLIPS = {
     n: 14, ms: 1300, loop: false, lag: 0.06,
     pose: (ph) => sampleKeys([
       { t: 0, p: READY },
-      { t: 0.14, e: "out", p: { ...READY, rx: -1.2, drop: 1, lean: 0.02, hy: 1.4, aN: [0.85, 0.5, 0], staff: -0.04, glow: 0.2, claw: 0.9, eye: 1 } },
-      { t: 0.27, e: "in3", p: { ...READY, rx: 1.8, drop: 0.5, lean: 0.24, hx: 3.2, hy: 1.4, aN: [1.52, 0.97, 0], fF: [4.6, 0], staff: 0.12, glow: 0.3, claw: 0.75, open: 1, eye: 1, gust: 0.5, beam: 0.05, caw: 1 } },
-      { t: 0.4, e: "out", p: { ...READY, rx: 1.4, drop: 0.4, lean: 0.19, hx: 3, hy: 1.2, aN: [1.5, 0.95, 0], fF: [4.6, 0], staff: 0.1, glow: 0.5, claw: 0.8, open: 1, eye: 1, beam: 0.55, sway: 0.6, caw: 1 } },
-      { t: 0.56, e: "io", p: { ...READY, rx: 0.2, drop: 0.2, lean: 0.07, hx: 2.2, hy: 0.4, aN: [1.56, 0.9, 0], fF: [4.6, 0], staff: 0.02, glow: 0.8, claw: 0.9, open: 1, eye: 1, beam: 0.85, sway: -0.6 } },
-      { t: 0.72, e: "io", p: { ...READY, rx: -1.2, rise: 0.8, lean: -0.05, hx: 1.6, hy: -0.4, aN: [1.62, 0.84, 0], fF: [4.6, 0], staff: -0.08, glow: 1.05, claw: 1, open: 1, eye: 1, beam: 1, sway: 0.6, gust: -0.4 } },
-      { t: 0.82, e: "in3", p: { ...READY, rx: -1.6, rise: 0.4, lean: -0.02, hx: 1.8, hy: 0.2, aN: [1.2, 0.5, 0], fF: [3.6, 0], staff: -0.06, glow: 1.2, claw: 1, eye: 1, beam: 0.9, flare: 1, gust: -0.8 } },
-      { t: 0.9, e: "out", p: { ...READY, rx: -0.6, drop: 0.5, lean: 0.06, aN: [0.9, 0.5, 0], staff: 0, glow: 0.6, claw: 0.8, eye: 1, beam: 0.2 } },
+      { t: 0.14, e: "out", p: { ...READY, rx: -1.2, drop: 1, lean: 0.02, hy: 1.4, aN: [0.85, 0.5, 0], aF: [0.62, 0.7, 0], staff: -0.12, glow: 0.2, claw: 0.9, eye: 1 } },
+      { t: 0.27, e: "in3", p: { ...READY, rx: 1.8, drop: 0.5, lean: 0.24, hx: 3.2, hy: 1.4, aN: [1.52, 0.97, 0], fF: [4.6, 0], aF: [0.42, 0.7, 0], staff: -0.16, glow: 0.3, claw: 0.75, open: 1, eye: 1, gust: 0.5, beam: 0.05, caw: 1 } },
+      { t: 0.4, e: "out", p: { ...READY, rx: 1.4, drop: 0.4, lean: 0.19, hx: 3, hy: 1.2, aN: [1.5, 0.95, 0], fF: [4.6, 0], aF: [0.42, 0.7, 0], staff: -0.18, glow: 0.5, claw: 0.8, open: 1, eye: 1, beam: 0.55, sway: 0.6, caw: 1 } },
+      { t: 0.56, e: "io", p: { ...READY, rx: 0.2, drop: 0.2, lean: 0.07, hx: 2.2, hy: 0.4, aN: [1.56, 0.9, 0], fF: [4.6, 0], aF: [0.4, 0.7, 0], staff: -0.2, glow: 0.8, claw: 0.9, open: 1, eye: 1, beam: 0.85, sway: -0.6 } },
+      { t: 0.72, e: "io", p: { ...READY, rx: -1.2, rise: 0.8, lean: -0.05, hx: 1.6, hy: -0.4, aN: [1.62, 0.84, 0], fF: [4.6, 0], aF: [0.38, 0.7, 0], staff: -0.24, glow: 1.05, claw: 1, open: 1, eye: 1, beam: 1, sway: 0.6, gust: -0.4 } },
+      { t: 0.82, e: "in3", p: { ...READY, rx: -1.6, rise: 0.4, lean: -0.02, hx: 1.8, hy: 0.2, aN: [1.2, 0.5, 0], fF: [3.6, 0], aF: [0.4, 0.7, 0], staff: -0.22, glow: 1.2, claw: 1, eye: 1, beam: 0.9, flare: 1, gust: -0.8 } },
+      { t: 0.9, e: "out", p: { ...READY, rx: -0.6, drop: 0.5, lean: 0.06, aN: [0.9, 0.5, 0], aF: [0.6, 0.7, 0], staff: -0.1, glow: 0.6, claw: 0.8, eye: 1, beam: 0.2 } },
       { t: 1, e: "io", p: READY },
     ], ph),
   },

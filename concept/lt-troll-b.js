@@ -21,6 +21,7 @@ const IRON = mat("#56565e"), IRON_D = mat("#3a3a42"), RUST = mat("#94502c"), RIV
 const HIDE_R = mat("#94382e"), PAINT = mat("#b4463a"), HORN = mat("#e8dfc6"), HORN_D = mat("#b0a080"), FANG = mat("#f6eedc");
 const WOOD = mat("#6e5234"), STONE = mat("#9a8e7a"), STONE_D = mat("#746a5a"), NAIL = mat("#c8c2a0");
 const NOSE = mat("#9c8c62"), EYE = flat("#e8c14a"), GLINT = flat("#fff0a0"), MOUTH = flat("#2c1a22");
+const DAUB = flat("#c4503c", { line: "#7a2a22" });
 const SMEAR1 = flat("#f4f0dc", { emis: true, line: "#c8c4a8" }), SMEAR2 = flat("#c8c8a0", { emis: true, line: "#a0a080" });
 const CLOD = flat("#5a4028"), TURF = flat("#4f8a3a"), DUST = flat("#d8ccac", { line: "#b0a484" }), DUST2 = flat("#b8aa88", { line: "#988c6c" });
 const CRACK = flat("#3a2c20"), PEBBLE = flat("#9a9080");
@@ -171,7 +172,7 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   px.toneLine(bl[0] - 3, bl[1] + 7.6, bl[0] + 10, bl[1] + 7.8, -1, plId);
   for (const [x, y] of [[-3.4, -5.4], [3, -6.4], [9, -6.6], [13, -1.6], [12.6, 4.4], [7.4, 7.8], [0, 7.6], [-4.6, 2.4]]) px.dot(bl[0] + x, bl[1] + y, RIVET, 4.08, { fix: 4 });
   for (const [x, y] of [[13.4, 1.4], [12.4, 5.8], [-5, 4.4], [10.4, -6.4]]) px.dot(bl[0] + x, bl[1] + y, RUST, 4.08, { fix: 1 });
-  for (let i = 0; i < 3; i++) px.line(bl[0] + 1 + i * 3.4, bl[1] - 3.6, bl[0] + 3.4 + i * 3.4, bl[1] + 3.4, PAINT, 4.09, { noLine: true, fix: 3 });
+  for (let i = 0; i < 3; i++) px.line(bl[0] + 1 + i * 3.4, bl[1] - 3.6, bl[0] + 3.4 + i * 3.4, bl[1] + 3.4, DAUB, 4.09, { noLine: true });
   // the strap that holds it, over the far shoulder and round under the near arm
   px.part();
   px.capsule(C[0] + 10, C[1] - 3, 1.4, bl[0] - 5, bl[1] - 5, 1.3, HIDE_D, 4.1);
@@ -247,7 +248,7 @@ export const draw = (px0, { sk, lag1, lag2 }) => {
   px.body(0);
   // the paint: three red bars round the upper arm
   const ua = [eN[0] - sN[0], eN[1] - sN[1]], ul = Math.hypot(...ua) || 1, un = [-ua[1] / ul, ua[0] / ul];
-  for (const k of [0.46, 0.64]) { const c = mix(sN, eN, k); px.capsule(c[0] - un[0] * 4.6, c[1] - un[1] * 4.6, 0.55, c[0] + un[0] * 4.6, c[1] + un[1] * 4.6, 0.55, PAINT, 7.95, { noLine: true, fix: 3 }); }
+  for (const k of [0.7, 0.86]) { const c = mix(sN, eN, k); px.capsule(c[0] - un[0] * 4.6, c[1] - un[1] * 4.6, 0.55, c[0] + un[0] * 4.6, c[1] + un[1] * 4.6, 0.55, DAUB, 7.95, { noLine: true }); }
   // the bracer
   px.part();
   px.capsule(...mix(eN, hdN, 0.4), 5.8, ...mix(eN, hdN, 0.78), 6, IRON, 8.2, {});

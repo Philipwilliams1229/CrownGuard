@@ -5,7 +5,7 @@
 // coverts, slate-tipped flight feathers, a pale horn beak, the golden cere and eye kept), lighter SCALE barding (a scale
 // peytral and crupper and a scale crinet, brass-edged) in place of the plate. The rider: the Iron knight as the Marshal's
 // man (blued plate, oxblood surcoat with a brass hem), a WINGED helm with a brass crown band and an oxblood cape with a
-// brass hem streaming behind (the Lord Marshal's crowned helm and cape, echoed), a war-horn of ivory on a baldric at his
+// brass hem streaming behind (the Lord Marshal's crowned helm and cape, echoed), a dark war-horn banded in brass on a baldric at his
 // hip (he calls the gryphon riders with it in the game) and an arming sword raised in place of the lance.
 // Clips: idle / walk (the approved 8-frame wingbeat, the sword carried raised), attack (the sword blow from the saddle:
 // the beast rears, he draws the blade back over his shoulder, the downstroke drives in and he cuts down and forward,
@@ -22,7 +22,7 @@ const STEEL = mat("#8a90a0", { contrast: 1.3 }), STEELB = mat("#c4c8d0", { contr
 const OX = mat("#7a2a2c", { contrast: 1.1 }), OXK = mat("#561c20"), BRASS = mat("#c8a040", { contrast: 1.2 }), LEATHER = mat("#5a3c28"), GREY = mat("#8e94a2", { contrast: 1.2 }), CREAMC = mat("#e6dfd0");
 const TROUS = mat("#9ea0aa");   // LG1: the eagle forelegs' dark-feathered "trousers"
 const HOOF = mat("#3e3230", { contrast: 1.2, floor: 1 });   // LG1: dark horn hooves on the hind legs
-const IVORY = mat("#e8dcbc", { contrast: 1.15 }), HELMW = mat("#d4d8e0", { contrast: 1.25 });   // B: the war-horn, the helm's wings
+const IVORY = mat("#5a4636", { contrast: 1.25 }), HELMW = mat("#d4d8e0", { contrast: 1.25 });   // B: the war-horn (dark aurochs horn: ivory vanished on the white beast), the helm's wings
 const SKIN = mat("#e0b088"), EYEK = flat("#2a1c2c"), BROW = mat("#4a3426"), BOOT = mat("#2a2a30", { contrast: 1.2, floor: 1 });
 const EYE = flat("#f0c040", { emis: true }), PUPIL = flat("#1a1016"), SMEAR = flat("#fff3d2", { emis: true, line: "#c8ccd8" }), SMEAR2 = flat("#c8d2e4", { emis: true, line: "#9aa4bc" });
 
