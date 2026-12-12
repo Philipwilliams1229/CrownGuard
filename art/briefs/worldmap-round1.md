@@ -342,3 +342,18 @@ slanting land, the Crownlands a great river vale across its middle, snow highlan
 side" (the Rimewater a mountain coast down the east or west flank, not the top), T "the narrow seas" (the Crownlands
 a central mainland, the others across straits and sounds, joined by necks or short crossings).
 Files `concept/worldmap/layout-<q..t>.js`, shot and checked as before.
+
+## Round 4: S, with the bay moved (2026-12-12)
+
+The owner picked **S** (snow down the east side): "Ok I like S but can you make that giant bay be what splits the snow
+and the marsh? And we can bring the grasslands and the marsh back to touching with that river system in between".
+
+So, on S: (1) the giant bay (S's Westering Gulf / Kingsfirth in the south-west) moves to the EAST / south-east: it is
+the water between the Rimewater's southern end and the Hollowfen, replacing the Skaldspine land border, and it
+reaches in to the Crownlands (their three coast boards sit on it). (2) The Greenwood and the Hollowfen touch again in
+the south-west, where the gulf used to be, with the river system (the Aldwater's lower course / delta and its sister
+rivers) as the border between them: a soft, watery border, meadow grading into fen. Everything else of S stays: the
+snow cordillera down the east with its varied fjords and the long ness, the Crownlands central and irregular, the
+Citadel on its river island, the Greenwood west and north-west with its cape and bay, the gorge.
+Files: `layout-u.js` (S's own artist: the plain reading) and `layout-v.js` (a second artist: the bay as a long
+winding sound with a narrows). Both start as copies of `layout-s.js`.
