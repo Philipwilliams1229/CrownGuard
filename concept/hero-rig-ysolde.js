@@ -8,7 +8,7 @@
 // from the screen-right shoulder (BONES.shN > 0) and the FAR arm (the game's free arm, aF) from the screen-left one; the
 // game's numbers are unchanged. (The game figure holds the staff in her right hand; the idle drawing decides here.)
 // Toward us the staff stays on screen right, from behind on screen left.
-import { Sheet, R, bake, checkSide, viewPose, checkView } from "./hero-rig.js";
+import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-ysolde-mouth-2.js";
 import { CLIPS as BK } from "./hero-new-ysolde-back.js";
 import { CLIPS as GAME, BONES as GAME_BONES, staffAngle as gameStaff } from "../src/render/pix/fig-storm.js";
@@ -336,7 +336,7 @@ const drawView = (sh, F, s) => {
 
 // ---- the game's clips, scaled ----
 const SIDE = {
-  walk: { ...GAME.walk, pose: (ph) => spread(GAME.walk.pose(ph)) },
+  walk: { ...GAME.walk, pose: (ph) => straightWalk(spread(GAME.walk.pose(ph)), BONES) },
 
   // Fable's fix: at the thrust she raises the fist (up to +0.35 on the staff arm, weighted by the lunge's lean), so the
   // staff points from the chest instead of levelling at the hip; the ready frames (lean 0) are the game's exactly

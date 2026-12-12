@@ -2,7 +2,7 @@
 // Poses are the game's own (src/render/pix/fig-archer.js: READY, the idle, the walk, the attack's seven keys), scaled to
 // this figure; concept/hero-rig.js draws them. Brief: art/briefs/hero-rig.md, art/briefs/hero-rig-artist.md.
 // Clips: walk (side, facing right), front (walking toward us), back (walking away), attack (side), stand (the idle).
-import { Sheet, R, bake, checkSide, viewPose, checkView } from "./hero-rig.js";
+import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-wren-eyes-2.js";
 import { CLIPS as BKC } from "./hero-new-wren-back.js";
 
@@ -298,7 +298,7 @@ const READY = { aw: 0, aF: [0.72, 0.78, 0], bow: 0.32, aN: [0.42, 0.74, 0], draw
 const SIDE = {
   walk: {
     n: 8, ms: 680, loop: true, lag: 0.08,
-    pose: (ph) => { const w = R.walkPose(ph, { stride: 5.6 * K * 0.92, lift: 2.8 * K, swing: 0.5, bob: 1.2 * K }), a = Math.cos(ph * TAU); return spreadWalk({ ...w, aF: [0.62 + 0.14 * a, 0.74, 0], bow: 0.5 + 0.08 * a, draw: 0, arrow: 0 }); },
+    pose: (ph) => { const w = R.walkPose(ph, { stride: 5.6 * K * 0.92, lift: 2.8 * K, swing: 0.5, bob: 1.2 * K }), a = Math.cos(ph * TAU); return straightWalk(spreadWalk({ ...w, aF: [0.62 + 0.14 * a, 0.74, 0], bow: 0.5 + 0.08 * a, draw: 0, arrow: 0 }), WALK_BONES); },   // fourth pass: knees straight at heel strike and mid-stance
   },
   // the game's idle: a slow breath (rise), the bow arm settling, a sway, a blink
   stand: {

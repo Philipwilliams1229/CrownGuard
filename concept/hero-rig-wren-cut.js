@@ -14,7 +14,7 @@
 //     follow-through and it spreads each whole-pixel jump over three frames instead of one);
 //   - ponytail, feather, cloak hem and skirt are driven by damped SPRINGS integrated over the clip (looping clips run
 //     to steady state first), so they lag, overshoot and settle instead of following a sine a fixed beat behind.
-import { R, bake, checkSide, Sheet } from "./hero-rig.js";
+import { R, bake, checkSide, Sheet, straightWalk } from "./hero-rig.js";
 import { LEGEND as LW, FX as FXW, BONES as BW } from "./hero-rig-wren.js";
 import { CLIPS as IDLE } from "./hero-new-wren-eyes-2.js";
 
@@ -199,7 +199,7 @@ const CLIPS0 = {
   // the board walk's own pose function, 16 frames in the same 680 ms
   walk16: {
     n: 16, ms: 680, loop: true, lag: 0.08, bones: WALK_BONES, walk: true, dl: [55, 150],
-    pose: (ph) => { const w = R.walkPose(ph, { stride: 5.6 * K * 0.92, lift: 2.8 * K, swing: 0.5, bob: 1.2 * K }), a = Math.cos(ph * TAU); return spreadWalk({ ...w, aF: [0.62 + 0.14 * a, 0.74, 0], bow: 0.5 + 0.08 * a, draw: 0, arrow: 0 }); },
+    pose: (ph) => { const w = R.walkPose(ph, { stride: 5.6 * K * 0.92, lift: 2.8 * K, swing: 0.5, bob: 1.2 * K }), a = Math.cos(ph * TAU); return straightWalk(spreadWalk({ ...w, aF: [0.62 + 0.14 * a, 0.74, 0], bow: 0.5 + 0.08 * a, draw: 0, arrow: 0 }), WALK_BONES); },
   },
   // the standing idle: periods 1 (weight), 2 (breath), 3 (the near hand) in the loop, each with its own phase, and the
   // head turn and the blink set where nothing else starts

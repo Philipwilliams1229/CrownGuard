@@ -161,3 +161,15 @@ Still concepts: NOTHING changes in `src/`. Plain words to the owner. Commit and 
    the page can show last seen | new. Weak spots labelled on the page.
 Artists from the earlier passes cannot be resumed from a new session: brief fresh ones with `art/briefs/hero-rig-artist.md`,
 this file, and each hero file's own header notes.
+
+### Fourth pass, step 1 DONE: straight walking knees (all five + Wren's cutscene walk)
+Cause (measured): rig.js puts the hips 0.7 px below a straight leg and sinks them more at each footfall, so every walk's
+standing knee sat at 138-149 degrees on ALL five heroes, never straight. Fix in `concept/hero-rig.js` (the lead's, no `src/`
+change): `straightWalk(pose, B, { knee = 172 })` sets the hips' height each frame from the PLANTED feet (as high as the most
+stretched planted leg allows at 172 degrees); the bob now comes from the legs (highest over the standing leg, lowest at
+contact). Every side walk wraps its pose in it, after any spread / scaling (Osric's: in the `SIDE` loop, after `spread`).
+Now 172 degrees from heel strike through mid-stance on every hero; the swinging leg bends to 97-120. `bake()` also writes
+every frame's skeleton to `BAKED`, and `scripts/hero-rig-check.mjs` FAILS any side walk (a bake named with "walk") where a
+planted leg at or ahead of its hip is under 165 degrees, or a leg never straightens; it now also checks the `-cut.js` files.
+`-v4.js` = every file as the owner last saw it (third pass + Wren's pilot), kept for the page's last seen | new.
+Any NEW walk (a 16-frame cutscene walk, a march, a carry) must wrap its pose in `straightWalk` too.

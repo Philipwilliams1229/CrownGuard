@@ -144,15 +144,42 @@ export const checkSide = (sk, B = sk.B, tol = 0.05) => {
 // ---- baking a clip ----------------------------------------------------------------------------------------------
 // clip = { n, ms, loop, lag?, pose(ph) } exactly as the game's figures write them; draw(sheet, F) paints one frame
 // (F = rig.js frameAt: { ph, sk, lag1, lag2, at }). Returns { ms, frames, problems }.
+// Every bake is also written down in BAKED (its name, bones and each frame's solved skeleton) so
+// scripts/hero-rig-check.mjs can judge the motion itself, not only the pixels (e.g. walking knees go straight).
+export const BAKED = [];
 export const bake = ({ w, h, ox, clip, bones, draw, check = checkSide, name = "" }) => {
-  const frames = [], problems = [];
+  const frames = [], problems = [], sks = [];
   for (let f = 0; f < clip.n; f++) {
     const F = R.frameAt(clip, f, bones), sh = new Sheet(w, h, ox);
     const sk2 = draw(sh, F, f) || F.sk;
     if (check) for (const b of check(sk2, bones)) problems.push(`${name} frame ${f}: ${b}`);
-    frames.push(sh.rows());
+    frames.push(sh.rows()); sks.push(F.sk);
   }
+  BAKED.push({ name, bones, side: !!check, sks });
   return { ms: clip.ms, frames, problems };
+};
+
+// ---- straight walking legs (owner, fourth pass: "fix wrens knees too, they never go straight when shes walking") ----
+// rig.js sets the hips 0.7 px below a straight leg and sinks them more at each footfall, so a walking knee can never
+// straighten. A walking leg is STRAIGHT at heel strike and through mid-stance (the standing leg carries the body) and
+// bends only as it lifts and swings through. straightWalk(pose, B) sets the hips' height (`drop`) each frame from the
+// PLANTED feet: as high as the most stretched planted leg allows at `knee` degrees. The bob then comes from the legs
+// themselves: highest over the standing leg at mid-stance, lowest with both feet down at contact.
+export const kneeAngle = (h, k, an) => {
+  const a = [h[0] - k[0], h[1] - k[1]], b = [an[0] - k[0], an[1] - k[1]];
+  return (Math.acos(R.clamp((a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b) || 1), -1, 1)) * 180) / Math.PI;
+};
+export const straightWalk = (pose, B, o = {}) => {
+  const p = { ...R.REST, ...pose }, knee = ((o.knee ?? 172) * Math.PI) / 180;
+  const L = Math.sqrt(B.thigh * B.thigh + B.shin * B.shin - 2 * B.thigh * B.shin * Math.cos(knee));
+  const hipH = B.thigh + B.shin + B.ankle - 0.7;
+  let drop = -Infinity;
+  for (const [f, off] of [[p.fN, B.hipN], [p.fF, B.hipF]]) {
+    if (f[1] > (o.planted ?? 0.05)) continue;                          // a foot in the air: its knee bends as it swings
+    const dx = Math.min(Math.abs(f[0] - (p.rx + off)), L * 0.98);
+    drop = Math.max(drop, -B.ankle - f[1] - Math.sqrt(L * L - dx * dx) + hipH);
+  }
+  return drop === -Infinity ? pose : { ...pose, drop: drop + (o.sink ?? 0) };
 };
 
 // ---- the FRONT / BACK walk, as the game's views do it (fig-*-views.js) ----------------------------------------

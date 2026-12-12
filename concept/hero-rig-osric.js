@@ -4,7 +4,7 @@
 // art/briefs/hero-rig-artist.md. The habit: the legs walk on the skeleton under it; the skirt is a poly whose hem
 // follows the ankles, so the stride shows as the cloth swinging with the sandals stepping out below it.
 // From behind: head and torso cut from concept/hero-new-osric-back.js (drawings only, none of its motion).
-import { Sheet, R, bake, checkSide, viewPose, checkView } from "./hero-rig.js";
+import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-osric-eyes.js";
 import { CLIPS as BACKREF } from "./hero-new-osric-back.js";
 
@@ -289,7 +289,8 @@ const RAW = {
   },
 };
 const SIDE = {};
-for (const k in RAW) SIDE[k] = { ...RAW[k], pose: (ph) => ({ ...spread(grow(RAW[k].pose(ph)), k === "walk" ? 0.75 : 1.3), walking: k === "walk" }) };
+// fourth pass: the walk's hips are set from the planted feet so the knees go straight at heel strike and mid-stance
+for (const k in RAW) SIDE[k] = { ...RAW[k], pose: (ph) => { const q = { ...spread(grow(RAW[k].pose(ph)), k === "walk" ? 0.75 : 1.3), walking: k === "walk" }; return k === "walk" ? straightWalk(q, BONES) : q; } };
 
 const out = {}; export const PROBLEMS = [];
 for (const [name, draw] of [["front", drawFront], ["back", drawBack]]) {

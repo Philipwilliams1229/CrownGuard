@@ -3,7 +3,7 @@
 // rescaled to this build (shorter legs, a longer body); the halberd's angle is the game's `haftAngle` read from
 // THIS skeleton's near forearm, its far hand solved onto the haft (or onto the belt) with rig.js `ik`, as the game
 // does. concept/hero-rig.js draws it. Brief: art/briefs/hero-rig-artist.md.
-import { Sheet, R, bake, checkSide, viewPose, checkView } from "./hero-rig.js";
+import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-hale-face-3.js";
 import { CLIPS as BK } from "./hero-new-hale-back.js";
 import { CLIPS as GAME, haftAngle } from "../src/render/pix/fig-captain.js";
@@ -209,7 +209,7 @@ const drawView = (sh, F, s) => {
 const carry = (c) => ({ ...c, pose: (ph) => { const a = Math.cos(ph * Math.PI * 2); return { ...c.pose(ph), aN: [1.25 + 0.05 * a, 0.95, 0], wrist: 0 }; } });
 // the side march (third pass): the near fist forward at the side, the halberd upright in it (8 degrees forward, rocking a
 // degree with the step), the far arm FREE, swinging against the legs; the game's legs, bob and twist unchanged
-const march = (c) => ({ ...c, pose: (ph) => { const q = c.pose(ph), a = Math.cos(ph * Math.PI * 2); return { ...q, twist: (q.twist || 0) + 0.9, aN: [1.17 + 0.03 * a, 0.95, 0], wrist: 0, upright: 0.13 + 0.015 * Math.sin(ph * Math.PI * 4), free: 1, hip: 0, aF: [-0.1 + 0.3 * a, 0.9, 0] }; } });
+const march = (c) => ({ ...c, pose: (ph) => { const q = c.pose(ph), a = Math.cos(ph * Math.PI * 2); return straightWalk({ ...q, twist: (q.twist || 0) + 0.9, aN: [1.17 + 0.03 * a, 0.95, 0], wrist: 0, upright: 0.13 + 0.015 * Math.sin(ph * Math.PI * 4), free: 1, hip: 0, aF: [-0.1 + 0.3 * a, 0.9, 0] }, BONES); } });
 const SIDE = {
   walk: march(clipOf(GAME.walk)),
   // the high finish: the same fist carried a little further out (reach up to +0.13 round t 0.72) so the upright haft

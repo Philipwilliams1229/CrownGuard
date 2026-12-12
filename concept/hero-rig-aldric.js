@@ -3,7 +3,7 @@
 // WRIST / swordAngle, unchanged), the views built as fig-knight-views.js builds them (sword upright in the fist at the
 // side's hand height, shield on the far arm clear of the head in FRONT, both kept from BEHIND on the BACK stack).
 // concept/hero-rig.js draws them. Brief: art/briefs/hero-rig-artist.md.
-import { Sheet, R, bake, viewPose, checkView } from "./hero-rig.js";
+import { Sheet, R, bake, viewPose, checkView, straightWalk } from "./hero-rig.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-aldric-pose-1.js";
 import { CLIPS as GAME, GRIP, WRIST } from "../src/render/pix/fig-knight.js";
 
@@ -296,7 +296,7 @@ const ATTACK_KEYS = [
 ];
 const SIDE = {
   // the game's walk, verbatim, its stride scaled to this build
-  walk: { ...GAME.walk, pose: (ph) => { const w = R.walkPose(ph, { stride: 6 * K, lift: 2.8 * K, swing: 0.4, bob: 1.2 * K }), a = Math.cos(ph * Math.PI * 2); return spreadW({ ...w, aN: [1.1 + 0.05 * a, 0.97, 0], wrist: 0.3 + 0.05 * a, aF: [0.5 + 0.18 * a, 0.72, 0], shield: 0.06 + 0.05 * a }); } },
+  walk: { ...GAME.walk, pose: (ph) => { const w = R.walkPose(ph, { stride: 6 * K, lift: 2.8 * K, swing: 0.4, bob: 1.2 * K }), a = Math.cos(ph * Math.PI * 2); return straightWalk(spreadW({ ...w, aN: [1.1 + 0.05 * a, 0.97, 0], wrist: 0.3 + 0.05 * a, aF: [0.5 + 0.18 * a, 0.72, 0], shield: 0.06 + 0.05 * a }), BONES_W); } },
   // the APPROVED cut: the game's nine keys (ATTACK_KEYS above), its 12 frames and 760 ms
   attack: { ...GAME.attack, pose: (ph) => spread(R.sampleKeys(ATTACK_KEYS, ph)) },
 };
