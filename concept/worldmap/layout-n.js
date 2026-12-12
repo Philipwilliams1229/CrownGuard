@@ -55,7 +55,7 @@ const COAST = [
   [1036, 130], [1050, 190], [1078, 240], [1086, 290], [1070, 340], [1078, 390], [1110, 425], [1145, 432],
   [1172, 418], [1160, 380], [1128, 340], [1140, 290], [1130, 232], [1098, 180], [1090, 128], [1110, 74],
   // the Rimewater's north-east: one smooth high cliff sweep out to the Ness, a long cape pointing east
-  [1170, 60], [1240, 52], [1300, 72], [1352, 110], [1420, 136], [1494, 160], [1486, 192], [1424, 214], [1404, 272], [1430, 330], [1452, 376],
+  [1170, 60], [1240, 52], [1300, 72], [1352, 110], [1420, 136], [1494, 160], [1486, 192], [1424, 214], [1440, 248], [1470, 276], [1446, 306], [1478, 344], [1452, 376],
   // the Hollowfen's drowned east coast
   [1478, 420], [1452, 448], [1492, 480], [1462, 514], [1494, 548], [1456, 584], [1478, 620], [1442, 650],
   // MOURN BAY, in to the neck
@@ -74,14 +74,14 @@ const COAST = [
   [782, 1240], [812, 1280], [842, 1300],                                                   // the Narrows' west cape
   // the Greenwood's long south-west strand, one diagonal of beaches and dunes: Gullwick's cove, river mouths
   [812, 1326], [760, 1332], [702, 1322], [660, 1335], [606, 1330], [585, 1316], [560, 1326], [515, 1320],
-  [470, 1300], [430, 1270], [392, 1238], [356, 1198], [322, 1150], [292, 1098], [270, 1040], [256, 980],
-  [238, 920], [232, 860], [242, 800], [236, 770], [222, 748], [240, 724], [256, 690],     // Ravenscar's cape
+  [470, 1300], [430, 1270], [392, 1238], [356, 1198], [322, 1150], [292, 1098], [270, 1040], [236, 1020], [214, 975], [246, 996], [300, 992], [296, 955], [262, 935],
+  [238, 910], [232, 860], [242, 800], [236, 770], [222, 748], [240, 724], [256, 690],     // Ravenscar's cape
   [252, 630], [258, 570], [262, 520],
 ];
 
 // the shared borders
-const GF = [[-60, 470], [-20, 468], [60, 465], [150, 462], [248, 482], [300, 492], [380, 500], [470, 485], [560, 505], [650, 480], [740, 440], [800, 405]];
-const RE = [[800, 405], [830, 370], [870, 335], [900, 330], [932, 345], [962, 376], [1020, 378], [1074, 372], [1110, 375], [1150, 372], [1250, 385], [1350, 375], [1455, 388], [1580, 390]];
+const GF = [[-60, 470], [-20, 468], [60, 465], [150, 462], [248, 482], [290, 492], [305, 528], [322, 534], [335, 498], [380, 500], [470, 485], [556, 506], [578, 462], [600, 412], [624, 456], [646, 484], [740, 440], [800, 405]];
+const RE = [[800, 405], [830, 370], [870, 335], [900, 330], [932, 345], [990, 345], [1050, 342], [1076, 338], [1100, 290], [1110, 240], [1125, 205], [1160, 205], [1230, 190], [1300, 198], [1380, 212], [1424, 214], [1580, 214]];
 const SOFT = [[800, 405], [840, 440], [810, 480], [855, 500], [830, 540], [880, 565], [860, 605], [905, 650], [935, 690]];
 const GULFMID = [[935, 690], [910, 760], [900, 840], [890, 920], [895, 1000], [890, 1080], [880, 1160], [870, 1240], [897, 1295], [900, 1500]];
 const NB = [[935, 690], [1000, 690], [1060, 705], [1100, 716], [1150, 720], [1190, 714], [1220, 704], [1320, 690], [1580, 690]];
@@ -111,17 +111,19 @@ export default {
   },
 
   ranges: [
-    // the Greyfells, with the Ravengate between its two parts
-    { pts: [[262, 486], [292, 491]], w: 12 },
-    { pts: [[338, 497], [380, 500], [470, 485], [560, 505], [650, 480], [740, 440], [806, 408]], w: 20 },
-    // the Rime Edge: west of Jarl's Fjord (the Aldgate Gorge between it and the Greyfells), and east of it
-    { pts: [[812, 396], [836, 366], [864, 340]], w: 18 },
-    { pts: [[936, 350], [962, 376], [1020, 378], [1062, 372]], w: 18 },
-    { pts: [[1162, 372], [1250, 385], [1350, 375], [1440, 388]], w: 18 },
-    // the Rimewater's mountains: the Hrafnfells, the Ice Crown, the Frost Teeth
+    // FOUR ranges along the Rimewater's south, with real gaps between them:
+    // the Greyfells (the Ravengate between its two parts), then the Elk Gap,
+    { pts: [[262, 486], [290, 492]], w: 12 },
+    { pts: [[338, 497], [380, 500], [470, 485], [556, 504]], w: 20 },
+    // the Harrowfells, then the Aldgate Gorge,
+    { pts: [[640, 482], [740, 440], [806, 408], [836, 368], [862, 340]], w: 20 },
+    // the Rime Edge, west of Jarl's Fjord (the fen reaches far north up the loch's east side),
+    { pts: [[938, 348], [990, 345], [1052, 342]], w: 16 },
+    // the Frost Teeth, from the loch to the east coast, the Ness behind them
+    { pts: [[1168, 202], [1230, 190], [1300, 198], [1404, 212]], w: 18 },
+    // the Rimewater's own mountains: the Hrafnfells, the Ice Crown
     { pts: [[300, 322], [360, 302], [420, 292]], w: 18 },
     { pts: [[610, 205], [700, 222], [780, 258], [860, 272], [950, 266], [1010, 244]], w: 26 },
-    { pts: [[1210, 120], [1290, 150], [1370, 170], [1440, 175]], w: 22 },
     // the Crownscarp across the neck, the King's Gap between its two parts
     { pts: [[1090, 714], [1132, 720]], w: 10 },
     { pts: [[1168, 720], [1198, 714]], w: 10 },
@@ -130,22 +132,23 @@ export default {
   ],
 
   rivers: [
-    { name: "The Aldwater", w: 7, pts: [[540, 168], [590, 230], [660, 290], [740, 320], [820, 330], [898, 334], [916, 385], [924, 450], [925, 505], [934, 550], [940, 585], [955, 625], [966, 660]] },
-    { name: "the Ald's west mouth", w: 2, pts: [[934, 550], [918, 592], [906, 650]], even: true },
-    { name: "the Ald's east mouth", w: 3, pts: [[940, 585], [985, 604], [1020, 615], [1048, 652]], even: true },
+    { name: "The Aldwater", w: 7, pts: [[540, 168], [590, 230], [660, 290], [740, 320], [820, 330], [898, 334], [916, 385], [930, 450], [945, 505], [960, 550], [972, 600], [975, 658]] },
+    { name: "the Ald's west mouth", w: 2, pts: [[945, 505], [925, 560], [910, 650]], even: true },
+    { name: "the Ald's east mouth", w: 3, pts: [[960, 550], [1000, 590], [1030, 610], [1050, 655]], even: true },
     { name: "The Isa", w: 4, pts: [[300, 290], [265, 285], [225, 280], [176, 258]] },
     { name: "The Drake", w: 4, pts: [[880, 250], [870, 225], [860, 200], [865, 160], [880, 110], [905, 90]] },
-    { name: "Grave Water", w: 4, pts: [[1012, 430], [1045, 450], [1080, 455], [1110, 430]] },
-    { name: "The Bellwater", w: 4, pts: [[1200, 398], [1230, 450], [1270, 470], [1310, 470], [1360, 450], [1420, 432], [1470, 432]] },
-    { name: "The Lantern", w: 4, pts: [[1300, 548], [1340, 562], [1380, 575], [1415, 585], [1470, 590]] },
-    { name: "The Drown", w: 4, pts: [[1235, 550], [1210, 580], [1190, 600], [1182, 640], [1205, 692]] },
-    { name: "Cairn Water", w: 3, pts: [[1095, 478], [1065, 498], [1040, 520], [1025, 560], [1020, 600]] },
+    { name: "Grave Water", w: 4, pts: [[1250, 215], [1215, 230], [1180, 240], [1136, 238]] },
+    { name: "The Bellwater", w: 4, pts: [[1360, 230], [1335, 270], [1320, 310], [1280, 335], [1235, 345], [1190, 350], [1130, 344]] },
+    { name: "The Lantern", w: 4, pts: [[1300, 400], [1330, 425], [1360, 440], [1410, 445], [1466, 450]] },
+    { name: "The Drown", w: 4, pts: [[1300, 500], [1285, 530], [1280, 560], [1270, 610], [1265, 682]] },
+    { name: "Cairn Water", w: 3, pts: [[1200, 420], [1180, 445], [1160, 470], [1140, 520], [1120, 580], [1090, 660]] },
     { name: "The Iron", w: 4, pts: [[1140, 870], [1170, 910], [1215, 960], [1280, 965], [1340, 935], [1368, 962]] },
-    { name: "The Kingswater", w: 4, pts: [[1160, 998], [1150, 1080], [1160, 1150], [1172, 1182], [1140, 1222], [1150, 1282], [1190, 1312], [1196, 1330]] },
-    { name: "Kingshold's east arm", w: 4, pts: [[1172, 1182], [1222, 1202], [1240, 1260], [1215, 1302], [1190, 1312]] },
+    { name: "The Kingswater", w: 4, pts: [[1160, 998], [1150, 1080], [1160, 1150], [1180, 1192], [1162, 1215], [1158, 1252], [1172, 1290], [1192, 1312], [1196, 1330]] },
+    { name: "Kingshold's east arm", w: 4, pts: [[1180, 1192], [1206, 1210], [1222, 1242], [1212, 1285], [1192, 1312]] },
     { name: "The Thorn", w: 4, pts: [[720, 1080], [680, 1140], [660, 1190], [655, 1240], [665, 1330]] },
     { name: "The Millrace", w: 4, pts: [[540, 1120], [520, 1190], [505, 1250], [514, 1322]] },
-    { name: "Wolfrun", w: 4, pts: [[430, 930], [385, 935], [340, 940], [290, 960], [256, 982]] },
+    { name: "Wolfrun", w: 4, pts: [[430, 930], [385, 935], [340, 940], [316, 968], [300, 990]] },
+    { name: "The Elder", w: 4, pts: [[690, 476], [716, 540], [738, 620], [760, 700], [800, 770], [852, 832]] },
   ],
 
   lakes: [
@@ -157,25 +160,26 @@ export default {
     { name: "The Muster Tanks", x: 1235, y: 810, rx: 10, ry: 6 },
     { name: "Ford Mere", x: 1190, y: 890, rx: 10, ry: 6 },
     { name: "Undercliff Tarn", x: 1290, y: 1172, rx: 10, ry: 6 },
-    { name: "Saltgrave Pool", x: 1170, y: 460, rx: 10, ry: 6 },
-    { name: "Causeway Mere", x: 1230, y: 470, rx: 10, ry: 6 },
-    { name: "Bell Pool", x: 1305, y: 490, rx: 10, ry: 6 },
-    { name: "The Stillmere", x: 1400, y: 525, rx: 18, ry: 10 },
-    { name: "Lantern Pool", x: 1410, y: 605, rx: 10, ry: 6 },
-    { name: "Abbeymere", x: 1360, y: 600, rx: 14, ry: 8 },
-    { name: "Wight Pool", x: 1268, y: 635, rx: 10, ry: 6 },
-    { name: "The Drowned Heart", x: 1262, y: 530, rx: 34, ry: 18 },
-    { name: "Reedmaze Pool", x: 975, y: 470, rx: 12, ry: 7 },
-    { name: "Weir Pool", x: 915, y: 600, rx: 10, ry: 6 },
+    { name: "Saltgrave Pool", x: 1175, y: 305, rx: 10, ry: 6 },
+    { name: "Causeway Mere", x: 1238, y: 365, rx: 10, ry: 6 },
+    { name: "Bell Pool", x: 1322, y: 288, rx: 10, ry: 6 },
+    { name: "The Stillmere", x: 1410, y: 385, rx: 18, ry: 10 },
+    { name: "Lantern Pool", x: 1350, y: 460, rx: 10, ry: 6 },
+    { name: "Abbeymere", x: 1415, y: 535, rx: 12, ry: 7 },
+    { name: "Wight Pool", x: 1365, y: 600, rx: 10, ry: 6 },
+    { name: "The Drowned Heart", x: 1330, y: 520, rx: 30, ry: 16 },
+    { name: "Reedmaze Pool", x: 1075, y: 500, rx: 12, ry: 7 },
+    { name: "Weir Pool", x: 945, y: 570, rx: 10, ry: 6 },
     { name: "The Dust Mere", x: 1028, y: 600, rx: 10, ry: 6 },
   ],
 
   woods: [
-    { x: 610, y: 800, rx: 130, ry: 110 },                                    // the Eldwood
-    { x: 500, y: 560, rx: 90, ry: 32 },                                      // the deep wood under the Greyfells
-    { x: 300, y: 600, rx: 30, ry: 40 }, { x: 640, y: 1070, rx: 50, ry: 30 },
-    { x: 480, y: 330, rx: 70, ry: 26 }, { x: 980, y: 330, rx: 60, ry: 20 },  // snowline taiga above the borders
-    { x: 1275, y: 655, rx: 40, ry: 14 },                                     // the dead wood of Wightwood
+    // the Eldwood: along the Greyfells' foot, then down the Elder's valley toward the gulf
+    { x: 500, y: 555, rx: 95, ry: 28 }, { x: 600, y: 470, rx: 18, ry: 34 }, { x: 706, y: 580, rx: 34, ry: 48 },
+    { x: 742, y: 670, rx: 40, ry: 46 }, { x: 778, y: 752, rx: 44, ry: 34 }, { x: 650, y: 690, rx: 44, ry: 30 },
+    { x: 300, y: 600, rx: 30, ry: 40 }, { x: 640, y: 1070, rx: 50, ry: 30 }, { x: 520, y: 860, rx: 40, ry: 26 },
+    { x: 480, y: 330, rx: 70, ry: 26 }, { x: 880, y: 300, rx: 40, ry: 18 },  // snowline taiga
+    { x: 1385, y: 625, rx: 40, ry: 16 },                                     // the dead wood of Wightwood
     { x: 1310, y: 880, rx: 30, ry: 20 },                                     // the King's Chase
   ],
 
@@ -196,17 +200,20 @@ export default {
   labels: [
     { t: "THE GREENWOOD", x: 520, y: 980, size: 12 },
     { t: "THE RIMEWATER", x: 640, y: 330, size: 12 },
-    { t: "THE HOLLOWFEN", x: 1150, y: 580, size: 10 },
+    { t: "THE HOLLOWFEN", x: 1230, y: 420, size: 10 },
     { t: "THE CROWNLANDS", x: 1220, y: 1110, size: 10 },
     { t: "The Kingsgulf", x: 900, y: 900, size: 10 },
     { t: "The Narrows", x: 897, y: 1330, size: 7 },
     { t: "Mourn Bay", x: 1340, y: 690, size: 7 },
     { t: "Jarl's Fjord", x: 1080, y: 160, size: 7 },
-    { t: "The Greyfells", x: 470, y: 470, size: 7 },
-    { t: "The Rime Edge", x: 1300, y: 368, size: 7 },
+    { t: "The Greyfells", x: 440, y: 470, size: 7 },
+    { t: "The Rime Edge", x: 990, y: 372, size: 7 },
+    { t: "The Frost Teeth", x: 1300, y: 180, size: 7 },
+    { t: "The Harrowfells", x: 720, y: 425, size: 7 },
+    { t: "the Elk Gap", x: 598, y: 505, size: 5 },
     { t: "The Ice Crown", x: 800, y: 300, size: 7 },
     { t: "The Crownscarp", x: 1150, y: 700, size: 6 },
-    { t: "The Eldwood", x: 610, y: 810, size: 7 },
+    { t: "The Eldwood", x: 690, y: 640, size: 7 },
     { t: "The Whale Road", x: 700, y: 28, size: 11 },
     { t: "The Western Ocean", x: 110, y: 640, size: 9 },
     { t: "The Sunrise Sea", x: 1470, y: 1100, size: 9 },
@@ -245,21 +252,21 @@ export default {
     krakenfirth: [935, 145],
     skaldhold: [1032, 195],
     jarlsfjord: [1062, 290],   // on the loch's west shore, under the Rime Edge
-    hl1: [1080, 455],          // the Grave Road, down off the Edge to the loch's head
-    saltgrave: [1155, 448],    // Saltgrave Strand, the loch's head
-    hl2: [1230, 450],
-    bellmarsh: [1310, 470],
-    stillmere: [1390, 500],
-    lanternfen: [1415, 585],
-    abbeymere: [1350, 625],
-    hl3: [1270, 615],          // Wightwood: the half-drowned keep in the dead wood
-    drownholm: [1190, 600],
-    barrowdowns: [1120, 540],  // the fen's one dry rise
-    hl4: [1040, 520],
-    reedmaze: [960, 490],
-    lichgate: [890, 520],
-    deadweir: [940, 585],
-    hl5: [1020, 615],          // the Throne of Dust, in the delta at the gulf's drowned head
+    hl1: [1180, 240],          // the Grave Road, across Jarl's Fjord from the jarl, under the Frost Teeth
+    saltgrave: [1155, 320],    // Saltgrave Strand, on the loch's fen shore
+    hl2: [1235, 345],
+    bellmarsh: [1320, 310],
+    stillmere: [1390, 360],
+    lanternfen: [1360, 440],
+    abbeymere: [1420, 510],
+    hl3: [1360, 580],          // Wightwood: the half-drowned keep in the dead wood
+    drownholm: [1280, 560],
+    barrowdowns: [1240, 480],  // the fen's one dry rise
+    hl4: [1160, 470],
+    reedmaze: [1090, 520],
+    lichgate: [1010, 470],
+    deadweir: [960, 550],
+    hl5: [1030, 610],          // the Throne of Dust, in the delta at the gulf's drowned head
     ir1: [1150, 755],          // the King's Road, up through the King's Gap
     muster: [1225, 790],
     ir2: [1300, 830],

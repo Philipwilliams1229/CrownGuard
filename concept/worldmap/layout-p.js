@@ -25,7 +25,7 @@
 //
 // THE MARCH (story order): the Greenwood from the Vale Road under the Weald Edge south to the Kingsbay, west
 // along the sands, up the west coast to the Warrens under the Ravengate; over the neck to Frostwake Strand and
-// along the arm west to east to the Jarl's Fjord; across the Narrows to the Grave Road; round the fen clockwise
+// out along the firth to the root's skerry coast, then along the arm west to east to the Jarl's Fjord; across the Narrows to the Grave Road; round the fen clockwise
 // to the Throne of Dust on the Wend; through the King's Gap and a spiral round the basin in to Kingshold.
 
 const blob = (x, y, r, k = 0) => [0, 1, 2, 3, 4, 5, 6].map((i) => {
@@ -37,7 +37,7 @@ const blob = (x, y, r, k = 0) => [0, 1, 2, 3, 4, 5, 6].map((i) => {
 // by two octaves of seeded noise, so each stretch has its own grain (rough 0 = drawn by hand, as the fjords are).
 const hash = (i, sd) => { let t = (i * 374761393 + sd * 668265263) >>> 0; t = Math.imul(t ^ (t >>> 13), 1274126177); return (((t ^ (t >>> 16)) >>> 0) / 4294967296) * 2 - 1; };
 const vn = (u, sd) => { const i = Math.floor(u), f = u - i, e = f * f * (3 - 2 * f); return hash(i, sd) * (1 - e) + hash(i + 1, sd) * e; };
-function shore(line, rough, sd, step = 18) {
+function shore(line, rough, sd, step = 18, grain = 0) {       // grain: a mid-scale octave (mud points, creeks)
   const out = [];
   let acc = 0;
   for (let i = 0; i + 1 < line.length; i++) {
@@ -46,7 +46,7 @@ function shore(line, rough, sd, step = 18) {
     for (let k = 0; k < n; k++) {
       const t = k / n, u = (acc + d * t) / step;
       const fade = (i === 0 && k === 0) ? 0 : 1;
-      const o = rough * fade * (0.7 * vn(u / 3.1, sd) + 0.45 * vn(u * 0.9, sd + 7));
+      const o = rough * fade * (0.7 * vn(u / 3.1, sd) + 0.45 * vn(u * 0.9, sd + 7) + grain * 0.8 * vn(u * 0.42, sd + 13));
       out.push([Math.round(ax + (bx - ax) * t + nx * o), Math.round(ay + (by - ay) * t + ny * o)]);
     }
     acc += d;
@@ -89,18 +89,18 @@ const COAST = [
   [704, 566], [712, 552], [726, 552], [736, 568],
   ...shore([[736, 568], [790, 566], [846, 572], [900, 566], [958, 574]], 2, 12, 24),
   // the Hollowfen's north shore out past the Narrows to a low marsh point in the north-east
-  ...shore([[958, 574], [1000, 546], [1046, 526], [1072, 500]], 5, 13, 16),
+  ...shore([[958, 574], [1000, 546], [1046, 526], [1072, 500]], 6, 13, 12, 0.6),
   // Grave Head, a low point thrust north that pinches the Narrows
   [1072, 500], [1086, 470], [1104, 452], [1124, 450], [1140, 466], [1150, 492],
-  ...shore([[1150, 492], [1220, 486], [1300, 474], [1380, 458], [1440, 472], [1470, 500]], 6, 20, 16),
+  ...shore([[1150, 492], [1220, 486], [1300, 474], [1380, 458], [1440, 472], [1470, 500]], 9, 20, 11, 1),
   // its drowned east coast: a marsh peninsula, a drowned bight full of islets, then the long ragged south-east shore
-  ...shore([[1470, 500], [1490, 556], [1508, 612], [1500, 668], [1468, 708]], 14, 14, 9),
+  ...shore([[1470, 500], [1490, 556], [1508, 612], [1500, 668], [1468, 708]], 13, 14, 9, 1),
   // the drowned bight: a lagoon behind a barrier spit (open to the north), islets in it
   ...shore([[1468, 708], [1432, 748], [1412, 796], [1414, 846], [1440, 884], [1470, 900]], 6, 21, 10),
   [1470, 900], [1474, 860], [1476, 812], [1478, 770], [1484, 748], [1494, 760], [1496, 812], [1500, 862], [1504, 900],
   // the long ragged south-east shore: creeks, mud points
   ...shore([[1504, 900], [1500, 950], [1494, 990], [1450, 1030], [1390, 1066], [1330, 1110], [1270, 1160], [1220, 1210],
-    [1170, 1250], [1120, 1290], [1080, 1320]], 15, 14, 9),
+    [1170, 1250], [1120, 1290], [1080, 1320]], 13, 14, 9, 1.2),
   // the Kingsbay, a funnel: the fen's reedy east shore up to the head, the Black Cliffs, the Greenwood's sandy west shore
   ...shore([[1080, 1320], [1030, 1290], [990, 1240], [960, 1180], [934, 1120], [912, 1070], [890, 1032], [860, 1010]], 7, 15, 13),
   ...shore([[860, 1010], [800, 1004], [740, 1006], [690, 1014]], 1, 16, 24),
@@ -112,7 +112,7 @@ const COAST = [
     [118, 1226], [96, 1184]], 3, 18, 26),
   // the Wolfrun's mouth; the west coast: long beaches, Raven Bay and the Raven Head
   [96, 1184], [80, 1160], [64, 1152], [72, 1136],
-  ...shore([[72, 1136], [54, 1070], [60, 1000], [84, 950], [112, 905], [118, 860], [96, 828], [60, 800], [30, 762], [28, 700], [46, 630], [62, 590]], 3, 19, 22),
+  ...shore([[72, 1136], [54, 1070], [58, 1010], [86, 966], [128, 930], [150, 896], [148, 860], [120, 830], [80, 812], [38, 786], [22, 740], [28, 690], [46, 630], [62, 590]], 3, 19, 20),
 ];
 
 // shared borders
@@ -145,6 +145,10 @@ export default {
     blob(1446, 790, 6, 0.3), blob(1450, 846, 5, 1.6), blob(1528, 960, 6, 0.8), blob(1520, 1010, 5, 2.2), blob(1470, 1080, 6, 1.2),   // the drowned corner's islets
     blob(80, 1300, 11, 1.1),                                                           // Holy Isle off the Greenwood's cape
   ],
+
+  // the Drowned Heart: a ragged mere in the fen's middle, drawn as an outline
+  waters: [shore([[1128, 800], [1140, 770], [1170, 752], [1210, 746], [1250, 756], [1280, 780], [1286, 812], [1262, 840],
+    [1222, 850], [1180, 846], [1146, 830], [1128, 800]], 7, 22, 9, 1)],
 
   regions: {
     rime: [[-60, -60], [1580, -60], ...GULF.slice().reverse(), ...GREY.slice(1, -1).reverse(), [-60, 562]],
@@ -203,7 +207,6 @@ export default {
     { name: "Undercliff Tarn", x: 895, y: 914, rx: 10, ry: 6 },
     { name: "Frostmere", x: 150, y: 240, rx: 16, ry: 9 },
     { name: "Bergwater", x: 645, y: 296, rx: 16, ry: 9 },
-    { name: "The Drowned Heart", x: 1205, y: 795, rx: 76, ry: 48 },
     { name: "Saltgrave Pool", x: 1100, y: 495, rx: 10, ry: 6 },
     { name: "Causeway Mere", x: 1185, y: 545, rx: 10, ry: 6 },
     { name: "Bell Pool", x: 1275, y: 580, rx: 9, ry: 6 },
@@ -261,7 +264,7 @@ export default {
     { t: "The Drakefells", x: 700, y: 140, size: 7 },
     { t: "The Barrow Downs", x: 1270, y: 1150, size: 6 },
     { t: "The Whale Road", x: 700, y: 34, size: 11 },
-    { t: "The Western Ocean", x: 40, y: 760, size: 9 },
+    { t: "The Western Ocean", x: 60, y: 690, size: 9 }, { t: "Raven Bay", x: 92, y: 880, size: 6 },
     { t: "The Sunrise Sea", x: 1330, y: 290, size: 9 },
     { t: "The Southern Sea", x: 800, y: 1400, size: 9 },
   ],
@@ -276,9 +279,9 @@ export default {
     bramblewick: [340, 1232],
     gw4: [262, 1190],           // the Barrowfields, downland
     wolfrun: [190, 1132],
-    thistlecrag: [150, 1045],
-    kingstones: [160, 955],
-    ravenscar: [132, 888],      // the sea cliffs
+    thistlecrag: [140, 1056],
+    kingstones: [150, 972],
+    ravenscar: [168, 884],      // the sea cliffs
     blackbriar: [160, 805],
     cinderholt: [220, 740],
     gw5: [278, 668],            // the Warrens, in the hills under the Ravengate
@@ -297,7 +300,7 @@ export default {
     krakenfirth: [822, 240],
     skaldhold: [880, 292],      // at the head of Skald Bay
     jarlsfjord: [972, 330],     // the Jarl's Fjord, near the arm's tip
-    hl1: [1030, 560],           // the Grave Road, over the Narrows on the fen's north shore
+    hl1: [1033, 570],           // the Grave Road, over the Narrows on the fen's north shore
     saltgrave: [1092, 478],     // Saltgrave Strand, on Grave Head facing the Narrows
     hl2: [1175, 525],
     bellmarsh: [1265, 560],
