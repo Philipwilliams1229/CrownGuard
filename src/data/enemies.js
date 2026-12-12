@@ -113,6 +113,16 @@ export const ENEMIES = {
     note: "Where there is a river, they take it — paddling past your whole line to climb out at the bridge. No sword reaches them on the water; only shot does. Where there is no river, they simply run.",
   },
   dragon: { faction: "greenwood", hp: 3800, speed: 34, bounty: 120, armor: 0.3, size: 27, name: "DRAGON", boss: true, flying: true, atk: 0, atkRate: 0, castleDmg: 5, note: "Boss. Flies over the road — knights cannot block it." },
+  // ---- the chiefs' seconds in command (art/briefs/mini-bosses.md; 2026-12-12, placeholders) ----
+  // `lieutenant`: leads the last wave of his chapter's level 8; `slam` / `hurl` are engine/lieutenants.js
+  trollwarlord: {
+    faction: "greenwood", hp: 2500, speed: 38, bounty: 80, armor: 0.25, regen: 8, size: 25,
+    name: "THE TROLL WARLORD", boss: true, lieutenant: true, atk: 55, atkRate: 1250, castleDmg: 5, immSlow: true,
+    slam: { every: 7000, r: 56, dmg: 30, down: 2200 },
+    hurl: { every: 12000, first: 6000, range: 160, shock: 3500, fx: "boulder" },
+    summonEvery: 22000, summonFirst: 10000, summonAtStart: true, summonType: "troll", summonCount: 2,
+    note: "The dragon's war-leader: a troll in goblin-beaten plate with a chained boulder. He slams it down among your soldiers and walks on past them while they lie flat; he hurls it at a hall and stuns it; and his war-cry brings more trolls out of the wood. Nothing slows him, and he mends like any troll.",
+  },
 
   // ---- THE IRON KINGDOM ----
   // A real army: drilled, shielded, and it shoots back. The chapter after
@@ -228,6 +238,23 @@ export const ENEMIES = {
     bannerRange: 115, bannerSpeed: 0.3, bannerArmor: 0.2,
     note: "Boss. His banner drives the whole column faster and harder — every soldier near him is quicker and better armored, and he rides down the first two knights that try to hold him. Cut down the banner and the army falters.",
   },
+  // ---- the chiefs' seconds in command (art/briefs/mini-bosses.md; 2026-12-12, placeholders) ----
+  // `lieutenant`: leads the last wave of his chapter's level 8; `slam` / `hurl` are engine/lieutenants.js
+  gryphonmarshal: {
+    faction: "iron", hp: 2000, speed: 70, bounty: 70, armor: 0.45, guard: 3, size: 25,
+    name: "THE GRYPHON MARSHAL", boss: true, lieutenant: true, flying: true, atk: 0, atkRate: 900, castleDmg: 5,
+    airAtk: 80, airReach: 56,
+    hurl: { every: 10000, first: 5000, range: 140, shock: 3000, fx: "dive" },
+    summonEvery: 25000, summonFirst: 12000, summonAtStart: true, summonType: "gryphon", summonCount: 2,
+    // he ALWAYS lives through the fall and fights on afoot (marshalknight)
+    splitInto: ["marshalknight", 1], splitDrop: true, dropStun: 1200, deathSkin: "gryphonmarshalMount",
+    note: "The Lord Marshal's master of the sky on a white gryphon. He dives on a hall and stuns it, calls more gryphon riders down from the heights, and sails over every blocker you have. Bring the beast down and he always survives the fall, and fights on afoot.",
+  },
+  marshalknight: {
+    faction: "iron", hp: 1300, speed: 52, bounty: 40, armor: 0.55, guard: 2, size: 20,
+    name: "THE GRYPHON MARSHAL, AFOOT", boss: true, lieutenant: true, atk: 48, atkRate: 950, castleDmg: 5, immSlow: true,
+    note: "The Gryphon Marshal, thrown from his gryphon and still coming: heavy plate, two shields only steel can break, and a blade that cuts down knights.",
+  },
 
   // ---- THE HOLLOW COURT ----
   // The dead of a drowned kingdom. They come in floods, they keep coming
@@ -316,6 +343,18 @@ export const ENEMIES = {
     name: "THE HOLLOW KING", boss: true, atk: 40, atkRate: 1000, castleDmg: 5,
     summonEvery: 10000, summonFirst: 0, summonType: "skeleton", summonCount: 50,
     note: "Boss. The drowned crown itself. Stuns break against his will, half your magic drowns in him — and every few heartbeats he calls more dead out of the ground to walk in front of him. The court dies when the King does.",
+  },
+  // ---- the chiefs' seconds in command (art/briefs/mini-bosses.md; 2026-12-12, placeholders) ----
+  // `lieutenant`: leads the last wave of his chapter's level 8; `slam` / `hurl` are engine/lieutenants.js
+  headnecro: {
+    faction: "hollow", hp: 2900, speed: 40, bounty: 90, armor: 0.1, mres: 0.45, guard: 3, immStun: true, size: 24,
+    name: "THE HEAD NECROMANCER", boss: true, lieutenant: true, atk: 30, atkRate: 1100, castleDmg: 5,
+    // the mass raising: sixteen Risen up out of the road ahead of him at once
+    summonEvery: 9000, summonFirst: 2000, summonAhead: true, summonType: "skeleton", summonCount: 16,
+    raiseEvery: 3000,
+    // the drain: a beam at a soldier from outside sword reach, every drop of it healing him
+    rangedAtk: 26, rangedRange: 120, rangedRate: 1400, drain: 1,
+    note: "The Hollow King's bone priest. Every few seconds he drags sixteen Risen up out of the road in front of him, and from outside sword reach his beam drains your soldiers, every drop of it healing him. Three shields only steel can break, half your magic drowns in him, and stuns break on him.",
   },
 
   // ---- THE RIME CLANS (zone IV, art/ZONES-4-5.md) ----
@@ -422,6 +461,25 @@ export const ENEMIES = {
     // and his horn calls a longship in (where there is a beach)
     callLanding: { every: 26000, first: 12000, party: [["thrall", 10, 220], ["huscarl", 2, 520]] },
     note: "Boss. The lord of the clans on a war-mammoth. He rides down any three knights who stand in his way and gathers for another charge; his song freezes the halls he passes; and his horn calls a longship to the beach behind your lines. Nothing slows or stuns the mammoth. Cold-hardy: frost won't slow him.",
+  },
+  // ---- the chiefs' seconds in command (art/briefs/mini-bosses.md; 2026-12-12, placeholders) ----
+  // `lieutenant`: leads the last wave of his chapter's level 8; `slam` / `hurl` are engine/lieutenants.js
+  shieldmaiden: {
+    faction: "rime", hp: 2600, speed: 40, bounty: 85, armor: 0.3, mres: 0.2, size: 26, frostProof: true,
+    name: "THE SHIELD-MAIDEN", boss: true, lieutenant: true, atk: 50, atkRate: 1100, castleDmg: 5, immSlow: true,
+    // on her white bear: it rides down soldiers as the Jarl's mammoth does
+    trample: 2, trampleEvery: 3500,
+    freezeEvery: 12000, freezeFirst: 7000, freezeRange: 140, freezeFor: 4500,
+    // fell the bear and she always leaps clear and fights on afoot (maidenfoot)
+    splitInto: ["maidenfoot", 1], splitDrop: true, dropStun: 1000, deathSkin: "shieldmaidenBear",
+    note: "The Jarl's shield-maiden on a white war-bear. The bear rides down the first knights in her way; her song freezes the halls she passes. Bring the bear down and she leaps clear, and fights on afoot, angrier with every wound. Cold-hardy: frost won't slow her.",
+  },
+  maidenfoot: {
+    faction: "rime", hp: 1500, speed: 56, bounty: 45, armor: 0.35, guard: 2, size: 19, frostProof: true,
+    name: "THE SHIELD-MAIDEN, AFOOT", boss: true, lieutenant: true, atk: 40, atkRate: 850, castleDmg: 5, immSlow: true,
+    rage: { speed: 0.4, atk: 0.6 },
+    freezeEvery: 14000, freezeFirst: 4000, freezeRange: 120, freezeFor: 4000,
+    note: "The shield-maiden without her bear: two shields only steel can break, a frost song still on her lips, and every wound makes her quicker and fiercer.",
   },
   // ---- the sea monsters (engine/serpent.js) ----
   // NEUTRAL hazards (owner, 2026-10-04): they strike whatever is near the

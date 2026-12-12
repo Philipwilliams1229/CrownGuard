@@ -205,6 +205,12 @@ export default function Crownguard() {
     let saved = []; try { saved = JSON.parse(localStorage.getItem("crownguard.heroes") || "[]"); } catch { /* none */ }
     return [heroKey, ...(Array.isArray(saved) ? saved : []), ...Object.keys(HEROES)].filter((k, i, a) => HEROES[k] && a.indexOf(k) === i).slice(0, n);
   };
+  // a lieutenant's level (art/briefs/mini-bosses.md): the player's hero, and the chapter's fixed
+  // companion riding alongside (if the player already leads with him, the next of the saved band)
+  const heroesWith = ({ n = 2, with: w }) => {
+    const keys = HEROES[w] && w !== heroKey ? [heroKey, w] : [heroKey];
+    return [...keys, ...heroesFor(n + 1)].filter((k, i, a) => a.indexOf(k) === i).slice(0, n);
+  };
   const saveHeroes = (keys) => { try { localStorage.setItem("crownguard.heroes", JSON.stringify(keys)); } catch { /* private mode */ } };
   // which castle the works belong to: a campaign chapter, or a free-play realm
   const castleScope = useRef(null);
@@ -439,7 +445,7 @@ export default function Crownguard() {
     // several heroes on a level: its window's `heroes` (art/briefs/two-heroes.md; none yet), or a lab's window.__cgHeroes
     const want = lv.window?.heroes;
     const heroKeys = (import.meta.env.DEV && typeof window !== "undefined" && window.__cgHeroes)
-      || (Array.isArray(want) ? want : want > 1 ? heroesFor(want) : null);
+      || (Array.isArray(want) ? want : want > 1 ? heroesFor(want) : want?.with ? heroesWith(want) : null);
     initGame(lv.gold, false, loadCastle(castleScope.current), heroKeys ? { heroKeys } : {});
     const g = G.current;
     g.ckLevel = lv.id;

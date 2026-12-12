@@ -358,6 +358,7 @@ function runOnce(opts, quiet, planName) {
   const zs = g.zoneStats;
   const zone = (zs ? ` | ships ${zs.ships} sunk ${zs.sunk} landed ${zs.landed} lost ${zs.lost} shrouds ${zs.shrouds}${Object.entries(zs).filter(([k]) => !["ships", "sunk", "landed", "lost", "shrouds"].includes(k)).map(([k, v]) => ` ${k} ${v}`).join("")}` : "")
     + (g.reformed ? ` | reformed ${g.reformed}` : "")
+    + (g.lieutSeen ? ` | lieutenant: seen ${g.lieutSeen} slams ${g.lieutSlams || 0} hurls ${g.lieutHurls || 0}` : "")
     + (g.wallCasts ? ` | wizard-casts ${g.wallCasts}` : "") + (g.sweeps ? ` | sweeps ${g.sweeps}` : "") + (g.netted ? ` | netted ${g.netted}` : "") + (g.rowsSet ? ` | barricades ${g.rowsSet}` : "")
     + (g.wxTrace ? ` | ${g.weather?.kind} k at each horn ${g.wxTrace.join(" ")}` : "")
     + (g.squalls ? ` | ${g.weather?.kind || "weather"} x${g.squalls}${g.bolts ? ` bolts ${g.bolts}` : ""}${g.boltArcs ? ` arcs ${g.boltArcs}` : ""}${g.duds ? ` duds ${g.duds}` : ""}${g.hallsStruck ? ` halls-struck ${g.hallsStruck}` : ""}${g.spooked ? ` spooked ${g.spooked}` : ""}${g.poolStrikes ? ` pool-strikes ${g.poolStrikes} (${g.poolHits || 0} hit)` : ""}${g.rocks ? ` rocks ${g.rocks} halls-burned ${g.hallsBurned || 0}` : ""}` : "");

@@ -48,7 +48,10 @@ export const HOLLOW_LEVELS = [
       // ...seven twenty-five-wave levels to hold it...
       {
         id: "hl3", name: "Wightwood", realm: "wightwood", labelAbove: true,
-        window: { from: 6, to: 23, count: 25, push: 1.2 }, gold: 600,
+        // the Head Necromancer's level (art/briefs/mini-bosses.md): he leads the last wave, Ysolde rides along
+        window: { from: 6, to: 23, count: 25, push: 1.4, heroes: { n: 2, with: "ysolde" },
+          lieut: { type: "headnecro", guard: [["wraith", 4, 1500], ["skeleton", 20, 180]] } }, gold: 600,
+        weather: { kind: "bloodmoon", strength: 0.9 },
         blurb: "A drowned forest of white trees. Plague ghasts burst over your line here — kill them far from your knights, or regret it.",
       },
       {

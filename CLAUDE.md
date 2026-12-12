@@ -1479,6 +1479,24 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   `concept/lt-troll-r2.js` (horns, legs under the kilt), `lt-gryphon-r2-1.js` (A's plumed helm) / `-r2-2.js` (B's winged helm),
   `lt-maiden-r2.js` (bear rebuilt: pillar legs, bear joints). Private Artifact "Crownguard Lieutenant Concepts, Round 2"
   (https://claude.ai/artifact/2pMbSGSgeia7RNX3X1Wppk), also asking which bone priest (plain or fixed). Awaiting the picks.
+  **PAUSED and WIRED IN as placeholders** (2026-12-12, owner: "put a pause on this ... I'm redesigning characters in another
+  session ... use what we have as placeholders and go ahead and wire it all in"; on branch claude/sharp-darwin-kqdtja, not
+  main): figures `src/render/pix/fig-{trollwarlord,gryphonmarshal,headnecro,shieldmaiden}.js` (copies of lt-troll-r2,
+  lt-gryphon-r2-1, lt-necro-b-fix, lt-maiden-r2; side view only, no views); PIX `trollwarlord`, `gryphonmarshal` (+ riderless
+  `gryphonmarshalMount`), `marshalknight` (afoot: the unhorsed knight's figure), `headnecro`, `shieldmaiden` (+ `shieldmaidenBear`),
+  `maidenfoot` (afoot: the huscarl's figure). Enemies (enemies.js, `boss` + `lieutenant`, so the boss theme plays): Troll Warlord
+  2500 hp (`slam` downs soldiers 2.2 s and frees whoever they held, `hurl` stuns a hall 3.5 s, calls 2 trolls every 22 s), Gryphon
+  Marshal 2000 + 1300 afoot (dive `hurl`, calls 2 gryphon riders, always survives the fall), Head Necromancer 2900 (16 Risen a
+  toll every 9 s, a 120-reach beam that heals him for all it takes: `drain` now works on ranged blows), Shield-maiden 2600 + 1500
+  afoot (bear tramples 2, frost song, afoot she rages). `src/engine/lieutenants.js` runs `slam` / `hurl` (after rimeTick).
+  Levels: `window.lieut` { type, guard } appends him and his guard to the last wave (waves.js); `window.heroes: { n: 2, with }`
+  fields the player's hero plus the fixed companion (CrownguardGame.jsx `heroesWith`; if he already leads, the next saved one);
+  `push` 1.2 (hl3 1.4); weather 0.9 (the fog's `back: true` rolls it back in over the last wave, weather.js fogTick); a 7500
+  first-win purse (`LIEUT_GIFT`, campaign.js); the map shows the boss skull for now; Field Guide rows "Ground slam" / "Hurls at
+  halls". `sim.mjs` prints `lieutenant: seen / slams / hurls`. Seeds 1-2, both doctrines, before -> after (castle damage summed):
+  gw4 1515 -> 1776, Kestrel 3888 -> 4495, Wightwood 3388 -> 4411, Glacier Foot 3154 -> 3538; all held, none stuck (the sims field
+  one hero). Not seen in a live battle in a browser (rigshot.html shows every figure drawing). Weak: the specials have no clips
+  of their own on the board (slam / dive / mass raising play the attack), no front / back views, the afoot forms borrow figures.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in

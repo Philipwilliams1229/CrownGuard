@@ -93,3 +93,12 @@ The Jarl rides a war-mammoth; his shield-maiden rides a great white bear.
   the troll warlord are new bodies, the gryphon marshal can start from the redrawn gryphon (`fig-gryphon.js`),
   the necromancer from `fig-necromancer`. A concept round comes first (next step).
 - Field Guide rows, the map marker's look, and the victory card's gift words.
+
+
+## Status (2026-12-12): paused, wired in as placeholders
+
+The owner paused the concept rounds (characters are being redesigned in another session) and asked for the current drawings
+to go in as placeholders. Everything above is built except: a marker of its own (the boss skull for now), the story clue,
+real special clips (slam, dive, mass raising use the attack clip), front / back views. Details and numbers: CLAUDE.md,
+the wishlist's "Mid-chapter mini-bosses". When the redesigned characters land, replace the four fig files and the afoot
+forms (`marshalknight`, `maidenfoot` in pixrigs.js) and keep the type names.

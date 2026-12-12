@@ -51,7 +51,10 @@ export const IRON_LEVELS = [
       // ...seven of twenty-five into the heartland...
       {
         id: "kestrel", name: "Kestrel Head", realm: "kestrel", short: "Kestrel",
-        window: { from: 6, to: 20, count: 25 }, gold: 960,
+        // the Gryphon Marshal's level (art/briefs/mini-bosses.md): he leads the last wave, Hale rides along
+        window: { from: 6, to: 20, count: 25, push: 1.2, heroes: { n: 2, with: "hale" },
+          lieut: { type: "gryphonmarshal", guard: [["gryphon", 4, 900]] } }, gold: 960,
+        weather: { kind: "storm", strength: 0.9 },
         blurb: "Gryphons come in off the strait on the sea wind, high over every knight you post. Moor a boat off the beach, and bring magic to pull them down.",
       },
       {

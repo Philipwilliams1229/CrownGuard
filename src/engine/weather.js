@@ -421,7 +421,14 @@ const fogTick = (g, w, def, sdt, combat) => {
     const target = (n - 1 + f) / N;
     if (target > w.fogP) w.fogP += (target - w.fogP) * Math.min(1, sdt / FOG_EASE);
   }
-  const r = fogThickness(w.fogP), peak = def.peak ?? 1, floor = Math.min(peak, def.floor || 0);
+  let r = fogThickness(w.fogP);
+  // `back` (the lieutenant's level, art/briefs/mini-bosses.md): the fog rolls back in for the LAST
+  // wave, thickening to its peak over that wave's first ~20 s of fighting
+  if (def.back && n >= N && n > 0) {
+    if (combat) w.fogBack = Math.min(1, (w.fogBack || 0) + sdt / 20);
+    r = Math.max(r, w.fogBack || 0);
+  } else w.fogBack = 0;
+  const peak = def.peak ?? 1, floor = Math.min(peak, def.floor || 0);
   w.thick = r;                           // 0..1 of the way from its floor to its peak (the painter's sun)
   w.k = floor + (peak - floor) * r;
   w.phase = r >= 0.999 ? "squall" : r > 0 ? "easing" : floor > 0 ? "lingering" : "calm";

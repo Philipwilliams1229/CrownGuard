@@ -21,7 +21,7 @@ export const RIGS = {};
 const PAINTERS = {};
 Object.assign(RIGS, RIMEBEAST_RIGS); Object.assign(PAINTERS, RIMEBEAST_PAINTERS);
 // (a flier's walk sheet is its wingbeat, on the clock, not the ground it covers)
-const FLIERS = new Set(["bat", "dragon", "gryphon", "gryphonMount", "wraith", "wight", "icedrake", "eagle"]);
+const FLIERS = new Set(["bat", "dragon", "gryphon", "gryphonMount", "gryphonmarshal", "gryphonmarshalMount", "wraith", "wight", "icedrake", "eagle"]);
 for (const type of Object.keys(PIX)) RIGS[type] = { box: pixBox(type), fightN: 4, pix: true, fly: FLIERS.has(type) };
 
 // A raised foe's whole figure is turned to a corpse: the baked pixels keep their light and shade

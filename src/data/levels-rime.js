@@ -33,7 +33,10 @@ export const RIME_LEVELS = [
         blurb: "A narrow sound where the wolf-riders muster. The road rounds its head, and the longships run up it and beach behind your line — mid-march." },
       // ...seven twenty-five-wave levels into the north...
       { id: "glacierfoot", name: "Glacier Foot", realm: "glacierfoot", short: "Glacier Foot",
-        window: { from: 6, to: 22, count: 25 }, gold: 800,
+        // the Shield-maiden's level (art/briefs/mini-bosses.md): she leads the last wave, Sir Aldric rides along
+        window: { from: 6, to: 22, count: 25, push: 1.2, heroes: { n: 2, with: "aldric" },
+          lieut: { type: "shieldmaiden", guard: [["berserker", 6, 700]] } }, gold: 800,
+        weather: { kind: "blizzard", strength: 0.9 },
         blurb: "Two meltwater channels pour from under the glacier. The road crosses onto the island between them — the best ground on the board, and the serpent's." },
       { id: "sealrocks", name: "The Seal Rocks", realm: "sealrocks", short: "Seal Rocks",
         window: { from: 7, to: 24, count: 25 }, gold: 850,

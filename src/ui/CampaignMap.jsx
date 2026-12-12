@@ -161,7 +161,8 @@ function WaypointMarkers({ progress }) {
     <g style={{ pointerEvents: "none" }} shapeRendering="crispEdges">
       {order.map((lv, i) => {
         const won = !!progress.cleared[lv.id], open = isUnlocked(lv.id, progress);
-        const boss = lv.index === lv.chapter.levels.length - 1;
+        // (a lieutenant's level wears the boss skull too, for now: art/briefs/mini-bosses.md asks for a marker of its own)
+        const boss = lv.index === lv.chapter.levels.length - 1 || !!lv.window?.lieut;
         const kind = won ? "flag" : boss ? (open ? "boss" : "bossShut") : open ? "open" : "shut";
         const p = won ? flagPixels(FLAG_STYLE, 0) : shieldPixels(SHIELD_STYLE, kind);
         const [x, y] = lv.pos, X = x - p.ax / p.sc, Y = y - p.ay / p.sc, w = p.w / p.sc, h = p.h / p.sc;

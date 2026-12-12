@@ -22,6 +22,7 @@ import { isBuilt, fights, shocked } from "./build.js";
 import { layBands, bandSoldiers } from "./bandplay.js";
 // zone IV: landings, the frost shroud (fights = built and not frozen), weather
 import { rimeTick, seaborne } from "./rime.js";
+import { lieutTick } from "./lieutenants.js";
 import { registerSeaTools, seaHold } from "./serpent.js";
 import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
@@ -1412,6 +1413,7 @@ export function updateGame(g, dt) {
   // `weather` / `landings` and every army without a freezer.
   tickWeather(g, sdt, tms);
   if (!g.paused) rimeTick(g, sdt, tms);
+  if (!g.paused) lieutTick(g, sdt, tms);
   // who owns which id this frame — the damage ledger resolves through this
   g._towerById = new Map(g.towers.map((t) => [t.id, t]));
   if (g.bands) for (const b of g.bands) g._towerById.set(b.id, b);
@@ -2338,7 +2340,9 @@ export function updateGame(g, dt) {
               mark.shield = false; mark.shieldCd = 6500;
               g.effects.push({ type: "flash", x: mark.x, y: mark.y - 6, ttl: 300 });
             } else {
+              const was = mark.hp;
               mark.hp -= e.rangedAtk;
+              drainOn(e, was - Math.max(0, mark.hp), tms);   // the Head Necromancer's beam drinks what it takes
               g.effects.push({ type: "hit", x: mark.x, y: mark.y - 10, ttl: 200 });
               if (mark.hp <= 0) killUnit(g, markTower, mark);
             }

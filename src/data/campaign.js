@@ -78,7 +78,10 @@ export const CHAPTERS = [
       // ...eight twenty-five-wave levels to hold it...
       {
         id: "gw4", name: "The Barrowfields", realm: "barrowfields", short: "Barrowfields",
-        window: { from: 6, to: 23, count: 25, finale: "muster" }, gold: 750,
+        // the Troll Warlord's level (art/briefs/mini-bosses.md): he leads the last wave, Wren rides along
+        window: { from: 6, to: 23, count: 25, finale: "muster", push: 1.2, heroes: { n: 2, with: "wren" },
+          lieut: { type: "trollwarlord", guard: [["troll", 4, 1400]] } }, gold: 750,
+        weather: { kind: "fog", strength: 0.9, back: true },
         blurb: "Trolls out of the mounds, shamans chanting the wounded whole. Kill the healers first, and save something heavy for the trolls.",
       },
       {
@@ -190,6 +193,14 @@ export const KING_GIFT = 10000;
 for (const lv of LEVELS) if (lv.window?.boss) CROWN_GIFTS[lv.id] = {
   gold: KING_GIFT, from: "a gift from the king",
   note: `for clearing ${/^the /i.test(lv.chapter.name) ? lv.chapter.name.replace(/^T/, "t") : `the ${lv.chapter.name}`}: spend it on Castle Works below, or from the campaign map`,
+};
+// ...and the crown's purse for felling each chief's second in command (art/briefs/mini-bosses.md):
+// the first win of a level whose last wave a lieutenant leads (`window.lieut`)
+export const LIEUT_GIFT = 7500;
+const LIEUT_NAMES = { trollwarlord: "the Troll Warlord", gryphonmarshal: "the Gryphon Marshal", headnecro: "the Head Necromancer", shieldmaiden: "the Shield-maiden" };
+for (const lv of LEVELS) if (lv.window?.lieut) CROWN_GIFTS[lv.id] = {
+  gold: LIEUT_GIFT, from: "a purse from the crown",
+  note: `for felling ${LIEUT_NAMES[lv.window.lieut.type] || "the enemy's second in command"}: spend it on Castle Works below, or from the campaign map`,
 };
 export const firstWinGift = (levelId, firstClear) => (firstClear ? CROWN_GIFTS[levelId]?.gold || 0 : 0);
 export const giftWords = (levelId) => CROWN_GIFTS[levelId] || CROWN_GIFTS[LEVELS[0]?.id];
