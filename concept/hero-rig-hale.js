@@ -27,7 +27,7 @@ const span = (y0, y1, f) => { const o = {}; for (let y = y0; y <= y1; y++) o[y] 
 export const BONES = { thigh: 6.8, shin: 6.5, ankle: 2.4, spine: 20, neck: 2, upper: 7.2, fore: 6.8, shN: -5.5, shF: 6.5, hipN: -1.6, hipF: 1.6 };
 // his legs are 0.72 of the game figure's (13.3 vs 18.6); the first pass scaled strides by that and the walk read stiff at
 // 1x, so strides and lifts keep 0.9 of the game's numbers (the hips' sink 0.8)
-const LK = 0.9, DK = 0.8;
+const LK = 1.0, DK = 0.8;
 const adapt = (p, spread = true) => {
   const o = { ...p }, k = spread ? 0.85 : 0;
   if (o.fN) o.fN = [o.fN[0] * LK + BONES.hipN * k, o.fN[1] * LK];
@@ -44,10 +44,11 @@ const HEAD = cut(F0, { 4: [17, 20], 5: [15, 22], 6: [14, 23], 7: [14, 23], 8: [1
 // The navy skirt below it is drawn as a poly on P that swings with the legs (skirt() below).
 const CHEST = cut(F0, { ...span(18, 28, () => [14, 23]), 29: [13, 23], 30: [13, 23] });   // col 0 = idle x 13
 const CHEST_B = cut(B0, { 20: [10, 20], ...span(21, 31, () => [10, 19]), 32: [10, 20], 33: [10, 21] });   // back row r = idle r - 2
-const DIAMOND = [".G.", "GGg", ".g."];
+// the gold LOZENGE on the skirt, as the picked idle draws it (1-3-5-3-1): never a cross (owner: no religious symbols)
+const DIAMOND = ["..G..", ".GGG.", "GGGGg", ".GGg.", "..g.."];
 const PAUL_N = cut(F0, { 18: [7, 14], 19: [7, 14], ...span(20, 24, () => [6, 14]) });   // anchor idle (10, 21)
 const PAUL_F = cut(F0, span(19, 23, () => [23, 28]));                                   // anchor idle (25, 21)
-const BOOT = ["anNNNna.", "annNNNNa", "aaaaaaaa"], BOOT_TOE = ["anNNa...", "aNNNNa..", ".annNNa.", "..aaaa.."];
+const BOOT = ["anNNNna.", "annNNNNa", "aaaaaaaa"], BOOT_TOE = ["anNNa...", "aNNNNa..", ".annNNa.", "..aaaa.."], BOOT_HEEL = [".......a", "anNNNNNa", "annNNNa.", "aaaaa..."];
 const BOOT_F = [".aNNNa.", "anNNNna", "aaaaaaa"], BOOT_B = [".annna.", "anNNNna", "aaaaaaa"];
 // from behind (concept/hero-new-hale-back.js: its row r is the idle's r - 2): the helm's bowl, brim and coif; the back
 // plate, belt and skirt with the arms painted out; both pauldrons
@@ -82,18 +83,22 @@ const W = 92, H = 80, OX = 36.5;
 const legSide = (sh, h, k, an, z, lift) => {
   sh.tube([h, k, an], [3.3, 3.0, 2.6], STEEL, z, { lit: (u) => u < 0.45 });
   sh.tube([[k[0] + 0.5, k[1]], [k[0] + 0.51, k[1]]], 2.6, STEEL, z + 0.05);
-  const toe = lift > 0.8 && k[0] - an[0] > 2;
-  sh.stamp(toe ? BOOT_TOE : BOOT, an[0], an[1] + BONES.ankle, z + 0.2, toe ? { ax: 3, ay: 3 } : { ax: 3, ay: 2 });
+  // the boot: heel first as the leading foot comes down (toe up), flat while planted, pushing off on the toe behind
+  const toe = lift > 0.5 && k[0] - an[0] > 1.5, heel = !toe && an[0] - h[0] > 3 && lift < 1.2;
+  if (toe) sh.stamp(BOOT_TOE, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 3 });
+  else if (heel) sh.stamp(BOOT_HEEL, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 3 });
+  else sh.stamp(BOOT, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
 };
 // the navy skirt from the belt to the knee: one cloth (body "skirt"), its hem carried by the knees so the stride swings it,
 // a beat late at the back; the gold hem and diamond ride on it
 const skirt = (sh, P, top, kA, kB, lagX, z, o = {}) => {
   const fw = Math.max(kA[0], kB[0]), bk = Math.min(kA[0], kB[0]), hy = P[1] - 0.6, w = o.w ?? 5.6;
-  const front = Math.max(P[0] + w, fw + 2.6), back = Math.min(P[0] - w, bk - 2.6) + R.clamp(lagX, -2.5, 2.5);
-  const pts = [[top[0] - w + 0.2, top[1]], [top[0] + w - 0.2, top[1]], [front, hy - 0.4], [(front + P[0]) / 2, hy + 0.4], [(back + P[0]) / 2, hy + 0.4], [back, hy - 0.4]];
+  const front = Math.min(o.maxFront ?? 1e9, Math.max(P[0] + w, fw + 2.6)), back = Math.min(P[0] - w, bk - 2.6) + R.clamp(lagX, -2.5, 2.5);
+  const open = R.clamp((fw - P[0]) * 0.35, 0, 1.6);   // the leading knee lifts the front of the hem and opens it
+  const pts = [[top[0] - w + 0.2, top[1]], [top[0] + w - 0.2, top[1]], [front, hy - 0.4 - open], [(front + P[0]) / 2, hy + 0.4 - open * 0.5], [(back + P[0]) / 2, hy + 0.4], [back, hy - 0.4]];
   sh.poly(pts, "bBc", z, { body: "skirt" });
   sh.line([back + 2.2, hy - 1], [front - 2.2, hy - 1], "G", z + 0.01);
-  if (o.diamond) sh.stamp(DIAMOND, P[0] + (o.dx ?? 0.5), P[1] - 4.5, z + 0.02, { ax: 1, ay: 1 });
+  if (o.diamond) sh.stamp(DIAMOND, P[0] + (o.dx ?? 0.5), P[1] - 5, z + 0.02, { ax: 2, ay: 2 });
 };
 // the cloak: a chain hanging from the back of his shoulders whose tail lags the chest by two beats and overshoots
 const cloak = (sh, F, z, side = -1) => {
@@ -123,7 +128,7 @@ const drawSide = (sh, F, o = {}) => {
   // angle, held nearly vertical in the near fist, its butt kept ~1.5 px off the ground so it bobs with the step
   const a = p.upright != null ? p.upright : p.level != null ? p.level : haftAngle(sk);
   const plantedButt = R.clamp(hdN[1] / Math.max(0.3, Math.cos(a)) + 0.6, -30, -8), pl = R.clamp(p.plant || 0, 0, 1);
-  const butt = p.upright != null ? hdN[1] / Math.cos(a) + 1.5 : p.buttT != null ? p.buttT * 0.9 : -GRIP + (plantedButt + GRIP) * pl;
+  const butt = p.upright != null ? hdN[1] / Math.cos(a) + 2.5 : p.buttT != null ? p.buttT * 0.9 : -GRIP + (plantedButt + GRIP) * pl;
   // the far arm: on his belt (the march), or solved onto the haft (both hands on it), as fig-captain does
   const hipK = R.clamp(p.hip ?? 0, 0, 1), g0 = along(hdN, a)(p.grip ?? -10), belt = [P[0] + 5, P[1] - 9];
   const gp = [g0[0] + (belt[0] - g0[0]) * hipK, g0[1] + (belt[1] - g0[1]) * hipK], side = hipK > 0.5 ? -1 : 1;
@@ -134,7 +139,9 @@ const drawSide = (sh, F, o = {}) => {
   // the trunk in pieces: skirt on the hips, chest on C (leading or trailing the hips with lean / rx), pauldrons on the
   // shoulders (they counter-swing with the twist), helm on N
   const vx = C[0] - lag1.C[0];
-  skirt(sh, P, [C[0] * 0.35 + P[0] * 0.65, P[1] - 9.5], kN, kF, -vx * 1.5, 3.9, { diamond: true });
+  // in the march the skirt's front stays behind the carried haft (at least 2 px of clear between them)
+  const haftX = (y) => hdN[0] - Math.tan(a) * (y - hdN[1]);
+  skirt(sh, P, [C[0] * 0.35 + P[0] * 0.65, P[1] - 9.5], kN, kF, -vx * 1.5, 3.9, { diamond: true, maxFront: p.upright != null ? haftX(P[1]) - 2.5 : undefined });
   sh.stamp(CHEST, C[0], C[1], 4.2, { ax: 5, ay: 2 });
   // the top of the far sleeve, drawn over the chest's far edge and under the pauldron, so the pauldron always sits on an
   // arm (it read as a loose fist on the attack's coil, where the rest of that arm is behind his back)
@@ -148,6 +155,7 @@ const drawSide = (sh, F, o = {}) => {
   sh.stamp(HEAD, N[0], N[1], 6, { ax: 7, ay: 14 });
   // the near arm: one gambeson sleeve shoulder to wrist (no line at the elbow), the steel gauntlet on the haft, the pauldron
   sh.tube([sN, eN, hdN], [2.9, 2.5, 2.1], "bBc", 7, { body: "sleeveN", weld: true });
+  if (p.upright != null) { const Bq = along(hdN, a); sh.rod(Bq(-3.5), Bq(3.5), "Nn", 7.15); }   // the haft over the forearm, under the fist
   fist(sh, hdN, 7.2);
   sh.stamp(PAUL_N, sN[0], sN[1], 7.5, { ax: 3, ay: 3 });
   return p.free ? sk : { ...sk, eF: fa.mid, hdF: fa.end, sF: sF2, p: { ...p, aF: [0, 1, side < 0 ? 1 : 0] } };
@@ -180,7 +188,7 @@ const drawView = (sh, F, s) => {
   sh.poly([[tx - w + 0.4, P[1] - 9.5], [tx + w - 0.4, P[1] - 9.5], [sx * 0.5 + w + 0.3, hem(right) - 0.4], [sx * 0.5 + 1.5, hem(right) + 0.4], [sx * 0.5 - 1.5, hem(left) + 0.4], [sx * 0.5 - w - 0.3, hem(left) - 0.4]], "bBc", Z.skirt, { body: "skirt" });
   sh.line([sx * 0.5 - w + 1, hem(left) - 0.6], [sx * 0.5 + w - 1, hem(right) - 0.6], "G", Z.skirt + 0.01);
   if (front) {
-    sh.stamp(DIAMOND, sx * 0.5 + 0.5, P[1] - 4.5, Z.skirt + 0.02, { ax: 1, ay: 1 });
+    sh.stamp(DIAMOND, sx * 0.5 + 0.5, P[1] - 5, Z.skirt + 0.02, { ax: 2, ay: 2 });
     sh.stamp(CHEST, tx, bob, Z.torso, { ax: 5, ay: 2 });
     sh.stamp(PAUL_F, shF[0], shF[1], Z.paulF, { ax: 2, ay: 2 });
     sh.stamp(HEAD, V.N[0], V.N[1], Z.head, { ax: 7, ay: 14 });
@@ -201,7 +209,7 @@ const drawView = (sh, F, s) => {
 const carry = (c) => ({ ...c, pose: (ph) => { const a = Math.cos(ph * Math.PI * 2); return { ...c.pose(ph), aN: [1.25 + 0.05 * a, 0.95, 0], wrist: 0 }; } });
 // the side march (third pass): the near fist forward at the side, the halberd upright in it (8 degrees forward, rocking a
 // degree with the step), the far arm FREE, swinging against the legs; the game's legs, bob and twist unchanged
-const march = (c) => ({ ...c, pose: (ph) => { const q = c.pose(ph), a = Math.cos(ph * Math.PI * 2); return { ...q, aN: [1.15 + 0.03 * a, 0.95, 0], wrist: 0, upright: 0.12 + 0.02 * Math.sin(ph * Math.PI * 4), free: 1, hip: 0, aF: [0.12 + 0.42 * a, 0.92, 0] }; } });
+const march = (c) => ({ ...c, pose: (ph) => { const q = c.pose(ph), a = Math.cos(ph * Math.PI * 2); return { ...q, twist: (q.twist || 0) + 0.9, aN: [1.17 + 0.03 * a, 0.95, 0], wrist: 0, upright: 0.13 + 0.015 * Math.sin(ph * Math.PI * 4), free: 1, hip: 0, aF: [-0.1 + 0.3 * a, 0.9, 0] }; } });
 const SIDE = {
   walk: march(clipOf(GAME.walk)),
   // the high finish: the same fist carried a little further out (reach up to +0.13 round t 0.72) so the upright haft
