@@ -578,3 +578,28 @@ ONLY the head changes (helm / face / hair / neck join); the body below the shoul
   under it across the brow, steel tones as on Aldric's helm, no hat-like droop. Version 1: refine the helm as drawn.
   Version 2: redraw it from scratch with the three-quarter turn shown in the helm itself (the brim an ellipse, the
   bowl's highlight off-centre, a chin strap), whatever reads best at 1x.
+
+# Round 16: Ysolde's face a bit bigger, with her blue eyes
+
+Owner (2026-12-12): "Can we make ysildes face a bit bigger as well? And I liked her blue eyes. Any way we can do
+that here?" ("as well" = as Wren's face grew in `concept/hero-new-wren-jaw-2.js`: one row taller, a real profile, a
+small mouth.) Her blue eyes are the ones in rounds 2-5 (`concept/hero-r5-ysolde-base.js`): storm blue irises.
+
+Start from `concept/hero-new-ysolde-2.js` (the pick). ONLY the head changes: face, the hair framing it, hood edge.
+Everything from the shoulders down, the staff and its light stay pixel for pixel (prove it with a pixel diff of the
+rows / columns you did not touch). Same 34 x 56 grid, same line colour, same palette plus at most 2 new legend
+colours for the eyes (a blue iris that reads against her pale skin and hair, e.g. a mid storm blue and a lighter
+glint). The eye must read as BLUE at 2x and not vanish at 1x: a 1-px navy lash over a 1-2 px blue iris works; a
+single dark dot does not. Keep the blink in the idle. No religious symbols.
+
+- `concept/hero-new-ysolde-eyes-1.js` (tag `ysolde_eyes1`): the smallest change. Face about one row taller and / or
+  one column wider, blue eyes, a small mouth if it fits. Her head must not outgrow Wren's (`hero-new-wren-jaw-2.js`).
+- `concept/hero-new-ysolde-eyes-2.js` (tag `ysolde_eyes2`): a step further. The face opened up: hair pulled back
+  from the cheek so more skin shows, eyes 2 px wide with blue iris and a glint, brow, nose shadow, mouth; head no
+  bigger than `concept/hero-new-ysolde-face-b.js`'s.
+
+Check: `node scripts/hero-style-render.mjs mod=<file> tag=<tag>` until "checks ok";
+`python3 scripts/hero-ref-compare.py tag=<tag>` (line share 0.33-0.42, brightness 70-95; ignore overlap). Look at
+`.shots/hs_<tag>_sheet.png` at 1x and enlarged beside `hs_wren_jaw2_idle.png` and `hs_aldric_new_idle.png`.
+Report: what changed, the diff proof, the numbers, what is weak (say NOT CHECKED for anything you did not look at).
+Own only your one file. No git commands that change anything. About 40 tool calls.
