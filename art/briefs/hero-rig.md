@@ -265,3 +265,10 @@ block makes the back as wide as the waist with the pauldrons seated on its top c
 ONE solid block from shoulder to hip: no background between a hanging arm and the trunk, no step in under the pauldrons.
 
 ## Ninth pass: the owner, on Hale: "Ok and then can you add a blue feather to hale?"
+Ninth pass DONE and republished (last seen = `-v9.js`; weak spots `art/briefs/hero-rig-notes-v10.json`): Hale's blue feather
+(`feather` drawer in hero-rig-hale.js): in the helm's band at the back of the crown on his left (away from the halberd),
+~8 px, 3-4 px of colour, the tabard's light blue on the upper / outer half, mid blue the rest, dark only as a 1-px shade, a
+pale quill, a gentle curve back; every clip and view; the tip lags (board: lag skeletons; cut: a head spring). Sent back
+once (it first read as a dark grey spike). The owner also asked "What's repose 2?": shown a picture (pick, re-pose 1,
+re-pose 2: today's game stance, sword upright before the chest, shield tucked behind, more red cape and skirt); their pick
+is still open (`.shots/aldric_reposes.png`).

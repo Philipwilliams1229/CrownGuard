@@ -176,10 +176,16 @@ const HORN_AT = (P) => [P[0] + 4.4, P[1] - 7], HANG = 1.75, HANG_O = { back: 1.4
 // navy line, lit on its upper-left edge, a pale quill down it ending short of the tapered tip. R0 = its root on the crown, [vx, vy]
 // its rest line, [tx, ty] the tip's throw (lag or spring). One design projected per view by the caller.
 const feather = (sh, R0, vx, vy, tx, ty, z) => {
-  const tip = [R0[0] + vx + tx, R0[1] + vy + ty], mid = [R0[0] + vx * 0.5 + tx * 0.35 + vy * 0.06, R0[1] + vy * 0.5 + ty * 0.3 - vx * 0.06];
-  sh.tube([R0, mid, tip], [1.2, 2, 0.7], "bBc", z, { lit: (u) => u < 0.9 });
-  const q = [mid[0] + (tip[0] - mid[0]) * 0.6, mid[1] + (tip[1] - mid[1]) * 0.6];
-  sh.line(mid, q, "w", z + 0.01);
+  // a gentle curve: the vane bows out (up / forward of its line) and the tip carries the throw; 3 px of colour at its widest
+  const L = Math.hypot(vx, vy) || 1, nx = -vy / L, ny = vx / L, bow = 1.3;
+  const at = (t) => [R0[0] + vx * t + tx * t * t + nx * bow * Math.sin(Math.PI * t), R0[1] + vy * t + ty * t * t + ny * bow * Math.sin(Math.PI * t)];
+  const pts = [at(0), at(0.28), at(0.55), at(0.82), at(1.08)];
+  // light blue over its upper / outer half, mid blue the rest, the dark blue only as the 1-px shade on its lower edge
+  sh.tube(pts, [1.5, 3.3, 3, 1.7, 0.4], { d: "b", b: "B", l: "c" }, z, { lit: () => true, tone: (i, j, ch, T) => {
+    if (ch === T.d) return null;   // the 1-px shade on its lower edge stays
+    const A = [sh.gx(pts[0][0]), sh.gy(pts[0][1])], Bq = [sh.gx(pts[4][0]), sh.gy(pts[4][1])];
+    return (Bq[0] - A[0]) * (j - A[1]) - (Bq[1] - A[1]) * (i - A[0]) < 0 ? T.l : T.b; } });   // light over the upper / outer half
+  { const q = (t) => { const p = at(t); return [p[0] + nx * 0.3, p[1] + ny * 0.3]; }; sh.line(q(0.3), q(0.74), "w", z + 0.01); }   // the quill, toward the shaded edge so the light half reads   // the pale quill, short of the tip
 };
 // the feather's throw from the head's motion a beat ago (the board's lag skeletons), or from the cutscene's head spring
 const featherThrow = (F, S, gain = 1) => {
