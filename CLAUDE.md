@@ -1413,8 +1413,19 @@ A sketch means a sketch: the owner asked for quick layouts before any detailed a
 advisor's fix pass in `style-<region>-fix.js`, recipes and the ONE MAP rules in `art/briefs/worldmap-patch-fixes.md`: the
 Crownlands' water and houses, the Hollowfen's road, flat stepped tones), lab `worldmap-style-lab.html?mod=<region>[-fix]`.
 Review page: private Artifact "Crownguard World Map: the continent and the look" (slug be5f223e-274b-4372-9e70-0181af304825;
-`node scripts/worldmap-page.mjs out=<dir>/index.html`, then publish_files with slug + base_version). Awaiting the owner's
-verdict on the look. The whole map at this detail (~4800 px square) must ship as pre-baked tiles per sun, moving bits live.
+`node scripts/worldmap-page.mjs out=<dir>/index.html`, then publish_files with slug + base_version). The whole map at this detail (~4800 px square) must ship as pre-baked tiles per sun, moving bits live.
+**The look is APPROVED** (owner, 2026-12-12: "I think that feels right!"), with notes (word for word in
+`art/briefs/worldmap-look-r2.md`): small details matter most (every water has a source and an end), the FIRST pass's glacier
+is the one to keep, the Rimewater's fjords are winding troughs not triangles, towns / villages / hamlets in every region in
+its own style, and dilapidated outposts and castles. **Level 8 of every chapter will be a new mid-chapter boss** (owner, same
+day; not built, not designed), so each 8th level's place on the map is a boss seat, the most significant place in its region
+after the last level's: the Barrowfields (a goblin-held walled burgh among king-barrows, `style-greenwood-barrow.js`),
+Glacier Foot (the jarl's ring-fort, inside `style-rime-r2.js`), Wightwood (a half-drowned keep-town in a dead wood,
+`style-hollow-wightwood.js`), Kestrel Head (a walled port with the Marshal's sea-keep and fleet, `style-crown-kestrel.js`).
+Round 2 files `style-<region>-r2.js`; the advisor's fix list `art/briefs/worldmap-look-r2-fixes.md` (three seats must not be
+three ovals: Kingshold keeps the only true ring; a coast board shows open sea); page `node scripts/worldmap-page2.mjs
+out=<dir>/index.html` (reads `scripts/worldmap-page2.json`). Patches moved a few layout features (fjord lines, Ford Mere,
+the Wight Pool's size, Kestrel's stop): `layout-final.js` has not followed yet.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
