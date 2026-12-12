@@ -180,7 +180,36 @@ const drawSide = (sh, F, o = {}) => {
 const FOOT_F = [".aNNa.", "aNbNNa", "aNNNna", "annnna", ".aaaa."];          // the toe cap, end on
 const FOOT_UP = [".aNNa.", "aNbNna", ".anna.", "..aa.."];             // a lifted foot: smaller, the sole tucked under
 // a lifted foot reads as lifted: it rises a little more than the view's default and its knee comes up with it
-const liftLegs = (V) => { for (const l of V.legs) { const up = Math.min(1.6, l.lift * 0.5); l.foot = [l.foot[0], l.foot[1] - up]; l.knee = [l.knee[0], Math.min(l.knee[1] - up * 0.7, l.foot[1])]; } return V; };
+// Toward / away from us the step must read at 1x (as the game's fig-archer-views.js does): the LIFTED leg bends (its
+// boot rises 3-4 px and tucks a pixel toward the centre line, the knee sits low in the leg and a pixel out, so a kink
+// shows), the planted leg stays straight under its hip, the hips shift a pixel over the planted foot, and the hands
+// rise and fall 2 px against the legs. V.hem = which side's hem lifts over the raised knee (0 none).
+const liftLegs = (V) => {
+  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1);
+  for (const l of V.legs) {
+    l.hip = [l.hip[0] + shift, l.hip[1]];
+    const up = Math.min(3.6, l.lift * 1.15), tuck = Math.min(1, l.lift * 0.4);
+    l.foot = [l.foot[0] - l.side * tuck, l.foot[1] - up];
+    const k = 0.5 + Math.min(0.14, l.lift * 0.05), out = Math.min(1, l.lift * 0.4);
+    l.knee = [l.hip[0] + (l.foot[0] - l.hip[0]) * k + l.side * out, l.hip[1] + (l.foot[1] - l.hip[1]) * k];
+  }
+  V.sx += shift; V.N = [V.N[0] + shift, V.N[1]];
+  for (const arm of V.arms) {
+    const same = V.legs.find((l) => l.side === arm.side), other = V.legs.find((l) => l.side !== arm.side);
+    const dy = R.clamp((same.lift - other.lift) / 3, -1, 1) * 2;     // the hand comes up as the opposite foot plants
+    arm.hd = [arm.hd[0], arm.hd[1] - dy]; arm.el = [arm.el[0], arm.el[1] - dy * 0.5]; arm.dy = dy;
+  }
+  V.hem = Math.abs(d) > 1.2 ? (d > 0 ? a.side : b.side) : 0;
+  return V;
+};
+// the hem over a raised knee lifts a pixel: the stamp's lower rows on that side move up, its last row there goes
+const liftHem = (rows, cx, side, r0) => {
+  if (!side) return rows;
+  const g = rows.map((r) => [...r]), H = g.length, inC = (i) => (side < 0 ? i <= cx : i > cx);
+  for (let j = r0; j < H; j++) for (let i = 0; i < g[0].length; i++) if (inC(i)) g[j - 1][i] = j - 1 >= r0 ? rows[j][i] : g[j - 1][i];
+  for (let i = 0; i < g[0].length; i++) if (inC(i)) g[H - 1][i] = ".";
+  return g.map((r) => r.join(""));
+};
 const drawFront = (sh, F) => {
   const V = liftLegs(viewPose(F, BONES, 1, { sway: 0.55 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const step = Math.sin(F.ph * TAU * 2 - 1.9), t = 1.6 * Math.sin(F.ph * TAU * 2 - 1.3);
@@ -189,7 +218,7 @@ const drawFront = (sh, F) => {
   sh.stamp(QUIVER, sx - 9, C[1] + 0.5 + by, 1.5, { ax: 3, ay: 11 });
   const [aN, aF] = V.arms;
   // the bow upright in the far fist, at her side; the fist rises and falls a pixel with the arm's swing
-  const bh = [sx + 11.5, C[1] + 7.5 + by + Math.round(-aF.fwd * 0.6)];
+  const bh = [sx + 11.5, C[1] + 7.5 + by - Math.round(aF.dy)];
   armOf(sh, aF.sh, [sx + 9.5, C[1] + 4.5], bh, 2, true);
   sh.line([bh[0] - 2.5, bh[1] - 20], [bh[0] - 2.5, bh[1] + 20], "c", 2.2);
   sh.tube([[bh[0] - 1.5, bh[1] - 21], [bh[0] + 1, bh[1] - 11], [bh[0] + 1.6, bh[1]], [bh[0] + 1, bh[1] + 11], [bh[0] - 1.5, bh[1] + 21]], BOW_R, "nNb", 2.4, { lit: (u) => u < 0.45 });
@@ -201,7 +230,7 @@ const drawFront = (sh, F) => {
     sh.stamp(l.lift > 1.2 ? FOOT_UP : FOOT_F, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: l.lift > 1.2 ? 3 : 4 });
   }
   const hem = Math.round(-0.9 * Math.sin(F.ph * TAU * 2 - 0.4));
-  sh.stamp(nudge(HIPS, [5, 9, 0, 15], hem), sx, P[1], 5, { ax: 7, ay: 7, ...GREEN });
+  sh.stamp(liftHem(nudge(HIPS, [5, 9, 0, 15], hem), 7, V.hem, 6), sx, P[1], 5, { ax: 7, ay: 7, ...GREEN });
   sh.stamp(CHEST, sx + Math.round(Math.sin(F.ph * TAU) * 0.6), C[1], 5.1, { ax: 7, ay: 3, ...GREEN });
   const hN0 = [V.N[0], V.N[1] + by + Math.round(R.clamp((lag1.N[1] - sk.N[1]) * 0.8, -1, 1))];
   softHead(sh, hN0, 5.8, -(1 + 1.2 * (1 + Math.sin(F.ph * TAU * 2 - 2.2))), step);
@@ -216,7 +245,7 @@ const drawFront = (sh, F) => {
 // The BACK stack (art/briefs/views-artist.md; here higher z = nearer us = further behind her):
 //   1 bow, 2-2.5 legs, 3.6 fists, 4.3 arms, 5 cloak + mantle + quiver, 5.6 ponytail, 6 head.
 const BK_HEAD = cut(BK0, { 0: [10, 24], 1: [10, 24], 2: [10, 24], 3: [10, 24], 4: [10, 24], 5: [10, 24], 6: [10, 24], 7: [10, 24], 8: [10, 24], 9: [10, 24], 10: [11, 24], 11: [11, 22], 12: [11, 22], 13: [11, 22], 14: [11, 22], 15: [11, 22], 16: [11, 22] });   // x0 = 10, y0 = 0
-for (const [j, r] of [[11, "aShhhhhhhhha"], [12, "aSooHhhHHhha"], [13, "aSoHHHhHhHha"], [14, "asaoHhhHhhha"], [15, "..ashHhhhha."], [16, "..aaaGGggaa."]]) BK_HEAD[j] = BK_HEAD[j].slice(0, 1) + r + BK_HEAD[j].slice(13);
+for (const [j, r] of [[11, "aooHHHHHHhha"], [12, "aooHHHHHHhha"], [13, "aooHHHHHHhha"], [14, "aooHHHHHhhha"], [15, "..aoHHHHhha."], [16, "..aaaGGggaa."]]) BK_HEAD[j] = BK_HEAD[j].slice(0, 1) + r + BK_HEAD[j].slice(13);
 const BK_TIP = [0, 2, 10, 14];        // the feather's tip (stamp rows / cols)
 const BK_BODY = (() => {
   const rows = cut(BK0, { 10: [23, 28], 11: [23, 28], 12: [23, 28], 13: [23, 28], 14: [23, 28], 15: [23, 28], 16: [23, 28], 17: [8, 28], 18: [8, 28], 19: [8, 28], 20: [8, 28], 21: [8, 28], 22: [10, 26], 23: [10, 26], 24: [10, 26], 25: [10, 26], 26: [9, 26], 27: [9, 26], 28: [10, 25], 29: [10, 26], 30: [10, 26], 31: [10, 26], 32: [10, 26], 33: [10, 26], 34: [10, 26], 35: [10, 26], 36: [10, 26], 37: [10, 26], 38: [10, 26] });   // x0 = 8, y0 = 10 (the quiver's fletchings stand from row 10)
@@ -249,7 +278,7 @@ const drawBack = (sh, F) => {
   // fists (small, no highlight), then both arms at one depth just over the torso, under the cloak and quiver
   for (const a of [aN, aF]) sh.tube([a.hd, [a.hd[0] + 0.01, a.hd[1]]], 1.8, "sSS", 3.6);
   for (const a of [aN, aF]) { sh.tube([a.sh, a.el], [3, 2.5], "fFv", 4.3); sh.tube([a.el, [a.hd[0], a.hd[1] - 1]], [2.4, 2.1], "Nbb", 4.35); }
-  sh.stamp(BK_BODY.slice(19), P[0] + sx * 0.5, P[1], 5, { ax: 9, ay: 7, body: "cloak", fill: "fFv" });
+  sh.stamp(liftHem(BK_BODY.slice(19), 9, V.hem, 6), P[0] + sx * 0.5, P[1], 5, { ax: 9, ay: 7, body: "cloak", fill: "fFv" });
   sh.stamp(BK_BODY.slice(0, 20), sx + Math.round(Math.sin(F.ph * TAU) * 0.6), sk.C[1], 5.1, { ax: 9, ay: 11, body: "cloak", fill: "fFv" });
   // the cloak's hem swings a beat behind the step, side to side, 2-3 px at its corners
   const hs = 2.2 * Math.sin(F.ph * TAU - 1.6), cx = P[0] + sx * 0.5, hy = P[1] + 2;
