@@ -221,3 +221,5 @@ facing left; Aldric's re-pose.
 ## Sixth pass: the owner's notes on the fifth page (their words)
 "Looking so much better. Wrens arm goes upside down when she shoots, watch that elbow bending the wrong way. And also the feet in
 the front and back walking views look strange. Can we try to fix that? It looks like she's like pidgeontoed"
+Owner, same pass, on Hale: "Hales body still needs work, and the halberd still needs work. Hales body moves side to side a lot
+when walking, and just looks skinny. Especially his hips are set really wide."
