@@ -272,3 +272,17 @@ pale quill, a gentle curve back; every clip and view; the tip lags (board: lag s
 once (it first read as a dark grey spike). The owner also asked "What's repose 2?": shown a picture (pick, re-pose 1,
 re-pose 2: today's game stance, sword upright before the chest, shield tucked behind, more red cape and skirt); their pick
 is still open (`.shots/aldric_reposes.png`).
+
+## Tenth pass: owner notes relayed from the handover session (session_01WzVf1kKcNbCCx8oHtANB5K), their words
+Typed there by mistake about the FOURTH-pass page; the other session says the owner stands by them. Not yet confirmed
+in this session: prepare, but republish only after the owner confirms here.
+"osric took some major steps back this round. Can you bring back his animations from the last round? the arm in this
+attack is awful. and the carrying the weapon down does not look good."
+"hale also needs some more work. In the attack animation it looks like the far arm is going through his body. And that
+same arm (his left arm) is weidly pegged to his body. and there is that cape thing. Can you make that like a sideways off
+the shoulder cape thing? that would cover that shoulder in teh walking animation. from the back and from the front."
+Then, on the ninth-pass page: "ah ok i see this looks much better now. Hales back view still needs a touch up, the
+shoulder armour is visible outside of the cape. heres the type of shit im tryna pull" + `art/briefs/ref/hale-cape-ref.png`
+(a costume photo, for the cape's CUT only: a half-cape worn off ONE shoulder, held by two leather straps crossing the chest
+diagonally, covering that shoulder and arm, falling in long folds to about the knee, longer at the back).
+`-v10.js` = the ninth pass (what the owner saw last).

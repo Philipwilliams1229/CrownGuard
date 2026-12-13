@@ -1,0 +1,460 @@
+// The hero rig: CAPTAIN HALE (picked idle: concept/hero-new-hale-face-3.js) animated on the game's skeleton.
+// Poses are the game's own: src/render/pix/fig-captain.js's CLIPS (idle, walk, attack, sweep, spin) are imported and only
+// rescaled to this build (shorter legs, a longer body); the halberd's angle is the game's `haftAngle` read from
+// THIS skeleton's near forearm, its far hand solved onto the haft (or onto the belt) with rig.js `ik`, as the game
+// does. concept/hero-rig.js draws it. Brief: art/briefs/hero-rig-artist.md.
+// Fourth pass: + idle (the game's, 8 f 1800 ms), sweep (the game's six-frame Halberd Sweep, 600 ms), levy (Sound the
+// Levy, keyed here: the horn from his belt to his mouth in the free hand, chest filled, blown, lowered; 14 f 1300 ms).
+// drawSide and the stamps are exported for the cutscene file (concept/hero-rig-hale-cut.js): it passes springs (o.S),
+// late trunk stamps (o.dl) and the rolling boot (o.roll).
+import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
+import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-hale-face-3.js";
+import { CLIPS as BK } from "./hero-new-hale-back.js";
+import { CLIPS as GAME, haftAngle } from "../src/render/pix/fig-captain.js";
+
+export const NAME = "Captain Hale on the game's skeleton";
+// x / y: the blade's smear only (free-flying light, exempt from the loose-part check through FX)
+// e / f / j: the levy horn (an ox horn: dark, body, lit), banded in the gold G / g at its bell and mouthpiece
+export const LEGEND = { ...L0, x: "#f2f6fc", y: "#c8d2e4", e: "#8a6a46", f: "#cfb486", j: "#efe0b8" };
+export const FX = "xy";
+// steel on a tube (legs, fists, halberd fittings): lit body, light patch, the dark tone only on the lower-right edge
+// (owner, third pass: "lighten up his armor again")
+const STEEL = { d: "d", b: "l", l: "w" }, STEEL_M = { d: "d", b: "m", l: "l" };
+const F0 = IDLE.idle.frames[0], FBL = IDLE.idle.frames[4], B0 = BK.stand.frames[0];   // frame 4 = the idle's blink
+// cut(rows, { row: [x0, x1] }): the cells in those ranges, "." elsewhere; column 0 = the smallest x0
+const cut = (rows, ranges) => { const x0 = Math.min(...Object.values(ranges).map((r) => r[0])), x1 = Math.max(...Object.values(ranges).map((r) => r[1])); const ys = Object.keys(ranges).map(Number); const out = []; for (let y = Math.min(...ys); y <= Math.max(...ys); y++) { const r = ranges[y]; out.push([...Array(x1 - x0 + 1)].map((_, i) => (r && x0 + i >= r[0] && x0 + i <= r[1] ? rows[y][x0 + i] : ".")).join("")); } return out; };
+const span = (y0, y1, f) => { const o = {}; for (let y = y0; y <= y1; y++) o[y] = f(y); return o; };
+
+// ---- his bones, in this figure's pixels: hips 15 above the ground (the idle's short greaves under a long body),
+// the shoulders 20 above the hips. Second pass: in the side view the hips sit 1.6 px either side of the centre (the
+// game's walk: the feet's paths almost on one line, so the legs scissor and pass); the shoulders stay three-quarter wide.
+// FRONT / BACK set their own hip width (viewPose hipW).
+export const BONES = { thigh: 6.8, shin: 6.5, ankle: 2.4, spine: 20, neck: 2, upper: 7.2, fore: 6.8, shN: -5.5, shF: 6.5, hipN: -1.6, hipF: 1.6 };
+// his legs are 0.72 of the game figure's (13.3 vs 18.6); the first pass scaled strides by that and the walk read stiff at
+// 1x, so strides and lifts keep 0.9 of the game's numbers (the hips' sink 0.8)
+const LK = 1.0, DK = 0.8;
+const adapt = (p, spread = true) => {
+  const o = { ...p }, k = spread ? 0.85 : 0;
+  if (o.fN) o.fN = [o.fN[0] * LK + BONES.hipN * k, o.fN[1] * LK];
+  if (o.fF) o.fF = [o.fF[0] * LK + BONES.hipF * k, o.fF[1] * LK];
+  if (typeof o.drop === "number") o.drop *= DK;
+  if (typeof o.grip === "number") o.grip *= 0.9;
+  return o;
+};
+const clipOf = (c, spread = true) => ({ ...c, pose: (ph) => adapt(c.pose(ph), spread) });
+
+// ---- stamps cut from the picked idle (column 0 = idle x 11 for the head and torso) ----
+const HEAD_R = { 4: [17, 20], 5: [15, 22], 6: [14, 23], 7: [14, 23], 8: [11, 26], 9: [11, 27], 10: [11, 26], 11: [12, 25], 12: [14, 23], 13: [14, 23], 14: [14, 23], 15: [14, 23], 16: [14, 23], 17: [15, 22] };
+const HEAD = cut(F0, HEAD_R), HEAD_BLINK = cut(FBL, HEAD_R);
+// the mouth (stamp row 13, columns 8-9: the rose "oo" under the moustache): open = dark red (art/HERO-DIRECTION.md "Draft
+// face rules": an open mouth is dark red), half = one rose and one dark
+const mouthed = (rows, m) => rows.map((r, j) => (j === 13 ? r.slice(0, 8) + m + r.slice(10) : r));
+export const headOf = (blink, mouth = 0) => { const h = blink ? HEAD_BLINK : HEAD; return mouth > 0.66 ? mouthed(h, "rr") : mouth > 0.33 ? mouthed(h, "or") : h; };
+// the CHEST with the arms painted out: gorget line, breastplate (two lames), belt. Pinned to C (idle x 18, row 20).
+// The navy skirt below it is drawn as a poly on P that swings with the legs (skirt() below).
+const CHEST = cut(F0, { ...span(18, 28, () => [14, 23]), 29: [13, 23], 30: [13, 23] });   // col 0 = idle x 13
+const CHEST_B = cut(B0, { 20: [10, 20], ...span(21, 31, () => [10, 19]), 32: [10, 20], 33: [10, 21] });   // back row r = idle r - 2
+// the gold LOZENGE on the skirt, as the picked idle draws it (1-3-5-3-1): never a cross (owner: no religious symbols)
+const DIAMOND = ["..G..", ".GGG.", "GGGGg", ".GGg.", "..g.."];
+const PAUL_N = cut(F0, { 18: [7, 14], 19: [7, 14], ...span(20, 24, () => [6, 14]) });   // anchor idle (10, 21)
+const PAUL_F = cut(F0, span(19, 23, () => [23, 28]));                                   // anchor idle (25, 21)
+const BOOT = ["anNNNna.", "annNNNNa", "aaaaaaaa"], BOOT_TOE = ["anNNa...", "aNNNNa..", ".annNNa.", "..aaaa.."], BOOT_HEEL = [".......a", "anNNNNNa", "annNNNa.", "aaaaa..."];
+const BOOT_F = [".aNNNa.", "anNNNna", "aaaaaaa"], BOOT_B = [".annna.", "anNNNna", "aaaaaaa"];
+// from behind (concept/hero-new-hale-back.js: its row r is the idle's r - 2): the helm's bowl, brim and coif; the back
+// plate, belt and skirt with the arms painted out; both pauldrons
+const HEAD_B = cut(B0, { 6: [13, 16], 7: [11, 18], 8: [10, 19], 9: [10, 19], 10: [7, 22], 11: [6, 23], 12: [7, 22], 13: [8, 21], 14: [10, 19], 15: [10, 19], 16: [10, 19], 17: [10, 19], 18: [10, 19], 19: [11, 18] });
+// a TRUE FRONT head for the walk toward us (fourth pass): the kettle helm's dome and brim seen straight on (a ring lit on
+// its left, the brim's underside dark steel over the face so the navy lashes stand clear), both eyes (2-px navy lash over a
+// steel glint and the brown iris), the grey moustache and the rose mouth, the mail coif down both cheeks. In the idle's own
+// letters, light from the upper left: the right half a tone darker (shaded skin, the iris without its glint row's light skin);
+// never a mirrored half.
+export const HEAD_F = [
+  ".......aaaa.......",
+  ".....aamlwmaa.....",
+  "....amllwwmmda....",
+  "....amllmmmdda....",
+  "..aaamlmmmmddaaa..",
+  ".amlwlaaaaaaammda.",
+  "amlllllmmmmmmmddda",
+  ".aammmmmmmmmdddaa.",
+  "...adddddddddda...",
+  "...amSaaSSaasda...",
+  "...amSliSSlisda...",
+  "...amSSSkSSssda...",
+  "...amSllllllsda...",
+  "....adsSoossda....",
+];
+const PAUL_BN = cut(B0, span(20, 25, () => [19, 26]));   // the near (screen right) pauldron, anchor back (22, 22)
+const PAUL_BF = cut(B0, span(21, 25, () => [3, 10]));    // the far one, anchor back (7, 22)
+
+// ---- the halberd: one size in every pose (fig-captain's LEN / GRIP / HK, sized to the idle's 55-px halberd) ----
+const LEN = 55, GRIP = 22, HK = 1.15;   // the idle's length: planted upright, the head's top is level with the helm's top (owner: "even thinner now")
+// a point along the haft: t from the near fist toward the tip, s across it (+ = the blade's side)
+const along = (hd, a, bs = 1) => { const d = [Math.sin(a), -Math.cos(a)], n = [-d[1] * bs, d[0] * bs]; return (t, s = 0) => [hd[0] + d[0] * t + n[0] * s, hd[1] + d[1] * t + n[1] * s]; };
+// THE HALBERD (owner: "the halberd still needs work"; the game's captain and the picked idle): a long brown haft (2 px of wood
+// in the navy line), the head well above the helm: a tall steel spike 6 px above the blade, a forward crescent axe blade taller
+// than wide (about 9 px tall, 6 out, both horns pointed, its cutting edge lit), a smaller pointed back beak, steel langets down
+// to a gold collar, the red tassel just under it. Drawn in whole art px along the haft (u down from the tip, v across, + = the
+// blade's side) so it is one drawing in every pose and view, turned with the haft (never a turned bitmap).
+const BLADE = { d: "m", b: "l", l: "l" }, IRON = { d: "d", b: "m", l: "l" };
+const halberd = (sh, hd, a, butt, z, o = {}) => {
+  const len = o.len ?? LEN, B = along(hd, a, o.bs ?? 1), tipT = butt + len, H = (u, v = 0) => B(tipT - u, v);
+  sh.tube([B(butt), H(15)], 2, { d: "n", b: "N", l: "N" }, z, { lit: () => true });                       // the haft
+  sh.tube([B(butt), B(butt + 1.4)], 2, IRON, z + 0.01, { lit: () => true });                               // the butt's ferrule
+  const k = o.hook ?? 1;                                                                                  // the back beak
+  sh.poly([H(7.6, -0.8), H(8.2, -0.8 - 1.8 * k), H(10.6, -0.8 - 3.4 * k), H(10, -0.8 - 1.6 * k), H(11, -0.8)], IRON, z + 0.05);
+  sh.poly([H(6.2, 0.8), H(5, 3), H(4, 5.6), H(5.8, 7.2), H(9.4, 7.9), H(13, 7.2), H(15, 5.6), H(13.8, 3.2), H(12.2, 1.8), H(11.6, 0.8)], BLADE, z + 0.06);   // the crescent blade
+  sh.line(H(6.6, 6.4), H(12.2, 6.4), "w", z + 0.065);   // one px inside the navy rim                                                         // its cutting edge in the light
+  sh.tube([H(0.3), H(2.2), H(14.2)], [1, 1.9, 1.9], IRON, z + 0.07, { lit: () => true });                  // the spike and langets
+  sh.tube([H(14.2), H(15.8)], 2.1, "gGG", z + 0.08, { lit: () => true });                                   // the gold collar
+  const w = R.clamp(o.tw ?? 0, -3, 3), t0 = H(16, 2.6), t1 = [t0[0] + w * 0.45, t0[1] + 2.2], t2 = [t0[0] + w * 0.8, t0[1] + 4];
+  sh.tube([t0, t1, t2], [1.2, 1.4, 1], "rRP", z + 0.09);                                                  // the tassel
+};
+const fist = (sh, hd, z) => sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2.5, STEEL, z);
+
+const W = 92, H = 80, OX = 36.5;
+// ---- shared pieces of the second pass ----
+// a leg: ONE steel tube that tapers (cuisse 3.3 > knee 3.0 > greave 2.6: 5-6 px of colour, the idle's width), the knee
+// cop a separate plate over it, the leather boot (toe-off on a lifted, trailing foot)
+const legSide = (sh, h, k, an, z, lift, roll = null) => {
+  sh.tube([h, k, an], [4.0, 3.5, 3.1], STEEL, z, { lit: (u) => u < 0.45 });
+  sh.tube([[k[0] + 0.5, k[1]], [k[0] + 0.51, k[1]]], 3.5, STEEL, z + 0.05);
+  // the boot: heel first as the leading foot comes down (toe up), flat while planted, pushing off on the toe behind
+  if (roll != null) return bootPoly(sh, an, roll, z + 0.2);
+  const toe = lift > 0.5 && k[0] - an[0] > 1.5, heel = !toe && an[0] - h[0] > 3 && lift < 1.2;
+  if (toe) sh.stamp(BOOT_TOE, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 3 });
+  else if (heel) sh.stamp(BOOT_HEEL, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 3 });
+  else sh.stamp(BOOT, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
+};
+// the navy skirt from the belt to the knee: one cloth (body "skirt"), its hem carried by the knees so the stride swings it,
+// a beat late at the back; the gold hem and diamond ride on it
+const skirt = (sh, P, top, kA, kB, lagX, z, o = {}) => {
+  const fw = Math.max(kA[0], kB[0]), bk = Math.min(kA[0], kB[0]), hy = P[1] - 0.6, w = o.w ?? 7.4;
+  const front = Math.min(o.maxFront ?? 1e9, Math.max(P[0] + w, fw + 2.6)), back = Math.min(P[0] - w, bk - 2.6) + R.clamp(lagX, -2.5, 2.5);
+  const open = R.clamp((fw - P[0]) * 0.35, 0, 1.6);   // the leading knee lifts the front of the hem and opens it
+  const pts = [[top[0] - w + 0.2, top[1]], [top[0] + w - 0.2, top[1]], [front, hy - 0.4 - open], [(front + P[0]) / 2, hy + 0.4 - open * 0.5], [(back + P[0]) / 2, hy + 0.4], [back, hy - 0.4]];
+  sh.poly(pts, "bBc", z, { body: "skirt" });
+  sh.line([back + 2.2, hy - 1], [front - 2.2, hy - 1], "G", z + 0.01);
+  if (o.diamond) sh.stamp(DIAMOND, P[0] + (o.dx ?? 0.5), P[1] - 5, z + 0.02, { ax: 2, ay: 2 });
+};
+// the cloak: a chain hanging from the back of his shoulders whose tail lags the chest by two beats and overshoots
+const soft = (v, lim) => lim * Math.tanh(v / lim);   // a soft limit: a tip is thrown far, never snapped flat at a wall
+const cloak = (sh, F, z, side = -1, throwX = 0) => {
+  const { sk, lag1, lag2 } = F, { C, P } = sk;
+  const v1 = C[0] - lag1.C[0], v2 = lag1.C[0] - lag2.C[0], vy = P[1] - lag2.P[1];
+  const sway = (sk.p.sway || 0) * 0.7, tip = R.clamp(-(v1 * 1.6 + v2 * 2.2) + sway + throwX, throwX ? -4.5 : -4, throwX ? 4.5 : 4), mid = R.clamp(-(v1 * 1.2 + v2 * 0.8) + sway * 0.5, -2.5, 2.5);
+  const lift = R.clamp(-vy * 1.2, -1.5, 1.5);
+  const X = (x) => C[0] + side * x;
+  sh.poly([[X(1), C[1] - 0.5], [X(6), C[1] - 0.5], [X(9.5) + mid * 0.5, C[1] + 6], [X(10.5) + mid, P[1] - 3], [X(11.5) + tip, P[1] + 3 + lift], [X(7.5) + tip * 0.8, P[1] + 4 + lift], [X(4) + tip * 0.5, P[1] + 2], [X(3), P[1] - 6]], "bBc", z, { body: "cloak" });
+};
+// the blade's smear on the fastest frames (fig-captain.js fx): a pale fan from where the haft was a beat ago to now
+// dir "up": the attack's rising blade (the angle falls); "down": the Halberd Sweep coming round (the angle rises)
+const smear = (sh, F, a, len, z, dir = "up") => {
+  const L = dir === "up" ? F.at(F.ph - 0.1) : F.lag1, a0 = haftAngle(L), [hx, hy] = F.sk.hdN, [gx, gy] = L.hdN;
+  if ((dir === "up" ? a0 - a : a - a0) < 0.5) return;
+  const n = 8, at = (t, r) => { const q = a0 + (a - a0) * t; return [gx + (hx - gx) * t + Math.sin(q) * r, gy + (hy - gy) * t - Math.cos(q) * r]; };
+  const out = [], inn = [];
+  for (let i = 0; i <= n; i++) { const t = 0.3 + 0.7 * (i / n); out.push(at(t, len)); inn.unshift(at(t, len - len * 0.35 * ((i / n) ** 1.3) - 1)); }
+  sh.poly([...out, ...inn], { d: "y", b: "x", l: "x" }, z, { noLine: true });
+};
+
+// the levy horn: a small curved ox horn held at `hd` (the far fist), its mouthpiece end `back` px behind the fist along `ang`
+// (0 = straight forward, negative = up), curling up toward the bell; a gold band at the bell and at the mouthpiece
+const horn = (sh, hd, ang, z, o = {}) => {
+  const u = [Math.cos(ang), Math.sin(ang)], n = [u[1], -u[0]], bk = o.back ?? 3.2, L = o.len ?? 6.4, cu = o.curl ?? 1.4;
+  const at = (t, s = 0) => [hd[0] + u[0] * t + n[0] * s, hd[1] + u[1] * t + n[1] * s];
+  const pts = [at(-bk, -0.3 * cu), at(-bk * 0.3, 0.1 * cu), at(L * 0.45, 0.45 * cu), at(L, cu)];
+  sh.tube(pts, [1.3, 1.8, 2.5, 3.3], "efj", z, { lit: (q) => q < 0.7 });
+  sh.line(at(L + 0.4, cu - 3), at(L + 0.4, cu + 3), "G", z + 0.01);   // the gold rim across the bell's mouth
+  sh.dot(...at(-bk * 0.55, -0.2 * cu), "G", z + 0.02);
+  return at(L + 0.6, cu * 1.1);   // the bell's mouth
+};
+// where the horn hangs: the front of his belt (the levy's hand takes it from here)
+const HORN_AT = (P) => [P[0] + 4.4, P[1] - 7], HANG = 1.75, HANG_O = { back: 1.4, len: 4.6, curl: 1 };
+// THE BLUE FEATHER (owner: "can you add a blue feather to hale?"): one feather set in the helm's band at the back of the crown,
+// on his LEFT (away from the halberd), sweeping up and back, ~8 px, 2-3 px wide at its widest; the tabard's blues (b / B / c) in the
+// navy line, lit on its upper-left edge, a pale quill down it ending short of the tapered tip. R0 = its root on the crown, [vx, vy]
+// its rest line, [tx, ty] the tip's throw (lag or spring). One design projected per view by the caller.
+const feather = (sh, R0, vx, vy, tx, ty, z) => {
+  // a gentle curve: the vane bows out (up / forward of its line) and the tip carries the throw; 3 px of colour at its widest
+  const L = Math.hypot(vx, vy) || 1, nx = -vy / L, ny = vx / L, bow = 1.3;
+  const at = (t) => [R0[0] + vx * t + tx * t * t + nx * bow * Math.sin(Math.PI * t), R0[1] + vy * t + ty * t * t + ny * bow * Math.sin(Math.PI * t)];
+  const pts = [at(0), at(0.28), at(0.55), at(0.82), at(1.08)];
+  // light blue over its upper / outer half, mid blue the rest, the dark blue only as the 1-px shade on its lower edge
+  sh.tube(pts, [1.5, 3.3, 3, 1.7, 0.4], { d: "b", b: "B", l: "c" }, z, { lit: () => true, tone: (i, j, ch, T) => {
+    if (ch === T.d) return null;   // the 1-px shade on its lower edge stays
+    const A = [sh.gx(pts[0][0]), sh.gy(pts[0][1])], Bq = [sh.gx(pts[4][0]), sh.gy(pts[4][1])];
+    return (Bq[0] - A[0]) * (j - A[1]) - (Bq[1] - A[1]) * (i - A[0]) < 0 ? T.l : T.b; } });   // light over the upper / outer half
+  { const q = (t) => { const p = at(t); return [p[0] + nx * 0.3, p[1] + ny * 0.3]; }; sh.line(q(0.3), q(0.74), "w", z + 0.01); }   // the quill, toward the shaded edge so the light half reads   // the pale quill, short of the tip
+};
+// the feather's throw from the head's motion a beat ago (the board's lag skeletons), or from the cutscene's head spring
+const featherThrow = (F, S, gain = 1) => {
+  const { sk, lag1, lag2 } = F, sway = sk.p.sway || 0;
+  if (S && S.n) return [R.clamp(Math.tanh((S.n[0] * 1.8 * gain + sway * 0.6) / 3) * 3, -3, 3), R.clamp(Math.tanh((S.n[1] * 1.5 * gain) / 2) * 2, -2, 2)];
+  const v1 = sk.N[0] - lag1.N[0], v2 = lag1.N[0] - lag2.N[0], w1 = sk.N[1] - lag1.N[1];
+  return [R.clamp(-(v1 * 1.6 + v2 * 1.2) + sway * 0.6, -3, 3), R.clamp(-w1 * 1.4, -2, 2)];
+};
+// the horn's blast: two or three pale arcs leaving the bell (free-flying FX letters), opening as they travel
+const blast = (sh, bell, ang, k, z) => {
+  for (let i = 0; i < 3; i++) {
+    const t = (k * 1.6 + i * 0.34) % 1, r = 2 + t * 6, sp = 0.3 + t * 0.25, a0 = ang - sp, a1 = ang + sp;
+    if (k <= 0 || t > 0.95) continue;
+    const pts = []; for (let q = 0; q <= 4; q++) { const a = a0 + ((a1 - a0) * q) / 4; pts.push([bell[0] + Math.cos(a) * r, bell[1] + Math.sin(a) * r]); }
+    for (let q = 0; q < 4; q++) sh.line(pts[q], pts[q + 1], t < 0.5 ? "x" : "y", z);
+  }
+};
+// the boot as a polygon rolled about the ball (ang > 0: heel up) or the heel (ang < 0: toe up), on a whole-pixel origin
+// (the cutscene clips: one shape rolling, not three stamps swapping). Points in grid cells round BOOT's 8 x 3 cells.
+const BOOT_PTS = [[-3.45, -2.45], [1.45, -2.45], [3.45, -1.45], [4.45, -0.55], [4.45, 0.45], [-3.45, 0.45]];
+const bootPoly = (sh, an, ang, z) => {
+  const c0 = Math.round(sh.gx(an[0])), r0 = Math.round(sh.gy(an[1] + BONES.ankle) - 0.0001);
+  const pv = ang >= 0 ? [3.2, 0] : [-3, 0], cs = Math.cos(ang), sn = Math.sin(ang);
+  const pts = BOOT_PTS.map(([x, y]) => { const dx = x - pv[0], dy = y - pv[1]; return [c0 + pv[0] + dx * cs + dy * sn, r0 + pv[1] - dx * sn + dy * cs]; });
+  sh.poly(pts.map(([gx, gy]) => [gx - sh.ox, gy - (sh.h - 0.5)]), "nNN", z, { lit: () => false });
+};
+// o (all optional): smear (the attack's / sweep's fan), S = spring throws { c: chest, n: head, h: near hand } from the cutscene
+// file, dl = [chest, head] delays in ms (the trunk's stamps move on later frames than the hips), ms = the clip's length,
+// roll = (F) => [near, far] boot angles (the rolling boot), gain = [cloak, tassel] spring gains
+export const drawSide = (sh, F, o = {}) => {
+  const { sk, lag1, lag2 } = F, { p, P, C, N, sN, sF, eN, hdN, hN, hF, kN, kF, anN, anF } = sk;
+  const S = o.S || null, G2 = o.gain || [1, 1];
+  // late trunk stamps (cutscene): the chest on C a beat late, the helm on N later still; on the board both are on time
+  const late = (ms) => (o.dl ? F.at(F.ph - ms / o.ms) : sk);
+  const Cl = late(o.dl ? o.dl[0] : 0).C, Nl0 = late(o.dl ? o.dl[1] : 0).N;
+  // the helm SITS on the collar (owner, cutscene walk: "his head being removed"): its height is the late chest's, rounded with
+  // it, plus the neck as posed (hy, a nod) - only its x trails; a separately lagged height opened a row between chin and gorget
+  const Nl = [Nl0[0], Math.round(sh.gy(Cl[1]) - 0.0001) + Math.round(N[1] - C[1]) - (sh.h - 0.5) + 0.00005];
+  cloak(sh, F, 0.5, -1, S ? soft(S.c[0] * G2[0], 3.5) : 0);
+  // the halberd: the game's grip (angle from the near forearm; butt raised, or planted at rest), or level in the whirlwind
+  // The MARCH (owner, third pass: "hold the lance with one hand while walking. More upright"): p.upright = the haft's
+  // angle, held nearly vertical in the near fist, its butt kept ~1.5 px off the ground so it bobs with the step
+  // p.upK (0..1) blends the derived angle toward the upright one (the attack leaving and returning to the standing guard)
+  const a = p.upK != null ? haftAngle(sk) + ((p.upright ?? 0.05) - haftAngle(sk)) * p.upK : p.upright != null ? p.upright : p.level != null ? p.level : haftAngle(sk);
+  const plantedButt = R.clamp(hdN[1] / Math.max(0.3, Math.cos(a)) + 0.6, -30, -8), pl = R.clamp(p.plant || 0, 0, 1);
+  const butt = p.upright != null && p.upK == null ? hdN[1] / Math.cos(a) + 2.5 - 1.9 * pl : p.buttT != null ? p.buttT * 0.9 : -GRIP + (plantedButt + GRIP) * pl;
+  // the far arm: on his belt (the march), solved onto the haft (both hands on it), as fig-captain does, FREE (the rig's own
+  // far arm from aF: a hail, a point), or carrying the levy horn from the belt (p.horn 0) to his mouth (p.horn 1)
+  const hipK = R.clamp(p.hip ?? 0, 0, 1), g0 = along(hdN, a)(p.grip ?? -10), belt = [P[0] + 5, P[1] - 9];
+  let gp = [g0[0] + (belt[0] - g0[0]) * hipK, g0[1] + (belt[1] - g0[1]) * hipK], side = hipK > 0.5 ? -1 : 1;
+  // the acting clips (cutscene file): p.ft = the free hand's target [x, y] from the chest C, its elbow fold p.fs (+1 back)
+  if (p.ft) { gp = [Cl[0] + p.ft[0], Cl[1] + p.ft[1]]; side = p.fs ?? 1; }
+  const hk = p.horn != null ? R.clamp(p.horn, 0, 1) : null;
+  if (hk != null) {
+    // the mouth: stamp column 8.5, row 13 of the helm (on N); the fist holds the horn 3 px ahead of it, a little low
+    // second look (lead): the free arm comes ACROSS IN FRONT of the chest, elbow dropped, the fist at the mouth from the near-front
+    // side, so the horn's bell points up and forward clear of the haft and the brim
+    const mouth = [Nl[0] + 4.6, Nl[1] - 1], hb = HORN_AT(P);
+    const e = hk * hk * (3 - 2 * hk), arc = Math.sin(Math.PI * hk) * 3;   // the hand rises on an arc out in front of the chest
+    gp = [hb[0] + (mouth[0] - hb[0]) * e + arc, hb[1] + (mouth[1] - hb[1]) * e]; side = hk < 0.15 ? 1 : -1;   // the fold turns over while the arm is near straight
+  }
+  const sF2 = [sF[0], sF[1] + 0.4], fa = p.free ? { mid: sk.eF, end: sk.hdF } : R.ik(sF2[0], sF2[1], gp[0], gp[1], BONES.upper, BONES.fore, side);
+  // lifting the horn, only the FOREARM comes in front of the chest (from the elbow, low and hidden behind his front, up to the
+  // mouth): a whole arm drawn across the breastplate read as a band cutting his trunk in two (owner: "his body separates")
+  if (hk != null && hk > 0.3) { sh.tube([sF2, fa.mid], [3.2, 2.8], "bBc", 1, { body: "sleeveF", weld: true }); const vm = [fa.mid[0] + (fa.end[0] - fa.mid[0]) * 0.35, fa.mid[1] + (fa.end[1] - fa.mid[1]) * 0.35];
+    sh.tube([fa.mid, vm], [2.8, 2.6], "bBc", 4.5, { body: "sleeveF", weld: true }); sh.tube([vm, fa.end], [2.6, 2.3], STEEL, 4.55); }   // the steel vambrace up to the fist reads apart from the navy and the plate
+  else sh.tube([sF2, fa.mid, fa.end], [3.2, 2.8, 2.4], "bBc", 1, { body: "sleeveF", weld: true });
+  // lifted, the fist and horn are in FRONT of his face's lower half (held from the near-front side), over the haft
+  const fz = hk != null ? (hk > 0.55 ? 6.05 : 5.3) : p.ft ? (p.fz ?? (p.ft[0] < 8 && p.ft[1] > 6 ? 5.3 : 1.2)) : p.free ? (p.fz ?? 1.2) : hipK > 0.5 ? 5.3 : 5.6;
+  if (hk != null) {
+    // the horn: hanging bell-down from the belt at rest, turned bell-up and forward at the mouth
+    const eh = hk * hk * (3 - 2 * hk), ang = HANG + ((p.hornA ?? -0.5) - HANG) * eh;
+    const bell = horn(sh, fa.end, ang, hk > 0.05 ? fz - 0.01 : 4.15, { back: HANG_O.back + (3.6 - HANG_O.back) * eh, len: HANG_O.len + (7 - HANG_O.len) * eh, curl: 1 + 0.4 * eh });   // lifted, the mouthpiece reaches back past the fist into his mouth
+    if (p.blow) blast(sh, bell, -1.4, p.blow, 5.39);   // up (and a touch forward) from the bell, between the brim and the haft; under the halberd
+  } else {
+    // the horn's place in his kit: hanging from the front of his belt in every side clip, swinging a beat behind the hips
+    const sw = R.clamp(-(P[0] - lag1.P[0]) * 0.3 + (P[1] - lag1.P[1]) * 0.25 + (S ? S.c[0] * 0.12 : 0) - (lag1.P[0] - lag2.P[0]) * 0.15, -0.45, 0.45);
+    // hung, it is turned edge-on against his hip (foreshortened: shorter, the bell toward his leg); lifted it turns into view
+    horn(sh, HORN_AT(P), HANG + sw, 4.15, HANG_O);
+  }
+  if (p.finger > 0.5) {   // a pointing finger: one steel finger on along the forearm
+    const e = fa.mid, h = fa.end, L = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1;
+    sh.tube([h, [h[0] + ((h[0] - e[0]) / L) * 3.2, h[1] + ((h[1] - e[1]) / L) * 3.2]], [1.3, 1.1], STEEL, fz);
+  }
+  if (p.palm > 0.5 && (p.free || p.ft)) {   // the open hand: the fingers carry on past the gauntlet along the forearm
+    const e = fa.mid, h = fa.end, L = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1, ux = (h[0] - e[0]) / L, uy = (h[1] - e[1]) / L;
+    sh.tube([h, [h[0] + ux * 2.4 + (p.palmUp ?? 0) * 0.6, h[1] + uy * 2.4 - (p.palmUp ?? 0)]], [2, 1.5], STEEL, fz);
+  }
+  fist(sh, fa.end, fz);
+  const roll = o.roll ? o.roll(F) : null;
+  legSide(sh, hF, kF, anF, 2, p.fF[1], roll && roll[1]); legSide(sh, hN, kN, anN, 3, p.fN[1], roll && roll[0]);
+  // the trunk in pieces: skirt on the hips, chest on C (leading or trailing the hips with lean / rx), pauldrons on the
+  // shoulders (they counter-swing with the twist), helm on N
+  const vx = C[0] - lag1.C[0];
+  // in the march the skirt's front stays behind the carried haft (at least 2 px of clear between them)
+  const haftX = (y) => hdN[0] - Math.tan(a) * (y - hdN[1]);
+  const sc = S ? soft(S.c[0] * 1.6, 2) : -vx * 1.5;
+  // the skirt's top always meets the belt under the chest stamp (a big breath lifts the chest 2 px: the skirt stretches up to
+  // it, never a hole between belt and skirt: owner, levy "his body separates")
+  skirt(sh, P, [C[0] * 0.35 + P[0] * 0.65, Math.min(P[1] - 9.5, Cl[1] + 9.2)], kN, kF, sc, 3.9, { diamond: true, maxFront: p.upright != null && p.upK == null ? haftX(P[1]) - 2.5 : undefined });
+  const dC = [Math.round(sh.gx(Cl[0])) - Math.round(sh.gx(C[0])), Math.round(sh.gy(Cl[1])) - Math.round(sh.gy(C[1]))];
+  // his bulk (owner: "too thin"): the back plate's edge seen past the breastplate, so the trunk is as deep as the idle's is broad
+  sh.poly([[Cl[0] - 4.5, Cl[1] - 1.5], [Cl[0] - 7.6, Cl[1] - 0.6], [Cl[0] - 8, Cl[1] + 4], [Cl[0] - 7.2, Cl[1] + 9.4], [Cl[0] - 4.5, Cl[1] + 9.4]], STEEL_M, 4.1);
+  sh.stamp(CHEST, Cl[0], Cl[1], 4.2, { ax: 5, ay: 2 });
+  // the breastplate's curve forward (owner: "even thinner now"): the plate swells 2-3 px past the stamp's front at the chest,
+  // so chest + pauldron are 16-17 px deep front to back, as stocky as the idle reads
+  sh.poly([[Cl[0] + 4.5, Cl[1] - 1], [Cl[0] + 6.6, Cl[1] + 0.6], [Cl[0] + 7.6, Cl[1] + 3.6], [Cl[0] + 7, Cl[1] + 6.4], [Cl[0] + 5.2, Cl[1] + 8.4], [Cl[0] + 4.5, Cl[1] + 8.4]], STEEL_M, 4.15, { lit: (i, j) => true });
+  // the top of the far sleeve, drawn over the chest's far edge and under the pauldron, so the pauldron always sits on an
+  // arm (it read as a loose fist on the attack's coil, where the rest of that arm is behind his back)
+  { const fx = R.clamp(sF[0] + dC[0], Cl[0] + 5, Cl[0] + 7), d = Math.hypot(fa.mid[0] - sF2[0], fa.mid[1] - sF2[1]) || 1, k = Math.min(1, 4 / d);
+    sh.tube([[fx, sF2[1] + dC[1]], [fx + (fa.mid[0] - sF2[0]) * k, sF2[1] + dC[1] + (fa.mid[1] - sF2[1]) * k]], [2.6, 2.4], "bBc", 4.45, { body: "sleeveF", weld: true });
+    sh.stamp(PAUL_F, fx, sF[1] + dC[1], 4.6, { ax: 2, ay: 2 }); }   // the twist swings it, the chest's edge holds it
+  if (o.smear && !(p.upK > 0.3)) smear(sh, F, a, butt + LEN - 2, 5.3, o.smear);
+  // the tassel trails the hand two beats and overshoots (or is thrown by the hand's spring)
+  const tw = S ? soft(S.h[0] * G2[1], 3) + (p.sway || 0) * 0.6 : -((hdN[0] - lag1.hdN[0]) * 1.6 + (lag1.hdN[0] - lag2.hdN[0]) * 1.4) + (p.sway || 0) * 0.6;
+  halberd(sh, hdN, a, butt, 5.4, { tw, hook: p.upright != null ? 0.4 : 0.6 });
+  sh.stamp(headOf(p.blink, p.mouth || 0), Nl[0], Nl[1], 6, { ax: 7, ay: 14 });
+  { const [ftx, fty] = featherThrow(F, S); feather(sh, [Nl[0] - 3.2, Nl[1] - 10.8], -5.2, -6.4, ftx, fty, 5.95); }   // behind the crown, sweeping back
+  // the near arm: one gambeson sleeve shoulder to wrist (no line at the elbow), the steel gauntlet on the haft, the pauldron
+  const sNs = [sN[0] + dC[0], sN[1] + dC[1]];
+  sh.tube([sNs, eN, hdN], [3.3, 2.9, 2.4], "bBc", 7, { body: "sleeveN", weld: true });
+  if (p.upright != null) { const Bq = along(hdN, a); sh.rod(Bq(-3.5), Bq(3.5), "Nn", 7.15); }   // the haft over the forearm, under the fist
+  fist(sh, hdN, 7.2);
+  sh.stamp(PAUL_N, sNs[0], sNs[1], 7.5, { ax: 3, ay: 3 });
+  return p.free ? sk : { ...sk, eF: fa.mid, hdF: fa.end, sF: sF2, p: { ...p, aF: [0, 1, side < 0 ? 1 : 0] } };
+};
+
+// ---- toward us (s +1) and away (s -1): viewPose on the side walk; the halberd carried upright in the near fist,
+// out at his side as the idle holds it, its blade turned outboard; the far hand on his belt (the side walk's pose) ----
+// toward / away (owner: "his legs also need some work in the front and back walking views"): Wren's liftLegs
+// (concept/hero-rig-wren.js), the walk on viewPose's timing: the lifted leg bends, its knee a pixel out and its boot rising up
+// to 3-4 px; the planted leg straight under its hip; the hips (and the body over them) shift over the planted foot
+const liftLegs = (V) => {
+  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1) * 0.4;   // a heavy captain: at most half a px over the planted foot
+  for (const l of V.legs) {
+    l.hip = [l.hip[0] + shift, l.hip[1]];
+    const up = Math.min(3.6, l.lift * 1.15);
+    l.foot = [l.foot[0] + shift, l.foot[1] - up];   // the foot rises straight up under its own hip (the feet rule: no tuck, no flare)
+    const k = 0.5 + Math.min(0.14, l.lift * 0.05), out = Math.min(1, l.lift * 0.4);
+    l.knee = [l.hip[0] + (l.foot[0] - l.hip[0]) * k + l.side * out, l.hip[1] + (l.foot[1] - l.hip[1]) * k];
+  }
+  V.sx += shift; V.N = [V.N[0] + shift, V.N[1]];
+  for (const arm of V.arms) {
+    const same = V.legs.find((l) => l.side === arm.side), other = V.legs.find((l) => l.side !== arm.side);
+    const dy = R.clamp((same.lift - other.lift) / 3, -1, 1) * 2;
+    arm.hd = [arm.hd[0], arm.hd[1] - dy]; arm.el = [arm.el[0], arm.el[1] - dy * 0.5];
+  }
+  return V;
+};
+const drawView = (sh, F, s) => {
+  const V = liftLegs(viewPose(F, BONES, s, { sway: 0.1, hipW: 4.3, footW: 4.3 }))   /* the legs close together under him, as the idle stands */, { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
+  // the near (halberd) arm HANGS from a pauldron seated level with the other one, down to the fist on the haft at his hip
+  const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 10, bob + 10.5], el = [tx + rs * 9, bob + 5.6], shN = [tx + rs * 8, bob + 0.9];   /* owner (v8, the halberd side): the upper arm hangs against the trunk, the haft close beside him, the fist at the end of a short forearm, no gap */   // the idle's span: pauldrons stand out past the chest
+  // the far arm swings free, as in the side march (viewPose's arm: the hand rises and falls with its swing)
+  const fA = V.arms.find((q) => !q.near), shF = [tx + ls * 7.4, bob + 0.9], elF = [tx + ls * 8.7, (bob + 0.9 + fA.hd[1]) / 2 - 0.2], hdF = [tx + ls * 8.6, fA.hd[1]];   // the free arm hangs AGAINST his side (owner, v8: no green between arm and trunk)
+  const a = rs * 0.06, front = s > 0;
+  const Z = front ? { cloak: 0.5, halb: 6.5, legs: 3, fistF: 5.5, skirt: 4.9, torso: 5, armF: 1.8, paulF: 5.2, head: 6, armN: 7, fistN: 7.2, paulN: 7.5 }
+                  : { cloak: 5.1, halb: 1, legs: 2, fistF: 3.6, skirt: 3.9, torso: 4, armF: 4.3, paulF: 5.2, head: 6, armN: 4.3, fistN: 3.6, paulN: 5.2 };
+  // the cloak panel behind the far shoulder: its tail lags the sway two beats and overshoots
+  const sw = (ph) => 0.9 * Math.sin(ph * Math.PI * 2), tip = R.clamp(-(sw(F.ph) - sw(F.ph - 0.18)) * 2.6, -3.5, 3.5);
+  sh.poly([[tx + ls * 5, bob - 0.5], [tx + ls * 9.5, bob + 1], [tx + ls * 10.5 + tip * 0.5, P[1] - 4], [tx + ls * 11 + tip, P[1] + 3], [tx + ls * 7 + tip * 0.8, P[1] + 3.5], [tx + ls * 6, P[1] - 4]], "bBc", Z.cloak, { body: "cloak" });
+  const tw = R.clamp((sw(F.ph - 0.1) - sw(F.ph - 0.25)) * 3, -3.5, 3.5);
+  halberd(sh, hd, a, -GRIP, Z.halb, { len: front ? LEN * 0.92 : LEN * 0.96, bs: rs, tw: tw * rs, hook: 0.45 });
+  for (const l of [...V.legs].sort((p, q) => (q.fwd - p.fwd) * s)) {
+    const z = Z.legs + (l.fwd * s < 0 ? 0.5 : 0);
+    sh.tube([l.hip, l.knee, l.foot], [3.7, 3.4, 3.1], STEEL, z, { lit: (u) => u < 0.45 });   // 7-8 px legs with their dark side, the idle's
+    sh.tube([[l.knee[0], l.knee[1] + 0.4], [l.knee[0] + 0.01, l.knee[1] + 0.4]], 3.9, STEEL, z + 0.05);   // the knee cop wider than the leg
+    sh.stamp(front ? BOOT_F : BOOT_B, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
+  }
+  // the skirt: its two hem corners ride the knees (a lifted knee lifts its side of the hem)
+  const [lA, lB] = V.legs, hem = (l) => P[1] - 0.6 - Math.min(2, l.lift * 0.5);
+  const left = lA.side < 0 ? lA : lB, right = lA.side < 0 ? lB : lA, w = 7.2;
+  sh.poly([[tx - w + 0.4, P[1] - 9.5], [tx + w - 0.4, P[1] - 9.5], [sx * 0.5 + w + 0.3, hem(right) - 0.4], [sx * 0.5 + 1.5, hem(right) + 0.4], [sx * 0.5 - 1.5, hem(left) + 0.4], [sx * 0.5 - w - 0.3, hem(left) - 0.4]], "bBc", Z.skirt, { body: "skirt" });
+  sh.line([sx * 0.5 - w + 1, hem(left) - 0.6], [sx * 0.5 + w - 1, hem(right) - 0.6], "G", Z.skirt + 0.01);
+  // the TRUNK BLOCK (owner, v8: "his left side ... goes in a lot, makes him look skinny"; "his back should be the same width as his
+  // waist ... make his upper back a bit wider ... the shoulders don't float off"): plate 15 px wide from under the pauldrons straight
+  // down to the tabard, under the chest / back stamp, so the silhouette from shoulder to hip is one solid block and the pauldrons
+  // sit on its top corners
+  sh.poly([[tx - 7.6, bob - 0.6], [tx + 7.6, bob - 0.6], [tx + 7.6, P[1] - 8.6], [tx - 7.6, P[1] - 8.6]], STEEL_M, Z.torso - 0.05);
+  if (front) {
+    sh.stamp(DIAMOND, sx * 0.5 + 0.5, P[1] - 5, Z.skirt + 0.02, { ax: 2, ay: 2 });
+    sh.stamp(CHEST, tx, bob, Z.torso, { ax: 5, ay: 2 });
+    sh.stamp(PAUL_F, shF[0], shF[1], Z.paulF, { ax: 2, ay: 2 });
+    sh.stamp(HEAD_F, V.N[0], V.N[1], Z.head, { ax: 9, ay: 14 });
+    { const [, fty] = featherThrow(F, null); feather(sh, [V.N[0] + ls * 3, V.N[1] - 11.6], ls * 2.4, -7.4, ls * Math.abs(fty) * 0.5, fty * 0.6, Z.head - 0.05); }   // rises behind the helm on his left
+    sh.stamp(PAUL_N, shN[0], shN[1], Z.paulN, { ax: 3, ay: 2 });   // its top level with the far pauldron's
+  } else {
+    sh.stamp(CHEST_B, tx, bob, Z.torso, { ax: 4, ay: 2 });
+    sh.stamp(PAUL_BF, shF[0], shF[1], Z.paulF, { ax: 4, ay: 1 });
+    sh.stamp(HEAD_B, V.N[0], V.N[1], Z.head, { ax: 8, ay: 14 });
+    { const [, fty] = featherThrow(F, null); feather(sh, [V.N[0] + ls * 3, V.N[1] - 11.6], ls * 2.4, -7.4, ls * Math.abs(fty) * 0.5, fty * 0.6, Z.head + 0.05); }   // over the crown on his left, seen from behind
+    sh.stamp(PAUL_BN, shN[0], shN[1], Z.paulN, { ax: 3, ay: 2 });
+  }
+  sh.tube([shF, elF, hdF], [3.6, 3.2, 2.8], "bBc", Z.armF, { body: "sleeveF", weld: true }); fist(sh, hdF, Z.fistF);
+  sh.tube([shN, el, hd], [3.6, 3.2, 2.8], "bBc", Z.armN, { body: "sleeveN", weld: true }); fist(sh, hd, Z.fistN);
+  return V;
+};
+
+// the march's carry (Fable's fix): the game's aN [0.8, 0.8] put this build's fist only 2 px ahead of the neck, so the
+// haft grazed the face; the fist is carried higher and further forward (6.5 px ahead of the neck), the wrist straight
+const carry = (c) => ({ ...c, pose: (ph) => { const a = Math.cos(ph * Math.PI * 2); return { ...c.pose(ph), aN: [1.25 + 0.05 * a, 0.95, 0], wrist: 0 }; } });
+// the side march (third pass): the near fist forward at the side, the halberd upright in it (8 degrees forward, rocking a
+// degree with the step), the far arm FREE, swinging against the legs; the game's legs, bob and twist unchanged
+// owner (fourth-pass notes): "his body moves ... a lot when walking": a heavy captain bobs about 1 px. straightWalk's height swing
+// comes from how far the feet reach from under the hips at contact, so the march's steps are 0.8 of the game's (still a clear
+// stride at 1x); the standing knee stays straight (>= 165 degrees, checked)
+export const STEP = 0.8;
+const march = (c) => ({ ...c, pose: (ph) => { const q = c.pose(ph), a = Math.cos(ph * Math.PI * 2), sc = (f) => [f[0] * STEP, f[1]];
+  return straightWalk({ ...q, fN: sc(q.fN), fF: sc(q.fF), twist: (q.twist || 0) + 0.9, aN: [1.17 + 0.03 * a, 0.95, 0], wrist: 0, upright: 0.13 + 0.015 * Math.sin(ph * Math.PI * 4), free: 1, hip: 0, aF: [-0.1 + 0.3 * a, 0.9, 0] }, BONES); } });
+// SOUND THE LEVY (no game poses: keyed here in the manner of the game's attack keys). He stands in his guard (the game's idle
+// pose, halberd planted in the near fist), sinks a touch and takes the horn from his belt with the free hand (anticipation),
+// lifts it on an arc to his mouth as the chest fills and the head tips back (overshoot), blows (the chest empties, pale arcs
+// leave the bell), and lowers it past the belt before settling back into the guard. 14 frames, 1300 ms.
+// THE STANDING GUARD in this build (owner, earlier passes: "the haft never up the middle of him or over his face"): the
+// game's GUARD leans the planted halberd across his chest and past his face here, so the near fist holds it forward of his
+// chest instead (the march's carry, a little lower) with the haft UPRIGHT and its butt on the ground; the far hand stays on
+// his belt. Everything else in the idle (breath, sway, blink, feet) is the game's.
+// (owner notes: the haft must stand clear AHEAD of him, not over his skirt and legs: the arm reaches down and forward to it)
+const guard = (q, k = 0) => ({ ...q, aN: [1.04 + 0.02 * k, 0.97 - 0.01 * k, 0], wrist: 0, upright: 0.05, plant: 1 });
+const GD = (() => { const q = GAME.idle.pose(0); delete q.blink; return guard({ ...q, rise: 0.5, sway: 0 }); })();
+const LEVY = {
+  n: 14, ms: 1300, loop: false, lag: 0.07,
+  pose: (ph) => {
+    const q = R.sampleKeys([
+      { t: 0, p: { ...GD, horn: 0 } },
+      { t: 0.13, e: "io", p: { ...GD, horn: 0.04, drop: 0.7, lean: 0.05, hy: 0.5, twist: -0.12, rise: 0.2 } },
+      { t: 0.3, e: "out", p: { ...GD, aN: [1.4, 0.96, 0], horn: 1, drop: 0, lean: -0.05, hx: -0.8, twist: 0.12, rise: 1.4, hornA: -1, upright: 0.06 } },
+      // the breath in: chest up, the head tipped well back (2 px past the lift), the bell up
+      { t: 0.38, e: "over", p: { ...GD, aN: [1.42, 0.97, 0], horn: 1, lean: -0.1, hx: -2, twist: 0.2, rise: 2.4, hornA: -1.25, upright: 0.06 } },
+      { t: 0.45, e: "io", p: { ...GD, aN: [1.42, 0.97, 0], horn: 1, lean: -0.09, hx: -1.9, twist: 0.19, rise: 2.2, hornA: -1.22, upright: 0.06 } },
+      // the held blow (~0.37 s): only the chest empties
+      { t: 0.74, e: "lin", p: { ...GD, aN: [1.4, 0.96, 0], horn: 1, lean: -0.06, hx: -1.5, twist: 0.15, rise: 0.3, hornA: -1.15, upright: 0.06 } },
+      { t: 0.82, e: "io", p: { ...GD, horn: 0.9, lean: -0.02, hx: -0.4, twist: 0.08, rise: 0.3, hornA: -0.8, upright: 0.05 } },
+      { t: 0.91, e: "out", p: { ...GD, horn: -0.06, drop: 0.5, lean: 0.04, hy: 0.4, twist: -0.06, rise: 0.3 } },
+      { t: 1, e: "io", p: { ...GD, horn: 0 } },
+    ], ph);
+    const blow = ph > 0.44 && ph < 0.77 ? (ph - 0.44) / 0.33 : 0;
+    // while he blows the effort shakes the horn a little (a quarter pixel of the head, every other frame)
+    return { ...q, blow, hx: q.hx + (blow ? 0.2 * Math.sin(ph * 90) : 0) };
+  },
+};
+const SIDE = {
+  walk: march(clipOf(GAME.walk)),
+  // the high finish: the same fist carried a little further out (reach up to +0.13 round t 0.72) so the upright haft
+  // stands clear of the brim; the sweep's keys and timing are the game's
+  // Fourth pass: it starts from and settles back into the standing guard of the idle (the haft upright before him, not the
+  // game's GUARD, which leans it across his chest and face in this build): the guard's near arm and haft angle blend into the
+  // game's keys over the first 0.2 and back over the last 0.15 of the clip
+  attack: (() => { const A = clipOf(GAME.attack), gA = guard({}).aN, ssf = (t) => { t = R.clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+    return { ...A, pose: (ph) => { const q = A.pose(ph), k = Math.max(0, 1 - Math.abs(ph - 0.72) / 0.2), g = Math.max(1 - ssf(ph / 0.2), ssf((ph - 0.85) / 0.15));
+      const aN = [q.aN[0], Math.min(1, q.aN[1] + 0.13 * k), q.aN[2]];
+      return g > 0 ? { ...q, aN: [aN[0] + (gA[0] - aN[0]) * g, aN[1] + (gA[1] - aN[1]) * g, g > 0.5 ? 0 : aN[2]], upright: 0.05, upK: g } : { ...q, aN }; } }; })(),
+  spin: clipOf(GAME.spin),
+  // the game's idle (GUARD: the halberd planted, the far hand on his belt; a breath, a sway, a blink)
+  idle: clipOf({ ...GAME.idle, pose: (ph) => guard(GAME.idle.pose(ph), Math.sin(ph * Math.PI * 2)) }),
+  // the game's Halberd Sweep, its six poses at the game's 600 ms (guard, wind-up, coming round, strike, follow-through, recover)
+  sweep: clipOf(GAME.sweep),
+  levy: clipOf(LEVY),
+};
+const VIEW_WALK = march(clipOf(GAME.walk, false));   // toward / away from us: the feet's x is the stride, no side spread
+const out = {}; export const PROBLEMS = [];
+for (const [name, s] of [["front", 1], ["back", -1]]) {
+  const b = bake({ w: 52, h: H, ox: 25.5, clip: VIEW_WALK, bones: BONES, name, check: null, draw: (sh, F) => { sh.gy = (y) => sh.h - 3.5 + y; /* the ground 3 rows up: a foot stepping toward us (or the back foot from behind) comes down the screen below the ground line */ const V = drawView(sh, F, s); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
+  out[name] = { ms: b.ms, frames: b.frames };
+}
+for (const [name, clip] of Object.entries(SIDE)) {
+  const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: checkSide, draw: (sh, F) => drawSide(sh, F, { smear: name === "attack" ? "up" : name === "sweep" ? "down" : null }) });
+  out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
+}
+export const CLIPS = { idle: out.idle, walk: out.walk, front: out.front, back: out.back, attack: out.attack, sweep: out.sweep, spin: out.spin, levy: out.levy };
+// for the cutscene file
+export { SIDE, LEVY, GD, march, clipOf, W, H, OX, STEEL };
