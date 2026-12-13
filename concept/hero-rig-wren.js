@@ -9,7 +9,11 @@ import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-wren-eyes-2.js";
 import { CLIPS as BKC } from "./hero-new-wren-back.js";
 
 export const NAME = "Wren on the game's skeleton";
-export const LEGEND = { ...L0, x: L0.b, y: L0.C, z: L0.R };
+// Wren's own session (owner): "lets brighten up her skin again" -> the three skin tones lifted lighter and a touch warmer
+// (was #9a6b62 / #c9977e / #dcb18f); "i liked it when her cape was a bit darker" -> the CAPE has its own darker, cooler forest
+// green (d / D / e), apart from the tunic, hat and mantle greens (f / F / v)
+export const LEGEND = { ...L0, x: L0.b, y: L0.C, z: L0.R, s: "#b27a62", S: "#e2aa84", k: "#f0c69c", d: "#1d3a30", D: "#2c5640", e: "#467652" };
+export const CAPE = "dDe";
 // letters used ONLY by things that fly free of her (the loosed arrow and its streak): the loose-part check allows them
 export const FX = "xyz";
 const F0 = IDLE.idle.frames[0], FBLINK = IDLE.idle.frames[4], BK0 = BKC.stand.frames[0];
@@ -66,7 +70,17 @@ const erase = (rows, regions) => rows.map((r, j) => [...r].map((ch, i) => (regio
 const HEAD_R = { 1: [9, 13], 2: [9, 13], 3: [9, 18], 4: [9, 19], 5: [9, 21], 6: [12, 22], 7: [12, 24], 8: [12, 24], 9: [12, 25], 10: [11, 25], 11: [11, 23], 12: [10, 23], 13: [10, 23], 14: [10, 23], 15: [9, 22], 16: [9, 21], 17: [9, 21], 18: [9, 18] };   // x0 = 9, y0 = 1
 // the feather and the lower ponytail come out of the head stamp: they are drawn as chains that follow through
 const HEAD_CUT = [[0, 3, 0, 4], [4, 4, 0, 3], [15, 17, 0, 4]];
-const HEAD = erase(cut(F0, HEAD_R), HEAD_CUT), HEAD_BLINK = erase(cut(FBLINK, HEAD_R), HEAD_CUT);
+// THE HAT SITS HIGHER (owner: "Lifting up her hat a bit more so we can see more face"): the hat, brim and feather move up a
+// row and a forehead row (skin in the brim's shadow) opens between the brim and the lashes; the head grows by that row
+// (anchor row 18, the collar). The brim's underside keeps the hat's green; the lash row's brow skin lightens a tone.
+export const raiseHat = (rows) => {
+  const g = rows.map((r) => [...r]), ins = [...g[10]];
+  for (let i = 7; i <= 13; i++) ins[i] = "s";
+  for (const i of [7, 8, 11]) if (g[10][i] === "s") g[10][i] = "S";
+  return [...g.slice(0, 10), ins, ...g.slice(10)].map((r) => r.join(""));
+};
+export const HEAD = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), HEAD_BLINK = raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT));
+export const HEAD_AY = 18;
 const QUIVER = cut(F0, { 9: [8, 8], 10: [5, 9], 11: [4, 9], 12: [4, 9], 13: [5, 9], 14: [5, 9], 15: [5, 9], 16: [5, 9], 17: [5, 9], 18: [5, 9], 19: [5, 9], 20: [5, 9], 21: [6, 8] });   // x0 = 4, y0 = 9
 // the torso with no arms on it (the idle's, its arms painted out): mantle, strap, belt, skirt. Column 0 = idle column 10, row 0 = idle row 18
 const TORSO = [
@@ -128,7 +142,7 @@ const softHead = (sh, N, z, tx, ty) => {
   const hx = N[0], hy = N[1];
   const root = [hx - 5.5, hy - 4], mid = [hx - 6 + tx * 0.45, hy - 1 + ty * 0.4], tip = [hx - 6.5 + tx, hy + 2 + ty];
   sh.tube([root, mid, tip], [2.1, 2, 1.3], "hHo", z, { body: "hair", weld: 5, lit: (u) => u < 0.4 });
-  const fb = [hx - 3.5, hy - 13], fm = [hx - 5.2 + tx * 0.3, hy - 15 + ty * 0.2], ft = [hx - 7 + tx * 0.7, hy - 16.6 + ty * 0.4];
+  const fb = [hx - 3.5, hy - 14], fm = [hx - 5.2 + tx * 0.3, hy - 16 + ty * 0.2], ft = [hx - 7 + tx * 0.7, hy - 17.6 + ty * 0.4];   // a row up with the hat
   sh.tube([fb, fm], [1.5, 1.5], "cCC", z + 0.3, { lit: () => true });
   sh.tube([fm, ft], [1.5, 1.2], "rRR", z + 0.31, { lit: () => true });
 };
@@ -141,13 +155,17 @@ const drawSide = (sh, F, o = {}) => {
   const by = Math.round(P[1]) - P[1];
   // the cloak down her back: its hem sweeps back and up a beat after each step, and streams back as she moves
   const t = (o.walk ? -0.8 - 1.2 * (1 + Math.sin(F.ph * TAU * 2 - 1.3)) : (p.sway || 0) * 0.8) - vx * 2.2, t2 = t * 0.5;
-  // the cloak: from the shoulders it narrows to a point at the back of the knee; the hem trails, never wider than her
-  // shoulders (its back edge stays inside C - 10), and a fold runs down it
-  const back = (x) => Math.max(x, C[0] - 10.5);
-  const tip = [back(P[0] - 8 + t), P[1] + 6 + step], hemIn = [P[0] - 3.5 + t * 0.3, P[1] + 4 + step * 0.4];
-  sh.poly([[C[0] - 7.5, C[1] + 0.5], [C[0] - 2, C[1] + 1], [P[0] - 2.5, P[1] + 2], hemIn, [P[0] - 5.5 + t * 0.6, P[1] + 5.5 + step * 0.7], tip,
-    [back(P[0] - 9.5 + t * 0.6), P[1] - 1 + step * 0.3], [back(C[0] - 9.5 + t2 * 0.4), C[1] + 6]], "fFv", 1, { body: "cloak" });
-  sh.line([C[0] - 6, C[1] + 4], [P[0] - 6 + t * 0.6, P[1] + 4 + step * 0.6], "f", 1.01);
+  // the cape (owner: "a bit longer and more flowy"; "a bit darker"): its own darker green, down to the back of the knee
+  // (hem P + 9.5, was + 6), wider at the hem than at the shoulders (its back edge may reach C - 12.5), the hem in two
+  // waves that trail the step a beat apart, two folds that swing with it
+  const w2 = o.walk ? Math.sin(F.ph * TAU * 2 - 2.4) : R.clamp(-vx * 0.8, -1, 1);
+  const back = (x) => Math.max(x, C[0] - 12.5);
+  const tip = [back(P[0] - 9.5 + t * 1.1), P[1] + 9 + step * 0.8], hemIn = [P[0] - 3 + t * 0.25, P[1] + 6.5 + step * 0.4];
+  sh.poly([[C[0] - 7.5, C[1] + 0.5], [C[0] - 2, C[1] + 1], [P[0] - 2.5, P[1] + 2], hemIn, [P[0] - 4.5 + t * 0.45, P[1] + 8.5 + step * 0.5 + w2 * 0.5],
+    [P[0] - 6.5 + t * 0.75, P[1] + 9.5 + step * 0.7], tip,
+    [back(P[0] - 11 + t * 0.8), P[1] + 1 + step * 0.4 + w2 * 0.3], [back(C[0] - 10 + t2 * 0.45), C[1] + 6]], CAPE, 1, { body: "cloak" });
+  sh.line([C[0] - 6, C[1] + 4], [P[0] - 5.5 + t * 0.55, P[1] + 7 + step * 0.6], "d", 1.01);
+  sh.line([C[0] - 8.5, C[1] + 8], [P[0] - 8.5 + t * 0.9 + w2 * 0.5, P[1] + 7.5 + step * 0.7], "d", 1.01);
   sh.stamp(QUIVER, C[0] - 9, C[1] + 0.5 + Math.round(vy * 0.6) + by, 1.5, { ax: 3, ay: 11 });
   // the far arm (the bow arm) and the bow in its fist
   armOf(sh, sF, eF, hdF, 2, true);
@@ -197,7 +215,7 @@ const drawSide = (sh, F, o = {}) => {
   const tx = o.walk ? -(1 + 1.5 * (1 + Math.sin(F.ph * TAU * 2 - 2.2))) : R.clamp(-vx * 2.5 + (p.sway || 0) * 0.8 - 1, -4, 2);
   const ty = o.walk ? step * 1.2 : R.clamp(vy * 1.5, -1.5, 1.5);
   softHead(sh, hN0, 5.8, tx, ty);
-  sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
+  sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: 8, ay: HEAD_AY, body: "hair", fill: "hHo" });
   // the near arm in front of her: green sleeve welded to the mantle, cream cuff, light bracer, fist
   // reaching up past her head with no arrow drawn: behind her trunk and head, UNLESS the hand is back over her hair (clear
   // of the face): then the whole arm is drawn over the hair, so the arm flying back after the loose stays visible
@@ -214,8 +232,11 @@ const drawSide = (sh, F, o = {}) => {
 // still comes from the upper left. Ankle column 3 (right) / 4 (left), sole on the last row.
 // seventh page (owner: "they look like duck feet ... make wrens feet narrower"): NARROW and STRAIGHT, the shin's width and
 // a pixel (6 across with the line), the toe cap straight ahead, no flare out, no tuck in; one drawing, both feet.
-const FOOT_F = ["aNNNna", "aNbNna", "aNbNna", "anNnna", ".aaaa."];
-const FOOT_UP = [".aNNa.", "aNbNna", "anNnna", ".aaaa."];        // lifted: rises straight up, a row shorter
+// Wren's own session (owner: "her feet also both like point to screen right, more straight on would be better"): the 6-wide
+// boot sat one pixel off to screen-right of its 5-wide shin. Now END-ON and SYMMETRIC about the shin: the shin's own column
+// carries down, the toe cap one pixel out on EACH side (7 across with the line), the lit stripe on the shin's middle column.
+const FOOT_F = [".aNbNa.", "aNNbNna", "aNNbNna", "anNNnna", ".aaaaa."];
+const FOOT_UP = [".aNbNa.", "aNNbNna", "anNNnna", ".aaaaa."];      // lifted: rises straight up, a row shorter
 // a lifted foot reads as lifted: it rises a little more than the view's default and its knee comes up with it
 // Toward / away from us the step must read at 1x (as the game's fig-archer-views.js does): the LIFTED leg bends (its
 // boot rises 3-4 px and tucks a pixel toward the centre line, the knee sits low in the leg and a pixel out, so a kink
@@ -226,7 +247,10 @@ const liftLegs = (V) => {
   for (const l of V.legs) {
     l.hip = [l.hip[0] + shift, l.hip[1]];
     // a lifted foot rises straight up under its own hip, a hair OUT (never tucked in toward the centre line: pigeon-toed)
-    const up = Math.min(3.6, l.lift * 1.15), out0 = 0;   // straight up under its own hip
+    // owner: "walking towards us foot goes high": a natural step, not a march. The view lifts a foot by the side walk's
+    // whole lift (up to ~3.3 px) and this added up to 3.6 more (nearly to the other knee); now the foot rises about half
+    // the side lift (<= ~1.8 px), the step reading mostly as the foot coming toward / away from us
+    const up = -l.lift * 0.45, out0 = 0;
     l.foot = [l.foot[0] + l.side * out0, l.foot[1] - up];
     const k = 0.5 + Math.min(0.14, l.lift * 0.05), out = Math.min(0.4, l.lift * 0.15);   // the knee only a hair out: a lifted leg comes toward us, it does not kink sideways
     l.knee = [l.hip[0] + (l.foot[0] - l.hip[0]) * k + l.side * out, l.hip[1] + (l.foot[1] - l.hip[1]) * k];
@@ -274,12 +298,15 @@ const FRONT_HEAD = [
   "......aSSsa......",
   "......asssa......",
 ];
-const FRONT_BLINK = FRONT_HEAD.map((r, j) => (j === 11 ? r.replace("Ci", "aa").replace("Ci", "aa") : j === 10 ? r.replace("aa", "kS").replace("aa", "Ss") : r));
+const FRONT_BLINK0 = FRONT_HEAD.map((r, j) => (j === 11 ? r.replace("Ci", "aa").replace("Ci", "aa") : j === 10 ? r.replace("aa", "kS").replace("aa", "Ss") : r));
+// the hat a row higher (owner): the crown and brim move up a row (the stamp's empty top row goes), a forehead row opens under the brim
+const raiseFront = (rows) => [...rows.slice(1, 10), ".aoHkSSSSSSssHha.", ...rows.slice(10)];
+const FRONT_UP = raiseFront(FRONT_HEAD), FRONT_BLINK = raiseFront(FRONT_BLINK0);
 // toward us: the feather stands up off the crown's right and trails back (up the screen it cannot go: it rakes to the
 // right and bobs), the ponytail hangs behind the head and swings out past her left jaw a beat after each step
 const softFront = (sh, N, z, tx, ty) => {
   const hx = N[0], hy = N[1];
-  const fb = [hx + 2, hy - 14], fm = [hx + 3.6 - tx * 0.2, hy - 16.2 + ty * 0.2], ft = [hx + 5 - tx * 0.45, hy - 17.6 + ty * 0.4];
+  const fb = [hx + 2, hy - 15], fm = [hx + 3.6 - tx * 0.2, hy - 17.2 + ty * 0.2], ft = [hx + 5 - tx * 0.45, hy - 18.6 + ty * 0.4];
   sh.tube([fb, fm], [1.5, 1.5], "cCC", z - 0.3, { lit: () => true });
   sh.tube([fm, ft], [1.5, 1.2], "rRR", z - 0.29, { lit: () => true });
   const root = [hx + 4.5, hy - 5], mid = [hx + 5.5 - tx * 0.25, hy - 1.5], tip = [hx + 5.5 - tx * 0.6, hy + 1.5 + ty * 0.6];
@@ -288,8 +315,11 @@ const softFront = (sh, N, z, tx, ty) => {
 const drawFront = (sh, F) => {
   const V = liftLegs(viewPose(F, BONES, 1, { sway: 0.55, hipW: 3.8, footW: 3.8 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const step = Math.sin(F.ph * TAU * 2 - 1.9), t = 1.6 * Math.sin(F.ph * TAU * 2 - 1.3);
-  // toward us the cloak hangs behind her: only its edge shows past her left side, swinging 1-2 px, never a wing
-  sh.poly([[sx - 7, C[1] + 1], [sx - 3, C[1] + 3], [sx - 3, P[1] + 3], [sx - 5 + t * 0.3, P[1] + 5 + step * 0.5], [sx - 7.5 + t * 0.5, P[1] + 3.5 + step * 0.7], [sx - 8.5 + t * 0.3, P[1] - 4], [sx - 8.5, C[1] + 6]], "fFv", 1, { body: "cloak" });
+  // toward us the cape hangs behind her, longer now (to the back of the knee) and wider at the hem than the shoulders: it
+  // shows past both hips and behind the legs, its hem swinging a beat behind the step (the corners lag more than the middle)
+  const w2 = Math.sin(F.ph * TAU * 2 - 2.4);
+  sh.poly([[sx - 7.5, C[1] + 1], [sx + 7.5, C[1] + 1], [sx + 9, P[1]], [sx + 9.5 + t * 0.5, P[1] + 8.5 + step * 0.6], [sx + 4 + t * 0.3, P[1] + 9.5 + w2 * 0.6],
+    [sx - 3 + t * 0.3, P[1] + 9.5 - w2 * 0.5], [sx - 9.5 + t * 0.5, P[1] + 8.5 + step * 0.6], [sx - 9, P[1]]], CAPE, 1, { body: "cloak" });
   sh.stamp(QUIVER, sx - 9, C[1] + 0.5 + by, 1.5, { ax: 3, ay: 11 });
   const [aN, aF] = V.arms;
   // the bow upright in the far fist, at her side; the fist rises and falls a pixel with the arm's swing
@@ -302,15 +332,15 @@ const drawFront = (sh, F) => {
     const z = 3 + (l.fwd > 0 ? 0.5 : 0);
     sh.tube([l.hip, l.knee, l.foot], LEG_R, "nNb", z);
     boot(sh, l.knee, l.foot, z + 0.1);
-    if (l.lift > 1.2) sh.stamp(FOOT_UP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 3 });
-    else sh.stamp(FOOT_F, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 4 });
+    if (l.lift > 1.2) sh.stamp(FOOT_UP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 3 });
+    else sh.stamp(FOOT_F, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 4 });
   }
   const hem = Math.round(-0.9 * Math.sin(F.ph * TAU * 2 - 0.4));
   sh.stamp(liftHem(nudge(HIPS, [5, 9, 0, 15], hem), 7, V.hem, 6), sx, P[1], 5, { ax: 7, ay: 7, ...GREEN });
   sh.stamp(CHEST, sx + Math.round(Math.sin(F.ph * TAU) * 0.6), C[1], 5.1, { ax: 7, ay: 3, ...GREEN });
   const hN0 = [V.N[0], V.N[1] + by + Math.round(R.clamp((lag1.N[1] - sk.N[1]) * 0.8, -1, 1))];
   softFront(sh, hN0, 6, -(1 + 1.2 * (1 + Math.sin(F.ph * TAU * 2 - 2.2))), step);
-  sh.stamp(FRONT_HEAD, hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
+  sh.stamp(FRONT_UP, hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
   armOf(sh, aN.sh, aN.el, aN.hd, 7, false);
   return V;
 };
@@ -322,6 +352,8 @@ const drawFront = (sh, F) => {
 //   1 bow, 2-2.5 legs, 3.6 fists, 4.3 arms, 5 cloak + mantle + quiver, 5.6 ponytail, 6 head.
 const BK_HEAD = cut(BK0, { 0: [10, 24], 1: [10, 24], 2: [10, 24], 3: [10, 24], 4: [10, 24], 5: [10, 24], 6: [10, 24], 7: [10, 24], 8: [10, 24], 9: [10, 24], 10: [11, 24], 11: [11, 22], 12: [11, 22], 13: [11, 22], 14: [11, 22], 15: [11, 22], 16: [11, 22] });   // x0 = 10, y0 = 0
 for (const [j, r] of [[11, "aooHHHHHHhha"], [12, "aooHHHHHHhha"], [13, "aooHHHHHHhha"], [14, "aooHHHHHhhha"], [15, "..aoHHHHhha."], [16, "..aaaGGggaa."]]) BK_HEAD[j] = BK_HEAD[j].slice(0, 1) + r + BK_HEAD[j].slice(13);
+// the hat a row higher (owner): a hair row opens under the hat's rim (the head grows by a row; anchor row 18)
+BK_HEAD.splice(11, 0, BK_HEAD[11]);
 const BK_TIP = [0, 2, 10, 14];        // the feather's tip (stamp rows / cols)
 const BK_BODY = (() => {
   const rows = cut(BK0, { 10: [23, 28], 11: [23, 28], 12: [23, 28], 13: [23, 28], 14: [23, 28], 15: [23, 28], 16: [23, 28], 17: [8, 28], 18: [8, 28], 19: [8, 28], 20: [8, 28], 21: [8, 28], 22: [10, 26], 23: [10, 26], 24: [10, 26], 25: [10, 26], 26: [9, 26], 27: [9, 26], 28: [10, 25], 29: [10, 26], 30: [10, 26], 31: [10, 26], 32: [10, 26], 33: [10, 26], 34: [10, 26], 35: [10, 26], 36: [10, 26], 37: [10, 26], 38: [10, 26] });   // x0 = 8, y0 = 10 (the quiver's fletchings stand from row 10)
@@ -331,16 +363,20 @@ const BK_BODY = (() => {
   rep(rows, 16, 1, "a"); rep(rows, 17, 1, "a");
   return rows;
 })();
+const BK_MANT = BK_BODY.slice(0, 18).map((r, j) => (j < 15 ? r : [...r].map((ch, i) => (i <= 12 ? ({ f: "d", F: "D", v: "e" }[ch] || ch) : ch)).join("")));
 // the ponytail: four wide with its line, a dark right edge, so the mantle shows on both sides (column 2 = under the neck)
 const BK_TAIL = [".aHha.", ".aHha.", ".aHha.", ".aHha.", ".aha..", "..a..."];
 // heels from behind, per side: the shin's width and a pixel, the toe just showing past the heel on the OUTER side
-const FOOT_B = ["aNNNna", "aNbNna", "annnna", ".aaaa."];                    // a heel from behind: the same width, straight
-const FOOT_BUP = [".aNNa.", "anbbna", ".aaaa."];                                // lifted: the sole shows
+const FOOT_B = [".aNbNa.", "aNNbNna", "anNNnna", ".aaaaa."];               // a heel from behind: symmetric about the shin, straight
+const FOOT_BUP = [".aNbNa.", "anbbbna", ".aaaaa."];                           // lifted: the sole shows
 const drawBack = (sh, F) => {
   const V = liftLegs(viewPose(F, BONES, -1, { sway: 0.55, shW: 8.2, hipW: 3.8, footW: 3.8 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const [aN, aF] = V.arms;                                       // aN on screen-right (her right), aF screen-left (the bow)
-  // her right arm hangs 1.5 px further out, so its sleeve and fist show past the quiver and the cloak's edge
-  for (const k of ["sh", "el", "hd"]) aN[k] = [aN[k][0] + 1.5, aN[k][1]];
+  // owner: "from behind her left arm is behind the cape, it should be pretty hidden. Same with right, could be more
+  // hidden." Both arms hang in close under the cape (drawn, at a lower depth); only the bow fist shows, at the cape's
+  // edge, where it holds the bow. Her right arm hangs wholly inside the cape's edge.
+  const ax = (a, sh, el, hd) => { a.sh = [sx + a.side * sh, a.sh[1]]; a.el = [sx + a.side * el, a.el[1]]; a.hd = [sx + a.side * hd, a.hd[1]]; };
+  ax(aN, 6, 6.8, 7); ax(aF, 6.5, 8.6, 10.2);
   // the bow upright 1.5 px outboard of the left fist: the stave's curve outside the arm, the string inboard
   const bh = [Math.round(aF.hd[0]) - 1.5, Math.round(aF.hd[1] + by)];
   sh.tube([[bh[0] + 1, bh[1] - 21], [bh[0] - 1.2, bh[1] - 11], [bh[0] - 1.8, bh[1]], [bh[0] - 1.2, bh[1] + 11], [bh[0] + 1, bh[1] + 21]], BOW_R, "nNb", 1, { lit: (u) => u < 0.45 });
@@ -350,28 +386,41 @@ const drawBack = (sh, F) => {
     const z = 2 + (l.fwd > 0 ? 0.5 : 0);
     sh.tube([l.hip, l.knee, l.foot], LEG_R, "nNb", z);
     boot(sh, l.knee, l.foot, z + 0.1);
-    if (l.lift > 1.2) sh.stamp(FOOT_BUP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 2 });
-    else sh.stamp(FOOT_B, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 3 });
+    if (l.lift > 1.2) sh.stamp(FOOT_BUP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
+    else sh.stamp(FOOT_B, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 3 });
   }
   // fists (small, no highlight), then both arms at one depth just over the torso, under the cloak and quiver
-  for (const a of [aN, aF]) sh.tube([a.hd, [a.hd[0] + 0.01, a.hd[1]]], 1.8, "sSS", 3.6);
+  sh.tube([aN.hd, [aN.hd[0] + 0.01, aN.hd[1]]], 1.8, "sSS", 3.6);
+  sh.tube([aF.hd, [aF.hd[0] + 0.01, aF.hd[1]]], 2, "sSk", 5.2);              // the bow fist: over the cape's edge, on the bow
   for (const a of [aN, aF]) { sh.tube([a.sh, a.el], [3, 2.5], "fFv", 4.3); sh.tube([a.el, [a.hd[0], a.hd[1] - 1]], [2.4, 2.1], "Nbb", 4.35); }
-  sh.stamp(liftHem(BK_BODY.slice(19), 9, V.hem, 6), P[0] + sx * 0.5, P[1], 5, { ax: 9, ay: 7, body: "cloak", fill: "fFv" });
-  sh.stamp(BK_BODY.slice(0, 20), sx + Math.round(Math.sin(F.ph * TAU) * 0.6), sk.C[1], 5.1, { ax: 9, ay: 11, body: "cloak", fill: "fFv" });
-  // the cloak's hem swings a beat behind the step, side to side, 2-3 px at its corners
-  const hs = 2.2 * Math.sin(F.ph * TAU - 1.6), cx = P[0] + sx * 0.5, hy = P[1] + 2;
-  sh.poly([[cx - 7, hy - 3], [cx + 9, hy - 3], [cx + 9 + hs * 0.7, hy + 1.5], [cx + 1 + hs, hy + 3], [cx - 7 + hs * 0.7, hy + 2]], "fFv", 5.05, { body: "cloak" });
+  // the cape: one darker-green garment from under the mantle to the back of the knee (hem P + 9, was ~ P + 5), wider at
+  // the hem than the shoulders; its hem swings side to side a beat behind the step (the corners further than the middle)
+  // and two folds swing with it. Drawn over both arms.
+  const hs = 2.4 * Math.sin(F.ph * TAU - 1.6), hs2 = Math.sin(F.ph * TAU * 2 - 2.2), cx = sx, C1 = sk.C[1], hy = P[1] + 8.5;
+  const kl = V.hem < 0 ? -1 : 0, kr = V.hem > 0 ? -1 : 0;        // the corner over a lifted knee rides up a pixel
+  sh.poly([[cx - 8.6, C1 + 3], [cx + 8.5, C1 + 3], [cx + 9.6, P[1] - 2], [cx + 10.2 + hs * 0.8, hy - 0.5 + kr], [cx + 5 + hs * 0.9, hy + 0.6 + hs2 * 0.4], [cx - 1 + hs, hy + 0.2],
+    [cx - 6 + hs * 0.9, hy + 0.7 - hs2 * 0.4], [cx - 10 + hs * 0.8, hy - 0.5 + kl], [cx - 9.4, P[1] - 2]], CAPE, 5, { body: "cape" });
+  sh.line([cx - 3, C1 + 8], [cx - 4 + hs * 0.8, hy - 1], "d", 5.01);
+  sh.line([cx + 4, C1 + 8], [cx + 4.5 + hs * 0.8, hy - 1], "d", 5.01);
+  // the mantle (rows 7-14: the short shoulder capelet, the tunic's green) and the quiver over the cape; below the mantle
+  // round 22's back drawing is already the cape: its rows are recoloured to the cape's green and the poly carries them on
+  sh.stamp(BK_MANT, sx + Math.round(Math.sin(F.ph * TAU) * 0.6), sk.C[1], 5.1, { ax: 9, ay: 11 });
   // the ponytail swings a beat behind the step, side to side
   const sw = Math.sin(F.ph * TAU - 1.2), tx = sw > 0.45 ? 1 : sw < -0.45 ? -1 : 0, ty = Math.sin(F.ph * TAU * 2 - 1.9) > 0.5 ? 1 : 0;
   // the ponytail: a chain from under the tie, its tip thrown 2-3 px side to side and lifted a beat after each step
   const s2 = Math.sin(F.ph * TAU * 2 - 1.9), nx = V.N[0], ny = V.N[1] + by;
   sh.tube([[nx, ny - 0.5 + Math.round(R.clamp((F.lag1.N[1] - sk.N[1]) * 0.8, -1, 1))], [nx + sw * 1.2, ny + 2.5 + s2 * 0.4], [nx + sw * 2.6, ny + 5.5 + s2]], [1.6, 1.6, 1.1], "hHo", 5.6, { lit: (u) => u < 0.4 });
   const late = Math.round(R.clamp((F.lag1.N[1] - sk.N[1]) * 0.8, -1, 1));
-  sh.stamp(nudge(BK_HEAD, BK_TIP, Math.sin(F.ph * TAU * 2 - 1.9) < -0.35 ? 1 : 0), V.N[0], V.N[1] + by + late, 6, { ax: 7, ay: 17 });
+  sh.stamp(nudge(BK_HEAD, BK_TIP, Math.sin(F.ph * TAU * 2 - 1.9) < -0.35 ? 1 : 0), V.N[0], V.N[1] + by + late, 6, { ax: 7, ay: 18 });
   return V;
 };
 
 // ---- the side clips: the game's own poses (fig-archer.js CLIPS), strides and bobs x K ----
+// STANDING TALLER (owner: "in her standing animation, can you stand her up a bit more, she is crouched at the knees"): the
+// rig sets the hips 0.7 px under a straight leg, so with the feet set wide a standing knee sat at ~149 degrees. standTall
+// sets the hips' height from the planted feet (straightWalk's own rule: the straighter planted leg at `knee` degrees) and
+// keeps the pose's own sink (`drop`) on top, so a key that sinks still sinks. Idle 173; the shots 168 (a slight brace).
+export const standTall = (p, knee = 173, B = BONES) => { const s = straightWalk(p, B, { knee }); return { ...s, drop: (s.drop ?? 0) + (p.drop || 0) }; };
 const READY = { aw: 0, aF: [0.72, 0.78, 0], bow: 0.32, aN: [0.42, 0.74, 0], draw: 0, arrow: 0, fN: [-1.8, 0], fF: [2, 0] };
 const SIDE = {
   walk: {
@@ -381,12 +430,12 @@ const SIDE = {
   // the game's idle: a slow breath (rise), the bow arm settling, a sway, a blink (fourth pass: renamed from `stand`)
   idle: {
     n: 8, ms: 1900, loop: true, lag: 0.1,
-    pose: (ph) => { const b = Math.sin(ph * TAU), b2 = Math.sin(ph * TAU - 1); return spread({ ...READY, rise: (0.5 + 0.5 * b) * K, aF: [0.72, 0.78 - 0.03 * (0.5 + 0.5 * b), 0], bow: 0.32 + 0.02 * b2, sway: b2 * 0.8, blink: ph >= 0.5 && ph < 0.62 ? 1 : 0 }); },
+    pose: (ph) => { const b = Math.sin(ph * TAU), b2 = Math.sin(ph * TAU - 1); return standTall(spread({ ...READY, rise: (0.5 + 0.5 * b) * K, aF: [0.72, 0.78 - 0.03 * (0.5 + 0.5 * b), 0], bow: 0.32 + 0.02 * b2, sway: b2 * 0.8, blink: ph >= 0.5 && ph < 0.62 ? 1 : 0 })); },
   },
 };
 SIDE.attack = {
   n: 14, ms: 1000, loop: false, lag: 0.06,
-  pose: (ph) => spread(R.sampleKeys(zeroFwd([
+  pose: (ph) => standTall(spread(R.sampleKeys(zeroFwd([
     { t: 0, p: { ...READY, arrow: 1 } },
     // the string hand reaches out straight to the string (the elbow changes side ONLY here, where the arm is straight),
     // then draws back with the elbow kept BACK and UP (flip 1) (owner, sixth page: "her arm goes upside down when she shoots")
@@ -405,7 +454,7 @@ SIDE.attack = {
     { t: 0.925, e: "io", p: { aw: 0.4, aF: [1.05, 0.86, 0], bow: 0.12, aN: [1.5, 0.99, 1], draw: 0.1, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
     { t: 0.93, e: "lin", p: { aw: 0.4, aF: [1.04, 0.86, 0], bow: 0.12, aN: [1.49, 0.99, 0], draw: 0.1, arrow: 1, twist: -0.2, fN: [-1.8, 0], fF: [2, 0] } },
     { t: 1, e: "io", p: { ...READY, arrow: 1 } },
-  ]), ph)),
+  ]), ph)), 168),
 };
 // ---- Arrow Volley (the game's `sky` clip: full draw aimed high, the loose, the reach to the quiver, the nock; 4 frames
 // 400 ms in the game). Here the same keys as a loop of 8 frames, 800 ms (the same 100 ms a pose), so each reads at 1x.
@@ -421,7 +470,7 @@ const V_NOCK = { aF: [1.8, 0.85, 0], bow: -0.2, aN: [1.62, 0.92, 1], draw: 0.2, 
 const V_DRAW = { aF: [2.45, 1, 0], bow: -0.66, aN: [1.66, 0.64, 1], draw: 1, arrow: 1, lean: -0.1, twist: -0.7, rise: 0.8, hy: -0.6 };
 SIDE.volley = {
   n: 8, ms: 800, loop: true, lag: 0.06,
-  pose: (ph) => spread({ fN: [-2.4, 0], fF: [2.6, 0], ...R.sampleKeys([
+  pose: (ph) => standTall(spread({ fN: [-2.4, 0], fF: [2.6, 0], ...R.sampleKeys([
     { t: 0, p: V_NOCK },
     { t: 0.12, e: "io", p: handAt({ ...R.mixPose(V_NOCK, V_DRAW, 0.5), draw: 0.6 }, [2.5, -2]) },
     { t: 0.22, e: "io", p: handAt(V_DRAW, [-1, -2.2]) },
@@ -433,7 +482,7 @@ SIDE.volley = {
     { t: 0.78, e: "io", p: { aF: [1.95, 0.92, 0], bow: -0.28, aN: [3.14, 0.995, 0], draw: 0, arrow: 0, lean: -0.03, twist: -0.6, hy: -0.3, rise: 0.2 } },
     { t: 0.785, e: "lin", p: { aF: [1.95, 0.92, 0], bow: -0.28, aN: [3.14, 0.995, 1], draw: 0, arrow: 0, lean: -0.03, twist: -0.6, hy: -0.3, rise: 0.2 } },
     { t: 1, e: "io", p: V_NOCK },
-  ].map((k) => ({ ...k, p: { fwdN: 0, fN: [-2.4, 0], fF: [2.6, 0], ...k.p } })), ph) }),
+  ].map((k) => ({ ...k, p: { fwdN: 0, fN: [-2.4, 0], fF: [2.6, 0], ...k.p } })), ph) }), 168),
 };
 // ---- Heartseeker: the attack's own keys stretched into a long, held, aimed shot. Raise and draw with the chest leaning
 // back (anticipation), a held full draw that shakes faintly as it is held (the bow hand, the string hand and the
@@ -460,7 +509,7 @@ SIDE.heart = {
       { t: 0.925, e: "lin", p: { aw: 0.4, aF: [1.04, 0.86, 0], bow: 0.12, aN: [1.49, 0.99, 0], draw: 0.1, arrow: 1, twist: -0.2, fN: [-2, 0], fF: [2.2, 0] } },
       { t: 1, e: "io", p: { ...READY, arrow: 1 } },
     ]), ph), k = shake(ph);
-    return spread({ ...p, rise: p.rise + 0.35 * k, aF: [p.aF[0] + 0.03 * k, p.aF[1], p.aF[2]], aN: [p.aN[0] - 0.035 * k, p.aN[1], p.aN[2]], bow: p.bow + 0.025 * k });
+    return standTall(spread({ ...p, rise: p.rise + 0.35 * k, aF: [p.aF[0] + 0.03 * k, p.aF[1], p.aF[2]], aN: [p.aN[0] - 0.035 * k, p.aN[1], p.aN[2]], bow: p.bow + 0.025 * k }), 168);
   },
 };
 // THE DRAWING ARM NEVER UPSIDE DOWN (owner, sixth page): with the near hand above the shoulder, its elbow must not sit

@@ -15,7 +15,7 @@
 //   - ponytail, feather, cloak hem and skirt are driven by damped SPRINGS integrated over the clip (looping clips run
 //     to steady state first), so they lag, overshoot and settle instead of following a sine a fixed beat behind.
 import { R, bake, checkSide, Sheet, straightWalk } from "./hero-rig.js";
-import { LEGEND as LW, FX as FXW, BONES as BW } from "./hero-rig-wren.js";
+import { LEGEND as LW, FX as FXW, BONES as BW, raiseHat, HEAD_AY, CAPE } from "./hero-rig-wren.js";
 import { CLIPS as IDLE } from "./hero-new-wren-eyes-2.js";
 
 export const NAME = "Wren, cutscene clips (walk16, idle, hail, talk, nod, point)";
@@ -46,13 +46,14 @@ const spreadBy = (B) => (p) => ({ ...p, fN: [p.fN[0] + B.hipN * 0.85, p.fN[1]], 
 const spread = spreadBy(BONES), spreadWalk = spreadBy(WALK_BONES);
 const HEAD_R = { 1: [9, 13], 2: [9, 13], 3: [9, 18], 4: [9, 19], 5: [9, 21], 6: [12, 22], 7: [12, 24], 8: [12, 24], 9: [12, 25], 10: [11, 25], 11: [11, 23], 12: [10, 23], 13: [10, 23], 14: [10, 23], 15: [9, 22], 16: [9, 21], 17: [9, 21], 18: [9, 18] };
 const HEAD_CUT = [[0, 3, 0, 4], [4, 4, 0, 3], [15, 17, 0, 4]];
-const HEAD = erase(cut(F0, HEAD_R), HEAD_CUT), HEAD_BLINK = erase(cut(FBLINK, HEAD_R), HEAD_CUT);
+// the hat a row higher, a forehead row under the brim (Wren's own session; the board file's raiseHat): rows below the brim +1
+const HEAD = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), HEAD_BLINK = raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT));
 // talking mouths on the picked face (art/HERO-DIRECTION.md, draft face rules 4): the rose mouth (stamp col 11, row 13)
 // opens dark red: 1 px (a syllable), 1 x 2 (an open vowel); shut is the picked face's own mouth
-const mouthed = (rows, k) => { const g = rows.map((r) => [...r]); if (k >= 1) g[13][11] = "r"; if (k >= 2) g[14][11] = "r"; return g.map((r) => r.join("")); };
+const mouthed = (rows, k) => { const g = rows.map((r) => [...r]); if (k >= 1) g[14][11] = "r"; if (k >= 2) g[15][11] = "r"; return g.map((r) => r.join("")); };
 const HEADS = [[HEAD, HEAD_BLINK], [mouthed(HEAD, 1), mouthed(HEAD_BLINK, 1)], [mouthed(HEAD, 2), mouthed(HEAD_BLINK, 2)]];
 // a lowered lid (draft face rule 2: the lash over the glint pixel only = half lid): the eyes drop as she nods
-const HEAD_LID = (() => { const g = HEAD.map((r) => [...r]); g[11][9] = "a"; return g.map((r) => r.join("")); })();
+const HEAD_LID = (() => { const g = HEAD.map((r) => [...r]); g[12][9] = "a"; return g.map((r) => r.join("")); })();
 const QUIVER = cut(F0, { 9: [8, 8], 10: [5, 9], 11: [4, 9], 12: [4, 9], 13: [5, 9], 14: [5, 9], 15: [5, 9], 16: [5, 9], 17: [5, 9], 18: [5, 9], 19: [5, 9], 20: [5, 9], 21: [6, 8] });
 const TORSO = [
   "..aFFFaSaFFFaa..",
@@ -102,7 +103,7 @@ const softHead = (sh, N, z, tx, ty) => {
   const hx = N[0], hy = N[1];
   const root = [hx - 5.5, hy - 4], mid = [hx - 6 + tx * 0.45, hy - 1 + ty * 0.4], tip = [hx - 6.5 + tx, hy + 2 + ty];
   sh.tube([root, mid, tip], [2.1, 2, 1.3], "hHo", z, { body: "hair", weld: 5, lit: (u) => u < 0.4 });
-  const fb = [hx - 3.5, hy - 13], fm = [hx - 5.2 + tx * 0.3, hy - 15 + ty * 0.2], ft = [hx - 7 + tx * 0.7, hy - 16.6 + ty * 0.4];
+  const fb = [hx - 3.5, hy - 14], fm = [hx - 5.2 + tx * 0.3, hy - 16 + ty * 0.2], ft = [hx - 7 + tx * 0.7, hy - 17.6 + ty * 0.4];
   sh.tube([fb, fm], [1.5, 1.5], "cCC", z + 0.3, { lit: () => true });
   sh.tube([fm, ft], [1.5, 1.2], "rRR", z + 0.31, { lit: () => true });
 };
@@ -175,11 +176,17 @@ const drawSide = (sh, F, o = {}) => {
   // by the chest's spring (lags, overshoots, settles)
   const t = o.walk ? -0.8 - 1.2 * (1 + Math.sin(F.ph * TAU * 2 - 1.3)) + S.c[0] * 2 : (p.sway || 0) * 0.8 + soft(S.c[0] * o.gain[1], 3), t2 = t * 0.5;
   const sy = o.walk ? step : soft(S.c[1] * o.gain[1] * 0.7, 1.5);
-  const back = (x) => Math.max(x, Cs[0] - 10.5);
-  const tip = [back(Ps[0] - 8 + t), Ps[1] + 6 + sy], hemIn = [Ps[0] - 3.5 + t * 0.3, Ps[1] + 4 + sy * 0.4];
-  sh.poly([[Cs[0] - 7.5, Cs[1] + 0.5], [Cs[0] - 2, Cs[1] + 1], [Ps[0] - 2.5, Ps[1] + 2], hemIn, [Ps[0] - 5.5 + t * 0.6, Ps[1] + 5.5 + sy * 0.7], tip,
-    [back(Ps[0] - 9.5 + t * 0.6), Ps[1] - 1 + sy * 0.3], [back(Cs[0] - 9.5 + t2 * 0.4), Cs[1] + 6]], "fFv", 1, { body: "cloak" });
-  sh.line([Cs[0] - 6, Cs[1] + 4], [Ps[0] - 6 + t * 0.6, Ps[1] + 4 + sy * 0.6], "f", 1.01);
+  // the cape (Wren's own session: "a bit longer and more flowy", "a bit darker"): its own darker green (the board's CAPE),
+  // to the back of the knee (hem Ps + 9.5, was + 6), wider at the hem than the shoulders (back edge to Cs - 12.5), the hem
+  // in two waves a beat apart (walking: the step's phase; standing: the chest spring's throw and its rate), two folds
+  const w2 = o.walk ? Math.sin(F.ph * TAU * 2 - 2.4) : soft(S.c[0] * o.gain[1] * 0.5 - S.c[1] * o.gain[1] * 0.3, 1);
+  const back = (x) => Math.max(x, Cs[0] - 12.5);
+  const tip = [back(Ps[0] - 9.5 + t * 1.1), Ps[1] + 9 + sy * 0.8], hemIn = [Ps[0] - 3 + t * 0.25, Ps[1] + 6.5 + sy * 0.4];
+  sh.poly([[Cs[0] - 7.5, Cs[1] + 0.5], [Cs[0] - 2, Cs[1] + 1], [Ps[0] - 2.5, Ps[1] + 2], hemIn, [Ps[0] - 4.5 + t * 0.45, Ps[1] + 8.5 + sy * 0.5 + w2 * 0.5],
+    [Ps[0] - 6.5 + t * 0.75, Ps[1] + 9.5 + sy * 0.7], tip,
+    [back(Ps[0] - 11 + t * 0.8), Ps[1] + 1 + sy * 0.4 + w2 * 0.3], [back(Cs[0] - 10 + t2 * 0.45), Cs[1] + 6]], CAPE, 1, { body: "cloak" });
+  sh.line([Cs[0] - 6, Cs[1] + 4], [Ps[0] - 5.5 + t * 0.55, Ps[1] + 7 + sy * 0.6], "d", 1.01);
+  sh.line([Cs[0] - 8.5, Cs[1] + 8], [Ps[0] - 8.5 + t * 0.9 + w2 * 0.5, Ps[1] + 7.5 + sy * 0.7], "d", 1.01);
   sh.stamp(QUIVER, Cs[0] - 9, Cs[1] + 0.5, 1.5, { ax: 3, ay: 11 });
   // the far arm and the bow in its fist
   armOf(sh, add(sF, dC), add(eF, dC), add(hdF, dC), 2, true);
@@ -208,7 +215,7 @@ const drawSide = (sh, F, o = {}) => {
   const ty = o.walk ? step * 1.2 : soft(S.n[1] * o.gain[0] * 0.8, 2);
   DEBUG.push({ P: Ps, C: Cs, Cb, N: hN0, tx, ty, t });
   softHead(sh, hN0, 5.8, tx, ty);
-  sh.stamp((p.lid || 0) > 0.5 && !(p.blink > 0.5) ? HEAD_LID : HEADS[R.clamp(Math.round(p.mouth || 0), 0, 2)][p.blink > 0.5 ? 1 : 0], hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
+  sh.stamp((p.lid || 0) > 0.5 && !(p.blink > 0.5) ? HEAD_LID : HEADS[R.clamp(Math.round(p.mouth || 0), 0, 2)][p.blink > 0.5 ? 1 : 0], hN0[0], hN0[1], 6, { ax: 8, ay: HEAD_AY, body: "hair", fill: "hHo" });
   // the near arm in front of her (raised past her shoulder in the hail: still in front, never over the face)
   armOf(sh, add(sN, dC), add(eN, dC), add(hdN, dC), 7, false, (p.point || 0) > 0.5 ? 2 : (p.palm || 0) > 0.5 ? 1 : 0);
   return sk;
@@ -219,6 +226,11 @@ const READY = { aw: 0, aF: [0.72, 0.78, 0], bow: 0.32, aN: [0.42, 0.74, 0], draw
 // the standing idle, before `spread`: periods 1 (weight), 2 (breath), 3 (the near hand) in the loop, each with its own
 // phase; the head turn, the bow hand's regrip and the blink set where nothing else starts (fourth pass: the regrip, a
 // head that lifts as it turns and a livelier near hand fill what was ~0.5 s near-still after the weight shift)
+// STANDING TALLER (owner: "stand her up a bit more, she is crouched at the knees"): every standing pose's hips are set from
+// the planted feet with the straighter planted knee at 176 degrees (the board file's standTall: straightWalk's rule), the
+// pose's own sink kept on top; the idle's sinks are halved and the free foot stays flat (it only slides in a hair), so the
+// weight shift reads in the hips and the free knee softening, not in a crouch
+const tall = (p) => { const s = straightWalk(p, BONES, { knee: 176 }); return { ...s, drop: (s.drop ?? 0) + (p.drop || 0) }; };
 const idleRaw = (ph) => {
   const b = 0.5 - 0.5 * Math.cos(TAU * 2 * ph + 0.45);                                      // breath, eased both ways
   const shift = (q) => -1 + 2 * ss((q - 0.08) / 0.22) - 2 * ss((q - 0.6) / 0.22), wgt = shift(ph), wlate = shift(ph - 0.06);   // -1 on the near (back) foot, +1 on the far; the chest follows the hips ~1.7 frames late
@@ -227,9 +239,9 @@ const idleRaw = (ph) => {
   const grip = ss((ph - 0.3) / 0.1) - ss((ph - 0.44) / 0.14);                               // the bow hand lifts and regrips
   const h3 = Math.sin(TAU * 3 * ph + 0.5), h1 = Math.sin(TAU * ph + 2.1);
   return { ...READY,
-    rx: 0.6 * wgt, drop: 0.25 * (1 - wgt * wgt) + 0.15 * (freeF + freeN), rise: b * 1.05 * K, lean: 0.012 * b - 0.004 + (0.6 * (wlate - wgt)) / 15,
+    rx: 0.6 * wgt, drop: 0.04 * (1 - wgt * wgt) + 0.05 * (freeF + freeN), rise: b * 1.05 * K, lean: 0.012 * b - 0.004 + (0.6 * (wlate - wgt)) / 15,
     twist: 0.08 * wgt, hx: 0.75 * turn, hy: -0.15 * b - 0.45 * turn,
-    fN: [-1.8 + 0.6 * freeN, 0.4 * freeN], fF: [2 - 0.6 * freeF, 0.4 * freeF], rN: 0.3 * freeN, rF: 0.3 * freeF,
+    fN: [-1.8 + 0.5 * freeN, 0], fF: [2 - 0.5 * freeF, 0], rN: 0.12 * freeN, rF: 0.12 * freeF,
     aF: [0.72 + 0.05 * h1 + 0.09 * grip, 0.78 - 0.03 * b - 0.03 * grip, 0], bow: 0.32 + 0.06 * grip,
     aN: [0.42 + 0.09 * h3 - 0.05 * wgt, 0.74 + 0.03 * h3, 0],
     blink: ph >= 0.84 && ph < 0.91 ? 1 : 0 };
@@ -242,7 +254,7 @@ const CLIPS0 = {
     pose: (ph) => { const w = R.walkPose(ph, { stride: 5.6 * K * 0.92, lift: 2.8 * K, swing: 0.5, bob: 1.2 * K }), a = Math.cos(ph * TAU); return straightWalk(spreadWalk({ ...w, aF: [0.62 + 0.14 * a, 0.74, 0], bow: 0.5 + 0.08 * a, draw: 0, arrow: 0 }), WALK_BONES); },
   },
   // the standing idle (pose: idleRaw below)
-  idle: { n: 28, ms: 3500, loop: true, lag: 0.06, bones: BONES, dl: [130, 260], gain: [5, 4.5], pose: (ph) => spread(idleRaw(ph)) },
+  idle: { n: 28, ms: 3500, loop: true, lag: 0.06, bones: BONES, dl: [130, 260], gain: [5, 4.5], pose: (ph) => tall(spread(idleRaw(ph))) },
   // the hail (fourth pass, redone after the lead's review): the greeting happens on the side she faces. Anticipation
   // (sink, the bow let down and tipped back), the shoulders turn toward us (fwdN 5 + twist) and the arm comes up IN
   // FRONT of her, elbow bent and low (reach 0.76-0.92, never a rod), the open hand raised just ahead of her face (never
@@ -250,7 +262,7 @@ const CLIPS0 = {
   // Starts and ends on the idle's first pose so it chains with the idle.
   hail: {
     n: 20, ms: 1500, loop: false, lag: 0.05, bones: BONES, dl: [80, 170], gain: [2, 2.2],
-    pose: (ph) => spread(R.sampleKeys(keyed([
+    pose: (ph) => tall(spread(R.sampleKeys(keyed([
       [0, "io", {}],
       [0.1, "io", { drop: 0.6, lean: 0.03, hy: 0.35, aN: [0.15, 0.8, 0], twist: 0.1, fwdN: 1, aF: [0.5, 0.84, 0], bow: 0.1 }],
       [0.2, "io", { drop: 0.25, rise: 0.5, hy: 0, aN: [1.35, 0.8, 0], twist: 0.45, fwdN: 4.5, aF: [0.2, 0.92, 0], bow: -0.25 }],
@@ -263,13 +275,13 @@ const CLIPS0 = {
       [0.85, "io", { drop: 0.45, lean: 0.02, hy: 0.3, aN: [0.2, 0.8, 0], twist: 0.08, fwdN: 0.6, aF: [0.6, 0.8, 0], bow: 0.2 }],
       [0.93, "io", { drop: 0.12, lean: 0.006, hy: 0.06, aN: [0.55, 0.76, 0], twist: 0.02, fwdN: 0.1 }],
       [1, "io", {}],
-    ]), ph)),
+    ]), ph))),
   },
   // talk: the bow is let down and tipped back out of the way (as in `point`); the free (near) hand comes up and opens out in front of her, beats with the words; the head bobs on the stresses
   // a beat after the hand; the mouth opens and shuts on the face rules (shut rose / 1 px dark red / 1 x 2 dark red).
   talk: {
     n: 20, ms: 1600, loop: false, lag: 0.05, bones: BONES, dl: [70, 150], gain: [2, 2],
-    pose: (ph) => spread(R.sampleKeys(keyed([
+    pose: (ph) => tall(spread(R.sampleKeys(keyed([
       [0, "io", {}],
       [0.12, "io", { hy: 0.25, aN: [0.85, 0.74, 0], drop: 0.15, fwdN: 1.5, twist: 0.08, aF: [0.5, 0.84, 0], bow: 0.1 }],
       [0.24, "out", { rise: 0.5, hy: -0.35, hx: 0.3, aN: [1.5, 0.85, 0], palm: 1, fwdN: 3.5, mouth: 2, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
@@ -281,13 +293,13 @@ const CLIPS0 = {
       [0.72, "io", { rise: 0.55, hy: 0, hx: 0.2, aN: [1.45, 0.83, 0], palm: 1, fwdN: 3.5, mouth: 2, twist: 0.45, rx: 0.3, lean: 0.03, aF: [0.14, 0.94, 0], bow: -0.34 }],
       [0.86, "io", { rise: 0.2, hy: 0.15, aN: [0.55, 0.74, 0], palm: 0, fwdN: 1, mouth: 0, twist: 0.04, aF: [0.6, 0.8, 0], bow: 0.2 }],
       [1, "io", {}],
-    ]), ph)),
+    ]), ph))),
   },
   // nod: a small lift, the head dips twice, the eyes lowered (half lid) on the first, shut on the second (a sure yes), the chest answers
   // each dip a beat late (leans in, sinks), the feather and ponytail thrown by the head's spring.
   nod: {
     n: 16, ms: 1300, loop: false, lag: 0.05, bones: BONES, dl: [60, 160], gain: [3, 2],
-    pose: (ph) => spread(R.sampleKeys(keyed([
+    pose: (ph) => tall(spread(R.sampleKeys(keyed([
       [0, "io", {}],
       [0.1, "io", { hy: -0.4, rise: 0.25 }],
       [0.24, "out", { hy: 1.7, hx: 0.5, rise: 0.1, lid: 1 }],
@@ -297,14 +309,14 @@ const CLIPS0 = {
       [0.63, "io", { hy: 1.0, hx: 0.35, blink: 1, lean: 0.03, drop: 0.25 }],
       [0.76, "io", { hy: -0.15, hx: 0.05, lean: 0.005, rise: 0.15 }],
       [1, "io", {}],
-    ]), ph)),
+    ]), ph))),
   },
   // point: anticipation (the shoulders turn away, the arm draws back), the arm shoots forward and up to point ahead
   // (reach 0.94-0.96: a soft elbow, a fist with one finger), the body turns into it (twist), the weight goes onto the front
   // foot, the head looks along the arm; the bow is carried low, its top tipped back behind her, out of the arm's way; a held beat that still breathes and drifts; the arm lowers with an overshoot back.
   point: {
     n: 22, ms: 1800, loop: false, lag: 0.05, bones: BONES, dl: [80, 170], gain: [2.2, 2.4],
-    pose: (ph) => spread(R.sampleKeys(keyed([
+    pose: (ph) => tall(spread(R.sampleKeys(keyed([
       [0, "io", {}],
       [0.12, "io", { twist: -0.15, aN: [0.05, 0.82, 0], hx: -0.2, lean: -0.012, drop: 0.25, aF: [0.55, 0.82, 0], bow: 0.26 }],
       [0.29, "out", { twist: 0.62, aN: [1.62, 0.96, 0], point: 1, fwdN: 5, rx: 0.85, lean: 0.075, hx: 0.8, hy: 0.1, rise: 0.4, aF: [0.13, 0.94, 0], bow: -0.36 }],
@@ -314,7 +326,7 @@ const CLIPS0 = {
       [0.8, "in", { twist: 0.1, aN: [0.85, 0.76, 0], point: 0, fwdN: 2.5, rx: 0.05, lean: 0.005, hx: 0.2, rise: 0.2, aF: [0.5, 0.84, 0], bow: 0.08 }],
       [0.9, "io", { twist: -0.04, aN: [0.25, 0.78, 0], hx: 0, drop: 0.2, aF: [0.75, 0.78, 0], bow: 0.3 }],
       [1, "io", {}],
-    ]), ph)),
+    ]), ph))),
   },
 };
 // a one-shot acting clip's keys: each key is the idle's first pose with the key's changes (so every clip starts and
