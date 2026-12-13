@@ -315,7 +315,7 @@ function woodsLayer(S, W) {
   const sdx = sun.dir[0], sdy = sun.dir[1], slope = Math.max(0.35, sun.slope);
   // the crowns stand up (their height added to the ground's) only when the bake grid keeps rows NORTH of the window
   // (S.north): without them a crown's skyline line at a window's top edge differs from its neighbour's (a seam)
-  const lift = !globalThis.WD_NOLIFT && (S.north || 0) >= Math.ceil(4 * base * CANOPY_LIFT * LIFT * px) + 3 ? CANOPY_LIFT : 0;
+  const lift = (S.north || 0) >= Math.ceil(4 * base * CANOPY_LIFT * LIFT * px) + 3 ? CANOPY_LIFT : 0;
   const ink = INK, g = (I, J) => (I < 0 || J < 0 || I >= bw || J >= bh ? -1 : CH[J * bw + I]);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const k = j * gw + i; if (S.kind[k] !== 0 || !S.land[k]) continue;
