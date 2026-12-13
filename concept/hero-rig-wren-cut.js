@@ -83,7 +83,9 @@ const GREEN = { body: "tunic", fill: "fFv" };
 const LEG_R = [2.9, 2.5, 2.3], BOOT_R = [2.7, 2.6];
 const cuffTone = (sh, a, b) => { const A = [Math.round(sh.gx(a[0])), Math.round(sh.gy(a[1]))], B = [Math.round(sh.gx(b[0])), Math.round(sh.gy(b[1]))], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
   return (i, j, ch, T) => (ch !== T.d && ((i - A[0]) * dx + (j - A[1]) * dy) / L < 2 ? "b" : ch); };
-const boot = (sh, k, an, z) => { const c = [k[0] * 0.4 + an[0] * 0.6, k[1] * 0.4 + an[1] * 0.6]; sh.tube([c, an], BOOT_R, "jJl", z, { lit: (u) => u < 0.5, tone: cuffTone(sh, c, an) }); };
+// owner: "they are boots so the part that goes up as well. Think like riding boots. below the knee": the boot runs from just
+// under the knee (15% down the shin) to the ankle, its light cuff at the top
+const boot = (sh, k, an, z) => { const c = [k[0] * 0.85 + an[0] * 0.15, k[1] * 0.85 + an[1] * 0.15]; sh.tube([c, an], BOOT_R, "jJl", z, { lit: (u) => u < 0.5, tone: cuffTone(sh, c, an) }); };
 // the arm (as the board's). The hand is a FULL fist or open hand on every frame (fourth pass: on two hail frames the fist
 // sat inside the bracer's end and showed as a 1-2 px stub): it is drawn a pixel and a half on along the forearm, past the
 // bracer. hand: 0 fist, 1 open palm (the fingers carry on along the forearm), 2 pointing (fist + one finger, 3 px on)

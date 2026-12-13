@@ -124,7 +124,9 @@ const BOOT_R = [2.7, 2.6];             // the boot wider than the shin
 // the boot: a tube over the lower shin whose first 2 px (the cuff) are the light leather
 const cuffTone = (sh, a, b) => { const A = [Math.round(sh.gx(a[0])), Math.round(sh.gy(a[1]))], B = [Math.round(sh.gx(b[0])), Math.round(sh.gy(b[1]))], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
   return (i, j, ch, T) => (ch !== T.d && ((i - A[0]) * dx + (j - A[1]) * dy) / L < 2 ? "b" : ch); };
-const boot = (sh, k, an, z) => { const c = [k[0] * 0.4 + an[0] * 0.6, k[1] * 0.4 + an[1] * 0.6]; sh.tube([c, an], BOOT_R, "jJl", z, { lit: (u) => u < 0.5, tone: cuffTone(sh, c, an) }); };
+// owner: "they are boots so the part that goes up as well. Think like riding boots. below the knee": the boot runs from just
+// under the knee (15% down the shin) to the ankle, its light cuff at the top
+const boot = (sh, k, an, z) => { const c = [k[0] * 0.85 + an[0] * 0.15, k[1] * 0.85 + an[1] * 0.15]; sh.tube([c, an], BOOT_R, "jJl", z, { lit: (u) => u < 0.5, tone: cuffTone(sh, c, an) }); };
 // an arm: a green sleeve welded to the mantle, the cream shirt cuff, a light leather bracer, a 4 x 4 fist
 const armOf = (sh, s, e, hd, z, far) => {
   const m = (t) => [e[0] + (hd[0] - e[0]) * t, e[1] + (hd[1] - e[1]) * t];
