@@ -51,7 +51,17 @@ export function volcanoOf(L, landPolys = []) {
     for (let i = 0; i + 1 < line.length; i++) { len += Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]); acc.push(len); }
     return { line, acc, len, w: f.w || r * 0.16 };
   });
-  return { x: v.x, y: v.y, r, peak: v.peak || Math.min(36, r * 0.48), crater, flows: F, reach: r + 30 };
+  // the island's reach: its outline (the polygon holding the cone) and a margin of sea, never less than r + 30
+  let reach = r + 30;
+  for (const p of landPolys) {
+    let c = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+      const [xi, yi] = p[i], [xj, yj] = p[j];
+      if ((yi > v.y) !== (yj > v.y) && v.x < ((xj - xi) * (v.y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    if (c) for (const q of p) reach = Math.max(reach, Math.hypot(q[0] - v.x, q[1] - v.y) + 16);
+  }
+  return { x: v.x, y: v.y, r, peak: v.peak || Math.min(36, r * 0.5), crater, flows: F, reach };
 }
 // nearest point of a flow: { d (units), f (0 at the crater .. 1 at its end), hw (the lobe's half-width there) }
 function flowNear(V, x, y) {
@@ -64,7 +74,7 @@ function flowNear(V, x, y) {
       if (!best || d < best.d) {
         const f = (F.acc[i] + t * Math.sqrt(l2)) / (F.len || 1);
         // a lobe: narrow off the crater, broadening down the slope, a round toe at the end
-        const hw = F.w * (0.45 + 0.75 * f) * (0.78 + 0.44 * vn(x / 5, y / 5, 501));
+        const hw = F.w * 0.5 * (0.5 + 0.8 * f) * (0.72 + 0.56 * vn(x / 4, y / 4, 501));   // w: the lobe's full width
         best = { d, f, hw };
       }
     }
@@ -78,7 +88,7 @@ export function volcanoH(V, x, y) {
   const p = clamp(1 - d / foot);
   // gentle foot, steep upper cone; ridged gullies down the flanks
   const a = Math.atan2(dy, dx), gul = 1 - 0.12 * ridged(a * 6 + 3, d / 14, 505, 2) * sstep(0.15, 0.7, p);
-  let h = V.peak * (0.4 * p * p + 0.6 * Math.pow(p, 3.2)) * gul;
+  let h = V.peak * (0.5 * p + 0.5 * Math.pow(p, 2.6)) * gul;
   // the crater: a rim, a floor, a breach toward the first lobe
   const C = V.crater, dc = Math.hypot(x - C.x, y - C.y) / C.r;
   if (dc < 1.6) {
@@ -101,33 +111,31 @@ export function volcanoMat(V, x, y, h) {
   const q = flowNear(V, x, y);
   if (q && q.d < q.hw) {
     // a live seam down the lobe's middle near the crater; cooled black basalt beyond
-    const core = 1 - q.d / q.hw, hot = core * (1 - sstep(0.15, 0.6, q.f + (vn(x / 3, y / 3, 507) - 0.5) * 0.25));
+    const core = 1 - q.d / q.hw, hot = core * (1 - sstep(0.04, 0.32, q.f + (vn(x / 3, y / 3, 507) - 0.5) * 0.2));
     return { m: hot > 0.45 ? VM.GLOW : VM.FLOW, v: hot, f: q.f };
   }
   if (dc < 1.45) return { m: VM.RIM, v: dc };
-  if (h > V.peak * 0.16) return { m: VM.CONE, v: h / V.peak };
+  if (h > V.peak * (0.17 + 0.1 * (vn(x / 6, y / 6, 509) - 0.5))) return { m: VM.CONE, v: h / V.peak };
   return { m: VM.NONE, v: 0 };
 }
 
 // ---------- mountains ----------
-// One range segment's height at distance d (t along it, s: { w, H, along, tot, len }). wv: the width's wobble.
-export function massif(s, d, x, y, wv) {
-  const f = clamp((s.along + 0) / (s.tot || 1));
-  // the ends taper into foothills (no blunt wall where a range stops)
-  const endK = 0.35 + 0.65 * sstep(0, 0.22, f) * sstep(1, 0.78, f);
-  const pv = 0.62 + 0.62 * vn(s.along / 21 + s.id * 7.3, 0.5, 6);              // summits and cols along the crest
-  const rd = 0.4 + 0.42 * ridged(x / 9, y / 9, 5, 3) + 0.3 * ridged(x / 23, y / 23, 8, 2);
-  let v = 0;
-  const pc = 1 - d / (s.w * wv);
-  if (pc > 0) v = Math.pow(pc, 1.45) * rd * pv;
-  // the skirt: a broad shoulder with spurs running out, 2.4 x the crest's reach
-  const ps = 1 - d / (s.w * 2.4 * wv);
-  if (ps > 0) {
-    const sk = ps * ps * (0.2 + 0.34 * ridged(x / 13, y / 13, 9, 3)) * (0.7 + 0.3 * pv);
-    if (sk > v) v = sk;
-  }
+// One range segment's height at distance d, t along the segment (s: { w, H, along, tot, id, ax..by }). wv: the
+// width's wobble. A range is a MASSIF: a crest of summits and cols, spurs running down off it (ridged noise across
+// the chain, so valleys cut between them), a broad foothill skirt three times the crest's reach, tapering at the ends.
+export function massif(s, d, t, wv, rough) {
+  const ps = 1 - d / (s.w * 3 * wv); if (ps <= 0) return 0;                       // cheap out: past the skirt
+  const a = s.along + t * Math.hypot(s.bx - s.ax, s.by - s.ay), f = clamp(a / (s.tot || 1));
+  const endK = 0.3 + 0.7 * sstep(0, 0.2, f) * sstep(1, 0.8, f);
+  const pv = 0.6 + 0.65 * vn(a / 21 + s.id * 7.3, 0.5, 6);                     // summits and cols along the crest
+  const spur = ridged(a / 8 + s.id * 5.1, d / 22 + s.id, 8, 3);                 // spurs down off the crest
+  let v = Math.pow(ps, 1.7) * (0.16 + 0.34 * spur) * (0.7 + 0.3 * pv);
+  const p = 1 - d / (s.w * 1.4 * wv);
+  if (p > 0) { const c = Math.pow(p, 1.2) * pv * rough * (0.5 + 0.5 * spur); if (c > v) v = c; }
   return s.H * endK * v;
 }
+// the crest's roughness at a point (computed once a cell, shared by every segment in reach)
+export const roughAt = (x, y) => 0.78 + 0.3 * ridged(x / 8, y / 8, 5, 2);
 // a pass: the range drops to a saddle round the place (dPass units off)
 export const passK = (dPass) => 1 - 0.8 * sstep(34, 6, dPass);
 
@@ -139,7 +147,7 @@ export const COAST = {
   cliff: { k: 2, shelf: 0.32, flat: 0, surf: 0.8, cliff: 4.5, face: 2.2, sand: 0 },
   fjord: { k: 3, shelf: 0.16, flat: 0, surf: 0.15, cliff: 6, face: 2.6, sand: 0 },
   flats: { k: 4, shelf: 1.8, flat: 6.5, surf: 0.2, cliff: -1, face: 0, sand: 1.2 },
-  marsh: { k: 5, shelf: 1.35, flat: 2.2, surf: 0, cliff: -0.8, face: 0, sand: 0 },
+  marsh: { k: 5, shelf: 1.35, flat: 3.4, surf: 0, cliff: -0.8, face: 0, sand: 0 },
   rock: { k: 6, shelf: 0.5, flat: 0, surf: 0.65, cliff: 2.2, face: 1.4, sand: 0.6 },
 };
 export const COAST_BY_K = [null, ...Object.values(COAST)];
@@ -151,7 +159,7 @@ export function defaultCoast(regionId, x, y) {
   switch (regionId) {
     case "greenwood": return n > 0.72 ? "cliff" : "beach";
     case "rime": return n > 0.6 ? "rock" : "fjord";
-    case "hollow": return n < 0.42 ? "marsh" : "flats";
+    case "hollow": return n < 0.32 ? "marsh" : "flats";
     case "crown": return n > 0.66 ? "rock" : "beach";
     case "ash": return n < 0.4 ? "beach" : n > 0.75 ? "cliff" : "rock";
     default: return "beach";

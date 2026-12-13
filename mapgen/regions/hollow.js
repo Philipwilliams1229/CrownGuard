@@ -14,7 +14,8 @@ export default {
     shore: R("#3a3228", "#4a4032", "#5a503e", "#6c624c", "#80765c"),         // mud
     high: R("#4a5030", "#5c6036", "#6e7040", "#82804a", "#949054"),          // downs
   },
-  altK: 0.22, shoreW: 1.1, highFrom: 3.2,
+  flats: R("#4e4a3c", "#686250", "#847c64", "#a0977a", "#b8ae90"),           // the tidal flats: pale buff mud-sand
+  altK: 0.36, shoreW: 1.1, highFrom: 3.2,
   rust: R("#4e2e1c", "#643a22", "#7a4828", "#8e5832", "#a06a3e"),
   rock: R("#3a3836", "#52504a", "#6a675e", "#827e72", "#9a9586", "#b0aa98"),
   scree: R("#52504a", "#6a675e", "#827e72", "#9a9586"),
