@@ -319,3 +319,9 @@ of the near pauldron and rides with the chest only (no arm-swing bob); from behi
 centred; the eye slit lost a pixel on the left (cols 3-9) so the stem is its exact middle (owner). His right leg "sticks out from his body ... disconnects when that foot is down": the chest and skirt stamps are
 13 wide on ax 5 (the body's middle is sx + 1), so toward us the legs move 1 px over to sit under it. Only `front` changed; 0 problems. `-v12.js` (+ `-cut-v12.js`) = what the owner saw before it. Open: the plume still sweeps to
 one side toward us (could rise over the middle); his colour scheme next.
+Colour trials (owner: "I was thinking blue instead of red. Give me a version with just all the red turned blue, and then give me
+one where the armour is like a lighter whiter color with the blue"): recolours only, every board and cutscene clip (cut clips as
+`cut_<clip>`): `concept/hero-rig-aldric-col-blue.js` (r / R / P -> `#1d2a63 / #2c4a9a / #4870c4`, the same darkness as the red) and
+`-col-white.js` (that blue + steel lifted to `#8e9ab0 / #c3ccd9 / #e5eaf1`, glint white; the navy line unchanged). Render tags
+`rigaldricblue`, `rigaldricwhite`. Weak, labelled: with white steel the blade is lost across his chest from the side, the shield
+face goes white too, the blue reads darker beside white. Awaiting the pick.
