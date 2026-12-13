@@ -69,7 +69,8 @@ const HEAD_BK = [
 // the helm FACE-ON, toward us (owner, 2026-12-13: "make front view look directly at the camera"; and the old stamp's
 // lower-left notch, where the side view's cape pin covered it, read as a dent: the sides run straight down as from behind).
 // the back view's outline exactly (owner: 13 wide was "too fat"), 12 wide: the T's stem is a navy column with a dark
-// steel shadow column beside it, so it reads centred; lit upper left; seated like HEAD_BK
+// steel shadow column beside it, so it reads centred; lit upper left; HEAD's
+// LENGTH (13 rows, the bevor down to the gorget: owner, no neck showing toward us, unlike from behind)
 const HEAD_FR = [
   "...aaaaaa...",
   "..alwmmdma..",
@@ -81,11 +82,9 @@ const HEAD_FR = [
   "adaaaaaaaada",
   "almmmadmmdda",
   "almlmadmmdda",
-  "aammmadmmdaa",
-  ".aaaaaaaaaa.",
-  "..admmmmda..",
-  ".admmmmmdda.",
-  "aaaaaaaaaaaa",
+  "almmmadmmdda",
+  ".admmadmmda.",
+  "..aaaaaaaa..",
 ];
 // the breastplate with NO arms on it (drawn in the idle's letters): col 0 = idle x 11, row 0 = idle row 18; C = idle (16, 22)
 const CHEST = [
