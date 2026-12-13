@@ -176,6 +176,7 @@ const PAL = {
   ink: "#241a26", road: "#f0c04a", river: "#3f79a8", lake: "#3f79a8",
 };
 const WOOD = { greenwood: "#3f7f38", crown: "#9a5f2c", hollow: "#39422e", rime: "#51707a", null: "#5f7350" };
+const WOOD_KIND = { pine: "#2f5f3a", taiga: "#51707a", dead: "#5a5248", carr: "#46553a", willow: "#6f8a4a" };
 const CH_COL = { greenwood: "#2f7d32", iron: "#8a2f2a", hollow: "#6a3f96", rime: "#2f6fa8" };
 const rnd = (s) => { let t = s >>> 0; return () => ((t = Math.imul(t ^ (t >>> 15), 2246822507) ^ Math.imul(t ^ (t >>> 13), 3266489909)) >>> 0) / 4294967296; };
 
@@ -199,10 +200,19 @@ export function paint(cv, L, LEVELS, { S = 2, order = ORDER_STORY, labels = true
   // woods
   const r = rnd(7);
   for (const wd of L.woods || []) {
-    const col = WOOD[G.regionAt(wd.x, wd.y)];
-    const n = Math.round(wd.rx * wd.ry / 9);
+    // a wood is an ellipse { x, y, rx, ry } or a polygon { pts } (the paint pass's contract; `kind` tints it here)
+    const poly = wd.pts;
+    let bx = wd.x, by = wd.y, hx = wd.rx, hy = wd.ry;
+    if (poly) {
+      const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+      hx = (Math.max(...xs) - Math.min(...xs)) / 2; hy = (Math.max(...ys) - Math.min(...ys)) / 2;
+      bx = Math.min(...xs) + hx; by = Math.min(...ys) + hy;
+    }
+    const col = WOOD_KIND[wd.kind] || WOOD[G.regionAt(bx, by)];
+    const n = Math.round(hx * hy / 9);
     for (let i = 0; i < n; i++) {
-      const a = r() * 6.283, k = Math.sqrt(r()), x = wd.x + Math.cos(a) * wd.rx * k, y = wd.y + Math.sin(a) * wd.ry * k;
+      const a = r() * 6.283, k = Math.sqrt(r()), x = bx + Math.cos(a) * hx * k, y = by + Math.sin(a) * hy * k;
+      if (poly && !inPoly(poly, x, y)) continue;
       c.fillStyle = col; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill();
       c.fillStyle = "#ffffff22"; c.beginPath(); c.arc(x - 0.8, y - 0.8, 1.2, 0, 7); c.fill();
     }
@@ -215,6 +225,26 @@ export function paint(cv, L, LEVELS, { S = 2, order = ORDER_STORY, labels = true
   for (const rv of G.rivers) {
     const n = rv.line.length;
     for (let i = 0; i + 1 < n; i++) { c.beginPath(); c.moveTo(...rv.line[i]); c.lineTo(...rv.line[i + 1]); c.strokeStyle = PAL.river; c.lineWidth = (rv.w || 4) * (rv.even ? 1 : 0.35 + 0.65 * i / n); c.stroke(); }
+  }
+  // glaciers (paint pass): pale ice tongues
+  for (const gl of L.glaciers || []) {
+    const ln = smooth(gl.pts, false);
+    c.beginPath(); ln.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p)));
+    c.lineCap = "round"; c.strokeStyle = "#dfeef6"; c.lineWidth = gl.w; c.stroke();
+    c.strokeStyle = "#9fc4d8"; c.lineWidth = 1; c.stroke(); c.lineCap = "butt";
+  }
+  // the volcano (paint pass): cone, lava flows, crater
+  if (L.volcano) {
+    const V = L.volcano;
+    c.beginPath(); c.arc(V.x, V.y, V.r, 0, 7); c.fillStyle = "#4a4240"; c.fill();
+    for (const f of V.flows || []) {
+      const ln = smooth(f.pts, false);
+      c.beginPath(); ln.forEach((p, i) => (i ? c.lineTo(...p) : c.moveTo(...p)));
+      c.lineCap = "round"; c.strokeStyle = "#2a2224"; c.lineWidth = f.w; c.stroke();
+      c.strokeStyle = "#c4502a"; c.lineWidth = 1.5; c.stroke(); c.lineCap = "butt";
+    }
+    const K = V.crater;
+    if (K) { c.beginPath(); c.arc(K.x, K.y, K.r, 0, 7); c.fillStyle = "#1c1416"; c.fill(); c.strokeStyle = "#e07a30"; c.lineWidth = 1.5; c.stroke(); }
   }
   // ranges: a chain of peaks
   for (const rg of G.ranges) {
