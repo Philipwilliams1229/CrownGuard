@@ -289,3 +289,9 @@ diagonally, covering that shoulder and arm, falling in long folds to about the k
 CORRECTION (owner, via the handover session): the Osric notes and Hale's attack-arm / "pegged" notes above were about an
 older page and "can be discarded"; the current page "looks much better now". The ONLY live note is Hale's back view (the
 shoulder armour showing outside the cape) + the half-cape reference. Osric stays as `-v10.js`.
+Tenth pass DONE and republished (owner: "oh yeah my man lookin sick. Yes publish it"; last seen = `-v10.js`; weak spots
+`art/briefs/hero-rig-notes-v11.json`): Hale's half-cape off his LEFT shoulder (the reference's cut, his tabard blue, two
+leather straps across the chest, long folds to the knee, longer at the back), replacing the full cloak in every view;
+toward / away his left arm and hand are drawn UNDER it (fully hidden), the halberd's depth over his right sleeve and fist
+toward us (owner: "his arm should be full hidden from behind, and the front ... Make sure the halberd is in front of his arm").
+From the side the cape drapes over the far pauldron and one strap shows.
