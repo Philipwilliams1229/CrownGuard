@@ -351,3 +351,4 @@ Wren's own page: private Artifact "Wren animations" (https://claude.ai/artifact/
 (the back of her head is still a flat orange shape; the back-view folds busy at 4x).
 Then: "could you make her boots a bit darker brown too" -> boots and feet their own brown `#2e2220 / #5c3f2e / #7d573c` (letters j / J / l), legs and bow keep n / N / b. The lead did it (a recolour).
 Then: "they are boots so the part that goes up as well. Think like riding boots. below the kneee" -> `boot()` (both files) runs from 15% down the shin (just under the knee) to the ankle, light cuff on top. The lead did it.
+Then: "Make her pants meet it. It kinda looks like she has leg showing?" -> the trousers were the bow's tan leather (n / N / b) and read as skin; now their own cool grey-brown cloth `#2f2b2e / #544a4a / #72655f` (letters p / P / t) in every leg tube, both files. The lead did it.

@@ -15,7 +15,10 @@ export const NAME = "Wren on the game's skeleton";
 export const LEGEND = { ...L0, x: L0.b, y: L0.C, z: L0.R, s: "#b27a62", S: "#e2aa84", k: "#f0c69c", d: "#1d3a30", D: "#2c5640", e: "#467652",
   // owner: "could you make her boots a bit darker brown too": the boots and feet get their own darker brown (j / J / l), apart
   // from the legs and bow (n / N / b)
-  j: "#2e2220", J: "#5c3f2e", l: "#7d573c" };
+  j: "#2e2220", J: "#5c3f2e", l: "#7d573c",
+  // owner: "Make her pants meet it. It kinda looks like she has leg showing?": the trousers were the bow's tan leather and read as
+  // bare skin between tunic and boot; now a cloth of their own (p / P / t), a cool grey-brown wool, darker than the skin
+  p: "#2f2b2e", P: "#544a4a", t: "#72655f" };
 export const CAPE = "dDe";
 // letters used ONLY by things that fly free of her (the loosed arrow and its streak): the loose-part check allows them
 export const FX = "xyz";
@@ -203,7 +206,7 @@ const drawSide = (sh, F, o = {}) => {
   }
   // legs: one tapering tube each, the boot wider over the shin (its top the light cuff), then the foot as it rolls
   const leg = (h, k, an, z, q) => {
-    sh.tube([h, k, an], LEG_R, "nNb", z);
+    sh.tube([h, k, an], LEG_R, "pPt", z);
     boot(sh, k, an, z + 0.1);
     const roll = q == null ? "flat" : rollOf(q);
     if (roll === "toe") sh.stamp(FOOT_TOE, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 4 });
@@ -335,7 +338,7 @@ const drawFront = (sh, F) => {
   sh.tube([bh, [bh[0] + 0.01, bh[1]]], 2, "sSk", 2.6);
   for (const l of [...V.legs].sort((a, b) => a.fwd - b.fwd)) {
     const z = 3 + (l.fwd > 0 ? 0.5 : 0);
-    sh.tube([l.hip, l.knee, l.foot], LEG_R, "nNb", z);
+    sh.tube([l.hip, l.knee, l.foot], LEG_R, "pPt", z);
     boot(sh, l.knee, l.foot, z + 0.1);
     if (l.lift > 1.2) sh.stamp(FOOT_UP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 3 });
     else sh.stamp(FOOT_F, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 4 });
@@ -389,7 +392,7 @@ const drawBack = (sh, F) => {
   // legs: the one stepping away (up the screen) is further from us, so lower
   for (const l of [...V.legs].sort((a, b) => a.fwd - b.fwd)) {
     const z = 2 + (l.fwd > 0 ? 0.5 : 0);
-    sh.tube([l.hip, l.knee, l.foot], LEG_R, "nNb", z);
+    sh.tube([l.hip, l.knee, l.foot], LEG_R, "pPt", z);
     boot(sh, l.knee, l.foot, z + 0.1);
     if (l.lift > 1.2) sh.stamp(FOOT_BUP, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
     else sh.stamp(FOOT_B, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 3 });

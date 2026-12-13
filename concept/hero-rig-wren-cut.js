@@ -200,7 +200,7 @@ const drawSide = (sh, F, o = {}) => {
   sh.line(top, bot, "c", 2.2);
   sh.tube([pv, [pv[0] + 0.01, pv[1]]], 2, "sSk", 2.6);
   // legs: tapering tube, boot, then the rolling foot
-  const leg = (h, k, an, z, ang) => { sh.tube([h, k, an], LEG_R, "nNb", z); boot(sh, k, an, z + 0.1); footPoly(sh, an, ang, z + 0.2); };
+  const leg = (h, k, an, z, ang) => { sh.tube([h, k, an], LEG_R, "pPt", z); boot(sh, k, an, z + 0.1); footPoly(sh, an, ang, z + 0.2); };
   leg(add(hF, dP), kF, anF, 3, o.walk ? rollAng(F.ph + 0.5) : p.rF || 0);
   leg(add(hN, dP), kN, anN, 4, o.walk ? rollAng(F.ph) : p.rN || 0);
   // hips and skirt on P (the hem swings with the stride, or is thrown by the spring standing); chest on the late C
