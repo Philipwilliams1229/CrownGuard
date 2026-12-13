@@ -305,3 +305,14 @@ From the side the cape drapes over the far pauldron and one strap shows.
 `-v11.js` = what the owner saw before these two Hale changes.
 Eleventh pass DONE and republished (last seen = `-v11.js`; notes `art/briefs/hero-rig-notes-v12.json`): Hale's tabard plain
 (the diamond's stamp removed in the side and front views), his horn only in `levy` (off the belt everywhere else).
+
+## Aldric's own session (2026-12-13, owner: "just for aldric"; his own page, private Artifact
+"Sir Aldric animations", https://claude.ai/artifact/Dm6qs4RFW63379xU75JX3w)
+Owner's aim: nail his helmet, then play with his colour scheme. First note, on `front` (walking toward us), their words:
+"the helmet has the dent on the bottom left from our view, i think its from the cape being pinned on the shoulder, the artist
+read that as a gap in the helmet ... It should go down like normal, as it is in back view. can you also make front view look
+directly at the camera instead of off to the side."
+Done: `front` now uses `HEAD_FR` in `concept/hero-rig-aldric.js`: a FACE-ON helm, 13 wide so the thin T's stem is dead centre,
+sides straight down (the side stamp's lower-left notch was where the cape pin covered the helm; never reuse it toward us).
+Only `front` changed; 0 problems. `-v12.js` (+ `-cut-v12.js`) = what the owner saw before it. Open: the plume still sweeps to
+one side toward us (could rise over the middle); his colour scheme next.
