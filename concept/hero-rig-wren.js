@@ -363,7 +363,7 @@ const BK_BODY = (() => {
   rep(rows, 16, 1, "a"); rep(rows, 17, 1, "a");
   return rows;
 })();
-const BK_MANT = BK_BODY.slice(0, 18).map((r, j) => (j < 15 ? r : [...r].map((ch, i) => (i <= 12 ? ({ f: "d", F: "D", v: "e" }[ch] || ch) : ch)).join("")));
+const BK_MANT = BK_BODY.slice(0, 18).map((r, j) => (j < 15 ? r : [...r].map((ch, i) => (i <= 12 ? (ch === "q" ? ch : ".") : ch)).join("")));   // below the mantle (row 14, its edge) only the quiver: the cape is the poly
 // the ponytail: four wide with its line, a dark right edge, so the mantle shows on both sides (column 2 = under the neck)
 const BK_TAIL = [".aHha.", ".aHha.", ".aHha.", ".aHha.", ".aha..", "..a..."];
 // heels from behind, per side: the shin's width and a pixel, the toe just showing past the heel on the OUTER side
@@ -376,7 +376,7 @@ const drawBack = (sh, F) => {
   // hidden." Both arms hang in close under the cape (drawn, at a lower depth); only the bow fist shows, at the cape's
   // edge, where it holds the bow. Her right arm hangs wholly inside the cape's edge.
   const ax = (a, sh, el, hd) => { a.sh = [sx + a.side * sh, a.sh[1]]; a.el = [sx + a.side * el, a.el[1]]; a.hd = [sx + a.side * hd, a.hd[1]]; };
-  ax(aN, 6, 6.8, 7); ax(aF, 6.5, 8.6, 10.2);
+  ax(aN, 5.6, 6.2, 6.5); ax(aF, 6, 8.4, 10.2);
   // the bow upright 1.5 px outboard of the left fist: the stave's curve outside the arm, the string inboard
   const bh = [Math.round(aF.hd[0]) - 1.5, Math.round(aF.hd[1] + by)];
   sh.tube([[bh[0] + 1, bh[1] - 21], [bh[0] - 1.2, bh[1] - 11], [bh[0] - 1.8, bh[1]], [bh[0] - 1.2, bh[1] + 11], [bh[0] + 1, bh[1] + 21]], BOW_R, "nNb", 1, { lit: (u) => u < 0.45 });
@@ -392,16 +392,28 @@ const drawBack = (sh, F) => {
   // fists (small, no highlight), then both arms at one depth just over the torso, under the cloak and quiver
   sh.tube([aN.hd, [aN.hd[0] + 0.01, aN.hd[1]]], 1.8, "sSS", 3.6);
   sh.tube([aF.hd, [aF.hd[0] + 0.01, aF.hd[1]]], 2, "sSk", 5.2);              // the bow fist: over the cape's edge, on the bow
-  for (const a of [aN, aF]) { sh.tube([a.sh, a.el], [3, 2.5], "fFv", 4.3); sh.tube([a.el, [a.hd[0], a.hd[1] - 1]], [2.4, 2.1], "Nbb", 4.35); }
+  for (const a of [aN, aF]) { sh.tube([a.sh, a.el], [2.1, 2], "fFv", 4.3); sh.tube([a.el, [a.hd[0], a.hd[1] - 1]], [2.4, 2.1], "Nbb", 4.35); }
   // the cape: one darker-green garment from under the mantle to the back of the knee (hem P + 9, was ~ P + 5), wider at
   // the hem than the shoulders; its hem swings side to side a beat behind the step (the corners further than the middle)
   // and two folds swing with it. Drawn over both arms.
-  const hs = 2.4 * Math.sin(F.ph * TAU - 1.6), hs2 = Math.sin(F.ph * TAU * 2 - 2.2), cx = sx, C1 = sk.C[1], hy = P[1] + 8.5;
+  // lead's review: a DRAPED cloak from behind, not a box. Narrow under the mantle (+-7.7), a bell that flares to +-10.5 at
+  // the hem (her shoulders + 2), three long folds as stripes (a lit edge on the upper left of each, a dark trough beside it)
+  // that sway with the stride, and an uneven hem: the fold tips hang lower than the hollows between, the corners at
+  // different heights, the whole hem tilting a beat behind the legs (the side over the stepping leg lower)
+  const hs = 1.8 * Math.sin(F.ph * TAU - 1.6), hs2 = Math.sin(F.ph * TAU * 2 - 2.2), cx = sx, C1 = sk.C[1], hy = P[1] + 8.5;
+  const tilt = 0.9 * Math.sin(F.ph * TAU - 2.2);                   // + : her right (screen-right) hangs lower
   const kl = V.hem < 0 ? -1 : 0, kr = V.hem > 0 ? -1 : 0;        // the corner over a lifted knee rides up a pixel
-  sh.poly([[cx - 8.6, C1 + 3], [cx + 8.5, C1 + 3], [cx + 9.6, P[1] - 2], [cx + 10.2 + hs * 0.8, hy - 0.5 + kr], [cx + 5 + hs * 0.9, hy + 0.6 + hs2 * 0.4], [cx - 1 + hs, hy + 0.2],
-    [cx - 6 + hs * 0.9, hy + 0.7 - hs2 * 0.4], [cx - 10 + hs * 0.8, hy - 0.5 + kl], [cx - 9.4, P[1] - 2]], CAPE, 5, { body: "cape" });
-  sh.line([cx - 3, C1 + 8], [cx - 4 + hs * 0.8, hy - 1], "d", 5.01);
-  sh.line([cx + 4, C1 + 8], [cx + 4.5 + hs * 0.8, hy - 1], "d", 5.01);
+  const hemY = (x) => hy + tilt * (x / 10);
+  const folds = [-5, 0.5, 5.5].map((x0, n) => ({ top: [cx + x0 * 0.75, C1 + 5], bot: [cx + x0 + hs * (0.7 + 0.15 * n), hemY(x0) + 1 + (n === 1 ? hs2 * 0.4 : -hs2 * 0.3)] }));
+  sh.poly([[cx - 7.6, C1 + 3], [cx + 7.8, C1 + 3], [cx + 8.4, C1 + 7], [cx + 9.1 + hs * 0.1, C1 + 11], [cx + 9.8 + hs * 0.25, P[1] - 1], [cx + 10.5 + hs * 0.6, hemY(10) - 0.6 + kr],
+    [folds[2].bot[0] + 1.6, folds[2].bot[1] + 0.2], [folds[2].bot[0] - 1.4, folds[2].bot[1] - 0.2], [(folds[1].bot[0] + folds[2].bot[0]) / 2, hemY(3) - 1],
+    [folds[1].bot[0] + 1.6, folds[1].bot[1] + 0.2], [folds[1].bot[0] - 1.4, folds[1].bot[1] - 0.2], [(folds[0].bot[0] + folds[1].bot[0]) / 2, hemY(-2.5) - 1],
+    [folds[0].bot[0] + 1.6, folds[0].bot[1] + 0.2], [folds[0].bot[0] - 1.4, folds[0].bot[1] - 0.2],
+    [cx - 10.3 + hs * 0.6, hemY(-10) - 0.4 + kl], [cx - 9.6 + hs * 0.25, P[1] - 1], [cx - 8.9 + hs * 0.1, C1 + 11], [cx - 8.2, C1 + 7]], CAPE, 5, { body: "cape" });
+  for (const f of folds) {
+    sh.line([f.top[0] - 1, f.top[1] + 1], [f.bot[0] - 1, f.bot[1] - 1.5], "e", 5.01);       // the fold's lit ridge
+    sh.line([f.top[0] + 1, f.top[1] + 2], [f.bot[0] + 1, f.bot[1] - 1.2], "d", 5.01);       // its shadowed side
+  }
   // the mantle (rows 7-14: the short shoulder capelet, the tunic's green) and the quiver over the cape; below the mantle
   // round 22's back drawing is already the cape: its rows are recoloured to the cape's green and the poly carries them on
   sh.stamp(BK_MANT, sx + Math.round(Math.sin(F.ph * TAU) * 0.6), sk.C[1], 5.1, { ax: 9, ay: 11 });

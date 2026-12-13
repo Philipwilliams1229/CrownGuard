@@ -340,3 +340,12 @@ and more flowy."
 `-v12.js` (+ `-cut-v12.js`) = what the owner saw before this pass (same as `-v11`).
 Then: "in her standing enimation, can you stand her up a bit more, she is croucehd at the knees."
 Then: "for color i liked it when her cape was a bit darker. Do a darker forest green for the cape."
+Wren's first pass DONE (one Opus artist; the lead sent the back-view cape back once: a flat box -> a bell with folds and an
+uneven swinging hem): toward us the lifted foot rises ~1.8 px (was ~7), boots symmetric about the shin (they sat 1 px to
+screen-right); hat + feather a row higher (face rows 5 -> 6) in every view; skin `#b27a62 / #e2aa84 / #f0c69c` (was
+`#9a6b62 / #c9977e / #dcb18f`); cape its own darker forest green `#1d3a30 / #2c5640 / #467652` (letters d / D / e; tunic, hat,
+mantle keep theirs), hem hip + 9.5 (was + 6) with two lagging waves; from behind both arms under the cape, only the bow fist
+shows; standing knees 172 (was 149) via `standTall` (board) / `tall` (cut), shots keep a slight brace (156-168). 0 problems.
+Wren's own page: private Artifact "Wren animations" (https://claude.ai/artifact/8cv2sMfFYkpQdcf6ncgSXj), built with
+`hero-rig-page.mjs ... prev=v12` then filtered to Wren's sections; weak spots `art/briefs/hero-rig-notes-wren-1.json`
+(the back of her head is still a flat orange shape; the back-view folds busy at 4x).
