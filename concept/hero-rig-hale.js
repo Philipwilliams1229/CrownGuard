@@ -139,13 +139,24 @@ const skirt = (sh, P, top, kA, kB, lagX, z, o = {}) => {
 };
 // the cloak: a chain hanging from the back of his shoulders whose tail lags the chest by two beats and overshoots
 const soft = (v, lim) => lim * Math.tanh(v / lim);   // a soft limit: a tip is thrown far, never snapped flat at a wall
-const cloak = (sh, F, z, side = -1, throwX = 0) => {
-  const { sk, lag1, lag2 } = F, { C, P } = sk;
-  const v1 = C[0] - lag1.C[0], v2 = lag1.C[0] - lag2.C[0], vy = P[1] - lag2.P[1];
-  const sway = (sk.p.sway || 0) * 0.7, tip = R.clamp(-(v1 * 1.6 + v2 * 2.2) + sway + throwX, throwX ? -4.5 : -4, throwX ? 4.5 : 4), mid = R.clamp(-(v1 * 1.2 + v2 * 0.8) + sway * 0.5, -2.5, 2.5);
-  const lift = R.clamp(-vy * 1.2, -1.5, 1.5);
-  const X = (x) => C[0] + side * x;
-  sh.poly([[X(1), C[1] - 0.5], [X(6), C[1] - 0.5], [X(9.5) + mid * 0.5, C[1] + 6], [X(10.5) + mid, P[1] - 3], [X(11.5) + tip, P[1] + 3 + lift], [X(7.5) + tip * 0.8, P[1] + 4 + lift], [X(4) + tip * 0.5, P[1] + 2], [X(3), P[1] - 6]], "bBc", z, { body: "cloak" });
+// THE HALF-CAPE (owner, v10, with art/briefs/ref/hale-cape-ref.png for the cut): worn off his LEFT shoulder only, covering that
+// shoulder, its pauldron and the upper arm, hanging in long folds to about the knee, longer at the back; held by two leather straps
+// crossing the chest to the other hip. The tabard's blue (b / B / c), the turned edge's lining a darker line inside it.
+// SIDE VIEW (his left is the far side): the cloth behind him (z 0.5) shows past his back and ahead of his chest, its rear hem the
+// longer; a cap of the same cloth (z 4.65) drapes over the far pauldron and upper arm; the straps run from under it across the chest.
+const cloak = (sh, F, z, side = -1, throwX = 0, Cl = null) => {
+  const { sk, lag1, lag2 } = F, { P } = sk, C = Cl || sk.C;
+  const v1 = sk.C[0] - lag1.C[0], v2 = lag1.C[0] - lag2.C[0], vy = P[1] - lag2.P[1];
+  const sway = (sk.p.sway || 0) * 0.7, tip = R.clamp(-(v1 * 1.6 + v2 * 2.2) + sway + throwX, -4, 4), mid = R.clamp(-(v1 * 1.2 + v2 * 0.8) + sway * 0.5, -2.5, 2.5);
+  const lift = R.clamp(-vy * 1.2, -1.5, 1.5), X = (x) => C[0] - x;
+  // the body of the cape behind him: from the back of his neck over the far side, the back hem at the knee, the front hem shorter
+  sh.poly([[X(2), C[1] - 1.2], [X(-9.5), C[1] + 0.6], [X(-10.6) + tip * 0.3, C[1] + 8], [X(-10.2) + tip * 0.7, P[1] + 2 + lift * 0.5], [X(-6) + tip * 0.8, P[1] + 3.6 + lift * 0.6],
+    [X(4) + tip, P[1] + 5.4 + lift], [X(10.5) + tip, P[1] + 4.2 + lift], [X(11.4) + mid, P[1] - 3], [X(9.5) + mid * 0.5, C[1] + 6], [X(6), C[1] - 0.4]], "bBc", z, { body: "cape" });
+  sh.line([X(-9.6) + tip * 0.3, C[1] + 7], [X(-9.4) + tip * 0.7, P[1] + 1.4], "b", z + 0.01);   // the lining where it turns at the front
+  // the leather straps: from the cape's shoulder across his chest to the near hip
+  sh.tube([[X(-6.5), C[1] + 1.4], [X(3.2), P[1] - 9]], 1.3, "nNN", 4.62, { lit: () => true });   // seen from the side the two read as one band
+  // the cap over the far shoulder, pauldron and upper arm (the cloth of the same cape: no line where they join)
+  sh.poly([[X(-2.6), C[1] - 2.2], [X(-7.6), C[1] - 2.4], [X(-10.2), C[1] + 0.4], [X(-10.8) + mid * 0.3, C[1] + 6.6], [X(-7.2) + mid * 0.4, C[1] + 8.4], [X(-3.4), C[1] + 6.2], [X(-2.4), C[1] + 1]], "bBc", 4.65, { body: "cape" });
 };
 // the blade's smear on the fastest frames (fig-captain.js fx): a pale fan from where the haft was a beat ago to now
 // dir "up": the attack's rising blade (the angle falls); "down": the Halberd Sweep coming round (the angle rises)
@@ -224,7 +235,7 @@ export const drawSide = (sh, F, o = {}) => {
   // the helm SITS on the collar (owner, cutscene walk: "his head being removed"): its height is the late chest's, rounded with
   // it, plus the neck as posed (hy, a nod) - only its x trails; a separately lagged height opened a row between chin and gorget
   const Nl = [Nl0[0], Math.round(sh.gy(Cl[1]) - 0.0001) + Math.round(N[1] - C[1]) - (sh.h - 0.5) + 0.00005];
-  cloak(sh, F, 0.5, -1, S ? soft(S.c[0] * G2[0], 3.5) : 0);
+  cloak(sh, F, 0.5, -1, S ? soft(S.c[0] * G2[0], 3.5) : 0, Cl);
   // the halberd: the game's grip (angle from the near forearm; butt raised, or planted at rest), or level in the whirlwind
   // The MARCH (owner, third pass: "hold the lance with one hand while walking. More upright"): p.upright = the haft's
   // angle, held nearly vertical in the near fist, its butt kept ~1.5 px off the ground so it bobs with the step
@@ -346,7 +357,16 @@ const drawView = (sh, F, s) => {
                   : { cloak: 5.1, halb: 1, legs: 2, fistF: 3.6, skirt: 3.9, torso: 4, armF: 4.3, paulF: 5.2, head: 6, armN: 4.3, fistN: 3.6, paulN: 5.2 };
   // the cloak panel behind the far shoulder: its tail lags the sway two beats and overshoots
   const sw = (ph) => 0.9 * Math.sin(ph * Math.PI * 2), tip = R.clamp(-(sw(F.ph) - sw(F.ph - 0.18)) * 2.6, -3.5, 3.5);
-  sh.poly([[tx + ls * 5, bob - 0.5], [tx + ls * 9.5, bob + 1], [tx + ls * 10.5 + tip * 0.5, P[1] - 4], [tx + ls * 11 + tip, P[1] + 3], [tx + ls * 7 + tip * 0.8, P[1] + 3.5], [tx + ls * 6, P[1] - 4]], "bBc", Z.cloak, { body: "cloak" });
+  // THE HALF-CAPE toward us / away: over his LEFT shoulder (screen side ls), drawn over the far pauldron and arm so that NOTHING of the
+  // pauldron shows outside the cloth (owner, v10 on the back view); long folds to about the knee, the inner corner lower (the cape is
+  // longer at the back), a fold line down it, the lining a darker line inside the inner edge; the straps cross the chest / back
+  // from that shoulder to the other hip
+  const knee = P[1] * 0.45, zc = Math.max(Z.paulF, Z.armF, Z.fistF * (front ? 0 : 1)) + 0.1;
+  sh.poly([[tx + ls * 3.2, bob - 2.2], [tx + ls * 8.4, bob - 2.6], [tx + ls * 12.4, bob - 0.4], [tx + ls * 13.4 + tip * 0.4, bob + 6], [tx + ls * 13.8 + tip, knee - 1 + Math.abs(tip) * 0.2],
+    [tx + ls * 10 + tip, knee + 0.6], [tx + ls * 5.4 + tip * 0.6, knee + 2], [tx + ls * 4.6 + tip * 0.3, bob + 8], [tx + ls * 3.4, bob + 2]], "bBc", zc, { body: "cape" });
+  sh.line([tx + ls * 5.4, bob + 3], [tx + ls * 5.8 + tip * 0.5, knee + 0.6], "b", zc + 0.01);              // the lining inside the turned edge
+  sh.line([tx + ls * 9.4, bob + 2], [tx + ls * 9.8 + tip * 0.7, knee - 0.6], "b", zc + 0.01);              // a fold
+  for (const d of [0, 3.4]) sh.tube([[tx + ls * 4.4, bob + 1 + d], [tx + rs * 5.2, P[1] - 8.4 + d]], 1.3, "nNN", Z.torso + 0.06, { lit: () => true });
   const tw = R.clamp((sw(F.ph - 0.1) - sw(F.ph - 0.25)) * 3, -3.5, 3.5);
   halberd(sh, hd, a, -GRIP, Z.halb, { len: front ? LEN * 0.92 : LEN * 0.96, bs: rs, tw: tw * rs, hook: 0.45 });
   for (const l of [...V.legs].sort((p, q) => (q.fwd - p.fwd) * s)) {
