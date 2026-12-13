@@ -303,3 +303,5 @@ From the side the cape drapes over the far pauldron and one strap shows.
 - Facing left: a MIRROR of facing right (as the game does). No left-facing drawings.
 - More cutscene acting clips (flinch, kneel, turn, shake head): later.
 `-v11.js` = what the owner saw before these two Hale changes.
+Eleventh pass DONE and republished (last seen = `-v11.js`; notes `art/briefs/hero-rig-notes-v12.json`): Hale's tabard plain
+(the diamond's stamp removed in the side and front views), his horn only in `levy` (off the belt everywhere else).

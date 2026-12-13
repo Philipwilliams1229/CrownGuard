@@ -135,7 +135,7 @@ const skirt = (sh, P, top, kA, kB, lagX, z, o = {}) => {
   const pts = [[top[0] - w + 0.2, top[1]], [top[0] + w - 0.2, top[1]], [front, hy - 0.4 - open], [(front + P[0]) / 2, hy + 0.4 - open * 0.5], [(back + P[0]) / 2, hy + 0.4], [back, hy - 0.4]];
   sh.poly(pts, "bBc", z, { body: "skirt" });
   sh.line([back + 2.2, hy - 1], [front - 2.2, hy - 1], "G", z + 0.01);
-  if (o.diamond) sh.stamp(DIAMOND, P[0] + (o.dx ?? 0.5), P[1] - 5, z + 0.02, { ax: 2, ay: 2 });
+  // (owner: no gold diamond on the tabard; a plain blue tabard with its gold hem)
 };
 // the cloak: a chain hanging from the back of his shoulders whose tail lags the chest by two beats and overshoots
 const soft = (v, lim) => lim * Math.tanh(v / lim);   // a soft limit: a tip is thrown far, never snapped flat at a wall
@@ -271,12 +271,9 @@ export const drawSide = (sh, F, o = {}) => {
     const eh = hk * hk * (3 - 2 * hk), ang = HANG + ((p.hornA ?? -0.5) - HANG) * eh;
     const bell = horn(sh, fa.end, ang, hk > 0.05 ? fz - 0.01 : 4.15, { back: HANG_O.back + (3.6 - HANG_O.back) * eh, len: HANG_O.len + (7 - HANG_O.len) * eh, curl: 1 + 0.4 * eh });   // lifted, the mouthpiece reaches back past the fist into his mouth
     if (p.blow) blast(sh, bell, -1.4, p.blow, 5.39);   // up (and a touch forward) from the bell, between the brim and the haft; under the halberd
-  } else {
-    // the horn's place in his kit: hanging from the front of his belt in every side clip, swinging a beat behind the hips
-    const sw = R.clamp(-(P[0] - lag1.P[0]) * 0.3 + (P[1] - lag1.P[1]) * 0.25 + (S ? S.c[0] * 0.12 : 0) - (lag1.P[0] - lag2.P[0]) * 0.15, -0.45, 0.45);
-    // hung, it is turned edge-on against his hip (foreshortened: shorter, the bell toward his leg); lifted it turns into view
-    horn(sh, HORN_AT(P), HANG + sw, 4.15, HANG_O);
   }
+  // (owner: the horn appears ONLY when he sounds the levy: no horn on his belt in any other clip; levy's first and last frames show it
+  // at the belt, in the hand that takes it and puts it back)
   if (p.finger > 0.5) {   // a pointing finger: one steel finger on along the forearm
     const e = fa.mid, h = fa.end, L = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1;
     sh.tube([h, [h[0] + ((h[0] - e[0]) / L) * 3.2, h[1] + ((h[1] - e[1]) / L) * 3.2]], [1.3, 1.1], STEEL, fz);
@@ -388,7 +385,6 @@ const drawView = (sh, F, s) => {
   // sit on its top corners
   sh.poly([[tx - 7.6, bob - 0.6], [tx + 7.6, bob - 0.6], [tx + 7.6, P[1] - 8.6], [tx - 7.6, P[1] - 8.6]], STEEL_M, Z.torso - 0.05);
   if (front) {
-    sh.stamp(DIAMOND, sx * 0.5 + 0.5, P[1] - 5, Z.skirt + 0.02, { ax: 2, ay: 2 });
     sh.stamp(CHEST, tx, bob, Z.torso, { ax: 5, ay: 2 });
     sh.stamp(PAUL_F, shF[0], shF[1], Z.paulF, { ax: 2, ay: 2 });
     sh.stamp(HEAD_F, V.N[0], V.N[1], Z.head, { ax: 9, ay: 14 });
