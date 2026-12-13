@@ -69,7 +69,7 @@ const HEAD_BK = [
 // the helm FACE-ON, toward us (owner, 2026-12-13: "make front view look directly at the camera"; and the old stamp's
 // lower-left notch, where the side view's cape pin covered it, read as a dent: the sides run straight down as from behind).
 // the back view's outline exactly (owner: 13 wide was "too fat"), 12 wide: the T's stem one column right of the old
-// spot (owner: "one px off"), col 6, with the lit left side wider so it reads centred; lit upper left; HEAD's
+// spot (owner: "one px off"), col 6, the eye slit cols 3-9 so the stem is its exact middle (owner), with the lit left side wider so it reads centred; lit upper left; HEAD's
 // LENGTH (13 rows, the bevor down to the gorget: owner, no neck showing toward us, unlike from behind)
 const HEAD_FR = [
   "...aaaaaa...",
@@ -79,7 +79,7 @@ const HEAD_FR = [
   "alwmmmmmdmda",
   "almmmmmmmdda",
   "agGGGGGGGGga",
-  "adaaaaaaaada",
+  "admaaaaaaada",
   "almmmmammdda",
   "almlmmammdda",
   "almmmmammdda",

@@ -316,6 +316,6 @@ Done: `front` now uses `HEAD_FR` in `concept/hero-rig-aldric.js`: a FACE-ON helm
 sides straight down (the side stamp's lower-left notch was where the cape pin covered the helm; never reuse it toward us).
 Then (owner: the shield "is bouncing around under his shoulder pad. should be infront"): toward us the shield is drawn IN FRONT
 of the near pauldron and rides with the chest only (no arm-swing bob); from behind unchanged. The T's stem moved one column right (owner: "one px off"), col 6 of 12: with the lit left wider it reads
-centred. His right leg "sticks out from his body ... disconnects when that foot is down": the chest and skirt stamps are
+centred; the eye slit lost a pixel on the left (cols 3-9) so the stem is its exact middle (owner). His right leg "sticks out from his body ... disconnects when that foot is down": the chest and skirt stamps are
 13 wide on ax 5 (the body's middle is sx + 1), so toward us the legs move 1 px over to sit under it. Only `front` changed; 0 problems. `-v12.js` (+ `-cut-v12.js`) = what the owner saw before it. Open: the plume still sweeps to
 one side toward us (could rise over the middle); his colour scheme next.
