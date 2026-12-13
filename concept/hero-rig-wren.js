@@ -12,7 +12,10 @@ export const NAME = "Wren on the game's skeleton";
 // Wren's own session (owner): "lets brighten up her skin again" -> the three skin tones lifted lighter and a touch warmer
 // (was #9a6b62 / #c9977e / #dcb18f); "i liked it when her cape was a bit darker" -> the CAPE has its own darker, cooler forest
 // green (d / D / e), apart from the tunic, hat and mantle greens (f / F / v)
-export const LEGEND = { ...L0, x: L0.b, y: L0.C, z: L0.R, s: "#b27a62", S: "#e2aa84", k: "#f0c69c", d: "#1d3a30", D: "#2c5640", e: "#467652" };
+export const LEGEND = { ...L0, x: L0.b, y: L0.C, z: L0.R, s: "#b27a62", S: "#e2aa84", k: "#f0c69c", d: "#1d3a30", D: "#2c5640", e: "#467652",
+  // owner: "could you make her boots a bit darker brown too": the boots and feet get their own darker brown (j / J / l), apart
+  // from the legs and bow (n / N / b)
+  j: "#2e2220", J: "#5c3f2e", l: "#7d573c" };
 export const CAPE = "dDe";
 // letters used ONLY by things that fly free of her (the loosed arrow and its streak): the loose-part check allows them
 export const FX = "xyz";
@@ -110,9 +113,9 @@ const TORSO = [
 const CHEST = TORSO.slice(0, 12), HIPS = TORSO.slice(11);
 const GREEN = { body: "tunic", fill: "fFv" };
 // feet (toe to the right, ankle at column 2): flat; heel up (toe-off); toe up (heel strike). A real foot, longer than the shin is wide
-const FOOT = ["aNNNNa..", "aNNNNNNa", "annnnnna", ".aaaaaa."];
-const FOOT_TOE = ["aNNa....", "aNNNNa..", ".anNNNa.", "..annnna", "...aaaa."];
-const FOOT_HEEL = [".....aa.", "aNNNNNna", "aNNNNnna", "annnna..", ".aaaa..."];
+const FOOT = ["aJJJJa..", "aJJJJJJa", "ajjjjjja", ".aaaaaa."];
+const FOOT_TOE = ["aJJa....", "aJJJJa..", ".ajJJJa.", "..ajjjja", "...aaaa."];
+const FOOT_HEEL = [".....aa.", "aJJJJJja", "aJJJJjja", "ajjjja..", ".aaaa..."];
 // which part of the step a foot is in (q = the walk's own foot clock, rig.js walkPose: 0 lands, 0.5 lifts)
 const rollOf = (q) => { q = ((q % 1) + 1) % 1; return q < 0.07 || q > 0.92 ? "heel" : q > 0.36 && q < 0.66 ? "toe" : "flat"; };
 // limbs as thick as the picked idle's, tapering (second pass, point 1)
@@ -121,7 +124,7 @@ const BOOT_R = [2.7, 2.6];             // the boot wider than the shin
 // the boot: a tube over the lower shin whose first 2 px (the cuff) are the light leather
 const cuffTone = (sh, a, b) => { const A = [Math.round(sh.gx(a[0])), Math.round(sh.gy(a[1]))], B = [Math.round(sh.gx(b[0])), Math.round(sh.gy(b[1]))], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
   return (i, j, ch, T) => (ch !== T.d && ((i - A[0]) * dx + (j - A[1]) * dy) / L < 2 ? "b" : ch); };
-const boot = (sh, k, an, z) => { const c = [k[0] * 0.4 + an[0] * 0.6, k[1] * 0.4 + an[1] * 0.6]; sh.tube([c, an], BOOT_R, "nNb", z, { lit: (u) => u < 0.5, tone: cuffTone(sh, c, an) }); };
+const boot = (sh, k, an, z) => { const c = [k[0] * 0.4 + an[0] * 0.6, k[1] * 0.4 + an[1] * 0.6]; sh.tube([c, an], BOOT_R, "jJl", z, { lit: (u) => u < 0.5, tone: cuffTone(sh, c, an) }); };
 // an arm: a green sleeve welded to the mantle, the cream shirt cuff, a light leather bracer, a 4 x 4 fist
 const armOf = (sh, s, e, hd, z, far) => {
   const m = (t) => [e[0] + (hd[0] - e[0]) * t, e[1] + (hd[1] - e[1]) * t];
@@ -235,8 +238,8 @@ const drawSide = (sh, F, o = {}) => {
 // Wren's own session (owner: "her feet also both like point to screen right, more straight on would be better"): the 6-wide
 // boot sat one pixel off to screen-right of its 5-wide shin. Now END-ON and SYMMETRIC about the shin: the shin's own column
 // carries down, the toe cap one pixel out on EACH side (7 across with the line), the lit stripe on the shin's middle column.
-const FOOT_F = [".aNbNa.", "aNNbNna", "aNNbNna", "anNNnna", ".aaaaa."];
-const FOOT_UP = [".aNbNa.", "aNNbNna", "anNNnna", ".aaaaa."];      // lifted: rises straight up, a row shorter
+const FOOT_F = [".aJlJa.", "aJJlJja", "aJJlJja", "ajJJjja", ".aaaaa."];
+const FOOT_UP = [".aJlJa.", "aJJlJja", "ajJJjja", ".aaaaa."];      // lifted: rises straight up, a row shorter
 // a lifted foot reads as lifted: it rises a little more than the view's default and its knee comes up with it
 // Toward / away from us the step must read at 1x (as the game's fig-archer-views.js does): the LIFTED leg bends (its
 // boot rises 3-4 px and tucks a pixel toward the centre line, the knee sits low in the leg and a pixel out, so a kink
@@ -367,8 +370,8 @@ const BK_MANT = BK_BODY.slice(0, 18).map((r, j) => (j < 15 ? r : [...r].map((ch,
 // the ponytail: four wide with its line, a dark right edge, so the mantle shows on both sides (column 2 = under the neck)
 const BK_TAIL = [".aHha.", ".aHha.", ".aHha.", ".aHha.", ".aha..", "..a..."];
 // heels from behind, per side: the shin's width and a pixel, the toe just showing past the heel on the OUTER side
-const FOOT_B = [".aNbNa.", "aNNbNna", "anNNnna", ".aaaaa."];               // a heel from behind: symmetric about the shin, straight
-const FOOT_BUP = [".aNbNa.", "anbbbna", ".aaaaa."];                           // lifted: the sole shows
+const FOOT_B = [".aJlJa.", "aJJlJja", "ajJJjja", ".aaaaa."];               // a heel from behind: symmetric about the shin, straight
+const FOOT_BUP = [".aJlJa.", "ajlllja", ".aaaaa."];                           // lifted: the sole shows
 const drawBack = (sh, F) => {
   const V = liftLegs(viewPose(F, BONES, -1, { sway: 0.55, shW: 8.2, hipW: 3.8, footW: 3.8 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const [aN, aF] = V.arms;                                       // aN on screen-right (her right), aF screen-left (the bow)

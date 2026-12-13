@@ -83,7 +83,7 @@ const GREEN = { body: "tunic", fill: "fFv" };
 const LEG_R = [2.9, 2.5, 2.3], BOOT_R = [2.7, 2.6];
 const cuffTone = (sh, a, b) => { const A = [Math.round(sh.gx(a[0])), Math.round(sh.gy(a[1]))], B = [Math.round(sh.gx(b[0])), Math.round(sh.gy(b[1]))], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
   return (i, j, ch, T) => (ch !== T.d && ((i - A[0]) * dx + (j - A[1]) * dy) / L < 2 ? "b" : ch); };
-const boot = (sh, k, an, z) => { const c = [k[0] * 0.4 + an[0] * 0.6, k[1] * 0.4 + an[1] * 0.6]; sh.tube([c, an], BOOT_R, "nNb", z, { lit: (u) => u < 0.5, tone: cuffTone(sh, c, an) }); };
+const boot = (sh, k, an, z) => { const c = [k[0] * 0.4 + an[0] * 0.6, k[1] * 0.4 + an[1] * 0.6]; sh.tube([c, an], BOOT_R, "jJl", z, { lit: (u) => u < 0.5, tone: cuffTone(sh, c, an) }); };
 // the arm (as the board's). The hand is a FULL fist or open hand on every frame (fourth pass: on two hail frames the fist
 // sat inside the bracer's end and showed as a 1-2 px stub): it is drawn a pixel and a half on along the forearm, past the
 // bracer. hand: 0 fist, 1 open palm (the fingers carry on along the forearm), 2 pointing (fist + one finger, 3 px on)
@@ -118,7 +118,7 @@ const footPoly = (sh, an, ang, z) => {
   const pv = ang >= 0 ? [3.6, -0.2] : [-1.6, -0.2], cs = Math.cos(ang), sn = Math.sin(ang);
   const pts = FOOT_PTS.map(([x, y]) => { const dx = x - pv[0], dy = y - pv[1]; return [c0 + pv[0] + dx * cs + dy * sn, r0 + pv[1] - dx * sn + dy * cs]; });
   // grid -> rig coords
-  sh.poly(pts.map(([gx, gy]) => [gx - sh.ox, gy - (sh.h - 0.5)]), "nNb", z, { lit: () => false });
+  sh.poly(pts.map(([gx, gy]) => [gx - sh.ox, gy - (sh.h - 0.5)]), "jJl", z, { lit: () => false });
 };
 // the foot's roll on the walk's own foot clock (q: 0 lands, 0.5 lifts; rig.js walkPose)
 const rollAng = (q) => {
