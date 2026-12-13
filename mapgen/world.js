@@ -343,6 +343,14 @@ export function buildWorld(L) {
     return Math.hypot(NX[kk], NY[kk]) / Math.max(0.05, Math.sqrt(Math.max(0, 1 - NX[kk] ** 2 - NY[kk] ** 2))) > R.rockSlope;
   };
   W.treeLine = (r) => REGIONS[r].treeline ?? 99;
+  // the ground layer's snow rule without the sun's side (for planters): cold, height, north faces, valley thaw
+  W.snowAt = (x, y) => {
+    const ci = clamp(Math.floor(x - GX), 0, GW - 1), cj = clamp(Math.floor(y - GY), 0, GH - 1), kk = cj * GW + ci;
+    if (!landM[kk]) return false;
+    const cold = clamp(bil(seaW[RID.rime], x, y) + (fbm(x / 70, y / 70, 573, 2) - 0.5) * 0.5), dw = dRiv[kk];
+    const SL = lerp(17, 2, sstep(0.3, 0.8, cold)) + 8 * sstep(24, 4, dw) * Math.max(sstep(0.95, 0.55, cold), sstep(180, 430, y));
+    return bil(H, x, y) + 3 * Math.max(0, -NY[kk]) > SL;
+  };
   return W;
 }
 // the hard region at a point, looked up at a warped spot (up to ~RWARP units) so a border that the layout drew as a
@@ -482,6 +490,8 @@ export function register(name, fn, before = null) {
 }
 export const layers = () => LAYERS.map((l) => l.name);
 
+export let NORTH_ON = false;
+export const setNorth = (on) => { NORTH_ON = !!on; };
 export function paintWindow(W, win, px = 4, sunId = "noon") {
   const t0 = (typeof performance !== "undefined" ? performance : Date).now();
   const [x0, y0, x1, y1] = win;
@@ -490,7 +500,9 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
   // NORTH: rows kept north of the window (fix round 1, for the woods: a crown standing just north of the window can
   // reach into it). Grid row j <-> art row j - 1 - NORTH; S.AY is the GRID's origin, so AY + j - 1 is still the art
   // row in every layer.
-  const NORTH = Math.ceil(8 * px) + 4;
+  // OFF until woods.js places its crowns through S.ys / S.north (its J0 / J1 assume grid row j <-> art row j - 1, so
+  // with north rows every crown landed NORTH rows off its tree and none were drawn): set NORTH_ON then
+  const NORTH = NORTH_ON ? Math.ceil(8 * px) + 4 : 0;
   const gw = ow + 2, gh = oh + 1 + south + NORTH;         // grid col i <-> art col i-1
   const AX = Math.round(x0 * px), AY = Math.round(y0 * px) - NORTH;
   const G = sunGrid(W, sunId), sun = G.sun, n = gw * gh;
@@ -539,7 +551,7 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
       const dl = lakeDist(W.lakes, x, y, 3);
       if (dl < 0) { S.kind[k] = WK.LAKE; S.depth[k] = -dl; S.wid[k] = LAKE_HIT.rmin; S.noTree[k] = 1; }
       else {
-        if (dl < (px >= 2 ? 1.1 + vn(x / 3, y / 3, 35) * 0.9 : 0.5)) S.lshore[k] = 1;
+        if (px >= 2 && dl < 1.1 + vn(x / 3, y / 3, 35) * 0.9) S.lshore[k] = 1;
         // at small scales a river draws a little wider so it reads (its course and the layout's width are the truth)
         const q = W.rivIx.near(x, y), hv = q ? q.s.hw * (px < 3 ? 1.25 : 1) + (px < 2 ? 0.25 : 0) : 0;
         if (q && q.d < hv + (vn(x / 2, y / 2, 33) - 0.5) * 0.3) {
@@ -568,45 +580,103 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
 const put = (S, k, c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
 const get = (S, k) => [S.rgb[k * 3], S.rgb[k * 3 + 1], S.rgb[k * 3 + 2]];
 
-// the ice of a glacier, lit, its crevasses across the flow at the scales that can show them
-const ICE = RIME.ice;
+// the ice of a glacier, lit, its crevasses across the flow at the scales that can show them; snow everywhere takes
+// the Rimewater's snow and its blue-violet lee (one white for the whole map)
+const ICE = RIME.ice, SNOW_B = RIME.ground.base, SNOW_LEE = RIME.ground.alt;
+// a parish's bearing for its fields: along the road or the stream through it, else a few degrees off true (cached)
+function parishAngle(W, pi, pj, cx, cy) {
+  const key = pi * 4099 + pj; let a = W.parishAng.get(key);
+  if (a !== undefined) return a;
+  let best = null, bd = 60;
+  for (const ix of [W.roadIx, W.rivIx]) {
+    for (let dy = -48; dy <= 48; dy += 16) for (let dx = -48; dx <= 48; dx += 16) {
+      const q = ix.near(cx + dx, cy + dy, 12); if (q && Math.hypot(dx, dy) + q.d < bd) { bd = Math.hypot(dx, dy) + q.d; best = q.s; }
+    }
+    if (best) break;
+  }
+  a = best ? Math.atan2(best.by - best.ay, best.bx - best.ax) : 0;
+  // a bearing near vertical turns the lattice a quarter; then a few degrees of jitter so no two parishes agree
+  a = ((a % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2); if (a > Math.PI / 4) a -= Math.PI / 2;
+  a += (h2(pi, pj, 549) - 0.5) * 0.12 + (best ? 0 : (h2(pi, pj, 543) - 0.5) * 0.3);
+  W.parishAng.set(key, a); return a;
+}
+// is the block farmed? read at its CENTRE (wholly in or out): the Crownlands' plain near a road, the water or a town
+function farmed(W, f) {
+  let m = W.fieldMask.get(f.key); if (m !== undefined) return m;
+  const x = f.cx, y = f.cy, ci = clamp(Math.floor(x - GX), 0, GW - 1), cj = clamp(Math.floor(y - GY), 0, GH - 1), kk = cj * GW + ci;
+  m = false;
+  if (W.landM[kk] && W.reg[kk] === RID.crown && bil(W.shore, x, y) > 3 && bil(W.H, x, y) - bil(W.PL, x, y) < 8
+    && Math.hypot(W.NX[kk], W.NY[kk]) < 0.19 && bil(W.wet, x, y) < 0.5) {
+    const near = W.roadIx.near(x, y, 45) || W.dRiv[kk] < 35 || W.towns.some((t) => Math.hypot(t.x - x, t.y - y) < 50);
+    m = !!near && h2(f.pi * 977, f.key & 1023, 551) < 0.9;
+  }
+  W.fieldMask.set(f.key, m); return m;
+}
+// the fen's pools: a scatter (cell 14, r 1-3) where the fen is wet; { d, r } or null
+function poolAt(W, x, y) {
+  const C = 14, ci = Math.floor(x / C), cj = Math.floor(y / C);
+  for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) {
+    if (h2(i, j, 561) > 0.55) continue;
+    const px = (i + 0.15 + 0.7 * h2(i, j, 562)) * C, py = (j + 0.15 + 0.7 * h2(i, j, 563)) * C, r = 1 + 2 * h2(i, j, 564);
+    const d = Math.hypot((x - px), (y - py) * 1.3); if (d >= r) continue;
+    const k = clamp(Math.floor(py - GY), 0, GH - 1) * GW + clamp(Math.floor(px - GX), 0, GW - 1);
+    if (W.reg[k] === RID.hollow && W.landM[k] && bil(W.wet, px, py) > 0.6 && bil(W.shore, px, py) > 4 && W.dRiv[k] > 2.5) return { d, r };
+  }
+  return null;
+}
+// the warm region a Rimewater pixel reads as where it is not cold (the strongest neighbour by the blurred weights)
+function warmRegion(W, x, y) {
+  let b = -1, r = RID.greenwood;
+  for (const q of [RID.crown, RID.hollow, RID.greenwood]) { const v = bil(W.regW[q], x, y); if (v > b) { b = v; r = q; } }
+  return r;
+}
 function groundLayer(S, W) {
-  const { gw, gh, sun, px } = S, Lz = sun.L[2], V = W.V, hedgeW = Math.max(0.34, 0.62 / px);
+  const { gw, gh, sun, px } = S, Lz = sun.L[2], V = W.V;
+  if (!W.fieldMask) { W.fieldMask = new Map(); W.parishAng = new Map(); W.towns = (W.L.places || []).filter((p) => p.kind !== "pass" && p.kind !== "ruin"); }
+  const angOf = (pi, pj, cx, cy) => parishAngle(W, pi, pj, cx, cy);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const k = j * gw + i; if (!S.land[k]) continue;
     const x = S.xs(i), y = S.ys(j), ax = S.AX + i - 1, ay = S.AY + j - 1;
-    const ri = S.region[k], R = REGIONS[ri], g = R.ground, h = S.h[k], sl = S.slope[k];
-    // lowland: the sun on gentle relief plus broad flat shapes; steep ground: the ROCK RULE (lit west plane, mid
-    // south face, dark east shoulder, light top), turned with the sun's side
+    let ri = S.region[k];
+    const h = S.h[k], sl = S.slope[k], dw = S.dw[k], hp = h - S.pl[k];
+    // the cold, wandered by a slow noise so its 0.5 line (snow country / green country) never runs along one range
+    const cold = clamp(S.cold[k] + (fbm(x / 70, y / 70, 573, 2) - 0.5) * 0.5);
+    if (ri === RID.rime && cold < 0.5) ri = warmRegion(W, x, y);
+    const R = REGIONS[ri], g = R.ground;
     const nx = S.nx[k], ny = S.ny[k], nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
-    const ms = R.allSnow ? 55 : 26;
-    const tLow = 0.52 + (S.light[k] - Lz) * (R.allSnow ? 2.6 : 2.2) + (fbm(x / ms, y / ms, 21, 3) - 0.5) * (R.allSnow ? 0.45 : 0.5) + (h > 4 ? Math.min(0.12, (h - 4) * 0.02) : 0);
+    const sunward = S.light[k] - Lz, north = Math.max(0, -ny);
+    const tLow = 0.52 + sunward * 2.2 + (fbm(x / 26, y / 26, 21, 3) - 0.5) * (cold > 0.5 ? 0.15 : 0.5) + (h > 4 ? Math.min(0.12, (h - 4) * 0.02) : 0);
     const tRock = 0.5 + nx * Math.sign(sun.L[0] || -1) * 0.9 + (nz - 0.72) * 0.6 - Math.max(0, ny) * 0.08;
     let t = lerp(tLow, tRock, sstep(0.25, 0.8, sl));
-    // a CAST shadow is one step darker; a face turned from the sun keeps its rock-rule tone (a south face stays mid)
     if (S.shade[k]) t -= S.light[k] > 0.1 ? 0.32 : 0.08;
-    const n1 = vn(x / 5, y / 5, 23) - 0.5, n2 = fbm(x / (R.allSnow ? 60 : 34), y / (R.allSnow ? 60 : 34), 31, 3), nw = (fbm(x / 12, y / 12, 37, 3) - 0.5) * 0.5;
+    const n1 = vn(x / 5, y / 5, 23) - 0.5, n2 = fbm(x / 34, y / 34, 31, 3), nw = (fbm(x / 12, y / 12, 37, 3) - 0.5) * 0.5;
     const C = COAST_BY_K[S.ck[k]], sh = S.shore[k] + n1 * 1.4;
-    let ramp, noTree = 0, snowy = 0, raw = false;
-    const rock = sl > R.rockSlope + n1 * 0.35 || h > R.rockline + n1 * 3;
-    const face = C && C.face > 0 && sh < C.face && h > 0.4;                          // a cliff or fjord wall at the water
+    let ramp, noTree = 0, snowy = 0, raw = false, col = null;
+    const rockSlope = cold > 0.5 ? RIME.rockSlope : R.rockSlope;
+    const rock = sl > rockSlope + n1 * 0.35 || h > R.rockline + n1 * 3 || (cold > 0.5 && h > 13 && ridged(x / 6, y / 6, 571, 2) > 0.72);
+    const face = C && C.face > 0 && sh < C.face && h > 0.4;
+    // SNOW from terrain fields, the same rule in every region: a snowline falling with the cold, raised up the
+    // valley floors; north faces hold it, sunward faces shed it
+    // (the cold field saturates at 1 across the Rimewater's heart, so the valley thaw is also read by latitude: the
+    // southern valleys, the Aldwater's and the Drake's, run bare up to ~y 450 and fade out toward the north coast)
+    const SL = lerp(17, 2, sstep(0.3, 0.8, cold)) + 8 * sstep(24, 4, dw) * Math.max(sstep(0.95, 0.55, cold), sstep(180, 430, y));
+    const isSnow = h + 3 * north - 8 * sunward + n1 * 2 > SL;
     if (ri === RID.ash && V) {
       const vm = volcanoMat(V, x, y, h); S.vmat[k] = vm.m;
       if (vm.m === VM.GLOW) { ramp = R.lava; t = 0.3 + vm.v * 0.75 + (bay(ax, ay) - 0.5) * 0.25; raw = true; }
-      else if (vm.m === VM.CRATER) { ramp = R.basalt; t = 0.1 + (vm.v - 0.72) * 0.6 + (S.light[k] - Lz) * 0.6; if (vm.v < 0.86 && bay(ax, ay) < 0.35) { ramp = R.lava; t = 0.25; raw = true; } }
+      else if (vm.m === VM.CRATER) { ramp = R.basalt; t = 0.25 + (vm.v - 0.72) * 0.6 + sunward * 0.6; if (vm.v < 0.86 && bay(ax, ay) < 0.35) { ramp = R.lava; t = 0.25; raw = true; } }
       else if (vm.m === VM.FLOW) {
-        ramp = R.basalt; t = 0.56 + (t - 0.5) * 0.9 + (vn(x / 2.2, y / 2.2, 513) - 0.5) * 0.35;
-        if (vm.v > 0.12 && bay(ax, ay) < vm.v * 1.2) { ramp = R.lava; t = 0.05 + vm.v * 0.5; raw = true; }  // cooling seams
+        const fc = (nx * sun.dir[0] + ny * sun.dir[1]) / Math.max(0.08, Math.hypot(nx, ny));
+        if (vm.dead) {                                                  // an old flow: the cone's tone a step down, scrub creeping on
+          ramp = vn(x / 4, y / 4, 517) > 0.62 ? g.base : R.cone; t = 0.32 + fc * 0.12;
+        } else if (vm.levee) { ramp = R.basalt; t = 0.7 + clamp(fc, -1, 1) * 0.1; }   // levees: steps 3-4 by the rock rule
+        else { ramp = R.basalt; t = 0.3 + (vn(x / 2.2, y / 2.2, 513) - 0.5) * 0.2; }    // the channel: steps 1-2
       } else if (vm.m === VM.RIM || vm.m === VM.CONE || rock) {
-        // the cone by the rock rule, strongly: a lit flank and a dark lee that read at continent size, gullies down it
-        // facing the sun's side or away from it, in flat planes: the cone reads as a cone at 1 px a unit
-        const face = (nx * sun.dir[0] + ny * sun.dir[1]) / Math.max(0.08, Math.hypot(nx, ny));
-        ramp = R.cone; t = 0.5 + face * 0.42 * sstep(0.02, 0.18, Math.hypot(nx, ny)) + (nz < 0.8 ? 0.05 : 0) - (S.shade[k] ? 0.2 : 0) + (ridged(x / 3, y / 3, 515, 2) - 0.6) * 0.22;
-      }
-      else if (face) ramp = R.rock;
-      else if (C && C.sand > 0 && sh < C.sand * 1.4 && h < 3) ramp = g.shore;          // black sand
+        const fc = (nx * sun.dir[0] + ny * sun.dir[1]) / Math.max(0.08, Math.hypot(nx, ny));
+        ramp = R.cone; t = 0.5 + fc * 0.42 * sstep(0.02, 0.18, Math.hypot(nx, ny)) + (nz < 0.8 ? 0.05 : 0) - (S.shade[k] ? 0.2 : 0) + (ridged(x / 3, y / 3, 515, 2) - 0.6) * 0.22;
+      } else if (face) { ramp = R.rock; t += 0.15; }
+      else if (C && C.sand > 0 && sh < C.sand * 1.4 && h < 3) ramp = g.shore;
       else {
-        // scrub on the wet west and south-west, grey ash on the lee
         const side = -(x - V.x) / V.r * 0.9 + (y - V.y) / V.r * 0.35 + (fbm(x / 18, y / 18, 511, 3) - 0.5) * 1.3;
         ramp = side > -0.3 && h < V.peak * 0.36 ? g.base : g.alt;
         if (ramp === g.base) t += 0.08;
@@ -614,41 +684,61 @@ function groundLayer(S, W) {
       noTree = ramp === g.base ? 0 : 1;
     } else if (S.glac[k] > 0) {
       ramp = ICE; t = 0.62 + (t - 0.5) * 0.7;
-      if (px >= 2 && ((S.glac[k] * 0.42 + n1 * 0.6) % 1 + 1) % 1 < 0.13) t -= 0.34;           // crevasses
+      if (px >= 2 && ((S.glac[k] * 0.42 + n1 * 0.6) % 1 + 1) % 1 < 0.13) t -= 0.34;
       noTree = 1; snowy = 1;
-    } else if (R.allSnow) {
-      ramp = rock || face ? R.rock : sh < (C ? Math.max(C.sand, 0.6) : R.shoreW) && h < 3 ? g.shore : n2 > 1 - R.altK ? g.alt : g.base;
-      if (rock && tRock > 0.55 && n1 > -0.2) ramp = R.snow;                       // snow lies on the lit planes
-      snowy = ramp !== R.rock && ramp !== g.shore ? 1 : 0;
-      noTree = ramp === R.rock || ramp === g.shore || h > R.treeline + n1 * 3 ? 1 : 0;
+    } else if (face) { ramp = cold > 0.5 ? RIME.rock : R.rock; t += 0.15; noTree = 1; }
+    else if (isSnow && !(rock && tRock <= (h > SL + 8 ? 0.32 : h > SL + 4 ? 0.5 : 0.62))) {
+      // the lee: blue-violet where the slope turns from the sun or lies in shadow, a step darker in the deep lee
+      const lee = S.shade[k] || sunward < -0.06;
+      ramp = lee ? SNOW_LEE : SNOW_B; t = 0.6 + sunward * 2.2 + (fbm(x / 40, y / 40, 21, 2) - 0.5) * 0.15 + (sunward < -0.16 ? -0.2 : 0) + (tRock - 0.5) * 0.3 * sstep(0.3, 0.9, sl);
+      snowy = 1; noTree = 1;
+    } else if (rock) { ramp = cold > 0.5 ? RIME.rock : R.rock; noTree = 1; }
+    else if (cold > 0.5) {
+      // the cold country bare of snow: tundra on the floors, fell on the slopes, gravel at the water
+      ramp = sh < (C ? Math.max(C.sand, 0.6) : 0.9) && h < 3 ? RIME.ground.shore : sl > 0.35 ? RIME.fell : RIME.tundra;
+      noTree = ramp === RIME.ground.shore || h > RIME.treeline + n1 * 3 ? 1 : 0;
     } else {
-      const snow = h > R.snowline + n1 * 3 && (tRock > 0.5 || h > R.snowline + 7);
-      if (snow && (rock || h > R.snowline + 2)) { ramp = R.snow; snowy = 1; }
-      else if (rock || face) ramp = R.rock;
-      else if (sl > R.rockSlope - 0.3 && h > 5) ramp = R.scree;
-      else if (C && C.k === COAST.marsh.k && sh < 3.4 + nw * 4) ramp = g.reed;                      // a reed fringe
+      let pool = null;
+      if (sl > R.rockSlope - 0.3 && h > 5) ramp = R.scree;
+      else if (C && C.k === COAST.marsh.k && sh < 3.4 + nw * 4) ramp = g.reed;
       else if (sh < (C ? C.sand : R.shoreW) + n1 * 0.8 && h < 2.5) ramp = g.shore;
       else if (S.lshore[k]) ramp = ri === RID.hollow ? g.reed : g.shore;
-      // the fen in broad patches (the approved patch: dark olive, ochre and rust), laid over its wetness
-      else if (ri === RID.hollow && S.w2[k] < 0.5 && fbm(x / 90, y / 90, 557, 2) + n1 * 0.1 > 0.585) { ramp = g.alt; t += 0.02; }
-      else if (ri === RID.hollow && S.w2[k] < 0.5 && R.rust && fbm(x / 64, y / 64, 559, 2) + n1 * 0.1 > 0.65) { ramp = R.rust; t -= 0.12; }
+      else if (ri === RID.hollow) {
+        // the fen from terrain: ochre reed along every water, rust only on its dry rises, the rest in east-west strands
+        // of fen, sedge and reed; small black pools where it is wettest
+        if ((pool = poolAt(W, x, y))) {
+          const LK = R.lake; col = pool.d > pool.r - Math.max(0.35, 1 / px) && px >= 2 ? LK[0] : pool.d < pool.r * 0.5 ? LK[2] : LK[1];
+        } else if (dw < 4.5 + (vn(x / 8, y / 8, 565) - 0.5) * 7) { ramp = g.alt; t -= 0.08; }
+        else if (hp > 2.6 && S.w2[k] < 0.05 && R.rust && fbm(x / 30, y / 30, 559, 2) < 0.45) ramp = R.rust;
+        else { const gr = fbm(x / 150, y / 45, 563, 3) + n1 * 0.12; ramp = gr > 0.56 ? g.reed : gr > 0.47 ? g.wet : g.base; }
+      }
       else if (S.wet[k] > 0.7 + nw) ramp = g.reed;
       else if (S.wet[k] > 0.46 + nw) ramp = g.wet;
-      else if (g.high && h > R.highFrom + n1 * 2.5) ramp = g.high;
-      else if (R.rust && n2 < 0.3 && h > 2.2 && S.w2[k] < 0.1) ramp = R.rust;                      // bracken rust on the downs' side
-      else if (R.fields && h < 11.5 && sl < 0.3 && S.wet[k] < 0.42 && S.w2[k] < 0.25 && fbm(x / 110, y / 110, 541, 2) + n1 * 0.08 > 0.4) {
-        // the Crownlands' autumn farm country: stubble, plough, green and pasture in hedged fields
-        const f = fieldAt(x, y);
-        if (f.edge < hedgeW) { ramp = R.hedge; t = 0.62 + (t - 0.5) * 0.5; }
-        else { ramp = R.fields[Math.floor(f.id * R.fields.length) % R.fields.length]; t = 0.5 + (t - 0.5) * 0.7 + (((f.id * 7.31) % 1) - 0.5) * 0.3; }
+      else if (g.high && hp > R.highFrom + n1 * 2.5) ramp = g.high;
+      else if (ri === RID.crown && dw < 8 && S.r2[k] === RID.greenwood && S.w2[k] > 0.1) ramp = REGIONS[RID.greenwood].ground.base;   // meadow up the valleys
+      else if (R.fields && hp < 9 && sl < 0.35 && S.wet[k] < 0.5) {
+        const f = fieldAt(x, y, angOf);
+        if (farmed(W, f)) {
+          const plough = f.sid < 0.12, fr = plough ? R.fields[2] : R.fields[[0, 1, 3, 0, 1][Math.floor(f.sid * 5) % 5]];
+          const tf = 0.5 + (t - 0.5) * 0.7 + (((f.sid * 7.31) % 1) - 0.5) * 0.25;
+          let c = grade(pick(fr, tf, ax, ay), tf, sun);
+          if (px < 2) {                                                     // continent scale: a soft tawny weave, no lines
+            const gb = grade(pick(g.base, t, ax, ay), t, sun); c = [c[0] * 0.8 + gb[0] * 0.2, c[1] * 0.8 + gb[1] * 0.2, c[2] * 0.8 + gb[2] * 0.2];
+          } else if (px < 4) {
+            if (f.lane < 0.55) c = tint(c, 0.25, R.hedge[0]);              // the block lanes only
+          } else if (f.lane < 0.3 || f.hedge < 0.26) {                      // hedges 1 px, hedge trees on them
+            c = grade(pick(R.hedge, h2(ax, ay, 567) < 0.22 ? 0.1 : 0.62, ax, ay), t, sun);
+          }
+          col = c;
+        } else ramp = dw < 10 ? g.alt : n2 > 1 - R.altK ? g.alt : g.base;
       }
-      else if (ri === RID.hollow && fbm(x / 70, y / 70, 551, 2) + n1 * 0.1 < 0.42) ramp = g.reed;                // reed beds over the fen
+      else if (dw < 9 && ri === RID.crown) ramp = g.alt;                   // water meadow by the Aldwater
       else if (n2 > 1 - R.altK) ramp = g.alt;
-      else { ramp = g.base; if (ri === RID.greenwood && fbm(x / 80, y / 80, 561, 2) + n1 * 0.08 > 0.57) t += 0.14; }   // sunlit hay meadows
-      noTree = ramp === R.snow || ramp === R.rock || ramp === R.scree || ramp === g.shore || h > R.treeline + n1 * 3 ? 1 : 0;
+      else { ramp = g.base; if (ri === RID.greenwood && fbm(x / 80, y / 80, 561, 2) + n1 * 0.08 > 0.57) t += 0.14; }
+      noTree = pool || ramp === R.scree || ramp === g.shore || h > R.treeline + n1 * 3 ? 1 : 0;
     }
     S.snow[k] = snowy; if (noTree) S.noTree[k] = 1;
-    put(S, k, raw ? pick(ramp, t, ax, ay) : grade(pick(ramp, t, ax, ay), t, sun));
+    put(S, k, col || (raw ? pick(ramp, t, ax, ay) : grade(pick(ramp, t, ax, ay), t, sun)));
   }
 }
 // the colour of a water band, blended between two regions in flat quarter steps (never alpha)
@@ -695,7 +785,10 @@ function waterLayer(S, W) {
       put(S, k, waterCol(S, k, "lake", d < eps && px >= 2 ? 0 : q < 0.38 ? 1 : 2, ax, ay));
     } else {
       const d = S.depth[k], hw = S.wid[k], edge = px >= 2 && hw * px >= 3.5 && d < eps;
-      put(S, k, waterCol(S, k, "river", edge ? 0 : hw > 1.3 && d > hw * 0.45 ? 2 : 1, ax, ay));
+      let c = waterCol(S, k, "river", edge ? 0 : hw > 1.3 && d > hw * 0.45 ? 2 : 1, ax, ay);
+      // the fen's channels at continent scale sink into the ground (60% toward it): threads, not wires
+      if (px < 2 && S.region[k] === RID.hollow) { const gb = REGIONS[RID.hollow].ground.base[2]; c = [c[0] + (gb[0] - c[0]) * 0.6, c[1] + (gb[1] - c[1]) * 0.6, c[2] + (gb[2] - c[2]) * 0.6]; }
+      put(S, k, c);
     }
   }
 }
@@ -705,10 +798,12 @@ function bankLayer(S) {
     const k = j * gw + i; if (S.kind[k] !== WK.LAND) continue;
     const nb = [k - 1, k + 1, k - gw, k + gw]; let any = false, hard = false;
     for (const q of nb) if (S.kind[q]) { any = true; if (!soft(q)) hard = true; }
-    if (any) mark[k] = hard ? 1 : 2;
+    // a cliff or fjord face takes a lighter line too (a dark face + a dark line read as one black band)
+    const C = COAST_BY_K[S.ck[k]];
+    if (any) mark[k] = hard && !(C && C.face > 0 && S.shore[k] < C.face + 1) ? 1 : 2;
   }
   // a low frayed shore (flats, marsh) takes a lighter line: the land simply goes wet
-  for (let k = 0; k < gw * gh; k++) if (mark[k]) put(S, k, tint(get(S, k), mark[k] === 1 ? 0.42 : 0.2, REGIONS[S.region[k]].ink));
+  for (let k = 0; k < gw * gh; k++) if (mark[k]) put(S, k, tint(get(S, k), mark[k] === 1 ? 0.42 : 0.25, REGIONS[S.region[k]].ink));
 }
 // The march's road: calm at the continent's scales (a thin line in the region's own road tone, laid into the ground
 // colour), edge-lit only where there is room for it (px >= 3)
@@ -723,7 +818,7 @@ function roadLayer(S) {
       if (d > hw - eps) c = S.roadNW[k] > 0 ? ramp[ramp.length - 1] : tint(ramp[1], 0.5, R.ink);
       else c = pick(ramp, 0.55 + (S.light[k] - sun.L[2]) * 1.2 - (S.shade[k] ? 0.3 : 0), ax, ay);
     } else {
-      const gnd = get(S, k), rc = pick(ramp, 0.35 - (S.shade[k] ? 0.25 : 0), ax, ay), m = px >= 2 ? 0.55 : 0.42;
+      const gnd = get(S, k), rc = pick(ramp, 0.35 - (S.shade[k] ? 0.25 : 0), ax, ay), m = px >= 2 ? 0.55 : 0.3;
       c = [gnd[0] + (rc[0] - gnd[0]) * m, gnd[1] + (rc[1] - gnd[1]) * m, gnd[2] + (rc[2] - gnd[2]) * m];
     }
     put(S, k, c);

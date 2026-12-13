@@ -249,20 +249,40 @@ export function coastKinds(polys, stretches, regionOf) {
 }
 
 // ---------- the Crownlands' fields ----------
-// BLOCKS ~42 x 30 units between lanes (rows offset like brickwork, the whole lattice warped so no lane runs ruled),
-// each split into 2-4 parallel STRIPS on one hashed axis. Returns the block's lattice key (bi, bj) and its centre
-// (cx, cy: where the caller decides whether the block is farmed, so a field is wholly in or out), the strip's own
-// hash (sid), and the distances to the block's lane (lane) and to the strip's hedge (hedge), in units.
-const BX = 42, BY = 30;
-export function fieldAt(x, y) {
-  const wx = x + (fbm(x / 50, y / 50, 531, 2) - 0.5) * 16, wy = y + (fbm(x / 50, y / 50, 532, 2) - 0.5) * 12;
-  const bj = Math.floor(wy / BY), ox = h2(0, bj, 536) * BX, bi = Math.floor((wx - ox) / BX);
-  const lx = wx - ox - bi * BX, ly = wy - bj * BY;
-  const lane = Math.min(lx, BX - lx, ly, BY - ly);
-  const along = h2(bi, bj, 537) < 0.5, n = 2 + Math.floor(h2(bi, bj, 538) * 3);
-  const u = along ? lx / BX : ly / BY, st = Math.min(n - 1, Math.floor(u * n)), su = u * n - st;
+// Near-RECTANGLES, as the approved close-ups lay them (style-crown-r2.js, style-crown-wealdstow.js; owner,
+// 2026-12-13: "more square ... a lot less roundedness"): the country is cut into PARISHES (~96 units, rows offset like
+// brickwork); each parish turns its lattice to one bearing (angOf: the road's or stream's through it, else a few
+// degrees off true), and inside it BLOCKS ~42 x 30 units with straight edges and square corners are split into 2-4
+// parallel strips on one hashed axis. Only a light wobble (about a unit). Neighbouring parishes turn a little against
+// each other, the odd block is cut by a lane or joined to its neighbour (an L or a long field).
+// Returns: key (the block's), cx / cy (its centre in world units: the caller decides at the CENTRE whether the block
+// is farmed, so a field is wholly in or out), sid (the strip's hash), lane (units to the block's lane or the parish
+// edge), hedge (units to the strip's hedge).
+const SC = 96, BX = 42, BY = 30;
+export function fieldAt(x, y, angOf) {
+  const pj = Math.floor(y / SC), pox = h2(0, pj, 541) * SC, pi = Math.floor((x - pox) / SC);
+  const pcx = pox + (pi + 0.5) * SC, pcy = (pj + 0.5) * SC;
+  const edgeP = Math.min(x - pox - pi * SC, (pi + 1) * SC - (x - pox), y - pj * SC, (pj + 1) * SC - y);
+  const ang = angOf ? angOf(pi, pj, pcx, pcy) : (h2(pi, pj, 543) - 0.5) * 0.4;
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  const wob = (vn(x / 24, y / 24, 545) - 0.5) * 1.6, wob2 = (vn(x / 24, y / 24, 546) - 0.5) * 1.6;
+  const u = (x - pcx) * ca + (y - pcy) * sa + wob + 500, v = -(x - pcx) * sa + (y - pcy) * ca + wob2 + 500;
+  const bj = Math.floor(v / BY), ox = h2(pi * 31 + bj, pj, 536) * BX, bi = Math.floor((u - ox) / BX);
+  let lx = u - ox - bi * BX; const ly = v - bj * BY;
+  const hb = h2(pi * 977 + bi, pj * 131 + bj, 535);
+  let lane = Math.min(lx, BX - lx, ly, BY - ly);
+  // joined to the east neighbour (no lane between: a long field), or cut by a lane across its middle
+  if (hb < 0.14 && BX - lx < 2) lane = Math.min(lx, ly, BY - ly, 99);
+  if (hb > 0.86) lane = Math.min(lane, Math.abs(lx - BX * (0.35 + 0.3 * h2(bi, bj, 547))));
+  lane = Math.min(lane, edgeP);
+  const along = h2(bi, bj + pi * 7, 537) < 0.5, n = 2 + Math.floor(h2(bi, bj + pj * 5, 538) * 3);
+  const uu = along ? lx / BX : ly / BY, st = Math.min(n - 1, Math.floor(uu * n)), su = uu * n - st;
   const hedge = Math.min(su, 1 - su) * (along ? BX : BY) / n;
-  return { bi, bj, cx: ox + (bi + 0.5) * BX, cy: (bj + 0.5) * BY, sid: h2(bi * 7 + st, bj, 539), lane, hedge };
+  const bu = ox + (bi + 0.5) * BX - 500, bv = (bj + 0.5) * BY - 500;
+  return {
+    key: ((pi * 4099 + pj) * 8191 + bi) * 1031 + bj, cx: pcx + bu * ca - bv * sa, cy: pcy + bu * sa + bv * ca,
+    sid: h2(pi * 977 + bi * 7 + st, pj * 131 + bj, 539), lane, hedge, pi, pj,
+  };
 }
 
 // ---------- glaciers ----------

@@ -254,7 +254,7 @@ const treeLine = (W, r) => (typeof W.treeLine === "function" ? Math.min(W.treeLi
 // ---------- the layer ----------
 function woodsLayer(S, W) {
   const P = prep(W); CLR = clearFor(S.px);
-  const { gw, gh, px, sun } = S, L = sun.L;
+  const { gw, gh, px, sun } = S, L = sun.L, NR = S.north || 0;   // NR: grid rows kept north of the window (row j <-> art row j - 1 - NR)
   // crown size: ~5 art px at 4 px a unit, ~3 at 1 px (units)
   const base = 1.3 * Math.pow(4 / Math.max(0.5, px), 0.55), cell = base * 1.05;
   const M = Math.ceil((base * 3.2 + 3) * px) + 2;                 // the buffer's margin (samples)
@@ -291,7 +291,7 @@ function woodsLayer(S, W) {
     }
     const hb = rr(30) * 0.4 * r + trees[t][5];
     const I0 = Math.floor((tx - r * 1.1 - S.x0) * px) + 1 + M, I1 = Math.ceil((tx + r * 1.1 - S.x0) * px) + 1 + M;
-    const J0 = Math.floor((ty - r * 1.6 - S.y0) * px) + 1 + M, J1 = Math.ceil((ty + r * 1.3 - S.y0) * px) + 1 + M;
+    const J0 = Math.floor((ty - r * 1.6 - S.y0) * px) + 1 + NR + M, J1 = Math.ceil((ty + r * 1.3 - S.y0) * px) + 1 + NR + M;
     for (let J = Math.max(0, J0); J <= Math.min(bh - 1, J1); J++) for (let I = Math.max(0, I0); I <= Math.min(bw - 1, I1); I++) {
       const x = bx(I), y = by(J), dx = x - tx, dy = y - ty; let h = -1;
       for (const l of lobes) {
@@ -315,7 +315,7 @@ function woodsLayer(S, W) {
   const sdx = sun.dir[0], sdy = sun.dir[1], slope = Math.max(0.35, sun.slope);
   // the crowns stand up (their height added to the ground's) only when the bake grid keeps rows NORTH of the window
   // (S.north): without them a crown's skyline line at a window's top edge differs from its neighbour's (a seam)
-  const lift = (S.north || 0) >= Math.ceil(4 * base * CANOPY_LIFT * LIFT * px) + 3 ? CANOPY_LIFT : 0;
+  const lift = !globalThis.WD_NOLIFT && (S.north || 0) >= Math.ceil(4 * base * CANOPY_LIFT * LIFT * px) + 3 ? CANOPY_LIFT : 0;
   const ink = INK, g = (I, J) => (I < 0 || J < 0 || I >= bw || J >= bh ? -1 : CH[J * bw + I]);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const k = j * gw + i; if (S.kind[k] !== 0 || !S.land[k]) continue;
@@ -357,7 +357,7 @@ function woodsLayer(S, W) {
   const sl = Math.max(2, Math.min(8, Math.round(px * 1.6 + 1)));
   for (const t of snags) {
     const [tx, ty, r, si, seed] = trees[t], sp = SPA[si];
-    const i0 = Math.round((tx - S.x0) * px) + 1, j0 = Math.round((ty - S.y0) * px) + 1;
+    const i0 = Math.round((tx - S.x0) * px) + 1, j0 = Math.round((ty - S.y0) * px) + 1 + NR;
     const len = Math.round(sl * (0.7 + 0.6 * h2(seed, 1, 4251)));
     for (let s = 0; s < len; s++) {
       const i = i0, j = j0 - s; if (i < 0 || j < 0 || i >= gw || j >= gh) continue;

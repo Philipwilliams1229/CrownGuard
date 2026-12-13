@@ -12,7 +12,7 @@ const L = (await import(`/concept/worldmap/layout-final.js?t=${Date.now()}`)).de
 const M = await import(`/mapgen/world.js`);
 // stage-2 layers register themselves on import; one that is missing or mid-edit is skipped, the page still bakes
 let WOODS = "";
-try { await import(`/mapgen/kit/woods.js`); WOODS = "woods: on"; } catch (e) { WOODS = "woods: skipped (" + String(e.message || e).split("\n")[0] + ")"; console.log(WOODS); }
+try { const Wd = await import(`/mapgen/kit/woods.js`); Wd.install?.(M); WOODS = "woods: on"; } catch (e) { WOODS = "woods: skipped (" + String(e.message || e).split("\n")[0] + ")"; console.log(WOODS); }
 const st = document.getElementById("status");
 const t0 = performance.now(); const W = M.buildWorld(L); const buildMs = performance.now() - t0;
 const toCanvas = (r) => { const cv = document.createElement("canvas"); cv.width = r.w; cv.height = r.h; cv.getContext("2d").putImageData(new ImageData(r.data, r.w, r.h), 0, 0); return cv; };
