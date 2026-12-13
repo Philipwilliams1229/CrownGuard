@@ -295,7 +295,9 @@ const drawView = (sh, F, s) => {
   const t1 = vx * 1.4, t2 = vx * 2.4 + vx2 * 1.8 + 1.2 * wk, swing = (p.aN[0] - 1.1) * 3.4, swingF = cl((p.aF[0] - 0.5) * 2.2, -1.2, 1.2);
   const front = s > 0;
   // z: in FRONT higher is nearer us; from BEHIND higher is further behind him (views-artist.md, "The BACK stack")
-  const Z = front ? { cape: 0.5, shield: 5.6, sword: 8.4, legs: 3, fist: 8.7, torso: 4, arm: 7.4, pauld: 8.1, head: 6.2, plume: 6.6, shArm: 1 }
+  // toward us the shield is IN FRONT of the pauldron and rides with the chest only (owner, 2026-12-13: it "is bouncing around
+  // under his shoulder pad. should be infront")
+  const Z = front ? { cape: 0.5, shield: 8.2, sword: 8.4, legs: 3, fist: 8.7, torso: 4, arm: 7.4, pauld: 8.1, head: 6.2, plume: 6.6, shArm: 1 }
                   : { cape: 5.2, shield: 1, sword: 1, legs: 3, fist: 3.6, torso: 4, arm: 4.3, pauld: 5.5, head: 6, plume: 6.1, shArm: 4.3 };
   // the cape: two edges behind him toward us; his whole back from behind, the hem swinging a beat behind the sway
   const hemY = -9 + 0.6 * Math.sin(ph * TAU * 2 - 1.8);
@@ -303,7 +305,7 @@ const drawView = (sh, F, s) => {
   sh.poly(cape, front ? "rRR" : RED, Z.cape, { body: "cape", lit: (i, j) => !front && j < sh.gy(chY + 6) });
   if (!front) { sh.line([sx - 3, chY - 1.5], [sx + 3, chY - 1.5], "G", Z.cape + 0.1); sh.dot(sx - 3.8, chY - 1.2, "G", Z.cape + 0.1); sh.dot(sx + 3.8, chY - 1.2, "G", Z.cape + 0.1); }
   // the shield on his left arm
-  const shC = [ls * 10.4 + sx, chY + (front ? 9.4 : 7.5) + swingF * 0.4];
+  const shC = [ls * 10.4 + sx, chY + (front ? 9.4 : 7.5 + swingF * 0.4)];
   const aF = [[ls * 7 + sx, chY + 0.6], [ls * 9 + sx, chY + 4.2], [shC[0] - ls * 0.5, shC[1] + 0.5]];
   if (front) sh.tube(aF, [2.7, 2.3, 2.1], STEEL, Z.shArm, { body: "armF", weld: true });
   sh.stamp(front ? SHIELD : SHIELD_BK, shC[0], shC[1], Z.shield, { ax: 5, ay: 8 });
