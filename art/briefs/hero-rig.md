@@ -338,3 +338,4 @@ would be better. Lifting up her hat a bit more so we can see more face, and then
 her left arm is behind the cape, it should be pretty hidden. Same with right, could be more hidden. Make the cape a bit longer
 and more flowy."
 `-v12.js` (+ `-cut-v12.js`) = what the owner saw before this pass (same as `-v11`).
+Then: "in her standing enimation, can you stand her up a bit more, she is croucehd at the knees."
