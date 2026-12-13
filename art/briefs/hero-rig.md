@@ -326,3 +326,8 @@ one where the armour is like a lighter whiter color with the blue"): recolours o
 `rigaldricblue`, `rigaldricwhite`. Weak, labelled: with white steel the blade is lost across his chest from the side, the shield
 face goes white too, the blue reads darker beside white. Owner: "lets leave him red for now. interesting to see though": RED STAYS;
 the two trial files are kept for reference only.
+The lead's own three (owner: "wanna give me 3 of your own color variations too?"), recolours of every clip: `concept/hero-rig-aldric-col-mine.js`
+holds the schemes; `-col-mine-<black|forest|bronze>.js` render them (tags `rigaldric<black|forest|bronze>`): blackened knight (gunmetal steel,
+brighter gold, richer crimson), forest green (cloth only), bronze and teal (bronze armour, teal cloth, silver trim). Weak, labelled: black's
+plates blur into the line at 1x; green vanishes on the grass board; bronze turns the sword bronze too (the blade shares the steel letters).
+On his page beside today's red. Red still the choice unless the owner says otherwise.
