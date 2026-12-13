@@ -286,3 +286,6 @@ shoulder armour is visible outside of the cape. heres the type of shit im tryna 
 (a costume photo, for the cape's CUT only: a half-cape worn off ONE shoulder, held by two leather straps crossing the chest
 diagonally, covering that shoulder and arm, falling in long folds to about the knee, longer at the back).
 `-v10.js` = the ninth pass (what the owner saw last).
+CORRECTION (owner, via the handover session): the Osric notes and Hale's attack-arm / "pegged" notes above were about an
+older page and "can be discarded"; the current page "looks much better now". The ONLY live note is Hale's back view (the
+shoulder armour showing outside the cape) + the half-cape reference. Osric stays as `-v10.js`.
