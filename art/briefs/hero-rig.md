@@ -324,4 +324,5 @@ one where the armour is like a lighter whiter color with the blue"): recolours o
 `cut_<clip>`): `concept/hero-rig-aldric-col-blue.js` (r / R / P -> `#1d2a63 / #2c4a9a / #4870c4`, the same darkness as the red) and
 `-col-white.js` (that blue + steel lifted to `#8e9ab0 / #c3ccd9 / #e5eaf1`, glint white; the navy line unchanged). Render tags
 `rigaldricblue`, `rigaldricwhite`. Weak, labelled: with white steel the blade is lost across his chest from the side, the shield
-face goes white too, the blue reads darker beside white. Awaiting the pick.
+face goes white too, the blue reads darker beside white. Owner: "lets leave him red for now. interesting to see though": RED STAYS;
+the two trial files are kept for reference only.
