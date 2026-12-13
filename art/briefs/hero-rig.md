@@ -331,3 +331,10 @@ holds the schemes; `-col-mine-<black|forest|bronze>.js` render them (tags `rigal
 brighter gold, richer crimson), forest green (cloth only), bronze and teal (bronze armour, teal cloth, silver trim). Weak, labelled: black's
 plates blur into the line at 1x; green vanishes on the grass board; bronze turns the sword bronze too (the blade shares the steel letters).
 On his page beside today's red. Red still the choice unless the owner says otherwise.
+
+## Wren's own session (2026-12-13, owner: a session just for Wren, as for Aldric; her own page, private Artifact)
+First notes, their words: "walking towards us foot goes high, he feet also both like point to screen right, more straight on
+would be better. Lifting up her hat a bit more so we can see more face, and then lets brighten up her skin again. from behind
+her left arm is behind the cape, it should be pretty hidden. Same with right, could be more hidden. Make the cape a bit longer
+and more flowy."
+`-v12.js` (+ `-cut-v12.js`) = what the owner saw before this pass (same as `-v11`).
