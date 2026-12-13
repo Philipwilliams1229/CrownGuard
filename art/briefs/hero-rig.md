@@ -339,3 +339,4 @@ her left arm is behind the cape, it should be pretty hidden. Same with right, co
 and more flowy."
 `-v12.js` (+ `-cut-v12.js`) = what the owner saw before this pass (same as `-v11`).
 Then: "in her standing enimation, can you stand her up a bit more, she is croucehd at the knees."
+Then: "for color i liked it when her cape was a bit darker. Do a darker forest green for the cape."
