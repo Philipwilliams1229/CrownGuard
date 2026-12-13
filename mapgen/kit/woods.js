@@ -1,0 +1,327 @@
+// ============ THE WORLD MAP: the woods (job C of art/briefs/worldmap-paint-y.md) ============
+// One layer, "woods", registered before "roads" on import. It reads the layout's `woods` (ellipses { x, y, rx, ry }
+// and polygons { pts: [[x, y]...] }, each with an optional `kind`: broadleaf | pine | taiga | dead | carr | willow;
+// the region's default where none is given) and paints them as FOREST: big masses with ragged, noise-broken edges,
+// glades, clearings round every level waypoint and along the road and the water, thinning through scattered trees
+// to the open country, a few lone and hedgerow trees beyond.
+//
+// HOW (the approved patches' canopy, concept/worldmap/style-greenwood-r2.js `canopy`, in world units):
+//   1. Candidates from the global scatter (one a world cell of ~1.4 crowns), kept by the wood's DENSITY at that
+//      point (world functions only, so every bake window keeps the same trees).
+//   2. Every kept tree rasterises its crown lobes into ONE canopy height field (a local buffer with a margin round
+//      the sample grid, so a crown, its shading and its cast shadow are the same in every window: seam 0 px).
+//   3. The canopy is lit from its own gradient (lit west / shaded east by the sun), a tinted line on its lower and
+//      away edges, a lighter rim on the sunward edges, and casts its shadow on the ground away from the sun.
+//   4. The canopy height is added to the ground height (x CANOPY_LIFT), so the projection stands the crowns up and
+//      draws their skylines.
+// Crown size is in art px more than in units: ~5 px at 4 px a unit, ~3 px at 1 px a unit (a texture that reads as
+// wood at continent size). Species by kind AND region: the Greenwood's summer broadleaf, the Crownlands' autumn
+// (gold larch, russet beech, olive oak, dark pine), the Rimewater's snow-laden spruce, the fen's alder and willow
+// carr and its dead wood (grey snags, no canopy). Tones copied from the approved patches.
+//
+// Exclusions: sea, rivers and lakes (and their edge), the road, level waypoints, steep rock, above each region's
+// tree line, Ashcrown's cone (L.volcano, or the sketch mark at ~(228, 200)), and anywhere world.js's optional
+// W.noTrees(x, y) says so.
+import { register, scatter } from "../world.js";
+import { R, INK, mix, tint, pick, clamp, sstep, h2, vn, fbm, smooth, dSeg } from "./core.js";
+
+// ---------- tunables ----------
+const CANOPY_LIFT = 0.6;          // canopy height (units) -> added ground height
+const CLEAR_POS = [9, 16];        // clearing round a level waypoint: none inside [0], full wood past [1] (units)
+const CLEAR_ROAD = [2.4, 4.5];
+const CLEAR_WATER = [1.0, 3.0];   // carr and willow keep half of it
+const EDGE = 5;                   // the wood's edge ramp (units) and its broken line
+const TREELINE = [11, 7, 6, 12];  // crown, rime, hollow, greenwood (height, units)
+const REG = { crown: 0, rime: 1, hollow: 2, greenwood: 3 };
+const DEF_KIND = ["broadleaf", "taiga", "carr", "broadleaf"];
+const LONE = [0.006, 0.0012, 0.004, 0.008];   // lone / hedgerow trees in the open, by region
+
+// ---------- species (ramps from the approved patches) ----------
+const SP = {
+  // the Greenwood, summer (style-greenwood-r2.js)
+  oak: { p: R("#1f3c1e", "#2b5225", "#3a692d", "#4d8236", "#669c41", "#85b552", "#a6ca68") },
+  beech: { p: R("#28461f", "#376027", "#4b7a2e", "#629436", "#7eae42", "#9dc556", "#bcd676") },
+  old: { p: R("#122a19", "#1a3820", "#244826", "#2f5a2d", "#3e6e34", "#53853e", "#6b9b4b") },
+  alder: { p: R("#223b26", "#2f4f30", "#3f653b", "#537c47", "#6b9356", "#86aa68") },
+  willow: { p: R("#344f2e", "#45663a", "#5a7f48", "#719858", "#8cb06a", "#a8c480"), droop: 1 },
+  yew: { p: R("#0f2218", "#16301d", "#1f3f24", "#2a502b", "#386334"), cone: 1 },
+  // the Crownlands, late autumn (style-crown-r2.js TREE)
+  larch: { p: R("#4a2e16", "#7a4c18", "#ad7420", "#d49a30", "#ecc458"), cone: 1, cw: 0.85 },
+  larch2: { p: R("#4c3418", "#7c561c", "#a8822a", "#ccaa3e", "#e6cc66") },
+  rbeech: { p: R("#3e1c14", "#622a16", "#8c3e1c", "#b45a26", "#d27e38") },
+  aoak: { p: R("#2a2c16", "#40421e", "#5c5a28", "#7c7234", "#9a8c44") },
+  pine: { p: R("#141f1a", "#1d2e24", "#2a412e", "#3c583a", "#56704a"), cone: 1 },
+  thorn: { p: R("#22161a", "#36242a", "#4e3434", "#684840", "#7e5c4c") },
+  // the Rimewater (style-rime-r2.js spruce): green tiers, snow on the lit tiers
+  spruce: { p: R("#152b28", "#1f3d36", "#2c5446", "#3e6e56"), cone: 1, snow: R("#b3c0dc", "#dde5f3", "#f3f7fc") },
+  fir: { p: R("#152b28", "#1f3d36", "#2c5446", "#3e6e56"), cone: 1 },
+  // the Hollowfen (style-hollow-wightwood.js)
+  falder: { p: R("#1c2418", "#26301e", "#323e24", "#3e4a2a", "#4c5830", "#5a6636") },
+  fwillow: { p: R("#1e281a", "#2a3620", "#384628", "#485630", "#5a6838", "#6e7a40", "#868c4a"), droop: 1 },
+  fwillowA: { p: R("#2c2c1a", "#3e3c20", "#545028", "#6c6630", "#847a38", "#9a8e44", "#ae9e52"), droop: 1 },
+  fbirch: { p: R("#4a3a1a", "#66501e", "#846a26", "#a08430", "#b89c3c", "#ccb24e") },
+  dead: { p: R("#36322e", "#4e4a44", "#6a655c", "#888276", "#a49e90", "#beb8a8"), snag: 1 },
+};
+const SPL = Object.keys(SP), SPI = Object.fromEntries(SPL.map((k, i) => [k, i]));
+const SPA = SPL.map((k) => SP[k]);
+
+// the species of one tree: kind x region, stands of one species from a low noise, one tree's own hash on top
+function species(kind, reg, x, y, deep, nearW, hr) {
+  const st = fbm(x / 26, y / 26, 401, 2), mixr = 0.7 * st + 0.3 * hr;
+  if (kind === "dead") return hr < 0.13 ? (hr < 0.06 ? "fwillow" : "falder") : "dead";
+  if (kind === "carr") {
+    if (reg === 3) return mixr < 0.62 ? "alder" : "willow";
+    return mixr < 0.55 ? "falder" : mixr < 0.85 ? "fwillow" : "fbirch";
+  }
+  if (kind === "willow") return reg === 2 ? (hr < 0.5 ? "fwillow" : "fwillowA") : "willow";
+  if (kind === "taiga") return reg === 1 ? "spruce" : reg === 0 ? "pine" : reg === 3 ? "yew" : "fir";
+  if (kind === "pine") return reg === 1 ? "spruce" : reg === 0 ? "pine" : reg === 3 ? "yew" : "fir";
+  // broadleaf
+  if (reg === 1) return "spruce";
+  if (reg === 2) return nearW ? (hr < 0.5 ? "fwillow" : "falder") : mixr < 0.5 ? "falder" : mixr < 0.8 ? "fbirch" : "fwillowA";
+  if (reg === 0) {   // autumn stands: gold larch, russet beech, olive oak, a dark pine clump, thorn at the edges
+    if (deep < 3 && hr < 0.18) return "thorn";
+    return mixr < 0.3 ? "rbeech" : mixr < 0.45 ? "aoak" : mixr < 0.58 ? "larch2" : mixr < 0.7 ? "larch" : mixr < 0.78 ? "pine" : mixr < 0.9 ? "rbeech" : "aoak";
+  }
+  if (nearW && hr < 0.6) return hr < 0.3 ? "willow" : "alder";
+  if (deep > 18 && mixr > 0.4) return "old";
+  return mixr < 0.42 ? "oak" : mixr < 0.78 ? "beech" : mixr < 0.88 ? "old" : "yew";
+}
+
+// ---------- the woods, prepared once per world ----------
+const PREP = new WeakMap();
+function prep(W) {
+  let P = PREP.get(W); if (P) return P;
+  const L = W.L, G = W.grid;
+  const regAt = (x, y) => {
+    const i = clamp(Math.floor(x - G.x0), 0, G.w - 1), j = clamp(Math.floor(y - G.y0), 0, G.h - 1), r = W.reg[j * G.w + i];
+    return r === 255 ? 3 : r;
+  };
+  const woods = (L.woods || []).map((w, n) => {
+    const poly = Array.isArray(w.pts) && w.pts.length > 2;
+    const pts = poly ? smooth(w.pts) : null;
+    let bb;
+    if (poly) { bb = [1e9, 1e9, -1e9, -1e9]; for (const [x, y] of pts) { bb[0] = Math.min(bb[0], x); bb[1] = Math.min(bb[1], y); bb[2] = Math.max(bb[2], x); bb[3] = Math.max(bb[3], y); } }
+    else bb = [w.x - w.rx, w.y - w.ry, w.x + w.rx, w.y + w.ry];
+    const cx = poly ? (bb[0] + bb[2]) / 2 : w.x, cy = poly ? (bb[1] + bb[3]) / 2 : w.y;
+    const reg = regAt(cx, cy), kind = w.kind || DEF_KIND[reg];
+    return { n, poly, pts, bb, x: w.x, y: w.y, rx: w.rx, ry: w.ry, kind, reg };
+  });
+  // the volcano's cone: no trees
+  const V = L.volcano ? { x: L.volcano.x, y: L.volcano.y, r: L.volcano.r * 0.8, flows: L.volcano.flows || [] }
+    : { x: 228, y: 200, r: 60, flows: [] };
+  const pos = Object.values(L.pos || {}).filter((p) => Array.isArray(p));
+  P = { woods, V, pos, regAt };
+  PREP.set(W, P); return P;
+}
+// signed depth inside one wood (units, + inside)
+function depthIn(w, x, y) {
+  if (!w.poly) {
+    const k = Math.hypot((x - w.x) / w.rx, (y - w.y) / w.ry);
+    return (1 - k) * Math.min(w.rx, w.ry);
+  }
+  const p = w.pts; let inside = false, d = 1e9;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [xi, yi] = p[i], [xj, yj] = p[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    const e = dSeg(x, y, xj, yj, xi, yi); if (e < d) d = e;
+  }
+  return inside ? d : -d;
+}
+function bilG(W, A, x, y) {
+  const G = W.grid, fx = x - G.x0 - 0.5, fy = y - G.y0 - 0.5;
+  let i = Math.floor(fx), j = Math.floor(fy); const tx = fx - i, ty = fy - j;
+  if (i < 0) i = 0; if (j < 0) j = 0; if (i > G.w - 2) i = G.w - 2; if (j > G.h - 2) j = G.h - 2;
+  const k = j * G.w + i;
+  return (A[k] * (1 - tx) + A[k + 1] * tx) * (1 - ty) + (A[k + G.w] * (1 - tx) + A[k + G.w + 1] * tx) * ty;
+}
+// the wood at a point: { dens 0..1 (how likely a tree stands here), kind, reg, deep (units inside) }
+const OUT = { dens: 0, kind: "", reg: 3, deep: 0, nearW: false };
+function woodAt(W, P, x, y) {
+  OUT.dens = 0; OUT.deep = -99;
+  // the region a tree belongs to, read at a wandering point, so summer and autumn woods mingle across a border
+  // (two warps, one picked by the point's own hash: a border band ~40 units wide where both kinds stand together)
+  const wk = h2(Math.floor(x * 4), Math.floor(y * 4), 420) < 0.5 ? 0 : 7;
+  const reg = P.regAt(x + (fbm(x / 18, y / 18, 418 + wk, 2) - 0.5) * 70, y + (fbm(x / 18, y / 18, 419 + wk, 2) - 0.5) * 70); OUT.reg = reg;
+  // the broken edge: a broad wander and a fine fray
+  const warp = (fbm(x / 20, y / 20, 411, 3) - 0.5) * 28 + (fbm(x / 6, y / 6, 417, 2) - 0.5) * 7;
+  let best = -99, bw = null;
+  for (const w of P.woods) {
+    if (x < w.bb[0] - 30 || x > w.bb[2] + 30 || y < w.bb[1] - 30 || y > w.bb[3] + 30) continue;
+    const d = depthIn(w, x, y); if (d > best) { best = d; bw = w; }
+  }
+  const dn = best + warp;
+  OUT.kind = bw ? bw.kind : DEF_KIND[reg];
+  let dens;
+  if (dn > 0) {
+    dens = sstep(0, EDGE, dn) * 0.88 + 0.12;
+    // glades inside a big wood
+    const gl = fbm(x / 22, y / 22, 413, 3);
+    dens *= 1 - 0.85 * sstep(0.66, 0.74, gl) * sstep(4, 12, dn);
+  } else dens = 0.22 * Math.exp(dn / 3);                 // the scatter beyond the edge
+  // lone trees and small copses in the open: gathered where a slow noise runs high, almost none elsewhere
+  dens = Math.max(dens, LONE[reg] * (0.15 + 10 * sstep(0.64, 0.8, fbm(x / 16, y / 16, 414, 3))));
+  OUT.deep = dn;
+  if (!(reg < TREELINE.length)) return OUT;             // Ashcrown and any region without a tree line: no trees
+  if (OUT.kind === "dead") dens *= 0.42;                 // the dead wood stands open: snags over black water and peat
+  // exclusions
+  const shore = bilG(W, W.shore, x, y); if (shore < 1.2) return OUT;
+  const h = bilG(W, W.H, x, y), tl = TREELINE[reg] + (vn(x / 9, y / 9, 415) - 0.5) * 3;
+  if (h > tl) return OUT;
+  dens *= sstep(tl, tl - 2.5, h);                        // thinning to the tree line
+  const nx = bilG(W, W.NX, x, y), ny = bilG(W, W.NY, x, y), nz = Math.sqrt(Math.max(0.01, 1 - nx * nx - ny * ny));
+  const sl = Math.sqrt(nx * nx + ny * ny) / nz; if (sl > 1.15) return OUT;
+  dens *= sstep(1.15, 0.7, sl);
+  const wet = OUT.kind === "carr" || OUT.kind === "willow" ? 0.5 : 1;
+  const dw = bilG(W, W.dRiv, x, y);
+  OUT.nearW = dw < 6;
+  dens *= sstep(CLEAR_WATER[0] * wet, CLEAR_WATER[1] * wet, dw);
+  const rq = W.roadIx.near(x, y, CLEAR_ROAD[1] + 0.5);
+  if (rq) dens *= sstep(CLEAR_ROAD[0], CLEAR_ROAD[1], rq.d);
+  for (const p of P.pos) {
+    const dx = x - p[0], dy = y - p[1]; if (dx * dx + dy * dy > CLEAR_POS[1] * CLEAR_POS[1]) continue;
+    dens *= sstep(CLEAR_POS[0], CLEAR_POS[1], Math.hypot(dx, dy) + (vn(x / 4, y / 4, 416) - 0.5) * 4);
+  }
+  const V = P.V, dv = Math.hypot(x - V.x, y - V.y); if (dv < V.r) return OUT;
+  for (const f of V.flows) for (let i = 0; i + 1 < f.pts.length; i++) {
+    const a = f.pts[i], b = f.pts[i + 1]; if (dSeg(x, y, a[0], a[1], b[0], b[1]) < (f.w || 6) * 0.7 + 2) return OUT;
+  }
+  if (typeof W.noTrees === "function" && W.noTrees(x, y)) return OUT;
+  OUT.dens = clamp(dens);
+  return OUT;
+}
+
+// ---------- the layer ----------
+function woodsLayer(S, W) {
+  const P = prep(W); if (!P.woods.length && !LONE.some((v) => v > 0)) return;
+  const { gw, gh, px, sun } = S, L = sun.L;
+  // crown size: ~5 art px at 4 px a unit, ~3 at 1 px (units)
+  const base = 1.3 * Math.pow(4 / Math.max(0.5, px), 0.55), cell = base * 1.05;
+  const M = Math.ceil((base * 3.2 + 3) * px) + 2;                 // the buffer's margin (samples)
+  const bw = gw + 2 * M, bh = gh + 2 * M, BN = bw * bh;
+  const bx = (I) => S.xs(I - M), by = (J) => S.ys(J - M);       // buffer cell -> world
+  const CH = new Float32Array(BN).fill(-1), CT = new Int32Array(BN).fill(-1), CU = new Float32Array(BN);
+  const trees = [];                                              // [x, y, r, sp, hTop]
+  const X0 = bx(0) - base * 2, Y0 = by(0) - base * 2, X1 = bx(bw - 1) + base * 2, Y1 = by(bh - 1) + base * 2;
+  for (const c of scatter(cell, 4207, X0, Y0, X1, Y1, 1)) {
+    const w = woodAt(W, P, c.x, c.y); if (!(c.r < w.dens)) continue;
+    const hr = h2(c.i, c.j, 4219), hs = h2(c.i, c.j, 4231);
+    const sp = species(w.kind, w.reg, c.x, c.y, w.deep, w.nearW, hr);
+    // deep wood grows bigger; edge and lone trees smaller
+    const r = base * (0.66 + 0.8 * hs * hs) * (w.deep > 8 ? 1.12 : w.deep > 0 ? 1 : 0.85);
+    // the wood's own mass: crowns stand taller toward its heart, so the whole wood is lit as one body
+    const mass = base * 1.6 * sstep(0, 16, w.deep) * (0.8 + 0.4 * fbm(c.x / 10, c.y / 10, 422, 2));
+    trees.push([c.x, c.y, r, SPI[sp], (c.i * 73856093) ^ (c.j * 19349663), mass]);
+  }
+  // rasterise crowns (snags apart)
+  const snags = [];
+  for (let t = 0; t < trees.length; t++) {
+    const [tx, ty, r, si, seed] = trees[t], sp = SPA[si];
+    if (sp.snag) { snags.push(t); continue; }
+    const rr = (k) => h2(seed, k, 4243);
+    const lobes = [];
+    if (sp.cone) lobes.push([0, -0.15 * r, (sp.cw || 0.62) * r, 1.25 * r, 0]);          // a pointed spire, taller than wide
+    else {
+      lobes.push([0, 0.05 * r, 0.8 * r, 0.8 * r * (sp.droop ? 1.25 : 1), 0.3 * r]);
+      const n = r > base ? 4 : 3, a0 = rr(1) * 6.283;
+      for (let k = 0; k < n; k++) {
+        const a = a0 + (k * 6.283) / n + rr(k + 2) * 0.6, lr = r * (0.48 + rr(k + 9) * 0.16);
+        lobes.push([Math.cos(a) * r * 0.48, Math.sin(a) * r * 0.4 - r * 0.08, lr, lr * (sp.droop ? 1.3 : 1), rr(k + 17) * r * 0.25]);
+      }
+    }
+    const hb = rr(30) * 0.4 * r + trees[t][5];
+    const I0 = Math.floor((tx - r * 1.1 - S.x0) * px) + 1 + M, I1 = Math.ceil((tx + r * 1.1 - S.x0) * px) + 1 + M;
+    const J0 = Math.floor((ty - r * 1.6 - S.y0) * px) + 1 + M, J1 = Math.ceil((ty + r * 1.3 - S.y0) * px) + 1 + M;
+    for (let J = Math.max(0, J0); J <= Math.min(bh - 1, J1); J++) for (let I = Math.max(0, I0); I <= Math.min(bw - 1, I1); I++) {
+      const x = bx(I), y = by(J), dx = x - tx, dy = y - ty; let h = -1;
+      for (const l of lobes) {
+        const d = Math.hypot((dx - l[0]) / l[2], (dy - l[1]) / l[3]); if (d >= 1) continue;
+        const v = sp.cone ? hb + l[4] + 1.6 * r * (1 - d) : hb + l[4] + l[2] * Math.sqrt(1 - d * d) * 1.1;
+        if (v > h) h = v;
+      }
+      const k = J * bw + I;
+      if (h > CH[k]) { CH[k] = h; CT[k] = t; CU[k] = dy / r; }
+    }
+  }
+  // clear the canopy off the road (its edge may overhang a little) and off the water
+  for (let J = 0; J < bh; J++) for (let I = 0; I < bw; I++) {
+    const k = J * bw + I; if (CH[k] < 0) continue;
+    const x = bx(I), y = by(J);
+    if (bilG(W, W.shore, x, y) < 0.6 || bilG(W, W.dRiv, x, y) < 0.45) { CH[k] = -1; continue; }
+    const rq = W.roadIx.near(x, y, 2); if (rq && rq.d < 1.7) CH[k] = -1;
+  }
+  // shade, line, shadow -> the sample grid
+  const thr = 0.6 * base, aw = L[0] < 0 ? 1 : -1;              // aw: +1 when the away (shaded) side is +x
+  const sdx = sun.dir[0], sdy = sun.dir[1], slope = Math.max(0.35, sun.slope);
+  const ink = INK, g = (I, J) => (I < 0 || J < 0 || I >= bw || J >= bh ? -1 : CH[J * bw + I]);
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const k = j * gw + i; if (S.kind[k] !== 0 || !S.land[k]) continue;
+    const I = i + M, J = j + M, h = CH[J * bw + I], ax = S.AX + i - 1, ay = S.AY + j - 1;
+    if (h < 0) {
+      // the cast shadow: look toward the sun for a crown standing high enough to shade this ground
+      let sh = 0;
+      for (let s = 1; s <= 3; s++) {
+        const dist = (base * 1.2 * s) / 3, hh = g(Math.round(I + sdx * dist * px), Math.round(J + sdy * dist * px));
+        if (hh > dist * slope * 0.9 + 0.1) { sh = 1; break; }
+      }
+      if (sh) { const o = k * 3; const c = tint([S.rgb[o], S.rgb[o + 1], S.rgb[o + 2]], 0.36, ink); S.rgb[o] = c[0]; S.rgb[o + 1] = c[1]; S.rgb[o + 2] = c[2]; }
+      continue;
+    }
+    const t = CT[J * bw + I], sp = SPA[trees[t][3]];
+    const hl = g(I - 1, J), hr = g(I + 1, J), hu = g(I, J - 1), hd = g(I, J + 1);
+    const e = 0.9 * base;                                       // an edge falls this far
+    const gx = ((hr < 0 ? h - e : hr) - (hl < 0 ? h - e : hl)) * px / 2, gy = ((hd < 0 ? h - e : hd) - (hu < 0 ? h - e : hu)) * px / 2;
+    const nl = Math.hypot(gx, gy, 1.3), lt = (-gx * L[0] - gy * L[1] + 1.3 * L[2]) / nl;
+    let v = 0.02 + 0.85 * lt + (vn(ax / 2.2, ay / 2.2, 421) - 0.5) * 0.28 - (CU[J * bw + I] > 0.5 ? 0.1 : 0);
+    if (sp.droop && ((ax + (t & 3)) % 3 === 0)) v -= 0.12;
+    let c = pick(sp.p, v, ax, ay);
+    // snow on the lit tiers of a spruce: every third row from its top, and the top
+    if (sp.snow) {
+      const tier = ((Math.floor((CU[J * bw + I] + 2) * px * 0.9)) % 3 + 3) % 3;
+      if (v > 0.45 && (tier === 0 || v > 0.8)) c = pick(sp.snow, v, ax, ay);
+    }
+    const away = aw > 0 ? hr : hl, toward = aw > 0 ? hl : hr;
+    if (hd < 0 || away < 0) c = mix(c, ink, 0.58);                                   // the wood's edge: the tinted line
+    else if (hd < h - thr || away < h - thr * 1.3) c = mix(c, ink, 0.26);             // a crown over a lower one
+    else if (hu < 0 || toward < 0 || hu < h - thr * 1.4) c = mix(c, sp.p[sp.p.length - 1], 0.28);
+    const o = k * 3; S.rgb[o] = c[0]; S.rgb[o + 1] = c[1]; S.rgb[o + 2] = c[2];
+    S.h[k] += h * CANOPY_LIFT;
+  }
+  // the dead wood: grey snags, a short standing stroke (drawn up the screen) and a limb, lit on the sun's side
+  const sl = Math.max(2, Math.min(5, Math.round(px * 0.9 + 1)));
+  for (const t of snags) {
+    const [tx, ty, r, si, seed] = trees[t], sp = SPA[si];
+    const i0 = Math.round((tx - S.x0) * px) + 1, j0 = Math.round((ty - S.y0) * px) + 1;
+    const len = Math.round(sl * (0.7 + 0.6 * h2(seed, 1, 4251)));
+    for (let s = 0; s < len; s++) {
+      const i = i0, j = j0 - s; if (i < 0 || j < 0 || i >= gw || j >= gh) continue;
+      const k = j * gw + i; if (S.kind[k] !== 0 || !S.land[k]) continue;
+      const c = s === 0 ? sp.p[0] : pick(sp.p, 0.62 - s * 0.06, S.AX + i - 1, S.AY + j - 1);
+      const o = k * 3; S.rgb[o] = c[0]; S.rgb[o + 1] = c[1]; S.rgb[o + 2] = c[2];
+      // a thick bole at 2+ px a unit: its shaded side one px away from the sun
+      const i2 = i + aw; if (px >= 2 && s < len - 1 && i2 >= 0 && i2 < gw) {
+        const k2 = j * gw + i2; if (S.kind[k2] === 0 && S.land[k2]) { const c2 = sp.p[s === 0 ? 0 : 1], o2 = k2 * 3; S.rgb[o2] = c2[0]; S.rgb[o2 + 1] = c2[1]; S.rgb[o2 + 2] = c2[2]; }
+      }
+    }
+    const side = h2(seed, 2, 4253) < 0.5 ? -1 : 1, li = i0 + side, lj = j0 - Math.max(1, len - 2);
+    if (len > 2 && li >= 0 && lj >= 0 && li < gw && lj < gh) {
+      const k = lj * gw + li; if (S.kind[k] === 0 && S.land[k]) { const c = sp.p[side === -aw ? 4 : 2], o = k * 3; S.rgb[o] = c[0]; S.rgb[o + 1] = c[1]; S.rgb[o + 2] = c[2]; }
+    }
+    // the wet dark ground round its foot
+    for (let dj = 0; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const i = i0 + di, j = j0 + 1 + dj; if (i < 0 || j < 0 || i >= gw || j >= gh || (dj === 1 && di !== 0)) continue;
+      const k = j * gw + i; if (S.kind[k] === 0 && S.land[k]) { const o = k * 3, c = tint([S.rgb[o], S.rgb[o + 1], S.rgb[o + 2]], 0.28, INK); S.rgb[o] = c[0]; S.rgb[o + 1] = c[1]; S.rgb[o + 2] = c[2]; }
+    }
+    // its little shadow away from the sun
+    const si2 = i0 - Math.sign(sdx || 1), sj2 = j0 + 1;
+    if (si2 >= 0 && sj2 >= 0 && si2 < gw && sj2 < gh) {
+      const k = sj2 * gw + si2; if (S.kind[k] === 0 && S.land[k]) { const o = k * 3, c = tint([S.rgb[o], S.rgb[o + 1], S.rgb[o + 2]], 0.3, INK); S.rgb[o] = c[0]; S.rgb[o + 1] = c[1]; S.rgb[o + 2] = c[2]; }
+    }
+  }
+}
+
+// Registers itself on import; a page whose world.js may have been re-served by the dev server (a `?t=` copy is a
+// SECOND module with its own registry) should also call install(M) with the world module it paints with.
+register("woods", woodsLayer, "roads");
+export function install(M) { M.register("woods", woodsLayer, "roads"); }
+export { woodsLayer };

@@ -19,7 +19,7 @@ export default {
   rock: R("#3a3836", "#52504a", "#6a675e", "#827e72", "#9a9586", "#b0aa98"),
   scree: R("#52504a", "#6a675e", "#827e72", "#9a9586"),
   snow: R("#9a9586", "#b0aa98"),
-  snowline: 99, rockSlope: 1.0, rockline: 99,
+  snowline: 99, rockSlope: 1.0, rockline: 99, treeline: 99,
   sea: R("#8e9a84", "#5a7a70", "#3a5c5e", "#28444c", "#1a2e36"),
   river: R("#8e9a84", "#34483c", "#22342c"),                                 // chan, with the pale edge
   lake: R("#8e9a84", "#263a31", "#182822"),                                  // fenW

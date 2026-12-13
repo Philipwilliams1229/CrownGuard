@@ -17,7 +17,7 @@ export default {
   rock: R("#342f30", "#4b4543", "#635b56", "#7d746b", "#988e82", "#b3a998", "#cdc4b0"),
   scree: R("#635b56", "#7d746b", "#988e82", "#b3a998"),
   snow: R("#94a2c4", "#bcc8e0", "#dde4f0", "#f4f6fb"),
-  snowline: 15, rockSlope: 0.95, rockline: 14,
+  snowline: 15, rockSlope: 0.95, rockline: 14, treeline: 12,
   sea: R("#e6f5ec", "#8fd4c4", "#4daeae", "#2d7d99", "#1f4a6c"),             // SEA5: foam, pale teal, teal, blue, navy
   river: R("#9ad4c6", "#4f9eac", "#347f98"),                                 // RIV3
   lake: R("#86c4b6", "#4a90a0", "#2e6a86"),                                  // LAKE3

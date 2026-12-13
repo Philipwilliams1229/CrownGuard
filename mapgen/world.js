@@ -31,13 +31,27 @@ import CROWN from "./regions/crown.js";
 import RIME from "./regions/rime.js";
 import HOLLOW from "./regions/hollow.js";
 import GREENWOOD from "./regions/greenwood.js";
+import ASH from "./regions/ashcrown.js";
+import {
+  volcanoOf, volcanoH, volcanoMat, VM, massif, passK, COAST, COAST_BY_K, COAST_NAME, coastKinds, fieldAt, glaciersOf,
+} from "./kit/relief.js";
+export { VM, COAST, COAST_NAME, fieldAt, scatter as scatterAt };
 
-// index order = the layout's `regions` key order (the kit's regionAt walks them in this order)
-export const REGIONS = [CROWN, RIME, HOLLOW, GREENWOOD];
-export const RID = { crown: 0, rime: 1, hollow: 2, greenwood: 3 };
-const NR = 4;
-// the two soft borders: [region A, region B, half-width of the blend (units)]
-const SOFT = [[RID.greenwood, RID.hollow, 60], [RID.crown, RID.hollow, 80]];
+// index order = the layout's `regions` key order (the kit's regionAt walks them in this order); Ashcrown last (no
+// polygon: the volcano's island, in no chapter)
+export const REGIONS = [CROWN, RIME, HOLLOW, GREENWOOD, ASH];
+export const RID = { crown: 0, rime: 1, hollow: 2, greenwood: 3, ash: 4 };
+const NR = 5, NPOLY = 4;
+// the soft borders: [region A, region B, half-width of the blend (units), height pull toward B (units of blend per
+// unit of height above h0), h0]. Every border is a natural line, never a ruled colour edge:
+//   greenwood | hollow   the delta: wide and watery
+//   crown | hollow       the Sallow Marshes: pasture dithering into reed
+//   greenwood | crown    the Eldscarp: the plateau's scarp (in the height) with the ground changing across it
+//   greenwood | rime     the Greyfells: the snow follows HEIGHT (white tops on the green side, green valley floors
+//   crown | rime         the Greywall    reaching up into the snow side): a thawing fringe, never the region polygon
+const SOFT = [[RID.greenwood, RID.hollow, 60, 0, 0], [RID.crown, RID.hollow, 80, 0, 0], [RID.greenwood, RID.crown, 30, 0, 0],
+  [RID.greenwood, RID.rime, 30, 2.6, 11], [RID.crown, RID.rime, 30, 2.6, 13]];
+const SOFT_GC = 2;
 
 // the coarse grid: 1 unit a cell, cell (i, j) centred on (GX + i + 0.5, GY + j + 0.5)
 const GX = -48, GY = -48, GW = 1616, GH = 1528;
@@ -94,15 +108,27 @@ function bil(A, x, y) {
 export function buildWorld(L) {
   const t0 = Date.now();
   const land = L.land.map((p) => smooth(p));
-  const regPolys = Object.keys(RID).map((k) => smooth(L.regions[k]));
+  const regPolys = Object.keys(RID).slice(0, NPOLY).map((k) => smooth(L.regions[k]));
   const rivers = (L.rivers || []).map((r) => ({ ...r, line: smooth(r.pts, false) }));
-  const ranges = (L.ranges || []).map((r) => ({ ...r, line: smooth(r.pts, false) }));
+  const V = volcanoOf(L, land);
+  // the volcano's own sketch mark is not a mountain range
+  const ranges = (L.ranges || []).filter((r) => !V || !r.pts.every(([x, y]) => Math.hypot(x - V.x, y - V.y) < V.r))
+    .map((r) => ({ ...r, line: smooth(r.pts, false) }));
+  const passes = (L.places || []).filter((p) => p.kind === "pass");
+  const glaciers = glaciersOf(L);
+  const glacSegs = []; glaciers.forEach((g, gi) => glacSegs.push(...segsOf(g.line, (i, a, tot) => ({ hw: g.w / 2, gi, along: a, tot }))));
+  const glacIx = new SegIndex(glacSegs, 10, 8);
   const lakes = (L.lakes || []).map((m) => ({ ...m, rmin: Math.min(m.rx, m.ry) }));
   const landT = edgeTable(land), regT = edgeTable(regPolys);
 
   // coast: segments for the exact distance near the shore
-  const coastSegs = []; land.forEach((p) => coastSegs.push(...segsOf(p, () => ({}), true)));
-  const coastIx = new SegIndex(coastSegs, 8, 8);
+  const regionName = (x, y) => {
+    if (V && Math.hypot(x - V.x, y - V.y) < V.reach) return "ash";
+    const r = regionAtPoly(regPolys, x, y); return r < 0 ? "rime" : Object.keys(RID)[r];
+  };
+  const kinds = coastKinds(land, L.coast, regionName);
+  const coastSegs = []; land.forEach((p, pi) => coastSegs.push(...segsOf(p, (i) => ({ ck: kinds[pi][i] }), true)));
+  const coastIx = new SegIndex(coastSegs, 8, 8), coastFar = new SegIndex(coastSegs, 44, 16);
 
   // rivers: half-width along each (an `even` river keeps one width; others widen from 45% at the source)
   const rivSegs = [];
@@ -128,13 +154,13 @@ export function buildWorld(L) {
 
   // range segments carry their width and peak height
   const rangeSegs = [];
-  ranges.forEach((r) => {
+  ranges.forEach((r, id) => {
     const mid = r.line[r.line.length >> 1];
-    let H = r.w >= 18 ? r.w * 1.15 : r.w * 0.75;
+    let H = r.w >= 18 ? r.w * 1.15 : r.w * 0.8;
     if (regionAtPoly(regPolys, mid[0], mid[1]) === RID.hollow) H *= 0.5;    // the Barrow Downs are low
-    rangeSegs.push(...segsOf(r.line, (i, a) => ({ w: r.w, H, along: a })));
+    rangeSegs.push(...segsOf(r.line, (i, a, tot) => ({ w: r.w, H, along: a, tot, id })));
   });
-  const rangeIx = new SegIndex(rangeSegs, 40, 16);
+  const rangeIx = new SegIndex(rangeSegs, 76, 16);
 
   // --- grids ---
   const N = GW * GH;
@@ -144,7 +170,7 @@ export function buildWorld(L) {
     for (let i = 0; i < GW; i++) {
       const x = GX + i + 0.5, k = j * GW + i;
       landM[k] = inSpans(sp, x) ? 1 : 0;
-      for (let r = 0; r < NR; r++) if (oddLeft(rc[r], x)) { reg[k] = r; break; }
+      for (let r = 0; r < NPOLY; r++) if (oddLeft(rc[r], x)) { reg[k] = r; break; }
     }
   }
   // signed shore distance (+ land)
@@ -165,6 +191,11 @@ export function buildWorld(L) {
       }
     }
   }
+  // Ashcrown: every cell round the volcano is its own (land and the sea round it)
+  if (V) for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const x = GX + i + 0.5, y = GY + j + 0.5;
+    if (Math.abs(x - V.x) < V.reach && Math.abs(y - V.y) < V.reach && Math.hypot(x - V.x, y - V.y) < V.reach) reg[j * GW + i] = RID.ash;
+  }
   // blurred region weights (the sea's colours, the lowland's heights blend across borders)
   const regW = [], seaW = [];   // regW: lowland blends (r 18); seaW: the open sea's colours (r ~70, no line out at sea)
   for (let r = 0; r < NR; r++) {
@@ -183,6 +214,15 @@ export function buildWorld(L) {
     for (let k = 0; k < N; k++) s[k] = reg[k] === B ? d[k] : reg[k] === A ? -d[k] : NaN;
     return s;
   });
+  // the coast's character: the nearest coast segment's kind (land and sea within 44 of the shore), its numbers
+  // smoothed along the shore so a change of kind never draws a seam out across the water
+  const ck = new Uint8Array(N), shelf0 = new Float32Array(N).fill(1), flat0 = new Float32Array(N), surf0 = new Float32Array(N), cliff0 = new Float32Array(N);
+  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+    const k = j * GW + i; if (!(Math.abs(shore[k]) < 44)) continue;
+    const q = coastFar.near(GX + i + 0.5, GY + j + 0.5); if (!q) continue;
+    const C = COAST_BY_K[q.s.ck]; ck[k] = q.s.ck; shelf0[k] = C.shelf; flat0[k] = C.flat; surf0[k] = C.surf; cliff0[k] = C.cliff;
+  }
+  const shelfK = boxBlur(shelf0, GW, GH, 6), flatW = boxBlur(flat0, GW, GH, 5), surfW = boxBlur(surf0, GW, GH, 4), cliffH = boxBlur(cliff0, GW, GH, 4);
   // rivers and lakes: distance to the water's edge (for valleys and wetness), one EDT over the inland water
   const wm = new Uint8Array(N);
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
@@ -212,19 +252,21 @@ export function buildWorld(L) {
     const x = GX + i + 0.5, y = GY + j + 0.5;
     const bg = 1.2 + 3.2 * fbm(x / 80, y / 80, 11, 3), bc = 1.5 + 3.6 * fbm(x / 70, y / 70, 12, 3);
     const br = 2.5 + 7 * ridged(x / 46, y / 46, 13, 3) * fbm(x / 120, y / 120, 14, 2), bh = 0.35 + 0.9 * fbm(x / 60, y / 60, 15, 3);
-    const base = regW[0][k] * bc + regW[1][k] * br + regW[2][k] * bh + regW[3][k] * bg;
-    const rise = sstep(-1, 12, shore[k]);
-    let h = base * rise;
-    // a massif: a broad shoulder, spurs (ridged noise), peaks varying along the chain; the highest of every chain
-    // segment in reach (the nearest alone made cliffs where two chains' reaches met)
+    const base = regW[0][k] * bc + regW[1][k] * br + regW[2][k] * bh + regW[3][k] * bg + regW[4][k] * 1.2;
+    // the coast's own rise: cliffs and fjord walls stand up off the water, flats and marsh lie low far inland
+    const cH = cliffH[k], rise = sstep(-1, cH < -0.2 ? 22 : 12, shore[k]);
+    let h = base * rise + (cH > 0 ? cH * sstep(0.2, 2.4, shore[k]) * (1 - 0.5 * sstep(6, 24, shore[k])) : 0);
+    // the Eldscarp: the Crownlands stand on a plateau above the Greenwood, its face broken by noise; it fades out
+    // toward the fen (no step at the Sallow Marshes)
+    const sg = soft[SOFT_GC][k];
+    if (sg === sg) h += 3.4 * sstep(-5, 9, sg + (fbm(x / 40, y / 40, 19, 3) - 0.5) * 34) * rise * clamp(1 - 1.4 * regW[2][k]);
+    // a massif: a broad foothill skirt with spurs, a crest of summits and cols, tapering at the ends; the highest of
+    // every chain segment in reach; the passes carved as saddles
     let top = 0;
-    const wv = 0.95 + 0.35 * vn(x / 23, y / 23, 7), rd = 0.45 + 0.7 * ridged(x / 9, y / 9, 5, 3);
-    rangeIx.each(x, y, (s, d) => {
-      const prof = 1 - d / (s.w * wv); if (prof <= 0) return;
-      const m = Math.pow(prof, 1.6) * rd * (0.75 + 0.4 * vn(s.along / 26, 0.5, 6));
-      if (s.H * m > top) top = s.H * m;
-    });
-    if (top > 0) h += top * sstep(0, 5, shore[k]);
+    const wv = 0.9 + 0.4 * vn(x / 23, y / 23, 7);
+    rangeIx.each(x, y, (s, d) => { const v = massif(s, d, x, y, wv); if (v > top) top = v; });
+    if (top > 0) { for (const p of passes) top *= passK(Math.hypot(x - p.x, y - p.y)); h += top * sstep(0, 5, shore[k]); }
+    if (V && reg[k] === RID.ash) h = h * 0.35 + volcanoH(V, x, y) * sstep(-1, 2.5, shore[k]);
     // valleys: a U-section that steepens away from the water (a gorge where a river cuts a range), its wall line
     // broken by noise so a straight river never cuts a straight trench
     const dw = dWat[k];
@@ -249,7 +291,8 @@ export function buildWorld(L) {
 
   const W = {
     L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
-    land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, rivIx, roadIx, rangeIx,
+    land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, coastFar, rivIx, roadIx, rangeIx, glacIx, glaciers, passes, V,
+    ck, shelfK, flatW, surfW, cliffH,
     landM, reg, shore, regW, seaW, soft, NX, NY, dRiv, dLake, H, wet, maxH, LIFT, sunGrids: new Map(),
     buildMs: Date.now() - t0, heightMs: Date.now() - tH,
   };
@@ -264,11 +307,12 @@ export function buildWorld(L) {
 // straight segment (the Ravengate's gap, the delta's head) wiggles like a natural line; still hard (no blend).
 const RWARP = 9;
 function regionWarped(W, x, y, px) {
+  if (W.V && Math.abs(x - W.V.x) < W.V.reach && Math.abs(y - W.V.y) < W.V.reach && Math.hypot(x - W.V.x, y - W.V.y) < W.V.reach) return RID.ash;
   const wx = (fbm(x / 30, y / 30, 71, 3) - 0.5) * 4 * RWARP, wy = (fbm(x / 30, y / 30, 72, 3) - 0.5) * 4 * RWARP;
   const yy = Math.round((y + wy) * px * 2) / (px * 2), key = yy;
   let rc = W.regRows.get(key);
   if (!rc) { if (W.regRows.size > 30000) W.regRows.clear(); rc = crossings(W.regT, yy); W.regRows.set(key, rc); }
-  for (let r = 0; r < NR; r++) if (oddLeft(rc[r], x + wx)) return r;
+  for (let r = 0; r < NPOLY; r++) if (oddLeft(rc[r], x + wx)) return r;
   return -1;
 }
 const oddLeft = (c, x) => { let n = 0; for (let k = 0; k < c.length && c[k] < x; k++) n++; return (n & 1) === 1; };
@@ -322,15 +366,17 @@ function sunGrid(W, sunId) {
 // ---------- biome weights at a point ----------
 // hard region r, and (for the soft borders) the other region r2 with its weight w2 (0..1). Dithered picks read
 // it as "r2 if w2 > threshold".
-function biomeOf(W, x, y, rHard) {
+function biomeOf(W, x, y, rHard, h = 0) {
   let r = rHard; if (r < 0) { let b = -1; for (let q = 0; q < NR; q++) { const v = bil(W.regW[q], x, y); if (v > b) { b = v; r = q; } } }
   let r2 = r, w2 = 0;
   for (let s = 0; s < SOFT.length; s++) {
-    const [A, B, S] = SOFT[s]; if (r !== A && r !== B) continue;
-    const sd = bil(W.soft[s], x, y); if (!(Math.abs(sd) < S * 2.2)) continue;   // NaN-safe: far or not this pair
+    const [A, B, S, hk, h0] = SOFT[s]; if (r !== A && r !== B) continue;
+    const sd = bil(W.soft[s], x, y); if (!(Math.abs(sd) < S * 2.2 + (hk ? 70 : 0))) continue;   // NaN-safe: far or not this pair
     // the warp bends the blend into fingers; its slope stays under ~1 or the blend would snap into a hard edge
     const warp = (fbm(x / 90, y / 90, 61 + s, 3) - 0.5) * 2 * S * 2.2 + (vn(x / 16, y / 16, 63 + s) - 0.5) * S * 0.25;
-    const wb = sstep(-S, S, sd + warp), other = r === A ? B : A, wo = r === A ? wb : 1 - wb;
+    // the height's pull (snow on the tops, thaw in the valley floors), smoothed by the coarse grid's own height
+    const pull = hk ? clamp(hk * (h - h0), -S * 1.7, S * 3) : 0;
+    const wb = sstep(-S, S, sd + warp + pull), other = r === A ? B : A, wo = r === A ? wb : 1 - wb;
     if (wo > w2) { w2 = wo; r2 = other; }
   }
   return { r, r2, w2 };
@@ -345,7 +391,8 @@ const pickRegion = (b, x, y, ax, ay) => {
 function pointAt(W, x, y) {
   const isLand = inSpans(unionSpans(W.landT, y), x);
   const rh = regionWarped(W, x, y, 4);
-  const b = biomeOf(W, x, y, rh);
+  const b = biomeOf(W, x, y, rh, isLand ? bil(W.H, x, y) : 0);
+
   let shore = bil(W.shore, x, y);
   if (Math.abs(shore) < 7) { const q = W.coastIx.near(x, y); if (q) shore = isLand ? q.d : -q.d; }
   const water = { kind: isLand ? null : "sea", depth: isLand ? 0 : clamp(-shore / 16) };
@@ -405,6 +452,14 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
     h: new Float32Array(n), shore: new Float32Array(n), depth: new Float32Array(n), wid: new Float32Array(n),
     flowX: new Float32Array(n), flowY: new Float32Array(n), road: new Float32Array(n).fill(Infinity), roadNW: new Int8Array(n),
     nx: new Float32Array(n), ny: new Float32Array(n), wet: new Float32Array(n), light: new Float32Array(n), slope: new Float32Array(n), shade: new Uint8Array(n),
+    // job B's masks (filled by the ground layer, read by later layers: the woods, places):
+    //   ck       the coast's kind (COAST_NAME[ck]) on land and sea within ~44 of the shore, else 0
+    //   glac     > 0 on a glacier (1 + units along it)          lshore  1 on a lake's shore ring
+    //   snow     1 where snow lies (a cap, a snowfield; the Rimewater's lowland snow too)
+    //   noTree   1 where no tree may stand: snow caps above the tree line, rock, scree, glaciers, the volcano's cone,
+    //            lobes and crater, beaches and cliff faces, the water (a wood layer also keeps off roads itself)
+    //   vmat     the volcano's ground (VM.*), 0 off Ashcrown
+    ck: new Uint8Array(n), glac: new Float32Array(n), lshore: new Uint8Array(n), snow: new Uint8Array(n), noTree: new Uint8Array(n), vmat: new Uint8Array(n),
     rgb: new Uint8ClampedArray(n * 3),
   };
   const eps = Math.max(0.3, 1.05 / px);                   // the edge line: about one art px, never under 0.3 unit
@@ -413,8 +468,8 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
     for (let i = 0; i < gw; i++) {
       const x = S.xs(i), k = j * gw + i, ax = AX + i - 1, ay = AY + j - 1;
       const isLand = inSpans(sp, x);
-      const rh = regionWarped(W, x, y, px);
-      const b = biomeOf(W, x, y, rh);
+      const rh = regionWarped(W, x, y, px), hh = isLand ? bil(W.H, x, y) : 0;
+      const b = biomeOf(W, x, y, rh, hh);
       // region: the dithered pick; r2 / w2: the OTHER region and its weight (0 where the ground is pure)
       const pk = pickRegion(b, x, y, ax, ay); S.region[k] = pk;
       if (b.w2 > 0 && b.r2 !== b.r) { S.r2[k] = pk === b.r ? b.r2 : b.r; S.w2[k] = pk === b.r ? b.w2 : 1 - b.w2; }
@@ -422,19 +477,26 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
       let sh = bil(W.shore, x, y);
       if (Math.abs(sh) < 7) { const q = W.coastIx.near(x, y); if (q) sh = q.d; else sh = Math.abs(sh); sh = isLand ? sh : -sh; }
       S.shore[k] = sh; S.land[k] = isLand ? 1 : 0;
-      S.h[k] = isLand ? bil(W.H, x, y) : 0;
+      S.h[k] = hh;
+      { const ci = clamp(Math.floor(x - GX), 0, GW - 1), cj = clamp(Math.floor(y - GY), 0, GH - 1); S.ck[k] = W.ck[cj * GW + ci]; }
       S.light[k] = bil(G.light, x, y); S.slope[k] = bil(G.slope, x, y); S.nx[k] = bil(W.NX, x, y); S.ny[k] = bil(W.NY, x, y);
       S.shade[k] = isLand && bil(G.shadow, x, y) > 0.35 ? 1 : 0;
       S.wet[k] = bil(W.wet, x, y);
-      if (!isLand) { S.kind[k] = WK.SEA; S.depth[k] = -sh; continue; }
+      if (!isLand) { S.kind[k] = WK.SEA; S.depth[k] = -sh; S.noTree[k] = 1; continue; }
       const dl = lakeDist(W.lakes, x, y, 3);
-      if (dl < 0) { S.kind[k] = WK.LAKE; S.depth[k] = -dl; S.wid[k] = LAKE_HIT.rmin; }
+      if (dl < 0) { S.kind[k] = WK.LAKE; S.depth[k] = -dl; S.wid[k] = LAKE_HIT.rmin; S.noTree[k] = 1; }
       else {
-        const q = W.rivIx.near(x, y);
-        if (q && q.d < q.s.hw + (vn(x / 2, y / 2, 33) - 0.5) * 0.3) {
-          S.kind[k] = WK.RIVER; S.depth[k] = q.s.hw - q.d; S.wid[k] = q.s.hw; S.flowX[k] = q.s.fx; S.flowY[k] = q.s.fy;
+        if (dl < 1.1 + vn(x / 3, y / 3, 35) * 0.9 + 0.4 / px) S.lshore[k] = 1;
+        // at small scales a river draws a little wider so it reads (its course and the layout's width are the truth)
+        const q = W.rivIx.near(x, y), hv = q ? q.s.hw * (px < 3 ? 1.25 : 1) + (px < 2 ? 0.25 : 0) : 0;
+        if (q && q.d < hv + (vn(x / 2, y / 2, 33) - 0.5) * 0.3) {
+          S.kind[k] = WK.RIVER; S.depth[k] = hv - q.d; S.wid[k] = hv; S.flowX[k] = q.s.fx; S.flowY[k] = q.s.fy; S.noTree[k] = 1;
+        } else {
+          const g = W.glacIx.near(x, y);
+          if (g && g.d < g.s.hw * (0.82 + 0.36 * vn(x / 4, y / 4, 37))) S.glac[k] = 1 + g.s.along + g.t * Math.hypot(g.s.bx - g.s.ax, g.s.by - g.s.ay);
         }
       }
+
       const rq = W.roadIx.near(x, y);
       if (rq) {
         S.road[k] = rq.d;

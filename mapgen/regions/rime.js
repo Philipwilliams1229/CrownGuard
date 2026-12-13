@@ -17,7 +17,8 @@ export default {
   rock: R("#2b2735", "#423b4a", "#5b5260", "#776c74", "#978a8e"),
   scree: R("#45414a", "#5f5960", "#7c7474", "#9c938c", "#b8afa4"),
   snow: R("#5c6497", "#7884b6", "#9aa7d2", "#bdc8e6", "#dde5f3", "#f4f8fd"),
-  snowline: 0, rockSlope: 1.1, rockline: 99,
+  ice: R("#4c6894", "#7898c0", "#a6c6de", "#cfe6f2", "#eef9fd"),                // glacier ice: blue in the crevasses
+  snowline: 0, rockSlope: 1.1, rockline: 99, treeline: 9,
   sea: R("#eef5fb", "#5690a8", "#24506f", "#1b3a58", "#142a43"),             // the waterline, then SEAB
   river: R("#a8d4cc", "#5aa0a4", "#2f6c79"),                                 // MILK
   lake: R("#a8d4cc", "#356c88", "#1b3a58"),
