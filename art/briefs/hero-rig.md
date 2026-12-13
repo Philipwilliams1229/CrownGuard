@@ -295,3 +295,11 @@ leather straps across the chest, long folds to the knee, longer at the back), re
 toward / away his left arm and hand are drawn UNDER it (fully hidden), the halberd's depth over his right sleeve and fist
 toward us (owner: "his arm should be full hidden from behind, and the front ... Make sure the halberd is in front of his arm").
 From the side the cape drapes over the far pauldron and one strap shows.
+
+## The owner's answers to the open questions (2026-12-13)
+- Aldric: KEEP re-pose 1 (`concept/hero-new-aldric-pose-1.js`). Settled.
+- Hale's horn: ONLY when he blows it (not hanging on his belt in other clips).
+- Hale's tabard diamond: REMOVE it (plain tabard).
+- Facing left: a MIRROR of facing right (as the game does). No left-facing drawings.
+- More cutscene acting clips (flinch, kneel, turn, shake head): later.
+`-v11.js` = what the owner saw before these two Hale changes.

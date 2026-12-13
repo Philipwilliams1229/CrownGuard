@@ -147,3 +147,9 @@ screen, where a one-pixel pop, a stiff trunk or a floating part shows at once. W
 - Whether soldiers, foes and crews follow, or only the heroes.
 - Faces: none at all, or the two-pixel eyes.
 - The walks, attacks, front / back / side views and each ability's clips in this style.
+
+
+## Settled by the owner (2026-12-13)
+- Aldric is re-pose 1 (`concept/hero-new-aldric-pose-1.js`).
+- Facing left is a mirror of facing right, as the game draws it today.
+- Hale: no mark on his tabard; his horn appears only when he sounds the levy; a half-cape off his left shoulder (`art/briefs/ref/hale-cape-ref.png`) and a blue feather in his helm.
