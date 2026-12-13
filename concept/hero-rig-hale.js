@@ -353,7 +353,9 @@ const drawView = (sh, F, s) => {
   // the far arm swings free, as in the side march (viewPose's arm: the hand rises and falls with its swing)
   const fA = V.arms.find((q) => !q.near), shF = [tx + ls * 7.4, bob + 0.9], elF = [tx + ls * 8.7, (bob + 0.9 + fA.hd[1]) / 2 - 0.2], hdF = [tx + ls * 8.6, fA.hd[1]];   // the free arm hangs AGAINST his side (owner, v8: no green between arm and trunk)
   const a = rs * 0.06, front = s > 0;
-  const Z = front ? { cloak: 0.5, halb: 6.5, legs: 3, fistF: 5.5, skirt: 4.9, torso: 5, armF: 1.8, paulF: 5.2, head: 6, armN: 7, fistN: 7.2, paulN: 7.5 }
+  // owner (cape preview): the caped LEFT arm is fully hidden toward us (its fist under the cape too), and the halberd is IN FRONT of the
+  // right arm and fist toward us (haft over sleeve and knuckles)
+  const Z = front ? { cloak: 0.5, halb: 7.3, legs: 3, fistF: 5.1, skirt: 4.9, torso: 5, armF: 1.8, paulF: 5.2, head: 6, armN: 7, fistN: 7.2, paulN: 7.5 }
                   : { cloak: 5.1, halb: 1, legs: 2, fistF: 3.6, skirt: 3.9, torso: 4, armF: 4.3, paulF: 5.2, head: 6, armN: 4.3, fistN: 3.6, paulN: 5.2 };
   // the cloak panel behind the far shoulder: its tail lags the sway two beats and overshoots
   const sw = (ph) => 0.9 * Math.sin(ph * Math.PI * 2), tip = R.clamp(-(sw(F.ph) - sw(F.ph - 0.18)) * 2.6, -3.5, 3.5);
