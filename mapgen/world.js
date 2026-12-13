@@ -33,7 +33,7 @@ import HOLLOW from "./regions/hollow.js";
 import GREENWOOD from "./regions/greenwood.js";
 import ASH from "./regions/ashcrown.js";
 import {
-  volcanoOf, volcanoH, volcanoMat, VM, massif, roughAt, passK, COAST, COAST_BY_K, COAST_NAME, coastKinds, fieldAt, glaciersOf,
+  volcanoOf, volcanoH, volcanoMat, VM, massif, roughAt, passK, COAST, COAST_BY_K, COAST_NAME, coastKinds, fieldAt, glaciersOf, wander,
 } from "./kit/relief.js";
 export { VM, COAST, COAST_NAME, fieldAt, scatter as scatterAt };
 
@@ -49,8 +49,10 @@ const NR = 5, NPOLY = 4;
 //   greenwood | crown    the Eldscarp: the plateau's scarp (in the height) with the ground changing across it
 //   greenwood | rime     the Greyfells: the snow follows HEIGHT (white tops on the green side, green valley floors
 //   crown | rime         the Greywall    reaching up into the snow side): a thawing fringe, never the region polygon
-const SOFT = [[RID.greenwood, RID.hollow, 60, 0, 0], [RID.crown, RID.hollow, 80, 0, 0], [RID.greenwood, RID.crown, 20, 0, 0],
-  [RID.greenwood, RID.rime, 30, 2.6, 11], [RID.crown, RID.rime, 30, 2.6, 13]];
+// (fix round 1) the Rimewater's pairs are narrow and take no height pull: the SNOW is chosen from terrain fields in
+// the ground layer (cold, height, aspect, valley floors), not by region
+const SOFT = [[RID.greenwood, RID.hollow, 60, 0, 0], [RID.crown, RID.hollow, 80, 0, 0], [RID.greenwood, RID.crown, 45, 0, 0],
+  [RID.greenwood, RID.rime, 8, 0, 0], [RID.crown, RID.rime, 8, 0, 0]];
 const SOFT_GC = 2;
 
 // the coarse grid: 1 unit a cell, cell (i, j) centred on (GX + i + 0.5, GY + j + 0.5)
@@ -109,7 +111,19 @@ export function buildWorld(L) {
   const t0 = Date.now();
   const land = L.land.map((p) => smooth(p));
   const regPolys = Object.keys(RID).slice(0, NPOLY).map((k) => smooth(L.regions[k]));
+  // rivers. The fen's (fix round 1) wander: resampled every 6 units, offset across by noise, pinned at their ends
+  // and at every other river's end (the confluences), no wider than 4; and one braid of the longest beside it.
   const rivers = (L.rivers || []).map((r) => ({ ...r, line: smooth(r.pts, false) }));
+  {
+    const pins = []; (L.rivers || []).forEach((r) => { pins.push(r.pts[0], r.pts[r.pts.length - 1]); });
+    const fen = rivers.filter((r) => r.name !== "The Aldwater" && regionAtPoly(regPolys, ...r.line[r.line.length >> 1]) === RID.hollow);
+    fen.forEach((r, i) => {
+      const own = pins.filter((p) => p !== r.pts[0] && p !== r.pts[r.pts.length - 1]);
+      r.line = wander(r.line, 6, 31 + i * 7, 9, 3, own); r.w = Math.min(r.w, 4);
+    });
+    const longest = fen.slice().sort((a, b) => b.line.length - a.line.length)[0];
+    if (longest) rivers.push({ name: longest.name + " (braid)", w: 2.4, pts: longest.pts, line: wander(longest.line, 6, 97, 11, 3, []), braid: true });
+  }
   const V = volcanoOf(L, land);
   // the volcano's own sketch mark is not a mountain range
   const ranges = (L.ranges || []).filter((r) => !V || !r.pts.every(([x, y]) => Math.hypot(x - V.x, y - V.y) < V.r))
@@ -148,7 +162,8 @@ export function buildWorld(L) {
   }
   for (let i = 0; i + 1 < STORY.length; i++) {
     const a = L.pos[CH[STORY[i]]?.at(-1)], b = L.pos[CH[STORY[i + 1]]?.[0]];
-    if (a && b) roadSegs.push(...segsOf([a, b], () => ({ ch: "link" })));
+    // the story's links between chapters wander a little (never a ruled wire), pinned at both ends
+    if (a && b) roadSegs.push(...segsOf(smooth(wander([a, b], 20, 211 + i, 6, 1.5, []), false), () => ({ ch: "link" })));
   }
   const roadIx = new SegIndex(roadSegs, 5, 8);
 
@@ -250,7 +265,7 @@ export function buildWorld(L) {
   const dRiv = dWat, dLake = dWat;
   const tH = Date.now();
   // height
-  const H = new Float32Array(N); let maxH = 0;
+  const H = new Float32Array(N), PL = new Float32Array(N); let maxH = 0;
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
     const k = j * GW + i;
     if (shore[k] <= 0) { H[k] = 0; continue; }
@@ -264,7 +279,7 @@ export function buildWorld(L) {
     // the Eldscarp: the Crownlands stand on a plateau above the Greenwood, its face broken by noise; it fades out
     // toward the fen (no step at the Sallow Marshes)
     const sg = soft[SOFT_GC][k];
-    if (sg === sg) h += 4.6 * sstep(-3, 5, sg + (fbm(x / 40, y / 40, 19, 3) - 0.5) * 34 + (vn(x / 9, y / 9, 18) - 0.5) * 6) * rise * clamp(1 - 1.4 * regW[2][k]);
+    if (sg === sg) { PL[k] = 4.6 * sstep(-3, 5, sg + (fbm(x / 40, y / 40, 19, 3) - 0.5) * 34 + (vn(x / 9, y / 9, 18) - 0.5) * 6) * rise * clamp(1 - 1.4 * regW[2][k]); h += PL[k]; }
     // a massif: a broad foothill skirt with spurs, a crest of summits and cols, tapering at the ends; the highest of
     // every chain segment in reach; the passes carved as saddles
     let top = 0;
@@ -275,9 +290,17 @@ export function buildWorld(L) {
     if (V && reg[k] === RID.ash) h = h * 0.35 + volcanoH(V, x, y) * sstep(-1, 2.5, shore[k]);
     // valleys: a U-section that steepens away from the water (a gorge where a river cuts a range), its wall line
     // broken by noise so a straight river never cuts a straight trench
-    const dw = dWat[k];
-    h = Math.min(h, 0.25 + dw * 0.55 + dw * dw * 0.028 + (fbm(x / 9, y / 9, 17, 2) - 0.5) * 4 * sstep(4, 16, dw));
-    H[k] = Math.max(0, h); if (H[k] > maxH) maxH = H[k];
+    const dw = dWat[k], carve = 0.25 + dw * 0.55 + dw * dw * 0.028 + (fbm(x / 9, y / 9, 17, 2) - 0.5) * 4 * sstep(4, 16, dw);
+    // a lake's basin is carved unevenly (deep on one side, open on the other), never a ring of terraces
+    const el = dw < 30 ? lakeDist(lakes, x, y, 30) : 99;
+    if (el < 30 && el <= dw + 0.5) h += (Math.min(h, carve) - h) * (0.3 + 0.7 * vn(x / 30, y / 30, 27));
+    else h = Math.min(h, carve);
+    H[k] = Math.max(0, h);
+  }
+  // one 3 x 3 blur (the valley carve left grid steps round the lakes), land only
+  {
+    const Hb = boxBlur(H, GW, GH, 1);
+    for (let k = 0; k < N; k++) { H[k] = landM[k] ? Math.max(0, Math.min(H[k] + 0.5, Hb[k])) : 0; if (H[k] > maxH) maxH = H[k]; }
   }
   // the ground's normal (x, y parts; z = sqrt(1 - x^2 - y^2)), sun-independent: the rock rule reads it
   const NX = new Float32Array(N), NY = new Float32Array(N);
@@ -298,7 +321,8 @@ export function buildWorld(L) {
   const W = {
     L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
     land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, coastFar, rivIx, roadIx, rangeIx, glacIx, glaciers, passes, V,
-    ck, shelfK, flatW, surfW, cliffH,
+    ck, shelfK, flatW, surfW, cliffH, PL,
+
     landM, reg, shore, regW, seaW, soft, NX, NY, dRiv, dLake, H, wet, maxH, LIFT, sunGrids: new Map(),
     buildMs: Date.now() - t0, heightMs: Date.now() - tH,
   };
@@ -351,7 +375,10 @@ function lakeDist(lakes, x, y, far = 60) {
   let best = far; LAKE_HIT = null;
   for (const m of lakes) {
     if (Math.abs(x - m.x) > m.rx + far || Math.abs(y - m.y) > m.ry + far) continue;
-    const k = Math.hypot((x - m.x) / m.rx, (y - m.y) / m.ry);
+    const ux = (x - m.x) / m.rx, uy = (y - m.y) / m.ry, kr = Math.hypot(ux, uy) || 1e-6;
+    // the shore in slow lobes (+-30% by bearing, continuous round the lake): bays and points, never a target ring
+    const lobe = 1 + 0.3 * (2 * vn(ux / kr * 1.3 + m.x * 0.01, uy / kr * 1.3 + m.y * 0.01, 79) - 1);
+    const k = kr / lobe;
     const d = (k - 1) * m.rmin + (vn(x / 3, y / 3, 77) - 0.5) * m.rmin * 0.16;
     if (d < best) { best = d; LAKE_HIT = m; }
   }
@@ -460,12 +487,19 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
   const [x0, y0, x1, y1] = win;
   const ow = Math.round((x1 - x0) * px), oh = Math.round((y1 - y0) * px);
   const south = Math.ceil(W.maxH * LIFT * px) + 2;
-  const gw = ow + 2, gh = oh + 1 + south;                 // grid col i <-> art col i-1; row j <-> art row j-1
-  const AX = Math.round(x0 * px), AY = Math.round(y0 * px);
+  // NORTH: rows kept north of the window (fix round 1, for the woods: a crown standing just north of the window can
+  // reach into it). Grid row j <-> art row j - 1 - NORTH; S.AY is the GRID's origin, so AY + j - 1 is still the art
+  // row in every layer.
+  const NORTH = Math.ceil(8 * px) + 4;
+  const gw = ow + 2, gh = oh + 1 + south + NORTH;         // grid col i <-> art col i-1
+  const AX = Math.round(x0 * px), AY = Math.round(y0 * px) - NORTH;
   const G = sunGrid(W, sunId), sun = G.sun, n = gw * gh;
   const S = {
-    win, px, gw, gh, ow, oh, AX, AY, sun, x0, y0, n,
-    xs: (i) => x0 + (i - 1 + 0.5) / px, ys: (j) => y0 + (j - 1 + 0.5) / px,
+    win, px, gw, gh, ow, oh, AX, AY, sun, x0, y0, n, north: NORTH,
+    xs: (i) => x0 + (i - 1 + 0.5) / px, ys: (j) => y0 + (j - 1 - NORTH + 0.5) / px,
+    // cold: the Rimewater's blurred weight (~70 units, no polygon edge); dw: distance to inland water; pl: the
+    // Eldscarp's plateau lift (so the Crownlands' zones read height above their own plain)
+    cold: new Float32Array(n), dw: new Float32Array(n), pl: new Float32Array(n),
     land: new Uint8Array(n), kind: new Uint8Array(n), region: new Uint8Array(n), r2: new Uint8Array(n), w2: new Float32Array(n),
     h: new Float32Array(n), shore: new Float32Array(n), depth: new Float32Array(n), wid: new Float32Array(n),
     flowX: new Float32Array(n), flowY: new Float32Array(n), road: new Float32Array(n).fill(Infinity), roadNW: new Int8Array(n),
@@ -495,6 +529,7 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
       let sh = bil(W.shore, x, y);
       if (Math.abs(sh) < 7) { const q = W.coastIx.near(x, y); if (q) sh = q.d; else sh = Math.abs(sh); sh = isLand ? sh : -sh; }
       S.shore[k] = sh; S.land[k] = isLand ? 1 : 0;
+      S.cold[k] = bil(W.seaW[RID.rime], x, y); S.dw[k] = bil(W.dRiv, x, y); S.pl[k] = bil(W.PL, x, y);
       S.h[k] = hh;
       { const ci = clamp(Math.floor(x - GX), 0, GW - 1), cj = clamp(Math.floor(y - GY), 0, GH - 1); S.ck[k] = W.ck[cj * GW + ci]; }
       S.light[k] = bil(G.light, x, y); S.slope[k] = bil(G.slope, x, y); S.nx[k] = bil(W.NX, x, y); S.ny[k] = bil(W.NY, x, y);
@@ -708,7 +743,8 @@ function project(S) {
   for (let c = 0; c < ow; c++) {
     const i = c + 1; let ybuf = oh, hidden = 0, crest = -1;
     for (let j = gh - 1; j >= 0; j--) {
-      const k = j * gw + i, top = Math.round(j - 1 - S.h[k] * K);
+      const k = j * gw + i, top = Math.round(j - 1 - S.north - S.h[k] * K);
+
       if (top >= ybuf) { hidden++; continue; }
       if (hidden >= 2 && crest >= 0 && crest < oh) {
         const o = (crest * ow + c) * 4; const t = tint([out[o], out[o + 1], out[o + 2]], 0.5, REGIONS[S.region[k]].ink);

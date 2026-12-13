@@ -28,15 +28,19 @@ import { LIFT, R, INK, mix, tint, pick, grade, clamp, sstep, h2, vn, fbm, smooth
 
 // ---------- tunables ----------
 const CANOPY_LIFT = 0.6;          // canopy height (units) -> added ground height
-const CLEAR_POS = [10, 19];        // clearing round a level waypoint: none inside [0], full wood past [1] (units)
-const CLEAR_ROAD = [2.4, 4.5];
-const CLEAR_WATER = [1.0, 3.0];   // carr and willow keep half of it
+const CLEAR_WATER = [1.0, 3.0];   // carr, willow and dead wood keep none (they grow along the water)
 const EDGE = 5;                   // the wood's edge ramp (units) and its broken line
 const TREELINE = [11, 7, 6, 12];  // crown, rime, hollow, greenwood (height, units)
 const REG = { crown: 0, rime: 1, hollow: 2, greenwood: 3 };
 const DEF_KIND = ["broadleaf", "taiga", "carr", "broadleaf"];
 const LONE = [0.006, 0.0012, 0.004, 0.008];   // lone / hedgerow trees in the open, by region
 const LONE_MAX = Math.max(...LONE) * 10.2 + 0.01;   // the most a point far from every wood can hold (woodAt's lone term)
+const RIBBON_MAX = 0.3;           // the fen's thin alder / willow ribbons along every channel, outside any wood
+const TAIGA_MAX = 0.14;           // the Rimewater's thin spruce scatter outside the taiga woods
+const WATERY = new Set(["carr", "willow", "dead"]);
+// clearings: px < 2 (the continent) needs narrow, noisy ones or a wood reads as rows with diamond holes
+let CLR = { road: [2.4, 4.5], pos: [10, 19], noise: 4 };
+const clearFor = (px) => (px < 2 ? { road: [0.9, 1.6], pos: [4, 9], noise: 9 } : { road: [2.4, 4.5], pos: [10, 19], noise: 4 });
 
 // ---------- species (ramps from the approved patches) ----------
 const SP = {
@@ -82,11 +86,12 @@ function species(kind, reg, x, y, deep, nearW, hr) {
   if (reg === 1) return "spruce";
   if (reg === 2) return nearW ? (hr < 0.5 ? "fwillow" : "falder") : mixr < 0.5 ? "falder" : mixr < 0.8 ? "fbirch" : "fwillowA";
   if (reg === 0) {   // autumn stands: gold larch, russet beech, olive oak, a dark pine clump, thorn at the edges
-    if (deep < 3 && hr < 0.18) return "thorn";
+    if (hr < 0.06) return "thorn";
     return mixr < 0.3 ? "rbeech" : mixr < 0.45 ? "aoak" : mixr < 0.58 ? "larch2" : mixr < 0.7 ? "larch" : mixr < 0.78 ? "pine" : mixr < 0.9 ? "rbeech" : "aoak";
   }
   if (nearW && hr < 0.6) return hr < 0.3 ? "willow" : "alder";
-  if (deep > 18 && mixr > 0.4) return "old";
+  // old oak in broad patches deep in a wide wood, never a band following the wood's own middle line
+  if (deep > 10 && fbm(x / 34, y / 34, 439, 2) + (hr - 0.5) * 0.2 > 0.6) return "old";
   return mixr < 0.42 ? "oak" : mixr < 0.78 ? "beech" : mixr < 0.88 ? "old" : "yew";
 }
 
@@ -159,63 +164,96 @@ function bilG(W, A, x, y) {
   return (A[k] * (1 - tx) + A[k + 1] * tx) * (1 - ty) + (A[k + G.w] * (1 - tx) + A[k + G.w + 1] * tx) * ty;
 }
 // the wood at a point: { dens 0..1 (how likely a tree stands here), kind, reg, deep (units inside) }
-const OUT = { dens: 0, kind: "", reg: 3, deep: 0, nearW: false };
+const OUT = { dens: 0, kind: "", reg: 3, deep: 0, nearW: false, open: 0 };   // open: a Rime scatter tree (never on snow)
 function woodAt(W, P, x, y, rv = -1) {
-  OUT.dens = 0; OUT.deep = -99;
-  // far from every wood only a lone tree can stand: a candidate already above that bound stops here, cheaply
+  OUT.dens = 0; OUT.deep = -99; OUT.open = 0;
+  // far from every wood only a lone tree, a fen ribbon or a Rime scatter tree can stand: a candidate already above
+  // that bound stops here, cheaply
   const best = P.depthAt(x, y), bw = OUTW;
-  if (best < -30 && rv >= LONE_MAX) return OUT;
-  // the region a tree belongs to, read at a wandering point, so summer and autumn woods mingle across a border
-  // (two warps, one picked by the point's own hash: a border band ~40 units wide where both kinds stand together)
-  const wk = h2(Math.floor(x * 4), Math.floor(y * 4), 420) < 0.5 ? 0 : 7;
-  const reg = P.regAt(x + (fbm(x / 18, y / 18, 418 + wk, 2) - 0.5) * 70, y + (fbm(x / 18, y / 18, 419 + wk, 2) - 0.5) * 70); OUT.reg = reg;
-  // the broken edge: a broad wander and a fine fray
-  const warp = (fbm(x / 20, y / 20, 411, 3) - 0.5) * 28 + (fbm(x / 6, y / 6, 417, 2) - 0.5) * 7;
-  const dn = best + warp;
-  OUT.kind = bw ? bw.kind : DEF_KIND[reg];
-  let dens;
-  if (dn > 0) {
-    dens = sstep(0, EDGE, dn) * 0.88 + 0.12;
-    // glades inside a big wood
-    const gl = fbm(x / 22, y / 22, 413, 3);
-    dens *= 1 - 0.85 * sstep(0.66, 0.74, gl) * sstep(4, 12, dn);
-  } else dens = 0.22 * Math.exp(dn / 3);                 // the scatter beyond the edge
-  // lone trees and small copses in the open: gathered where a slow noise runs high, almost none elsewhere
-  dens = Math.max(dens, LONE[reg] * (0.15 + 10 * sstep(0.64, 0.8, fbm(x / 16, y / 16, 414, 3))));
-  OUT.deep = dn;
+  if (best < -30) {
+    let bound = LONE_MAX;
+    if (bilG(W, W.regW[REG.hollow], x, y) > 0.01) bound = Math.max(bound, RIBBON_MAX);
+    if (bilG(W, W.regW[REG.rime], x, y) > 0.01) bound = Math.max(bound, TAIGA_MAX);
+    if (rv >= bound) return OUT;
+  }
+  const reg = regionOf(W, P, x, y); OUT.reg = reg;
   if (!(reg < TREELINE.length)) return OUT;             // Ashcrown and any region without a tree line: no trees
-  if (OUT.kind === "dead") dens *= 0.42;                 // the dead wood stands open: snags over black water and peat
+  OUT.kind = bw && best > -45 ? bw.kind : DEF_KIND[reg];
+  const watery = WATERY.has(OUT.kind);
+  const dw = bilG(W, W.dRiv, x, y);
+  OUT.nearW = dw < 6;
+  let dens, dn;
+  if (watery) {
+    // carr, willow and the dead wood grow along the channels: RIBBONS by distance to water; the polygon only a loose gate
+    dn = best + (fbm(x / 24, y / 24, 431, 3) - 0.5) * 45;
+    const gate = sstep(-12, 6, dn), rib = sstep(16, 3, dw + (vn(x / 7, y / 7, 432) - 0.5) * 6);
+    dens = rib * (0.35 + 0.85 * fbm(x / 11, y / 11, 433, 3)) * (0.25 + 0.75 * gate);
+    if (reg === REG.hollow) dens = Math.max(dens * (gate > 0.02 ? 1 : 0), RIBBON_MAX * rib * sstep(0.4, 0.66, fbm(x / 30, y / 30, 434, 2)));
+    if (OUT.kind === "dead") dens *= 0.5;                // the dead wood stands open: snags over black water and peat
+  } else {
+    // the broken edge: a broad wander and a fine fray
+    dn = best + (fbm(x / 20, y / 20, 411, 3) - 0.5) * 28 + (fbm(x / 6, y / 6, 417, 2) - 0.5) * 7;
+    if (dn > 0) {
+      dens = sstep(0, EDGE, dn) * 0.88 + 0.12;
+      const gl = fbm(x / 22, y / 22, 413, 3);              // glades inside a big wood
+      dens *= 1 - 0.85 * sstep(0.66, 0.74, gl) * sstep(4, 12, dn);
+    } else dens = 0.22 * Math.exp(dn / 3);               // the scatter beyond the edge
+    // lone trees and small copses in the open: gathered where a slow noise runs high, almost none elsewhere
+    dens = Math.max(dens, LONE[reg] * (0.15 + 10 * sstep(0.64, 0.8, fbm(x / 16, y / 16, 414, 3))));
+    // the Rimewater: a thin taiga scatter on any low ground under the tree line, thicker in the valleys
+    if (reg === REG.rime && dn <= 0) {
+      dens = Math.max(dens, TAIGA_MAX * sstep(0.42, 0.72, fbm(x / 14, y / 14, 435, 3)) * sstep(22, 4, dw));
+      OUT.kind = "taiga"; OUT.open = 1;
+    }
+  }
+  OUT.deep = dn;
   if (rv >= dens) return OUT;                            // the exclusions only lower it: a candidate already out stops here
   // exclusions
   const shore = bilG(W, W.shore, x, y); if (shore < 1.2) return OUT;
-  const h = bilG(W, W.H, x, y), tl = TREELINE[reg] + (vn(x / 9, y / 9, 415) - 0.5) * 3;
+  const h = bilG(W, W.H, x, y), tl = treeLine(W, reg) + (vn(x / 9, y / 9, 415) - 0.5) * 3;
   if (h > tl) return OUT;
   dens *= sstep(tl, tl - 2.5, h);                        // thinning to the tree line
   const nx = bilG(W, W.NX, x, y), ny = bilG(W, W.NY, x, y), nz = Math.sqrt(Math.max(0.01, 1 - nx * nx - ny * ny));
   const sl = Math.sqrt(nx * nx + ny * ny) / nz; if (sl > 1.15) return OUT;
   dens *= sstep(1.15, 0.7, sl);
-  const wet = OUT.kind === "carr" || OUT.kind === "willow" ? 0.5 : 1;
-  const dw = bilG(W, W.dRiv, x, y);
-  OUT.nearW = dw < 6;
-  dens *= sstep(CLEAR_WATER[0] * wet, CLEAR_WATER[1] * wet, dw);
-  const rq = W.roadIx.near(x, y, CLEAR_ROAD[1] + 0.5);
-  if (rq) dens *= sstep(CLEAR_ROAD[0], CLEAR_ROAD[1], rq.d);
+  if (!watery) dens *= sstep(CLEAR_WATER[0], CLEAR_WATER[1], dw);
+  else if (dw < 0.4) return OUT;
+  const cr = CLR.road, cp = CLR.pos, cn = CLR.noise;
+  const rq = W.roadIx.near(x, y, cr[1] + 0.5);
+  if (rq) dens *= sstep(cr[0], cr[1], rq.d + (vn(x / 3, y / 3, 436) - 0.5) * cn * 0.5);
   for (const p of P.pos) {
-    const dx = x - p[0], dy = y - p[1]; if (dx * dx + dy * dy > CLEAR_POS[1] * CLEAR_POS[1]) continue;
-    dens *= sstep(CLEAR_POS[0], CLEAR_POS[1], Math.hypot(dx, dy) + (vn(x / 4, y / 4, 416) - 0.5) * 4);
+    const dx = x - p[0], dy = y - p[1]; if (dx * dx + dy * dy > (cp[1] + cn) ** 2) continue;
+    dens *= sstep(cp[0], cp[1], Math.hypot(dx, dy) + (vn(x / 4, y / 4, 416) - 0.5) * cn);
   }
-  const V = P.V, dv = Math.hypot(x - V.x, y - V.y); if (dv < V.r) return OUT;
+  const V = P.V; if (Math.hypot(x - V.x, y - V.y) < V.r) return OUT;
   for (const f of V.flows) for (let i = 0; i + 1 < f.pts.length; i++) {
-    const a = f.pts[i], b = f.pts[i + 1]; if (dSeg(x, y, a[0], a[1], b[0], b[1]) < (f.w || 6) * 0.7 + 2) return OUT;
+    const a = f.pts[i], b = f.pts[i + 1]; if (dSeg(x, y, a[0], a[1], b[0], b[1]) < (f.w || 6) * 1.2) return OUT;
   }
   if (typeof W.noTrees === "function" && W.noTrees(x, y)) return OUT;
+  if (typeof W.snowAt === "function" && W.snowAt(x, y)) return OUT;
   OUT.dens = clamp(dens);
   return OUT;
 }
+// the region a tree belongs to. Greenwood | Crownlands mix by the blurred region weights with per-tree jitter, so the
+// summer and autumn trees interleave through a band ~40 units wide (no fringe of autumn trees along the line);
+// elsewhere the hard region at a wandering point.
+function regionOf(W, P, x, y) {
+  const r0 = P.regAt(x, y);
+  if (r0 === REG.greenwood || r0 === REG.crown) {
+    const wc = bilG(W, W.regW[REG.crown], x, y), wg = bilG(W, W.regW[REG.greenwood], x, y);
+    if (wc > 0.02 && wg > 0.02) {
+      const f = wc / (wc + wg) + (fbm(x / 16, y / 16, 437, 2) - 0.5) * 0.5 + (h2(Math.floor(x * 3), Math.floor(y * 3), 438) - 0.5) * 0.35;
+      return f > 0.5 ? REG.crown : REG.greenwood;
+    }
+    return r0;
+  }
+  return P.regAt(x + (fbm(x / 18, y / 18, 418, 2) - 0.5) * 30, y + (fbm(x / 18, y / 18, 419, 2) - 0.5) * 30);
+}
+const treeLine = (W, r) => (typeof W.treeLine === "function" ? Math.min(W.treeLine(r), TREELINE[r] + 4) : TREELINE[r]);
 
 // ---------- the layer ----------
 function woodsLayer(S, W) {
-  const P = prep(W); if (!P.woods.length && !LONE.some((v) => v > 0)) return;
+  const P = prep(W); CLR = clearFor(S.px);
   const { gw, gh, px, sun } = S, L = sun.L;
   // crown size: ~5 art px at 4 px a unit, ~3 at 1 px (units)
   const base = 1.3 * Math.pow(4 / Math.max(0.5, px), 0.55), cell = base * 1.05;
@@ -233,7 +271,7 @@ function woodsLayer(S, W) {
     const r = base * (0.66 + 0.8 * hs * hs) * (w.deep > 8 ? 1.12 : w.deep > 0 ? 1 : 0.85);
     // the wood's own mass: crowns stand taller toward its heart, so the whole wood is lit as one body
     const mass = base * 1.6 * sstep(0, 16, w.deep) * (0.8 + 0.4 * fbm(c.x / 10, c.y / 10, 422, 2));
-    trees.push([c.x, c.y, r, SPI[sp], (c.i * 73856093) ^ (c.j * 19349663), mass]);
+    trees.push([c.x, c.y, r, SPI[sp], (c.i * 73856093) ^ (c.j * 19349663), mass, w.open]);
   }
   // rasterise crowns (snags apart)
   const snags = [];
@@ -270,7 +308,7 @@ function woodsLayer(S, W) {
     const k = J * bw + I; if (CH[k] < 0) continue;
     const x = bx(I), y = by(J);
     if (bilG(W, W.shore, x, y) < 0.6 || bilG(W, W.dRiv, x, y) < 0.45) { CH[k] = -1; continue; }
-    const rq = W.roadIx.near(x, y, 2); if (rq && rq.d < 1.7) CH[k] = -1;
+    const rq = W.roadIx.near(x, y, 2); if (rq && rq.d < (px < 2 ? 1.1 : 1.7)) CH[k] = -1;
   }
   // shade, line, shadow -> the sample grid
   const thr = 0.6 * base, aw = L[0] < 0 ? 1 : -1;              // aw: +1 when the away (shaded) side is +x
@@ -281,7 +319,9 @@ function woodsLayer(S, W) {
   const ink = INK, g = (I, J) => (I < 0 || J < 0 || I >= bw || J >= bh ? -1 : CH[J * bw + I]);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const k = j * gw + i; if (S.kind[k] !== 0 || !S.land[k]) continue;
-    const I = i + M, J = j + M, h = CH[J * bw + I], ax = S.AX + i - 1, ay = S.AY + j - 1;
+    const I = i + M, J = j + M, ax = S.AX + i - 1, ay = S.AY + j - 1;
+    let h = S.noTree && S.noTree[k] ? -1 : CH[J * bw + I];   // the ground painter's per-pixel "no tree here"
+    if (h >= 0 && S.snow && S.snow[k] && trees[CT[J * bw + I]][6]) h = -1;   // the Rime's open scatter keeps off snow
     if (h < 0) {
       // the cast shadow: look toward the sun for a crown standing high enough to shade this ground
       let sh = 0;

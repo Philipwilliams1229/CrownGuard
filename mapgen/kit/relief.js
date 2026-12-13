@@ -36,21 +36,37 @@ export function volcanoOf(L, landPolys = []) {
   }
   const crater = v.crater ? { ...v.crater } : { x: v.x + 4, y: v.y - 3, r: r * 0.15 };
   if (!crater.r) crater.r = r * 0.15;
+  // the flows: resampled every 4 units and wound (a perpendicular wander pinned at the crater and the toe), 1-2
+  // branches each, and three old DEAD flows at the other bearings (grown over, the cone's own colour)
   let flows = v.flows;
   if (!flows || !flows.length) {
-    // three lobes and the breach to the south-east (toward the strait)
     flows = [[0.75, 1.05], [2.45, 0.95], [-1.25, 0.9]].map(([a, k]) => ({
       w: r * 0.17,
-      pts: [[crater.x, crater.y], [crater.x + Math.cos(a) * r * 0.45 + Math.sin(a) * 6, crater.y + Math.sin(a) * r * 0.45],
+      pts: [[crater.x, crater.y], [crater.x + Math.cos(a) * r * 0.45, crater.y + Math.sin(a) * r * 0.45],
         [crater.x + Math.cos(a + 0.12) * r * k, crater.y + Math.sin(a + 0.12) * r * k]],
     }));
   }
-  const F = flows.map((f) => {
-    const line = smooth(f.pts, false);
-    let len = 0; const acc = [0];
-    for (let i = 0; i + 1 < line.length; i++) { len += Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]); acc.push(len); }
-    return { line, acc, len, w: f.w || r * 0.16 };
+  const F = [];
+  flows.forEach((f, id) => {
+    const m = windFlow(f.pts, f.w || r * 0.16, id, 0, 1, false); F.push(m);
+    const nb = 1 + (h2(id, 3, 611) < 0.5 ? 1 : 0);
+    [0.45, 0.7].slice(0, nb).forEach((fb, bi) => {
+      const p = pointAt(m, fb), q = pointAt(m, Math.min(1, fb + 0.04));
+      const tx = q[0] - p[0], ty = q[1] - p[1], tl = Math.hypot(tx, ty) || 1, sg = h2(id, bi, 613) < 0.5 ? -1 : 1;
+      const ca = Math.cos(sg * 0.52), sa = Math.sin(sg * 0.52), dx = (tx * ca - ty * sa) / tl, dy = (tx * sa + ty * ca) / tl, L3 = m.len * 0.3;
+      F.push(windFlow([p, [p[0] + dx * L3 * 0.5, p[1] + dy * L3 * 0.5], [p[0] + dx * L3, p[1] + dy * L3]], (f.w || r * 0.16) * 0.6, id * 10 + bi + 50, fb, 0.3, false));
+    });
   });
+  // the dead flows: in the widest gaps between the live ones' bearings
+  const bear = flows.map((f) => { const e = f.pts[f.pts.length - 1]; return Math.atan2(e[1] - crater.y, e[0] - crater.x); }).sort((a, b) => a - b);
+  const gaps = bear.map((b, i) => { const nx = i + 1 < bear.length ? bear[i + 1] : bear[0] + Math.PI * 2; return [nx - b, b]; }).sort((a, b) => b[0] - a[0]);
+  const wAvg = flows.reduce((s, f) => s + (f.w || r * 0.16), 0) / flows.length;
+  for (let n = 0; n < 3; n++) {
+    const g = gaps[n % gaps.length], a = g[1] + g[0] * (n < gaps.length ? 0.5 : 0.3), L = r * (0.95 + 0.15 * h2(n, 1, 615));
+    F.push(windFlow([[crater.x + Math.cos(a) * crater.r, crater.y + Math.sin(a) * crater.r],
+      [crater.x + Math.cos(a + 0.1) * L * 0.5, crater.y + Math.sin(a + 0.1) * L * 0.5], [crater.x + Math.cos(a - 0.05) * L, crater.y + Math.sin(a - 0.05) * L]],
+      wAvg * 0.8, 90 + n, 0, 1, true));
+  }
   // the island's reach: its outline (the polygon holding the cone) and a margin of sea, never less than r + 30
   let reach = r + 30;
   for (const p of landPolys) {
@@ -63,20 +79,53 @@ export function volcanoOf(L, landPolys = []) {
   }
   return { x: v.x, y: v.y, r, peak: v.peak || Math.min(36, r * 0.5), crater, flows: F, reach };
 }
-// nearest point of a flow: { d (units), f (0 at the crater .. 1 at its end), hw (the lobe's half-width there) }
+// one flow: the drawn line smoothed, resampled every 4 units, wound by a perpendicular wander pinned at both ends.
+// f0 / fk: where a branch leaves its parent (its f along the whole flow = f0 + fk * its own fraction)
+function windFlow(pts, w, id, f0, fk, dead) {
+  const base = smooth(pts, false), res = [base[0]];
+  let carry = 0;
+  for (let i = 0; i + 1 < base.length; i++) {
+    const [ax, ay] = base[i], [bx, by] = base[i + 1], l = Math.hypot(bx - ax, by - ay);
+    let s = 4 - carry;
+    while (s <= l) { res.push([ax + (bx - ax) * s / l, ay + (by - ay) * s / l]); s += 4; }
+    carry = l - (s - 4);
+  }
+  const last = base[base.length - 1]; if (Math.hypot(last[0] - res[res.length - 1][0], last[1] - res[res.length - 1][1]) > 0.5) res.push(last);
+  let tot = 0; const a0 = [0];
+  for (let i = 0; i + 1 < res.length; i++) { tot += Math.hypot(res[i + 1][0] - res[i][0], res[i + 1][1] - res[i][1]); a0.push(tot); }
+  const line = res.map((p, i) => {
+    const pr = res[Math.max(0, i - 1)], nx = res[Math.min(res.length - 1, i + 1)], tx = nx[0] - pr[0], ty = nx[1] - pr[1], tl = Math.hypot(tx, ty) || 1;
+    const f = a0[i] / (tot || 1), off = (fbm(a0[i] / 14, id * 3.7, 601, 2) - 0.5) * 14 * Math.pow(Math.sin(Math.PI * f), 0.6);
+    return [p[0] - (ty / tl) * off, p[1] + (tx / tl) * off];
+  });
+  let len = 0; const acc = [0];
+  for (let i = 0; i + 1 < line.length; i++) { len += Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]); acc.push(len); }
+  const xs = line.map((p) => p[0]), ys = line.map((p) => p[1]), m = w + 4;
+  return { line, acc, len, w, f0, fk, dead, id, bb: [Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m] };
+}
+function pointAt(F, f) {
+  const a = f * F.len;
+  for (let i = 0; i + 1 < F.line.length; i++) if (F.acc[i + 1] >= a) {
+    const t = (a - F.acc[i]) / ((F.acc[i + 1] - F.acc[i]) || 1), p = F.line[i], q = F.line[i + 1];
+    return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  }
+  return F.line[F.line.length - 1].slice();
+}
+// nearest point of any flow: { d, f (along the whole flow), fl (along this line), hw, dead, along (units) }
+// A channel narrow off the crater (w x (0.12 + 0.2 f)), a fan to 0.8 w at the toe with a lobed edge.
 function flowNear(V, x, y) {
-  let best = null;
+  let best = null, bs = 1e9;
   for (const F of V.flows) {
+    if (x < F.bb[0] || y < F.bb[1] || x > F.bb[2] || y > F.bb[3]) continue;
     const L = F.line;
     for (let i = 0; i + 1 < L.length; i++) {
       const [ax, ay] = L[i], [bx, by] = L[i + 1], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
       const t = clamp(((x - ax) * dx + (y - ay) * dy) / l2), d = Math.hypot(x - ax - t * dx, y - ay - t * dy);
-      if (!best || d < best.d) {
-        const f = (F.acc[i] + t * Math.sqrt(l2)) / (F.len || 1);
-        // a lobe: narrow off the crater, broadening down the slope, a round toe at the end
-        const hw = F.w * 0.5 * (0.5 + 0.8 * f) * (0.72 + 0.56 * vn(x / 4, y / 4, 501));   // w: the lobe's full width
-        best = { d, f, hw };
-      }
+      const along = F.acc[i] + t * Math.sqrt(l2), fl = along / (F.len || 1), f = F.f0 + F.fk * fl;
+      const ch = F.w * (0.12 + 0.2 * Math.min(f, 0.8));
+      const hw = fl < 0.8 ? ch : (ch + (F.w * 0.8 - ch) * sstep(0.8, 1, fl)) * (0.75 + 0.5 * vn(x / 5, y / 5, 501));
+      const s = d / hw;                                                           // the nearest by its own width
+      if (s < bs) { bs = s; best = { d, f, fl, hw, dead: F.dead, along }; }
     }
   }
   return best;
@@ -101,7 +150,11 @@ export function volcanoH(V, x, y) {
   }
   // the lobes stand a little proud of the cone
   const q = flowNear(V, x, y);
-  if (q && q.d < q.hw) h += 1.6 * (1 - q.d / q.hw) * sstep(0, 0.25, q.f);
+  if (q && q.d < q.hw * 1.15) {
+    const s = q.d / q.hw;
+    if (q.dead) h += 0.8 * (1 - Math.min(1, s));                                  // an old flow: a low smooth ridge
+    else h += (s > 0.7 ? 1.2 * sstep(0.7, 0.85, s) * (1 - sstep(1, 1.15, s)) : -0.4) * sstep(0, 0.15, q.f);   // levees, a channel
+  }
   return h;
 }
 export function volcanoMat(V, x, y, h) {
@@ -110,9 +163,10 @@ export function volcanoMat(V, x, y, h) {
   if (dc < 1.05) return { m: VM.CRATER, v: dc };
   const q = flowNear(V, x, y);
   if (q && q.d < q.hw) {
-    // a live seam down the lobe's middle near the crater; cooled black basalt beyond
-    const core = 1 - q.d / q.hw, hot = core * (1 - sstep(0.04, 0.32, q.f + (vn(x / 3, y / 3, 507) - 0.5) * 0.2));
-    return { m: hot > 0.45 ? VM.GLOW : VM.FLOW, v: hot, f: q.f };
+    const s = q.d / q.hw;
+    // live lava only near the crater, in broken dashes down the channel; the rest cooled basalt
+    if (!q.dead && q.f < 0.25 && s < 0.55 && vn(q.along / 3, 0.5, 507) > 0.45 - (0.25 - q.f) * 1.2) return { m: VM.GLOW, v: (1 - s / 0.55) * (1 - q.f * 3) };
+    return { m: VM.FLOW, v: s, f: q.f, dead: q.dead, levee: s > 0.7 };
   }
   if (dc < 1.45) return { m: VM.RIM, v: dc };
   if (h > V.peak * (0.17 + 0.1 * (vn(x / 6, y / 6, 509) - 0.5))) return { m: VM.CONE, v: h / V.peak };
@@ -155,12 +209,12 @@ export const COAST_NAME = ["", ...Object.keys(COAST)];
 // the region's default coast, varied along the shore by a slow noise (a head of cliff on the beach coast, creeks of
 // marsh on the flats), so no coast runs one kind all round
 export function defaultCoast(regionId, x, y) {
-  const n = vn(x / 46, y / 46, 521);
+  const n = vn(x / 25, y / 25, 521), m = vn(x / 25, y / 25, 523);
   switch (regionId) {
-    case "greenwood": return n > 0.72 ? "cliff" : "beach";
-    case "rime": return n > 0.6 ? "rock" : "fjord";
-    case "hollow": return n < 0.32 ? "marsh" : "flats";
-    case "crown": return n > 0.66 ? "rock" : "beach";
+    case "greenwood": return n > 0.7 ? "cliff" : m > 0.68 ? "flats" : "beach";      // beaches, cliffed heads, estuary sand
+    case "rime": return n > 0.62 ? "rock" : m > 0.7 ? "beach" : "fjord";           // fjord walls, rock, gravel strands
+    case "hollow": return n < 0.32 ? "marsh" : m > 0.72 ? "beach" : "flats";      // flats, marsh, a shell bank
+    case "crown": return n > 0.64 ? "rock" : m > 0.7 ? "flats" : "beach";
     case "ash": return n < 0.4 ? "beach" : n > 0.75 ? "cliff" : "rock";
     default: return "beach";
   }
@@ -195,19 +249,20 @@ export function coastKinds(polys, stretches, regionOf) {
 }
 
 // ---------- the Crownlands' fields ----------
-// A jittered grid (cells ~30 x 22 units), warped so no hedge runs ruled; returns the field's id (a hash) and the
-// distance to its edge (half the gap between the nearest and second-nearest field centres).
-const FCX = 30, FCY = 22;
+// BLOCKS ~42 x 30 units between lanes (rows offset like brickwork, the whole lattice warped so no lane runs ruled),
+// each split into 2-4 parallel STRIPS on one hashed axis. Returns the block's lattice key (bi, bj) and its centre
+// (cx, cy: where the caller decides whether the block is farmed, so a field is wholly in or out), the strip's own
+// hash (sid), and the distances to the block's lane (lane) and to the strip's hedge (hedge), in units.
+const BX = 42, BY = 30;
 export function fieldAt(x, y) {
-  const wx = x + (fbm(x / 40, y / 40, 531, 2) - 0.5) * 18, wy = y + (fbm(x / 40, y / 40, 532, 2) - 0.5) * 14;
-  const ci = Math.floor(wx / FCX), cj = Math.floor(wy / FCY);
-  let d1 = 1e9, d2 = 1e9, id = 0;
-  for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) {
-    const fx = (i + 0.15 + 0.7 * h2(i, j, 533)) * FCX, fy = (j + 0.15 + 0.7 * h2(i, j, 534)) * FCY;
-    const d = Math.hypot((wx - fx) / FCX, (wy - fy) / FCY) * 24;
-    if (d < d1) { d2 = d1; d1 = d; id = h2(i, j, 535); } else if (d < d2) d2 = d;
-  }
-  return { id, edge: (d2 - d1) / 2 };
+  const wx = x + (fbm(x / 50, y / 50, 531, 2) - 0.5) * 16, wy = y + (fbm(x / 50, y / 50, 532, 2) - 0.5) * 12;
+  const bj = Math.floor(wy / BY), ox = h2(0, bj, 536) * BX, bi = Math.floor((wx - ox) / BX);
+  const lx = wx - ox - bi * BX, ly = wy - bj * BY;
+  const lane = Math.min(lx, BX - lx, ly, BY - ly);
+  const along = h2(bi, bj, 537) < 0.5, n = 2 + Math.floor(h2(bi, bj, 538) * 3);
+  const u = along ? lx / BX : ly / BY, st = Math.min(n - 1, Math.floor(u * n)), su = u * n - st;
+  const hedge = Math.min(su, 1 - su) * (along ? BX : BY) / n;
+  return { bi, bj, cx: ox + (bi + 0.5) * BX, cy: (bj + 0.5) * BY, sid: h2(bi * 7 + st, bj, 539), lane, hedge };
 }
 
 // ---------- glaciers ----------
@@ -215,4 +270,29 @@ export function glaciersOf(L) {
   const g = L.glaciers && L.glaciers.length ? L.glaciers
     : [{ pts: [[1222, 318], [1208, 334], [1192, 348], [1176, 360]], w: 11 }];      // the Ald's glacier, to the river's head
   return g.map((e) => ({ line: smooth(e.pts, false), w: e.w || 10 }));
+}
+
+// ---------- wandering lines (fix round 1: the fen's rivers, the story's links) ----------
+// pts: a smoothed polyline. Resampled every `step` units and offset across itself by two octaves of noise
+// (a1 slow, a2 quick), pinned (offset 0) at both ends and near every point in `pins` (confluences).
+export function wander(pts, step, seed, a1, a2, pins = [], pinR = 25) {
+  const res = [pts[0]]; let carry = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1], l = Math.hypot(bx - ax, by - ay) || 1e-9;
+    let s = step - carry;
+    while (s <= l) { res.push([ax + (bx - ax) * s / l, ay + (by - ay) * s / l]); s += step; }
+    carry = l - (s - step);
+  }
+  const last = pts[pts.length - 1];
+  if (Math.hypot(last[0] - res[res.length - 1][0], last[1] - res[res.length - 1][1]) > step * 0.3) res.push(last); else res[res.length - 1] = last;
+  let tot = 0; const acc = [0];
+  for (let i = 0; i + 1 < res.length; i++) { tot += Math.hypot(res[i + 1][0] - res[i][0], res[i + 1][1] - res[i][1]); acc.push(tot); }
+  return res.map((p, i) => {
+    const a = acc[i]; let wgt = sstep(0, 25, a) * sstep(0, 25, tot - a);
+    for (const q of pins) wgt *= sstep(2, pinR, Math.hypot(p[0] - q[0], p[1] - q[1]));
+    if (wgt <= 0) return p;
+    const pr = res[Math.max(0, i - 1)], nx = res[Math.min(res.length - 1, i + 1)], tx = nx[0] - pr[0], ty = nx[1] - pr[1], tl = Math.hypot(tx, ty) || 1;
+    const off = ((fbm(a / 40, seed, 621, 2) - 0.5) * 2 * a1 + (fbm(a / 12, seed, 623, 2) - 0.5) * 2 * a2) * wgt;
+    return [p[0] - (ty / tl) * off, p[1] + (tx / tl) * off];
+  });
 }

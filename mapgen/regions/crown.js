@@ -13,7 +13,7 @@ export default {
     shore: R("#5a564e", "#767064", "#928a7a", "#aca390", "#c2baa4"),         // SHING
     high: R("#3a2c2a", "#544036", "#6c5640", "#84704c", "#9a8858"),          // MOOR
   },
-  altK: 0.35, shoreW: 1.0, highFrom: 12,
+  altK: 0.35, shoreW: 1.0, highFrom: 8,
   rock: R("#2c2830", "#443e46", "#5e5658", "#7e746c", "#9e9282"),
   scree: R("#44403f", "#5e5852", "#7a7268", "#988e7e", "#b0a692"),
   snow: R("#6e7ca0", "#94a2c4", "#bcc8e0", "#dde4f0", "#f4f6fb"),
