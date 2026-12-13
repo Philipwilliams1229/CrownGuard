@@ -68,21 +68,24 @@ const HEAD_BK = [
 ];
 // the helm FACE-ON, toward us (owner, 2026-12-13: "make front view look directly at the camera"; and the old stamp's
 // lower-left notch, where the side view's cape pin covered it, read as a dent: the sides run straight down as from behind).
-// 13 wide (about the back view's width) so the thin T's stem sits dead centre; lit upper left; same 13 rows as HEAD, so it seats on the gorget the same way
+// the back view's outline exactly (owner: 13 wide was "too fat"), 12 wide: the T's stem is a navy column with a dark
+// steel shadow column beside it, so it reads centred; lit upper left; seated like HEAD_BK
 const HEAD_FR = [
-  "....aaaaa....",
-  "..aalwmmdaa..",
-  ".alwmmlmmdda.",
-  ".almmdmmmmda.",
-  "alwmmmmdmmdda",
-  "admmmmmmmddda",
-  "agGGGGGGGGGga",
-  "adaaaaaaaaada",
-  "almmmmammmdda",
-  "almlmmammddda",
-  "admmmmammmdda",
-  ".admmmammdda.",
-  "..aaaaaaaaa..",
+  "...aaaaaa...",
+  "..alwmmdma..",
+  ".alwmmmmdda.",
+  ".almmmdmmda.",
+  "alwmmmmmdmda",
+  "almmmmmmmdda",
+  "agGGGGGGGGga",
+  "adaaaaaaaada",
+  "almmmadmmdda",
+  "almlmadmmdda",
+  "aammmadmmdaa",
+  ".aaaaaaaaaa.",
+  "..admmmmda..",
+  ".admmmmmdda.",
+  "aaaaaaaaaaaa",
 ];
 // the breastplate with NO arms on it (drawn in the idle's letters): col 0 = idle x 11, row 0 = idle row 18; C = idle (16, 22)
 const CHEST = [
@@ -330,7 +333,7 @@ const drawView = (sh, F, s) => {
   // the head and the plume (toward us it arches up and back over the crown; from behind it runs down the helm's back)
   const pl = cl(vx * 2 + vx2 * 1.5 + 1.2 * Math.sin(ph * TAU * 2 - 2.2), -3.5, 3.5), N = [V.N[0], V.N[1] + by];
   N[1] = seat(sh, chY, N[1]);
-  sh.stamp(front ? HEAD_FR : HEAD_BK, N[0], N[1], Z.head, { ax: front ? 6 : 5, ay: 13 });
+  sh.stamp(front ? HEAD_FR : HEAD_BK, N[0], N[1], Z.head, { ax: 5, ay: 13 });
   if (!front) for (const [x0, x1] of [[-3, -3.5 + t2 * 0.6], [2.5, 3 + t2 * 0.7], [-6, -6.5 + t2 * 0.9], [5.6, 6 + t2 * 0.9]]) sh.line([sx + x0, chY + 3], [sx + x1, hemY + 0.5], "r", Z.cape + 0.05);
   const r0 = [N[0], N[1] - 13.5], ply = 0.7 * Math.sin(ph * TAU * 2 - 2.6);
   if (front) sh.tube([r0, [r0[0] - 2.2 - pl * 0.3, r0[1] - 3], [r0[0] - 5.4 - pl * 0.8, r0[1] - 2.4 + ply * 0.5], [r0[0] - 6.8 - pl, r0[1] + 1 + ply]], [1.4, 2, 1.8, 1.1], RED, Z.plume, { body: "plume", weld: true, lit: (u) => u < 0.5 });

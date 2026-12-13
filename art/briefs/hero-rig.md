@@ -312,7 +312,7 @@ Owner's aim: nail his helmet, then play with his colour scheme. First note, on `
 "the helmet has the dent on the bottom left from our view, i think its from the cape being pinned on the shoulder, the artist
 read that as a gap in the helmet ... It should go down like normal, as it is in back view. can you also make front view look
 directly at the camera instead of off to the side."
-Done: `front` now uses `HEAD_FR` in `concept/hero-rig-aldric.js`: a FACE-ON helm, 13 wide so the thin T's stem is dead centre,
+Done: `front` now uses `HEAD_FR` in `concept/hero-rig-aldric.js`: a FACE-ON helm in the BACK view's outline, 12 wide (a 13-wide try was "too fat"; the T stem is a navy column + a dark shadow column so it reads centred),
 sides straight down (the side stamp's lower-left notch was where the cape pin covered the helm; never reuse it toward us).
 Only `front` changed; 0 problems. `-v12.js` (+ `-cut-v12.js`) = what the owner saw before it. Open: the plume still sweeps to
 one side toward us (could rise over the middle); his colour scheme next.
