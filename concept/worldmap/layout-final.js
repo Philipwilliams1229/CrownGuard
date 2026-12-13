@@ -207,12 +207,30 @@ export default {
     { from: [1440, 776], to: [1372, 830], kind: "cliff" },
     // the Hoarfirth's north shore: the Jarl's Fjord, Skald Inlet, steep down to the waist
     { from: [1352, 842], to: [1135, 945], kind: "fjord" },
-    // the Crownlands: the firth's shore, Crow Cove's cliffs under Blackcliff, Kestrel Head's rock
-    { from: [1110, 945], to: [988, 920], kind: "beach" },
-    { from: [988, 920], to: [938, 852], kind: "cliff" },
-    { from: [935, 878], to: [740, 900], kind: "beach" },
-    { from: [718, 910], to: [712, 985], kind: "rock" },
-    { from: [740, 994], to: [1055, 1058], kind: "beach" },
+    // the Crownlands: the firth's shore, KINDS ONLY (the outline is the owner's): coves of beach and flats between rock
+    // heads, no run over ~60 units; Crow Cove's cliffs under Blackcliff, Kestrel Head's rock
+    { from: [1110, 945], to: [1060, 940], kind: "beach" },
+    { from: [1060, 940], to: [1035, 936], kind: "rock" },
+    { from: [1035, 936], to: [988, 920], kind: "flats" },
+    { from: [988, 920], to: [972, 872], kind: "cliff" },
+    { from: [972, 872], to: [950, 840], kind: "rock" },
+    { from: [950, 840], to: [935, 878], kind: "beach" },
+    { from: [935, 878], to: [905, 912], kind: "rock" },
+    { from: [905, 912], to: [880, 899], kind: "beach" },
+    { from: [880, 899], to: [840, 901], kind: "flats" },
+    { from: [840, 901], to: [800, 896], kind: "rock" },
+    { from: [800, 896], to: [740, 900], kind: "beach" },
+    { from: [740, 900], to: [700, 926], kind: "rock" },
+    { from: [700, 926], to: [695, 970], kind: "rock" },
+    { from: [695, 970], to: [740, 994], kind: "beach" },
+    { from: [740, 994], to: [770, 1006], kind: "beach" },
+    { from: [770, 1006], to: [800, 1018], kind: "flats" },
+    { from: [800, 1018], to: [850, 1024], kind: "rock" },
+    { from: [850, 1024], to: [900, 1052], kind: "beach" },
+    { from: [900, 1052], to: [950, 1056], kind: "rock" },
+    { from: [950, 1056], to: [985, 1062], kind: "flats" },
+    { from: [985, 1062], to: [1020, 1060], kind: "rock" },
+    { from: [1020, 1060], to: [1055, 1058], kind: "beach" },
     // the Hollowfen's Hoarfirth shore: tidal flats and creeks
     { from: [1090, 1066], to: [1478, 1198], kind: "flats" },
     // Saltness, the Salt Bight, Mourn Ness, Mourn Bay and the south coast to the delta: low, frayed, reed-fringed
@@ -360,12 +378,16 @@ export default {
     { kind: "taiga", x: 830, y: 192, rx: 24, ry: 14 },
     { kind: "taiga", x: 1224, y: 332, rx: 18, ry: 12 },
     // ---- the Hollowfen ----
-    // the Wightwood: the dead wood round the drowned keep-town
-    { kind: "dead", pts: [[905, 1255], [950, 1240], [1000, 1245], [1030, 1270], [1010, 1300], [975, 1315], [935, 1310], [900, 1290]] },
-    // alder carr: on the Cairn Water, the Lantern, the Saltwater
-    { kind: "carr", pts: [[565, 1175], [610, 1160], [650, 1180], [640, 1225], [600, 1240], [565, 1220]] },
-    { kind: "carr", pts: [[1100, 1215], [1140, 1205], [1160, 1240], [1150, 1275], [1110, 1270]] },
-    { kind: "carr", pts: [[1270, 1240], [1310, 1225], [1340, 1250], [1320, 1275], [1285, 1272]] },
+    // the Wightwood: the dead wood lying east-west along the Wight Pool and on to Abbeymere, round the drowned keep-town
+    { kind: "dead", pts: [[900, 1278], [930, 1266], [962, 1272], [990, 1286], [1004, 1300], [1024, 1312], [1040, 1338],
+      [1012, 1344], [984, 1326], [956, 1322], [926, 1310], [904, 1298]] },
+    // alder carr: long uneven strips down the Cairn Water, the Lantern (to its pool) and the Saltwater (by Causeway Mere)
+    { kind: "carr", pts: [[640, 1172], [660, 1178], [676, 1206], [690, 1240], [698, 1278], [700, 1312], [690, 1326], [676, 1300],
+      [668, 1262], [656, 1228], [640, 1200]] },
+    { kind: "carr", pts: [[1108, 1212], [1132, 1214], [1140, 1250], [1148, 1290], [1166, 1312], [1160, 1334], [1150, 1360],
+      [1134, 1352], [1124, 1318], [1114, 1280], [1106, 1244]] },
+    { kind: "carr", pts: [[1300, 1178], [1330, 1186], [1360, 1206], [1392, 1218], [1414, 1246], [1418, 1270], [1402, 1268],
+      [1388, 1244], [1362, 1238], [1336, 1222], [1310, 1202]] },
   ],
 
   // ice tongues (contract field `glaciers`): the Glacier of the Ald ends IN its tarn across its width; a tidewater
