@@ -313,6 +313,9 @@ const drawView = (sh, F, s) => {
   const hd = [rs * 9.8 + sx, chY + (sk.hdN[1] - sk.C[1])], el = [rs * 9.2 + sx, chY + 4 + swing * 0.3], shd = [rs * 7 + sx, chY + 0.6];
   sword(sh, hd, 0, Z.sword);
   // legs: forward is down the screen toward us, up it away; each one plated piece with its knee cop
+  // the chest and skirt stamps are 13 wide on ax 5, so the body's middle is sx + 1: the legs move over with it (owner,
+  // 2026-12-13: toward us his right leg "sticks out from his body ... disconnects when that foot is down")
+  if (front) for (const l of V.legs) for (const q of [l.hip, l.knee, l.foot]) q[0] += 1;
   for (const l of [...V.legs].sort((a, b) => (front ? a.fwd - b.fwd : b.fwd - a.fwd))) {
     const z = Z.legs + (front ? (l.fwd > 0 ? 0.5 : 0) : (l.fwd > 0 ? 0 : 0.5)) - 1, mid = [l.knee[0] * 0.45 + l.foot[0] * 0.55, l.knee[1] * 0.45 + l.foot[1] * 0.55];
     legPoly(sh, [l.hip, l.knee, mid, l.foot], [3.5, 3, 3, 3.5], z, { body: "harness", weld: 4, lit: () => true });
