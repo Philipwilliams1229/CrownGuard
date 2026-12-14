@@ -445,12 +445,14 @@ for (const [j, r] of [
   [11, ".aooooHHHHhha.."],
   [12, ".aoHoooHHhHha.."],
   [13, ".aooHooHhHhha.."],
-  [14, ".aHoaaaaahHha.."],
-  [15, ".aHaoooHHahha.."],
-  [16, "..aaoHhhhaha..."],
-  [17, "...aHHHhhaa...."],
+  [14, ".aoHoaaaahHha.."],
+  [15, ".aHoaooHHahha.."],
+  [16, "..aaooHHhHaa..."],
+  [17, "...aoHhhHHa...."],
 ]) BK_HEAD[j] = r;
-BK_HEAD.push("...ahhhhha.....", "....aaaaa......");
+// the knot (an octagon 8 x 8, cols 3-10, rows 14-21) bulges below the nape over the cowl: a light crescent on its upper
+// left, a wrap line curling in from the upper right round its middle and back out, mid tone, dark only on the lower right
+BK_HEAD.push("...aHhHHHha....", "...aHHhhHha....", "....aHHhha.....", ".....aaaa......");
 const BK_TIP = [0, 2, 10, 14];        // the feather's tip (stamp rows / cols)
 const BK_BODY = (() => {
   const rows = cut(BK0, { 10: [23, 28], 11: [23, 28], 12: [23, 28], 13: [23, 28], 14: [23, 28], 15: [23, 28], 16: [23, 28], 17: [8, 28], 18: [8, 28], 19: [8, 28], 20: [8, 28], 21: [8, 28], 22: [10, 26], 23: [10, 26], 24: [10, 26], 25: [10, 26], 26: [9, 26], 27: [9, 26], 28: [10, 25], 29: [10, 26], 30: [10, 26], 31: [10, 26], 32: [10, 26], 33: [10, 26], 34: [10, 26], 35: [10, 26], 36: [10, 26], 37: [10, 26], 38: [10, 26] });   // x0 = 8, y0 = 10 (the quiver's fletchings stand from row 10)
@@ -526,7 +528,7 @@ const drawBack = (sh, F) => {
   // HAIR C: the knot rides the head (in BK_HEAD); two short loose wisps slip out under it at the nape, one each side, and
   // flick a beat behind the step: thrown out to the side the swing goes, lifted a pixel after each footfall
   for (const [x0, k] of [[-4.5, 1], [3, 1]]) {
-    const r0 = [nx + x0, ny - 1 + late], t0 = [nx + x0 + (x0 < 0 ? -0.5 : 0.5) + sw * 1.4 * k, ny + 2.5 + late + s2 * 0.6];
+    const r0 = [nx + x0, ny + 0.5 + late], t0 = [nx + x0 + (x0 < 0 ? -0.5 : 0.5) + sw * 1.4 * k, ny + 3.5 + late + s2 * 0.6];
     sh.tube([r0, t0], [1.5, 1.1], x0 < 0 ? "ooo" : "HHH", 5.6);   // a 1-px strand inside its line: lit on the left, the body tone on the right
   }
   sh.stamp(nudge(BK_HEAD, BK_TIP, Math.sin(F.ph * TAU * 2 - 1.9) < -0.35 ? 1 : 0), V.N[0], V.N[1] + by + late, 6, { ax: 7, ay: 18 });

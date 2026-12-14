@@ -560,3 +560,4 @@ stamp, so both centre on one column); Aldric keeps the 9-wide stamps (his legs a
 the far arm, pauldron and shield sit 2 px further out (the chest's middle is sx + 1, so the shoulders now mirror about it). SHIELD is
 hand-drawn 12 x 19 (was the idle's 10 x 18) with a gold rim inside the line (G lit, g shade), the chevron kept; SHIELD_BK the same size
 with a gold edge; both on ax 6, ay 9, every clip and view. 0 problems both files.
+Hair round DONE (lead sent C back once: its back knot read as a square box -> a round bun bulging over the cowl). All four 0 problems. Page: private Artifact "Wren's hair options" (https://claude.ai/artifact/6mzCPkaEKGkXHiy1Z61xtA), built by `python3 scripts/wren-hair-page.py <out> art/briefs/hero-rig-notes-wren-hair.json`. Awaiting the pick.
