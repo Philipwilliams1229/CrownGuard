@@ -550,3 +550,6 @@ its leg. Republished (notes -hale-11.json).
 `-v13.js` (+ `-cut-v13.js`); his page https://claude.ai/artifact/KTYokfR4Yu3NZy51brdMWQ (notes `art/briefs/hero-rig-notes-hale-11.json`). Drawn by one Opus
 artist throughout (the owner does not want Sonnet drawing). Weak spots left, labelled on his page: the far hand faint at 1x in the attack's strike;
 the spin's two facing-left frames a flipped drawing; the hail hand beside the tassel; the pole and pad edge one dark line at 1x toward us.
+Owner: "ok shes done." YSOLDE IS DONE: `concept/hero-rig-ysolde.js` + `-cut.js` (the hood, the new hair, the free arm low). The
+mantle trials `-mantle-a|b|c.js` and `-v12..v14` copies are kept for reference; the hair work copy is removed. Final page:
+https://claude.ai/artifact/LsyAggSwAdf7P68jQrSiqB.
