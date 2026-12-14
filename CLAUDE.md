@@ -628,8 +628,8 @@ published with publish_files, all files but the webmanifests, vp.html, privacy.h
   volley, heart, sanctuary, consecrate, sweep (the 360's turn frames keyed to the engine's blade angle), levy, storm, thunder.
   Four picture-only stamps were added in the engine (`u.slamAt`, `u.heartAt`, `u.levyAt`, `osricCast.kind`); no rule reads
   them (gw1 sim identical).
-- **Facing left is a mirror, for good** (owner, same day, after true left-facing drawings were started: "lets drop it ... ive never
-  noticed it lol"; `art/briefs/hero-left.md`): weapons swap hands when a figure turns, as every figure always has. Don't redo unasked.
+- **Facing left stays a mirror for now** (owner, same day, after true left-facing drawings were started: "lets drop it ... ive never
+  noticed it lol"; `art/briefs/hero-left.md`): weapons swap hands when a figure turns, as every figure always has. "maybe well do the five later": the drawings for Aldric, Wren and Osric are in git history (7f63f45). Don't redo unasked.
 - **Not wired / weaker than the old figures:** Wren shoots level (no per-angle aim); shot points are still the OLD figures'
   (Ysolde's bolt starts ~5 board px off her new staff tip); no spell light, firelight, sun rim or re-lighting by the level's
   sun, no eye glow under the Blood Moon (flat drawings); followers and Hale's levy men are still old style beside them;
