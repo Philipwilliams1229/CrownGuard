@@ -68,3 +68,61 @@ height, aspect, distance to water, distance to road.
 - [A] a stray `{ kind: "carr", pts }` sits in `coast`: move it to `woods`.
 - [B] woods hookup: `worldmap-bake.html` calls `(await import("/mapgen/kit/woods.js")).install?.(M)`; optional
   `S.north` rows north of the window so crowns can stand (see the woods report in CLAUDE.md's pointer).
+
+# Round 2 (2026-12-14): the owner's notes on the page "Painted continent"
+
+Their words: "yeah really good first attempt! id like to see some more forest in the crownlands. not sure where you
+are planning on having levels and stuff but some more forest would be nice. / hard lines still exist where river meets
+water. make sure all rivers fully connect too. / dont worry about the volcano anymore, its good how it is. We will
+update it later. / we need something to help blend the crownlands and the meadow better. open to ideas. / on the next
+round can you put a rough map of where levels will go? / some of the inlets on the ice continent look strange, avoid
+the really long bays that are cutting in. also idk how i feel about rivers crossing that mountain range."
+
+Not yet the yes for the Greenwood pilot: a second round on the whole continent. Still NEVER change: the Hoarfirth's
+own shore, Ashcrown (now ALSO its painting: leave `volcano`, relief.js's volcano code and ashcrown.js exactly as they
+are), the horn leaning at the island, the Crownlands central.
+
+## [A] layout (`concept/worldmap/layout-final.js`)
+1. More forest in the Crownlands: three or four real woods (autumn broadleaf, some pine on the Greywall's feet) as
+   uneven polygons, plus the King's Chase enlarged; every wood clear of the level stops (`pos`, 14 units) and of the
+   march between consecutive stops. The Crownlands stay farm country along the Aldwater and the roads.
+2. The Rimewater's inlets: "avoid the really long bays that are cutting in". No inlet longer than ~3x its breadth:
+   the Kraken Firth, Wolf Sound, the Whale Fjord, the Ice-Fjord and the Jarl's Fjord become SHORTER, BROADER bays
+   and sea-lochs with a bend, each different. A level whose stop sits at an inlet's head (krakenfirth, skaldhold,
+   jarlsfjord, icefjord, wolfsound...) keeps a shore within the checker's coast distance: move the stop only if
+   there is no other way, never more than ~25 units, and list every move. Checker FAIL 0 / warn 0.
+3. Rivers and the mountains: "idk how i feel about rivers crossing that mountain range". ONLY the Aldwater may
+   cross a range, at the Kingsgate Gorge (it is the approved idea since the first layout; the page will say so and
+   ask). Every other river rises on one side of a range and runs down that side: re-route any that crosses a
+   `ranges` crest (check by script: river segments against range polylines) and list them.
+4. Every river connects: its LAST point lies in the sea, in a lake, or on another river's line (a confluence at a
+   shared point); its FIRST point is a named source (a lake, a glacier, a range's foot). Write the check as
+   `node scripts/worldmap-rivers.mjs` (prints each river: source kind, mouth kind, gaps; exit 1 on a loose end)
+   and make it pass.
+## [B] ground (`mapgen/world.js`, `kit/relief.js` EXCEPT the volcano, `regions/*` EXCEPT ashcrown.js,
+##     `worldmap-bake.html`, `scripts/worldmap-bake.cjs`)
+5. River mouths: no hard line where a river meets the sea, a lake, the bay or another river. The river's water
+   becomes the receiving water over a funnel (width opening smoothly over the last ~12 units, the river's colour
+   ramp crossfading by dither into the sea's shallows, the bank line ending at the funnel's lips, no pale edge or
+   ink line drawn ACROSS the mouth, a small fan / bar of shallows outside). Same at confluences and where a river
+   leaves a lake. Check at 4 px on six mouths (the delta, the Gullwater, the Ice, the Drake's confluence, a fen
+   creek, the Aldwater leaving the Ald Tarn) and say which you looked at.
+6. Crownlands | Greenwood: "we need something to help blend ... open to ideas". THREE options, switchable by a
+   bake option `blend=a|b|c` (query on worldmap-bake.html, argument on worldmap-bake.cjs, `W.opt.blend` for
+   layers; default a):
+   a. THE GRADED BELT: no line at all. Over ~120 units either side of the Eldscarp the ground hue grades from
+      summer meadow to autumn pasture (dithered, driven by a slow noise so it wanders), strip fields thin out
+      westward into hedged meadow, the scarp itself low.
+   b. THE WOODED SCARP: the Eldwood becomes a broad, continuous forest belt (40-70 units deep) the whole length of
+      the border, summer crowns on its west side turning to autumn on its east, so the two grounds never meet in
+      the open; the scarp shows as a step inside the wood.
+   c. THE DOWNS: a third ground between them, pale chalk downs / heath (sheep-cropped, dry valleys, a few thorn
+      clumps, bare scarp face) ~50-90 units wide, meadow lapping its west foot and plough its east.
+   In every option the Crownlands' own ground should read warmer (tawny autumn), clearly not the Greenwood's green.
+7. Do not touch the volcano. Keep seams 0 px.
+## [C] woods (`mapgen/kit/woods.js`)
+8. Read `W.opt.blend`: (a) hedgerow trees and small copses thinning westward across the belt; (b) the forest belt
+   itself: a continuous wood along the Eldscarp line of the layout (not just the polygons), summer to autumn across
+   it; (c) thorn clumps and a few wind-bent trees on the downs, the Eldwood kept to the scarp's foot.
+9. Crownlands copses and hedgerow trees along field blocks and lanes at 4 px (more trees in farm country), autumn
+   tones; the new Crownlands woods from the layout. Nothing on Ashcrown changes.
