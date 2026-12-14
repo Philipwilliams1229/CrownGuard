@@ -256,7 +256,8 @@ export const drawSide = (sh, F, o = {}) => {
     // in his attacks the back foot stays PLANTED flat through the lunge (owner, 2026-12-13: "his back foot is always up when
     // hes attacking, can you plant him properly?"); the charge still runs up on its toe
     const planted = o.name === "attack" || o.name === "slam";
-    leg(sh, hN, kN, anN, 3, lunge && !planted ? "toe" : planted ? "flat" : toe(anN, hN, p.fN[1]));
+    // standing too (owner: "his standing pose his foot is still up"): only the charge runs up on its toe
+    leg(sh, hN, kN, anN, 3, planted ? "flat" : lunge && o.name === "charge" ? "toe" : toe(anN, hN, p.fN[1]));
   }
   // the trunk: a steel waist under it all, then the faulds on the hips (one harness with the thighs: no line where the
   // cuisse comes out), the red surcoat panel swinging with the knees a beat behind, the belt; the breastplate on C
@@ -354,7 +355,21 @@ const drawView = (sh, F, s) => {
   }
   // the trunk: waist, faulds on the hips, the breastplate on the chest
   sh.tube([[sx, hipY - 4], [sx, C[1] + 5]], 4.6, STEEL, Z.torso - 0.05, { body: "torso", weld: true });
-  sh.stamp(SKIRT, sx, hipY, Z.torso, { ax: 5, ay: 7 });
+  if (!front) sh.stamp(SKIRT, sx, hipY, Z.torso, { ax: 5, ay: 7 });
+  else {
+    // toward us (owner, 2026-12-13: "fix the walking towards us animation to match ... and the red stole thing doesnt move,
+    // reads triangle"): the faulds reach over both thighs' tops whatever the stride, as from the side; the belt and its gold
+    // buckle; the red panel a hanging cloth, not the stamp's triangle: square-cut, a touch flared, its hem swinging a beat
+    // behind the body's sway and lifting over the knee that comes forward
+    const lg = V.legs, fx0 = Math.min(sx - 5, ...lg.map((l) => l.hip[0] - 4.3)), fx1 = Math.max(sx + 7, ...lg.map((l) => l.hip[0] + 4.3));
+    const fy = Math.max(hipY + 0.6, ...lg.map((l) => l.hip[1] + (l.knee[1] - l.hip[1]) * 0.3 + 0.5));
+    sh.poly([[sx - 5, hipY - 7], [sx + 7, hipY - 7], [fx1, fy], [sx + 1, fy + 0.6], [fx0, fy]], STEEL, Z.torso, { body: "harness", lit: (i, j) => j < sh.gy(hipY) - 4 });
+    sh.tube([[sx - 5, hipY - 6.5], [sx + 7, hipY - 6.5]], 1.25, "nnN", Z.torso + 0.3, { lit: () => true });
+    sh.dot(sx + 1, hipY - 6.5, "G", Z.torso + 0.35); sh.dot(sx + 2, hipY - 6.5, "g", Z.torso + 0.35);
+    const hx = cl(-vx * 1.6 + 0.7 * Math.sin(ph * TAU - 0.8), -1.6, 1.6);
+    const up = (side) => { const l = lg.find((q) => Math.sign(q.hip[0] - sx - 1) === side); return l ? Math.min(1.2, Math.max(0, l.fwd) * 0.25 + l.lift * 0.3) : 0; };
+    sh.poly([[sx - 1.4, hipY - 5.6], [sx + 3.4, hipY - 5.6], [sx + 3.9 + hx, hipY + 2.6 - up(1)], [sx + 1 + hx, hipY + 3.1 - (up(1) + up(-1)) / 2], [sx - 1.9 + hx, hipY + 2.6 - up(-1)]], "rRP", Z.torso + 0.2, { lit: (i) => i < sh.gx(sx + 0.6) });
+  }
   if (front) sh.stamp(CHEST, sx, chY, Z.torso + 0.1, { ax: 5, ay: 4, body: "torso", fill: "dmlw" });
   else sh.poly([[sx - 6, chY - 2], [sx + 6, chY - 2], [sx + 6.5, chY + 4], [sx + 5, hipY - 3], [sx - 5, hipY - 3], [sx - 6.5, chY + 4]], STEEL, Z.torso + 0.1, { body: "torso" });
   // the arms: each ONE plate with its pauldron (front: over the body; behind: just above the torso, the fist under its cuff)

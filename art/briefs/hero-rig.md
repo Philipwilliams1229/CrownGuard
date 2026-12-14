@@ -468,3 +468,8 @@ read turned in?" / "still dont love the knee pads actually, can you look at aldr
 pattern (one plated leg, a small joined knee plate, toe caps toward us; from behind still a knee line), standing clips on wider hips
 (-3.1 / +3.3: the A-shape came from the walk's narrow hips under apart feet), knees 175. Page: a row of Halberd Sweep as the game plays it
 (the 360's turn frames looped three times at 520 ms a turn: data/heroes/hale.js lead 320, gap 520, beats 3). Open: legs in Aldric's darker steel.
+Then (owner): "fix the walking towards us animation to match ... and the red stole thing doesnt move, reads triangle. also his
+standing pose his foot is still up" -> toward us the SKIRT stamp is replaced (from behind it stays): faulds that reach over both
+thighs' tops (as from the side), a leather belt with the gold buckle, and the red panel a square-cut hanging cloth whose hem swings
+a beat behind the sway and lifts over the knee coming forward. The back foot is flat in every side clip but the charge (the idle's
+wide stance had tipped it onto its toe). 0 problems both files.
