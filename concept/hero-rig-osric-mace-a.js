@@ -1,15 +1,15 @@
-// Mace A: a FLANGED IRON mace. A dark iron head a little longer than wide, its outline cut into stepped flanges
-// (blade-like ridges with notches between them) so it reads as a toothed medieval flanged mace at game size; a narrow
-// gold collar where head meets haft and the gold butt are the only gold.
+// Mace A: a FLANGED mace in today's gold and white (round 2). The head, a little longer than wide, has its outline cut
+// into stepped flanges (blade-like ridges with notches between them) so it reads as a toothed medieval flanged mace at
+// game size: the flanges and their toothed edges GOLD, the head's body inside them today's pale steel / white, a gold collar.
 // Notes:
-//  - Iron is darker than the steel: I #2f3446 (dark), d #4d5e79 (body), m #8592a5 (lit edge), one L glint.
+//  - Round 1 was dark iron (I #2f3446 / d / m); the owner: "hmm no. I like the gold and white you have". Now m / L / V
+//    steel (light on the upper left) and g / G / Y gold, no new letters.
 //  - Seen from the side the two flanges in profile make the toothed outline: two stepped blades a side, each leaning
 //    out toward the tip and stepping sharply back in, the upper one a little wider (heavy at the top, not a fir tree).
-//    The flange facing us is ONE narrow lit ridge down the middle with its own notch; the glint goes on whichever end
-//    is higher. The top is blunt and 3-4 px across (no nub), so no view lines up into a "+".
+//    The top is blunt and 3-4 px across (no nub), so no view lines up into a "+".
 //  - The navy line runs round the whole outside (one poly for the silhouette); inside there is no navy, only tone.
 //  - Same arguments and haft length as drawMace in hero-rig-osric.js; the head's centre ~15 px out from the fist.
-export const MACE_LEGEND = { I: "#2f3446" };
+export const MACE_LEGEND = {};   // round 2: only today's letters (m L V steel, g G Y gold)
 
 // the right half of the head's outline, (t along the haft from the fist, s across: + = the haft's right), base to tip
 const SIDE = [
@@ -26,13 +26,17 @@ globalThis.OSRIC_MACE = (sh, hd, a, z) => {
   const B = (t, s = 0) => [hd[0] + d[0] * t + n[0] * s, hd[1] + d[1] * t + n[1] * s];
   sh.rod(B(-3.2), B(11.5), "Ni", z);                                    // the haft: brown wood
   sh.tube([B(-3.9), B(-3.8)], 1.4, "gGY", z + 0.01);                    // the gold butt below the fist
-  // the head's silhouette: navy line round it, dark iron inside, lit on its upper-left rim
+  // ROUND 2 (owner: "I like the gold and white you have"): today's colours on the flanged shape. The whole silhouette,
+  // navy line round it, is GOLD (so every flange's toothed edge is gold, as today's ball wears gold points) ...
   const out = [...SIDE.map(([t, s]) => B(t, s)), ...SIDE.slice().reverse().map(([t, s]) => B(t, -s))];
-  sh.poly(out, "Idm", z + 0.02);
-  // the flange facing us: ONE narrow lit ridge down the middle (its own steps follow the outline's), the glint near its top
-  for (let t = 12.0; t <= 19.2; t += 0.4) if (!(t > 15.0 && t < 15.9)) sh.dot(...B(t, -0.3), "m", z + 0.03);
-  sh.dot(...B(15.3, -0.3), "I", z + 0.03);                             // the face-on flange's own notch
-  sh.dot(...B(d[1] < 0 ? 18.8 : 12.4, -0.3), "L", z + 0.04);           // the one glint, on whichever flange is higher (the light is above)
+  sh.poly(out, "gGY", z + 0.02);
+  // ... and the head's body inside it is today's pale steel / white (m shade, L body, V light on the upper left)
+  const CORE = [[11.4, 1.3], [19.4, 1.4], [19.8, 0.6]];   // inside the notches, so the navy line stays whole
+  const core = [...CORE.map(([t, s]) => B(t, s)), ...CORE.slice().reverse().map(([t, s]) => B(t, -s))];
+  const c = B(15.6);
+  sh.poly(core, "mLV", z + 0.03, { noLine: true, tone: (i, j, ch) => {
+    const dx = i - sh.gx(c[0]), dy = j - sh.gy(c[1]);
+    return dx + dy < -1.5 ? "V" : dx + dy > 2.5 ? "m" : "L"; } });
   sh.tube([B(10.3), B(10.9)], 2.0, "gGG", z + 0.05);                    // the narrow gold collar
   return B(15.4);
 };
