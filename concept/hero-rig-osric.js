@@ -8,6 +8,14 @@
 // out round him, its light on him), consecrate (16 f 1300 ms: the mace brought down level over the ground ahead, a glow
 // spreading on the ground under it, lighting him from below), and a FRONT-facing head (HEAD_F) on the walk toward us.
 // No religious symbols: plain light, a ring, a glow; nothing crosses to make a cross. Cutscene clips: hero-rig-osric-cut.js.
+// Osric's own session (2026-12-14, owner: "he looks kinda barefoot can you give himn some sandals? for his walking and
+// standing pose, lets change the mace and arm position. something more relaxed"): SANDALS in every clip and view (leather
+// B / E / F: sole, strap, toes; drawn over the hem's edge so each shows whole), and THE RELAXED CARRY in walk / front / back
+// / idle: the near arm hangs, the mace hangs head-down from the fist and trails its swing a beat (carryAngle, p.carry).
+// Then THE COWL (Ysolde's mantle logic, Osric's own shape kept toward us): toward us / away the chest and cowl ride the head's
+// whole-pixel column (eye to clasp fixed every frame); from the side its back is tucked to 1 px past his back (CHEST / TORSO
+// `tuck`); the arms stay over it. The attack blends in from and back out to the relaxed idle (fromIdle, a backswing out of
+// the carry). Sanctuary and consecrate unchanged (only their sandals).
 import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-osric-eyes.js";
 import { CLIPS as BACKREF } from "./hero-new-osric-back.js";
@@ -18,7 +26,11 @@ export const NAME = "Brother Osric on the game's skeleton";
 // letters used for nothing else (FX: the loose-parts check lets them fly free)
 // fourth pass: u / v / w are the holy light falling ON him (lit habit, lit skin, the warm outline on his lit side);
 // e an open mouth (dark red, art/HERO-DIRECTION.md face rules); z / j the light's brightest core and its dithered glow
-export const LEGEND = { ...L0, s: "#a87560", S: "#d6a283", T: "#ebc4a0", x: "#e4dcc4", y: "#f1dc8c", z: "#fff6d2", j: "#e8c860", u: "#d4ab7e", v: "#fbe0b6", w: "#8c6436", e: "#6e2530", L: "#b4bfcf", V: "#e8eef6" };
+// Osric's session (owner: "he looks kinda barefoot can you give himn some sandals?"): the SANDALS' leather, three
+// muted dark browns of their own, redder and darker than the habit (k h H) and well off the skin (s S T):
+// B the straps (darkest), E the sole, F the sole's lit edge
+export const LEGEND = { ...L0, s: "#a87560", S: "#d6a283", T: "#ebc4a0", x: "#e4dcc4", y: "#f1dc8c", z: "#fff6d2", j: "#e8c860", u: "#d4ab7e", v: "#fbe0b6", w: "#8c6436", e: "#6e2530", L: "#b4bfcf", V: "#e8eef6",
+  B: "#3f2214", E: "#6b3a1b", F: "#93562a" };
 export const FX = "xyzj";
 const F0 = IDLE.idle.frames[0], B0 = BACKREF.stand.frames[0];
 // cut rows y0..y1, columns x0..x1 of a grid; keep(x, y, ch) -> a letter ("." drops it)
@@ -43,15 +55,43 @@ export const spread = (p, k = 0.75) => ({ ...p, fN: [p.fN[0] + BONES.hipN * k, p
 // ---- THE GRIP (fig-friar.js): the mace's angle is the forearm's + GRIP + a wrist of at most +-0.35 ----
 export const GRIP = -1.7, WRIST = 0.35;
 const forearm = (e, h) => { const f = Math.atan2(h[0] - e[0], -(h[1] - e[1])); return f < -1.9 ? f + Math.PI * 2 : f; };
-export const maceAngle = (sk) => forearm(sk.eN, sk.hdN) + GRIP + R.clamp(sk.p.wrist || 0, -WRIST, WRIST);
+// (p.grip: a raised mace held overhead turns in the fist so it leans forward, the elbow staying down under it)
+export const maceAngle = (sk) => forearm(sk.eN, sk.hdN) + (sk.p.grip ?? GRIP) + R.clamp(sk.p.wrist || 0, -WRIST, WRIST);
+// THE NEAR ELBOW NEVER TURNS OVER WHILE BENT (owner: "the arm also bends the wrong way on the sanctuary"): an arm's fold may
+// change only where it is nearly straight, so a near elbow above the shoulder-hand line (the wrong side for this build)
+// while the arm is bent is a problem in every side clip
+export const checkArm = (sk, B) => {
+  const { sN: s, eN: e, hdN: h } = sk, c = (h[0] - s[0]) * (e[1] - s[1]) - (h[1] - s[1]) * (e[0] - s[0]);
+  const d = Math.hypot(h[0] - s[0], h[1] - s[1]) / (B.upper + B.fore);
+  return c < -0.05 && d < 0.97 ? [`near elbow turned over above the shoulder-hand line while bent (${c.toFixed(1)}, reach ${d.toFixed(2)})`] : [];
+};
+export const checkSideArm = (sk, B) => [...checkSide(sk, B), ...checkArm(sk, B)];
+// THE RELAXED CARRY (Osric's session; owner: "for his walking and standing pose, lets change the mace and arm position.
+// something more relaxed"): walking and standing, the near arm hangs at his side with a loose elbow and the mace hangs
+// from the fist by its haft, head DOWN, a little ahead of the hand (CARRY_SLANT from straight down). It follows the
+// forearm a beat late (`lagSk`: the skeleton a beat ago), so the head trails the hand's swing and catches up
+// (follow-through). p.carry 0..1 blends the guard's grip into the carry (a one-shot leaving / coming back to the idle).
+// The haft turns in the loose grip: it follows the forearm's swing (as it was a beat ago) by FOLLOW, so the head stays
+// ahead of the hand at an easy slant through the whole stride instead of whipping back under him.
+export const CARRY_SLANT = 0.62, FOLLOW = 0.6;
+export const CARRY = { f0: Math.PI };   // set below, once the idle exists: the standing forearm's angle
+export const carryAngle = (sk, lagSk) => { const fl = forearm((lagSk || sk).eN, (lagSk || sk).hdN); return Math.PI - CARRY_SLANT + FOLLOW * (fl - CARRY.f0); };
+// p.backswing: leaving the carry for a wind-up, the head swings on round BACK and up (a backswing) instead of over the front
+export const maceAt = (sk, lagSk) => { const c = R.clamp(sk.p.carry || 0, 0, 1); let g = maceAngle(sk); if ((sk.p.backswing || 0) > 0.5 && c > 0 && c < 1 && g < carryAngle(sk, lagSk)) g += Math.PI * 2; return c <= 0 ? g : c >= 1 ? carryAngle(sk, lagSk) : g + (carryAngle(sk, lagSk) - g) * c; };
+// a hanging sleeve's lip hangs down and a little BEHIND the arm (never flipping to the front as the arm swings past upright)
+export const HANG = [-0.4, 1];
 
 // ---- stamps cut from the picked idle (side and FRONT) ----
+// Osric's session (the cowl): from the side the cowl's back no longer stands off his back like a hump: it is tucked in
+// to 1 px past the habit's back line (idle column 11; the habit below runs at column 11), its edge a straight navy line
+const tuck = (x, y, ch) => (y > 22 ? ch : x < 10 ? "." : x === 10 && ch !== "." ? "a" : ch);
 // the head: idle rows 7-16, columns 12-21 (the cowl's edge on its left left out). Anchor: column 17, row 17 (the neck)
 export const HEAD = cutBox(F0, 7, 16, 12, 21, (x, y, ch) => (y >= 15 && x === 12 ? "." : ch));
 // the blink (the picked idle's own frame 4: the lash drops a row over the eye)
 export const HEAD_BLINK = HEAD.map((r, j) => (j === 4 ? "aQQQSssssa" : j === 5 ? "aqQqSaaSaa" : r));
 // the torso, arms and book painted out: idle rows 14-34, columns 6-28. Anchor: column 17, row 20 (the chest C)
 export const TORSO = cutBox(F0, 14, 34, 6, 28, (x, y, ch) => {
+  if (y <= 22 && x <= 10) return tuck(x, y, ch);                      // the cowl's back tucked in (as CHEST)
   if (y <= 16 && x >= 13) return x <= 20 ? "k" : ".";                // behind the head: the cowl's dark inside
   if (y >= 23 && x <= 10) return y === 23 && x === 10 ? "a" : ".";   // the near sleeve, cuff and fist
   if (y >= 23 && y <= 30 && x >= 23) return y === 23 && x === 23 ? "a" : ".";   // the far sleeve
@@ -106,24 +146,32 @@ export const drawMace = (sh, hd, a, z) => {
 const W = 68, H = 64, OX = 35.5;
 export const HABIT = "khH", HAB = { body: "habit" };
 // ---- the trunk in three pieces (second pass): chest + capelet + cowl on C, the rope belt on P, the head on N ----
-export const CHEST = cutBox(F0, 14, 31, 6, 28, (x, y, ch) => {
+const chestCut = (x, y, ch) => {
   if (y <= 16 && x >= 13) return x <= 20 ? "k" : ".";
   if (y >= 23 && x <= 10) return y === 23 && x === 10 ? "a" : ".";
   if (y >= 23 && y <= 30 && x >= 23) return y === 23 && x === 23 ? "a" : ".";
   if (y >= 30 && x >= 23) return ".";
   return ch;
-});
+};
+// toward us the cowl keeps the shape the owner likes ("very monkish"): CHEST_FRONT is the untucked cut
+export const CHEST = cutBox(F0, 14, 31, 6, 28, (x, y, ch) => (y <= 22 && x <= 10 ? tuck(x, y, ch) : chestCut(x, y, ch)));
+export const CHEST_FRONT = cutBox(F0, 14, 31, 6, 28, chestCut);
 export const BELT = cutBox(F0, 32, 34, 11, 23);                                  // the rope belt: anchor column 17, row 34 (P)
 export const FIST = [".aaaa.", "aTTSsa", "aTSSsa", "aSSssa", ".aaaa."];         // a 4 x 3 fist of skin, line all round
-// sandals with bare toes: the near / far foot planted, and the toe-off
-export const SANDAL = [".aTTSa.", "aTSSSsa", "anNNNNa", ".aaaaa."], SANDAL_TOE = ["aSa....", "aTSa...", ".aSSa..", ".anNNa.", "..aaaa."];
+// SANDALS (Osric's session; owner: "he looks kinda barefoot"): a leather sole of its own brown (E, lit F at the heel)
+// under the bare foot, a dark strap (B) round the ankle and down over the instep, the skin toes ahead of it. Side view,
+// facing right (the strap a dark diagonal from the ankle down to the instep, skin either side so it never merges
+// with the hem's dark edge), anchor the ankle column (3) on the ground row: the planted foot, and the toe-off (heel up, the sole's
+// underside showing along its lower left, the toes on the ground)
+export const SANDAL = ["..aSBa..", ".aTBSTTa", "aFEEEEEa", ".aaaaaa."];
+export const SANDAL_TOE = ["aSBa....", "aSBTa...", "aFsBTa..", ".aEESTa.", "..aEEEa.", "...aaa.."];
 
 // a wide habit sleeve over the forearm: narrow at the elbow, a bell at the cuff whose lower lip HANGS (gravity) and
 // swings a beat behind the arm (drop + lag). Elbow points first so its weld (3 px) is only at the elbow joint: a
 // sleeve that crosses the chest keeps its line there.
-export const sleeve = (sh, e, h, mat, z, lag = [0, 0]) => {
+export const sleeve = (sh, e, h, mat, z, lag = [0, 0], hint = [0, 1]) => {
   const L = Math.hypot(h[0] - e[0], h[1] - e[1]) || 1, d = [(h[0] - e[0]) / L, (h[1] - e[1]) / L];
-  let n = [-d[1], d[0]]; if (n[1] < 0) n = [-n[0], -n[1]];          // n points DOWN the screen: the side that hangs
+  let n = [-d[1], d[0]]; if (n[0] * hint[0] + n[1] * hint[1] < 0) n = [-n[0], -n[1]];   // n points DOWN the screen (or along `hint`): the side that hangs
   const cuff = [h[0] - d[0] * 1.6, h[1] - d[1] * 1.6], drop = 1.4 + 1.4 * Math.abs(d[0]);
   const pts = [[e[0] - n[0] * 2.4, e[1] - n[1] * 2.4], [e[0] + n[0] * 2.4, e[1] + n[1] * 2.4],
     [cuff[0] + n[0] * (3.4 + drop) + lag[0], cuff[1] + n[1] * (3.4 + drop) + lag[1]],
@@ -158,7 +206,7 @@ export const rope = (sh, x, y, dx, z, dy = 0) => {
 // ---- THE HOLY LIGHT ON HIM (fourth pass; as Ysolde's staff light): a pass over the finished frame. Every body pixel
 // within r of the light whose step toward it leaves the figure (or meets the outline) faces the light and takes its
 // lit letter (two deep where the light is strong); the outline there turns warm. No marks, no rays: plain light.
-const LIT = { m: "L", k: "h", h: "H", H: "u", u: "u", s: "S", S: "T", T: "v", q: "Q", Q: "C", c: "C", C: "O", g: "G", G: "Y", n: "N", N: "H", d: "m", i: "N" };
+const LIT = { m: "L", k: "h", h: "H", H: "u", u: "u", s: "S", S: "T", T: "v", q: "Q", Q: "C", c: "C", C: "O", g: "G", G: "Y", n: "N", N: "H", d: "m", i: "N", E: "F" };
 export const litBy = (sh, src, k, r) => {
   if (!(k > 0.05)) return;
   const rows0 = sh.rows.bind(sh);
@@ -236,13 +284,15 @@ const drawSide = (sh, F) => {
   // the far arm (a sleeve in shade) and the book in its fist
   const hl = [hdF[0] - lag1.hdF[0], hdF[1] - lag1.hdF[1]];
   sh.tube([sF, eF], [2.9, 2.6], "kkh", 1, { body: "habitF" });
-  sleeve(sh, eF, hdF, "kkh", 1.1, [-hl[0] * 1.2, -hl[1] * 0.5]);
+  const carry = (p.carry || 0) > 0.01, hint = carry ? HANG : [0, 1];
+  sleeve(sh, eF, hdF, "kkh", 1.1, [-hl[0] * 1.2, -hl[1] * 0.5], hint);
   sh.stamp(BOOK, hdF[0], hdF[1], 1.2, { ax: 1, ay: 1 });
   // legs: bare shins (thick at the calf) under the habit, the sandal
   const leg = (h, k, an, z, lift) => {
     sh.tube([h, k, an], [2.6, 2.3, 1.9], "sST", z);
     const toe = lift > 1.2 && k[0] - an[0] > 2.5;
-    sh.stamp(toe ? SANDAL_TOE : SANDAL, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 3, ay: toe ? 4 : 3 });
+    sh.stamp(toe ? SANDAL_TOE : SANDAL, an[0], an[1] + BONES.ankle, z + 1.2,   // over the hem's edge: the whole sandal shows (straps and toes)
+      { ax: 3, ay: toe ? 5 : 3 });
   };
   leg(hF, kF, anF, 2, p.fF[1]); leg(hN, kN, anN, 2.5, p.fN[1]);
   skirt(sh, [cx, cy + 9], waist, [{ an: anN, k: kN, lift: p.fN[1] }, { an: anF, k: kF, lift: p.fF[1] }], swing, 3, walk ? 10 : 18);
@@ -255,13 +305,15 @@ const drawSide = (sh, F) => {
   sh.tube([sN, eN], [3, 2.7], HABIT, 4.6, { body: "habit", weld: 6 });
   sh.stamp(p.blink > 0.5 ? HEAD_BLINK : HEAD, HN[0] + Math.round(p.hx0 || 0), HN[1] + Math.round(p.hy0 || 0), 6, { ax: 5, ay: 10 });
   // the mace goes UNDER the head when it is cocked behind it, or when its line would cross the face
-  const a = maceAngle(sk), md = [Math.sin(a), -Math.cos(a)];
+  const a = maceAt(sk, F.at(ph - (p.beat ?? 0.13))), md = [Math.sin(a), -Math.cos(a)];
   let behind = hdN[0] < HN[0] - 3;
   for (let t = -3; t <= 18 && !behind; t += 0.5) { const x = hdN[0] + md[0] * t, y = hdN[1] + md[1] * t; if (x > HN[0] - 2 && x < HN[0] + 6 && y > HN[1] - 9 && y < HN[1] - 1) behind = true; }
-  const head = drawMace(sh, hdN, a, behind ? 5.5 : 7);
+  // a backswing out of the carry passes BEHIND him (the head round his back): under the habit and legs
+  const back = (p.backswing || 0) > 0.5 && (p.carry || 0) > 0.02 && hdN[0] + md[0] * 15 < P[0];
+  const head = drawMace(sh, hdN, a, back ? 0.9 : behind ? 5.5 : 7);
   // the smear: on the drive (the mace swinging forward fast) an arc of light along the path the head swept since a
   // beat ago: the hand and the mace's angle are both eased between then and now, so the streak curves over him
-  const s2 = lag1, a2 = maceAngle(s2), was = [s2.hdN[0] + Math.sin(a2) * 15, s2.hdN[1] - Math.cos(a2) * 15];
+  const s2 = lag1, a2 = maceAt(s2, s2), was = [s2.hdN[0] + Math.sin(a2) * 15, s2.hdN[1] - Math.cos(a2) * 15];
   if (!walk && head[0] - was[0] > 5) {
     let prev = null;
     for (let t = 0; t <= 0.8; t += 0.1) {
@@ -273,7 +325,7 @@ const drawSide = (sh, F) => {
   // the near forearm's wide sleeve, the cuff's lip swinging a beat behind, the fist coming out of it
   const nl = [hdN[0] - lag1.hdN[0], hdN[1] - lag1.hdN[1]];
   const up = (p.raise || 0) > 0.5;      // a raised forearm passes behind the head (fig-friar.js), the face stays open
-  sleeve(sh, eN, hdN, HABIT, up ? 5.7 : 7.5, [R.clamp(-nl[0] * 0.8, -3, 3), R.clamp(-nl[1] * 0.4, -2, 2)]);
+  sleeve(sh, eN, hdN, HABIT, up ? 5.7 : 7.5, [R.clamp(-nl[0] * 0.8, -3, 3), R.clamp(-nl[1] * 0.4, -2, 2)], hint);
   sh.stamp(FIST, hdN[0], hdN[1], up ? 5.8 : 7.6, { ax: 2, ay: 2 });
   const k = p.flash || 0;
   if (k > 0.3) for (let i = 0; i < 8; i++) { const ang = (i / 8) * Math.PI * 2 + 0.3, r = 5 + (i % 2 ? 1 : 2.5) * k; sh.dot(head[0] + Math.cos(ang) * r, head[1] + Math.sin(ang) * r * 0.85, i % 2 ? "y" : "x", 9); }
@@ -297,8 +349,11 @@ const drawSide = (sh, F) => {
 // is a poly from under the chest to a hem that rides each foot and swings a beat behind the hips. The stamps share one
 // rounded row (cy), so chest, belt and head always meet. Mace in the right fist: screen LEFT toward us, screen RIGHT
 // away; BACK uses the BACK stack (held things lowest, arms just above the torso, head on top). ----
-const SANDAL_F = [".aTTa.", "aTSSsa", "anNNna", ".aaaa."];      // end-on, toes toward us
-const SANDAL_B = [".aSSa.", "asSSsa", "anNNna", ".aaaa."], SOLE_B = ["anNNna", "aNNNNa", ".aaaa."];   // heel; the sole as it lifts
+// end-on sandals (6 wide: the shin's width + 1): toward us the strap across the instep, the toes under it on the sole's
+// front edge; away, the heel strap across the heel over the sole; lifting away, the sole's underside under the strap
+// (a row of bare ankle above each strap, so it never merges with the hem's dark edge)
+const SANDAL_F = [".aSSa.", "aBBBBa", "aTsTsa", "aFEEEa", ".aaaa."];
+const SANDAL_B = [".aSSa.", "aBBBBa", "asSSsa", "aFEEEa", ".aaaa."], SOLE_B = [".aSsa.", "aBBBBa", "aFEEEa", ".aaaa."];
 const CHEST_B = cutBox(B0, 15, 32, 6, 28, (x, y, ch) => (y >= 20 && (x <= 9 || x >= 24) ? "." : ch));
 const BELT_B = cutBox(B0, 33, 34, 10, 23);
 const HEAD_B2 = cutBox(B0, 7, 15, 12, 21);                       // the crown AND the nape, so the head always meets the cowl
@@ -320,19 +375,28 @@ export const HEAD_F = [
 ];
 const drawView = (s) => (sh, F) => {
   const V = viewPose(F, BONES, s, { sway: 0.8, hipW: 2.6, footW: 2.6, shW: 7.5 }), { sk, ph } = F, TAU = Math.PI * 2;
-  const cy = Math.round(C0(sk)), hipX = V.sx, chX = 0.9 * Math.sin((ph - 0.1) * TAU) * (s > 0 ? -1 : 1), hdX = 1.0 * Math.sin((ph - 0.18) * TAU) * (s > 0 ? -1 : 1);
+  // Osric's session (the cowl, after Ysolde's mantle): the cowl and chest ride on the HEAD's whole-pixel column and row, so
+  // the cowl moves with the head on the same frames by the same amounts and never bounces on its own (eye to clasp is
+  // the same on every frame); the hips and belt still sway on their own beneath
+  const cy = Math.round(C0(sk)), hipX = V.sx, hdX = 1.0 * Math.sin((ph - 0.14) * TAU) * (s > 0 ? -1 : 1), chX = hdX;
   const py = cy + 14, hs = 1.3 * Math.sin((ph - 0.16) * TAU) * (s > 0 ? -1 : 1);
   const [aN, aF] = V.arms, rs = s > 0 ? -1 : 1;
-  const lift = -0.6 * s * Math.sin(ph * TAU), hd = [chX + rs * 12, cy + 6.5 + lift], el = [chX + rs * 10.3, cy + 8.4];
+  // Osric's session, THE RELAXED CARRY projected: the right arm hangs at his side, a loose elbow out a pixel, the hand by
+  // his hip; its swing (the side walk's aN) brings the hand down the screen as it comes toward us (up as it goes away
+  // from us, seen from behind). The mace hangs from the fist head-down beside his leg, slanting out a little, rocking a
+  // beat behind the hand (the side walk's arm a beat ago).
+  const u = sk.p.aN[0] - 0.1, ul = F.at(ph - 0.13).p.aN[0] - 0.1;
+  const hd = [chX + rs * 9.2, cy + 12.6 + s * u * 3], el = [chX + rs * 9.9, cy + 6.6 + s * u * 1.2];
+  const ma = Math.PI - rs * (0.2 + 0.35 * ul * s);
   const zM = s > 0 ? 7 : 1, zA = s > 0 ? 7.5 : 4.5;
-  if (s < 0) drawMace(sh, hd, -0.06, zM);
+  if (s < 0) drawMace(sh, hd, ma, zM);
   // the far arm toward us (s > 0) hangs behind the body; from behind both arms lie just above the torso
   if (s > 0) { sh.tube([aF.sh, aF.el], [2.9, 2.6], "kkh", 1, { body: "habitF" }); sleeve(sh, aF.el, aF.hd, "kkh", 1.1); sh.stamp(BOOK, aF.hd[0], aF.hd[1], 1.2, { ax: 1, ay: 1 }); }
   // legs under their hips: bare shins, the sandal end-on (toward us) or its heel (away), the sole as a heel lifts
   for (const l of [...V.legs].sort((a, b) => s * (a.fwd - b.fwd))) {
     const z = 2 + (s * l.fwd > 0 ? 0.5 : 0), f = [Math.round(l.foot[0]), l.foot[1]];
     sh.tube([l.hip, l.knee, l.foot], [2.3, 2.1, 1.8], "sST", z);
-    sh.stamp(s > 0 ? SANDAL_F : l.lift > 1.2 ? SOLE_B : SANDAL_B, f[0], f[1] + BONES.ankle, 3.2 + (z - 2) * 0.1, { ax: 2, ay: s > 0 || l.lift <= 1.2 ? 3 : 2 });   // end-on, toes (or heel) come out over the hem.s edge: every sandal shows whole
+    sh.stamp(s > 0 ? SANDAL_F : l.lift > 1.2 ? SOLE_B : SANDAL_B, f[0], f[1] + BONES.ankle, 3.2 + (z - 2) * 0.1, { ax: 2, ay: s > 0 || l.lift <= 1.2 ? 4 : 3 });   // end-on, toes (or heel) come out over the hem.s edge: every sandal shows whole
   }
   const hem = (l) => l.foot[1] - 1.4 - l.lift * 0.6;    // the hem lifts with the raised knee
   const [lL, lR] = V.legs[0].foot[0] < V.legs[1].foot[0] ? V.legs : [V.legs[1], V.legs[0]];
@@ -344,7 +408,7 @@ const drawView = (s) => (sh, F) => {
     sh.line([hipX - 2, py + 2], [lL.foot[0] + 0.5 + hs * 0.4, hem(lL) - 1.4], "k", 3.05);
     sh.line([hipX + 2.5, py + 2], [lR.foot[0] + 0.5 + hs * 0.4, hem(lR) - 1.4], "k", 3.05);
   } else sh.line([hipX + 0.5, py + 1], [hipX + 0.5 + hs * 0.6, Math.max(hem(lL), hem(lR)) - 1.5], "k", 3.05);   // the back seam
-  sh.stamp(s > 0 ? CHEST : CHEST_B, chX, cy, 4, { ax: 11, ay: s > 0 ? 6 : 5, body: "habit", fill: HABIT });
+  sh.stamp(s > 0 ? CHEST_FRONT : CHEST_B, chX, cy, 4, { ax: 11, ay: s > 0 ? 6 : 5, body: "habit", fill: HABIT });
   sh.stamp(s > 0 ? BELT : BELT_B, hipX, py, 4.3, { ax: s > 0 ? 6 : 7, ay: s > 0 ? 2 : 1 });
   if (s > 0) rope(sh, hipX + 0.5, py + 0.6, Math.round(-hs * 1.4), 4.4, -Math.abs(hs) * 0.4);
   else sh.dot(hipX + 2.4, py - 0.5, "C", 4.4);
@@ -357,8 +421,8 @@ const drawView = (s) => (sh, F) => {
   sh.tube([[chX + rs * 7.5, cy + 1], el], s > 0 ? [3, 2.7] : [2.6, 2.4], s > 0 ? HABIT : "kkh", s > 0 ? 4.6 : 4.5, { body: "habit", weld: 6 });
   if (s > 0) sh.stamp(HEAD_F, hdX, cy - 3, 6, { ax: 5, ay: 10 });
   else sh.stamp(HEAD_B2, hdX, cy - 3, 6, { ax: 5, ay: 10 });
-  if (s > 0) drawMace(sh, hd, 0.06, zM);
-  sleeve(sh, el, hd, s > 0 ? HABIT : "kkh", zA);
+  if (s > 0) drawMace(sh, hd, ma, zM);
+  sleeve(sh, el, hd, s > 0 ? HABIT : "kkh", zA, [0, 0], [rs, 0.3]);
   if (s > 0) sh.stamp(FIST, hd[0], hd[1], 7.6, { ax: 2, ay: 2 });
   else sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2, "sSS", 4.6);     // the back of the fist, closed over the haft
   return V;
@@ -375,7 +439,10 @@ const RAW = {
   // further forward than the game's 1.1 / 0.9 so the mace head clears the face of this wider-shouldered build)
   walk: {
     n: 8, ms: 800, loop: true, lag: 0.08,
-    pose: (ph) => { const w = R.walkPose(ph, { stride: 4.6, lift: 2.2, swing: 0.3, bob: 1 }), a = Math.cos(ph * Math.PI * 2); return { ...w, nb: 0, aN: [1.3 + 0.05 * a, 1, 0], wrist: 0.35, aF: [0.12 - 0.35 * a, 0.94, 0], sway: a * 1.2, flash: 0 }; },
+    // Osric's session: the RELAXED CARRY. The near arm hangs (a loose elbow, reach 0.92) and swings against the near
+    // leg (back as it steps forward), the mace hanging head-down from the fist and trailing it a beat (carry, beat);
+    // the far arm with the book swings the other way, a little less
+    pose: (ph) => { const w = R.walkPose(ph, { stride: 4.6, lift: 2.2, swing: 0.3, bob: 1 }), a = Math.cos(ph * Math.PI * 2); return { ...w, nb: 0, aN: [0.1 - 0.25 * a, 0.92, 0], wrist: 0, aF: [0.14 + 0.18 * a, 0.93, 0], sway: a * 1.2, flash: 0, carry: 1, beat: 0.13 }; },
   },
   attack: {
     n: 12, ms: 860, loop: false, lag: 0.07,
@@ -394,15 +461,20 @@ const RAW = {
 };
 // ---- fourth pass: the game's idle, and the two abilities (the game has no poses for them: keyed here on the attack's
 // manner: anticipation the other way, a fast action, an overshoot, a settle back to the guard) ----
-const G0 = { ...GUARD, glow: 0, ring: 0, ringFade: 0, pool: 0, poolK: 0 };
+const G0 = { ...GUARD, grip: GRIP, glow: 0, ring: 0, ringFade: 0, pool: 0, poolK: 0 };
+// the standing relaxed carry (board and cutscene idles start from it; one-shots blend from and back to it)
+export const IDLE_POSE = { ...GUARD, aN: [0.12, 0.92, 0], aF: [0.05, 0.95, 0], wrist: 0, carry: 1, beat: 0.12 };
 const eo = (u) => 1 - (1 - R.clamp(u, 0, 1)) ** 3;
 RAW.idle = {
   n: 8, ms: 1800, loop: true, lag: 0.1,
   // fig-friar.js's idle: the breath (rise), the wrist and a sway, the blink; the mace hand settles with the breath
-  pose: (ph) => { const b = Math.sin(ph * Math.PI * 2), b2 = Math.sin(ph * Math.PI * 2 - 0.9); return { ...GUARD, aN: [1.5 + 0.03 * b2, 1, 0], aF: [0.05, 0.95, 0], rise: 0.5 + 0.5 * b, wrist: 0.35 + 0.03 * b2, sway: b2 * 0.9, blink: ph > 0.62 && ph < 0.74 ? 1 : 0 }; },
+  // Osric's session: standing, the RELAXED CARRY: the near arm hangs, the mace rests head-down by his leg and eases a
+  // little with the breath (a beat late); the book hand hangs at his side
+  pose: (ph) => { const b = Math.sin(ph * Math.PI * 2), b2 = Math.sin(ph * Math.PI * 2 - 0.9); return { ...IDLE_POSE, aN: [0.12 + 0.03 * b2, 0.92, 0], aF: [0.05 + 0.02 * b, 0.95, 0], rise: 0.5 + 0.5 * b, sway: b2 * 0.9, blink: ph > 0.62 && ph < 0.74 ? 1 : 0 }; },
 };
-// SANCTUARY: he sinks and draws the mace in, then lifts it high before him (the elbow turns over at the straight arm, as Wren's hail, so
-// the mace leans forward out of the fist; the raised forearm passes BEHIND the head,
+// SANCTUARY: he sinks and draws the mace in, then lifts it high before him (owner: "the arm also bends the wrong way on the
+// sanctuary": the elbow no longer turns over; it stays down under the raised fist, the arm near straight, and the mace turns
+// in the fist (grip) to lean forward over him; the raised forearm passes BEHIND the head,
 // as the game's friar's does, so the face stays open; the fist comes out past his brow), the chest fills and the head goes back; light gathers in the mace's head and a plain
 // ring of light breaks out round him and spreads; he lowers the mace, overshooting into a small bow, and settles
 RAW.sanctuary = {
@@ -412,11 +484,11 @@ RAW.sanctuary = {
       { t: 0, p: G0 },
       { t: 0.14, e: "io", p: { ...G0, drop: 0.9, lean: 0.05, hy: 0.6, twist: 0.15, aN: [1.0, 0.86, 0], aF: [0.35, 0.85, 0] } },
       { t: 0.27, e: "in", p: { ...G0, drop: 0.2, rise: 0.6, lean: -0.01, twist: -0.05, aN: [1.84, 1, 0], aF: [0.7, 0.85, 0], glow: 0.2, raise: 1 } },
-      { t: 0.28, e: "lin", p: { ...G0, drop: 0.15, rise: 0.7, lean: -0.015, twist: -0.06, aN: [1.85, 1, 1], aF: [0.72, 0.85, 0], glow: 0.3, raise: 1 } },
-      { t: 0.38, e: "out", p: { ...G0, rise: 1.6, lean: -0.06, hx: -0.2, hy: -0.5, twist: -0.2, aN: [1.98, 0.89, 1], aF: [0.95, 0.8, 0], glow: 1.3, raise: 1 } },
-      { t: 0.48, e: "io", p: { ...G0, rise: 1.25, lean: -0.045, hx: -0.15, hy: -0.4, twist: -0.15, aN: [1.9, 0.92, 1], aF: [0.85, 0.8, 0], glow: 1.05, raise: 1 } },
-      { t: 0.7, e: "io", p: { ...G0, rise: 1.4, lean: -0.05, hx: -0.15, hy: -0.45, twist: -0.17, aN: [1.93, 0.91, 1], aF: [0.88, 0.8, 0], glow: 0.9, raise: 1 } },
-      { t: 0.8, e: "in", p: { ...G0, rise: 0.7, lean: -0.02, hy: -0.2, twist: -0.08, aN: [1.85, 1, 1], aF: [0.6, 0.85, 0], glow: 0.35, raise: 1 } },
+      { t: 0.28, e: "lin", p: { ...G0, drop: 0.15, rise: 0.7, lean: -0.015, twist: -0.06, aN: [1.92, 0.99, 0], grip: -1.4, aF: [0.72, 0.85, 0], glow: 0.3, raise: 1 } },
+      { t: 0.38, e: "out", p: { ...G0, rise: 1.6, lean: -0.06, hx: -0.2, hy: -0.5, twist: -0.2, aN: [2.3, 0.95, 0], grip: -0.65, aF: [0.95, 0.8, 0], glow: 1.3, raise: 1 } },
+      { t: 0.48, e: "io", p: { ...G0, rise: 1.25, lean: -0.045, hx: -0.15, hy: -0.4, twist: -0.15, aN: [2.2, 0.96, 0], grip: -0.7, aF: [0.85, 0.8, 0], glow: 1.05, raise: 1 } },
+      { t: 0.7, e: "io", p: { ...G0, rise: 1.4, lean: -0.05, hx: -0.15, hy: -0.45, twist: -0.17, aN: [2.24, 0.955, 0], grip: -0.68, aF: [0.88, 0.8, 0], glow: 0.9, raise: 1 } },
+      { t: 0.8, e: "in", p: { ...G0, rise: 0.7, lean: -0.02, hy: -0.2, twist: -0.08, aN: [1.92, 0.99, 0], grip: -1.4, aF: [0.6, 0.85, 0], glow: 0.35, raise: 1 } },
       { t: 0.81, e: "lin", p: { ...G0, rise: 0.65, lean: -0.018, hy: -0.18, twist: -0.07, aN: [1.84, 1, 0], aF: [0.58, 0.85, 0], glow: 0.3, raise: 1 } },
       { t: 0.9, e: "out", p: { ...G0, drop: 0.6, lean: 0.03, hy: 0.35, twist: 0.08, aN: [1.25, 0.95, 0], aF: [0.5, 0.88, 0] } },
       { t: 1, e: "io", p: G0 },
@@ -446,9 +518,18 @@ RAW.consecrate = {
     return u > 0 ? { ...k, pool: 2.5 + 12 * eo(u), poolK: 1 - f * f } : k;
   },
 };
+// Osric's session (owner: "yes blend the attack in from the relaxed stance"): the attack starts and ends on the relaxed
+// idle (the mace hanging head-down) and blends into its own keys (GUARD first) over its first 18% and back over its last
+// 18%, so it chains with the idle with no pop; the swing itself is the game's keys, untouched
+// (the way out ends at 0.88: the last frames are the idle's, so the mace's trailing beat has settled when it hands over)
+const fromIdle = (q, ph, k = 0.18, e1 = 0.88, k1 = 0.18) => R.mixPose({ ...R.REST, ...RAW.idle.pose(0), blink: 0 }, { carry: 0, ...q, backswing: ph < 0.5 ? 1 : 0 }, R.EASE.io(R.clamp(ph / k, 0, 1)) * (1 - R.EASE.io(R.clamp((ph - (e1 - k1)) / k1, 0, 1))));
+{ const atk = RAW.attack.pose; RAW.attack = { ...RAW.attack, pose: (ph) => fromIdle(atk(ph), ph) }; }
 export const SIDE = {};
 // fourth pass: the walk's hips are set from the planted feet so the knees go straight at heel strike and mid-stance
 for (const k in RAW) SIDE[k] = { ...RAW[k], pose: (ph) => { const q = { ...spread(grow(RAW[k].pose(ph)), k === "walk" ? 0.75 : 1.3), walking: k === "walk" }; return k === "walk" ? straightWalk(q, BONES) : q; } };
+
+// the carry's grip: the standing pose hangs the mace's head CARRY_SLANT forward of straight down
+{ const sk = R.solve(SIDE.idle.pose(0), BONES); CARRY.f0 = forearm(sk.eN, sk.hdN); }
 
 const out = {}; export const PROBLEMS = [];
 for (const [name, draw] of [["front", drawFront], ["back", drawBack]]) {
@@ -459,7 +540,7 @@ for (const [name, draw] of [["front", drawFront], ["back", drawBack]]) {
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {
-  const b = bake({ w: name === "consecrate" ? 76 : W, h: name === "sanctuary" ? 70 : H, ox: OX, clip, bones: BONES, name, check: checkSide, draw: drawSide });
+  const b = bake({ w: name === "consecrate" ? 76 : W, h: name === "sanctuary" ? 70 : H, ox: OX, clip, bones: BONES, name, check: checkSideArm, draw: drawSide });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = { walk: out.walk, front: out.front, back: out.back, attack: out.attack, idle: out.idle, sanctuary: out.sanctuary, consecrate: out.consecrate };

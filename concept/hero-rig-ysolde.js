@@ -67,15 +67,34 @@ export const HEAD_FRONT = [
   "aIHHhhaaaaIIha",
 ];
 const mouthed = (rows, m) => (!m ? rows : rows.map((r, j) => (j === 9 ? r.slice(0, 7) + "RR" + r.slice(9) : j === 10 && m > 1 ? r.slice(0, 7) + "R" + r.slice(8) : r)));
-const MANTLE = [                                                                              // idle cols 6..23, rows 17..24, arms out
-  "..aaaaaaSaaSaIha..",
-  ".aSTTTTSawmaaHhaa.",
-  "aSTTTSSaaCcaaHhasa",
-  "aSTSSSSaSaaSahhasa",
-  "aSSSSSSSSSSSahhasa",
-  ".aSSSSSSSssssahaaa",
-  ".aassssaaaaaaaa...",
-  "...aaaa...........",
+// TRIAL B, THE COWL (owner: the old two-lobed mantle "almost reads like big breasts"): the mantle is a HOOD FALLEN BACK.
+// A thick rolled collar round the neck and over both shoulders, opening at the front in a V that points down to the
+// sternum, the crystal clasp at the V's point. Every edge is a straight diagonal (the hem steps 2-3 px a row toward the
+// point, the V 1 px a row); the roll shows as a lit crest along the V and one diagonal fold parallel to it, a dark
+// underside along the hem. No rounded lobes, no curved line under either side. It rides on C with the bodice.
+// Three-quarter (side clips): the near band wide over her back shoulder, the far band foreshortened under the hair strand
+// the idle drops over it; the V's point a little toward the way she faces.
+const MANTLE = [                                                                              // idle cols 6..23, rows 17..24; C = col 9, row 2
+  "..aaaaaaakkaaaaa..",
+  ".aTTTTSTaaaaassaa.",
+  "aTTSsSSTTaQqassssa",
+  "aTSSSsSSTTaqassssa",
+  ".aassSsSTTaaassaa.",
+  "...aaasssSaCaaaa..",
+  "......aaasacaaa...",
+  ".........aaaa.....",
+];
+// toward us: the same cowl face-on, symmetric in shape (centre col 9 = C), lit from the upper left (the screen-left band a
+// tone lighter: crest T on S; the right band crest S on s)
+const MANTLE_F = [
+  "..aaaaaaKkkaaaaaa..",
+  ".aTTTTTaaaaaSSSSsa.",
+  "aTSSsTTaQQqaSSsSssa",
+  "aTSSSsTTaqaSSsSsssa",
+  ".aassSsTaXaSsSssaa.",
+  "...aaSssaCasssaa...",
+  ".....aaasasaaa.....",
+  "........aaa........",
 ];
 const BELT = ["aaaaaaaa.", "allpppppa", "ammpppppa", "aaaaaaaaa"];                             // idle cols 13..21, rows 28..31
 const FOOT = ["aBBBba.", "abBbbba", ".aaaaa."], FOOT_TOE = ["aBba...", "aBBba..", ".abbba.", "..aaa.."];
@@ -88,17 +107,22 @@ const CRYSTAL_HOT = ["..aa..", ".aYXa.", "aYYYa.", "aYYYXa", "aXYYCa", ".aYXa."]
 
 // ---- from behind (concept/hero-new-ysolde-back.js; anchors N = col 19 row 17, C = col 19 row 19) ----
 const BHEAD = cut(B0, span(5, 16, 12, 25));                                                   // x0 12, y0 5
-// the mantle from behind, drawn to this body's shoulders (the round-22 one was cut for a wider back), lit upper left
+// the cowl from behind: the rolled collar across both shoulders, and the hood fallen back between the shoulder blades,
+// broad, its sides straight diagonals narrowing to a flat foot; it lies UNDER her hair, which falls whole down the middle,
+// so its folds and lower corners show either side of the hair. Lit rim on the left, the right half a tone down.
 const BMANTLE = [
   "....aaaaaaaaa....",
-  "..aaTTTTSSSSsaa..",
-  ".aTTTSSSSSSSsssa.",
-  "aTTSSSSSSSSSssssa",
-  "aTSSSSSSSSSsssssa",
-  "aSSSSSSSSSssssssa",
-  ".aassSSSSSssssaa.",
+  "..aaTTTTTSSSsaa..",
+  ".aTTTSSSSSSSssssa",
+  "aTSsSSSSSssssSssa",
+  "aTSsSSSSSssssSssa",
+  ".aTSsSSSSsssSssa.",
+  ".aTSsSSSSsssSssa.",
+  "..aSSsSSSssSssa..",
+  "..aSSsSSSssSssa..",
   "...aaaaaaaaaaa...",
-];                                                                                            // centre col 8, C on row 2
+];
+
 const BHAIR_TOP = cut(B0, span(16, 26, 16, 22));                                              // x0 16, y0 16: the tie and the hair over the mantle
 const BHAIR = cut(B0, { 27: [17, 22], 28: [17, 22], 29: [17, 22], 30: [17, 22], 31: [17, 22], 32: [17, 22], 33: [17, 22], 34: [17, 21], 35: [18, 20], 36: [18, 20] });   // x0 17, y0 27
 // the hair as the idle paints it: pale I for its body, H only on its lower-right edge and in a few strands
@@ -288,15 +312,33 @@ export const drawSide = (sh, F, o = {}) => {
   }
   const skD = o.dl ? { ...sk, C, N, sN, sF, eN, eF, hdN, hdF } : sk;
   // follow-through, simulated over the clip: the hair (4 links off the head), the hem (off the hips), the mantle's tail
-  const hairO = chain(clip, "hair", (q) => q.N[0] + (q.p.sway || 0) * 1.3, 4, 230, 7, 4)(F.ph);
+  // (hair, owner note 2026-12-14: a stiffer, better damped spring, capped at 3 px at the tip, so it sways as hair, not a board)
+  const hairO = chain(clip, "hair", (q) => q.N[0] + (q.p.sway || 0) * 1.3, 4, 600, 30, 3)(F.ph);
   const hemO = chain(clip, "hem", (q) => q.P[0] + (q.p.sway || 0) * 0.6, 2, 330, 9, 3.5)(F.ph);
   const tailO = chain(clip, "tail", (q) => q.C[0], 2, 300, 8, 3)(F.ph);
-  // the hair down her back: a chain from the back of the head, each link a beat behind the last, the tip overshooting
-  const hx = N[0], hy = N[1], [h0, h1, h2, h3] = hairO;
-  sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10 + h0 * 0.5, hy], [hx - 12 + h0, hy + 3], [hx - 13 + h1, hy + 8], [hx - 13 + h2, hy + 13.5], [hx - 12.5 + h3 * 0.8, hy + 18], [hx - 11 + h3 * 0.8, hy + 19.5], [hx - 9 + h3 * 0.8, hy + 18.5], [hx - 7.5 + h2, hy + 12], [hx - 7 + h1 * 0.5, hy + 5], [hx - 6, hy - 3]], HAIR, 1, { body: "hair" });
-  sh.line([hx - 9.5 + h0 * 0.6, hy + 2], [hx - 10.5 + h2, hy + 14], "H", 1.1);
-  // the mantle's tail behind her shoulders, trailing
-  sh.poly([[C[0] - 7.5, C[1] - 1.5], [C[0] - 3, C[1] + 1], [C[0] - 4 + tailO[1] * 0.6, C[1] + 7], [C[0] - 7.5 + tailO[1], C[1] + 8.5], [C[0] - 9.5 + tailO[0], C[1] + 3]], MANT, 1.5, MB);
+  // the hair down her back (owner note 2026-12-14: it read as one flat white sheet standing off her back). It HANGS: the
+  // root stays on the head, the lock lies close down her back behind the mantle (its inner edge tucked under the body, so
+  // no gap ever opens), tapers to two locks a little below the belt (the picked idle's length), and only the tip trails:
+  // the swing grows root 0 -> tip 1. Painted as the idle paints it: pale I body, H on the lower right and a strand down
+  // the middle into the split, h only where it tucks under the mantle's tail.
+  // When the chest leans back over the hips (a cast's gather) the lock lies along her back, not off the head in the air:
+  // its lower part follows the hips (lb, growing root 0 -> tip 1); leaning into a lunge it hangs out a little more. The
+  // swing back (off her back) is capped at 3 px at the tip; the inner edge hardly follows it, so it never opens a paddle.
+  const dPN = P[0] - N[0], lb = dPN > 0 ? Math.min(dPN, 3.5) : Math.max(dPN + 1.2, -1.5);
+  const hx = N[0], hy = N[1], [h0, h1, h2, h3] = hairO.map((v, i) => R.clamp(v + lb * [0.15, 0.5, 0.8, 1][i], -0.75 * (i + 1), 0.75 * (i + 1) + 3.5));
+  const inr = (v, k) => (v > 0 ? v * k : v * 0.25);
+  sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10.5, hy], [hx - 12 + h0 * 0.5, hy + 3], [hx - 13 + h1 * 0.6, hy + 7], [hx - 12.8 + h2 * 0.8, hy + 11], [hx - 12.2 + h3, hy + 15], [hx - 11.5 + h3, hy + 19], [hx - 10 + h3 * 0.9, hy + 16.5], [hx - 8.2 + h3 * 0.8, hy + 18], [hx - 4 + inr(h2, 0.9), hy + 13], [hx - 2.5 + inr(h1, 0.5), hy + 7], [hx - 3, hy + 1], [hx - 4, hy - 4]], HAIR, 1, { body: "hair" });
+  sh.line([hx - 9.5 + h1 * 0.6, hy + 7], [hx - 10 + h3 * 0.9, hy + 16], "H", 1.1);
+  sh.line([hx - 6.5 + inr(h1, 0.5), hy + 9], [hx - 5.5 + inr(h2, 0.8), hy + 13], "h", 1.1);
+  // the HOOD fallen back, lying down her back behind the shoulders (over the hair's root): straight sides closing to its
+  // point, which trails a beat behind; one diagonal fold from the collar to the point
+  // (owner: it "comes out a bit far ... separate from her body"): tucked in, its back edge no more than ~1 px past her
+  // back / the far sleeve, its mass in the gap between the far arm and the torso, its top under the collar; small swing
+  const t0 = R.clamp(tailO[0], -1.2, 1.2) * 0.5, t1 = R.clamp(tailO[1], -1.5, 1.5) * 0.6;
+  // it lies OVER the back of the bodice (z 4.6) and UNDER the far arm (5), so its mass shows in the gap between them
+  const hp = [C[0] - 5 + t1, C[1] + 10];
+  sh.poly([[C[0] - 8.5, C[1] - 2], [C[0] - 1.5, C[1] + 0.5], [C[0] - 2, C[1] + 6.5], hp, [C[0] - 9.2 + t0, C[1] + 4.5], [C[0] - 9.5 + t0 * 0.5, C[1] + 1]], MANT, 4.6, MB);
+  sh.line([C[0] - 6, C[1] + 0.5], [hp[0] + 0.5, hp[1] - 2], "s", 4.65);
   // the legs walk under the robe (tapered: thigh > knee > shin); only the boots (and a lifted shin) show below the hem
   const leg = (h, k, an, z, lift, ang) => {
     sh.tube([h, k, an], [2.9, 2.4, 2.1], { d: "b", b: "B", l: "B" }, z);
@@ -345,7 +387,7 @@ export const drawSide = (sh, F, o = {}) => {
     eF2 = r.mid; hdF2 = r.end;
   }
   // raised to gesture (open hand, a point, the grip): the whole free arm passes IN FRONT of the staff, under the head
-  const fore = ka > 0.5 && (p.palm > 0.5 || p.point > 0.5 || g2 > 0.5), fz = fore ? 6.62 : ka > 0.5 ? 6.2 : 5;
+  const fore = ka > 0.5 && (p.palm > 0.5 || p.point > 0.5 || g2 > 0.5), fz = fore ? 6.62 : ka > 0.01 || p.aF[0] > 0.7 ? 6.2 : 5;   // raised forward (past ~40 deg) or swung round: in front of the cowl (owner: the arm went "through" it)
   sleeve(sh, sF2, eF2, hdF2, fz, -tailO[0] * 0.4);
   freeHand(sh, eF2, hdF2, ka > 0.5 ? Math.max(fz, 6.6) : fz, p);
   // the staff arm's sleeve (under the mantle's edge, under the head)
@@ -355,6 +397,15 @@ export const drawSide = (sh, F, o = {}) => {
   // the neck under the head (so a lifted or thrown head never opens a gap over the mantle) and hair behind it
   sh.poly([[N[0] - 1.5, N[1] - 3], [N[0] + 5, N[1] - 3], [C[0] + 5, C[1] - 0.5], [C[0] - 1.5, C[1] - 0.5]], { d: "k", b: "k", l: "K" }, 5.9);
   sh.poly([[N[0] - 6, N[1] - 8], [N[0] - 1, N[1] - 8], [N[0] - 1, C[1] + 1], [N[0] - 7, C[1] + 1]], HAIR, 5.95);
+  // THE STRAND IN FRONT (owner, 2026-12-14: "her one strand in the front" never moved: it was part of the cowl stamp).
+  // The pale lock that falls from the near side of her face over the cowl's front is its own poly now, joined to the
+  // head stamp's strand pixels (its root), its tip swaying a beat behind the head (2 springs, up to 1.5 px at the tip).
+  // Painted as the idle: pale I, h down its shaded right side. The cowl stamp under it is painted whole (far band).
+  {
+    const sp = chain(clip, "strand", (q) => q.N[0] + (q.p.sway || 0) * 1.3, 2, 500, 25, 1.5)(F.ph), [s0, s1] = sp;
+    const hr = Math.round(sh.gx(N[0])) - sh.ox, hv = N[1];
+    sh.poly([[hr + 2.6, hv - 3], [hr + 6.6, hv - 3], [hr + 6.6 + s0, hv + 1.5], [hr + 6.8 + s1, hv + 4.8], [hr + 4.7 + s1, hv + 6.6], [hr + 2.4 + s1, hv + 4.8], [hr + 2.6 + s0, hv + 1.5]], { d: "h", b: "I", l: "I" }, 6.05, { body: "hair" });
+  }
   sh.stamp(mouthed((p.blink || 0) > 0.5 ? HEAD_BLINK : HEAD, Math.round(p.mouth || 0)), N[0], N[1], 7, { ax: 7, ay: 12 });
   // the thrust's streak: a trail of spell light from where the crystal was a beat ago
   if ((o.name === "attack" || o.name === "storm") && a > 0.3) {
@@ -431,24 +482,59 @@ const drawView = (sh, F, s) => {
   const elb = [sx + staffSide * 9.5, (held.sh[1] + fist[1]) / 2 + 0.5];
   sleeve(sh, held.sh, elb, [fist[0] - staffSide * 1, fist[1] - 0.5], 5.2, -lagS);
   if (s > 0) {
-    // toward us: the hair down her back shows past her near shoulder, swaying a beat behind
-    const hx = V.N[0], hy = V.N[1] + by, [f0, f1, f2, f3] = chain(SIDE.walk, "hairF", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph);
-    sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10, hy], [hx - 12 + f0, hy + 3], [hx - 13 + f1, hy + 8], [hx - 13 + f2, hy + 15], [hx - 12 + f3, hy + 18.5], [hx - 9 + f3, hy + 18], [hx - 7.5 + f2, hy + 11], [hx - 7, hy + 4], [hx - 6, hy - 3]], { d: "h", b: "H", l: "I" }, 1);
-    sh.line([hx - 9.5, hy + 2], [hx - 10.5 + f2, hy + 15], "H", 1.1);
-    sh.stamp(MANTLE, cx, C[1] + by, 6, { ax: 9, ay: 2, ...MB });
+    // toward us (owner note 2026-12-14: it flicked out to screen left only): the hair falls down her back on BOTH sides
+    // of the neck, a lock showing past each shoulder (the far, screen-right one a tone darker), tapering to a split tip;
+    // both tips sway together a beat behind, 1-1.5 px, the roots fixed on the head
+    const hx = V.N[0], hy = V.N[1] + by, [, f1, f2, f3] = chain(SIDE.walk, "hairF", (q) => (q.p.sway || 0) * 1.6, 4, 400, 20, 1.5)(ph);
+    const lock = (m, mat) => sh.poly([[hx + m * 5, hy - 7], [hx + m * 8.5, hy - 2], [hx + m * 11, hy + 2], [hx + m * 12 + f1 * 0.5, hy + 6], [hx + m * 11.8 + f2 * 0.8, hy + 10], [hx + m * 10.8 + f3, hy + 14], [hx + m * 9.7 + f3 * 0.9, hy + 12.4], [hx + m * 8.6 + f3 * 0.8, hy + 13.4], [hx + m * 6 + f2 * 0.3, hy + 8], [hx + m * 4.5, hy - 2]], mat, 1, { body: "hair" });
+    lock(-1, HAIR); lock(0.95, { d: "h", b: "H", l: "H" });
+    sh.line([hx - 10 + f1 * 0.5, hy + 3], [hx - 9.7 + f3 * 0.9, hy + 12], "H", 1.1);
+    // the cowl rides with the HEAD's column (owner: it moved "too blocky" toward us: it swayed a pixel or two out of step
+    // with the head and belt); same rows as the head and belt (C + by)
+    sh.stamp(MANTLE_F, V.N[0], C[1] + by, 6, { ax: 9, ay: 2, ...MB });
+    // the hair framing her face (owner: "her one strand in the front"): the two front locks run on from the head stamp's
+    // framing hair 2-3 px down onto the collar, their tips swaying with the fall behind (up to about 1 px), roots on the head
+    {
+      const hr = Math.round(sh.gx(V.N[0])) - sh.ox;
+      const flock = (x0, mat) => sh.poly([[hr + x0 - 0.4, hy - 3], [hr + x0 + 3.6, hy - 3], [hr + x0 + 3.6 + f1 * 0.4, hy], [hr + x0 + 3.4 + f2 * 0.7, hy + 1.6], [hr + x0 + 1.6 + f2 * 0.7, hy + 2.9], [hr + x0 - 0.2 + f2 * 0.7, hy + 1.6], [hr + x0 - 0.4 + f1 * 0.4, hy]], mat, 6.05, { body: "hair" });
+      flock(-7, { d: "H", b: "I", l: "I" }); flock(2, { d: "h", b: "I", l: "I" });
+    }
     sh.stamp(HEAD_FRONT, V.N[0], V.N[1] + by, 7, { ax: 7, ay: 12 });
   } else {
     // from behind (the BACK stack: staff lowest, arms over the robe, mantle, then the hair curtain, the head on top)
-    sh.stamp(BMANTLE, cx, C[1] + by, 6, { ax: 8, ay: 2, ...MB });
-    sh.stamp(BHAIR_TOP, V.N[0], C[1] + by, 7, { ax: 3, ay: 3 });
-    // the hair below the tie: a chain swinging side to side a beat behind the sway, the tip overshooting
-    const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph), nx = V.N[0];
-    sh.poly([[nx - 2.5, C[1] + by + 3], [nx + 3.5, C[1] + by + 3], [nx + 3.5 + g0, C[1] + 8], [nx + 3 + g1, C[1] + 12], [nx + 2 + g2, C[1] + 15.5], [nx + 0.5 + g3, C[1] + 18], [nx - 1.5 + g2, C[1] + 15.5], [nx - 2.5 + g1, C[1] + 11], [nx - 3 + g0, C[1] + 7]], HAIR, 6.9, { body: "hair" });
-    sh.line([nx + 0.5, C[1] + 4], [nx + 0.5 + g2, C[1] + 15], "H", 6.95);
+    // the cowl UNDER the hair (lead's review: her long hair falls whole over it from the tie down); the hood is broad so
+    // its collar, folds and lower corners show either side of and below the hair
+    sh.stamp(BMANTLE, cx, C[1] + by, 6.5, { ax: 8, ay: 2, ...MB });
+    // the tie alone stays a stamp (BHAIR_TOP's first row, as the owner liked it); the hair below it is ONE poly on the chain
+    sh.stamp(BHAIR_TOP.slice(0, 1), V.N[0], C[1] + by - 3, 7, { ax: 3, ay: 0 });
+    // the hair below the tie (owner, 2026-12-14: "the walking away looks unchanged"): a FULL fall down her back over the
+    // hood, widening from the tie to the shoulder blades and tapering to a two-lock tip; it swings side to side a beat
+    // behind the walk's sway, the swing growing root 0 -> tip 1 (tip about +-3 px, alternating with the steps). Painted as
+    // the idle: pale I body, H on the shaded right / underside, an H strand into the split, an h shade down the right lock.
+    // (owner, 2026-12-14: "the top half of her hair doesnt move"): the WHOLE fall is one poly from under the tie, the
+    // root fixed there, the shoulders taking about 1 px of the swing, growing to the tip's +-3 px
+    const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 2.6, 4, 300, 16, 3)(ph), nx = Math.round(sh.gx(V.N[0])) - sh.ox, ty = C[1] + by;
+    sh.poly([[nx - 2.5, ty - 3.6], [nx + 3.5, ty - 3.6], [nx + 3.6 + g0 * 0.5, ty + 0.5], [nx + 4.6 + g1 * 0.55, ty + 5.5], [nx + 5.4 + g1 * 0.75, ty + 10], [nx + 5 + g2 * 0.85, ty + 14], [nx + 3.6 + g3, ty + 17.5], [nx + 2.6 + g3, ty + 20], [nx + 1.1 + g3 * 0.95, ty + 17.6], [nx - 0.6 + g3, ty + 19.4], [nx - 2.6 + g2 * 0.85, ty + 16], [nx - 4.2 + g1 * 0.7, ty + 11], [nx - 4.2 + g1 * 0.55, ty + 6.5], [nx - 3.4 + g0 * 0.5, ty + 1.5]], HAIR, 6.9, { body: "hair" });
+    sh.line([nx + 0.5, ty - 2], [nx + 0.5 + g1 * 0.5, ty + 6], "H", 6.95);
+    sh.line([nx + 0.5 + g1 * 0.5, ty + 6], [nx + 1.1 + g3 * 0.95, ty + 17], "H", 6.95);
+    sh.line([nx + 1.5, ty - 2], [nx + 2.4 + g0 * 0.5, ty + 3], "H", 6.95);
+    sh.line([nx - 2 + g0 * 0.5, ty + 4], [nx - 1.6 + g2 * 0.85, ty + 14], "H", 6.95);
+    sh.line([nx + 2.5 + g0 * 0.5, ty + 1], [nx + 3.4 + g1 * 0.7, ty + 9], "h", 6.95);
+    sh.line([nx + 3.4 + g1 * 0.7, ty + 9], [nx + 2.8 + g2 * 0.9, ty + 15], "h", 6.95);
     sh.stamp(BHEAD, V.N[0], V.N[1] + by, 8, { ax: 7, ay: 12 });
   }
   return V;
 };
+
+// THE FREE ARM IN THE CASTS (owner: "that right arm in attack breaks dramatically ... It can stay down or maybe raise it
+// up slightly, but it doesnt need to grab the staff", also thunderclap and chain storm): it never reaches across to the
+// staff. It hangs at her side, draws back a touch while the light gathers, lifts LOW and forward with an open hand at the
+// strike (never above about chest height: aF under 0.7, so it stays a short sleeve beside her, behind the cowl's front),
+// then settles. Only the arm's own keys (aF, palm); the staff arm, trunk, head, staff, light and timing are untouched.
+const freeArm = (keys) => (ph) => { const q = R.sampleKeys(keys.map(([t, a, palm = 0, e = "io"]) => ({ t, e, p: { aF: a, palm } })), ph); return { aF: q.aF, palm: q.palm }; };
+const FREE_ATTACK = freeArm([[0, [0.1, 0.9, 0]], [0.3, [0.0, 0.9, 0]], [0.5, [-0.12, 0.9, 0]], [0.6, [0.55, 0.86, 0], 1, "in3"], [0.74, [0.62, 0.86, 0], 1, "out"], [0.88, [0.25, 0.9, 0], 0], [1, [0.1, 0.9, 0]]]);
+const FREE_STORM = freeArm([[0, [0.1, 0.9, 0]], [0.1, [0.0, 0.9, 0]], [0.46, [-0.22, 0.9, 0]], [0.56, [0.55, 0.86, 0], 1, "in3"], [0.66, [0.64, 0.86, 0], 1, "out"], [0.8, [0.35, 0.88, 0], 1], [0.91, [0.12, 0.9, 0], 0], [1, [0.1, 0.9, 0]]]);
+const FREE_THUNDER = freeArm([[0, [0.1, 0.9, 0]], [0.12, [-0.05, 0.9, 0]], [0.38, [0.35, 0.88, 0], 1, "over"], [0.5, [0.42, 0.88, 0], 1], [0.6, [0.62, 0.86, 0], 1, "in3"], [0.7, [0.5, 0.87, 0], 1, "out"], [0.8, [0.4, 0.88, 0], 1], [0.88, [0.2, 0.9, 0], 0], [1, [0.1, 0.9, 0]]]);
 
 // ---- the game's clips, scaled ----
 export const SIDE = {
@@ -460,14 +546,15 @@ export const SIDE = {
   // the light builds (ph 0.05-0.56), the DRIVE throws chest and head forward with the lunge, and the settle comes back.
   attack: { ...GAME.attack, pose: (ph) => {
     const g = GAME.attack.pose(ph), k = R.clamp((g.lean || 0) / 0.24, 0, 1), gath = ph > 0.05 && ph < 0.56 ? Math.sin(Math.PI * (ph - 0.05) / 0.51) : 0;
-    return spread({ ...g, aN: [g.aN[0] + 0.35 * k, g.aN[1], g.aN[2]], lean: (g.lean || 0) - 0.2 * gath + 0.06 * k, hy: (g.hy || 0) - 0.9 * gath, hx: (g.hx || 0) - 0.8 * gath + 1.6 * k }, 2.5);
+    return spread({ ...g, ...FREE_ATTACK(ph), aN: [g.aN[0] + 0.35 * k, g.aN[1], g.aN[2]], lean: (g.lean || 0) - 0.2 * gath + 0.06 * k, hy: (g.hy || 0) - 0.9 * gath, hx: (g.hx || 0) - 0.8 * gath + 1.6 * k }, 2.5);
   } },
 
   // IDLE: the game's own (8 frames, 2 s): a breath (rise), the crystal's light breathing a beat behind (glow), the hair
   // swaying with it, a blink. Standing in the ready's stance.
   idle: { ...GAME.idle, pose: (ph) => spread(GAME.idle.pose(ph), 2.5) },
 
-  // CHAIN STORM (keyed; the game has no pose for it): a big TWO-HANDED cast. Anticipation: she winds the other way, the
+  // CHAIN STORM (keyed; the game has no pose for it): a big cast, ONE-handed now (owner: the free arm never grabs the
+  // staff; its keys below are overridden by FREE_STORM). Anticipation: she winds the other way, the
   // free hand closing on the shaft, the staff drawn back over her shoulder, chest back, head back, the light gathering
   // to a crackle; the drive (in3): a lunge, both hands thrust the staff at the foe and the bolt leaves the crystal (it
   // forks on to a second foe as it breaks up); overshoot (out) a touch further; recoil; settle to the ready.
@@ -481,7 +568,7 @@ export const SIDE = {
     { t: 0.8, e: "io", p: { ...READY_G, slide: 6, rx: 1.4, drop: 0.8, lean: 0.1, twist: 0.4, hx: 0.3, aN: [0.9, 0.95, 0], aF: [0.8, 0.9, 0], grip2: 0.4, glow: 0.8, crackle: 0.2, bolt: 0.35, fN: [-2.6, 0], fF: [4, 0] } },
     { t: 0.91, e: "io", p: { ...READY_G, slide: 1, rx: 0.1, drop: 0.2, lean: -0.015, aN: [0.95, 0.86, 0], glow: 0.3, fN: [-1.9, 0], fF: [2.3, 0] } },
     { t: 1, e: "io", p: { ...READY_G, slide: 0 } },
-  ], ph), bolt: ph < 0.53 ? 0 : ph < 0.66 ? 1 : ph < 0.74 ? 0.75 : ph < 0.86 ? 0.35 : 0 }, 2.5) },
+  ], ph), grip2: 0, ...FREE_STORM(ph), bolt: ph < 0.53 ? 0 : ph < 0.66 ? 1 : ph < 0.74 ? 0.75 : ph < 0.86 ? 0.35 : 0 }, 2.5) },
 
   // THUNDERCLAP: the game's `sky` (raise, hold, crackle, hold) made 14 frames. Anticipation: she sinks and dips the staff;
   // the raise (the arm straightens, its elbow changes fold only while straight, then lifts overhead, the wrist keeping
@@ -501,7 +588,7 @@ export const SIDE = {
     { t: 0.88, e: "lin", p: { ...READY_G, rise: 0.38, lean: -0.01, hy: -0.1, aN: [1.6, 1.02, 0], aF: [0.95, 0.9, 0], glow: 0.58 } },
     { t: 0.95, e: "out", p: { ...READY_G, drop: 0.4, lean: 0.02, hy: 0.2, aN: [0.85, 0.84, 0], aF: [0.2, 0.88, 0], glow: 0.3 } },
     { t: 1, e: "io", p: READY_G },
-  ], ph), ring: ph < 0.58 ? 0 : R.clamp((ph - 0.58) / 0.3, 0.12, 1) }, 2.5) },
+  ], ph), ...FREE_THUNDER(ph), ring: ph < 0.58 ? 0 : R.clamp((ph - 0.58) / 0.3, 0.12, 1) }, 2.5) },
 };
 export { spread, READY_G, K };
 const out = {}; export const PROBLEMS = [];
