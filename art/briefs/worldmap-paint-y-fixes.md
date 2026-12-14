@@ -221,3 +221,33 @@ Polish list for the whole continent (plateau=c is the map now), the lead's, in o
 5. The fen: more than one dark tone from far up (pools, reed beds, pale sedge strands, carr).
 6. The vale: east-bank woods green down to the first step; meadow detail along the Eldbourne (bars, gravel, reeds).
 7. The Crownlands' new woods less round and even; field edges on step lips follow the lip.
+
+## Round 6: the owner's drawn marches (2026-12-14)
+
+On the zones / levels / paths page the owner drew on the whole-continent picture (`z1_all`) and wrote:
+"drawn and left notes! ask me any questions". The note on the picture, word for word: "yellow start, white
+path, res finish. hallowfen looks good. For corwnlands im thinking the marshal was waiting for them with a
+foritified cliff edge where i drew the black like in the crownlands. so they hop on a boat and go to the island,
+fight once there, then move on through the rest of the crownlands."
+
+The drawing: `art/briefs/ref/worldmap-zones-drawn.png` (rendered over the map) and `.json` (raw, 0-1
+picture coordinates; the picture is the whole map, 1520 x 1430 units). Read it back with
+`NODE_PATH=$(npm root -g) node scripts/draw-readback.cjs`. Yellow ring = a zone's first level, white = the
+march, red ring = its last level (the boss).
+
+The lead's reading, in map units (to be confirmed by the owner where marked ?):
+- **Greenwood.** Start at the far SOUTH (384,1240). North to about (400,880), west to (315,840) and round
+  the south-west woods, north by (330,700) to (350,630), then north-east across the meadow by (450,440) and
+  (590,360). A first finish at (702,428) is scribbled out in black (?); the finish is the north tip at
+  (630,238), by the root of the Ravenbeak.
+- **Rimewater.** Start (820,180), east over the north to (1100,278), south down the middle by (1060-1200,
+  400-690), finish on the Jarl's Ness (1302,774). Close to today's stops.
+- **Hollowfen.** "looks good": unchanged. (One stray white dot at (1157,1148).)
+- **Crownlands.** Start on the south-bay peninsula (982,1090), west to (744,1027). A black bar from about
+  (714,965) to (643,1059) west of that is the Lord Marshal's fortified cliff edge: the march cannot go on
+  west. So: by BOAT from (744,1025) to the bay's island (the islet at about (828,960)), ONE level fought on
+  the island, on by boat to the north shore at about (953,833), then one anticlockwise coil: north-west to
+  (880,600), west along the plateau's north to (560,700), south and round to (640,860), east to (750,840)
+  and in to the Citadel on the river island, finish (762,738).
+- The layout's shapes do not change (the layout stands). Only stops, marches and the places that go with
+  them move.
