@@ -52,6 +52,7 @@ export function build(W, M) {
   genCreeks(W, X);
   genOxbows(W, X);
   genLakeLinks(W, X);
+  genFalls(W, X);
   X.built = true; index(X);
   const wa0 = W.waterAt, nt0 = W.noTrees;
   W.waterAt = (x, y) => {
@@ -886,88 +887,132 @@ function bankLayer(S, W) {
 }
 export { waterLayer, bankLayer };
 
-// ------------------------------------------------------------------ the Kingsgate fall (owner note 3, 2026-12-14)
-// The Aldwater leaves the Rimewater's height through the Kingsgate Gorge in a FALL: the river comes to a rock lip, drops
-// (white water streaked down the face), churns in a plunge pool with spray and a ring of wet rock, crags either side,
-// then runs on over the plateau. world.js leaves the river climbing there (the snow side's river lies lower than the
-// plateau's) with a pit between, so this layer reshapes the height locally (from world coordinates only: seam-safe):
-// the upstream reach and its banks are raised to a lip, the pit is filled, the pool sunk a little, then the colours.
-// The lip faces the flow's way (south-west), so the camera (from the south) sees the face. Runs before `banks`.
-const FALL = { x: 989, y: 574, ux: -0.45, uy: 0.893, top: 32, ledge: 28, pool: 23, half: 3.2, ox: -0.87, oy: 0.49 };
-// the crags beside the throat: per side, [l from, l to, height above the lip, front s, back s]
-// (the advisor's 2 / 3 / 4 above the lip stood as 10-unit towers on the low snow-side ground: they step DOWN outward instead)
-const CRAGS = [[3.4, 8.2, 2, -1.2, 6], [8.2, 12.8, 0, -0.2, 7.5], [12.8, 17.5, -2.5, 0.8, 8.5]];
-const CR = { t: 0, jag: 0 };
+// ------------------------------------------------------------------ falls and cascades (owner notes 3, r2; 2026-12-14)
+// Read from the WORLD's bed, not invented: build() walks every river's painted centre line and finds each DROP (the bed
+// falling >= FALL_MIN within FALL_SPAN units). world.js lays each drop as a ramp; this layer gathers that same drop into
+// steps (no height is added: every step's top and foot are the bed's own heights at the drop's two ends, and the change
+// fades out across the banks), so the projection draws a FACE the camera sees on any drop whose flow heads south:
+//   the main fall (the biggest, the Kingsgate gap): a tall tier and a short ledge, a bowed lip, white water streaked down
+//     the face with a rock rib (two strands), a compact plunge pool on the low side, wet rock at its foot, gorge cheeks in
+//     the Rimewater's rock
+//   a cascade (another south-facing drop): 3 low white steps the river's width
+//   rapids (a drop heading across the screen, or a small river): foam dashes only, heights untouched
+// The water above a fall stays calm; the rapids come after it. Seam-safe: everything from world values.
+const FALL_MIN = 3, FALL_SPAN = 20;
+function genFalls(W, X) {
+  const out = [];
+  (W.rivers || []).forEach((r, ri) => {
+    const L = r.line || r.pts; if (!L || L.length < 2) return;
+    const P = [];                                        // the line every 1 unit
+    for (let i = 0; i + 1 < L.length; i++) {
+      const [ax, ay] = L[i], [bx, by] = L[i + 1], l = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(l));
+      for (let t = 0; t < n; t++) P.push([ax + (bx - ax) * t / n, ay + (by - ay) * t / n]);
+    }
+    P.push(L[L.length - 1]);
+    const H = P.map(([x, y]) => W.heightAt(x, y));
+    for (let i = 0; i + 4 < P.length;) {
+      let bj = -1, bd = 0;
+      for (let j = i + 4; j <= Math.min(P.length - 1, i + FALL_SPAN); j++) if (H[i] - H[j] > bd) { bd = H[i] - H[j]; bj = j; }
+      if (bd < FALL_MIN) { i++; continue; }
+      // the first point that falls FALL_MIN is the drop's edge, not its top: take the start in reach with the biggest drop
+      for (let a0 = i + 1; a0 <= Math.min(P.length - 5, i + FALL_SPAN); a0++)
+        for (let j = a0 + 4; j <= Math.min(P.length - 1, a0 + FALL_SPAN); j++) if (H[a0] - H[j] > bd + 0.05) { bd = H[a0] - H[j]; bj = j; i = a0; }
+      let a = i; while (a + 1 < bj && H[a + 1] > H[i] - 0.05 * bd) a++;            // where the fall really starts
+      let b = bj; while (b - 1 > a && H[b - 1] < H[bj] + 0.04 * bd) b--;               // and ends (the whole drop)
+      const [ux, uy] = P[a], [fx, fy] = P[b], l = Math.hypot(fx - ux, fy - uy) || 1, dx = (fx - ux) / l, dy = (fy - uy) / l;
+      const q = W.rivIx.near((ux + fx) / 2, (uy + fy) / 2, 8), hw = q ? q.s.hw : (r.w || 2) / 2;
+      out.push({ ri, x: (ux + fx) / 2, y: (uy + fy) / 2, ux, uy, fx, fy, dx, dy, len: l, hU: H[a], hF: H[b], drop: H[a] - H[b], hw,
+        kind: dy > 0.3 && hw >= 1.2 ? "cascade" : "rapids" });
+      i = bj + 4;
+    }
+  });
+  // the main fall: the biggest south-facing drop on a river that comes off the Rimewater (the Kingsgate gap)
+  let best = null; for (const f of out) if (f.kind === "cascade" && W.regionAt(f.ux, f.uy) === 1 && (!best || f.drop > best.drop)) best = f;
+  if (!best) for (const f of out) if (f.kind === "cascade" && (!best || f.drop > best.drop)) best = f;
+  if (best) best.kind = "fall";
+  X.falls = out;
+}
+export const falls = (W) => ensure(W).falls || [];
 function fallLayer(S, W) {
-  const { gw, gh, px, sun } = S, F = FALL, nx = F.uy, ny = -F.ux, a1 = 1 / px;
+  const X = ensure(W); if (!X.falls) return;
+  const { gw, gh, px, sun } = S, a1 = 1 / px, mid = px >= 2;
   const x0 = S.xs(0), x1 = S.xs(gw - 1), y0 = S.ys(0), y1 = S.ys(gh - 1);
-  if (x1 < F.x - 50 || x0 > F.x + 50 || y1 < F.y - 50 || y0 > F.y + 50) return;
-  const fpx = F.x + F.ux * 1.6, fpy = F.y + F.uy * 1.6;               // the foot of the fall (under the ledge)
-  const rv = rampsOf(MM.RID ? MM.RID.crown : 0).river5;
-  const rock = MM.REGIONS[1].rock || DEF_FACE, wetR = R("#1e2226", "#2a3034", "#384046");
   const WHITE = [236, 244, 246], FOAM = [206, 232, 236], PALE = [170, 214, 220];
+  const rock = MM.REGIONS[1].rock || DEF_FACE, wetR = R("#1e2226", "#2a3034", "#384046");
   const put = (k, c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
-  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
-    const k = j * gw + i, x = S.xs(i), y = S.ys(j), dx = x - F.x, dy = y - F.y;
-    if (dx * dx + dy * dy > 50 * 50 || !S.land[k] && S.kind[k] !== WK.RIVER) continue;
-    const s = -(dx * F.ux + dy * F.uy), l = dx * nx + dy * ny, al = Math.abs(l);
-    const water = S.kind[k] === WK.RIVER, h0 = S.h[k];
-    // the pool: a teardrop along the real outflow, its round head at the foot
-    const pa = (x - fpx) * F.ox + (y - fpy) * F.oy, pb = -(x - fpx) * F.oy + (y - fpy) * F.ox;
-    const prof = pa < -2 ? 0 : pa < 1.5 ? Math.sqrt(Math.max(0, 1 - ((pa - 1.5) / 3.5) ** 2)) : Math.max(0, 1 - (pa - 1.5) / 5.5);
-    const inPool = s < 0 && Math.abs(pb) < 3 * prof, rf = Math.hypot(x - fpx, y - fpy);
-    // ---- the crags (stepped blocks either side)
-    let crag = null;
-    if (al >= CRAGS[0][0]) for (const C of CRAGS) {
-      const jag = (h2(Math.floor(l + 40), 0, 931) - 0.5) * 1.2 + (vn(x / 1.3, y / 1.3, 939) - 0.5) * 0.9;
-      const tB = F.top + C[2] - 0.35 * Math.max(0, s - C[3]) - 0.25 * (al - C[0]);
-      if (al >= C[0] + (vn(x / 2, y / 2, 941) - 0.5) * 0.8 && al < C[1] && s >= C[3] + jag && s < C[4] + jag * 2 && tB > h0 + 0.8) { crag = C; CR.t = tB; CR.jag = jag; break; }
-    }
-    // ---- height
-    if (crag) S.h[k] = CR.t;
-    else if (s >= 0) {
-      const wl = sstep(8, 4.5, al) * sstep(45, 33, s), t = F.top - 0.2 * s;
-      if (t > h0) S.h[k] = h0 + (t - h0) * wl;
-    } else if (s >= -1.6 && al < F.half) S.h[k] = F.ledge;
-    else if (al < 16 && s > -20) {
-      if (water || inPool) S.h[k] = F.pool + Math.max(0, h0 - F.pool) * sstep(-7, -18, s);
-      else { const wl = sstep(16, 8, al) * sstep(-20, -10, s); S.h[k] = Math.max(h0, lerp(h0, F.pool + 1.2 + Math.max(0, al - 3) * 0.5, wl)); }
-    }
-    // ---- colour
-    if (crag) {
-      const front = s < crag[3] + CR.jag + 0.7, east = Math.sign(l) > 0 ? crag[1] - al < 0.6 : al - crag[0] < 0.6;
-      const crev = Math.abs(((al - crag[0]) % 2.3) - 1.15) < a1 * 0.5 && !front;
-      put(k, east || crev ? rock[0] : front ? rock[2] : rock[4 - (crag[2] > 3 ? 1 : 0)]); S.noTree[k] = 1;
-    } else if (s >= 0 && al < F.half && s < 0.45 + 1.6 * (1 - (al / F.half) ** 2)) {
-      // the lip: the southernmost high sample of each column is drawn down the face. Bands 2-4 px wide, white in the middle,
-      // pale on the outer two px, one rock rib (two strands)
-      const n = h2(Math.floor(x * px / 3), 0, 911);
-      put(k, Math.abs(l - 1) < a1 ? rock[2] : al > F.half - 2 * a1 ? PALE : n < 0.62 ? WHITE : FOAM); S.noTree[k] = 1;
-    } else if (s >= 0 && s < 1.7 && al < 8.5 && !water) {
-      put(k, rock[2]); S.noTree[k] = 1;
-    } else if (s >= -1.6 && s < 0 && al < F.half) {
-      // the ledge: its south row smears down the lower face (streaks), the rest a foam line
-      const n = h2(Math.floor(x * px / 3), 1, 911);
-      put(k, s < -1.6 + 1.5 * a1 ? (Math.abs(l - 1) < a1 ? rock[1] : n < 0.6 ? WHITE : FOAM) : WHITE); S.noTree[k] = 1; S.kind[k] = WK.RIVER;
-    } else if (s >= 1.7 && s < 5 && water && al < 3.5) {
-      // rapids: a few 1-px foam dashes along the flow, 3-5 px long
-      for (const ln of [-1.6, -0.3, 0.9, 2.1]) {
-        if (Math.abs(l - ln) >= a1 * 0.5) continue;
-        const u = s * px + ln * 7, seg = Math.floor(u / 9), len = 3 + Math.floor(h2(seg, Math.round(ln * 10), 933) * 3);
-        if (u - seg * 9 < len && h2(seg, Math.round(ln * 10), 935) < 0.7) put(k, FOAM);
+  for (const F of X.falls) {
+    const R0 = F.len / 2 + F.hw + 14;
+    if (x1 < F.x - R0 || x0 > F.x + R0 || y1 < F.y - R0 || y0 > F.y + R0) continue;
+    const main = F.kind === "fall", casc = F.kind === "cascade", nx = -F.dy, ny = F.dx, hw = F.hw;
+    const half = F.len / 2, rv = rampsOf(MM.RID ? MM.RID.crown : 0).river5;
+    // the steps along s (+ upstream, 0 at the drop's middle): [s of the lip, height above it, height below it]
+    const D = F.drop, steps = main ? [[0.8, F.hU, F.hF + 0.3 * D], [-0.8, F.hF + 0.3 * D, F.hF]]
+      : casc ? [[half * 0.45, F.hU, F.hU - D / 3], [0, F.hU - D / 3, F.hU - 2 * D / 3], [-half * 0.45, F.hU - 2 * D / 3, F.hF]] : [];
+    const stepH = (s) => { let h = F.hU; for (const [ls, , lo] of steps) if (s < ls) h = lo; return h; };
+    const lipW = main ? Math.max(3, hw * 1.05) : hw;                         // half the lip's width
+    const fpx = F.x - F.dx * (0.8 + 0.4), fpy = F.y - F.dy * 0.0;            // (unused y kept for clarity)
+    const footX = F.x + F.dx * 1.2, footY = F.y + F.dy * 1.2;                // the foot of the main fall (below the ledge)
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+      const k = j * gw + i, x = S.xs(i), y = S.ys(j), ddx = x - F.x, ddy = y - F.y;
+      if (Math.abs(ddx) > R0 || Math.abs(ddy) > R0 || (!S.land[k] && S.kind[k] !== WK.RIVER)) continue;
+      const s = -(ddx * F.dx + ddy * F.dy), l = ddx * nx + ddy * ny, al = Math.abs(l);
+      if (Math.abs(s) > half + 9 || al > hw + 10) continue;
+      const water = S.kind[k] === WK.RIVER, ax = S.AX + i - 1, ay = S.AY + j - 1;
+      // ---- heights: the bed's ramp gathered into steps (the same top and foot), fading out across the banks
+      if (steps.length && Math.abs(s) <= half) {
+        const bed = F.hF + (F.hU - F.hF) * (s + half) / (2 * half), wl = sstep(hw + (main ? 8 : 4), hw + (main ? 3 : 1), al);
+        S.h[k] += (stepH(s) - bed) * wl;
       }
-    } else if (inPool || (water && s < 0 && rf < 6)) {
-      // the pool: dark water, a white crescent at the foot, two broken foam arcs
-      const ang = Math.floor(Math.atan2(y - fpy, x - fpx) * 6);
-      const arc = (r) => Math.abs(rf - r) < a1 * 0.6 && h2(ang, Math.round(r * 2), 937) < 0.6;
-      put(k, rf < 1.5 ? WHITE : arc(2.5) || arc(4) ? FOAM : rv[3]);
-      S.kind[k] = WK.RIVER; S.noTree[k] = 1;
-    } else if (s < 0 && !water && rf < 4.2 && al < 6) {
-      put(k, wetR[(dx * sun.dir[0] + dy * sun.dir[1]) < 0 ? 2 : 1]); S.noTree[k] = 1;   // wet rock beside the foot    } else if (s < 0 && s > -14 && al < 12 && !water && S.h[k] > h0 + 0.3) {
-      // the filled throat below the fall: a rocky bank, its face (each column's colour smeared down) in 2-4 px bands of
-      // two mid tones, its top a lit tone with the odd 1-px crevice
-      const n = h2(Math.floor(x * px / 3), 2, 943), top = vn(x / 2.5, y / 2.5, 945);
-      put(k, top < 0.18 ? rock[1] : n < 0.5 ? rock[2] : rock[3]); S.noTree[k] = 1;
+      if (!mid) continue;
+      // ---- the pool (main fall): a compact teardrop along the outflow, its round head at the foot
+      if (main) {
+        const pa = (x - footX) * F.dx + (y - footY) * F.dy, pb = -(x - footX) * F.dy + (y - footY) * F.dx;
+        const prof = pa < -1.5 ? 0 : pa < 1.5 ? Math.sqrt(Math.max(0, 1 - ((pa - 1.5) / 3) ** 2)) : Math.max(0, 1 - (pa - 1.5) / 5.5);
+        const inPool = s < -0.8 && Math.abs(pb) < (hw + 0.8) * prof, rf = Math.hypot(x - footX, y - footY);
+        if (inPool) {
+          const ang = Math.floor(Math.atan2(y - footY, x - footX) * 6), rcr = Math.hypot(x - F.x - F.dx * 0.6, y - F.y - F.dy * 0.6);   // the crescent hugs the face
+          const arc = (r) => Math.abs(rf - r) < a1 * 0.6 && h2(ang, Math.round(r * 2), 937) < 0.6;
+          put(k, rcr < 1.5 ? WHITE : arc(2.5) || arc(4) ? FOAM : rv[4]);
+          S.kind[k] = WK.RIVER; S.noTree[k] = 1; S.h[k] = Math.min(S.h[k], F.hF); continue;
+        }
+        if (!water && s < 0 && rf < 4 && al < hw + 2.5) { put(k, wetR[(ddx * sun.dir[0] + ddy * sun.dir[1]) < 0 ? 2 : 1]); S.noTree[k] = 1; continue; }
+      }
+      // ---- the lips: the colour each column smears down its face
+      let lipped = false;
+      for (const [ls] of steps) {
+        const bow = main && ls > 0 ? 1.6 * (1 - (Math.min(al, lipW) / lipW) ** 2) : 0;
+        if (s >= ls && s < ls + (main ? 0.45 : 0.35) + bow && (water || al < lipW)) {
+          if (!water && al > hw + 0.3) break;
+          const n = h2(Math.floor(x * px / 3), Math.round(ls * 4), 911);
+          put(k, main && Math.abs(l - 1) < a1 ? rock[2] : (water ? S.depth[k] < 2 * a1 : al > lipW - 2 * a1) ? PALE : n < 0.62 ? WHITE : FOAM);
+          S.noTree[k] = 1; lipped = true; break;
+        }
+      }
+      if (lipped) continue;
+      // the main fall's ledge between its two tiers: churning white water, never the river's calm tone
+      if (main && water && s >= steps[1][0] && s < steps[0][0]) {
+        const n = h2(Math.floor(x * px / 3), 5, 911); put(k, S.depth[k] < 2 * a1 ? PALE : n < 0.5 ? WHITE : FOAM); S.noTree[k] = 1; continue;
+      }
+      // ---- the gorge cheeks (main fall): the Rimewater's rock either side of the drop, faces mid, tops lit, fading
+      //      into the ground the world draws by an ordered dither
+      if (main && !water && al >= hw && Math.abs(s) < 3.5) {
+        // a ragged hard edge (no dither speckle): out to ~4-6 units past the water, narrowing away from the lip
+        const reach = (4.5 + (vn(x / 2.2, y / 2.2, 943) - 0.5) * 3) * (1 - Math.abs(s) / 3.5);
+        if (al - hw < reach) {
+          const face = s >= 0 && s < 0.9 + 0.3 ? 1 : 0, b = vn(x / 1.7, y / 1.7, 941), crev = Math.abs(((al - hw) % 2.4) - 1.2) < a1 * 0.5;
+          const fc = h2(Math.floor(x * px / 2), 3, 947);                     // the face in vertical 2-px ribs of three tones
+          put(k, crev ? rock[0] : face ? rock[fc < 0.3 ? 1 : fc < 0.75 ? 2 : 3] : rock[b > 0.55 ? 4 : 3]); S.noTree[k] = 1;
+        }
+        continue;
+      }
+      // ---- rapids below a fall or cascade (and on a sideways drop): short 1-px foam dashes along the flow
+      if (water && al < hw * 0.85 && s < (steps.length ? -0.8 : half) && s > -(half + (main ? 8 : 5))) {
+        for (const ln of [-0.55, 0, 0.5]) {
+          if (Math.abs(l / hw - ln) * hw >= a1 * 0.5) continue;
+          const u = -s * px + ln * 9, seg = Math.floor(u / 9), len = 3 + Math.floor(h2(seg, Math.round(ln * 10) + F.ri * 7, 933) * 3);
+          if (u - seg * 9 < len && h2(seg, Math.round(ln * 10) + F.ri * 7, 935) < 0.65) put(k, FOAM);
+        }
+      }
     }
   }
 }
