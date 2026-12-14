@@ -456,3 +456,7 @@ blade's edge leads the swing, turning over edge-on on the gather and settle. Whi
 Then (owner): "his back foot is always up when hes attacking, can you plant him properly?" -> in `attack` and `slam` the back
 (near) foot is drawn FLAT through the lunge (it went up on its toe whenever the feet were over 7 px apart); the charge keeps its
 toe-off. 0 problems.
+Arm and hair DONE, reviewed, merged (3-way, no conflicts): the free arm re-keyed low in attack / storm / thunder (`FREE_ATTACK`,
+`FREE_STORM`, `FREE_THUNDER`; storm one-handed; the across-the-collar special case removed); walking away the whole fall is one
+poly on the `hairB` chain under a one-row tie stamp; the front strand painted out of `MANTLE` and redrawn on a `strand` spring;
+toward us two short locks continue the face's hair onto the collar. Page republished (`-v14` | now; notes `-ysolde-4.json`).

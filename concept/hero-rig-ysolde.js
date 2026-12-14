@@ -75,12 +75,12 @@ const mouthed = (rows, m) => (!m ? rows : rows.map((r, j) => (j === 9 ? r.slice(
 // Three-quarter (side clips): the near band wide over her back shoulder, the far band foreshortened under the hair strand
 // the idle drops over it; the V's point a little toward the way she faces.
 const MANTLE = [                                                                              // idle cols 6..23, rows 17..24; C = col 9, row 2
-  "..aaaaaaakkaaIha..",
-  ".aTTTTSTaaaaaHhaa.",
-  "aTTSsSSTTaQqaHhasa",
-  "aTSSSsSSTTaqahhasa",
-  ".aassSsSTTaaahhaa.",
-  "...aaasssSaCaaha..",
+  "..aaaaaaakkaaaaa..",
+  ".aTTTTSTaaaaassaa.",
+  "aTTSsSSTTaQqassssa",
+  "aTSSSsSSTTaqassssa",
+  ".aassSsSTTaaassaa.",
+  "...aaasssSaCaaaa..",
   "......aaasacaaa...",
   ".........aaaa.....",
 ];
@@ -397,6 +397,15 @@ export const drawSide = (sh, F, o = {}) => {
   // the neck under the head (so a lifted or thrown head never opens a gap over the mantle) and hair behind it
   sh.poly([[N[0] - 1.5, N[1] - 3], [N[0] + 5, N[1] - 3], [C[0] + 5, C[1] - 0.5], [C[0] - 1.5, C[1] - 0.5]], { d: "k", b: "k", l: "K" }, 5.9);
   sh.poly([[N[0] - 6, N[1] - 8], [N[0] - 1, N[1] - 8], [N[0] - 1, C[1] + 1], [N[0] - 7, C[1] + 1]], HAIR, 5.95);
+  // THE STRAND IN FRONT (owner, 2026-12-14: "her one strand in the front" never moved: it was part of the cowl stamp).
+  // The pale lock that falls from the near side of her face over the cowl's front is its own poly now, joined to the
+  // head stamp's strand pixels (its root), its tip swaying a beat behind the head (2 springs, up to 1.5 px at the tip).
+  // Painted as the idle: pale I, h down its shaded right side. The cowl stamp under it is painted whole (far band).
+  {
+    const sp = chain(clip, "strand", (q) => q.N[0] + (q.p.sway || 0) * 1.3, 2, 500, 25, 1.5)(F.ph), [s0, s1] = sp;
+    const hr = Math.round(sh.gx(N[0])) - sh.ox, hv = N[1];
+    sh.poly([[hr + 2.6, hv - 3], [hr + 6.6, hv - 3], [hr + 6.6 + s0, hv + 1.5], [hr + 6.8 + s1, hv + 4.8], [hr + 4.7 + s1, hv + 6.6], [hr + 2.4 + s1, hv + 4.8], [hr + 2.6 + s0, hv + 1.5]], { d: "h", b: "I", l: "I" }, 6.05, { body: "hair" });
+  }
   sh.stamp(mouthed((p.blink || 0) > 0.5 ? HEAD_BLINK : HEAD, Math.round(p.mouth || 0)), N[0], N[1], 7, { ax: 7, ay: 12 });
   // the thrust's streak: a trail of spell light from where the crystal was a beat ago
   if ((o.name === "attack" || o.name === "storm") && a > 0.3) {
@@ -483,23 +492,35 @@ const drawView = (sh, F, s) => {
     // the cowl rides with the HEAD's column (owner: it moved "too blocky" toward us: it swayed a pixel or two out of step
     // with the head and belt); same rows as the head and belt (C + by)
     sh.stamp(MANTLE_F, V.N[0], C[1] + by, 6, { ax: 9, ay: 2, ...MB });
+    // the hair framing her face (owner: "her one strand in the front"): the two front locks run on from the head stamp's
+    // framing hair 2-3 px down onto the collar, their tips swaying with the fall behind (up to about 1 px), roots on the head
+    {
+      const hr = Math.round(sh.gx(V.N[0])) - sh.ox;
+      const flock = (x0, mat) => sh.poly([[hr + x0 - 0.4, hy - 3], [hr + x0 + 3.6, hy - 3], [hr + x0 + 3.6 + f1 * 0.4, hy], [hr + x0 + 3.4 + f2 * 0.7, hy + 1.6], [hr + x0 + 1.6 + f2 * 0.7, hy + 2.9], [hr + x0 - 0.2 + f2 * 0.7, hy + 1.6], [hr + x0 - 0.4 + f1 * 0.4, hy]], mat, 6.05, { body: "hair" });
+      flock(-7, { d: "H", b: "I", l: "I" }); flock(2, { d: "h", b: "I", l: "I" });
+    }
     sh.stamp(HEAD_FRONT, V.N[0], V.N[1] + by, 7, { ax: 7, ay: 12 });
   } else {
     // from behind (the BACK stack: staff lowest, arms over the robe, mantle, then the hair curtain, the head on top)
     // the cowl UNDER the hair (lead's review: her long hair falls whole over it from the tie down); the hood is broad so
     // its collar, folds and lower corners show either side of and below the hair
     sh.stamp(BMANTLE, cx, C[1] + by, 6.5, { ax: 8, ay: 2, ...MB });
-    sh.stamp(BHAIR_TOP, V.N[0], C[1] + by, 7, { ax: 3, ay: 3 });
+    // the tie alone stays a stamp (BHAIR_TOP's first row, as the owner liked it); the hair below it is ONE poly on the chain
+    sh.stamp(BHAIR_TOP.slice(0, 1), V.N[0], C[1] + by - 3, 7, { ax: 3, ay: 0 });
     // the hair below the tie (owner, 2026-12-14: "the walking away looks unchanged"): a FULL fall down her back over the
     // hood, widening from the tie to the shoulder blades and tapering to a two-lock tip; it swings side to side a beat
     // behind the walk's sway, the swing growing root 0 -> tip 1 (tip about +-3 px, alternating with the steps). Painted as
     // the idle: pale I body, H on the shaded right / underside, an H strand into the split, an h shade down the right lock.
-    const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 2.6, 4, 300, 16, 3)(ph), nx = V.N[0], ty = C[1] + by;
-    const bw = (v, k) => v * k;                                                      // how much of the swing a row takes
-    sh.poly([[nx - 2.5, ty + 3], [nx + 3.5, ty + 3], [nx + 4.6 + bw(g0, 0.3), ty + 6], [nx + 5.4 + bw(g1, 0.55), ty + 10], [nx + 5 + bw(g2, 0.8), ty + 14], [nx + 3.6 + g3, ty + 17.5], [nx + 2.6 + g3, ty + 20], [nx + 1.1 + g3 * 0.95, ty + 17.6], [nx - 0.6 + g3, ty + 19.4], [nx - 2.6 + bw(g2, 0.85), ty + 16], [nx - 4.2 + bw(g1, 0.6), ty + 11], [nx - 4.2 + bw(g0, 0.3), ty + 7], [nx - 3.4, ty + 4.5]], HAIR, 6.9, { body: "hair" });
-    sh.line([nx + 0.5, ty + 4], [nx + 1.1 + g3 * 0.95, ty + 17], "H", 6.95);
-    sh.line([nx - 2 + bw(g0, 0.3), ty + 7], [nx - 1.6 + bw(g2, 0.85), ty + 14], "H", 6.95);
-    sh.line([nx + 3.4 + bw(g1, 0.55), ty + 9], [nx + 2.8 + bw(g2, 0.9), ty + 15], "h", 6.95);
+    // (owner, 2026-12-14: "the top half of her hair doesnt move"): the WHOLE fall is one poly from under the tie, the
+    // root fixed there, the shoulders taking about 1 px of the swing, growing to the tip's +-3 px
+    const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 2.6, 4, 300, 16, 3)(ph), nx = Math.round(sh.gx(V.N[0])) - sh.ox, ty = C[1] + by;
+    sh.poly([[nx - 2.5, ty - 3.6], [nx + 3.5, ty - 3.6], [nx + 3.6 + g0 * 0.5, ty + 0.5], [nx + 4.6 + g1 * 0.55, ty + 5.5], [nx + 5.4 + g1 * 0.75, ty + 10], [nx + 5 + g2 * 0.85, ty + 14], [nx + 3.6 + g3, ty + 17.5], [nx + 2.6 + g3, ty + 20], [nx + 1.1 + g3 * 0.95, ty + 17.6], [nx - 0.6 + g3, ty + 19.4], [nx - 2.6 + g2 * 0.85, ty + 16], [nx - 4.2 + g1 * 0.7, ty + 11], [nx - 4.2 + g1 * 0.55, ty + 6.5], [nx - 3.4 + g0 * 0.5, ty + 1.5]], HAIR, 6.9, { body: "hair" });
+    sh.line([nx + 0.5, ty - 2], [nx + 0.5 + g1 * 0.5, ty + 6], "H", 6.95);
+    sh.line([nx + 0.5 + g1 * 0.5, ty + 6], [nx + 1.1 + g3 * 0.95, ty + 17], "H", 6.95);
+    sh.line([nx + 1.5, ty - 2], [nx + 2.4 + g0 * 0.5, ty + 3], "H", 6.95);
+    sh.line([nx - 2 + g0 * 0.5, ty + 4], [nx - 1.6 + g2 * 0.85, ty + 14], "H", 6.95);
+    sh.line([nx + 2.5 + g0 * 0.5, ty + 1], [nx + 3.4 + g1 * 0.7, ty + 9], "h", 6.95);
+    sh.line([nx + 3.4 + g1 * 0.7, ty + 9], [nx + 2.8 + g2 * 0.9, ty + 15], "h", 6.95);
     sh.stamp(BHEAD, V.N[0], V.N[1] + by, 8, { ax: 7, ay: 12 });
   }
   return V;
