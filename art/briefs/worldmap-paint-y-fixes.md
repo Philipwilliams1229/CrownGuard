@@ -261,3 +261,12 @@ north end). NOT moved: the Rimewater (the drawn middle route has no coast for wh
 saltreach, no lake for bergwater) and the Crownlands (water kinds in today's level order do not fit the
 drawn route; the coil is ~1020 units for 8-9 stops). Put to the owner as A / B / C on the page (Version 7,
 picture ids `z2_*`).
+
+Round 6, later: the owner picked **B for the Crownlands** (their route kept, the levels reordered along it),
+"few long marches are fine", and on the Rimewater "sure thats fine but i want the river bend path to stay";
+the lead's reading of that was wrong ("i meant something else. Let me draw it"). Their second drawing:
+`art/briefs/ref/worldmap-zones-drawn-rime.png` / `.json`. Reading (map units): start (840,180), east ALONG
+THE NORTH COAST by (940,140) and (1100,150) to (1210,170), south down the east side to the glacier
+(1165,330), then down the Aldwater's bend south-west to (1045,520), east along the Drake to (1170,620),
+south to (1180,740), east to the Jarl's Ness (1305,772). The east-coast swing by the Seal Rocks and
+Saltreach is NOT on it.

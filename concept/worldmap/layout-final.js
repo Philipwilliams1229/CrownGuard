@@ -351,6 +351,7 @@ export default {
     { name: "Iron Pool", x: 592, y: 1078, rx: 10, ry: 6 },
     { name: "Fox Pond", x: 318, y: 827, rx: 9, ry: 5, minor: true },   // round 6: Foxmere stands on the drawn march
     { name: "Oak Pond", x: 262, y: 829, rx: 9, ry: 5, minor: true },   // round 6: Oakmere Hollow likewise
+    { name: "Moor Tarn", x: 912, y: 720, rx: 9, ry: 5, minor: true },   // round 6: Undercliff stands on the drawn coil
     { name: "Lantern Tarn", x: 1124, y: 1242, rx: 8, ry: 5 },
     { name: "Bergwater", x: 1225, y: 575, rx: 16, ry: 9 },
     { name: "Saltgrave Pool", x: 1238, y: 1166, rx: 10, ry: 6 },
@@ -465,7 +466,7 @@ export default {
     { name: "The Ravengate", x: 706, y: 252, kind: "pass" },
     { name: "Glacier of the Ald", x: 1190, y: 350, kind: "ruin" },
     { name: "Jarlshall", x: 1324, y: 768, kind: "hall" },
-    { name: "Kestrel Keep", x: 712, y: 902, kind: "fort" },
+    { name: "Kestrel Keep", x: 830, y: 957, kind: "fort" },   // round 6: the Marshal's sea-keep on the bay's islet
     { name: "Gullhaven", x: 300, y: 985, kind: "port" },
     { name: "Saltmouth", x: 1470, y: 1215, kind: "port" },
     { name: "The Marshal's Wall", x: 679, y: 1012, kind: "fort", pts: [[714, 965], [643, 1059]] },   // round 6: the fortified cliff edge (the owner's black bar)
@@ -498,7 +499,14 @@ export default {
   ],
 
   // legs taken by boat (the page draws them dotted): [fromLevelId, toLevelId]; the Rimewater -> Hollowfen crossing of the Hoarfirth
-  boats: [["jarlsfjord", "hl1"]],
+  boats: [["jarlsfjord", "hl1"], ["brinewick", "kestrel"], ["kestrel", "blackcliff"]],
+
+  // the march's order on the MAP where it differs from levels.json (the game's play order is unchanged for now).
+  // Crownlands (owner, round 6, "B"): past the Marshal's Wall by boat to the islet, then the coil in to the Citadel.
+  story: {
+    iron: ["ir1", "muster", "ir2", "brinewick", "kestrel", "blackcliff", "undercliff", "ironmouth", "gallowscross", "ir4",
+      "crowstair", "wardenmoor", "ir3", "coldwater", "ir5"],
+  },
 
   pos: {
     gw1: [368, 1172],  // round 6: on the owner's drawn march
@@ -546,20 +554,20 @@ export default {
     lichgate: [830, 1195],
     deadweir: [915, 1185],
     hl5: [995, 1170],          // the Throne of Dust, on the Sallow at the marshes' edge
-    ir1: [980, 1095],          // the King's Road, up out of the marshes onto the bay's south shore
-    muster: [895, 1095],
-    ir2: [815, 1075],
-    brinewick: [762, 1022],    // the south shore's harbour near the bay's head
-    ironmouth: [680, 1010],
-    gallowscross: [612, 962],
-    ir3: [655, 900],           // Ironford, on the Aldwater below the Citadel
-    kestrel: [740, 880],       // Kestrel Head, the sea-keep over the bay's head
-    ir4: [690, 795],
-    coldwater: [735, 697],     // on the Aldwater where it parts round the Citadel's island (round 4: was 750,710)
-    crowstair: [840, 690],
-    wardenmoor: [935, 735],  // (round 4: was 925,755, so the march turns at Blackcliff)
-    blackcliff: [958, 824],    // the cliffs over Crow Cove's head
-    undercliff: [862, 806],    // (round 4: was 875,855; the island moved north, the last leg would be 170)
-    ir5: [786, 742],           // the Citadel Gate, on the Aldwater's island (round 4: was 790,800)
+    ir1: [980, 1095],  // round 6: on the owner's drawn march
+    muster: [895, 1095],  // round 6: on the owner's drawn march
+    ir2: [815, 1075],  // round 6: on the owner's drawn march
+    brinewick: [757, 1024],  // round 6: the south shore's harbour, where the boats put out
+    ironmouth: [878, 641],  // round 6: on the Aldwater above Kingshold
+    gallowscross: [770, 588],  // round 6: on the owner's drawn march
+    ir3: [663, 880],  // round 6: Ironford, on the Aldwater by Ford Mere
+    kestrel: [828, 960],  // round 6: the Marshal's sea-keep on the bay's islet (by boat)
+    ir4: [655, 637],  // round 6: on the owner's drawn march
+    coldwater: [742, 820],  // round 6: on the Aldwater below the Citadel's island
+    crowstair: [541, 694],  // round 6: on the owner's drawn march
+    wardenmoor: [546, 812],  // round 6: on the owner's drawn march
+    blackcliff: [958, 824],  // round 6: the north landing, over Crow Cove (by boat)
+    undercliff: [927, 728],  // round 6: on the owner's drawn march
+    ir5: [786, 742],  // round 6: the Citadel Gate, on the Aldwater's island
   },
 };
