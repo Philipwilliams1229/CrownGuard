@@ -18,9 +18,39 @@
     "The water gate is still seen nearly side-on (a dark notch between the two water towers)."
    ],
    "pics": [
-    { "id": "gw_b", "file": "p4_gorgewall.png", "rect": [925, 545, 1015, 630], "title": "Before" },
-    { "id": "gw_a", "file": "p5_gorgewall.png", "rect": [925, 545, 1015, 630], "title": "After" },
-    { "id": "gw_g", "file": "p5_gorgewall_gate.png", "rect": [950, 570, 990, 610], "title": "The water gate, close up" }
+    {
+     "id": "gw_b",
+     "file": "p4_gorgewall.png",
+     "rect": [
+      925,
+      545,
+      1015,
+      630
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "gw_a",
+     "file": "p5_gorgewall.png",
+     "rect": [
+      925,
+      545,
+      1015,
+      630
+     ],
+     "title": "After"
+    },
+    {
+     "id": "gw_g",
+     "file": "p5_gorgewall_gate.png",
+     "rect": [
+      950,
+      570,
+      990,
+      610
+     ],
+     "title": "The water gate, close up"
+    }
    ]
   },
   {
@@ -32,9 +62,39 @@
     "The round towers are still the older plain ones, not the new stone."
    ],
    "pics": [
-    { "id": "im_b", "file": "p4_ironmouth.png", "rect": [798, 581, 958, 701], "title": "Before" },
-    { "id": "im_a", "file": "p5_ironmouth.png", "rect": [798, 581, 958, 701], "title": "After" },
-    { "id": "im_c", "file": "p5_ironmouth_close.png", "rect": [840, 612, 920, 672], "title": "After, close up" }
+    {
+     "id": "im_b",
+     "file": "p4_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "im_a",
+     "file": "p5_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "After"
+    },
+    {
+     "id": "im_c",
+     "file": "p5_ironmouth_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "After, close up"
+    }
    ]
   },
   {
@@ -47,10 +107,50 @@
     "At the north wall the ground slopes back down behind the top tier; it faces away from you, but the houses there stand on a slope."
    ],
    "pics": [
-    { "id": "kh_b", "file": "p4_kingshold.png", "rect": [680, 670, 840, 792], "title": "Before" },
-    { "id": "kh_a", "file": "p5_kingshold.png", "rect": [680, 670, 840, 792], "title": "After" },
-    { "id": "kh_m", "file": "p5_kh_market.png", "rect": [716, 722, 776, 762], "title": "The market, close up" },
-    { "id": "kh_t", "file": "p5_kh_tiers.png", "rect": [700, 694, 760, 734], "title": "The tiers, close up" }
+    {
+     "id": "kh_b",
+     "file": "p4_kingshold.png",
+     "rect": [
+      680,
+      670,
+      840,
+      792
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kh_a",
+     "file": "p5_kingshold.png",
+     "rect": [
+      680,
+      670,
+      840,
+      792
+     ],
+     "title": "After"
+    },
+    {
+     "id": "kh_m",
+     "file": "p5_kh_market.png",
+     "rect": [
+      716,
+      722,
+      776,
+      762
+     ],
+     "title": "The market, close up"
+    },
+    {
+     "id": "kh_t",
+     "file": "p5_kh_tiers.png",
+     "rect": [
+      700,
+      694,
+      760,
+      734
+     ],
+     "title": "The tiers, close up"
+    }
    ]
   },
   {
@@ -60,8 +160,28 @@
     "The upper mill's wheel sits right at the bank's edge, only half in the water."
    ],
    "pics": [
-    { "id": "ml_b", "file": "p4_kh_gate_s.png", "rect": [730, 756, 790, 790], "title": "Before" },
-    { "id": "ml_a", "file": "p5_kh_mill.png", "rect": [730, 756, 790, 790], "title": "After" }
+    {
+     "id": "ml_b",
+     "file": "p4_kh_gate_s.png",
+     "rect": [
+      730,
+      756,
+      790,
+      790
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "ml_a",
+     "file": "p5_kh_mill.png",
+     "rect": [
+      730,
+      756,
+      790,
+      790
+     ],
+     "title": "After"
+    }
    ]
   },
   {
@@ -69,8 +189,28 @@
    "did": "You wrote: \"make sure the whole gatehouse is visible 'in front of' the wall. Also make sure the wall is connected the whole way.\" The whole gatehouse now shows in front of the wall, and the round tower that crowded it has moved clear. The gap by the beach is closed, and a tower now stands on that joint so the wall drops to its lower beach section inside a tower. A script walked the full length of both walls and found no gap anywhere.",
    "weak": [],
    "pics": [
-    { "id": "lw_gb", "file": "p4_longwall_gate.png", "rect": [552, 1070, 606, 1112], "title": "Before" },
-    { "id": "lw_g", "file": "p5_longwall_gate.png", "rect": [552, 1070, 606, 1112], "title": "After" }
+    {
+     "id": "lw_gb",
+     "file": "p4_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "lw_g",
+     "file": "p5_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "After"
+    }
    ]
   },
   {
@@ -80,9 +220,39 @@
     "From this camera the near battlements hide most of the treads, so the stairs read mainly as a stepped top to the wall. Say if you want the treads to show more (the wall would need to be drawn wider there)."
    ],
    "pics": [
-    { "id": "st_b", "file": "p4_longwall_mid.png", "rect": [640, 1000, 700, 1065], "title": "Before" },
-    { "id": "st_a", "file": "p5_longwall_mid.png", "rect": [640, 1000, 700, 1065], "title": "After" },
-    { "id": "st_c", "file": "p5_longwall_stairs.png", "rect": [652, 1012, 680, 1044], "title": "The climb you ringed, close up" }
+    {
+     "id": "st_b",
+     "file": "p4_longwall_mid.png",
+     "rect": [
+      640,
+      1000,
+      700,
+      1065
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "st_a",
+     "file": "p5_longwall_mid.png",
+     "rect": [
+      640,
+      1000,
+      700,
+      1065
+     ],
+     "title": "After"
+    },
+    {
+     "id": "st_c",
+     "file": "p5_longwall_stairs.png",
+     "rect": [
+      652,
+      1012,
+      680,
+      1044
+     ],
+     "title": "The climb you ringed, close up"
+    }
    ]
   },
   {
@@ -93,17 +263,98 @@
     "Where it passes the stepped road at the cliff it has no bridge or ford drawn."
    ],
    "pics": [
-    { "id": "dr_b", "file": "p4_dustrun_before.png", "rect": [1030, 1040, 1150, 1120], "title": "Before" },
-    { "id": "dr_a", "file": "p5_dustrun.png", "rect": [1030, 1040, 1150, 1120], "title": "After" }
+    {
+     "id": "dr_b",
+     "file": "p4_dustrun_before.png",
+     "rect": [
+      1030,
+      1040,
+      1150,
+      1120
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "dr_a",
+     "file": "p5_dustrun.png",
+     "rect": [
+      1030,
+      1040,
+      1150,
+      1120
+     ],
+     "title": "After"
+    }
    ]
   }
  ],
- "checks": [],
+ "checks": [
+  [
+   "Layout check",
+   true,
+   "No failures; 11 warnings, all the long marches and the one pass you accepted",
+   "Run with the river's new stretch in."
+  ],
+  [
+   "Rivers",
+   true,
+   "18 rivers, every one has a source and an end; none climbs",
+   "Both river checks re-run."
+  ],
+  [
+   "Nothing built on a road",
+   true,
+   "0 of about 8,500 buildings and props, whole map",
+   "Run at the end of the round."
+  ],
+  [
+   "Every level's marker clear",
+   true,
+   "60 of 60",
+   "Same run."
+  ],
+  [
+   "No Kingshold building in water",
+   true,
+   "0 of 834",
+   "A new check."
+  ],
+  [
+   "No gaps in either wall",
+   true,
+   "0 gaps over the full length of both",
+   "The walls artist's script, run after the last change."
+  ],
+  [
+   "Seams between map pieces",
+   true,
+   "0 px of difference on all 10 seams tested",
+   "Five spots across the map at normal zoom, plus the artists' own tests on each piece."
+  ],
+  [
+   "Other zooms, other suns, the full seam grid",
+   false,
+   "Not run this round",
+   "Only midday at normal zoom was checked end to end."
+  ]
+ ],
  "weak": [
-  ["The fen's shores are still not tuned.", "They paint mostly as sand; marsh and mud flats are still to do."],
-  ["Side-on gates.", "A gate whose road runs across the screen cannot show its arch from this camera."],
-  ["The map tiles in the repository are stale.", "They get re-baked once you are happy with the map."],
-  ["Only midday.", "No morning or golden-hour pictures yet."]
+  [
+   "The fen's shores are still not tuned.",
+   "They paint mostly as sand; marsh and mud flats are still to do."
+  ],
+  [
+   "Side-on gates.",
+   "A gate whose road runs across the screen cannot show its arch from this camera."
+  ],
+  [
+   "The map tiles in the repository are stale.",
+   "They get re-baked once you are happy with the map."
+  ],
+  [
+   "Only midday.",
+   "No morning or golden-hour pictures yet."
+  ]
  ],
  "asks": [
   "Kingshold's tiers: enough, or do you want the steps taller and bolder?",

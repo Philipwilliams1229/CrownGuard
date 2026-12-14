@@ -1,0 +1,191 @@
+{
+ "p5_after": {
+  "file": ".shots/map/continent_noon_z2.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p5_before": {
+  "file": ".shots/map/p4_continent.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p5_gw_b": {
+  "file": ".shots/map/p4_gorgewall.png",
+  "rect": [
+   925,
+   545,
+   1015,
+   630
+  ]
+ },
+ "p5_gw_a": {
+  "file": ".shots/map/p5_gorgewall.png",
+  "rect": [
+   925,
+   545,
+   1015,
+   630
+  ]
+ },
+ "p5_gw_g": {
+  "file": ".shots/map/p5_gorgewall_gate.png",
+  "rect": [
+   950,
+   570,
+   990,
+   610
+  ]
+ },
+ "p5_im_b": {
+  "file": ".shots/map/p4_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p5_im_a": {
+  "file": ".shots/map/p5_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p5_im_c": {
+  "file": ".shots/map/p5_ironmouth_close.png",
+  "rect": [
+   840,
+   612,
+   920,
+   672
+  ]
+ },
+ "p5_kh_b": {
+  "file": ".shots/map/p4_kingshold.png",
+  "rect": [
+   680,
+   670,
+   840,
+   792
+  ]
+ },
+ "p5_kh_a": {
+  "file": ".shots/map/p5_kingshold.png",
+  "rect": [
+   680,
+   670,
+   840,
+   792
+  ]
+ },
+ "p5_kh_m": {
+  "file": ".shots/map/p5_kh_market.png",
+  "rect": [
+   716,
+   722,
+   776,
+   762
+  ]
+ },
+ "p5_kh_t": {
+  "file": ".shots/map/p5_kh_tiers.png",
+  "rect": [
+   700,
+   694,
+   760,
+   734
+  ]
+ },
+ "p5_ml_b": {
+  "file": ".shots/map/p4_kh_gate_s.png",
+  "rect": [
+   730,
+   756,
+   790,
+   790
+  ]
+ },
+ "p5_ml_a": {
+  "file": ".shots/map/p5_kh_mill.png",
+  "rect": [
+   730,
+   756,
+   790,
+   790
+  ]
+ },
+ "p5_lw_gb": {
+  "file": ".shots/map/p4_longwall_gate.png",
+  "rect": [
+   552,
+   1070,
+   606,
+   1112
+  ]
+ },
+ "p5_lw_g": {
+  "file": ".shots/map/p5_longwall_gate.png",
+  "rect": [
+   552,
+   1070,
+   606,
+   1112
+  ]
+ },
+ "p5_st_b": {
+  "file": ".shots/map/p4_longwall_mid.png",
+  "rect": [
+   640,
+   1000,
+   700,
+   1065
+  ]
+ },
+ "p5_st_a": {
+  "file": ".shots/map/p5_longwall_mid.png",
+  "rect": [
+   640,
+   1000,
+   700,
+   1065
+  ]
+ },
+ "p5_st_c": {
+  "file": ".shots/map/p5_longwall_stairs.png",
+  "rect": [
+   652,
+   1012,
+   680,
+   1044
+  ]
+ },
+ "p5_dr_b": {
+  "file": ".shots/map/p4_dustrun_before.png",
+  "rect": [
+   1030,
+   1040,
+   1150,
+   1120
+  ]
+ },
+ "p5_dr_a": {
+  "file": ".shots/map/p5_dustrun.png",
+  "rect": [
+   1030,
+   1040,
+   1150,
+   1120
+  ]
+ }
+}
