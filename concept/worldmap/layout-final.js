@@ -346,6 +346,8 @@ export default {
     { name: "Wolfmere", x: 370, y: 728, rx: 8, ry: 5 },
     { name: "Hythe Mere", x: 1152, y: 1218, rx: 12, ry: 6 },   // feeds Grave Water only (the Lantern rises from its own tarn)
     { name: "Iron Pool", x: 592, y: 1078, rx: 10, ry: 6 },
+    { name: "Fox Pond", x: 318, y: 827, rx: 9, ry: 5, minor: true },   // round 6: Foxmere stands on the drawn march
+    { name: "Oak Pond", x: 262, y: 829, rx: 9, ry: 5, minor: true },   // round 6: Oakmere Hollow likewise
     { name: "Lantern Tarn", x: 1124, y: 1242, rx: 8, ry: 5 },
     { name: "Bergwater", x: 1225, y: 575, rx: 16, ry: 9 },
     { name: "Saltgrave Pool", x: 1238, y: 1166, rx: 10, ry: 6 },
@@ -463,6 +465,7 @@ export default {
     { name: "Kestrel Keep", x: 712, y: 902, kind: "fort" },
     { name: "Gullhaven", x: 300, y: 985, kind: "port" },
     { name: "Saltmouth", x: 1470, y: 1215, kind: "port" },
+    { name: "The Marshal's Wall", x: 679, y: 1012, kind: "fort", pts: [[714, 965], [643, 1059]] },   // round 6: the fortified cliff edge (the owner's black bar)
     { name: "Mourn Abbey", x: 1350, y: 1360, kind: "ruin" },
   ],
 
@@ -492,21 +495,21 @@ export default {
   ],
 
   pos: {
-    gw1: [430, 780],           // the Vale Road, under the Eldscarp
-    gw2: [370, 835],           // Thornbrook, on its ford
-    gullwick: [320, 930],      // Gullwick Sands, at the head of Gull Bay
-    millrace: [255, 900],
-    foxmere: [195, 945],
-    gw3: [150, 880],
-    bramblewick: [190, 815],
-    gw4: [265, 770],           // the Barrowfields, the downs in the middle of the west
-    wolfrun: [300, 700],
-    thistlecrag: [350, 630],
-    kingstones: [370, 545],
-    ravenscar: [322, 465],     // the cliffs at the head of Wolfrun Bay
-    blackbriar: [405, 420],
-    cinderholt: [490, 375],
-    gw5: [590, 330],           // the Warrens, in the hills under the Ravengate
+    gw1: [368, 1172],  // round 6: on the owner's drawn march
+    gw2: [318, 1080],  // round 6: on the owner's drawn march
+    gullwick: [348, 998],  // round 6: on the owner's drawn march
+    millrace: [366, 896],  // round 6: on the owner's drawn march
+    foxmere: [321, 841],  // round 6: on the owner's drawn march
+    gw3: [262, 844],  // round 6: on the owner's drawn march
+    bramblewick: [195, 816],  // round 6: on the owner's drawn march
+    gw4: [240, 735],  // round 6: on the owner's drawn march
+    wolfrun: [300, 699],  // round 6: on the owner's drawn march
+    thistlecrag: [348, 628],  // round 6: on the owner's drawn march
+    kingstones: [378, 558],  // round 6: on the owner's drawn march
+    ravenscar: [356, 484],  // round 6: on the owner's drawn march
+    blackbriar: [433, 402],  // round 6: on the owner's drawn march
+    cinderholt: [548, 367],  // round 6: on the owner's drawn march
+    gw5: [612, 272],  // round 6: on the owner's drawn march
     frostwake: [838, 175],     // at the Frost Notch's head, over the pass
     skerryway: [880, 100],
     icefjord: [950, 175],
