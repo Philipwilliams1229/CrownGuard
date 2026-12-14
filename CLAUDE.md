@@ -1434,7 +1434,7 @@ seeded once (`seedHeroXp`, `heroXpV`) from the furthest level cleared. Free Play
 his own. Free Play and the Endless March teach nothing. Sims: `--hero-level auto|N` (auto = `expectedHeroXp` of the
 level, share 0.35, campaign.js), `--hero-xp`. Measured (the brief's "Measured"): the Greenwood about as before,
 Iron / Hollow / Rime 10-25% less castle damage, mostly from the followers riding out from wave 1 (lever:
-`RETINUE_AT`). A wraith now slips a hold it takes no harm from for 15 s (update.js `HAUNT_HOLD_MS`).
+`RETINUE_AT`). A wraith now slips a hold it takes no harm from for 15 s (update.js `HAUNT_HOLD_MS`; the owner is unsure: see Open threads, "REVIEW LATER").
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
@@ -1563,6 +1563,13 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
 ## Open threads (as of 2026-09-29)
 
 Bring these up with the owner; don't act on them unasked.
+- **REVIEW LATER: the wraith slip rule** (2026-12-14, owner: "Not sure about that wraith change. Mark it for
+  review for later"). Added with lasting hero levels: a wraith held for `HAUNT_HOLD_MS` 15 s without taking harm
+  slips its holder and can't be held again for `HAUNT_SLIP_MS` 6 s (update.js, enemy loop; `e.slipUntil` checked at
+  the three seize sites). Why: a levelled hero who outheals a wraith's claw held it for ever and the Reedmaze's
+  wave 8 never ended in the sim. It is IN the game until the owner decides. Other fixes to put to them: the holder
+  lets go only when the wave has nothing else left; or a hero's regen stops while he holds a foe he can't hurt; or
+  soldiers never seize a foe they can't harm.
 - **NEXT: a WebGL renderer behind a switch** (2026-11-26, owner: "the webgl sounds like the right move
   right now"; start when the owner says, planned after their usage resets on Saturday 2026-11-28). The
   owner asked whether the ~10 fps slowdown (see "Frame timings on the device") means moving off the web to

@@ -2241,6 +2241,7 @@ export function updateGame(g, dt) {
       // harm taken and it passes through its holder, and no one can hold it again
       // for HAUNT_SLIP_MS. Without this a hero who outheals its claw (a lasting
       // level, 2026-12-14) held it for ever and the wave never ended.
+      // REVIEW LATER (owner, 2026-12-14: "not sure about that wraith change"): see CLAUDE.md, Open threads.
       if (e.haunts && e.blockedBy && e.engaged) {
         if (e.holdAt == null || e.hp < e.holdHp - 0.5) e.holdAt = tms;
         e.holdHp = e.hp;

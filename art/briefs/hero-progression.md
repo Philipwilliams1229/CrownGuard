@@ -48,7 +48,8 @@ BUILT the same day (see "How it works"); pending the owner's playtest. "The curv
   per-battle level a lasting level stands for (level 1 = the old 3, level 30 = the old 10;
   `POWER_FROM` / `POWER_TO`), so the `perLevel` slopes are unchanged.
 - **Wraiths slip a hold** they take no harm from for 15 s (update.js `HAUNT_HOLD_MS`), unholdable 6 s:
-  a high-level hero outhealed a wraith's claw and held it for ever (a stuck wave in the sims).
+  a high-level hero outhealed a wraith's claw and held it for ever (a stuck wave in the sims). The owner is unsure of this rule
+  (2026-12-14): marked for review, see CLAUDE.md, Open threads.
 - **Abilities:** the second wakes at lasting level `ABIL2_AT` 3. **Followers:** `RETINUE_AT` 10 and 20,
   from the first wave (kit.js; every hero's sheet reads them).
 - **Valor:** `VALOR_PER_LEVEL` 8 a level gained, `VALOR_FIRST_WIN` 3 to each hero on the field in a
