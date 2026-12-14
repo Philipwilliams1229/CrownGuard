@@ -107,7 +107,11 @@ function bil(A, x, y) {
 }
 
 // ============================================================ the coarse continent pass
-export function buildWorld(L) {
+// opt: { blend: "a" | "b" | "c" } (round 2: the Crownlands | Greenwood border, three options; layers read W.opt)
+//   a  the graded belt: no line, the ground grades from summer meadow to autumn pasture over ~120 units each side
+//   b  the wooded scarp: a continuous forest belt along the Eldscarp (the woods paint it; the ground under it shades)
+//   c  the downs: a third ground, pale chalk downs / heath, ~50-90 units wide, between meadow and plough
+export function buildWorld(L, opt = {}) {
   const t0 = Date.now();
   const land = L.land.map((p) => smooth(p));
   const regPolys = Object.keys(RID).slice(0, NPOLY).map((k) => smooth(L.regions[k]));
@@ -319,6 +323,7 @@ export function buildWorld(L) {
   }
 
   const W = {
+    opt: { blend: ["a", "b", "c"].includes(opt.blend) ? opt.blend : "a" },
     L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
     land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, coastFar, rivIx, roadIx, rangeIx, glacIx, glaciers, passes, V,
     ck, shelfK, flatW, surfW, cliffH, PL,
@@ -848,8 +853,8 @@ function project(S) {
       hidden = 0;
       const r = S.rgb[k * 3], g = S.rgb[k * 3 + 1], b = S.rgb[k * 3 + 2];
       for (let y = Math.max(0, top); y < ybuf; y++) { const o = (y * ow + c) * 4; out[o] = r; out[o + 1] = g; out[o + 2] = b; out[o + 3] = 255; }
-      ybuf = Math.max(0, Math.min(ybuf, top)); crest = ybuf;
-      if (ybuf <= 0) break;
+      ybuf = Math.max(0, Math.min(ybuf, top)); crest = top;
+      if (ybuf <= 0 && crest < 0) break;
     }
   }
   return out;

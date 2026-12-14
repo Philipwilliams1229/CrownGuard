@@ -8,6 +8,8 @@
 //        [shot=x0,y0,x1,y1:name] one window (map units) as .shots/map/<name>.png
 //        [seam=1]               the seam test: two adjacent windows (x and y), shared gutter band diffed
 //        [time=1]               time one 1024 window and extrapolate a whole sun
+//        [blend=a|b|c]          the Crownlands | Greenwood border option (W.opt.blend); the continent file is
+//                               continent_<sun>_z<cz>_<blend>.png when it is not a
 // Windows: <sun>_z<px>_<col>_<row>.png, col/row from the map's top left; the core of window (c, r) covers map units
 // [c, r] * 1024 / px. BASE=http://host:port/ to use another server (default the shared 5173).
 const { chromium } = require("playwright");
@@ -24,7 +26,7 @@ const save = (name, b64) => fs.writeFileSync(path.join(OUT, name + ".png"), Buff
   const open = async () => {
     for (let tries = 0; tries < 4; tries++) {      // the dev server may reload under other agents' edits: retry
       try {
-        await p.goto((process.env.BASE || "http://127.0.0.1:5173/") + "worldmap-bake.html");
+        await p.goto((process.env.BASE || "http://127.0.0.1:5173/") + "worldmap-bake.html" + (arg.blend ? "?blend=" + arg.blend : ""));
         await p.waitForFunction(() => window.READY === true, null, { timeout: 180000 });
         return;
       } catch (e) { console.log("retry:", e.message.split("\n")[0]); }
@@ -39,7 +41,7 @@ const save = (name, b64) => fs.writeFileSync(path.join(OUT, name + ".png"), Buff
 
   if (arg.continent) {
     const z = +(arg.cz || 1), r = await bake([0, 0, MAP.w, MAP.h], z);   // cz: the continent's px a unit (default 1)
-    save(`continent_${sun}_z${z}`, r.b64); console.log(`continent_${sun}_z${z}.png ${r.w}x${r.h} in ${r.ms.toFixed(0)} ms`);
+    const nm = `continent_${sun}_z${z}` + (arg.blend && arg.blend !== "a" ? "_" + arg.blend : ""); save(nm, r.b64); console.log(`${nm}.png ${r.w}x${r.h} in ${r.ms.toFixed(0)} ms`);
   }
   if (arg.shot) {
     for (const s of arg.shot.split(";")) {

@@ -14,7 +14,7 @@ const M = await import(`/mapgen/world.js`);
 let WOODS = "";
 try { const Wd = await import(`/mapgen/kit/woods.js`); Wd.install?.(M); WOODS = "woods: on"; } catch (e) { WOODS = "woods: skipped (" + String(e.message || e).split("\n")[0] + ")"; console.log(WOODS); }
 const st = document.getElementById("status");
-const t0 = performance.now(); const W = M.buildWorld(L); const buildMs = performance.now() - t0;
+const t0 = performance.now(); const W = M.buildWorld(L, { blend: q.get("blend") || "a" }); const buildMs = performance.now() - t0;
 const toCanvas = (r) => { const cv = document.createElement("canvas"); cv.width = r.w; cv.height = r.h; cv.getContext("2d").putImageData(new ImageData(r.data, r.w, r.h), 0, 0); return cv; };
 // bake one window: returns { b64 (PNG, no header), w, h, ms }
 window.bake = (win, px = 4, sun = "noon") => {
@@ -36,7 +36,7 @@ window.seamTest = (a, b, px, sun = "noon") => {
   return { diff, shared: w * h, msA: ra.ms, msB: rb.ms };
 };
 window.world = W;
-let msg = `world built in ${buildMs.toFixed(0)} ms (max height ${W.maxH.toFixed(1)} units, lift ${W.LIFT})\nlayers: ${M.layers().join(", ")} (${WOODS})`;
+let msg = `blend ${W.opt.blend}: world built in ${buildMs.toFixed(0)} ms (max height ${W.maxH.toFixed(1)} units, lift ${W.LIFT})\nlayers: ${M.layers().join(", ")} (${WOODS})`;
 if (q.get("win")) {
   const win = q.get("win").split(",").map(Number), px = +(q.get("px") || 4), sun = q.get("sun") || "noon";
   const r = M.paintWindow(W, win, px, sun), cv = toCanvas(r); document.body.appendChild(cv);
