@@ -404,3 +404,10 @@ from behind the hood hid the hair), `-c.js` (high collar and stole; sent back on
 The lead laid the new hair onto each trial (3-way merge of v12 -> the hair file). Page republished (same Artifact): each clip five
 ways (last seen | new hair | A | B | C), page built by a scratch copy of `hero-rig-page.mjs`; notes `art/briefs/hero-rig-notes-ysolde-2.json`.
 Awaiting the pick; the picked mantle then goes into `hero-rig-ysolde.js` (the cut file follows through `drawSide`).
+Owner's pick and notes, their words: "I like the hood. , it moves just a bit too blocky in the walking animation. on the walking
+towards us. in her attack animation her close arm goes through it. also the hood in the back comes out a bit far. Seems like its
+separate form her body. It has this look in the standing animation too. it should show less on the outside part of he arm, and
+more between the arm and the body." and "new hair looks great in all animations except for walking away ... the walking away looks
+unchanged!" THE HOOD (trial B) IS HER MANTLE: `hero-rig-ysolde.js` = `-mantle-b.js` (with the new hair). `-v13.js` (+ cut) = the hair
+alone, before the hood. The hood's artist fixes the hood in the main file; the hair artist redoes the back-view hair in a work copy
+`concept/hero-rig-ysolde-hairback.js`, merged by the lead after.
