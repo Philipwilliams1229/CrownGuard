@@ -655,6 +655,23 @@ published with publish_files, all files but the webmanifests, vp.html, privacy.h
   lesson from the hero sessions, the owner's words as the tests); the new session's first message is
   `art/briefs/roster-restyle-kickoff.md`. Opus artists only for drawing (owner, 2026-12-14).
 
+## The tower crews in the new style (2026-12-14, owner: the crews session; pilot NOT signed off yet)
+
+Brief `art/briefs/crews-handoff.md`, pilot `art/briefs/crews-bowman.md` (the owner's answers: smooth aim kept, palette
+looks per form, soldier size, one hall restyled to judge first). Branch `claude/great-shannon-l6hmhg` (from
+`claude/sleepy-franklin-mqj93e`), not main.
+- **The road for a crew:** concept rig `concept/hero-rig-<name>.js` with `export const CREW = true` (hero-rig-check then
+  asks only for an idle), `LOOKS` (one palette a form) and `MARKS[clip][frame]` (named points, art px from the feet);
+  `build-hero-sheets.mjs` (`CREWS`) carries looks and marks into `newheroes/<name>.js`; `src/render/pix/newcrews.js`
+  maps what a hall asks for (its OLD clip name, a frame of the old clip, its variant string) to the new clip, frame and
+  look; `crews.js` `crewRec` asks it first while `newHeroesOn()`, else the old sculpt (hall files untouched). Facing left
+  is a mirror. The engine's shot point: `muzzles.js planShot` takes `bowmanHand(deg, long)` for keys "bow"/"long" while
+  `sheetsOn()` (screen only, sims unchanged).
+- **The bowman** (Archer halls, all forms; the castle wall's bowmen and the title screen's use the same crew):
+  `shoot@<deg>` / `shootLong@<deg>` at every 10 degrees -70..70 (the engine's eased aim picks the step, as before),
+  idle / stow / idleLong / stowLong; looks base, a, b, aa, ab, bb, wall.
+- `concept/hall-archer-char.js` is a CONCEPT of the Archer hall in the characters' look (level 3 only), not wired.
+
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 
 "You can take out the use old sprites thing": the switch is gone from Settings' Display tab

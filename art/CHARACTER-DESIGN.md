@@ -313,6 +313,12 @@ Paladin Order, the Levy, the Gate Guard and Hale's levy keep their old look unti
 painted OVER the old figure (the apprentice's floating orb) is switched off for the new one when the drawing carries
 it. `newhero-lab.html?hero=<h>&lvl=15` shows a hero with both followers on a real board.
 
+**A tower crew** (2026-12-14, `art/briefs/crews-bowman.md`) takes the same road with three additions: `CREW = true` (no
+walks), `LOOKS` (each hall form's colours as a palette of the one drawing) and `MARKS` (each frame's named points, for the
+hall's live things and the engine's shot point); `src/render/pix/newcrews.js` maps the hall's old clip / frame / variant
+onto them, so no hall file changes. A figure that aims is baked at every 10-degree step (`shoot@<deg>`), each from the
+skeleton: steep aims may turn the bow less than the arrow and slide the drawing hand along it to keep the face clear.
+
 The engine reads shot points and timings from the OLD figures: a new figure must keep its weapon hand, muzzle
 and strike frame where the old one had them, or the engine's numbers must be moved on purpose, with sims.
 

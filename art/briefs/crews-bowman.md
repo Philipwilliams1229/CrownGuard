@@ -67,3 +67,17 @@ and changed, weak spots in plain words ("NOT CHECKED" where you did not look).
 
 ## Status
 - 2026-12-14: questions answered (above); artists 1 and 2 started.
+- Artist 1 drew the bowman (one fix pass from the lead's review: the arrow lost on his coat on down shots, a stray string
+  line, the arrow across his face on up shots, the ready bow past his shins); `-v0.js` = before that pass. Artist 2 drew
+  the hall restyle (level 3 only; the banner's arrow laid diagonal: upright its barbs read as a cross).
+- **In the game on this branch** (not signed off yet), behind the "New heroes" switch: `newcrews.js` (see CLAUDE.md
+  "The tower crews in the new style"). Proved: the shot dot sits on the drawn bow grip at -70 / -40 / 0 / 40 / 70, both
+  bows (`.shots/cr_dot.html`); with the switch off every Archer hall form is pixel-identical to before; gw1 sim identical.
+- **Shown to the owner:** private Artifact "Crownguard: the tower crews, pilot (the Archer hall's bowman)"
+  (https://claude.ai/artifact/D1ETNVnqwKLwPEtvhxePQm; notes `art/briefs/crews-bowman-notes.json`; hall loops from a
+  scratch copy of hall-render.mjs that stands a concept rig's frames on a hall). Last seen = `concept/hero-rig-bowman-v1.js`,
+  `concept/hall-archer-char-v1.js`. Asked: the bowman, and keep the towers or move toward the restyle.
+- Weak, on the page: steep down shots (+60/+70) busy over the coat; on the steepest shots the bow turns less than the
+  arrow. Not done: the bowman's data is 423 KB (frames 0 and 9-15 repeat at every angle: dedupe in the build script
+  before shipping); the castle wall's bowmen and the title screen's take the new figure too (same crew) but were not
+  looked at; no re-lighting by the level's sun.

@@ -48,7 +48,7 @@ export const LEGEND = {
   // leather: quiver, bracer
   n: "#3e3238", N: "#6e5446", r: "#8c6c56",
   // the bow (dark / body / light; d D h the war bow's), its string, the arrow's shaft, head, fletchings (two colours)
-  w: "#33221a", W: "#5c3f2e", B: "#7d573c", d: "#33221a", D: "#5c3f2e", h: "#7d573c", c: "#8f8a8c", C: "#c4bda9", b: "#a98260", x: "#b3c0ce", z: "#c4bda9", Z: "#a04a3f",
+  w: "#33221a", W: "#5c3f2e", B: "#7d573c", d: "#33221a", D: "#5c3f2e", h: "#7d573c", c: "#8f8a8c", C: "#c4bda9", b: "#d0ad7c", x: "#b3c0ce", z: "#c4bda9", Z: "#a04a3f",
   // skin, his eye, the rose mouth
   s: "#b27a62", S: "#e2aa84", k: "#f0c69c", i: "#4a3428", m: "#a85a56",
   // trousers and boots
@@ -187,6 +187,9 @@ const rot = (pv, q, deg) => { const a = deg * RAD, c = Math.cos(a), s = Math.sin
 const toArm = (sh, t, flip = 0) => { const dx = t[0] - sh[0], dy = t[1] - sh[1]; let a = Math.atan2(dx, dy); if (a < 0) a += TAU; return [a, Math.min(0.995, Math.hypot(dx, dy) / L_ARM), flip]; };
 // where the arrow lies on the bow: the rest just over the grip, in the bow's own frame
 const REST = [0.8, -0.8], NOCK_Y = -0.8;
+// steep shots: the extra waist bend (radians at 70 degrees) and how much of the aim the bow's roll gives up to its cant
+const DN_LEAN = 0.22, UP_LEAN = 0.12, DN_CANT = 0.75, UP_CANT = 0.9, DN_ARM = 0.2, UP_ARM = 0.15;
+// (the bow arm also turns a little less than the aim, the bow standing further out before him)
 const onBow = (g, bw, q) => [g[0] + q[0] * Math.cos(bw) - q[1] * Math.sin(bw), g[1] + q[0] * Math.sin(bw) + q[1] * Math.cos(bw)];
 
 // ---- a pose from its INTENT: where the hands are (from the chest C), the bow's roll, the aim ----
@@ -195,7 +198,11 @@ const onBow = (g, bw, q) => [g[0] + q[0] * Math.cos(bw) - q[1] * Math.sin(bw), g
 //      forward behind the string hand, aw: aim weight, draw / arrow / carry / aa (the carried arrow's angle) / open /
 //      breath / blink / tail }
 const intent = (k, deg = 0) => {
-  const d = deg * (k.aw || 0), lean = (k.lean || 0) + d * (8 / 70) * RAD;
+  const d = deg * (k.aw || 0), dn = cl(d / 70, 0, 1), up = cl(-d / 70, 0, 1);
+  // a steep shot bends him at the waist: forward over a shot down the screen (so the bow stands out before his legs),
+  // back under a shot up it (so the bow stands clear of his head)
+  // (only while the shot is held: gone by the follow-through, so the reload frames are the same at every aim)
+  const hw = cl(((k.aw || 0) - 0.6) / 0.4, 0, 1), lean = (k.lean || 0) + d * (8 / 70) * RAD + hw * (dn * DN_LEAN - up * UP_LEAN);
   const body = { rx: k.rx || 0, lean, twist: k.twist || 0, rise: k.rise || 0, fN: k.fN, fF: k.fF };
   const s = R.solve(standTall(body), BONES), C = s.C, sF = s.sF;
   const at = (v) => [C[0] + v[0], C[1] + v[1]];
@@ -203,7 +210,10 @@ const intent = (k, deg = 0) => {
   const g0 = at(k.bh), rest0 = onBow(g0, k.bow, REST), nock0 = onBow(g0, k.bow, [-BRACE, NOCK_Y]);
   const sh0 = [R.lerp(C[0] + k.sh[0], nock0[0], k.nk || 0), R.lerp(C[1] + k.sh[1], nock0[1], k.nk || 0)];
   // the aim: the bow hand turned about the bow shoulder, the bow rolled with it; the string hand on the turned arrow line
-  const g = rot(sF, g0, d), bow = k.bow + d * RAD, rest = onBow(g, bow, REST);
+  // the bow is CANTED on a steep shot (rolled about the arrow): it turns less than the aim, so its limbs stay clear of
+  // his head (up) and his legs (down) and the string makes a clean V from the nock to each tip
+  const dnA = cl((d - 30) / 40, 0, 1), upA = cl((-d - 30) / 40, 0, 1);
+  const g = rot(sF, g0, d * (1 - dnA * DN_ARM - upA * UP_ARM)), bow = k.bow + d * RAD * (1 - dn * DN_CANT - up * UP_CANT), rest = onBow(g, bow, REST);
   const L0 = Math.hypot(rest0[0] - sh0[0], rest0[1] - sh0[1]), a0 = Math.atan2(rest0[1] - sh0[1], rest0[0] - sh0[0]) + d * RAD;
   // on the string (held or on the brace) the hand rides the turned arrow line; free (the loose, the follow-through) it only
   // leans a little with the aim, so a hand flying back never ends over his face or down at his belt
@@ -245,16 +255,21 @@ export const drawSide = (sh, F, o = {}) => {
   sh.tube([top, Rb(0.8 - flex * 0.3, -L * 0.56 + flex * 0.2), Rb(1.5, 0), Rb(0.8 - flex * 0.3, L * 0.56 - flex * 0.2), bot], BW.R, o.long ? "dDh" : "wWB", 2.4, { lit: (u) => u < 0.45 });
   const held = dr > 0.12, nock = held ? hdN : Rb(-BRACE, NOCK_Y);
   // held: through the string fingers, behind the head; a half whose tip is behind his chest (a steep shot) goes behind him
-  const zStr = (tip) => (tip[0] < C[0] + 4 ? 4.95 : 5.5);
+  // (a shot down the screen: the canted bow's string runs down before his coat, in front, so the V reads whole)
+  const zStr = (tip) => (tip[0] < C[0] + 4 && !(p.deg > 15) ? 4.95 : 5.5);
   if (held) { sh.line(top, nock, "C", zStr(top)); sh.line(nock, bot, "C", zStr(bot)); } else sh.line(top, bot, "c", 2.2);
   // the arrow on the string: from the nock out over the bow hand, its whole length
   if (p.arrow > 0.5) {
     const r = Rb(REST[0], REST[1]), l = Math.hypot(r[0] - nock[0], r[1] - nock[1]) || 1, ux = (r[0] - nock[0]) / l, uy = (r[1] - nock[1]) / l, AL = BW.AL;
     const pt = (dd) => [nock[0] + ux * dd, nock[1] + uy * dd], z = held ? 5.6 : 2.5;
+    // a shot down the screen lays the shaft over his coat: a navy line on its body side keeps it apart from the coat
+    if (held && p.deg > 15) { const o = Math.abs(uy) > Math.abs(ux) ? [-1, 0] : [0, 1]; sh.line([pt(1)[0] + o[0], pt(1)[1] + o[1]], [pt(AL - 1)[0] + o[0], pt(AL - 1)[1] + o[1]], "a", z - 0.01); }
     sh.line(pt(0.5), pt(AL), "b", z);
     sh.line(pt(AL), pt(AL + 1.5), "x", z + 0.01);
-    sh.line(pt(0), pt(1.6), "z", z + 0.01);
-    sh.dot(...pt(2.6), "Z", z + 0.01);
+    // the fletching just ahead of the nock, so it shows past the string fingers
+    const f0 = held ? 1.6 : 0;
+    sh.line(pt(f0), pt(f0 + 1.6), "z", z + 0.01);
+    sh.dot(...pt(f0 + 2.6), "Z", z + 0.01);
   }
   sh.tube([hdF, [hdF[0] + 0.01, hdF[1]]], 1.7, "sSk", 2.6);
   // legs
@@ -287,7 +302,7 @@ export const drawSide = (sh, F, o = {}) => {
 const EASE_K = { bh: [6.2, 11.6], bow: 0.3, sh: [-3.4, 13.6], fN: [-1.6, 0], fF: [1.8, 0] };
 // the ready: an arrow on the string, the bow held low before him and canted, the arrow pointing at the deck before his
 // feet; the string hand on the nock
-const READY_K = { bh: [5, 10], bow: 0.66, sh: [0, 0], nk: 1, fl: 0, arrow: 1, fN: [-1.6, 0], fF: [1.8, 0] };
+const READY_K = { bh: [6.5, 9.5], bow: 0.48, sh: [0, 0], nk: 1, fl: 0, arrow: 1, fN: [-1.6, 0], fF: [1.8, 0] };
 const IDLE_KEYS = [{ breath: 0, tail: 0, blink: 0 }, { breath: 0, tail: 1, blink: 0 }, { breath: 1, tail: 0, blink: 0 }, { breath: 1, tail: 1, blink: 1 }];
 const FEET = { fN: [-2.1, 0], fF: [2.3, 0] };
 // the shot (16 frames; t = frame / 15): raise, draw, HOLD (frame 5), loose (frame 6 = hit 0.40), the hand flies back,

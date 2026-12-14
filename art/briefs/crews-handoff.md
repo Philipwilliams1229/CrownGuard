@@ -128,3 +128,4 @@ dark on a dark tent; the falconer's perched bird hides her gauntlet (style guide
 - 2026-12-14: the lead (branch `claude/great-shannon-l6hmhg`, from `claude/sleepy-franklin-mqj93e`) put the four
   questions to the owner. Answers and the pilot: `art/briefs/crews-bowman.md` (smooth aim kept, palette looks, soldier
   size, one hall restyled to judge first).
+- 2026-12-14: the bowman pilot drawn, wired behind the switch and shown (see crews-bowman.md Status); awaiting the owner.
