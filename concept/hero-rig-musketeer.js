@@ -305,11 +305,11 @@ const SHOT_KEYS = [
   // down off the shoulder to the port
   K(4, "io", { ...PORT_K, aw: 0.35, gx: 4.4, gy: 3.6, ga: -0.85, fu: 6 }),
   // grounded, the rod drawn: up, down, up, down, up (the knob never over his chin)
-  K(5, "io", { ...GND, ram: 1, rod: 6.5 }),
+  K(5, "io", { ...GND, ram: 1, rod: 5.2 }),
   K(6, "out", { ...GND, ram: 1, rod: 1.2, lean: 0.15, rise: -0.3 }),
-  K(7, "io", { ...GND, ram: 1, rod: 6.5 }),
+  K(7, "io", { ...GND, ram: 1, rod: 5.2 }),
   K(8, "out", { ...GND, ram: 1, rod: 1.2, lean: 0.15, rise: -0.3 }),
-  K(9, "io", { ...GND, ram: 1, rod: 6.5, hy: 0.6 }),
+  K(9, "io", { ...GND, ram: 1, rod: 5.2, hy: 0.6 }),
   // up off the deck to the port, the rod home
   K(10, "io", { ...PORT_K, gx: 4.2, gy: 3.8, ga: -0.95, fu: 6 }),
   // priming: the gun brought down level before his belt, the fist to the pan

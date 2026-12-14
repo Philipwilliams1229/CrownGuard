@@ -60,7 +60,7 @@ const TAU = Math.PI * 2, RAD = Math.PI / 180;
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---- his bones: a soldier's build (the bowman's), a workman's reach, shoulders squared to the machine ----
-export const BONES = { thigh: 7.9, shin: 7.0, ankle: 1.8, spine: 12.3, neck: 2.5, upper: 6.0, fore: 5.6, shN: -3.4, shF: 4.0, hipN: -2.6, hipF: 2.6 };
+export const BONES = { thigh: 7.9, shin: 7.0, ankle: 1.8, spine: 12.3, neck: 2.5, upper: 6.6, fore: 6.0, shN: -3.4, shF: 4.0, hipN: -2.6, hipF: 2.6 };
 const L_ARM = BONES.upper + BONES.fore;
 
 // ---- the machines: today's numbers (fig-engineer.js MACHINES, art px from his feet facing +x) ----
@@ -291,8 +291,8 @@ const LOAD = [
   { t: 0.3, e: "io", p: hold(LOAD_PICK, { gF: [LOAD_PICK[0] + 2.2, LOAD_PICK[1]], rx: -0.6, sink: 2.6, lean: 1.1, twist: 0.8, hy: 1, down: 1, close: 1 }) },
   { t: 0.38, e: "io", p: hold(LOAD_PICK, { gF: [LOAD_PICK[0] + 2.2, LOAD_PICK[1]], rx: -0.5, sink: 2.4, lean: 1.05, twist: 0.8, hy: 1, down: 1, close: 1 }) },
   { t: 7 / 13, e: "io", p: hold([6.5, -23], { gF: [8.5, -23], rx: -0.2, sink: 1.2, lean: 0.06, twist: 0.8, close: 1 }) },
-  { t: 9 / 13, e: "in3", p: hold([12, -36], { gF: [13.4, -36.6], rx: -1.0, sink: 0, rise: 1.2, lean: -0.14, twist: 3.2, hy: -1, rd: 1, ra: 0.95 }) },
-  { t: 11 / 13, e: "out", p: hold([11.4, -35], { gF: [12.8, -35.6], rx: -0.8, rise: 1, lean: -0.1, twist: 2.6, hy: -1, rd: 1, ra: 0.7 }) },
+  { t: 9 / 13, e: "in3", p: hold([12, -36], { gF: [13.4, -36.6], rx: -0.6, sink: 0, rise: 1.6, lean: -0.08, twist: 1.0, hy: -1, rd: 1, ra: 1.25 }) },
+  { t: 11 / 13, e: "out", p: hold([11.4, -35], { gF: [12.8, -35.6], rx: -0.5, rise: 1.2, lean: -0.08, twist: 1.0, hy: -1, rd: 1, ra: 1.05 }) },
   { t: 1, e: "io", p: hold(W0) },
 ];
 SIDE.winchRap = clip(8, 620, false, (ph) => ({ ...R.sampleKeys(RAP, ph), gF: far(W0), grip: W0 }), 0.58);

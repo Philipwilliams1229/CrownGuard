@@ -312,7 +312,7 @@ export const drawSide = (sh, F, o = {}) => {
     aN = armTo(sNb, [P[0] - 1.8, P[1] - 2.6]);       // the near fist on his hip, the elbow out behind
   } else {
     // the horn: blowing, the lips on the mouthpiece; breathing in / at ease, just off it. Hands on the bone.
-    aF = armTo(sFb, idle ? [12.8, -32.2] : [16.6, -26.6]);
+    aF = armTo(sFb, idle ? [11.4, -32.5] : [16.6, -26.6]);
     aN = armTo(sNb, idle ? [P[0] - 1.8, P[1] - 2.6] : [11.2, -29.6]);
   }
   const raised = !idle;
