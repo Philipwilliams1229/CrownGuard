@@ -383,3 +383,9 @@ Page: `hero-rig-page.mjs ... notes=art/briefs/hero-rig-notes-hale-1.json prev=v1
 Checked by the lead, playing: from behind no shoulder armour shows outside the cape on his left in any frame (the steel shoulder seen is his
 right, uncovered one); his left arm is hidden front and back. Weak, labelled: the cape hangs as a flat board (square top corner, wider than the
 shoulder) instead of rolling over the shoulder as in the reference; the feather from behind reads as a big blue drop. Awaiting the owner's notes.
+Owner's first notes on Hale's page (their words): "Yeah the walk, Id like him to be a bit more standing straight, no hunch. And you can make
+the halberd more like the game today version, with the way he holds it too. cape honestly seems fine to me, it sways when he walks already.
+What I want to fix are his knees in the walking towards us. They are square, and seem to sit really low. lets also lighten up his skin tone.
+with the attack animation, something is going on with that hand behind the cloak. I would like it to be more like the hand leaves the cloak
+to grab the halberd for a swing. And instead of thrusting up like he does, id like it to be more of a horizontal sweep. We can have the cape
+flow as well." The CAPE STAYS as it is (only its flow in the attack is new). One Opus artist on `concept/hero-rig-hale.js` (+ `-cut.js`).
