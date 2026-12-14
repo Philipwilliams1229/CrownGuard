@@ -66,3 +66,8 @@ Notes found while listing:
   Aldric's Squire, Animations" (https://claude.ai/artifact/2UqXUitM5KqHP749YNBgNR; `node scripts/concept-page.mjs
   notes=art/briefs/squire-rig-notes.json out=...`, today's game clips via `hero-style-render.mjs fig=squire
   clips=idle,walk,attack`). Awaiting the owner's notes.
+- **The squire is DONE** (owner, 2026-12-14: "hes done"): `concept/hero-rig-squire.js` (= `-v2.js`), still
+  `concept/roster-squire-a.js`. Into the game later, with the other followers (the owner checks them together).
+- Step 5, the other four followers: "do all the rest of the sqwuires then i will check them together. start a
+  subsession for each one": one session each (archer, templar, watchman, apprentice) on `art/briefs/roster-followers.md`,
+  today's figure remastered then animated, no options round; the lead reviews each and builds ONE page with all four.
