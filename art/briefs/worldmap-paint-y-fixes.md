@@ -163,3 +163,31 @@ gave its valleys). Rough is right: flat tones, the edge's shape and the three he
 no field / hedge / tree polish. The woods layer will follow whatever `S.noTree` and heights say.
 Shots, per take: the continent at cz=2, and ONE 4-px window with plateau edge, meadow and mountains all in frame
 (about x 380-760, y 250-560: the Greyfells' foot, the Eldscarp, the Greenwood). Seams 0 px at 4 px for each take.
+
+## Round 4 (2026-12-14): the owner's drawing on the steps (option C)
+
+The owner, word for word: "the steps are fawkin sick brah. thats so good. ive marked some things. ive drawn on the page
+and left notes. If anything is unclear just ask." **Option C (broad steps) is the plateau's edge.** They drew on C's
+whole-continent picture: `art/briefs/ref/worldmap-plateau-drawn-c.png` (their strokes and pins over the picture) and
+`.json` (the raw drawing, 0-1 picture coordinates; x * 1520, y * 1430 = map units). LOOK at the picture first.
+
+Their notes, word for word, with the lead's reading (map units):
+1. Red scribble, x 1000-1175, y 830-940 (the small tawny corner east of the Hoarfirth's head, under the snow): "remove
+   this area, the mountains can go to the sea. Have them get a bit smaller though as they get there." = that Crownlands
+   corner becomes mountain; the range runs down to the bay, lower toward the water. Land stays. The bay's own shore is
+   NOT moved.
+2. Red line (810,333) -> (504,176), yellow rings round the northern horn: "follow this path for the mountain range, you
+   can get rid of the little piece above marked in yellow." ON HOLD: the line runs ~190 units past the coast into the
+   sea; asked the owner whether that is new land. Do not touch the horn or the Greyfells' line yet.
+3. White ring x 706-808, y 694-770: "move the river circle to here." = the Aldwater's loop round the capital's island
+   moves there (centre ~(757,732)); the Citadel (ir5) and Kingshold move with it; Coldwater's stop steps aside.
+4. Red zigzag x 1355-1438, y 738-826 (a small snow headland, far south-east): "remove this one" = sea there.
+5. Two white lines, (884,494) -> (1008,726) and (855,538) -> (957,714): "add some steps here like as an elevation
+   change leading up to the mountains." = two more terrace steps there, rising toward the Greywall.
+7. Yellow line along the plateau's north and west rim band; white line (825,375) -> west -> south to the Aldwater at
+   ~(470,980): "make the "scarred" looking area more like a flatlands, and make it green again like the other areas.
+   Put a river down the middle, coming from the mountains. follow the white path for the river. , and bring in more
+   forest." = the rim band becomes flat green lowland (Greenwood-like), a new river on the white line (source at the
+   range's foot, mouth a confluence with the Aldwater), more woods along it; the plateau's steps on that side start
+   east of the new river (asked the owner to confirm).
+(There is no note 6.)
