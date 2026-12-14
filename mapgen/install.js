@@ -29,7 +29,13 @@ export async function setup(L, opt = {}) {
     try { const m = await load(); const P = m.default || m; P.id ||= path.replace(/^.*\/|\.js$/g, ""); places.push(P); }
     catch (e) { notes.push("place " + path + " FAILED: " + String(e.message || e).split("\n")[0]); }
   }
-  const W = M.buildWorld(L, opt);
+  // two builds when roads.js routes the march: the first gives the routes, the second cuts the plateau's ramps where the
+  // routed road climbs the steps (world.js opt.routes), and roads.js reuses the same routes in its second build
+  let W = M.buildWorld(L, opt);
+  if (kit.roads?.build) {
+    try { kit.roads.build(W, M); if (W.routes) W = M.buildWorld(L, { ...opt, routes: W.routes }); }
+    catch (e) { notes.push("roads first pass FAILED: " + String(e.message || e).split("\n")[0]); }
+  }
   const run = (who, fn) => { try { fn(); } catch (e) { notes.push(who + " build FAILED: " + String(e.message || e).split("\n")[0]); console.error(who, e); } };
   for (const P of places) if (P.build) run("place " + P.id, () => P.build(W, M));
   for (const R of M.REGIONS) if (R.build) run("region " + R.id, () => R.build(W, M));

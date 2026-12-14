@@ -235,6 +235,9 @@ export function buildWorld(L, opt = {}) {
   // seat "mid" = the 8th (the mid-chapter boss seat), "last" = the 15th (the chapter's end)
   const stops = [];
   for (const ch in CH) CH[ch].forEach((id, i) => { const p = L.pos[id]; if (p) stops.push({ id, ch, n: i + 1, x: p[0], y: p[1], seat: i === 7 ? "mid" : i === CH[ch].length - 1 ? "last" : null }); });
+  // the paint run: opt.routes { "<id>>...>"<id>": { ch, line } } (roads.js's routed march, from a first build) replaces the
+  // smoothed lines, so the plateau's ramps are cut where the ROUTED road climbs the steps (install.js builds twice)
+  if (opt.routes) { roadSegs.length = 0; for (const k in opt.routes) roadSegs.push(...segsOf(opt.routes[k].line, () => ({ ch: opt.routes[k].ch }))); }
   const roadIx = new SegIndex(roadSegs, 5, 8);
 
   // range segments carry their width and peak height
@@ -517,7 +520,7 @@ export function buildWorld(L, opt = {}) {
   }
 
   const W = {
-    opt: { blend, plateau: PT }, valeG, NEV, NEB, RV, RH, cornerAt: corner, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
+    opt: { blend, plateau: PT, routes: opt.routes || null }, valeG, NEV, NEB, RV, RH, cornerAt: corner, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
     L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
     land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, coastFar, rivIx, roadIx, rangeIx, glacIx, glaciers, passes, V,
     stops, boats, marchSegs: roadSegs, chapters: CH,
