@@ -225,7 +225,11 @@ function denLayer(S, W) {
       const h = S.h[k], rel = S.light[k] - L2 + (S.shade[k] ? -0.12 : 0);
       const li = S.shade[k] || rel < -0.06 ? -1 : rel > 0.05 ? 1 : 0;
       const mott = vn(x * 0.7, y * 0.7, 3132) - 0.5;
-      const dig = sstep(5.5, 10, h);                                 // how much of the hill is dug and trodden
+      // how much is dug and trodden: round the burrow mouths and along the paths only (the hill stays green between)
+      let nb = 9; for (const [bx, by] of B) { const d = Math.hypot(x - bx, (y - by) * 1.4); if (d < nb) nb = d; }
+      const fz0 = fbm(x * 0.09, y * 0.09, 3133, 3);
+      const use = Math.max(sstep(3.2, 0.8, nb), sstep(1.8, 0.3, segsD2(paths, x, y)));
+      const dig = use * (0.5 + 0.5 * fz0) * sstep(4, 6.5, h);
       let c = null, lk = 0.5 + rel * 2;
       // the felled band (inside an old wood, near the standing trees) is needles, duff and torn grass; the dug hill
       // (by its height) is torn turf; anywhere else the meadow stays itself under the den's marks
@@ -236,9 +240,9 @@ function denLayer(S, W) {
       else if (dig > 0.6 || (dig > 0.1 && bay(ax, ay) < dig * 1.6)) c = pick(WILD, 0.32 + rel * 2.2 + mott * 0.5, ax, ay);
       // the dug hill: bare spoil patches and trodden earth round the hall
       if (dig > 0.05) {
-        const bare = fbm(x * 0.13, y * 0.13, 3134, 3) + dig * 0.42 + Math.max(0, 1 - Math.hypot(x - HALL.x, (y - HALL.y + 2) * 1.3) / 8) * 0.4;
-        if (bare > 0.95) c = pick(SPOIL, 0.42 + rel * 2.2 + mott * 0.3, ax, ay);
-        else if (bare > 0.8) c = pick(TRAMP, 0.4 + rel * 2.2 + mott * 0.35, ax, ay);
+        const bare = fbm(x * 0.13, y * 0.13, 3134, 3) + dig * 0.3 + Math.max(0, 1 - Math.hypot((x - HALL.x + 3) / 11, (y - HALL.y + 2) / 4)) * 0.4;
+        if (bare > 0.95 + (lean ? 0.08 : 0)) c = pick(SPOIL, 0.42 + rel * 2.2 + mott * 0.3, ax, ay);
+        else if (bare > 0.8 + (lean ? 0.08 : 0)) c = pick(TRAMP, 0.4 + rel * 2.2 + mott * 0.35, ax, ay);
       }
       // the muster ground and the hall's yard: trodden flat
       const mq = ellQ(MUSTER, x, y) + (vn(x * 0.5, y * 0.5, 3135) - 0.5) * 0.35;

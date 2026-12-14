@@ -118,6 +118,7 @@ function build(W, M) {
     const d = woodD(W, x, y); if (d < 14) return false;                       // the woods and their scattered edge
     if (W.waterAt(x, y)) return false;
     const dr = W.dRiv ? bilD(W, x, y) : 99; if (dr < 5) return false;          // alders and willows along the water
+    const fi = W.fieldAt?.(x, y); if (fi && fi.farmed && (fi.lane < 0.9 || fi.hedge < 0.6)) return false;   // hedgerow trees
     return fbm(x / 16, y / 16, 414, 3) < 0.7;                                  // in the open only the copses (woods.js's copse noise)
   };
 }
@@ -177,18 +178,57 @@ function polish(S, W) {
       S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2];
       continue;
     }
-    // 2. the delta's meadow side: lush water meadow by the water, a drain now and then crossing it
-    if (y > 1150 && x > 250 && x < 470) {
-      const wm = sstep(64, 14, S.dw[k]) + (bay(ax, ay) - 0.5) * 0.3;
-      if (wm > 0.4) {
-        // drains: straight ditches on a 26-unit lattice turned 0.3 rad, broken where the noise says
+    // 2. the delta's meadow side: one terrain-driven grade toward the water (lusher, darker by level), drains only
+    //    in the wettest band; the band's west edge eased so it never ends on a straight line
+    const gate = sstep(1140, 1175, y) * sstep(240, 275, x) * sstep(490, 455, x);
+    if (gate > 0) {
+      const wm = (sstep(70, 10, S.dw[k]) * 0.6 + S.wet[k] * 0.6) * gate;
+      if (wm > 0.3) {
         const u = x * Math.cos(0.3) + y * Math.sin(0.3), v = -x * Math.sin(0.3) + y * Math.cos(0.3);
         const du = Math.abs(((u % 26) + 26) % 26 - 13), dv = Math.abs(((v % 34) + 34) % 34 - 17);
-        const ditch = (du > 12.6 && vn(v / 9, Math.floor(u / 26), 943) > 0.35) || (dv > 16.6 && vn(u / 9, Math.floor(v / 34), 944) > 0.45);
-        const c = ditch && px >= 2 ? pick(DRAIN, 0.4 + sunward * 2, ax, ay) : grade(pick(WMEAD, t0 + (S.wet[k] > 0.4 ? -0.1 : 0), ax, ay), t0, sun);
+        const ditch = wm > 0.55 && ((du > 12.6 && vn(v / 9, Math.floor(u / 26), 943) > 0.35) || (dv > 16.6 && vn(u / 9, Math.floor(v / 34), 944) > 0.45));
+        const lvl = 0.75 - clamp((wm - 0.3) / 0.6) * 0.6;
+        const c = ditch && px >= 2 ? pick(DRAIN, 0.4 + sunward * 2, ax, ay) : grade(pick(WMEAD, lvl + sunward * 1.6 - (S.shade[k] ? 0.2 : 0), ax, ay), t0, sun);
         S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2];
       }
     }
+  }
+  S._gwPre = S.rgb.slice();
+}
+
+// ---------------------------------------------------------------- the farm layer (after the kit's fields)
+// The kit's Greenwood crops are pale and, under 3 px, unhedged, so plots read as stickers. Every field pixel the kit
+// painted (changed since the polish snapshot, and farmed by W.fieldAt) is recoloured in crops that sit inside the
+// meadow's values, one crop a block, and every patch gets a closed dark hedge outline, strip hedges from 2 px.
+const CROP = [
+  [R("#3f7030", "#4b8234", "#5a943a", "#6ba544"), 0.44],    // pasture
+  [R("#5d8436", "#6e963c", "#80a646", "#92b452"), 0.22],    // mown hay
+  [R("#6a8a34", "#7e9a3a", "#93a842", "#a6b44e"), 0.16],    // green corn
+  [R("#8c8a38", "#a39a40", "#b8aa4c", "#c8ba5e"), 0.10],    // ripe corn, the only pale accent
+  [R("#56482e", "#685636", "#7a6640", "#8a764c"), 0.08]];   // plough
+const HG = R("#1b351c", "#24441f", "#2f5525", "#3c682c");
+function farm(S, W) {
+  const P0 = S._gwPre; if (!P0 || !W.fieldAt) return;
+  const { gw, gh, px } = S, e = 1 / px, Lz = S.sun.L[2], N = gw * gh;
+  const F = new Uint8Array(N), K = new Int32Array(N);
+  for (let k = 0; k < N; k++) {
+    if (S.region[k] !== GW || !S.land[k]) continue;
+    if (S.rgb[k * 3] === P0[k * 3] && S.rgb[k * 3 + 1] === P0[k * 3 + 1] && S.rgb[k * 3 + 2] === P0[k * 3 + 2]) continue;
+    const f = W.fieldAt(S.xs(k % gw), S.ys((k / gw) | 0)); if (!f.farmed) continue;   // crofts and tofts stay the kit's
+    F[k] = (f.lane < e || (px >= 2 && f.hedge < e)) ? 2 : 1; K[k] = f.key;
+  }
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const k = j * gw + i; if (!F[k]) continue;
+    const ax = S.AX + i - 1, ay = S.AY + j - 1, t = 0.5 + (S.light[k] - Lz) * 1.6 - (S.shade[k] ? 0.2 : 0);
+    const out = (i > 0 && !F[k - 1]) || (i < gw - 1 && !F[k + 1]) || (j > 0 && !F[k - gw]) || (j < gh - 1 && !F[k + gw]);
+    const put3 = (c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
+    if (F[k] === 2 || out) { put3(pick(HG, px < 2 ? 0.55 : 0.3 + t * 0.4, ax, ay)); continue; }
+    const blk = Math.floor(K[k] / 4);
+    let g = h2(blk & 65535, (blk / 65536) | 0, 71), n = 0; while (n < 4 && g > CROP[n][1]) g -= CROP[n++][1];
+    const c = pick(CROP[n][0], t + (h2(K[k] & 65535, 5, 72) - 0.5) * 0.12, ax, ay);
+    let o = px >= 3 ? mix([S.rgb[k * 3], S.rgb[k * 3 + 1], S.rgb[k * 3 + 2]], c, 0.7) : c;
+    if (j > 0 && (F[k - gw] === 2 || !F[k - gw])) o = mix(o, INK, 0.14);
+    put3(o);
   }
 }
 
@@ -255,8 +295,8 @@ export default {
   lake: R("#86c4b6", "#4a90a0", "#2e6a86"),                                  // LAKE3
   road: R("#80623e", "#987850", "#ae8e62", "#c3a477", "#d5b98d"),            // DIRT
   // settle.js's default pass, denser than the kit's: fields in patchworks round every road and lane, more farms
-  settle: { fields: 0.95, near: 28, lattice: [18, 26, 14, 18], farms: 1, farFarm: 42, villages: 0.9 },
+  settle: { fields: 0.95, near: 38, lattice: [18, 26, 14, 18], farms: 1, farFarm: 42, villages: 0.9 },
   build,
-  layers: [{ name: "polish", before: "fields", fn: polish }],
+  layers: [{ name: "polish", before: "fields", fn: polish }, { name: "farm", before: "water", fn: farm }],
   sprites,
 };
