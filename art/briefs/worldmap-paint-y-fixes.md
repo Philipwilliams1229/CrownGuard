@@ -191,3 +191,13 @@ Their notes, word for word, with the lead's reading (map units):
    range's foot, mouth a confluence with the Aldwater), more woods along it; the plateau's steps on that side start
    east of the new river (asked the owner to confirm).
 (There is no note 6.)
+
+**The owner's answers (2026-12-14, relayed by the parent session):**
+- A (mark 2): "new mountaitn cape plus add a few little mini islands between it and the volcano." = NEW LAND: a mountain
+  cape reaching out along the red line toward the island, replacing the horn (the horn goes), and a few small islets in
+  the strait between the cape's tip and Ashcrown. Ashcrown itself is untouched. This supersedes "the horn leaning at
+  the island".
+- B (mark 3): "Yes, move it too" (the Citadel moves with the river island; Coldwater steps aside).
+- C (mark 7): "Low ground" (the new valley is lowland like the Greenwood; the steps start east of the new river).
+- D: "No, nothing missing." (no note 6).
+The red line, map units: (810,333) ... (504,176); read its points from the .json (stroke 2).
