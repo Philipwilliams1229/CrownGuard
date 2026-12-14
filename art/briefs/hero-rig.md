@@ -495,3 +495,5 @@ pidgeon toed. Aldric has the same issue"): the planted end-on stamps FOOT_F2 / H
 column further inward on the screen-right foot), as Hale's. 0 problems.
 Owner: "lighten up the steel, and yes feet look good! almost there. A little less wide overall in the front and back views." (the legs' steel
 back to Hale's lighter tones; front / back 2-3 px narrower, still one solid block).
+Done (artist resumed, reviewed): legs in Hale's light steel (Aldric's shape kept); toward / away ~2 px narrower (stance 4.3 -> 3.7 a side, arms
+and pauldrons 0.5 in, trunk block 7.6 -> 7.1, skirt 7.2 -> 6.9, cape edge ~0.7 in), still one solid block. Republished (notes -hale-6.json).
