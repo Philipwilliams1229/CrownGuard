@@ -51,6 +51,7 @@ export function build(W, M) {
   genDelta(W, X);
   genCreeks(W, X);
   genOxbows(W, X);
+  genLakeLinks(W, X);
   X.built = true; index(X);
   const wa0 = W.waterAt, nt0 = W.noTrees;
   W.waterAt = (x, y) => {
@@ -411,6 +412,36 @@ function genDelta(W, X) {
     }
   });
 }
+// (owner note 5, 2026-12-14) a river whose end lies just OUTSIDE a lake (the layout's point a unit or two off the
+// ellipse, the painted shore pulled further in by its lobes and reed rim) stopped short of the water: "a pond whose
+// stream starts beside it". Every river end within LINK_FAR of a lake gets a channel of the river's own width from a
+// little way back up the river, along the river's own heading bent toward the lake's middle, until it is well inside
+// the water (lakeNear < -1.5 and the world says lake). Built once from the layout: seam-safe.
+const LINK_FAR = 12;
+function genLakeLinks(W, X) {
+  (W.rivers || []).forEach((r, ri) => {
+    const L = r.line || r.pts; if (!L || L.length < 2) return;
+    for (const end of [0, 1]) {
+      const E = end ? L[L.length - 1] : L[0], P = end ? L[L.length - 2] : L[1];
+      const d0 = lakeNear(W, E[0], E[1], LINK_FAR), m = LK.m;
+      if (!m || d0 < -1.5) continue;
+      let dl = Math.hypot(E[0] - P[0], E[1] - P[1]) || 1, hx = (E[0] - P[0]) / dl, hy = (E[1] - P[1]) / dl;
+      const pts = [[E[0] - hx * 3, E[1] - hy * 3], [E[0], E[1]]];
+      let x = E[0], y = E[1], ok = false;
+      for (let n = 0; n < 60; n++) {
+        const cx = m.x - x, cy = m.y - y, cl = Math.hypot(cx, cy) || 1, t = Math.min(1, 0.25 + n * 0.08);
+        hx = hx * (1 - t) + (cx / cl) * t; hy = hy * (1 - t) + (cy / cl) * t; const hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
+        x += hx * 0.8; y += hy * 0.8;
+        if (n % 2 === 1) pts.push([x, y]);
+        if (lakeNear(W, x, y, LINK_FAR) < -1.6 && W.waterAt(x, y) === "lake") { pts.push([x, y], [x + hx * 1.2, y + hy * 1.2]); ok = true; break; }
+      }
+      if (!ok) continue;
+      const hw = Math.max(0.6, (r.w || 2) / 2 * 0.7);
+      const ci = addChannel(W, { pts, hw, hw1: hw * 1.6, rank: 2, kind: "channel", name: (r.name || "river") + " (to the lake)", join: false, smooth: false });
+      if (ci >= 0) X.chans[ci].link = true;
+    }
+  });
+}
 // fen creeks: short blind creeks off the delta's channels and off every river through wet ground (rank 3)
 function genCreeks(W, X) {
   const parents = [];
@@ -556,11 +587,14 @@ function waterLayer(S, W) {
     const k = j * gw + i, x = S.xs(i), y = S.ys(j), ax = S.AX + i - 1, ay = S.AY + j - 1;
     let kind = S.kind[k];
     // ---- land: a channel, an oxbow, or the bulge of a river round an isle?
-    if (kind === WK.LAND) {
-      if (!S.land[k]) continue;
+    // a river's end inside a lake link is the link's water (no end cap left inside the channel)
+    let linkC = null;
+    if (kind === WK.RIVER && X.chIx && S.wtag) { const c = chanAt(X, x, y); if (c && c.c.link && c.hv - c.d > 0) linkC = c; }
+    if (kind === WK.LAND || linkC) {
+      if (!S.land[k] && !linkC) continue;
       let done = false;
       if (X.chIx) {
-        const c = chanAt(X, x, y);
+        const c = linkC || chanAt(X, x, y);
         if (c && (c.rank === 2 || (c.kind === "oxbow" ? mid : fine))) {
           const hv = c.hv * (px < 3 ? 1.25 : 1) + (px < 2 ? 0.2 : 0);
           if (hv - c.d > 0) {
@@ -864,7 +898,7 @@ function fallLayer(S, W) {
     // ---- colour
     if (s >= 0 && s < 1.7 && al < 8.5) {
       // the lip: the southernmost high sample in each column is the colour the projection draws down the face
-      if (water || al < hw) put(k, s < 0.45 ? (al > hw - 0.6 ? rv[3] : n1 < 0.4 ? WHITE : n1 < 0.62 ? FOAM : n1 < 0.82 ? PALE : rv[2]) : (bay(ax, ay) < 0.7 ? WHITE : FOAM));
+      if (water || al < hw) put(k, s < 0.45 ? (water && S.depth[k] < 0.5 ? rv[3] : n1 < 0.4 ? WHITE : n1 < 0.62 ? FOAM : n1 < 0.82 ? PALE : rv[2]) : (bay(ax, ay) < 0.7 ? WHITE : FOAM));
       else { const c = rock[Math.min(rock.length - 1, Math.max(0, Math.round(1.5 + lit * 1.2 + (n1 - 0.5) * 2)))]; put(k, s < 0.45 ? c : rock[Math.min(rock.length - 1, 3)]); }
     } else if (s >= 1.7 && s < 9 && water) {
       // rapids above the lip: white flecks thickening toward it

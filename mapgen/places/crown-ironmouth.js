@@ -41,7 +41,7 @@ const WALL_S = [...WALL_S1, ...WALL_S2];
 const GATE_S = [881.1, 652.4];         // on the march's centre line where it crosses the south wall
 // the two gatehouses (painter-made, below): arch as wide as the march (12 px at 4 a unit), piers, flanking towers.
 // tiltL / tiltR: the flanking towers' feet stepped down / up the screen to follow the wall's slant (it rises east)
-const GH_S = { aw: 12, p: 3, tw: 7, bh: 13, th: 18, tiltL: 2, tiltR: -2, plinth: false };
+const GH_S = { aw: 12, p: 3, tw: 7, bh: 14, th: 19, tiltL: 2, tiltR: -2, plinth: false };
 const GH_B = { aw: 12, p: 2, tw: 6, bh: 16, th: 20, tiltL: 0, tiltR: 0, plinth: true };
 const KEEP = [900.6, 623.4];          // the chain-keep's foot (front middle) on the north-west bank
 const CHAIN_S = [905.6, 631.4];       // the south chain tower
@@ -212,18 +212,17 @@ function gateSprite(g, lw) {
     const a0 = tw + p, a1 = a0 + aw - 1, cx = (a0 + a1) / 2, rr = aw / 2, spring = F - Math.max(3, bh - 4 - Math.ceil(rr));
     const inArch = (i, j) => i >= a0 && i <= a1 && (j >= spring || Math.hypot(i - cx, (j - spring) * 1.1) <= rr - 0.1);
     const ptop = Math.ceil(spring - (rr - 0.1) / 1.1);                 // the portcullis's bar, its teeth the row below
-    const fa0 = a0 + 2, fa1 = a1 - 2, ftop = Math.max(F - 7, ptop + 2);   // the far opening, under the teeth
+    const fa0 = a0 + 3, fa1 = a1 - 3, ftop = Math.max(F - 6, ptop + 2), fbot = F - 3;   // the far opening, under the teeth
     for (let i = a0 - 1; i <= a1 + 1; i++) for (let j = btop + 2; j <= F; j++) {
       if (inArch(i, j)) {
         const r = F - j;                                                 // rows above the road
         let c = VAULT, t = 0.05;
-        if (r <= 1) { c = rp(ROADP, ((i + r) & 1) ? 0.75 : 0.55); t = 0.5; }                   // the setts running in
-        else if (r <= 3) { c = rp(ROADP, ((i + r) & 1) ? 0.3 : 0.12); t = 0.2; }              // under the vault's shade
-        else if (j >= ftop && i >= fa0 + (j === ftop ? 1 : 0) && i <= fa1 - (j === ftop ? 1 : 0)) {
-          const rf = F - 4 - j;                                          // the far end: lit setts, then the street beyond
-          if (rf <= 0) { c = rp(ROADP, (i & 1) ? 0.85 : 0.7); t = 0.7; }
-          else if (rf === 1) { c = rp(ROADP, 0.55); t = 0.6; }
-          else { c = rp(COB, (i & 1) ? 0.75 : 0.6); t = 0.65; }
+        if (r <= 1) { c = rp(ROADP, ((i + r) & 1) ? 0.62 : 0.45); t = 0.5; }                   // the setts running in
+        else if (r <= 3 && !(j >= ftop && i >= fa0 && i <= fa1)) { c = ((i + r) & 1) ? rp(ROADP, 0.1) : VAULT; t = 0.1; }   // into the vault's shade
+        else if (j >= ftop && j <= fbot && i >= fa0 + (j === ftop ? 1 : 0) && i <= fa1 - (j === ftop ? 1 : 0)) {
+          const rf = fbot - j;                                          // the far end: lit setts, then the street beyond
+          if (rf <= 0) { c = rp(ROADP, (i & 1) ? 1 : 0.8); t = 0.85; }
+          else { c = rp(STONE, rf === 1 ? 0.62 : (i & 1) ? 0.85 : 0.75); t = 0.85; }      // the sunlit street beyond
         } else if (j === ptop || (j === ptop + 1 && (i & 1) === 0)) { c = IRON; t = 0.15; }    // the raised portcullis
         sset(s, X + i, j, c, t);
       } else if (i >= a0 - 1 && i <= a1 + 1) {
@@ -265,7 +264,7 @@ function plan(W) {
   const place = (list, it) => { const r = fits(it.x, it.y, it.wPx, it.dPx, it.hPx, it); if (!r) return false; taken.push(r); list.push(it); return true; };
   for (const [x, y, r] of TOWERS) taken.push([x - r / 4 - 0.4, y - r / 4 - 0.6, x + r / 4 + 0.4, y + 0.3]);
   // the bridge gate: astride the deck's north (town) end, its foot where the deck meets the north bank, the arch over
-  // the deck; the abutments' cutwaters (ground layer) stand in the water at both ends. Room is kept for both gatehouses.
+  // the deck; the piers' cutwaters (ground layer) stand in the water. Room is kept for both gatehouses.
   P.bridge = null; P.span = null;
   for (const b of W.bridges || []) {
     if (b.kind !== "bridge" || Math.hypot(b.x - STOP[0], b.y - STOP[1]) > 3) continue;
@@ -375,14 +374,17 @@ function ground(S, W) {
   const xL = S.xs(0), xR = S.xs(gw - 1), yT = S.ys(0), yB = S.ys(gh - 1);
   if (xR < BB[0] || xL > BB[2] || yB < BB[1] || yT > BB[3]) return;
   const set = (k, c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
-  // the bridge's abutments: a pointed cutwater nose into the current on the upstream (east) side of each bank end, a
-  // shorter rounded one downstream (west), each with a wet foot line, foam at the upstream point and a wake below
+  // the bridge's piers: a pointed cutwater nose into the current on the upstream (east) side of each, a shorter
+  // rounded one downstream (west), each with a wet foot line, foam at the upstream point and a wake below
   const P = plan(W), SP = P.span, noses = [];
   if (SP && S.px >= 3) {
     const nx = -SP.uy, ny = SP.ux, ex = nx > 0 ? 1 : -1, pw = SP.hw + 0.55;          // (nx, ny) * ex: the east normal
-    for (const e of SP.ends) {
-      noses.push({ x: e.x + nx * ex * pw, y: e.y + ny * ex * pw, ux: UPX, uy: UPY, len: 1.5, hw: 0.62, up: true });
-      noses.push({ x: e.x - nx * ex * pw, y: e.y - ny * ex * pw, ux: -UPX, uy: -UPY, len: 0.8, hw: 0.62, up: false });
+    // two piers, mirrored about the span's middle a quarter of the water in from each bank, so the middle opening
+    // (the boats') is the widest and clear (art/BRIDGES.md); the deck (roads.js) covers each pier's body
+    if (SP.ends.length === 2) for (const f of [0.26, 0.74]) {
+      const e = { x: SP.ends[0].x + (SP.ends[1].x - SP.ends[0].x) * f, y: SP.ends[0].y + (SP.ends[1].y - SP.ends[0].y) * f };
+      noses.push({ x: e.x + nx * ex * pw, y: e.y + ny * ex * pw, ux: UPX, uy: UPY, len: 1.25, hw: 0.5, up: true });
+      noses.push({ x: e.x - nx * ex * pw, y: e.y - ny * ex * pw, ux: -UPX, uy: -UPY, len: 0.7, hw: 0.5, up: false });
     }
   }
   const lightW = S.sun.L[0] <= 0;

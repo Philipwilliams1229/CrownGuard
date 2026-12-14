@@ -410,7 +410,7 @@ function farmNow(W, M, o) {
   const a = o.ang ?? (h2(seed, 1, 881) - 0.5) * 0.5, u = [Math.cos(a), Math.sin(a)], n = [-u[1], u[0]];
   const yw = 4.6 + 1.4 * h2(seed, 2, 881), yd = 3.4;
   const corners = [[-yw, -yd], [yw, -yd], [-yw, yd + 9], [yw, yd + 9], [0, 0]];
-  if (!corners.every(([du, dv]) => { const x = o.x + u[0] * du + n[0] * dv, y = o.y + u[1] * du + n[1] * dv; return buildOk(W, M, P, x, y, 0.4, bo) && quadFree(P, x, y); })) return null;
+  if (!corners.every(([du, dv]) => { const x = o.x + u[0] * du + n[0] * dv, y = o.y + u[1] * du + n[1] * dv; return buildOk(W, M, P, x, y, 0.4, bo) && quadFree(P, x, y) && bilG(W, W.shore, x, y) >= SHORE_FARM; })) return null;
   const S = newSettle(P, "farm", o.x, o.y, style, 12);
   addQuad(P, S, [o.x, o.y], u, n, -yw, yw, -yd, yd, 6, { edge: 0 });
   const hl = houseLook(style, seed, "house"), bl = houseLook(style, seed + 5, "barn");
@@ -593,6 +593,7 @@ function plotUV(W, p, u, v, base = false) {
   return f;
 }
 const toW = (p, u, v) => { const du = u - 1000, dv = v - 1000; return [p.cx + du * p.ca - dv * p.sa, p.cy + du * p.sa + dv * p.ca]; };
+const SHORE_FARM = 30;          // no crop plot or farmstead yard nearer the sea than this (units)
 function decidePlot(W, p, u0, v0, pw, ph, bi, bj, st, key) {
   const P = plan(W);
   const [cx, cy] = toW(p, u0 + pw / 2, v0 + ph / 2), out = { ok: false, key, cuts: [], farmed: false };
@@ -608,6 +609,11 @@ function decidePlot(W, p, u0, v0, pw, ph, bi, bj, st, key) {
     if ((r === 0 || r === 3) && W.opt?.blend && W.opt.blend !== "a" && W.belt && W.belt(cx, cy) > 0.2) fw = 0;
     const grp = h2(Math.floor(bi / 2) + p.pi * 31, Math.floor(bj / 2) + p.pj * 17, 555);
     if (!(grp < fw * (0.82 + 0.5 * (vn(cx / 150, cy / 150, 556) - 0.5)))) { out.why = "weight"; return out; }
+  }
+  // (owner note 2, 2026-12-14) no crop plot within SHORE_FARM units of a sea shore, in every region: its corners and
+  // centre all stand that far back (cliff-tops and dunes stay rough grass)
+  for (const [a, b] of [[0, 0], [0, 0.5], [0, 1], [0.5, 0], [0.5, 0.5], [0.5, 1], [1, 0], [1, 0.5], [1, 1]]) {
+    const [x, y] = toW(p, u0 + pw * a, v0 + ph * b); if (bilG(W, W.shore, x, y) < SHORE_FARM) { out.why = "shore"; return out; }
   }
   // the cut lines: the road, a way, a stream passing near the plot (the plot keeps its centre's side)
   const rad = Math.hypot(pw, ph) / 2 + 2, hwM = marchHW(W);

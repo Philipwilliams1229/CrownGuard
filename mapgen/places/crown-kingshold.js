@@ -25,13 +25,18 @@ import { onWay } from "../world.js";
 const OWNER = "place:crown-kingshold";
 const C0 = [758, 730];                      // a point inside the island (the rays start here)
 const INSET = 2.6;                          // the wall stands this far in from the water's edge (the quay between)
-const ROCK = { x: 791, y: 726.5, rx: 9.5, ry: 7, h: 8.5 };   // on the east run: the rock is its own wall there   // the citadel's rock (units; h its top over the ground)
+// the citadel's rock (units; h its top over the ground): a broad, squarish crag in the north-east quarter (round 7,
+// owner: "make the main castle bigger, it should be impressive"); its outline a superellipse, so its flat top holds the
+// whole castle square
+const ROCK = { x: 788, y: 712, rx: 20, ry: 13, h: 11 };
+const CAST = { x: 788, y: 720 };            // the castle's front foot (the gate's sill), on the rock's top
+const RAMP = { x0: 781.5, x1: 788 };        // the ramp up the rock's south face: its foot (west) .. its head at the gate
 // the squares (polygons, squared to their streets): the citadel square before its gate (the Citadel Gate's stop stands
 // in it), the market where the north street leaves the high street
 const SQ = [[[779.2, 738.6], [793.6, 738.4], [795.2, 746.8], [777.6, 747.8]], [[745.4, 740.4], [757.8, 739.8], [757.8, 750.6], [745.2, 751.8]]];
 const inSq = (x, y, pad = 0) => SQ.some((P) => inPoly(P, x, y) || (pad > 0 && polyD(P, x, y) < pad));
-const CLOSE = { x0: 722, y0: 709, x1: 741, y1: 719.5 };   // the cathedral close
-const CATH = { x: 731.5, y: 716.5 };
+const CLOSE = { x0: 718.5, y0: 701, x1: 747.5, y1: 719 };   // the cathedral close (the north-west quarter)
+const CATH = { x: 734, y: 714.5 };          // the cathedral's foot: the south transept's portal (the crossing 4.5 north)
 
 // ---------- palettes (the patch's) ----------
 const TILE = R("#3a1c18", "#5c2a20", "#80402c", "#a0583a", "#bc7450");
@@ -62,8 +67,10 @@ function dp(pts, tol) {          // Douglas-Peucker on an open polyline
 }
 // the rock: 0 off it .. 1 on its flat top (a little ragged at the rim, by world noise)
 function rockF(x, y) {
-  const d = Math.hypot((x - ROCK.x) / ROCK.rx, (y - ROCK.y) / ROCK.ry) + (fbm(x / 2.2, y / 2.2, 913, 2) - 0.5) * 0.16;
-  return sstep(1.0, 0.8, d);
+  const u = Math.abs(x - ROCK.x) / ROCK.rx, v = Math.abs(y - ROCK.y) / ROCK.ry;
+  if (u > 1.2 || v > 1.2) return 0;
+  const d = Math.pow(u ** 4 + v ** 4, 0.25) + (fbm(x / 2.2, y / 2.2, 913, 2) - 0.5) * 0.12;
+  return sstep(1.0, 0.82, d);
 }
 const rockH = (x, y) => ROCK.h * rockF(x, y);
 // would the rock stand in front of something whose foot is at (x, y)? (its projected top hides what is behind it)
@@ -124,13 +131,13 @@ export function build(W, M) {
   addW([[766.2, 777], [767, 786], [766.4, 797]], "road", 1.0);                                                // the south road
   // the cross street, from the water gate on the west run (its stair down to the quay) to the citadel's rock
   let wgx = 713; while (wgx > 690 && sdPoly(wall, wgx, 727.5) > -1.3) wgx -= 0.2;
-  addW([[wgx, 727.5], [730, 726.2], [750.7, 724.6], [779, 724.2]], "street", 0.7);
+  addW([[wgx, 727.5], [730, 726.2], [750.7, 724.6], [776, 725.6]], "street", 0.7);
   const wgate = [wgx, 727.5];
-  addW([[786.2, 741.6], [786.3, 734.6]], "street", 0.7);                                                      // the citadel's approach
+  addW([[786.2, 741.6], [784.6, 733], [RAMP.x0, 726.2]], "street", 0.7);                                     // the citadel's approach, to the ramp's foot
   addW([[mN[0] - 11, mN[1] + 0.8], [739, 734], [741, 726]], "street", 0.5);                                  // the back streets
-  addW([[mS[0] + 6, mS[1] - 2], [776, 738], [779.5, 733.5]], "street", 0.5);
+  addW([[mS[0] + 6, mS[1] - 2], [776, 738], [778.5, 731.5]], "street", 0.5);
   addW([[730.5, 726], [728.5, 738], [731.2, 754.8]], "street", 0.5);
-  addW([[750.6, 712], [762, 710.5], [776, 713]], "street", 0.5);
+  addW([[750.6, 712], [760, 710.5], [766, 711]], "street", 0.5);
 
   // bridges where the streets meet the river
   const recs = [];
@@ -200,6 +207,15 @@ function layer(S, W) {
             t = 0.12 + 0.75 * li + strata + crack + (vn(x * 3, y * 3, 921) - 0.5) * 0.12;
             c = rp(ROCKC, t);
             if (rf < 0.12 && h2(ax, ay, 923) < 0.35) c = rp(ROCKC, t * 0.6);          // fallen scree at its foot
+            // the ramp: a paved way cut slantwise up the south face, from the square's street to the castle gate,
+            // a low parapet on its outer (south) edge
+            if (y > ROCK.y + 4) {
+              const rx = lerp(RAMP.x0, RAMP.x1, clamp(rf)), dd = x - rx;
+              if (Math.abs(dd) < 1.15) {
+                t = 0.62 + lt * 0.3 - (Math.abs(dd) > 0.8 ? 0.22 : 0) + (((ax + ay) % 3 === 0) ? -0.06 : 0);
+                c = rp(PAVE, t);
+              } else if (Math.abs(dd) < 1.5) { t = 0.25; c = rp(STONE, t); }
+            }
           }
       } else if (sd < -0.7) {
         // outside the wall: the bank's grass, and a quay of dressed stone along the water by the gates
@@ -428,27 +444,19 @@ function sprites(Q, W) {
     if (!it.native) continue;                                   // a tower in a gate's gap: the gatehouse stands there
     const moved = refoot(W, Q, it); if (moved) items.push(moved);
   }
-  // the citadel's rock top: a ring wall on its lip, the keep, the donjon, the great hall (all dark, raised by dz)
-  const dz = ROCK.h, cring = [];
-  for (let n = 0; n < 9; n++) { const a = (n / 9) * Math.PI * 2 + 0.3; cring.push([ROCK.x + Math.cos(a) * ROCK.rx * 0.7, ROCK.y + Math.sin(a) * ROCK.ry * 0.62]); }
-  for (const it of wallRun(cring, "crown", { W, px: Q.px, sun, closed: true, h: 7, thick: 0.9, towerR: 3, gates: false, key: "kh-cit", id: "kh:cit" })) {
-    const s = it.native ? darken(it.s) : it.s;
-    items.push({ ...it, s, dz, id: it.id, darkLater: !it.native });
+  // THE CASTLE on its rock (based on the home screen's castle): one model, cut into three sprites by depth (the rear
+  // wall and towers, the keep, the front with its gatehouse) so no sprite outgrows the bake's margins
+  const cs = castleSprites(sun), h0 = W.heightAt(CAST.x, CAST.y);
+  for (const p of cs) {
+    const y = CAST.y + p.dy;
+    items.push({ x: CAST.x, y, s: p.s, dz: ROCK.h + h0 - W.heightAt(CAST.x, y), foot: 1.2, onRoad: true, id: "kh:castle" });
   }
-  const cit = [
-    { s: keep("crown", { w: 22, d: 9, h: 26, sun }), x: ROCK.x - 2.5, y: ROCK.y + 1.2 },
-    { s: tower("crown", { r: 5, h: 46, top: "cone", banner: true, sun }), x: ROCK.x + 3.4, y: ROCK.y - 0.4 },
-    { s: tower("crown", { r: 3, h: 34, top: "cone", banner: true, sun }), x: ROCK.x + 6.4, y: ROCK.y - 3.0 },
-    { s: tower("crown", { r: 3, h: 26, top: "cone", banner: true, sun }), x: ROCK.x - 5.2, y: ROCK.y - 2.6 },
-    { s: houseSprite({ w: 20, d: 7, wh: 8, roof: SLATE, wall: STONE, rise: 4, door: false }, sun), x: ROCK.x + 0.5, y: ROCK.y - 2.8 },
-  ];
-  for (const c of cit) items.push({ x: c.x, y: c.y, s: c.s, dz, foot: 1.2, id: "kh:citadel", darkLater: true });
-  // the citadel's gate at the rock's foot, its approach from the square
-  items.push({ x: 786.4, y: 734.0, s: gate("crown", { w: 15, h: 12, sun }), foot: 1, onRoad: true, id: "kh:citgate", darkLater: true });
-  // the cathedral: a long slate nave, a spired tower at its west end
-  items.push({ x: CATH.x + 2, y: CATH.y, s: houseSprite({ w: 30, d: 8, wh: 11, roof: SLATE, wall: STONE, rise: 4, door: false }, sun), foot: 1.4, id: "kh:cathedral" });
-  items.push({ x: CATH.x - 2.4, y: CATH.y + 0.6, s: tower("crown", { r: 4, h: 28, top: "cone", sun }), foot: 1.1, id: "kh:spire" });
-  for (const [x, y] of [[724, 711], [739.5, 711.5], [724.5, 718.5], [739, 718.6]]) items.push({ x, y, s: treeSprite(AUT, Math.round(x + y), sun), foot: 0.3, shadow: 0.8, id: "kh:tree" });
+  // the castle's lower gate at the ramp's foot, on the approach from the square
+  items.push({ x: RAMP.x0, y: 726.4, s: gate("crown", { w: 13, h: 11, sun }), foot: 1, onRoad: true, id: "kh:citgate" });
+  // THE CATHEDRAL on its close
+  items.push({ x: CATH.x, y: CATH.y, s: cathedralSprite(sun), foot: 1.4, id: "kh:cathedral" });
+  for (const [x, y, a] of [[721.5, 704.5, 1], [744.5, 704, 1], [721, 711, 0], [745, 710.5, 0], [721.5, 717.5, 1], [745, 717.5, 1], [743, 717.8, 0]])
+    items.push({ x, y, s: treeSprite(a ? AUT : ORCH, Math.round(x * 3 + y), sun), foot: 0.3, shadow: 0.8, id: "kh:tree" });
   // a boat moored at the water gate's stair
   items.push({ x: G.wgate[0] - 2.2, y: G.wgate[1] + 0.8, s: prop("boat", "crown", { sun, dir: 1 }), foot: 0.6, shadow: 0.3, id: "kh:boat" });
   // the market cross
