@@ -1,0 +1,122 @@
+{
+ "prefix": "r5_",
+ "eyebrow": "Crownguard world map · round 5 · rock on the steps, first polish",
+ "h1": "Rocky steps and a first polish pass",
+ "intro": "The layout is locked as you liked it. This round the step bands became rock (crag courses, ledges, cracks, scree at the foot, a turf lip on top), and a first polish pass went over the mountains at the bay, the snow country's shores, the new cape and the green valley. The fen and the Crownlands' woods are not polished yet. Still nothing built on the land.",
+ "marks": [
+  {
+   "id": "ne",
+   "file": "gr5_nesteps.png",
+   "rect": [
+    830,
+    470,
+    1040,
+    750
+   ],
+   "title": "The steps up toward the mountains, as rock",
+   "said": "yeah those bands need some more rocky details or something.",
+   "did": "The grey bands are rocky scarps now: broken courses of crag with scree at the foot, in place of the flat strips.",
+   "weak": "On long straight faces the crag courses can read a little like dry-stone walling."
+  },
+  {
+   "id": "st",
+   "file": "gr5_steps.png",
+   "rect": [
+    600,
+    800,
+    860,
+    1000
+   ],
+   "title": "The steps by the bay",
+   "did": "The dark wiggly bench lines you liked keep their look from far up and are crags with ledges close up."
+  },
+  {
+   "id": "st8",
+   "file": "gr5_steps8.png",
+   "rect": [
+    700,
+    860,
+    800,
+    940
+   ],
+   "title": "The rock, twice as close",
+   "did": "The same step faces at double zoom, to show the rock itself.",
+   "weak": "A gully in a face paints as one flat dark slab (the dark rectangle on the bay face here). The sea cliff along the bay's west shore is still a busy dark speckle; it is drawn by a different painter and is next."
+  },
+  {
+   "id": "m1",
+   "file": "gr5_mark1.png",
+   "rect": [
+    960,
+    780,
+    1200,
+    960
+   ],
+   "title": "The mountains down to the bay",
+   "did": "More crags and scree where there was flat hill ground; snow stays on the upper slopes.",
+   "weak": "Better, but the tops still do not read as clearly separate peaks getting smaller."
+  },
+  {
+   "id": "rv",
+   "file": "gr5_raven.png",
+   "rect": [
+    340,
+    100,
+    700,
+    300
+   ],
+   "title": "The cape and its islets",
+   "did": "Crags along the cape's spine, and the snow on its north side now shows."
+  },
+  {
+   "id": "ns",
+   "file": "gr5_ness.png",
+   "rect": [
+    1280,
+    700,
+    1440,
+    840
+   ],
+   "title": "The snow country's shores",
+   "did": "Cliffs break into beaches and rock, the land rises gently off the shore in place of a wall, and snow lies on the cliff ledges. From far up the heavy dark rim is much reduced.",
+   "weak": "The south side of this point (and the next one north) is still a big dark shadow, and the snow ledges there read as regular stripes."
+  },
+  {
+   "id": "vn",
+   "file": "gr5_vale_n.png",
+   "rect": [
+    380,
+    380,
+    860,
+    700
+   ],
+   "title": "The green valley",
+   "did": "Green trees from the valley up to the first step, and gravel bars, reeds and water meadow along the new river.",
+   "weak": "Trees above the first step on the east bank are still autumn trees."
+  }
+ ],
+ "weak": [
+  [
+   "Not polished yet",
+   "the fen (still one dark tone from far up) and the Crownlands' woods (round and even)."
+  ],
+  [
+   "The camera",
+   "looks from the south, so faces that look north or west stay the hardest to show."
+  ],
+  [
+   "Not checked",
+   "other times of day, the finest zoom's tile joins, and the two plateau options you did not pick."
+  ],
+  [
+   "Nothing built",
+   "no towns, bridges or level markers yet."
+  ]
+ ],
+ "asks": [
+  "Is the rock on the steps what you meant? Draw on any face that still looks wrong.",
+  "Point at whatever most needs polish next; I will take those first.",
+  "Should the real painting of the land start now (towns, roads, bridges, level markers), one region at a time beginning with the Greenwood? Or more ground polish first?",
+  "Still open: the Aldwater through the Kingsgate Gorge, and whether the snow inlets read right."
+ ]
+}

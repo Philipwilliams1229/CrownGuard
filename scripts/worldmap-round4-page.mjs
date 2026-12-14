@@ -5,14 +5,14 @@
 // with capabilities { db: {}, downloads: true }. Pictures inside the page as WebP data URIs.
 //   export NODE_PATH=$(npm root -g)
 //   for p in a b c; do node scripts/worldmap-bake.cjs continent=1 cz=2 plateau=$p "shot=380,330,760,640:gr4_three_$p"; done
-//   node scripts/worldmap-plateau-page.mjs out=<dir>/index.html     -> also <dir>/pics.json for draw-readback.cjs
+//   node scripts/worldmap-round4-page.mjs [words=worldmap-round5-page.json] out=<dir>/index.html     -> also <dir>/pics.json for draw-readback.cjs
 // Words that change with the round: scripts/worldmap-plateau-page.json.
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { drawable, DRAW_CSS, DRAW_JS, DRAW_HOWTO } from "./lib/drawable.mjs";
 const ROOT = new URL("..", import.meta.url).pathname, SH = ROOT + ".shots/map/";
 const q = Object.fromEntries(process.argv.slice(2).map((a) => a.split("=")));
-const WORDS = JSON.parse(fs.readFileSync(new URL("./worldmap-round4-page.json", import.meta.url), "utf8"));
+const WORDS = JSON.parse(fs.readFileSync(new URL("./" + (q.words || "worldmap-round4-page.json"), import.meta.url), "utf8"));
 const OUT = q.out, DIR = OUT.replace(/[^/]+$/, ""), TMP = DIR + "tmp/";
 fs.mkdirSync(TMP, { recursive: true });
 let n = 0;
@@ -20,11 +20,11 @@ const webp = (src, vf, ql = 84) => { const o = `${TMP}p${n++}.webp`; execFileSyn
 const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const first = (...fs_) => fs_.find((f) => fs.existsSync(f));
 const L = (await import(ROOT + "concept/worldmap/layout-final.js")).default, W0 = L.size.w, H0 = L.size.h;
-const PICS = {}, MAN = {};
+const PICS = {}, MAN = {}, PRE = WORDS.prefix || "r4_";
 const add = (id, file, rect, vf) => { PICS[id] = webp(file, vf); MAN[id] = { file: file.replace(ROOT, ""), rect }; };
-add("r4_cont", `${SH}continent_noon_z2_pc.png`, [0, 0, W0, H0]);
-add("r4_drawn", ROOT + "art/briefs/ref/worldmap-plateau-drawn-c.png", [0, 0, W0, H0]);
-for (const m of WORDS.marks) add("r4_" + m.id, SH + m.file, m.rect);
+add(PRE + "cont", SH + (WORDS.cont || "continent_noon_z2_pc.png"), [0, 0, W0, H0]);
+add(PRE + "drawn", ROOT + "art/briefs/ref/worldmap-plateau-drawn-c.png", [0, 0, W0, H0]);
+for (const m of WORDS.marks) add(PRE + "" + m.id, SH + m.file, m.rect);
 fs.writeFileSync(DIR + "pics.json", JSON.stringify(MAN, null, 1));
 
 // the rough level map (the layout's stops, in the story's order)
@@ -71,8 +71,8 @@ ${DRAW_CSS}
 </style>
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:10px">
-    <div class="eyebrow">Crownguard world map · round 4 · your marks on the steps</div>
-    <h1>The steps, with your six notes done</h1>
+    <div class="eyebrow">${esc(WORDS.eyebrow || "Crownguard world map · round 4 · your marks on the steps")}</div>
+    <h1>${esc(WORDS.h1 || "The steps, with your six notes done")}</h1>
     <p>${esc(WORDS.intro)}</p>
   </header>
   <section class="panel how"><p><b>You can draw on every picture again.</b> ${esc(DRAW_HOWTO)}</p></section>
@@ -80,15 +80,15 @@ ${DRAW_CSS}
     <h2>The whole continent now</h2>
     <button type="button" class="tgl" id="tgl" aria-pressed="false">Levels hidden</button>
     <span class="key">${CH.map(([, nm, col]) => `<span><i style="background:${col}"></i>${esc(nm)}</span>`).join("")}</span>
-    ${pic("r4_cont", "The whole continent, round 4", `<svg id="lv" hidden viewBox="0 0 ${W0} ${H0}" preserveAspectRatio="none">${svg}</svg>`)}
-    <details><summary>What you drew last time (for comparison)</summary><div class="map"><img alt="Your drawing on the last round's picture" src="${PICS.r4_drawn}"></div></details>
+    ${pic(PRE + "cont", "The whole continent, round 4", `<svg id="lv" hidden viewBox="0 0 ${W0} ${H0}" preserveAspectRatio="none">${svg}</svg>`)}
+    <details><summary>What you drew last time (for comparison)</summary><div class="map"><img alt="Your drawing on the last round's picture" src="${PICS[PRE + "drawn"]}"></div></details>
   </section>
   ${WORDS.marks.map((m) => `<section class="take">
     <h2>${esc(m.title)}</h2>
-    <p class="mute">You wrote: \u201c${esc(m.said)}\u201d</p>
+    ${m.said ? `<p class="mute">You wrote: \u201c${esc(m.said)}\u201d</p>` : ""}
     <p><b>What I did:</b> ${esc(m.did)}</p>
     ${m.weak ? `<p class="weak">Weak: ${esc(m.weak)}</p>` : ""}
-    ${pic("r4_" + m.id, m.title)}
+    ${pic(PRE + "" + m.id, m.title)}
   </section>`).join("\n  ")}
   <section class="panel">
     <h2>What is still weak</h2>

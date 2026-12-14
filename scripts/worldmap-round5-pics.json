@@ -1,0 +1,83 @@
+{
+ "r5_cont": {
+  "file": ".shots/map/continent_noon_z2_pc.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "r5_drawn": {
+  "file": "art/briefs/ref/worldmap-plateau-drawn-c.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "r5_ne": {
+  "file": ".shots/map/gr5_nesteps.png",
+  "rect": [
+   830,
+   470,
+   1040,
+   750
+  ]
+ },
+ "r5_st": {
+  "file": ".shots/map/gr5_steps.png",
+  "rect": [
+   600,
+   800,
+   860,
+   1000
+  ]
+ },
+ "r5_st8": {
+  "file": ".shots/map/gr5_steps8.png",
+  "rect": [
+   700,
+   860,
+   800,
+   940
+  ]
+ },
+ "r5_m1": {
+  "file": ".shots/map/gr5_mark1.png",
+  "rect": [
+   960,
+   780,
+   1200,
+   960
+  ]
+ },
+ "r5_rv": {
+  "file": ".shots/map/gr5_raven.png",
+  "rect": [
+   340,
+   100,
+   700,
+   300
+  ]
+ },
+ "r5_ns": {
+  "file": ".shots/map/gr5_ness.png",
+  "rect": [
+   1280,
+   700,
+   1440,
+   840
+  ]
+ },
+ "r5_vn": {
+  "file": ".shots/map/gr5_vale_n.png",
+  "rect": [
+   380,
+   380,
+   860,
+   700
+  ]
+ }
+}

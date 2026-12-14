@@ -135,7 +135,7 @@ export function buildWorld(L, opt = {}) {
   // round 3 (sketches): opt.plateau "a" the wall | "b" the broken scarp | "c" the steps; unset = today's map exactly.
   // The Crownlands stand on a plateau TOP units over the Greenwood and the fen, the Rimewater higher still, the
   // ranges twice as high and broader. The plateau's lift goes in PL, so every zone rule reads height over its own plain.
-  const PT = ["a", "b", "c"].includes(opt.plateau) ? opt.plateau : null;
+  const PT = ["a", "b", "c"].includes(opt.plateau) ? opt.plateau : opt.plateau === "none" ? null : "c";   // round 5: c is the map
   const blend = PT ? "c" : ["a", "b", "c"].includes(opt.blend) ? opt.blend : "a";
   const land = L.land.map((p) => smooth(p));
   const regPolys = Object.keys(RID).slice(0, NPOLY).map((k) => smooth(L.regions[k]));
@@ -298,6 +298,10 @@ export function buildWorld(L, opt = {}) {
     const q = coastFar.near(GX + i + 0.5, GY + j + 0.5); if (!q) continue;
     let C = COAST_BY_K[q.s.ck];
     if (C === COAST.cliff && corner(GX + i + 0.5, GY + j + 0.5) > 0.5) C = COAST.rock;   // the corner's waterline: rock
+    else if (PT === "c" && C === COAST.cliff && reg[j * GW + i] === RID.rime) {   // round 5: the snow country's rim broken
+      const n = fbm((GX + i) / 70, (GY + j) / 70, 801, 2);
+      if (n < 0.33) C = COAST.beach; else if (n < 0.46) C = COAST.rock;
+    }
     for (let jj = j - 1; jj <= j + 1 && jj < GH; jj++) for (let ii = i - 1; ii <= i + 1 && ii < GW; ii++) {
       const k = jj * GW + ii; ck[k] = C.k; shelf0[k] = C.shelf; flat0[k] = C.flat; surf0[k] = C.surf; cliff0[k] = C.cliff;
     }
@@ -375,7 +379,7 @@ export function buildWorld(L, opt = {}) {
     });
   }
   const TOP = 16, TOP_R = 20;
-  const NEV = new Float32Array(N).fill(99), NEB = new Float32Array(N);
+  const NEV = new Float32Array(N).fill(99), NEB = new Float32Array(N), RV = new Float32Array(N).fill(99), RH = new Float32Array(N).fill(1.5);
   const plateauAt = (k, x, y, dw) => {
     let s = plS[k], P = 0;
     const r = reg[k];
@@ -409,6 +413,9 @@ export function buildWorld(L, opt = {}) {
         // THE STEPS: three broad benches, each with a low scarp, the lowland lapping the lowest
         const sE = Math.min(s + (fbm(x / 60, y / 60, 721, 3) - 0.5) * 50, sea), w2 = (fbm(x / 30, y / 30, 722, 2) - 0.5) * 22;
         P = TOP / 3 * (sstep(-1, 2, sE) + sstep(40, 43, sE + w2) + sstep(85, 88, sE - w2));
+        // round 5: every riser's signed distance (+ uphill, units) and half-width, the nearest kept, for the rock painter
+        let rv = 99, rh = 1.5;
+        for (const v of [sE - 0.5, sE + w2 - 41.5, sE - w2 - 86.5]) if (Math.abs(v) - 1.5 < Math.abs(rv) - rh) { rv = v; rh = 1.5; }
         if (r === RID.crown && x > 800 && x < 1100 && y > 420 && y < 800) {
           // the riser drawn by convention (W.NEV: signed distance to the nearest riser, + uphill; W.NEB: benches
           // climbed), its line wiggled and notched so the scallops' south-facing parts show the real lifted face
@@ -419,16 +426,19 @@ export function buildWorld(L, opt = {}) {
             const fade = sstep(40, 0, over) * sstep(-1, 3, sE), st = sstep(-3, 3, v) * fade;
             P += TOP / 3 * st; nb += st;
             if (fade > 0.5 && Math.abs(v) < Math.abs(nv)) nv = v;
+            if (fade > 0.5 && Math.abs(v) - 3 < Math.abs(rv) - rh) { rv = v; rh = 3; }
           }
           NEB[k] = nb; NEV[k] = nv;
         }
+        RV[k] = rv; RH[k] = rh;
       }
     }
     // the Rimewater: its own high country behind the Greywall, its valley floors at TOP_R
     // the Crownlands' benches slope down into the corner instead of standing as a wall over it
-    if (PT === "c") P *= 1 - sstep(945, 1005, x) * sstep(1215, 1190, x) * sstep(775, 805, y) * sstep(975, 950, y);
-    const RL = TOP_R * sstep(0.2, 0.6, regW[RID.rime][k]) * sstep(-1, 14 + (PT === "c" ? 46 * sstep(760, 830, y) * sstep(1240, 1180, x) : 0), shore[k]) * (1 - sstep(260, 215, y) * sstep(745, 700, x)) * (1 - corner(x, y));
-    return Math.max(P, RL);
+    if (PT === "c") { const cf = sstep(945, 1005, x) * sstep(1215, 1190, x) * sstep(775, 805, y) * sstep(975, 950, y); P *= 1 - cf; if (cf > 0.4) RV[k] = 99; }
+    const RL = TOP_R * sstep(0.2, 0.6, regW[RID.rime][k]) * sstep(-1, (PT === "c" ? 30 : 14) + (PT === "c" ? 46 * sstep(760, 830, y) * sstep(1240, 1180, x) : 0), shore[k]) * (1 - sstep(260, 215, y) * sstep(745, 700, x)) * (1 - corner(x, y));
+    // round 5: the snow country's lift rises gently off its shores (no wall round every ness)
+    return Math.max(P, PT === "c" ? Math.min(RL, Math.max(0, shore[k]) * 0.45) : RL);
   };
   // height
   const H = new Float32Array(N), PL = new Float32Array(N); let maxH = 0;
@@ -491,7 +501,7 @@ export function buildWorld(L, opt = {}) {
   }
 
   const W = {
-    opt: { blend, plateau: PT }, valeG, NEV, NEB, cornerAt: corner, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
+    opt: { blend, plateau: PT }, valeG, NEV, NEB, RV, RH, cornerAt: corner, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
     L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
     land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, coastFar, rivIx, roadIx, rangeIx, glacIx, glaciers, passes, V,
     ck, shelfK, flatW, surfW, cliffH, PL, mouths,
@@ -849,6 +859,64 @@ function warmRegion(W, x, y) {
   for (const q of [RID.crown, RID.hollow, RID.greenwood]) { const v = bil(W.regW[q], x, y); if (v > b) { b = v; r = q; } }
   return r;
 }
+// round 5: a step face painted as rock by the riser's own field. d: signed distance to the riser (+ uphill), hw its
+// half-width. Across it: a scree fan at the foot (longer under a gully), crag courses with ledges, under-ledge shade
+// and vertical cracks on the face, an ink edge and a tufted turf lip on top; along it (a, measured along the face from
+// the field's own gradient): blocks, gullies in the notches, the odd fallen block. Lit / shaded by the face's facing.
+// Flat stepped tones only; every choice keyed on world position, so tiles join.
+const CR = () => REGIONS[RID.crown];
+function stepRock(W, x, y, ax, ay, sun, d, hw, px, g, tBase) {
+  const fanMax = 7;
+  if (d > hw + 2.2 || d < -hw - fanMax) return null;
+  let gx = bil(W.RV, x + 0.8, y) - bil(W.RV, x - 0.8, y), gy = bil(W.RV, x, y + 0.8) - bil(W.RV, x, y - 0.8);
+  const gl = Math.hypot(gx, gy); if (!(gl > 0.3 && gl < 4)) return null;
+  gx /= gl; gy /= gl;
+  const a = -x * gy + y * gx;                                    // along the face
+  const lit = -(gx * sun.dir[0] + gy * sun.dir[1]);              // the face's outward side toward the sun
+  const C = CR();
+  const gully = ridged(a / 13, 0.5, 771, 2) > 0.8;
+  if (d >= hw) {                                                  // the top: an ink edge, then a turf lip with tufts
+    if (gully) return null;
+    if (d < hw + 0.55) return { ink: true };
+    if (h2(ax, ay, 773) < 0.22) return { c: grade(pick(g.alt, tBase - 0.18, ax, ay), tBase - 0.18, sun) };
+    return null;
+  }
+  if (d < -hw) {                                                  // the foot: a scree fan, the odd fallen block
+    const fl = gully ? fanMax : 2.2 + 2.4 * vn(a / 6, 0.5, 775), o = -hw - d;
+    const bk = Math.floor(a / 3.5), bj = Math.floor(o / 2.2);
+    if (o < 4.5 && h2(bk, bj, 777) < 0.07) {
+      const fx = (a / 3.5) - bk, fy = o / 2.2 - bj;
+      if (fx > 0.25 && fx < 0.8 && fy > 0.2 && fy < 0.8) {
+        const tt = fy < 0.45 ? 0.72 : fx > 0.6 ? 0.25 : 0.48;
+        return { c: grade(pick(C.rock, tt, ax, ay), tt, sun) };
+      }
+    }
+    if (o > fl) return null;
+    // stones half a unit across (2 px at 4 px a unit), lit on their upper-left pixel
+    const dens = 0.5 * (1 - o / fl), si = Math.floor(x * 2), sj = Math.floor(y * 2);
+    if (h2(si, sj, 779) < dens) {
+      const top = (y * 2 - sj) < 0.5 && (x * 2 - si) < 0.6, tt = top ? 0.75 : h2(si, sj, 781) < 0.5 ? 0.5 : 0.25;
+      return { c: grade(pick(C.scree, tt, ax, ay), tt, sun) };
+    }
+    return null;
+  }
+  // the face
+  const u = (d + hw) / (2 * hw);                                  // 0 at the foot .. 1 at the top
+  // tones on the ramp's own steps (no dither speckle): 1 shade, 2 mid, 3 lit; 0 the cracks and gullies
+  let st = lit > 0.3 ? 3 : lit > -0.3 ? 2 : 1;
+  if (gully) st = 0;
+  else {
+    // crag courses: their lines wander along the face and break at uneven blocks, never a brick bond
+    const nC = hw > 2 ? 3 : 2, ap = a + (vn(a / 9, u * 3, 787) - 0.5) * 5, blk = Math.floor((ap + u * hw * 2.5) / 7 + vn(ap / 11, 0.5, 789) * 0.8);
+    const fu = u * nC + h2(blk, 3, 783) * 0.7 + (vn(a / 3, 1.5, 791) - 0.5) * 0.35, cf = fu - Math.floor(fu);
+    if (cf > 0.78) st = Math.min(4, st + 1);                     // a ledge: the course's lit top
+    else if (cf < 0.18) st = Math.max(0, st - 1);                // shade under the ledge above
+    const cr = a / 3.1 + 1.2 * vn(a / 2, u * 2.5, 785);
+    if (cr - Math.floor(cr) < (px >= 4 ? 0.07 : 0.12) && cf > 0.2) st = 0;   // a vertical crack, stopping at ledges
+  }
+  const tt = st / 4;
+  return { c: grade(pick(C.rock, tt, ax, ay), tt, sun) };
+}
 function groundLayer(S, W) {
   const { gw, gh, sun, px } = S, Lz = sun.L[2], V = W.V;
   if (!W.fieldMask) { W.fieldMask = new Map(); W.parishAng = new Map(); W.towns = (W.L.places || []).filter((p) => p.kind !== "pass" && p.kind !== "ruin"); }
@@ -881,16 +949,20 @@ function groundLayer(S, W) {
     const C = COAST_BY_K[S.ck[k]], sh = S.shore[k] + n1 * 1.4;
     let ramp, noTree = 0, snowy = 0, raw = false, col = null;
     const rockSlope = cold > 0.5 ? RIME.rockSlope : R.rockSlope;
-    const rock = sl > rockSlope + n1 * 0.35 || h > R.rockline + n1 * 3 || (cold > 0.5 && h > 13 && ridged(x / 6, y / 6, 571, 2) > 0.72);
+    const pc = W.opt.plateau === "c", inNE = pc && x > 820 && x < 1060 && y > 440 && y < 780;
+    const nev = inNE ? bil(W.NEV, x, y) : 99, neb = inNE ? bil(W.NEB, x, y) : 0;
+    const crn = pc ? W.cornerAt(x, y) : 0;
+    // round 5: crags in the corner (mark 1) and along the Ravenbeak's spine
+    let spineD = 99;
+    if (pc && x < 760 && y < 300) { const [sd, over] = sideOfLine(CAPE, x, y); if (over < 6) spineD = Math.abs(sd); }
+    const rock = sl > rockSlope * (1 - 0.45 * crn) + n1 * 0.35 || h > R.rockline + n1 * 3 || (cold > 0.5 && h > 13 && ridged(x / 6, y / 6, 571, 2) > 0.72)
+      || spineD < 2.5 + 3 * ridged(x / 7, y / 7, 795, 2) * sstep(0.08, 0.25, sl);
     const face = C && C.face > 0 && sh < C.face && h > 0.4;
     // SNOW from terrain fields, the same rule in every region: a snowline falling with the cold, raised up the
     // valley floors; north faces hold it, sunward faces shed it
     // (the cold field saturates at 1 across the Rimewater's heart, so the valley thaw is also read by latitude: the
     // southern valleys, the Aldwater's and the Drake's, run bare up to ~y 450 and fade out toward the north coast)
     const SL = lerp(17, 2, sstep(0.3, 0.8, cold)) + 8 * sstep(24, 4, dw) * Math.max(sstep(0.95, 0.55, cold), sstep(180, 430, y));
-    const pc = W.opt.plateau === "c", inNE = pc && x > 820 && x < 1060 && y > 440 && y < 780;
-    const nev = inNE ? bil(W.NEV, x, y) : 99, neb = inNE ? bil(W.NEB, x, y) : 0;
-    const crn = pc ? W.cornerAt(x, y) : 0;
     let isSnow = h + 3 * north - 8 * sunward + n1 * 2 > SL + (crn ? 26 * crn * sstep(100, 10, S.shore[k]) : 0);
     if (!isSnow && W.opt.plateau === "c" && x < 760 && y < 300) {
       const [sd, over] = sideOfLine(CAPE, x, y);
@@ -921,7 +993,14 @@ function groundLayer(S, W) {
       ramp = ICE; t = 0.62 + (t - 0.5) * 0.7;
       if (px >= 2 && ((S.glac[k] * 0.42 + n1 * 0.6) % 1 + 1) % 1 < 0.13) t -= 0.34;
       noTree = 1; snowy = 1;
-    } else if (face) { ramp = cold > 0.5 ? RIME.rock : R.rock; t += 0.15; noTree = 1; }
+    } else if (face) {
+      ramp = cold > 0.5 ? RIME.rock : R.rock; t += 0.15; noTree = 1;
+      // round 5: snow lying on the ledges of a snow-country cliff, breaking the dark rim
+      if (pc && cold > 0.5 && fbm(x / 18, y / 18, 798, 2) > 0.46) {
+        const lf = sh * 1.1 + vn(x / 3, y / 3, 797) * 2.6 + vn(x / 9, y / 9, 796) * 1.5;
+        if (lf - Math.floor(lf) < 0.28) { ramp = SNOW_B; t = 0.55 + n1 * 0.2; }
+      }
+    }
     else if (isSnow && !(rock && tRock <= (h > SL + 8 ? 0.32 : h > SL + 4 ? 0.5 : 0.62))) {
       // the lee: blue-violet where the slope turns from the sun or lies in shadow, a step darker in the deep lee
       const lee = S.shade[k] || sunward < -0.06;
@@ -931,6 +1010,7 @@ function groundLayer(S, W) {
     else if (cold > 0.5) {
       // the cold country bare of snow: tundra on the floors, fell on the slopes, gravel at the water
       ramp = sh < (C ? Math.max(C.sand, 0.6) : 0.9) && h < 3 ? RIME.ground.shore : sl > 0.35 ? RIME.fell : RIME.tundra;
+      if (crn > 0.3 && ramp !== RIME.ground.shore && (sl > rockSlope * 0.4 + n1 * 0.2 || fbm(x / 14, y / 14, 799, 2) > 0.6)) ramp = RIME.scree;
       noTree = ramp === RIME.ground.shore || h > RIME.treeline + n1 * 3 ? 1 : 0;
     } else {
       let pool = null;
@@ -938,6 +1018,10 @@ function groundLayer(S, W) {
       else if (C && C.k === COAST.marsh.k && sh < 3.4 + nw * 4) ramp = g.reed;
       else if (sh < (C ? C.sand : R.shoreW) + n1 * 0.8 && h < 2.5) ramp = g.shore;
       else if (S.lshore[k]) ramp = ri === RID.hollow ? g.reed : g.shore;
+      else if (pc && W.valeG && dw < 2.6 && bil(W.valeG, x, y) > 0) {      // round 5: the Eldbourne's banks: gravel bars, reeds
+        const gb = fbm(x / 12, y / 12, 803, 2);
+        ramp = gb > 0.6 && dw < 1.6 ? g.shore : h2(ax, ay, 805) < 0.55 ? g.reed : g.alt;
+      }
       else if (ri === RID.hollow) {
         // the fen from terrain: ochre reed along every water, rust only on its dry rises, the rest in east-west strands
         // of fen, sedge and reed; small black pools where it is wettest
@@ -994,17 +1078,17 @@ function groundLayer(S, W) {
         }
       }
     }
-    // round 4 (plateau c): the north-east risers drawn by convention, whatever the sun: the face a scree band at a fixed
-    // dark step, a 1-unit ink line on its upper edge, the upper bench's first 2 units a step lighter
-    let ink = false;
-    if (nev < 50 && !snowy && !raw && ri === RID.crown && S.kind[k] !== WK.RIVER) {
-      const av = nev + n1 * 0.6;
-      if (Math.abs(av) < 3) { ramp = REGIONS[RID.crown].scree; t = 0.30; col = null; noTree = 1; }
-      else if (av >= 3 && av < 4) ink = true;
-      else if (av >= 4 && av < 6 && !col) t += 0.2;
+    // round 5 (plateau c): every step face as ROCK, chosen from the riser's own field (distance across, place along)
+    let ink = false, rockCol = null;
+    if (pc && !snowy && !raw && S.kind[k] !== WK.RIVER && (ri === RID.crown || ri === RID.greenwood) && S.shore[k] > 1.2) {
+      const v = bil(W.RV, x, y);
+      if (v < 20 && v > -20) {
+        const r = stepRock(W, x, y, ax, ay, sun, v, bil(W.RH, x, y), px, g, t);
+        if (r) { if (r.ink) ink = true; else { rockCol = r.c; noTree = 1; } }
+      }
     }
     S.snow[k] = snowy; if (noTree) S.noTree[k] = 1;
-    let pcol = col || (raw ? pick(ramp, t, ax, ay) : grade(pick(ramp, t, ax, ay), t, sun));
+    let pcol = rockCol || col || (raw ? pick(ramp, t, ax, ay) : grade(pick(ramp, t, ax, ay), t, sun));
     if (ink) pcol = tint(pcol, 0.45, R.ink);
     put(S, k, pcol);
   }

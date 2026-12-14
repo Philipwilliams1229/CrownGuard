@@ -327,7 +327,9 @@ function woodAt(W, P, x, y, rv = -1) {
 const BLEND_W = { a: 90, b: 30, c: 45 };   // half-width of the summer | autumn mix across the Eldscarp, per option
 function regionOf(W, P, x, y, sd = NaN) {
   // round 4 (plateau c): the Eldbourne's vale is green country, its trees the Greenwood's
+  // round 5: down to the first step (still lowland) the vale's trees stay green
   if (W.valeG && bilG(W, W.valeG, x, y) > -4 + (h2(Math.floor(x * 3), Math.floor(y * 3), 757) - 0.5) * 16) return REG.greenwood;
+  if (W.valeG && bilG(W, W.valeG, x, y) > -45 && bilG(W, W.PL, x, y) < 3 + (h2(Math.floor(x * 3), Math.floor(y * 3), 758) - 0.5) * 2) return REG.greenwood;
   const r0 = P.regAt(x, y);
   if ((r0 === REG.greenwood || r0 === REG.crown) && sd === sd) {
     // across the Eldscarp: autumn grows from none to all over the option's band, a slow wander and a per-tree jitter
