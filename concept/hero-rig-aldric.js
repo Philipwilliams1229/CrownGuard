@@ -567,7 +567,7 @@ class MirrorSheet extends Sheet {
     this._raw = true;
     try { return super._finish(m2, mat, z, o2); } finally { this._raw = false; }
   }
-  // the stamp's box is reflected; its CONTENT is the left-facing drawing (by default plain HEAD-less mirror of the rows)
+  // the stamp's box is reflected; its CONTENT is the left-facing drawing (by default the plain mirror of the rows)
   stamp(rows, x, y, z, o = {}) { return super.stamp(mirrorRows(LEFT_STAMP.get(rows) ?? mirrorRows(rows)), x, y, z, o); }
 }
 for (const [name, clip, w, ox, h] of [["idle", SIDE.idle, W, OX, H], ["walk", SIDE.walk, W, OX, H], ["attack", SIDE.attack, 80, 40.5, 64], ["slam", SIDE.slam, 64, 24.5, H], ["charge", SIDE.charge, 72, 30.5, H]]) {
