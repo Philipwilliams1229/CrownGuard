@@ -25,12 +25,12 @@ let MM = null;                                                     // world.js's
 const snap = (v) => Math.floor(v * 4) / 4 + 0.125;                 // a sample centre of the extruder's grid
 
 // ============================================================ the layout (world units)
-const UP = [[1007, 1108], [1011, 1100], [1021, 1097], [1030, 1096], [1031.5, 1103], [1027, 1109], [1016, 1112], [1009, 1113]];
+const UP = [[1007, 1103], [1011, 1095], [1021, 1092], [1030, 1091], [1031.5, 1098], [1027, 1104], [1016, 1107], [1009, 1108]];
 const UP_T = [ // towers at the upper ward's turns: [x, y, r, h px, broken, banner]
-  [1007, 1108, 1.9, 34, 0, 0], [1011, 1100, 2.0, 40, 0, 1], [1021, 1097, 1.7, 30, 1, 0], [1030, 1096, 2.1, 44, 0, 0],
-  [1031.5, 1103, 1.8, 32, 1, 0], [1027, 1109, 2.0, 38, 0, 1], [1009, 1113, 1.8, 30, 0, 0],
+  [1007, 1103, 1.9, 34, 0, 0], [1011, 1095, 2.0, 40, 0, 1], [1021, 1092, 1.7, 30, 1, 0], [1030, 1091, 2.1, 44, 0, 0],
+  [1031.5, 1098, 1.8, 32, 1, 0], [1027, 1104, 2.0, 38, 0, 1], [1009, 1108, 1.8, 30, 0, 0],
 ];
-const IGATE = { x: 1020.5, y: 1111, ax: -0.94, ay: 0.29 };           // the inner gate on the U5-U6 wall (ax/ay: along the wall)
+const IGATE = { x: 1020.5, y: 1106, ax: -0.94, ay: 0.29 };           // the inner gate on the U5-U6 wall (ax/ay: along the wall)
 const OW = [[1037, 1118], [1045, 1114], [1053, 1120], [1056, 1132], [1051, 1143], [1039, 1150], [1026, 1153], [1013, 1150],
   [1007, 1142], [1009, 1137]];
 // the outer curtain: runs between OW points [from, to, h px, breach [t0, t1] | null]; the face base O9 -> O0 has no wall (the crag)
@@ -39,12 +39,12 @@ const OW_RUNS = [[0, 1, 11, null], [1, 2, 11, null], [2, 3, 10, [0.55, 0.85]], [
 const OW_T = [[1045, 1114, 1.8, 30, 0, 1], [1053, 1120, 1.7, 22, 1, 0], [1056, 1132, 1.9, 32, 0, 0], [1051, 1143, 1.8, 20, 1, 0],
   [1039, 1150, 1.9, 30, 0, 1], [1013, 1150, 1.8, 26, 0, 0], [1007, 1142, 1.6, 20, 1, 0], [1009, 1137, 1.8, 28, 0, 0]];
 const GATE = { x: 1019.5, y: 1151.5, ax: -0.974, ay: -0.225 };      // the gatehouse in the O6-O7 wall, facing the march
-// (round 8, the owner: "I liked the river ... push the north side of the castle complex up") the upper ward stands 11
+// (round 8, the owner: "I liked the river ... push the north side of the castle complex up") the upper ward stands 16
 // units north of where it was, on the plateau beyond the Dust Water; no curtain climbs to it any more, ONE bridge does
 const CLIMB = [];
-const KEEP = [[1022.5, 1097.6], [1028.4, 1097.4], [1028.6, 1102.6], [1022.6, 1102.8]];   // the throne-tower
-const HALL = { x0: 1012.6, x1: 1021.8, y0: 1100.4, y1: 1104.8 };     // the throne hall (roofless), along the north wall
-const PATH = [[1019.4, 1153.6], [1019.7, 1146], [1020.2, 1138], [1020.8, 1129], [1020.8, 1120], [1020.6, 1112]];   // gate, the bridge, the inner gate
+const KEEP = [[1022.5, 1092.6], [1028.4, 1092.4], [1028.6, 1097.6], [1022.6, 1097.8]];   // the throne-tower
+const HALL = { x0: 1012.6, x1: 1021.8, y0: 1095.4, y1: 1099.8 };     // the throne hall (roofless), along the north wall
+const PATH = [[1019.4, 1153.6], [1019.7, 1146], [1020.2, 1138], [1020.8, 1129], [1020.8, 1120], [1020.8, 1110], [1020.6, 1107]];   // gate, the bridge, the inner gate
 const WAY = [[1019.3, 1154.2], [1016.2, 1156.8], [1010, 1158.4], [1004, 1158.6], [998.8, 1157.9]];               // to the march
 // the dead town: house shells along the way up (a street), more in the east yard [x, y, w, d, seed]
 const SHELLS = [[1015, 1146.6, 3.6, 2.4, 1], [1015.4, 1140.2, 4.0, 2.6, 2], [1015.8, 1133.6, 3.4, 2.4, 3], [1024.6, 1146.2, 4.2, 2.6, 4],
@@ -52,7 +52,7 @@ const SHELLS = [[1015, 1146.6, 3.6, 2.4, 1], [1015.4, 1140.2, 4.0, 2.6, 2], [101
   [1042, 1144.4, 3.4, 2.4, 10]];
 const GRAVES = [[1062, 1120], [1082, 1118], [1088, 1132], [1086, 1148], [1066, 1151], [1060, 1137]];
 const CORE = [OW, UP, GRAVES];                                      // the dust reaches ~14 units round these
-const CLAIM = [[997, 1112], [1001, 1090], [1020, 1085], [1040, 1087], [1058, 1096], [1080, 1098], [1100, 1100], [1110, 1112],
+const CLAIM = [[997, 1112], [1001, 1086], [1020, 1079], [1040, 1081], [1058, 1088], [1080, 1098], [1100, 1100], [1110, 1112],
   [1114, 1134], [1112, 1158], [1100, 1176], [1078, 1182], [1050, 1180], [1030, 1178], [1018, 1180], [1003, 1168], [999, 1135]];
 
 // ============================================================ palettes (the Hollow's dark, rotten stone; pale ash dust)
@@ -220,15 +220,15 @@ function gatePrims(G, h) {                                          // two half-
 function keepPrims() {
   // the throne-tower: square, very tall, its crown broken down in steps toward the shade, gutted (dark within), witch-lit
   // lancets on its west and south faces, ivy up the west, the great black banner on its highest corner
-  const top = (x, y) => { const u = (x - 1022.5) / 6, v = (y - 1097.5) / 5;
+  const top = (x, y) => { const u = (x - 1022.5) / 6, v = (y - 1092.5) / 5;
     return 92 - Math.round(Math.max(0, u - 0.35) * 26) - Math.round(Math.max(0, v - 0.55) * 14) - (h2(Math.round(x * 4), 5, 991) > 0.75 ? 2 : 0); };
   const L = [];
-  for (const [kk, f] of [[30, 0.25], [46, 0.55], [62, 0.35], [72, 0.7]]) L.push({ x: 1022.5 + 6 * f, y: 1102.8, r: 0.3, k0: kk, k1: kk + 4, c: WITCH, lk: 1 });
-  for (const [kk, f] of [[38, 0.3], [56, 0.65], [70, 0.45]]) L.push({ x: 1022.6, y: 1097.6 + 5 * f, r: 0.3, k0: kk, k1: kk + 3, c: WITCH, lk: 1 });
-  L.push({ x: 1025.5, y: 1102.8, r: 0.55, k0: 0, k1: 5, c: HOLE, lk: 0.05 });                       // the door, black within
-  const ivy = { x: 1022.6, y: 1100, r: 2.4, k0: 4, k1: 40, c: MOSS[2], lk: 0.5 };
+  for (const [kk, f] of [[30, 0.25], [46, 0.55], [62, 0.35], [72, 0.7]]) L.push({ x: 1022.5 + 6 * f, y: 1097.8, r: 0.3, k0: kk, k1: kk + 4, c: WITCH, lk: 1 });
+  for (const [kk, f] of [[38, 0.3], [56, 0.65], [70, 0.45]]) L.push({ x: 1022.6, y: 1092.6 + 5 * f, r: 0.3, k0: kk, k1: kk + 3, c: WITCH, lk: 1 });
+  L.push({ x: 1025.5, y: 1097.8, r: 0.55, k0: 0, k1: 5, c: HOLE, lk: 0.05 });                       // the door, black within
+  const ivy = { x: 1022.6, y: 1095, r: 2.4, k0: 4, k1: 40, c: MOSS[2], lk: 0.5 };
   return [polyPrim(KEEP, { h: top, hollow: { rim: 0.6, drop: 4 }, cren: false, top: "rubble", marks: [...L, ivy],
-    banner: { x: 1022.875, y: 1098.125, h: 16, big: true } })];
+    banner: { x: 1022.875, y: 1093.125, h: 16, big: true } })];
 }
 function hallPrims() {
   const { x0, x1, y0, y1 } = HALL, th = 0.8, H = 17, gab = 11;
@@ -328,7 +328,7 @@ function itemsFor(W, lw) {
       const gx = x + (h2(c, r, 963) - 0.5) * 0.3;
       out.push({ x: gx, y, s: grave(c * 7 + r * 3, lw), foot: 0.2, shadow: 1, id: OWNER + ":grave" }); } }
   // --- dead trees on the dust, never on a way, a wall, the crag face, the graves or the water
-  for (let cj = Math.floor(1086 / 3.2); cj <= Math.floor(1166 / 3.2); cj++) for (let ci = Math.floor(1000 / 3.2); ci <= Math.floor(1100 / 3.2); ci++) {
+  for (let cj = Math.floor(1080 / 3.2); cj <= Math.floor(1166 / 3.2); cj++) for (let ci = Math.floor(1000 / 3.2); ci <= Math.floor(1100 / 3.2); ci++) {
     if (h2(ci, cj, 4402) > 0.2) continue;
     const x = (ci + 0.2 + 0.6 * h2(ci, cj, 4403)) * 3.2, y = (cj + 0.2 + 0.6 * h2(ci, cj, 4404)) * 3.2, dc = sdPoly(CLAIM, x, y);
     const inOW = sdPoly(OW, x, y) > 2.5 && dSegs(PATH, x, y) > 2.5 && SHELLS.every(([sx, sy]) => Math.hypot(x - sx, y - sy) > 3.5);
@@ -458,14 +458,14 @@ export default {
     // ONE bridge over the Dust Water on the path's own line (x 1020.8, heading north): the wet run found from the
     // world's water, the deck the path continued (its width), shore to shore, a single span (no pier in the channel)
     let y0 = null, y1 = null;
-    for (let y = 1128; y >= 1110; y -= 0.25) if (W.waterAt(1020.8, y)) { if (y1 === null) y1 = y; y0 = y; }
+    for (let y = 1124; y >= 1104; y -= 0.25) if (W.waterAt(1020.8, y)) { if (y1 === null) y1 = y; y0 = y; }
     if (y1 !== null && W.kit.roads && W.kit.roads.bridge) {
       W.kit.roads.bridge(W, { x: 1020.8, y: (y0 + y1) / 2, ang: -Math.PI / 2, span: y1 - y0 + 0.6, hw: 1.15, mat: "stone", ch: "hollow", owner: OWNER });
     }
   },
   layers: [{ name: "dust", before: "roads", fn: dustLayer }],
   sprites(Q, W) {
-    if (Q.x1 < 995 || Q.x0 > 1100 || Q.y1 < 1084 || Q.y0 > 1170) return;
+    if (Q.x1 < 995 || Q.x0 > 1100 || Q.y1 < 1078 || Q.y0 > 1170) return;
     const lw = sunLeft(Q.sun);
     W.kit.sites.emit(Q, itemsFor(W, lw));
   },
