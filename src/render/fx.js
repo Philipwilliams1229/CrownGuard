@@ -1085,12 +1085,14 @@ const drawOrb = (ctx, p, time, dx, dy) => {
   const el = orbElement(p), T = TRAIL[el];
   // the fireball (Round 20 A): flightfire.js; a frame whose bake must wait shows nothing (its first frame at most)
   if (el === "fire" && FLIGHT.on) { drawFireball(ctx, p, time, Math.atan2(dy, dx)); return; }
-  for (let i = 1; i <= 8; i++) {
-    const wob = Math.sin(time * 14 + i * 1.3 + (p.id || 0)) * i * 0.4;
+  // (p.small: a follower's orb, about half the size, with a shorter trail)
+  const sm = p.small, n = sm ? 5 : 8, gap = sm ? 1.6 : 2.4;
+  for (let i = 1; i <= n; i++) {
+    const wob = Math.sin(time * 14 + i * 1.3 + (p.id || 0)) * i * (sm ? 0.25 : 0.4);
     const rise = el === "fire" ? -i * 0.6 : el === "frost" ? i * 0.25 : 0;
-    speck(ctx, p.x - dx * (3 + i * 2.4) - dy * wob, p.y - dy * (3 + i * 2.4) + dx * wob + rise, i < 4 ? 1 : 0.5, T[Math.min(3, i >> 1)]);
+    speck(ctx, p.x - dx * ((sm ? 2 : 3) + i * gap) - dy * wob, p.y - dy * ((sm ? 2 : 3) + i * gap) + dx * wob + rise, sm ? 0.5 : i < 4 ? 1 : 0.5, T[Math.min(3, i >> 1)]);
   }
-  put(ctx, PJ.orbSprite(el, Math.floor(time * 12 + (p.id || 0)) & 3, p.big ? 1 : 0), p.x, p.y);
+  put(ctx, PJ.orbSprite(el, Math.floor(time * 12 + (p.id || 0)) & 3, p.big ? 1 : sm ? "s" : 0), p.x, p.y);
 };
 
 // a quarrel or harpoon (the "bolt" effect that carries x/tx, not pts)

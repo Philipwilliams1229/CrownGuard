@@ -119,8 +119,15 @@ export const skiffShotFrom = (u, time, deg = 0) => {
 // draw (rigs-crown.js's "bow" grip, measured off the painter: 6.9 out and
 // 16.6 up from the feet, which enemies.js stands at u.y + 9; the retinue's
 // bowman is drawn at 21/22 of Wren's height).
-export const bandArrowFrom = (u, hero) => {
+// The new-style figures (render/pix/newheroes/, the "New heroes" switch) are drawn level, with no per-angle aim:
+// their arrow leaves the bow hand as drawn on the loose (concept/hero-rig-<name>.js, the bow hand hdF on the frame
+// before the arrow flies, half an art pixel up, in board units = art px / 2). Wren and a hero's follower archer.
+const sheetsOn = () => typeof document !== "undefined" && prefs.newHeroes !== false && !(typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search));
+const SHEET_BOW = { hero: [9.55, -17.75], ret: [7.95, -14.7] };
+const sheetBow = (u, hero, ret) => sheetsOn() && (hero || (ret && u.rig === "bowman"));
+export const bandArrowFrom = (u, hero, ret) => {
   const s = hero ? 1 : 21 / 22, f = u.face < 0 ? -1 : 1;
+  if (sheetBow(u, hero, ret)) { const [mx, my] = SHEET_BOW[hero ? "hero" : "ret"]; return [u.x + f * mx, u.y + 9 + my]; }
   // a Crossbow Company crossbowman (rigs-iron.js errantBow): the arbalest's nose, further out
   if (u.rig === "errantBow") return [u.x + f * 13, u.y + 9 - 18];
   // Wren herself is the redrawn figure now (render/pix/fig-archer.js): her bow hand at the loose,
@@ -229,5 +236,5 @@ export const bandFeet = (u) => [u.x, u.y + 9];
 export const foeFeet = (e) => [e.x, e.y + (e.size || 14) * 0.55];
 export const musketFeet = (t) => { const lvl = t.branch ? 3 : t.level; return [t.x + powderHome(t) * 6.5, t.y - 9 - lvl - 2.5]; };
 // which table a band shooter / foe archer uses
-export const bandKey = (u, hero) => (hero ? "hero" : u.rig === "errantBow" ? "errant" : u.rig === "crossbow" ? "crossbow" : "field");
+export const bandKey = (u, hero, ret) => (sheetBow(u, hero, ret) ? "sheet" : hero ? "hero" : u.rig === "errantBow" ? "errant" : u.rig === "crossbow" ? "crossbow" : "field");
 export const foeKey = (e) => (e.type === "bonearcher" ? "bone" : "crossbow");

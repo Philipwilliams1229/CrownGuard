@@ -222,8 +222,9 @@ const ORB = {
 };
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const bay = (x, y) => (BAY[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
+// big: 1 the large orb, 0 the usual, "s" a small one (Ysolde's apprentices: owner, 2026-12-14, "make the magic orbs smaller")
 export const orbSprite = (el, f, big = 0) => memo(`orb|${el}|${f}|${big}`, () => {
-  const S = big ? 56 : 40, T = ORB[el], B = buf(S, S), c = S / 2, r0 = big ? 10.5 : 7, halo = (big ? 10 : 6.5) + [0, 1, 2, 1][f];
+  const sm = big === "s", S = big === 1 ? 56 : sm ? 24 : 40, T = ORB[el], B = buf(S, S), c = S / 2, r0 = big === 1 ? 10.5 : sm ? 3.6 : 7, halo = (big === 1 ? 10 : sm ? 3 : 6.5) + [0, 1, 2, 1][f] * (sm ? 0.5 : 1);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const dx = x + 0.5 - c, dy = y + 0.5 - c, d = Math.hypot(dx, dy);
     if (d <= r0) {
@@ -240,12 +241,12 @@ export const orbSprite = (el, f, big = 0) => memo(`orb|${el}|${f}|${big}`, () =>
   }
   // a swirl turning inside the core: two arcs of bright pixels, a quarter turn a frame
   const sw = f * (Math.PI / 2);
-  for (let i = 0; i < 7; i++) for (const s of [0, Math.PI]) {
-    const t = i / 6, a = sw + s + t * 1.8, rr = r0 * (0.2 + t * 0.52);
+  for (let i = 0; i < (sm ? 3 : 7); i++) for (const s of [0, Math.PI]) {
+    const t = i / (sm ? 2 : 6), a = sw + s + t * 1.8, rr = r0 * (0.2 + t * 0.52);
     put(B, c + Math.cos(a) * rr - 0.5, c + Math.sin(a) * rr - 0.5, T[t < 0.4 ? 0 : 1], 0);
   }
   // two glints wheeling round the rim
   const a = sw + 0.4;
-  for (const s of [0, Math.PI]) put(B, c + Math.cos(a + s) * (r0 + 3), c + Math.sin(a + s) * (r0 + 3), T[0], 0);
+  for (const s of [0, Math.PI]) put(B, c + Math.cos(a + s) * (r0 + (sm ? 1.6 : 3)), c + Math.sin(a + s) * (r0 + (sm ? 1.6 : 3)), T[0], 0);
   return { cv: toCv(B), ax: c, ay: c };
 });

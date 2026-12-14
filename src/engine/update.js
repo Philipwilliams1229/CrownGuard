@@ -895,13 +895,13 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     // between shots the bow follows its mark (eased, then drawn at AIM_STEP; aim.js)
     const ar = u._ar || (u._ar = {});
     if (!(b.kind === "hero" && heroHook(b.hero)?.shoot) && !st.magic) {
-      const W = planShot(best, tms, bandFeet(u), u.face, bandKey(u, b.kind === "hero"), bandArrowFrom(u, b.kind === "hero"), 440);
+      const W = planShot(best, tms, bandFeet(u), u.face, bandKey(u, b.kind === "hero", b.kind === "retinue"), bandArrowFrom(u, b.kind === "hero", b.kind === "retinue"), 440);
       u.aimDeg = quantAim(easeAim(ar, "a", W.deg, sdt));
     }
     if (u.atkCd > 0) return;
     u.atkCd = st.rate;
     u.swing = 160;
-    const [bx0, by0] = bandArrowFrom(u, b.kind === "hero");   // from the bow hand
+    const [bx0, by0] = bandArrowFrom(u, b.kind === "hero", b.kind === "retinue");   // from the bow hand
     const own = b.kind === "hero" ? heroHook(b.hero)?.shoot : null;
     if (own) { own(g, b, u, best, tms); return; }
     // a caster (Ysolde's apprentices): the Wizard Spire's plain purple orb, homing, magic, its arcane
@@ -911,13 +911,13 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
       g.projectiles.push({
         id: nextId(), x: ox, y: oy, targetId: best.id, tx: best.x, ty: best.y, speed: 300, delay: 0,
         dmg: st.dmg * (1 + (u.atkBuff || 0)), dtype: "magic", pierce: false, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0,
-        kind: "orb", src: b.id, chain: 0, chainRange: 0, push: 0, wallBlast: BAND_BLAST,
+        kind: "orb", small: b.kind === "retinue", src: b.id, chain: 0, chainRange: 0, push: 0, wallBlast: BAND_BLAST,
       });
       sfx.play("zap");
       return;
     }
     // a straight flight to where the foe will be (aim.js); the shooter's angle is kept for the figure (`u.aimDeg`)
-    const shoot = (e) => { const P = planShot(e, tms, bandFeet(u), u.face, bandKey(u, b.kind === "hero"), [bx0, by0], 440, undefined, e === best ? ar.a : undefined); if (e === best) u.aimDeg = quantAim(ar.a ?? P.deg); g.projectiles.push({ id: nextId(), x: P.mx, y: P.my, straight: true, targetId: e.id, tx: P.ax, ty: P.ay, speed: 440, delay: 0, dmg: st.dmg * (1 + (u.atkBuff || 0)), dtype: "phys", pierce: !!st.pierce, splash: 0, burn: 0, burnDur: 0, slow: st.slow || 0, slowDur: st.slowDur || 0, kind: "arrow", src: b.id }); };
+    const shoot = (e) => { const P = planShot(e, tms, bandFeet(u), u.face, bandKey(u, b.kind === "hero", b.kind === "retinue"), [bx0, by0], 440, undefined, e === best ? ar.a : undefined); if (e === best) u.aimDeg = quantAim(ar.a ?? P.deg); g.projectiles.push({ id: nextId(), x: P.mx, y: P.my, straight: true, targetId: e.id, tx: P.ax, ty: P.ay, speed: 440, delay: 0, dmg: st.dmg * (1 + (u.atkBuff || 0)), dtype: "phys", pierce: !!st.pierce, splash: 0, burn: 0, burnDur: 0, slow: st.slow || 0, slowDur: st.slowDur || 0, kind: "arrow", src: b.id }); };
     shoot(best);
     // Split Shot: now and then a second arrow for the next-nearest foe
     if (st.split && Math.random() < st.split) {

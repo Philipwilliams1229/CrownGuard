@@ -637,10 +637,15 @@ published with publish_files, all files but the webmanifests, vp.html, privacy.h
   enemies.js `retinueKey`), so the Paladin Order, the Levy, the Gate Guard and Hale's levy keep the old figures; the
   same "New heroes" switch swaps them. Frame counts, `hit` and `legacy` are the game figures' own; the archer's arrow
   in flight is the engine's (nofx), the apprentice's orb is drawn in her frames (the old violet overlay is skipped).
-  Engine and sims untouched (gw1 identical). Shot points are still the old figures'. `newhero-lab.html?hero=<h>&lvl=15`
+  Engine and sims untouched (gw1 identical). **Shot points follow the new figures** (owner, same day: "fix the arrows and
+  orbs"): with the switch on, Wren's and her archers' arrows leave the drawn bow grip on the loose (muzzles.js `SHEET_BOW`,
+  measured off `concept/hero-rig-{wren,archer}.js` hdF; `bandKey` "sheet" = no per-angle AIM table; the Levy's bowmen keep
+  theirs; sims have no screen, so unchanged); the apprentices' orb already started at her release point, and is now a SMALL
+  orb (owner: "make the magic orbs smaller"; projectile `small`, proj-sprites.js `orbSprite(el, f, "s")`, fx.js shorter
+  trail). `newhero-lab.html?hero=<h>&lvl=15`
   shows a hero with both followers (that lab ends its wave at once, so shots in flight freeze: a lab quirk).
-- **Not wired / weaker than the old figures:** Wren shoots level (no per-angle aim); shot points are still the OLD figures'
-  (Ysolde's bolt starts ~5 board px off her new staff tip); no spell light, firelight, sun rim or re-lighting by the level's
+- **Not wired / weaker than the old figures:** Wren shoots level (no per-angle aim); Ysolde's bolt still starts at the OLD
+  figure's staff tip (~5 board px off her new one); no spell light, firelight, sun rim or re-lighting by the level's
   sun, no eye glow under the Blood Moon (flat drawings); followers and Hale's levy men are still old style beside them;
   portraits don't redraw at once when the switch is flipped mid-battle. Bundle +377 KB (+~89 KB gzip).
 - **Not checked:** the Settings switch by hand, the War Room / Free Play / campaign-card pickers, other suns, the Blood Moon,
