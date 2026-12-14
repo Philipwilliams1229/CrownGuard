@@ -332,9 +332,13 @@ export const drawSide = (sh, F, o = {}) => {
   sh.line([hx - 6.5 + inr(h1, 0.5), hy + 9], [hx - 5.5 + inr(h2, 0.8), hy + 13], "h", 1.1);
   // the HOOD fallen back, lying down her back behind the shoulders (over the hair's root): straight sides closing to its
   // point, which trails a beat behind; one diagonal fold from the collar to the point
-  const hp = [C[0] - 9.5 + tailO[1], C[1] + 10.5];
-  sh.poly([[C[0] - 9.5, C[1] - 2.5], [C[0] - 3, C[1] + 0.5], [C[0] - 5 + tailO[1] * 0.6, C[1] + 6], hp, [C[0] - 12.5 + tailO[0], C[1] + 3], [C[0] - 11.5 + tailO[0] * 0.5, C[1] - 1]], MANT, 1.5, MB);
-  sh.line([C[0] - 9.5, C[1] - 0.5], [hp[0] + 0.5, hp[1] - 2.5], "s", 1.55);
+  // (owner: it "comes out a bit far ... separate from her body"): tucked in, its back edge no more than ~1 px past her
+  // back / the far sleeve, its mass in the gap between the far arm and the torso, its top under the collar; small swing
+  const t0 = R.clamp(tailO[0], -1.2, 1.2) * 0.5, t1 = R.clamp(tailO[1], -1.5, 1.5) * 0.6;
+  // it lies OVER the back of the bodice (z 4.6) and UNDER the far arm (5), so its mass shows in the gap between them
+  const hp = [C[0] - 5 + t1, C[1] + 10];
+  sh.poly([[C[0] - 8.5, C[1] - 2], [C[0] - 1.5, C[1] + 0.5], [C[0] - 2, C[1] + 6.5], hp, [C[0] - 9.2 + t0, C[1] + 4.5], [C[0] - 9.5 + t0 * 0.5, C[1] + 1]], MANT, 4.6, MB);
+  sh.line([C[0] - 6, C[1] + 0.5], [hp[0] + 0.5, hp[1] - 2], "s", 4.65);
   // the legs walk under the robe (tapered: thigh > knee > shin); only the boots (and a lifted shin) show below the hem
   const leg = (h, k, an, z, lift, ang) => {
     sh.tube([h, k, an], [2.9, 2.4, 2.1], { d: "b", b: "B", l: "B" }, z);
@@ -383,7 +387,10 @@ export const drawSide = (sh, F, o = {}) => {
     eF2 = r.mid; hdF2 = r.end;
   }
   // raised to gesture (open hand, a point, the grip): the whole free arm passes IN FRONT of the staff, under the head
-  const fore = ka > 0.5 && (p.palm > 0.5 || p.point > 0.5 || g2 > 0.5), fz = fore ? 6.62 : ka > 0.5 ? 6.2 : 5;
+  const fore = ka > 0.5 && (p.palm > 0.5 || p.point > 0.5 || g2 > 0.5), fz = fore ? 6.62 : ka > 0.01 || p.aF[0] > 0.7 ? 6.2 : 5;   // raised forward (past ~40 deg) or swung round: in front of the cowl (owner: the arm went "through" it)
+  // (owner: "her close arm goes through it"): when this near arm swings round to the chest's front, its upper arm is drawn
+  // from her own shoulder ACROSS the cowl, over it, so it never seems to come out of the hood's middle
+  if (ka > 0.2) sh.tube([[sF[0] + 1, sF[1] + 0.5], sF2], [2.5, 2.6], ROBE, fz - 0.01, { ...RB, weld: 4 });
   sleeve(sh, sF2, eF2, hdF2, fz, -tailO[0] * 0.4);
   freeHand(sh, eF2, hdF2, ka > 0.5 ? Math.max(fz, 6.6) : fz, p);
   // the staff arm's sleeve (under the mantle's edge, under the head)
@@ -476,7 +483,9 @@ const drawView = (sh, F, s) => {
     const lock = (m, mat) => sh.poly([[hx + m * 5, hy - 7], [hx + m * 8.5, hy - 2], [hx + m * 11, hy + 2], [hx + m * 12 + f1 * 0.5, hy + 6], [hx + m * 11.8 + f2 * 0.8, hy + 10], [hx + m * 10.8 + f3, hy + 14], [hx + m * 9.7 + f3 * 0.9, hy + 12.4], [hx + m * 8.6 + f3 * 0.8, hy + 13.4], [hx + m * 6 + f2 * 0.3, hy + 8], [hx + m * 4.5, hy - 2]], mat, 1, { body: "hair" });
     lock(-1, HAIR); lock(0.95, { d: "h", b: "H", l: "H" });
     sh.line([hx - 10 + f1 * 0.5, hy + 3], [hx - 9.7 + f3 * 0.9, hy + 12], "H", 1.1);
-    sh.stamp(MANTLE_F, cx, C[1] + by, 6, { ax: 9, ay: 2, ...MB });
+    // the cowl rides with the HEAD's column (owner: it moved "too blocky" toward us: it swayed a pixel or two out of step
+    // with the head and belt); same rows as the head and belt (C + by)
+    sh.stamp(MANTLE_F, V.N[0], C[1] + by, 6, { ax: 9, ay: 2, ...MB });
     sh.stamp(HEAD_FRONT, V.N[0], V.N[1] + by, 7, { ax: 7, ay: 12 });
   } else {
     // from behind (the BACK stack: staff lowest, arms over the robe, mantle, then the hair curtain, the head on top)
@@ -484,11 +493,16 @@ const drawView = (sh, F, s) => {
     // its collar, folds and lower corners show either side of and below the hair
     sh.stamp(BMANTLE, cx, C[1] + by, 6.5, { ax: 8, ay: 2, ...MB });
     sh.stamp(BHAIR_TOP, V.N[0], C[1] + by, 7, { ax: 3, ay: 3 });
-    // the hair below the tie: a chain swinging side to side a beat behind the sway, the swing growing root -> tip (cap
-    // 2 px, owner note 2026-12-14), the tip split in two locks
-    const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 1.6, 4, 400, 20, 2)(ph), nx = V.N[0];
-    sh.poly([[nx - 2.5, C[1] + by + 3], [nx + 3.5, C[1] + by + 3], [nx + 3.5 + g0 * 0.3, C[1] + 8], [nx + 3 + g1 * 0.6, C[1] + 12], [nx + 2.2 + g2 * 0.8, C[1] + 15.5], [nx + 1.6 + g3, C[1] + 18.2], [nx + 0.6 + g3 * 0.9, C[1] + 16.4], [nx - 0.6 + g3, C[1] + 17.6], [nx - 1.6 + g2 * 0.8, C[1] + 15.5], [nx - 2.5 + g1 * 0.6, C[1] + 11], [nx - 3 + g0 * 0.3, C[1] + 7]], HAIR, 6.9, { body: "hair" });
-    sh.line([nx + 0.5, C[1] + 4], [nx + 0.6 + g3 * 0.9, C[1] + 15.5], "H", 6.95);
+    // the hair below the tie (owner, 2026-12-14: "the walking away looks unchanged"): a FULL fall down her back over the
+    // hood, widening from the tie to the shoulder blades and tapering to a two-lock tip; it swings side to side a beat
+    // behind the walk's sway, the swing growing root 0 -> tip 1 (tip about +-3 px, alternating with the steps). Painted as
+    // the idle: pale I body, H on the shaded right / underside, an H strand into the split, an h shade down the right lock.
+    const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 2.6, 4, 300, 16, 3)(ph), nx = V.N[0], ty = C[1] + by;
+    const bw = (v, k) => v * k;                                                      // how much of the swing a row takes
+    sh.poly([[nx - 2.5, ty + 3], [nx + 3.5, ty + 3], [nx + 4.6 + bw(g0, 0.3), ty + 6], [nx + 5.4 + bw(g1, 0.55), ty + 10], [nx + 5 + bw(g2, 0.8), ty + 14], [nx + 3.6 + g3, ty + 17.5], [nx + 2.6 + g3, ty + 20], [nx + 1.1 + g3 * 0.95, ty + 17.6], [nx - 0.6 + g3, ty + 19.4], [nx - 2.6 + bw(g2, 0.85), ty + 16], [nx - 4.2 + bw(g1, 0.6), ty + 11], [nx - 4.2 + bw(g0, 0.3), ty + 7], [nx - 3.4, ty + 4.5]], HAIR, 6.9, { body: "hair" });
+    sh.line([nx + 0.5, ty + 4], [nx + 1.1 + g3 * 0.95, ty + 17], "H", 6.95);
+    sh.line([nx - 2 + bw(g0, 0.3), ty + 7], [nx - 1.6 + bw(g2, 0.85), ty + 14], "H", 6.95);
+    sh.line([nx + 3.4 + bw(g1, 0.55), ty + 9], [nx + 2.8 + bw(g2, 0.9), ty + 15], "h", 6.95);
     sh.stamp(BHEAD, V.N[0], V.N[1] + by, 8, { ax: 7, ay: 12 });
   }
   return V;
