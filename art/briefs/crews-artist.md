@@ -50,7 +50,7 @@ they are; only the people change. One Opus artist a figure, all at once, checked
 | smith | Trapsmith | idle 8/2400, hammer 12/1000 (0.50) | | hammer, strike, tongs | `hero-rig-squire.js` | brown on brown machines: value apart |
 | bomber | Powder Works' bombardier; Gold Works' alchemist (`alch`) | idle 8/2200, throw 14/1500 (0.54) | `alch` (flask: gear?) | charge, bomb, fuse | `hero-rig-archer.js` | |
 | musketeer | Powder Works | idle 8/2300, shot 16/1900 (0.13) | the gun: `plain \| sharp \| grape` (gear clips); AIMS `@deg` like the bowman | muzzle, bore, lock | `hero-rig-watchman.js` | the ramrod barely shows; the Sharpshooters' rest in front of the bombardier |
-| hooded | Assassin's Covert | idle 8/2800, turn 16/2100, vanish 5/260 | `c \| g` | glint, hand, tip | `hero-rig-archer.js` | dark on a dark tent: value apart |
+| hooded | Assassin's Covert | DROPPED 2026-12-14: nothing draws him since the owner's 2026-11-22 call (no idle hoods at the Covert); `halls/assassin.js` imports fig-hooded but never draws it. The Covert's people are its blades (`fig-blade.js`, a band unit, not a crew) | | | | |
 | mistress | Falconry | idle 8/2600, cast 14/1000 (0.62), call 8/2200 | `mews \| court \| royal` | glove | `hero-rig-archer.js` | the perched bird hides her gauntlet |
 | stander | Gold Works' clerk; River Watch's watchman | idle 8/1920, flip 12/2400, write 16/3360, pay 14/1700 (0.42), watch 8/2600, glance 12/1620, glass 14/2200 | `clerk`, `watch`, `watch\|a`, `watch\|b` (two men: clerk and watchman may be two files: say) | book, hat, coin, hand | `hero-rig-watchman.js` | |
 | drummer | King's Band | play 12/1200, idle 4/3200 | drum, bass, kettle, major (gear) | l, r | `hero-rig-squire.js` | |
