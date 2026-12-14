@@ -364,3 +364,18 @@ cut to two columns (game today | Osric today), since nothing is redrawn yet. `-v
 (identical to `-v11`). Lead's weak spots, on the page: the attack's wind-up holds the mace flat like a stick and the blow lands at his
 belt; the mace upright by his face in nearly every clip, the book arm still; the book reads as a dark box; the tonsure's grey patch;
 pointing done with the mace. Asked: keep the high mace carry? keep the book? Awaiting the owner's notes.
+
+## Ysolde's own session (2026-12-14, a session just for Ysolde, as for Aldric and Wren; her own page, private Artifact
+"Ysolde animations", https://claude.ai/artifact/LsyAggSwAdf7P68jQrSiqB)
+Published as she stands (unchanged since the fifth pass, "ysolde looks great"): `hero-rig-page.mjs ... prev=v11` filtered to her
+two sections; weak spots `art/briefs/hero-rig-notes-ysolde-1.json` (walking, the hair swings out behind as one flat white sheet;
+toward us it flicks to one side only; from behind the back of her head is a flat white shape; talk is small; the greeting hand
+can read as two fingers up). Checks: 0 problems on both files. Awaiting the owner's notes.
+
+## Hale's own session (2026-12-14, owner: a session just for Hale, as for Aldric and Wren; his own page, private Artifact
+"Hale animations", https://claude.ai/artifact/KTYokfR4Yu3NZy51brdMWQ)
+`-v12.js` (+ `-cut-v12.js`) = Hale as the owner sees him on that page (the same as today's files; the cut copy imports the board copy).
+Page: `hero-rig-page.mjs ... notes=art/briefs/hero-rig-notes-hale-1.json prev=v12`, then filtered to Hale's two sections.
+Checked by the lead, playing: from behind no shoulder armour shows outside the cape on his left in any frame (the steel shoulder seen is his
+right, uncovered one); his left arm is hidden front and back. Weak, labelled: the cape hangs as a flat board (square top corner, wider than the
+shoulder) instead of rolling over the shoulder as in the reference; the feather from behind reads as a big blue drop. Awaiting the owner's notes.
