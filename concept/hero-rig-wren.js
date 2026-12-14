@@ -186,11 +186,11 @@ const cuffTone = (sh, a, b) => { const A = [Math.round(sh.gx(a[0])), Math.round(
 // under the knee (15% down the shin) to the ankle, its light cuff at the top
 const boot = (sh, k, an, z) => { const c = [k[0] * 0.85 + an[0] * 0.15, k[1] * 0.85 + an[1] * 0.15]; sh.tube([c, an], BOOT_R, "jJl", z, { lit: (u) => u < 0.5, tone: cuffTone(sh, c, an) }); };
 // an arm: a green sleeve welded to the mantle, the cream shirt cuff, a light leather bracer, a 4 x 4 fist
-const armOf = (sh, s, e, hd, z, far, dim = far) => {
+const armOf = (sh, s, e, hd, z, far) => {
   const m = (t) => [e[0] + (hd[0] - e[0]) * t, e[1] + (hd[1] - e[1]) * t];
-  sh.tube([s, e], [3, 2.5], dim ? "fFf" : "fFv", z, GREEN);
-  sh.tube([e, m(0.3)], [2.4, 2.3], dim ? "cCC" : "cCC", z + 0.05);
-  sh.tube([m(0.3), hd], [2.3, 2.1], dim ? "nNN" : "Nbb", z + 0.06, { lit: (u) => u < 0.5 });
+  sh.tube([s, e], [3, 2.5], far ? "fFf" : "fFv", z, GREEN);
+  sh.tube([e, m(0.3)], [2.4, 2.3], far ? "cCC" : "cCC", z + 0.05);
+  sh.tube([m(0.3), hd], [2.3, 2.1], far ? "nNN" : "Nbb", z + 0.06, { lit: (u) => u < 0.5 });
   // the fist: the bow hand stays on the grip; the near fist sits a pixel on along the forearm, past the bracer's end, so it
   // is a whole fist on every frame (fourth pass: it could hide inside the bracer and show as a 1-2 px stub)
   const L = Math.hypot(hd[0] - e[0], hd[1] - e[1]) || 1, on = (d) => [hd[0] + ((hd[0] - e[0]) / L) * d, hd[1] + ((hd[1] - e[1]) / L) * d];
@@ -232,24 +232,22 @@ const drawSide = (sh, F, o = {}) => {
   sh.line([C[0] - 6, C[1] + 4], [P[0] - 5.5 + t * 0.55, P[1] + 7 + step * 0.6], "d", 1.01);
   sh.line([C[0] - 8.5, C[1] + 8], [P[0] - 8.5 + t * 0.9 + w2 * 0.5, P[1] + 7.5 + step * 0.7], "d", 1.01);
   sh.stamp(QUIVER, C[0] - 9, C[1] + 0.5 + Math.round(vy * 0.6) + by, 1.5, { ax: 3, ay: 11 });
-  // the far arm (the bow arm) and the bow in its fist. FACING LEFT (o.left, drawn through mirrorSheet) the bow arm is her
-  // NEAR arm: the same pose, drawn in front of her body (Z), lit as a near arm; the drawing arm goes behind her
-  const Lf = !!o.left, Z = (r, l) => (Lf ? l : r);
-  armOf(sh, sF, eF, hdF, Z(2, 6.5), true, !Lf);
+  // the far arm (the bow arm) and the bow in its fist
+  armOf(sh, sF, eF, hdF, 2, true);
   const bw = p.bow ?? 0.25, cs = Math.cos(bw), sn = Math.sin(bw), Rb = (x, y) => [hdF[0] + x * cs - y * sn, hdF[1] + x * sn + y * cs];
   const dr = p.draw || 0, flex = dr * 2.6, top = Rb(-4 - flex, -20 + flex * 0.5), bot = Rb(-4 - flex, 20 - flex * 0.5);
-  sh.tube([top, Rb(1 - flex * 0.35, -11 + flex * 0.2), Rb(1.8, 0), Rb(1 - flex * 0.35, 11 - flex * 0.2), bot], BOW_R, "nNb", Z(2.4, 6.6), { lit: (u) => u < 0.45 });
+  sh.tube([top, Rb(1 - flex * 0.35, -11 + flex * 0.2), Rb(1.8, 0), Rb(1 - flex * 0.35, 11 - flex * 0.2), bot], BOW_R, "nNb", 2.4, { lit: (u) => u < 0.45 });
   // the string: through the near fingers once she draws (over the chest, under the head and the near arm), else tip to tip
   const nock = dr > 0.12 ? hdN : null;
-  if (nock) { sh.line(top, nock, "C", 5.5); sh.line(nock, bot, "C", 5.5); } else sh.line(top, bot, "c", Z(2.2, 6.55));   // drawn, the string catches the light (cream), as the game's
+  if (nock) { sh.line(top, nock, "C", 5.5); sh.line(nock, bot, "C", 5.5); } else sh.line(top, bot, "c", 2.2);   // drawn, the string catches the light (cream), as the game's
   if (p.arrow > 0.5) {
     const a0 = nock || Rb(-4, 0), tx = hdF[0] + 1, ty = hdF[1] - 0.5, l = Math.hypot(tx - a0[0], ty - a0[1]) || 1, ux = (tx - a0[0]) / l, uy = (ty - a0[1]) / l, L = l + 2.5;
-    const at = (d) => [a0[0] + ux * d, a0[1] + uy * d], z = nock ? 5.6 : Z(2.5, 6.58);
+    const at = (d) => [a0[0] + ux * d, a0[1] + uy * d], z = nock ? 5.6 : 2.5;
     sh.line(at(0.5), at(L), "b", z);
     sh.line(at(L), at(L + 1.6), "C", z + 0.01);
     sh.line(at(0), at(1.6), "R", z + 0.01);
   }
-  sh.tube([hdF, [hdF[0] + 0.01, hdF[1]]], 2, "sSk", Z(2.6, 6.7));
+  sh.tube([hdF, [hdF[0] + 0.01, hdF[1]]], 2, "sSk", 2.6);
   // the loosed arrow (the game draws it as fx): on the first two frames after the loose, flying on ahead of the bow hand
   let loosed = -1;
   if (o.flight != null && p.arrow <= 0.5) {
@@ -275,60 +273,23 @@ const drawSide = (sh, F, o = {}) => {
   leg(hF, kF, anF, 3, o.walk ? F.ph + 0.5 : null); leg(hN, kN, anN, 4, o.walk ? F.ph : null);
   // the trunk in two: hips and skirt on P (the hem swings with the stride), chest and mantle on C (leads or trails the hips)
   const hem = o.walk ? Math.round(-0.9 * Math.sin(F.ph * TAU * 2 - 0.4)) : Math.round(-vx * 0.6);
-  // (facing left the trunk is the same drawing, not mirrored: it is seen nearly from the front, as the front view uses it,
-  // so the strap and the light stay as they are; only the hem's swing turns round)
-  sh.stamp(nudge(HIPS, [5, 9, 0, 15], hem), P[0], P[1], 5, { ax: 7, ay: 7, ...GREEN, L: Lf && nudge(HIPS, [5, 9, 0, 15], -hem) });
-  sh.stamp(CHEST, C[0], C[1], 5.1, { ax: 7, ay: 3, ...GREEN, L: Lf && CHEST });
+  sh.stamp(nudge(HIPS, [5, 9, 0, 15], hem), P[0], P[1], 5, { ax: 7, ay: 7, ...GREEN });
+  sh.stamp(CHEST, C[0], C[1], 5.1, { ax: 7, ay: 3, ...GREEN });
   // the head on N, its bob a beat late (it lags the chest by a pixel at each footfall); hair and feather thrown back after
   const hN0 = [N[0] + (p.hx || 0), N[1] + Math.round(R.clamp((lag1.N[1] - N[1]) * 0.8, -1, 1))];
   const tx = o.walk ? -(1 + 1.5 * (1 + Math.sin(F.ph * TAU * 2 - 2.2))) : R.clamp(-vx * 2.5 + (p.sway || 0) * 0.8 - 1, -4, 2);
   const ty = o.walk ? step * 1.2 : R.clamp(vy * 1.5, -1.5, 1.5);
   softHead(sh, hN0, 5.8, tx, ty);
-  sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: 8, ay: HEAD_AY, body: "hair", fill: "hHo", L: Lf && (p.blink ? HEAD_BLINK_L : HEAD_L) });
+  sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: 8, ay: HEAD_AY, body: "hair", fill: "hHo" });
   // the near arm in front of her: green sleeve welded to the mantle, cream cuff, light bracer, fist
   // reaching up past her head with no arrow drawn: behind her trunk and head, UNLESS the hand is back over her hair (clear
   // of the face): then the whole arm is drawn over the hair, so the arm flying back after the loose stays visible
   const overHair = hdN[0] + 2.5 < hN0[0] - 1.5;
-  armOf(sh, sN, eN, hdN, Lf ? 2 : (p.draw || 0) < 0.12 && hdN[1] < sN[1] - 1 && !overHair ? 4.9 : 7, false, Lf);
+  armOf(sh, sN, eN, hdN, (p.draw || 0) < 0.12 && hdN[1] < sN[1] - 1 && !overHair ? 4.9 : 7, false);
   // the loose: a pale streak behind the drawing hand as it flies back
   if (loosed === 0) { sh.line([hdN[0] + 4, hdN[1]], [hdN[0] + 1.5, hdN[1]], "y", 5.9); }   // under the head: never over her face
   return sk;
 };
-
-// ---- FACING LEFT (owner, 2026-12-14: "the right and left view are mirrored, so the weapons switch from left to right hands";
-// art/briefs/hero-left.md). The left clips are the right clips' poses on the same skeleton, drawn with x negated by
-// mirrorSheet, the arms' depths swapped in drawSide (o.left): the bow stays in her LEFT fist (now the near arm, in front),
-// the draw stays in her RIGHT (now the far arm, behind her). Tubes and polys are toned by the rig AFTER the mirror, so the
-// light still comes from the upper left. Hand-pixelled stamps are mirrored by mirrorTone: the shape turns, but along each
-// row the tones of one ramp keep their left-to-right order (lit on the left, dark on the right). The trunk is the same
-// drawing unmirrored (seen nearly from the front; see drawSide). The head: mirrorTone, the near eye's glint kept on its
-// left, the cheek by the ear a tone down (it now faces away from the light).
-const RAMPS = ["hHo", "sSk", "fFv", "wWu", "jJl", "nNb", "pPt", "dDe", "cC", "rR", "gG"];
-const rampOf = (c) => RAMPS.find((r) => r.includes(c));
-export const mirrorTone = (rows) => rows.map((r) => {
-  const m = [...r].reverse(), out = [...m];
-  for (let i = 0; i < m.length;) {
-    const rp = rampOf(m[i]); if (!rp) { i++; continue; }
-    let j = i; while (j < m.length && rampOf(m[j]) === rp) j++;
-    for (let k = i; k < j; k++) out[k] = m[i + j - 1 - k];
-    i = j;
-  }
-  return out.join("");
-});
-const headL = (rows) => { const g = mirrorTone(rows); if (g[12].slice(6, 8) === "iC") rep(g, 12, 6, "Ci"); if (g[12].slice(8, 10) === "kk") rep(g, 12, 8, "kS"); return g; };
-export const HEAD_L = headL(HEAD), HEAD_BLINK_L = headL(HEAD_BLINK);
-// a Sheet seen through a mirror: every rig x negated; a stamp drawn from o.L (already facing left) or mirrorTone(rows),
-// its anchor column mirrored
-const mirrorSheet = (sh) => {
-  const P = Sheet.prototype, mx = ([x, y]) => [-x, y], m = Object.create(sh);
-  m.tube = (pts, r, mat, z, o) => P.tube.call(sh, pts.map(mx), r, mat, z, o);
-  m.poly = (pts, mat, z, o) => P.poly.call(sh, pts.map(mx), mat, z, o);
-  m.line = (a, b, ch, z) => P.line.call(sh, mx(a), mx(b), ch, z);
-  m.dot = (x, y, ch, z) => P.dot.call(sh, -x, y, ch, z);
-  m.stamp = (rows, x, y, z, o = {}) => { const g = o.L || mirrorTone(rows); return P.stamp.call(sh, g, -x, y, z, { ...o, ax: g[0].length - 1 - (o.ax ?? 0) }); };
-  return m;
-};
-const drawSideL = (sh, F, o = {}) => { softSeam(sh); return drawSide(mirrorSheet(sh), F, { ...o, left: true }); };
 
 // ---- toward us: a true front head (FRONT_HEAD, fourth pass), the idle's own torso, the legs and arms walking down the screen ----
 // End-on boots (owner, sixth page: "pidgeontoed"): a boot of real size (the shin's width and a pixel more, a toe cap, a
@@ -662,12 +623,5 @@ for (const [name, clip] of Object.entries(SIDE)) {
   const atk = name === "attack" || name === "heart" || name === "volley";        // the shots' sheets are wider: the loosed arrow flies on past the bow
   const b = bake({ w: atk ? 82 : W, h: H, ox: OX, clip, bones: name === "walk" ? WALK_BONES : BONES, name, check: checkArm, draw: (sh, F) => drawSide(sh, F, { walk: name === "walk", flight: atk ? (q) => clip.pose(q).arrow : null, step: clip.loop ? 1 / clip.n : 1 / (clip.n - 1), loop: clip.loop, dir: name === "volley" ? SKY_DIR : null, long: name === "heart" ? 6 : 0 }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
-}
-// the LEFT-facing side clips (art/briefs/hero-left.md): the same clips drawn facing left, each anchored at its own feet
-// (ox = the feet's centre column of the left drawing: the sheet's width - 1 - the right clip's)
-for (const [name, clip] of Object.entries(SIDE)) {
-  const atk = name === "attack" || name === "heart" || name === "volley", w = atk ? 82 : W, nm = name + "L";
-  const b = bake({ w, h: H, ox: w - 1 - OX, clip, bones: name === "walk" ? WALK_BONES : BONES, name: nm, check: checkArm, draw: (sh, F) => drawSideL(sh, F, { walk: name === "walk", flight: atk ? (q) => clip.pose(q).arrow : null, step: clip.loop ? 1 / clip.n : 1 / (clip.n - 1), loop: clip.loop, dir: name === "volley" ? SKY_DIR : null, long: name === "heart" ? 6 : 0 }) });
-  out[nm] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = out;

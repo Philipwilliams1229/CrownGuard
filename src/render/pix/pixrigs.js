@@ -276,7 +276,7 @@ export const hasPix = (type) => Object.prototype.hasOwnProperty.call(PIX, type);
 // An ability that takes the body over is asked for by name: sheet "clip:<name>", frame = 0..1 through it
 // (render/heroes/*.js `pose` gives `clip` / `p` beside the old sheet / frame; enemies.js picks by hasClip).
 const sheetHero = (name, data, o) => {
-  const side = Object.fromEntries(Object.keys(data.clips).filter((k) => k !== "front" && k !== "back" && !/L$/.test(k)).map((k) => [k, k]));
+  const side = Object.fromEntries(Object.keys(data.clips).filter((k) => k !== "front" && k !== "back").map((k) => [k, k]));
   if (o.sky) side.sky = o.skyClip;
   const d = { fig: sheetFig(name, data, { clips: side, nofx: o.nofx }), atk: "attack", hit: o.hit, legacy: o.legacy, fx: true, sheet: true };
   if (o.sky) d.sky = o.sky;

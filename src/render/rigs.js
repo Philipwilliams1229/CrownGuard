@@ -140,7 +140,7 @@ const drawPix = (ctx, type, x, y, dir, sheet, frame, variant, alpha, aim) => {
   const left = dir < 0 && !isViewSheet(sheet), rec = pixRec(type, sheet, frame, left, aim), w = rec.cv.width / 2, h = rec.cv.height / 2, ax = rec.ox / 2, ay = rec.oy / 2;
   ctx.save();
   if (alpha !== 1) ctx.globalAlpha *= alpha;
-  ctx.translate(x, y); if (left && !rec.faced) ctx.scale(-1, 1);   // (a sheet figure's own left-facing drawing is drawn as it is)
+  ctx.translate(x, y); if (left) ctx.scale(-1, 1);
   const look = lookOf(rec, variant), pad = (look.pad || 0) / 2;
   ctx.drawImage(look, -ax - pad, -ay - pad, look.width / 2, look.height / 2);
   if (!variant) {

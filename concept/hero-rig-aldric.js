@@ -199,10 +199,7 @@ const leg = (sh, h, k, an, z, foot) => {
 // about the shoulder with the upper arm once the arm leaves its hanging range ("when attacking, his arm goes through that
 // pad, can you make it turn with his arm"); a dead zone keeps walks and stands pixel-still
 const PAD_W = [2, 3, 4, 4, 4, 4, 3, 2];     // half widths, rows -4 .. +3 about the centre
-const pauldron = (sh, c, z, body, arm, lf) => KIT.pauldron(sh, c, z, body, arm, { widths: PAD_W, mat: STEEL, trim: lf ? (L, th, x, y) => {   // facing left (MirrorSheet): rig x -3 lands on screen-right
-  if (!th) { for (let i = -3; i <= 3; i++) sh.dot(x + i, y + 2, i === -3 ? "g" : "G", z + 0.05); }
-  else { sh.line(L(-2, 2), L(3, 2), "G", z + 0.05); sh.dot(...L(-3, 2), "g", z + 0.05); }
-} : (L, th, x, y) => {   // concept/rig-kit.js
+const pauldron = (sh, c, z, body, arm) => KIT.pauldron(sh, c, z, body, arm, { widths: PAD_W, mat: STEEL, trim: (L, th, x, y) => {   // concept/rig-kit.js
   if (!th) { for (let i = -3; i <= 3; i++) sh.dot(x + i, y + 2, i === 3 ? "g" : "G", z + 0.05); }
   else { sh.line(L(-3, 2), L(2, 2), "G", z + 0.05); sh.dot(...L(3, 2), "g", z + 0.05); }
 } });
@@ -257,33 +254,23 @@ export const drawSide = (sh, F, o = {}) => {
   sh.poly([[ch[0] - 2, ch[1] - 6.5], [ch[0] - 5.5, ch[1] - 7], [ch[0] - 8, ch[1] + 2], [P[0] - 9 + t1, P[1] + 1], [P[0] - 10.5 + t2, P[1] + 8 - Math.abs(t2) * 0.4],
     [P[0] - 8 + t2 * 0.85, P[1] + 9.2 - Math.abs(t2) * 0.25], [P[0] - 5.5 + t2 * 0.6, P[1] + 8.5], [P[0] - 4, P[1] - 1], [ch[0] - 2, ch[1] + 3]], "rRP", 0.5, { body: "cape", lit: (i, j) => j < sh.gy(P[1]) - 6 });
   sh.line([ch[0] - 5.5, ch[1] + 2], [P[0] - 7.5 + t2 * 0.8, P[1] + 7.5], "r", 0.55);
-  // o.L (FACING LEFT, drawn on a MirrorSheet): the same skeleton seen from his other side, so the depths turn round: the
-  // shield arm (sF, the leading shoulder) is now the NEAR arm, over everything; the sword arm (sN) the FAR one, behind him
-  const LF = !!o.L;
   // the far arm under it all, its pauldron one plate with it; the shield on its forearm, kept clear of the chest
+  sh.tube([sF, eF, hdF], [2.7, 2.3, 2.1], STEEL, 1.5, { body: "armF", weld: true });
+
   const sx = Math.max(C[0] + 9.5, hdF[0] * 0.7 + eF[0] * 0.3 + 1.8), sy = hdF[1] * 0.7 + eF[1] * 0.3 + 2.5;
-  if (!LF) {
-    sh.tube([sF, eF, hdF], [2.7, 2.3, 2.1], STEEL, 1.5, { body: "armF", weld: true });
-    sh.stamp(SHIELD, sx, Math.max(sy, sF[1] + 9), 3.5, { ax: 6, ay: 9 });
-    pauldron(sh, [sF[0] + 0.3, sF[1] - 0.8], 3.6, "armF", [sF, eF]);   // the far pad hangs OVER the shield's top edge (owner)
-  } else {
-    // facing left the SWORD arm is the far one: behind the torso and the helm, only what sticks out past them shows
-    sh.tube([sN, eN, hdN], [2.7, 2.3, 2.1], STEEL, 1.3, { body: "armN", weld: true });
-    sh.tube([hdN, [hdN[0] + 0.01, hdN[1]]], 2.1, STEEL, 1.35, { lit: () => true });
-    pauldron(sh, [sN[0] - 0.4, sN[1] - 0.9], 1.4, "armN", [sN, eN], true);
-  }
+  sh.stamp(SHIELD, sx, Math.max(sy, sF[1] + 9), 3.5, { ax: 6, ay: 9 });
+  pauldron(sh, [sF[0] + 0.3, sF[1] - 0.8], 3.6, "armF", [sF, eF]);   // the far pad hangs OVER the shield's top edge (owner)
   // legs: the far one, then the near one; the back foot digs its toe in on a lunge or a push-off
   const lunge = p.fF[0] - p.fN[0] > 7;
   const toe = (an, h, lift) => (lift > 0.7 && an[0] < h[0] - 1.5) ? "toe" : "flat";
-  const zF = LF ? 3 : 2, zN = LF ? 2 : 3;   // facing left the leading leg (hF) is the near one
-  if (o.roll) { leg(sh, hF, kF, anF, zF, "none"); footPoly(sh, anF, o.roll[1], zF + 0.2); leg(sh, hN, kN, anN, zN, "none"); footPoly(sh, anN, o.roll[0], zN + 0.2); }
+  if (o.roll) { leg(sh, hF, kF, anF, 2, "none"); footPoly(sh, anF, o.roll[1], 2.2); leg(sh, hN, kN, anN, 3, "none"); footPoly(sh, anN, o.roll[0], 3.2); }
   else {
-    leg(sh, hF, kF, anF, zF, toe(anF, hF, p.fF[1]));
+    leg(sh, hF, kF, anF, 2, toe(anF, hF, p.fF[1]));
     // in his attacks the back foot stays PLANTED flat through the lunge (owner, 2026-12-13: "his back foot is always up when
     // hes attacking, can you plant him properly?"); the charge still runs up on its toe
     const planted = o.name === "attack" || o.name === "slam";
     // standing too (owner: "his standing pose his foot is still up"): only the charge runs up on its toe
-    leg(sh, hN, kN, anN, zN, planted ? "flat" : lunge && o.name === "charge" ? "toe" : toe(anN, hN, p.fN[1]));
+    leg(sh, hN, kN, anN, 3, planted ? "flat" : lunge && o.name === "charge" ? "toe" : toe(anN, hN, p.fN[1]));
   }
   // the trunk: a steel waist under it all, then the faulds on the hips (one harness with the thighs: no line where the
   // cuisse comes out), the red surcoat panel swinging with the knees a beat behind, the belt; the breastplate on C
@@ -296,26 +283,26 @@ export const drawSide = (sh, F, o = {}) => {
   const fx0 = Math.min(P[0] - 5.6 + hB0, ...th.map((t) => t[0] - 4)), fx1 = Math.max(P[0] + 7 + hF0, ...th.map((t) => t[0] + 4));
   const fy = Math.max(P[1] + 0.6, ...th.map((t) => t[1] + 0.5));
   sh.poly([[P[0] - 5.8, P[1] - 7], [P[0] + 6.6, P[1] - 7], [fx1, fy], [P[0] + 1.5 + hM, Math.max(P[1] + 1.2, fy + 0.6)], [fx0, fy]], STEEL, 4, { body: "harness", lit: (i, j) => j < sh.gy(P[1]) - 4 });
-  sh.poly([[P[0] - 1.2, P[1] - 6.4], [P[0] + 4.4, P[1] - 6.4], [P[0] + 4.8 + hF0 * 0.8, P[1] + 0.8], [P[0] + 1.7 + hM, P[1] + 1.6], [P[0] - 1.6 + hB0 * 0.8, P[1] + 0.8]], "rRP", 4.2, { lit: LF ? (i) => i >= sh.gx(P[0] + 1.5) : (i) => i < sh.gx(P[0] + 1.5) });
+  sh.poly([[P[0] - 1.2, P[1] - 6.4], [P[0] + 4.4, P[1] - 6.4], [P[0] + 4.8 + hF0 * 0.8, P[1] + 0.8], [P[0] + 1.7 + hM, P[1] + 1.6], [P[0] - 1.6 + hB0 * 0.8, P[1] + 0.8]], "rRP", 4.2, { lit: (i) => i < sh.gx(P[0] + 1.5) });
   sh.tube([[P[0] - 5.8, P[1] - 7], [P[0] + 6.6, P[1] - 7]], 1.25, "nnN", 4.3, { lit: () => true });
-  sh.dot(P[0] + 2.4, P[1] - 7, LF ? "g" : "G", 4.35); sh.dot(P[0] + 3.4, P[1] - 7, LF ? "G" : "g", 4.35);   // the lit stud on screen-left either way
+  sh.dot(P[0] + 2.4, P[1] - 7, "G", 4.35); sh.dot(P[0] + 3.4, P[1] - 7, "g", 4.35);
   sh.stamp(CHEST, ch[0], ch[1], 4.1, { ax: 5, ay: 4, body: "torso", fill: "dmlw" });
   // the sword (under the helm: it never crosses the face)
   // `tilt`: an extra turn of the wrist some keyed clips ask for (the salute, its sweep); the game's clips never set it
   const a = swordAngle(sk) + (p.tilt || 0), n0 = sh.parts.length;
-  sword(sh, hdN, a, LF ? 1.1 : 4.9);
+  sword(sh, hdN, a, 4.9);
   const blade = sh.parts.slice(n0, n0 + 1);     // the blade itself (the hilt may sit by the helm's chin)
   if (o.smear) {   // the cut's smear (the game's fx): on the fastest frames a fan of light where the blade swept
     const a0 = swordAngle(lag1);
     if (a - a0 > 0.5) {
       const [gx, gy] = lag1.hdN, n = 10, at = (t, r) => { const aa = a0 + (a - a0) * t, x = gx + (hdN[0] - gx) * t, y = gy + (hdN[1] - gy) * t; return [x + Math.sin(aa) * r, y - Math.cos(aa) * r]; };
       const arc = (t0, rIn, mat, z) => { const out = [], inn = []; for (let i = 0; i <= n; i++) { const t = t0 + (1 - t0) * (i / n); out.push(at(t, 22)); inn.unshift(at(t, 22 - (22 - rIn) * ((t - t0) / (1 - t0)) ** 1.4)); } sh.poly([...out, ...inn], mat, z, { noLine: true, lit: () => false }); };
-      arc(0, 11, "lll", LF ? 1.0 : 4.8); arc(0.45, 16, "www", LF ? 1.05 : 4.85);
+      arc(0, 11, "lll", 4.8); arc(0.45, 16, "www", 4.85);
     }
   }
   hd[1] = seat(sh, ch[1], hd[1]);
   const helm = sh.stamp(o.head || HEAD, hd[0], hd[1], 5, { ax: 5, ay: 13 });
-  if (o.name !== "attack") for (const b of blade) for (const k of b.cells.keys()) { const i = k % sh.w, j = (k - i) / sh.w; if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([u, v]) => helm.cells.has((j + v) * sh.w + i + u))) { BLADE_HITS.push(`${o.name || "?"}${LF ? "L" : ""} ph ${ph.toFixed(2)}: the blade touches the helm`); break; } }
+  if (o.name !== "attack") for (const b of blade) for (const k of b.cells.keys()) { const i = k % sh.w, j = (k - i) / sh.w; if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]].some(([u, v]) => helm.cells.has((j + v) * sh.w + i + u))) { BLADE_HITS.push(`${o.name || "?"} ph ${ph.toFixed(2)}: the blade touches the helm`); break; } }
   // the plume: rooted on the crown, arching back; its tip lags the helm by two beats and overshoots (2-4 px)
   const nvx = N[0] - lag1.N[0], nvx2 = lag1.N[0] - lag2.N[0], nvy = N[1] - lag2.N[1];
   let pl = cl(nvx * 2.2 + nvx2 * 1.6 - (nvx - nvx2) * 1.4, -3.5, 3.5) - sway * 0.5 + (o.walk ? 1.3 * Math.sin(ph * TAU * 2 - 2.2) : 0);
@@ -325,17 +312,6 @@ export const drawSide = (sh, F, o = {}) => {
   sh.tube([r0, [r0[0] - 2.4 - pl * 0.3, r0[1] - 3 + ply * 0.2], [r0[0] - 5.8 - pl * 0.8, r0[1] - 2.4 + ply * 0.6], [r0[0] - 7.4 - pl * 1.2, r0[1] + 1 + ply]], [1.4, 2, 1.8, 1.1], RED, 6.5, { body: "plume", weld: true, lit: (u) => u < 0.5 });
   // the near arm: ONE plate from the pauldron cap down the vambrace (no line between them), a contact shadow on the
   // breastplate under it, the gauntlet on the grip (its own piece: it keeps its line)
-  if (LF) {
-    // facing left the near arm is the SHIELD arm: drawn as the near arm is (contact shadow, one plate, elbow cop), the
-    // shield on its forearm over it, the pad over the shield's top edge
-    sh.tube([[sF[0] + 1, sF[1] + 1], [eF[0] + 1, eF[1] + 1]], [2.6, 2.3], "ddd", 5.85, { noLine: true });
-    sh.tube([[eF[0] + 1, eF[1] + 1], [hdF[0] + 1, hdF[1] + 1]], 2.2, "ddd", 5.86, { noLine: true });
-    sh.tube([sF, eF, hdF], [2.9, 2.4, 2.2], STEEL, 5.9, { body: "armF", weld: true });
-    sh.tube([[eF[0] - 0.3, eF[1] + 0.3], [eF[0] - 0.29, eF[1] + 0.3]], 1.7, STEEL, 5.95, { body: "armF", weld: true });
-    sh.stamp(SHIELD, sx, Math.max(sy, sF[1] + 9), 5.97, { ax: 6, ay: 9 });
-    pauldron(sh, [sF[0] + 0.3, sF[1] - 0.8], 6.2, "armF", [sF, eF], true);
-    return sk;
-  }
   sh.tube([[sN[0] + 1, sN[1] + 1], [eN[0] + 1, eN[1] + 1]], [2.6, 2.3], "ddd", 5.85, { noLine: true });
   sh.tube([[eN[0] + 1, eN[1] + 1], [hdN[0] + 1, hdN[1] + 1]], 2.2, "ddd", 5.86, { noLine: true });
   sh.tube([sN, eN, hdN], [2.9, 2.4, 2.2], STEEL, 5.9, { body: "armN", weld: true });
@@ -544,44 +520,5 @@ for (const [name, s] of [["front", 1], ["back", -1]]) {
   const b = bake({ w: 44, h: H, ox: 21.5, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { const V = drawView(sh, F, s); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
   out[name] = { ms: b.ms, frames: b.frames };
 }
-
-// ============ FACING LEFT (owner, 2026-12-14: "the right and left view are mirrored, so the weapons switch from left to right
-// hands"; art/briefs/hero-left.md) ============
-// Every side clip gets a LEFT-facing drawing of its own (`<name>L`), drawn unflipped by the game. The same skeleton, the same
-// poses, frames and ms; only seen from his other side: drawSide with o.L turns the depths round (the shield arm, his left,
-// leads and is now NEAR, over everything; the sword arm, his right, is FAR, behind the torso and helm, showing where it
-// sticks out), and draws into a MirrorSheet: the rig's own coordinates, every shape REFLECTED BEFORE its tones are laid, so
-// the rig's light still falls from the upper left. Hand-pixelled stamps are swapped for their left-facing drawings
-// (LEFT_STAMP: the shield's face and the breastplate keep their own light unmirrored, the helm is re-toned).
-const mirrorRows = (rows) => rows.map((r) => [...r].reverse().join(""));
-// the helm facing left: HEAD's shape mirrored (the visor and the T's stem on the new front), re-toned for the upper-left sun
-export const HEAD_L = mirrorRows(HEAD);
-const LEFT_STAMP = new Map([[SHIELD, SHIELD], [CHEST, CHEST], [HEAD, HEAD_L]]);
-class MirrorSheet extends Sheet {
-  _set(p, i, j, ch) { super._set(p, this._raw ? i : this.w - 1 - i, j, ch); }
-  _join(p, o, root) { return super._join(p, o, root && [this.w - 1 - root[0], root[1]]); }
-  _finish(mask, mat, z, o = {}) {
-    const w = this.w, m2 = new Set();
-    for (const k of mask) { const i = k % w, j = (k - i) / w; m2.add(j * w + (w - 1 - i)); }
-    const o2 = { ...o, lit: o.lit && ((i, j) => o.lit(w - 1 - i, j)), tone: o.tone && ((i, j, ch, T) => o.tone(w - 1 - i, j, ch, T)) };
-    this._raw = true;
-    try { return super._finish(m2, mat, z, o2); } finally { this._raw = false; }
-  }
-  // the stamp's box is reflected; its CONTENT is the left-facing drawing (by default the plain mirror of the rows)
-  stamp(rows, x, y, z, o = {}) { return super.stamp(mirrorRows(LEFT_STAMP.get(rows) ?? mirrorRows(rows)), x, y, z, o); }
-}
-for (const [name, clip, w, ox, h] of [["idle", SIDE.idle, W, OX, H], ["walk", SIDE.walk, W, OX, H], ["attack", SIDE.attack, 80, 40.5, 64], ["slam", SIDE.slam, 64, 24.5, H], ["charge", SIDE.charge, 72, 30.5, H]]) {
-  const fx = name === "slam" ? slamFx : name === "charge" ? dustFx : null, nm = name + "L";
-  // the anchor of the left drawing: rig x 0 (the feet's centre) reflected, the same ground line
-  const b = bake({ w, h, ox: w - 1 - ox, clip, bones: name === "walk" || name === "charge" ? BONES_W : BONES, name: nm, draw: (sh, F) => {
-    const m = new MirrorSheet(w, h, ox), r = drawSide(m, F, { walk: name === "walk", smear: name === "attack", name, L: true });
-    if (fx) fx(m, F);
-    const g = m.rows(), part = sh._part(0);
-    g.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ".") sh._set(part, i, j, ch); }));
-    return r;
-  } });
-  out[nm] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
-}
 PROBLEMS.push(...BLADE_HITS);
-export const CLIPS = { idle: out.idle, walk: out.walk, front: out.front, back: out.back, attack: out.attack, slam: out.slam, charge: out.charge,
-  idleL: out.idleL, walkL: out.walkL, attackL: out.attackL, slamL: out.slamL, chargeL: out.chargeL };
+export const CLIPS = { idle: out.idle, walk: out.walk, front: out.front, back: out.back, attack: out.attack, slam: out.slam, charge: out.charge };

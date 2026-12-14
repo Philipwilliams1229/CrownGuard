@@ -1,4 +1,9 @@
-# Heroes facing left: true drawings, not a mirror (owner, 2026-12-14)
+# Heroes facing left: true drawings, not a mirror (owner, 2026-12-14) — DROPPED
+
+**Dropped the same day** (owner: "lets drop it acvtually. ive never noticed it lol so im sure its fine"): facing left stays a
+mirror for the heroes and the whole roster. The drawings made for Aldric, Wren and Osric and the game wiring were taken
+back out (they are in git history, commits 9886bf3.."WIP (paused by the owner)"). Don't redo this unasked. What it showed:
+with the weapon truly on the far side, attacks read weaker facing left (the sword hides behind the shield).
 
 The owner, seeing the five new heroes in the game: "big issue we didnt see cause testing pages didnt have it. the
 right and left view are mirrored, so the weapons switch from left to right hands."
