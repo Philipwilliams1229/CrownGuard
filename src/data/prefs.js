@@ -26,7 +26,9 @@ const KEY = "crownguard.prefs.v1";
 //            60 is normal, 30 is the Power saver switch (owner, 2026-11-22: a 24 was tried for an
 //            afternoon and dropped; a saved 24 loads as 30).
 export const FPS_CHOICES = [30, 60];
-const DEFAULTS = { shake: true, floats: true, newSprites: true, spellLight: true, showFps: true, fps: 60 };
+//   newHeroes  the five heroes drawn in the new hand-pixelled style (owner, 2026-12-14; render/pix/sheetfig.js);
+//            off = the sculpted heroes as before. `?oldheroes=1` in a lab URL forces the old ones.
+const DEFAULTS = { shake: true, floats: true, newSprites: true, spellLight: true, showFps: true, fps: 60, newHeroes: true };
 
 function load() {
   try {

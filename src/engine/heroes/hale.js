@@ -229,6 +229,7 @@ export default {
     }
     if (id === "levy") {
       if (u.state === "dead") return false;
+      u.levyAt = tms;   // (for the picture only: render/heroes/hale.js)
       if (!g.bands) g.bands = [];
       // a fresh levy replaces whoever is left of the last one
       for (const old of g.bands) {

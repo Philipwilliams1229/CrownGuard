@@ -9,7 +9,7 @@ import { isBoardView } from "./view.js";
 import { REALM } from "../data/maps.js";
 import { ASSASSIN_PALS } from "../sprites/sprites.js";
 import { hasRig, rigDef, drawRig, rigFrame } from "./rigs.js";
-import { atkFrac, walkByGait, walkByTime, marchSheet, vertSheet, PIX, pixRec, isViewSheet } from "./pix/pixrigs.js";
+import { hasClip, atkFrac, walkByGait, walkByTime, marchSheet, vertSheet, PIX, pixRec, isViewSheet } from "./pix/pixrigs.js";
 import { vertOf, turnOf, drawTurned } from "./march.js";
 import { skiffGunPose, skiffRowFrame, skiffBlade, skiffBob, SKIFF_LIFT } from "./rigs-skiff.js";
 import { fillWet } from "./waterreach.js";
@@ -513,6 +513,8 @@ export const drawBandUnit = (ctx, u, b, time) => {
   // a redrawn figure (render/pix): a real idle while standing, a smooth march,
   // and a blow timed off the attack clock
   let psheet = sheet;
+  // a new-style hero has a clip of its own for the ability (pixrigs.js "clip:<name>", frame = 0..1 through it)
+  if (own && own.clip && hasClip(kind, own.clip)) { psheet = "clip:" + own.clip; frame = own.p; }
   if (!own && sky < 0) {
     if (u.state === "moving") frame = walkByTime(kind, time, u.id);
     else if (fighting) { psheet = "atk"; frame = atkFrac(kind, u.atkCd, u.bow ? b.st.bow.rate : b.st?.rate); }

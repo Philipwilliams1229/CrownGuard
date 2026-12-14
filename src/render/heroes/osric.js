@@ -238,7 +238,13 @@ const glintFx = (ctx, gl, tms) => {
 
 export default {
   // Sanctuary: he lifts the mace (the fight sheet's wind-up) while it rings out
-  pose: (b, u, time) => (u.osricCast && time * 1000 < u.osricCast.until ? { sheet: "fight", frame: 1 } : null),
+  // (`clip` / `p`: the new-style figure's own cast through the same window, its raise and its blow; the engine draws the ring and the ground)
+  pose: (b, u, time) => {
+    const c = u.osricCast, tms = time * 1000;
+    if (!c || tms >= c.until) return null;
+    const p = Math.max(0, (tms - c.t0) / (c.until - c.t0));
+    return { sheet: "fight", frame: 1, clip: c.kind === "consecrate" ? "consecrate" : "sanctuary", p: c.kind === "consecrate" ? 0.1 + p * 0.55 : 0.1 + p * 0.6 };
+  },
   under: (ctx, g) => {
     const tms = g.time * 1000;
     if (g.consecrated) for (const c of g.consecrated) blessGround(ctx, c, tms);

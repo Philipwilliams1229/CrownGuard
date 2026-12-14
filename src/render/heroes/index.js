@@ -14,8 +14,10 @@
 import osric from "./osric.js";
 import hale from "./hale.js";
 import ysolde from "./ysolde.js";
+import aldric from "./aldric.js";
+import wren from "./wren.js";
 
-export const HERO_ART = { osric, hale, ysolde };
+export const HERO_ART = { osric, hale, ysolde, aldric, wren };
 const ALL = Object.values(HERO_ART);
 export const heroPose = (b, u, time) => HERO_ART[b.hero]?.pose?.(b, u, time) || null;
 export const drawHeroUnder = (ctx, g) => { for (const h of ALL) if (h.under) h.under(ctx, g); };

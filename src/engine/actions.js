@@ -836,6 +836,7 @@ export const fireHeroAbility = (g, id, x, y, heroId = null) => {
     g.effects.push({ type: "slam", x: u.x, y: u.y + 4, ttl: 1450 * k, life: 1450 * k, wave: 450 * k, r: a.r });
     g.effects.push({ type: "dust", x: u.x, y: u.y + 6, ttl: 420 * k, r: a.r * 0.8 });
     g.shake = Math.max(g.shake, 5);
+    u.slamAt = tms;   // (for the picture only: render/heroes/aldric.js)
     sfx.play("rock");
   } else if (id === "charge") {
     // he rides at the spot, as far as his reach allows; the engine carries
@@ -875,6 +876,7 @@ export const fireHeroAbility = (g, id, x, y, heroId = null) => {
       kind: "arrow", src: b.id, big: true, poison: 0, poisonDur: 0, poisonCap: 0, chain: 0, chainRange: 0,
     });
     g.effects.push({ type: "reticle", x: mark.x, y: mark.y, ttl: 700, target: mark.id });
+    u.heartAt = tms;   // (for the picture only: render/heroes/wren.js)
     sfx.play("bolt");
   } else return false;
   if (!b.abCd) b.abCd = {};

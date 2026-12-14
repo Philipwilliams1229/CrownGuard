@@ -230,8 +230,10 @@ export default {
     if (!c) return null;
     const tms = time * 1000;
     if (tms >= c.until || tms < c.t0) return null;
-    if (c.kind === "thunder") return { sheet: "sky", frame: Math.min(3, Math.floor(((tms - c.t0) / (c.until - c.t0)) * 4)) };
-    if (c.kind === "storm") return { sheet: "fight", frame: 1 };   // held at the thrust the bolt leaves from
+    // (`clip` / `p`: the new-style figure's own cast, 0..1 through the same window; enemies.js uses it when the figure has one)
+    const p = (tms - c.t0) / (c.until - c.t0);
+    if (c.kind === "thunder") return { sheet: "sky", frame: Math.min(3, Math.floor(p * 4)), clip: "thunder", p: 0.08 + p * 0.6 };   // the stroke falls as the window ends: her staff is up and sparking by then
+    if (c.kind === "storm") return { sheet: "fight", frame: 1, clip: "storm", p: 0.5 + p * 0.25 };   // held at the thrust the bolt leaves from
     return null;
   },
 

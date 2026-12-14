@@ -9,7 +9,7 @@ import { bakeSprite, PX } from "./paint.js";
 import { netify } from "./netlook.js";
 import { RIMEBEAST_RIGS, RIMEBEAST_PAINTERS } from "./rigs-rimebeasts.js";
 import "./rigs-eagle.js";   // registers the eagle in PIX (pix/pixrigs.js)
-import { PIX, hasPix, pixBox, pixRec, lightAt, pixRim, isViewSheet } from "./pix/pixrigs.js";
+import { PIX, hasPix, pixBox, pixRec, lightAt, pixRim, isViewSheet, onHeroStyle } from "./pix/pixrigs.js";
 import { prefs } from "../data/prefs.js";
 
 // ---- the roster ----------------------------------------------------------------
@@ -23,6 +23,8 @@ Object.assign(RIGS, RIMEBEAST_RIGS); Object.assign(PAINTERS, RIMEBEAST_PAINTERS)
 // (a flier's walk sheet is its wingbeat, on the clock, not the ground it covers)
 const FLIERS = new Set(["bat", "dragon", "gryphon", "gryphonMount", "gryphonmarshal", "gryphonmarshalMount", "wraith", "wight", "icedrake", "eagle"]);
 for (const type of Object.keys(PIX)) RIGS[type] = { box: pixBox(type), fightN: 4, pix: true, fly: FLIERS.has(type) };
+// the heroes' style switch (pixrigs.js): a hero's box follows the figure now worn
+onHeroStyle(() => { for (const type of Object.keys(RIGS)) if (RIGS[type].pix && hasPix(type)) RIGS[type].box = pixBox(type); });
 
 // A raised foe's whole figure is turned to a corpse: the baked pixels keep their light and shade
 // but are drained onto a sallow bone ramp (ivory lights, grey-green shadows), cloth and leather

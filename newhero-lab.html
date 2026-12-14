@@ -1,0 +1,76 @@
+<!doctype html>
+<!--
+  The new-style heroes on the real engine (render/pix/sheetfig.js): one hero on the road doing one thing, every
+  `every`-th frame snapped through the real draw(), a garrison knight drawn beside him for size.
+
+    /newhero-lab.html?hero=aldric&act=stand&frames=8&every=6&tag=x[&oldheroes=1]
+    act = stand | walkr | walkl | walku | walkd | attack | <ability id> (slam charge volley heart sanctuary consecrate brace levy storm thunder)
+    &crop=w,h  &scale=4  &lvl=6  &realm=  &faction=
+
+  Saved to .shots/newheroes/<tag>.png, frames in rows of `cols` (default 4), each stamped with its game time.
+-->
+<html>
+  <head><meta charset="utf-8" /><title>new hero lab</title>
+  <style>body { background: #20242c; color: #e8e0c8; font-family: monospace; padding: 12px; }</style></head>
+  <body>
+    <div id="status">running…</div>
+    <script type="module">
+      import { W, H, CASTLE_HP } from "/src/data/constants.js";
+      import { selectRealm } from "/src/data/maps.js";
+      import { selectFaction } from "/src/data/factions.js";
+      import { TOTAL_LEN, posAt } from "/src/engine/path.js";
+      import { updateGame, spawnAt } from "/src/engine/update.js";
+      import { fieldHero, fireHeroAbility } from "/src/engine/actions.js";
+      import { draw } from "/src/render/draw.js";
+      import { drawRig } from "/src/render/rigs.js";
+      const q = new URLSearchParams(location.search);
+      const TAG = q.get("tag") || "x", SC = Number(q.get("scale")) || 4, HERO = q.get("hero") || "aldric", ACT = q.get("act") || "stand";
+      const N = Number(q.get("frames")) || 8, EVERY = Number(q.get("every")) || 6, COLS = Number(q.get("cols")) || 4;
+      const [CW, CH] = (q.get("crop") || "120,90").split(",").map(Number);
+      selectRealm(q.get("realm") || "greenwood");
+      selectFaction(q.get("faction") || "greenwood");
+      const g = {
+        run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: CASTLE_HP, wave: 5, phase: "combat",
+        towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false,
+        selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null,
+        cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0,
+      };
+      const [rx, ry] = posAt(TOTAL_LEN * (Number(q.get("at")) || 0.5));
+      const b = fieldHero(g, HERO, Number(q.get("lvl")) || 6, rx, ry);
+      const u = b.units[0]; u.state = "rally"; u.face = 1;
+      const DT = 1 / 60;
+      for (let i = 0; i < 60; i++) updateGame(g, DT);
+      const x0 = u.x, y0 = u.y;
+      const foes = (n, dist) => { for (let i = 0; i < n; i++) spawnAt(g, "goblin", 3, 0, g.time * 1000); g.enemies.slice(-n).forEach((e, i) => { e.x = u.x + dist + 10 * i; e.y = u.y + (i % 3 - 1) * 8; e.speed = 0; e.maxHp = e.hp = 40000; e.atk = 0; }); };
+      const ranged = !!b.st?.ranged || HERO === "wren" || HERO === "ysolde";
+      if (ACT === "walkr") b.rally = { x: x0 + 300, y: y0 };
+      else if (ACT === "walkl") b.rally = { x: x0 - 300, y: y0 };
+      else if (ACT === "walku") b.rally = { x: x0, y: y0 - 300 };
+      else if (ACT === "walkd") b.rally = { x: x0, y: y0 + 300 };
+      else if (ACT === "attack") { foes(2, ranged ? 60 : 14); for (let i = 0; i < 90; i++) updateGame(g, DT); }
+      else if (ACT !== "stand") {
+        b.level = Math.max(b.level, 6); foes(3, ranged || ACT === "charge" || ACT === "consecrate" ? 55 : 16);
+        for (let i = 0; i < 20; i++) updateGame(g, DT);
+        const e = g.enemies[g.enemies.length - 1];
+        console.log("fired", ACT, fireHeroAbility(g, ACT, e.x, e.y));
+      }
+      const cols = Math.min(COLS, N), rows = Math.ceil(N / cols);
+      const out = document.createElement("canvas"); out.width = CW * SC * cols; out.height = (CH + 12) * SC * rows;
+      const o = out.getContext("2d"); o.imageSmoothingEnabled = false; o.fillStyle = "#20242c"; o.fillRect(0, 0, out.width, out.height);
+      const cv = document.createElement("canvas"); cv.width = W * 2; cv.height = H * 2;
+      for (let f = 0; f < N; f++) {
+        draw(g, cv, { current: null });
+        const k = cv.width / W, c2 = cv.getContext("2d");
+        // a garrison knight for size, standing 26 to his left on the same ground line (and a thin line at the hero's ground point)
+        c2.save(); c2.setTransform(k, 0, 0, k, 0, 0); drawRig(c2, "knight", u.x - 26, u.y + 9, 1, "idle", 0); c2.fillStyle = "rgba(255,0,0,0.6)"; c2.fillRect(u.x - 12, u.y + 9, 4, 0.5); c2.restore();
+        const cx = u.x - CW / 2, cy = u.y - CH * 0.62;
+        const col = f % cols, row = Math.floor(f / cols);
+        o.drawImage(cv, cx * k, cy * k, CW * k, CH * k, col * CW * SC, row * (CH + 12) * SC + 12 * SC, CW * SC, CH * SC);
+        o.fillStyle = "#e8e0c8"; o.font = `${6 * SC}px monospace`; o.fillText(`${g.time.toFixed(3)}s ${u.state}`, col * CW * SC + 4, row * (CH + 12) * SC + 9 * SC);
+        for (let i = 0; i < EVERY; i++) updateGame(g, DT);
+      }
+      await fetch(`/__shot?name=newheroes/${TAG}`, { method: "POST", body: out.toDataURL("image/png").slice(22) });
+      document.title = "DONE"; document.getElementById("status").textContent = `saved .shots/newheroes/${TAG}.png`;
+    </script>
+  </body>
+</html>

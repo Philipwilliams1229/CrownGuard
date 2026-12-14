@@ -80,7 +80,7 @@ export default {
       if (!g.sanctuaries) g.sanctuaries = [];
       g.sanctuaries.push({ x: ux, y: uy, r, t0: tms, wave: 520 * k, life: 1500 * k, src: b.id });
       // he lifts the mace for the blessing (render/heroes/osric.js pose)
-      u.osricCast = { t0: tms, until: tms + 520 * k };
+      u.osricCast = { t0: tms, until: tms + 520 * k, kind: "sanctuary" };   // (kind: which cast, for the picture only)
       g.shake = Math.max(g.shake || 0, 3);
       sfx.play("chant");
       sfx.play("nova");
@@ -91,7 +91,7 @@ export default {
       // one blessing at a time per spot: a new one over an old one replaces it
       g.consecrated = g.consecrated.filter((c) => Math.hypot(c.x - x, c.y - y) > c.r * 0.5);
       g.consecrated.push({ x, y, r: a.r, dmg: a.dmg, mend: a.mend, slow: a.slow || 0, t0: tms, until: tms + a.dur, src: b.id, ping: tms });
-      u.osricCast = { t0: tms, until: tms + 420 * k };
+      u.osricCast = { t0: tms, until: tms + 420 * k, kind: "consecrate" };
       sfx.play("ward");
       return true;
     }

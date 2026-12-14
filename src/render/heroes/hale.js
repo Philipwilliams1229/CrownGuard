@@ -28,6 +28,7 @@
 // Pixel art as in rings.js: rows of art pixels snapped to the grid, alpha in a
 // few hard steps, no gradients.
 import { PX } from "../paint.js";
+import { hasClip, newHeroesOn } from "../pix/pixrigs.js";
 import { ringPx } from "../fx.js";
 
 const INK = "#241a26", STEEL = ["#fff3d2", "#e0e4ea", "#c4c8d0", "#8a90a0"], OAK = ["#a07a52", "#7a5334"];
@@ -299,19 +300,27 @@ export default {
   // 130 ms before the blow.
   pose(b, u, time) {
     const tms = time * 1000, br = u.brace;
+    // Sound the Levy on the new-style figure: he lifts the horn (u.levyAt, stamped by the engine for the picture only)
+    if ((!br || br.until <= tms) && u.levyAt != null && tms >= u.levyAt && tms - u.levyAt < 1300 && u.state !== "moving" && hasClip("heroCaptain", "levy")) return { sheet: "walk", frame: 0, clip: "levy", p: (tms - u.levyAt) / 1300 };
     if (!br || br.until <= tms) return null;
     if (br.full) {
       // the whirlwind: a wind-up, three turns, a recover (frames of the sweep sheet either side)
       const rel = (tms - br.t0) / br.k, S0 = br.lead - br.gap / 2, S1 = br.lead + (br.beats - 1) * br.gap + br.gap / 2;
-      if (rel < S0) return { sheet: "sweep", frame: 1, face: br.face };
-      if (rel > S1) return { sheet: "sweep", frame: rel - S1 < 90 ? 5 : 0, face: br.face };
+      // (`clip` / `p`: the new-style figure's own 360 spin, 14 frames: 0-2 the gather, 3-9 one whole turn, 10-13 the
+      // settle. Its turn runs right -> away -> left -> toward us, the engine's blade the other way round, so the
+      // turn's frames are read backwards to keep his body with the trail.)
+      const NF = 13;
+      if (rel < S0) return { sheet: "sweep", frame: 1, face: br.face, clip: "sweep", p: Math.max(0, Math.min(2, Math.round((1 - (S0 - rel) / Math.max(1, S0)) * 2))) / NF };
+      if (rel > S1) return { sheet: "sweep", frame: rel - S1 < 90 ? 5 : 0, face: br.face, clip: "sweep", p: Math.min(13, 10 + Math.floor((rel - S1) / 60)) / NF };
       const sp = spinAt(br, tms), c = Math.cos(sp.psi), s = Math.sin(sp.psi);
+      const turn = ((sp.th / (Math.PI * 2)) % 1 + 1) % 1, tf = 3 + (Math.round((1 - turn) * 6) % 6);
+      const own = { clip: "sweep", p: tf / NF };
       // he faces where the blade is: from the side while it is out to his left or right
       // (frame 0 the blade on the far side of him, 1 the near), from the front while it
       // comes at the camera, from behind while it goes away (frame 0 the blade to screen
       // right, 1 to screen left)
-      if (Math.abs(c) >= Math.abs(s)) return { sheet: "spin", frame: s > 0 ? 1 : 0, face: c > 0 ? 1 : -1 };
-      return { sheet: s > 0 ? "spinFront" : "spinBack", frame: c > 0 ? 0 : 1, face: 1 };
+      if (Math.abs(c) >= Math.abs(s)) return { sheet: "spin", frame: s > 0 ? 1 : 0, face: newHeroesOn() ? br.face : c > 0 ? 1 : -1, ...own };
+      return { sheet: s > 0 ? "spinFront" : "spinBack", frame: c > 0 ? 0 : 1, face: newHeroesOn() ? br.face : 1, ...own };
     }
     const rel = (tms - br.t0) / br.k;
     const i = Math.max(0, Math.min(br.beats - 1, Math.round((rel - br.lead) / br.gap)));

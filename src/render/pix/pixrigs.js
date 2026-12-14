@@ -21,10 +21,16 @@
 //   - light. A caster's own glow is a second sprite stamped over him; a fire
 //     nearby (LIGHTS, filled by draw.js each frame) stamps a rim overlay on
 //     whoever stands in it. "Spell light" in Settings turns both off.
-import { prefs } from "../../data/prefs.js";
+import { prefs, onPrefs } from "../../data/prefs.js";
 import { bakeFrame, rimOf } from "./bake.js";
 import { LOD } from "../lod.js";
 import { vertWalk, marchesOnFoot } from "./march.js";
+import { sheetFig } from "./sheetfig.js";
+import aldric2 from "./newheroes/aldric.js";
+import wren2 from "./newheroes/wren.js";
+import osric2 from "./newheroes/osric.js";
+import hale2 from "./newheroes/hale.js";
+import ysolde2 from "./newheroes/ysolde.js";
 import * as knight from "./fig-knight.js";
 import * as archer from "./fig-archer.js";
 import * as goblin from "./fig-goblin.js";
@@ -259,6 +265,48 @@ export const vertSheet = (type, sheet, v) => {
 };
 export const hasPix = (type) => Object.prototype.hasOwnProperty.call(PIX, type);
 
+// ---- the new-style heroes (owner, 2026-12-14: "i want these in the game. I want to see them") ----
+// Sheet figures (sheetfig.js: hand-pixelled frames from the approved concept rigs, carried in by
+// scripts/build-hero-sheets.mjs). `prefs.newHeroes` (Settings > Display, default on; `?oldheroes=1` in a lab URL
+// forces the old ones) swaps each hero's PIX entry in place between the sculpted figure above and its sheet figure.
+//   clips  game name -> the hero's own clip;  loop: which loop;  nofx: clips whose effect pixels the engine already
+//   draws for real (Wren's arrows, Ysolde's Chain Storm bolt, Osric's rings and blessed ground)
+//   hit / legacy: where each new attack's blow lands (read off the frames), and the four old fight frames
+//   sky: Wren's Arrow Volley frames for the old sky sheet (full draw, loose, reach, nock)
+// An ability that takes the body over is asked for by name: sheet "clip:<name>", frame = 0..1 through it
+// (render/heroes/*.js `pose` gives `clip` / `p` beside the old sheet / frame; enemies.js picks by hasClip).
+const sheetHero = (name, data, o) => {
+  const side = Object.fromEntries(Object.keys(data.clips).filter((k) => k !== "front" && k !== "back").map((k) => [k, k]));
+  if (o.sky) side.sky = o.skyClip;
+  const d = { fig: sheetFig(name, data, { clips: side, nofx: o.nofx }), atk: "attack", hit: o.hit, legacy: o.legacy, fx: true, sheet: true };
+  if (o.sky) d.sky = o.sky;
+  d.views = { front: sheetFig(name + "-front", data, { clips: { walk: "front" }, loop: ["walk"] }), back: sheetFig(name + "-back", data, { clips: { walk: "back" }, loop: ["walk"] }) };
+  return d;
+};
+const NEW_HEROES = {
+  heroKnight: sheetHero("aldric2", aldric2, { hit: 5 / 11, legacy: [0, 3, 5, 6] }),
+  heroHunter: sheetHero("wren2", wren2, { hit: 9 / 13, legacy: [8, 9, 11, 2], sky: [3, 4, 6, 1], skyClip: "volley", nofx: ["*"] }),
+  heroFriar: sheetHero("osric2", osric2, { hit: 6 / 11, legacy: [0, 3, 6, 8], nofx: ["sanctuary", "consecrate"] }),
+  heroCaptain: sheetHero("hale2", hale2, { hit: 6 / 11, legacy: [0, 3, 6, 8] }),
+  heroStorm: sheetHero("ysolde2", ysolde2, { hit: 7 / 11, legacy: [0, 6, 7, 10], nofx: ["storm"] }),
+};
+const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
+const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
+let heroStyle = null;
+const styleListeners = new Set();
+export const onHeroStyle = (fn) => { styleListeners.add(fn); return () => styleListeners.delete(fn); };
+export const newHeroesOn = () => heroStyle === true;
+const applyHeroStyle = () => {
+  const on = prefs.newHeroes !== false && !forcedOld;
+  if (on === heroStyle) return;
+  heroStyle = on;
+  for (const k of Object.keys(NEW_HEROES)) { const d = PIX[k]; for (const f of Object.keys(d)) delete d[f]; Object.assign(d, on ? NEW_HEROES[k] : OLD_HEROES[k]); }
+  ICONS.clear(); warmed.clear();
+  for (const fn of styleListeners) fn(on);
+};
+// does this figure have a clip of its own by this name (an ability's: "slam", "thunder")?
+export const hasClip = (type, clip) => hasPix(type) && !!PIX[type].fig.CLIPS[clip];
+
 // the rig's box for a pix type (world units, as RIGS' boxes are): symmetric about the feet
 export const pixBox = (type) => { const { w, h, ox, oy } = PIX[type].fig.BOX; return { hw: Math.max(ox, w - ox) / 2, up: oy / 2, down: (h - oy) / 2 }; };
 
@@ -277,6 +325,7 @@ const clipFrame = (d, sheet, frame) => {
   const C = d.fig.CLIPS, f = typeof frame === "number" ? frame : 0;
   // the sea monsters ask for named frames ("sub.2", "rise.0": rigs-rimebeasts.js seaFrame)
   if (typeof frame === "string") { const [nm, i] = frame.split("."); if (C[nm]) return [nm, (+i || 0) % C[nm].n]; }
+  if (typeof sheet === "string" && sheet.startsWith("clip:")) { const nm = sheet.slice(5), c = C[nm]; if (c) return [nm, Math.max(0, Math.min(c.n - 1, Math.round(f * (c.n - 1))))]; return C.idle ? ["idle", 0] : ["walk", 0]; }
   if (sheet === "idle" && C.idle) { const c = C.idle; return ["idle", Math.floor(frac((f * 1000) / c.ms) * c.n) % c.n]; }
   if (sheet === "atk" && C[d.atk]) { const c = C[d.atk]; return [d.atk, Math.max(0, Math.min(c.n - 1, Math.round(f * (c.n - 1))))]; }
   if (sheet === "sky" && d.sky) return ["sky", d.sky[(f | 0) % d.sky.length]];
@@ -400,3 +449,6 @@ export const pixIcon = (type) => {
   ICONS.set(type, ic);
   return ic;
 };
+
+onPrefs(applyHeroStyle);
+applyHeroStyle();
