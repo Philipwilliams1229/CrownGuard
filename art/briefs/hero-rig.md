@@ -529,3 +529,6 @@ snapped to a whole column so its stamp is centred on its own shin under sway; th
 at 5.7. LESSON (lead): never trade the walk's motion or the legs' bulk for exact symmetry; compare legs against the last-seen version before
 publishing. Republished (notes -hale-9.json).
 Then: "just a bit too far out" / "make her just sway towards the bow and then back" -> `shoulderSway(V, bow)` leans one pixel toward the bow (front +1, back -1) only while she stands on the bow-side leg (3 frames), centred the rest; never the other way.
+Owner: "legs are still too skinny brah", "the shoulder needs to come out more", "the shooulder pad should go behind the halberd on front view".
+Done: toward / away legs at Aldric's half-widths 3.5 / 3.0 / 3.0 / 3.4 (planted feet 9 wide, centred), the tabard hem 1 px wider a side; the armored
+pauldron toward us 7.2 -> 9, the pole at 11.2 crossing its outer column (drawn over it). Republished (notes -hale-10.json).
