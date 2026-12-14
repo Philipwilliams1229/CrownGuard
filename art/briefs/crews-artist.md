@@ -14,6 +14,17 @@ they are; only the people change. One Opus artist a figure, all at once, checked
    draws at your marks.
 5. The nearest finished figure (table): start from its file, re-tuned to your man.
 
+## The pilot's lessons (the owner's notes on the bowman, 2026-12-14; they apply to every crewman)
+- "It still goes through his neck. When he pulls back to draw. Keep the arm lower ... look at how we did wren": a hand
+  brought back to the body (a bowstring, a musket butt, a book, a hammer at rest) stops at the CHEST, under the chin; the
+  forearm is a clear bar across the chest; no arm ever crosses the head or neck.
+- "His arms should be covering his face in these frames. Moving in between his face and the camera": when a man facing
+  sideways reaches his back or his far side (a quiver, a belt pouch, a sheath, a powder horn), the arm goes IN FRONT of
+  his face and body, drawn over them the whole way, never behind the head or trunk. The bowman does it with a front flag
+  (`fz` in his keys: the arm drawn at a z above the head while it crosses); copy the idea.
+- The owner reviews on a DRAW-ON page and rings frames; expect notes frame by frame. Make every frame of a work clip read
+  on its own at 4x before you report, and check every frame at 1x too.
+
 ## What every crewman is
 - Today's figure REMASTERED in the new style (no options round), at SOLDIER size (~41 body rows; casters may keep a
   little more for a hat or staff head), lit upper left, three tones a material, the navy line. Fix the weak spot named
