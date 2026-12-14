@@ -586,3 +586,4 @@ Brief `art/briefs/wren-face.md` (the lead's read: the side face's front edge is 
 front-on eyes on a turned head, flat cheek). One Opus artist a version, copies of v14, only the side head:
 `concept/hero-rig-wren-face-a.js` today's face remastered, `-b.js` a true profile, `-c.js` a fuller three-quarter,
 `-d.js` the determined huntress (brow, cheekbone, jaw). Tags `rigwrenface<x>`.
+Side face round DONE: all four 0 problems, none sent back (all read as real faces; weak spots labelled). The braid is in `-cut.js` too (its artist). Page: private Artifact "Wren's side face options" (https://claude.ai/artifact/4kArEqcYMyDLobR98f14sz), `python3 scripts/wren-face-page.py <out> art/briefs/hero-rig-notes-wren-face.json`. Awaiting the pick; the picked face then goes into `-cut.js` (its own head stamps).

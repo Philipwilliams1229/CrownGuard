@@ -138,7 +138,7 @@ export const raiseHat = (rows) => {
 };
 const HEAD0 = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT));
 // ---- FACE D, THE DETERMINED HUNTRESS (art/briefs/wren-face.md): a three-quarter face turned to screen-right with a real
-// profile. Hand-pixelled over the side head's rows 10-16, cols 6-16 (the hair behind, the hat and brim above, the head's
+// profile. Hand-pixelled over the side head's rows 10-17, cols 6-16 (row 17: the throat under the chin) (the hair behind, the hat and brim above, the head's
 // size and its anchor untouched). A level navy brow a row above the lash, set low (focused, not angry); the near eye a
 // little narrowed under it, glint kept (cream glint behind the green iris, looking right); the far eye a single green
 // pixel tucked behind the nose's bridge; the forehead's edge stepping out into a straight nose (1 px past the old line);
