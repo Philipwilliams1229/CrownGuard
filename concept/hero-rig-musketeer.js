@@ -55,7 +55,7 @@ export const LEGEND = {
   // skin, the eye's glint and iris, the rose mouth
   s: "#b27a62", S: "#e2aa84", k: "#f0c69c", z: "#e8dcc0", i: "#3a2c30", m: "#a85a56",
   // the blue coat
-  c: "#22304e", B: "#34486e", L: "#506a96",
+  c: "#253456", B: "#3a5078", L: "#5a76a2",
   // the linen collar
   w: "#8e846f", W: "#bfb59d",
   // leather (belt, flask)
@@ -86,22 +86,23 @@ const standTall = (p) => KIT.standTall(spread(p), 173, BONES);
 // glint and a dark iris (the far eye one pixel), the nose out on the right, a rose mouth, the chin beard.
 // Anchor col 7, the last row (the beard's foot / the collar) on the neck point N.
 const HEAD = [
-  "......aaaa.....",
-  ".....aOQQqa....",
-  "....aOQQQqqa...",
-  "....aVUUUGua...",
-  "..aaqOQQQQqqaa.",
-  ".aqqqqqqqqqqqqa",
-  "..aRaaaaaaaaaa.",
-  "..aRRRsSSSSSSa.",
-  "..aRRrsaaSSaSa.",
-  "..aRRrSziSSiSka",
-  "..aRRrsSSSSSSa.",
-  "..aRrrsSRmmRa..",
-  "..aRraasRRRa...",
+  ".......aaaa......",
+  "......aOQQqa.....",
+  ".....aOQQQqqa....",
+  ".....aOQQQqqa....",
+  ".....aVUUUGua....",
+  "..aaaOQQQQQqqaaa.",
+  ".aOOQQQQQQQQQqqqa",
+  ".aaaRaaaaaaaaaaa.",
+  "...aRRRsSSSSSSa..",
+  "...aRRrsaaSSaSa..",
+  "...aRRrSziSSiSka.",
+  "...aRRrsSSSSSSa..",
+  "...aRrrsSRmmRa...",
+  "...aRraasRRRa....",
 ];
-const HEAD_AX = 7, HEAD_AY = 12;
-const HEAD_BLINK = HEAD.map((r, j) => (j === 9 ? "..aRRrSssSSsSka" : r));
+const HEAD_AX = 8, HEAD_AY = 13;
+const HEAD_BLINK = HEAD.map((r, j) => (j === 10 ? "...aRRrSssSSsSka." : r));
 // the chest: the falling linen collar, the blue coat, the buff cross-belt from the back shoulder down to the front.
 // Anchor col 6, row 2 = C.
 const CHEST = [
@@ -134,7 +135,7 @@ const COAT = { body: "coat", fill: "cBL" };
 const FLASK = [".aga.", "aENea", "aEEea", "aeEea", ".aaa."];
 const FOOT = ["aDDDa..", "aDDDDDa", "addddda", ".aaaaa."];
 const LEG_R = [2.4, 2.1, 1.9], BOOT_R = [2.25, 2.15];
-const SLEEVE = "cBL", CUFF = "uUV", SKIN = "sSk";
+const SLEEVE = "cBL", CUFF = "cLL", SKIN = "sSk";   // (the cuffs a lighter blue turned back: buff cuffs crossed the buff belt into a "+")
 
 // ---- the gun ----
 // u down the barrel from the stock's wrist (the grip), v across (+ down); BUTT = the point of the butt that sits in the

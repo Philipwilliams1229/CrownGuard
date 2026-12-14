@@ -139,10 +139,10 @@ const CHESTS = {
   ],
   hod: [
     "..aavFFFaa...",
-    ".avFFFFFFFa..",
-    "avFFFFFFFffa.",
-    "aFFFFFFFFffa.",
-    ".aFFFFFFFffa.",
+    ".avFFFFfFFa..",
+    "avFFFFFfFffa.",
+    "aFFFFFFfFffa.",
+    ".aFFFFFfFffa.",
     ".aFFFFFFFffa.",
     ".aFFFFFFFffa.",
     ".aFfFFFFFffa.",
@@ -236,7 +236,7 @@ const drawSide = (sh, F, man) => {
   const br = p.breath || 0, Cb = [C[0], C[1] - br], Nb = [N[0], N[1] - br];
   const raisedF = hdF[1] < N[1] + 1, raisedN = hdN[1] < N[1] + 1;
   // the far arm, behind the trunk (a raised one behind the head too)
-  arm(sh, sF, eF, hdF, 2, "fFf");
+  arm(sh, sF, eF, hdF, 2, { d: "f", b: "f", l: "F" });   // a tone down: before his chest it reads apart from it
   // legs
   leg(sh, hF, kF, anF, 3); leg(sh, hN, kN, anN, 4);
   // the trunk: hips and hem on P, the chest on C
@@ -408,7 +408,8 @@ const out = {}; export const PROBLEMS = [], MARKS = {};
 const r2 = (v) => v && [Math.round(v[0] * 100) / 100, Math.round(v[1] * 100) / 100];
 for (const [name, [clip, man]] of Object.entries(SIDE)) {
   const marks = [], back = name === "climb";
-  const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: back ? null : checkSide, draw: (sh, F) => {
+  const b = bake({ w: W, h: H, ox: OX, clip, bones: /^run/.test(name) ? BR : BONES, name,   // (running, the hips straddle one line)
+    check: back ? null : checkSide, draw: (sh, F) => {
     const d = back ? drawClimb(sh, F) : drawSide(sh, F, man), sk = d.sk;
     const m = back ? { hand: r2(d.hands.hand), far: r2(d.hands.far) } : { hand: r2(sk.hdN), far: r2(sk.hdF) };   // (from behind: hand = screen right, far = screen left)
     if (d.head) m.head = r2(d.head); if (d.block) m.block = r2(d.block);

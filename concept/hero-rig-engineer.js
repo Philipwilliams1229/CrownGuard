@@ -195,9 +195,9 @@ export const reachFor = (k) => {
     // too close (the elbows folded up into his chest): he stands back from the handle, arms out to it
     const under = k.close ? 0 : L_ARM * NEAR - Math.hypot(...dN);
     if (over <= 0 && under <= 0.05) break;
-    if (over <= 0) { q.rx = cl((q.rx || 0) - under * 0.6, -3.2, 6.5); continue; }
+    if (over <= 0) { q.rx = cl((q.rx || 0) - under * 0.6, -3.2, 9); continue; }
     const d = Math.hypot(...dN) || 1, f = Math.min(1, (over + 0.3) / d);
-    q.rx = cl((q.rx || 0) + dN[0] * f * 0.7, -5, 6.5);
+    q.rx = cl((q.rx || 0) + dN[0] * f * 0.7, -5, 9);
     q.lean = Math.max(q.lean || 0, cl((q.lean || 0) + dN[0] * f * 0.03, -0.3, 0.6));
     if (dN[1] > 0) q.sink = cl((q.sink || 0) + dN[1] * f, 0, 9); else q.rise = cl((q.rise || 0) - dN[1] * f * 0.6, 0, 3);
   }
@@ -284,7 +284,7 @@ export const SIDE = {
 // the rap's keys (the far fist stays on the handle)
 const RAP = [
   { t: 0, p: hold(W0) },
-  { t: 0.4, e: "io", p: hold(W0, { gN: [PEG[0] - 0.4, PEG[1] - 6], rx: 0.9, lean: -0.03, rise: 0.8, twist: 1.2, hy: -1 }) },
+  { t: 0.4, e: "io", p: hold(W0, { gN: [PEG[0] + 2.4, PEG[1] - 4.6], rx: 0.9, lean: -0.03, rise: 0.8, twist: 1.2, hy: -1 }) },
   { t: 0.58, e: "in3", p: hold(W0, { gN: PEG, rx: 1.3, lean: 0.06, sink: 0.8, twist: 1.2, hy: 1 }) },
   { t: 0.74, e: "out", p: hold(W0, { gN: [PEG[0] + 0.4, PEG[1] - 1.8], rx: 1.1, lean: 0.04, twist: 1.1 }) },
   { t: 1, e: "io", p: hold(W0) },
@@ -308,13 +308,16 @@ export const AIMS = Array.from({ length: 15 }, (_, i) => -70 + i * 10);
 const bowTurn = (g, deg) => rotAbout(BOW_PIVOT, g, deg * RAD);
 // on the steep aims the handle rides up and away: he plants his front foot a step nearer (one stance for the whole aim, so
 // nothing slides) instead of toppling toward it
-const bowFeet = (deg) => { const k = Math.max(0, Math.abs(deg) - 30) / 40; return { fN: [-4.2 + 1.6 * k, 0], fF: [1.8 + 3.2 * k, 0] }; };
+const bowFeet = (deg) => { const k = Math.max(0, deg - 30) / 40, d = Math.max(0, -deg - 30) / 40;
+  return { fN: [-4.2 + 3.6 * k, 0], fF: [1.8 + 3.6 * k, 0], rxB: 3.4 * k, leanB: 0.28 * d, sinkB: 1.2 * d }; };
 const bowPose = (deg) => (ph) => {
   const u = 0.5 - 0.5 * Math.cos(ph * TAU), m = MACHINES.bow, a = Math.PI + u * Math.PI;
   const g = bowTurn([m.hub[0] + Math.cos(a) * m.rx, m.hub[1] + Math.sin(a) * m.ry], deg), fwd = Math.cos(a + 0.45);
-  return { ...bowFeet(deg), rx: 1.0 + 1.0 * fwd, sink: 0.3, lean: 0.05 + 0.07 * fwd, twist: 1.1 + 0.2 * fwd, hx: Math.round(0.4 * fwd), gN: g, gF: far(g), grip: g };
+  const F = bowFeet(deg);
+  return { fN: F.fN, fF: F.fF, rx: F.rxB + 1.0 + 1.0 * fwd, sink: F.sinkB + 0.3, lean: F.leanB + 0.05 + 0.07 * fwd, twist: 1.1 + 0.2 * fwd, hx: Math.round(0.4 * fwd), gN: g, gF: far(g), grip: g };
 };
-const bowIdle = (deg) => (ph) => ({ ...resting(bowTurn(gripAt(MACHINES.bow, MACHINES.bow.at), deg), ph, { rx: 0.9 }), ...bowFeet(deg) });
+const bowIdle = (deg) => (ph) => { const F = bowFeet(deg);
+  return { ...resting(bowTurn(gripAt(MACHINES.bow, MACHINES.bow.at), deg), ph, { rx: 0.9 + F.rxB, lean: 0.02 + F.leanB }), sink: F.sinkB, fN: F.fN, fF: F.fF }; };
 for (const d of AIMS) { SIDE[`bow@${d}`] = clip(8, 1047, true, bowPose(d)); SIDE[`bowIdle@${d}`] = clip(8, 2600, true, bowIdle(d)); }
 
 // ---- bake every clip; the marks of every frame; a machine check that both fists are ON their marks ----
