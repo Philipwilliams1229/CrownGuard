@@ -200,6 +200,11 @@ const levelSmear = (sh, hd, th0, th1, r, z0) => {
   const mid = Math.sin((th0 + th1) / 2), z = z0 ?? (mid > 0 ? 7.55 : 0.25);   // under the halberd either way
   sh.poly([...out, ...inn], { d: "y", b: "x", l: "x" }, z, { noLine: true });
 };
+// THE EDGE LEADS (owner: "the blade looks like its not facing the right way ... like hes striking them with the back of it"):
+// p.edge = which side of the haft the axe blade is on (+1 the standing hold's, -1 the level swing's, where its cutting edge leads
+// the sweep and the hook trails). Keyed through 0 where the haft turns (gather, settle), so the head ROLLS edge-on (the blade drawn
+// narrower) instead of popping across; never thinner than 0.3. A mirrored frame flips it back (the drawing is flipped).
+const edgeBs = (e, mir = false) => { const v = e == null ? 1 : Math.sign(e || 1) * Math.max(0.3, Math.abs(e)); return mir ? -v : v; };
 // the levy horn: a small curved ox horn held at `hd` (the far fist), its mouthpiece end `back` px behind the fist along `ang`
 // (0 = straight forward, negative = up), curling up toward the bell; a gold band at the bell and at the mouthpiece
 const horn = (sh, hd, ang, z, o = {}) => {
@@ -351,7 +356,7 @@ export const drawSide = (sh, F, o = {}) => {
   else if (o.smear && !LV && p.yaw == null && !(p.upK > 0.3)) smear(sh, F, a, butt + LEN - 2, 5.3, o.smear);
   // the tassel trails the hand two beats and overshoots (or is thrown by the hand's spring)
   const tw = S ? soft(S.h[0] * G2[1], 3) + (p.sway || 0) * 0.6 : -((hdN[0] - lag1.hdN[0]) * 1.6 + (lag1.hdN[0] - lag2.hdN[0]) * 1.4) + (p.sway || 0) * 0.6;
-  halberd(sh, hdN, a, butt, hz, { tw, len: LV ? Math.max(22, LEN * lvK) : LEN });
+  halberd(sh, hdN, a, butt, hz, { tw, len: LV ? Math.max(22, LEN * lvK) : LEN, bs: edgeBs(p.edge, o.mirror) });
   sh.stamp(headOf(p.blink, p.mouth || 0), Nl[0], Nl[1], 6, { ax: 7, ay: 14 });
   { const [ftx, fty] = featherThrow(F, S); feather(sh, [Nl[0] - 3.2, Nl[1] - 10.8], -5.2, -6.4, ftx, fty, 5.95); }   // behind the crown, sweeping back
   // the near arm: one gambeson sleeve shoulder to wrist (no line at the elbow), the steel gauntlet on the haft, the pauldron
@@ -415,13 +420,14 @@ const drawView = (sh, F, s) => {
   let lv = null;
   if (LVv) {
     const M = [tx, bob + 10.5], Bq = along(M, LVv.a), hn = Bq(2), hf = Bq(-5 * LVv.k), zh = LVv.dep > 0.25 ? 7.6 : LVv.dep < -0.25 ? 0.3 : (front ? 7.6 : 0.3);
-    halberd(sh, M, LVv.a, -14 * LVv.k, zh, { len: Math.max(22, LEN * LVv.k), tw: tw * rs });
+    halberd(sh, M, LVv.a, -14 * LVv.k, zh, { len: Math.max(22, LEN * LVv.k), tw: tw * rs, bs: edgeBs(p.edge) });
     lv = { hn, hf, zh };
   } else halberd(sh, hd, a, -GRIP, Z.halb, { len: front ? LEN * 0.82 : LEN * 0.88, bs: rs, tw: tw * rs }   /* foreshortened: it leans toward us (front) / away (back) as in the side's slant */);
   for (const l of [...V.legs].sort((p, q) => (q.fwd - p.fwd) * s)) {
     const z = Z.legs + (l.fwd * s < 0 ? 0.5 : 0);
     sh.tube([l.hip, l.knee, l.foot], [3.7, 3.1, 3.0], STEEL, z, { lit: (u) => u < 0.45 });   // 7-8 px legs with their dark side, the idle's
-    kneeCop(sh, [l.knee[0], l.knee[1] - 0.2], z + 0.05);   // a small round cop ON the knee (was a 8-px square block below it)
+    if (front) kneeCop(sh, [l.knee[0], l.knee[1] - 0.2], z + 0.05);   // a small round cop ON the knee (was a 8-px square block below it)
+    else sh.line([l.knee[0] - 2, l.knee[1]], [l.knee[0] + 2, l.knee[1]], "a", z + 0.05);   // from behind no cop (owner): a 1-px dark line where thigh meets calf
     sh.stamp(front ? BOOT_F : BOOT_B, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
   }
   // the skirt: its two hem corners ride the knees (a lifted knee lifts its side of the hem)
@@ -462,7 +468,11 @@ const drawView = (sh, F, s) => {
     return V;
   }
   sh.tube([shF, elF, hdF], [3.6, 3.2, 2.8], "bBc", Z.armF, { body: "sleeveF", weld: true }); fist(sh, hdF, Z.fistF);
-  sh.tube([shN, el, hd], [3.6, 3.2, 2.8], "bBc", Z.armN, { body: "sleeveN", weld: true }); fist(sh, hd, Z.fistN);
+  sh.tube([shN, el, hd], [3.6, 3.2, 2.8], "bBc", Z.armN, { body: "sleeveN", weld: true });
+  // toward us the fist is WRAPPED round the haft (owner: "he has no hand. I should be able to see it holding the halberd"): a steel fist
+  // over the haft (the sleeve stays under it), the haft showing above and below, a dark finger line across the grip
+  if (front) { fist(sh, hd, Z.halb + 0.05); sh.line([hd[0] - 1.5, hd[1] + 0.6], [hd[0] + 1.5, hd[1] + 0.6], "d", Z.halb + 0.06); }
+  else fist(sh, hd, Z.fistN);
   return V;
 };
 
@@ -478,7 +488,7 @@ export const STEP = 0.8;
 // Hale's session (owner: "standing straight, no hunch"): no forward lean (the game walk's 0.07 tipped chest and head ahead of the
 // hips), the shoulders' twist offset 0.9 -> 0.25 (it carried the near shoulder ~1.5 px forward), the halberd in the game's slant
 const march = (c) => ({ ...c, pose: (ph) => { const q = c.pose(ph), a = Math.cos(ph * Math.PI * 2), sc = (f) => [f[0] * STEP, f[1]];
-  return straightWalk({ ...q, fN: sc(q.fN), fF: sc(q.fF), lean: 0, twist: (q.twist || 0) * 0.8 + 0.25, aN: [1.17 + 0.03 * a, 0.95, 0], wrist: 0, upright: MARCH_HOLD + 0.015 * Math.sin(ph * Math.PI * 4), free: 1, hip: 0, aF: [-0.1 + 0.3 * a, 0.9, 0] }, BONES); } });
+  return straightWalk({ ...q, fN: sc(q.fN), fF: sc(q.fF), lean: 0, twist: (q.twist || 0) * 0.8 + 0.25, aN: [0.95 + 0.03 * a, 0.86, 0], wrist: 0, upright: MARCH_HOLD + 0.015 * Math.sin(ph * Math.PI * 4), free: 1, hip: 0, aF: [-0.1 + 0.3 * a, 0.9, 0] }, BONES); } });
 // SOUND THE LEVY (no game poses: keyed here in the manner of the game's attack keys). He stands in his guard (the game's idle
 // pose, halberd planted in the near fist), sinks a touch and takes the horn from his belt with the free hand (anticipation),
 // lifts it on an arc to his mouth as the chest fills and the head tips back (overshoot), blows (the chest empties, pale arcs
@@ -492,7 +502,7 @@ const march = (c) => ({ ...c, pose: (ph) => { const q = c.pose(ph), a = Math.cos
 // (fig-captain's idle: the haft leaning forward across his body, butt planted by the back foot, head up past the near shoulder);
 // the fist is carried a little forward of the game's so the haft passes 6-7 px AHEAD of his face (it crossed it in the game's
 // pose on this build's bigger head). HOLD = the haft's lean from upright.
-export const HOLD = 0.42, MARCH_HOLD = 0.45;
+export const HOLD = 0.42, MARCH_HOLD = 0.48;   // the march: fist lower at the chest / belt, elbow dropped, as the game walk (owner: "drop his elbow a bit ... hold the halberd a bit lower")
 const guard = (q, k = 0) => ({ ...q, aN: [1.04 + 0.02 * k, 0.97 - 0.01 * k, 0], wrist: 0, upright: HOLD + 0.01 * k, plant: 1 });
 // STANDING STRAIGHT (owner: "a bit more standing straight, no hunch", "in standing too his knees look realy low"): the standing
 // knees nearly straight (Wren's standTall: the hips set from the planted feet at ~172 degrees, the pose's own drop added on top)
@@ -531,22 +541,22 @@ const ST = { ...GA, fN: [-2.6, 0], fF: [4.2, 0], plant: 0, hip: 0, wrist: 0, gri
 const ATTACK = {
   n: 12, ms: 900, loop: false, lag: 0.07,
   pose: (ph) => R.sampleKeys([
-    { t: 0, p: { ...GA, yaw: 0, tilt: 1, farOut: 0, cape: 0, grip: -8 } },
+    { t: 0, p: { edge: 1, ...GA, yaw: 0, tilt: 1, farOut: 0, cape: 0, grip: -8 } },
     // the gather: the far hand out to the haft, the halberd lowered toward level, a small sink
-    { t: 0.1, e: "out", p: { ...ST, yaw: -0.6, tilt: 0.5, aN: [0.95, 0.95, 0], drop: 0.5, twist: -0.15, cape: 0.6 } },
+    { t: 0.1, e: "out", p: { edge: 0.2, ...ST, yaw: -0.6, tilt: 0.5, aN: [0.95, 0.95, 0], drop: 0.5, twist: -0.15, cape: 0.6 } },
     // the wind-up: round the far side to behind him, hands drawn back to the rear hip, the chest coiled back, the head following
-    { t: 0.3, e: "io", p: { ...ST, yaw: -2.6, tilt: 0, aN: [0.35, 0.82, 0], drop: 1.3, rx: -0.9, lean: -0.05, twist: -0.85, hx: -0.5, cape: 2.4 } },
-    { t: 0.38, e: "over", p: { ...ST, yaw: -2.95, tilt: 0, aN: [0.3, 0.82, 0], drop: 1.4, rx: -1.1, lean: -0.06, twist: -0.95, hx: -0.6, cape: 2.8 } },
+    { t: 0.3, e: "io", p: { edge: -1, ...ST, yaw: -2.6, tilt: 0, aN: [0.35, 0.82, 0], drop: 1.3, rx: -0.9, lean: -0.05, twist: -0.85, hx: -0.5, cape: 2.4 } },
+    { t: 0.38, e: "over", p: { edge: -1, ...ST, yaw: -2.95, tilt: 0, aN: [0.3, 0.82, 0], drop: 1.4, rx: -1.1, lean: -0.06, twist: -0.95, hx: -0.6, cape: 2.8 } },
     // the sweep: fast, level, round in front of him (toward us) to ahead
-    { t: 0.47, e: "in", p: { ...ST, yaw: -4.0, tilt: 0, aN: [0.75, 0.92, 0], drop: 1.5, rx: 0.2, lean: 0.04, twist: -0.1, hx: 0.2, cape: -1 } },
-    { t: 0.55, e: "lin", p: { ...ST, yaw: -5.45, tilt: 0, aN: [1.02, 0.98, 0], drop: 1.6, rx: 1.3, lean: 0.1, twist: 0.75, hx: 0.6, fF: [4.8, 0], cape: -6 } },
+    { t: 0.47, e: "in", p: { edge: -1, ...ST, yaw: -4.0, tilt: 0, aN: [0.75, 0.92, 0], drop: 1.5, rx: 0.2, lean: 0.04, twist: -0.1, hx: 0.2, cape: -1 } },
+    { t: 0.55, e: "lin", p: { edge: -1, ...ST, yaw: -5.45, tilt: 0, aN: [1.02, 0.98, 0], drop: 1.6, rx: 1.3, lean: 0.1, twist: 0.75, hx: 0.6, fF: [4.8, 0], cape: -6 } },
     // the overshoot past ahead, then the settle back toward the standing hold
-    { t: 0.64, e: "out", p: { ...ST, yaw: -6.6, tilt: 0, aN: [1.15, 0.97, 0], drop: 1.3, rx: 1.7, lean: 0.11, twist: 0.95, hx: 0.6, fF: [4.8, 0], cape: -5 } },
-    { t: 0.73, e: "over", p: { ...ST, yaw: -6.85, tilt: 0.05, aN: [1.18, 0.97, 0], drop: 1.1, rx: 1.5, lean: 0.08, twist: 0.85, hx: 0.4, fF: [4.8, 0], cape: -3 } },
-    { t: 0.83, e: "io", p: { ...ST, yaw: -6.4, tilt: 0.4, aN: [1.1, 0.97, 0], drop: 0.6, rx: 0.7, lean: 0.03, twist: 0.35, hx: 0.2, cape: 1.5 } },
+    { t: 0.64, e: "out", p: { edge: -1, ...ST, yaw: -6.6, tilt: 0, aN: [1.15, 0.97, 0], drop: 1.3, rx: 1.7, lean: 0.11, twist: 0.95, hx: 0.6, fF: [4.8, 0], cape: -5 } },
+    { t: 0.73, e: "over", p: { edge: -1, ...ST, yaw: -6.85, tilt: 0.05, aN: [1.18, 0.97, 0], drop: 1.1, rx: 1.5, lean: 0.08, twist: 0.85, hx: 0.4, fF: [4.8, 0], cape: -3 } },
+    { t: 0.83, e: "io", p: { edge: -1, ...ST, yaw: -6.4, tilt: 0.4, aN: [1.1, 0.97, 0], drop: 0.6, rx: 0.7, lean: 0.03, twist: 0.35, hx: 0.2, cape: 1.5 } },
     // the hand goes back under the cape, the haft back in his guard
-    { t: 0.91, e: "io", p: { ...GA, yaw: -6.28, tilt: 0.85, farOut: 0, drop: 0.2, cape: 0.4, grip: -8 } },
-    { t: 1, e: "io", p: { ...GA, yaw: -6.28, tilt: 1, farOut: 0, cape: 0, grip: -8 } },
+    { t: 0.91, e: "io", p: { edge: 0, ...GA, yaw: -6.28, tilt: 0.85, farOut: 0, drop: 0.2, cape: 0.4, grip: -8 } },
+    { t: 1, e: "io", p: { edge: 1, ...GA, yaw: -6.28, tilt: 1, farOut: 0, cape: 0, grip: -8 } },
   ], ph),
 };
 // THE HALBERD SWEEP as a 360 SPIN (owner: "with halberd sweep id like to see it be more of a 360 spin move"): 14 frames, 1100 ms.
@@ -563,15 +573,15 @@ const SPIN360 = {
   n: 14, ms: 1100, loop: false, lag: 0.06,
   pose: (ph) => {
     const k = R.sampleKeys([
-      { t: 0, p: { ...GA, phi: 0, tilt: 1, farOut: 0, cape: 0, grip: -8 } },
-      { t: 0.09, e: "out", p: { ...ST, phi: 0.45, tilt: 0.45, aN: [0.9, 0.92, 0], drop: 1, lean: -0.03, hx: 0.3, cape: 1 } },
-      { t: 0.17, e: "io", p: { ...ST, phi: 0.35, tilt: 0, aN: [0.85, 0.9, 0], drop: 1.6, lean: 0.02, cape: 1.5 } },
-      { t: 0.24, e: "in", p: { ...ST, phi: -0.4, tilt: 0, aN: [0.9, 0.92, 0], drop: 1.6, cape: 0 } },
-      { t: 0.7, e: "lin", p: { ...ST, phi: -5.9, tilt: 0, aN: [0.95, 0.92, 0], drop: 1.6, cape: -5 } },
-      { t: 0.78, e: "out", p: { ...ST, phi: -6.75, tilt: 0, aN: [1.0, 0.94, 0], drop: 1.3, lean: 0.06, cape: -5 } },
-      { t: 0.86, e: "io", p: { ...ST, phi: -6.35, tilt: 0.35, aN: [1.0, 0.95, 0], drop: 0.7, cape: 1.2 } },
-      { t: 0.93, e: "io", p: { ...GA, phi: -6.28, tilt: 0.85, farOut: 0, drop: 0.2, cape: 0.3, grip: -8 } },
-      { t: 1, e: "io", p: { ...GA, phi: -6.28, tilt: 1, farOut: 0, cape: 0, grip: -8 } },
+      { t: 0, p: { edge: 1, ...GA, phi: 0, tilt: 1, farOut: 0, cape: 0, grip: -8 } },
+      { t: 0.09, e: "out", p: { edge: 0.2, ...ST, phi: 0.45, tilt: 0.45, aN: [0.9, 0.92, 0], drop: 1, lean: -0.03, hx: 0.3, cape: 1 } },
+      { t: 0.17, e: "io", p: { edge: -1, ...ST, phi: 0.35, tilt: 0, aN: [0.85, 0.9, 0], drop: 1.6, lean: 0.02, cape: 1.5 } },
+      { t: 0.24, e: "in", p: { edge: -1, ...ST, phi: -0.4, tilt: 0, aN: [0.9, 0.92, 0], drop: 1.6, cape: 0 } },
+      { t: 0.7, e: "lin", p: { edge: -1, ...ST, phi: -5.9, tilt: 0, aN: [0.95, 0.92, 0], drop: 1.6, cape: -5 } },
+      { t: 0.78, e: "out", p: { edge: -1, ...ST, phi: -6.75, tilt: 0, aN: [1.0, 0.94, 0], drop: 1.3, lean: 0.06, cape: -5 } },
+      { t: 0.86, e: "io", p: { edge: -1, ...ST, phi: -6.35, tilt: 0.35, aN: [1.0, 0.95, 0], drop: 0.7, cape: 1.2 } },
+      { t: 0.93, e: "io", p: { edge: 0, ...GA, phi: -6.28, tilt: 0.85, farOut: 0, drop: 0.2, cape: 0.3, grip: -8 } },
+      { t: 1, e: "io", p: { edge: 1, ...GA, phi: -6.28, tilt: 1, farOut: 0, cape: 0, grip: -8 } },
     ], ph);
     const v = spinView(k.phi), wy = k.phi + 0.9, psi = v === "R" ? wrapPi(k.phi) : v === "L" ? wrapPi(Math.PI - k.phi) : 0;
     return { ...k, view: v, wyaw: wy, yaw: v === "L" ? Math.PI - wy : wy, twist: (k.twist || 0) - R.clamp(psi, -0.8, 0.8) };
@@ -594,7 +604,7 @@ const drawSpin = (sh, F) => {
     // turned toward / away from us: the feet planted under him (the side stance's stride would put a foot off the ground line)
     const G = { ...F, sk: { ...F.sk, p: { ...p, fN: [-0.6, 0], fF: [0.6, 0] } } };
     const V = drawView(sh, G, v === "F" ? 1 : -1); for (const m of checkView(V)) PROBLEMS.push(`sweep ph ${F.ph.toFixed(2)}: ${m}`);
-  } else if (v === "L") drawSideMirrored(sh, F, {});
+  } else if (v === "L") drawSideMirrored(sh, F, { mirror: true });
   else drawSide(sh, F, {});
   // the smear ring round him on the fast turn (world headings, so it is one ring whichever view the frame is drawn in)
   const w0 = F.lag1.p.wyaw, P = F.sk.P;
@@ -608,7 +618,7 @@ const SIDE = {
   // game's GUARD, which leans it across his chest and face in this build): the guard's near arm and haft angle blend into the
   // game's keys over the first 0.2 and back over the last 0.15 of the clip
   attack: { ...ATTACK, pose: (ph) => standTall(adapt(ATTACK.pose(ph))) },
-  spin: clipOf(GAME.spin),
+  spin: { ...clipOf(GAME.spin), pose: (ph) => ({ ...clipOf(GAME.spin).pose(ph), edge: -1 }) },   // the whirl's blade leads too (the 360's turn)
   // the game's idle (GUARD: the halberd planted, the far hand on his belt; a breath, a sway, a blink)
   idle: { ...GAME.idle, pose: (ph) => standTall(adapt(guard(GAME.idle.pose(ph), Math.sin(ph * Math.PI * 2)))) },
   // the game's Halberd Sweep, its six poses at the game's 600 ms (guard, wind-up, coming round, strike, follow-through, recover)

@@ -421,6 +421,14 @@ shin 7.1 (knee higher), knee cops small round discs on the joint in every view; 
 (0.42-0.45 rad, the head past the near shoulder, 5-7 px clear of the face), left arm under the cape walking and standing; skin `#a87060 /
 #d6a07e / #ecbf98`; attack: the left hand out of the cape to the haft, a level sweep at the waist with a smear, the cape flowing a beat late, the hand
 back under; `sweep` a 360 spin (14 f, 1100 ms: side, back, flipped side, front, side; smear ring, cape flare). Weak, labelled on the page.
+Owner on that page: "yeah much better. On the walking sideways one, just drop his elbow a bit and have him hole the halberd a bit lower, like
+he is in the in the game today version. knees look much better. in that animation though he has no hand. I should be able to see it holding
+the halberd. lol walking away, they dont need to have knee caps on the back of their legs. You can just make where the thigh meets the calf a
+line. that new attacking animation is awesome. however the blade looks like its not facing the right way on the halberd, like hes striking
+them with the back of it. same for 360 spin. also what is the whirlwind? it ha sbeen a broken animation this entire time. Where is it used?"
+The whirlwind = `spin`, two still frames the GAME picks between on a clock during Halberd Sweep (src/render/heroes/hale.js: three full turns,
+side "spin" frames mirrored + front / back spin views by the blade's bearing); played alone as a loop it looks broken. The new 360 `sweep`
+shows the whole turn, so the whirlwind row is off Hale's page (the clip stays in the file for the game's use).
 Osric's first pass DONE (one Opus artist; the lead reviewed every changed clip, nothing sent back): sandals in every clip and view
 (leather `B #3f2214` straps, `E #6b3a1b` sole, `F #93562a` lit edge; side 8 x 4, toward / away 6 x 5, drawn over the hem's edge);
 walks and both idles carry the mace hanging head-down (near arm reach 0.92, mace ~35 degrees forward of straight down, following the
@@ -433,3 +441,15 @@ it turn with his arm". `pauldron` is now one pad everywhere (side, toward, away,
 circle with its middle row removed), gold rim two rows above its bottom; given (shoulder, elbow) it turns about the shoulder with
 the upper arm past a 0.45-rad dead zone (walks and stands unchanged; the rim becomes a line). From behind the helm's z is under the
 pads (head 5.45). 0 problems both files. Weak, labelled: the turned rim reads stair-stepped mid-swing.
+Hood fixes DONE (its artist resumed, reviewed): toward us the hood keeps the head's column (eye-to-clasp fixed on all 8 frames);
+the near (free) arm is drawn over the hood once raised or swung round; from the side the hood's back is tucked between the far arm
+and the body, swing halved. Walking-away hair DONE in the work copy (fuller, tip ~3 px side to side) and merged by the lead (3-way,
+no conflicts). Page republished (last seen `-mantle-b` | now; notes `art/briefs/hero-rig-notes-ysolde-3.json`). Lead's tip: artists'
+scratch cleanups wipe the scratchpad, so keep lead tools in a subfolder.
+Owner on that page, their words: "woah that right arm in attack breaks dramatically lol. It can stay down or maybe raise it up
+slightly, but it doesnt need to grab the staff. its also f'ed on the thiunderclap. and chainstorm." and "hair, the top half of her
+hair doesnt move on the walking away animation. Can you fix? and her one strand in the front." `-v14.js` (+ cut) = what they saw.
+The hood's artist on the free arm (main file); the hair artist in a fresh work copy `-hairback.js` (merged by the lead after).
+Done (artist resumed, reviewed playing; notes `art/briefs/hero-rig-notes-hale-3.json`): side walk fist at the belt (~(4.7, -27.3)), march slant 0.48;
+toward us the right fist drawn over the haft every frame; from behind no knee cops, a 1-px line at the knee; attack / 360 sweep / spin: the
+blade's edge leads the swing, turning over edge-on on the gather and settle. Whirlwind row off the page. Republished.
