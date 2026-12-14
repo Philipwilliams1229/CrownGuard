@@ -68,8 +68,14 @@ const DIAMOND = ["..G..", ".GGG.", "GGGGg", ".GGg.", "..g.."];
 const PAUL_N = cut(F0, { 18: [7, 14], 19: [7, 14], ...span(20, 24, () => [6, 14]) });   // anchor idle (10, 21)
 const PAUL_F = cut(F0, span(19, 23, () => [23, 28]));                                   // anchor idle (25, 21)
 const BOOT = ["anNNNna.", "annNNNNa", "aaaaaaaa"], BOOT_TOE = ["anNNa...", "aNNNNa..", ".annNNa.", "..aaaa.."], BOOT_HEEL = [".......a", "anNNNNNa", "annNNNa.", "aaaaa..."];
-const FOOT_F2 = [".aaNNaa.", "aNNNNNNa", "anNNNNna", "aaaaaaaa"], FOOT_F2U = [".aNNNa.", "anNNNNa", ".aaaaa."];   // Aldric's, toward us
-const HEEL = [".aannaa.", "annnnnna", "anNnnnna", "aaaaaaaa"], HEEL_U = [".annna.", "annnnna", ".aaaaa."];                 // Aldric's, from behind
+// THE FEET, toward us / away (owner: "the feet have some pixels that go towards the middle when his foot hits the ground. Makes him look
+// pidgeon toed. Aldric has the same issue"). CAUSE: Aldric's planted stamps were 8 px wide on anchor column 4, so they reached 4 px to
+// the screen-left of the shin's centre and 3 px to the right, and the SAME stamp was used for both feet: on the screen-right foot the
+// extra column pointed in toward the middle, and it appeared only at footfall (the lifted stamps are 7 wide on column 3, centred).
+// FIX: odd-width planted stamps centred on the shin (9 wide, anchor column 4: one px past the 7-px greave each side), so both feet
+// point straight ahead / away, symmetric about each shin; the light stays on the upper left in the letters only.
+const FOOT_F2 = [".aaNNNaa.", "aNNNNNNNa", "anNNNNNna", "aaaaaaaaa"], FOOT_F2U = [".aNNNa.", "anNNNNa", ".aaaaa."];   // toward us
+const HEEL = [".aannnaa.", "annnnnnna", "anNnnnnna", "aaaaaaaaa"], HEEL_U = [".annna.", "annnnna", ".aaaaa."];          // from behind
 const BOOT_F = [".aNNNa.", "anNNNna", "aaaaaaa"], BOOT_B = [".annna.", "anNNNna", "aaaaaaa"];
 // from behind (concept/hero-new-hale-back.js: its row r is the idle's r - 2): the helm's bowl, brim and coif; the back
 // plate, belt and skirt with the arms painted out; both pauldrons
@@ -212,7 +218,9 @@ const levelHaft = (p, aG) => {
   let dA = aL - aG; while (dA > Math.PI) dA -= 2 * Math.PI; while (dA < -Math.PI) dA += 2 * Math.PI;
   return { a: aG + dA * (1 - tl), k: kL + (1 - kL) * tl, dep: Math.sin(th) * (1 - tl) };
 };
-const depZ = (dep) => (dep > 0.25 ? 7.6 : dep < -0.25 ? 0.3 : 5.4);
+// away from us the halberd passes behind his body but OVER the cape hanging at his back (owner: on the wind-up "it looks like it goes
+// under his cape"): z 0.7, above the cape (0.5), under the legs and torso
+const depZ = (dep) => (dep > 0.25 ? 7.6 : dep < -0.25 ? 0.7 : 5.4);
 // the sweep's smear: a pale band along the ellipse the head travels, from its heading a beat ago (prev) to now, in front of him
 // where that arc comes toward us, behind him where it runs away (FX letters, no line)
 const levelSmear = (sh, hd, th0, th1, r, z0) => {
@@ -452,7 +460,7 @@ const drawView = (sh, F, s) => {
     plateLeg(sh, l.hip, l.knee, l.foot, z, front ? [l.knee[0], l.knee[1] + 0.3] : null);
     if (!front) sh.line([l.knee[0] - 2, l.knee[1]], [l.knee[0] + 2, l.knee[1]], "a", z + 0.05);
     const up = l.lift > 0.8;   // Aldric's feet: toward us the rounded toe cap wider than the greave, from behind the heel
-    sh.stamp(front ? (up ? FOOT_F2U : FOOT_F2) : (up ? HEEL_U : HEEL), l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: up ? 3 : 4, ay: up ? 2 : 3 });
+    sh.stamp(front ? (up ? FOOT_F2U : FOOT_F2) : (up ? HEEL_U : HEEL), l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: up ? 3 : 4, ay: up ? 2 : 3 });   // both centred: 7 wide on column 3, 9 wide on column 4
   }
   // the skirt: its two hem corners ride the knees (a lifted knee lifts its side of the hem)
   const [lA, lB] = V.legs, hem = (l) => P[1] - 0.6 - Math.min(2, l.lift * 0.5);

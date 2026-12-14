@@ -473,3 +473,8 @@ standing pose his foot is still up" -> toward us the SKIRT stamp is replaced (fr
 thighs' tops (as from the side), a leather belt with the gold buckle, and the red panel a square-cut hanging cloth whose hem swings
 a beat behind the sway and lifts over the knee coming forward. The back foot is flat in every side clip but the charge (the idle's
 wide stance had tipped it onto its toe). 0 problems both files.
+Owner: feet "have some pixels that go towards the middle when his foot hits the ground ... pidgeon toed. Aldric has the same issue"; the attack's
+wind-up "looks like it goes under his cape"; the sweep's away frames' legs "back to the old design". Cause of the toes: the planted foot stamps
+taken from Aldric (FOOT_F2, HEEL) are 8 wide on ax 4 and used for both feet, so one foot reaches a pixel inward; fix: 9-wide stamps on ax 4
+(symmetric about the shin). RULE: an end-on foot stamp used for both feet is an ODD width centred on the shin. The halberd pointing away
+draws over the cape (z 0.7). The sweep's away legs were already the walk-away legs; asked the owner. Fix sent to Aldric's session.
