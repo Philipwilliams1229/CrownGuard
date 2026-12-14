@@ -460,3 +460,8 @@ Arm and hair DONE, reviewed, merged (3-way, no conflicts): the free arm re-keyed
 `FREE_STORM`, `FREE_THUNDER`; storm one-handed; the across-the-collar special case removed); walking away the whole fall is one
 poly on the `hairB` chain under a one-row tie stamp; the front strand painted out of `MANTLE` and redrawn on a `strand` spring;
 toward us two short locks continue the face's hair onto the collar. Page republished (`-v14` | now; notes `-ysolde-4.json`).
+Owner: "can i see how that would look in game then, the full animation?" / standing "looks like hes about to pee himself. Maybe the knees
+read turned in?" / "still dont love the knee pads actually, can you look at aldrics legs". Done (artist resumed, reviewed): legs on Aldric's
+pattern (one plated leg, a small joined knee plate, toe caps toward us; from behind still a knee line), standing clips on wider hips
+(-3.1 / +3.3: the A-shape came from the walk's narrow hips under apart feet), knees 175. Page: a row of Halberd Sweep as the game plays it
+(the 360's turn frames looped three times at 520 ms a turn: data/heroes/hale.js lead 320, gap 520, beats 3). Open: legs in Aldric's darker steel.
