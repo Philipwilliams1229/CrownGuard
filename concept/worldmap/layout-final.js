@@ -49,11 +49,11 @@ const COAST = [
   [1385, 300], [1405, 330], [1380, 345], [1365, 360], [1392, 372], [1404, 390],
   // the Salt Reach: one broad open bay, the Seal Rocks in it
   [1368, 400], [1322, 414], [1284, 432], [1262, 456], [1262, 488], [1276, 512], [1306, 528], [1345, 550], [1380, 580], [1420, 600],
-  // the Kraken Ness: a headland running far out east
-  [1460, 605], [1500, 616], [1512, 642], [1494, 662], [1460, 670],
+  // the Kraken Ness: a short blunt headland (round 2: cut back so the Kraken Firth opens as a funnel)
+  [1446, 606], [1458, 620], [1446, 636],
   // the Kraken Firth: in along the Ness's south side, rising west to its head
-  [1430, 672], [1398, 670], [1366, 674], [1338, 678], [1308, 682], [1278, 684], [1250, 686], [1226, 690], [1210, 700],
-  [1204, 714], [1208, 730], [1222, 746], [1246, 756], [1274, 756], [1300, 752], [1330, 752], [1362, 750], [1396, 744],
+  [1420, 644], [1398, 654], [1366, 662], [1336, 672], [1306, 680], [1278, 688], [1254, 694], [1238, 702],
+  [1232, 716], [1236, 730], [1248, 744], [1274, 756], [1300, 752], [1330, 752], [1362, 750], [1396, 744],
   [1428, 738], [1455, 730], [1450, 752],
   // Skald Head: the Rimewater's last ness, short and steep, the Hoarfirth's north gate
   [1440, 776], [1450, 800], [1434, 820], [1402, 828], [1372, 830],
@@ -199,9 +199,9 @@ export default {
     // the Salt Reach: one broad open bay, shingle
     { from: [1368, 400], to: [1420, 600], kind: "beach" },
     // the Kraken Ness
-    { from: [1460, 605], to: [1460, 670], kind: "cliff" },
+    { from: [1446, 606], to: [1446, 636], kind: "cliff" },
     // the Kraken Firth
-    { from: [1430, 672], to: [1450, 752], kind: "fjord" },
+    { from: [1420, 644], to: [1450, 752], kind: "fjord" },
     // Skald Head, the Hoarfirth's north gate
     { from: [1440, 776], to: [1372, 830], kind: "cliff" },
     // the Hoarfirth's north shore: the Jarl's Fjord, Skald Inlet, steep down to the waist
@@ -265,7 +265,7 @@ export default {
     // the Frost Teeth: broken by every fjord
     { pts: [[1140, 195], [1185, 215], [1225, 232]], w: 22 },
     { pts: [[1286, 326], [1310, 340], [1336, 346]], w: 16 },
-    { pts: [[1418, 634], [1450, 628], [1482, 640]], w: 16 },
+    { pts: [[1396, 624], [1418, 620], [1436, 626]], w: 12 },
     // the Frost Teeth's main crest: the cordillera's spine between the high valley and the fjords
     { pts: [[1266, 356], [1254, 374], [1252, 396]], w: 16 }, { pts: [[1205, 442], [1212, 496], [1224, 520]], w: 26 },
     { pts: [[1248, 598], [1256, 640], [1250, 668]], w: 22 }, { pts: [[1296, 630], [1330, 624], [1362, 640]], w: 18 },
@@ -302,7 +302,7 @@ export default {
     { name: "Grave Water", w: 4, pts: [[1166, 1213], [1180, 1200], [1172, 1172], [1160, 1135], [1150, 1100]] },
     { name: "The Saltwater", w: 4, pts: [[1250, 1168], [1280, 1176], [1310, 1185], [1345, 1205], [1380, 1225], [1405, 1258], [1408, 1278]] },
     { name: "The Bellwater", w: 4, pts: [[1310, 1185], [1298, 1222], [1305, 1260], [1320, 1300], [1318, 1340], [1320, 1370]] },
-    { name: "The Lantern", w: 4, pts: [[1138, 1222], [1125, 1260], [1130, 1300], [1138, 1345], [1145, 1420]] },
+    { name: "The Lantern", w: 4, pts: [[1125, 1247], [1125, 1260], [1130, 1300], [1138, 1345], [1145, 1420]] },
     { name: "The Sallow", w: 4, pts: [[1006, 1186], [995, 1170], [955, 1180], [915, 1185], [880, 1210], [855, 1250], [860, 1290], [858, 1364]] },
     { name: "Cairn Water", w: 4, pts: [[708, 1212], [690, 1228], [680, 1250], [685, 1300], [690, 1344]] },
   ],
@@ -319,8 +319,9 @@ export default {
     // small source meres (every river rises somewhere: art/briefs/worldmap-paint-y-fixes.md Round 2 item 4)
     { name: "Thornmere", x: 402, y: 736, rx: 8, ry: 5 },
     { name: "Wolfmere", x: 370, y: 728, rx: 8, ry: 5 },
-    { name: "Hythe Mere", x: 1152, y: 1218, rx: 12, ry: 6 },
+    { name: "Hythe Mere", x: 1152, y: 1218, rx: 12, ry: 6 },   // feeds Grave Water only (the Lantern rises from its own tarn)
     { name: "Iron Pool", x: 592, y: 1078, rx: 10, ry: 6 },
+    { name: "Lantern Tarn", x: 1124, y: 1242, rx: 8, ry: 5 },
     { name: "Bergwater", x: 1225, y: 575, rx: 16, ry: 9 },
     { name: "Saltgrave Pool", x: 1238, y: 1166, rx: 10, ry: 6 },
     { name: "Causeway Mere", x: 1366, y: 1226, rx: 14, ry: 8 },
@@ -442,7 +443,7 @@ export default {
     { t: "Gull Bay", x: 200, y: 1120, size: 6 },
     { t: "The Aldwater Delta", x: 420, y: 1350, size: 6 },
     { t: "The Bramble Bight", x: 440, y: 230, size: 8 }, { t: "Ashcrown", x: 230, y: 250, size: 7 }, { t: "The Raven Strait", x: 300, y: 318, size: 5 },
-    { t: "The Kraken Ness", x: 1470, y: 595, size: 5 },
+    { t: "The Kraken Ness", x: 1428, y: 592, size: 5 },
     { t: "Wolfrun Bay", x: 190, y: 545, size: 8 },
     { t: "The Whale Road", x: 1000, y: 40, size: 11 },
     { t: "The Sunrise Sea", x: 1460, y: 560, size: 9 },
@@ -477,7 +478,7 @@ export default {
     saltreach: [1280, 535],
     bergwater: [1205, 560],
     drakesfell: [1150, 620],
-    krakenfirth: [1195, 718],
+    krakenfirth: [1212, 706],
     skaldhold: [1215, 805],    // at the head of Skald Inlet
     jarlsfjord: [1296, 768],   // at the Jarl's Fjord's head, over the Hoarfirth
     hl1: [1160, 1135],         // the Grave Road, up from the fen's shore across the Hoarfirth
