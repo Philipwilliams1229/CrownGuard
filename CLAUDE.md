@@ -644,6 +644,11 @@ published with publish_files, all files but the webmanifests, vp.html, privacy.h
   orb (owner: "make the magic orbs smaller"; projectile `small`, proj-sprites.js `orbSprite(el, f, "s")`, fx.js shorter
   trail). `newhero-lab.html?hero=<h>&lvl=15`
   shows a hero with both followers (that lab ends its wave at once, so shots in flight freeze: a lab quirk).
+- **Their lines are the old style's** (owner, 2026-12-14: "ah yeah i like that better! lets swap them and their followers"):
+  the heroes and followers draw with the tinted one-pixel line, not the navy one (build-hero-sheets.mjs `TINT`; face marks
+  stay navy). The crews (bowman first) still draw navy until the owner says. Page: private Artifact "Crownguard: the heroes
+  with the old-style lines" (https://claude.ai/artifact/5H2P9CHLddS9HGCbBtTGAw; `node scripts/hero-lines-page.mjs
+  before=<dir of the old newheroes modules> out=...`). `scripts/crew-tint-line.py` does it to any render for a comparison.
 - **Not wired / weaker than the old figures:** Wren shoots level (no per-angle aim); Ysolde's bolt leaves her NEW crystal
   (heroes/ysolde.js `NEW_TIP`, same day; the rule for every shooter: art/CHARACTER-DESIGN.md, "Every shooter's shot leaves
   what is DRAWN"); no spell light, firelight, sun rim or re-lighting by the level's

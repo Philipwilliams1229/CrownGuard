@@ -46,7 +46,11 @@ read (rounds 1-7); soft tinted outlines and 5-6 blended tones; detailed HD-2D sp
    Other figures scale from this by the size ladder (section 6), never by blowing a drawing up.
 2. **The line** is `#050824`, 1 px: round the whole figure and between parts of DIFFERENT materials (skin on
    cloth, steel on cloth, a weapon on anything). About 35-40% of a still figure's pixels are line. Never black,
-   never a second line colour.
+   never a second line colour. **In the GAME the line is tinted** (owner, 2026-12-14, after
+   seeing the five heroes both ways: "i like that better! lets swap them and their followers"): artists still draw the
+   navy `a`; `scripts/build-hero-sheets.mjs` (`TINT`) redraws every line pixel as the old sculptor's tinted line (the
+   dark of the part it borders mixed with the ink, lighter on the sunny upper-left edge), and keeps small enclosed
+   islands of line (eyes, lashes, brows, a visor slit) navy. So draw the line in navy and the build tints it.
 3. **One garment, no line.** Parts of the SAME cloth or plate join with no line between them ("Its one shirt but
    there is a hard black line connecting the two pieces. It should be green all through"): shoulder into chest,
    sleeve into mantle, thigh into trousers, hood into cowl. A dark tone on the lower-right edge is enough.

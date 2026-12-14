@@ -40,7 +40,11 @@ the owner's pick: round 9 version 3 with the thin T visor). Look at both before 
    use the rows above. About 30 wide including what is carried. One art pixel must matter: no 1-px noise.
 2. **The line** is `#050824`, 1 px. It goes round the whole figure AND between every part that overlaps another
    (arm over body, plate over plate, belt over cloth). About 35-40% of a figure's pixels are line. Never black,
-   never a second line colour.
+   never a second line colour. **In the GAME the line is tinted** (owner, 2026-12-14, after
+   seeing the five heroes both ways: "i like that better! lets swap them and their followers"): artists still draw the
+   navy `a`; `scripts/build-hero-sheets.mjs` (`TINT`) redraws every line pixel as the old sculptor's tinted line (the
+   dark of the part it borders mixed with the ink, lighter on the sunny upper-left edge), and keeps small enclosed
+   islands of line (eyes, lashes, brows, a visor slit) navy. So draw the line in navy and the build tints it.
 3. **Tones:** every material has a dark, a body and a light tone; metal adds one glint. The figure leans DARK:
    mostly dark and body tones, light only in small irregular patches on the upper left of each part, a glint once
    per plate. No even bevels, no gradients, no dithering, no texture.

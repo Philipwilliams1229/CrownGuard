@@ -11,7 +11,7 @@
 //     o.nofx   clips whose free-flying effect pixels (the data's `fx` letters: an arrow in flight, a bolt, a ring) are
 //              left out because the engine draws the real thing; "*" = every clip
 const hexRGB = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-/:;<=>?@[]^_{|}~";
+const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-/:;<=>?@[]^_{|}~ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ";   // (the Latin-1 letters since 2026-12-14: the tinted lines need more colours)
 const EMPTY = typeof document === "undefined" ? null : (() => { const c = document.createElement("canvas"); c.width = c.height = 1; return c; })();
 export const sheetFig = (NAME, data, o = {}) => {
   const pal = data.pal.map(hexRGB), pals = new Map(), fxSet = new Set(data.fx || "");
