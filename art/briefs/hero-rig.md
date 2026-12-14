@@ -553,3 +553,10 @@ the spin's two facing-left frames a flipped drawing; the hail hand beside the ta
 Owner: "ok shes done." YSOLDE IS DONE: `concept/hero-rig-ysolde.js` + `-cut.js` (the hood, the new hair, the free arm low). The
 mantle trials `-mantle-a|b|c.js` and `-v12..v14` copies are kept for reference; the hair work copy is removed. Final page:
 https://claude.ai/artifact/LsyAggSwAdf7P68jQrSiqB.
+Then (owner): "ask the captain hale session about how they got the feet right, then do the same", "in walking towards us his shield
+holding shoulder is too close to his chest, move it out to be the same as the shoulder for the sword", "make his shield a tad bigger,
+and throw a gold border on that thang". Feet: Hale's other fix taken too (each end-on foot snapped to a whole column before its leg and
+stamp, so both centre on one column); Aldric keeps the 9-wide stamps (his legs are 7 wide; Hale went to 7 for slimmer legs). Toward us
+the far arm, pauldron and shield sit 2 px further out (the chest's middle is sx + 1, so the shoulders now mirror about it). SHIELD is
+hand-drawn 12 x 19 (was the idle's 10 x 18) with a gold rim inside the line (G lit, g shade), the chevron kept; SHIELD_BK the same size
+with a gold edge; both on ax 6, ay 9, every clip and view. 0 problems both files.
