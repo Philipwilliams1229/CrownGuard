@@ -451,6 +451,13 @@ sanctuary too"). `-v14` = before. Side cowl `CAPE_S`: wider (over both shoulders
 length, stepped slopes and soft corners, a dark fold each side (sent back once: it first read as a flat square shelf); drawn OVER the
 near upper arm (reverses the second pass's rule), a fully raised arm rises out of its top edge with no gap. Sanctuary and consecrate
 wrapped in `fromIdle`. Notes `art/briefs/hero-rig-notes-osric-4.json`. Republished (game | `-v14` | new).
+Osric's fourth pass (owner: "the cowl needs to deform with the close arm when hes doing those raising animations. Its too still.
+and from the back its not there, make the cowl 360 with the hood resting on top (dont touch the hood, just draw 'under' it").
+`-v15` = before. Side: `cowlSide` = the neck / far-shoulder stamp (anchored to the head) + a near-shoulder cloth polygon driven by
+the solved near upper arm each frame (lift = smoothstep of elbow height above the shoulder; up to 2.2 px along the arm + 1.2 px up,
+weighted 0 at the neck to 1 at the edge; a second fold bunches past lift 0.35), drawn over the arm's root. Back: `BAND_B`, a shoulder
+cape across the upper back over both shoulders, under the unchanged hood (`HOOD_B`). RULE for every hero: cloth over a shoulder moves
+with the arm under it. Notes `art/briefs/hero-rig-notes-osric-5.json`; republished (game | `-v15` | new).
 Then (owner): "make sure the bottom neck part of the helmet goes behind the shoulder pads", "make them 1 px shorter ... take it
 out of the middle", "apply those shoulder pads across the board", and "when attacking, his arm goes through that pad, can you make
 it turn with his arm". `pauldron` is now one pad everywhere (side, toward, away, cutscenes): `PAD_W` 9 wide x 8 tall (the 4.5
