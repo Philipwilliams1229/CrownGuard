@@ -620,3 +620,4 @@ for (const [name, clip] of Object.entries(SIDE)) {
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = out;
+export const _DBG = { BK_HEAD, FRONT_UP };
