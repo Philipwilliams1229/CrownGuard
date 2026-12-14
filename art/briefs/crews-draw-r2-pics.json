@@ -1,0 +1,38 @@
+{
+ "r2_lvl_old": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/v3_shoot_0_strip.png"
+ },
+ "r2_lvl_new": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/now_shoot_0_strip.png"
+ },
+ "r2_lvl_old_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/v3_shoot_0_loop.webp"
+ },
+ "r2_lvl_new_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/now_shoot_0_loop.webp"
+ },
+ "r2_up_new": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/now_shoot_-60_strip.png"
+ },
+ "r2_up_new_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/now_shoot_-60_loop.webp"
+ },
+ "r2_dn_new": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/now_shoot_50_strip.png"
+ },
+ "r2_dn_new_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/now_shoot_50_loop.webp"
+ },
+ "r2_long_new": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/now_shootLong_0_strip.png"
+ },
+ "r2_long_new_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/now_shootLong_0_loop.webp"
+ },
+ "r2_stow_new": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/now_stow_strip.png"
+ },
+ "r2_stow_new_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr2/now_stow_loop.webp"
+ }
+}

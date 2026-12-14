@@ -223,7 +223,7 @@ const intent = (k, deg = 0) => {
   let sh1 = !d ? sh0 : onString ? [rest[0] - L0 * Math.cos(a0), rest[1] - L0 * Math.sin(a0)] : rot(sF, sh0, Math.min(d, 0) * 0.25);
   // (down the screen the loosed hand stays low and forward on his chest where the draw held it, the shoulder back, so
   // the arm lies across his chest instead of folding up behind his head)
-  if (!onString && d > 0) sh1 = [sh1[0] + 8 * dn, sh1[1] + 1.5 * dn];
+  if (!onString && d > 0) sh1 = [sh1[0] + 8 * dn * (1 - cl(k.fz || 0, 0, 1)), sh1[1] + 1.5 * dn * (1 - cl(k.fz || 0, 0, 1))];
   // a steep shot: the drawing hand stays between the chin and the chest (slid along the arrow toward the bow, a shorter
   // draw), so it never rises over his face (down the screen) nor sinks to his belly (up the screen)
   if (d && (k.draw || 0) > 0.12) {
@@ -242,7 +242,7 @@ const intent = (k, deg = 0) => {
   const hx = d < -35 ? -1 : d > 35 ? 1 : 0, hy = d > 35 ? 1 : 0;
   return {
     ...standTall(body), hx, hy, aF: toArm(sF, g, 0), aN: toArm(sN, sh1, (k.fl || 0) > 0.5 ? 1 : 0), dN,
-    bow, aw: k.aw || 0, deg: d, draw: k.draw || 0, arrow: k.arrow || 0, carry: k.carry || 0, aa: (k.aa || 0) + (k.carry ? 0 : 0), open: k.open || 0,
+    bow, aw: k.aw || 0, deg: d, draw: k.draw || 0, arrow: k.arrow || 0, carry: k.carry || 0, aa: (k.aa || 0) + (k.carry ? 0 : 0), open: k.open || 0, fz: k.fz || 0,
     breath: k.breath || 0, blink: k.blink || 0, tail: k.tail || 0,
   };
 };
@@ -297,12 +297,14 @@ export const drawSide = (sh, F, o = {}) => {
   // an arrow carried in the string hand (to and from the quiver): head first, behind the head, over the chest
   if (p.carry > 0.5) {
     const a = p.aa || 0, ux = Math.cos(a), uy = Math.sin(a), a0 = [hdN[0] - ux * 3, hdN[1] - uy * 3], AL = BW.AL, pt = (dd) => [a0[0] + ux * dd, a0[1] + uy * dd];
-    sh.line(pt(0.5), pt(AL), "b", 5.7);
-    sh.line(pt(AL), pt(AL + 1.5), "x", 5.71);
-    sh.line(pt(0), pt(1.6), "z", 5.71);
+    const za = p.fz > 0.5 ? 6.2 : 5.7;
+    sh.line(pt(0.5), pt(AL), "b", za);
+    sh.line(pt(AL), pt(AL + 1.5), "x", za + 0.01);
+    sh.line(pt(0), pt(1.6), "z", za + 0.01);
   }
-  // the string arm, in front of the trunk (under the head: it never crosses the face)
-  strArm(sh, [sN[0], sN[1] - br], eN, hdN, 5.85);
+  // the string arm, in front of the trunk; from the loose to the quiver (fz) in front of his head too: it comes up
+  // across his face between him and us, outlined all the way (owner's note #3)
+  strArm(sh, [sN[0], sN[1] - br], eN, hdN, p.fz > 0.5 ? 6.25 : 5.85);
   return { ...sk, nock };
 };
 
@@ -327,13 +329,13 @@ const SHOT_KEYS = [
   { t: 4 / 15, e: "out", p: { aw: 1, rx: -0.6, lean: -0.05, twist: -0.7, rise: 0.6, bh: [16.5, 1.4], bow: 0, sh: [-0.6, 0.6], fl: 1, fw: 1, arrow: 1, draw: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
   { t: 5 / 15, e: "io", p: { aw: 1, rx: -0.7, lean: -0.06, twist: -0.75, rise: 0.8, bh: [16.5, 1.4], bow: 0, sh: [-0.9, 0.6], fl: 1, fw: 1, arrow: 1, draw: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
   // the loose: the string gone, the hand flies back along the jaw, the bow arm drives on and the bow rolls
-  { t: 6 / 15, e: "in3", p: { aw: 1, rx: -0.2, lean: -0.02, twist: -0.95, rise: 0.6, bh: [16.8, 1.6], bow: 0.18, sh: [-2.4, 0.8], fl: 1, fw: 0.9, open: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
+  { t: 6 / 15, e: "in3", p: { aw: 1, rx: -0.2, lean: -0.02, twist: -0.95, rise: 0.6, bh: [16.8, 1.6], bow: 0.18, sh: [0.4, -3.2], fl: 1, fw: 0.9, open: 1, fz: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
   // the follow-through: the hand past the ear, the bow settling
-  { t: 7 / 15, e: "out", p: { aw: 0.6, twist: -0.8, rise: 0.3, bh: [15.6, 2.4], bow: 0.32, sh: [-3.6, 1.6], fl: 1, fw: 0.5, open: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
+  { t: 7 / 15, e: "out", p: { aw: 0.6, twist: -0.8, rise: 0.3, bh: [15.6, 2.4], bow: 0.32, sh: [0.6, -6.6], fl: 1, fw: 0.7, open: 1, fz: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
   // up over the shoulder: the hand to the fletchings behind the nape; the bow arm eases down
-  { t: 9 / 15, e: "io", p: { aw: 0, twist: -0.4, rise: 0.2, bh: [12.4, 4.6], bow: 0.36, sh: [-8.4, -6.4], fl: 1, fN: [-2.1, 0], fF: [2.3, 0] } },
+  { t: 9 / 15, e: "io", p: { aw: 0, twist: -0.4, rise: 0.2, bh: [12.4, 4.6], bow: 0.36, sh: [-8.4, -6.4], fl: 1, fz: 1, fN: [-2.1, 0], fF: [2.3, 0] } },
   // the arrow drawn up out of the quiver
-  { t: 10 / 15, e: "out", p: { aw: 0, twist: -0.3, rise: 0.5, bh: [11.6, 5.6], bow: 0.4, sh: [-7.4, -10], fl: 1, carry: 1, aa: -1.25, fN: [-2.1, 0], fF: [2.3, 0] } },
+  { t: 10 / 15, e: "out", p: { aw: 0, twist: -0.3, rise: 0.5, bh: [11.6, 5.6], bow: 0.4, sh: [-7.4, -10], fl: 1, carry: 1, aa: -1.25, fz: 1, fN: [-2.1, 0], fF: [2.3, 0] } },
   // brought round over the shoulder and down to his collar, IN FRONT of him (under the chin, never behind the head),
   // the arrow laid forward along it
   { t: 11 / 15, e: "io", p: { aw: 0, twist: -0.1, rise: 0.4, bh: [10.6, 7.4], bow: 0.46, sh: [-1.5, -1.2], fl: 1, carry: 1, aa: 0.05, ...FEET } },
@@ -348,14 +350,14 @@ const STOW_KEYS = [
   { t: 0, p: { ...READY_K } },
   { t: 1 / 8, e: "io", p: { bh: [5.4, 10.2], bow: 0.56, sh: [4.4, 2.6], fl: 0, carry: 1, aa: 0.3, ...FEET } },
   { t: 2 / 8, e: "io", p: { bh: [5.8, 10.6], bow: 0.5, sh: [-1.5, -1.2], fl: 1, carry: 1, aa: 0.05, rise: 0.3, ...FEET } },
-  { t: 3 / 8, e: "io", p: { bh: [6, 11], bow: 0.44, sh: [-7.4, -10], fl: 1, carry: 1, aa: -1.25, rise: 0.4, ...FEET } },
-  { t: 4 / 8, e: "io", p: { bh: [6.1, 11.3], bow: 0.38, sh: [-8.4, -6.4], fl: 1, rise: 0.2, ...FEET } },
+  { t: 3 / 8, e: "io", p: { bh: [6, 11], bow: 0.44, sh: [-7.4, -10], fl: 1, carry: 1, aa: -1.25, rise: 0.4, fz: 1, ...FEET } },
+  { t: 4 / 8, e: "io", p: { bh: [6.1, 11.3], bow: 0.38, sh: [-8.4, -6.4], fl: 1, rise: 0.2, fz: 1, ...FEET } },
   { t: 5.5 / 8, e: "io", p: { bh: [6.2, 11.5], bow: 0.33, sh: [-6, 2], fl: 0, rise: 0.1, ...FEET } },
   { t: 1, e: "out", p: { ...EASE_K } },
 ];
 
 // every key names every field (a key with none would inherit its neighbour's in the rig's mixPose)
-const KEY0 = { rx: 0, lean: 0, twist: 0, rise: 0, nk: 0, fl: 0, fw: 0, aw: 0, draw: 0, arrow: 0, carry: 0, aa: 0, open: 0 };
+const KEY0 = { fz: 0, rx: 0, lean: 0, twist: 0, rise: 0, nk: 0, fl: 0, fw: 0, aw: 0, draw: 0, arrow: 0, carry: 0, aa: 0, open: 0 };
 for (const K of [SHOT_KEYS, STOW_KEYS]) for (const k of K) k.p = { ...KEY0, ...k.p };
 const clipShot = (ms, deg) => ({ n: 16, ms, loop: false, lag: 0.05, hit: 0.4, pose: (ph) => intent(R.sampleKeys(SHOT_KEYS, ph), deg) });
 const clipIdle = () => ({ n: 4, ms: 1600, loop: true, lag: 0.1, pose: (ph) => intent({ ...EASE_K, ...IDLE_KEYS[Math.min(3, Math.floor(ph * 4 + 1e-6))] }) });

@@ -118,8 +118,9 @@ pixels by hand or turns a bitmap. Round 22 was thrown away whole for breaking th
   shoulder, to keep the butt planted at rest or a hand off the ground on the march.
 - **An arm that reaches behind comes back in FRONT** (owner, 2026-12-14, the tower bowman's reload: "make sure when he
   pulls his draw string arm to knock the bow that it doesn't go 'behind' his head. It disappears for a few frames and
-  looks like it goes through his body"): a hand may pass behind the head or trunk only for the moment it is there (at a
-  back quiver, a belt behind); carrying something forward, the arm is drawn over the body, seen the whole way.
+  looks like it goes through his body"), then on his drawing: "His arms should be covering his face in these frames.
+  Moving in between his face and the camera": a figure facing sideways reaches its back (a quiver, a sheath) with the
+  arm passing IN FRONT of the face and body, drawn over them the whole way; never behind the head or trunk.
 - **A bow is drawn to the CHEST, never the cheek** (owner, 2026-12-14, the tower bowman: "It still goes through his
   neck. When he pulls back to draw. Keep the arm lower ... look at how we did wren"): the arrow at shoulder height, the
   string hand stops on the chest under the chin, the forearm a clear bar across the chest, the head free above it; on the

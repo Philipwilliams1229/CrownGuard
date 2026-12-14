@@ -107,3 +107,9 @@ and changed, weak spots in plain words ("NOT CHECKED" where you did not look).
   loose the string arm vanished behind his torso (6-7) and rose behind his head to the quiver (8-10). Now it must travel
   IN FRONT: over the torso, up across the front of his face, to the quiver; only the fingertips at the quiver may tuck
   behind. Supersedes the earlier "behind the head at the quiver" allowance. Sent to the artist.
+- Fixed (artist resumed): a front flag `fz` in the rig's keys draws the string arm (z 6.25) and a carried arrow over the
+  head on shoot frames 6-10 and stow keys 3-4; the hand flies to the mouth on the loose, crosses the face at eye height
+  (7), passes in front of the hood to the quiver (8-10). Draw (0-5) and 11-15 unchanged, marks byte-identical, check 0.
+  Weak: a salute-like upper arm on 6-7; at -60/-70 the hand is at the chin on 6; stow frame 5 the arm passes behind the
+  head coming down. Last seen = `concept/hero-rig-bowman-v4.js`. Page round r2 (prefix `r2_`, words / map
+  `art/briefs/crews-draw-r2-*.json`, tags `bowman` = v4, `bowmanv3`), republished on the same draw-on page.
