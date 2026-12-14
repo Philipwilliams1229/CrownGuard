@@ -126,6 +126,12 @@ export function buildWorld(L, opt = {}) {
       const own = pins.filter((p) => p !== r.pts[0] && p !== r.pts[r.pts.length - 1]);
       r.line = wander(r.line, 6, 31 + i * 7, 9, 3, own); r.w = Math.min(r.w, 4);
     });
+    // (round 2, owner: no ruler-straight rivers reading as slot inlets) every other SMALL river (w <= 4) in every
+    // region wanders too, more gently (its valley is narrower), pinned at its source, its mouth and every confluence
+    rivers.filter((r) => !fen.includes(r) && r.w <= 4 && !r.even).forEach((r, i) => {
+      const own = pins.filter((p) => p !== r.pts[0] && p !== r.pts[r.pts.length - 1]);
+      r.line = wander(r.line, 6, 131 + i * 11, 6, 2, own, 22);
+    });
     const longest = fen.slice().sort((a, b) => b.line.length - a.line.length)[0];
     if (longest) rivers.push({ name: longest.name + " (braid)", w: 2.4, pts: longest.pts, line: wander(longest.line, 6, 97, 11, 3, []), braid: true });
   }
@@ -317,7 +323,10 @@ export function buildWorld(L, opt = {}) {
     if (V && reg[k] === RID.ash) h = h * 0.35 + volcanoH(V, x, y) * sstep(-1, 2.5, shore[k]);
     // valleys: a U-section that steepens away from the water (a gorge where a river cuts a range), its wall line
     // broken by noise so a straight river never cuts a straight trench
-    const dw = dWat[k], carve = 0.25 + dw * 0.55 + dw * dw * 0.028 + (fbm(x / 9, y / 9, 17, 2) - 0.5) * 4 * sstep(4, 16, dw);
+    // in the snow country a small river lies in a shallow OPEN dale (no dark trench, no straight shadow line)
+    const dw = dWat[k], rk = regW[RID.rime][k];
+    let carve = 0.25 + dw * 0.55 + dw * dw * 0.028 + (fbm(x / 9, y / 9, 17, 2) - 0.5) * 4 * sstep(4, 16, dw);
+    if (rk > 0) carve = lerp(carve, 0.6 + dw * 0.3 + dw * dw * 0.006 + (fbm(x / 14, y / 14, 16, 2) - 0.5) * 2.5 * sstep(4, 20, dw), rk);
     // a lake's basin is carved unevenly (deep on one side, open on the other), never a ring of terraces
     const el = dw < 30 ? lakeDist(lakes, x, y, 30) : 99;
     if (el < 30 && el <= dw + 0.5) h += (Math.min(h, carve) - h) * (0.3 + 0.7 * vn(x / 30, y / 30, 27));

@@ -201,9 +201,9 @@ function bilG(W, A, x, y) {
   return (A[k] * (1 - tx) + A[k + 1] * tx) * (1 - ty) + (A[k + G.w] * (1 - tx) + A[k + G.w + 1] * tx) * ty;
 }
 // the wood at a point: { dens 0..1 (how likely a tree stands here), kind, reg, deep (units inside) }
-const OUT = { dens: 0, kind: "", reg: 3, deep: 0, nearW: false, open: 0, sp: null, bent: 0, small: 0 };   // open: a Rime scatter tree (never on snow)
+const OUT = { dens: 0, kind: "", reg: 3, deep: 0, nearW: false, open: 0, sp: null, bent: 0, small: 0, snowOk: 0 };   // snowOk: a Rime taiga wood's tree, planted on snow   // open: a Rime scatter tree (never on snow)
 function woodAt(W, P, x, y, rv = -1) {
-  OUT.dens = 0; OUT.deep = -99; OUT.open = 0; OUT.sp = null; OUT.bent = 0; OUT.small = 0;
+  OUT.dens = 0; OUT.deep = -99; OUT.open = 0; OUT.sp = null; OUT.bent = 0; OUT.small = 0; OUT.snowOk = 0;
   // far from every wood only a lone tree, a fen ribbon or a Rime scatter tree can stand: a candidate already above
   // that bound stops here, cheaply
   const best = P.depthAt(x, y), bw = OUTW;
@@ -315,7 +315,9 @@ function woodAt(W, P, x, y, rv = -1) {
     const a = f.pts[i], b = f.pts[i + 1]; if (dSeg(x, y, a[0], a[1], b[0], b[1]) < (f.w || 6) * 1.2) return OUT;
   }
   if (typeof W.noTrees === "function" && W.noTrees(x, y)) return OUT;
-  if (typeof W.snowAt === "function" && W.snowAt(x, y)) return OUT;
+  // snow-laden spruce belongs ON the snow inside a Rimewater taiga / pine wood; the open scatter keeps off it
+  OUT.snowOk = reg === REG.rime && !OUT.open && (OUT.kind === "taiga" || OUT.kind === "pine") ? 1 : 0;
+  if (!OUT.snowOk && typeof W.snowAt === "function" && W.snowAt(x, y)) return OUT;
   OUT.dens = clamp(dens);
   return OUT;
 }
@@ -366,7 +368,7 @@ function woodsLayer(S, W) {
     const r = base * (0.66 + 0.8 * hs * hs) * (w.deep > 8 ? 1.12 : w.deep > 0 ? 1 : 0.85) * (w.small ? 0.75 : 1);
     // the wood's own mass: crowns stand taller toward its heart, so the whole wood is lit as one body
     const mass = base * 1.6 * sstep(0, 16, w.deep) * (0.8 + 0.4 * fbm(c.x / 10, c.y / 10, 422, 2));
-    trees.push([c.x, c.y, r, SPI[sp], (c.i * 73856093) ^ (c.j * 19349663), mass, w.open, w.bent]);
+    trees.push([c.x, c.y, r, SPI[sp], (c.i * 73856093) ^ (c.j * 19349663), mass, w.open, w.bent, w.snowOk]);
   }
   // rasterise crowns (snags apart)
   const snags = [];
@@ -416,7 +418,9 @@ function woodsLayer(S, W) {
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const k = j * gw + i; if (S.kind[k] !== 0 || !S.land[k]) continue;
     const I = i + M, J = j + M, ax = S.AX + i - 1, ay = S.AY + j - 1;
-    let h = S.noTree && S.noTree[k] ? -1 : CH[J * bw + I];   // the ground painter's per-pixel "no tree here"
+    let h = CH[J * bw + I];
+    // the ground painter's per-pixel "no tree here"; a taiga wood's spruce may stand on plain snow (not ice, not a steep face)
+    if (h >= 0 && S.noTree && S.noTree[k] && !(trees[CT[J * bw + I]][8] && S.snow && S.snow[k] && !(S.glac && S.glac[k] > 0) && S.slope[k] < 0.9)) h = -1;
     if (h >= 0 && S.snow && S.snow[k] && trees[CT[J * bw + I]][6]) h = -1;   // the Rime's open scatter keeps off snow
     if (h < 0) {
       // the cast shadow: look toward the sun for a crown standing high enough to shade this ground

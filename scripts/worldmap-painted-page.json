@@ -1,0 +1,38 @@
+{
+  "whole": "b",
+  "intro": "Round 2, after your notes: more forest in the Crownlands, river mouths that open into the water they join, every river checked source to mouth, shorter and broader inlets in the snow country, a rough map of the levels, and three ideas for blending the Crownlands into the meadow. The volcano is untouched, as you asked.",
+  "blendLead": "In all three the Crownlands' own ground is warmer now (tawny autumn), so it no longer sits close to the Greenwood's green. My lean is B.",
+  "blend": {
+    "a": { "say": "No border at all. Over a wide belt the meadow's green grades into autumn pasture, the strip fields thin out westward, and hedgerow trees and small copses thin with them. The scarp is only a low rise.",
+           "weak": "From far up it is a soft colour change and little else; the thinning fields barely show at this height." },
+    "b": { "say": "The Eldwood becomes one continuous forest along the whole border, summer crowns on its west side turning to autumn on its east. The two grounds never meet in the open: you cross from one country to the other through the wood.",
+           "weak": "In the south the belt runs into the new Crownlands woods and they read as one mass." },
+    "c": { "say": "A third kind of country between them: pale, sheep-cropped downs and heath with dark thorn clumps, the meadow lapping its west foot and plough its east.",
+           "weak": "The downs read as one pale band that follows the border line, a little like a wide track." }
+  },
+  "win": {
+    "mouths": "Where several channels meet the sea side by side in the delta, their fans overlap into patches rather than one clean fan.",
+    "crownwood": "The new woods are rather round, even masses; they want more ragged edges, rides and clearings when the region is detailed."
+  },
+  "changed": [
+    "Crownlands: four woods (a bigger King's Chase, the Wealdstow, Ashby Wood, pines on the Greywall's feet), plus copses and hedgerow trees through the farm country. The Aldwater's valley and the roads stay open farmland.",
+    "Rivers: every one of the sixteen now runs unbroken from a named source (a lake, a glacier, a range's foot) to the sea, a lake or another river, proved by a script. Four small source lakes were added for rivers that used to start in the middle of nowhere.",
+    "River mouths: a river widens into the water it joins and its colour runs out into the shallows; no line is drawn across a mouth, a confluence, or where a river leaves a lake.",
+    "The snow country's inlets: the Whale Fjord, Wolf Sound, the Kraken Firth, the Ice-Fjord and the Jarl's Fjord are shorter, broader bays, each a different shape. One level stop moved to make room: Kraken Firth, about 21 units east.",
+    "Rivers and mountains: the Drake no longer runs through the gorge; it joins the Aldwater on the snow country's side. Only the Aldwater crosses a range now.",
+    "Small rivers wind instead of running straight, and forest now stands on the snow in the snow country's valleys.",
+    "The volcano: not touched."
+  ],
+  "weak": [
+    ["The snow country is still the plainest region.", "Its inlets are better and it has forest in its valleys now, but from far up it is still mostly white with a heavy dark rim of cliff on every shore."],
+    ["The Hollowfen is still one dark tone from far up.", "Not worked on this round. It needs its meres, causeways and dead wood, which come with the region's own pass."],
+    ["The new Crownlands woods are round and even.", "They do the job of more forest, but they are masses rather than shaped woods."],
+    ["Nothing is built on the land yet.", "No towns, villages, castles, bridges or name ribbons. The level dots are a rough overlay, not the map's own markers."]
+  ],
+  "asks": [
+    "Which blend for the Crownlands and the meadow: A, B, C, or a mix (say which parts)?",
+    "The Aldwater through the Kingsgate Gorge: keep the one river that crosses the mountains, or should it rise on the Crownlands' side?",
+    "Do the snow country's inlets read right now, or are any still too long?",
+    "With those settled, is this enough to start the Greenwood at full detail?"
+  ]
+}
