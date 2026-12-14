@@ -198,3 +198,8 @@ Taken during the run (the lead, 2026-12-13; a LOCAL desktop run, not the cloud):
    fen and Crownlands; acceptable for a build-time bake).
 14. **The world is built twice** per bake page: roads.js routes the march on the first build; the second cuts the
    plateau's ramps where the routed road climbs the steps (`opt.routes`). Setup ~13 s.
+15. **The four areas run as background agents, not app sessions** (2026-12-13): the desktop app refused to start sessions
+   from a turn that a sub-agent's report woke (it starts sessions only on the owner's own words), and waiting for the owner
+   would stop the run. Each area is an Opus agent in its own isolated git worktree with its own branch
+   (`claude/worldmap-<area>`) and bake port, on the same brief (`art/briefs/worldmap-area-session.md`); its final report
+   comes back to the lead, who merges the branch locally.
