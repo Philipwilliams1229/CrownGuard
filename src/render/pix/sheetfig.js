@@ -22,7 +22,7 @@ export const sheetFig = (NAME, data, o = {}) => {
   for (const [nm, src] of Object.entries(map)) {
     const c = data.clips[src];
     if (!c) continue;
-    CLIPS[nm] = { n: c.frames.length, ms: c.ms, loop: loops.has(nm), src };
+    CLIPS[nm] = { n: (c.frames || c.fi).length, ms: c.ms, loop: loops.has(nm), src };
     const ox = Math.round(c.ox);
     L = Math.max(L, ox); R = Math.max(R, c.w - ox); U = Math.max(U, c.oy); D = Math.max(D, c.h - c.oy);
   }
@@ -31,7 +31,7 @@ export const sheetFig = (NAME, data, o = {}) => {
     const key = name + "|" + f + "|" + look;
     let r = cache.get(key);
     if (r) return r;
-    const info = CLIPS[name], c = data.clips[info.src], fi = Math.max(0, Math.min(c.frames.length - 1, f)), s = c.frames[fi], pal = palOf(look);
+    const info = CLIPS[name], c = data.clips[info.src], fi = Math.max(0, Math.min((c.frames || c.fi).length - 1, f)), s = c.frames ? c.frames[fi] : data.uf[c.fi[fi]], pal = palOf(look);
     const W = c.w, H = c.h, body = new Uint8ClampedArray(W * H * 4), fxd = new Uint8ClampedArray(W * H * 4);
     const drop = nofx.has("*") || nofx.has(name);
     let p = 0, anyFx = false;
@@ -47,7 +47,7 @@ export const sheetFig = (NAME, data, o = {}) => {
       p += n;
     }
     const mk = (d) => { const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").putImageData(new ImageData(d, W, H), 0, 0); return cv; };
-    r = { cv: mk(body), glow: null, fx: anyFx && !drop ? mk(fxd) : null, ox: Math.round(c.ox), oy: c.oy, ph: f / Math.max(1, c.frames.length - 1), light: null, marks: (data.marks && data.marks[info.src] && data.marks[info.src][fi]) || null, flat: true, rims: new Map() };
+    r = { cv: mk(body), glow: null, fx: anyFx && !drop ? mk(fxd) : null, ox: Math.round(c.ox), oy: c.oy, ph: f / Math.max(1, (c.frames || c.fi).length - 1), light: null, marks: (data.marks && data.marks[info.src] && data.marks[info.src][fi]) || null, flat: true, rims: new Map() };
     cache.set(key, r);
     return r;
   };
