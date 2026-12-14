@@ -643,6 +643,12 @@ function waterLayer(S, W) {
           if (shoreKind(W, LK.m, x, y, rr) === "reed") { c = fine ? reedCol(rr, ax, ay, 0) : rr.reed[1]; tag[k] = 5; }
         }
       }
+      // a link (or creek) running into the lake carries its own water in: the channel's tones dither into the lake's over
+      // the first few units, so no shallows ring is drawn across the mouth
+      if (X.chIx) {
+        const cc = chanAt(X, x, y);
+        if (cc && cc.hv - cc.d > 0 && bay(ax, ay) >= sstep(0.4, 3.2, S.depth[k])) { c = wcol(S, k, "river5", (cc.hv - cc.d) / cc.hv > 0.45 ? 3 : 2, ax, ay); tag[k] = 0; }
+      }
       put(S, k, c); continue;
     }
     // ---- a river (or the bulge round an isle)
