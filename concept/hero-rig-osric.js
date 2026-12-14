@@ -29,8 +29,12 @@ export const NAME = "Brother Osric on the game's skeleton";
 // Osric's session (owner: "he looks kinda barefoot can you give himn some sandals?"): the SANDALS' leather, three
 // muted dark browns of their own, redder and darker than the habit (k h H) and well off the skin (s S T):
 // B the straps (darkest), E the sole, F the sole's lit edge
+export const BOOK_COVER = { o: "#1e2a4f", p: "#31497a", P: "#4f6c9e" };
 export const LEGEND = { ...L0, s: "#a87560", S: "#d6a283", T: "#ebc4a0", x: "#e4dcc4", y: "#f1dc8c", z: "#fff6d2", j: "#e8c860", u: "#d4ab7e", v: "#fbe0b6", w: "#8c6436", e: "#6e2530", L: "#b4bfcf", V: "#e8eef6",
-  B: "#3f2214", E: "#6b3a1b", F: "#93562a" };
+  B: "#3f2214", E: "#6b3a1b", F: "#93562a",
+  // (owner: "lets change his book to a new color, it blends in too well with his robes. A blue? or green") the BOOK's cover
+  // only, a muted dark blue of its own: o dark, p body, P lit (the pages and gold corner keep their letters)
+  ...BOOK_COVER };
 export const FX = "xyzj";
 const F0 = IDLE.idle.frames[0], B0 = BACKREF.stand.frames[0];
 // cut rows y0..y1, columns x0..x1 of a grid; keep(x, y, ch) -> a letter ("." drops it)
@@ -43,7 +47,9 @@ const cutBox = (rows, y0, y1, x0, x1, keep = (x, y, ch) => ch) => {
 // ---- his bones, in this figure's pixels: hips 21 above the ground (under the belt), chest 14.5 above the hips,
 // the shoulders as wide as the idle's capelet. The game's poses were drawn for the 40 px Osric and grown x1.4 for
 // the 56 px one; this figure stands 49, so lengths in the poses grow by K = 1.2.
-export const BONES = { thigh: 10.3, shin: 9.4, ankle: 2, spine: 14.5, neck: 3, upper: 7, fore: 6.5, shN: -5.5, shF: 7.5, hipN: -2, hipF: 2 };
+// Osric's session (owner: "his left arm ... the shoulder just comes out too much ... Just pin it to his torso better"): the
+// far (book) shoulder 4.5 ahead of the chest, not 7.5, so the upper arm hangs close against his side inside the cowl's line
+export const BONES = { thigh: 10.3, shin: 9.4, ankle: 2, spine: 14.5, neck: 3, upper: 7, fore: 6.5, shN: -5.5, shF: 4.5, hipN: -2, hipF: 2 };
 export const K = 1.2;
 const SK = ["rx", "drop", "rise", "hx", "hy"];
 export const grow = (p) => { const o = { ...p }; for (const k of SK) if (typeof o[k] === "number") o[k] *= K; if (o.fN) o.fN = [o.fN[0] * K, o.fN[1] * K]; if (o.fF) o.fF = [o.fF[0] * K, o.fF[1] * K]; return o; };
@@ -107,7 +113,10 @@ export const CAPE = cutBox(F0, 14, 23, 6, 28, (x, y, ch) => {
   return ch;
 });
 // the book in the far fist (idle rows 30-37, columns 23-29): anchor the hand, column 24, row 31
-export const BOOK = cutBox(F0, 30, 37, 23, 29, (x, y, ch) => (y === 30 && x === 23 ? "." : ch));
+// the cover's letters swapped to the book's own: the idle's lit cover N -> P, its body n -> p, the bottom row's n -> o (the
+// shade), so the blue reads against the navy line
+const cover = (rows, low) => rows.map((r, j) => [...r].map((ch) => (ch === "N" ? "P" : ch === "n" ? (j === low ? "o" : "p") : ch)).join(""));
+export const BOOK = cover(cutBox(F0, 30, 37, 23, 29, (x, y, ch) => (y === 30 && x === 23 ? "." : ch)), 6);
 export const FOOT = ["aannNa.", "anNNNNa", ".aaaaaa"], FOOT_TOE = ["aNna...", "anNNa..", ".anNNa.", "..aaaa."];
 const FOOT_F = ["aNNNNa", "anNNna", ".aaaa."];
 // ---- from behind (concept/hero-new-osric-back.js's standing drawing) ----
@@ -117,7 +126,7 @@ const TORSO_B = cutBox(B0, 15, 34, 6, 28, (x, y, ch) => {               // the c
   if (y >= 20 && x >= 24) return ".";
   return ch;
 });
-const BOOK_B = cutBox(B0, 31, 37, 4, 9);                                 // the book in the near (left) hand, anchor column 8 row 31
+const BOOK_B = cover(cutBox(B0, 31, 37, 4, 9), 5);                                 // the book in the near (left) hand, anchor column 8 row 31
 const FOOT_B = ["aSSssa", "aNNNna", "aaaaaa"];
 
 // ---- the mace, drawn every frame from the fist along angle a (from upright, + toward screen right) ----
@@ -244,7 +253,7 @@ export const rope = (sh, x, y, dx, z, dy = 0) => {
 // ---- THE HOLY LIGHT ON HIM (fourth pass; as Ysolde's staff light): a pass over the finished frame. Every body pixel
 // within r of the light whose step toward it leaves the figure (or meets the outline) faces the light and takes its
 // lit letter (two deep where the light is strong); the outline there turns warm. No marks, no rays: plain light.
-const LIT = { m: "L", k: "h", h: "H", H: "u", u: "u", s: "S", S: "T", T: "v", q: "Q", Q: "C", c: "C", C: "O", g: "G", G: "Y", n: "N", N: "H", d: "m", i: "N", E: "F" };
+const LIT = { m: "L", k: "h", h: "H", H: "u", u: "u", s: "S", S: "T", T: "v", q: "Q", Q: "C", c: "C", C: "O", g: "G", G: "Y", n: "N", N: "H", d: "m", i: "N", E: "F", o: "p", p: "P" };
 export const litBy = (sh, src, k, r) => {
   if (!(k > 0.05)) return;
   const rows0 = sh.rows.bind(sh);
@@ -440,7 +449,11 @@ const drawView = (s) => (sh, F) => {
   // the same on every frame); the hips and belt still sway on their own beneath
   const cy = Math.round(C0(sk)), hipX = V.sx, hdX = 1.0 * Math.sin((ph - 0.14) * TAU) * (s > 0 ? -1 : 1), chX = hdX;
   const py = cy + 14, hs = 1.3 * Math.sin((ph - 0.16) * TAU) * (s > 0 ? -1 : 1);
-  const [aN, aF] = V.arms, rs = s > 0 ? -1 : 1;
+  const [aN, aF0] = V.arms, rs = s > 0 ? -1 : 1, ls = -rs;
+  // the book arm pinned to the trunk (owner: "Just pin it to his torso better"): its shoulder inside the cowl's line, the upper
+  // arm hanging against his side (one solid block from shoulder to hip, no background between), the hand at his hip; the
+  // walk's small swing kept (the hand's height from the view's arm)
+  const aF = { ...aF0, sh: [chX + ls * (s > 0 ? 5.6 : 6.6), cy + 1], el: [chX + ls * (s > 0 ? 6.6 : 7.2), (cy + 1 + aF0.hd[1]) / 2 - 0.3], hd: [chX + ls * (s > 0 ? 6.6 : 7.4), aF0.hd[1]] };
   // Osric's session, THE RELAXED CARRY projected: the right arm hangs at his side, a loose elbow out a pixel, the hand by
   // his hip; its swing (the side walk's aN) brings the hand down the screen as it comes toward us (up as it goes away
   // from us, seen from behind). The mace hangs from the fist head-down beside his leg, slanting out a little, rocking a
@@ -507,7 +520,7 @@ const RAW = {
     // Osric's session: the RELAXED CARRY. The near arm hangs (a loose elbow, reach 0.92) and swings against the near
     // leg (back as it steps forward), the mace hanging head-down from the fist and trailing it a beat (carry, beat);
     // the far arm with the book swings the other way, a little less
-    pose: (ph) => { const w = R.walkPose(ph, { stride: 4.6, lift: 2.2, swing: 0.3, bob: 1 }), a = Math.cos(ph * Math.PI * 2); return { ...w, nb: 0, aN: [0.1 - 0.25 * a, 0.92, 0], wrist: 0, aF: [0.14 + 0.18 * a, 0.93, 0], sway: a * 1.2, flash: 0, carry: 1, beat: 0.13 }; },
+    pose: (ph) => { const w = R.walkPose(ph, { stride: 4.6, lift: 2.2, swing: 0.3, bob: 1 }), a = Math.cos(ph * Math.PI * 2); return { ...w, nb: 0, aN: [0.1 - 0.25 * a, 0.92, 0], wrist: 0, aF: [0.36 + 0.18 * a, 0.93, 0], sway: a * 1.2, flash: 0, carry: 1, beat: 0.13 }; },
   },
   attack: {
     n: 12, ms: 860, loop: false, lag: 0.07,
@@ -528,14 +541,15 @@ const RAW = {
 // manner: anticipation the other way, a fast action, an overshoot, a settle back to the guard) ----
 const G0 = { ...GUARD, grip: GRIP, glow: 0, ring: 0, ringFade: 0, pool: 0, poolK: 0 };
 // the standing relaxed carry (board and cutscene idles start from it; one-shots blend from and back to it)
-export const IDLE_POSE = { ...GUARD, aN: [0.12, 0.92, 0], aF: [0.05, 0.95, 0], wrist: 0, carry: 1, beat: 0.12 };
+// (the book hand a little forward of the pinned shoulder, so the book shows at his hip in front)
+export const IDLE_POSE = { ...GUARD, aN: [0.12, 0.92, 0], aF: [0.32, 0.94, 0], wrist: 0, carry: 1, beat: 0.12 };
 const eo = (u) => 1 - (1 - R.clamp(u, 0, 1)) ** 3;
 RAW.idle = {
   n: 8, ms: 1800, loop: true, lag: 0.1,
   // fig-friar.js's idle: the breath (rise), the wrist and a sway, the blink; the mace hand settles with the breath
   // Osric's session: standing, the RELAXED CARRY: the near arm hangs, the mace rests head-down by his leg and eases a
   // little with the breath (a beat late); the book hand hangs at his side
-  pose: (ph) => { const b = Math.sin(ph * Math.PI * 2), b2 = Math.sin(ph * Math.PI * 2 - 0.9); return { ...IDLE_POSE, aN: [0.12 + 0.03 * b2, 0.92, 0], aF: [0.05 + 0.02 * b, 0.95, 0], rise: 0.5 + 0.5 * b, sway: b2 * 0.9, blink: ph > 0.62 && ph < 0.74 ? 1 : 0 }; },
+  pose: (ph) => { const b = Math.sin(ph * Math.PI * 2), b2 = Math.sin(ph * Math.PI * 2 - 0.9); return { ...IDLE_POSE, aN: [0.12 + 0.03 * b2, 0.92, 0], aF: [0.32 + 0.02 * b, 0.94, 0], rise: 0.5 + 0.5 * b, sway: b2 * 0.9, blink: ph > 0.62 && ph < 0.74 ? 1 : 0 }; },
 };
 // SANCTUARY: he sinks and draws the mace in, then lifts it high before him (owner: "the arm also bends the wrong way on the
 // sanctuary": the elbow no longer turns over; it stays down under the raised fist, the arm near straight, and the mace turns

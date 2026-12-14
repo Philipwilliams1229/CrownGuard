@@ -148,7 +148,7 @@ const REST = { ...GUARD, aF: [0.05, 0.95, 0], carry: 0, grip: GRIP };   // the g
 // Osric's session: the RELAXED idle (the board's IDLE_POSE): the near arm hangs, the mace hangs head-down by his leg, the
 // book hand at his side. Every one-shot starts and ends on it: talk and nod stay in it; hail and point blend from it into
 // their guard-based keys over their first fifth and back over their last fifth (fromIdle), so nothing pops.
-const RELAX = { ...IDLE_POSE, aF: [0.05, 0.95, 0], beat: 0.05 };
+const RELAX = { ...IDLE_POSE, aF: [0.32, 0.94, 0], beat: 0.05 };
 const fromIdle = (q, ph, k = 0.2) => R.mixPose({ ...R.REST, ...RELAX }, q, ss(ph / k) * (1 - ss((ph - (1 - k)) / k)));
 const CLIPS0 = {
   walk16: { ...BOARD.walk, n: 16, dl: [60, 140], gain: 1 },
@@ -165,7 +165,7 @@ const CLIPS0 = {
         hx: 0.65 * turn, hy: -0.1 * b,
         fN: [-2 + 0.45 * freeN, 0.35 * freeN], fF: [2.4 - 0.45 * freeF, 0.35 * freeF], rN: 0.3 * freeN, rF: 0.3 * freeF,
         aN: [0.12 + 0.04 * h3 - 0.03 * wgt, 0.92, 0],
-        aF: [0.05 + 0.06 * h1, 0.95 - 0.03 * b, 0],
+        aF: [0.32 + 0.06 * h1, 0.94 - 0.03 * b, 0],
         blink: ph >= 0.84 && ph < 0.91 ? 1 : 0 });
     },
   },
