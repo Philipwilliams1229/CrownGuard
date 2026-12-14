@@ -101,10 +101,27 @@ const armOf = (sh, s, e, hd, z, far, hand = 0) => {
   else sh.tube([on(1), on(1.5)], 2, "sSk", z + 0.1);
 };
 const BOW_R = [1.5, 2, 2.2, 2, 1.5];
+// THE LONG BRAID (owner's pick, hair round B; the same drawing as hero-rig-wren.js's side clips): one thick plait from
+// the nape, locks of three tones with the outline stepping in between them, a leather band and a short tuft. Built per
+// frame as a stamp, row r moved off(r) whole pixels sideways (never more than one a row, so it never breaks).
+const BRAID = ["aoHha.", "ahoHHa", ".ahHha"];
+const BRAID_END = [".aNna.", ".aoHa.", "aoHhha", ".aaaa."];
+const braidRows = (len, off) => {
+  const M = 7, rows = [];
+  let prev = 0;
+  for (let r = 0; r < len + BRAID_END.length; r++) {
+    let d = Math.round(off(Math.min(r, len - 1)));
+    d = R.clamp(R.clamp(d, prev - 1, prev + 1), -M, M); prev = d;
+    rows.push(".".repeat(M + d) + (r < len ? BRAID[r % 3] : BRAID_END[r - len]) + ".".repeat(M - d));
+  }
+  return { rows, ax: M + 2 };
+};
+// the head's soft parts: the braid down her back (its lower half thrown back by tx, the head spring's throw; its top
+// rides the head, so it follows the late bob and never parts) and the feather
 const softHead = (sh, N, z, tx, ty) => {
   const hx = N[0], hy = N[1];
-  const root = [hx - 5.5, hy - 4], mid = [hx - 6 + tx * 0.45, hy - 1 + ty * 0.4], tip = [hx - 6.5 + tx, hy + 2 + ty];
-  sh.tube([root, mid, tip], [2.1, 2, 1.3], "hHo", z, { body: "hair", weld: 5, lit: (u) => u < 0.4 });
+  const BS = braidRows(11, (r) => -2.5 * Math.min(1, r / 6) + tx * 0.6 * Math.pow(r / 10, 1.5));
+  sh.stamp(BS.rows, hx - 6.5, hy - 4 + Math.round(Math.max(0, ty) * 0.5), z, { ax: BS.ax, ay: 0, body: "hair" });
   const fb = [hx - 3.5, hy - 14], fm = [hx - 5.2 + tx * 0.3, hy - 16 + ty * 0.2], ft = [hx - 7 + tx * 0.7, hy - 17.6 + ty * 0.4];
   sh.tube([fb, fm], [1.5, 1.5], "cCC", z + 0.3, { lit: () => true });
   sh.tube([fm, ft], [1.5, 1.2], "rRR", z + 0.31, { lit: () => true });
