@@ -68,12 +68,16 @@ export const maceAt = (sk, lagSk) => { const c = R.clamp(sk.p.carry || 0, 0, 1),
 export const HANG = [-0.4, 1];
 
 // ---- stamps cut from the picked idle (side and FRONT) ----
+// Osric's session (the cowl): from the side the cowl's back no longer stands off his back like a hump: it is tucked in
+// to 1 px past the habit's back line (idle column 11; the habit below runs at column 11), its edge a straight navy line
+const tuck = (x, y, ch) => (y > 22 ? ch : x < 10 ? "." : x === 10 && ch !== "." ? "a" : ch);
 // the head: idle rows 7-16, columns 12-21 (the cowl's edge on its left left out). Anchor: column 17, row 17 (the neck)
 export const HEAD = cutBox(F0, 7, 16, 12, 21, (x, y, ch) => (y >= 15 && x === 12 ? "." : ch));
 // the blink (the picked idle's own frame 4: the lash drops a row over the eye)
 export const HEAD_BLINK = HEAD.map((r, j) => (j === 4 ? "aQQQSssssa" : j === 5 ? "aqQqSaaSaa" : r));
 // the torso, arms and book painted out: idle rows 14-34, columns 6-28. Anchor: column 17, row 20 (the chest C)
 export const TORSO = cutBox(F0, 14, 34, 6, 28, (x, y, ch) => {
+  if (y <= 22 && x <= 10) return tuck(x, y, ch);                      // the cowl's back tucked in (as CHEST)
   if (y <= 16 && x >= 13) return x <= 20 ? "k" : ".";                // behind the head: the cowl's dark inside
   if (y >= 23 && x <= 10) return y === 23 && x === 10 ? "a" : ".";   // the near sleeve, cuff and fist
   if (y >= 23 && y <= 30 && x >= 23) return y === 23 && x === 23 ? "a" : ".";   // the far sleeve
@@ -128,13 +132,16 @@ export const drawMace = (sh, hd, a, z) => {
 const W = 68, H = 64, OX = 35.5;
 export const HABIT = "khH", HAB = { body: "habit" };
 // ---- the trunk in three pieces (second pass): chest + capelet + cowl on C, the rope belt on P, the head on N ----
-export const CHEST = cutBox(F0, 14, 31, 6, 28, (x, y, ch) => {
+const chestCut = (x, y, ch) => {
   if (y <= 16 && x >= 13) return x <= 20 ? "k" : ".";
   if (y >= 23 && x <= 10) return y === 23 && x === 10 ? "a" : ".";
   if (y >= 23 && y <= 30 && x >= 23) return y === 23 && x === 23 ? "a" : ".";
   if (y >= 30 && x >= 23) return ".";
   return ch;
-});
+};
+// toward us the cowl keeps the shape the owner likes ("very monkish"): CHEST_FRONT is the untucked cut
+export const CHEST = cutBox(F0, 14, 31, 6, 28, (x, y, ch) => (y <= 22 && x <= 10 ? tuck(x, y, ch) : chestCut(x, y, ch)));
+export const CHEST_FRONT = cutBox(F0, 14, 31, 6, 28, chestCut);
 export const BELT = cutBox(F0, 32, 34, 11, 23);                                  // the rope belt: anchor column 17, row 34 (P)
 export const FIST = [".aaaa.", "aTTSsa", "aTSSsa", "aSSssa", ".aaaa."];         // a 4 x 3 fist of skin, line all round
 // SANDALS (Osric's session; owner: "he looks kinda barefoot"): a leather sole of its own brown (E, lit F at the heel)
@@ -352,7 +359,10 @@ export const HEAD_F = [
 ];
 const drawView = (s) => (sh, F) => {
   const V = viewPose(F, BONES, s, { sway: 0.8, hipW: 2.6, footW: 2.6, shW: 7.5 }), { sk, ph } = F, TAU = Math.PI * 2;
-  const cy = Math.round(C0(sk)), hipX = V.sx, chX = 0.9 * Math.sin((ph - 0.1) * TAU) * (s > 0 ? -1 : 1), hdX = 1.0 * Math.sin((ph - 0.18) * TAU) * (s > 0 ? -1 : 1);
+  // Osric's session (the cowl, after Ysolde's mantle): the cowl and chest ride on the HEAD's whole-pixel column and row, so
+  // the cowl moves with the head on the same frames by the same amounts and never bounces on its own (eye to clasp is
+  // the same on every frame); the hips and belt still sway on their own beneath
+  const cy = Math.round(C0(sk)), hipX = V.sx, hdX = 1.0 * Math.sin((ph - 0.14) * TAU) * (s > 0 ? -1 : 1), chX = hdX;
   const py = cy + 14, hs = 1.3 * Math.sin((ph - 0.16) * TAU) * (s > 0 ? -1 : 1);
   const [aN, aF] = V.arms, rs = s > 0 ? -1 : 1;
   // Osric's session, THE RELAXED CARRY projected: the right arm hangs at his side, a loose elbow out a pixel, the hand by
@@ -382,7 +392,7 @@ const drawView = (s) => (sh, F) => {
     sh.line([hipX - 2, py + 2], [lL.foot[0] + 0.5 + hs * 0.4, hem(lL) - 1.4], "k", 3.05);
     sh.line([hipX + 2.5, py + 2], [lR.foot[0] + 0.5 + hs * 0.4, hem(lR) - 1.4], "k", 3.05);
   } else sh.line([hipX + 0.5, py + 1], [hipX + 0.5 + hs * 0.6, Math.max(hem(lL), hem(lR)) - 1.5], "k", 3.05);   // the back seam
-  sh.stamp(s > 0 ? CHEST : CHEST_B, chX, cy, 4, { ax: 11, ay: s > 0 ? 6 : 5, body: "habit", fill: HABIT });
+  sh.stamp(s > 0 ? CHEST_FRONT : CHEST_B, chX, cy, 4, { ax: 11, ay: s > 0 ? 6 : 5, body: "habit", fill: HABIT });
   sh.stamp(s > 0 ? BELT : BELT_B, hipX, py, 4.3, { ax: s > 0 ? 6 : 7, ay: s > 0 ? 2 : 1 });
   if (s > 0) rope(sh, hipX + 0.5, py + 0.6, Math.round(-hs * 1.4), 4.4, -Math.abs(hs) * 0.4);
   else sh.dot(hipX + 2.4, py - 0.5, "C", 4.4);
