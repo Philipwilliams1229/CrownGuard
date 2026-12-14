@@ -791,8 +791,8 @@ function groundLayer(S, W) {
     // round 3: the plateau's edge read from the camera: a north-facing face hides behind its own lifted top, so the
     // ground just past it lies in the wall's shade (a dark foot) and the top's rim catches the light
     if (W.opt.plateau) {
-      const p0 = S.pl[k], up = Math.max(bil(W.PL, x, y + 5), bil(W.PL, x, y + 8.5), bil(W.PL, x, y + 11));
-      if (up > p0 + 4) t -= 0.34 * sstep(4, 9, up - p0);
+      const p0 = S.pl[k], up = Math.max(bil(W.PL, x, y + 5), bil(W.PL, x, y + 8.5), bil(W.PL, x, y + 12), bil(W.PL, x, y + 15));
+      if (up > p0 + 4) t -= 0.42 * sstep(4, 9, up - p0);
       else if (p0 > 4 && bil(W.PL, x, y - 2.5) < p0 - 4) t += 0.24;
     }
     const n1 = vn(x / 5, y / 5, 23) - 0.5, n2 = fbm(x / 34, y / 34, 31, 3), nw = (fbm(x / 12, y / 12, 37, 3) - 0.5) * 0.5;

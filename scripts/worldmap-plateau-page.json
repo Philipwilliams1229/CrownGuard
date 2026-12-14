@@ -1,10 +1,47 @@
 {
-  "intro": "Your idea: the meadow and the marsh are lowland, the Crownlands stand above them on a plateau, and the mountains tower over the plateau. Three rough sketches of how the plateau's edge could be drawn. They are sketches: shapes and heights, not finished painting.",
+  "intro": "Your idea: the meadow and the marsh are lowland, the Crownlands stand above them on a plateau, and the mountains tower over the plateau. Here are three rough sketches of how the plateau's edge could be drawn. In all three the mountains are twice as tall and broader than before, with long shadows, and the pale downs from last round's option C lie along the plateau's rim. These are sketches: shapes and heights, not finished painting.",
   "takes": {
-    "a": { "say": "PLACEHOLDER", "answers": ["PLACEHOLDER"], "weak": "" },
-    "b": { "say": "PLACEHOLDER", "answers": ["PLACEHOLDER"], "weak": "" },
-    "c": { "say": "PLACEHOLDER", "answers": ["PLACEHOLDER"], "weak": "" }
+    "a": {
+      "say": "One continuous cliff all the way round the Crownlands, like a table standing in the lowland.",
+      "answers": [
+        "The Aldwater (and every river) comes down through a short gorge cut into the wall.",
+        "Roads climb through a notch cut where each one crosses the edge.",
+        "Along the Hoarfirth the plateau ends in sea cliffs, pulled back into a cove at each harbour stop (Brinewick, Kestrel, Crow Cove).",
+        "The snow country sits higher still, behind the Greywall."
+      ],
+      "weak": "Close up, on the Greenwood side, the wall reads as little more than a pale rim line: with this camera a cliff that faces north or west is hidden behind its own top. It shows properly only where it faces south, over the fen and the bay."
+    },
+    "b": {
+      "say": "The edge comes and goes: cliffed headlands standing out over the lowland, with ramps of downland and combes between them, and outliers (pieces of the plateau left standing out in the meadow and the fen).",
+      "answers": [
+        "Rivers drop over the edge as falls, except where a road comes down beside them.",
+        "Roads come down the ramps between the headlands.",
+        "Sea cliffs along the Hoarfirth with a cove at each harbour stop, as in A.",
+        "The snow country sits higher still, behind the Greywall."
+      ],
+      "weak": "The outliers are rough: some are round blobs and one has a hollow in its top. They show the idea of flat-topped hills in the meadow, not their final shapes."
+    },
+    "c": {
+      "say": "No single cliff: the land climbs in three broad benches, each with a low scarp, wide enough to carry fields and woods. The lowland laps the lowest bench.",
+      "answers": [
+        "The Aldwater steps down bench by bench.",
+        "Roads need nothing special: they climb each low scarp in turn.",
+        "The benches step down to the Hoarfirth rather than ending in a cliff.",
+        "The snow country sits higher still, behind the Greywall."
+      ],
+      "weak": "The gentlest of the three: from far up it reads as dark lines across the Crownlands rather than as height, and close up the scarps are faint."
+    }
   },
-  "weak": [["PLACEHOLDER", ""]],
-  "asks": ["PLACEHOLDER"]
+  "weak": [
+    ["The camera hides cliffs that face away from it.", "The map looks down from the south, so an edge facing north or west (most of the Greenwood side) cannot show a rock face; it can only show a rim, a shadow and a change of ground. The fen side and the bay side face the camera and show real cliffs. If you want the plateau to read strongly from the Greenwood, the fix is in the drawing of that rim (a bright lip, a dark foot, the meadow visibly lower), which these sketches only hint at."],
+    ["The snow country got heavier.", "With the mountains doubled it is almost all snow and shadow from far up, and it has a tall dark cliff rim on every shore."],
+    ["The Crownlands' strip along the bay's south shore stands up as a long ridge in the fen.", "That is the region's shape as drawn; with a plateau it may want to be lowland, or a lower shelf."],
+    ["Nothing else was touched.", "Woods, fields and river mouths are as in round 2 and only roughly follow the new heights."]
+  ],
+  "asks": [
+    "Which edge is closest to what you pictured: A, B, C, or a mix (draw on them)?",
+    "Are the mountains tall enough now, or too much for the snow country?",
+    "Still open from last round: keep the Aldwater running through the Kingsgate Gorge? Do the snow country's inlets read right?",
+    "The Greenwood at full detail stays on hold until the heights are settled."
+  ]
 }

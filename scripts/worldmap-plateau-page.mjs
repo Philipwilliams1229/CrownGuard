@@ -3,7 +3,7 @@
 // the round-2 continent with the rough level map. EVERY picture can be drawn on (scripts/lib/drawable.mjs): publish
 // with capabilities { db: {}, downloads: true }. Pictures inside the page as WebP data URIs.
 //   export NODE_PATH=$(npm root -g)
-//   for p in a b c; do node scripts/worldmap-bake.cjs continent=1 cz=2 plateau=$p "shot=380,250,760,560:gr4_three_$p"; done
+//   for p in a b c; do node scripts/worldmap-bake.cjs continent=1 cz=2 plateau=$p "shot=380,330,760,640:gr4_three_$p"; done
 //   node scripts/worldmap-plateau-page.mjs out=<dir>/index.html     -> also <dir>/pics.json for draw-readback.cjs
 // Words that change with the round: scripts/worldmap-plateau-page.json.
 import fs from "node:fs";
@@ -19,7 +19,7 @@ const webp = (src, vf, ql = 84) => { const o = `${TMP}p${n++}.webp`; execFileSyn
 const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const first = (...fs_) => fs_.find((f) => fs.existsSync(f));
 const L = (await import(ROOT + "concept/worldmap/layout-final.js")).default, W0 = L.size.w, H0 = L.size.h;
-const THREE = [380, 250, 760, 560];
+const THREE = [380, 330, 760, 640];
 const PICS = {}, MAN = {};
 const add = (id, file, rect, vf) => { PICS[id] = webp(file, vf); MAN[id] = { file: file.replace(ROOT, ""), rect }; };
 for (const p of ["a", "b", "c"]) {

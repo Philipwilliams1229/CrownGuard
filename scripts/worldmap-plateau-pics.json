@@ -1,0 +1,65 @@
+{
+ "three_a": {
+  "file": ".shots/map/gr4_three_a.png",
+  "rect": [
+   380,
+   330,
+   760,
+   640
+  ]
+ },
+ "cont_a": {
+  "file": ".shots/map/continent_noon_z2_pa.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "three_b": {
+  "file": ".shots/map/gr4_three_b.png",
+  "rect": [
+   380,
+   330,
+   760,
+   640
+  ]
+ },
+ "cont_b": {
+  "file": ".shots/map/continent_noon_z2_pb.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "three_c": {
+  "file": ".shots/map/gr4_three_c.png",
+  "rect": [
+   380,
+   330,
+   760,
+   640
+  ]
+ },
+ "cont_c": {
+  "file": ".shots/map/continent_noon_z2_pc.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "round2": {
+  "file": ".shots/map/continent_noon_z2_b.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ }
+}
