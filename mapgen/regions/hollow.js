@@ -80,7 +80,7 @@ function fenLayer(S, W) {
     for (let i = 0; i < gw; i++) {
       const k = j * gw + i;
       if (S.region[k] !== HR || !S.land[k] || S.kind[k] !== 0 || S.glac[k] > 0 || S.vmat[k]) continue;
-      if (S.shore[k] < 3.2 || S.lshore[k] || S.pl[k] > 0.3 || S.slope[k] > 0.8) continue;   // coast, lake rims, the steps: world.js's
+      if (S.shore[k] < 3.2 || S.lshore[k] || S.pl[k] > 0.3) continue;   // coast, lake rims, the steps: world.js's
       const x = S.xs(i), ax = S.AX + i - 1, ay = S.AY + j - 1;
       const h = S.h[k], dw = S.dw[k], wet = S.wet[k];
       const sunward = S.light[k] - Lz;
@@ -100,7 +100,8 @@ function fenLayer(S, W) {
       // the low downs (the Barrow Downs, the dry rises): heath, bracken going over, sheep-cropped turf
       const downs = h > 2.4 + n1 * 0.8 && wet < 0.62;
       // pools first: clusters of ragged black pools on the wettest ground, away from rivers and the march
-      const pv = !downs && wet > 0.5 && dw > 3 && S.road[k] > 3.5 ? poolV(x, y, wet) : 0;
+      let pv = !downs && wet > 0.5 && dw > 3 && S.road[k] > 3.5 ? poolV(x, y, wet) : 0;
+      if (pv > POOL_T - 0.07 && W.fieldAt && W.fieldAt(x, y).farmed) pv = 0;          // no pool in a drained strip
       if (pv > POOL_T) {
         // the far (north) edge catches the light, the near (south) edge is a dark peat lip
         const pn = poolV(x, y - dy1 * 1.2, wet), ps = poolV(x, y + dy1 * 1.2, wet);
@@ -111,9 +112,9 @@ function fenLayer(S, W) {
         ramp = GOLD; t = 0.42 + (vn(x * 1.6, y * 0.6, 743) - 0.5) * 0.5;         // a broken reed fringe, never a ring
       } else if (downs) {
         const hb = fbm(x / 14, y / 11, 751, 3);
-        ramp = hb < 0.4 ? HEATH : hb > 0.66 && h2(ax >> 1, ay >> 1, 753) < 0.6 ? RUST : SKIN.ground.high;
-        t += (h - 2.4) * 0.05;
-        if (ramp === RUST) t = 0.35 + t * 0.3;                                    // bracken: small, muted
+        ramp = hb < 0.42 ? HEATH : hb > 0.7 && h2(ax >> 1, ay >> 1, 753) < 0.5 ? RUST : SKIN.ground.high;
+        t += (h - 2.4) * 0.04;
+        if (ramp === RUST) t = 0.15 + t * 0.3;                                    // bracken going over: small, dark, muted
       } else if (dw < 2.5 + (vn(x / 7, y / 7, 761) - 0.3) * 6 || p > 0.62 - (z - 0.5) * 0.5) {
         // the reed beds: ochre along every water and in broad gold beds where the zone runs reedy
         ramp = GOLD; t = t * 0.75 + 0.18 + (z - 0.5) * 0.4;
@@ -122,7 +123,7 @@ function fenLayer(S, W) {
         ramp = MOSS; t = t * 0.8 + 0.1;                                            // dark sedge moss in the hollows
       } else if (z < 0.44 && wet < 0.7) {
         ramp = MEAD; t += 0.05;                                                    // the paler wet meadow
-        if (fbm(x / 11, y / 11, 771, 2) > 0.68 && h > 1.2) { ramp = RUST; t = 0.3 + t * 0.35; }   // a rust patch on a rise
+        if (fbm(x / 11, y / 11, 771, 2) > 0.72 && h > 1.2) { ramp = h2(ax >> 1, ay >> 1, 773) < 0.55 ? RUST : HEATH; t = 0.1 + t * 0.25; }   // a rust patch on a rise
       } else {
         ramp = (fbm(x / 60, y / 18, 563, 3) + n1 * 0.12) > 0.52 ? SKIN.ground.wet : SKIN.ground.base;
       }
@@ -140,7 +141,7 @@ function fenLayer(S, W) {
 // Cairn Water to the Fenwater, blind creeks wander off it into the reed, a peat-cutters' hamlet stands on the Fenwater's
 // east bank with its turbary (flooded old cuttings) and a lane east to the Cairnfields, a broken tower stands on a hump,
 // and the drowned shore by the delta shows old posts and a half-sunk roof in the silt.
-const LODE = [[688, 1304], [664, 1299], [636, 1304], [610, 1307], [584, 1300], [556, 1303], [530, 1301], [506, 1296], [480, 1293]];
+const LODE = [[688, 1304], [664, 1299], [636, 1304], [610, 1307], [584, 1300], [556, 1303], [530, 1301], [506, 1296], [482, 1294], [463, 1295]];
 const CREEKS = [
   [[611, 1306], [606, 1288], [612, 1268], [602, 1250], [606, 1234]],
   [[531, 1301], [540, 1284], [534, 1264], [544, 1246]],
@@ -170,7 +171,7 @@ function build(W, M) {
   const Wt = W.kit.water, St = W.kit.settle, Rd = W.kit.roads;
   if (Wt) {
     Wt.addChannel(W, { pts: LODE, hw: 1.1, hw1: 1.0, kind: "channel", rank: 2, name: "The Fen Lode", join: true });
-    CREEKS.forEach((pts, i) => Wt.addChannel(W, { pts, hw: 0.75, kind: "creek", rank: 3, name: "fen creek", join: true }));
+    CREEKS.forEach((pts, i) => Wt.addChannel(W, { pts, hw: 0.55, kind: "creek", rank: 3, name: "fen creek", join: true }));
   }
   W._hlTurf = turfRects();
   M.claim(W, { rect: [526, 1220, 562, 1247], noTrees: true }, "hollow:turbary");
@@ -217,11 +218,26 @@ function peatStack(lw) {
     return s;
   });
 }
+// the kit's hollow stone reads pale: a rotted copy, darker and greener toward its foot, moss in the joints
+function dirty(s0, key) {
+  return cached("hl:dirty:" + key, () => {
+    const s = sprite(s0.w, s0.h, s0.ox, s0.oy), MOSSC = [52, 62, 40];
+    for (let j = 0; j < s0.h; j++) for (let i = 0; i < s0.w; i++) {
+      const c = s0.c[j * s0.w + i]; if (!c) continue;
+      const low = j / s0.h, m = h2(i, j, 851) < 0.12 + 0.35 * low * low ? 0.55 : 0;
+      let d = [c[0] * 0.62, c[1] * 0.6, c[2] * 0.58];
+      if (m) d = mix(d, MOSSC, m);
+      sset(s, i, j, d, s0.lk[j * s0.w + i]);
+    }
+    for (const k of ["noInk", "raw", "ink"]) if (s0[k] !== undefined) s[k] = s0[k];
+    return s;
+  });
+}
 function sprites(Q, W) {
   const SI = W.kit.sites; if (!SI || Q.px < 2) return;
   const items = [], lw = Q.sun.L[0] <= 0 ? 1 : 0;
   if (TOWER.x > Q.x0 - 10 && TOWER.x < Q.x1 + 10) {
-    const t = SI.ruin("hollow", { kind: "tower", seed: 5, sun: Q.sun });
+    const lwk = Q.sun.L[0] <= 0 ? 1 : 0, t = dirty(SI.tower("hollow", { r: 3, h: 17, top: "broken", sun: Q.sun }), "tower" + lwk);
     items.push({ x: TOWER.x, y: TOWER.y, s: t, foot: 1.6, id: "hollow:delta:tower" });
     items.push({ x: TOWER.x + 3.2, y: TOWER.y + 1.4, s: SI.prop("rubble", "hollow", { seed: 3, sun: Q.sun }), foot: 0.6, id: "hollow:delta:rubble" });
   }
