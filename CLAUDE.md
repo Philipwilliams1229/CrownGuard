@@ -3256,6 +3256,9 @@ Use them instead of re-deriving the steps, and keep each one current when its wo
   (`scripts/board-shots.mjs only=<realms> | chapter=<id> [suns=] [storm=1] [moon=1]`, out in `.shots/boards/`).
 - `dev-server`: the shared server on 5173 checked and brought back without stopping anyone else's
   (`scripts/dev-server.sh [status|up|watch|stop]`; `PORT=5175` for one of your own; 5174 is before-after's).
+- `figure-rig`: a character in the new hand-pixelled style, still to animation to the owner's sign-off (`art/CHARACTER-DESIGN.md`).
+- `figure-into-game`: a signed-off new-style figure into the game behind the "New heroes" switch, shots from the drawing.
+- `preview-publish`: the built game as a private playable Artifact preview with a seeded save (the known previews' slugs).
 A new skill must not cover the same job as one above: point to the other instead.
 
 ## Several sessions at once
