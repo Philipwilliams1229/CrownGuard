@@ -333,11 +333,11 @@ export const drawSide = (sh, F, o = {}) => {
 };
 
 // ---- the views (fig-knight-views.js): s = +1 toward us, -1 away. His right (the sword) is screen-left toward us ----
-// planted end-on feet are 9 wide on ax 4, centred under the shin (owner, via the Hale session: "pixels that go towards the
+// planted end-on feet are 7 wide on ax 3 (no wider than the leg's bottom: the Hale session's rule, its owner found 9 "wide as hell"), centred under the shin (owner, via the Hale session: "pixels that go towards the
 // middle when his foot hits the ground. Makes him look pidgeon toed. Aldric has the same issue"; they were 8 wide on ax 4)
-const FOOT_F2 = [".aaNNNaa.", "aNNNNNNNa", "anNNNNNna", "aaaaaaaaa"];   // toward us: the rounded toe cap, wider than the greave
+const FOOT_F2 = [".aNNNa.", "aNNNNNa", "anNNNna", "aaaaaaa"];   // toward us: the rounded toe cap, wider than the greave
 const FOOT_F2U = [".aNNNa.", "anNNNNa", ".aaaaa."];                    // a lifted foot: higher, a touch smaller
-const HEEL = [".aannnaa.", "annnnnnna", "anNnnnnna", "aaaaaaaaa"];   // from behind: the heel
+const HEEL = [".annna.", "annnnna", "anNnnna", "aaaaaaa"];   // from behind: the heel
 const HEEL_U = [".annna.", "annnnna", ".aaaaa."];
 const drawView = (sh, F, s) => {
   sh.gy = (y) => sh.h - 3.5 + y;
@@ -383,7 +383,7 @@ const drawView = (sh, F, s) => {
     legPoly(sh, [l.hip, l.knee, mid, l.foot], [3.5, 3, 3, 3.5], z, { body: "harness", weld: 4, lit: () => true });
     sh.tube([[l.knee[0], l.knee[1] + (front ? 0.3 : -0.3)], [l.knee[0] + 0.01, l.knee[1]]], 1.8, STEEL, z + 0.05, { body: "harness", weld: 2.5, lit: () => true });
     const up = l.lift > 0.8;
-    sh.stamp(front ? (up ? FOOT_F2U : FOOT_F2) : (up ? HEEL_U : HEEL), l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: up ? 3 : 4, ay: up ? 2 : 3 });
+    sh.stamp(front ? (up ? FOOT_F2U : FOOT_F2) : (up ? HEEL_U : HEEL), l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: up ? 2 : 3 });
   }
   // the trunk: waist, faulds on the hips, the breastplate on the chest
   sh.tube([[sx, hipY - 4], [sx, C[1] + 5]], 4.6, STEEL, Z.torso - 0.05, { body: "torso", weld: true });

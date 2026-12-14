@@ -561,3 +561,7 @@ the far arm, pauldron and shield sit 2 px further out (the chest's middle is sx 
 hand-drawn 12 x 19 (was the idle's 10 x 18) with a gold rim inside the line (G lit, g shade), the chevron kept; SHIELD_BK the same size
 with a gold edge; both on ax 6, ay 9, every clip and view. 0 problems both files.
 Hair round DONE (lead sent C back once: its back knot read as a square box -> a round bun bulging over the cowl). All four 0 problems. Page: private Artifact "Wren's hair options" (https://claude.ai/artifact/6mzCPkaEKGkXHiy1Z61xtA), built by `python3 scripts/wren-hair-page.py <out> art/briefs/hero-rig-notes-wren-hair.json`. Awaiting the pick.
+The Hale session's answer (its four points): 7-wide planted feet on ax 3 (a foot no wider than its leg's bottom; its owner found 9
+"wide as hell"), feet snapped to a column, nothing (haft) covering a foot's outer edge, and keep the sway. Aldric now has 7-wide
+planted FOOT_F2 / HEEL on ax 3 (planted and lifted), each `a#####a` straight under its `almmmda` shin (checked as text, front / back
+frames 0-6); his sword, shield and cape edges cover no foot; the sway kept. 0 problems.
