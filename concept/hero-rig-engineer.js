@@ -52,8 +52,8 @@ const look = (o) => ({ ...LEGEND, ...o });
 export const LOOKS = {
   engineer: look({}),
   // the Brazier Wheel's stoker: soot on everything, the kerchief an ember orange, the skin a shade darker
-  stoker: look({ f: "#1e1a1a", F: "#36302e", v: "#524844", r: "#8a3416", R: "#d0602a", s: "#9c6a56", S: "#c8957a", k: "#dcae8e",
-    p: "#2c2828", P: "#463e3e", t: "#5e5454", O: "#2a2226", Q: "#463a38" }),
+  stoker: look({ f: "#2a2320", F: "#4c403a", v: "#6e5e54", r: "#8a3416", R: "#d0602a", s: "#9c6a56", S: "#c8957a", k: "#dcae8e",
+    p: "#332c2c", P: "#524646", t: "#6c605e", O: "#2a2226", Q: "#4a3c38" }),
 };
 export const FX = "";
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
