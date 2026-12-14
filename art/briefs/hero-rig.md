@@ -356,3 +356,7 @@ Then: "CAN YOU MAKE THE COWL a bit of a darker shade of green too? Theres like a
 Aldric's page rebuilt as Wren's (owner, relayed by the handover session: "pull up the character animation sheet like wrens"):
 `hero-rig-page.mjs ... prev=v12 notes=art/briefs/hero-rig-notes-aldric-1.json` filtered to his two sections, same Artifact
 (https://claude.ai/artifact/Dm6qs4RFW63379xU75JX3w): game today | before this session (`-v12`) | now, size / speed controls.
+Then (owner, on `back`): "slightly bigger shoulder pads ... like how they are in the in the game today version", and a green line at
+the neck ("raise his cape to cover that green line"): from behind `pauldron(..., big)` (radius 4.5, a wider gold rim; toward us
+unchanged), and the cape's top rises to the helm's nape (chY - 4.6) and spreads over the shoulders, so no ground shows beside the
+neck. 0 problems. Page republished.
