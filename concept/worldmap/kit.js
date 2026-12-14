@@ -91,10 +91,24 @@ export function build(L) {
 // ---------- the march check ----------
 // Returns { lines: [...], fails, warns, stats }. FAIL = the map would lie or
 // the march is broken; warn = worth a look.
-export function check(L, LEVELS) {
-  const G = build(L), lines = [], F = [], W = [];
+// a chapter's stops in MAP order: L.story[chapter] (ids) when the layout gives one, else levels.json's order
+export function chaptersOf(L, LEVELS) {
   const by = {};
   for (const lv of LEVELS) (by[lv.chapter] ||= []).push(lv);
+  for (const ch in L.story || {}) {
+    const map = Object.fromEntries((by[ch] || []).map((lv) => [lv.id, lv]));
+    const ids = L.story[ch];
+    if (ids.length !== (by[ch] || []).length || ids.some((id) => !map[id])) throw new Error(`story.${ch} must list every ${ch} level once`);
+    by[ch] = ids.map((id) => map[id]);
+  }
+  return by;
+}
+// a leg taken by boat (L.boats: [[fromId, toId], ...]): no length or over-water warning
+export const isBoat = (L, a, b) => (L.boats || []).some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+
+export function check(L, LEVELS) {
+  const G = build(L), lines = [], F = [], W = [];
+  const by = chaptersOf(L, LEVELS);
   const stats = {};
   const all = [];
   for (const lv of LEVELS) {
@@ -129,7 +143,7 @@ export function check(L, LEVELS) {
       const d = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
       len += d; longest = Math.max(longest, d); shortest = Math.min(shortest, d);
       allLegs.push([ch, i, P[i], P[i + 1]]);
-      if (d > 110) W.push(`${ch} leg ${by[ch][i].id} -> ${by[ch][i + 1].id} is ${d.toFixed(0)} long (a day's march is 55-90)`);
+      if (d > 110 && !isBoat(L, by[ch][i].id, by[ch][i + 1].id)) W.push(`${ch} leg ${by[ch][i].id} -> ${by[ch][i + 1].id} is ${d.toFixed(0)} long (a day's march is 55-90)`);
       if (i > 0) {
         const a = Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]), b = Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]);
         const t = Math.abs(((b - a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * 180 / Math.PI;
@@ -154,7 +168,7 @@ export function check(L, LEVELS) {
       if (!G.onLand(x, y)) sea++;
       if (G.dRange(x, y) < 0) peak++;
     }
-    if (sea > 1) W.push(`${ch} leg ${by[ch][i].id} -> ${by[ch][i + 1].id} runs over water (a ferry or causeway? say so in the note)`);
+    if (sea > 1 && !isBoat(L, by[ch][i].id, by[ch][i + 1].id)) W.push(`${ch} leg ${by[ch][i].id} -> ${by[ch][i + 1].id} runs over water (a ferry or causeway? say so in the note)`);
     if (peak > 2) W.push(`${ch} leg ${by[ch][i].id} -> ${by[ch][i + 1].id} runs along / over a mountain chain (a pass? say so)`);
   }
   for (const [name, order] of [["today's order", ORDER_TODAY], ["the story's order", ORDER_STORY]]) {
@@ -279,8 +293,7 @@ export function paint(cv, L, LEVELS, { S = 2, order = ORDER_STORY, labels = true
     if (labels) { c.font = `italic ${p.kind === "capital" ? 8 : 6}px Georgia`; c.fillStyle = "#1b1420"; c.textAlign = "center"; c.fillText(p.name, p.x, p.y + s + 7); }
   }
   // the march
-  const by = {};
-  for (const lv of LEVELS) (by[lv.chapter] ||= []).push(lv);
+  const by = chaptersOf(L, LEVELS);
   if (march) {
     for (let i = 0; i + 1 < order.length; i++) {
       const a = L.pos[by[order[i]].at(-1).id], b = L.pos[by[order[i + 1]][0].id];
@@ -288,10 +301,20 @@ export function paint(cv, L, LEVELS, { S = 2, order = ORDER_STORY, labels = true
       c.setLineDash([2, 4]); c.strokeStyle = "#ffffffcc"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.setLineDash([]);
     }
     for (const ch in by) {
-      const P = by[ch].map((lv) => L.pos[lv.id]).filter(Boolean);
-      const line = smooth(P, false, 6);
-      path(line, false); c.strokeStyle = PAL.ink; c.lineWidth = 4.2; c.stroke();
-      path(line, false); c.strokeStyle = PAL.road; c.lineWidth = 2.6; c.stroke();
+      // the road in runs, broken at each boat leg (drawn as a dashed sea crossing)
+      const lv = by[ch].filter((v) => L.pos[v.id]);
+      let run = [L.pos[lv[0].id]];
+      const flush = () => { if (run.length > 1) { const line = smooth(run, false, 6);
+        path(line, false); c.strokeStyle = PAL.ink; c.lineWidth = 4.2; c.stroke();
+        path(line, false); c.strokeStyle = PAL.road; c.lineWidth = 2.6; c.stroke(); } };
+      for (let i = 1; i < lv.length; i++) {
+        const a = L.pos[lv[i - 1].id], b = L.pos[lv[i].id];
+        if (isBoat(L, lv[i - 1].id, lv[i].id)) {
+          flush(); run = [b];
+          c.setLineDash([3, 3]); c.strokeStyle = PAL.road; c.lineWidth = 2; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.setLineDash([]);
+        } else run.push(b);
+      }
+      flush();
     }
     for (const ch in by) by[ch].forEach((lv, i) => {
       const p = L.pos[lv.id]; if (!p) return;
