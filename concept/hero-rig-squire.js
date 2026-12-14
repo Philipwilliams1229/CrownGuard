@@ -183,7 +183,13 @@ export const drawSide = (sh, F, o = {}) => {
   if (!carry) sh.tube([hdN, [hdN[0] + 0.01, hdN[1]]], 1.9, "nNN", 6.1, { lit: () => true });
   const hang = Math.abs(Math.atan2(eN[0] - sN[0], eN[1] - sN[1])) < 0.45;
   if (hang) breathe(sh, PAULD_N, sN[0], sN[1], 6.2, { ax: 3, ay: 2, body: "armN", fill: "dmlw" }, br);
-  else KIT.pauldron(sh, [sN[0] + 0.5, sN[1] + 0.6], 6.2, "armN", [sNb, eN], { widths: PAD_W, mat: STEEL, top: 2 });
+  else {
+    // NOTHING COMES APART (owner, the attack: "he comes apart a bit"): a raised arm keeps its pad and its shoulder. The
+    // shoulder's plate runs from the arm's root into the chest under the tabard (no background between them), and the
+    // turning pad sits over the root with its OWN line (welded into the sleeve it melted away: the pad seemed to vanish)
+    sh.tube([sNb, [ch[0] - 3, ch[1] + 2.5]], 2.6, STEEL, 4.15, { lit: () => true });
+    KIT.pauldron(sh, [sN[0] + 0.3, sN[1] + 0.3], 6.2, "padN", [sNb, eN], { widths: PAD_W, mat: STEEL, top: 2 });
+  }
   return sk;
 };
 
