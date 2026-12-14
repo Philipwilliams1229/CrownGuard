@@ -31,6 +31,7 @@ const INSET = 2.6;                          // the wall stands this far in from 
 // owner: "make the main castle bigger, it should be impressive"); its outline a superellipse, so its flat top holds the
 // whole castle square
 const ROCK = { x: 788, y: 712, rx: 20, ry: 13, h: 11 };
+const WALL_H = 14;                          // (r5) the curtain's height (px at 4 px): its walk is the gatehouses' deck level
 const CAST = { x: 788, y: 720 };            // the castle's front foot (the gate's sill), on the rock's top
 const RAMP = { x0: 781.5, x1: 788 };        // the ramp up the rock's south face: its foot (west) .. its head at the gate
 // the squares (polygons, squared to their streets): the citadel square before its gate (the Citadel Gate's stop stands
@@ -62,6 +63,7 @@ function wayNear(x, y) {
 }
 // the riser's half-width here: a crisp face, widened to a ramp where a main street climbs it, to a flight where a lane does
 function riserW(x, y) {
+  if (y > CW.fy0 && y < CW.y1 && Math.abs(x - CW.x) < CW.hw + 0.6) return 1.3;     // the cathedral's flight
   const [wd, hw] = wayNear(x, y);
   if (wd > 1.5) return 0.32;
   return lerp(hw >= 0.68 ? 2.4 : 1.0, 0.32, sstep(0.15, 1.5, wd));
@@ -83,6 +85,17 @@ function tierAt(x, y, o) {
   }
   if (o) o.fade = fade;
   return h * fade;
+}
+// THE CATHEDRAL'S APPROACH (r5 note 5, "a road with some stairs up to the doors ... a patio with trees out front"): a
+// paved way north from the cross street, a broad ceremonial flight up the upper riser between low side walls, a flagged
+// forecourt on the close before the south portal with two pairs of trees in stone pits; the place paints all of it
+const CW = { x: 734.4, hw: 2.3, fx0: 728.4, fx1: 740.4, fy0: 715.9, y1: 725.8 };
+const CW_TREES = [[729.7, 717.3], [729.7, 719.9], [739.1, 717.3], [739.1, 719.9]];
+const upD = (x, y) => lineY(TIERS[1].pts, x) + jag(x, TIERS[1].seed) - y;   // > 0 above the upper riser
+function inCW(x, y) {
+  if (y < CW.fy0 || y > CW.y1 || x < CW.fx0 - 0.5 || x > CW.fx1 + 0.5) return false;
+  if (Math.abs(x - CW.x) < CW.hw + 0.5) return true;
+  return x >= CW.fx0 && x <= CW.fx1 && upD(x, y) > 0.3;
 }
 // a lane's flight of steps up a riser (the place paints it, so roads.js leaves it: W.paved)
 function stepAt(x, y) {
@@ -237,7 +250,7 @@ export function build(W, M) {
   W.kingshold = G;
   // the squares are paved as one with the streets running in (roads.js skips W.paved ground), and so are the lanes'
   // flights of steps up the terraces (painted here, tread by tread)
-  (W.paved ||= []).push((x, y) => inSq(x, y) || stepAt(x, y));
+  (W.paved ||= []).push((x, y) => inSq(x, y) || stepAt(x, y) || inCW(x, y));
 }
 
 // ---------- a terrace's riser (painted r4 note 3) ----------
@@ -252,12 +265,12 @@ function riserPaint(x, y, to, lt, L) {
   let t, c;
   if (stepAt(x, y)) {
     const n = Math.round(to.T.h * 3), q = zf * n, fq = q - Math.floor(q);
-    t = fq > 0.42 ? 0.72 + lt * 0.2 : fq > 0.3 ? 0.9 : 0.26; c = rp(PAVE, t);
+    t = fq > 0.42 ? 0.5 + lt * 0.2 : 0.24; c = rp(PAVE, t);
     return [c, t];
   }
   const ramp = rw > 0.6, mason = ramp || vn(x / 5.5, to.T.seed * 0.01, 1011) > 0.46;
   if (zf > 0.86) {                                                   // the lip: a lit coping, or the turf's edge
-    if (mason) { t = 0.84 + lt * 0.1; c = rp(CSTONE, t); }
+    if (mason) { t = 0.46 + lt * 0.25; c = rp(PAVE, t); }                 // (r5) a modest lit top course, no white line
     else { t = 0.55 + lt * 0.3 + (h2(Math.floor(x * 4), Math.floor(y * 4), 1021) - 0.5) * 0.2; c = rp(LAWN, t); }
   } else if (zf < 0.1) {                                             // the foot: wet stone and scree
     const g = h2(Math.floor(x * 4), Math.floor(y * 4), 1023);
@@ -338,6 +351,27 @@ function layer(S, W) {
         t = 0.3; c = rp(PAVE, t);                 // the wall's foot (the wall sprite stands on it)
       } else {
         S.h[k] += th;
+        if (inCW(x, y)) {
+          // the cathedral's approach: one paved surface with the streets (their own ramp), the flight, the forecourt
+          const rpv = roadRamp(S.region[k], "street"), n = rpv.length, sh = S.shade[k] ? -1 : 0, at = (q) => rpv[clamp(q + sh, 0, n - 1)];
+          const ud = upD(x, y), off = Math.abs(x - CW.x), rw = 1.3;
+          let cc;
+          if (Math.abs(ud) < rw + 0.1 && off < CW.hw + 0.5) {
+            const zf = sstep(-rw, rw, ud);
+            if (off > CW.hw) cc = rp(CSTONE, zf > 0.85 ? 0.5 + lt * 0.2 : 0.22 + zf * 0.18);   // the low side walls
+            else { const q = zf * 12, fq = q - Math.floor(q); cc = fq > 0.4 ? at(3) : fq > 0.25 ? at(2) : at(0); }   // treads lit, risers dark
+          } else {
+            const AX = S.AX + i - 1, AY = S.AY + j - 1;
+            const pit = CW_TREES.some(([tx, ty]) => Math.hypot(x - tx, (y - ty) * 1.4) < 0.75);
+            const soil = CW_TREES.some(([tx, ty]) => Math.hypot(x - tx, (y - ty) * 1.4) < 0.45);
+            if (soil) cc = rp(SOIL, 0.35);
+            else if (pit) cc = rp(CSTONE, 0.42 + lt * 0.2);
+            else if (px < 3) cc = at(2);
+            else { const fx = Math.floor(AX / 5 + (Math.floor(AY / 3) & 1) * 0.5), fy = Math.floor(AY / 3); cc = (AY % 3 === 0 || (AX + (fy & 1) * 2) % 5 === 0) ? at(1) : at(h2(fx, fy, 1041) > 0.6 ? 3 : 2); }   // flags
+          }
+          S.rgb[k * 3] = cc[0]; S.rgb[k * 3 + 1] = cc[1]; S.rgb[k * 3 + 2] = cc[2];
+          continue;
+        }
         if (to.T && Math.abs(to.d) < (to.rw || 0.32) + 0.12 && to.fade > 0.15) {
           [c, t] = riserPaint(x, y, to, lt, L);
         } else {
@@ -354,7 +388,7 @@ function layer(S, W) {
             if (px >= 3 && SQ.some((Q) => inPoly(Q, x, y) && polyD(Q, x, y) < e)) {
               for (const [dx, dy, lit] of [[-e, 0, 1], [0, -e, 1], [e, 0, 0], [0, e, 0]]) {
                 const qx = x + dx, qy = y + dy;
-                if (!inSq(qx, qy) && !onWay(W, qx, qy, 0)) { cc = lit ? rpv[n - 1] : rpv[0]; break; }
+                if (!inSq(qx, qy) && !onWay(W, qx, qy, 0)) { cc = lit ? rpv[Math.min(n - 1, 3)] : rpv[0]; break; }
               }
             }
             S.rgb[k * 3] = cc[0]; S.rgb[k * 3 + 1] = cc[1]; S.rgb[k * 3 + 2] = cc[2];
@@ -362,7 +396,7 @@ function layer(S, W) {
           } else if (x > CLOSE.x0 && x < CLOSE.x1 && y > CLOSE.y0 && y < CLOSE.y1) {
             // the cathedral close: a lawn, a gravel walk round it
             const edge = Math.min(x - CLOSE.x0, CLOSE.x1 - x, y - CLOSE.y0, CLOSE.y1 - y);
-            if (edge < 0.8) { t = 0.55 + lt * 0.3; c = rp(PAVE, t); }
+            if (edge < 0.8) { t = 0.45 + lt * 0.25; c = rp(PAVE, t); }
             else { t = 0.5 + lt * 0.4 + (vn(x * 2, y * 2, 927) - 0.5) * 0.25; c = rp(LAWN, t); }
           } else {
             // the town's lanes and yards between the houses: dark cobbles, a little trodden earth
@@ -586,6 +620,7 @@ function cityPlan(W) {
     if (h2(ci, cj, 965) < 0.03) continue;
     if (rockF(x, y) > 0 || Math.hypot((x - ROCK.x) / (ROCK.rx + 1.8), (y - ROCK.y) / (ROCK.ry + 1.2)) < 1 || behindRock(x, y)) continue;
     if (inSq(x, y, 1.1)) continue;
+    if (x > CW.fx0 - 2.2 && x < CW.fx1 + 2.2 && y > CW.fy0 - 0.5 && y < CW.y1 + 2.4 && (inCW(x, y) || inCW(x - 1.4, y) || inCW(x + 1.4, y) || inCW(x, y - 1.2) || Math.abs(x - CW.x) < CW.hw + 2)) continue;   // (r5) the cathedral's approach kept clear
     if (x > CLOSE.x0 - 1 && x < CLOSE.x1 + 1 && y > CLOSE.y0 - 0.6 && y < CLOSE.y1 + 1.6) continue;
     if (onWay(W, x, y, 1.0)) continue;
     const lk = houseLook(x, y);
@@ -988,16 +1023,20 @@ function cityGate(ang, roadHw, sun) {
   const lw = sunLeft(sun), aq = Math.round(((ang % Math.PI) + Math.PI) % Math.PI * 24 / Math.PI) % 24;
   return cached(`kh:gate:${aq}:${roadHw.toFixed(2)}:${sun.id}:${lw ? 1 : 0}`, () => {
     const a = (aq * Math.PI) / 24, S = CSTONE, P = [];
-    const aw2 = Math.max(4, roadHw * 4 + 1), spring = 10, hu = 5, pier = 2.5, hv = aw2 + pier, BH = 21, TH = 29, tw = 4.5;
+    // (r5 note 3, "the gates are missing that": a place to stand) the block's top is a FIGHTING DECK at the curtain's walk
+    // level (BH = the curtain's h), crenellated front and back; the flanking towers open-topped, a flagged deck in their crenels
+    const aw2 = Math.max(4, roadHw * 4 + 1), BH = WALL_H, spring = Math.max(4.5, BH - 3.2 - aw2 * 0.95), hu = 5, pier = 2.5, hv = aw2 + pier, TH = BH + 7, tw = 4.5;
+    const deck = (x, y, t) => ({ t: 0.6 + (t - 0.86) * 0.3 - (((Math.floor(x / 2) + Math.floor(y / 1.5)) % 2) && (Math.floor(x) % 2 === 0) ? 0.06 : 0) });   // flags, a modest lit tone
     const archTop = (v) => spring + Math.sqrt(Math.max(0, aw2 * aw2 - v * v)) * 0.95;
     const hole = (u, v, z) => Math.abs(v) < aw2 && z < archTop(v) && !(Math.abs(u) > hu - 1.2 && z > archTop(v) - 2 && (Math.round(v + 20) % 2 === 0));   // the raised portcullis's teeth at each end
     const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [u * c - v * s, u * s + v * c];
     const blockP = (x, y, z, f, t) => {
       if (f === "TUN") return { t: 0.12 + z * 0.006, ramp: S };
+      if (f === "T") return deck(x, y, t);
       if (f !== "R") return null;
       const [, v] = P[0].loc(x, y);
-      if (Math.abs(v) < aw2 + 1.2 && z < archTop(v) + 1.3 && Math.abs(v) >= aw2 - 0.01) return { t: 0.9 };                 // voussoirs
-      if (z > archTop(0) - 0.5 && Math.abs(v) < aw2 + 1.2 && z < archTop(0) + 1.3) return { t: Math.abs(v) < 0.9 ? 0.97 : 0.85 };   // the keystone
+      if (Math.abs(v) < aw2 + 1.2 && z < archTop(v) + 1.3 && Math.abs(v) >= aw2 - 0.01) return { t: 0.8 };                 // voussoirs
+      if (z > archTop(0) - 0.5 && Math.abs(v) < aw2 + 1.2 && z < archTop(0) + 1.3) return { t: Math.abs(v) < 0.9 ? 0.86 : 0.78 };   // the keystone
       if (z > BH - 2.2 && z < BH - 1) return { t: Math.round(v + 30) % 3 === 0 ? t - 0.05 : t - 0.26 };                  // corbels
       return { t: courses(x + y, z, t, BH) };
     };
@@ -1005,24 +1044,25 @@ function cityGate(ang, roadHw, sun) {
     P[0].paint = blockP;
     // its merlons along both faces
     for (let v = -hv + 0.8; v <= hv - 0.8; v += 3) for (const u of [-hu + 0.8, hu - 0.8]) { const [x, y] = at(u, v); P.push(rbox(x, y, 0.8, 0.8, BH, BH + 3, a, S, 1)); }
-    // the flanking towers, a slit or two, blue slate caps
+    // the flanking towers, a slit or two, open tops (a deck inside a ring of merlons)
     for (const sv of [-1, 1]) {
       const [x, y] = at(0, sv * (hv + tw)), pt = 2 + (sv > 0);
       P.push(rbox(x, y, tw, tw, 0, TH, a, S, pt, { paint: (xx, yy, z, f, t) => {
+        if (f === "T") return deck(xx, yy, t);
         if (f !== "R") return null;
         const [u, v] = P.find((q) => q.part === pt).loc(xx, yy);
-        if (Math.abs(v) < 0.6 && ((z > 9 && z < 13) || (z > 17 && z < 21))) return { t: 0.04, ramp: S };
-        if (Math.abs(z - 15) < 0.6) return { t: 0.84 };
+        if (Math.abs(v) < 0.6 && ((z > 4 && z < 8) || (z > BH + 1 && z < BH + 5))) return { t: 0.04, ramp: S };
+        if (Math.abs(z - (BH - 1)) < 0.6) return { t: 0.74 };
         return { t: courses(xx + yy, z, t, TH) };
       } }));
-      P.push(cone(x, y, tw + 1.2, TH, 11, SLATE, pt + 4));
+      const m = tw - 0.8; for (const [mu, mv] of [[-m, -m], [0, -m], [m, -m], [-m, 0], [m, 0], [-m, m], [0, m], [m, m]]) { const q = at(mu, sv * (hv + tw) + mv); P.push(rbox(q[0], q[1], 0.8, 0.8, TH, TH + 3, a, S, pt)); }
     }
     const [sp] = model(P, sun, [0]);
     // a blue pennant on each cap
     for (const sv of [-1, 1]) {
-      const [x, y] = at(0, sv * (hv + tw)), i = Math.round(x) + sp.ox, j = sp.oy + Math.round(y) - (TH + 11);
-      for (let q = 0; q < 4; q++) sset(sp, i, j - q, hx("#3a3236"), 0.5);
-      for (let q = 0; q < 3; q++) { sset(sp, i + 1 + q, j - 3, hx("#4a6ac0"), 0.7); sset(sp, i + 1 + q, j - 2, hx("#2c4a9a"), 0.6); }
+      const [x, y] = at(0, sv * (hv + tw)), i = Math.round(x) + sp.ox, j = sp.oy + Math.round(y) - TH;
+      for (let q = 0; q < 7; q++) sset(sp, i, j - q, hx("#3a3236"), 0.5);
+      for (let q = 0; q < 3; q++) { sset(sp, i + 1 + q, j - 6, hx("#4a6ac0"), 0.7); sset(sp, i + 1 + q, j - 5, hx("#2c4a9a"), 0.6); }
     }
     return sp;
   });
@@ -1089,12 +1129,12 @@ function sprites(Q, W) {
     if (a > tot - 1 || keep.some(([k0, k1]) => a > k0 && a < k1)) continue;
     if (drums.some((d) => Math.abs(d.a - a) < 4)) continue;
     const [x, y] = alongAt(ring, a), big = G.bast.some((p) => Math.hypot(p[0] - x, p[1] - y) < 3);
-    const s = drum(k4, big ? { r: 5.5, h: 20, top: "cone", banner: BANNER, seed: drums.length } : { r: 4, h: 15, top: "cone", door: drums.length % 4 === 1, seed: drums.length }, lw);
+    const s = drum(k4, big ? { r: 5.5, h: 24, top: "cone", banner: BANNER, seed: drums.length } : { r: 4, h: 19, top: "cone", door: drums.length % 4 === 1, seed: drums.length }, lw);
     const it = { x, y: y + 0.05, s, foot: big ? 1.6 : 1.2, native: true, id: big ? "kh:bastion" : "kh:wall:tower" };
     drums.push({ a, r: big ? 1.6 : 1.2 }); front.push(it);
   }
   if (Q.px >= 1) {
-    for (const it of curtain(W, ring, { px: Q.px, sun, key: "kh:curtain", id: "kh:wall", h: 11, thick: 1.4, gaps, towers: drums, butEvery: 0, panel: 6, slitEvery: 3.8, seed: 47, front: front.concat(cover) }))
+    for (const it of curtain(W, ring, { px: Q.px, sun, key: "kh:curtain", id: "kh:wall", h: WALL_H, thick: 1.4, gaps, towers: drums, butEvery: 0, panel: 6, slitEvery: 3.8, seed: 47, front: front.concat(cover) }))
       items.push(paleStone(it));
     for (const it of front) items.push(paleStone(it));
   }
@@ -1109,6 +1149,7 @@ function sprites(Q, W) {
   items.push({ x: RAMP.x0, y: 726.4, s: gate("crown", { w: 13, h: 11, sun }), foot: 1, dz: tierAt(RAMP.x0, 726.4), onRoad: true, id: "kh:citgate" });
   // THE CATHEDRAL on its close, on the top terrace
   items.push({ x: CATH.x, y: CATH.y, s: cathedralSprite(sun), foot: 1.4, dz: tierAt(CATH.x, CATH.y), id: "kh:cathedral" });
+  for (const [x, y] of CW_TREES) items.push({ x, y, s: treeSprite(ORCH, Math.round(x * 7 + y), sun), foot: 0.3, shadow: 0.8, dz: tierAt(x, y), id: "kh:fore-tree" });
   for (const [x, y, a] of [[721.5, 704.5, 1], [744.5, 704, 1], [721, 711, 0], [745, 710.5, 0], [721.5, 717.5, 1], [745, 717.5, 1], [743, 717.8, 0]])
     items.push({ x, y, s: treeSprite(a ? AUT : ORCH, Math.round(x * 3 + y), sun), foot: 0.3, shadow: 0.8, dz: tierAt(x, y), id: "kh:tree" });
   // a boat moored at the water gate's stair
