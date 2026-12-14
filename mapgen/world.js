@@ -130,7 +130,7 @@ export function buildWorld(L, opt = {}) {
     // region wanders too, more gently (its valley is narrower), pinned at its source, its mouth and every confluence
     rivers.filter((r) => !fen.includes(r) && r.w <= 4 && !r.even).forEach((r, i) => {
       const own = pins.filter((p) => p !== r.pts[0] && p !== r.pts[r.pts.length - 1]);
-      r.line = wander(r.line, 6, 131 + i * 11, 6, 2, own, 22);
+      r.line = wander(r.line, 6, 131 + i * 11, 10, 2.5, own, 22);
     });
     const longest = fen.slice().sort((a, b) => b.line.length - a.line.length)[0];
     if (longest) rivers.push({ name: longest.name + " (braid)", w: 2.4, pts: longest.pts, line: wander(longest.line, 6, 97, 11, 3, []), braid: true });
