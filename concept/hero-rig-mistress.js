@@ -11,7 +11,7 @@
 // the fist (`glove`). The far arm hangs behind, a bare hand.
 // TODAY'S WEAK SPOT FIXED ("the perched bird hides her gauntlet"): the hall draws the perched bird ON the fist, its tail
 // hanging ~3 px behind it, so a gauntlet the length of the forearm vanished under it. Now the fist is carried well out in
-// front (the elbow ahead of the coat), the gauntlet is DARKER than the coat (value apart, not brown on brown), runs past the
+// front (the elbow ahead of the coat), the gauntlet is pale buff leather, LIGHTER than the coat and the bird's back (value apart, not brown on brown), runs past the
 // elbow and ends in a flared gold cuff a pixel proud of the sleeve: the cuff and the leather behind the bird's tail show.
 //
 // CLIPS (the hall's own names and timing): idle 8 f / 2600 ms (a breath above the belt, the glove riding it; the braid's
@@ -39,8 +39,8 @@ export const LEGEND = {
   f: "#4e3424", F: "#78543a", v: "#9c7450",
   // the belt
   e: "#2a2024", E: "#4a3a34",
-  // the gauntlet's leather (darker and cooler than the coat: value apart)
-  n: "#241a1e", N: "#3e2e2c", b: "#5e4840",
+  // the gauntlet's leather: pale buff hawking leather, LIGHTER than the coat (value apart) and than the bird's dark back
+  n: "#6a4c36", N: "#a27c54", b: "#c6a070",
   // her hair (dark / body / light)
   r: "#2a1a16", R: "#4e3022", O: "#704a32",
   // skin, her eye, the rose mouth

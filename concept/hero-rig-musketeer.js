@@ -196,7 +196,6 @@ const toArm = (sh, t, flip = 0) => { const dx = t[0] - sh[0], dy = t[1] - sh[1];
 //      the deck at x gfx); otherwise carried (its grip at C + [gx, gy]);
 //      fu the far hand's place along the fore-stock; ram 0..1 the near hand on the rod's knob, rod its height over the
 //      muzzle; prime 0..1 the near hand at the pan; kick the shot's lift; breath, blink }
-const gunKey = (k) => k;
 const intent = (k, deg = 0, G = GUNS.plain) => {
   const d = deg * (k.aw || 0), dn = cl(d / 70, 0, 1), up = cl(-d / 70, 0, 1), st = dn + up;
   const lean = (k.lean || 0) + d * (8 / 70) * RAD, twist = (k.twist || 0) + st * 0.7 * (k.aw || 0);
@@ -322,17 +321,12 @@ const SHOT_KEYS = [
   K(15, "io", { ...AIM_K }),
 ];
 const IDLE_KEYS = [{ breath: 0, blink: 0 }, { breath: 0, blink: 0, hy: 0 }, { breath: 1, blink: 0 }, { breath: 1, blink: 1 }];
-// the rest's foot (just before his front foot) and where its fork stands empty (under the barrel at aim 0)
-const REST_FOOT = 8.2;
-let FORK0 = null;
-const fork0 = () => FORK0 || (FORK0 = (() => { const p = intent({ ...KEY0, ...AIM_K }, 0, GUNS.sharp); return gunPt(p.gun.o, p.gun.a, [10.6, 1.6]); })());
-const withFork = (p, kind) => {
-  if (kind !== "sharp") return p;
-  // the barrel at the aim lies in the fork; otherwise it stands where the barrel lies at aim 0
-  const at = gunPt(p.gun.o, p.gun.a, [10.6, 1.6]);
-  return { ...p, fork: p.aw > 0.95 && !(p.kick) ? at : fork0() };
-};
-const clipShot = (deg, kind) => ({ n: 16, ms: 1900, loop: false, lag: 0.04, hit: 2 / 15, pose: (ph) => withFork(intent(R.sampleKeys(SHOT_KEYS, ph), deg, GUNS[kind]), kind) });
+// the rest's foot (just before his front foot); its fork stands where the barrel lies at the aim for this angle, in every
+// frame (the gun lifts off it on the kick and to load, and comes back down into it)
+const REST_FOOT = 8.2, FORK_U = [10.6, 1.6], FORKS = {};
+const forkAt = (deg) => FORKS[deg] || (FORKS[deg] = (() => { const p = intent({ ...KEY0, ...AIM_K }, deg, GUNS.sharp); return gunPt(p.gun.o, p.gun.a, FORK_U); })());
+const withFork = (p, kind, deg = 0) => (kind === "sharp" ? { ...p, fork: forkAt(deg) } : p);
+const clipShot = (deg, kind) => ({ n: 16, ms: 1900, loop: false, lag: 0.04, hit: 2 / 15, pose: (ph) => withFork(intent(R.sampleKeys(SHOT_KEYS, ph), deg, GUNS[kind]), kind, deg) });
 const clipIdle = (kind) => ({ n: 4, ms: 2300, loop: true, lag: 0.1, pose: (ph) => withFork(intent({ ...KEY0, ...PORT_K, ...IDLE_KEYS[Math.min(3, Math.floor(ph * 4 + 1e-6))] }, 0, GUNS[kind]), kind) });
 export const AIMS = Array.from({ length: 15 }, (_, i) => -70 + i * 10);
 const CAP = { plain: "", sharp: "Sharp", grape: "Grape" };

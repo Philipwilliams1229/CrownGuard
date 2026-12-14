@@ -357,10 +357,10 @@ const posesFor = (lvl) => {
   // READY: the staff planted upright before him, the near hand easy before his belly (level 1: palm up before him)
   const READY = key({ staff: 0 }, L1 ? [9.2, -21.8] : [11.3, -21.4], L1 ? [5.2, -22.4] : [4.4, -18.6]);
   // the gather: he draws breath and leans back a little, the far fist slides up the staff, the near hand comes up
-  const GATHER = key({ rx: -0.7, lean: -0.06, rise: 0.5, staff: 0, palm: 1, oA: [0.85, -4.9] }, L1 ? [9.8, -23.4] : [11.4, -23.6], L1 ? [5.6, -23] : [5.8, -22.6]);
+  const GATHER = key({ rx: -0.9, lean: -0.09, rise: 0.5, staff: 0, palm: 1, oA: [0.85, -4.9] }, L1 ? [9.8, -23.4] : [11.4, -23.6], L1 ? [5.6, -23] : [5.8, -22.6]);
   // THE WIND-UP (the pose he waits in): leaning back from the PLANTED staff, the far fist high on it, the near hand
   // cupped below his chin beside the staff (never across his face)
-  const WIND = key({ rx: -1.36, lean: -0.12, rise: 1, hy: -0.34, staff: 0, palm: 1, oA: [0.85, -5.1] }, L1 ? [9.4, -27.4] : [11.5, -26.2], L1 ? [6.2, -25.4] : [8.2, -24.6]);
+  const WIND = key({ rx: -1.8, lean: -0.18, rise: 1, hy: -0.34, staff: 0, palm: 1, oA: [0.85, -5.1] }, L1 ? [9.4, -27.4] : [11.5, -26.2], L1 ? [6.2, -25.4] : [8.2, -24.6]);
   // the strike: the staff driven at the foe off the ground, the body stepping in under it; the near arm flung back
   let STRIKE = key({ rx: 2.04, drop: 1, lean: 0.17, hx: 0.5, fF: [5.1, 0], palm: 1 }, L1 ? [17.7, -34] : [16.5, -29.2], [[-0.58, 0.95, 0]]);
   let AFTER = key({ rx: 2.55, drop: 1.36, lean: 0.22, hx: 0.68, fF: [5.1, 0], palm: 1 }, L1 ? [17.85, -30.6] : [17.2, -27.7], [[-0.64, 0.95, 0]]);

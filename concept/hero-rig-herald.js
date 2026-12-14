@@ -121,10 +121,10 @@ const CAP = [
 // the war horn's iron cap: a rounded steel bowl, a brass rim, the nasal down past the brow (beside the eye, never over
 // it), a small bone horn each side (the far one shorter, behind)
 const IRON = [
-  "aa........aa.",
-  "aXaa....aaXa.",
-  ".aVTa..aTVa..",
-  "..aTTaaTTa...",
+  "aa...........",
+  "aXa......aa..",
+  ".aVa....aXa..",
+  "..aTaaaaTa...",
   "...anNNrna...",
   "..anNNNrrna..",
   ".anNNNNNrrna.",
@@ -214,7 +214,9 @@ const fife = (sh, st, th, len, z, lift = -1) => {
 const TRUMPET = 22;
 const trumpet = (sh, st, th, z) => {
   const len = TRUMPET, e = at(st, th, len - 3.2), bn = at(st, th, len), nx = -Math.sin(th), ny = -Math.cos(th);
-  sh.tube([st, e], 1.35, "yYu", z, { lit: () => true });
+  // (the tube is a 2-px brass rod with no navy round it, as an arrow's shaft: a navy line each side drowned it at 1x)
+  sh.tube([st, e], 1.0, "yYu", z, { lit: () => true, noLine: true });
+  sh.line([st[0] + Math.sin(th) * 1.2, st[1] + Math.cos(th) * 1.2], [e[0] + Math.sin(th) * 1.2, e[1] + Math.cos(th) * 1.2], "y", z - 0.005);
   sh.tube([at(st, th, len * 0.45), at(st, th, len * 0.45 + 0.5)], 1.8, "yYu", z + 0.01, { lit: () => true });
   const pt = (p, k) => [p[0] + nx * k, p[1] + ny * k];
   sh.poly([pt(e, 1.4), pt(bn, 4.3), pt(bn, -4.3), pt(e, -1.4)], "yYu", z + 0.02, { lit: (i, j) => true });

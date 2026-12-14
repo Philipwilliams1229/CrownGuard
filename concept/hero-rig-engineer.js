@@ -283,9 +283,9 @@ const LOAD = [
   { t: 0.1, e: "io", p: hold([6, -17], { gF: [8, -17], rx: 0.4, sink: 0.8, lean: 0.25, twist: 0.9, down: 1, close: 1 }) },
   { t: 0.3, e: "io", p: hold(LOAD_PICK, { gF: [LOAD_PICK[0] + 2.2, LOAD_PICK[1]], rx: -0.6, sink: 2.6, lean: 1.1, twist: 0.8, hy: 1, down: 1, close: 1 }) },
   { t: 0.38, e: "io", p: hold(LOAD_PICK, { gF: [LOAD_PICK[0] + 2.2, LOAD_PICK[1]], rx: -0.5, sink: 2.4, lean: 1.05, twist: 0.8, hy: 1, down: 1, close: 1 }) },
-  { t: 0.55, e: "io", p: hold([5, -23], { gF: [7, -23], rx: 0.2, sink: 0.8, lean: 0.08, twist: 0.8, close: 1 }) },
-  { t: 0.72, e: "in3", p: hold([9.5, -38.5], { gF: [11, -39.2], rx: 0.8, sink: 0, rise: 1.5, lean: -0.04, twist: 0.8, hy: -1, close: 1 }) },
-  { t: 0.84, e: "out", p: hold([9.5, -37], { gF: [11, -37.6], rx: 0.6, rise: 1.2, lean: -0.06, twist: 0.8, hy: -1, close: 1 }) },
+  { t: 7 / 13, e: "io", p: hold([6.5, -23], { gF: [8.5, -23], rx: -0.2, sink: 1.2, lean: 0.06, twist: 0.8, close: 1 }) },
+  { t: 9 / 13, e: "in3", p: hold([12, -36], { gF: [13.4, -36.6], rx: -0.2, sink: 0, rise: 1.2, lean: -0.06, twist: 0.8, hy: -1, close: 1 }) },
+  { t: 11 / 13, e: "out", p: hold([11.4, -35], { gF: [12.8, -35.6], rx: -0.3, rise: 1, lean: -0.06, twist: 0.8, hy: -1, close: 1 }) },
   { t: 1, e: "io", p: hold(W0) },
 ];
 SIDE.winchRap = clip(8, 620, false, (ph) => ({ ...R.sampleKeys(RAP, ph), gF: far(W0), grip: W0 }), 0.58);
