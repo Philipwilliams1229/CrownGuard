@@ -363,3 +363,7 @@ Published as she stands (unchanged since the fifth pass, "ysolde looks great"): 
 two sections; weak spots `art/briefs/hero-rig-notes-ysolde-1.json` (walking, the hair swings out behind as one flat white sheet;
 toward us it flicks to one side only; from behind the back of her head is a flat white shape; talk is small; the greeting hand
 can read as two fingers up). Checks: 0 problems on both files. Awaiting the owner's notes.
+Owner's first note, their words: "yeah lets do the hair, back of head seems fine to me. no worries about the acting stuff rn. Mostly
+concerned with overall design, attack, and walking animations." `-v12.js` (+ `-cut-v12.js`) = what the owner saw (same as `-v11`).
+One Opus artist on the hair: hang close down her back and taper (not a flat white sheet standing off her back), sway at the tip,
+toward us falling behind both shoulders (not flicking to one side). The back of her head stays as it is.
