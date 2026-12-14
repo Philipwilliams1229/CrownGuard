@@ -1,0 +1,107 @@
+{
+ "title": "Crownguard: the Heroes' Followers",
+ "h1": "The four followers, together",
+ "intro": "Wren's archer, Osric's templar, Hale's watchman and Ysolde's apprentice, each today's figure remastered like the squire you signed off, and animated on the game's own skeleton (attack timing unchanged). Each new one is followed by today's version. Use the Size switch for game size.",
+ "footer": "Concepts only: nothing in the game changes until you sign them off. Checked: 0 problems each, every attack frame looked at on its own.",
+ "prefix": "hs",
+ "clips": [
+  {
+   "key": "walk",
+   "label": "Walking sideways"
+  },
+  {
+   "key": "strike",
+   "label": "Attacking",
+   "hold": 500
+  },
+  {
+   "key": "front",
+   "label": "Walking toward us"
+  },
+  {
+   "key": "back",
+   "label": "Walking away"
+  },
+  {
+   "key": "idle",
+   "label": "Standing"
+  }
+ ],
+ "options": [
+  {
+   "tag": "fl_archer",
+   "name": "Wren's archer, new",
+   "short": "Archer",
+   "desc": "Today's field bowman remastered: Wren's green, a brown hood, the bow upright in his far fist. Shoots on the game's own timing.",
+   "weak": [
+    "Weak: Toward / away from us, the hood's cowl hides his upper arms: mostly cuffs and fists show.",
+    "Weak: From behind, the hood's tail reads as a small dark knot."
+   ]
+  },
+  {
+   "tag": "fl_archer_today",
+   "name": "Wren's archer, today",
+   "short": "Today",
+   "desc": "What the game draws now (no toward / away clips to show).",
+   "weak": []
+  },
+  {
+   "tag": "fl_templar",
+   "name": "Osric's templar, new",
+   "short": "Templar",
+   "desc": "Today's Paladin knight remastered: ivory tabard, kite shield, a small morning star. The gold cross and the 'holy sign' are gone: a plain eye slit, and a round gold sun on breast and shield.",
+   "weak": [
+    "Weak: From the side the arm covers the sun on his chest.",
+    "Weak: The morning star's ball is small at game size; on the follow-through it overlaps the shield."
+   ]
+  },
+  {
+   "tag": "fl_templar_today",
+   "name": "Osric's templar, today",
+   "short": "Today",
+   "desc": "What the game draws now (no toward / away clips to show).",
+   "weak": []
+  },
+  {
+   "tag": "fl_watchman",
+   "name": "Hale's watchman, new",
+   "short": "Watchman",
+   "desc": "Today's halberdier remastered in Hale's navy and gold: open steel cap, mail hood, halberd with Hale's red tassel. Thrusts on the game's own timing.",
+   "weak": [
+    "Weak: On the thrust's strike frames his near upper arm is a plain grey strip.",
+    "Weak: From behind, cap and hood read as a plain grey dome."
+   ]
+  },
+  {
+   "tag": "fl_watchman_today",
+   "name": "Hale's watchman, today",
+   "short": "Today",
+   "desc": "What the game draws now (no toward / away clips to show).",
+   "weak": []
+  },
+  {
+   "tag": "fl_apprentice",
+   "name": "Ysolde's apprentice, new",
+   "short": "Apprentice",
+   "desc": "Today's apprentice mage remastered in Ysolde's robe and storm blue: no staff, the orb floats over his palm and flies on the game's beat.",
+   "weak": [
+    "Weak: His forearms read thin when stretched out in the cast.",
+    "Weak: The orb is storm blue to match Ysolde; today's game orb is violet (your call)."
+   ]
+  },
+  {
+   "tag": "fl_apprentice_today",
+   "name": "Ysolde's apprentice, today",
+   "short": "Today",
+   "desc": "What the game draws now (no toward / away clips to show).",
+   "weak": []
+  },
+  {
+   "tag": "sqr_final",
+   "name": "Aldric's squire (signed off)",
+   "short": "Squire",
+   "desc": "For family and size.",
+   "weak": []
+  }
+ ]
+}

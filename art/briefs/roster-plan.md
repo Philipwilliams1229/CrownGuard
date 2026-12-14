@@ -71,3 +71,10 @@ Notes found while listing:
 - Step 5, the other four followers: "do all the rest of the sqwuires then i will check them together. start a
   subsession for each one": one session each (archer, templar, watchman, apprentice) on `art/briefs/roster-followers.md`,
   today's figure remastered then animated, no options round; the lead reviews each and builds ONE page with all four.
+- The four followers (2026-12-14): archer, templar, watchman, apprentice drawn and animated by four sessions (each
+  ~1 turn, 0 problems; the lead looked at every clip frame by frame). Last seen = `-v1.js` copies. Page "Crownguard:
+  the Heroes' Followers" (https://claude.ai/artifact/LbFx551A3naREt1PWmeqH2; `art/briefs/followers-notes.json`; the
+  attack strips copied to a shared `strike` clip name so one row shows all). Templar: cross and holy sign replaced by a
+  plain slit and a round sun. Open: the apprentice's orb is storm blue (the game's is violet). Kit wishes from the
+  sessions: a carry-in-front helper (templar's `withCarry`), a bow-draw helper, a floating-orb helper;
+  `hero-rig-compare.py` / `hero-rig-play.py` don't know the followers' game figures or tags yet.

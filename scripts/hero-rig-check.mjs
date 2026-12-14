@@ -70,7 +70,7 @@ for (const h of heroes) {
       P.push(`${n} frame ${fi}: a loose piece of ${cells.length} px at x ${Math.min(...xs)}-${Math.max(...xs)}, y ${Math.min(...ys)}-${Math.max(...ys)} (letters ${[...new Set(cells.map(([x, y]) => g[y][x]))].join("")})`);
     }
   });
-  if (!/-cut(-v\d+)?$/.test(h)) for (const want of ["walk", "front", "back", "attack"]) if (!M.CLIPS[want]) P.push(`clip "${want}" is missing`);
+  if (!/-cut(-v\d+)?$/.test(h)) for (const want of ["walk", "front", "back", "attack"]) if (!M.CLIPS[want] && !(want === "attack" && ["shoot", "thrust", "cast"].some((k) => M.CLIPS[k]))) P.push(`clip "${want}" is missing`);   // followers keep the game's own attack name (shoot / thrust / cast)
   console.log(`${h}: ${Object.entries(M.CLIPS).map(([n, c]) => `${n} ${c.frames.length}f ${c.ms}ms`).join(", ")} -> ${P.length} problems`);
   for (const p of P) console.log("  " + p);
   for (const w of [...new Set(W)]) console.log("  warn: " + w);
