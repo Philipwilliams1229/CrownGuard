@@ -2,6 +2,7 @@
 // Today's figure (src/render/pix/fig-mage.js variant "1|ysolde": the Wizard Spire's level-1 mage in Ysolde's robe, a short
 // pointed hat, a young bare face, no staff, the orb floating over his open palm) redrawn in the new style
 // (art/CHARACTER-DESIGN.md) at SOLDIER size: 41 rows from the hat brim to the sole (the squire's class), the hat's cone above, 51 tall.
+// The palm under the floating orb is lit by it (f / F, the cast's light at its faintest).
 // One navy line; Ysolde's storm indigo robe, her slate (the cowl's cloth) for the hat, her STORM BLUE as the signature
 // in three places (hat band, cuffs, hem band) and in the orb; her plum belt with a silver buckle; brown hair. Plainer
 // and smaller than Ysolde: no staff, no cowl, no crystal, one band.
@@ -42,7 +43,9 @@ export const LEGEND = {
   B: "#4d4b72",
   x: "#62a6dc",
   y: "#eaf8ff",
-  z: "#a6dcff"
+  z: "#a6dcff",
+  f: "#c4aebc",
+  F: "#e2d8ee"
 };
 
 const F0 = [
@@ -78,7 +81,7 @@ const F0 = [
   "......aaqQaVVqCqVqaa.......",  // 29
   "......aaaqaqqaCaKkaC.......",  // 30
   "......aPPaaaqaCakkaaaaaa...",  // 31
-  "......appppmaaCaaaCaLKKka..",  // 32
+  "......appppmaaCaaaCaFfffa..",  // 32
   ".....aaaaaaaaaaa..C.akkka..",  // 33
   ".....aVQQVqQqqqa.....aaa...",  // 34
   ".....aVQQVqQqqqqa..........",  // 35
@@ -134,7 +137,7 @@ const F1 = [
   "......aaqQaVVqCqVqaa.......",  // 29
   "......aaaqaqqaCaKkaC.......",  // 30
   "......aPPaaaqaCakkaaaaaa...",  // 31
-  "......appppmaaCaaaCaLKKka..",  // 32
+  "......appppmaaCaaaCaFfffa..",  // 32
   ".....aaaaaaaaaaa..C.akkka..",  // 33
   ".....aVQQVqQqqqa.....aaa...",  // 34
   ".....aVQQVqQqqqqa..........",  // 35
@@ -189,7 +192,7 @@ const F2 = [
   ".....aqaqQaVVqCqVqaa.......",  // 28
   "......aVaqaqqaCaKkaC.......",  // 29
   "......aaaaaaqaCakkaaaaaa...",  // 30
-  "......aPPPPmaaCaaaCaLKKka..",  // 31
+  "......aPPPPmaaCaaaCaFfffa..",  // 31
   "......appppmmppa..C.akkka..",  // 32
   ".....aaaaaaaaaaa.....aaa...",  // 33
   ".....aVQQVqQqqqa...........",  // 34
@@ -245,7 +248,7 @@ const F3 = [
   ".....aqaqQaVVqCqVqaa.......",  // 28
   "......aVaqaqqaCaKkaC.......",  // 29
   "......aaaaaaqaCakkaaaaaa...",  // 30
-  "......aPPPPmaaCaaaCaLKKka..",  // 31
+  "......aPPPPmaaCaaaCaFfffa..",  // 31
   "......appppmmppa..C.akkka..",  // 32
   ".....aaaaaaaaaaa.....aaa...",  // 33
   ".....aVQQVqQqqqa...........",  // 34

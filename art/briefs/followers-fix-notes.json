@@ -1,0 +1,88 @@
+{
+ "title": "Crownguard: Followers, your notes",
+ "h1": "Your notes on the followers, before and after",
+ "intro": "Each follower's last seen beside now. Squire and templar: grip only (shoulders untouched, as you said). Watchman: shoulder and grip. Apprentice: lit by her spell. Use the Size switch for game size.",
+ "footer": "Concepts only: nothing in the game changes until you sign them off. 0 problems each. The rules behind these notes are now in the character rulebook.",
+ "prefix": "hs",
+ "clips": [
+  {
+   "key": "front",
+   "label": "Walking toward us"
+  },
+  {
+   "key": "strike",
+   "label": "Attacking",
+   "hold": 500
+  },
+  {
+   "key": "back",
+   "label": "Walking away"
+  },
+  {
+   "key": "idle",
+   "label": "Standing"
+  },
+  {
+   "key": "walk",
+   "label": "Walking sideways"
+  }
+ ],
+ "options": [
+  {
+   "tag": "fl_watchman_v1",
+   "name": "Hale's watchman, last seen",
+   "short": "Before",
+   "desc": "What you looked at.",
+   "weak": []
+  },
+  {
+   "tag": "fl_watchman",
+   "name": "Hale's watchman, now",
+   "short": "Now",
+   "desc": "His halberd shoulder no longer shrugs: the sleeve now starts under the mail cape instead of poking up through it. Walking toward us the halberd's shaft runs over his fingers. Watch the walking-toward-us row for the grip, and the standing row for the shoulder.",
+   "weak": []
+  },
+  {
+   "tag": "fl_squire_v1",
+   "name": "Aldric's squire, last seen",
+   "short": "Before",
+   "desc": "What you looked at.",
+   "weak": []
+  },
+  {
+   "tag": "fl_squire",
+   "name": "Aldric's squire, now",
+   "short": "Now",
+   "desc": "Only the grip changed: walking toward us, the sword's grip runs over his fingers. Everything else is as you signed off. Watch the walking-toward-us row.",
+   "weak": []
+  },
+  {
+   "tag": "fl_templar_v1",
+   "name": "Osric's templar, last seen",
+   "short": "Before",
+   "desc": "What you looked at.",
+   "weak": []
+  },
+  {
+   "tag": "fl_templar",
+   "name": "Osric's templar, now",
+   "short": "Now",
+   "desc": "Only the grip changed: toward us the mace's shaft runs over his fingers, from behind his fist covers it, and the shaft now visibly joins the mace head. Watch the walking-toward-us and away rows.",
+   "weak": []
+  },
+  {
+   "tag": "fl_apprentice_v1",
+   "name": "Ysolde's apprentice, last seen",
+   "short": "Before",
+   "desc": "What you looked at.",
+   "weak": []
+  },
+  {
+   "tag": "fl_apprentice",
+   "name": "Ysolde's apprentice, now",
+   "short": "Now",
+   "desc": "She lights up as she casts: the orb's storm-blue light catches her palm, sleeve, robe front, chin and hat brim, brightest as it flies, then fades. Watch the attacking row; the light is easiest to see from mid-cast.",
+   "weak": []
+  }
+ ]
+}

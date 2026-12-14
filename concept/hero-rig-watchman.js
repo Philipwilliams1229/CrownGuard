@@ -7,7 +7,7 @@
 // remastered: an open steel cap with a short peak over a mail coif and aventail, Hale's NAVY tabard (his signature) belted
 // in leather with a gold buckle and a gold hem, mail sleeves, grey hose, calf boots; plainer than Hale (no plate, no cape,
 // no feather), a soldier's height.
-// THE CARRY: the halberd UPRIGHT in his near fist at shoulder height, as the game holds it: planted (butt on the flags) at
+// THE CARRY: the halberd UPRIGHT in his near fist low on the belly, the shoulder at rest, as the game holds it: planted (butt on the flags) at
 // rest, carried a hand off the ground on the march. End on it stands upright at his near side, the axe blade outboard.
 // Poses are the game's own (fig-halberdier.js CLIPS): the walk (8 f / 760 ms), the thrust (13 f / 950 ms, the point home at
 // hit 0.5), every length scaled to this build by K (the game's man is 47 to the crown, this one 41). The idle is the
@@ -102,6 +102,8 @@ const SKIRT = [
 // the side boot (toe forward) and its toe-off
 // the fist closed round the haft (5 x 4: the haft's line shows through it as the grip)
 const FIST = [".aaa.", "aSkSa", "asSsa", ".aaa."], FIST_B = [".aaa.", "asSsa", "assSa", ".aaa."];
+// toward us the fingers wrap the haft: wider than it, so a knuckle of skin shows each side of the wood drawn over them
+const FIST_W = [".aaaaa.", "aSkSkSa", "asSsSsa", ".aaaaa."];
 const FOOT = ["aNnnna.", "aNnnnna", "aaaaaaa"], FOOT_TOE = ["aNna...", ".aNnna.", "..annna", "...aaaa"];
 
 // ---- the halberd (the game's own drawing, fig-halberdier.js, scaled by K): an ash haft, a steel socket, the axe blade
@@ -182,8 +184,9 @@ export const drawSide = (sh, F, o = {}) => {
   if (two) sh.stamp(FIST, hdF[0], hdF[1], 7.3, { ax: 2, ay: 1 });
   else sh.tube([hdF, [hdF[0] + 0.01, hdF[1]]], 1.6, SKIN, 1.1);
   // the near arm over it all: ONE mail sleeve from under the aventail to the fist on the haft
-  const sNb = [sN[0], sN[1] - br + 0.4];
-  sh.tube([sNb, eN, hdN], [2.4, 2.2, 2.0], MAIL, 8, { body: "armN", weld: true });
+  // the shoulder AT REST: the sleeve's root dropped under the aventail's edge, so it never rides up by the neck (a shrug)
+  const sNb = [sN[0] + 0.6, sN[1] - br + 3];
+  sh.tube([sNb, eN, hdN], [2.1, 2.2, 2.0], MAIL, 8, { body: "armN", weld: true });
   sh.stamp(FIST, hdN[0], hdN[1], 8.2, { ax: 2, ay: 1 });
   return sk;
 };
@@ -199,10 +202,10 @@ const hold = (b, B = BONES) => {
   else p.aF = free;
   return p;
 };
-// the stance and the rest hold, in this build: the fist at shoulder height in front, the butt on the flags
+// the stance and the rest hold, in this build: the fist low on the belly, the upper arm hanging, the shoulder at rest, the butt on the flags
 const STAND = { fN: [-3.2, 0], fF: [3, 0] };
-const N_REST = [9, -22.4];
-const REST = { ...STAND, n: N_REST, ha: 0, hg: 22.1, plant: 1, two: 0, fd: 10.5, twist: 0.6, rx: 0, lean: 0, drop: 0, hx: 0 };
+const N_REST = [7.5, -20.5];
+const REST = { ...STAND, n: N_REST, ha: 0, hg: 20.2, plant: 1, two: 0, fd: 10.5, twist: 0.6, rx: 0, lean: 0, drop: 0, hx: 0 };
 
 // the idle: 4 frames, 1600 ms: F0 still, F1 the tassel sways a pixel, F2 the breath (shoulders, aventail and head up 1),
 // F3 breath + sway + a blink. The fist stays on the planted haft.
@@ -216,7 +219,7 @@ const walkPoseW = (ph) => {
   const w = R.walkPose(ph, { stride: 6 * K, lift: 3 * K, swing: 0.4, bob: 1.2 * K, lean: 0.05 }), a = Math.cos(ph * TAU);
   const spread = { ...w, fN: [w.fN[0] + BONES_W.hipN * 0.85, w.fN[1]], fF: [w.fF[0] + BONES_W.hipF * 0.85, w.fF[1]] };
   const q = straightWalk({ ...spread, twist: 0.5 + w.twist * 0.4 }, BONES_W);
-  return hold({ ...q, n: [N_REST[0] - 0.4, N_REST[1] - 0.4 + (q.drop || 0)], ha: 0.035 * a, hg: 19.8, aF: w.aF }, BONES_W);
+  return hold({ ...q, n: [N_REST[0] - 0.4, N_REST[1] - 0.4 + (q.drop || 0)], ha: 0.035 * a, hg: 17.9, aF: w.aF }, BONES_W);
 };
 // the thrust: the game's seven keys, every length times K; tipped down into both hands, drawn back level, driven home off
 // the front foot (hit 0.5), held a beat, back up to the shoulder
@@ -314,7 +317,8 @@ const drawView = (sh, F0, s) => {
   const { sk, ph } = F, { P, C, p } = sk, front = s > 0, rs = V.rs;
   const by = Math.round(P[1]) - P[1], sx = V.sx, hipY = P[1] + by, chY = C[1] + by;
   const sw = (q) => 0.5 * Math.sin(q * TAU), vx = cl((sw(ph) - sw(ph - 0.08)) * 2, -2.5, 2.5);
-  const Z = front ? { legs: 3, skirt: 4, chest: 4.1, armF: 4.3, avent: 4.5, head: 6, halb: 6.5, armN: 7, fistN: 7.2 }
+  // toward us the haft passes IN FRONT of the fist (fingers showing either side); away, the fist covers the haft
+  const Z = front ? { legs: 3, skirt: 4, chest: 4.1, armF: 4.3, avent: 4.5, head: 6, armN: 6.2, fistN: 6.3, halb: 6.5 }
                   : { halb: 1, fistN: 4.35, legs: 3, skirt: 4, chest: 4.1, armF: 4.3, armN: 4.3, avent: 4.5, head: 5 };
   // legs (THE FEET RULE: each foot snapped to a whole column first, the boot centred on it)
   for (const l of V.legs) l.foot = [Math.round(sh.gx(l.foot[0])) - sh.ox, l.foot[1]];
@@ -334,11 +338,11 @@ const drawView = (sh, F0, s) => {
   sh.tube([[fA.sh[0], fA.sh[1] + 0.4], fA.el, fA.hd], [2.3, 2.2, 2.0], MAIL, Z.armF, { body: "armF", weld: true });
   sh.stamp(front ? FIST : FIST_B, fA.hd[0], fA.hd[1] + 1, Z.armF + 0.05, { ax: 2, ay: 1 });
   // the near arm hangs from the shoulder to the fist on the haft at his side; the halberd upright, its blade outboard
-  const bx = sx * 0.8, shN = [bx + rs * 5.2, chY + 0.8], el = [bx + rs * 7.2, chY + 4.6], hd = [bx + rs * 7.8, chY + 7.8];
-  const H = halberdOf(hd, 0, 19.8);
+  const bx = sx * 0.8, shN = [bx + rs * 5.2, chY + 0.8], el = [bx + rs * 6.8, chY + 5.4], hd = [bx + rs * 7.4, chY + 10];
+  const H = halberdOf(hd, 0, 17.6);
   halberd(sh, H, Z.halb, { vs: rs, kb: front ? 1 : 0.4, tw: rs * cl((sw(ph - 0.1) - sw(ph - 0.25)) * 3, -2, 2) });
   sh.tube([shN, el, hd], [2.4, 2.3, 2.1], MAIL, Z.armN, { body: "armN", weld: true });
-  sh.stamp(front ? FIST : FIST_B, hd[0], hd[1], Z.fistN, { ax: 2, ay: 1 });
+  sh.stamp(front ? FIST_W : FIST_B, hd[0], hd[1], Z.fistN, { ax: front ? 3 : 2, ay: 1 });
   sh.stamp(AVENT_V, bx, chY, Z.avent, { ax: 7, ay: 1 });
   // the head, seated on the aventail (its chin two rows above the chest's row)
   const cRow = Math.round(sh.gy(chY) - 0.0001), hdS = front ? (p.blink ? HEAD_FR_BL : HEAD_FR) : HEAD_BK;

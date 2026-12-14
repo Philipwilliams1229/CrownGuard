@@ -40,8 +40,54 @@ export const LEGEND = {
   b: "#2a2944", B: "#4d4b72",
   // THE ORB and its light (free-flying: never part of the body). x body, y white-hot core, z pale, j the glow / streak
   x: "#62a6dc", y: "#eaf8ff", z: "#a6dcff", j: "#8fd0ff",
+  // THE ORB'S LIGHT ON HER (painted into the cast; the idle keeps only a faint palm): each surface's [soft, full] lit
+  // tone, all lighter storm blues pulled into its own colour, and Y the near-white where the light is hottest
+  n: "#5d66b6", u: "#8f9ee8",          // robe
+  o: "#6b80b4", v: "#9db8e4",          // hat
+  g: "#6b5a78", e: "#9c8cb4",          // hair
+  f: "#c4aebc", F: "#e2d8ee",          // skin
+  d: "#5c4c84", D: "#8b7cba",          // belt
+  Y: "#eef8ff",
 };
 export const FX = "xyzj";
+
+// ---- THE ORB'S LIGHT ON HER (Ysolde's litBy, made to build and fade): a pass over the finished frame. `I0` 0..1 is
+// the light's strength this frame, `c` the orb. Every body pixel within reach whose step toward the orb leaves the
+// figure (or meets the outline) faces the light: it takes its soft tone, its full tone where the light is stronger,
+// two deep near the peak, Y where it is hottest; storm blue steps up (c > C > X). The outline that faces the orb turns
+// storm blue (still a line) only near the peak. `only` limits it to some letters (the idle: the palm's skin).
+const LITS = { q: "nu", Q: "nu", V: "uu", s: "ov", S: "ov", T: "vv", h: "ge", H: "ge", J: "ee", k: "fF", K: "fF", L: "FF", p: "dD", P: "dD", c: "CC", C: "XX", X: "XY", B: "BB" };
+const litBy = (sh, c, I0, only = null, ring = false) => {
+  if (I0 <= 0) return;
+  const rows0 = sh.rows.bind(sh);
+  sh.rows = () => {
+    const G = rows0().map((r) => [...r]), Wd = sh.w, Hh = sh.h, cx = sh.gx(c[0]), cy = sh.gy(c[1]);
+    const r = only ? 6 : 14 + 26 * I0;
+    const at = (i, j) => (i < 0 || j < 0 || i >= Wd || j >= Hh ? "." : G[j][i]);
+    // open toward the orb: empty ground (or the orb's own fx), or the silhouette's outline with empty ground beyond it
+    // (a line INSIDE the figure, e.g. the near arm's own, is not a surface the light reaches past)
+    const air = (i, j) => at(i, j) === "." || FX.includes(at(i, j));
+    const open = ([i, j], [pi, pj]) => air(i, j) || (at(i, j) === "a" && air(i + (i - pi), j + (j - pj)));
+    const out = G.map((row) => row.slice());
+    for (let j = 0; j < Hh; j++) for (let i = 0; i < Wd; i++) {
+      const ch = G[j][i]; if (ch === "." || FX.includes(ch)) continue;
+      const dx = cx - i, dy = cy - j, d = Math.hypot(dx, dy); if (d > r || d < 0.5) continue;
+      const I = I0 * (1 - d / r) ** 0.6, sx = Math.sign(dx), sy = Math.sign(dy);
+      const nb = []; if (Math.abs(dx) >= Math.abs(dy) * 0.4) nb.push([i + sx, j]); if (Math.abs(dy) >= Math.abs(dx) * 0.4) nb.push([i, j + sy]);
+      if (ch === "a") { if (!only && I > 0.55 && nb.some((q) => air(...q)) && nb.some(([a, b]) => LITS[at(i - (a - i), j - (b - j))])) out[j][i] = "c"; continue; }
+      const L = LITS[ch]; if (!L || (only && !only.includes(ch))) continue;
+      const tone = I > 0.8 ? "Y" : I > 0.26 ? L[1] : L[0];
+      if (I > 0.04 && nb.some((q) => open(q, [i, j]))) out[j][i] = tone;
+      else if (I > 0.4 && nb.some(([a, b]) => LITS[at(a, b)] && open([a + (a - i), b + (b - j)], [a, b]))) out[j][i] = I > 0.65 ? L[1] : L[0];
+    }
+    // the peak: a soft 1-px glow ring about the orb (dithered, on empty ground only)
+    if (ring) for (let j = Math.floor(cy - 6); j <= cy + 6; j++) for (let i = Math.floor(cx - 6); i <= cx + 6; i++) {
+      const d = Math.hypot(i + 0.5 - cx, j + 0.5 - cy); if (d < 4 || d > 5 || (i + j) % 2) continue;
+      if (at(i, j) === ".") out[j][i] = "j";
+    }
+    return out.map((row) => row.join(""));
+  };
+};
 
 // ---- his bones: the game's mage's (HUMAN x 1.3, shoulders -3.7 / 3.9) at K ----
 export const K = 0.85;
@@ -236,8 +282,9 @@ export const drawSide = (sh, F, o = {}) => {
   // the near arm over it all: belled sleeve, a cupped hand
   sleeve(sh, sN, eN, hdN, 6.5, -hemO[0] * 0.3, true);
   sh.stamp(HAND, hdN[0], hdN[1] + 0.5, 6.6, { ax: 1, ay: 0 });
-  // the orb over the conjuring palm (or flying, on the release)
-  orbOf(sh, F, o);
+  // the orb over the conjuring palm (or flying, on the release), and its light on her
+  const oc = orbOf(sh, F, o);
+  if (p.light > 0) litBy(sh, p.lightAt === "engine" ? ENGINE_ORB : oc, p.light, p.lightOnly || null, p.light >= 0.95);
   return sk;
 };
 // the head: face rows, the hat's body over them, the tip `tx` px to the side (one column at most: it stays joined)
@@ -253,15 +300,17 @@ const drawHead = (sh, N, face, hat, tip, tx, z) => {
 export const ENGINE_ORB = [25.6, -42.6];
 const orbOf = (sh, F, o) => {
   const { sk } = F, p = sk.p;
-  if ((p.orb ?? 1) < 0.5) return;
+  const oA0 = p.oA, c0 = [sk.hdF[0] + 0.6 + oA0[0], sk.hdF[1] + oA0[1] + (p.bob || 0)];
+  if ((p.orb ?? 1) < 0.5) return c0;
   const g = p.glow ?? 0.3, size = (p.orbSize ?? (g > 0.85 ? 2 : g > 0.2 ? 1 : 0));
   if (p.fly) {
     const c = ENGINE_ORB, h = [sk.hdF[0] + 1, sk.hdF[1] - 2];
     for (let i = 1; i < 5; i++) { const u = i / 5; sh.dot(h[0] + (c[0] - h[0]) * u, h[1] + (c[1] - h[1]) * u, i > 2 ? "z" : "j", 8); sh.dot(h[0] + (c[0] - h[0]) * u, h[1] + (c[1] - h[1]) * u + 1, "j", 8); }
-    return drawOrb(sh, c, 2, 8.1, 1, Math.round(F.ph * 40));
+    drawOrb(sh, c, 2, 8.1, 1, Math.round(F.ph * 40)); return c;
   }
   const oA = p.oA, c = [sk.hdF[0] + 0.6 + oA[0], sk.hdF[1] + oA[1] + (p.bob || 0)];
   drawOrb(sh, c, size, o.orbZ ?? 1.4, g, Math.round(F.ph * 40));
+  return c;
 };
 
 // ---- the clips (side) ----
@@ -278,7 +327,7 @@ const IDLE_KEYS = [{ rise: 0, tip: 0, blink: 0 }, { rise: 0, tip: -1, blink: 0 }
 const idlePose = (ph) => {
   const k = IDLE_KEYS[Math.min(3, Math.floor(ph * 4 + 1e-6))];
   const q = KIT.standTall({ ...READY, rise: k.rise, glow: 0.3, palm: 1 }, 176, BONES);
-  return { ...q, tip: k.tip, blink: k.blink, tipFixed: true };
+  return { ...q, tip: k.tip, blink: k.blink, tipFixed: true, light: 0.3, lightOnly: "kKL" };
 };
 const IDLE_DROP = (idlePose(0).drop || 0) - (READY.drop || 0);
 export const SIDE = {
@@ -302,6 +351,11 @@ export const SIDE = {
     else if (f >= 8 && f <= 10) q.orb = 0;
     else if (f >= 11 && f <= 12) { q.orbSize = 0; q.glow = 0.1; }
     if (f === 13) { q.tipFixed = true; q.tip = 0; q.glow = 0.3; }      // the last frame IS the idle's first
+    // the light: builds over the gather, peaks on the release (7), fades over the follow-through (the flown orb's
+    // afterglow from ahead of her, then the small orb reforming), gone on the last frame
+    q.light = [0, 0.12, 0.24, 0.36, 0.5, 0.66, 0.82, 1, 0.55, 0.32, 0.12, 0.08, 0.04, 0][f];
+    if (f >= 7 && f <= 9) q.lightAt = "engine";
+    if (f === 0 || f === 13) { q.light = 0.3; q.lightOnly = "kKL"; }   // the idle's palm glow, so the clip chains
     q.ph = ph; q.hit = hit;
     return q;
   } },

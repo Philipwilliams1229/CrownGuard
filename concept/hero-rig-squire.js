@@ -307,6 +307,10 @@ const PAD_V = ["..aaa..", ".almwa.", "almmmda", "admmmda", "addddda", "aaaaaaa"]
 // below the fist (in front of the near leg toward us; BEHIND it from behind, only its tip showing past the leg), the
 // grip and pommel rising a little above the fist (toward the viewer from behind)
 const HILT_V = [".aGa.", ".ana.", "aNNNa", "anNNa", "aaaaa"];
+// toward us (owner: "as his halberd is hidden by his hand in walking away, so should the hand be hidden by the halberd in
+// walking towards"): the grip runs down OVER the fingers wrapped round it and the crossguard lies across the fist's foot,
+// the blade drawn in front of the fist; from behind the fist covers the grip (HILT_V)
+const HILT_F = [".aGa.", ".ana.", "aNnNa", "anana", "aGgGa"];
 // toward us the forward-down blade drops ~12 px on screen (its fall plus its reach toward us); from behind its reach goes
 // UP the screen and cancels most of the fall: ~3 px below the fist, behind his hip
 const BLADE_V = [".ala.", ".ala.", ".ala.", ".awa.", ".ala.", ".ala.", ".ala.", ".awa.", ".ala.", "..a.."];
@@ -321,7 +325,7 @@ const drawView = (sh, F0, s) => {
   const { sk, ph } = F, { P, C } = sk, front = s > 0;
   const by = Math.round(P[1]) - P[1], sx = V.sx, hipY = P[1] + by, chY = C[1] + by;
   const sw = (q) => 0.5 * Math.sin(q * TAU), vx = cl((sw(ph) - sw(ph - 0.08)) * 2, -2.5, 2.5);
-  const Z = front ? { blade: 4.6, legs: 3, skirt: 4, chest: 4.1, arm: 5, hilt: 5.5, pad: 5.6, head: 6 }
+  const Z = front ? { blade: 5.7, legs: 3, skirt: 4, chest: 4.1, arm: 5, hilt: 5.5, pad: 5.6, head: 6 }
                   : { blade: 1, legs: 3, skirt: 4, chest: 4.1, arm: 4.3, hilt: 4.4, pad: 4.5, head: 5 };
   // legs, each foot snapped to a whole column before its leg and stamp (THE FEET RULE)
   for (const l of V.legs) l.foot = [Math.round(sh.gx(l.foot[0])) - sh.ox, l.foot[1]];
@@ -343,7 +347,7 @@ const drawView = (sh, F0, s) => {
     sh.stamp(PAD_V, arm.sh[0], arm.sh[1] - 0.6, Z.pad, { ax: 3, ay: 2, body: arm.near ? "armN" : "armF", fill: "dmlw" });
   }
   const nh = V.arms.find((a) => a.near).hd;
-  sh.stamp(HILT_V, nh[0], nh[1], Z.hilt, { ax: 2, ay: 3 });
+  sh.stamp(front ? HILT_F : HILT_V, nh[0], nh[1], Z.hilt, { ax: 2, ay: 3 });
   sh.stamp(front ? BLADE_V : BLADE_B, nh[0], nh[1] + 2, Z.blade, { ax: 2, ay: 0 });
   // the head, seated on the collar (its chin two rows above the chest's row)
   const cRow = Math.round(sh.gy(chY) - 0.0001), hd = front ? HEAD_FR : HEAD_BK;

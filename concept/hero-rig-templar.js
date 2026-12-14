@@ -338,6 +338,10 @@ const CHEST_V = (front) => [
 ];
 const SKIRT_V = ["aCKKCCCCCCCccca", "aCKCCCCCCCCccca", "aCCCCCCCCCcccca", "aCCCCCCCCCcccca", "aCCCCCCCCccccca", "agGGGGGGGGGGgga", "aaaaaaaaaaaaaaa"];
 const PAD_V = ["..aaa..", ".almwa.", "almmmda", "admmmda", "addddda", "aaaaaaa"];
+// the near gauntlet round the haft: toward us wider than the haft (its knuckles show each side of the wood over them);
+// from behind the back of the fist, covering the haft
+const FIST_V = [".aaaaa.", "amwmwma", "admmmda", ".aaaaa."], FIST_B = [".aaa.", "admla", "addda", ".aaa."];
+const MACE_OUT = 0.22;
 const { down: FOOT_V, up: FOOT_VU } = KIT.endOnFoot("sabaton", { b: "N", d: "n" });
 const HEEL = [".annna.", "annnnna", "anNnnna", "aaaaaaa"], HEEL_U = [".annna.", "annnnna", ".aaaaa."];
 const CALM = KIT.makeCalm(KIT.bobMean(SIDE.walk, BONES_W), 0.7);
@@ -349,7 +353,7 @@ const drawView = (sh, F0, s) => {
   const by = Math.round(P[1]) - P[1], sx = V.sx, hipY = P[1] + by, chY = C[1] + by;
   const sw = (q) => 0.5 * Math.sin(q * TAU), vx = cl((sw(ph) - sw(ph - 0.08)) * 2, -2.5, 2.5);
   // z: toward us higher is nearer; from behind the held things go lowest (the BACK stack)
-  const Z = front ? { legs: 3, skirt: 4, chest: 4.1, arm: 5, pad: 5.6, shield: 5.7, mace: 5.5, fist: 5.8, head: 6 }
+  const Z = front ? { legs: 3, skirt: 4, chest: 4.1, arm: 5, pad: 5.6, shield: 5.7, fist: 5.8, mace: 5.85, head: 6 }
                   : { legs: 3, skirt: 4, chest: 4.1, arm: 4.3, pad: 4.5, shield: 1, mace: 1.2, fist: 4.35, head: 5 };
   for (const l of V.legs) l.foot = [Math.round(sh.gx(l.foot[0])) - sh.ox, l.foot[1]];
   for (const l of [...V.legs].sort((a, b) => (front ? a.fwd - b.fwd : b.fwd - a.fwd))) {
@@ -373,9 +377,18 @@ const drawView = (sh, F0, s) => {
   // the morning star upright in the near fist (one pose: the carry), at the side's hand height
   // (the haft just outside the sleeve, so it never darkens the arm; the fist over it)
   // toward us the haft stands just outside the sleeve, behind it (the steel arm reads whole), the fist closed round it
-  const mh = [near.hd[0] + rs * 1.6, chY + (sk.hdN[1] - sk.C[1])];
-  drawMace(sh, mh, 0, front ? Z.arm - 0.1 : Z.mace);
-  sh.tube([mh, [mh[0] + 0.01, mh[1]]], 1.9, STEEL, Z.fist + 0.01, { lit: () => front });
+  // THE HAND AND THE HAFT (owner: "as his halberd is hidden by his hand in walking away, so should the hand be hidden by
+  // the halberd in walking towards"): toward us the haft runs down OVER the fingers wrapped round it (a knuckle of steel
+  // each side of it), the whole mace in front of the pad; from behind the fist covers the haft. The mace leans a little
+  // out from the shoulder (MACE_OUT) so the shaft is seen joining the ball past the pad's edge, both ways.
+  const mh = [near.hd[0] + rs * 1.2, chY + (sk.hdN[1] - sk.C[1])];
+  if (front) {
+    sh.stamp(FIST_V, mh[0], mh[1], Z.fist, { ax: 3, ay: 2 });
+    drawMace(sh, mh, rs * MACE_OUT, Z.mace);
+  } else {
+    drawMace(sh, mh, rs * MACE_OUT, Z.mace);
+    sh.stamp(FIST_B, mh[0], mh[1], Z.fist, { ax: 2, ay: 2 });
+  }
   const cRow = Math.round(sh.gy(chY) - 0.0001), hd = front ? HEAD_FR : HEAD_BK;
   sh.stamp(hd, V.N[0], cRow - 1 - sh.gy(0), Z.head, { ax: 5, ay: hd.length - 1 });
   return V;
