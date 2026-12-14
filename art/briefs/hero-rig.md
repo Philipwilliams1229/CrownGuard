@@ -537,3 +537,6 @@ Owner: "yep great." `-v13.js` (+ `-cut-v13.js`) = Wren as approved here.
 One Opus artist a version, each a copy of `-v13` with ONLY the hair changed, in the walks toward (`front`) and away (`back`):
 `concept/hero-rig-wren-hair-a.js` the ponytail remastered, `-hair-b.js` a long braid, `-hair-c.js` a low knot / bun at the
 nape, `-hair-d.js` loose shoulder-length waves. Check with `node scripts/hero-rig-check.mjs wren-hair-<x>`; tags `rigwrenhair<x>`.
+Owner: "you made the feet wide as hell again! legs look fine. Dont touch them. Just trim a few pixels out of the feet." The lead trimmed the
+planted FOOT_F2 / HEEL to 7 wide on ax 3 (as the lifted ones), centred on the shin. RULE: toward / away a foot is no wider than the bottom of
+its leg. Republished (notes -hale-11.json).

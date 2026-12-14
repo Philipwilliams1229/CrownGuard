@@ -74,8 +74,8 @@ const BOOT = ["anNNNna.", "annNNNNa", "aaaaaaaa"], BOOT_TOE = ["anNNa...", "aNNN
 // extra column pointed in toward the middle, and it appeared only at footfall (the lifted stamps are 7 wide on column 3, centred).
 // FIX: odd-width planted stamps centred on the shin (9 wide on column 4; since the slimmer views, 7 wide on column 3), so both feet
 // point straight ahead / away, symmetric about each shin; the light stays on the upper left in the letters only.
-const FOOT_F2 = [".aNNNNNa.", "aNNNNNNNa", "anNNNNNna", "aaaaaaaaa"], FOOT_F2U = [".aNNNa.", "anNNNNa", ".aaaaa."];   // toward us
-const HEEL = [".annnnna.", "annnnnnna", "anNnnnnna", "aaaaaaaaa"], HEEL_U = [".annna.", "annnnna", ".aaaaa."];          // from behind
+const FOOT_F2 = [".aNNNa.", "aNNNNNa", "anNNNna", "aaaaaaa"], FOOT_F2U = [".aNNNa.", "anNNNNa", ".aaaaa."];   // toward us
+const HEEL = [".annna.", "annnnna", "anNnnna", "aaaaaaa"], HEEL_U = [".annna.", "annnnna", ".aaaaa."];          // from behind
 const BOOT_F = [".aNNNa.", "anNNNna", "aaaaaaa"], BOOT_B = [".annna.", "anNNNna", "aaaaaaa"];
 // from behind (concept/hero-new-hale-back.js: its row r is the idle's r - 2): the helm's bowl, brim and coif; the back
 // plate, belt and skirt with the arms painted out; both pauldrons
@@ -467,7 +467,7 @@ const drawView = (sh, F, s) => {
     plateLeg(sh, l.hip, l.knee, l.foot, z, front ? [l.knee[0], l.knee[1] + 0.3] : null, [3.5, 3.0, 3.0, 3.4]);   /* (owner: "legs are still too skinny brah"): Aldric's thickness, ~7 / 6 / 6 / 7 px */   // toward us / away (the ankle's half-width 2.9 so the greave is 5 whole columns either side of the foot's column)
     if (!front) sh.line([l.knee[0] - 2, l.knee[1]], [l.knee[0] + 2, l.knee[1]], "a", z + 0.05);
     const up = l.lift > 0.8;   // Aldric's feet: toward us the rounded toe cap wider than the greave, from behind the heel
-    sh.stamp(front ? (up ? FOOT_F2U : FOOT_F2) : (up ? HEEL_U : HEEL), l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: up ? 3 : 4, ay: up ? 2 : 3 });   /* planted 9 wide on column 4, lifted 7 on column 3: both centred on the shin's column */   // centred on the shin: 7 wide on column 3 (the slimmer legs: one px past the greave each side)
+    sh.stamp(front ? (up ? FOOT_F2U : FOOT_F2) : (up ? HEEL_U : HEEL), l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: up ? 2 : 3 });   /* planted and lifted both 7 wide on column 3, centred on the shin's column (owner: the 9-wide planted feet were too wide) */   // centred on the shin: 7 wide on column 3 (the slimmer legs: one px past the greave each side)
   }
   // the skirt: its two hem corners ride the knees (a lifted knee lifts its side of the hem)
   const [lA, lB] = V.legs, hem = (l) => P[1] - 0.6 - Math.min(2, l.lift * 0.5);
