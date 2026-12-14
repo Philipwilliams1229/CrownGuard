@@ -1167,7 +1167,8 @@ function groundLayer(S, W) {
       else if (S.wet[k] > 0.46 + nw) ramp = g.wet;
       else if (g.high && (hp > R.highFrom + n1 * 2.5 || neb > 1.5 + n1 * 0.3)) ramp = g.high;
       else if (ri === RID.crown && dw < 8 && S.r2[k] === RID.greenwood && S.w2[k] > 0.1) ramp = REGIONS[RID.greenwood].ground.base;   // meadow up the valleys
-      else if (R.fields && hp < 9 && sl < 0.35 && S.wet[k] < 0.5 && !(neb > 1.4)) {
+      // (settle.js may take the fields over: W.groundFieldsOff, set in its build hook)
+      else if (R.fields && !W.groundFieldsOff && hp < 9 && sl < 0.35 && S.wet[k] < 0.5 && !(neb > 1.4)) {
         const f = fieldAt(x, y, angOf);
         if (farmed(W, f)) {
           const plough = f.sid < 0.12, fr = plough ? R.fields[2] : R.fields[[0, 1, 3, 0, 1][Math.floor(f.sid * 5) % 5]];
