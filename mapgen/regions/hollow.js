@@ -80,7 +80,7 @@ function fenLayer(S, W) {
     for (let i = 0; i < gw; i++) {
       const k = j * gw + i;
       if (S.region[k] !== HR || !S.land[k] || S.kind[k] !== 0 || S.glac[k] > 0 || S.vmat[k]) continue;
-      if (S.shore[k] < 3.2 || S.lshore[k] || S.pl[k] > 0.3 || S.slope[k] > 0.3) continue;   // coast, lake rims, the steps: world.js's
+      if (S.shore[k] < 3.2 || S.lshore[k] || S.pl[k] > 0.3 || S.slope[k] > 0.8) continue;   // coast, lake rims, the steps: world.js's
       const x = S.xs(i), ax = S.AX + i - 1, ay = S.AY + j - 1;
       const h = S.h[k], dw = S.dw[k], wet = S.wet[k];
       const sunward = S.light[k] - Lz;
@@ -91,6 +91,12 @@ function fenLayer(S, W) {
       const z = zone(x, y) + eg * 0.6, p = patch(x, y) + eg, n1 = vn(x / 5, y / 5, 23) - 0.5;
       t += (fbm(x / 12, y / 9, 795, 2) - 0.5) * 0.45;
       let ramp, col = null, noTree = 0;
+      // the turbary by the delta hamlet: peat cut in rectangles, the older cuttings flooded (world rects, see build)
+      const cut = W._hlTurf ? turfAt(W._hlTurf, x, y) : 0;
+      if (cut) {
+        const c2 = cut === 2 ? (px >= 3 && turfAt(W._hlTurf, x, y - 1.2 / px) !== 2 ? WATER[0] : WATER[3]) : pick(MUD, 0.25 + (vn(x * 2, y, 811) - 0.5) * 0.4 + (turfAt(W._hlTurf, x, y - 1 / px) ? 0 : 0.5), ax, ay);
+        S.rgb[k * 3] = c2[0]; S.rgb[k * 3 + 1] = c2[1]; S.rgb[k * 3 + 2] = c2[2]; S.noTree[k] = 1; continue;
+      }
       // the low downs (the Barrow Downs, the dry rises): heath, bracken going over, sheep-cropped turf
       const downs = h > 2.4 + n1 * 0.8 && wet < 0.62;
       // pools first: clusters of ragged black pools on the wettest ground, away from rivers and the march
@@ -129,6 +135,106 @@ function fenLayer(S, W) {
   }
 }
 
+// ============================================================ the delta's fen side (the stretch no patch covered)
+// Between the Fenwater and the Cairn Water the fen had nothing: an old drain (the Fen Lode) now runs across it from the
+// Cairn Water to the Fenwater, blind creeks wander off it into the reed, a peat-cutters' hamlet stands on the Fenwater's
+// east bank with its turbary (flooded old cuttings) and a lane east to the Cairnfields, a broken tower stands on a hump,
+// and the drowned shore by the delta shows old posts and a half-sunk roof in the silt.
+const LODE = [[688, 1304], [664, 1299], [636, 1304], [610, 1307], [584, 1300], [556, 1303], [530, 1301], [506, 1296], [480, 1293]];
+const CREEKS = [
+  [[611, 1306], [606, 1288], [612, 1268], [602, 1250], [606, 1234]],
+  [[531, 1301], [540, 1284], [534, 1264], [544, 1246]],
+  [[584, 1300], [590, 1316], [583, 1326]],
+  [[506, 1178], [528, 1176], [550, 1186], [572, 1180], [590, 1188]],
+  [[662, 1299], [650, 1280], [654, 1262], [642, 1244]],
+];
+const HAMLET = { x: 516, y: 1228 };
+const TOWER = { x: 588, y: 1212 };
+// the turbary: rects [x0, y0, x1, y1] (units), kind 1 a fresh cut, 2 an old flooded one
+function turfRects() {
+  const out = [];
+  for (let n = 0; n < 9; n++) {
+    const i = n % 3, j = Math.floor(n / 3), x = 532 + i * 7 + (h2(n, 1, 821) - 0.5) * 2.4, y = 1226 + j * 5 + (h2(n, 2, 821) - 0.5) * 1.6;
+    const w = 4 + 2 * h2(n, 3, 821), d = 2.2 + 0.8 * h2(n, 4, 821);
+    out.push([x, y, x + w, y + d, h2(n, 5, 821) < 0.45 ? 2 : 1]);
+  }
+  return out;
+}
+function turfAt(T, x, y) {
+  if (x < 528 || x > 560 || y < 1222 || y > 1245) return 0;
+  for (const r of T) if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return r[4];
+  return 0;
+}
+
+function build(W, M) {
+  const Wt = W.kit.water, St = W.kit.settle, Rd = W.kit.roads;
+  if (Wt) {
+    Wt.addChannel(W, { pts: LODE, hw: 1.1, hw1: 1.0, kind: "channel", rank: 2, name: "The Fen Lode", join: true });
+    CREEKS.forEach((pts, i) => Wt.addChannel(W, { pts, hw: 0.75, kind: "creek", rank: 3, name: "fen creek", join: true }));
+  }
+  W._hlTurf = turfRects();
+  M.claim(W, { rect: [526, 1220, 562, 1247], noTrees: true }, "hollow:turbary");
+  M.claim(W, { x: TOWER.x, y: TOWER.y, r: 6, noTrees: true }, "hollow:tower");
+  // the hamlet along its lane on the Fenwater's east bank, and the lane on to the Cairnfields
+  let lane = null;
+  try { lane = Rd && Rd.route ? Rd.route(W, [HAMLET.x + 6, HAMLET.y + 2], [674, 1254], { margin: 30 }) : null; } catch (e) { lane = null; }
+  if (!lane) lane = [[HAMLET.x + 6, HAMLET.y + 2], [560, 1252], [604, 1262], [640, 1258], [674, 1254]];
+  M.addWay(W, { pts: lane, kind: "lane", hw: 0.8, owner: "hollow:delta" });
+  if (St) St.hamlet(W, M, { x: HAMLET.x, y: HAMLET.y, ang: 1.45, len: 22, n: 6, style: "hollow", seed: 4711 });
+  // the drowned shore: old posts and a half-sunk roof just off the beach between the Fenwater and the lode's end
+  const drown = [];
+  for (let n = 0; n < 7; n++) {
+    const x = 500 + n * 13 + (h2(n, 1, 831) - 0.5) * 6;
+    let y = 1300; while (y < 1380 && W.landAt(x, y)) y += 1;
+    if (y < 1380) drown.push({ x, y: y + 1.5 + 2 * h2(n, 2, 831), k: n === 3 ? "roof" : n === 5 ? "roof" : "posts", seed: n });
+  }
+  W._hlDrown = drown;
+}
+
+// ---------- sprites: the broken tower, the drowned shore, posts and punts on the lode, peat stacks
+const DARK = R("#1e1a18", "#2c2622", "#3c342c", "#4c4236", "#5c5242");
+const STONE_H = R("#262426", "#34302e", "#443e38", "#544c44", "#625a50");
+function posts(n, seed) {
+  return cached(`hl:posts:${n}:${seed}`, () => {
+    const s = sprite(2 * n + 1, 6, n, 5);
+    for (let i = 0; i < n; i++) { const h = 2 + ((seed * 7 + i * 3) % 3); for (let j = 0; j < h; j++) sset(s, 2 * i, 5 - j, DARK[1 + (j === h - 1 ? 2 : 0)], j === h - 1 ? 0.8 : 0.4); }
+    return s;
+  });
+}
+function sunkRoof(seed, lw) {
+  return cached(`hl:sunk:${seed}:${lw}`, () => {
+    const s = sprite(11, 6, 5, 5), TH = R("#2e2618", "#423620", "#584a2a", "#6e5c34");
+    for (let j = 0; j < 4; j++) for (let i = j; i < 10 - j; i++) sset(s, i, 4 - j, TH[(i < 5) === lw ? 3 - (j > 2 ? 1 : 0) : 1], (i < 5) === lw ? 0.8 : 0.35);
+    sset(s, 2, 5, DARK[1], 0.3); sset(s, 8, 5, DARK[1], 0.3);
+    for (let i = 1; i < 10; i++) if ((i + seed) % 3) sset(s, i, 5, WATER[0], 0.7);           // a ripple at the waterline
+    s.raw = false; return s;
+  });
+}
+function peatStack(lw) {
+  return cached(`hl:peat:${lw}`, () => {
+    const s = sprite(5, 4, 2, 3);
+    for (let j = 0; j < 3; j++) for (let i = j > 1 ? 1 : 0; i < (j > 1 ? 4 : 5); i++) sset(s, i, 3 - j, MUD[(i < 2) === lw ? 3 : 1], (i < 2) === lw ? 0.8 : 0.35);
+    return s;
+  });
+}
+function sprites(Q, W) {
+  const SI = W.kit.sites; if (!SI || Q.px < 2) return;
+  const items = [], lw = Q.sun.L[0] <= 0 ? 1 : 0;
+  if (TOWER.x > Q.x0 - 10 && TOWER.x < Q.x1 + 10) {
+    const t = SI.ruin("hollow", { kind: "tower", seed: 5, sun: Q.sun });
+    items.push({ x: TOWER.x, y: TOWER.y, s: t, foot: 1.6, id: "hollow:delta:tower" });
+    items.push({ x: TOWER.x + 3.2, y: TOWER.y + 1.4, s: SI.prop("rubble", "hollow", { seed: 3, sun: Q.sun }), foot: 0.6, id: "hollow:delta:rubble" });
+  }
+  if (Q.px >= 3) {
+    for (const d of W._hlDrown || []) items.push({ x: d.x, y: d.y, s: d.k === "roof" ? sunkRoof(d.seed, lw) : posts(3 + (d.seed % 3), d.seed), foot: 0.5, shadow: 0.4, id: "hollow:delta:drowned" });
+    // eel-trap posts along the lode, a punt at its Fenwater end; peat stacks by the turbary
+    for (const [n, i] of [[0, 2], [1, 4], [2, 6]]) { const p = LODE[i]; items.push({ x: p[0], y: p[1] + 0.2, s: posts(2, n), foot: 0.4, shadow: 0.3, id: "hollow:lode:trap" }); }
+    items.push({ x: LODE[7][0], y: LODE[7][1] + 0.1, s: SI.prop("boat", "hollow", { seed: 2, dir: [1, 0], sun: Q.sun }), foot: 0.6, shadow: 0.3, id: "hollow:lode:punt" });
+    for (const [x, y] of [[528, 1236], [563, 1229], [561, 1240]]) items.push({ x, y, s: peatStack(lw), foot: 0.5, id: "hollow:turbary:stack" });
+  }
+  SI.emit(Q, items.filter((it) => !(SI.hidesStop && SI.hidesStop(W, it.x, it.y, 10, 10))));
+}
+
 // settle's fen strips and crofts come out as flat tones: once settle has painted (the next layer), every hollow pixel it
 // changed gets the fen's own grain (clumpy light and dark, a faint stripe along the strips), the dyke lines left alone
 function grainLayer(S, W) {
@@ -158,5 +264,6 @@ function snapLayer(S) {
 
 export default {
   ...SKIN,
+  build, sprites,
   layers: [{ name: "fen", before: "fields", fn: (S, W) => { fenLayer(S, W); snapLayer(S); } }, { name: "grain", before: "water", fn: grainLayer }],
 };
