@@ -24,7 +24,8 @@
 // mirrored (drawCrewPix does it; never mirror a right-facing bake by hand).
 import { prefs } from "../../data/prefs.js";
 import { bakeFrame } from "./bake.js";
-import { lightAt, pixRim } from "./pixrigs.js";
+import { lightAt, pixRim, newHeroesOn } from "./pixrigs.js";
+import { sheetCrewRec } from "./newcrews.js";
 
 // a hall's handle on its figure (the name keys the frame cache: one per figure module)
 export const crew = (name, mod) => ({ ...mod, NAME: "crew-" + name });
@@ -53,7 +54,10 @@ export const shotFrame = (fig, clip, until, rate, o = {}) => {
 };
 
 // the baked frame (bake.js record: cv, glow, fx, light, marks, ...)
-export const crewRec = (fig, clip, f, left = false, variant = "") => bakeFrame(fig, clip, f, { flip: left, variant });
+// (a crew redrawn in the character style is its sheet figure while "New heroes" is on: newcrews.js; facing left is the
+// same frame mirrored by drawCrewPix, as the heroes are)
+export const crewRec = (fig, clip, f, left = false, variant = "") =>
+  (newHeroesOn() && sheetCrewRec(fig.NAME.slice(5), clip, f, variant, fig)) || bakeFrame(fig, clip, f, { flip: left, variant });
 
 // Draw a crew figure with its feet at (x, y) board units, facing dir (+1 east, -1 west).
 //   f          the clip's frame index (loopFrame / shotFrame / fracFrame)

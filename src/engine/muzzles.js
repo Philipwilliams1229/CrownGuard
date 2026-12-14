@@ -16,6 +16,7 @@ import { prefs } from "../data/prefs.js";
 import { nearestOnPath, SEGS } from "./path.js";
 import { aimDeg, quantAim, rotAbout, leadPoint } from "./aim.js";
 import * as bowmanFig from "../render/pix/fig-bowman.js";
+import { bowmanHand } from "../render/pix/newcrews.js";
 import * as skiffFig from "../render/pix/fig-skiff.js";
 import * as archerFig from "../render/pix/fig-archer.js";
 import * as fieldbowFig from "../render/pix/fig-fieldbow.js";
@@ -220,6 +221,10 @@ export const planShot = (foe, tms, feet, f, key, old, speed, mark, hold) => {
   // `hold`: the shooter's eased (tracking) angle; the shot leaves the bow as it is DRAWN, then flies straight to the aim point
   const deg = hold != null ? quantAim(hold) : quantAim(aimDeg(Math.atan2(ay - piv[1], ax - piv[0]), f));
   if (!T) return { mx: old[0], my: old[1], ax, ay, deg };
+  // the new-style tower bowman (Archer halls and the castle wall, render/pix/newcrews.js): his arrow leaves the bow hand
+  // as DRAWN at this aim (measured per angle off concept/hero-rig-bowman.js); sims have no screen and keep the line below
+  const H = (key === "bow" || key === "long") && sheetsOn() ? bowmanHand(deg, key === "long") : null;
+  if (H) return { mx: feet[0] + f * H[0] / 2, my: feet[1] + H[1] / 2, ax, ay, deg };
   const [rx, ry] = rotAbout(T.pivot, T.muzzle, deg);
   return { mx: feet[0] + f * rx / 2, my: feet[1] + ry / 2, ax, ay, deg };
 };

@@ -14,7 +14,7 @@ const hexRGB = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16),
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-/:;<=>?@[]^_{|}~";
 const EMPTY = typeof document === "undefined" ? null : (() => { const c = document.createElement("canvas"); c.width = c.height = 1; return c; })();
 export const sheetFig = (NAME, data, o = {}) => {
-  const pal = data.pal.map(hexRGB), fxSet = new Set(data.fx || "");
+  const pal = data.pal.map(hexRGB), pals = new Map(), fxSet = new Set(data.fx || "");
   const map = o.clips || Object.fromEntries(Object.keys(data.clips).map((k) => [k, k]));
   const loops = new Set(o.loop || ["idle", "walk"]), nofx = new Set(o.nofx || []);
   const CLIPS = {}, cache = new Map();
@@ -26,11 +26,12 @@ export const sheetFig = (NAME, data, o = {}) => {
     const ox = Math.round(c.ox);
     L = Math.max(L, ox); R = Math.max(R, c.w - ox); U = Math.max(U, c.oy); D = Math.max(D, c.h - c.oy);
   }
-  const rec = (name, f) => {
-    const key = name + "|" + f;
+  const palOf = (look) => { if (!look || !data.looks || !data.looks[look]) return pal; let P = pals.get(look); if (!P) pals.set(look, (P = data.looks[look].map(hexRGB))); return P; };
+  const rec = (name, f, look = "") => {
+    const key = name + "|" + f + "|" + look;
     let r = cache.get(key);
     if (r) return r;
-    const info = CLIPS[name], c = data.clips[info.src], s = c.frames[Math.max(0, Math.min(c.frames.length - 1, f))];
+    const info = CLIPS[name], c = data.clips[info.src], fi = Math.max(0, Math.min(c.frames.length - 1, f)), s = c.frames[fi], pal = palOf(look);
     const W = c.w, H = c.h, body = new Uint8ClampedArray(W * H * 4), fxd = new Uint8ClampedArray(W * H * 4);
     const drop = nofx.has("*") || nofx.has(name);
     let p = 0, anyFx = false;
@@ -46,7 +47,7 @@ export const sheetFig = (NAME, data, o = {}) => {
       p += n;
     }
     const mk = (d) => { const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").putImageData(new ImageData(d, W, H), 0, 0); return cv; };
-    r = { cv: mk(body), glow: null, fx: anyFx && !drop ? mk(fxd) : null, ox: Math.round(c.ox), oy: c.oy, ph: f / Math.max(1, c.frames.length - 1), light: null, marks: null, flat: true, rims: new Map() };
+    r = { cv: mk(body), glow: null, fx: anyFx && !drop ? mk(fxd) : null, ox: Math.round(c.ox), oy: c.oy, ph: f / Math.max(1, c.frames.length - 1), light: null, marks: (data.marks && data.marks[info.src] && data.marks[info.src][fi]) || null, flat: true, rims: new Map() };
     cache.set(key, r);
     return r;
   };
