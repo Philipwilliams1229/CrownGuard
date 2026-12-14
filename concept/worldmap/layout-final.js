@@ -28,10 +28,15 @@ const blob = (x, y, r, k = 0, sx = 1.2, sy = 0.8) => [0, 1, 2, 3, 4, 5, 6].map((
 
 const COAST = [
   // ---- the Bramble Bight: a broad bay cutting the north coast between the Greenwood and the snow country ----
-  [408, 296], [440, 300], [500, 290], [558, 268], [608, 238], [648, 200], [670, 170], [682, 145], [668, 129], [640, 125], [612, 121], [590, 116], [578, 109],
-  // the Greyfells' horn: the spur curls north-west, its tip a shaped point aimed at Ashcrown (two stacks off it);
-  // broad enough for snow on its north side and green on its south (the Greyfells' crest runs along its middle)
-  [568, 101], [576, 92], [592, 80], [620, 67], [658, 55], [700, 50], [735, 52], [760, 60], [775, 70],
+  [408, 296], [440, 300], [500, 290], [558, 268], [590, 250], [612, 232],
+  // the Ravenbeak (round 4, the owner's red line): a mountain cape leaving the mainland under the Greyfells and running
+  // west to a point toward Ashcrown, ~70 wide at its root. South side (the Bramble Bight's, sheltered): rock with one
+  // sandy cove; north side (the Whale Road's, open): ragged cliffs with a notch cove. Islets in the strait off its tip.
+  [594, 222], [578, 218], [566, 210], [556, 214], [544, 210], [536, 200], [522, 196], [512, 190], [502, 182], [496, 176],
+  [500, 168], [512, 166], [526, 162], [538, 163], [546, 160], [554, 166], [564, 163], [572, 154], [584, 156], [596, 150],
+  [612, 148], [628, 152], [644, 156], [660, 160],
+  // the mainland's north coast under the mountains, from the cape's root to the Frost Notch
+  [676, 150], [700, 132], [726, 112], [752, 94],
   // ---- the Rimewater's north coast ----
   // the Frost Notch: short and broad, under the Ravengate
   [785, 80], [795, 115], [810, 150], [835, 158], [850, 130], [845, 95], [860, 80], [880, 78], [910, 80],
@@ -53,13 +58,12 @@ const COAST = [
   [1446, 606], [1458, 620], [1446, 636],
   // the Kraken Firth: in along the Ness's south side, rising west to its head
   [1420, 644], [1398, 654], [1366, 662], [1336, 672], [1306, 680], [1278, 688], [1254, 694], [1238, 702],
-  [1232, 716], [1236, 730], [1248, 744], [1274, 756], [1300, 752], [1330, 752], [1362, 750], [1396, 744],
-  [1428, 738], [1455, 730], [1450, 752],
-  // Skald Head: the Rimewater's last ness, short and steep, the Hoarfirth's north gate
-  [1440, 776], [1450, 800], [1434, 820], [1402, 828], [1372, 830],
+  [1232, 716], [1236, 730], [1248, 744], [1274, 756], [1300, 752], [1330, 752],
+  // (round 4: Skald Head is gone, the owner's "remove this one"; the land now ends in the Jarl's Ness under the hall)
+  [1348, 760], [1352, 776], [1338, 790],
   // ---- the Hoarfirth's north shore: steep snow running south-west to the waist, cut by the Jarl's Fjord and Skald Inlet ----
   // the Jarl's Fjord: long and narrow, in north through a narrows, then hooking west into a small basin under the hall
-  [1352, 842], [1350, 822], [1340, 806], [1324, 796], [1308, 794], [1300, 804], [1302, 822], [1296, 842], [1284, 856],
+  [1324, 796], [1308, 794], [1300, 804], [1302, 822], [1296, 842], [1284, 856],
   [1270, 860], [1246, 866],
   // Skald Inlet: short and broad, a sea-loch with a knee, in north to its head under Skaldhold
   [1222, 880], [1225, 856], [1214, 838], [1216, 824], [1209, 816], [1202, 824], [1198, 842], [1203, 860], [1190, 884],
@@ -123,11 +127,13 @@ const VOLCANO = {
 };
 
 // Greenwood | Rimewater: the Greyfells, north coast to the Greywall (the Ravengate the gap at 705,250).
-const GF = [[560, -60], [572, 100], [620, 100], [665, 94], [705, 92], [733, 104], [740, 128], [722, 170], [700, 215], [705, 250], [690, 290], [725, 330], [770, 350], [810, 385], [880, 400]];
+// (round 4: the border runs out along the Ravenbeak's spine, white north of it, green south of it)
+const GF = [[480, -60], [488, 172], [504, 176], [527, 173], [561, 173], [596, 177], [633, 188], [668, 206], [694, 231], [705, 250], [690, 290], [725, 330], [770, 350], [810, 385], [880, 400]];
 // Crownlands | Rimewater: the Greywall's north range to the Kingsgate Gorge (985,580), its south range stepped east of it,
 // down to the bay's north shore at the waist.
-const GREY = [[880, 400], [930, 440], [975, 490], [1005, 545], [985, 580], [1010, 612], [1040, 660], [1080, 720], [1120, 790],
-  [1145, 850], [1135, 905], [1112, 944]];
+const GREY = [[880, 400], [930, 440], [975, 490], [1005, 545], [985, 580], [1010, 612], [1040, 660], [1080, 720],
+  // (round 4: the corner east of Crow Cove is mountain now, "the mountains can go to the sea": the border comes west)
+  [1056, 780], [1030, 828], [1006, 872], [992, 906], [984, 936]];
 // Greenwood | Crownlands: the Eldscarp, uneven: the Eldwood's tongue east under the Greyfells, the downs' shoulder west.
 const ELD = [[880, 400], [840, 420], [790, 465], [760, 520], [700, 545], [640, 525], [590, 545], [540, 595], [500, 635], [440, 652],
   [405, 682], [422, 716], [468, 740], [460, 800], [464, 850], [472, 910], [492, 960]];
@@ -157,12 +163,13 @@ export default {
     COAST,
     // Ashcrown (no region: wild country, a placeholder), a basalt rock off its west shore and a stack off the east lobe
     ISLE, blob(126, 210, 6, 0.7), blob(334, 223, 4, 1.1),
-    // the horn's stacks, off its tip
-    blob(552, 106, 4, 0.4), blob(541, 99, 3, 1.6),
+    // islets in the strait between the Ravenbeak's point and Ashcrown (uneven sizes and spacing)
+    blob(474, 190, 4, 0.4, 1.3, 0.8), blob(430, 168, 8, 1.7, 1.2, 0.7), blob(404, 214, 5, 2.6, 1.0, 0.9),
+    blob(370, 186, 6, 0.9, 1.4, 0.8),
     // the Seal Rocks in the Salt Reach
     blob(1332, 468, 7, 0.5), blob(1356, 494, 6, 1.7), blob(1316, 500, 5, 2.6),
     // a skerry off the Rime's north coast, two off Skald Head
-    blob(882, 50, 6, 0.3, 1.5, 0.7), blob(1466, 794, 5, 0.8), blob(1460, 826, 4, 1.9),
+    blob(882, 50, 6, 0.3, 1.5, 0.7), blob(1368, 772, 4, 0.8), blob(1360, 802, 3, 1.9),
     // tidal flats in the Hoarfirth off the fen shore
     blob(1405, 1140, 6, 1.2, 2.4, 0.5), blob(1300, 1108, 5, 0.4, 2.2, 0.5),
     // the King's Isle in the inner bay
@@ -173,7 +180,7 @@ export default {
 
   regions: {
     greenwood: [[-60, 300], [60, 285], [122, 267], [167, 313], [230, 330], [292, 313], [332, 277], [351, 237], [360, -60], ...GF, ...ELD.slice(1), ...RIVERLINE.slice(1), [-60, 1490]],
-    rime: [[560, -60], [1580, -60], ...BAYMID.slice().reverse(), ...GREY.slice().reverse(), ...GF.slice(1, -1).reverse()],
+    rime: [[480, -60], [1580, -60], ...BAYMID.slice().reverse(), ...GREY.slice().reverse(), ...GF.slice(1, -1).reverse()],
     crown: [...ELD, ...SALLOW.slice(1), [1060, 1000], ...GREY.slice(1).reverse()],
     hollow: [...SALLOW, ...BAYMID, [1580, 1490], ...RIVERLINE.slice(1).reverse()],
   },
@@ -185,11 +192,17 @@ export default {
   // fjord | flats | marsh | rock. Painters fall back to the region default where a stretch is missing.
   coast: [
     // the Greenwood's north shore round the Bramble Bight
-    { from: [408, 296], to: [578, 109], kind: "beach" },
+    { from: [408, 296], to: [612, 232], kind: "beach" },
     // the Greyfells' horn: cliffs round its point and along its snowy north side
-    { from: [578, 109], to: [775, 70], kind: "cliff" },
+    { from: [612, 232], to: [566, 210], kind: "rock" },
+    { from: [566, 210], to: [536, 200], kind: "beach" },
+    { from: [536, 200], to: [500, 168], kind: "cliff" },
+    { from: [500, 168], to: [546, 160], kind: "cliff" },
+    { from: [546, 160], to: [572, 154], kind: "beach" },
+    { from: [572, 154], to: [660, 160], kind: "cliff" },
+    { from: [660, 160], to: [785, 80], kind: "rock" },
     // the Rimewater's north coast: the Frost Notch, the Ice-Fjord, the Whale Fjord
-    { from: [775, 70], to: [1066, 80], kind: "fjord" },
+    { from: [785, 80], to: [1066, 80], kind: "fjord" },
     // the glacier coast falling away south-east
     { from: [1066, 80], to: [1345, 228], kind: "cliff" },
     // Wolf Sound
@@ -201,16 +214,16 @@ export default {
     // the Kraken Ness
     { from: [1446, 606], to: [1446, 636], kind: "cliff" },
     // the Kraken Firth
-    { from: [1420, 644], to: [1450, 752], kind: "fjord" },
+    { from: [1420, 644], to: [1348, 760], kind: "fjord" },
     // Skald Head, the Hoarfirth's north gate
-    { from: [1440, 776], to: [1372, 830], kind: "cliff" },
+    { from: [1348, 760], to: [1338, 790], kind: "cliff" },
     // the Hoarfirth's north shore: the Jarl's Fjord, Skald Inlet, steep down to the waist
-    { from: [1352, 842], to: [1135, 945], kind: "fjord" },
+    { from: [1338, 790], to: [1135, 945], kind: "fjord" },
     // the Crownlands: the firth's shore, KINDS ONLY (the outline is the owner's): coves of beach and flats between rock
     // heads, no run over ~60 units; Crow Cove's cliffs under Blackcliff, Kestrel Head's rock
-    { from: [1110, 945], to: [1060, 940], kind: "beach" },
-    { from: [1060, 940], to: [1035, 936], kind: "rock" },
-    { from: [1035, 936], to: [988, 920], kind: "flats" },
+    { from: [1110, 945], to: [1060, 940], kind: "rock" },
+    { from: [1060, 940], to: [1035, 936], kind: "cliff" },
+    { from: [1035, 936], to: [988, 920], kind: "rock" },
     { from: [988, 920], to: [972, 872], kind: "cliff" },
     { from: [972, 872], to: [950, 840], kind: "rock" },
     { from: [950, 840], to: [935, 878], kind: "beach" },
@@ -257,8 +270,12 @@ export default {
   ],
 
   ranges: [
-    // the Greyfells: north half, then (past the Ravengate) the south half bending east to meet the Greywall
-    { pts: [[604, 104], [645, 98], [688, 93], [724, 102], [738, 128], [718, 185]], w: 18 },
+    // the Ravenbeak's range (round 4, the owner's red line) from the Greyfells out along the cape's spine, lower toward
+    // its point (w steps down 18 -> 14 -> 10 -> 6), broken at the Ravengate; then the Greyfells' south half
+    { pts: [[810, 333], [775, 327], [751, 307], [734, 281], [722, 266]], w: 18 },
+    { pts: [[700, 244], [694, 231], [668, 206], [633, 188]], w: 14 },
+    { pts: [[633, 188], [596, 177], [561, 173]], w: 10 },
+    { pts: [[561, 173], [527, 173], [508, 176]], w: 6 },
     { pts: [[695, 292], [728, 332], [775, 354], [815, 384], [868, 398]], w: 18 },
     // the Ice Crown: arching off the Greyfells across the north, to the Aldwater's glacier
     { pts: [[880, 336], [930, 304], [985, 294], [1040, 312], [1090, 348], [1132, 352]], w: 26 },
@@ -275,22 +292,30 @@ export default {
     { pts: [[886, 408], [930, 440], [975, 490], [1002, 540]], w: 30 },
     // the Greywall, south range: stepped east of the north range across the gorge, down toward the bay
     { pts: [[1012, 612], [1048, 660], [1092, 718], [1130, 785], [1146, 850]], w: 26 },
+    // (round 4) its spur down to the Hoarfirth east of Crow Cove, tapering (w 22 -> 12) as it reaches the water
+    { pts: [[1120, 790], [1096, 836], [1070, 872]], w: 22 },
+    { pts: [[1070, 872], [1048, 900], [1030, 926]], w: 12 },
     // its foothills, falling to the bay's shore at the waist
     { pts: [[1150, 868], [1150, 898], [1138, 926]], w: 10 },
     // the Greyfells' green foothills on the Greenwood side
-    { pts: [[668, 160], [652, 204], [642, 248]], w: 10 },
-    // the Skaldspine: the ridge of Skald Head, falling steep into the Hoarfirth
-    { pts: [[1352, 776], [1392, 782], [1424, 795]], w: 12 },
+    { pts: [[676, 234], [660, 254], [650, 276]], w: 10 },
     // the Barrow Rise: the fen's one dry ground
     { pts: [[748, 1248], [778, 1242], [806, 1250]], w: 8 },
   ],
 
   rivers: [
     { name: "The Aldwater", w: 7, pts: [[1170, 357], [1185, 385], [1160, 420], [1118, 440], [1090, 478], [1060, 500], [1040, 535],
-      [1010, 560], [985, 580], [930, 610], [880, 640], [830, 662], [790, 682], [750, 710], [760, 735], [770, 752], [758, 775],
-      [752, 800], [762, 822], [730, 832], [700, 845], [670, 868], [655, 900], [630, 925], [590, 945], [545, 955], [520, 952],
+      [1010, 560], [985, 580], [930, 610], [880, 640], [830, 662], [790, 682],
+      // (round 4) the ring round Kingshold's island, the owner's white ring: the west arm here, the east arm below
+      [775, 695], [737, 694], [709, 716], [706, 737], [715, 754], [736, 767], [760, 770],
+      [752, 796], [744, 818], [726, 834], [700, 845], [670, 868], [655, 900], [630, 925], [590, 945], [545, 955], [520, 952],
       [492, 960], [462, 998], [498, 1040], [462, 1080], [495, 1120], [455, 1160], [478, 1200], [440, 1240], [448, 1275], [424, 1300], [416, 1322]] },
-    { name: "Kingshold's east arm", w: 6, pts: [[770, 752], [800, 758], [822, 785], [815, 815], [790, 830], [762, 822]], even: true },
+    { name: "Kingshold's east arm", w: 6, pts: [[775, 695], [794, 715], [805, 732], [808, 749], [797, 765], [760, 770]], even: true },
+    // (round 4, the owner's white line) the Eldbourne: from the Greyfells' foot west under the Eldscarp, then south
+    // down the low green vale to the Aldwater; the plateau's steps start east of it
+    { name: "The Eldbourne", w: 4, pts: [[818, 408], [816, 432], [804, 458], [790, 482], [768, 500], [744, 512], [714, 518],
+      [684, 527], [650, 534], [615, 547], [586, 568], [556, 594], [524, 610], [494, 628], [472, 652], [458, 680], [452, 708],
+      [452, 738], [458, 768], [454, 800], [442, 832], [436, 864], [444, 898], [458, 928], [466, 958], [469, 982]] },
     { name: "The Gullwater", w: 4, pts: [[495, 1120], [450, 1130], [405, 1120], [365, 1100], [322, 1080], [298, 1056], [282, 1052]] },
     { name: "The Fenwater", w: 4, pts: [[498, 1040], [518, 1082], [502, 1130], [508, 1180], [488, 1230], [474, 1270], [458, 1314]] },
     { name: "The Drake", w: 4, pts: [[1212, 590], [1150, 620], [1090, 626], [1056, 610], [1044, 586], [1040, 560], [1040, 535]] },
@@ -313,7 +338,7 @@ export default {
     { name: "Bramble Tarn", x: 205, y: 795, rx: 12, ry: 8 },
     { name: "The Muster Tanks", x: 900, y: 1117, rx: 12, ry: 7 },
     { name: "Ford Mere", x: 630, y: 884, rx: 12, ry: 7 },
-    { name: "Undercliff Tarn", x: 846, y: 844, rx: 12, ry: 7 },
+    { name: "Undercliff Tarn", x: 854, y: 822, rx: 12, ry: 7 },
     { name: "Frostmere", x: 1060, y: 255, rx: 16, ry: 9 },
     { name: "The Ald Tarn", x: 1166, y: 350, rx: 12, ry: 7 },
     // small source meres (every river rises somewhere: art/briefs/worldmap-paint-y-fixes.md Round 2 item 4)
@@ -359,11 +384,17 @@ export default {
       [504, 642], [444, 660], [412, 684], [420, 650], [450, 624], [500, 604], [530, 566], [580, 510], [640, 488], [700, 505],
       [745, 488], [775, 440], [820, 404], [848, 398]] },
     { kind: "broadleaf", pts: [[452, 820], [458, 870], [466, 920], [478, 952], [452, 950], [436, 910], [430, 866], [436, 826]] },
+    // (round 4) woods along the Eldbourne's vale, both banks
+    { kind: "broadleaf", pts: [[618, 560], [660, 550], [700, 542], [740, 530], [772, 516], [786, 534], [756, 552], [714, 566],
+      [672, 574], [632, 582]] },
+    { kind: "broadleaf", pts: [[474, 654], [504, 644], [524, 670], [518, 712], [492, 728], [474, 700]] },
+    { kind: "broadleaf", pts: [[405, 640], [432, 628], [440, 662], [436, 702], [414, 712], [398, 684]] },
+    { kind: "broadleaf", pts: [[404, 840], [422, 836], [428, 872], [420, 906], [402, 896], [396, 866]] },
     // the water-meadow willows by the delta
     { kind: "willow", pts: [[350, 1170], [400, 1150], [440, 1175], [430, 1230], [390, 1255], [345, 1235], [330, 1200]] },
     { kind: "willow", x: 405, y: 1060, rx: 24, ry: 18 },
     // pines on the Greyfells' green foot
-    { kind: "pine", pts: [[628, 206], [662, 190], [682, 224], [672, 262], [648, 286], [626, 262]] },
+    { kind: "pine", pts: [[618, 230], [648, 220], [666, 246], [660, 272], [640, 292], [618, 270]] },
     // ---- the Crownlands: autumn woods ----
     // (Round 2, owner: "some more forest in the crownlands") every Crownlands wood is clear of the level stops (14)
     // and of the march between consecutive stops; the Aldwater's valley and the roads stay farm country.
@@ -405,6 +436,16 @@ export default {
       [1388, 1244], [1362, 1238], [1336, 1222], [1310, 1202]] },
   ],
 
+  // the Eldbourne's vale (contract field `vale`, round 4): the low, flat, GREEN band the owner wants in place of the
+  // plateau's "scarred" rim, ~80 wide along the Eldbourne from its source to the Aldwater (48 on its north / west side,
+  // 32 on its south / east side, where the plateau's steps begin)
+  vale: { pts: [[770, 406], [769, 420], [757, 445], [750, 454], [733, 465], [713, 469], [678, 479], [649, 485], [610, 497],
+    [571, 518], [542, 543], [526, 556], [497, 570], [464, 591], [432, 625], [413, 664], [404, 708], [405, 750], [410, 771],
+    [407, 789], [396, 818], [388, 865], [397, 909], [412, 943], [418, 965], [421, 987], [501, 979], [497, 948], [486, 912],
+    [473, 884], [468, 863], [473, 841], [483, 814], [490, 772], [484, 736], [484, 714], [488, 691], [498, 670], [514, 653],
+    [535, 640], [563, 627], [597, 601], [620, 582], [639, 571], [665, 563], [701, 555], [727, 548], [767, 537], [800, 517],
+    [828, 482], [843, 451], [850, 409]] },
+
   // ice tongues (contract field `glaciers`): the Glacier of the Ald ends IN its tarn across its width; a tidewater
   // glacier off the Frost Teeth on the north-east coast; a small one at the Whale Fjord's head
   glaciers: [
@@ -414,7 +455,7 @@ export default {
   ],
 
   places: [
-    { name: "Kingshold", x: 790, y: 795, kind: "capital" },
+    { name: "Kingshold", x: 762, y: 728, kind: "capital" },
     { name: "Kingsgate Gorge", x: 985, y: 580, kind: "pass" },
     { name: "The Ravengate", x: 706, y: 252, kind: "pass" },
     { name: "Glacier of the Ald", x: 1190, y: 350, kind: "ruin" },
@@ -434,7 +475,7 @@ export default {
     { t: "The Ice Crown", x: 990, y: 330, size: 6 },
     { t: "The Frost Teeth", x: 1210, y: 160, size: 6 },
     { t: "The Greywall", x: 1060, y: 760, size: 6 },
-    { t: "Skald Head", x: 1395, y: 805, size: 6 },
+    { t: "The Jarl's Ness", x: 1384, y: 790, size: 5 },
     { t: "The Eldscarp", x: 520, y: 690, size: 6 },
     { t: "The Sallow Marshes", x: 760, y: 1150, size: 6 },
     { t: "THE HOARFIRTH", x: 1290, y: 985, size: 10 },
@@ -442,7 +483,7 @@ export default {
     { t: "Mourn Bay", x: 1300, y: 1405, size: 6 }, { t: "The Salt Bight", x: 1450, y: 1300, size: 5 },
     { t: "Gull Bay", x: 200, y: 1120, size: 6 },
     { t: "The Aldwater Delta", x: 420, y: 1350, size: 6 },
-    { t: "The Bramble Bight", x: 440, y: 230, size: 8 }, { t: "Ashcrown", x: 230, y: 250, size: 7 }, { t: "The Raven Strait", x: 300, y: 318, size: 5 },
+    { t: "The Bramble Bight", x: 455, y: 255, size: 8 }, { t: "The Ravenbeak", x: 585, y: 192, size: 5 }, { t: "Ashcrown", x: 230, y: 250, size: 7 }, { t: "The Raven Strait", x: 300, y: 318, size: 5 },
     { t: "The Kraken Ness", x: 1428, y: 592, size: 5 },
     { t: "Wolfrun Bay", x: 190, y: 545, size: 8 },
     { t: "The Whale Road", x: 1000, y: 40, size: 11 },
@@ -505,11 +546,11 @@ export default {
     ir3: [655, 900],           // Ironford, on the Aldwater below the Citadel
     kestrel: [740, 880],       // Kestrel Head, the sea-keep over the bay's head
     ir4: [690, 795],
-    coldwater: [750, 710],     // on the Aldwater above the Citadel
+    coldwater: [735, 697],     // on the Aldwater where it parts round the Citadel's island (round 4: was 750,710)
     crowstair: [840, 690],
-    wardenmoor: [925, 755],
+    wardenmoor: [935, 735],  // (round 4: was 925,755, so the march turns at Blackcliff)
     blackcliff: [958, 824],    // the cliffs over Crow Cove's head
-    undercliff: [875, 855],
-    ir5: [790, 800],           // the Citadel Gate, on the Aldwater's island
+    undercliff: [862, 806],    // (round 4: was 875,855; the island moved north, the last leg would be 170)
+    ir5: [786, 742],           // the Citadel Gate, on the Aldwater's island (round 4: was 790,800)
   },
 };
