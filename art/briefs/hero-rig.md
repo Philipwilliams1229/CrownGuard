@@ -356,3 +356,10 @@ Then: "CAN YOU MAKE THE COWL a bit of a darker shade of green too? Theres like a
 Aldric's page rebuilt as Wren's (owner, relayed by the handover session: "pull up the character animation sheet like wrens"):
 `hero-rig-page.mjs ... prev=v12 notes=art/briefs/hero-rig-notes-aldric-1.json` filtered to his two sections, same Artifact
 (https://claude.ai/artifact/Dm6qs4RFW63379xU75JX3w): game today | before this session (`-v12`) | now, size / speed controls.
+
+## Ysolde's own session (2026-12-14, a session just for Ysolde, as for Aldric and Wren; her own page, private Artifact
+"Ysolde animations", https://claude.ai/artifact/LsyAggSwAdf7P68jQrSiqB)
+Published as she stands (unchanged since the fifth pass, "ysolde looks great"): `hero-rig-page.mjs ... prev=v11` filtered to her
+two sections; weak spots `art/briefs/hero-rig-notes-ysolde-1.json` (walking, the hair swings out behind as one flat white sheet;
+toward us it flicks to one side only; from behind the back of her head is a flat white shape; talk is small; the greeting hand
+can read as two fingers up). Checks: 0 problems on both files. Awaiting the owner's notes.
