@@ -407,7 +407,7 @@ export const drawSide = (sh, F, o = {}) => {
 // (concept/hero-rig-wren.js), the walk on viewPose's timing: the lifted leg bends, its knee a pixel out and its boot rising up
 // to 3-4 px; the planted leg straight under its hip; the hips (and the body over them) shift over the planted foot
 const liftLegs = (V) => {
-  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1) * 0.4;   // a heavy captain: at most half a px over the planted foot
+  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = 0 * plant.side * d;   // (owner: "just make them symmetrical"): no shift over the planted foot, so the planted legs are an exact mirror pair   // a heavy captain: at most half a px over the planted foot
   for (const l of V.legs) {
     l.hip = [l.hip[0] + shift, l.hip[1]];
     const up = Math.min(3.6, l.lift * 1.15);
@@ -424,12 +424,12 @@ const liftLegs = (V) => {
   return V;
 };
 const drawView = (sh, F, s) => {
-  const V = liftLegs(viewPose(F, BONES, s, { sway: 0.1, hipW: 3.4, footW: 3.4 }))   /* owner: "a little less wide overall", then "narrower still": the stance 4.3 -> 3.4 a side (slimmer legs, 7-px feet), the arms and pauldrons ~2 px in, the trunk block 15.2 -> 12 px, the cape ~2 px slimmer */   /* the legs close together under him, as the idle stands */, { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
+  const V = liftLegs(viewPose(F, BONES, s, { sway: 0, hipW: 4.5, footW: 4.5 }))   /* symmetric: no sway, hips and feet +-4.5 (whole grid columns either side of the centre line), a 2-px gap between the 7-px feet */   /* owner: "a little less wide overall", then "narrower still": the stance 4.3 -> 3.4 a side (slimmer legs, 7-px feet), the arms and pauldrons ~2 px in, the trunk block 15.2 -> 12 px, the cape ~2 px slimmer */   /* the legs close together under him, as the idle stands */, { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
   // the near (halberd) arm HANGS from a pauldron seated level with the other one, down to the fist on the haft at his hip
-  const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 8.1, bob + 10.5], el = [tx + rs * 7.2, bob + 5.6], shN = [tx + rs * 6.2, bob + 0.9];   /* owner (v8, the halberd side): the upper arm hangs against the trunk, the haft close beside him, the fist at the end of a short forearm, no gap */   // the idle's span: pauldrons stand out past the chest
+  const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 11, bob + 10.5], el = [tx + rs * 7.4, bob + 5.6], shN = [tx + rs * 6.2, bob + 0.9];   /* the fist carries the haft OUT past the foot (owner: its lower end ran over the outer edge of the foot and read pigeon-toed): at x 11 with the haft straight up, a px of grass between haft and foot */   /* owner (v8, the halberd side): the upper arm hangs against the trunk, the haft close beside him, the fist at the end of a short forearm, no gap */   // the idle's span: pauldrons stand out past the chest
   // the far arm swings free, as in the side march (viewPose's arm: the hand rises and falls with its swing)
   const fA = V.arms.find((q) => !q.near), shF = [tx + ls * 5.7, bob + 0.9], elF = [tx + ls * 6.9, (bob + 0.9 + fA.hd[1]) / 2 - 0.2], hdF = [tx + ls * 6.8, fA.hd[1]];   // the free arm hangs AGAINST his side (owner, v8: no green between arm and trunk)
-  const a = rs * 0.1, front = s > 0, p = sk.p;   // the game's views: the slanted haft seen end-on, leaning a touch out past the near shoulder
+  const a = 0, front = s > 0, p = sk.p;   // the haft straight up toward us / away: leaning out at the top put its butt in over the foot   // the game's views: the slanted haft seen end-on, leaning a touch out past the near shoulder
   // the 360 Halberd Sweep's turned frames: the halberd held out LEVEL in both hands at his waist (p.yaw, as in the side view), his
   // left hand out from under the cape on it
   const LVv = p.yaw != null && (p.tilt ?? 0) < 0.999 ? levelHaft(p, a) : null;
@@ -459,7 +459,7 @@ const drawView = (sh, F, s) => {
   for (const l of [...V.legs].sort((p, q) => (q.fwd - p.fwd) * s)) {
     const z = Z.legs + (l.fwd * s < 0 ? 0.5 : 0);
     // Aldric's plated leg toward us (his small welded knee plate); from behind no knee plate (owner): a 1-px line where thigh meets calf
-    plateLeg(sh, l.hip, l.knee, l.foot, z, front ? [l.knee[0], l.knee[1] + 0.3] : null, [3.1, 2.7, 2.7, 3.0]);   // slimmer toward us / away
+    plateLeg(sh, l.hip, l.knee, l.foot, z, front ? [l.knee[0], l.knee[1] + 0.3] : null, [2.8, 2.6, 2.6, 2.9]);   // slimmer toward us / away (outer edge inside the tabard's width)
     if (!front) sh.line([l.knee[0] - 2, l.knee[1]], [l.knee[0] + 2, l.knee[1]], "a", z + 0.05);
     const up = l.lift > 0.8;   // Aldric's feet: toward us the rounded toe cap wider than the greave, from behind the heel
     sh.stamp(front ? (up ? FOOT_F2U : FOOT_F2) : (up ? HEEL_U : HEEL), l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: up ? 2 : 3 });   // centred on the shin: 7 wide on column 3 (the slimmer legs: one px past the greave each side)
