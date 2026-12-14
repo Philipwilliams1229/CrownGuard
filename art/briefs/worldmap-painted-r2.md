@@ -30,3 +30,13 @@ look-fix-look, report with checks / shots / weak / NOT CHECKED). Map units; the 
    make it a real river (layout + water painter) along that line, and move the castle's north part up (north) so no
    wall stands in it.
 Not answered by the owner: the Marshal's Wall shore to shore; the short yellow line by Kingshold's south-west wall.
+
+## Later the same day (relayed by the parent session, the owner's words)
+
+- "Yellow mark was accidental": ignore the short yellow line by Kingshold's south-west wall.
+- "Yes to the long wall": the Marshal's Wall runs shore to shore across the fen's neck, fitted to the new fen shape,
+  with a gate where the march passes.
+- "Let's put a similar fortified wall at the opening in the mountains where the river comes theough": read as the
+  Kingsgate Gorge (the Aldwater through the Greywall). A wall cliff to cliff, a water gate for the river, the same
+  masonry family as the long wall. This also settles that the Aldwater keeps its gorge. New file
+  `mapgen/places/crown-kingsgate.js`; say on the page which opening it stands at so the owner can correct it.
