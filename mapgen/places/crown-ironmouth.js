@@ -1,0 +1,358 @@
+// ============ THE WORLD MAP: IRONMOUTH, the Crownlands' mid-chapter boss seat (a place; the paint run, 2026-12-14) ============
+// Stop `ironmouth` (878, 641), water kind river, level 8 in the map's order. Where the Iron Marches' road meets the
+// Aldwater, upstream (north-east) of Kingshold: a fortified river town STRADDLING the river, long and low along the
+// water, never a ring (Kingshold is the round one with the dark citadel).
+//   - the bridge-castle: the march's own stone bridge (roads.js paints the deck; the stop sits ON it) with a gatehouse
+//     standing on the deck's north end (kit gate(), its arch over the road, onRoad)
+//   - the chain towers at the town's upstream end: a tall square chain-keep on the north-west bank (the one tall thing)
+//     and a drum tower on the south-east bank, the iron boom across the water between them (painted on the water)
+//   - an irregular town wall of straight runs following the banks: the north quarter from the west gate (two drums
+//     flanking the march) round to the chain-keep; the south quarter from the bank downstream round to the south gate
+//     on the march (kit gate, auto where the march crosses) and up to the south chain tower
+//   - quays (a stone band on the bank inside the walls), warehouses gable-on along them, two treadwheel cranes, barges
+//   - the foundry quarter on the south bank east of the march: dark soot roofs, a foundry hall with a smoking stack,
+//     smithies with chimneys
+//   - outside the west gate, north of the march: the Marshal's muster yard (trampled ground, tents, a fire, pennants)
+// Streets: the march is the main street on both banks; a north back street, a street up the north bank to the keep,
+// a south riverside lane and the foundry street (ways, kind "street"). Houses stand in rows along them.
+// SEAM SAFETY: every position is a world constant or comes from world lookups (W.bridges, onWay, rivIx, hidesStop);
+// the item list is planned once per world (cached on W) and emitted whole to every window whose rect holds its foot.
+import { R, hx, mix, clamp, h2, vn, bay, dSeg } from "../kit/core.js";
+import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
+import { tower, keep, gate, wallRun, camp, emit, hidesStop } from "../kit/sites.js";
+import { houseSprite, hamlet } from "../kit/settle.js";
+import { onWay } from "../world.js";
+
+const OWN = "place:ironmouth";
+const STOP = [878, 641];
+// the Aldwater's centre line here (world.js's river, sampled), north-east to south-west; half-width ~2.1
+const RIVER = [[918, 617.25], [910, 622.25], [902, 627.25], [894, 632], [886, 636.75], [878, 641], [870, 644.75], [862, 647.5], [854, 651.75], [846, 655], [838, 658.5]];
+// the walls (straight runs, world units). North quarter: A from the bank to the west gate's south drum; B from the west
+// gate's north drum round to the chain-keep. South quarter: S from the bank downstream round to the south chain tower.
+// Two wedges offset along the river (never an oval): the north quarter wide at its west gate, narrowing to the keep;
+// the south quarter narrow at its downstream tip, widening east to the foundry quarter.
+const WALL_A = [[850.0, 636.9], [849.4, 643.6], [850.8, 649.4]];
+const WALL_B = [[850.0, 631.1], [853.5, 624.6], [898.4, 619.9]];
+// the south wall stops either side of the march (so no piece of it stands on the road); our gate fills the gap
+const WALL_S1 = [[864.6, 650.4], [866.2, 655.6], [878.5, 652.95]];
+const WALL_S2 = [[884.0, 651.7], [910.0, 646.0], [909.4, 637.2], [906.2, 632.4]];
+const WALL_S = [...WALL_S1, ...WALL_S2];
+const GATE_S = [881.25, 652.4];
+const KEEP = [900.6, 623.4];          // the chain-keep's foot (front middle) on the north-west bank
+const CHAIN_S = [905.6, 631.4];       // the south chain tower
+// the quarters (claims and the cobbled ground), closed through the river's middle
+const NWP = [...WALL_B, KEEP, ...RIVER.slice(2, 9), ...WALL_A.slice().reverse()];
+const SEP = [...WALL_S, ...RIVER.slice(2, 8)];
+// open ground before the walls (no farm or hamlet leaning on them; the woods and fields keep off too)
+const GLACIS = [[846.0, 619.0], [853.0, 617.0], [898.0, 613.0], [906.0, 618.0], [913.5, 630.0], [915.5, 648.0], [881.0, 658.5], [866.0, 661.0], [858.0, 656.0], [846.5, 655.5], [845.5, 637.0]];
+const YARD = [[827.6, 631.4], [828.6, 621.6], [837.0, 619.9], [844.0, 620.6], [846.0, 624.6], [845.6, 631.2]];
+// the streets
+const ST_BACK = [[852.4, 634.0], [858.0, 629.4], [874.0, 627.3], [889.0, 625.6], [896.4, 624.8]];
+const ST_NE = [[875.0, 634.6], [880.6, 629.6], [884.0, 626.3]];
+const ST_X = [[867.0, 651.6], [872.0, 650.4], [880.1, 648.2], [892.0, 645.0], [905.5, 639.6]];
+// the wall's towers (ours, not the kit's): [x, y, r, h, banner]
+const TOWERS = [[850.0, 631.1, 4, 16, 1], [850.0, 636.9, 4, 16, 0], [850.8, 649.4, 4, 15, 0], [853.5, 624.6, 4, 14, 0],
+  [864.6, 623.4, 3, 12, 0], [875.6, 622.2, 3, 12, 0], [886.7, 621.0, 3, 12, 0],
+  [864.6, 650.4, 4, 15, 0], [866.2, 655.6, 4, 14, 0], [873.6, 654.0, 3, 12, 0], [895.4, 649.2, 3, 12, 0], [910.0, 646.0, 5, 15, 1], [909.4, 637.2, 3, 13, 0]];
+
+// ---------------------------------------------------------------- palettes (the crown style; soot for the foundry)
+const STONE = R("#5a524a", "#80766a", "#a29682", "#c0b4a0", "#d8ceb8", "#e8dfcc");
+const GREY = R("#3c3a40", "#58565a", "#767270", "#958f88", "#b2aba0");
+const TIMB = R("#3a2a20", "#5a4232", "#7a5e48", "#a08468", "#c0a888");
+const SLATE = R("#22242e", "#33374a", "#474e64", "#5f687e", "#7a8498");
+const TILE = R("#3a1c18", "#5c2a20", "#80402c", "#a0583a", "#bc7450");
+const LIME = R("#5a524a", "#80766a", "#a29682", "#c0b4a0", "#d8ceb8");
+const SOOT = R("#18161a", "#26232a", "#36323a", "#48434c", "#5c5660");      // the foundry quarter's roofs
+const DARKST = R("#2e2c30", "#423f44", "#58545a", "#6e6a6e", "#86817f");    // its smoke-stained walls
+const BRICKR = R("#3a2220", "#55302a", "#6e4234", "#8a5640", "#a46c50");
+const SMOKE = R("#646268", "#828088", "#a2a0a4", "#c2c0c2", "#dedcd8");
+const COB = R("#46423c", "#58534b", "#6c665c", "#7e776c", "#91897c");       // the town's cobbles
+const YARDG = R("#4a4230", "#5e553c", "#746a4a", "#8a7f58", "#9e9264");     // trampled ground (sites' crown TRAMP)
+const IRON = hx("#26242c"), IRONL = hx("#5a5866");
+const BANNER = hx("#2c4a9a"), GOLD = hx("#e8b830");
+const rp = (ramp, t) => ramp[clamp(Math.round(t * (ramp.length - 1)), 0, ramp.length - 1)];
+const put = (s, i, j, ramp, t) => sset(s, i, j, rp(ramp, t), clamp(t, 0, 1));
+
+// ---------------------------------------------------------------- small geometry
+const inPoly = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+const lineDist = (L, x, y) => { let d = 1e9; for (let n = 1; n < L.length; n++) d = Math.min(d, dSeg(x, y, L[n - 1][0], L[n - 1][1], L[n][0], L[n][1])); return d; };
+const accOf = (L) => { const a = [0]; for (let n = 1; n < L.length; n++) a.push(a[n - 1] + Math.hypot(L[n][0] - L[n - 1][0], L[n][1] - L[n - 1][1])); return a; };
+const along = (L, acc, s) => {
+  let n = 1; while (n < L.length - 1 && acc[n] < s) n++;
+  const l = acc[n] - acc[n - 1] || 1, t = clamp((s - acc[n - 1]) / l), ux = (L[n][0] - L[n - 1][0]) / l, uy = (L[n][1] - L[n - 1][1]) / l;
+  return { x: L[n - 1][0] + (L[n][0] - L[n - 1][0]) * t, y: L[n - 1][1] + (L[n][1] - L[n - 1][1]) * t, ux, uy };
+};
+const WALLS = [WALL_A, WALL_B, WALL_S1, WALL_S2];
+const wallDist = (x, y) => Math.min(...WALLS.map((L) => lineDist(L, x, y)));
+// the river's edge: + on land (units from the water), - in it (world.js's own river test)
+const edgeOf = (W, x, y) => { const q = W.rivIx.near(x, y, 8); return q ? q.d - q.s.hw : 9; };
+
+// ---------------------------------------------------------------- sprites of our own (4 px a unit, lit by the sun)
+// a barge moored along the flow: a low black-pitched hull, a cargo of ore (dark heap) or bales, a steering oar
+function bargeSprite(kind, lw) {
+  return cached(`im:barge:${kind}:${lw ? 1 : 0}`, () => {
+    const L = 18, s = sprite(L + 2, 9, (L >> 1) + 1, 7);
+    for (let x = 0; x < L; x++) {
+      const end = x < 2 || x > L - 3, y0 = end ? 5 : 4;
+      for (let y = y0; y <= 7; y++) put(s, x + 1, y, TIMB, y === y0 ? 0.75 : y === 7 ? 0.08 : 0.3);
+    }
+    if (kind === "ore") for (let x = 4; x < L - 4; x++) { const hh = x > 6 && x < L - 6 ? 2 : 1; for (let y = 4 - hh; y < 4; y++) put(s, x + 1, y, GREY, (lw ? x < L / 2 : x > L / 2) ? 0.5 : 0.15); }
+    else for (const bx of [4, 8, 12]) for (let x = bx; x < bx + 3; x++) for (let y = 2; y < 4; y++) put(s, x + 1, y, TIMB, y === 2 ? 0.95 : (lw ? x === bx : x === bx + 2) ? 0.85 : 0.6);
+    for (let k = 0; k < 4; k++) sset(s, L - k, 3 - (k >> 1), TIMB[1], 0.3);     // the steering oar over the stern
+    return s;
+  });
+}
+// a treadwheel crane on the quay: a stone foot, the post and jib swung out over the water, a bale on the rope
+function craneSprite(face, lw) {
+  return cached(`im:crane:${face}:${lw ? 1 : 0}`, () => {
+    const s = sprite(18, 24, 6, 22);
+    for (let y = 18; y < 23; y++) for (let x = 3; x < 10; x++) put(s, x, y, STONE, y === 18 ? 0.85 : (lw ? x > 7 : x < 5) ? 0.25 : 0.55);
+    for (let y = 3; y < 18; y++) { put(s, 6, y, TIMB, 0.8); put(s, 7, y, TIMB, 0.3); }
+    for (let k = 0; k < 10; k++) put(s, 7 + k, 3 + (k >> 2), TIMB, k < 2 ? 0.85 : 0.6);
+    for (let y = 6; y < 11; y++) sset(s, 16, y, IRON, 0.2);
+    for (let y = 11; y < 14; y++) for (let x = 15; x < 18; x++) put(s, x, y, TIMB, x === 17 ? 0.35 : 0.8);
+    return face < 0 ? mirror(s) : s;
+  });
+}
+function mirror(s) {
+  const o = sprite(s.w, s.h, s.w - 1 - s.ox, s.oy);
+  for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { o.c[j * s.w + (s.w - 1 - i)] = s.c[j * s.w + i]; o.lk[j * s.w + (s.w - 1 - i)] = s.lk[j * s.w + i]; }
+  return o;
+}
+// the foundry's stack: square brick, a stone cap, soot at the lip (its foot just behind the hall, so the hall hides it)
+function stackSprite(h, lw) {
+  return cached(`im:stack:${h}:${lw ? 1 : 0}`, () => {
+    const s = sprite(6, h + 3, 2, h + 2);
+    for (let y = 2; y <= h + 2; y++) for (let x = 1; x < 5; x++) put(s, x, y, BRICKR, (lw ? x === 1 : x === 4) ? 0.85 : (lw ? x === 4 : x === 1) ? 0.15 : 0.5 - ((y % 3 === 0 && x === 2) ? 0.15 : 0));
+    for (let x = 0; x < 6; x++) { put(s, x, 1, STONE, 0.9); put(s, x, 2, STONE, 0.45); }
+    for (let x = 1; x < 5; x++) sset(s, x, 0, SOOT[0], 0.1);
+    return s;
+  });
+}
+// a plume of smoke leaning east from a stack top hPx above the foot (no ink, no shadow), thinning as it rises
+function smokeSprite(hPx, big) {
+  return cached(`im:smoke:${hPx}:${big ? 1 : 0}`, () => {
+    // it leans WEST (away from the chain-keep and the boom): drawn east-leaning, then mirrored below
+    const W2 = big ? 26 : 18, H2 = big ? 33 : 19, s = sprite(W2, hPx + H2, 5, hPx + H2 - 1), top = H2 - 1;
+    const puffs = big ? [[5, -1, 2.3], [6, -5, 3.1], [7, -9, 3.7], [9, -14, 4.1], [12, -19, 4.2], [15, -24, 3.7], [19, -28, 2.9]]
+                      : [[5, -1, 1.6], [6, -4, 2.2], [7, -8, 2.6], [9, -12, 2.6], [12, -15, 2.0]];
+    puffs.forEach(([cx, cy, r], n) => {
+      const fade = n / puffs.length;
+      for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+        const d = Math.hypot(x - cx, (y - cy) * 1.2) / r; if (d > 1) continue;
+        if (fade > 0.55 && bay(x, y) < (fade - 0.55) * 1.6 + d * 0.35 - 0.1) continue;      // thinning at the top: a dither
+        const t = 0.3 + 0.55 * clamp(-(x - cx) / r * 0.5 - (y - cy) / r * 0.6 + 0.35) + fade * 0.15;
+        sset(s, x, top + y, rp(SMOKE, t), 0.6);
+      }
+    });
+    const m = mirror(s); m.noInk = true; return m;
+  });
+}
+// a pennant on a pole (the muster yard), or a banner pole standing hAbove px over a building's foot
+function flagSprite(hAbove, pole, col, lw) {
+  return cached(`im:flag:${hAbove}:${pole}:${col.join()}:${lw ? 1 : 0}`, () => {
+    const s = sprite(7, hAbove + pole + 4, 1, hAbove + pole + 3), top = 1;
+    for (let j = top; j < top + pole + 1; j++) sset(s, 1, j, TIMB[1], 0.4);
+    for (let j = 0; j < 3; j++) for (let i = 2; i < 7 - j * 1.5; i++) sset(s, i, top + j, j === 0 ? mix(col, [255, 255, 255], 0.2) : col, j === 0 ? 0.85 : 0.6);
+    sset(s, 3, top + 1, GOLD, 0.9);
+    s.noInk = true; return s;
+  });
+}
+
+// ---------------------------------------------------------------- the plan (once a world; world values only)
+function plan(W) {
+  if (W._ironmouth) return W._ironmouth;
+  const P = { houses: [], quays: [], specials: [] };
+  const taken = [];                              // top-view rects [x0, y0, x1, y1] of what stands
+  const free = (r, gap = 0.25) => !taken.some((q) => r[0] < q[2] + gap && r[2] > q[0] - gap && r[1] < q[3] + gap && r[3] > q[1] - gap);
+  const inTown = (x, y) => inPoly(NWP, x, y) || inPoly(SEP, x, y);
+  // a building with its foot (front middle) at (x, y), wPx wide, dPx deep (top view), hPx tall over all
+  const fits = (x, y, wPx, dPx, hPx, o = {}) => {
+    const r = [x - wPx / 8, y - dPx / 4 - 0.15, x + wPx / 8, y];
+    for (const [cx, cy] of [[r[0], r[1]], [r[2], r[1]], [r[0], r[3]], [r[2], r[3]], [x, y - dPx / 8]]) {
+      if (!inTown(cx, cy) || wallDist(cx, cy) < (o.wallGap ?? 1.4)) return null;
+      if (W.waterAt(cx, cy) || edgeOf(W, cx, cy) < (o.edge ?? 1.5)) return null;
+      if (onWay(W, cx, cy, 0.25)) return null;
+    }
+    if (onWay(W, x, y, 0.95)) return null;
+    if (hidesStop(W, x, y, hPx, wPx + 2)) return null;
+    if (!free(r, o.gap)) return null;
+    return r;
+  };
+  const place = (list, it) => { const r = fits(it.x, it.y, it.wPx, it.dPx, it.hPx, it); if (!r) return false; taken.push(r); list.push(it); return true; };
+  for (const [x, y, r] of TOWERS) taken.push([x - r / 4 - 0.4, y - r / 4 - 0.6, x + r / 4 + 0.4, y + 0.3]);
+  // the landmarks first
+  P.specials.push({ t: "keep", x: KEEP[0], y: KEEP[1] }); taken.push([KEEP[0] - 2.1, KEEP[1] - 2.3, KEEP[0] + 2.1, KEEP[1]]);
+  P.specials.push({ t: "ctower", x: CHAIN_S[0], y: CHAIN_S[1] }); taken.push([CHAIN_S[0] - 1.4, CHAIN_S[1] - 1, CHAIN_S[0] + 1.4, CHAIN_S[1]]);
+  const big = [
+    { t: "church", x: 866.0, y: 626.45, wPx: 14, dPx: 5, hPx: 24, wallGap: 1.2, look: { w: 14, d: 5, wh: 6, roof: SLATE, wall: STONE, tower: "battle" } },
+    { t: "hall", x: 881.6, y: 624.5, wallGap: 1.2, wPx: 15, dPx: 6, hPx: 16, look: { w: 15, d: 6, wh: 6, roof: SLATE, wall: LIME, chim: true } },
+    { t: "foundry", x: 898.5, y: 640.2, wPx: 19, dPx: 7, hPx: 18, look: { w: 19, d: 7, wh: 6, roof: SOOT, wall: DARKST, gable: false, big: true } },
+    { t: "forge", x: 887.5, y: 644.2, wPx: 11, dPx: 6, hPx: 14, look: { w: 11, d: 6, wh: 5, roof: SOOT, wall: DARKST, chim: true } },
+    { t: "forge", x: 896.5, y: 646.3, wallGap: 1.2, wPx: 10, dPx: 5, hPx: 13, look: { w: 10, d: 5, wh: 5, roof: SOOT, wall: DARKST, chim: true } },
+
+  ];
+  for (const b of big) if (place(P.specials, b) && b.t === "foundry") {
+    P.specials.push({ t: "stack", x: b.x + 2.2, y: b.y - b.dPx / 4 - 0.25, h: 24, big: true });
+  }
+  // the quays: warehouses gable-on to the water, cranes, barges (each bank's stretch inside the walls)
+  const racc = accOf(RIVER);
+  const bank = (side, s0, s1, step, seed) => {
+    for (let s = s0; s < s1; s += step) {
+      const p = along(RIVER, racc, s), nx = -p.uy * side, ny = p.ux * side;          // side +1: the north-west bank
+      const k = h2(Math.round(s * 10), side, seed), w = 11 + Math.floor(k * 4), d = 6;
+      const off = 2.1 + 1.45 + 0.7 + (ny < 0 ? 0 : d / 4 + 0.1);
+      const it = { t: "ware", x: p.x + nx * off, y: p.y + ny * off, wPx: w, dPx: d, hPx: 16, edge: 0.95, gap: 0.35,
+        look: { w, d, wh: 5, roof: k < 0.55 ? TILE : SLATE, wall: k < 0.3 ? TIMB : LIME, gable: true, big: true } };
+      place(P.quays, it);
+    }
+  };
+  // NW bank: below the bridge (downstream) and above it up to the keep; SE bank: both sides of the bridge
+  const sAt = (x) => { let best = 0, bd = 1e9; for (let s = 0; s < racc.at(-1); s += 0.5) { const p = along(RIVER, racc, s); const d = Math.abs(p.x - x); if (d < bd) { bd = d; best = s; } } return best; };
+  bank(-1, sAt(903), sAt(882), 3.6, 11); bank(-1, sAt(873), sAt(848), 3.5, 13);
+  bank(1, sAt(900), sAt(884), 3.7, 17); bank(1, sAt(874), sAt(856), 3.6, 19);
+  // cranes on the quay's edge, barges moored along the flow
+  for (const [x, side, face] of [[870.0, -1, -1], [891.5, 1, 1]]) {
+    const p = along(RIVER, racc, sAt(x)), nx = -p.uy * side, ny = p.ux * side, off = 2.1 + 0.55;
+    P.specials.push({ t: "crane", x: p.x + nx * off, y: p.y + ny * off, face: ny < 0 ? face : face });
+  }
+  for (const [x, side, kind] of [[855.5, 1, "ore"], [889.5, -1, "bales"], [894.5, 1, "ore"]]) {
+    const p = along(RIVER, racc, sAt(x)), nx = -p.uy * side, ny = p.ux * side, off = 0.95;
+    P.specials.push({ t: "barge", x: p.x + nx * off, y: p.y + ny * off, kind });
+  }
+  // houses in rows along the streets (the march is the main street on both banks)
+  const MAIN_N = [[850.6, 634.0], [874.0, 634.0]];
+  const streets = [[MAIN_N, 1.5], [ST_BACK, 0.9], [ST_NE, 0.9], [ST_X, 0.9]];
+  let seed = 1;
+  for (const [L, hw] of streets) {
+    const acc = accOf(L), tot = acc.at(-1);
+    for (const side of [1, -1]) for (const row of [0, 1, 2]) {
+      let s = 0.6 + h2(seed, row, 5) * 1.2;
+      while (s < tot - 0.6) {
+        seed++;
+        const p = along(L, acc, s), nx = -p.uy * side, ny = p.ux * side;
+        const k = h2(seed, side + 3, 7), k2 = h2(seed, row, 9);
+        const soot = L === ST_X && p.x > 882 && k2 < 0.8;
+        const w = 7 + Math.floor(k * 4), d = 5 + (k2 > 0.5 ? 1 : 0), wh = 4 + (k2 > 0.7 ? 1 : 0);
+        const north = ny < 0, off = hw + (north ? 0.95 : 0.6 + d / 4) + row * (1.2 + d / 4 + 0.35);
+        const pair = Math.floor(h2(seed, 1, 13) * 5);
+        const look = soot ? { w, d, wh, roof: SOOT, wall: k < 0.5 ? DARKST : GREY, chim: k2 < 0.4 }
+          : { w, d, wh, roof: [SLATE, TILE, SLATE, TILE, SLATE][pair], wall: [STONE, LIME, LIME, STONE, LIME][pair], gable: k2 > 0.78, chim: k > 0.55 };
+        const it = { t: "house", x: p.x + nx * off, y: p.y + ny * off, wPx: w, dPx: d, hPx: d + wh + 4, look, gap: 0.2 };
+        if (place(P.houses, it)) s += w / 4 + 0.3 + h2(seed, 2, 3) * 0.35;
+        else s += 0.8;
+      }
+    }
+  }
+  // the bridge's gatehouse: on the deck's north end, just clear of the marker's keep-out
+  P.bridge = null;
+  for (const b of W.bridges || []) {
+    if (b.kind !== "bridge" || Math.hypot(b.x - STOP[0], b.y - STOP[1]) > 3) continue;
+    const [sx, sy, nx_, ny_] = b.ay > b.by ? [b.ax, b.ay, b.bx, b.by] : [b.bx, b.by, b.ax, b.ay];
+    const t = clamp((sy - (STOP[1] - 2.3)) / (sy - ny_ || 1), 0, 1);
+    P.bridge = { x: sx + (nx_ - sx) * t, y: sy + (ny_ - sy) * t };
+  }
+  W._ironmouth = P;
+  return P;
+}
+
+// ---------------------------------------------------------------- build: claims and streets
+function build(W, M) {
+  M.claim(W, { pts: NWP, noTrees: true }, OWN);
+  M.claim(W, { pts: SEP, noTrees: true }, OWN);
+  M.claim(W, { pts: YARD, noTrees: true }, OWN);
+  M.claim(W, { pts: GLACIS, noTrees: true }, OWN);
+  // the suburb outside the south gate, along the march (crofts behind; it also keeps the default pass's village from
+  // laying its lane out of our gate along the wall)
+  hamlet(W, M, { street: [[882.0, 656.6], [882.8, 659.8], [883.4, 662.9], [883.9, 666.1], [884.4, 669.4], [884.7, 672.9]], style: "crown", owner: OWN, n: 6, seed: 877 });
+  for (const L of [ST_BACK, ST_NE, ST_X]) M.addWay(W, { pts: L, kind: "street", hw: 0.9, owner: OWN });
+}
+
+// ---------------------------------------------------------------- the ground: cobbles, quays, the yard, the boom
+const BOOM = [KEEP[0], KEEP[1] - 0.2, CHAIN_S[0], CHAIN_S[1] - 0.2];
+const BB = [824, 612, 916, 662];
+function ground(S, W) {
+  if (S.px < 1) return;
+  const { gw, gh } = S, L2 = S.sun.L[2];
+  const xL = S.xs(0), xR = S.xs(gw - 1), yT = S.ys(0), yB = S.ys(gh - 1);
+  if (xR < BB[0] || xL > BB[2] || yB < BB[1] || yT > BB[3]) return;
+  const set = (k, c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
+  const bl = Math.hypot(BOOM[2] - BOOM[0], BOOM[3] - BOOM[1]), bux = (BOOM[2] - BOOM[0]) / bl, buy = (BOOM[3] - BOOM[1]) / bl;
+  for (let j = 0; j < gh; j++) {
+    const y = S.ys(j); if (y < BB[1] || y > BB[3]) continue;
+    const ay = S.AY + j - 1;
+    for (let i = 0; i < gw; i++) {
+      const x = S.xs(i); if (x < BB[0] || x > BB[2]) continue;
+      const k = j * gw + i, ax = S.AX + i - 1;
+      // the boom: a chain of iron links on log floats, from the keep's foot to the south tower, over water and bank
+      const bu = (x - BOOM[0]) * bux + (y - BOOM[1]) * buy, bv = -(x - BOOM[0]) * buy + (y - BOOM[1]) * bux;
+      if (bu > -0.2 && bu < bl + 0.2) {
+        const fl = Math.abs(((bu + 0.65) % 1.3) - 0.65);
+        if (S.kind[k] !== 0 && fl < 0.42 && Math.abs(bv) < 0.5) { set(k, fl > 0.3 ? TIMB[0] : rp(TIMB, bv < -0.1 ? 0.95 : 0.6)); S.noTree[k] = 1; continue; }
+        if (Math.abs(bv) < 0.3) { set(k, Math.abs(bv) < 0.12 || ((ax + ay) & 1) ? IRON : IRONL); S.noTree[k] = 1; continue; }
+      }
+      if (S.kind[k] !== 0) continue;
+      const lt = S.light[k] - L2, li = S.shade[k] || lt < -0.08 ? -1 : lt > 0.06 ? 1 : 0;
+      if (inPoly(YARD, x, y)) {
+        const e = Math.min(lineDist([...YARD, YARD[0]], x, y), 9) + (vn(x * 0.8, y * 0.8, 931) - 0.5) * 0.9;
+        if (e > 0.35 || bay(ax, ay) < e / 0.35) { set(k, vn(x * 1.1, y * 1.1, 933) > 0.62 ? YARDG[1 + li] : YARDG[2 + li]); S.noTree[k] = 1; }
+        continue;
+      }
+      if (!(inPoly(NWP, x, y) || inPoly(SEP, x, y))) continue;
+      S.noTree[k] = 1;
+      const e = edgeOf(W, x, y);
+      if (e < 1.35) {      // the quay: dressed stone slabs, a dark lip over the water, a lit coping behind it
+        const c = e < 0.28 ? STONE[1] : e > 1.12 ? STONE[2 + (li > 0 ? 1 : 0)] : ((Math.floor(x * 1.1) + Math.floor(y * 1.1)) & 1) ? STONE[3 + (li > 0 ? 1 : 0)] : STONE[3];
+        set(k, c); continue;
+      }
+      const wd = wallDist(x, y);
+      if (wd < 1.1) { set(k, COB[li < 0 ? 0 : 1]); continue; }                   // the wall's footing in its own shade
+      const n = vn(x * 2.3, y * 2.3, 941), m = vn(x * 0.45, y * 0.45, 943);
+      set(k, n > 0.64 ? COB[1 + li + 1] : n < 0.3 ? COB[1 + li] : COB[2 + li + (m > 0.7 ? 1 : 0) - (m > 0.7 && li > 0 ? 1 : 0)]);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- the sprites
+function sprites(Q, W) {
+  if (Q.px < 1) return;
+  if (Q.x1 < BB[0] - 10 || Q.x0 > BB[2] + 10 || Q.y1 < BB[1] - 10 || Q.y0 > BB[3] + 10) return;
+  const P = plan(W), sun = Q.sun, lw = sunLeft(sun), items = [], sid = sun.id || "noon";
+  const H = (o) => cached(`im:h:${o.w}:${o.d}:${o.wh}:${o.roof[2].join()}:${o.wall[2].join()}:${o.gable ? 1 : 0}:${o.chim ? 1 : 0}:${o.tower || ""}:${o.big ? 1 : 0}:${sid}`, () => houseSprite(o, sun));
+  // the walls (no kit towers: ours stand where we put them), the south gate where the march crosses
+  const wopt = { W, px: Q.px, sun, h: 9, towers: false };
+  items.push(...wallRun(WALL_A, "crown", { ...wopt, gates: false, id: "ironmouth:wallA", key: "im:wallA" }));
+  items.push(...wallRun(WALL_B, "crown", { ...wopt, gates: false, id: "ironmouth:wallB", key: "im:wallB" }));
+  items.push(...wallRun(WALL_S1, "crown", { ...wopt, gates: false, id: "ironmouth:wallS1", key: "im:wallS1" }));
+  items.push(...wallRun(WALL_S2, "crown", { ...wopt, gates: false, id: "ironmouth:wallS2", key: "im:wallS2" }));
+  items.push({ x: GATE_S[0], y: GATE_S[1], s: gate("crown", { w: 19, h: 13, sun }), foot: 1, onRoad: true, id: "ironmouth:southgate" });
+  const T = (x, y, r, h, top, banner) => items.push({ x, y, s: tower("crown", { r, h, top, banner, sun }), foot: (r + 0.5) / 4, id: "ironmouth:tower" });
+  for (const [x, y, r, h, b] of TOWERS) T(x, y, r, h, "cone", !!b);       // the west gate's two drums stand either side of the march
+  // the chain-keep, its banner; the south chain tower
+  for (const sp of P.specials) {
+    if (sp.t === "keep") {
+      items.push({ x: sp.x, y: sp.y, s: keep("crown", { w: 16, d: 8, h: 30, sun }), foot: 1.8, id: "ironmouth:keep" });
+      items.push({ x: sp.x, y: sp.y + 0.02, s: flagSprite(30 + 8 + 1, 7, BANNER, lw), foot: 0.2, shadow: 0, id: "ironmouth:keepflag" });
+    } else if (sp.t === "ctower") items.push({ x: sp.x, y: sp.y, s: tower("crown", { r: 5, h: 20, top: "cone", banner: true, sun }), foot: 1.3, id: "ironmouth:chaintower" });
+    else if (sp.t === "stack") {
+      items.push({ x: sp.x, y: sp.y, s: stackSprite(sp.h, lw), foot: 0.5, id: "ironmouth:stack" });
+      items.push({ x: sp.x, y: sp.y + 0.01, s: smokeSprite(sp.h + 3, sp.big), foot: 0.2, shadow: 0, ink: 0, id: "ironmouth:smoke" });
+    } else if (sp.t === "crane") items.push({ x: sp.x, y: sp.y, s: craneSprite(sp.face, lw), foot: 0.6, id: "ironmouth:crane" });
+    else if (sp.t === "barge") items.push({ x: sp.x, y: sp.y, s: bargeSprite(sp.kind, lw), foot: 0.4, shadow: 0.3, id: "ironmouth:barge" });
+    else if (sp.look) {
+      items.push({ x: sp.x, y: sp.y, s: H(sp.look), foot: 0.9, id: "ironmouth:" + sp.t });
+      if (sp.t === "forge") items.push({ x: sp.x + sp.wPx / 8 - 0.6, y: sp.y - sp.dPx / 4 + 0.05, s: smokeSprite(sp.dPx + sp.look.wh + 5, false), foot: 0.2, shadow: 0, ink: 0, id: "ironmouth:smoke" });
+    }
+  }
+  for (const it of P.quays) items.push({ x: it.x, y: it.y, s: H(it.look), foot: 0.9, id: "ironmouth:ware" });
+  for (const it of P.houses) items.push({ x: it.x, y: it.y, s: H(it.look), foot: 0.9, id: "ironmouth:house" });
+  // the bridge-castle's gatehouse, standing on the deck (the road runs through its arch)
+  if (P.bridge) items.push({ x: P.bridge.x, y: P.bridge.y, s: gate("crown", { w: 17, h: 13, sun }), foot: 1, onRoad: true, id: "ironmouth:bridgegate" });
+  // the muster yard outside the west gate: tents round a fire, stakes, the Marshal's pennants
+  items.push(...camp("crown", { W, px: Q.px, sun, x: 836.0, y: 626.0, r: 5.2, n: 7, seed: 41, id: "ironmouth:muster" }));
+  for (const [x, y, c] of [[830.0, 623.0, BANNER], [842.6, 622.0, hx("#8a2222")], [832.6, 630.0, hx("#8a2222")], [843.6, 629.6, BANNER]])
+    items.push({ x, y, s: flagSprite(0, 11, c, lw), foot: 0.2, shadow: 0.5, id: "ironmouth:pennant" });
+  emit(Q, items);
+}
+
+export default { id: "crown-ironmouth", region: "crown", build, layers: [{ name: "ironmouth", before: "roads", fn: ground }], sprites };
