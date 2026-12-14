@@ -22,6 +22,7 @@ import { tower, keep, gate, wallRun, emit, hidesStop, prop } from "../kit/sites.
 import { houseSprite } from "../kit/settle.js";
 import { onWay } from "../world.js";
 import { roadRamp, roadHalf } from "../kit/roads.js";
+import { curtain, drum, drumsAlong, alongAt } from "./crown-masonry.js";
 
 const OWNER = "place:crown-kingshold";
 const C0 = [758, 730];                      // a point inside the island (the rays start here)
@@ -34,10 +35,64 @@ const CAST = { x: 788, y: 720 };            // the castle's front foot (the gate
 const RAMP = { x0: 781.5, x1: 788 };        // the ramp up the rock's south face: its foot (west) .. its head at the gate
 // the squares (polygons, squared to their streets): the citadel square before its gate (the Citadel Gate's stop stands
 // in it), the market where the north street leaves the high street
-const SQ = [[[779.2, 738.6], [793.6, 738.4], [795.2, 746.8], [777.6, 747.8]], [[745.4, 740.4], [757.8, 739.8], [757.8, 750.6], [745.2, 751.8]]];
+// (painted r4 note 3, "buff out the market area a bit more": the market nearly three times its old size, its south edge
+// along the march, its north edge under the first terrace's foot)
+const SQ = [[[779.2, 738.6], [793.6, 738.4], [795.2, 746.8], [777.6, 747.8]], [[740.4, 737.6], [762.6, 737.2], [763.2, 748.4], [751.8, 751.7], [740.6, 755.2]]];
+const MKT = { x0: 740.4, x1: 763, y0: 737.4, y1: 752 };
 const inSq = (x, y, pad = 0) => SQ.some((P) => inPoly(P, x, y) || (pad > 0 && polyD(P, x, y) < pad));
 const CLOSE = { x0: 718.5, y0: 701, x1: 747.5, y1: 719 };   // the cathedral close (the north-west quarter)
 const CATH = { x: 734, y: 715.5 };          // the cathedral's foot: the south transept's portal (the crossing 4.5 north)
+// THE TERRACES (painted r4 note 3: "make the city more tiered, like the steps going from greenwood to crown lands"): the
+// city climbs from the river-side quarters in the south to the castle's rock in two broad steps, each riser an irregular
+// run across the island (a jog every few units, following the streets: the cross street runs along the middle tier, the
+// cathedral close stands on the top one), rising to the NORTH so its face looks south at the camera. Each riser is part
+// crag, part retaining wall; the main streets climb it by a ramp, the lanes by a flight of steps. h: each step's rise.
+const TIERS = [
+  { h: 3.4, seed: 1001, pts: [[688, 742.4], [702, 741.4], [713, 739.6], [724, 736.2], [736, 735.4], [748, 735.6], [758, 735.2], [766, 733.6], [774, 731.4], [790, 731.2], [800, 732.6], [812, 733.4], [832, 734]] },
+  { h: 3.4, seed: 1003, pts: [[688, 725], [702, 724.2], [713, 722.6], [726, 721.8], [740, 721.6], [752, 720.6], [760, 719.4], [769, 717.4], [790, 714], [832, 714]] },
+];
+const lineY = (P, x) => { if (x <= P[0][0]) return P[0][1]; for (let n = 1; n < P.length; n++) if (x <= P[n][0]) { const a = P[n - 1], b = P[n]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return P[P.length - 1][1]; };
+// the run's jogs: a hashed offset every 3.6 units, eased between, so no riser is a ruled line
+const jag = (x, s) => { const u = x / 3.6, i = Math.floor(u), f = sstep(0.25, 0.75, u - i); return (lerp(h2(i, s, 1007), h2(i + 1, s, 1007), f) - 0.5) * 1.3; };
+// the nearest street to (x, y): [distance past its kerb, its half-width]
+function wayNear(x, y) {
+  let best = 1e9, hw = 0;
+  for (const s of G.segs) { const d = segD(x, y, s.a, s.b) - s.hw; if (d < best) { best = d; hw = s.hw; } }
+  return [best, hw];
+}
+// the riser's half-width here: a crisp face, widened to a ramp where a main street climbs it, to a flight where a lane does
+function riserW(x, y) {
+  const [wd, hw] = wayNear(x, y);
+  if (wd > 1.5) return 0.32;
+  return lerp(hw >= 0.68 ? 2.4 : 1.0, 0.32, sstep(0.15, 1.5, wd));
+}
+// the terraces' height over the world here (units): 0 by the walls (the town slopes down to its curtain), each step's
+// rise north of its riser; o.d gets the nearest riser's signed distance (> 0 above it), o.T it, o.rw its half-width
+function tierAt(x, y, o) {
+  if (!G || x < G.bb[0] || x > G.bb[2] || y < G.bb[1] || y > G.bb[3]) return 0;
+  const fade = sstep(1.6, 5.5, sdPoly(G.wall, x, y));
+  if (fade <= 0) return 0;
+  let h = 0, bd = 1e9;
+  for (const T of TIERS) {
+    const d = lineY(T.pts, x) + jag(x, T.seed) - y;
+    if (o && Math.abs(d) < Math.abs(bd)) { bd = d; o.T = T; o.d = d; }
+    if (d < -3) continue;
+    if (d > 3) { h += T.h; continue; }
+    const rw = riserW(x, y); if (o && o.T === T) o.rw = rw;
+    h += T.h * sstep(-rw, rw, d);
+  }
+  if (o) o.fade = fade;
+  return h * fade;
+}
+// a lane's flight of steps up a riser (the place paints it, so roads.js leaves it: W.paved)
+function stepAt(x, y) {
+  if (!G || x < G.bb[0] || x > G.bb[2] || y < G.bb[1] || y > G.bb[3]) return false;
+  let near = false;
+  for (const T of TIERS) if (Math.abs(lineY(T.pts, x) + jag(x, T.seed) - y) < 1.15) near = true;
+  if (!near) return false;
+  for (const s of G.segs) if (s.hw < 0.68 && segD(x, y, s.a, s.b) < s.hw + 0.1) return true;
+  return false;
+}
 
 // ---------- palettes (the patch's) ----------
 const TILE = R("#3a1c18", "#5c2a20", "#80402c", "#a0583a", "#bc7450");
@@ -178,9 +233,50 @@ export function build(W, M) {
   // the suburbs' streets: [points, which sides (+1 the street's left as it runs, -1 its right), half-width, seed]
   const subs = [[subN, [1, -1], 1.0, 4101], [subE, [1, -1], 1.0, 4102], [subS, [-1], 1.0, 4103], [subM, [1, -1], 1.5, 4104]];
   G = { isle, bank, wall, bast, crossAt, ways, recs, subs, wgate, bb: [Math.min(...isle.map((p) => p[0])) - 1, Math.min(...isle.map((p) => p[1])) - 1, Math.max(...isle.map((p) => p[0])) + 1, Math.max(...isle.map((p) => p[1])) + 1] };
+  G.segs = []; for (const w of ways) for (let i = 0; i + 1 < w.pts.length; i++) G.segs.push({ a: w.pts[i], b: w.pts[i + 1], hw: w.hw });
   W.kingshold = G;
-  // the squares are paved as one with the streets running in (roads.js skips W.paved ground)
-  (W.paved ||= []).push((x, y) => inSq(x, y));
+  // the squares are paved as one with the streets running in (roads.js skips W.paved ground), and so are the lanes'
+  // flights of steps up the terraces (painted here, tread by tread)
+  (W.paved ||= []).push((x, y) => inSq(x, y) || stepAt(x, y));
+}
+
+// ---------- a terrace's riser (painted r4 note 3) ----------
+// zf: 0 at the riser's foot .. 1 at its lip. A lane's flight: treads lit, risers dark. Elsewhere part retaining wall
+// (coursed blocks, a lit coping on top, a dark wet foot, rain streaks) and part crag (ledges with lit tops, cracks, a
+// turf lip, scree at the foot), changing every few units along the run; a ramp's flanks are always walling.
+function riserPaint(x, y, to, lt, L) {
+  const rw = to.rw || 0.32, zf = sstep(-rw, rw, to.d), e = 0.18;
+  const gx = tierAt(x + e, y) - tierAt(x - e, y), gy = tierAt(x, y + e) - tierAt(x, y - e);
+  const nx = -gx / (2 * e), ny = -gy / (2 * e), nl = Math.hypot(nx, ny, 1);
+  const li = clamp(0.3 + 0.7 * (nx * L[0] + ny * L[1] + L[2]) / nl);
+  let t, c;
+  if (stepAt(x, y)) {
+    const n = Math.round(to.T.h * 3), q = zf * n, fq = q - Math.floor(q);
+    t = fq > 0.42 ? 0.72 + lt * 0.2 : fq > 0.3 ? 0.9 : 0.26; c = rp(PAVE, t);
+    return [c, t];
+  }
+  const ramp = rw > 0.6, mason = ramp || vn(x / 5.5, to.T.seed * 0.01, 1011) > 0.46;
+  if (zf > 0.86) {                                                   // the lip: a lit coping, or the turf's edge
+    if (mason) { t = 0.84 + lt * 0.1; c = rp(CSTONE, t); }
+    else { t = 0.55 + lt * 0.3 + (h2(Math.floor(x * 4), Math.floor(y * 4), 1021) - 0.5) * 0.2; c = rp(LAWN, t); }
+  } else if (zf < 0.1) {                                             // the foot: wet stone and scree
+    const g = h2(Math.floor(x * 4), Math.floor(y * 4), 1023);
+    t = mason ? 0.14 : 0.2 + g * 0.35; c = rp(mason ? CSTONE : STONE, t);
+  } else if (mason) {
+    const zr = zf * to.T.h * 3.4, row = Math.floor(zr), fz = zr - row;
+    const u = x * 1.7 + (row & 1) * 0.5 + h2(row, 0, 1012) * 0.3, blk = Math.floor(u);
+    t = 0.12 + 0.52 * li + (h2(blk, row, 1013) - 0.5) * 0.16;
+    if (fz < 0.2 || u - blk < 0.1) t -= 0.14;                          // the joints
+    if (h2(Math.floor(x * 4), 0, 1015) < 0.07 && zf > 0.3) t -= 0.12;   // a rain streak from the coping
+    c = rp(CSTONE, t);
+  } else {
+    const band = zf * 2.6 + (vn(x * 0.9, y, 1017) - 0.5) * 0.7, bf = band - Math.floor(band);
+    const ledge = bf > 0.8 ? 0.2 : bf < 0.16 ? -0.1 : 0;
+    const crk = (h2(Math.floor(x * 2.5), Math.floor(band), 1019) < 0.13 && bf > 0.2) ? -0.22 : 0;
+    t = 0.1 + 0.55 * li + ledge + crk + (vn(x * 3, y * 3, 1025) - 0.5) * 0.1;
+    c = rp(STONE, t);
+  }
+  return [c, t];
 }
 
 // ---------- the layer: the city's ground, the quays, the rock ----------
@@ -200,8 +296,8 @@ function layer(S, W) {
       const sd = sdPoly(G.wall, x, y), lt = (S.light[k] || 0.6) - 0.6;
       const ax = Math.floor(x * 4), ay = Math.floor(y * 4);
       let c, t;
-      const rf = rockF(x, y);
-      if (rf > 0.002) {
+      const rf = rockF(x, y), to = {}, th = sd > 0.6 ? tierAt(x, y, to) : 0;
+      if (rf > 0.002 && ROCK.h * rf > th + 0.05) {
           // the citadel's rock: raised; its faces lit by their slope, strata, the flat top paved
           const e = 0.25, hx0 = rockH(x - e, y), hx1 = rockH(x + e, y), hy0 = rockH(x, y - e), hy1 = rockH(x, y + e);
           const nx = -(hx1 - hx0) / (2 * e), ny = -(hy1 - hy0) / (2 * e), nl = Math.hypot(nx, ny, 1);
@@ -241,7 +337,10 @@ function layer(S, W) {
       } else if (sd < 0.6) {
         t = 0.3; c = rp(PAVE, t);                 // the wall's foot (the wall sprite stands on it)
       } else {
-        {
+        S.h[k] += th;
+        if (to.T && Math.abs(to.d) < (to.rw || 0.32) + 0.12 && to.fade > 0.15) {
+          [c, t] = riserPaint(x, y, to, lt, L);
+        } else {
           if (inSq(x, y)) {
             // a square (painted r3 note 2): the streets' own setts carried across it, so every street that runs in
             // meets it as ONE surface (roads.js leaves W.paved ground to us); the same pattern, art px and shade
@@ -267,12 +366,14 @@ function layer(S, W) {
             else { t = 0.5 + lt * 0.4 + (vn(x * 2, y * 2, 927) - 0.5) * 0.25; c = rp(LAWN, t); }
           } else {
             // the town's lanes and yards between the houses: dark cobbles, a little trodden earth
-            t = 0.32 + lt * 0.3 + (h2(ax >> 1, ay >> 1, 929) - 0.5) * 0.18 + (((ax + ay) & 3) === 0 ? -0.06 : 0);
+            t = 0.32 + lt * 0.3 + (h2(ax >> 1, ay >> 1, 929) - 0.5) * 0.18 + (((ax + ay) & 3) === 0 ? -0.06 : 0) + th * 0.012;   // a higher step a touch lighter
             c = rp(PAVE, t);
             if (vn(x / 3, y / 3, 931) > 0.72) c = mix(c, [86, 70, 50], 0.35);
           }
         }
       }
+      // the riser's shadow on the step below it (the light falls from the north-west, over the lip)
+      if (to.T && to.d < -(to.rw || 0.32) && to.d > -(to.rw || 0.32) - 1.6 + (vn(x * 1.3, y, 1027) - 0.5) * 0.5 && to.fade > 0.15) c = mix(c, [30, 26, 36], 0.42);
       c = grade(c, clamp(t), S.sun);
       S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2];
     }
@@ -312,6 +413,16 @@ function suburbLayer(S, W) {
 }
 
 // ---------- sprites ----------
+// (r4) the masonry's warm grey lifted toward Kingshold's own pale limestone (the blue cones, banners and windows kept)
+const PALE = new WeakMap(), CREAM = hx("#e6dcc6");
+function paleStone(it) {
+  const s = it.s; let o = PALE.get(s);
+  if (!o) {
+    o = { ...s, c: s.c.map((c) => (!c || (c[2] > c[0] + 12) ? c : mix(c, CREAM, 0.16))), lk: s.lk };
+    PALE.set(s, o);
+  }
+  return { ...it, s: o };
+}
 // darken a sprite to the citadel's dark stone (the banner kept); cached per sprite
 const DARK = new WeakMap();
 function darken(s) {
@@ -340,13 +451,102 @@ function treeSprite(ramp, seed, sun) {
 // a market stall: a striped awning on two posts, a table under it
 function stallSprite(v) {
   return cached(`kh:stall:${v}`, () => {
-    const s = sprite(6, 6, 3, 5), A = [[hx("#a83a2a"), hx("#e0d0b0")], [hx("#2c4a9a"), hx("#e0d0b0")], [hx("#4e7a2e"), hx("#d8c890")]][v];
+    const s = sprite(6, 6, 3, 5), A = [[hx("#a83a2a"), hx("#e0d0b0")], [hx("#2c4a9a"), hx("#e0d0b0")], [hx("#4e7a2e"), hx("#d8c890")], [hx("#c89a2a"), hx("#7a3a22")], [hx("#6a3a7a"), hx("#e0d0b0")]][v];
     for (let i = 0; i < 6; i++) { sset(s, i, 0, A[i & 1][0] ? A[i & 1] : A[0], 0.8); sset(s, i, 1, A[i & 1], 0.55); }
     for (let j = 2; j < 6; j++) { sset(s, 0, j, TIMBER[1], 0.4); sset(s, 5, j, TIMBER[1], 0.4); }
     for (let i = 1; i < 5; i++) { sset(s, i, 3, TIMBER[3], 0.7); sset(s, i, 4, TIMBER[1], 0.3); }
     sset(s, 2, 2, hx("#c8a040"), 0.7); sset(s, 3, 2, hx("#8a5a3a"), 0.6);
     return s;
   });
+}
+// (r4) a handcart: a plank bed on two spoked wheels, shafts out to the west, a load (sacks, a hay heap, casks) by v
+function cartSprite(v) {
+  return cached(`kh:cart:${v}`, () => {
+    const s = sprite(9, 6, 5, 5), LOAD = [[hx("#c8b48a"), hx("#9c8660")], [hx("#d8c060"), hx("#a89038")], [hx("#7a5a3a"), hx("#54402a")]][v];
+    for (let i = 2; i < 9; i++) { sset(s, i, 3, TIMBER[3], 0.75); sset(s, i, 4, TIMBER[1], 0.35); }
+    sset(s, 0, 3, TIMBER[2], 0.5); sset(s, 1, 3, TIMBER[2], 0.5);                        // the shafts
+    for (let i = 3; i < 8; i++) for (let j = 1; j < 3; j++) if (!(j === 1 && (i === 3 || i === 7))) sset(s, i, j, LOAD[(i + j) % 2 && j === 2 ? 1 : 0], j === 1 ? 0.8 : 0.55);
+    for (const wx of [3, 7]) { sset(s, wx, 5, hx("#2a221c"), 0.3); sset(s, wx - 1, 4, hx("#3a2e24"), 0.35); sset(s, wx + 1, 4, hx("#3a2e24"), 0.35); }
+    return s;
+  });
+}
+// (r4) a cluster of casks: two or three hooped barrels
+function barrelsSprite(v) {
+  return cached(`kh:barrels:${v}`, () => {
+    const s = sprite(6, 4, 3, 3), at = v ? [[0, 1], [2, 1], [1, 0], [4, 1]] : [[0, 1], [2, 1], [4, 1]];
+    for (const [i, j] of at) {
+      sset(s, i, j, TIMBER[3], 0.8); sset(s, i + 1, j, TIMBER[2], 0.6);
+      sset(s, i, j + 1, hx("#4a4038"), 0.45); sset(s, i + 1, j + 1, TIMBER[1], 0.35);
+      sset(s, i, j + 2, TIMBER[1], 0.3); sset(s, i + 1, j + 2, TIMBER[0], 0.25);
+    }
+    return s;
+  });
+}
+// (r4) the market fountain: an octagonal stone basin of bright water, a column with a bowl spilling into it
+function fountainSprite() {
+  return cached("kh:fountain", () => {
+    const s = sprite(15, 13, 7, 11), W2 = [hx("#2e5c7a"), hx("#4a82a2"), hx("#8cbcd2"), hx("#e8f4f8")];
+    for (let j = 7; j <= 12; j++) for (let i = 0; i < 15; i++) {
+      const dx = (i - 7) / 7.4, dy = (j - 9.6) / 2.9, d = Math.max(Math.abs(dx), Math.abs(dy), (Math.abs(dx) + Math.abs(dy)) * 0.74);
+      if (d > 1.02) continue;
+      if (d > 0.76) sset(s, i, j, rp(LIME, j >= 10 ? (j === 12 ? 0.3 : 0.5) : 0.95), j >= 10 ? 0.5 : 0.85);   // the rim
+      else sset(s, i, j, W2[(i * 3 + j) % 7 === 0 ? 3 : j < 9 ? 1 : (i + j) % 3 === 0 ? 2 : 0], 0.7);
+    }
+    for (let j = 2; j <= 9; j++) { sset(s, 7, j, rp(LIME, 0.9), 0.8); sset(s, 8, j, rp(LIME, 0.5), 0.5); }
+    for (let i = 4; i <= 11; i++) { sset(s, i, 3, rp(LIME, i < 8 ? 0.92 : 0.62), 0.8); sset(s, i, 4, rp(LIME, 0.35), 0.4); }
+    sset(s, 7, 1, W2[3], 0.9); sset(s, 7, 0, W2[2], 0.8); sset(s, 6, 1, W2[2], 0.7); sset(s, 8, 1, W2[2], 0.7);
+    for (const i of [4, 11]) { sset(s, i, 5, W2[2], 0.7); sset(s, i, 6, W2[1], 0.6); sset(s, i, 7, W2[3], 0.6); }
+    return s;
+  });
+}
+// (r4) THE GUILDHALL on the market's north-east side: an open arcade on the ground floor (the market runs under it),
+// a row of tall windows above, a steep tile roof with a little slate bell turret on its ridge, a clock in its gable
+function guildhallSprite(sun) {
+  const lw = sunLeft(sun);
+  return cached(`kh:guildhall:${sun.id}:${lw ? 1 : 0}`, () => {
+    const P = [], S = CSTONE, X0 = -14, X1 = 14, Y0 = -12, Y1 = 0, EH = 18;
+    P.push(box(X0, X1, Y0, Y1, 0, EH, S, 1, (x, y, z, f, t) => {
+      if (f !== "S") return null;
+      const e0 = x - X0, e1 = X1 - x;
+      if (e0 < 1.6 || e1 < 1.6) return { t: (Math.floor(z / 2) % 2 ? 0.92 : 0.78) };       // quoins
+      const bay = (x - X0 - 2) / 6, bi = Math.floor(bay), dx = Math.abs(bay - bi - 0.5) * 6;
+      if (z < 8) {                                                                    // the open arcade, four bays
+        const top = 5 + Math.sqrt(Math.max(0, 4 - dx * dx)) * 0.9;
+        if (dx < 2 && z < top) return { t: z < 1 ? 0.12 : 0.03 + z * 0.006, ramp: S };
+        if (dx < 2.6 && z < top + 1) return { t: 0.9 };
+        return { t: courses(x, z, t, EH) };
+      }
+      if (Math.abs(z - 8.5) < 0.6) return { t: 0.9 };                                // the string course
+      if (z > 10 && z < 15 && dx < 0.8) return { t: z > 14 ? 0.3 : 0.06, ramp: SLATE };   // a window a bay
+      if (Math.abs(z - 9.6) < 0.5 && dx < 1.4) return { t: 0.86 };                   // its sill
+      return { t: courses(x, z, t, EH) };
+    }));
+    P.push(roof(X0 - 0.5, X1 + 0.5, Y0 - 0.5, Y1 + 0.5, EH, 9, "x", TILE, 2));
+    // the bell turret: a little square lantern, open, under a slate spike
+    P.push(box(-2, 2, -8, -4, EH + 6, EH + 12, S, 3, (x, y, z, f) => (f === "S" && Math.abs(x) < 1 && z > EH + 8 && z < EH + 11 ? { t: 0.05, ramp: S } : null)));
+    P.push(pyramid(0, -6, 2.6, EH + 12, 7, SLATE, 4));
+    const [sp] = model(P, sun, [0]);
+    // a gilt weathercock, the town's blue banner on the west end
+    const i = sp.ox, j = sp.oy - 6 - (EH + 19);
+    sset(sp, i, j, hx("#e0b84a"), 0.9); sset(sp, i, j - 1, hx("#e0b84a"), 0.9); sset(sp, i + 1, j - 1, hx("#a88a30"), 0.6);
+    return sp;
+  });
+}
+// (r4) the market place: the guildhall on its north-east, the fountain and the old cross, rows of stalls under striped
+// awnings, carts, casks and a well; nothing on the streets running through it (the north street, the march)
+function marketItems(W, sun, items) {
+  const put = (x, y, s, foot, id, ok = true) => { if (ok && !onWay(W, x, y, foot + 0.15) && inPoly(SQ[1], x, y)) items.push({ x, y, s, foot, id }); };
+  put(758.6, 741.2, guildhallSprite(sun), 1.4, "kh:guildhall");
+  put(745.6, 744.8, fountainSprite(), 0.7, "kh:fountain");
+  put(755.6, 748.6, prop("cross", "crown", { sun }), 0.4, "kh:cross");
+  put(742.2, 751.0, prop("well", "crown", { sun }), 0.5, "kh:well");
+  let n = 0;
+  // the stall rows: along the north edge, two rows in the west half, a row before the guildhall, one by the march
+  const rows = [[741.8, 739.4, 748.8], [741.8, 742.2, 744.0], [748.0, 742.2, 749.2], [742.0, 747.6, 744.4], [747.6, 747.4, 749.4],
+    [753.4, 739.8, 755.6], [753.4, 744.2, 762.2], [753.2, 746.8, 757.2], [744.8, 750.4, 749.6]];
+  for (const [xa, y, xb] of rows) for (let x = xa; x <= xb + 0.01; x += 2.2) put(x + (h2(Math.round(x * 5), Math.round(y * 5), 1031) - 0.5) * 0.3, y, stallSprite(n++ % 5), 0.5, "kh:stall");
+  for (const [x, y, v] of [[750.2, 739.8, 0], [753.0, 749.8, 1], [761.6, 746.6, 2], [745.0, 753.0, 0], [758.6, 749.0, 1]]) put(x, y, cartSprite(v), 0.6, "kh:cart");
+  for (const [x, y, v] of [[744.0, 739.8, 1], [752.8, 742.8, 0], [760.6, 744.0, 1], [747.8, 745.6, 0], [756.8, 744.3, 0], [741.4, 745.6, 1]]) put(x, y, barrelsSprite(v), 0.4, "kh:casks");
 }
 // a mill's wheel (a dark spoked ring standing in the race)
 function wheelSprite() {
@@ -390,7 +590,12 @@ function cityPlan(W) {
     if (onWay(W, x, y, 1.0)) continue;
     const lk = houseLook(x, y);
     if (hidesStop(W, x, y, lk.d + lk.wh + 6, lk.w + 2)) continue;
-    out.push({ x, y, lk });
+    // (r4) each house on ONE terrace: none on a riser, none in the lane along a riser's foot (so its face shows) or
+    // on its lip; its back (d/4 units north) on the same step as its front
+    const to = {}, dz = tierAt(x, y, to), back = tierAt(x, y - lk.d / 4 - 0.3);
+    if (to.T && to.d > -2.0 && to.d < 0.9 && to.fade > 0.15) continue;
+    if (Math.abs(back - dz) > 0.25) continue;
+    out.push({ x, y, lk, dz });
   }
   return (G.houses = out);
 }
@@ -853,21 +1058,43 @@ function sprites(Q, W) {
   // pass, the bastions bigger, a water gate on the west run
   const wallItems = wallRun(G.wall, "crown", { W, px: Q.px, sun, closed: true, h: 10, thick: 1.2, towerR: 4, towerEvery: 15, key: "kh-wall", id: "kh:wall" });
   const gates = [];
-  for (const it0 of wallItems) {
-    let it = it0;
-    if (it.id === "kh:wall:gate") { gates.push(it); continue; }
-    if (it.id === "kh:wall:tower" && G.bast.some((p) => Math.hypot(p[0] - it.x, p[1] - it.y) < 1.5)) it = { ...it, s: tower("crown", { r: 6, h: 17, top: "cone", banner: true, sun }), foot: 1.6, id: "kh:bastion" };
-    if (rockF(it.x, it.y) > 0.45) continue;                      // the rock is its own wall: the curtain ends against it
-    if (it.onRoad || !onWay(W, it.x, it.y, it.foot)) { items.push(it); continue; }
-    if (!it.native) continue;                                   // a tower in a gate's gap: the gatehouse stands there
-    const moved = refoot(W, Q, it); if (moved) items.push(moved);
-  }
+  for (const it of wallItems) if (it.id === "kh:wall:gate") gates.push(it);   // (r4) only its gate places are kept
   // the gatehouses, each on its road's centre line where it crosses the wall, turned to the road
+  const ring = [...G.wall, G.wall[0]], cum = [0];
+  for (let n = 1; n < ring.length; n++) cum.push(cum[n - 1] + Math.hypot(ring[n][0] - ring[n - 1][0], ring[n][1] - ring[n - 1][1]));
+  const tot = cum[cum.length - 1];
+  const alongOf = (x, y) => { let best = 1e9, a = 0; for (let n = 1; n < ring.length; n++) { const A = ring[n - 1], B = ring[n], dx = B[0] - A[0], dy = B[1] - A[1], l = dx * dx + dy * dy || 1, t = clamp(((x - A[0]) * dx + (y - A[1]) * dy) / l), d = Math.hypot(x - A[0] - t * dx, y - A[1] - t * dy); if (d < best) { best = d; a = cum[n - 1] + t * Math.sqrt(l); } } return a; };
+  const gaps = [], keep = [];
   for (const g0 of gates) {
     const g = G.gates?.get(g0.x * 1000 + g0.y) ?? gateAt(W, g0.x, g0.y - 0.1);
     (G.gates ||= new Map()).set(g0.x * 1000 + g0.y, g);
     if (!g) continue;
     items.push({ x: g.x, y: g.y + 0.1, s: cityGate(g.ang, g.hw, sun), foot: 1, onRoad: true, id: "kh:gate" });
+    // the curtain's gap: the gatehouse's own width (its block and both flanking towers), so the wall runs INTO the
+    // towers and nothing of it shows beside or across them (no gap left either side)
+    const a = alongOf(g.x, g.y), GH = (Math.max(4, g.hw * 4 + 1) + 2.5 + 9) / 4 - 0.35;
+    gaps.push([a - GH, a + GH]); keep.push([a - GH - 2.5, a + GH + 2.5]);
+  }
+  // (r4 note 4, "they look kinda flat, like they don't have the back part of the wall or anywhere to stand") THE CURTAIN in
+  // the crown's finished masonry (crown-masonry.js): a thick wall with a lit wall-walk, a crenellated outer parapet, the
+  // inner face, coursed stone and a battered foot; drum towers at the turns and every ~14 units, the walk running into
+  // them, the four bastions bigger with the town's banner; nothing where the castle's rock is its own wall
+  const k4 = Q.px / 4, lw = sunLeft(sun), onRock = (a) => { const [x, y] = alongAt(ring, ((a % tot) + tot) % tot); return rockF(x, y) > 0.3; };
+  for (let a = 0; a < tot; a += 0.5) if (onRock(a)) { let b = a; while (b < tot && onRock(b)) b += 0.5; gaps.push([a - 0.5, b]); keep.push([a - 3, b + 3]); a = b; }
+  for (const L2 of [gaps, keep]) for (const [a0, a1] of L2.slice()) { if (a0 < 0) L2.push([tot + a0, tot + 1]); if (a1 > tot) L2.push([-1, a1 - tot]); }   // the ring closes at 0 = tot
+  const drums = [], front = [];
+  for (const a of drumsAlong(ring, 14, keep)) {
+    if (a > tot - 1 || keep.some(([k0, k1]) => a > k0 && a < k1)) continue;
+    if (drums.some((d) => Math.abs(d.a - a) < 4)) continue;
+    const [x, y] = alongAt(ring, a), big = G.bast.some((p) => Math.hypot(p[0] - x, p[1] - y) < 3);
+    const s = drum(k4, big ? { r: 5.5, h: 20, top: "cone", banner: BANNER, seed: drums.length } : { r: 4, h: 15, top: "cone", door: drums.length % 4 === 1, seed: drums.length }, lw);
+    const it = { x, y: y + 0.05, s, foot: big ? 1.6 : 1.2, native: true, id: big ? "kh:bastion" : "kh:wall:tower" };
+    drums.push({ a, r: big ? 1.6 : 1.2 }); front.push(it);
+  }
+  if (Q.px >= 1) {
+    for (const it of curtain(W, ring, { px: Q.px, sun, key: "kh:curtain", id: "kh:wall", h: 11, thick: 1.4, gaps, towers: drums, butEvery: 0, panel: 6, slitEvery: 3.8, seed: 47, front }))
+      items.push(paleStone(it));
+    for (const it of front) items.push(paleStone(it));
   }
   // THE CASTLE on its rock (based on the home screen's castle): one model, cut into three sprites by depth (the rear
   // wall and towers, the keep, the front with its gatehouse) so no sprite outgrows the bake's margins
@@ -877,20 +1104,16 @@ function sprites(Q, W) {
     items.push({ x: CAST.x, y, s: p.s, dz: ROCK.h + h0 - W.heightAt(CAST.x, y), foot: 1.2, id: "kh:castle" });
   }
   // the castle's lower gate at the ramp's foot, on the approach from the square
-  items.push({ x: RAMP.x0, y: 726.4, s: gate("crown", { w: 13, h: 11, sun }), foot: 1, onRoad: true, id: "kh:citgate" });
-  // THE CATHEDRAL on its close
-  items.push({ x: CATH.x, y: CATH.y, s: cathedralSprite(sun), foot: 1.4, id: "kh:cathedral" });
+  items.push({ x: RAMP.x0, y: 726.4, s: gate("crown", { w: 13, h: 11, sun }), foot: 1, dz: tierAt(RAMP.x0, 726.4), onRoad: true, id: "kh:citgate" });
+  // THE CATHEDRAL on its close, on the top terrace
+  items.push({ x: CATH.x, y: CATH.y, s: cathedralSprite(sun), foot: 1.4, dz: tierAt(CATH.x, CATH.y), id: "kh:cathedral" });
   for (const [x, y, a] of [[721.5, 704.5, 1], [744.5, 704, 1], [721, 711, 0], [745, 710.5, 0], [721.5, 717.5, 1], [745, 717.5, 1], [743, 717.8, 0]])
-    items.push({ x, y, s: treeSprite(a ? AUT : ORCH, Math.round(x * 3 + y), sun), foot: 0.3, shadow: 0.8, id: "kh:tree" });
+    items.push({ x, y, s: treeSprite(a ? AUT : ORCH, Math.round(x * 3 + y), sun), foot: 0.3, shadow: 0.8, dz: tierAt(x, y), id: "kh:tree" });
   // a boat moored at the water gate's stair
   items.push({ x: G.wgate[0] - 2.2, y: G.wgate[1] + 0.8, s: prop("boat", "crown", { sun, dir: 1 }), foot: 0.6, shadow: 0.3, id: "kh:boat" });
-  // the market cross
-  items.push({ x: 748.2, y: 744.6, s: prop("cross", "crown", { sun }), foot: 0.4, id: "kh:cross" });
-  // the market's stalls under striped awnings, in two rows either side of the north street
-  for (const [x, y, n] of [[746.6, 742.6, 0], [748.8, 742.4, 1], [753.8, 742.2, 2], [756.0, 742.0, 3], [746.8, 747.6, 4], [754.0, 747.0, 5], [756.2, 746.9, 6]])
-    if (!onWay(W, x, y, 0.6)) items.push({ x, y, s: stallSprite(n % 3), foot: 0.5, id: "kh:stall" });
+  marketItems(W, sun, items);
   // the houses
-  for (const h of cityPlan(W)) items.push({ x: h.x, y: h.y, s: cityHouse(h.lk, sun), foot: 0.9, id: "kh:house" });
+  for (const h of cityPlan(W)) items.push({ x: h.x, y: h.y, s: cityHouse(h.lk, sun), foot: 0.9, dz: h.dz, id: "kh:house" });
   for (const it of items) if (it.darkLater) { it.s = darken(it.s); delete it.darkLater; }
   emit(Q, items);
   mills(Q, W);
@@ -898,7 +1121,13 @@ function sprites(Q, W) {
 // the mills on the outflow south of the city, and the orchard by the north suburb
 function mills(Q, W) {
   const sun = Q.sun, items = [];
-  for (const [x, y, wx] of [[761.6, 783.5, 759.2], [761.2, 792.5, 758.8]]) {
+  // (r4 note 4, "This house is in the water. Mirror it?") each mill house on the race's BANK, its wheel standing in the
+  // race at the bank's edge: the upper mill on the west bank (the wheel east of it), the lower on the east bank (the wheel
+  // west of it); the banks found from the world's water
+  for (const [y, side] of [[788.2, -1], [795.4, 1]]) {
+    let bx = side < 0 ? 748 : 772;
+    while (Math.abs(bx - 760) < 14 && !W.waterAt(bx, y) && !W.waterAt(bx, y - 1.2)) bx -= side * 0.1;
+    const x = bx + side * 2.1, wx = bx - side * 0.8;
     items.push({ x, y, s: houseSprite({ w: 12, d: 6, wh: 6, roof: TILE, wall: STONE, rise: 3, chim: true }, sun), foot: 1, id: "kh:mill" });
     items.push({ x: wx, y: y + 0.3, s: wheelSprite(), foot: 0.3, shadow: 0.5, id: "kh:wheel" });
   }

@@ -59,6 +59,16 @@ export function curtain(W, pts, o) {
   const tot = cum[cum.length - 1];
   const at = (a) => { let n = 1; while (n < pts.length - 1 && cum[n] < a) n++; const t = clamp((a - cum[n - 1]) / (cum[n] - cum[n - 1] || 1)); return [pts[n - 1][0] + (pts[n][0] - pts[n - 1][0]) * t, pts[n - 1][1] + (pts[n][1] - pts[n - 1][1]) * t]; };
   const gaps = o.gaps || [], towers = o.towers || [];
+  // the wall-walk climbs in FLIGHTS OF STEPS (owner: "add some stairs on the top of the wall for these sections going up
+  // cliffs"): the walk's level is the ground under the wall's centre line, held level over each tread of TR units along
+  // the run; where the ground climbs, each tread steps up from the last (a riser), where it is flat the treads meet level.
+  // o.tread: the height of one step (units of ground height; ~1.6 px at 4 px a unit, ~6 at 16), so a steep climb takes
+  // many short treads and a gentle one few long ones; flat ground is one level walk. The level is the centre line's
+  // ground averaged over 1.5 units (so a bump never flickers a step) and rounded to whole steps.
+  const TR = o.tread ?? 0.9;
+  const gAt = (a) => { const [x, y] = at(clamp(a, 0, tot)); return H(x, y); };
+  const gc = (a) => (gAt(a - 0.75) + gAt(a - 0.25) + gAt(a + 0.25) + gAt(a + 0.75)) / 4;
+  const gs = (a) => Math.round(gc(a) / TR) * TR;
   const inGap = (a) => gaps.some(([g0, g1]) => a > g0 && a < g1);
   const inTower = (a, e) => towers.some((t) => Math.hypot(a - t.a, e) < t.r * 0.92);
   const bE = o.butEvery ?? 0, bHalf = 0.32, bOut = 0.5;
@@ -119,8 +129,11 @@ export function curtain(W, pts, o) {
           continue;
         }
         const near = R0.kind === "near";
-        for (let z = 0; z < hp; z++) {
-          let t = faceTone(near ? tF : tB, a, z, k4, hp, o), c;
+        const lvl = gs(a), hpe = Math.max(2, Math.round(hp + (H(x, y) - lvl) * LIFT * px));   // this column's height to the stepped walk
+        const dn = Math.max(1, k4 * 0.7) / px, lv2 = gs(a - dn), lv3 = gs(a + dn);
+        const rise = Math.round((Math.max(lvl, lv2, lv3) - Math.min(lvl, lv2, lv3)) * LIFT * px), stepEdge = lv2 !== lvl || lv3 !== lvl;
+        for (let z = 0; z < hpe; z++) {
+          let t = faceTone(near ? tF : tB, a, z, k4, hpe, o), c;
           if (near && slitAt(a) && z >= sZ0 && z < sZ1) { c = rp(STONE, 0.02); set(Y - z, c, 0.05); continue; }
           if (near && Math.abs(a - (Math.round((a - 1.9) / sE) * sE + 1.9)) < slitW * 1.6 && z === sZ0 - 1 && !butAt(a)) t += 0.18;   // the slit's lit sill
           if (z < Math.max(1, Math.round(1.5 * k4))) { const g = lap(x, y, X, z); if (g) { set(Y - z, g, 0.3); continue; } t -= 0.12; }
@@ -132,19 +145,30 @@ export function curtain(W, pts, o) {
             }
             t += (pi & 1) ? 0.025 : -0.02;
           }
+          // the riser of a step on the walk: its face in shade, the walk's step read as a flight of stairs
+          if (stepEdge && !near && lvl >= Math.max(lv2, lv3) && z >= hpe - rise) t = 0.34;
           c = rp(STONE, t);
           set(Y - z, c, t);
         }
         // the wall-walk (lit, flagged every unit), the parapet on the near edge, a low lip on the far edge
-        const pv = fr(a) < 1 / px ? 0.62 : 0.8;
-        set(Y - hp, rp(STONE, R0.kind === "far" ? 0.66 : pv), 0.8);
+        // the tread: lit; its nosing a step darker where it rises from the last one (the riser's shadow line)
+        const pv = stepEdge && rise >= 1 ? (lvl >= Math.max(lv2, lv3) ? 0.92 : 0.5) : fr(a) < 1 / px ? 0.62 : 0.8;
+        set(Y - hpe, rp(STONE, R0.kind === "far" ? 0.66 : pv), 0.8);
         if (near) {
           const mer = fr(a / mP + 0.25) < 0.5;
           const top = mer ? mH + 1 : 1;
-          for (let z = 1; z <= top; z++) set(Y - hp - z, rp(STONE, z === top ? 0.88 : tF + 0.08), 0.8);
-        } else if (R0.kind === "far" && k4 >= 2) set(Y - hp - 1, rp(STONE, 0.7), 0.7);
+          for (let z = 1; z <= top; z++) set(Y - hpe - z, rp(STONE, z === top ? 0.88 : tF + 0.08), 0.8);
+        } else if (R0.kind === "far" && k4 >= 2) set(Y - hpe - 1, rp(STONE, 0.7), 0.7);
       }
     }
+  }
+  // what stands IN FRONT of the curtain (its drums, its gatehouse: o.front, sprites at this px placed as the stage places
+  // them): the curtain's pixels under their opaque pixels are dropped, so a tower stands whole on the wall line and the
+  // walk runs into it, whatever order the stage sorts the pieces in
+  for (const f of o.front || []) {
+    if (!f || !f.s) continue;
+    const fs = f.s, X0 = Math.floor(f.x * px) - fs.ox, Y0 = Math.floor((f.y - H(f.x, f.y) * LIFT) * px) - fs.oy;
+    for (let j = 0; j < fs.h; j++) for (let i = 0; i < fs.w; i++) if (fs.c[j * fs.w + i]) MAPX.delete((Y0 + j) * 1e6 + X0 + i);
   }
   // the ink: a tinted rim on the whole run (the stage's rule), so the pieces meet with no line
   const side = L[0] <= 0 ? 1 : -1, pieces = new Map();

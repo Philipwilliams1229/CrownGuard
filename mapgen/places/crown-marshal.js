@@ -416,18 +416,27 @@ function marshalSprites(Q, W) {
     if (!r) {
       // the finished masonry (crown-masonry.js): the curtain, its drums, the gatehouse, the sea towers, the beach apron
       const g = W.marshal.gate, main = W.marshal.main, k4 = Q.px / 4, lw = sunLeft(sun);
-      const gaps = g != null ? [[g - 2.6, g + 2.6]] : [];
-      const tA = drumsAlong(main, 13, gaps).filter((a, i, arr) => a > 0.5 && a < arr[arr.length - 1] - 0.5 || false);
-      const tot = drumsAlong(main, 0).slice(-1)[0];
-      const towers = tA.map((a) => ({ a, r: 1.25 }));
-      towers.push({ a: 0, r: 1.6 }, { a: tot, r: 1.6 });
-      r = curtain(W, main, { px: Q.px, sun, key: "marshal:curtain", id: "marshal:wall", h: 12, thick: 1.3, gaps, towers, butEvery: 0, panel: 6.5, slitEvery: 4.3 });
-      tA.forEach((a, i) => { const [x, y] = alongAt(main, a); r.push({ x, y: y + 0.05, s: drum(k4, { r: 4, h: 18, top: "cone", door: i % 3 === 1, seed: i }, lw), foot: 1.2, native: true, id: "marshal:wall:tower" }); });
-      if (g != null) { const [gx, gy] = alongAt(main, g); r.push({ x: gx, y: gy + 0.12, s: gateHouse(k4, lw, { banner: MRED[2] }), foot: 1.4, native: true, onRoad: true, id: "marshal:gatehouse" }); }
-      if (W.marshal.apron) r = r.concat(curtain(W, W.marshal.apron, { px: Q.px, sun, key: "marshal:apron", id: "marshal:apron", h: 6, thick: 1.8, slitEvery: 1e9 }));
+      // the gatehouse's own width (8.5 units) is the curtain's gap; no drum stands within a gatehouse's width of it
+      // (owner: "make sure the whole gatehouse is visible 'in front of' the wall")
+      const GH = 4.4, gaps = g != null ? [[g - GH, g + GH]] : [], keep = g != null ? [[g - 8.4, g + 8.4]] : [];
+      const all = drumsAlong(main, 13, keep), tot = drumsAlong(main, 0).slice(-1)[0] ?? 0;
+      const tA = all.filter((a) => a > 0.5 && a < tot - 0.5);
+      const front = [], pieces = [];
+      tA.forEach((a, i) => { const [x, y] = alongAt(main, a); const it = { x, y: y + 0.05, s: drum(k4, { r: 4, h: 18, top: "cone", door: i % 3 === 1, seed: i }, lw), foot: 1.2, native: true, id: "marshal:wall:tower" }; front.push(it); pieces.push(it); });
+      if (g != null) { const [gx, gy] = alongAt(main, g); const it = { x: gx, y: gy + 0.12, s: gateHouse(k4, lw, { banner: MRED[2] }), foot: 1.4, native: true, onRoad: true, id: "marshal:gatehouse" }; front.push(it); pieces.push(it); }
       // a sea tower at each end, standing in the water past the strand: wet stone and foam at its foot, a brazier lit
       // on its fighting top, the Marshal's banner
-      for (const [ex, ey] of [line[0], line[line.length - 1]]) r.push({ x: ex, y: ey + 0.15, s: drum(k4, { r: 5, h: 22, top: "flat", wet: true, brazier: true, banner: MRED[2] }, lw), foot: 1.4, shadow: 0.5, native: true, id: "marshal:seatower" });
+      const seaT = [line[0], line[line.length - 1]].map(([ex, ey]) => ({ x: ex, y: ey + 0.15, s: drum(k4, { r: 5, h: 22, top: "flat", wet: true, brazier: true, banner: MRED[2] }, lw), foot: 1.4, shadow: 0.5, native: true, id: "marshal:seatower" }));
+      front.push(...seaT);
+      // ONE unbroken line from sea tower to sea tower: the main curtain (cut only round its drums, the gatehouse and the
+      // north sea tower), then the low beach apron from the same point (cut only round the south sea tower)
+      const towers = tA.map((a) => ({ a, r: 1.25 })).concat([{ a: 0, r: 1.5 }]);
+      r = curtain(W, main, { px: Q.px, sun, key: "marshal:curtain", id: "marshal:wall", h: 12, thick: 1.3, gaps, towers, butEvery: 0, panel: 6.5, slitEvery: 4.3, front });
+      if (W.marshal.apron) {
+        const at2 = drumsAlong(W.marshal.apron, 0), aTot = at2[at2.length - 1] ?? 0;
+        r = r.concat(curtain(W, W.marshal.apron, { px: Q.px, sun, key: "marshal:apron", id: "marshal:apron", h: 6, thick: 1.8, slitEvery: 1e9, towers: [{ a: aTot, r: 1.5 }], front }));
+      }
+      r = r.concat(pieces, seaT);
       RUNS.set("wall:" + keyPx, r);
     }
     native(r, "wall", 0.22);

@@ -18,7 +18,7 @@
 import { LIFT, R, hx, tint, clamp, h2, INK } from "../kit/core.js";
 import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
 import { emit } from "../kit/sites.js";
-import { curtain, drum, STONE as MSTONE } from "./crown-masonry.js";
+import { curtain, drum, drumsAlong, alongAt, STONE as MSTONE } from "./crown-masonry.js";
 
 const OWN = "place:crown-kingsgate";
 const GUIDE = [[955, 566], [981, 614]];    // fallback if the layout entry is missing
@@ -191,24 +191,32 @@ function kingsgateSprites(Q, W) {
   let items = ITEMS.get(key);
   if (!items) {
     items = [];
+    // every tower, the crag towers, the water towers and the water gate are made FIRST and handed to both wings'
+    // curtains as `front`: each wing is cut away wherever a tower stands, so the towers stand whole ON the wall's line
+    // and the wall-walk runs into them (before, a curtain piece whose foot lay south of a drum sorted after it and
+    // painted its face over the drum's body, and the drums were set out on a straight chord while the wall followed
+    // the ground's bends, so they stood beside the wall at an angle)
+    const k4 = Q.px / 4, lw = sunLeft(sun), front = [], walls = [];
+    const gate = { x: P.c[0], y: P.c[1], s: slate(waterGate(W, P, Q.px, sun)), foot: 0.4, native: true, onRoad: true, id: "kingsgate:watergate" };
+    front.push(gate);
     P.sides.forEach((sd, i) => {
-      // the curtain, stepping up the gorge side (crown-masonry.js: the long wall's finished masonry), a drum every
-      // 7.5 units, the crag tower at its end, the water tower on the bank
-      const k4 = Q.px / 4, lw = sunLeft(sun);
-      const L = Math.hypot(sd.pts[sd.pts.length - 1][0] - sd.pts[0][0], sd.pts[sd.pts.length - 1][1] - sd.pts[0][1]);
+      const L = drumsAlong(sd.pts, 0).slice(-1)[0];
       const dA = []; for (let a = 9; a < L - 4.5; a += 9) dA.push(a);
-      const towers = [{ a: 0, r: 2 }, { a: L, r: 2 }, ...dA.map((a) => ({ a, r: 1.5 }))];
-      for (const it of curtain(W, sd.pts, { px: Q.px, sun, key: "kingsgate:curtain" + i, id: "kingsgate:wall" + i, h: WALL_H, thick: 1.5, towers, butEvery: 0, slitEvery: 3.6, seed: 31 + i }))
-        items.push({ ...it, s: slate(it.s) });
       for (const a of dA) {
-        const x = sd.pts[0][0] + sd.ux * a, y = sd.pts[0][1] + sd.uy * a;
-        items.push({ x, y: y + 0.05, s: slate(drum(k4, { r: 5, h: 26, top: "cone", seed: i * 7 + a }, lw)), foot: 1.2, native: true, id: "kingsgate:tower" });
+        const [x, y] = alongAt(sd.pts, a);
+        front.push({ x, y: y + 0.05, s: slate(drum(k4, { r: 5, h: 26, top: "cone", seed: i * 7 + a }, lw)), foot: 1.2, native: true, id: "kingsgate:tower" });
       }
       const [ex, ey] = sd.pts[sd.pts.length - 1];
-      items.push({ x: ex, y: ey + 0.05, s: slate(drum(k4, { r: 7, h: 28, top: "cone", door: true }, lw)), foot: 1.6, native: true, id: "kingsgate:crag" });
-      items.push({ x: sd.foot[0], y: sd.foot[1] + 0.2, s: slate(drum(k4, { r: 7, h: 36, top: "cone", wet: true, banner: CROWNB }, lw), 0.26), foot: 1.6, shadow: 0.6, native: true, id: "kingsgate:watertower" });
+      front.push({ x: ex, y: ey + 0.05, s: slate(drum(k4, { r: 7, h: 28, top: "cone", door: true }, lw)), foot: 1.6, native: true, id: "kingsgate:crag" });
+      front.push({ x: sd.foot[0], y: sd.foot[1] + 0.2, s: slate(drum(k4, { r: 7, h: 36, top: "cone", wet: true, banner: CROWNB }, lw), 0.26), foot: 1.6, shadow: 0.6, native: true, id: "kingsgate:watertower" });
+      walls.push({ sd, i, L, dA });
     });
-    items.push({ x: P.c[0], y: P.c[1], s: slate(waterGate(W, P, Q.px, sun)), foot: 0.4, native: true, onRoad: true, id: "kingsgate:watergate" });
+    for (const { sd, i, L, dA } of walls) {
+      const towers = [{ a: 0, r: 2 }, { a: L, r: 2 }, ...dA.map((a) => ({ a, r: 1.5 }))];
+      for (const it of curtain(W, sd.pts, { px: Q.px, sun, key: "kingsgate:curtain" + i, id: "kingsgate:wall" + i, h: WALL_H, thick: 1.5, towers, butEvery: 0, slitEvery: 3.6, seed: 31 + i, front }))
+        items.push({ ...it, s: slate(it.s) });
+    }
+    items.push(...front);
     ITEMS.set(key, items);
   }
   emit(Q, items);
