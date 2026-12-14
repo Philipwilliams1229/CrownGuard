@@ -241,6 +241,19 @@ Line stays 1 px and tones stay three at EVERY size: a small figure simply has fe
   (big bodies test "few big pixels" hardest); tower crews last (they are small and half hidden).
 - **Old and new will share the board** for a while. That is expected; say so on each page.
 
+### What the pilot (Aldric's squire, 2026-12-14) taught
+- Design to signed-off animations took: 3 still options (one fix pass each), 3 small owner changes to the pick
+  (straight blade; upright tried and dropped; hilt on the blade's slant), then ONE rigging pass by one Opus artist
+  (~12 min, 63 tool calls) that passed the lead's review first time, because it started from the nearest finished
+  hero's file (Aldric) and the shared kit.
+- Decide how the weapon is CARRIED in the still design (low / upright / on the shoulder) and how it looks end-on,
+  before rigging: it changes the idle, the walks and the attack's first frames.
+- Measure the bones from a straight standing leg (`standTall`) before matching the still: the rig's default sag cost
+  passes. Diff the idle against the still cell by cell rather than by eye.
+- Wanted in the kit next (artist's notes): a weapon that is a stamp at rest and a drawn shape in motion, switched by
+  angle; a breathing stamp (top rows lift, the bottom stays); a rule for the free arm when a follower borrows a
+  shield-bearer's attack keys.
+
 ### Getting a figure into the game
 The five heroes are in through generated sheets (see "The new heroes are in the game" in CLAUDE.md for the
 files, the build script, the switch and what is not wired). A roster figure follows the same road: approved

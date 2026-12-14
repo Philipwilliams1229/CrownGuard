@@ -1,6 +1,6 @@
 // The hero style round (art/briefs/hero-style.md): renders one option (a hand-pixelled grid module) with no browser.
 //   node scripts/hero-style-render.mjs mod=concept/hero-r1-aldric-a.js tag=aldric_a [zoom=6]
-//   node scripts/hero-style-render.mjs fig=knight tag=aldric_today      (TODAY: the game's figure, its idle clip)
+//   node scripts/hero-style-render.mjs fig=knight tag=aldric_today [clips=idle,walk,attack]   (TODAY: the game's figure)
 // A module exports LEGEND ({ char: "#rrggbb" }) and CLIPS ({ idle: { ms, frames: [grid, ...] } }); see concept/hero-r1-kit.js.
 // Writes to .shots/:
 //   hs_<tag>_<clip>.png   frame strip, 1 art px a pixel, transparent (the page plays these)
@@ -21,7 +21,10 @@ if (q.fig) {
   const { Pix } = await import(ROOT + "/src/render/pix/pix.js");
   const { frameAt } = await import(ROOT + "/src/render/pix/rig.js");
   const fig = await import(`${ROOT}/src/render/pix/fig-${q.fig}.js`);
-  const clip = fig.CLIPS.idle, raw = [];
+  // clips=idle,walk,attack (default idle): any of the game figure's side clips
+  for (const cn of (q.clips || "idle").split(",")) {
+  const clip = fig.CLIPS[cn], raw = [];
+  if (!clip) { console.log(`no clip ${cn}`); continue; }
   for (let f = 0; f < clip.n; f++) {
     const F = frameAt(clip, f, fig.BONES), px = new Pix(fig.BOX.w, fig.BOX.h, fig.BOX.ox, fig.BOX.oy);
     const info = fig.draw(px, F, { variant: q.variant || "" }) || {};
@@ -31,7 +34,8 @@ if (q.fig) {
   let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
   for (const f of raw) for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (f.data[(y * f.w + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   x0 -= 2; x1 += 2; y0 -= 2; const w = x1 - x0 + 1, h = y1 - y0 + 1;
-  clips.idle = { ms: clip.ms, frames: raw.map((f) => { const d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const sx = x + x0, sy = y + y0; if (sx < 0 || sy < 0 || sx >= f.w || sy >= f.h) continue; for (let c = 0; c < 4; c++) d[(y * w + x) * 4 + c] = f.data[(sy * f.w + sx) * 4 + c]; } return { w, h, data: d }; }) };
+  clips[cn] = { ms: clip.ms, frames: raw.map((f) => { const d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const sx = x + x0, sy = y + y0; if (sx < 0 || sy < 0 || sx >= f.w || sy >= f.h) continue; for (let c = 0; c < 4; c++) d[(y * w + x) * 4 + c] = f.data[(sy * f.w + sx) * 4 + c]; } return { w, h, data: d }; }) };
+  }
 } else {
   const M = await import(`${ROOT}/${q.mod}?${Date.now()}`);
   for (const [name, clip] of Object.entries(M.CLIPS)) {

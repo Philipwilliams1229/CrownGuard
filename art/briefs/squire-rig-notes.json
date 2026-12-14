@@ -1,0 +1,10 @@
+{ "title": "Crownguard: Aldric's Squire, Animations", "h1": "Aldric's squire moves",
+  "intro": "The squire you picked, now walking, turning toward and away from you, attacking and standing, on the game's own skeleton like the heroes. Beside him: today's squire in the game, and the finished Sir Aldric for size. Use the Size switch for game size.",
+  "footer": "Concepts only: nothing in the game changes until you sign him off. The game's squire has no front / back clips to show here.",
+  "prefix": "hs",
+  "clips": [{ "key": "walk", "label": "Walking sideways" }, { "key": "attack", "label": "Attacking", "hold": 500 }, { "key": "front", "label": "Walking toward us" }, { "key": "back", "label": "Walking away" }, { "key": "idle", "label": "Standing" }],
+  "options": [
+    { "tag": "sqr_final", "name": "The squire, new", "short": "New", "desc": "Today's squire remastered, sword low with the hilt on its slant. Every limb on the game's skeleton; the attack is the game's own swing, timed so the blow lands on the same beat.", "weak": ["Weak: the sword jumps from the low carry to upright in a single frame as the swing starts (the game's timing).", "Weak: walking toward / away from us, the low sword is short: a thin line by his leg, mostly hidden from behind."] },
+    { "tag": "sq_today", "name": "Today in the game", "short": "Today", "desc": "The squire the game draws now (no front / back clips to show).", "weak": [] },
+    { "tag": "sq_ref_aldric2", "name": "Sir Aldric (finished)", "short": "Aldric", "desc": "For size and style.", "weak": [] }
+  ] }

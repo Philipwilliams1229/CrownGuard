@@ -60,3 +60,9 @@ Notes found while listing:
   clean straight line; checked beside the FINAL Aldric (`hero-rig-aldric.js`). Tried upright like Aldric (kept as
   `roster-squire-a-v4.js`), then the owner: "just leave it as before, but make the hilt slant the same as the sword":
   the LOW carry, grip and pommel on the blade's slant. Time so far: about 25 minutes of artist time per option, one fix pass each.
+- Step 3b (squire animations): `concept/hero-rig-squire.js` (idle 4f, walk / front / back 8f 720 ms, attack 12f
+  760 ms with the blow at 0.5 as the game's), one Opus artist, ~12 minutes, 0 problems; the lead's review passed it
+  first time (attack checked frame by frame against Aldric's). Last seen = `hero-rig-squire-v1.js`. Page "Crownguard:
+  Aldric's Squire, Animations" (https://claude.ai/artifact/2UqXUitM5KqHP749YNBgNR; `node scripts/concept-page.mjs
+  notes=art/briefs/squire-rig-notes.json out=...`, today's game clips via `hero-style-render.mjs fig=squire
+  clips=idle,walk,attack`). Awaiting the owner's notes.
