@@ -468,3 +468,8 @@ read turned in?" / "still dont love the knee pads actually, can you look at aldr
 pattern (one plated leg, a small joined knee plate, toe caps toward us; from behind still a knee line), standing clips on wider hips
 (-3.1 / +3.3: the A-shape came from the walk's narrow hips under apart feet), knees 175. Page: a row of Halberd Sweep as the game plays it
 (the 360's turn frames looped three times at 520 ms a turn: data/heroes/hale.js lead 320, gap 520, beats 3). Open: legs in Aldric's darker steel.
+Owner: feet "have some pixels that go towards the middle when his foot hits the ground ... pidgeon toed. Aldric has the same issue"; the attack's
+wind-up "looks like it goes under his cape"; the sweep's away frames' legs "back to the old design". Cause of the toes: the planted foot stamps
+taken from Aldric (FOOT_F2, HEEL) are 8 wide on ax 4 and used for both feet, so one foot reaches a pixel inward; fix: 9-wide stamps on ax 4
+(symmetric about the shin). RULE: an end-on foot stamp used for both feet is an ODD width centred on the shin. The halberd pointing away
+draws over the cape (z 0.7). The sweep's away legs were already the walk-away legs; asked the owner. Fix sent to Aldric's session.
