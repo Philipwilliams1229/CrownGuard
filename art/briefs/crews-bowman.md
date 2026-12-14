@@ -102,3 +102,8 @@ and changed, weak spots in plain words ("NOT CHECKED" where you did not look).
   `art/briefs/crews-draw-r1-pics.json` (pictures re-made with `python3 scripts/crew-draw-pics.py <tag> <clip> <out>
   frames=1-8 z=4` from `hero-style-render` strips; tags `bowman` = v3, `bowmanv2`, `wrenref`). Republish to the same page
   each round with a NEW prefix. Asked again: is he signed off, and start the other crewmen?
+- **Owner's drawing, round r1** (on "Now: draws to the chest", frames 6 and 7 ringed; `art/briefs/ref/crews-bowman-owner-r1.png`):
+  "His arms should be covering his face in these frames. Moving in between his face and the camera." Reading: after the
+  loose the string arm vanished behind his torso (6-7) and rose behind his head to the quiver (8-10). Now it must travel
+  IN FRONT: over the torso, up across the front of his face, to the quiver; only the fingertips at the quiver may tuck
+  behind. Supersedes the earlier "behind the head at the quiver" allowance. Sent to the artist.
