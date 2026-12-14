@@ -53,6 +53,12 @@ for (const rv of G.rivers) {
       if (p) xs.push(p);
     }
   }
+  // running through a range's body (inside its width + 4: the painted massif's flank) without touching the crest
+  // line also counts as crossing it
+  for (const rg of G.ranges) {
+    const hit = rv.line.find((p) => K.dLine(rg.line, p[0], p[1]) < rg.w / 2 + 4);
+    if (hit && !xs.some((q) => Math.hypot(q[0] - hit[0], q[1] - hit[1]) < rg.w)) xs.push(hit);
+  }
   const forbidden = xs.filter((p) => !(rv.name === GORGE.river && Math.hypot(p[0] - GORGE.x, p[1] - GORGE.y) <= GORGE.r));
   const ok = src && mouth && !forbidden.length;
   if (!ok) bad++;

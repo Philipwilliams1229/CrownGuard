@@ -24,6 +24,7 @@
 // tree line, Ashcrown's cone (L.volcano, or the sketch mark at ~(228, 200)), and anywhere world.js's optional
 // W.noTrees(x, y) says so.
 import { register, scatter } from "../world.js";
+import { fieldAt } from "./relief.js";
 import { LIFT, R, INK, mix, tint, pick, grade, clamp, sstep, h2, vn, fbm, smooth, dSeg } from "./core.js";
 
 // ---------- tunables ----------
@@ -37,6 +38,8 @@ const LONE = [0.006, 0.0012, 0.004, 0.008];   // lone / hedgerow trees in the op
 const LONE_MAX = Math.max(...LONE) * 10.2 + 0.01;   // the most a point far from every wood can hold (woodAt's lone term)
 const RIBBON_MAX = 0.3;           // the fen's thin alder / willow ribbons along every channel, outside any wood
 const TAIGA_MAX = 0.14;           // the Rimewater's thin spruce scatter outside the taiga woods
+const HEDGE_MAX = 0.6;            // the most a hedgerow or copse point can hold (woodAt's bound)
+let HEDGE_P = 0.45;               // hedgerow trees along the lanes: full at 4 px, thinner at continent size
 const WATERY = new Set(["carr", "willow", "dead"]);
 // clearings: px < 2 (the continent) needs narrow, noisy ones or a wood reads as rows with diamond holes
 let CLR = { road: [2.4, 4.5], pos: [10, 19], noise: 4 };
@@ -58,6 +61,7 @@ const SP = {
   aoak: { p: R("#2a2c16", "#40421e", "#5c5a28", "#7c7234", "#9a8c44") },
   pine: { p: R("#141f1a", "#1d2e24", "#2a412e", "#3c583a", "#56704a"), cone: 1 },
   thorn: { p: R("#22161a", "#36242a", "#4e3434", "#684840", "#7e5c4c") },
+  dthorn: { p: R("#1e2618", "#2c361e", "#3e4826", "#56602e", "#6e7638") },   // hawthorn on the downs, dark and low
   // the Rimewater (style-rime-r2.js spruce): green tiers, snow on the lit tiers
   spruce: { p: R("#152b28", "#1f3d36", "#2c5446", "#3e6e56"), cone: 1, snow: R("#b3c0dc", "#dde5f3", "#f3f7fc") },
   fir: { p: R("#152b28", "#1f3d36", "#2c5446", "#3e6e56"), cone: 1 },
@@ -139,7 +143,40 @@ function prep(W) {
     OUTW = a >= 0 ? woods[a] : null;
     return (dep[k] * (1 - tx) + dep[k + 1] * tx) * (1 - ty) + (dep[k + gW] * (1 - tx) + dep[k + gW + 1] * tx) * ty;
   };
-  P = { woods, V, pos, regAt, depthAt };
+  // round 2: the Crownlands | Greenwood blend option and the Eldscarp's signed distance (+ toward the Crownlands)
+  const blend = (W.opt && W.opt.blend) || "a";
+  const softGC = W.soft && W.soft.length > 2 ? W.soft[2] : null;     // world.js SOFT[2] = greenwood | crown
+  const sdAt = typeof W.eldDist === "function" ? (x, y) => W.eldDist(x, y)
+    : softGC ? (x, y) => bilG(W, softGC, x, y) : () => NaN;
+  // the painted fields: world.js's own (W.fieldAt / W.farmed) when it exposes them, else the same rules here
+  const pAng = new Map(), fMask = new Map();
+  const angOf = (pi, pj, cx, cy) => {
+    const key = pi * 4099 + pj; let a = pAng.get(key); if (a !== undefined) return a;
+    let best = null, bd = 60;
+    for (const ix of [W.roadIx, W.rivIx]) {
+      for (let dy = -48; dy <= 48; dy += 16) for (let dx = -48; dx <= 48; dx += 16) {
+        const q = ix.near(cx + dx, cy + dy, 12); if (q && Math.hypot(dx, dy) + q.d < bd) { bd = Math.hypot(dx, dy) + q.d; best = q.s; }
+      }
+      if (best) break;
+    }
+    a = best ? Math.atan2(best.by - best.ay, best.bx - best.ax) : 0;
+    a = ((a % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2); if (a > Math.PI / 4) a -= Math.PI / 2;
+    a += (h2(pi, pj, 549) - 0.5) * 0.12 + (best ? 0 : (h2(pi, pj, 543) - 0.5) * 0.3);
+    pAng.set(key, a); return a;
+  };
+  const fieldOf = typeof W.fieldAt === "function" ? (x, y) => W.fieldAt(x, y) : (x, y) => fieldAt(x, y, angOf);
+  const farmedOf = typeof W.farmed === "function" ? (f) => W.farmed(f) : (f) => {
+    let m = fMask.get(f.key); if (m !== undefined) return m;
+    const x = f.cx, y = f.cy, G = W.grid, ci = clamp(Math.floor(x - G.x0), 0, G.w - 1), cj = clamp(Math.floor(y - G.y0), 0, G.h - 1), kk = cj * G.w + ci;
+    m = false;
+    if (W.landM[kk] && W.reg[kk] === REG.crown && bilG(W, W.shore, x, y) > 3 && bilG(W, W.H, x, y) - (W.PL ? bilG(W, W.PL, x, y) : 0) < 8
+      && Math.hypot(W.NX[kk], W.NY[kk]) < 0.19 && bilG(W, W.wet, x, y) < 0.5) {
+      const near = W.roadIx.near(x, y, 45) || W.dRiv[kk] < 35 || (W.towns || []).some((t) => Math.hypot(t.x - x, t.y - y) < 50);
+      m = !!near && h2(f.pi * 977, f.key & 1023, 551) < 0.9;
+    }
+    fMask.set(f.key, m); return m;
+  };
+  P = { woods, V, pos, regAt, depthAt, blend, sdAt, fieldOf, farmedOf };
   PREP.set(W, P); return P;
 }
 // signed depth inside one wood (units, + inside)
@@ -164,19 +201,21 @@ function bilG(W, A, x, y) {
   return (A[k] * (1 - tx) + A[k + 1] * tx) * (1 - ty) + (A[k + G.w] * (1 - tx) + A[k + G.w + 1] * tx) * ty;
 }
 // the wood at a point: { dens 0..1 (how likely a tree stands here), kind, reg, deep (units inside) }
-const OUT = { dens: 0, kind: "", reg: 3, deep: 0, nearW: false, open: 0 };   // open: a Rime scatter tree (never on snow)
+const OUT = { dens: 0, kind: "", reg: 3, deep: 0, nearW: false, open: 0, sp: null, bent: 0, small: 0 };   // open: a Rime scatter tree (never on snow)
 function woodAt(W, P, x, y, rv = -1) {
-  OUT.dens = 0; OUT.deep = -99; OUT.open = 0;
+  OUT.dens = 0; OUT.deep = -99; OUT.open = 0; OUT.sp = null; OUT.bent = 0; OUT.small = 0;
   // far from every wood only a lone tree, a fen ribbon or a Rime scatter tree can stand: a candidate already above
   // that bound stops here, cheaply
   const best = P.depthAt(x, y), bw = OUTW;
-  if (best < -30) {
+  const sd = P.sdAt(x, y);                              // signed distance from the Eldscarp (+ Crownlands), NaN far off
+  if (best < -30 && !(Math.abs(sd) < 130)) {
     let bound = LONE_MAX;
+    if (bilG(W, W.regW[REG.crown], x, y) > 0.01) bound = Math.max(bound, HEDGE_MAX);
     if (bilG(W, W.regW[REG.hollow], x, y) > 0.01) bound = Math.max(bound, RIBBON_MAX);
     if (bilG(W, W.regW[REG.rime], x, y) > 0.01) bound = Math.max(bound, TAIGA_MAX);
     if (rv >= bound) return OUT;
   }
-  const reg = regionOf(W, P, x, y); OUT.reg = reg;
+  const reg = regionOf(W, P, x, y, sd); OUT.reg = reg;
   if (!(reg < TREELINE.length)) return OUT;             // Ashcrown and any region without a tree line: no trees
   OUT.kind = bw && best > -45 ? bw.kind : DEF_KIND[reg];
   const watery = WATERY.has(OUT.kind);
@@ -198,6 +237,52 @@ function woodAt(W, P, x, y, rv = -1) {
       const gl = fbm(x / 22, y / 22, 413, 3);              // glades inside a big wood
       dens *= 1 - 0.85 * sstep(0.66, 0.74, gl) * sstep(4, 12, dn);
     } else dens = 0.22 * Math.exp(dn / 3);               // the scatter beyond the edge
+    if (sd === sd) {
+      const bl = P.blend, gate = clamp(1 - 1.6 * bilG(W, W.regW[REG.hollow], x, y));   // fades out toward the fen
+      if (bl === "b") {
+        // THE WOODED SCARP: one continuous forest belt along the Eldscarp, its middle a little up on the plateau side
+        const mid = 8 + (fbm(x / 60, y / 60, 441, 2) - 0.5) * 26, half = 24 + 14 * fbm(x / 45, y / 45, 442, 2);
+        const bd = (half - Math.abs(sd - mid)) * gate - (gate < 1 ? (1 - gate) * 40 : 0);
+        const bdn = bd + (fbm(x / 20, y / 20, 411, 3) - 0.5) * 16 + (fbm(x / 6, y / 6, 417, 2) - 0.5) * 6;
+        if (bdn > dn) {
+          dn = bdn; OUT.kind = "broadleaf";
+          dens = bdn > 0 ? (sstep(0, EDGE, bdn) * 0.88 + 0.12) * (1 - 0.8 * sstep(0.68, 0.76, fbm(x / 22, y / 22, 413, 3)) * sstep(4, 12, bdn)) : 0.22 * Math.exp(bdn / 3);
+        }
+      } else if (bl === "c") {
+        // THE DOWNS: a pale band of heath; the Eldwood stays at the scarp's foot, thorn clumps and wind-bent trees up top
+        const lo = -32 + (fbm(x / 50, y / 50, 443, 2) - 0.5) * 20, hi = 52 + (fbm(x / 50, y / 50, 444, 2) - 0.5) * 30;
+        const downs = sstep(lo - 4, lo + 6, sd) * sstep(hi + 6, hi - 4, sd) * gate;
+        if (downs > 0) {
+          dens *= 1 - 0.98 * downs;
+          // thorn in a few tight clumps (a slow noise peaks), and now and then a lone wind-bent tree
+          const clump = sstep(0.67, 0.75, fbm(x / 15, y / 15, 445, 3));
+          const td = downs * (0.85 * clump + 0.008);
+          if (td > dens) { dens = td; OUT.sp = clump > 0.15 || h2(Math.floor(x * 5), Math.floor(y * 5), 446) < 0.5 ? "dthorn" : null; OUT.bent = 1; OUT.small = 1; dn = -1; }
+        }
+      } else {
+        // THE GRADED BELT: hedgerow trees and small copses, thickest on the plateau, thinning westward into the meadow
+        const w = sstep(-120, 30, sd) * gate;
+        if (w > 0) {
+          const copse = 0.5 * sstep(0.62, 0.76, fbm(x / 12, y / 12, 447, 3)) * w;
+          if (copse > dens) { dens = copse; }
+          const f = P.fieldOf(x, y), hd = HEDGE_P * w * sstep(0.7, 0.3, f.lane) * (sd < 0 ? 0.8 : 0);
+          if (hd > dens) { dens = hd; OUT.small = 1; }
+        }
+      }
+    }
+    // the Crownlands' farm country: hedgerow trees along the field blocks' lanes and copses at the corners
+    if (reg === REG.crown && dn <= 0) {
+      const f = P.fieldOf(x, y);
+      const fm = P.farmedOf(f);
+      if (fm && dn < -4) dens = 0;                     // a farmed block keeps its open field: trees only in its hedges
+      if ((f.lane < 0.9 || f.hedge < 0.6) && fm) {
+        // trees stand in the hedge between blocks (most), and now and then in a strip's hedge
+        const hd = HEDGE_P * Math.max(1.35 * sstep(0.8, 0.25, f.lane), 0.45 * sstep(0.6, 0.2, f.hedge)) * (0.6 + 0.8 * h2(f.key & 65535, 3, 448));
+        if (hd > dens) { dens = hd; OUT.small = 1; }
+      }
+      const copse = fm ? 0 : 0.7 * sstep(0.7, 0.78, fbm(x / 16, y / 16, 449, 3));   // copses between the farms, tight
+      if (copse > dens) dens = copse;
+    }
     // lone trees and small copses in the open: gathered where a slow noise runs high, almost none elsewhere
     dens = Math.max(dens, LONE[reg] * (0.15 + 10 * sstep(0.64, 0.8, fbm(x / 16, y / 16, 414, 3))));
     // the Rimewater: a thin taiga scatter on any low ground under the tree line, thicker in the valleys
@@ -237,8 +322,18 @@ function woodAt(W, P, x, y, rv = -1) {
 // the region a tree belongs to. Greenwood | Crownlands mix by the blurred region weights with per-tree jitter, so the
 // summer and autumn trees interleave through a band ~40 units wide (no fringe of autumn trees along the line);
 // elsewhere the hard region at a wandering point.
-function regionOf(W, P, x, y) {
+const BLEND_W = { a: 90, b: 30, c: 45 };   // half-width of the summer | autumn mix across the Eldscarp, per option
+function regionOf(W, P, x, y, sd = NaN) {
   const r0 = P.regAt(x, y);
+  if ((r0 === REG.greenwood || r0 === REG.crown) && sd === sd) {
+    // across the Eldscarp: autumn grows from none to all over the option's band, a slow wander and a per-tree jitter
+    const w0 = BLEND_W[P.blend] || 90, s = sd + (fbm(x / 40, y / 40, 437, 2) - 0.5) * w0 * 0.9;
+    if (Math.abs(s) < w0 * 1.4) {
+      const f = sstep(-w0, w0, s) + (h2(Math.floor(x * 3), Math.floor(y * 3), 438) - 0.5) * 0.3;
+      return f > 0.5 ? REG.crown : REG.greenwood;
+    }
+    return s > 0 ? REG.crown : REG.greenwood;
+  }
   if (r0 === REG.greenwood || r0 === REG.crown) {
     const wc = bilG(W, W.regW[REG.crown], x, y), wg = bilG(W, W.regW[REG.greenwood], x, y);
     if (wc > 0.02 && wg > 0.02) {
@@ -253,7 +348,7 @@ const treeLine = (W, r) => (typeof W.treeLine === "function" ? Math.min(W.treeLi
 
 // ---------- the layer ----------
 function woodsLayer(S, W) {
-  const P = prep(W); CLR = clearFor(S.px);
+  const P = prep(W); CLR = clearFor(S.px); HEDGE_P = S.px >= 3 ? 0.45 : S.px >= 2 ? 0.25 : 0.07;
   const { gw, gh, px, sun } = S, L = sun.L, NR = S.north || 0;   // NR: grid rows kept north of the window (row j <-> art row j - 1 - NR)
   // crown size: ~5 art px at 4 px a unit, ~3 at 1 px (units)
   const base = 1.3 * Math.pow(4 / Math.max(0.5, px), 0.55), cell = base * 1.05;
@@ -266,12 +361,12 @@ function woodsLayer(S, W) {
   for (const c of scatter(cell, 4207, X0, Y0, X1, Y1, 1)) {
     const w = woodAt(W, P, c.x, c.y, c.r); if (!(c.r < w.dens)) continue;
     const hr = h2(c.i, c.j, 4219), hs = h2(c.i, c.j, 4231);
-    const sp = species(w.kind, w.reg, c.x, c.y, w.deep, w.nearW, hr);
+    const sp = w.sp || species(w.kind, w.reg, c.x, c.y, w.deep, w.nearW, hr);
     // deep wood grows bigger; edge and lone trees smaller
-    const r = base * (0.66 + 0.8 * hs * hs) * (w.deep > 8 ? 1.12 : w.deep > 0 ? 1 : 0.85);
+    const r = base * (0.66 + 0.8 * hs * hs) * (w.deep > 8 ? 1.12 : w.deep > 0 ? 1 : 0.85) * (w.small ? 0.75 : 1);
     // the wood's own mass: crowns stand taller toward its heart, so the whole wood is lit as one body
     const mass = base * 1.6 * sstep(0, 16, w.deep) * (0.8 + 0.4 * fbm(c.x / 10, c.y / 10, 422, 2));
-    trees.push([c.x, c.y, r, SPI[sp], (c.i * 73856093) ^ (c.j * 19349663), mass, w.open]);
+    trees.push([c.x, c.y, r, SPI[sp], (c.i * 73856093) ^ (c.j * 19349663), mass, w.open, w.bent]);
   }
   // rasterise crowns (snags apart)
   const snags = [];
@@ -289,8 +384,9 @@ function woodsLayer(S, W) {
         lobes.push([Math.cos(a) * r * 0.48, Math.sin(a) * r * 0.4 - r * 0.08, lr, lr * (sp.droop ? 1.3 : 1), rr(k + 17) * r * 0.25]);
       }
     }
+    if (trees[t][7]) for (const l of lobes) { l[0] += 0.35 * r + (l[1] < 0 ? 0.25 * r : 0); l[3] *= 0.8; }   // wind-bent: crown blown east, low
     const hb = rr(30) * 0.4 * r + trees[t][5];
-    const I0 = Math.floor((tx - r * 1.1 - S.x0) * px) + 1 + M, I1 = Math.ceil((tx + r * 1.1 - S.x0) * px) + 1 + M;
+    const I0 = Math.floor((tx - r * 1.2 - S.x0) * px) + 1 + M, I1 = Math.ceil((tx + r * 1.8 - S.x0) * px) + 1 + M;
     const J0 = Math.floor((ty - r * 1.6 - S.y0) * px) + 1 + NR + M, J1 = Math.ceil((ty + r * 1.3 - S.y0) * px) + 1 + NR + M;
     for (let J = Math.max(0, J0); J <= Math.min(bh - 1, J1); J++) for (let I = Math.max(0, I0); I <= Math.min(bw - 1, I1); I++) {
       const x = bx(I), y = by(J), dx = x - tx, dy = y - ty; let h = -1;
@@ -390,4 +486,4 @@ function woodsLayer(S, W) {
 // SECOND module with its own registry) should also call install(M) with the world module it paints with.
 register("woods", woodsLayer, "roads");
 export function install(M) { M.register("woods", woodsLayer, "roads"); }
-export { woodsLayer };
+export { woodsLayer, prep as _prep };

@@ -24,7 +24,7 @@
 // sample drawn LIFT * height up, nearer ground hiding what stands behind it, a tinted line on each skyline.
 // Stage-2 kit files plug in with register(name, fn) (see the LAYERS comment).
 import {
-  LIFT, clamp, lerp, sstep, tint, pick, qStep, bay, h2, vn, fbm, ridged, smooth, SegIndex, segsOf, edt, boxBlur,
+  R, LIFT, clamp, lerp, sstep, tint, pick, qStep, bay, h2, vn, fbm, ridged, smooth, SegIndex, segsOf, edt, boxBlur,
   sunOf, shadowSweep, grade,
 } from "./kit/core.js";
 import CROWN from "./regions/crown.js";
@@ -113,6 +113,7 @@ function bil(A, x, y) {
 //   c  the downs: a third ground, pale chalk downs / heath, ~50-90 units wide, between meadow and plough
 export function buildWorld(L, opt = {}) {
   const t0 = Date.now();
+  const blend = ["a", "b", "c"].includes(opt.blend) ? opt.blend : "a";
   const land = L.land.map((p) => smooth(p));
   const regPolys = Object.keys(RID).slice(0, NPOLY).map((k) => smooth(L.regions[k]));
   // rivers. The fen's (fix round 1) wander: resampled every 6 units, offset across by noise, pinned at their ends
@@ -149,13 +150,33 @@ export function buildWorld(L, opt = {}) {
   const coastIx = new SegIndex(coastSegs, 8, 8), coastFar = new SegIndex(coastSegs, 44, 16);
 
   // rivers: half-width along each (an `even` river keeps one width; others widen from 45% at the source)
+  // round 2: every river's END opens into what receives it over a FUNNEL (the sea, a lake, another river), and a
+  // river that leaves a lake opens into it at its source; the sea's mouths are kept (W.mouths) for the fan of shallows
+  const mouths = [];
+  {
+    const landAt = (x, y) => inSpans(unionSpans(landT, y), x);
+    rivers.forEach((r, ri) => {
+      const E = r.line[r.line.length - 1], P = r.line[r.line.length - 2] || E, S0 = r.line[0];
+      const toSea = !landAt(E[0], E[1]) || !landAt(E[0] + (E[0] - P[0]) * 0.6, E[1] + (E[1] - P[1]) * 0.6);
+      const toLake = lakeDist(lakes, E[0], E[1], 4) < 1.5;
+      const toRiver = rivers.some((o, oi) => oi !== ri && o.line.some(([x, y], k) => k + 1 < o.line.length && Math.hypot(x - E[0], y - E[1]) < 9));
+      r.mouth = toSea ? 1 : toLake ? 2 : toRiver ? 3 : 0;
+      r.srcLake = lakeDist(lakes, S0[0], S0[1], 4) < 1.5;
+      if (toSea) {
+        // the mouth sits where the river crosses the shore (the last of its points still on land), facing out
+        let n = r.line.length - 1; while (n > 1 && !landAt(r.line[n][0], r.line[n][1])) n--;
+        const A = r.line[Math.max(0, n - 1)], B = r.line[n], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+        mouths.push({ x: B[0], y: B[1], hw: r.w / 2, fx: (B[0] - A[0]) / l, fy: (B[1] - A[1]) / l });
+      }
+    });
+  }
   const rivSegs = [];
   rivers.forEach((r, ri) => rivSegs.push(...segsOf(r.line, (i, a, tot) => {
     const f = tot ? a / tot : 1, hw = (r.w / 2) * (r.even ? 1 : 0.45 + 0.55 * f);
     const p = r.line[i], q = r.line[i + 1], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
-    return { hw, ri, fx: (q[0] - p[0]) / l, fy: (q[1] - p[1]) / l, name: r.name };
+    return { hw, ri, fx: (q[0] - p[0]) / l, fy: (q[1] - p[1]) / l, name: r.name, along: a, tot, mouth: r.mouth, src: r.srcLake };
   })));
-  const rivIx = new SegIndex(rivSegs, 6, 8), rivFar = new SegIndex(rivSegs, 26, 16);
+  const rivIx = new SegIndex(rivSegs, 10, 8), rivFar = new SegIndex(rivSegs, 26, 16);
 
   // the road: each chapter's waypoints in today's order, smoothed as the kit draws the march, plus the story's
   // links between chapters (straight; never drawn over open water)
@@ -223,6 +244,7 @@ export function buildWorld(L, opt = {}) {
     seaW.push(boxBlur(boxBlur(one, GW, GH, 40), GW, GH, 40));
   }
   // the soft borders: signed distance to the shared line (+ toward B)
+  let eldG = null;   // the Eldscarp: signed distance to the Greenwood | Crownlands line (+ on the Crownlands side)
   const soft = SOFT.map(([A, B]) => {
     const m = new Uint8Array(N);
     for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) {
@@ -231,6 +253,7 @@ export function buildWorld(L, opt = {}) {
     }
     const d = edt(m, GW, GH), s = new Float32Array(N);
     for (let k = 0; k < N; k++) s[k] = reg[k] === B ? d[k] : reg[k] === A ? -d[k] : NaN;
+    if (A === RID.greenwood && B === RID.crown) { eldG = new Float32Array(N); for (let k = 0; k < N; k++) eldG[k] = reg[k] === B ? d[k] : -d[k]; }
     return s;
   });
   // the coast's character: the nearest coast segment's kind (land and sea within 44 of the shore), its numbers
@@ -283,7 +306,7 @@ export function buildWorld(L, opt = {}) {
     // the Eldscarp: the Crownlands stand on a plateau above the Greenwood, its face broken by noise; it fades out
     // toward the fen (no step at the Sallow Marshes)
     const sg = soft[SOFT_GC][k];
-    if (sg === sg) { PL[k] = 4.6 * sstep(-3, 5, sg + (fbm(x / 40, y / 40, 19, 3) - 0.5) * 34 + (vn(x / 9, y / 9, 18) - 0.5) * 6) * rise * clamp(1 - 1.4 * regW[2][k]); h += PL[k]; }
+    if (sg === sg) { PL[k] = { a: 1.5, b: 4.6, c: 3.5 }[blend] * sstep(-3, 5, sg + (fbm(x / 40, y / 40, 19, 3) - 0.5) * 34 + (vn(x / 9, y / 9, 18) - 0.5) * 6) * rise * clamp(1 - 1.4 * regW[2][k]); h += PL[k]; }
     // a massif: a broad foothill skirt with spurs, a crest of summits and cols, tapering at the ends; the highest of
     // every chain segment in reach; the passes carved as saddles
     let top = 0;
@@ -323,10 +346,10 @@ export function buildWorld(L, opt = {}) {
   }
 
   const W = {
-    opt: { blend: ["a", "b", "c"].includes(opt.blend) ? opt.blend : "a" },
+    opt: { blend }, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
     L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
     land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, coastFar, rivIx, roadIx, rangeIx, glacIx, glaciers, passes, V,
-    ck, shelfK, flatW, surfW, cliffH, PL,
+    ck, shelfK, flatW, surfW, cliffH, PL, mouths,
 
     landM, reg, shore, regW, seaW, soft, NX, NY, dRiv, dLake, H, wet, maxH, LIFT, sunGrids: new Map(),
     buildMs: Date.now() - t0, heightMs: Date.now() - tH,
@@ -348,6 +371,22 @@ export function buildWorld(L, opt = {}) {
     return Math.hypot(NX[kk], NY[kk]) / Math.max(0.05, Math.sqrt(Math.max(0, 1 - NX[kk] ** 2 - NY[kk] ** 2))) > R.rockSlope;
   };
   W.treeLine = (r) => REGIONS[r].treeline ?? 99;
+  // round 2, the Crownlands | Greenwood border (W.opt.blend):
+  //   W.eldD(x, y)  signed distance (units) to the Eldscarp line, + on the Crownlands side (every option)
+  //   W.belt(x, y)  0..1, by option: a  the autumn weight across the graded belt (0 summer meadow .. 1 autumn
+  //                 pasture, ~120 units each side, wandered); b  the forest belt (1 inside the 40-70-unit wood along
+  //                 the line, its edges broken); c  the downs (1 on the chalk downs, ~50-90 units wide)
+  //                 Only the Greenwood and the Crownlands take it: 0 in the fen, the snow country and Ashcrown.
+  W.eldD = (x, y) => bil(eldG, x, y);
+  W.belt = (x, y) => {
+    const ci = clamp(Math.floor(x - GX), 0, GW - 1), cj = clamp(Math.floor(y - GY), 0, GH - 1), r = reg[cj * GW + ci];
+    if (r !== RID.greenwood && r !== RID.crown) return 0;
+    const e = bil(eldG, x, y), off = 1 - clamp(bil(regW[RID.hollow], x, y) * 1.6 + bil(regW[RID.rime], x, y) * 1.6);
+    if (blend === "a") return sstep(-120, 120, e + (fbm(x / 110, y / 110, 601, 3) - 0.5) * 100) * off + (r === RID.crown ? 1 - off : 0);
+    if (blend === "b") { const hw = 20 + 15 * fbm(x / 60, y / 60, 603, 2), m = Math.abs(e - 4 + (fbm(x / 40, y / 40, 604, 2) - 0.5) * 18); return (1 - sstep(hw - 5, hw + 5, m)) * off; }
+    const hw = 25 + 20 * fbm(x / 70, y / 70, 605, 2), m = Math.abs(e + 6 + (fbm(x / 45, y / 45, 606, 2) - 0.5) * 24);
+    return (1 - sstep(hw - 6, hw + 6, m)) * off;
+  };
   // the ground layer's snow rule without the sun's side (for planters): cold, height, north faces, valley thaw
   W.snowAt = (x, y) => {
     const ci = clamp(Math.floor(x - GX), 0, GW - 1), cj = clamp(Math.floor(y - GY), 0, GH - 1), kk = cj * GW + ci;
@@ -427,8 +466,9 @@ function sunGrid(W, sunId) {
 function biomeOf(W, x, y, rHard, h = 0) {
   let r = rHard; if (r < 0) { let b = -1; for (let q = 0; q < NR; q++) { const v = bil(W.regW[q], x, y); if (v > b) { b = v; r = q; } } }
   let r2 = r, w2 = 0;
-  for (let s = 0; s < SOFT.length; s++) {
-    const [A, B, S, hk, h0] = SOFT[s]; if (r !== A && r !== B) continue;
+  const SF = W.SOFT || SOFT;
+  for (let s = 0; s < SF.length; s++) {
+    const [A, B, S, hk, h0] = SF[s]; if (r !== A && r !== B) continue;
     const sd = bil(W.soft[s], x, y); if (!(Math.abs(sd) < S * 2.2 + (hk ? 70 : 0))) continue;   // NaN-safe: far or not this pair
     // the warp bends the blend into fingers; its slope stays under ~1 or the blend would snap into a hard edge
     const warp = (fbm(x / 90, y / 90, 61 + s, 3) - 0.5) * 2 * S * 2.2 + (vn(x / 16, y / 16, 63 + s) - 0.5) * S * 0.25;
@@ -495,7 +535,7 @@ export function register(name, fn, before = null) {
 }
 export const layers = () => LAYERS.map((l) => l.name);
 
-export let NORTH_ON = false;
+export let NORTH_ON = true;
 export const setNorth = (on) => { NORTH_ON = !!on; };
 export function paintWindow(W, win, px = 4, sunId = "noon") {
   const t0 = (typeof performance !== "undefined" ? performance : Date).now();
@@ -528,6 +568,7 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
     //   noTree   1 where no tree may stand: snow caps above the tree line, rock, scree, glaciers, the volcano's cone,
     //            lobes and crater, beaches and cliff faces, the water (a wood layer also keeps off roads itself)
     //   vmat     the volcano's ground (VM.*), 0 off Ashcrown
+    mouthF: new Float32Array(n), mouthK: new Uint8Array(n),   // round 2: how far into a river's funnel (0..1), and what receives it (1 sea, 2 lake, 3 river, 4 a lake pixel by a mouth)
     ck: new Uint8Array(n), glac: new Float32Array(n), lshore: new Uint8Array(n), snow: new Uint8Array(n), noTree: new Uint8Array(n), vmat: new Uint8Array(n),
     rgb: new Uint8ClampedArray(n * 3),
   };
@@ -554,13 +595,29 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
       S.wet[k] = bil(W.wet, x, y);
       if (!isLand) { S.kind[k] = WK.SEA; S.depth[k] = -sh; S.noTree[k] = 1; continue; }
       const dl = lakeDist(W.lakes, x, y, 3);
-      if (dl < 0) { S.kind[k] = WK.LAKE; S.depth[k] = -dl; S.wid[k] = LAKE_HIT.rmin; S.noTree[k] = 1; }
+      if (dl < 0) {
+        S.kind[k] = WK.LAKE; S.depth[k] = -dl; S.wid[k] = LAKE_HIT.rmin; S.noTree[k] = 1;
+        // a river entering or leaving: no pale edge drawn across its mouth
+        const q = W.rivIx.near(x, y, 10); if (q && q.d < q.s.hw * 2.4 + 1.5) { S.mouthF[k] = 1; S.mouthK[k] = 4; }
+      }
       else {
         if (px >= 2 && dl < 1.1 + vn(x / 3, y / 3, 35) * 0.9) S.lshore[k] = 1;
         // at small scales a river draws a little wider so it reads (its course and the layout's width are the truth)
-        const q = W.rivIx.near(x, y), hv = q ? q.s.hw * (px < 3 ? 1.25 : 1) + (px < 2 ? 0.25 : 0) : 0;
-        if (q && q.d < hv + (vn(x / 2, y / 2, 33) - 0.5) * 0.3) {
-          S.kind[k] = WK.RIVER; S.depth[k] = hv - q.d; S.wid[k] = hv; S.flowX[k] = q.s.fx; S.flowY[k] = q.s.fy; S.noTree[k] = 1;
+        // the river whose water is DEEPEST here (not merely the nearest centre line: at a confluence the tributary's end
+        // cap must not draw its edge inside the main river), each opening into a FUNNEL over its last ~12 units where
+        // it meets the sea, a lake or another river, and over its first ~10 where it leaves a lake
+        let best = -1e9, bs = null, bmf = 0, bhv = 0;
+        W.rivIx.each(x, y, (s, d, t) => {
+          let hw = s.hw, mf = 0;
+          const a = s.along + t * Math.hypot(s.bx - s.ax, s.by - s.ay);
+          if (s.mouth) { mf = sstep(12, 0, s.tot - a); hw *= 1 + (s.mouth === 3 ? 0.35 : 1.3) * mf; if (s.mouth === 3) mf = 0; }
+          if (s.src) { const sf = sstep(10, 0, a); hw *= 1 + 1.1 * sf; if (sf > mf) mf = sf; }
+          const hv = hw * (px < 3 ? 1.25 : 1) + (px < 2 ? 0.25 : 0);
+          if (hv - d > best) { best = hv - d; bs = s; bmf = mf; bhv = hv; }
+        });
+        if (bs && best > -(vn(x / 2, y / 2, 33) - 0.5) * 0.3) {
+          S.kind[k] = WK.RIVER; S.depth[k] = best; S.wid[k] = bhv; S.flowX[k] = bs.fx; S.flowY[k] = bs.fy; S.noTree[k] = 1;
+          if (bmf > 0) { S.mouthF[k] = bmf; S.mouthK[k] = bs.src && bs.along < 12 ? 2 : bs.mouth; }
         } else {
           const g = W.glacIx.near(x, y);
           if (g && g.d < g.s.hw * (0.82 + 0.36 * vn(x / 4, y / 4, 37))) S.glac[k] = 1 + g.s.along + g.t * Math.hypot(g.s.bx - g.s.ax, g.s.by - g.s.ay);
@@ -588,6 +645,8 @@ const get = (S, k) => [S.rgb[k * 3], S.rgb[k * 3 + 1], S.rgb[k * 3 + 2]];
 // the ice of a glacier, lit, its crevasses across the flow at the scales that can show them; snow everywhere takes
 // the Rimewater's snow and its blue-violet lee (one white for the whole map)
 const ICE = RIME.ice, SNOW_B = RIME.ground.base, SNOW_LEE = RIME.ground.alt;
+// option c's downs: sheep-cropped chalk turf and heath, and the bare chalk of the scarp face
+const DOWNS = R("#565a3e", "#6e704e", "#8a8a62", "#a29e76", "#b6b088"), HEATH = R("#4a4436", "#5e5440", "#74684c", "#8a7c58", "#9c8e64"), CHALK = R("#7a766a", "#949082", "#aeaa98", "#c2bdaa");
 // a parish's bearing for its fields: along the road or the stream through it, else a few degrees off true (cached)
 function parishAngle(W, pi, pj, cx, cy) {
   const key = pi * 4099 + pj; let a = W.parishAng.get(key);
@@ -614,6 +673,9 @@ function farmed(W, f) {
     && Math.hypot(W.NX[kk], W.NY[kk]) < 0.19 && bil(W.wet, x, y) < 0.5) {
     const near = W.roadIx.near(x, y, 45) || W.dRiv[kk] < 35 || W.towns.some((t) => Math.hypot(t.x - x, t.y - y) < 50);
     m = !!near && h2(f.pi * 977, f.key & 1023, 551) < 0.9;
+    // the border options: (a) the strip fields thin out westward across the belt; (b) none under the forest belt;
+    // (c) none on the downs
+    if (m) { const bt = W.belt(x, y), bl = W.opt.blend; if (bl === "a" ? h2(f.key & 4095, 7, 553) > sstep(0.35, 0.85, bt) : bt > 0.2) m = false; }
   }
   W.fieldMask.set(f.key, m); return m;
 }
@@ -742,6 +804,28 @@ function groundLayer(S, W) {
       else { ramp = g.base; if (ri === RID.greenwood && fbm(x / 80, y / 80, 561, 2) + n1 * 0.08 > 0.57) t += 0.14; }
       noTree = pool || ramp === R.scree || ramp === g.shore || h > R.treeline + n1 * 3 ? 1 : 0;
     }
+    // the Crownlands | Greenwood border (W.opt.blend) on the open lowland ground
+    if (!snowy && !raw && (ri === RID.greenwood || ri === RID.crown) && (col || ramp === g.base || ramp === g.alt || ramp === g.wet || ramp === g.high)) {
+      const e = W.eldD(x, y), bl = W.opt.blend;
+      if (bl === "a" && Math.abs(e) < 190) {
+        // the graded belt: the same ground in both regions' tones, crossfaded in flat dithered steps by the belt
+        const wA = W.belt(x, y), wo = ri === RID.greenwood ? wA : 1 - wA;
+        if (wo > 0.02 && !col) {
+          const key = ramp === g.base ? "base" : ramp === g.alt ? "alt" : ramp === g.wet ? "wet" : "high";
+          const oR = REGIONS[ri === RID.greenwood ? RID.crown : RID.greenwood].ground[key] || REGIONS[ri === RID.greenwood ? RID.crown : RID.greenwood].ground.base;
+          const ca = grade(pick(ramp, t, ax, ay), t, sun), cb = grade(pick(oR, t, ax, ay), t, sun), q = qStep(wo, ax, ay, 4);
+          col = [ca[0] + (cb[0] - ca[0]) * q, ca[1] + (cb[1] - ca[1]) * q, ca[2] + (cb[2] - ca[2]) * q];
+        }
+      } else if (bl === "c" && Math.abs(e) < 90) {
+        // the downs: chalk turf in broad flat tones, dry valleys a step down, the scarp face bare chalk
+        const wC = W.belt(x, y);
+        if (wC > 0.5 + (bay(ax, ay) - 0.5) * 0.5 + n1 * 0.35) {
+          let td = 0.5 + (t - 0.5) * 0.8; if (ridged(x / 18, y / 18, 607, 2) < 0.32) td -= 0.16;
+          const heath = fbm(x / 26, y / 26, 609, 3) + n1 * 0.15 < 0.42;            // heath in broad patches on the tops
+          col = grade(pick(sl > 0.34 ? CHALK : heath ? HEATH : DOWNS, td, ax, ay), td, sun); noTree = 0;
+        }
+      }
+    }
     S.snow[k] = snowy; if (noTree) S.noTree[k] = 1;
     put(S, k, col || (raw ? pick(ramp, t, ax, ay) : grade(pick(ramp, t, ax, ay), t, sun)));
   }
@@ -780,17 +864,32 @@ function waterLayer(S, W) {
         put(S, k, n < 0.5 ? sr[Math.min(3, sr.length - 1)] : n < 0.78 ? sr[Math.min(2, sr.length - 1)] : seaCol(W, x, y, 1, ax, ay, S.region[k]));
         continue;
       }
-      const foam = U > 0.3 && d < eps * 1.05 && vn(x / 2.2, y / 2.2, 49) < U * (px >= 2 ? 1.15 : 0.6);
+      // a river's mouth: a fan of shallows opening out to sea, no surf line across it, the river's colour dithered in
+      let fan = 0;
+      for (const m of W.mouths) {
+        const dx = x - m.x, dy = y - m.y; if (Math.abs(dx) > 30 || Math.abs(dy) > 30) continue;
+        const fw = dx * m.fx + dy * m.fy, dm = Math.hypot(dx, dy), fr = (m.hw * 1.3 + 3 + Math.max(0, fw) * 0.35) * (0.7 + 0.6 * vn(x / 3, y / 3, 49));
+        if (fw > -m.hw - 2 && dm < fr) { const v = 1 - dm / fr; if (v > fan) fan = v; }
+      }
+      // the river's water carried a little way out, then the shallows of a bar; never a pale ring of surf
+      if (fan > 0 && bay(ax, ay) < (fan - 0.45) * 1.4) { put(S, k, REGIONS[S.region[k]].river[1]); continue; }
+      const foam = !fan && U > 0.3 && d < eps * 1.05 && vn(x / 2.2, y / 2.2, 49) < U * (px >= 2 ? 1.15 : 0.6);
       // band seams dithered in proportion to their distance out: the shallows fade into the deep, never a ring
       const bz = (bay(ax, ay) - 0.5) * 0.45 + (vn(x / 3, y / 3, 44) - 0.5) * 0.25;
-      const band = foam ? 0 : dd < 2.6 * (1 + bz * 0.5) ? 1 : dd < 7 * (1 + bz) ? 2 : dd < 17 * (1 + bz) ? 3 : 4;
+      let band = foam ? 0 : dd < 2.6 * (1 + bz * 0.5) ? 1 : dd < 7 * (1 + bz) ? 2 : dd < 17 * (1 + bz) ? 3 : 4;
+      if (fan > 0) band = Math.max(1, Math.min(band, fan > 0.55 ? 1 : 2));
       put(S, k, seaCol(W, x, y, band, ax, ay, S.region[k]));
     } else if (kind === WK.LAKE) {
       const d = S.depth[k], q = d / S.wid[k] + (vn(x / 4, y / 4, 43) - 0.5) * 0.15;
-      put(S, k, waterCol(S, k, "lake", d < eps && px >= 2 ? 0 : q < 0.38 ? 1 : 2, ax, ay));
+      put(S, k, waterCol(S, k, "lake", d < eps && px >= 2 && !S.mouthF[k] ? 0 : q < 0.38 ? 1 : 2, ax, ay));
     } else {
-      const d = S.depth[k], hw = S.wid[k], edge = px >= 2 && hw * px >= 3.5 && d < eps;
+      const d = S.depth[k], hw = S.wid[k], mf = S.mouthF[k], edge = px >= 2 && hw * px >= 3.5 && d < eps && mf < 0.3;
       let c = waterCol(S, k, "river", edge ? 0 : hw > 1.3 && d > hw * 0.45 ? 2 : 1, ax, ay);
+      // the funnel: the river's colour crossfades by dither into the water that receives it
+      if (mf > 0 && bay(ax, ay) < mf * 0.85) {
+        if (S.mouthK[k] === 1) c = seaCol(W, x, y, 1, ax, ay, S.region[k]);
+        else if (S.mouthK[k] === 2) c = waterCol(S, k, "lake", 1, ax, ay);
+      }
       // the fen's channels at continent scale sink into the ground (60% toward it): threads, not wires
       if (px < 2 && S.region[k] === RID.hollow) { const gb = REGIONS[RID.hollow].ground.base[2]; c = [c[0] + (gb[0] - c[0]) * 0.6, c[1] + (gb[1] - c[1]) * 0.6, c[2] + (gb[2] - c[2]) * 0.6]; }
       put(S, k, c);

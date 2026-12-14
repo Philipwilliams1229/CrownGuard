@@ -6,8 +6,9 @@ import { R, INK } from "../kit/core.js";
 export default {
   id: "crown", name: "The Crownlands", season: "autumn", ink: INK,
   ground: {
-    base: R("#3a3e24", "#50562c", "#666c36", "#7e8042", "#96944f"),          // GRASS
-    alt: R("#3e4628", "#525e30", "#687438", "#808a44", "#989e52"),           // PAST: the greener pasture shapes
+    // round 2 (owner: blend the Crownlands and the meadow; the Crownlands clearly autumn): tawny, not the Greenwood's green
+    base: R("#4a3e24", "#64522c", "#7e6a36", "#988442", "#ae9a52"),          // autumn grass, tawny
+    alt: R("#4a4628", "#5e5a30", "#76703a", "#8e8644", "#a49c52"),           // the olive-ochre pasture shapes
     wet: R("#2e3220", "#3a3e24", "#444a28", "#50562c", "#5c6232"),           // BANK: damp ground by the water
     reed: R("#435a2f", "#566f36", "#6c8340", "#86954c", "#a3a65c"),          // (the delta's head: the Greenwood's reed)
     shore: R("#5a564e", "#767064", "#928a7a", "#aca390", "#c2baa4"),         // SHING
