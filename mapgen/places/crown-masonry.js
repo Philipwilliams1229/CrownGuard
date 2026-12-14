@@ -301,29 +301,6 @@ export function curtain(W, pts, o) {
     }
     return { a, cx, cy, R: R0, Ztop, Zbase, hpD, sides, LP };
   }
-  // the wall darkened a step for one art px where it meets a drum (no ink line between them); a one-pixel gap between
-  // drum and wall is filled with the wall
-  if (DT) {
-    const fill = [];
-    for (const [k, v] of MAPX) {
-      if (v[4] !== 1) continue;
-      const Y = Math.floor(k / 1e6), X = k - Y * 1e6;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const k1 = (Y + dy) * 1e6 + X + dx; if (MAPX.has(k1)) continue;
-        const q = MAPX.get((Y + 2 * dy) * 1e6 + X + 2 * dx); if (q && q[4] === 0) fill.push([k1, [q[0], q[1], q[2], q[3] - 1e-3, 0]]);
-      }
-    }
-    for (const [k1, v] of fill) if (!MAPX.has(k1)) MAPX.set(k1, v);
-    const kk = Math.max(1, Math.round(k4)), dark = [];
-    for (const [k, v] of MAPX) {
-      if (v[4] !== 0) continue;
-      const Y = Math.floor(k / 1e6), X = k - Y * 1e6;
-      let hit = false;
-      for (let dd = 1; dd <= kk && !hit; dd++) for (const [dx, dy] of [[dd, 0], [-dd, 0], [0, dd], [0, -dd]]) { const q = MAPX.get((Y + dy) * 1e6 + X + dx); if (q && q[4] === 1) { hit = true; break; } }
-      if (hit) dark.push(v);
-    }
-    for (const v of dark) v[0] = mix(v[0], [0, 0, 0], 0.16);
-  }
   // what stands IN FRONT of the curtain (a gatehouse, a water gate: o.front, sprites at this px placed as the stage
   // places them): the curtain's pixels under their opaque pixels are dropped, so the piece stands whole on the wall line,
   // whatever order the stage sorts the pieces in. A piece with footY drops only the curtain pixels BEHIND its foot.
@@ -337,6 +314,32 @@ export function curtain(W, pts, o) {
       if (dbg && MAPX.has(k)) (cutK ||= new Set()).add(k);
       MAPX.delete(k);
     }
+  }
+  // the wall darkened a step for one art px where it meets a drum (no ink line between them); a one-pixel gap between
+  // drum and wall is filled with the wall
+  if (DT) {
+    for (let pass = 0, more = true; pass < 6 && more; pass++) {
+    const fill = [];
+    for (const [k, v] of MAPX) {
+      if (v[4] !== 1) continue;
+      const Y = Math.floor(k / 1e6), X = k - Y * 1e6;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k1 = (Y + dy) * 1e6 + X + dx; if (MAPX.has(k1)) continue;
+        const q = MAPX.get((Y + 2 * dy) * 1e6 + X + 2 * dx); if (q && q[4] === 0) fill.push([k1, [q[0], q[1], q[2], q[3] - 1e-3, 0]]);
+      }
+    }
+    more = fill.length > 0;
+    for (const [k1, v] of fill) if (!MAPX.has(k1)) MAPX.set(k1, v);
+    }
+    const kk = Math.max(1, Math.round(k4)), dark = [];
+    for (const [k, v] of MAPX) {
+      if (v[4] !== 0) continue;
+      const Y = Math.floor(k / 1e6), X = k - Y * 1e6;
+      let hit = false;
+      for (let dd = 1; dd <= kk && !hit; dd++) for (const [dx, dy] of [[dd, 0], [-dd, 0], [0, dd], [0, -dd]]) { const q = MAPX.get((Y + dy) * 1e6 + X + dx); if (q && q[4] === 1) { hit = true; break; } }
+      if (hit) dark.push(v);
+    }
+    for (const v of dark) v[0] = mix(v[0], [0, 0, 0], 0.16);
   }
   // the ink: a tinted rim on the whole run (the stage's rule), so the pieces meet with no line
   const side = L[0] <= 0 ? 1 : -1, pieces = new Map();

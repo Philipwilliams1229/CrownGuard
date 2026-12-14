@@ -56,22 +56,37 @@ const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 10
         if (bBad) fails.push(`(b) ${bBad}/${bN} bare-ground samples in the ring`);
         // (c) walks meet the drum between 0.45 and 0.8 of its body's height
         for (const s2 of d.sides) {
+          // the walk's top row, followed from 0.7 r (where the curtain is cut) out to r + 0.5 on this side: some pixel of it
+          // or its near parapet's merlons (up to 3 art px over it) has a drum pixel within 1 px (the walk runs into the drum)
           const X = Math.floor(s2.x * px), Yw = Math.floor(s2.y * px - s2.Z);
-          let touch = false; for (let dx = -1; dx <= 1 && !touch; dx++) for (let dy = -Math.round(3 * px / 4); dy <= 1; dy++) if (mine.has((Yw + dy) * 1e6 + X + dx)) { touch = true; break; }
+          let touch = false;
+          for (let s3 = 0.7 * d.R; s3 <= d.R + 0.5 && !touch; s3 += 0.5 / px) {
+            const aa = d.a + s2.sg * s3; if (aa < 0 || aa > D.tot) continue;
+            const [x3, y3] = D.at(aa), X3 = Math.floor(x3 * px), Y3 = Math.floor(y3 * px - s2.Z);
+            for (let dx = -1; dx <= 1 && !touch; dx++) for (let dy = -Math.round(3 * px / 4); dy <= 1; dy++) if (mine.has((Y3 + dy) * 1e6 + X3 + dx)) { touch = true; break; }
+          }
           const Zg = W.heightAt(s2.x, s2.y) * LIFT * px, f = (s2.Z - Zg) / (d.Ztop - Zg);
-          if (!touch) fails.push(`(c) side ${s2.sg}: the walk top does not touch the drum`);
-          if (f < 0.45 || f > 0.8) fails.push(`(c) side ${s2.sg}: the walk meets at ${f.toFixed(2)} of the body`);
+          if (!touch) {
+            let best = 1e9, info = "";
+            for (let s3 = 0.7 * d.R; s3 <= d.R + 0.5; s3 += 0.25) { const aa = d.a + s2.sg * s3; if (aa < 0 || aa > D.tot) continue; const [x3, y3] = D.at(aa), X3 = Math.floor(x3 * px), Y3 = Math.floor(y3 * px - s2.Z);
+              for (const k of mine) if (k - Math.floor(k / 1e6) * 1e6 === X3) { const dy = Math.floor(k / 1e6) - Y3; if (Math.abs(dy) < Math.abs(best)) { best = dy; const w = get(X3, Y3); info = `s ${s3.toFixed(2)} wallAtWalk ${w ? w[4] : "none"}`; } } }
+            fails.push(`(c) side ${s2.sg}: the walk top does not touch the drum (nearest drum pixel ${best} px off the walk top, ${info})`);
+          }
+          // where the walks on its two sides stand more than 8 art px apart the tower takes the step: the lower walk
+          // must only meet it under 0.8 of the body
+          const other = d.sides.find((q) => q !== s2), lower = other && other.Z - s2.Z > 8 * px / 4;
+          if ((!lower && f < 0.45) || f > 0.8) fails.push(`(c) side ${s2.sg}: the walk meets at ${f.toFixed(2)} of the body`);
         }
         // (d) no empty pixel between drum and wall
-        let dBad = 0;
+        let dBad = 0; const dAt = [];
         for (const k of mine) {
           const Y = Math.floor(k / 1e6), X = k - Y * 1e6;
           for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
             if (get(X + dx, Y + dy)) continue;
-            const q = get(X + 2 * dx, Y + 2 * dy); if (q && q[4] === 0) dBad++;
+            const q = get(X + 2 * dx, Y + 2 * dy); if (q && q[4] === 0) { dBad++; if (dBad <= 3) dAt.push(`${X - Math.floor(d.cx * px)},${Y}`); }
           }
         }
-        if (dBad > 0) fails.push(`(d) ${dBad} one-pixel gaps between drum and wall`);
+        if (dBad > 0) fails.push(`(d) ${dBad} one-pixel gaps between drum and wall (dx,Y ${dAt.join(' ')})`);
         // (e) radius
         if (d.R < D.T / 2 + 0.9 - 1e-6) fails.push(`(e) r ${d.R} < ${(D.T / 2 + 0.9).toFixed(2)}`);
         out.push({ tag, fails });
