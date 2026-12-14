@@ -357,6 +357,14 @@ Aldric's page rebuilt as Wren's (owner, relayed by the handover session: "pull u
 `hero-rig-page.mjs ... prev=v12 notes=art/briefs/hero-rig-notes-aldric-1.json` filtered to his two sections, same Artifact
 (https://claude.ai/artifact/Dm6qs4RFW63379xU75JX3w): game today | before this session (`-v12`) | now, size / speed controls.
 
+## Osric's own session (2026-12-14, owner: a session just for Osric, as for Aldric and Wren; his own page, private Artifact
+"Osric animations", https://claude.ai/artifact/JsdVneuzQ46StZfEodiNik)
+Page built with `hero-rig-page.mjs ... notes=art/briefs/hero-rig-notes-osric-1.json prev=v12`, then filtered to Osric's sections and
+cut to two columns (game today | Osric today), since nothing is redrawn yet. `-v12.js` (+ `-cut-v12.js`) = what the owner sees on it
+(identical to `-v11`). Lead's weak spots, on the page: the attack's wind-up holds the mace flat like a stick and the blow lands at his
+belt; the mace upright by his face in nearly every clip, the book arm still; the book reads as a dark box; the tonsure's grey patch;
+pointing done with the mace. Asked: keep the high mace carry? keep the book? Awaiting the owner's notes.
+
 ## Ysolde's own session (2026-12-14, a session just for Ysolde, as for Aldric and Wren; her own page, private Artifact
 "Ysolde animations", https://claude.ai/artifact/LsyAggSwAdf7P68jQrSiqB)
 Published as she stands (unchanged since the fifth pass, "ysolde looks great"): `hero-rig-page.mjs ... prev=v11` filtered to her
@@ -367,3 +375,11 @@ Owner's first note, their words: "yeah lets do the hair, back of head seems fine
 concerned with overall design, attack, and walking animations." `-v12.js` (+ `-cut-v12.js`) = what the owner saw (same as `-v11`).
 One Opus artist on the hair: hang close down her back and taper (not a flat white sheet standing off her back), sway at the tip,
 toward us falling behind both shoulders (not flicking to one side). The back of her head stays as it is.
+
+## Hale's own session (2026-12-14, owner: a session just for Hale, as for Aldric and Wren; his own page, private Artifact
+"Hale animations", https://claude.ai/artifact/KTYokfR4Yu3NZy51brdMWQ)
+`-v12.js` (+ `-cut-v12.js`) = Hale as the owner sees him on that page (the same as today's files; the cut copy imports the board copy).
+Page: `hero-rig-page.mjs ... notes=art/briefs/hero-rig-notes-hale-1.json prev=v12`, then filtered to Hale's two sections.
+Checked by the lead, playing: from behind no shoulder armour shows outside the cape on his left in any frame (the steel shoulder seen is his
+right, uncovered one); his left arm is hidden front and back. Weak, labelled: the cape hangs as a flat board (square top corner, wider than the
+shoulder) instead of rolling over the shoulder as in the reference; the feather from behind reads as a big blue drop. Awaiting the owner's notes.
