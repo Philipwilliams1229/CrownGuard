@@ -100,6 +100,22 @@ pixels by hand or turns a bitmap. Round 22 was thrown away whole for breaking th
 - **The trunk is several pieces**, each on its own skeleton point: hips / skirt on the hips, chest on the chest,
   pauldrons on the shoulders, head on the neck. One rigid torso stamp reads as a board.
 - **A piece and its trim are one part on one anchor** ("Gold stripe on shoulder pad moves separately").
+- **How a hand holds a long weapon** (owner, 2026-12-14, the watchman, squire and templar: "as his halberd is hidden
+  by his hand in walking away, so should the hand be hidden by the halberd in walking towards"). Side view: the near
+  fist is drawn over the haft / grip. TOWARD us: the haft is drawn over the fist, the fist a pixel wider each side so
+  the fingers show wrapped round it. AWAY from us: the fist is drawn over the haft. The haft visibly joins the weapon's
+  head in every view (never hidden behind a pad so the head seems stuck to the shoulder). Check the depth in every
+  front and back frame.
+- **The carrying shoulder stays at rest** (owner, the watchman: "sits a bit high, its like shrugged in all his
+  photos"): the carrying arm's sleeve starts under the cape's or pad's edge, never rising up through it toward the
+  neck; the upper arm hangs from there and the forearm angles to the haft. Move the grip along the haft, not the
+  shoulder, to keep the butt planted at rest or a hand off the ground on the march.
+- **Spell light is painted into a caster's own frames** (owner, the apprentice: "light up our mage lady when she
+  casts!"): only the silhouette edge facing the light takes a lighter tone of its own colour (soft, then full,
+  near-white at the hottest), never the lines inside the figure; the outline stays (it may take the spell's colour).
+  It follows the spell frame by frame: builds over the gather, peaks on the release (a 1-px glow ring at the source),
+  fades over the follow-through and is back to the idle's level on the last frame, so the clip chains. The source is
+  where the spell is: the palm while it gathers, then where the bolt or orb went.
 - **Nothing comes apart, in ANY frame** (owner, 2026-12-14, the squire's wind-up: "he comes apart a bit in his attack
   animation. I feel like that should not be happenig anymore"). His raised arm hung beside the helm with its
   shoulder pad gone, joined to the body only where it brushed the helm, so the machine's loose-piece test passed it.
