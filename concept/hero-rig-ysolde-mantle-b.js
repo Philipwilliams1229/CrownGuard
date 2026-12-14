@@ -67,15 +67,34 @@ export const HEAD_FRONT = [
   "aIHHhhaaaaIIha",
 ];
 const mouthed = (rows, m) => (!m ? rows : rows.map((r, j) => (j === 9 ? r.slice(0, 7) + "RR" + r.slice(9) : j === 10 && m > 1 ? r.slice(0, 7) + "R" + r.slice(8) : r)));
-const MANTLE = [                                                                              // idle cols 6..23, rows 17..24, arms out
-  "..aaaaaaSaaSaIha..",
-  ".aSTTTTSawmaaHhaa.",
-  "aSTTTSSaaCcaaHhasa",
-  "aSTSSSSaSaaSahhasa",
-  "aSSSSSSSSSSSahhasa",
-  ".aSSSSSSSssssahaaa",
-  ".aassssaaaaaaaa...",
-  "...aaaa...........",
+// TRIAL B, THE COWL (owner: the old two-lobed mantle "almost reads like big breasts"): the mantle is a HOOD FALLEN BACK.
+// A thick rolled collar round the neck and over both shoulders, opening at the front in a V that points down to the
+// sternum, the crystal clasp at the V's point. Every edge is a straight diagonal (the hem steps 2-3 px a row toward the
+// point, the V 1 px a row); the roll shows as a lit crest along the V and one diagonal fold parallel to it, a dark
+// underside along the hem. No rounded lobes, no curved line under either side. It rides on C with the bodice.
+// Three-quarter (side clips): the near band wide over her back shoulder, the far band foreshortened under the hair strand
+// the idle drops over it; the V's point a little toward the way she faces.
+const MANTLE = [                                                                              // idle cols 6..23, rows 17..24; C = col 9, row 2
+  "..aaaaaaakkaaIha..",
+  ".aTTTTSTaaaaaHhaa.",
+  "aTTSsSSTTaQqaHhasa",
+  "aTSSSsSSTTaqahhasa",
+  ".aassSsSTTaaahhaa.",
+  "...aaasssSaCaaha..",
+  "......aaasacaaa...",
+  ".........aaaa.....",
+];
+// toward us: the same cowl face-on, symmetric in shape (centre col 9 = C), lit from the upper left (the screen-left band a
+// tone lighter: crest T on S; the right band crest S on s)
+const MANTLE_F = [
+  "..aaaaaaKkkaaaaaa..",
+  ".aTTTTTaaaaaSSSSsa.",
+  "aTSSsTTaQQqaSSsSssa",
+  "aTSSSsTTaqaSSsSsssa",
+  ".aassSsTaXaSsSssaa.",
+  "...aaSssaCasssaa...",
+  ".....aaasasaaa.....",
+  "........aaa........",
 ];
 const BELT = ["aaaaaaaa.", "allpppppa", "ammpppppa", "aaaaaaaaa"];                             // idle cols 13..21, rows 28..31
 const FOOT = ["aBBBba.", "abBbbba", ".aaaaa."], FOOT_TOE = ["aBba...", "aBBba..", ".abbba.", "..aaa.."];
@@ -88,17 +107,21 @@ const CRYSTAL_HOT = ["..aa..", ".aYXa.", "aYYYa.", "aYYYXa", "aXYYCa", ".aYXa."]
 
 // ---- from behind (concept/hero-new-ysolde-back.js; anchors N = col 19 row 17, C = col 19 row 19) ----
 const BHEAD = cut(B0, span(5, 16, 12, 25));                                                   // x0 12, y0 5
-// the mantle from behind, drawn to this body's shoulders (the round-22 one was cut for a wider back), lit upper left
+// the cowl from behind: the rolled collar across both shoulders, and the hood fallen back hanging between the shoulder
+// blades OVER the hair's root, its sides straight diagonals closing to a point (the hair comes out below it); a lit rim
+// down its left edge and one diagonal fold each side, the right half a tone down. Centre col 8 = C (row 2).
 const BMANTLE = [
   "....aaaaaaaaa....",
-  "..aaTTTTSSSSsaa..",
-  ".aTTTSSSSSSSsssa.",
-  "aTTSSSSSSSSSssssa",
-  "aTSSSSSSSSSsssssa",
-  "aSSSSSSSSSssssssa",
-  ".aassSSSSSssssaa.",
-  "...aaaaaaaaaaa...",
-];                                                                                            // centre col 8, C on row 2
+  "..aaTTTTTSSSsaa..",
+  ".aTTTSSSSSSSssssa",
+  "aTTSaTsSSSssasssa",
+  ".aaaaTSsSSssaaaa.",
+  ".....aTsSssa.....",
+  "......aTSsa......",
+  ".......aSa.......",
+  "........a........",
+];
+
 const BHAIR_TOP = cut(B0, span(16, 26, 16, 22));                                              // x0 16, y0 16: the tie and the hair over the mantle
 const BHAIR = cut(B0, { 27: [17, 22], 28: [17, 22], 29: [17, 22], 30: [17, 22], 31: [17, 22], 32: [17, 22], 33: [17, 22], 34: [17, 21], 35: [18, 20], 36: [18, 20] });   // x0 17, y0 27
 // the hair as the idle paints it: pale I for its body, H only on its lower-right edge and in a few strands
@@ -295,8 +318,11 @@ export const drawSide = (sh, F, o = {}) => {
   const hx = N[0], hy = N[1], [h0, h1, h2, h3] = hairO;
   sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10 + h0 * 0.5, hy], [hx - 12 + h0, hy + 3], [hx - 13 + h1, hy + 8], [hx - 13 + h2, hy + 13.5], [hx - 12.5 + h3 * 0.8, hy + 18], [hx - 11 + h3 * 0.8, hy + 19.5], [hx - 9 + h3 * 0.8, hy + 18.5], [hx - 7.5 + h2, hy + 12], [hx - 7 + h1 * 0.5, hy + 5], [hx - 6, hy - 3]], HAIR, 1, { body: "hair" });
   sh.line([hx - 9.5 + h0 * 0.6, hy + 2], [hx - 10.5 + h2, hy + 14], "H", 1.1);
-  // the mantle's tail behind her shoulders, trailing
-  sh.poly([[C[0] - 7.5, C[1] - 1.5], [C[0] - 3, C[1] + 1], [C[0] - 4 + tailO[1] * 0.6, C[1] + 7], [C[0] - 7.5 + tailO[1], C[1] + 8.5], [C[0] - 9.5 + tailO[0], C[1] + 3]], MANT, 1.5, MB);
+  // the HOOD fallen back, lying down her back behind the shoulders (over the hair's root): straight sides closing to its
+  // point, which trails a beat behind; one diagonal fold from the collar to the point
+  const hp = [C[0] - 7 + tailO[1], C[1] + 9.5];
+  sh.poly([[C[0] - 7.5, C[1] - 2], [C[0] - 3, C[1] + 0.5], [C[0] - 4 + tailO[1] * 0.6, C[1] + 5], hp, [C[0] - 10 + tailO[0], C[1] + 3]], MANT, 1.5, MB);
+  sh.line([C[0] - 6, C[1] - 0.5], [hp[0] + 0.5, hp[1] - 2.5], "s", 1.55);
   // the legs walk under the robe (tapered: thigh > knee > shin); only the boots (and a lifted shin) show below the hem
   const leg = (h, k, an, z, lift, ang) => {
     sh.tube([h, k, an], [2.9, 2.4, 2.1], { d: "b", b: "B", l: "B" }, z);
@@ -435,12 +461,13 @@ const drawView = (sh, F, s) => {
     const hx = V.N[0], hy = V.N[1] + by, [f0, f1, f2, f3] = chain(SIDE.walk, "hairF", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph);
     sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10, hy], [hx - 12 + f0, hy + 3], [hx - 13 + f1, hy + 8], [hx - 13 + f2, hy + 15], [hx - 12 + f3, hy + 18.5], [hx - 9 + f3, hy + 18], [hx - 7.5 + f2, hy + 11], [hx - 7, hy + 4], [hx - 6, hy - 3]], { d: "h", b: "H", l: "I" }, 1);
     sh.line([hx - 9.5, hy + 2], [hx - 10.5 + f2, hy + 15], "H", 1.1);
-    sh.stamp(MANTLE, cx, C[1] + by, 6, { ax: 9, ay: 2, ...MB });
+    sh.stamp(MANTLE_F, cx, C[1] + by, 6, { ax: 9, ay: 2, ...MB });
     sh.stamp(HEAD_FRONT, V.N[0], V.N[1] + by, 7, { ax: 7, ay: 12 });
   } else {
     // from behind (the BACK stack: staff lowest, arms over the robe, mantle, then the hair curtain, the head on top)
-    sh.stamp(BMANTLE, cx, C[1] + by, 6, { ax: 8, ay: 2, ...MB });
     sh.stamp(BHAIR_TOP, V.N[0], C[1] + by, 7, { ax: 3, ay: 3 });
+    // the cowl over the hair's root (the hood hangs on top of it; the tie above it and the tail below it show)
+    sh.stamp(BMANTLE, cx, C[1] + by, 7.2, { ax: 8, ay: 2, ...MB });
     // the hair below the tie: a chain swinging side to side a beat behind the sway, the tip overshooting
     const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph), nx = V.N[0];
     sh.poly([[nx - 2.5, C[1] + by + 3], [nx + 3.5, C[1] + by + 3], [nx + 3.5 + g0, C[1] + 8], [nx + 3 + g1, C[1] + 12], [nx + 2 + g2, C[1] + 15.5], [nx + 0.5 + g3, C[1] + 18], [nx - 1.5 + g2, C[1] + 15.5], [nx - 2.5 + g1, C[1] + 11], [nx - 3 + g0, C[1] + 7]], HAIR, 6.9, { body: "hair" });
