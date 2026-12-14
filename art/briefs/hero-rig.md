@@ -447,3 +447,7 @@ The hood's artist on the free arm (main file); the hair artist in a fresh work c
 Done (artist resumed, reviewed playing; notes `art/briefs/hero-rig-notes-hale-3.json`): side walk fist at the belt (~(4.7, -27.3)), march slant 0.48;
 toward us the right fist drawn over the haft every frame; from behind no knee cops, a 1-px line at the knee; attack / 360 sweep / spin: the
 blade's edge leads the swing, turning over edge-on on the gather and settle. Whirlwind row off the page. Republished.
+Arm and hair DONE, reviewed, merged (3-way, no conflicts): the free arm re-keyed low in attack / storm / thunder (`FREE_ATTACK`,
+`FREE_STORM`, `FREE_THUNDER`; storm one-handed; the across-the-collar special case removed); walking away the whole fall is one
+poly on the `hairB` chain under a one-row tie stamp; the front strand painted out of `MANTLE` and redrawn on a `strand` spring;
+toward us two short locks continue the face's hair onto the collar. Page republished (`-v14` | now; notes `-ysolde-4.json`).
