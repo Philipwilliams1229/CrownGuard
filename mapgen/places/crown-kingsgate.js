@@ -18,7 +18,7 @@
 import { LIFT, R, hx, tint, clamp, h2, INK } from "../kit/core.js";
 import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
 import { emit } from "../kit/sites.js";
-import { curtain, drum } from "./crown-masonry.js";
+import { curtain, drum, STONE as MSTONE } from "./crown-masonry.js";
 
 const OWN = "place:crown-kingsgate";
 const GUIDE = [[955, 566], [981, 614]];    // fallback if the layout entry is missing
@@ -26,7 +26,7 @@ const FALL = [992, 575];                   // the fall (water.js); the wall stan
 const WALL_H = 16;                         // the curtain's height (art px at 4 px a unit): 1.6x the long wall's 10
 const SLATE = hx("#24222c");
 const CROWNB = hx("#2c4a9a");
-const STONE = R("#5a524a", "#80766a", "#a29682", "#c0b4a0", "#d8ceb8", "#e8dfcc").map((c) => tint(c, 0.3, SLATE));
+const STONE = MSTONE;                      // the walls' one masonry ramp (crown-masonry.js); slate() tints the sprite
 const IRON = R("#16161c", "#2a2a32", "#44444e", "#6a6a78");
 const IRONHI = hx("#9a9cac");
 const WET = R("#1c2226", "#2c3438", "#3e484a");
@@ -153,7 +153,7 @@ function waterGate(W, P, px, sun) {
     }
   }
   // the fighting deck: the walk, and merlons on both parapets
-  for (let s = -SP; s <= SP; s += ds) for (let e = -T; e <= T; e += ds) plot(s, e, deck, rp(STONE, 0.78), 0.8);
+  for (let s = -SP; s <= SP; s += ds) for (let e = -T; e <= T; e += ds) plot(s, e, deck, rp(STONE, (Math.abs(((s % 1) + 1) % 1) * px < 1 || Math.abs(((e + T) % 0.8)) * px < 1) ? 0.6 : 0.74 + (h2(Math.floor(s), Math.floor((e + T) / 0.8), 977) < 0.3 ? 0.06 : 0)), 0.8);   // the deck's flags
   for (let s = -SP; s <= SP; s += ds) {
     const X = Math.floor(s * px), m = Math.floor(X / Math.max(2, Math.round(2 * k4))) & 1;
     for (const e of [-T, T]) for (let z = deck; z <= deck + (m ? 3 : 1.5) * k4; z += dz) plot(s, e, z, rp(STONE, e > 0 ? 0.3 + 0.5 * lit(fx, fy) + 0.1 : 0.6), 0.75);
@@ -196,7 +196,7 @@ function kingsgateSprites(Q, W) {
       // 7.5 units, the crag tower at its end, the water tower on the bank
       const k4 = Q.px / 4, lw = sunLeft(sun);
       const L = Math.hypot(sd.pts[sd.pts.length - 1][0] - sd.pts[0][0], sd.pts[sd.pts.length - 1][1] - sd.pts[0][1]);
-      const dA = []; for (let a = 7.5; a < L - 4; a += 7.5) dA.push(a);
+      const dA = []; for (let a = 9; a < L - 4.5; a += 9) dA.push(a);
       const towers = [{ a: 0, r: 2 }, { a: L, r: 2 }, ...dA.map((a) => ({ a, r: 1.5 }))];
       for (const it of curtain(W, sd.pts, { px: Q.px, sun, key: "kingsgate:curtain" + i, id: "kingsgate:wall" + i, h: WALL_H, thick: 1.5, towers, butEvery: 0, slitEvery: 3.6, seed: 31 + i }))
         items.push({ ...it, s: slate(it.s) });
@@ -208,7 +208,7 @@ function kingsgateSprites(Q, W) {
       items.push({ x: ex, y: ey + 0.05, s: slate(drum(k4, { r: 7, h: 28, top: "cone", door: true }, lw)), foot: 1.6, native: true, id: "kingsgate:crag" });
       items.push({ x: sd.foot[0], y: sd.foot[1] + 0.2, s: slate(drum(k4, { r: 7, h: 36, top: "cone", wet: true, banner: CROWNB }, lw), 0.26), foot: 1.6, shadow: 0.6, native: true, id: "kingsgate:watertower" });
     });
-    items.push({ x: P.c[0], y: P.c[1], s: waterGate(W, P, Q.px, sun), foot: 0.4, native: true, onRoad: true, id: "kingsgate:watergate" });
+    items.push({ x: P.c[0], y: P.c[1], s: slate(waterGate(W, P, Q.px, sun)), foot: 0.4, native: true, onRoad: true, id: "kingsgate:watergate" });
     ITEMS.set(key, items);
   }
   emit(Q, items);
