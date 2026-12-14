@@ -45,3 +45,9 @@ Three Opus artists, one a design, all "checks ok": A `-mace-a.js` flanged iron (
 C `-mace-c.js` iron-bound oak war club (two iron bands, three staggered blunt studs). Reviewed by the lead (all read as weapons; B
 reads best at game size). Published as their own private Artifact "Osric's mace" (https://claude.ai/artifact/UUHA31TdhBAfcB1faV56YA),
 today | A | B | C on every board clip. Awaiting the pick; the picked one then replaces `drawMace` in the board file.
+
+## Round 2: repaint in today's gold and white (owner: "hmm no. I like the gold and white you have, try repainting them with that.")
+Keep each design's SHAPE; repaint it in today's mace colours: the head's main body the pale steel / white of today's ball (`m #8592a5`
+shade, `L #b4bfcf` body, `V #e8eef6` light, light on the upper left) and GOLD (`g #9c7426`, `G #d8ac40`, `Y #f1dc8c`) where today's has
+its gold points: on the design's points / flange edges / spikes / bands / studs, and the collar. The navy line `a` round everything.
+No dark iron head any more. Same checks; compare beside today's (`rigosric`) at game size: it must read as gold and white like today's.
