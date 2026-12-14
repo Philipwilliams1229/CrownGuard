@@ -126,11 +126,50 @@ export function build(W, M) {
   W.roadsMs = Date.now() - t0;
 }
 
+// the plateau steps (world.js W.RV: signed distance to the nearest riser, + uphill; W.RH its half-width)
+const STEP_KEEP = 9;              // units a road keeps back from a step's face, top and foot
+const fieldAt_ = (W, A, x, y) => { const g = W.grid, i = Math.floor(x - g.x0), j = Math.floor(y - g.y0); return i < 0 || j < 0 || i >= g.w || j >= g.h ? 99 : A[j * g.w + i]; };
+// the longest stretch (units) of a line within STEP_KEEP - 2 of a face on one side of it (a climb crosses, so it ends a run)
+function edgeRun(W, pts) {
+  let best = 0, run = 0, side = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [x, y] = pts[i], rv = fieldAt_(W, W.RV, x, y), d = Math.abs(rv) - fieldAt_(W, W.RH, x, y), sg = Math.sign(rv);
+    if (d < STEP_KEEP - 2 && (run === 0 || sg === side)) { run += Math.hypot(x - pts[i - 1][0], y - pts[i - 1][1]); side = sg; }
+    else { best = Math.max(best, run); run = d < STEP_KEEP - 2 ? 0.01 : 0; side = sg; }
+  }
+  return Math.max(best, run);
+}
+// the cost multiplier's extra near a face (none on a named place's ground: its streets and gates sit on today's road)
+function edgeK(W, x, y, PB) {
+  const rv = Math.abs(fieldAt_(W, W.RV, x, y)), rh = fieldAt_(W, W.RH, x, y);
+  if (rv >= rh + STEP_KEEP || PB.some((q) => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3])) return 0;
+  return 6 * sstep(rh + STEP_KEEP, rh + 2, rv);
+}
+// the named places' claimed ground, as boxes + 24 units
+function placeBoxes(W) {
+  if (W._pb) return W._pb;
+  const out = [];
+  for (const c of W.claims || []) {
+    if (!String(c.owner || "").startsWith("place:")) continue;
+    const b = c.rect ? c.rect.slice() : c.pts ? [Infinity, Infinity, -Infinity, -Infinity] : c.r ? [c.x - c.r, c.y - c.r, c.x + c.r, c.y + c.r] : null;
+    if (c.pts) for (const [x, y] of c.pts) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
+    if (b) out.push([b[0] - 24, b[1] - 24, b[2] + 24, b[3] + 24]);
+  }
+  return (W._pb = out);
+}
+
 // one chain of stops -> one smooth line through every stop
 function routeChain(W, P) {
   const cells = [], pins = new Set();
   for (let i = 0; i + 1 < P.length; i++) {
-    const p = findPath(W, P[i], P[i + 1]);
+    let p = findPath(W, P[i], P[i + 1]);
+    // (owner note 8, 2026-12-14) a leg that runs ALONG a plateau step's lip or foot (not climbing it) is routed again
+    // with the step's band made dear, and the new line kept if it runs along less
+    if (p && W.RV && W.RH && edgeRun(W, p.cells) > 8) {
+      const PB = placeBoxes(W);
+      const q = findPath(W, P[i], P[i + 1], { costK: (x, y) => 1 + edgeK(W, x, y, PB) });
+      if (q && edgeRun(W, q.cells) < edgeRun(W, p.cells)) p = q;
+    }
     const seg = p ? p.cells : [P[i], P[i + 1]];
     if (cells.length) { pins.add(cells.length - 1); seg.shift(); }
     cells.push(...seg);
