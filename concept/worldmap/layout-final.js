@@ -87,10 +87,15 @@ const COAST = [
   // ---- the south coast west: low and gently bowed to the delta ----
   [1110, 1418], [1080, 1402], [1050, 1396], [1028, 1394], [1010, 1384], [970, 1376], [946, 1379], [930, 1374], [890, 1368],
   [872, 1370], [863, 1356], [854, 1358], [846, 1372], [810, 1376],
-  [770, 1374], [744, 1368], [730, 1362], [704, 1352], [695, 1338], [686, 1340], [678, 1348], [650, 1342], [628, 1338], [615, 1332],
-  [585, 1322], [552, 1312], [520, 1310], [492, 1314], [470, 1322],
-  // the Aldwater's delta: lobes between its mouths
-  [455, 1312], [440, 1324], [425, 1310], [410, 1320], [398, 1300], [385, 1290],
+  [770, 1374], [744, 1368], [730, 1362], [704, 1352], [695, 1338], [686, 1340], [678, 1348],
+  // ---- Aldmouth Bay (round 7, the owner's red ring: "separate off hallowfen like turkiye sits"): the old delta country
+  // is sea, a bay opening south between the fen's horn and Willow Point. Its east shore (the fen's) low, frayed flats
+  // with two creeks; its head the Aldwater's mouth; its west shore (the Greenwood's) one long beach
+  [660, 1340], [652, 1316], [642, 1298], [618, 1290], [612, 1272], [628, 1256], [630, 1236], [612, 1226], [600, 1212],
+  [612, 1196], [618, 1180], [604, 1166], [590, 1150], [580, 1132], [574, 1112], [562, 1096], [548, 1086],
+  [536, 1078], [524, 1070], [512, 1068], [500, 1072], [490, 1082],
+  [484, 1100], [480, 1122], [468, 1142], [452, 1160], [446, 1182], [452, 1198], [440, 1212], [426, 1224], [420, 1244],
+  [424, 1262], [414, 1280], [418, 1302], [404, 1310], [386, 1298],
   // ---- the Greenwood's water-meadows: a broad shore west to Gull Bay, a long inlet up to Gullwick ----
   [350, 1290], [318, 1276], [290, 1256], [262, 1230], [245, 1196], [250, 1160],
   [262, 1120], [280, 1075], [300, 1030], [320, 996], [338, 972], [328, 952], [312, 948], [295, 960],
@@ -139,13 +144,13 @@ const GREY = [[880, 400], [930, 440], [975, 490], [1005, 545], [985, 580], [1010
 //  the three borders now meet at (501,979), the vale's foot on the Aldwater)
 const ELD = [[880, 400], [850, 409], [843, 451], [828, 482], [800, 517], [767, 537], [727, 548], [701, 555], [665, 563], [639, 571],
   [620, 582], [597, 601], [563, 627], [535, 640], [514, 653], [498, 670], [488, 691], [484, 714], [484, 736], [490, 772], [483, 814],
-  [473, 841], [468, 863], [473, 884], [486, 912], [497, 948], [501, 979]];
+  [473, 841], [468, 863], [473, 884], [486, 912], [497, 948], [501, 979], [506, 1010], [511, 1040], [514, 1066]];
 // Crownlands | Hollowfen: the Sallow Marshes, ragged (bights of reed, tongues of pasture), to the bay's south shore at the waist.
-const SALLOW = [[501, 979], [528, 1000], [560, 1022], [604, 1060], [648, 1072], [700, 1108], [748, 1112], [790, 1132], [835, 1126],
+const SALLOW = [[514, 1066], [536, 1040], [566, 1034], [604, 1060], [648, 1072], [700, 1108], [748, 1112], [790, 1132], [835, 1126],
   [870, 1142], [918, 1140], [952, 1130], [990, 1132], [1022, 1118], [1048, 1092], [1062, 1060]];
-// Greenwood | Hollowfen: the Aldwater's lower course to its delta, then out to sea.
-const RIVERLINE = [[501, 979], [462, 998], [498, 1040], [462, 1080], [495, 1120], [455, 1160], [478, 1200], [440, 1240], [448, 1275],
-  [424, 1300], [380, 1400], [300, 1490]];
+// Greenwood | Hollowfen: (round 7) down the middle of Aldmouth Bay from its head, then out to sea. The three borders meet
+// at the bay's head; the Hollowfen touches the rest only across the neck south of the Hoarfirth (the Marshal's Wall).
+const RIVERLINE = [[514, 1066], [532, 1140], [524, 1230], [528, 1320], [530, 1490]];
 // the bay's mid-line, the waist to open sea (Rimewater north of it, Hollowfen south)
 const BAYMID = [[1060, 1000], [1150, 1022], [1250, 1048], [1350, 1072], [1450, 1092], [1580, 1110]];
 
@@ -177,8 +182,8 @@ export default {
     blob(1405, 1140, 6, 1.2, 2.4, 0.5), blob(1300, 1108, 5, 0.4, 2.2, 0.5),
     // the King's Isle in the inner bay
     blob(830, 960, 12, 1.0, 1.5, 0.8),
-    // sand-bars off the delta and off Mourn Ness
-    blob(432, 1345, 6, 0.9, 1.8, 0.5), blob(398, 1330, 5, 2.0, 1.8, 0.5), blob(1496, 1394, 6, 1.3, 2.0, 0.5),
+    // a sand-bar off Mourn Ness (round 7: the delta's bars went with the delta)
+    blob(1496, 1394, 6, 1.3, 2.0, 0.5),
   ],
 
   regions: {
@@ -248,12 +253,14 @@ export default {
     { from: [1020, 1060], to: [1055, 1058], kind: "beach" },
     // the Hollowfen's Hoarfirth shore: tidal flats and creeks
     { from: [1090, 1066], to: [1478, 1198], kind: "flats" },
-    // Saltness, the Salt Bight, Mourn Ness, Mourn Bay and the south coast to the delta: low, frayed, reed-fringed
-    { from: [1497, 1228], to: [470, 1322], kind: "marsh" },
-    // the Aldwater's delta
-    { from: [455, 1312], to: [385, 1290], kind: "flats" },
-    // the Greenwood's water-meadows and Gull Bay
-    { from: [350, 1290], to: [142, 1070], kind: "beach" },
+    // Saltness, the Salt Bight, Mourn Ness, Mourn Bay and the south coast to Aldmouth Bay: low, frayed, reed-fringed
+    { from: [1497, 1228], to: [678, 1348], kind: "marsh" },
+    // Aldmouth Bay (round 7): the fen's horn and the outer east shore reed-fringed, the inner east shore tidal flats and
+    // creeks, flats at the Aldwater's mouth, then the Greenwood's one long beach round Willow Point to Gull Bay
+    { from: [678, 1348], to: [618, 1290], kind: "marsh" },
+    { from: [618, 1290], to: [548, 1086], kind: "flats" },
+    { from: [548, 1086], to: [490, 1082], kind: "flats" },
+    { from: [490, 1082], to: [142, 1070], kind: "beach" },
     // Gull Head
     { from: [116, 1062], to: [100, 990], kind: "cliff" },
     // the long west beach, Hart Head's cliffs, the beach on to Wolfrun Bay
@@ -308,19 +315,20 @@ export default {
 
   rivers: [
     { name: "The Aldwater", w: 7, pts: [[1170, 357], [1185, 385], [1160, 420], [1118, 440], [1090, 478], [1060, 500], [1040, 535],
-      [1010, 560], [985, 580], [930, 610], [880, 640], [830, 662], [790, 682],
+      [1010, 560], [985, 580], [930, 610], [880, 640], [830, 662], [803, 672],
       // (round 4) the ring round Kingshold's island, the owner's white ring: the west arm here, the east arm below
-      [775, 695], [737, 694], [709, 716], [706, 737], [715, 754], [736, 767], [760, 770],
-      [752, 796], [744, 818], [726, 834], [700, 845], [670, 868], [655, 900], [630, 925], [590, 945], [545, 955], [520, 952],
-      [492, 960], [462, 998], [498, 1040], [462, 1080], [495, 1120], [455, 1160], [478, 1200], [440, 1240], [448, 1275], [424, 1300], [416, 1322]] },
-    { name: "Kingshold's east arm", w: 6, pts: [[775, 695], [794, 715], [805, 732], [808, 749], [797, 765], [760, 770]], even: true },
+      // (round 7, owner: "make the whole city bigger": the ring x1.3 about (757,732), a little uneven)
+      [780, 684], [754, 680], [729, 684], [708, 697], [694, 714], [690, 738], [698, 760], [714, 774], [736, 780], [761, 781],
+      [754, 800], [744, 818], [726, 834], [700, 845], [670, 868], [655, 900], [630, 925], [590, 945], [545, 955], [520, 952],
+      [492, 960], [462, 998], [478, 1030], [498, 1052], [514, 1078]] },   // round 7: its mouth at Aldmouth Bay's head
+    { name: "Kingshold's east arm", w: 6, pts: [[780, 684], [800, 698], [815, 716], [821, 734], [822, 754], [810, 772], [788, 782], [761, 781]], even: true },
     // (round 4, the owner's white line) the Eldbourne: from the Greyfells' foot west under the Eldscarp, then south
     // down the low green vale to the Aldwater; the plateau's steps start east of it
     { name: "The Eldbourne", w: 4, pts: [[818, 408], [816, 432], [804, 458], [790, 482], [768, 500], [744, 512], [714, 518],
       [684, 527], [650, 534], [615, 547], [586, 568], [556, 594], [524, 610], [494, 628], [472, 652], [458, 680], [452, 708],
       [452, 738], [458, 768], [454, 800], [442, 832], [436, 864], [444, 898], [458, 928], [466, 958], [469, 982]] },
-    { name: "The Gullwater", w: 4, pts: [[495, 1120], [450, 1130], [405, 1120], [365, 1100], [322, 1080], [298, 1056], [282, 1052]] },
-    { name: "The Fenwater", w: 4, pts: [[498, 1040], [518, 1082], [502, 1130], [508, 1180], [488, 1230], [474, 1270], [458, 1314]] },
+    // (round 7) the Gullwater leaves the Aldwater above its mouth and runs west to Gull Bay; the Fenwater went with the delta
+    { name: "The Gullwater", w: 4, pts: [[462, 998], [442, 1028], [424, 1058], [400, 1086], [365, 1100], [322, 1080], [298, 1056], [282, 1052]] },
     { name: "The Drake", w: 4, pts: [[1212, 590], [1150, 620], [1090, 626], [1056, 610], [1044, 586], [1040, 560], [1040, 535]] },
     { name: "The Ice", w: 4, pts: [[968, 266], [965, 240], [955, 200], [948, 160], [936, 120], [934, 100]] },
     { name: "The Iron", w: 4, pts: [[600, 1070], [640, 1045], [680, 1010], [702, 988], [714, 978]] },
@@ -398,7 +406,7 @@ export default {
     { kind: "broadleaf", pts: [[405, 640], [432, 628], [440, 662], [436, 702], [414, 712], [398, 684]] },
     { kind: "broadleaf", pts: [[404, 840], [422, 836], [428, 872], [420, 906], [402, 896], [396, 866]] },
     // the water-meadow willows by the delta
-    { kind: "willow", pts: [[350, 1170], [400, 1150], [440, 1175], [430, 1230], [390, 1255], [345, 1235], [330, 1200]] },
+    { kind: "willow", pts: [[350, 1170], [396, 1150], [430, 1172], [416, 1226], [386, 1250], [345, 1235], [330, 1200]] },
     { kind: "willow", x: 405, y: 1060, rx: 24, ry: 18 },
     // pines on the Greyfells' green foot
     { kind: "pine", pts: [[618, 230], [648, 220], [666, 246], [660, 272], [640, 292], [618, 270]] },
@@ -490,7 +498,7 @@ export default {
     { t: "Crow Cove", x: 955, y: 925, size: 5 },
     { t: "Mourn Bay", x: 1300, y: 1405, size: 6 }, { t: "The Salt Bight", x: 1450, y: 1300, size: 5 },
     { t: "Gull Bay", x: 200, y: 1120, size: 6 },
-    { t: "The Aldwater Delta", x: 420, y: 1350, size: 6 },
+    { t: "Aldmouth Bay", x: 522, y: 1215, size: 7 },
     { t: "The Bramble Bight", x: 455, y: 255, size: 8 }, { t: "The Ravenbeak", x: 585, y: 192, size: 5 }, { t: "Ashcrown", x: 230, y: 250, size: 7 }, { t: "The Raven Strait", x: 300, y: 318, size: 5 },
     { t: "The Kraken Ness", x: 1428, y: 592, size: 5 },
     { t: "Wolfrun Bay", x: 190, y: 545, size: 8 },
