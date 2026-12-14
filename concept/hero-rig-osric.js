@@ -12,7 +12,10 @@
 // standing pose, lets change the mace and arm position. something more relaxed"): SANDALS in every clip and view (leather
 // B / E / F: sole, strap, toes; drawn over the hem's edge so each shows whole), and THE RELAXED CARRY in walk / front / back
 // / idle: the near arm hangs, the mace hangs head-down from the fist and trails its swing a beat (carryAngle, p.carry).
-// attack, sanctuary and consecrate unchanged (only their sandals).
+// Then THE COWL (Ysolde's mantle logic, Osric's own shape kept toward us): toward us / away the chest and cowl ride the head's
+// whole-pixel column (eye to clasp fixed every frame); from the side its back is tucked to 1 px past his back (CHEST / TORSO
+// `tuck`); the arms stay over it. The attack blends in from and back out to the relaxed idle (fromIdle, a backswing out of
+// the carry). Sanctuary and consecrate unchanged (only their sandals).
 import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-osric-eyes.js";
 import { CLIPS as BACKREF } from "./hero-new-osric-back.js";
@@ -63,7 +66,8 @@ export const maceAngle = (sk) => forearm(sk.eN, sk.hdN) + GRIP + R.clamp(sk.p.wr
 export const CARRY_SLANT = 0.62, FOLLOW = 0.6;
 export const CARRY = { f0: Math.PI };   // set below, once the idle exists: the standing forearm's angle
 export const carryAngle = (sk, lagSk) => { const fl = forearm((lagSk || sk).eN, (lagSk || sk).hdN); return Math.PI - CARRY_SLANT + FOLLOW * (fl - CARRY.f0); };
-export const maceAt = (sk, lagSk) => { const c = R.clamp(sk.p.carry || 0, 0, 1), g = maceAngle(sk); return c <= 0 ? g : c >= 1 ? carryAngle(sk, lagSk) : g + (carryAngle(sk, lagSk) - g) * c; };
+// p.backswing: leaving the carry for a wind-up, the head swings on round BACK and up (a backswing) instead of over the front
+export const maceAt = (sk, lagSk) => { const c = R.clamp(sk.p.carry || 0, 0, 1); let g = maceAngle(sk); if ((sk.p.backswing || 0) > 0.5 && c > 0 && c < 1 && g < carryAngle(sk, lagSk)) g += Math.PI * 2; return c <= 0 ? g : c >= 1 ? carryAngle(sk, lagSk) : g + (carryAngle(sk, lagSk) - g) * c; };
 // a hanging sleeve's lip hangs down and a little BEHIND the arm (never flipping to the front as the arm swings past upright)
 export const HANG = [-0.4, 1];
 
@@ -294,10 +298,12 @@ const drawSide = (sh, F) => {
   const a = maceAt(sk, F.at(ph - (p.beat ?? 0.13))), md = [Math.sin(a), -Math.cos(a)];
   let behind = hdN[0] < HN[0] - 3;
   for (let t = -3; t <= 18 && !behind; t += 0.5) { const x = hdN[0] + md[0] * t, y = hdN[1] + md[1] * t; if (x > HN[0] - 2 && x < HN[0] + 6 && y > HN[1] - 9 && y < HN[1] - 1) behind = true; }
-  const head = drawMace(sh, hdN, a, behind ? 5.5 : 7);
+  // a backswing out of the carry passes BEHIND him (the head round his back): under the habit and legs
+  const back = (p.backswing || 0) > 0.5 && (p.carry || 0) > 0.02 && hdN[0] + md[0] * 15 < P[0];
+  const head = drawMace(sh, hdN, a, back ? 0.9 : behind ? 5.5 : 7);
   // the smear: on the drive (the mace swinging forward fast) an arc of light along the path the head swept since a
   // beat ago: the hand and the mace's angle are both eased between then and now, so the streak curves over him
-  const s2 = lag1, a2 = maceAngle(s2), was = [s2.hdN[0] + Math.sin(a2) * 15, s2.hdN[1] - Math.cos(a2) * 15];
+  const s2 = lag1, a2 = maceAt(s2, s2), was = [s2.hdN[0] + Math.sin(a2) * 15, s2.hdN[1] - Math.cos(a2) * 15];
   if (!walk && head[0] - was[0] > 5) {
     let prev = null;
     for (let t = 0; t <= 0.8; t += 0.1) {
@@ -501,6 +507,12 @@ RAW.consecrate = {
     return u > 0 ? { ...k, pool: 2.5 + 12 * eo(u), poolK: 1 - f * f } : k;
   },
 };
+// Osric's session (owner: "yes blend the attack in from the relaxed stance"): the attack starts and ends on the relaxed
+// idle (the mace hanging head-down) and blends into its own keys (GUARD first) over its first 18% and back over its last
+// 18%, so it chains with the idle with no pop; the swing itself is the game's keys, untouched
+// (the way out ends at 0.88: the last frames are the idle's, so the mace's trailing beat has settled when it hands over)
+const fromIdle = (q, ph, k = 0.18, e1 = 0.88, k1 = 0.18) => R.mixPose({ ...R.REST, ...RAW.idle.pose(0), blink: 0 }, { carry: 0, ...q, backswing: ph < 0.5 ? 1 : 0 }, R.EASE.io(R.clamp(ph / k, 0, 1)) * (1 - R.EASE.io(R.clamp((ph - (e1 - k1)) / k1, 0, 1))));
+{ const atk = RAW.attack.pose; RAW.attack = { ...RAW.attack, pose: (ph) => fromIdle(atk(ph), ph) }; }
 export const SIDE = {};
 // fourth pass: the walk's hips are set from the planted feet so the knees go straight at heel strike and mid-stance
 for (const k in RAW) SIDE[k] = { ...RAW[k], pose: (ph) => { const q = { ...spread(grow(RAW[k].pose(ph)), k === "walk" ? 0.75 : 1.3), walking: k === "walk" }; return k === "walk" ? straightWalk(q, BONES) : q; } };
