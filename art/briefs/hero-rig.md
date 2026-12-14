@@ -553,3 +553,4 @@ the spin's two facing-left frames a flipped drawing; the hail hand beside the ta
 Owner: "ok shes done." YSOLDE IS DONE: `concept/hero-rig-ysolde.js` + `-cut.js` (the hood, the new hair, the free arm low). The
 mantle trials `-mantle-a|b|c.js` and `-v12..v14` copies are kept for reference; the hair work copy is removed. Final page:
 https://claude.ai/artifact/LsyAggSwAdf7P68jQrSiqB.
+Hair round DONE (lead sent C back once: its back knot read as a square box -> a round bun bulging over the cowl). All four 0 problems. Page: private Artifact "Wren's hair options" (https://claude.ai/artifact/6mzCPkaEKGkXHiy1Z61xtA), built by `python3 scripts/wren-hair-page.py <out> art/briefs/hero-rig-notes-wren-hair.json`. Awaiting the pick.
