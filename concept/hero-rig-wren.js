@@ -71,6 +71,25 @@ const nudge = (rows, [r0, r1, c0, c1], dx, dy = 0) => {
 };
 const rep = (rows, j, i, s) => { rows[j] = rows[j].slice(0, i) + s + rows[j].slice(i + s.length); };
 
+// ---- HAIR VERSION B: ONE LONG BRAID (art/briefs/wren-hair.md) ----
+// One thick plait from the nape: locks of three tones, each lock a lit upper-left lobe and a dark lower-right one, the
+// outline stepping in a pixel between locks (a plait, not a rope or a tube); a leather band near the end and a short tuft.
+// Built per frame as a stamp: row r of the plait is moved off(r) whole pixels sideways (the hang and the swing), so the
+// plait bends without breaking (a step of at most one pixel a row). Anchor: column M + 2 (the plait's middle), row 0.
+const BRAID = ["aoHha.", "ahoHHa", ".ahHha"];
+const BRAID_END = [".aNna.", ".aoHa.", "aoHhha", ".aaaa."];
+const braidRows = (len, off) => {
+  const M = 7, W = 6 + 2 * M, rows = [];
+  let prev = 0;
+  for (let r = 0; r < len + BRAID_END.length; r++) {
+    let d = Math.round(off(Math.min(r, len - 1)));
+    d = R.clamp(R.clamp(d, prev - 1, prev + 1), -M, M); prev = d;     // never more than a pixel a row: the plait stays one piece
+    const pat = r < len ? BRAID[r % 3] : BRAID_END[r - len];
+    rows.push(".".repeat(M + d) + pat + ".".repeat(M - d));
+  }
+  return { rows, ax: M + 2, W };
+};
+
 // ---- her bones, in this figure's own pixels (the game's HUMAN proportions stretched to the new build) ----
 // hips 19.5 above the ground, chest 15 above the hips; turned three-quarter, so shoulders and hips are set wide
 export const BONES = { thigh: 9.6, shin: 8.6, ankle: 2, spine: 15, neck: 3, upper: 7, fore: 6.5, shN: -6.5, shF: 6, hipN: -3.5, hipF: 3.5 };
@@ -180,8 +199,9 @@ const BOW_R = [1.5, 2, 2.2, 2, 1.5];
 // tx / ty: how far the tips are thrown back / down this frame
 const softHead = (sh, N, z, tx, ty) => {
   const hx = N[0], hy = N[1];
-  const root = [hx - 5.5, hy - 4], mid = [hx - 6 + tx * 0.45, hy - 1 + ty * 0.4], tip = [hx - 6.5 + tx, hy + 2 + ty];
-  sh.tube([root, mid, tip], [2.1, 2, 1.3], "hHo", z, { body: "hair", weld: 5, lit: (u) => u < 0.4 });
+  // HAIR B: the plait from the nape down her back to mid-back, its lower half thrown back (tx) a beat behind the step
+  const BS = braidRows(11, (r) => -2.5 * Math.min(1, r / 6) + tx * 0.6 * Math.pow(r / 10, 1.5));
+  sh.stamp(BS.rows, hx - 6.5, hy - 4 + Math.round(Math.max(0, ty) * 0.5), z, { ax: BS.ax, ay: 0, body: "hair" });
   const fb = [hx - 3.5, hy - 14], fm = [hx - 5.2 + tx * 0.3, hy - 16 + ty * 0.2], ft = [hx - 7 + tx * 0.7, hy - 17.6 + ty * 0.4];   // a row up with the hat
   sh.tube([fb, fm], [1.5, 1.5], "cCC", z + 0.3, { lit: () => true });
   sh.tube([fm, ft], [1.5, 1.2], "rRR", z + 0.31, { lit: () => true });
@@ -350,8 +370,7 @@ const softFront = (sh, N, z, tx, ty) => {
   const fb = [hx + 2, hy - 15], fm = [hx + 3.6 - tx * 0.2, hy - 17.2 + ty * 0.2], ft = [hx + 5 - tx * 0.45, hy - 18.6 + ty * 0.4];
   sh.tube([fb, fm], [1.5, 1.5], "cCC", z - 0.3, { lit: () => true });
   sh.tube([fm, ft], [1.5, 1.2], "rRR", z - 0.29, { lit: () => true });
-  const root = [hx + 4.5, hy - 5], mid = [hx + 5.5 - tx * 0.25, hy - 1.5], tip = [hx + 5.5 - tx * 0.6, hy + 1.5 + ty * 0.6];
-  sh.tube([root, mid, tip], [2, 1.9, 1.3], "hHh", z - 0.4, { body: "hair", weld: 5, lit: () => false });
+  // HAIR B: no ponytail behind the head toward us; the plait comes forward over her right shoulder (drawFront)
 };
 // owner: "she rocks just a bit too much side to side in the towards and away walking": view sway 0.55 -> 0.2, the shift over
 // the planted foot x0.4, the cape's side swing halved toward us and from behind, the back mantle no longer jogs on its own
@@ -399,6 +418,12 @@ const drawFront = (sh, F) => {
   sh.stamp(CHEST, ux, cyF, 5.1, { ax: 7, ay: 3, ...GREEN });
   const hN0 = [V.N[0], V.N[1] + by + Math.round(R.clamp((lag1.N[1] - sk.N[1]) * 0.8, -1, 1))];
   softFront(sh, hN0, 6, -(1 + 1.2 * (1 + Math.sin(F.ph * TAU * 2 - 2.2))), step);
+  // HAIR B: the plait comes out from behind the lock on her right (screen-left, away from the bow), over the shoulder and
+  // down her front to the chest: over the mantle, under the head and her near arm. It eases a pixel out over the collar,
+  // then hangs; its lower half swings a pixel side to side a beat behind the step
+  const swF = Math.sin(F.ph * TAU - 1.2);
+  const BF = braidRows(10, (r) => (r < 2 ? 0 : 1) + swF * 1.3 * Math.pow(Math.max(0, r - 3) / 6, 1.4));
+  sh.stamp(BF.rows, hN0[0] - 5, hN0[1] - 4, 5.95, { ax: BF.ax, ay: 0, body: "hair" });
   sh.stamp(FRONT_UP, hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
   armOf(sh, aN.sh, aN.el, aN.hd, 7, false);
   return V;
@@ -413,6 +438,11 @@ const BK_HEAD = cut(BK0, { 0: [10, 24], 1: [10, 24], 2: [10, 24], 3: [10, 24], 4
 for (const [j, r] of [[11, "aooHHHHHHhha"], [12, "aooHHHHHHhha"], [13, "aooHHHHHHhha"], [14, "aooHHHHHhhha"], [15, "..aoHHHHhha."], [16, "..aaaGGggaa."]]) BK_HEAD[j] = BK_HEAD[j].slice(0, 1) + r + BK_HEAD[j].slice(13);
 // the hat a row higher (owner): a hair row opens under the hat's rim (the head grows by a row; anchor row 18)
 BK_HEAD.splice(11, 0, BK_HEAD[11]);
+// HAIR B: the back of the head is hair pulled smoothly back and down into the plait: two dark partings between the locks
+// close in toward the nape, the lit locks on the upper left, the far right in shadow; the old tie (gold) goes, the head
+// narrows into the plait's first lock (cols 5-9 at row 17 = the plait's columns under it)
+for (const [j, r] of [[11, ".aoooooHHHhha.."], [12, ".aooohooHhHha.."], [13, ".aooHhoHHhHha.."], [14, ".aoHHHhohHhha.."], [15, ".aHHHHhohhhha.."],
+  [16, "...aHHhohhha..."], [17, "....aaoHha....."]]) BK_HEAD[j] = r;
 const BK_TIP = [0, 2, 10, 14];        // the feather's tip (stamp rows / cols)
 const BK_BODY = (() => {
   const rows = cut(BK0, { 10: [23, 28], 11: [23, 28], 12: [23, 28], 13: [23, 28], 14: [23, 28], 15: [23, 28], 16: [23, 28], 17: [8, 28], 18: [8, 28], 19: [8, 28], 20: [8, 28], 21: [8, 28], 22: [10, 26], 23: [10, 26], 24: [10, 26], 25: [10, 26], 26: [9, 26], 27: [9, 26], 28: [10, 25], 29: [10, 26], 30: [10, 26], 31: [10, 26], 32: [10, 26], 33: [10, 26], 34: [10, 26], 35: [10, 26], 36: [10, 26], 37: [10, 26], 38: [10, 26] });   // x0 = 8, y0 = 10 (the quiver's fletchings stand from row 10)
@@ -480,11 +510,11 @@ const drawBack = (sh, F) => {
   // the mantle (rows 7-14: the short shoulder capelet, the tunic's green) and the quiver over the cape; below the mantle
   // round 22's back drawing is already the cape: its rows are recoloured to the cape's green and the poly carries them on
   sh.stamp(BK_MANT, ux, Math.round(P[1]) + Math.round(sk.C[1] - P[1]), 5.1, { ax: 9, ay: 11 });   // rides the hips as one block (owner: torso jitter)
-  // the ponytail swings a beat behind the step, side to side
-  const sw = Math.sin(F.ph * TAU - 1.2), tx = sw > 0.45 ? 1 : sw < -0.45 ? -1 : 0, ty = Math.sin(F.ph * TAU * 2 - 1.9) > 0.5 ? 1 : 0;
-  // the ponytail: a chain from under the tie, its tip thrown 2-3 px side to side and lifted a beat after each step
-  const s2 = Math.sin(F.ph * TAU * 2 - 1.9), nx = V.N[0], ny = V.N[1] + by;
-  sh.tube([[nx, ny - 0.5 + Math.round(R.clamp((F.lag1.N[1] - sk.N[1]) * 0.8, -1, 1))], [nx + sw * 1.2, ny + 2.5 + s2 * 0.4], [nx + sw * 2.6, ny + 5.5 + s2]], [1.6, 1.6, 1.1], "hHo", 5.6, { lit: (u) => u < 0.4 });
+  // HAIR B: the plait hangs from the nape down her back over the cape's top to mid-back; it swings side to side a beat
+  // behind the step (the tip furthest, the top held by the head), its top rides the head's late bob so it never parts
+  const sw = Math.sin(F.ph * TAU - 1.2), lateB = Math.round(R.clamp((F.lag1.N[1] - sk.N[1]) * 0.8, -1, 1));
+  const BR = braidRows(11, (r) => sw * 2.2 * Math.pow(r / 10, 1.6));
+  sh.stamp(BR.rows, V.N[0], V.N[1] + by + lateB, 5.6, { ax: BR.ax, ay: 0, body: "hair" });
   const late = Math.round(R.clamp((F.lag1.N[1] - sk.N[1]) * 0.8, -1, 1));
   sh.stamp(nudge(BK_HEAD, BK_TIP, Math.sin(F.ph * TAU * 2 - 1.9) < -0.35 ? 1 : 0), V.N[0], V.N[1] + by + late, 6, { ax: 7, ay: 18 });
   return V;
