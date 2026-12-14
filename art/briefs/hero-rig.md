@@ -445,6 +445,12 @@ habit, the near arm always over it; attack wrapped in `fromIdle` (in over the fi
 the cut hail's raised arm no longer flips (aN reach 0.95-0.99, a per-key mace `grip`), and `checkArm` in both files fails a bent near
 arm whose elbow rises above the shoulder-hand line. Weak, labelled (`art/briefs/hero-rig-notes-osric-3.json`): the attack's backswing
 frame shows only the ball past his back; Sanctuary / Consecrate still start from the old guard (owner asked whether to blend).
+Osric's third pass (owner: "that hood should be wider across the top, same length as ... 'what you saw last time' make sure it
+stays over his shoulder unless his arm is raised fully up. It should drape over both shoulders. you can blend consecrate and
+sanctuary too"). `-v14` = before. Side cowl `CAPE_S`: wider (over both shoulders, the near end rounding onto the upper arm), v13's
+length, stepped slopes and soft corners, a dark fold each side (sent back once: it first read as a flat square shelf); drawn OVER the
+near upper arm (reverses the second pass's rule), a fully raised arm rises out of its top edge with no gap. Sanctuary and consecrate
+wrapped in `fromIdle`. Notes `art/briefs/hero-rig-notes-osric-4.json`. Republished (game | `-v14` | new).
 Then (owner): "make sure the bottom neck part of the helmet goes behind the shoulder pads", "make them 1 px shorter ... take it
 out of the middle", "apply those shoulder pads across the board", and "when attacking, his arm goes through that pad, can you make
 it turn with his arm". `pauldron` is now one pad everywhere (side, toward, away, cutscenes): `PAD_W` 9 wide x 8 tall (the 4.5
@@ -502,3 +508,8 @@ Owner: "can you make them narrower still? dowsnt look like much changed." Done: 
 back ~23 -> ~20; pauldrons and arms ~1.3 in a side, trunk block 14.2 -> 12, skirt 6.0 a side, cape edge ~2 in, stance 3.4). LESSON: a width
 change under ~3 px does not read to the owner; show a before | after pair. Republished (notes -hale-7.json).
 Then: "her torso still jitters too mcuh in that same one" -> measured: the torso jumped a whole pixel (up / down with the side walk's bob, and sideways from rounding) on 2-4 of 8 frames. The lead: end-on views have NO sway and no planted-foot shift; the chest / back mantle stamps ride the hips' rounded row (one block); `calm()` damps the bob to 35% about its mean for the front / back bakes (every skeleton point and its lags shifted alike, feet on the ground). Torso pixels changed between frames: front 1401 -> ~480, back 2109 -> ~420 a loop. RULE (end-on walks at 8 frames): a 0.5-px drift is a 1-px pop; keep the torso still and let legs, arms and cloth carry the walk.
+Owner: "were back in the pidgeon toed look. Just make them symmetrical"; the screen-right shoulder "too close in" toward us and "missing the
+dark line" away. Cause: the haft's butt covered the outer edge of one foot (only its inner half showed) and sway / weight-shift put the feet
+on fractional columns. Fix: toward / away hips and feet at +-4.5, no sway, whole-column mirror pair, 2 px gap; haft upright at 10.5 with grass
+beside the foot, the arm hanging straight (fist 8.6: no enclosed grass), its core wood brown; far pauldron 5.7 -> 6.6; the back right pauldron
+cut with its bottom navy row. RULE: toward / away a weapon's butt never overlaps a foot. Republished (notes -hale-8.json).

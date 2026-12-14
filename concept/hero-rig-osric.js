@@ -156,6 +156,22 @@ const chestCut = (x, y, ch) => {
 // toward us the cowl keeps the shape the owner likes ("very monkish"): CHEST_FRONT is the untucked cut
 export const CHEST = cutBox(F0, 14, 31, 6, 28, (x, y, ch) => (y <= 22 && x <= 10 ? tuck(x, y, ch) : chestCut(x, y, ch)));
 export const CHEST_FRONT = cutBox(F0, 14, 31, 6, 28, chestCut);
+// THE COWL OVER BOTH SHOULDERS (owner: "that hood should be wider across the top, same length as ... last time ... make
+// sure it stays over his shoulder unless his arm is raised fully up. It should drape over both shoulders"): the side view's
+// cowl and capelet, rows 3-9 of CHEST (C = column 11, row 3), the idle's own drawing widened across the top: squared over
+// the near shoulder (back to column 2, over the near upper arm's root, no hump past it) and over the far one (to column 21),
+// hanging to v13's hem (row 9). It is laid OVER the near upper arm, which comes out from under its hem.
+// (lead: not a flat square shelf: cloth) its top falls away over each shoulder in 1-2 px steps, the near end rounding
+// over the shoulder cap onto the upper arm, the outer bottom corners stepped soft, a dark fold down from the neck each side
+export const CAPE_S = [
+  "....ahkkassssaaaa.....",
+  "...aHhhhhaaaahhhhaa...",
+  "..aHHHkHhhahhaHHkhhha.",
+  ".aHHHkHhhhahhaHhhkkkka",
+  ".ahHHkhkkkhaahhkkkkkka",
+  "..ahhkkkkkhhhhhkkkkka.",
+  "...aaaaaaaaaaaaaaaaa..",
+];
 export const BELT = cutBox(F0, 32, 34, 11, 23);                                  // the rope belt: anchor column 17, row 34 (P)
 export const FIST = [".aaaa.", "aTTSsa", "aTSSsa", "aSSssa", ".aaaa."];         // a 4 x 3 fist of skin, line all round
 // SANDALS (Osric's session; owner: "he looks kinda barefoot"): a leather sole of its own brown (E, lit F at the heel)
@@ -303,6 +319,9 @@ const drawSide = (sh, F) => {
   rope(sh, waist[0] + 0.5, waist[1] + 0.6, walk ? Math.round(ropeDx) : Math.round(R.clamp(-vx * 0.8 - vx2 * 0.5, -2, 2)), 4.4, walk ? ropeDy : 0);
   // the near upper arm: one cloth with the capelet (welded at the shoulder), under the head
   sh.tube([sN, eN], [3, 2.7], HABIT, 4.6, { body: "habit", weld: 6 });
+  // the cowl over both shoulders, over the near upper arm's root (a raised arm comes up out of it); it rides C without the
+  // walk's twist, as the head does, so it never shifts against the head
+  sh.stamp(CAPE_S, C[0], cy, 4.65, { ax: 11, ay: 3, body: "habit", fill: HABIT });   // on C itself (not the twist): it moves with the head
   sh.stamp(p.blink > 0.5 ? HEAD_BLINK : HEAD, HN[0] + Math.round(p.hx0 || 0), HN[1] + Math.round(p.hy0 || 0), 6, { ax: 5, ay: 10 });
   // the mace goes UNDER the head when it is cocked behind it, or when its line would cross the face
   const a = maceAt(sk, F.at(ph - (p.beat ?? 0.13))), md = [Math.sin(a), -Math.cos(a)];
@@ -314,7 +333,7 @@ const drawSide = (sh, F) => {
   // the smear: on the drive (the mace swinging forward fast) an arc of light along the path the head swept since a
   // beat ago: the hand and the mace's angle are both eased between then and now, so the streak curves over him
   const s2 = lag1, a2 = maceAt(s2, s2), was = [s2.hdN[0] + Math.sin(a2) * 15, s2.hdN[1] - Math.cos(a2) * 15];
-  if (!walk && head[0] - was[0] > 5) {
+  if (!walk && !((p.carry || 0) > 0.05) && head[0] - was[0] > 5) {   // never on the lift out of the relaxed carry
     let prev = null;
     for (let t = 0; t <= 0.8; t += 0.1) {
       const hx = s2.hdN[0] + (hdN[0] - s2.hdN[0]) * t, hy = s2.hdN[1] + (hdN[1] - s2.hdN[1]) * t, aa = a2 + (a - a2) * t;
@@ -355,6 +374,9 @@ const drawSide = (sh, F) => {
 const SANDAL_F = [".aSSa.", "aBBBBa", "aTsTsa", "aFEEEa", ".aaaa."];
 const SANDAL_B = [".aSSa.", "aBBBBa", "asSSsa", "aFEEEa", ".aaaa."], SOLE_B = [".aSsa.", "aBBBBa", "aFEEEa", ".aaaa."];
 const CHEST_B = cutBox(B0, 15, 32, 6, 28, (x, y, ch) => (y >= 20 && (x <= 9 || x >= 24) ? "." : ch));
+// the cowl laid again OVER the arms' roots toward us (CHEST_FRONT's rows 3-9: its shape unchanged) and from behind (the
+// hood's shoulders, rows 0-6 of CHEST_B), so it drapes over both shoulders and the arms come out from under it
+const CAPE_B = CHEST_B.slice(0, 7);
 const BELT_B = cutBox(B0, 33, 34, 10, 23);
 const HEAD_B2 = cutBox(B0, 7, 15, 12, 21);                       // the crown AND the nape, so the head always meets the cowl
 // fourth pass: a true FRONT-facing head for the walk toward us (the three-quarter HEAD turned to face us), hand-pixelled
@@ -419,6 +441,7 @@ const drawView = (s) => (sh, F) => {
   }
   // the right arm: the sleeve welded to the shoulder, the fist round the haft
   sh.tube([[chX + rs * 7.5, cy + 1], el], s > 0 ? [3, 2.7] : [2.6, 2.4], s > 0 ? HABIT : "kkh", s > 0 ? 4.6 : 4.5, { body: "habit", weld: 6 });
+  sh.stamp(s > 0 ? CHEST_FRONT.slice(3, 10) : CAPE_B, chX, cy, 4.65, { ax: 11, ay: s > 0 ? 3 : 5, body: "habit", fill: HABIT });
   if (s > 0) sh.stamp(HEAD_F, hdX, cy - 3, 6, { ax: 5, ay: 10 });
   else sh.stamp(HEAD_B2, hdX, cy - 3, 6, { ax: 5, ay: 10 });
   if (s > 0) drawMace(sh, hd, ma, zM);
@@ -522,8 +545,12 @@ RAW.consecrate = {
 // idle (the mace hanging head-down) and blends into its own keys (GUARD first) over its first 18% and back over its last
 // 18%, so it chains with the idle with no pop; the swing itself is the game's keys, untouched
 // (the way out ends at 0.88: the last frames are the idle's, so the mace's trailing beat has settled when it hands over)
-const fromIdle = (q, ph, k = 0.18, e1 = 0.88, k1 = 0.18) => R.mixPose({ ...R.REST, ...RAW.idle.pose(0), blink: 0 }, { carry: 0, ...q, backswing: ph < 0.5 ? 1 : 0 }, R.EASE.io(R.clamp(ph / k, 0, 1)) * (1 - R.EASE.io(R.clamp((ph - (e1 - k1)) / k1, 0, 1))));
+const fromIdle = (q, ph, k = 0.18, e1 = 0.88, k1 = 0.18, back = true) => R.mixPose({ ...R.REST, ...RAW.idle.pose(0), blink: 0 }, { carry: 0, ...q, backswing: back && ph < 0.5 ? 1 : 0 }, R.EASE.io(R.clamp(ph / k, 0, 1)) * (1 - R.EASE.io(R.clamp((ph - (e1 - k1)) / k1, 0, 1))));
 { const atk = RAW.attack.pose; RAW.attack = { ...RAW.attack, pose: (ph) => fromIdle(atk(ph), ph) }; }
+// (owner: "you can blend consecrate and sanctuary too"): the same, sanctuary's lift swinging the mace up the front (as the
+// hail) and consecrate's lift too (a backswing would hide the mace behind him for a frame)
+{ const f = RAW.sanctuary.pose; RAW.sanctuary = { ...RAW.sanctuary, pose: (ph) => fromIdle(f(ph), ph, 0.28, 0.92, 0.24, false) }; }
+{ const f = RAW.consecrate.pose; RAW.consecrate = { ...RAW.consecrate, pose: (ph) => fromIdle(f(ph), ph, 0.27, 0.94, 0.22, false) }; }
 export const SIDE = {};
 // fourth pass: the walk's hips are set from the planted feet so the knees go straight at heel strike and mid-stance
 for (const k in RAW) SIDE[k] = { ...RAW[k], pose: (ph) => { const q = { ...spread(grow(RAW[k].pose(ph)), k === "walk" ? 0.75 : 1.3), walking: k === "walk" }; return k === "walk" ? straightWalk(q, BONES) : q; } };
