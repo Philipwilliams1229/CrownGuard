@@ -65,7 +65,7 @@ const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---- her bones: the follower archer's soldier build, a lighter frame (shoulders and hips narrower), the arms a little
 // longer so the glove is carried well out in front of the coat (today's had arms x1.2 for the same reason) ----
-export const BONES = { thigh: 7.9, shin: 7.0, ankle: 1.8, spine: 12.3, neck: 2.5, upper: 6.4, fore: 7.0, shN: -4.4, shF: 4.2, hipN: -2.6, hipF: 2.6 };
+export const BONES = { thigh: 7.9, shin: 7.0, ankle: 1.8, spine: 12.3, neck: 2.5, upper: 6.0, fore: 8.6, shN: -4.4, shF: 4.2, hipN: -2.6, hipF: 2.6 };
 const ARM = BONES.upper + BONES.fore;
 const spread = (p) => ({ ...p, fN: [p.fN[0] + BONES.hipN * 0.85, p.fN[1]], fF: [p.fF[0] + BONES.hipF * 0.85, p.fF[1]] });
 const standTall = (p) => KIT.standTall(spread(p), 173, BONES);
@@ -207,7 +207,7 @@ const to = (pose, g) => {
   return { ...pose, aN: [Math.atan2(dx, dy), Math.min(0.985, Math.hypot(dx, dy) / ARM), 0] };
 };
 const BASE = { rx: 0, drop: 0, rise: 0, lean: 0, twist: 2.0, hx: 0, hy: 0, aF: [-0.25, 0.92, 0], fN: [-2.2, 0], fF: [2.0, 0], open: 0, plume: 0, sway: 0, tip: 0, blink: 0, breath: 0, whistle: 0 };
-const GLOVE = [9.6, -22];
+const GLOVE = [10.8, -22.4];
 const CARRY = to(BASE, GLOVE);
 const PRESENT = to({ ...BASE, rx: 0.6, lean: 0.03, twist: 2.3, rise: 0.4, aF: [-0.3, 0.9, 0], plume: 0.3 }, [12.5, -30.5]);
 const PRESENT2 = to({ ...BASE, rx: 0.8, lean: 0.04, twist: 2.35, rise: 0.6, aF: [-0.34, 0.9, 0], plume: 0.2 }, [12.8, -31.2]);
@@ -215,7 +215,7 @@ const DRAW = to({ ...BASE, rx: -1.4, lean: -0.1, twist: 1.2, aF: [-0.4, 0.9, 0],
 const DRAW2 = to({ ...BASE, rx: -1.8, lean: -0.13, twist: 1.0, aF: [-0.36, 0.9, 0], plume: 1, tip: 1 }, [4.8, -16]);
 const CAST = to({ ...BASE, rx: 1.6, lean: 0.08, twist: 2.6, rise: 0.6, hx: 0.2, aF: [-0.55, 0.95, 0], open: 1, plume: -0.6, tip: -1 }, [17, -33.5]);
 const FOLLOW = to({ ...BASE, rx: 1.4, lean: 0.07, twist: 2.4, hx: 0.2, aF: [-0.42, 0.92, 0], open: 1, plume: -0.6, tip: -1 }, [15.5, -27]);
-const STEP = to({ ...BASE, rx: 0.6, lean: 0.04, twist: 2.1, aF: [-0.3, 0.92, 0], plume: 0.2 }, [11, -22.5]);
+const STEP = to({ ...BASE, rx: 0.6, lean: 0.04, twist: 2.1, aF: [-0.3, 0.92, 0], plume: 0.2 }, [11.8, -22.8]);
 const T = (f) => f / 13;
 // the idle (8 frames, today's): the breath over frames 2-5, the braid's tip and the feather a pixel behind it, a blink on 6
 const IDLE_K = [
