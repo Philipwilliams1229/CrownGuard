@@ -10,11 +10,17 @@ quoted, because the words are the test.
 
 - The record behind it: `art/HERO-DIRECTION.md` (the heroes' picks), `art/briefs/hero-style.md` (the style
   rounds), `art/briefs/hero-rig.md` (every animation pass, the owner's words in order).
+- **Where it stands** (2026-12-14): the five heroes AND their five followers are finished and in the game behind the
+  "New heroes" switch (Settings, Display). Next: the tower crews (handoff `art/briefs/crews-handoff.md`), then the
+  crown's soldiers and the armies (`art/briefs/roster-plan.md`).
 - The five worked examples, FINAL and approved (do not change them unasked):
   `concept/hero-rig-<aldric|wren|osric|hale|ysolde>.js` (board clips) and `-cut.js` (cutscene clips), built on
   the shared rig `concept/hero-rig.js`. Their pages: Aldric https://claude.ai/artifact/Dm6qs4RFW63379xU75JX3w,
   Wren https://claude.ai/artifact/8cv2sMfFYkpQdcf6ncgSXj, Osric https://claude.ai/artifact/JsdVneuzQ46StZfEodiNik,
   Hale https://claude.ai/artifact/KTYokfR4Yu3NZy51brdMWQ, Ysolde https://claude.ai/artifact/LsyAggSwAdf7P68jQrSiqB.
+- The five followers, FINAL (the soldier-size examples): `concept/hero-rig-<squire|archer|templar|watchman|apprentice>.js`,
+  stills `concept/roster-<name>.js`. Page: https://claude.ai/artifact/LbFx551A3naREt1PWmeqH2. A soldier, crewman or
+  man-sized foe starts from the follower nearest it, not from a hero.
 - Everything else in the game (halls, scenery, effects) still follows `art/STYLE-GUIDE.md`.
 
 The owner on the look: "That looks so good forreal. That's like my original idea in my head for the game."
@@ -260,7 +266,7 @@ Line stays 1 px and tones stay three at EVERY size: a small figure simply has fe
   the palette and ONE pilot figure per army before the rest are drawn.
 - **Clips a roster figure needs:** idle (heroes and soldiers), walk, front, back, attack (+ a cast / shoot /
   special where the game has one). No cutscene set unless the story needs that figure.
-- **Order proposed** (the owner decides): the heroes' followers (squires, Wren's archers, templars, watchmen,
+- **Order proposed** (the owner decides; the followers are DONE): the heroes' followers (squires, Wren's archers, templars, watchmen,
   apprentices: they stand beside the new heroes and will look oldest), the crown's soldiers and castle people,
   the Greenwood horde (goblin pilot), then Iron, Hollow, Rime; lieutenants and bosses as their own sessions
   (big bodies test "few big pixels" hardest); tower crews last (they are small and half hidden).
@@ -279,10 +285,34 @@ Line stays 1 px and tones stay three at EVERY size: a small figure simply has fe
   angle; a breathing stamp (top rows lift, the bottom stays); a rule for the free arm when a follower borrows a
   shield-bearer's attack keys.
 
+### What the followers (2026-12-14) taught
+- **One session a figure, all running at once, checked together** worked: the owner asked for "a subsession for each
+  one", the four (archer, templar, watchman, apprentice) each took about one turn on a shared brief
+  (`art/briefs/roster-followers.md`) with 0 problems, and the owner looked at all four on ONE page. The lead looked at
+  every clip frame by frame before that page went up.
+- **Remaster, don't redesign** a figure the owner already likes: no options round; today's figure in the new style,
+  then animated. The squire's options round was only for the pilot.
+- **Repeat a note back before drawing when a word is unclear.** "his halberd carrying should sits a bit high" was
+  "shoulder"; then "i was just talking about the grip, not the shoulder" for the other two. A note covers only the
+  part it names: the shoulder fix went on the watchman alone, the grip fix on all three.
+- **A note about one figure is checked on all of them**: the grip rule (section 3, "How a hand holds a long weapon")
+  was found on the watchman and was wrong on the squire and templar too.
+- **Signed off means the file of that version**: freeze `-vN` copies at every page, and say which one is current.
+- **Holy figures without holy signs**: the templar's cross and sign became a plain visor slit and a round sun.
+
 ### Getting a figure into the game
 The five heroes are in through generated sheets (see "The new heroes are in the game" in CLAUDE.md for the
 files, the build script, the switch and what is not wired). A roster figure follows the same road: approved
 concept file -> build script -> generated data in `src/` -> its `PIX` entry -> checked on the real board.
+The followers took it further (2026-12-14): `scripts/build-hero-sheets.mjs` lists them in `FOLLOWERS` (a clip that
+duplicates another can be skipped: `SKIP`); pixrigs.js `sheetHero(name, data, { atk, hit, legacy, nofx })` gives
+each its game entry with the OLD figure's frame counts, `hit` and four `legacy` fight frames, so the engine's timing
+is untouched. **When the old figure is shared by others, the new one gets its OWN key**: the retinue draws
+`retSquire|retArcher|retTemplar|retWatchman|retApprentice` (pixrigs.js `RETINUE_KEY`, enemies.js `retinueKey`), so the
+Paladin Order, the Levy, the Gate Guard and Hale's levy keep their old look until their own turn. Anything the game
+painted OVER the old figure (the apprentice's floating orb) is switched off for the new one when the drawing carries
+it. `newhero-lab.html?hero=<h>&lvl=15` shows a hero with both followers on a real board.
+
 The engine reads shot points and timings from the OLD figures: a new figure must keep its weapon hand, muzzle
 and strike frame where the old one had them, or the engine's numbers must be moved on purpose, with sims.
 
@@ -308,6 +338,8 @@ muzzle, on the frame the engine fires (the clip's `hit`). How, every time:
 
 ## 7. Decided, and still open
 Decided (owner, 2026-12-14; the work list is `art/briefs/roster-plan.md`):
+- The heroes' followers are done and in the game. The apprentice's orb stays storm blue in her hand; the orb she
+  throws is the game's violet, small.
 - Order: the heroes' followers first, then crown soldiers, then each army; lieutenants and bosses in their own
   sessions after; tower crews last. Pilot: Aldric's squire.
 - Faces on small foes: decided figure by figure (the artist proposes, the owner picks).
@@ -317,3 +349,8 @@ Decided (owner, 2026-12-14; the work list is `art/briefs/roster-plan.md`):
 Still open:
 - Spell light and the time-of-day light on the new figures (the old sculpts are re-lit by the sun; flat sheets
   are not).
+- Figures that AIM (the hall bowmen, crossbowmen, musketeers, the siege bow's engineer): the sculpts turn to any
+  angle (`"<variant>@<deg>"`); a sheet is drawn level. Drawn aim angles, or level only: to put to the owner with the
+  tower crews.
+- Marks: halls draw live things at a crew figure's named points (the Spire's orb at `tip`, the musket flash at
+  `muzzle`, the falcon on the `glove`); sheets carry none yet. The build script must export them per frame.
