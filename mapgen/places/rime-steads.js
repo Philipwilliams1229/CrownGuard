@@ -325,7 +325,7 @@ function plan() {
   add("stead-c", [N("long", 1089, 544, { o: { w: 15, h: 10 }, smoke: 1 }), N("hut", 1096, 549, { o: { w: 9 } }), N("wood", 1084, 547)]);
   // ---- the broken things
   add("ruin-head", [N("rtower", 1099, 103, { seed: 3, slope: 2 }), N("rwall", 1104, 108, { seed: 2, slope: 2 }), N("rubble", 1094, 108, { seed: 4, slope: 2 })]);
-  add("ruin-west", [N("watch", 887, 147, { slope: 1.4, o: { broken: 1 } }), N("rubble", 892, 150, { seed: 1, slope: 1.4 }), N("rhall", 881, 151, { seed: 5, slope: 1.4 })]);
+  add("ruin-west", [N("rtower", 887, 147, { seed: 9, slope: 1.4 }), N("rubble", 892, 150, { seed: 1, slope: 1.4 }), N("rhall", 881, 151, { seed: 5, slope: 1.4 })]);
   add("ruin-fort", [N("rtower", 1226, 696, { seed: 6, slope: 2 }), N("rubble", 1221, 701, { seed: 7, slope: 2 })]);
   for (const p of L) { p.minStop ??= BUILDING.has(p.k) || p.k === "watch" || p.k === "ship" ? 9.6 : 6; p.r ??= rOf(p); }
   return L;
@@ -405,6 +405,7 @@ export function build(W, M) {
     const pts = [[fx, fy], [fx + ux * d * 0.5 - uy * bend, fy + uy * d * 0.5 + ux * bend], [ex - ux * 0.6, ey - uy * 0.6]];
     if (pts.every(([x, y]) => W.landAt(x, y) && !W.waterAt(x, y))) M.addWay(W, { pts, kind: "track", hw: 0.35, owner: OWN });
   }
+  M.addWay(W, { pts: [[1181.1, 293.0], [1182.3, 294.3], [1183.0, 295.7]], kind: "track", hw: 0.35, owner: OWN });   // pans to the boil-house
   // the ground: each piece's yard, the town's blocks, the salt pans, the ice, the skerries (noTrees: the woods keep off)
   for (const p of L) if (!p.dead && !p.water) M.claim(W, { x: p.x, y: p.y, r: p.r + 2.2, noTrees: true }, OWN + ":" + p.place);
   M.claim(W, { rect: [975, 84, 1022, 146], noTrees: true }, OWN + ":town");
@@ -447,6 +448,7 @@ function fits(W, p, s, x, y, foot, sl, kept, others) {
     if (BUILDING.has(p.k) || p.k === "hall") for (const [dx, dy] of [[-foot, 0], [foot, 0], [0, -0.8], [0, 0.6]]) if (W.waterAt(x + dx, y + dy)) return false;
     if (WM.onWay(W, x, y, foot + 0.25)) return false;
     if (slopeAt(W, x, y) > sl) return false;
+    if (x > PANRECT[0] - p.r * 0.8 && x < PANRECT[2] + p.r * 0.8 && y > PANRECT[1] - 0.6 && y < PANRECT[3] + 1.2) return false;
     const c = WM.claimedBy(W, x, y); if (c && !c.startsWith(OWN) && !c.startsWith("site:")) return false;
   }
   for (const st of W.stops) if (Math.abs(st.x - x) < 12 && Math.abs(st.y - y) < 12 && Math.hypot(st.x - x, st.y - y) < p.minStop) return false;
@@ -474,7 +476,7 @@ function armSpot(W, p) {
 // ============================================================ the ground: yards, salt pans, ice, skerries, the weir
 // features drawn by the layer (world rects to look in)
 const FEATURES = [
-  { place: "saltreach", kind: "pans", box: [1196, 284, 1214, 326] },
+  { place: "saltreach", kind: "pans", box: [1169, 287, 1181, 296.5] },
   { place: "frostmere", kind: "ice", lake: "lake", cx: 1106, cy: 566, r: 13, box: [1092, 552, 1120, 580] },
   { place: "bergwater", kind: "ice", lake: "lake", cx: 1213, cy: 579, r: 13, box: [1199, 565, 1227, 593] },
   { place: "sealrocks", kind: "skerries", box: [1232, 228, 1266, 276],
@@ -520,33 +522,24 @@ function groundLayer(S, W) {
     else if (f.kind === "weir") weir(S, W, f);
   }
 }
-// salt pans: a terrace of shallow rectangular pans on the shore band, stone rims, brine and white crust
+// salt pans: a block of shallow rectangular pans on the flat ground west of the road beside the boil-house (the road runs
+// between them and the sea; the lead's call, 2026-12-14), stone rims, brine and white crust, a few pans dry or broken
+const PANRECT = [1169.5, 287.5, 1169.5 + 6 * 1.85, 287.5 + 6 * 1.4];
 function pans(S, W, f) {
-  const O = PANS(W); if (!O) return;
+  const [X0, Y0, X1, Y1] = PANRECT, CW = 1.85, CH = 1.4;
   eachIn(S, f.box, (k, x, y, ax, ay) => {
-    for (const p of O) {
-      const dx = x - p.x, dy = y - p.y, u = dx * p.u[0] + dy * p.u[1], v = -dx * p.u[1] + dy * p.u[0];
-      if (u < -4.6 || u > -0.6 || Math.abs(v) > p.len) continue;                    // on the shelf above the strand
-      if (S.kind[k] !== 0 || slopeAt(W, x, y) > 0.6) continue;
-      const cu = Math.floor((u + 4.6) / 1.35), cv = Math.floor((v + p.len) / 1.8);
-      if (h2(cu * 7 + cv, p.seed, 747) < 0.22 || Math.abs(v) > p.len - 0.6 * h2(cu, p.seed, 749)) continue;   // a pan left dry or broken: no hard block
-      const fu = (u + 4.6) - cu * 1.35, fv = (v + p.len) - cv * 1.8, rim = fu < 0.3 || fv < 0.3;
-      let c;
-      if (rim) c = (ax + ay) & 1 ? STN[3] : STN[2];
-      else { const crust = h2(cu * 7 + cv, p.seed, 741) < 0.4, ev = vn(x * 2.2, y * 2.2, 743); c = crust ? (ev > 0.55 ? SALT[1] : SALT[0]) : ev > 0.6 ? BRINE[1] : BRINE[0]; }
-      setc(S, k, c); S.noTree[k] = 1; return;
-    }
+    if (x < X0 || x > X1 || y < Y0 || y > Y1 || S.kind[k] !== 0) return;
+    const cu = Math.floor((x - X0) / CW), cv = Math.floor((y - Y0) / CH);
+    const fu = (x - X0) - cu * CW, fv = (y - Y0) - cv * CH;
+    const edge = (cu === 0 || cv === 0 || (cu + 1) * CW > X1 - X0 - 0.4 || (cv + 1) * CH > Y1 - Y0 - 0.3) && h2(cu, cv, 745) < 0.35;
+    if (edge) return;                                                                   // a broken corner: no hard block
+    const rim = fu < 0.32 || fv < 0.3;
+    let c;
+    if (rim) c = (ax + ay) & 1 ? STN[3] : STN[2];
+    else if (h2(cu * 7 + cv, 1, 747) < 0.16) c = (ax ^ ay) & 2 ? TRAMP[2] : TRAMP[1];   // a dry pan
+    else { const crust = h2(cu * 7 + cv, 1, 741) < 0.4, ev = vn(x * 2.2, y * 2.2, 743); c = crust ? (ev > 0.55 ? SALT[1] : SALT[0]) : ev > 0.6 ? BRINE[1] : BRINE[0]; }
+    setc(S, k, c); S.noTree[k] = 1;
   });
-}
-const PANS_C = new WeakMap();
-function PANS(W) {
-  let o = PANS_C.get(W); if (o) return o;
-  o = [];
-  for (const [fx, fy, len, seed] of [[1196, 296, 4.6, 1], [1197, 315, 3.8, 2]]) {
-    const r = walk(W, fx, fy, fx + 22, fy, "sea"); if (!r) continue;
-    o.push({ x: r.land[0], y: r.land[1], u: r.u, len, seed });
-  }
-  PANS_C.set(W, o); return o;
 }
 // the frozen edge of a lake near its stead: an ice shelf a few units wide, cracks, the fishers' holes by their huts
 function ice(S, W, f, SD) {
