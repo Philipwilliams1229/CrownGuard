@@ -97,6 +97,25 @@ function unionSpans(T, y) {
 }
 const inSpans = (sp, x) => { for (let k = 0; k < sp.length; k += 2) { if (x < sp[k]) return false; if (x < sp[k + 1]) return true; } return false; };
 
+// round 4: signed distance to a polyline (+ on the right of its direction of travel, i.e. east of a line drawn
+// north to south) and how far past either end the point lies
+function sideOfLine(pts, x, y) {
+  let best = 1e9, sd = 0, over = 0;
+  for (let q = 0; q + 1 < pts.length; q++) {
+    const [ax, ay] = pts[q], [bx, by] = pts[q + 1], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    let t = ((x - ax) * dx + (y - ay) * dy) / l2; const tr = t;
+    t = clamp(t); const px = ax + t * dx, py = ay + t * dy, dd = Math.hypot(x - px, y - py);
+    if (dd < best) {
+      best = dd; const l = Math.sqrt(l2), cr = (dx * (y - ay) - dy * (x - ax)) / l;
+      sd = -cr; over = q === 0 && tr < 0 ? -tr * l : q === pts.length - 2 && tr > 1 ? (tr - 1) * l : 0;
+    }
+  }
+  return [sd, over];
+}
+// the Ravenbeak's spine (the layout's cape ranges, root to tip): snow on its north side, green on its south
+const CAPE = [[810, 333], [775, 327], [751, 307], [734, 281], [722, 266], [700, 244], [694, 231], [668, 206], [633, 188],
+  [596, 177], [561, 173], [527, 173], [508, 176], [490, 176]];
+
 // ---------- bilinear on a coarse grid ----------
 function bil(A, x, y) {
   const fx = x - GX - 0.5, fy = y - GY - 0.5;
@@ -303,15 +322,49 @@ export function buildWorld(L, opt = {}) {
   const tH = Date.now();
   // the plateau's edge (round 3): signed distance to the Crownlands' border with the Greenwood and the fen (+ inside
   // the Crownlands), and the coves where a stop sits on the Crownlands' shore
+  // round 4 (plateau c): the Eldbourne's vale (layout `vale`), low green ground at the Greenwood's level: its signed
+  // distance (+ inside, its edge wandered) counts as lowland for the plateau, the ground and the downs belt
+  let valeG = null;
+  if (PT === "c" && L.vale && L.vale.pts && L.vale.pts.length > 2) {
+    const P = L.vale.pts, inV = new Uint8Array(N);
+    for (let j = 0; j < GH; j++) {
+      const y = GY + j + 0.5, xs = [];
+      for (let a = 0, b = P.length - 1; a < P.length; b = a++) {
+        const [x1, y1] = P[a], [x2, y2] = P[b];
+        if ((y1 > y) !== (y2 > y)) xs.push(x1 + (y - y1) / (y2 - y1) * (x2 - x1));
+      }
+      xs.sort((u, v) => u - v);
+      for (let q = 0; q + 1 < xs.length; q += 2) {
+        const i0 = Math.max(0, Math.ceil(xs[q] - GX - 0.5)), i1 = Math.min(GW - 1, Math.floor(xs[q + 1] - GX - 0.5));
+        for (let i = i0; i <= i1; i++) inV[j * GW + i] = 1;
+      }
+    }
+    const me = new Uint8Array(N);
+    for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) {
+      const k = j * GW + i;
+      if (inV[k] !== inV[k - 1] || inV[k] !== inV[k + 1] || inV[k] !== inV[k - GW] || inV[k] !== inV[k + GW]) me[k] = 1;
+    }
+    const d = edt(me, GW, GH); valeG = new Float32Array(N);
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+      const k = j * GW + i, x = GX + i + 0.5, y = GY + j + 0.5;
+      valeG[k] = (inV[k] ? d[k] : -d[k]) + (fbm(x / 30, y / 30, 741, 2) - 0.5) * 14;
+    }
+  }
+  // round 4 (plateau c): two more steps in the north-east Crownlands rising toward the Greywall (the owner's white
+  // lines); signed distance to each (+ on the east, the mountains' side), faded out past the line's ends
+  const NE_STEPS = [[[884, 494], [884, 554], [907, 573], [939, 595], [971, 621], [994, 664], [1008, 726]],
+    [[855, 538], [867, 576], [897, 602], [933, 617], [945, 641], [952, 686], [957, 714]]];
+  const sideOf = sideOfLine;
   let plS = null, coves = [];
   if (PT) {
-    const m = new Uint8Array(N), low = (r) => r === RID.greenwood || r === RID.hollow;
+    const vl = (k) => valeG && valeG[k] > 0;
+    const m = new Uint8Array(N), low = (k) => reg[k] === RID.greenwood || reg[k] === RID.hollow || vl(k);
     for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) {
-      const k = j * GW + i; if (reg[k] !== RID.crown) continue;
-      if (low(reg[k - 1]) || low(reg[k + 1]) || low(reg[k - GW]) || low(reg[k + GW])) m[k] = 1;
+      const k = j * GW + i; if (reg[k] !== RID.crown || vl(k)) continue;
+      if (low(k - 1) || low(k + 1) || low(k - GW) || low(k + GW)) m[k] = 1;
     }
     const d = edt(m, GW, GH); plS = new Float32Array(N);
-    for (let k = 0; k < N; k++) plS[k] = reg[k] === RID.crown ? d[k] : -d[k];
+    for (let k = 0; k < N; k++) plS[k] = reg[k] === RID.crown && !vl(k) ? d[k] : -d[k];
     coves = Object.values(L.pos || {}).filter(([x, y]) => {
       const k = clamp(Math.floor(y - GY), 0, GH - 1) * GW + clamp(Math.floor(x - GX), 0, GW - 1);
       return reg[k] === RID.crown && Math.abs(shore[k]) < 40;
@@ -351,10 +404,16 @@ export function buildWorld(L, opt = {}) {
         // THE STEPS: three broad benches, each with a low scarp, the lowland lapping the lowest
         const sE = Math.min(s + (fbm(x / 60, y / 60, 721, 3) - 0.5) * 50, sea), w2 = (fbm(x / 30, y / 30, 722, 2) - 0.5) * 22;
         P = TOP / 3 * (sstep(-1, 2, sE) + sstep(40, 43, sE + w2) + sstep(85, 88, sE - w2));
+        if (r === RID.crown && x > 800 && x < 1100 && y > 420 && y < 800) {
+          for (let q = 0; q < NE_STEPS.length; q++) {
+            const [sd, over] = sideOf(NE_STEPS[q], x, y), wn = (fbm(x / 30, y / 30, 751 + q, 2) - 0.5) * 22;
+            P += TOP / 3 * sstep(-1, 2, sd + wn) * sstep(40, 0, over) * sstep(-1, 3, sE);
+          }
+        }
       }
     }
     // the Rimewater: its own high country behind the Greywall, its valley floors at TOP_R
-    const RL = TOP_R * sstep(0.2, 0.6, regW[RID.rime][k]) * sstep(-1, 14, shore[k]);
+    const RL = TOP_R * sstep(0.2, 0.6, regW[RID.rime][k]) * sstep(-1, 14 + (PT === "c" ? 46 * sstep(760, 830, y) * sstep(1240, 1180, x) : 0), shore[k]) * (1 - sstep(260, 215, y) * sstep(745, 700, x));
     return Math.max(P, RL);
   };
   // height
@@ -418,7 +477,7 @@ export function buildWorld(L, opt = {}) {
   }
 
   const W = {
-    opt: { blend, plateau: PT }, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
+    opt: { blend, plateau: PT }, valeG, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
     L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
     land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, coastFar, rivIx, roadIx, rangeIx, glacIx, glaciers, passes, V,
     ck, shelfK, flatW, surfW, cliffH, PL, mouths,
@@ -450,7 +509,9 @@ export function buildWorld(L, opt = {}) {
   //                 the line, its edges broken); c  the downs (1 on the chalk downs, ~50-90 units wide)
   //                 Only the Greenwood and the Crownlands take it: 0 in the fen, the snow country and Ashcrown.
   W.eldD = (x, y) => bil(eldG, x, y);
-  W.belt = (x, y) => {
+  const valeOff = (x, y) => (valeG ? 1 - sstep(-30, 0, bil(valeG, x, y)) : 1);
+  W.belt = (x, y) => valeOff(x, y) * belt0(x, y);
+  const belt0 = (x, y) => {
     const ci = clamp(Math.floor(x - GX), 0, GW - 1), cj = clamp(Math.floor(y - GY), 0, GH - 1), r = reg[cj * GW + ci];
     if (r !== RID.greenwood && r !== RID.crown) return 0;
     const e = bil(eldG, x, y), off = 1 - clamp(bil(regW[RID.hollow], x, y) * 1.6 + bil(regW[RID.rime], x, y) * 1.6);
@@ -548,6 +609,11 @@ function biomeOf(W, x, y, rHard, h = 0) {
     const pull = hk ? clamp(hk * (h - h0), -S * 1.7, S * 3) : 0;
     const wb = sstep(-S, S, sd + warp + pull), other = r === A ? B : A, wo = r === A ? wb : 1 - wb;
     if (wo > w2) { w2 = wo; r2 = other; }
+  }
+  // round 4 (plateau c): the Eldbourne's vale is green country, blending into the Greenwood with no line
+  if (W.valeG && r !== RID.greenwood) {
+    const vw = sstep(-10, 10, bil(W.valeG, x, y));
+    if (vw >= 0.5) { r2 = r; w2 = 1 - vw; r = RID.greenwood; } else if (vw > w2) { r2 = RID.greenwood; w2 = vw; }
   }
   return { r, r2, w2 };
 }
@@ -741,7 +807,7 @@ function farmed(W, f) {
   let m = W.fieldMask.get(f.key); if (m !== undefined) return m;
   const x = f.cx, y = f.cy, ci = clamp(Math.floor(x - GX), 0, GW - 1), cj = clamp(Math.floor(y - GY), 0, GH - 1), kk = cj * GW + ci;
   m = false;
-  if (W.landM[kk] && W.reg[kk] === RID.crown && bil(W.shore, x, y) > 3 && bil(W.H, x, y) - bil(W.PL, x, y) < 8
+  if (W.landM[kk] && W.reg[kk] === RID.crown && !(W.valeG && bil(W.valeG, x, y) > -8) && bil(W.shore, x, y) > 3 && bil(W.H, x, y) - bil(W.PL, x, y) < 8
     && Math.hypot(W.NX[kk], W.NY[kk]) < 0.19 && bil(W.wet, x, y) < 0.5) {
     const near = W.roadIx.near(x, y, 45) || W.dRiv[kk] < 35 || W.towns.some((t) => Math.hypot(t.x - x, t.y - y) < 50);
     m = !!near && h2(f.pi * 977, f.key & 1023, 551) < 0.9;
@@ -792,7 +858,9 @@ function groundLayer(S, W) {
     // ground just past it lies in the wall's shade (a dark foot) and the top's rim catches the light
     if (W.opt.plateau) {
       const p0 = S.pl[k], up = Math.max(bil(W.PL, x, y + 5), bil(W.PL, x, y + 8.5), bil(W.PL, x, y + 12), bil(W.PL, x, y + 15));
+      const upE = Math.max(bil(W.PL, x + 3, y + 1), bil(W.PL, x + 6, y + 2), bil(W.PL, x + 9, y + 3));
       if (up > p0 + 4) t -= 0.42 * sstep(4, 9, up - p0);
+      else if (W.opt.plateau === "c" && upE > p0 + 3) t -= 0.42 * sstep(3, 6, upE - p0);
       else if (p0 > 4 && bil(W.PL, x, y - 2.5) < p0 - 4) t += 0.24;
     }
     const n1 = vn(x / 5, y / 5, 23) - 0.5, n2 = fbm(x / 34, y / 34, 31, 3), nw = (fbm(x / 12, y / 12, 37, 3) - 0.5) * 0.5;
@@ -806,7 +874,11 @@ function groundLayer(S, W) {
     // (the cold field saturates at 1 across the Rimewater's heart, so the valley thaw is also read by latitude: the
     // southern valleys, the Aldwater's and the Drake's, run bare up to ~y 450 and fade out toward the north coast)
     const SL = lerp(17, 2, sstep(0.3, 0.8, cold)) + 8 * sstep(24, 4, dw) * Math.max(sstep(0.95, 0.55, cold), sstep(180, 430, y));
-    const isSnow = h + 3 * north - 8 * sunward + n1 * 2 > SL;
+    let isSnow = h + 3 * north - 8 * sunward + n1 * 2 > SL;
+    if (!isSnow && W.opt.plateau === "c" && x < 760 && y < 300) {
+      const [sd, over] = sideOfLine(CAPE, x, y);
+      if (sd + (fbm(x / 10, y / 10, 761, 2) - 0.5) * 8 < -1.5 && over < 25) isSnow = true;
+    }
     if (ri === RID.ash && V) {
       const vm = volcanoMat(V, x, y, h); S.vmat[k] = vm.m;
       if (vm.m === VM.GLOW) { ramp = R.lava; t = 0.3 + vm.v * 0.75 + (bay(ax, ay) - 0.5) * 0.25; raw = true; }
