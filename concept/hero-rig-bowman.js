@@ -167,8 +167,10 @@ const bowArm = (sh, s, e, hd, z) => {
 };
 // the string arm: the sleeve to the wrist, the bare fist a pixel on past it
 const strArm = (sh, s, e, hd, z) => {
-  sh.tube([s, e], [2.6, 2.3], "fFv", z, COAT);
-  sh.tube([e, hd], [2.3, 2.1], "fFv", z + 0.01, COAT);
+  // only the shoulder's root is welded into the jerkin: the rest of the arm keeps its navy rim, so an arm crossing his
+  // chest (the draw, the reload) stands apart from the coat of the same cloth instead of melting into it
+  sh.tube([s, e], [2.6, 2.3], "fFv", z, { ...COAT, weld: 2.5 });
+  sh.tube([e, hd], [2.3, 2.1], "fFv", z + 0.01);
   const L = Math.hypot(hd[0] - e[0], hd[1] - e[1]) || 1, on = (d) => [hd[0] + ((hd[0] - e[0]) / L) * d, hd[1] + ((hd[1] - e[1]) / L) * d];
   sh.tube([on(0.6), on(1)], 1.8, "sSk", z + 0.1);
 };
@@ -325,8 +327,9 @@ const SHOT_KEYS = [
   { t: 9 / 15, e: "io", p: { aw: 0, twist: -0.4, rise: 0.2, bh: [12.4, 4.6], bow: 0.36, sh: [-8.4, -6.4], fl: 1, fN: [-2.1, 0], fF: [2.3, 0] } },
   // the arrow drawn up out of the quiver
   { t: 10 / 15, e: "out", p: { aw: 0, twist: -0.3, rise: 0.5, bh: [11.6, 5.6], bow: 0.4, sh: [-7.4, -10], fl: 1, carry: 1, aa: -1.25, fN: [-2.1, 0], fF: [2.3, 0] } },
-  // brought over the shoulder and down, head first, the arrow behind his head
-  { t: 11 / 15, e: "io", p: { aw: 0, twist: -0.1, rise: 0.4, bh: [10.6, 7.4], bow: 0.46, sh: [-3.2, -6.8], fl: 1, carry: 1, aa: -0.2, ...FEET } },
+  // brought round over the shoulder and down to his collar, IN FRONT of him (under the chin, never behind the head),
+  // the arrow laid forward along it
+  { t: 11 / 15, e: "io", p: { aw: 0, twist: -0.1, rise: 0.4, bh: [10.6, 7.4], bow: 0.46, sh: [-1.5, -1.2], fl: 1, carry: 1, aa: 0.05, ...FEET } },
   // round before him at the chest
   { t: 12 / 15, e: "io", p: { aw: 0, twist: 0.05, rise: 0.3, bh: [7.6, 8.8], bow: 0.56, sh: [4.4, 2.6], fl: 0, carry: 1, aa: 0.3, ...FEET } },
   // onto the string
@@ -337,7 +340,7 @@ const SHOT_KEYS = [
 const STOW_KEYS = [
   { t: 0, p: { ...READY_K } },
   { t: 1 / 8, e: "io", p: { bh: [5.4, 10.2], bow: 0.56, sh: [4.4, 2.6], fl: 0, carry: 1, aa: 0.3, ...FEET } },
-  { t: 2 / 8, e: "io", p: { bh: [5.8, 10.6], bow: 0.5, sh: [-3.2, -6.8], fl: 1, carry: 1, aa: -0.2, rise: 0.3, ...FEET } },
+  { t: 2 / 8, e: "io", p: { bh: [5.8, 10.6], bow: 0.5, sh: [-1.5, -1.2], fl: 1, carry: 1, aa: 0.05, rise: 0.3, ...FEET } },
   { t: 3 / 8, e: "io", p: { bh: [6, 11], bow: 0.44, sh: [-7.4, -10], fl: 1, carry: 1, aa: -1.25, rise: 0.4, ...FEET } },
   { t: 4 / 8, e: "io", p: { bh: [6.1, 11.3], bow: 0.38, sh: [-8.4, -6.4], fl: 1, rise: 0.2, ...FEET } },
   { t: 5.5 / 8, e: "io", p: { bh: [6.2, 11.5], bow: 0.33, sh: [-6, 2], fl: 0, rise: 0.1, ...FEET } },
