@@ -202,7 +202,8 @@ const intent = (k, deg = 0, G = GUNS.plain) => {
   const lean = (k.lean || 0) + d * (8 / 70) * RAD + dn * 0.14, twist = (k.twist || 0) + st * 0.7 * (k.aw || 0);
   const body = { rx: k.rx || 0, lean, twist, rise: k.rise || 0, fN: k.fN, fF: k.fF };
   const s = R.solve(standTall(body), BONES), C = s.C, sN = s.sN, sF = s.sF;
-  const a0 = k.ga || 0;
+  // (the kick's lift of the barrel is less on a steep shot up the screen: it would throw the barrel back over his face)
+  const a0 = (k.ga || 0) * (1 - 0.75 * up * (k.gs || 0));
   const oS = gripFrom([sN[0] + (k.bx || 0), sN[1] + (k.by || 0)], a0, BUTT);
   const oG = gripFrom([k.gfx || 0, -0.4], a0, HEEL);
   const oC = [C[0] + (k.gx || 0), C[1] + (k.gy || 0)];
