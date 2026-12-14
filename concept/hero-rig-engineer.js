@@ -306,12 +306,15 @@ SIDE.winchRap = clip(8, 620, false, (ph) => ({ ...R.sampleKeys(RAP, ph), gF: far
 // machine's pivot with its aim
 export const AIMS = Array.from({ length: 15 }, (_, i) => -70 + i * 10);
 const bowTurn = (g, deg) => rotAbout(BOW_PIVOT, g, deg * RAD);
+// on the steep aims the handle rides up and away: he plants his front foot a step nearer (one stance for the whole aim, so
+// nothing slides) instead of toppling toward it
+const bowFeet = (deg) => { const k = Math.max(0, Math.abs(deg) - 30) / 40; return { fN: [-4.2 + 1.6 * k, 0], fF: [1.8 + 3.2 * k, 0] }; };
 const bowPose = (deg) => (ph) => {
   const u = 0.5 - 0.5 * Math.cos(ph * TAU), m = MACHINES.bow, a = Math.PI + u * Math.PI;
   const g = bowTurn([m.hub[0] + Math.cos(a) * m.rx, m.hub[1] + Math.sin(a) * m.ry], deg), fwd = Math.cos(a + 0.45);
-  return { rx: 1.0 + 1.0 * fwd, sink: 0.3, lean: 0.05 + 0.07 * fwd, twist: 1.1 + 0.2 * fwd, hx: Math.round(0.4 * fwd), gN: g, gF: far(g), grip: g };
+  return { ...bowFeet(deg), rx: 1.0 + 1.0 * fwd, sink: 0.3, lean: 0.05 + 0.07 * fwd, twist: 1.1 + 0.2 * fwd, hx: Math.round(0.4 * fwd), gN: g, gF: far(g), grip: g };
 };
-const bowIdle = (deg) => (ph) => resting(bowTurn(gripAt(MACHINES.bow, MACHINES.bow.at), deg), ph, { rx: 0.9 });
+const bowIdle = (deg) => (ph) => ({ ...resting(bowTurn(gripAt(MACHINES.bow, MACHINES.bow.at), deg), ph, { rx: 0.9 }), ...bowFeet(deg) });
 for (const d of AIMS) { SIDE[`bow@${d}`] = clip(8, 1047, true, bowPose(d)); SIDE[`bowIdle@${d}`] = clip(8, 2600, true, bowIdle(d)); }
 
 // ---- bake every clip; the marks of every frame; a machine check that both fists are ON their marks ----
