@@ -209,8 +209,8 @@ const to = (pose, g) => {
 const BASE = { rx: 0, drop: 0, rise: 0, lean: 0, twist: 2.0, hx: 0, hy: 0, aF: [-0.25, 0.92, 0], fN: [-2.2, 0], fF: [2.0, 0], open: 0, plume: 0, sway: 0, tip: 0, blink: 0, breath: 0, whistle: 0 };
 const GLOVE = [10.8, -22.4];
 const CARRY = to(BASE, GLOVE);
-const PRESENT = to({ ...BASE, rx: 0.6, lean: 0.03, twist: 2.3, rise: 0.4, aF: [-0.3, 0.9, 0], plume: 0.3 }, [12.5, -30.5]);
-const PRESENT2 = to({ ...BASE, rx: 0.8, lean: 0.04, twist: 2.35, rise: 0.6, aF: [-0.34, 0.9, 0], plume: 0.2 }, [12.8, -31.2]);
+const PRESENT = to({ ...BASE, rx: 0.6, lean: 0.03, twist: 2.3, rise: 0.4, aF: [-0.3, 0.9, 0], plume: 0.3 }, [14, -30.5]);
+const PRESENT2 = to({ ...BASE, rx: 0.8, lean: 0.04, twist: 2.35, rise: 0.6, aF: [-0.34, 0.9, 0], plume: 0.2 }, [14.3, -31.2]);
 const DRAW = to({ ...BASE, rx: -1.4, lean: -0.1, twist: 1.2, aF: [-0.4, 0.9, 0], plume: 0.9, tip: 1 }, [5.4, -16.5]);
 const DRAW2 = to({ ...BASE, rx: -1.8, lean: -0.13, twist: 1.0, aF: [-0.36, 0.9, 0], plume: 1, tip: 1 }, [4.8, -16]);
 const CAST = to({ ...BASE, rx: 1.6, lean: 0.08, twist: 2.6, rise: 0.6, hx: 0.2, aF: [-0.55, 0.95, 0], open: 1, plume: -0.6, tip: -1 }, [17, -33.5]);
@@ -226,7 +226,7 @@ const CALL_K = [
   { breath: 0, whistle: 0, sway: 0 }, { breath: 0, whistle: 1, sway: 0 }, { breath: 1, whistle: 1, sway: 0 }, { breath: 1, whistle: 1, sway: -1 },
   { breath: 1, whistle: 0, sway: -1 }, { breath: 1, whistle: 0, sway: 0 }, { breath: 0, whistle: 1, sway: 0 }, { breath: 0, whistle: 1, sway: 0 },
 ];
-const PRESENT_CALL = to({ ...BASE, rx: 0.6, lean: 0.03, twist: 2.3, aF: [-0.3, 0.9, 0], plume: 0.2 }, [12.5, -30.5]);
+const PRESENT_CALL = to({ ...BASE, rx: 0.6, lean: 0.03, twist: 2.3, aF: [-0.3, 0.9, 0], plume: 0.2 }, [14, -30.5]);
 export const SIDE = {
   idle: { n: 8, ms: 2600, loop: true, lag: 0.12, pose: (ph) => standTall({ ...CARRY, ...IDLE_K[Math.min(7, Math.floor(ph * 8 + 1e-6))] }) },
   cast: {
