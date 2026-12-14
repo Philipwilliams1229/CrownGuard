@@ -114,11 +114,13 @@ const BMANTLE = [
   "....aaaaaaaaa....",
   "..aaTTTTTSSSsaa..",
   ".aTTTSSSSSSSssssa",
-  "aTTSaTsSSSssasssa",
-  ".aaaaTSsSSssaaaa.",
-  ".....aTsSssa.....",
+  "aTTSaTsSSsSsasssa",
+  ".aaaaaTsSSsaaaaa.",
+  ".....aTsSSsa.....",
   "......aTSsa......",
+  "......aSssa......",
   ".......aSa.......",
+  ".......asa.......",
   "........a........",
 ];
 
@@ -320,9 +322,9 @@ export const drawSide = (sh, F, o = {}) => {
   sh.line([hx - 9.5 + h0 * 0.6, hy + 2], [hx - 10.5 + h2, hy + 14], "H", 1.1);
   // the HOOD fallen back, lying down her back behind the shoulders (over the hair's root): straight sides closing to its
   // point, which trails a beat behind; one diagonal fold from the collar to the point
-  const hp = [C[0] - 7 + tailO[1], C[1] + 9.5];
-  sh.poly([[C[0] - 7.5, C[1] - 2], [C[0] - 3, C[1] + 0.5], [C[0] - 4 + tailO[1] * 0.6, C[1] + 5], hp, [C[0] - 10 + tailO[0], C[1] + 3]], MANT, 1.5, MB);
-  sh.line([C[0] - 6, C[1] - 0.5], [hp[0] + 0.5, hp[1] - 2.5], "s", 1.55);
+  const hp = [C[0] - 9.5 + tailO[1], C[1] + 10.5];
+  sh.poly([[C[0] - 9.5, C[1] - 2.5], [C[0] - 3, C[1] + 0.5], [C[0] - 5 + tailO[1] * 0.6, C[1] + 6], hp, [C[0] - 12.5 + tailO[0], C[1] + 3], [C[0] - 11.5 + tailO[0] * 0.5, C[1] - 1]], MANT, 1.5, MB);
+  sh.line([C[0] - 9.5, C[1] - 0.5], [hp[0] + 0.5, hp[1] - 2.5], "s", 1.55);
   // the legs walk under the robe (tapered: thigh > knee > shin); only the boots (and a lifted shin) show below the hem
   const leg = (h, k, an, z, lift, ang) => {
     sh.tube([h, k, an], [2.9, 2.4, 2.1], { d: "b", b: "B", l: "B" }, z);
