@@ -222,9 +222,12 @@ Line stays 1 px and tones stay three at EVERY size: a small figure simply has fe
   goblin-kin, heavy biped, rider on a mount, four-legged, flier. Build each archetype once on `concept/hero-rig.js`
   from the hero closest to it (Wren = light, Aldric / Hale = plated, Osric / Ysolde = robed), then a figure is
   stamps + palette + its own weapon and poses from its existing `fig-*.js`.
-- **Promote the helpers** the hero sessions wrote privately into the shared rig first: `standTall`, `liftLegs`,
-  `calm`, `shoulderSway`, `fromIdle`, the turning `pauldron`, the end-on foot stamps, cloth-over-shoulder. Then
-  every roster figure gets the feet rule, the solid block and the straight knees for free.
+- **The shared helpers are in `concept/rig-kit.js`** (2026-12-14): `standTall`, `liftLegs` (THE FEET RULE end-on;
+  `HALE_LEGS` for a heavy man), `shoulderSway`, `makeCalm` / `bobMean` (steady, not still), `fromIdle` /
+  `idleWeight`, the turning `pauldron`, `endOnFoot` ("boot" / "sabaton"). The heroes now call them and bake
+  pixel-identical (`node scripts/hero-rig-hash.mjs` before and after: all 66 clips the same). A roster figure
+  imports the kit instead of copying a hero's code. NOT moved: cloth over a shoulder (Wren's cowl, Hale's half-cape
+  cap) is drawing, different on every figure; copy the nearest hero's and re-tune it.
 - **Army palettes before figures.** One page per army: its dark-leaning material, its signature colour, its
   metal, on the shared ramps (style guide, "The three armies' colours" still decides the hues). The owner signs
   the palette and ONE pilot figure per army before the rest are drawn.
@@ -243,9 +246,14 @@ concept file -> build script -> generated data in `src/` -> its `PIX` entry -> c
 The engine reads shot points and timings from the OLD figures: a new figure must keep its weapon hand, muzzle
 and strike frame where the old one had them, or the engine's numbers must be moved on purpose, with sims.
 
-## 7. Open questions for the owner
-- The order above, and whether lieutenants / bosses come before the rank and file (the first plan) or after.
-- Faces on small foes: none (hoods, helms, shadow) or two eye pixels.
-- Whether followers and soldiers get the heroes' 8-frame idles or a cheaper stand.
+## 7. Decided, and still open
+Decided (owner, 2026-12-14; the work list is `art/briefs/roster-plan.md`):
+- Order: the heroes' followers first, then crown soldiers, then each army; lieutenants and bosses in their own
+  sessions after; tower crews last. Pilot: Aldric's squire.
+- Faces on small foes: decided figure by figure (the artist proposes, the owner picks).
+- Idles for followers and soldiers: a middle ground, 4 frames: a breath above the belt and a blink, one soft
+  thing may sway a pixel. Heroes keep their 8.
+
+Still open:
 - Spell light and the time-of-day light on the new figures (the old sculpts are re-lit by the sun; flat sheets
   are not).

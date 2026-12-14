@@ -20,6 +20,7 @@
 // idle use the board's RELAXED CARRY (arm hanging, mace head-down, trailing a beat); talk and nod keep it throughout; hail
 // and point blend from it into their guard-based keys and back (fromIdle), so every one-shot starts and ends on the idle.
 import { R, bake, checkSide, straightWalk } from "./hero-rig.js";
+import * as KIT from "./rig-kit.js";
 import {
   LEGEND as LB, FX as FXB, BONES as BB, HEAD, HEAD_BLINK, CHEST, cowlSide, BELT, BOOK, FIST, HABIT, sleeve, skirt, rope, drawMace,
   maceAt, GUARD, GRIP, IDLE_POSE, checkSideArm, HANG, SIDE as BOARD, grow, spread,
@@ -149,7 +150,7 @@ const REST = { ...GUARD, aF: [0.05, 0.95, 0], carry: 0, grip: GRIP };   // the g
 // book hand at his side. Every one-shot starts and ends on it: talk and nod stay in it; hail and point blend from it into
 // their guard-based keys over their first fifth and back over their last fifth (fromIdle), so nothing pops.
 const RELAX = { ...IDLE_POSE, aF: [0.32, 0.94, 0], beat: 0.05 };
-const fromIdle = (q, ph, k = 0.2) => R.mixPose({ ...R.REST, ...RELAX }, q, ss(ph / k) * (1 - ss((ph - (1 - k)) / k)));
+const fromIdle = (q, ph, k = 0.2) => KIT.fromIdle({ ...R.REST, ...RELAX }, q, ph, { k });   // concept/rig-kit.js
 const CLIPS0 = {
   walk16: { ...BOARD.walk, n: 16, dl: [60, 140], gain: 1 },
   idle: {
