@@ -201,3 +201,23 @@ Their notes, word for word, with the lead's reading (map units):
 - C (mark 7): "Low ground" (the new valley is lowland like the Greenwood; the steps start east of the new river).
 - D: "No, nothing missing." (no note 6).
 The red line, map units: (810,333) ... (504,176); read its points from the .json (stroke 2).
+
+## Round 5 (2026-12-14): the layout is liked; polish
+
+The owner on round 4, word for word: "looks really good! yeah those bands need some more rocky dfetailes or something.
+a lot more polish across the whole thing, but i like the layout."
+= THE LAYOUT STANDS (the steps, the vale and the Eldbourne, the Ravenbeak and its islets, the moved ring, the ness, the
+Greywall to the bay): do not move it unasked. The grey step bands (the north-east risers of note 5, and any step face
+drawn as a flat band) need rock detail. Then polish everywhere.
+
+Polish list for the whole continent (plateau=c is the map now), the lead's, in order:
+1. Step faces as ROCK, everywhere on the plateau: broken crag courses, ledges, cracks, scree fans at the foot, turf
+   lips and tufts on top, gullies where a face is notched, the odd fallen block; lit and shaded sides; never a flat
+   grey band and never a road-like strip. The south-facing dark bench lines the owner loved keep their read.
+2. Mark 1 (the Greywall to the bay): separate tops stepping down, crags and scree, less flat fell.
+3. The snow country's shores: break the heavy dark cliff rim (beaches, ice foot, skerries, lower cliffs with snow
+   ledges); the Jarl's Ness's south side.
+4. The Ravenbeak: crags along its spine, snow reading on the north side from far up.
+5. The fen: more than one dark tone from far up (pools, reed beds, pale sedge strands, carr).
+6. The vale: east-bank woods green down to the first step; meadow detail along the Eldbourne (bars, gravel, reeds).
+7. The Crownlands' new woods less round and even; field edges on step lips follow the lip.
