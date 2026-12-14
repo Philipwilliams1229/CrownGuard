@@ -309,13 +309,24 @@ export const drawSide = (sh, F, o = {}) => {
   }
   const skD = o.dl ? { ...sk, C, N, sN, sF, eN, eF, hdN, hdF } : sk;
   // follow-through, simulated over the clip: the hair (4 links off the head), the hem (off the hips), the mantle's tail
-  const hairO = chain(clip, "hair", (q) => q.N[0] + (q.p.sway || 0) * 1.3, 4, 230, 7, 4)(F.ph);
+  // (hair, owner note 2026-12-14: a stiffer, better damped spring, capped at 3 px at the tip, so it sways as hair, not a board)
+  const hairO = chain(clip, "hair", (q) => q.N[0] + (q.p.sway || 0) * 1.3, 4, 600, 30, 3)(F.ph);
   const hemO = chain(clip, "hem", (q) => q.P[0] + (q.p.sway || 0) * 0.6, 2, 330, 9, 3.5)(F.ph);
   const tailO = chain(clip, "tail", (q) => q.C[0], 2, 300, 8, 3)(F.ph);
-  // the hair down her back: a chain from the back of the head, each link a beat behind the last, the tip overshooting
-  const hx = N[0], hy = N[1], [h0, h1, h2, h3] = hairO;
-  sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10 + h0 * 0.5, hy], [hx - 12 + h0, hy + 3], [hx - 13 + h1, hy + 8], [hx - 13 + h2, hy + 13.5], [hx - 12.5 + h3 * 0.8, hy + 18], [hx - 11 + h3 * 0.8, hy + 19.5], [hx - 9 + h3 * 0.8, hy + 18.5], [hx - 7.5 + h2, hy + 12], [hx - 7 + h1 * 0.5, hy + 5], [hx - 6, hy - 3]], HAIR, 1, { body: "hair" });
-  sh.line([hx - 9.5 + h0 * 0.6, hy + 2], [hx - 10.5 + h2, hy + 14], "H", 1.1);
+  // the hair down her back (owner note 2026-12-14: it read as one flat white sheet standing off her back). It HANGS: the
+  // root stays on the head, the lock lies close down her back behind the mantle (its inner edge tucked under the body, so
+  // no gap ever opens), tapers to two locks a little below the belt (the picked idle's length), and only the tip trails:
+  // the swing grows root 0 -> tip 1. Painted as the idle paints it: pale I body, H on the lower right and a strand down
+  // the middle into the split, h only where it tucks under the mantle's tail.
+  // When the chest leans back over the hips (a cast's gather) the lock lies along her back, not off the head in the air:
+  // its lower part follows the hips (lb, growing root 0 -> tip 1); leaning into a lunge it hangs out a little more. The
+  // swing back (off her back) is capped at 3 px at the tip; the inner edge hardly follows it, so it never opens a paddle.
+  const dPN = P[0] - N[0], lb = dPN > 0 ? Math.min(dPN, 3.5) : Math.max(dPN + 1.2, -1.5);
+  const hx = N[0], hy = N[1], [h0, h1, h2, h3] = hairO.map((v, i) => R.clamp(v + lb * [0.15, 0.5, 0.8, 1][i], -0.75 * (i + 1), 0.75 * (i + 1) + 3.5));
+  const inr = (v, k) => (v > 0 ? v * k : v * 0.25);
+  sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10.5, hy], [hx - 12 + h0 * 0.5, hy + 3], [hx - 13 + h1 * 0.6, hy + 7], [hx - 12.8 + h2 * 0.8, hy + 11], [hx - 12.2 + h3, hy + 15], [hx - 11.5 + h3, hy + 19], [hx - 10 + h3 * 0.9, hy + 16.5], [hx - 8.2 + h3 * 0.8, hy + 18], [hx - 4 + inr(h2, 0.9), hy + 13], [hx - 2.5 + inr(h1, 0.5), hy + 7], [hx - 3, hy + 1], [hx - 4, hy - 4]], HAIR, 1, { body: "hair" });
+  sh.line([hx - 9.5 + h1 * 0.6, hy + 7], [hx - 10 + h3 * 0.9, hy + 16], "H", 1.1);
+  sh.line([hx - 6.5 + inr(h1, 0.5), hy + 9], [hx - 5.5 + inr(h2, 0.8), hy + 13], "h", 1.1);
   // (trial c: no mantle, so no tail behind the shoulders)
   // the legs walk under the robe (tapered: thigh > knee > shin); only the boots (and a lifted shin) show below the hem
   const leg = (h, k, an, z, lift, ang) => {
@@ -456,10 +467,13 @@ const drawView = (sh, F, s) => {
   const elb = [sx + staffSide * 9.5, (held.sh[1] + fist[1]) / 2 + 0.5];
   sleeve(sh, held.sh, elb, [fist[0] - staffSide * 1, fist[1] - 0.5], 5.2, -lagS);
   if (s > 0) {
-    // toward us: the hair down her back shows past her near shoulder, swaying a beat behind
-    const hx = V.N[0], hy = V.N[1] + by, [f0, f1, f2, f3] = chain(SIDE.walk, "hairF", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph);
-    sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10, hy], [hx - 12 + f0, hy + 3], [hx - 13 + f1, hy + 8], [hx - 13 + f2, hy + 15], [hx - 12 + f3, hy + 18.5], [hx - 9 + f3, hy + 18], [hx - 7.5 + f2, hy + 11], [hx - 7, hy + 4], [hx - 6, hy - 3]], { d: "h", b: "H", l: "I" }, 1);
-    sh.line([hx - 9.5, hy + 2], [hx - 10.5 + f2, hy + 15], "H", 1.1);
+    // toward us (owner note 2026-12-14: it flicked out to screen left only): the hair falls down her back on BOTH sides
+    // of the neck, a lock showing past each shoulder (the far, screen-right one a tone darker), tapering to a split tip;
+    // both tips sway together a beat behind, 1-1.5 px, the roots fixed on the head
+    const hx = V.N[0], hy = V.N[1] + by, [, f1, f2, f3] = chain(SIDE.walk, "hairF", (q) => (q.p.sway || 0) * 1.6, 4, 400, 20, 1.5)(ph);
+    const lock = (m, mat) => sh.poly([[hx + m * 5, hy - 7], [hx + m * 8.5, hy - 2], [hx + m * 11, hy + 2], [hx + m * 12 + f1 * 0.5, hy + 6], [hx + m * 11.8 + f2 * 0.8, hy + 10], [hx + m * 10.8 + f3, hy + 14], [hx + m * 9.7 + f3 * 0.9, hy + 12.4], [hx + m * 8.6 + f3 * 0.8, hy + 13.4], [hx + m * 6 + f2 * 0.3, hy + 8], [hx + m * 4.5, hy - 2]], mat, 1, { body: "hair" });
+    lock(-1, HAIR); lock(0.95, { d: "h", b: "H", l: "H" });
+    sh.line([hx - 10 + f1 * 0.5, hy + 3], [hx - 9.7 + f3 * 0.9, hy + 12], "H", 1.1);
     // trial c: the collar + robe yoke + the stole's tops (z 6, over the sleeve tops), the bands down to the belt (under the
     // sleeves, over the bodice); both on C, whole pixels, no motion of their own
     sh.stamp(COLLAR_F, cx, C[1] + by, 6, { ax: 10, ay: 8 });
@@ -470,10 +484,11 @@ const drawView = (sh, F, s) => {
     // from behind (the BACK stack: staff lowest, arms over the robe, mantle, then the hair curtain, the head on top)
     sh.stamp(BCOLLAR, cx, C[1] + by, 6, { ax: 10, ay: 5 });
     sh.stamp(BHAIR_TOP, V.N[0], C[1] + by, 7, { ax: 3, ay: 3 });
-    // the hair below the tie: a chain swinging side to side a beat behind the sway, the tip overshooting
-    const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph), nx = V.N[0];
-    sh.poly([[nx - 2.5, C[1] + by + 3], [nx + 3.5, C[1] + by + 3], [nx + 3.5 + g0, C[1] + 8], [nx + 3 + g1, C[1] + 12], [nx + 2 + g2, C[1] + 15.5], [nx + 0.5 + g3, C[1] + 18], [nx - 1.5 + g2, C[1] + 15.5], [nx - 2.5 + g1, C[1] + 11], [nx - 3 + g0, C[1] + 7]], HAIR, 6.9, { body: "hair" });
-    sh.line([nx + 0.5, C[1] + 4], [nx + 0.5 + g2, C[1] + 15], "H", 6.95);
+    // the hair below the tie: a chain swinging side to side a beat behind the sway, the swing growing root -> tip (cap
+    // 2 px, owner note 2026-12-14), the tip split in two locks
+    const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 1.6, 4, 400, 20, 2)(ph), nx = V.N[0];
+    sh.poly([[nx - 2.5, C[1] + by + 3], [nx + 3.5, C[1] + by + 3], [nx + 3.5 + g0 * 0.3, C[1] + 8], [nx + 3 + g1 * 0.6, C[1] + 12], [nx + 2.2 + g2 * 0.8, C[1] + 15.5], [nx + 1.6 + g3, C[1] + 18.2], [nx + 0.6 + g3 * 0.9, C[1] + 16.4], [nx - 0.6 + g3, C[1] + 17.6], [nx - 1.6 + g2 * 0.8, C[1] + 15.5], [nx - 2.5 + g1 * 0.6, C[1] + 11], [nx - 3 + g0 * 0.3, C[1] + 7]], HAIR, 6.9, { body: "hair" });
+    sh.line([nx + 0.5, C[1] + 4], [nx + 0.6 + g3 * 0.9, C[1] + 15.5], "H", 6.95);
     sh.stamp(BHEAD, V.N[0], V.N[1] + by, 8, { ax: 7, ay: 12 });
   }
   return V;
