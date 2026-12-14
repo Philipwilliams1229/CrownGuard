@@ -17,11 +17,12 @@
 // a south riverside lane and the foundry street (ways, kind "street"). Houses stand in rows along them.
 // SEAM SAFETY: every position is a world constant or comes from world lookups (W.bridges, onWay, rivIx, hidesStop);
 // the item list is planned once per world (cached on W) and emitted whole to every window whose rect holds its foot.
-import { R, hx, mix, clamp, h2, vn, bay, dSeg } from "../kit/core.js";
+import { R, hx, mix, clamp, h2, vn, bay, dSeg, LIFT, tint, INK } from "../kit/core.js";
 import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
 import { tower, keep, wallRun, camp, emit, hidesStop } from "../kit/sites.js";
 import { houseSprite, hamlet } from "../kit/settle.js";
 import { onWay } from "../world.js";
+import { curtain, STONE as MSTONE } from "./crown-masonry.js";
 
 const OWN = "place:ironmouth";
 const STOP = [878, 641];
@@ -505,6 +506,210 @@ function ground(S, W) {
   }
 }
 
+// ---------------------------------------------------------------- the north curtain (crown-masonry's recipe, copied)
+// crown-masonry.js's curtain() puts the crenellated parapet on the edge nearer the camera; the north quarter's runs face
+// their INSIDE toward us, so their parapet must stand on the far (outer) edge, the low lip on the near (inner) one. This
+// is that painter as copied on 2026-12-14 (stairs and o.front included), with one option `outerFar`, in our pale stone.
+// (The south runs, whose outside faces us, use crown-masonry's own curtain, recoloured: see pale().)
+const MSN_WET = R("#161c1e", "#222a2c", "#323c3c", "#465050");
+const MSN_MOSS = R("#26301c", "#34401f", "#465426", "#5a6830");
+const MSN_TURF = R("#2e3a1c", "#3e4c24", "#52602c", "#687436");
+const MSN_SCREE = R("#3a3432", "#544c46", "#6e665c", "#8a8072");
+const MSN_FOAM = hx("#e6eeec");
+const fr = (v) => v - Math.floor(v);
+const RUNS_IM = new Map();
+function faceToneIM(t, a, z, k4, zt, o = {}) {
+  // courses 2 px (at 4 px a unit) high, blocks ~0.8 units long, staggered by half a block a course; each block one of
+  // three close values; joints one pixel a step darker
+  const cH = Math.max(2, Math.round(2 * k4)), row = Math.floor(z / cH), zi = Math.floor(z), px = 4 * k4;
+  const L = 0.8 + 0.25 * h2(row, 3, 915), u = a / L + (row & 1) * 0.5 + h2(row, 1, 916) * 0.3, bi = Math.floor(u);
+  if (k4 >= 2 && zi % cH === 0 && zi > 0) return t - 0.09;                        // a bed joint
+  if (k4 >= 2 && fr(u) * L * px < 1) return t - 0.07;                               // a head joint
+  const q = h2(bi, row, o.seed ?? 917);
+  let v = t + (q < 0.18 ? 0.06 : q > 0.9 ? -0.06 : 0);
+  if (k4 < 2 && (row & 1) && fr(u) < 0.5) v -= 0.03;                               // at 4 px: a faint stagger only
+  const col = Math.floor(a * 3);
+  if (zt - z < zt * 0.55 && h2(col, 5, 921) < 0.1) v -= 0.08 * (1 - (zt - z) / (zt * 0.55));   // a rain streak from the top
+  return v;
+}
+function curtainOut(W, pts, o) {
+  const px = o.px, k4 = px / 4, sun = o.sun, lw = sunLeft(sun), key = `${o.key}:${px}:${lw ? 1 : 0}:${sun.id || ""}`;
+  let got = RUNS_IM.get(key); if (got) return got;
+  const hp = Math.max(3, Math.round(o.h * k4)), T = o.thick ?? 1.2, H = (x, y) => W.heightAt(x, y), L = sun.L;
+  const cum = [0]; for (let n = 1; n < pts.length; n++) cum.push(cum[n - 1] + Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]));
+  const tot = cum[cum.length - 1];
+  const at = (a) => { let n = 1; while (n < pts.length - 1 && cum[n] < a) n++; const t = clamp((a - cum[n - 1]) / (cum[n] - cum[n - 1] || 1)); return [pts[n - 1][0] + (pts[n][0] - pts[n - 1][0]) * t, pts[n - 1][1] + (pts[n][1] - pts[n - 1][1]) * t]; };
+  const gaps = o.gaps || [], towers = o.towers || [];
+  // the wall-walk climbs in FLIGHTS OF STEPS (owner: "add some stairs on the top of the wall for these sections going up
+  // cliffs"): the walk's level is the ground under the wall's centre line, held level over each tread of TR units along
+  // the run; where the ground climbs, each tread steps up from the last (a riser), where it is flat the treads meet level.
+  const TR = o.tread ?? 1.0;
+  const gAt = (a) => { const [x, y] = at(clamp(a, 0, tot)); return H(x, y); };
+  const gs = (a) => gAt((Math.floor(a / TR) + 0.5) * TR);
+  const inGap = (a) => gaps.some(([g0, g1]) => a > g0 && a < g1);
+  const inTower = (a, e) => towers.some((t) => Math.hypot(a - t.a, e) < t.r * 0.92);
+  const bE = o.butEvery ?? 0, bHalf = 0.32, bOut = 0.5;
+  const butAt = (a) => {
+    if (!bE) return false;
+    const m = Math.round(a / bE) * bE;
+    if (m <= 2 || m >= tot - 2 || Math.abs(a - m) > bHalf) return false;
+    return !towers.some((t) => Math.abs(t.a - m) < t.r + 1.5) && !gaps.some(([g0, g1]) => m > g0 - 1.5 && m < g1 + 1.5);
+  };
+  const sE = o.slitEvery ?? 4.3, slitW = Math.max(0.5, Math.round(k4 * 0.6)) / px;
+  const slitAt = (a) => { const m = Math.round((a - 1.9) / sE) * sE + 1.9; return Math.abs(a - m) < slitW / 2 + 1e-6 && !butAt(a) && !towers.some((t) => Math.abs(t.a - a) < t.r + 0.6); };
+  const mP = 1.0;                                  // a merlon and a gap every unit along the parapet
+  const mH = Math.max(1, Math.round(2 * k4)), sZ0 = Math.round(hp * 0.42), sZ1 = sZ0 + Math.max(2, Math.round(3 * k4));
+  // what laps the foot: the world's ground under it
+  const lap = (x, y, X, zi) => {
+    const wa = W.waterAt(x, y);
+    if (wa === "sea" || !W.landAt(x, y)) return zi === 0 && h2(X, 3, 931) < 0.45 ? MSN_FOAM : rp(MSN_WET, 1 + (h2(X, zi, 933) < 0.5 ? 1 : 0));
+    if (wa) return rp(MSN_WET, 2);
+    const hh = H(x, y);
+    if (hh > 14 && h2(X, zi, 935) < 0.6) return rp(MSN_SCREE, 1 + (h2(X, 7, 936) < 0.5 ? 1 : 0));
+    return h2(X, zi, 937) < 0.55 ? rp(MSN_TURF, 1 + (h2(X, 9, 938) < 0.4 ? 1 : 0)) : null;
+  };
+  const MAPX = new Map(), ds = 0.35 / px, PIECE = 3;
+  for (let n = 1; n < pts.length; n++) {
+    let A = pts[n - 1], B = pts[n], a0 = cum[n - 1], a1 = cum[n], rev = false;
+    if (B[1] < A[1]) { [A, B] = [B, A]; rev = true; }
+    const len = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
+    let nx = -uy, ny = ux; if (ny < 0 || (Math.abs(ny) < 1e-6 && nx < 0)) { nx = -nx; ny = -ny; }
+    // which edge is the OUTER one: away from o.centre (the town) when given, else the far edge when o.outerFar
+    const oF = o.centre ? nx * ((A[0] + B[0]) / 2 - o.centre[0]) + ny * ((A[1] + B[1]) / 2 - o.centre[1]) < 0 : !!o.outerFar;
+    const lit = clamp(0.35 + 0.65 * (nx * L[0] + ny * L[1] + 0.15 * L[2])), litB = clamp(0.35 + 0.65 * (-nx * L[0] - ny * L[1] + 0.15 * L[2]));
+    const tF = 0.2 + 0.5 * lit, tB = 0.16 + 0.42 * litB;           // the near face, the far face
+    // e from the far side to the near side, then the plinth and buttress rows beyond the near face
+    const NE = Math.max(2, Math.ceil(T * px / 0.7) + 1), rows = [];
+    for (let ei = 0; ei < NE; ei++) rows.push({ e: -T / 2 + (T * ei) / (NE - 1), kind: ei === 0 ? "far" : ei === NE - 1 ? "near" : "mid" });
+    const PN = Math.max(1, Math.ceil(0.32 * px / 0.7)); for (let k = 1; k <= PN; k++) rows.push({ e: T / 2 + 0.32 * k / PN, kind: "plinth" });
+    const BN = Math.max(1, Math.ceil(bOut * px / 0.7)); if (bE) for (let k = 1; k <= BN; k++) rows.push({ e: T / 2 + bOut * k / BN, kind: "but" });
+    for (const R0 of rows) {
+      const e = R0.e;
+      for (let s = 0; s <= len + 1e-6; s += ds) {
+        const a = rev ? a1 - s : a0 + s;
+        if (inGap(a) || inTower(a, e)) continue;
+        const x = A[0] + ux * s + nx * e, y = A[1] + uy * s + ny * e;
+        const X = Math.floor(x * px), Y = Math.floor((y - H(x, y) * LIFT) * px), piece = Math.floor(a / PIECE);
+        const set = (yy, c, lk) => MAPX.set(yy * 1e6 + X, [c, lk, piece]);
+        if (R0.kind === "plinth") {                                   // the battered base course, sloping in to the wall
+          const ph = Math.max(1, Math.round((2.5 - 1.8 * (e - T / 2) / 0.32) * k4));
+          for (let z = 0; z < ph; z++) { const g = z < Math.max(1, k4) ? lap(x, y, X, z) : null; const t = tF - 0.1 + (Math.floor(a / 1.35 + 0.25) % 2 ? 0.04 : 0); set(Y - z, g || rp(STONE, z === ph - 1 ? t + 0.18 : t), 0.4); }
+          continue;
+        }
+        if (R0.kind === "but") {
+          if (!butAt(a)) continue;
+          const f = (e - T / 2) / bOut, bt = Math.round((hp - 3 * k4) * (1 - 0.55 * f)), m = Math.round(a / bE) * bE;
+          const sideLit = (a - m) * (lw ? -1 : 1) * (rev ? -1 : 1) > bHalf * 0.55;
+          for (let z = 0; z <= bt; z++) {
+            const g = z < Math.max(1, k4) ? lap(x, y, X, z) : null;
+            let t = z === bt ? 0.82 : tF + 0.04 - (z % Math.max(2, Math.round(2 * k4)) === 0 && k4 >= 2 ? 0.08 : 0) + (sideLit ? 0.14 : Math.abs(a - m) > bHalf * 0.6 ? -0.12 : 0);
+            set(Y - z, g || rp(STONE, t), t);
+          }
+          continue;
+        }
+        const near = R0.kind === "near";
+        const lvl = gs(a), hpe = Math.max(2, Math.round(hp + (H(x, y) - lvl) * LIFT * px));   // this column's height to the stepped walk
+        const rise = Math.round((lvl - gs(a - TR)) * LIFT * px), stepEdge = fr(a / TR) * TR * px < Math.max(1, k4 * 0.7);
+        for (let z = 0; z < hpe; z++) {
+          let t = faceToneIM(near ? tF : tB, a, z, k4, hpe, o), c;
+          if (near && !oF && slitAt(a) && z >= sZ0 && z < sZ1) { c = rp(STONE, 0.02); set(Y - z, c, 0.05); continue; }
+          if (near && Math.abs(a - (Math.round((a - 1.9) / sE) * sE + 1.9)) < slitW * 1.6 && z === sZ0 - 1 && !butAt(a)) t += 0.18;   // the slit's lit sill
+          if (z < Math.max(1, Math.round(1.5 * k4))) { const g = lap(x, y, X, z); if (g) { set(Y - z, g, 0.3); continue; } t -= 0.12; }
+          if (z < 3 * k4 && h2(Math.floor(a * px), z, 941) < 0.22) { set(Y - z, rp(MSN_MOSS, 1 + (h2(Math.floor(a * px), 2, 942) < 0.5 ? 1 : 0)), 0.25); continue; }
+          if (near && o.panel) {                                     // a slight change of plane every panel along long runs
+            const pu = a / o.panel, pi = Math.floor(pu), pp = fr(pu) * o.panel * px;
+            if (!towers.some((tt) => Math.abs(tt.a - pi * o.panel) < tt.r + 1) && pi > 0) {
+              if (pp < Math.max(1, k4 * 0.6)) t += 0.13; else if (pp < Math.max(2, k4 * 1.2)) t -= 0.1;
+            }
+            t += (pi & 1) ? 0.025 : -0.02;
+          }
+          c = rp(STONE, t);
+          set(Y - z, c, t);
+        }
+        // the wall-walk (lit, flagged every unit), the parapet on the near edge, a low lip on the far edge
+        // the tread: lit; its nosing a step darker where it rises from the last one (the riser's shadow line)
+        const pv = stepEdge && Math.abs(rise) >= 1 ? 0.5 : fr(a) < 1 / px ? 0.62 : 0.8;
+        set(Y - hpe, rp(STONE, oF ? (R0.kind === "far" || R0.kind === "mid" && R0.e < -T / 2 + T * 0.3 ? 0.22 : pv < 0.7 ? 0.3 : 0.42) : R0.kind === "far" ? 0.66 : pv), 0.8);   // outerFar: flags in the parapet's shade
+        // (Ironmouth: the parapet on the OUTER edge: the far one for a run whose outside faces away from the camera)
+        const outer = oF ? R0.kind === "far" : near, inner = oF ? near : R0.kind === "far";
+        if (outer) {
+          const mer = fr(a / mP + 0.25) < 0.5;
+          const top = mer ? mH + 1 : 1;
+          for (let z = 1; z <= top; z++) set(Y - hpe - z, rp(STONE, z === top ? 0.9 : (oF ? 0.66 : tF + 0.08)), 0.8);
+        } else if (inner && k4 >= 2) set(Y - hpe - 1, rp(STONE, 0.7), 0.7);
+      }
+    }
+  }
+  // what stands IN FRONT of the curtain (its drums, its gatehouse: o.front, sprites at this px placed as the stage places
+  // them): the curtain's pixels under their opaque pixels are dropped, so a tower stands whole on the wall line and the
+  // walk runs into it, whatever order the stage sorts the pieces in
+  for (const f of o.front || []) {
+    if (!f || !f.s) continue;
+    const fs = f.s, X0 = Math.floor(f.x * px) - fs.ox, Y0 = Math.floor((f.y - H(f.x, f.y) * LIFT) * px) - fs.oy;
+    for (let j = 0; j < fs.h; j++) for (let i = 0; i < fs.w; i++) if (fs.c[j * fs.w + i]) MAPX.delete((Y0 + j) * 1e6 + X0 + i);
+  }
+  // the ink: a tinted rim on the whole run (the stage's rule), so the pieces meet with no line
+  const side = L[0] <= 0 ? 1 : -1, pieces = new Map();
+  for (const [key2, [c, lk, piece]] of MAPX) {
+    const Y = Math.floor(key2 / 1e6), X = key2 - Y * 1e6;
+    const e = (dx, dy) => !MAPX.has((Y + dy) * 1e6 + X + dx);
+    let cc = c;
+    if (e(0, 1) || e(side, 0)) cc = tint(c, 0.6, INK); else if (e(0, -1) || e(-side, 0)) cc = tint(c, 0.26, INK);
+    let P2 = pieces.get(piece); if (!P2) pieces.set(piece, (P2 = []));
+    P2.push([X, Y, cc, lk]);
+  }
+  const items = [];
+  for (const [piece, list] of pieces) {
+    const a = clamp((piece + 0.5) * PIECE, 0, tot), [fx, fy] = at(a);
+    const X0 = Math.floor(fx * px), Y0 = Math.floor((fy - H(fx, fy) * LIFT) * px);
+    let mx = 1e9, my = 1e9, Mx = -1e9, My = -1e9;
+    for (const [X, Y] of list) { mx = Math.min(mx, X); my = Math.min(my, Y); Mx = Math.max(Mx, X); My = Math.max(My, Y); }
+    const s = sprite(Mx - mx + 1, My - my + 1, X0 - mx, Y0 - my);
+    for (const [X, Y, c, lk] of list) { s.c[(Y - my) * s.w + (X - mx)] = c; s.lk[(Y - my) * s.w + (X - mx)] = lk; }
+    s.noInk = true;
+    items.push({ x: fx, y: fy, s, foot: T, native: true, id: (o.id || "curtain") + ":" + piece });
+  }
+  RUNS_IM.set(key, items); if (RUNS_IM.size > 200) RUNS_IM.delete(RUNS_IM.keys().next().value);
+  return items;
+}
+
+// ---------------------------------------------------------------- the curtain's stone, its towers
+// crown-masonry's stone is the great walls' grey; Ironmouth is built of the pale crown stone. Each stone pixel (warm grey:
+// red >= blue, not green) is read at its place on the masonry ramp by its lightness and scaled to ours at the same place,
+// so courses, joints, the lit walk and the ink rim keep their steps; turf, moss, wet stone and foam stay as they are.
+const lumOf = (c) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+const ML = MSTONE.map(lumOf);
+const rampAt = (ramp, t) => { const f = clamp(t) * (ramp.length - 1), i = Math.min(ramp.length - 2, Math.floor(f)), u = f - i; return [0, 1, 2].map((k) => ramp[i][k] + (ramp[i + 1][k] - ramp[i][k]) * u); };
+const PALE = new WeakMap(), PMEMO = new Map();
+function paleOf(c) {
+  const k = c[0] * 65536 + c[1] * 256 + c[2]; let o = PMEMO.get(k); if (o) return o;
+  const l = lumOf(c); let t;
+  if (l <= ML[0]) t = 0; else if (l >= ML[ML.length - 1]) t = 1;
+  else { let i = 0; while (ML[i + 1] < l) i++; t = (i + (l - ML[i]) / (ML[i + 1] - ML[i])) / (ML.length - 1); }
+  const a = rampAt(MSTONE, t), b = rampAt(STONE, t);
+  o = c.map((v, q) => clamp(Math.round(v * b[q] / a[q]), 0, 255)); PMEMO.set(k, o); return o;
+}
+function pale(s) {
+  let g = PALE.get(s); if (g) return g;
+  g = { ...s, c: s.c.map((c) => (!c || c[0] < c[2] || c[1] > c[0] + 6 || c[1] < c[2] - 4 ? c : paleOf(c))) };
+  PALE.set(s, g); return g;
+}
+// our towers standing on a run (and the chain tower at the south run's end), as distances along it, so the walk runs
+// into each tower's side and stops there
+function runTowers(L) {
+  const acc = accOf(L), out = [];
+  for (const [x, y, r, lim] of [...TOWERS.map(([x, y, r]) => [x, y, r, 0.6]), [CHAIN_S[0], CHAIN_S[1], 5, 1.4]]) {
+    let best = null;
+    for (let n = 1; n < L.length; n++) {
+      const ax = L[n - 1][0], ay = L[n - 1][1], dx = L[n][0] - ax, dy = L[n][1] - ay, l2 = dx * dx + dy * dy || 1;
+      const t = clamp(((x - ax) * dx + (y - ay) * dy) / l2), d = Math.hypot(ax + dx * t - x, ay + dy * t - y);
+      if (d < lim && (!best || d < best.d)) best = { d, a: acc[n - 1] + t * Math.sqrt(l2) };
+    }
+    if (best) out.push({ a: best.a, r: r / 4 + 0.15 });
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- the sprites
 function sprites(Q, W) {
   if (Q.px < 1) return;
@@ -512,11 +717,14 @@ function sprites(Q, W) {
   const P = plan(W), sun = Q.sun, lw = sunLeft(sun), items = [], sid = sun.id || "noon";
   const H = (o) => cached(`im:h:${o.w}:${o.d}:${o.wh}:${o.roof[2].join()}:${o.wall[2].join()}:${o.gable ? 1 : 0}:${o.chim ? 1 : 0}:${o.tower || ""}:${o.big ? 1 : 0}:${sid}`, () => houseSprite(o, sun));
   // the walls (no kit towers: ours stand where we put them), the south gate where the march crosses
-  const wopt = { W, px: Q.px, sun, h: 9, towers: false };
-  items.push(...wallRun(WALL_A, "crown", { ...wopt, gates: false, id: "ironmouth:wallA", key: "im:wallA" }));
-  items.push(...wallRun(WALL_B, "crown", { ...wopt, gates: false, id: "ironmouth:wallB", key: "im:wallB" }));
-  items.push(...wallRun(WALL_S1, "crown", { ...wopt, gates: false, id: "ironmouth:wallS1", key: "im:wallS1" }));
-  items.push(...wallRun(WALL_S2, "crown", { ...wopt, gates: false, id: "ironmouth:wallS2", key: "im:wallS2" }));
+  // the curtain: the kingdom's finished masonry (crown-masonry.js: thickness, a lit wall-walk, a crenellated parapet and
+  // a low lip, coursed stone, a battered foot in the ground), each run ending in its towers, recoloured to our pale stone
+  for (const [L, nm] of [[WALL_S1, "S1"]])
+    for (const it of curtain(W, L, { px: Q.px, sun, key: "im:curtain" + nm, id: "ironmouth:wall" + nm, h: 10, thick: 1.1, towers: runTowers(L), butEvery: 0, slitEvery: 3.6, seed: 951 }))
+      items.push({ ...it, s: pale(it.s), foot: 0.85 });     // its footprint: half its 1.1 thickness + the plinth
+  for (const [L, nm] of [[WALL_A, "A"], [WALL_B, "B"], [WALL_S2, "S2"]])     // S2 turns up the east side: outer edge by the town
+    for (const it of curtainOut(W, L, { px: Q.px, sun, key: "im:curtain" + nm, id: "ironmouth:wall" + nm, h: 10, thick: 1.1, towers: runTowers(L), butEvery: 0, slitEvery: 3.6, seed: 951, centre: [880, 640] }))
+      items.push({ ...it, foot: 0.85 });
   items.push({ x: GATE_S[0], y: GATE_S[1], s: gateSprite(GH_S, lw), foot: 1, onRoad: true, id: "ironmouth:southgate" });
   const T = (x, y, r, h, top, banner) => items.push({ x, y, s: tower("crown", { r, h, top, banner, sun }), foot: (r + 0.5) / 4, id: "ironmouth:tower" });
   for (const [x, y, r, h, b] of TOWERS) T(x, y, r, h, "cone", !!b);       // the west gate's two drums stand either side of the march
