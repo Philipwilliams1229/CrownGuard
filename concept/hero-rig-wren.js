@@ -591,10 +591,11 @@ const elbowUp = (sk) => ((sk.p.draw || 0) > 0.8 && sk.eN[1] < sk.hdN[1] - 1.5 ? 
 const checkArm = (sk, B) => [...checkSide(sk, B), ...upsideDown(sk), ...elbowUp(sk)];
 const out = {}; export const PROBLEMS = [];
 // owner: "her torso still jitters too much" (toward / away): the side walk's bob (the hips ~2 px up and down, twice a
-// stride) made the whole torso jump a pixel on 4 of 8 frames. Seen end-on the bob is damped to 35% about its mean: every
+// stride) made the whole torso jump a pixel on 4 of 8 frames; damped to 35% it was dead still (owner: "now it doesnt moove at
+// all?"). At 70% it is one clean 1-px bob: down as each foot lands, up while passing over it, the same both steps: every
 // point of the skeleton (and its lag copies) moves by the same amount, so nothing separates; the feet stay on the ground.
 const BOB_P0 = (() => { let t = 0; for (let f = 0; f < SIDE.walk.n; f++) t += R.frameAt(SIDE.walk, f, BONES).sk.P[1]; return t / SIDE.walk.n; })();
-const calmSk = (sk, k = 0.35) => { if (!sk) return sk; const dy = (sk.P[1] - BOB_P0) * (1 - k), o = { ...sk }; for (const key of Object.keys(sk)) { const v = sk[key]; if (Array.isArray(v) && v.length === 2 && typeof v[0] === "number") o[key] = [v[0], v[1] - dy]; } return o; };
+const calmSk = (sk, k = 0.7) => { if (!sk) return sk; const dy = (sk.P[1] - BOB_P0) * (1 - k), o = { ...sk }; for (const key of Object.keys(sk)) { const v = sk[key]; if (Array.isArray(v) && v.length === 2 && typeof v[0] === "number") o[key] = [v[0], v[1] - dy]; } return o; };
 const calm = (F) => ({ ...F, sk: calmSk(F.sk), lag1: F.lag1 && calmSk(F.lag1), lag2: F.lag2 && calmSk(F.lag2) });
 for (const [name, drawView] of [["front", drawFront], ["back", drawBack]]) {
   const b = bake({ w: 44, h: H, ox: 20.5, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { const V = drawView(sh, calm(F)); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });

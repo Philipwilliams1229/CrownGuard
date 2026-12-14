@@ -513,3 +513,4 @@ dark line" away. Cause: the haft's butt covered the outer edge of one foot (only
 on fractional columns. Fix: toward / away hips and feet at +-4.5, no sway, whole-column mirror pair, 2 px gap; haft upright at 10.5 with grass
 beside the foot, the arm hanging straight (fist 8.6: no enclosed grass), its core wood brown; far pauldron 5.7 -> 6.6; the back right pauldron
 cut with its bottom navy row. RULE: toward / away a weapon's butt never overlaps a foot. Republished (notes -hale-8.json).
+Then: "ok but now it doesnt moove at all?" -> damped to 35% the torso was still; `calm` k 0.7 gives one clean 1-px bob (down at each footfall, up 3 frames while passing; both steps alike), torso as one block, still no side shift (a 1-px weight shift reads as a lean to one side only). RULE: steady is not still: keep a whole-block 1-px bob on the beat.
