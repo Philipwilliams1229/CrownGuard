@@ -178,10 +178,12 @@ export function volcanoMat(V, x, y, h) {
 // width's wobble. A range is a MASSIF: a crest of summits and cols, spurs running down off it (ridged noise across
 // the chain, so valleys cut between them), a broad foothill skirt three times the crest's reach, tapering at the ends.
 export function massif(s, d, t, wv, rough) {
-  const ps = 1 - d / (s.w * 3 * wv); if (ps <= 0) return 0;                       // cheap out: past the skirt
+  // s.hh [h0, h1] (round 4, plateau c): the height lerped along the range instead of the end taper, a narrower skirt
+  // and deeper cols (separate tops), for spurs stepping down to the sea
+  const ps = 1 - d / (s.w * (s.hh ? 2 : 3) * wv); if (ps <= 0) return 0;          // cheap out: past the skirt
   const a = s.along + t * Math.hypot(s.bx - s.ax, s.by - s.ay), f = clamp(a / (s.tot || 1));
-  const endK = 0.3 + 0.7 * sstep(0, 0.2, f) * sstep(1, 0.8, f);
-  const pv = 0.6 + 0.65 * vn(a / 21 + s.id * 7.3, 0.5, 6);                     // summits and cols along the crest
+  const endK = s.hh ? s.hh[0] + (s.hh[1] - s.hh[0]) * f : 0.3 + 0.7 * sstep(0, 0.2, f) * sstep(1, 0.8, f);
+  const pv = s.hh ? 0.35 + 0.9 * vn(a / 14 + s.id * 7.3, 0.5, 6) : 0.6 + 0.65 * vn(a / 21 + s.id * 7.3, 0.5, 6);   // summits and cols along the crest
   const spur = ridged(a / 8 + s.id * 5.1, d / 22 + s.id, 8, 3);                 // spurs down off the crest
   let v = Math.pow(ps, 1.7) * (0.16 + 0.34 * spur) * (0.7 + 0.3 * pv);
   const p = 1 - d / (s.w * 1.4 * wv);

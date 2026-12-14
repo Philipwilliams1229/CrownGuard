@@ -227,7 +227,8 @@ export function buildWorld(L, opt = {}) {
     const mid = r.line[r.line.length >> 1];
     let H = r.w >= 18 ? r.w * 1.2 : r.w * 0.85;
     if (regionAtPoly(regPolys, mid[0], mid[1]) === RID.hollow) H *= 0.5;    // the Barrow Downs are low
-    rangeSegs.push(...segsOf(r.line, (i, a, tot) => ({ w: r.w, H, along: a, tot, id })));
+    const hh = opt.plateau === "c" && r.h ? r.h : null;   // round 4: a range's own height taper (plateau c only)
+    rangeSegs.push(...segsOf(r.line, (i, a, tot) => ({ w: r.w, H, along: a, tot, id, hh })));
   });
   const rangeIx = new SegIndex(rangeSegs, 120, 16);
 
@@ -287,15 +288,18 @@ export function buildWorld(L, opt = {}) {
   });
   // the coast's character: the nearest coast segment's kind (land and sea within 44 of the shore), its numbers
   // smoothed along the shore so a change of kind never draws a seam out across the water
+  // round 4 (plateau c): the corner east of Crow Cove (mark 1), mountains running down to the bay
+  const corner = (x, y) => (PT === "c" ? sstep(985, 1010, x) * sstep(1215, 1190, x) * sstep(785, 810, y) * sstep(965, 945, y) : 0);
   const ck = new Uint8Array(N), shelf0 = new Float32Array(N).fill(1), flat0 = new Float32Array(N), surf0 = new Float32Array(N), cliff0 = new Float32Array(N);
   // looked up on a 3-unit lattice and filled in 3 x 3 blocks (the numbers are blurred after; the kind only picks a
   // coast face or a beach within a few units of the water, where the nearest segment changes slowly)
   for (let j = 1; j < GH; j += 3) for (let i = 1; i < GW; i += 3) {
     if (!(Math.abs(shore[j * GW + i]) < 46)) continue;
     const q = coastFar.near(GX + i + 0.5, GY + j + 0.5); if (!q) continue;
-    const C = COAST_BY_K[q.s.ck];
+    let C = COAST_BY_K[q.s.ck];
+    if (C === COAST.cliff && corner(GX + i + 0.5, GY + j + 0.5) > 0.5) C = COAST.rock;   // the corner's waterline: rock
     for (let jj = j - 1; jj <= j + 1 && jj < GH; jj++) for (let ii = i - 1; ii <= i + 1 && ii < GW; ii++) {
-      const k = jj * GW + ii; ck[k] = q.s.ck; shelf0[k] = C.shelf; flat0[k] = C.flat; surf0[k] = C.surf; cliff0[k] = C.cliff;
+      const k = jj * GW + ii; ck[k] = C.k; shelf0[k] = C.shelf; flat0[k] = C.flat; surf0[k] = C.surf; cliff0[k] = C.cliff;
     }
   }
   const shelfK = boxBlur(shelf0, GW, GH, 6), flatW = boxBlur(flat0, GW, GH, 5), surfW = boxBlur(surf0, GW, GH, 4), cliffH = boxBlur(cliff0, GW, GH, 4);
@@ -371,6 +375,7 @@ export function buildWorld(L, opt = {}) {
     });
   }
   const TOP = 16, TOP_R = 20;
+  const NEV = new Float32Array(N).fill(99), NEB = new Float32Array(N);
   const plateauAt = (k, x, y, dw) => {
     let s = plS[k], P = 0;
     const r = reg[k];
@@ -405,15 +410,24 @@ export function buildWorld(L, opt = {}) {
         const sE = Math.min(s + (fbm(x / 60, y / 60, 721, 3) - 0.5) * 50, sea), w2 = (fbm(x / 30, y / 30, 722, 2) - 0.5) * 22;
         P = TOP / 3 * (sstep(-1, 2, sE) + sstep(40, 43, sE + w2) + sstep(85, 88, sE - w2));
         if (r === RID.crown && x > 800 && x < 1100 && y > 420 && y < 800) {
+          // the riser drawn by convention (W.NEV: signed distance to the nearest riser, + uphill; W.NEB: benches
+          // climbed), its line wiggled and notched so the scallops' south-facing parts show the real lifted face
+          let nb = 0, nv = 99;
           for (let q = 0; q < NE_STEPS.length; q++) {
-            const [sd, over] = sideOf(NE_STEPS[q], x, y), wn = (fbm(x / 30, y / 30, 751 + q, 2) - 0.5) * 22;
-            P += TOP / 3 * sstep(-1, 2, sd + wn) * sstep(40, 0, over) * sstep(-1, 3, sE);
+            const [sd, over] = sideOf(NE_STEPS[q], x, y);
+            const v = sd + (fbm(x / 45, y / 45, 751 + q, 2) - 0.5) * 40 + (ridged(x / 9, y / 9, 753 + q, 2) - 0.5) * 7;
+            const fade = sstep(40, 0, over) * sstep(-1, 3, sE), st = sstep(-3, 3, v) * fade;
+            P += TOP / 3 * st; nb += st;
+            if (fade > 0.5 && Math.abs(v) < Math.abs(nv)) nv = v;
           }
+          NEB[k] = nb; NEV[k] = nv;
         }
       }
     }
     // the Rimewater: its own high country behind the Greywall, its valley floors at TOP_R
-    const RL = TOP_R * sstep(0.2, 0.6, regW[RID.rime][k]) * sstep(-1, 14 + (PT === "c" ? 46 * sstep(760, 830, y) * sstep(1240, 1180, x) : 0), shore[k]) * (1 - sstep(260, 215, y) * sstep(745, 700, x));
+    // the Crownlands' benches slope down into the corner instead of standing as a wall over it
+    if (PT === "c") P *= 1 - sstep(945, 1005, x) * sstep(1215, 1190, x) * sstep(775, 805, y) * sstep(975, 950, y);
+    const RL = TOP_R * sstep(0.2, 0.6, regW[RID.rime][k]) * sstep(-1, 14 + (PT === "c" ? 46 * sstep(760, 830, y) * sstep(1240, 1180, x) : 0), shore[k]) * (1 - sstep(260, 215, y) * sstep(745, 700, x)) * (1 - corner(x, y));
     return Math.max(P, RL);
   };
   // height
@@ -477,7 +491,7 @@ export function buildWorld(L, opt = {}) {
   }
 
   const W = {
-    opt: { blend, plateau: PT }, valeG, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
+    opt: { blend, plateau: PT }, valeG, NEV, NEB, cornerAt: corner, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
     L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
     land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, coastFar, rivIx, roadIx, rangeIx, glacIx, glaciers, passes, V,
     ck, shelfK, flatW, surfW, cliffH, PL, mouths,
@@ -509,7 +523,7 @@ export function buildWorld(L, opt = {}) {
   //                 the line, its edges broken); c  the downs (1 on the chalk downs, ~50-90 units wide)
   //                 Only the Greenwood and the Crownlands take it: 0 in the fen, the snow country and Ashcrown.
   W.eldD = (x, y) => bil(eldG, x, y);
-  const valeOff = (x, y) => (valeG ? 1 - sstep(-30, 0, bil(valeG, x, y)) : 1);
+  const valeOff = (x, y) => (valeG ? 1 - sstep(-60, -10, bil(valeG, x, y)) : 1);
   W.belt = (x, y) => valeOff(x, y) * belt0(x, y);
   const belt0 = (x, y) => {
     const ci = clamp(Math.floor(x - GX), 0, GW - 1), cj = clamp(Math.floor(y - GY), 0, GH - 1), r = reg[cj * GW + ci];
@@ -612,7 +626,7 @@ function biomeOf(W, x, y, rHard, h = 0) {
   }
   // round 4 (plateau c): the Eldbourne's vale is green country, blending into the Greenwood with no line
   if (W.valeG && r !== RID.greenwood) {
-    const vw = sstep(-10, 10, bil(W.valeG, x, y));
+    const vw = sstep(-16, 6, bil(W.valeG, x, y));
     if (vw >= 0.5) { r2 = r; w2 = 1 - vw; r = RID.greenwood; } else if (vw > w2) { r2 = RID.greenwood; w2 = vw; }
   }
   return { r, r2, w2 };
@@ -874,7 +888,10 @@ function groundLayer(S, W) {
     // (the cold field saturates at 1 across the Rimewater's heart, so the valley thaw is also read by latitude: the
     // southern valleys, the Aldwater's and the Drake's, run bare up to ~y 450 and fade out toward the north coast)
     const SL = lerp(17, 2, sstep(0.3, 0.8, cold)) + 8 * sstep(24, 4, dw) * Math.max(sstep(0.95, 0.55, cold), sstep(180, 430, y));
-    let isSnow = h + 3 * north - 8 * sunward + n1 * 2 > SL;
+    const pc = W.opt.plateau === "c", inNE = pc && x > 820 && x < 1060 && y > 440 && y < 780;
+    const nev = inNE ? bil(W.NEV, x, y) : 99, neb = inNE ? bil(W.NEB, x, y) : 0;
+    const crn = pc ? W.cornerAt(x, y) : 0;
+    let isSnow = h + 3 * north - 8 * sunward + n1 * 2 > SL + (crn ? 26 * crn * sstep(100, 10, S.shore[k]) : 0);
     if (!isSnow && W.opt.plateau === "c" && x < 760 && y < 300) {
       const [sd, over] = sideOfLine(CAPE, x, y);
       if (sd + (fbm(x / 10, y / 10, 761, 2) - 0.5) * 8 < -1.5 && over < 25) isSnow = true;
@@ -932,9 +949,9 @@ function groundLayer(S, W) {
       }
       else if (S.wet[k] > 0.7 + nw) ramp = g.reed;
       else if (S.wet[k] > 0.46 + nw) ramp = g.wet;
-      else if (g.high && hp > R.highFrom + n1 * 2.5) ramp = g.high;
+      else if (g.high && (hp > R.highFrom + n1 * 2.5 || neb > 1.5 + n1 * 0.3)) ramp = g.high;
       else if (ri === RID.crown && dw < 8 && S.r2[k] === RID.greenwood && S.w2[k] > 0.1) ramp = REGIONS[RID.greenwood].ground.base;   // meadow up the valleys
-      else if (R.fields && hp < 9 && sl < 0.35 && S.wet[k] < 0.5) {
+      else if (R.fields && hp < 9 && sl < 0.35 && S.wet[k] < 0.5 && !(neb > 1.4)) {
         const f = fieldAt(x, y, angOf);
         if (farmed(W, f)) {
           const plough = f.sid < 0.12, fr = plough ? R.fields[2] : R.fields[[0, 1, 3, 0, 1][Math.floor(f.sid * 5) % 5]];
@@ -977,8 +994,19 @@ function groundLayer(S, W) {
         }
       }
     }
+    // round 4 (plateau c): the north-east risers drawn by convention, whatever the sun: the face a scree band at a fixed
+    // dark step, a 1-unit ink line on its upper edge, the upper bench's first 2 units a step lighter
+    let ink = false;
+    if (nev < 50 && !snowy && !raw && ri === RID.crown && S.kind[k] !== WK.RIVER) {
+      const av = nev + n1 * 0.6;
+      if (Math.abs(av) < 3) { ramp = REGIONS[RID.crown].scree; t = 0.30; col = null; noTree = 1; }
+      else if (av >= 3 && av < 4) ink = true;
+      else if (av >= 4 && av < 6 && !col) t += 0.2;
+    }
     S.snow[k] = snowy; if (noTree) S.noTree[k] = 1;
-    put(S, k, col || (raw ? pick(ramp, t, ax, ay) : grade(pick(ramp, t, ax, ay), t, sun)));
+    let pcol = col || (raw ? pick(ramp, t, ax, ay) : grade(pick(ramp, t, ax, ay), t, sun));
+    if (ink) pcol = tint(pcol, 0.45, R.ink);
+    put(S, k, pcol);
   }
 }
 // the colour of a water band, blended between two regions in flat quarter steps (never alpha)

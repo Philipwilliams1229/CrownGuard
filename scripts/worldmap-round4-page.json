@@ -1,0 +1,45 @@
+{
+ "intro": "You picked the steps, drew six notes on the map and answered four questions. This is the steps version with all six done. Each note has its own close-up below with what you wrote and what I did, so you can check them one by one. Still rough painting: shapes and heights, nothing built on the land.",
+ "marks": [
+  {"id": "m7n", "file": "gr5_vale_n.png", "rect": [380, 380, 860, 700], "title": "Note 7: the green valley and its river (north half)",
+   "said": "make the \"scarred\" looking area more like a flatlands, and make it green again like the other areas. Put a river down the middle, coming from the mountains. follow the white path for the river, and bring in more forest.",
+   "did": "The grey-brown rim band is now flat green lowland, like the Greenwood. A new river (working name: the Eldbourne) runs down your white line from the foot of the mountains to the Aldwater. Four new woods stand along it. As you answered, it is low ground: the plateau's steps start on the river's east bank."},
+  {"id": "m7s", "file": "gr5_vale_s.png", "rect": [380, 680, 860, 1000], "title": "Note 7: the green valley (south half)",
+   "said": "follow the white path for the river.",
+   "did": "The lower valley down to where the new river joins the Aldwater. The river passes just east of the first Greenwood level instead of over it.",
+   "weak": "The woods on the river's east bank stand up on the plateau, so they are autumn trees; only the trees down in the valley are green."},
+  {"id": "m2", "file": "gr5_raven.png", "rect": [340, 100, 700, 300], "title": "Note 2: the new mountain cape and the little islands",
+   "said": "follow this path for the mountain range, you can get rid of the little piece above marked in yellow. (Then:) new mountain cape plus add a few little mini islands between it and the volcano.",
+   "did": "The old horn is gone. A new mountain cape (working name: the Ravenbeak) runs out along your red line toward the volcano, snow on its north side and green on its south, with four small islets in the strait. The volcano island is untouched.",
+   "weak": "From far up the cape's tip reads mostly green; the snow on its north side shows only close up. The cape is narrower than the red line's sweep might suggest (about 70 wide at its root)."},
+  {"id": "m3", "file": "gr5_ring.png", "rect": [660, 650, 860, 820], "title": "Note 3: the river circle, moved",
+   "said": "move the river circle to here.",
+   "did": "The Aldwater's ring is where you drew the white ring, and the Citadel (the last Crownlands level) moved onto the island with it. Three nearby stops shifted a little so the march still walks sensibly: Coldwater, Undercliff and Warden Moor.",
+   "weak": "Roads cross the ring with no bridges drawn yet."},
+  {"id": "m5", "file": "gr5_nesteps.png", "rect": [830, 470, 1040, 750], "title": "Note 5: more steps up toward the mountains",
+   "said": "add some steps here like as an elevation change leading up to the mountains.",
+   "did": "Two more steps along your two white lines, rising toward the Greywall, with fields giving way to rough moor on the upper benches.",
+   "weak": "These two steps face away from the map's camera, so they come out as grey bands, paler than the dark wiggly lines of the steps you liked. This is the best of two tries."},
+  {"id": "m1", "file": "gr5_mark1.png", "rect": [960, 780, 1200, 960], "title": "Note 1: the mountains down to the bay",
+   "said": "remove this area, the mountains can go to the sea. Have them get a bit smaller though as they get there.",
+   "did": "That farmland corner is gone. The Greywall now comes down to the bay there, lower toward the water, with snow only on the upper slopes and a rock shore. The bay's own shoreline did not move.",
+   "weak": "It reads as a snow cap over bare hill ground sloping to the shore, not yet as separate peaks getting smaller. This is the best of two tries."},
+  {"id": "m4", "file": "gr5_ness.png", "rect": [1280, 700, 1440, 840], "title": "Note 4: the small snow headland, removed",
+   "said": "remove this one",
+   "did": "That headland is sea now. A short point is left under Jarlshall, with two rocks off it.",
+   "weak": "The point's south side is one big dark cliff and shadow."}
+ ],
+ "weak": [
+  ["The snow country's shores", "still have a heavy dark cliff rim almost everywhere."],
+  ["The camera", "looks from the south, so any step or cliff that faces north or west is hard to show. That is why the plateau reads best over the bay and the fen."],
+  ["Not checked", "the other two plateau options with the new coastline, other times of day, and the finest zoom's tile joins."],
+  ["Nothing built", "no towns, bridges or level markers are painted yet."]
+ ],
+ "asks": [
+  "Check the seven close-ups against your notes. Draw on anything that is not what you meant.",
+  "The new cape: is its size and reach right, or should it be broader or longer?",
+  "Still open from before: should the Aldwater keep running through the Kingsgate Gorge (the one river that crosses a mountain range)?",
+  "Still open: do the snow country's inlets read right now?",
+  "When the shape is right: say the word and the Greenwood gets its real painting first (towns, roads, bridges, level markers)."
+ ]
+}

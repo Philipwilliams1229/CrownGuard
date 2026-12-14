@@ -293,8 +293,8 @@ export default {
     // the Greywall, south range: stepped east of the north range across the gorge, down toward the bay
     { pts: [[1012, 612], [1048, 660], [1092, 718], [1130, 785], [1146, 850]], w: 26 },
     // (round 4) its spur down to the Hoarfirth east of Crow Cove, tapering (w 22 -> 12) as it reaches the water
-    { pts: [[1120, 790], [1096, 836], [1070, 872]], w: 22 },
-    { pts: [[1070, 872], [1048, 900], [1030, 926]], w: 12 },
+    { pts: [[1120, 790], [1096, 836], [1070, 872]], w: 22, h: [1, 0.6] },
+    { pts: [[1070, 872], [1048, 900], [1030, 926]], w: 12, h: [0.6, 0.25] },
     // its foothills, falling to the bay's shore at the waist
     { pts: [[1150, 868], [1150, 898], [1138, 926]], w: 10 },
     // the Greyfells' green foothills on the Greenwood side
