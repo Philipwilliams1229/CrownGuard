@@ -79,7 +79,8 @@ export function build(W, M) {
     const a = W.chapters[order[i]]?.at(-1), b = W.chapters[order[i + 1]]?.[0];
     if (a && b && pos[a] && pos[b] && !isBoat(a, b)) chains.push({ ch: "link", ids: [a, b] });
   }
-  W.bridges = []; W.march = [];
+  // keep crossings a place or region added in its own build (bridge()) before roads.build ran
+  W.bridges = (W.bridges || []).slice(); W.march = [];
   const segs = [], deckSegs = [];
   for (const c of chains) {
     // a second build (install.js) hands back the first build's routes, so the road the ramps were cut for is the road drawn

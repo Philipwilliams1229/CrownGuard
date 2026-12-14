@@ -295,7 +295,8 @@ function woodAt(W, P, x, y, rv = -1) {
   if (rv >= dens) return OUT;                            // the exclusions only lower it: a candidate already out stops here
   // exclusions
   const shore = bilG(W, W.shore, x, y); if (shore < 1.2) return OUT;
-  const h = bilG(W, W.H, x, y), tl = treeLine(W, reg) + (vn(x / 9, y / 9, 415) - 0.5) * 3;
+  // the tree line counts height over the region's own plain (the plateau's lift W.PL taken off, as settle.js does)
+  const h = bilG(W, W.H, x, y) - (W.opt?.plateau && W.PL ? bilG(W, W.PL, x, y) : 0), tl = treeLine(W, reg) + (vn(x / 9, y / 9, 415) - 0.5) * 3;
   if (h > tl) return OUT;
   dens *= sstep(tl, tl - 2.5, h);                        // thinning to the tree line
   const nx = bilG(W, W.NX, x, y), ny = bilG(W, W.NY, x, y), nz = Math.sqrt(Math.max(0.01, 1 - nx * nx - ny * ny));
