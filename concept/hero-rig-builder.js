@@ -40,20 +40,20 @@ export const LEGEND = {
   // the tunic (dark, body, light)
   f: "#4e4632", F: "#73684a", v: "#958866",
   // the apron (the mason's leather)
-  o: "#4e2e1e", O: "#7c4a2c", y: "#a0663c",
+  o: "#3e2418", O: "#643a22", y: "#8a5632",
   // the belt and its iron buckle
   e: "#2a2024", E: "#4a3a34", g: "#4d5e79", G: "#8592a5",
   // hose, boots
-  p: "#34302c", P: "#564c42", t: "#756656", j: "#2a1e1c", J: "#4e3626", l: "#6e4e36",
+  p: "#423c36", P: "#665c50", t: "#857868", j: "#2a1e1c", J: "#4e3626", l: "#6e4e36",
   // the mallet's haft, its head; the dressed stone; the plank
   w: "#3a2618", W: "#6a4a2e", x: "#8c6a44", M: "#5e3e22", N: "#9a6a3a", n: "#c09658",
   r: "#57534c", R: "#8a8478", T: "#aca594", d: "#5e4428", D: "#93703f", L: "#b8935c",
 };
 const look = (o) => ({ ...LEGEND, ...o });
-const CANVAS = { o: "#6e685a", O: "#a59c82", y: "#c2b99c" };
+const CANVAS = { o: "#7a6a4e", O: "#b09a72", y: "#ccb68a" };
 export const LOOKS = {
   mason: look({}),
-  hod: look({ q: "#3e2c1c", Q: "#64482c", U: "#86643e", f: "#56503a", F: "#80755a", v: "#a09474", ...CANVAS,
+  hod: look({ q: "#4e4a40", Q: "#787060", U: "#988e7a", f: "#56503a", F: "#80755a", v: "#a09474", ...CANVAS,
     s: "#a06e56", S: "#d29a78", k: "#e6b48e" }),
   setter: look({ q: "#6e1a28", Q: "#a82c3a", U: "#cf4a54", b: "#a84448", B: "#d8706a", h: "#6a3518", H: "#9a5a2a",
     f: "#463e2e", F: "#685c44", v: "#8a7c5e", ...CANVAS }),
@@ -80,7 +80,7 @@ const HEADS = {
     "aQqqsciSSiSka",
     "aQqqsSSSmmSa.",
     ".aqqassSSSa..",
-    "..aqqqqqqa...",
+    "..aqqsssa....",
   ],
   // the flat cap, its peak forward, dark hair at the back
   hod: [
@@ -118,8 +118,8 @@ const CHESTS = {
     "aqQQUUUQQqqa.",
     "aQQQQQQQqqqa.",
     ".aqqaaaqqqaa.",
-    ".avFFFayOOoa.",
-    ".aFFFFaOOOoa.",
+    ".avFFFFayOoa.",
+    ".aFFFFFaOOoa.",
     ".aFFFFaOOOoa.",
     ".aFfFFaOOOoa.",
     ".aFFFFaOOOoa.",
@@ -129,9 +129,9 @@ const CHESTS = {
     "..aavFFFaa...",
     ".avFFFFeFFa..",
     "avFFFFFeFffa.",
-    "aFFFFFaaaaaa.",
-    ".aFFFFayOOoa.",
-    ".aFFFFaOOOoa.",
+    "aFFFFFFaaaaa.",
+    ".aFFFFFayOoa.",
+    ".aFFFFFaOOoa.",
     ".aFFFFaOOOoa.",
     ".aFfFFaOOOoa.",
     ".aFFFFaOOOoa.",
@@ -207,9 +207,9 @@ const arm = (sh, s, e, hd, z, mat = "fFv") => {
 // the mallet in a fist: the haft through it, the head across the haft's end; `a` the screen angle (0 ahead, + down)
 const mallet = (sh, hd, a, z) => {
   const u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]], at = (t, q = 0) => [hd[0] + u[0] * t + v[0] * q, hd[1] + u[1] * t + v[1] * q];
-  sh.tube([at(-1.6), at(7.2)], 1.1, "wWx", z, { lit: () => true });
-  sh.poly([at(7.4, -2.9), at(11.4, -2.9), at(11.4, 2.9), at(7.4, 2.9)], "MNn", z + 0.02, { lit: () => true });
-  return at(9.4);
+  sh.tube([at(-1.8), at(8.4)], 1.1, "wWx", z, { lit: () => true });
+  sh.poly([at(8.2, -3.5), at(12.8, -3.5), at(12.8, 3.5), at(8.2, 3.5)], "MNn", z + 0.02, { lit: () => true });
+  return at(10.5);
 };
 // the plank on his shoulder: 29 long, 4 deep, tilted `a`
 const plank = (sh, c, a, z) => {
@@ -218,10 +218,20 @@ const plank = (sh, c, a, z) => {
   sh.line(at(-9, 0), at(-4, 0), "d", z + 0.01); sh.line(at(5, 0.4), at(10, 0.4), "d", z + 0.01);   // grain
 };
 
+// a raised arm: the near shoulder brought forward and up behind the fist (pose field dN), the arm re-solved from there
+// with the rig's own two-bone ik (dN [0, 0] changes nothing)
+const shiftNear = (sk) => {
+  const d = sk.p.dN || [0, 0];
+  if (!d[0] && !d[1]) return sk;
+  const sN = [sk.sN[0] + d[0], sk.sN[1] + d[1]], [ang, reach, flip] = sk.p.aN;
+  const r = R.ik(sN[0], sN[1], sN[0] + Math.sin(ang) * reach * ARM, sN[1] + Math.cos(ang) * reach * ARM, BONES.upper, BONES.fore, flip > 0.5 ? -1 : 1);
+  return { ...sk, sN, eN: r.mid, hdN: r.end };
+};
+
 // ---- the side view (facing right) ----
 const W = 64, H = 68, OX = 26;
 const drawSide = (sh, F, man) => {
-  const { lag1 } = F, sk = F.sk, { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk;
+  const { lag1 } = F, sk = shiftNear(F.sk), { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk;
   const vx = cl(C[0] - lag1.C[0], -2.5, 2.5);
   const br = p.breath || 0, Cb = [C[0], C[1] - br], Nb = [N[0], N[1] - br];
   const raisedF = hdF[1] < N[1] + 1, raisedN = hdN[1] < N[1] + 1;
@@ -267,12 +277,12 @@ const BACK_CHEST = [
   "aqQQUUUQQqqqa",
   "aQQQQQQQQqqqa",
   ".aqqaqqqaqqa.",
-  ".avFaaFaaffa.",
-  ".aFFFeFeFffa.",
-  ".aFFFFeFFffa.",
-  ".aFFFeFeFffa.",
   ".avFeFFFeffa.",
-  ".aFeFFFFFefa.",
+  ".aFFeFFFeffa.",
+  ".aFFeFFFeffa.",
+  ".aFFeFFFeffa.",
+  ".avFeFFFeffa.",
+  ".aFFeFFFeffa.",
 ];
 const BACK_HIPS = [
   ".aaaaaaaaaaa.",
@@ -310,18 +320,17 @@ const drawClimb = (sh, F) => {
   return { sk: F.sk, head: [6.6, -9], block: null };
 };
 
-// ---- poses: today's keys (fig-builder.js), its numbers brought to this smaller build ----
-const KS = 0.83, sc = ([x, y]) => [x * KS, y * KS];
-const aim = (s, t, flip = 0) => { const dx = t[0] - s[0], dy = t[1] - s[1]; return [Math.atan2(dx, dy), cl(Math.hypot(dx, dy) / ARM, 0.2, 0.97), flip]; };
+// ---- poses: today's keys (fig-builder.js) re-posed in this build's own units (art px from the feet), every fist within
+// the arm's reach (11.2) so the rig never pulls a hand short across his face ----
+const aim = (s, t, flip = 0) => { const dx = t[0] - s[0], dy = t[1] - s[1]; return [Math.atan2(dx, dy), cl(Math.hypot(dx, dy) / ARM, 0.2, 0.995), flip]; };
 // standing legs straight (a foot up to 1.5 px off the ground counts as planted: on his toes the hips rise instead)
 const tall = (p, B) => { const s = straightWalk(p, B, { knee: 173, planted: 1.5 }); return s === p ? p : { ...s, drop: s.drop + (p.drop || 0) }; };
 const spread = (p, B) => ({ ...p, fN: [p.fN[0] + B.hipN * 0.85, p.fN[1]], fF: [p.fF[0] + B.hipF * 0.85, p.fF[1]] });
-// b: today's body numbers (rx, lean, twist, rise, drop, fN, fF), the hands n / f (from the feet) and the gear
+// b: the body (rx, lean, twist, rise, drop, fN, fF), dN the near shoulder's shift, the fists n / f, the gear
 const hold = (b) => {
-  const B = BONES, body = { rx: (b.rx || 0) * KS, lean: b.lean || 0, twist: b.twist || 0, rise: (b.rise || 0) * KS, drop: (b.drop || 0) * 0.8,
-    fN: [b.fN[0] * 0.7, b.fN[1] * 0.8], fF: [b.fF[0] * 0.7, b.fF[1] * 0.8] };
-  const p = tall(spread(body, B), B), s = R.solve(p, B);
-  return { ...p, aN: aim(s.sN, sc(b.n), b.nf || 0), aF: aim(s.sF, sc(b.f), b.ff || 0), mal: b.mal, stone: b.stone && sc(b.stone),
+  const B = BONES, body = { rx: b.rx || 0, lean: b.lean || 0, twist: b.twist || 0, rise: b.rise || 0, drop: b.drop || 0, fN: b.fN, fF: b.fF };
+  const p = tall(spread(body, B), B), s = R.solve(p, B), d = b.dN || [0, 0], sN = [s.sN[0] + d[0], s.sN[1] + d[1]];
+  return { ...p, dN: d, aN: aim(sN, b.n, b.nf || 0), aF: aim(s.sF, b.f, b.ff || 0), mal: b.mal, stone: b.stone,
     open: b.open, blink: b.blink, breath: b.breath };
 };
 // the run: one stride, six frames; the hips straddle one line, the standing leg straight; the loads ride the chest
@@ -329,8 +338,9 @@ const RUN = { stride: 5.6, lift: 3.4, swing: 0.5, bob: 1.2, lean: 0.22 };
 const runAt = (f, kind) => {
   const ph = f / 6, w = R.walkPose(ph, RUN), a = Math.cos(ph * TAU);
   const p = straightWalk({ ...w, twist: w.twist * 0.5 }, BR, { knee: 172 }), s = R.solve(p, BR), C = s.C, at = (v) => [C[0] + v[0], C[1] + v[1]];
-  // arms pumping against the legs, the forearms folded: forward and up, back and low
-  let n = at([-0.5 - 4 * a, 6.5 + 2 * a]), fh = at([3.5 + 4 * a, 6.5 - 2 * a]);
+  // arms pumping against the legs, the forearms folded: forward and up, back and low (the far one swings less: it is
+  // in front of his chest)
+  let n = at([-0.5 - 3.5 * a, 7 + 1.5 * a]), fh = at([3.4 + 2.5 * a, 7 - 1.5 * a]);
   const x = {};
   if (kind === "mason") { n = at([3.2, 8.4 + 0.4 * a]); x.mal = -0.55 - 0.08 * a; }
   if (kind === "plank") { n = at([1.6, -1.2]); x.plank = -0.06 + 0.012 * a; }
@@ -338,11 +348,11 @@ const runAt = (f, kind) => {
   return { ...p, ...x, aN: aim(s.sN, n), aF: aim(s.sF, fh) };
 };
 const runClip = (kind) => ({ n: 6, ms: 700, loop: true, lag: 0.12, pose: (ph) => runAt(Math.round(ph * 6) % 6, kind) });
-const HIPS_F = { fN: [-2.8, 0], fF: [3, 0] };
+const FT = { fN: [-2.1, 0], fF: [2.3, 0] };
 const K = (keys, ms = 400) => ({ n: keys.length, ms, loop: false, lag: 0.05, pose: (ph) => hold(keys[Math.round(ph * (keys.length - 1))]) });
-// standing: the mason's mallet hangs in his near fist, its head by his knee; the others' hands at their sides
-const STAND = { mason: { ...HIPS_F, lean: 0.03, twist: 0.2, n: [-2.6, -18.5], f: [5, -18.8], mal: 1.42 },
-  hod: { ...HIPS_F, lean: 0.03, twist: 0.2, n: [-3.6, -18.5], f: [5.4, -18.8] }, setter: { ...HIPS_F, lean: 0.03, twist: 0.2, n: [-3.6, -18.5], f: [5.4, -18.8] } };
+// standing: the mason's mallet hangs in his near fist, its head by his knee; the others' fists at their sides
+const STAND = { mason: { ...FT, lean: 0.03, twist: 0.2, n: [-4, -16.6], f: [4.6, -17], mal: 1.42 },
+  hod: { ...FT, lean: 0.03, twist: 0.2, n: [-4.4, -16.8], f: [4.6, -17] }, setter: { ...FT, lean: 0.03, twist: 0.2, n: [-4.4, -16.8], f: [4.6, -17] } };
 const standClip = (man) => ({ n: 1, ms: 2000, loop: true, lag: 0.1, pose: () => hold(STAND[man]) });
 
 export const SIDE = {
@@ -355,39 +365,40 @@ export const SIDE = {
   runM: [runClip("mason"), "mason"],
   runH: [runClip("plank"), "hod"],
   runS: [runClip("stone"), "setter"],
-  // hammer: the fist up over his brow with the head clear of the coif; coming down; struck
+  // hammer: wound up, the mallet raised over his crown and back (the arm up the back of his coif, his face clear); the
+  // stroke coming down before his face; struck, leaning into it
   hammer: [K([
-    { ...HIPS_F, rx: -0.6, lean: -0.12, twist: -0.1, n: [11, -46], f: [7, -22], mal: -1.7 },
-    { ...HIPS_F, lean: 0.1, twist: 0.4, n: [14, -35], f: [8, -23], mal: -0.95, drop: 0.3 },
-    { fN: [-1.6, 0], fF: [4.4, 0], rx: 0.8, lean: 0.3, twist: 0.7, drop: 1.2, n: [14, -24], f: [7, -23], mal: 0.45 },
+    { ...FT, rx: -0.5, lean: -0.12, twist: -0.1, dN: [2.5, -1.5], n: [-3, -39.6], f: [4, -18.5], mal: -2.0 },
+    { ...FT, lean: 0.1, twist: 0.4, dN: [3, -1], n: [9.6, -30], f: [5.5, -19], mal: -1.1 },
+    { fN: [-1.3, 0], fF: [3.1, 0], rx: 0.6, lean: 0.3, twist: 0.7, drop: 1, dN: [1, 0], n: [9.6, -20], f: [6.5, -18], mal: 0.5 },
   ]), "mason"],
-  // the hod: the stone from the knees, up to the chest, overhead, let go
+  // the hod: the stone from the knees, up to the chest, overhead (his arms up the back of his cap), let go
   hand: [K([
-    { fN: [-2.2, 0], fF: [3.6, 0], rx: -1, drop: 5, lean: 0.5, n: [11, -10], f: [14, -12], stone: [13, -11] },
-    { ...HIPS_F, drop: 0.8, lean: 0.1, n: [10, -27], f: [14, -29], stone: [12.5, -28.5] },
-    { fN: [-1.4, 1.2], fF: [3.4, 1.2], lean: -0.18, rise: 1, n: [10, -45], f: [8.5, -46], stone: [9.5, -51] },
-    { fN: [-1.4, 1.2], fF: [3.4, 1.2], lean: -0.14, rise: 1, n: [12, -47], f: [9.5, -48], open: 1 },
+    { fN: [-1.5, 0], fF: [2.5, 0], rx: -0.8, drop: 5.5, lean: 0.65, n: [6.5, -10.5], f: [10.5, -11], stone: [8.5, -9.5] },
+    { ...FT, drop: 0.6, lean: 0.1, twist: 0.5, n: [6, -21.5], f: [10, -23], stone: [8, -22] },
+    { fN: [-1.5, 1], fF: [2.5, 1], lean: -0.15, rise: 0.8, dN: [1, -2], n: [-5.5, -42], f: [0, -41], stone: [-2.5, -45.5] },
+    { fN: [-1.5, 1], fF: [2.5, 1], lean: -0.1, rise: 0.8, dN: [1.5, -2], n: [-3.5, -42.5], f: [1.5, -41.5], open: 1 },
   ]), "hod"],
-  // the setter: crouched reaching, crouched holding, up with it, tossed
+  // the setter: crouched reaching, crouched holding, up with it, pitched forward from the shoulder
   pick: [K([
-    { fN: [-3.6, 0], fF: [3.4, 0], rx: -1.4, drop: 6.2, lean: 0.62, n: [12, -5], f: [15, -6] },
-    { fN: [-3.6, 0], fF: [3.4, 0], rx: -1.4, drop: 5.8, lean: 0.55, n: [11.5, -8], f: [15, -9], stone: [13.5, -8.5] },
-    { ...HIPS_F, drop: 0.3, lean: 0.06, n: [10, -23], f: [14, -24], stone: [12.5, -24] },
-    { fN: [-1.8, 0], fF: [4.4, 0], rx: 0.8, drop: 0.6, lean: 0.24, n: [14, -43], f: [12, -45], open: 1 },
+    { fN: [-2.5, 0], fF: [2.4, 0], rx: -1.1, drop: 7, lean: 0.7, n: [6.5, -8], f: [10, -8.5] },
+    { fN: [-2.5, 0], fF: [2.4, 0], rx: -1.1, drop: 6.5, lean: 0.62, n: [6.5, -9.5], f: [10.5, -10.5], stone: [8.5, -10] },
+    { ...FT, drop: 0.3, lean: 0.06, twist: 0.5, n: [5, -21], f: [9.5, -22], stone: [7.5, -21] },
+    { fN: [-1.3, 0], fF: [3.1, 0], rx: 0.6, lean: 0.25, twist: 0.7, dN: [2, -1], n: [12, -31], f: [10, -27], open: 1 },
   ]), "setter"],
-  // the mason's hop: crouched with the mallet swung back, up, falling
+  // the mason's hop: crouched with the mallet swung back, up with it raised, coming down
   jump: [K([
-    { fN: [-2.2, 0], fF: [2.8, 0], rx: -0.8, drop: 4.4, lean: 0.4, n: [-6, -12], f: [-8, -13], mal: 2.3 },
-    { fN: [-2.6, 3.8], fF: [2.2, 5], drop: -1, lean: 0.02, n: [12, -46], f: [-7, -44], mal: -1.8 },
-    { fN: [-1.4, 1], fF: [2.2, 1.6], drop: 0, lean: -0.04, n: [14, -40], f: [-9, -38], mal: -1.3 },
+    { fN: [-1.5, 0], fF: [2, 0], rx: -0.7, drop: 3.6, lean: 0.4, n: [-5, -12.5], f: [4, -14], mal: 2.3 },
+    { fN: [-1.8, 3], fF: [1.5, 4], drop: -0.8, lean: 0.02, n: [-3.5, -39], f: [5, -39.5], mal: -1.3 },
+    { fN: [-1, 0.8], fF: [1.5, 1.3], lean: -0.04, n: [-2, -38], f: [6, -36.5], mal: -1.0 },
   ]), "mason"],
   land: [K([
-    { fN: [-3.4, 0], fF: [3.8, 0], rx: 0.6, drop: 6, lean: 0.5, n: [13, -22], f: [-4, -14], mal: 0.2 },
-    { fN: [-3, 0], fF: [3.4, 0], rx: 0.3, drop: 2.6, lean: 0.22, n: [11, -22], f: [-4, -16], mal: 0.6 },
+    { fN: [-2.4, 0], fF: [2.6, 0], rx: 0.5, drop: 4.8, lean: 0.5, n: [10.5, -17], f: [6, -12.5], mal: 0.2 },
+    { fN: [-2.1, 0], fF: [2.4, 0], rx: 0.25, drop: 2.1, lean: 0.22, n: [6.5, -19], f: [5.5, -15], mal: 0.6 },
   ]), "mason"],
   cheer: [K([
-    { ...HIPS_F, drop: 0.6, lean: -0.06, n: [12, -46], f: [-6, -44], mal: -1.75 },
-    { fN: [-1.6, 1.2], fF: [3, 1.2], drop: -0.6, lean: -0.06, n: [12, -48], f: [-7, -46], mal: -1.75 },
+    { ...FT, drop: 0.5, lean: -0.06, dN: [1.5, -1.5], n: [-2.5, -39], f: [4.5, -38.5], mal: -1.75 },
+    { fN: [-1.1, 1], fF: [2.1, 1], drop: -0.5, lean: -0.06, dN: [1.5, -1.5], n: [-2.3, -40], f: [4.6, -39.5], mal: -1.75 },
   ]), "mason"],
   climb: [{ n: 4, ms: 600, loop: false, pose: (ph) => { const f = Math.round(ph * 3); return { fN: [-2.5, 0], fF: [2.5, 0], back: 1, cs: f < 2 ? 1 : -1, cm: f % 2 }; } }, "mason"],
 };

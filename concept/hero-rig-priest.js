@@ -213,7 +213,7 @@ export const drawSide = (sh, F, o = {}) => {
   // the staff in the far fist, planted before him (lifted with him as he rises)
   const tl = p.tilt ?? 0.01, d = [Math.sin(tl), -Math.cos(tl)];
   const below = (-(p.lift || 0) - hdF[1]) / Math.cos(tl), foot = [hdF[0] - d[0] * below, hdF[1] - d[1] * below];
-  const top = [foot[0] + d[0] * STAFF, foot[1] + d[1] * STAFF], charm = [top[0] + d[0] * 2.5, top[1] + d[1] * 2.5];
+  const top = [foot[0] + d[0] * STAFF, foot[1] + d[1] * STAFF], charm = [top[0] + d[0] * 2, top[1] + d[1] * 2];
   sh.rod(foot, top, "N", 5);
   sh.stamp(g > 0.85 ? CHARM_LIT : CHARM, top[0], top[1], 5.1, { ax: 3, ay: 4 });
   sh.stamp(FIST, hdF[0], hdF[1], 5.3, { ax: 1, ay: 1 });
@@ -237,9 +237,9 @@ export const drawSide = (sh, F, o = {}) => {
   const open = (p.open || 0) > 0.5;
   if (open) sh.stamp(g > 0.6 ? PALM_LIT : PALM, hdN[0], hdN[1], 6.6, { ax: 2, ay: 4 });
   else sh.stamp(FIST, hdN[0], hdN[1], 6.6, { ax: 1, ay: 1 });
-  const palm = open ? [hdN[0] + 0.5, hdN[1] - 2.5] : [hdN[0], hdN[1]];
+  const palm = open ? [hdN[0] + 0.5, hdN[1] - 1.5] : [hdN[0], hdN[1]];
   litBy(sh, palm, open ? Math.min(1, g) * 0.9 : 0);
-  return { ...sk, sN: sN2, eN: eN2, palm, charm, head: [N[0], N[1] - 4] };
+  return { ...sk, sN: sN2, eN: eN2, palm, charm, head: [N[0], N[1] - 3] };
 };
 
 // ---- the poses (hands as POINTS, art px from the feet: N the near hand, F the far fist on the staff) ----

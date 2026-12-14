@@ -91,13 +91,13 @@ const HEAD = [
   ".aOOOOaGLwGa.",
   "aQQQQQQaGGaa.",
   "aHhassssssssa",
-  "aHhssaaSSaSa.",
-  "aHhsSyiSSiSka",
-  "aHhssSSSmmSa.",
-  ".ahsssSSSSa..",
+  "ahsssaaSSaSa.",
+  "ahssSyiSSiSka",
+  ".asssSSSmmSa.",
+  ".asssSSSSSa..",
   "..aassssa....",
 ];
-const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? "aHhssSSSSSSa." : j === 7 ? "aHhsSaaSSaSka" : r));
+const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? "ahsssSSSSSSa." : j === 7 ? "ahssSaaSSaSka" : r));
 // looking down (the stone at his feet): the goggles tip forward, the eyes lowered, the face half under the cap
 const HEAD_DOWN = [
   "..aaaaa......",
@@ -107,9 +107,9 @@ const HEAD_DOWN = [
   "aOOOOOaGLwGa.",
   "aQQQQQQaGGaa.",
   "aHhssssssssa.",
-  "aHhsSSaaSaaka",
-  "aHhssSSSSSSa.",
-  ".ahssSSSmSa..",
+  "ahssSSaaSaaka",
+  ".asssSSSSSSa.",
+  ".asssSSSmSa..",
   "..aassssa....",
 ];
 const HX = 6, HY = 10;
@@ -135,7 +135,7 @@ export const drawSide = (sh, F) => {
   // legs: trousers to the boot tops, boots, the feet flat
   const leg = (h, k, an, z) => {
     sh.tube([h, k, an], [2.5, 2.2, 1.9], "pPt", z);
-    const c = [k[0] * 0.7 + an[0] * 0.3, k[1] * 0.7 + an[1] * 0.3];
+    const c = [k[0] * 0.45 + an[0] * 0.55, k[1] * 0.45 + an[1] * 0.55];
     sh.tube([c, an], [2.2, 2.1], "jJl", z + 0.1, { lit: (q) => q < 0.4 });
     sh.stamp(FOOT, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 2, ay: 3 });
   };
@@ -143,11 +143,16 @@ export const drawSide = (sh, F) => {
   // the coat: one shape from collar to hem along the spine (so it leans with him), the hem a beat behind his moves
   const hem = cl(-vx * 0.8, -1.2, 1.2);
   // the skirt below the belt HANGS (world down), whatever his lean, shorter as he bends (it gathers over his thighs)
-  const B0 = at(P, 2.2, -4.8), B1 = at(P, 2.2, 4.4), hang = 7.6 - 3.2 * Math.abs(Math.sin(p.lean || 0));
+  const B0 = at(P, 2.2, -4.8), B1 = at(P, 2.2, 4.4), hang = 6.4 - 2.6 * Math.abs(Math.sin(p.lean || 0));
   sh.poly([
     at(C, 1.6, -3.4), at(C, 1.6, 2.6), at(C, -0.6, 5.0), B1, add(B1, [0.9 + hem, hang]), add(add(B0, B1, 1), [0, 0]).map((v) => v / 2).map((v, i) => v + (i ? hang + 0.9 : hem)),
     add(B0, [-0.6 + hem, hang]), B0, at(C, -1.0, -5.8),
-  ], "fFv", 5, { ...COAT, lit: (i, j) => true });
+  ], "fFv", 5, { ...COAT, lit: () => true, tone: (i, j, ch, T) => {
+    // the light falls on the chest's upper left (the shoulder and the breast toward the sun), the rest stays body / dark
+    if (ch !== T.b) return ch;
+    const x = i - sh.ox, y = j - (sh.h - 0.5), dx = x - C[0], dy = y - C[1], al = dx * u[0] + dy * u[1], sd = dx * n[0] + dy * n[1];
+    return al > -2.6 && al < 1.2 && sd < 0.6 && sd > -4.6 ? T.l : ch;
+  } });
   // the front opening of the coat (a dark line down from the collar to the hem), the belt, its buckle
   sh.line(at(C, 0.2, 2.9), at(P, -5.0, 3.7), "f", 5.02);
   sh.poly([at(P, 3.0, -4.9), at(P, 3.0, 4.6), at(P, 0.9, 4.9), at(P, 0.9, -5.1)], "eEE", 5.05, { lit: () => true });

@@ -196,9 +196,10 @@ const toArm = (sh, t, flip = 0) => { const dx = t[0] - sh[0], dy = t[1] - sh[1];
 //      the deck at x gfx); otherwise carried (its grip at C + [gx, gy]);
 //      fu the far hand's place along the fore-stock; ram 0..1 the near hand on the rod's knob, rod its height over the
 //      muzzle; prime 0..1 the near hand at the pan; kick the shot's lift; breath, blink }
+const UP_OUT = [2.8, -0.8], UP_HEAD = 2.2;
 const intent = (k, deg = 0, G = GUNS.plain) => {
   const d = deg * (k.aw || 0), dn = cl(d / 70, 0, 1), up = cl(-d / 70, 0, 1), st = dn + up;
-  const lean = (k.lean || 0) + d * (8 / 70) * RAD, twist = (k.twist || 0) + st * 0.7 * (k.aw || 0);
+  const lean = (k.lean || 0) + d * (8 / 70) * RAD + dn * 0.14, twist = (k.twist || 0) + st * 0.7 * (k.aw || 0);
   const body = { rx: k.rx || 0, lean, twist, rise: k.rise || 0, fN: k.fN, fF: k.fF };
   const s = R.solve(standTall(body), BONES), C = s.C, sN = s.sN, sF = s.sF;
   const a0 = k.ga || 0;
@@ -209,7 +210,8 @@ const intent = (k, deg = 0, G = GUNS.plain) => {
   const o0 = [oC[0] * (1 - gs - gb) + oS[0] * gs + oG[0] * gb, oC[1] * (1 - gs - gb) + oS[1] * gs + oG[1] * gb];
   // the aim: down the screen about the near shoulder; up the screen more and more about the near fist
   const pv = L2(sN, gunPt(o0, a0, GRIP), up);
-  const o = d ? rot(pv, o0, d * RAD) : o0, a = a0 + d * RAD;
+  // (up the screen he also pushes the gun out before his face and tips his head back, so the barrel climbs clear of it)
+  const o1 = d ? rot(pv, o0, d * RAD) : o0, o = [o1[0] + up * UP_OUT[0], o1[1] + up * UP_OUT[1]], a = a0 + d * RAD;
   // the near hand: the grip, the pan (priming) or the rod's knob (ramming)
   const rodTop = gunPt(o, a, [G.L + (G.lip || 0) + (k.rod || 0) + 1, 0]);
   const nh = L2(L2(gunPt(o, a, GRIP), gunPt(o, a, [PAN[0] + 0.4, PAN[1] - 1]), k.prime || 0), [rodTop[0], rodTop[1]], k.ram || 0);
@@ -217,7 +219,7 @@ const intent = (k, deg = 0, G = GUNS.plain) => {
   let fu = k.fu ?? 7, fh = gunPt(o, a, [fu, FORE_V]);
   for (let i = 0; i < 30 && Math.hypot(fh[0] - sF[0], fh[1] - sF[1]) > L_ARM * 0.95 && fu > 0.5; i++) { fu -= 0.5; fh = gunPt(o, a, [fu, FORE_V]); }
   // the head: the cheek down on the stock at the aim; back a pixel on a steep shot up the screen
-  const hx = (k.hx || 0) - up * 1.6 * (k.aw || 0), hy = (k.hy || 0) - up * 0.6 * (k.aw || 0);
+  const hx = (k.hx || 0) - up * UP_HEAD, hy = (k.hy || 0) - up * 0.6;
   return {
     ...standTall(body), hx, hy, aN: toArm(sN, nh, k.fl || 0), aF: toArm(sF, fh, 0),
     gun: { o, a }, aw: k.aw || 0, deg: d, ram: k.ram || 0, rod: k.rod || 0, kick: k.kick || 0, breath: k.breath || 0, blink: k.blink || 0,
