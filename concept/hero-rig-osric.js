@@ -55,7 +55,17 @@ export const spread = (p, k = 0.75) => ({ ...p, fN: [p.fN[0] + BONES.hipN * k, p
 // ---- THE GRIP (fig-friar.js): the mace's angle is the forearm's + GRIP + a wrist of at most +-0.35 ----
 export const GRIP = -1.7, WRIST = 0.35;
 const forearm = (e, h) => { const f = Math.atan2(h[0] - e[0], -(h[1] - e[1])); return f < -1.9 ? f + Math.PI * 2 : f; };
-export const maceAngle = (sk) => forearm(sk.eN, sk.hdN) + GRIP + R.clamp(sk.p.wrist || 0, -WRIST, WRIST);
+// (p.grip: a raised mace held overhead turns in the fist so it leans forward, the elbow staying down under it)
+export const maceAngle = (sk) => forearm(sk.eN, sk.hdN) + (sk.p.grip ?? GRIP) + R.clamp(sk.p.wrist || 0, -WRIST, WRIST);
+// THE NEAR ELBOW NEVER TURNS OVER WHILE BENT (owner: "the arm also bends the wrong way on the sanctuary"): an arm's fold may
+// change only where it is nearly straight, so a near elbow above the shoulder-hand line (the wrong side for this build)
+// while the arm is bent is a problem in every side clip
+export const checkArm = (sk, B) => {
+  const { sN: s, eN: e, hdN: h } = sk, c = (h[0] - s[0]) * (e[1] - s[1]) - (h[1] - s[1]) * (e[0] - s[0]);
+  const d = Math.hypot(h[0] - s[0], h[1] - s[1]) / (B.upper + B.fore);
+  return c < -0.05 && d < 0.97 ? [`near elbow turned over above the shoulder-hand line while bent (${c.toFixed(1)}, reach ${d.toFixed(2)})`] : [];
+};
+export const checkSideArm = (sk, B) => [...checkSide(sk, B), ...checkArm(sk, B)];
 // THE RELAXED CARRY (Osric's session; owner: "for his walking and standing pose, lets change the mace and arm position.
 // something more relaxed"): walking and standing, the near arm hangs at his side with a loose elbow and the mace hangs
 // from the fist by its haft, head DOWN, a little ahead of the hand (CARRY_SLANT from straight down). It follows the
@@ -451,7 +461,7 @@ const RAW = {
 };
 // ---- fourth pass: the game's idle, and the two abilities (the game has no poses for them: keyed here on the attack's
 // manner: anticipation the other way, a fast action, an overshoot, a settle back to the guard) ----
-const G0 = { ...GUARD, glow: 0, ring: 0, ringFade: 0, pool: 0, poolK: 0 };
+const G0 = { ...GUARD, grip: GRIP, glow: 0, ring: 0, ringFade: 0, pool: 0, poolK: 0 };
 // the standing relaxed carry (board and cutscene idles start from it; one-shots blend from and back to it)
 export const IDLE_POSE = { ...GUARD, aN: [0.12, 0.92, 0], aF: [0.05, 0.95, 0], wrist: 0, carry: 1, beat: 0.12 };
 const eo = (u) => 1 - (1 - R.clamp(u, 0, 1)) ** 3;
@@ -462,8 +472,9 @@ RAW.idle = {
   // little with the breath (a beat late); the book hand hangs at his side
   pose: (ph) => { const b = Math.sin(ph * Math.PI * 2), b2 = Math.sin(ph * Math.PI * 2 - 0.9); return { ...IDLE_POSE, aN: [0.12 + 0.03 * b2, 0.92, 0], aF: [0.05 + 0.02 * b, 0.95, 0], rise: 0.5 + 0.5 * b, sway: b2 * 0.9, blink: ph > 0.62 && ph < 0.74 ? 1 : 0 }; },
 };
-// SANCTUARY: he sinks and draws the mace in, then lifts it high before him (the elbow turns over at the straight arm, as Wren's hail, so
-// the mace leans forward out of the fist; the raised forearm passes BEHIND the head,
+// SANCTUARY: he sinks and draws the mace in, then lifts it high before him (owner: "the arm also bends the wrong way on the
+// sanctuary": the elbow no longer turns over; it stays down under the raised fist, the arm near straight, and the mace turns
+// in the fist (grip) to lean forward over him; the raised forearm passes BEHIND the head,
 // as the game's friar's does, so the face stays open; the fist comes out past his brow), the chest fills and the head goes back; light gathers in the mace's head and a plain
 // ring of light breaks out round him and spreads; he lowers the mace, overshooting into a small bow, and settles
 RAW.sanctuary = {
@@ -473,11 +484,11 @@ RAW.sanctuary = {
       { t: 0, p: G0 },
       { t: 0.14, e: "io", p: { ...G0, drop: 0.9, lean: 0.05, hy: 0.6, twist: 0.15, aN: [1.0, 0.86, 0], aF: [0.35, 0.85, 0] } },
       { t: 0.27, e: "in", p: { ...G0, drop: 0.2, rise: 0.6, lean: -0.01, twist: -0.05, aN: [1.84, 1, 0], aF: [0.7, 0.85, 0], glow: 0.2, raise: 1 } },
-      { t: 0.28, e: "lin", p: { ...G0, drop: 0.15, rise: 0.7, lean: -0.015, twist: -0.06, aN: [1.85, 1, 1], aF: [0.72, 0.85, 0], glow: 0.3, raise: 1 } },
-      { t: 0.38, e: "out", p: { ...G0, rise: 1.6, lean: -0.06, hx: -0.2, hy: -0.5, twist: -0.2, aN: [1.98, 0.89, 1], aF: [0.95, 0.8, 0], glow: 1.3, raise: 1 } },
-      { t: 0.48, e: "io", p: { ...G0, rise: 1.25, lean: -0.045, hx: -0.15, hy: -0.4, twist: -0.15, aN: [1.9, 0.92, 1], aF: [0.85, 0.8, 0], glow: 1.05, raise: 1 } },
-      { t: 0.7, e: "io", p: { ...G0, rise: 1.4, lean: -0.05, hx: -0.15, hy: -0.45, twist: -0.17, aN: [1.93, 0.91, 1], aF: [0.88, 0.8, 0], glow: 0.9, raise: 1 } },
-      { t: 0.8, e: "in", p: { ...G0, rise: 0.7, lean: -0.02, hy: -0.2, twist: -0.08, aN: [1.85, 1, 1], aF: [0.6, 0.85, 0], glow: 0.35, raise: 1 } },
+      { t: 0.28, e: "lin", p: { ...G0, drop: 0.15, rise: 0.7, lean: -0.015, twist: -0.06, aN: [1.92, 0.99, 0], grip: -1.4, aF: [0.72, 0.85, 0], glow: 0.3, raise: 1 } },
+      { t: 0.38, e: "out", p: { ...G0, rise: 1.6, lean: -0.06, hx: -0.2, hy: -0.5, twist: -0.2, aN: [2.3, 0.95, 0], grip: -0.65, aF: [0.95, 0.8, 0], glow: 1.3, raise: 1 } },
+      { t: 0.48, e: "io", p: { ...G0, rise: 1.25, lean: -0.045, hx: -0.15, hy: -0.4, twist: -0.15, aN: [2.2, 0.96, 0], grip: -0.7, aF: [0.85, 0.8, 0], glow: 1.05, raise: 1 } },
+      { t: 0.7, e: "io", p: { ...G0, rise: 1.4, lean: -0.05, hx: -0.15, hy: -0.45, twist: -0.17, aN: [2.24, 0.955, 0], grip: -0.68, aF: [0.88, 0.8, 0], glow: 0.9, raise: 1 } },
+      { t: 0.8, e: "in", p: { ...G0, rise: 0.7, lean: -0.02, hy: -0.2, twist: -0.08, aN: [1.92, 0.99, 0], grip: -1.4, aF: [0.6, 0.85, 0], glow: 0.35, raise: 1 } },
       { t: 0.81, e: "lin", p: { ...G0, rise: 0.65, lean: -0.018, hy: -0.18, twist: -0.07, aN: [1.84, 1, 0], aF: [0.58, 0.85, 0], glow: 0.3, raise: 1 } },
       { t: 0.9, e: "out", p: { ...G0, drop: 0.6, lean: 0.03, hy: 0.35, twist: 0.08, aN: [1.25, 0.95, 0], aF: [0.5, 0.88, 0] } },
       { t: 1, e: "io", p: G0 },
@@ -529,7 +540,7 @@ for (const [name, draw] of [["front", drawFront], ["back", drawBack]]) {
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {
-  const b = bake({ w: name === "consecrate" ? 76 : W, h: name === "sanctuary" ? 70 : H, ox: OX, clip, bones: BONES, name, check: checkSide, draw: drawSide });
+  const b = bake({ w: name === "consecrate" ? 76 : W, h: name === "sanctuary" ? 70 : H, ox: OX, clip, bones: BONES, name, check: checkSideArm, draw: drawSide });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = { walk: out.walk, front: out.front, back: out.back, attack: out.attack, idle: out.idle, sanctuary: out.sanctuary, consecrate: out.consecrate };

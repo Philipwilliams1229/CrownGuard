@@ -22,7 +22,7 @@
 import { R, bake, checkSide, straightWalk } from "./hero-rig.js";
 import {
   LEGEND as LB, FX as FXB, BONES as BB, HEAD, HEAD_BLINK, CHEST, BELT, BOOK, FIST, HABIT, sleeve, skirt, rope, drawMace,
-  maceAt, GUARD, IDLE_POSE, HANG, SIDE as BOARD, grow, spread,
+  maceAt, GUARD, GRIP, IDLE_POSE, checkSideArm, HANG, SIDE as BOARD, grow, spread,
 } from "./hero-rig-osric.js";
 
 export const NAME = "Brother Osric, cutscene clips (walk16, idle, hail, talk, nod, point)";
@@ -140,7 +140,7 @@ const drawCut = (sh, F, o) => {
 
 // ---- the clips (game units: grown by K and spread like the board's non-walk clips) ----
 const prep = (q) => spread(grow(q), 1.3);
-const REST = { ...GUARD, aF: [0.05, 0.95, 0], carry: 0 };   // the guard: mace held up before him (hail and point act from it)
+const REST = { ...GUARD, aF: [0.05, 0.95, 0], carry: 0, grip: GRIP };   // the guard: mace held up before him (hail and point act from it)
 // Osric's session: the RELAXED idle (the board's IDLE_POSE): the near arm hangs, the mace hangs head-down by his leg, the
 // book hand at his side. Every one-shot starts and ends on it: talk and nod stay in it; hail and point blend from it into
 // their guard-based keys over their first fifth and back over their last fifth (fromIdle), so nothing pops.
@@ -174,12 +174,12 @@ const CLIPS0 = {
       { t: 0, p: REST },
       { t: 0.12, e: "io", p: { ...REST, drop: 0.5, lean: 0.03, hy: 0.4, twist: 0.1, aN: [1.1, 0.88, 0] } },
       { t: 0.25, e: "in", p: { ...REST, drop: 0.1, rise: 0.5, aN: [1.84, 1, 0], raise: 1 } },
-      { t: 0.26, e: "lin", p: { ...REST, drop: 0.08, rise: 0.55, aN: [1.85, 1, 1], raise: 1 } },
-      { t: 0.36, e: "out", p: { ...REST, rise: 1.3, lean: -0.05, hx: -0.15, hy: -0.4, twist: -0.18, aN: [1.97, 0.89, 1], aF: [0.15, 0.93, 0], raise: 1 } },
-      { t: 0.46, e: "io", p: { ...REST, rise: 1.0, lean: -0.035, hy: -0.3, twist: -0.13, aN: [1.9, 0.92, 1], aF: [0.1, 0.94, 0], raise: 1 } },
-      { t: 0.58, e: "io", p: { ...REST, rise: 1.1, lean: -0.04, hy: -0.3, twist: -0.15, aN: [1.92, 0.91, 1], aF: [0.12, 0.94, 0], raise: 1 } },
-      { t: 0.68, e: "io", p: { ...REST, rise: 0.8, lean: 0.03, hx: 0.3, hy: 0.9, twist: -0.1, aN: [1.9, 0.92, 1], raise: 1 } },
-      { t: 0.77, e: "in", p: { ...REST, rise: 0.5, lean: 0.01, hy: 0.3, aN: [1.85, 1, 1], raise: 1 } },
+      { t: 0.26, e: "lin", p: { ...REST, drop: 0.08, rise: 0.55, aN: [1.92, 0.99, 0], grip: -1.4, raise: 1 } },
+      { t: 0.36, e: "out", p: { ...REST, rise: 1.3, lean: -0.05, hx: -0.15, hy: -0.4, twist: -0.18, aN: [2.3, 0.95, 0], grip: -0.65, aF: [0.15, 0.93, 0], raise: 1 } },
+      { t: 0.46, e: "io", p: { ...REST, rise: 1.0, lean: -0.035, hy: -0.3, twist: -0.13, aN: [2.2, 0.96, 0], grip: -0.7, aF: [0.1, 0.94, 0], raise: 1 } },
+      { t: 0.58, e: "io", p: { ...REST, rise: 1.1, lean: -0.04, hy: -0.3, twist: -0.15, aN: [2.24, 0.955, 0], grip: -0.68, aF: [0.12, 0.94, 0], raise: 1 } },
+      { t: 0.68, e: "io", p: { ...REST, rise: 0.8, lean: 0.03, hx: 0.3, hy: 0.9, twist: -0.1, aN: [2.2, 0.96, 0], grip: -0.7, raise: 1 } },
+      { t: 0.77, e: "in", p: { ...REST, rise: 0.5, lean: 0.01, hy: 0.3, aN: [1.92, 0.99, 0], grip: -1.4, raise: 1 } },
       { t: 0.78, e: "lin", p: { ...REST, rise: 0.45, lean: 0.01, hy: 0.28, aN: [1.84, 1, 0], raise: 1 } },
       { t: 0.88, e: "out", p: { ...REST, drop: 0.4, lean: 0.025, hy: 0.3, twist: 0.06, aN: [1.3, 0.96, 0] } },
       { t: 0.95, e: "io", p: { ...REST, drop: 0.1, hy: 0.05, aN: [1.46, 0.99, 0] } },
@@ -247,7 +247,7 @@ for (const [name, clip] of Object.entries(CLIPS0)) {
   const sh = springTrack(clip, BONES, (sk) => sk.hdN, { hz: 2.2, zeta: 0.3 }), sf = springTrack(clip, BONES, (sk) => sk.hdF, { hz: 2, zeta: 0.3 });
   // a one-shot clip hands back to the idle at rest: the springs' throw fades out over its last 15%
   if (!clip.loop) for (let f = 0; f < clip.n; f++) { const k = 1 - ss((f / (clip.n - 1) - 0.85) / 0.15); for (const a of [sp[f], sh[f], sf[f]]) { a[0] *= k; a[1] *= k; } }
-  const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: checkSide, draw: (s, F, f) => drawCut(s, F, { ms: clip.ms, dl: clip.dl, gain: clip.gain, S: { p: sp[f], h: sh[f], f: sf[f] } }) });
+  const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: checkSideArm, draw: (s, F, f) => drawCut(s, F, { ms: clip.ms, dl: clip.dl, gain: clip.gain, S: { p: sp[f], h: sh[f], f: sf[f] } }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = out;

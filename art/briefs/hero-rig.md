@@ -484,3 +484,12 @@ draws over the cape (z 0.7). The sweep's away legs were already the walk-away le
 Then (owner, relayed by the Hale session: "pixels that go towards the middle when his foot hits the ground. Makes him look
 pidgeon toed. Aldric has the same issue"): the planted end-on stamps FOOT_F2 / HEEL are 9 wide on ax 4 (were 8, reaching a
 column further inward on the screen-right foot), as Hale's. 0 problems.
+Osric's second pass (owner, relayed from Ysolde's session: use the folded-hood LOGIC on Osric "but keep the design language of
+osric"; then "i actually like the shape of the front of his hood right now ... Just apply the logic of the movement"; "blend the
+attack in from the relaxed stance"; "the arm also bends the wrong way on the sanctuary"). `-v13` = what the owner saw before. Done,
+same artist, reviewed by the lead: the cowl's front shape kept (`CHEST_FRONT`, v13's pixels), toward / away the chest and cowl share
+the head's whole-pixel column and row (eye-to-clasp identical every frame); from the side the cowl's back hump cut to 1 px past the
+habit, the near arm always over it; attack wrapped in `fromIdle` (in over the first 18%, back to the idle by 88%); Sanctuary's and
+the cut hail's raised arm no longer flips (aN reach 0.95-0.99, a per-key mace `grip`), and `checkArm` in both files fails a bent near
+arm whose elbow rises above the shoulder-hand line. Weak, labelled (`art/briefs/hero-rig-notes-osric-3.json`): the attack's backswing
+frame shows only the ball past his back; Sanctuary / Consecrate still start from the old guard (owner asked whether to blend).
