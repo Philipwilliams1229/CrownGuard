@@ -484,11 +484,16 @@ const drawView = (sh, F, s) => {
     // its collar, folds and lower corners show either side of and below the hair
     sh.stamp(BMANTLE, cx, C[1] + by, 6.5, { ax: 8, ay: 2, ...MB });
     sh.stamp(BHAIR_TOP, V.N[0], C[1] + by, 7, { ax: 3, ay: 3 });
-    // the hair below the tie: a chain swinging side to side a beat behind the sway, the swing growing root -> tip (cap
-    // 2 px, owner note 2026-12-14), the tip split in two locks
-    const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 1.6, 4, 400, 20, 2)(ph), nx = V.N[0];
-    sh.poly([[nx - 2.5, C[1] + by + 3], [nx + 3.5, C[1] + by + 3], [nx + 3.5 + g0 * 0.3, C[1] + 8], [nx + 3 + g1 * 0.6, C[1] + 12], [nx + 2.2 + g2 * 0.8, C[1] + 15.5], [nx + 1.6 + g3, C[1] + 18.2], [nx + 0.6 + g3 * 0.9, C[1] + 16.4], [nx - 0.6 + g3, C[1] + 17.6], [nx - 1.6 + g2 * 0.8, C[1] + 15.5], [nx - 2.5 + g1 * 0.6, C[1] + 11], [nx - 3 + g0 * 0.3, C[1] + 7]], HAIR, 6.9, { body: "hair" });
-    sh.line([nx + 0.5, C[1] + 4], [nx + 0.6 + g3 * 0.9, C[1] + 15.5], "H", 6.95);
+    // the hair below the tie (owner, 2026-12-14: "the walking away looks unchanged"): a FULL fall down her back over the
+    // hood, widening from the tie to the shoulder blades and tapering to a two-lock tip; it swings side to side a beat
+    // behind the walk's sway, the swing growing root 0 -> tip 1 (tip about +-3 px, alternating with the steps). Painted as
+    // the idle: pale I body, H on the shaded right / underside, an H strand into the split, an h shade down the right lock.
+    const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 2.6, 4, 300, 16, 3)(ph), nx = V.N[0], ty = C[1] + by;
+    const bw = (v, k) => v * k;                                                      // how much of the swing a row takes
+    sh.poly([[nx - 2.5, ty + 3], [nx + 3.5, ty + 3], [nx + 4.6 + bw(g0, 0.3), ty + 6], [nx + 5.4 + bw(g1, 0.55), ty + 10], [nx + 5 + bw(g2, 0.8), ty + 14], [nx + 3.6 + g3, ty + 17.5], [nx + 2.6 + g3, ty + 20], [nx + 1.1 + g3 * 0.95, ty + 17.6], [nx - 0.6 + g3, ty + 19.4], [nx - 2.6 + bw(g2, 0.85), ty + 16], [nx - 4.2 + bw(g1, 0.6), ty + 11], [nx - 4.2 + bw(g0, 0.3), ty + 7], [nx - 3.4, ty + 4.5]], HAIR, 6.9, { body: "hair" });
+    sh.line([nx + 0.5, ty + 4], [nx + 1.1 + g3 * 0.95, ty + 17], "H", 6.95);
+    sh.line([nx - 2 + bw(g0, 0.3), ty + 7], [nx - 1.6 + bw(g2, 0.85), ty + 14], "H", 6.95);
+    sh.line([nx + 3.4 + bw(g1, 0.55), ty + 9], [nx + 2.8 + bw(g2, 0.9), ty + 15], "h", 6.95);
     sh.stamp(BHEAD, V.N[0], V.N[1] + by, 8, { ax: 7, ay: 12 });
   }
   return V;
