@@ -306,7 +306,7 @@ export function buildWorld(L, opt = {}) {
     // the Eldscarp: the Crownlands stand on a plateau above the Greenwood, its face broken by noise; it fades out
     // toward the fen (no step at the Sallow Marshes)
     const sg = soft[SOFT_GC][k];
-    if (sg === sg) { PL[k] = { a: 1.5, b: 4.6, c: 3.5 }[blend] * sstep(-3, 5, sg + (fbm(x / 40, y / 40, 19, 3) - 0.5) * 34 + (vn(x / 9, y / 9, 18) - 0.5) * 6) * rise * clamp(1 - 1.4 * regW[2][k]); h += PL[k]; }
+    if (sg === sg) { PL[k] = { a: 1.5, b: 4.6, c: 2.4 }[blend] * sstep(-3, 5, sg + (fbm(x / 40, y / 40, 19, 3) - 0.5) * 34 + (vn(x / 9, y / 9, 18) - 0.5) * 6) * rise * clamp(1 - 1.4 * regW[2][k]); h += PL[k]; }
     // a massif: a broad foothill skirt with spurs, a crest of summits and cols, tapering at the ends; the highest of
     // every chain segment in reach; the passes carved as saddles
     let top = 0;
@@ -822,7 +822,7 @@ function groundLayer(S, W) {
         if (wC > 0.5 + (bay(ax, ay) - 0.5) * 0.5 + n1 * 0.35) {
           let td = 0.5 + (t - 0.5) * 0.8; if (ridged(x / 18, y / 18, 607, 2) < 0.32) td -= 0.16;
           const heath = fbm(x / 26, y / 26, 609, 3) + n1 * 0.15 < 0.42;            // heath in broad patches on the tops
-          col = grade(pick(sl > 0.34 ? CHALK : heath ? HEATH : DOWNS, td, ax, ay), td, sun); noTree = 0;
+          col = grade(pick(sl > 0.6 && n1 > -0.1 ? CHALK : heath ? HEATH : DOWNS, td + (sl > 0.3 ? 0.1 : 0), ax, ay), td, sun); noTree = 0;
         }
       }
     }

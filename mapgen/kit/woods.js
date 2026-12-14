@@ -486,4 +486,4 @@ function woodsLayer(S, W) {
 // SECOND module with its own registry) should also call install(M) with the world module it paints with.
 register("woods", woodsLayer, "roads");
 export function install(M) { M.register("woods", woodsLayer, "roads"); }
-export { woodsLayer, prep as _prep };
+export { woodsLayer };
