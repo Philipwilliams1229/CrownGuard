@@ -27,3 +27,15 @@ head is turned, and the cheek is one flat tone: it reads as a mask stuck on the 
 
 ## Report (short, plain words)
 What the face is, how it reads at 1x / 3x / zoomed, the checker result, honest weak spots.
+
+## Round 2 (owner on A2: "ah now the chin is too short. Find a middle ground. And the nose is still long, you just brought up the cheek to match. Give me 3 interpretations of these directions")
+History: `face-a.js` (chin too long, mouth not visible, nose too long), `face-a2.js` (chin a row shorter: now TOO short;
+2-px rose mouth: keep; nose "smaller" only because the cheek line was raised next to it: the nose itself is still long).
+Each version starts from `concept/hero-rig-wren-face-a2.js`, file `concept/hero-rig-wren-face-a3-<n>.js`, tag `rigwrenfacea3<n>`.
+- CHIN: a middle ground between A's and A2's (look at both at 14x; a whole row is the step, so the middle comes from shape:
+  where the chin's point sits, how soon the jaw turns back, the underside's slope).
+- NOSE: truly shorter: the distance from the eye line down to the tip is less (the tip higher, nearer the eyes), the bump
+  small; do NOT just move the cheek or face edge to hide it. Measure it: rows from the lash to the nose tip, A2 vs yours.
+- MOUTH: keep 2 px of rose, visible, under the nose.
+- Everything else as A2; check `node scripts/hero-rig-check.mjs wren-face-a3-<n>` 0 problems; look at the head at 14x
+  beside face-a, face-a2 and her FRONT face, and at 1x / 3x. Report: rows lash-to-nose-tip and chin length, A / A2 / yours.
