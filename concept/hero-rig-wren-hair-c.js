@@ -176,12 +176,24 @@ const armOf = (sh, s, e, hd, z, far) => {
 };
 // the bow, the idle's 4 px stave: turned by `bow` about the grip; drawn, the tips come back and the limbs bend deeper
 const BOW_R = [1.5, 2, 2.2, 2, 1.5];
+// HAIR C, the side: a round knot low on the back of the head, over the hair (its own line), lit upper left, a wrap groove
+const KNOT_S = [
+  ".aaaa.",
+  "aooHha",
+  "aoHhha",
+  "aHhHha",
+  "ahhhha",
+  ".aaaa.",
+];
 // the head's soft parts: the ponytail (hair below the ear) and the feather, chains whose tips trail 2-4 px (point 4).
 // tx / ty: how far the tips are thrown back / down this frame
 const softHead = (sh, N, z, tx, ty) => {
   const hx = N[0], hy = N[1];
-  const root = [hx - 5.5, hy - 4], mid = [hx - 6 + tx * 0.45, hy - 1 + ty * 0.4], tip = [hx - 6.5 + tx, hy + 2 + ty];
-  sh.tube([root, mid, tip], [2.1, 2, 1.3], "hHo", z, { body: "hair", weld: 5, lit: (u) => u < 0.4 });
+  // HAIR C: no ponytail. The knot sits low on the back of the head (KNOT_S, a beat of nothing: it rides the head); under it
+  // one short loose wisp at the nape trails the step (its tip thrown back and down by half the old tail's throw)
+  const wr = [hx - 8, hy - 2.5], wt = [hx - 8.5 + tx * 0.45, hy + 0.5 + ty * 0.5];
+  sh.tube([wr, wt], [1.1, 0.8], "hHo", z, { body: "hair", weld: 2, lit: () => false });
+  sh.stamp(KNOT_S, hx, hy, z + 0.25, { ax: 10, ay: 7 });
   const fb = [hx - 3.5, hy - 14], fm = [hx - 5.2 + tx * 0.3, hy - 16 + ty * 0.2], ft = [hx - 7 + tx * 0.7, hy - 17.6 + ty * 0.4];   // a row up with the hat
   sh.tube([fb, fm], [1.5, 1.5], "cCC", z + 0.3, { lit: () => true });
   sh.tube([fm, ft], [1.5, 1.2], "rRR", z + 0.31, { lit: () => true });
@@ -409,10 +421,23 @@ const drawFront = (sh, F) => {
 // Her right (near) side is on screen-RIGHT from behind; the bow is in her LEFT fist, screen-left.
 // The BACK stack (art/briefs/views-artist.md; here higher z = nearer us = further behind her):
 //   1 bow, 2-2.5 legs, 3.6 fists, 4.3 arms, 5 cloak + mantle + quiver, 5.6 ponytail, 6 head.
-export const BK_HEAD = cut(BK0, { 0: [10, 24], 1: [10, 24], 2: [10, 24], 3: [10, 24], 4: [10, 24], 5: [10, 24], 6: [10, 24], 7: [10, 24], 8: [10, 24], 9: [10, 24], 10: [11, 24], 11: [11, 22], 12: [11, 22], 13: [11, 22], 14: [11, 22], 15: [11, 22], 16: [11, 22] });   // x0 = 10, y0 = 0
+const BK_HEAD = cut(BK0, { 0: [10, 24], 1: [10, 24], 2: [10, 24], 3: [10, 24], 4: [10, 24], 5: [10, 24], 6: [10, 24], 7: [10, 24], 8: [10, 24], 9: [10, 24], 10: [11, 24], 11: [11, 22], 12: [11, 22], 13: [11, 22], 14: [11, 22], 15: [11, 22], 16: [11, 22] });   // x0 = 10, y0 = 0
 for (const [j, r] of [[11, "aooHHHHHHhha"], [12, "aooHHHHHHhha"], [13, "aooHHHHHHhha"], [14, "aooHHHHHhhha"], [15, "..aoHHHHhha."], [16, "..aaaGGggaa."]]) BK_HEAD[j] = BK_HEAD[j].slice(0, 1) + r + BK_HEAD[j].slice(13);
 // the hat a row higher (owner): a hair row opens under the hat's rim (the head grows by a row; anchor row 18)
 BK_HEAD.splice(11, 0, BK_HEAD[11]);
+// HAIR C from behind: the back of the head is hair SWEPT DOWN into a round knot at the nape (no more flat disc): lit strands
+// on the upper left, darker ones on the right, all running in toward the knot; the knot (cols 3-10, rows 13-18) has its own
+// line, a lit cap on its upper left and a wrap groove curling across it; it sits on the cowl's top edge
+for (const [j, r] of [
+  [11, ".aooooHHHHhha.."],
+  [12, ".aoHoooHHhHha.."],
+  [13, ".aooHooHhHhha.."],
+  [14, ".aHoaaaaahHha.."],
+  [15, ".aHaoooHHahha.."],
+  [16, "..aaoHhhhaha..."],
+  [17, "...aHHHhhaa...."],
+]) BK_HEAD[j] = r;
+BK_HEAD.push("...ahhhhha.....", "....aaaaa......");
 const BK_TIP = [0, 2, 10, 14];        // the feather's tip (stamp rows / cols)
 const BK_BODY = (() => {
   const rows = cut(BK0, { 10: [23, 28], 11: [23, 28], 12: [23, 28], 13: [23, 28], 14: [23, 28], 15: [23, 28], 16: [23, 28], 17: [8, 28], 18: [8, 28], 19: [8, 28], 20: [8, 28], 21: [8, 28], 22: [10, 26], 23: [10, 26], 24: [10, 26], 25: [10, 26], 26: [9, 26], 27: [9, 26], 28: [10, 25], 29: [10, 26], 30: [10, 26], 31: [10, 26], 32: [10, 26], 33: [10, 26], 34: [10, 26], 35: [10, 26], 36: [10, 26], 37: [10, 26], 38: [10, 26] });   // x0 = 8, y0 = 10 (the quiver's fletchings stand from row 10)
@@ -484,8 +509,13 @@ const drawBack = (sh, F) => {
   const sw = Math.sin(F.ph * TAU - 1.2), tx = sw > 0.45 ? 1 : sw < -0.45 ? -1 : 0, ty = Math.sin(F.ph * TAU * 2 - 1.9) > 0.5 ? 1 : 0;
   // the ponytail: a chain from under the tie, its tip thrown 2-3 px side to side and lifted a beat after each step
   const s2 = Math.sin(F.ph * TAU * 2 - 1.9), nx = V.N[0], ny = V.N[1] + by;
-  sh.tube([[nx, ny - 0.5 + Math.round(R.clamp((F.lag1.N[1] - sk.N[1]) * 0.8, -1, 1))], [nx + sw * 1.2, ny + 2.5 + s2 * 0.4], [nx + sw * 2.6, ny + 5.5 + s2]], [1.6, 1.6, 1.1], "hHo", 5.6, { lit: (u) => u < 0.4 });
   const late = Math.round(R.clamp((F.lag1.N[1] - sk.N[1]) * 0.8, -1, 1));
+  // HAIR C: the knot rides the head (in BK_HEAD); two short loose wisps slip out under it at the nape, one each side, and
+  // flick a beat behind the step: thrown out to the side the swing goes, lifted a pixel after each footfall
+  for (const [x0, k] of [[-4.5, 1], [3, 1]]) {
+    const r0 = [nx + x0, ny - 1 + late], t0 = [nx + x0 + (x0 < 0 ? -0.5 : 0.5) + sw * 1.4 * k, ny + 2.5 + late + s2 * 0.6];
+    sh.tube([r0, t0], [1.6, 1.2], x0 < 0 ? "hHo" : "hHH", 5.6, { lit: () => true });
+  }
   sh.stamp(nudge(BK_HEAD, BK_TIP, Math.sin(F.ph * TAU * 2 - 1.9) < -0.35 ? 1 : 0), V.N[0], V.N[1] + by + late, 6, { ax: 7, ay: 18 });
   return V;
 };

@@ -343,6 +343,40 @@ const FRONT_BLINK0 = FRONT_HEAD.map((r, j) => (j === 11 ? r.replace("Ci", "aa").
 // the hat a row higher (owner): the crown and brim move up a row (the stamp's empty top row goes), a forehead row opens under the brim
 const raiseFront = (rows) => [...rows.slice(1, 10), ".aoHkSSSSSSssHha.", ...rows.slice(10)];
 const FRONT_UP = raiseFront(FRONT_HEAD), FRONT_BLINK = raiseFront(FRONT_BLINK0);
+// VERSION D, LOOSE SHOULDER-LENGTH WAVES (art/briefs/wren-hair.md): no ponytail; the hair is worn down. From under the cap it
+// falls beside the face in wavy locks to just past the shoulders, over the cowl, the ends curling out. Toward us: the stamp is
+// FRONT_UP padded two columns each side ('#' = the approved head's own pixel: hat, face and neck untouched), the hair drawn
+// round it. Each side two locks (an outer one and one beside the jaw) split by a dark between them, lit on the upper left of
+// each lock; her left (screen-right) side a tone darker, away from the light. Anchor col 10, row 17. Rows 18-23 hang over the cowl.
+const FRONT_D_TPL = [
+  "#####################", "#####################", "#####################", "#####################", "#####################",
+  "#####################", "#####################", "#####################", "#####################",
+  "...aoH#########Hha...",   // 9
+  "...aoH#########HHha..",   // 10
+  "..aooH#########HHha..",   // 11
+  "..aoHH#########Hhha..",   // 12
+  "..aHHh#########hHa...",   // 13
+  "...aoHh#######hHHa...",   // 14
+  "..aoHHhhh####hHHhha..",   // 15
+  "..aHHHhH#####hHhHHa..",   // 16
+  "...aHHhH#####hHhHha..",   // 17
+  "..aoHhaHa...aHhaHha..",   // 18
+  "..aHHaaha....ahaHha..",   // 19
+  ".aoHHa.a......aaHha..",   // 20
+  ".aHHha.........aHha..",   // 21
+  "aHHa...........aHHa..",   // 22
+  "aaa.............aa...",   // 23
+];
+const padHead = (base) => FRONT_D_TPL.map((t, j) => [...t].map((ch, i) => (ch === "#" ? (base[j] || "")[i - 2] || "." : ch)).join(""));
+const FRONT_D = padHead(FRONT_UP);
+// the hanging ends (rows 20-23) swing a beat behind the step, 1 px side to side, the two sides out of step; the screen-right
+// ends never swing outward (the bowstring stands a pixel past them). The part over the cowl (rows 18-23) is drawn again over
+// the near arm: the hair lies on the front of her shoulder.
+const frontHairD = (ph) => {
+  const sl = Math.sin(ph * TAU - 1.2), sr = Math.sin(ph * TAU - 2.3), q = (v) => (v > 0.45 ? 1 : v < -0.45 ? -1 : 0);
+  const rows = nudge(nudge(FRONT_D, [20, 23, 0, 9], q(sl)), [20, 23, 11, 20], Math.min(0, q(sr)));
+  return { head: rows, over: rows.map((r, j) => (j < 18 ? ".".repeat(r.length) : r)) };
+};
 // toward us: the feather stands up off the crown's right and trails back (up the screen it cannot go: it rakes to the
 // right and bobs), the ponytail hangs behind the head and swings out past her left jaw a beat after each step
 const softFront = (sh, N, z, tx, ty) => {
@@ -350,8 +384,7 @@ const softFront = (sh, N, z, tx, ty) => {
   const fb = [hx + 2, hy - 15], fm = [hx + 3.6 - tx * 0.2, hy - 17.2 + ty * 0.2], ft = [hx + 5 - tx * 0.45, hy - 18.6 + ty * 0.4];
   sh.tube([fb, fm], [1.5, 1.5], "cCC", z - 0.3, { lit: () => true });
   sh.tube([fm, ft], [1.5, 1.2], "rRR", z - 0.29, { lit: () => true });
-  const root = [hx + 4.5, hy - 5], mid = [hx + 5.5 - tx * 0.25, hy - 1.5], tip = [hx + 5.5 - tx * 0.6, hy + 1.5 + ty * 0.6];
-  sh.tube([root, mid, tip], [2, 1.9, 1.3], "hHh", z - 0.4, { body: "hair", weld: 5, lit: () => false });
+  // version D: no ponytail (the loose locks are in the head stamp, FRONT_D)
 };
 // owner: "she rocks just a bit too much side to side in the towards and away walking": view sway 0.55 -> 0.2, the shift over
 // the planted foot x0.4, the cape's side swing halved toward us and from behind, the back mantle no longer jogs on its own
@@ -399,8 +432,10 @@ const drawFront = (sh, F) => {
   sh.stamp(CHEST, ux, cyF, 5.1, { ax: 7, ay: 3, ...GREEN });
   const hN0 = [V.N[0], V.N[1] + by + Math.round(R.clamp((lag1.N[1] - sk.N[1]) * 0.8, -1, 1))];
   softFront(sh, hN0, 6, -(1 + 1.2 * (1 + Math.sin(F.ph * TAU * 2 - 2.2))), step);
-  sh.stamp(FRONT_UP, hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
+  const HD = frontHairD(F.ph);
+  sh.stamp(HD.head, hN0[0], hN0[1], 6, { ax: 10, ay: 17, body: "hair", fill: "hHo" });
   armOf(sh, aN.sh, aN.el, aN.hd, 7, false);
+  sh.stamp(HD.over, hN0[0], hN0[1], 7.2, { ax: 10, ay: 17 });
   return V;
 };
 
