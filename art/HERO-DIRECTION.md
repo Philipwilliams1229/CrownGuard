@@ -80,7 +80,10 @@ the owner's pick: round 9 version 3 with the thin T visor). Look at both before 
 Each keeps the gear and colours it has in the game (see the rig's figure and `concept/hero-r5-<hero>-base.js`).
 - **Sir Aldric** (done, standing pose): closed armet with a thin T visor and a gold brow band, red plume, slate
   steel, a steel shield with a gold chevron, red cloth under the belt, a dark red cape edge, sword held low.
-- **Wren** (archer; body and head PICKED, round 15: `concept/hero-new-wren-jaw-2.js`): leather and forest green, the
+- **Wren** (archer; DONE in her own session, 2026-12-14, owner: "shes done!": `concept/hero-rig-wren.js` + `-cut.js`, frozen
+  as `-v15.js`: a long braid, a darker forest-green cape and cowl of their own, dark brown riding boots, grey-brown trousers,
+  lighter warm skin, the hat a row higher, today's side face with a 2-px rose mouth; details `art/briefs/hero-rig.md`
+  "Wren's own session". Picked idle, round 15: `concept/hero-new-wren-jaw-2.js`): leather and forest green, the
   hunting cap and feather the owner chose, a longbow, a quiver. A neck, a waist and hips (not a block), a chin that
   overhangs the neck, a face with a profile and a small mouth. Slimmer than Aldric, the same height.
 - **Brother Osric** (battle friar; `concept/hero-new-osric-2.js`): a brown habit with a cowl, a rope belt, a mace, a
