@@ -40,6 +40,19 @@ window.world = W; window.M = M;
 // the items (sprites) one window stood up, for the checks: [{ x, y, foot, id, by }]
 window.items = (win, px = 4) => M.paintWindow(W, win, px, "noon").S.items.map((it) => ({ x: it.x, y: it.y, foot: it.foot || 0, id: it.id || "", fx: it.fx, fy: it.fy, h: it.s.h, w: it.s.w }));
 window.stops = () => W.stops;
+// every stop's marker clear (the paint run's check): a sprite taller than 3 px standing over a stop's spot or its marker's
+// box, by the kit's own keep-out rule (sites.js hidesStop); bridges and other road pieces (onRoad) count too
+window.stopHits = () => {
+  const out = [], hs = W.kit && W.kit.sites && W.kit.sites.hidesStop; if (!hs) return { n: 0, hits: [{ id: "no sites.hidesStop" }] };
+  for (const st of W.stops) {
+    const S = M.paintWindow(W, [st.x - 16, st.y - 8, st.x + 16, st.y + 34], 4, "noon").S;
+    for (const it of S.items) {
+      if (!it.s || hs(W, it.x, it.y, it.s.h, it.s.w, 4) !== st.id) continue;
+      out.push({ stop: st.id, id: it.id || "?", x: +it.x.toFixed(1), y: +it.y.toFixed(1) });
+    }
+  }
+  return { n: W.stops.length, hits: out };
+};
 // THE TILE GRID (scripts/worldmap-tiles.cjs): window (c, r) of `u` units with a gutter of `g` units on every side, kept
 // in memory so its gutter can be compared with its west and north neighbours' (every seam on the map, pixel by pixel);
 // returns its core cut into 512-px tiles (PNG base64) and the two seams' counts

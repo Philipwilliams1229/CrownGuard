@@ -1,0 +1,327 @@
+{
+ "prefix": "p1_",
+ "eyebrow": "Crownguard world map: the painting run",
+ "h1": "The continent, painted",
+ "before": "/private/tmp/claude-501/s/882011115843/scratchpad/before/continent_noon_z2.png",
+ "after": "continent_noon_z2.png",
+ "contWidth": 2400,
+ "intro": [
+  "The layout you liked is now painted at noon. The map has its ground, rivers and lakes, the march's roads and bridges, woods, fields and hedges, villages and towns, and a place at every one of the sixty levels. The level 8 seat and the boss seat in each area are the biggest places there. The three boat crossings are drawn as dotted sea routes.",
+  "Four painters worked one area each, then the pieces were joined and one advisor pass fixed the worst spots. Every picture below can be drawn on. Tap \"Levels hidden\" to lay the sixty levels over the pictures. This is still not in the game: the map screen comes after you have looked."
+ ],
+ "areas": [
+  {
+   "title": "The Greenwood",
+   "did": "Summer country from the far south up to the north tip. Fields are hedged all round and lie inside the meadow's colours. Villages are built along their lanes with a croft behind each house. The Barrowfields is a walled burgh held by goblins, with a burnt quarter and their camp outside the wall (level 8). The Goblin Warrens is a hill riddled with burrows (the boss). Every other level has a place of its own, and there are ruins on the headlands.",
+   "weak": [
+    "Field edges have small notches in places.",
+    "The Warrens' burrows read as box huts when zoomed out.",
+    "The Barrowfields' burnt houses read as grey boxes, and the camp's tents stand in loose rows.",
+    "Kingstones has a cistern where a small lake should be.",
+    "Ravenscar sits on a beach, not a cliff."
+   ],
+   "pics": [
+    {
+     "id": "gw_area",
+     "file": "pg_area_gw.png",
+     "rect": [
+      40,
+      140,
+      700,
+      1200
+     ],
+     "width": 1320,
+     "title": "The whole Greenwood"
+    },
+    {
+     "id": "gw_barrow",
+     "file": "pg_barrow.png",
+     "rect": [
+      160,
+      680,
+      320,
+      800
+     ],
+     "title": "The Barrowfields (level 8)",
+     "k": 0.4
+    },
+    {
+     "id": "gw_warrens",
+     "file": "pg_warrens.png",
+     "rect": [
+      532,
+      212,
+      692,
+      332
+     ],
+     "title": "The Goblin Warrens (the boss)",
+     "k": 0.4
+    },
+    {
+     "id": "gw_delta",
+     "file": "p3f_delta.png",
+     "rect": [
+      330,
+      1080,
+      530,
+      1230
+     ],
+     "title": "Where the Greenwood meets the fen",
+     "text": "The meadow fades into the fen through its palest tone.",
+     "k": 0.5
+    }
+   ]
+  },
+  {
+   "title": "The Rimewater",
+   "did": "Snow with blue-violet shade, rock by the rock rule, snow-plastered sea cliffs with shingle at their foot, frozen lakes, and pack ice gathered in the bays with open sea between. Glacier Foot is the jarl's ring-fort on a knoll by the glacier's lake, with a war camp beside it and the ice tongue calving into the water (level 8). Jarlshall is a great hall inside a squared palisade on the Ness, with a harbour street, boathouses and longships (the boss). It looks nothing like Glacier Foot. Every other level has its own stead, and there is a harbour town on the north coast.",
+   "weak": [
+    "The Greywall's corner at the bay reads as one snow massif with dark faces; its peaks are not crisp.",
+    "The glaciers keep the old straight banded look.",
+    "Where the snow meets the Crownlands, a straight dark diagonal still shows. It is a mountain range drawn right on the border line, and fixing it means reshaping that range in the layout.",
+    "Houses are a little smaller than in the close-up patches."
+   ],
+   "pics": [
+    {
+     "id": "rime_area",
+     "file": "pg_area_rime.png",
+     "rect": [
+      480,
+      0,
+      1480,
+      960
+     ],
+     "width": 1320,
+     "title": "The whole Rimewater"
+    },
+    {
+     "id": "rime_glacier",
+     "file": "pg_glacier.png",
+     "rect": [
+      1096,
+      311,
+      1256,
+      431
+     ],
+     "title": "Glacier Foot (level 8)",
+     "k": 0.4
+    },
+    {
+     "id": "rime_jarl",
+     "file": "pg_jarl.png",
+     "rect": [
+      1232,
+      710,
+      1392,
+      830
+     ],
+     "title": "Jarlshall on the Jarl's Fjord (the boss)",
+     "k": 0.4
+    },
+    {
+     "id": "rime_border",
+     "file": "p3f_rimecrown.png",
+     "rect": [
+      900,
+      500,
+      1100,
+      650
+     ],
+     "title": "Where the snow meets the Crownlands",
+     "text": "The snow line follows the cold now, not the region's border. The straight dark line is the weak spot named above.",
+     "k": 0.5
+    }
+   ]
+  },
+  {
+   "title": "The Hollowfen",
+   "did": "The fen is laid in bands by distance to water: reed along every river and creek, then a paler wet meadow, then dark moss mires with a few black pools in the middle of each block, so the river network shows from far up. Wightwood is a half-drowned keep-town on a holm in the Wight Pool, ringed by a dead wood (level 8). The Throne of Dust has its upper ward on the Crownlands' step and its outer ward on the blighted dust (the boss). Every other level has its own place, and there is a port town, Saltmouth, an abbey, and peat-cutters by an old drain in the west.",
+   "weak": [
+    "The march runs nearly straight across the flat fen.",
+    "The delta's channels look a little combed.",
+    "The lakes are still fairly clean ovals; Wightwood's two pools look alike.",
+    "The Throne's dust has a soft, airbrushed edge.",
+    "Stone in the fen's places reads pale."
+   ],
+   "pics": [
+    {
+     "id": "hl_area",
+     "file": "pg_area_hollow.png",
+     "rect": [
+      340,
+      1080,
+      1520,
+      1430
+     ],
+     "width": 1320,
+     "title": "The whole Hollowfen"
+    },
+    {
+     "id": "hl_wight",
+     "file": "pg_wight.png",
+     "rect": [
+      870,
+      1230,
+      1030,
+      1350
+     ],
+     "title": "Wightwood (level 8)",
+     "k": 0.4
+    },
+    {
+     "id": "hl_throne",
+     "file": "pg_throne.png",
+     "rect": [
+      960,
+      1065,
+      1120,
+      1185
+     ],
+     "title": "The Throne of Dust (the boss)",
+     "k": 0.4
+    },
+    {
+     "id": "hl_fen",
+     "file": "p3f_fen.png",
+     "rect": [
+      1150,
+      1150,
+      1350,
+      1300
+     ],
+     "title": "The fen close up",
+     "k": 0.5
+    }
+   ]
+  },
+  {
+   "title": "The Crownlands",
+   "did": "Autumn country on the plateau, with dense hedged farmland, woods with glades and rides, rocky step faces with gullies, and sea cliffs along the bay. Ironmouth is a long walled river town with a gatehouse on the march's bridge, a chain boom across the river and a foundry (level 8). Kingshold is the walled city on its river island with the dark citadel rock (the boss). The Marshal's Wall stands on the gorge rim, the Kestrel sea-keep is on the islet in the bay, and Brinewick is on the shore. Every other level has its own place, and the north plateau has the ruins of Greyhelm Castle and an abbey.",
+   "weak": [
+    "Seen whole, the ruins and outposts are small, and Blackcliff's and Undercliff's villages read thin.",
+    "Pale dashes show where scree meets the step faces in places.",
+    "A ploughed field can sit against a step's edge.",
+    "Kingshold's wall reads roundish.",
+    "Ironmouth's chain boom and smoke are faint.",
+    "The Aldwater changes width where it leaves the Kingsgate Gorge."
+   ],
+   "pics": [
+    {
+     "id": "cr_area",
+     "file": "pg_area_crown.png",
+     "rect": [
+      440,
+      380,
+      1120,
+      1150
+     ],
+     "width": 1320,
+     "title": "The whole Crownlands"
+    },
+    {
+     "id": "cr_ironmouth",
+     "file": "pg_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "Ironmouth (level 8)",
+     "k": 0.4
+    },
+    {
+     "id": "cr_kingshold",
+     "file": "pg_kingshold.png",
+     "rect": [
+      706,
+      682,
+      866,
+      802
+     ],
+     "title": "Kingshold and the Citadel Gate (the boss)",
+     "k": 0.4
+    },
+    {
+     "id": "cr_vale",
+     "file": "p3f_vale.png",
+     "rect": [
+      380,
+      700,
+      580,
+      850
+     ],
+     "title": "The green vale below the first step",
+     "k": 0.5
+    }
+   ]
+  }
+ ],
+ "checks": [
+  [
+   "Seams between tiles, the whole map",
+   true,
+   "0 px of difference at every seam (60 at the closest zoom, 12 at the middle, 4 at the farthest)",
+   "The map is painted in pieces; every neighbouring pair was compared pixel by pixel where they overlap. No line or jump anywhere."
+  ],
+  [
+   "Nothing built on a road",
+   true,
+   "0 of about 7,500 buildings and props",
+   "Every house, wall, tent and prop was tested against the march, the lanes, tracks and quays at the closest zoom. One peat stack was found on a lane and moved."
+  ],
+  [
+   "Every level's marker clear",
+   true,
+   "60 of 60 clear",
+   "No building or prop stands over the spot where a level's marker sits."
+  ],
+  [
+   "Every river has a source and an end",
+   true,
+   "17 rivers, 0 loose ends",
+   "Each river starts at a lake, glacier, spring or range foot and ends in the sea, a lake or another river."
+  ],
+  [
+   "The layout's own check",
+   true,
+   "0 failures; 11 notes",
+   "The 11 notes are the long marches between levels you already said were fine."
+  ],
+  [
+   "The whole continent bakes",
+   true,
+   "every painting step ran",
+   "No step of the painting failed anywhere on the map."
+  ],
+  [
+   "Advisor pass",
+   true,
+   "4 weak spots found and fixed in one pass; 2 left (listed below)",
+   "Fable looked at the whole continent and six close-ups; the straight snow edge, the fen's camouflage patches, the delta's blotches and the pack ice were fixed."
+  ]
+ ],
+ "weak": [
+  [
+   "Only noon.",
+   "The morning and golden-hour suns are not baked. The plan bakes them after you have looked."
+  ],
+  [
+   "Not in the game yet.",
+   "The tiles are made, but the game's map screen does not read them yet. That is the next step once you say the painting is right."
+  ],
+  [
+   "The Rimewater | Crownlands diagonal.",
+   "A straight dark line where a mountain range lies right on the border. The fix is to bend that range a little inside the snow country, which changes the layout, so it waits for your yes."
+  ],
+  [
+   "Small things at full-map size.",
+   "Ruins, outposts and some villages are a few pixels across when the whole continent is on screen. Close up they read; far out they are specks."
+  ]
+ ],
+ "asks": [
+  "Look the continent over and draw on anything that is off, as before.",
+  "Say whether the snow country's border range can be reshaped (the one layout change this run did not make).",
+  "When the painting is right: the morning and golden suns, then the map screen in the game."
+ ]
+}

@@ -203,3 +203,23 @@ Taken during the run (the lead, 2026-12-13; a LOCAL desktop run, not the cloud):
    would stop the run. Each area is an Opus agent in its own isolated git worktree with its own branch
    (`claude/worldmap-<area>`) and bake port, on the same brief (`art/briefs/worldmap-area-session.md`); its final report
    comes back to the lead, who merges the branch locally.
+16. **The areas' branches were merged one by one as they reported** (2026-12-14): Greenwood (fast-forward), Crownlands,
+   Hollowfen, Rimewater, each with a seam test across its borders on the merged tree (0 px). No conflict: each area
+   touched only its own region file and places.
+17. **The road check walks at 4 px** (`scripts/worldmap-items-check.cjs`, `window.roadHits(win, px)`): the places'
+   sprites draw only from 2 px up, so the old 1 px walk never saw them (the Rimewater's painter found it). Whole map: one
+   peat stack on a lane (moved), then 0 of ~7,500.
+18. **The lead made the advisor's fix pass itself**, in the region files too (the area agents had finished; the fixes were
+   short and exact): one shared cold formula (`coldWander`, kit/core.js) for the ground layer, the planters' snow rule,
+   rime.js and the region pick, which now hands a green or crown pixel to the Rimewater where the cold is past 0.5 (the
+   snow line no longer follows the polygon); rivers crossfade into the Rimewater's water by the cold field (water.js
+   `wcol`); larger, fewer soft-border tongues (`pickRegion`); the fen's bands led by distance to water and the fen pale
+   toward the Greenwood (hollow.js); Greenwood crops decided per block at its centre (greenwood.js `farm`); pack ice
+   gathered in bays with mixed floes and open stretches (rime.js). Seams 0 px after it. **Not done: the advisor's fix
+   1c**, bending the range that lies on the Rimewater | Crownlands border (it changes `layout-final.js`, read-only in
+   this run); the straight dark diagonal there and the Aldwater's width change at the Kingsgate are listed as weak.
+19. **A dead wood keeps only a rare living alder** (woods.js `species`, 4%; was 13% fen willow and alder, which read as
+   green crowns in Wightwood's dead wood).
+20. **Every stop clear** is checked by `scripts/worldmap-stops-check.cjs` (`window.stopHits`, the kit's own `hidesStop`
+   rule at 4 px): 60 of 60 clear.
+21. **The page's pictures are WebP made by ImageMagick** (`magick`): this Mac's ffmpeg has no libwebp.

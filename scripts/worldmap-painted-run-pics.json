@@ -1,0 +1,164 @@
+{
+ "p1_after": {
+  "file": ".shots/map/continent_noon_z2.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p1_before": {
+  "file": "/private/tmp/claude-501/s/882011115843/scratchpad/before/continent_noon_z2.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p1_gw_area": {
+  "file": ".shots/map/pg_area_gw.png",
+  "rect": [
+   40,
+   140,
+   700,
+   1200
+  ]
+ },
+ "p1_gw_barrow": {
+  "file": ".shots/map/pg_barrow.png",
+  "rect": [
+   160,
+   680,
+   320,
+   800
+  ]
+ },
+ "p1_gw_warrens": {
+  "file": ".shots/map/pg_warrens.png",
+  "rect": [
+   532,
+   212,
+   692,
+   332
+  ]
+ },
+ "p1_gw_delta": {
+  "file": ".shots/map/p3f_delta.png",
+  "rect": [
+   330,
+   1080,
+   530,
+   1230
+  ]
+ },
+ "p1_rime_area": {
+  "file": ".shots/map/pg_area_rime.png",
+  "rect": [
+   480,
+   0,
+   1480,
+   960
+  ]
+ },
+ "p1_rime_glacier": {
+  "file": ".shots/map/pg_glacier.png",
+  "rect": [
+   1096,
+   311,
+   1256,
+   431
+  ]
+ },
+ "p1_rime_jarl": {
+  "file": ".shots/map/pg_jarl.png",
+  "rect": [
+   1232,
+   710,
+   1392,
+   830
+  ]
+ },
+ "p1_rime_border": {
+  "file": ".shots/map/p3f_rimecrown.png",
+  "rect": [
+   900,
+   500,
+   1100,
+   650
+  ]
+ },
+ "p1_hl_area": {
+  "file": ".shots/map/pg_area_hollow.png",
+  "rect": [
+   340,
+   1080,
+   1520,
+   1430
+  ]
+ },
+ "p1_hl_wight": {
+  "file": ".shots/map/pg_wight.png",
+  "rect": [
+   870,
+   1230,
+   1030,
+   1350
+  ]
+ },
+ "p1_hl_throne": {
+  "file": ".shots/map/pg_throne.png",
+  "rect": [
+   960,
+   1065,
+   1120,
+   1185
+  ]
+ },
+ "p1_hl_fen": {
+  "file": ".shots/map/p3f_fen.png",
+  "rect": [
+   1150,
+   1150,
+   1350,
+   1300
+  ]
+ },
+ "p1_cr_area": {
+  "file": ".shots/map/pg_area_crown.png",
+  "rect": [
+   440,
+   380,
+   1120,
+   1150
+  ]
+ },
+ "p1_cr_ironmouth": {
+  "file": ".shots/map/pg_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p1_cr_kingshold": {
+  "file": ".shots/map/pg_kingshold.png",
+  "rect": [
+   706,
+   682,
+   866,
+   802
+  ]
+ },
+ "p1_cr_vale": {
+  "file": ".shots/map/p3f_vale.png",
+  "rect": [
+   380,
+   700,
+   580,
+   850
+  ]
+ }
+}
