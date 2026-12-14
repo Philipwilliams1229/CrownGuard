@@ -198,7 +198,14 @@ export const reachFor = (k) => {
   }
   return q;
 };
-export const intent = (k) => {
+export const intent = (k0) => {
+  // rd (0..1): the arms thrown out STRAIGHT at `ra` radians above level (a heave, a toss), blended over the keyed fists
+  let k = k0;
+  if (k0.rd > 0) {
+    const s0 = R.solve(body(k0), BONES), d = [Math.cos(k0.ra || 0), -Math.sin(k0.ra || 0)], r = L_ARM * 0.97;
+    const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    k = { ...k0, gN: lerp2(k0.gN, add(s0.sN, d, r), k0.rd), gF: lerp2(k0.gF, add(s0.sF, d, r), k0.rd), close: 1 };
+  }
   const q = reachFor(k), b = body(q), s = R.solve(b, BONES);
   return { ...b, aN: toArm(s.sN, q.gN), aF: toArm(s.sF, q.gF), gN: q.gN, gF: q.gF, grip: q.grip || q.gN, blink: q.blink || 0, down: q.down || 0, mid: q.mid || 0 };
 };
@@ -219,7 +226,7 @@ const resting = (g, ph, o = {}) => {
   const f = Math.min(7, Math.floor(ph * 8 + 1e-6));
   return { rx: o.rx ?? 0.4, lean: o.lean ?? 0.02, twist: o.twist ?? 1.0, rise: BREATH[f], sink: 0, gN: g, gF: far(g), grip: g, blink: f === BLINK_F ? 1 : 0 };
 };
-const hold = (g, o = {}) => ({ rx: 0.4, lean: 0.02, twist: 1.0, rise: 0, sink: 0, hx: 0, hy: 0, gN: g, gF: far(g), grip: g, down: 0, ...o });
+const hold = (g, o = {}) => ({ rx: 0.4, lean: 0.02, twist: 1.0, rise: 0, sink: 0, hx: 0, hy: 0, gN: g, gF: far(g), grip: g, down: 0, rd: 0, ra: 0, close: 0, ...o });
 const WI = MACHINES.winch;
 const clip = (n, ms, loop, pose, hit) => ({ n, ms, loop, lag: 0.06, pose: (ph) => intent(pose(ph)), ...(hit != null ? { hit } : {}) });
 const keys = (K) => (ph) => R.sampleKeys(K, ph);
@@ -284,8 +291,8 @@ const LOAD = [
   { t: 0.3, e: "io", p: hold(LOAD_PICK, { gF: [LOAD_PICK[0] + 2.2, LOAD_PICK[1]], rx: -0.6, sink: 2.6, lean: 1.1, twist: 0.8, hy: 1, down: 1, close: 1 }) },
   { t: 0.38, e: "io", p: hold(LOAD_PICK, { gF: [LOAD_PICK[0] + 2.2, LOAD_PICK[1]], rx: -0.5, sink: 2.4, lean: 1.05, twist: 0.8, hy: 1, down: 1, close: 1 }) },
   { t: 7 / 13, e: "io", p: hold([6.5, -23], { gF: [8.5, -23], rx: -0.2, sink: 1.2, lean: 0.06, twist: 0.8, close: 1 }) },
-  { t: 9 / 13, e: "in3", p: hold([12, -36], { gF: [13.4, -36.6], rx: -0.2, sink: 0, rise: 1.2, lean: -0.06, twist: 0.8, hy: -1, close: 1 }) },
-  { t: 11 / 13, e: "out", p: hold([11.4, -35], { gF: [12.8, -35.6], rx: -0.3, rise: 1, lean: -0.06, twist: 0.8, hy: -1, close: 1 }) },
+  { t: 9 / 13, e: "in3", p: hold([12, -36], { gF: [13.4, -36.6], rx: -0.8, sink: 0, rise: 1.2, lean: -0.1, twist: 0.6, hy: -1, rd: 1, ra: 0.75 }) },
+  { t: 11 / 13, e: "out", p: hold([11.4, -35], { gF: [12.8, -35.6], rx: -0.6, rise: 1, lean: -0.08, twist: 0.6, hy: -1, rd: 1, ra: 0.6 }) },
   { t: 1, e: "io", p: hold(W0) },
 ];
 SIDE.winchRap = clip(8, 620, false, (ph) => ({ ...R.sampleKeys(RAP, ph), gF: far(W0), grip: W0 }), 0.58);
