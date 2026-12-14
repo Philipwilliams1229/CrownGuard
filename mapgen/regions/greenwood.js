@@ -212,9 +212,11 @@ function farm(S, W) {
   const { gw, gh, px } = S, e = 1 / px, Lz = S.sun.L[2], N = gw * gh;
   const F = new Uint8Array(N), K = new Int32Array(N);
   for (let k = 0; k < N; k++) {
-    if (S.region[k] !== GW || !S.land[k]) continue;
+    if (!S.land[k] || (S.region[k] !== GW && S.r2[k] !== GW)) continue;
     if (S.rgb[k * 3] === P0[k * 3] && S.rgb[k * 3 + 1] === P0[k * 3 + 1] && S.rgb[k * 3 + 2] === P0[k * 3 + 2]) continue;
     const f = W.fieldAt(S.xs(k % gw), S.ys((k / gw) | 0)); if (!f.farmed) continue;   // crofts and tofts stay the kit's
+    // (phase 3, Fable) a block is the Greenwood's or not as a whole, by its centre: no fen-dithered holes in a field
+    if (W.regionAt(f.cx, f.cy) !== GW) continue;
     F[k] = (f.lane < e || (px >= 2 && f.hedge < e)) ? 2 : 1; K[k] = f.key;
   }
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {

@@ -62,6 +62,10 @@ export function fbm(x, y, s = 0, o = 4) {
   for (let i = 0; i < o; i++) { t += a * vn(x * f, y * f, s + i * 17); n += a; a *= 0.5; f *= 2.03; }
   return t / n;
 }
+// the snow country's cold, wandered: one formula for the ground layer, the region pick (world.js) and rime.js, so the
+// snow line, the region and the Rimewater's own painters all agree. c = the raw cold (bil of W.seaW[rime]).
+// (phase 3, Fable) a slow wander so the 0.5 line never runs along one range, and a finer one so it is never straight
+export const coldWander = (c, x, y) => clamp(c + (fbm(x / 70, y / 70, 573, 2) - 0.5) * 0.5 + (fbm(x / 22, y / 22, 575, 2) - 0.5) * 0.16);
 export function ridged(x, y, s = 0, o = 4) {        // sharp crests (1 on a crest), for spurs and fells
   let t = 0, a = 0.5, f = 1, n = 0;
   for (let i = 0; i < o; i++) { t += a * (1 - Math.abs(vn(x * f, y * f, s + i * 31) * 2 - 1)); n += a; a *= 0.5; f *= 2.1; }

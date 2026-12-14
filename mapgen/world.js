@@ -25,7 +25,7 @@
 // Stage-2 kit files plug in with register(name, fn) (see the LAYERS comment).
 import {
   R, LIFT, clamp, lerp, sstep, tint, pick, qStep, bay, h2, vn, fbm, ridged, smooth, SegIndex, segsOf, edt, boxBlur,
-  sunOf, shadowSweep, grade,
+  sunOf, shadowSweep, grade, coldWander,
 } from "./kit/core.js";
 import CROWN from "./regions/crown.js";
 import RIME from "./regions/rime.js";
@@ -580,7 +580,7 @@ export function buildWorld(L, opt = {}) {
   W.snowAt = (x, y) => {
     const ci = clamp(Math.floor(x - GX), 0, GW - 1), cj = clamp(Math.floor(y - GY), 0, GH - 1), kk = cj * GW + ci;
     if (!landM[kk]) return false;
-    const cold = clamp(bil(seaW[RID.rime], x, y) + (fbm(x / 70, y / 70, 573, 2) - 0.5) * 0.5), dw = dRiv[kk];
+    const cold = coldWander(bil(seaW[RID.rime], x, y), x, y), dw = dRiv[kk];
     const SL = lerp(17, 2, sstep(0.3, 0.8, cold)) + 8 * sstep(24, 4, dw) * Math.max(sstep(0.95, 0.55, cold), sstep(180, 430, y));
     return bil(H, x, y) - (PT ? bil(PL, x, y) : 0) + 3 * Math.max(0, -NY[kk]) > SL;
   };
@@ -675,7 +675,8 @@ function biomeOf(W, x, y, rHard, h = 0) {
 }
 const pickRegion = (b, x, y, ax, ay) => {
   if (b.w2 <= 0) return b.r;
-  const th = clamp(0.5 + (fbm(x / 7, y / 7, 91, 2) - 0.5) * 1.5 + (vn(x / 1.7, y / 1.7, 92) - 0.5) * 0.35 + (bay(ax, ay) - 0.5) * 0.12);
+  // (phase 3, Fable) fewer, larger tongues across a soft border (was fbm / 7 at 1.5: blobs of 7-15 units flipped region)
+  const th = clamp(0.5 + (fbm(x / 16, y / 16, 91, 2) - 0.5) * 0.9 + (vn(x / 1.7, y / 1.7, 92) - 0.5) * 0.5 + (bay(ax, ay) - 0.5) * 0.12);
   return b.w2 > th ? b.r2 : b.r;
 };
 
@@ -778,7 +779,11 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
       const rh = regionWarped(W, x, y, px), hh = isLand ? bil(W.H, x, y) : 0;
       const b = biomeOf(W, x, y, rh, hh);
       // region: the dithered pick; r2 / w2: the OTHER region and its weight (0 where the ground is pure)
-      const pk = pickRegion(b, x, y, ax, ay); S.region[k] = pk;
+      let pk = pickRegion(b, x, y, ax, ay);
+      // (phase 3, Fable) the snow country follows the COLD, not the region polygon: near the Rimewater's border a
+      // green or crown pixel whose wandered cold is past 0.5 is the Rimewater's, so its edge is never the polygon's line
+      if ((pk === RID.crown || pk === RID.greenwood) && bil(W.regW[RID.rime], x, y) > 0.03 && coldWander(bil(W.seaW[RID.rime], x, y), x, y) >= 0.5) pk = RID.rime;
+      S.region[k] = pk;
       if (b.w2 > 0 && b.r2 !== b.r) { S.r2[k] = pk === b.r ? b.r2 : b.r; S.w2[k] = pk === b.r ? b.w2 : 1 - b.w2; }
       else { S.r2[k] = pk; S.w2[k] = 0; }
       let sh = bil(W.shore, x, y);
@@ -1062,7 +1067,7 @@ function groundLayer(S, W) {
     let ri = S.region[k];
     const h = W.opt.plateau ? S.h[k] - S.pl[k] : S.h[k], sl = S.slope[k], dw = S.dw[k], hp = W.opt.plateau ? h : h - S.pl[k];
     // the cold, wandered by a slow noise so its 0.5 line (snow country / green country) never runs along one range
-    const cold = clamp(S.cold[k] + (fbm(x / 70, y / 70, 573, 2) - 0.5) * 0.5);
+    const cold = coldWander(S.cold[k], x, y);
     if (ri === RID.rime && cold < 0.5) ri = warmRegion(W, x, y);
     const R = REGIONS[ri], g = R.ground;
     const nx = S.nx[k], ny = S.ny[k], nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));

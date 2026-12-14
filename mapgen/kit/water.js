@@ -100,7 +100,20 @@ function rampsOf(r) {
   return RAMPS[r];
 }
 // a water ramp's colour, blended between the sample's two regions in flat quarter steps (world.js's waterCol rule)
+let CUR_W = null;          // the world of the window being painted (wcol's crossfade at the Rimewater)
 function wcol(S, k, key, idx, ax, ay) {
+  if (CUR_W && (S.region[k] === 1 || S.r2[k] === 1)) {
+    // (phase 3, Fable) the Rimewater's water crossfades into the warm country's by the cold field (~30 units), not
+    // the 8-unit soft band, so a river never changes colour on the region's line
+    let warm = S.region[k] !== 1 ? S.region[k] : S.r2[k] !== 1 ? S.r2[k] : -1;
+    if (warm < 0) {
+      const i = k % S.gw, x = S.xs(i), y = S.ys((k - i) / S.gw); let b = -1;
+      for (const q of [0, 2, 3]) { const v = bil(CUR_W, CUR_W.regW[q], x, y); if (v > b) { b = v; warm = q; } }
+    }
+    const a = rampsOf(warm)[key], ca = a[Math.min(idx, a.length - 1)], b = rampsOf(1)[key], cb = b[Math.min(idx, b.length - 1)];
+    const q = qs(sstep(0.35, 0.65, S.cold[k]), ax, ay);
+    return [ca[0] + (cb[0] - ca[0]) * q, ca[1] + (cb[1] - ca[1]) * q, ca[2] + (cb[2] - ca[2]) * q];
+  }
   const a = rampsOf(S.region[k])[key], ca = a[Math.min(idx, a.length - 1)], w = S.w2[k];
   if (!(w > 0.02) || S.r2[k] === S.region[k]) return ca;
   const b = rampsOf(S.r2[k])[key], cb = b[Math.min(idx, b.length - 1)], q = qs(w, ax, ay);
@@ -532,6 +545,7 @@ function seaCol(W, x, y, band, ax, ay, rk) {
 // tags left for the banks layer: 1 a bar / isle top of soft ground (light line), 2 a wooded isle, 3 sea bar,
 // 4 converted channel water, 5 lake reed (water)
 function waterLayer(S, W) {
+  CUR_W = W;
   const X = ensure(W); if (!X.built) build(W, MM); if (X.dirty) index(X);
   const { gw, gh, px, sun } = S, eps = Math.max(0.3, 1.05 / px), n = gw * gh;
   const tag = new Uint8Array(n); S.wtag = tag;

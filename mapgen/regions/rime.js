@@ -14,7 +14,7 @@
 //   rime:ice    (before "banks")  the lakes frozen (small ones whole, big ones with an ice rim and open water), drifted
 //               snow and cracks on the ice; pack ice and floes along the cold north and east coasts.
 // Everything is read from world values (seam-safe).
-import { R, hx, clamp, lerp, sstep, vn, fbm, ridged, h2, grade, tint, mix } from "../kit/core.js";
+import { R, hx, clamp, lerp, sstep, vn, fbm, ridged, h2, grade, tint, mix, coldWander } from "../kit/core.js";
 import { COAST_BY_K } from "../kit/relief.js";
 
 const SNOW = R("#5c6497", "#7884b6", "#9aa7d2", "#bdc8e6", "#dde5f3", "#f4f8fd");
@@ -27,7 +27,7 @@ const FLOE = R("#3e6688", "#7fa2c0", "#b9d2e4", "#dde9f2", "#f2f7fb");
 const RID_RIME = 1, LAND = 0, SEA = 1, LAKE = 2;
 const ALD_TARN = [1166, 350];                 // the glacier's lake: open water and floes (Glacier Foot paints it)
 
-const coldOf = (S, k, x, y) => clamp(S.cold[k] + (fbm(x / 70, y / 70, 573, 2) - 0.5) * 0.5);
+const coldOf = (S, k, x, y) => coldWander(S.cold[k], x, y);   // the same formula as world.js (kit/core.js)
 const set = (S, k, c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
 const step = (ramp, t) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.round(t * (ramp.length - 1))))];
 
@@ -152,6 +152,14 @@ function snowLayer(S, W) {
 }
 
 // ---- ice on the lakes and the sea
+// a world grid's value at (x, y), bilinear (the grids are 1 unit a cell, W.grid's origin)
+function bilR(W, A, x, y) {
+  const G = W.grid, fx = x - G.x0 - 0.5, fy = y - G.y0 - 0.5;
+  let i = Math.floor(fx), j = Math.floor(fy); const tx = fx - i, ty = fy - j;
+  if (i < 0) i = 0; if (j < 0) j = 0; if (i > G.w - 2) i = G.w - 2; if (j > G.h - 2) j = G.h - 2;
+  const k = j * G.w + i;
+  return (A[k] * (1 - tx) + A[k + 1] * tx) * (1 - ty) + (A[k + G.w] * (1 - tx) + A[k + G.w + 1] * tx) * ty;
+}
 function fCell(x, y, sc, seed) {       // jittered cells: distance to the nearest centre, to the second, and the cell's hash
   const cx = Math.floor(x / sc), cy = Math.floor(y / sc);
   let d1 = 1e9, d2 = 1e9, id = 0;
@@ -185,15 +193,26 @@ function iceLayer(S, W) {
     } else {
       // pack ice: a cracked sheet hugging the north and east shores, breaking into floes farther out
       const cold = S.cold[k]; if (cold < 0.8 || y > 560) continue;
-      if (fbm(x / 90, y / 90, 691, 2) + (560 - y) / 900 < 0.8) continue;          // long open stretches
+      // (phase 3, Fable) long open stretches all along the coast (no northward bias), the ice gathered in the bays and
+      // never ringing a headland, big floes broken among smaller ones and brash, with warped (not straight) edges
+      if (fbm(x / 60, y / 60, 691, 2) < 0.5) continue;                                // long open stretches
       const off = -S.shore[k]; if (off < 0.6 || off > 40) continue;
       if (S.way[k] < 7 && W.ways[S.wayI[k]]?.kind === "quay") continue;             // the harbours kept open
       if (W.quays && W.quays.some((q) => Math.hypot(x - q.tip[0], y - q.tip[1]) < 12)) continue;
+      const enc = bilR(W, W.regW[RID_RIME], x, y);                                 // how much land wraps round: a bay
       const sheet = off < 4.5 + (vn(x / 9, y / 9, 677) - 0.5) * 5;
-      const [d1, d2, id] = fCell(x, y, sheet ? 3.2 : off > 14 ? 7 : 5, sheet ? 671 : off > 14 ? 687 : 683);
-      const cover = sstep(34, 4, off + (vn(x / 20, y / 20, 673) - 0.5) * 16) * sstep(0.8, 0.95, cold) * 0.85;
+      const wx = x + (vn(x / 3, y / 3, 701) - 0.5) * 1.6, wy = y + (vn(x / 3, y / 3, 703) - 0.5) * 1.6;
+      let cover = sstep(22, 3, off + (vn(x / 20, y / 20, 673) - 0.5) * 10) * sstep(0.8, 0.95, cold) * 0.85 * sstep(0.12, 0.32, enc);
+      let cell;
+      if (sheet) cell = fCell(wx, wy, 3.2, 671);
+      else {
+        cell = fCell(wx, wy, 11, 687);                                              // a big floe, kept now and then
+        if (cell[2] >= 0.3) { if (off > 16) { cell = fCell(wx, wy, 2.2, 689); cover *= 0.5; } else cell = fCell(wx, wy, 4.2, 683); }
+      }
+      if (sheet && cover <= 0.02) continue;
+      const [d1, d2, id] = cell;
       if (!sheet && id > cover) continue;
-      const edge = d2 - d1, gap = sheet ? 0.18 : 0.55 + id * 0.6;
+      const edge = d2 - d1, gap = sheet ? 0.18 : 0.4 + id * 1.2;
       let t = 0.95 + (vn(x / 2.5, y / 2.5, 675) - 0.5) * 0.12;
       if (sheet) {
         if (vn(x / 4, y / 1.5, 679) > 0.72) t = 0.7;                     // pressure ridges and blue ice on the sheet

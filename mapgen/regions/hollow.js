@@ -98,9 +98,11 @@ function fenLayer(S, W) {
         S.rgb[k * 3] = c2[0]; S.rgb[k * 3 + 1] = c2[1]; S.rgb[k * 3 + 2] = c2[2]; S.noTree[k] = 1; continue;
       }
       // the low downs (the Barrow Downs, the dry rises): heath, bracken going over, sheep-cropped turf
-      const downs = h > 2.4 + n1 * 0.8 && wet < 0.62;
+      // (phase 3, Fable) toward the Greenwood the fen arrives through its palest tone: no pools, downs or moss there
+      const gwW = S.r2[k] === 3 ? S.w2[k] : 0, meadOnly = gwW > 0.2;
+      const downs = !meadOnly && h > 2.4 + n1 * 0.8 && wet < 0.62;
       // pools first: clusters of ragged black pools on the wettest ground, away from rivers and the march
-      let pv = !downs && dw > 28 && h < 1.4 && S.road[k] > 3.5 ? poolV(x, y, wet) : 0;
+      let pv = !downs && !meadOnly && dw > 28 && h < 1.4 && S.road[k] > 3.5 ? poolV(x, y, wet) : 0;
       if (pv > POOL_T - 0.07 && W.fieldAt && W.fieldAt(x, y).farmed) pv = 0;          // no pool in a drained strip
       if (pv > POOL_T) {
         // the far (north) edge catches the light, the near (south) edge is a dark peat lip
@@ -118,15 +120,17 @@ function fenLayer(S, W) {
       } else {
         // bands off the water (the river network shows from far up): reed along every water, the paler wet meadow
         // beyond it and along the causeways, dark moss mires in the middle of each block between the rivers
-        const b = dw + (p - 0.5) * 24 + eg * 30 + (fbm(x / 20, y / 12, 797, 2) - 0.5) * 14, rw = 5 + (z - 0.5) * 14;
-        const mw = 6 + (fbm(x / 30, y / 18, 799, 2) - 0.5) * 16;
-        if (b < rw || S.shore[k] < 7 + n1 * 10 + (p - 0.5) * 10 || (p > 0.68 + (0.5 - z) * 0.3 && dw > 14)) {
+        // (phase 3, Fable) the distance to water leads, the noise only roughens the edges: always reed -> pale
+        // meadow -> moss, reed never touching moss (the old reed islands with no water read as camouflage)
+        const b = dw + (p - 0.5) * 8 + eg * 8 + (fbm(x / 20, y / 12, 797, 2) - 0.5) * 5, rw = 6 + (z - 0.5) * 6;
+        const mw = 10 + (fbm(x / 30, y / 18, 799, 2) - 0.5) * 8;
+        if (meadOnly ? dw < 4 : (b < rw || S.shore[k] < 7 + n1 * 4 + (p - 0.5) * 4)) {
           ramp = GOLD; t = t * 0.75 + 0.18 + (z - 0.5) * 0.3;
           if (px >= 3) { const st = vn(x * 2.2, y * 0.55, 765); if (st > 0.66) ramp = BED; t += (st - 0.5) * 0.35; }
-        } else if (b < rw + mw || S.road[k] < 6 + n1 * 6) {
+        } else if (meadOnly || gwW > 0.08 || b < rw + mw || S.road[k] < 6 + n1 * 6) {
           ramp = MEAD; t += 0.05;
         } else {
-          ramp = MOSS; t = t * 0.8 + 0.12 - sstep(18, 50, dw) * 0.18;
+          ramp = MOSS; t = t * 0.8 + 0.18 - sstep(18, 50, dw) * 0.10;
         }
       }
       // the odd tussock: a lit and a shaded pixel pair, so close up the fen is never a flat wash
