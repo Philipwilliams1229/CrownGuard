@@ -565,3 +565,6 @@ The Hale session's answer (its four points): 7-wide planted feet on ax 3 (a foot
 "wide as hell"), feet snapped to a column, nothing (haft) covering a foot's outer edge, and keep the sway. Aldric now has 7-wide
 planted FOOT_F2 / HEEL on ax 3 (planted and lifted), each `a#####a` straight under its `almmmda` shin (checked as text, front / back
 frames 0-6); his sword, shield and cape edges cover no foot; the sway kept. 0 problems.
+**ALDRIC IS DONE** (owner, 2026-12-14: "fawk yeah. hes done"). His approved set is `concept/hero-rig-aldric.js` + `-cut.js` as of
+this commit (red; face-on helm toward us; the 9 x 8 pads everywhere, turning with the arm; the 12 x 19 gold-rimmed shield; feet 7 wide
+under the shin; faulds over the thighs; planted back foot). Page: https://claude.ai/artifact/Dm6qs4RFW63379xU75JX3w. Don't change him unasked.
