@@ -68,18 +68,18 @@ export const HEAD_FRONT = [
 ];
 const mouthed = (rows, m) => (!m ? rows : rows.map((r, j) => (j === 9 ? r.slice(0, 7) + "RR" + r.slice(9) : j === 10 && m > 1 ? r.slice(0, 7) + "R" + r.slice(8) : r)));
 // MANTLE TRIAL C (owner, 2026-12-14: the old shoulder mantle "almost reads like big breasts"): NO shoulder cape. A stiff
-// HIGH COLLAR stands up behind the neck (storm blue, a pale rim, lit screen-left), and a STOLE: two narrow dark bands in the
+// HIGH COLLAR stands up close round the neck (the robe's own tones, a 1-px pale rim on top, lit screen-left), and a STOLE: two narrow dark bands in the
 // mantle's tones falling straight from the shoulders to the belt, the crystal clasp joining them at the throat. The
 // shoulders are the robe's own (a yoke over the sleeve tops). Every piece rides C, the chest: nothing bobs on its own.
 // Toward us (anchor C = row 8, centre between cols 9 | 10, face-on and symmetric in shape, screen-left a tone lighter):
 // the collar's two flares show beside the head (the head covers cols 3..16 down to C-3); the robe yoke; the bands' tops.
 const COLLAR_F = [
-  "aa................aa",
-  "aXa..............aCa",
-  "aXCa............acCa",
-  "aXCa............acCa",
-  "aXCa............acCa",
-  "aXCa............acCa",
+  "....................",
+  "....................",
+  "..a..............a..",
+  ".aXa............aVa.",
+  ".aVa............aqa.",
+  ".aVa............aqa.",
   "aaaaaaSsaKkassaaaaaa",
   "aVVQQaSslXCdssaQqqqa",
   "aVQQQaSsaQqassaQqqqa",
@@ -90,11 +90,10 @@ const COLLAR_F = [
 const STOLE_ROW = "aSsa..assa", STOLE_END = "aaaa..aaaa";
 // from behind: the collar's back, standing up round the nape (the hair falls over it, the head above), a plain robe back
 const BCOLLAR = [
-  "aa................aa",
-  "aXa..............aCa",
-  "aXCCCCCCCCccccccccCa",
-  "aXCCCCCCCCccccccccCa",
-  "aXCCCCCCCCccccccccCa",
+  "...aaaaaaaaaaaaaa...",
+  "...aXXXXXXVVVVVVa...",
+  "...aVQQQQQQqqqqqa...",
+  "...aVQQQQQQqqqqqa...",
   ".aaaaaaaaaaaaaaaaaa.",
   "aVVQQQQQQQQqqqqqqqqa",
   "aVQQQQQQQQQqqqqqqqqa",
@@ -102,12 +101,11 @@ const BCOLLAR = [
 ];
 // from the side (three-quarter, facing right): the collar's flare behind the head, the clasp at the throat
 const COLLAR_S = [
-  "aa....",
-  "aXa...",
-  "aXCa..",
-  "aXCca.",
-  "aXCca.",
-  "aXCca.",
+  "aa..",
+  "aXa.",
+  "aVQa",
+  "aVQa",
+  "aQqa",
 ];
 const CLASP_S = ["aaaa", "alXa", "adCa", "aaaa"];
 const BELT = ["aaaaaaaa.", "allpppppa", "ammpppppa", "aaaaaaaaa"];                             // idle cols 13..21, rows 28..31
@@ -376,7 +374,7 @@ export const drawSide = (sh, F, o = {}) => {
   const yoke = sh.poly([[C[0] - 6.5, C[1] + 0.5], [C[0] - 4.5, C[1] - 1.5], [C[0] + 4, C[1] - 1.5], [C[0] + 7, C[1] + 0.5], [C[0] + 7.5, C[1] + 4], [C[0] - 6.5, C[1] + 4]], ROBE, 5.5, RB);
   shadeRight(sh, yoke, rnd(sh.gx(C[0] + 3)));
   // the high collar standing up behind the neck (rides C), and the stole's near band down the front to the belt
-  sh.stamp(COLLAR_S, C[0] - 10, C[1] - 7, 6.05, { ax: 0, ay: 0 });
+  sh.stamp(COLLAR_S, C[0] - 9, C[1] - 6, 6.05, { ax: 0, ay: 0 });
   sh.poly([[C[0] + 0.5, C[1] - 1.5], [C[0] + 4.5, C[1] - 1.5], [P[0] + 5, P[1] - 4], [P[0] + 1.5, P[1] - 4]], MANT, 5.6, MB);
   sh.stamp(CLASP_S, C[0] + 1, C[1] - 2, 5.65, { ax: 0, ay: 0 });
   // the neck under the head (so a lifted or thrown head never opens a gap over the mantle) and hair behind it
@@ -470,7 +468,7 @@ const drawView = (sh, F, s) => {
     sh.stamp(HEAD_FRONT, V.N[0], V.N[1] + by, 7, { ax: 7, ay: 12 });
   } else {
     // from behind (the BACK stack: staff lowest, arms over the robe, mantle, then the hair curtain, the head on top)
-    sh.stamp(BCOLLAR, cx, C[1] + by, 6, { ax: 10, ay: 6 });
+    sh.stamp(BCOLLAR, cx, C[1] + by, 6, { ax: 10, ay: 5 });
     sh.stamp(BHAIR_TOP, V.N[0], C[1] + by, 7, { ax: 3, ay: 3 });
     // the hair below the tie: a chain swinging side to side a beat behind the sway, the tip overshooting
     const [g0, g1, g2, g3] = chain(SIDE.walk, "hairB", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph), nx = V.N[0];
