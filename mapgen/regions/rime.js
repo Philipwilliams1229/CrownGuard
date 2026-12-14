@@ -1,7 +1,189 @@
-// ============ THE WORLD MAP: the Rimewater's skin (stage 1: ramps, season, materials) ============
+// ============ THE WORLD MAP: the Rimewater (skin + the area's own layers; the paint run, 2026-12-14) ============
 // Tones from the approved patch, concept/worldmap/style-rime-r2.js (SNOW, ROCK, GRAV, SEA, SEAB, MILK, ROAD, INK).
 // Winter: snow in flat tones, rock by the rock rule, a navy sea with a white waterline, milky glacial rivers.
-import { R, hx } from "../kit/core.js";
+//
+// The area's own layers (the Rimewater lead, paint run phase 2). world.js's ground layer decides snow / rock / face by
+// terrain; these repaint the COLD country (the same cold test the ground uses, >= 0.5) inside the Rimewater's own
+// samples only, so the warm fringe and every other region keep the ground's colours:
+//   rime:snow   (before "water")  the snow given small-scale relief: wind drifts lit and in lee, crisp lee shapes,
+//               sastrugi flecks; rock by the rock rule (lit face, mid, shade, cracks, crag courses, snow on ledges and
+//               tops) and small outcrops in the snowfields; the coast faces as snow-plastered cliffs with rock ribs and
+//               a shingle strand at the waterline (not one dark rim); the thawed valley floors as tundra under broken
+//               snow patches (not bands along the river); the Greywall's corner at the bay as separate peaks
+//               (snow-capped summits over rock, scree and fell).
+//   rime:ice    (before "banks")  the lakes frozen (small ones whole, big ones with an ice rim and open water), drifted
+//               snow and cracks on the ice; pack ice and floes along the cold north and east coasts.
+// Everything is read from world values (seam-safe).
+import { R, hx, clamp, lerp, sstep, vn, fbm, ridged, h2, grade, tint, mix } from "../kit/core.js";
+import { COAST_BY_K } from "../kit/relief.js";
+
+const SNOW = R("#5c6497", "#7884b6", "#9aa7d2", "#bdc8e6", "#dde5f3", "#f4f8fd");
+const ROCK = R("#2b2735", "#423b4a", "#5b5260", "#776c74", "#978a8e");
+const GRAV = R("#45414a", "#5f5960", "#7c7474", "#9c938c", "#b8afa4");
+const TUND = R("#4a4c3c", "#5e5e48", "#767254", "#8c8662", "#a29a70");
+const FELL = R("#3a3432", "#4c4540", "#605850", "#776d62", "#8c8174");
+const ICE = R("#4c6894", "#7898c0", "#a6c6de", "#cfe6f2", "#eef9fd");
+const FLOE = R("#3e6688", "#7fa2c0", "#b9d2e4", "#dde9f2", "#f2f7fb");
+const RID_RIME = 1, LAND = 0, SEA = 1, LAKE = 2;
+const ALD_TARN = [1166, 350];                 // the glacier's lake: open water and floes (Glacier Foot paints it)
+
+const coldOf = (S, k, x, y) => clamp(S.cold[k] + (fbm(x / 70, y / 70, 573, 2) - 0.5) * 0.5);
+const set = (S, k, c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
+const step = (ramp, t) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.round(t * (ramp.length - 1))))];
+
+// the wind drifts: long ridges across the wind (from the north-west), a few units apart; d in 0..1
+const WA = Math.cos(0.5), WB = Math.sin(0.5);
+function drift(x, y) {
+  const u = x * WA + y * WB, v = -x * WB + y * WA;
+  return fbm(u / 9, v / 3.2, 611, 3) * 0.75 + vn(u / 3, v / 1.4, 613) * 0.25;
+}
+// the Greywall's corner by the bay (world.js's round-4 corner, mark 1)
+const cornerK = (x, y) => sstep(985, 1010, x) * sstep(1215, 1190, x) * sstep(785, 810, y) * sstep(965, 945, y);
+
+function snowLayer(S, W) {
+  const { gw, gh, sun, px } = S, Lz = sun.L[2], sd = sun.dir, e = 0.35;
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const k = j * gw + i;
+    if (!S.land[k] || S.kind[k] !== LAND || S.region[k] !== RID_RIME || S.glac[k] > 0) continue;
+    const x = S.xs(i), y = S.ys(j), ax = S.AX + i - 1, ay = S.AY + j - 1;
+    const cold = coldOf(S, k, x, y); if (cold < 0.5) continue;
+    const h = S.h[k] - (W.opt.plateau ? S.pl[k] : 0), sl = S.slope[k], nx = S.nx[k], ny = S.ny[k];
+    const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), sunward = S.light[k] - Lz, north = Math.max(0, -ny);
+    const C = COAST_BY_K[S.ck[k]], n1 = vn(x / 5, y / 5, 23) - 0.5, sh = S.shore[k] + n1 * 1.4;
+    const facing = (nx * sd[0] + ny * sd[1]) / Math.max(0.08, Math.hypot(nx, ny));   // + toward the sun
+    const crn = cornerK(x, y);
+    let c = null, t = 0.5, snowy = 0, noTree = 0;
+
+    // ---- the coast's face: snow-plastered cliff with rock ribs, a shingle strand at the waterline
+    if (C && C.face > 0 && sh < C.face && h > 0.4) {
+      noTree = 1;
+      const rib = vn(x / 1.6, y / 1.6, 621) + (vn(x / 7, y / 7, 623) - 0.5) * 0.6;
+      if (sh < 0.45 + vn(x / 3, y / 3, 625) * 0.5) { t = 0.45 + facing * 0.2 + n1 * 0.3; c = step(GRAV, t); }
+      else if (rib > 0.63) { t = 0.45 + facing * 0.35 + (h2(ax, ay >> 1, 627) - 0.5) * 0.2; c = step(ROCK, t); if (rib > 0.8 && facing < 0) c = ROCK[0]; }
+      else { t = 0.62 + facing * 0.25 + (sh / C.face) * 0.15; c = step(SNOW, t); snowy = 1; }
+      t = clamp(t);
+    } else {
+      // ---- rock: steep ground, high crests, and small outcrops in the snowfields
+      const crest = ridged(x / 6, y / 6, 571, 2), knob = ridged(x / 3.4, y / 3.4, 631, 2);
+      const cornerRock = crn > 0.3 && (sl > 0.42 + n1 * 0.2 || (h > 30 && crest > 0.6));
+      const rock = sl > 0.6 + n1 * 0.3 || (h > 13 && crest > 0.74) || (sl > 0.22 && knob > 0.9 - 0.1 * sstep(0.2, 0.5, sl)) || cornerRock;
+      // ---- the snow: the ground's own decision, broken into patches where it thawed
+      let isSnow = S.snow[k] === 1;
+      const patch = fbm(x / 8, y / 8, 641, 3) + north * 0.35 - Math.max(0, sunward) * 1.5;
+      if (!isSnow) isSnow = patch > 0.62 - 0.25 * sstep(0.55, 0.95, cold);
+      else if (cold < 0.8 && patch < 0.3 && h < 10 && sl < 0.3) isSnow = false;   // a bare patch blown clear
+      let cap = false;
+      if (crn > 0.2) {                                    // the corner: a white cap on each summit, never the whole massif
+        const H = S.h[k], hr = W.heightAt, r = 11;
+        const ring = (hr(x + r, y) + hr(x - r, y) + hr(x, y + r) + hr(x, y - r) + hr(x + r * 0.7, y + r * 0.7) + hr(x - r * 0.7, y - r * 0.7)) / 6;
+        const prom = H - ring + n1 * 3 + north * 4;
+        cap = prom > 3 && h > 16;
+        isSnow = cap || (h > 14 && north > 0.35 && fbm(x / 6, y / 6, 643, 2) > 0.6);
+      }
+      // snow lying on the rock: blotches on its flatter parts and its north side (the patches' white tops), never
+      // contour stripes
+      const sPatch = fbm(x / 3.2, y / 3.2, 633, 2) + (nz - 0.8) * 1.6 + north * 0.5 + (isSnow ? 0.12 : -0.1) + (cap ? 0.35 : 0);
+      if (rock && sPatch < 0.66) {
+        noTree = 1;
+        // the rock rule: lit face, mid south face, shaded east shoulder; broken ledges and a few cracks
+        t = 0.6 + facing * 0.32 * sstep(0.03, 0.2, Math.hypot(nx, ny)) + (nz - 0.75) * 0.3 - (S.shade[k] ? 0.16 : 0);
+        const led = vn(x / 3.5, y / 1.2, 635);
+        if (led > 0.72) t += 0.16; else if (led < 0.22) t -= 0.14;
+        const cr = x / 1.7 + 1.6 * vn(x / 2, y / 3, 637);
+        if (cr - Math.floor(cr) < 0.05 && led > 0.3 && facing < 0.3) t = 0.04;
+        if (sPatch > 0.58) t = Math.max(t, 0.55);          // the lit rim round a snow patch
+        c = step(ROCK, clamp(t));
+      } else if (rock) {
+        noTree = 1; snowy = 1; t = 0.7 + facing * 0.22 + (S.shade[k] ? -0.25 : 0);
+        c = step(SNOW, clamp(t, 0.3, 1));
+      } else if (isSnow) {
+        snowy = 1; noTree = h > 9 + n1 * 3 ? 1 : 0;
+        // the big light (the slope to the sun), then the drifts' own relief on top of it
+        const d0 = drift(x, y), dX = drift(x + e, y) - drift(x - e, y), dY = drift(x, y + e) - drift(x, y - e);
+        const dl = -(dX * sd[0] + dY * sd[1]) / (2 * e) * 2.2;         // the drift's face toward the sun lit, the far face in lee
+        t = 0.8 + sunward * 1.7 + dl * 0.55 * (1 - sstep(0.4, 0.8, sl)) + (d0 - 0.5) * 0.12;
+        if (S.shade[k]) t -= 0.3;
+        if (sunward < -0.12) t -= 0.12;                                  // a true lee slope
+        // lee shapes in the hollows behind rocks and ridges: crisp, never a band
+        const hollow = fbm(x / 14, y / 14, 645, 2);
+        if (hollow < 0.32 && sunward < 0.02) t -= 0.12;
+        // sastrugi flecks on the open snow, and scattered dark specks (stones, a shrub) on the thawing edge
+        if (px >= 2 && t > 0.75 && h2(ax, ay, 647) < 0.012) t -= 0.25;
+        t = clamp(t, 0.05, 1);
+        c = step(SNOW, t);
+        if (cold < 0.62 && px >= 2 && h2(ax, ay, 649) < 0.05 * sstep(0.62, 0.5, cold)) c = step(TUND, 0.35);
+      } else {
+        // the thawed country: tundra on the floors, fell on the slopes, gravel at the water; in mottled patches
+        const g = fbm(x / 11, y / 11, 651, 3);
+        if (C && sh < Math.max(C.sand || 0, 0.7) && h < 3) { c = step(GRAV, 0.55 + n1 * 0.4 + sunward); t = 0.55; noTree = 1; }
+        else if (crn > 0.2 && sl > 0.25) { c = step(g > 0.55 ? GRAV : FELL, 0.45 + facing * 0.3 + n1 * 0.2); t = 0.5; noTree = 1; }
+        else {
+          const rp = sl > 0.32 ? FELL : TUND;
+          t = 0.5 + sunward * 2 + (g - 0.5) * 0.5 + n1 * 0.2;
+          if (S.shade[k]) t -= 0.25;
+          c = step(rp, clamp(t));
+          if (S.dw[k] < 1.4 + n1 * 1.5) { c = step(GRAV, 0.6 + n1 * 0.3); noTree = 1; }   // a gravel margin by the water
+        }
+      }
+    }
+    if (!c) continue;
+    set(S, k, grade(c, t, sun));
+    S.snow[k] = snowy; if (noTree) S.noTree[k] = 1;
+  }
+}
+
+// ---- ice on the lakes and the sea
+function fCell(x, y, sc, seed) {       // jittered cells: distance to the nearest centre, to the second, and the cell's hash
+  const cx = Math.floor(x / sc), cy = Math.floor(y / sc);
+  let d1 = 1e9, d2 = 1e9, id = 0;
+  for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+    const ci = cx + a, cj = cy + b, px = (ci + 0.15 + 0.7 * h2(ci, cj, seed)) * sc, py = (cj + 0.15 + 0.7 * h2(ci, cj, seed + 1)) * sc;
+    const d = Math.hypot(x - px, y - py);
+    if (d < d1) { d2 = d1; d1 = d; id = h2(ci, cj, seed + 2); } else if (d < d2) d2 = d;
+  }
+  return [d1, d2, id];
+}
+function iceLayer(S, W) {
+  const { gw, gh, sun, px } = S;
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const k = j * gw + i, kind = S.kind[k];
+    if (kind !== LAKE && kind !== SEA) continue;
+    const x = S.xs(i), y = S.ys(j), ax = S.AX + i - 1, ay = S.AY + j - 1;
+    if (kind === LAKE) {
+      if (S.region[k] !== RID_RIME || coldOf(S, k, x, y) < 0.55 || S.mouthF[k] > 0) continue;
+      if (Math.hypot(x - ALD_TARN[0], y - ALD_TARN[1]) < 26) continue;
+      const d = S.depth[k], wid = S.wid[k] || 8;
+      // small lakes frozen whole; a big one keeps open dark water in its middle behind a broken ice edge
+      const rim = 5 + (vn(x / 4, y / 4, 661) - 0.5) * 3;
+      if (wid > 12 && d > rim) continue;
+      const [d1, d2] = fCell(x, y, 3.4, 663);
+      let t = 0.72 + (vn(x / 6, y / 6, 665) - 0.5) * 0.25;
+      if (d < 0.5 / Math.max(1, px / 4)) t = 0.98;                       // the snow lip on the shore
+      else if (vn(x / 3, y / 2, 667) > 0.68) t = 0.98;                  // drifted snow on the ice
+      if (px >= 2 && d2 - d1 < 0.22 && d > 0.8) t = 0.3;                 // cracks
+      if (wid > 12 && d > rim - 0.7) t = 0.98;                           // the broken white edge to the open water
+      set(S, k, grade(step(ICE, t), t, sun));
+    } else {
+      // pack ice: a cracked sheet hugging the north and east shores, breaking into floes farther out
+      const cold = S.cold[k]; if (cold < 0.8 || y > 560) continue;
+      const off = -S.shore[k]; if (off < 0.6 || off > 40) continue;
+      const sheet = off < 6 + (vn(x / 9, y / 9, 677) - 0.5) * 6;
+      const [d1, d2, id] = fCell(x, y, sheet ? 3.2 : 5, sheet ? 671 : 683);
+      const cover = sstep(26, 4, off + (vn(x / 20, y / 20, 673) - 0.5) * 16) * sstep(0.8, 0.95, cold) * 0.85;
+      if (!sheet && id > cover) continue;
+      const edge = d2 - d1, gap = sheet ? 0.18 : 0.55 + id * 0.6;
+      let t;
+      if (edge < gap) { if (!sheet) continue; t = 0.08; }            // a crack in the shore-fast sheet
+      else {
+        t = 0.95 + (vn(x / 2.5, y / 2.5, 675) - 0.5) * 0.12;
+        if (edge < gap + 0.5 / Math.max(1, px / 4) && !sheet) t = 0.45;   // the floe's rim, in its own shade
+        else if (sheet && vn(x / 4, y / 1.5, 679) > 0.7) t = 0.62;      // pressure ridges and blue ice on the sheet
+      }
+      const c = step(FLOE, t);
+      set(S, k, grade(c, t, sun));
+    }
+  }
+}
 
 export default {
   id: "rime", name: "The Rimewater", season: "winter", ink: hx("#1a1626"),
@@ -26,4 +208,8 @@ export default {
   river: R("#a8d4cc", "#5aa0a4", "#2f6c79"),                                 // MILK
   lake: R("#a8d4cc", "#356c88", "#1b3a58"),
   road: R("#6d6f90", "#8587a6", "#9ea1bc", "#b8bbd0", "#d0d3e2"),            // packed snow
+  layers: [
+    { name: "snow", before: "water", fn: snowLayer },
+    { name: "ice", before: "banks", fn: iceLayer },
+  ],
 };
