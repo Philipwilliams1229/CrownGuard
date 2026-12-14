@@ -272,6 +272,9 @@ function gateSprite(g, lw) {
         if (k === 1) put(s, X, top + dy, STONE, 0.86);                  // a merlon on the flank's crest
       }
     }
+    // crop the empty rows the shear left at the top (the box stays tight, so it never claims ground it does not cover)
+    let t0 = 0; while (t0 < s.h - 1 && !s.c.slice(t0 * s.w, (t0 + 1) * s.w).some(Boolean)) t0++;
+    if (t0 > 0) { const o = sprite(s.w, s.h - t0, s.ox, s.oy - t0); o.c = s.c.slice(t0 * s.w); o.lk = s.lk.slice(t0 * s.w); o.ink = f.ink; return o; }
     s.ink = f.ink; return s;
   });
 }
@@ -318,6 +321,28 @@ function plan(W) {
   const ghRoom = (x, y, g) => { const hwU = (2 * g.tw + 2 * g.p + g.aw) / 8 + 0.3; taken.push([x - hwU, y - 2.4, x + hwU, y + 0.4]); };
   if (P.bridge) ghRoom(P.bridge.x, P.bridge.y, GH_B);
   ghRoom(GATE_S[0], GATE_S[1], GH_S);
+  // the south gate on the march's OWN centre line (owner, painted r3 note 1: "make sure it's centered over the road"):
+  // where the routed road crosses the south wall's line, read from W.roadIx at build time; the gate's heading from the
+  // road's segment there; the wall runs either side end at the flanking towers' outer faces, symmetric about it.
+  // (Mutates the shared point arrays, so WALL_S / SEP / wallDist / the wall runs all follow; seam-safe: world values.)
+  if (W.roadIx) {
+    const A = WALL_S1[1], B = WALL_S2[1], wl = Math.hypot(B[0] - A[0], B[1] - A[1]), wx = (B[0] - A[0]) / wl, wy = (B[1] - A[1]) / wl;
+    let best = 1e9, bu = 0, seg = null;
+    for (let u = 4; u < wl - 4; u += 0.02) {
+      const q = W.roadIx.near(A[0] + wx * u, A[1] + wy * u, 4);
+      if (q && q.d < best) { best = q.d; bu = u; seg = q.s; }
+    }
+    if (seg && best < 1) {
+      const gx = A[0] + wx * bu, gy = A[1] + wy * bu, half = (2 * GH_S.tw + 2 * GH_S.p + GH_S.aw) / 8;
+      GATE_S[0] = gx; GATE_S[1] = gy;
+      const e1 = WALL_S1[WALL_S1.length - 1], e2 = WALL_S2[0];
+      e1[0] = gx - wx * (half - 0.25); e1[1] = gy - wy * (half - 0.25);
+      e2[0] = gx + wx * half; e2[1] = gy + wy * half;
+      const dy = seg.by - seg.ay;
+      if (Math.abs(dy) > 0.01) GH_S.slope = Math.round((seg.bx - seg.ax) / dy * 100) / 100;
+      P.southGate = { x: gx, y: gy, off: best, slope: GH_S.slope };
+    }
+  }
   // the landmarks first
   P.specials.push({ t: "keep", x: KEEP[0], y: KEEP[1] }); taken.push([KEEP[0] - 2.1, KEEP[1] - 2.3, KEEP[0] + 2.1, KEEP[1]]);
   P.specials.push({ t: "ctower", x: CHAIN_S[0], y: CHAIN_S[1] }); taken.push([CHAIN_S[0] - 1.4, CHAIN_S[1] - 1, CHAIN_S[0] + 1.4, CHAIN_S[1]]);
