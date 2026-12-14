@@ -40,6 +40,32 @@ window.world = W; window.M = M;
 // the items (sprites) one window stood up, for the checks: [{ x, y, foot, id, by }]
 window.items = (win, px = 4) => M.paintWindow(W, win, px, "noon").S.items.map((it) => ({ x: it.x, y: it.y, foot: it.foot || 0, id: it.id || "", fx: it.fx, fy: it.fy, h: it.s.h, w: it.s.w }));
 window.stops = () => W.stops;
+// THE TILE GRID (scripts/worldmap-tiles.cjs): window (c, r) of `u` units with a gutter of `g` units on every side, kept
+// in memory so its gutter can be compared with its west and north neighbours' (every seam on the map, pixel by pixel);
+// returns its core cut into 512-px tiles (PNG base64) and the two seams' counts
+const KEPT = new Map();
+window.tileWindow = (c, r, px, sun, u, g, tile = 512) => {
+  const win = [c * u - g, r * u - g, (c + 1) * u + g, (r + 1) * u + g], res = M.paintWindow(W, win, px, sun);
+  const G = Math.round(g * px), U = Math.round(u * px), w = res.w;
+  const cmp = (o, ox, oy, sx, sy, bw, bh) => {   // this window's (sx, sy) vs the other's (ox, oy), a bw x bh band
+    let d = 0; for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+      const a = ((sy + y) * w + sx + x) * 4, b = ((oy + y) * o.w + ox + x) * 4;
+      if (res.data[a] !== o.data[b] || res.data[a + 1] !== o.data[b + 1] || res.data[a + 2] !== o.data[b + 2]) d++;
+    } return d;
+  };
+  const L = KEPT.get(`${c - 1},${r}`), N = KEPT.get(`${c},${r - 1}`);
+  // the shared band across the west seam: this window's x 0..2G = the west one's x U..U+2G
+  const seamW = L ? cmp(L, U, 0, 0, 0, 2 * G, res.h) : -1, seamN = N ? cmp(N, 0, U, 0, 0, w, 2 * G) : -1;
+  KEPT.set(`${c},${r}`, { w, h: res.h, data: res.data }); KEPT.delete(`${c - 1},${r - 1}`); KEPT.delete(`${c + 1},${r - 2}`);
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = res.h; cv.getContext("2d").putImageData(new ImageData(res.data, w, res.h), 0, 0);
+  const tiles = [], n = Math.ceil(U / tile);
+  for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) {
+    const t = document.createElement("canvas"); t.width = tile; t.height = tile;
+    t.getContext("2d").drawImage(cv, -(G + tx * tile), -(G + ty * tile));
+    tiles.push({ tx, ty, b64: t.toDataURL("image/png").slice(22) });
+  }
+  return { seamW, seamN, ms: res.ms, tiles, items: res.S.items.length };
+};
 // the no-building-on-a-road check: every sprite in the rect whose footprint touches the march or a way (unless the
 // item says it belongs there: it.onRoad, e.g. a bridge parapet, a gate over the road, a milestone)
 window.roadHits = (win) => {
