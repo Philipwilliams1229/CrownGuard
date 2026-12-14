@@ -196,7 +196,7 @@ function itemsOf(it, W, sun) {
       break;
     }
   }
-  return out;
+  return out.filter((q) => !WM.onWay(W, q.x, q.y, q.foot ?? 0.8));      // nothing stands on a road
 }
 function sprites(Q, W) {
   const P = W.crownStops; if (!P) return;
