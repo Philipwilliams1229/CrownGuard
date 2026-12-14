@@ -70,7 +70,9 @@ function snowLayer(S, W) {
       // ---- the snow: the ground's own decision, broken into patches where it thawed
       let isSnow = S.snow[k] === 1;
       const patch = fbm(x / 8, y / 8, 641, 3) + north * 0.35 - Math.max(0, sunward) * 1.5;
-      if (!isSnow) isSnow = patch > 0.62 - 0.25 * sstep(0.55, 0.95, cold);
+      // the thaw shows as snow worn thin (tussocks and stones through it), bare ground only on the warm fringe
+      let thin = false;
+      if (!isSnow) { isSnow = patch > 0.62 - 0.6 * sstep(0.55, 0.85, cold) || crn < 0.2 && S.dw[k] > 1.2; thin = isSnow; }
       else if (cold < 0.8 && patch < 0.3 && h < 10 && sl < 0.3) isSnow = false;   // a bare patch blown clear
       let cap = false;
       if (crn > 0.2) {                                    // the corner: a white cap on each summit, never the whole massif
@@ -111,7 +113,7 @@ function snowLayer(S, W) {
         if (px >= 2 && t > 0.75 && h2(ax, ay, 647) < 0.012) t -= 0.25;
         t = clamp(t, 0.05, 1);
         c = step(SNOW, t);
-        if (cold < 0.62 && px >= 2 && h2(ax, ay, 649) < 0.05 * sstep(0.62, 0.5, cold)) c = step(TUND, 0.35);
+        if (px >= 2 && h2(ax, ay, 649) < (thin ? 0.06 : 0) + 0.05 * sstep(0.62, 0.5, cold)) c = step(h2(ax, ay, 653) < 0.5 ? TUND : FELL, 0.3);
       } else {
         // the thawed country: tundra on the floors, fell on the slopes, gravel at the water; in mottled patches
         const g = fbm(x / 11, y / 11, 651, 3);
@@ -122,7 +124,7 @@ function snowLayer(S, W) {
           t = 0.5 + sunward * 2 + (g - 0.5) * 0.5 + n1 * 0.2;
           if (S.shade[k]) t -= 0.25;
           c = step(rp, clamp(t));
-          if (S.dw[k] < 1.4 + n1 * 1.5) { c = step(GRAV, 0.6 + n1 * 0.3); noTree = 1; }   // a gravel margin by the water
+          if (S.dw[k] < 0.8 + n1 * 0.8) { c = step(GRAV, 0.6 + n1 * 0.3); noTree = 1; }   // a gravel margin by the water
         }
       }
     }
@@ -167,17 +169,21 @@ function iceLayer(S, W) {
       // pack ice: a cracked sheet hugging the north and east shores, breaking into floes farther out
       const cold = S.cold[k]; if (cold < 0.8 || y > 560) continue;
       const off = -S.shore[k]; if (off < 0.6 || off > 40) continue;
-      const sheet = off < 6 + (vn(x / 9, y / 9, 677) - 0.5) * 6;
+      if (S.way[k] < 7 && W.ways[S.wayI[k]]?.kind === "quay") continue;             // the harbours kept open
+      if (W.quays && W.quays.some((q) => Math.hypot(x - q.tip[0], y - q.tip[1]) < 12)) continue;
+      const sheet = off < 4.5 + (vn(x / 9, y / 9, 677) - 0.5) * 5;
       const [d1, d2, id] = fCell(x, y, sheet ? 3.2 : 5, sheet ? 671 : 683);
       const cover = sstep(26, 4, off + (vn(x / 20, y / 20, 673) - 0.5) * 16) * sstep(0.8, 0.95, cold) * 0.85;
       if (!sheet && id > cover) continue;
       const edge = d2 - d1, gap = sheet ? 0.18 : 0.55 + id * 0.6;
-      let t;
-      if (edge < gap) { if (!sheet) continue; t = 0.08; }            // a crack in the shore-fast sheet
-      else {
-        t = 0.95 + (vn(x / 2.5, y / 2.5, 675) - 0.5) * 0.12;
-        if (edge < gap + 0.5 / Math.max(1, px / 4) && !sheet) t = 0.45;   // the floe's rim, in its own shade
-        else if (sheet && vn(x / 4, y / 1.5, 679) > 0.7) t = 0.62;      // pressure ridges and blue ice on the sheet
+      let t = 0.95 + (vn(x / 2.5, y / 2.5, 675) - 0.5) * 0.12;
+      if (sheet) {
+        if (vn(x / 4, y / 1.5, 679) > 0.72) t = 0.7;                     // pressure ridges and blue ice on the sheet
+        if (px >= 2 && edge < gap && vn(x / 5, y / 5, 685) > 0.55) t = 0.35;   // a few cracks
+        if (off > 0.6 && -S.shore[k] < 0.6 + 0.5 / Math.max(1, px / 4)) t = 0.98;
+      } else {
+        if (edge < gap) continue;                                         // open water between the floes
+        if (edge < gap + 0.5 / Math.max(1, px / 4)) t = 0.45;            // the floe's rim, in its own shade
       }
       const c = step(FLOE, t);
       set(S, k, grade(c, t, sun));
