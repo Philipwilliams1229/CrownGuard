@@ -51,3 +51,5 @@ Keep each design's SHAPE; repaint it in today's mace colours: the head's main bo
 shade, `L #b4bfcf` body, `V #e8eef6` light, light on the upper left) and GOLD (`g #9c7426`, `G #d8ac40`, `Y #f1dc8c`) where today's has
 its gold points: on the design's points / flange edges / spikes / bands / studs, and the collar. The navy line `a` round everything.
 No dark iron head any more. Same checks; compare beside today's (`rigosric`) at game size: it must read as gold and white like today's.
+Round 2 DONE (each artist resumed): A white column + gold-edged flanges; B white ball + five gold spikes (Y tips), gold collar; C white
+club + gold bands and studs, wooden haft. All "checks ok", reviewed; mace page republished (today | A | B | C). Awaiting the pick.

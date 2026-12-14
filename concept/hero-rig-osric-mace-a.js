@@ -13,12 +13,12 @@ export const MACE_LEGEND = {};   // round 2: only today's letters (m L V steel, 
 
 // the right half of the head's outline, (t along the haft from the fist, s across: + = the haft's right), base to tip
 const SIDE = [
-  [10.6, 1.5],
-  [11.2, 2.0],
-  [15.0, 5.0], [15.1, 2.0],   // the lower flange: a blade leaning out toward the tip, then a sharp step back in
-  [19.0, 5.3], [19.2, 2.6],   // the upper flange, a little wider (the head is heaviest at its top)
-  [20.2, 2.4],
-  [20.5, 1.6],                 // a blunt, flat top, 3-4 px across: no nub or spike past the flanges
+  [10.6, 1.8],
+  [11.2, 2.6],
+  [15.0, 5.3], [15.1, 2.8],   // the lower flange: a blade leaning out toward the tip, then a sharp step back in
+  [19.0, 5.6], [19.2, 3.0],   // the upper flange, a little wider (the head is heaviest at its top)
+  [20.2, 2.8],
+  [20.6, 1.8],                 // a blunt, flat top, 3-4 px across: no nub or spike past the flanges
 ];
 
 globalThis.OSRIC_MACE = (sh, hd, a, z) => {
@@ -31,13 +31,13 @@ globalThis.OSRIC_MACE = (sh, hd, a, z) => {
   const out = [...SIDE.map(([t, s]) => B(t, s)), ...SIDE.slice().reverse().map(([t, s]) => B(t, -s))];
   sh.poly(out, "gGY", z + 0.02);
   // ... and the head's body inside it is today's pale steel / white (m shade, L body, V light on the upper left)
-  const CORE = [[11.4, 1.3], [19.4, 1.4], [19.8, 0.6]];   // inside the notches, so the navy line stays whole
+  const CORE = [[11.7, 1.6], [19.2, 1.7], [19.7, 0.9]];   // inside the notches, so the navy line stays whole
   const core = [...CORE.map(([t, s]) => B(t, s)), ...CORE.slice().reverse().map(([t, s]) => B(t, -s))];
   const c = B(15.6);
   sh.poly(core, "mLV", z + 0.03, { noLine: true, tone: (i, j, ch) => {
     const dx = i - sh.gx(c[0]), dy = j - sh.gy(c[1]);
     return dx + dy < -1.5 ? "V" : dx + dy > 2.5 ? "m" : "L"; } });
-  sh.tube([B(10.3), B(10.9)], 2.0, "gGG", z + 0.05);                    // the narrow gold collar
+  sh.tube([B(9.8), B(10.4)], 2.0, "gGY", z + 0.015);                   // the narrow gold collar
   return B(15.4);
 };
 
