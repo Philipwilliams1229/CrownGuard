@@ -253,7 +253,10 @@ export const drawSide = (sh, F, o = {}) => {
   if (o.roll) { leg(sh, hF, kF, anF, 2, "none"); footPoly(sh, anF, o.roll[1], 2.2); leg(sh, hN, kN, anN, 3, "none"); footPoly(sh, anN, o.roll[0], 3.2); }
   else {
     leg(sh, hF, kF, anF, 2, toe(anF, hF, p.fF[1]));
-    leg(sh, hN, kN, anN, 3, lunge ? "toe" : toe(anN, hN, p.fN[1]));
+    // in his attacks the back foot stays PLANTED flat through the lunge (owner, 2026-12-13: "his back foot is always up when
+    // hes attacking, can you plant him properly?"); the charge still runs up on its toe
+    const planted = o.name === "attack" || o.name === "slam";
+    leg(sh, hN, kN, anN, 3, lunge && !planted ? "toe" : planted ? "flat" : toe(anN, hN, p.fN[1]));
   }
   // the trunk: a steel waist under it all, then the faulds on the hips (one harness with the thighs: no line where the
   // cuisse comes out), the red surcoat panel swinging with the knees a beat behind, the belt; the breastplate on C

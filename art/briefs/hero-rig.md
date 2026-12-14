@@ -453,3 +453,6 @@ The hood's artist on the free arm (main file); the hair artist in a fresh work c
 Done (artist resumed, reviewed playing; notes `art/briefs/hero-rig-notes-hale-3.json`): side walk fist at the belt (~(4.7, -27.3)), march slant 0.48;
 toward us the right fist drawn over the haft every frame; from behind no knee cops, a 1-px line at the knee; attack / 360 sweep / spin: the
 blade's edge leads the swing, turning over edge-on on the gather and settle. Whirlwind row off the page. Republished.
+Then (owner): "his back foot is always up when hes attacking, can you plant him properly?" -> in `attack` and `slam` the back
+(near) foot is drawn FLAT through the lunge (it went up on its toe whenever the feet were over 7 px apart); the charge keeps its
+toe-off. 0 problems.
