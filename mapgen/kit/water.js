@@ -867,56 +867,81 @@ export { waterLayer, bankLayer };
 // plateau's) with a pit between, so this layer reshapes the height locally (from world coordinates only: seam-safe):
 // the upstream reach and its banks are raised to a lip, the pit is filled, the pool sunk a little, then the colours.
 // The lip faces the flow's way (south-west), so the camera (from the south) sees the face. Runs before `banks`.
-const FALL = { x: 989, y: 574, ux: -0.45, uy: 0.893, top: 34, pool: 23, poolR: 5.2, foot: 3.6 };
+const FALL = { x: 989, y: 574, ux: -0.45, uy: 0.893, top: 32, ledge: 28, pool: 23, half: 3.2, ox: -0.87, oy: 0.49 };
+// the crags beside the throat: per side, [l from, l to, height above the lip, front s, back s]
+// (the advisor's 2 / 3 / 4 above the lip stood as 10-unit towers on the low snow-side ground: they step DOWN outward instead)
+const CRAGS = [[3.4, 8.2, 2, -1.2, 6], [8.2, 12.8, 0, -0.2, 7.5], [12.8, 17.5, -2.5, 0.8, 8.5]];
+const CR = { t: 0, jag: 0 };
 function fallLayer(S, W) {
-  const { gw, gh, px, sun } = S, F = FALL, nx = F.uy, ny = -F.ux;
+  const { gw, gh, px, sun } = S, F = FALL, nx = F.uy, ny = -F.ux, a1 = 1 / px;
   const x0 = S.xs(0), x1 = S.xs(gw - 1), y0 = S.ys(0), y1 = S.ys(gh - 1);
-  if (x1 < F.x - 34 || x0 > F.x + 34 || y1 < F.y - 34 || y0 > F.y + 34) return;
-  const fx = F.x + F.ux * F.foot, fy = F.y + F.uy * F.foot;
-  const rr = rampsOf(MM.RID ? MM.RID.crown : 0), rv = rr.river5;
+  if (x1 < F.x - 50 || x0 > F.x + 50 || y1 < F.y - 50 || y0 > F.y + 50) return;
+  const fpx = F.x + F.ux * 1.6, fpy = F.y + F.uy * 1.6;               // the foot of the fall (under the ledge)
+  const rv = rampsOf(MM.RID ? MM.RID.crown : 0).river5;
   const rock = MM.REGIONS[1].rock || DEF_FACE, wetR = R("#1e2226", "#2a3034", "#384046");
-  const lit = -(F.ux * sun.dir[0] + F.uy * sun.dir[1]);        // the face's outward side toward the sun
   const WHITE = [236, 244, 246], FOAM = [206, 232, 236], PALE = [170, 214, 220];
   const put = (k, c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const k = j * gw + i, x = S.xs(i), y = S.ys(j), dx = x - F.x, dy = y - F.y;
-    if (dx * dx + dy * dy > 34 * 34 || !S.land[k] && S.kind[k] !== WK.RIVER) continue;
+    if (dx * dx + dy * dy > 50 * 50 || !S.land[k] && S.kind[k] !== WK.RIVER) continue;
     const s = -(dx * F.ux + dy * F.uy), l = dx * nx + dy * ny, al = Math.abs(l);
-    const ax = S.AX + i - 1, ay = S.AY + j - 1, col = Math.floor(x * px), n1 = h2(col, Math.floor(s * 3), 911);
-    const water = S.kind[k] === WK.RIVER;
-    const hw = water ? Math.max(1.5, S.wid[k] || 2.5) : 3;
-    const rp = Math.hypot(x - fx, y - fy) + (vn(x / 2.2, y / 2.2, 913) - 0.5) * 1.6;
+    const water = S.kind[k] === WK.RIVER, h0 = S.h[k];
+    // the pool: a teardrop along the real outflow, its round head at the foot
+    const pa = (x - fpx) * F.ox + (y - fpy) * F.oy, pb = -(x - fpx) * F.oy + (y - fpy) * F.ox;
+    const prof = pa < -2 ? 0 : pa < 1.5 ? Math.sqrt(Math.max(0, 1 - ((pa - 1.5) / 3.5) ** 2)) : Math.max(0, 1 - (pa - 1.5) / 5.5);
+    const inPool = s < 0 && Math.abs(pb) < 3 * prof, rf = Math.hypot(x - fpx, y - fpy);
+    // ---- the crags (stepped blocks either side)
+    let crag = null;
+    if (al >= CRAGS[0][0]) for (const C of CRAGS) {
+      const jag = (h2(Math.floor(l + 40), 0, 931) - 0.5) * 1.2 + (vn(x / 1.3, y / 1.3, 939) - 0.5) * 0.9;
+      const tB = F.top + C[2] - 0.35 * Math.max(0, s - C[3]) - 0.25 * (al - C[0]);
+      if (al >= C[0] + (vn(x / 2, y / 2, 941) - 0.5) * 0.8 && al < C[1] && s >= C[3] + jag && s < C[4] + jag * 2 && tB > h0 + 0.8) { crag = C; CR.t = tB; CR.jag = jag; break; }
+    }
     // ---- height
-    const h0 = S.h[k];
-    if (s >= 0) {
-      const wl = sstep(14, 5, al) * sstep(26, 14, s), t = F.top - 0.42 * s - 0.08 * al * al * sstep(4, 10, al);
+    if (crag) S.h[k] = CR.t;
+    else if (s >= 0) {
+      const wl = sstep(8, 4.5, al) * sstep(45, 33, s), t = F.top - 0.2 * s;
       if (t > h0) S.h[k] = h0 + (t - h0) * wl;
-    } else if (al < 16 && s > -20) {
-      if (water || rp < F.poolR) S.h[k] = F.pool + Math.max(0, h0 - F.pool) * sstep(-7, -18, s);
-      else { const wl = sstep(16, 8, al) * sstep(-20, -10, s); S.h[k] = Math.max(h0, lerp(h0, F.pool + 1.2 + (al - hw) * 0.5, wl)); }
+    } else if (s >= -1.6 && al < F.half) S.h[k] = F.ledge;
+    else if (al < 16 && s > -20) {
+      if (water || inPool) S.h[k] = F.pool + Math.max(0, h0 - F.pool) * sstep(-7, -18, s);
+      else { const wl = sstep(16, 8, al) * sstep(-20, -10, s); S.h[k] = Math.max(h0, lerp(h0, F.pool + 1.2 + Math.max(0, al - 3) * 0.5, wl)); }
     }
     // ---- colour
-    if (s >= 0 && s < 1.7 && al < 8.5) {
-      // the lip: the southernmost high sample in each column is the colour the projection draws down the face
-      if (water || al < hw) put(k, s < 0.45 ? (water && S.depth[k] < 0.5 ? rv[3] : n1 < 0.4 ? WHITE : n1 < 0.62 ? FOAM : n1 < 0.82 ? PALE : rv[2]) : (bay(ax, ay) < 0.7 ? WHITE : FOAM));
-      else { const c = rock[Math.min(rock.length - 1, Math.max(0, Math.round(1.5 + lit * 1.2 + (n1 - 0.5) * 2)))]; put(k, s < 0.45 ? c : rock[Math.min(rock.length - 1, 3)]); }
-    } else if (s >= 1.7 && s < 9 && water) {
-      // rapids above the lip: white flecks thickening toward it
-      if (h2(Math.floor(x * px / 2), Math.floor(y * px), 917) < 0.55 * sstep(9, 1.7, s)) put(k, n1 < 0.5 ? WHITE : FOAM);
-    } else if (s < 0 && rp < F.poolR) {
-      // the plunge pool: churn at the foot, then dark green water with foam rings and spray
-      const rc = Math.hypot(x - F.x - F.ux * 1.4, y - F.y - F.uy * 1.4) + (vn(x / 1.5, y / 1.5, 929) - 0.5) * 1.4;
-      const churn = Math.max(sstep(2.4, 0.6, rc), 0.6 * sstep(3, 1, rp)), fl = h2(Math.floor(x * px / 2), Math.floor(y * px / 2), 919);
-      if (fl < churn * 0.95 + 0.04 * sstep(4.5, 2.5, rp)) put(k, fl < 0.4 ? WHITE : FOAM);
-      else put(k, rp > F.poolR - 0.9 ? rv[2] : rp > 3.2 ? rv[4] : rv[3]);
+    if (crag) {
+      const front = s < crag[3] + CR.jag + 0.7, east = Math.sign(l) > 0 ? crag[1] - al < 0.6 : al - crag[0] < 0.6;
+      const crev = Math.abs(((al - crag[0]) % 2.3) - 1.15) < a1 * 0.5 && !front;
+      put(k, east || crev ? rock[0] : front ? rock[2] : rock[4 - (crag[2] > 3 ? 1 : 0)]); S.noTree[k] = 1;
+    } else if (s >= 0 && al < F.half && s < 0.45 + 1.6 * (1 - (al / F.half) ** 2)) {
+      // the lip: the southernmost high sample of each column is drawn down the face. Bands 2-4 px wide, white in the middle,
+      // pale on the outer two px, one rock rib (two strands)
+      const n = h2(Math.floor(x * px / 3), 0, 911);
+      put(k, Math.abs(l - 1) < a1 ? rock[2] : al > F.half - 2 * a1 ? PALE : n < 0.62 ? WHITE : FOAM); S.noTree[k] = 1;
+    } else if (s >= 0 && s < 1.7 && al < 8.5 && !water) {
+      put(k, rock[2]); S.noTree[k] = 1;
+    } else if (s >= -1.6 && s < 0 && al < F.half) {
+      // the ledge: its south row smears down the lower face (streaks), the rest a foam line
+      const n = h2(Math.floor(x * px / 3), 1, 911);
+      put(k, s < -1.6 + 1.5 * a1 ? (Math.abs(l - 1) < a1 ? rock[1] : n < 0.6 ? WHITE : FOAM) : WHITE); S.noTree[k] = 1; S.kind[k] = WK.RIVER;
+    } else if (s >= 1.7 && s < 5 && water && al < 3.5) {
+      // rapids: a few 1-px foam dashes along the flow, 3-5 px long
+      for (const ln of [-1.6, -0.3, 0.9, 2.1]) {
+        if (Math.abs(l - ln) >= a1 * 0.5) continue;
+        const u = s * px + ln * 7, seg = Math.floor(u / 9), len = 3 + Math.floor(h2(seg, Math.round(ln * 10), 933) * 3);
+        if (u - seg * 9 < len && h2(seg, Math.round(ln * 10), 935) < 0.7) put(k, FOAM);
+      }
+    } else if (inPool || (water && s < 0 && rf < 6)) {
+      // the pool: dark water, a white crescent at the foot, two broken foam arcs
+      const ang = Math.floor(Math.atan2(y - fpy, x - fpx) * 6);
+      const arc = (r) => Math.abs(rf - r) < a1 * 0.6 && h2(ang, Math.round(r * 2), 937) < 0.6;
+      put(k, rf < 1.5 ? WHITE : arc(2.5) || arc(4) ? FOAM : rv[3]);
       S.kind[k] = WK.RIVER; S.noTree[k] = 1;
-    } else if (s < 0.2 && rp < F.poolR + 1.4 && !water) {
-      put(k, wetR[(dx * sun.dir[0] + dy * sun.dir[1]) < 0 ? 2 : vn(x / 1.2, y / 1.2, 921) < 0.5 ? 0 : 1]); S.noTree[k] = 1;
-      if (h2(Math.floor(x * px / 2), Math.floor(y * px / 2), 923) < 0.06) put(k, FOAM);   // spray on the wet rock
-    } else if (!water && Math.hypot(s * 0.9, al * 0.75) + (fbm(x / 5, y / 5, 927, 2) - 0.5) * 7 < 8.5 && (s >= 0 || al > hw + 1)) {
-      // crags either side of the gorge's throat: blocky rock lit from the sun's side
-      const b = vn(x / 1.6 + l * 0.2, y / 1.6, 925), sh = (dx * sun.dir[0] + dy * sun.dir[1]) < 0 ? 1 : 0;
-      put(k, rock[Math.min(rock.length - 1, Math.max(0, Math.round(1 + b * 2 + sh * 0.6 - (al > 9 ? 0 : 0))))]); S.noTree[k] = 1;
+    } else if (s < 0 && !water && rf < 4.2 && al < 6) {
+      put(k, wetR[(dx * sun.dir[0] + dy * sun.dir[1]) < 0 ? 2 : 1]); S.noTree[k] = 1;   // wet rock beside the foot    } else if (s < 0 && s > -14 && al < 12 && !water && S.h[k] > h0 + 0.3) {
+      // the filled throat below the fall: a rocky bank, its face (each column's colour smeared down) in 2-4 px bands of
+      // two mid tones, its top a lit tone with the odd 1-px crevice
+      const n = h2(Math.floor(x * px / 3), 2, 943), top = vn(x / 2.5, y / 2.5, 945);
+      put(k, top < 0.18 ? rock[1] : n < 0.5 ? rock[2] : rock[3]); S.noTree[k] = 1;
     }
   }
 }
