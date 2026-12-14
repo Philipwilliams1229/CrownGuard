@@ -432,3 +432,7 @@ the near (free) arm is drawn over the hood once raised or swung round; from the 
 and the body, swing halved. Walking-away hair DONE in the work copy (fuller, tip ~3 px side to side) and merged by the lead (3-way,
 no conflicts). Page republished (last seen `-mantle-b` | now; notes `art/briefs/hero-rig-notes-ysolde-3.json`). Lead's tip: artists'
 scratch cleanups wipe the scratchpad, so keep lead tools in a subfolder.
+Owner on that page, their words: "woah that right arm in attack breaks dramatically lol. It can stay down or maybe raise it up
+slightly, but it doesnt need to grab the staff. its also f'ed on the thiunderclap. and chainstorm." and "hair, the top half of her
+hair doesnt move on the walking away animation. Can you fix? and her one strand in the front." `-v14.js` (+ cut) = what they saw.
+The hood's artist on the free arm (main file); the hair artist in a fresh work copy `-hairback.js` (merged by the lead after).
