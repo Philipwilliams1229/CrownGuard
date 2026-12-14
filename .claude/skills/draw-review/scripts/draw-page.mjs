@@ -9,7 +9,7 @@
 //     "pixel": true,                                               <- pixel art: keep it crisp
 //     "sections": [ { "title": "...", "text": ["..."], "weak": ["..."],
 //                     "pics": [ { "id": "a", "file": "x.png", "title": "Before", "text": "...", "width": 1600,
-//                                 "rect": [x0, y0, x1, y1] } ] } ],   <- rect optional: the picture's window in your own units
+//                                 "rect": [x0, y0, x1, y1], "wide": true } ] } ],   <- wide: the whole row; rect optional: the picture's window in your own units
 //     "checks": [["Check", true, "Result", "What it means"]], "weak": [["Head.", "Text"]], "asks": ["Question?"] }
 import fs from "node:fs";
 import path from "node:path";
@@ -44,7 +44,7 @@ const secs = list(WORDS.sections).map((a) => `<section class="sec">
     <h2>${esc(a.title)}</h2>
     ${list(a.text).map((t) => `<p>${esc(t)}</p>`).join("")}
     ${list(a.weak).length ? `<p class="weak"><b>Weak:</b> ${esc(list(a.weak).join(" "))}</p>` : ""}
-    <div class="grid${list(a.pics).length === 1 ? " one" : ""}">${list(a.pics).map((w) => `<div class="fig">${w.title ? `<h3>${esc(w.title)}</h3>` : ""}${w.text ? `<p class="mute">${esc(w.text)}</p>` : ""}${pic(w)}</div>`).join("")}</div>
+    <div class="grid${list(a.pics).length === 1 ? " one" : ""}">${list(a.pics).map((w) => `<div class="fig${w.wide ? " wide" : ""}">${w.title ? `<h3>${esc(w.title)}</h3>` : ""}${w.text ? `<p class="mute">${esc(w.text)}</p>` : ""}${pic(w)}</div>`).join("")}</div>
   </section>`).join("\n  ");
 fs.writeFileSync(path.join(DIR, "pics.json"), JSON.stringify(MAN, null, 1));
 
@@ -69,7 +69,7 @@ p{margin:0;max-width:72ch}.mute{color:var(--mute)}
 .sec{display:flex;flex-direction:column;gap:14px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;align-items:start}.grid.one{grid-template-columns:1fr}
 @media (max-width:820px){.grid{grid-template-columns:1fr}}
-.fig{display:flex;flex-direction:column;gap:8px}.fig p{font-size:15px}
+.fig{display:flex;flex-direction:column;gap:8px}.fig.wide{grid-column:1/-1}.fig p{font-size:15px}
 .weak{color:var(--warn);font-size:15px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 ul,ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:80ch}

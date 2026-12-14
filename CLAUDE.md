@@ -670,6 +670,11 @@ looks per form, soldier size, one hall restyled to judge first). Branch `claude/
 - **The bowman** (Archer halls, all forms; the castle wall's bowmen and the title screen's use the same crew):
   `shoot@<deg>` / `shootLong@<deg>` at every 10 degrees -70..70 (the engine's eased aim picks the step, as before),
   idle / stow / idleLong / stowLong; looks base, a, b, aa, ab, bb, wall.
+- **Review pages for the crews are DRAW-ON pages** (owner, 2026-12-14): the `draw-review` skill; one page for the whole
+  crews pass, private Artifact "Crownguard: tower crews, draw-on review" (slug d2ac5240-904d-4c9a-858e-ace97f9f7724),
+  republished each round with a new prefix; status and the round's files in `art/briefs/crews-bowman.md`.
+- An archer draws to the CHEST, never the cheek (owner: "It still goes through his neck ... look at how we did wren"):
+  the arrow at shoulder height, the string hand under the chin, the forearm a bar across the chest.
 - `concept/hall-archer-char.js` is a CONCEPT of the Archer hall in the characters' look (level 3 only), not wired. The
   owner: "Let's do just the guys first, maybe tower later": the buildings stay as they are for now.
 

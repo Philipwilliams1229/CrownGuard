@@ -1,0 +1,44 @@
+{
+ "r1_lvl_old": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/v2_shoot_0_strip.png"
+ },
+ "r1_lvl_new": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/now_shoot_0_strip.png"
+ },
+ "r1_lvl_old_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/v2_shoot_0_loop.webp"
+ },
+ "r1_lvl_new_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/now_shoot_0_loop.webp"
+ },
+ "r1_wren": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/wren_strip.png"
+ },
+ "r1_up_old": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/v2_shoot_-60_strip.png"
+ },
+ "r1_up_new": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/now_shoot_-60_strip.png"
+ },
+ "r1_up_new_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/now_shoot_-60_loop.webp"
+ },
+ "r1_dn_old": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/v2_shoot_50_strip.png"
+ },
+ "r1_dn_new": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/now_shoot_50_strip.png"
+ },
+ "r1_dn_new_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/now_shoot_50_loop.webp"
+ },
+ "r1_long_old": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/v2_shootLong_0_strip.png"
+ },
+ "r1_long_new": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/now_shootLong_0_strip.png"
+ },
+ "r1_long_new_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr/dr/now_shootLong_0_loop.webp"
+ }
+}

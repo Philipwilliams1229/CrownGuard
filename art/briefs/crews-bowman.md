@@ -88,3 +88,17 @@ and changed, weak spots in plain words ("NOT CHECKED" where you did not look).
 - Fixed the same day: the string arm goes behind the head only at the quiver (frames 9-10, stow 3-4), then comes round in
   front of the chest, outlined, to the nock (every aim, both bows, stow). Last seen = `concept/hero-rig-bowman-v2.js`. The
   page republished with Today | Last seen (v1) | Now. The data stores each distinct frame once (253 KB).
+- **Owner (same day), second note:** "It still goes through his neck. When he pulls back to draw. Keep the arm lower I
+  guess? Look at how we did wren." Diagnosis: the string hand anchored at the CHEEK (arrow at mouth height), so the
+  forearm crossed his neck. Wren draws to the CHEST. Fixed (artist resumed): arrow at shoulder height, the hand ends on
+  the chest under the chin, a short spring-back on the loose; steep down aims keep the shoulder back; steep up, the hand
+  stays below the chin. Every aim, both bows. hero-rig-check 0; shot dot still on the grip (it moved ~1 px down with the
+  bow); heroes' data identical. Last seen = `concept/hero-rig-bowman-v3.js`.
+- **The crews' review page is now a draw-on page** (owner: "I added a new skill for drawing on the review pages. Can you
+  use that for the next round?"): the `draw-review` skill (copied from the world-map branch; animated .webp/.gif now go
+  in as they are, and a picture may take `wide: true` for a whole row). Private Artifact "Crownguard: tower crews,
+  draw-on review" (https://claude.ai/artifact/T1rqq26pyjCs1PhxkeHqXh, slug d2ac5240-904d-4c9a-858e-ace97f9f7724,
+  capabilities db + downloads). Round 1 = prefix `r1_`; words `art/briefs/crews-draw-r1-words.json`, map
+  `art/briefs/crews-draw-r1-pics.json` (pictures re-made with `python3 scripts/crew-draw-pics.py <tag> <clip> <out>
+  frames=1-8 z=4` from `hero-style-render` strips; tags `bowman` = v3, `bowmanv2`, `wrenref`). Republish to the same page
+  each round with a NEW prefix. Asked again: is he signed off, and start the other crewmen?

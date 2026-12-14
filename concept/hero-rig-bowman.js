@@ -80,7 +80,7 @@ const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---- his bones: the follower archer's (a soldier's build, body ~41 rows) ----
 export const BONES = { thigh: 7.9, shin: 7.0, ankle: 1.8, spine: 12.3, neck: 2.5, upper: 5.8, fore: 5.4, shN: -5.3, shF: 4.9, hipN: -2.9, hipF: 2.9 };
-const L_ARM = BONES.upper + BONES.fore, BRACE = 3.2, CHIN_Y = -2.4, CHEST_Y = 1.5;
+const L_ARM = BONES.upper + BONES.fore, BRACE = 3.2, CHIN_Y = 0.4, CHEST_Y = 3;
 const spread = (p) => ({ ...p, fN: [p.fN[0] + BONES.hipN * 0.85, p.fN[1]], fF: [p.fF[0] + BONES.hipF * 0.85, p.fF[1]] });
 const standTall = (p) => KIT.standTall(spread(p), 173, BONES);
 
@@ -220,16 +220,23 @@ const intent = (k, deg = 0) => {
   // on the string (held or on the brace) the hand rides the turned arrow line; free (the loose, the follow-through) it only
   // leans a little with the aim, so a hand flying back never ends over his face or down at his belt
   const onString = (k.draw || 0) > 0.12 || (k.nk || 0) > 0.5;
-  let sh1 = !d ? sh0 : onString ? [rest[0] - L0 * Math.cos(a0), rest[1] - L0 * Math.sin(a0)] : rot(sF, sh0, d * 0.25);
+  let sh1 = !d ? sh0 : onString ? [rest[0] - L0 * Math.cos(a0), rest[1] - L0 * Math.sin(a0)] : rot(sF, sh0, Math.min(d, 0) * 0.25);
+  // (down the screen the loosed hand stays low and forward on his chest where the draw held it, the shoulder back, so
+  // the arm lies across his chest instead of folding up behind his head)
+  if (!onString && d > 0) sh1 = [sh1[0] + 8 * dn, sh1[1] + 1.5 * dn];
   // a steep shot: the drawing hand stays between the chin and the chest (slid along the arrow toward the bow, a shorter
   // draw), so it never rises over his face (down the screen) nor sinks to his belly (up the screen)
   if (d && (k.draw || 0) > 0.12) {
-    const ux = Math.cos(a0), uy = Math.sin(a0), lo = C[1] + CHEST_Y, hi = C[1] + CHIN_Y;
+    // (down the screen he leans over the shot and his chin comes down with it: the hand's ceiling drops with the aim)
+    const ux = Math.cos(a0), uy = Math.sin(a0), lo = C[1] + CHEST_Y, hi = C[1] + CHIN_Y + dn * 2.4;
     const want = cl(sh1[1], hi, lo);
     if (want !== sh1[1] && Math.abs(uy) > 0.05) { const t = (want - sh1[1]) / -uy; sh1 = [sh1[0] - ux * t, want]; }
   }
   // the near shoulder: brought forward to just behind the string hand (weight fw), never out past the chest's front
-  const fwd = (k.fw || 0) * Math.min(sh1[0] - 0.4, C[0] + 2.5) - (k.fw || 0) * s.sN[0], dN = [fwd, -fwd * 0.08];
+  // (a shot down the screen keeps the shoulder back: the hand lies low and forward on his chest, and a shoulder brought
+  // up to it would fold the elbow up into his chin)
+  const fw = (k.fw || 0) * (1 - cl(d / 12, 0, 1));
+  const fwd = fw * Math.min(sh1[0] - 0.4, C[0] + 2.5) - fw * s.sN[0], dN = [fwd, -fwd * 0.08];
   const sN = [s.sN[0] + dN[0], s.sN[1] + dN[1]];
   // the head turns a pixel toward a steep shot
   const hx = d < -35 ? -1 : d > 35 ? 1 : 0, hy = d > 35 ? 1 : 0;
@@ -315,14 +322,14 @@ const SHOT_KEYS = [
   { t: 1 / 15, e: "io", p: { aw: 0.45, bh: [13.6, 2.4], bow: 0.2, sh: [0, 0], nk: 1, fl: 0, arrow: 1, draw: 0.05, twist: -0.25, ...FEET } },
   { t: 1.6 / 15, e: "lin", p: { aw: 0.6, bh: [14.6, 1.4], bow: 0.14, sh: [0, 0], nk: 1, fl: 1, arrow: 1, draw: 0.1, twist: -0.35, ...FEET } },
   // the draw: the string hand back to the jaw, the near shoulder brought forward behind it
-  { t: 3 / 15, e: "io", p: { aw: 0.9, rx: -0.4, lean: -0.03, twist: -0.55, rise: 0.4, bh: [16.2, -0.4], bow: 0.03, sh: [3.2, -1.8], fl: 1, fw: 1, arrow: 1, draw: 0.6, fN: [-2.3, 0], fF: [2.5, 0] } },
+  { t: 3 / 15, e: "io", p: { aw: 0.9, rx: -0.4, lean: -0.03, twist: -0.55, rise: 0.4, bh: [16.2, 1.6], bow: 0.03, sh: [3.2, 0.8], fl: 1, fw: 1, arrow: 1, draw: 0.6, fN: [-2.3, 0], fF: [2.5, 0] } },
   // full draw, and the hold (frame 5: the frame the hall waits on)
-  { t: 4 / 15, e: "out", p: { aw: 1, rx: -0.6, lean: -0.05, twist: -0.7, rise: 0.6, bh: [16.5, -1], bow: 0, sh: [-0.6, -2.2], fl: 1, fw: 1, arrow: 1, draw: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
-  { t: 5 / 15, e: "io", p: { aw: 1, rx: -0.7, lean: -0.06, twist: -0.75, rise: 0.8, bh: [16.5, -1], bow: 0, sh: [-0.9, -2.2], fl: 1, fw: 1, arrow: 1, draw: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
+  { t: 4 / 15, e: "out", p: { aw: 1, rx: -0.6, lean: -0.05, twist: -0.7, rise: 0.6, bh: [16.5, 1.4], bow: 0, sh: [-0.6, 0.6], fl: 1, fw: 1, arrow: 1, draw: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
+  { t: 5 / 15, e: "io", p: { aw: 1, rx: -0.7, lean: -0.06, twist: -0.75, rise: 0.8, bh: [16.5, 1.4], bow: 0, sh: [-0.9, 0.6], fl: 1, fw: 1, arrow: 1, draw: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
   // the loose: the string gone, the hand flies back along the jaw, the bow arm drives on and the bow rolls
-  { t: 6 / 15, e: "in3", p: { aw: 1, rx: -0.2, lean: -0.02, twist: -0.95, rise: 0.6, bh: [16.8, -0.6], bow: 0.18, sh: [-5.2, -3.2], fl: 1, fw: 0.4, open: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
+  { t: 6 / 15, e: "in3", p: { aw: 1, rx: -0.2, lean: -0.02, twist: -0.95, rise: 0.6, bh: [16.8, 1.6], bow: 0.18, sh: [-2.4, 0.8], fl: 1, fw: 0.9, open: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
   // the follow-through: the hand past the ear, the bow settling
-  { t: 7 / 15, e: "out", p: { aw: 0.6, twist: -0.8, rise: 0.3, bh: [15.6, 0.6], bow: 0.32, sh: [-6.6, -4.6], fl: 1, fw: 0, open: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
+  { t: 7 / 15, e: "out", p: { aw: 0.6, twist: -0.8, rise: 0.3, bh: [15.6, 2.4], bow: 0.32, sh: [-3.6, 1.6], fl: 1, fw: 0.5, open: 1, fN: [-2.4, 0], fF: [2.6, 0] } },
   // up over the shoulder: the hand to the fletchings behind the nape; the bow arm eases down
   { t: 9 / 15, e: "io", p: { aw: 0, twist: -0.4, rise: 0.2, bh: [12.4, 4.6], bow: 0.36, sh: [-8.4, -6.4], fl: 1, fN: [-2.1, 0], fF: [2.3, 0] } },
   // the arrow drawn up out of the quiver

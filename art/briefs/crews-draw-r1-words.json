@@ -1,0 +1,176 @@
+{
+ "title": "Bowman draw fix",
+ "prefix": "r1_",
+ "pixel": true,
+ "eyebrow": "Crownguard tower crews: the Archer hall's bowman",
+ "h1": "The bowman draws to his chest now",
+ "intro": [
+  "You wrote: \"It still goes through his neck. When he pulls back to draw. Keep the arm lower I guess? Look at how we did Wren.\"",
+  "He now draws like Wren. The arrow sits at shoulder height, his drawing hand stops on his chest under his chin, and his forearm is a clear bar across his chest. When he lets go, the hand springs back only a few pixels instead of flying past his ear. It is the same at every aim and on the war bow. Each row shows frames 1 to 8 of a shot: the drawing frames are the 3rd to 5th, and he lets go on the 6th.",
+  "The loops play at less than half speed so you can follow the arm. Draw on anything that still looks wrong."
+ ],
+ "sections": [
+  {
+   "title": "1. A level shot",
+   "text": [
+    "The top picture is what you saw last time, the one under it is now."
+   ],
+   "pics": [
+    {
+     "id": "lvl_old",
+     "file": "v2_shoot_0_strip.png",
+     "title": "Last seen: draws to the cheek",
+     "wide": true
+    },
+    {
+     "id": "lvl_new",
+     "file": "now_shoot_0_strip.png",
+     "title": "Now: draws to the chest",
+     "wide": true
+    },
+    {
+     "id": "lvl_old_loop",
+     "file": "v2_shoot_0_loop.webp",
+     "title": "Last seen, playing"
+    },
+    {
+     "id": "lvl_new_loop",
+     "file": "now_shoot_0_loop.webp",
+     "title": "Now, playing"
+    }
+   ]
+  },
+  {
+   "title": "2. Wren, for comparison",
+   "text": [
+    "Her draw from the game's hero, frames 1 to 8. His now follows the same path."
+   ],
+   "pics": [
+    {
+     "id": "wren",
+     "file": "wren_strip.png",
+     "title": "Wren's draw",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "3. Shooting steeply up the screen",
+   "text": [
+    "The hand rises with the aim but stays below his chin, in front of his neck."
+   ],
+   "pics": [
+    {
+     "id": "up_old",
+     "file": "v2_shoot_-60_strip.png",
+     "title": "Last seen",
+     "wide": true
+    },
+    {
+     "id": "up_new",
+     "file": "now_shoot_-60_strip.png",
+     "title": "Now",
+     "wide": true
+    },
+    {
+     "id": "up_new_loop",
+     "file": "now_shoot_-60_loop.webp",
+     "title": "Now, playing"
+    }
+   ]
+  },
+  {
+   "title": "4. Shooting down the screen",
+   "text": [
+    "Before, his elbow folded up into his chin on the steep down shots. Now the shoulder stays back and the hand stays low."
+   ],
+   "weak": [
+    "The steeper he aims down, the shorter his draw: the hand slides along the arrow toward the bow to stay under his chin."
+   ],
+   "pics": [
+    {
+     "id": "dn_old",
+     "file": "v2_shoot_50_strip.png",
+     "title": "Last seen",
+     "wide": true
+    },
+    {
+     "id": "dn_new",
+     "file": "now_shoot_50_strip.png",
+     "title": "Now",
+     "wide": true
+    },
+    {
+     "id": "dn_new_loop",
+     "file": "now_shoot_50_loop.webp",
+     "title": "Now, playing"
+    }
+   ]
+  },
+  {
+   "title": "5. The war bow (Master Longbowman line)",
+   "text": [
+    "The same fix on the bigger bow."
+   ],
+   "pics": [
+    {
+     "id": "long_old",
+     "file": "v2_shootLong_0_strip.png",
+     "title": "Last seen",
+     "wide": true
+    },
+    {
+     "id": "long_new",
+     "file": "now_shootLong_0_strip.png",
+     "title": "Now",
+     "wide": true
+    },
+    {
+     "id": "long_new_loop",
+     "file": "now_shootLong_0_loop.webp",
+     "title": "Now, playing"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  [
+   "Skeleton check",
+   true,
+   "0 problems",
+   "Every limb on the game's skeleton, every aim, both bows."
+  ],
+  [
+   "Shot starts at the bow",
+   true,
+   "On the grip",
+   "In the game, the arrow leaves the drawn bow grip at every aim checked, both bows."
+  ],
+  [
+   "Old figures with the switch off",
+   true,
+   "Unchanged",
+   "Only the new bowman's own drawing changed."
+  ],
+  [
+   "The five heroes and their followers",
+   true,
+   "Unchanged",
+   "Their game data is byte for byte the same."
+  ]
+ ],
+ "weak": [
+  [
+   "The string near his chin.",
+   "At level and up aims, as the draw starts (3rd frame), the upper half of the bowstring passes just in front of his chin. It is the string, not his arm."
+  ],
+  [
+   "Reaching for the next arrow.",
+   "On the 8th frame his hand goes up to the quiver on his back, so for that moment it is behind his head, as you allowed last time. If you want that lower too, draw on it."
+  ]
+ ],
+ "asks": [
+  "Is the bowman signed off now?",
+  "If he is, should I start the other crewmen (mage, priest, smith, bombardier and alchemist, musketeer, hooded master, falconer, clerk and watchman, drummer, herald, builder, engineer)?"
+ ]
+}

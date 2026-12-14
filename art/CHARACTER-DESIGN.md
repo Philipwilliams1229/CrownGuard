@@ -120,6 +120,11 @@ pixels by hand or turns a bitmap. Round 22 was thrown away whole for breaking th
   pulls his draw string arm to knock the bow that it doesn't go 'behind' his head. It disappears for a few frames and
   looks like it goes through his body"): a hand may pass behind the head or trunk only for the moment it is there (at a
   back quiver, a belt behind); carrying something forward, the arm is drawn over the body, seen the whole way.
+- **A bow is drawn to the CHEST, never the cheek** (owner, 2026-12-14, the tower bowman: "It still goes through his
+  neck. When he pulls back to draw. Keep the arm lower ... look at how we did wren"): the arrow at shoulder height, the
+  string hand stops on the chest under the chin, the forearm a clear bar across the chest, the head free above it; on the
+  loose the hand springs back a few pixels, never past the ear. Steep aims move the hand with the aim but keep it below
+  the chin. The same for crossbows and muskets brought to the shoulder: the arm never crosses the head or neck.
 - **Spell light is painted into a caster's own frames** (owner, the apprentice: "light up our mage lady when she
   casts!"): only the silhouette edge facing the light takes a lighter tone of its own colour (soft, then full,
   near-white at the hottest), never the lines inside the figure; the outline stays (it may take the spell's colour).
