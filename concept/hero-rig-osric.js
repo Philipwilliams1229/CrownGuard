@@ -450,10 +450,14 @@ const drawView = (s) => (sh, F) => {
   const cy = Math.round(C0(sk)), hipX = V.sx, hdX = 1.0 * Math.sin((ph - 0.14) * TAU) * (s > 0 ? -1 : 1), chX = hdX;
   const py = cy + 14, hs = 1.3 * Math.sin((ph - 0.16) * TAU) * (s > 0 ? -1 : 1);
   const [aN, aF0] = V.arms, rs = s > 0 ? -1 : 1, ls = -rs;
-  // the book arm pinned to the trunk (owner: "Just pin it to his torso better"): its shoulder inside the cowl's line, the upper
-  // arm hanging against his side (one solid block from shoulder to hip, no background between), the hand at his hip; the
-  // walk's small swing kept (the hand's height from the view's arm)
-  const aF = { ...aF0, sh: [chX + ls * (s > 0 ? 5.6 : 6.6), cy + 1], el: [chX + ls * (s > 0 ? 6.6 : 7.2), (cy + 1 + aF0.hd[1]) / 2 - 0.3], hd: [chX + ls * (s > 0 ? 6.6 : 7.4), aF0.hd[1]] };
+  // the book arm's shoulder pinned to the trunk (owner: "Just pin it to his torso better"): inside the cowl's line
+  // (owner, after: "when i said pin it i meant more the shoulder, not the whole arm"): only the SHOULDER is pinned in; the
+  // elbow and hand hang where the view's arm puts them (v16's distance and swing), the upper arm angling out from the joint
+  // (the side walk's book arm now swings 0.22 further forward so the book shows from the side; toward us / away the hand's
+  // height is worked out from the arm's v16 angle, as viewPose does, so it hangs and swings exactly as it did there)
+  const a16 = sk.p.aF[0] - 0.22, sw16 = R.clamp(Math.sin(a16) * 3, -3, 3);
+  const hy16 = V.chY + (BONES.upper + BONES.fore) * sk.p.aF[1] * 0.92 - Math.abs(sw16) * 0.5 + (s > 0 ? sw16 * 0.35 : -sw16 * 0.35);
+  const aF = { ...aF0, sh: [chX + ls * (s > 0 ? 5.6 : 6.6), cy + 1], el: [aF0.el[0], (aF0.sh[1] + hy16) / 2 - 0.3], hd: [aF0.hd[0], hy16] };
   // Osric's session, THE RELAXED CARRY projected: the right arm hangs at his side, a loose elbow out a pixel, the hand by
   // his hip; its swing (the side walk's aN) brings the hand down the screen as it comes toward us (up as it goes away
   // from us, seen from behind). The mace hangs from the fist head-down beside his leg, slanting out a little, rocking a

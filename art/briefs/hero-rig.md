@@ -464,6 +464,10 @@ Just pin it to his torso better"; "change his book to a new color, it blends in 
 toward / away the book arm pinned to the trunk (shoulder / elbow / hand 5.6 / 6.6 / 6.6 px from centre; behind 6.6 / 7.2 / 7.4).
 Book cover blue `o #1e2a4f / p #31497a / P #4f6c9e`; green trial `concept/hero-rig-osric-book-green.js` (tag `rigosricgreen`).
 Page has a blue | green section. Weak: toward us the pinned book is a narrow strip. Notes `art/briefs/hero-rig-notes-osric-6.json`.
+Owner: "thats fantastic for the attack, it went a bit too far on the walking towards us and walking away. when i said pin it i meant
+more the shoulder, not the whole arm. blue is good." BLUE BOOK PICKED (the green file is reference only). `-v17` = before. Toward /
+away only the book arm's shoulder stays pinned (5.6 / 6.6 px from centre); elbow and hand hang at v16's distance and swing (side views
+unchanged). RULE: "pin the shoulder" means the joint, not the whole arm. Notes `art/briefs/hero-rig-notes-osric-7.json`.
 Then (owner): "make sure the bottom neck part of the helmet goes behind the shoulder pads", "make them 1 px shorter ... take it
 out of the middle", "apply those shoulder pads across the board", and "when attacking, his arm goes through that pad, can you make
 it turn with his arm". `pauldron` is now one pad everywhere (side, toward, away, cutscenes): `PAD_W` 9 wide x 8 tall (the 4.5
