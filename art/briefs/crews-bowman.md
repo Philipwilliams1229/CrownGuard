@@ -85,3 +85,6 @@ and changed, weak spots in plain words ("NOT CHECKED" where you did not look).
   for now (the restyle concept is parked, `concept/hall-archer-char-v1.js`). The bowman: "He looks good, just make sure
   when he pulls his draw string arm to knock the bow that it doesn't go 'behind' his head. It disappears for a few frames
   and looks like it goes through his body." Sent back to the artist (the reload, frames 9-15: the arm drawn in front).
+- Fixed the same day: the string arm goes behind the head only at the quiver (frames 9-10, stow 3-4), then comes round in
+  front of the chest, outlined, to the nock (every aim, both bows, stow). Last seen = `concept/hero-rig-bowman-v2.js`. The
+  page republished with Today | Last seen (v1) | Now. The data stores each distinct frame once (253 KB).

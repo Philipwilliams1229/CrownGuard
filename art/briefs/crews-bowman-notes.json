@@ -1,21 +1,67 @@
 {
-  "title": "Crownguard: the tower crews, pilot (the Archer hall's bowman)",
-  "h1": "The tower crews: the Archer hall's bowman",
-  "intro": "The first tower crewman in the new character style, from your answers: soldier size (like Wren's archers), the same smooth turning as today (he is drawn at every 10-degree aim, from steep up to steep down), and each hall form's colours as a recolour of one drawing. The top row plays the Archer hall shooting: TODAY | the NEW bowman on today's hall | the new bowman on a quick RESTYLE of the hall in the characters' look (dark navy line, flat tones, big blocks instead of stone by stone). The question for you is the pair on the right: keep the towers as they are, or move them toward the restyle? Below: each clip playing. He is already wired into the game on this branch behind the New heroes switch (Archer halls and the castle wall's bowmen); the arrow leaves his drawn bow hand at every angle. Nothing is on main.",
-  "footer": "Built on the game's skeleton like the heroes and followers; 0 problems in the rig check. Today's figure is re-lit by the level's sun; the new one (like the heroes) is lit from the upper left only, so at sunrise or golden hour he won't take the sun's colour, and under the Blood Moon he gets no rim light.",
-  "prefix": "cw",
-  "clips": [
-    { "key": "hall", "label": "On the hall" },
-    { "key": "level", "label": "Shoot, level", "hold": 300 },
-    { "key": "up", "label": "Shoot, up the screen", "hold": 300 },
-    { "key": "down", "label": "Shoot, down the screen", "hold": 300 },
-    { "key": "long", "label": "Master Longbowman's war bow", "hold": 300 },
-    { "key": "idle", "label": "At ease" },
-    { "key": "stow", "label": "Standing down", "hold": 500 }
-  ],
-  "options": [
-    { "tag": "today", "name": "Today", "short": "Today's tower bowman", "desc": "The sculpted bowman as he is in the game now (about 49 art pixels tall).", "weak": [] },
-    { "tag": "new", "name": "New bowman", "short": "On today's hall", "desc": "Today's bowman remastered in the new style at soldier size (41), from Wren's archer and the shared skeleton. Peaked cowl with its trailing point, belted jerkin, quiver, bracer. Seven looks for the hall's forms and the castle wall, all recolours of one drawing; the war bow has its own frames.", "weak": ["Weak: steep shots down the screen (+60 to +70 degrees): the arrow, the lower string and his bow arm run close together over his coat. Readable, but busy.", "Weak: on the steepest shots the bow turns less than the arrow (so the string stays off his face and the bow off his legs)."] },
-    { "tag": "newhall", "name": "New bowman, restyled hall", "short": "The towers question", "desc": "A quick restyle of the Archer hall (level 3 only) toward the characters' look: one dark navy line, three flat tones a material, big stone blocks, ivy in clumps. Same building, same parts in the same places, the crew standing exactly where the game puts them. The banner's arrow was laid diagonal (upright, its barbs read as a cross).", "weak": ["Weak: a concept, not built for the game; the other eight forms not drawn. The level's sun is not applied to it."] }
-  ]
+ "title": "Crownguard: the tower crews, pilot (the Archer hall's bowman)",
+ "h1": "The tower crews: the Archer hall's bowman, your note",
+ "intro": "Your note: \"make sure when he pulls his draw string arm to knock the bow that it doesn't go 'behind' his head. It disappears for a few frames and looks like it goes through his body.\" Fixed: his hand goes behind his head only while it is at the quiver; then the arm comes round IN FRONT of his chest, outlined, carrying the arrow to the string (best seen in 'Shoot, level' and 'Standing down' at Slow). The same fix is in every aim and in the war bow. Compare LAST SEEN with NOW. The towers stay as they are for now (your call: the guys first). He is wired into the game on this branch behind the New heroes switch; nothing is on main.",
+ "footer": "Built on the game's skeleton like the heroes and followers; 0 problems in the rig check. Today's figure is re-lit by the level's sun; the new one (like the heroes) is lit from the upper left only, so at sunrise or golden hour he won't take the sun's colour, and under the Blood Moon he gets no rim light.",
+ "prefix": "cw",
+ "clips": [
+  {
+   "key": "hall",
+   "label": "On the hall"
+  },
+  {
+   "key": "level",
+   "label": "Shoot, level",
+   "hold": 300
+  },
+  {
+   "key": "up",
+   "label": "Shoot, up the screen",
+   "hold": 300
+  },
+  {
+   "key": "down",
+   "label": "Shoot, down the screen",
+   "hold": 300
+  },
+  {
+   "key": "long",
+   "label": "Master Longbowman's war bow",
+   "hold": 300
+  },
+  {
+   "key": "idle",
+   "label": "At ease"
+  },
+  {
+   "key": "stow",
+   "label": "Standing down",
+   "hold": 500
+  }
+ ],
+ "options": [
+  {
+   "tag": "today",
+   "name": "Today",
+   "short": "In the game now",
+   "desc": "Today's sculpted tower bowman.",
+   "weak": []
+  },
+  {
+   "tag": "v1",
+   "name": "Last seen",
+   "short": "Before your note",
+   "desc": "The new bowman as you saw him: the drawing arm vanished behind him on the reload.",
+   "weak": []
+  },
+  {
+   "tag": "new",
+   "name": "Now",
+   "short": "After your note",
+   "desc": "The string arm stays seen through the whole reload, in front of his chest, hand on the nock.",
+   "weak": [
+    "Weak: steep down shots (+60 to +70) are busy over his coat; on the steepest shots the bow turns less than the arrow."
+   ]
+  }
+ ]
 }
