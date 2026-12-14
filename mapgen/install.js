@@ -31,9 +31,9 @@ export async function setup(L, opt = {}) {
   }
   // two builds when roads.js routes the march: the first gives the routes, the second cuts the plateau's ramps where the
   // routed road climbs the steps (world.js opt.routes), and roads.js reuses the same routes in its second build
-  let W = M.buildWorld(L, opt);
+  let W = M.buildWorld(L, opt); W.kit = kit;
   if (kit.roads?.build) {
-    try { kit.roads.build(W, M); if (W.routes) W = M.buildWorld(L, { ...opt, routes: W.routes }); }
+    try { kit.roads.build(W, M); if (W.routes) { W = M.buildWorld(L, { ...opt, routes: W.routes }); W.kit = kit; } }
     catch (e) { notes.push("roads first pass FAILED: " + String(e.message || e).split("\n")[0]); }
   }
   const run = (who, fn) => { try { fn(); } catch (e) { notes.push(who + " build FAILED: " + String(e.message || e).split("\n")[0]); console.error(who, e); } };
@@ -53,7 +53,7 @@ export async function setup(L, opt = {}) {
     for (const l of P.layers || []) M.register("place:" + P.id + ":" + l.name, wrap("place " + P.id, l.fn, notes), l.before || "roads");
     if (P.sprites) M.registerSprites("place:" + P.id, P.sprites);
   }
-  W.places = places; W.kit = kit;
+  W.places = places;
   notes.push(`${places.length} places, ${W.ways.length} ways, ${(W.claims || []).length} claims, setup ${(performance.now() - t0).toFixed(0)} ms`);
   return { W, M, notes };
 }

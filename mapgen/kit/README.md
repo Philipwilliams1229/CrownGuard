@@ -107,3 +107,68 @@ pass driven by each region skin's `settle` settings, and primitives an area can 
 - `node scripts/worldmap-check.mjs opt=final`: FAIL 0 (nobody touches the layout).
 - Nothing built on a road: `node scripts/worldmap-items-check.cjs` (the lead's, phase 1) lists every sprite whose
   footprint touches a way or the march.
+
+## The frozen API (end of phase 1, 2026-12-13)
+
+Every helper below is the kit owners' own list; their weak spots are in the run brief's DECISIONS. Bakes build the
+world TWICE (install.js): roads.js routes the march on the first, the second cuts the plateau's ramps where the routed
+road climbs (world.js `opt.routes`) and roads.js reuses the same routes. `W.kit` (the loaded kit modules) is set before
+any build hook, so a region or place can call `W.kit.roads.route(...)` etc.
+
+### water.js
+- `install(M)`: the `water` and `banks` layers. `build(W, M)`: isles, delta channels, creeks, oxbows; wraps `W.waterAt`
+  (an isle -> null, a channel -> "river", an oxbow -> "lake") and `W.noTrees`.
+- `bandOf(kind, depth, hw, px=4)`: band index (0 edge / shallows .. deeper).
+- `waterRamp(r, key)`: a region's ramp: `river5`, `lake5`, `bar`, `face`, `wetc`, `reed`, also `alt` / `base` / `snow` /
+  `ink` / `wood`. A SKIN may override `river5`, `lake5`, `bar`, `face`, `wetEdge`, `isleKind`, `isleWood`.
+- `riverAt(W, x, y)` -> `{ name, rank, kind, hw, d, depth, lat, along, tot, fx, fy, curv }` | null (layout rivers + channels).
+- `addChannel(W, { pts, hw, hw1, rank, kind, name, smooth, join, sea })`, `addOxbow(W, { x, y, r, ang, hw, open })`,
+  `addIsle(W, { x, y, len, wid, kind, fx, fy, hw, bulge, seed })` (build hooks only); `channels(W)`, `isles(W)`,
+  `isleAt(W, x, y)`.
+- `waterLayer`, `bankLayer`.
+
+### roads.js (+ roads-route.js underneath)
+- `install(M)`: the `roads` layer and the `roads` sprites (boats at the quays). `build(W, M)`: routes the march; fills
+  `W.marchSegs`, `W.roadIx`, `W.march` [{ ch, ids, line }], `W.routes`, `W.bridges` [{ x, y, ang, span, len, kind
+  ("bridge" | "ford" | "causeway"), river, ch, ax, ay, bx, by, za, zb, rw, hw, mat }], `W.deckIx`, `W.lanes`,
+  `W.laneIx`, `W.quays`; adds the quay ways.
+- `route(W, a, b, { margin, reuse=true, dry, costK, step=5, dense=3 })` -> a smoothed land line [[x, y]...] | null
+  (reuse: following the march costs 0.4x; crossings are not spliced in). 1.5-8 ms once the cost grid is built.
+- `bridge(W, spec)`: adds a crossing (fields as `W.bridges`) and its deck; returns its index.
+- `quay(W, M, stop, toward)`: a jetty on the nearest sea within 60 units of the stop + the stop's way onto it.
+- `roadRamp(r, kind)`, `roadHalf(kind, px, hw)`, `stats()`.
+- roads-route.js: `costGrid(W)`, `findPath(W, a, b, opts)`, `shape(W, cells, opts)`, `crossings(W, line, ds)`.
+
+### sites.js
+- `install(M)`: the `sites` layer (before `woods`) and the `sites` sprites. `build(W, M)`: `W.sites`, `W.siteById`,
+  `W.siteHidden`; tracks and claims (every stop r 9 noTrees; the six seats r 18, bigger clear ground, no dressing).
+- `stopKind(id)` -> "river" | "pond" | "coast" | "dry". `seatClear(W, id)` -> `{ x, y, r, keep, sx, sy, hidden }`.
+  `hidesStop(W, x, y, hPx=8, wPx=8, px=4)` -> the stop a sprite there would cover | null. `siteOf(W, id)`.
+  `styleOf(v)` (chapter id, region name or index -> "greenwood" | "crown" | "rime" | "hollow").
+- Sprite makers (4 px a unit): `tower(style, { r=3, h=10, top: "cone"|"flat", broken, banner, sun })`,
+  `keep(style, { w=20, d=9, h=16, broken, sun })`, `gate(style, { w=15, h=10, timber, broken, sun })`,
+  `ruin(style, { kind: "tower"|"hall"|"wall", seed, sun })`, `prop(kind, style, { seed, sun, dir, beached })` (boat,
+  well, signpost, cross, lantern, pole, netrack, tent, fire, stakes, watch, beacon, rubble).
+- Item makers (return items to emit): `wallRun(pts, style, { W, px, sun, kind: "stone"|"palisade", h, thick, closed,
+  towers, towerR, towerEvery, towerTop, gates, gateAt, breaches, seed, key, id })` (towers at turns > 35 degrees and
+  open ends, a gate where a way crosses, breaches step to rubble; the gatehouse always faces across the screen: put
+  gates on cross-screen stretches), `outpost(style, { W, px, sun, x, y, kind: "watch"|"fort"|"beacon", ang, seed, id })`,
+  `camp(style, { W, px, sun, x, y, r=6, n, seed, palisade, gateDir, id })`. `emit(Q, items)` emits those inside Q,
+  scaled to Q.px. `scaled(s, k)`.
+
+### settle.js
+- `install(M)`: the `fields` layer (before `water`) and the `settle` sprites. `build(W, M)`: runs queued primitive
+  calls, then the default pass; sets `W.groundFieldsOff`, `W.fieldAt`, `W.farmed`, wraps `W.noTrees`; `W.settleStats()`.
+- `village(W, M, { x, y, ang, len, n, style, street, hw, church, green, lead, owner, seed })`, `hamlet(...)`,
+  `town(...)`, `farm(W, M, { x, y, ang, style, owner, track, seed })`. Calls made before settle's build are QUEUED
+  (so a region or place can call them in its own build). Pass `owner` = your claim's owner to build inside your claim.
+- `fieldsIn(W, poly, { crops, bound })`, `noFields(W, poly)`, `noSettle(W, M, poly)`.
+- `followRoad(W, x, y, ux, uy, len)`, `laneRoute(W, M, ax, ay, dx, dy, len, seed, o)`.
+- `houseSprite(o, sun)` (o: w, d, wh, rise, roof, wall, gable, chim, snow, stilts, frame, tower "spire"|"battle"|"hall"|
+  "lean", win, door, big), `itemSprite(it, sun, tier)`, `plotAt(W, x, y)`, `fieldInfo(W, x, y)`, `STYLES`, `DEF`.
+- A region turns the default pass off: any `M.claim` (fields and buildings keep off); skin `settle: false`; skin
+  `settle: { off: [[x0, y0, x1, y1], ...], ...overrides of DEF }`.
+
+### A new file under mapgen/
+Vite lists `mapgen/kit/` and `mapgen/places/` when it first serves install.js: after CREATING a file there,
+`touch mapgen/install.js` (mtime only) before the next bake.

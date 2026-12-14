@@ -188,3 +188,13 @@ Taken during the run (the lead, 2026-12-13; a LOCAL desktop run, not the cloud):
    other's scripted bake pages. Each session runs its own on its own port (lead 5175, areas 5176-5179).
 12. **Playwright for the bakes** lives outside the repo (the scratchpad's `pw/node_modules`, version 1.65.0, which matches
    the Chromium already cached on this Mac); `NODE_PATH` points there. Nothing was installed globally.
+13. **Phase 1 closed** (2026-12-13): the four kit files are in (water, roads + roads-route, sites, settle), the API frozen
+   in `mapgen/kit/README.md`. Gate: seams 0 px at 4 px (at 113,806 and 486,564) and at 2 px (241,500); no sprite on a road
+   over the whole map (274 stood up); `worldmap-check` FAIL 0. Weak spots handed to the areas: the Crownlands river a
+   lighter teal than the patch (a skin `river5`), the delta's channels a little combed and evenly spaced, Rimewater
+   lakes without ice, fields as separate rectangles in open ground (sparser than the patches), villages lighter than the
+   Barrowfields reference, the gatehouse always facing across the screen, the clearings quiet at some stops, the march
+   nearly straight across the flat fen, Kestrel's single quay. Windows run 2-6 s at 4 px (over the 3 s aim in the delta,
+   fen and Crownlands; acceptable for a build-time bake).
+14. **The world is built twice** per bake page: roads.js routes the march on the first build; the second cuts the
+   plateau's ramps where the routed road climbs the steps (`opt.routes`). Setup ~13 s.
