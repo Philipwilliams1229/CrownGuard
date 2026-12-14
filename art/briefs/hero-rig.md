@@ -417,3 +417,11 @@ shin 7.1 (knee higher), knee cops small round discs on the joint in every view; 
 (0.42-0.45 rad, the head past the near shoulder, 5-7 px clear of the face), left arm under the cape walking and standing; skin `#a87060 /
 #d6a07e / #ecbf98`; attack: the left hand out of the cape to the haft, a level sweep at the waist with a smear, the cape flowing a beat late, the hand
 back under; `sweep` a 360 spin (14 f, 1100 ms: side, back, flipped side, front, side; smear ring, cape flare). Weak, labelled on the page.
+Owner on that page: "yeah much better. On the walking sideways one, just drop his elbow a bit and have him hole the halberd a bit lower, like
+he is in the in the game today version. knees look much better. in that animation though he has no hand. I should be able to see it holding
+the halberd. lol walking away, they dont need to have knee caps on the back of their legs. You can just make where the thigh meets the calf a
+line. that new attacking animation is awesome. however the blade looks like its not facing the right way on the halberd, like hes striking
+them with the back of it. same for 360 spin. also what is the whirlwind? it ha sbeen a broken animation this entire time. Where is it used?"
+The whirlwind = `spin`, two still frames the GAME picks between on a clock during Halberd Sweep (src/render/heroes/hale.js: three full turns,
+side "spin" frames mirrored + front / back spin views by the blade's bearing); played alone as a loop it looks broken. The new 360 `sweep`
+shows the whole turn, so the whirlwind row is off Hale's page (the clip stays in the file for the game's use).
