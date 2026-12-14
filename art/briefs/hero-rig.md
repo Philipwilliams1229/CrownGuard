@@ -579,3 +579,10 @@ under the shin; faulds over the thighs; planted back foot). Page: https://claude
 After done, owner: "make his cape like 2 pixels wider? makes him look like hs got a gimp arm. forward and away views". The lead widened the
 half-cape's outer edge 2 px top to hem toward / away (`cw = 2` in drawView; the fold 1.2 px out). Final is now `-v14.js` (+ `-cut-v14.js`);
 republished (notes `-hale-12.json`).
+Owner: "go with the long braid. sick." -> `concept/hero-rig-wren.js` = `-hair-b.js` (pixel-identical); `-v14.js` its frozen
+copy. The braid artist ports it into `-cut.js` (it still had the ponytail).
+### Wren's side face round (owner: "Can we do a similar style round for her face in the side views? i like it from the front but the side needs work. 3 new, 1 remastered.")
+Brief `art/briefs/wren-face.md` (the lead's read: the side face's front edge is one straight navy column, square jaw, two
+front-on eyes on a turned head, flat cheek). One Opus artist a version, copies of v14, only the side head:
+`concept/hero-rig-wren-face-a.js` today's face remastered, `-b.js` a true profile, `-c.js` a fuller three-quarter,
+`-d.js` the determined huntress (brow, cheekbone, jaw). Tags `rigwrenface<x>`.
