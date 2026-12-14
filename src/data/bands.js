@@ -136,7 +136,7 @@ export const VALOR_PER_LEVEL = 8, VALOR_FIRST_WIN = 3;
 // STRENGTH: every hero's `perLevel` numbers are the old in-battle climb's
 // (1-20). A lasting level fights as that climb's level heroPower(L): a fresh
 // hero as the old level 3, a level-30 one as the old level 14 (fractional).
-export const POWER_FROM = 3, POWER_TO = 14;
+export const POWER_FROM = 3, POWER_TO = 10;
 export const heroPower = (level) => POWER_FROM + (Math.max(1, level) - 1) * (POWER_TO - POWER_FROM) / (HERO_MAX_LEVEL - 1);
 
 // ---- abilities ----
