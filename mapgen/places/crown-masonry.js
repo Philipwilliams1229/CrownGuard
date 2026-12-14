@@ -52,7 +52,7 @@ const RUNS = new Map();
 // o: { px, sun, key, h (px at 4 px), thick (units), gaps: [[a0, a1]], towers: [{ a, r (units) }], butEvery, slitEvery,
 //      seed, tread, front: [sprites], hAt(a) (a height in px at 4 px by distance along, for a run whose height changes),
 //      slitTo (no slits beyond this distance), drums: [{ a, r (px at 4 px), h (px at 4 px), top, door, wet, brazier,
-//      banner, seed }] }
+//      banner, seed, coneK (the cone's height over its radius, default 2.8) }] }
 // DRUMS (2026-12-14, the owner: the towers "look like they've fallen over onto the sections of the wall", "Base of towers
 // are not connected"; the advisor's diagnosis): a drum given in o.drums is drawn INTO the curtain as one solid with it.
 // Every pixel carries a depth (the world y of the surface point it shows; the nearer wins), the drum's axis stands ON
@@ -258,7 +258,7 @@ export function curtain(W, pts, o) {
     }
     const step = 0.3 / px, Zr = Ztop + parH - 1;
     if (d.top === "cone") {
-      const coneH = R2 * px * 2.8, ck = Math.max(2, Math.round(2 * k4));
+      const coneH = R2 * px * (d.coneK ?? 2.8), ck = Math.max(2, Math.round(2 * k4));
       for (let dy = -R2; dy <= R2; dy += step) for (let dx = -R2; dx <= R2; dx += step) {
         const dd = Math.hypot(dx, dy); if (dd > R2) continue;
         const Zs = Zr + coneH * (1 - dd / R2), x = cx + dx, y = cy + dy, k = Math.floor((Zs - Zr) / ck);

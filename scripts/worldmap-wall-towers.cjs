@@ -11,7 +11,7 @@
 const { chromium } = require("playwright");
 const arg = Object.fromEntries(process.argv.slice(2).map((a) => { const i = a.indexOf("="); return i < 0 ? [a, "1"] : [a.slice(0, i), a.slice(i + 1)]; }));
 const PX = +(arg.px || 16);
-const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 1010, 635]]];
+const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 1010, 635]], ["kingshold", [680, 670, 840, 792]], ["ironmouth", [798, 581, 958, 701]]];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage();
   p.on("pageerror", (e) => console.log("PAGE ERROR", e.message));
@@ -23,7 +23,7 @@ const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 10
     globalThis.__wallDebugOn = false;
     const out = [];
     for (const [key, D] of globalThis.__wallDebug) {
-      if (!/^(marshal|kingsgate)/.test(key) || D.px !== px || !D.drums.length) continue;
+      if (!/^(marshal|kingsgate|kh|im)/.test(key) || D.px !== px || !D.drums.length) continue;
       const map = D.MAPX, get = (X, Y) => map.get(Y * 1e6 + X);
       D.drums.forEach((d, di) => {
         const fails = [], tag = `${key.split(":")[0]}:${key.split(":")[1]} drum ${di} @a=${d.a.toFixed(1)} (${d.cx.toFixed(1)},${d.cy.toFixed(1)}) r=${d.R}`;

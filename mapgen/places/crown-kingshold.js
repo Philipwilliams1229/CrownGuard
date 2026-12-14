@@ -1124,19 +1124,20 @@ function sprites(Q, W) {
   const k4 = Q.px / 4, lw = sunLeft(sun), onRock = (a) => { const [x, y] = alongAt(ring, ((a % tot) + tot) % tot); return rockF(x, y) > 0.3; };
   for (let a = 0; a < tot; a += 0.5) if (onRock(a)) { let b = a; while (b < tot && onRock(b)) b += 0.5; gaps.push([a - 0.5, b]); keep.push([a - 3, b + 3]); a = b; }
   for (const L2 of [gaps, keep]) for (const [a0, a1] of L2.slice()) { if (a0 < 0) L2.push([tot + a0, tot + 1]); if (a1 > tot) L2.push([-1, a1 - tot]); }   // the ring closes at 0 = tot
-  const drums = [], front = [], cover = gateFront;
+  // (2026-12-14, the owner on the walls' new towers: "Have that artist do the walls and towers around the towns too")
+  // the drums are built INTO the curtain (crown-masonry.js o.drums: one depth-tested body, the drum's axis on the wall's
+  // line, wider than the wall, each column on its own ground, the walk landing level and running into it, a doorway
+  // where it meets a face turned to the camera); the gatehouses stand whole in front as before
+  const drums = [], cover = gateFront;
   for (const a of drumsAlong(ring, 14, keep)) {
     if (a > tot - 1 || keep.some(([k0, k1]) => a > k0 && a < k1)) continue;
-    if (drums.some((d) => Math.abs(d.a - a) < 4)) continue;
+    if (drums.some((d) => Math.abs(d.a - a) < 5)) continue;
     const [x, y] = alongAt(ring, a), big = G.bast.some((p) => Math.hypot(p[0] - x, p[1] - y) < 3);
-    const s = drum(k4, big ? { r: 5.5, h: 24, top: "cone", banner: BANNER, seed: drums.length } : { r: 4, h: 19, top: "cone", door: drums.length % 4 === 1, seed: drums.length }, lw);
-    const it = { x, y: y + 0.05, s, foot: big ? 1.6 : 1.2, native: true, id: big ? "kh:bastion" : "kh:wall:tower" };
-    drums.push({ a, r: big ? 1.6 : 1.2 }); front.push(it);
+    drums.push(big ? { a, r: 8, h: 26, top: "cone", coneK: 2.3, banner: BANNER, seed: drums.length } : { a, r: 6.5, h: 21, top: "cone", coneK: 2.1, door: drums.length % 4 === 1, seed: drums.length });
   }
   if (Q.px >= 1) {
-    for (const it of curtain(W, ring, { px: Q.px, sun, key: "kh:curtain", id: "kh:wall", h: WALL_H, thick: 1.4, gaps, towers: drums, butEvery: 0, panel: 6, slitEvery: 3.8, seed: 47, front: front.concat(cover) }))
+    for (const it of curtain(W, ring, { px: Q.px, sun, key: "kh:curtain", id: "kh:wall", h: WALL_H, thick: 1.4, gaps, butEvery: 0, panel: 6, slitEvery: 3.8, seed: 47, drums, front: cover }))
       items.push(paleStone(it));
-    for (const it of front) items.push(paleStone(it));
   }
   // THE CASTLE on its rock (based on the home screen's castle): one model, cut into three sprites by depth (the rear
   // wall and towers, the keep, the front with its gatehouse) so no sprite outgrows the bake's margins
