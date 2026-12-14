@@ -63,6 +63,7 @@ const WITCH = hx("#68cc96"), WITCH_D = hx("#2e5a46");
 const HOLE = hx("#0c0a0c");
 const BONE = R("#5e5951", "#7a746a", "#958f82", "#b0aa9a", "#c8c2b0");
 const DUST = R("#3a3633", "#47433f", "#55504b", "#625d56", "#706a62", "#7e776d", "#8c857a");
+const CRAG = R("#2f2b27", "#403b35", "#524c45", "#655e55", "#797066", "#8d8477", "#a19888", "#b6ad9b");   // the crag: dry dust-grey rock
 const ASH = R("#27242a", "#312d30", "#3b3638");
 const EARTH = R("#211c19", "#2c2520", "#382f28", "#453a30");
 const DEADG = R("#4a4636", "#5c563f", "#6e664a");                   // dead grass, grey-ochre
@@ -380,14 +381,20 @@ function dustLayer(S, W) {
       const ax = Math.floor(x * 4), ay = Math.floor(y * 4);
       let c;
       const crag = S.slope[k] > 0.55;
-      if (crag) {                                                   // the crag under the upper ward: dead rock in ledges (lit tops, shaded faces, cracks)
-        const hh = S.h[k] * 1.1 + (vn(x * 0.5, y * 0.2, 7120) - 0.5) * 1.2, f = hh - Math.floor(hh), lit = (S.light[k] - L3);
-        let t = 2.6 + lit * 6 + (h2(ax, ay, 7121) - 0.5) * 0.8;
-        if (f < 0.22) t += 1.6; else if (f < 0.4) t -= 1.4;           // a ledge's lit lip, the shade under it
-        if (vn(x * 1.4, y * 0.35, 7122) > 0.72) t -= 1.2;             // vertical cracks
-        c = STONE[clamp(Math.round(t + 2), 1, 8)];
-        if (S.h[k] < 2.2 && h2(ax, ay, 7123) > 0.6) c = h2(ax >> 1, ay, 7124) > 0.5 ? BONE[1] : STONE[5];   // scree at its foot
-        if (f < 0.22 && h2(ax, ay, 7125) > 0.7) c = MOSS[2];
+      if (crag) {                                                   // the crag under the wards: dry warm-grey rock in ledges, lit from the sun's side
+        // (the Hollow's own rock tones, never the dark of water): courses, cracks, a lit lip at its top, scree at its foot
+        const g0 = S.h[k], e = 0.5, gx = W.heightAt(x + e, y) - W.heightAt(x - e, y), gy = W.heightAt(x, y + e) - W.heightAt(x, y - e), gl = Math.hypot(gx, gy) || 1;
+        const ux = gx / gl, uy = gy / gl;                             // uphill
+        const up = W.heightAt(x + ux * 0.9, y + uy * 0.9) - g0, dn = g0 - W.heightAt(x - ux * 0.9, y - uy * 0.9);
+        const lit = (lw ? ux : -ux) * 0.7 + uy * 0.55;                // the face's outward normal is -uphill; the light comes from the upper left / right
+        const hh = g0 * 1.35 + (vn(x * 0.6, y * 0.25, 7120) - 0.5) * 1.1, f = hh - Math.floor(hh);
+        let t = 3.3 + lit * 1.6 + (h2(ax, ay, 7121) - 0.5) * 0.7 + (fbm(x * 0.3, y * 0.3, 7127) - 0.5) * 1.2;
+        if (f < 0.2) t += 1.5; else if (f < 0.36) t -= 1.3;           // a ledge's lit lip, the shade under it
+        if (vn(x * 1.5, y * 0.3, 7122) > 0.74) t -= 1.4;              // vertical cracks
+        c = CRAG[clamp(Math.round(t), 1, CRAG.length - 1)];
+        if (up < 0.32) c = h2(ax, ay, 7128) > 0.7 ? CRAG[7] : CRAG[6];   // the top's lit lip, where the ground above flattens
+        else if (dn < 0.5 && h2(ax, ay, 7123) > 0.35) c = h2(ax >> 1, ay, 7124) > 0.5 ? BONE[2] : CRAG[5];   // scree at its foot
+        else if (f < 0.2 && h2(ax, ay, 7125) > 0.82) c = MOSS[3];     // a tuft on a ledge
       } else {
         let t = 3.2 + (S.light[k] - L3) * 7 + (fbm(x * 0.22, y * 0.24, 7103) - 0.5) * 2.2;
         // the rise: just outside the walls the dust falls away, its north-west slopes lit, its south-east ones in shade
@@ -422,6 +429,9 @@ function dustLayer(S, W) {
             else c = mix(c, STONE[2], 0.5);
           }
         }
+        // a scree fan at the crag's foot: fallen stones spilt out onto the dust
+        { const hu = W.heightAt(x, y - 1.6) - S.h[k];
+          if (hu > 1.6 && h2(ax, ay, 7129) > 0.55 - Math.min(0.3, (hu - 1.6) * 0.08)) c = h2(ax >> 1, ay >> 1, 7130) > 0.45 ? CRAG[6] : CRAG[3]; }
         // the graves: each rank a low mound of turned dark earth
         const gp = gravePlot(x, y);
         if (gp >= 0) c = mix(c, EARTH[gp < 0.35 ? 3 : gp < 0.8 ? 2 : 1], 0.75);
