@@ -485,7 +485,12 @@ export default {
     { name: "Kestrel Keep", x: 830, y: 957, kind: "fort" },   // round 6: the Marshal's sea-keep on the bay's islet
     { name: "Gullhaven", x: 300, y: 985, kind: "port" },
     { name: "Saltmouth", x: 1322, y: 1160, kind: "port" },   // round 8: moved to the Saltwater's creek (the old ness is sea)
-    { name: "The Marshal's Wall", x: 679, y: 1012, kind: "fort", pts: [[714, 965], [643, 1059]] },   // round 6: the fortified cliff edge (the owner's black bar)
+    // round 6: the fortified cliff edge (the owner's black bar); 2026-12-14 ("Yes to the long wall"): shore to shore across the
+    // neck, from the Hoarfirth east of the river mouth, down the gorge's east rim, round the mere's south side, into Aldmouth Bay
+    { name: "The Marshal's Wall", x: 679, y: 1012, kind: "fort", pts: [[720, 982], [711, 990], [690, 1004], [664, 1030], [643, 1058], [618, 1074], [604, 1088], [588, 1093], [570, 1095], [553, 1096]] },
+    // 2026-12-14 (owner: "a similar fortified wall at the opening in the mountains where the river comes through"): cliff to
+    // cliff across the Kingsgate Gorge below the fall, a water gate on the Aldwater (painter: mapgen/places/crown-kingsgate.js)
+    { name: "The Kingsgate Wall", x: 968, y: 590, kind: "wall", pts: [[955, 566], [981, 614]] },
     { name: "Mourn Abbey", x: 1002, y: 1318, kind: "ruin" },   // round 8: moved by Abbeymere (Mourn Ness is sea)
   ],
 

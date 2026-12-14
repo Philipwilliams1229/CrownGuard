@@ -38,7 +38,6 @@ const rp = (ramp, t) => ramp[clamp(Math.round(t * (ramp.length - 1)), 0, ramp.le
 const put = (s, i, j, ramp, t) => sset(s, i, j, rp(ramp, t), clamp(t, 0, 1));
 
 // ---------------------------------------------------------------- the geography (map units, from the world: see probes)
-const WALL_BAR = [[714, 965], [643, 1059]];          // the owner's bar
 const BRINE = { x: 757, y: 1024 };
 const PIER = [[776.6, 1009.9], [780.2, 1005.4]];      // Brinewick's stone pier (painted; not a way)
 const QFRONT = [[768.6, 1006.3], [776.6, 1009.9]];    // the stone quay front between the jetty and the pier
@@ -57,37 +56,72 @@ function inPoly(P, x, y) {
 }
 const segD = (pts, x, y) => { let d = 1e9; for (let n = 1; n < pts.length; n++) d = Math.min(d, dSeg(x, y, pts[n - 1][0], pts[n - 1][1], pts[n][0], pts[n][1])); return d; };
 
-// ---------------------------------------------------------------- the wall's line: the owner's bar, kept off the river
+// ---------------------------------------------------------------- the wall's line: shore to shore across the neck
+// (owner, 2026-12-14: "Yes to the long wall"). The layout's `pts` (place "The Marshal's Wall") run from the Hoarfirth,
+// a little off the strand east of the river mouth, down the river gorge's east rim (the owner's bar), along the river to
+// the mere, round the mere's south side and west over the lowland into Aldmouth Bay. Walked at build time: every inner
+// point that stands in or by the river / mere is pushed to the Marshal's side (east, then south), so the water is the
+// wall's moat; the first and last points stay in the sea (the sea towers' feet), so no man walks round either end.
+const WALL_PTS = [[720, 982], [711, 990], [690, 1004], [664, 1030], [643, 1058], [618, 1074], [604, 1088], [588, 1093], [570, 1095], [553, 1096]];
+const SEA_OUT = 2.2;   // how far into the water each end's sea tower stands
+function wallPts(W) {
+  const pl = W.L && (W.L.places || []).find((p) => p.name === "The Marshal's Wall");
+  return pl && Array.isArray(pl.pts) && pl.pts.length > 1 ? pl.pts : WALL_PTS;
+}
 function wallLine(W) {
-  const [A, B] = WALL_BAR, L = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L;
-  const ex = -uy, ey = ux;   // perpendicular, toward the east / south-east (the Marshal's side)
-  const E = ex > 0 ? [ex, ey] : [-ex, -ey];
-  const wet = (x, y, r) => { if (!W.landAt(x, y) || W.waterAt(x, y)) return true; for (let a = 0; a < 8; a++) { const qx = x + Math.cos(a * 0.785) * r, qy = y + Math.sin(a * 0.785) * r; if (W.waterAt(qx, qy) === "river") return true; } return false; };
+  const PTS = wallPts(W);
+  const sea = (x, y) => !W.landAt(x, y) || W.waterAt(x, y) === "sea";
+  const wetAt = (x, y) => { const w = W.waterAt(x, y); return w === "river" || w === "lake"; };
+  const wet = (x, y, r) => { if (wetAt(x, y)) return true; for (let a = 0; a < 8; a++) if (wetAt(x + Math.cos(a * 0.785) * r, y + Math.sin(a * 0.785) * r)) return true; return false; };
+  // densify (1 unit), with each point's travel direction
+  const D = [];
+  for (let n = 1; n < PTS.length; n++) {
+    const [ax, ay] = PTS[n - 1], [bx, by] = PTS[n], L = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / L, uy = (by - ay) / L;
+    for (let s = n === 1 ? 0 : 1; s <= L + 1e-6; s += 1) D.push([ax + ux * Math.min(s, L), ay + uy * Math.min(s, L), ux, uy]);
+  }
+  // the land run: the first and last dry points; keep one point SEA_OUT into the water beyond each
+  let i0 = D.findIndex((q) => !sea(q[0], q[1])), i1 = D.length - 1; while (i1 > 0 && sea(D[i1][0], D[i1][1])) i1--;
+  if (i0 < 0 || i1 <= i0) return [];
   const raw = [];
-  for (let s = 0; s <= L + 1e-6; s += 1) {
-    let x = A[0] + ux * s, y = A[1] + uy * s;
-    if (!W.landAt(x, y) && !raw.length) continue;                  // the sea before the first land
+  const seaEnd = (i, dir) => { const [x, y, ux, uy] = D[i]; return [x - ux * dir * SEA_OUT, y - uy * dir * SEA_OUT]; };
+  raw.push(seaEnd(i0, 1));
+  for (let i = i0; i <= i1; i++) {
+    let [x, y, ux, uy] = D[i];
+    const ex = uy, ey = -ux;                 // the Marshal's side: right of the line's travel (east, then south)
     let k = 0;
-    while (k < 24 && wet(x, y, 2.2)) { x += E[0] * 0.5; y += E[1] * 0.5; k++; }
-    if (k >= 24) continue;
-    // the first point stands a little in from the sea
-    if (!raw.length) { let ok = true; for (let a = 0; a < 8; a++) if (!W.landAt(x + Math.cos(a * 0.785) * 1.4, y + Math.sin(a * 0.785) * 1.4)) ok = false; if (!ok) continue; }
+    while (k < 30 && wet(x, y, 2.2)) { x += ex * 0.5; y += ey * 0.5; k++; }
+    if (k >= 30) continue;
     raw.push([x, y]);
   }
-  // start where the line first stands east of the river mouth (the bar's first land is on its west lip)
-  let i0 = 0; for (let i = 1; i < Math.min(14, raw.length); i++) if (raw[i][0] > raw[i0][0] + 0.2) i0 = i;
-  // smooth (three passes of neighbour averaging), then keep a vertex every ~5 units
-  let P = raw.slice(i0);
-  for (let p = 0; p < 3; p++) P = P.map((q, i) => (i === 0 || i === P.length - 1 ? q : [(P[i - 1][0] + 2 * q[0] + P[i + 1][0]) / 4, (P[i - 1][1] + 2 * q[1] + P[i + 1][1]) / 4]));
+  raw.push(seaEnd(i1, -1));
+  // smooth the inner points (three passes), then keep a vertex every ~5 units (the ends kept)
+  let P = raw;
+  for (let p = 0; p < 3; p++) P = P.map((q, i) => (i < 2 || i > P.length - 3 ? q : [(P[i - 1][0] + 2 * q[0] + P[i + 1][0]) / 4, (P[i - 1][1] + 2 * q[1] + P[i + 1][1]) / 4]));
   const out = [P[0]]; let acc = 0;
-  for (let i = 1; i < P.length; i++) { acc += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (acc >= 5 || i === P.length - 1) { out.push(P[i]); acc = 0; } }
-  return out;
+  for (let i = 1; i < P.length; i++) { acc += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (acc >= 5 || i >= P.length - 2) { out.push(P[i]); acc = 0; } }
+  return out.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
 }
+// the gate: on the lowland stretch south of the mere (a cross-screen run, so the gatehouse faces the camera), where the
+// way from the west would come round the mere's foot. No routed road crosses the neck today (the march's hollow -> iron
+// leg runs from the Throne to ir1, well east): the gate is shut, its portcullis down.
+const GATE_NEAR = [578, 1094];
+function gateDist(line) {
+  let best = 1e9, at = 0, acc = 0;
+  for (let n = 1; n < line.length; n++) {
+    const [ax, ay] = line[n - 1], [bx, by] = line[n], L = Math.hypot(bx - ax, by - ay) || 1;
+    const t = clamp(((GATE_NEAR[0] - ax) * (bx - ax) + (GATE_NEAR[1] - ay) * (by - ay)) / (L * L));
+    const d = Math.hypot(ax + (bx - ax) * t - GATE_NEAR[0], ay + (by - ay) * t - GATE_NEAR[1]);
+    if (d < best) { best = d; at = acc + L * t; }
+    acc += L;
+  }
+  return best < 6 ? at : null;
+}
+const bboxOf = (P, m) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, y] of P) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return [a - m, b - m, c + m, d + m]; };
 
 // ---------------------------------------------------------------- build: claims
 export function build(W, M) {
   const line = wallLine(W);
-  W.marshal = { line };
+  W.marshal = { line, box: bboxOf(line, 4), gate: line.length > 1 ? gateDist(line) : null };
   // the wall's corridor (woods and settle keep off), a little wider on the cliff side
   const L = [], Rr = [];
   for (let i = 0; i < line.length; i++) {
@@ -313,12 +347,20 @@ function marshalSprites(Q, W) {
   const native = (list, id, k) => { for (const it of list) items.push({ ...it, s: grim(it.s, k), id: "marshal:" + id }); };
   // ---- the Marshal's Wall
   const line = W.marshal && W.marshal.line;
-  if (line && line.length > 1 && near(640, 960, 716, 1062)) {
+  const B = W.marshal && W.marshal.box;
+  if (line && line.length > 1 && near(B[0], B[1], B[2], B[3])) {
     let r = RUNS.get("wall:" + keyPx);
-    if (!r) { r = wallRun(line, "crown", { W, px: Q.px, sun, h: 10, thick: 1.2, towerR: 4, towerEvery: 13, gates: false, key: "marshal:wall", id: "marshal:wall" }); RUNS.set("wall:" + keyPx, r); }
+    if (!r) {
+      const g = W.marshal.gate;
+      r = wallRun(line, "crown", { W, px: Q.px, sun, h: 10, thick: 1.2, towerR: 4, towerEvery: 13, gates: true, gateAt: g != null ? [g] : [], key: "marshal:wall", id: "marshal:wall" });
+      RUNS.set("wall:" + keyPx, r);
+    }
     native(r, "wall");
-    const [sx, sy] = line[0], [nx, ny] = line[1], l = Math.hypot(nx - sx, ny - sy) || 1;
-    add(sx + (nx - sx) / l * 2.6 + 1.4, sy + (ny - sy) / l * 2.6 - 0.2, prop("beacon", "crown", { sun }), 0.9, "beacon");
+    // a sea tower at each end, standing in the water past the strand (taller and broader than the wall's drums)
+    for (const [ex, ey] of [line[0], line[line.length - 1]]) add(ex, ey + 0.15, flagged(grim(tower("crown", { r: 5, h: 20, top: "flat", sun })), 6, 0, 5), 1.2, "seatower", { shadow: 0.5 });
+    // the beacon on the bank behind the north sea tower
+    const [sx, sy] = line[1], [nx, ny] = line[2], l = Math.hypot(nx - sx, ny - sy) || 1;
+    add(sx + (nx - sx) / l * 1.2 + 1.6, sy + (ny - sy) / l * 1.2 + 0.4, prop("beacon", "crown", { sun }), 0.9, "beacon");
     for (const it of camp("crown", { W, px: Q.px, sun, x: CAMP.x, y: CAMP.y, r: 5, n: 6, seed: 7, id: "marshal:camp" })) items.push(it);
     add(CAMP.x + 2.2, CAMP.y - 2.6, flagged(prop("pole", "crown", { sun }), 1, 0, 2), 0.4, "standard");
   }
@@ -370,7 +412,7 @@ function marshalGround(S, W) {
   const xL = S.xs(0), xR = S.xs(gw - 1), yT = S.ys(0) - 30, yB = S.ys(gh - 1) + 4;
   const P = W.marshal && (xR > 744 && xL < 786 && yB > 998 && yT < 1028) ? brinePlan(W) : null;
   const doIsle = xR > ISLE_BOX[0] && xL < ISLE_BOX[2] && yB > ISLE_BOX[1] && yT < ISLE_BOX[3];
-  const line = W.marshal && W.marshal.line, doWall = line && xR > 630 && xL < 720 && yB > 955 && yT < 1068;
+  const line = W.marshal && W.marshal.line, doWall = line && W.marshal.box && xR > W.marshal.box[0] - 4 && xL < W.marshal.box[2] + 4 && yB > W.marshal.box[1] && yT < W.marshal.box[3] + 4;
   const doBrine = !!P;
   if (!doIsle && !doWall && !doBrine) return;
   const set = (k, c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
@@ -378,7 +420,7 @@ function marshalGround(S, W) {
   const REG = WM.REGIONS[WM.RID.crown] || WM.REGIONS[0], FL = REG.fields, HEDGE = REG.hedge;
   for (let j = 0; j < gh; j++) {
     const y = S.ys(j), ay = S.AY + j - 1;
-    if (y < 948 || y > 1068) continue;
+    if (y < 948 || y > 1110) continue;
     for (let i = 0; i < gw; i++) {
       const x = S.xs(i), ax = S.AX + i - 1, k = j * gw + i;
       const lt = S.light[k] - L2, li = S.shade[k] || lt < -0.08 ? -1 : lt > 0.06 ? 1 : 0;
@@ -418,7 +460,7 @@ function marshalGround(S, W) {
             if (dd < best) { best = dd; const cr = (bx - ax0) * (y - ay0) - (by - ay0) * (x - ax0); sgn = cr > 0 ? 1 : -1; }
           }
           // the line runs north-east to south-west; the left of travel (cr < 0) is the west / north-west side
-          if (sgn < 0 && d > 0.5 && d < 2.6 + (vn(x * 0.8, y * 0.8, 941) - 0.5) * 1.2 && S.way[k] > 1) {
+          if (sgn < 0 && W.heightAt(x, y) > 3.5 && d > 0.5 && d < 2.6 + (vn(x * 0.8, y * 0.8, 941) - 0.5) * 1.2 && S.way[k] > 1) {
             const t = clamp(2 + li + (d > 1.7 ? -1 : 0) + ((((ay + (ax >> 1)) % 4) === 0) ? -1 : 0), 0, 5);
             set(k, d > 2.1 && bay(ax, ay) > 0.5 ? mix(cur(k), ROCK[t], 0.5) : ROCK[t]); S.noTree[k] = 1; continue;
           }
