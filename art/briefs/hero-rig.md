@@ -514,3 +514,9 @@ on fractional columns. Fix: toward / away hips and feet at +-4.5, no sway, whole
 beside the foot, the arm hanging straight (fist 8.6: no enclosed grass), its core wood brown; far pauldron 5.7 -> 6.6; the back right pauldron
 cut with its bottom navy row. RULE: toward / away a weapon's butt never overlaps a foot. Republished (notes -hale-8.json).
 Then: "ok but now it doesnt moove at all?" -> damped to 35% the torso was still; `calm` k 0.7 gives one clean 1-px bob (down at each footfall, up 3 frames while passing; both steps alike), torso as one block, still no side shift (a 1-px weight shift reads as a lean to one side only). RULE: steady is not still: keep a whole-block 1-px bob on the beat.
+Owner: "i want his body to sway still? ... legs super skinner, and they are not properly covered bu the skirt ... if we need to undo the last
+feet change thats fine"; "i said screen right for the shoulder but i meant screen left, the armored shoulder". Front / back legs, sway (0.1),
+weight shift and 3.4 stance restored from e5eef7e; kept: the haft beside the foot, arm straight, brown core, the back pauldron's line; each foot
+snapped to a whole column so its stamp is centred on its own shin under sway; the ARMORED pauldron toward us 6.2 -> 7.2, the cape-side back
+at 5.7. LESSON (lead): never trade the walk's motion or the legs' bulk for exact symmetry; compare legs against the last-seen version before
+publishing. Republished (notes -hale-9.json).
