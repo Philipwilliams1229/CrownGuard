@@ -67,15 +67,31 @@ export const HEAD_FRONT = [
   "aIHHhhaaaaIIha",
 ];
 const mouthed = (rows, m) => (!m ? rows : rows.map((r, j) => (j === 9 ? r.slice(0, 7) + "RR" + r.slice(9) : j === 10 && m > 1 ? r.slice(0, 7) + "R" + r.slice(8) : r)));
-const MANTLE = [                                                                              // idle cols 6..23, rows 17..24, arms out
-  "..aaaaaaSaaSaIha..",
-  ".aSTTTTSawmaaHhaa.",
-  "aSTTTSSaaCcaaHhasa",
-  "aSTSSSSaSaaSahhasa",
-  "aSSSSSSSSSSSahhasa",
-  ".aSSSSSSSssssahaaa",
-  ".aassssaaaaaaaa...",
-  "...aaaa...........",
+// TRIAL A, A FLAT CAPELET: a short shoulder cape whose bottom edge is ONE STRAIGHT, LEVEL navy line across the upper
+// chest (a squared yoke as wide as the shoulders), the crystal clasp at the throat, folds as straight vertical tone
+// stripes (light T on the lit side, one dark s fold), never a rounded lobe or a curved line under either side.
+// Three-quarter (side): idle cols 6..23, rows 17..23, C on row 2; the far shoulder's edge and the hair strand kept.
+const MANTLE = [
+  "..aaaaaaaaaaaIha..",
+  ".aTTTTTTSawmaHhaa.",
+  "aTTSSsSSaCcaaHhasa",
+  "aTTSSsSSSaaSahhasa",
+  "aTTSSsSSSSSsahhasa",
+  "aTSSSsSSSSsssahasa",
+  "aaaaaaaaaaaaaaaaaa",
+];
+// TOWARD US: drawn face-on, symmetric in SHAPE (shoulders sloping 2 rows to a square yoke 17 wide, the clasp a small
+// diamond on the middle column), lit from the upper left (screen left a tone lighter, the far side a tone down); the
+// folds are placed off the middle so nothing reads as two halves; bottom edge level on C + 5.
+const FMANTLE = [
+  "...aaaaaaaaaaa...",
+  ".aTTTTTaCaSSSSsa.",
+  "aTTTTSaCXcaSSSssa",
+  "aTTTSSSacaSSSSssa",
+  "aTTSSsSSaSSsSsssa",
+  "aTTSSsSSSSSsSsssa",
+  "aTSSSsSSSSSsSsssa",
+  "aaaaaaaaaaaaaaaaa",
 ];
 const BELT = ["aaaaaaaa.", "allpppppa", "ammpppppa", "aaaaaaaaa"];                             // idle cols 13..21, rows 28..31
 const FOOT = ["aBBBba.", "abBbbba", ".aaaaa."], FOOT_TOE = ["aBba...", "aBBba..", ".abbba.", "..aaa.."];
@@ -88,16 +104,17 @@ const CRYSTAL_HOT = ["..aa..", ".aYXa.", "aYYYa.", "aYYYXa", "aXYYCa", ".aYXa."]
 
 // ---- from behind (concept/hero-new-ysolde-back.js; anchors N = col 19 row 17, C = col 19 row 19) ----
 const BHEAD = cut(B0, span(5, 16, 12, 25));                                                   // x0 12, y0 5
-// the mantle from behind, drawn to this body's shoulders (the round-22 one was cut for a wider back), lit upper left
+// the capelet from behind: the same squared yoke (shoulders sloping 2 rows, a level bottom line on C + 5), two straight
+// fold stripes, lit upper left
 const BMANTLE = [
-  "....aaaaaaaaa....",
-  "..aaTTTTSSSSsaa..",
-  ".aTTTSSSSSSSsssa.",
-  "aTTSSSSSSSSSssssa",
-  "aTSSSSSSSSSsssssa",
-  "aSSSSSSSSSssssssa",
-  ".aassSSSSSssssaa.",
   "...aaaaaaaaaaa...",
+  ".aTTTTTSSSSSssaa.",
+  "aTTTsSSSSSsSSsssa",
+  "aTTTsSSSSSsSSsssa",
+  "aTTSsSSSSSsSssssa",
+  "aTSSsSSSSSsSssssa",
+  "aTSSsSSSSSsSssssa",
+  "aaaaaaaaaaaaaaaaa",
 ];                                                                                            // centre col 8, C on row 2
 const BHAIR_TOP = cut(B0, span(16, 26, 16, 22));                                              // x0 16, y0 16: the tie and the hair over the mantle
 const BHAIR = cut(B0, { 27: [17, 22], 28: [17, 22], 29: [17, 22], 30: [17, 22], 31: [17, 22], 32: [17, 22], 33: [17, 22], 34: [17, 21], 35: [18, 20], 36: [18, 20] });   // x0 17, y0 27
@@ -295,8 +312,8 @@ export const drawSide = (sh, F, o = {}) => {
   const hx = N[0], hy = N[1], [h0, h1, h2, h3] = hairO;
   sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10 + h0 * 0.5, hy], [hx - 12 + h0, hy + 3], [hx - 13 + h1, hy + 8], [hx - 13 + h2, hy + 13.5], [hx - 12.5 + h3 * 0.8, hy + 18], [hx - 11 + h3 * 0.8, hy + 19.5], [hx - 9 + h3 * 0.8, hy + 18.5], [hx - 7.5 + h2, hy + 12], [hx - 7 + h1 * 0.5, hy + 5], [hx - 6, hy - 3]], HAIR, 1, { body: "hair" });
   sh.line([hx - 9.5 + h0 * 0.6, hy + 2], [hx - 10.5 + h2, hy + 14], "H", 1.1);
-  // the mantle's tail behind her shoulders, trailing
-  sh.poly([[C[0] - 7.5, C[1] - 1.5], [C[0] - 3, C[1] + 1], [C[0] - 4 + tailO[1] * 0.6, C[1] + 7], [C[0] - 7.5 + tailO[1], C[1] + 8.5], [C[0] - 9.5 + tailO[0], C[1] + 3]], MANT, 1.5, MB);
+  // the capelet's back behind her shoulders: its bottom level with the yoke's, only the back edge trails
+  sh.poly([[C[0] - 7.5, C[1] - 1.5], [C[0] - 3, C[1] + 1], [C[0] - 3, C[1] + 4.5], [C[0] - 9 + tailO[1] * 0.6, C[1] + 4.5], [C[0] - 9.5 + tailO[0] * 0.6, C[1] + 1]], MANT, 1.5, MB);
   // the legs walk under the robe (tapered: thigh > knee > shin); only the boots (and a lifted shin) show below the hem
   const leg = (h, k, an, z, lift, ang) => {
     sh.tube([h, k, an], [2.9, 2.4, 2.1], { d: "b", b: "B", l: "B" }, z);
@@ -435,7 +452,7 @@ const drawView = (sh, F, s) => {
     const hx = V.N[0], hy = V.N[1] + by, [f0, f1, f2, f3] = chain(SIDE.walk, "hairF", (q) => (q.p.sway || 0) * 1.6, 4, 230, 7, 3.5)(ph);
     sh.poly([[hx - 6, hy - 8], [hx - 8, hy - 3], [hx - 10, hy], [hx - 12 + f0, hy + 3], [hx - 13 + f1, hy + 8], [hx - 13 + f2, hy + 15], [hx - 12 + f3, hy + 18.5], [hx - 9 + f3, hy + 18], [hx - 7.5 + f2, hy + 11], [hx - 7, hy + 4], [hx - 6, hy - 3]], { d: "h", b: "H", l: "I" }, 1);
     sh.line([hx - 9.5, hy + 2], [hx - 10.5 + f2, hy + 15], "H", 1.1);
-    sh.stamp(MANTLE, cx, C[1] + by, 6, { ax: 9, ay: 2, ...MB });
+    sh.stamp(FMANTLE, cx, C[1] + by, 6, { ax: 8, ay: 2, ...MB });
     sh.stamp(HEAD_FRONT, V.N[0], V.N[1] + by, 7, { ax: 7, ay: 12 });
   } else {
     // from behind (the BACK stack: staff lowest, arms over the robe, mantle, then the hair curtain, the head on top)
