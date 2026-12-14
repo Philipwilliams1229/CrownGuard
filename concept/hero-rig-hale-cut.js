@@ -17,7 +17,7 @@
 // The free hand is his FAR hand (the halberd stays upright in the near fist in every clip): it is placed by a target from
 // the chest (`ft`), solved with rig.js `ik`, its elbow always folding back / down (fold +1).
 import { R, bake, checkSide } from "./hero-rig.js";
-import { LEGEND as LH, FX as FXH, BONES as BH, drawSide, SIDE, GD, clipOf, W, H, OX } from "./hero-rig-hale.js";
+import { LEGEND as LH, FX as FXH, BONES as BH, drawSide, SIDE, GD, clipOf, W, H, OX, HOLD, standTall } from "./hero-rig-hale.js";
 
 export const NAME = "Captain Hale, cutscene clips (walk16, idle, hail, talk, nod, point)";
 export const LEGEND = { ...LH };
@@ -66,7 +66,7 @@ const idlePose = (ph) => {
   return { ...GD, rx: 0.55 * wgt, drop: 0.25 * (1 - wgt * wgt) + 0.15 * (freeF + freeN), rise, lean: 0.012 * b - 0.004 + (0.6 * (wlate - wgt)) / 15,
     twist: 0.08 * wgt, hx: 0.75 * turn, hy: 0, sway: 0.5 * Math.sin(TAU * ph + 0.4),
     fN: [GD.fN[0] + 0.6 * freeN, 0.35 * freeN], fF: [GD.fF[0] - 0.6 * freeF, 0.35 * freeF], rN: 0.25 * freeN, rF: 0.25 * freeF,
-    aN: [1.04 + 0.02 * h3 - 0.02 * wgt, 0.965 + 0.01 * h3, 0], upright: 0.05 + 0.012 * h1,
+    aN: [1.04 + 0.02 * h3 - 0.02 * wgt, 0.965 + 0.01 * h3, 0], upright: HOLD + 0.012 * h1,   // the game's slant (Hale's session)
     ft: BELT(rise, 0.4 * h1, -0.3 * b), blink: ph >= 0.84 && ph < 0.9 ? 1 : 0, mouth: 0 };
 };
 const I0 = (() => { const q = idlePose(0); delete q.blink; return q; })();
@@ -136,7 +136,9 @@ const CLIPS0 = {
 
 const out = {}; export const PROBLEMS = [];
 for (const [name, c] of Object.entries(CLIPS0)) {
-  const clip = c.walk ? c : clipOf(c);       // the board's march is already adapted (and wrapped in straightWalk last)
+  // the board's march is already adapted (and wrapped in straightWalk last); the standing clips stand TALL (Hale's session, owner:
+  // "in standing too his knees look realy low, and he could also use straighter posture": knees ~172 degrees, the pose's drop on top)
+  const clip = c.walk ? c : (() => { const k = clipOf(c); return { ...k, pose: (ph) => standTall(k.pose(ph)) }; })();
   const sc = springTrack(clip, BONES, (sk) => sk.C, { hz: 1.4, zeta: 0.28 }), sh = springTrack(clip, BONES, (sk) => sk.hdN, { hz: 2.2, zeta: 0.25 }); const sn = springTrack(clip, BONES, (sk) => sk.N, { hz: 1.9, zeta: 0.3 });   // the feather's spring
   // a one-shot clip hands back to the idle at rest: the springs' throw fades out over its last 15%
   if (!clip.loop) for (let f = 0; f < clip.n; f++) { const k = 1 - ss((f / (clip.n - 1) - 0.85) / 0.15); for (const a of [sc[f], sh[f], sn[f]]) { a[0] *= k; a[1] *= k; } }

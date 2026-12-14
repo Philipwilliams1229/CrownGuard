@@ -1,0 +1,14 @@
+{
+ "osric": [
+  "Attack: the wind-up holds the mace flat and straight out behind his head for three frames, so it reads like a stick; the blow then lands close against his belt instead of out in front, with little reach or weight",
+  "He carries the mace upright beside his face in nearly every clip and the book arm barely moves, so walking, standing and the cutscene clips look alike",
+  "The book in his left hand reads as a dark box at game size (it could pass for a lantern or a bag)",
+  "From the side, the ring of hair round his bald crown shows as a grey-brown patch that can read as a smudge",
+  "Walking sideways his legs barely show: the stride is the robe's hem swinging and the sandals stepping out (right for a robe, quieter than the others)",
+  "Consecrate: the mace stops at waist height, not on the ground; the glow on the ground carries the blessing"
+ ],
+ "osric-cut": [
+  "Pointing is done with the mace, not a hand: it reads more like lifting the mace than pointing at something",
+  "Nodding is only 1-2 pixels: it reads at 4x, faint at game size"
+ ]
+}

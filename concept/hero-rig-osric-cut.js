@@ -16,10 +16,13 @@
 // continuous angle on a whole-pixel origin; the trunk's stamps shift on different frames (belt on P, chest a third of
 // a beat late, head later); the skirt's hem, the rope's end and the sleeves' lips are thrown by damped SPRINGS
 // integrated over the clip (loops run to steady state first), so they lag, overshoot and settle.
+// Osric's own session (2026-12-14): the rolling sandal is a real sandal (leather sole and strap, toes ahead); walk16 and
+// idle use the board's RELAXED CARRY (arm hanging, mace head-down, trailing a beat); talk and nod keep it throughout; hail
+// and point blend from it into their guard-based keys and back (fromIdle), so every one-shot starts and ends on the idle.
 import { R, bake, checkSide, straightWalk } from "./hero-rig.js";
 import {
   LEGEND as LB, FX as FXB, BONES as BB, HEAD, HEAD_BLINK, CHEST, BELT, BOOK, FIST, HABIT, sleeve, skirt, rope, drawMace,
-  maceAngle, GUARD, SIDE as BOARD, grow, spread,
+  maceAt, GUARD, IDLE_POSE, HANG, SIDE as BOARD, grow, spread,
 } from "./hero-rig-osric.js";
 
 export const NAME = "Brother Osric, cutscene clips (walk16, idle, hail, talk, nod, point)";
@@ -40,16 +43,28 @@ const mouthed = (rows, m) => {
   return g.map((r) => r.join(""));
 };
 
-// ---- the rolling sandal: the board's SANDAL (7 x 4, ankle at column 3, the sole on the ground row) as a polygon of
-// skin round its cells with the brown sole along its bottom, about a whole-pixel origin. ang > 0 lifts the heel
-// about the ball, < 0 lifts the toe about the heel ----
-const SANDAL_PTS = [[-2.45, -3.45], [2.45, -3.45], [3.45, -2.45], [3.45, -0.55], [2.45, 0.45], [-2.45, 0.45], [-3.45, -0.55], [-3.45, -2.45]];
+// ---- the rolling sandal: the board's SANDAL (ankle at column 3, the sole on the ground row) as a polygon of skin
+// round its cells (the ankle a row higher over the heel and instep), the leather sole (E, lit F at the heel) along its
+// bottom and the dark strap (B) running from the ankle down to the instep, the toes ahead of it, about a whole-pixel
+// origin (Osric's session: real sandals, owner: "he looks kinda barefoot"). ang > 0 lifts the heel about the ball,
+// < 0 lifts the toe about the heel ----
+const SANDAL_PTS = [[-2.45, -3.45], [-1.45, -4.45], [1.45, -4.45], [2.45, -3.45], [3.45, -2.45], [3.45, -0.55], [2.45, 0.45], [-2.45, 0.45], [-3.45, -0.55], [-3.45, -2.45]];
 const sandalPoly = (sh, an, ang, z) => {
   const c0 = Math.round(sh.gx(an[0])), r0 = Math.round(sh.gy(an[1] + BONES.ankle) - 0.0001);
   const pv = ang >= 0 ? [2.2, -0.2] : [-2.4, -0.2], cs = Math.cos(ang), sn = Math.sin(ang);
   const T = ([x, y]) => { const dx = x - pv[0], dy = y - pv[1]; return [c0 + pv[0] + dx * cs + dy * sn - sh.ox, r0 + pv[1] - dx * sn + dy * cs - (sh.h - 0.5)]; };
-  sh.poly(SANDAL_PTS.map(T), "sST", z, { lit: () => true });
-  sh.line(T([-2.4, -0.9]), T([2.4, -0.9]), "N", z + 0.01);       // the sole under the bare foot
+  // leather by the cell's place on the foot (local coords: x forward, y up from the ground row), so the strap and the
+  // sole roll with the polygon and never spill over its line: the sole's row E (lit F at the heel), the strap a dark
+  // diagonal from the ankle down to the instep (x = -2 - y), skin elsewhere
+  const loc = (i, j) => { const u = i - c0 - pv[0], v = j - r0 - pv[1]; return [u * cs - v * sn + pv[0], u * sn + v * cs + pv[1]]; };
+  const G = SANDAL_PTS.map(T).map(([x, y]) => [sh.gx(x), sh.gy(y)]);
+  const ins = (i, j) => { if (j >= sh.h || j < 0) return false; let k = false; for (let a = 0, b = G.length - 1; a < G.length; b = a++) { const [xa, ya] = G[a], [xb, yb] = G[b]; if ((ya > j) !== (yb > j) && i < ((xb - xa) * (j - ya)) / (yb - ya) + xa) k = !k; } return k; };
+  const inner = (i, j) => ins(i, j) && ins(i - 1, j) && ins(i + 1, j) && ins(i, j - 1) && ins(i, j + 1);
+  sh.poly(SANDAL_PTS.map(T), "sST", z, { lit: () => true, tone: (i, j, ch) => {
+    const [x, y] = loc(i, j);
+    if (y > -2.6 && !inner(i, j + 1)) return x < -1.6 ? "F" : "E";   // the sole: the foot's lowest inner cell in each column
+    if (Math.abs(x + 2 + y) < 0.6) return "B";
+    return ch; } });
 };
 const rollAng = (q) => {
   q = ((q % 1) + 1) % 1;
@@ -94,7 +109,8 @@ const drawCut = (sh, F, o) => {
   // the far arm (a sleeve in shade), its lip on the book hand's spring, the book in its fist
   const sF2 = add(sF, dC), eF2 = add(eF, dC), hdF2 = snap(add(hdF, dC));
   sh.tube([sF2, eF2], [2.9, 2.6], "kkh", 1, { body: "habitF" });
-  sleeve(sh, eF2, hdF2, "kkh", 1.1, [soft(S.f[0] * 1.2, 2), soft(S.f[1] * 0.6, 1.5)]);
+  const hint = (p.carry || 0) > 0.01 ? HANG : [0, 1];
+  sleeve(sh, eF2, hdF2, "kkh", 1.1, [soft(S.f[0] * 1.2, 2), soft(S.f[1] * 0.6, 1.5)], hint);
   sh.stamp(BOOK, hdF2[0], hdF2[1], 1.2, { ax: 1, ay: 1 });
   // legs: bare shins under the habit, the rolling sandal
   const leg = (h, k, an, z, ang) => { sh.tube([h, k, an], [2.6, 2.3, 1.9], "sST", z); sandalPoly(sh, an, ang, z + 1.1); };   // the sandal over the hem's edge
@@ -111,20 +127,25 @@ const drawCut = (sh, F, o) => {
   sh.tube([sN2, eN2], [3, 2.7], HABIT, 4.6, { body: "habit", weld: 6 });
   sh.stamp(mouthed(p.blink > 0.5 ? HEAD_BLINK : HEAD, Math.round(p.mouth || 0)), HN[0], HN[1], 6, { ax: 5, ay: 10 });
   // the mace from the snapped fist, under the head when its line would cross the face
-  const a = maceAngle(sk), md = [Math.sin(a), -Math.cos(a)];
+  const a = maceAt(sk, F.at(F.ph - (p.beat ?? 0.13))), md = [Math.sin(a), -Math.cos(a)];   // the relaxed carry trails a beat
   let behind = hd[0] < HN[0] - 3;
   for (let t = -3; t <= 18 && !behind; t += 0.5) { const x = hd[0] + md[0] * t, y = hd[1] + md[1] * t; if (x > HN[0] - 2 && x < HN[0] + 6 && y > HN[1] - 9 && y < HN[1] - 1) behind = true; }
   drawMace(sh, hd, a, behind ? 5.5 : 7);
   // the near forearm's wide sleeve, its lip on the mace hand's spring; raised, it passes behind the head (fig-friar.js)
   const up = (p.raise || 0) > 0.5;
-  sleeve(sh, eN2, hd, HABIT, up ? 5.7 : 7.5, [soft(S.h[0] * 1.0, 2.5), soft(S.h[1] * 0.5, 1.8)]);
+  sleeve(sh, eN2, hd, HABIT, up ? 5.7 : 7.5, [soft(S.h[0] * 1.0, 2.5), soft(S.h[1] * 0.5, 1.8)], hint);
   sh.stamp(FIST, hd[0], hd[1], up ? 5.8 : 7.6, { ax: 2, ay: 2 });
   return sk;
 };
 
 // ---- the clips (game units: grown by K and spread like the board's non-walk clips) ----
 const prep = (q) => spread(grow(q), 1.3);
-const REST = { ...GUARD, aF: [0.05, 0.95, 0] };       // the game's idle stance: mace held before him, the book at his side
+const REST = { ...GUARD, aF: [0.05, 0.95, 0], carry: 0 };   // the guard: mace held up before him (hail and point act from it)
+// Osric's session: the RELAXED idle (the board's IDLE_POSE): the near arm hangs, the mace hangs head-down by his leg, the
+// book hand at his side. Every one-shot starts and ends on it: talk and nod stay in it; hail and point blend from it into
+// their guard-based keys over their first fifth and back over their last fifth (fromIdle), so nothing pops.
+const RELAX = { ...IDLE_POSE, aF: [0.05, 0.95, 0], beat: 0.05 };
+const fromIdle = (q, ph, k = 0.2) => R.mixPose({ ...R.REST, ...RELAX }, q, ss(ph / k) * (1 - ss((ph - (1 - k)) / k)));
 const CLIPS0 = {
   walk16: { ...BOARD.walk, n: 16, dl: [60, 140], gain: 1 },
   idle: {
@@ -135,11 +156,11 @@ const CLIPS0 = {
       const freeF = ss((-wgt - 0.2) / 0.8), freeN = ss((wgt - 0.2) / 0.8);             // the unweighted leg softens
       const tq = ph < 0.2 ? ph + 1 : ph, turn = ss((tq - 0.47) / 0.14) - ss((tq - 0.93) / 0.16);
       const h3 = Math.sin(TAU * 3 * ph + 0.5), h1 = Math.sin(TAU * ph + 2.1);
-      return prep({ ...REST,
+      return prep({ ...RELAX,
         rx: 0.5 * wgt, drop: 0.2 * (1 - wgt * wgt) + 0.12 * (freeF + freeN), rise: b * 0.9, lean: 0.01 * b - 0.004, twist: 0.08 * wgt,
         hx: 0.65 * turn, hy: -0.1 * b,
         fN: [-2 + 0.45 * freeN, 0.35 * freeN], fF: [2.4 - 0.45 * freeF, 0.35 * freeF], rN: 0.3 * freeN, rF: 0.3 * freeF,
-        aN: [1.5 + 0.05 * h3 - 0.03 * wgt, 1, 0], wrist: 0.32 + 0.03 * h3,
+        aN: [0.12 + 0.04 * h3 - 0.03 * wgt, 0.92, 0],
         aF: [0.05 + 0.06 * h1, 0.95 - 0.03 * b, 0],
         blink: ph >= 0.84 && ph < 0.91 ? 1 : 0 });
     },
@@ -149,7 +170,7 @@ const CLIPS0 = {
   // overshoot and settles
   hail: {
     n: 20, ms: 1500, loop: false, lag: 0.05, dl: [80, 170], gain: 2.2,
-    pose: (ph) => prep(R.sampleKeys([
+    pose: (ph) => prep(fromIdle(R.sampleKeys([
       { t: 0, p: REST },
       { t: 0.12, e: "io", p: { ...REST, drop: 0.5, lean: 0.03, hy: 0.4, twist: 0.1, aN: [1.1, 0.88, 0] } },
       { t: 0.25, e: "in", p: { ...REST, drop: 0.1, rise: 0.5, aN: [1.84, 1, 0], raise: 1 } },
@@ -163,41 +184,41 @@ const CLIPS0 = {
       { t: 0.88, e: "out", p: { ...REST, drop: 0.4, lean: 0.025, hy: 0.3, twist: 0.06, aN: [1.3, 0.96, 0] } },
       { t: 0.95, e: "io", p: { ...REST, drop: 0.1, hy: 0.05, aN: [1.46, 0.99, 0] } },
       { t: 1, e: "io", p: REST },
-    ], ph)),
+    ], ph), ph, 0.26)),
   },
-  // talk: the book hand comes up and out before him (presenting it) on two beats, the chest leans into each, the head
+  // talk (from the relaxed idle, the mace kept hanging): the book hand comes up and out before him (presenting it) on two beats, the chest leans into each, the head
   // bobs, the mouth opens on the stresses; the mace hand eases with the body
   talk: {
     n: 20, ms: 1600, loop: false, lag: 0.05, dl: [70, 150], gain: 2.4,
     pose: (ph) => {
       const k = R.sampleKeys([
-        { t: 0, p: REST },
-        { t: 0.1, e: "io", p: { ...REST, drop: 0.2, lean: -0.01, hy: -0.2, aF: [0.0, 0.9, 0] } },
-        { t: 0.26, e: "out", p: { ...REST, rise: 0.6, lean: 0.035, twist: 0.12, hx: 0.3, hy: 0.4, aF: [1.2, 0.8, 0], aN: [1.45, 1, 0] } },
-        { t: 0.36, e: "io", p: { ...REST, rise: 0.4, lean: 0.02, twist: 0.08, hy: -0.1, aF: [0.95, 0.86, 0], aN: [1.5, 1, 0] } },
-        { t: 0.52, e: "out", p: { ...REST, rise: 0.7, lean: 0.04, twist: 0.14, hx: 0.35, hy: 0.45, aF: [1.28, 0.78, 0], aN: [1.42, 1, 0] } },
-        { t: 0.66, e: "io", p: { ...REST, rise: 0.45, lean: 0.02, twist: 0.06, hy: 0, aF: [1.0, 0.85, 0], aN: [1.5, 1, 0] } },
-        { t: 0.84, e: "io", p: { ...REST, drop: 0.15, lean: -0.005, hy: 0.1, aF: [0.2, 0.92, 0] } },
-        { t: 1, e: "io", p: REST },
+        { t: 0, p: RELAX },
+        { t: 0.1, e: "io", p: { ...RELAX, drop: 0.2, lean: -0.01, hy: -0.2, aF: [0.0, 0.9, 0] } },
+        { t: 0.26, e: "out", p: { ...RELAX, rise: 0.6, lean: 0.035, twist: 0.12, hx: 0.3, hy: 0.4, aF: [1.2, 0.8, 0], aN: [0.17, 0.92, 0] } },
+        { t: 0.36, e: "io", p: { ...RELAX, rise: 0.4, lean: 0.02, twist: 0.08, hy: -0.1, aF: [0.95, 0.86, 0], aN: [0.13, 0.92, 0] } },
+        { t: 0.52, e: "out", p: { ...RELAX, rise: 0.7, lean: 0.04, twist: 0.14, hx: 0.35, hy: 0.45, aF: [1.28, 0.78, 0], aN: [0.19, 0.92, 0] } },
+        { t: 0.66, e: "io", p: { ...RELAX, rise: 0.45, lean: 0.02, twist: 0.06, hy: 0, aF: [1.0, 0.85, 0], aN: [0.13, 0.92, 0] } },
+        { t: 0.84, e: "io", p: { ...RELAX, drop: 0.15, lean: -0.005, hy: 0.1, aF: [0.2, 0.92, 0] } },
+        { t: 1, e: "io", p: RELAX },
       ], ph);
       // the mouth: shut, open on each stress (wide on the second), shut between; a blink as the hand comes down
       const m = (ph > 0.18 && ph < 0.3) ? 1 : (ph > 0.42 && ph < 0.56) ? 2 : (ph > 0.6 && ph < 0.7) ? 1 : 0;
       return prep({ ...k, mouth: m, blink: ph > 0.76 && ph < 0.82 ? 1 : 0 });
     },
   },
-  // nod: the head dips twice (the second smaller), the chest answers each with a small lean and give
+  // nod (from the relaxed idle, the mace kept hanging): the head dips twice (the second smaller), the chest answers each with a small lean and give
   nod: {
     n: 16, ms: 1200, loop: false, lag: 0.05, dl: [60, 130], gain: 2,
     pose: (ph) => { const e = Math.sin(Math.PI * ph); const k = R.sampleKeys([
-      { t: 0, p: REST },
-      { t: 0.08, e: "io", p: { ...REST, hy: -0.4, rise: 0.3 } },
-      { t: 0.25, e: "out", p: { ...REST, hy: 1.5, hx: 0.25, lean: 0.03, drop: 0.25, rise: -0.1 } },
-      { t: 0.39, e: "io", p: { ...REST, hy: -0.25, lean: 0.005, rise: 0.2 } },
-      { t: 0.54, e: "out", p: { ...REST, hy: 1.15, hx: 0.2, lean: 0.022, drop: 0.18 } },
-      { t: 0.69, e: "io", p: { ...REST, hy: -0.15, rise: 0.25 } },
-      { t: 0.84, e: "io", p: { ...REST, hy: 0.35, rise: -0.05, lean: 0.006 } },
-      { t: 0.94, e: "io", p: { ...REST, hy: -0.1, rise: 0.12 } },
-      { t: 1, e: "io", p: REST },
+      { t: 0, p: RELAX },
+      { t: 0.08, e: "io", p: { ...RELAX, hy: -0.4, rise: 0.3 } },
+      { t: 0.25, e: "out", p: { ...RELAX, hy: 1.5, hx: 0.25, lean: 0.03, drop: 0.25, rise: -0.1 } },
+      { t: 0.39, e: "io", p: { ...RELAX, hy: -0.25, lean: 0.005, rise: 0.2 } },
+      { t: 0.54, e: "out", p: { ...RELAX, hy: 1.15, hx: 0.2, lean: 0.022, drop: 0.18 } },
+      { t: 0.69, e: "io", p: { ...RELAX, hy: -0.15, rise: 0.25 } },
+      { t: 0.84, e: "io", p: { ...RELAX, hy: 0.35, rise: -0.05, lean: 0.006 } },
+      { t: 0.94, e: "io", p: { ...RELAX, hy: -0.1, rise: 0.12 } },
+      { t: 1, e: "io", p: RELAX },
     ], ph);
       // under the nods, the body keeps breathing in and out once and the hands ease (never a still beat)
       return prep({ ...k, rise: k.rise + 0.75 * e, aN: [k.aN[0] - 0.08 * e, k.aN[1], 0], aF: [k.aF[0] + 0.15 * e, k.aF[1], 0] }); },
@@ -206,7 +227,7 @@ const CLIPS0 = {
   // ahead and up (soft elbow, overshoot), the head looking along it; held, then back to the stance
   point: {
     n: 20, ms: 1600, loop: false, lag: 0.05, dl: [80, 170], gain: 2.4,
-    pose: (ph) => prep(R.sampleKeys([
+    pose: (ph) => prep(fromIdle(R.sampleKeys([
       { t: 0, p: REST },
       { t: 0.14, e: "io", p: { ...REST, rx: -0.3, twist: -0.25, lean: -0.02, hx: -0.15, aN: [1.62, 1, 0], wrist: 0.2, aF: [-0.1, 0.95, 0] } },
       { t: 0.3, e: "in3", p: { ...REST, rx: 0.6, twist: 0.45, lean: 0.06, hx: 0.6, hy: -0.25, aN: [0.72, 0.96, 0], wrist: 0.35, aF: [-0.25, 0.95, 0], fF: [3.0, 0] } },
@@ -216,7 +237,7 @@ const CLIPS0 = {
       { t: 0.86, e: "io", p: { ...REST, rx: 0.1, twist: 0.05, lean: 0.01, hx: 0.1, aN: [1.4, 0.97, 0], aF: [0.0, 0.95, 0] } },
       { t: 0.94, e: "io", p: { ...REST, aN: [1.53, 1, 0] } },
       { t: 1, e: "io", p: REST },
-    ], ph)),
+    ], ph), ph, 0.3)),
   },
 };
 

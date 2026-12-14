@@ -360,3 +360,70 @@ Then (owner, on `back`): "slightly bigger shoulder pads ... like how they are in
 the neck ("raise his cape to cover that green line"): from behind `pauldron(..., big)` (radius 4.5, a wider gold rim; toward us
 unchanged), and the cape's top rises to the helm's nape (chY - 4.6) and spreads over the shoulders, so no ground shows beside the
 neck. 0 problems. Page republished.
+
+## Osric's own session (2026-12-14, owner: a session just for Osric, as for Aldric and Wren; his own page, private Artifact
+"Osric animations", https://claude.ai/artifact/JsdVneuzQ46StZfEodiNik)
+Page built with `hero-rig-page.mjs ... notes=art/briefs/hero-rig-notes-osric-1.json prev=v12`, then filtered to Osric's sections and
+cut to two columns (game today | Osric today), since nothing is redrawn yet. `-v12.js` (+ `-cut-v12.js`) = what the owner sees on it
+(identical to `-v11`). Lead's weak spots, on the page: the attack's wind-up holds the mace flat like a stick and the blow lands at his
+belt; the mace upright by his face in nearly every clip, the book arm still; the book reads as a dark box; the tonsure's grey patch;
+pointing done with the mace. Asked: keep the high mace carry? keep the book? Awaiting the owner's notes.
+Owner's notes on that page (their words): "yeah he looks kinda barefoot can you give himn some sandals? for his walking and standing
+pose, lets change the mace and arm position. something more relaxed. everything else is pretty good honestly." (Earlier, relayed:
+"Mostly concerned with overall design, attack, and walking animations.") One Opus artist on both files: real sandals (a leather sole
+and straps, toes showing) in every clip and view; in the walks (side, toward, away, walk16) and standing (board and cut idle) the near
+arm hangs relaxed with the mace head-down, swinging with the stride, the book arm swinging a little; attack and abilities unchanged.
+
+## Ysolde's own session (2026-12-14, a session just for Ysolde, as for Aldric and Wren; her own page, private Artifact
+"Ysolde animations", https://claude.ai/artifact/LsyAggSwAdf7P68jQrSiqB)
+Published as she stands (unchanged since the fifth pass, "ysolde looks great"): `hero-rig-page.mjs ... prev=v11` filtered to her
+two sections; weak spots `art/briefs/hero-rig-notes-ysolde-1.json` (walking, the hair swings out behind as one flat white sheet;
+toward us it flicks to one side only; from behind the back of her head is a flat white shape; talk is small; the greeting hand
+can read as two fingers up). Checks: 0 problems on both files. Awaiting the owner's notes.
+Owner's first note, their words: "yeah lets do the hair, back of head seems fine to me. no worries about the acting stuff rn. Mostly
+concerned with overall design, attack, and walking animations." `-v12.js` (+ `-cut-v12.js`) = what the owner saw (same as `-v11`).
+One Opus artist on the hair: hang close down her back and taper (not a flat white sheet standing off her back), sway at the tip,
+toward us falling behind both shoulders (not flicking to one side). The back of her head stays as it is.
+
+## Hale's own session (2026-12-14, owner: a session just for Hale, as for Aldric and Wren; his own page, private Artifact
+"Hale animations", https://claude.ai/artifact/KTYokfR4Yu3NZy51brdMWQ)
+`-v12.js` (+ `-cut-v12.js`) = Hale as the owner sees him on that page (the same as today's files; the cut copy imports the board copy).
+Page: `hero-rig-page.mjs ... notes=art/briefs/hero-rig-notes-hale-1.json prev=v12`, then filtered to Hale's two sections.
+Checked by the lead, playing: from behind no shoulder armour shows outside the cape on his left in any frame (the steel shoulder seen is his
+right, uncovered one); his left arm is hidden front and back. Weak, labelled: the cape hangs as a flat board (square top corner, wider than the
+shoulder) instead of rolling over the shoulder as in the reference; the feather from behind reads as a big blue drop. Awaiting the owner's notes.
+Owner's first notes on Hale's page (their words): "Yeah the walk, Id like him to be a bit more standing straight, no hunch. And you can make
+the halberd more like the game today version, with the way he holds it too. cape honestly seems fine to me, it sways when he walks already.
+What I want to fix are his knees in the walking towards us. They are square, and seem to sit really low. lets also lighten up his skin tone.
+with the attack animation, something is going on with that hand behind the cloak. I would like it to be more like the hand leaves the cloak
+to grab the halberd for a swing. And instead of thrusting up like he does, id like it to be more of a horizontal sweep. We can have the cape
+flow as well." The CAPE STAYS as it is (only its flow in the attack is new). One Opus artist on `concept/hero-rig-hale.js` (+ `-cut.js`).
+Then: "yeah in standing too his knees look realy low, and he could also use straighter posture." and "with halberd sweep id like to see it be
+more of a 360 spin move. thatd be dope." (Halberd Sweep becomes a full turn on the spot, halberd level in both hands.)
+Hair DONE (one Opus artist, reviewed): the lock hangs close down her back, tapers to a split tip, only the tip sways (~2 px;
+spring 600 / 30 / cap 3), toward us a lock behind each shoulder. Then the owner: "I want to also visit the cowl type thing she has on
+her chest. It moves a lot in the walking towards us and it almost reads like big breasts lol." Brief `art/briefs/ysolde-mantle.md`;
+three Opus artists, one a trial: `concept/hero-rig-ysolde-mantle-a.js` (flat capelet), `-b.js` (hood lying back; sent back once:
+from behind the hood hid the hair), `-c.js` (high collar and stole; sent back once: the collar's pale flares read as spikes / wings).
+The lead laid the new hair onto each trial (3-way merge of v12 -> the hair file). Page republished (same Artifact): each clip five
+ways (last seen | new hair | A | B | C), page built by a scratch copy of `hero-rig-page.mjs`; notes `art/briefs/hero-rig-notes-ysolde-2.json`.
+Awaiting the pick; the picked mantle then goes into `hero-rig-ysolde.js` (the cut file follows through `drawSide`).
+Owner's pick and notes, their words: "I like the hood. , it moves just a bit too blocky in the walking animation. on the walking
+towards us. in her attack animation her close arm goes through it. also the hood in the back comes out a bit far. Seems like its
+separate form her body. It has this look in the standing animation too. it should show less on the outside part of he arm, and
+more between the arm and the body." and "new hair looks great in all animations except for walking away ... the walking away looks
+unchanged!" THE HOOD (trial B) IS HER MANTLE: `hero-rig-ysolde.js` = `-mantle-b.js` (with the new hair). `-v13.js` (+ cut) = the hair
+alone, before the hood. The hood's artist fixes the hood in the main file; the hair artist redoes the back-view hair in a work copy
+`concept/hero-rig-ysolde-hairback.js`, merged by the lead after.
+Done (one Opus artist, reviewed by the lead playing; republished on Hale's page, middle column = `-v12`; notes `art/briefs/hero-rig-notes-hale-2.json`):
+upright (march lean 0, twist offset 0.25; idle, attack, levy, spin and the standing cut clips through `standTall`, knees 166-172); bones thigh 6.2 /
+shin 7.1 (knee higher), knee cops small round discs on the joint in every view; the GAME's halberd drawing scaled 0.95 (haft 60), carried slanted
+(0.42-0.45 rad, the head past the near shoulder, 5-7 px clear of the face), left arm under the cape walking and standing; skin `#a87060 /
+#d6a07e / #ecbf98`; attack: the left hand out of the cape to the haft, a level sweep at the waist with a smear, the cape flowing a beat late, the hand
+back under; `sweep` a 360 spin (14 f, 1100 ms: side, back, flipped side, front, side; smear ring, cape flare). Weak, labelled on the page.
+Osric's first pass DONE (one Opus artist; the lead reviewed every changed clip, nothing sent back): sandals in every clip and view
+(leather `B #3f2214` straps, `E #6b3a1b` sole, `F #93562a` lit edge; side 8 x 4, toward / away 6 x 5, drawn over the hem's edge);
+walks and both idles carry the mace hanging head-down (near arm reach 0.92, mace ~35 degrees forward of straight down, following the
+forearm a beat late), swinging with the stride, the book arm swinging too; talk / nod keep the hanging carry; hail / point blend from
+and back to it. Attack and abilities unchanged (they still start from the old guard pose: the owner is asked whether to blend them).
+Page republished (game today | `-v12` | new); notes `art/briefs/hero-rig-notes-osric-2.json`.
