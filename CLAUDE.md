@@ -2970,6 +2970,10 @@ Use them instead of re-deriving the steps, and keep each one current when its wo
 - `bridge-review`: any bridge, against `art/BRIDGES.md`.
 - `board-shots`: whole boards at several suns, a storm or the Blood Moon, a sheet per board
   (`scripts/board-shots.mjs only=<realms> | chapter=<id> [suns=] [storm=1] [moon=1]`, out in `.shots/boards/`).
+- `draw-review`: a review page whose pictures the owner can draw on and send back, and reading those drawings back
+  (`.claude/skills/draw-review/scripts/`: `draw-page.mjs words=<json> out=<html>`, `draw-readback.cjs docs= pics= prefix=`,
+  `drawable.mjs`; self-contained, so the folder can be copied into another project; `scripts/lib/drawable.mjs` and
+  `scripts/draw-readback.cjs` only forward to it).
 - `dev-server`: the shared server on 5173 checked and brought back without stopping anyone else's
   (`scripts/dev-server.sh [status|up|watch|stop]`; `PORT=5175` for one of your own; 5174 is before-after's).
 A new skill must not cover the same job as one above: point to the other instead.
