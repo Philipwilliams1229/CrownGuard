@@ -38,3 +38,10 @@ every frame at 2x and game size, walk / front / attack frames zoomed (5x+). Comp
 
 ## Report (short, plain words)
 The design in one sentence, what you tried and dropped, the check output, any weak spot (fixed or BLOCKED), frames not looked at.
+
+## STATUS (2026-12-14)
+Three Opus artists, one a design, all "checks ok": A `-mace-a.js` flanged iron (dark iron head, stepped flanges, gold collar), B
+`-mace-b.js` spiked iron morning star (five steel spikes at uneven angles: -42 / 22 / 64 / 116 / -114 degrees, no cross at any angle),
+C `-mace-c.js` iron-bound oak war club (two iron bands, three staggered blunt studs). Reviewed by the lead (all read as weapons; B
+reads best at game size). Published as their own private Artifact "Osric's mace" (https://claude.ai/artifact/UUHA31TdhBAfcB1faV56YA),
+today | A | B | C on every board clip. Awaiting the pick; the picked one then replaces `drawMace` in the board file.
