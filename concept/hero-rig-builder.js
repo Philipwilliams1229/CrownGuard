@@ -32,7 +32,7 @@ export const CREW = true;
 export const LEGEND = {
   a: "#050824",
   // the cap / coif (dark, body, light) and the setter's cuff (dark, light)
-  q: "#76705e", Q: "#a69d84", U: "#c6bd9f", b: "#76705e", B: "#a69d84",
+  q: "#857a62", Q: "#bdb08c", U: "#d6cba8", b: "#857a62", B: "#bdb08c",
   // hair (dark, body)
   h: "#2e2018", H: "#4a3222",
   // skin, the eye's glint and iris, the rose mouth
@@ -53,7 +53,7 @@ const look = (o) => ({ ...LEGEND, ...o });
 const CANVAS = { o: "#7a6a4e", O: "#b09a72", y: "#ccb68a" };
 export const LOOKS = {
   mason: look({}),
-  hod: look({ q: "#4e4a40", Q: "#787060", U: "#988e7a", f: "#56503a", F: "#80755a", v: "#a09474", ...CANVAS,
+  hod: look({ q: "#4a3420", Q: "#7a5634", U: "#9a7448", h: "#241812", H: "#3a281c", f: "#56503a", F: "#80755a", v: "#a09474", ...CANVAS,
     s: "#a06e56", S: "#d29a78", k: "#e6b48e" }),
   setter: look({ q: "#6e1a28", Q: "#a82c3a", U: "#cf4a54", b: "#a84448", B: "#d8706a", h: "#6a3518", H: "#9a5a2a",
     f: "#463e2e", F: "#685c44", v: "#8a7c5e", ...CANVAS }),

@@ -57,7 +57,7 @@ export const LEGEND = {
   // the blue coat
   c: "#22304e", B: "#34486e", L: "#506a96",
   // the linen collar
-  w: "#a49a86", W: "#d8cfb8",
+  w: "#8e846f", W: "#bfb59d",
   // leather (belt, flask)
   e: "#2e2428", E: "#5a4440", N: "#7e6250",
   // breeches, boots
@@ -89,7 +89,6 @@ const HEAD = [
   "......aaaa.....",
   ".....aOQQqa....",
   "....aOQQQqqa...",
-  "....aOQQQqqa...",
   "....aVUUUGua...",
   "..aaqOQQQQqqaa.",
   ".aqqqqqqqqqqqqa",
@@ -97,12 +96,12 @@ const HEAD = [
   "..aRRRsSSSSSSa.",
   "..aRRrsaaSSaSa.",
   "..aRRrSziSSiSka",
-  "..aRRrsSSSSmSa.",
-  "..aRrrssSRRRa..",
-  "..aRraaasRRa...",
+  "..aRRrsSSSSSSa.",
+  "..aRrrsSRmmRa..",
+  "..aRraasRRRa...",
 ];
-const HEAD_AX = 7, HEAD_AY = 13;
-const HEAD_BLINK = HEAD.map((r, j) => (j === 10 ? "..aRRrSssSSsSka" : r));
+const HEAD_AX = 7, HEAD_AY = 12;
+const HEAD_BLINK = HEAD.map((r, j) => (j === 9 ? "..aRRrSssSSsSka" : r));
 // the chest: the falling linen collar, the blue coat, the buff cross-belt from the back shoulder down to the front.
 // Anchor col 6, row 2 = C.
 const CHEST = [
