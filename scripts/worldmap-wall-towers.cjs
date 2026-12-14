@@ -1,7 +1,8 @@
 // The crown walls' towers stand IN their walls (2026-12-14, the owner on the Kingsgate and Marshal's walls: the towers
 // "look like they've fallen over onto the sections of the wall", "Base of towers are not connected"). Bakes both walls
 // at px 16 with crown-masonry.js's debug record on (globalThis.__wallDebugOn) and checks every drum of every run:
-//   (a) under the lowest drum pixel of each column there is a wall pixel, or that row is within 1 px of the ground row
+//   (a) under the lowest drum pixel of each column there is a wall pixel (or a nearer tower), or that row is within 1 px
+//       of the ground row
 //   (b) no bare ground in the plan ring r..r+0.5 on the wall's line, both sides (where the wall runs on)
 //   (c) each walk that meets the drum touches a drum pixel within 1 px, between 0.45 and 0.8 of the body's height
 //   (d) no empty pixel sandwiched between a drum pixel and a wall pixel (where an ink line would show)
@@ -11,7 +12,7 @@
 const { chromium } = require("playwright");
 const arg = Object.fromEntries(process.argv.slice(2).map((a) => { const i = a.indexOf("="); return i < 0 ? [a, "1"] : [a.slice(0, i), a.slice(i + 1)]; }));
 const PX = +(arg.px || 16);
-const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 1010, 635]], ["kingshold", [680, 670, 840, 792]], ["ironmouth", [798, 581, 958, 701]]];
+const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 1010, 635]], ["kingshold", [680, 670, 840, 792]], ["ironmouth", [798, 581, 958, 701]], ["kestrel", [806, 948, 850, 972]]];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage();
   p.on("pageerror", (e) => console.log("PAGE ERROR", e.message));
@@ -42,7 +43,7 @@ const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 10
           const x = (X + 0.5) / px, dx = x - d.cx; if (Math.abs(dx) > d.R - 1 / px) continue;   // the body's columns (the corbelled parapet overhangs by design)
           const ry = Math.sqrt(Math.max(0, (d.R + 0.3) ** 2 - dx * dx)), y = d.cy + ry, Yg = Math.floor((y - W.heightAt(x, y) * LIFT) * px);
           const below = get(X, Y + 1);
-          if (!(below && below[4] === 0) && Y < Yg - 1 && !D.cut.has((Y + 1) * 1e6 + X)) { aBad++; if (aBad <= 4) aCols.push(`${X - Math.floor(d.cx * px)}:${Yg - Y}`); }
+          if (!(below && (below[4] === 0 || !mine.has((Y + 1) * 1e6 + X))) && Y < Yg - 1 && !D.cut.has((Y + 1) * 1e6 + X)) { aBad++; if (aBad <= 4) aCols.push(`${X - Math.floor(d.cx * px)}:${Yg - Y}`); }
         }
         if (aBad > 2) fails.push(`(a) ${aBad} columns end above the ground with no wall under them (dx:px above ${aCols.join(' ')})`);
         // (b) no bare ground in the ring r..r+0.5 on the wall's line

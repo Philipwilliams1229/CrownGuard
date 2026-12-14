@@ -18,7 +18,7 @@
 import * as WM from "../world.js";
 import { R, hx, mix, tint, clamp, h2, vn, bay, dSeg, INK } from "../kit/core.js";
 import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
-import { tower, gate, prop, wallRun, emit, hidesStop, camp } from "../kit/sites.js";
+import { tower, gate, prop, wallRun, emit, hidesStop, camp, scaled } from "../kit/sites.js";
 import { houseSprite, STYLES, noFields } from "../kit/settle.js";
 import { curtain, drum, gatehouse as gateHouse, drumsAlong, alongAt } from "./crown-masonry.js";
 
@@ -460,9 +460,22 @@ function marshalSprites(Q, W) {
   if (near(ISLE_BOX[0] - 6, ISLE_BOX[1], ISLE_BOX[2] + 8, ISLE_BOX[3] + 4)) {
     let r = RUNS.get("ring:" + keyPx);
     if (!r) {
+      // (2026-12-14, the owner: "do the walls and towers around the towns too") the sea-keep's ring and the curtain out
+      // to the west in the great walls' masonry, their towers built INTO them (crown-masonry.js o.drums), the sea gate
+      // standing whole in its gap
+      const ringL = [...RING, RING[0]], accR = [0];
+      for (let n = 1; n < ringL.length; n++) accR.push(accR[n - 1] + Math.hypot(ringL[n][0] - ringL[n - 1][0], ringL[n][1] - ringL[n - 1][1]));
+      let ga = 0, gd = 1e9;
+      for (let a = 0; a < accR.at(-1); a += 0.1) { const [x, y] = alongAt(ringL, a), d = Math.hypot(x - SEAGATE[0], y - SEAGATE[1]); if (d < gd) { gd = d; ga = a; } }
+      const accN = [0]; for (let n = 1; n < NCURT.length; n++) accN.push(accN[n - 1] + Math.hypot(NCURT[n][0] - NCURT[n - 1][0], NCURT[n][1] - NCURT[n - 1][1]));
+      const D = (a, h, seed) => ({ a, r: 6, h, top: "cone", coneK: 2.1, seed });
+      const gs = { x: SEAGATE[0], y: SEAGATE[1] + 0.1, s: scaled(gate("crown", { w: 13, h: 10, sun }), Q.px / 4) };
       r = [
-        ...wallRun(RING, "crown", { W, px: Q.px, sun, closed: true, h: 9, thick: 1.0, towerR: 3, gates: false, gateAt: [], key: "marshal:ring", id: "marshal:ring" }),
-        ...wallRun(NCURT, "crown", { W, px: Q.px, sun, h: 8, thick: 1.0, towers: false, gates: false, key: "marshal:ncurt", id: "marshal:ncurt" }),
+        ...curtain(W, ringL, { px: Q.px, sun, key: "marshal:ring", id: "marshal:ring", h: 9, thick: 1.0, gaps: [[ga - 1.7, ga + 1.7]], butEvery: 0, slitEvery: 3.6, seed: 61,
+          // (the ring closes at its first vertex: that drum is given at both ends of the run, so both ends run into it)
+          drums: [0, 2, 4, RING.length].filter((i) => Math.abs(accR[i] - ga) > 4).map((i) => D(accR[i], 18, 60 + (i % RING.length))), front: [gs] }),
+        ...curtain(W, NCURT, { px: Q.px, sun, key: "marshal:ncurt", id: "marshal:ncurt", h: 8, thick: 1.0, butEvery: 0, slitEvery: 3.6, seed: 63,
+          drums: [2, 4, 6].map((i) => D(accN[i], i === 2 ? 17 : 16, 70 + i)) }),
       ];
       RUNS.set("ring:" + keyPx, r);
     }
@@ -471,7 +484,7 @@ function marshalSprites(Q, W) {
     add(SEAGATE[0], SEAGATE[1] + 0.1, grim(gate("crown", { w: 13, h: 10, sun }), 0.44), 1, "seagate", { onRoad: true });
     add(838.4, 960.6, seaKeep(sun), 2.4, "keep");
     add(841.6, 957.6, flagged(grim(tower("crown", { r: 4, h: 30, top: "cone", sun }), 0.44), 5, 0, 5), 1, "donjon");
-    for (const [x, y, h] of [[824, 954.2, 15], [815.2, 959.3, 14], [815.6, 966.2, 15]]) add(x, y + 0.05, grim(tower("crown", { r: 3, h, top: "cone", sun }), 0.44), 0.9, "ctower");
+    // (the three towers on the west curtain are its drums now)
     // a few roofs in the yard: a hall and three houses
     for (const [x, y, k, big] of [[820.6, 958.2, 3, true], [818.2, 962.4, 5, false], [822.4, 962.8, 7, false], [826.6, 956.6, 9, false]]) {
       const pair = LOOKS[k % LOOKS.length], H = { w: big ? 12 : 7 + (k % 2), d: big ? 6 : 5, wh: big ? 5 : 4, roof: pair[0], wall: pair[1], gable: !big, chim: true };

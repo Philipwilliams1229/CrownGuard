@@ -52,7 +52,8 @@ const RUNS = new Map();
 // o: { px, sun, key, h (px at 4 px), thick (units), gaps: [[a0, a1]], towers: [{ a, r (units) }], butEvery, slitEvery,
 //      seed, tread, front: [sprites], hAt(a) (a height in px at 4 px by distance along, for a run whose height changes),
 //      slitTo (no slits beyond this distance), drums: [{ a, r (px at 4 px), h (px at 4 px), top, door, wet, brazier,
-//      banner, seed, coneK (the cone's height over its radius, default 2.8) }] }
+//      banner, seed, coneK (the cone's height over its radius, default 2.8) }], stone (a ramp: the town's own stone),
+//      centre ([x, y]: the parapet on the edge away from it) or outerFar (the parapet on the far edge) }
 // DRUMS (2026-12-14, the owner: the towers "look like they've fallen over onto the sections of the wall", "Base of towers
 // are not connected"; the advisor's diagnosis): a drum given in o.drums is drawn INTO the curtain as one solid with it.
 // Every pixel carries a depth (the world y of the surface point it shows; the nearer wins), the drum's axis stands ON
@@ -66,6 +67,7 @@ export function curtain(W, pts, o) {
   const dbg = globalThis.__wallDebugOn;
   let got = dbg ? null : RUNS.get(key); if (got) return got;
   const hp = Math.max(3, Math.round(o.h * k4)), T = o.thick ?? 1.2, H = (x, y) => W.heightAt(x, y), L = sun.L;
+  const ST = o.stone || STONE;                     // o.stone: the stone's ramp (a town's own stone)
   const hpA = (a) => o.hAt ? Math.max(3, Math.round(o.hAt(a) * k4)) : hp;
   const cum = [0]; for (let n = 1; n < pts.length; n++) cum.push(cum[n - 1] + Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]));
   const tot = cum[cum.length - 1];
@@ -80,7 +82,12 @@ export function curtain(W, pts, o) {
   const gAt = (a) => { const [x, y] = at(clamp(a, 0, tot)); return H(x, y); };
   const gc = (a) => (gAt(a - 0.75) + gAt(a - 0.25) + gAt(a + 0.25) + gAt(a + 0.75)) / 4;
   const gsRaw = (a) => Math.round(gc(a) / TR) * TR;
-  const zones = drums.map((d) => { const R0 = d.r / 4, a0 = d.a - R0 - 1.5, a1 = d.a + R0 + 1.5; return { a: d.a, a0, a1, lo: gsRaw(clamp(a0, 0, tot)), hi: gsRaw(clamp(a1, 0, tot)) }; });
+  const zones = drums.map((d) => {
+    const R0 = d.r / 4, a0 = d.a - R0 - 1.5, a1 = d.a + R0 + 1.5; let lo = gsRaw(clamp(a0, 0, tot)), hi = gsRaw(clamp(a1, 0, tot));
+    // two landings closer than the tower's 8 art px of parapet: both at the higher (the step is taken outside the landing)
+    if (Math.abs(lo - hi) * LIFT * px < 8 * k4) lo = hi = Math.max(lo, hi);
+    return { a: d.a, a0, a1, lo, hi };
+  });
   const gs = (a) => { for (const z of zones) if (a > z.a0 && a < z.a1) return a < z.a ? z.lo : z.hi; return gsRaw(a); };
   const inGap = (a) => gaps.some(([g0, g1]) => a > g0 && a < g1);
   const inTower = (a, e) => towers.some((t) => Math.hypot(a - t.a, e) < (t.cut ?? t.r * 0.92));
@@ -118,6 +125,9 @@ export function curtain(W, pts, o) {
     let nx = -uy, ny = ux; if (ny < 0 || (Math.abs(ny) < 1e-6 && nx < 0)) { nx = -nx; ny = -ny; }
     const lit = clamp(0.35 + 0.65 * (nx * L[0] + ny * L[1] + 0.15 * L[2])), litB = clamp(0.35 + 0.65 * (-nx * L[0] - ny * L[1] + 0.15 * L[2]));
     const tF = 0.2 + 0.5 * lit, tB = 0.16 + 0.42 * litB;           // the near face, the far face
+    // which edge is the OUTER one (the crenellated parapet's): the near one by default; away from o.centre (a town's
+    // middle) when given, or the far one when o.outerFar (a town wall whose INSIDE faces the camera)
+    const oF = o.centre ? nx * ((A[0] + B[0]) / 2 - o.centre[0]) + ny * ((A[1] + B[1]) / 2 - o.centre[1]) < 0 : !!o.outerFar;
     // e from the far side to the near side, then the plinth and buttress rows beyond the near face
     const NE = Math.max(2, Math.ceil(T * px / 0.7) + 1), rows = [];
     for (let ei = 0; ei < NE; ei++) rows.push({ e: -T / 2 + (T * ei) / (NE - 1), kind: ei === 0 ? "far" : ei === NE - 1 ? "near" : "mid" });
@@ -134,7 +144,7 @@ export function curtain(W, pts, o) {
         const hpH = hpA(a);
         if (R0.kind === "plinth") {                                   // the battered base course, sloping in to the wall
           const ph = Math.max(1, Math.round((2.5 - 1.8 * (e - T / 2) / 0.32) * k4));
-          for (let z = 0; z < ph; z++) { const g = z < Math.max(1, k4) ? lap(x, y, X, z) : null; const t = tF - 0.1 + (Math.floor(a / 1.35 + 0.25) % 2 ? 0.04 : 0); set(Y - z, g || rp(STONE, z === ph - 1 ? t + 0.18 : t), 0.4); }
+          for (let z = 0; z < ph; z++) { const g = z < Math.max(1, k4) ? lap(x, y, X, z) : null; const t = tF - 0.1 + (Math.floor(a / 1.35 + 0.25) % 2 ? 0.04 : 0); set(Y - z, g || rp(ST, z === ph - 1 ? t + 0.18 : t), 0.4); }
           continue;
         }
         if (R0.kind === "but") {
@@ -144,7 +154,7 @@ export function curtain(W, pts, o) {
           for (let z = 0; z <= bt; z++) {
             const g = z < Math.max(1, k4) ? lap(x, y, X, z) : null;
             let t = z === bt ? 0.82 : tF + 0.04 - (z % Math.max(2, Math.round(2 * k4)) === 0 && k4 >= 2 ? 0.08 : 0) + (sideLit ? 0.14 : Math.abs(a - m) > bHalf * 0.6 ? -0.12 : 0);
-            set(Y - z, g || rp(STONE, t), t);
+            set(Y - z, g || rp(ST, t), t);
           }
           continue;
         }
@@ -154,7 +164,7 @@ export function curtain(W, pts, o) {
         const rise = Math.round((Math.max(lvl, lv2, lv3) - Math.min(lvl, lv2, lv3)) * LIFT * px), stepEdge = lv2 !== lvl || lv3 !== lvl;
         for (let z = 0; z < hpe; z++) {
           let t = faceTone(near ? tF : tB, a, z, k4, hpe, o), c;
-          if (near && slitAt(a) && z >= sZ0 && z < sZ1) { c = rp(STONE, 0.02); set(Y - z, c, 0.05); continue; }
+          if (near && !oF && slitAt(a) && z >= sZ0 && z < sZ1) { c = rp(ST, 0.02); set(Y - z, c, 0.05); continue; }
           if (near && Math.abs(a - (Math.round((a - 1.9) / sE) * sE + 1.9)) < slitW * 1.6 && z === sZ0 - 1 && !butAt(a) && (!DT || slitAt(Math.round((a - 1.9) / sE) * sE + 1.9))) t += 0.18;   // the slit's lit sill
           if (z < Math.max(1, Math.round(1.5 * k4))) { const g = lap(x, y, X, z); if (g) { set(Y - z, g, 0.3); continue; } t -= 0.12; }
           if (z < 3 * k4 && h2(Math.floor(a * px), z, 941) < 0.22) { set(Y - z, rp(MOSS, 1 + (h2(Math.floor(a * px), 2, 942) < 0.5 ? 1 : 0)), 0.25); continue; }
@@ -167,18 +177,19 @@ export function curtain(W, pts, o) {
           }
           // the riser of a step on the walk: its face in shade, the walk's step read as a flight of stairs
           if (stepEdge && !near && lvl >= Math.max(lv2, lv3) && z >= hpe - rise) t = 0.34;
-          c = rp(STONE, t);
+          c = rp(ST, t);
           set(Y - z, c, t);
         }
         // the wall-walk (lit, flagged every unit), the parapet on the near edge, a low lip on the far edge
         // the tread: lit; its nosing a step darker where it rises from the last one (the riser's shadow line)
         const pv = stepEdge && rise >= 1 ? (lvl >= Math.max(lv2, lv3) ? 0.92 : 0.5) : fr(a) < 1 / px ? 0.62 : 0.8;
-        set(Y - hpe, rp(STONE, R0.kind === "far" ? 0.66 : pv), 0.8);
-        if (near) {
+        set(Y - hpe, rp(ST, oF ? (R0.kind === "far" || R0.kind === "mid" && R0.e < -T / 2 + T * 0.3 ? 0.22 : pv < 0.7 ? 0.3 : 0.42) : R0.kind === "far" ? 0.66 : pv), 0.8);   // outer far: the flags in the parapet's shade
+        const outer = oF ? R0.kind === "far" : near, inner = oF ? near : R0.kind === "far";
+        if (outer) {
           const mer = fr(a / mP + 0.25) < 0.5;
           const top = mer ? mH + 1 : 1;
-          for (let z = 1; z <= top; z++) set(Y - hpe - z, rp(STONE, z === top ? 0.88 : tF + 0.08), 0.8);
-        } else if (R0.kind === "far" && k4 >= 2) set(Y - hpe - 1, rp(STONE, 0.7), 0.7);
+          for (let z = 1; z <= top; z++) set(Y - hpe - z, rp(ST, z === top ? (oF ? 0.9 : 0.88) : (oF ? 0.66 : tF + 0.08)), 0.8);
+        } else if (inner && k4 >= 2) set(Y - hpe - 1, rp(ST, 0.7), 0.7);
       }
     }
   }
@@ -210,7 +221,7 @@ export function curtain(W, pts, o) {
     for (let i = 0; i <= nP; i++) {
       const t = (i / nP) * Math.PI, x = cx + R3 * Math.cos(t), y = cy + R3 * Math.sin(t), X = Math.floor(x * px), Zg = H(x, y) * LP;
       const sd = lw ? -Math.cos(t) : Math.cos(t);
-      for (let z = 0; z < ph; z++) { const g = z < Math.max(1, k4) ? lap(x, y, X, z) : null; const Y = Math.floor(y * px - Zg) - z; if (g) put(X, Y, g, 0.3, piece, y, 1); else dset(X, Y, STONE, (z === ph - 1 ? 0.62 : 0.4) + 0.2 * sd, y); }
+      for (let z = 0; z < ph; z++) { const g = z < Math.max(1, k4) ? lap(x, y, X, z) : null; const Y = Math.floor(y * px - Zg) - z; if (g) put(X, Y, g, 0.3, piece, y, 1); else dset(X, Y, ST, (z === ph - 1 ? 0.62 : 0.4) + 0.2 * sd, y); }
     }
     // the body: the near half-cylinder, every column from its own ground up to one level top
     const nB = Math.ceil(Math.PI * R0 * px / 0.4);
@@ -219,7 +230,7 @@ export function curtain(W, pts, o) {
       const Zg = H(x, y) * LP, Yf = Math.floor(y * px - Zg), Yt = Math.floor(y * px - Ztop), sd = lw ? -ct : ct, u = (t * R0) / bw;
       for (let Y = Yt; Y <= Yf; Y++) {
         const Zp = y * px - Y, z = Zp - Zg, zl = Zp - Zbase, row = Math.floor(zl / cH);
-        let ramp = STONE, tt = 0.46 + 0.3 * sd - (st < 0.25 ? 0.08 : 0);
+        let ramp = ST, tt = 0.46 + 0.3 * sd - (st < 0.25 ? 0.08 : 0);
         if (Math.floor(zl) % cH === 0 && zl > 0) tt -= 0.1;
         else if (fr(u + (row & 1) * 0.5) * bw * px < 1) tt -= 0.07;
         else if (h2(Math.floor(u + (row & 1) * 0.5), row, 951 + (d.seed || 0)) < 0.2) tt += 0.06;
@@ -241,7 +252,7 @@ export function curtain(W, pts, o) {
     for (const s2 of sides) {
       if ((s2.y - cy) / R0 < 0.2) continue;
       const Xd = Math.floor(s2.x * px), Yw = Math.floor(s2.y * px - s2.Z), dw = Math.max(1, Math.round(k4)), dh = Math.max(2, Math.round(3 * k4));
-      for (let i = -dw; i < dw; i++) for (let j = 1; j <= dh; j++) put(Xd + i, Yw - j, rp(STONE, j === dh ? 0.3 : 0.02), 0.05, piece, s2.y + 0.05, 1);
+      for (let i = -dw; i < dw; i++) for (let j = 1; j <= dh; j++) put(Xd + i, Yw - j, rp(ST, j === dh ? 0.3 : 0.02), 0.05, piece, s2.y + 0.05, 1);
     }
     // the corbelled parapet (overhanging by a quarter unit), merlons on its rim
     const R2 = R0 + 0.25, nR = Math.ceil(2 * Math.PI * R2 * px / 0.4), mw = Math.max(1, Math.round(1.5 * k4)) / px;
@@ -252,9 +263,9 @@ export function curtain(W, pts, o) {
         let tt = outer ? 0.52 + 0.3 * sd : 0.4 - 0.12 * sd;
         if (z === 0 && outer) tt = (Math.floor(arc * 1.4) % 2 === 0) ? 0.06 : tt - 0.24;
         else if (z === parH - 1) tt += 0.12;
-        dset(X, Math.floor(y * px - Ztop - z), STONE, tt, y);
+        dset(X, Math.floor(y * px - Ztop - z), ST, tt, y);
       }
-      if (Math.floor(arc) % 2 === 0) for (let z = 0; z < dmH; z++) dset(X, Math.floor(y * px - Ztop - parH - z), STONE, z === dmH - 1 ? 0.9 : (outer ? 0.55 + 0.3 * sd : 0.45), y);
+      if (Math.floor(arc) % 2 === 0) for (let z = 0; z < dmH; z++) dset(X, Math.floor(y * px - Ztop - parH - z), ST, z === dmH - 1 ? 0.9 : (outer ? 0.55 + 0.3 * sd : 0.45), y);
     }
     const step = 0.3 / px, Zr = Ztop + parH - 1;
     if (d.top === "cone") {
@@ -281,7 +292,7 @@ export function curtain(W, pts, o) {
       for (let dy = -R0; dy <= R0; dy += step) for (let dx = -R0; dx <= R0; dx += step) {
         if (Math.hypot(dx, dy) > R0) continue;
         const x = cx + dx, y = cy + dy, X = Math.floor(x * px), Y = Math.floor(y * px - Ztop - 1);
-        dset(X, Y, STONE, ((X + Y) % 3 === 0) ? 0.66 : 0.76, y - R0 * 2);
+        dset(X, Y, ST, ((X + Y) % 3 === 0) ? 0.66 : 0.76, y - R0 * 2);
       }
       if (d.brazier) {
         const bw2 = Math.max(1, Math.round(1.6 * k4)), X0 = Math.floor(cx * px), by = Math.floor(cy * px - Ztop - 1) - Math.round(k4), braH = Math.round(5 * k4), dep = cy + R0 * 0.5;
