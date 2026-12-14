@@ -459,6 +459,9 @@ export function buildWorld(L, opt = {}) {
         RV[k] = rv; RH[k] = rh;
       }
     }
+    // where the snow country's lift fades along its border with the Crownlands (the Kingsgate gap), the ground holds
+    // at the Crownlands' top bench (16 + 2 x 16/3) rather than sinking into a pit between the two (2026-12-14)
+    if (PT === "c" && r === RID.rime) P = Math.max(P, TOP * 5 / 3 * sstep(0.08, 0.45, regW[RID.crown][k]) * (1 - corner(x, y)));
     // the Rimewater: its own high country behind the Greywall, its valley floors at TOP_R
     // the Crownlands' benches slope down into the corner instead of standing as a wall over it
     if (PT === "c") { const cf = sstep(945, 1005, x) * sstep(1215, 1190, x) * sstep(775, 805, y) * sstep(975, 950, y); P *= 1 - cf; if (cf > 0.4) RV[k] = 99; }
@@ -468,6 +471,42 @@ export function buildWorld(L, opt = {}) {
   };
   // height
   const H = new Float32Array(N), PL = new Float32Array(N); let maxH = 0;
+  // (2026-12-14, the owner: "the steps and the path of the water seem to go towards the mountains") every river runs
+  // DOWNHILL: the plateau's lift is worked out first, then each river's FLOOR, the lift along its line as a running
+  // minimum from source to mouth (sampled every unit); near a river the valley carve stands on that floor, so a river
+  // cuts a notch through a bench or a rise of the snow country instead of climbing it. scripts/worldmap-downhill.mjs
+  // proves it (no bed rises by more than 0.3 anywhere).
+  const PLc = PT ? new Float32Array(N) : null;
+  if (PT) {
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+      const k = j * GW + i; if (shore[k] > 0) PL[k] = plateauAt(k, GX + i + 0.5, GY + j + 0.5, dWat[k]);
+    }
+    const floors = rivers.map((r) => {
+      const out = []; let m = Infinity, a = 0;
+      for (let q = 0; q + 1 < r.line.length; q++) {
+        const [ax, ay] = r.line[q], [bx, by] = r.line[q + 1], l = Math.hypot(bx - ax, by - ay);
+        for (; a <= (out.lenTo || 0) + l; a += 1) {
+          const t = l ? (a - (out.lenTo || 0)) / l : 0;
+          m = Math.min(m, bil(PL, ax + (bx - ax) * t, ay + (by - ay) * t)); out.push(m);
+        }
+        out.lenTo = (out.lenTo || 0) + l;
+      }
+      if (!out.length) out.push(0);
+      return out;
+    });
+    for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
+      const k = j * GW + i; PLc[k] = PL[k];
+      if (!(shore[k] > 0) || dWat[k] > 15) continue;
+      const x = GX + i + 0.5, y = GY + j + 0.5; let v = PL[k];
+      rivFar.each(x, y, (sg, d, t) => {
+        const e = d - sg.hw; if (e > 15) return;
+        const fl = floors[sg.ri], a = sg.along + t * Math.hypot(sg.bx - sg.ax, sg.by - sg.ay);
+        const f = fl[Math.min(fl.length - 1, Math.max(0, Math.round(a)))];
+        if (f < PL[k]) v = Math.min(v, lerp(PL[k], f, sstep(15, 5, e)));
+      });
+      PLc[k] = v;
+    }
+  }
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
     const k = j * GW + i;
     if (shore[k] <= 0) { H[k] = 0; continue; }
@@ -481,7 +520,7 @@ export function buildWorld(L, opt = {}) {
     // the Eldscarp: the Crownlands stand on a plateau above the Greenwood, its face broken by noise; it fades out
     // toward the fen (no step at the Sallow Marshes)
     const sg = soft[SOFT_GC][k];
-    if (PT) { PL[k] = plateauAt(k, x, y, dWat[k]); h += PL[k]; }
+    if (PT) h += PL[k];
     else if (sg === sg) { PL[k] = { a: 1.5, b: 4.6, c: 2.4 }[blend] * sstep(-3, 5, sg + (fbm(x / 40, y / 40, 19, 3) - 0.5) * 34 + (vn(x / 9, y / 9, 18) - 0.5) * 6) * rise * clamp(1 - 1.4 * regW[2][k]); h += PL[k]; }
     // a massif: a broad foothill skirt with spurs, a crest of summits and cols, tapering at the ends; the highest of
     // every chain segment in reach; the passes carved as saddles
@@ -498,7 +537,7 @@ export function buildWorld(L, opt = {}) {
     const dw = dWat[k], rk = regW[RID.rime][k];
     let carve = 0.25 + dw * 0.55 + dw * dw * 0.028 + (fbm(x / 9, y / 9, 17, 2) - 0.5) * 4 * sstep(4, 16, dw);
     if (rk > 0) carve = lerp(carve, 0.6 + dw * 0.3 + dw * dw * 0.006 + (fbm(x / 14, y / 14, 16, 2) - 0.5) * 2.5 * sstep(4, 20, dw), rk);
-    if (PT) carve += PL[k];   // a river on the plateau runs at the plateau's level (and comes down its edge)
+    if (PT) carve += PLc[k];   // a river on the plateau runs at the plateau's level (and comes down its edge)
     // a lake's basin is carved unevenly (deep on one side, open on the other), never a ring of terraces
     const el = dw < 30 ? lakeDist(lakes, x, y, 30) : 99;
     if (el < 30 && el <= dw + 0.5) h += (Math.min(h, carve) - h) * (0.3 + 0.7 * vn(x / 30, y / 30, 27));
@@ -508,7 +547,9 @@ export function buildWorld(L, opt = {}) {
   // one 3 x 3 blur (the valley carve left grid steps round the lakes), land only
   {
     const Hb = boxBlur(H, GW, GH, 1);
-    for (let k = 0; k < N; k++) { H[k] = landM[k] ? Math.max(0, Math.min(H[k] + 0.5, Hb[k])) : 0; if (H[k] > maxH) maxH = H[k]; }
+    // (2026-12-14) inland water keeps its own bed under the plateau (the blur's +0.5 lifted a narrow river's bed
+    // where its banks stood high, and a bed must never climb)
+    for (let k = 0; k < N; k++) { H[k] = landM[k] ? (PT && wm[k] ? H[k] : Math.max(0, Math.min(H[k] + 0.5, Hb[k]))) : 0; if (H[k] > maxH) maxH = H[k]; }
   }
   // the ground's normal (x, y parts; z = sqrt(1 - x^2 - y^2)), sun-independent: the rock rule reads it
   const NX = new Float32Array(N), NY = new Float32Array(N);
