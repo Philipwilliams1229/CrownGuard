@@ -8,7 +8,7 @@
 // from the screen-right shoulder (BONES.shN > 0) and the FAR arm (the game's free arm, aF) from the screen-left one; the
 // game's numbers are unchanged. (The game figure holds the staff in her right hand; the idle drawing decides here.)
 // Toward us the staff stays on screen right, from behind on screen left.
-import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
+import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk, BAKED } from "./hero-rig.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-ysolde-mouth-2.js";
 import { CLIPS as BK } from "./hero-new-ysolde-back.js";
 import { CLIPS as GAME, BONES as GAME_BONES, staffAngle as gameStaff } from "../src/render/pix/fig-storm.js";
@@ -101,6 +101,55 @@ const FOOT = ["aBBBba.", "abBbbba", ".aaaaa."], FOOT_TOE = ["aBba...", "aBBba.."
 const FIST = ["aaaaaa", "aLKKka", "aKKKka", "akkkka", ".aaaa."];                                // round the staff, idle rows 22..26
 const HAND = ["aKKka", "akkka", ".aaa."];                                                     // the free hand, idle rows 35..37
 const STAFF_HEAD = cut(F0, { 0: [27, 28], 1: [26, 29], 2: [25, 29], 3: [25, 30], 4: [25, 30], 5: [24, 31], 6: [24, 31], 7: [24, 31], 8: [25, 30], 9: [25, 30], 10: [26, 29] });   // x0 24, y0 0
+// ---- FACING LEFT (owner, 2026-12-14: "the weapons switch from left to right hands"; art/briefs/hero-left.md) ----
+// The left clips are drawn, not mirrored. One-sided list (from the idle, the front / back views): the staff is in her LEFT
+// hand (screen right toward us, screen left from behind); her right hand is the free, casting hand. Facing right (a
+// three-quarter turn) her left shoulder is the FORWARD one, so the staff fist hangs in front of her chest. Facing left her
+// left shoulder is the BACK one, the near one: the staff arm comes from her back shoulder across the front of the body to
+// the same fist (the staff, its angle, the crystal, the light and the bolts move exactly as facing right), and the free
+// right arm hangs from the forward shoulder, FAR, behind the body and the skirt. Everything else on her is symmetric (the
+// cowl, the hair down the back, the hood, the front strand of hair on the face's forward side).
+// Left-facing stamps: the shapes turned, the light laid again from the UPPER LEFT (lit cheek, fringe and cowl crest on the
+// forward side, the back hair and the cowl's back band a tone down). Anchors are mirrored by LSheet.stamp.
+const HEAD_L = [
+  "...aaaaaaaa...",
+  "..aHHIIIHHHa..",
+  ".aHIIIIHHHHha.",
+  "aHIIIHHHHHIHha",
+  "aHaaLKKaaHIHha",
+  "aHLhhKhhKaHIHa",
+  "aHLaaKaaKaHIHa",
+  "aHLiXKiXkahHHa",
+  "aHLKKkKKkahHHa",
+  "aHaKKrrKkahhHa",
+  "aIIaKKkkahhHHa",
+  "aIIaaaaahhHHHa",
+];
+const HEAD_BLINK_L = HEAD_L.map((r, j) => (j === 6 ? "aHLKKKKKkaHIHa" : j === 7 ? "aHLaaKaakahHHa" : r));
+const mouthedL = (rows, m) => (!m ? rows : rows.map((r, j) => (j === 9 ? r.slice(0, 5) + "RR" + r.slice(7) : j === 10 && m > 1 ? r.slice(0, 6) + "R" + r.slice(7) : r)));
+const MANTLE_L = [
+  "..aaaaakkaaaaaaa..",
+  ".aTSsaaaaaTSTSSsa.",
+  "aTTSsaQqaTTSSsSssa",
+  "aTSSsaqaTTSSsSSssa",
+  ".aTssaaaTTSsSssaa.",
+  "..aaaaCaSsssaaa...",
+  "...aaacasaaa......",
+  ".....aaaa.........",
+];
+const BELT_L = [".aaaaaaaa", "appppplla", "apppppmma", "aaaaaaaaa"];
+const FOOT_L = [".aBBBba", "aBBbbba", ".aaaaa."], FOOT_TOE_L = ["...aBba", "..aBBba", ".abbba.", "..aaa.."];
+// a sheet drawn FACING LEFT: rig x (forward = +x) is laid toward screen LEFT, gx(x) = ox - x. Tubes and polys lay their
+// tones in grid space, so their light comes from the upper left by itself. Stamps are given as left-facing drawings; only
+// their anchor column is mirrored here (ax -> width - 1 - ax).
+class LSheet extends Sheet {
+  constructor(w, h, ox) { super(w, h, ox); this.L = true; }
+  gx(x) { return this.ox - x; }
+  stamp(rows, x, y, z, o = {}) { return super.stamp(rows, x, y, z, { ...o, ax: rows[0].length - 1 - (o.ax ?? 0) }); }
+}
+// the rig x of a whole grid column under x (facing right: the column minus ox; facing left: ox minus the column)
+const snapX = (sh, v) => (sh.L ? sh.ox - Math.round(sh.gx(v)) : Math.round(sh.gx(v)) - sh.ox);
+const crossP = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
 const CRYSTAL = ["..aa..", ".aCca.", "aCXCa.", "aXXCca", "aCXcca", ".aCca."];                  // idle rows 0..5, cols 25..30
 const CRYSTAL_LIT = ["..aa..", ".aXCa.", "aXYXa.", "aYYXCa", "aXYCca", ".aXCa."];
 const CRYSTAL_HOT = ["..aa..", ".aYXa.", "aYYYa.", "aYYYXa", "aXYYCa", ".aYXa."];
@@ -179,7 +228,7 @@ const SILVER = { d: "d", b: "m", l: "l" };
 // slide: how far the shaft has run up through the fist (a thrust lets the staff slide forward; 0 = the idle's grip)
 const drawStaff = (sh, hd, a, z, glow = 0, crackle = 0, seed = 0, slide = 0) => {
   const d = [Math.sin(a), -Math.cos(a)], n = [-d[1], d[0]];
-  const hx = Math.round(sh.gx(hd[0])) + 0.5 - sh.ox, hy = hd[1];          // the shaft's centre line between two pixels
+  const hx = sh.L ? sh.ox - (Math.round(sh.gx(hd[0])) - 0.5) : Math.round(sh.gx(hd[0])) + 0.5 - sh.ox, hy = hd[1];          // the shaft's centre line between two pixels
   const at = (t, s = 0) => [hx + d[0] * (t + slide) + n[0] * s, hy + d[1] * (t + slide) + n[1] * s];
   const q = (t0, t1, w, w1 = w) => [at(t0, -w), at(t1, -w1), at(t1, w1), at(t0, w)];
   const U = STAFF_UP;
@@ -190,13 +239,13 @@ const drawStaff = (sh, hd, a, z, glow = 0, crackle = 0, seed = 0, slide = 0) => 
     // near upright: the picked idle's own staff head, pixel for pixel (cup, claw, crystal), its crystal brightened by the glow
     const T = at(U), lit = glow > 1.15 ? { c: "X", C: "Y", X: "Y" } : glow > 0.6 ? { c: "C", C: "X", X: "Y" } : null;
     const rows = lit ? STAFF_HEAD.map((r, j) => (j < 6 ? r.replace(/[cCX]/g, (m) => lit[m]) : r)) : STAFF_HEAD;
-    sh.stamp(rows, Math.floor(sh.gx(T[0])) - sh.ox, T[1] + 0.5, z + 0.04, { ax: 3, ay: 10 });
+    sh.stamp(rows, sh.L ? sh.ox - Math.ceil(sh.gx(T[0])) : Math.floor(sh.gx(T[0])) - sh.ox, T[1] + 0.5, z + 0.04, { ax: 3, ay: 10 });
   } else {
     // tilting: the cup as a silver bowl, two prongs (a silver pixel inside, the navy line outside) and the crystal a kite
     // along the staff's axis (Fable's shape), a short wide one first so the change of shape never pops
     sh.poly(q(U - 0.5, U + 4.5, 2.3, 4.2), SILVER, z + 0.02);
-    for (const sd of [-1, 1]) { sh.line(at(U + 4.5, sd * 3.2), at(U + 7.4, sd * 3.2), "a", z + 0.03); sh.line(at(U + 4.5, sd * 2.3), at(U + 6.6, sd * 2.3), sd < 0 ? "m" : "d", z + 0.031); }
-    sh.dot(...at(U + 2.6, -1.6), "w", z + 0.035);
+    for (const sd of [-1, 1]) { sh.line(at(U + 4.5, sd * 3.2), at(U + 7.4, sd * 3.2), "a", z + 0.03); sh.line(at(U + 4.5, sd * 2.3), at(U + 6.6, sd * 2.3), (sd < 0) !== !!sh.L ? "m" : "d", z + 0.031); }
+    sh.dot(...at(U + 2.6, sh.L ? 1.6 : -1.6), "w", z + 0.035);
     const K0 = U + 4.5, tone = glow > 1.15 ? { d: "X", b: "Y", l: "Y" } : glow > 0.6 ? { d: "C", b: "X", l: "Y" } : { d: "c", b: "C", l: "X" };
     const len = bl < 0.6 ? 7 : 8.5, wid = bl < 0.6 ? 3.4 : 3.6;
     sh.poly([at(K0 + 0.5, -2), at(K0 + len * 0.4, -wid), at(K0 + len, 0), at(K0 + len * 0.4, wid), at(K0 + 0.5, 2)], tone, z + 0.05);
@@ -267,7 +316,7 @@ const bolt = (sh, a, b, amt, seed, z) => {
 // point (`point`: the fist with one finger out along the forearm), the grip on the staff (`grip2`: the FIST stamp)
 const freeHand = (sh, e, hd, z, p) => {
   const L = Math.hypot(hd[0] - e[0], hd[1] - e[1]) || 1, ux = (hd[0] - e[0]) / L, uy = (hd[1] - e[1]) / L, SK = { d: "k", b: "K", l: "L" };
-  if ((p.grip2 || 0) > 0.5) return sh.stamp(FIST, Math.round(sh.gx(hd[0])) - sh.ox, hd[1], z + 1.3, { ax: 2, ay: 2 });
+  if ((p.grip2 || 0) > 0.5) return sh.stamp(FIST, snapX(sh, hd[0]), hd[1], z + 1.3, { ax: 2, ay: 2 });
   if ((p.point || 0) > 0.5) {
     sh.tube([hd, [hd[0] + 0.01, hd[1]]], 2, SK, z + 0.1, { lit: () => true });
     return sh.tube([[hd[0] + ux * 1.2, hd[1] + uy * 1.2 - 0.6], [hd[0] + ux * 5.2, hd[1] + uy * 5.2 - 0.6]], [1.3, 1.1], SK, z + 0.12, { lit: () => true });
@@ -344,7 +393,7 @@ export const drawSide = (sh, F, o = {}) => {
     sh.tube([h, k, an], [2.9, 2.4, 2.1], { d: "b", b: "B", l: "B" }, z);
     if (o.roll) return footPoly(sh, an, ang, z + 0.2);
     const toe = lift > 0.9 * K && k[0] - an[0] > 3;
-    sh.stamp(toe ? FOOT_TOE : FOOT, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 2, ay: toe ? 3 : 2 });
+    sh.stamp(toe ? (sh.L ? FOOT_TOE_L : FOOT_TOE) : sh.L ? FOOT_L : FOOT, an[0], an[1] + BONES.ankle, z + 0.2, { ax: 2, ay: toe ? 3 : 2 });
   };
   const walking = o.roll && /walk/.test(o.name || "");
   leg(hF, kF, anF, 2, p.fF[1], walking ? rollAng(F.ph + 0.5) : p.rF || 0); leg(hN, kN, anN, 2.5, p.fN[1], walking ? rollAng(F.ph) : p.rN || 0);
@@ -355,20 +404,22 @@ export const drawSide = (sh, F, o = {}) => {
   const kick = Math.min(3.5, sw.l * 0.9), hemY = -3.5, kx = R.clamp(sw.x + 1.5 + hemO[0], hemB + 5, hemF - 5);
   const midB = [(P[0] - 5 + hemB) / 2 - 0.5 + hemO[0] * 0.5, (P[1] + hemY) / 2], midF = [(P[0] + 7.5 + hemF) / 2 + 1 + hemO[0] * 0.3, (P[1] + hemY) / 2];
   const skirt = sh.poly([[P[0] - 3.5, P[1] - 2.5], [P[0] + 6.5, P[1] - 2.5], midF, [hemF, hemY - kick * 0.3], [kx + 2, hemY - kick], [kx - 2, hemY - kick], [hemB, hemY + 0.2], midB], ROBE, 3, RB);
-  shadeRight(sh, skirt, rnd(sh.gx(fc + 1.5)));
-  hemBand(sh, skirt, rnd(sh.gx(fc - 2)));
+  // facing left the same split is taken about the skirt's middle, so the lit and shaded widths match facing right
+  const mS = (hemB + hemF) / 2, mx = (x, m) => (sh.L ? 2 * m - x : x), vq = (ch) => (sh.L ? (ch === "V" ? "q" : "V") : ch);
+  shadeRight(sh, skirt, rnd(sh.gx(mx(fc + 1.5, mS))));
+  hemBand(sh, skirt, rnd(sh.gx(mx(fc - 2, mS))));
   // folds in the robe's own tones (no navy line inside one garment): a light streak and two shadow folds that swing
   const fA = [hemB * 0.6 + hemF * 0.4 - 1 + hemO[1] * 0.4, hemY - 3], fB = [hemB * 0.2 + hemF * 0.8 - 1.5, hemY - 3];
-  sh.line([P[0] - 2, P[1] + 1], [fA[0] - 1.5, fA[1]], "V", 3.1);
-  sh.line([P[0] - 1, P[1] + 1], fA, "q", 3.1);
-  sh.line([P[0] + 3, P[1] + 1], fB, "q", 3.1);
-  sh.line([P[0] + 2, P[1] + 3], [fB[0] - 1, fB[1] - 1], "V", 3.1);
+  sh.line([P[0] - 2, P[1] + 1], [fA[0] - 1.5, fA[1]], vq("V"), 3.1);
+  sh.line([P[0] - 1, P[1] + 1], fA, vq("q"), 3.1);
+  sh.line([P[0] + 3, P[1] + 1], fB, vq("q"), 3.1);
+  sh.line([P[0] + 2, P[1] + 3], [fB[0] - 1, fB[1] - 1], vq("V"), 3.1);
   // the bodice on C, leaning and twisting with the chest over the hips
   const up = sh.poly([[C[0] - 3.5, C[1] + 1], [C[0] + 5.5, C[1] + 1], [P[0] + 6.5, P[1] - 2.5], [P[0] - 3, P[1] - 2.5]], ROBE, 4, RB);
-  shadeRight(sh, up, rnd(sh.gx((C[0] + P[0]) / 2 + 2)));
-  sh.line([C[0] + 0.5, C[1] + 3], [P[0] + 0.5, P[1] - 3.5], "q", 4.05);
-  sh.line([C[0] - 1.5, C[1] + 3], [P[0] - 1.5, P[1] - 3.5], "V", 4.05);
-  sh.stamp(BELT, P[0], P[1], 4.5, { ax: 2, ay: 4 });
+  shadeRight(sh, up, rnd(sh.gx(mx((C[0] + P[0]) / 2 + 2, (C[0] + P[0]) / 2 + 1))));
+  sh.line([C[0] + 0.5, C[1] + 3], [P[0] + 0.5, P[1] - 3.5], vq("q"), 4.05);
+  sh.line([C[0] - 1.5, C[1] + 3], [P[0] - 1.5, P[1] - 3.5], vq("V"), 4.05);
+  sh.stamp(sh.L ? BELT_L : BELT, P[0], P[1], 4.5, { ax: 2, ay: 4 });
   // the staff's angle from the (late) staff forearm
   const a = staffAngle(skD), slide = slideOf(p, a);
   // the free arm's wide sleeve (over the mantle when raised to gesture, still under her head), its hand out of the mouth
@@ -376,6 +427,24 @@ export const drawSide = (sh, F, o = {}) => {
   // (screen left) here, so as the arm rises past 1.2 rad its shoulder is carried round to the chest's front edge (k), the
   // same arm angle and reach solved again by the game's own ik (elbow folding down), and the check reads the arm drawn.
   // `grip2` (the two-handed casts): the free hand closes on the shaft a hand's width under the staff fist (ik to it).
+  let skL = null;
+  if (sh.L) {
+    // FACING LEFT: the staff (her left hand) on the NEAR arm from her back shoulder, carried forward along the shoulder
+    // line only as far as it must to reach the same fist; the elbow folds as facing right (the check reads this arm)
+    const reach = (BONES.upper + BONES.fore) * 0.985;
+    let s = sF;
+    for (let t = 0; t <= 1.001; t += 0.05) { s = [sF[0] + (sN[0] - sF[0]) * t, sF[1] + (sN[1] - sF[1]) * t]; if (Math.hypot(hdN[0] - s[0], hdN[1] - s[1]) <= reach) break; }
+    const want = p.aN[2] > 0.5 ? -1 : 1;
+    let r = R.ik(s[0], s[1], hdN[0], hdN[1], BONES.upper, BONES.fore, 1);
+    if (crossP(s, hdN, r.mid) * want < 0) r = R.ik(s[0], s[1], hdN[0], hdN[1], BONES.upper, BONES.fore, -1);
+    // the free right arm from the forward shoulder, its own angles, FAR: behind the body and the skirt
+    const Lf = (BONES.upper + BONES.fore) * p.aF[1], tf = [sN[0] + Math.sin(p.aF[0]) * Lf, sN[1] + Math.cos(p.aF[0]) * Lf];
+    const rf = R.ik(sN[0], sN[1], tf[0], tf[1], BONES.upper, BONES.fore, p.aF[2] > 0.5 ? -1 : 1);
+    sleeve(sh, sN, rf.mid, rf.end, 2.9, -tailO[0] * 0.4);
+    freeHand(sh, rf.mid, rf.end, 2.9, p);
+    sleeve(sh, s, r.mid, r.end, 5.2, -tailO[0] * 0.4);
+    skL = { ...sk, sN: s, eN: r.mid, hdN: r.end, sF: sN, eF: rf.mid, hdF: rf.end };
+  }
   const g2 = R.clamp(p.grip2 || 0, 0, 1), ka = Math.max(R.clamp((p.aF[0] - 1.2) / 0.35, 0, 1), g2, R.clamp(p.fore || 0, 0, 1));   // fore: a gesture brings the shoulder round
   let sF2 = sF, eF2 = eF, hdF2 = hdF;
   if (ka > 0) {
@@ -388,12 +457,14 @@ export const drawSide = (sh, F, o = {}) => {
   }
   // raised to gesture (open hand, a point, the grip): the whole free arm passes IN FRONT of the staff, under the head
   const fore = ka > 0.5 && (p.palm > 0.5 || p.point > 0.5 || g2 > 0.5), fz = fore ? 6.62 : ka > 0.01 || p.aF[0] > 0.7 ? 6.2 : 5;   // raised forward (past ~40 deg) or swung round: in front of the cowl (owner: the arm went "through" it)
-  sleeve(sh, sF2, eF2, hdF2, fz, -tailO[0] * 0.4);
-  freeHand(sh, eF2, hdF2, ka > 0.5 ? Math.max(fz, 6.6) : fz, p);
-  // the staff arm's sleeve (under the mantle's edge, under the head)
-  sleeve(sh, sN, eN, hdN, 5.2, -tailO[0] * 0.4);
+  if (!sh.L) {
+    sleeve(sh, sF2, eF2, hdF2, fz, -tailO[0] * 0.4);
+    freeHand(sh, eF2, hdF2, ka > 0.5 ? Math.max(fz, 6.6) : fz, p);
+    // the staff arm's sleeve (under the mantle's edge, under the head)
+    sleeve(sh, sN, eN, hdN, 5.2, -tailO[0] * 0.4);
+  }
   // a breath lifts the mantle with the chest (the stamp rides C, which carries `rise`)
-  sh.stamp(MANTLE, C[0], C[1], 6, { ax: 9, ay: 2, ...MB });
+  sh.stamp(sh.L ? MANTLE_L : MANTLE, C[0], C[1], 6, { ax: 9, ay: 2, ...MB });
   // the neck under the head (so a lifted or thrown head never opens a gap over the mantle) and hair behind it
   sh.poly([[N[0] - 1.5, N[1] - 3], [N[0] + 5, N[1] - 3], [C[0] + 5, C[1] - 0.5], [C[0] - 1.5, C[1] - 0.5]], { d: "k", b: "k", l: "K" }, 5.9);
   sh.poly([[N[0] - 6, N[1] - 8], [N[0] - 1, N[1] - 8], [N[0] - 1, C[1] + 1], [N[0] - 7, C[1] + 1]], HAIR, 5.95);
@@ -403,10 +474,10 @@ export const drawSide = (sh, F, o = {}) => {
   // Painted as the idle: pale I, h down its shaded right side. The cowl stamp under it is painted whole (far band).
   {
     const sp = chain(clip, "strand", (q) => q.N[0] + (q.p.sway || 0) * 1.3, 2, 500, 25, 1.5)(F.ph), [s0, s1] = sp;
-    const hr = Math.round(sh.gx(N[0])) - sh.ox, hv = N[1];
+    const hr = snapX(sh, N[0]), hv = N[1];
     sh.poly([[hr + 2.6, hv - 3], [hr + 6.6, hv - 3], [hr + 6.6 + s0, hv + 1.5], [hr + 6.8 + s1, hv + 4.8], [hr + 4.7 + s1, hv + 6.6], [hr + 2.4 + s1, hv + 4.8], [hr + 2.6 + s0, hv + 1.5]], { d: "h", b: "I", l: "I" }, 6.05, { body: "hair" });
   }
-  sh.stamp(mouthed((p.blink || 0) > 0.5 ? HEAD_BLINK : HEAD, Math.round(p.mouth || 0)), N[0], N[1], 7, { ax: 7, ay: 12 });
+  sh.stamp(sh.L ? mouthedL((p.blink || 0) > 0.5 ? HEAD_BLINK_L : HEAD_L, Math.round(p.mouth || 0)) : mouthed((p.blink || 0) > 0.5 ? HEAD_BLINK : HEAD, Math.round(p.mouth || 0)), N[0], N[1], 7, { ax: 7, ay: 12 });
   // the thrust's streak: a trail of spell light from where the crystal was a beat ago
   if ((o.name === "attack" || o.name === "storm") && a > 0.3) {
     const t0 = tipOf(F.lag1), t1 = tipOf(sk), d = Math.hypot(t1[0] - t0[0], t1[1] - t0[1]);
@@ -418,7 +489,7 @@ export const drawSide = (sh, F, o = {}) => {
   // from the sky. Free-flying light: FX letters only.
   const seed = Math.round(F.ph * 97);
   if ((p.bolt || 0) > 0.05) {
-    const end = [sh.w - sh.ox - 2, -30 + 4 * (1 - p.bolt)], pts = bolt(sh, [cpos[0] + 3, cpos[1]], end, p.bolt, seed, 6.58);
+    const end = [sh.L ? sh.ox - 1 : sh.w - sh.ox - 2, -30 + 4 * (1 - p.bolt)], pts = bolt(sh, [cpos[0] + 3, cpos[1]], end, p.bolt, seed, 6.58);
     if (p.bolt < 0.9 && p.bolt > 0.3) bolt(sh, pts[Math.floor(pts.length * 0.6)], [end[0] - 6, -8], p.bolt, seed + 5, 6.58);
   }
   // Thunderclap's ring: the clap runs out along the ground round her feet (front half over her, back half behind)
@@ -433,7 +504,8 @@ export const drawSide = (sh, F, o = {}) => {
   }
   if ((p.strike || 0) > 0.05) bolt(sh, [cpos[0] - 3, -sh.h + 1], [cpos[0], cpos[1] - 4], p.strike, seed + 11, 6.58);
   litBy(sh, cpos, p.glow || 0, p.crackle || 0, F.ph);
-  sh.stamp(FIST, rnd(sh.gx(hdN[0])) - sh.ox, hdN[1], 7.5, { ax: 2, ay: 2 });
+  sh.stamp(FIST, snapX(sh, hdN[0]), hdN[1], 7.5, { ax: 2, ay: 2 });
+  if (skL) return skL;
   return ka > 0 || o.dl ? { ...skD, sF: sF2, eF: eF2, hdF: hdF2 } : sk;
 };
 
@@ -600,4 +672,21 @@ for (const [name, clip] of Object.entries(SIDE)) {
   const b = bake({ w: clip.w || W, h: clip.h || H + 8, ox: clip.ox || OX, clip, bones: BONES, name, check: checkSide, draw: (sh, F) => drawSide(sh, F, { name, clip }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
-export const CLIPS = { idle: out.idle, walk: out.walk, front: out.front, back: out.back, attack: out.attack, storm: out.storm, thunder: out.thunder };
+// FACING LEFT: every side clip drawn again on an LSheet (same skeleton, frames, ms; the anchor `ox` is the left
+// drawing's own feet column, recorded under the clip's own name for scripts/build-hero-sheets.mjs)
+const bakeL = ({ w, h, ox, clip, name, draw }) => {
+  const oxL = w - 1 - ox, frames = [], problems = [], sks = []; let ground = h;
+  for (let f = 0; f < clip.n; f++) {
+    const F = R.frameAt(clip, f, BONES), sh = new LSheet(w, h, oxL), sk2 = draw(sh, F, f) || F.sk;
+    for (const b of checkSide(sk2, BONES)) problems.push(`${name} frame ${f}: ${b}`);
+    frames.push(sh.rows()); sks.push(F.sk); ground = sh.gy(0) + 0.5;
+  }
+  BAKED.push({ name, bones: BONES, side: true, sks, w, h, ox: oxL, ground });
+  return { ms: clip.ms, frames, problems };
+};
+for (const [name, clip] of Object.entries(SIDE)) {
+  const b = bakeL({ w: clip.w || W, h: clip.h || H + 8, ox: clip.ox || OX, clip, name: name + "L", draw: (sh, F) => drawSide(sh, F, { name, clip }) });
+  out[name + "L"] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
+}
+export const CLIPS = { idle: out.idle, walk: out.walk, front: out.front, back: out.back, attack: out.attack, storm: out.storm, thunder: out.thunder,
+  idleL: out.idleL, walkL: out.walkL, attackL: out.attackL, stormL: out.stormL, thunderL: out.thunderL };
