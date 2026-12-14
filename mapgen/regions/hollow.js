@@ -251,6 +251,37 @@ function sprites(Q, W) {
   SI.emit(Q, items.filter((it) => !(SI.hidesStop && SI.hidesStop(W, it.x, it.y, 10, 10))));
 }
 
+// the soft crown | fen border inside the fen's own polygon: where the dither picks the Crownlands, its bright reed banks
+// and teal river / lake water would run a Greenwood-green strip down the Sallow; inside the fen's border they take the
+// fen's own (the same step of the ramp), the dry ground keeps its dither (pasture into reed). Exact colour match: noon.
+let REMAP = null;
+function remapOf(W) {
+  if (REMAP) return REMAP;
+  const M2 = new Map(), C = W.kit.water && W.kit.water.waterRamp, key = (c) => (Math.round(c[0]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[2]);
+  const add = (a, b) => { if (!a || !b) return; a.forEach((c, i) => M2.set(key(c), b[Math.min(b.length - 1, Math.round(i * (b.length - 1) / Math.max(1, a.length - 1)))])); };
+  if (C) { add(C(0, "river5"), C(HR, "river5")); add(C(0, "lake5"), C(HR, "lake5")); add(C(0, "reed"), GOLD.slice(0, 5)); add(C(0, "bar"), C(HR, "bar")); }
+  // water: any crown water colour (bands, flow marks, blends) by its nearest step on the crown's ramps
+  const WP = [];
+  if (C) for (const kk of ["river5", "lake5"]) { const a = C(0, kk), b = C(HR, kk); a.forEach((c, i) => WP.push([c, b[i]])); }
+  REMAP = { M: M2, key, WP }; return REMAP;
+}
+function unifyLayer(S, W) {
+  const { gw, gh } = S, RM = remapOf(W);
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const k = j * gw + i; if (S.region[k] !== 0 || !(S.w2[k] > 0) || S.r2[k] !== HR) continue;
+    const q = k * 3, wat = S.kind[k] !== 0 && S.land[k];
+    let c = RM.M.get((S.rgb[q] << 16) | (S.rgb[q + 1] << 8) | S.rgb[q + 2]);
+    if (!c && wat) {
+      let bd = 1e9; const r = S.rgb[q], g = S.rgb[q + 1], b = S.rgb[q + 2];
+      for (const [a, h] of RM.WP) { const d = (a[0] - r) ** 2 + (a[1] - g) ** 2 + (a[2] - b) ** 2; if (d < bd) { bd = d; c = h; } }
+      if (c) c = [clamp(c[0] + (r - (c[0])) * 0, 0, 255), c[1], c[2]];
+    }
+    if (!c) continue;
+    if (W.regionAt(S.xs(i), S.ys(j)) !== HR) continue;
+    S.rgb[q] = c[0]; S.rgb[q + 1] = c[1]; S.rgb[q + 2] = c[2];
+  }
+}
+
 // settle's fen strips and crofts come out as flat tones: once settle has painted (the next layer), every hollow pixel it
 // changed gets the fen's own grain (clumpy light and dark, a faint stripe along the strips), the dyke lines left alone
 function grainLayer(S, W) {
@@ -281,5 +312,5 @@ function snapLayer(S) {
 export default {
   ...SKIN,
   build, sprites,
-  layers: [{ name: "fen", before: "fields", fn: (S, W) => { fenLayer(S, W); snapLayer(S); } }, { name: "grain", before: "water", fn: grainLayer }],
+  layers: [{ name: "fen", before: "fields", fn: (S, W) => { fenLayer(S, W); snapLayer(S); } }, { name: "grain", before: "water", fn: grainLayer }, { name: "unify", before: "woods", fn: unifyLayer }],
 };
