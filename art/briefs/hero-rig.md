@@ -528,3 +528,4 @@ weight shift and 3.4 stance restored from e5eef7e; kept: the haft beside the foo
 snapped to a whole column so its stamp is centred on its own shin under sway; the ARMORED pauldron toward us 6.2 -> 7.2, the cape-side back
 at 5.7. LESSON (lead): never trade the walk's motion or the legs' bulk for exact symmetry; compare legs against the last-seen version before
 publishing. Republished (notes -hale-9.json).
+Then: "just a bit too far out" / "make her just sway towards the bow and then back" -> `shoulderSway(V, bow)` leans one pixel toward the bow (front +1, back -1) only while she stands on the bow-side leg (3 frames), centred the rest; never the other way.

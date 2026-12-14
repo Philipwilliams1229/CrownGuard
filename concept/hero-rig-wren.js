@@ -358,8 +358,10 @@ const softFront = (sh, N, z, tx, ty) => {
 // owner: "add a gentle shoulder sway too" (toward / away): the hips stay put; the shoulders (chest or mantle, head, arms,
 // quiver, the cape's top) lean ONE pixel over the planted foot while she stands on one leg, and come back to the middle as
 // the feet pass. Whole pixels, the upper body as one block, so it sways without the old jitter.
-const shoulderSway = (V) => {
-  const [a, b] = V.legs, d = a.lift - b.lift, so = Math.abs(d) > 0.6 ? (d > 0 ? b.side : a.side) : 0;
+// Then (owner: "just a bit too far out", "make her just sway towards the bow and then back"): ONE way only: the lean comes
+// while she stands on the leg on the bow's side and goes back to the middle for the other step (bow = screen side, +1 / -1).
+const shoulderSway = (V, bow) => {
+  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, so = Math.abs(d) > 0.6 && plant.side === bow ? bow : 0;
   V.N = [V.N[0] + so, V.N[1]];
   for (const arm of V.arms) { arm.sh = [arm.sh[0] + so, arm.sh[1]]; arm.el = [arm.el[0] + so, arm.el[1]]; arm.hd = [arm.hd[0] + so, arm.hd[1]]; }
   return so;
@@ -367,7 +369,7 @@ const shoulderSway = (V) => {
 const drawFront = (sh, F) => {
   softSeam(sh);
   const V = liftLegs(viewPose(F, BONES, 1, { sway: 0, hipW: 3.8, footW: 3.8 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
-  const ux = sx + shoulderSway(V);                                   // the shoulders' x (the hips stay on sx)
+  const ux = sx + shoulderSway(V, 1);                                // toward us the bow is on screen-right                                   // the shoulders' x (the hips stay on sx)
   const step = Math.sin(F.ph * TAU * 2 - 1.9), t = 1.6 * Math.sin(F.ph * TAU * 2 - 1.3);
   // toward us the cape hangs behind her, longer now (to the back of the knee) and wider at the hem than the shoulders: it
   // shows past both hips and behind the legs, its hem swinging a beat behind the step (the corners lag more than the middle)
@@ -429,7 +431,7 @@ const FOOT_BUP = [".aJlJa.", "ajlllja", ".aaaaa."];                           //
 const drawBack = (sh, F) => {
   softSeam(sh);
   const V = liftLegs(viewPose(F, BONES, -1, { sway: 0, shW: 8.2, hipW: 3.8, footW: 3.8 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
-  const ux = sx + shoulderSway(V);                                   // the shoulders' x (the hips stay on sx)
+  const ux = sx + shoulderSway(V, -1);                               // from behind the bow is on screen-left
   const [aN, aF] = V.arms;                                       // aN on screen-right (her right), aF screen-left (the bow)
   // owner: "from behind her left arm is behind the cape, it should be pretty hidden. Same with right, could be more
   // hidden." Both arms hang in close under the cape (drawn, at a lower depth); only the bow fist shows, at the cape's
