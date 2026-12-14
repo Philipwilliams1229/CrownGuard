@@ -524,6 +524,9 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
     // the hero learns only from deaths: his own kills in full, and a share
     // of any that fall within a few strides of him (bands.js killXp)
     {
+      // the battle's whole pool: what a hero who had every kill would learn
+      // (lasting hero levels, art/briefs/hero-progression.md, read the hero's share of it)
+      g.xpPool = (g.xpPool || 0) + killXp(e, true);
       // each hero as if he fought alone (owner, 2026-12-11)
       for (const hb of heroBands(g)) {
         const hu = hb.units[0];

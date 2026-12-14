@@ -360,7 +360,7 @@ function runOnce(opts, quiet, planName) {
   const zone = (zs ? ` | ships ${zs.ships} sunk ${zs.sunk} landed ${zs.landed} lost ${zs.lost} shrouds ${zs.shrouds}${Object.entries(zs).filter(([k]) => !["ships", "sunk", "landed", "lost", "shrouds"].includes(k)).map(([k, v]) => ` ${k} ${v}`).join("")}` : "")
     + (g.reformed ? ` | reformed ${g.reformed}` : "")
     // --hero-xp: each hero's level and the whole xp it earned this battle (art/briefs/hero-progression.md)
-    + (flag("hero-xp") ? heroBands(g).map((hb) => { let x = hb.xp || 0; for (let l = 1; l < hb.level; l++) x += heroXpFor(l); return ` | ${hb.key || hb.name} L${hb.level} xp ${Math.round(x)}`; }).join("") : "")
+    + (flag("hero-xp") ? heroBands(g).map((hb) => { let x = hb.xp || 0; for (let l = 1; l < hb.level; l++) x += heroXpFor(l); return ` | ${hb.key || hb.name} L${hb.level} xp ${Math.round(x)} pool ${Math.round(g.xpPool || 0)}`; }).join("") : "")
     + (g.lieutSeen ? ` | lieutenant: seen ${g.lieutSeen} slams ${g.lieutSlams || 0} hurls ${g.lieutHurls || 0}` : "")
     + (g.wallCasts ? ` | wizard-casts ${g.wallCasts}` : "") + (g.sweeps ? ` | sweeps ${g.sweeps}` : "") + (g.netted ? ` | netted ${g.netted}` : "") + (g.rowsSet ? ` | barricades ${g.rowsSet}` : "")
     + (g.wxTrace ? ` | ${g.weather?.kind} k at each horn ${g.wxTrace.join(" ")}` : "")
