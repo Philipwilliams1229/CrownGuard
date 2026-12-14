@@ -31,12 +31,12 @@ const UP_T = [ // towers at the upper ward's turns: [x, y, r, h px, broken, bann
   [1031.5, 1098, 1.8, 32, 1, 0], [1027, 1104, 2.0, 38, 0, 1], [1009, 1108, 1.8, 30, 0, 0],
 ];
 const IGATE = { x: 1020.5, y: 1106, ax: -0.94, ay: 0.29 };           // the inner gate on the U5-U6 wall (ax/ay: along the wall)
-const OW = [[1037, 1118], [1045, 1114], [1053, 1120], [1056, 1132], [1051, 1143], [1039, 1150], [1026, 1153], [1013, 1150],
+const OW = [[1037, 1121], [1046, 1117], [1053, 1120], [1056, 1132], [1051, 1143], [1039, 1150], [1026, 1153], [1013, 1150],
   [1007, 1142], [1009, 1137]];
 // the outer curtain: runs between OW points [from, to, h px, breach [t0, t1] | null]; the face base O9 -> O0 has no wall (the crag)
 const OW_RUNS = [[0, 1, 11, null], [1, 2, 11, null], [2, 3, 10, [0.55, 0.85]], [3, 4, 11, [0.25, 0.7]], [4, 5, 11, null],
   [5, 6, 11, [0.6, 0.78]], [7, 8, 11, null], [8, 9, 11, null]];
-const OW_T = [[1045, 1114, 1.8, 30, 0, 1], [1053, 1120, 1.7, 22, 1, 0], [1056, 1132, 1.9, 32, 0, 0], [1051, 1143, 1.8, 20, 1, 0],
+const OW_T = [[1046, 1117, 1.8, 24, 0, 1], [1053, 1120, 1.7, 22, 1, 0], [1056, 1132, 1.9, 32, 0, 0], [1051, 1143, 1.8, 20, 1, 0],
   [1039, 1150, 1.9, 30, 0, 1], [1013, 1150, 1.8, 26, 0, 0], [1007, 1142, 1.6, 20, 1, 0], [1009, 1137, 1.8, 28, 0, 0]];
 const GATE = { x: 1019.5, y: 1151.5, ax: -0.974, ay: -0.225 };      // the gatehouse in the O6-O7 wall, facing the march
 // (round 8, the owner: "I liked the river ... push the north side of the castle complex up") the upper ward stands 16
@@ -460,7 +460,9 @@ export default {
     let y0 = null, y1 = null;
     for (let y = 1124; y >= 1104; y -= 0.25) if (W.waterAt(1020.8, y)) { if (y1 === null) y1 = y; y0 = y; }
     if (y1 !== null && W.kit.roads && W.kit.roads.bridge) {
-      W.kit.roads.bridge(W, { x: 1020.8, y: (y0 + y1) / 2, ang: -Math.PI / 2, span: y1 - y0 + 0.6, hw: 1.15, mat: "stone", ch: "hollow", owner: OWNER });
+      const bi = W.kit.roads.bridge(W, { x: 1020.8, y: (y0 + y1) / 2, ang: -Math.PI / 2, span: y1 - y0 + 0.6, hw: 1.15, mat: "stone", ch: "hollow", owner: OWNER });
+      const b = W.bridges[bi];                                       // the roads layer paints a deck only under a way: the lane over it
+      M.addWay(W, { pts: [[b.ax, b.ay], [b.bx, b.by]], kind: "lane", hw: 1.15, owner: OWNER });
     }
   },
   layers: [{ name: "dust", before: "roads", fn: dustLayer }],

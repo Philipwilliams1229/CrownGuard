@@ -73,7 +73,21 @@ export default {
     }
     // the two fen places stand where the layout puts them (round 8 moved both: the old spots are sea now)
     const placeAt = (name, x, y) => { const p = (W.L?.places || []).find((q) => q.name === name); return p ? [p.x, p.y] : [x, y]; };
-    for (const [id, x, y] of [["saltmouth", ...placeAt("Saltmouth", 1322, 1160)], ["mourn", ...placeAt("Mourn Abbey", 1002, 1318)]]) {
+    // the abbey's whole yard must be dry ground, off every way, clear of stops and of others' claims: the layout's spot
+    // (beside Abbeymere, in the Wightwood's drowned pools) is not, so it stands at the nearest spot that is
+    const dryFor = (x0, y0, bx0, by0, bx1, by1) => {
+      for (const [sx, sy] of [[0, 0], ...Array.from({ length: 96 }, (_, k) => { const r = 3 + Math.floor(k / 12) * 4, a = (k % 12) / 12 * Math.PI * 2; return [Math.cos(a) * r, Math.sin(a) * r]; })]) {
+        const cx = x0 + sx, cy = y0 + sy; let ok = true;
+        for (let a = bx0; a <= bx1 && ok; a += 2) for (let b = by0; b <= by1 && ok; b += 2) {
+          const x = cx + a, y = cy + b;
+          if (!W.landAt(x, y) || W.waterAt(x, y) || M.onWay(W, x, y, 1.5) || M.claimedBy(W, x, y) || W.stopNear(x, y, 12)) ok = false;
+        }
+        if (ok) return [cx, cy];
+      }
+      return [x0, y0];
+    };
+    const mournAt = placeAt("Mourn Abbey", 1002, 1318);
+    for (const [id, x, y] of [["saltmouth", ...placeAt("Saltmouth", 1322, 1160)], ["mourn", ...dryFor(mournAt[0], mournAt[1], -18, -9, 18, 11)]]) {
       const C = ctx(W, x, y, id, id.length * 31);
       try { RECIPE[id](C, W, M); } catch (e) { console.error("hse " + id, e); }
       flush(W, M, H, C);
