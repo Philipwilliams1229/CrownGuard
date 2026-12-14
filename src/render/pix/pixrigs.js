@@ -31,6 +31,11 @@ import wren2 from "./newheroes/wren.js";
 import osric2 from "./newheroes/osric.js";
 import hale2 from "./newheroes/hale.js";
 import ysolde2 from "./newheroes/ysolde.js";
+import squire2 from "./newheroes/squire.js";
+import archer2 from "./newheroes/archer.js";
+import templar2 from "./newheroes/templar.js";
+import watchman2 from "./newheroes/watchman.js";
+import apprentice2 from "./newheroes/apprentice.js";
 import * as knight from "./fig-knight.js";
 import * as archer from "./fig-archer.js";
 import * as goblin from "./fig-goblin.js";
@@ -278,7 +283,7 @@ export const hasPix = (type) => Object.prototype.hasOwnProperty.call(PIX, type);
 const sheetHero = (name, data, o) => {
   const side = Object.fromEntries(Object.keys(data.clips).filter((k) => k !== "front" && k !== "back").map((k) => [k, k]));
   if (o.sky) side.sky = o.skyClip;
-  const d = { fig: sheetFig(name, data, { clips: side, nofx: o.nofx }), atk: "attack", hit: o.hit, legacy: o.legacy, fx: true, sheet: true };
+  const d = { fig: sheetFig(name, data, { clips: side, nofx: o.nofx }), atk: o.atk || "attack", hit: o.hit, legacy: o.legacy, fx: true, sheet: true };
   if (o.sky) d.sky = o.sky;
   d.views = { front: sheetFig(name + "-front", data, { clips: { walk: "front" }, loop: ["walk"] }), back: sheetFig(name + "-back", data, { clips: { walk: "back" }, loop: ["walk"] }) };
   return d;
@@ -290,6 +295,19 @@ const NEW_HEROES = {
   heroCaptain: sheetHero("hale2", hale2, { hit: 6 / 11, legacy: [0, 3, 6, 8] }),
   heroStorm: sheetHero("ysolde2", ysolde2, { hit: 7 / 11, legacy: [0, 6, 7, 10], nofx: ["storm"] }),
 };
+// The heroes' followers (owner, 2026-12-14: signed off, "Yes, wire them in"): the retinue draws its own keys, so the
+// Paladin Order, the Levy, the Gate Guard and Hale's levy, which share the old figures, keep them. The old figure is
+// each key's fallback ("New heroes" off). Frame counts, `hit` and `legacy` are the game figures' own (the followers
+// were animated on the same keys and timing).
+export const RETINUE_KEY = { squire: "retSquire", bowman: "retArcher", paladin: "retTemplar", halberdier: "retWatchman", apprentice: "retApprentice" };
+for (const [old, key] of Object.entries(RETINUE_KEY)) PIX[key] = { ...PIX[old] };
+Object.assign(NEW_HEROES, {
+  retSquire: sheetHero("squire2", squire2, { hit: 0.5, legacy: [0, 4, 6, 7] }),
+  retArcher: sheetHero("archer2", archer2, { atk: "shoot", hit: 0.62, legacy: [7, 9, 10, 12], nofx: ["shoot"] }),
+  retTemplar: sheetHero("templar2", templar2, { hit: 0.5, legacy: [0, 4, 6, 7] }),
+  retWatchman: sheetHero("watchman2", watchman2, { atk: "thrust", hit: 0.5, legacy: [0, 3, 6, 9] }),
+  retApprentice: sheetHero("apprentice2", apprentice2, { atk: "cast", hit: 7 / 13, legacy: [6, 7, 9, 12] }),
+});
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
 const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
 let heroStyle = null;

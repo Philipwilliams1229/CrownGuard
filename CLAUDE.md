@@ -630,6 +630,15 @@ published with publish_files, all files but the webmanifests, vp.html, privacy.h
   them (gw1 sim identical).
 - **Facing left stays a mirror for now** (owner, same day, after true left-facing drawings were started: "lets drop it ... ive never
   noticed it lol"; `art/briefs/hero-left.md`): weapons swap hands when a figure turns, as every figure always has. "maybe well do the five later": the drawings for Aldric, Wren and Osric are in git history (7f63f45). Don't redo unasked.
+- **The heroes' followers are in too** (2026-12-14, owner: signed off, "Yes, wire them in"): Aldric's squire, Wren's
+  archer, Osric's templar, Hale's watchman, Ysolde's apprentice (finals `concept/hero-rig-<name>.js`, records
+  `art/briefs/roster-plan.md`). The same road: `build-hero-sheets.mjs` (FOLLOWERS) writes `newheroes/<name>.js`; the
+  retinue draws its OWN keys `retSquire|retArcher|retTemplar|retWatchman|retApprentice` (pixrigs.js `RETINUE_KEY`,
+  enemies.js `retinueKey`), so the Paladin Order, the Levy, the Gate Guard and Hale's levy keep the old figures; the
+  same "New heroes" switch swaps them. Frame counts, `hit` and `legacy` are the game figures' own; the archer's arrow
+  in flight is the engine's (nofx), the apprentice's orb is drawn in her frames (the old violet overlay is skipped).
+  Engine and sims untouched (gw1 identical). Shot points are still the old figures'. `newhero-lab.html?hero=<h>&lvl=15`
+  shows a hero with both followers (that lab ends its wave at once, so shots in flight freeze: a lab quirk).
 - **Not wired / weaker than the old figures:** Wren shoots level (no per-angle aim); shot points are still the OLD figures'
   (Ysolde's bolt starts ~5 board px off her new staff tip); no spell light, firelight, sun rim or re-lighting by the level's
   sun, no eye glow under the Blood Moon (flat drawings); followers and Hale's levy men are still old style beside them;

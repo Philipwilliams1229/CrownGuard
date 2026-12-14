@@ -1,4 +1,4 @@
-// The new-style heroes' frames, carried from the approved concept rigs into the game (2026-12-14).
+// The new-style heroes' (and, since 2026-12-14, their followers') frames, carried from the approved concept rigs into the game (2026-12-14).
 //   node scripts/build-hero-sheets.mjs
 // Imports concept/hero-rig-<hero>.js (LEGEND, CLIPS, FX; concept/hero-rig.js BAKED for each clip's anchor) and writes
 // GENERATED data modules src/render/pix/newheroes/<hero>.js, read by src/render/pix/sheetfig.js. Nothing in src/
@@ -9,14 +9,19 @@ const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const { BAKED } = await import(ROOT + "/concept/hero-rig.js");
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-/:;<=>?@[]^_{|}~";
 const HEROES = ["aldric", "wren", "osric", "hale", "ysolde"];
+// the heroes' followers (owner, 2026-12-14: signed off, "Yes, wire them in"); SKIP: clips that only repeat another
+// under a second name for the checker (the archer's `attack` = `shoot`)
+const FOLLOWERS = ["squire", "archer", "templar", "watchman", "apprentice"];
+const SKIP = { archer: ["attack"] };
 let total = 0;
-for (const h of HEROES) {
+for (const h of [...HEROES, ...FOLLOWERS]) {
   const n0 = BAKED.length, M = await import(`${ROOT}/concept/hero-rig-${h}.js`), baked = BAKED.slice(n0);
   const letters = Object.keys(M.LEGEND), fxSet = new Set(M.FX || "");
   if (letters.length > ALPHA.length) throw new Error(h + ": too many colours");
   const idx = Object.fromEntries(letters.map((l, i) => [l, ALPHA[i]]));
   const clips = {};
   for (const [name, c] of Object.entries(M.CLIPS)) {
+    if ((SKIP[h] || []).includes(name)) continue;
     const b = [...baked].reverse().find((x) => x.name === name);
     if (!b) throw new Error(`${h} ${name}: no anchor (concept/hero-rig.js BAKED)`);
     const W = c.frames[0][0].length, H = c.frames[0].length;

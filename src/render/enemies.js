@@ -9,7 +9,8 @@ import { isBoardView } from "./view.js";
 import { REALM } from "../data/maps.js";
 import { ASSASSIN_PALS } from "../sprites/sprites.js";
 import { hasRig, rigDef, drawRig, rigFrame } from "./rigs.js";
-import { hasClip, atkFrac, walkByGait, walkByTime, marchSheet, vertSheet, PIX, pixRec, isViewSheet } from "./pix/pixrigs.js";
+import { hasClip, atkFrac, walkByGait, walkByTime, marchSheet, vertSheet, PIX, pixRec, isViewSheet, RETINUE_KEY, newHeroesOn } from "./pix/pixrigs.js";
+const retinueKey = (rig) => RETINUE_KEY[rig] || rig;   // a hero's follower wears its own figure (pixrigs.js)
 import { vertOf, turnOf, drawTurned } from "./march.js";
 import { skiffGunPose, skiffRowFrame, skiffBlade, skiffBob, SKIFF_LIFT } from "./rigs-skiff.js";
 import { fillWet } from "./waterreach.js";
@@ -499,7 +500,7 @@ export const drawKnightUnit = (ctx, u, t, time) => {
 export const drawBandUnit = (ctx, u, b, time) => {
   if (u.state === "dead") return;
   const hero = b.kind === "hero";
-  const kind = hero ? (HEROES[b.hero]?.rig || "heroKnight") : b.kind === "gateguard" ? "halberdier" : b.kind === "retinue" || b.rig ? (u.rig || b.rig) : "farmer";
+  const kind = hero ? (HEROES[b.hero]?.rig || "heroKnight") : b.kind === "gateguard" ? "halberdier" : b.kind === "retinue" ? retinueKey(u.rig || b.rig) : b.rig ? (u.rig || b.rig) : "farmer";
   const fighting = u.state === "fighting";
   // Wren's Arrow Volley: the "sky" sheet, her draw raised high, cycling
   // loose → quiver → nock → draw once a flight (actions.js u.volley)
@@ -539,7 +540,7 @@ export const drawBandUnit = (ctx, u, b, time) => {
   drawTurned(ctx, u.x, u.y + 9 - lift, tn.sx, () => drawRig(ctx, kind, u.x, u.y + 9 - lift, fc, psheet, frame, "", 1, u.aimDeg || 0));
   // an apprentice's orb floats over his open palm (the figure's "tip" mark), swelling as his next cast
   // gathers; gone the moment it flies (the engine's orb takes over)
-  if (kind === "apprentice" && !isViewSheet(psheet)) {
+  if ((kind === "apprentice" || (kind === "retApprentice" && !newHeroesOn())) && !isViewSheet(psheet)) {   // (the new-style apprentice's orb is drawn in her own frames)
     const m = pixRec(kind, psheet, frame, fc < 0)?.marks?.tip;
     const rate = b.st?.rate || 1100, since = rate - (u.atkCd || 0);
     const charge = fighting ? Math.max(0, Math.min(1, since / rate)) : 0.35;

@@ -83,3 +83,4 @@ Notes found while listing:
   Next: all five followers into the game together, by the heroes' road.
 - Owner's notes on the followers (2026-12-14): watchman shoulder + grip, squire and templar grip only ("i was just talking about the grip, not the shoulder"), apprentice lit when casting. Fixed; last seen = squire -v3, others -v2. Page "Crownguard: Followers, your notes" (https://claude.ai/artifact/Je5D96WLPCwBE4pZNoto2Q). Rules added to the rulebook.
 - **All five followers DONE** (owner, 2026-12-14: "They're done"): squire -v3, archer -v1, templar / watchman / apprentice -v2 = current. Next: into the game together, by the heroes' road.
+- **In the game** (2026-12-14): retinue keys ret*, see CLAUDE.md "The new heroes are in the game".
