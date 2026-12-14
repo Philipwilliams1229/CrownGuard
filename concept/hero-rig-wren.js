@@ -355,20 +355,32 @@ const softFront = (sh, N, z, tx, ty) => {
 };
 // owner: "she rocks just a bit too much side to side in the towards and away walking": view sway 0.55 -> 0.2, the shift over
 // the planted foot x0.4, the cape's side swing halved toward us and from behind, the back mantle no longer jogs on its own
+// owner: "add a gentle shoulder sway too" (toward / away): the hips stay put; the shoulders (chest or mantle, head, arms,
+// quiver, the cape's top) lean ONE pixel over the planted foot while she stands on one leg, and come back to the middle as
+// the feet pass. Whole pixels, the upper body as one block, so it sways without the old jitter.
+// Then (owner: "just a bit too far out", "make her just sway towards the bow and then back"): ONE way only: the lean comes
+// while she stands on the leg on the bow's side and goes back to the middle for the other step (bow = screen side, +1 / -1).
+const shoulderSway = (V, bow) => {
+  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, so = Math.abs(d) > 0.6 && plant.side === bow ? bow : 0;
+  V.N = [V.N[0] + so, V.N[1]];
+  for (const arm of V.arms) { arm.sh = [arm.sh[0] + so, arm.sh[1]]; arm.el = [arm.el[0] + so, arm.el[1]]; arm.hd = [arm.hd[0] + so, arm.hd[1]]; }
+  return so;
+};
 const drawFront = (sh, F) => {
   softSeam(sh);
   const V = liftLegs(viewPose(F, BONES, 1, { sway: 0, hipW: 3.8, footW: 3.8 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
+  const ux = sx + shoulderSway(V, 1);                                // toward us the bow is on screen-right                                   // the shoulders' x (the hips stay on sx)
   const step = Math.sin(F.ph * TAU * 2 - 1.9), t = 1.6 * Math.sin(F.ph * TAU * 2 - 1.3);
   // toward us the cape hangs behind her, longer now (to the back of the knee) and wider at the hem than the shoulders: it
   // shows past both hips and behind the legs, its hem swinging a beat behind the step (the corners lag more than the middle)
   const w2 = Math.sin(F.ph * TAU * 2 - 2.4);
-  sh.poly([[sx - 7.5, C[1] + 1], [sx + 7.5, C[1] + 1], [sx + 9, P[1]], [sx + 9.5 + t * 0.25, P[1] + 8.5 + step * 0.6], [sx + 4 + t * 0.15, P[1] + 9.5 + w2 * 0.6],
+  sh.poly([[ux - 7.5, C[1] + 1], [ux + 7.5, C[1] + 1], [sx + 9, P[1]], [sx + 9.5 + t * 0.25, P[1] + 8.5 + step * 0.6], [sx + 4 + t * 0.15, P[1] + 9.5 + w2 * 0.6],
     [sx - 3 + t * 0.15, P[1] + 9.5 - w2 * 0.5], [sx - 9.5 + t * 0.25, P[1] + 8.5 + step * 0.6], [sx - 9, P[1]]], CAPE, 1, { body: "cloak" });
-  sh.stamp(QUIVER, sx - 9, C[1] + 0.5 + by, 1.5, { ax: 3, ay: 11 });
+  sh.stamp(QUIVER, ux - 9, C[1] + 0.5 + by, 1.5, { ax: 3, ay: 11 });
   const [aN, aF] = V.arms;
   // the bow upright in the far fist, at her side; the fist rises and falls a pixel with the arm's swing
-  const bh = [sx + 11.5, C[1] + 7.5 + by - Math.round(aF.dy)];
-  armOf(sh, aF.sh, [sx + 9.5, C[1] + 4.5], bh, 2, true);
+  const bh = [ux + 11.5, C[1] + 7.5 + by - Math.round(aF.dy)];
+  armOf(sh, aF.sh, [ux + 9.5, C[1] + 4.5], bh, 2, true);
   sh.line([bh[0] - 2.5, bh[1] - 20], [bh[0] - 2.5, bh[1] + 20], "c", 2.2);
   sh.tube([[bh[0] - 1.5, bh[1] - 21], [bh[0] + 1, bh[1] - 11], [bh[0] + 1.6, bh[1]], [bh[0] + 1, bh[1] + 11], [bh[0] - 1.5, bh[1] + 21]], BOW_R, "nNb", 2.4, { lit: (u) => u < 0.45 });
   sh.tube([bh, [bh[0] + 0.01, bh[1]]], 2, "sSk", 2.6);
@@ -384,7 +396,7 @@ const drawFront = (sh, F) => {
   // owner: "her torso still jitters too much" (toward us): the chest no longer jogs a pixel on its own, and it rides the hips
   // as one block (its height = the hips' rounded row + the rounded spine), so chest and skirt never pop on different frames
   const cyF = Math.round(P[1]) + Math.round(C[1] - P[1]);
-  sh.stamp(CHEST, sx, cyF, 5.1, { ax: 7, ay: 3, ...GREEN });
+  sh.stamp(CHEST, ux, cyF, 5.1, { ax: 7, ay: 3, ...GREEN });
   const hN0 = [V.N[0], V.N[1] + by + Math.round(R.clamp((lag1.N[1] - sk.N[1]) * 0.8, -1, 1))];
   softFront(sh, hN0, 6, -(1 + 1.2 * (1 + Math.sin(F.ph * TAU * 2 - 2.2))), step);
   sh.stamp(FRONT_UP, hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
@@ -419,11 +431,12 @@ const FOOT_BUP = [".aJlJa.", "ajlllja", ".aaaaa."];                           //
 const drawBack = (sh, F) => {
   softSeam(sh);
   const V = liftLegs(viewPose(F, BONES, -1, { sway: 0, shW: 8.2, hipW: 3.8, footW: 3.8 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
+  const ux = sx + shoulderSway(V, -1);                               // from behind the bow is on screen-left
   const [aN, aF] = V.arms;                                       // aN on screen-right (her right), aF screen-left (the bow)
   // owner: "from behind her left arm is behind the cape, it should be pretty hidden. Same with right, could be more
   // hidden." Both arms hang in close under the cape (drawn, at a lower depth); only the bow fist shows, at the cape's
   // edge, where it holds the bow. Her right arm hangs wholly inside the cape's edge.
-  const ax = (a, sh, el, hd) => { a.sh = [sx + a.side * sh, a.sh[1]]; a.el = [sx + a.side * el, a.el[1]]; a.hd = [sx + a.side * hd, a.hd[1]]; };
+  const ax = (a, sh, el, hd) => { a.sh = [ux + a.side * sh, a.sh[1]]; a.el = [ux + a.side * el, a.el[1]]; a.hd = [ux + a.side * hd, a.hd[1]]; };
   ax(aN, 5.6, 6.2, 6.5); ax(aF, 6, 8.4, 10.2);
   // the bow upright 1.5 px outboard of the left fist: the stave's curve outside the arm, the string inboard
   const bh = [Math.round(aF.hd[0]) - 1.5, Math.round(aF.hd[1] + by)];
@@ -448,7 +461,7 @@ const drawBack = (sh, F) => {
   // the hem (her shoulders + 2), three long folds as stripes (a lit edge on the upper left of each, a dark trough beside it)
   // that sway with the stride, and an uneven hem: the fold tips hang lower than the hollows between, the corners at
   // different heights, the whole hem tilting a beat behind the legs (the side over the stepping leg lower)
-  const hs = 0.9 * Math.sin(F.ph * TAU - 1.6), hs2 = Math.sin(F.ph * TAU * 2 - 2.2), cx = sx, C1 = sk.C[1], hy = P[1] + 8.5;
+  const hs = 0.9 * Math.sin(F.ph * TAU - 1.6), hs2 = Math.sin(F.ph * TAU * 2 - 2.2), cx = ux, C1 = sk.C[1], hy = P[1] + 8.5;
   const tilt = 0.9 * Math.sin(F.ph * TAU - 2.2);                   // + : her right (screen-right) hangs lower
   const kl = V.hem < 0 ? -1 : 0, kr = V.hem > 0 ? -1 : 0;        // the corner over a lifted knee rides up a pixel
   const hemY = (x) => hy + tilt * (x / 10);
@@ -466,7 +479,7 @@ const drawBack = (sh, F) => {
   }
   // the mantle (rows 7-14: the short shoulder capelet, the tunic's green) and the quiver over the cape; below the mantle
   // round 22's back drawing is already the cape: its rows are recoloured to the cape's green and the poly carries them on
-  sh.stamp(BK_MANT, sx, Math.round(P[1]) + Math.round(sk.C[1] - P[1]), 5.1, { ax: 9, ay: 11 });   // rides the hips as one block (owner: torso jitter)
+  sh.stamp(BK_MANT, ux, Math.round(P[1]) + Math.round(sk.C[1] - P[1]), 5.1, { ax: 9, ay: 11 });   // rides the hips as one block (owner: torso jitter)
   // the ponytail swings a beat behind the step, side to side
   const sw = Math.sin(F.ph * TAU - 1.2), tx = sw > 0.45 ? 1 : sw < -0.45 ? -1 : 0, ty = Math.sin(F.ph * TAU * 2 - 1.9) > 0.5 ? 1 : 0;
   // the ponytail: a chain from under the tie, its tip thrown 2-3 px side to side and lifted a beat after each step

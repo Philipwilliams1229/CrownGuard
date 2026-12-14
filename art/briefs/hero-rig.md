@@ -521,9 +521,22 @@ on fractional columns. Fix: toward / away hips and feet at +-4.5, no sway, whole
 beside the foot, the arm hanging straight (fist 8.6: no enclosed grass), its core wood brown; far pauldron 5.7 -> 6.6; the back right pauldron
 cut with its bottom navy row. RULE: toward / away a weapon's butt never overlaps a foot. Republished (notes -hale-8.json).
 Then: "ok but now it doesnt moove at all?" -> damped to 35% the torso was still; `calm` k 0.7 gives one clean 1-px bob (down at each footfall, up 3 frames while passing; both steps alike), torso as one block, still no side shift (a 1-px weight shift reads as a lean to one side only). RULE: steady is not still: keep a whole-block 1-px bob on the beat.
+Then: "add a gentle shoulder sway too" -> `shoulderSway(V)`: end-on, the hips stay on sx; the upper body (chest / back mantle, head, arms, quiver, the cape top; from behind the whole cape) moves ONE whole pixel over the planted foot while she is on one leg (3 frames each side), centred at each footfall. 0 problems.
 Owner: "i want his body to sway still? ... legs super skinner, and they are not properly covered bu the skirt ... if we need to undo the last
 feet change thats fine"; "i said screen right for the shoulder but i meant screen left, the armored shoulder". Front / back legs, sway (0.1),
 weight shift and 3.4 stance restored from e5eef7e; kept: the haft beside the foot, arm straight, brown core, the back pauldron's line; each foot
 snapped to a whole column so its stamp is centred on its own shin under sway; the ARMORED pauldron toward us 6.2 -> 7.2, the cape-side back
 at 5.7. LESSON (lead): never trade the walk's motion or the legs' bulk for exact symmetry; compare legs against the last-seen version before
 publishing. Republished (notes -hale-9.json).
+Then: "just a bit too far out" / "make her just sway towards the bow and then back" -> `shoulderSway(V, bow)` leans one pixel toward the bow (front +1, back -1) only while she stands on the bow-side leg (3 frames), centred the rest; never the other way.
+Owner: "legs are still too skinny brah", "the shoulder needs to come out more", "the shooulder pad should go behind the halberd on front view".
+Done: toward / away legs at Aldric's half-widths 3.5 / 3.0 / 3.0 / 3.4 (planted feet 9 wide, centred), the tabard hem 1 px wider a side; the armored
+pauldron toward us 7.2 -> 9, the pole at 11.2 crossing its outer column (drawn over it). Republished (notes -hale-10.json).
+Owner: "yep great." `-v13.js` (+ `-cut-v13.js`) = Wren as approved here.
+### Wren's hair round (owner: "ok quick hair pass. Can we see some options for hair? front and back view. 3 new styles, plus 1 remastered ponytail.")
+One Opus artist a version, each a copy of `-v13` with ONLY the hair changed, in the walks toward (`front`) and away (`back`):
+`concept/hero-rig-wren-hair-a.js` the ponytail remastered, `-hair-b.js` a long braid, `-hair-c.js` a low knot / bun at the
+nape, `-hair-d.js` loose shoulder-length waves. Check with `node scripts/hero-rig-check.mjs wren-hair-<x>`; tags `rigwrenhair<x>`.
+Owner: "you made the feet wide as hell again! legs look fine. Dont touch them. Just trim a few pixels out of the feet." The lead trimmed the
+planted FOOT_F2 / HEEL to 7 wide on ax 3 (as the lifted ones), centred on the shin. RULE: toward / away a foot is no wider than the bottom of
+its leg. Republished (notes -hale-11.json).
