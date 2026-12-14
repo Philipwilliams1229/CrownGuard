@@ -434,7 +434,8 @@ function genLakeLinks(W, X) {
         hx = hx * (1 - t) + (cx / cl) * t; hy = hy * (1 - t) + (cy / cl) * t; const hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
         x += hx * 0.8; y += hy * 0.8;
         if (n % 2 === 1) pts.push([x, y]);
-        if (lakeNear(W, x, y, LINK_FAR) < -1.6 && W.waterAt(x, y) === "lake") { pts.push([x, y], [x + hx * 1.2, y + hy * 1.2]); ok = true; break; }
+        // well inside: the painted lake (its lobed shore) can lie a few units in from the layout's ellipse
+        if (lakeNear(W, x, y, LINK_FAR) < -1.6 && W.waterAt(x, y) === "lake") { pts.push([x, y], [x + hx * 2.5, y + hy * 2.5], [x + hx * 4.5, y + hy * 4.5]); ok = true; break; }
       }
       if (!ok) continue;
       const qe = W.rivIx.near(E[0], E[1], 6), hw = Math.max(0.6, qe ? qe.s.hw : (r.w || 2) / 2 * 0.7);
@@ -677,6 +678,7 @@ function unionDepth(X, x, y, d, cap) {
 }
 
 // one river sample: bands, the bend's thalweg, point bars, the north bank face, flow dashes
+const EDGE_WPX = 12;        // art px of half-width from which a river or channel draws its pale edge band
 function paintRiverPx(S, W, X, k, i, j, x, y, ax, ay, d, hw, mf, lat, a, cv, ri, eps, fine, mid, tag, Lx, Ly) {
   const { gw, px } = S, wpx = hw * px;
   const f = d / hw, inner = cv * lat > 0, kb = clamp((Math.abs(cv) - 0.015) / 0.05);
@@ -693,7 +695,8 @@ function paintRiverPx(S, W, X, k, i, j, x, y, ax, ay, d, hw, mf, lat, a, cv, ri,
     }
     if (qq > 1 - bw - (1.6 / px) / hw) { put(S, k, wcol(S, k, "river5", 1, ax, ay)); return; }
   }
-  const edge = mid && wpx >= 3.5 && d < eps && mf < 0.3;
+  // a narrow stream has no pale edge band of its own (it read as an outlined tube): its bank line is enough
+  const edge = mid && wpx >= EDGE_WPX && d < eps && mf < 0.3;
   let b;
   if (edge) b = 0;
   else {
@@ -747,7 +750,7 @@ function paintChannel(S, W, X, k, i, j, x, y, ax, ay, c, hv, lake) {
     // half the rim in reed
     if (mid && d < 0.55 && vn(x / 3, y / 3, 741) < 0.45) col = fine ? reedCol(rampsOf(S.region[k]), ax, ay, 0) : rampsOf(S.region[k]).reed[1];
   } else {
-    const edge = mid && wpx >= 3.5 && d < eps;
+    const edge = mid && wpx >= EDGE_WPX && d < eps;
     const b = edge ? 0 : wpx < 4 ? 2 : 1 + bandOfV(d / hv + (vn(x / 4, y / 4, 611) - 0.5) * 0.12, [0.34, 0.72], 0.7 / Math.max(1, wpx), ax, ay);
     col = wcol(S, k, "river5", b, ax, ay);
     if (c.c.sea && c.a > c.tot - 9 && bay(ax, ay) < sstep(9, 0, c.tot - c.a) * 0.8) col = seaCol(W, x, y, 1, ax, ay, S.region[k]);

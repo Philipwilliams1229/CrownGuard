@@ -77,17 +77,16 @@ const COAST = [
   [985, 1062], [1020, 1060], [1055, 1058],
   // ---- the Hoarfirth's south shore: the fen, low, falling back south-east in flats and creeks ----
   [1090, 1066], [1120, 1078], [1140, 1090], [1150, 1103], [1160, 1097], [1180, 1104], [1205, 1100], [1225, 1115], [1252, 1124], [1280, 1122], [1300, 1138],
-  [1330, 1150], [1360, 1150], [1390, 1162], [1420, 1170], [1450, 1180], [1478, 1198],
-  // Saltness: the fen's own low ness at the firth's mouth
-  [1497, 1228], [1475, 1245],
-  // ---- the Hollowfen's south-east coast: the Salt Bight (deep), Mourn Ness (a long low cape), Mourn Bay, the south point ----
-  [1452, 1258], [1425, 1266], [1402, 1282], [1392, 1306], [1400, 1330], [1428, 1346], [1462, 1360], [1478, 1384],
-  [1458, 1400], [1420, 1404], [1388, 1408], [1355, 1398], [1336, 1384], [1326, 1366], [1316, 1362], [1304, 1366], [1292, 1364],
-  [1262, 1370], [1240, 1381], [1232, 1390], [1214, 1394], [1200, 1404], [1176, 1418], [1160, 1424], [1150, 1410], [1142, 1410], [1134, 1424],
-  // ---- the south coast west: low and gently bowed to the delta ----
-  [1110, 1418], [1080, 1402], [1050, 1396], [1028, 1394], [1010, 1384], [970, 1376], [946, 1379], [930, 1374], [890, 1368],
-  [872, 1370], [863, 1356], [854, 1358], [846, 1372], [810, 1376],
-  [770, 1374], [744, 1368], [730, 1362], [704, 1352], [695, 1338], [686, 1340], [678, 1348],
+  // ---- (round 8, the owner's new fen: "try this shape for the hallowfen") Saltness: a low ness running out north-east
+  // into the firth's mouth, the fen's north-east point; everything of the old fen south-east of here is sea now ----
+  [1318, 1128], [1330, 1110], [1338, 1092], [1348, 1076], [1358, 1086], [1360, 1106], [1354, 1128], [1346, 1148],
+  // ---- the fen's east coast: low, curving away south-west, the Saltwater's creek, flats and reed ----
+  [1338, 1162], [1328, 1168], [1322, 1178], [1310, 1190], [1300, 1204], [1290, 1220], [1272, 1232], [1252, 1236],
+  [1232, 1240], [1218, 1246], [1208, 1256], [1200, 1252], [1192, 1260], [1186, 1274], [1170, 1288], [1150, 1300],
+  [1138, 1304], [1132, 1296], [1124, 1304], [1102, 1318], [1078, 1326], [1056, 1332], [1036, 1340], [1016, 1352],
+  // ---- the fen's south coast: low and nearly straight west to Aldmouth Bay, the Sallow's mouth in it ----
+  [996, 1362], [972, 1364], [948, 1360], [924, 1364], [900, 1362], [876, 1364], [864, 1356], [854, 1358], [838, 1364],
+  [812, 1358], [786, 1356], [760, 1352], [736, 1350], [716, 1346], [704, 1352], [695, 1338], [686, 1340], [678, 1348],
   // ---- Aldmouth Bay (round 7, the owner's red ring: "separate off hallowfen like turkiye sits"): the old delta country
   // is sea, a bay opening south between the fen's horn and Willow Point. Its east shore (the fen's) low, frayed flats
   // with two creeks; its head the Aldwater's mouth; its west shore (the Greenwood's) one long beach
@@ -179,11 +178,10 @@ export default {
     // a skerry off the Rime's north coast, two off Skald Head
     blob(882, 50, 6, 0.3, 1.5, 0.7), blob(1368, 772, 4, 0.8), blob(1360, 802, 3, 1.9),
     // tidal flats in the Hoarfirth off the fen shore
-    blob(1405, 1140, 6, 1.2, 2.4, 0.5), blob(1300, 1108, 5, 0.4, 2.2, 0.5),
+    blob(1300, 1108, 5, 0.4, 2.2, 0.5),
     // the King's Isle in the inner bay
     blob(830, 960, 12, 1.0, 1.5, 0.8),
-    // a sand-bar off Mourn Ness (round 7: the delta's bars went with the delta)
-    blob(1496, 1394, 6, 1.3, 2.0, 0.5),
+    // (round 8: Mourn Ness and its bar went with the old fen's south-east)
   ],
 
   regions: {
@@ -252,9 +250,13 @@ export default {
     { from: [985, 1062], to: [1020, 1060], kind: "rock" },
     { from: [1020, 1060], to: [1055, 1058], kind: "beach" },
     // the Hollowfen's Hoarfirth shore: tidal flats and creeks
-    { from: [1090, 1066], to: [1478, 1198], kind: "flats" },
-    // Saltness, the Salt Bight, Mourn Ness, Mourn Bay and the south coast to Aldmouth Bay: low, frayed, reed-fringed
-    { from: [1497, 1228], to: [678, 1348], kind: "marsh" },
+    { from: [1090, 1066], to: [1300, 1138], kind: "flats" },
+    // (round 8) Saltness, the fen's north-east point: flats; its east coast reed-fringed marsh with creeks; the south coast
+    // tidal flats west to the Sallow's mouth, then marsh to Aldmouth Bay's fen horn
+    { from: [1300, 1138], to: [1346, 1148], kind: "flats" },
+    { from: [1346, 1148], to: [1016, 1352], kind: "marsh" },
+    { from: [1016, 1352], to: [854, 1358], kind: "flats" },
+    { from: [854, 1358], to: [678, 1348], kind: "marsh" },
     // Aldmouth Bay (round 7): the fen's horn and the outer east shore reed-fringed, the inner east shore tidal flats and
     // creeks, flats at the Aldwater's mouth, then the Greenwood's one long beach round Willow Point to Gull Bay
     { from: [678, 1348], to: [618, 1290], kind: "marsh" },
@@ -336,10 +338,15 @@ export default {
     { name: "The Millrace", w: 4, pts: [[181, 857], [203, 850], [225, 852], [245, 872], [255, 900], [265, 940], [280, 985]] },
     { name: "The Wolfrun", w: 4, pts: [[370, 733], [370, 740], [335, 718], [300, 700], [278, 662], [262, 615], [258, 600]] },
     { name: "Grave Water", w: 4, pts: [[1166, 1213], [1180, 1200], [1172, 1172], [1160, 1135], [1150, 1100]] },
-    { name: "The Saltwater", w: 4, pts: [[1250, 1168], [1280, 1176], [1310, 1185], [1345, 1205], [1380, 1225], [1405, 1258], [1408, 1278]] },
-    { name: "The Bellwater", w: 4, pts: [[1310, 1185], [1298, 1222], [1305, 1260], [1320, 1300], [1318, 1340], [1320, 1370]] },
-    { name: "The Lantern", w: 4, pts: [[1125, 1247], [1125, 1260], [1130, 1300], [1138, 1345], [1145, 1420]] },
-    { name: "The Sallow", w: 4, pts: [[1006, 1186], [995, 1170], [955, 1180], [915, 1185], [880, 1210], [855, 1250], [860, 1290], [858, 1364]] },
+    // (round 8, the new fen) the Saltwater from the Saltgrave Pool east to the creek on the new east coast
+    { name: "The Saltwater", w: 4, pts: [[1246, 1170], [1258, 1184], [1270, 1196], [1290, 1196], [1310, 1186], [1326, 1176], [1334, 1170]] },
+    // (round 8) the Bellwater from the Bell Pool south to the sea; the Lantern from its tarn south-west to the sea
+    { name: "The Bellwater", w: 4, pts: [[1212, 1199], [1208, 1214], [1204, 1230], [1203, 1246], [1202, 1262]], minor: true },
+    { name: "The Lantern", w: 4, pts: [[1120, 1246], [1108, 1262], [1092, 1278], [1080, 1294], [1074, 1310], [1072, 1324], [1071, 1338]] },
+    { name: "The Sallow", w: 4, pts: [[1006, 1186], [995, 1170], [955, 1180], [915, 1185], [880, 1210], [855, 1250], [860, 1290], [858, 1368]] },
+    // (round 8, the owner: "I liked the river") the Dust Water: from a spring pool at the step's foot north-east of the
+    // Throne of Dust, south-west along the step's foot under the castle's north side, to the Sallow at the Throne's stop
+    { name: "The Dust Water", w: 4, pts: [[1076, 1090], [1060, 1096], [1040, 1110], [1022, 1120], [1000, 1134], [990, 1150], [995, 1170]], minor: true },
     { name: "Cairn Water", w: 4, pts: [[708, 1212], [690, 1228], [680, 1250], [685, 1300], [690, 1344]] },
   ],
 
@@ -364,10 +371,12 @@ export default {
     { name: "Lantern Tarn", x: 1124, y: 1242, rx: 8, ry: 5 },
     { name: "Bergwater", x: 1225, y: 575, rx: 16, ry: 9 },
     { name: "Saltgrave Pool", x: 1238, y: 1166, rx: 10, ry: 6 },
-    { name: "Causeway Mere", x: 1366, y: 1226, rx: 14, ry: 8 },
-    { name: "Bell Pool", x: 1342, y: 1316, rx: 10, ry: 6 },
-    { name: "The Stillmere", x: 1205, y: 1332, rx: 18, ry: 10 },
-    { name: "Lantern Pool", x: 1152, y: 1316, rx: 10, ry: 6 },
+    // (round 8) the old fen's Causeway Mere, Bell Pool, Stillmere and Lantern Pool went with its south-east; small pools for
+    // the re-laid stops, and the Dust Water's spring
+    { name: "Salt Pan", x: 1282, y: 1178, rx: 7, ry: 4, minor: true },
+    { name: "Bell Pool", x: 1214, y: 1192, rx: 8, ry: 5, minor: true },
+    { name: "Lantern Pool", x: 1070, y: 1270, rx: 8, ry: 5, minor: true },
+    { name: "Dust Spring", x: 1082, y: 1086, rx: 6, ry: 4, minor: true },
     { name: "Abbeymere", x: 1020, y: 1328, rx: 16, ry: 9 },
     { name: "Wight Pool", x: 970, y: 1306, rx: 10, ry: 6 },
     { name: "The Reedmaze", x: 718, y: 1206, rx: 14, ry: 8 },
@@ -445,10 +454,8 @@ export default {
     // alder carr: long uneven strips down the Cairn Water, the Lantern (to its pool) and the Saltwater (by Causeway Mere)
     { kind: "carr", pts: [[640, 1172], [660, 1178], [676, 1206], [690, 1240], [698, 1278], [700, 1312], [690, 1326], [676, 1300],
       [668, 1262], [656, 1228], [640, 1200]] },
-    { kind: "carr", pts: [[1108, 1212], [1132, 1214], [1140, 1250], [1148, 1290], [1166, 1312], [1160, 1334], [1150, 1360],
-      [1134, 1352], [1124, 1318], [1114, 1280], [1106, 1244]] },
-    { kind: "carr", pts: [[1300, 1178], [1330, 1186], [1360, 1206], [1392, 1218], [1414, 1246], [1418, 1270], [1402, 1268],
-      [1388, 1244], [1362, 1238], [1336, 1222], [1310, 1202]] },
+    { kind: "carr", pts: [[1106, 1236], [1126, 1252], [1112, 1272], [1098, 1290], [1088, 1308], [1078, 1300], [1086, 1278], [1096, 1256]] },
+    { kind: "carr", pts: [[1252, 1192], [1272, 1206], [1294, 1206], [1314, 1196], [1318, 1206], [1296, 1214], [1270, 1216], [1250, 1204]] },
   ],
 
   // the Eldbourne's vale (contract field `vale`, round 4): the low, flat, GREEN band the owner wants in place of the
@@ -477,9 +484,9 @@ export default {
     { name: "Jarlshall", x: 1324, y: 768, kind: "hall" },
     { name: "Kestrel Keep", x: 830, y: 957, kind: "fort" },   // round 6: the Marshal's sea-keep on the bay's islet
     { name: "Gullhaven", x: 300, y: 985, kind: "port" },
-    { name: "Saltmouth", x: 1470, y: 1215, kind: "port" },
+    { name: "Saltmouth", x: 1322, y: 1160, kind: "port" },   // round 8: moved to the Saltwater's creek (the old ness is sea)
     { name: "The Marshal's Wall", x: 679, y: 1012, kind: "fort", pts: [[714, 965], [643, 1059]] },   // round 6: the fortified cliff edge (the owner's black bar)
-    { name: "Mourn Abbey", x: 1350, y: 1360, kind: "ruin" },
+    { name: "Mourn Abbey", x: 1002, y: 1318, kind: "ruin" },   // round 8: moved by Abbeymere (Mourn Ness is sea)
   ],
 
   labels: [
@@ -496,7 +503,7 @@ export default {
     { t: "The Sallow Marshes", x: 760, y: 1150, size: 6 },
     { t: "THE HOARFIRTH", x: 1290, y: 985, size: 10 },
     { t: "Crow Cove", x: 955, y: 925, size: 5 },
-    { t: "Mourn Bay", x: 1300, y: 1405, size: 6 }, { t: "The Salt Bight", x: 1450, y: 1300, size: 5 },
+    { t: "Mourn Bay", x: 1250, y: 1320, size: 6 },
     { t: "Gull Bay", x: 200, y: 1120, size: 6 },
     { t: "Aldmouth Bay", x: 522, y: 1215, size: 7 },
     { t: "The Bramble Bight", x: 455, y: 255, size: 8 }, { t: "The Ravenbeak", x: 585, y: 192, size: 5 }, { t: "Ashcrown", x: 230, y: 250, size: 7 }, { t: "The Raven Strait", x: 300, y: 318, size: 5 },
@@ -553,11 +560,11 @@ export default {
     skaldhold: [1265, 770],  // round 6: on the owner's second drawn march
     jarlsfjord: [1312, 770],  // round 6: on the Jarl's Ness, the owner's red ring
     hl1: [1160, 1135],         // the Grave Road, up from the fen's shore across the Hoarfirth
-    saltgrave: [1255, 1145],
-    hl2: [1345, 1205],
-    bellmarsh: [1320, 1300],
-    stillmere: [1225, 1315],
-    lanternfen: [1130, 1300],
+    saltgrave: [1240, 1142],  // round 8: re-laid inside the fen's new shape
+    hl2: [1270, 1196],  // round 8: re-laid inside the fen's new shape
+    bellmarsh: [1206, 1214],  // round 8: re-laid inside the fen's new shape
+    stillmere: [1145, 1250],  // round 8: re-laid inside the fen's new shape
+    lanternfen: [1092, 1278],  // round 8: re-laid inside the fen's new shape
     abbeymere: [1040, 1310],
     hl3: [950, 1290],          // Wightwood, the drowned keep-town in the dead wood
     drownholm: [860, 1290],

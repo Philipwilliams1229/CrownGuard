@@ -397,7 +397,9 @@ export function buildWorld(L, opt = {}) {
       return reg[k] === RID.crown && Math.abs(shore[k]) < 40;
     });
   }
-  const TOP = 16, TOP_R = 20;
+  // TOP_R (2026-12-14, the owner on the Kingsgate fall: "the steps and the path of the water seem to go towards the
+  // mountains"): the snow country stands well above the plateau's top bench (27) so the Aldwater falls OFF it, 32
+  const TOP = 16, TOP_R = 32;
   const NEV = new Float32Array(N).fill(99), NEB = new Float32Array(N), RV = new Float32Array(N).fill(99), RH = new Float32Array(N).fill(1.5);
   const plateauAt = (k, x, y, dw) => {
     let s = plS[k], P = 0;
@@ -430,7 +432,9 @@ export function buildWorld(L, opt = {}) {
         }
       } else {
         // THE STEPS: three broad benches, each with a low scarp, the lowland lapping the lowest
-        const sE = Math.min(s + (fbm(x / 60, y / 60, 721, 3) - 0.5) * 50, sea), w2 = (fbm(x / 30, y / 30, 722, 2) - 0.5) * 22;
+        const sE = Math.min(s + (fbm(x / 60, y / 60, 721, 3) - 0.5) * 50, sea),
+          // the riser's wiggle is let go near water: a tongue of bench across a river made its bed climb
+          w2 = (fbm(x / 30, y / 30, 722, 2) - 0.5) * 22 * sstep(2, 8, dw);
         P = TOP / 3 * (sstep(-1, 2, sE) + sstep(40, 43, sE + w2) + sstep(85, 88, sE - w2));
         // round 5: every riser's signed distance (+ uphill, units) and half-width, the nearest kept, for the rock painter
         let rv = 99, rh = 1.5;
@@ -442,7 +446,10 @@ export function buildWorld(L, opt = {}) {
           for (let q = 0; q < NE_STEPS.length; q++) {
             const [sd, over] = sideOf(NE_STEPS[q], x, y);
             const v = sd + (fbm(x / 45, y / 45, 751 + q, 2) - 0.5) * 40 + (ridged(x / 9, y / 9, 753 + q, 2) - 0.5) * 7;
-            const fade = sstep(40, 0, over) * sstep(-1, 3, sE), st = sstep(-3, 3, v) * fade;
+            // the first riser is notched where the Aldwater comes off the snow country (x 943-990), so its bed runs on
+            // the bench below between walls instead of climbing onto the top bench
+            const notch = q === 0 ? sstep(9, 4, dw) * sstep(935, 945, x) * sstep(998, 988, x) : 0;
+            const fade = sstep(40, 0, over) * sstep(-1, 3, sE) * (1 - notch), st = sstep(-3, 3, v) * fade;
             P += TOP / 3 * st; nb += st;
             if (fade > 0.5 && Math.abs(v) < Math.abs(nv)) nv = v;
             if (fade > 0.5 && Math.abs(v) - 3 < Math.abs(rv) - rh) { rv = v; rh = 3; }
