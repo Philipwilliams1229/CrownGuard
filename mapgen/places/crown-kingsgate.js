@@ -191,32 +191,26 @@ function kingsgateSprites(Q, W) {
   let items = ITEMS.get(key);
   if (!items) {
     items = [];
-    // every tower, the crag towers, the water towers and the water gate are made FIRST and handed to both wings'
-    // curtains as `front`: each wing is cut away wherever a tower stands, so the towers stand whole ON the wall's line
-    // and the wall-walk runs into them (before, a curtain piece whose foot lay south of a drum sorted after it and
-    // painted its face over the drum's body, and the drums were set out on a straight chord while the wall followed
-    // the ground's bends, so they stood beside the wall at an angle)
-    const k4 = Q.px / 4, lw = sunLeft(sun), front = [], walls = [];
+    // every tower is drawn INTO its wing's curtain (crown-masonry.js `drums`: one depth-tested solid, the drum's axis on
+    // the wall's line, each column of it standing on its own ground, the wall running into it from both sides). Before,
+    // drums were separate sprites anchored at the FRONT tip of their base on the line, so their axis stood north of the
+    // wall and the plan circle cut round that point left bare ground under their feet: they read as fallen over onto
+    // the wall (the owner, twice). The water gate stays a flat piece standing whole in front.
+    const k4 = Q.px / 4, lw = sunLeft(sun);
     const gate = { x: P.c[0], y: P.c[1], s: slate(waterGate(W, P, Q.px, sun)), foot: 0.4, native: true, onRoad: true, id: "kingsgate:watergate" };
-    front.push(gate);
     P.sides.forEach((sd, i) => {
       const L = drumsAlong(sd.pts, 0).slice(-1)[0];
-      const dA = []; for (let a = 9; a < L - 4.5; a += 9) dA.push(a);
-      for (const a of dA) {
-        const [x, y] = alongAt(sd.pts, a);
-        front.push({ x, y: y + 0.05, s: slate(drum(k4, { r: 5, h: 26, top: "cone", seed: i * 7 + a }, lw)), foot: 1.2, native: true, id: "kingsgate:tower" });
-      }
-      const [ex, ey] = sd.pts[sd.pts.length - 1];
-      front.push({ x: ex, y: ey + 0.05, s: slate(drum(k4, { r: 7, h: 28, top: "cone", door: true }, lw)), foot: 1.6, native: true, id: "kingsgate:crag" });
-      front.push({ x: sd.foot[0], y: sd.foot[1] + 0.2, s: slate(drum(k4, { r: 7, h: 36, top: "cone", wet: true, banner: CROWNB }, lw), 0.26), foot: 1.6, shadow: 0.6, native: true, id: "kingsgate:watertower" });
-      walls.push({ sd, i, L, dA });
-    });
-    for (const { sd, i, L, dA } of walls) {
-      const towers = [{ a: 0, r: 2 }, { a: L, r: 2 }, ...dA.map((a) => ({ a, r: 1.5 }))];
-      for (const it of curtain(W, sd.pts, { px: Q.px, sun, key: "kingsgate:curtain" + i, id: "kingsgate:wall" + i, h: WALL_H, thick: 1.5, towers, butEvery: 0, slitEvery: 3.6, seed: 31 + i, front }))
+      const n = Math.max(1, Math.round((L - 2 * 2.25) / 12)), dA = [];
+      for (let k = 1; k < n; k++) dA.push(2.25 + (k * (L - 4.5)) / n);      // every ~12 units between the end towers
+      const drums = [
+        { a: 0, r: 9, h: 34, top: "cone", wet: true, banner: CROWNB, seed: 61 + i },   // the water tower on the bank
+        ...dA.map((a, k) => ({ a, r: 7, h: 26, top: "cone", seed: i * 7 + k })),
+        { a: L, r: 9, h: 28, top: "cone", door: true, seed: 71 + i },                   // the crag tower at its end
+      ];
+      for (const it of curtain(W, sd.pts, { px: Q.px, sun, key: "kingsgate:curtain" + i, id: "kingsgate:wall" + i, h: WALL_H, thick: 1.5, butEvery: 0, slitEvery: 3.6, seed: 31 + i, drums, front: [{ ...gate, footY: P.c[1] }] }))
         items.push({ ...it, s: slate(it.s) });
-    }
-    items.push(...front);
+    });
+    items.push(gate);
     ITEMS.set(key, items);
   }
   emit(Q, items);
