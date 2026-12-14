@@ -128,7 +128,11 @@ const bboxOf = (P, m) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const 
 // ---------------------------------------------------------------- build: claims
 export function build(W, M) {
   const line = wallLine(W);
-  W.marshal = { line, box: bboxOf(line, 4), gate: line.length > 1 ? gateDist(line) : null };
+  // the last run onto the bay's wet beach: from the last vertex on dry land the wall steps down to a low, broad apron
+  // (a breakwater course) out to the sea tower; its foot is wet stone (ground layer)
+  let iS = line.length - 1; while (iS > 0 && !(W.landAt(line[iS][0], line[iS][1]) && W.waterAt(line[iS][0], line[iS][1]) !== "sea")) iS--;
+  const main = iS > 0 ? line.slice(0, iS + 1) : line, apron = iS > 0 && iS < line.length - 1 ? line.slice(iS) : null;
+  W.marshal = { line, main, apron, box: bboxOf(line, 4), gate: line.length > 1 ? gateDist(main) : null };
   // the wall's corridor (woods and settle keep off), a little wider on the cliff side
   const L = [], Rr = [];
   for (let i = 0; i < line.length; i++) {
@@ -344,6 +348,57 @@ function house(H, sun) {
     () => houseSprite({ w: H.w, d: H.d, wh: H.wh, roof: H.roof, wall: H.wall, gable: H.gable, chim: H.chim, big: H.w > 9 }, sun));
 }
 
+// a point at distance a along a polyline
+function wallAt(P, a) {
+  for (let n = 1; n < P.length; n++) {
+    const l = Math.hypot(P[n][0] - P[n - 1][0], P[n][1] - P[n - 1][1]);
+    if (a <= l || n === P.length - 1) { const t = clamp(a / (l || 1)); return [P[n - 1][0] + (P[n][0] - P[n - 1][0]) * t, P[n - 1][1] + (P[n][1] - P[n - 1][1]) * t]; }
+    a -= l;
+  }
+  return P[0];
+}
+// the shut gatehouse (4 px a unit; emit scales it): two square flanking towers with crenels and slits, the gate block
+// between them higher than the curtain, an arch closed by two leaves of iron-banded timber, a pole with the Marshal's
+// red banner over the arch. Built in the crown's stone; grim() darkens it with the wall.
+function gatehouse(sun) {
+  const lw = sunLeft(sun);
+  return cached(`mar:gh:${lw ? 1 : 0}`, () => {
+    const W0 = 28, TW = 8, TH = 27, BH = 21, top = 12, H = top + TH + 1, s = sprite(W0, H, W0 >> 1, H - 1), S = DSTONE;
+    const ST = R("#5a524a", "#80766a", "#a29682", "#c0b4a0", "#d8ceb8", "#e8dfcc");
+    const foot = H - 1;
+    const face = (x, y, t) => put(s, x, y, ST, t);
+    // the gate block (the middle), then the towers in front of its ends
+    for (let x = TW - 1; x <= W0 - TW; x++) for (let y = foot - BH; y <= foot; y++) face(x, y, 0.5 - (y >= foot - 1 ? 0.1 : 0) - ((y % 3 === 1 && (x + (y >> 1)) % 4 === 0) ? 0.1 : 0));
+    for (let x = TW - 1; x <= W0 - TW; x += 2) face(x, foot - BH - 1, 0.86);
+    for (let x = TW - 1; x <= W0 - TW; x++) face(x, foot - BH, 0.8);
+    for (const x0 of [0, W0 - TW]) {
+      for (let x = x0; x < x0 + TW; x++) for (let y = foot - TH; y <= foot; y++) {
+        const edge = lw ? x === x0 : x === x0 + TW - 1, dk = lw ? x === x0 + TW - 1 : x === x0;
+        face(x, y, (edge ? 0.78 : dk ? 0.28 : 0.52) - (y >= foot - 1 ? 0.1 : 0) - ((y % 3 === 1 && (x + (y >> 1)) % 4 === 0) ? 0.08 : 0));
+      }
+      for (let x = x0; x < x0 + TW; x += 2) face(x, foot - TH - 1, 0.88);
+      for (let x = x0; x < x0 + TW; x++) face(x, foot - TH, 0.82);
+      for (const yy of [8, 15]) { sset(s, x0 + (TW >> 1), foot - TH + yy, DARK, 0.1); sset(s, x0 + (TW >> 1), foot - TH + yy + 1, DARK, 0.1); }
+    }
+    // the arch, shut: a dark reveal, two timber leaves with iron bands and a centre seam
+    const ax0 = (W0 >> 1) - 4, ax1 = (W0 >> 1) + 3, ah = 11;
+    for (let x = ax0 - 1; x <= ax1 + 1; x++) for (let y = foot - ah - 1; y <= foot; y++) {
+      const dx = x - (ax0 + ax1) / 2, archY = foot - ah + 3 - Math.sqrt(Math.max(0, 20 - dx * dx)) + 1;
+      if (y < archY - 1) continue;
+      if (x === ax0 - 1 || x === ax1 + 1 || y < archY) { face(x, y, 0.9); continue; }       // the voussoirs and jambs
+      const band = (foot - y) % 4 === 1, seam = x === (W0 >> 1) - 1 || x === (W0 >> 1);
+      put(s, x, y, TIMB, band ? 0.15 : seam ? 0.25 : (lw ? x < W0 >> 1 : x >= W0 >> 1) ? 0.6 : 0.42);
+      if (band && (x & 1)) sset(s, x, y, IRONS, 0.5);
+    }
+    // the banner pole over the arch
+    const fx = W0 >> 1;
+    for (let j = 0; j < top; j++) sset(s, fx, foot - BH - 2 - j, TIMB[1], 0.3);
+    for (let j = 0; j < 4; j++) for (let i = 1; i <= 6 - j; i++) sset(s, fx + i, foot - BH - 1 - top + j, MRED[j === 0 ? 3 : i > 3 ? 1 : 2], 0.6);
+    return s;
+  });
+}
+const IRONS = hx("#9a9aa6");
+
 // ---------------------------------------------------------------- the sprite pass
 const RUNS = new Map();
 function marshalSprites(Q, W) {
@@ -359,10 +414,14 @@ function marshalSprites(Q, W) {
     let r = RUNS.get("wall:" + keyPx);
     if (!r) {
       const g = W.marshal.gate;
-      r = wallRun(line, "crown", { W, px: Q.px, sun, h: 10, thick: 1.2, towerR: 4, towerEvery: 13, gates: true, gateAt: g != null ? [g] : [], key: "marshal:wall", id: "marshal:wall" });
+      r = wallRun(W.marshal.main, "crown", { W, px: Q.px, sun, h: 10, thick: 1.2, towerR: 4, towerEvery: 13, gates: true, gateAt: g != null ? [g] : [], key: "marshal:wall", id: "marshal:wall" })
+        .filter((it) => !(g != null && /:gate$/.test(it.id) && Math.abs(it.x - wallAt(W.marshal.main, g)[0]) < 0.5));   // the kit's small arch: the gatehouse below stands there
+      if (W.marshal.apron) r = r.concat(wallRun(W.marshal.apron, "crown", { W, px: Q.px, sun, h: 5, thick: 1.8, towers: false, gates: false, key: "marshal:apron", id: "marshal:apron" }));
       RUNS.set("wall:" + keyPx, r);
     }
     native(r, "wall");
+    // the gatehouse on the lowland stretch: shut, its doors barred, the Marshal's banner over it
+    if (W.marshal.gate != null) { const [gx, gy] = wallAt(W.marshal.main, W.marshal.gate); add(gx, gy + 0.12, grim(gatehouse(sun)), 1.4, "gatehouse", { onRoad: true }); }
     // a sea tower at each end, standing in the water past the strand (taller and broader than the wall's drums)
     for (const [ex, ey] of [line[0], line[line.length - 1]]) add(ex, ey + 0.15, flagged(grim(tower("crown", { r: 5, h: 20, top: "flat", sun })), 6, 0, 5), 1.2, "seatower", { shadow: 0.5 });
     // the beacon on the bank behind the north sea tower
@@ -448,6 +507,11 @@ function marshalGround(S, W) {
         set(k, mix(cur(k), c, sh < 0.6 ? 0.5 : 0.9)); S.noTree[k] = 1; continue;
       }
       if (S.kind[k] !== 0) {
+        // the apron's foot on the bay's beach: wet, weeded stone and a fringe of foam
+        if (doWall && W.marshal.apron) {
+          const da = segD(W.marshal.apron, x, y);
+          if (da < 1.5) { set(k, da < 1.15 ? ROCK[clamp(1 + (li > 0 ? 1 : 0) + ((((ax >> 1) + ay) & 3) === 0 ? -1 : 0), 0, 5)] : mix(cur(k), hx("#e8f0ee"), 0.45)); continue; }
+        }
         // Brinewick's stone pier on the water
         if (doBrine) {
           const d = segD(PIER, x, y);

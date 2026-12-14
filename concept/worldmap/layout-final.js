@@ -490,7 +490,7 @@ export default {
     { name: "The Marshal's Wall", x: 679, y: 1012, kind: "fort", pts: [[720, 982], [711, 990], [690, 1004], [664, 1030], [643, 1058], [618, 1074], [604, 1088], [588, 1093], [570, 1095], [553, 1096]] },
     // 2026-12-14 (owner: "a similar fortified wall at the opening in the mountains where the river comes through"): cliff to
     // cliff across the Kingsgate Gorge below the fall, a water gate on the Aldwater (painter: mapgen/places/crown-kingsgate.js)
-    { name: "The Kingsgate Wall", x: 968, y: 590, kind: "wall", pts: [[955, 566], [981, 614]] },
+    { name: "The Kingsgate Wall", x: 968, y: 590, kind: "ruin", pts: [[955, 566], [981, 614]] },   // kind "ruin": the one kind (besides "pass", which cuts ranges) world.js W.towns leaves out, so no fields gather round it
     { name: "Mourn Abbey", x: 982, y: 1326, kind: "ruin" },   // round 8: by Abbeymere, on dry ground south-west of the pools (Mourn Ness is sea)
   ],
 
