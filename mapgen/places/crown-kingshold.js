@@ -18,7 +18,7 @@
 //   * the citadel's rock raises S.h inside this place's own claim (the projection reads S.h after the layers).
 import { R, hx, h2, vn, fbm, clamp, sstep, lerp, mix, LIFT, grade } from "../kit/core.js";
 import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
-import { tower, keep, gate, wallRun, emit, hidesStop, prop } from "../kit/sites.js";
+import { tower, keep, gate, wallRun, emit, hidesStop, prop, scaled } from "../kit/sites.js";
 import { houseSprite } from "../kit/settle.js";
 import { onWay } from "../world.js";
 import { roadRamp, roadHalf } from "../kit/roads.js";
@@ -1064,12 +1064,14 @@ function sprites(Q, W) {
   for (let n = 1; n < ring.length; n++) cum.push(cum[n - 1] + Math.hypot(ring[n][0] - ring[n - 1][0], ring[n][1] - ring[n - 1][1]));
   const tot = cum[cum.length - 1];
   const alongOf = (x, y) => { let best = 1e9, a = 0; for (let n = 1; n < ring.length; n++) { const A = ring[n - 1], B = ring[n], dx = B[0] - A[0], dy = B[1] - A[1], l = dx * dx + dy * dy || 1, t = clamp(((x - A[0]) * dx + (y - A[1]) * dy) / l), d = Math.hypot(x - A[0] - t * dx, y - A[1] - t * dy); if (d < best) { best = d; a = cum[n - 1] + t * Math.sqrt(l); } } return a; };
-  const gaps = [], keep = [];
+  const gaps = [], keep = [], gateFront = [];
   for (const g0 of gates) {
     const g = G.gates?.get(g0.x * 1000 + g0.y) ?? gateAt(W, g0.x, g0.y - 0.1);
     (G.gates ||= new Map()).set(g0.x * 1000 + g0.y, g);
     if (!g) continue;
-    items.push({ x: g.x, y: g.y + 0.1, s: cityGate(g.ang, g.hw, sun), foot: 1, onRoad: true, id: "kh:gate" });
+    const gs = cityGate(g.ang, g.hw, sun);
+    items.push({ x: g.x, y: g.y + 0.1, s: gs, foot: 1, onRoad: true, id: "kh:gate" });
+    gateFront.push({ x: g.x, y: g.y + 0.1, s: scaled(gs, Q.px / 4) });   // the curtain drops what lies under it: the whole gatehouse in front
     // the curtain's gap: the gatehouse's own width (its block and both flanking towers), so the wall runs INTO the
     // towers and nothing of it shows beside or across them (no gap left either side)
     const a = alongOf(g.x, g.y), GH = (Math.max(4, g.hw * 4 + 1) + 2.5 + 9) / 4 - 0.35;
@@ -1082,7 +1084,7 @@ function sprites(Q, W) {
   const k4 = Q.px / 4, lw = sunLeft(sun), onRock = (a) => { const [x, y] = alongAt(ring, ((a % tot) + tot) % tot); return rockF(x, y) > 0.3; };
   for (let a = 0; a < tot; a += 0.5) if (onRock(a)) { let b = a; while (b < tot && onRock(b)) b += 0.5; gaps.push([a - 0.5, b]); keep.push([a - 3, b + 3]); a = b; }
   for (const L2 of [gaps, keep]) for (const [a0, a1] of L2.slice()) { if (a0 < 0) L2.push([tot + a0, tot + 1]); if (a1 > tot) L2.push([-1, a1 - tot]); }   // the ring closes at 0 = tot
-  const drums = [], front = [];
+  const drums = [], front = [], cover = gateFront;
   for (const a of drumsAlong(ring, 14, keep)) {
     if (a > tot - 1 || keep.some(([k0, k1]) => a > k0 && a < k1)) continue;
     if (drums.some((d) => Math.abs(d.a - a) < 4)) continue;
@@ -1092,7 +1094,7 @@ function sprites(Q, W) {
     drums.push({ a, r: big ? 1.6 : 1.2 }); front.push(it);
   }
   if (Q.px >= 1) {
-    for (const it of curtain(W, ring, { px: Q.px, sun, key: "kh:curtain", id: "kh:wall", h: 11, thick: 1.4, gaps, towers: drums, butEvery: 0, panel: 6, slitEvery: 3.8, seed: 47, front }))
+    for (const it of curtain(W, ring, { px: Q.px, sun, key: "kh:curtain", id: "kh:wall", h: 11, thick: 1.4, gaps, towers: drums, butEvery: 0, panel: 6, slitEvery: 3.8, seed: 47, front: front.concat(cover) }))
       items.push(paleStone(it));
     for (const it of front) items.push(paleStone(it));
   }
