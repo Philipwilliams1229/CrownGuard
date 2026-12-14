@@ -78,3 +78,6 @@ Notes found while listing:
   plain slit and a round sun. Open: the apprentice's orb is storm blue (the game's is violet). Kit wishes from the
   sessions: a carry-in-front helper (templar's `withCarry`), a bow-draw helper, a floating-orb helper;
   `hero-rig-compare.py` / `hero-rig-play.py` don't know the followers' game figures or tags yet.
+- **The four followers are DONE** (owner, 2026-12-14: "so so so good"): archer, templar, watchman, apprentice
+  (`-v1.js` = current). The apprentice's orb colour (storm blue vs the game's violet) was not answered: storm blue stands.
+  Next: all five followers into the game together, by the heroes' road.
