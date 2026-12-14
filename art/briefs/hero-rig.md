@@ -389,3 +389,5 @@ What I want to fix are his knees in the walking towards us. They are square, and
 with the attack animation, something is going on with that hand behind the cloak. I would like it to be more like the hand leaves the cloak
 to grab the halberd for a swing. And instead of thrusting up like he does, id like it to be more of a horizontal sweep. We can have the cape
 flow as well." The CAPE STAYS as it is (only its flow in the attack is new). One Opus artist on `concept/hero-rig-hale.js` (+ `-cut.js`).
+Then: "yeah in standing too his knees look realy low, and he could also use straighter posture." and "with halberd sweep id like to see it be
+more of a 360 spin move. thatd be dope." (Halberd Sweep becomes a full turn on the spot, halberd level in both hands.)
