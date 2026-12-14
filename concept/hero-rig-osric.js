@@ -131,6 +131,7 @@ const FOOT_B = ["aSSssa", "aNNNna", "aaaaaa"];
 
 // ---- the mace, drawn every frame from the fist along angle a (from upright, + toward screen right) ----
 export const drawMace = (sh, hd, a, z) => {
+  if (globalThis.OSRIC_MACE) return globalThis.OSRIC_MACE(sh, hd, a, z);   // a mace design trial (concept/hero-rig-osric-mace-<x>.js) swaps the drawing in
   const d = [Math.sin(a), -Math.cos(a)], n = [-d[1], d[0]];
   const B = (t, s = 0) => [hd[0] + d[0] * t + n[0] * s, hd[1] + d[1] * t + n[1] * s];
   sh.rod(B(-3.2), B(11), "Ni", z);                                      // the haft: brown wood
