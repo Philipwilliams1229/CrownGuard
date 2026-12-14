@@ -273,7 +273,7 @@ const bodyOf = (gear, t, idle) => {
     // beat 1 (frames 0-3): breathing in, building (lips off, head back, chest up); beat 2 (frames 4-7): the blow
     const inh = second ? 0 : Math.sin((t / 0.5) * Math.PI * 0.5);
     if (second) return { rx: 1.9 + 0.2 * h, lean: 0.15, twist: 1.2, drop: 0.6 * h, rise: 0, hx: 0, hy: 0, fN: [-1.6, 0], fF: [2.6, 0], blow: 1, h, t };
-    return { rx: 1.1 - inh * 0.9, lean: 0.12 - inh * 0.08, twist: 1.2, drop: 0, rise: inh * 1.2, hx: -inh * 0.6, hy: -inh * 0.4, fN: [-1.6, 0], fF: [2.6, 0], blow: 0, inh, h, t };
+    return { rx: 1.9 - inh * 1.3, lean: 0.15 - inh * 0.06, twist: 1.2, drop: 0, rise: inh * 1.2, hx: -inh * 0.6, hy: -inh * 0.4, fN: [-1.6, 0], fF: [2.6, 0], blow: 0, inh, h, t };
   }
   if (gear === "trumpet") return { rx: -0.2, lean: -0.05 - 0.03 * h, twist: 0.6, drop: 0.9 * h, rise: 0, fN: [-2.2, 0], fF: [2.4, 0], h, t };
   return { rx: 0, lean: 0.03, twist: 1.0, drop: 0.9 * h, rise: 0, fN: [-2.1, 0], fF: [2.3, 0], h, t };

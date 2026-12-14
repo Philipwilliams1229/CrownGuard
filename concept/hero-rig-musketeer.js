@@ -196,7 +196,7 @@ const toArm = (sh, t, flip = 0) => { const dx = t[0] - sh[0], dy = t[1] - sh[1];
 //      the deck at x gfx); otherwise carried (its grip at C + [gx, gy]);
 //      fu the far hand's place along the fore-stock; ram 0..1 the near hand on the rod's knob, rod its height over the
 //      muzzle; prime 0..1 the near hand at the pan; kick the shot's lift; breath, blink }
-const UP_OUT = [2.8, -0.8], UP_HEAD = 2.2;
+const UP_OUT = [2.8, -0.8], UP_HEAD = 2.2, DN_OUT = [3.2, -1.2];
 const intent = (k, deg = 0, G = GUNS.plain) => {
   const d = deg * (k.aw || 0), dn = cl(d / 70, 0, 1), up = cl(-d / 70, 0, 1), st = dn + up;
   const lean = (k.lean || 0) + d * (8 / 70) * RAD + dn * 0.14, twist = (k.twist || 0) + st * 0.7 * (k.aw || 0);
@@ -211,7 +211,7 @@ const intent = (k, deg = 0, G = GUNS.plain) => {
   // the aim: down the screen about the near shoulder; up the screen more and more about the near fist
   const pv = L2(sN, gunPt(o0, a0, GRIP), up);
   // (up the screen he also pushes the gun out before his face and tips his head back, so the barrel climbs clear of it)
-  const o1 = d ? rot(pv, o0, d * RAD) : o0, o = [o1[0] + up * UP_OUT[0], o1[1] + up * UP_OUT[1]], a = a0 + d * RAD;
+  const o1 = d ? rot(pv, o0, d * RAD) : o0, o = [o1[0] + up * UP_OUT[0] + dn * DN_OUT[0], o1[1] + up * UP_OUT[1] + dn * DN_OUT[1]], a = a0 + d * RAD;
   // the near hand: the grip, the pan (priming) or the rod's knob (ramming)
   const rodTop = gunPt(o, a, [G.L + (G.lip || 0) + (k.rod || 0) + 1, 0]);
   const nh = L2(L2(gunPt(o, a, GRIP), gunPt(o, a, [PAN[0] + 0.4, PAN[1] - 1]), k.prime || 0), [rodTop[0], rodTop[1]], k.ram || 0);

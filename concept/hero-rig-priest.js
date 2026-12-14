@@ -231,8 +231,10 @@ export const drawSide = (sh, F, o = {}) => {
   // the shoulder cape (the accent) over both shoulders and the near arm's root, closed by a gold clasp under the chin
   const br = p.breath || 0;
   sh.poly([[C[0] - 3.6, C[1] - 1.6 - br], [C[0] + 3, C[1] - 1.6 - br], [C[0] + 5.8, C[1] + 0.2 - br], [C[0] + 6.6, C[1] + 3.4], [C[0] + 4.4, C[1] + 5.2],
-    [C[0] - 0.5, C[1] + 5.8], [C[0] - 5, C[1] + 5.6], [C[0] - 7.2, C[1] + 4.2], [C[0] - 6.8, C[1] + 0.4 - br]], TRIM, 6.45, {});
-  sh.stamp([".aa.", "aGga", ".aa."], C[0] + 3.4, C[1] - 0.2 - br, 6.47, { ax: 1, ay: 1 });
+    [C[0] - 0.5, C[1] + 5.8], [C[0] - 5, C[1] + 5.6], [C[0] - 7.2, C[1] + 4.2], [C[0] - 6.8, C[1] + 0.4 - br]], TRIM, 6.3, { body: "cape", weld: true });
+  // the cape over the near shoulder: the arm comes out from under it whether it hangs or is raised (one garment, no line)
+  sh.poly([[sN2[0] - 3, sN2[1] - 2.6], [sN2[0] + 2.6, sN2[1] - 2.6], [sN2[0] + 3.4, sN2[1] + 0.4], [sN2[0] + 1.6, sN2[1] + 2.6], [sN2[0] - 2.6, sN2[1] + 2.4]], TRIM, 6.46, { body: "cape", weld: true });
+  sh.stamp([".aa.", "aGga", ".aa."], C[0] + 3.4, C[1] - 0.2 - br, 6.48, { ax: 1, ay: 1 });
   // the hand: a fist on the staff, or the open palm raised
   const open = (p.open || 0) > 0.5;
   if (open) sh.stamp(g > 0.6 ? PALM_LIT : PALM, hdN[0], hdN[1], 6.6, { ax: 2, ay: 4 });
