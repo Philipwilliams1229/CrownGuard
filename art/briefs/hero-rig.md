@@ -445,6 +445,12 @@ habit, the near arm always over it; attack wrapped in `fromIdle` (in over the fi
 the cut hail's raised arm no longer flips (aN reach 0.95-0.99, a per-key mace `grip`), and `checkArm` in both files fails a bent near
 arm whose elbow rises above the shoulder-hand line. Weak, labelled (`art/briefs/hero-rig-notes-osric-3.json`): the attack's backswing
 frame shows only the ball past his back; Sanctuary / Consecrate still start from the old guard (owner asked whether to blend).
+Osric's third pass (owner: "that hood should be wider across the top, same length as ... 'what you saw last time' make sure it
+stays over his shoulder unless his arm is raised fully up. It should drape over both shoulders. you can blend consecrate and
+sanctuary too"). `-v14` = before. Side cowl `CAPE_S`: wider (over both shoulders, the near end rounding onto the upper arm), v13's
+length, stepped slopes and soft corners, a dark fold each side (sent back once: it first read as a flat square shelf); drawn OVER the
+near upper arm (reverses the second pass's rule), a fully raised arm rises out of its top edge with no gap. Sanctuary and consecrate
+wrapped in `fromIdle`. Notes `art/briefs/hero-rig-notes-osric-4.json`. Republished (game | `-v14` | new).
 Then (owner): "make sure the bottom neck part of the helmet goes behind the shoulder pads", "make them 1 px shorter ... take it
 out of the middle", "apply those shoulder pads across the board", and "when attacking, his arm goes through that pad, can you make
 it turn with his arm". `pauldron` is now one pad everywhere (side, toward, away, cutscenes): `PAD_W` 9 wide x 8 tall (the 4.5

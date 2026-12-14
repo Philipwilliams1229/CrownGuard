@@ -161,14 +161,16 @@ export const CHEST_FRONT = cutBox(F0, 14, 31, 6, 28, chestCut);
 // cowl and capelet, rows 3-9 of CHEST (C = column 11, row 3), the idle's own drawing widened across the top: squared over
 // the near shoulder (back to column 2, over the near upper arm's root, no hump past it) and over the far one (to column 21),
 // hanging to v13's hem (row 9). It is laid OVER the near upper arm, which comes out from under its hem.
+// (lead: not a flat square shelf: cloth) its top falls away over each shoulder in 1-2 px steps, the near end rounding
+// over the shoulder cap onto the upper arm, the outer bottom corners stepped soft, a dark fold down from the neck each side
 export const CAPE_S = [
-  "...ahkkkassssaaaaaa...",
-  "..aHhhhhhaaaahhhhhha..",
-  "..aHHHHHhhahhaHHHhhha.",
-  "..aHHHHhhhahhaHhhhkkka",
-  "..aHHhhkkkhaahhkkkkkka",
-  "..ahkkkkkkhhhhhkkkkka.",
-  "...aaaaaaaaaaaaaaaaaa.",
+  "....ahkkassssaaaa.....",
+  "...aHhhhhaaaahhhhaa...",
+  "..aHHHkHhhahhaHHkhhha.",
+  ".aHHHkHhhhahhaHhhkkkka",
+  ".ahHHkhkkkhaahhkkkkkka",
+  "..ahhkkkkkhhhhhkkkkka.",
+  "...aaaaaaaaaaaaaaaaa..",
 ];
 export const BELT = cutBox(F0, 32, 34, 11, 23);                                  // the rope belt: anchor column 17, row 34 (P)
 export const FIST = [".aaaa.", "aTTSsa", "aTSSsa", "aSSssa", ".aaaa."];         // a 4 x 3 fist of skin, line all round

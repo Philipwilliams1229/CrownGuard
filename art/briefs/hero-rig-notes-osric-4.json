@@ -1,0 +1,14 @@
+{
+ "osric": [
+  "Your note: the hood is wider across the top and drapes over both shoulders, hanging to the length it had two versions ago; from the side it lies over his near shoulder and the arm comes out from under it",
+  "When his arm goes fully up (the attack's swing, Sanctuary, Consecrate) the arm rises out of the hood's top edge; the hood stays put, no gap or jump",
+  "Your note: Sanctuary and Consecrate now start from the relaxed stance (mace hanging) and settle back to it, like the attack",
+  "Sanctuary's lowering at the end is quick (two fast frames), and Consecrate's lift sweeps the mace over his head fast",
+  "From the side the hood's slope and folds are only a pixel or two: its shape reads best from 2x up",
+  "Attack, second frame: as the mace swings round behind him only the ball shows past his back, for one frame"
+ ],
+ "osric-cut": [
+  "The wider, draping hood is in every cutscene clip too",
+  "Nodding is only 1-2 pixels: it reads at 4x, faint at game size"
+ ]
+}
