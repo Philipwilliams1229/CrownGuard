@@ -168,13 +168,27 @@ const leg = (sh, h, k, an, z, foot) => {
 };
 // the pauldron: a plated cap welded to its own arm (no line into the upper arm), its gold rim drawn from the same
 // grid cell, so the stripe moves with the cap pixel for pixel
-// big: the bigger pads seen from behind (owner, 2026-12-13: "slightly bigger shoulder pads ... like how they are in the game
-// today"), a pixel more all round and a wider gold rim
-const pauldron = (sh, c, z, body, big) => {
-  const gx = Math.round(sh.gx(c[0])), gy = Math.round(sh.gy(c[1]) - 0.0001), x = gx - sh.ox, y = gy - sh.gy(0);
-  sh.tube([[x, y], [x + 0.01, y]], big ? 4.5 : 3.5, STEEL, z, { body, weld: true, lit: () => true });
-  const r = big ? 3 : 2, dy = big ? 3 : 2;
-  for (let i = -r; i <= r; i++) sh.dot(x + i, y + dy, i === r ? "g" : "G", z + 0.05);
+// the pauldron (owner, 2026-12-13): the bigger pad, a pixel more all round than the first and then one row taken out of
+// its middle ("make them 1 px shorter ... take it out of the middle"), 9 wide x 8 tall, a gold rim two rows above its
+// bottom; on EVERY clip and view ("apply those shoulder pads across the board"). `arm` (shoulder, elbow): the pad turns
+// about the shoulder with the upper arm once the arm leaves its hanging range ("when attacking, his arm goes through that
+// pad, can you make it turn with his arm"); a dead zone keeps walks and stands pixel-still
+const PAD_W = [2, 3, 4, 4, 4, 4, 3, 2];     // half widths, rows -4 .. +3 about the centre
+const pauldron = (sh, c, z, body, arm) => {
+  let th = 0;
+  if (arm) {
+    const [s0, e0] = arm, a = Math.atan2(e0[0] - s0[0], e0[1] - s0[1]), dz = 0.45;   // 0 = hanging straight down
+    th = Math.sign(a) * Math.max(0, Math.abs(a) - dz);
+  }
+  const co = Math.cos(th), si = Math.sin(th), piv = arm ? arm[0] : c;
+  const rot = ([x, y]) => [piv[0] + (x - piv[0]) * co + (y - piv[1]) * si, piv[1] - (x - piv[0]) * si + (y - piv[1]) * co];
+  const cc = rot(c), gx = Math.round(sh.gx(cc[0])), gy = Math.round(sh.gy(cc[1]) - 0.0001), x = gx - sh.ox, y = gy - sh.gy(0);
+  const L = (dx, dy) => [x + dx * co + dy * si, y - dx * si + dy * co];
+  const left = [], right = [];
+  PAD_W.forEach((w, k) => { const r = k - 4; left.push(L(-w - 0.5, r - 0.5), L(-w - 0.5, r + 0.5)); right.push(L(w + 0.5, r - 0.5), L(w + 0.5, r + 0.5)); });
+  sh.poly([...left, ...right.reverse()], STEEL, z, { body, weld: true, lit: () => true });
+  if (!th) { for (let i = -3; i <= 3; i++) sh.dot(x + i, y + 2, i === 3 ? "g" : "G", z + 0.05); }
+  else { sh.line(L(-3, 2), L(2, 2), "G", z + 0.05); sh.dot(...L(3, 2), "g", z + 0.05); }
 };
 // the helm sits ON the gorget: its bottom line 3-4 rows above the breastplate's anchor, never sunk into the chest
 // (owner: the chest plate "blends into the helm when moving") and never lifted off it (no floating head)
@@ -232,7 +246,7 @@ export const drawSide = (sh, F, o = {}) => {
 
   const sx = Math.max(C[0] + 9.5, hdF[0] * 0.7 + eF[0] * 0.3 + 1.8), sy = hdF[1] * 0.7 + eF[1] * 0.3 + 2.5;
   sh.stamp(SHIELD, sx, Math.max(sy, sF[1] + 9), 3.5, { ax: 5, ay: 8 });
-  pauldron(sh, [sF[0] + 0.3, sF[1] - 0.8], 3.6, "armF");   // the far pad hangs OVER the shield's top edge (owner)
+  pauldron(sh, [sF[0] + 0.3, sF[1] - 0.8], 3.6, "armF", [sF, eF]);   // the far pad hangs OVER the shield's top edge (owner)
   // legs: the far one, then the near one; the back foot digs its toe in on a lunge or a push-off
   const lunge = p.fF[0] - p.fN[0] > 7;
   const toe = (an, h, lift) => (lift > 0.7 && an[0] < h[0] - 1.5) ? "toe" : "flat";
@@ -280,7 +294,7 @@ export const drawSide = (sh, F, o = {}) => {
   sh.tube([sN, eN, hdN], [2.9, 2.4, 2.2], STEEL, 5.9, { body: "armN", weld: true });
   sh.tube([[eN[0] - 0.3, eN[1] + 0.3], [eN[0] - 0.29, eN[1] + 0.3]], 1.7, STEEL, 5.95, { body: "armN", weld: true });
   sh.tube([hdN, [hdN[0] + 0.01, hdN[1]]], 2.3, STEEL, 6.1, { lit: () => true });
-  pauldron(sh, [sN[0] - 0.4, sN[1] - 0.9], 6.2, "armN");
+  pauldron(sh, [sN[0] - 0.4, sN[1] - 0.9], 6.2, "armN", [sN, eN]);
   return sk;
 };
 
@@ -301,7 +315,7 @@ const drawView = (sh, F, s) => {
   // toward us the shield is IN FRONT of the pauldron and rides with the chest only (owner, 2026-12-13: it "is bouncing around
   // under his shoulder pad. should be infront")
   const Z = front ? { cape: 0.5, shield: 8.2, sword: 8.4, legs: 3, fist: 8.7, torso: 4, arm: 7.4, pauld: 8.1, head: 6.2, plume: 6.6, shArm: 1 }
-                  : { cape: 5.2, shield: 1, sword: 1, legs: 3, fist: 3.6, torso: 4, arm: 4.3, pauld: 5.5, head: 6, plume: 6.1, shArm: 4.3 };
+                  : { cape: 5.2, shield: 1, sword: 1, legs: 3, fist: 3.6, torso: 4, arm: 4.3, pauld: 5.5, head: 5.45, plume: 6.1, shArm: 4.3 };   // the helm's neck plate under the pads (owner)
   // the cape: two edges behind him toward us; his whole back from behind, the hem swinging a beat behind the sway
   const hemY = -9 + 0.6 * Math.sin(ph * TAU * 2 - 1.8);
   // from behind the cape rises to the helm and spreads over the shoulders, so no ground shows beside the neck (owner:
@@ -338,8 +352,8 @@ const drawView = (sh, F, s) => {
   sh.tube([shd, el, hd], [2.9, 2.4, 2.2], STEEL, Z.arm, { body: "armN", weld: true });
   sh.tube([hd, [hd[0] + 0.01, hd[1]]], front ? 2.3 : 1.6, STEEL, Z.fist, { lit: () => front });
   if (!front) { sh.tube(aF, [2.7, 2.3, 2.1], STEEL, Z.shArm, { body: "armF", weld: true }); sh.tube([aF[2], [aF[2][0] + 0.01, aF[2][1]]], 1.6, STEEL, Z.fist); }
-  pauldron(sh, [shd[0], shd[1] - 0.9], Z.pauld, "armN", !front);
-  pauldron(sh, [aF[0][0], aF[0][1] - 0.9], Z.pauld, "armF", !front);
+  pauldron(sh, [shd[0], shd[1] - 0.9], Z.pauld, "armN");
+  pauldron(sh, [aF[0][0], aF[0][1] - 0.9], Z.pauld, "armF");
   // the head and the plume (toward us it arches up and back over the crown; from behind it runs down the helm's back)
   const pl = cl(vx * 2 + vx2 * 1.5 + 1.2 * Math.sin(ph * TAU * 2 - 2.2), -3.5, 3.5), N = [V.N[0], V.N[1] + by];
   N[1] = seat(sh, chY, N[1]);

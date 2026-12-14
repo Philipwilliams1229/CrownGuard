@@ -427,3 +427,9 @@ walks and both idles carry the mace hanging head-down (near arm reach 0.92, mace
 forearm a beat late), swinging with the stride, the book arm swinging too; talk / nod keep the hanging carry; hail / point blend from
 and back to it. Attack and abilities unchanged (they still start from the old guard pose: the owner is asked whether to blend them).
 Page republished (game today | `-v12` | new); notes `art/briefs/hero-rig-notes-osric-2.json`.
+Then (owner): "make sure the bottom neck part of the helmet goes behind the shoulder pads", "make them 1 px shorter ... take it
+out of the middle", "apply those shoulder pads across the board", and "when attacking, his arm goes through that pad, can you make
+it turn with his arm". `pauldron` is now one pad everywhere (side, toward, away, cutscenes): `PAD_W` 9 wide x 8 tall (the 4.5
+circle with its middle row removed), gold rim two rows above its bottom; given (shoulder, elbow) it turns about the shoulder with
+the upper arm past a 0.45-rad dead zone (walks and stands unchanged; the rim becomes a line). From behind the helm's z is under the
+pads (head 5.45). 0 problems both files. Weak, labelled: the turned rim reads stair-stepped mid-swing.
