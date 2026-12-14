@@ -90,6 +90,7 @@ const HEAD = [
   "......aOQQqa.....",
   ".....aOQQQqqa....",
   ".....aOQQQqqa....",
+  ".....aOQQQqqa....",
   ".....aVUUUGua....",
   "..aaaOQQQQQqqaaa.",
   ".aOOQQQQQQQQQqqqa",
@@ -101,8 +102,8 @@ const HEAD = [
   "...aRrrsSRmmRa...",
   "...aRraasRRRa....",
 ];
-const HEAD_AX = 8, HEAD_AY = 13;
-const HEAD_BLINK = HEAD.map((r, j) => (j === 10 ? "...aRRrSssSSsSka." : r));
+const HEAD_AX = 8, HEAD_AY = 14;
+const HEAD_BLINK = HEAD.map((r, j) => (j === 11 ? "...aRRrSssSSsSka." : r));
 // the chest: the falling linen collar, the blue coat, the buff cross-belt from the back shoulder down to the front.
 // Anchor col 6, row 2 = C.
 const CHEST = [
