@@ -453,6 +453,9 @@ The hood's artist on the free arm (main file); the hair artist in a fresh work c
 Done (artist resumed, reviewed playing; notes `art/briefs/hero-rig-notes-hale-3.json`): side walk fist at the belt (~(4.7, -27.3)), march slant 0.48;
 toward us the right fist drawn over the haft every frame; from behind no knee cops, a 1-px line at the knee; attack / 360 sweep / spin: the
 blade's edge leads the swing, turning over edge-on on the gather and settle. Whirlwind row off the page. Republished.
+Then (owner): "his back foot is always up when hes attacking, can you plant him properly?" -> in `attack` and `slam` the back
+(near) foot is drawn FLAT through the lunge (it went up on its toe whenever the feet were over 7 px apart); the charge keeps its
+toe-off. 0 problems.
 Arm and hair DONE, reviewed, merged (3-way, no conflicts): the free arm re-keyed low in attack / storm / thunder (`FREE_ATTACK`,
 `FREE_STORM`, `FREE_THUNDER`; storm one-handed; the across-the-collar special case removed); walking away the whole fall is one
 poly on the `hairB` chain under a one-row tie stamp; the front strand painted out of `MANTLE` and redrawn on a `strand` spring;
@@ -460,3 +463,24 @@ toward us two short locks continue the face's hair onto the collar. Page republi
 Owner: "she looks great." Then asked for the folded-hood logic to go to the Osric session ("use the logic, but keep the design
 language of osric"); sent (straight-edged V, no lobes; anchored on the head so it never moves on its own; tucked between far arm
 and body from the side; the arm always over it; under the hair from behind).
+Then (owner): in the attacks "where his legs connect to the hips, his leg separates ... making his armor skirt ... cover them even
+when it sways" -> the side view's faulds take their lower corners at least 4 px past each thigh a third of the way to its knee,
+and as low (every side clip; unchanged where they already covered). 0 problems both files.
+Owner: "can i see how that would look in game then, the full animation?" / standing "looks like hes about to pee himself. Maybe the knees
+read turned in?" / "still dont love the knee pads actually, can you look at aldrics legs". Done (artist resumed, reviewed): legs on Aldric's
+pattern (one plated leg, a small joined knee plate, toe caps toward us; from behind still a knee line), standing clips on wider hips
+(-3.1 / +3.3: the A-shape came from the walk's narrow hips under apart feet), knees 175. Page: a row of Halberd Sweep as the game plays it
+(the 360's turn frames looped three times at 520 ms a turn: data/heroes/hale.js lead 320, gap 520, beats 3). Open: legs in Aldric's darker steel.
+Then (owner): "fix the walking towards us animation to match ... and the red stole thing doesnt move, reads triangle. also his
+standing pose his foot is still up" -> toward us the SKIRT stamp is replaced (from behind it stays): faulds that reach over both
+thighs' tops (as from the side), a leather belt with the gold buckle, and the red panel a square-cut hanging cloth whose hem swings
+a beat behind the sway and lifts over the knee coming forward. The back foot is flat in every side clip but the charge (the idle's
+wide stance had tipped it onto its toe). 0 problems both files.
+Owner: feet "have some pixels that go towards the middle when his foot hits the ground ... pidgeon toed. Aldric has the same issue"; the attack's
+wind-up "looks like it goes under his cape"; the sweep's away frames' legs "back to the old design". Cause of the toes: the planted foot stamps
+taken from Aldric (FOOT_F2, HEEL) are 8 wide on ax 4 and used for both feet, so one foot reaches a pixel inward; fix: 9-wide stamps on ax 4
+(symmetric about the shin). RULE: an end-on foot stamp used for both feet is an ODD width centred on the shin. The halberd pointing away
+draws over the cape (z 0.7). The sweep's away legs were already the walk-away legs; asked the owner. Fix sent to Aldric's session.
+Then (owner, relayed by the Hale session: "pixels that go towards the middle when his foot hits the ground. Makes him look
+pidgeon toed. Aldric has the same issue"): the planted end-on stamps FOOT_F2 / HEEL are 9 wide on ax 4 (were 8, reaching a
+column further inward on the screen-right foot), as Hale's. 0 problems.

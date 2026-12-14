@@ -34,6 +34,11 @@ const span = (y0, y1, f) => { const o = {}; for (let y = y0; y <= y1; y++) o[y] 
 // Hale's session (owner: "his knees ... seem to sit really low"): the knee a little higher up the leg (thigh 6.8 / shin 6.5 ->
 // 6.2 / 7.1, the same hip height), so the knee reads at about the middle of the leg below the tabard
 export const BONES = { thigh: 6.2, shin: 7.1, ankle: 2.4, spine: 20, neck: 2, upper: 7.2, fore: 6.8, shN: -5.5, shF: 6.5, hipN: -1.6, hipF: 1.6 };
+// STANDING (owner: "something about his posture in standing makes it look like hes about to pee himself. Maybe the knees read turned
+// in?"): with the walk's narrow hips (+-1.6, so the side walk's feet pass on one line) and the guard's feet set apart, the legs ran in
+// from the feet to the hips like an A, the knees closer together than the ankles. The standing clips (idle, attack, sweep, levy, the
+// cutscene's standing clips) stand on Aldric's kind of hips: each foot under its own hip, the legs straight down, a gap between them.
+export const STAND_BONES = { ...BONES, hipN: -3.1, hipF: 3.3 };
 // his legs are 0.72 of the game figure's (13.3 vs 18.6); the first pass scaled strides by that and the walk read stiff at
 // 1x, so strides and lifts keep 0.9 of the game's numbers (the hips' sink 0.8)
 const LK = 1.0, DK = 0.8;
@@ -63,6 +68,14 @@ const DIAMOND = ["..G..", ".GGG.", "GGGGg", ".GGg.", "..g.."];
 const PAUL_N = cut(F0, { 18: [7, 14], 19: [7, 14], ...span(20, 24, () => [6, 14]) });   // anchor idle (10, 21)
 const PAUL_F = cut(F0, span(19, 23, () => [23, 28]));                                   // anchor idle (25, 21)
 const BOOT = ["anNNNna.", "annNNNNa", "aaaaaaaa"], BOOT_TOE = ["anNNa...", "aNNNNa..", ".annNNa.", "..aaaa.."], BOOT_HEEL = [".......a", "anNNNNNa", "annNNNa.", "aaaaa..."];
+// THE FEET, toward us / away (owner: "the feet have some pixels that go towards the middle when his foot hits the ground. Makes him look
+// pidgeon toed. Aldric has the same issue"). CAUSE: Aldric's planted stamps were 8 px wide on anchor column 4, so they reached 4 px to
+// the screen-left of the shin's centre and 3 px to the right, and the SAME stamp was used for both feet: on the screen-right foot the
+// extra column pointed in toward the middle, and it appeared only at footfall (the lifted stamps are 7 wide on column 3, centred).
+// FIX: odd-width planted stamps centred on the shin (9 wide, anchor column 4: one px past the 7-px greave each side), so both feet
+// point straight ahead / away, symmetric about each shin; the light stays on the upper left in the letters only.
+const FOOT_F2 = [".aaNNNaa.", "aNNNNNNNa", "anNNNNNna", "aaaaaaaaa"], FOOT_F2U = [".aNNNa.", "anNNNNa", ".aaaaa."];   // toward us
+const HEEL = [".aannnaa.", "annnnnnna", "anNnnnnna", "aaaaaaaaa"], HEEL_U = [".annna.", "annnnna", ".aaaaa."];          // from behind
 const BOOT_F = [".aNNNa.", "anNNNna", "aaaaaaa"], BOOT_B = [".annna.", "anNNNna", "aaaaaaa"];
 // from behind (concept/hero-new-hale-back.js: its row r is the idle's r - 2): the helm's bowl, brim and coif; the back
 // plate, belt and skirt with the arms painted out; both pauldrons
@@ -119,9 +132,25 @@ const W = 92, H = 80, OX = 36.5;
 // ---- shared pieces of the second pass ----
 // a leg: ONE steel tube that tapers (cuisse 3.3 > knee 3.0 > greave 2.6: 5-6 px of colour, the idle's width), the knee
 // cop a separate plate over it, the leather boot (toe-off on a lifted, trailing foot)
+// SIR ALDRIC'S LEGS (owner: "still dont love the knee pads actually, can you look at aldrics legs and take what you can from there?";
+// concept/hero-rig-aldric.js `leg` / `legPoly`): ONE plated leg drawn as a polygon round hip, knee, mid-shin and ankle, its half-widths
+// 3.5 / 3 / 3 / 3.5 (thigh wide, the knee narrower, the greave flaring a little to the ankle), in mid steel (d / m / l, lit on its
+// upper-left edge), and a SMALL knee plate (r 1.8) welded into it (one harness: no line where they join), so the knee reads as a
+// gentle bend with a glint, not a pad
+const LEG_STEEL = "dml";
+const legPoly = (sh, pts, half, z, o) => {
+  const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [-dy / L, dx / L]; };
+  const ns = pts.map((pt, i) => { const a = nrm(pts[Math.max(0, i - 1)], pts[Math.min(pts.length - 1, Math.max(1, i))]), b = nrm(pts[Math.min(i, pts.length - 2)], pts[Math.min(pts.length - 1, i + 1)]); const m = [a[0] + b[0], a[1] + b[1]], L = Math.hypot(...m) || 1; return [m[0] / L, m[1] / L]; });
+  const L = pts.map((pt, i) => [pt[0] + ns[i][0] * half[i], pt[1] + ns[i][1] * half[i]]), Rr = pts.map((pt, i) => [pt[0] - ns[i][0] * half[i], pt[1] - ns[i][1] * half[i]]);
+  return sh.poly([[pts[0][0] - half[0], pts[0][1] - 1.5], ...L.slice(1), ...Rr.slice(1).reverse(), [pts[0][0] + half[0], pts[0][1] - 1.5]], LEG_STEEL, z, o);
+};
+const plateLeg = (sh, h, k, an, z, kneeAt) => {
+  const mid = [k[0] * 0.45 + an[0] * 0.55, k[1] * 0.45 + an[1] * 0.55];
+  legPoly(sh, [h, k, mid, an], [3.5, 3, 3, 3.5], z, { body: "harness", weld: 4, lit: () => true });
+  if (kneeAt) sh.tube([kneeAt, [kneeAt[0] + 0.01, kneeAt[1]]], 1.8, LEG_STEEL, z + 0.05, { body: "harness", weld: 2.5, lit: () => true });
+};
 const legSide = (sh, h, k, an, z, lift, roll = null) => {
-  sh.tube([h, k, an], [4.0, 3.2, 3.1], STEEL, z, { lit: (u) => u < 0.45 });
-  kneeCop(sh, [k[0] + 0.6, k[1] - 0.3], z + 0.05);
+  plateLeg(sh, h, k, an, z, [k[0] + 0.9, k[1] - 0.2]);
   // the boot: heel first as the leading foot comes down (toe up), flat while planted, pushing off on the toe behind
   if (roll != null) return bootPoly(sh, an, roll, z + 0.2);
   const toe = lift > 0.5 && k[0] - an[0] > 1.5, heel = !toe && an[0] - h[0] > 3 && lift < 1.2;
@@ -189,7 +218,9 @@ const levelHaft = (p, aG) => {
   let dA = aL - aG; while (dA > Math.PI) dA -= 2 * Math.PI; while (dA < -Math.PI) dA += 2 * Math.PI;
   return { a: aG + dA * (1 - tl), k: kL + (1 - kL) * tl, dep: Math.sin(th) * (1 - tl) };
 };
-const depZ = (dep) => (dep > 0.25 ? 7.6 : dep < -0.25 ? 0.3 : 5.4);
+// away from us the halberd passes behind his body but OVER the cape hanging at his back (owner: on the wind-up "it looks like it goes
+// under his cape"): z 0.7, above the cape (0.5), under the legs and torso
+const depZ = (dep) => (dep > 0.25 ? 7.6 : dep < -0.25 ? 0.7 : 5.4);
 // the sweep's smear: a pale band along the ellipse the head travels, from its heading a beat ago (prev) to now, in front of him
 // where that arc comes toward us, behind him where it runs away (FX letters, no line)
 const levelSmear = (sh, hd, th0, th1, r, z0) => {
@@ -425,10 +456,11 @@ const drawView = (sh, F, s) => {
   } else halberd(sh, hd, a, -GRIP, Z.halb, { len: front ? LEN * 0.82 : LEN * 0.88, bs: rs, tw: tw * rs }   /* foreshortened: it leans toward us (front) / away (back) as in the side's slant */);
   for (const l of [...V.legs].sort((p, q) => (q.fwd - p.fwd) * s)) {
     const z = Z.legs + (l.fwd * s < 0 ? 0.5 : 0);
-    sh.tube([l.hip, l.knee, l.foot], [3.7, 3.1, 3.0], STEEL, z, { lit: (u) => u < 0.45 });   // 7-8 px legs with their dark side, the idle's
-    if (front) kneeCop(sh, [l.knee[0], l.knee[1] - 0.2], z + 0.05);   // a small round cop ON the knee (was a 8-px square block below it)
-    else sh.line([l.knee[0] - 2, l.knee[1]], [l.knee[0] + 2, l.knee[1]], "a", z + 0.05);   // from behind no cop (owner): a 1-px dark line where thigh meets calf
-    sh.stamp(front ? BOOT_F : BOOT_B, l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: 2 });
+    // Aldric's plated leg toward us (his small welded knee plate); from behind no knee plate (owner): a 1-px line where thigh meets calf
+    plateLeg(sh, l.hip, l.knee, l.foot, z, front ? [l.knee[0], l.knee[1] + 0.3] : null);
+    if (!front) sh.line([l.knee[0] - 2, l.knee[1]], [l.knee[0] + 2, l.knee[1]], "a", z + 0.05);
+    const up = l.lift > 0.8;   // Aldric's feet: toward us the rounded toe cap wider than the greave, from behind the heel
+    sh.stamp(front ? (up ? FOOT_F2U : FOOT_F2) : (up ? HEEL_U : HEEL), l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: up ? 3 : 4, ay: up ? 2 : 3 });   // both centred: 7 wide on column 3, 9 wide on column 4
   }
   // the skirt: its two hem corners ride the knees (a lifted knee lifts its side of the hem)
   const [lA, lB] = V.legs, hem = (l) => P[1] - 0.6 - Math.min(2, l.lift * 0.5);
@@ -506,7 +538,7 @@ export const HOLD = 0.42, MARCH_HOLD = 0.48;   // the march: fist lower at the c
 const guard = (q, k = 0) => ({ ...q, aN: [1.04 + 0.02 * k, 0.97 - 0.01 * k, 0], wrist: 0, upright: HOLD + 0.01 * k, plant: 1 });
 // STANDING STRAIGHT (owner: "a bit more standing straight, no hunch", "in standing too his knees look realy low"): the standing
 // knees nearly straight (Wren's standTall: the hips set from the planted feet at ~172 degrees, the pose's own drop added on top)
-export const standTall = (p, knee = 172, B = BONES) => { const s = straightWalk(p, B, { knee }); return { ...s, drop: (s.drop ?? 0) + (p.drop || 0) }; };
+export const standTall = (p, knee = 172, B = STAND_BONES) => { const s = straightWalk(p, B, { knee }); return { ...s, drop: (s.drop ?? 0) + (p.drop || 0) }; };
 const GD = (() => { const q = GAME.idle.pose(0); delete q.blink; return guard({ ...q, rise: 0.5, sway: 0 }); })();
 const LEVY = {
   n: 14, ms: 1300, loop: false, lag: 0.07,
@@ -627,13 +659,14 @@ const SIDE = {
 };
 const VIEW_WALK = march(clipOf(GAME.walk, false));   // toward / away from us: the feet's x is the stride, no side spread
 const out = {}; export const PROBLEMS = [];
+const STANDING = new Set(["idle", "attack", "sweep", "levy"]);
 for (const [name, s] of [["front", 1], ["back", -1]]) {
   const b = bake({ w: 52, h: H, ox: 25.5, clip: VIEW_WALK, bones: BONES, name, check: null, draw: (sh, F) => { sh.gy = (y) => sh.h - 3.5 + y; /* the ground 3 rows up: a foot stepping toward us (or the back foot from behind) comes down the screen below the ground line */ const V = drawView(sh, F, s); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {
   const wide = name === "attack" || name === "sweep";   // the level sweep reaches ~45 px either side of his hands: a wider sheet
-  const b = bake({ w: wide ? W + 24 : W, h: H, ox: wide ? OX + 12 : OX, clip, bones: BONES, name, check: checkSide, draw: (sh, F) => (name === "sweep" ? drawSpin(sh, F) : drawSide(sh, F, { smear: name === "attack" ? "level" : null })) });
+  const b = bake({ w: wide ? W + 24 : W, h: H, ox: wide ? OX + 12 : OX, clip, bones: STANDING.has(name) ? STAND_BONES : BONES, name, check: checkSide, draw: (sh, F) => (name === "sweep" ? drawSpin(sh, F) : drawSide(sh, F, { smear: name === "attack" ? "level" : null })) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
 export const CLIPS = { idle: out.idle, walk: out.walk, front: out.front, back: out.back, attack: out.attack, sweep: out.sweep, spin: out.spin, levy: out.levy };
