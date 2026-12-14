@@ -52,7 +52,8 @@ const RUNS = new Map();
 // o: { px, sun, key, h (px at 4 px), thick (units), gaps: [[a0, a1]], towers: [{ a, r (units) }], butEvery, slitEvery,
 //      seed, tread, front: [sprites], hAt(a) (a height in px at 4 px by distance along, for a run whose height changes),
 //      slitTo (no slits beyond this distance), drums: [{ a, r (px at 4 px), h (px at 4 px), top, door, wet, brazier,
-//      banner, seed, coneK (the cone's height over its radius, default 2.8) }], stone (a ramp: the town's own stone),
+//      banner, seed, coneK (the cone's height over its radius, default 1.3) }]; top "flat" is the default (an open
+//      flagged deck in the crenels with a trap door); "cone" only for towers AT a gate (owner, 2026-12-14), stone (a ramp: the town's own stone),
 //      centre ([x, y]: the parapet on the edge away from it) or outerFar (the parapet on the far edge) }
 // DRUMS (2026-12-14, the owner: the towers "look like they've fallen over onto the sections of the wall", "Base of towers
 // are not connected"; the advisor's diagnosis): a drum given in o.drums is drawn INTO the curtain as one solid with it.
@@ -269,7 +270,7 @@ export function curtain(W, pts, o) {
     }
     const step = 0.3 / px, Zr = Ztop + parH - 1;
     if (d.top === "cone") {
-      const coneH = R2 * px * (d.coneK ?? 2.8), ck = Math.max(2, Math.round(2 * k4));
+      const coneH = R2 * px * (d.coneK ?? 1.3), ck = Math.max(2, Math.round(2 * k4));
       for (let dy = -R2; dy <= R2; dy += step) for (let dx = -R2; dx <= R2; dx += step) {
         const dd = Math.hypot(dx, dy); if (dd > R2) continue;
         const Zs = Zr + coneH * (1 - dd / R2), x = cx + dx, y = cy + dy, k = Math.floor((Zs - Zr) / ck);
@@ -293,6 +294,21 @@ export function curtain(W, pts, o) {
         if (Math.hypot(dx, dy) > R0) continue;
         const x = cx + dx, y = cy + dy, X = Math.floor(x * px), Y = Math.floor(y * px - Ztop - 1);
         dset(X, Y, ST, ((X + Y) % 3 === 0) ? 0.66 : 0.76, y - R0 * 2);
+      }
+      // (owner, 2026-12-14: "towers that have a 'trap door' on them for guards to come in and out") a square hatch in the
+      // deck, off the middle: a dark timber lid, its frame lit on the sun's side and shaded on the other, a hinge line,
+      // an iron ring; 2 px at 4 px a unit, readable as a dark square in a pale deck
+      if (!d.brazier || R0 > 1.6) {
+        const hs = Math.max(2, Math.round(0.6 * px)), hx0 = Math.floor((cx + (d.brazier ? 0.55 : 0.2) * R0) * px) - (hs >> 1), hy0 = Math.floor(cy * px - Ztop - 1) - (hs >> 1), hdep = cy - R0 * 2 + 0.01;
+        for (let j = 0; j < hs; j++) for (let i = 0; i < hs; i++) {
+          const edge = i === 0 || j === 0 || i === hs - 1 || j === hs - 1, litE = lw ? (i === 0 || j === 0) : (i === hs - 1 || j === 0);
+          let c;
+          if (hs >= 4 && edge) c = rp(ST, litE ? 0.92 : 0.36);
+          else if (hs >= 6 && j === (hs >> 1) && i > 0 && i < hs - 1) c = rp(TIMB, 0.05);                 // the hinge line
+          else if (hs >= 5 && i === (hs >> 1) && j === Math.round(hs * 0.3)) c = rp(IRON, 0.9);                // the ring
+          else c = rp(TIMB, hs < 4 ? (j === 0 ? 0.42 : 0.12) : (((i + (j >> 1)) % 3 === 0) ? 0.18 : 0.26));
+          put(hx0 + i, hy0 + j, c, 0.3, piece, hdep, 1);
+        }
       }
       if (d.brazier) {
         const bw2 = Math.max(1, Math.round(1.6 * k4)), X0 = Math.floor(cx * px), by = Math.floor(cy * px - Ztop - 1) - Math.round(k4), braH = Math.round(5 * k4), dep = cy + R0 * 0.5;

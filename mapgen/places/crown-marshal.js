@@ -424,8 +424,8 @@ function marshalSprites(Q, W) {
       const totM = drumsAlong(main, 0).slice(-1)[0] ?? 0, totL = drumsAlong(line, 0).slice(-1)[0] ?? 0;
       const tA = drumsAlong(main, 13, keep).filter((a) => a > 3 && a < totM - 3);
       const MR = 6.5;                                                  // drum radius, art px at 4 px (1.5 units)
-      const drums = tA.map((a, i) => ({ a, r: MR, h: 20, top: "cone", door: i % 3 === 1, seed: i }));
-      if (W.marshal.apron) drums.push({ a: totM, r: MR, h: 20, top: "cone", seed: 41 });     // the joint with the apron
+      const drums = tA.map((a, i) => ({ a, r: MR, h: 20, top: "flat", door: i % 3 === 1, seed: i }));
+      if (W.marshal.apron) drums.push({ a: totM, r: MR, h: 20, top: "flat", seed: 41 });     // the joint with the apron
       // a sea tower at each end, standing in the water past the strand: wet stone and foam at its foot, a brazier lit
       // on its fighting top, the Marshal's banner
       drums.push({ a: 0, r: 9, h: 22, top: "flat", wet: true, brazier: true, banner: MRED[2], seed: 51 });
@@ -468,7 +468,7 @@ function marshalSprites(Q, W) {
       let ga = 0, gd = 1e9;
       for (let a = 0; a < accR.at(-1); a += 0.1) { const [x, y] = alongAt(ringL, a), d = Math.hypot(x - SEAGATE[0], y - SEAGATE[1]); if (d < gd) { gd = d; ga = a; } }
       const accN = [0]; for (let n = 1; n < NCURT.length; n++) accN.push(accN[n - 1] + Math.hypot(NCURT[n][0] - NCURT[n - 1][0], NCURT[n][1] - NCURT[n - 1][1]));
-      const D = (a, h, seed) => ({ a, r: 6, h, top: "cone", coneK: 2.1, seed });
+      const D = (a, h, seed) => ({ a, r: 6, h, top: "flat", seed });
       const gs = { x: SEAGATE[0], y: SEAGATE[1] + 0.1, s: scaled(gate("crown", { w: 13, h: 10, sun }), Q.px / 4) };
       r = [
         ...curtain(W, ringL, { px: Q.px, sun, key: "marshal:ring", id: "marshal:ring", h: 9, thick: 1.0, gaps: [[ga - 1.7, ga + 1.7]], butEvery: 0, slitEvery: 3.6, seed: 61,
