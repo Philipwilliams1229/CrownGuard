@@ -207,9 +207,18 @@ function layer(S, W) {
           else {
             const li = clamp(0.3 + 0.7 * (nx * L[0] + ny * L[1] + L[2]) / nl);
             const strata = ((Math.floor(rf * 9 + vn(x * 1.5, y, 917) * 0.8)) % 2) ? -0.08 : 0, crack = h2(ax, ay >> 2, 919) < 0.08 ? -0.15 : 0;
-            t = 0.24 + 0.72 * li + strata + crack + (vn(x * 3, y * 3, 921) - 0.5) * 0.12;
+            // (round 3, owner: "more detail") the face in ledges: each band's top lit, a crack now and then down it
+            const band = rf * 4 + (vn(x * 0.9, y, 917) - 0.5) * 0.9, bf = band - Math.floor(band);
+            const ledge = bf > 0.86 ? 0.16 : bf < 0.12 ? -0.08 : 0;
+            const crk = (h2(Math.floor(x * 2), Math.floor(band), 919) < 0.1 && bf > 0.2) ? -0.18 : 0;
+            t = 0.34 + 0.62 * li + ledge + crk + (vn(x * 3, y * 3, 921) - 0.5) * 0.08;
             c = rp(ROCKC, t);
-            if (rf < 0.12 && h2(ax, ay, 923) < 0.35) c = rp(ROCKC, t * 0.6);          // fallen scree at its foot
+            if (rf > 0.93) { t = 0.78 + lt * 0.2; c = rp(ROCKC, t); }                  // the lit lip under the castle's footing
+            if (rf < 0.14) {                                                          // the foot: scree and tufts of grass
+              const g = h2(ax, ay, 923);
+              if (g < 0.3) { t = 0.35 + h2(ax, ay, 924) * 0.45; c = rp(STONE, t); }
+              else if (g > 0.62) { t = 0.45 + lt * 0.3 + (g > 0.85 ? 0.15 : 0); c = rp(LAWN, t); }
+            }
             // the ramp: a paved way cut slantwise up the south face, from the square's street to the castle gate,
             // a low parapet on its outer (south) edge
             if (y > ROCK.y + 4) {
@@ -519,7 +528,20 @@ function model(prims, sun, feet, group = () => 0) {
   return sprites;
 }
 // stone courses on a south face: a joint every 5 px, the blocks staggered
-const courses = (x, z, t) => (Math.floor(z) % 5 === 0 ? t - 0.07 : ((Math.floor(x) + Math.floor(z / 5) * 3) % 7 === 0 ? t - 0.05 : t));
+// (round 3) each block one of two close values, its joints a step darker, rain streaks down from the top (zt)
+const courses = (x, z, t, zt) => {
+  const r = Math.floor(z / 4), bx = Math.floor((x + (r & 1) * 3) / 6), xi = Math.floor(x), zi = Math.floor(z);
+  if (zt !== undefined && zt - z < 9 && zt - z > 0.5 && h2(xi, 7, 911) < 0.16 && h2(xi, zi, 912) < 0.85) return t - 0.13;
+  if (zi % 4 === 0) return t - 0.09;
+  if (Math.floor(x + (r & 1) * 3) % 6 === 0) return t - 0.07;
+  return t + (h2(bx, r, 913) < 0.45 ? 0.07 : 0);
+};
+// red tiles: rows across the slope, a lit / shaded half, a pale ridge on each hip
+const tiles = (cx, cy) => (x, y, z, f, t) => {
+  const dx = x - cx, dy = y - cy, hip = Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.7;
+  if (hip) return { t: t + 0.22 };
+  return { t: t + (Math.floor(z) % 2 ? -0.1 : 0) + ((Math.floor(x + Math.floor(z) * 1.5) % 3 === 0) ? -0.05 : 0) };
+};
 const DOOR = [20, 16, 22];
 
 // THE CASTLE (the home screen's, stood on the map): a square curtain with merlons, four square corner towers (the
@@ -532,54 +554,84 @@ function castleSprites(sun) {
   const lw = sunLeft(sun);
   return cached(`kh:castle:${sun.id}:${lw ? 1 : 0}`, () => {
     const P = [], S = CSTONE, T = RTILE;
-    const wallP = (x, y, z, f, t) => (f === "S" ? { t: courses(x, z, t) } : null);
-    const slits = (cx, every, zs) => (x, y, z, f, t) => {
+    const wallP = (zt) => (x, y, z, f, t) => (f === "S" ? { t: courses(x, z, t, zt) } : null);
+    // a tower's face: arrow slits (a dark loop, a lit sill under it), a string course at sc, buttress strips at its
+    // corners (a lit edge on the sun's side), coursing and streaks
+    const slits = (cx, every, zs, x0, x1, zt, sc) => (x, y, z, f, t) => {
       if (f !== "S") return null;
-      for (const zz of zs) if (Math.abs(x - cx) < 0.55 + 0 && z > zz && z < zz + 4) return { t: 0.04, ramp: S };
-      return { t: courses(x, z, t) };
+      for (const zz of zs) {
+        if (Math.abs(x - cx) < 0.55 && z > zz && z < zz + 5) return { t: z > zz + 4 ? 0.12 : 0.03, ramp: S };
+        if (Math.abs(x - cx) < 1.6 && z > zz - 1 && z <= zz) return { t: 0.86 };
+      }
+      if (sc && Math.abs(z - sc) < 0.6) return { t: 0.84 };
+      if (sc && Math.abs(z - sc + 1) < 0.6) return { t: t - 0.18 };
+      if (x0 !== undefined) {
+        const e0 = x - x0, e1 = x1 - x;
+        if (e0 > 2 && e0 < 3) return { t: t + (lw ? 0.18 : -0.12) };
+        if (e1 > 2 && e1 < 3) return { t: t + (lw ? -0.12 : 0.18) };
+      }
+      return { t: courses(x, z, t, zt) };
+    };
+    // a parapet's face over a corbel table (alternate corbels and shadow on its bottom row); mach: machicolations
+    const parP = (z0, mach) => (x, y, z, f, t) => {
+      if (f !== "S") return null;
+      if (z < z0 + 1.01) return { t: (Math.floor(x) % 3 === 0) ? (mach ? 0.03 : t - 0.06) : t - (mach ? 0.3 : 0.24) };
+      if (mach && z < z0 + 2.01) return { t: (Math.floor(x) % 3 === 0) ? t : 0.05 };
+      return { t: courses(x, z, t) + 0.06 };
     };
     // the rear: curtain, side walls, rear corner towers with pyramid roofs (group 0)
-    P.push(box(-46, 46, -60, -56, 0, 24, S, 1, wallP)); merlons(P, -46, 46, -60, -56, 24, S, 1);
+    P.push(box(-46, 46, -60, -56, 0, 24, S, 1, wallP(24))); merlons(P, -46, 46, -60, -56, 24, S, 1);
     for (const sx of [-1, 1]) {
       const a = sx < 0 ? -46 : 42, b = a + 4;
-      P.push(box(a, b, -58, -10, 0, 24, S, 2 + (sx > 0), wallP)); merlons(P, a, b, -58, -10, 24, S, 2 + (sx > 0));
+      P.push(box(a, b, -58, -10, 0, 24, S, 2 + (sx > 0), wallP(24))); merlons(P, a, b, -58, -10, 24, S, 2 + (sx > 0));
       const tx0 = sx < 0 ? -54 : 40, tx1 = tx0 + 14;
-      P.push(box(tx0, tx1, -64, -50, 0, 44, S, 4 + (sx > 0), slits((tx0 + tx1) / 2, 0, [14, 28])));
-      P.push(box(tx0 - 1, tx1 + 1, -65, -49, 44, 47, S, 4 + (sx > 0), wallP));
-      P.push(pyramid((tx0 + tx1) / 2, -57, 8.5, 47, 16, T, 6 + (sx > 0)));
+      P.push(box(tx0, tx1, -64, -50, 0, 44, S, 4 + (sx > 0), slits((tx0 + tx1) / 2, 0, [14, 28], tx0, tx1, 44, 22)));
+      P.push(box(tx0 - 1, tx1 + 1, -65, -49, 44, 47, S, 4 + (sx > 0), parP(44)));
+      P.push(Object.assign(pyramid((tx0 + tx1) / 2, -57, 8.5, 47, 16, T, 6 + (sx > 0)), { paint: tiles((tx0 + tx1) / 2, -57) }));
     }
     // the courtyard's paving
-    P.push(box(-42, 42, -56, -10, 0, 1, S, 8));
+    P.push(box(-42, 42, -56, -10, 0, 1, S, 8, (x, y, z, f, t) => ({ t: t - ((Math.floor(x) + Math.floor(y) * 2) % 5 === 0 ? 0.12 : 0) })));
+    // inside the ward: the great hall along the west wall, the stables along the east, a well (their roofs show over
+    // the front curtain)
+    P.push(box(-38, -22, -34, -14, 0, 18, S, 9, wallP(18)));
+    P.push(Object.assign(roof(-38.5, -21.5, -34.5, -13.5, 18, 8, "x", T, 9.1), { paint: (x, y, z, f, t) => ({ t: t + (Math.floor(z) % 2 ? -0.08 : 0) + (Math.abs(y + 24) < 0.6 ? 0.2 : 0) }) }));
+    P.push(box(22, 38, -32, -14, 0, 16, S, 9.2, wallP(16)));
+    P.push(Object.assign(roof(21.5, 38.5, -32.5, -13.5, 16, 7, "x", TILE, 9.3), { paint: (x, y, z, f, t) => ({ t: t + (Math.floor(z) % 2 ? -0.08 : 0) + (Math.abs(y + 23) < 0.6 ? 0.2 : 0) }) }));
     // the keep (group 1): a tall square tower house, its parapet on corbels, a turret at its north-east with a red roof
     const kx0 = -18, kx1 = 18, ky0 = -44, ky1 = -20, KH = 66;
     P.push(box(kx0, kx1, ky0, ky1, 0, KH, S, 10, (x, y, z, f, t) => {
       if (f !== "S") return null;
-      const col = Math.round(x - kx0) % 8, row = [16, 32, 48].find((r) => z > r && z < r + 6);
-      if (row !== undefined && (col === 3 || col === 4) && x > kx0 + 2 && x < kx1 - 2) return { t: z > row + 4 ? 0.06 : 0.03, ramp: S };
-      if (row !== undefined && (col === 3 || col === 4) && Math.abs(z - row) < 0.6) return { t: 0.85 };
-      return { t: courses(x, z, t) };
+      const col = Math.round(x - kx0) % 8, row = [46, 56].find((r) => z > r && z < r + 6);
+      if (row !== undefined && (col === 2 || col === 4) && x > kx0 + 2 && x < kx1 - 2) return { t: z > row + 4.5 ? 0.14 : 0.03, ramp: S };
+      if (col >= 1 && col <= 5 && x > kx0 + 2 && x < kx1 - 2 && [46, 56].some((r) => Math.abs(z - r) < 0.6)) return { t: 0.85 };   // the lit sill
+      if (Math.abs(z - 40) < 0.6) return { t: 0.84 };                               // a string course
+      if (Math.abs(z - 39) < 0.6) return { t: t - 0.16 };
+      const e0 = x - kx0, e1 = kx1 - x;
+      if (e0 > 2 && e0 < 3) return { t: t + (lw ? 0.18 : -0.12) };
+      if (e1 > 2 && e1 < 3) return { t: t + (lw ? -0.12 : 0.18) };
+      return { t: courses(x, z, t, KH) };
     }));
-    P.push(box(kx0 - 1.5, kx1 + 1.5, ky0 - 1.5, ky1 + 1.5, KH, KH + 4, S, 11, (x, y, z, f, t) => (f === "S" && z < KH + 1 ? { t: t - 0.2 } : null)));
+    P.push(box(kx0 - 1.5, kx1 + 1.5, ky0 - 1.5, ky1 + 1.5, KH, KH + 4, S, 11, parP(KH)));
     merlons(P, kx0 - 1.5, kx1 + 1.5, ky0 - 1.5, ky1 + 1.5, KH + 4, S, 11);
-    P.push(box(8, 17, -43, -34, KH + 4, KH + 16, S, 12, wallP));
-    P.push(pyramid(12.5, -38.5, 6, KH + 16, 14, T, 13));
+    P.push(box(8, 17, -43, -34, KH + 4, KH + 16, S, 12, wallP(KH + 16)));
+    P.push(Object.assign(pyramid(12.5, -38.5, 6, KH + 16, 14, T, 13), { paint: tiles(12.5, -38.5) }));
     P.push(box(-15, -10, -42, -37, KH + 4, KH + 9, S, 14));        // a chimney stack
     // the front (group 2): the curtain, the corner towers with stair turrets, the gatehouse
-    P.push(box(-40, 40, -10, -5, 0, 28, S, 20, wallP)); merlons(P, -40, 40, -10, -5, 28, S, 20);
+    P.push(box(-40, 40, -10, -5, 0, 28, S, 20, wallP(28))); merlons(P, -40, 40, -10, -5, 28, S, 20);
     for (const sx of [-1, 1]) {
       const tx0 = sx < 0 ? -56 : 38, tx1 = tx0 + 18, pt = 21 + (sx > 0);
-      P.push(box(tx0, tx1, -16, 2, 0, 48, S, pt, slits((tx0 + tx1) / 2, 0, [12, 26, 38])));
-      P.push(box(tx0 - 1.5, tx1 + 1.5, -17.5, 3.5, 48, 52, S, pt, (x, y, z, f, t) => (f === "S" && z < 49 ? { t: t - 0.22 } : null)));
+      P.push(box(tx0, tx1, -16, 2, 0, 48, S, pt, slits((tx0 + tx1) / 2, 0, [12, 26, 38], tx0, tx1, 48, 33)));
+      P.push(box(tx0 - 1.5, tx1 + 1.5, -17.5, 3.5, 48, 52, S, pt, parP(48)));
       merlons(P, tx0 - 1.5, tx1 + 1.5, -17.5, 3.5, 52, S, pt);
       const ux = sx < 0 ? tx0 + 1 : tx1 - 8;           // the stair turret on the outer corner, a red roof
-      P.push(box(ux, ux + 7, -16, -9, 52, 62, S, pt + 2, wallP));
-      P.push(pyramid(ux + 3.5, -12.5, 4.8, 62, 11, T, pt + 4));
+      P.push(box(ux, ux + 7, -16, -9, 52, 62, S, pt + 2, wallP(62)));
+      P.push(Object.assign(pyramid(ux + 3.5, -12.5, 4.8, 62, 11, T, pt + 4), { paint: tiles(ux + 3.5, -12.5) }));
     }
     // the gatehouse: two towers, the gate wall between, a tall round arch, the portcullis
     for (const sx of [-1, 1]) {
       const gx0 = sx < 0 ? -18 : 6, gx1 = gx0 + 12, pt = 30 + (sx > 0);
-      P.push(box(gx0, gx1, -12, 4, 0, 40, S, pt, slits((gx0 + gx1) / 2, 0, [14, 28])));
-      P.push(box(gx0 - 1, gx1 + 1, -13, 5, 40, 43, S, pt, (x, y, z, f, t) => (f === "S" && z < 41 ? { t: t - 0.22 } : null)));
+      P.push(box(gx0, gx1, -12, 4, 0, 40, S, pt, slits((gx0 + gx1) / 2, 0, [14, 28], gx0, gx1, 40, 23)));
+      P.push(box(gx0 - 1, gx1 + 1, -13, 5, 40, 43, S, pt, parP(40, true)));
       merlons(P, gx0 - 1, gx1 + 1, -13, 5, 43, S, pt);
     }
     P.push(box(-6, 6, -10, 1, 0, 34, S, 32, (x, y, z, f, t) => {
@@ -587,7 +639,8 @@ function castleSprites(sun) {
       const ax = Math.abs(x), archTop = 14 + Math.sqrt(Math.max(0, 25 - x * x));
       if (ax < 5 && z < archTop) {
         // the portcullis hangs over the upper half of the passage, the dark way under it
-        if (z > 9 && (Math.round(x + 10) % 2 === 0 || Math.round(z) % 3 === 0)) return { t: 0.2, ramp: TIMBER };
+        if (z > 9 && (Math.round(x + 10) % 2 === 0 || Math.round(z) % 3 === 0)) return { t: 0.22, ramp: TIMBER };
+        if (z <= 9 && ax > 0.6) return { t: (Math.round(x) % 2 === 0 && Math.round(z) % 3 === 1) ? 0.7 : (ax > 4 ? 0.25 : 0.4), ramp: TIMBER };   // the doors, iron studs
         return { t: 0.03, ramp: S };
       }
       if (ax < 6.2 && z < archTop + 1.3) return { t: 0.9 };         // the voussoirs' lit ring
@@ -600,8 +653,14 @@ function castleSprites(sun) {
     const flag = (s, mx, mz, my) => {       // model point of the pole's foot -> sprite pixel
       const i = mx + s.ox, j = s.oy + (my - (s === sp[0] ? -48 : s === sp[1] ? -20 : 0)) - mz;
       for (let k = 0; k < 8; k++) sset(s, i, j - k, POLE, 0.5);
-      for (let a = 0; a < 5; a++) for (let b = 0; b < 3; b++) sset(s, i + 1 + a, j - 7 + b + (a > 2 ? 1 : 0), B[b === 0 ? 2 : b === 1 ? 1 : 0], 0.7);
+      for (let a = 0; a < 5; a++) for (let b = 0; b < 3; b++) sset(s, i + 1 + a, j - 7 + b + (a > 2 ? 1 : 0), a === 2 ? B[0] : B[b === 0 ? 2 : b === 1 ? 1 : 0], a === 2 ? 0.3 : 0.7);
+      sset(s, i, j - 8, hx("#e0b84a"), 0.9);
     };
+    // torches in brackets either side of the gate arch
+    for (const tx of [-8, 8]) {
+      const s = sp[2], i = tx + s.ox, j = s.oy + 1 - 12;
+      sset(s, i, j + 1, hx("#2a2228"), 0.3); sset(s, i, j, hx("#ffb040"), 1); sset(s, i, j - 1, hx("#ffe08a"), 1);
+    }
     flag(sp[1], 12, KH + 30, -38); flag(sp[1], -12, KH + 4, -32);
     flag(sp[2], -12, 43, -4); flag(sp[2], 12, 43, -4);
     return sp.map((s, n) => ({ s, dy: [-48, -20, 0][n] / 4 }));

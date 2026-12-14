@@ -237,6 +237,7 @@ function chanHw(c, a, tot) {
   if (c.kind === "creek") hw *= 0.25 + 0.75 * sstep(tot, tot * 0.45, a);
   if (c.join) hw *= 1 + 0.9 * sstep(5, 0, a);
   if (c.sea) hw *= 1 + 1.1 * sstep(9, 0, tot - a);
+  if (c.lake) hw *= 1 + 1.3 * sstep(6, 0, tot - a);          // a lake link opens into its lake like a river mouth
   return hw;
 }
 const CB = { c: null, d: 0, hv: 0, a: 0, tot: 0, lat: 0, fx: 0, fy: 0, rank: 0, kind: "", name: "" };
@@ -436,9 +437,9 @@ function genLakeLinks(W, X) {
         if (lakeNear(W, x, y, LINK_FAR) < -1.6 && W.waterAt(x, y) === "lake") { pts.push([x, y], [x + hx * 1.2, y + hy * 1.2]); ok = true; break; }
       }
       if (!ok) continue;
-      const hw = Math.max(0.6, (r.w || 2) / 2 * 0.7);
-      const ci = addChannel(W, { pts, hw, hw1: hw * 1.6, rank: 2, kind: "channel", name: (r.name || "river") + " (to the lake)", join: false, smooth: false });
-      if (ci >= 0) X.chans[ci].link = true;
+      const qe = W.rivIx.near(E[0], E[1], 6), hw = Math.max(0.6, qe ? qe.s.hw : (r.w || 2) / 2 * 0.7);
+      const ci = addChannel(W, { pts, hw, hw1: hw, rank: 2, kind: "channel", name: (r.name || "river") + " (to the lake)", join: false, smooth: false });
+      if (ci >= 0) { X.chans[ci].link = true; X.chans[ci].lake = true; }
     }
   });
 }
@@ -624,7 +625,8 @@ function waterLayer(S, W) {
     if (kind === WK.SEA) { paintSea(S, W, X, k, i, j, x, y, ax, ay, eps, mid); continue; }
     if (kind === WK.LAKE) {
       if (tag[k] === 4) continue;
-      const d = S.depth[k], hw = S.wid[k];
+      let d = S.depth[k]; const hw = S.wid[k];
+      d = unionDepth(X, x, y, d, 99);
       let c;
       if (d < eps && mid && S.mouthK[k] !== 4) {
         const landNW = (j > 0 && S.kind[k - gw] === WK.LAND) || (i > 0 && S.kind[k - 1] === WK.LAND);
@@ -659,8 +661,19 @@ function waterLayer(S, W) {
         if (IH.tu > 1 && e > -ring * 1.6 && Math.abs(IH.v) < I.W * 0.5 * (1.9 - IH.tu)) { put(S, k, wcol(S, k, "river5", 2, ax, ay)); continue; }
       }
     }
+    d = unionDepth(X, x, y, d, hw * 0.95);
     paintRiverPx(S, W, X, k, i, j, x, y, ax, ay, d, hw, mf, lat, a, cv, ri, eps, fine, mid, tag, Lx, Ly);
   }
+}
+// (owner, painted r2 note 2: "No lines running across the stream!") every water body is ONE body: a river or lake sample
+// that a channel (a creek, a branch, a lake link) also covers takes the deeper of the two depths, so the edge line and the
+// shallows bands exist only where water meets LAND, never across a join. cap: the most the river's own bands may read.
+function unionDepth(X, x, y, d, cap) {
+  if (!X.chIx) return d;
+  const c = chanAt(X, x, y);
+  if (!c) return d;
+  const cd = c.hv - c.d;
+  return cd > d ? Math.min(cap, Math.max(d, cd + 0.35)) : d;
 }
 
 // one river sample: bands, the bend's thalweg, point bars, the north bank face, flow dashes
@@ -738,6 +751,7 @@ function paintChannel(S, W, X, k, i, j, x, y, ax, ay, c, hv, lake) {
     const b = edge ? 0 : wpx < 4 ? 2 : 1 + bandOfV(d / hv + (vn(x / 4, y / 4, 611) - 0.5) * 0.12, [0.34, 0.72], 0.7 / Math.max(1, wpx), ax, ay);
     col = wcol(S, k, "river5", b, ax, ay);
     if (c.c.sea && c.a > c.tot - 9 && bay(ax, ay) < sstep(9, 0, c.tot - c.a) * 0.8) col = seaCol(W, x, y, 1, ax, ay, S.region[k]);
+    if (c.c.lake && c.a > c.tot - 7 && !edge && bay(ax, ay) < sstep(7, 0, c.tot - c.a) * 0.85) col = wcol(S, k, "lake5", Math.min(3, b + 1), ax, ay);
     if (fine && wpx >= 5 && b >= 2 && dashAt(c.a, c.lat + hv, px, 500 + c.ci)) col = wcol(S, k, "river5", b - 1, ax, ay);
     if (px < 2 && S.region[k] === MM.RID.hollow) { const gb = MM.REGIONS[MM.RID.hollow].ground.base[2]; col = mix(col, gb, 0.6); }
   }

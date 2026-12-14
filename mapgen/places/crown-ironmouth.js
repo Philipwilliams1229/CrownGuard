@@ -40,9 +40,9 @@ const WALL_S2 = [[885.15, 651.45], [910.0, 646.0], [909.4, 637.2], [906.2, 632.4
 const WALL_S = [...WALL_S1, ...WALL_S2];
 const GATE_S = [881.1, 652.4];         // on the march's centre line where it crosses the south wall
 // the two gatehouses (painter-made, below): arch as wide as the march (12 px at 4 a unit), piers, flanking towers.
-// tiltL / tiltR: the flanking towers' feet stepped down / up the screen to follow the wall's slant (it rises east)
-const GH_S = { aw: 12, p: 3, tw: 7, bh: 14, th: 19, tiltL: 2, tiltR: -2, plinth: false };
-const GH_B = { aw: 12, p: 2, tw: 6, bh: 16, th: 20, tiltL: 0, tiltR: 0, plinth: true };
+// tiltL / tiltR: left 0 (gateSprite turns the whole block to the road instead: slope = the road's run east a unit south)
+const GH_S = { aw: 12, p: 3, tw: 7, bh: 14, th: 19, tiltL: 0, tiltR: 0, plinth: false, slope: 0.25, foff: 2, flank: 2 };
+const GH_B = { aw: 12, p: 2, tw: 6, bh: 16, th: 20, tiltL: 0, tiltR: 0, plinth: true, foff: 2, flank: 2 };   // slope: the deck's own heading (plan)
 const KEEP = [900.6, 623.4];          // the chain-keep's foot (front middle) on the north-west bank
 const CHAIN_S = [905.6, 631.4];       // the south chain tower
 // the quarters (claims and the cobbled ground), closed through the river's middle
@@ -172,8 +172,8 @@ function flagSprite(hAbove, pole, col, lw) {
 // bridge gate's towers stand on battered footings with a wet line (they rise from the abutments at the water's edge).
 const ROADP = R("#625a52", "#7c7368", "#988e80", "#b2a796", "#c8bdaa");      // the crown march's paving (roads.js)
 const VAULT = hx("#17151b");
-function gateSprite(g, lw) {
-  return cached(`im:gh:${g.aw}:${g.p}:${g.tw}:${g.bh}:${g.th}:${g.tiltL}:${g.tiltR}:${g.plinth ? 1 : 0}:${lw ? 1 : 0}`, () => {
+function gateFlat(g, lw) {
+  return cached(`im:ghf:${g.aw}:${g.p}:${g.tw}:${g.bh}:${g.th}:${g.tiltL}:${g.tiltR}:${g.plinth ? 1 : 0}:${g.foff || 0}:${lw ? 1 : 0}`, () => {
     const { aw, p, tw, bh, th, tiltL, tiltR, plinth } = g;
     const Wd = 2 * tw + 2 * p + aw, dn = Math.max(0, tiltL, tiltR) + (plinth ? 1 : 0), up = Math.max(0, -tiltL, -tiltR);
     const H = th + up + dn + 4, F = H - 1 - dn;                       // F: the block's foot row (the road's level)
@@ -212,17 +212,17 @@ function gateSprite(g, lw) {
     const a0 = tw + p, a1 = a0 + aw - 1, cx = (a0 + a1) / 2, rr = aw / 2, spring = F - Math.max(3, bh - 4 - Math.ceil(rr));
     const inArch = (i, j) => i >= a0 && i <= a1 && (j >= spring || Math.hypot(i - cx, (j - spring) * 1.1) <= rr - 0.1);
     const ptop = Math.ceil(spring - (rr - 0.1) / 1.1);                 // the portcullis's bar, its teeth the row below
-    const fa0 = a0 + 3, fa1 = a1 - 3, ftop = Math.max(F - 6, ptop + 2), fbot = F - 3;   // the far opening, under the teeth
+    const fo = g.foff || 0, fa0 = a0 + 3 - fo, fa1 = a1 - 3 - fo, ftop = Math.max(F - 6, ptop + 2), fbot = F - 4;   // the far opening, under the teeth
     for (let i = a0 - 1; i <= a1 + 1; i++) for (let j = btop + 2; j <= F; j++) {
       if (inArch(i, j)) {
         const r = F - j;                                                 // rows above the road
         let c = VAULT, t = 0.05;
         if (r <= 1) { c = rp(ROADP, ((i + r) & 1) ? 0.62 : 0.45); t = 0.5; }                   // the setts running in
-        else if (r <= 3 && !(j >= ftop && i >= fa0 && i <= fa1)) { c = ((i + r) & 1) ? rp(ROADP, 0.1) : VAULT; t = 0.1; }   // into the vault's shade
-        else if (j >= ftop && j <= fbot && i >= fa0 + (j === ftop ? 1 : 0) && i <= fa1 - (j === ftop ? 1 : 0)) {
+        else if (r === 2) { c = rp(ROADP, 0.12); t = 0.1; }                                      // into the vault's shade
+        else if (j >= ftop && j <= fbot && i >= fa0 && i <= fa1) {
           const rf = fbot - j;                                          // the far end: lit setts, then the street beyond
-          if (rf <= 0) { c = rp(ROADP, (i & 1) ? 1 : 0.8); t = 0.85; }
-          else { c = rp(STONE, rf === 1 ? 0.62 : (i & 1) ? 0.85 : 0.75); t = 0.85; }      // the sunlit street beyond
+          if (rf <= 0) { c = rp(ROADP, (i & 1) ? 0.85 : 0.7); t = 0.8; }
+          else { c = rp(STONE, (i & 1) ? 0.72 : 0.64); t = 0.8; }                               // the sunlit street beyond
         } else if (j === ptop || (j === ptop + 1 && (i & 1) === 0)) { c = IRON; t = 0.15; }    // the raised portcullis
         sset(s, X + i, j, c, t);
       } else if (i >= a0 - 1 && i <= a1 + 1) {
@@ -238,6 +238,41 @@ function gateSprite(g, lw) {
     // a slit over the arch, between the corbels and the ring
     const sj = btop + 5; if (sj < spring - rr - 2) { sset(s, X + Math.round(cx - 0.5), sj, VAULT, 0.05); sset(s, X + Math.round(cx + 0.5), sj, VAULT, 0.05); }
     return s;
+  });
+}
+
+// The gatehouse TURNED to the road (owner, painted r2 note 3: "angle it so it sits correctly over the road ... follow the
+// roads angle for the orientation of the tunnel"). The block's plan is turned so its passage runs along the road's heading:
+// g.slope = the road's run east per unit south (tan of its angle off the screen's vertical). Seen from the south, the
+// turned front face (perpendicular to the road) rises toward the east by that slope, so every column of the square-drawn
+// block is lifted by slope x its offset (a vertical shear: coping, crenels, arch and towers all follow the turned plan);
+// the far opening sits g.foff px west, where the passage comes out; and the west flank, which the turn brings round
+// toward the camera, shows as a strip g.flank px wide going back up-left along the road (lit by a western sun).
+function gateSprite(g, lw) {
+  const slope = g.slope || 0, fl = slope > 0.05 ? (g.flank ?? 2) : 0;
+  return cached(`im:gh:${g.aw}:${g.p}:${g.tw}:${g.bh}:${g.th}:${g.plinth ? 1 : 0}:${slope.toFixed(2)}:${fl}:${g.foff || 0}:${lw ? 1 : 0}`, () => {
+    const f = gateFlat({ ...g, tiltL: 0, tiltR: 0 }, lw), Wd = f.w - 2, mid = (f.w - 1) / 2;
+    const shOf = (x) => Math.round(slope * (x - mid));                // px lifted (east up) for flat column x
+    const lo = Math.min(...[0, f.w - 1].map(shOf)), hi = Math.max(...[0, f.w - 1].map(shOf));
+    const rise = fl ? Math.min(5, Math.round(1 / slope)) : 0;
+    const padT = hi + fl * rise + 1, padB = -lo;
+    const s = sprite(f.w + fl, f.h + padT + padB, f.ox + fl, f.oy + padT);
+    for (let j = 0; j < f.h; j++) for (let x = 0; x < f.w; x++) {
+      const c = f.c[j * f.w + x]; if (!c) continue;
+      sset(s, x + fl, j + padT - shOf(x), c, f.lk[j * f.w + x]);
+    }
+    if (fl) {
+      // the west flank of the west tower: its outer column (flat x 1), carried back up-left along the road
+      const x0 = 1, sh0 = shOf(x0);
+      let top = -1, foot = -1;
+      for (let j = 0; j < f.h; j++) if (f.c[j * f.w + x0]) { if (top < 0) top = j; foot = j; }
+      for (let k = 1; k <= fl; k++) {
+        const X = x0 + fl - k, dy = padT - sh0 - k * rise;
+        for (let j = top + 1; j <= foot; j++) put(s, X, j + dy, STONE, j === top + 1 ? 0.9 : j === foot ? (lw ? 0.6 : 0.15) : (lw ? 0.74 : 0.26) - ((j % 4 === 0 && k === 1) ? 0.06 : 0));
+        if (k === 1) put(s, X, top + dy, STONE, 0.86);                  // a merlon on the flank's crest
+      }
+    }
+    s.ink = f.ink; return s;
   });
 }
 
@@ -480,7 +515,7 @@ function sprites(Q, W) {
   for (const it of P.houses) items.push({ x: it.x, y: it.y, s: H(it.look), foot: 0.9, id: "ironmouth:house" });
   // the bridge-castle's gatehouse, standing on the deck (the road runs through its arch)
   if (P.bridge) {
-    items.push({ x: P.bridge.x, y: P.bridge.y, s: gateSprite(GH_B, lw), foot: 1, onRoad: true, id: "ironmouth:bridgegate" });
+    items.push({ x: P.bridge.x, y: P.bridge.y, s: gateSprite({ ...GH_B, slope: P.span ? Math.round(P.span.ux / P.span.uy * 100) / 100 : 0 }, lw), foot: 1, onRoad: true, id: "ironmouth:bridgegate" });
     items.push({ x: P.bridge.x, y: P.bridge.y + 0.02, s: flagSprite(GH_B.bh + 2, 6, BANNER, lw), foot: 0.2, shadow: 0, onRoad: true, id: "ironmouth:bridgeflag" });
   }
   // the muster yard outside the west gate: tents round a fire, stakes, the Marshal's pennants
