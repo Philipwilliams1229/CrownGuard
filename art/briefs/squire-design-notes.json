@@ -1,7 +1,7 @@
 {
  "title": "Crownguard: Aldric's Squire, Three Designs",
- "h1": "Aldric's squire: A picked, the sword straightened",
- "intro": "You picked A (today, remastered). His sword is now one clean straight line, and he stands beside the FINISHED Sir Aldric (gold trim on shield and pads), not the older drawing this page showed before.",
+ "h1": "Aldric's squire: the sword upright, like Aldric",
+ "intro": "You picked A, the sword straight, and upright like Aldric's. He now carries it the way the finished Aldric does, in miniature: the blade leaning past his shoulder, a small gold guard on one side only, so nothing reads as a cross. Next: his walk, front and back views and his attack.",
  "footer": "Concepts only: nothing in the game changes yet. Old and new figures will share the board for a while.",
  "prefix": "hs",
  "clips": [
@@ -19,19 +19,19 @@
    "weak": []
   },
   {
-   "tag": "sq_a_v2",
-   "name": "A as you saw it",
+   "tag": "sq_a_v3",
+   "name": "Before: held low",
    "short": "Before",
-   "desc": "The sword's blade had an uneven step along it.",
+   "desc": "The straight blade held low at the hip (what you last saw).",
    "weak": []
   },
   {
    "tag": "sq_a",
    "name": "A now",
    "short": "Now",
-   "desc": "The blade is one straight line from the guard to the tip, held low at his hip as before. No gold trim added: he stays plainer than Aldric.",
+   "desc": "The sword upright in his near fist, the blade leaning past the shoulder, 2 px clear of his face; a small gold guard on the body side only.",
    "weak": [
-    "Open: Aldric now holds his sword upright in front of him; the squire carries his low. They could match, or stay different."
+    "Weak: the blade now covers most of his far shoulder pad, so his right edge is blade and a thin arm."
    ]
   },
   {
