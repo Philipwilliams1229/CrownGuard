@@ -197,7 +197,10 @@ export function curtain(W, pts, o) {
       sides.push({ sg, x, y, Z: lvl * LP + hpA(clamp(aS + sg * 0.5, 0, tot)) });
     }
     const wMax = sides.reduce((m, s2) => Math.max(m, s2.Z), -1e9);
-    const Ztop = Math.max(Hmax * LP + hpD, wMax + 8 * k4), Zbase = Hmin * LP;
+    // one level top: the drum's height over its highest ground, but never so tall that a walk meets it below 0.45 of the
+    // body, and its parapet's foot at least 8 art px over the higher walk
+    let cap = Infinity; for (const s2 of sides) { const Zg = H(s2.x, s2.y) * LP; cap = Math.min(cap, Zg + (s2.Z - Zg) / 0.46); }
+    const Ztop = Math.max(Math.min(Hmax * LP + hpD, cap), wMax + 8 * k4), Zbase = Hmin * LP;
     const cH = Math.max(2, Math.round(3 * k4)), bw = Math.max(3, Math.round(4 * k4)) / px;
     const sc = Zbase + (Ztop - Zbase) * 0.64, slitZ = [0.22, 0.72].map((f) => Zbase + (Ztop - Zbase) * f);
     const dset = (X, Y, ramp, t, dep, lk) => put(X, Y, rp(ramp, t), lk ?? clamp(t), piece, dep, 1);
@@ -298,8 +301,19 @@ export function curtain(W, pts, o) {
     }
     return { a, cx, cy, R: R0, Ztop, Zbase, hpD, sides, LP };
   }
-  // the wall darkened a step for one art px where it meets a drum (no ink line between them)
+  // the wall darkened a step for one art px where it meets a drum (no ink line between them); a one-pixel gap between
+  // drum and wall is filled with the wall
   if (DT) {
+    const fill = [];
+    for (const [k, v] of MAPX) {
+      if (v[4] !== 1) continue;
+      const Y = Math.floor(k / 1e6), X = k - Y * 1e6;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k1 = (Y + dy) * 1e6 + X + dx; if (MAPX.has(k1)) continue;
+        const q = MAPX.get((Y + 2 * dy) * 1e6 + X + 2 * dx); if (q && q[4] === 0) fill.push([k1, [q[0], q[1], q[2], q[3] - 1e-3, 0]]);
+      }
+    }
+    for (const [k1, v] of fill) if (!MAPX.has(k1)) MAPX.set(k1, v);
     const kk = Math.max(1, Math.round(k4)), dark = [];
     for (const [k, v] of MAPX) {
       if (v[4] !== 0) continue;
@@ -313,12 +327,14 @@ export function curtain(W, pts, o) {
   // what stands IN FRONT of the curtain (a gatehouse, a water gate: o.front, sprites at this px placed as the stage
   // places them): the curtain's pixels under their opaque pixels are dropped, so the piece stands whole on the wall line,
   // whatever order the stage sorts the pieces in. A piece with footY drops only the curtain pixels BEHIND its foot.
+  let cutK = null;
   for (const f of o.front || []) {
     if (!f || !f.s) continue;
     const fs = f.s, X0 = Math.floor(f.x * px) - fs.ox, Y0 = Math.floor((f.y - H(f.x, f.y) * LIFT) * px) - fs.oy;
     for (let j = 0; j < fs.h; j++) for (let i = 0; i < fs.w; i++) if (fs.c[j * fs.w + i]) {
       const k = (Y0 + j) * 1e6 + X0 + i;
       if (f.footY != null) { const v = MAPX.get(k); if (v && v[3] >= f.footY) continue; }
+      if (dbg && MAPX.has(k)) (cutK ||= new Set()).add(k);
       MAPX.delete(k);
     }
   }
@@ -344,7 +360,7 @@ export function curtain(W, pts, o) {
     s.noInk = true;
     items.push({ x: fx, y: fy, s, foot: T, native: true, id: (o.id || "curtain") + ":" + piece });
   }
-  if (dbg) (globalThis.__wallDebug ||= new Map()).set(key, { px, T, MAPX, drums: info, tot, at, gaps, pts, H: (x, y) => H(x, y) });
+  if (dbg) (globalThis.__wallDebug ||= new Map()).set(key, { px, T, MAPX, cut: cutK || new Set(), drums: info, tot, at, gaps, pts, H: (x, y) => H(x, y) });
   RUNS.set(key, items); if (RUNS.size > 200) RUNS.delete(RUNS.keys().next().value);
   return items;
 }

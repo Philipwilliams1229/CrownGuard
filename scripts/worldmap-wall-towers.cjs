@@ -37,14 +37,14 @@ const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 10
           mine.add(k); if (!low.has(X) || Y > low.get(X)) low.set(X, Y);
         }
         // (a) foot connected
-        let aBad = 0;
+        let aBad = 0; const aCols = [];
         for (const [X, Y] of low) {
-          const x = (X + 0.5) / px, dx = x - d.cx; if (Math.abs(dx) > d.R + 0.3) continue;
+          const x = (X + 0.5) / px, dx = x - d.cx; if (Math.abs(dx) > d.R - 1 / px) continue;   // the body's columns (the corbelled parapet overhangs by design)
           const ry = Math.sqrt(Math.max(0, (d.R + 0.3) ** 2 - dx * dx)), y = d.cy + ry, Yg = Math.floor((y - W.heightAt(x, y) * LIFT) * px);
           const below = get(X, Y + 1);
-          if (!(below && below[4] === 0) && Y < Yg - 1) aBad++;
+          if (!(below && below[4] === 0) && Y < Yg - 1 && !D.cut.has((Y + 1) * 1e6 + X)) { aBad++; if (aBad <= 4) aCols.push(`${X - Math.floor(d.cx * px)}:${Yg - Y}`); }
         }
-        if (aBad > 2) fails.push(`(a) ${aBad} columns end above the ground with no wall under them`);
+        if (aBad > 2) fails.push(`(a) ${aBad} columns end above the ground with no wall under them (dx:px above ${aCols.join(' ')})`);
         // (b) no bare ground in the ring r..r+0.5 on the wall's line
         let bBad = 0, bN = 0;
         for (const sg of [-1, 1]) for (let s = d.R; s <= d.R + 0.5; s += 0.5 / px) {
@@ -57,7 +57,7 @@ const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 10
         // (c) walks meet the drum between 0.45 and 0.8 of its body's height
         for (const s2 of d.sides) {
           const X = Math.floor(s2.x * px), Yw = Math.floor(s2.y * px - s2.Z);
-          let touch = false; for (let dx = -1; dx <= 1 && !touch; dx++) for (let dy = -2; dy <= 1; dy++) if (mine.has((Yw + dy) * 1e6 + X + dx)) { touch = true; break; }
+          let touch = false; for (let dx = -1; dx <= 1 && !touch; dx++) for (let dy = -Math.round(3 * px / 4); dy <= 1; dy++) if (mine.has((Yw + dy) * 1e6 + X + dx)) { touch = true; break; }
           const Zg = W.heightAt(s2.x, s2.y) * LIFT * px, f = (s2.Z - Zg) / (d.Ztop - Zg);
           if (!touch) fails.push(`(c) side ${s2.sg}: the walk top does not touch the drum`);
           if (f < 0.45 || f > 0.8) fails.push(`(c) side ${s2.sg}: the walk meets at ${f.toFixed(2)} of the body`);

@@ -190,7 +190,7 @@ function gateFlat(g, lw) {
       for (let i = i0; i <= i1; i++) {
         for (let d = 1; d <= D; d++) {
           const side = !open && (i === i0 || i === i1);
-          const t = side ? litW(i, i0, i1) * 0.8 + 0.12 : d === D ? 0.1 : ((i - i0) % 4 === 3 ? 0.22 : 0.42);   // (the pale ramp has 6 steps: flags a step under the face)
+          const t = side ? litW(i, i0, i1) * 0.8 + 0.12 : d === D ? 0.2 : ((i - i0) % 6 === 5 && d === 2 ? 0.3 : 0.42);   // (the pale ramp has 6 steps: flags a step under the face)
           put(s, X + i, top - d, STONE, t);
         }
         put(s, X + i, top - D - 1, STONE, 0.7);                            // the back parapet's face

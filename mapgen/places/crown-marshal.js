@@ -423,7 +423,7 @@ function marshalSprites(Q, W) {
       const GH = 4.4, gaps = g != null ? [[g - GH, g + GH]] : [], keep = g != null ? [[g - 8.4, g + 8.4]] : [];
       const totM = drumsAlong(main, 0).slice(-1)[0] ?? 0, totL = drumsAlong(line, 0).slice(-1)[0] ?? 0;
       const tA = drumsAlong(main, 13, keep).filter((a) => a > 3 && a < totM - 3);
-      const MR = 6;                                                  // drum radius, art px at 4 px (1.5 units)
+      const MR = 6.5;                                                  // drum radius, art px at 4 px (1.5 units)
       const drums = tA.map((a, i) => ({ a, r: MR, h: 20, top: "cone", door: i % 3 === 1, seed: i }));
       if (W.marshal.apron) drums.push({ a: totM, r: MR, h: 20, top: "cone", seed: 41 });     // the joint with the apron
       // a sea tower at each end, standing in the water past the strand: wet stone and foam at its foot, a brazier lit
@@ -433,7 +433,7 @@ function marshalSprites(Q, W) {
       const front = [];
       if (g != null) { const [gx, gy] = alongAt(main, g); front.push({ x: gx, y: gy + 0.12, s: gateHouse(k4, lw, { banner: MRED[2] }), foot: 1.4, native: true, onRoad: true, id: "marshal:gatehouse" }); }
       r = curtain(W, line, { px: Q.px, sun, key: "marshal:curtain", id: "marshal:wall", h: 12, thick: 1.3, gaps, butEvery: 0, panel: 6.5, slitEvery: 4.3,
-        hAt: (a) => a > totM ? 7 : 12, slitTo: totM - 1, drums, front });
+        hAt: (a) => a > totM ? 9 : 12, slitTo: totM - 1, drums, front });
       r = r.concat(front);
       RUNS.set("wall:" + keyPx, r);
     }
