@@ -187,5 +187,104 @@
    760,
    734
   ]
+ },
+ "p6_tw_kb": {
+  "file": ".shots/map/tw_b_kingshold.png",
+  "rect": [
+   680,
+   670,
+   840,
+   792
+  ]
+ },
+ "p6_tw_ka": {
+  "file": ".shots/map/tw_kingshold.png",
+  "rect": [
+   680,
+   670,
+   840,
+   792
+  ]
+ },
+ "p6_tw_kw": {
+  "file": ".shots/map/tw_kh_west.png",
+  "rect": [
+   682,
+   712,
+   712,
+   752
+  ]
+ },
+ "p6_tw_kg": {
+  "file": ".shots/map/tw_kh_gate_s.png",
+  "rect": [
+   730,
+   756,
+   790,
+   790
+  ]
+ },
+ "p6_tw_ib": {
+  "file": ".shots/map/tw_b_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p6_tw_ia": {
+  "file": ".shots/map/tw_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p6_tw_ic": {
+  "file": ".shots/map/tw_im_close.png",
+  "rect": [
+   840,
+   612,
+   920,
+   672
+  ]
+ },
+ "p6_tw_eb": {
+  "file": ".shots/map/tw_b_kestrel.png",
+  "rect": [
+   808,
+   944,
+   850,
+   972
+  ]
+ },
+ "p6_tw_ea": {
+  "file": ".shots/map/tw_kestrel.png",
+  "rect": [
+   808,
+   944,
+   850,
+   972
+  ]
+ },
+ "p6_tw_cb": {
+  "file": ".shots/map/tw_cand_barrowfields.png",
+  "rect": [
+   174,
+   708,
+   232,
+   758
+  ]
+ },
+ "p6_tw_cw": {
+  "file": ".shots/map/tw_cand_wightwood.png",
+  "rect": [
+   964,
+   1286,
+   1012,
+   1329
+  ]
  }
 }

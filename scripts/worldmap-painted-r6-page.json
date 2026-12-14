@@ -2,12 +2,13 @@
  "prefix": "p6_",
  "noLevels": true,
  "eyebrow": "Crownguard world map: your fifth notes, done",
- "h1": "The painted map, after your five notes",
+ "h1": "The painted map, after your five notes, and the town walls",
  "before": "p5_continent.png",
  "after": "continent_noon_z2.png",
  "contWidth": 2400,
  "intro": [
-  "Each note has its own section: your words, what was done, before and after, and what is still weak. You can draw on every picture again."
+  "Each note has its own section: your words, what was done, before and after, and what is still weak. You can draw on every picture again.",
+  "New since you last looked: section 6, the town walls and towers you asked for, and section 7, two more walled places in other regions for you to say yes or no to."
  ],
  "areas": [
   {
@@ -270,6 +271,146 @@
      "title": "After"
     }
    ]
+  },
+  {
+   "title": "6. Town walls and towers, by the same artist",
+   "did": "You wrote: \"It just looks so much better now. Have that artist do the walls and towers around the towns too.\" Done at Kingshold, Ironmouth and the Marshal's sea-keep on Kestrel Head. Every tower is now built into its wall the same way as on the two great walls: centred on the wall, wider than it, foot on the ground, the wall running into it. Kingshold's ring has bigger blue-roofed towers and a few larger ones with the town's banner. Ironmouth keeps its pale stone. The gatehouses and their new tops, Kingshold's castle and everything inside the towns are untouched.",
+   "weak": [
+    "The towers are a good deal bigger than before, and now stand over the gatehouses a little; most of all on Kestrel's small keep and at Ironmouth.",
+    "Ironmouth's two west-gate towers stand so close they read almost as one double tower.",
+    "On Kingshold's north wall, where you see the wall from inside, the battlements are still on your side of it.",
+    "The towns on the pictures in sections 3 to 5 above were taken before this, so they show the older towers."
+   ],
+   "pics": [
+    {
+     "id": "tw_kb",
+     "file": "tw_b_kingshold.png",
+     "rect": [
+      680,
+      670,
+      840,
+      792
+     ],
+     "title": "Kingshold, before"
+    },
+    {
+     "id": "tw_ka",
+     "file": "tw_kingshold.png",
+     "rect": [
+      680,
+      670,
+      840,
+      792
+     ],
+     "title": "Kingshold, after"
+    },
+    {
+     "id": "tw_kw",
+     "file": "tw_kh_west.png",
+     "rect": [
+      682,
+      712,
+      712,
+      752
+     ],
+     "title": "Kingshold's west wall, close up"
+    },
+    {
+     "id": "tw_kg",
+     "file": "tw_kh_gate_s.png",
+     "rect": [
+      730,
+      756,
+      790,
+      790
+     ],
+     "title": "Kingshold's south gate, close up"
+    },
+    {
+     "id": "tw_ib",
+     "file": "tw_b_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "Ironmouth, before"
+    },
+    {
+     "id": "tw_ia",
+     "file": "tw_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "Ironmouth, after"
+    },
+    {
+     "id": "tw_ic",
+     "file": "tw_im_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "Ironmouth, close up"
+    },
+    {
+     "id": "tw_eb",
+     "file": "tw_b_kestrel.png",
+     "rect": [
+      808,
+      944,
+      850,
+      972
+     ],
+     "title": "Kestrel Head, before"
+    },
+    {
+     "id": "tw_ea",
+     "file": "tw_kestrel.png",
+     "rect": [
+      808,
+      944,
+      850,
+      972
+     ],
+     "title": "Kestrel Head, after"
+    }
+   ]
+  },
+  {
+   "title": "7. Two more walled places: yes or no?",
+   "did": "These two have stone walls with towers, but they are in other regions and are meant to look broken, so I left them alone. They are shown as they are today. Say the word and the same artist rebuilds them in the new way, keeping the breaches. Greyhelm Castle in the Crownlands is a deliberate ruin too and was also left. The palisade places (the Warrens, Glacier Foot, Jarlshall) are timber, so they are not candidates.",
+   "weak": [],
+   "pics": [
+    {
+     "id": "tw_cb",
+     "file": "tw_cand_barrowfields.png",
+     "rect": [
+      174,
+      708,
+      232,
+      758
+     ],
+     "title": "The Barrowfields, today"
+    },
+    {
+     "id": "tw_cw",
+     "file": "tw_cand_wightwood.png",
+     "rect": [
+      964,
+      1286,
+      1012,
+      1329
+     ],
+     "title": "Wightwood, today"
+    }
+   ]
   }
  ],
  "checks": [
@@ -288,8 +429,8 @@
   [
    "Nothing built on a road",
    true,
-   "0 of about 8,450 buildings and props, whole map",
-   "Whole map, run at the end of the round."
+   "0 of about 8,400 buildings and props, whole map",
+   "Re-run after the town walls."
   ],
   [
    "Every level's marker clear",
@@ -306,14 +447,14 @@
   [
    "Every wall tower stands in its wall",
    true,
-   "23 towers on both walls, 0 failing",
+   "61 towers on both walls and three towns, 0 failing",
    "A new check: no gap under any tower's foot, no bare ground beside it, each wall-walk meets its tower."
   ],
   [
    "Seams between map pieces",
    true,
-   "0 px of difference on all 10 seams tested",
-   "Five spots across the map at normal zoom, plus the artists' own tests on each piece."
+   "0 px of difference on all 22 seams tested",
+   "Five spots across the map, plus six more through the towns and walls after the town walls went in."
   ],
   [
    "Other zooms, other suns, the full seam grid",
@@ -341,7 +482,8 @@
   ]
  ],
  "asks": [
-  "Do the wall towers stand right now, on both walls?",
+  "Are the town towers the right size, or a touch smaller so the gatehouses lead?",
+  "The Barrowfields and Wightwood: rebuild their walls and towers the same way (kept broken), or leave them?",
   "Are the gate tops what you meant, or should the floor be wider and more obvious?",
   "Is the cathedral's forecourt deep enough?"
  ]
