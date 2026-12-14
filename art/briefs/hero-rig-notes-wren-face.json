@@ -1,5 +1,8 @@
-{"rigwrenv14": "Today: the front edge of her face is one straight line, the jaw a square block and both eyes face forward side by side, so it reads like a mask on the side of her head.",
- "rigwrenfacea": "The same face, fixed: a real profile edge (the nose steps out a pixel, lips at the edge, a chin that rounds back), a curved jaw, the far eye small behind the nose, a shaded cheek. Weak spot: at game size the far eye nearly vanishes and it looks close to today's.",
+{
+ "rigwrenv14": "Today: the front edge of her face is one straight line, the jaw a square block and both eyes face forward side by side, so it reads like a mask on the side of her head.",
+ "rigwrenfacea": "A as you saw it: the chin too long, the mouth not visible, the nose too long.",
  "rigwrenfaceb": "Her head turned fully to the side: one eye, and her brow, nose, lip and chin make the outline, like a face on a coin. Weak spots: the lower cheek is a large plain area, and the line under her jaw is heavy.",
  "rigwrenfacec": "Turned part way toward us: both eyes show (the far one smaller), a little nose that breaks the edge, the mouth toward the far side, a soft chin. The closest to the face you like from the front. Weak spot: the far side of the face is only about 2 pixels wide.",
- "rigwrenfaced": "A focused archer: a low level brow, a lit cheekbone over a shaded hollow, a straight nose, a firm mouth and a clear jaw. Calm and sharp, still young. Weak spot: the brow and lash together darken her green eye a little, and she reads a touch more serious."}
+ "rigwrenfaced": "A focused archer: a low level brow, a lit cheekbone over a shaded hollow, a straight nose, a firm mouth and a clear jaw. Calm and sharp, still young. Weak spot: the brow and lash together darken her green eye a little, and she reads a touch more serious.",
+ "rigwrenfacea2": "The chin a row shorter (it still rounds back to the jaw), 2 pixels of rose mouth just under the nose, and the nose a small upturned tip one pixel out. Weak spot: the far eye now sits a pixel in from the edge, so at game size the two eyes look a little more like a front-on pair."
+}

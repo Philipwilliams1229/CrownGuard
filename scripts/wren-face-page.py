@@ -2,8 +2,7 @@
 # usage: python3 scripts/wren-face-page.py <out.html> [notes.json]  (renders: tags rigwrenv14, rigwrenface<a-d>)
 import json, base64, sys, os
 import pathlib; R = str(pathlib.Path(__file__).resolve().parent.parent / ".shots") + "/"
-OPTS = [("rigwrenv14", "Today", ""), ("rigwrenfacea", "A. Today's face, remastered", ""), ("rigwrenfaceb", "B. A true profile", ""),
-        ("rigwrenfacec", "C. A fuller three-quarter", ""), ("rigwrenfaced", "D. The determined huntress", "")]
+OPTS = [("rigwrenv14", "Today", ""), ("rigwrenfacea", "A, as you saw it", ""), ("rigwrenfacea2", "A, with your three fixes", "")]
 notes = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}
 CLIPS = [("idle", "Standing (with a blink)"), ("walk", "Walking sideways"), ("heart", "Heartseeker (the long draw)")]
 data = []
