@@ -76,7 +76,7 @@ function snowLayer(S, W) {
       else if (cold < 0.8 && patch < 0.3 && h < 10 && sl < 0.3) isSnow = false;   // a bare patch blown clear
       // snow lying on the rock: blotches on its flatter parts and its north side (the patches' white tops), never
       // contour stripes
-      const sPatch = fbm(x / 7, y / 7, 633, 2) + (nz - 0.8) * 1.6 + north * 0.5 + (isSnow ? 0.12 : -0.1) + (cap ? 0.35 : 0);
+      const sPatch = fbm(x / 7, y / 7, 633, 2) + (nz - 0.8) * 1.6 + north * 0.5 + (isSnow ? 0.12 : -0.1);
       const lit = sd[0] ? nx * Math.sign(sd[0]) : -nx;
       if (crn > 0.3 && h > 12 + (fbm(x / 20, y / 20, 655, 2) - 0.5) * 3) {
         // the Greywall's corner (Fable's rule): snow is the ground; rock only on the stood-up, camera-facing faces,
@@ -117,8 +117,9 @@ function snowLayer(S, W) {
         snowy = 1; noTree = h > 9 + n1 * 3 ? 1 : 0;
         // two flat tones with one crisp edge, from the basin-scale aspect (Fable): lit, or in lee; the drifts one step
         const hr = W.heightAt, gx = hr(x + 10, y) - hr(x - 10, y), gy = hr(x, y + 10) - hr(x, y - 10);
-        const lee = (gx * sd[0] + gy * sd[1]) < -0.9 + (fbm(x / 16, y / 16, 645, 2) - 0.5) * 1.2;
-        t = lee || S.shade[k] ? 0.6 : 1.0;
+        const lee = (gx * sd[0] + gy * sd[1]) < -2.4 + (fbm(x / 16, y / 16, 645, 2) - 0.5) * 1.2;
+        const t0 = 0.96 + sunward * 1.6;                                  // the slope's own light, kept inside each tone
+        t = lee || S.shade[k] ? Math.min(0.6, Math.max(0.42, t0 - 0.36)) : Math.max(0.78, Math.min(1, t0));
         if (S.shade[k] && sl > 0.3) t = 0.4;
         if (px >= 2) {
           const dX = drift(x + e, y) - drift(x - e, y), dY = drift(x, y + e) - drift(x, y - e);
@@ -129,7 +130,7 @@ function snowLayer(S, W) {
         if (px >= 2 && t > 0.75 && h2(ax, ay, 647) < 0.012) t -= 0.25;
         t = clamp(t, 0.05, 1);
         c = step(SNOW, t);
-        if (px >= 2 && h2(ax, ay, 649) < (thin ? 0.06 : 0) + 0.05 * sstep(0.62, 0.5, cold)) c = step(h2(ax, ay, 653) < 0.5 ? TUND : FELL, 0.3);
+        if (px >= 2 && h2(ax, ay, 649) < (thin ? 0.035 : 0) + 0.05 * sstep(0.62, 0.5, cold)) c = step(h2(ax, ay, 653) < 0.5 ? TUND : FELL, 0.3);
       } else {
         // the thawed country: tundra on the floors, fell on the slopes, gravel at the water; in mottled patches
         const g = fbm(x / 11, y / 11, 651, 3);
