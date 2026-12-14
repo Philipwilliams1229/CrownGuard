@@ -764,7 +764,7 @@ const NECRO_REACH = 250;
 const freeRisen = (g, t, st, tms) => {
   let best = null;
   for (const e of g.enemies) {
-    if (!(e.revived || e.conjured) || e.dead || e.blockedBy || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.net) continue;
+    if (!(e.revived || e.conjured) || e.dead || e.blockedBy || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.net || e.slipUntil > tms) continue;
     if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && (!best || e.dist > best.dist)) best = e;
   }
   return best;
@@ -789,6 +789,8 @@ const raiseFrom = (g, killer, u, tms) => {
 // what his lasting xp (`baseXp`) and this battle's learning (`gain`) reach.
 // Each level tops him up and makes him a little more, and a level can wake his
 // second ability or call a follower; both then stay with him in every battle.
+// a wraith that takes no harm from its holder for this long slips the hold (see the enemy loop)
+const HAUNT_HOLD_MS = 15000, HAUNT_SLIP_MS = 6000;
 const levelHero = (g, b) => {
   const u = b.units[0];
   const want = heroLevelOf((b.baseXp || 0) + (b.gain || 0)).level;
@@ -855,7 +857,7 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
         u.targetId = null;
         let bd2 = RANGED_ENGAGE;
         for (const e of g.enemies) {
-          if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.crush || e.roadBlock || !(e.atk > 0)) continue;
+          if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.crush || e.roadBlock || !(e.atk > 0) || e.slipUntil > tms) continue;
           const dd = Math.hypot(e.x - u.x, e.y - u.y);
           if (dd < bd2) { bd2 = dd; held = e; }
         }
@@ -1247,7 +1249,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         if (!target) {
           let best = fightsDead ? freeRisen(g, t, st, tms) : null, bestDist = -1;
           if (!best) for (const e of g.enemies) {
-            if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.net) continue;
+            if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.net || e.slipUntil > tms) continue;
             if (e.crush && u.flankOf === e.id && u.flankUntil > tms) continue;   // the ram that just trampled him: he takes its flank instead (below)
             if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && e.dist > bestDist) { bestDist = e.dist; best = e; }
           }
@@ -2235,6 +2237,15 @@ export function updateGame(g, dt) {
       // the shock that stop everything else
       // (a standing shield shrugs off every status: stun and slow do nothing to a shielded foe)
       const stunned = e.stunUntil > tms && !e.immStun && !(e.guard > 0);
+      // A wraith held by steel it can't feel slips the hold: HAUNT_HOLD_MS with no
+      // harm taken and it passes through its holder, and no one can hold it again
+      // for HAUNT_SLIP_MS. Without this a hero who outheals its claw (a lasting
+      // level, 2026-12-14) held it for ever and the wave never ended.
+      if (e.haunts && e.blockedBy && e.engaged) {
+        if (e.holdAt == null || e.hp < e.holdHp - 0.5) e.holdAt = tms;
+        e.holdHp = e.hp;
+        if (tms - e.holdAt > HAUNT_HOLD_MS) { releaseEnemy(g, e); e.slipUntil = tms + HAUNT_SLIP_MS; e.holdAt = null; }
+      } else e.holdAt = null;
       // a gryphon at war with a war-eagle hangs in the air to fight her
       const held = (e.blockedBy && e.engaged) || !!e.airFight || !!e.seized || e.pinUntil > tms || !!e.net;   // (e.net: in the Masons' net)   // (e.pinUntil: the Gate Ballista's chain harpoon)   // (e.seized: in a sea monster's grip, serpent.js)
       // ---- the river road ----
