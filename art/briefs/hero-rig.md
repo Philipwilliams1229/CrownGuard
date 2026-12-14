@@ -573,3 +573,6 @@ frames 0-6); his sword, shield and cape edges cover no foot; the sway kept. 0 pr
 **ALDRIC IS DONE** (owner, 2026-12-14: "fawk yeah. hes done"). His approved set is `concept/hero-rig-aldric.js` + `-cut.js` as of
 this commit (red; face-on helm toward us; the 9 x 8 pads everywhere, turning with the arm; the 12 x 19 gold-rimmed shield; feet 7 wide
 under the shin; faulds over the thighs; planted back foot). Page: https://claude.ai/artifact/Dm6qs4RFW63379xU75JX3w. Don't change him unasked.
+After done, owner: "make his cape like 2 pixels wider? makes him look like hs got a gimp arm. forward and away views". The lead widened the
+half-cape's outer edge 2 px top to hem toward / away (`cw = 2` in drawView; the fold 1.2 px out). Final is now `-v14.js` (+ `-cut-v14.js`);
+republished (notes `-hale-12.json`).
