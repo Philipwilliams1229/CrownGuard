@@ -141,10 +141,12 @@ export const drawSide = (sh, F) => {
   };
   leg(hF, kF, anF, 3); leg(hN, kN, anN, 4);
   // the coat: one shape from collar to hem along the spine (so it leans with him), the hem a beat behind his moves
-  const hem = cl(-vx * 0.8, -1.2, 1.2), hb = [hem, 0];
+  const hem = cl(-vx * 0.8, -1.2, 1.2);
+  // the skirt below the belt HANGS (world down), whatever his lean, shorter as he bends (it gathers over his thighs)
+  const B0 = at(P, 2.2, -4.8), B1 = at(P, 2.2, 4.4), hang = 7.6 - 3.2 * Math.abs(Math.sin(p.lean || 0));
   sh.poly([
-    at(C, 1.6, -3.4), at(C, 1.6, 2.6), at(C, -0.6, 5.0), at(P, 3.2, 4.3), add(at(P, -5.6, 5.2), hb), add(at(P, -6.6, 1.0), hb),
-    add(at(P, -5.6, -5.0), hb), at(P, 3.2, -4.6), at(C, -1.0, -5.8),
+    at(C, 1.6, -3.4), at(C, 1.6, 2.6), at(C, -0.6, 5.0), B1, add(B1, [0.9 + hem, hang]), add(add(B0, B1, 1), [0, 0]).map((v) => v / 2).map((v, i) => v + (i ? hang + 0.9 : hem)),
+    add(B0, [-0.6 + hem, hang]), B0, at(C, -1.0, -5.8),
   ], "fFv", 5, { ...COAT, lit: (i, j) => true });
   // the front opening of the coat (a dark line down from the collar to the hem), the belt, its buckle
   sh.line(at(C, 0.2, 2.9), at(P, -5.0, 3.7), "f", 5.02);
@@ -279,11 +281,11 @@ const RAP = [
 const LOAD = [
   { t: 0, p: hold(W0) },
   { t: 0.1, e: "io", p: hold([6, -17], { gF: [8, -17], rx: 0.4, sink: 0.8, lean: 0.25, twist: 0.9, down: 1, close: 1 }) },
-  { t: 0.3, e: "io", p: hold(LOAD_PICK, { gF: [LOAD_PICK[0] + 2.2, LOAD_PICK[1]], rx: 0.6, sink: 3.4, lean: 1.0, twist: 0.8, hy: 1, down: 1, close: 1 }) },
-  { t: 0.38, e: "io", p: hold(LOAD_PICK, { gF: [LOAD_PICK[0] + 2.2, LOAD_PICK[1]], rx: 0.5, sink: 3.2, lean: 0.95, twist: 0.8, hy: 1, down: 1, close: 1 }) },
+  { t: 0.3, e: "io", p: hold(LOAD_PICK, { gF: [LOAD_PICK[0] + 2.2, LOAD_PICK[1]], rx: -0.6, sink: 2.6, lean: 1.1, twist: 0.8, hy: 1, down: 1, close: 1 }) },
+  { t: 0.38, e: "io", p: hold(LOAD_PICK, { gF: [LOAD_PICK[0] + 2.2, LOAD_PICK[1]], rx: -0.5, sink: 2.4, lean: 1.05, twist: 0.8, hy: 1, down: 1, close: 1 }) },
   { t: 0.55, e: "io", p: hold([5, -23], { gF: [7, -23], rx: 0.2, sink: 0.8, lean: 0.08, twist: 0.8, close: 1 }) },
-  { t: 0.72, e: "in3", p: hold([7.5, -40], { gF: [9.5, -40], rx: 0.6, sink: 0, rise: 1.5, lean: -0.04, twist: 0.8, hy: -1, close: 1 }) },
-  { t: 0.84, e: "out", p: hold([7, -38.5], { gF: [9, -38.5], rx: 0.4, rise: 1.2, lean: -0.06, twist: 0.8, hy: -1, close: 1 }) },
+  { t: 0.72, e: "in3", p: hold([9.5, -38.5], { gF: [11, -39.2], rx: 0.8, sink: 0, rise: 1.5, lean: -0.04, twist: 0.8, hy: -1, close: 1 }) },
+  { t: 0.84, e: "out", p: hold([9.5, -37], { gF: [11, -37.6], rx: 0.6, rise: 1.2, lean: -0.06, twist: 0.8, hy: -1, close: 1 }) },
   { t: 1, e: "io", p: hold(W0) },
 ];
 SIDE.winchRap = clip(8, 620, false, (ph) => ({ ...R.sampleKeys(RAP, ph), gF: far(W0), grip: W0 }), 0.58);

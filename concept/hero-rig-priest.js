@@ -97,8 +97,8 @@ const HAT = [
   "......aPa....",
   "......aPOa...",
   ".....aPOOa...",
-  "..a..aPOOOa..",
-  ".aoa.aPOOOa..",
+  ".....aPOOOa..",
+  "..aa.aPOOOa..",
   ".aoOaPOOOOa..",
   ".aoOPOOOOOoa.",
   ".aoOOOOOxOoa.",
@@ -106,15 +106,15 @@ const HAT = [
   ".aaaaaaaaaaa.",
 ];
 const FACE = [
-  "..aEEkkkkSa..",
-  "..aEeaakaaa..",
+  "..aEkkkkkSa..",
+  "..aEkaakaaa..",
   "..aEewiSwia..",
-  "..aEekSSSsSa.",
-  "..aeeSSSSsa..",
-  "...aeaSrSsa..",
-  "....aasssa...",
+  "..aeskSSSsSa.",
+  "..aesSSSSsa..",
+  "...aaSSrSsa..",
+  "....asssssa..",
 ];
-const FACE_BL = FACE.map((r, j) => (j === 1 ? "..aEekkkkSa.." : j === 2 ? "..aEeaaSaaa.." : r));
+const FACE_BL = FACE.map((r, j) => (j === 1 ? "..aEkkkkkSa.." : j === 2 ? "..aEeaaSaaa.." : r));
 const HEAD = [...HAT, ...FACE], HEAD_BL = [...HAT, ...FACE_BL];
 // the charm: a gold ring holding the gem (the gem's glint upper left); it sits on the staff's top
 const CHARM = [
@@ -194,8 +194,8 @@ export const drawSide = (sh, F, o = {}) => {
 
   // the alb: shoulders, a nipped waist, a hem that flares; the accent band at its foot
   const hemY = -2.2, hemF = P[0] + 8.6, hemB = P[0] - 9, wy = P[1] - 2;
-  const alb = sh.poly([[C[0] - 4.4, C[1] - 0.5], [C[0] + 4.6, C[1] - 0.5], [C[0] + 5, C[1] + 3], [P[0] + 4.2, wy], [P[0] + 5.6, P[1] + 7],
-    [hemF, hemY], [hemB, hemY + 0.2], [P[0] - 6.6, P[1] + 7], [P[0] - 4.4, wy], [C[0] - 5.2, C[1] + 3]], ALB, 3, { body: "alb" });
+  const alb = sh.poly([[C[0] - 5, C[1] - 0.5], [C[0] + 5, C[1] - 0.5], [C[0] + 5.6, C[1] + 3], [P[0] + 4.4, wy], [P[0] + 5.6, P[1] + 7],
+    [hemF, hemY], [hemB, hemY + 0.2], [P[0] - 6.6, P[1] + 7], [P[0] - 4.8, wy], [C[0] - 6, C[1] + 3]], ALB, 3, { body: "alb" });
   // the hem band: the alb's two bottom rows, accent (lit left of the middle); the girdle: two rows of metal at the waist
   const low = new Map(), gy = Math.round(sh.gy(wy));
   for (const k of alb.cells.keys()) { const i = k % sh.w, j = (k - i) / sh.w; if (!low.has(i) || j > low.get(i)) low.set(i, j); }
@@ -230,8 +230,8 @@ export const drawSide = (sh, F, o = {}) => {
   sleeve(sh, sN2, eN2, hdN, 6.4, { sep: true, bare: p.bare || 0, droop: (p.droop ?? 1.2) + Math.max(0, -swing) * 0.5, sway });
   // the shoulder cape (the accent) over both shoulders and the near arm's root, closed by a gold clasp under the chin
   const br = p.breath || 0;
-  sh.poly([[C[0] - 3.4, C[1] - 1.4 - br], [C[0] + 3, C[1] - 1.4 - br], [C[0] + 5.2, C[1] + 0.6 - br], [C[0] + 5.6, C[1] + 3.6], [C[0] + 3.6, C[1] + 5],
-    [C[0] - 0.5, C[1] + 5.6], [C[0] - 4.4, C[1] + 5.4], [C[0] - 6.2, C[1] + 4.2], [C[0] - 5.8, C[1] + 0.6 - br]], TRIM, 6.45, {});
+  sh.poly([[C[0] - 3.6, C[1] - 1.6 - br], [C[0] + 3, C[1] - 1.6 - br], [C[0] + 5.8, C[1] + 0.2 - br], [C[0] + 6.6, C[1] + 3.4], [C[0] + 4.4, C[1] + 5.2],
+    [C[0] - 0.5, C[1] + 5.8], [C[0] - 5, C[1] + 5.6], [C[0] - 7.2, C[1] + 4.2], [C[0] - 6.8, C[1] + 0.4 - br]], TRIM, 6.45, {});
   sh.stamp([".aa.", "aGga", ".aa."], C[0] + 3.4, C[1] - 0.2 - br, 6.47, { ax: 1, ay: 1 });
   // the hand: a fist on the staff, or the open palm raised
   const open = (p.open || 0) > 0.5;

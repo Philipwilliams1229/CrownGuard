@@ -88,7 +88,7 @@ const HEAD_C = [
   "..azzaSaaSaaSa..",
   "..aZzaSwiSSiSa..",
   "..azZaSSSSSSSka.",
-  "...azasSSSoSSa..",
+  "...azasSSSSoSa..",
   "....aasssSSa....",
   "......aaaa......",
 ];
@@ -107,7 +107,7 @@ const HEAD_W = [
   "..aqQaSaaSaaSa..",
   "..aqQaSwiSSiSa..",
   "..aqqaSSSSSSSka.",
-  "..aqqasSSSoSSa..",
+  "..aqqasSSSSoSa..",
   "...aqqasssSSa...",
   "....aqqqaaaa....",
 ];
