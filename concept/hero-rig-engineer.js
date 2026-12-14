@@ -284,7 +284,7 @@ export const SIDE = {
 // the rap's keys (the far fist stays on the handle)
 const RAP = [
   { t: 0, p: hold(W0) },
-  { t: 0.4, e: "io", p: hold(W0, { gN: [PEG[0] + 2.4, PEG[1] - 4.6], rx: 0.9, lean: -0.03, rise: 0.8, twist: 1.2, hy: -1 }) },
+  { t: 0.4, e: "io", p: hold(W0, { gN: [PEG[0] - 4.2, PEG[1] + 3.6], rx: 0.4, lean: -0.05, twist: 0.9, hy: 0, close: 1 }) },  // drawn back to the chest, a jab (a raised fist sat in front of his face)
   { t: 0.58, e: "in3", p: hold(W0, { gN: PEG, rx: 1.3, lean: 0.06, sink: 0.8, twist: 1.2, hy: 1 }) },
   { t: 0.74, e: "out", p: hold(W0, { gN: [PEG[0] + 0.4, PEG[1] - 1.8], rx: 1.1, lean: 0.04, twist: 1.1 }) },
   { t: 1, e: "io", p: hold(W0) },
