@@ -352,6 +352,7 @@ export default {
     { name: "Fox Pond", x: 318, y: 827, rx: 9, ry: 5, minor: true },   // round 6: Foxmere stands on the drawn march
     { name: "Oak Pond", x: 262, y: 829, rx: 9, ry: 5, minor: true },   // round 6: Oakmere Hollow likewise
     { name: "Moor Tarn", x: 912, y: 720, rx: 9, ry: 5, minor: true },   // round 6: Undercliff stands on the drawn coil
+    { name: "Frostpool", x: 1112, y: 566, rx: 9, ry: 5, minor: true },   // round 6: Frostmere stands on the drawn march by the Drake
     { name: "Lantern Tarn", x: 1124, y: 1242, rx: 8, ry: 5 },
     { name: "Bergwater", x: 1225, y: 575, rx: 16, ry: 9 },
     { name: "Saltgrave Pool", x: 1238, y: 1166, rx: 10, ry: 6 },
@@ -506,6 +507,10 @@ export default {
   story: {
     iron: ["ir1", "muster", "ir2", "brinewick", "kestrel", "blackcliff", "undercliff", "ironmouth", "gallowscross", "ir4",
       "crowstair", "wardenmoor", "ir3", "coldwater", "ir5"],
+    // Rimewater (owner's second drawing): along the north coast, down the east side to the glacier, the Aldwater's bend,
+    // the Drake, then south and east to the Jarl's Ness
+    rime: ["frostwake", "icefjord", "skerryway", "whalebone", "wolfsound", "sealrocks", "saltreach", "glacierfoot", "runestead",
+      "drakesfell", "frostmere", "bergwater", "krakenfirth", "skaldhold", "jarlsfjord"],
   },
 
   pos: {
@@ -525,20 +530,20 @@ export default {
     cinderholt: [548, 367],  // round 6: on the owner's drawn march
     gw5: [612, 272],  // round 6: on the owner's drawn march
     frostwake: [838, 175],     // at the Frost Notch's head, over the pass
-    skerryway: [880, 100],
-    icefjord: [950, 175],
-    whalebone: [1012, 140],
-    frostmere: [1040, 240],
-    runestead: [1120, 290],
-    wolfsound: [1200, 318],
-    glacierfoot: [1185, 385],  // the Aldwater's glacier
-    sealrocks: [1242, 462],
-    saltreach: [1280, 535],
-    bergwater: [1205, 560],
-    drakesfell: [1150, 620],
-    krakenfirth: [1212, 706],
-    skaldhold: [1215, 805],    // at the head of Skald Inlet
-    jarlsfjord: [1296, 768],   // at the Jarl's Fjord's head, over the Hoarfirth
+    skerryway: [1022, 151],  // round 6: on the owner's second drawn march
+    icefjord: [940, 141],  // round 6: on the owner's second drawn march
+    whalebone: [1099, 153],  // round 6: on the owner's second drawn march
+    frostmere: [1113, 582],  // round 6: by the Frostpool on the Drake (the lake named Frostmere is off the march)
+    runestead: [1090, 443],  // round 6: on the owner's second drawn march
+    wolfsound: [1185, 168],  // round 6: on the owner's second drawn march
+    glacierfoot: [1176, 371],  // round 6: the jarl's ring-fort under the glacier, on the Aldwater's source (level 8 in map order)
+    sealrocks: [1215, 247],  // round 6: on the owner's second drawn march
+    saltreach: [1197, 305],  // round 6: on the owner's second drawn march
+    bergwater: [1182, 584],  // round 6: by the Bergwater
+    drakesfell: [1044, 531],  // round 6: on the Aldwater's bend
+    krakenfirth: [1220, 744],  // round 6: on the owner's second drawn march
+    skaldhold: [1265, 770],  // round 6: on the owner's second drawn march
+    jarlsfjord: [1312, 770],  // round 6: on the Jarl's Ness, the owner's red ring
     hl1: [1160, 1135],         // the Grave Road, up from the fen's shore across the Hoarfirth
     saltgrave: [1255, 1145],
     hl2: [1345, 1205],

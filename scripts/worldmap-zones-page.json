@@ -1,38 +1,38 @@
 {
  "notes": [
   [
-   "Done from your drawing: the Greenwood.",
-   "Its fifteen levels now follow your white line from the far south to the north tip. The first level sits a little up the line from your yellow ring and the last a little below your red ring, so each can stand clear of the shore. Two small ponds were added on the line for the two lake levels (Foxmere and Oakmere Hollow)."
+   "All three marches follow your drawings now.",
+   "The Greenwood from the far south to the north tip; the Rimewater along the north coast, down to the glacier, round the river's bend and out to the Jarl's Ness; the Crownlands along the south shore to the Marshal's wall, by boat to the island, by boat to the bay's head, then the coil in to the Citadel. The Hollowfen is unchanged."
   ],
   [
-   "Done: the valley is Greenwood.",
-   "The dashed border now runs down the green valley's east edge."
+   "Levels were reordered in two zones.",
+   "To keep each level on its own kind of water, the Crownlands and the Rimewater levels are in a new order along your lines; the tables show it. This is the order on the map only: the game still plays today's order until you say."
   ],
   [
-   "Done: boat to the fen.",
-   "The Rimewater to Hollowfen step is a boat crossing from the Jarl's Ness."
+   "New level 8 seats.",
+   "The mid-zone boss seat is now Ironmouth in the Crownlands (on the river above Kingshold) and stays Glacier Foot in the Rimewater. Kestrel Head is the island fight, the 5th Crownlands level."
   ],
   [
-   "Not moved yet: the Rimewater.",
-   "Your line runs down the middle of the snow country, but three of its levels are coast boards (Whalebone Bay, the Seal Rocks, Saltreach) and one is a lake (Bergwater). They cannot stand inland, so today's stops are kept: same start and finish as your line, but the middle swings out to the east coast."
+   "Small lakes added.",
+   "Four small lakes were added so lake levels on your lines have a lake: two in the Greenwood (Foxmere, Oakmere Hollow), one in the Crownlands (Undercliff), one in the Rimewater (Frostmere)."
   ],
   [
-   "Not moved yet: the Crownlands.",
-   "Your route (south shore, the wall, boat to the island, boat to the north shore, the coil in to the Citadel) does not match the order of the Crownlands' levels by water, and the coil is longer than the levels left can cover. See the questions below."
+   "Long marches.",
+   "Eleven legs are longer than the usual 110 map units: three at the Greenwood's north end, five round the Crownlands' coil (up to 135), and three in the Rimewater, the longest 164 from Bergwater down to the Kraken Firth. One Rimewater leg (Wolfsound to the Seal Rocks) crosses the end of a mountain range, as your line does; it would be painted as a pass."
   ],
   [
-   "Long legs.",
-   "The last three Greenwood legs are 112 to 120 map units, a little over the usual 110, because the shore level (Ravenscar) and the north tip are far apart."
+   "Boats.",
+   "Three crossings are by boat: the Jarl's Ness to the fen, the south shore to the island, and the island to the bay's head."
   ],
   [
-   "Water.",
-   "Each level sits on the kind of water its battle board has (river, lake, coast or dry); the tables list it."
+   "Not checked.",
+   "Only the plan was redrawn. The ground painting under it is the same picture as before; the four new small lakes are not painted in yet."
   ]
  ],
  "asks": [
-  "Is the Greenwood march right now?",
-  "Rimewater: is it fine that the middle of the march swings out to the east coast for its coast levels?",
-  "Crownlands, pick one: (A) keep the levels in today's order and let me bend your route to fit their water, with one coast level on the island; (B) keep your route and let me reorder the Crownlands levels along it (this changes the order they are played in that zone; Kestrel Head would be the island fight); (C) keep both, and some Crownlands battle boards get new water later.",
-  "Crownlands: may the coil be shorter (skip its western lobe), or are a few long marches fine?"
+  "Do the three marches match what you drew?",
+  "Is Ironmouth right as the Crownlands' mid-zone boss seat, or should the seat be the island (Kestrel Head)? The island is the 5th stop on your route, so making it the 8th would mean three more levels before it on the south shore.",
+  "Are the reordered levels fine as the order to play each zone in later, or is this the map's order only?",
+  "When this is right, say go and the Greenwood gets painted first."
  ]
 }

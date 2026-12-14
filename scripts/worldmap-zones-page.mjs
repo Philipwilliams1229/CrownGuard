@@ -12,10 +12,12 @@ const OUT = q.out, DIR = OUT.replace(/[^/]+$/, ""), TMP = DIR + "tmp/"; fs.mkdir
 const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const L = (await import(ROOT + "concept/worldmap/layout-final.js")).default, W0 = L.size.w, H0 = L.size.h;
 const LV = JSON.parse(fs.readFileSync(ROOT + "concept/worldmap/levels.json", "utf8"));
-const CONT = SH + "continent_noon_z2_pc.png", PPU = 2, PRE = "z2_";
+const CONT = SH + "continent_noon_z2_pc.png", PPU = 2, PRE = "z3_";
 // the story's order; region ids in the layout (the Crownlands' levels are the "iron" chapter)
 const CH = [["greenwood", "greenwood", "The Greenwood", "#2f8f3a"], ["rime", "rime", "The Rimewater", "#2c6fb5"], ["hollow", "hollow", "The Hollowfen", "#7a45a8"], ["iron", "crown", "The Crownlands", "#b03a2e"]];
-const stopsOf = (id) => LV.filter((l) => l.chapter === id).map((l, i) => ({ ...l, n: i + 1, p: L.pos[l.id] })).filter((s) => s.p);
+const orderOf = (id) => { const all = LV.filter((l) => l.chapter === id), o = L.story && L.story[id]; return o ? o.map((k) => all.find((l) => l.id === k)) : all; };
+const isBoat = (a, b) => (L.boats || []).some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+const stopsOf = (id) => orderOf(id).map((l, i) => ({ ...l, n: i + 1, p: L.pos[l.id] })).filter((s) => s.p);
 const water = (s) => (s.coast ? "coast" : s.river ? "river" : s.pond ? "lake" : "dry");
 let n = 0; const PICS = {}, MAN = {};
 const add = (id, rect, scale) => { const o = `${TMP}z${n++}.webp`, [x0, y0, x1, y1] = rect;
@@ -30,9 +32,13 @@ function overlay(rect, k, only) { // k = label scale (1 on the continent, bigger
   s += "</g>";
   const link = []; // the march from one zone's last stop to the next zone's first
   CH.forEach(([id], i) => { if (i) { const a = stopsOf(CH[i - 1][0]).at(-1), b = stopsOf(id)[0]; if (a && b) link.push([a.p, b.p]); } });
+  for (const pl of L.places || []) if (pl.pts) s += `<polyline points="${pl.pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="#111" stroke-width="${6 * k}" stroke-linecap="round"/><text x="${pl.x - 8 * k}" y="${pl.y}" text-anchor="end" font-size="${8.6 * k}" font-weight="600" fill="#fff" stroke="#10151c" stroke-width="${2.6 * k}" paint-order="stroke" font-family="system-ui,sans-serif">${esc(pl.name)}</text>`;
   for (const [a, b] of link) s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-width="${2 * k}" stroke-dasharray="${2 * k} ${5 * k}" stroke-linecap="round" opacity=".9"/>`;
-  for (const [id, , , col] of CH) { const st = stopsOf(id), pts = st.map((x) => x.p.join(",")).join(" "), dim = only && only !== id ? .45 : 1;
-    s += `<g opacity="${dim}"><polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${5 * k}" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${2.6 * k}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  for (const [id, , , col] of CH) { const st = stopsOf(id), dim = only && only !== id ? .45 : 1;
+    s += `<g opacity="${dim}">`;
+    for (let i = 1; i < st.length; i++) { const a = st[i - 1], b = st[i], pts = a.p.join(",") + " " + b.p.join(",");
+      s += isBoat(a.id, b.id) ? `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${3 * k}" stroke-dasharray="${2 * k} ${6 * k}" stroke-linecap="round"/>`
+        : `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${5 * k}" stroke-linecap="round" opacity=".9"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${2.6 * k}" stroke-linecap="round"/>`; }
     for (const x of st) { const boss = x.n === st.length, mid = x.n === 8, r = (boss ? 12 : mid ? 10.5 : 8.5) * k;
       s += `<g transform="translate(${x.p[0]},${x.p[1]})">${boss || mid ? `<circle r="${r + 2.5 * k}" fill="none" stroke="#f2c230" stroke-width="${2 * k}"/>` : ""}<circle r="${r}" fill="${col}" stroke="#fff" stroke-width="${1.8 * k}"/><text y="${3.5 * k}" text-anchor="middle" font-size="${(boss ? 11.5 : 9.5) * k}" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">${x.n}</text><text y="${(boss ? 25 : 21) * k}" text-anchor="middle" font-size="${8.6 * k}" font-weight="600" fill="#fff" stroke="#10151c" stroke-width="${2.6 * k}" paint-order="stroke" font-family="system-ui,sans-serif">${esc(x.short || x.name)}</text></g>`; }
     s += "</g>"; }
@@ -57,7 +63,7 @@ ${DRAW_CSS}
   <header style="display:flex;flex-direction:column;gap:10px">
     <div class="eyebrow">Crownguard world map · zones, levels and paths</div>
     <h1>Where everything goes</h1>
-    <p>The four zones, all sixty levels and the march between them, laid over the map as it stands. Nothing here is painted in yet: this is the plan the painting will follow, so move anything now. Numbers are each zone's levels in order. A gold ring marks a zone's level 8 (the mid-zone boss) and its last level (the boss). The dotted white line is the march from one zone to the next.</p>
+    <p>The four zones, all sixty levels and the march between them, laid over the map as it stands. Nothing here is painted in yet: this is the plan the painting will follow, so move anything now. Numbers are each zone's levels in order. A gold ring marks a zone's level 8 (the mid-zone boss) and its last level (the boss). A dotted white line is a boat crossing or the step from one zone to the next. The black bar is the Marshal's wall.</p>
     <p>Order shown is the story's: the Greenwood, then the Rimewater, then the Hollowfen, then the Crownlands. The game still plays them in today's order (Greenwood, Crownlands, Hollowfen, Rimewater) until you say to change it.</p>
   </header>
   <section class="panel how"><p><b>You can draw on every picture.</b> ${esc(DRAW_HOWTO)} To move a level, circle it and draw an arrow to its new spot, or pin a note.</p></section>

@@ -270,3 +270,6 @@ THE NORTH COAST by (940,140) and (1100,150) to (1210,170), south down the east s
 (1165,330), then down the Aldwater's bend south-west to (1045,520), east along the Drake to (1170,620),
 south to (1180,740), east to the Jarl's Ness (1305,772). The east-coast swing by the Seal Rocks and
 Saltreach is NOT on it.
+Done the same day: both zones laid on the drawn routes with reordered levels (`story`, `boats` in
+`layout-final.js`); see CLAUDE.md "The marches re-laid on the owner's drawings" for orders, seats, lakes and
+warnings. Page Version 8.
