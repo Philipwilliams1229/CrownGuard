@@ -12,7 +12,7 @@
 //     pinned to a whole-pixel origin, instead of three stamps that swapped;
 //   - the trunk's stamps shift on DIFFERENT frames: hips on P, chest a third of a beat late, head two thirds late (a
 //     follow-through and it spreads each whole-pixel jump over three frames instead of one);
-//   - ponytail, feather, cloak hem and skirt are driven by damped SPRINGS integrated over the clip (looping clips run
+//   - braid, feather, cloak hem and skirt are driven by damped SPRINGS integrated over the clip (looping clips run
 //     to steady state first), so they lag, overshoot and settle instead of following a sine a fixed beat behind.
 import { R, bake, checkSide, Sheet, straightWalk } from "./hero-rig.js";
 import { LEGEND as LW, FX as FXW, BONES as BW, raiseHat, HEAD_AY, CAPE, cowlize, softSeam } from "./hero-rig-wren.js";
@@ -316,7 +316,7 @@ const CLIPS0 = {
     ]), ph))),
   },
   // nod: a small lift, the head dips twice, the eyes lowered (half lid) on the first, shut on the second (a sure yes), the chest answers
-  // each dip a beat late (leans in, sinks), the feather and ponytail thrown by the head's spring.
+  // each dip a beat late (leans in, sinks), the feather and braid thrown by the head's spring.
   nod: {
     n: 16, ms: 1300, loop: false, lag: 0.05, bones: BONES, dl: [60, 160], gain: [3, 2],
     pose: (ph) => tall(spread(R.sampleKeys(keyed([
