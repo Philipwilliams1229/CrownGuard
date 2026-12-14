@@ -137,7 +137,9 @@ const W = 92, H = 80, OX = 36.5;
 // 3.5 / 3 / 3 / 3.5 (thigh wide, the knee narrower, the greave flaring a little to the ankle), in mid steel (d / m / l, lit on its
 // upper-left edge), and a SMALL knee plate (r 1.8) welded into it (one harness: no line where they join), so the knee reads as a
 // gentle bend with a glint, not a pad
-const LEG_STEEL = "dml";
+// (owner, after the Aldric legs: "lighten up the steel"): Aldric's leg SHAPE, knee plate and feet, in Hale's own lighter steel (lit body,
+// a light patch, the dark only on the lower-right edge), so the legs read about as light as his breastplate
+const LEG_STEEL = { d: "d", b: "l", l: "w" };
 const legPoly = (sh, pts, half, z, o) => {
   const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [-dy / L, dx / L]; };
   const ns = pts.map((pt, i) => { const a = nrm(pts[Math.max(0, i - 1)], pts[Math.min(pts.length - 1, Math.max(1, i))]), b = nrm(pts[Math.min(i, pts.length - 2)], pts[Math.min(pts.length - 1, i + 1)]); const m = [a[0] + b[0], a[1] + b[1]], L = Math.hypot(...m) || 1; return [m[0] / L, m[1] / L]; });
@@ -422,11 +424,11 @@ const liftLegs = (V) => {
   return V;
 };
 const drawView = (sh, F, s) => {
-  const V = liftLegs(viewPose(F, BONES, s, { sway: 0.1, hipW: 4.3, footW: 4.3 }))   /* the legs close together under him, as the idle stands */, { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
+  const V = liftLegs(viewPose(F, BONES, s, { sway: 0.1, hipW: 3.7, footW: 3.7 }))   /* owner: "a little less wide overall in the front and back views": the stance 4.3 -> 3.7 a side, the arms, pauldrons, trunk block and cape a half px to a px in */   /* the legs close together under him, as the idle stands */, { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
   // the near (halberd) arm HANGS from a pauldron seated level with the other one, down to the fist on the haft at his hip
-  const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 10, bob + 10.5], el = [tx + rs * 9, bob + 5.6], shN = [tx + rs * 8, bob + 0.9];   /* owner (v8, the halberd side): the upper arm hangs against the trunk, the haft close beside him, the fist at the end of a short forearm, no gap */   // the idle's span: pauldrons stand out past the chest
+  const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 9.5, bob + 10.5], el = [tx + rs * 8.5, bob + 5.6], shN = [tx + rs * 7.5, bob + 0.9];   /* owner (v8, the halberd side): the upper arm hangs against the trunk, the haft close beside him, the fist at the end of a short forearm, no gap */   // the idle's span: pauldrons stand out past the chest
   // the far arm swings free, as in the side march (viewPose's arm: the hand rises and falls with its swing)
-  const fA = V.arms.find((q) => !q.near), shF = [tx + ls * 7.4, bob + 0.9], elF = [tx + ls * 8.7, (bob + 0.9 + fA.hd[1]) / 2 - 0.2], hdF = [tx + ls * 8.6, fA.hd[1]];   // the free arm hangs AGAINST his side (owner, v8: no green between arm and trunk)
+  const fA = V.arms.find((q) => !q.near), shF = [tx + ls * 6.9, bob + 0.9], elF = [tx + ls * 8.2, (bob + 0.9 + fA.hd[1]) / 2 - 0.2], hdF = [tx + ls * 8.1, fA.hd[1]];   // the free arm hangs AGAINST his side (owner, v8: no green between arm and trunk)
   const a = rs * 0.1, front = s > 0, p = sk.p;   // the game's views: the slanted haft seen end-on, leaning a touch out past the near shoulder
   // the 360 Halberd Sweep's turned frames: the halberd held out LEVEL in both hands at his waist (p.yaw, as in the side view), his
   // left hand out from under the cape on it
@@ -442,10 +444,10 @@ const drawView = (sh, F, s) => {
   // longer at the back), a fold line down it, the lining a darker line inside the inner edge; the straps cross the chest / back
   // from that shoulder to the other hip
   const knee = P[1] * 0.45, zc = Math.max(Z.paulF, Z.armF, Z.fistF * (front ? 0 : 1)) + 0.1;
-  sh.poly([[tx + ls * 3.2, bob - 2.2], [tx + ls * 8.4, bob - 2.6], [tx + ls * 12.4, bob - 0.4], [tx + ls * 13.4 + tip * 0.4, bob + 6], [tx + ls * 13.8 + tip, knee - 1 + Math.abs(tip) * 0.2],
-    [tx + ls * 10 + tip, knee + 0.6], [tx + ls * 5.4 + tip * 0.6, knee + 2], [tx + ls * 4.6 + tip * 0.3, bob + 8], [tx + ls * 3.4, bob + 2]], "bBc", zc, { body: "cape" });
+  sh.poly([[tx + ls * 3.2, bob - 2.2], [tx + ls * 7.9, bob - 2.6], [tx + ls * 11.6, bob - 0.4], [tx + ls * 12.5 + tip * 0.4, bob + 6], [tx + ls * 12.9 + tip, knee - 1 + Math.abs(tip) * 0.2],
+    [tx + ls * 9.4 + tip, knee + 0.6], [tx + ls * 5.4 + tip * 0.6, knee + 2], [tx + ls * 4.6 + tip * 0.3, bob + 8], [tx + ls * 3.4, bob + 2]], "bBc", zc, { body: "cape" });
   sh.line([tx + ls * 5.4, bob + 3], [tx + ls * 5.8 + tip * 0.5, knee + 0.6], "b", zc + 0.01);              // the lining inside the turned edge
-  sh.line([tx + ls * 9.4, bob + 2], [tx + ls * 9.8 + tip * 0.7, knee - 0.6], "b", zc + 0.01);              // a fold
+  sh.line([tx + ls * 8.8, bob + 2], [tx + ls * 9.2 + tip * 0.7, knee - 0.6], "b", zc + 0.01);              // a fold
   for (const d of [0, 3.4]) sh.tube([[tx + ls * 4.4, bob + 1 + d], [tx + rs * 5.2, P[1] - 8.4 + d]], 1.3, "nNN", Z.torso + 0.06, { lit: () => true });
   const tw = R.clamp((sw(F.ph - 0.1) - sw(F.ph - 0.25)) * 3, -3.5, 3.5);
   let lv = null;
@@ -464,14 +466,14 @@ const drawView = (sh, F, s) => {
   }
   // the skirt: its two hem corners ride the knees (a lifted knee lifts its side of the hem)
   const [lA, lB] = V.legs, hem = (l) => P[1] - 0.6 - Math.min(2, l.lift * 0.5);
-  const left = lA.side < 0 ? lA : lB, right = lA.side < 0 ? lB : lA, w = 7.2;
+  const left = lA.side < 0 ? lA : lB, right = lA.side < 0 ? lB : lA, w = 6.9;   // (was 7.2: the narrower front / back)
   sh.poly([[tx - w + 0.4, P[1] - 9.5], [tx + w - 0.4, P[1] - 9.5], [sx * 0.5 + w + 0.3, hem(right) - 0.4], [sx * 0.5 + 1.5, hem(right) + 0.4], [sx * 0.5 - 1.5, hem(left) + 0.4], [sx * 0.5 - w - 0.3, hem(left) - 0.4]], "bBc", Z.skirt, { body: "skirt" });
   sh.line([sx * 0.5 - w + 1, hem(left) - 0.6], [sx * 0.5 + w - 1, hem(right) - 0.6], "G", Z.skirt + 0.01);
   // the TRUNK BLOCK (owner, v8: "his left side ... goes in a lot, makes him look skinny"; "his back should be the same width as his
   // waist ... make his upper back a bit wider ... the shoulders don't float off"): plate 15 px wide from under the pauldrons straight
   // down to the tabard, under the chest / back stamp, so the silhouette from shoulder to hip is one solid block and the pauldrons
   // sit on its top corners
-  sh.poly([[tx - 7.6, bob - 0.6], [tx + 7.6, bob - 0.6], [tx + 7.6, P[1] - 8.6], [tx - 7.6, P[1] - 8.6]], STEEL_M, Z.torso - 0.05);
+  sh.poly([[tx - 7.1, bob - 0.6], [tx + 7.1, bob - 0.6], [tx + 7.1, P[1] - 8.6], [tx - 7.1, P[1] - 8.6]], STEEL_M, Z.torso - 0.05);
   if (front) {
     sh.stamp(CHEST, tx, bob, Z.torso, { ax: 5, ay: 2 });
     sh.stamp(PAUL_F, shF[0], shF[1], Z.paulF, { ax: 2, ay: 2 });
