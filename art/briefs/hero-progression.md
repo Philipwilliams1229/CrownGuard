@@ -45,8 +45,10 @@ BUILT the same day (see "How it works"); pending the owner's playtest. "The curv
   takes the larger of its kept baseXp and the profile's. Every hero NOT on the field learns
   `BENCH_SHARE` 0.5 of the fielded heroes' mean.
 - **Stats:** `heroStats(key, level, talents)` reads `heroPower(level)` = 3 + (L-1) x 11/29, the old
-  per-battle level a lasting level stands for (level 1 = the old 3, level 30 = the old 14), so the
-  `perLevel` slopes are unchanged.
+  per-battle level a lasting level stands for (level 1 = the old 3, level 30 = the old 10;
+  `POWER_FROM` / `POWER_TO`), so the `perLevel` slopes are unchanged.
+- **Wraiths slip a hold** they take no harm from for 15 s (update.js `HAUNT_HOLD_MS`), unholdable 6 s:
+  a high-level hero outhealed a wraith's claw and held it for ever (a stuck wave in the sims).
 - **Abilities:** the second wakes at lasting level `ABIL2_AT` 3. **Followers:** `RETINUE_AT` 10 and 20,
   from the first wave (kit.js; every hero's sheet reads them).
 - **Valor:** `VALOR_PER_LEVEL` 8 a level gained, `VALOR_FIRST_WIN` 3 to each hero on the field in a
@@ -97,3 +99,15 @@ the campaign (294 maxes a hero's talents), a benched one ~130-150.
 **Balance to check when built:** the hero is now flat across a map (today he starts at 1 and ends at
 9-15), and followers march from wave 1 once earned. Sim each chapter with the hero at the level the
 0.35 row gives there (`sim.mjs --hero-level N`, to add) against today's numbers before the owner plays.
+
+## Measured (2026-12-14)
+
+`--all --endure`, better doctrine per level, castle damage summed per chapter, before (heroes climbing
+from 1 each battle) -> after (each hero at `--hero-level auto`). Seeds 1+2 with `POWER_TO` 14:
+Greenwood 9702 -> 9262, Iron 36063 -> 31889, Hollow 30382 -> 21463, Rime 16496 -> 13860 (every level
+held; the Reedmaze stuck once, fixed by the wraith rule). Seed 1 with `POWER_TO` 10 (what is in the
+game): Iron 18272 -> 16000, Hollow 15376 -> 11896, Rime (13 levels) 8099 -> 7152, so the later
+chapters still run 10-25% easier. Power barely moved Iron: most of the ease is the FOLLOWERS riding out
+from wave 1 (one from level 10, two from 20) where today's hero earned his first only near a map's end.
+Levers if the owner finds it soft: `RETINUE_AT` (e.g. 15 / 25), `POWER_TO`, `EXPECTED_SHARE` (how
+high the sims seat the hero), or the levels' own crowds. The sims never fire abilities.

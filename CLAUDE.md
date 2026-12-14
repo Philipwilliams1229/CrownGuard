@@ -1427,12 +1427,14 @@ bands.js; `xp` on his profile record). A cleared wave teaches every hero on the 
 that wave's `killXp` pool (update.js `heroesLearn`; kills per chapter swing 3-7x, the share does not); heroes left
 at the castle learn `BENCH_SHARE` 0.5 of the fielded mean. Banked like hall XP when a campaign battle ends or is
 left (CrownguardGame.jsx `bankHeroes`: the band's `gain` moves into `baseXp` in the band, retry snapshot and
-checkpoint). `heroPower(L)` maps a lasting level onto the old per-battle stats (1 -> old 3, 30 -> old 14). The
+checkpoint). `heroPower(L)` maps a lasting level onto the old per-battle stats (1 -> old 3, 30 -> old 10). The
 second ability at `ABIL2_AT` 3, followers at `RETINUE_AT` 10 / 20 from the first wave (heroes/kit.js). Valor:
 `VALOR_PER_LEVEL` 8 a level gained + `VALOR_FIRST_WIN` 3 a first win (profile.js `bankHeroXp`). Old saves are
 seeded once (`seedHeroXp`, `heroXpV`) from the furthest level cleared. Free Play's "Hero level" (`heroAt`): 0 =
 his own. Free Play and the Endless March teach nothing. Sims: `--hero-level auto|N` (auto = `expectedHeroXp` of the
-level, share 0.35, campaign.js), `--hero-xp`.
+level, share 0.35, campaign.js), `--hero-xp`. Measured (the brief's "Measured"): the Greenwood about as before,
+Iron / Hollow / Rime 10-25% less castle damage, mostly from the followers riding out from wave 1 (lever:
+`RETINUE_AT`). A wraith now slips a hold it takes no harm from for 15 s (update.js `HAUNT_HOLD_MS`).
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
