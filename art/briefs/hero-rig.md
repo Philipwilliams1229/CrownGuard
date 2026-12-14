@@ -356,3 +356,11 @@ Then: "CAN YOU MAKE THE COWL a bit of a darker shade of green too? Theres like a
 Aldric's page rebuilt as Wren's (owner, relayed by the handover session: "pull up the character animation sheet like wrens"):
 `hero-rig-page.mjs ... prev=v12 notes=art/briefs/hero-rig-notes-aldric-1.json` filtered to his two sections, same Artifact
 (https://claude.ai/artifact/Dm6qs4RFW63379xU75JX3w): game today | before this session (`-v12`) | now, size / speed controls.
+
+## Osric's own session (2026-12-14, owner: a session just for Osric, as for Aldric and Wren; his own page, private Artifact
+"Osric animations", https://claude.ai/artifact/JsdVneuzQ46StZfEodiNik)
+Page built with `hero-rig-page.mjs ... notes=art/briefs/hero-rig-notes-osric-1.json prev=v12`, then filtered to Osric's sections and
+cut to two columns (game today | Osric today), since nothing is redrawn yet. `-v12.js` (+ `-cut-v12.js`) = what the owner sees on it
+(identical to `-v11`). Lead's weak spots, on the page: the attack's wind-up holds the mace flat like a stick and the blow lands at his
+belt; the mace upright by his face in nearly every clip, the book arm still; the book reads as a dark box; the tonsure's grey patch;
+pointing done with the mace. Asked: keep the high mace carry? keep the book? Awaiting the owner's notes.
