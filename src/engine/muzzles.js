@@ -122,7 +122,7 @@ export const skiffShotFrom = (u, time, deg = 0) => {
 // The new-style figures (render/pix/newheroes/, the "New heroes" switch) are drawn level, with no per-angle aim:
 // their arrow leaves the bow hand as drawn on the loose (concept/hero-rig-<name>.js, the bow hand hdF on the frame
 // before the arrow flies, half an art pixel up, in board units = art px / 2). Wren and a hero's follower archer.
-const sheetsOn = () => typeof document !== "undefined" && prefs.newHeroes !== false && !(typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search));
+export const sheetsOn = () => typeof document !== "undefined" && prefs.newHeroes !== false && !(typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search));
 const SHEET_BOW = { hero: [9.55, -17.75], ret: [7.95, -14.7] };
 const sheetBow = (u, hero, ret) => sheetsOn() && (hero || (ret && u.rig === "bowman"));
 export const bandArrowFrom = (u, hero, ret) => {

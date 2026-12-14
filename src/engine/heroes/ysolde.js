@@ -7,14 +7,19 @@ import { isRising } from "../towers.js";
 import { WX } from "../weather.js";
 import { sfx } from "../../audio/sfx.js";
 import * as CR from "../../render/rigs-crown.js";
+import { sheetsOn } from "../muzzles.js";
 
 // The crystal on her staff, from her feet (enemies.js stands the rig's feet at
 // u.y + 9), facing +x: rigs-crown.js measures it off the painted pose when it
 // can (stormStaffTip); until then read off her painted frames — the staff thrust out at the
 // strike, raised overhead on the "sky" sheet.
 const TIP = { fight: [16, -19], sky: [5, -30], walk: [6, -24] };
+// The new-style Ysolde (render/pix/newheroes/ysolde.js, the "New heroes" switch): her crystal where it is drawn
+// as the bolt leaves it (concept/hero-rig-ysolde.js tipOf, art px / 2): her shot on the attack's release frame 7
+// (hit 7/11), Chain Storm on the storm clip's full thrust, frame 8. The sims have no screen and keep STORM_TIP.
+const NEW_TIP = { fight: [20.8, -26.7], storm: [23.4, -25.5] };
 export const staffTip = (u, sheet = "fight", frame = 1) => {
-  const own = typeof CR.stormStaffTip === "function" ? CR.stormStaffTip(sheet, frame) : null;
+  const own = sheetsOn() && NEW_TIP[sheet] ? NEW_TIP[sheet] : typeof CR.stormStaffTip === "function" ? CR.stormStaffTip(sheet, frame) : null;
   const [dx, dy] = own || TIP[sheet] || TIP.fight;
   return [u.x + (u.face < 0 ? -1 : 1) * dx, u.y + 9 + dy];
 };
@@ -97,7 +102,7 @@ export default {
       u.face = mark.x >= u.x ? 1 : -1;
       const k = slow(g);
       u.cast = { kind: "storm", t0: tms, until: tms + 260 };   // a blink: game time, it holds her fire
-      const from = staffTip(u, "fight", 1);
+      const from = staffTip(u, "storm", 1);
       const pts = leapThrough(g, b, mark, a.jumps, a.dmg, 1 - a.fall, a.chainRange, tms, (e) => jolt(e, a.stun, tms));
       g.effects.push({ type: "ysStorm", pts: [from, ...pts], ttl: 520 * k, life: 520 * k, seed: Math.random() * 10 });
       g.shake = Math.max(g.shake || 0, 2);

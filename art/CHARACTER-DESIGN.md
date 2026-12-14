@@ -286,6 +286,26 @@ concept file -> build script -> generated data in `src/` -> its `PIX` entry -> c
 The engine reads shot points and timings from the OLD figures: a new figure must keep its weapon hand, muzzle
 and strike frame where the old one had them, or the engine's numbers must be moved on purpose, with sims.
 
+**Every shooter's shot leaves what is DRAWN** (owner, 2026-12-14: "fix the arrows and orbs ... include it in the
+design doc"). A new figure that shoots, throws or casts is not finished until its shot starts where the drawing lets
+it go: the arrow at the bow grip, the orb at the open palm, the bolt at the crystal or staff tip, the ball at the
+muzzle, on the frame the engine fires (the clip's `hit`). How, every time:
+- Measure the point off the approved concept file, never by eye: the hand or tip from the baked skeleton
+  (`BAKED[i].drawn` / `.sks`: `hdF`, `hdN`, or the file's own tip function) on the release frame, art px / 2 =
+  board units from the feet (+y down, facing right). A figure whose tip is computed inside the file (Ysolde's
+  `tipOf`) is measured through a temporary copy that exports it; the concept file itself is not changed.
+- Wire it behind the same switch as the drawing, so the old figures keep their old numbers: muzzles.js
+  `sheetsOn()`; `SHEET_BOW` (Wren, her archers), heroes/ysolde.js `NEW_TIP` (her shot on attack frame 7, Chain
+  Storm on storm frame 8). The sims have no screen and keep the old numbers, so they stay identical.
+- New figures are drawn level, with no per-angle aim: give them no AIM table (`bandKey` "sheet"), or the shot
+  leaves a turned bow the drawing never shows.
+- Prove it: draw the figure's release frame through the real `drawRig` and put a 1-px dot at the engine's start
+  point (a page script in `newhero-lab.html`, saved through `/__shot`); the dot must sit on the grip, palm or
+  crystal. Check the frame names: a sheet figure is asked for `"<clip>.<frame>"` (`"shoot.8"`, `"cast.7"`);
+  a plain number on the "fight" sheet is the four legacy frames.
+- The thing in flight matches the drawing's scale: a follower's orb is a SMALL one (projectile `small`,
+  proj-sprites.js `orbSprite(el, f, "s")`), about the orb she holds (owner: "make the magic orbs smaller").
+
 ## 7. Decided, and still open
 Decided (owner, 2026-12-14; the work list is `art/briefs/roster-plan.md`):
 - Order: the heroes' followers first, then crown soldiers, then each army; lieutenants and bosses in their own
