@@ -497,3 +497,6 @@ Owner: "lighten up the steel, and yes feet look good! almost there. A little les
 back to Hale's lighter tones; front / back 2-3 px narrower, still one solid block).
 Done (artist resumed, reviewed): legs in Hale's light steel (Aldric's shape kept); toward / away ~2 px narrower (stance 4.3 -> 3.7 a side, arms
 and pauldrons 0.5 in, trunk block 7.6 -> 7.1, skirt 7.2 -> 6.9, cape edge ~0.7 in), still one solid block. Republished (notes -hale-6.json).
+Owner: "can you make them narrower still? dowsnt look like much changed." Done: toward / away ~15-20% slimmer (cloth span front ~20 -> ~17,
+back ~23 -> ~20; pauldrons and arms ~1.3 in a side, trunk block 14.2 -> 12, skirt 6.0 a side, cape edge ~2 in, stance 3.4). LESSON: a width
+change under ~3 px does not read to the owner; show a before | after pair. Republished (notes -hale-7.json).
