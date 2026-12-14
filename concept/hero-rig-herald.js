@@ -121,11 +121,11 @@ const CAP = [
 // the war horn's iron cap: a rounded steel bowl, a brass rim, the nasal down past the brow (beside the eye, never over
 // it), a small bone horn each side (the far one shorter, behind)
 const IRON = [
-  "aa...........",
-  "aXa......aa..",
-  ".aVa....aXa..",
-  "..aTaaaaTa...",
-  "...anNNrna...",
+  "aa........aa.",
+  "aXa......aXa.",
+  "aVXa....aXVa.",
+  ".aTVaaaaVTa..",
+  "..aanNNrnaa..",
   "..anNNNrrna..",
   ".anNNNNNrrna.",
   "anNNNNNNNnna.",

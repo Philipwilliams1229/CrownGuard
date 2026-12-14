@@ -293,7 +293,7 @@ const AIM_K = { aw: 1, gs: 1, ga: 0, bx: 0.6, by: -0.4, fu: 7, rx: 0.2, lean: 0.
 // the port (idle): the gun diagonal before him, the fist on the wrist at his belly, the far hand up the fore-stock
 const PORT_K = { gx: 3.6, gy: 6.2, ga: -1.0, fu: 5.5, rx: 0, twist: 0.1, ...FEET };
 // grounded to load: the heel on the deck before his front foot, the gun upright, a forward lean over it
-const GND = { gb: 1, gfx: 9.2, ga: -1.5, fu: 18, rx: 0.8, lean: 0.12, twist: 0.6, hy: 1, ...BRACE };
+const GND = { gb: 1, gfx: 12.4, ga: -1.56, fu: 18.5, rx: 1.6, lean: 0.2, twist: 1.1, hy: 1, fN: [-3.2, 0], fF: [3.6, 0] };
 const KEY0 = { aw: 0, gs: 0, gb: 0, ga: 0, bx: 0, by: 0, gx: 0, gy: 0, gfx: 0, fu: 7, ram: 0, rod: 0, prime: 0, kick: 0, rx: 0, lean: 0, twist: 0, rise: 0, hx: 0, hy: 0, breath: 0, blink: 0, fl: 0 };
 const K = (f, e, p) => ({ t: f / 15, e, p: { ...KEY0, ...p } });
 const SHOT_KEYS = [
