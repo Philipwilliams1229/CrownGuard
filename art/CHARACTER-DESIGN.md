@@ -100,6 +100,15 @@ pixels by hand or turns a bitmap. Round 22 was thrown away whole for breaking th
 - **The trunk is several pieces**, each on its own skeleton point: hips / skirt on the hips, chest on the chest,
   pauldrons on the shoulders, head on the neck. One rigid torso stamp reads as a board.
 - **A piece and its trim are one part on one anchor** ("Gold stripe on shoulder pad moves separately").
+- **Nothing comes apart, in ANY frame** (owner, 2026-12-14, the squire's wind-up: "he comes apart a bit in his attack
+  animation. I feel like that should not be happenig anymore"). His raised arm hung beside the helm with its
+  shoulder pad gone, joined to the body only where it brushed the helm, so the machine's loose-piece test passed it.
+  The rule: every piece seen at rest (pads, helm, belt, cloth) is drawn in EVERY frame, swapped for its moving version
+  (a turning pad), never dropped; a limb's root sits under its pad or inside the torso, with no background between a
+  raised arm and the shoulder it hangs from; touching another part (a helm, a weapon) does not count as joined. The
+  fast frames of an attack (wind-up, strike, follow-through) are where it happens: the artist and the lead look at
+  EACH attack frame on its own at 4x, not only the clip playing. `hero-rig-check` warns where a bone is not covered
+  ("may come apart: LOOK at this frame"); a warning must be looked at and answered in the report.
 - **No floating parts, ever** ("no floating body parts ... polish!"): the checker fails any loose piece of 3+ px.
   A head always has a neck or collar joining it, from every view ("head separates from body on rear view").
 - **Gear order follows the body**: a shield hangs from the forearm; from the side it sits behind the pauldron,

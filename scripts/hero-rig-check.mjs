@@ -23,6 +23,32 @@ for (const h of heroes) {
       if (foot[1] <= 0.05 && foot[0] >= hip[0] - 0.5 && angles[f] < 165) P.push(`${b.name} frame ${f}: the ${nm} leg carries her / him but its knee is bent (${angles[f].toFixed(0)} deg; want >= 165)`);
     });
   }
+  // NOTHING COMES APART (owner, 2026-12-14, the squire's wind-up: "he comes apart a bit in his attack animation. I feel like
+  // that should not be happenig anymore"): a raised arm hung beside the head with its shoulder pad gone, joined to the
+  // figure only where it touched the helm, so the loose-piece test above passed it. Here every BONE of every side-view
+  // frame must be covered by the drawing along its whole length: chest to each shoulder, shoulder to elbow to hand, hips
+  // to each hip, hip to knee to ankle. An empty cell on a bone is a limb that has come away from its joint.
+  // A WARNING, not a problem: a hidden limb or a view drawn off a different skeleton can trip it; a real one is the
+  // owner's "comes apart". It does not catch everything (a raised arm overlapping the helm passes): the rule in
+  // art/CHARACTER-DESIGN.md "Nothing comes apart" and the lead's frame-by-frame look are the real guard.
+  const W = [];
+  for (const b of RIG.BAKED.filter((x) => x.side)) {
+    if (!b.frames || !b.drawn) continue;
+    const cell = (g, x, y) => { const c = Math.round(b.ox + x), r = Math.round(b.h - 0.5 + y - 0.0001); return r < 0 || r >= g.length || c < 0 || c >= g[0].length ? "." : g[r][c]; };
+    b.drawn.forEach((sk, f) => {
+      const g = b.frames[f]; if (!g || !sk || !sk.sN) return;
+      const bonesOf = [["near upper arm", sk.sN, sk.eN], ["near forearm", sk.eN, sk.hdN], ["far upper arm", sk.sF, sk.eF], ["far forearm", sk.eF, sk.hdF],
+        ["near shoulder", sk.C, sk.sN], ["far shoulder", sk.C, sk.sF], ["near thigh", sk.hN, sk.kN], ["near shin", sk.kN, sk.anN], ["far thigh", sk.hF, sk.kF], ["far shin", sk.kF, sk.anF]];
+      for (const [nm, a, c] of bonesOf) {
+        if (!a || !c) continue;
+        const L = Math.hypot(c[0] - a[0], c[1] - a[1]), n = Math.max(2, Math.ceil(L * 4));
+        let gap = 0, worst = 0;
+        for (let i = 0; i <= n; i++) { const t = i / n; if (cell(g, a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t) === ".") gap += L / n; else { worst = Math.max(worst, gap); gap = 0; } }
+        worst = Math.max(worst, gap);
+        if (worst >= 1) W.push(`${b.name} frame ${f}: the ${nm} may come apart (${worst.toFixed(1)} px of its bone not drawn): LOOK at this frame at 4x`);
+      }
+    });
+  }
   if (!M.PROBLEMS) P.push("the module exports no PROBLEMS");
   for (const [n, c] of Object.entries(M.CLIPS)) { const W = c.frames[0][0].length, H = c.frames[0].length; c.frames.forEach((g, i) => { if (g.length !== H || g.some((r) => r.length !== W)) P.push(`${n} frame ${i}: size differs`); }); }
   // NO FLOATING PARTS (owner): every frame is ONE connected figure. A loose piece of 3+ pixels is a problem unless every
@@ -47,6 +73,7 @@ for (const h of heroes) {
   if (!/-cut(-v\d+)?$/.test(h)) for (const want of ["walk", "front", "back", "attack"]) if (!M.CLIPS[want]) P.push(`clip "${want}" is missing`);
   console.log(`${h}: ${Object.entries(M.CLIPS).map(([n, c]) => `${n} ${c.frames.length}f ${c.ms}ms`).join(", ")} -> ${P.length} problems`);
   for (const p of P) console.log("  " + p);
+  for (const w of [...new Set(W)]) console.log("  warn: " + w);
   bad += P.length;
 }
 process.exit(bad ? 1 : 0);

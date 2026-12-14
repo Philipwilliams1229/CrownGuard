@@ -148,16 +148,16 @@ export const checkSide = (sk, B = sk.B, tol = 0.05) => {
 // scripts/hero-rig-check.mjs can judge the motion itself, not only the pixels (e.g. walking knees go straight).
 export const BAKED = [];
 export const bake = ({ w, h, ox, clip, bones, draw, check = checkSide, name = "" }) => {
-  const frames = [], problems = [], sks = [];
+  const frames = [], problems = [], sks = [], drawn = [];
   let ground = h;
   for (let f = 0; f < clip.n; f++) {
     const F = R.frameAt(clip, f, bones), sh = new Sheet(w, h, ox);
     const sk2 = draw(sh, F, f) || F.sk;
     if (check) for (const b of check(sk2, bones)) problems.push(`${name} frame ${f}: ${b}`);
-    frames.push(sh.rows()); sks.push(F.sk); ground = sh.gy(0) + 0.5;
+    frames.push(sh.rows()); sks.push(F.sk); drawn.push(sk2); ground = sh.gy(0) + 0.5;
   }
   // (w, h, ox, ground: the grid's anchor, read by scripts/build-hero-sheets.mjs to stand the frames on the game's ground point)
-  BAKED.push({ name, bones, side: !!check, sks, w, h, ox, ground });
+  BAKED.push({ name, bones, side: !!check, sks, drawn, frames, w, h, ox, ground });   // drawn: the skeleton draw() returned (scripts/hero-rig-check.mjs: every bone is covered)
   return { ms: clip.ms, frames, problems };
 };
 

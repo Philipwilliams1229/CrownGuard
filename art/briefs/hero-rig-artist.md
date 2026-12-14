@@ -36,6 +36,12 @@ Same shape as the Wren example: `LEGEND`, `BONES`, `CLIPS = { walk, front, back,
 - Keep the look: one navy line `a` round every part (the rig lays it), 3 tones a material in the idle's letters,
   the idle's proportions. A limb is about as thick as in the idle.
 
+## Nothing comes apart (owner, 2026-12-14: "that should not be happenig anymore")
+Every piece seen at rest (pads, helm, belt, cloth) is drawn in every frame, swapped for its moving version, never
+dropped. A limb's root sits under its pad or inside the torso: no background between a raised arm and its shoulder,
+and touching the helm or the weapon does not count as joined. Before reporting, look at EACH attack frame on its own at
+4x (wind-up, strike, follow-through especially), and answer every `hero-rig-check` "warn: ... may come apart" line.
+
 ## The designs (the owner's picks)
 Aldric `concept/hero-new-aldric-pose-1.js` (game figure `fig-knight.js`; its attack is APPROVED: keep its nine keys
 and `swordAngle`; no round-22 views exist, draw his back stamps); Wren `concept/hero-new-wren-eyes-2.js`
