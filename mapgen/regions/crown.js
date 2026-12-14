@@ -15,6 +15,52 @@
 //   sprites   the outposts and ruins planned in build
 import { R, INK, hx, mix, tint, pick, grade, clamp, sstep, lerp, h2, vn, fbm, ridged } from "../kit/core.js";
 
+// ---------------------------------------------------------------- build: glades, rides and ragged edges in the woods
+// The layout's crown woods are smooth polygons filled evenly; claims with noTrees (read by the woods' W.noTrees) cut
+// glades of uneven shape inside them, one ride (a grassy track) along each wood's long axis, and bites out of the rim,
+// so no wood reads as a round, even blob. All from the layout's numbers: the same on every tile.
+const CROWN_WOODS = [5, 7, 14, 15, 16, 17];
+const inPoly = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+function blob(x, y, rx, ry, seed, n = 11) {
+  const out = [];
+  for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2, f = 0.62 + 0.55 * h2(seed, k, 1401); out.push([x + Math.cos(a) * rx * f, y + Math.sin(a) * ry * f]); }
+  return out;
+}
+function cutWoods(W, M) {
+  const L = W.L, own = "region:crown:woods";
+  for (const wi of CROWN_WOODS) {
+    const w = L.woods?.[wi]; if (!w?.pts) continue;
+    const P = w.pts, xs = P.map((q) => q[0]), ys = P.map((q) => q[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const crownAt = (x, y) => W.regionAt(x, y) === 0;
+    // glades: about one per 2200 square units, uneven, 4-11 units across
+    const nG = clamp(Math.round(((x1 - x0) * (y1 - y0)) / 2200), 2, 9);
+    for (let g = 0, tries = 0; g < nG && tries < 60; tries++) {
+      const x = x0 + (x1 - x0) * h2(wi, tries, 1402), y = y0 + (y1 - y0) * h2(wi, tries, 1403);
+      if (!inPoly(P, x, y) || !crownAt(x, y)) continue;
+      const r = 4 + 7 * h2(wi, tries, 1404);
+      M.claim(W, { pts: blob(x, y, r * (1.1 + 0.5 * h2(wi, tries, 1405)), r * 0.8, wi * 100 + tries), noTrees: true }, own); g++;
+    }
+    // bites out of the rim: every third vertex or so gets a notch, so the edge is ragged
+    for (let k = 0; k < P.length; k++) {
+      if (h2(wi, k, 1406) > 0.45) continue;
+      const A = P[k], B = P[(k + 1) % P.length], t = 0.3 + 0.4 * h2(wi, k, 1407), x = A[0] + (B[0] - A[0]) * t, y = A[1] + (B[1] - A[1]) * t;
+      if (!crownAt(x, y)) continue;
+      const r = 4 + 6 * h2(wi, k, 1408);
+      M.claim(W, { pts: blob(x, y, r * 1.2, r, wi * 1000 + k, 9), noTrees: true }, own);
+    }
+    // the ride: a wandering grassy track along the long axis (left to the woods only; nothing walks it)
+    const long = x1 - x0 > y1 - y0, n = 14, L2 = [], R2 = [];
+    for (let k = 0; k <= n; k++) {
+      const t = k / n, wob = (vn(t * 3, wi, 1409) - 0.5) * 0.5;
+      const x = long ? x0 + (x1 - x0) * t : (x0 + x1) / 2 + (x1 - x0) * wob, y = long ? (y0 + y1) / 2 + (y1 - y0) * wob : y0 + (y1 - y0) * t;
+      const hw = 1.1 + 0.6 * h2(wi, k, 1410);
+      if (long) { L2.push([x, y - hw]); R2.push([x, y + hw]); } else { L2.push([x - hw, y]); R2.push([x + hw, y]); }
+    }
+    if (crownAt((x0 + x1) / 2, (y0 + y1) / 2)) M.claim(W, { pts: [...L2, ...R2.reverse()], noTrees: true }, own);
+  }
+}
+
 // ---------------------------------------------------------------- tones
 const RUST = R("#5a2816", "#7c3a1c", "#9c5024", "#b8662c", "#cc8038");          // fallen leaves (style-crown-fix specks)
 const BRACK = R("#4a2a1a", "#643a22", "#7e4e2a", "#966434", "#a87840");         // bracken on the high turf
@@ -205,6 +251,7 @@ export default {
   road: R("#625a52", "#7c7368", "#988e80", "#b2a796", "#c8bdaa"),            // ROAD: paving
   // the default pass (settle.js DEF.crown): the patches' patchwork fills the farm country, not plots dotted on the turf
   settle: { fields: 1, near: 130, lattice: [24, 32, 16, 22] },
+  build: cutWoods,
   layers: [
     { name: "litter", fn: litterLayer, before: "fields" },
     { name: "steps", fn: stepsLayer, before: "fields" },
