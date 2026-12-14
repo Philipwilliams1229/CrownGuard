@@ -172,6 +172,28 @@ export const CAPE_S = [
   "..ahhkkkkkhhhhhkkkkka.",
   "...aaaaaaaaaaaaaaaaa..",
 ];
+// THE COWL DEFORMS WITH THE NEAR ARM (owner: "the cowl needs to deform with the close arm when hes doing those raising
+// animations. Its too still"): the cowl is drawn in two parts. CAPE_S from column 8 on (round the neck and over the far
+// shoulder) stays a stamp, anchored as before. The near-shoulder part (columns 0-8) is a cloth polygon (FLAP) whose points
+// ride with the near upper arm: each point moves by the arm's lift times its weight w (0 at the neck, 1 at the outer edge),
+// so as the elbow rises above the shoulder the near edge lifts and tilts toward the elbow, its hem rising with it, the part
+// at the neck staying put; it settles back as the arm comes down. Hanging (walks, idle) it is the stamp's resting shape.
+// It is laid OVER the arm's root; underneath it lies the chest's own shoulder, so no gap opens.
+const CAPE_SR = CAPE_S.map((r) => "........" + r.slice(8));
+const FLAP = [[8.6, -0.5], [3.6, -0.5], [0.6, 2.6], [0.6, 4.5], [2.6, 6.5], [8.6, 6.5]];      // CAPE_S cells, its columns 0-8
+export const cowlSide = (sh, cx, cy, sN, eN, B, z) => {
+  const L0 = Math.hypot(eN[0] - sN[0], eN[1] - sN[1]) || 1, u = [(eN[0] - sN[0]) / L0, (eN[1] - sN[1]) / L0];
+  const elev = (sN[1] - eN[1]) / B.upper, t = R.clamp((elev + 0.35) / 1.2, 0, 1), L = t * t * (3 - 2 * t);
+  const d = [L * u[0] * 2.2, L * (u[1] * 2.2 - 1.2)], w = (c) => R.clamp((8.6 - c) / 7, 0, 1);
+  const at = ([c, r]) => [cx + (c - 11) + w(c) * d[0], cy + (r - 3) + w(c) * d[1]];
+  const top = sh.gy(cy - 3);
+  sh.poly(FLAP.map(at), HABIT, z - 0.01, { lit: () => true, tone: (i, j, ch) => {
+    const rel = j - top - w(i - sh.ox - (cx - 11)) * d[1];          // the cell's row in the resting cloth
+    return ch === "h" && rel < 2.6 ? "H" : ch === "h" && rel > 4.4 ? "k" : ch; } });
+  sh.line(at([7, 1]), at([5, 4]), "k", z - 0.005);                    // the fold down from the neck
+  if (L > 0.35) sh.line(at([7.6, 2.4]), at([6.4, 4.6]), "k", z - 0.005);   // lifted, the cloth bunches toward the neck
+  sh.stamp(CAPE_SR, cx, cy, z, { ax: 11, ay: 3, body: "habit", fill: HABIT });
+};
 export const BELT = cutBox(F0, 32, 34, 11, 23);                                  // the rope belt: anchor column 17, row 34 (P)
 export const FIST = [".aaaa.", "aTTSsa", "aTSSsa", "aSSssa", ".aaaa."];         // a 4 x 3 fist of skin, line all round
 // SANDALS (Osric's session; owner: "he looks kinda barefoot"): a leather sole of its own brown (E, lit F at the heel)
@@ -321,7 +343,7 @@ const drawSide = (sh, F) => {
   sh.tube([sN, eN], [3, 2.7], HABIT, 4.6, { body: "habit", weld: 6 });
   // the cowl over both shoulders, over the near upper arm's root (a raised arm comes up out of it); it rides C without the
   // walk's twist, as the head does, so it never shifts against the head
-  sh.stamp(CAPE_S, C[0], cy, 4.65, { ax: 11, ay: 3, body: "habit", fill: HABIT });   // on C itself (not the twist): it moves with the head
+  cowlSide(sh, C[0], cy, sN, eN, BONES, 4.65);   // on C itself (not the twist): it moves with the head
   sh.stamp(p.blink > 0.5 ? HEAD_BLINK : HEAD, HN[0] + Math.round(p.hx0 || 0), HN[1] + Math.round(p.hy0 || 0), 6, { ax: 5, ay: 10 });
   // the mace goes UNDER the head when it is cocked behind it, or when its line would cross the face
   const a = maceAt(sk, F.at(ph - (p.beat ?? 0.13))), md = [Math.sin(a), -Math.cos(a)];
@@ -377,6 +399,22 @@ const CHEST_B = cutBox(B0, 15, 32, 6, 28, (x, y, ch) => (y >= 20 && (x <= 9 || x
 // the cowl laid again OVER the arms' roots toward us (CHEST_FRONT's rows 3-9: its shape unchanged) and from behind (the
 // hood's shoulders, rows 0-6 of CHEST_B), so it drapes over both shoulders and the arms come out from under it
 const CAPE_B = CHEST_B.slice(0, 7);
+// FROM BEHIND, THE COWL 360 (owner: "from the back its not there, make the cowl 360 with the hood resting on top (dont touch
+// the hood, just draw 'under' it"): BAND_B is the cowl's shoulder cape seen from behind, as wide as from the side and front
+// (back drawing's columns 6-28) and down to v13's length (C + 3), its top falling away over each shoulder, lit on the left,
+// a dark fold near each end. It lies over the arms' roots; the HOOD (HOOD_B: the back drawing's own hood pixels, unchanged:
+// everything above its V, rows 15-19 and the V down to its point) is laid again on top of it. Anchor: column 12 = the back
+// drawing's column 17, row 2 = its row 20 (C).
+const BAND_B = [
+  ".....aaaaaaaaaaaaaaa.....",
+  "...aHHHhhhhhhhhhhhhhhka..",
+  "..aHHHHhhhhhhhhhhhhhhkka.",
+  ".aHHHhkhhhhhhhhhhhkhkkka.",
+  ".ahHhkhhhhhhhhhhhhhkhkka.",
+  "..aaaaaaaaaaaaaaaaaaaaa..",
+];
+const VB = { 11: 20, 12: 21, 13: 22, 14: 23, 15: 24, 16: 25, 17: 25, 18: 24, 19: 23, 20: 22, 21: 21, 22: 20 };   // the V's line, by column
+const HOOD_B = cutBox(B0, 15, 32, 6, 28, (x, y, ch) => (y <= 19 || (VB[x] && y <= VB[x]) ? ch : "."));
 const BELT_B = cutBox(B0, 33, 34, 10, 23);
 const HEAD_B2 = cutBox(B0, 7, 15, 12, 21);                       // the crown AND the nape, so the head always meets the cowl
 // fourth pass: a true FRONT-facing head for the walk toward us (the three-quarter HEAD turned to face us), hand-pixelled
@@ -441,7 +479,11 @@ const drawView = (s) => (sh, F) => {
   }
   // the right arm: the sleeve welded to the shoulder, the fist round the haft
   sh.tube([[chX + rs * 7.5, cy + 1], el], s > 0 ? [3, 2.7] : [2.6, 2.4], s > 0 ? HABIT : "kkh", s > 0 ? 4.6 : 4.5, { body: "habit", weld: 6 });
-  sh.stamp(s > 0 ? CHEST_FRONT.slice(3, 10) : CAPE_B, chX, cy, 4.65, { ax: 11, ay: s > 0 ? 3 : 5, body: "habit", fill: HABIT });
+  if (s > 0) sh.stamp(CHEST_FRONT.slice(3, 10), chX, cy, 4.65, { ax: 11, ay: 3, body: "habit", fill: HABIT });
+  else {
+    sh.stamp(BAND_B, chX, cy, 4.6, { ax: 12, ay: 2, body: "habit", fill: HABIT });     // the cowl round his shoulders, over the arms' roots
+    sh.stamp(HOOD_B, chX, cy, 4.65, { ax: 11, ay: 5, body: "habit", fill: HABIT });    // the hood resting on top of it
+  }
   if (s > 0) sh.stamp(HEAD_F, hdX, cy - 3, 6, { ax: 5, ay: 10 });
   else sh.stamp(HEAD_B2, hdX, cy - 3, 6, { ax: 5, ay: 10 });
   if (s > 0) drawMace(sh, hd, ma, zM);

@@ -1,0 +1,25 @@
+{
+ "hale": [
+  "Your notes: toward us and away his body sways again and his legs are back to their earlier thickness and stance, covered by the tabard (the last round's stiff, thin legs are undone)",
+  "Kept: the pole stands beside his foot with grass between (it covering one foot's outer edge was what made him look pigeon-toed); each foot is drawn centred on its own leg, so neither points inward while he sways",
+  "Your correction: toward us the ARMORED shoulder (screen left) sits a pixel further out on the shoulder corner; the cape-side shoulder is back where it was; from behind the armored shoulder keeps its dark line",
+  "Toward us the armored shoulder now meets the pole at the top, so shoulder, hand and pole read as one cluster at game size",
+  "With the sway, the gap between his feet varies by a pixel or two from frame to frame",
+  "Your note: toward us and away he is now clearly slimmer, about 15-20% (shoulders, body, tabard and cape in, stance a touch closer), still one solid block from shoulder to hip",
+  "With the slimmer body, the helm's brim is as wide as his shoulders toward us and away, so the head reads a little bigger; in the spin's back-view frames the arms and halberd out level keep the outline wider",
+  "Your note on the feet: walking toward us and away, the planted foot no longer has a pixel pointing in toward the middle; both feet point straight ahead (the planted foot drawing was one pixel wider on one side and used for both feet; now it is centred on the shin)",
+  "Your note on the attack: as he readies and pulls the halberd back it is drawn over the cape, not under it",
+  "Halberd Sweep facing away: these frames use the same legs as walking away (the new plated legs, with just the line at the knee from behind, as you asked earlier)",
+  "Your notes: his legs are now drawn like Sir Aldric's (one plated leg, a small knee plate joined into it, rounded toe caps toward us), in every view; from behind still just a line at the knee",
+  "Your note on standing: the knock-kneed look came from the standing poses using the walk's narrow hips while the feet stood apart, so the legs ran in like an A. Now each foot is under its own hip, legs straight down with a gap between them, weight even (standing, the attack, the spin, the levy and the cutscene standing clips)",
+  "New row: Halberd Sweep as it plays in the game: a wind-up, then THREE full turns at the game's speed (about half a second a turn), then the settle. Set the size to Game size to see it as on the board. The wind-up and settle run about 0.4 s longer than the game's",
+  "Toward us, the pole passes over the outer edge of his near foot, so that foot reads a pixel narrower at game size",
+  "Standing sideways, the slanted pole covers most of his near knee",
+  "His legs show less below the tabard than Aldric's, so the knee plate is small",
+  "Still: in the attack's strike his left hand is a small mark on the pole at game size; in the spin the two frames facing the other way are a flipped drawing"
+ ],
+ "hale-cut": [
+  "The standing cutscene clips use the new planted stance and legs",
+  "Greeting: the open hand at his chin sits right beside the halberd's tassel and blade"
+ ]
+}

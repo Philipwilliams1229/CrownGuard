@@ -451,6 +451,13 @@ sanctuary too"). `-v14` = before. Side cowl `CAPE_S`: wider (over both shoulders
 length, stepped slopes and soft corners, a dark fold each side (sent back once: it first read as a flat square shelf); drawn OVER the
 near upper arm (reverses the second pass's rule), a fully raised arm rises out of its top edge with no gap. Sanctuary and consecrate
 wrapped in `fromIdle`. Notes `art/briefs/hero-rig-notes-osric-4.json`. Republished (game | `-v14` | new).
+Osric's fourth pass (owner: "the cowl needs to deform with the close arm when hes doing those raising animations. Its too still.
+and from the back its not there, make the cowl 360 with the hood resting on top (dont touch the hood, just draw 'under' it").
+`-v15` = before. Side: `cowlSide` = the neck / far-shoulder stamp (anchored to the head) + a near-shoulder cloth polygon driven by
+the solved near upper arm each frame (lift = smoothstep of elbow height above the shoulder; up to 2.2 px along the arm + 1.2 px up,
+weighted 0 at the neck to 1 at the edge; a second fold bunches past lift 0.35), drawn over the arm's root. Back: `BAND_B`, a shoulder
+cape across the upper back over both shoulders, under the unchanged hood (`HOOD_B`). RULE for every hero: cloth over a shoulder moves
+with the arm under it. Notes `art/briefs/hero-rig-notes-osric-5.json`; republished (game | `-v15` | new).
 Then (owner): "make sure the bottom neck part of the helmet goes behind the shoulder pads", "make them 1 px shorter ... take it
 out of the middle", "apply those shoulder pads across the board", and "when attacking, his arm goes through that pad, can you make
 it turn with his arm". `pauldron` is now one pad everywhere (side, toward, away, cutscenes): `PAD_W` 9 wide x 8 tall (the 4.5
@@ -515,3 +522,9 @@ beside the foot, the arm hanging straight (fist 8.6: no enclosed grass), its cor
 cut with its bottom navy row. RULE: toward / away a weapon's butt never overlaps a foot. Republished (notes -hale-8.json).
 Then: "ok but now it doesnt moove at all?" -> damped to 35% the torso was still; `calm` k 0.7 gives one clean 1-px bob (down at each footfall, up 3 frames while passing; both steps alike), torso as one block, still no side shift (a 1-px weight shift reads as a lean to one side only). RULE: steady is not still: keep a whole-block 1-px bob on the beat.
 Then: "add a gentle shoulder sway too" -> `shoulderSway(V)`: end-on, the hips stay on sx; the upper body (chest / back mantle, head, arms, quiver, the cape top; from behind the whole cape) moves ONE whole pixel over the planted foot while she is on one leg (3 frames each side), centred at each footfall. 0 problems.
+Owner: "i want his body to sway still? ... legs super skinner, and they are not properly covered bu the skirt ... if we need to undo the last
+feet change thats fine"; "i said screen right for the shoulder but i meant screen left, the armored shoulder". Front / back legs, sway (0.1),
+weight shift and 3.4 stance restored from e5eef7e; kept: the haft beside the foot, arm straight, brown core, the back pauldron's line; each foot
+snapped to a whole column so its stamp is centred on its own shin under sway; the ARMORED pauldron toward us 6.2 -> 7.2, the cape-side back
+at 5.7. LESSON (lead): never trade the walk's motion or the legs' bulk for exact symmetry; compare legs against the last-seen version before
+publishing. Republished (notes -hale-9.json).
