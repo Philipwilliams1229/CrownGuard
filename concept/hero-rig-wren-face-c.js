@@ -136,7 +136,28 @@ export const raiseHat = (rows) => {
   for (const i of [7, 8, 11]) if (g[10][i] === "s") g[10][i] = "S";
   return [...g.slice(0, 10), ins, ...g.slice(10)].map((r) => r.join(""));
 };
-export const HEAD = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), HEAD_BLINK = raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT));
+const HEAD0 = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT));
+// SIDE FACE C, A FULLER THREE-QUARTER (art/briefs/wren-face.md, owner: "i like it from the front but the side needs work"):
+// the head turned only part way to screen-right, so most of the face shows, as from the front. No navy line between hair
+// and face (an auburn lock frames the near cheek, as the front face's "aoHk"); the near (left) eye full size (2-px navy
+// lash over the cream glint and her green iris), the far eye foreshortened to 1 px just past the nose bridge (its own
+// 1-px lash); the nose a short lit line down from the bridge with a shade on its far side, its tip 1 px past the face's
+// right edge; the rose mouth under it, toward the far side; a soft round jaw and chin. Near cheek lit (k), the far side a
+// shade plane (s), the middle S: three skin tones, flat. Rows 10-16 of the stamp (forehead to the chin's underside);
+// the hat above and the collar below are the approved ones, untouched.
+const FACE_C = {
+  10: "..aoohHkSSSSSsa..",
+  11: "..aoohHSaaSSasa..",
+  12: ".aooHhHSCiSkisa..",
+  13: ".aHHHhhkkSSSkSSa.",
+  14: ".ooHahhkSSSSmsa..",
+  15: "aoHhaaaasSSSsa...",
+  16: ".....aassaaaa....",
+};
+// the blink: the lashes drop onto the eyes (near "Ci" and far "i" go navy), the lash row turns to brow skin
+const FACE_C_BLINK = { ...FACE_C, 11: "..aoohHSkSSSSsa..", 12: ".aooHhHSaaSkasa.." };
+const withFace = (rows, face) => rows.map((r, j) => face[j] || r);
+export const HEAD = withFace(HEAD0, FACE_C), HEAD_BLINK = withFace(HEAD0, FACE_C_BLINK);
 export const HEAD_AY = 18;
 const QUIVER = cut(F0, { 9: [8, 8], 10: [5, 9], 11: [4, 9], 12: [4, 9], 13: [5, 9], 14: [5, 9], 15: [5, 9], 16: [5, 9], 17: [5, 9], 18: [5, 9], 19: [5, 9], 20: [5, 9], 21: [6, 8] });   // x0 = 4, y0 = 9
 // the torso with no arms on it (the idle's, its arms painted out): mantle, strap, belt, skirt. Column 0 = idle column 10, row 0 = idle row 18

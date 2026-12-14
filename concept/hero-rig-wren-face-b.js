@@ -136,7 +136,25 @@ export const raiseHat = (rows) => {
   for (const i of [7, 8, 11]) if (g[10][i] === "s") g[10][i] = "S";
   return [...g.slice(0, 10), ins, ...g.slice(10)].map((r) => r.join(""));
 };
-export const HEAD = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), HEAD_BLINK = raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT));
+// WREN'S FACE IN TRUE PROFILE (art/briefs/wren-face.md, version B): the side head turned fully to screen-right, so ONE eye
+// shows (the 2-px navy lash over a cream glint + her green iris, looking right, set two pixels back from the face's front
+// edge) and the face's front edge IS the silhouette: forehead and brow under the brim, a small nose stepping out a pixel,
+// a rose lip in the notch under it, a chin that rounds back under, and the jaw's navy line running back up to an ear hint
+// under the hair. No navy line between hair and cheek (it read as a mask): the hair's dark tone meets the skin. Lit from
+// the upper left: the cheek's top by the hair takes the light tone. Only rows 10-16 of the stamp change (hat, hair
+// behind, neck and anchor as v14); the far side of the face does not show.
+const PROFILE = [
+  "..aoohhSSSSSSsa..",   // 10 forehead in the brim's shade
+  "..aoohhkSSaaSSa..",   // 11 the lash
+  ".aooHhSkSSCiSSa..",   // 12 the eye (glint, iris looking right), the ear's rim
+  ".aHHHhsSSSSSSSSa.",   // 13 the nose's tip a pixel out, the ear's lobe
+  ".ooHahsaSSSSSma..",   // 14 the rose lip in the notch, the jaw's angle under the ear
+  "aoHhaassaSSSSa...",   // 15 the chin rounding back, the jaw line
+  ".....aassaaaa....",   // 16 under the chin, the neck behind
+];
+const PROFILE_BLINK = PROFILE.map((r, j) => (j === 1 ? "..aoohhkSSSSSSa.." : j === 2 ? ".aooHhSkSSaaSSa.." : r));   // the lash a row down
+const profile = (rows, face) => rows.map((r, j) => (j >= 10 && j <= 16 ? face[j - 10] : r));
+export const HEAD = profile(raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), PROFILE), HEAD_BLINK = profile(raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT)), PROFILE_BLINK);
 export const HEAD_AY = 18;
 const QUIVER = cut(F0, { 9: [8, 8], 10: [5, 9], 11: [4, 9], 12: [4, 9], 13: [5, 9], 14: [5, 9], 15: [5, 9], 16: [5, 9], 17: [5, 9], 18: [5, 9], 19: [5, 9], 20: [5, 9], 21: [6, 8] });   // x0 = 4, y0 = 9
 // the torso with no arms on it (the idle's, its arms painted out): mantle, strap, belt, skirt. Column 0 = idle column 10, row 0 = idle row 18

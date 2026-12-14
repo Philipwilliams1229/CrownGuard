@@ -136,7 +136,28 @@ export const raiseHat = (rows) => {
   for (const i of [7, 8, 11]) if (g[10][i] === "s") g[10][i] = "S";
   return [...g.slice(0, 10), ins, ...g.slice(10)].map((r) => r.join(""));
 };
-export const HEAD = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), HEAD_BLINK = raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT));
+const HEAD0 = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT));
+// ---- FACE D, THE DETERMINED HUNTRESS (art/briefs/wren-face.md): a three-quarter face turned to screen-right with a real
+// profile. Hand-pixelled over the side head's rows 10-16, cols 6-16 (the hair behind, the hat and brim above, the head's
+// size and its anchor untouched). A level navy brow a row above the lash, set low (focused, not angry); the near eye a
+// little narrowed under it, glint kept (cream glint behind the green iris, looking right); the far eye a single green
+// pixel tucked behind the nose's bridge; the forehead's edge stepping out into a straight nose (1 px past the old line);
+// a lit upper cheek (k) over a shaded hollow (s); a firm 1-2 px rose mouth under the nose; the chin's front and its round
+// underside, and a jaw angle under the ear stepping down to it. Light from the upper left: the near cheek lit, the
+// profile and the far side shaded.
+const FACE_D = {
+  10: "asssaaasa..",
+  11: "aSSaaSSaa..",
+  12: "akkCiSSisa.",
+  13: "akkkkSSssa.",
+  14: "aSssSSmma..",
+  15: "asaSSSSSa..",
+  16: "assaaaaa...",
+};
+// the blink: the lash drops a row onto the eye (glint and iris gone), the lid skin where the lash was; the far eye shuts too
+const BLINK_D = { ...FACE_D, 11: "aSSSSSSaa..", 12: "akkaaSSasa." };
+const faceD = (face) => HEAD0.map((r, j) => (face[j] ? r.slice(0, 6) + face[j] : r));
+export const HEAD = faceD(FACE_D), HEAD_BLINK = faceD(BLINK_D);
 export const HEAD_AY = 18;
 const QUIVER = cut(F0, { 9: [8, 8], 10: [5, 9], 11: [4, 9], 12: [4, 9], 13: [5, 9], 14: [5, 9], 15: [5, 9], 16: [5, 9], 17: [5, 9], 18: [5, 9], 19: [5, 9], 20: [5, 9], 21: [6, 8] });   // x0 = 4, y0 = 9
 // the torso with no arms on it (the idle's, its arms painted out): mantle, strap, belt, skirt. Column 0 = idle column 10, row 0 = idle row 18
