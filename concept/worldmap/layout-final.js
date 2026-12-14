@@ -347,6 +347,9 @@ export default {
     // (round 8, the owner: "I liked the river") the Dust Water: from a spring pool at the step's foot north-east of the
     // Throne of Dust, south-west along the step's foot under the castle's north side, to the Sallow at the Throne's stop
     { name: "The Dust Water", w: 4, pts: [[1076, 1090], [1060, 1096], [1040, 1110], [1022, 1120], [1000, 1134], [990, 1150], [995, 1170]], minor: true },
+    // (round 10, the owner drew it: "Make this river connect to the bay though") the Dust Run: the spring's other outlet,
+    // north-east down to the Hoarfirth's shore
+    { name: "The Dust Run", w: 4, pts: [[1086, 1084], [1096, 1077], [1108, 1070], [1118, 1066], [1128, 1060]], minor: true },
     { name: "Cairn Water", w: 4, pts: [[708, 1212], [690, 1228], [680, 1250], [685, 1300], [690, 1344]] },
   ],
 
