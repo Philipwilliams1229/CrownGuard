@@ -472,6 +472,10 @@ Owner: "thats good, osric is done for now". OSRIC SIGNED OFF (2026-12-14): `conc
 Then (owner: "can you give his mace an outline? kinda reads like a shiny ball"): `drawMace` gives the head the navy line all round,
 the six gold points on navy bases, the ball 3.2 -> 3.6 px radius so the steel inside the line stays the same. `-v18` = before.
 Notes `art/briefs/hero-rig-notes-osric-8.json`; republished.
+Owner: "thats no good ... try a few new designs" -> three mace designs, then "repaint them in the gold and white", then the morning star
+picked (spikes 1 px shorter, one facing us): `drawMace` is the morning star now; record in `art/briefs/osric-mace.md`; mace page private
+Artifact "Osric's mace" (https://claude.ai/artifact/UUHA31TdhBAfcB1faV56YA). Owner: "osric is done for now" (2026-12-14): OSRIC SIGNED OFF
+again, `concept/hero-rig-osric.js` + `-cut.js` as of this commit (page https://claude.ai/artifact/JsdVneuzQ46StZfEodiNik). Don't change him unasked.
 Then (owner): "make sure the bottom neck part of the helmet goes behind the shoulder pads", "make them 1 px shorter ... take it
 out of the middle", "apply those shoulder pads across the board", and "when attacking, his arm goes through that pad, can you make
 it turn with his arm". `pauldron` is now one pad everywhere (side, toward, away, cutscenes): `PAD_W` 9 wide x 8 tall (the 4.5
