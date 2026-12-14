@@ -126,3 +126,40 @@ are), the horn leaning at the island, the Crownlands central.
    it; (c) thorn clumps and a few wind-bent trees on the downs, the Eldwood kept to the scarp's foot.
 9. Crownlands copses and hedgerow trees along field blocks and lanes at 4 px (more trees in farm country), autumn
    tones; the new Crownlands woods from the layout. Nothing on Ashcrown changes.
+
+# Round 3 (2026-12-14): the plateau. SKETCHES ONLY.
+
+The owner on round 2, their words: "Hmm im thinking maybe teh meadow and the marshalnds are on a lower plane, and the
+crownlands sits up on a plateau overlooking them. the downs (C) is actually kinda close to that. / but then the
+mountains will need to be a bit more "towering" over the meadows, since itll be a big height difference. can you give
+me some sketches for that?"
+
+So: THREE HEIGHT STEPS. The Greenwood's meadow and the Hollowfen are LOWLAND; the Crownlands are a PLATEAU above both
+with an edge that overlooks them; the mountains tower over the plateau. This replaces the blend question (start from
+C, the downs). A sketch means a sketch (the owner's standing rule): quick, rough, different takes, no polish.
+Not answered and still open: the Aldwater through the gorge, the inlets, the yes for the Greenwood pilot.
+Unchanged: the coastline, the Hoarfirth, Ashcrown and its painting, the horn, the Crownlands central.
+
+## [B] three rough takes, switchable `plateau=a|b|c` (worldmap-bake.html query, worldmap-bake.cjs argument,
+## `W.opt.plateau`; unset = today's map exactly; the continent file gets `_p<a|b|c>` in its name)
+The plateau is the Crownlands region; its edge is the Crownlands' border with the Greenwood (the Eldscarp line) AND
+with the Hollowfen (the Sallow line). Plateau top ~14-18 units above the lowland (today's Eldscarp step is 4.6), so
+with the map's lift the edge shows as a real face. Mountains about twice today's height and broader, with long cast
+shadows, so they tower over the plateau as the plateau towers over the meadow. The downs' pale ground (blend c) on
+the plateau's rim.
+  a. THE WALL: one continuous cliff the whole way round, a rock face by the rock rule with scree at its foot, cut
+     only where the Aldwater comes down (a great fall or a short gorge) and where the march's roads climb (a ramp or
+     a notch at each crossing).
+  b. THE BROKEN SCARP: the edge comes and goes: cliffed bastions and headlands standing out over the lowland,
+     between them combes and long ramps of downland where roads and streams come down, waterfalls where rivers
+     cross, outlying hills (a piece of the plateau left standing in the meadow).
+  c. THE STEPS: no single cliff: the land falls in two or three broad terraces / downs benches, each with a low
+     scarp, wide enough to carry fields and woods, the lowland lapping the lowest.
+Each take must also answer, in the picture: how the Aldwater gets down (it runs plateau -> lowland below Ironford
+toward the delta); how the march crosses the edge (Greenwood -> ... and Hollow -> Crownlands at the King's Road);
+what the plateau does at the Hoarfirth (sea cliffs along the bay's Crownlands shore, coves at Brinewick / Kestrel /
+Crow Cove where the stops sit); the Rimewater stays its own high country behind the Greywall (say which level you
+gave its valleys). Rough is right: flat tones, the edge's shape and the three heights reading at a glance matter;
+no field / hedge / tree polish. The woods layer will follow whatever `S.noTree` and heights say.
+Shots, per take: the continent at cz=2, and ONE 4-px window with plateau edge, meadow and mountains all in frame
+(about x 380-760, y 250-560: the Greyfells' foot, the Eldscarp, the Greenwood). Seams 0 px at 4 px for each take.
