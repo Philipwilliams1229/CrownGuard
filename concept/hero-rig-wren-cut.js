@@ -15,7 +15,7 @@
 //   - ponytail, feather, cloak hem and skirt are driven by damped SPRINGS integrated over the clip (looping clips run
 //     to steady state first), so they lag, overshoot and settle instead of following a sine a fixed beat behind.
 import { R, bake, checkSide, Sheet, straightWalk } from "./hero-rig.js";
-import { LEGEND as LW, FX as FXW, BONES as BW, raiseHat, HEAD_AY, CAPE } from "./hero-rig-wren.js";
+import { LEGEND as LW, FX as FXW, BONES as BW, raiseHat, HEAD_AY, CAPE, cowlize, softSeam } from "./hero-rig-wren.js";
 import { CLIPS as IDLE } from "./hero-new-wren-eyes-2.js";
 
 export const NAME = "Wren, cutscene clips (walk16, idle, hail, talk, nod, point)";
@@ -78,8 +78,8 @@ const TORSO = [
   "aFfaaFffaaffffa.",
   "aaa..afa..aafa..",
 ];
-const CHEST = TORSO.slice(0, 12), HIPS = TORSO.slice(11);
-const GREEN = { body: "tunic", fill: "fFv" };
+const CHEST = cowlize(TORSO.slice(0, 12)), HIPS = TORSO.slice(11);   // the cowl in its own darker green (board file)
+const GREEN = { body: "tunic", fill: "fFvwWu" };
 const LEG_R = [2.9, 2.5, 2.3], BOOT_R = [2.7, 2.6];
 const cuffTone = (sh, a, b) => { const A = [Math.round(sh.gx(a[0])), Math.round(sh.gy(a[1]))], B = [Math.round(sh.gx(b[0])), Math.round(sh.gy(b[1]))], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
   return (i, j, ch, T) => (ch !== T.d && ((i - A[0]) * dx + (j - A[1]) * dy) / L < 2 ? "b" : ch); };
@@ -164,6 +164,7 @@ const shiftNear = (sk, B) => {
 };
 // one side frame. o.walk: the walk's step terms; S: this frame's spring throws { c: chest spring, n: head spring }
 const drawSide = (sh, F, o = {}) => {
+  softSeam(sh);
   const { lag1, lag2 } = F, sk = shiftNear(F.sk, o.B || BONES), { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk, S = o.S || { c: [0, 0], n: [0, 0] };
   const step = o.walk ? Math.sin(F.ph * TAU * 2 - 1.9) : 0;
   // the trunk's whole-pixel moves come on different frames: hips on P now, the chest a third of a beat late, the head later

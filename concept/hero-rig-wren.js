@@ -18,8 +18,40 @@ export const LEGEND = { ...L0, x: L0.b, y: L0.C, z: L0.R, s: "#b27a62", S: "#e2a
   j: "#2e2220", J: "#5c3f2e", l: "#7d573c",
   // owner: "Make her pants meet it. It kinda looks like she has leg showing?": the trousers were the bow's tan leather and read as
   // bare skin between tunic and boot; now a cloth of their own (p / P / t), a cool grey-brown wool, darker than the skin
-  p: "#2f2b2e", P: "#544a4a", t: "#72655f" };
-export const CAPE = "dDe";
+  p: "#2f2b2e", P: "#544a4a", t: "#72655f",
+  // owner: "CAN YOU MAKE THE COWL a bit of a darker shade of green too? Theres like a line between it and the cape": the
+  // shoulder cowl / mantle gets its own green (w / W / u), between the tunic's and the cape's, nearer the cape, so cowl and
+  // cape read as one darker outer garment over the lighter tunic (sleeves and hat keep the tunic greens)
+  w: "#22473a", W: "#356849", u: "#57895a" };
+export const CAPE = "dDe", COWL = "wWu";
+// the cowl's pixels in the torso stamp (rows 0-5, and the point of its edge at row 6 col 3) repainted in the cowl's green
+const TO_COWL = { f: "w", F: "W", v: "u" };
+export const cowlize = (rows, last = 5, extra = [[6, 3]]) => rows.map((r, j) => (j > last ? [...r].map((ch, i) => (extra.some(([y, x]) => y === j && x === i) ? TO_COWL[ch] || ch : ch)).join("") : [...r].map((ch) => TO_COWL[ch] || ch).join("")));
+// NO LINE BETWEEN COWL AND CAPE (owner): after a frame is drawn, a navy line pixel lying wholly inside cowl + cape (every
+// neighbour is cowl, cape or line, touching both) turns into the cape's dark tone: a 1-px dark-green shadow under the
+// cowl's edge, not a line. The outline round the outside of the figure (a line pixel touching the background) stays.
+export const softSeam = (sh) => {
+  const rows0 = sh.rows.bind(sh);
+  sh.rows = () => {
+    let g = rows0().map((r) => [...r]);
+    const H = g.length, W = g[0].length, isC = (c) => CAPE.includes(c), isW = (c) => COWL.includes(c);
+    for (let pass = 0; pass < 2; pass++) {
+      const flip = [];
+      for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) {
+        if (g[j][i] !== "a") continue;
+        let ok = true, cape = false, cowl = false;
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+          if (!dj && !di) continue;
+          const c = g[j + dj][i + di];
+          if (isC(c)) cape = true; else if (isW(c)) cowl = true; else if (c !== "a") ok = false;
+        }
+        if (ok && cape && cowl) flip.push([j, i]);
+      }
+      for (const [j, i] of flip) g[j][i] = "d";
+    }
+    return g.map((r) => r.join(""));
+  };
+};
 // letters used ONLY by things that fly free of her (the loosed arrow and its streak): the loose-part check allows them
 export const FX = "xyz";
 const F0 = IDLE.idle.frames[0], FBLINK = IDLE.idle.frames[4], BK0 = BKC.stand.frames[0];
@@ -113,8 +145,8 @@ const TORSO = [
   "aaa..afa..aafa..",
 ];
 // the trunk in two pieces (second pass, point 3): the chest and mantle ride C, the belt and skirt ride P
-const CHEST = TORSO.slice(0, 12), HIPS = TORSO.slice(11);
-const GREEN = { body: "tunic", fill: "fFv" };
+const CHEST = cowlize(TORSO.slice(0, 12)), HIPS = TORSO.slice(11);
+const GREEN = { body: "tunic", fill: "fFvwWu" };   // the sleeves weld into the cowl as before (no line at the shoulder)
 // feet (toe to the right, ankle at column 2): flat; heel up (toe-off); toe up (heel strike). A real foot, longer than the shin is wide
 const FOOT = ["aJJJJa..", "aJJJJJJa", "ajjjjjja", ".aaaaaa."];
 const FOOT_TOE = ["aJJa....", "aJJJJa..", ".ajJJJa.", "..ajjjja", "...aaaa."];
@@ -157,6 +189,7 @@ const softHead = (sh, N, z, tx, ty) => {
 
 const W = 52, H = 60, OX = 22.5;
 const drawSide = (sh, F, o = {}) => {
+  softSeam(sh);
   const { lag1, lag2 } = F, sk = shiftNear(F.sk), { p, P, C, N, sN, sF, eN, eF, hdN, hdF, hN, hF, kN, kF, anN, anF } = sk;
   const vx = R.clamp(C[0] - lag1.C[0], -2.5, 2.5), vy = R.clamp(lag1.C[1] - C[1], -2, 2);
   const step = o.walk ? Math.sin(F.ph * TAU * 2 - 1.9) : 0;    // the step's bob, a beat late: what hangs answers it
@@ -321,6 +354,7 @@ const softFront = (sh, N, z, tx, ty) => {
   sh.tube([root, mid, tip], [2, 1.9, 1.3], "hHh", z - 0.4, { body: "hair", weld: 5, lit: () => false });
 };
 const drawFront = (sh, F) => {
+  softSeam(sh);
   const V = liftLegs(viewPose(F, BONES, 1, { sway: 0.55, hipW: 3.8, footW: 3.8 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const step = Math.sin(F.ph * TAU * 2 - 1.9), t = 1.6 * Math.sin(F.ph * TAU * 2 - 1.3);
   // toward us the cape hangs behind her, longer now (to the back of the knee) and wider at the hem than the shoulders: it
@@ -371,13 +405,14 @@ const BK_BODY = (() => {
   rep(rows, 16, 1, "a"); rep(rows, 17, 1, "a");
   return rows;
 })();
-const BK_MANT = BK_BODY.slice(0, 18).map((r, j) => (j < 15 ? r : [...r].map((ch, i) => (i <= 12 ? (ch === "q" ? ch : ".") : ch)).join("")));   // below the mantle (row 14, its edge) only the quiver: the cape is the poly
+const BK_MANT = BK_BODY.slice(0, 18).map((r, j) => (j < 7 ? r : j < 15 ? [...r].map((ch) => TO_COWL[ch] || ch).join("") : [...r].map((ch, i) => (i <= 12 ? (ch === "q" ? ch : ".") : ch)).join("")));   // below the mantle (row 14, its edge) only the quiver: the cape is the poly
 // the ponytail: four wide with its line, a dark right edge, so the mantle shows on both sides (column 2 = under the neck)
 const BK_TAIL = [".aHha.", ".aHha.", ".aHha.", ".aHha.", ".aha..", "..a..."];
 // heels from behind, per side: the shin's width and a pixel, the toe just showing past the heel on the OUTER side
 const FOOT_B = [".aJlJa.", "aJJlJja", "ajJJjja", ".aaaaa."];               // a heel from behind: symmetric about the shin, straight
 const FOOT_BUP = [".aJlJa.", "ajlllja", ".aaaaa."];                           // lifted: the sole shows
 const drawBack = (sh, F) => {
+  softSeam(sh);
   const V = liftLegs(viewPose(F, BONES, -1, { sway: 0.55, shW: 8.2, hipW: 3.8, footW: 3.8 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const [aN, aF] = V.arms;                                       // aN on screen-right (her right), aF screen-left (the bow)
   // owner: "from behind her left arm is behind the cape, it should be pretty hidden. Same with right, could be more
@@ -417,7 +452,9 @@ const drawBack = (sh, F) => {
     [folds[2].bot[0] + 1.6, folds[2].bot[1] + 0.2], [folds[2].bot[0] - 1.4, folds[2].bot[1] - 0.2], [(folds[1].bot[0] + folds[2].bot[0]) / 2, hemY(3) - 1],
     [folds[1].bot[0] + 1.6, folds[1].bot[1] + 0.2], [folds[1].bot[0] - 1.4, folds[1].bot[1] - 0.2], [(folds[0].bot[0] + folds[1].bot[0]) / 2, hemY(-2.5) - 1],
     [folds[0].bot[0] + 1.6, folds[0].bot[1] + 0.2], [folds[0].bot[0] - 1.4, folds[0].bot[1] - 0.2],
-    [cx - 10.3 + hs * 0.6, hemY(-10) - 0.4 + kl], [cx - 9.6 + hs * 0.25, P[1] - 1], [cx - 8.9 + hs * 0.1, C1 + 11], [cx - 8.2, C1 + 7]], CAPE, 5, { body: "cape" });
+    [cx - 10.3 + hs * 0.6, hemY(-10) - 0.4 + kl], [cx - 9.6 + hs * 0.25, P[1] - 1], [cx - 8.9 + hs * 0.1, C1 + 11], [cx - 8.2, C1 + 7]], CAPE, 5, { body: "cape",
+    // under the cowl's edge the cape is in its shadow: no lit band along its top (it read as a second seam line)
+    tone: (i, j, ch, T) => (j <= Math.round(sh.gy(C1 + 3)) + 2 && ch === T.l ? T.b : null) });
   for (const f of folds) {
     sh.line([f.top[0] - 1, f.top[1] + 1], [f.bot[0] - 1, f.bot[1] - 1.5], "e", 5.01);       // the fold's lit ridge
     sh.line([f.top[0] + 1, f.top[1] + 2], [f.bot[0] + 1, f.bot[1] - 1.2], "d", 5.01);       // its shadowed side
