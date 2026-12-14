@@ -71,7 +71,9 @@ export default {
       try { RECIPE[id](C, W, M); } catch (e) { console.error("hse " + id, e); }
       flush(W, M, H, C);
     }
-    for (const [id, x, y] of [["saltmouth", 1470, 1215], ["mourn", 1350, 1360]]) {
+    // the two fen places stand where the layout puts them (round 8 moved both: the old spots are sea now)
+    const placeAt = (name, x, y) => { const p = (W.L?.places || []).find((q) => q.name === name); return p ? [p.x, p.y] : [x, y]; };
+    for (const [id, x, y] of [["saltmouth", ...placeAt("Saltmouth", 1322, 1160)], ["mourn", ...placeAt("Mourn Abbey", 1002, 1318)]]) {
       const C = ctx(W, x, y, id, id.length * 31);
       try { RECIPE[id](C, W, M); } catch (e) { console.error("hse " + id, e); }
       flush(W, M, H, C);

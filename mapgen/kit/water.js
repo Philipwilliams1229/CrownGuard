@@ -427,7 +427,7 @@ function genLakeLinks(W, X) {
       const d0 = lakeNear(W, E[0], E[1], LINK_FAR), m = LK.m;
       if (!m || d0 < -1.5) continue;
       let dl = Math.hypot(E[0] - P[0], E[1] - P[1]) || 1, hx = (E[0] - P[0]) / dl, hy = (E[1] - P[1]) / dl;
-      const pts = [[E[0] - hx * 3, E[1] - hy * 3], [E[0], E[1]]];
+      const pts = [[E[0] - hx * 8, E[1] - hy * 8], [E[0] - hx * 4, E[1] - hy * 4], [E[0], E[1]]];
       let x = E[0], y = E[1], ok = false;
       for (let n = 0; n < 60; n++) {
         const cx = m.x - x, cy = m.y - y, cl = Math.hypot(cx, cy) || 1, t = Math.min(1, 0.25 + n * 0.08);
@@ -438,7 +438,8 @@ function genLakeLinks(W, X) {
         if (lakeNear(W, x, y, LINK_FAR) < -1.6 && W.waterAt(x, y) === "lake") { pts.push([x, y], [x + hx * 2.5, y + hy * 2.5], [x + hx * 4.5, y + hy * 4.5]); ok = true; break; }
       }
       if (!ok) continue;
-      const qe = W.rivIx.near(E[0], E[1], 6), hw = Math.max(0.6, qe ? qe.s.hw : (r.w || 2) / 2 * 0.7);
+      // a shade wider than the river, from well back up it, so its painted tip (and the tip's edge band) lies inside the link
+      const qe = W.rivIx.near(E[0], E[1], 6), hw = Math.max(0.6, qe ? qe.s.hw * 1.15 : (r.w || 2) / 2 * 0.8);
       const ci = addChannel(W, { pts, hw, hw1: hw, rank: 2, kind: "channel", name: (r.name || "river") + " (to the lake)", join: false, smooth: false });
       if (ci >= 0) { X.chans[ci].link = true; X.chans[ci].lake = true; }
     }
@@ -756,7 +757,9 @@ function paintChannel(S, W, X, k, i, j, x, y, ax, ay, c, hv, lake) {
     // half the rim in reed
     if (mid && d < 0.55 && vn(x / 3, y / 3, 741) < 0.45) col = fine ? reedCol(rampsOf(S.region[k]), ax, ay, 0) : rampsOf(S.region[k]).reed[1];
   } else {
-    const edge = mid && wpx >= EDGE_WPX && d < eps;
+    // no edge where the channel meets other water (its mouth or its start inside a river, its end in a lake): only on land
+    let edge = mid && wpx >= EDGE_WPX && d < eps;
+    if (edge) { const qr = W.rivIx.near(x, y, 6); if ((qr && qr.d < qr.s.hw + 2 * eps) || lakeNear(W, x, y, 2) < 2 * eps) edge = false; }
     const b = edge ? 0 : wpx < 4 ? 2 : 1 + bandOfV(d / hv + (vn(x / 4, y / 4, 611) - 0.5) * 0.12, [0.34, 0.72], 0.7 / Math.max(1, wpx), ax, ay);
     col = wcol(S, k, "river5", b, ax, ay);
     if (c.c.sea && c.a > c.tot - 9 && bay(ax, ay) < sstep(9, 0, c.tot - c.a) * 0.8) col = seaCol(W, x, y, 1, ax, ay, S.region[k]);
