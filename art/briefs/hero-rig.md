@@ -458,6 +458,12 @@ the solved near upper arm each frame (lift = smoothstep of elbow height above th
 weighted 0 at the neck to 1 at the edge; a second fold bunches past lift 0.35), drawn over the arm's root. Back: `BAND_B`, a shoulder
 cape across the upper back over both shoulders, under the unchanged hood (`HOOD_B`). RULE for every hero: cloth over a shoulder moves
 with the arm under it. Notes `art/briefs/hero-rig-notes-osric-5.json`; republished (game | `-v15` | new).
+Osric's fifth pass (owner: his left arm "the shoulder just comes out too much on the walking towards us and in the walking sideways.
+Just pin it to his torso better"; "change his book to a new color, it blends in too well with his robes. A blue? or green").
+`-v16` = before. `BONES.shF` 7.5 -> 4.5 (the book arm hangs against his side, angled a little forward so the book shows at the hip);
+toward / away the book arm pinned to the trunk (shoulder / elbow / hand 5.6 / 6.6 / 6.6 px from centre; behind 6.6 / 7.2 / 7.4).
+Book cover blue `o #1e2a4f / p #31497a / P #4f6c9e`; green trial `concept/hero-rig-osric-book-green.js` (tag `rigosricgreen`).
+Page has a blue | green section. Weak: toward us the pinned book is a narrow strip. Notes `art/briefs/hero-rig-notes-osric-6.json`.
 Then (owner): "make sure the bottom neck part of the helmet goes behind the shoulder pads", "make them 1 px shorter ... take it
 out of the middle", "apply those shoulder pads across the board", and "when attacking, his arm goes through that pad, can you make
 it turn with his arm". `pauldron` is now one pad everywhere (side, toward, away, cutscenes): `PAD_W` 9 wide x 8 tall (the 4.5
