@@ -104,12 +104,12 @@ function litterLayer(S, W) {
 }
 
 // ---------------------------------------------------------------- layer: the step faces
-// A riser's character changes ALONG it (a, measured along the face from the field's own gradient): crag, broken rock among
-// turf, or a steep turf bank with scrub; gullies notch it. The courses wander (no brick bond) and the lip is ragged.
-function charAt(a) {
-  const c = fbm(a / 34, 0.5, 1311, 3) + (vn(a / 9, 3.5, 1312) - 0.5) * 0.18;
-  return c > 0.56 ? 2 : c > 0.44 ? 1 : 0;           // 2 crag, 1 broken, 0 turf bank
-}
+// (Fable's fix, 2026-12-14.) A riser is no longer a band of rock its whole width. A slow 2D envelope E sets how tall the
+// face stands, and the camera factor vis how much of it shows (a north-facing riser shows little). Rock fills only the
+// part of the band [u0, u1] that height allows: the lip slumps into it, the foot is scalloped, and where the face dies out
+// it becomes a turf bank. The rock is built from vertical RIBS: flanks lit or shaded by the sun, chimneys between them, one
+// ledge. Gullies are cuts with a lit wall and a shaded wall, a dark bed, and a talus cone at the foot. Below the face this
+// layer takes over world.js's scree fan: a contact shadow, talus only under tall crags, rough grass out to a ragged edge.
 function stepsLayer(S, W) {
   if (!W.RV || !(W.opt && W.opt.plateau === "c")) return;
   const { gw, gh, px, sun } = S;
@@ -118,85 +118,128 @@ function stepsLayer(S, W) {
     const k = j * gw + i;
     if (S.region[k] !== CROWN || !S.land[k] || S.kind[k] !== 0 || S.snow[k] || S.shore[k] < 1.2) continue;
     const x = S.xs(i), y = S.ys(j);
-    const d = bilG(W, W.RV, x, y); if (d > 6 || d < -9) continue;
+    const d = bilG(W, W.RV, x, y); if (d > 6 || d < -16) continue;
     const hw = bilG(W, W.RH, x, y);
-    if (d > hw + 1.6 || d < -hw - 0.2) continue;
+    if (d > hw + 2 || d < -hw - 7.5) continue;
     if (S.road[k] < 2.4 || S.way[k] < 1.6) continue;
     let gx = bilG(W, W.RV, x + 0.8, y) - bilG(W, W.RV, x - 0.8, y), gy = bilG(W, W.RV, x, y + 0.8) - bilG(W, W.RV, x, y - 0.8);
     const gl = Math.hypot(gx, gy); if (!(gl > 0.3 && gl < 4)) continue;
     gx /= gl; gy /= gl;
     const a = -x * gy + y * gx, ax = S.AX + i - 1, ay = S.AY + j - 1;
     const lit = -(gx * sun.dir[0] + gy * sun.dir[1]);
-    const ch = charAt(a);
-    // the gully: a V-notch; its depth across the face, bushes in its bed
-    const gq = ridged(a / 15, 0.5, 1313, 2), gully = gq > 0.78;
-    const u = clamp((d + hw) / (2 * hw));            // 0 foot .. 1 top
-    if (d >= hw) {                                    // the lip: ragged turf over the crag, nothing over a bank
-      if (ch === 0 || gully) continue;
-      const rag = (vn(a / 1.3, 0.5, 1314) - 0.5) * 0.9;
-      if (d < hw + 0.45 + rag * 0.5) put(S, k, tint(grade(pick(TURFS, 0.35, ax, ay), 0.35, sun), 0.35, INK));
-      else if (d < hw + 0.9 + rag && h2(ax, ay, 1315) < 0.35) put(S, k, grade(pick(TURFS, 0.6, ax, ay), 0.6, sun));
+    const E = sstep(0.40, 0.62, fbm(x / 34, y / 34, 1311, 3));
+    const vis = lerp(0.3, 1, sstep(-0.3, 0.6, -gy));
+    const H = E * vis;
+    const r0 = vn(a / 4.5, 0.5, 1342), r1 = vn((a + 0.7) / 4.5, 0.5, 1342);
+    const gq = ridged(a / 15, 0.5, 1313, 2), gw0 = 0.82;
+    const u = (d + hw) / (2 * hw);                      // 0 foot .. 1 top (outside the band: <0 apron, >1 lip)
+    // ----- the apron below the face (world's fan is painted over)
+    if (d < -hw) {
+      const o = -hw - d, fl = 1.5 + 5 * H * vn(a / 8, 0.5, 1341);
+      let c;
+      const cone = E > 0.5 && gq > gw0 - 0.03 * o && o < 6;
+      if (cone) { const m = (gq - (gw0 - 0.03 * o)) / 0.18; const t = m > 0.45 ? 0.6 : 0.35; c = grade(pick(ROCKC, t + lit * 0.1, ax, ay), t, sun); }
+      else if (o < 0.6 && lit < 0) c = grade(pick(TURFS, 0.2, ax, ay), 0.2, sun);
+      else if (o < fl * 0.45 && H > 0.5) {
+        const st = h2(Math.floor(x), Math.floor(y), 1343) < 0.12 ? 0.7 : 0.5;
+        c = grade(pick(ROCKC, st, ax, ay), st, sun);
+      } else if (o < fl) {
+        const t = fbm(x / 3, y / 3, 1344, 2) > 0.5 ? 0.4 : 0.55;
+        c = grade(pick(fbm(x / 3, y / 3, 1344, 2) > 0.5 ? GORSE : TURFS, t, ax, ay), t, sun);
+      } else {
+        const t = 0.5 + lit * 0.12;
+        c = grade(pick(TURFS, t, ax, ay), t, sun);
+      }
+      put(S, k, c); S.noTree[k] = o < fl * 0.45 && H > 0.5 ? 1 : 0;
       continue;
     }
-    if (d < -hw) continue;
+    // ----- the visible face inside the band
+    const u1 = 1 - 0.35 * (1 - H) + (vn(a / 5, 0.5, 1340) - 0.5) * 0.25;
+    const u0 = (1 - H) * 0.55 + (r0 - 0.5) * 0.3;
+    // the gully: a cut whose half-width grows uphill
+    const wq = 0.18 * (0.3 + 0.7 * clamp(u)), m = (gq - (1 - wq)) / wq, gully = gq > gw0 && E > 0.5 && m > 0;
+    if (d >= hw) {                                       // above the band: the turf lip (a gully's head notches it)
+      if (gully && d < hw + 1.4 * m) { const c = grade(pick(ROCKC, 0.2, ax, ay), 0.2, sun); put(S, k, c); S.noTree[k] = 1; }
+      continue;
+    }
     let c;
     if (gully) {
-      // the notch: shade deepening to its axis, scrub and a pale thread of wet stone down the bed
-      const ax2 = (gq - 0.78) / 0.22, t = 0.45 - ax2 * 0.35 + lit * 0.12;
-      if (ax2 > 0.75 && fine && h2(Math.floor(a * 2), Math.floor(u * 6), 1316) < 0.5) c = grade(pick(ROCKC, 0.75, ax, ay), 0.75, sun);
-      else if (h2(ax >> 1, ay >> 1, 1317) < 0.45) c = grade(pick(GORSE, t + 0.1, ax, ay), t, sun);
-      else c = grade(pick(ROCKC, t, ax, ay), t, sun);
-    } else if (ch === 0) {
-      // a steep turf bank: the turf lit by the face's facing, scrub and the odd boulder
-      const t = 0.45 + lit * 0.3 + (u - 0.5) * 0.15;
-      const sc = fbm(x / 4, y / 4, 1318, 2);
-      if (sc > 0.62) c = grade(pick(GORSE, t, ax, ay), t, sun);
-      else if (sc < 0.3 && h2(ax >> 1, ay >> 1, 1319) < 0.18) c = grade(pick(ROCKC, t + 0.15, ax, ay), t, sun);
-      else c = grade(pick(TURFS, t, ax, ay), t, sun);
-    } else {
-      // rock: crag (2) or rock among turf (1); the courses follow a slow wander, ledges catch light, a few deep cracks
-      let st = lit > 0.3 ? 3 : lit > -0.3 ? 2 : 1;
-      const wav = (vn(a / 7, 0.5, 1320) - 0.5) * 1.6 + (vn(a / 2.2, 1.5, 1321) - 0.5) * 0.5;
-      const lay = u * (2.4 + vn(a / 23, 2.5, 1322) * 1.6) + wav, lf = lay - Math.floor(lay);
-      if (lf > 0.8) st = Math.min(5, st + 1); else if (lf < 0.2) st = Math.max(0, st - 1);
-      if (fine && vn(a / 1.6, u * 2, 1323) > 0.82 && lf > 0.25) st = 0;              // a crack, never a lattice
-      if (ch === 1 && fbm(x / 3, y / 3, 1324, 2) + u * 0.25 > 0.62) {               // turf and scrub in the broken rock
-        const t = 0.45 + lit * 0.25;
-        c = grade(pick(h2(ax >> 1, ay >> 1, 1325) < 0.4 ? GORSE : TURFS, t, ax, ay), t, sun);
-      } else { const tt = st / 5; c = grade(pick(ROCKC, tt, ax, ay), tt, sun); }
+      const side = Math.sign(ridged((a + 0.6) / 15, 0.5, 1313, 2) - ridged((a - 0.6) / 15, 0.5, 1313, 2)) * Math.sign(-gy * sun.dir[0] + gx * sun.dir[1]);
+      if (m > 0.7 && fine) c = grade(pick(ROCKC, 0.1, ax, ay), 0.1, sun);
+      else if (side < 0 && h2(ax, ay, 1317) < 0.3) c = grade(pick(GORSE, 0.3, ax, ay), 0.3, sun);
+      else { const t = side > 0 ? 0.7 : 0.2; c = grade(pick(ROCKC, t, ax, ay), t, sun); }
+      put(S, k, c); S.noTree[k] = 1; continue;
     }
-    put(S, k, c);
-    S.noTree[k] = ch === 0 && !gully ? 0 : 1;
+    if (H < 0.15 || u > u1 || u < u0) {
+      if (u > u1 && H >= 0.15 && u < u1 + 0.08) { put(S, k, tint(grade(pick(TURFS, 0.45, ax, ay), 0.45, sun), 0.4, INK)); S.noTree[k] = 1; continue; }
+      if (u < u0 && H >= 0.15) {                         // below the rock's foot: the upper apron, scree under crags
+        const st = H > 0.5 && h2(Math.floor(x), Math.floor(y), 1343) < 0.12 ? 0.7 : 0.5;
+        if (H > 0.5) { put(S, k, grade(pick(ROCKC, st, ax, ay), st, sun)); S.noTree[k] = 1; continue; }
+      }
+      const t = 0.5 + lit * 0.25;                        // turf on the bank (the face dies out into it)
+      put(S, k, grade(pick(TURFS, t, ax, ay), t, sun)); S.noTree[k] = 0; continue;
+    }
+    // rock: ribs
+    const base = lit > 0.3 ? 3 : lit > -0.3 ? 2 : 1;
+    const fl2 = (r1 - r0) * Math.sign(-gy * sun.dir[0] + gx * sun.dir[1]);
+    let st = base + (fl2 > 0.04 ? 1 : fl2 < -0.04 ? -1 : 0);
+    if (r0 < 0.22) st = 0;                               // a chimney
+    const uu = (u - u0) / Math.max(0.05, u1 - u0);
+    if (H >= 0.6) {
+      const lc = 0.52 + (vn(a / 9, 2.5, 1345) - 0.5) * 0.3;
+      if (uu >= lc && uu < lc + 0.1) st += 1; else if (uu >= lc - 0.1 && uu < lc) st -= 1;
+    }
+    if (uu > 0.85) st += 1; else if (uu < 0.1) st = Math.min(st, 1);
+    st = clamp(st, 0, 4);
+    const tt = st / 5;
+    put(S, k, grade(pick(ROCKC, tt, ax, ay), tt, sun)); S.noTree[k] = 1;
   }
 }
 
 // ---------------------------------------------------------------- layer: the sea cliffs
+// (Fable's fix, 2026-12-14.) The cliff's height CH changes along the shore (a slow 2D field): tall headlands, low rocky
+// banks with boulders between them. The face is three flat bands (wet foot, face, lit cap under the ink lip) cut by
+// screen-vertical ribs and chimneys, one ledge on the tall stretches, and grassy slumps as whole tongues lip to foot.
 function cliffLayer(S, W) {
   const { gw, gh, px, sun } = S;
+  const fine = px >= 3;
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const k = j * gw + i;
     if (S.region[k] !== CROWN || !S.land[k] || S.ck[k] !== 2) continue;           // COAST.cliff
-    const sh = S.shore[k]; if (sh > 2.6) continue;
+    const sh = S.shore[k]; if (sh > 4.6) continue;
     if (S.road[k] < 2 || S.way[k] < 1.4) continue;
     const x = S.xs(i), y = S.ys(j), ax = S.AX + i - 1, ay = S.AY + j - 1;
     const lit = (S.light[k] - sun.L[2]) * 2.4;
-    const lipW = 2.2 + (vn(x / 3, y / 3, 1331) - 0.5) * 0.9;
-    if (sh > lipW) {                                  // the turf lip: ragged, slumping into the face here and there
-      if (sh < lipW + 0.35) put(S, k, tint(get(S, k), 0.3, INK));
+    const CH = 0.6 + 3.8 * sstep(0.35, 0.7, fbm(x / 38, y / 38, 1350, 2)) + (vn(x / 3, y / 3, 1331) - 0.5) * 0.8;
+    if (sh > CH) {                                      // above the lip: an ink line, else the ground as it is
+      if (CH >= 1.2 && sh < CH + 0.35) put(S, k, tint(get(S, k), 0.35, INK));
       continue;
     }
-    const slump = fbm(x / 9, y / 9, 1332, 2) > 0.6 && sh > 0.9;
     let c;
-    if (slump) { const t = 0.42 + lit * 0.3; c = grade(pick(h2(ax >> 1, ay >> 1, 1333) < 0.35 ? GORSE : TURFS, t, ax, ay), t, sun); }
-    else if (sh < 0.45 + vn(x / 2, y / 2, 1334) * 0.35) { c = pick(WETR, 0.5 + lit * 0.3, ax, ay); }     // the wet foot
-    else {
-      // strata that wander along the shore, lit tops, a slow change of tone between headlands
-      const lay = sh * 1.5 + (vn(x / 6, y / 6, 1335) - 0.5) * 1.4 + (vn(x / 1.7, y / 1.7, 1336) - 0.5) * 0.3, lf = lay - Math.floor(lay);
-      let t = 0.45 + lit * 0.35 + (fbm(x / 30, y / 30, 1337, 2) - 0.5) * 0.25;
-      if (lf > 0.78) t += 0.18; else if (lf < 0.16) t -= 0.16;
-      c = grade(pick(ROCKC, clamp(t), ax, ay), t, sun);
+    if (CH < 1.2) {                                     // a low rocky bank: turf down to the strand, boulders
+      if (h2(Math.floor(x), Math.floor(y), 1352) < 0.2) { const t = 0.55 + lit * 0.2; c = grade(pick(ROCKC, t, ax, ay), t, sun); }
+      else if (sh < 0.35) c = pick(WETR, 0.6, ax, ay);
+      else { const t = 0.42 + lit * 0.2; c = grade(pick(TURFS, t, ax, ay), t, sun); }
+      put(S, k, c); continue;
     }
-    put(S, k, c);
+    const v = sh / CH;
+    if (fbm(x / 14, y / 14, 1332, 2) > 0.62 && v > 0.12) {   // a slump: a grassy tongue from lip to foot
+      const t = 0.42 + lit * 0.25;
+      c = grade(pick(h2(ax >> 1, ay >> 1, 1333) < 0.3 ? GORSE : TURFS, t, ax, ay), t, sun);
+      put(S, k, c); continue;
+    }
+    if (v < 0.15) {                                     // the wet foot, surf flecks
+      c = fine && sh < 0.3 && h2(ax, ay, 1353) < 0.15 ? hx("#c8d8d4") : pick(WETR, 0.5 + lit * 0.3, ax, ay);
+      put(S, k, c); continue;
+    }
+    const base = lit > 0.25 ? 3 : lit > -0.25 ? 2 : 1;
+    const r0 = vn(x / 2.4, y / 10, 1351), r1 = vn((x + 0.6) / 2.4, y / 10, 1351);
+    let st = base + ((r1 - r0) * (sun.dir[0] < 0 ? 1 : -1) > 0.04 ? 1 : (r1 - r0) * (sun.dir[0] < 0 ? 1 : -1) < -0.04 ? -1 : 0);
+    if (r0 < 0.2) st = 0;                               // a chimney
+    if (v > 0.8) st += 1;                               // the lit cap
+    if (CH > 3) { const lc = 0.5 + (vn(x / 11, y / 11, 1354) - 0.5) * 0.3; if (v >= lc && v < lc + 0.08) st += 1; else if (v >= lc - 0.08 && v < lc) st -= 1; }
+    st = clamp(st, 0, 4); const tt = st / 5 + (fbm(x / 30, y / 30, 1337, 2) - 0.5) * 0.1;
+    put(S, k, grade(pick(ROCKC, clamp(tt), ax, ay), tt, sun));
   }
 }
 
