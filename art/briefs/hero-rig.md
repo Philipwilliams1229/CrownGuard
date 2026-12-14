@@ -463,3 +463,8 @@ toward us two short locks continue the face's hair onto the collar. Page republi
 Then (owner): in the attacks "where his legs connect to the hips, his leg separates ... making his armor skirt ... cover them even
 when it sways" -> the side view's faulds take their lower corners at least 4 px past each thigh a third of the way to its knee,
 and as low (every side clip; unchanged where they already covered). 0 problems both files.
+Owner: "can i see how that would look in game then, the full animation?" / standing "looks like hes about to pee himself. Maybe the knees
+read turned in?" / "still dont love the knee pads actually, can you look at aldrics legs". Done (artist resumed, reviewed): legs on Aldric's
+pattern (one plated leg, a small joined knee plate, toe caps toward us; from behind still a knee line), standing clips on wider hips
+(-3.1 / +3.3: the A-shape came from the walk's narrow hips under apart feet), knees 175. Page: a row of Halberd Sweep as the game plays it
+(the 360's turn frames looped three times at 520 ms a turn: data/heroes/hale.js lead 320, gap 520, beats 3). Open: legs in Aldric's darker steel.

@@ -17,7 +17,7 @@
 // The free hand is his FAR hand (the halberd stays upright in the near fist in every clip): it is placed by a target from
 // the chest (`ft`), solved with rig.js `ik`, its elbow always folding back / down (fold +1).
 import { R, bake, checkSide } from "./hero-rig.js";
-import { LEGEND as LH, FX as FXH, BONES as BH, drawSide, SIDE, GD, clipOf, W, H, OX, HOLD, standTall } from "./hero-rig-hale.js";
+import { LEGEND as LH, FX as FXH, BONES as BH, drawSide, SIDE, GD, clipOf, W, H, OX, HOLD, standTall, STAND_BONES } from "./hero-rig-hale.js";
 
 export const NAME = "Captain Hale, cutscene clips (walk16, idle, hail, talk, nod, point)";
 export const LEGEND = { ...LH };
@@ -139,11 +139,12 @@ for (const [name, c] of Object.entries(CLIPS0)) {
   // the board's march is already adapted (and wrapped in straightWalk last); the standing clips stand TALL (Hale's session, owner:
   // "in standing too his knees look realy low, and he could also use straighter posture": knees ~172 degrees, the pose's drop on top)
   const clip = c.walk ? c : (() => { const k = clipOf(c); return { ...k, pose: (ph) => standTall(k.pose(ph)) }; })();
-  const sc = springTrack(clip, BONES, (sk) => sk.C, { hz: 1.4, zeta: 0.28 }), sh = springTrack(clip, BONES, (sk) => sk.hdN, { hz: 2.2, zeta: 0.25 }); const sn = springTrack(clip, BONES, (sk) => sk.N, { hz: 1.9, zeta: 0.3 });   // the feather's spring
+  const B = c.walk ? BONES : STAND_BONES;   // the standing clips stand on the wider hips (feet under them)
+  const sc = springTrack(clip, B, (sk) => sk.C, { hz: 1.4, zeta: 0.28 }), sh = springTrack(clip, B, (sk) => sk.hdN, { hz: 2.2, zeta: 0.25 }); const sn = springTrack(clip, B, (sk) => sk.N, { hz: 1.9, zeta: 0.3 });   // the feather's spring
   // a one-shot clip hands back to the idle at rest: the springs' throw fades out over its last 15%
   if (!clip.loop) for (let f = 0; f < clip.n; f++) { const k = 1 - ss((f / (clip.n - 1) - 0.85) / 0.15); for (const a of [sc[f], sh[f], sn[f]]) { a[0] *= k; a[1] *= k; } }
   const roll = c.walk ? (F) => [rollAng(F.ph), rollAng(F.ph + 0.5)] : (F) => [F.sk.p.rN || 0, F.sk.p.rF || 0];
-  const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: checkSide,
+  const b = bake({ w: W, h: H, ox: OX, clip, bones: B, name, check: checkSide,
     draw: (s, F, f) => drawSide(s, F, { ms: clip.ms, dl: c.dl, gain: c.gain, S: { c: sc[f], h: sh[f], n: sn[f] }, roll }) });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);
 }
