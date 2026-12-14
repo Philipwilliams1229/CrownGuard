@@ -1,0 +1,323 @@
+{
+ "prefix": "p4_",
+ "noLevels": true,
+ "eyebrow": "Crownguard world map: your third notes, done",
+ "h1": "The painted map, after your four notes",
+ "before": "p3_continent.png",
+ "after": "continent_noon_z2.png",
+ "contWidth": 2400,
+ "intro": [
+  "Four notes this time, each with its own section: your words, what was done, before and after, and what is still weak. The fen's shape, the waterfall and the mountain wall's design were left as you approved them.",
+  "You can draw on every picture again."
+ ],
+ "areas": [
+  {
+   "title": "1. Ironmouth's gatehouses centred on the road",
+   "did": "You wrote: \"Amazing! Just make sure it's centered over the road.\" Both gatehouses now stand with the road running through the middle of the arch. They are placed from the road itself now, so they will follow it if the road ever moves again (that is how the south one had drifted).",
+   "weak": [
+    "The south gate is turned a little more than before (the road's true angle there), and close up its battlements step in small pixel stairs."
+   ],
+   "pics": [
+    {
+     "id": "im_b",
+     "file": "p3_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "im_a",
+     "file": "p4_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "After"
+    },
+    {
+     "id": "im_c",
+     "file": "p4_ironmouth_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "After, close up"
+    }
+   ]
+  },
+  {
+   "title": "2. Kingshold: roads that join, and real gatehouses",
+   "did": "You wrote: \"just makes sure road connections blend better. Kinda the same fix we just got in the rivers. And the gates from the other fix should be applied here too.\" Streets, the main road and the squares are now one paved surface: no kerb line crosses a join, and the squares are paved in the same stone as the streets, edged only against houses. This was fixed in the road painter itself, so it holds for road junctions everywhere on the map. All five city gates are now gatehouses like Ironmouth's: bonded into the wall, turned to their road, the road running through an open arch in the middle.",
+   "weak": [
+    "The east gate's road runs across the screen, so that gatehouse is seen side-on: two towers one behind the other, and no arch showing.",
+    "The gate towers stand a little taller than the wall's own round towers.",
+    "The small west water gate became a full gatehouse.",
+    "Road junctions outside Kingshold were checked at Ironmouth only."
+   ],
+   "pics": [
+    {
+     "id": "kh_b",
+     "file": "p3_kingshold.png",
+     "rect": [
+      680,
+      670,
+      840,
+      792
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kh_a",
+     "file": "p4_kingshold.png",
+     "rect": [
+      680,
+      670,
+      840,
+      792
+     ],
+     "title": "After"
+    },
+    {
+     "id": "kh_s",
+     "file": "p4_kh_square.png",
+     "rect": [
+      764,
+      716,
+      812,
+      752
+     ],
+     "title": "The square you ringed, close up"
+    },
+    {
+     "id": "kh_g",
+     "file": "p4_kh_gate_s.png",
+     "rect": [
+      730,
+      756,
+      790,
+      790
+     ],
+     "title": "The south gates, close up"
+    }
+   ]
+  },
+  {
+   "title": "3. The Throne of Dust on the south bank",
+   "did": "You wrote: \"put the castle on the south side of the river and move the rest of the walled in area down. That way the river runs behind the castle.\" It is one fortress again, all of it south of the river. The tall castle part stands nearest the bank on a raised rock of its own, the walled ward and the graveyard moved further south, and the river runs behind the whole place. No bridge and no wall over the water.",
+   "weak": [
+    "Seen from the south, the tall towers hide the stretch of river directly behind them; it shows clearly to the west and east.",
+    "The rock face on the far (north) bank reads a little wavy-striped, and two patches of it beyond the castle's own ground are still a dark purple-grey.",
+    "A little of the dust and a few dead trees reach across to the north bank at the east end."
+   ],
+   "pics": [
+    {
+     "id": "th_b",
+     "file": "p3_throne_wide.png",
+     "rect": [
+      960,
+      1065,
+      1130,
+      1200
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "th_a",
+     "file": "p4_throne.png",
+     "rect": [
+      960,
+      1065,
+      1130,
+      1200
+     ],
+     "title": "After"
+    },
+    {
+     "id": "th_c",
+     "file": "p4_throne_close.png",
+     "rect": [
+      1000,
+      1085,
+      1065,
+      1135
+     ],
+     "title": "The castle part with the river behind it"
+    }
+   ]
+  },
+  {
+   "title": "4. The walls, painted properly",
+   "did": "You wrote, on the long wall: \"I assume this is just a sketch!\" It was. Both walls now have their finished stonework from one shared painter, so they read as one kingdom's works: coursed stone, a wall-walk on top with battlements, a sloped foot that sits in the ground (wet stone and foam in the sea, scree on high ground, turf elsewhere), arrow slits, rain streaks and moss, round towers with tiled blue roofs, and a proper shut gatehouse with banded doors, torches and the Marshal's red banner. The sea towers at each end are flat-topped with a brazier. The mountain wall got the same finish; its design and place did not change.",
+   "weak": [
+    "Very close up the stone is a bit patchy rather than finely coursed; at normal zoom it reads as coursed stone.",
+    "Where the long wall runs beside the river, its face shows only as a thin band.",
+    "The mountain wall's water gate is still seen nearly side-on: a dark notch between the two water towers.",
+    "Arrow slits nearly vanish at normal zoom.",
+    "The ring walls on the Marshal's island keep were not repainted in the new stone."
+   ],
+   "pics": [
+    {
+     "id": "lw_b",
+     "file": "p3_longwall.png",
+     "rect": [
+      520,
+      950,
+      760,
+      1130
+     ],
+     "title": "The long wall, before"
+    },
+    {
+     "id": "lw_a",
+     "file": "p4_longwall.png",
+     "rect": [
+      520,
+      950,
+      760,
+      1130
+     ],
+     "title": "The long wall, after"
+    },
+    {
+     "id": "lw_gb",
+     "file": "p3_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "The gatehouse, before"
+    },
+    {
+     "id": "lw_g",
+     "file": "p4_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "The gatehouse, after"
+    },
+    {
+     "id": "lw_n",
+     "file": "p4_longwall_north.png",
+     "rect": [
+      688,
+      962,
+      742,
+      1004
+     ],
+     "title": "The north end in the sea"
+    },
+    {
+     "id": "lw_m",
+     "file": "p4_longwall_mid.png",
+     "rect": [
+      640,
+      1000,
+      700,
+      1065
+     ],
+     "title": "Along the river"
+    },
+    {
+     "id": "gw_a",
+     "file": "p4_gorgewall.png",
+     "rect": [
+      925,
+      545,
+      1015,
+      630
+     ],
+     "title": "The mountain wall"
+    },
+    {
+     "id": "gw_g",
+     "file": "p4_gorgewall_gate.png",
+     "rect": [
+      950,
+      570,
+      990,
+      610
+     ],
+     "title": "Its water gate, close up"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  [
+   "Layout check",
+   true,
+   "No failures; 11 warnings, all the long marches and the one pass you accepted",
+   "Nothing in the layout moved this round."
+  ],
+  [
+   "Rivers",
+   true,
+   "17 rivers, every one has a source and an end; none climbs",
+   "Both river checks re-run."
+  ],
+  [
+   "Nothing built on a road",
+   true,
+   "0 of about 8,880 buildings and props, whole map",
+   "Run at the end of the round, with the new gatehouses in."
+  ],
+  [
+   "Every level's marker clear",
+   true,
+   "60 of 60",
+   "Same run."
+  ],
+  [
+   "Seams between map pieces",
+   true,
+   "0 px of difference on all 10 seams tested",
+   "Five spots across the map at normal zoom, plus the artists' own tests on each piece."
+  ],
+  [
+   "Other zooms, other suns, the full seam grid",
+   false,
+   "Not run this round",
+   "Only midday at normal zoom was checked end to end."
+  ]
+ ],
+ "weak": [
+  [
+   "Kingshold's and Ironmouth's town walls are still plain.",
+   "Next to the newly painted long wall their curtain walls read as flat pale slabs. They can take the same stonework if you want it."
+  ],
+  [
+   "The fen's shores are still not tuned.",
+   "They paint mostly as sand; marsh and mud flats are still to do."
+  ],
+  [
+   "Side-on gates.",
+   "A gate whose road runs across the screen (Kingshold's east gate, the mountain wall's water gate) cannot show its arch from this camera."
+  ],
+  [
+   "The map tiles in the repository are stale.",
+   "They get re-baked once you are happy with the map."
+  ],
+  [
+   "Only midday.",
+   "No morning or golden-hour pictures yet."
+  ]
+ ],
+ "asks": [
+  "Are the walls finished enough now, or do you want more on them?",
+  "Should Kingshold's and Ironmouth's town walls get the same finished stonework as the long wall?",
+  "Draw on anything else that is off. If nothing is, the next steps are the fen's shores, then the morning and golden suns, then the map screen in the game."
+ ]
+}

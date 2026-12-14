@@ -1,0 +1,182 @@
+{
+ "p4_after": {
+  "file": ".shots/map/continent_noon_z2.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p4_before": {
+  "file": ".shots/map/p3_continent.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p4_im_b": {
+  "file": ".shots/map/p3_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p4_im_a": {
+  "file": ".shots/map/p4_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p4_im_c": {
+  "file": ".shots/map/p4_ironmouth_close.png",
+  "rect": [
+   840,
+   612,
+   920,
+   672
+  ]
+ },
+ "p4_kh_b": {
+  "file": ".shots/map/p3_kingshold.png",
+  "rect": [
+   680,
+   670,
+   840,
+   792
+  ]
+ },
+ "p4_kh_a": {
+  "file": ".shots/map/p4_kingshold.png",
+  "rect": [
+   680,
+   670,
+   840,
+   792
+  ]
+ },
+ "p4_kh_s": {
+  "file": ".shots/map/p4_kh_square.png",
+  "rect": [
+   764,
+   716,
+   812,
+   752
+  ]
+ },
+ "p4_kh_g": {
+  "file": ".shots/map/p4_kh_gate_s.png",
+  "rect": [
+   730,
+   756,
+   790,
+   790
+  ]
+ },
+ "p4_th_b": {
+  "file": ".shots/map/p3_throne_wide.png",
+  "rect": [
+   960,
+   1065,
+   1130,
+   1200
+  ]
+ },
+ "p4_th_a": {
+  "file": ".shots/map/p4_throne.png",
+  "rect": [
+   960,
+   1065,
+   1130,
+   1200
+  ]
+ },
+ "p4_th_c": {
+  "file": ".shots/map/p4_throne_close.png",
+  "rect": [
+   1000,
+   1085,
+   1065,
+   1135
+  ]
+ },
+ "p4_lw_b": {
+  "file": ".shots/map/p3_longwall.png",
+  "rect": [
+   520,
+   950,
+   760,
+   1130
+  ]
+ },
+ "p4_lw_a": {
+  "file": ".shots/map/p4_longwall.png",
+  "rect": [
+   520,
+   950,
+   760,
+   1130
+  ]
+ },
+ "p4_lw_gb": {
+  "file": ".shots/map/p3_longwall_gate.png",
+  "rect": [
+   552,
+   1070,
+   606,
+   1112
+  ]
+ },
+ "p4_lw_g": {
+  "file": ".shots/map/p4_longwall_gate.png",
+  "rect": [
+   552,
+   1070,
+   606,
+   1112
+  ]
+ },
+ "p4_lw_n": {
+  "file": ".shots/map/p4_longwall_north.png",
+  "rect": [
+   688,
+   962,
+   742,
+   1004
+  ]
+ },
+ "p4_lw_m": {
+  "file": ".shots/map/p4_longwall_mid.png",
+  "rect": [
+   640,
+   1000,
+   700,
+   1065
+  ]
+ },
+ "p4_gw_a": {
+  "file": ".shots/map/p4_gorgewall.png",
+  "rect": [
+   925,
+   545,
+   1015,
+   630
+  ]
+ },
+ "p4_gw_g": {
+  "file": ".shots/map/p4_gorgewall_gate.png",
+  "rect": [
+   950,
+   570,
+   990,
+   610
+  ]
+ }
+}
