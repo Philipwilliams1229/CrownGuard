@@ -461,7 +461,7 @@ export function buildWorld(L, opt = {}) {
     }
     // where the snow country's lift fades along its border with the Crownlands (the Kingsgate gap), the ground holds
     // at the Crownlands' top bench (16 + 2 x 16/3) rather than sinking into a pit between the two (2026-12-14)
-    if (PT === "c" && r === RID.rime) P = Math.max(P, TOP * 5 / 3 * sstep(0.08, 0.45, regW[RID.crown][k]) * (1 - corner(x, y)));
+    if (PT === "c" && r === RID.rime) P = Math.max(P, TOP / 3 * (5 - sstep(9, 4, dw) * sstep(935, 945, x) * sstep(1012, 1002, x)) * sstep(0.08, 0.45, regW[RID.crown][k]) * (1 - corner(x, y)));
     // the Rimewater: its own high country behind the Greywall, its valley floors at TOP_R
     // the Crownlands' benches slope down into the corner instead of standing as a wall over it
     if (PT === "c") { const cf = sstep(945, 1005, x) * sstep(1215, 1190, x) * sstep(775, 805, y) * sstep(975, 950, y); P *= 1 - cf; if (cf > 0.4) RV[k] = 99; }
