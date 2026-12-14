@@ -8,13 +8,13 @@
 // pools, the Wastes' obsidian and embers, the Marches' pines and crags.
 // Nothing can be built out here; it is only picture.
 //
-//   paintApron(canvas, { cssW, cssH, dpr, board: { x, y, w, h } })
+//   drawApronGround(ctx) / drawApronFront(ctx)   (draw.js; since 2026-12-11, art/briefs/extend-view.md)
 //
-// `canvas` sits BEHIND the board and covers the whole play area (cssW x cssH
-// css px); `board` is the css-px rect the board's full 840x560 world is drawn
-// into (x/y may be negative when its border is trimmed off-screen). Painted
-// once per (realm, size, board rect) and cached on the canvas — call it on
-// every resize or realm change; a repeat call with the same inputs is free.
+// Painted in WORLD space into the battle canvas's own margin (render/view.js VIEW: the board plus the land
+// past it), baked once per realm / VIEW / sun / overhaul as one strip canvas per side at the board's grain
+// (see "the apron in the battle's own frame" below). paintApron(canvas) is kept only to clear the old DOM
+// layer behind the battle canvas until it is removed. No light is baked here any more: the grade, the
+// hour's colour and the falloff into the distance are frame passes over the whole view.
 //
 // How the join stays invisible: the ground is world.js's own tone map, cut
 // into its turfTones (tone by tone, cool / plain / warm by the sun on the
@@ -26,12 +26,8 @@
 // (paintRoadStrip, in the direction of march) with the Marches' flags laid on
 // it and the Iron camp's dark carried down it. The gate's crag carries on
 // past the edge as the same heightfield, drawn the way the board draws it.
-// Board trees whose sprites cross an edge are drawn here in full, so their
-// outer halves carry on; the realm's light (tint, glow, vignette) is laid on
-// in the board's own world coordinates, so the grade runs straight across
-// the seam. Then it all falls away — a little darker, a little quieter — the
-// farther it lies from the board. A big apron is painted coarser, with a band
-// at the board's grain all round the seam, frayed at its outer edge.
+// Board trees whose sprites cross an edge are drawn whole by the board itself
+// now, over the margin. The Rimewater's snow is rimeTurf's own field (rimeTones).
 
 import { W, H, RES, PATH_HALF, WALL_W } from "../data/constants.js";
 import { REALM } from "../data/maps.js";
@@ -42,7 +38,8 @@ import { drawTree, drawRiver, decorShadowItem } from "./scenery.js";
 import { ovhOn, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
 ovhDefaults({ apronRiver: (ctx, rv) => drawRiver(ctx, rv, 0, REALM.water) });
 import { DAY, onDay } from "../data/sun.js";
-import { dayGradeRect } from "./daygrade.js";
+import { VIEW as V, isBoardView, viewKey } from "./view.js";
+import { release } from "./release.js";
 import { paintCastShadows } from "./sceneryday.js";
 import { IRON_ART } from "./scenery-iron.js";
 import { HOLLOW_ART } from "./scenery-hollow.js";
@@ -55,6 +52,7 @@ import { groundKind, pixelTuft } from "./groundblend.js";
 import { paintRoadStrip } from "./road.js";
 import { coastTones, coastPixel } from "./coast.js";
 import { gateCrag, hasCrag } from "../data/gatecrag.js";
+import { riverOut } from "./riverout.js";
 
 // ---- shared bits -----------------------------------------------------------
 
@@ -249,16 +247,9 @@ const roadIndex = (pts) => {
 
 // A river that runs off the left, top or bottom edge keeps running (the
 // right-hand end goes in under the castle wall and stays there).
-const riversOut = () => RIVERS.map((rv, i) => {
-  const pts = rv.pts;
-  const off = ([x, y]) => x < 0 || y < 0 || y > H;
-  const grow = (a, b) => runOut(a[0], a[1], Math.atan2(a[1] - b[1], a[0] - b[0]), i * 3.1 + 1.7, 1400, 10, 30);
-  const head = off(pts[0]) ? grow(pts[0], pts[Math.min(2, pts.length - 1)]).reverse() : [];
-  const n = pts.length;
-  const tail = off(pts[n - 1]) ? grow(pts[n - 1], pts[Math.max(0, n - 3)]) : [];
-  const all = [...head, ...pts, ...tail];
-  return { pts: all, w: rv.w, segs: segsOf(all) };
-});
+// one course for every river past the board, shared with the live water (riverout.js): rivers whose ends
+// meet off the board run on as one (Glacier Foot's two arms used to cross in an X past its bottom edge)
+const riversOut = () => RIVERS.map((rv, i) => riverOut(rv, i, 1400, RIVERS));
 
 // ---- small things ----------------------------------------------------------
 
@@ -541,7 +532,7 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
   PROF.px += performance.now() - T0; T0 = performance.now();
   // ---- the fleck layer (world.js paintDetail), thinning with distance ----
   // (only at the board's own grain: coarser, a fleck would be a blot)
-  if (r > 1.5) {
+  if (r > 1.5 && R.groundArt !== "rime") {   // (the Rimewater lays its own field over it, rimeTones)
     const shift = (px, py, s) => {
       if (px < 0 || py < 0 || px >= gw || py >= gh) return;
       const i = py * gw + px;
@@ -607,10 +598,12 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
       }
     }
   }
+  // (the Rimewater: the board's own snow field, rimeTones below, in place of the ramp's)
+  const palR = R.groundArt === "rime" ? rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) : null;
   for (let i = 0; i < NP; i++) {
     const rg = reg[i];
     if (rg > 1) continue;
-    const c = pal[rg][tn8[i] * 3 + tp8[i]], o = i << 2;
+    const c = (palR || pal[rg])[tn8[i] * 3 + tp8[i]], o = i << 2;
     d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
   }
   PROF.fleck += performance.now() - T0; T0 = performance.now();
@@ -618,6 +611,100 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
   ctx.putImageData(img, 0, 0);
   PROF.crag += performance.now() - T0;
   return cv;
+}
+
+// ---- the Rimewater's snow field, carried on -----------------------------------
+// The board's snow is scenery-rime.js rimeTurf's own field (drifts stretched along the wind, wind-carved
+// dunes with their lee wedges, ripples, the wood's cold shade), not the turf ramp's tone map, so the
+// apron's turf would meet it along a line. This is THAT field's tone and temperature, a copy of rimeTurf's
+// per-pixel loop (keep the two in step), evaluated on the same 2-unit grid (nodes at even world units,
+// so they are the board's own nodes at the seam) and the board's pixel grid; its rocks, puddles and
+// tussocks stay the board's. Returns rimeTurf's palette; writes tn8 / tp8 for every turf pixel.
+const rvn = (x, y, seed) => {
+  const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi;
+  const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+  const a = hash(xi + seed * 7, yi), b = hash(xi + 1 + seed * 7, yi), c = hash(xi + seed * 7, yi + 1), d = hash(xi + 1 + seed * 7, yi + 1);
+  return (a + (b - a) * su) * (1 - sv) + (c + (d - c) * su) * sv;
+};
+const rfbm = (x, y, seed) => rvn(x, y, seed) * 0.55 + rvn(x * 2.03 + 5.1, y * 2.03 + 1.7, seed + 3) * 0.3 + rvn(x * 4.1 + 2.3, y * 4.1 + 8.9, seed + 7) * 0.15;
+const RWC = Math.cos(0.2), RWS = Math.sin(0.2);
+const rwU = (x, y) => x * RWC + y * RWS, rwV = (x, y) => -x * RWS + y * RWC;
+const rstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) {
+  const R = REALM, seed = (R.seed | 0) % 100000;
+  const T0 = turfTones(R).meadow;
+  const T = T0.map((c, k) => {
+    const tp = k % 3, tn = (k / 3) | 0, m = (a, b, t) => [0, 1, 2].map((q) => Math.round(a[q] + (b[q] - a[q]) * t));
+    if (tp === 0) return m(c, [58, 70, 168], 0.26 + (6 - tn) * 0.03);
+    if (tp === 2 && tn >= 3) return m(c, [255, 255, 255], 0.12 + tn * 0.03);
+    return c;
+  });
+  // the fields on the 2-unit grid over this canvas (+2 nodes all round for the slope's +-2 reach)
+  const FS = 2, gx0 = Math.floor(vx0 / FS) - 3, gy0 = Math.floor(vy0 / FS) - 3;
+  const FW = Math.ceil(gw / r / FS) + 8, FH = Math.ceil(gh / r / FS) + 8, N = FW * FH;
+  const drift = new Float32Array(N), rip = new Float32Array(N), wood = new Float32Array(N), dmask = new Float32Array(N), dwob = new Float32Array(N);
+  for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) {
+    const x = (gx0 + i) * FS, y = (gy0 + j) * FS, u = rwU(x, y), v = rwV(x, y), k = j * FW + i;
+    const wx = (rvn(x / 90, y / 90, seed + 1) - 0.5) * 40, wy = (rvn(x / 90 + 7, y / 90, seed + 2) - 0.5) * 30;
+    drift[k] = rfbm((u + wx) / 150, (v + wy) / 48, seed + 11);
+    rip[k] = rvn(u / 70, v / 34, seed + 21);
+    wood[k] = FOREST ? forestDepthAt(x, y) : -999;
+    dmask[k] = rstep(0.62, 0.8, rfbm(u / 170, v / 30, seed + 31));
+    const sv = v + (rvn(u / 80, v / 60, seed + 45) - 0.5) * 40;
+    dwob[k] = (rfbm(u / 140, v / 90, seed + 41) - 0.5) * 60 + 16 * (1 - Math.cos(sv * Math.PI * 2 / 40)) * 0.5;
+  }
+  const at = (F, x, y) => {
+    const fx = x / FS - gx0, fy = y / FS - gy0;
+    const xi = Math.max(0, Math.min(FW - 2, fx | 0)), yi = Math.max(0, Math.min(FH - 2, fy | 0)), u = fx - xi, v = fy - yi, k = yi * FW + xi;
+    return (F[k] * (1 - u) + F[k + 1] * u) * (1 - v) + (F[k + FW] * (1 - u) + F[k + FW + 1] * u) * v;
+  };
+  const SX = -DAY.side, LOW = DAY.on ? 1 - DAY.elev : 0, DP = 110, FC = 0.8, DUNE = { f: 0, A: 0, i: 0 };
+  const dune = (x, y) => {
+    const A = at(dmask, x, y) * 0.5;
+    if (A < 0.004) { DUNE.A = 0; DUNE.f = 0; return [0, 0]; }
+    const p = (rwU(x, y) + at(dwob, x, y)) / DP, f = p - Math.floor(p);
+    DUNE.A = A; DUNE.f = f; DUNE.i = Math.floor(p);
+    if (f < FC) { const t = f / FC; return [A * 6 * t * (1 - t) / FC / DP, A * t * t * (3 - 2 * t)]; }
+    const t = (f - FC) / (1 - FC);
+    return [-A * 2 * (1 - t) / (1 - FC) / DP, A * (1 - t) * (1 - t)];
+  };
+  const streak = (px, py) => { const L = 3 + (hash(py, seed + 5) * 5 | 0), id = Math.floor((px + hash(py, seed + 6) * 9) / L); return hash(id, py * 31 + seed); };
+  const inv = 1 / r;
+  for (let py = 0; py < gh; py++) {
+    const BY = Math.floor((vy0 + (py + 0.5) * inv) * RES), y = BY / RES;
+    for (let q = 0; q < gw; q++) {
+      const i = py * gw + q;
+      if (reg[i] > 1) continue;
+      const BX = Math.floor((vx0 + (q + 0.5) * inv) * RES), x = BX / RES, px = BX;
+      const D = at(drift, x, y);
+      const [dU, dH] = dune(x, y);
+      const gxs = (at(drift, x + 2, y) - at(drift, x - 2, y)) / 4 + dU * RWC, gys = (at(drift, x, y + 2) - at(drift, x, y - 2)) / 4 + dU * RWS;
+      const sun = Math.max(-1.4, Math.min(1, -(gxs * 0.42 * SX + gys * 0.58) * 42 * (1 + 0.1 * LOW) * (1 - 0.25 * LOW * (SX < 0 ? 1 : 0))));
+      const dz = streak(px, BY) - 0.5, dz2 = streak(px + 37, BY + 3) - 0.5;
+      const tt = 0.5 + (D - 0.5) * 0.7 + dH * 0.55 + sun * 0.5 + dz * 0.05;
+      let tn = tt < 0.2 ? 1 : tt < 0.36 ? 2 : tt < 0.68 ? 3 : tt < 0.84 ? 4 : 5;
+      let tp = sun + dz2 * 0.45 < -0.3 ? 0 : sun + dz2 * 0.4 > 0.35 ? 2 : 1;
+      if (sun + dz2 * 0.4 < -0.95 && tn > 2) tn--;
+      if (DUNE.A > 0.12) {
+        const e = DUNE.f - FC;
+        if (e >= 0 && SX > 0) {
+          const t = e / (1 - FC), reach = Math.min(1, DUNE.A * 1.6);
+          if (t < reach && hash(px >> 1, BY >> 1) < 1 - t / reach) { tn = Math.max(2, tn - 1); tp = 0; }
+        } else if (e < 0 && e > -0.012 && DUNE.A > 0.3 && hash(DUNE.i, seed + 77) < 0.33 && streak(px, BY) < 0.7) { tn = Math.min(6, tn + 1); tp = 2; }
+      }
+      const m = at(rip, x, y) * rstep(0.38, 0.62, D);
+      if (m > 0.62) {
+        const u = rwU(x, y), v = rwV(x, y);
+        const ph = (v + 2.2 * Math.sin(u * 0.045 + D * 7)) / 4.5, f = ph - Math.floor(ph);
+        const dash = hash(Math.floor((u + hash(Math.floor(ph), seed) * 20) / (5 + (Math.floor(ph) & 3) * 2)), Math.floor(ph) + seed) < 0.45 + (m - 0.62) * 1.2;
+        if (dash) { if (f < 0.11) { tn = Math.min(6, tn + 1); tp = 2; } else if (f < 0.22) { tn = Math.max(1, tn - 1); tp = 0; } }
+      }
+      const wd = at(wood, x, y);
+      if (wd + dz * 8 > -4) { tn = Math.max(1, tn - (wd > 18 ? 2 : 1)); tp = 0; }
+      tn8[i] = tn; tp8[i] = tp; reg[i] = 0;
+    }
+  }
+  return T;
 }
 
 // ---- the gate's crag, carried on past the board's edge -------------------
@@ -1072,26 +1159,84 @@ function paintWallOut(ctx, vy0, vy1) {
 
 let STATS = { ms: 0, items: 0, key: "" };
 let PROF = {};
-export const apronStats = () => STATS;
+export const apronStats = () => ({ ...STATS, frame: { n: FT.n, ms: FT.ms } });
+if (typeof window !== "undefined") window.__cgApron = () => apronStats();   // (labs and view-shot scripts)
 
-export function paintApron(canvas, { cssW, cssH, dpr = 1, board }) {
-  if (!canvas || !board) return;
+// The old DOM layer behind the battle canvas (CrownguardGame.jsx's apronRef): the land beyond the board
+// is painted by draw() now (drawApronGround / drawApronFront), so this only clears that canvas. Kept so
+// the old call does nothing until the lead removes the layer.
+export function paintApron(canvas) {
+  if (!canvas || !canvas.width) return;
+  if (canvas.__apronKey === "off") return;
+  canvas.__apronKey = "off";
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// ---- the apron in the battle's own frame (2026-12-11, art/briefs/extend-view.md) ----
+// The land beyond the board, baked in WORLD space at the board's grain (RES art px a unit) as one strip
+// canvas per side of the VIEW's margin (render/view.js: above / below on an iPad, the left on a phone),
+// the strips abutting the board's edge exactly (pixel grid on the board's). draw() lays:
+//   drawApronGround(ctx)  right after the board's ground layer: the ground, water, road, the castle run,
+//                         the small stuff, the cast shadows, and the standing landmarks of the top and side
+//                         strips (all north of / beside the board, so the board's own pieces, drawn later,
+//                         stand in front of them)
+//   drawApronFront(ctx)   after the actors: the landmarks of the bottom strip (south of everything)
+// No light is baked in: the realm's grade, the hour's colour and the falloff into the distance are frame
+// passes over the whole view (atmosphere.js / daygrade.js). A board-only VIEW (every lab, sim) does nothing.
+// Cached per realm / VIEW / sun / overhaul; the old strips are released (release.js) when it changes.
+const AP = { key: "", strips: [] };
+const dropStrips = () => { for (const s of AP.strips) { release(s.ground); release(s.front); } AP.strips = []; };
+const mkCanvas = (w, h) => { const cv = document.createElement("canvas"); cv.width = Math.max(1, w); cv.height = Math.max(1, h); return cv; };
+
+// (FT: frames drawn and their ms, the bake left out; read with apronStats().frame)
+const FT = { n: 0, ms: 0 };
+export function drawApronGround(ctx) {
+  if (isBoardView()) return;
+  try { bakeApron(); } catch (err) { console.error("apron bake failed", err); AP.key = apronKey(); return; }
+  const t = performance.now();
+  for (const s of AP.strips) ctx.drawImage(s.ground, s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0);
+  FT.n++; FT.ms += performance.now() - t;
+}
+export function drawApronFront(ctx) {
+  if (isBoardView()) return;
+  const t = performance.now();
+  for (const s of AP.strips) if (s.front) ctx.drawImage(s.front, s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0);
+  FT.ms += performance.now() - t;
+}
+
+const apronKey = () => `${REALM.id}|${viewKey()}|${PTS.length}|${PTS[0]}|${DAY.on ? DAY.id : ""}|${DAY.v}|${ovhOn() ? 1 : 0}`;
+
+function bakeApron() {
   const R = REALM;
-  const key = `${R.id}|${cssW}|${cssH}|${dpr}|${board.x}|${board.y}|${board.w}|${board.h}|${PTS.length}|${PTS[0]}|${DAY.on ? DAY.id : ""}|${DAY.v}`;
-  if (canvas.__apronKey === key) return;
+  const key = apronKey();
+  if (AP.key === key) return;
+  dropStrips();
+  AP.key = key;
   const t0 = performance.now();
-  const pw = Math.max(1, Math.round(cssW * dpr)), ph = Math.max(1, Math.round(cssH * dpr));
-  if (canvas.width !== pw) canvas.width = pw;
-  if (canvas.height !== ph) canvas.height = ph;
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, pw, ph);
-  canvas.__apronKey = key;
-
-  // world units per css px, and the world rect the screen shows
-  const kx = board.w / W, ky = board.h / H;
-  const vx0 = -board.x / kx, vx1 = (cssW - board.x) / kx, vy0 = -board.y / ky, vy1 = (cssH - board.y) / ky;
-  if (vx0 >= -0.5 && vy0 >= -0.5 && vx1 <= W + 0.5 && vy1 <= H + 0.5) { STATS = { ms: performance.now() - t0, items: 0, key }; return; }
+  // the VIEW on the board's pixel grid, and its margin cut into strips (the corners go with top / bottom)
+  const k = RES;
+  const vx0 = Math.floor(V.x0 * k) / k, vy0 = Math.floor(V.y0 * k) / k, vx1 = Math.ceil(V.x1 * k) / k, vy1 = Math.ceil(V.y1 * k) / k;
+  const rects = [];
+  if (vy0 < 0) rects.push({ side: "top", x0: vx0, y0: vy0, x1: vx1, y1: 0 });
+  if (vy1 > H) rects.push({ side: "bot", x0: vx0, y0: H, x1: vx1, y1: vy1 });
+  if (vx0 < 0) rects.push({ side: "left", x0: vx0, y0: 0, x1: 0, y1: H });
+  if (vx1 > W) rects.push({ side: "right", x0: W, y0: 0, x1: vx1, y1: H });
+  if (!rects.length) { STATS = { ms: 0, items: 0, key }; return; }
+  const strips = rects.map((r) => {
+    const w = Math.round((r.x1 - r.x0) * k), h = Math.round((r.y1 - r.y0) * k);
+    return { ...r, w, h, ground: mkCanvas(w, h), front: r.side === "bot" ? mkCanvas(w, h) : null };
+  });
+  // run a drawing pass into every strip it may touch (world units; `box` [x0, y0, x1, y1] culls)
+  const each = (fn, box = null, which = "ground") => {
+    for (const s of strips) {
+      const cv = which === "front" ? s.front || s.ground : s.ground;
+      if (box && (box[2] < s.x0 || box[0] > s.x1 || box[3] < s.y0 || box[1] > s.y1)) continue;
+      const c = cv.getContext("2d");
+      c.setTransform(k, 0, 0, k, -s.x0 * k, -s.y0 * k);
+      c.imageSmoothingEnabled = false;
+      fn(c, s);
+    }
+  };
 
   joinChapters();
   const B = BIOMES[biomeOf(R)];
@@ -1110,13 +1255,9 @@ export function paintApron(canvas, { cssW, cssH, dpr = 1, board }) {
     return Math.max(wood * 0.97, Math.min(1, far * grove));
   };
 
-  // 1. ground, at up to two art px per world unit (the board's own grain),
-  //    fewer when the apron is huge — and then a band at the board's grain
-  //    all round the seam, frayed at its outer edge, laid over it
-  const ix = Math.max(0, Math.min(W, vx1) - Math.max(0, vx0)), iy = Math.max(0, Math.min(H, vy1) - Math.max(0, vy0));
-  const area = (vx1 - vx0) * (vy1 - vy0) - ix * iy;
-  // (a coarse grain in eighths, so a turn of the device finds the crag it baked)
-  const r0 = Math.sqrt(4.5e5 / Math.max(1, area)), r = r0 >= RES ? RES : Math.max(0.75, Math.floor(r0 * 8) / 8);
+  // 1. ground at the board's own grain, a canvas per side (overlapping the board by a few units,
+  //    which the strips clip off)
+  const r = RES;
   // (the road ends in the gate's crag where there is one; only the chapters'
   // camps and barrows stand at an edge the road runs on past)
   // (and only as far as the screen reaches: it keeps heading away)
@@ -1128,7 +1269,7 @@ export function paintApron(canvas, { cssW, cssH, dpr = 1, board }) {
     return { pts, segs: segsOf(pts), I: roadIndex(pts) };
   })();
   const rivers = riversOut();
-  const layer = (x0, y0, x1, y1, k, fray) => {
+  const layer = (x0, y0, x1, y1, k) => {
     const lx0 = Math.floor(x0 * k) / k, ly0 = Math.floor(y0 * k) / k;
     const lw = Math.ceil((x1 - lx0) * k), lh = Math.ceil((y1 - ly0) * k);
     const cv = paintGround(lx0, ly0, lw, lh, k, dens, road);
@@ -1144,8 +1285,7 @@ export function paintApron(canvas, { cssW, cssH, dpr = 1, board }) {
       for (const [a, b, c2, e] of strips) {
         if (c2 - a < 1 || e - b < 1) continue;
         const sw = Math.round((c2 - a) * k), sh = Math.round((e - b) * k);
-        const tmp = document.createElement("canvas");
-        tmp.width = sw; tmp.height = sh;
+        const tmp = mkCanvas(sw, sh);
         const tc = tmp.getContext("2d");
         tc.setTransform(k, 0, 0, k, -a * k, -b * k);
         let any = false;
@@ -1156,6 +1296,7 @@ export function paintApron(canvas, { cssW, cssH, dpr = 1, board }) {
           any = true;
         }
         if (any) g.drawImage(tmp, Math.round((a - lx0) * k), Math.round((b - ly0) * k));
+        release(tmp);
       }
     }
     PROF.river += performance.now() - T0; T0 = performance.now();
@@ -1164,50 +1305,29 @@ export function paintApron(canvas, { cssW, cssH, dpr = 1, board }) {
     PROF.strip = (PROF.strip || 0) + performance.now() - T0;
     if (road && R.groundArt === "iron") paveOut(g, lx0, ly0, lw, lh, k, road);
     PROF.road += performance.now() - T0;
-    if (fray) {
-      // fray the band's outer edge so the two grains meet along no line
-      const img = g.getImageData(0, 0, lw, lh), dd = img.data;
-      for (let py = 0; py < lh; py++) for (let px = 0; px < lw; px++) {
-        const x = lx0 + (px + 0.5) / k, y = ly0 + (py + 0.5) / k;
-        if (outside(x, y) > fray - 10 * vnoise(seed + 5, 7, x, y)) dd[(py * lw + px) * 4 + 3] = 0;
-      }
-      g.putImageData(img, 0, 0);
-    }
     return { cv, x: lx0, y: ly0, w: lw / k, h: lh / k };
   };
   PROF = { grid: 0, px: 0, fleck: 0, crag: 0, river: 0, road: 0 };
-  // (each side's strip on a canvas of its own, not one the size of the
-  // screen with the board's hole in it; the strips above and below overlap
-  // the side ones by a few units, so no seam can open between them)
+  // (each side's strip on a canvas of its own; the ones above and below overlap the side ones by a few
+  // units, so no seam can open between them)
   const E = IN + 2, OV = 4;
   VIEW = [vx0, vy0, vx1, vy1];
-  const sideStrips = (x0, y0, x1, y1, k, fray) => {
-    const out = [];
-    if (x0 < 0) out.push(layer(x0, y0, E, y1, k, fray));
-    if (x1 > W) out.push(layer(W - E, y0, x1, y1, k, fray));
-    const sx0 = x0 < 0 ? E - OV : x0, sx1 = x1 > W ? W - E + OV : x1;
-    if (y0 < 0 && sx1 > sx0) out.push(layer(sx0, y0, sx1, E, k, fray));
-    if (y1 > H && sx1 > sx0) out.push(layer(sx0, H - E, sx1, y1, k, fray));
-    return out;
-  };
-  const layers = sideStrips(vx0, vy0, vx1, vy1, r, 0);
-  const BAND = 44;
-  if (r < RES - 0.01) layers.push(...sideStrips(Math.max(vx0, -BAND), Math.max(vy0, -BAND), Math.min(vx1, W + BAND), Math.min(vy1, H + BAND), RES, BAND));
+  const layers = [];
+  if (vx0 < 0) layers.push(layer(vx0, vy0, E, vy1, r));
+  if (vx1 > W) layers.push(layer(W - E, vy0, vx1, vy1, r));
+  const sx0 = vx0 < 0 ? E - OV : vx0, sx1 = vx1 > W ? W - E + OV : vx1;
+  if (vy0 < 0 && sx1 > sx0) layers.push(layer(sx0, vy0, sx1, E, r));
+  if (vy1 > H && sx1 > sx0) layers.push(layer(sx0, H - E, sx1, vy1, r));
   const tG = performance.now();
-
-  // scaled the way the board's own canvas is (smoothly, by the browser), so
-  // the two share one grain at the seam
-  ctx.setTransform(dpr * kx, 0, 0, dpr * ky, dpr * board.x, dpr * board.y);
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "medium";
-  for (const L of layers) ctx.drawImage(L.cv, L.x, L.y, L.w, L.h);
+  each((c) => { for (const L of layers) c.drawImage(L.cv, L.x, L.y, L.w, L.h); });
+  for (const L of layers) release(L.cv);
 
   // 2. the castle wall running on
-  paintWallOut(ctx, vy0, vy1);
+  each((c) => paintWallOut(c, vy0, vy1));
   const tR = performance.now();
 
   // 3. what stands on it: the small stuff, then the landmarks, sorted by
-  //    their feet with any board piece that hangs over an edge
+  //    their feet (the board's own pieces that cross an edge are drawn by the board, whole)
   const wet = (x, y, m) => (COAST && seaDepthAt(x, y) > -(COAST.sand + m)) || rivers.some((rv) => distSegs(rv.segs, x, y) < rv.w / 2 + m);
   const onRoad = (x, y, m) => road && road.I.dist(x, y) < PATH_HALF + m;
   const hits = (x, y, t, s) => {
@@ -1218,9 +1338,7 @@ export function paintApron(canvas, { cssW, cssH, dpr = 1, board }) {
   const M = 60, lx0 = vx0 - M, lx1 = vx1 + M, ly0 = vy0 - 20, ly1 = vy1 + 60;
   // small stuff, on a finer grid
   const lc = 12;
-  // under a long-shadow sun the small stuff waits for the cast shadows (its own fall under it), mirrored
-  // under an eastern sun like the board's hem
-  const longSun = DAY.on && DAY.len > 0, lows = longSun ? [] : null;
+  const lows = [];
   for (let j = Math.floor(ly0 / lc); j <= Math.ceil(ly1 / lc); j++) {
     for (let i = Math.floor(lx0 / lc); i <= Math.ceil(lx1 / lc); i++) {
       const h = hash(seed + i * 131, j * 7 + 5);
@@ -1239,7 +1357,7 @@ export function paintApron(canvas, { cssW, cssH, dpr = 1, board }) {
       if (x + rw > 0 && x - rw < W && y + rd > 0 && y - ru < H) continue;
       if (x + rw > W - WALL_W - 6 && x - rw < W + 170) continue;
       if (wet(x, y, 4) || onRoad(x, y, 4) || (hill && hill.at(x, y) > 1)) continue;
-      stampLow(ctx, B.low, R, x, y, h, dn, lows);
+      stampLow(null, B.low, R, x, y, h, dn, lows);
     }
   }
   const tL = performance.now();
@@ -1271,75 +1389,56 @@ export function paintApron(canvas, { cssW, cssH, dpr = 1, board }) {
       items.push({ x, y, t, s, forest: true, lift });
     }
   }
-  // the board's own pieces that cross its edge carry on out here
-  // (one the board stands up on the gate's crag reaches higher by its lift;
-  // drawTree lifts it itself)
-  for (const d of DECOR) {
-    const s = d.s || 1, [hw, up, dn] = reachOf(d.t, s), z = d.forest && hill ? hill.at(d.x, d.y) : 0;
-    if (d.x - hw < 0 || d.x + hw > W || d.y - up - z < 0 || d.y + dn > H) items.push(d);
-  }
   items.sort((a, b) => a.y - b.y);
   // the time of day: the cast shadows of everything out here, and of every board piece (a board tree's
   // shadow runs on past the edge), on the ground under them all, as the board's are (sceneryday.js)
+  const mir = mirrorsFor("tree");
+  const lowBox = (L) => [L.x - 18, L.y - 16, L.x + 18, L.y + 8];
   if (DAY.on && DAY.len > 0) {
     const sh = [];
     for (const d of [...items, ...DECOR]) { const it = decorShadowItem(d); if (it) { if (d.lift) it.lift = (it.lift || 0) + d.lift; sh.push(it); } }
-    for (const L of lows) sh.push({ sp: { cv: L.cv, hw: 18, top: 16, bot: 8 }, x: L.x, y: L.y, mirror: mirrorsFor("tree"), round: true });
-    paintCastShadows(ctx, sh, vx0, vy0, vx1, vy1, r);
-    const mir = mirrorsFor("tree");
-    for (const L of lows) {
-      if (!mir) { ctx.drawImage(L.cv, L.x - 18, L.y - 16, 36, 24); continue; }
-      ctx.save(); ctx.translate(2 * L.x, 0); ctx.scale(-1, 1); ctx.drawImage(L.cv, L.x - 18, L.y - 16, 36, 24); ctx.restore();
+    for (const L of lows) sh.push({ sp: { cv: L.cv, hw: 18, top: 16, bot: 8 }, x: L.x, y: L.y, mirror: mir, round: true });
+    for (const s of strips) {
+      const g = s.ground.getContext("2d");
+      g.setTransform(k, 0, 0, k, -s.x0 * k, -s.y0 * k);
+      paintCastShadows(g, sh, s.x0, s.y0, s.x1, s.y1, r);
     }
     // the pieces just past the board's edges throw their shadows onto it too (world.js lays them)
-    const reachOut = DAY.len * 70;
-    const edge = items.filter((d) => !DECOR.includes(d) && d.x > -reachOut && d.x < W + 10 && d.y > -reachOut * 0.4 && d.y < H + 10 && (d.x < 0 || d.y < 0 || d.x > W || d.y > H));
+    // (each one whose shadow, along DAY.fall for up to its height x DAY.len, can reach the board)
+    const [fx, fy] = DAY.fall;
+    const edge = items.filter((d) => {
+      const L = reachOf(d.t, d.s)[1] * 1.3 * DAY.len, ex = d.x + fx * L, ey = d.y + fy * L;
+      return Math.max(d.x, ex) + 30 > 0 && Math.min(d.x, ex) - 30 < W && Math.max(d.y, ey) + 12 > 0 && Math.min(d.y, ey) - 12 < H;
+    });
     setEdgeCasters(`${R.id}|${DAY.id}|${edge.length}|${edge.length ? Math.round(edge[0].x) + "," + Math.round(edge[0].y) : ""}`, edge);
   }
+  // (the small stuff, mirrored under an eastern sun like the board's hem)
+  for (const L of lows) {
+    each((g) => {
+      if (!mir || !(DAY.on && DAY.len > 0)) { g.drawImage(L.cv, L.x - 18, L.y - 16, 36, 24); return; }
+      g.save(); g.translate(2 * L.x, 0); g.scale(-1, 1); g.drawImage(L.cv, L.x - 18, L.y - 16, 36, 24); g.restore();
+    }, lowBox(L));
+  }
+  // the landmarks: the bottom strip's on its FRONT canvas (laid after the actors), the rest on the ground
   for (const d of items) {
-    if (!d.lift) { drawTree(ctx, d, 0); continue; }
-    ctx.save(); ctx.translate(0, -d.lift); drawTree(ctx, d, 0); ctx.restore();
+    const [hw, up, dn] = reachOf(d.t, d.s), pad = 24;
+    const box = [d.x - hw - pad, d.y - up - d.lift - pad, d.x + hw + pad, d.y + dn + pad];
+    for (const s of strips) {
+      if (box[2] < s.x0 || box[0] > s.x1 || box[3] < s.y0 || box[1] > s.y1) continue;
+      const g = (s.front || s.ground).getContext("2d");
+      g.setTransform(k, 0, 0, k, -s.x0 * k, -s.y0 * k);
+      g.imageSmoothingEnabled = false;
+      if (!d.lift) { drawTree(g, d, 0); continue; }
+      g.save(); g.translate(0, -d.lift); drawTree(g, d, 0); g.restore();
+    }
   }
   const tI = performance.now();
-
-  // 4. the realm's light, in the board's own coordinates so it runs straight
-  //    across the seam, then the falloff into the distance
-  if (DAY.on) dayGradeRect(ctx, vx0, vy0, vx1, vy1);   // the hour's colour, as the board's (daygrade.js)
-  grade(ctx, vx0, vy0, vx1, vy1);
-  falloff(ctx, vx0, vy0, vx1, vy1);
-
-  const tE = performance.now();
-  STATS = { ms: tE - t0, items: items.length, key, r, parts: `[${Object.entries(PROF).map(([k, v]) => k + " " + v.toFixed(0)).join(", ")}] ground ${(tG - t0).toFixed(0)} water/road/wall ${(tR - tG).toFixed(0)} low ${(tL - tR).toFixed(0)} items ${(tI - tL).toFixed(0)} light ${(tE - tI).toFixed(0)}` };
+  AP.strips = strips;
+  const mb = strips.reduce((a, s) => a + s.w * s.h * 4 * (s.front ? 2 : 1), 0) / 1048576;
+  STATS = { ms: tI - t0, items: items.length, key, r, mb, parts: `[${Object.entries(PROF).map(([k, v]) => k + " " + v.toFixed(0)).join(", ")}] ground ${(tG - t0).toFixed(0)} water/road/wall ${(tR - tG).toFixed(0)} low ${(tL - tR).toFixed(0)} items ${(tI - tL).toFixed(0)}` };
 }
 
 const DEFAULT_LIGHT = { tint: "255,244,222", amount: 0.09, vignette: 0.26 };
-// atmosphere.js's drawGrade, laid over the apron's world rect
-function grade(ctx, x0, y0, x1, y1) {
-  const L = REALM.light || DEFAULT_LIGHT, w = x1 - x0, h = y1 - y0;
-  if (L.amount > 0) {
-    ctx.globalCompositeOperation = "multiply";
-    ctx.fillStyle = `rgba(${L.tint},${L.amount})`;
-    ctx.fillRect(x0, y0, w, h);
-    ctx.globalCompositeOperation = "source-over";
-  }
-  if (L.glow) {
-    const gg = ctx.createLinearGradient(0, H, 0, H * 0.45);
-    gg.addColorStop(0, `rgba(${L.glow},${L.glowAmount || 0.12})`);
-    gg.addColorStop(1, `rgba(${L.glow},0)`);
-    ctx.globalCompositeOperation = "lighter";
-    ctx.fillStyle = gg;
-    ctx.fillRect(x0, H * 0.45, w, Math.max(0, y1 - H * 0.45));
-    ctx.globalCompositeOperation = "source-over";
-  }
-  if (L.vignette > 0) {
-    const gr = ctx.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.92);
-    gr.addColorStop(0, "rgba(12,10,18,0)");
-    gr.addColorStop(0.62, `rgba(12,10,18,${L.vignette * 0.35})`);
-    gr.addColorStop(1, `rgba(12,10,18,${L.vignette})`);
-    ctx.fillStyle = gr;
-    ctx.fillRect(x0, y0, w, h);
-  }
-}
 
 // The apron's darkening (the vignette and the falloff with distance), for a
 // layer laid over the apron AFTER its bake: the fog and mist beyond the board
@@ -1372,14 +1471,8 @@ export function apronShade(ctx, x0, y0, x1, y1) {
 // Darker and quieter with distance from the board: a small mask, one texel
 // per 6 world units, stretched smooth over the whole rect.
 const FALL_S = 6;
-function falloff(ctx, x0, y0, x1, y1) {
-  const cv = falloffMask(x0, y0, x1, y1);
-  ctx.save();
-  ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(cv, x0, y0, cv.width * FALL_S, cv.height * FALL_S);
-  ctx.restore();
-}
-function falloffMask(x0, y0, x1, y1) {
+// (exported for the frame passes that lay the falloff over the margin: atmosphere.js / daygrade.js)
+export function falloffMask(x0, y0, x1, y1) {
   const S = FALL_S, mw = Math.ceil((x1 - x0) / S) + 1, mh = Math.ceil((y1 - y0) / S) + 1;
   const cv = document.createElement("canvas");
   cv.width = mw; cv.height = mh;

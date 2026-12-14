@@ -275,6 +275,9 @@ export const waveSpec = (w) => {
   spec = raisersLast(shapeCompany(openRamp(push(swell(spec, absWaveF(w), Math.min(1, 0.35 + 0.13 * (w - 1))), WINDOW.push), w), a));
   spec = archersAmid(gatherMore(escortOf(partyOf(spec, a), a)));
   if (WINDOW.boss && w === WINDOW.count) spec = [...spec, [FACTION.endlessBoss, 1, 0, 1]];
+  // the chief's second in command leads a level's last wave with his own guard (`lieut` in its
+  // window: { type, guard: [[type, count, gap], ...] }; art/briefs/mini-bosses.md)
+  if (WINDOW.lieut && w === WINDOW.count) spec = [...spec, ...WINDOW.lieut.guard.map(([t, n, gap]) => [t, n, gap, 1]), [WINDOW.lieut.type, 1, 0, 1]];
   spec.overlap = overlap(a);
   return landingsOf(spec, a, Math.min(1, 0.35 + 0.13 * (w - 1)));
 };

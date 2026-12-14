@@ -125,11 +125,14 @@ export function boulder(Fd, img, X, Y, rx, ry, seed, foam = true) {
 }
 
 // static dressing along a gorge: pale granite blocks tumbled above the lip and standing at the waterline
-export function dressWalled(Fd, img) {
+// `ext`: also along the river's run past the board (the land beyond, apronRiver), on the same grid of cells
+const from = (B, a, st, ext) => (ext && B.s0 < 0 ? a - st * Math.ceil((a - B.s0) / st) : a);
+const upto = (B, ext) => (ext && B.s1 != null ? B.s1 : B.total);
+export function dressWalled(Fd, img, ext = false) {
   for (const B of Fd.bodies) {
     if (B.type !== "river") continue;
     const o = {};
-    for (let s = 14; s < B.total; s += 46) {
+    for (let s = from(B, 14, 46, ext); s < upto(B, ext); s += 46) {
       lineAt(B, s, o);
       const cell = Math.floor(s / 46);
       for (const side of [1, -1]) {
@@ -140,7 +143,7 @@ export function dressWalled(Fd, img) {
     }
   }
 }
-export function dress(Fd, img) {
+export function dress(Fd, img, ext = false) {
   for (const B of Fd.bodies) {
     if (B.type === "lake") {   // the gorge pool: a turf lip all round, granite blocks heaped along its far (north) shore and a few standing in it
       const P = B.pond, rx = P.w / 2, ry = P.h / 2;
@@ -153,7 +156,7 @@ export function dress(Fd, img) {
     }
     if (B.type !== "river") continue;
     const o = {};
-    for (let s = 10; s < B.total; s += 28) {
+    for (let s = from(B, 10, 28, ext); s < upto(B, ext); s += 28) {
       lineAt(B, s, o);
       const cell = Math.floor(s / 28);
       for (const side of [1, -1]) if (hs(cell, side, 14) > 0.2) {

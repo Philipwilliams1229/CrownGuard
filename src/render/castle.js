@@ -2390,7 +2390,11 @@ const castleDayGround = (ctx, gy) => {
   const key = `${gy}|${W}|${H}|${REALM.id}|${DAY.v}`;
   if (DAYG.key !== key) releaseDeep(DAYG.s), DAYG = { key, s: dayGroundShadow(gy, TOP, BOT) };
   const s = DAYG.s;
+  // (on the board only: past its top and bottom the landscape's own lengths of wall carry their shadow,
+  // apron.js / bakeCastleRun, and the two laid over each other read as a dark band; 2026-12-11, extend-view)
+  ctx.save(); ctx.beginPath(); ctx.rect(s.x0, 0, s.w, H); ctx.clip();
   ctx.drawImage(s.cv, s.x0, s.y0, s.w, s.h);
+  ctx.restore();
 };
 export const drawCastle = (ctx, time, hpPct) => {
   const [gx, gy] = PTS[PTS.length - 1];

@@ -340,6 +340,7 @@ crystal in an iron cage on the ridge drives it (`glow` pose: pulses with the rol
 dithered blue underglow and pool under the shed, glowing hubs and rune bands on the log, a blue flash at the head on
 `hit`; `draw` returns the crystal's light. Weak: the wheels' rune rings and the skirt's blue rim did not show (emissive
 dots over the wheel's wood came out dark), the BACK crystal is drawn over the nearer pennant pole. Pending the owner's look. **Its wheels** (owner, 2026-11-30: "a fourth row of wheels ... the body sat properly on those wheels ... that dark space underneath ... reads like a wall"; brief `art/briefs/ram-wheels.md`): four a side (`WX`); then (owner: "symmetrical on the coming and going", "drop the chassis a bit so it sits on those axles") everything above the wheels lowered by `DROP` 8 so the sill rests ON the axles (the hub line) and the wheels rise beside the body like a cart's; FRONT / BACK wheels built from one geometry mirrored about the centre (`mx`, fixed wheel tones); a darker far row set back and up (`FDX` / `FDY`) with axles across, and NO dark fill underneath (transparent, the ground shows through; a faint dithered glow and the pool). The attack's lurch now carries the wheels. Its `fx` had called `px.raw.dot` on the plain Pix bake.js passes, so every attack frame with sparks threw; fixed. Before | after: private Artifact "Crownguard: the Siege Ram's wheels" (slug b248bfba-5542-4705-8767-156255c1f164). Weak: the side's lowered wall hides most of the far row (dark rims), the FRONT ram's head hangs low over the underside. Pushed 2026-11-30 (owner: "push all!"); pending their play.
+**Deaths crumble in the view they died in** (owner, 2026-12-11): the death effect carries `mv`, the foe's last heading up / down the screen (render/march.js `vertOf`, `e._mv`; undefined in sims); draw.js picks `vertSheet(etype, "walk", mv)`, so the white flash and the crumble use the BACK view walking up, FRONT walking down (or the foreshortened walkU / walkD on a figure without views), never mirrored (`rigPixels(type, variant, sheet)`, rigs.js). The riderless `deathSkin`s (boar, cavalier, gryphon, rime wolf) are drawn by figures with views, so they turn too; a rider who rolls clear (update.js split drop) and a reassembling Risen take the fallen one's heading (`_mv`), so they land in the same view. `death-lab.html?foes=&realm=&faction=` kills each foe heading up / across / down a board on the real engine and draw() (`.shots/death_<tag>.png`).
 **Back views use their own depth stack** (Fable's diagnosis, same day, after the owner kept seeing
 arms "folded behind the back"): in BACK higher z is BEHIND him, so held things go at the bottom,
 arms just above the torso, back gear above them (art/briefs/views-artist.md, "The BACK stack").
@@ -1610,9 +1611,113 @@ the owner's decisions and a 9-question report checklist. The owner's calls the s
   empty copy (empty BRIDGES, unregistered overhaul slots): find the loaded URL in
   `performance.getEntriesByType("resource")` (as ovh-millrace.html's `loaded()` does).
 
+## The drawn map runs past the board (2026-12-11, owner: "extend the drawn map, but not the playable area")
+
+On a screen not 3:2 (an iPad: above and below the board; a phone: its left) the land past the board was a
+separate css canvas (the old apron) with its own copies of the painters, a flat weather veil and an edge canvas:
+it looked like another picture, overhaul rivers stopped dead at the edge, most weather and light stopped there.
+Now ONE battle canvas covers the whole play cell. Fable's plan C (brief `art/briefs/extend-view.md`, four Opus agents).
+- `src/render/view.js`: `VIEW {x0,y0,x1,y1}` (world units; board = 0..W x 0..H; margins capped at 160; the
+  right edge is always W), `setView` (CrownguardGame's `viewOf(boardCss)`), `spread()`. **Labs and sims never
+  set it: VIEW = the board, so every lab, hash and sim is unchanged.** draw() sizes its canvas to the VIEW and
+  translates by `-VIEW.x0, -VIEW.y0`; any painter that drew 0..W / 0..H by hand must read VIEW to reach the margin.
+- Play is the board: taps past it fold the tray (`handleTap`), no hover or build ghost there (`boardPos`).
+  `boardPx` maps a screen point to the board's screen units (below 0 / past W beside the board).
+- apron.js `drawApronGround` / `drawApronFront` (draw.js): world-space strips at RES for the margin, baked per
+  realm / VIEW / sun / overhaul. No baked light in them: atmosphere.js `gradeLayer` covers the VIEW with the
+  margin's falloff folded in; daygrade.js and bloodmoon.js bake over the VIEW when it has a margin.
+- Rivers past the edge: `src/render/riverout.js` `riverOut` is THE course for every river past the board (the
+  apron and the live water both read it; ends that meet off the board run on as one). overhaul field.js
+  `bodies()` runs each off-board end on; `riverIndex(rv)` maps the apron's copy to its board river (the bug:
+  `RIVERS.indexOf` of a copy was -1, so nothing drew). Live marks and the sea's swell run over the margin.
+- Weather: weatherfx.js paints every kind over the VIEW (`VR()`, `VA()`); `paintWeatherEdge` / `weatherVeil`
+  are no-ops (their DOM layers are gone). Lightning, puddles, floods, scorches stay on the board.
+- Foes past the board's edge fade out over 25 units (enemies.js `edgeFade`).
+- Look at it: `node scripts/view-shot.mjs level=<id> [view=1180x820] [wx=storm:1|bloodmoon:1:whole|...]
+  [sun=golden] [fight=1] [clock=S]` (dev-only `?wx=` / `?sun=` knobs in startLevel).
+- Measured (headless, noisy): the margin bake ~1 s once per level (3.5 MB), its frame cost ~0.1 ms; the whole-
+  view light passes cost ~1.3x (the area), the Blood Moon's three passes 8.4-9.8 -> 11-14 ms in software
+  Chromium. Not seen on an iPad yet. Weak: the Ember Wastes' `glow` path and the edge fade not seen in a shot;
+  reeds / ducks / lilies stay on the board; a screen past the 160 cap shows the realm's GRASS colour.
+
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.
+- **Two (or more) heroes on some levels** (2026-12-11, owner: "start figuring out what needs to change"; levels decided
+  later): the audit and plan are `art/briefs/two-heroes.md` (engine mostly ready: heroes are bands; the work is the
+  ~25 "the hero" call sites, saves, aims, and the tray's foot on a phone). Nothing built; the owner's answers (2026-12-11): harder levels, player picks all, XP and valor each as if alone, no
+  duplicates, buffs don't stack, ANY number of heroes (the tray must scale).
+  **The hero tray concept round** (2026-12-11, owner: "design a new hero tray ... we need an upgrade on that anyways"; the
+  foot takes too much space; options for placement; the whole foot; with every hero count RAISED and its abilities OPEN):
+  brief `art/briefs/hero-tray.md`; options `concept/herotray-{a,b,c}.jsx` (A slim foot, Opus; B a rail on the board's bottom
+  edge, Opus; C medallions along the board's top edge that widen when picked, Fable) and `-fix.jsx` copies with Fable's fix
+  (one gold count tab for ready abilities, gold only means ready, picked = the War Room's PICKED). Lab
+  `herotray-lab.html?opt=&n=&state=idle|fight|dead|aim|menu&masons=` (a dev-only `window.__cgFoot` seam in
+  CrownguardGame.jsx, `FOOT_LAB`, swaps the foot), shots `node scripts/herotray-render.mjs opt=<a|a-fix|...|today>`. Private
+  Artifact "Crownguard Hero Tray Concepts" (slug 211e8c07-ea78-4180-80a0-04ea9116bb7a). The ENGINE for several heroes is
+  built on branch `claude/multi-hero-engine` (see the brief's Status), waiting on the tray pick. Round 2 (owner: "the today
+  view, but just split the box", "like B but on the right side"): D `concept/herotray-d.jsx` (today's foot, hero box split
+  per hero) and E `concept/herotray-e.jsx` (B fixed as a column on the board's right edge over the castle, clear of the
+  gate), added to the same page. **The owner picked E** ("I like the even boxes ... it goes vertical to keep things out of the way"); five heroes shown on the same page (cases `n5-*` in herotray-render.mjs): all five fit below the gate on a phone. Then (owner: "lets do E, but i want it pinned to the bottom of the screen, like the other menu") **E is IN THE GAME**
+  (pending the owner's playtest): `src/ui/HeroRail.jsx`, rendered over the board (CrownguardGame.jsx `heroRail`): a tile
+  per hero, then the Masons and the militia, standing on the SCREEN's foot (level with the wave button) down the board's
+  right edge, sized 48-34 design px to fit below the gate, else running past it. The tray's foot (hero box, Masons,
+  militia) and the tray's hero menu are gone; a tile opens that hero's menu fanned to its left (name, Change hero before
+  the first horn with portraits of the heroes not on the field, abilities) and arms his move. `g.heroPick` is the hero
+  commanded (openHeroMenu(id); a tap on any hero on the field picks the nearest). The engine branch is merged (see the
+  brief's Status). A level's `window.heroes` (none set yet) or `window.__cgHeroes` in a dev lab fields several:
+  `herorail-lab.html?heroes=aldric,wren,osric&realm=<level id>`. The hero's name, level and a gold XP bar show on the menu a tile opens
+  (owner: "XP can be shown on clicking the hero"). **Every piece for several heroes is in** (2026-12-11, pending the owner's
+  playtest): a won battle pays EACH hero his valor as if alone (`payHero` loops `heroBands`; the victory card a row each);
+  a level's `window.heroes` is a COUNT (`heroesFor(n)` in CrownguardGame.jsx: the lead `heroKey` first, then the last band
+  saved in `crownguard.heroes`, then roster order; an array of keys is taken as is); a Change hero in a battle of several
+  saves the band for the next such level; Free Play's Hero tab has a "Riding alongside" row (`heroMore` in sandbox.js;
+  any makes the run easier than Classic, so no stars or XP). Buffs already take the larger (`Math.max`).
+  **The levels** (owner, 2026-12-11): `heroes: 3` on each chapter's boss level (gw5, ir5, hl5; first 2, then "3 on the
+  final levels in each section instead"), `heroes: 5` on the Jarl's Fjord (the campaign's last level, "all 5 for the
+  final fight"). Starting gold cut a little for it: gw5 1500 -> 1350, ir5 1400 -> 1250, hl5 1200 -> 1100, the Jarl's
+  Fjord 1300 -> 1150. More to come on these levels: see the wishlist's "Boss levels fight back" and "Mid-chapter mini-bosses".
+- **Boss levels fight back** (2026-12-11, owner, with the extra heroes: "make the crowd swell more and the bosses
+  tougher. They're too easy to kill rn"): on each chapter's boss level (gw5, ir5, hl5, the Jarl's Fjord) a bigger crowd
+  swell (waves.js `crowd` / a level's own lever) and tougher bosses (the dragon, the Lord Marshal, the Hollow King, the Rime
+  Jarl: health, armor or phases). Re-sim each against the one-hero numbers before showing the owner.
+- **Mid-chapter mini-bosses** (2026-12-11, owner: "a second in command type battle that happens on level 8 of each place.
+  Two guys there too"): level 8 of every chapter (the Barrowfields gw4, Kestrel Head, Wightwood hl3, Glacier Foot) becomes a
+  battle against the chief's second in command, with 2 heroes (`window.heroes: 2`, set only once the mini-boss is in, so the
+  level is not just easier). Needs a lieutenant per army (figure, rules, Field Guide row) and its wave(s); put designs to
+  the owner first.
+  **Designed** (2026-12-12, six rounds of the owner's answers; nothing built): `art/briefs/mini-bosses.md`. Troll Warlord
+  (Barrowfields, 2nd hero Wren), Gryphon Marshal (Kestrel Head, Hale), Head Necromancer (Wightwood, Ysolde), Shield-maiden on a
+  white bear (Glacier Foot, Aldric); each leads the last wave at ~2/3 of his chief's health with his own guard, strong weather
+  peaking on him, ~1/5 more crowd, the muster finale, a first-win gift, the boss theme, a map marker.
+  **Concept round 1** (2026-12-12, brief `art/briefs/lieutenants-r1.md`, its "Fix pass" the advisor's recipes): A / B / C per figure
+  (Opus A/B, Fable C), each in `concept/lt-<troll|gryphon|necro|maiden>-<a|b|c>.js` plus a `-fix.js` copy with the advisor's two fixes;
+  walk / attack / special (+ `loose` for the gryphon and bear) only. `node scripts/lieut-render.mjs mod=<file> tag=<fig>_<x>`
+  writes the strips (`.shots/lt_*`); `scripts/concept-page.mjs` now takes `groups` (a tab per figure). Private Artifact
+  "Crownguard Lieutenant Concepts" (https://claude.ai/artifact/Dro6a6dKYBYbZtp24pjhhf; page built in the lead's scratchpad
+  from notes.json after padding each tab's strips to one shared frame). Owner's picks: troll B, gryphon A's design on
+  the white gryphon, the bone priest ("sick"), maiden C with the bear's joints fixed. **Round 2** (brief's "Round 2"):
+  `concept/lt-troll-r2.js` (horns, legs under the kilt), `lt-gryphon-r2-1.js` (A's plumed helm) / `-r2-2.js` (B's winged helm),
+  `lt-maiden-r2.js` (bear rebuilt: pillar legs, bear joints). Private Artifact "Crownguard Lieutenant Concepts, Round 2"
+  (https://claude.ai/artifact/2pMbSGSgeia7RNX3X1Wppk), also asking which bone priest (plain or fixed). Awaiting the picks.
+  **PAUSED and WIRED IN as placeholders** (2026-12-12, owner: "put a pause on this ... I'm redesigning characters in another
+  session ... use what we have as placeholders and go ahead and wire it all in"; on branch claude/sharp-darwin-kqdtja, not
+  main): figures `src/render/pix/fig-{trollwarlord,gryphonmarshal,headnecro,shieldmaiden}.js` (copies of lt-troll-r2,
+  lt-gryphon-r2-1, lt-necro-b-fix, lt-maiden-r2; side view only, no views); PIX `trollwarlord`, `gryphonmarshal` (+ riderless
+  `gryphonmarshalMount`), `marshalknight` (afoot: the unhorsed knight's figure), `headnecro`, `shieldmaiden` (+ `shieldmaidenBear`),
+  `maidenfoot` (afoot: the huscarl's figure). Enemies (enemies.js, `boss` + `lieutenant`, so the boss theme plays): Troll Warlord
+  2500 hp (`slam` downs soldiers 2.2 s and frees whoever they held, `hurl` stuns a hall 3.5 s, calls 2 trolls every 22 s), Gryphon
+  Marshal 2000 + 1300 afoot (dive `hurl`, calls 2 gryphon riders, always survives the fall), Head Necromancer 2900 (16 Risen a
+  toll every 9 s, a 120-reach beam that heals him for all it takes: `drain` now works on ranged blows), Shield-maiden 2600 + 1500
+  afoot (bear tramples 2, frost song, afoot she rages). `src/engine/lieutenants.js` runs `slam` / `hurl` (after rimeTick).
+  Levels: `window.lieut` { type, guard } appends him and his guard to the last wave (waves.js); `window.heroes: { n: 2, with }`
+  fields the player's hero plus the fixed companion (CrownguardGame.jsx `heroesWith`; if he already leads, the next saved one);
+  `push` 1.2 (hl3 1.4); weather 0.9 (the fog's `back: true` rolls it back in over the last wave, weather.js fogTick); a 7500
+  first-win purse (`LIEUT_GIFT`, campaign.js); the map shows the boss skull for now; Field Guide rows "Ground slam" / "Hurls at
+  halls". `sim.mjs` prints `lieutenant: seen / slams / hurls`. Seeds 1-2, both doctrines, before -> after (castle damage summed):
+  gw4 1515 -> 1776, Kestrel 3888 -> 4495, Wightwood 3388 -> 4411, Glacier Foot 3154 -> 3538; all held, none stuck (the sims field
+  one hero). Not seen in a live battle in a browser (rigshot.html shows every figure drawing). Weak: the specials have no clips
+  of their own on the board (slam / dive / mass raising play the attack), no front / back views, the afoot forms borrow figures.
 - **A story layer** (2026-11-29, owner, WIP; one page a chapter in `art/story/`): a kingdom in decline, the campaign a comeback; the
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
@@ -3602,6 +3707,12 @@ the shamans now walking in the thick of the warband).
 
 ## The newer heroes (2026-10-02, owner's picks)
 
+**Melee heroes reach like knights** (owner, 2026-12-12: they crossed the road to fight foes on another
+stretch): Aldric 100, Hale 95, Osric 90 -> `range` 60 (a Knight Hall's), and the squires, templars and
+watchmen 80 -> 60 (they share the hero's post). runMelee seizes within range x 0.92 of the post. Sims,
+hero posted mid-road (`--hero-at 0.5`), seed default, swarm / burst old -> new: gw3 Aldric 176 / 122 ->
+269 / 132, Osric 175 / 155 -> 286 / 168, Hale 201 / 120 -> 253 / 138; ir3 within ~5%. Provisional.
+
 Brother Osric (battle friar), Captain Hale of the Watch and Ysolde the
 Stormcaller joined Aldric and Wren. Each keeps everything in files of its
 own, so several sessions can work on heroes side by side:
@@ -3673,7 +3784,9 @@ own, so several sessions can work on heroes side by side:
   `hale-lab.html?fire=brace|levy` snaps either on the real engine. Provisional.
 - **Ysolde**: ranged magic lightning that chains and prefers bare targets
   (magic glances off pips); Chain Storm (aim foe), Thunderclap (aim
-  ground, a thunderhead then a stroke; fliers twice). No retinue.
+  ground, a thunderhead then a stroke; fliers twice). Retinue (owner, 2026-12-12): two apprentices at levels 10 and 15 (PIX `apprentice` = the
+  Wizard Spire's level-1 mage), in her robe with white trim (fig-mage.js livery `ysolde`), casting the Spire's purple orb (magic, homing: `st.magic` in runRangedBand,
+  a look-only arcane burst `BAND_BLAST` 22); their palm orb is drawn at the figure's `tip` mark (drawBandUnit).
 - Measured (sims, best post and doctrine, seeds 1-2; abilities never fire
   in sims): each sits level with Aldric/Wren overall — Osric ahead in the
   Hollow, Hale ahead in the Iron Marches, Ysolde weak against Iron shields.

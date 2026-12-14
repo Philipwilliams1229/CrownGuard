@@ -20,6 +20,7 @@ import { PX } from "../../paint.js";
 import { rigFrame } from "../../rigs.js";
 import { isViewSheet } from "../../pix/pixrigs.js";
 import * as WB from "../../weatherbake.js";
+import { VIEW } from "../../view.js";
 import { puddles, bridgePools, onDeck } from "../../../engine/puddles.js";
 import { PTS } from "../../../engine/path.js";
 import { REALM } from "../../../data/maps.js";
@@ -143,11 +144,11 @@ export const stormHallShock = (ctx, g, h) => {
 const BOLTS = new Map();
 const boltBytes = () => { let b = 0; for (const s of BOLTS.values()) b += s.cv.width * s.cv.height * 4; return b; };
 export const stormBoltSprite = (x, y, seed, hot) => {
-  const key = `${Math.round(x)}|${Math.round(y)}|${seed}|${hot ? 1 : 0}`;
+  const key = `${Math.round(x)}|${Math.round(y)}|${seed}|${hot ? 1 : 0}|${WB.boltTop()}`;
   let s = BOLTS.get(key);
   if (s) return s;
   s = timed(() => {
-    const bx = x * PX, by = y * PX, sx = bx + 44 + h2(seed, 1) * 40, sy = -12 * PX;
+    const bx = x * PX, by = y * PX, sx = bx + 44 + h2(seed, 1) * 40, sy = WB.boltTop() * PX;   // (the VIEW's top, agent 3 2026-12-11: -12 in labs)
     const plan = boltPlan(bx, by, seed, sx, sy), all = [...plan.main, ...plan.forks.flat()];
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const [px, py] of all) { x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
@@ -179,7 +180,7 @@ export const stormFlash = (ctx, a) => {
   ctx.save();
   ctx.globalCompositeOperation = "screen";
   ctx.fillStyle = `rgba(255,244,160,${(a * 0.42).toFixed(3)})`;
-  ctx.fillRect(-8, -8, W + 16, BH + 16);
+  ctx.fillRect(VIEW.x0 - 8, VIEW.y0 - 8, VIEW.x1 - VIEW.x0 + 16, VIEW.y1 - VIEW.y0 + 16);   // the whole VIEW (render/view.js; the board in labs)
   ctx.restore();
   return true;
 };

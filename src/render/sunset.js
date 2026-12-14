@@ -10,7 +10,8 @@
 //     too once the moon rises")
 //   - the night (the caller's shade), the lamps and the moon's red come in after.
 // Concept and clip: sunset-concepts.html (option C), sunset-anim.html.
-import { W } from "../data/constants.js";
+import { W, H } from "../data/constants.js";
+import { VIEW, isBoardView } from "./view.js";
 import { LOD } from "./lod.js";
 
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -74,18 +75,25 @@ export const drawLongShadows = (ctx, g, len, a, o = null) => {
   const pa = ctx.globalAlpha, op = ctx.globalCompositeOperation;
   ctx.globalAlpha = a; ctx.globalCompositeOperation = "source-over";
   const F = o ? o.fall : DIR, rgb = o ? o.rgb : BM_RGB, sxo = F[0] < 0 ? -1 : 1;
+  // (since 2026-12-11 the land past the board shows, render/view.js: the cull runs to the VIEW's edges, and a
+  // caster past the board's edge fades as its figure does, enemies.js `edgeFade`; a board-only view is as before)
+  const bv = isBoardView(), cx0 = bv ? 0 : VIEW.x0, cx1 = bv ? W : VIEW.x1;
   const one = (x, y, L0, wd) => {
-    if (x < -40 - (o ? L0 * len : 0) || x > W + 40 + (o ? L0 * len : 0)) return;
+    if (x < cx0 - 40 - (o ? L0 * len : 0) || x > cx1 + 40 + (o ? L0 * len : 0)) return;
+    let f = 1;
+    if (!bv) { const out = Math.max(-x, x - W, -y, y - H); if (out > 0) { f = 1 - out / 25; if (f <= 0) return; ctx.globalAlpha = base * f; } }
     const sp = shadowSprite(Math.max(3, Math.round(L0 * len)), Math.max(1, Math.round(wd)), F, rgb);
     ctx.drawImage(sp.cv, Math.round(x * 2) / 2 - sp.ox / 2, Math.round(y * 2) / 2 - sp.oy / 2, sp.w / 2, sp.h / 2);
+    if (f < 1) ctx.globalAlpha = base;
   };
+  let base = a;
   for (const b of g.bands || []) for (const u of b.units || []) if (u.x != null && !u.dead && !u.gone && !(o && u.state === "dead")) one(u.x + sxo, u.y + 9, o ? o.unitH : 8, 2.6);
   // the halls' own men (knights, blades; not the River Watch's skiffs, on the water): the time of day only
   if (o) for (const t of g.towers || []) if (t.units && t.kind !== "riverwatch" && !(t.readyAt > g.time)) for (const u of t.units) if (u.x != null && u.state !== "dead") one(u.x + sxo, u.y + 9, o.unitH, 2.6);
   for (const e of g.enemies) if (!e.dead && !e.flying && !e.submerged && e.x != null) one(e.x + 1.5 * sxo, e.y + e.size * 0.55, e.size * (o ? o.foeK : 0.9), Math.max(1.8, e.size * 0.2));
   // a flier's shadow lies on the ground below it, thrown along the fall (short: only its body, no legs to the ground)
   if (o && o.fliers) {
-    ctx.globalAlpha = a * 0.6;
+    ctx.globalAlpha = base = a * 0.6;
     for (const e of g.enemies) if (!e.dead && e.flying && e.x != null) {
       const off = 14 + 9 * len;
       one(e.x + F[0] * off, e.y + 16 + F[1] * off, e.size * 0.45, Math.max(1.8, e.size * 0.22));

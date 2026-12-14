@@ -21,7 +21,7 @@ export const RIGS = {};
 const PAINTERS = {};
 Object.assign(RIGS, RIMEBEAST_RIGS); Object.assign(PAINTERS, RIMEBEAST_PAINTERS);
 // (a flier's walk sheet is its wingbeat, on the clock, not the ground it covers)
-const FLIERS = new Set(["bat", "dragon", "gryphon", "gryphonMount", "wraith", "wight", "icedrake", "eagle"]);
+const FLIERS = new Set(["bat", "dragon", "gryphon", "gryphonMount", "gryphonmarshal", "gryphonmarshalMount", "wraith", "wight", "icedrake", "eagle"]);
 for (const type of Object.keys(PIX)) RIGS[type] = { box: pixBox(type), fightN: 4, pix: true, fly: FLIERS.has(type) };
 
 // A raised foe's whole figure is turned to a corpse: the baked pixels keep their light and shade
@@ -192,11 +192,13 @@ export const drawRig = (ctx, type, x, y, dir, sheet, frame, variant = "", alpha 
 
 // The pixels of a frame, for the death crumble: [[dx, dy, colour], ...] in
 // world units from the anchor, sampled every other art pixel.
-export const rigPixels = (type, variant = "") => {
-  const key = `${type}|px|${variant}`;
+// `sheet`: the walk it died in ("walk", or a pix figure's walkFront / walkBack / walkU...: march.js)
+export const rigPixels = (type, variant = "", sheet = "walk") => {
+  if (!hasPix(type)) sheet = "walk";
+  const key = `${type}|px|${variant}|${sheet}`;
   let px = CACHE.get(key);
   if (px) return px;
-  const { cv, ax, ay } = rigFrame(type, "walk", 0, variant);
+  const { cv, ax, ay } = rigFrame(type, sheet, 0, variant);
   const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
   px = [];
   for (let y = 0; y < cv.height; y += 2) for (let x = 0; x < cv.width; x += 2) {

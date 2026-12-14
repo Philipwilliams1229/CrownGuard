@@ -341,3 +341,7 @@
 /* an option's font features (fonts.js `features`, e.g. lining figures) reach
    buttons too: the browser's own button style resets them */
 [data-type-features] :is(button, input, select, textarea) { font-feature-settings: inherit; }
+
+/* the board's box floats the HUD over the battle canvas, which lies under it and covers the whole
+   play cell (render/view.js): the box itself lets taps through, its pieces take them as before */
+.cg-boardbox > * { pointer-events: auto; }

@@ -60,7 +60,7 @@ export const HEROES = {
   aldric: {
     name: "Sir Aldric", title: "the Steadfast", rig: "heroKnight", icon: "",
     blurb: "A knight of the old order: the hardest blocker on the field, and he only gets harder. Every third blow is a shield-bash that stuns.",
-    base: { hp: 560, dmg: 26, rate: 720, range: 100, unitSpeed: 105, respawnMs: 12000, stun: 0.34, stunDur: 900 },
+    base: { hp: 560, dmg: 26, rate: 720, range: 60, unitSpeed: 105, respawnMs: 12000, stun: 0.34, stunDur: 900 },
     perLevel: { hp: 84, dmg: 5 },
   },
   wren: {
@@ -92,7 +92,7 @@ export const HURT_REST_MS = 5000;
 // the battle, like the hero's level: every map starts without them.
 export const HERO_RETINUE = {
   aldric: { name: "Squire", rig: "squire", at: [10, 15], joins: "a squire rides to his side!",
-    st: { hp: 380, dmg: 30, rate: 760, range: 80, unitSpeed: 105, respawnMs: 10000 } },
+    st: { hp: 380, dmg: 30, rate: 760, range: 60, unitSpeed: 105, respawnMs: 10000 } },
   wren: { name: "Archer", rig: "bowman", at: [10, 15], joins: "an archer takes up the bow beside her!",
     st: { hp: 170, dmg: 24, rate: 760, range: 150, unitSpeed: 115, respawnMs: 9000, ranged: true } },
   ...more("retinue"),

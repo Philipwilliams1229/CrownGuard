@@ -27,6 +27,7 @@ import { RIVERS, PONDS, COAST, inRiver, inSea, underBridge, forestDepthAt } from
 import { ovhOn, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
 import { REALM } from "../data/maps.js";
 import { release, releaseDeep } from "./release.js";
+import { VIEW, viewKey, isBoardView } from "./view.js";
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -99,7 +100,12 @@ const apronK = (x, y) => {
   const t = clamp01(out / APRON.EASE), e = t * t * (3 - 2 * t);
   return 1 + (APRON.WOOD - 1) * e;
 };
-const bakeRect = (x0, y0, w, h, cell, apron = false) => {
+// `margin` (the board's own layers baked over the whole VIEW, 2026-12-11): a cell past the board reads the
+// rake at the nearest point ON the board (nothing grows past the edge) and takes the board's full grade,
+// as the land past the board is now drawn by draw() in the same passes as the board's (its ground under
+// dayGradeGround, its trees with the actors under dayGradeOver). The dither and the 2x2 water cells are
+// laid on the world's own grid, so the board's part is the board's bake, pixel for pixel.
+const bakeRect = (x0, y0, w, h, cell, apron = false, margin = false) => {
   const cw = Math.ceil(w / cell), ch = Math.ceil(h / cell);
   const mk = () => { const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const c = cv.getContext("2d"); return { cv, c, img: c.createImageData(cw, ch) }; };
   const soft = mk(), mul = mk(), add = mk();
@@ -119,9 +125,9 @@ const bakeRect = (x0, y0, w, h, cell, apron = false) => {
   }
   for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
     const x = x0 + (i + 0.5) * cell, y = y0 + (j + 0.5) * cell, o = (j * cw + i) * 4;
-    const b = BAYER[(j & 3) * 4 + (i & 3)] - 0.5;
+    const b = margin ? BAYER[((j + y0) & 3) * 4 + ((i + x0) & 3)] - 0.5 : BAYER[(j & 3) * 4 + (i & 3)] - 0.5;
     const n = vnoise(x, y, 120) * 0.65 + vnoise(x + 300, y - 170, 46) * 0.35;   // 0..1
-    const r = apron ? rakeAt(Math.max(0, Math.min(W, x)), Math.max(0, Math.min(H, y))) : rakeAt(x, y);
+    const r = apron || (margin && (x < 0 || y < 0 || x > W || y > H)) ? rakeAt(Math.max(0, Math.min(W, x)), Math.max(0, Math.min(H, y))) : rakeAt(x, y);
     const ak = apron ? apronK(x, y) : 1;
     // the light: strongest at the sun's edge, broken by the noise, in ten dithered steps (fewer showed the dither as dots on the road)
     const lit = clamp01(0.04 + 0.96 * Math.pow(clamp01(r), 1.6) + (n - 0.5) * 0.42);
@@ -171,11 +177,16 @@ const bakeRect = (x0, y0, w, h, cell, apron = false) => {
 // the board's layers: one sun, one board (rebuilt if the board's water or the realm changes)
 let BOARD = null, BOARD_OF = null;
 const boardLayers = () => {
-  const of = `${DAY.v}|${REALM && REALM.id}`;
+  const of = `${DAY.v}|${REALM && REALM.id}|${viewKey()}`;
   if (!BOARD || BOARD_OF !== of || BOARD.rivers !== RIVERS || BOARD.ponds !== PONDS || BOARD.coast !== COAST) {
     const t0 = performance.now();
     releaseDeep(BOARD);
-    BOARD = bakeRect(0, 0, W, H, 1);
+    if (isBoardView()) BOARD = bakeRect(0, 0, W, H, 1);
+    else {
+      // the whole VIEW, from an even world cell (so the dither and the water's 2x2 cells keep the board's grid)
+      const x0 = Math.floor(VIEW.x0 / 4) * 4, y0 = Math.floor(VIEW.y0 / 4) * 4;
+      BOARD = bakeRect(x0, y0, Math.ceil(VIEW.x1) - x0, Math.ceil(VIEW.y1) - y0, 1, false, true);
+    }
     GRADE.bakeMs = performance.now() - t0;
     BOARD.rivers = RIVERS; BOARD.ponds = PONDS; BOARD.coast = COAST; BOARD_OF = of;
   }

@@ -22,11 +22,12 @@ import { isBuilt, fights, shocked } from "./build.js";
 import { layBands, bandSoldiers } from "./bandplay.js";
 // zone IV: landings, the frost shroud (fights = built and not frozen), weather
 import { rimeTick, seaborne } from "./rime.js";
+import { lieutTick } from "./lieutenants.js";
 import { registerSeaTools, seaHold } from "./serpent.js";
 import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
-import { facing, musketFacing, planShot, bowFeet, wallFeet, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
+import { facing, musketFacing, planShot, bowFeet, wallFeet, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
 // A cast bird reaches its prey STOOP_HIT ms later (following it down) and is
@@ -893,7 +894,7 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     u.state = "fighting";
     // between shots the bow follows its mark (eased, then drawn at AIM_STEP; aim.js)
     const ar = u._ar || (u._ar = {});
-    if (!(b.kind === "hero" && heroHook(b.hero)?.shoot)) {
+    if (!(b.kind === "hero" && heroHook(b.hero)?.shoot) && !st.magic) {
       const W = planShot(best, tms, bandFeet(u), u.face, bandKey(u, b.kind === "hero"), bandArrowFrom(u, b.kind === "hero"), 440);
       u.aimDeg = quantAim(easeAim(ar, "a", W.deg, sdt));
     }
@@ -903,6 +904,18 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     const [bx0, by0] = bandArrowFrom(u, b.kind === "hero");   // from the bow hand
     const own = b.kind === "hero" ? heroHook(b.hero)?.shoot : null;
     if (own) { own(g, b, u, best, tms); return; }
+    // a caster (Ysolde's apprentices): the Wizard Spire's plain purple orb, homing, magic, its arcane
+    // burst where it lands (look only, as the Court Wizards': the blow is on the one foe)
+    if (st.magic) {
+      const [ox, oy] = bandOrbFrom(u);
+      g.projectiles.push({
+        id: nextId(), x: ox, y: oy, targetId: best.id, tx: best.x, ty: best.y, speed: 300, delay: 0,
+        dmg: st.dmg * (1 + (u.atkBuff || 0)), dtype: "magic", pierce: false, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0,
+        kind: "orb", src: b.id, chain: 0, chainRange: 0, push: 0, wallBlast: BAND_BLAST,
+      });
+      sfx.play("zap");
+      return;
+    }
     // a straight flight to where the foe will be (aim.js); the shooter's angle is kept for the figure (`u.aimDeg`)
     const shoot = (e) => { const P = planShot(e, tms, bandFeet(u), u.face, bandKey(u, b.kind === "hero"), [bx0, by0], 440, undefined, e === best ? ar.a : undefined); if (e === best) u.aimDeg = quantAim(ar.a ?? P.deg); g.projectiles.push({ id: nextId(), x: P.mx, y: P.my, straight: true, targetId: e.id, tx: P.ax, ty: P.ay, speed: 440, delay: 0, dmg: st.dmg * (1 + (u.atkBuff || 0)), dtype: "phys", pierce: !!st.pierce, splash: 0, burn: 0, burnDur: 0, slow: st.slow || 0, slowDur: st.slowDur || 0, kind: "arrow", src: b.id }); };
     shoot(best);
@@ -1017,13 +1030,18 @@ const syncGateGuard = (g) => {
 const RETINUE_SLOTS = { melee: [[-17, 9], [17, 9]], ranged: [[-16, 13], [16, 13]] };
 const syncRetinue = (g) => {
   if (!g.bands) return;
-  const hero = g.bands.find((x) => x.kind === "hero");
-  let b = g.bands.find((x) => x.kind === "retinue");
-  const def = hero && HERO_RETINUE[hero.hero];
+  // one retinue per hero on the field (several heroes on some levels); a retinue whose hero is gone goes too
+  const heroes = g.bands.filter((x) => x.kind === "hero" && !x.leaving);
+  const ids = new Set(heroes.map((h) => h.id));
+  if (g.bands.some((x) => x.kind === "retinue" && !ids.has(x.heroId))) g.bands = g.bands.filter((x) => x.kind !== "retinue" || ids.has(x.heroId));
+  for (const hero of heroes) syncRetinueOf(g, hero);
+};
+const syncRetinueOf = (g, hero) => {
+  let b = g.bands.find((x) => x.kind === "retinue" && x.heroId === hero.id);
+  const def = HERO_RETINUE[hero.hero];
   const n = def ? retinueAt(hero.hero, hero.level) : 0;
   if (!n) { if (b) g.bands = g.bands.filter((x) => x !== b); return; }
-  if (!b || b.heroId !== hero.id) {
-    if (b) g.bands = g.bands.filter((x) => x !== b);
+  if (!b) {
     b = { id: nextId(), kind: "retinue", heroId: hero.id, hero: hero.hero, name: def.name, rig: def.rig, st: { ...def.st, count: 0 }, rally: hero.rally, units: [] };
     g.bands.push(b);
   }
@@ -1381,6 +1399,8 @@ const runGarrison = (g, t, st, slots, sdt, tms) => {
 
 // The size of a Court Wizard's burst where his orb lands (look only): the Wizard Spire's level-2 splash
 const WALL_BLAST = 30;
+// ...and an apprentice's (Ysolde's retinue) a little smaller: a level-1 Spire's
+const BAND_BLAST = 22;
 // The Gate Ballista's chain harpoon (castle works tier 4): every third bolt carries it, but never
 // into a boss or a siege ram (owner, 2026-11-30): a harpoon due while the ballista shoots at one is
 // kept for its next bolt at a foe it can hold, so none is wasted on a target it would not pin.
@@ -1407,6 +1427,7 @@ export function updateGame(g, dt) {
   // `weather` / `landings` and every army without a freezer.
   tickWeather(g, sdt, tms);
   if (!g.paused) rimeTick(g, sdt, tms);
+  if (!g.paused) lieutTick(g, sdt, tms);
   // who owns which id this frame — the damage ledger resolves through this
   g._towerById = new Map(g.towers.map((t) => [t.id, t]));
   if (g.bands) for (const b of g.bands) g._towerById.set(b.id, b);
@@ -1480,7 +1501,7 @@ export function updateGame(g, dt) {
         }
         if (b.kind === "hero" && b.leaving) {
           // he runs into the castle; when he is through the gate the new hero walks out of it
-          const u = b.units[0], sw = g.heroSwap, [gx, gy] = PTS[PTS.length - 1];
+          const u = b.units[0], sw = g.heroSwap?.[b.id], [gx, gy] = PTS[PTS.length - 1];
           const dx = gx - u.x, dy = gy - u.y, d = Math.hypot(dx, dy);
           const step = ((b.st?.unitSpeed || 105) * 1.5) * sdt;
           u.face = dx >= 0 ? 1 : -1;
@@ -1494,7 +1515,7 @@ export function updateGame(g, dt) {
               if (nb) { nb.rally = sw.rally; nb.units[0].emerge = 0; nb.units[0].fade = 0; nb.units[0].face = -1; }
               g.effects.push({ type: "flash", x: gx, y: gy - 6, ttl: 380 });
             }
-            g.heroSwap = null;
+            if (g.heroSwap) { delete g.heroSwap[b.id]; if (!Object.keys(g.heroSwap).length) g.heroSwap = null; }
           } else { u.x += (dx / d) * step; u.y += (dy / d) * step; }
           continue;
         }
@@ -2333,7 +2354,9 @@ export function updateGame(g, dt) {
               mark.shield = false; mark.shieldCd = 6500;
               g.effects.push({ type: "flash", x: mark.x, y: mark.y - 6, ttl: 300 });
             } else {
+              const was = mark.hp;
               mark.hp -= e.rangedAtk;
+              drainOn(e, was - Math.max(0, mark.hp), tms);   // the Head Necromancer's beam drinks what it takes
               g.effects.push({ type: "hit", x: mark.x, y: mark.y - 10, ttl: 200 });
               if (mark.hp <= 0) killUnit(g, markTower, mark);
             }
@@ -2599,6 +2622,9 @@ export function updateGame(g, dt) {
           k.lane = e.lane;
           k.x = e.x; k.y = e.y; k.face = e.face;
           k.born = undefined;
+          // (and keeps its heading on the board, render/march.js vertOf: dropped on a road running up or
+          // down the screen he lands in the back / front view, not side-on until he moves; render-only state)
+          if (e._mv !== undefined) { k._mv = e._mv; k._mx = k.x; k._my = k.y; }
           k.dropAt = tms;                        // the renderer drops him from the saddle
           k.stunUntil = tms + e.dropStun;        // dazed by the fall (`dropStun`, 650 ms unless the foe says)
         }
@@ -2616,6 +2642,7 @@ export function updateGame(g, dt) {
       if (e.reforms) {
         const u = spawnAt(g, e.type, e.mult, e.dist, tms);
         u.lane = e.lane; u.x = e.x; u.y = e.y; u.face = e.face;
+        if (e._mv !== undefined) { u._mv = e._mv; u._mx = u.x; u._my = u.y; }   // (its heading on the board, as a dropped rider's)
         u.hp = Math.max(1, Math.round(u.maxHp * e.reassemble));
         u.bounty = Math.max(1, Math.ceil(u.bounty / 2));
         u.revived = true;

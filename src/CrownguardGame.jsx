@@ -3,7 +3,10 @@
 // animation loop (update + draw each frame), mirrors a small snapshot into
 // React state for the panels, handles mouse input, and renders the UI.
 
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useState, useCallback, cloneElement } from "react";
+// The hero tray concept round (2026-12-11, art/briefs/hero-tray.md): herotray-lab.html sets window.__cgFoot to an
+// option's { Foot, Board, hideMenu } before the game loads; dev builds only, the real build never reads it.
+const FOOT_LAB = import.meta.env.DEV && typeof window !== "undefined" ? window.__cgFoot || null : null;
 import { W, H, MY, RES, CASTLE_HP, RALLY_RANGE, ASSASSIN_RALLY_RANGE } from "./data/constants.js";
 import { REALMS, REALM, selectRealm } from "./data/maps.js";
 import { noteCrash, heartbeat, quietBeat } from "./native/crashlog.js";
@@ -30,6 +33,7 @@ import { SANDBOX, startSandbox, endSandbox, runHonest, tierOpen, hallOpen, loadS
 import { CHAPTERS, loadProgress, markCleared, resetProgress, currentLevel, nextLevel, levelById, loadCastle, saveCastle, towerUnlocked, hallRank, unlocksFor, unlockLevel, bankTreasury, spendTreasury, firstWinGift, giftWords } from "./data/campaign.js";
 import CastleWorksList from "./ui/CastleWorks.jsx";
 import PixHammer from "./ui/PixHammer.jsx";
+import HeroRail from "./ui/HeroRail.jsx";
 import { CASTLE_WORKS, emptyWorks, worksBonusHp, worksValue, workTier } from "./data/castle.js";
 import { MILITIA, militiaStats, militiaBlurb, HEROES, heroXpFor, HERO_MAX_LEVEL, heroAbilities } from "./data/bands.js";
 import { PTS, onRoad, onRoadNear } from "./engine/path.js";
@@ -48,12 +52,11 @@ const CREW_NAME = { riverwatch: "Skiff", falconry: "Falcon", assassin: "Blade", 
 const CREW_LABELS = { gunpowder: [["Bombs", "The bombardier"], ["Musket", "The musketeer"]] };
 import {
   towerNear, buildableAt, placeTower, upgradeTower, branchTower, ascendTower, sellTower,
-  startWave, restartWave, takeSnapshot, masterPlan, masterPlans, placeMasterTower, MASTER_MIN, buyCastleWork, raiseCastleWork, nextCastleWork, lowerAllWorks, callMilitia, placeBarricade, fieldHero, heroBand, heroAbilityState, fireHeroAbility, canSwapHero, swapHero,
+  startWave, restartWave, takeSnapshot, masterPlan, masterPlans, placeMasterTower, MASTER_MIN, buyCastleWork, raiseCastleWork, nextCastleWork, lowerAllWorks, callMilitia, placeBarricade, fieldHero, heroBand, heroBands, snapHeroes, heroAbilityState, fireHeroAbility, canSwapHero, swapHero,
 } from "./engine/actions.js";
 import { updateGame } from "./engine/update.js";
 import { draw } from "./render/draw.js";
-import { weatherVeil, paintWeatherEdge } from "./render/weatherfx.js";
-import { paintApron } from "./render/apron.js";
+import { VIEW, setView } from "./render/view.js";
 import TowerPortrait from "./ui/TowerPortrait.jsx";
 import EnemyIcon from "./ui/EnemyIcon.jsx";
 import EnemyTooltip from "./ui/EnemyTooltip.jsx";
@@ -135,7 +138,7 @@ const parkBattle = (g, leaving = true) => {
 // as it stands now, the hero wears the talents bought since.
 const resumeBattle = (g, ck, scope) => {
   const snap = JSON.parse(JSON.stringify(ck.snap));
-  if (snap.hero) snap.hero.talents = heroRecord(loadProfile(), snap.hero.key).talents;
+  for (const h of snapHeroes(snap)) h.talents = heroRecord(loadProfile(), h.key).talents;
   g.snapshot = snap;
   restartWave(g);
   g.castle = { ...loadCastle(scope) };
@@ -196,6 +199,19 @@ export default function Crownguard() {
   // which hero rides with the crown; chosen in the pause menu, kept in the browser
   const [heroKey, setHeroKey] = useState(() => { try { return HEROES[localStorage.getItem("crownguard.hero")] ? localStorage.getItem("crownguard.hero") : "aldric"; } catch { return "aldric"; } });
   const pickHero = (key) => { setHeroKey(key); try { localStorage.setItem("crownguard.hero", key); } catch { /* private mode */ } };
+  // the heroes picked for a level that fields several (its window's `heroes`: a count, art/briefs/two-heroes.md):
+  // the lead (heroKey) first, then the last band chosen (crownguard.heroes), then the rest in roster order
+  const heroesFor = (n) => {
+    let saved = []; try { saved = JSON.parse(localStorage.getItem("crownguard.heroes") || "[]"); } catch { /* none */ }
+    return [heroKey, ...(Array.isArray(saved) ? saved : []), ...Object.keys(HEROES)].filter((k, i, a) => HEROES[k] && a.indexOf(k) === i).slice(0, n);
+  };
+  // a lieutenant's level (art/briefs/mini-bosses.md): the player's hero, and the chapter's fixed
+  // companion riding alongside (if the player already leads with him, the next of the saved band)
+  const heroesWith = ({ n = 2, with: w }) => {
+    const keys = HEROES[w] && w !== heroKey ? [heroKey, w] : [heroKey];
+    return [...keys, ...heroesFor(n + 1)].filter((k, i, a) => a.indexOf(k) === i).slice(0, n);
+  };
+  const saveHeroes = (keys) => { try { localStorage.setItem("crownguard.heroes", JSON.stringify(keys)); } catch { /* private mode */ } };
   // which castle the works belong to: a campaign chapter, or a free-play realm
   const castleScope = useRef(null);
   const [realmId, setRealmId] = useState(REALM.id);
@@ -254,9 +270,6 @@ export default function Crownguard() {
   const boardCellRef = useRef(null);
   // the canvas behind the map that paints the realm's landscape beyond it,
   // and the tower being dragged out of the tray
-  const apronRef = useRef(null);
-  const veilRef = useRef(null);
-  const edgeRef = useRef(null);
   const tileDrag = useRef(null);
   // the tower picture that follows a finger dragging it out of the tray,
   // and whether a phone's tray shows its locked halls
@@ -269,6 +282,12 @@ export default function Crownguard() {
   // the canvas's css size (w, h), and the visible box it's shown in (vw, vh)
   const [boardCss, setBoardCss] = useState({ w: 720, h: 480, vw: 720, vh: 480, x: 0, y: 0 });
   const boardCssRef = useRef(boardCss);
+  // the view (world units) a board placement shows: the board at (x, y + crop) in the cell, the cell round it
+  const viewOf = (b) => {
+    if (!b.cw) return { x0: 0, y0: 0, x1: W, y1: H };
+    const k = b.w / W, oy = b.y + Math.round((b.vh - b.h) / 2);
+    return { x0: Math.floor(-b.x / k), y0: Math.floor(-oy / k), x1: Math.ceil((b.cw - b.x) / k), y1: Math.ceil((b.ch - oy) / k) };
+  };
   boardCssRef.current = boardCss;
   // The screen, and the whole battle screen's box inside the safe area. When
   // the screen is wider than the 3:2 board (a phone on its side, a desktop),
@@ -325,17 +344,9 @@ export default function Crownguard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen, wide]);
 
-  // the realm's landscape beyond the map: repainted (cached) whenever the
-  // play area, the map's place in it or the realm changes
-  useEffect(() => {
-    const cv = apronRef.current;
-    if (screen !== "game" || !cv || !boardCss.cw) return;
-    const cropY = Math.round((boardCss.vh - boardCss.h) / 2);
-    try {
-      paintApron(cv, { cssW: boardCss.cw, cssH: boardCss.ch, dpr: Math.min(2, window.devicePixelRatio || 1),
-        board: { x: boardCss.x, y: boardCss.y + cropY, w: boardCss.w, h: boardCss.h } });
-    } catch (err) { console.error("paintApron failed", err); }
-  }, [screen, realmId, boardCss]);
+  // the world rect the battle canvas shows: the board and the land past it, as far as the play cell
+  // runs (render/view.js; owner 2026-12-11: "extend the drawn map, but not the playable area")
+  useEffect(() => { if (boardCss.cw) setView(viewOf(boardCss)); }, [boardCss]);
 
   // opts (the Free Play sandbox): { lives, wave, rush, hero: false, heroKey, heroLevel }
   const initGame = useCallback((startGold = 250, freeplay = true, castle = emptyWorks(), opts = {}) => {
@@ -370,8 +381,10 @@ export default function Crownguard() {
     // won map's scripted waves at is paid out as his stars (see below).
     if (opts.hero !== false) {
       const [gx, gy] = PTS[PTS.length - 1];
-      const hk = opts.heroKey && HEROES[opts.heroKey] ? opts.heroKey : heroKey;
-      fieldHero(G.current, hk, opts.heroLevel || 1, gx - 70, gy + (gy > H / 2 ? -50 : 50), heroRecord(loadProfile(), hk).talents);
+      // several heroes on some levels (opts.heroKeys, art/briefs/two-heroes.md): each a step further up the road,
+      // never the same hero twice
+      const keys = (opts.heroKeys || [opts.heroKey && HEROES[opts.heroKey] ? opts.heroKey : heroKey]).filter((k, i, a) => HEROES[k] && a.indexOf(k) === i);
+      keys.forEach((hk, i) => fieldHero(G.current, hk, opts.heroLevel || 1, gx - 70 - 34 * i, gy + (gy > H / 2 ? -50 : 50), heroRecord(loadProfile(), hk).talents));
     }
     setHeroAward(null);
     setBuildOpen(false);
@@ -400,6 +413,7 @@ export default function Crownguard() {
     initGame(Math.max(sb.gold, REALMS[id]?.startGold ?? 0), true, loadCastle(castleScope.current), {
       lives: sb.lives, wave: sb.startWave - 1, rush: sb.autoWaves,
       hero: sb.hero, heroKey: sb.heroKey, heroLevel: sb.heroLevel,
+      ...(sb.heroMore?.length ? { heroKeys: [sb.heroKey && HEROES[sb.heroKey] ? sb.heroKey : heroKey, ...sb.heroMore] } : {}),
     });
     setRealmOpen(false);
     setSandboxPanel(false);
@@ -414,8 +428,12 @@ export default function Crownguard() {
     selectRealm(lv.realm);
     endSandbox(lv.chapter.faction);
     setWaveWindow(lv.window);
-    setDay(weatherFor(lv)?.kind === "bloodmoon" ? "noon" : sunFor(lv));   // the level's fixed sun (data/sun.js); the blood moon brings its own sunset
-    setLevelWeather(weatherFor(lv));   // the chapter's weather, by the level's place in it (data/weather-plan.js)
+    // dev-server knobs for shots (stripped from builds): ?wx=storm:1 | bloodmoon:1:whole | none, ?sun=golden
+    const devQ = import.meta.env.DEV ? new URLSearchParams(window.location.search) : null;
+    const devWx = devQ?.get("wx"), devSun = devQ?.get("sun");
+    const lvWx = devWx ? (devWx === "none" ? null : (([kind, st, whole]) => ({ kind, strength: Number(st) || 1, ...(whole ? { whole: true } : {}) }))(devWx.split(":"))) : weatherFor(lv);
+    setDay(devSun || (lvWx?.kind === "bloodmoon" ? "noon" : sunFor(lv)));   // the level's fixed sun (data/sun.js); the blood moon brings its own sunset
+    setLevelWeather(lvWx);   // the chapter's weather, by the level's place in it (data/weather-plan.js)
     setRealmId(lv.realm);
     setFactionId(lv.chapter.faction);
     setMode("campaign");
@@ -424,7 +442,11 @@ export default function Crownguard() {
     setXpAward(null);
     setArrive(null);
     castleScope.current = lv.chapter.id;
-    initGame(lv.gold, false, loadCastle(castleScope.current));
+    // several heroes on a level: its window's `heroes` (art/briefs/two-heroes.md; none yet), or a lab's window.__cgHeroes
+    const want = lv.window?.heroes;
+    const heroKeys = (import.meta.env.DEV && typeof window !== "undefined" && window.__cgHeroes)
+      || (Array.isArray(want) ? want : want > 1 ? heroesFor(want) : want?.with ? heroesWith(want) : null);
+    initGame(lv.gold, false, loadCastle(castleScope.current), heroKeys ? { heroKeys } : {});
     const g = G.current;
     g.ckLevel = lv.id;
     if (ck && ck.levelId === lv.id) resumeBattle(g, ck, castleScope.current);
@@ -512,7 +534,7 @@ export default function Crownguard() {
     setScreen("map");
   };
   // dev only: the self-running slow-level test (dev/repro.js, ?repro) drives the game through these
-  if (import.meta.env.DEV || import.meta.env.VITE_REPRO) window.__cg = { startLevel, marchOn, openMap, G, screen, startWave, placeTower, upgradeTower, buildableAt, levelById, PERF, TIDY, RELEASED, W, H, sfx };
+  if (import.meta.env.DEV || import.meta.env.VITE_REPRO) window.__cg = { startLevel, startSandboxRun, marchOn, openMap, G, screen, startWave, placeTower, upgradeTower, buildableAt, levelById, PERF, TIDY, RELEASED, W, H, sfx };
 
   // The side menu IS the pause screen: opening it halts the battle, and every
   // way out of it (Resume, ✕, tapping the board) starts things moving again.
@@ -588,10 +610,12 @@ export default function Crownguard() {
       if (ui.result !== "won" || !g || g.heroPaid) return;
       // a sandbox run made easier than Classic pays no stars
       if (mode !== "campaign" && !runHonest()) return;
-      const hb = heroBand(g);
-      if (!hb) return;
+      // every hero on the field is paid as if he had fought alone (art/briefs/two-heroes.md)
+      const hbs = heroBands(g);
+      if (!hbs.length) return;
       g.heroPaid = true;
-      setHeroAward({ key: hb.hero, name: hb.name, ...bankHeroStars(hb.hero, mode === "campaign" && levelId ? levelId : `free:${realmId}`, hb.level) });
+      const where = mode === "campaign" && levelId ? levelId : `free:${realmId}`;
+      setHeroAward(hbs.map((hb) => ({ key: hb.hero, name: hb.name, ...bankHeroStars(hb.hero, where, hb.level) })));
       setProfile(loadProfile());
     };
     // a Free Play run has no level to rate, but its tallies still count
@@ -705,7 +729,7 @@ export default function Crownguard() {
       // a painter's fault must cost one frame's picture, never freeze the board for good
       // (anything the player does to the board changes one of these: then it is painted at once, at full pace)
       const hv = g.hover, up = g.upPreview;
-      const k2 = `${g.selectedId}|${g.buildMode}|${hv ? `${hv[0] | 0},${hv[1] | 0}` : ""}|${g.cam.x}|${g.cam.y}|${g.cam.zoom}|${g.rallyFor}|${g.towers.length}|${g.phase}|${Math.floor(g.gold)}|${up ? up.id : ""}|${g.masterBuild ? 1 : 0}|${g.skiffPick ?? ""}|${g.paused ? 1 : 0}|${g.lives}|${canvasRef.current ? 1 : 0}`;
+      const k2 = `${g.selectedId}|${g.buildMode}|${hv ? `${hv[0] | 0},${hv[1] | 0}` : ""}|${g.cam.x}|${g.cam.y}|${g.cam.zoom}|${g.rallyFor}|${g.towers.length}|${g.phase}|${Math.floor(g.gold)}|${up ? up.id : ""}|${g.masterBuild ? 1 : 0}|${g.skiffPick ?? ""}|${g.paused ? 1 : 0}|${g.lives}|${canvasRef.current ? 1 : 0}|${VIEW.x0},${VIEW.y0},${VIEW.x1},${VIEW.y1}`;
       if (k2 !== sig) { sig = k2; stirred = now; }
       const calm = now - stirred > CALM_MS;
       // nothing on the move (owner, 2026-11-30: "drop to 30 when non movement"): no foe on the field, no shot
@@ -727,15 +751,6 @@ export default function Crownguard() {
       // the crash recorder's heartbeat (native/crashlog.js): only while a battle is on screen
       if (screenRef.current === "game" && g.phase !== "lost") { const b = bakeStats(); heartbeat(now, { realm: REALM.id, faction: FACTION.id, wave: g.wave, phase: g.phase, bakeMB: Math.round(b.bytes / 1048576), clips: b.clips }); }
       else quietBeat();
-      // the weather darkens the landscape beyond the board too (render/weatherfx.js weatherVeil)
-      if (veilRef.current) { const v = weatherVeil(g) || "transparent"; if (veilRef.current.style.background !== v) veilRef.current.style.background = v; }
-      // and fog / mist run out over it (weatherfx.js paints them wide enough)
-      { const bc = boardCssRef.current, ec = edgeRef.current;
-        if (paint && ec && bc.cw) {
-          const dpr = Math.min(2, window.devicePixelRatio || 1);
-          if (ec.width !== Math.round(bc.cw * dpr) || ec.height !== Math.round(bc.ch * dpr)) { ec.width = Math.round(bc.cw * dpr); ec.height = Math.round(bc.ch * dpr); ec._wxOn = true; }
-          paintWeatherEdge(ec, { x: bc.x, y: bc.y + Math.round((bc.vh - bc.h) / 2), w: bc.w, h: bc.h }, dpr);
-        } }
       if (screenRef.current === "game") music.play(battleScore(g, FACTION.id));
       // the storm's rain, heard: loudness with the downpour, hushed under the pause menu
       { const w = g.weather, rain = screenRef.current === "game" && w && w.paint === "storm" && g.phase !== "won" && g.phase !== "lost" ? w.k : 0;
@@ -765,11 +780,20 @@ export default function Crownguard() {
       // how far back to his feet a fallen hero is, 0..1, in 50 steps (his button fills with it)
       const heroBack = hu && hu.state === "dead" && isFinite(hu.respawnMax) && hu.respawnMax > 0 ? Math.round(50 * Math.min(1, Math.max(0, 1 - hu.respawn / hu.respawnMax))) / 50 : 0;
       const heroKeyUi = hb ? `${hb.hero}|${hb.level}|${hb.xp}|${hu.state}|${Math.round(hu.hp)}|${hu.maxHp}|${hu.state === "dead" ? Math.ceil(hu.respawn / 1000) : 0}|${heroBack}|${heroAbs.map((x) => x.state + (x.sec || "")).join(",")}|${canSwapHero(g) ? 1 : 0}${g.heroSwap ? 2 : 0}` : "";
+      // every hero on the field, for the hero rail (owner, 2026-12-11: option E); `hero` above stays the picked one
+      const heroesUi = heroBands(g).map((b) => {
+        const v = b.units[0];
+        const back = v.state === "dead" && isFinite(v.respawnMax) && v.respawnMax > 0 ? Math.round(50 * Math.min(1, Math.max(0, 1 - v.respawn / v.respawnMax))) / 50 : 0;
+        const abs = heroAbilities(b.hero).map((a) => ({ id: a.id, name: a.name, aim: a.aim, aimHint: a.aimHint, desc: a.desc, ...heroAbilityState(b, a) }));
+        return { id: b.id, key: b.hero, name: b.name, level: b.level, xp: b.xp, next: heroXpFor(b.level), maxLevel: b.level >= HERO_MAX_LEVEL, dead: v.state === "dead", hp: Math.max(0, Math.round(v.hp)), maxHp: v.maxHp,
+          respawn: v.state === "dead" ? Math.ceil(v.respawn / 1000) : 0, back, abilities: abs, canSwap: canSwapHero(g, b.id), swapping: !!g.heroSwap?.[b.id] };
+      });
+      const heroesKey = heroesUi.map((h) => `${h.id}:${h.key}|${h.level}|${Math.round(50 * h.xp / Math.max(1, h.next))}|${h.dead ? h.respawn + "/" + h.back : Math.round(20 * h.hp / h.maxHp)}|${h.abilities.map((a) => a.state + (a.sec || "")).join(",")}|${h.canSwap ? 1 : 0}${h.swapping ? 2 : 0}`).join(";") + `@${hb?.id ?? ""}`;
       const militiaSec = Math.ceil((g.militiaCd || 0) / 1000);
       const masonSec = Math.ceil((g.masonCd || 0) / 1000);
-      if (u.masterShow !== masterShow || u.masterOn !== !!g.masterBuild || u.masterPick !== pickKey || u.rallyFor !== rallyFor || u.gold !== Math.floor(g.gold) || u.lives !== g.lives || u.wave !== g.wave || u.phase !== g.phase || u.selKey !== selKey || u.buildMode !== g.buildMode || u.speed !== g.speed || u.paused !== g.paused || u.canRestart !== canRestart || u.cdSec !== cdSec || u.zoom !== g.cam.zoom || u.camX !== camX || u.camY !== camY || u.rush !== g.rush || u.castleKey !== castleKey || u.heroKey !== heroKeyUi || u.militiaSec !== militiaSec || u.masonSec !== masonSec) {
+      if (u.masterShow !== masterShow || u.masterOn !== !!g.masterBuild || u.masterPick !== pickKey || u.rallyFor !== rallyFor || u.gold !== Math.floor(g.gold) || u.lives !== g.lives || u.wave !== g.wave || u.phase !== g.phase || u.selKey !== selKey || u.buildMode !== g.buildMode || u.speed !== g.speed || u.paused !== g.paused || u.canRestart !== canRestart || u.cdSec !== cdSec || u.zoom !== g.cam.zoom || u.camX !== camX || u.camY !== camY || u.rush !== g.rush || u.castleKey !== castleKey || u.heroKey !== heroKeyUi || u.heroesKey !== heroesKey || u.militiaSec !== militiaSec || u.masonSec !== masonSec) {
         setUi({
-          heroKey: heroKeyUi, militiaSec, masonSec,
+          heroKey: heroKeyUi, heroesKey, heroes: heroesUi, heroPick: hb?.id ?? null, militiaSec, masonSec,
           hero: hb ? { key: hb.hero, name: hb.name, level: hb.level, xp: hb.xp, next: heroXpFor(hb.level), dead: hu.state === "dead", hp: Math.max(0, Math.round(hu.hp)), maxHp: hu.maxHp, respawn: hu.state === "dead" ? Math.ceil(hu.respawn / 1000) : 0, back: heroBack, abilities: heroAbs, canSwap: canSwapHero(g), swapping: !!g.heroSwap } : null,
           castleKey, castle: { ...(g.castle || emptyWorks()) }, castleRanks: { ...(g.castleRanks || {}) }, maxLives: (SANDBOX ? SANDBOX.lives : CASTLE_HP) + worksBonusHp(g.castle, g.castleRanks),
           gold: Math.floor(g.gold), lives: g.lives, wave: g.wave, phase: g.phase,
@@ -831,9 +855,7 @@ export default function Crownguard() {
       const g = G.current;
       if (!g) return;
       ev.preventDefault();
-      const rect = cv.getBoundingClientRect();
-      const px = ((ev.clientX - rect.left) / rect.width) * W;
-      const py = ((ev.clientY - rect.top) / rect.height) * H;
+      const [px, py] = boardPx(ev.clientX, ev.clientY);
       const z0 = g.cam.zoom;
       const z = Math.min(3, Math.max(1, z0 * Math.exp(-ev.deltaY * 0.0022)));
       if (z === z0) return;
@@ -848,17 +870,22 @@ export default function Crownguard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen]);
 
-  const screenPos = (ev) => {
+  // a point on the screen in the board's own screen units (0..W across the board at any zoom; the
+  // canvas shows the whole VIEW, so a point beside the board reads below 0 or past W)
+  const boardPx = (clientX, clientY) => {
     const cv = canvasRef.current;
     const rect = cv.getBoundingClientRect();
-    return [((ev.clientX - rect.left) / rect.width) * W, ((ev.clientY - rect.top) / rect.height) * H];
+    return [VIEW.x0 + ((clientX - rect.left) / rect.width) * (VIEW.x1 - VIEW.x0), VIEW.y0 + ((clientY - rect.top) / rect.height) * (VIEW.y1 - VIEW.y0)];
   };
+  const screenPos = (ev) => boardPx(ev.clientX, ev.clientY);
   const worldPos = (ev) => {
     const g = G.current;
     const [px, py] = screenPos(ev);
     if (!g) return [px, py];
     return [g.cam.x + px / g.cam.zoom, g.cam.y + py / g.cam.zoom];
   };
+  // the same, or null past the board (no hover, no ghost out there)
+  const boardPos = (ev) => { const p = worldPos(ev); return p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > H ? null : p; };
   const clampCam = (g) => {
     const z = g.cam.zoom;
     g.cam.x = Math.min(Math.max(0, g.cam.x), W - W / z);
@@ -905,6 +932,8 @@ export default function Crownguard() {
   const handleTap = (x, y) => {
     const g = G.current;
     if (!g || g.phase === "won" || g.phase === "lost" || g.paused) return;
+    // a tap on the land past the board (render/view.js) plays nothing: it folds the tray home, as before
+    if (x < 0 || x > W || y < 0 || y > H) { trayHome(); return; }
     if (g.rallyFor === "hero") {
       const b = heroBand(g);
       // he goes only where the foe walks: a tap off the road sends him to
@@ -967,9 +996,9 @@ export default function Crownguard() {
     // tapping the hero himself opens his menu, as his button does: the
     // next tap on the field sends him there
     {
-      const b = heroBand(g);
-      const u = b?.units[0];
-      if (u && u.state !== "dead" && Math.hypot(x - u.x, y - (u.y - 6)) < 16) { openHeroMenu(); return; }
+      const near = heroBands(g).map((b) => ({ b, u: b.units[0] })).filter(({ u }) => u && u.state !== "dead")
+        .map((o) => ({ ...o, d: Math.hypot(x - o.u.x, y - (o.u.y - 6)) })).filter((o) => o.d < 16).sort((p, q) => p.d - q.d)[0];
+      if (near) { openHeroMenu(near.b.id); return; }
     }
     // a tap on the field only closes a selected hall's menu: its rally flag
     // (or a Log Roller's aim) moves only after "Move Rally Flag" / "Aim the
@@ -1007,7 +1036,7 @@ export default function Crownguard() {
     // a parked hall: the finger nudges it from where it stands
     const nudge = g.buildMode && ev.pointerType !== "mouse" && parkRef.current === g.buildMode && g.hover;
     if (nudge) dragRef.current.nudge = { hx: g.hover[0], hy: g.hover[1], moved: false };
-    else if (g.buildMode) g.hover = worldPos(ev);
+    else if (g.buildMode) g.hover = boardPos(ev);
   };
   const onCanvasMove = (ev) => {
     const g = G.current;
@@ -1038,7 +1067,7 @@ export default function Crownguard() {
       }
       return;
     }
-    g.hover = worldPos(ev);
+    g.hover = boardPos(ev);
     if (d.down && !g.buildMode && g.cam.zoom > 1) {
       const [px, py] = screenPos(ev);
       if (d.panned || Math.hypot(px - d.sx, py - d.sy) > 6) {
@@ -1206,6 +1235,13 @@ export default function Crownguard() {
   // things over the middle (the tower card) keep the full inset
   const cornerBot = compact && vp.landscape ? 0 : inset.bottom;
   const cropTop = Math.round((boardCss.vh - boardCss.h) / 2);
+  // the battle canvas's place in the play cell: the VIEW the board's placement gives (render/view.js),
+  // capped as setView caps it
+  const viewCss = (() => {
+    const k = boardCss.w / W, v = viewOf(boardCss), cap = (a) => Math.min(160, Math.max(0, a));
+    const x0 = -cap(-v.x0), y0 = -cap(-v.y0), x1 = W + cap(v.x1 - W), y1 = H + cap(v.y1 - H);
+    return { left: boardCss.x + x0 * k, top: boardCss.y + cropTop + y0 * k, width: (x1 - x0) * k, height: (y1 - y0) * k };
+  })();
   const scaleAt = (origin) => (s === 1 ? {} : { transform: `scale(${s})`, transformOrigin: origin });
   // what the next tap will do, on a parchment ribbon across the top of the board
   const ribbon = (text, label, cancel) => (
@@ -1291,9 +1327,10 @@ export default function Crownguard() {
   // field sends him there; the menu folding away by any road disarms it.
   // An ability takes over the aim when it is picked. (The disarming effect
   // sits with the other hooks, above the screens' early returns.)
-  const openHeroMenu = () => {
+  const openHeroMenu = (id) => {
     const g = G.current;
     if (!g) return;
+    if (id != null) g.heroPick = id;
     trayHome();
     g.buildMode = null;
     setBuildOpen(false);
@@ -1321,80 +1358,12 @@ export default function Crownguard() {
   // (owner, 2026-11-18: the hero, the Masons and the militia stand on the battlefield's bottom
   // right, beside the castle; the Masons and the horn are squares the size of the speed button)
   // the Masons and the militia share the row under the hero in the tray's foot, half each
-  const HALF = { flex: 1, minWidth: 0, minHeight: 50, height: 50, gap: 6, padding: "2px 6px", overflow: "hidden", justifyContent: "center" };
   // (the Levy works change how many answer, for how long, and how soon again)
   const militiaSt = militiaStats(ui.castle, ui.castleRanks);
-  const militiaBtn = ui.result == null && !(mode === "free" && SANDBOX?.militia === false) && (
-    <button aria-label="Call the militia" title={militiaBlurb(militiaSt)}
-      className={cls("cg-btn", ui.rallyFor === "militia" && "is-on")}
-      style={HALF}
-      disabled={ui.militiaSec > 0}
-      onClick={() => { const g = G.current; if (!g) return; g.rallyFor = g.rallyFor === "militia" ? null : "militia"; g.selectedId = null; g.buildMode = null; setBuildOpen(false); setCastleOpen(false); setTalentsOpen(false); }}>
-      {/* the cooldown drains down the plank like sand */}
-      {ui.militiaSec > 0 && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.min(100, (100 * ui.militiaSec * 1000) / militiaSt.cooldown)}%`, background: "rgba(20,12,22,0.45)" }} />}
-      {/* the man the horn raises at the Levy's tier: a farmer, a yeoman, the crown's squire (castle.js militia `rig`) */}
-      {hasRig(militiaSt.rig || "farmer") ? <EnemyIcon type={militiaSt.rig || "farmer"} box={28} /> : <span style={{ fontSize: 18 }}>{MILITIA.icon}</span>}
-      <span style={{ fontSize: 12, position: "relative" }}>{ui.militiaSec > 0 ? `${ui.militiaSec}s` : "Militia"}</span>
-    </button>
-  );
   // the Masons' barricade (owner, 2026-11-18: like the militia horn): tap, then tap the road, and a
   // row of spiked frames goes up there; the masons rest `cooldown` before the next (engine/actions.js
   // placeBarricade). Only while the Masons' Guild is built.
   const masonSt = ui.castle ? workTier(ui.castle, "masons", ui.castleRanks) : null;
-  const barricadeBtn = ui.result == null && masonSt && (
-    <button aria-label="Call the masons: set a barricade" title="The masons set a row of spiked barricades where you tap on the road"
-      className={cls("cg-btn", ui.rallyFor === "barricade" && "is-on")}
-      style={HALF}
-      disabled={ui.masonSec > 0}
-      onClick={() => { const g = G.current; if (!g) return; g.rallyFor = g.rallyFor === "barricade" ? null : "barricade"; g.selectedId = null; g.buildMode = null; setBuildOpen(false); setCastleOpen(false); setTalentsOpen(false); }}>
-      {ui.masonSec > 0 && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.min(100, (100 * ui.masonSec * 1000) / masonSt.cooldown)}%`, background: "rgba(20,12,22,0.45)" }} />}
-      <PixHammer box={26} />
-      <span style={{ fontSize: 12, position: "relative" }}>{ui.masonSec > 0 ? `${ui.masonSec}s` : "Masons"}</span>
-    </button>
-  );
-  // the hero stands in the tray's foot, where only his portrait and bars fit
-  const heroSlim = true;
-  // the hero is taking aim (moving, or an ability waiting for its spot)
-  const aiming = ui.rallyFor === "hero" || (typeof ui.rallyFor === "string" && ui.rallyFor.startsWith("ab:"));
-  const anyReady = !!ui.hero?.abilities?.some((a) => a.state === "ready");
-  const heroBtn = ui.result == null && ui.hero && (() => {
-    // a fallen hero's health bar stays empty until he is back on his feet
-    const hpf = ui.hero.dead ? 0 : ui.hero.hp / ui.hero.maxHp;
-    const max = ui.hero.level >= HERO_MAX_LEVEL;
-    return (
-      <button aria-label={`${ui.hero.name}: move and abilities`} title={HEROES[ui.hero.key]?.blurb}
-        className={cls("cg-btn cg-btn--slate", (talentsOpen || aiming) && "is-on", anyReady && !talentsOpen && "cg-horn")}
-        style={{ flex: 1, minWidth: 0, minHeight: 56, height: 56, padding: "4px 8px 4px 4px", gap: 7, justifyContent: "flex-start" }}
-        onClick={() => {
-          const g = G.current;
-          if (!g) return;
-          // open: a second tap folds the menu and the move away
-          if (talentsOpen) { g.rallyFor = null; trayHome(); return; }
-          // an ability waiting for its spot: the tap calls it off
-          if (aiming) { g.rallyFor = null; return; }
-          openHeroMenu();
-        }}>
-        {ui.hero.dead && <span aria-hidden style={{ position: "absolute", right: 0, top: 0, bottom: 0, zIndex: 2, width: `${Math.round(100 * (1 - ui.hero.back))}%`, background: "rgba(20,12,22,0.6)", borderLeft: ui.hero.back > 0 && ui.hero.back < 1 ? "2px solid rgba(240,210,120,0.8)" : "none", transition: "width 0.3s linear", pointerEvents: "none" }} />}
-        <span className="cg-well" style={{ width: 40, height: 44, position: "relative", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          {hasRig(HEROES[ui.hero.key]?.rig) ? <EnemyIcon type={HEROES[ui.hero.key].rig} box={34} /> : <span style={{ fontSize: 20 }}>{HEROES[ui.hero.key]?.icon}</span>}
-        </span>
-        <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 3, minWidth: 0, position: "relative" }}>
-          <span style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 6 }}>
-            <span style={{ fontSize: 10, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{ui.hero.name.replace(/^(Sir|Brother|Captain) /, "")}</span>
-            <span style={{ fontSize: 10, color: "var(--gold-lt)" }}>Lv <span className="cg-num" style={{ fontSize: 10, textShadow: "1px 1px 0 var(--ink)" }}>{ui.hero.level}</span></span>
-          </span>
-          <span className="cg-bar"><i style={{ width: `${Math.round(100 * hpf)}%`, background: hpf > 0.5 ? "#7ad06a" : hpf > 0.25 ? "#e8c14a" : "#e07a72" }} /></span>
-          <span className="cg-bar" style={{ height: 5 }}><i style={{ width: max ? "100%" : `${Math.round(100 * Math.min(1, ui.hero.xp / ui.hero.next))}%`, background: "var(--blue)" }} /></span>
-          <span style={{ fontFamily: "var(--body)", fontWeight: "normal", textShadow: "none", fontSize: 9, color: "var(--muted)", display: heroSlim ? "none" : "flex", justifyContent: "space-between", gap: 6 }}>
-            <span>{ui.hero.dead ? `back in ${ui.hero.respawn}s` : `${ui.hero.hp}/${ui.hero.maxHp}`}</span>
-            <span>{max ? "MAX" : `xp ${ui.hero.xp}/${ui.hero.next}`}</span>
-          </span>
-        </span>
-      </button>
-    );
-  })();
-
-
   // -- the hero's menu: his two abilities (opening it arms his move, see
   // openHeroMenu: the next tap on the field sends him there). It opens
   // in the tray right above his button, never over the field, so the slam
@@ -1405,83 +1374,50 @@ export default function Crownguard() {
   const ABIL_ICON = { slam: <HammerIcon size={13} />, charge: <SwordIcon size={13} />, volley: <ArrowIcon size={13} />, heart: <TargetIcon size={13} />,
     sanctuary: <HeartIcon size={13} />, consecrate: <MagicIcon size={13} />, brace: <ShieldIcon size={13} />, levy: <PitchforkIcon size={13} />,
     storm: <BoltIcon size={13} />, thunder: <TargetIcon size={13} /> };
-  const talentPanel = talentsOpen && ui.hero && ui.result == null && (() => {
-    const h = ui.hero;
-    const g = G.current;
-    const close = () => trayHome();
-    const fire = (a) => {
-      if (!g || a.state !== "ready") return;
-      close();
-      if (a.aim === "none") { fireHeroAbility(g, a.id); return; }
-      g.rallyFor = `ab:${a.id}`; g.selectedId = null; g.buildMode = null; setBuildOpen(false);
+  // (the hero's menu fans out of his tile on the hero rail now; the tray keeps the towers)
+  const talentPanel = null;
+
+  // -- the hero rail (owner, 2026-12-11, option E: src/ui/HeroRail.jsx): a tile per hero, then the Masons and the
+  // militia, down the board's right edge; a hero's menu fans out of his tile --
+  const heroRail = ui.result == null && (() => {
+    const crews = [];
+    if (masonSt) crews.push(["masons", { sec: ui.masonSec, frac: (ui.masonSec * 1000) / masonSt.cooldown, on: ui.rallyFor === "barricade",
+      title: "The masons set a row of spiked barricades where you tap on the road" }]);
+    if (!(mode === "free" && SANDBOX?.militia === false)) crews.push(["militia", { sec: ui.militiaSec, frac: (ui.militiaSec * 1000) / militiaSt.cooldown,
+      on: ui.rallyFor === "militia", rig: militiaSt.rig || "farmer", icon: MILITIA.icon, title: militiaBlurb(militiaSt) }]);
+    const openId = talentsOpen ? ui.heroPick : null;
+    const crewAim = (kind) => {
+      const g = G.current; if (!g) return;
+      const want = kind === "masons" ? "barricade" : "militia";
+      g.rallyFor = g.rallyFor === want ? null : want; g.selectedId = null; g.buildMode = null; setBuildOpen(false); setCastleOpen(false); setTalentsOpen(false);
     };
-    const swap = (key) => {
-      if (!g || !swapHero(g, key, heroRecord(loadProfile(), key).talents)) return;
-      pickHero(key);          // he rides out at the next map too
-      close();
-    };
-    const max = h.level >= HERO_MAX_LEVEL;
-    // one plank per order, the tray's full width, never under a thumb's 44
-    // on a phone the planks share out the whole panel, so no dead band hangs
-    // over them; they never squash below their words (the menu scrolls then)
-    const row = { width: "100%", minHeight: 44, flex: compact ? "1 0 auto" : "0 0 auto", padding: compact ? "4px 6px 5px" : "6px 9px 7px", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: compact ? 2 : 3, textAlign: "left", position: "relative", overflow: "hidden" };
-    const title = { fontSize: compact ? 11 : 12, fontWeight: 700, position: "relative", display: "inline-flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" };
-    // the small print is the body face, never the planks' display face
-    const fine = { fontFamily: "var(--body)", fontWeight: "normal", textShadow: "none", fontSize: compact ? 9 : 10, lineHeight: 1.3, position: "relative" };
-    // on a phone an order that is asleep or recharging keeps one line of its tale
-    const oneLine = { alignSelf: "stretch", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
-    return (<>
-      {/* the hero's name and level in the head, beside the ✕ */}
-      <div className="cg-drawer-head" style={{ margin: 0, padding: compact ? "3px 3px 3px 8px" : "3px 3px 3px 10px", gap: compact ? 4 : 6, ...(compact ? {} : { borderTop: "2px solid var(--ink)" }) }}>
-        <span className="cg-label" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "baseline", gap: compact ? 4 : 5, fontSize: compact ? 10 : 12, letterSpacing: compact ? 0.5 : 1 }}>
-          <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{h.name}</span>
-          <span style={{ flexShrink: 0, color: "var(--muted)" }}>·</span>
-          <span style={{ flexShrink: 0 }}>Lv <span className="cg-num" style={{ fontSize: compact ? 10 : 12, textShadow: "1px 1px 0 var(--ink)" }}>{h.level}</span></span>
-        </span>
-        <button aria-label="Close the hero's menu" className="cg-btn cg-btn--slate cg-x" onClick={close}><CloseIcon size={11} /></button>
-      </div>
-      <div className="cg-scroll" style={{ flex: compact ? 1 : "0 1 auto", minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: compact ? 5 : 6, padding: compact ? "5px 6px 6px" : "7px 8px 8px" }}>
-        {/* his numbers on one slim line; the bars are on his button below */}
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", columnGap: 8, fontSize: compact ? 9 : 10, lineHeight: 1.25, color: "var(--muted)", padding: "0 1px" }}>
-          <span style={h.dead ? { color: "#e07a72" } : undefined}>{h.dead ? `back in ${h.respawn}s` : `${h.hp}/${h.maxHp} hp`}</span>
-          <span title="Experience comes only from kills nearby">{max ? "max level" : `xp ${h.xp}/${h.next}${compact ? "" : " · from kills"}`}</span>
-        </div>
-        {h.abilities.map((a) => {
-          const ready = a.state === "ready";
-          const label = ready ? (a.aim === "none" ? "Ready — tap to use" : a.aim === "foe" ? "Ready — tap a foe" : "Ready — tap to aim")
-            : a.state === "cooling" ? `Recharging · ${a.sec}s` : a.state === "locked" ? `Wakes at level ${a.unlock}` : "Hero is down";
-          const brief = compact && !ready;
-          return (
-            <button key={a.id} title={brief ? a.desc : undefined} className={cls("cg-btn", ready ? "cg-btn--gold" : "cg-btn--slate is-off")} disabled={!ready} style={row} onClick={() => fire(a)}>
-              {/* the recharge drains down the plank like the militia's horn */}
-              {a.state === "cooling" && <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${Math.round(100 * Math.min(1, a.frac))}%`, background: "rgba(20,12,22,0.4)" }} />}
-              <span className="cg-display" style={title}>{ABIL_ICON[a.id] || <BoltIcon size={13} />} {a.name}</span>
-              <span className="cg-num" style={{ fontSize: 9, textShadow: "none", position: "relative", color: ready ? "var(--wood-deep)" : "var(--gold-lt)" }}>{label}</span>
-              <span style={{ ...fine, color: ready ? "var(--wood-deep)" : "var(--muted)", ...(brief ? oneLine : {}) }}>{a.desc}</span>
-            </button>
-          );
-        })}
-        {/* before the first horn only: swap him for another hero — he runs into the castle, and the other rides out */}
-        {/* changing heroes: one plank, a portrait tile per other hero (four no longer fit as planks of their own) */}
-        {(h.canSwap || h.swapping) && (
-          <div className={cls("cg-btn", h.swapping ? "cg-btn--slate is-off" : "cg-btn--parch")} style={{ ...row, cursor: "default" }}>
-            <span className="cg-display" style={title}>{h.swapping ? "Changing heroes…" : "Change hero"}</span>
-            <span style={{ ...fine, color: h.swapping ? "var(--muted)" : "#5a4630" }}>{h.swapping ? "One runs into the castle as the other comes out." : `${h.name} runs into the castle and the one you pick rides out. Only before the first wave.`}</span>
-            {!h.swapping && (
-              <span style={{ display: "flex", gap: 5, marginTop: 5, width: "100%", alignSelf: "stretch" }}>
-                {Object.entries(HEROES).filter(([key]) => key !== h.key).map(([key, other]) => (
-                  <button key={key} className="cg-btn cg-btn--slate" title={`${other.name} ${other.title}`} aria-label={`Change hero to ${other.name}`}
-                    style={{ flex: 1, minWidth: 0, minHeight: 44, padding: 2, justifyContent: "center", flexDirection: "column", gap: 1 }} onClick={() => swap(key)}>
-                    {hasRig(other.rig) && <EnemyIcon type={other.rig} box={24} />}
-                    <span style={{ fontSize: 8.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{other.name.split(" ").pop()}</span>
-                  </button>
-                ))}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-    </>);
+    return (
+      <HeroRail heroes={ui.heroes || []} open={openId} moving={ui.rallyFor === "hero" ? ui.heroPick : null} crews={crews} board={boardCss} s={s}
+        icons={(id, size) => ABIL_ICON[id] ? cloneElement(ABIL_ICON[id], { size }) : <BoltIcon size={size} />}
+        onHero={(id) => {
+          const g = G.current; if (!g) return;
+          // his menu open: a second tap folds it (and the move) away; an ability of his taking aim: the tap calls it off
+          if (talentsOpen && ui.heroPick === id) { g.rallyFor = null; trayHome(); return; }
+          if (ui.heroPick === id && typeof g.rallyFor === "string" && g.rallyFor.startsWith("ab:")) { g.rallyFor = null; return; }
+          openHeroMenu(id);
+        }}
+        onFire={(id, a) => {
+          const g = G.current; if (!g || a.state !== "ready") return;
+          g.heroPick = id;
+          trayHome();
+          if (a.aim === "none") { fireHeroAbility(g, a.id, undefined, undefined, id); return; }
+          g.rallyFor = `ab:${a.id}`; g.selectedId = null; g.buildMode = null; setBuildOpen(false);
+        }}
+        onSwap={(id, key) => {
+          const g = G.current; if (!g) return;
+          if (!swapHero(g, key, heroRecord(loadProfile(), key).talents, id)) return;
+          const out = (ui.heroes || []).map((h) => (h.id === id ? key : h.key));
+          if (out.length <= 1) pickHero(key);          // one hero: he rides out at the next map too
+          else { pickHero(out[0]); saveHeroes(out); }   // several: the band rides out together at the next such map
+          trayHome();
+        }}
+        onCrew={crewAim} />
+    );
   })();
 
   // -- the tower panel: everything about the selected hall --
@@ -1794,8 +1730,9 @@ export default function Crownguard() {
       if (!cv || !g) return null;
       const r = cv.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return null;
-      const px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * H;
-      return [g.cam.x + px / g.cam.zoom, g.cam.y + py / g.cam.zoom];
+      const [px, py] = boardPx(e.clientX, e.clientY);
+      const x = g.cam.x + px / g.cam.zoom, y = g.cam.y + py / g.cam.zoom;
+      return x < 0 || x > W || y < 0 || y > H ? null : [x, y];   // the land past the board is only picture
     };
     const move = (e) => {
       const d = tileDrag.current, g = G.current;
@@ -1974,19 +1911,20 @@ export default function Crownguard() {
       )}
 
       {/* ---- the play area: the realm's landscape, the map against the tray ---- */}
-      <div ref={boardCellRef} style={{ position: "absolute", left: 0, top: 0, bottom: 0, right: trayW, overflow: "hidden" }}
-        onPointerDown={(e) => { if (e.target === e.currentTarget || e.target === apronRef.current) trayHome(); }}>
-        <canvas ref={apronRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", opacity: ui.zoom > 1 ? 0.45 : 1, transition: "opacity 0.3s" }} />
-        <div ref={veilRef} aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />
-        <canvas ref={edgeRef} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", pointerEvents: "none" }} />
-        <div style={{ position: "absolute", left: boardCss.x, top: boardCss.y, width: boardCss.vw, height: boardCss.vh, overflow: "hidden", background: REALMS[realmId].GRASS }}>
-          <canvas
-            ref={canvasRef} width={W * RES} height={H * RES}
-            onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasCancel}
-            onPointerLeave={(ev) => { if (ev.pointerType === "mouse" && G.current) G.current.hover = null; }}
-            onContextMenu={(ev) => ev.preventDefault()}
-            style={{ position: "absolute", left: 0, top: cropTop, width: boardCss.w, height: boardCss.h, display: "block", cursor: ui.buildMode ? "copy" : ui.zoom > 1 ? "grab" : "pointer", touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
-          />
+      <div ref={boardCellRef} style={{ position: "absolute", left: 0, top: 0, bottom: 0, right: trayW, overflow: "hidden", background: REALMS[realmId].GRASS }}
+        onPointerDown={(e) => { if (e.target === e.currentTarget) trayHome(); }}>
+        {/* the battle: the board and the land past it, one canvas over the whole play cell (render/view.js) */}
+        <canvas
+          ref={canvasRef}
+          onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasCancel}
+          onPointerLeave={(ev) => { if (ev.pointerType === "mouse" && G.current) G.current.hover = null; }}
+          onContextMenu={(ev) => ev.preventDefault()}
+          style={{ position: "absolute", left: viewCss.left, top: viewCss.top, width: viewCss.width, height: viewCss.height, display: "block", cursor: ui.buildMode ? "copy" : ui.zoom > 1 ? "grab" : "pointer", touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }}
+        />
+        {FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}><FOOT_LAB.Board ui={ui} compact={compact} vp={vp} s={s} board={boardCss} /></div>}
+        {/* the hero rail: every hero, the Masons and the militia, down the board's right edge on the screen's foot */}
+        {!FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}>{heroRail}</div>}
+        <div className="cg-boardbox" style={{ position: "absolute", left: boardCss.x, top: boardCss.y, width: boardCss.vw, height: boardCss.vh, overflow: "hidden", pointerEvents: "none" }}>
 
           {/* top centre: what the next tap will do */}
           {ui.buildMode && ribbon(
@@ -2082,13 +2020,13 @@ export default function Crownguard() {
                   {!won && <SkullIcon size={40} />}
 
                   {/* the hero's level at the end of the waves, paid in their own valor */}
-                  {won && heroAward && (
-                    <div className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
+                  {won && heroAward && heroAward.map((heroAward) => (
+                    <div key={heroAward.key} className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
                       {hasRig(HEROES[heroAward.key]?.rig) ? <EnemyIcon type={HEROES[heroAward.key].rig} box={26} /> : <Star size={20} lit />}
                       <span><b style={{ color: "var(--gold-lt)" }}>{heroAward.name}</b> finished at level <b className="cg-num">{heroAward.level}</b> · <b className="cg-num" style={{ fontSize: 14, color: "var(--gold-lt)", textShadow: "1px 1px 0 var(--ink)" }}>+{heroAward.paid}</b> <ValorIcon size={13} style={{ display: "inline-block", verticalAlign: "-2px" }} /> valor<br />
                         <span style={{ color: "var(--muted)" }}>{heroAward.prev ? (heroAward.level > heroAward.prev ? `a new best here (was ${heroAward.prev}) · ` : `best here is ${heroAward.prev}: a replay pays half · `) : "first win here · "}{heroAward.total} to spend in the War Room</span></span>
                     </div>
-                  )}
+                  ))}
 
                   {campaign && won && banked > 0 && (
                     <div className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
@@ -2424,12 +2362,8 @@ export default function Crownguard() {
             {/* foot (owner, 2026-11-24, option A; it stood on the board's bottom right from 11-18 to
                 11-24, where on a phone it covered the gate on maps whose road ends low): the hero on a
                 row of his own, the Masons and the militia sharing the row under him, each half of it */}
-            {ui.result == null && (heroBtn || barricadeBtn || militiaBtn) && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, marginRight: cornerR / 3, flexShrink: 0 }}>
-                {(heroBtn || talentBtn) && <div style={{ display: "flex", gap: 6, alignItems: "stretch" }}>{heroBtn}{talentBtn}</div>}
-                {(barricadeBtn || militiaBtn) && <div style={{ display: "flex", gap: 6, alignItems: "stretch" }}>{barricadeBtn}{militiaBtn}</div>}
-              </div>
-            )}
+            {/* the hero tray concept round (dev only, herotray-lab.html): an option's foot in place of today's */}
+            {FOOT_LAB?.Foot && ui.result == null && <FOOT_LAB.Foot ui={ui} compact={compact} vp={vp} s={s} trayW={trayW} />}
           </div>
         </div>
       </div>

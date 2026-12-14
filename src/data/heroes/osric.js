@@ -17,7 +17,7 @@ export default {
     // 1-2, no abilities fired): level with Aldric in the Greenwood (gw3) and
     // the early Iron (ir1), ~6% behind at ir2, level or ahead in the Hollow
     // (hl2, hl4; the Lichgate's best post 33 against his 48).
-    base: { hp: 440, dmg: 22, rate: 820, range: 90, unitSpeed: 95, respawnMs: 13000, magic: true, smite: 0.75, mend: 0.05, mendEvery: 3000, mendRange: 70 },
+    base: { hp: 440, dmg: 22, rate: 820, range: 60, unitSpeed: 95, respawnMs: 13000, magic: true, smite: 0.75, mend: 0.05, mendEvery: 3000, mendRange: 70 },
     perLevel: { hp: 66, dmg: 4 },
   },
   abilities: [
@@ -46,5 +46,5 @@ export default {
   ],
   // his retinue: Templars (the Paladin tree's look), holy blades like his own
   retinue: { name: "Templar", rig: "paladin", at: [10, 15], joins: "a templar takes up the mace beside him!",
-    st: { hp: 340, dmg: 26, rate: 800, range: 80, unitSpeed: 100, respawnMs: 10000, magic: true } },
+    st: { hp: 340, dmg: 26, rate: 800, range: 60, unitSpeed: 100, respawnMs: 10000, magic: true } },
 };

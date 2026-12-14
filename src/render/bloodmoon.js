@@ -19,6 +19,7 @@ import { ENEMIES } from "../data/enemies.js";
 import { pixRec, hasPix, isViewSheet } from "./pix/pixrigs.js";
 import { nightTick, nightOn, drawLampPools, drawLampBloom, swapLamps } from "./nightlight.js";
 import { drawTorchesLate } from "./torchflame.js";
+import { VIEW, viewKey, isBoardView } from "./view.js";
 import { sunCurves, drawLongShadows, drawHallShadows, sunFrame, SUN_KEY, SUN_RIM } from "./sunset.js";
 
 const PX = 2;
@@ -29,13 +30,23 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 // A raking light: it travels along the diagonal, a little more across than down the board.
 const reach = (x, y) => clamp01((x * 0.62 + y * 0.74) / (W * 0.62 + H * 0.74));
 
+// The layers are board-sized and laid a little stretched over the board's own rect (-8, -8, W + 16, H + 16).
+// Since 2026-12-11 a screen of another shape shows land past the board (render/view.js VIEW): there the
+// layers are baked over the whole VIEW instead, each cell reading the board-sized layer's own pattern at
+// the matching point (so the board looks as it did), and running on, unclamped, past its edges: the night,
+// its red and the amber come in over the margin with no line. A board-only view keeps the board-sized bake.
 let LAYERS = null;
 const bakeLayers = () => {
-  const w = W, h = H;                              // one cell per board unit (2 screen pixels at RES 2)
+  const full = !isBoardView();
+  const fx0 = full ? Math.floor(VIEW.x0) : 0, fy0 = full ? Math.floor(VIEW.y0) : 0;
+  const w = full ? Math.ceil(VIEW.x1) - fx0 : W, h = full ? Math.ceil(VIEW.y1) - fy0 : H;   // one cell per board unit (2 screen pixels at RES 2)
   const mk = () => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const c = cv.getContext("2d"); return { cv, c, img: c.createImageData(w, h) }; };
   const shade = mk(), rake = mk(), warm = mk();
+  // a world point's place in the old board-sized layer (laid over -8 .. W + 8)
+  const ku = W / (W + 16), kv = H / (H + 16);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const x = i + 0.5, y = j + 0.5, r = reach(x, y), o = (j * w + i) * 4, b = BAYER[(j & 3) * 4 + (i & 3)] - 0.5;
+    const x = full ? (fx0 + i + 0.5 + 8) * ku : i + 0.5, y = full ? (fy0 + j + 0.5 + 8) * kv : j + 0.5;
+    const r = reach(x, y), o = (j * w + i) * 4, b = BAYER[(full ? ((j + fy0) & 3) : (j & 3)) * 4 + (full ? ((i + fx0) & 3) : (i & 3))] - 0.5;
     // the shade, MULTIPLIED over the board (lead, 2026-11-21: laid on plain it greyed the board to
     // mauve): night that darkens and reddens, lighter at the lit corner, six dithered steps
     const dark = 0.45 + 0.5 * Math.pow(r, 1.1);
@@ -51,7 +62,17 @@ const bakeLayers = () => {
     if (lr > 0) { const a = [0, 0.05, 0.1, 0.16, 0.22, 0.3][lr]; warm.img.data[o] = 255; warm.img.data[o + 1] = 120 + lr * 10; warm.img.data[o + 2] = 36; warm.img.data[o + 3] = Math.round(a * 255); }
   }
   shade.c.putImageData(shade.img, 0, 0); rake.c.putImageData(rake.img, 0, 0); warm.c.putImageData(warm.img, 0, 0);
-  return { shade: shade.cv, rake: rake.cv, warm: warm.cv };
+  return { shade: shade.cv, rake: rake.cv, warm: warm.cv, key: viewKey(), full, x: fx0, y: fy0, w, h };
+};
+const layers = () => {
+  if (!LAYERS || LAYERS.key !== viewKey()) { if (LAYERS) for (const k of ["shade", "rake", "warm"]) { LAYERS[k].width = 1; LAYERS[k].height = 1; } LAYERS = bakeLayers(); }
+  return LAYERS;
+};
+// lay one baked layer where it belongs
+const blit = (ctx, cv) => {
+  const L = LAYERS;
+  if (L.full) ctx.drawImage(cv, L.x, L.y, L.w, L.h);
+  else ctx.drawImage(cv, -8, -8, W + 16, H + 16);
 };
 
 // ---- the eyes: found in the baked frame, glowed where the figure has them ----
@@ -145,11 +166,11 @@ export const MOON_KEY = { x: -150, y: -130, r: 1500, col: "#ff4a38" };
 // "the fading in and out was kind of choppy").
 const SHADE_GROUND = 0.85, SHADE_ACTORS = 0.5, WARM = 0.8;   // actors 0.4 -> 0.5 (owner, 2026-11-22: "a liiiitttle bit more dark to the towers")
 const shade = (ctx, a) => {
-  if (!LAYERS) LAYERS = bakeLayers();
+  layers();
   const prevOp = ctx.globalCompositeOperation, pa = ctx.globalAlpha;
   ctx.globalAlpha = a;
   ctx.globalCompositeOperation = "multiply";
-  ctx.drawImage(LAYERS.shade, -8, -8, W + 16, H + 16);
+  blit(ctx, LAYERS.shade);
   ctx.globalCompositeOperation = prevOp;
   ctx.globalAlpha = pa;
 };
@@ -159,14 +180,14 @@ const shade = (ctx, a) => {
 export const bloodmoonPaint = (ctx, g, w) => {
   const c = sunCurves(clamp01(w.k)), t = g.time;
   nightTick(t);
-  if (!LAYERS) LAYERS = bakeLayers();
+  layers();
   const prevOp = ctx.globalCompositeOperation, pa = ctx.globalAlpha;
   const swell = 0.96 + 0.04 * Math.sin(t * 0.7);
   // a lighter shade over the actors, then the low sun's amber and the moon's red from the upper left
   shade(ctx, c.shade * SHADE_ACTORS);
   ctx.globalCompositeOperation = "lighter";
-  if (c.amber > 0.01) { ctx.globalAlpha = WARM * c.amber; ctx.drawImage(LAYERS.warm, -8, -8, W + 16, H + 16); }
-  if (c.red > 0.01) { ctx.globalAlpha = c.red * swell; ctx.drawImage(LAYERS.rake, -8, -8, W + 16, H + 16); }
+  if (c.amber > 0.01) { ctx.globalAlpha = WARM * c.amber; blit(ctx, LAYERS.warm); }
+  if (c.red > 0.01) { ctx.globalAlpha = c.red * swell; blit(ctx, LAYERS.rake); }
   ctx.globalCompositeOperation = prevOp;
   // each hall's torches as light
   ctx.globalAlpha = c.lamps;

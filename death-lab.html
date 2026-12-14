@@ -1,0 +1,90 @@
+<!doctype html>
+<!--
+  Deaths in the view they died in, on the real engine and the real draw(): for each foe type,
+  three foes march a stretch of road heading UP the screen, ACROSS it and DOWN it (found on
+  the board's road), and are struck dead; the death effect is snapped through its crumble.
+
+    /death-lab.html?foes=goblin,orc,cavalier&realm=greenwood&faction=greenwood&tag=x
+    &frames=6&every=5   snaps after the blow, every N steps (60 a second)
+    &crop=70,70 &scale=4
+
+  Rows: one per foe and heading (up / across / down); saved to .shots/death_<tag>.png.
+-->
+<html>
+  <head><meta charset="utf-8" /><title>death lab</title>
+  <style>body { background: #20242c; color: #e8e0c8; font-family: monospace; padding: 12px; }</style></head>
+  <body>
+    <div id="status">running…</div>
+    <script type="module">
+      import { W, H, CASTLE_HP } from "/src/data/constants.js";
+      import { selectRealm } from "/src/data/maps.js";
+      import { selectFaction } from "/src/data/factions.js";
+      import { TOTAL_LEN, angleAt } from "/src/engine/path.js";
+      import { updateGame, spawnAt } from "/src/engine/update.js";
+      import { dealDamage } from "/src/engine/actions.js";
+      import { draw } from "/src/render/draw.js";
+      const q = new URLSearchParams(location.search);
+      const FOES = (q.get("foes") || "goblin,orc").split(",").filter(Boolean), TAG = q.get("tag") || "x";
+      const N = Number(q.get("frames")) || 6, EVERY = Number(q.get("every")) || 5, SC = Number(q.get("scale")) || 4;
+      const [CW, CH] = (q.get("crop") || "70,70").split(",").map(Number);
+      selectRealm(q.get("realm") || "greenwood");
+      selectFaction(q.get("faction") || "greenwood");
+      // a stretch heading up, one across, one down: the road distance with the steadiest heading of each kind
+      const find = (want) => {
+        for (let d = 60; d < TOTAL_LEN - 140; d += 4) {
+          let ok = true;
+          for (let k = 0; k < 90 && ok; k += 6) { const s = Math.sin(angleAt(d + k)), c = Math.cos(angleAt(d + k)); ok = want === "up" ? s < -0.85 : want === "down" ? s > 0.85 : Math.abs(c) > 0.9; }
+          if (ok) return d;
+        }
+        return null;
+      };
+      const HEADS = ["up", "across", "down"].map((h) => [h, find(h)]);
+      const rows = [];
+      for (const type of FOES) for (const [h, d] of HEADS) {
+        if (d == null) { rows.push({ type, h, none: true }); continue; }
+        const g = {
+          run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: CASTLE_HP, wave: 1, freeplay: true, phase: "combat",
+          towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false,
+          selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null,
+          cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0,
+        };
+        spawnAt(g, type, 1, d, 0);
+        const e = g.enemies[0], cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        // march a second with the board drawing (it is the board that learns the heading)
+        for (let i = 0; i < 60; i++) { updateGame(g, 1 / 60); if (i % 3 === 0) draw(g, cv, { current: null }); }
+        draw(g, cv, { current: null });
+        const alive = document.createElement("canvas");
+        const x = e.x, y = e.y;
+        alive.width = CW * SC; alive.height = CH * SC;
+        const k = cv.width / W, ac = alive.getContext("2d"); ac.imageSmoothingEnabled = false;
+        ac.drawImage(cv, (x - CW / 2) * k, (y - CH * 0.65) * k, CW * k, CH * k, 0, 0, CW * SC, CH * SC);
+        e.guard = 0; dealDamage(g, e, 1e9, "magic");   // (shield pips would swallow the blow)
+        const fx = g.effects.find((f) => f.type === "death");
+        const snaps = [];
+        for (let f = 0; f < N; f++) {
+          // nothing else moves: drop every effect but the death so the crumble reads alone
+          g.effects = g.effects.filter((f2) => f2.type === "death");
+          draw(g, cv, { current: null });
+          const s = document.createElement("canvas"); s.width = CW * SC; s.height = CH * SC;
+          const sc = s.getContext("2d"); sc.imageSmoothingEnabled = false;
+          sc.drawImage(cv, (x - CW / 2) * k, (y - CH * 0.65) * k, CW * k, CH * k, 0, 0, CW * SC, CH * SC);
+          snaps.push(s);
+          for (let i = 0; i < EVERY; i++) updateGame(g, 1 / 60);
+        }
+        rows.push({ type, h, alive, snaps, mv: fx?.mv });
+      }
+      const out = document.createElement("canvas"); out.width = (N + 1) * CW * SC + 160; out.height = rows.length * (CH * SC + 6);
+      const o = out.getContext("2d"); o.imageSmoothingEnabled = false; o.fillStyle = "#20242c"; o.fillRect(0, 0, out.width, out.height);
+      o.font = "14px monospace"; o.fillStyle = "#e8e0c8";
+      rows.forEach((r, i) => {
+        const y0 = i * (CH * SC + 6);
+        o.fillText(`${r.type}`, 6, y0 + 20); o.fillText(r.none ? `${r.h}: no road` : `${r.h} mv ${r.mv == null ? "-" : r.mv.toFixed(2)}`, 6, y0 + 40);
+        if (r.none) return;
+        o.drawImage(r.alive, 160, y0);
+        r.snaps.forEach((s, j) => o.drawImage(s, 160 + (j + 1) * CW * SC, y0));
+      });
+      await fetch(`/__shot?name=death_${TAG}`, { method: "POST", body: out.toDataURL("image/png").slice(22) });
+      document.title = "DONE"; document.getElementById("status").textContent = `saved .shots/death_${TAG}.png`;
+    </script>
+  </body>
+</html>

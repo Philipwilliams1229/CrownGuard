@@ -51,7 +51,10 @@ export const IRON_LEVELS = [
       // ...seven of twenty-five into the heartland...
       {
         id: "kestrel", name: "Kestrel Head", realm: "kestrel", short: "Kestrel",
-        window: { from: 6, to: 20, count: 25 }, gold: 960,
+        // the Gryphon Marshal's level (art/briefs/mini-bosses.md): he leads the last wave, Hale rides along
+        window: { from: 6, to: 20, count: 25, push: 1.2, heroes: { n: 2, with: "hale" },
+          lieut: { type: "gryphonmarshal", guard: [["gryphon", 4, 900]] } }, gold: 960,
+        weather: { kind: "storm", strength: 0.9 },
         blurb: "Gryphons come in off the strait on the sea wind, high over every knight you post. Moor a boat off the beach, and bring magic to pull them down.",
       },
       {
@@ -87,7 +90,7 @@ export const IRON_LEVELS = [
       // ...and the boss, thirty waves deep
       {
         id: "ir5", name: "The Citadel Gate", realm: "citadel", short: "The Citadel",
-        window: { from: 10, to: 34, count: 30, boss: true }, gold: 1400,
+        window: { from: 10, to: 34, count: 30, boss: true, heroes: 3 }, gold: 1250,
         blurb: "The last mile. The Lord Marshal's banner drives the army faster and harder — cut down the banner.",
       },
 ];

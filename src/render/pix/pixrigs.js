@@ -53,6 +53,7 @@ import * as risen from "./fig-risen.js";
 import * as friar from "./fig-friar.js";
 import * as captain from "./fig-captain.js";
 import * as storm from "./fig-storm.js";
+import * as mage from "./fig-mage.js";
 import * as levy from "./fig-levy.js";
 import * as magister from "./fig-magister.js";
 import * as crossbow from "./fig-crossbow.js";
@@ -84,6 +85,11 @@ import * as crypt from "./fig-crypt.js";
 import * as halberdier from "./fig-halberdier.js";
 import * as blade from "./fig-blade.js";
 import * as skiff from "./fig-skiff.js";
+// the chiefs' seconds in command (art/briefs/mini-bosses.md): the concept drawings, placeholders until the redesign
+import * as trollwarlord from "./fig-trollwarlord.js";
+import * as gryphonmarshal from "./fig-gryphonmarshal.js";
+import * as headnecro from "./fig-headnecro.js";
+import * as shieldmaiden from "./fig-shieldmaiden.js";
 
 const mk = (NAME, mod) => ({ ...mod, NAME });
 // fig     the figure
@@ -113,6 +119,9 @@ export const PIX = {
   heroFriar: { fig: mk("friar", friar), atk: "attack", hit: 0.56, legacy: [0, 4, 7, 9], fx: true },
   heroCaptain: { fig: mk("captain", captain), atk: "attack", hit: 0.52, legacy: [0, 4, 6, 8], sweep: [0, 1, 2, 3, 4, 5], fx: true },
   heroStorm: { fig: mk("storm", storm), atk: "attack", hit: 0.6, legacy: [0, 7, 8, 11], sky: [0, 1, 2, 3], fx: true },
+  // Ysolde's retinue (owner, 2026-12-12): the Wizard Spire's level-1 apprentice, the orb over his palm
+  // (render/enemies.js draws the orb at his "tip" mark; the engine's orb leaves on the cast's hit frame)
+  apprentice: { fig: mk("apprentice", mage), variant: "1|ysolde", atk: "cast", hit: 7 / 13, legacy: [6, 7, 9, 12], fx: false },
   // the crown's soldiers (walk by time, so no per)
   knight: { fig: mk("garrison", garrison), atk: "attack", hit: 0.5, legacy: [0, 4, 6, 7], fx: true },
   paladin: { fig: mk("paladin", paladin), atk: "attack", hit: 0.5, legacy: [0, 4, 6, 7], fx: true },
@@ -211,6 +220,15 @@ export const PIX = {
   // (kraken: fig-kraken.js is drawn but held back: the seized-victim coil (drawSeaHold) is still the old painter, and the body needs another pass)
   // (krakenarm: fig-krakenarm.js is drawn but held back: the seized-victim coil (drawSeaHold) is still the old painter, and the body needs another pass)
   necro: { fig: mk("necro", necro), atk: "strike", hit: 0.54, per: 3, legacy: [0, 5, 6, 8], fx: true, casts: [{ clip: "raise", clock: "raiseCd", every: "raiseEvery", lead: -1, hold: 900 }] },
+  // the lieutenants (placeholders: side view only; the afoot forms wear the unhorsed knight and the huscarl)
+  trollwarlord: { fig: mk("trollwarlord", trollwarlord), atk: "attack", hit: 0.53, per: 3.4, legacy: [0, 5, 8, 12], fx: true },
+  gryphonmarshal: { fig: mk("gryphonmarshal", gryphonmarshal), atk: "attack", hit: 0.5, legacy: [0, 4, 7, 10], fx: true },
+  gryphonmarshalMount: { fig: mk("gryphonmarshal", gryphonmarshal), variant: "loose", atk: "attack", hit: 0.5, legacy: [0, 4, 7, 10], fx: true },
+  marshalknight: { fig: mk("unhorsed", unhorsed), variant: "gryphon", atk: "attack", hit: 0.5, per: 2.9, legacy: [0, 3, 6, 9], fx: true },
+  headnecro: { fig: mk("headnecro", headnecro), atk: "attack", hit: 0.5, per: 3, legacy: [0, 4, 6, 9], fx: true },
+  shieldmaiden: { fig: mk("shieldmaiden", shieldmaiden), atk: "attack", hit: 0.5, per: 2.6, legacy: [0, 4, 6, 9], fx: true },
+  shieldmaidenBear: { fig: mk("shieldmaiden", shieldmaiden), variant: "loose", atk: "attack", hit: 0.5, per: 2.6, legacy: [0, 4, 6, 9], fx: true },
+  maidenfoot: { fig: mk("huscarl", huscarl), atk: "attack", hit: 0.56, per: 3.6, legacy: [0, 5, 7, 9], fx: true },
 };
 // Front and back views (owner, 2026-11-17): every fig-<name>-views.js beside its figure, once the
 // lead has checked it and added <name> to VIEWS_ON, gives each PIX entry drawn from that figure

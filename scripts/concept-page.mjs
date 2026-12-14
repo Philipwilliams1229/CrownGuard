@@ -8,6 +8,9 @@
 // notes.json: { title, h1, intro, footer, prefix ("gw"), clips: [{ key, label, hold? }] (first = the big loop; hold =
 //   ms of rest before a one-shot clip plays again), options: [{ tag, name, short, desc, weak: ["Weak: ..."] }] }
 //   The first option is the reference (today, or the pick as the owner saw it).
+// Optional groups (several figures on one page, a tab each): notes.groups = [{ key, label, intro?, clips? }] and each
+//   option a `group`; each tab has its own compare row, clip switch (its own `clips`, else notes.clips) and cards.
+//   An option missing a clip shows nothing in that cell.
 import fs from "node:fs";
 const ROOT = new URL("..", import.meta.url).pathname;
 const q = Object.fromEntries(process.argv.slice(2).map((a) => a.split("=")));
@@ -23,6 +26,8 @@ const opts = notes.options.map((o) => {
   for (const [k, c] of Object.entries(meta.clips)) clips[k] = { ...c, src: "data:image/png;base64," + fs.readFileSync(`${SH}${PRE}_${o.tag}_${k}.png`).toString("base64") };
   return { ...o, clips };
 });
+const GROUPS = notes.groups || [{ key: "_", label: "" }];
+for (const o of opts) o.group = o.group || GROUPS[0].key;
 const DATA = JSON.stringify(opts);
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(notes.title)}</title>
@@ -64,63 +69,66 @@ figure{margin:0}figcaption{font-size:13px;color:var(--mute);margin:4px 2px 0}
 <h1>${esc(notes.h1 || notes.title)}</h1>
 <p>${esc(notes.intro)}</p>
 <div class="bar" role="group" aria-label="Speed"><span class="mute">Speed</span>
-<button data-speed="1" aria-pressed="true">Game speed</button><button data-speed="0.33">Slow</button><button data-speed="0">Paused</button>
-<span class="mute" style="margin-left:10px">Clip</span>${CL.map((c, i) => `<button data-clip="${esc(c.key)}" aria-pressed="${i === 0}">${esc(c.label)}</button>`).join("")}</div>
-<div class="grid" id="compare"></div>
+<button data-speed="1" aria-pressed="true">Game speed</button><button data-speed="0.33">Slow</button><button data-speed="0">Paused</button></div>
+${GROUPS.length > 1 ? `<div class="bar" role="tablist" aria-label="Figure">${GROUPS.map((g, i) => `<button role="tab" data-group="${esc(g.key)}" aria-pressed="${i === 0}">${esc(g.label)}</button>`).join("")}</div>` : ""}
 <p class="mute" style="margin-top:10px;font-size:14px">${esc(notes.footer || "Pick one (or say what to mix) and the next round narrows it.")}</p>
 </div>
-<div class="band" id="cards" style="padding-top:0"></div>
+<div id="groups"></div>
 <script>
 {
-const OPTS = ${DATA}, CL = ${JSON.stringify(CL)};
-let speed = 1, clip = CL[0].key;
-const holdOf = (k) => (CL.find((c) => c.key === k) || {}).hold || 0;
+const OPTS = ${DATA}, CLD = ${JSON.stringify(CL)}, GROUPS = ${JSON.stringify(GROUPS)};
+let speed = 1;
 const players = [];
 const load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; });
-// a canvas that plays one strip at zoom z (frames laid left to right)
-const player = (c, z, kind) => {
-  const cv = document.createElement("canvas"); const p = { cv, z, kind, c, img: null, t: 0 };
-  players.push(p); return p;
-};
-const setSrc = async (p, c) => { p.c = c; p.img = await load(c.src); p.cv.width = c.w * p.z; p.cv.height = c.h * p.z; };
+const player = (c, z, kind, G) => { const cv = document.createElement("canvas"); const p = { cv, z, kind, c, img: null, t: 0, G }; players.push(p); return p; };
+const setSrc = async (p, c) => { p.c = c; if (!c) { p.img = null; const x = p.cv.getContext("2d"); x.clearRect(0, 0, p.cv.width, p.cv.height); return; } const im = await load(c.src); if (p.c !== c) return; p.img = im; p.cv.width = c.w * p.z; p.cv.height = c.h * p.z; };
 const drawP = (p) => {
-  if (!p.img) return; const c = p.c, ctx = p.cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
-  const per = c.ms / c.n, hold = holdOf(p.kind === "cmp" ? clip : p.kind);   // the strike rests half a second before it plays again
-  const cyc = c.ms + hold, tt = p.t % cyc, f = Math.min(c.n - 1, Math.floor(tt / per));
+  if (!p.img || !p.c) return; const c = p.c, ctx = p.cv.getContext("2d"); ctx.imageSmoothingEnabled = false;
+  const hold = (p.G.CL.find((x) => x.key === (p.kind === "cmp" ? p.G.clip : p.kind)) || {}).hold || 0;
+  const per = c.ms / c.n, cyc = c.ms + hold, tt = p.t % cyc, f = Math.min(c.n - 1, Math.floor(tt / per));
   ctx.clearRect(0, 0, p.cv.width, p.cv.height);
   ctx.drawImage(p.img, f * c.w, 0, c.w, c.h, 0, 0, c.w * p.z, c.h * p.z);
 };
-// compare row
-const cmp = document.getElementById("compare");
-for (const o of OPTS) {
-  const d = document.createElement("div"); d.className = "cell";
-  d.innerHTML = '<div class="lab"><b></b><span class="mute"></span></div>';
-  d.querySelector("b").textContent = o.name; d.querySelector("span").textContent = o.short;
-  const p = player(o.clips[clip], 4, "cmp"); p.opt = o; d.appendChild(p.cv); cmp.appendChild(d); setSrc(p, o.clips[clip]);
-}
-// cards
-const cards = document.getElementById("cards");
 const strip = (c, z) => { const cv = document.createElement("canvas"); load(c.src).then((im) => { cv.width = c.w * c.n * z; cv.height = c.h * z; const x = cv.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, c.w * c.n * z, c.h * z); }); return cv; };
-for (const o of OPTS) {
-  const s = document.createElement("section"); s.className = "card";
-  s.innerHTML = '<h2></h2><p class="desc"></p><div class="row"><figure class="big"><figcaption></figcaption></figure><div class="small"></div></div>';
-  s.querySelector("h2").textContent = o.name + ": " + o.short;
-  s.querySelector(".desc").textContent = o.desc;
-  for (const w of o.weak || []) { const e = document.createElement("p"); e.className = "weak"; e.textContent = w; s.insertBefore(e, s.querySelector(".row")); }
-  const k0 = CL[0].key, big = player(o.clips[k0], 5, k0); setSrc(big, o.clips[k0]); s.querySelector(".big").prepend(big.cv); s.querySelector(".big figcaption").textContent = CL[0].label + ", zoomed in";
-  const sm = s.querySelector(".small");
-  const add = (cap, c, z, kind, game) => { if (!c) return; const f = document.createElement("figure"); const p = player(c, z, kind); setSrc(p, c); if (game) { const g = document.createElement("div"); g.className = "game"; g.appendChild(p.cv); p.cv.style.width = (c.w * z) + "px"; f.appendChild(g); } else f.appendChild(p.cv); const fc = document.createElement("figcaption"); fc.textContent = cap; f.appendChild(fc); sm.appendChild(f); };
-  for (const c of CL.slice(1)) add(c.label, o.clips[c.key], 3, c.key);
-  for (const c of CL.slice(0, 2)) add(c.label + ", about game size", o.clips[c.key], 1, c.key, true);
-  for (const [k, c] of Object.entries(o.clips)) if (!CL.some((x) => x.key === k)) add(k[0].toUpperCase() + k.slice(1) + " (rough)", c, 3, k);
-  for (const c of CL.slice(0, 2)) {
-    if (!o.clips[c.key]) continue;
-    const w = document.createElement("div"); w.className = "strip"; const fc = document.createElement("div"); fc.className = "mute"; fc.style.fontSize = "13px"; fc.textContent = "Every frame: " + c.label.toLowerCase(); w.appendChild(fc); w.appendChild(strip(o.clips[c.key], 2)); s.appendChild(w);
+const host = document.getElementById("groups");
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+for (const [gi, g] of GROUPS.entries()) {
+  const G = { CL: g.clips || CLD }; G.clip = G.CL[0].key;
+  const box = document.createElement("div"); box.dataset.g = g.key; if (gi) box.hidden = true; host.appendChild(box);
+  const top = document.createElement("div"); top.className = "band"; top.style.paddingTop = "0"; box.appendChild(top);
+  top.innerHTML = (g.label && GROUPS.length > 1 ? '<h2>' + esc(g.label) + '</h2>' : '') + (g.intro ? '<p>' + esc(g.intro) + '</p>' : '') +
+    '<div class="bar" role="group" aria-label="Clip"><span class="mute">Clip</span>' + G.CL.map((c, i) => '<button data-clip="' + esc(c.key) + '" aria-pressed="' + (i === 0) + '">' + esc(c.label) + '</button>').join("") + '</div><div class="grid"></div>';
+  const cmp = top.querySelector(".grid");
+  const mine = OPTS.filter((o) => o.group === g.key);
+  for (const o of mine) {
+    const d = document.createElement("div"); d.className = "cell";
+    d.innerHTML = '<div class="lab"><b></b><span class="mute"></span></div>';
+    d.querySelector("b").textContent = o.name; d.querySelector("span").textContent = o.short;
+    const p = player(o.clips[G.clip], 4, "cmp", G); p.opt = o; d.appendChild(p.cv); cmp.appendChild(d); setSrc(p, o.clips[G.clip]);
   }
-  cards.appendChild(s);
+  for (const b of top.querySelectorAll("[data-clip]")) b.addEventListener("click", () => { G.clip = b.dataset.clip; for (const x of top.querySelectorAll("[data-clip]")) x.setAttribute("aria-pressed", x === b); for (const p of players) if (p.kind === "cmp" && p.G === G) { p.t = 0; setSrc(p, p.opt.clips[G.clip]); } });
+  const cards = document.createElement("div"); cards.className = "band"; cards.style.paddingTop = "0"; box.appendChild(cards);
+  for (const o of mine) {
+    const s = document.createElement("section"); s.className = "card";
+    s.innerHTML = '<h2></h2><p class="desc"></p><div class="row"><figure class="big"><figcaption></figcaption></figure><div class="small"></div></div>';
+    s.querySelector("h2").textContent = o.name + ": " + o.short;
+    s.querySelector(".desc").textContent = o.desc;
+    for (const w of o.weak || []) { const e = document.createElement("p"); e.className = "weak"; e.textContent = w; s.insertBefore(e, s.querySelector(".row")); }
+    const CL = G.CL, k0 = CL[0].key, big = player(o.clips[k0], 5, k0, G); setSrc(big, o.clips[k0]); s.querySelector(".big").prepend(big.cv); s.querySelector(".big figcaption").textContent = CL[0].label + ", zoomed in";
+    const sm = s.querySelector(".small");
+    const add = (cap, c, z, kind, game) => { if (!c) return; const f = document.createElement("figure"); const p = player(c, z, kind, G); setSrc(p, c); if (game) { const gd = document.createElement("div"); gd.className = "game"; gd.appendChild(p.cv); p.cv.style.width = (c.w * z) + "px"; f.appendChild(gd); } else f.appendChild(p.cv); const fc = document.createElement("figcaption"); fc.textContent = cap; f.appendChild(fc); sm.appendChild(f); };
+    for (const c of CL.slice(1)) add(c.label, o.clips[c.key], 3, c.key);
+    for (const c of CL.slice(0, 2)) add(c.label + ", about game size", o.clips[c.key], 1, c.key, true);
+    for (const [k, c] of Object.entries(o.clips)) if (!CL.some((x) => x.key === k)) add(k[0].toUpperCase() + k.slice(1) + " (rough)", c, 3, k);
+    for (const c of CL.slice(0, 2)) {
+      if (!o.clips[c.key]) continue;
+      const w = document.createElement("div"); w.className = "strip"; const fc = document.createElement("div"); fc.className = "mute"; fc.style.fontSize = "13px"; fc.textContent = "Every frame: " + c.label.toLowerCase(); w.appendChild(fc); w.appendChild(strip(o.clips[c.key], 2)); s.appendChild(w);
+    }
+    cards.appendChild(s);
+  }
 }
+for (const b of document.querySelectorAll("[data-group]")) b.addEventListener("click", () => { for (const x of document.querySelectorAll("[data-group]")) x.setAttribute("aria-pressed", x === b); for (const d of host.children) d.hidden = d.dataset.g !== b.dataset.group; });
 for (const b of document.querySelectorAll("[data-speed]")) b.addEventListener("click", () => { speed = +b.dataset.speed; for (const x of document.querySelectorAll("[data-speed]")) x.setAttribute("aria-pressed", x === b); });
-for (const b of document.querySelectorAll("[data-clip]")) b.addEventListener("click", () => { clip = b.dataset.clip; for (const x of document.querySelectorAll("[data-clip]")) x.setAttribute("aria-pressed", x === b); for (const p of players) if (p.kind === "cmp") { p.t = 0; setSrc(p, p.opt.clips[clip]); } });
 let last = performance.now();
 const tick = (now) => { const dt = Math.min(100, now - last) * speed; last = now; for (const p of players) { p.t += dt; drawP(p); } requestAnimationFrame(tick); };
 requestAnimationFrame(tick);

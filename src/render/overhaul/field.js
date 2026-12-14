@@ -18,6 +18,7 @@
 import { RIVERS, PONDS, BRIDGES } from "../../data/terrain.js";
 import { REALM } from "../../data/maps.js";
 import { W, H } from "../../data/constants.js";
+import { riverRun, RUN_NEED } from "../riverout.js";
 
 // ---- small kit (shared with the painters) ----
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -175,19 +176,49 @@ export function bodies() {
       const o = { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, len: s.len || 1e-6, c0, hw1, hw2, ux: (s.x2 - s.x1) / (s.len || 1), uy: (s.y2 - s.y1) / (s.len || 1) };
       c0 += s.len; mx = Math.max(mx, hw1, hw2); return o;
     });
-    // a river that runs off the board runs on straight past its end (the land beyond, apron.js, sees it
-    // carry on instead of stopping in a round cap)
-    const off = (x, y) => x < 0 || y < 0 || x > W || y > H;
-    const f = segs[0], l = segs[segs.length - 1], EXT = 300;
-    if (f && off(f.x1, f.y1)) { f.x1 -= f.ux * EXT; f.y1 -= f.uy * EXT; f.len += EXT; f.c0 -= EXT; }
-    if (l && off(l.x2, l.y2)) { l.x2 += l.ux * EXT; l.y2 += l.uy * EXT; l.len += EXT; }
     // each segment's bend: the signed turn over its neighbours (radians), for the point bars inside bends
+    // (over the board's own segments only, so the run past the board below changes nothing on it)
     const hd = segs.map((q) => Math.atan2(q.uy, q.ux));
     segs.forEach((q, i) => { let t = 0; for (let k = Math.max(1, i - 4); k <= Math.min(segs.length - 1, i + 4); k++) { let a = hd[k] - hd[k - 1]; a = Math.atan2(Math.sin(a), Math.cos(a)); t += a; } q.bend = t; });
+    // a river that runs off the board runs on past its end along the course the land beyond is laid on
+    // (render/riverout.js, the same as apron.js riversOut: straight for 30 units, then wandering), its end
+    // width kept, so on a tall screen it carries on out of view (2026-12-11, extend-view). Its run lies
+    // at s < 0 before the first point and s > total after the last; `total` stays the board river's.
+    const run = riverRun(rv, ri, RUN_NEED, RIVERS);
+    const ext = (pts, hw, at, sgn) => {
+      const out = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x1, y1] = pts[i], [x2, y2] = pts[i + 1], len = Math.hypot(x2 - x1, y2 - y1) || 1e-6;
+        out.push({ x1, y1, x2, y2, len, c0: 0, hw1: hw, hw2: hw, ux: (x2 - x1) / len, uy: (y2 - y1) / len, bend: 0, ext: sgn });
+      }
+      return out;
+    };
+    const total = c0;
+    // (the box probe() reads: the board river's, with the straight 300-unit run it had before the run past the
+    // board followed the land's course, so a point on the board finds exactly the bodies it always did; a
+    // point past the board also asks the run's own box, runBox, below)
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (const s of segs) { x0 = Math.min(x0, s.x1, s.x2); y0 = Math.min(y0, s.y1, s.y2); x1 = Math.max(x1, s.x1, s.x2); y1 = Math.max(y1, s.y1, s.y2); }
+    const grow = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+    for (const q of segs) { grow(q.x1, q.y1); grow(q.x2, q.y2); }
+    { const f = segs[0], l = segs[segs.length - 1], EXT = 300, off = (x, y) => x < 0 || y < 0 || x > W || y > H;
+      if (f && off(f.x1, f.y1)) grow(f.x1 - f.ux * EXT, f.y1 - f.uy * EXT);
+      if (l && off(l.x2, l.y2)) grow(l.x2 + l.ux * EXT, l.y2 + l.uy * EXT); }
+    let s0 = 0, s1 = total;
+    if (run.head.length && segs.length) {
+      const f = segs[0], hs0 = ext([...run.head, [f.x1, f.y1]], f.hw1, 0, -1);
+      let c = 0; for (let i = hs0.length - 1; i >= 0; i--) { c -= hs0[i].len; hs0[i].c0 = c; }
+      s0 = c; segs.unshift(...hs0);
+    }
+    if (run.tail.length && segs.length) {
+      const l = segs[segs.length - 1], ts = ext([[l.x2, l.y2], ...run.tail], l.hw2, 0, 1);
+      let c = total; for (const q of ts) { q.c0 = c; c += q.len; }
+      s1 = c; segs.push(...ts);
+    }
     const m = mx + REACH + 2;
-    const B = { type: "river", ri, rv, segs, total: c0, hwMax: mx, plan: null, box: [x0 - m, y0 - m, x1 + m, y1 + m] };
+    let rb = null;
+    for (const q of segs) if (q.ext) { if (!rb) rb = [1e9, 1e9, -1e9, -1e9]; rb[0] = Math.min(rb[0], q.x1, q.x2); rb[1] = Math.min(rb[1], q.y1, q.y2); rb[2] = Math.max(rb[2], q.x1, q.x2); rb[3] = Math.max(rb[3], q.y1, q.y2); }
+    const B = { type: "river", ri, rv, segs, total, s0, s1, headOff: s0 < 0, tailOff: s1 > total, hwMax: mx, plan: null, box: [x0 - m, y0 - m, x1 + m, y1 + m],
+      runBox: rb && [rb[0] - m, rb[1] - m, rb[2] + m, rb[3] + m] };
     B.plan = plans[ri] || autoPlan(B);
     return B;
   });
@@ -196,6 +227,18 @@ export function bodies() {
   CACHE = { key, rv: RIVERS[0], pd: PONDS[0], list };
   return list;
 }
+
+// the board river a drawn river stands for: RIVERS[i] itself, or a copy run on past the board (apron.js
+// riversOut, riverout.js riverOut), which carries the board river's own points inside it
+export const riverIndex = (rv) => { const i = RIVERS.indexOf(rv); return i >= 0 ? i : RIVERS.findIndex((r) => rv && rv.pts && rv.pts.includes(r.pts[0])); };
+
+// a rect clipped to where a river body can paint (its box and its run's), snapped to whole units; null if none
+export const clipToBody = (B, r) => {
+  const u = B.runBox ? [Math.min(B.box[0], B.runBox[0]), Math.min(B.box[1], B.runBox[1]), Math.max(B.box[2], B.runBox[2]), Math.max(B.box[3], B.runBox[3])] : B.box;
+  const P = 8;   // (the gorge's boulders stand a little past the field's reach)
+  const a = Math.max(r[0], Math.floor(u[0] - P)), b = Math.max(r[1], Math.floor(u[1] - P)), c = Math.min(r[2], Math.ceil(u[2] + P)), e = Math.min(r[3], Math.ceil(u[3] + P));
+  return c - a < 1 || e - b < 1 ? null : [a, b, c, e];
+};
 
 // a body's centre line at s (units along it): { x, y, ux, uy, hw }
 export function lineAt(B, s, out = {}) {
@@ -237,7 +280,10 @@ export const bankOf = (nx, ny) => (Math.abs(ny) >= Math.abs(nx) ? (ny < 0 ? "N" 
 const KO = { kind: "lip", kw: 1 };
 export function kindAt(B, s, side, bank, x = 0, y = 0, nx = 0, ny = 0) {
   if (B.type === "lake") { KO.kind = B.kind(x, y, nx, ny); KO.kw = 1; return KO; }
-  const P = B.plan, sj = s + (vn(s / 9, side * 3, 11) - 0.5) * 10;
+  const P = B.plan;
+  let sj = s + (vn(s / 9, side * 3, 11) - 0.5) * 10;
+  // past an end that runs off the board, the edge keeps the kind it has at that end (no zone ends out there)
+  if ((s < 0 && B.headOff) || (s > B.total && B.tailOff)) sj = clamp(sj, 0, B.total);
   let kind = P.def, kw = 1;
   for (const z of P.zones) if ((z.bank === "*" || z.bank === bank) && sj >= z.from && sj < z.to) { kind = z.kind; kw = clamp(Math.min(sj - z.from + 2, z.to - sj + 2) / 22, 0, 1); }
   // a zone that begins at the river's own start has no taper there
@@ -258,8 +304,10 @@ const NB = {}, P1 = {};
 // the union of every body at (x, y): fills `o` and returns it; o.B null if no body is near
 export function probe(x, y, o = P1, skipFace = false) {
   const L = bodies(); o.B = null; o.d = 99;
+  const past = x < 0 || y < 0 || x > W || y > H;
   for (const B of L) {
-    const b = B.box; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue;
+    const b = B.box;
+    if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) { const r = B.runBox; if (!past || !r || x < r[0] || x > r[2] || y < r[1] || y > r[3]) continue; }
     nearOf(B, x, y, NB);
     const du = o.B ? smin(o.d, NB.d, SMIN * 2) : NB.d;
     if (NB.d < o.d) { o.B = B; o.d = NB.d; o.s = NB.s; o.nx = NB.nx; o.ny = NB.ny; o.side = NB.side; o.hw = NB.hw; o.bd = NB.bd; o.ux = NB.ux; o.uy = NB.uy; }

@@ -45,7 +45,7 @@ const cls = (...a) => a.filter(Boolean).join(" ");
 
 // ---- what counts as "edited away from the preset" ----
 // the battlefield and the hero pick ride along with any preset
-const FREE_KEYS = ["preset", "realm", "heroKey"];
+const FREE_KEYS = ["preset", "realm", "heroKey", "heroMore"];
 const CORE = Object.keys(DEFAULTS).filter((k) => !FREE_KEYS.includes(k));
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const diffs = (s, keys = CORE) => { const base = fromPreset(s.preset); return keys.filter((k) => !same(s[k], base[k])); };
@@ -92,6 +92,7 @@ const cheats = (s) => {
   if (s.hpMul < 1) r.push("weaker foes");
   if (s.speedMul < 1) r.push("slower foes");
   if (s.heroLevel > 1) r.push("hero above level 1");
+  if (s.hero && s.heroMore?.length) r.push("more than one hero");
   if (s.startWave > 1) r.push("a later first wave");
   return r;
 };
@@ -268,7 +269,7 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
   const noHalls = Array.isArray(s.towers) && s.towers.length === 0;
   const blocked = noFoes ? "Pick at least one foe (Enemies)" : noHalls ? "Pick at least one hall (Halls)" : null;
 
-  const pickPreset = (id) => setS((o) => ({ ...fromPreset(id, { realm: o.realm }), heroKey: o.heroKey }));
+  const pickPreset = (id) => setS((o) => ({ ...fromPreset(id, { realm: o.realm }), heroKey: o.heroKey, heroMore: o.heroMore }));
   const reset = () => pickPreset(s.preset);
   // a new army keeps only the foe picks it can still field
   const pickArmy = (army) => setS((o) => {
@@ -523,6 +524,21 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
                 <span className="sbs-note" style={{ fontSize: 8, textAlign: "center", lineHeight: 1.25 }}>{h.title}</span>
               </button>
             ))}
+          </div>
+          {/* more heroes alongside the first (art/briefs/two-heroes.md): each tap adds or drops one */}
+          <div className="sbs-note" style={{ fontSize: 9.5 }}>Riding alongside{s.heroMore.length ? "" : " (none)"}: more heroes make the run easier, so it banks no stars or XP.</div>
+          <div style={{ display: "flex", gap: 5 }}>
+            {Object.entries(HEROES).map(([key, h]) => {
+              const lead = (s.heroKey || riderKey) === key, on = !lead && s.heroMore.includes(key);
+              return (
+                <button type="button" key={key} disabled={!s.hero || lead} title={lead ? `${h.name} leads` : h.name} aria-label={`${h.name} alongside`}
+                  onClick={() => set("heroMore", on ? s.heroMore.filter((k) => k !== key) : [...s.heroMore, key])}
+                  className={cls("cg-btn cg-btn--slate", on && "is-on")}
+                  style={{ flex: 1, minWidth: 0, minHeight: 40, padding: 2, justifyContent: "center", opacity: lead ? 0.4 : 1 }}>
+                  {hasRig(h.rig) ? <EnemyIcon type={h.rig} box={28} /> : <SwordIcon size={18} />}
+                </button>
+              );
+            })}
           </div>
           <Num k="heroLevel" s={s} set={set} label="Starting level" off={!s.hero} valueText={`Lv ${s.heroLevel}`}
             note={s.heroLevel > 1 ? "Above level 1 banks no stars or XP." : null} />

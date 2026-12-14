@@ -274,6 +274,8 @@ function EnemyDetail({ type }) {
         {e.summonEvery ? <Row label="Summons">{e.summonCount} {ENEMIES[e.summonType]?.name || e.summonType}{e.summonCount > 1 ? "s" : ""} / {(e.summonEvery / 1000).toFixed(1)}s</Row> : null}
         {e.splitInto ? <Row label="On death">{e.splitDrop ? "drops" : "splits into"} {e.splitInto[1] > 1 ? `${e.splitInto[1]} ` : "its "}{ENEMIES[e.splitInto[0]]?.name || e.splitInto[0]}{e.splitInto[1] > 1 ? "s" : ""}</Row> : null}
         {e.reassemble ? <Row label="On death">{RISE_ONLY_IN_MOON ? "under a blood moon, " : ""}gets back up once at {Math.round(e.reassemble * 100)}% health, unless magic or holy</Row> : null}
+        {e.slam ? <Row label="Ground slam">{e.slam.dmg} to soldiers within {e.slam.r}, knocked flat {(e.slam.down / 1000).toFixed(1)}s / {(e.slam.every / 1000).toFixed(0)}s</Row> : null}
+        {e.hurl ? <Row label={e.hurl.fx === "dive" ? "Dives on halls" : "Hurls at halls"}>stuns one {(e.hurl.shock / 1000).toFixed(1)}s, within {e.hurl.range} / {(e.hurl.every / 1000).toFixed(0)}s</Row> : null}
         {e.drain ? <Row label="Life drain">heals {Math.round(e.drain * 100)}% of the harm its blows do</Row> : null}
         {e.raisesOnKill ? <Row label="Its kills">rise as {e.raisesAs ? `a ${ENEMIES[e.raisesAs]?.name || e.raisesAs}` : "another of its kind"}</Row> : null}
         {e.deathBurst ? <Row label="On death">bursts — {e.deathBurst.dmg} dmg to soldiers within {e.deathBurst.r}{e.deathBurst.dps ? " + plague ground" : ""}</Row> : null}
@@ -459,7 +461,7 @@ export default function FieldGuide({ onClose, start = null }) {
             <div key={f.id}>
               <div style={i === 0 ? { marginTop: -16 } : null}><Heading>{f.name.toUpperCase()}</Heading></div>
               <div style={grid}>
-                {f.types.map((k) =>
+                {[...f.types, ...Object.keys(ENEMIES).filter((k) => ENEMIES[k].lieutenant && ENEMIES[k].faction === f.id && !f.types.includes(k))].map((k) =>
                   tile(k, ENEMIES[k].name, <EnemyIcon type={k} box={44} />, () => open("enemies", k)))}
               </div>
             </div>

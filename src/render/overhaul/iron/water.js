@@ -6,7 +6,7 @@
 // BAKE once per sun (groundLayer rebuilds on a new sun): field -> colour pass -> overlay, the live pieces take their
 // lanes and foam feet from the same field. FRAME: water-live.js only (blits).
 import { register, ovhFlags } from "../index.js";
-import { buildField, bodies, HFACE, openWater as fieldOpen, waterDist as fieldDist } from "../field.js";
+import { buildField, bodies, riverIndex, clipToBody, HFACE, openWater as fieldOpen, waterDist as fieldDist } from "../field.js";
 import { RIVERS } from "../../../data/terrain.js";
 import { W, H } from "../../../data/constants.js";
 import { buildLive, drawLive, liveMB } from "./water-live.js";
@@ -37,7 +37,7 @@ const withGorge = (fn) => {
   HFACE.cut = K.cut; HFACE.quay = K.quay;
   try { return fn(); } finally { HFACE.cut = was.cut; HFACE.quay = was.quay; }
 };
-const dressFor = (F, img) => { const k = kindOf(); if (k === "gorge") dress(F, img); else if (k === "walled") dressWalled(F, img); };
+const dressFor = (F, img, ext = false) => { const k = kindOf(); if (k === "gorge") dress(F, img, ext); else if (k === "walled") dressWalled(F, img, ext); };
 const boardRect = () => {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const B of bodies()) { x0 = Math.min(x0, B.box[0]); y0 = Math.min(y0, B.box[1]); x1 = Math.max(x1, B.box[2]); y1 = Math.max(y1, B.box[3]); }
@@ -64,10 +64,13 @@ function bakeWater(ctx) {
   STATS.bakeMs = performance.now() - T0;
 }
 function apronRiver(ctx, rv, rect, k) {
-  const ri = RIVERS.indexOf(rv); planBodies(); const B = bodies()[ri]; if (!B) return;
-  const [a, b, c, e] = rect, kk = Math.max(1, Math.min(4, Math.round(k)));
+  // (rv may be the board's river or apron.js's copy run on past the board: the same points inside)
+  const ri = riverIndex(rv); planBodies(); const B = bodies()[ri]; if (!B) return;
+  const cr = clipToBody(B, rect); if (!cr) return;
+  const [a, b, c, e] = cr, kk = Math.max(1, Math.min(4, Math.round(k)));
   withGorge(() => {
     const F = buildField(a, b, c, e, kk, [B]), img = paintField(F);
+    if (kk === 2) dressFor(F, img, true);
     const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
     ctx.drawImage(toCanvas(img), a, b, F.w / kk, F.h / kk);
     ctx.imageSmoothingEnabled = sm;
