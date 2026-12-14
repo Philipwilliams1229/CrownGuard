@@ -1,0 +1,69 @@
+# The tower crews, pilot: the Archer hall's bowman (2026-12-14)
+
+Lead: Opus (this session). Rules: `art/CHARACTER-DESIGN.md` (ALL of it), handoff `art/briefs/crews-handoff.md`.
+
+## The owner's answers (2026-12-14)
+- **Aiming: keep the smooth tracking as it is now** ("Can we not make it like the smooth tracking like it is now? I really
+  like that"). Today the engine eases each bowman's aim at 240 degrees a second and the figure is drawn at the nearest
+  10-degree step, -70 (up the screen) to +70 (down), `"<look>@<deg>"` (`art/briefs/aim-contract.md`). The new figure is
+  baked at the SAME 15 steps, every one from the skeleton (no bitmap turned), so it turns exactly as smoothly.
+- **Colours per form: recolour + own gear.** One drawing; each form's livery is a palette swap of it; only gear that
+  changes shape gets its own frames (the Master Longbowman's war bow = the `long` clips).
+- **Size: soldier size** (~41 rows of body, like Wren's archer and the other followers), not today's ~49.
+- **The towers: show one first.** The pilot bowman on today's Archer hall AND on a quick restyle of that one hall in the
+  character look, side by side; the owner judges the pair.
+
+## Artist 1: the bowman, `concept/hero-rig-bowman.js` (+ still `concept/roster-bowman.js`)
+Today's figure: `src/render/pix/fig-bowman.js` (read its header and `lookOf`), the liveries `ARCHER_FOLK` in
+`src/render/folk-archer.js` plus `WALL_LIVERY` in fig-bowman.js. Start from the follower `concept/hero-rig-archer.js`
+(soldier build, Wren's bow handling, the kit) and the kit `concept/rig-kit.js`. Remaster, don't redesign: today's tower
+bowman in the new style: the peaked cowl whose point trails him, a belted jerkin, the quiver on his back, a bracer on
+the bow arm. He must read as his own man beside Wren's archer (hood and point, livery colours), plainer than Wren.
+- **Clips** (names and timing the hall reads; frame counts and `hit` as today):
+  - `idle`: the followers' middle ground, 4 frames ~1600 ms (breath, blink); the bow low, string hand at his side.
+  - `stow`: 9 frames (today's ms): the arrow off the string, back in the quiver, ending on the idle pose.
+  - `shoot@<deg>` for deg = -70, -60, ... 0 ... 60, 70 (15 clips): 16 frames, today's ms, `hit` 0.40 (the loose on
+    frame 6): raise, draw, HOLD (frame 5 is full draw: the hall holds it while waiting), loose, the hand flies back,
+    over the shoulder to the quiver, the arrow brought round and nocked. 0 = level ahead, negative = UP the screen.
+    The bow and both arms turn about the bow shoulder (re-solve the arms on the skeleton at each angle; the torso may
+    lean into a steep shot, up to ~8 degrees). The bow at an angle is DRAWN as a shape from the skeleton, never a turned
+    bitmap. Frames before the raise and after the reload are the same at every angle.
+  - `idleLong`, `stowLong`, `shootLong@<deg>`: the same with the Master Longbowman's war bow (taller bow, longer arrow,
+    NOT a bigger man), 16 frames, today's shootLong ms, `hit` 0.40.
+- **Looks** (palette swaps of the one drawing): export `LOOKS = { base, a, b, aa, ab, bb, wall }` (the hall's livery
+  keys + the castle wall's crimson), each a map of LEGEND letters to new colours, built on the shared ramps and pulled
+  to the new style's darkness (not today's colours copied raw; keep each form's read: base green hood / brown coat,
+  b navy, aa wine hood / green coat, ab cream hood / blue coat, bb red with gold trim, wall crimson). The bow's own
+  colours by key as today (bb red yew, b dark stave). LEGEND itself = `base`.
+- **Marks for the engine** (art px from the feet, facing right): export `MARKS[clip][frame] = { hand, nock }` for every
+  shoot clip (the bow-hand grip where the arrow leaves, the nock), computed from the baked skeleton, so the arrow can
+  leave what is drawn at every angle.
+- Fix today's weak spot: the low-ready arrow must not poke past the parapet (keep the idle and the hold compact).
+- **Checks before you report:** `node scripts/hero-style-render.mjs mod=concept/hero-rig-bowman.js tag=bowman` (checks
+  ok); `node scripts/hero-rig-check.mjs bowman` 0 problems, every warn looked at and answered; `python3
+  scripts/hero-rig-play.py bowman` and look at the shoot at -70, -30, 0, 30, 70 frame by frame at 4x (nothing comes
+  apart; the string hand on the string; elbows fold right); beside today's bowman
+  (`node scripts/hero-style-render.mjs fig=bowman tag=bowman_today clips=idle,shoot,stow variant=base@0`) and beside
+  Wren's archer (`tag=cr_archer`, already in `.shots/`) at 1x and 2x: one family, his own man. A palette sheet of all
+  seven looks (idle frame 0, 1x and 4x) as `.shots/bowman_looks.png`.
+
+## Artist 2: the Archer hall restyled, `concept/hall-archer-char.js`
+A copy of `src/render/pix/hall-archer.js` (same `BOX`, same `build` signature, the same crew spots `lay.spots`, the deck
+at the same height: THE CREW DECIDES THE BUILDING) restyled toward the character look: ONE dark navy line `#050824`
+round the outside and between different materials, three flat tones a material (dark, body, light) with hard edges,
+leaning dark, light only on the upper left, no stone-by-stone tone noise (the courses read as a few bold shapes), the
+same parts in the same places (the deck and its rail, the banner, the windows, the torch, the door, the ivy, the
+pennant). Form level 3 only (the one in the pictures). Render it:
+`node scripts/hall-render.mjs mod=concept/hall-archer-char.js hall=archer styles=B forms=3 zoom=4 tag=hallchar_z4` and
+`zoom=1 tag=hallchar_z1`, beside today's (`hall=archer ... tag=hallchar_today_z4`). The crew in those renders is
+today's bowman; that is fine (the lead pairs it with the new bowman). Look at it at 1x beside today's: it must sit
+with the new figures (`.shots/hs_cr_archer_sheet.png`) and still look like the same building.
+
+## Ground rules (both)
+Touch only your own files (above, their `-vN.js` copies, `.shots/<your prefix>*`, scratch in the session scratchpad
+under your prefix). Nothing in `src/` or `scripts/` changes; if a shared file needs a change, say so. Run no git that
+changes anything. No religious symbols. Every drawing your own. Report in under 20 lines: files, clips, what you took
+and changed, weak spots in plain words ("NOT CHECKED" where you did not look).
+
+## Status
+- 2026-12-14: questions answered (above); artists 1 and 2 started.

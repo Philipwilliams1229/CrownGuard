@@ -123,3 +123,8 @@ dark on a dark tent; the falconer's perched bird hides her gauntlet (style guide
 - Into the game: `node scripts/build-hero-sheets.mjs`; `src/render/pix/pixrigs.js` (`sheetHero`, `NEW_HEROES`).
 - Pillow on this Mac: make a venv in your scratchpad (`python3 -m venv ... && pip install pillow`); the system
   python has none.
+
+## Status
+- 2026-12-14: the lead (branch `claude/great-shannon-l6hmhg`, from `claude/sleepy-franklin-mqj93e`) put the four
+  questions to the owner. Answers and the pilot: `art/briefs/crews-bowman.md` (smooth aim kept, palette looks, soldier
+  size, one hall restyled to judge first).

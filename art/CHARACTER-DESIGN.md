@@ -338,6 +338,11 @@ muzzle, on the frame the engine fires (the clip's `hit`). How, every time:
 
 ## 7. Decided, and still open
 Decided (owner, 2026-12-14; the work list is `art/briefs/roster-plan.md`):
+- **Tower crews** (2026-12-14, `art/briefs/crews-bowman.md`): figures that AIM keep today's smooth tracking ("Can we
+  not make it like the smooth tracking like it is now? I really like that"): the shot clip is baked at every 10-degree
+  step from -70 to +70 (`shoot@<deg>`), each from the skeleton, and the engine's eased aim picks the step as today.
+  Crews are soldier size (~41 body); each tower form's colours are a palette swap of one drawing, with own frames only
+  where the gear changes shape. The buildings: one hall restyled beside today's for the owner to judge first.
 - The heroes' followers are done and in the game. The apprentice's orb stays storm blue in her hand; the orb she
   throws is the game's violet, small.
 - Order: the heroes' followers first, then crown soldiers, then each army; lieutenants and bosses in their own
@@ -349,8 +354,6 @@ Decided (owner, 2026-12-14; the work list is `art/briefs/roster-plan.md`):
 Still open:
 - Spell light and the time-of-day light on the new figures (the old sculpts are re-lit by the sun; flat sheets
   are not).
-- Figures that AIM (the hall bowmen, crossbowmen, musketeers, the siege bow's engineer): the sculpts turn to any
-  angle (`"<variant>@<deg>"`); a sheet is drawn level. Drawn aim angles, or level only: to put to the owner with the
-  tower crews.
+
 - Marks: halls draw live things at a crew figure's named points (the Spire's orb at `tip`, the musket flash at
   `muzzle`, the falcon on the `glove`); sheets carry none yet. The build script must export them per frame.
