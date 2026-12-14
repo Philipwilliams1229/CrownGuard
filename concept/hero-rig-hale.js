@@ -101,7 +101,7 @@ export const HEAD_F = [
   "...amSllllllsda...",
   "....adsSoossda....",
 ];
-const PAUL_BN = cut(B0, span(20, 25, () => [19, 26]));   // the near (screen right) pauldron, anchor back (22, 22)
+const PAUL_BN = cut(B0, span(20, 26, () => [19, 26]));   // + its bottom navy row (owner: the dark line separating it from the arm / body from behind)   // the near (screen right) pauldron, anchor back (22, 22)
 const PAUL_BF = cut(B0, span(21, 25, () => [3, 10]));    // the far one, anchor back (7, 22)
 
 // ---- the halberd: one size in every pose. Hale's session (owner: "make the halberd more like the game today version, with the
@@ -116,7 +116,7 @@ const along = (hd, a, bs = 1) => { const d = [Math.sin(a), -Math.cos(a)], n = [-
 const BLADE = { d: "m", b: "l", l: "l" }, IRON = { d: "d", b: "m", l: "l" }, WOOD = { d: "n", b: "N", l: "N" };
 const halberd = (sh, hd, a, butt, z, o = {}) => {
   const len = o.len ?? LEN, B = along(hd, a, o.bs ?? 1), tipT = butt + len, T = (t, s = 0) => B(tipT - (31 - t) * HK, s * HK);
-  sh.tube([B(butt), T(19)], 1.9, WOOD, z, { lit: () => true });                                            // the slim haft
+  sh.tube([B(butt), T(19)], 1.9, o.wood ?? WOOD, z, { lit: () => true });                                            // the slim haft
   sh.tube([B(butt), B(butt + 1.3)], 1.7, IRON, z + 0.01, { lit: () => true });                              // the butt's ferrule
   // (one solid pale blade and a short hook: at this size the game's thin crescent and long hook broke into a cross-like mark)
   sh.poly([T(19.6, -0.8), T(21.6, -0.8), T(21, -3.6), T(19.8, -4.4)], IRON, z + 0.05);                      // the back hook
@@ -426,9 +426,9 @@ const liftLegs = (V) => {
 const drawView = (sh, F, s) => {
   const V = liftLegs(viewPose(F, BONES, s, { sway: 0, hipW: 4.5, footW: 4.5 }))   /* symmetric: no sway, hips and feet +-4.5 (whole grid columns either side of the centre line), a 2-px gap between the 7-px feet */   /* owner: "a little less wide overall", then "narrower still": the stance 4.3 -> 3.4 a side (slimmer legs, 7-px feet), the arms and pauldrons ~2 px in, the trunk block 15.2 -> 12 px, the cape ~2 px slimmer */   /* the legs close together under him, as the idle stands */, { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
   // the near (halberd) arm HANGS from a pauldron seated level with the other one, down to the fist on the haft at his hip
-  const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 11, bob + 10.5], el = [tx + rs * 7.4, bob + 5.6], shN = [tx + rs * 6.2, bob + 0.9];   /* the fist carries the haft OUT past the foot (owner: its lower end ran over the outer edge of the foot and read pigeon-toed): at x 11 with the haft straight up, a px of grass between haft and foot */   /* owner (v8, the halberd side): the upper arm hangs against the trunk, the haft close beside him, the fist at the end of a short forearm, no gap */   // the idle's span: pauldrons stand out past the chest
+  const bob = C[1], tx = sx * 0.8, hd = [tx + rs * 8.6, bob + 10.5], el = [tx + rs * 7.6, bob + 5.6], hh = [tx + rs * 10.5, bob + 10.5], shN = [tx + rs * 6.2, bob + 0.9];   /* the fist carries the haft OUT past the foot (owner: its lower end ran over the outer edge of the foot and read pigeon-toed): at x 11 with the haft straight up, a px of grass between haft and foot */   /* owner (v8, the halberd side): the upper arm hangs against the trunk, the haft close beside him, the fist at the end of a short forearm, no gap */   // the idle's span: pauldrons stand out past the chest
   // the far arm swings free, as in the side march (viewPose's arm: the hand rises and falls with its swing)
-  const fA = V.arms.find((q) => !q.near), shF = [tx + ls * 5.7, bob + 0.9], elF = [tx + ls * 6.9, (bob + 0.9 + fA.hd[1]) / 2 - 0.2], hdF = [tx + ls * 6.8, fA.hd[1]];   // the free arm hangs AGAINST his side (owner, v8: no green between arm and trunk)
+  const fA = V.arms.find((q) => !q.near), shF = [tx + ls * (s > 0 ? 6.6 : 5.7), bob + 0.9], elF = [tx + ls * (s > 0 ? 7.4 : 6.9), (bob + 0.9 + fA.hd[1]) / 2 - 0.2], hdF = [tx + ls * 6.8, fA.hd[1]];   // the free arm hangs AGAINST his side (owner, v8: no green between arm and trunk)
   const a = 0, front = s > 0, p = sk.p;   // the haft straight up toward us / away: leaning out at the top put its butt in over the foot   // the game's views: the slanted haft seen end-on, leaning a touch out past the near shoulder
   // the 360 Halberd Sweep's turned frames: the halberd held out LEVEL in both hands at his waist (p.yaw, as in the side view), his
   // left hand out from under the cape on it
@@ -444,7 +444,8 @@ const drawView = (sh, F, s) => {
   // longer at the back), a fold line down it, the lining a darker line inside the inner edge; the straps cross the chest / back
   // from that shoulder to the other hip
   const knee = P[1] * 0.45, zc = Math.max(Z.paulF, Z.armF, Z.fistF * (front ? 0 : 1)) + 0.1;
-  sh.poly([[tx + ls * 2.8, bob - 2.2], [tx + ls * 6.7, bob - 2.6], [tx + ls * 9.8, bob - 0.4], [tx + ls * 10.6 + tip * 0.4, bob + 6], [tx + ls * 10.9 + tip, knee - 1 + Math.abs(tip) * 0.2],
+  const cw = front ? 0.6 : 0;   // toward us the cape's shoulder sits out on the far pauldron again (owner: "screen right shoulder is too close in")
+  sh.poly([[tx + ls * 2.8, bob - 2.2], [tx + ls * (6.7 + cw), bob - 2.6], [tx + ls * (9.8 + cw), bob - 0.4], [tx + ls * (10.6 + cw * 0.5) + tip * 0.4, bob + 6], [tx + ls * (10.9 + cw * 0.3) + tip, knee - 1 + Math.abs(tip) * 0.2],
     [tx + ls * 8.0 + tip, knee + 0.6], [tx + ls * 4.8 + tip * 0.6, knee + 2], [tx + ls * 4.0 + tip * 0.3, bob + 8], [tx + ls * 3.0, bob + 2]], "bBc", zc, { body: "cape" });
   sh.line([tx + ls * 4.8, bob + 3], [tx + ls * 5.1 + tip * 0.5, knee + 0.6], "b", zc + 0.01);              // the lining inside the turned edge
   sh.line([tx + ls * 7.6, bob + 2], [tx + ls * 7.9 + tip * 0.7, knee - 0.6], "b", zc + 0.01);              // a fold
@@ -455,7 +456,7 @@ const drawView = (sh, F, s) => {
     const M = [tx, bob + 10.5], Bq = along(M, LVv.a), hn = Bq(2), hf = Bq(-5 * LVv.k), zh = LVv.dep > 0.25 ? 7.6 : LVv.dep < -0.25 ? 0.3 : (front ? 7.6 : 0.3);
     halberd(sh, M, LVv.a, -14 * LVv.k, zh, { len: Math.max(22, LEN * LVv.k), tw: tw * rs, bs: edgeBs(p.edge) });
     lv = { hn, hf, zh };
-  } else halberd(sh, hd, a, -GRIP, Z.halb, { len: front ? LEN * 0.82 : LEN * 0.88, bs: rs, tw: tw * rs }   /* foreshortened: it leans toward us (front) / away (back) as in the side's slant */);
+  } else halberd(sh, hh, a, -GRIP, Z.halb, { len: front ? LEN * 0.82 : LEN * 0.88, bs: rs, tw: tw * rs, wood: { d: "N", b: "N", l: "N" } }   /* (lead's review) the arm hangs straight against the body, the fist (x 8.6) closed over the haft's inner side; the haft at 10.5 (whole columns either side), 1 px of grass outside the foot; seen end-on its one-px core is the wood's brown, not the dark tone */   /* foreshortened: it leans toward us (front) / away (back) as in the side's slant */);
   for (const l of [...V.legs].sort((p, q) => (q.fwd - p.fwd) * s)) {
     const z = Z.legs + (l.fwd * s < 0 ? 0.5 : 0);
     // Aldric's plated leg toward us (his small welded knee plate); from behind no knee plate (owner): a 1-px line where thigh meets calf
