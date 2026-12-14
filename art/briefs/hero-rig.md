@@ -528,3 +528,6 @@ weight shift and 3.4 stance restored from e5eef7e; kept: the haft beside the foo
 snapped to a whole column so its stamp is centred on its own shin under sway; the ARMORED pauldron toward us 6.2 -> 7.2, the cape-side back
 at 5.7. LESSON (lead): never trade the walk's motion or the legs' bulk for exact symmetry; compare legs against the last-seen version before
 publishing. Republished (notes -hale-9.json).
+Owner: "legs are still too skinny brah", "the shoulder needs to come out more", "the shooulder pad should go behind the halberd on front view".
+Done: toward / away legs at Aldric's half-widths 3.5 / 3.0 / 3.0 / 3.4 (planted feet 9 wide, centred), the tabard hem 1 px wider a side; the armored
+pauldron toward us 7.2 -> 9, the pole at 11.2 crossing its outer column (drawn over it). Republished (notes -hale-10.json).
