@@ -70,6 +70,7 @@ figure{margin:0}figcaption{font-size:13px;color:var(--mute);margin:4px 2px 0}
 <p>${esc(notes.intro)}</p>
 <div class="bar" role="group" aria-label="Speed"><span class="mute">Speed</span>
 <button data-speed="1" aria-pressed="true">Game speed</button><button data-speed="0.33">Slow</button><button data-speed="0">Paused</button></div>
+<div class="bar" role="group" aria-label="Size"><span class="mute">Size</span><button data-size="4" aria-pressed="true">Big</button><button data-size="2">2x</button><button data-size="1">Game size</button></div>
 ${GROUPS.length > 1 ? `<div class="bar" role="tablist" aria-label="Figure">${GROUPS.map((g, i) => `<button role="tab" data-group="${esc(g.key)}" aria-pressed="${i === 0}">${esc(g.label)}</button>`).join("")}</div>` : ""}
 <p class="mute" style="margin-top:10px;font-size:14px">${esc(notes.footer || "Pick one (or say what to mix) and the next round narrows it.")}</p>
 </div>
@@ -128,6 +129,9 @@ for (const [gi, g] of GROUPS.entries()) {
   }
 }
 for (const b of document.querySelectorAll("[data-group]")) b.addEventListener("click", () => { for (const x of document.querySelectorAll("[data-group]")) x.setAttribute("aria-pressed", x === b); for (const d of host.children) d.hidden = d.dataset.g !== b.dataset.group; });
+// the size switch (owner, 2026-12-14: "a game size button"): the compare row's players at 4, 2 or 1 css px an art px
+// (1 = about game size: the board draws an art pixel at 1 to 1.3 screen pixels)
+for (const b of document.querySelectorAll("[data-size]")) b.addEventListener("click", () => { const z = +b.dataset.size; for (const x of document.querySelectorAll("[data-size]")) x.setAttribute("aria-pressed", x === b); for (const p of players) if (p.kind === "cmp") { p.z = z; if (p.c) { p.cv.width = p.c.w * z; p.cv.height = p.c.h * z; } p.cv.style.width = z === 4 ? "" : (p.c ? p.c.w * z : 0) + "px"; p.cv.style.margin = z === 4 ? "" : "8px auto"; } });
 for (const b of document.querySelectorAll("[data-speed]")) b.addEventListener("click", () => { speed = +b.dataset.speed; for (const x of document.querySelectorAll("[data-speed]")) x.setAttribute("aria-pressed", x === b); });
 let last = performance.now();
 const tick = (now) => { const dt = Math.min(100, now - last) * speed; last = now; for (const p of players) { p.t += dt; drawP(p); } requestAnimationFrame(tick); };
