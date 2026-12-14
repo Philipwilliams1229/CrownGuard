@@ -136,7 +136,10 @@ export const raiseHat = (rows) => {
   for (const i of [7, 8, 11]) if (g[10][i] === "s") g[10][i] = "S";
   return [...g.slice(0, 10), ins, ...g.slice(10)].map((r) => r.join(""));
 };
-export const HEAD = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), HEAD_BLINK = raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT));
+// owner (side face round): "give me the today version unchanged except for a 2px mouth": the rose mouth (row 14,
+// col 11) gains the pixel beside it toward the cheek (col 10); nothing else in the side head changes
+const mouth2 = (rows) => rows.map((r, j) => (j === 14 && r[11] === "m" && r[10] === "S" ? r.slice(0, 10) + "m" + r.slice(11) : r));
+export const HEAD = mouth2(raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT))), HEAD_BLINK = mouth2(raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT)));
 export const HEAD_AY = 18;
 const QUIVER = cut(F0, { 9: [8, 8], 10: [5, 9], 11: [4, 9], 12: [4, 9], 13: [5, 9], 14: [5, 9], 15: [5, 9], 16: [5, 9], 17: [5, 9], 18: [5, 9], 19: [5, 9], 20: [5, 9], 21: [6, 8] });   // x0 = 4, y0 = 9
 // the torso with no arms on it (the idle's, its arms painted out): mantle, strap, belt, skirt. Column 0 = idle column 10, row 0 = idle row 18

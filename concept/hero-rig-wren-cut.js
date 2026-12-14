@@ -47,7 +47,10 @@ const spread = spreadBy(BONES), spreadWalk = spreadBy(WALK_BONES);
 const HEAD_R = { 1: [9, 13], 2: [9, 13], 3: [9, 18], 4: [9, 19], 5: [9, 21], 6: [12, 22], 7: [12, 24], 8: [12, 24], 9: [12, 25], 10: [11, 25], 11: [11, 23], 12: [10, 23], 13: [10, 23], 14: [10, 23], 15: [9, 22], 16: [9, 21], 17: [9, 21], 18: [9, 18] };
 const HEAD_CUT = [[0, 3, 0, 4], [4, 4, 0, 3], [15, 17, 0, 4]];
 // the hat a row higher, a forehead row under the brim (Wren's own session; the board file's raiseHat): rows below the brim +1
-const HEAD = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), HEAD_BLINK = raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT));
+// owner (side face round): "give me the today version unchanged except for a 2px mouth": the rose mouth (row 14,
+// col 11) gains the pixel beside it toward the cheek (col 10); nothing else in the side head changes
+const mouth2 = (rows) => rows.map((r, j) => (j === 14 && r[11] === "m" && r[10] === "S" ? r.slice(0, 10) + "m" + r.slice(11) : r));
+const HEAD = mouth2(raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT))), HEAD_BLINK = mouth2(raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT)));
 // talking mouths on the picked face (art/HERO-DIRECTION.md, draft face rules 4): the rose mouth (stamp col 11, row 13)
 // opens dark red: 1 px (a syllable), 1 x 2 (an open vowel); shut is the picked face's own mouth
 const mouthed = (rows, k) => { const g = rows.map((r) => [...r]); if (k >= 1) g[14][11] = "r"; if (k >= 2) g[15][11] = "r"; return g.map((r) => r.join("")); };
