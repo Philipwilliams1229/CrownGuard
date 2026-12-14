@@ -17,8 +17,8 @@ const SIDE = [
   [11.2, 2.0],
   [15.0, 5.0], [15.1, 2.0],   // the lower flange: a blade leaning out toward the tip, then a sharp step back in
   [19.0, 5.3], [19.2, 2.6],   // the upper flange, a little wider (the head is heaviest at its top)
-  [20.4, 2.2],
-  [20.8, 0.9],                 // a blunt, flat top: no spike past the flanges
+  [20.2, 2.4],
+  [20.5, 1.6],                 // a blunt, flat top, 3-4 px across: no nub or spike past the flanges
 ];
 
 globalThis.OSRIC_MACE = (sh, hd, a, z) => {
@@ -29,9 +29,11 @@ globalThis.OSRIC_MACE = (sh, hd, a, z) => {
   // the head's silhouette: navy line round it, dark iron inside, lit on its upper-left rim
   const out = [...SIDE.map(([t, s]) => B(t, s)), ...SIDE.slice().reverse().map(([t, s]) => B(t, -s))];
   sh.poly(out, "Idm", z + 0.02);
-  // a short dark cut in from each notch (where two flanges part), and the one glint on the upper flange's lit edge
-  sh.dot(...B(17.6, -3.3), "L", z + 0.04);
-  sh.tube([B(10.6), B(11.2)], 1.6, "gGG", z + 0.05);                    // the narrow gold collar
+  // the flange facing us: ONE narrow lit ridge down the middle (its own steps follow the outline's), the glint near its top
+  for (let t = 12.0; t <= 19.2; t += 0.4) if (!(t > 15.0 && t < 15.9)) sh.dot(...B(t, -0.3), "m", z + 0.03);
+  sh.dot(...B(15.3, -0.3), "I", z + 0.03);                             // the face-on flange's own notch
+  sh.dot(...B(18.8, -0.3), "L", z + 0.04);                             // the one glint
+  sh.tube([B(10.3), B(10.9)], 2.0, "gGG", z + 0.05);                    // the narrow gold collar
   return B(15.4);
 };
 

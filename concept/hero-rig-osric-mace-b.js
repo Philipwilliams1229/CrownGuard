@@ -24,10 +24,10 @@ globalThis.OSRIC_MACE = (sh, hd, a, z) => {
     const q = (deg * Math.PI) / 180, u = [Math.cos(q) * d[0] + Math.sin(q) * n[0], Math.cos(q) * d[1] + Math.sin(q) * n[1]];
     const at = (r) => [c[0] + u[0] * r, c[1] + u[1] * r];
     const side = (r, w) => [c[0] + u[0] * r + u[1] * w, c[1] + u[1] * r - u[0] * w];   // w across the spike
-    sh.poly([side(2.2, -2.1), side(2.2, 2.1), at(7.7)], "aaa", z + 0.022, { noLine: true });   // the spike's navy line
-    sh.poly([side(2.8, -1.25), side(2.8, 1.25), at(6.8)], "dmm", z + 0.025, { noLine: true }); // its steel cone
-    sh.dot(...at(5.9), "I", z + 0.026);                                                        // its light steel point
-    sh.dot(...at(6.6), "I", z + 0.026);
+    sh.poly([side(2.2, -2.1), side(2.2, 2.1), at(7.3)], "aaa", z + 0.022, { noLine: true });   // the spike's navy line
+    sh.poly([side(2.8, -1.25), side(2.8, 1.25), at(6.5)], "dmm", z + 0.025, { noLine: true }); // its steel cone
+    sh.dot(...at(5.6), "I", z + 0.026);                                                        // its light steel point
+    sh.dot(...at(6.3), "I", z + 0.026);
   }
   sh.tube([c, [c[0] + 0.01, c[1]]], 3.6, "Ddm", z + 0.03, { lit: () => true, tone: (i, j, ch) => {
     const gx = Math.round(sh.gx(c[0])), gy = Math.round(sh.gy(c[1]) - 0.0001);         // the iron ball: one glint, upper left
