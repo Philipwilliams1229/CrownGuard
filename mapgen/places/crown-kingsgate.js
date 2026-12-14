@@ -17,13 +17,15 @@
 // settle never treat it as a town) only say roughly where; the painter finds the river there, its flow and banks.
 import { LIFT, R, hx, tint, clamp, h2, INK } from "../kit/core.js";
 import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
-import { tower, wallRun, emit } from "../kit/sites.js";
+import { emit } from "../kit/sites.js";
+import { curtain, drum } from "./crown-masonry.js";
 
 const OWN = "place:crown-kingsgate";
 const GUIDE = [[955, 566], [981, 614]];    // fallback if the layout entry is missing
 const FALL = [992, 575];                   // the fall (water.js); the wall stands downstream of it and its pool
 const WALL_H = 16;                         // the curtain's height (art px at 4 px a unit): 1.6x the long wall's 10
 const SLATE = hx("#24222c");
+const CROWNB = hx("#2c4a9a");
 const STONE = R("#5a524a", "#80766a", "#a29682", "#c0b4a0", "#d8ceb8", "#e8dfcc").map((c) => tint(c, 0.3, SLATE));
 const IRON = R("#16161c", "#2a2a32", "#44444e", "#6a6a78");
 const IRONHI = hx("#9a9cac");
@@ -190,19 +192,21 @@ function kingsgateSprites(Q, W) {
   if (!items) {
     items = [];
     P.sides.forEach((sd, i) => {
-      // the curtain, stepping up the gorge side (its drums placed here)
-      for (const it of wallRun(sd.pts, "crown", { W, px: Q.px, sun, h: WALL_H, thick: 1.5, towers: false, gates: false, key: "kingsgate:wall" + i, id: "kingsgate:wall" + i }))
-        items.push({ ...it, s: slate(it.s) });
+      // the curtain, stepping up the gorge side (crown-masonry.js: the long wall's finished masonry), a drum every
+      // 7.5 units, the crag tower at its end, the water tower on the bank
+      const k4 = Q.px / 4, lw = sunLeft(sun);
       const L = Math.hypot(sd.pts[sd.pts.length - 1][0] - sd.pts[0][0], sd.pts[sd.pts.length - 1][1] - sd.pts[0][1]);
-      for (let a = 7.5; a < L - 4; a += 7.5) {
+      const dA = []; for (let a = 7.5; a < L - 4; a += 7.5) dA.push(a);
+      const towers = [{ a: 0, r: 2 }, { a: L, r: 2 }, ...dA.map((a) => ({ a, r: 1.5 }))];
+      for (const it of curtain(W, sd.pts, { px: Q.px, sun, key: "kingsgate:curtain" + i, id: "kingsgate:wall" + i, h: WALL_H, thick: 1.5, towers, butEvery: 0, slitEvery: 3.6, seed: 31 + i }))
+        items.push({ ...it, s: slate(it.s) });
+      for (const a of dA) {
         const x = sd.pts[0][0] + sd.ux * a, y = sd.pts[0][1] + sd.uy * a;
-        items.push({ x, y: y + 0.05, s: slate(tower("crown", { r: 5, h: 26, top: "cone", sun })), foot: 1.2, id: "kingsgate:tower" });
+        items.push({ x, y: y + 0.05, s: slate(drum(k4, { r: 5, h: 26, top: "cone", seed: i * 7 + a }, lw)), foot: 1.2, native: true, id: "kingsgate:tower" });
       }
-      // the end tower bonded into the crag: broader, its foot on the rock
       const [ex, ey] = sd.pts[sd.pts.length - 1];
-      items.push({ x: ex, y: ey + 0.05, s: slate(tower("crown", { r: 7, h: 28, top: "cone", sun })), foot: 1.6, id: "kingsgate:crag" });
-      // the water tower on the bank, tall, the crown's banner on it
-      items.push({ x: sd.foot[0], y: sd.foot[1] + 0.2, s: slate(tower("crown", { r: 7, h: 36, top: "cone", banner: true, sun }), 0.26), foot: 1.6, shadow: 0.6, id: "kingsgate:watertower" });
+      items.push({ x: ex, y: ey + 0.05, s: slate(drum(k4, { r: 7, h: 28, top: "cone", door: true }, lw)), foot: 1.6, native: true, id: "kingsgate:crag" });
+      items.push({ x: sd.foot[0], y: sd.foot[1] + 0.2, s: slate(drum(k4, { r: 7, h: 36, top: "cone", wet: true, banner: CROWNB }, lw), 0.26), foot: 1.6, shadow: 0.6, native: true, id: "kingsgate:watertower" });
     });
     items.push({ x: P.c[0], y: P.c[1], s: waterGate(W, P, Q.px, sun), foot: 0.4, native: true, onRoad: true, id: "kingsgate:watergate" });
     ITEMS.set(key, items);

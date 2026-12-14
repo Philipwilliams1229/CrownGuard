@@ -425,13 +425,25 @@ function roadsLayer(S, W) {
     let deck = null, dq = null;
     if (W.deckIx) { const q = W.deckIx.near(x, y, 3); if (q && q.d < (W.bridges[q.s.bi]?.hw ?? 1.2) + 2.4) { deck = W.bridges[q.s.bi]; dq = { d: q.d, t: q.t, s: q.s }; } }
     if (deck && deck.kind !== "causeway" && paintDeck(S, W, k, i, j, x, y, deck, dq, ax, ay, px)) continue;
+    // a place's own paved ground (a square: W.paved, predicates a place registers): the place paints it as one surface
+    if (W.paved && W.paved.some((f) => f(x, y))) continue;
     // ---- the march wins over a way ----
-    let hw, v, wkind;
+    let hw, v, wkind, wi = -1;
     if (nearM && dm < mh) { hw = mh; v = S.roadNW[k] > 0 ? dm : -dm; wkind = "march"; }
     else if (nearW && S.wayI[k] >= 0) {
-      const w = ways[S.wayI[k]]; wkind = w.kind; hw = roadHalf(w.kind, px, w.hw);
+      wi = S.wayI[k]; const w = ways[wi]; wkind = w.kind; hw = roadHalf(w.kind, px, w.hw);
       if (!(dw < hw)) continue; v = S.wayNW[k] > 0 ? dw : -dw;
     } else continue;
+    // joins blend (painted r3 note 2, "the same fix we got in the rivers"): roads that overlap are ONE surface, so a
+    // sample on this road's edge that lies well inside another road (the march, or another way) is not edged
+    if (Math.abs(v) > hw - eps && wkind !== "quay") {
+      let inside = wi >= 0 && dm < mh - eps;
+      if (!inside && W.wayIx) W.wayIx.each(x, y, (s, d) => {
+        if (inside || s.wi === wi) return; const w2 = ways[s.wi];
+        if (w2 && w2.kind !== "quay" && d < roadHalf(w2.kind, px, w2.hw) - eps) inside = true;
+      });
+      if (inside) v = 0;
+    }
     // water: a way over water only as a quay's jetty (timber), a ford's stones; else the water stays
     if (kind === WK.SEA || kind === WK.LAKE) {
       if (wkind === "quay" && px >= 2) { put(S, k, Math.abs(v) > hw - eps ? tint(WOOD[1], 0.3, ink) : WOOD[(ay & 1) ? 2 : 3]); }

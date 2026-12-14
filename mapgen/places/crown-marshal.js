@@ -20,6 +20,7 @@ import { R, hx, mix, tint, clamp, h2, vn, bay, dSeg, INK } from "../kit/core.js"
 import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
 import { tower, gate, prop, wallRun, emit, hidesStop, camp } from "../kit/sites.js";
 import { houseSprite, STYLES, noFields } from "../kit/settle.js";
+import { curtain, drum, gatehouse as gateHouse, drumsAlong, alongAt } from "./crown-masonry.js";
 
 const OWN = "place:crown-marshal";
 // ---------------------------------------------------------------- palettes
@@ -413,17 +414,23 @@ function marshalSprites(Q, W) {
   if (line && line.length > 1 && near(B[0], B[1], B[2], B[3])) {
     let r = RUNS.get("wall:" + keyPx);
     if (!r) {
-      const g = W.marshal.gate;
-      r = wallRun(W.marshal.main, "crown", { W, px: Q.px, sun, h: 10, thick: 1.2, towerR: 4, towerEvery: 13, gates: true, gateAt: g != null ? [g] : [], key: "marshal:wall", id: "marshal:wall" })
-        .filter((it) => !(g != null && /:gate$/.test(it.id) && Math.abs(it.x - wallAt(W.marshal.main, g)[0]) < 0.5));   // the kit's small arch: the gatehouse below stands there
-      if (W.marshal.apron) r = r.concat(wallRun(W.marshal.apron, "crown", { W, px: Q.px, sun, h: 5, thick: 1.8, towers: false, gates: false, key: "marshal:apron", id: "marshal:apron" }));
+      // the finished masonry (crown-masonry.js): the curtain, its drums, the gatehouse, the sea towers, the beach apron
+      const g = W.marshal.gate, main = W.marshal.main, k4 = Q.px / 4, lw = sunLeft(sun);
+      const gaps = g != null ? [[g - 2.6, g + 2.6]] : [];
+      const tA = drumsAlong(main, 13, gaps).filter((a, i, arr) => a > 0.5 && a < arr[arr.length - 1] - 0.5 || false);
+      const tot = drumsAlong(main, 0).slice(-1)[0];
+      const towers = tA.map((a) => ({ a, r: 1.25 }));
+      towers.push({ a: 0, r: 1.6 }, { a: tot, r: 1.6 });
+      r = curtain(W, main, { px: Q.px, sun, key: "marshal:curtain", id: "marshal:wall", h: 12, thick: 1.3, gaps, towers, butEvery: 0, panel: 6.5, slitEvery: 4.3 });
+      tA.forEach((a, i) => { const [x, y] = alongAt(main, a); r.push({ x, y: y + 0.05, s: drum(k4, { r: 4, h: 18, top: "cone", door: i % 3 === 1, seed: i }, lw), foot: 1.2, native: true, id: "marshal:wall:tower" }); });
+      if (g != null) { const [gx, gy] = alongAt(main, g); r.push({ x: gx, y: gy + 0.12, s: gateHouse(k4, lw, { banner: MRED[2] }), foot: 1.4, native: true, onRoad: true, id: "marshal:gatehouse" }); }
+      if (W.marshal.apron) r = r.concat(curtain(W, W.marshal.apron, { px: Q.px, sun, key: "marshal:apron", id: "marshal:apron", h: 6, thick: 1.8, slitEvery: 1e9 }));
+      // a sea tower at each end, standing in the water past the strand: wet stone and foam at its foot, a brazier lit
+      // on its fighting top, the Marshal's banner
+      for (const [ex, ey] of [line[0], line[line.length - 1]]) r.push({ x: ex, y: ey + 0.15, s: drum(k4, { r: 5, h: 22, top: "flat", wet: true, brazier: true, banner: MRED[2] }, lw), foot: 1.4, shadow: 0.5, native: true, id: "marshal:seatower" });
       RUNS.set("wall:" + keyPx, r);
     }
-    native(r, "wall");
-    // the gatehouse on the lowland stretch: shut, its doors barred, the Marshal's banner over it
-    if (W.marshal.gate != null) { const [gx, gy] = wallAt(W.marshal.main, W.marshal.gate); add(gx, gy + 0.12, grim(gatehouse(sun)), 1.4, "gatehouse", { onRoad: true }); }
-    // a sea tower at each end, standing in the water past the strand (taller and broader than the wall's drums)
-    for (const [ex, ey] of [line[0], line[line.length - 1]]) add(ex, ey + 0.15, flagged(grim(tower("crown", { r: 5, h: 20, top: "flat", sun })), 6, 0, 5), 1.2, "seatower", { shadow: 0.5 });
+    native(r, "wall", 0.22);
     // the beacon on the bank behind the north sea tower
     const [sx, sy] = line[1], [nx, ny] = line[2], l = Math.hypot(nx - sx, ny - sy) || 1;
     add(sx + (nx - sx) / l * 1.2 + 1.6, sy + (ny - sy) / l * 1.2 + 0.4, prop("beacon", "crown", { sun }), 0.9, "beacon");

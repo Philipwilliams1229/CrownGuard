@@ -21,6 +21,7 @@ import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
 import { tower, keep, gate, wallRun, emit, hidesStop, prop } from "../kit/sites.js";
 import { houseSprite } from "../kit/settle.js";
 import { onWay } from "../world.js";
+import { roadRamp, roadHalf } from "../kit/roads.js";
 
 const OWNER = "place:crown-kingshold";
 const C0 = [758, 730];                      // a point inside the island (the rays start here)
@@ -178,6 +179,8 @@ export function build(W, M) {
   const subs = [[subN, [1, -1], 1.0, 4101], [subE, [1, -1], 1.0, 4102], [subS, [-1], 1.0, 4103], [subM, [1, -1], 1.5, 4104]];
   G = { isle, bank, wall, bast, crossAt, ways, recs, subs, wgate, bb: [Math.min(...isle.map((p) => p[0])) - 1, Math.min(...isle.map((p) => p[1])) - 1, Math.max(...isle.map((p) => p[0])) + 1, Math.max(...isle.map((p) => p[1])) + 1] };
   W.kingshold = G;
+  // the squares are paved as one with the streets running in (roads.js skips W.paved ground)
+  (W.paved ||= []).push((x, y) => inSq(x, y));
 }
 
 // ---------- the layer: the city's ground, the quays, the rock ----------
@@ -240,10 +243,23 @@ function layer(S, W) {
       } else {
         {
           if (inSq(x, y)) {
-            // a square: big pale flags, their joints
-            const fx = ((ax % 5) + 5) % 5, fy = ((ay + (Math.floor(ax / 5) & 1) * 2) % 4 + 4) % 4;
-            t = 0.7 + lt * 0.3 - (fx === 0 || fy === 0 ? 0.16 : 0) + (h2(Math.floor(ax / 5), Math.floor(ay / 4), 925) - 0.5) * 0.1;
-            c = rp(PAVE, t);
+            // a square (painted r3 note 2): the streets' own setts carried across it, so every street that runs in
+            // meets it as ONE surface (roads.js leaves W.paved ground to us); the same pattern, art px and shade
+            const rpv = roadRamp(S.region[k], "street"), n = rpv.length, sh = S.shade[k] ? -1 : 0;
+            const AX = S.AX + i - 1, AY = S.AY + j - 1, at = (q) => rpv[clamp(q + sh, 0, n - 1)];
+            let cc;
+            if (px < 3) cc = rpv[S.shade[k] ? 1 : 2];
+            else { const row = AY >> 1, lx = (AX + (row & 1) * 2) & 3, cell = h2((AX + (row & 1) * 2) >> 2, row, 71); cc = ((AY & 1) && lx === 3) ? at(1) : at(cell > 0.7 ? 3 : 2); }
+            // its kerb only where the square meets what is not road (the lit north-west side, the shaded south-east)
+            const e = Math.max(0.3, 1.05 / px);
+            if (px >= 3 && SQ.some((Q) => inPoly(Q, x, y) && polyD(Q, x, y) < e)) {
+              for (const [dx, dy, lit] of [[-e, 0, 1], [0, -e, 1], [e, 0, 0], [0, e, 0]]) {
+                const qx = x + dx, qy = y + dy;
+                if (!inSq(qx, qy) && !onWay(W, qx, qy, 0)) { cc = lit ? rpv[n - 1] : rpv[0]; break; }
+              }
+            }
+            S.rgb[k * 3] = cc[0]; S.rgb[k * 3 + 1] = cc[1]; S.rgb[k * 3 + 2] = cc[2];
+            continue;
           } else if (x > CLOSE.x0 && x < CLOSE.x1 && y > CLOSE.y0 && y < CLOSE.y1) {
             // the cathedral close: a lawn, a gravel walk round it
             const edge = Math.min(x - CLOSE.x0, CLOSE.x1 - x, y - CLOSE.y0, CLOSE.y1 - y);
@@ -741,6 +757,93 @@ function cathedralSprite(sun) {
   });
 }
 
+// ---------- the city gates (painted r3 note 2: "the gates from the other fix should be applied here too") ----------
+// Ironmouth's approach in Kingshold's stone: a gatehouse bonded into the curtain, the road running THROUGH an open arch,
+// the whole block turned to the road's own heading and its arch centred on the road's centre line (read at the wall line
+// at build time), two square flanking towers symmetric about it under blue slate caps. Built with the solid modeller, so
+// any heading reads true: the passage is a real hole, the road shows through it.
+// a box turned to heading ang (u along the passage, v across it), centre (cx, cy) in model px; hole(u, v, z) cuts it
+function rbox(cx, cy, hu, hv, z0, z1, ang, mat, part, o = {}) {
+  const c = Math.cos(ang), s = Math.sin(ang), ex = Math.abs(c) * hu + Math.abs(s) * hv, ey = Math.abs(s) * hu + Math.abs(c) * hv;
+  const loc = (x, y) => [(x - cx) * c + (y - cy) * s, -(x - cx) * s + (y - cy) * c];
+  return { b: [cx - ex, cx + ex, cy - ey, cy + ey, z0, z1], mat, part, paint: o.paint, round: true,
+    in: (x, y, z) => { if (z < z0 || z > z1) return false; const [u, v] = loc(x, y); return Math.abs(u) <= hu && Math.abs(v) <= hv && !(o.hole && o.hole(u, v, z)); },
+    n: (x, y, z) => {
+      const [u, v] = loc(x, y);
+      if (o.hole && Math.abs(u) < hu - 0.4 && o.hole(u, v * 0.92, z + 0.6) !== o.hole(u, v, z)) { const sv = -Math.sign(v || 1); return [-s * sv, c * sv, 0.15]; }
+      const du = hu - Math.abs(u), dv = hv - Math.abs(v), dz = z1 - z;
+      if (dz < 0.35 && dz <= du + 0.3 && dz <= dv + 0.3) return [0, 0, 1];
+      if (du < dv) { const su = Math.sign(u || 1); return [c * su, s * su, 0]; }
+      const sv = Math.sign(v || 1); return [-s * sv, c * sv, 0];
+    },
+    face: (x, y, z) => { const [u, v] = loc(x, y); return z1 - z < 0.35 && Math.min(hu - Math.abs(u), hv - Math.abs(v)) > 0.3 ? "T" : (o.hole && Math.abs(u) < hu - 0.4 && Math.abs(v) < o.aw2 + 0.6 ? "TUN" : "R"); },
+    loc };
+}
+function cityGate(ang, roadHw, sun) {
+  const lw = sunLeft(sun), aq = Math.round(((ang % Math.PI) + Math.PI) % Math.PI * 24 / Math.PI) % 24;
+  return cached(`kh:gate:${aq}:${roadHw.toFixed(2)}:${sun.id}:${lw ? 1 : 0}`, () => {
+    const a = (aq * Math.PI) / 24, S = CSTONE, P = [];
+    const aw2 = Math.max(4, roadHw * 4 + 1), spring = 10, hu = 5, pier = 2.5, hv = aw2 + pier, BH = 21, TH = 29, tw = 4.5;
+    const archTop = (v) => spring + Math.sqrt(Math.max(0, aw2 * aw2 - v * v)) * 0.95;
+    const hole = (u, v, z) => Math.abs(v) < aw2 && z < archTop(v) && !(Math.abs(u) > hu - 1.2 && z > archTop(v) - 2 && (Math.round(v + 20) % 2 === 0));   // the raised portcullis's teeth at each end
+    const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [u * c - v * s, u * s + v * c];
+    const blockP = (x, y, z, f, t) => {
+      if (f === "TUN") return { t: 0.12 + z * 0.006, ramp: S };
+      if (f !== "R") return null;
+      const [, v] = P[0].loc(x, y);
+      if (Math.abs(v) < aw2 + 1.2 && z < archTop(v) + 1.3 && Math.abs(v) >= aw2 - 0.01) return { t: 0.9 };                 // voussoirs
+      if (z > archTop(0) - 0.5 && Math.abs(v) < aw2 + 1.2 && z < archTop(0) + 1.3) return { t: Math.abs(v) < 0.9 ? 0.97 : 0.85 };   // the keystone
+      if (z > BH - 2.2 && z < BH - 1) return { t: Math.round(v + 30) % 3 === 0 ? t - 0.05 : t - 0.26 };                  // corbels
+      return { t: courses(x + y, z, t, BH) };
+    };
+    P.push(rbox(0, 0, hu, hv, 0, BH, a, S, 1, { hole, paint: blockP, aw2 }));
+    P[0].paint = blockP;
+    // its merlons along both faces
+    for (let v = -hv + 0.8; v <= hv - 0.8; v += 3) for (const u of [-hu + 0.8, hu - 0.8]) { const [x, y] = at(u, v); P.push(rbox(x, y, 0.8, 0.8, BH, BH + 3, a, S, 1)); }
+    // the flanking towers, a slit or two, blue slate caps
+    for (const sv of [-1, 1]) {
+      const [x, y] = at(0, sv * (hv + tw)), pt = 2 + (sv > 0);
+      P.push(rbox(x, y, tw, tw, 0, TH, a, S, pt, { paint: (xx, yy, z, f, t) => {
+        if (f !== "R") return null;
+        const [u, v] = P.find((q) => q.part === pt).loc(xx, yy);
+        if (Math.abs(v) < 0.6 && ((z > 9 && z < 13) || (z > 17 && z < 21))) return { t: 0.04, ramp: S };
+        if (Math.abs(z - 15) < 0.6) return { t: 0.84 };
+        return { t: courses(xx + yy, z, t, TH) };
+      } }));
+      P.push(cone(x, y, tw + 1.2, TH, 11, SLATE, pt + 4));
+    }
+    const [sp] = model(P, sun, [0]);
+    // a blue pennant on each cap
+    for (const sv of [-1, 1]) {
+      const [x, y] = at(0, sv * (hv + tw)), i = Math.round(x) + sp.ox, j = sp.oy + Math.round(y) - (TH + 11);
+      for (let q = 0; q < 4; q++) sset(sp, i, j - q, hx("#3a3236"), 0.5);
+      for (let q = 0; q < 3; q++) { sset(sp, i + 1 + q, j - 3, hx("#4a6ac0"), 0.7); sset(sp, i + 1 + q, j - 2, hx("#2c4a9a"), 0.6); }
+    }
+    return sp;
+  });
+}
+// where a gate's road crosses the wall: the wall point nearest the road's centre line near (gx, gy), the road's heading and
+// half-width there (the march or the place's own streets)
+function gateAt(W, gx, gy) {
+  let best = null;
+  const P = [...G.wall, G.wall[0]];
+  for (let n = 1; n < P.length; n++) {
+    const A = P[n - 1], B = P[n], L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    for (let s = 0; s <= L; s += 0.05) {
+      const x = A[0] + (B[0] - A[0]) * s / L, y = A[1] + (B[1] - A[1]) * s / L;
+      if (Math.hypot(x - gx, y - gy) > 3.5) continue;
+      const m = W.roadIx.near(x, y, 3);
+      if (m && (!best || m.d < best.d)) best = { d: m.d, x, y, ang: Math.atan2(m.s.by - m.s.ay, m.s.bx - m.s.ax), hw: roadHalf("march", 4) };
+      for (const w of G.ways) for (let k = 0; k + 1 < w.pts.length; k++) {
+        const a = w.pts[k], b = w.pts[k + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1;
+        const t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / l), d = Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+        if (!best || d < best.d) best = { d, x, y, ang: Math.atan2(dy, dx), hw: roadHalf("street", 4, w.hw) };
+      }
+    }
+  }
+  return best;
+}
+
 function sprites(Q, W) {
   if (!G) return;
   const b = G.bb;
@@ -749,13 +852,22 @@ function sprites(Q, W) {
   // the curtain wall: straight runs, drum towers at the turns and every ~15 units, gatehouses where the streets
   // pass, the bastions bigger, a water gate on the west run
   const wallItems = wallRun(G.wall, "crown", { W, px: Q.px, sun, closed: true, h: 10, thick: 1.2, towerR: 4, towerEvery: 15, key: "kh-wall", id: "kh:wall" });
+  const gates = [];
   for (const it0 of wallItems) {
     let it = it0;
+    if (it.id === "kh:wall:gate") { gates.push(it); continue; }
     if (it.id === "kh:wall:tower" && G.bast.some((p) => Math.hypot(p[0] - it.x, p[1] - it.y) < 1.5)) it = { ...it, s: tower("crown", { r: 6, h: 17, top: "cone", banner: true, sun }), foot: 1.6, id: "kh:bastion" };
     if (rockF(it.x, it.y) > 0.45) continue;                      // the rock is its own wall: the curtain ends against it
     if (it.onRoad || !onWay(W, it.x, it.y, it.foot)) { items.push(it); continue; }
     if (!it.native) continue;                                   // a tower in a gate's gap: the gatehouse stands there
     const moved = refoot(W, Q, it); if (moved) items.push(moved);
+  }
+  // the gatehouses, each on its road's centre line where it crosses the wall, turned to the road
+  for (const g0 of gates) {
+    const g = G.gates?.get(g0.x * 1000 + g0.y) ?? gateAt(W, g0.x, g0.y - 0.1);
+    (G.gates ||= new Map()).set(g0.x * 1000 + g0.y, g);
+    if (!g) continue;
+    items.push({ x: g.x, y: g.y + 0.1, s: cityGate(g.ang, g.hw, sun), foot: 1, onRoad: true, id: "kh:gate" });
   }
   // THE CASTLE on its rock (based on the home screen's castle): one model, cut into three sprites by depth (the rear
   // wall and towers, the keep, the front with its gatehouse) so no sprite outgrows the bake's margins

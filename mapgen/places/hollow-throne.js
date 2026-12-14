@@ -23,28 +23,35 @@ import { sprite, sset, sunLeft } from "../kit/stamp.js";
 const OWNER = "place:hollow-throne";
 let MM = null;                                                     // world.js's module (set in build: onWay for the trees)
 const snap = (v) => Math.floor(v * 4) / 4 + 0.125;                 // a sample centre of the extruder's grid
+// (round 9, the owner: "put the castle on the south side of the river and move the rest of the walled in area down. That
+// way the river runs behind the castle") the whole fortress is drawn in its old frame (every coordinate below) and stands
+// (TX, TY) south-east of it in the world, all of it south of the Dust Water. The world's ground there is the flat fen, so
+// the castle's own crag is a PLINTH this place raises (plinth(), laid into S.h by the dust layer, read by the extruder
+// and handed to the sprite stage as dz), its foot ~4 units outside the upper ward, the river's bank clear beyond it.
+const TX = 10, TY = 11;
+const PL_TOP = 8;                                                   // the crag's top (units above the fen)
 
 // ============================================================ the layout (world units)
-const UP = [[1007, 1103], [1011, 1095], [1021, 1092], [1030, 1091], [1031.5, 1098], [1027, 1104], [1016, 1107], [1009, 1108]];
+const UP = [[1007, 1119], [1011, 1111], [1021, 1108], [1030, 1107], [1031.5, 1114], [1027, 1120], [1016, 1123], [1009, 1124]];
 const UP_T = [ // towers at the upper ward's turns: [x, y, r, h px, broken, banner]
-  [1007, 1103, 1.9, 34, 0, 0], [1011, 1095, 2.0, 40, 0, 1], [1021, 1092, 1.7, 30, 1, 0], [1030, 1091, 2.1, 44, 0, 0],
-  [1031.5, 1098, 1.8, 32, 1, 0], [1027, 1104, 2.0, 38, 0, 1], [1009, 1108, 1.8, 30, 0, 0],
+  [1007, 1119, 1.9, 34, 0, 0], [1011, 1111, 2.0, 40, 0, 1], [1021, 1108, 1.7, 30, 1, 0], [1030, 1107, 2.1, 44, 0, 0],
+  [1031.5, 1114, 1.8, 32, 1, 0], [1027, 1120, 2.0, 38, 0, 1], [1009, 1124, 1.8, 30, 0, 0],
 ];
-const IGATE = { x: 1020.5, y: 1106, ax: -0.94, ay: 0.29 };           // the inner gate on the U5-U6 wall (ax/ay: along the wall)
-const OW = [[1037, 1121], [1046, 1117], [1053, 1120], [1056, 1132], [1051, 1143], [1039, 1150], [1026, 1153], [1013, 1150],
-  [1007, 1142], [1009, 1137]];
+const IGATE = { x: 1020.5, y: 1122, ax: -0.94, ay: 0.29 };           // the inner gate on the U5-U6 wall (ax/ay: along the wall)
+const OW = [[1037, 1118], [1045, 1114], [1053, 1120], [1056, 1132], [1051, 1143], [1039, 1150], [1026, 1153], [1013, 1150],
+  [1007, 1142], [1008, 1134]];
 // the outer curtain: runs between OW points [from, to, h px, breach [t0, t1] | null]; the face base O9 -> O0 has no wall (the crag)
 const OW_RUNS = [[0, 1, 11, null], [1, 2, 11, null], [2, 3, 10, [0.55, 0.85]], [3, 4, 11, [0.25, 0.7]], [4, 5, 11, null],
   [5, 6, 11, [0.6, 0.78]], [7, 8, 11, null], [8, 9, 11, null]];
-const OW_T = [[1046, 1117, 1.8, 24, 0, 1], [1053, 1120, 1.7, 22, 1, 0], [1056, 1132, 1.9, 32, 0, 0], [1051, 1143, 1.8, 20, 1, 0],
-  [1039, 1150, 1.9, 30, 0, 1], [1013, 1150, 1.8, 26, 0, 0], [1007, 1142, 1.6, 20, 1, 0], [1009, 1137, 1.8, 28, 0, 0]];
+const OW_T = [[1045, 1114, 1.8, 30, 0, 1], [1053, 1120, 1.7, 22, 1, 0], [1056, 1132, 1.9, 32, 0, 0], [1051, 1143, 1.8, 20, 1, 0],
+  [1039, 1150, 1.9, 30, 0, 1], [1013, 1150, 1.8, 26, 0, 0], [1007, 1142, 1.6, 20, 1, 0], [1008, 1134, 1.8, 28, 0, 0]];
 const GATE = { x: 1019.5, y: 1151.5, ax: -0.974, ay: -0.225 };      // the gatehouse in the O6-O7 wall, facing the march
-// (round 8, the owner: "I liked the river ... push the north side of the castle complex up") the upper ward stands 16
-// units north of where it was, on the plateau beyond the Dust Water; no curtain climbs to it any more, ONE bridge does
-const CLIMB = [];
-const KEEP = [[1022.5, 1092.6], [1028.4, 1092.4], [1028.6, 1097.6], [1022.6, 1097.8]];   // the throne-tower
-const HALL = { x0: 1012.6, x1: 1021.8, y0: 1095.4, y1: 1099.8 };     // the throne hall (roofless), along the north wall
-const PATH = [[1019.4, 1153.6], [1019.7, 1146], [1020.2, 1138], [1020.8, 1129], [1020.8, 1120], [1020.8, 1110], [1020.6, 1107]];   // gate, the bridge, the inner gate
+const CLIMB = [[[1008, 1134], [1009, 1124]], [[1037, 1118], [1031.5, 1114]]];   // curtains climbing the crag to the upper ward
+const KEEP = [[1022.5, 1108.6], [1028.4, 1108.4], [1028.6, 1113.6], [1022.6, 1113.8]];   // the throne-tower
+const HALL = { x0: 1012.6, x1: 1021.8, y0: 1111.4, y1: 1115.8 };     // the throne hall (roofless), along the north wall
+const PATH = [[1019.4, 1153.6], [1019.7, 1146], [1020.2, 1138], [1020.8, 1129], [1020.6, 1123]];   // gate to inner gate
+// the lane from the gatehouse to the march, in WORLD units (the gate moved, the march did not)
+const WAY_W = [[1029.3, 1165.2], [1025.5, 1168.6], [1018, 1171], [1008, 1172], [1000.5, 1171.2], [996.6, 1170.3]];   // ends at the stop (995,1170), the march spur's end
 const WAY = [[1019.3, 1154.2], [1016.2, 1156.8], [1010, 1158.4], [1004, 1158.6], [998.8, 1157.9]];               // to the march
 // the dead town: house shells along the way up (a street), more in the east yard [x, y, w, d, seed]
 const SHELLS = [[1015, 1146.6, 3.6, 2.4, 1], [1015.4, 1140.2, 4.0, 2.6, 2], [1015.8, 1133.6, 3.4, 2.4, 3], [1024.6, 1146.2, 4.2, 2.6, 4],
@@ -52,7 +59,7 @@ const SHELLS = [[1015, 1146.6, 3.6, 2.4, 1], [1015.4, 1140.2, 4.0, 2.6, 2], [101
   [1042, 1144.4, 3.4, 2.4, 10]];
 const GRAVES = [[1062, 1120], [1082, 1118], [1088, 1132], [1086, 1148], [1066, 1151], [1060, 1137]];
 const CORE = [OW, UP, GRAVES];                                      // the dust reaches ~14 units round these
-const CLAIM = [[997, 1112], [1001, 1086], [1020, 1079], [1040, 1081], [1058, 1088], [1080, 1098], [1100, 1100], [1110, 1112],
+const CLAIM = [[995, 1112], [997, 1088], [1020, 1082], [1040, 1082], [1058, 1086], [1080, 1098], [1100, 1100], [1110, 1112],
   [1114, 1134], [1112, 1158], [1100, 1176], [1078, 1182], [1050, 1180], [1030, 1178], [1018, 1180], [1003, 1168], [999, 1135]];
 
 // ============================================================ palettes (the Hollow's dark, rotten stone; pale ash dust)
@@ -81,6 +88,13 @@ function sdPoly(P, x, y) {                                          // signed di
   }
   d = Math.sqrt(d); return inside ? d : -d;
 }
+// the castle's crag (local frame): full height ~2.3 units outside the upper ward's curtain (its towers stand on it), its
+// foot ~4.2 out, the edge broken by noise; the ground everywhere is the world's or this, whichever is higher
+function plinth(x, y) {
+  const d = sdPoly(UP, x, y) + (vn(x * 0.35, y * 0.35, 7140) - 0.5) * 1.4;
+  return d < -5 ? 0 : PL_TOP * sstep(-4.2, -2.3, d);
+}
+const G = (W, x, y) => Math.max(W.heightAt(x + TX, y + TY), plinth(x, y));
 const boxOf = (P, m = 0) => [Math.min(...P.map((p) => p[0])) - m, Math.min(...P.map((p) => p[1])) - m, Math.max(...P.map((p) => p[0])) + m, Math.max(...P.map((p) => p[1])) + m];
 function dSegs(L, x, y) {
   let d = 1e9;
@@ -108,7 +122,7 @@ function extrude(W, prims, lw, seed) {
     const [x0, y0, x1, y1] = p.box;
     for (let y = Math.floor(y0 * 4) / 4 + 0.125; y <= y1; y += 0.25) for (let x = Math.floor(x0 * 4) / 4 + 0.125; x <= x1; x += 0.25) {
       const d = p.sd(x, y); if (d < 0) continue;
-      const g = W.heightAt(x, y), X = Math.floor(x * 4), Y = Math.floor((y - g * LIFT) * 4);
+      const g = G(W, x, y), X = Math.floor((x + TX) * 4), Y = Math.floor((y + TY - g * LIFT) * 4);
       let H = Math.round(typeof p.h === "function" ? p.h(x, y, d) : p.h); if (H < 0) continue;
       const edge = d < 0.32;
       let n = null;
@@ -172,7 +186,7 @@ function extrude(W, prims, lw, seed) {
       sset(s, i + 3 + big, top - ph + 3 + big, BONE[3], 0.6); if (big) { sset(s, i + 5, top - ph + 4, BONE[2], 0.5); sset(s, i + 4, top - ph + 5, BONE[2], 0.5); }
     }
   }
-  return { s, x: foot.x, y: foot.y };
+  return { s, x: foot.x + TX, y: foot.y + TY, dz: G(W, foot.x, foot.y) - W.heightAt(foot.x + TX, foot.y + TY) };
 }
 
 // ============================================================ the castle's pieces (world items)
@@ -220,15 +234,15 @@ function gatePrims(G, h) {                                          // two half-
 function keepPrims() {
   // the throne-tower: square, very tall, its crown broken down in steps toward the shade, gutted (dark within), witch-lit
   // lancets on its west and south faces, ivy up the west, the great black banner on its highest corner
-  const top = (x, y) => { const u = (x - 1022.5) / 6, v = (y - 1092.5) / 5;
+  const top = (x, y) => { const u = (x - 1022.5) / 6, v = (y - 1108.5) / 5;
     return 92 - Math.round(Math.max(0, u - 0.35) * 26) - Math.round(Math.max(0, v - 0.55) * 14) - (h2(Math.round(x * 4), 5, 991) > 0.75 ? 2 : 0); };
   const L = [];
-  for (const [kk, f] of [[30, 0.25], [46, 0.55], [62, 0.35], [72, 0.7]]) L.push({ x: 1022.5 + 6 * f, y: 1097.8, r: 0.3, k0: kk, k1: kk + 4, c: WITCH, lk: 1 });
-  for (const [kk, f] of [[38, 0.3], [56, 0.65], [70, 0.45]]) L.push({ x: 1022.6, y: 1092.6 + 5 * f, r: 0.3, k0: kk, k1: kk + 3, c: WITCH, lk: 1 });
-  L.push({ x: 1025.5, y: 1097.8, r: 0.55, k0: 0, k1: 5, c: HOLE, lk: 0.05 });                       // the door, black within
-  const ivy = { x: 1022.6, y: 1095, r: 2.4, k0: 4, k1: 40, c: MOSS[2], lk: 0.5 };
+  for (const [kk, f] of [[30, 0.25], [46, 0.55], [62, 0.35], [72, 0.7]]) L.push({ x: 1022.5 + 6 * f, y: 1113.8, r: 0.3, k0: kk, k1: kk + 4, c: WITCH, lk: 1 });
+  for (const [kk, f] of [[38, 0.3], [56, 0.65], [70, 0.45]]) L.push({ x: 1022.6, y: 1108.6 + 5 * f, r: 0.3, k0: kk, k1: kk + 3, c: WITCH, lk: 1 });
+  L.push({ x: 1025.5, y: 1113.8, r: 0.55, k0: 0, k1: 5, c: HOLE, lk: 0.05 });                       // the door, black within
+  const ivy = { x: 1022.6, y: 1111, r: 2.4, k0: 4, k1: 40, c: MOSS[2], lk: 0.5 };
   return [polyPrim(KEEP, { h: top, hollow: { rim: 0.6, drop: 4 }, cren: false, top: "rubble", marks: [...L, ivy],
-    banner: { x: 1022.875, y: 1093.125, h: 16, big: true } })];
+    banner: { x: 1022.875, y: 1109.125, h: 16, big: true } })];
 }
 function hallPrims() {
   const { x0, x1, y0, y1 } = HALL, th = 0.8, H = 17, gab = 11;
@@ -283,7 +297,7 @@ const MEMO = new WeakMap();
 function itemsFor(W, lw) {
   let m = MEMO.get(W); if (!m) MEMO.set(W, (m = {}));
   if (m[lw]) return m[lw];
-  const out = [], add = (r, id, extra = {}) => { if (r) out.push({ x: r.x, y: r.y, s: r.s, foot: 0.6, shadow: 1, id: OWNER + ":" + id, ...extra }); };
+  const out = [], add = (r, id, extra = {}) => { if (r) out.push({ x: r.x, y: r.y, dz: r.dz, s: r.s, foot: 0.6, shadow: 1, id: OWNER + ":" + id, ...extra }); };
   // --- the upper ward: curtain runs between its towers (an inner gate on the south run), the throne hall, the throne-tower
   const tR = (P, T, i) => T.find((t) => t[0] === P[i][0] && t[1] === P[i][1]);
   for (let i = 0; i < UP.length; i++) {
@@ -326,17 +340,18 @@ function itemsFor(W, lw) {
     for (let r = 0, y = gy0 + 2.5; y < gy1 - 1; r++, y += 2.2) for (let c = 0, x = gx0 + 1.5 + (r & 1) * 0.6; x < gx1 - 1; c++, x += 1.55) {
       if (sdPoly(GRAVES, x, y) < 1.2 || h2(c, r, 962) < 0.1 || rankCut(c, r, x)) continue;
       const gx = x + (h2(c, r, 963) - 0.5) * 0.3;
-      out.push({ x: gx, y, s: grave(c * 7 + r * 3, lw), foot: 0.2, shadow: 1, id: OWNER + ":grave" }); } }
+      out.push({ x: gx + TX, y: y + TY, s: grave(c * 7 + r * 3, lw), foot: 0.2, shadow: 1, id: OWNER + ":grave" }); } }
   // --- dead trees on the dust, never on a way, a wall, the crag face, the graves or the water
-  for (let cj = Math.floor(1080 / 3.2); cj <= Math.floor(1166 / 3.2); cj++) for (let ci = Math.floor(1000 / 3.2); ci <= Math.floor(1100 / 3.2); ci++) {
+  for (let cj = Math.floor(1096 / 3.2); cj <= Math.floor(1166 / 3.2); cj++) for (let ci = Math.floor(1000 / 3.2); ci <= Math.floor(1100 / 3.2); ci++) {
     if (h2(ci, cj, 4402) > 0.2) continue;
     const x = (ci + 0.2 + 0.6 * h2(ci, cj, 4403)) * 3.2, y = (cj + 0.2 + 0.6 * h2(ci, cj, 4404)) * 3.2, dc = sdPoly(CLAIM, x, y);
     const inOW = sdPoly(OW, x, y) > 2.5 && dSegs(PATH, x, y) > 2.5 && SHELLS.every(([sx, sy]) => Math.hypot(x - sx, y - sy) > 3.5);
     if (dc < 1.5 || dustAt(W, x, y) < 0.5 || (sdPoly(OW, x, y) > -2.5 && !inOW) || sdPoly(UP, x, y) > -3 || sdPoly(GRAVES, x, y) > -1.5) continue;
     if (inOW && h2(ci, cj, 4405) > 0.35) continue;
-    if (W.waterAt(x, y) || W.waterAt(x, y + 1) || Math.abs(W.heightAt(x, y - 1) - W.heightAt(x, y + 1)) > 0.9) continue;
-    if (W.kit.sites.hidesStop(W, x, y, 18, 13) || (MM && MM.onWay(W, x, y, 1.4))) continue;
-    out.push({ x, y, s: deadTree(ci * 31 + cj, lw), foot: 0.5, shadow: 1, id: OWNER + ":tree" });
+    const X = x + TX, Y = y + TY;
+    if (plinth(x, y) > 0.05 || W.waterAt(X, Y) || W.waterAt(X, Y + 1) || W.waterAt(X, Y - 2) || Math.abs(W.heightAt(X, Y - 1) - W.heightAt(X, Y + 1)) > 0.9) continue;
+    if (W.kit.sites.hidesStop(W, X, Y, 18, 13) || (MM && MM.onWay(W, X, Y, 1.4))) continue;
+    out.push({ x: X, y: Y, s: deadTree(ci * 31 + cj, lw), foot: 0.5, shadow: 1, id: OWNER + ":tree" });
   }
   m[lw] = out; return out;
 }
@@ -351,10 +366,10 @@ function dustAt(W, x, y) {
   const cd = coreD(x, y);
   // the blight's body round the walls, and its fingers and patches reaching out over the fen (up to ~30 units)
   let w = Math.max(sstep(-12, -3, cd + jit), sstep(0.56, 0.66, fbm(x * 0.045, y * 0.06, 7130) + (vn(x * 0.3, y * 0.3, 7131) - 0.5) * 0.06) * sstep(-30, -8, cd) * 0.9);
-  w *= sstep(0, 4, dc) * sstep(14, 21, Math.hypot(x - 995, y - 1170));
+  w *= sstep(0, 4, dc) * sstep(14, 21, Math.hypot(x + TX - 995, y + TY - 1170));
   if (w <= 0) return 0;
-  const q = W.roadIx.near(x, y, 7);
-  if (q && q.s) { const s = q.s, dx = s.bx - s.ax, dy = s.by - s.ay, cr = (dx * (y - s.ay) - dy * (x - s.ax)) / (Math.hypot(dx, dy) || 1);
+  const q = W.roadIx.near(x + TX, y + TY, 7);
+  if (q && q.s) { const s = q.s, dx = s.bx - s.ax, dy = s.by - s.ay, cr = (dx * (y + TY - s.ay) - dy * (x + TX - s.ax)) / (Math.hypot(dx, dy) || 1);
     w *= sstep(0.3, 2.2, cr); }                                      // cr > 0: east of the northbound march (the castle's side)
   return w;
 }
@@ -373,21 +388,24 @@ function gravePlot(x, y) {
 function dustLayer(S, W) {
   const [bx0, by0, bx1, by1] = boxOf(CLAIM), L3 = S.sun.L[2], lw = sunLeft(S.sun);
   for (let j = 0; j < S.gh; j++) {
-    const y = S.ys(j); if (y < by0 || y > by1) continue;
+    const y = S.ys(j) - TY; if (y < by0 || y > by1) continue;          // x, y: the fortress's own frame
     for (let i = 0; i < S.gw; i++) {
-      const x = S.xs(i); if (x < bx0 || x > bx1) continue;
+      const x = S.xs(i) - TX; if (x < bx0 || x > bx1) continue;
       const k = j * S.gw + i; if (!S.land[k] || S.kind[k]) continue;
-      const w = dustAt(W, x, y);
+      const pl = plinth(x, y); if (pl > S.h[k]) S.h[k] = pl;         // the crag stands up through the projection
+      let crag = S.slope[k] > 0.55;
+      if (pl > 0.05) { const e = 0.4, gx = G(W, x + e, y) - G(W, x - e, y), gy = G(W, x, y + e) - G(W, x, y - e); crag = Math.hypot(gx, gy) / (2 * e) > 0.55; }
+      let w = dustAt(W, x, y);
+      if (crag) w = Math.max(w, sstep(0, 4, sdPoly(CLAIM, x, y)));     // the step's face beyond the river is the same dry rock
       if (w <= 0.01) continue;
       const q = k * 3, c0 = [S.rgb[q], S.rgb[q + 1], S.rgb[q + 2]];
-      const ax = Math.floor(x * 4), ay = Math.floor(y * 4);
+      const ax = Math.floor((x + TX) * 4), ay = Math.floor((y + TY) * 4);
       let c;
-      const crag = S.slope[k] > 0.55;
       if (crag) {                                                   // the crag under the wards: dry warm-grey rock in ledges, lit from the sun's side
         // (the Hollow's own rock tones, never the dark of water): courses, cracks, a lit lip at its top, scree at its foot
-        const g0 = S.h[k], e = 0.5, gx = W.heightAt(x + e, y) - W.heightAt(x - e, y), gy = W.heightAt(x, y + e) - W.heightAt(x, y - e), gl = Math.hypot(gx, gy) || 1;
+        const g0 = S.h[k], e = 0.5, gx = G(W, x + e, y) - G(W, x - e, y), gy = G(W, x, y + e) - G(W, x, y - e), gl = Math.hypot(gx, gy) || 1;
         const ux = gx / gl, uy = gy / gl;                             // uphill
-        const up = W.heightAt(x + ux * 0.9, y + uy * 0.9) - g0, dn = g0 - W.heightAt(x - ux * 0.9, y - uy * 0.9);
+        const up = G(W, x + ux * 0.9, y + uy * 0.9) - g0, dn = g0 - G(W, x - ux * 0.9, y - uy * 0.9);
         const lit = (lw ? ux : -ux) * 0.7 + uy * 0.55;                // the face's outward normal is -uphill; the light comes from the upper left / right
         const hh = g0 * 1.35 + (vn(x * 0.6, y * 0.25, 7120) - 0.5) * 1.1, f = hh - Math.floor(hh);
         let t = 3.3 + lit * 1.6 + (h2(ax, ay, 7121) - 0.5) * 0.7 + (fbm(x * 0.3, y * 0.3, 7127) - 0.5) * 1.2;
@@ -432,7 +450,7 @@ function dustLayer(S, W) {
           }
         }
         // a scree fan at the crag's foot: fallen stones spilt out onto the dust
-        { const hu = W.heightAt(x, y - 1.6) - S.h[k];
+        { const hu = G(W, x, y - 1.6) - S.h[k];
           if (hu > 1.6 && h2(ax, ay, 7129) > 0.55 - Math.min(0.3, (hu - 1.6) * 0.08)) c = h2(ax >> 1, ay >> 1, 7130) > 0.45 ? CRAG[6] : CRAG[3]; }
         // the graves: each rank a low mound of turned dark earth
         const gp = gravePlot(x, y);
@@ -453,21 +471,12 @@ export default {
   region: "hollow",
   build(W, M) {
     MM = M;
-    M.claim(W, { pts: CLAIM, noTrees: true }, OWNER);
-    M.addWay(W, { pts: WAY, kind: "lane", hw: 1.1, owner: OWNER });
-    // ONE bridge over the Dust Water on the path's own line (x 1020.8, heading north): the wet run found from the
-    // world's water, the deck the path continued (its width), shore to shore, a single span (no pier in the channel)
-    let y0 = null, y1 = null;
-    for (let y = 1124; y >= 1104; y -= 0.25) if (W.waterAt(1020.8, y)) { if (y1 === null) y1 = y; y0 = y; }
-    if (y1 !== null && W.kit.roads && W.kit.roads.bridge) {
-      const bi = W.kit.roads.bridge(W, { x: 1020.8, y: (y0 + y1) / 2, ang: -Math.PI / 2, span: y1 - y0 + 0.6, hw: 1.15, mat: "stone", ch: "hollow", owner: OWNER });
-      const b = W.bridges[bi];                                       // the roads layer paints a deck only under a way: the lane over it
-      M.addWay(W, { pts: [[b.ax, b.ay], [b.bx, b.by]], kind: "lane", hw: 1.15, owner: OWNER });
-    }
+    M.claim(W, { pts: CLAIM.map(([x, y]) => [x + TX, y + TY]), noTrees: true }, OWNER);
+    M.addWay(W, { pts: WAY_W, kind: "lane", hw: 1.1, owner: OWNER });
   },
   layers: [{ name: "dust", before: "roads", fn: dustLayer }],
   sprites(Q, W) {
-    if (Q.x1 < 995 || Q.x0 > 1100 || Q.y1 < 1078 || Q.y0 > 1170) return;
+    if (Q.x1 < 995 + TX || Q.x0 > 1100 + TX || Q.y1 < 1095 + TY || Q.y0 > 1170 + TY) return;
     const lw = sunLeft(Q.sun);
     W.kit.sites.emit(Q, itemsFor(W, lw));
   },
