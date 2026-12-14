@@ -284,7 +284,7 @@ const FOOT_UP = [".aJlJa.", "aJJlJja", "ajJJjja", ".aaaaa."];      // lifted: ri
 // shows), the planted leg stays straight under its hip, the hips shift a pixel over the planted foot, and the hands
 // rise and fall 2 px against the legs. V.hem = which side's hem lifts over the raised knee (0 none).
 const liftLegs = (V) => {
-  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1);
+  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1) * 0.4;   // owner: "she rocks just a bit too much side to side" toward / away: the shift over the planted foot 1 -> 0.4 px, the view's sway 0.55 -> 0.2
   for (const l of V.legs) {
     l.hip = [l.hip[0] + shift, l.hip[1]];
     // a lifted foot rises straight up under its own hip, a hair OUT (never tucked in toward the centre line: pigeon-toed)
@@ -353,15 +353,17 @@ const softFront = (sh, N, z, tx, ty) => {
   const root = [hx + 4.5, hy - 5], mid = [hx + 5.5 - tx * 0.25, hy - 1.5], tip = [hx + 5.5 - tx * 0.6, hy + 1.5 + ty * 0.6];
   sh.tube([root, mid, tip], [2, 1.9, 1.3], "hHh", z - 0.4, { body: "hair", weld: 5, lit: () => false });
 };
+// owner: "she rocks just a bit too much side to side in the towards and away walking": view sway 0.55 -> 0.2, the shift over
+// the planted foot x0.4, the cape's side swing halved toward us and from behind, the back mantle no longer jogs on its own
 const drawFront = (sh, F) => {
   softSeam(sh);
-  const V = liftLegs(viewPose(F, BONES, 1, { sway: 0.55, hipW: 3.8, footW: 3.8 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
+  const V = liftLegs(viewPose(F, BONES, 1, { sway: 0.2, hipW: 3.8, footW: 3.8 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const step = Math.sin(F.ph * TAU * 2 - 1.9), t = 1.6 * Math.sin(F.ph * TAU * 2 - 1.3);
   // toward us the cape hangs behind her, longer now (to the back of the knee) and wider at the hem than the shoulders: it
   // shows past both hips and behind the legs, its hem swinging a beat behind the step (the corners lag more than the middle)
   const w2 = Math.sin(F.ph * TAU * 2 - 2.4);
-  sh.poly([[sx - 7.5, C[1] + 1], [sx + 7.5, C[1] + 1], [sx + 9, P[1]], [sx + 9.5 + t * 0.5, P[1] + 8.5 + step * 0.6], [sx + 4 + t * 0.3, P[1] + 9.5 + w2 * 0.6],
-    [sx - 3 + t * 0.3, P[1] + 9.5 - w2 * 0.5], [sx - 9.5 + t * 0.5, P[1] + 8.5 + step * 0.6], [sx - 9, P[1]]], CAPE, 1, { body: "cloak" });
+  sh.poly([[sx - 7.5, C[1] + 1], [sx + 7.5, C[1] + 1], [sx + 9, P[1]], [sx + 9.5 + t * 0.25, P[1] + 8.5 + step * 0.6], [sx + 4 + t * 0.15, P[1] + 9.5 + w2 * 0.6],
+    [sx - 3 + t * 0.15, P[1] + 9.5 - w2 * 0.5], [sx - 9.5 + t * 0.25, P[1] + 8.5 + step * 0.6], [sx - 9, P[1]]], CAPE, 1, { body: "cloak" });
   sh.stamp(QUIVER, sx - 9, C[1] + 0.5 + by, 1.5, { ax: 3, ay: 11 });
   const [aN, aF] = V.arms;
   // the bow upright in the far fist, at her side; the fist rises and falls a pixel with the arm's swing
@@ -413,7 +415,7 @@ const FOOT_B = [".aJlJa.", "aJJlJja", "ajJJjja", ".aaaaa."];               // a 
 const FOOT_BUP = [".aJlJa.", "ajlllja", ".aaaaa."];                           // lifted: the sole shows
 const drawBack = (sh, F) => {
   softSeam(sh);
-  const V = liftLegs(viewPose(F, BONES, -1, { sway: 0.55, shW: 8.2, hipW: 3.8, footW: 3.8 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
+  const V = liftLegs(viewPose(F, BONES, -1, { sway: 0.2, shW: 8.2, hipW: 3.8, footW: 3.8 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const [aN, aF] = V.arms;                                       // aN on screen-right (her right), aF screen-left (the bow)
   // owner: "from behind her left arm is behind the cape, it should be pretty hidden. Same with right, could be more
   // hidden." Both arms hang in close under the cape (drawn, at a lower depth); only the bow fist shows, at the cape's
@@ -443,7 +445,7 @@ const drawBack = (sh, F) => {
   // the hem (her shoulders + 2), three long folds as stripes (a lit edge on the upper left of each, a dark trough beside it)
   // that sway with the stride, and an uneven hem: the fold tips hang lower than the hollows between, the corners at
   // different heights, the whole hem tilting a beat behind the legs (the side over the stepping leg lower)
-  const hs = 1.8 * Math.sin(F.ph * TAU - 1.6), hs2 = Math.sin(F.ph * TAU * 2 - 2.2), cx = sx, C1 = sk.C[1], hy = P[1] + 8.5;
+  const hs = 0.9 * Math.sin(F.ph * TAU - 1.6), hs2 = Math.sin(F.ph * TAU * 2 - 2.2), cx = sx, C1 = sk.C[1], hy = P[1] + 8.5;
   const tilt = 0.9 * Math.sin(F.ph * TAU - 2.2);                   // + : her right (screen-right) hangs lower
   const kl = V.hem < 0 ? -1 : 0, kr = V.hem > 0 ? -1 : 0;        // the corner over a lifted knee rides up a pixel
   const hemY = (x) => hy + tilt * (x / 10);
@@ -461,7 +463,7 @@ const drawBack = (sh, F) => {
   }
   // the mantle (rows 7-14: the short shoulder capelet, the tunic's green) and the quiver over the cape; below the mantle
   // round 22's back drawing is already the cape: its rows are recoloured to the cape's green and the poly carries them on
-  sh.stamp(BK_MANT, sx + Math.round(Math.sin(F.ph * TAU) * 0.6), sk.C[1], 5.1, { ax: 9, ay: 11 });
+  sh.stamp(BK_MANT, sx, sk.C[1], 5.1, { ax: 9, ay: 11 });
   // the ponytail swings a beat behind the step, side to side
   const sw = Math.sin(F.ph * TAU - 1.2), tx = sw > 0.45 ? 1 : sw < -0.45 ? -1 : 0, ty = Math.sin(F.ph * TAU * 2 - 1.9) > 0.5 ? 1 : 0;
   // the ponytail: a chain from under the tie, its tip thrown 2-3 px side to side and lifted a beat after each step

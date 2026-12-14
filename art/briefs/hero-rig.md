@@ -353,6 +353,7 @@ Then: "could you make her boots a bit darker brown too" -> boots and feet their 
 Then: "they are boots so the part that goes up as well. Think like riding boots. below the kneee" -> `boot()` (both files) runs from 15% down the shin (just under the knee) to the ankle, light cuff on top. The lead did it.
 Then: "Make her pants meet it. It kinda looks like she has leg showing?" -> the trousers were the bow's tan leather (n / N / b) and read as skin; now their own cool grey-brown cloth `#2f2b2e / #544a4a / #72655f` (letters p / P / t) in every leg tube, both files. The lead did it.
 Then: "CAN YOU MAKE THE COWL a bit of a darker shade of green too? Theres like a line between it and the cape" -> the artist: cowl its own green `#22473a / #356849 / #57895a` (letters w / W / u; `cowlize` repaints the stamps), and `softSeam` turns any navy pixel lying wholly between cowl and cape into the cape's dark tone (the seam showed from behind; side / front the two do not touch). Tunic, sleeves, hat keep their greens.
+Then: "she rocks just a bit too much side to side in the towards and away walking animations" -> the lead: viewPose sway 0.55 -> 0.2, liftLegs' planted-foot shift x0.4, the cape's side swing halved (front t*0.25, back hs 0.9), the back mantle stamp no longer jogs on its own. Measured drift from behind 2.5 -> ~1.2 px; toward us the belt holds still.
 Aldric's page rebuilt as Wren's (owner, relayed by the handover session: "pull up the character animation sheet like wrens"):
 `hero-rig-page.mjs ... prev=v12 notes=art/briefs/hero-rig-notes-aldric-1.json` filtered to his two sections, same Artifact
 (https://claude.ai/artifact/Dm6qs4RFW63379xU75JX3w): game today | before this session (`-v12`) | now, size / speed controls.
@@ -497,3 +498,6 @@ Owner: "lighten up the steel, and yes feet look good! almost there. A little les
 back to Hale's lighter tones; front / back 2-3 px narrower, still one solid block).
 Done (artist resumed, reviewed): legs in Hale's light steel (Aldric's shape kept); toward / away ~2 px narrower (stance 4.3 -> 3.7 a side, arms
 and pauldrons 0.5 in, trunk block 7.6 -> 7.1, skirt 7.2 -> 6.9, cape edge ~0.7 in), still one solid block. Republished (notes -hale-6.json).
+Owner: "can you make them narrower still? dowsnt look like much changed." Done: toward / away ~15-20% slimmer (cloth span front ~20 -> ~17,
+back ~23 -> ~20; pauldrons and arms ~1.3 in a side, trunk block 14.2 -> 12, skirt 6.0 a side, cape edge ~2 in, stance 3.4). LESSON: a width
+change under ~3 px does not read to the owner; show a before | after pair. Republished (notes -hale-7.json).
