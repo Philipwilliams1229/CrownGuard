@@ -132,27 +132,36 @@ const FOOT_B = ["aSSssa", "aNNNna", "aaaaaa"];
 // ---- the mace, drawn every frame from the fist along angle a (from upright, + toward screen right) ----
 export const drawMace = (sh, hd, a, z) => {
   if (globalThis.OSRIC_MACE) return globalThis.OSRIC_MACE(sh, hd, a, z);   // a mace design trial (concept/hero-rig-osric-mace-<x>.js) swaps the drawing in
+  // Osric's session, mace round (owner, 2026-12-14: "go with the morning star, but make the spikes just like 1 px shorter,
+  // and put one in the middle facing us as well"; art/briefs/osric-mace.md, design B, record concept/hero-rig-osric-mace-b.js):
+  // a SPIKED MORNING STAR in today's gold and white. Today's pale steel ball (m / L / V, light on the upper left) with five
+  // gold cone spikes (g / G, Y points; ~2 px out of the ball, 2-3 px wide at the root) on uneven diagonals, a sixth seen
+  // end-on in the middle of the ball's face (a gold point, Y lit upper left, g shade and the navy line on its lower right),
+  // a gold collar, the wooden haft, the gold butt. Navy line round ball and spikes.
+  // Spike angles from the head's outward axis: -42, 22, 64, 116, -114. Odd count, none within 20 deg of the haft's line or
+  // square to it, no two near-opposite pairs at right angles: no "+" or "x" at any swing angle (no religious marks). The
+  // ball is round, so the head is the same from the side, toward us and away.
   const d = [Math.sin(a), -Math.cos(a)], n = [-d[1], d[0]];
   const B = (t, s = 0) => [hd[0] + d[0] * t + n[0] * s, hd[1] + d[1] * t + n[1] * s];
-  sh.rod(B(-3.2), B(11), "Ni", z);                                      // the haft: brown wood
+  sh.rod(B(-3.2), B(11), "Ni", z);                                      // the haft: brown wood, through the fist
   sh.tube([B(-3.9), B(-3.8)], 1.4, "gGY", z + 0.01);                    // the gold butt below the fist
-  // fourth pass, owner: "osrics mace looks a lot less like a mace". Now the game's (fig-friar.js): a squat ROUND STEEL
-  // ball, pale grey-blue with its light on the upper left, standing out of the brown robe; short gold points round it
-  // (1-2 px out, six of them at 60 degrees, none on the haft's line, so nothing lines up into a cross); an iron collar.
-  // A ball has one shape from every side: toward us and away it is the same squat head.
-  sh.tube([B(10.8), B(11.8)], 1.9, "dmm", z + 0.02);                    // the iron collar
-  // Osric's session (owner: "can you give his mace an outline? kinda reads like a shiny ball"): the head has the figure's navy
-  // line round its whole outside, the gold points included (each point outlined, sitting on the ball's line), the ball grown
-  // half a pixel so the steel inside the line stays as big as before; glows and halos stay outside the line
+  sh.tube([B(10.6), B(11.8)], 1.7, "gGY", z + 0.02);                    // the short gold collar
   const c = B(15.2);
-  for (let k = 0; k < 6; k++) {
-    const q = ((30 + 60 * k) * Math.PI) / 180, u = [Math.cos(q) * d[0] + Math.sin(q) * n[0], Math.cos(q) * d[1] + Math.sin(q) * n[1]];
-    const p0 = [c[0] + u[0] * 3.0, c[1] + u[1] * 3.0], p1 = [c[0] + u[0] * 4.5, c[1] + u[1] * 4.5];
-    sh.tube([p0, [c[0] + u[0] * 5.3, c[1] + u[1] * 5.3]], [1.7, 1.25], "aaa", z + 0.022, { noLine: true });   // its navy line
-    sh.tube([p0, p1], [1.25, 0.8], "gGY", z + 0.025, { lit: () => true, noLine: true });              // the bright gold inside it
+  for (const deg of [-42, 22, 64, 116, -114]) {
+    const q = (deg * Math.PI) / 180, u = [Math.cos(q) * d[0] + Math.sin(q) * n[0], Math.cos(q) * d[1] + Math.sin(q) * n[1]];
+    const at = (r) => [c[0] + u[0] * r, c[1] + u[1] * r];
+    const side = (r, w) => [c[0] + u[0] * r + u[1] * w, c[1] + u[1] * r - u[0] * w];   // w across the spike
+    sh.poly([side(2.2, -2.1), side(2.2, 2.1), at(6.3)], "aaa", z + 0.022, { noLine: true });   // the spike's navy line
+    sh.poly([side(2.8, -1.25), side(2.8, 1.25), at(5.5)], "gGG", z + 0.025, { noLine: true }); // its gold cone
+    sh.dot(...at(4.7), "Y", z + 0.026);                                                        // its pale gold point
+    sh.dot(...at(5.3), "Y", z + 0.026);
   }
+  const ci = Math.round(sh.gx(c[0])), cj = Math.round(sh.gy(c[1]) - 0.0001);
+  const STUD = { "0,0": "Y", "1,0": "G", "0,1": "G", "1,1": "g", "2,1": "a", "1,2": "a", "2,2": "a" };   // the spike toward us, end-on
   sh.tube([c, [c[0] + 0.01, c[1]]], 3.6, "mLL", z + 0.03, { lit: () => true, tone: (i, j, ch) => {
-    const gx = sh.gx(c[0]), gy = sh.gy(c[1]);                            // the steel ball: a highlight on its upper left
+    if (ch === "a") return ch;
+    const st = STUD[`${i - ci},${j - cj}`]; if (st) return st;
+    const gx = sh.gx(c[0]), gy = sh.gy(c[1]);                            // the steel ball: its light on the upper left
     return i - gx < -0.4 && j - gy < -0.4 && i - gx > -2.9 && j - gy > -2.9 ? "V" : ch; } });
   return B(15.4);
 };

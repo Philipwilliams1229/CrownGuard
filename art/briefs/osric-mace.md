@@ -53,3 +53,7 @@ its gold points: on the design's points / flange edges / spikes / bands / studs,
 No dark iron head any more. Same checks; compare beside today's (`rigosric`) at game size: it must read as gold and white like today's.
 Round 2 DONE (each artist resumed): A white column + gold-edged flanges; B white ball + five gold spikes (Y tips), gold collar; C white
 club + gold bands and studs, wooden haft. All "checks ok", reviewed; mace page republished (today | A | B | C). Awaiting the pick.
+PICKED (owner: "go with the morning star, but make the spikes just like 1 px shorter, and put one in the middle facing us as well"):
+B, spikes 1 px shorter (line to 6.3, gold to 5.5 from the ball's centre), a sixth spike end-on in the ball's middle (a 2x2 gold point,
+navy edge lower right). It IS `drawMace` in `concept/hero-rig-osric.js` now (board and cut); `-mace-b.js` re-exports it as the record;
+`-mace-a.js` / `-mace-c.js` are reference only. Osric's page republished (game | `-v18` | new).
