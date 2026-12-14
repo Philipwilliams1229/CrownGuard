@@ -63,7 +63,7 @@ const segD = (pts, x, y) => { let d = 1e9; for (let n = 1; n < pts.length; n++) 
 // point that stands in or by the river / mere is pushed to the Marshal's side (east, then south), so the water is the
 // wall's moat; the first and last points stay in the sea (the sea towers' feet), so no man walks round either end.
 const WALL_PTS = [[720, 982], [711, 990], [690, 1004], [664, 1030], [643, 1058], [618, 1074], [604, 1088], [588, 1093], [570, 1095], [553, 1096]];
-const SEA_OUT = 2.2;   // how far into the water each end's sea tower stands
+const SEA_OUT = [2.2, 7.2];   // how deep in the water (shore distance) each end's sea tower stands: north, south
 function wallPts(W) {
   const pl = W.L && (W.L.places || []).find((p) => p.name === "The Marshal's Wall");
   return pl && Array.isArray(pl.pts) && pl.pts.length > 1 ? pl.pts : WALL_PTS;
@@ -83,8 +83,14 @@ function wallLine(W) {
   let i0 = D.findIndex((q) => !sea(q[0], q[1])), i1 = D.length - 1; while (i1 > 0 && sea(D[i1][0], D[i1][1])) i1--;
   if (i0 < 0 || i1 <= i0) return [];
   const raw = [];
-  const seaEnd = (i, dir) => { const [x, y, ux, uy] = D[i]; return [x - ux * dir * SEA_OUT, y - uy * dir * SEA_OUT]; };
-  raw.push(seaEnd(i0, 1));
+  // walk out from the last dry point until the water is SEA_OUT[end] deep in shore distance (past the painted strand:
+  // the bay's south end is a broad wet beach, the Hoarfirth's north end a narrow cliff foot), at most 16 units
+  const seaEnd = (i, dir, want) => {
+    const [x, y, ux, uy] = D[i];
+    let t = 0.5; while (t < 16 && !(W.at(x - ux * dir * t, y - uy * dir * t).shore <= -want)) t += 0.5;
+    return [x - ux * dir * t, y - uy * dir * t];
+  };
+  raw.push(seaEnd(i0, 1, SEA_OUT[0]));
   for (let i = i0; i <= i1; i++) {
     let [x, y, ux, uy] = D[i];
     const ex = uy, ey = -ux;                 // the Marshal's side: right of the line's travel (east, then south)
@@ -93,7 +99,7 @@ function wallLine(W) {
     if (k >= 30) continue;
     raw.push([x, y]);
   }
-  raw.push(seaEnd(i1, -1));
+  raw.push(seaEnd(i1, -1, SEA_OUT[1]));
   // smooth the inner points (three passes), then keep a vertex every ~5 units (the ends kept)
   let P = raw;
   for (let p = 0; p < 3; p++) P = P.map((q, i) => (i < 2 || i > P.length - 3 ? q : [(P[i - 1][0] + 2 * q[0] + P[i + 1][0]) / 4, (P[i - 1][1] + 2 * q[1] + P[i + 1][1]) / 4]));
@@ -114,7 +120,8 @@ function gateDist(line) {
     if (d < best) { best = d; at = acc + L * t; }
     acc += L;
   }
-  return best < 6 ? at : null;
+  if (best >= 6) return null;
+  return Math.floor(at / 13) * 13 + 6.5;   // midway between two of the wall's drums (towerEvery 13), so no drum stands in the arch
 }
 const bboxOf = (P, m) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, y] of P) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); } return [a - m, b - m, c + m, d + m]; };
 

@@ -18,7 +18,8 @@ import { tower, wallRun, emit } from "../kit/sites.js";
 const OWN = "place:crown-kingsgate";
 const GUIDE = [[955, 566], [981, 614]];    // fallback if the layout entry is missing
 const FALL = [989, 574];                   // the fall's lip (water.js); the wall stands downstream of it
-const RISE = 9;                            // a side ends once the ground stands this far above its bank (the cliff top)
+const RISE = 12;                           // a side ends once the ground stands this far above its bank (the cliff top)
+const BOOM = 1.5;                          // the boom's offset downstream of the towers' line
 const SLATE = hx("#24222c");
 const IRON = R("#1c1c22", "#2e2e36", "#4a4a56", "#6c6c7a");
 
@@ -51,11 +52,11 @@ function plan(W) {
     const tb = t;
     const hb = W.heightAt(cx + ux * (tb + 1), cy + uy * (tb + 1));
     while (t < 45 && W.heightAt(cx + ux * t, cy + uy * t) < hb + RISE) t += 0.5;
-    const te = Math.min(t + 2, 48), t0 = tb + 1.2;
+    const te = Math.min(t + 2, 48), t0 = tb + 1.0;
     const pts = [];
     for (let s = t0; s < te; s += 2) pts.push([cx + ux * s, cy + uy * s]);
     pts.push([cx + ux * te, cy + uy * te]);
-    sides.push({ ux, uy, tb, te, foot: [cx + ux * (tb + 1.6), cy + uy * (tb + 1.6)], pts: pts.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]) });
+    sides.push({ ux, uy, tb, te, foot: [cx + ux * (tb + 1.0), cy + uy * (tb + 1.0)], pts: pts.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]) });
   }
   // the two banks' half-widths: the crossing's true middle sits between the banks
   const mid = (sides[0].tb - sides[1].tb) / 2, c = [cx + px * mid, cy + py * mid];
@@ -87,7 +88,10 @@ function slate(s, k = 0.3) {
 // in two tones, a dark line of shadow under it on the water. Built at 4 px in absolute art px, anchored on the river's
 // middle (so its foot sorts with the towers).
 function chainSprite(W, P) {
-  const [A, B] = [P.sides[0].foot, P.sides[1].foot], C = P.c, H = (x, y) => W.heightAt(x, y);
+  // slung from iron rings on the towers' DOWNSTREAM faces (BOOM units down the flow), so it hangs in front of the river
+  // and clear of the south tower's body, which stands nearer the camera
+  const [fx, fy] = P.f, off = (q) => [q[0] + fx * BOOM, q[1] + fy * BOOM];
+  const A = off(P.sides[0].foot), B = off(P.sides[1].foot), C = off(P.c), H = (x, y) => W.heightAt(x, y);
   const pr = ([x, y], up = 0) => [x * 4, (y - H(x, y) * LIFT) * 4 - up];
   const [ax, ay] = pr(A, 4), [bx, by] = pr(B, 4), [cx0, cy0] = pr(C, 0);
   const n = Math.ceil(Math.hypot(bx - ax, by - ay)) * 2, pts = [];
@@ -119,12 +123,19 @@ function kingsgateSprites(Q, W) {
   if (!items) {
     items = [];
     P.sides.forEach((sd, i) => {
-      for (const it of wallRun(sd.pts, "crown", { W, px: Q.px, sun, h: 10, thick: 1.2, towerR: 4, towerEvery: 13, gates: false, key: "kingsgate:wall" + i, id: "kingsgate:wall" + i }))
-        items.push({ ...it, s: it.native ? slate(it.s) : slate(it.s, 0.3) });
-      // the water tower on the bank: broader and taller than the curtain's drums, the crown's banner on it
-      items.push({ x: sd.foot[0], y: sd.foot[1] + 0.2, s: slate(tower("crown", { r: 5, h: 20, top: "flat", banner: true, sun }), 0.26), foot: 1.2, shadow: 0.5, id: "kingsgate:watertower" });
+      // the curtain (its drums placed here, so none doubles the water tower on the bank)
+      for (const it of wallRun(sd.pts, "crown", { W, px: Q.px, sun, h: 10, thick: 1.2, towers: false, gates: false, key: "kingsgate:wall" + i, id: "kingsgate:wall" + i }))
+        items.push({ ...it, s: slate(it.s) });
+      const L = Math.hypot(sd.pts[sd.pts.length - 1][0] - sd.pts[0][0], sd.pts[sd.pts.length - 1][1] - sd.pts[0][1]);
+      const drums = [L]; for (let a = 9; a < L - 5; a += 9) drums.push(a);
+      for (const a of drums) {
+        const x = sd.pts[0][0] + sd.ux * a, y = sd.pts[0][1] + sd.uy * a;
+        items.push({ x, y: y + 0.05, s: slate(tower("crown", { r: 4, h: 16, top: "cone", sun }), 0.3), foot: 1, id: "kingsgate:tower" });
+      }
+      // the water tower on the bank: squat and broad (the near one must not hide the river), the crown's banner on it
+      items.push({ x: sd.foot[0], y: sd.foot[1] + 0.2, s: slate(tower("crown", { r: 5, h: 15, top: "flat", banner: true, sun }), 0.26), foot: 1.2, shadow: 0.5, id: "kingsgate:watertower" });
     });
-    items.push({ x: P.c[0], y: P.c[1], s: chainSprite(W, P), foot: 0.2, shadow: 0, onRoad: true, id: "kingsgate:chain" });
+    items.push({ x: P.c[0] + P.f[0] * BOOM, y: P.c[1] + P.f[1] * BOOM, s: chainSprite(W, P), foot: 0.2, shadow: 0, onRoad: true, id: "kingsgate:chain" });
     ITEMS.set(key, items);
   }
   emit(Q, items);
