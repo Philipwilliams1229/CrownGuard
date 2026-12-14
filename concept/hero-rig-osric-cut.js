@@ -21,7 +21,7 @@
 // and point blend from it into their guard-based keys and back (fromIdle), so every one-shot starts and ends on the idle.
 import { R, bake, checkSide, straightWalk } from "./hero-rig.js";
 import {
-  LEGEND as LB, FX as FXB, BONES as BB, HEAD, HEAD_BLINK, CHEST, BELT, BOOK, FIST, HABIT, sleeve, skirt, rope, drawMace,
+  LEGEND as LB, FX as FXB, BONES as BB, HEAD, HEAD_BLINK, CHEST, CAPE_S, BELT, BOOK, FIST, HABIT, sleeve, skirt, rope, drawMace,
   maceAt, GUARD, GRIP, IDLE_POSE, checkSideArm, HANG, SIDE as BOARD, grow, spread,
 } from "./hero-rig-osric.js";
 
@@ -125,6 +125,10 @@ const drawCut = (sh, F, o) => {
   // the near upper arm (one cloth with the capelet), then the head on the later N, the blink, the mouth
   const sN2 = add(sN, dC), eN2 = add(eN, dC), hd = snap(add(hdN, dC));
   sh.tube([sN2, eN2], [3, 2.7], HABIT, 4.6, { body: "habit", weld: 6 });
+  // the cowl over both shoulders, on the HEAD's beat (dl[1]) and whole pixels: the head's own nod / turn (hx, hy) aside,
+  // it moves with the head on the same frames, never bobbing on its own against it
+  const Lh = late(o.dl[1]), capeAt = [HN[0] - Math.round(Lh.N[0] - Lh.C[0]), HN[1] - Math.round(Lh.N[1] - Lh.C[1])];
+  sh.stamp(CAPE_S, capeAt[0], capeAt[1], 4.65, { ax: 11, ay: 3, body: "habit", fill: HABIT });
   sh.stamp(mouthed(p.blink > 0.5 ? HEAD_BLINK : HEAD, Math.round(p.mouth || 0)), HN[0], HN[1], 6, { ax: 5, ay: 10 });
   // the mace from the snapped fist, under the head when its line would cross the face
   const a = maceAt(sk, F.at(F.ph - (p.beat ?? 0.13))), md = [Math.sin(a), -Math.cos(a)];   // the relaxed carry trails a beat
