@@ -594,3 +594,4 @@ Side face round DONE: all four 0 problems, none sent back (all read as real face
 Owner: "those are all bad haha. A is maybe close but the chin is too long, the mouth is not visible (2px at least) and the nose is too long." -> `concept/hero-rig-wren-face-a2.js` (A's artist): shorter chin, a 2-px rose mouth, a smaller nose.
 A2 done (0 problems): chin a row shorter, 2-px rose mouth, a 1-px upturned nose tip. Face page republished (today | A | A2).
 Side face round 2 DONE (three takes from A2, all 0 problems, none sent back): `-face-a3-1` middle by shape, `-a3-2` rebalanced lower face, `-a3-3` softest profile; nose tip a row higher in all (lash to tip 2 -> 1 rows). Face page republished.
+Owner: "take the middle by shape, but add a few pixels to screen left side of her face, she has too angular of a jaw. And then remove the bump out for her nose." -> `-face-a4.js` (its artist): fuller rounded jaw on the screen-left, no nose bump in the outline.
