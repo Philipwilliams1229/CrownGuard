@@ -444,3 +444,6 @@ Owner on that page, their words: "woah that right arm in attack breaks dramatica
 slightly, but it doesnt need to grab the staff. its also f'ed on the thiunderclap. and chainstorm." and "hair, the top half of her
 hair doesnt move on the walking away animation. Can you fix? and her one strand in the front." `-v14.js` (+ cut) = what they saw.
 The hood's artist on the free arm (main file); the hair artist in a fresh work copy `-hairback.js` (merged by the lead after).
+Done (artist resumed, reviewed playing; notes `art/briefs/hero-rig-notes-hale-3.json`): side walk fist at the belt (~(4.7, -27.3)), march slant 0.48;
+toward us the right fist drawn over the haft every frame; from behind no knee cops, a 1-px line at the knee; attack / 360 sweep / spin: the
+blade's edge leads the swing, turning over edge-on on the gather and settle. Whirlwind row off the page. Republished.
