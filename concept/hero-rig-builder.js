@@ -389,16 +389,16 @@ export const SIDE = {
   // the mason's hop: crouched with the mallet swung back, up with it raised, coming down
   jump: [K([
     { fN: [-1.5, 0], fF: [2, 0], rx: -0.7, drop: 3.6, lean: 0.4, n: [-5, -12.5], f: [4, -14], mal: 2.3 },
-    { fN: [-1.8, 3], fF: [1.5, 4], drop: -0.8, lean: 0.02, n: [-5, -39], f: [5, -39.5], mal: -1.2 },
-    { fN: [-1, 0.8], fF: [1.5, 1.3], lean: -0.04, n: [-4.5, -38.5], f: [6, -36.5], mal: -1.45 },
+    { fN: [-1.8, 3], fF: [1.5, 4], drop: -0.8, lean: 0.02, n: [-5, -39], f: [8.5, -30], mal: -1.2 },
+    { fN: [-1, 0.8], fF: [1.5, 1.3], lean: -0.04, n: [-4.5, -38.5], f: [9, -28], mal: -1.45 },
   ]), "mason"],
   land: [K([
     { fN: [-2.4, 0], fF: [2.6, 0], rx: 0.5, drop: 4.8, lean: 0.5, n: [10.5, -17], f: [6, -12.5], mal: 0.2 },
     { fN: [-2.1, 0], fF: [2.4, 0], rx: 0.25, drop: 2.1, lean: 0.22, n: [6.5, -19], f: [5.5, -15], mal: 0.6 },
   ]), "mason"],
   cheer: [K([
-    { ...FT, drop: 0.5, lean: -0.06, dN: [0.5, -1.5], n: [-4.5, -39], f: [4.5, -38.5], mal: -1.75 },
-    { fN: [-1.1, 1], fF: [2.1, 1], drop: -0.5, lean: -0.06, dN: [0.5, -1.5], n: [-4.3, -40], f: [4.6, -39.5], mal: -1.75 },
+    { ...FT, drop: 0.5, lean: -0.06, dN: [0.5, -1.5], n: [-4.5, -39], f: [8, -27.5], mal: -1.75 },
+    { fN: [-1.1, 1], fF: [2.1, 1], drop: -0.5, lean: -0.06, dN: [0.5, -1.5], n: [-4.3, -40], f: [8.5, -29], mal: -1.75 },
   ]), "mason"],
   climb: [{ n: 4, ms: 600, loop: false, pose: (ph) => { const f = Math.round(ph * 3); return { fN: [-2.5, 0], fF: [2.5, 0], back: 1, cs: f < 2 ? 1 : -1, cm: f % 2 }; } }, "mason"],
 };
