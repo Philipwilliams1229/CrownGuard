@@ -1,8 +1,11 @@
 {
  "rigwrenv14": "Today: the front edge of her face is one straight line, the jaw a square block and both eyes face forward side by side, so it reads like a mask on the side of her head.",
- "rigwrenfacea": "A as you saw it: the chin too long, the mouth not visible, the nose too long.",
+ "rigwrenfacea": "The first try: the chin too long, the mouth not visible, the nose too long.",
  "rigwrenfaceb": "Her head turned fully to the side: one eye, and her brow, nose, lip and chin make the outline, like a face on a coin. Weak spots: the lower cheek is a large plain area, and the line under her jaw is heavy.",
  "rigwrenfacec": "Turned part way toward us: both eyes show (the far one smaller), a little nose that breaks the edge, the mouth toward the far side, a soft chin. The closest to the face you like from the front. Weak spot: the far side of the face is only about 2 pixels wide.",
  "rigwrenfaced": "A focused archer: a low level brow, a lit cheekbone over a shaded hollow, a straight nose, a firm mouth and a clear jaw. Calm and sharp, still young. Weak spot: the brow and lash together darken her green eye a little, and she reads a touch more serious.",
- "rigwrenfacea2": "The chin a row shorter (it still rounds back to the jaw), 2 pixels of rose mouth just under the nose, and the nose a small upturned tip one pixel out. Weak spot: the far eye now sits a pixel in from the edge, so at game size the two eyes look a little more like a front-on pair."
+ "rigwrenfacea2": "The last try: the chin too short, and the nose still long (the cheek had been raised beside it).",
+ "rigwrenfacea31": "The nose tip a row higher, right by the eye, a small bump. The chin reaches A's depth at its front but the jaw turns back at once, so it is a small rounded point under the mouth. Weak spot: at 3x the small chin point can look like a little tuft.",
+ "rigwrenfacea32": "The nose shortened from the top: a small upturned button right under the eye, a row of skin, the mouth, then a short chin that rounds back in. Weak spot: there is one more row between mouth and chin than before, so it may read a touch long again.",
+ "rigwrenfacea33": "The nose only a tiny nub at the bottom of the eye, no bridge line; the lips set into the edge; a soft rounded chin that juts a hair forward and slopes back underneath. Weak spot: the nose does not show at game size at all."
 }

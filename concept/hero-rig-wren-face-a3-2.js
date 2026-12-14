@@ -146,8 +146,13 @@ export const raiseHat = (rows) => {
 // a row shorter (the chin row and its underside one row up, the neck a row longer), the profile soft (no dip at the eyes;
 // the nose one pixel out for one row, the line under it running straight back in at the mouth: a small upturned tip), a
 // 2-px rose mouth just inside the profile edge under the nose, then the chin rounding back to the jaw line.
-const SIDE_FACE = { 11: "..aoohaSSaaSasa..", 12: ".aooHhakkCiSisa..", 13: ".aHHHhakSSSSSSSa.", 14: ".ooHahasSSSmmSa..", 15: "aoHhaaassaSSsa...", 16: ".....aassSaaa....", 17: ".....aassa......." };
-const SIDE_BLINK = { ...SIDE_FACE, 11: "..aoohaSSssSssa..", 12: ".aooHhakkaaSasa.." };
+// FACE A3-2 (owner on A2: "the chin is too short ... the nose is still long"), REBALANCE THE LOWER FACE: the nose shortened
+// from the top down (its tip on the eye row, right under the lash line: a 1-px upturned button, a row higher than A2), the
+// cheek line beside it back where A had it; then a clear row of skin under the nose (its underside a shade pixel), the 2-px
+// rose mouth (A2's), and the chin: its point a row under the mouth, then the next row already turned two pixels back in
+// (a 2-px round under it, closed underneath into the throat): a row longer than A2, but not A's square block.
+const SIDE_FACE = { 11: "..aoohaSSaaSasa..", 12: ".aooHhakkCiSiSSa.", 13: ".aHHHhakSSSSSsa..", 14: ".ooHahasSSSmmSa..", 15: "aoHhaaassaSSsa...", 16: ".....aassSsa.....", 17: ".....aassaa......" };
+const SIDE_BLINK = { ...SIDE_FACE, 11: "..aoohaSSssSssa..", 12: ".aooHhakkaaSaSSa." };
 const faced = (rows, F) => rows.map((r, j) => F[j] ?? r);
 export const HEAD = faced(raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), SIDE_FACE), HEAD_BLINK = faced(raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT)), SIDE_BLINK);
 export const HEAD_AY = 18;
