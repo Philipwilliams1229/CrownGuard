@@ -53,4 +53,7 @@ Notes found while listing:
 - Step 1 (plan): answered 2026-12-14.
 - Step 2 (shared rig helpers): DONE 2026-12-14, `concept/rig-kit.js`; the five heroes bake pixel-identical
   (`scripts/hero-rig-hash.mjs`, 66 clips) and `hero-rig-check` is 0 problems on all ten files.
-- Step 3 (squire pilot): still designs in progress, `art/briefs/squire-design.md`.
+- Step 3 (squire pilot): three still designs `concept/roster-squire-<a|b|c>.js` (each sent back once by the lead;
+  `-v1.js` = before the fix), page "Crownguard: Aldric's Squire, Three Designs"
+  (https://claude.ai/artifact/8tqtLBabAT4FEuiuYtu9tm; `node scripts/concept-page.mjs notes=art/briefs/squire-design-notes.json
+  out=...`). Awaiting the owner's pick. Time so far: about 25 minutes of artist time per option, one fix pass each.
