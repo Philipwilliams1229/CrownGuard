@@ -19,7 +19,7 @@
 // the item list is planned once per world (cached on W) and emitted whole to every window whose rect holds its foot.
 import { R, hx, mix, clamp, h2, vn, bay, dSeg } from "../kit/core.js";
 import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
-import { tower, keep, gate, wallRun, camp, emit, hidesStop } from "../kit/sites.js";
+import { tower, keep, wallRun, camp, emit, hidesStop } from "../kit/sites.js";
 import { houseSprite, hamlet } from "../kit/settle.js";
 import { onWay } from "../world.js";
 
@@ -34,10 +34,15 @@ const RIVER = [[918, 617.25], [910, 622.25], [902, 627.25], [894, 632], [886, 63
 const WALL_A = [[850.0, 636.9], [849.4, 643.6], [850.8, 649.4]];
 const WALL_B = [[850.0, 631.1], [853.5, 624.6], [898.4, 619.9]];
 // the south wall stops either side of the march (so no piece of it stands on the road); our gate fills the gap
-const WALL_S1 = [[864.6, 650.4], [866.2, 655.6], [878.5, 652.95]];
-const WALL_S2 = [[884.0, 651.7], [910.0, 646.0], [909.4, 637.2], [906.2, 632.4]];
+// (the runs end at the gatehouse's flanking towers' outer faces, so the wall walks butt into them: see GH_S)
+const WALL_S1 = [[864.6, 650.4], [866.2, 655.6], [877.35, 653.2]];
+const WALL_S2 = [[885.15, 651.45], [910.0, 646.0], [909.4, 637.2], [906.2, 632.4]];
 const WALL_S = [...WALL_S1, ...WALL_S2];
-const GATE_S = [881.25, 652.4];
+const GATE_S = [881.1, 652.4];         // on the march's centre line where it crosses the south wall
+// the two gatehouses (painter-made, below): arch as wide as the march (12 px at 4 a unit), piers, flanking towers.
+// tiltL / tiltR: the flanking towers' feet stepped down / up the screen to follow the wall's slant (it rises east)
+const GH_S = { aw: 12, p: 3, tw: 7, bh: 13, th: 18, tiltL: 2, tiltR: -2, plinth: false };
+const GH_B = { aw: 12, p: 2, tw: 6, bh: 16, th: 20, tiltL: 0, tiltR: 0, plinth: true };
 const KEEP = [900.6, 623.4];          // the chain-keep's foot (front middle) on the north-west bank
 const CHAIN_S = [905.6, 631.4];       // the south chain tower
 // the quarters (claims and the cobbled ground), closed through the river's middle
@@ -159,6 +164,84 @@ function flagSprite(hAbove, pole, col, lw) {
   });
 }
 
+// A gatehouse the road passes THROUGH (the owner, painted r1 note 6: the old kit gates "look pasted on"). Its south face
+// is what the camera sees: a block whose arch is as wide as the road, the road's own setts running in along the
+// floor and darkening under the vault, the far opening lit at the back (the street beyond), a raised portcullis's
+// teeth in the crown of the arch, a voussoir ring and keystone; two square flanking towers, taller, their feet
+// stepped to follow the wall's slant (tiltL / tiltR px), so the curtain's walks butt into their flanks. plinth: the
+// bridge gate's towers stand on battered footings with a wet line (they rise from the abutments at the water's edge).
+const ROADP = R("#625a52", "#7c7368", "#988e80", "#b2a796", "#c8bdaa");      // the crown march's paving (roads.js)
+const VAULT = hx("#17151b");
+function gateSprite(g, lw) {
+  return cached(`im:gh:${g.aw}:${g.p}:${g.tw}:${g.bh}:${g.th}:${g.tiltL}:${g.tiltR}:${g.plinth ? 1 : 0}:${lw ? 1 : 0}`, () => {
+    const { aw, p, tw, bh, th, tiltL, tiltR, plinth } = g;
+    const Wd = 2 * tw + 2 * p + aw, dn = Math.max(0, tiltL, tiltR) + (plinth ? 1 : 0), up = Math.max(0, -tiltL, -tiltR);
+    const H = th + up + dn + 4, F = H - 1 - dn;                       // F: the block's foot row (the road's level)
+    const s = sprite(Wd + 2, H, (Wd >> 1) + 1, F), X = 1;
+    const litW = (i, i0, i1) => (lw ? i === i0 : i === i1) ? 0.86 : (lw ? i === i1 : i === i0) ? 0.24 : 0.58;
+    // the flanking towers (drawn first; the block's front stands flush between them)
+    for (const [i0, tilt] of [[0, tiltL], [Wd - tw, tiltR]]) {
+      const i1 = i0 + tw - 1, foot = F + tilt, top = foot - th;
+      for (let i = i0; i <= i1; i++) for (let j = top; j <= foot; j++) {
+        let t = litW(i, i0, i1);
+        if (j === top) t = 0.9;                                          // the lit parapet coping
+        else if (j === top + 1) t = Math.min(t, 0.5);                    // its shadow line
+        else if ((j - top) % 4 === 0 && ((i + (j >> 2)) & 1)) t -= 0.1;    // coursing
+        if (j === foot) t -= 0.16;                                       // the footing in its own shade
+        put(s, X + i, j, STONE, t);
+      }
+      for (let i = i0; i <= i1; i += 2) put(s, X + i, top - 1, STONE, i === i0 && lw ? 0.95 : 0.82);   // merlons
+      const mx = i0 + (tw >> 1);                                         // two arrow slits, one over the other
+      for (const sj of [top + 5, top + 11]) if (sj < foot - 2) { sset(s, X + mx, sj, VAULT, 0.05); sset(s, X + mx, sj + 1, VAULT, 0.05); }
+      if (plinth) for (let i = i0 - 1; i <= i1 + 1; i++) for (let j = foot - 1; j <= foot + 1; j++) {
+        if ((i === i0 - 1 || i === i1 + 1) && j === foot - 1) continue;  // the batter: a step out at the foot
+        put(s, X + i, j, STONE, j === foot + 1 ? 0.05 : (lw ? i <= i0 : i >= i1) ? 0.7 : 0.4);    // last row: the wet line
+      }
+    }
+    // the block between them
+    const b0 = tw, b1 = Wd - tw - 1, btop = F - bh;
+    for (let i = b0; i <= b1; i++) for (let j = btop; j <= F; j++) {
+      let t = j === btop ? 0.88 : j === btop + 1 ? 0.5 : j === btop + 3 && (i & 1) ? 0.2 : 0.56;   // coping, its shadow, corbels
+      if (j > btop + 3 && (j - btop) % 3 === 0 && ((i + j) % 5 === 0)) t -= 0.08;
+      put(s, X + i, j, STONE, t);
+    }
+    for (let i = b0 + 1; i < b1; i += 2) put(s, X + i, btop - 1, STONE, 0.84);                    // its merlons
+    // the tower nearer the sun throws a 1-px shade down the block's edge beside the far tower
+    for (let j = btop + 2; j <= F; j++) put(s, X + (lw ? b1 : b0), j, STONE, 0.4);
+    // the arch: a round head on short jambs (the opening a little wider than tall, as the road asks)
+    const a0 = tw + p, a1 = a0 + aw - 1, cx = (a0 + a1) / 2, rr = aw / 2, spring = F - Math.max(3, bh - 4 - Math.ceil(rr));
+    const inArch = (i, j) => i >= a0 && i <= a1 && (j >= spring || Math.hypot(i - cx, (j - spring) * 1.1) <= rr - 0.1);
+    const ptop = Math.ceil(spring - (rr - 0.1) / 1.1);                 // the portcullis's bar, its teeth the row below
+    const fa0 = a0 + 2, fa1 = a1 - 2, ftop = Math.max(F - 7, ptop + 2);   // the far opening, under the teeth
+    for (let i = a0 - 1; i <= a1 + 1; i++) for (let j = btop + 2; j <= F; j++) {
+      if (inArch(i, j)) {
+        const r = F - j;                                                 // rows above the road
+        let c = VAULT, t = 0.05;
+        if (r <= 1) { c = rp(ROADP, ((i + r) & 1) ? 0.75 : 0.55); t = 0.5; }                   // the setts running in
+        else if (r <= 3) { c = rp(ROADP, ((i + r) & 1) ? 0.3 : 0.12); t = 0.2; }              // under the vault's shade
+        else if (j >= ftop && i >= fa0 + (j === ftop ? 1 : 0) && i <= fa1 - (j === ftop ? 1 : 0)) {
+          const rf = F - 4 - j;                                          // the far end: lit setts, then the street beyond
+          if (rf <= 0) { c = rp(ROADP, (i & 1) ? 0.85 : 0.7); t = 0.7; }
+          else if (rf === 1) { c = rp(ROADP, 0.55); t = 0.6; }
+          else { c = rp(COB, (i & 1) ? 0.75 : 0.6); t = 0.65; }
+        } else if (j === ptop || (j === ptop + 1 && (i & 1) === 0)) { c = IRON; t = 0.15; }    // the raised portcullis
+        sset(s, X + i, j, c, t);
+      } else if (i >= a0 - 1 && i <= a1 + 1) {
+        // the voussoir ring: one stone wide round the head, the keystone pale; jambs lit / shaded
+        const ring = (j < spring && Math.hypot(i - cx, (j - spring) * 1.1) <= rr + 1.1) || (j >= spring && (i === a0 - 1 || i === a1 + 1));
+        if (ring) {
+          const key = j < spring && Math.abs(i - cx) < 1;
+          const jamb = j >= spring ? ((lw ? i === a1 + 1 : i === a0 - 1) ? 0.8 : 0.32) : null;  // the inner jamb in the sun
+          put(s, X + i, j, STONE, key ? 0.97 : jamb ?? (((i + j) % 3 === 0) ? 0.62 : 0.8));
+        }
+      }
+    }
+    // a slit over the arch, between the corbels and the ring
+    const sj = btop + 5; if (sj < spring - rr - 2) { sset(s, X + Math.round(cx - 0.5), sj, VAULT, 0.05); sset(s, X + Math.round(cx + 0.5), sj, VAULT, 0.05); }
+    return s;
+  });
+}
+
 // ---------------------------------------------------------------- the plan (once a world; world values only)
 function plan(W) {
   if (W._ironmouth) return W._ironmouth;
@@ -181,6 +264,26 @@ function plan(W) {
   };
   const place = (list, it) => { const r = fits(it.x, it.y, it.wPx, it.dPx, it.hPx, it); if (!r) return false; taken.push(r); list.push(it); return true; };
   for (const [x, y, r] of TOWERS) taken.push([x - r / 4 - 0.4, y - r / 4 - 0.6, x + r / 4 + 0.4, y + 0.3]);
+  // the bridge gate: astride the deck's north (town) end, its foot where the deck meets the north bank, the arch over
+  // the deck; the abutments' cutwaters (ground layer) stand in the water at both ends. Room is kept for both gatehouses.
+  P.bridge = null; P.span = null;
+  for (const b of W.bridges || []) {
+    if (b.kind !== "bridge" || Math.hypot(b.x - STOP[0], b.y - STOP[1]) > 3) continue;
+    const [sx, sy, nx_, ny_] = b.ay > b.by ? [b.ax, b.ay, b.bx, b.by] : [b.bx, b.by, b.ax, b.ay];
+    const t = clamp((sy - (ny_ + 0.45)) / (sy - ny_ || 1), 0, 1);
+    P.bridge = { x: sx + (nx_ - sx) * t, y: sy + (ny_ - sy) * t };
+    P.span = { sx, sy, nx: nx_, ny: ny_, hw: b.hw ?? 1.5 };
+    // where the deck's centre line meets each bank (the first dry step in from either end): the abutments
+    const L = Math.hypot(nx_ - sx, ny_ - sy), ux = (nx_ - sx) / L, uy = (ny_ - sy) / L, ends = [];
+    for (const [x0, y0, dir] of [[sx, sy, 1], [nx_, ny_, -1]]) {
+      let d = 0; while (d < L && !W.waterAt(x0 + ux * dir * d, y0 + uy * dir * d)) d += 0.05;
+      if (d < L) ends.push({ x: x0 + ux * dir * d, y: y0 + uy * dir * d });
+    }
+    P.span.ends = ends; P.span.ux = ux; P.span.uy = uy;
+  }
+  const ghRoom = (x, y, g) => { const hwU = (2 * g.tw + 2 * g.p + g.aw) / 8 + 0.3; taken.push([x - hwU, y - 2.4, x + hwU, y + 0.4]); };
+  if (P.bridge) ghRoom(P.bridge.x, P.bridge.y, GH_B);
+  ghRoom(GATE_S[0], GATE_S[1], GH_S);
   // the landmarks first
   P.specials.push({ t: "keep", x: KEEP[0], y: KEEP[1] }); taken.push([KEEP[0] - 2.1, KEEP[1] - 2.3, KEEP[0] + 2.1, KEEP[1]]);
   P.specials.push({ t: "ctower", x: CHAIN_S[0], y: CHAIN_S[1] }); taken.push([CHAIN_S[0] - 1.4, CHAIN_S[1] - 1, CHAIN_S[0] + 1.4, CHAIN_S[1]]);
@@ -244,14 +347,6 @@ function plan(W) {
       }
     }
   }
-  // the bridge's gatehouse: on the deck's north end, just clear of the marker's keep-out
-  P.bridge = null;
-  for (const b of W.bridges || []) {
-    if (b.kind !== "bridge" || Math.hypot(b.x - STOP[0], b.y - STOP[1]) > 3) continue;
-    const [sx, sy, nx_, ny_] = b.ay > b.by ? [b.ax, b.ay, b.bx, b.by] : [b.bx, b.by, b.ax, b.ay];
-    const t = clamp((sy - (STOP[1] - 2.3)) / (sy - ny_ || 1), 0, 1);
-    P.bridge = { x: sx + (nx_ - sx) * t, y: sy + (ny_ - sy) * t };
-  }
   W._ironmouth = P;
   return P;
 }
@@ -271,12 +366,26 @@ function build(W, M) {
 // ---------------------------------------------------------------- the ground: cobbles, quays, the yard, the boom
 const BOOM = [KEEP[0], KEEP[1] - 0.2, CHAIN_S[0], CHAIN_S[1] - 0.2];
 const BB = [824, 612, 916, 662];
+// upstream along the Aldwater here (it flows north-east to south-west): the cutwaters point this way
+const UPL = Math.hypot(RIVER[0][0] - RIVER[3][0], RIVER[0][1] - RIVER[3][1]);
+const UPX = (RIVER[0][0] - RIVER[3][0]) / UPL, UPY = (RIVER[0][1] - RIVER[3][1]) / UPL;
 function ground(S, W) {
   if (S.px < 1) return;
   const { gw, gh } = S, L2 = S.sun.L[2];
   const xL = S.xs(0), xR = S.xs(gw - 1), yT = S.ys(0), yB = S.ys(gh - 1);
   if (xR < BB[0] || xL > BB[2] || yB < BB[1] || yT > BB[3]) return;
   const set = (k, c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
+  // the bridge's abutments: a pointed cutwater nose into the current on the upstream (east) side of each bank end, a
+  // shorter rounded one downstream (west), each with a wet foot line, foam at the upstream point and a wake below
+  const P = plan(W), SP = P.span, noses = [];
+  if (SP && S.px >= 3) {
+    const nx = -SP.uy, ny = SP.ux, ex = nx > 0 ? 1 : -1, pw = SP.hw + 0.55;          // (nx, ny) * ex: the east normal
+    for (const e of SP.ends) {
+      noses.push({ x: e.x + nx * ex * pw, y: e.y + ny * ex * pw, ux: UPX, uy: UPY, len: 1.5, hw: 0.62, up: true });
+      noses.push({ x: e.x - nx * ex * pw, y: e.y - ny * ex * pw, ux: -UPX, uy: -UPY, len: 0.8, hw: 0.62, up: false });
+    }
+  }
+  const lightW = S.sun.L[0] <= 0;
   const bl = Math.hypot(BOOM[2] - BOOM[0], BOOM[3] - BOOM[1]), bux = (BOOM[2] - BOOM[0]) / bl, buy = (BOOM[3] - BOOM[1]) / bl;
   for (let j = 0; j < gh; j++) {
     const y = S.ys(j); if (y < BB[1] || y > BB[3]) continue;
@@ -290,6 +399,27 @@ function ground(S, W) {
         const fl = Math.abs(((bu + 0.65) % 1.3) - 0.65);
         if (S.kind[k] !== 0 && fl < 0.42 && Math.abs(bv) < 0.5) { set(k, fl > 0.3 ? TIMB[0] : rp(TIMB, bv < -0.1 ? 0.95 : 0.6)); S.noTree[k] = 1; continue; }
         if (Math.abs(bv) < 0.3) { set(k, Math.abs(bv) < 0.12 || ((ax + ay) & 1) ? IRON : IRONL); S.noTree[k] = 1; continue; }
+      }
+      if (S.kind[k] !== 0) {
+        let done = false;
+        for (const N of noses) {
+          const rx = x - N.x, ry = y - N.y, a = rx * N.ux + ry * N.uy, b = -rx * N.uy + ry * N.ux;    // b > 0: the nose's right
+          if (a < -0.45 || a > N.len + 0.5 || Math.abs(b) > N.hw + 0.4) continue;
+          const half = N.hw * (N.up ? 1 - Math.max(0, a) / N.len : Math.sqrt(Math.max(0, 1 - (Math.max(0, a) / N.len) ** 2)));
+          const inside = a >= -0.45 && a <= N.len && Math.abs(b) <= half;
+          if (inside) {
+            const edge = half - Math.abs(b) < 0.16 || a > N.len - 0.16;
+            const facesW = (b > 0 ? N.uy : -N.uy) < 0 ? 0 : 1;                                   // the flank's normal points west
+            const lit = (facesW ? lightW : !lightW);
+            set(k, edge ? STONE[0] : Math.abs(b) < 0.14 ? STONE[4] : lit ? STONE[3] : STONE[1]);
+            S.noTree[k] = 1; done = true; break;
+          }
+          // foam round the upstream point, a wake trailing off the downstream one (dithered, water lightened)
+          const r0 = S.rgb[k * 3], g0 = S.rgb[k * 3 + 1], b0 = S.rgb[k * 3 + 2];
+          const foam = N.up ? (a > N.len * 0.55 && a < N.len + 0.35 && Math.abs(b) < half + 0.32) : (a > N.len - 0.1 && Math.abs(b) < 0.28);
+          if (foam && bay(ax, ay) < (N.up ? 0.55 : 0.4)) { set(k, mix([r0, g0, b0], [236, 240, 236], 0.45)); done = true; break; }
+        }
+        if (done) continue;
       }
       if (S.kind[k] !== 0) continue;
       const lt = S.light[k] - L2, li = S.shade[k] || lt < -0.08 ? -1 : lt > 0.06 ? 1 : 0;
@@ -325,7 +455,7 @@ function sprites(Q, W) {
   items.push(...wallRun(WALL_B, "crown", { ...wopt, gates: false, id: "ironmouth:wallB", key: "im:wallB" }));
   items.push(...wallRun(WALL_S1, "crown", { ...wopt, gates: false, id: "ironmouth:wallS1", key: "im:wallS1" }));
   items.push(...wallRun(WALL_S2, "crown", { ...wopt, gates: false, id: "ironmouth:wallS2", key: "im:wallS2" }));
-  items.push({ x: GATE_S[0], y: GATE_S[1], s: gate("crown", { w: 19, h: 13, sun }), foot: 1, onRoad: true, id: "ironmouth:southgate" });
+  items.push({ x: GATE_S[0], y: GATE_S[1], s: gateSprite(GH_S, lw), foot: 1, onRoad: true, id: "ironmouth:southgate" });
   const T = (x, y, r, h, top, banner) => items.push({ x, y, s: tower("crown", { r, h, top, banner, sun }), foot: (r + 0.5) / 4, id: "ironmouth:tower" });
   for (const [x, y, r, h, b] of TOWERS) T(x, y, r, h, "cone", !!b);       // the west gate's two drums stand either side of the march
   // the chain-keep, its banner; the south chain tower
@@ -347,7 +477,10 @@ function sprites(Q, W) {
   for (const it of P.quays) items.push({ x: it.x, y: it.y, s: H(it.look), foot: 0.9, id: "ironmouth:ware" });
   for (const it of P.houses) items.push({ x: it.x, y: it.y, s: H(it.look), foot: 0.9, id: "ironmouth:house" });
   // the bridge-castle's gatehouse, standing on the deck (the road runs through its arch)
-  if (P.bridge) items.push({ x: P.bridge.x, y: P.bridge.y, s: gate("crown", { w: 17, h: 13, sun }), foot: 1, onRoad: true, id: "ironmouth:bridgegate" });
+  if (P.bridge) {
+    items.push({ x: P.bridge.x, y: P.bridge.y, s: gateSprite(GH_B, lw), foot: 1, onRoad: true, id: "ironmouth:bridgegate" });
+    items.push({ x: P.bridge.x, y: P.bridge.y + 0.02, s: flagSprite(GH_B.bh + 2, 6, BANNER, lw), foot: 0.2, shadow: 0, onRoad: true, id: "ironmouth:bridgeflag" });
+  }
   // the muster yard outside the west gate: tents round a fire, stakes, the Marshal's pennants
   items.push(...camp("crown", { W, px: Q.px, sun, x: 836.0, y: 626.0, r: 5.2, n: 7, seed: 41, id: "ironmouth:muster" }));
   for (const [x, y, c] of [[830.0, 623.0, BANNER], [842.6, 622.0, hx("#8a2222")], [832.6, 630.0, hx("#8a2222")], [843.6, 629.6, BANNER]])

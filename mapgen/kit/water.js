@@ -37,6 +37,7 @@ export function install(M) {
   MM = M; WK = M.WK || WK;
   M.register("water", waterLayer);
   M.register("banks", bankLayer);
+  M.register("falls", fallLayer, "banks");
 }
 
 // build(W, M): river geometry, the default isles, the delta, creeks and oxbows; wraps W.waterAt / W.noTrees so the
@@ -824,3 +825,64 @@ function bankLayer(S, W) {
   for (let k = 0; k < n; k++) if (mark[k]) put(S, k, tint(get(S, k), mark[k] === 1 ? 0.42 : 0.25, rampsOf(S.region[k]).ink));
 }
 export { waterLayer, bankLayer };
+
+// ------------------------------------------------------------------ the Kingsgate fall (owner note 3, 2026-12-14)
+// The Aldwater leaves the Rimewater's height through the Kingsgate Gorge in a FALL: the river comes to a rock lip, drops
+// (white water streaked down the face), churns in a plunge pool with spray and a ring of wet rock, crags either side,
+// then runs on over the plateau. world.js leaves the river climbing there (the snow side's river lies lower than the
+// plateau's) with a pit between, so this layer reshapes the height locally (from world coordinates only: seam-safe):
+// the upstream reach and its banks are raised to a lip, the pit is filled, the pool sunk a little, then the colours.
+// The lip faces the flow's way (south-west), so the camera (from the south) sees the face. Runs before `banks`.
+const FALL = { x: 989, y: 574, ux: -0.45, uy: 0.893, top: 34, pool: 23, poolR: 5.2, foot: 3.6 };
+function fallLayer(S, W) {
+  const { gw, gh, px, sun } = S, F = FALL, nx = F.uy, ny = -F.ux;
+  const x0 = S.xs(0), x1 = S.xs(gw - 1), y0 = S.ys(0), y1 = S.ys(gh - 1);
+  if (x1 < F.x - 34 || x0 > F.x + 34 || y1 < F.y - 34 || y0 > F.y + 34) return;
+  const fx = F.x + F.ux * F.foot, fy = F.y + F.uy * F.foot;
+  const rr = rampsOf(MM.RID ? MM.RID.crown : 0), rv = rr.river5;
+  const rock = MM.REGIONS[1].rock || DEF_FACE, wetR = R("#1e2226", "#2a3034", "#384046");
+  const lit = -(F.ux * sun.dir[0] + F.uy * sun.dir[1]);        // the face's outward side toward the sun
+  const WHITE = [236, 244, 246], FOAM = [206, 232, 236], PALE = [170, 214, 220];
+  const put = (k, c) => { S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; };
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const k = j * gw + i, x = S.xs(i), y = S.ys(j), dx = x - F.x, dy = y - F.y;
+    if (dx * dx + dy * dy > 34 * 34 || !S.land[k] && S.kind[k] !== WK.RIVER) continue;
+    const s = -(dx * F.ux + dy * F.uy), l = dx * nx + dy * ny, al = Math.abs(l);
+    const ax = S.AX + i - 1, ay = S.AY + j - 1, col = Math.floor(x * px), n1 = h2(col, Math.floor(s * 3), 911);
+    const water = S.kind[k] === WK.RIVER;
+    const hw = water ? Math.max(1.5, S.wid[k] || 2.5) : 3;
+    const rp = Math.hypot(x - fx, y - fy) + (vn(x / 2.2, y / 2.2, 913) - 0.5) * 1.6;
+    // ---- height
+    const h0 = S.h[k];
+    if (s >= 0) {
+      const wl = sstep(14, 5, al) * sstep(26, 14, s), t = F.top - 0.42 * s - 0.08 * al * al * sstep(4, 10, al);
+      if (t > h0) S.h[k] = h0 + (t - h0) * wl;
+    } else if (al < 16 && s > -20) {
+      if (water || rp < F.poolR) S.h[k] = F.pool + Math.max(0, h0 - F.pool) * sstep(-7, -18, s);
+      else { const wl = sstep(16, 8, al) * sstep(-20, -10, s); S.h[k] = Math.max(h0, lerp(h0, F.pool + 1.2 + (al - hw) * 0.5, wl)); }
+    }
+    // ---- colour
+    if (s >= 0 && s < 1.7 && al < 8.5) {
+      // the lip: the southernmost high sample in each column is the colour the projection draws down the face
+      if (water || al < hw) put(k, s < 0.45 ? (al > hw - 0.6 ? rv[3] : n1 < 0.4 ? WHITE : n1 < 0.62 ? FOAM : n1 < 0.82 ? PALE : rv[2]) : (bay(ax, ay) < 0.7 ? WHITE : FOAM));
+      else { const c = rock[Math.min(rock.length - 1, Math.max(0, Math.round(1.5 + lit * 1.2 + (n1 - 0.5) * 2)))]; put(k, s < 0.45 ? c : rock[Math.min(rock.length - 1, 3)]); }
+    } else if (s >= 1.7 && s < 9 && water) {
+      // rapids above the lip: white flecks thickening toward it
+      if (h2(Math.floor(x * px / 2), Math.floor(y * px), 917) < 0.55 * sstep(9, 1.7, s)) put(k, n1 < 0.5 ? WHITE : FOAM);
+    } else if (s < 0 && rp < F.poolR) {
+      // the plunge pool: churn at the foot, then dark green water with foam rings and spray
+      const rc = Math.hypot(x - F.x - F.ux * 1.4, y - F.y - F.uy * 1.4) + (vn(x / 1.5, y / 1.5, 929) - 0.5) * 1.4;
+      const churn = Math.max(sstep(2.4, 0.6, rc), 0.6 * sstep(3, 1, rp)), fl = h2(Math.floor(x * px / 2), Math.floor(y * px / 2), 919);
+      if (fl < churn * 0.95 + 0.04 * sstep(4.5, 2.5, rp)) put(k, fl < 0.4 ? WHITE : FOAM);
+      else put(k, rp > F.poolR - 0.9 ? rv[2] : rp > 3.2 ? rv[4] : rv[3]);
+      S.kind[k] = WK.RIVER; S.noTree[k] = 1;
+    } else if (s < 0.2 && rp < F.poolR + 1.4 && !water) {
+      put(k, wetR[(dx * sun.dir[0] + dy * sun.dir[1]) < 0 ? 2 : vn(x / 1.2, y / 1.2, 921) < 0.5 ? 0 : 1]); S.noTree[k] = 1;
+      if (h2(Math.floor(x * px / 2), Math.floor(y * px / 2), 923) < 0.06) put(k, FOAM);   // spray on the wet rock
+    } else if (!water && Math.hypot(s * 0.9, al * 0.75) + (fbm(x / 5, y / 5, 927, 2) - 0.5) * 7 < 8.5 && (s >= 0 || al > hw + 1)) {
+      // crags either side of the gorge's throat: blocky rock lit from the sun's side
+      const b = vn(x / 1.6 + l * 0.2, y / 1.6, 925), sh = (dx * sun.dir[0] + dy * sun.dir[1]) < 0 ? 1 : 0;
+      put(k, rock[Math.min(rock.length - 1, Math.max(0, Math.round(1 + b * 2 + sh * 0.6 - (al > 9 ? 0 : 0))))]); S.noTree[k] = 1;
+    }
+  }
+}
