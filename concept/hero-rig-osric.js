@@ -140,15 +140,20 @@ export const drawMace = (sh, hd, a, z) => {
   // (1-2 px out, six of them at 60 degrees, none on the haft's line, so nothing lines up into a cross); an iron collar.
   // A ball has one shape from every side: toward us and away it is the same squat head.
   sh.tube([B(10.8), B(11.8)], 1.9, "dmm", z + 0.02);                    // the iron collar
-  const c = B(14.8);
+  // Osric's session (owner: "can you give his mace an outline? kinda reads like a shiny ball"): the head has the figure's navy
+  // line round its whole outside, the gold points included (each point outlined, sitting on the ball's line), the ball grown
+  // half a pixel so the steel inside the line stays as big as before; glows and halos stay outside the line
+  const c = B(15.2);
   for (let k = 0; k < 6; k++) {
     const q = ((30 + 60 * k) * Math.PI) / 180, u = [Math.cos(q) * d[0] + Math.sin(q) * n[0], Math.cos(q) * d[1] + Math.sin(q) * n[1]];
-    sh.tube([[c[0] + u[0] * 2.6, c[1] + u[1] * 2.6], [c[0] + u[0] * 4.2, c[1] + u[1] * 4.2]], [1.6, 1.1], "gGY", z + 0.025, { lit: () => true, noLine: true });   // bright gold, no line: light against the ball's
+    const p0 = [c[0] + u[0] * 3.0, c[1] + u[1] * 3.0], p1 = [c[0] + u[0] * 4.5, c[1] + u[1] * 4.5];
+    sh.tube([p0, [c[0] + u[0] * 5.3, c[1] + u[1] * 5.3]], [1.7, 1.25], "aaa", z + 0.022, { noLine: true });   // its navy line
+    sh.tube([p0, p1], [1.25, 0.8], "gGY", z + 0.025, { lit: () => true, noLine: true });              // the bright gold inside it
   }
-  sh.tube([c, [c[0] + 0.01, c[1]]], 3.2, "mLL", z + 0.03, { lit: () => true, tone: (i, j, ch) => {
+  sh.tube([c, [c[0] + 0.01, c[1]]], 3.6, "mLL", z + 0.03, { lit: () => true, tone: (i, j, ch) => {
     const gx = sh.gx(c[0]), gy = sh.gy(c[1]);                            // the steel ball: a highlight on its upper left
-    return i - gx < -0.4 && j - gy < -0.4 && i - gx > -2.6 && j - gy > -2.6 ? "V" : ch; } });
-  return B(15);
+    return i - gx < -0.4 && j - gy < -0.4 && i - gx > -2.9 && j - gy > -2.9 ? "V" : ch; } });
+  return B(15.4);
 };
 
 

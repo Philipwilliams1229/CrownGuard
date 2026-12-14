@@ -469,6 +469,9 @@ more the shoulder, not the whole arm. blue is good." BLUE BOOK PICKED (the green
 away only the book arm's shoulder stays pinned (5.6 / 6.6 px from centre); elbow and hand hang at v16's distance and swing (side views
 unchanged). RULE: "pin the shoulder" means the joint, not the whole arm. Notes `art/briefs/hero-rig-notes-osric-7.json`.
 Owner: "thats good, osric is done for now". OSRIC SIGNED OFF (2026-12-14): `concept/hero-rig-osric.js` + `-cut.js` as of this commit.
+Then (owner: "can you give his mace an outline? kinda reads like a shiny ball"): `drawMace` gives the head the navy line all round,
+the six gold points on navy bases, the ball 3.2 -> 3.6 px radius so the steel inside the line stays the same. `-v18` = before.
+Notes `art/briefs/hero-rig-notes-osric-8.json`; republished.
 Then (owner): "make sure the bottom neck part of the helmet goes behind the shoulder pads", "make them 1 px shorter ... take it
 out of the middle", "apply those shoulder pads across the board", and "when attacking, his arm goes through that pad, can you make
 it turn with his arm". `pauldron` is now one pad everywhere (side, toward, away, cutscenes): `PAD_W` 9 wide x 8 tall (the 4.5
