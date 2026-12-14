@@ -57,4 +57,6 @@ Notes found while listing:
   `-v1.js` = before the fix), page "Crownguard: Aldric's Squire, Three Designs"
   (https://claude.ai/artifact/8tqtLBabAT4FEuiuYtu9tm; `node scripts/concept-page.mjs notes=art/briefs/squire-design-notes.json
   out=...`). **The owner picked A** (2026-12-14: "today remasterd is good. Just make sure his sword is straight"): the blade one
-  clean straight line; checked beside the FINAL Aldric (`hero-rig-aldric.js`). Time so far: about 25 minutes of artist time per option, one fix pass each.
+  clean straight line; checked beside the FINAL Aldric (`hero-rig-aldric.js`). Tried upright like Aldric (kept as
+  `roster-squire-a-v4.js`), then the owner: "just leave it as before, but make the hilt slant the same as the sword":
+  the LOW carry, grip and pommel on the blade's slant. Time so far: about 25 minutes of artist time per option, one fix pass each.

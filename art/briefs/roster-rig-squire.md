@@ -1,7 +1,7 @@
 # The roster pilot, step 2: Aldric's squire on the game's skeleton (2026-12-14)
 
 The owner picked the squire's design: `concept/roster-squire-a.js` ("today remasterd is good", the sword one straight
-line, carried "upright like Aldric"). Now he MOVES: idle, walk, toward us, away from us, attack. This is the pilot for
+line, carried LOW at the hip, the hilt on the blade's slant: owner, after trying upright: "just leave it as before, but make the hilt slant the same as the sword"). Now he MOVES: idle, walk, toward us, away from us, attack. This is the pilot for
 the whole roster: write down what was hard and what the rulebook was missing.
 
 ## Read first
@@ -25,7 +25,7 @@ the whole roster: write down what was hard and what the rulebook was missing.
 - **idle**: the owner's middle-ground idle for followers: 4 frames, ~1600 ms: a 1-px breath above the belt, a blink,
   the plume tip swaying a pixel. The design's own idle IS the target: match it.
 - **walk** (side, facing RIGHT), **front** (toward us), **back** (away): the game figure's walk, 8 frames. The sword
-  is carried upright and relaxed while walking, as Aldric's walk carries his. Toward / away: `KIT.liftLegs` (with
+  is carried LOW and relaxed while walking (the whole sword one straight line, hilt included). Toward / away: `KIT.liftLegs` (with
   `KIT.HALE_LEGS` or your own numbers for a plated man), `KIT.makeCalm`, the end-on feet (`KIT.endOnFoot("sabaton")`
   or his own boots), a FACE-ON head drawn for toward-us, a back-of-head + tabard for away.
 - **attack** (side): the game figure's keys, blended in from the idle (`KIT.fromIdle`), the swing showing in the trunk
