@@ -67,13 +67,13 @@ const F0 = [
   "....arNNavvfaQUUUQQqqacawa..",  // 14
   "....aNnnavFfaQQQQQqqqaaawwa.",  // 15
   ".....aNnavFfaqaaaqqqaaa.awa.",  // 16
-  ".....aNnavFffFFFFnFffaa.awa.",  // 17
-  ".....aNnafFffFFFFFnffaa.awa.",  // 18
-  "......aNnaFFffFFFFFnfaaaBwa.",  // 19
-  "......aNnavvffFFFFFfnaaaBwa.",  // 20
+  ".....aNnavFfaFFFFnFffaa.awa.",  // 17
+  ".....aNnafFfaFFFFFnffaa.awa.",  // 18
+  "......aNnaaaaaFFFFFnfaaaBwa.",  // 19
+  "......aNnavvfaFFFFFfnaaaBwa.",  // 20
   "......aNnavFfaFFFFFffaaawa..",  // 21
   ".......aaafFfaFFFFFffanawa..",  // 22
-  "..........avffFFFFffaraBwa..",  // 23
+  "..........avfaFFFFffaraBwa..",  // 23
   "..........avfaaaaaaaaraBwa..",  // 24
   "..........aFfaEgGEEeaaaawa..",  // 25
   "..........aaaaaaaaaaaasaa...",  // 26
@@ -114,13 +114,13 @@ const F1 = [
   "....arNNavvfaQUUUQQqqacawa..",  // 14
   "....aNnnavFfaQQQQQqqqaaawwa.",  // 15
   ".....aNnavFfaqaaaqqqaaa.awa.",  // 16
-  ".....aNnavFffFFFFnFffaa.awa.",  // 17
-  ".....aNnafFffFFFFFnffaa.awa.",  // 18
-  "......aNnaFFffFFFFFnfaaaBwa.",  // 19
-  "......aNnavvffFFFFFfnaaaBwa.",  // 20
+  ".....aNnavFfaFFFFnFffaa.awa.",  // 17
+  ".....aNnafFfaFFFFFnffaa.awa.",  // 18
+  "......aNnaaaaaFFFFFnfaaaBwa.",  // 19
+  "......aNnavvfaFFFFFfnaaaBwa.",  // 20
   "......aNnavFfaFFFFFffaaawa..",  // 21
   ".......aaafFfaFFFFFffanawa..",  // 22
-  "..........avffFFFFffaraBwa..",  // 23
+  "..........avfaFFFFffaraBwa..",  // 23
   "..........avfaaaaaaaaraBwa..",  // 24
   "..........aFfaEgGEEeaaaawa..",  // 25
   "..........aaaaaaaaaaaasaa...",  // 26
@@ -160,14 +160,14 @@ const F2 = [
   "....arNNavvfaQUUUQQqqacawa..",  // 13
   "....aNnnavFfaQQQQQqqqacawa..",  // 14
   ".....aNnavFfaqaaaqqqaaaawwa.",  // 15
-  ".....aNnavFffFFFFnFffaa.awa.",  // 16
-  ".....aNnafFffFFFFFnffaa.awa.",  // 17
-  "......aNnavFffFFFFFnfaa.awa.",  // 18
-  "......aNnaFFffFFFFFfnaaaBwa.",  // 19
+  ".....aNnavFfaFFFFnFffaa.awa.",  // 16
+  ".....aNnafFfaFFFFFnffaa.awa.",  // 17
+  "......aNnavFfaFFFFFnfaa.awa.",  // 18
+  "......aNnaaaaaFFFFFfnaaaBwa.",  // 19
   "......aNnavvfaFFFFFffaaaBwa.",  // 20
   ".......aaavFfaFFFFFffaaawa..",  // 21
   ".........afFfaFFFFFfaNnawa..",  // 22
-  "..........avffFFFFffaraBwa..",  // 23
+  "..........avfaFFFFffaraBwa..",  // 23
   "..........avfaaaaaaaaraBwa..",  // 24
   "..........aFfaEgGEEeaaaawa..",  // 25
   "..........aaaaaaaaaaaasaa...",  // 26
@@ -207,14 +207,14 @@ const F3 = [
   "....arNNavvfaQUUUQQqqacawa..",  // 13
   "....aNnnavFfaQQQQQqqqacawa..",  // 14
   ".....aNnavFfaqaaaqqqaaaawwa.",  // 15
-  ".....aNnavFffFFFFnFffaa.awa.",  // 16
-  ".....aNnafFffFFFFFnffaa.awa.",  // 17
-  "......aNnavFffFFFFFnfaa.awa.",  // 18
-  "......aNnaFFffFFFFFfnaaaBwa.",  // 19
+  ".....aNnavFfaFFFFnFffaa.awa.",  // 16
+  ".....aNnafFfaFFFFFnffaa.awa.",  // 17
+  "......aNnavFfaFFFFFnfaa.awa.",  // 18
+  "......aNnaaaaaFFFFFfnaaaBwa.",  // 19
   "......aNnavvfaFFFFFffaaaBwa.",  // 20
   ".......aaavFfaFFFFFffaaawa..",  // 21
   ".........afFfaFFFFFfaNnawa..",  // 22
-  "..........avffFFFFffaraBwa..",  // 23
+  "..........avfaFFFFffaraBwa..",  // 23
   "..........avfaaaaaaaaraBwa..",  // 24
   "..........aFfaEgGEEeaaaawa..",  // 25
   "..........aaaaaaaaaaaasaa...",  // 26
