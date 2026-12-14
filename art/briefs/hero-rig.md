@@ -546,3 +546,7 @@ nape, `-hair-d.js` loose shoulder-length waves. Check with `node scripts/hero-ri
 Owner: "you made the feet wide as hell again! legs look fine. Dont touch them. Just trim a few pixels out of the feet." The lead trimmed the
 planted FOOT_F2 / HEEL to 7 wide on ax 3 (as the lifted ones), centred on the shin. RULE: toward / away a foot is no wider than the bottom of
 its leg. Republished (notes -hale-11.json).
+**Owner: "It looks good now, lets leave it. I think hes done." HALE IS DONE (2026-12-14).** Final = `concept/hero-rig-hale.js` (+ `-cut.js`), frozen as
+`-v13.js` (+ `-cut-v13.js`); his page https://claude.ai/artifact/KTYokfR4Yu3NZy51brdMWQ (notes `art/briefs/hero-rig-notes-hale-11.json`). Drawn by one Opus
+artist throughout (the owner does not want Sonnet drawing). Weak spots left, labelled on his page: the far hand faint at 1x in the attack's strike;
+the spin's two facing-left frames a flipped drawing; the hail hand beside the tassel; the pole and pad edge one dark line at 1x toward us.
