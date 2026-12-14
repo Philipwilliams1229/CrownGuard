@@ -63,3 +63,34 @@ NOTHING BUILT YET. This is the plan; the numbers in "The curve" are fitted from 
 ## The curve
 
 (Filled from the sims: `node scripts/sim.mjs --all --endure --hero-at <0.35|0.5|0.65> --hero-xp`.)
+
+**Why not kills as today:** a well-placed hero's xp per map (today's `killXp`, best of three posts,
+one clear each) sums to ~18,000 over the Greenwood, ~6,000 over the Iron Marches, ~41,000 over the
+Hollowfen, ~16,000 over the Rimewater: Iron's few tough foes teach little, the Hollow's floods of
+1-bounty Risen teach a floor of 1 xp each. A lasting level on that would stall in Iron and leap in
+the Hollow. **His SHARE of the fighting is steady:** xp / the battle's whole pool (`g.xpPool`, what
+a hero with every kill would have learned; `sim.mjs --hero-xp` prints both), best post: Greenwood
+0.43, Iron 0.37, Hollow 0.52, Rime 0.48 (each level 0.14-0.71); averaged over three posts 0.20-0.26.
+
+**So a wave teaches its share:** at each wave's end a hero banks `WAVE_XP` 10 x (his `killXp` that
+wave / the wave's pool). Placement still decides it (own kills x2, a share nearby), every map is worth
+the same a wave in every chapter, and the level-up shows at the wave's end. The campaign is 1378
+waves, so one clear of everything at share s pays 13,780 s.
+
+**The level curve:** `xpFor(L)` = 90 x 1.04^(L-1) (90 for level 2, ~280 for level 30); 30 needs ~4,800 in all.
+| Share | Where that player stands |
+|---|---|
+| 0.45 (well placed) | ~L14 after the Greenwood, ~L22 after Iron, L30 late in the Hollowfen |
+| 0.35 (decent) | ~L12, ~L19, ~L25, L30 at the Jarl's Fjord |
+| 0.24 (anywhere) | ~L9, ~L15, ~L20, ~L24 |
+| benched (half the fielded hero's) | about half the levels' xp: ~L15-L18 by the end |
+
+**Strength:** the five heroes' own `perLevel` numbers stay; lasting level L fights as today's battle
+level `power(L)` = 3 + (L - 1) x 11 / 29 (fractional): a fresh hero is today's level-3 hero, a level-30
+one today's level 14. **Milestones:** second ability at lasting 3, first follower at 10, second at 20.
+**Valor:** `VALOR_PER_LEVEL` 8, `VALOR_FIRST_WIN` 3 to every hero on the field: the main hero ~410 over
+the campaign (294 maxes a hero's talents), a benched one ~130-150.
+
+**Balance to check when built:** the hero is now flat across a map (today he starts at 1 and ends at
+9-15), and followers march from wave 1 once earned. Sim each chapter with the hero at the level the
+0.35 row gives there (`sim.mjs --hero-level N`, to add) against today's numbers before the owner plays.

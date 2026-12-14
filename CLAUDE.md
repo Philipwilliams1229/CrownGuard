@@ -1419,6 +1419,14 @@ Now ONE battle canvas covers the whole play cell. Fable's plan C (brief `art/bri
   Chromium. Not seen on an iPad yet. Weak: the Ember Wastes' `glow` path and the edge fade not seen in a shot;
   reeds / ducks / lilies stay on the board; a screen past the 160 cap shows the realm's GRASS colour.
 
+## Lasting hero levels (2026-12-14, owner request; PLANNED, not built)
+
+"Instead of it being 0-20 every level ... Overall levels." The plan, the owner's answers and the fitted
+numbers are `art/briefs/hero-progression.md`: one lasting level per hero (cap 30), a wave pays its SHARE
+of the fighting (kills per chapter swing 3-7x, the share does not), heroes left out earn half, the second
+ability and followers are lasting-level milestones, valor comes from level-ups + first wins.
+`sim.mjs --hero-xp` prints each hero's battle xp and the battle's pool (`g.xpPool`, actions.js).
+
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.
