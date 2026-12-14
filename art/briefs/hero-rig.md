@@ -356,6 +356,10 @@ Then: "CAN YOU MAKE THE COWL a bit of a darker shade of green too? Theres like a
 Aldric's page rebuilt as Wren's (owner, relayed by the handover session: "pull up the character animation sheet like wrens"):
 `hero-rig-page.mjs ... prev=v12 notes=art/briefs/hero-rig-notes-aldric-1.json` filtered to his two sections, same Artifact
 (https://claude.ai/artifact/Dm6qs4RFW63379xU75JX3w): game today | before this session (`-v12`) | now, size / speed controls.
+Then (owner, on `back`): "slightly bigger shoulder pads ... like how they are in the in the game today version", and a green line at
+the neck ("raise his cape to cover that green line"): from behind `pauldron(..., big)` (radius 4.5, a wider gold rim; toward us
+unchanged), and the cape's top rises to the helm's nape (chY - 4.6) and spreads over the shoulders, so no ground shows beside the
+neck. 0 problems. Page republished.
 
 ## Osric's own session (2026-12-14, owner: a session just for Osric, as for Aldric and Wren; his own page, private Artifact
 "Osric animations", https://claude.ai/artifact/JsdVneuzQ46StZfEodiNik)
@@ -417,3 +421,9 @@ shin 7.1 (knee higher), knee cops small round discs on the joint in every view; 
 (0.42-0.45 rad, the head past the near shoulder, 5-7 px clear of the face), left arm under the cape walking and standing; skin `#a87060 /
 #d6a07e / #ecbf98`; attack: the left hand out of the cape to the haft, a level sweep at the waist with a smear, the cape flowing a beat late, the hand
 back under; `sweep` a 360 spin (14 f, 1100 ms: side, back, flipped side, front, side; smear ring, cape flare). Weak, labelled on the page.
+Osric's first pass DONE (one Opus artist; the lead reviewed every changed clip, nothing sent back): sandals in every clip and view
+(leather `B #3f2214` straps, `E #6b3a1b` sole, `F #93562a` lit edge; side 8 x 4, toward / away 6 x 5, drawn over the hem's edge);
+walks and both idles carry the mace hanging head-down (near arm reach 0.92, mace ~35 degrees forward of straight down, following the
+forearm a beat late), swinging with the stride, the book arm swinging too; talk / nod keep the hanging carry; hail / point blend from
+and back to it. Attack and abilities unchanged (they still start from the old guard pose: the owner is asked whether to blend them).
+Page republished (game today | `-v12` | new); notes `art/briefs/hero-rig-notes-osric-2.json`.
