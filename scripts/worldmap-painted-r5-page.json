@@ -1,0 +1,113 @@
+{
+ "prefix": "p5_",
+ "noLevels": true,
+ "eyebrow": "Crownguard world map: your fourth notes, done",
+ "h1": "The painted map, after your eight notes",
+ "before": "p4_continent.png",
+ "after": "continent_noon_z2.png",
+ "contWidth": 2400,
+ "intro": [
+  "Each note has its own section: your words, what was done, before and after, and what is still weak. You can draw on every picture again."
+ ],
+ "areas": [
+  {
+   "title": "1. The mountain wall's towers",
+   "did": "You wrote: \"I think the angle of the towers is off. Can you take another look here?\" You were right; two things were wrong. The towers had been set out along a straight line from one end of the wall to the other, while the wall itself bends up the gorge side, so they stood beside the wall at an angle. And pieces of wall were being painted over the towers' lower halves. Now every tower stands on the wall's own line, whole, with the wall-walk running into it.",
+   "weak": [
+    "The south wing has a tower every nine units, which reads a little crowded.",
+    "The water gate is still seen nearly side-on (a dark notch between the two water towers)."
+   ],
+   "pics": [
+    { "id": "gw_b", "file": "p4_gorgewall.png", "rect": [925, 545, 1015, 630], "title": "Before" },
+    { "id": "gw_a", "file": "p5_gorgewall.png", "rect": [925, 545, 1015, 630], "title": "After" },
+    { "id": "gw_g", "file": "p5_gorgewall_gate.png", "rect": [950, 570, 990, 610], "title": "The water gate, close up" }
+   ]
+  },
+  {
+   "title": "2. Ironmouth's walls have depth",
+   "did": "You wrote: \"they look kinda flat, like they do t have the back part of the wall or anywhere to stand.\" The town's walls now have thickness: a wall-walk on top to stand on, battlements on the outer edge, an inner face where you see the wall from inside, coursed stone and a foot that sits in the ground. The walk runs into each tower. The gatehouses are untouched and stand in front.",
+   "weak": [
+    "On the south walls (seen from outside) the walk shows only as a narrow lit strip behind the battlements.",
+    "The north wall's inner face is a fairly even grey; its stone joints barely show.",
+    "The round towers are still the older plain ones, not the new stone."
+   ],
+   "pics": [
+    { "id": "im_b", "file": "p4_ironmouth.png", "rect": [798, 581, 958, 701], "title": "Before" },
+    { "id": "im_a", "file": "p5_ironmouth.png", "rect": [798, 581, 958, 701], "title": "After" },
+    { "id": "im_c", "file": "p5_ironmouth_close.png", "rect": [840, 612, 920, 672], "title": "After, close up" }
+   ]
+  },
+  {
+   "title": "3. Kingshold in tiers, with a bigger market",
+   "did": "You wrote: \"Can you make the city more tiered? Like how we did with the steps going from greenwood to crown lands. Then buff out the market area a bit more.\" The city now climbs in two steps toward the castle and the cathedral. Each step's face is part rock, part retaining wall, and looks south at you. Main streets climb each step by a walled ramp, lanes by a flight of stairs. The market is nearly three times its old size: a guildhall with an open arcade and bell turret, a fountain, the market cross, a well, nine rows of stalls with coloured awnings, carts and casks. I also gave Kingshold's town wall the same depth as Ironmouth's (wall-walk, battlements, coursed stone), since your note about flat walls applies here too.",
+   "weak": [
+    "From the whole-map view the steps read as a pale line over a dark band: terraces, but quieter than the big steps between the Greenwood and the Crownlands.",
+    "The stair flights are subtle at normal zoom.",
+    "The east and west gates are seen side-on (two towers, no arch showing).",
+    "At the north wall the ground slopes back down behind the top tier; it faces away from you, but the houses there stand on a slope."
+   ],
+   "pics": [
+    { "id": "kh_b", "file": "p4_kingshold.png", "rect": [680, 670, 840, 792], "title": "Before" },
+    { "id": "kh_a", "file": "p5_kingshold.png", "rect": [680, 670, 840, 792], "title": "After" },
+    { "id": "kh_m", "file": "p5_kh_market.png", "rect": [716, 722, 776, 762], "title": "The market, close up" },
+    { "id": "kh_t", "file": "p5_kh_tiers.png", "rect": [700, 694, 760, 734], "title": "The tiers, close up" }
+   ]
+  },
+  {
+   "title": "4. The house out of the water",
+   "did": "You wrote: \"This house is in the water. Mirror it?\" Both mill houses now stand on the bank with only their wheels in the water; the one you ringed was mirrored to the other side as you suggested. There is now a check that no building in Kingshold stands in water (it caught both mills before the fix; none of 834 buildings now).",
+   "weak": [
+    "The upper mill's wheel sits right at the bank's edge, only half in the water."
+   ],
+   "pics": [
+    { "id": "ml_b", "file": "p4_kh_gate_s.png", "rect": [730, 756, 790, 790], "title": "Before" },
+    { "id": "ml_a", "file": "p5_kh_mill.png", "rect": [730, 756, 790, 790], "title": "After" }
+   ]
+  },
+  {
+   "title": "5. The long wall: gatehouse in front, no gaps",
+   "did": "You wrote: \"make sure the whole gatehouse is visible 'in front of' the wall. Also make sure the wall is connected the whole way.\" The whole gatehouse now shows in front of the wall, and the round tower that crowded it has moved clear. The gap by the beach is closed, and a tower now stands on that joint so the wall drops to its lower beach section inside a tower. A script walked the full length of both walls and found no gap anywhere.",
+   "weak": [],
+   "pics": [
+    { "id": "lw_gb", "file": "p4_longwall_gate.png", "rect": [552, 1070, 606, 1112], "title": "Before" },
+    { "id": "lw_g", "file": "p5_longwall_gate.png", "rect": [552, 1070, 606, 1112], "title": "After" }
+   ]
+  },
+  {
+   "title": "6. Stairs where the wall climbs",
+   "did": "You wrote: \"Should add some stairs on the top of the wall for these sections going up cliffs.\" Wherever the ground rises under either wall, the wall-walk now climbs in flights of steps, and the battlements step up with it. Level ground keeps a level walk.",
+   "weak": [
+    "From this camera the near battlements hide most of the treads, so the stairs read mainly as a stepped top to the wall. Say if you want the treads to show more (the wall would need to be drawn wider there)."
+   ],
+   "pics": [
+    { "id": "st_b", "file": "p4_longwall_mid.png", "rect": [640, 1000, 700, 1065], "title": "Before" },
+    { "id": "st_a", "file": "p5_longwall_mid.png", "rect": [640, 1000, 700, 1065], "title": "After" },
+    { "id": "st_c", "file": "p5_longwall_stairs.png", "rect": [652, 1012, 680, 1044], "title": "The climb you ringed, close up" }
+   ]
+  },
+  {
+   "title": "7. The Throne's river reaches the bay",
+   "did": "You wrote: \"Yeah that's sick. Make this river connect to the bay though.\" The river's spring pool now has a second outlet that runs north-east down to the bay along your line. The castle was not touched.",
+   "weak": [
+    "The new stretch is short and fairly straight.",
+    "Where it passes the stepped road at the cliff it has no bridge or ford drawn."
+   ],
+   "pics": [
+    { "id": "dr_b", "file": "p4_dustrun_before.png", "rect": [1030, 1040, 1150, 1120], "title": "Before" },
+    { "id": "dr_a", "file": "p5_dustrun.png", "rect": [1030, 1040, 1150, 1120], "title": "After" }
+   ]
+  }
+ ],
+ "checks": [],
+ "weak": [
+  ["The fen's shores are still not tuned.", "They paint mostly as sand; marsh and mud flats are still to do."],
+  ["Side-on gates.", "A gate whose road runs across the screen cannot show its arch from this camera."],
+  ["The map tiles in the repository are stale.", "They get re-baked once you are happy with the map."],
+  ["Only midday.", "No morning or golden-hour pictures yet."]
+ ],
+ "asks": [
+  "Kingshold's tiers: enough, or do you want the steps taller and bolder?",
+  "The wall stairs: is a stepped wall top enough, or should the treads show?",
+  "Draw on anything else that is off. If nothing is, the next steps are the fen's shores, then the morning and golden suns, then the map screen in the game."
+ ]
+}
