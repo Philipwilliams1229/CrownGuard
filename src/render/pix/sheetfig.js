@@ -4,7 +4,9 @@
 // into ./newheroes/<hero>.js, and this file hands them to the game in the shape bake.js gives a sculpted frame
 // ({ cv, fx, ox, oy, ... }), so rigs.js draws them through the same door. What a sheet figure does NOT have: a sculpt
 // buffer, so no rim from nearby spell light and no re-lighting for the level's sun (its light is painted in, upper
-// left; facing left is a mirror, the owner's call); no per-angle aim; no named marks.
+// left); no per-angle aim; no named marks. FACING LEFT is a drawing of its own where the data has one (a clip named
+// <clip>L: owner, 2026-12-14, a mirror moved every weapon to the other hand); `rec(name, f, true)` then answers it with
+// `faced: true` and rigs.js draws it as it is; without one the frame is mirrored as before.
 //   sheetFig(NAME, data, o)  ->  a figure for PIX: { NAME, sheet: true, BOX, CLIPS: { <clip>: { n, ms, loop } }, rec(clip, f) }
 //     o.clips  { <game name>: <data clip name> }   which data clips to expose and under what names
 //     o.loop   names that loop (idle, walk)
@@ -22,15 +24,18 @@ export const sheetFig = (NAME, data, o = {}) => {
   for (const [nm, src] of Object.entries(map)) {
     const c = data.clips[src];
     if (!c) continue;
-    CLIPS[nm] = { n: c.frames.length, ms: c.ms, loop: loops.has(nm), src };
-    const ox = Math.round(c.ox);
-    L = Math.max(L, ox); R = Math.max(R, c.w - ox); U = Math.max(U, c.oy); D = Math.max(D, c.h - c.oy);
+    const cl = data.clips[src + "L"], srcL = cl && cl.frames.length === c.frames.length ? src + "L" : null;
+    CLIPS[nm] = { n: c.frames.length, ms: c.ms, loop: loops.has(nm), src, srcL };
+    for (const q of srcL ? [c, cl] : [c]) {
+      const ox = Math.round(q.ox);
+      L = Math.max(L, ox); R = Math.max(R, q.w - ox); U = Math.max(U, q.oy); D = Math.max(D, q.h - q.oy);
+    }
   }
-  const rec = (name, f) => {
-    const key = name + "|" + f;
+  const rec = (name, f, left = false) => {
+    const info = CLIPS[name], faced = !!(left && info.srcL), key = name + "|" + f + (faced ? "|L" : "");
     let r = cache.get(key);
     if (r) return r;
-    const info = CLIPS[name], c = data.clips[info.src], s = c.frames[Math.max(0, Math.min(c.frames.length - 1, f))];
+    const c = data.clips[faced ? info.srcL : info.src], s = c.frames[Math.max(0, Math.min(c.frames.length - 1, f))];
     const W = c.w, H = c.h, body = new Uint8ClampedArray(W * H * 4), fxd = new Uint8ClampedArray(W * H * 4);
     const drop = nofx.has("*") || nofx.has(name);
     let p = 0, anyFx = false;
@@ -46,7 +51,7 @@ export const sheetFig = (NAME, data, o = {}) => {
       p += n;
     }
     const mk = (d) => { const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").putImageData(new ImageData(d, W, H), 0, 0); return cv; };
-    r = { cv: mk(body), glow: null, fx: anyFx && !drop ? mk(fxd) : null, ox: Math.round(c.ox), oy: c.oy, ph: f / Math.max(1, c.frames.length - 1), light: null, marks: null, flat: true, rims: new Map() };
+    r = { cv: mk(body), glow: null, fx: anyFx && !drop ? mk(fxd) : null, ox: Math.round(c.ox), oy: c.oy, ph: f / Math.max(1, c.frames.length - 1), light: null, marks: null, flat: true, faced, rims: new Map() };
     cache.set(key, r);
     return r;
   };

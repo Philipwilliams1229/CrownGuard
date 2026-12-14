@@ -42,7 +42,7 @@ export const bakeStats = () => ({ clips: CACHE.size, bytes });
 // one frame, baked the first time it is asked for (the board asks frame by frame, so
 // a figure walking on for the first time costs one small bake, not a whole clip)
 export const bakeFrame = (fig, name, f, o = {}) => {
-  if (fig.sheet) return fig.rec(name, f);   // a hand-pixelled sheet figure (sheetfig.js): its frames are ready-made, one drawing for both facings
+  if (fig.sheet) return fig.rec(name, f, !!o.flip);   // a hand-pixelled sheet figure (sheetfig.js): its frames are ready-made; facing left is its own drawing where it has one
   const key = `${fig.NAME}|${name}|${o.flip ? 1 : 0}|${o.line || "tint"}|${o.variant || ""}`;
   const clip = fig.CLIPS[name];
   let arr = CACHE.get(key);
