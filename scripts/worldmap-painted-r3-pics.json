@@ -1,0 +1,209 @@
+{
+ "p3_after": {
+  "file": ".shots/map/continent_noon_z2.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p3_before": {
+  "file": ".shots/map/r2_continent.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p3_fen_b": {
+  "file": ".shots/map/p3_fen_before.png",
+  "rect": [
+   940,
+   1040,
+   1380,
+   1380
+  ]
+ },
+ "p3_fen_a": {
+  "file": ".shots/map/p3_fen.png",
+  "rect": [
+   940,
+   1040,
+   1380,
+   1380
+  ]
+ },
+ "p3_jo_b": {
+  "file": ".shots/map/r2_fen.png",
+  "rect": [
+   1150,
+   1150,
+   1350,
+   1300
+  ]
+ },
+ "p3_jo_a": {
+  "file": ".shots/map/p3_joins.png",
+  "rect": [
+   1150,
+   1150,
+   1350,
+   1300
+  ]
+ },
+ "p3_im_b": {
+  "file": ".shots/map/r2_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p3_im_a": {
+  "file": ".shots/map/p3_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p3_im_c": {
+  "file": ".shots/map/p3_ironmouth_close.png",
+  "rect": [
+   840,
+   612,
+   920,
+   672
+  ]
+ },
+ "p3_kg_b": {
+  "file": ".shots/map/r2_kingsgate.png",
+  "rect": [
+   900,
+   500,
+   1100,
+   650
+  ]
+ },
+ "p3_kg_a": {
+  "file": ".shots/map/p3_kingsgate.png",
+  "rect": [
+   900,
+   500,
+   1100,
+   650
+  ]
+ },
+ "p3_kg_c": {
+  "file": ".shots/map/p3_fall_close.png",
+  "rect": [
+   965,
+   548,
+   1025,
+   596
+  ]
+ },
+ "p3_kh_b": {
+  "file": ".shots/map/r2_kingshold.png",
+  "rect": [
+   680,
+   670,
+   840,
+   792
+  ]
+ },
+ "p3_kh_a": {
+  "file": ".shots/map/p3_kingshold.png",
+  "rect": [
+   680,
+   670,
+   840,
+   792
+  ]
+ },
+ "p3_kh_c": {
+  "file": ".shots/map/p3_castle_close.png",
+  "rect": [
+   758,
+   682,
+   822,
+   742
+  ]
+ },
+ "p3_th_b": {
+  "file": ".shots/map/r2_throne.png",
+  "rect": [
+   960,
+   1065,
+   1120,
+   1185
+  ]
+ },
+ "p3_th_a": {
+  "file": ".shots/map/p3_throne.png",
+  "rect": [
+   960,
+   1065,
+   1120,
+   1185
+  ]
+ },
+ "p3_lw_b": {
+  "file": ".shots/map/p3_longwall_before.png",
+  "rect": [
+   520,
+   950,
+   760,
+   1130
+  ]
+ },
+ "p3_lw_a": {
+  "file": ".shots/map/p3_longwall.png",
+  "rect": [
+   520,
+   950,
+   760,
+   1130
+  ]
+ },
+ "p3_lw_g": {
+  "file": ".shots/map/p3_longwall_gate.png",
+  "rect": [
+   552,
+   1070,
+   606,
+   1112
+  ]
+ },
+ "p3_lw_n": {
+  "file": ".shots/map/p3_longwall_north.png",
+  "rect": [
+   688,
+   962,
+   742,
+   1004
+  ]
+ },
+ "p3_gw_a": {
+  "file": ".shots/map/p3_gorgewall.png",
+  "rect": [
+   925,
+   545,
+   1015,
+   630
+  ]
+ },
+ "p3_gw_g": {
+  "file": ".shots/map/p3_gorgewall_gate.png",
+  "rect": [
+   950,
+   570,
+   990,
+   610
+  ]
+ }
+}

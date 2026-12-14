@@ -1,0 +1,406 @@
+{
+ "prefix": "p3_",
+ "noLevels": true,
+ "eyebrow": "Crownguard world map: your second notes, done",
+ "h1": "The painted map, after your six notes and the two walls",
+ "before": "r2_continent.png",
+ "after": "continent_noon_z2.png",
+ "contWidth": 2400,
+ "intro": [
+  "Each of your six drawn notes has its own section below, then the two walls you asked for afterwards: your words, what was done, the picture before and after, and what is still weak. The first picture is the whole continent now; the second is the one you drew the new fen shape on.",
+  "You can draw on every picture again."
+ ],
+ "areas": [
+  {
+   "title": "1. The Hollowfen's new shape",
+   "did": "You wrote: \"Try this shape for the hallowfen.\" The fen now follows your two white strokes: a long point in the north-east (working name Saltness), the east coast curving down to the south-west, a fairly straight south coast, and the new bay on the west. Everything south-east of your line is sea. Five fen levels moved to stay on land (same order, same kind of water each); the first is still reached by boat from the Jarl's Ness and the Throne of Dust stands where it stood. Rivers and small lakes were re-ended inside the new shore, and Mourn Abbey moved to dry ground.",
+   "weak": [
+    "Saltness reads as a long thin spit.",
+    "The new shores still paint mostly as pale sand, not mud flats and marsh; the painters have not been tuned to the new coast.",
+    "Seen at normal zoom only; the five moved levels' places were not looked at close up."
+   ],
+   "pics": [
+    {
+     "id": "fen_b",
+     "file": "p3_fen_before.png",
+     "rect": [
+      940,
+      1040,
+      1380,
+      1380
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "fen_a",
+     "file": "p3_fen.png",
+     "rect": [
+      940,
+      1040,
+      1380,
+      1380
+     ],
+     "title": "After: the new shape"
+    }
+   ]
+  },
+  {
+   "title": "2. No lines across the streams",
+   "did": "You wrote: \"Still just border lines where it should be read more like flowing water. No lines running across the stream!\" Where a creek joins a stream, or a stream runs into a pond, the two are now treated as one body of water and edged once, so no bank line or pale rim crosses the join; the darker deep water carries through. This is map-wide, not only in the fen. Narrow streams also lost the pale band inside their banks, which had made them read as outlined tubes.",
+   "weak": [
+    "The little flow marks do not bend from a creek into the stream it joins; the colour carries through, the marks do not.",
+    "A pond's pale reed ring still runs right up to each side of an outlet, which frames the mouth a little.",
+    "Checked at four joins in the fen and two elsewhere, not every join on the map. This window's shore also changed with the new fen shape, so before and after are not the same land."
+   ],
+   "pics": [
+    {
+     "id": "jo_b",
+     "file": "r2_fen.png",
+     "rect": [
+      1150,
+      1150,
+      1350,
+      1300
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "jo_a",
+     "file": "p3_joins.png",
+     "rect": [
+      1150,
+      1150,
+      1350,
+      1300
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "3. Ironmouth's gatehouses follow the road",
+   "did": "You wrote: \"Follow the roads angle for the orientation of the tunnel.\" Both gatehouses are turned to the road's own heading (about 14 and 17 degrees off square), so the tunnel lies along the road and the faces sit square to it.",
+   "weak": [
+    "At normal zoom the arches read as small bright openings.",
+    "The turned side faces are only about two pixels wide."
+   ],
+   "pics": [
+    {
+     "id": "im_b",
+     "file": "r2_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "im_a",
+     "file": "p3_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "After"
+    },
+    {
+     "id": "im_c",
+     "file": "p3_ironmouth_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "After, close up"
+    }
+   ]
+  },
+  {
+   "title": "4. The waterfall, rethought",
+   "did": "You wrote: \"The steps and the path of the water seem to go towards the mountains.\" You were right, and the cause was under the paint: in the map's height model the snow country lay LOWER than the Crownlands there, so the river really did climb. The snow country is now higher, the gap is cut through, and every river on the map runs downhill from source to mouth (there is now a check for this; two rivers failed it before). The fall is redrawn from the real river bed: the river leaves the snow, drops toward you over a lip and a ledge into a pool, and runs on south-west. Three small cascades and one stretch of rapids appear further down the same river where its bed really drops.",
+   "weak": [
+    "The fall is small: the real drop there is about 5 units, so at normal zoom it is a small white burst.",
+    "The rock either side of it still has fairly straight sides close up.",
+    "Raising the snow country put the big river there in a visible trench with dark sides, and gave the snow country's edge toward the Crownlands a bigger, darker wall. Say if that is too much.",
+    "The small cascades read as a few white stripes."
+   ],
+   "pics": [
+    {
+     "id": "kg_b",
+     "file": "r2_kingsgate.png",
+     "rect": [
+      900,
+      500,
+      1100,
+      650
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kg_a",
+     "file": "p3_kingsgate.png",
+     "rect": [
+      900,
+      500,
+      1100,
+      650
+     ],
+     "title": "After (the new wall is in this picture too)"
+    },
+    {
+     "id": "kg_c",
+     "file": "p3_fall_close.png",
+     "rect": [
+      965,
+      548,
+      1025,
+      596
+     ],
+     "title": "The fall, close up"
+    }
+   ]
+  },
+  {
+   "title": "5. Kingshold's castle, more detail",
+   "did": "You wrote: \"Castle just needs more detail but I think it looks great.\" Same size and design. Added: coursed stone, arrow slits, string courses, corbels and machicolations under the wall tops, windows on the keep, tiled roofs, doors, torches, and ledges on the rock it stands on.",
+   "weak": [
+    "The roofs inside the yard are still flat tones.",
+    "The rock's ledges read a little like hatching.",
+    "The keep's last windows were not looked at at the closest zoom."
+   ],
+   "pics": [
+    {
+     "id": "kh_b",
+     "file": "r2_kingshold.png",
+     "rect": [
+      680,
+      670,
+      840,
+      792
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kh_a",
+     "file": "p3_kingshold.png",
+     "rect": [
+      680,
+      670,
+      840,
+      792
+     ],
+     "title": "After"
+    },
+    {
+     "id": "kh_c",
+     "file": "p3_castle_close.png",
+     "rect": [
+      758,
+      682,
+      822,
+      742
+     ],
+     "title": "The castle, close up"
+    }
+   ]
+  },
+  {
+   "title": "6. The Throne of Dust: the river is back, the castle is off it",
+   "did": "You wrote: \"I liked the river, just push the north side of the castle complex up a bit to be off of it.\" The dark band is now a real river (working name the Dust Water), running from a spring down between the two wards to the fen's water. The castle's north part moved north as one piece, onto the rock above the river; the walls that used to cross are gone and one stone bridge joins the two parts on the path.",
+   "weak": [
+    "The bridge is small and its stone reads pale.",
+    "The path's steps on the rock look like a striped ladder.",
+    "One tower of the lower ward still covers a little of the river."
+   ],
+   "pics": [
+    {
+     "id": "th_b",
+     "file": "r2_throne.png",
+     "rect": [
+      960,
+      1065,
+      1120,
+      1185
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "th_a",
+     "file": "p3_throne.png",
+     "rect": [
+      960,
+      1065,
+      1120,
+      1185
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "7. The long wall, shore to shore",
+   "did": "You said: \"Yes to the long wall.\" The Marshal's wall now runs from the upper bay to the new bay, with a sea tower standing in the water at each end so nobody walks round it. It follows the gorge's rim, then the river and the small lake (which serve as its moat), then crosses the lowland. It has one gatehouse, shut, with the Marshal's red banner. No road runs through it: the march stays on the Marshal's side of the wall and leaves by boat from Brinewick, as you planned, so the party never passes the gate.",
+   "weak": [
+    "The gatehouse is small at normal zoom.",
+    "Where the wall meets the new bay it steps down to a low apron on the beach; the step is modest.",
+    "The fen's western tip (round the small lake) now lies on the outside of the wall. The region border was not moved to follow the wall."
+   ],
+   "pics": [
+    {
+     "id": "lw_b",
+     "file": "p3_longwall_before.png",
+     "rect": [
+      520,
+      950,
+      760,
+      1130
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "lw_a",
+     "file": "p3_longwall.png",
+     "rect": [
+      520,
+      950,
+      760,
+      1130
+     ],
+     "title": "After"
+    },
+    {
+     "id": "lw_g",
+     "file": "p3_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "The gatehouse and the south end"
+    },
+    {
+     "id": "lw_n",
+     "file": "p3_longwall_north.png",
+     "rect": [
+      688,
+      962,
+      742,
+      1004
+     ],
+     "title": "The north end"
+    }
+   ]
+  },
+  {
+   "title": "8. A wall at the opening in the mountains",
+   "did": "You said: \"Let's put a similar fortified wall at the opening in the mountains where the river comes through.\" I built it at the gap where the big river leaves the snow country through the mountain wall, just below the new waterfall (the only place a river crosses a range). Tell me if you meant a different opening. The wall closes the gorge from side to side in the same stone and blue-roofed towers as the long wall, climbing each slope with a tower at every step. The river runs under it through a stone arch with an iron grille, between two tall water towers. No road passes there, so it has no road gate.",
+   "weak": [
+    "The water gate is the weakest part: the wall runs nearly up the screen, so the arch is seen almost edge-on and shows as a narrow dark notch, partly behind the near tower. Little water is visible inside it.",
+    "The end towers stand at the top of the gorge sides rather than visibly built into a rock face.",
+    "This is the second try; the first was two small towers beside the river."
+   ],
+   "pics": [
+    {
+     "id": "gw_a",
+     "file": "p3_gorgewall.png",
+     "rect": [
+      925,
+      545,
+      1015,
+      630
+     ],
+     "title": "The wall across the gorge"
+    },
+    {
+     "id": "gw_g",
+     "file": "p3_gorgewall_gate.png",
+     "rect": [
+      950,
+      570,
+      990,
+      610
+     ],
+     "title": "The water gate, close up"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  [
+   "Layout check",
+   true,
+   "No failures; 11 warnings, all the long marches and the one pass you accepted",
+   "Run after the new fen shape and both walls went in."
+  ],
+  [
+   "Rivers",
+   true,
+   "17 rivers, every one has a source and an end",
+   "Includes the new river at the Throne of Dust."
+  ],
+  [
+   "Every river runs downhill",
+   true,
+   "18 river lines, none climbing",
+   "A new check. Two rivers failed it before this round."
+  ],
+  [
+   "Nothing built on a road",
+   true,
+   "0 of about 8,850 buildings and props, whole map",
+   "Run at the end of the round."
+  ],
+  [
+   "Every level's marker clear",
+   true,
+   "60 of 60",
+   "Same run."
+  ],
+  [
+   "Seams between map pieces",
+   true,
+   "0 px of difference on all 10 seams tested",
+   "Five spots across the map at normal zoom, plus the artists' own tests on each piece."
+  ],
+  [
+   "Other zooms, other suns, the full seam grid",
+   false,
+   "Not run this round",
+   "Only midday at normal zoom was checked end to end."
+  ]
+ ],
+ "weak": [
+  [
+   "The fen's new shores are not tuned.",
+   "They paint mostly as sand; marsh and mud flats come once the shape is accepted."
+  ],
+  [
+   "The water gate at the mountain wall.",
+   "Seen edge-on from this camera; it may want the wall turned or moved to a stretch where the river runs across the screen."
+  ],
+  [
+   "The snow country sits higher now.",
+   "That fixed the river, but it changed how the snow country's edge and its river valley look."
+  ],
+  [
+   "The map tiles in the repository are stale.",
+   "They get re-baked once you are happy with this round."
+  ],
+  [
+   "Only midday.",
+   "No morning or golden-hour pictures yet."
+  ]
+ ],
+ "asks": [
+  "The fen's shape: right now, or draw the changes?",
+  "The wall at the mountains: is this the opening you meant, and is the water gate good enough seen from the side?",
+  "The snow country standing higher (the darker edge, the river in a trench): fine, or soften it?",
+  "Draw on anything else that is off."
+ ]
+}
