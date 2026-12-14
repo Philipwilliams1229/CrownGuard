@@ -1,0 +1,348 @@
+{
+ "prefix": "p6_",
+ "noLevels": true,
+ "eyebrow": "Crownguard world map: your fifth notes, done",
+ "h1": "The painted map, after your five notes",
+ "before": "p5_continent.png",
+ "after": "continent_noon_z2.png",
+ "contWidth": 2400,
+ "intro": [
+  "Each note has its own section: your words, what was done, before and after, and what is still weak. You can draw on every picture again."
+ ],
+ "areas": [
+  {
+   "title": "1. The mountain wall's towers stand in the wall",
+   "did": "You wrote: \"They still just look like they've fallen over onto the sections of the wall.\" and \"Base of towers are not connected.\" This was the second time, so the advisor took the towers apart before anyone redrew them. Three things were wrong at once: each tower's front edge, not its centre, sat on the wall's line; the wall was cut away in a circle there, leaving bare ground under the tower's foot (the patches you ringed); and the stretch of wall nearer to you was trimmed round the whole tower, so the tower looked laid on top. Now a tower and its wall are built as one piece: the tower is centred on the wall, wider than the wall, its foot follows the ground on each side, and the nearer stretch of wall covers its base. The towers are fewer and bigger (one about every twelve units), and the cone roofs are taller.",
+   "weak": [
+    "The cone roofs still look a little full at the bottom.",
+    "The far end towers are not yet sunk into the crag behind them.",
+    "The water gate is still seen nearly side-on."
+   ],
+   "pics": [
+    {
+     "id": "gw_b",
+     "file": "p5_gorgewall.png",
+     "rect": [
+      925,
+      545,
+      1015,
+      630
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "gw_a",
+     "file": "p6_gorgewall.png",
+     "rect": [
+      925,
+      545,
+      1015,
+      630
+     ],
+     "title": "After"
+    },
+    {
+     "id": "gw_gb",
+     "file": "p5_gorgewall_gate.png",
+     "rect": [
+      950,
+      570,
+      990,
+      610
+     ],
+     "title": "The water gate, before"
+    },
+    {
+     "id": "gw_g",
+     "file": "p6_gorgewall_gate.png",
+     "rect": [
+      950,
+      570,
+      990,
+      610
+     ],
+     "title": "The water gate, after"
+    }
+   ]
+  },
+  {
+   "title": "2. The long wall's towers, the same way",
+   "did": "You wrote: \"Yes nice. Just some work now on the towers like the notes I left for the other wall.\" Every tower on the long wall got the same rebuild, the two sea towers and the one by the beach included: centred on the wall, wider than it, feet on the ground, the wall running into them. The low stretch by the beach is a little taller than before. The gatehouse is untouched.",
+   "weak": [
+    "The towers now stand clearly taller than the gatehouse.",
+    "The gatehouse still faces straight south where the wall runs at a slant."
+   ],
+   "pics": [
+    {
+     "id": "lw_w",
+     "file": "p6_longwall.png",
+     "rect": [
+      540,
+      970,
+      730,
+      1110
+     ],
+     "title": "The whole wall, after"
+    },
+    {
+     "id": "lw_mb",
+     "file": "p5_longwall_mid.png",
+     "rect": [
+      640,
+      1000,
+      700,
+      1065
+     ],
+     "title": "The middle, before"
+    },
+    {
+     "id": "lw_m",
+     "file": "p6_longwall_mid.png",
+     "rect": [
+      640,
+      1000,
+      700,
+      1065
+     ],
+     "title": "The middle, after"
+    },
+    {
+     "id": "lw_gb",
+     "file": "p5_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "The gatehouse, before"
+    },
+    {
+     "id": "lw_g",
+     "file": "p6_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "The gatehouse, after"
+    },
+    {
+     "id": "lw_s",
+     "file": "p6_longwall_sea.png",
+     "rect": [
+      532,
+      1076,
+      572,
+      1108
+     ],
+     "title": "The sea end, after"
+    }
+   ]
+  },
+  {
+   "title": "3. Gatehouses you can stand on",
+   "did": "You wrote: \"I've circled what I meant. See how the walls have the space on top for dudes to walk? The gates are missing that.\" I had misread this last time. Ironmouth's two gatehouses now have a floor on top between battlements front and back, and their side towers have open tops with a floor inside the battlements. Kingshold's five gatehouses got the same, with their slate caps taken off so the tops show. The arches, and where each gate sits on its road, are unchanged.",
+   "weak": [
+    "At Ironmouth the floor is narrow and reads more as a double row of battlements than as a clear floor.",
+    "Ironmouth's gate tops sit one step above the wall-walk, not level with it; lowering them would have moved the arch you approved.",
+    "Where the wall-walk enters a gate tower is hidden behind the tower's front.",
+    "Kingshold's south gate: the arch with the bridge showing through it reads a bit like a small tower in front."
+   ],
+   "pics": [
+    {
+     "id": "im_b",
+     "file": "p5_ironmouth_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "Ironmouth, before"
+    },
+    {
+     "id": "im_c",
+     "file": "p6_ironmouth_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "Ironmouth, after"
+    },
+    {
+     "id": "im_a",
+     "file": "p6_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "Ironmouth, the whole town"
+    },
+    {
+     "id": "kg_b",
+     "file": "p5_kh_mill.png",
+     "rect": [
+      730,
+      756,
+      790,
+      790
+     ],
+     "title": "Kingshold's south gate, before"
+    },
+    {
+     "id": "kg_a",
+     "file": "p6_kh_mill.png",
+     "rect": [
+      730,
+      756,
+      790,
+      790
+     ],
+     "title": "Kingshold's south gate, after"
+    }
+   ]
+  },
+  {
+   "title": "4. Kingshold: no white edges",
+   "did": "You wrote: \"Good I just don't love the white highlights you've put on some of the edges. I circled a few.\" The near-white lines are gone everywhere in the city, not only at your three rings: the terrace edges are now a top course of stone a shade lighter than the street beside them, and read by the dark face below; the stair flights, the squares' kerbs and the gravel round the cathedral were toned down the same way.",
+   "weak": [
+    "With the pale line gone the tiers are a little quieter from far up."
+   ],
+   "pics": [
+    {
+     "id": "kh_b",
+     "file": "p5_kingshold.png",
+     "rect": [
+      680,
+      670,
+      840,
+      792
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kh_a",
+     "file": "p6_kingshold.png",
+     "rect": [
+      680,
+      670,
+      840,
+      792
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "5. The cathedral's stairs and forecourt",
+   "did": "You wrote: \"Give me a road with some stairs up to the doors pls. Put a patio with trees out front.\" A paved way now runs up from the cross street, a broad flight of stairs (twice a lane's width, between low walls) climbs the terrace, and it opens onto a flagged forecourt in front of the doors with two pairs of trees in stone pits. The lawn still runs round the rest of the cathedral.",
+   "weak": [
+    "The forecourt is shallow, because it sits between the cathedral's front and the terrace's edge.",
+    "One or two houses south of the cross street were removed to clear the way."
+   ],
+   "pics": [
+    {
+     "id": "kh_tb",
+     "file": "p5_kh_tiers.png",
+     "rect": [
+      700,
+      694,
+      760,
+      734
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kh_t",
+     "file": "p6_kh_tiers.png",
+     "rect": [
+      700,
+      694,
+      760,
+      734
+     ],
+     "title": "After"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  [
+   "Layout check",
+   true,
+   "No failures; 11 warnings, all the long marches and the one pass you accepted",
+   "Re-run at the end."
+  ],
+  [
+   "Rivers",
+   true,
+   "18 rivers, every one has a source and an end; none climbs",
+   "Both river checks re-run."
+  ],
+  [
+   "Nothing built on a road",
+   true,
+   "RESULT_ITEMS",
+   "Whole map, run at the end of the round."
+  ],
+  [
+   "Every level's marker clear",
+   true,
+   "60 of 60",
+   "Same run."
+  ],
+  [
+   "No Kingshold building in water",
+   true,
+   "RESULT_DRY",
+   "Re-run."
+  ],
+  [
+   "Every wall tower stands in its wall",
+   true,
+   "23 towers on both walls, 0 failing",
+   "A new check: no gap under any tower's foot, no bare ground beside it, each wall-walk meets its tower."
+  ],
+  [
+   "Seams between map pieces",
+   true,
+   "0 px of difference on all 10 seams tested",
+   "Five spots across the map at normal zoom, plus the artists' own tests on each piece."
+  ],
+  [
+   "Other zooms, other suns, the full seam grid",
+   false,
+   "Not run this round",
+   "Only midday at normal zoom was checked end to end."
+  ]
+ ],
+ "weak": [
+  [
+   "The fen's shores are still not tuned.",
+   "They paint mostly as sand; marsh and mud flats are still to do."
+  ],
+  [
+   "Side-on gates.",
+   "A gate whose road runs across the screen cannot show its arch from this camera."
+  ],
+  [
+   "The map tiles in the repository are stale.",
+   "They get re-baked once you are happy with the map."
+  ],
+  [
+   "Only midday.",
+   "No morning or golden-hour pictures yet."
+  ]
+ ],
+ "asks": [
+  "Do the wall towers stand right now, on both walls?",
+  "Are the gate tops what you meant, or should the floor be wider and more obvious?",
+  "Is the cathedral's forecourt deep enough?"
+ ]
+}
