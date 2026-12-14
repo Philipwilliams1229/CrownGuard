@@ -146,13 +146,14 @@ const HEAD0 = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT));
 // underside, and a jaw angle under the ear stepping down to it. Light from the upper left: the near cheek lit, the
 // profile and the far side shaded.
 const FACE_D = {
-  10: "asssaaasa..",
+  10: "asssaassa..",
   11: "aSSaaSSaa..",
   12: "akkCiSSisa.",
   13: "akkkkSSssa.",
   14: "aSssSSmma..",
-  15: "asaSSSSSa..",
+  15: "asasSSSSa..",
   16: "assaaaaa...",
+  17: "assSa......",
 };
 // the blink: the lash drops a row onto the eye (glint and iris gone), the lid skin where the lash was; the far eye shuts too
 const BLINK_D = { ...FACE_D, 11: "aSSSSSSaa..", 12: "akkaaSSasa." };

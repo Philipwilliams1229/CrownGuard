@@ -146,13 +146,13 @@ export const raiseHat = (rows) => {
 const PROFILE = [
   "..aoohhSSSSSSsa..",   // 10 forehead in the brim's shade
   "..aoohhkSSaaSSa..",   // 11 the lash
-  ".aooHhSkSSCiSSa..",   // 12 the eye (glint, iris looking right), the ear's rim
-  ".aHHHhsSSSSSSSSa.",   // 13 the nose's tip a pixel out, the ear's lobe
+  ".aooHhSsSSCiSSa..",   // 12 the eye (glint, iris looking right), the ear (lit rim, shaded bowl)
+  ".aHHHhSsSSSSSSSa.",   // 13 the nose's tip a pixel out, the ear's lower half
   ".ooHahsaSSSSSma..",   // 14 the rose lip in the notch, the jaw's angle under the ear
   "aoHhaassaSSSSa...",   // 15 the chin rounding back, the jaw line
   ".....aassaaaa....",   // 16 under the chin, the neck behind
 ];
-const PROFILE_BLINK = PROFILE.map((r, j) => (j === 1 ? "..aoohhkSSSSSSa.." : j === 2 ? ".aooHhSkSSaaSSa.." : r));   // the lash a row down
+const PROFILE_BLINK = PROFILE.map((r, j) => (j === 1 ? "..aoohhkSSSSSSa.." : j === 2 ? ".aooHhSsSSaaSSa.." : r));   // the lash a row down
 const profile = (rows, face) => rows.map((r, j) => (j >= 10 && j <= 16 ? face[j - 10] : r));
 export const HEAD = profile(raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), PROFILE), HEAD_BLINK = profile(raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT)), PROFILE_BLINK);
 export const HEAD_AY = 18;
