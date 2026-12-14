@@ -1,11 +1,45 @@
-{ "title": "Crownguard: Aldric's Squire, Three Designs", "h1": "Aldric's squire: three designs",
-  "intro": "The first follower in the new style, and the test run for the whole roster. Three standing designs at soldier height, each beside Sir Aldric and today's squire. Only the standing pose is drawn so far: once you pick one, he gets his walk, front and back views and his attack. Pick one, or mix parts (\"A's helm on C\").",
-  "footer": "Concepts only: nothing in the game changes yet. Old and new figures will share the board for a while.",
-  "prefix": "hs", "clips": [{ "key": "idle", "label": "Standing" }],
-  "options": [
-    { "tag": "sq_today", "name": "Today", "short": "Today", "desc": "The squire in the game now: the garrison knight's body in Aldric's red.", "weak": [] },
-    { "tag": "sq_ref_aldric", "name": "Sir Aldric (finished)", "short": "Aldric", "desc": "For size and style: the squire should read as his man, and less than him.", "weak": [] },
-    { "tag": "sq_a", "name": "A: today, remastered", "short": "A", "desc": "Today's squire redrawn in the new style: open kettle helm with his face showing, a red tuft, a big red tabard, the sword held low like Aldric's, no shield.", "weak": ["Weak: mostly red, not mostly steel (that's today's design; the rulebook wants red as an accent).", "Weak: the face is a small patch at game size; it reads from 2x up.", "Weak: the far arm is a thin strip."] },
-    { "tag": "sq_b", "name": "B: open-faced squire", "short": "B", "desc": "A young man in a steel cap over a mail hood, a short red surcoat on mail, a small red shield with Aldric's gold chevron. No plume, so nothing competes with Aldric's.", "weak": ["Weak: the chest still faces us flat; the turn shows mostly in the shoulder.", "Weak: the near shoulder sits a row high."] },
-    { "tag": "sq_c", "name": "C: the knight-to-be", "short": "C", "desc": "Half-plate and a closed sallet with a short red plume (a small echo of Aldric's), a narrow red tabard, a round buckler, the sword held low.", "weak": ["Weak: still a bit upright and blocky next to Aldric.", "Weak: the hand on the buckler is a small pale blob at game size."] }
-  ] }
+{
+ "title": "Crownguard: Aldric's Squire, Three Designs",
+ "h1": "Aldric's squire: A picked, the sword straightened",
+ "intro": "You picked A (today, remastered). His sword is now one clean straight line, and he stands beside the FINISHED Sir Aldric (gold trim on shield and pads), not the older drawing this page showed before.",
+ "footer": "Concepts only: nothing in the game changes yet. Old and new figures will share the board for a while.",
+ "prefix": "hs",
+ "clips": [
+  {
+   "key": "idle",
+   "label": "Standing"
+  }
+ ],
+ "options": [
+  {
+   "tag": "sq_ref_aldric2",
+   "name": "Sir Aldric (finished)",
+   "short": "Aldric",
+   "desc": "The final Aldric from his animation sessions: gold trim on the shield and shoulder pads, sword held upright.",
+   "weak": []
+  },
+  {
+   "tag": "sq_a_v2",
+   "name": "A as you saw it",
+   "short": "Before",
+   "desc": "The sword's blade had an uneven step along it.",
+   "weak": []
+  },
+  {
+   "tag": "sq_a",
+   "name": "A now",
+   "short": "Now",
+   "desc": "The blade is one straight line from the guard to the tip, held low at his hip as before. No gold trim added: he stays plainer than Aldric.",
+   "weak": [
+    "Open: Aldric now holds his sword upright in front of him; the squire carries his low. They could match, or stay different."
+   ]
+  },
+  {
+   "tag": "sq_today",
+   "name": "Today",
+   "short": "Today",
+   "desc": "The squire in the game now.",
+   "weak": []
+  }
+ ]
+}

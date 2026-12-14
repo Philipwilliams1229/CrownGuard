@@ -51,14 +51,14 @@ const F0 = [
   ".....aGNNnaPRRRRrRRRrra.......",  // 27
   ".....aanNNagGaRRrRRrrra.......",  // 28
   "......aaaaaamlwarRRrrra.......",  // 29
-  "........aRRaamlwaRrrrra.......",  // 30
-  "........aRRRRaamlwarrra.......",  // 31
-  ".......arrrrrraamlwarrra......",  // 32
-  ".......aaaaaaaaaaamlwaaa......",  // 33
-  ".........admmla.aaamlwa.......",  // 34
-  ".........ammlwa.adaamlwa......",  // 35
-  ".........addmma.adddaamlwa....",  // 36
-  ".........admmla.addmmaaaaa....",  // 37
+  "........aRRRaamlwarrrra.......",  // 30
+  "........aRRRRRaamlwarra.......",  // 31
+  ".......arrrrrrrraamlwara......",  // 32
+  ".......aaaaaaaaaaaaamlwa......",  // 33
+  ".........admmla.addmaamlwa....",  // 34
+  ".........ammlwa.admmlaaaaa....",  // 35
+  ".........addmma.adddda........",  // 36
+  ".........admmla.addmma........",  // 37
   ".........admmla.addmma........",  // 38
   ".........admmla.addmma........",  // 39
   ".........addmma.adddda........",  // 40
@@ -100,14 +100,14 @@ const F1 = [
   ".....aGNNnaPRRRRrRRRrra.......",  // 27
   ".....aanNNagGaRRrRRrrra.......",  // 28
   "......aaaaaamlwarRRrrra.......",  // 29
-  "........aRRaamlwaRrrrra.......",  // 30
-  "........aRRRRaamlwarrra.......",  // 31
-  ".......arrrrrraamlwarrra......",  // 32
-  ".......aaaaaaaaaaamlwaaa......",  // 33
-  ".........admmla.aaamlwa.......",  // 34
-  ".........ammlwa.adaamlwa......",  // 35
-  ".........addmma.adddaamlwa....",  // 36
-  ".........admmla.addmmaaaaa....",  // 37
+  "........aRRRaamlwarrrra.......",  // 30
+  "........aRRRRRaamlwarra.......",  // 31
+  ".......arrrrrrrraamlwara......",  // 32
+  ".......aaaaaaaaaaaaamlwa......",  // 33
+  ".........admmla.addmaamlwa....",  // 34
+  ".........ammlwa.admmlaaaaa....",  // 35
+  ".........addmma.adddda........",  // 36
+  ".........admmla.addmma........",  // 37
   ".........admmla.addmma........",  // 38
   ".........admmla.addmma........",  // 39
   ".........addmma.adddda........",  // 40
@@ -149,14 +149,14 @@ const F2 = [
   ".....aGNNnaPRRRRrRRRrra.......",  // 27
   ".....aanNNagGaRRrRRrrra.......",  // 28
   "......aaaaaamlwarRRrrra.......",  // 29
-  "........aRRaamlwaRrrrra.......",  // 30
-  "........aRRRRaamlwarrra.......",  // 31
-  ".......arrrrrraamlwarrra......",  // 32
-  ".......aaaaaaaaaaamlwaaa......",  // 33
-  ".........admmla.aaamlwa.......",  // 34
-  ".........ammlwa.adaamlwa......",  // 35
-  ".........addmma.adddaamlwa....",  // 36
-  ".........admmla.addmmaaaaa....",  // 37
+  "........aRRRaamlwarrrra.......",  // 30
+  "........aRRRRRaamlwarra.......",  // 31
+  ".......arrrrrrrraamlwara......",  // 32
+  ".......aaaaaaaaaaaaamlwa......",  // 33
+  ".........admmla.addmaamlwa....",  // 34
+  ".........ammlwa.admmlaaaaa....",  // 35
+  ".........addmma.adddda........",  // 36
+  ".........admmla.addmma........",  // 37
   ".........admmla.addmma........",  // 38
   ".........admmla.addmma........",  // 39
   ".........addmma.adddda........",  // 40
@@ -198,14 +198,14 @@ const F3 = [
   ".....aGNNnaPRRRRrRRRrra.......",  // 27
   ".....aanNNagGaRRrRRrrra.......",  // 28
   "......aaaaaamlwarRRrrra.......",  // 29
-  "........aRRaamlwaRrrrra.......",  // 30
-  "........aRRRRaamlwarrra.......",  // 31
-  ".......arrrrrraamlwarrra......",  // 32
-  ".......aaaaaaaaaaamlwaaa......",  // 33
-  ".........admmla.aaamlwa.......",  // 34
-  ".........ammlwa.adaamlwa......",  // 35
-  ".........addmma.adddaamlwa....",  // 36
-  ".........admmla.addmmaaaaa....",  // 37
+  "........aRRRaamlwarrrra.......",  // 30
+  "........aRRRRRaamlwarra.......",  // 31
+  ".......arrrrrrrraamlwara......",  // 32
+  ".......aaaaaaaaaaaaamlwa......",  // 33
+  ".........admmla.addmaamlwa....",  // 34
+  ".........ammlwa.admmlaaaaa....",  // 35
+  ".........addmma.adddda........",  // 36
+  ".........admmla.addmma........",  // 37
   ".........admmla.addmma........",  // 38
   ".........admmla.addmma........",  // 39
   ".........addmma.adddda........",  // 40

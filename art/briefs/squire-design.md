@@ -8,7 +8,8 @@ rig once a design is picked).
 1. `art/CHARACTER-DESIGN.md`, ALL of it. It is the rulebook; every rule is an owner's note. Sections 1, 2 and 6
    (the size ladder) decide this job.
 2. `art/HERO-DIRECTION.md` (the look, the palette).
-3. `concept/hero-new-aldric.js`: the hero this squire stands beside, and the format to copy (`LEGEND`, `CLIPS.idle`
+3. The hero this squire stands beside is the FINAL Aldric, `concept/hero-rig-aldric.js` `CLIPS.idle` (gold trim on pad and
+   shield; owner 2026-12-14: the round-10 `concept/hero-new-aldric.js` is out of date for size and look). The format to copy (`LEGEND`, `CLIPS.idle`
    as literal letter grids). Render it to see him: `node scripts/hero-style-render.mjs mod=concept/hero-new-aldric.js tag=sq_ref_aldric`.
 4. Today's squire in the game: `src/render/pix/fig-squire.js` (the garrison knight's body, `fig-garrison.js` variant
    "squire", in Aldric's red, a head smaller). See it: `node scripts/hero-style-render.mjs fig=squire tag=sq_today`.

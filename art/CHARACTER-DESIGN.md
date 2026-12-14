@@ -177,7 +177,9 @@ pixels by hand or turns a bitmap. Round 22 was thrown away whole for breaking th
 4. At 1x first, then 2x, then 4x. Beside the still design (limbs drift thin over passes; watch what makes a
    figure read TALLER, such as a long weapon) and beside the game's figure at the same zoom
    (`scripts/hero-rig-compare.py`).
-5. Beside a finished hero: same line weight, same darkness, the right height on the size ladder. "If it looks
+5. Beside a finished hero, drawn from its FINAL rig file (`concept/hero-rig-<hero>.js` `CLIPS.idle`), never the
+   older `hero-new-*.js` idles (owner, 2026-12-14: "is that the most up to date aldric? he doesnt have the gold trim"):
+   same line weight, same darkness, the right height on the size ladder. "If it looks
    like it came from another game, it is wrong."
 6. The lead looks at every clip and sends weak work back BEFORE the owner sees it ("Review it and fix before
    bringing it back to me"). What is left weak is labelled on the page in plain words.

@@ -56,4 +56,5 @@ Notes found while listing:
 - Step 3 (squire pilot): three still designs `concept/roster-squire-<a|b|c>.js` (each sent back once by the lead;
   `-v1.js` = before the fix), page "Crownguard: Aldric's Squire, Three Designs"
   (https://claude.ai/artifact/8tqtLBabAT4FEuiuYtu9tm; `node scripts/concept-page.mjs notes=art/briefs/squire-design-notes.json
-  out=...`). Awaiting the owner's pick. Time so far: about 25 minutes of artist time per option, one fix pass each.
+  out=...`). **The owner picked A** (2026-12-14: "today remasterd is good. Just make sure his sword is straight"): the blade one
+  clean straight line; checked beside the FINAL Aldric (`hero-rig-aldric.js`). Time so far: about 25 minutes of artist time per option, one fix pass each.
