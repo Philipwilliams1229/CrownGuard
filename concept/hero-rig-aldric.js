@@ -105,27 +105,51 @@ const CHEST = [
 // the faulds and the red surcoat between them, verbatim from the idle (x 11-23, rows 31-38); P = idle (16, 38)
 const SKIRT = cut(F0, { 31: [11, 23], 32: [11, 23], 33: [11, 23], 34: [11, 23], 35: [11, 23], 36: [11, 23], 37: [11, 23], 38: [11, 23] });
 // the kite shield (steel field, gold chevron), verbatim from the idle; its middle is idle (27.5, 35)
-export const SHIELD = cut(F0, { 27: [23, 32], 28: [23, 32], 29: [23, 32], 30: [23, 32], 31: [23, 32], 32: [23, 32], 33: [23, 32], 34: [23, 32], 35: [23, 32], 36: [23, 32], 37: [23, 32], 38: [24, 31], 39: [24, 31], 40: [25, 30], 41: [25, 30], 42: [26, 29], 43: [26, 29], 44: [27, 28] });
+// the kite shield (owner, 2026-12-13: "make his shield a tad bigger, and throw a gold border on that thang"): 12 x 19 (was the
+// idle's 10 x 18), a gold rim inside the navy line (lit G on the left and top, shaded g on the right), the steel field and the
+// idle's gold chevron unchanged; its middle is column 6, row 9
+export const SHIELD = [
+  "aaaaaaaaaaaa",
+  "aGGGGGGGGGga",
+  "aGlwlmmmmdga",
+  "aGllmmmmmdga",
+  "aGmmmmmmmdga",
+  "aGmmmGGmmdga",
+  "aGmmGggGmdga",
+  "aGmGgmmgGdga",
+  "aGmmmmmmmdga",
+  "aGmmmmmmddga",
+  "aGmmmmmmddga",
+  "aGmmmmmdddga",
+  ".aGmmmmddga.",
+  ".aGmmmdddga.",
+  "..aGmmddga..",
+  "..aGmmddga..",
+  "...aGmdga...",
+  "....aGga....",
+  ".....aa.....",
+];
 // its back (drawn): leather boards, the steel rim, a strap and the grip across
-const SHIELD_BK = [
-  "aaaaaaaaaa",
-  "addddddmda",
-  "adnnnnnnda",
-  "adNnnnNnda",
-  "aaaaaaaaaa",
-  "adNnnnNnda",
-  "adNnnnNnda",
-  "adNnnnNnda",
-  "adnnnnnnda",
-  "aaaaaaaaaa",
-  "adnNnnnnda",
-  ".adnnnnda.",
-  ".adnnnnda.",
-  "..adnnda..",
-  "..adnnda..",
-  "...adda...",
-  "...adda...",
-  "....aa....",
+const SHIELD_BK = [   // its back, the same size: leather boards, the strap and the grip across, the gold rim's edge
+  "aaaaaaaaaaaa",
+  "agddddddmdga",
+  "agnnnnnnnnga",
+  "agNnnnnnNnga",
+  "aaaaaaaaaaaa",
+  "agNnnnnnNnga",
+  "agNnnnnnNnga",
+  "agNnnnnnNnga",
+  "agnnnnnnnnga",
+  "aaaaaaaaaaaa",
+  "agnNnnnnnnga",
+  "agnnnnnnnnga",
+  ".agnnnnnnga.",
+  ".agnnnnnnga.",
+  "..agnnnnga..",
+  "..agnnnnga..",
+  "...agnnga...",
+  "....agga....",
+  ".....aa.....",
 ];
 const PAULD = ["..aaaa..", ".admmla.", "admlwmma", "admlmmda", "addmmdda", "aaddddaa", ".aaaaaa."];
 const FOOT = ["anNNnaa.", "annNNNNa", "aaaaaaaa"];                         // the side's leather sabaton, toe forward
@@ -245,7 +269,7 @@ export const drawSide = (sh, F, o = {}) => {
   sh.tube([sF, eF, hdF], [2.7, 2.3, 2.1], STEEL, 1.5, { body: "armF", weld: true });
 
   const sx = Math.max(C[0] + 9.5, hdF[0] * 0.7 + eF[0] * 0.3 + 1.8), sy = hdF[1] * 0.7 + eF[1] * 0.3 + 2.5;
-  sh.stamp(SHIELD, sx, Math.max(sy, sF[1] + 9), 3.5, { ax: 5, ay: 8 });
+  sh.stamp(SHIELD, sx, Math.max(sy, sF[1] + 9), 3.5, { ax: 6, ay: 9 });
   pauldron(sh, [sF[0] + 0.3, sF[1] - 0.8], 3.6, "armF", [sF, eF]);   // the far pad hangs OVER the shield's top edge (owner)
   // legs: the far one, then the near one; the back foot digs its toe in on a lunge or a push-off
   const lunge = p.fF[0] - p.fN[0] > 7;
@@ -309,11 +333,11 @@ export const drawSide = (sh, F, o = {}) => {
 };
 
 // ---- the views (fig-knight-views.js): s = +1 toward us, -1 away. His right (the sword) is screen-left toward us ----
-// planted end-on feet are 9 wide on ax 4, centred under the shin (owner, via the Hale session: "pixels that go towards the
+// planted end-on feet are 7 wide on ax 3 (no wider than the leg's bottom: the Hale session's rule, its owner found 9 "wide as hell"), centred under the shin (owner, via the Hale session: "pixels that go towards the
 // middle when his foot hits the ground. Makes him look pidgeon toed. Aldric has the same issue"; they were 8 wide on ax 4)
-const FOOT_F2 = [".aaNNNaa.", "aNNNNNNNa", "anNNNNNna", "aaaaaaaaa"];   // toward us: the rounded toe cap, wider than the greave
+const FOOT_F2 = [".aNNNa.", "aNNNNNa", "anNNNna", "aaaaaaa"];   // toward us: the rounded toe cap, wider than the greave
 const FOOT_F2U = [".aNNNa.", "anNNNNa", ".aaaaa."];                    // a lifted foot: higher, a touch smaller
-const HEEL = [".aannnaa.", "annnnnnna", "anNnnnnna", "aaaaaaaaa"];   // from behind: the heel
+const HEEL = [".annna.", "annnnna", "anNnnna", "aaaaaaa"];   // from behind: the heel
 const HEEL_U = [".annna.", "annnnna", ".aaaaa."];
 const drawView = (sh, F, s) => {
   sh.gy = (y) => sh.h - 3.5 + y;
@@ -337,10 +361,13 @@ const drawView = (sh, F, s) => {
   sh.poly(cape, front ? "rRR" : RED, Z.cape, { body: "cape", lit: (i, j) => !front && j < sh.gy(chY + 6) });
   if (!front) { sh.line([sx - 3, chY - 1.5], [sx + 3, chY - 1.5], "G", Z.cape + 0.1); sh.dot(sx - 3.8, chY - 1.2, "G", Z.cape + 0.1); sh.dot(sx + 3.8, chY - 1.2, "G", Z.cape + 0.1); }
   // the shield on his left arm
-  const shC = [ls * 10.4 + sx, chY + (front ? 9.4 : 7.5 + swingF * 0.4)];
-  const aF = [[ls * 7 + sx, chY + 0.6], [ls * 9 + sx, chY + 4.2], [shC[0] - ls * 0.5, shC[1] + 0.5]];
+  // toward us the body's middle is sx + 1 (the 13-wide chest), so the shield shoulder sits 2 px further out to mirror the sword's
+  // (owner: "his shield holding shoulder is too close to his chest, move it out to be the same as the shoulder for the sword")
+  const so = front ? 2 : 0;
+  const shC = [ls * 10.4 + sx + so, chY + (front ? 9.4 : 7.5 + swingF * 0.4)];
+  const aF = [[ls * 7 + sx + so, chY + 0.6], [ls * 9 + sx + so, chY + 4.2], [shC[0] - ls * 0.5, shC[1] + 0.5]];
   if (front) sh.tube(aF, [2.7, 2.3, 2.1], STEEL, Z.shArm, { body: "armF", weld: true });
-  sh.stamp(front ? SHIELD : SHIELD_BK, shC[0], shC[1], Z.shield, { ax: 5, ay: 8 });
+  sh.stamp(front ? SHIELD : SHIELD_BK, shC[0], shC[1], Z.shield, { ax: 6, ay: 9 });
   // the sword upright in his right fist at the side's hand height (ONE pose: the carry)
   const hd = [rs * 9.8 + sx, chY + (sk.hdN[1] - sk.C[1])], el = [rs * 9.2 + sx, chY + 4 + swing * 0.3], shd = [rs * 7 + sx, chY + 0.6];
   sword(sh, hd, 0, Z.sword);
@@ -348,12 +375,15 @@ const drawView = (sh, F, s) => {
   // the chest and skirt stamps are 13 wide on ax 5, so the body's middle is sx + 1: the legs move over with it (owner,
   // 2026-12-13: toward us his right leg "sticks out from his body ... disconnects when that foot is down")
   if (front) for (const l of V.legs) for (const q of [l.hip, l.knee, l.foot]) q[0] += 1;
+  // each foot snapped to a whole column BEFORE its leg and stamp are drawn, so the stamp and the greave centre on the same column
+  // (the Hale session's fix for the same pigeon-toe note)
+  for (const l of V.legs) l.foot = [Math.round(sh.gx(l.foot[0])) - sh.ox, l.foot[1]];
   for (const l of [...V.legs].sort((a, b) => (front ? a.fwd - b.fwd : b.fwd - a.fwd))) {
     const z = Z.legs + (front ? (l.fwd > 0 ? 0.5 : 0) : (l.fwd > 0 ? 0 : 0.5)) - 1, mid = [l.knee[0] * 0.45 + l.foot[0] * 0.55, l.knee[1] * 0.45 + l.foot[1] * 0.55];
     legPoly(sh, [l.hip, l.knee, mid, l.foot], [3.5, 3, 3, 3.5], z, { body: "harness", weld: 4, lit: () => true });
     sh.tube([[l.knee[0], l.knee[1] + (front ? 0.3 : -0.3)], [l.knee[0] + 0.01, l.knee[1]]], 1.8, STEEL, z + 0.05, { body: "harness", weld: 2.5, lit: () => true });
     const up = l.lift > 0.8;
-    sh.stamp(front ? (up ? FOOT_F2U : FOOT_F2) : (up ? HEEL_U : HEEL), l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: up ? 3 : 4, ay: up ? 2 : 3 });
+    sh.stamp(front ? (up ? FOOT_F2U : FOOT_F2) : (up ? HEEL_U : HEEL), l.foot[0], l.foot[1] + BONES.ankle, z + 0.2, { ax: 3, ay: up ? 2 : 3 });
   }
   // the trunk: waist, faulds on the hips, the breastplate on the chest
   sh.tube([[sx, hipY - 4], [sx, C[1] + 5]], 4.6, STEEL, Z.torso - 0.05, { body: "torso", weld: true });

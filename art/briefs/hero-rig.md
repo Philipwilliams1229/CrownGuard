@@ -550,3 +550,18 @@ its leg. Republished (notes -hale-11.json).
 `-v13.js` (+ `-cut-v13.js`); his page https://claude.ai/artifact/KTYokfR4Yu3NZy51brdMWQ (notes `art/briefs/hero-rig-notes-hale-11.json`). Drawn by one Opus
 artist throughout (the owner does not want Sonnet drawing). Weak spots left, labelled on his page: the far hand faint at 1x in the attack's strike;
 the spin's two facing-left frames a flipped drawing; the hail hand beside the tassel; the pole and pad edge one dark line at 1x toward us.
+Owner: "ok shes done." YSOLDE IS DONE: `concept/hero-rig-ysolde.js` + `-cut.js` (the hood, the new hair, the free arm low). The
+mantle trials `-mantle-a|b|c.js` and `-v12..v14` copies are kept for reference; the hair work copy is removed. Final page:
+https://claude.ai/artifact/LsyAggSwAdf7P68jQrSiqB.
+Then (owner): "ask the captain hale session about how they got the feet right, then do the same", "in walking towards us his shield
+holding shoulder is too close to his chest, move it out to be the same as the shoulder for the sword", "make his shield a tad bigger,
+and throw a gold border on that thang". Feet: Hale's other fix taken too (each end-on foot snapped to a whole column before its leg and
+stamp, so both centre on one column); Aldric keeps the 9-wide stamps (his legs are 7 wide; Hale went to 7 for slimmer legs). Toward us
+the far arm, pauldron and shield sit 2 px further out (the chest's middle is sx + 1, so the shoulders now mirror about it). SHIELD is
+hand-drawn 12 x 19 (was the idle's 10 x 18) with a gold rim inside the line (G lit, g shade), the chevron kept; SHIELD_BK the same size
+with a gold edge; both on ax 6, ay 9, every clip and view. 0 problems both files.
+Hair round DONE (lead sent C back once: its back knot read as a square box -> a round bun bulging over the cowl). All four 0 problems. Page: private Artifact "Wren's hair options" (https://claude.ai/artifact/6mzCPkaEKGkXHiy1Z61xtA), built by `python3 scripts/wren-hair-page.py <out> art/briefs/hero-rig-notes-wren-hair.json`. Awaiting the pick.
+The Hale session's answer (its four points): 7-wide planted feet on ax 3 (a foot no wider than its leg's bottom; its owner found 9
+"wide as hell"), feet snapped to a column, nothing (haft) covering a foot's outer edge, and keep the sway. Aldric now has 7-wide
+planted FOOT_F2 / HEEL on ax 3 (planted and lifted), each `a#####a` straight under its `almmmda` shin (checked as text, front / back
+frames 0-6); his sword, shield and cape edges cover no foot; the sway kept. 0 problems.

@@ -93,6 +93,9 @@ Each keeps the gear and colours it has in the game (see the rig's figure and `co
   pale hair pulled back from the cheek, an open face with BLUE eyes, a staff with its head above her own.
   Her hair is near WHITE (owner, 2026-12-12: "could still be whiter"): `#8f95b8 / #c3c9de / #e9ecf4`, set in
   `concept/hero-rig-ysolde.js`'s LEGEND (the picked idle file still has the older blue-grey: use the new tones from now on).
+  DONE (owner, 2026-12-14: "she looks great ... shes done"): her chest piece is a HOOD LYING BACK (a rolled collar opening in a
+  straight V to the sternum, the clasp at the point; never two rounded lobes), her long hair hangs close down her back and sways
+  at the tip, her free arm stays low in attack and casts. Final: `concept/hero-rig-ysolde.js` (+ `-cut.js`).
 
 ## Faces: eyes are more than dots (owner, 2026-12-12)
 
