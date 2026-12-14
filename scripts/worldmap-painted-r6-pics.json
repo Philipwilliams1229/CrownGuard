@@ -1,0 +1,191 @@
+{
+ "p6_after": {
+  "file": ".shots/map/continent_noon_z2.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p6_before": {
+  "file": ".shots/map/p5_continent.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p6_gw_b": {
+  "file": ".shots/map/p5_gorgewall.png",
+  "rect": [
+   925,
+   545,
+   1015,
+   630
+  ]
+ },
+ "p6_gw_a": {
+  "file": ".shots/map/p6_gorgewall.png",
+  "rect": [
+   925,
+   545,
+   1015,
+   630
+  ]
+ },
+ "p6_gw_gb": {
+  "file": ".shots/map/p5_gorgewall_gate.png",
+  "rect": [
+   950,
+   570,
+   990,
+   610
+  ]
+ },
+ "p6_gw_g": {
+  "file": ".shots/map/p6_gorgewall_gate.png",
+  "rect": [
+   950,
+   570,
+   990,
+   610
+  ]
+ },
+ "p6_lw_w": {
+  "file": ".shots/map/p6_longwall.png",
+  "rect": [
+   540,
+   970,
+   730,
+   1110
+  ]
+ },
+ "p6_lw_mb": {
+  "file": ".shots/map/p5_longwall_mid.png",
+  "rect": [
+   640,
+   1000,
+   700,
+   1065
+  ]
+ },
+ "p6_lw_m": {
+  "file": ".shots/map/p6_longwall_mid.png",
+  "rect": [
+   640,
+   1000,
+   700,
+   1065
+  ]
+ },
+ "p6_lw_gb": {
+  "file": ".shots/map/p5_longwall_gate.png",
+  "rect": [
+   552,
+   1070,
+   606,
+   1112
+  ]
+ },
+ "p6_lw_g": {
+  "file": ".shots/map/p6_longwall_gate.png",
+  "rect": [
+   552,
+   1070,
+   606,
+   1112
+  ]
+ },
+ "p6_lw_s": {
+  "file": ".shots/map/p6_longwall_sea.png",
+  "rect": [
+   532,
+   1076,
+   572,
+   1108
+  ]
+ },
+ "p6_im_b": {
+  "file": ".shots/map/p5_ironmouth_close.png",
+  "rect": [
+   840,
+   612,
+   920,
+   672
+  ]
+ },
+ "p6_im_c": {
+  "file": ".shots/map/p6_ironmouth_close.png",
+  "rect": [
+   840,
+   612,
+   920,
+   672
+  ]
+ },
+ "p6_im_a": {
+  "file": ".shots/map/p6_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p6_kg_b": {
+  "file": ".shots/map/p5_kh_mill.png",
+  "rect": [
+   730,
+   756,
+   790,
+   790
+  ]
+ },
+ "p6_kg_a": {
+  "file": ".shots/map/p6_kh_mill.png",
+  "rect": [
+   730,
+   756,
+   790,
+   790
+  ]
+ },
+ "p6_kh_b": {
+  "file": ".shots/map/p5_kingshold.png",
+  "rect": [
+   680,
+   670,
+   840,
+   792
+  ]
+ },
+ "p6_kh_a": {
+  "file": ".shots/map/p6_kingshold.png",
+  "rect": [
+   680,
+   670,
+   840,
+   792
+  ]
+ },
+ "p6_kh_tb": {
+  "file": ".shots/map/p5_kh_tiers.png",
+  "rect": [
+   700,
+   694,
+   760,
+   734
+  ]
+ },
+ "p6_kh_t": {
+  "file": ".shots/map/p6_kh_tiers.png",
+  "rect": [
+   700,
+   694,
+   760,
+   734
+  ]
+ }
+}
