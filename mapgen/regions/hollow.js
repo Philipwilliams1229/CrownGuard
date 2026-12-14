@@ -250,7 +250,7 @@ function sprites(Q, W) {
     // eel-trap posts along the lode, a punt at its Fenwater end; peat stacks by the turbary
     for (const [n, i] of [[0, 2], [1, 4], [2, 6]]) { const p = LODE[i]; items.push({ x: p[0], y: p[1] + 0.2, s: posts(2, n), foot: 0.4, shadow: 0.3, id: "hollow:lode:trap" }); }
     items.push({ x: LODE[7][0], y: LODE[7][1] + 0.1, s: SI.prop("boat", "hollow", { seed: 2, dir: [1, 0], sun: Q.sun }), foot: 0.6, shadow: 0.3, id: "hollow:lode:punt" });
-    for (const [x, y] of [[528, 1236], [563, 1229], [561, 1240]]) items.push({ x, y, s: peatStack(lw), foot: 0.5, id: "hollow:turbary:stack" });
+    for (const [x, y] of [[528, 1236], [544, 1238], [561, 1240]]) items.push({ x, y, s: peatStack(lw), foot: 0.5, id: "hollow:turbary:stack" });
   }
   SI.emit(Q, items.filter((it) => !(SI.hidesStop && SI.hidesStop(W, it.x, it.y, 10, 10))));
 }

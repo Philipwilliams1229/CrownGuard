@@ -68,8 +68,8 @@ window.tileWindow = (c, r, px, sun, u, g, tile = 512) => {
 };
 // the no-building-on-a-road check: every sprite in the rect whose footprint touches the march or a way (unless the
 // item says it belongs there: it.onRoad, e.g. a bridge parapet, a gate over the road, a milestone)
-window.roadHits = (win) => {
-  const S = M.paintWindow(W, win, 1, "noon").S, out = [], seen = new Set();
+window.roadHits = (win, px = 4) => {   // px 4: the places' sprites draw only from 2 px up, so check where everything stands
+  const S = M.paintWindow(W, win, px, "noon").S, out = [], seen = new Set();
   for (const it of S.items) {
     if (it.onRoad || it.x < win[0] || it.x >= win[2] || it.y < win[1] || it.y >= win[3]) continue;
     const key = it.id + "@" + it.x.toFixed(2) + "," + it.y.toFixed(2); if (seen.has(key)) continue; seen.add(key);
