@@ -11,6 +11,7 @@
 // drawSide takes optional cutscene inputs (late chest / head anchors, springs, rolling feet, a tipped helm) for
 // concept/hero-rig-aldric-cut.js; with none of them it draws exactly as before.
 import { Sheet, R, bake, viewPose, checkView, straightWalk } from "./hero-rig.js";
+import * as KIT from "./rig-kit.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-aldric-pose-1.js";
 import { CLIPS as GAME, GRIP, WRIST } from "../src/render/pix/fig-knight.js";
 
@@ -198,22 +199,10 @@ const leg = (sh, h, k, an, z, foot) => {
 // about the shoulder with the upper arm once the arm leaves its hanging range ("when attacking, his arm goes through that
 // pad, can you make it turn with his arm"); a dead zone keeps walks and stands pixel-still
 const PAD_W = [2, 3, 4, 4, 4, 4, 3, 2];     // half widths, rows -4 .. +3 about the centre
-const pauldron = (sh, c, z, body, arm) => {
-  let th = 0;
-  if (arm) {
-    const [s0, e0] = arm, a = Math.atan2(e0[0] - s0[0], e0[1] - s0[1]), dz = 0.45;   // 0 = hanging straight down
-    th = Math.sign(a) * Math.max(0, Math.abs(a) - dz);
-  }
-  const co = Math.cos(th), si = Math.sin(th), piv = arm ? arm[0] : c;
-  const rot = ([x, y]) => [piv[0] + (x - piv[0]) * co + (y - piv[1]) * si, piv[1] - (x - piv[0]) * si + (y - piv[1]) * co];
-  const cc = rot(c), gx = Math.round(sh.gx(cc[0])), gy = Math.round(sh.gy(cc[1]) - 0.0001), x = gx - sh.ox, y = gy - sh.gy(0);
-  const L = (dx, dy) => [x + dx * co + dy * si, y - dx * si + dy * co];
-  const left = [], right = [];
-  PAD_W.forEach((w, k) => { const r = k - 4; left.push(L(-w - 0.5, r - 0.5), L(-w - 0.5, r + 0.5)); right.push(L(w + 0.5, r - 0.5), L(w + 0.5, r + 0.5)); });
-  sh.poly([...left, ...right.reverse()], STEEL, z, { body, weld: true, lit: () => true });
+const pauldron = (sh, c, z, body, arm) => KIT.pauldron(sh, c, z, body, arm, { widths: PAD_W, mat: STEEL, trim: (L, th, x, y) => {   // concept/rig-kit.js
   if (!th) { for (let i = -3; i <= 3; i++) sh.dot(x + i, y + 2, i === 3 ? "g" : "G", z + 0.05); }
   else { sh.line(L(-3, 2), L(2, 2), "G", z + 0.05); sh.dot(...L(3, 2), "g", z + 0.05); }
-};
+} });
 // the helm sits ON the gorget: its bottom line 3-4 rows above the breastplate's anchor, never sunk into the chest
 // (owner: the chest plate "blends into the helm when moving") and never lifted off it (no floating head)
 const seat = (sh, chY, hdY) => { const c = Math.round(sh.gy(chY) - 0.0001), h = Math.round(sh.gy(hdY) - 0.0001); return cl(h, c - 4, c - 3) - sh.gy(0); };
@@ -335,8 +324,7 @@ export const drawSide = (sh, F, o = {}) => {
 // ---- the views (fig-knight-views.js): s = +1 toward us, -1 away. His right (the sword) is screen-left toward us ----
 // planted end-on feet are 7 wide on ax 3 (no wider than the leg's bottom: the Hale session's rule, its owner found 9 "wide as hell"), centred under the shin (owner, via the Hale session: "pixels that go towards the
 // middle when his foot hits the ground. Makes him look pidgeon toed. Aldric has the same issue"; they were 8 wide on ax 4)
-const FOOT_F2 = [".aNNNa.", "aNNNNNa", "anNNNna", "aaaaaaa"];   // toward us: the rounded toe cap, wider than the greave
-const FOOT_F2U = [".aNNNa.", "anNNNNa", ".aaaaa."];                    // a lifted foot: higher, a touch smaller
+const { down: FOOT_F2, up: FOOT_F2U } = KIT.endOnFoot("sabaton", { b: "N", d: "n" });   // concept/rig-kit.js   // toward us: the rounded toe cap, wider than the greave
 const HEEL = [".annna.", "annnnna", "anNnnna", "aaaaaaa"];   // from behind: the heel
 const HEEL_U = [".annna.", "annnnna", ".aaaaa."];
 const drawView = (sh, F, s) => {

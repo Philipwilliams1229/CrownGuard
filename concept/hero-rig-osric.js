@@ -17,6 +17,7 @@
 // `tuck`); the arms stay over it. The attack blends in from and back out to the relaxed idle (fromIdle, a backswing out of
 // the carry). Sanctuary and consecrate unchanged (only their sandals).
 import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
+import * as KIT from "./rig-kit.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-osric-eyes.js";
 import { CLIPS as BACKREF } from "./hero-new-osric-back.js";
 
@@ -620,7 +621,7 @@ RAW.consecrate = {
 // idle (the mace hanging head-down) and blends into its own keys (GUARD first) over its first 18% and back over its last
 // 18%, so it chains with the idle with no pop; the swing itself is the game's keys, untouched
 // (the way out ends at 0.88: the last frames are the idle's, so the mace's trailing beat has settled when it hands over)
-const fromIdle = (q, ph, k = 0.18, e1 = 0.88, k1 = 0.18, back = true) => R.mixPose({ ...R.REST, ...RAW.idle.pose(0), blink: 0 }, { carry: 0, ...q, backswing: back && ph < 0.5 ? 1 : 0 }, R.EASE.io(R.clamp(ph / k, 0, 1)) * (1 - R.EASE.io(R.clamp((ph - (e1 - k1)) / k1, 0, 1))));
+const fromIdle = (q, ph, k = 0.18, e1 = 0.88, k1 = 0.18, back = true) => KIT.fromIdle({ ...R.REST, ...RAW.idle.pose(0), blink: 0 }, { carry: 0, ...q, backswing: back && ph < 0.5 ? 1 : 0 }, ph, { k, end: e1, k1 });   // concept/rig-kit.js
 { const atk = RAW.attack.pose; RAW.attack = { ...RAW.attack, pose: (ph) => fromIdle(atk(ph), ph) }; }
 // (owner: "you can blend consecrate and sanctuary too"): the same, sanctuary's lift swinging the mace up the front (as the
 // hail) and consecrate's lift too (a backswing would hide the mace behind him for a frame)

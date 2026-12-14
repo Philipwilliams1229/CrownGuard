@@ -41,5 +41,16 @@ Notes found while listing:
 4. **Lieutenants and bosses**, each its own session (big bodies test "few big pixels" hardest).
 5. **Tower crews** last.
 
+## The owner's answers (2026-12-14)
+- **Order: followers first** (as proposed above).
+- **Pilot: Aldric's squire.** Today the squire IS the garrison knight's body in Aldric's red, a head smaller
+  (`fig-squire.js` wraps `fig-garrison.js`), so the pilot also nearly gives the garrison knight.
+- **Faces on small foes: decide per figure** (each artist proposes, the owner picks on the page).
+- **Idles for soldiers and followers: a middle ground** between a plain stand and the heroes' 8-frame idle:
+  4 frames, a breath above the belt and a blink; one soft thing (plume, hem, hair tip) may sway a pixel.
+
 ## Status
-- Step 1 (plan): put to the owner 2026-12-14. Waiting for the answer.
+- Step 1 (plan): answered 2026-12-14.
+- Step 2 (shared rig helpers): DONE 2026-12-14, `concept/rig-kit.js`; the five heroes bake pixel-identical
+  (`scripts/hero-rig-hash.mjs`, 66 clips) and `hero-rig-check` is 0 problems on all ten files.
+- Step 3 (squire pilot): still designs in progress, `art/briefs/squire-design.md`.

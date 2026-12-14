@@ -5,6 +5,7 @@
 // was `stand`), volley (Arrow Volley: the game's `sky` keys at 8 frames, the draw raised high), heart (Heartseeker: a long,
 // held, faintly shaking full draw, the loose, the follow-through). Fourth pass.
 import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
+import * as KIT from "./rig-kit.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-wren-eyes-2.js";
 import { CLIPS as BKC } from "./hero-new-wren-back.js";
 
@@ -299,35 +300,13 @@ const drawSide = (sh, F, o = {}) => {
 // Wren's own session (owner: "her feet also both like point to screen right, more straight on would be better"): the 6-wide
 // boot sat one pixel off to screen-right of its 5-wide shin. Now END-ON and SYMMETRIC about the shin: the shin's own column
 // carries down, the toe cap one pixel out on EACH side (7 across with the line), the lit stripe on the shin's middle column.
-const FOOT_F = [".aJlJa.", "aJJlJja", "aJJlJja", "ajJJjja", ".aaaaa."];
-const FOOT_UP = [".aJlJa.", "aJJlJja", "ajJJjja", ".aaaaa."];      // lifted: rises straight up, a row shorter
+const { down: FOOT_F, up: FOOT_UP } = KIT.endOnFoot("boot", { b: "J", l: "l", d: "j" });   // concept/rig-kit.js; lifted: rises straight up, a row shorter      // lifted: rises straight up, a row shorter
 // a lifted foot reads as lifted: it rises a little more than the view's default and its knee comes up with it
 // Toward / away from us the step must read at 1x (as the game's fig-archer-views.js does): the LIFTED leg bends (its
 // boot rises 3-4 px and tucks a pixel toward the centre line, the knee sits low in the leg and a pixel out, so a kink
 // shows), the planted leg stays straight under its hip, the hips shift a pixel over the planted foot, and the hands
 // rise and fall 2 px against the legs. V.hem = which side's hem lifts over the raised knee (0 none).
-const liftLegs = (V) => {
-  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1) * 0;   // owner: "she rocks just a bit too much side to side", then "her torso still jitters": no side shift and no sway end-on (each was a 1-px torso pop at 8 frames)
-  for (const l of V.legs) {
-    l.hip = [l.hip[0] + shift, l.hip[1]];
-    // a lifted foot rises straight up under its own hip, a hair OUT (never tucked in toward the centre line: pigeon-toed)
-    // owner: "walking towards us foot goes high": a natural step, not a march. The view lifts a foot by the side walk's
-    // whole lift (up to ~3.3 px) and this added up to 3.6 more (nearly to the other knee); now the foot rises about half
-    // the side lift (<= ~1.8 px), the step reading mostly as the foot coming toward / away from us
-    const up = -l.lift * 0.45, out0 = 0;
-    l.foot = [l.foot[0] + l.side * out0, l.foot[1] - up];
-    const k = 0.5 + Math.min(0.14, l.lift * 0.05), out = Math.min(0.4, l.lift * 0.15);   // the knee only a hair out: a lifted leg comes toward us, it does not kink sideways
-    l.knee = [l.hip[0] + (l.foot[0] - l.hip[0]) * k + l.side * out, l.hip[1] + (l.foot[1] - l.hip[1]) * k];
-  }
-  V.sx += shift; V.N = [V.N[0] + shift, V.N[1]];
-  for (const arm of V.arms) {
-    const same = V.legs.find((l) => l.side === arm.side), other = V.legs.find((l) => l.side !== arm.side);
-    const dy = R.clamp((same.lift - other.lift) / 3, -1, 1) * 2;     // the hand comes up as the opposite foot plants
-    arm.hd = [arm.hd[0], arm.hd[1] - dy]; arm.el = [arm.el[0], arm.el[1] - dy * 0.5]; arm.dy = dy;
-  }
-  V.hem = Math.abs(d) > 1.2 ? (d > 0 ? a.side : b.side) : 0;
-  return V;
-};
+const liftLegs = (V) => KIT.liftLegs(V);                            // the shared rig kit (concept/rig-kit.js): Wren's numbers are its defaults
 // the hem over a raised knee lifts a pixel: the stamp's lower rows on that side move up, its last row there goes
 const liftHem = (rows, cx, side, r0) => {
   if (!side) return rows;
@@ -382,12 +361,7 @@ const softFront = (sh, N, z, tx, ty) => {
 // the feet pass. Whole pixels, the upper body as one block, so it sways without the old jitter.
 // Then (owner: "just a bit too far out", "make her just sway towards the bow and then back"): ONE way only: the lean comes
 // while she stands on the leg on the bow's side and goes back to the middle for the other step (bow = screen side, +1 / -1).
-const shoulderSway = (V, bow) => {
-  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, so = Math.abs(d) > 0.6 && plant.side === bow ? bow : 0;
-  V.N = [V.N[0] + so, V.N[1]];
-  for (const arm of V.arms) { arm.sh = [arm.sh[0] + so, arm.sh[1]]; arm.el = [arm.el[0] + so, arm.el[1]]; arm.hd = [arm.hd[0] + so, arm.hd[1]]; }
-  return so;
-};
+const shoulderSway = (V, bow) => KIT.shoulderSway(V, bow);           // concept/rig-kit.js
 const drawFront = (sh, F) => {
   softSeam(sh);
   const V = liftLegs(viewPose(F, BONES, 1, { sway: 0, hipW: 3.8, footW: 3.8 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
@@ -528,7 +502,7 @@ const drawBack = (sh, F) => {
 // rig sets the hips 0.7 px under a straight leg, so with the feet set wide a standing knee sat at ~149 degrees. standTall
 // sets the hips' height from the planted feet (straightWalk's own rule: the straighter planted leg at `knee` degrees) and
 // keeps the pose's own sink (`drop`) on top, so a key that sinks still sinks. Idle 173; the shots 168 (a slight brace).
-export const standTall = (p, knee = 173, B = BONES) => { const s = straightWalk(p, B, { knee }); return { ...s, drop: (s.drop ?? 0) + (p.drop || 0) }; };
+export const standTall = (p, knee = 173, B = BONES) => KIT.standTall(p, knee, B);   // concept/rig-kit.js
 const READY = { aw: 0, aF: [0.72, 0.78, 0], bow: 0.32, aN: [0.42, 0.74, 0], draw: 0, arrow: 0, fN: [-1.8, 0], fF: [2, 0] };
 const SIDE = {
   walk: {
@@ -640,9 +614,7 @@ const out = {}; export const PROBLEMS = [];
 // stride) made the whole torso jump a pixel on 4 of 8 frames; damped to 35% it was dead still (owner: "now it doesnt moove at
 // all?"). At 70% it is one clean 1-px bob: down as each foot lands, up while passing over it, the same both steps: every
 // point of the skeleton (and its lag copies) moves by the same amount, so nothing separates; the feet stay on the ground.
-const BOB_P0 = (() => { let t = 0; for (let f = 0; f < SIDE.walk.n; f++) t += R.frameAt(SIDE.walk, f, BONES).sk.P[1]; return t / SIDE.walk.n; })();
-const calmSk = (sk, k = 0.7) => { if (!sk) return sk; const dy = (sk.P[1] - BOB_P0) * (1 - k), o = { ...sk }; for (const key of Object.keys(sk)) { const v = sk[key]; if (Array.isArray(v) && v.length === 2 && typeof v[0] === "number") o[key] = [v[0], v[1] - dy]; } return o; };
-const calm = (F) => ({ ...F, sk: calmSk(F.sk), lag1: F.lag1 && calmSk(F.lag1), lag2: F.lag2 && calmSk(F.lag2) });
+const calm = KIT.makeCalm(KIT.bobMean(SIDE.walk, BONES));             // concept/rig-kit.js (k 0.7)
 for (const [name, drawView] of [["front", drawFront], ["back", drawBack]]) {
   const b = bake({ w: 44, h: H, ox: 20.5, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { const V = drawView(sh, calm(F)); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
   out[name] = { ms: b.ms, frames: b.frames };

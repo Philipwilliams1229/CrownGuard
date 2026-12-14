@@ -8,6 +8,7 @@
 // drawSide and the stamps are exported for the cutscene file (concept/hero-rig-hale-cut.js): it passes springs (o.S),
 // late trunk stamps (o.dl) and the rolling boot (o.roll).
 import { Sheet, R, bake, checkSide, viewPose, checkView, straightWalk } from "./hero-rig.js";
+import * as KIT from "./rig-kit.js";
 import { LEGEND as L0, CLIPS as IDLE } from "./hero-new-hale-face-3.js";
 import { CLIPS as BK } from "./hero-new-hale-back.js";
 import { CLIPS as GAME, haftAngle } from "../src/render/pix/fig-captain.js";
@@ -74,7 +75,7 @@ const BOOT = ["anNNNna.", "annNNNNa", "aaaaaaaa"], BOOT_TOE = ["anNNa...", "aNNN
 // extra column pointed in toward the middle, and it appeared only at footfall (the lifted stamps are 7 wide on column 3, centred).
 // FIX: odd-width planted stamps centred on the shin (9 wide on column 4; since the slimmer views, 7 wide on column 3), so both feet
 // point straight ahead / away, symmetric about each shin; the light stays on the upper left in the letters only.
-const FOOT_F2 = [".aNNNa.", "aNNNNNa", "anNNNna", "aaaaaaa"], FOOT_F2U = [".aNNNa.", "anNNNNa", ".aaaaa."];   // toward us
+const { down: FOOT_F2, up: FOOT_F2U } = KIT.endOnFoot("sabaton", { b: "N", d: "n" });   // toward us
 const HEEL = [".annna.", "annnnna", "anNnnna", "aaaaaaa"], HEEL_U = [".annna.", "annnnna", ".aaaaa."];          // from behind
 const BOOT_F = [".aNNNa.", "anNNNna", "aaaaaaa"], BOOT_B = [".annna.", "anNNNna", "aaaaaaa"];
 // from behind (concept/hero-new-hale-back.js: its row r is the idle's r - 2): the helm's bowl, brim and coif; the back
@@ -406,23 +407,7 @@ export const drawSide = (sh, F, o = {}) => {
 // toward / away (owner: "his legs also need some work in the front and back walking views"): Wren's liftLegs
 // (concept/hero-rig-wren.js), the walk on viewPose's timing: the lifted leg bends, its knee a pixel out and its boot rising up
 // to 3-4 px; the planted leg straight under its hip; the hips (and the body over them) shift over the planted foot
-const liftLegs = (V) => {
-  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1) * 0.4;   // a heavy captain: at most half a px over the planted foot
-  for (const l of V.legs) {
-    l.hip = [l.hip[0] + shift, l.hip[1]];
-    const up = Math.min(3.6, l.lift * 1.15);
-    l.foot = [l.foot[0] + shift, l.foot[1] - up];   // the foot rises straight up under its own hip (the feet rule: no tuck, no flare)
-    const k = 0.42 + Math.min(0.1, l.lift * 0.04), out = Math.min(1, l.lift * 0.4);   // the knee at the middle of the leg (owner: "sit really low")
-    l.knee = [l.hip[0] + (l.foot[0] - l.hip[0]) * k + l.side * out, l.hip[1] + (l.foot[1] - l.hip[1]) * k];
-  }
-  V.sx += shift; V.N = [V.N[0] + shift, V.N[1]];
-  for (const arm of V.arms) {
-    const same = V.legs.find((l) => l.side === arm.side), other = V.legs.find((l) => l.side !== arm.side);
-    const dy = R.clamp((same.lift - other.lift) / 3, -1, 1) * 2;
-    arm.hd = [arm.hd[0], arm.hd[1] - dy]; arm.el = [arm.el[0], arm.el[1] - dy * 0.5];
-  }
-  return V;
-};
+const liftLegs = (V) => KIT.liftLegs(V, KIT.HALE_LEGS);                // the shared rig kit (concept/rig-kit.js): a heavy captain, at most half a px over the planted foot, the knee at the middle of the leg (owner: "sit really low")
 const drawView = (sh, F, s) => {
   const V = liftLegs(viewPose(F, BONES, s, { sway: 0.1, hipW: 3.4, footW: 3.4 }))   /* (owner, after round seven: "i want his body to sway still", the legs back under the skirt): the sway, the weight shift and the 3.4 stance restored */   /* owner: "a little less wide overall", then "narrower still": the stance 4.3 -> 3.4 a side (slimmer legs, 7-px feet), the arms and pauldrons ~2 px in, the trunk block 15.2 -> 12 px, the cape ~2 px slimmer */   /* the legs close together under him, as the idle stands */, { sk } = F, { P, C } = sk, sx = V.sx, rs = V.rs, ls = V.ls;
   // the near (halberd) arm HANGS from a pauldron seated level with the other one, down to the fist on the haft at his hip
@@ -546,7 +531,7 @@ export const HOLD = 0.42, MARCH_HOLD = 0.48;   // the march: fist lower at the c
 const guard = (q, k = 0) => ({ ...q, aN: [1.04 + 0.02 * k, 0.97 - 0.01 * k, 0], wrist: 0, upright: HOLD + 0.01 * k, plant: 1 });
 // STANDING STRAIGHT (owner: "a bit more standing straight, no hunch", "in standing too his knees look realy low"): the standing
 // knees nearly straight (Wren's standTall: the hips set from the planted feet at ~172 degrees, the pose's own drop added on top)
-export const standTall = (p, knee = 172, B = STAND_BONES) => { const s = straightWalk(p, B, { knee }); return { ...s, drop: (s.drop ?? 0) + (p.drop || 0) }; };
+export const standTall = (p, knee = 172, B = STAND_BONES) => KIT.standTall(p, knee, B);   // concept/rig-kit.js
 const GD = (() => { const q = GAME.idle.pose(0); delete q.blink; return guard({ ...q, rise: 0.5, sway: 0 }); })();
 const LEVY = {
   n: 14, ms: 1300, loop: false, lag: 0.07,

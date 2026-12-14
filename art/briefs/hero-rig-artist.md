@@ -1,8 +1,10 @@
 # Hero rig: the artist's brief (one hero each, 2026-12-12)
 
 Read first: `art/briefs/hero-rig.md` (why this exists: round 22 was turned down because its limbs were animated by
-hand and Wren's joints bent the wrong way), `art/HERO-DIRECTION.md` (the look), then the two files you build on:
-`concept/hero-rig.js` (the shared rig: read all of it) and `concept/hero-rig-wren.js` (the worked example).
+hand and Wren's joints bent the wrong way), `art/HERO-DIRECTION.md` (the look), then the files you build on:
+`concept/hero-rig.js` (the shared rig: read all of it), `concept/rig-kit.js` (the shared helpers: straight standing
+knees, the end-on legs and feet, the steady torso, blend-in from the idle, the turning pauldron: import them, never copy a
+hero's private version) and `concept/hero-rig-wren.js` (the worked example).
 Concepts only: NOTHING changes in `src/`. Stay inside the repo. Run no git command that changes anything.
 
 ## The one rule
