@@ -81,3 +81,7 @@ and changed, weak spots in plain words ("NOT CHECKED" where you did not look).
   arrow. Not done: the bowman's data is 423 KB (frames 0 and 9-15 repeat at every angle: dedupe in the build script
   before shipping); the castle wall's bowmen and the title screen's take the new figure too (same crew) but were not
   looked at; no re-lighting by the level's sun.
+- **Owner (2026-12-14), on the page:** "Let's do just the guys first, maybe tower later." The buildings stay as they are
+  for now (the restyle concept is parked, `concept/hall-archer-char-v1.js`). The bowman: "He looks good, just make sure
+  when he pulls his draw string arm to knock the bow that it doesn't go 'behind' his head. It disappears for a few frames
+  and looks like it goes through his body." Sent back to the artist (the reload, frames 9-15: the arm drawn in front).

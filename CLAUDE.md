@@ -670,7 +670,8 @@ looks per form, soldier size, one hall restyled to judge first). Branch `claude/
 - **The bowman** (Archer halls, all forms; the castle wall's bowmen and the title screen's use the same crew):
   `shoot@<deg>` / `shootLong@<deg>` at every 10 degrees -70..70 (the engine's eased aim picks the step, as before),
   idle / stow / idleLong / stowLong; looks base, a, b, aa, ab, bb, wall.
-- `concept/hall-archer-char.js` is a CONCEPT of the Archer hall in the characters' look (level 3 only), not wired.
+- `concept/hall-archer-char.js` is a CONCEPT of the Archer hall in the characters' look (level 3 only), not wired. The
+  owner: "Let's do just the guys first, maybe tower later": the buildings stay as they are for now.
 
 ## "New sprites" is no longer a setting (owner, 2026-11-15)
 

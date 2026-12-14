@@ -116,6 +116,10 @@ pixels by hand or turns a bitmap. Round 22 was thrown away whole for breaking th
   photos"): the carrying arm's sleeve starts under the cape's or pad's edge, never rising up through it toward the
   neck; the upper arm hangs from there and the forearm angles to the haft. Move the grip along the haft, not the
   shoulder, to keep the butt planted at rest or a hand off the ground on the march.
+- **An arm that reaches behind comes back in FRONT** (owner, 2026-12-14, the tower bowman's reload: "make sure when he
+  pulls his draw string arm to knock the bow that it doesn't go 'behind' his head. It disappears for a few frames and
+  looks like it goes through his body"): a hand may pass behind the head or trunk only for the moment it is there (at a
+  back quiver, a belt behind); carrying something forward, the arm is drawn over the body, seen the whole way.
 - **Spell light is painted into a caster's own frames** (owner, the apprentice: "light up our mage lady when she
   casts!"): only the silhouette edge facing the light takes a lighter tone of its own colour (soft, then full,
   near-white at the hottest), never the lines inside the figure; the outline stays (it may take the spell's colour).
@@ -348,7 +352,8 @@ Decided (owner, 2026-12-14; the work list is `art/briefs/roster-plan.md`):
   not make it like the smooth tracking like it is now? I really like that"): the shot clip is baked at every 10-degree
   step from -70 to +70 (`shoot@<deg>`), each from the skeleton, and the engine's eased aim picks the step as today.
   Crews are soldier size (~41 body); each tower form's colours are a palette swap of one drawing, with own frames only
-  where the gear changes shape. The buildings: one hall restyled beside today's for the owner to judge first.
+  where the gear changes shape. The buildings: one hall restyled beside today's was shown; the owner: "Let's do just the guys first, maybe tower later"
+  (the buildings stay as they are for now).
 - The heroes' followers are done and in the game. The apprentice's orb stays storm blue in her hand; the orb she
   throws is the game's violet, small.
 - Order: the heroes' followers first, then crown soldiers, then each army; lieutenants and bosses in their own
