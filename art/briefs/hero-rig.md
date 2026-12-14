@@ -532,3 +532,8 @@ Then: "just a bit too far out" / "make her just sway towards the bow and then ba
 Owner: "legs are still too skinny brah", "the shoulder needs to come out more", "the shooulder pad should go behind the halberd on front view".
 Done: toward / away legs at Aldric's half-widths 3.5 / 3.0 / 3.0 / 3.4 (planted feet 9 wide, centred), the tabard hem 1 px wider a side; the armored
 pauldron toward us 7.2 -> 9, the pole at 11.2 crossing its outer column (drawn over it). Republished (notes -hale-10.json).
+Owner: "yep great." `-v13.js` (+ `-cut-v13.js`) = Wren as approved here.
+### Wren's hair round (owner: "ok quick hair pass. Can we see some options for hair? front and back view. 3 new styles, plus 1 remastered ponytail.")
+One Opus artist a version, each a copy of `-v13` with ONLY the hair changed, in the walks toward (`front`) and away (`back`):
+`concept/hero-rig-wren-hair-a.js` the ponytail remastered, `-hair-b.js` a long braid, `-hair-c.js` a low knot / bun at the
+nape, `-hair-d.js` loose shoulder-length waves. Check with `node scripts/hero-rig-check.mjs wren-hair-<x>`; tags `rigwrenhair<x>`.
