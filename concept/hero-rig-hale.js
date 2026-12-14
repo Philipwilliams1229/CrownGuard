@@ -444,11 +444,11 @@ const drawView = (sh, F, s) => {
   // longer at the back), a fold line down it, the lining a darker line inside the inner edge; the straps cross the chest / back
   // from that shoulder to the other hip
   const knee = P[1] * 0.45, zc = Math.max(Z.paulF, Z.armF, Z.fistF * (front ? 0 : 1)) + 0.1;
-  const cw = 0;   // (the cape-side shoulder stays where it was: the owner meant the ARMORED one, screen-left toward us)
-  sh.poly([[tx + ls * 2.8, bob - 2.2], [tx + ls * (6.7 + cw), bob - 2.6], [tx + ls * (9.8 + cw), bob - 0.4], [tx + ls * (10.6 + cw * 0.5) + tip * 0.4, bob + 6], [tx + ls * (10.9 + cw * 0.3) + tip, knee - 1 + Math.abs(tip) * 0.2],
-    [tx + ls * 8.0 + tip, knee + 0.6], [tx + ls * 4.8 + tip * 0.6, knee + 2], [tx + ls * 4.0 + tip * 0.3, bob + 8], [tx + ls * 3.0, bob + 2]], "bBc", zc, { body: "cape" });
+  const cw = 2;   // (owner, after Hale was done: "make his cape like 2 pixels wider? makes him look like hs got a gimp arm. forward and away views": the outer edge 2 px out top to hem)
+  sh.poly([[tx + ls * 2.8, bob - 2.2], [tx + ls * (6.7 + cw), bob - 2.6], [tx + ls * (9.8 + cw), bob - 0.4], [tx + ls * (10.6 + cw) + tip * 0.4, bob + 6], [tx + ls * (10.9 + cw) + tip, knee - 1 + Math.abs(tip) * 0.2],
+    [tx + ls * (8.0 + cw) + tip, knee + 0.6], [tx + ls * 4.8 + tip * 0.6, knee + 2], [tx + ls * 4.0 + tip * 0.3, bob + 8], [tx + ls * 3.0, bob + 2]], "bBc", zc, { body: "cape" });
   sh.line([tx + ls * 4.8, bob + 3], [tx + ls * 5.1 + tip * 0.5, knee + 0.6], "b", zc + 0.01);              // the lining inside the turned edge
-  sh.line([tx + ls * 7.6, bob + 2], [tx + ls * 7.9 + tip * 0.7, knee - 0.6], "b", zc + 0.01);              // a fold
+  sh.line([tx + ls * (7.6 + cw * 0.6), bob + 2], [tx + ls * (7.9 + cw * 0.6) + tip * 0.7, knee - 0.6], "b", zc + 0.01);              // a fold
   for (const d of [0, 3.4]) sh.tube([[tx + ls * 3.8, bob + 1 + d], [tx + rs * 4.5, P[1] - 8.4 + d]], 1.3, "nNN", Z.torso + 0.06, { lit: () => true });
   const tw = R.clamp((sw(F.ph - 0.1) - sw(F.ph - 0.25)) * 3, -3.5, 3.5);
   let lv = null;
