@@ -136,7 +136,16 @@ export const raiseHat = (rows) => {
   for (const i of [7, 8, 11]) if (g[10][i] === "s") g[10][i] = "S";
   return [...g.slice(0, 10), ins, ...g.slice(10)].map((r) => r.join(""));
 };
-export const HEAD = raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), HEAD_BLINK = raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT));
+// FACE A, the side face REMASTERED (owner: "i like it from the front but the side needs work"): the same three-quarter head,
+// hand-pixelled again from the lash row down. The front edge is a PROFILE: brow, the nose root dipping in at the eyes, the
+// nose stepping out a pixel (its tip lit), in again under it, the lips (the rose mouth at the profile's edge), a chin that rounds back under to the jaw line. The
+// far eye sits right at the profile, only its iris (no glint), the nose bridge between the eyes, so the two eyes
+// are not a front-on pair. The jaw runs down and in to the neck as a line (no square block), the near cheek has a shade plane
+// under the cheekbone. Hat, hair, ear side and neck are today's. Rows 11-16 of the 17-wide stamp (anchor col 8, row 18).
+const SIDE_FACE = { 11: "..aoohaSSaaSasa..", 12: ".aooHhakkCiSia...", 13: ".aHHHhakSSSSSSa..", 14: ".ooHahasSSSSsa...", 15: "aoHhaaasSSSSma...", 16: ".....aassaSSsa..." };
+const SIDE_BLINK = { ...SIDE_FACE, 11: "..aoohaSSssSssa..", 12: ".aooHhakkaaSaa..." };
+const faced = (rows, F) => rows.map((r, j) => F[j] ?? r);
+export const HEAD = faced(raiseHat(erase(cut(F0, HEAD_R), HEAD_CUT)), SIDE_FACE), HEAD_BLINK = faced(raiseHat(erase(cut(FBLINK, HEAD_R), HEAD_CUT)), SIDE_BLINK);
 export const HEAD_AY = 18;
 const QUIVER = cut(F0, { 9: [8, 8], 10: [5, 9], 11: [4, 9], 12: [4, 9], 13: [5, 9], 14: [5, 9], 15: [5, 9], 16: [5, 9], 17: [5, 9], 18: [5, 9], 19: [5, 9], 20: [5, 9], 21: [6, 8] });   // x0 = 4, y0 = 9
 // the torso with no arms on it (the idle's, its arms painted out): mantle, strap, belt, skirt. Column 0 = idle column 10, row 0 = idle row 18
