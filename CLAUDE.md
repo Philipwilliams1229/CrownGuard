@@ -1419,13 +1419,20 @@ Now ONE battle canvas covers the whole play cell. Fable's plan C (brief `art/bri
   Chromium. Not seen on an iPad yet. Weak: the Ember Wastes' `glow` path and the edge fade not seen in a shot;
   reeds / ducks / lilies stay on the board; a screen past the 160 cap shows the realm's GRASS colour.
 
-## Lasting hero levels (2026-12-14, owner request; PLANNED, not built)
+## Lasting hero levels (2026-12-14, owner request; built, pending the owner's playtest)
 
-"Instead of it being 0-20 every level ... Overall levels." The plan, the owner's answers and the fitted
-numbers are `art/briefs/hero-progression.md`: one lasting level per hero (cap 30), a wave pays its SHARE
-of the fighting (kills per chapter swing 3-7x, the share does not), heroes left out earn half, the second
-ability and followers are lasting-level milestones, valor comes from level-ups + first wins.
-`sim.mjs --hero-xp` prints each hero's battle xp and the battle's pool (`g.xpPool`, actions.js).
+"Instead of it being 0-20 every level ... Overall levels." Rules, the owner's answers and the fitted numbers:
+`art/briefs/hero-progression.md` ("How it works"). Each hero keeps a LASTING level (cap 30, `heroLevelOf(xp)`,
+bands.js; `xp` on his profile record). A cleared wave teaches every hero on the field `WAVE_XP` 10 x his SHARE of
+that wave's `killXp` pool (update.js `heroesLearn`; kills per chapter swing 3-7x, the share does not); heroes left
+at the castle learn `BENCH_SHARE` 0.5 of the fielded mean. Banked like hall XP when a campaign battle ends or is
+left (CrownguardGame.jsx `bankHeroes`: the band's `gain` moves into `baseXp` in the band, retry snapshot and
+checkpoint). `heroPower(L)` maps a lasting level onto the old per-battle stats (1 -> old 3, 30 -> old 14). The
+second ability at `ABIL2_AT` 3, followers at `RETINUE_AT` 10 / 20 from the first wave (heroes/kit.js). Valor:
+`VALOR_PER_LEVEL` 8 a level gained + `VALOR_FIRST_WIN` 3 a first win (profile.js `bankHeroXp`). Old saves are
+seeded once (`seedHeroXp`, `heroXpV`) from the furthest level cleared. Free Play's "Hero level" (`heroAt`): 0 =
+his own. Free Play and the Endless March teach nothing. Sims: `--hero-level auto|N` (auto = `expectedHeroXp` of the
+level, share 0.35, campaign.js), `--hero-xp`.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
@@ -3871,34 +3878,22 @@ the pause menu's Settings button. A new tab is one entry in its `TABS`
   - Known: the musket ball's strike passes pierce false, so `mPierce`
     ("punches through armor") does nothing today; making it work lifts the
     Long Muskets family on plate (241 / 407 / 276 → 295 / 456 / 339).
-- Heroes (`src/data/bands.js`): level 1 at the start of every map, up to
-  20, with health, damage and ability power rising per level. XP comes ONLY
-  from kills (`killXp`: the foe's bounty × `KILL_XP`, doubled for the
-  hero's own kills, a share for kills within `KILL_NEAR`), so placement
-  matters. Each level asks a quarter more xp than the last (`heroXpFor`:
-  30 × 1.25^(L-1); owner, 2026-09-29, after a hero reached 18 on the
-  Citadel's thirty waves), so `KILL_XP` 0.17 puts a well-placed hero at ~level
-  9-10 by the end of a 20-wave script and ~14-15 on a 30-wave map — measure by sweeping `--hero-at 0.2/0.35/0.5/0.65` with
-  `node scripts/sim.mjs --level <id>` and taking the best (a player finds
-  the fight; a fixed spot can sit behind the towers and earn nothing).
-- Hero retinue (`HERO_RETINUE` in `src/data/bands.js`): Sir Aldric's squires
-  join at levels 10 and 15 (owner, 2026-09-30), Wren's archers at 10 and 20; a follower joins the hero for that battle — squires (block,
-  as knights) for Sir Aldric, archers (shoot, never block) for Wren. They
-  are a `kind: "retinue"` band synced from the hero's level each tick
-  (`syncRetinue`, update.js) and follow the hero's rally. A campaign hero
-  reaches 10 only near the end of the script, so it barely moves the sims;
-  it pays off in long maps and the Endless March.
-- Hero stars, shown to the player as **VALOR** with a medal icon (`ValorIcon`, ui/hud/icons.jsx; owner,
-  2026-11-26: the same star as the levels' was confusing; code names still say stars/points): a WON map pays the hero's level at the end of the scripted
-  waves (never Endless) as that hero's own stars (`profile.bankHeroStars`:
-  a new best on that map pays the gain in full plus half the rest; a replay
-  pays half). Spent ONLY in the War Room's HEROES tab, never in
-  battle: five stat talents + one upgrade line per ability, five ranks at
-  `TALENT_COSTS` 5/6/8/10/13 (294 to max a hero; 45 maps since 2026-10 ×
-  ~9-10 per first run). Bank the stars AFTER `bankLevel`, which saves the profile it's given.
+- Heroes (`src/data/bands.js`): a LASTING level 1-30 per hero (2026-12-14; see "Lasting hero levels"
+  above and `art/briefs/hero-progression.md`), learned as his share of each wave cleared, so placement
+  still matters (own kills x2 in `killXp`, a share within `KILL_NEAR`). The sims field each hero at the
+  level a steady player has there (`--hero-level auto`); compare doctrines with `--hero-at`.
+- Hero retinue (`HERO_RETINUE` in `src/data/bands.js`): a follower joins at lasting levels 10 and 20
+  (`RETINUE_AT`) and rides out from the first wave: squires (block, as knights) for Sir Aldric, archers
+  (shoot, never block) for Wren, templars, watchmen, apprentices for the others. A `kind: "retinue"` band
+  synced from the hero's level each tick (`syncRetinue`, update.js), following the hero's rally.
+- Hero valor (`ValorIcon`, ui/hud/icons.jsx; code names still say stars/points): 8 for each lasting level
+  gained, 3 to each hero on the field in a level's first win (`profile.bankHeroXp`). Spent ONLY in the War
+  Room's HEROES tab, never in battle: five stat talents + one upgrade line per ability, five ranks at
+  `TALENT_COSTS` 5/6/8/10/13 (294 to max a hero). Bank the heroes AFTER `bankLevel`, which saves the
+  profile it's given.
 - Hero abilities (`HERO_ABILITIES`): two per hero, fired from the hero's
   menu in battle (tap the hero button). The first is ready from the start;
-  the second wakes at level 5 of that battle. Engine: `fireHeroAbility` in
+  the second wakes at lasting level 3 (`ABIL2_AT`). Engine: `fireHeroAbility` in
   `actions.js`; the charge and the volleys run in `update.js`. Heartseeker
   takes the foe with the most max health within `pick` of the tap.
 - A new hall holds its fire (shots, auras, its knights/blades/skiffs) until

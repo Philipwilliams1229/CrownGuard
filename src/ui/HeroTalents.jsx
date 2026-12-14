@@ -1,8 +1,10 @@
 // ============ HERO TALENTS (the War Room's HEROES tab) ============
-// The ONLY place a hero's stars are spent. Heroes start every map at level 1
-// and level up in battle from kills; the level they end a WON map's scripted
-// waves at is paid out as that hero's own stars (data/profile.js
-// bankHeroStars: a new best in full, the rest at half). Each hero has two
+// The ONLY place a hero's valor is spent. Each hero keeps a LASTING level
+// (1-30, art/briefs/hero-progression.md): he learns his share of every wave
+// he helps clear, a hero left at the castle half the fielded heroes' mean,
+// and every level gained pays valor (data/profile.js bankHeroXp), as does
+// each level's first win. The sheet shows his level, how far to the next,
+// his next milestone (second ability, followers) and his numbers now. Each hero has two
 // abilities (fired in battle from the hero's menu) with an upgrade line each,
 // and five stat talents — five ranks apiece at TALENT_COSTS (data/bands.js).
 // A reset is free and hands every star back (the War Room's header Refund).
@@ -24,9 +26,20 @@
 
 import { useState, useEffect } from "react";
 import {
-  HEROES, HERO_TALENTS, TALENT_RANKS, talentCost, heroStats, heroAbilities,
+  HEROES, HERO_TALENTS, TALENT_RANKS, talentCost, heroStats, heroAbilities, heroLevelOf, HERO_RETINUE,
 } from "../data/bands.js";
 import { heroRecord, buyHeroTalent } from "../data/profile.js";
+
+// his next milestone past `level`: the second ability or a follower (data/heroes/kit.js)
+const nextMilestone = (hkey, level) => {
+  const out = [];
+  const a2 = heroAbilities(hkey)[1];
+  if (a2 && a2.unlock > level) out.push({ at: a2.unlock, what: `${a2.name} wakes` });
+  const r = HERO_RETINUE[hkey];
+  for (const at of r?.at || []) if (at > level) out.push({ at, what: `${/^[aeiou]/i.test(r.name || "") ? "an" : "a"} ${(r.name || "follower").toLowerCase()} joins` });
+  out.sort((a, b) => a.at - b.at);
+  return out[0] || null;
+};
 import EnemyIcon from "./EnemyIcon.jsx";
 import { ValorIcon } from "./hud/icons.jsx";
 import { btn, panel, DISPLAY, FONT, GOLD, INK, NUM as NUM_FACE } from "./theme.js";
@@ -84,7 +97,6 @@ export function ArmBand({ children, z = 1 }) {
 }
 
 // ---- one hero's sheet ----
-const SHOW_LEVEL = 10;   // stats are shown for a hero at about the end of a normal map
 const RED = "#e07a72";
 
 function StatChip({ label, value, up, z }) {
@@ -141,11 +153,11 @@ function TalentNode({ t, rank, cost, buyable, armed, onTap, z, armId, meta, desc
 
 function HeroSheet({ hkey, profile, onBuy, arm, cols, z, portrait, note }) {
   const h = HEROES[hkey];
-  const { points, talents, bestBy } = heroRecord(profile, hkey);
-  const bests = Object.values(bestBy);
-  const best = bests.length ? Math.max(...bests) : 0;
-  const st = heroStats(hkey, SHOW_LEVEL, talents);
-  const base = heroStats(hkey, SHOW_LEVEL, null);
+  const { points, talents, xp } = heroRecord(profile, hkey);
+  const lv = heroLevelOf(xp || 0);
+  const ms = nextMilestone(hkey, lv.level);
+  const st = heroStats(hkey, lv.level, talents);
+  const base = heroStats(hkey, lv.level, null);
 
   return (
     <div style={{ ...panel, boxSizing: "border-box", width: "100%", display: "flex", flexDirection: "column", gap: 8 * z }}>
@@ -161,10 +173,15 @@ function HeroSheet({ hkey, profile, onBuy, arm, cols, z, portrait, note }) {
             <b style={{ ...LABEL, fontSize: 14 * z, color: GOLD.lt }}>{h.name}</b>
             <span style={{ ...LABEL, fontSize: 10 * z, opacity: 0.7 }}>{h.title}</span>
           </div>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 5, marginTop: 5 * z, opacity: 0.7 }}>
-            <span style={{ ...LABEL, fontSize: 9 * z }}>Maps won: <span style={NUM}>{bests.length}</span> · best level:</span>
-            <span style={{ ...NUM, fontSize: 8.5 * z }}>{best || "—"}</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 5 * z }}>
+            <span style={{ ...LABEL, fontSize: 9 * z, opacity: 0.8 }}>LEVEL <span style={{ ...NUM, color: GOLD.lt }}>{lv.level}</span></span>
+            <span style={{ flex: 1, maxWidth: 120 * z, height: 5 * z, background: "#1a1d24", border: `1px solid ${INK}`, position: "relative" }}
+              title={lv.max ? "Highest level" : `${Math.floor(lv.into)} / ${lv.next} XP`}>
+              <i style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: lv.max ? "100%" : `${Math.round(100 * Math.min(1, lv.into / Math.max(1, lv.next)))}%`, background: GOLD.lt }} />
+            </span>
+            <span style={{ ...NUM, fontSize: 8 * z, opacity: 0.65 }}>{lv.max ? "MAX" : `${Math.floor(lv.into)}/${lv.next}`}</span>
           </div>
+          {ms && <div style={{ ...LABEL, fontSize: 8.5 * z, opacity: 0.6, marginTop: 3 * z }}>Level {ms.at}: {ms.what}</div>}
         </div>
         <div style={{
           flexShrink: 0, textAlign: "center", padding: `${5 * z}px ${10 * z}px`, border: `2px solid ${INK}`, minWidth: 64 * z,
@@ -175,9 +192,9 @@ function HeroSheet({ hkey, profile, onBuy, arm, cols, z, portrait, note }) {
         </div>
       </div>
 
-      {/* the numbers at level 10, green where talents have raised them */}
+      {/* his numbers at his level now, green where talents have raised them */}
       <div>
-        <div style={{ ...LABEL, fontSize: 8.5 * z, opacity: 0.55, marginBottom: 3 * z }}>AT LEVEL {SHOW_LEVEL}</div>
+        <div style={{ ...LABEL, fontSize: 8.5 * z, opacity: 0.55, marginBottom: 3 * z }}>AT LEVEL {lv.level}</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0,1fr))", gap: 5 * z }}>
           <StatChip z={z} label="HEALTH" value={Math.round(st.hp)} up={st.hp > base.hp} />
           <StatChip z={z} label="DAMAGE" value={Math.round(st.dmg)} up={st.dmg > base.dmg + 0.01} />
@@ -236,7 +253,7 @@ export default function HeroTalents({ profile, setProfile, layout, z = 1, arm, f
   const buy = (key, id) => { const p = buyHeroTalent(key, id); if (p) setProfile({ ...p }); };
   const deps = HERO_KEYS.map((k) => JSON.stringify(heroRecord(profile, k))).join("|");
 
-  const line = "Heroes level up from kills in battle. Win a map and the hero's level at the end of its waves becomes their valor — a new best on that map pays in full, the rest at half. Spend it here.";
+  const line = "Heroes keep their level from battle to battle. Each learns his share of every wave he helps clear (heroes left at the castle learn half), and every level gained, and every first win, pays valor. Spend it here.";
   const sheet = (k, cols, portrait, note) => (
     <HeroSheet key={k} hkey={k} profile={profile} onBuy={buy} arm={arm} cols={cols} z={z} portrait={portrait} note={note} />
   );

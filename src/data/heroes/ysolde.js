@@ -4,7 +4,7 @@
 // and fight her, as with Wren). Engine: engine/heroes/ysolde.js (her shot is
 // the `shoot` hook); look: render/heroes/ysolde.js; figure: rigs-crown.js
 // "heroStorm". Numbers provisional (owner's playtest).
-import { abilityLine } from "./kit.js";
+import { abilityLine, ABIL2_AT, RETINUE_AT } from "./kit.js";
 
 export default {
   key: "ysolde",
@@ -38,7 +38,7 @@ export default {
     // Measured into a clump of 12 (level 5, foes x2): ~600-1630 — the most of
     // any hero's one blow, on the longest wait (Volley ~1260 every 18 s, Slam
     // ~1140 every 25). (Was 120 + 20 a level in r 60, stun 1.5 s.)
-    { id: "thunder", name: "Thunderclap", aim: "ground", unlock: 5, cd: 40000, icon: "thunder",
+    { id: "thunder", name: "Thunderclap", aim: "ground", unlock: ABIL2_AT, cd: 40000, icon: "thunder",
       desc: "A thunderhead gathers over the spot you tap, then breaks: everything under it is struck and stunned — fliers twice as hard.",
       base: { dmg: 80, r: 56, delay: 600, stun: 1200, air: 2 }, perLevel: { dmg: 14 } },
   ],
@@ -52,8 +52,8 @@ export default {
     abilityLine("thunder", "Thunderclap", "a wider storm", (a, r) => { a.r += 5 * r; }),
   ],
   // her retinue (owner, 2026-12-12): two apprentices of the Wizard Spire (its level-1 mage, the orb over
-  // his open palm) join at levels 10 and 15 and cast the Spire's plain purple orb (magic: it glances off
+  // his open palm) join at lasting levels 10 and 20 (RETINUE_AT) and cast the Spire's plain purple orb (magic: it glances off
   // shield pips as hers does). About Wren's archers' damage a second, a little shorter reach, frailer.
-  retinue: { name: "Apprentice", rig: "apprentice", at: [10, 15], joins: "an apprentice of the Spire takes his place beside her!",
+  retinue: { name: "Apprentice", rig: "apprentice", at: RETINUE_AT, joins: "an apprentice of the Spire takes his place beside her!",
     st: { hp: 150, dmg: 34, rate: 1100, range: 140, unitSpeed: 110, respawnMs: 9000, ranged: true, magic: true } },
 };

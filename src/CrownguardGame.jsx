@@ -30,17 +30,17 @@ import { weatherFor } from "./data/weather-plan.js";
 import { setDay, sunFor, DAY } from "./data/sun.js";
 import WeatherForecast from "./ui/WeatherForecast.jsx";
 import { SANDBOX, startSandbox, endSandbox, runHonest, tierOpen, hallOpen, loadSandbox } from "./data/sandbox.js";
-import { CHAPTERS, loadProgress, markCleared, resetProgress, currentLevel, nextLevel, levelById, loadCastle, saveCastle, towerUnlocked, hallRank, unlocksFor, unlockLevel, bankTreasury, spendTreasury, firstWinGift, giftWords } from "./data/campaign.js";
+import { CHAPTERS, LEVELS, expectedHeroXp, loadProgress, markCleared, resetProgress, currentLevel, nextLevel, levelById, loadCastle, saveCastle, towerUnlocked, hallRank, unlocksFor, unlockLevel, bankTreasury, spendTreasury, firstWinGift, giftWords } from "./data/campaign.js";
 import CastleWorksList from "./ui/CastleWorks.jsx";
 import PixHammer from "./ui/PixHammer.jsx";
 import HeroRail from "./ui/HeroRail.jsx";
 import { CASTLE_WORKS, emptyWorks, worksBonusHp, worksValue, workTier } from "./data/castle.js";
-import { MILITIA, militiaStats, militiaBlurb, HEROES, heroXpFor, HERO_MAX_LEVEL, heroAbilities } from "./data/bands.js";
+import { MILITIA, militiaStats, militiaBlurb, HEROES, heroAbilities, heroLevelOf, heroXpAt, BENCH_SHARE } from "./data/bands.js";
 import { PTS, onRoad, onRoadNear } from "./engine/path.js";
 import { coastOutline } from "./data/terrain.js";
 import { loadCheckpoint, saveCheckpoint, clearCheckpoint } from "./data/checkpoint.js";
 import { tickWeather } from "./engine/weather.js";
-import { loadProfile, bankLevel, bankFreeRun, heroRecord, bankHeroStars, bankTowerXp, bankedTowerXp, MAX_STARS } from "./data/profile.js";
+import { loadProfile, bankLevel, bankFreeRun, heroRecord, bankHeroXp, heroXp, seedHeroXp, bankTowerXp, bankedTowerXp, MAX_STARS } from "./data/profile.js";
 import { tierGate, TIER_XP, HARM_XP } from "./data/towerxp.js";
 import { getStats, aimModes, forcedAim, powderCrew } from "./engine/towers.js";
 import { pickSolo } from "./engine/band.js";
@@ -129,16 +129,59 @@ const parkBattle = (g, leaving = true) => {
     ck.snap.towerXp = {};
     saveCheckpoint(ck);
   }
+  // the heroes' learning so far: every wave in it was cleared (they learn only then)
+  bankHeroes(g);
   g.towerXp = {};
   if (g.snapshot) g.snapshot.towerXp = {};
   g.ckLevel = null;
 };
+// ---- the heroes' lasting xp (art/briefs/hero-progression.md) ----
+// What the heroes on the field learned (hb.gain: their share of each wave
+// cleared, engine/update.js heroesLearn) goes into the profile when a
+// campaign battle ends or is left, and every hero left out learns
+// BENCH_SHARE of the fielded heroes' mean. As it is banked it moves into
+// baseXp, in the bands, the retry snapshot and the kept battle alike, so
+// nothing is counted twice. `firstWin` pays the first-win valor to the
+// heroes who fought. Returns { rows, bench } for the victory card, or null.
+const bankHeroes = (g, { firstWin = false } = {}) => {
+  if (!g || g.freeplay || SANDBOX) return null;
+  const hbs = heroBands(g);
+  if (!hbs.length) return null;
+  const rows = [];
+  let sum = 0;
+  for (const hb of hbs) {
+    const gain = hb.gain || 0;
+    sum += gain;
+    rows.push({ key: hb.hero, name: hb.name, first: firstWin, ...bankHeroXp(hb.hero, gain, { firstWin }) });
+    hb.baseXp = (hb.baseXp || 0) + gain; hb.gain = 0;
+  }
+  const settle = (snap) => { for (const h of snapHeroes(snap)) { const hb = hbs.find((b) => b.hero === h.key); if (hb) { h.baseXp = hb.baseXp; h.gain = 0; } } };
+  settle(g.snapshot);
+  const ck = g.ckLevel && loadCheckpoint();
+  if (ck && ck.levelId === g.ckLevel && snapHeroes(ck.snap).some((h) => h.gain)) { settle(ck.snap); saveCheckpoint(ck); }
+  const each = BENCH_SHARE * sum / hbs.length;
+  const bench = each > 0 ? Object.keys(HEROES).filter((k) => !hbs.some((b) => b.hero === k))
+    .map((k) => ({ key: k, name: HEROES[k].name, ...bankHeroXp(k, each) })) : [];
+  return { rows, bench, each };
+};
+// Saves from before lasting levels: each hero starts where a steady player's
+// would be by now (the waves of every level up to the furthest one cleared,
+// at campaign.js's EXPECTED_SHARE), half that for a hero never fielded.
+seedHeroXp(Object.keys(HEROES), (k, rec) => {
+  const cleared = loadProgress().cleared;
+  let last = -1;   // the furthest level cleared; a hero has fought every level up to it
+  LEVELS.forEach((l, i) => { if (cleared[l.id]) last = i; });
+  const next = LEVELS[last + 1];
+  const xp = next ? expectedHeroXp(next.id) : expectedHeroXp(null);
+  return Object.keys(rec.bestBy || {}).length || rec.points > 0 ? xp : xp * BENCH_SHARE;
+});
 // Put a kept battle back on a freshly started level: the retry-wave machinery
 // (actions.js restartWave) lays out the snapshot; the castle is the crown's
 // as it stands now, the hero wears the talents bought since.
 const resumeBattle = (g, ck, scope) => {
   const snap = JSON.parse(JSON.stringify(ck.snap));
-  for (const h of snapHeroes(snap)) h.talents = heroRecord(loadProfile(), h.key).talents;
+  // the hero wears the talents bought since, and what he has learned since (another battle won meanwhile)
+  for (const h of snapHeroes(snap)) { h.talents = heroRecord(loadProfile(), h.key).talents; h.baseXp = Math.max(h.baseXp || 0, heroXp(h.key)); h.level = heroLevelOf(h.baseXp + (h.gain || 0)).level; }
   g.snapshot = snap;
   restartWave(g);
   g.castle = { ...loadCastle(scope) };
@@ -348,7 +391,7 @@ export default function Crownguard() {
   // runs (render/view.js; owner 2026-12-11: "extend the drawn map, but not the playable area")
   useEffect(() => { if (boardCss.cw) setView(viewOf(boardCss)); }, [boardCss]);
 
-  // opts (the Free Play sandbox): { lives, wave, rush, hero: false, heroKey, heroLevel }
+  // opts (the Free Play sandbox): { lives, wave, rush, hero: false, heroKey, heroLevel (0 = his own) }
   const initGame = useCallback((startGold = 250, freeplay = true, castle = emptyWorks(), opts = {}) => {
     parkBattle(G.current);   // a campaign battle left unfinished is kept to pick up again (data/checkpoint.js)
     bankLedger(G.current);   // the battle being left behind banks what its halls learned
@@ -376,15 +419,20 @@ export default function Crownguard() {
       // the coffers have seen real money — masterSeen keeps it from blinking
       freeplay, masterBuild: false, masterSeen: false, masterPick: null,
     };
-    // the hero rides out and waits before the gate: level 1 on every new
-    // map, with the talents bought on the Home Screen. What level he ends a
-    // won map's scripted waves at is paid out as his stars (see below).
+    // the hero rides out and waits before the gate at his lasting level, with
+    // the talents bought in the War Room. What he learns here is banked when
+    // the battle ends or is left (bankHeroes).
     if (opts.hero !== false) {
       const [gx, gy] = PTS[PTS.length - 1];
       // several heroes on some levels (opts.heroKeys, art/briefs/two-heroes.md): each a step further up the road,
       // never the same hero twice
       const keys = (opts.heroKeys || [opts.heroKey && HEROES[opts.heroKey] ? opts.heroKey : heroKey]).filter((k, i, a) => HEROES[k] && a.indexOf(k) === i);
-      keys.forEach((hk, i) => fieldHero(G.current, hk, opts.heroLevel || 1, gx - 70 - 34 * i, gy + (gy > H / 2 ? -50 : 50), heroRecord(loadProfile(), hk).talents));
+      // each at his LASTING level (art/briefs/hero-progression.md); Free Play may set one instead (opts.heroLevel > 0)
+      const prof = loadProfile();
+      keys.forEach((hk, i) => {
+        const xp = opts.heroLevel > 0 ? heroXpAt(opts.heroLevel) : heroXp(hk, prof);
+        fieldHero(G.current, hk, heroLevelOf(xp).level, gx - 70 - 34 * i, gy + (gy > H / 2 ? -50 : 50), heroRecord(prof, hk).talents, xp);
+      });
     }
     setHeroAward(null);
     setBuildOpen(false);
@@ -412,7 +460,7 @@ export default function Crownguard() {
     // a realm may open its gates with a heavier purse — the Proving Field does
     initGame(Math.max(sb.gold, REALMS[id]?.startGold ?? 0), true, loadCastle(castleScope.current), {
       lives: sb.lives, wave: sb.startWave - 1, rush: sb.autoWaves,
-      hero: sb.hero, heroKey: sb.heroKey, heroLevel: sb.heroLevel,
+      hero: sb.hero, heroKey: sb.heroKey, heroLevel: sb.heroAt,
       ...(sb.heroMore?.length ? { heroKeys: [sb.heroKey && HEROES[sb.heroKey] ? sb.heroKey : heroKey, ...sb.heroMore] } : {}),
     });
     setRealmOpen(false);
@@ -523,6 +571,7 @@ export default function Crownguard() {
     const g = G.current;
     parkBattle(g);
     bankLedger(g);
+    bankHeroes(g);
     if (g) { g.paused = true; g.left = true; }
   };
   const openMap = () => {
@@ -602,27 +651,22 @@ export default function Crownguard() {
     // Endless March doesn't open with it still showing
     setTalentsOpen(false);
     const g = G.current;
-    // A won map pays the hero's level at the end of its scripted waves as
-    // that hero's stars — once per win, never for the Endless March after.
+    // The heroes bank what they learned (art/briefs/hero-progression.md):
+    // lasting xp, valor for each level gained, and on a level's first win the
+    // first-win valor, every hero on the field as if he had fought alone.
     // It runs AFTER bankLevel / bankFreeRun (they save the profile they were
     // handed) and reads storage fresh, so neither overwrites the other.
-    const payHero = () => {
-      if (ui.result !== "won" || !g || g.heroPaid) return;
-      // a sandbox run made easier than Classic pays no stars
-      if (mode !== "campaign" && !runHonest()) return;
-      // every hero on the field is paid as if he had fought alone (art/briefs/two-heroes.md)
-      const hbs = heroBands(g);
-      if (!hbs.length) return;
-      g.heroPaid = true;
-      const where = mode === "campaign" && levelId ? levelId : `free:${realmId}`;
-      setHeroAward(hbs.map((hb) => ({ key: hb.hero, name: hb.name, ...bankHeroStars(hb.hero, where, hb.level) })));
+    // Free Play and the Endless March after a win learn nothing.
+    const payHeroes = (firstWin) => {
+      const r = bankHeroes(g, { firstWin });
+      setHeroAward(r && (r.rows.some((x) => x.gain > 0 || x.valor > 0) || r.bench.length) ? r : null);
       setProfile(loadProfile());
     };
+    setHeroAward(null);
     // a Free Play run has no level to rate, but its tallies still count
     if (mode !== "campaign" || !levelId) {
       if (runHonest()) setProfile({ ...bankFreeRun(profile, { waves: Math.max(0, ui.wave - (ui.result === "won" ? 0 : 1)), run: g?.run }) });
       if (g) g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 };
-      payHero();
       return;
     }
     const lv = levelById(levelId);
@@ -646,7 +690,7 @@ export default function Crownguard() {
     if (g) g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 };
     setProfile(loadProfile());
     if (won) markCleared(levelId);
-    payHero();
+    payHeroes(first);
     // the gold left in the purse goes home to the crown's treasury
     // (the first win of the campaign's first level, and of the Goblin Warrens, brings a gift: CROWN_GIFTS, data/campaign.js)
     if (won && g) {
@@ -779,13 +823,16 @@ export default function Crownguard() {
       const heroAbs = hb ? heroAbilities(hb.hero).map((a) => ({ id: a.id, name: a.name, aim: a.aim, aimHint: a.aimHint, desc: a.desc, ...heroAbilityState(hb, a) })) : [];
       // how far back to his feet a fallen hero is, 0..1, in 50 steps (his button fills with it)
       const heroBack = hu && hu.state === "dead" && isFinite(hu.respawnMax) && hu.respawnMax > 0 ? Math.round(50 * Math.min(1, Math.max(0, 1 - hu.respawn / hu.respawnMax))) / 50 : 0;
-      const heroKeyUi = hb ? `${hb.hero}|${hb.level}|${hb.xp}|${hu.state}|${Math.round(hu.hp)}|${hu.maxHp}|${hu.state === "dead" ? Math.ceil(hu.respawn / 1000) : 0}|${heroBack}|${heroAbs.map((x) => x.state + (x.sec || "")).join(",")}|${canSwapHero(g) ? 1 : 0}${g.heroSwap ? 2 : 0}` : "";
+      // a hero's xp bar: how far into his lasting level he is (baseXp + what he learned here)
+      const lvOf = (b) => heroLevelOf((b.baseXp || 0) + (b.gain || 0));
+      const heroKeyUi = hb ? `${hb.hero}|${hb.level}|${Math.round(hb.gain || 0)}|${hu.state}|${Math.round(hu.hp)}|${hu.maxHp}|${hu.state === "dead" ? Math.ceil(hu.respawn / 1000) : 0}|${heroBack}|${heroAbs.map((x) => x.state + (x.sec || "")).join(",")}|${canSwapHero(g) ? 1 : 0}${g.heroSwap ? 2 : 0}` : "";
       // every hero on the field, for the hero rail (owner, 2026-12-11: option E); `hero` above stays the picked one
       const heroesUi = heroBands(g).map((b) => {
         const v = b.units[0];
         const back = v.state === "dead" && isFinite(v.respawnMax) && v.respawnMax > 0 ? Math.round(50 * Math.min(1, Math.max(0, 1 - v.respawn / v.respawnMax))) / 50 : 0;
         const abs = heroAbilities(b.hero).map((a) => ({ id: a.id, name: a.name, aim: a.aim, aimHint: a.aimHint, desc: a.desc, ...heroAbilityState(b, a) }));
-        return { id: b.id, key: b.hero, name: b.name, level: b.level, xp: b.xp, next: heroXpFor(b.level), maxLevel: b.level >= HERO_MAX_LEVEL, dead: v.state === "dead", hp: Math.max(0, Math.round(v.hp)), maxHp: v.maxHp,
+        const lv = lvOf(b);
+        return { id: b.id, key: b.hero, name: b.name, level: b.level, xp: Math.floor(lv.into), next: lv.next, maxLevel: lv.max, dead: v.state === "dead", hp: Math.max(0, Math.round(v.hp)), maxHp: v.maxHp,
           respawn: v.state === "dead" ? Math.ceil(v.respawn / 1000) : 0, back, abilities: abs, canSwap: canSwapHero(g, b.id), swapping: !!g.heroSwap?.[b.id] };
       });
       const heroesKey = heroesUi.map((h) => `${h.id}:${h.key}|${h.level}|${Math.round(50 * h.xp / Math.max(1, h.next))}|${h.dead ? h.respawn + "/" + h.back : Math.round(20 * h.hp / h.maxHp)}|${h.abilities.map((a) => a.state + (a.sec || "")).join(",")}|${h.canSwap ? 1 : 0}${h.swapping ? 2 : 0}`).join(";") + `@${hb?.id ?? ""}`;
@@ -794,7 +841,7 @@ export default function Crownguard() {
       if (u.masterShow !== masterShow || u.masterOn !== !!g.masterBuild || u.masterPick !== pickKey || u.rallyFor !== rallyFor || u.gold !== Math.floor(g.gold) || u.lives !== g.lives || u.wave !== g.wave || u.phase !== g.phase || u.selKey !== selKey || u.buildMode !== g.buildMode || u.speed !== g.speed || u.paused !== g.paused || u.canRestart !== canRestart || u.cdSec !== cdSec || u.zoom !== g.cam.zoom || u.camX !== camX || u.camY !== camY || u.rush !== g.rush || u.castleKey !== castleKey || u.heroKey !== heroKeyUi || u.heroesKey !== heroesKey || u.militiaSec !== militiaSec || u.masonSec !== masonSec) {
         setUi({
           heroKey: heroKeyUi, heroesKey, heroes: heroesUi, heroPick: hb?.id ?? null, militiaSec, masonSec,
-          hero: hb ? { key: hb.hero, name: hb.name, level: hb.level, xp: hb.xp, next: heroXpFor(hb.level), dead: hu.state === "dead", hp: Math.max(0, Math.round(hu.hp)), maxHp: hu.maxHp, respawn: hu.state === "dead" ? Math.ceil(hu.respawn / 1000) : 0, back: heroBack, abilities: heroAbs, canSwap: canSwapHero(g), swapping: !!g.heroSwap } : null,
+          hero: hb ? { key: hb.hero, name: hb.name, level: hb.level, xp: Math.floor(lvOf(hb).into), next: lvOf(hb).next, maxLevel: lvOf(hb).max, dead: hu.state === "dead", hp: Math.max(0, Math.round(hu.hp)), maxHp: hu.maxHp, respawn: hu.state === "dead" ? Math.ceil(hu.respawn / 1000) : 0, back: heroBack, abilities: heroAbs, canSwap: canSwapHero(g), swapping: !!g.heroSwap } : null,
           castleKey, castle: { ...(g.castle || emptyWorks()) }, castleRanks: { ...(g.castleRanks || {}) }, maxLives: (SANDBOX ? SANDBOX.lives : CASTLE_HP) + worksBonusHp(g.castle, g.castleRanks),
           gold: Math.floor(g.gold), lives: g.lives, wave: g.wave, phase: g.phase,
           selected: sel ? { id: sel.id, kind: sel.kind, level: sel.level, branch: sel.branch, rank4: sel.rank4, invested: sel.invested, aim: sel.aim,
@@ -1410,7 +1457,8 @@ export default function Crownguard() {
         }}
         onSwap={(id, key) => {
           const g = G.current; if (!g) return;
-          if (!swapHero(g, key, heroRecord(loadProfile(), key).talents, id)) return;
+          const sxp = SANDBOX?.heroAt > 0 ? heroXpAt(SANDBOX.heroAt) : heroXp(key);   // Free Play's set level, else his own
+          if (!swapHero(g, key, heroRecord(loadProfile(), key).talents, id, heroLevelOf(sxp).level, sxp)) return;
           const out = (ui.heroes || []).map((h) => (h.id === id ? key : h.key));
           if (out.length <= 1) pickHero(key);          // one hero: he rides out at the next map too
           else { pickHero(out[0]); saveHeroes(out); }   // several: the band rides out together at the next such map
@@ -2019,14 +2067,26 @@ export default function Crownguard() {
                   )}
                   {!won && <SkullIcon size={40} />}
 
-                  {/* the hero's level at the end of the waves, paid in their own valor */}
-                  {won && heroAward && heroAward.map((heroAward) => (
-                    <div key={heroAward.key} className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
-                      {hasRig(HEROES[heroAward.key]?.rig) ? <EnemyIcon type={HEROES[heroAward.key].rig} box={26} /> : <Star size={20} lit />}
-                      <span><b style={{ color: "var(--gold-lt)" }}>{heroAward.name}</b> finished at level <b className="cg-num">{heroAward.level}</b> · <b className="cg-num" style={{ fontSize: 14, color: "var(--gold-lt)", textShadow: "1px 1px 0 var(--ink)" }}>+{heroAward.paid}</b> <ValorIcon size={13} style={{ display: "inline-block", verticalAlign: "-2px" }} /> valor<br />
-                        <span style={{ color: "var(--muted)" }}>{heroAward.prev ? (heroAward.level > heroAward.prev ? `a new best here (was ${heroAward.prev}) · ` : `best here is ${heroAward.prev}: a replay pays half · `) : "first win here · "}{heroAward.total} to spend in the War Room</span></span>
+                  {/* what the heroes learned: lasting xp, levels gained and the valor they paid (art/briefs/hero-progression.md) */}
+                  {heroAward && heroAward.rows.map((r) => (
+                    <div key={r.key} className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
+                      {hasRig(HEROES[r.key]?.rig) ? <EnemyIcon type={HEROES[r.key].rig} box={26} /> : <Star size={20} lit />}
+                      <span><b style={{ color: "var(--gold-lt)" }}>{r.name}</b> +<b className="cg-num">{Math.round(r.gain)}</b> XP · {r.levels > 0 ? <>level <b className="cg-num">{r.from}</b> → <b className="cg-num" style={{ color: "var(--gold-lt)" }}>{r.to}</b></> : <>level <b className="cg-num">{r.to}</b></>}
+                        {r.valor > 0 && <> · <b className="cg-num" style={{ fontSize: 14, color: "var(--gold-lt)", textShadow: "1px 1px 0 var(--ink)" }}>+{r.valor}</b> <ValorIcon size={13} style={{ display: "inline-block", verticalAlign: "-2px" }} /> valor</>}<br />
+                        <span style={{ color: "var(--muted)" }}>{r.levels > 0 ? `${r.levels > 1 ? `${r.levels} levels` : "a level"} gained · ` : ""}{r.first ? "first win here · " : ""}{r.total} valor to spend in the War Room</span></span>
                     </div>
                   ))}
+                  {heroAward && heroAward.bench.length > 0 && (
+                    <div className="cg-well" style={{ padding: "5px 10px", fontSize: 10, textAlign: "left", lineHeight: 1.4, color: "var(--muted)" }}>
+                      At the castle: {heroAward.bench.map((b) => b.name).join(", ")} learned +{Math.round(heroAward.each)} XP each
+                      {(() => {   // level-ups at the castle, by the level reached ("each" when all of them did)
+                        const up = heroAward.bench.filter((b) => b.levels > 0);
+                        if (!up.length) return "";
+                        if (up.length === heroAward.bench.length && up.every((b) => b.to === up[0].to)) return `, each to level ${up[0].to}`;
+                        return up.map((b) => ` · ${b.name} to level ${b.to}`).join("");
+                      })()}
+                    </div>
+                  )}
 
                   {campaign && won && banked > 0 && (
                     <div className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>

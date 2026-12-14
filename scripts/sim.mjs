@@ -62,7 +62,7 @@ if (flag("no-freeze")) MECH.freeze = false;
 const { updateGame } = await import("../src/engine/update.js");
 const { startWave, placeTower, upgradeTower, branchTower, ascendTower, buildableAt, fieldHero, callMilitia, heroBand, heroBands, placeBarricade } = await import("../src/engine/actions.js");
 const { PTS } = await import("../src/engine/path.js");
-const { heroXpFor } = await import("../src/data/bands.js");
+const { heroXpAt, heroLevelOf } = await import("../src/data/bands.js");
 // --hero aldric|wren|osric|hale|ysolde|none : who rides with the commander (default: Sir Aldric,
 // because a real player always has one). --no-militia skips the free farmers.
 const HERO = after("hero") || "aldric";
@@ -77,11 +77,16 @@ const MILITIA_ON = !flag("no-militia");
 const ENDURE = flag("endure");
 // --perf: time the engine tick per wave (mean / worst ms, most foes alive)
 let PERF = flag("perf") ? { sum: 0, n: 0, max: 0, foes: 0 } : null;
-const { CHAPTERS, LEVELS, towerUnlocked } = await import("../src/data/campaign.js");
+const { CHAPTERS, LEVELS, towerUnlocked, expectedHeroXp } = await import("../src/data/campaign.js");
+// --hero-level auto|N: the hero's LASTING level (art/briefs/hero-progression.md). auto (the default):
+// what a decent player's hero has on arriving at the level (campaign.js expectedHeroXp); 1 in Free Play.
+const HERO_LEVEL = after("hero-level") || "auto";
 // which halls the commander may raise on this level: everything earned by
 // clearing the levels before it (free play: everything)
 let UNLOCKED = null;
+let CUR_LEVEL = null;   // the campaign level being played (for --hero-level auto)
 const setUnlocksFor = (levelId) => {
+  CUR_LEVEL = levelId || null;
   if (!levelId) { UNLOCKED = null; return; }
   const cleared = {};
   for (const l of LEVELS) { if (l.id === levelId) break; cleared[l.id] = true; }
@@ -286,7 +291,8 @@ function runOnce(opts, quiet, planName) {
   if (HERO !== "none" && !HERO_OFF) {
     // --hero a,b: several heroes (art/briefs/two-heroes.md), each posted 40 steps further up the road
     HERO.split(",").forEach((k, i) => {
-      const b = fieldHero(g, k, 1, gx - 70 - 34 * i, gy + (gy > H / 2 ? -50 : 50));
+      const bx = HERO_LEVEL === "auto" ? (CUR_LEVEL ? expectedHeroXp(CUR_LEVEL) : 0) : heroXpAt(Number(HERO_LEVEL) || 1);
+      const b = fieldHero(g, k, heroLevelOf(bx).level, gx - 70 - 34 * i, gy + (gy > H / 2 ? -50 : 50), {}, bx);
       const [hx, hy] = HERO_AT ? posAt(TOTAL_LEN * HERO_AT - 40 * i) : posAt(TOTAL_LEN - 110 - 40 * i);
       if (b) b.rally = { x: hx, y: hy };
     });
@@ -360,7 +366,7 @@ function runOnce(opts, quiet, planName) {
   const zone = (zs ? ` | ships ${zs.ships} sunk ${zs.sunk} landed ${zs.landed} lost ${zs.lost} shrouds ${zs.shrouds}${Object.entries(zs).filter(([k]) => !["ships", "sunk", "landed", "lost", "shrouds"].includes(k)).map(([k, v]) => ` ${k} ${v}`).join("")}` : "")
     + (g.reformed ? ` | reformed ${g.reformed}` : "")
     // --hero-xp: each hero's level and the whole xp it earned this battle (art/briefs/hero-progression.md)
-    + (flag("hero-xp") ? heroBands(g).map((hb) => { let x = hb.xp || 0; for (let l = 1; l < hb.level; l++) x += heroXpFor(l); return ` | ${hb.key || hb.name} L${hb.level} xp ${Math.round(x)} pool ${Math.round(g.xpPool || 0)}`; }).join("") : "")
+    + (flag("hero-xp") ? heroBands(g).map((hb) => ` | ${hb.hero} L${hb.level} learned ${Math.round(hb.gain || 0)}`).join("") + ` pool ${Math.round(g.xpPool || 0)}` : "")
     + (g.lieutSeen ? ` | lieutenant: seen ${g.lieutSeen} slams ${g.lieutSlams || 0} hurls ${g.lieutHurls || 0}` : "")
     + (g.wallCasts ? ` | wizard-casts ${g.wallCasts}` : "") + (g.sweeps ? ` | sweeps ${g.sweeps}` : "") + (g.netted ? ` | netted ${g.netted}` : "") + (g.rowsSet ? ` | barricades ${g.rowsSet}` : "")
     + (g.wxTrace ? ` | ${g.weather?.kind} k at each horn ${g.wxTrace.join(" ")}` : "")

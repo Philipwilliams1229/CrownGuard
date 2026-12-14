@@ -58,7 +58,7 @@ export const DEFAULTS = {
   // HEROES AND HELP
   hero: true,
   heroKey: null,          // which hero (HEROES key); null = the one picked in the game
-  heroLevel: 1,           // 1-20
+  heroAt: 0,              // the hero's level: 0 = his own lasting level, else 1-30 for this run
   heroMore: [],           // more heroes riding alongside (HEROES keys); any makes the run easier than Classic
   militia: true,
 
@@ -91,7 +91,7 @@ export const LIMITS = {
   sellRefund: { min: 0, max: 1, step: 0.05 },
   lives: { min: 1, max: 999, step: 1 },
   maxTier: { min: 1, max: 5, step: 1 },
-  heroLevel: { min: 1, max: 20, step: 1 },
+  heroAt: { min: 0, max: 30, step: 1 },
   buildTime: { min: 3, max: 120, step: 1 },
   weatherPower: { min: 0.2, max: 1, step: 0.1 },
 };
@@ -140,11 +140,11 @@ export const isBoss = (t) => !!ENEMIES[t]?.boss;
 export const allTowers = () => Object.keys(TOWERS);
 
 // A run is "honest" when nothing in it is easier than Classic, so what it
-// earns (hero stars, profile XP) can be banked. Harder is fine.
+// earns (profile XP and stars; heroes learn nothing in Free Play) can be banked. Harder is fine.
 export const isHonest = (s) => !!s && !s.infiniteGold && !s.invincible
   && s.gold <= DEFAULTS.gold && s.lives <= DEFAULTS.lives
   && s.bountyMul <= 1 && s.waveBonusMul <= 1 && s.sellRefund <= DEFAULTS.sellRefund
-  && s.hpMul >= 1 && s.speedMul >= 1 && s.heroLevel <= 1 && s.startWave <= 1 && !(s.hero && s.heroMore?.length);
+  && s.hpMul >= 1 && s.speedMul >= 1 && s.heroAt <= 1 && s.startWave <= 1 && !(s.hero && s.heroMore?.length);
 
 // Clamp every number into its limits and drop unknown types and halls, so a
 // stale save can never break a run.

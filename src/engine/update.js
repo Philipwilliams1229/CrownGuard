@@ -8,7 +8,7 @@ import { RESPAWN_MS, W, H, MX, MXR, BUILD_TIME, CASTLE_HP, BASE_SPEED, PATH_HALF
 import { SANDBOX, INFINITE_GOLD } from "../data/sandbox.js";
 import { addTowerXp, DUTY_XP, WAGE_SHARE } from "../data/towerxp.js";
 import { workTier, worksBonusHp, bowmenSpots, ballistaSpots, ballistaMuzzle, BOW_X, guardSpots, GUARD_X, wizardSpots } from "../data/castle.js";
-import { MILITIA, heroStats, heroXpFor, HERO_MAX_LEVEL, heroAbilities, HERO_RETINUE, retinueAt, KNIGHT_REGEN, KNIGHT_REST_REGEN, HURT_REST_MS } from "../data/bands.js";
+import { MILITIA, heroStats, heroLevelOf, WAVE_XP, heroAbilities, HERO_RETINUE, retinueAt, KNIGHT_REGEN, KNIGHT_REST_REGEN, HURT_REST_MS } from "../data/bands.js";
 import { RIVER_ROUTE, riverRouteAt, seaRoute, seaDepthAt, underBridge, routeSpans, clearOfSpans, stationQ, patrolOf } from "../data/terrain.js";
 import { ENEMIES } from "../data/enemies.js";
 import { victoryWave, waveBonus } from "../data/waves.js";
@@ -785,13 +785,15 @@ const raiseFrom = (g, killer, u, tms) => {
 
 // A ranged band (the huntress): holds the rally point, shoots the nearest
 // foe in range, never blocks. Wounded by crossbowmen and plague like anyone.
-// Levelling: each level tops the hero up and makes him a little more, and a
-// level can wake his second ability. What he ends a won map at is paid out
-// as hero stars by the shell (see CrownguardGame / profile bankHeroStars).
+// Levelling (lasting levels, art/briefs/hero-progression.md): his level is
+// what his lasting xp (`baseXp`) and this battle's learning (`gain`) reach.
+// Each level tops him up and makes him a little more, and a level can wake his
+// second ability or call a follower; both then stay with him in every battle.
 const levelHero = (g, b) => {
   const u = b.units[0];
-  while (b.level < HERO_MAX_LEVEL && b.xp >= heroXpFor(b.level)) {
-    b.xp -= heroXpFor(b.level); b.level += 1;
+  const want = heroLevelOf((b.baseXp || 0) + (b.gain || 0)).level;
+  while (b.level < want) {
+    b.level += 1;
     b.st = heroStats(b.hero, b.level, b.talents);
     u.maxHp = b.st.hp;
     if (u.state !== "dead") u.hp = b.st.hp;
@@ -802,7 +804,19 @@ const levelHero = (g, b) => {
     g.effects.push({ type: "coin", x: u.x, y: u.y - 26, ttl: joins ? 2600 : 1400, text: woke ? `${b.name} — level ${b.level} · ${woke.name} ready!` : joins ? `${b.name} — level ${b.level} · ${ret.joins}` : `${b.name} — level ${b.level}`, big: true });
     sfx.play("ascend");
   }
-  if (b.level >= HERO_MAX_LEVEL) b.xp = 0;
+};
+// At each wave's end every hero on the field learns his SHARE of the fighting:
+// WAVE_XP x (his weighted kills / the wave's pool). Only in the campaign: Free
+// Play and the Endless March after a win teach nothing, as for the halls.
+const heroesLearn = (g) => {
+  const pool = g.wavePool || 0;
+  const earns = !g.freeplay && !SANDBOX && !g.victory;
+  for (const hb of g.bands || []) {
+    if (hb.kind !== "hero") continue;
+    if (earns && pool > 0) hb.gain = (hb.gain || 0) + WAVE_XP * Math.min(1, (hb.waveXp || 0) / pool);
+    hb.waveXp = 0;
+  }
+  g.wavePool = 0;
 };
 
 // how near a foe must come to a ranged hero to stop and fight her
@@ -1511,7 +1525,7 @@ export function updateGame(g, dt) {
             b.gone = true;
             g.effects.push({ type: "dust", x: gx, y: gy + 6, ttl: 420, r: 20 });
             if (sw) {
-              const nb = fieldHero(g, sw.key, 1, gx, gy, sw.talents);
+              const nb = fieldHero(g, sw.key, sw.level || 1, gx, gy, sw.talents, sw.baseXp || 0);
               if (nb) { nb.rally = sw.rally; nb.units[0].emerge = 0; nb.units[0].fade = 0; nb.units[0].face = -1; }
               g.effects.push({ type: "flash", x: gx, y: gy - 6, ttl: 380 });
             }
@@ -3640,7 +3654,8 @@ export function updateGame(g, dt) {
     }
     if (!g.spawnQueue.length && g.enemies.length === 0 && g.phase === "combat") {
       g.gold += waveBonus(g.wave);
-      // the hero learns from every wave the realm lives through, alive or not
+      // the heroes learn their share of the wave just won (lasting levels)
+      heroesLearn(g);
       sfx.play("waveClear");
       dissolveCorpses(g, tms);   // the fallen crumble away: the next wave's necromancer starts with none
       if (g.run) g.run.goldEarned += waveBonus(g.wave);

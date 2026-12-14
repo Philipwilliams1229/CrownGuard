@@ -60,7 +60,7 @@ const TABS = [
   { id: "purse", name: "Economy", short: "Economy", Icon: CoinIcon, keys: ["gold", "infiniteGold", "bountyMul", "waveBonusMul", "sellRefund"] },
   { id: "castle", name: "Castle", short: "Castle", Icon: CastleIcon, keys: ["lives", "invincible"] },
   { id: "halls", name: "Halls", short: "Halls", Icon: HammerIcon, keys: ["towers", "maxTier"] },
-  { id: "hero", name: "Hero and Pace", short: "Hero", Icon: SwordIcon, keys: ["hero", "heroLevel", "militia", "autoWaves", "buildTime", "weather", "weatherPower", "sun"] },
+  { id: "hero", name: "Hero and Pace", short: "Hero", Icon: SwordIcon, keys: ["hero", "heroAt", "militia", "autoWaves", "buildTime", "weather", "weatherPower", "sun"] },
 ];
 
 // realms, grouped the way the war is: the free realms, then each chapter's
@@ -91,7 +91,7 @@ const cheats = (s) => {
   if (s.sellRefund > DEFAULTS.sellRefund) r.push("better refunds");
   if (s.hpMul < 1) r.push("weaker foes");
   if (s.speedMul < 1) r.push("slower foes");
-  if (s.heroLevel > 1) r.push("hero above level 1");
+  if (s.heroAt > 1) r.push("hero set above level 1");
   if (s.hero && s.heroMore?.length) r.push("more than one hero");
   if (s.startWave > 1) r.push("a later first wave");
   return r;
@@ -540,8 +540,8 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
               );
             })}
           </div>
-          <Num k="heroLevel" s={s} set={set} label="Starting level" off={!s.hero} valueText={`Lv ${s.heroLevel}`}
-            note={s.heroLevel > 1 ? "Above level 1 banks no stars or XP." : null} />
+          <Num k="heroAt" s={s} set={set} label="Hero level" off={!s.hero} valueText={s.heroAt > 0 ? `Lv ${s.heroAt}` : "His own"}
+            note={s.heroAt > 1 ? "Set above level 1 banks no stars or XP." : null} />
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: roomy ? 12 : 8 }}>
           <Head label="Help and pace" Icon={FlagIcon} />

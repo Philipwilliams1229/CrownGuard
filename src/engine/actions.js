@@ -106,7 +106,7 @@ export const takeSnapshot = (g) => ({
     towerXp: { ...(g.towerXp || {}) },
     // every hero on the field (several on some levels: art/briefs/two-heroes.md); a record kept before that has
     // one `hero` instead (read both with snapHeroes)
-    heroes: heroBands(g).map((b) => ({ key: b.hero, level: b.level, xp: b.xp, talents: { ...(b.talents || {}) }, rally: { ...b.rally }, abCd: { ...(b.abCd || {}) } })),
+    heroes: heroBands(g).map((b) => ({ key: b.hero, level: b.level, baseXp: b.baseXp || 0, gain: b.gain || 0, talents: { ...(b.talents || {}) }, rally: { ...b.rally }, abCd: { ...(b.abCd || {}) } })),
 });
 export const startWave = (g) => {
   if (!g || g.phase !== "build") return;
@@ -123,6 +123,9 @@ export const startWave = (g) => {
   }
   g.wave += 1;
   g.phase = "combat";
+  // a fresh tally of the fighting for the heroes' share (update.js heroesLearn)
+  g.wavePool = 0;
+  for (const hb of heroBands(g)) hb.waveXp = 0;
   const mult = waveHpMult(g.wave);
   const queue = [];
   let delay = 400;
@@ -249,8 +252,8 @@ export const restartWave = (g) => {
   // the newer heroes clear their own lingering effects (engine/heroes/<key>.js reset)
   for (const k in HERO_HOOKS) HERO_HOOKS[k].reset?.(g);
   for (const h of snapHeroes(s)) {
-    const b = fieldHero(g, h.key, h.level, h.rally.x, h.rally.y, h.talents);
-    if (b) { b.xp = h.xp; b.abCd = { ...(h.abCd || {}) }; }
+    const b = fieldHero(g, h.key, h.level, h.rally.x, h.rally.y, h.talents, h.baseXp || 0);
+    if (b) { b.gain = h.gain || 0; b.abCd = { ...(h.abCd || {}) }; }
   }
   g.heroPick = null; g.heroSwap = null;
   g.phase = "build"; g.selectedId = null; g.buildMode = null; g.rallyFor = null; g.paused = false; g.buildUntil = null;
@@ -526,11 +529,13 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
     {
       // the battle's whole pool: what a hero who had every kill would learn
       // (lasting hero levels, art/briefs/hero-progression.md, read the hero's share of it)
-      g.xpPool = (g.xpPool || 0) + killXp(e, true);
+      const pool = killXp(e, true);
+      g.xpPool = (g.xpPool || 0) + pool;
+      g.wavePool = (g.wavePool || 0) + pool;
       // each hero as if he fought alone (owner, 2026-12-11)
       for (const hb of heroBands(g)) {
         const hu = hb.units[0];
-        if (src === hb || (hu && hu.state !== "dead" && Math.hypot(hu.x - e.x, hu.y - e.y) < KILL_NEAR)) hb.xp = (hb.xp || 0) + killXp(e, src === hb);
+        if (src === hb || (hu && hu.state !== "dead" && Math.hypot(hu.x - e.x, hu.y - e.y) < KILL_NEAR)) hb.waveXp = (hb.waveXp || 0) + killXp(e, src === hb);
       }
     }
     e.dead = true;
@@ -746,15 +751,18 @@ export const callMilitia = (g, x, y) => {
   return true;
 };
 
-// Put the hero on the field at the level's start.
-export const fieldHero = (g, key, level = 1, x, y, talents = {}, xp = 0) => {
+// Put the hero on the field at the level's start, at his lasting level (`level`; `baseXp` the
+// lasting xp it was read from: art/briefs/hero-progression.md). What he learns in the battle
+// gathers in `gain` (banked by the shell when the battle ends or is left), wave by wave
+// (`waveXp`, his weighted kills this wave, against the wave's pool g.wavePool).
+export const fieldHero = (g, key, level = 1, x, y, talents = {}, baseXp = 0) => {
   const h = HEROES[key];
   if (!h || !g) return null;
   if (!g.bands) g.bands = [];
   const st = heroStats(key, level, talents);
   ({ x, y } = onRoad(x, y));   // a hero always stands on the road
   const band = {
-    id: nextId(), kind: "hero", hero: key, name: h.name, level, xp, talents: { ...(talents || {}) }, st, rally: { x, y }, home: { x, y },
+    id: nextId(), kind: "hero", hero: key, name: h.name, level, baseXp, gain: 0, waveXp: 0, talents: { ...(talents || {}) }, st, rally: { x, y }, home: { x, y },
     units: [{ id: nextId(), hp: st.hp, maxHp: st.hp, x, y, face: -1, atkCd: 0, swing: 0, respawn: 0, state: "rally", targetId: null }],
   };
   g.bands.push(band);
@@ -779,11 +787,11 @@ export const snapHeroes = (s) => (s?.heroes ? s.heroes : s?.hero ? [s.hero] : []
 // With several heroes each swaps on his own (g.heroSwap is keyed by the leaving band's id); never into a hero
 // already on the field (owner: never the same hero twice).
 export const canSwapHero = (g, id = null) => { const b = heroBand(g, id); return !!g && g.wave === 0 && g.phase === "build" && !!b && !b.leaving && !g.heroSwap?.[b.id]; };
-export const swapHero = (g, key, talents = {}, id = null) => {
+export const swapHero = (g, key, talents = {}, id = null, level = 1, baseXp = 0) => {
   const b = heroBand(g, id);
   if (!canSwapHero(g, id) || !HEROES[key] || (heroBands(g).some((o) => o.hero === key && !o.leaving) || Object.values(g.heroSwap || {}).some((w) => w.key === key))) return false;
   const [gx, gy] = PTS[PTS.length - 1];
-  g.heroSwap = { ...(g.heroSwap || {}), [b.id]: { key, talents: { ...(talents || {}) }, rally: { ...b.rally } } };
+  g.heroSwap = { ...(g.heroSwap || {}), [b.id]: { key, talents: { ...(talents || {}) }, rally: { ...b.rally }, level, baseXp } };
   b.leaving = true;
   b.rally = { x: gx, y: gy };
   b.units[0].dash = null;
@@ -791,8 +799,8 @@ export const swapHero = (g, key, talents = {}, id = null) => {
 };
 
 // ---- the hero's abilities (bands.js HERO_ABILITIES) ----
-// Where an ability stands: locked until the hero reaches its level in this
-// battle, cooling down, or ready. Seconds left are rounded up for the menu.
+// Where an ability stands: locked until the hero's lasting level reaches its
+// `unlock`, cooling down, or ready. Seconds left are rounded up for the menu.
 export const heroAbilityState = (b, a) => {
   if (!b) return { state: "none" };
   if (b.level < a.unlock) return { state: "locked", unlock: a.unlock };

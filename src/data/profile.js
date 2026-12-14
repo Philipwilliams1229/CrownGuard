@@ -8,7 +8,7 @@
 // recomputed only when a node is bought, never per-tower-per-frame.
 
 import { SKILLS, foldMods, spentOn, nextCost, nodeUnlocked, isMaxed } from "./skills.js";
-import { HERO_TALENTS, talentCost, talentsSpent } from "./bands.js";
+import { HERO_TALENTS, talentCost, talentsSpent, heroLevelOf, VALOR_PER_LEVEL, VALOR_FIRST_WIN } from "./bands.js";
 import { TOWERS } from "./towers.js";
 
 const KEY = "crownguard.profile.v1";
@@ -29,11 +29,13 @@ const EMPTY = () => ({
   // { towerKind: { branch, rank4: { a: "aa", b: "bb" } } } — the paths the
   // player last chose by hand; Master Builds replay them in one click
   favored: {},
-  // { aldric: { points, talents: { bulwark: 2, slam: 1 }, bestBy: { gw3: 11 } } }
-  // — the hero's own stars (paid when a map is won: bankHeroStars), the
-  // ranks bought with them on the Home Screen, and the best level the hero
-  // has ended each map at (a new best pays in full, a replay half)
+  // { aldric: { xp, points, talents: { bulwark: 2, slam: 1 } } } — the hero's
+  // LASTING experience (his level is heroLevelOf(xp), bands.js), his valor
+  // (`points`: paid for each level he gains and each first win he fights in,
+  // bankHeroXp) and the ranks bought with it in the War Room. (`bestBy`, the
+  // best level he ended each map at, belongs to the old per-battle levels.)
   heroes: {},
+  heroXpV: 1,       // heroes carry lasting xp (2026-12-14); see seedHeroXp
   // { towerKind: xp } — each hall type's own experience, earned by using it
   // (data/towerxp.js); the paths and finals open as it grows
   towerXp: {},
@@ -133,23 +135,44 @@ export const heroRecord = (p, key) => {
   if (typeof h.bestBy !== "object" || !h.bestBy) h.bestBy = {};
   return h;
 };
-// What a won map pays a hero who ended its scripted waves at `level`: a new
-// best on that map pays the improvement in full, and the rest of the level
-// pays half — so a replay is worth something, a first clear most of all.
-export const heroStarsFor = (level, prevBest = 0) => {
-  const gain = Math.max(0, level - prevBest);
-  return gain + Math.floor((level - gain) / 2);
-};
-// Bank a won map's hero stars. `mapKey` is the campaign level id, or
-// "free:<realm>" for Free Play. Returns what was paid and the old best.
-export function bankHeroStars(key, mapKey, level) {
+export const heroXp = (key, p = loadProfile()) => Math.max(0, heroRecord(p, key).xp || 0);
+export const heroLevelNow = (key, p) => heroLevelOf(heroXp(key, p)).level;
+// Bank what a hero learned (art/briefs/hero-progression.md): `gain` xp added
+// to his lasting xp, VALOR_PER_LEVEL for every level it crosses, and
+// VALOR_FIRST_WIN more when `firstWin` (he fought in a level's first win).
+// Read and written fresh from storage (like the towers' xp), so a stale
+// React profile never takes anything back. Returns
+// { gain, from, to, levels, valor, total }.
+export function bankHeroXp(key, gain, { firstWin = false } = {}) {
   const p = loadProfile();
   const h = heroRecord(p, key);
-  const prev = h.bestBy[mapKey] || 0;
-  const paid = heroStarsFor(level, prev);
-  p.heroes = { ...p.heroes, [key]: { ...h, points: h.points + paid, bestBy: { ...h.bestBy, [mapKey]: Math.max(prev, level) } } };
+  const had = Math.max(0, h.xp || 0);
+  const add = Math.max(0, gain || 0);
+  const from = heroLevelOf(had).level, to = heroLevelOf(had + add).level;
+  const levels = to - from;
+  const valor = levels * VALOR_PER_LEVEL + (firstWin ? VALOR_FIRST_WIN : 0);
+  if (add > 0 || valor > 0) {
+    p.heroes = { ...p.heroes, [key]: { ...h, xp: had + add, points: h.points + valor } };
+    writeRaw(p);
+  }
+  return { gain: add, from, to, levels, valor, total: h.points + valor };
+}
+// Old saves (before lasting levels): every hero starts where a steady
+// player's would be by now. `seedFor(key, rec)` gives the xp (CrownguardGame
+// works it out from the campaign's progress); valor already earned is kept.
+// Runs once a save file (`heroXpV`).
+export function seedHeroXp(keys, seedFor) {
+  const raw = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } })();
+  if (raw.heroXpV) return;
+  const p = loadProfile();
+  const heroes = { ...p.heroes };
+  for (const k of keys) {
+    const h = heroRecord(p, k);
+    if (h.xp == null) heroes[k] = { ...h, xp: Math.max(0, Math.round(seedFor(k, h) || 0)) };
+  }
+  p.heroes = heroes;
+  p.heroXpV = 1;
   writeRaw(p);
-  return { paid, prev, level, total: h.points + paid };
 }
 // spend points on the next rank of talent `id`; null if it can't be bought
 export function buyHeroTalent(key, id) {

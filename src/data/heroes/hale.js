@@ -5,7 +5,7 @@
 // saved talents hold), his second calls watchmen and crossbowmen onto him.
 // Engine: engine/heroes/hale.js; look: render/heroes/hale.js; figure:
 // rigs-crown.js "heroCaptain". Numbers provisional (owner's playtest).
-import { abilityLine } from "./kit.js";
+import { abilityLine, ABIL2_AT, RETINUE_AT } from "./kit.js";
 
 export default {
   key: "hale",
@@ -19,7 +19,7 @@ export default {
     { id: "brace", name: "Halberd Sweep", aim: "none", unlock: 1, cd: 22000, icon: "brace",
       desc: "Planted where he stands, he spins three full turns with the halberd out: all round him is struck and stunned, riders twice over.",
       base: { dmg: 40, beats: 3, lead: 320, gap: 520, r: 68, stun: 700, mounted: 2, harm: 0.6 }, perLevel: { dmg: 6 } },
-    { id: "levy", name: "Sound the Levy", aim: "none", unlock: 5, cd: 45000, icon: "levy",
+    { id: "levy", name: "Sound the Levy", aim: "none", unlock: ABIL2_AT, cd: 45000, icon: "levy",
       desc: "Two watchmen fall in where he stands, two crossbowmen a little way behind on the road; they fight until they drop; calling again replaces them with fresh men.",
       base: { men: 2, bows: 2, buff: 0.25, buffDur: 8000, r: 90, hp: 260, mdmg: 14, rate: 850, range: 72, bowHp: 150, bowDmg: 13, bowRate: 1000, bowRange: 130 }, perLevel: { hp: 20, mdmg: 2, bowHp: 12, bowDmg: 1.5 } },
   ],
@@ -33,6 +33,6 @@ export default {
     abilityLine("levy", "Sound the Levy", "sturdier men", (a, r) => { a.hp *= 1 + 0.1 * r; a.bowHp *= 1 + 0.1 * r; a.mdmg *= 1 + 0.12 * r; a.bowDmg *= 1 + 0.12 * r; }),
   ],
   // his retinue: watchmen of the castle (the Gate Guard's halberdiers)
-  retinue: { name: "Watchman", rig: "halberdier", at: [10, 15], joins: "a watchman falls in beside him!",
+  retinue: { name: "Watchman", rig: "halberdier", at: RETINUE_AT, joins: "a watchman falls in beside him!",
     st: { hp: 420, dmg: 24, rate: 880, range: 60, unitSpeed: 95, respawnMs: 10000 } },
 };

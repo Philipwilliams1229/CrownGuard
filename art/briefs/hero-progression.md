@@ -1,7 +1,7 @@
 # Lasting hero levels (2026-12-14, owner request)
 
 "Instead of it being 0-20 every level, I want a more persistent way of leveling. Overall levels."
-NOTHING BUILT YET. This is the plan; the numbers in "The curve" are fitted from the sims below.
+BUILT the same day (see "How it works"); pending the owner's playtest. "The curve" has the fitted numbers.
 
 ## The owner's answers (2026-12-14)
 
@@ -14,7 +14,7 @@ NOTHING BUILT YET. This is the plan; the numbers in "The curve" are fitted from 
    reaching the next one mid-fight takes effect at once (as today).
 4. **Valor comes from level-ups plus first wins**, not from "the level reached on this map".
 
-## What depends on the battle level today (the code to change)
+## What depended on the battle level (the code that was changed)
 
 | Piece | Where |
 |---|---|
@@ -28,37 +28,40 @@ NOTHING BUILT YET. This is the plan; the numbers in "The curve" are fitted from 
 | The rail's level badge and xp bar | HeroRail.jsx, CrownguardGame.jsx hero UI (`next: heroXpFor`) |
 | Sims | sim.mjs fields every hero at 1 (`--hero-xp` prints the xp a battle taught) |
 
-## How it will work
+## How it works (BUILT 2026-12-14, pending the owner's playtest)
 
-- **Profile:** each hero's record (profile.js `heroRecord`) gains `xp`, the lasting total. Level is
-  derived from it (`heroLevelOf(xp)`), never stored apart, so it can't drift.
-- **In battle:** the hero is fielded at his lasting level. Kills teach xp exactly as today
-  (`killXp`, own kills double, a share nearby); it goes on a battle LEDGER (`b.xpGain`), and the level
-  shown is the one banked xp + ledger reaches, so he still levels up mid-fight. Banked like hall XP:
-  at the battle's end or when it is left (`bankLedger` beside the halls'), the profile merges with max
-  so a stale React profile never takes xp back. A retried wave's snapshot keeps the ledger as it stood
-  at the wave's start (no xp counted twice). The checkpoint keeps it like `towerXp`.
-- **Benched half:** when a battle banks, every hero NOT on the field gets half the xp the fielded
-  heroes earned (their mean, if several). Free Play and the Endless March after a win earn nothing,
-  as the halls do. Lost battles: still bank (the kills happened), as the halls do.
-- **Stats:** `heroStats(key, level, talents)` keeps its shape; the `perLevel` slopes are re-cut so a
-  hero at the level a player usually has at each point of the campaign is about as strong as the
-  time-averaged hero of today's climb there (see "The curve").
-- **Abilities:** the second ability unlocks at lasting level `ABIL2_AT` (3: early in the Greenwood).
-- **Followers:** the first at lasting level 10, the second at 20 (`HERO_RETINUE[*].at`).
-- **Valor:** `VALOR_PER_LEVEL` a level gained (paid the moment it is banked), plus a first-win purse
-  for each map (`VALOR_FIRST_WIN`), paid to every hero on the field. Replays pay xp (and so level-up
-  valor) but no first-win purse. Talents and their costs unchanged. `bestBy` is kept only to read old saves.
-- **Cap:** lasting level 30 (`HERO_MAX_LEVEL`).
-- **Free Play:** heroes come at their lasting level; the "hero level" setting becomes an override
-  ("Their own" by default). Any override above the hero's own level ends stars and XP, as today.
-- **Old saves:** a hero's starting xp is worked out from what the save already shows: the valor he
-  has earned (spent + unspent) mapped back onto the level curve, and at least the "expected" level for
-  the campaign levels cleared (`expectedLevel(cleared)`), so nobody starts behind a new player.
-  Talents bought stay bought.
-- **UI:** the rail's tile shows the lasting level; its menu's xp bar is the lasting bar. The victory
-  card lists each hero's xp gained, levels gained and valor paid (benched heroes on one line). The War
-  Room's HEROES tab shows each hero's level, xp bar and the next milestone (ability, follower).
+- **Profile:** each hero's record (profile.js `heroRecord`) has `xp`, the lasting total; the level is
+  always `heroLevelOf(xp)` (bands.js), never stored apart. `bankHeroXp(key, gain, { firstWin })` adds it
+  and pays the valor; it reads and writes storage fresh, like the halls' xp.
+- **In battle:** `fieldHero(g, key, level, x, y, talents, baseXp)`; the band carries `baseXp` (banked
+  before the battle) and `gain` (learned in it). `dealDamage` adds each kill's `killXp` to the wave's
+  pool (`g.wavePool`, and `g.xpPool` for the whole battle) and to each hero's `waveXp`; when a wave is
+  cleared `heroesLearn` (update.js) gives every hero `WAVE_XP` 10 x his share, and `levelHero` raises
+  him to whatever baseXp + gain reaches, at once (the level-up flash and sound, a new follower or the
+  second ability waking). Free Play, the sandbox and the Endless March after a win teach nothing.
+- **Banking** (CrownguardGame.jsx `bankHeroes`): when a campaign battle ends (won or lost) or is left
+  (`parkBattle`, `leaveBattle`), each fielded hero's `gain` goes to the profile and into `baseXp` in the
+  band, the retry snapshot and the kept battle (checkpoint), so nothing counts twice; a resumed battle
+  takes the larger of its kept baseXp and the profile's. Every hero NOT on the field learns
+  `BENCH_SHARE` 0.5 of the fielded heroes' mean.
+- **Stats:** `heroStats(key, level, talents)` reads `heroPower(level)` = 3 + (L-1) x 11/29, the old
+  per-battle level a lasting level stands for (level 1 = the old 3, level 30 = the old 14), so the
+  `perLevel` slopes are unchanged.
+- **Abilities:** the second wakes at lasting level `ABIL2_AT` 3. **Followers:** `RETINUE_AT` 10 and 20,
+  from the first wave (kit.js; every hero's sheet reads them).
+- **Valor:** `VALOR_PER_LEVEL` 8 a level gained, `VALOR_FIRST_WIN` 3 to each hero on the field in a
+  level's first win. Talents and costs unchanged. `bestBy` stays in old records, read only by the seed.
+- **Cap:** `HERO_MAX_LEVEL` 30 (about 4,770 xp).
+- **Free Play:** Hero and Pace tab, "Hero level" (`heroAt`, sandbox.js): 0 = "His own" (the default),
+  1-30 sets it for the run; set above 1 ends stars and XP as before.
+- **Old saves** (`seedHeroXp`, run once a save file at CrownguardGame.jsx's load, `heroXpV`): every hero
+  starts at `expectedHeroXp` of the level after the furthest one cleared (campaign.js, share 0.35); a
+  hero who never fought (no `bestBy`, no valor) half of it. Valor and talents kept.
+- **UI:** the rail's tiles and the hero's menu show the lasting level and an xp bar into it; the
+  victory and defeat cards list each hero's xp, levels and valor, and one line for the heroes at the
+  castle; the War Room's HEROES tab shows his level, xp bar, next milestone, and his numbers at his level.
+- **Sims:** `sim.mjs --hero-level auto|N` (auto, the default: `expectedHeroXp` of the level played);
+  `--hero-xp` prints what each hero learned and the battle's pool.
 
 ## The curve
 

@@ -177,6 +177,16 @@ export const LEVELS = CHAPTERS.flatMap((ch, ci) =>
 );
 
 export const levelById = (id) => LEVELS.find((l) => l.id === id) || null;
+// The lasting hero xp a "decent" player's hero has on arriving at a level
+// (art/briefs/hero-progression.md): one clear of every level before it at a
+// share of EXPECTED_SHARE of the fighting (WAVE_XP a wave, bands.js). Used
+// by the sims (sim.mjs --hero-level auto) and to seat old saves' heroes.
+export const EXPECTED_SHARE = 0.35;
+export const expectedHeroXp = (levelId, share = EXPECTED_SHARE) => {
+  let waves = 0;
+  for (const l of LEVELS) { if (l.id === levelId) break; waves += l.window?.count || 0; }
+  return Math.round(waves * 10 * share);
+};
 // The crown's gift (owner, 2026-11-25): the FIRST time a campaign's first level is won, the
 // treasury gets this much on top of what the battle carried home, enough for a first castle work
 // (every work's first tier costs 5000). Paid once a save file: a replay pays nothing, and a save

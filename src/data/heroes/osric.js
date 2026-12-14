@@ -4,7 +4,7 @@
 // so he is the one hero who can stand against the Hollow Court. He mends the
 // soldiers round him. Engine: engine/heroes/osric.js; look: render/heroes/osric.js;
 // figure: rigs-crown.js "heroFriar". Numbers provisional (owner's playtest).
-import { abilityLine } from "./kit.js";
+import { abilityLine, ABIL2_AT, RETINUE_AT } from "./kit.js";
 
 export default {
   key: "osric",
@@ -31,7 +31,7 @@ export default {
     // a shield pip shrugs off; the dead are slowed `slow`, soldiers mend
     // `mend` of max health a second. Was 45 +8 a level (~700 an undead foe over
     // its 6 s at level 10); owner, 2026-11-20: 25 +4 (~360)
-    { id: "consecrate", name: "Consecrate", aim: "ground", unlock: 5, cd: 32000, icon: "consecrate",
+    { id: "consecrate", name: "Consecrate", aim: "ground", unlock: ABIL2_AT, cd: 32000, icon: "consecrate",
       desc: "Blesses the ground you tap for six seconds: the undead burn and slow on it, soldiers on it mend.",
       base: { dmg: 25, r: 52, dur: 6000, mend: 0.04, slow: 0.35 }, perLevel: { dmg: 4 } },
   ],
@@ -45,6 +45,6 @@ export default {
     abilityLine("consecrate", "Consecrate", "the blessing lasts longer", (a, r) => { a.dur += 500 * r; }),
   ],
   // his retinue: Templars (the Paladin tree's look), holy blades like his own
-  retinue: { name: "Templar", rig: "paladin", at: [10, 15], joins: "a templar takes up the mace beside him!",
+  retinue: { name: "Templar", rig: "paladin", at: RETINUE_AT, joins: "a templar takes up the mace beside him!",
     st: { hp: 340, dmg: 26, rate: 800, range: 60, unitSpeed: 100, respawnMs: 10000, magic: true } },
 };

@@ -4,7 +4,8 @@
 // machinery — rally point, slots, blocking, respawn — with their own stats.
 
 import { workTier } from "./castle.js";
-import { abilityLine } from "./heroes/kit.js";
+import { abilityLine, ABIL2_AT, RETINUE_AT } from "./heroes/kit.js";
+export { ABIL2_AT, RETINUE_AT };
 // The newer heroes each keep their whole sheet (hero, abilities, talents,
 // retinue) in a file of their own under data/heroes/, merged in below
 import osric from "./heroes/osric.js";
@@ -47,15 +48,17 @@ export const MILITIA_STANDS = {
   6: [[-12, -6], [12, -6], [-12, 10], [12, 10], [-9, 14], [9, 14]],
 };
 
-// Heroes start every map at level 1 and grow during the battle, up to
-// level 20: each level adds health and damage, and makes their abilities
-// hit harder. XP comes ONLY from kills — full for the hero's own, a share
-// for foes that fall within a few strides — weighted by the foe's bounty,
-// so an active hero reaches about level 9-10 by the end of a map's scripted
-// waves (measure with scripts/sim.mjs --hero-at) and keeps climbing in the
-// Endless March. At the end of a WON map's scripted waves the hero's level
-// is paid out as HERO STARS (profile.js bankHeroStars), which buy talents
-// and ability upgrades on the Home Screen only — never mid-battle.
+// Heroes keep a LASTING level, 1-30, from battle to battle (owner,
+// 2026-12-14; art/briefs/hero-progression.md has the rules and the curve).
+// Each wave cleared teaches every hero on the field WAVE_XP x his SHARE of
+// that wave's fighting (killXp: full for his own kills, a share for foes
+// that fall within a few strides, weighted by bounty), so a chapter of big
+// crowds teaches no faster than one of few heavy foes. A level reached mid-
+// battle takes effect at once. Heroes left at the castle learn BENCH_SHARE
+// of the fielded heroes' mean. Every level gained pays VALOR_PER_LEVEL valor,
+// each level's first win VALOR_FIRST_WIN (profile.js bankHeroXp), spent on
+// talents and ability upgrades in the War Room only, never mid-battle.
+// Free Play and the Endless March after a win teach nothing.
 export const HEROES = {
   aldric: {
     name: "Sir Aldric", title: "the Steadfast", rig: "heroKnight", icon: "",
@@ -71,7 +74,10 @@ export const HEROES = {
   },
   ...more("hero"),
 };
-export const HERO_MAX_LEVEL = 20;
+// LASTING LEVELS (owner, 2026-12-14; art/briefs/hero-progression.md): each hero
+// keeps his level from battle to battle, up to HERO_MAX_LEVEL. He fights a whole
+// battle at it, and a level reached mid-battle takes effect at once.
+export const HERO_MAX_LEVEL = 30;
 // Heroes mend on their own (owner, 2026-09-30): a share of their max health
 // every second, more while they are not in a fight. A knight's own `heal`
 // (flat hp/s) is separate; this one is every hero's and grows with his health.
@@ -84,39 +90,59 @@ export const KNIGHT_REGEN = 0.01, KNIGHT_REST_REGEN = 0.025;
 // mended at the rest rate, so foe archers shooting him barely scratched him.
 // Now any harm (bolts, ground, blows) keeps him on the fighting rate.
 export const HURT_REST_MS = 5000;
-// THE RETINUE: a hero who climbs high enough is joined on the field by a
-// follower at each level in `at` — Sir Aldric by squires who hold the road
-// beside him as knights do (at levels 10 and 15; owner, 2026-09-30), Wren by archers who shoot from behind her. They
-// march wherever the hero is sent, fall and come back after respawnMs, and
-// their kills near the hero still teach him (killXp's share). They belong to
-// the battle, like the hero's level: every map starts without them.
+// THE RETINUE: a hero whose lasting level has reached each of `at`
+// (RETINUE_AT, levels 10 and 20) rides out with a follower from the first
+// wave: Sir Aldric with squires who hold the road beside him as knights do,
+// Wren with archers who shoot from behind her, and so on. They march wherever
+// the hero is sent, fall and come back after respawnMs, and their kills near
+// the hero still teach him (killXp's share).
 export const HERO_RETINUE = {
-  aldric: { name: "Squire", rig: "squire", at: [10, 15], joins: "a squire rides to his side!",
+  aldric: { name: "Squire", rig: "squire", at: RETINUE_AT, joins: "a squire rides to his side!",
     st: { hp: 380, dmg: 30, rate: 760, range: 60, unitSpeed: 105, respawnMs: 10000 } },
-  wren: { name: "Archer", rig: "bowman", at: [10, 15], joins: "an archer takes up the bow beside her!",
+  wren: { name: "Archer", rig: "bowman", at: RETINUE_AT, joins: "an archer takes up the bow beside her!",
     st: { hp: 170, dmg: 24, rate: 760, range: 150, unitSpeed: 115, respawnMs: 9000, ranged: true } },
   ...more("retinue"),
 };
 // how many followers a hero at `level` has on the field
 export const retinueAt = (key, level) => (HERO_RETINUE[key]?.at || []).filter((l) => level >= l).length;
-// xp to the next level: each level asks a quarter more than the one before
-// (owner, 2026-09-29: "they need more for each level up"), so a hero parked
-// in the thickest fight runs a little ahead of the pack rather than far
-// ahead, and a long map's flood of kills buys fewer and fewer levels. The
-// Citadel's thirty waves took a hero to 18 on the old quadratic curve
-// (20 + 1.2 L^2); on this one the same kills make about 14-15, a 20-wave map
-// ends about 9-10 (was 10-12), and 20 is for the Endless March.
-export const HERO_XP_FIRST = 30, HERO_XP_GROWTH = 1.25;
-export const heroXpFor = (level) => Math.round(HERO_XP_FIRST * HERO_XP_GROWTH ** (level - 1));
-// the xp one death teaches the hero: a foe's bounty is the measure of how
-// much of a fight it was; his own kills count KILL_OWN times a nearby one
+// XP. A hero's kills (his own x KILL_OWN, a share of those within KILL_NEAR)
+// are weighed by bounty (`killXp`), but what he LEARNS is his share of the
+// fighting: at each wave's end he banks WAVE_XP x (his killXp that wave / the
+// wave's whole pool, what a hero with every kill would have had). Kills per
+// map swing 3-7x between chapters (Iron's few tough foes, the Hollow's floods);
+// the share does not, so every wave is worth the same everywhere.
 export const KILL_XP = 0.17, KILL_OWN = 2, KILL_NEAR = 90;
 export const killXp = (e, own) => Math.max(1, Math.round((e.bounty || 1) * KILL_XP * (own ? KILL_OWN : 1)));
+export const WAVE_XP = 10;
+// the xp from level L to L + 1: 4% more each level (a hero at share 0.35 reaches
+// 30 about the campaign's last level; ~4,800 xp in all)
+export const HERO_XP_FIRST = 90, HERO_XP_GROWTH = 1.04;
+export const heroXpFor = (level) => Math.round(HERO_XP_FIRST * HERO_XP_GROWTH ** (level - 1));
+const XP_AT = [0, 0];   // XP_AT[L]: the total xp that reaches level L
+for (let l = 2; l <= HERO_MAX_LEVEL; l++) XP_AT[l] = XP_AT[l - 1] + heroXpFor(l - 1);
+export const heroXpAt = (level) => XP_AT[Math.max(1, Math.min(HERO_MAX_LEVEL, level))];
+// a hero's level from his lasting xp, and where he stands toward the next
+export const heroLevelOf = (xp = 0) => {
+  let l = 1;
+  while (l < HERO_MAX_LEVEL && xp >= XP_AT[l + 1]) l++;
+  const max = l >= HERO_MAX_LEVEL;
+  return { level: l, into: max ? 0 : xp - XP_AT[l], next: max ? 0 : heroXpFor(l), max };
+};
+// heroes left out of a battle learn this share of what the fielded ones did
+export const BENCH_SHARE = 0.5;
+// valor: VALOR_PER_LEVEL a lasting level gained, VALOR_FIRST_WIN to each hero on
+// the field the first time a campaign level is won
+export const VALOR_PER_LEVEL = 8, VALOR_FIRST_WIN = 3;
+// STRENGTH: every hero's `perLevel` numbers are the old in-battle climb's
+// (1-20). A lasting level fights as that climb's level heroPower(L): a fresh
+// hero as the old level 3, a level-30 one as the old level 14 (fractional).
+export const POWER_FROM = 3, POWER_TO = 14;
+export const heroPower = (level) => POWER_FROM + (Math.max(1, level) - 1) * (POWER_TO - POWER_FROM) / (HERO_MAX_LEVEL - 1);
 
 // ---- abilities ----
 // Two per hero, fired by the player from the hero's menu. The first is ready
-// from the start of every map; the second wakes at `unlock` (a level reached
-// IN that battle). `aim`: "none" fires at once round the hero, "ground" asks
+// from the start; the second wakes once his lasting level reaches `unlock`
+// (ABIL2_AT, level 3). `aim`: "none" fires at once round the hero, "ground" asks
 // for a spot on the map, "foe" for a foe near the tap. Numbers grow with the
 // hero's level (`perLevel`) and with the ability's own upgrade line on the
 // Home Screen (the talent of the same id).
@@ -125,7 +151,7 @@ export const HERO_ABILITIES = {
     { id: "slam", name: "Shield Slam", aim: "none", unlock: 1, cd: 25000, icon: "slam",
       desc: "Slams the ground round him: damages and stuns every foe on foot nearby.",
       base: { dmg: 60, r: 62, stun: 1400 }, perLevel: { dmg: 12 } },
-    { id: "charge", name: "Valiant Charge", aim: "ground", unlock: 5, cd: 40000, icon: "charge",
+    { id: "charge", name: "Valiant Charge", aim: "ground", unlock: ABIL2_AT, cd: 40000, icon: "charge",
       desc: "Charges to the spot you tap, trampling and throwing back everything in his path, and holds there.",
       base: { dmg: 90, knock: 26, reach: 280, width: 22 }, perLevel: { dmg: 16 } },
   ],
@@ -137,7 +163,7 @@ export const HERO_ABILITIES = {
     { id: "volley", name: "Arrow Volley", aim: "ground", unlock: 1, cd: 18000, icon: "volley",
       desc: "Wren looses four quick flights skyward; they fall on the spot you tap, hitting everything there — fliers too.",
       base: { dmg: 24, r: 56, beats: 4, gap: 280, lead: 220, flight: 460 }, perLevel: { dmg: 4 } },
-    { id: "heart", name: "Heartseeker", aim: "foe", unlock: 5, cd: 45000, icon: "heart",
+    { id: "heart", name: "Heartseeker", aim: "foe", unlock: ABIL2_AT, cd: 45000, icon: "heart",
       desc: "One great armor-piercing shot at the BIGGEST foe near where you tap — made for bosses.",
       base: { dmg: 280, pick: 80 }, perLevel: { dmg: 48 } },
   ],
@@ -180,7 +206,7 @@ export const talentsSpent = (talents) => Object.values(talents || {}).reduce((a,
 export const heroStats = (key, level, talents = null) => {
   const h = HEROES[key];
   if (!h) return null;
-  const l = Math.max(0, level - 1);
+  const l = Math.max(0, heroPower(level) - 1);
   const st = { ...h.base, hp: h.base.hp + h.perLevel.hp * l, dmg: h.base.dmg + h.perLevel.dmg * l, count: 1, regen: HERO_REGEN, restRegen: HERO_REST_REGEN };
   // the abilities, grown with the level; their upgrade lines bend them below
   st.abil = {};
