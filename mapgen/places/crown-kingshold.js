@@ -14,9 +14,7 @@
 //            cathedral; the citadel on the rock (dz = the rock's height); the mills on the outflow; the orchard.
 //
 // OUTSIDE THE KIT'S API (told to the lead in the report):
-//   * bridges: roads.build resets W.bridges after the places' build, so a bridge added with roads.bridge() from here
-//     is lost. W.bridges is made an accessor that puts this place's bridge records back into whatever array roads.build
-//     assigns (they go in before the march's own crossings, so the deck index built from W.bridges includes them).
+//   * bridges: three stone bridges pushed into W.bridges (roads.build keeps them and draws their decks).
 //   * the citadel's rock raises S.h inside this place's own claim (the projection reads S.h after the layers).
 import { R, hx, h2, vn, fbm, clamp, sstep, lerp, mix, LIFT, grade } from "../kit/core.js";
 import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
@@ -151,9 +149,7 @@ export function build(W, M) {
   cross([750.5, 693.5], -Math.PI / 2, 0.9, "The Aldwater");
   cross([808.5, 745.2], 0, 0.9, "Kingshold's east arm");
   cross([766.1, 767.5], Math.PI / 2, 0.85, "The Aldwater");
-  let arr = W.bridges || []; arr.push(...recs);
-  Object.defineProperty(W, "bridges", { configurable: true, enumerable: true, get: () => arr,
-    set: (v) => { arr = v; if (Array.isArray(v)) for (const r of recs) if (!v.includes(r)) v.push(r); } });
+  (W.bridges ||= []).push(...recs);          // roads.build keeps records added before it (lead fix 5e4240f0)
 
   // no wall corner (so no corner tower) where a street or the march passes the wall: the gate stands there alone
   const crossAt = [];
