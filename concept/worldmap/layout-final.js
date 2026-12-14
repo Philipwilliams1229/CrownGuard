@@ -491,7 +491,7 @@ export default {
     // 2026-12-14 (owner: "a similar fortified wall at the opening in the mountains where the river comes through"): cliff to
     // cliff across the Kingsgate Gorge below the fall, a water gate on the Aldwater (painter: mapgen/places/crown-kingsgate.js)
     { name: "The Kingsgate Wall", x: 968, y: 590, kind: "wall", pts: [[955, 566], [981, 614]] },
-    { name: "Mourn Abbey", x: 1002, y: 1318, kind: "ruin" },   // round 8: moved by Abbeymere (Mourn Ness is sea)
+    { name: "Mourn Abbey", x: 982, y: 1326, kind: "ruin" },   // round 8: by Abbeymere, on dry ground south-west of the pools (Mourn Ness is sea)
   ],
 
   labels: [

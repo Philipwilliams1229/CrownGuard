@@ -311,6 +311,7 @@ function itemsFor(W, px, sun) {
       if (onAnyWay(W, it.x, it.y, it.foot || 0.4)) { it.onRoad = true; it.id += ":jamb"; }   // the post beside the gate arch
       return true;
     }
+    if (it.id && it.id.includes(":tower") && onAnyWay(W, it.x, it.y, it.foot || 0.6)) return false;   // a ring tower the way now runs under (the heights moved the road)
     if (it.onRoad || (it.id && (it.id.startsWith("gf:ring") || it.id.startsWith("gf:bailey")))) return true;
     if (!it.s) return false;
     if (W.waterAt(it.x, it.y)) return false;
