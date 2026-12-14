@@ -427,3 +427,8 @@ walks and both idles carry the mace hanging head-down (near arm reach 0.92, mace
 forearm a beat late), swinging with the stride, the book arm swinging too; talk / nod keep the hanging carry; hail / point blend from
 and back to it. Attack and abilities unchanged (they still start from the old guard pose: the owner is asked whether to blend them).
 Page republished (game today | `-v12` | new); notes `art/briefs/hero-rig-notes-osric-2.json`.
+Hood fixes DONE (its artist resumed, reviewed): toward us the hood keeps the head's column (eye-to-clasp fixed on all 8 frames);
+the near (free) arm is drawn over the hood once raised or swung round; from the side the hood's back is tucked between the far arm
+and the body, swing halved. Walking-away hair DONE in the work copy (fuller, tip ~3 px side to side) and merged by the lead (3-way,
+no conflicts). Page republished (last seen `-mantle-b` | now; notes `art/briefs/hero-rig-notes-ysolde-3.json`). Lead's tip: artists'
+scratch cleanups wipe the scratchpad, so keep lead tools in a subfolder.
