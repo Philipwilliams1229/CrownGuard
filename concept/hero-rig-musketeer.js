@@ -196,7 +196,7 @@ const toArm = (sh, t, flip = 0) => { const dx = t[0] - sh[0], dy = t[1] - sh[1];
 //      the deck at x gfx); otherwise carried (its grip at C + [gx, gy]);
 //      fu the far hand's place along the fore-stock; ram 0..1 the near hand on the rod's knob, rod its height over the
 //      muzzle; prime 0..1 the near hand at the pan; kick the shot's lift; breath, blink }
-const UP_OUT = [2.8, -0.8], UP_HEAD = 2.2, DN_OUT = [3.2, -1.2];
+const UP_OUT = [2.8, -0.8], UP_HEAD = 2.2, DN_OUT = [3.2, 2.6];
 const intent = (k, deg = 0, G = GUNS.plain) => {
   const d = deg * (k.aw || 0), dn = cl(d / 70, 0, 1), up = cl(-d / 70, 0, 1), st = dn + up;
   const lean = (k.lean || 0) + d * (8 / 70) * RAD + dn * 0.14, twist = (k.twist || 0) + st * 0.7 * (k.aw || 0);
@@ -208,8 +208,9 @@ const intent = (k, deg = 0, G = GUNS.plain) => {
   const oC = [C[0] + (k.gx || 0), C[1] + (k.gy || 0)];
   const gs = k.gs || 0, gb = k.gb || 0;
   const o0 = [oC[0] * (1 - gs - gb) + oS[0] * gs + oG[0] * gb, oC[1] * (1 - gs - gb) + oS[1] * gs + oG[1] * gb];
-  // the aim: down the screen about the near shoulder; up the screen more and more about the near fist
-  const pv = L2(sN, gunPt(o0, a0, GRIP), up);
+  // the aim: more and more about the near fist (the butt tucks under his arm), the fist pushed out before his face going
+  // up the screen, out and down before his belly going down it
+  const pv = L2(sN, gunPt(o0, a0, GRIP), Math.min(1, up + dn));
   // (up the screen he also pushes the gun out before his face and tips his head back, so the barrel climbs clear of it)
   const o1 = d ? rot(pv, o0, d * RAD) : o0, o = [o1[0] + up * UP_OUT[0] + dn * DN_OUT[0], o1[1] + up * UP_OUT[1] + dn * DN_OUT[1]], a = a0 + d * RAD;
   // the near hand: the grip, the pan (priming) or the rod's knob (ramming)
@@ -283,7 +284,7 @@ export const drawSide = (sh, F, o = {}) => {
   // the pan's flash on the kick (free-flying)
   if (p.kick > 0.5) {
     const [lx, ly] = info.lock;
-    sh.dot(lx, ly - 1, "K", 9); sh.dot(lx + 1, ly - 2, "M", 9); sh.dot(lx - 1, ly - 3, "I", 9); sh.dot(lx, ly - 3, "I", 9); sh.dot(lx + 1, ly - 4, "K", 9);
+    sh.dot(lx, ly - 1, "K", 5.95); sh.dot(lx + 1, ly - 2, "M", 5.95); sh.dot(lx - 1, ly - 3, "I", 5.95); sh.dot(lx, ly - 3, "I", 5.95); sh.dot(lx + 1, ly - 4, "K", 5.95);
   }
   return { ...sk, info };
 };
@@ -291,7 +292,7 @@ export const drawSide = (sh, F, o = {}) => {
 // ---- the keys ----
 const FEET = { fN: [-2.2, 0], fF: [2.6, 0] }, BRACE = { fN: [-2.8, 0], fF: [3.4, 0] };
 // the aim: the butt in the shoulder, the gun level, his cheek down on the stock
-const AIM_K = { aw: 1, gs: 1, ga: 0, bx: 0.6, by: -0.4, fu: 7, rx: 0.2, lean: 0.04, twist: -0.1, hx: 0.6, hy: 1, ...BRACE };
+const AIM_K = { aw: 1, gs: 1, ga: 0, bx: 0.6, by: 1.5, fu: 7, rx: 0.2, lean: 0.04, twist: -0.1, hx: 0.6, hy: 1, ...BRACE };
 // the port (idle): the gun diagonal before him, the fist on the wrist at his belly, the far hand up the fore-stock
 const PORT_K = { gx: 3.6, gy: 6.2, ga: -1.0, fu: 5.5, rx: 0, twist: 0.1, ...FEET };
 // grounded to load: the heel on the deck before his front foot, the gun upright, a forward lean over it
@@ -302,8 +303,8 @@ const SHOT_KEYS = [
   K(0, "io", { ...AIM_K }),
   K(1, "io", { ...AIM_K, rise: 0.2 }),
   // the kick (hit): the barrel thrown up, the butt driven back into him, his head back off the stock, the pan flashes
-  K(2, "in3", { ...AIM_K, ga: -0.3, bx: -0.6, by: -0.6, rx: -0.6, lean: -0.04, hx: -0.4, hy: 0, kick: 1 }),
-  K(3, "out", { ...AIM_K, ga: -0.12, bx: 0.2, by: -0.5, rx: -0.2, lean: 0.01, hx: 0.2, hy: 0.6 }),
+  K(2, "in3", { ...AIM_K, ga: -0.24, bx: -0.6, by: 1.0, rx: -0.6, lean: -0.04, hx: -0.4, hy: 0, kick: 1 }),
+  K(3, "out", { ...AIM_K, ga: -0.1, bx: 0.2, by: 1.2, rx: -0.2, lean: 0.01, hx: 0.2, hy: 0.6 }),
   // down off the shoulder to the port
   K(4, "io", { ...PORT_K, aw: 0.35, gx: 4.4, gy: 3.6, ga: -0.85, fu: 6 }),
   // grounded, the rod drawn: up, down, up, down, up (the knob never over his chin)
@@ -318,7 +319,7 @@ const SHOT_KEYS = [
   K(11, "io", { ...FEET, gx: 2.6, gy: 6.4, ga: -0.32, fu: 6, prime: 1, lean: 0.06, hy: 1 }),
   K(12, "io", { ...FEET, gx: 2.8, gy: 6.0, ga: -0.36, fu: 6, prime: 0.6, lean: 0.06, hy: 0.6 }),
   // up to the shoulder and on to the aim
-  K(13, "io", { ...AIM_K, aw: 0.6, gs: 0.75, ga: -0.4, by: 1.8, hx: 0.2, hy: 0.2, ...FEET }),
+  K(13, "io", { ...AIM_K, aw: 0.6, gs: 0.75, ga: -0.4, by: 3.2, hx: 0.2, hy: 0.2, ...FEET }),
   K(14, "out", { ...AIM_K, ga: -0.04, rise: 0.2 }),
   K(15, "io", { ...AIM_K }),
 ];

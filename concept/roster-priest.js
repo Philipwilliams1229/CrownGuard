@@ -64,10 +64,10 @@ const F0 = [
   "...aa.asssssa...aNa...",  // 19
   "...aaaaaaaaaaa..aNa...",  // 20
   "...aaUUUUUUaGga.aNa...",  // 21
-  "...aaTTTTTTTaaa.aNa...",  // 22
-  "...aaTTTTTTTTTtaaaa...",  // 23
-  "..aaaTTTTTTTTTtaakSa..",  // 24
-  "..atttttttttttaaaSsa..",  // 25
+  "...aaTTTTTaTaaa.aNa...",  // 22
+  "...aaTTTUUUttTtaaaa...",  // 23
+  "..aaaTTTUTTtaTtaakSa..",  // 24
+  "..attttTttttataaaSsa..",  // 25
   "...aaaaaaaaaaaaTaaa...",  // 26
   "....aKCCCaKcacaaaaa...",  // 27
   "....aKCCCaKcacaUUaa...",  // 28
@@ -119,10 +119,10 @@ const F1 = [
   "..aa..asssssa...aNa...",  // 19
   "..aa.aaaaaaaaa..aNa...",  // 20
   "..aaaUUUUUUaGga.aNa...",  // 21
-  "..aaUTTTTTTTaaa.aNa...",  // 22
-  "..aaUTTTTTTTTTtaaaa...",  // 23
-  "..aaTTTTTTTTTTtaakSa..",  // 24
-  "..atttttttttttaaaSsa..",  // 25
+  "..aaUTTTTTaTaaa.aNa...",  // 22
+  "..aaUTTTUUUttTtaaaa...",  // 23
+  "..aaTTTTUTTtaTtaakSa..",  // 24
+  "..attttTttttataaaSsa..",  // 25
   "...aaaaaaaaaaaaTaaa...",  // 26
   "....aKCCCaKcacaaaaa...",  // 27
   "....aKCCCaKcacaUUaa...",  // 28
@@ -173,10 +173,10 @@ const F2 = [
   "...aa.asssssa...aNa...",  // 18
   "...aaaaaaaaaaa..aNa...",  // 19
   "...aaUUUUUUaGga.aNa...",  // 20
-  "...aaTTTTTTTaaa.aNa...",  // 21
-  "...aaTTTTTTTTTtaaNa...",  // 22
-  "..aaaTTTTTTTTTtaaaa...",  // 23
-  "..atttttttttttaaakSa..",  // 24
+  "...aaTTTTTaTaaa.aNa...",  // 21
+  "...aaTTTUUUttTtaaNa...",  // 22
+  "..aaaTTTUTTtaTtaaaa...",  // 23
+  "..attttTttttataaakSa..",  // 24
   "...aaaaaaaaaaaaTaSsa..",  // 25
   "....aKCCCaKcacataaa...",  // 26
   "....aKCCCaKcacaaaaa...",  // 27
@@ -228,10 +228,10 @@ const F3 = [
   "..aa..asssssa...aNa...",  // 18
   "..aa.aaaaaaaaa..aNa...",  // 19
   "..aaaUUUUUUaGga.aNa...",  // 20
-  "..aaUTTTTTTTaaa.aNa...",  // 21
-  "..aaUTTTTTTTTTtaaNa...",  // 22
-  "..aaTTTTTTTTTTtaaaa...",  // 23
-  "..atttttttttttaaakSa..",  // 24
+  "..aaUTTTTTaTaaa.aNa...",  // 21
+  "..aaUTTTUUUttTtaaNa...",  // 22
+  "..aaTTTTUTTtaTtaaaa...",  // 23
+  "..attttTttttataaakSa..",  // 24
   "...aaaaaaaaaaaaTaSsa..",  // 25
   "....aKCCCaKcacataaa...",  // 26
   "....aKCCCaKcacaaaaa...",  // 27

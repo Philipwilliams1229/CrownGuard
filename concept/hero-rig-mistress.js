@@ -139,21 +139,35 @@ const farArm = (sh, s, e, hd, z) => {
   sh.tube([hd, [hd[0] + 0.01, hd[1]]], 1.5, "sSk", z + 0.1);
 };
 // the gauntleted fist, closed (the bird grips it): a 3 x 3 block of leather lit on its upper left
-const FIST = [".aaa.", "abNNa", "aNNna", "aNnna", ".aaa."];
+// the gauntleted fist, closed (the bird grips it): rounded, the thumb lit along its top, the knuckles bumping down its
+// front (light / body / light), shaded underneath. Anchor col 2, row 2 (the fist's centre, the glove mark)
+const FIST = [".aaaa.", "abbbba", "aNNNNa", "aNNNba", "anNnna", ".aaaa."];
+// round leather: each cell of a limb tube toned by where it lies across the limb, LIT on the side toward the sun (upper
+// left), SHADED on the far side, the body between: three tones along the whole gauntlet, so it reads as a round glove
+const roundTone = (sh, a, u) => {
+  let n = [u[1], -u[0]]; if (n[0] * -0.6 + n[1] * -0.8 < 0) n = [-n[0], -n[1]];
+  return (i, j, ch, T) => { const x = i - sh.ox, y = j - (sh.h - 0.5), d = (x - a[0]) * n[0] + (y - a[1]) * n[1]; return d > 0.35 ? T.l : d < -0.75 ? T.d : T.b; };
+};
 // ---- the glove arm: the coat sleeve to the elbow (welded to the coat at the shoulder), the gauntlet from just above the
-// elbow to the fist, its flared gilt cuff at the elbow end; the fist closed, or open (the hand thrown open on the cast) ----
+// elbow to the fist: a gold cuff flaring open toward the elbow, the leather tapering from it to a narrow wrist, the rounded
+// fist; or the hand thrown open on the cast ----
 const gloveArm = (sh, s, e, hd, z, open) => {
   const L = Math.hypot(hd[0] - e[0], hd[1] - e[1]) || 1, u = [(hd[0] - e[0]) / L, (hd[1] - e[1]) / L];
   const m = (t) => [e[0] + (hd[0] - e[0]) * t, e[1] + (hd[1] - e[1]) * t];
-  const back = [e[0] - u[0] * 0.8, e[1] - u[1] * 0.8];       // the cuff reaches back over the elbow
+  const back = [e[0] - u[0] * 1.2, e[1] - u[1] * 1.2];       // the cuff reaches back over the elbow
+  const tone = roundTone(sh, e, u);
   sh.tube([s, e], [2.5, 2.3], "fFv", z, { ...COAT, weld: 1.5 });     // welded only at its root: the arm across her stays a clear shape
-  sh.tube([back, m(0.2)], [3.1, 2.9], "gGG", z + 0.05, { lit: () => true });     // the gilt cuff, flared
-  sh.tube([m(0.2), m(0.88)], [2.5, 2.1], "nNb", z + 0.06, { lit: (t) => t < 0.55 });
+  sh.tube([back, m(0.18)], [4.0, 2.8], "gGG", z + 0.05, { tone: (i, j, ch, T) => (tone(i, j, ch, T) === T.d ? "g" : "G") });     // the gilt cuff, flared open at the elbow
+  const GL = { body: "glove", fill: "nNb", weld: true };
+  sh.tube([m(0.18), m(0.62), m(0.7)], [2.6, 1.9, 1.6], "nNb", z + 0.06, { tone, ...GL });                                         // the leather, tapering
+  // the wrist (drawn after the fist, welded to it and the leather: a waist in the outline, no seam across it)
+  const wrist = () => sh.tube([m(0.66), [hd[0] - u[0] * 1.6, hd[1] - u[1] * 1.6]], 1.4, "nNb", z + 0.12, { tone, ...GL });
   if (open > 0.5) {
     // the gloved hand thrown open: the palm, the fingers on along the arm, the thumb up
-    sh.tube([m(0.88), [hd[0] + u[0] * 2.6, hd[1] + u[1] * 2.6]], [2.0, 1.4], "nNb", z + 0.1, { lit: () => true });
+    sh.tube([m(0.86), [hd[0] + u[0] * 2.6, hd[1] + u[1] * 2.6]], [2.0, 1.4], "nNb", z + 0.1, { tone, ...GL });
     sh.tube([hd, [hd[0] + u[1] * 2.2 + u[0] * 0.6, hd[1] - u[0] * 2.2 + u[1] * 0.6]], 1.1, "nNb", z + 0.11, { lit: () => true });
-  } else sh.stamp(FIST, hd[0], hd[1], z + 0.1, { ax: 2, ay: 2 });
+    wrist();
+  } else { sh.stamp(FIST, hd[0], hd[1], z + 0.1, { ax: 2, ay: 2, ...GL }); wrist(); }
 };
 // ---- the braid down her back, from the nape, tied in gold; its tip a beat behind her ----
 const braid = (sh, N, z, tip) => {

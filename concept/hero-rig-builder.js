@@ -114,8 +114,8 @@ const blinkOf = (rows) => rows.map((r, j) => (j === 6 ? r.slice(0, 5) + "ssSSsSk
 // setter's bib hangs on a neck strap; the hod's tunic is plain
 const CHESTS = {
   mason: [
-    ".aaqQUUQqaa..",
-    "aqQQUUUQQqqa.",
+    ".aaqQUaaaa...",
+    "aqQQUUUQqqqa.",
     "aQQQQQQQqqqa.",
     ".aqqaaaqqqaa.",
     ".avFFFFayOoa.",
@@ -340,7 +340,7 @@ const runAt = (f, kind) => {
   const p = straightWalk({ ...w, twist: w.twist * 0.5 }, BR, { knee: 172 }), s = R.solve(p, BR), C = s.C, at = (v) => [C[0] + v[0], C[1] + v[1]];
   // arms pumping against the legs, the forearms folded: forward and up, back and low (the far one swings less: it is
   // in front of his chest)
-  let n = at([-0.5 - 3.5 * a, 7 + 1.5 * a]), fh = at([3.4 + 2.5 * a, 7 - 1.5 * a]);
+  let n = at([-0.5 - 3.5 * a, 7 + 1.5 * a]), fh = at([3.6 + 1.6 * a, 8 - 0.8 * a]);
   const x = {};
   if (kind === "mason") { n = at([3.2, 8.4 + 0.4 * a]); x.mal = -0.55 - 0.08 * a; }
   if (kind === "plank") { n = at([1.6, -1.2]); x.plank = -0.06 + 0.012 * a; }
@@ -368,7 +368,7 @@ export const SIDE = {
   // hammer: wound up, the mallet raised over his crown and back (the arm up the back of his coif, his face clear); the
   // stroke coming down before his face; struck, leaning into it
   hammer: [K([
-    { ...FT, rx: -0.5, lean: -0.12, twist: -0.1, dN: [2.5, -1.5], n: [-3, -39.6], f: [4, -18.5], mal: -2.0 },
+    { ...FT, rx: -0.5, lean: -0.12, twist: -0.1, dN: [1, -1.5], n: [-5, -39.5], f: [4, -18.5], mal: -2.0 },
     { ...FT, lean: 0.1, twist: 0.4, dN: [3, -1], n: [9.6, -30], f: [5.5, -19], mal: -1.1 },
     { fN: [-1.3, 0], fF: [3.1, 0], rx: 0.6, lean: 0.3, twist: 0.7, drop: 1, dN: [1, 0], n: [9.6, -20], f: [6.5, -18], mal: 0.5 },
   ]), "mason"],
@@ -376,8 +376,8 @@ export const SIDE = {
   hand: [K([
     { fN: [-1.5, 0], fF: [2.5, 0], rx: -0.8, drop: 5.5, lean: 0.65, n: [6.5, -10.5], f: [10.5, -11], stone: [8.5, -9.5] },
     { ...FT, drop: 0.6, lean: 0.1, twist: 0.5, n: [6, -21.5], f: [10, -23], stone: [8, -22] },
-    { fN: [-1.5, 1], fF: [2.5, 1], lean: -0.15, rise: 0.8, dN: [1, -2], n: [-5.5, -42], f: [0, -41], stone: [-2.5, -45.5] },
-    { fN: [-1.5, 1], fF: [2.5, 1], lean: -0.1, rise: 0.8, dN: [1.5, -2], n: [-3.5, -42.5], f: [1.5, -41.5], open: 1 },
+    { fN: [-1.5, 1], fF: [2.5, 1], lean: -0.15, rise: 0.8, dN: [1, -2], n: [-7, -41.5], f: [0, -40], stone: [-4, -45.5] },
+    { fN: [-1.5, 1], fF: [2.5, 1], lean: -0.1, rise: 0.8, dN: [1.5, -2], n: [-6, -42], f: [0.5, -40.5], open: 1 },
   ]), "hod"],
   // the setter: crouched reaching, crouched holding, up with it, pitched forward from the shoulder
   pick: [K([
@@ -389,16 +389,16 @@ export const SIDE = {
   // the mason's hop: crouched with the mallet swung back, up with it raised, coming down
   jump: [K([
     { fN: [-1.5, 0], fF: [2, 0], rx: -0.7, drop: 3.6, lean: 0.4, n: [-5, -12.5], f: [4, -14], mal: 2.3 },
-    { fN: [-1.8, 3], fF: [1.5, 4], drop: -0.8, lean: 0.02, n: [-3.5, -39], f: [5, -39.5], mal: -1.3 },
-    { fN: [-1, 0.8], fF: [1.5, 1.3], lean: -0.04, n: [-2, -38], f: [6, -36.5], mal: -1.0 },
+    { fN: [-1.8, 3], fF: [1.5, 4], drop: -0.8, lean: 0.02, n: [-5, -39], f: [5, -39.5], mal: -1.2 },
+    { fN: [-1, 0.8], fF: [1.5, 1.3], lean: -0.04, n: [-4.5, -38.5], f: [6, -36.5], mal: -1.45 },
   ]), "mason"],
   land: [K([
     { fN: [-2.4, 0], fF: [2.6, 0], rx: 0.5, drop: 4.8, lean: 0.5, n: [10.5, -17], f: [6, -12.5], mal: 0.2 },
     { fN: [-2.1, 0], fF: [2.4, 0], rx: 0.25, drop: 2.1, lean: 0.22, n: [6.5, -19], f: [5.5, -15], mal: 0.6 },
   ]), "mason"],
   cheer: [K([
-    { ...FT, drop: 0.5, lean: -0.06, dN: [1.5, -1.5], n: [-2.5, -39], f: [4.5, -38.5], mal: -1.75 },
-    { fN: [-1.1, 1], fF: [2.1, 1], drop: -0.5, lean: -0.06, dN: [1.5, -1.5], n: [-2.3, -40], f: [4.6, -39.5], mal: -1.75 },
+    { ...FT, drop: 0.5, lean: -0.06, dN: [0.5, -1.5], n: [-4.5, -39], f: [4.5, -38.5], mal: -1.75 },
+    { fN: [-1.1, 1], fF: [2.1, 1], drop: -0.5, lean: -0.06, dN: [0.5, -1.5], n: [-4.3, -40], f: [4.6, -39.5], mal: -1.75 },
   ]), "mason"],
   climb: [{ n: 4, ms: 600, loop: false, pose: (ph) => { const f = Math.round(ph * 3); return { fN: [-2.5, 0], fF: [2.5, 0], back: 1, cs: f < 2 ? 1 : -1, cm: f % 2 }; } }, "mason"],
 };

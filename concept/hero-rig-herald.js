@@ -211,7 +211,7 @@ const fife = (sh, st, th, len, z, lift = -1) => {
   return e;
 };
 // the trumpet: a straight brass tube, a ball halfway, a flared bell; returns the bell's middle
-const TRUMPET = 22;
+const TRUMPET = 25;
 const trumpet = (sh, st, th, z) => {
   const len = TRUMPET, e = at(st, th, len - 3.2), bn = at(st, th, len), nx = -Math.sin(th), ny = -Math.cos(th);
   // (the tube is a 2-px brass rod with no navy round it, as an arrow's shaft: a navy line each side drowned it at 1x)
