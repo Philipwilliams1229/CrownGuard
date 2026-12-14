@@ -364,6 +364,11 @@ cut to two columns (game today | Osric today), since nothing is redrawn yet. `-v
 (identical to `-v11`). Lead's weak spots, on the page: the attack's wind-up holds the mace flat like a stick and the blow lands at his
 belt; the mace upright by his face in nearly every clip, the book arm still; the book reads as a dark box; the tonsure's grey patch;
 pointing done with the mace. Asked: keep the high mace carry? keep the book? Awaiting the owner's notes.
+Owner's notes on that page (their words): "yeah he looks kinda barefoot can you give himn some sandals? for his walking and standing
+pose, lets change the mace and arm position. something more relaxed. everything else is pretty good honestly." (Earlier, relayed:
+"Mostly concerned with overall design, attack, and walking animations.") One Opus artist on both files: real sandals (a leather sole
+and straps, toes showing) in every clip and view; in the walks (side, toward, away, walk16) and standing (board and cut idle) the near
+arm hangs relaxed with the mace head-down, swinging with the stride, the book arm swinging a little; attack and abilities unchanged.
 
 ## Ysolde's own session (2026-12-14, a session just for Ysolde, as for Aldric and Wren; her own page, private Artifact
 "Ysolde animations", https://claude.ai/artifact/LsyAggSwAdf7P68jQrSiqB)
