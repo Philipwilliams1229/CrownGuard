@@ -78,7 +78,7 @@ const SPA = SPL.map((k) => SP[k]);
 // the species of one tree: kind x region, stands of one species from a low noise, one tree's own hash on top
 function species(kind, reg, x, y, deep, nearW, hr) {
   const st = fbm(x / 26, y / 26, 401, 2), mixr = 0.7 * st + 0.3 * hr;
-  if (kind === "dead") return hr < 0.13 ? (hr < 0.06 ? "fwillow" : "falder") : "dead";
+  if (kind === "dead") return hr < 0.04 ? "falder" : "dead";        // a dead wood: snags, and only now and then a living alder
   if (kind === "carr") {
     if (reg === 3) return mixr < 0.62 ? "alder" : "willow";
     return mixr < 0.55 ? "falder" : mixr < 0.85 ? "fwillow" : "fbirch";
