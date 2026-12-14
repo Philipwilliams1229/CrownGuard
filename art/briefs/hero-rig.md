@@ -411,3 +411,9 @@ more between the arm and the body." and "new hair looks great in all animations 
 unchanged!" THE HOOD (trial B) IS HER MANTLE: `hero-rig-ysolde.js` = `-mantle-b.js` (with the new hair). `-v13.js` (+ cut) = the hair
 alone, before the hood. The hood's artist fixes the hood in the main file; the hair artist redoes the back-view hair in a work copy
 `concept/hero-rig-ysolde-hairback.js`, merged by the lead after.
+Done (one Opus artist, reviewed by the lead playing; republished on Hale's page, middle column = `-v12`; notes `art/briefs/hero-rig-notes-hale-2.json`):
+upright (march lean 0, twist offset 0.25; idle, attack, levy, spin and the standing cut clips through `standTall`, knees 166-172); bones thigh 6.2 /
+shin 7.1 (knee higher), knee cops small round discs on the joint in every view; the GAME's halberd drawing scaled 0.95 (haft 60), carried slanted
+(0.42-0.45 rad, the head past the near shoulder, 5-7 px clear of the face), left arm under the cape walking and standing; skin `#a87060 /
+#d6a07e / #ecbf98`; attack: the left hand out of the cape to the haft, a level sweep at the waist with a smear, the cape flowing a beat late, the hand
+back under; `sweep` a 360 spin (14 f, 1100 ms: side, back, flipped side, front, side; smear ring, cape flare). Weak, labelled on the page.
