@@ -396,3 +396,11 @@ to grab the halberd for a swing. And instead of thrusting up like he does, id li
 flow as well." The CAPE STAYS as it is (only its flow in the attack is new). One Opus artist on `concept/hero-rig-hale.js` (+ `-cut.js`).
 Then: "yeah in standing too his knees look realy low, and he could also use straighter posture." and "with halberd sweep id like to see it be
 more of a 360 spin move. thatd be dope." (Halberd Sweep becomes a full turn on the spot, halberd level in both hands.)
+Hair DONE (one Opus artist, reviewed): the lock hangs close down her back, tapers to a split tip, only the tip sways (~2 px;
+spring 600 / 30 / cap 3), toward us a lock behind each shoulder. Then the owner: "I want to also visit the cowl type thing she has on
+her chest. It moves a lot in the walking towards us and it almost reads like big breasts lol." Brief `art/briefs/ysolde-mantle.md`;
+three Opus artists, one a trial: `concept/hero-rig-ysolde-mantle-a.js` (flat capelet), `-b.js` (hood lying back; sent back once:
+from behind the hood hid the hair), `-c.js` (high collar and stole; sent back once: the collar's pale flares read as spikes / wings).
+The lead laid the new hair onto each trial (3-way merge of v12 -> the hair file). Page republished (same Artifact): each clip five
+ways (last seen | new hair | A | B | C), page built by a scratch copy of `hero-rig-page.mjs`; notes `art/briefs/hero-rig-notes-ysolde-2.json`.
+Awaiting the pick; the picked mantle then goes into `hero-rig-ysolde.js` (the cut file follows through `drawSide`).
