@@ -12,7 +12,7 @@ const OUT = q.out, DIR = OUT.replace(/[^/]+$/, ""), TMP = DIR + "tmp/"; fs.mkdir
 const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 const L = (await import(ROOT + "concept/worldmap/layout-final.js")).default, W0 = L.size.w, H0 = L.size.h;
 const LV = JSON.parse(fs.readFileSync(ROOT + "concept/worldmap/levels.json", "utf8"));
-const CONT = SH + "continent_noon_z2_pc.png", PPU = 2, PRE = "z1_";
+const CONT = SH + "continent_noon_z2_pc.png", PPU = 2, PRE = "z2_";
 // the story's order; region ids in the layout (the Crownlands' levels are the "iron" chapter)
 const CH = [["greenwood", "greenwood", "The Greenwood", "#2f8f3a"], ["rime", "rime", "The Rimewater", "#2c6fb5"], ["hollow", "hollow", "The Hollowfen", "#7a45a8"], ["iron", "crown", "The Crownlands", "#b03a2e"]];
 const stopsOf = (id) => LV.filter((l) => l.chapter === id).map((l, i) => ({ ...l, n: i + 1, p: L.pos[l.id] })).filter((s) => s.p);

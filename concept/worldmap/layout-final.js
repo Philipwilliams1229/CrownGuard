@@ -135,13 +135,16 @@ const GREY = [[880, 400], [930, 440], [975, 490], [1005, 545], [985, 580], [1010
   // (round 4: the corner east of Crow Cove is mountain now, "the mountains can go to the sea": the border comes west)
   [1056, 780], [1030, 828], [1006, 872], [992, 906], [984, 936]];
 // Greenwood | Crownlands: the Eldscarp, uneven: the Eldwood's tongue east under the Greyfells, the downs' shoulder west.
-const ELD = [[880, 400], [840, 420], [790, 465], [760, 520], [700, 545], [640, 525], [590, 545], [540, 595], [500, 635], [440, 652],
-  [405, 682], [422, 716], [468, 740], [460, 800], [464, 850], [472, 910], [492, 960]];
+// (round 6, owner: "valley is greenwood": the border runs down the vale's EAST edge, so the low vale of the Eldbourne is Greenwood;
+//  the three borders now meet at (501,979), the vale's foot on the Aldwater)
+const ELD = [[880, 400], [850, 409], [843, 451], [828, 482], [800, 517], [767, 537], [727, 548], [701, 555], [665, 563], [639, 571],
+  [620, 582], [597, 601], [563, 627], [535, 640], [514, 653], [498, 670], [488, 691], [484, 714], [484, 736], [490, 772], [483, 814],
+  [473, 841], [468, 863], [473, 884], [486, 912], [497, 948], [501, 979]];
 // Crownlands | Hollowfen: the Sallow Marshes, ragged (bights of reed, tongues of pasture), to the bay's south shore at the waist.
-const SALLOW = [[492, 960], [528, 1000], [560, 1022], [604, 1060], [648, 1072], [700, 1108], [748, 1112], [790, 1132], [835, 1126],
+const SALLOW = [[501, 979], [528, 1000], [560, 1022], [604, 1060], [648, 1072], [700, 1108], [748, 1112], [790, 1132], [835, 1126],
   [870, 1142], [918, 1140], [952, 1130], [990, 1132], [1022, 1118], [1048, 1092], [1062, 1060]];
 // Greenwood | Hollowfen: the Aldwater's lower course to its delta, then out to sea.
-const RIVERLINE = [[492, 960], [462, 998], [498, 1040], [462, 1080], [495, 1120], [455, 1160], [478, 1200], [440, 1240], [448, 1275],
+const RIVERLINE = [[501, 979], [462, 998], [498, 1040], [462, 1080], [495, 1120], [455, 1160], [478, 1200], [440, 1240], [448, 1275],
   [424, 1300], [380, 1400], [300, 1490]];
 // the bay's mid-line, the waist to open sea (Rimewater north of it, Hollowfen south)
 const BAYMID = [[1060, 1000], [1150, 1022], [1250, 1048], [1350, 1072], [1450, 1092], [1580, 1110]];
@@ -493,6 +496,9 @@ export default {
     { t: "The Sunrise Sea", x: 1460, y: 560, size: 9 },
     { t: "The Western Ocean", x: 150, y: 1300, size: 10 },
   ],
+
+  // legs taken by boat (the page draws them dotted): [fromLevelId, toLevelId]; the Rimewater -> Hollowfen crossing of the Hoarfirth
+  boats: [["jarlsfjord", "hl1"]],
 
   pos: {
     gw1: [368, 1172],  // round 6: on the owner's drawn march

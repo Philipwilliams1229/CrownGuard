@@ -1,39 +1,38 @@
 {
  "notes": [
   [
-   "One trip.",
-   "In the story's order the march is one clockwise journey: up the Greenwood to the Goblin Warrens, over into the Rimewater, down to the Hollowfen, and in along the King's Road to the Citadel in the middle."
+   "Done from your drawing: the Greenwood.",
+   "Its fifteen levels now follow your white line from the far south to the north tip. The first level sits a little up the line from your yellow ring and the last a little below your red ring, so each can stand clear of the shore. Two small ponds were added on the line for the two lake levels (Foxmere and Oakmere Hollow)."
   ],
   [
-   "Between zones.",
-   "Greenwood to Rimewater is about three ordinary legs long, Rimewater to Hollowfen about four (it crosses the Hoarfirth, so that one is a sea crossing), Hollowfen to Crownlands is one short step."
+   "Done: the valley is Greenwood.",
+   "The dashed border now runs down the green valley's east edge."
   ],
   [
-   "Spacing.",
-   "Inside a zone every leg is between about 70 and 110 map units, with no leg doubling back and no two marches crossing (checked by script)."
+   "Done: boat to the fen.",
+   "The Rimewater to Hollowfen step is a boat crossing from the Jarl's Ness."
+  ],
+  [
+   "Not moved yet: the Rimewater.",
+   "Your line runs down the middle of the snow country, but three of its levels are coast boards (Whalebone Bay, the Seal Rocks, Saltreach) and one is a lake (Bergwater). They cannot stand inland, so today's stops are kept: same start and finish as your line, but the middle swings out to the east coast."
+  ],
+  [
+   "Not moved yet: the Crownlands.",
+   "Your route (south shore, the wall, boat to the island, boat to the north shore, the coil in to the Citadel) does not match the order of the Crownlands' levels by water, and the coil is longer than the levels left can cover. See the questions below."
+  ],
+  [
+   "Long legs.",
+   "The last three Greenwood legs are 112 to 120 map units, a little over the usual 110, because the shore level (Ravenscar) and the north tip are far apart."
   ],
   [
    "Water.",
    "Each level sits on the kind of water its battle board has (river, lake, coast or dry); the tables list it."
-  ],
-  [
-   "One border is out of date.",
-   "The dashed Greenwood / Crownlands border still follows the old rim. The new green valley is painted as Greenwood-like lowland but the drawn border has not moved to the river's east bank yet. Tell me if the valley should belong to the Greenwood."
-  ],
-  [
-   "Moved last round.",
-   "The Citadel, Coldwater, Undercliff and Warden Moor shifted when the river ring moved; the Kraken Firth's stop moved when its inlet was reshaped."
-  ],
-  [
-   "Not on here yet.",
-   "Towns, castles, roads other than the march, and bridges. Those come with the painting, placed around these stops."
   ]
  ],
  "asks": [
-  "Are the four zones' borders right?",
-  "Is any level in the wrong place? Circle it and arrow it to where it should be.",
-  "Is the march's route through each zone right, and where it crosses from zone to zone?",
-  "The Rimewater to Hollowfen crossing goes over the bay. By boat, or should the march go round by land through the Crownlands' edge?",
-  "When this is right, say go and the Greenwood gets painted first."
+  "Is the Greenwood march right now?",
+  "Rimewater: is it fine that the middle of the march swings out to the east coast for its coast levels?",
+  "Crownlands, pick one: (A) keep the levels in today's order and let me bend your route to fit their water, with one coast level on the island; (B) keep your route and let me reorder the Crownlands levels along it (this changes the order they are played in that zone; Kestrel Head would be the island fight); (C) keep both, and some Crownlands battle boards get new water later.",
+  "Crownlands: may the coil be shorter (skip its western lobe), or are a few long marches fine?"
  ]
 }

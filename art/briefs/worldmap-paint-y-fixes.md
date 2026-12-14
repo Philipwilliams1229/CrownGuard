@@ -251,3 +251,13 @@ The lead's reading, in map units (to be confirmed by the owner where marked ?):
   and in to the Citadel on the river island, finish (762,738).
 - The layout's shapes do not change (the layout stands). Only stops, marches and the places that go with
   them move.
+
+Round 6, the owner's answers (same day): "yes scribble crosses it out, boat to the fen, valley is greenwood.
+well the idea was more that they were avoiding the crowns troops, but maybe a elvel down there is ok".
+Done: the Greenwood's 15 stops on the drawn line (two `minor` ponds, Fox Pond and Oak Pond, for the lake
+levels), the greenwood / crown border on the vale's east edge, `boats: [["jarlsfjord","hl1"]]`, a
+`places` entry "The Marshal's Wall" with `pts`. Checker FAIL 0 / warn 3 (Greenwood legs 112-120 at the
+north end). NOT moved: the Rimewater (the drawn middle route has no coast for whalebone / sealrocks /
+saltreach, no lake for bergwater) and the Crownlands (water kinds in today's level order do not fit the
+drawn route; the coil is ~1020 units for 8-9 stops). Put to the owner as A / B / C on the page (Version 7,
+picture ids `z2_*`).
