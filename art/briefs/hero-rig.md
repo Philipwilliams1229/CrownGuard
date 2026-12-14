@@ -460,3 +460,6 @@ Arm and hair DONE, reviewed, merged (3-way, no conflicts): the free arm re-keyed
 `FREE_STORM`, `FREE_THUNDER`; storm one-handed; the across-the-collar special case removed); walking away the whole fall is one
 poly on the `hairB` chain under a one-row tie stamp; the front strand painted out of `MANTLE` and redrawn on a `strand` spring;
 toward us two short locks continue the face's hair onto the collar. Page republished (`-v14` | now; notes `-ysolde-4.json`).
+Then (owner): in the attacks "where his legs connect to the hips, his leg separates ... making his armor skirt ... cover them even
+when it sways" -> the side view's faulds take their lower corners at least 4 px past each thigh a third of the way to its knee,
+and as low (every side clip; unchanged where they already covered). 0 problems both files.

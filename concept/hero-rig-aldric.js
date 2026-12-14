@@ -262,7 +262,13 @@ export const drawSide = (sh, F, o = {}) => {
   // cuisse comes out), the red surcoat panel swinging with the knees a beat behind, the belt; the breastplate on C
   sh.tube([[P[0], P[1] - 4], [ch[0], ch[1] + 5]], 4.6, STEEL, 3.95, { body: "torso", weld: true });
   const hF0 = kneeOut(lag1) * 0.3 - vx * 0.8, hB0 = kneeIn(lag1) * 0.3 - vx * 1.2, hM = (hF0 + hB0) / 2;
-  sh.poly([[P[0] - 5.8, P[1] - 7], [P[0] + 6.6, P[1] - 7], [P[0] + 7 + hF0, P[1] + 0.6], [P[0] + 1.5 + hM, P[1] + 1.2], [P[0] - 5.6 + hB0, P[1] + 0.6]], STEEL, 4, { body: "harness", lit: (i, j) => j < sh.gy(P[1]) - 4 });
+  // the faulds always reach over the tops of both thighs, however far the legs swing or the skirt sways (owner, 2026-12-13:
+  // in the attacks "where his legs connect to the hips, his leg separates ... making his armor skirt ... cover them even when
+  // it sways"): each lower corner goes at least 4 px past the thigh a third of the way down to its knee, and as low
+  const th = [[hN, kN], [hF, kF]].map(([h, k]) => [h[0] + (k[0] - h[0]) * 0.33, h[1] + (k[1] - h[1]) * 0.33]);
+  const fx0 = Math.min(P[0] - 5.6 + hB0, ...th.map((t) => t[0] - 4)), fx1 = Math.max(P[0] + 7 + hF0, ...th.map((t) => t[0] + 4));
+  const fy = Math.max(P[1] + 0.6, ...th.map((t) => t[1] + 0.5));
+  sh.poly([[P[0] - 5.8, P[1] - 7], [P[0] + 6.6, P[1] - 7], [fx1, fy], [P[0] + 1.5 + hM, Math.max(P[1] + 1.2, fy + 0.6)], [fx0, fy]], STEEL, 4, { body: "harness", lit: (i, j) => j < sh.gy(P[1]) - 4 });
   sh.poly([[P[0] - 1.2, P[1] - 6.4], [P[0] + 4.4, P[1] - 6.4], [P[0] + 4.8 + hF0 * 0.8, P[1] + 0.8], [P[0] + 1.7 + hM, P[1] + 1.6], [P[0] - 1.6 + hB0 * 0.8, P[1] + 0.8]], "rRP", 4.2, { lit: (i) => i < sh.gx(P[0] + 1.5) });
   sh.tube([[P[0] - 5.8, P[1] - 7], [P[0] + 6.6, P[1] - 7]], 1.25, "nnN", 4.3, { lit: () => true });
   sh.dot(P[0] + 2.4, P[1] - 7, "G", 4.35); sh.dot(P[0] + 3.4, P[1] - 7, "g", 4.35);
