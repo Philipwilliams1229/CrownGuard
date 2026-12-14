@@ -6,7 +6,7 @@
 //        [keep=1]               write each window WITH its gutter (default: the 1024-px core only)
 //        [continent=1 cz=1]     the whole continent as ONE image at cz px a unit: .shots/map/continent_<sun>_z<cz>.png
 //        [shot=x0,y0,x1,y1:name] one window (map units) as .shots/map/<name>.png
-//        [seam=1]               the seam test: two adjacent windows (x and y), shared gutter band diffed
+//        [seam=1 at=x,y]        the seam test: two adjacent windows (x and y) from (x, y) (default 640,512), shared gutter band diffed
 //        [time=1]               time one 1024 window and extrapolate a whole sun
 //        [plateau=a|b|c]        round 3 sketches (W.opt.plateau): a the wall, b the broken scarp, c the steps;
 //                               the continent file gets _p<a|b|c>
@@ -52,7 +52,7 @@ const save = (name, b64) => fs.writeFileSync(path.join(OUT, name + ".png"), Buff
     }
   }
   if (arg.seam) {
-    const u = WIN / px, g = GUT / px, x0 = 640, y0 = 512;             // a busy spot: the Rimewall, Kingshold, the Elder
+    const u = WIN / px, g = GUT / px, [x0, y0] = (arg.at || "640,512").split(",").map(Number);             // a busy spot: the Rimewall, Kingshold, the Elder
     const A = [x0 - g, y0 - g, x0 + u + g, y0 + u + g];
     const Bx = [x0 + u - g, y0 - g, x0 + 2 * u + g, y0 + u + g], By = [x0 - g, y0 + u - g, x0 + u + g, y0 + 2 * u + g];
     for (const [name, B] of [["east", Bx], ["south", By]]) {

@@ -169,3 +169,22 @@ Questions that were open on 2026-12-14, and the default this run uses:
    names (Fox Pond, Oak Pond, Moor Tarn, Frostpool).
 
 Add every further decision here as it is made: date, the question, what was chosen, and why.
+
+Taken during the run (the lead, 2026-12-13; a LOCAL desktop run, not the cloud):
+7. **Sub-sessions are local desktop sessions** (`start_session`, each in its own worktree from the local branch
+   `claude/worldmap-paint`), not cloud sessions; the lead merges their branches locally. Why: the owner started the run
+   on their Mac.
+8. **Phase 0 needed no painting:** world.js already paints every lake in `L.lakes` (the four small ones included), and the
+   Greenwood | Crownlands blend already follows the vale's east edge (checked at 4 px). The "before" picture is the
+   continent baked at 2 px before any phase-1 change.
+9. **The march's road followed `levels.json`** for the Crownlands and the Rimewater, and drew the three boat legs as
+   roads across the water. Fixed in world.js (the lead's file): chapters in the map's order (`L.story`), boat legs left out
+   of the road and given as `W.boats`, the stops with their seats as `W.stops`. The layout is untouched.
+10. **What stands up is a sprite**, stamped after the projection with its foot on its world point (world.js
+   `registerSprites`, `mapgen/kit/stamp.js`), as the approved patches draw houses and walls; the ground stays a height
+   field. Ways beyond the march (`addWay`), ground claims (`claim`) and the module loading (`mapgen/install.js`) are
+   the lead's. Why: one shared way to stand buildings up, seam-safe by construction (checked: 0 px).
+11. **Bake servers run without live reload** (`CG_NO_HMR=1`, vite.config.js): many agents saving files reloaded each
+   other's scripted bake pages. Each session runs its own on its own port (lead 5175, areas 5176-5179).
+12. **Playwright for the bakes** lives outside the repo (the scratchpad's `pw/node_modules`, version 1.65.0, which matches
+   the Chromium already cached on this Mac); `NODE_PATH` points there. Nothing was installed globally.

@@ -9,12 +9,13 @@
 const q = new URLSearchParams(location.search);
 // the layout is read at run time (another session may be editing it): a fresh copy every load
 const L = (await import(`/concept/worldmap/layout-final.js?t=${Date.now()}`)).default;
-const M = await import(`/mapgen/world.js`);
-// stage-2 layers register themselves on import; one that is missing or mid-edit is skipped, the page still bakes
-let WOODS = "";
-try { const Wd = await import(`/mapgen/kit/woods.js`); Wd.install?.(M); WOODS = "woods: on"; } catch (e) { WOODS = "woods: skipped (" + String(e.message || e).split("\n")[0] + ")"; console.log(WOODS); }
+// the paint run (2026-12-13): mapgen/install.js loads the kit (woods, water, roads, sites, settle), the regions' hooks
+// and every mapgen/places/*.js, runs their build hooks, and returns the world. A part that fails is named in the status.
+const { setup } = await import(`/mapgen/install.js`);
 const st = document.getElementById("status");
-const t0 = performance.now(); const W = M.buildWorld(L, { blend: q.get("blend") || "a", plateau: q.get("plateau") || undefined }); const buildMs = performance.now() - t0;
+const t0 = performance.now();
+const { W, M, notes } = await setup(L, { blend: q.get("blend") || "a", plateau: q.get("plateau") || undefined });
+const buildMs = performance.now() - t0, WOODS = notes.join("; ");
 const toCanvas = (r) => { const cv = document.createElement("canvas"); cv.width = r.w; cv.height = r.h; cv.getContext("2d").putImageData(new ImageData(r.data, r.w, r.h), 0, 0); return cv; };
 // bake one window: returns { b64 (PNG, no header), w, h, ms }
 window.bake = (win, px = 4, sun = "noon") => {
@@ -35,8 +36,22 @@ window.seamTest = (a, b, px, sun = "noon") => {
   }
   return { diff, shared: w * h, msA: ra.ms, msB: rb.ms };
 };
-window.world = W;
-let msg = `blend ${W.opt.blend}${W.opt.plateau ? ", plateau " + W.opt.plateau : ""}: world built in ${buildMs.toFixed(0)} ms (max height ${W.maxH.toFixed(1)} units, lift ${W.LIFT})\nlayers: ${M.layers().join(", ")} (${WOODS})`;
+window.world = W; window.M = M;
+// the items (sprites) one window stood up, for the checks: [{ x, y, foot, id, by }]
+window.items = (win, px = 4) => M.paintWindow(W, win, px, "noon").S.items.map((it) => ({ x: it.x, y: it.y, foot: it.foot || 0, id: it.id || "", fx: it.fx, fy: it.fy, h: it.s.h, w: it.s.w }));
+window.stops = () => W.stops;
+// the no-building-on-a-road check: every sprite in the rect whose footprint touches the march or a way (unless the
+// item says it belongs there: it.onRoad, e.g. a bridge parapet, a gate over the road, a milestone)
+window.roadHits = (win) => {
+  const S = M.paintWindow(W, win, 1, "noon").S, out = [], seen = new Set();
+  for (const it of S.items) {
+    if (it.onRoad || it.x < win[0] || it.x >= win[2] || it.y < win[1] || it.y >= win[3]) continue;
+    const key = it.id + "@" + it.x.toFixed(2) + "," + it.y.toFixed(2); if (seen.has(key)) continue; seen.add(key);
+    if (M.onWay(W, it.x, it.y, it.foot || 0.8)) out.push({ id: it.id || "?", x: +it.x.toFixed(1), y: +it.y.toFixed(1), foot: it.foot || 0 });
+  }
+  return { n: S.items.length, hits: out };
+};
+let msg = `blend ${W.opt.blend}${W.opt.plateau ? ", plateau " + W.opt.plateau : ""}: world built in ${buildMs.toFixed(0)} ms (max height ${W.maxH.toFixed(1)} units, lift ${W.LIFT})\nlayers: ${M.layers().join(", ")}; sprites: ${M.spriters().join(", ") || "none"}\n${WOODS}`;
 if (q.get("win")) {
   const win = q.get("win").split(",").map(Number), px = +(q.get("px") || 4), sun = q.get("sun") || "noon";
   const r = M.paintWindow(W, win, px, sun), cv = toCanvas(r); document.body.appendChild(cv);

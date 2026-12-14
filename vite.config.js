@@ -105,5 +105,7 @@ export default defineConfig({
   plugins: [react(), shotSink, perfSink, versionSink, versionFile],
   define: { __BUILD__: JSON.stringify(BUILD) },
   // lab screenshots land in .shots/; a write there must not reload every page
-  server: { watch: { ignored: ["**/.shots/**"] } },
+  // CG_NO_HMR=1: no live reload (a bake server: scripted pages must not reload under other agents' saves; every new
+  // page load still gets the files as they are on disk)
+  server: { watch: { ignored: ["**/.shots/**"] }, ...(process.env.CG_NO_HMR ? { hmr: false } : {}) },
 });

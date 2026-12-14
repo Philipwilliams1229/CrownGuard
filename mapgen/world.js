@@ -207,18 +207,34 @@ export function buildWorld(L, opt = {}) {
   })));
   const rivIx = new SegIndex(rivSegs, 10, 8), rivFar = new SegIndex(rivSegs, 26, 16);
 
-  // the road: each chapter's waypoints in today's order, smoothed as the kit draws the march, plus the story's
-  // links between chapters (straight; never drawn over open water)
-  const roadSegs = [], CH = L.chapters || CHAPTERS;
+  // the road: each chapter's waypoints in the MAP's order (L.story where it differs from levels.json: round 6),
+  // smoothed as the kit draws the march, plus the story's links between chapters (wandered a little). A leg listed in
+  // L.boats is NOT road: it is a boat route (W.boats), drawn by the roads kit as a dashed sea lane with a quay at
+  // each end. (paint run, 2026-12-13: the road followed levels.json and drove across the Hoarfirth)
+  const roadSegs = [], CH = { ...CHAPTERS, ...(L.chapters || {}), ...(L.story || {}) };
+  const isBoat = (a, b) => (L.boats || []).some(([p, q]) => (p === a && q === b) || (p === b && q === a));
+  const boats = [];
   for (const ch in CH) {
-    const P = CH[ch].map((id) => L.pos[id]).filter(Boolean);
-    if (P.length > 1) roadSegs.push(...segsOf(smooth(P, false, 6), () => ({ ch })));
+    const ids = CH[ch].filter((id) => L.pos[id]);
+    let run = [];
+    const flush = () => { if (run.length > 1) roadSegs.push(...segsOf(smooth(run.map((id) => L.pos[id]), false, 6), () => ({ ch }))); };
+    for (let i = 0; i < ids.length; i++) {
+      if (i > 0 && isBoat(ids[i - 1], ids[i])) { flush(); boats.push({ from: ids[i - 1], to: ids[i], a: L.pos[ids[i - 1]], b: L.pos[ids[i]], ch }); run = []; }
+      run.push(ids[i]);
+    }
+    flush();
   }
   for (let i = 0; i + 1 < STORY.length; i++) {
-    const a = L.pos[CH[STORY[i]]?.at(-1)], b = L.pos[CH[STORY[i + 1]]?.[0]];
+    const ia = CH[STORY[i]]?.at(-1), ib = CH[STORY[i + 1]]?.[0], a = L.pos[ia], b = L.pos[ib];
+    if (!a || !b) continue;
+    if (isBoat(ia, ib)) { boats.push({ from: ia, to: ib, a, b, ch: "link" }); continue; }
     // the story's links between chapters wander a little (never a ruled wire), pinned at both ends
-    if (a && b) roadSegs.push(...segsOf(smooth(wander([a, b], 20, 211 + i, 6, 1.5, []), false), () => ({ ch: "link" })));
+    roadSegs.push(...segsOf(smooth(wander([a, b], 20, 211 + i, 6, 1.5, []), false), () => ({ ch: "link" })));
   }
+  // the sixty stops in the map's order, with their seats: n is the 1-based place in the chapter's march on the map;
+  // seat "mid" = the 8th (the mid-chapter boss seat), "last" = the 15th (the chapter's end)
+  const stops = [];
+  for (const ch in CH) CH[ch].forEach((id, i) => { const p = L.pos[id]; if (p) stops.push({ id, ch, n: i + 1, x: p[0], y: p[1], seat: i === 7 ? "mid" : i === CH[ch].length - 1 ? "last" : null }); });
   const roadIx = new SegIndex(roadSegs, 5, 8);
 
   // range segments carry their width and peak height
@@ -504,6 +520,7 @@ export function buildWorld(L, opt = {}) {
     opt: { blend, plateau: PT }, valeG, NEV, NEB, RV, RH, cornerAt: corner, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
     L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
     land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, coastFar, rivIx, roadIx, rangeIx, glacIx, glaciers, passes, V,
+    stops, boats, marchSegs: roadSegs, chapters: CH,
     ck, shelfK, flatW, surfW, cliffH, PL, mouths,
 
     landM, reg, shore, regW, seaW, soft, NX, NY, dRiv, dLake, H, wet, maxH, LIFT, sunGrids: new Map(),
@@ -511,6 +528,18 @@ export function buildWorld(L, opt = {}) {
   };
   W.regRows = new Map();
   W.at = (x, y) => pointAt(W, x, y);
+  // fast world-only lookups for planters (the same answer in every bake window):
+  //   W.regionAt(x, y) -> region index (RID; -1 wild country, RID.ash on Ashcrown)   W.landAt(x, y) -> bool (not sea)
+  //   W.waterAt(x, y)  -> null | "sea" | "lake" | "river"   (rivers at the layout's width)
+  //   W.stopNear(x, y, r) -> the stop within r (units), or null
+  W.regionAt = (x, y) => regionWarped(W, x, y, 4);
+  W.landAt = (x, y) => inSpans(unionSpans(W.landT, y), x);
+  W.waterAt = (x, y) => {
+    if (!W.landAt(x, y)) return "sea";
+    if (lakeDist(lakes, x, y, 4) < 0) return "lake";
+    const q = rivIx.near(x, y); return q && q.d < q.s.hw ? "river" : null;
+  };
+  W.stopNear = (x, y, r = 10) => { let b = null, bd = r; for (const s of stops) { const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; b = s; } } return b; };
   W.scatter = scatter;
   W.heightAt = (x, y) => bil(H, x, y);
   W.liftAt = (x, y) => LIFT * bil(H, x, y);
@@ -722,6 +751,9 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
     land: new Uint8Array(n), kind: new Uint8Array(n), region: new Uint8Array(n), r2: new Uint8Array(n), w2: new Float32Array(n),
     h: new Float32Array(n), shore: new Float32Array(n), depth: new Float32Array(n), wid: new Float32Array(n),
     flowX: new Float32Array(n), flowY: new Float32Array(n), road: new Float32Array(n).fill(Infinity), roadNW: new Int8Array(n),
+    // the ways beyond the march (W.ways, see addWay): distance to the nearest way's CENTRE LINE, which way (index into
+    // W.ways, -1 none), and the side of it (+1 north-west / -1), like road / roadNW
+    way: new Float32Array(n).fill(Infinity), wayI: new Int32Array(n).fill(-1), wayNW: new Int8Array(n),
     nx: new Float32Array(n), ny: new Float32Array(n), wet: new Float32Array(n), light: new Float32Array(n), slope: new Float32Array(n), shade: new Uint8Array(n),
     // job B's masks (filled by the ground layer, read by later layers: the woods, places):
     //   ck       the coast's kind (COAST_NAME[ck]) on land and sea within ~44 of the shore, else 0
@@ -786,6 +818,10 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
         }
       }
 
+      if (W.wayIx) {
+        const wq = W.wayIx.near(x, y);
+        if (wq) { S.way[k] = wq.d; S.wayI[k] = wq.s.wi; const s = wq.s; S.wayNW[k] = (x - s.ax - wq.t * (s.bx - s.ax)) + (y - s.ay - wq.t * (s.by - s.ay)) < 0 ? 1 : -1; }
+      }
       const rq = W.roadIx.near(x, y);
       if (rq) {
         S.road[k] = rq.d;
@@ -796,8 +832,104 @@ export function paintWindow(W, win, px = 4, sunId = "noon") {
   }
   for (const l of LAYERS) l.fn(S, W);
   const data = project(S);
+  S.items = SPRITERS.length ? spriteStage(S, W, data) : [];
   const t1 = (typeof performance !== "undefined" ? performance : Date).now();
   return { w: ow, h: oh, data, ms: t1 - t0, S };
+}
+
+// ============================================================ ways, claims, sprites (the paint run, 2026-12-13)
+// THE WAYS: every road, lane, track, causeway, quay and bridge deck that is NOT the march (the march stays W.roadIx /
+// S.road). A build hook (mapgen/install.js) adds them with addWay BEFORE finishWays; every bake window then reads the
+// same index, so a lane is drawn the same in every tile. kind: "road" | "lane" | "track" | "causeway" | "quay" |
+// "street" | "ford" | "bridge"; hw: half-width (units); owner: who added it (a region, a place, "settle"...).
+export function addWay(W, way) {
+  if (W.wayIx) throw new Error("addWay after finishWays");
+  if (!way || !way.pts || way.pts.length < 2) return -1;
+  (W.ways ||= []).push({ hw: 0.9, kind: "lane", owner: "?", ...way }); return W.ways.length - 1;
+}
+export function finishWays(W) {
+  const segs = [];
+  (W.ways || (W.ways = [])).forEach((w, wi) => segs.push(...segsOf(w.pts, () => ({ wi, kind: w.kind, hw: w.hw }))));
+  W.wayIx = new SegIndex(segs, 9, 8);
+  return W.wayIx;
+}
+// distance to the nearest way or the march (units, centre line minus half-width: < 0 = ON it), for planters
+export function onWay(W, x, y, pad = 0) {
+  const q = W.roadIx.near(x, y, 6 + pad); if (q && q.d < 1.5 + pad) return true;
+  if (!W.wayIx) return false;
+  let hit = false; W.wayIx.each(x, y, (s, d) => { if (d < s.hw + pad) hit = true; });
+  return hit;
+}
+// CLAIMS: a place says "this ground is mine" (a rect or a polygon in units) so the generic planters (settle, woods)
+// keep off it. claim(W, { rect: [x0, y0, x1, y1] } | { pts }, owner)  claimedBy(W, x, y) -> owner | null
+export function claim(W, area, owner) { (W.claims ||= []).push({ ...area, owner }); }
+export function claimedBy(W, x, y) {
+  for (const c of W.claims || []) {
+    if (c.rect) { if (x >= c.rect[0] && x <= c.rect[2] && y >= c.rect[1] && y <= c.rect[3]) return c.owner; }
+    else if (c.pts) { let inside = false; const P = c.pts; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) inside = !inside; if (inside) return c.owner; }
+    else if (c.r && Math.hypot(x - c.x, y - c.y) < c.r) return c.owner;
+  }
+  return null;
+}
+
+// SPRITES: what stands up (houses, walls, towers, boats, fences, quays' cranes...) is drawn AFTER the projection,
+// in screen space, as the approved patches draw it: a sprite { w, h, ox, oy, c: [rgb | null], lk: [0..1 lit] }
+// (mapgen/kit/stamp.js makes them) stamped with its foot at the projected world point, the house ink on its
+// away-from-the-sun edges, graded by the hour, a cast shadow sheared away from the sun. Sorted by foot (north first),
+// so nearer things stand in front. registerSprites(name, fn): fn(Q, W) is called once a bake window with the WORLD
+// rect Q.x0..y1 that can reach the window (margins included) and Q.emit(item); it must emit the same items for the
+// same world rect in every window (place by world cell, never by window). item: { x, y (the foot, units), s (sprite),
+// dz (units of extra height, e.g. on a quay), shadow (0..1, default 1), ink (0..1, default 1), foot (footprint radius,
+// units: the no-building-on-a-road check reads it), id (for the checks) }.
+const SPRITERS = [];
+export function registerSprites(name, fn) {
+  const at = SPRITERS.findIndex((l) => l.name === name);
+  if (at >= 0) SPRITERS[at].fn = fn; else SPRITERS.push({ name, fn });
+}
+export const spriters = () => SPRITERS.map((l) => l.name);
+const SPR_MX = 36, SPR_N = 8, SPR_S = 34, SH_K = 0.55;   // world margins (units) round the window; shadow length per px of height
+function spriteStage(S, W, out) {
+  const { px, ow, oh, sun } = S, items = [];
+  const y0w = S.y0, oy0 = Math.round(y0w * px), ox0 = Math.round(S.x0 * px);
+  const Q = { x0: S.x0 - SPR_MX, y0: S.y0 - SPR_N, x1: S.x0 + ow / px + SPR_MX, y1: S.y0 + oh / px + SPR_S + W.maxH * LIFT, px, sun,
+    emit: (it) => { if (it && it.s) items.push(it); } };
+  for (const l of SPRITERS) { try { l.fn(Q, W); } catch (e) { console.log("sprites " + l.name + ": " + (e && e.message)); } }
+  // screen foot: column and row in the output, from WORLD values only (so two windows agree to the pixel)
+  for (const it of items) {
+    const h = (W.heightAt(it.x, it.y) + (it.dz || 0));
+    it.fx = Math.floor(it.x * px) - ox0; it.fy = Math.floor((it.y - h * LIFT) * px) - oy0;
+  }
+  items.sort((a, b) => a.fy - b.fy || a.fx - b.fx || (a.y - b.y) || (a.x - b.x));
+  const side = sun.L[0] <= 0 ? 1 : -1, ink = REGIONS[RID.crown].ink;
+  // cast shadows first (they lie on the ground, under every sprite): each opaque pixel hp px above the foot lands
+  // hp * SH_K away from the sun; drawn as the game's shade on whatever ground is there, once a pixel
+  const sx = -sun.dir[0] * SH_K / Math.max(0.35, sun.slope), sy = -sun.dir[1] * SH_K / Math.max(0.35, sun.slope) * 0.5;
+  const shm = new Uint8Array(ow * oh), shc = sun.shade || [42, 28, 44, 0.3], sha = Math.min(0.55, (shc[3] || 0.3) + 0.12);
+  for (const it of items) {
+    const s = it.s, k = it.shadow ?? 1; if (!k) continue;
+    for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
+      if (!s.c[j * s.w + i]) continue;
+      const hp = s.oy - j; if (hp < 0) continue;
+      const X = it.fx - s.ox + i + Math.round(sx * hp), Y = it.fy + Math.round(sy * hp);
+      if (X >= 0 && Y >= 0 && X < ow && Y < oh) shm[Y * ow + X] = 1;
+    }
+  }
+  for (let o = 0; o < ow * oh; o++) if (shm[o]) { const q = o * 4; out[q] += (shc[0] - out[q]) * sha; out[q + 1] += (shc[1] - out[q + 1]) * sha; out[q + 2] += (shc[2] - out[q + 2]) * sha; }
+  for (const it of items) {
+    const s = it.s, x0 = it.fx - s.ox, y0 = it.fy - s.oy, ik = it.ink ?? 1;
+    if (x0 >= ow || y0 >= oh || x0 + s.w <= 0 || y0 + s.h <= 0) continue;
+    for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
+      let c = s.c[j * s.w + i]; if (!c) continue;
+      const X = x0 + i, Y = y0 + j; if (X < 0 || Y < 0 || X >= ow || Y >= oh) continue;
+      if (ik && !s.noInk) {
+        const e = (a, b) => a < 0 || b < 0 || a >= s.w || b >= s.h || !s.c[b * s.w + a];
+        if (e(i, j + 1) || e(i + side, j)) c = tint(c, 0.62 * ik, s.ink || ink); else if (e(i, j - 1) || e(i - side, j)) c = tint(c, 0.28 * ik, s.ink || ink);
+      }
+      if (!s.raw) c = grade(c, s.lk[j * s.w + i], sun);
+      const q = (Y * ow + X) * 4; out[q] = c[0]; out[q + 1] = c[1]; out[q + 2] = c[2]; out[q + 3] = 255;
+    }
+  }
+  return items;
 }
 
 // ---------- the default layers ----------
