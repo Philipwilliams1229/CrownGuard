@@ -1,0 +1,10 @@
+{
+  "intro": "Your idea: the meadow and the marsh are lowland, the Crownlands stand above them on a plateau, and the mountains tower over the plateau. Three rough sketches of how the plateau's edge could be drawn. They are sketches: shapes and heights, not finished painting.",
+  "takes": {
+    "a": { "say": "PLACEHOLDER", "answers": ["PLACEHOLDER"], "weak": "" },
+    "b": { "say": "PLACEHOLDER", "answers": ["PLACEHOLDER"], "weak": "" },
+    "c": { "say": "PLACEHOLDER", "answers": ["PLACEHOLDER"], "weak": "" }
+  },
+  "weak": [["PLACEHOLDER", ""]],
+  "asks": ["PLACEHOLDER"]
+}

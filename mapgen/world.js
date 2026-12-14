@@ -113,7 +113,11 @@ function bil(A, x, y) {
 //   c  the downs: a third ground, pale chalk downs / heath, ~50-90 units wide, between meadow and plough
 export function buildWorld(L, opt = {}) {
   const t0 = Date.now();
-  const blend = ["a", "b", "c"].includes(opt.blend) ? opt.blend : "a";
+  // round 3 (sketches): opt.plateau "a" the wall | "b" the broken scarp | "c" the steps; unset = today's map exactly.
+  // The Crownlands stand on a plateau TOP units over the Greenwood and the fen, the Rimewater higher still, the
+  // ranges twice as high and broader. The plateau's lift goes in PL, so every zone rule reads height over its own plain.
+  const PT = ["a", "b", "c"].includes(opt.plateau) ? opt.plateau : null;
+  const blend = PT ? "c" : ["a", "b", "c"].includes(opt.blend) ? opt.blend : "a";
   const land = L.land.map((p) => smooth(p));
   const regPolys = Object.keys(RID).slice(0, NPOLY).map((k) => smooth(L.regions[k]));
   // rivers. The fen's (fix round 1) wander: resampled every 6 units, offset across by noise, pinned at their ends
@@ -297,6 +301,62 @@ export function buildWorld(L, opt = {}) {
   }
   const dRiv = dWat, dLake = dWat;
   const tH = Date.now();
+  // the plateau's edge (round 3): signed distance to the Crownlands' border with the Greenwood and the fen (+ inside
+  // the Crownlands), and the coves where a stop sits on the Crownlands' shore
+  let plS = null, coves = [];
+  if (PT) {
+    const m = new Uint8Array(N), low = (r) => r === RID.greenwood || r === RID.hollow;
+    for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) {
+      const k = j * GW + i; if (reg[k] !== RID.crown) continue;
+      if (low(reg[k - 1]) || low(reg[k + 1]) || low(reg[k - GW]) || low(reg[k + GW])) m[k] = 1;
+    }
+    const d = edt(m, GW, GH); plS = new Float32Array(N);
+    for (let k = 0; k < N; k++) plS[k] = reg[k] === RID.crown ? d[k] : -d[k];
+    coves = Object.values(L.pos || {}).filter(([x, y]) => {
+      const k = clamp(Math.floor(y - GY), 0, GH - 1) * GW + clamp(Math.floor(x - GX), 0, GW - 1);
+      return reg[k] === RID.crown && Math.abs(shore[k]) < 40;
+    });
+  }
+  const TOP = 16, TOP_R = 20;
+  const plateauAt = (k, x, y, dw) => {
+    let s = plS[k], P = 0;
+    const r = reg[k];
+    if (r === RID.crown || r === RID.greenwood || r === RID.hollow) {
+      let sea = r === RID.crown ? shore[k] - 2 : 1e9;
+      if (coves.length) { const cw = (fbm(x / 12, y / 12, 731, 2) - 0.5) * 22; for (const [cx, cy] of coves) sea = Math.min(sea, Math.hypot(x - cx, y - cy) - 24 + cw); }
+      // a road CROSSING the edge (not one running along it) gets the ramp: its distance counts only as far as it
+      // runs across the edge's gradient
+      let dr = 99; if (Math.abs(s) < 120) { const q = roadIx.near(x, y, 30); if (q) {
+        const gx = plS[k + 1] - plS[k - 1], gy = plS[k + GW] - plS[k - GW], rx = q.s.bx - q.s.ax, ry = q.s.by - q.s.ay;
+        const c = Math.abs(gx * rx + gy * ry) / (Math.hypot(gx, gy) * Math.hypot(rx, ry) + 1e-6);
+        dr = q.d / Math.max(0.03, sstep(0.3, 0.75, c)); } }
+      if (PT === "a") {
+        // THE WALL: one cliff all round, a notch where each road climbs, a short gorge where each river comes down
+        const sE = Math.min(s + (fbm(x / 60, y / 60, 701, 3) - 0.5) * 40, sea);
+        const wE = Math.max(1.2, 30 * sstep(11, 3, dr), 24 * sstep(13, 3, dw));
+        P = TOP * sstep(0, wE, sE);
+      } else if (PT === "b") {
+        // THE BROKEN SCARP: headlands and combes, cliffed bastions between long downland ramps, the roads down the
+        // ramps, falls where the rivers drop, outliers standing in the lowland
+        const sE = Math.min(s + (fbm(x / 45, y / 45, 711, 3) - 0.5) * 95 + (fbm(x / 14, y / 14, 712, 2) - 0.5) * 14, sea);
+        const steep = sstep(0.42, 0.58, fbm(x / 55, y / 55, 713, 2));
+        let wE = lerp(46, 1.5, steep);
+        wE = Math.max(wE, 42 * sstep(12, 4, dr)); wE = lerp(wE, 1.5, sstep(10, 2, dw) * sstep(12, 30, dr));
+        P = TOP * sstep(0, wE, sE);
+        if (r !== RID.crown && s < -14 && s > -190) {
+          const o = vn(x / 30, y / 30, 714) + (vn(x / 7, y / 7, 715) - 0.5) * 0.06;
+          P = Math.max(P, TOP * 0.85 * sstep(0.71, 0.735, o) * sstep(4, 10, dw) * sstep(10, 18, dr) * sstep(-190, -150, s) * sstep(-14, -30, s));
+        }
+      } else {
+        // THE STEPS: three broad benches, each with a low scarp, the lowland lapping the lowest
+        const sE = Math.min(s + (fbm(x / 60, y / 60, 721, 3) - 0.5) * 50, sea), w2 = (fbm(x / 30, y / 30, 722, 2) - 0.5) * 22;
+        P = TOP / 3 * (sstep(-1, 2, sE) + sstep(40, 43, sE + w2) + sstep(85, 88, sE - w2));
+      }
+    }
+    // the Rimewater: its own high country behind the Greywall, its valley floors at TOP_R
+    const RL = TOP_R * sstep(0.2, 0.6, regW[RID.rime][k]) * sstep(-1, 14, shore[k]);
+    return Math.max(P, RL);
+  };
   // height
   const H = new Float32Array(N), PL = new Float32Array(N); let maxH = 0;
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
@@ -312,13 +372,15 @@ export function buildWorld(L, opt = {}) {
     // the Eldscarp: the Crownlands stand on a plateau above the Greenwood, its face broken by noise; it fades out
     // toward the fen (no step at the Sallow Marshes)
     const sg = soft[SOFT_GC][k];
-    if (sg === sg) { PL[k] = { a: 1.5, b: 4.6, c: 2.4 }[blend] * sstep(-3, 5, sg + (fbm(x / 40, y / 40, 19, 3) - 0.5) * 34 + (vn(x / 9, y / 9, 18) - 0.5) * 6) * rise * clamp(1 - 1.4 * regW[2][k]); h += PL[k]; }
+    if (PT) { PL[k] = plateauAt(k, x, y, dWat[k]); h += PL[k]; }
+    else if (sg === sg) { PL[k] = { a: 1.5, b: 4.6, c: 2.4 }[blend] * sstep(-3, 5, sg + (fbm(x / 40, y / 40, 19, 3) - 0.5) * 34 + (vn(x / 9, y / 9, 18) - 0.5) * 6) * rise * clamp(1 - 1.4 * regW[2][k]); h += PL[k]; }
     // a massif: a broad foothill skirt with spurs, a crest of summits and cols, tapering at the ends; the highest of
     // every chain segment in reach; the passes carved as saddles
     let top = 0;
     const wv = 0.9 + 0.4 * vn(x / 23, y / 23, 7);
     let rough = -1;
-    rangeIx.each(x, y, (s, d, t) => { if (d > s.w * 3.9) return; if (rough < 0) rough = roughAt(x, y); const v = massif(s, d, t, wv, rough); if (v > top) top = v; });
+    const MK = PT ? 0.72 : 1, MH = PT ? 2 : 1;   // round 3: the ranges broader and twice as high over the plateau
+    rangeIx.each(x, y, (s, d, t) => { d *= MK; if (d > s.w * 3.9) return; if (rough < 0) rough = roughAt(x, y); const v = massif(s, d, t, wv, rough) * MH; if (v > top) top = v; });
     if (top > 0) { for (const p of passes) top *= passK(Math.hypot(x - p.x, y - p.y)); h += top * sstep(0, 5, shore[k]); }
     if (V && reg[k] === RID.ash) h = h * 0.35 + volcanoH(V, x, y) * sstep(-1, 2.5, shore[k]);
     // valleys: a U-section that steepens away from the water (a gorge where a river cuts a range), its wall line
@@ -327,6 +389,7 @@ export function buildWorld(L, opt = {}) {
     const dw = dWat[k], rk = regW[RID.rime][k];
     let carve = 0.25 + dw * 0.55 + dw * dw * 0.028 + (fbm(x / 9, y / 9, 17, 2) - 0.5) * 4 * sstep(4, 16, dw);
     if (rk > 0) carve = lerp(carve, 0.6 + dw * 0.3 + dw * dw * 0.006 + (fbm(x / 14, y / 14, 16, 2) - 0.5) * 2.5 * sstep(4, 20, dw), rk);
+    if (PT) carve += PL[k];   // a river on the plateau runs at the plateau's level (and comes down its edge)
     // a lake's basin is carved unevenly (deep on one side, open on the other), never a ring of terraces
     const el = dw < 30 ? lakeDist(lakes, x, y, 30) : 99;
     if (el < 30 && el <= dw + 0.5) h += (Math.min(h, carve) - h) * (0.3 + 0.7 * vn(x / 30, y / 30, 27));
@@ -355,7 +418,7 @@ export function buildWorld(L, opt = {}) {
   }
 
   const W = {
-    opt: { blend }, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
+    opt: { blend, plateau: PT }, SOFT: SOFT.map((p, i) => (i === SOFT_GC ? [p[0], p[1], { a: 10, b: 45, c: 12 }[blend], 0, 0] : p)), eldG,
     L, size: L.size || { w: 1520, h: 1430 }, grid: { x0: GX, y0: GY, w: GW, h: GH, cell: 1 },
     land, regPolys, rivers, ranges, lakes, landT, regT, coastIx, coastFar, rivIx, roadIx, rangeIx, glacIx, glaciers, passes, V,
     ck, shelfK, flatW, surfW, cliffH, PL, mouths,
@@ -375,7 +438,7 @@ export function buildWorld(L, opt = {}) {
     if (V && Math.hypot(x - V.x, y - V.y) < V.reach) return volcanoMat(V, x, y, volcanoH(V, x, y)).m !== VM.NONE;
     const g = glacIx.near(x, y); if (g && g.d < g.s.hw) return true;
     const ci = clamp(Math.floor(x - GX), 0, GW - 1), cj = clamp(Math.floor(y - GY), 0, GH - 1), kk = cj * GW + ci;
-    const R = REGIONS[reg[kk]], h = bil(H, x, y);
+    const R = REGIONS[reg[kk]], h = bil(H, x, y) - (PT ? bil(PL, x, y) : 0);
     if (h > (R.treeline ?? 99) + (vn(x / 5, y / 5, 23) - 0.5) * 3) return true;
     return Math.hypot(NX[kk], NY[kk]) / Math.max(0.05, Math.sqrt(Math.max(0, 1 - NX[kk] ** 2 - NY[kk] ** 2))) > R.rockSlope;
   };
@@ -402,7 +465,7 @@ export function buildWorld(L, opt = {}) {
     if (!landM[kk]) return false;
     const cold = clamp(bil(seaW[RID.rime], x, y) + (fbm(x / 70, y / 70, 573, 2) - 0.5) * 0.5), dw = dRiv[kk];
     const SL = lerp(17, 2, sstep(0.3, 0.8, cold)) + 8 * sstep(24, 4, dw) * Math.max(sstep(0.95, 0.55, cold), sstep(180, 430, y));
-    return bil(H, x, y) + 3 * Math.max(0, -NY[kk]) > SL;
+    return bil(H, x, y) - (PT ? bil(PL, x, y) : 0) + 3 * Math.max(0, -NY[kk]) > SL;
   };
   return W;
 }
@@ -714,7 +777,7 @@ function groundLayer(S, W) {
     const k = j * gw + i; if (!S.land[k]) continue;
     const x = S.xs(i), y = S.ys(j), ax = S.AX + i - 1, ay = S.AY + j - 1;
     let ri = S.region[k];
-    const h = S.h[k], sl = S.slope[k], dw = S.dw[k], hp = h - S.pl[k];
+    const h = W.opt.plateau ? S.h[k] - S.pl[k] : S.h[k], sl = S.slope[k], dw = S.dw[k], hp = W.opt.plateau ? h : h - S.pl[k];
     // the cold, wandered by a slow noise so its 0.5 line (snow country / green country) never runs along one range
     const cold = clamp(S.cold[k] + (fbm(x / 70, y / 70, 573, 2) - 0.5) * 0.5);
     if (ri === RID.rime && cold < 0.5) ri = warmRegion(W, x, y);
@@ -725,6 +788,13 @@ function groundLayer(S, W) {
     const tRock = 0.5 + nx * Math.sign(sun.L[0] || -1) * 0.9 + (nz - 0.72) * 0.6 - Math.max(0, ny) * 0.08;
     let t = lerp(tLow, tRock, sstep(0.25, 0.8, sl));
     if (S.shade[k]) t -= S.light[k] > 0.1 ? 0.32 : 0.08;
+    // round 3: the plateau's edge read from the camera: a north-facing face hides behind its own lifted top, so the
+    // ground just past it lies in the wall's shade (a dark foot) and the top's rim catches the light
+    if (W.opt.plateau) {
+      const p0 = S.pl[k], up = Math.max(bil(W.PL, x, y + 5), bil(W.PL, x, y + 8.5), bil(W.PL, x, y + 11));
+      if (up > p0 + 4) t -= 0.34 * sstep(4, 9, up - p0);
+      else if (p0 > 4 && bil(W.PL, x, y - 2.5) < p0 - 4) t += 0.24;
+    }
     const n1 = vn(x / 5, y / 5, 23) - 0.5, n2 = fbm(x / 34, y / 34, 31, 3), nw = (fbm(x / 12, y / 12, 37, 3) - 0.5) * 0.5;
     const C = COAST_BY_K[S.ck[k]], sh = S.shore[k] + n1 * 1.4;
     let ramp, noTree = 0, snowy = 0, raw = false, col = null;
