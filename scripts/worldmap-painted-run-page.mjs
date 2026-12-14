@@ -29,7 +29,7 @@ const CH = [["greenwood", "The Greenwood", "#2f8f3a"], ["rime", "The Rimewater",
 const orderOf = (id) => { const all = LV.filter((l) => l.chapter === id), o = L.story && L.story[id]; return o ? o.map((k) => all.find((l) => l.id === k)) : all; };
 const isBoat = (a, b) => (L.boats || []).some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 const stopsOf = (id) => orderOf(id).map((l, i) => ({ ...l, n: i + 1, p: L.pos[l.id] })).filter((s) => s.p);
-function overlay(rect, k) {
+function overlay(rect, k) { if (WORDS.noLevels) return ""; // a fixes page: the markers would hide the art being reviewed
   let s = "";
   for (const [id, , col] of CH) { const st = stopsOf(id);
     for (let i = 1; i < st.length; i++) { const a = st[i - 1], b = st[i], pts = a.p.join(",") + " " + b.p.join(",");
@@ -93,7 +93,7 @@ ${DRAW_CSS}
   <section class="panel how"><p><b>You can draw on every picture.</b> ${esc(DRAW_HOWTO)}</p></section>
   <section class="sec">
     <h2>The whole continent</h2>
-    <div class="bar"><button type="button" class="tgl" id="tgl" aria-pressed="false">Levels hidden</button>
+    <div class="bar"${WORDS.noLevels ? " style=\"display:none\"" : ""}><button type="button" class="tgl" id="tgl" aria-pressed="false">Levels hidden</button>
     <span class="key">${CH.map(([, nm, col]) => `<span><i style="background:${col}"></i>${esc(nm)}</span>`).join("")}<span><i style="background:transparent;border:2px solid #f2c230"></i>level 8 and the boss</span></span></div>
     ${pic(PRE + "after", "The painted continent", FULL)}
     <details><summary>Before this run: the bare continent</summary>${pic(PRE + "before", "The bare continent before this run", FULL)}</details>

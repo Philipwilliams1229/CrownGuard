@@ -1,0 +1,155 @@
+{
+ "p2_after": {
+  "file": ".shots/map/r2_continent.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p2_before": {
+  "file": "art/briefs/ref/painted-r1/drawn_p1_after.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p2_bay": {
+  "file": ".shots/map/r2_bay.png",
+  "rect": [
+   380,
+   1000,
+   720,
+   1380
+  ]
+ },
+ "p2_gw_b": {
+  "file": ".shots/map/r1_gwshore_before.png",
+  "rect": [
+   60,
+   900,
+   300,
+   1100
+  ]
+ },
+ "p2_gw_a": {
+  "file": ".shots/map/r2_gwshore.png",
+  "rect": [
+   60,
+   900,
+   300,
+   1100
+  ]
+ },
+ "p2_kg_b": {
+  "file": ".shots/map/p3f_rimecrown.png",
+  "rect": [
+   900,
+   500,
+   1100,
+   650
+  ]
+ },
+ "p2_kg_a": {
+  "file": ".shots/map/r2_kingsgate.png",
+  "rect": [
+   900,
+   500,
+   1100,
+   650
+  ]
+ },
+ "p2_th_b": {
+  "file": ".shots/map/pg_throne.png",
+  "rect": [
+   960,
+   1065,
+   1120,
+   1185
+  ]
+ },
+ "p2_th_a": {
+  "file": ".shots/map/r2_throne.png",
+  "rect": [
+   960,
+   1065,
+   1120,
+   1185
+  ]
+ },
+ "p2_fen_b": {
+  "file": ".shots/map/p3f_fen.png",
+  "rect": [
+   1150,
+   1150,
+   1350,
+   1300
+  ]
+ },
+ "p2_fen_a": {
+  "file": ".shots/map/r2_fen.png",
+  "rect": [
+   1150,
+   1150,
+   1350,
+   1300
+  ]
+ },
+ "p2_im_b": {
+  "file": ".shots/map/pg_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p2_im_a": {
+  "file": ".shots/map/r2_ironmouth.png",
+  "rect": [
+   798,
+   581,
+   958,
+   701
+  ]
+ },
+ "p2_kh_b": {
+  "file": ".shots/map/pg_kingshold.png",
+  "rect": [
+   706,
+   682,
+   866,
+   802
+  ]
+ },
+ "p2_kh_a": {
+  "file": ".shots/map/r2_kingshold.png",
+  "rect": [
+   680,
+   670,
+   840,
+   792
+  ]
+ },
+ "p2_va_b": {
+  "file": ".shots/map/p3f_vale.png",
+  "rect": [
+   380,
+   700,
+   580,
+   850
+  ]
+ },
+ "p2_va_a": {
+  "file": ".shots/map/r2_vale.png",
+  "rect": [
+   380,
+   700,
+   580,
+   850
+  ]
+ }
+}

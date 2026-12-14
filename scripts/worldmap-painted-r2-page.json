@@ -1,0 +1,323 @@
+{
+ "prefix": "p2_",
+ "eyebrow": "Crownguard world map: your first notes, done",
+ "h1": "The painted map, after your eight notes",
+ "before": "/home/user/crownguard/art/briefs/ref/painted-r1/drawn_p1_after.png",
+ "after": "r2_continent.png",
+ "contWidth": 2400,
+ "intro": [
+  "Each of your eight drawn notes has its own section below: your words, what was done, the picture before and after, and what is still weak. The first picture is the whole continent now; the second is the one you drew on, with your red ring.",
+  "The new bay is a SKETCH. It changes the coast you had approved, so it is drawn in but nothing has been tuned to it yet; say if it is right, wants reshaping, or should come back out."
+ ],
+ "areas": [
+  {
+   "title": "1. The new bay: the Hollowfen split off",
+   "did": "You wrote: \"Can we make this area actually more just bay? I'm thinking we separate off hallowfen like turkiye sits. Makes the wall make a lot more sense too.\" The delta country you ringed is now sea, a bay opening south (working name Aldmouth Bay). The fen is a peninsula of its own, joined to the rest only across the neck where the Marshal's wall stands. The big river and the valley's river now reach the sea at the bay's head. No level moved.",
+   "weak": [
+    "A sketch: the bay reads a little like a wide V with smooth shores.",
+    "The fen-side shore still paints as pale sand, not mud flats and marsh.",
+    "Two short fen roads end at the new shore.",
+    "The Marshal's wall is still the length you drew; the neck is about twice as wide, so it does not yet run shore to shore."
+   ],
+   "pics": [
+    {
+     "id": "bay",
+     "file": "r2_bay.png",
+     "rect": [
+      380,
+      1000,
+      720,
+      1380
+     ],
+     "title": "The new bay (sketch)"
+    }
+   ]
+  },
+  {
+   "title": "2. No farm plots by the shore",
+   "did": "You wrote: \"Don't put farm plots too close to the shore.\" No field or farmyard now stands within about 30 map units of any sea shore, in every region (checked over the whole map: none).",
+   "weak": [],
+   "pics": [
+    {
+     "id": "gw_b",
+     "file": "r1_gwshore_before.png",
+     "rect": [
+      60,
+      900,
+      300,
+      1100
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "gw_a",
+     "file": "r2_gwshore.png",
+     "rect": [
+      60,
+      900,
+      300,
+      1100
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "3. A waterfall at the snow border",
+   "did": "You wrote: \"Water bends, can you make it a bit more waterfally?\" The square kink is now a waterfall: the river comes to a rock lip, drops in two white strands over a ledge into a plunge pool, and runs on. This is the second try; the first read as a striped block and was sent back.",
+   "weak": [
+    "The rocks either side read as fairly regular boxes.",
+    "A dark grey slab of mountain still stands just south-east of the pool.",
+    "The river above the fall rises gently toward the lip rather than running truly downhill."
+   ],
+   "pics": [
+    {
+     "id": "kg_b",
+     "file": "p3f_rimecrown.png",
+     "rect": [
+      900,
+      500,
+      1100,
+      650
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kg_a",
+     "file": "r2_kingsgate.png",
+     "rect": [
+      900,
+      500,
+      1100,
+      650
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "4. The Throne of Dust out of the water",
+   "did": "You wrote: \"A lot of the castle is in the water, make the river go around.\" There was no river there: the dark band under the walls was the castle's own rock, painted so dark and smooth that it read as a channel. It is now warm grey rock with ledges and scree, so the castle stands on dry ground.",
+   "weak": [
+    "West of the road the same rock step carries on as a darker blue-grey band (another painter draws it; not changed).",
+    "The walls' shadows still lay purple bands across the rock."
+   ],
+   "pics": [
+    {
+     "id": "th_b",
+     "file": "pg_throne.png",
+     "rect": [
+      960,
+      1065,
+      1120,
+      1185
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "th_a",
+     "file": "r2_throne.png",
+     "rect": [
+      960,
+      1065,
+      1120,
+      1185
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "5. Fen water joining up",
+   "did": "You wrote: \"Still issues with water connecting.\" The cause: several streams ended a step or two outside their pond. Every stream end near a lake now runs into it (twelve joins across the whole map, both of yours among them).",
+   "weak": [
+    "A faint one-pixel tick shows where a join meets the stream's old edge, close up.",
+    "A few fen ponds have no stream at all, and one stream passes a pond without joining it; left as they are."
+   ],
+   "pics": [
+    {
+     "id": "fen_b",
+     "file": "p3f_fen.png",
+     "rect": [
+      1150,
+      1150,
+      1350,
+      1300
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "fen_a",
+     "file": "r2_fen.png",
+     "rect": [
+      1150,
+      1150,
+      1350,
+      1300
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "6. Ironmouth's gatehouses",
+   "did": "You wrote: \"...can we make these bridge keeps look better over the road? They look pasted on, not part of the scene... think about how the road would go through it, along the bottom.\" Both gatehouses are rebuilt as part of the wall and the bridge: the road's paving runs in through an open arch at the foot of each, the south gate is joined to the wall on both sides, and the river gate stands on the bridge's town end.",
+   "weak": [
+    "At this size the arch reads more as a bright spot in a dark ring than as a passage; it is clearer zoomed in.",
+    "The bridge's piers are barely visible.",
+    "A small wedge of water shows beside the bridge's west foot."
+   ],
+   "pics": [
+    {
+     "id": "im_b",
+     "file": "pg_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "im_a",
+     "file": "r2_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "7. Kingshold: a bigger city, a real church, a bigger castle",
+   "did": "You wrote: \"Let's make the whole city bigger, include a church in the yellow circle. If that is a church, make it better haha make no mistakes. Make the main castle in the red circle bigger, it should be impressive. Based off the Home Screen castle.\" The river ring is 1.3 times bigger and the city fills it at the same house size. The church is a cathedral on a walled green: cross plan, a tall west tower with a spire, a big south door with a rose window. The castle is about 1.9 times its old footprint on a bigger rock, in pale stone, built after the home-screen castle, with a paved ramp up from the city.",
+   "weak": [
+    "The castle covers the north wall beside it and hangs a little past the east wall; it can be scaled down.",
+    "The rock's south face is a heavy dark band under the castle.",
+    "The cathedral's broad roofs hide most of its upper windows, and its green has a lot of empty lawn.",
+    "Your short yellow line past the south-west wall was read as \"this much bigger\" and not acted on beyond the bigger ring."
+   ],
+   "pics": [
+    {
+     "id": "kh_b",
+     "file": "pg_kingshold.png",
+     "rect": [
+      706,
+      682,
+      866,
+      802
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kh_a",
+     "file": "r2_kingshold.png",
+     "rect": [
+      680,
+      670,
+      840,
+      792
+     ],
+     "title": "After (a slightly wider window)"
+    }
+   ]
+  },
+  {
+   "title": "8. The road back from the cliff",
+   "did": "You wrote: \"Road gets too close to the cliff side.\" The march there now turns east earlier and keeps back from the step's edge, except where it climbs one.",
+   "weak": [
+    "The new line has one fairly sharp elbow.",
+    "At one pinch between two steps the road is still about 6 map units from an edge; there is no room for more.",
+    "Eight other short stretches on the Crownlands march still run along a step's face."
+   ],
+   "pics": [
+    {
+     "id": "va_b",
+     "file": "p3f_vale.png",
+     "rect": [
+      380,
+      700,
+      580,
+      850
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "va_a",
+     "file": "r2_vale.png",
+     "rect": [
+      380,
+      700,
+      580,
+      850
+     ],
+     "title": "After"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  [
+   "Layout check",
+   true,
+   "No failures; 11 warnings, all the long marches and the one pass you accepted",
+   "Run after the bay and the bigger ring went in."
+  ],
+  [
+   "Rivers",
+   true,
+   "16 rivers, every one has a source and an end",
+   "One fen river that ran through the new bay was removed."
+  ],
+  [
+   "Nothing built on a road",
+   true,
+   "0 of about 8,500 buildings and props, whole map",
+   "Run after the road and water fixes, before the last waterfall pass."
+  ],
+  [
+   "Every level's marker clear",
+   true,
+   "60 of 60",
+   "Same run."
+  ],
+  [
+   "Seams between map pieces",
+   true,
+   "0 px of difference on every seam tested",
+   "Tested on the pieces each fix touched (the fall, a fen join, the cliff road, Kingshold, Ironmouth, the Throne), not the whole grid again."
+  ],
+  [
+   "Whole-map seam grid, other zooms, other suns",
+   false,
+   "Not run this round",
+   "Only midday was baked, and the full seam grid was not re-run after the layout changed."
+  ]
+ ],
+ "weak": [
+  [
+   "The bay is a sketch.",
+   "Painters have not been tuned to its shores, and the Marshal's wall does not yet span the neck."
+  ],
+  [
+   "The map tiles in the repository are stale.",
+   "The tiles baked by the paint run are from before these fixes; they get re-baked once you are happy with this round."
+  ],
+  [
+   "Only midday.",
+   "No morning or golden-hour pictures yet."
+  ]
+ ],
+ "asks": [
+  "The bay: right as it is, reshape it (draw the shore you want), or take it back out?",
+  "Should the Marshal's wall be extended to run shore to shore across the neck, from the upper bay down to the new one?",
+  "Kingshold's castle: is this size right, or too much?",
+  "Your short yellow line by Kingshold's south-west wall: what did it mean?",
+  "Draw on anything else that is off."
+ ],
+ "noLevels": true
+}
