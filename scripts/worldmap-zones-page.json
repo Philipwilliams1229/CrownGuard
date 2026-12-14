@@ -1,0 +1,39 @@
+{
+ "notes": [
+  [
+   "One trip.",
+   "In the story's order the march is one clockwise journey: up the Greenwood to the Goblin Warrens, over into the Rimewater, down to the Hollowfen, and in along the King's Road to the Citadel in the middle."
+  ],
+  [
+   "Between zones.",
+   "Greenwood to Rimewater is about three ordinary legs long, Rimewater to Hollowfen about four (it crosses the Hoarfirth, so that one is a sea crossing), Hollowfen to Crownlands is one short step."
+  ],
+  [
+   "Spacing.",
+   "Inside a zone every leg is between about 70 and 110 map units, with no leg doubling back and no two marches crossing (checked by script)."
+  ],
+  [
+   "Water.",
+   "Each level sits on the kind of water its battle board has (river, lake, coast or dry); the tables list it."
+  ],
+  [
+   "One border is out of date.",
+   "The dashed Greenwood / Crownlands border still follows the old rim. The new green valley is painted as Greenwood-like lowland but the drawn border has not moved to the river's east bank yet. Tell me if the valley should belong to the Greenwood."
+  ],
+  [
+   "Moved last round.",
+   "The Citadel, Coldwater, Undercliff and Warden Moor shifted when the river ring moved; the Kraken Firth's stop moved when its inlet was reshaped."
+  ],
+  [
+   "Not on here yet.",
+   "Towns, castles, roads other than the march, and bridges. Those come with the painting, placed around these stops."
+  ]
+ ],
+ "asks": [
+  "Are the four zones' borders right?",
+  "Is any level in the wrong place? Circle it and arrow it to where it should be.",
+  "Is the march's route through each zone right, and where it crosses from zone to zone?",
+  "The Rimewater to Hollowfen crossing goes over the bay. By boat, or should the march go round by land through the Crownlands' edge?",
+  "When this is right, say go and the Greenwood gets painted first."
+ ]
+}

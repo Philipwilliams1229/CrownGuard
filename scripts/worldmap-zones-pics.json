@@ -1,0 +1,47 @@
+{
+ "z1_all": {
+  "file": ".shots/map/zones_z1_all.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "z1_greenwood": {
+  "file": ".shots/map/zones_z1_greenwood.png",
+  "rect": [
+   80,
+   260,
+   660,
+   1014
+  ]
+ },
+ "z1_rime": {
+  "file": ".shots/map/zones_z1_rime.png",
+  "rect": [
+   768,
+   30,
+   1366,
+   874
+  ]
+ },
+ "z1_hollow": {
+  "file": ".shots/map/zones_z1_hollow.png",
+  "rect": [
+   610,
+   1064,
+   1414,
+   1384
+  ]
+ },
+ "z1_iron": {
+  "file": ".shots/map/zones_z1_iron.png",
+  "rect": [
+   542,
+   620,
+   1050,
+   1164
+  ]
+ }
+}
