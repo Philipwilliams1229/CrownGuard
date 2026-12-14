@@ -388,9 +388,6 @@ export const drawSide = (sh, F, o = {}) => {
   }
   // raised to gesture (open hand, a point, the grip): the whole free arm passes IN FRONT of the staff, under the head
   const fore = ka > 0.5 && (p.palm > 0.5 || p.point > 0.5 || g2 > 0.5), fz = fore ? 6.62 : ka > 0.01 || p.aF[0] > 0.7 ? 6.2 : 5;   // raised forward (past ~40 deg) or swung round: in front of the cowl (owner: the arm went "through" it)
-  // (owner: "her close arm goes through it"): when this near arm swings round to the chest's front, its upper arm is drawn
-  // from her own shoulder ACROSS the cowl, over it, so it never seems to come out of the hood's middle
-  if (ka > 0.2) sh.tube([[sF[0] + 1, sF[1] + 0.5], sF2], [2.5, 2.6], ROBE, fz - 0.01, { ...RB, weld: 4 });
   sleeve(sh, sF2, eF2, hdF2, fz, -tailO[0] * 0.4);
   freeHand(sh, eF2, hdF2, ka > 0.5 ? Math.max(fz, 6.6) : fz, p);
   // the staff arm's sleeve (under the mantle's edge, under the head)
@@ -508,6 +505,16 @@ const drawView = (sh, F, s) => {
   return V;
 };
 
+// THE FREE ARM IN THE CASTS (owner: "that right arm in attack breaks dramatically ... It can stay down or maybe raise it
+// up slightly, but it doesnt need to grab the staff", also thunderclap and chain storm): it never reaches across to the
+// staff. It hangs at her side, draws back a touch while the light gathers, lifts LOW and forward with an open hand at the
+// strike (never above about chest height: aF under 0.7, so it stays a short sleeve beside her, behind the cowl's front),
+// then settles. Only the arm's own keys (aF, palm); the staff arm, trunk, head, staff, light and timing are untouched.
+const freeArm = (keys) => (ph) => { const q = R.sampleKeys(keys.map(([t, a, palm = 0, e = "io"]) => ({ t, e, p: { aF: a, palm } })), ph); return { aF: q.aF, palm: q.palm }; };
+const FREE_ATTACK = freeArm([[0, [0.1, 0.9, 0]], [0.3, [0.0, 0.9, 0]], [0.5, [-0.12, 0.9, 0]], [0.6, [0.55, 0.86, 0], 1, "in3"], [0.74, [0.62, 0.86, 0], 1, "out"], [0.88, [0.25, 0.9, 0], 0], [1, [0.1, 0.9, 0]]]);
+const FREE_STORM = freeArm([[0, [0.1, 0.9, 0]], [0.1, [0.0, 0.9, 0]], [0.46, [-0.22, 0.9, 0]], [0.56, [0.55, 0.86, 0], 1, "in3"], [0.66, [0.64, 0.86, 0], 1, "out"], [0.8, [0.35, 0.88, 0], 1], [0.91, [0.12, 0.9, 0], 0], [1, [0.1, 0.9, 0]]]);
+const FREE_THUNDER = freeArm([[0, [0.1, 0.9, 0]], [0.12, [-0.05, 0.9, 0]], [0.38, [0.35, 0.88, 0], 1, "over"], [0.5, [0.42, 0.88, 0], 1], [0.6, [0.62, 0.86, 0], 1, "in3"], [0.7, [0.5, 0.87, 0], 1, "out"], [0.8, [0.4, 0.88, 0], 1], [0.88, [0.2, 0.9, 0], 0], [1, [0.1, 0.9, 0]]]);
+
 // ---- the game's clips, scaled ----
 export const SIDE = {
   walk: { ...GAME.walk, pose: (ph) => straightWalk(spread(GAME.walk.pose(ph)), BONES) },
@@ -518,14 +525,15 @@ export const SIDE = {
   // the light builds (ph 0.05-0.56), the DRIVE throws chest and head forward with the lunge, and the settle comes back.
   attack: { ...GAME.attack, pose: (ph) => {
     const g = GAME.attack.pose(ph), k = R.clamp((g.lean || 0) / 0.24, 0, 1), gath = ph > 0.05 && ph < 0.56 ? Math.sin(Math.PI * (ph - 0.05) / 0.51) : 0;
-    return spread({ ...g, aN: [g.aN[0] + 0.35 * k, g.aN[1], g.aN[2]], lean: (g.lean || 0) - 0.2 * gath + 0.06 * k, hy: (g.hy || 0) - 0.9 * gath, hx: (g.hx || 0) - 0.8 * gath + 1.6 * k }, 2.5);
+    return spread({ ...g, ...FREE_ATTACK(ph), aN: [g.aN[0] + 0.35 * k, g.aN[1], g.aN[2]], lean: (g.lean || 0) - 0.2 * gath + 0.06 * k, hy: (g.hy || 0) - 0.9 * gath, hx: (g.hx || 0) - 0.8 * gath + 1.6 * k }, 2.5);
   } },
 
   // IDLE: the game's own (8 frames, 2 s): a breath (rise), the crystal's light breathing a beat behind (glow), the hair
   // swaying with it, a blink. Standing in the ready's stance.
   idle: { ...GAME.idle, pose: (ph) => spread(GAME.idle.pose(ph), 2.5) },
 
-  // CHAIN STORM (keyed; the game has no pose for it): a big TWO-HANDED cast. Anticipation: she winds the other way, the
+  // CHAIN STORM (keyed; the game has no pose for it): a big cast, ONE-handed now (owner: the free arm never grabs the
+  // staff; its keys below are overridden by FREE_STORM). Anticipation: she winds the other way, the
   // free hand closing on the shaft, the staff drawn back over her shoulder, chest back, head back, the light gathering
   // to a crackle; the drive (in3): a lunge, both hands thrust the staff at the foe and the bolt leaves the crystal (it
   // forks on to a second foe as it breaks up); overshoot (out) a touch further; recoil; settle to the ready.
@@ -539,7 +547,7 @@ export const SIDE = {
     { t: 0.8, e: "io", p: { ...READY_G, slide: 6, rx: 1.4, drop: 0.8, lean: 0.1, twist: 0.4, hx: 0.3, aN: [0.9, 0.95, 0], aF: [0.8, 0.9, 0], grip2: 0.4, glow: 0.8, crackle: 0.2, bolt: 0.35, fN: [-2.6, 0], fF: [4, 0] } },
     { t: 0.91, e: "io", p: { ...READY_G, slide: 1, rx: 0.1, drop: 0.2, lean: -0.015, aN: [0.95, 0.86, 0], glow: 0.3, fN: [-1.9, 0], fF: [2.3, 0] } },
     { t: 1, e: "io", p: { ...READY_G, slide: 0 } },
-  ], ph), bolt: ph < 0.53 ? 0 : ph < 0.66 ? 1 : ph < 0.74 ? 0.75 : ph < 0.86 ? 0.35 : 0 }, 2.5) },
+  ], ph), grip2: 0, ...FREE_STORM(ph), bolt: ph < 0.53 ? 0 : ph < 0.66 ? 1 : ph < 0.74 ? 0.75 : ph < 0.86 ? 0.35 : 0 }, 2.5) },
 
   // THUNDERCLAP: the game's `sky` (raise, hold, crackle, hold) made 14 frames. Anticipation: she sinks and dips the staff;
   // the raise (the arm straightens, its elbow changes fold only while straight, then lifts overhead, the wrist keeping
@@ -559,7 +567,7 @@ export const SIDE = {
     { t: 0.88, e: "lin", p: { ...READY_G, rise: 0.38, lean: -0.01, hy: -0.1, aN: [1.6, 1.02, 0], aF: [0.95, 0.9, 0], glow: 0.58 } },
     { t: 0.95, e: "out", p: { ...READY_G, drop: 0.4, lean: 0.02, hy: 0.2, aN: [0.85, 0.84, 0], aF: [0.2, 0.88, 0], glow: 0.3 } },
     { t: 1, e: "io", p: READY_G },
-  ], ph), ring: ph < 0.58 ? 0 : R.clamp((ph - 0.58) / 0.3, 0.12, 1) }, 2.5) },
+  ], ph), ...FREE_THUNDER(ph), ring: ph < 0.58 ? 0 : R.clamp((ph - 0.58) / 0.3, 0.12, 1) }, 2.5) },
 };
 export { spread, READY_G, K };
 const out = {}; export const PROBLEMS = [];
