@@ -284,7 +284,7 @@ const FOOT_UP = [".aJlJa.", "aJJlJja", "ajJJjja", ".aaaaa."];      // lifted: ri
 // shows), the planted leg stays straight under its hip, the hips shift a pixel over the planted foot, and the hands
 // rise and fall 2 px against the legs. V.hem = which side's hem lifts over the raised knee (0 none).
 const liftLegs = (V) => {
-  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1) * 0.4;   // owner: "she rocks just a bit too much side to side" toward / away: the shift over the planted foot 1 -> 0.4 px, the view's sway 0.55 -> 0.2
+  const [a, b] = V.legs, d = a.lift - b.lift, plant = d > 0 ? b : a, shift = plant.side * R.clamp(Math.abs(d) / 2.5, 0, 1) * 0;   // owner: "she rocks just a bit too much side to side", then "her torso still jitters": no side shift and no sway end-on (each was a 1-px torso pop at 8 frames)
   for (const l of V.legs) {
     l.hip = [l.hip[0] + shift, l.hip[1]];
     // a lifted foot rises straight up under its own hip, a hair OUT (never tucked in toward the centre line: pigeon-toed)
@@ -357,7 +357,7 @@ const softFront = (sh, N, z, tx, ty) => {
 // the planted foot x0.4, the cape's side swing halved toward us and from behind, the back mantle no longer jogs on its own
 const drawFront = (sh, F) => {
   softSeam(sh);
-  const V = liftLegs(viewPose(F, BONES, 1, { sway: 0.2, hipW: 3.8, footW: 3.8 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
+  const V = liftLegs(viewPose(F, BONES, 1, { sway: 0, hipW: 3.8, footW: 3.8 })), { sk, lag1 } = F, { P, C } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const step = Math.sin(F.ph * TAU * 2 - 1.9), t = 1.6 * Math.sin(F.ph * TAU * 2 - 1.3);
   // toward us the cape hangs behind her, longer now (to the back of the knee) and wider at the hem than the shoulders: it
   // shows past both hips and behind the legs, its hem swinging a beat behind the step (the corners lag more than the middle)
@@ -381,7 +381,10 @@ const drawFront = (sh, F) => {
   }
   const hem = Math.round(-0.9 * Math.sin(F.ph * TAU * 2 - 0.4));
   sh.stamp(liftHem(nudge(HIPS, [5, 9, 0, 15], hem), 7, V.hem, 6), sx, P[1], 5, { ax: 7, ay: 7, ...GREEN });
-  sh.stamp(CHEST, sx + Math.round(Math.sin(F.ph * TAU) * 0.6), C[1], 5.1, { ax: 7, ay: 3, ...GREEN });
+  // owner: "her torso still jitters too much" (toward us): the chest no longer jogs a pixel on its own, and it rides the hips
+  // as one block (its height = the hips' rounded row + the rounded spine), so chest and skirt never pop on different frames
+  const cyF = Math.round(P[1]) + Math.round(C[1] - P[1]);
+  sh.stamp(CHEST, sx, cyF, 5.1, { ax: 7, ay: 3, ...GREEN });
   const hN0 = [V.N[0], V.N[1] + by + Math.round(R.clamp((lag1.N[1] - sk.N[1]) * 0.8, -1, 1))];
   softFront(sh, hN0, 6, -(1 + 1.2 * (1 + Math.sin(F.ph * TAU * 2 - 2.2))), step);
   sh.stamp(FRONT_UP, hN0[0], hN0[1], 6, { ax: 8, ay: 17, body: "hair", fill: "hHo" });
@@ -415,7 +418,7 @@ const FOOT_B = [".aJlJa.", "aJJlJja", "ajJJjja", ".aaaaa."];               // a 
 const FOOT_BUP = [".aJlJa.", "ajlllja", ".aaaaa."];                           // lifted: the sole shows
 const drawBack = (sh, F) => {
   softSeam(sh);
-  const V = liftLegs(viewPose(F, BONES, -1, { sway: 0.2, shW: 8.2, hipW: 3.8, footW: 3.8 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
+  const V = liftLegs(viewPose(F, BONES, -1, { sway: 0, shW: 8.2, hipW: 3.8, footW: 3.8 })), { sk } = F, { P } = sk, by = Math.round(P[1]) - P[1], sx = V.sx;
   const [aN, aF] = V.arms;                                       // aN on screen-right (her right), aF screen-left (the bow)
   // owner: "from behind her left arm is behind the cape, it should be pretty hidden. Same with right, could be more
   // hidden." Both arms hang in close under the cape (drawn, at a lower depth); only the bow fist shows, at the cape's
@@ -463,7 +466,7 @@ const drawBack = (sh, F) => {
   }
   // the mantle (rows 7-14: the short shoulder capelet, the tunic's green) and the quiver over the cape; below the mantle
   // round 22's back drawing is already the cape: its rows are recoloured to the cape's green and the poly carries them on
-  sh.stamp(BK_MANT, sx, sk.C[1], 5.1, { ax: 9, ay: 11 });
+  sh.stamp(BK_MANT, sx, Math.round(P[1]) + Math.round(sk.C[1] - P[1]), 5.1, { ax: 9, ay: 11 });   // rides the hips as one block (owner: torso jitter)
   // the ponytail swings a beat behind the step, side to side
   const sw = Math.sin(F.ph * TAU - 1.2), tx = sw > 0.45 ? 1 : sw < -0.45 ? -1 : 0, ty = Math.sin(F.ph * TAU * 2 - 1.9) > 0.5 ? 1 : 0;
   // the ponytail: a chain from under the tie, its tip thrown 2-3 px side to side and lifted a beat after each step
@@ -587,8 +590,15 @@ const upsideDown = (sk) => {
 const elbowUp = (sk) => ((sk.p.draw || 0) > 0.8 && sk.eN[1] < sk.hdN[1] - 1.5 ? [`full draw with the elbow ${(sk.hdN[1] - sk.eN[1]).toFixed(1)} px above the drawing hand`] : []);
 const checkArm = (sk, B) => [...checkSide(sk, B), ...upsideDown(sk), ...elbowUp(sk)];
 const out = {}; export const PROBLEMS = [];
+// owner: "her torso still jitters too much" (toward / away): the side walk's bob (the hips ~2 px up and down, twice a
+// stride) made the whole torso jump a pixel on 4 of 8 frames; damped to 35% it was dead still (owner: "now it doesnt moove at
+// all?"). At 70% it is one clean 1-px bob: down as each foot lands, up while passing over it, the same both steps: every
+// point of the skeleton (and its lag copies) moves by the same amount, so nothing separates; the feet stay on the ground.
+const BOB_P0 = (() => { let t = 0; for (let f = 0; f < SIDE.walk.n; f++) t += R.frameAt(SIDE.walk, f, BONES).sk.P[1]; return t / SIDE.walk.n; })();
+const calmSk = (sk, k = 0.7) => { if (!sk) return sk; const dy = (sk.P[1] - BOB_P0) * (1 - k), o = { ...sk }; for (const key of Object.keys(sk)) { const v = sk[key]; if (Array.isArray(v) && v.length === 2 && typeof v[0] === "number") o[key] = [v[0], v[1] - dy]; } return o; };
+const calm = (F) => ({ ...F, sk: calmSk(F.sk), lag1: F.lag1 && calmSk(F.lag1), lag2: F.lag2 && calmSk(F.lag2) });
 for (const [name, drawView] of [["front", drawFront], ["back", drawBack]]) {
-  const b = bake({ w: 44, h: H, ox: 20.5, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { const V = drawView(sh, F); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
+  const b = bake({ w: 44, h: H, ox: 20.5, clip: SIDE.walk, bones: BONES, name, check: null, draw: (sh, F) => { const V = drawView(sh, calm(F)); for (const m of checkView(V)) PROBLEMS.push(`${name} ph ${F.ph.toFixed(2)}: ${m}`); } });
   out[name] = { ms: b.ms, frames: b.frames };
 }
 for (const [name, clip] of Object.entries(SIDE)) {

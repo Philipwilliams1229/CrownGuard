@@ -514,8 +514,16 @@ and pauldrons 0.5 in, trunk block 7.6 -> 7.1, skirt 7.2 -> 6.9, cape edge ~0.7 i
 Owner: "can you make them narrower still? dowsnt look like much changed." Done: toward / away ~15-20% slimmer (cloth span front ~20 -> ~17,
 back ~23 -> ~20; pauldrons and arms ~1.3 in a side, trunk block 14.2 -> 12, skirt 6.0 a side, cape edge ~2 in, stance 3.4). LESSON: a width
 change under ~3 px does not read to the owner; show a before | after pair. Republished (notes -hale-7.json).
+Then: "her torso still jitters too mcuh in that same one" -> measured: the torso jumped a whole pixel (up / down with the side walk's bob, and sideways from rounding) on 2-4 of 8 frames. The lead: end-on views have NO sway and no planted-foot shift; the chest / back mantle stamps ride the hips' rounded row (one block); `calm()` damps the bob to 35% about its mean for the front / back bakes (every skeleton point and its lags shifted alike, feet on the ground). Torso pixels changed between frames: front 1401 -> ~480, back 2109 -> ~420 a loop. RULE (end-on walks at 8 frames): a 0.5-px drift is a 1-px pop; keep the torso still and let legs, arms and cloth carry the walk.
 Owner: "were back in the pidgeon toed look. Just make them symmetrical"; the screen-right shoulder "too close in" toward us and "missing the
 dark line" away. Cause: the haft's butt covered the outer edge of one foot (only its inner half showed) and sway / weight-shift put the feet
 on fractional columns. Fix: toward / away hips and feet at +-4.5, no sway, whole-column mirror pair, 2 px gap; haft upright at 10.5 with grass
 beside the foot, the arm hanging straight (fist 8.6: no enclosed grass), its core wood brown; far pauldron 5.7 -> 6.6; the back right pauldron
 cut with its bottom navy row. RULE: toward / away a weapon's butt never overlaps a foot. Republished (notes -hale-8.json).
+Then: "ok but now it doesnt moove at all?" -> damped to 35% the torso was still; `calm` k 0.7 gives one clean 1-px bob (down at each footfall, up 3 frames while passing; both steps alike), torso as one block, still no side shift (a 1-px weight shift reads as a lean to one side only). RULE: steady is not still: keep a whole-block 1-px bob on the beat.
+Owner: "i want his body to sway still? ... legs super skinner, and they are not properly covered bu the skirt ... if we need to undo the last
+feet change thats fine"; "i said screen right for the shoulder but i meant screen left, the armored shoulder". Front / back legs, sway (0.1),
+weight shift and 3.4 stance restored from e5eef7e; kept: the haft beside the foot, arm straight, brown core, the back pauldron's line; each foot
+snapped to a whole column so its stamp is centred on its own shin under sway; the ARMORED pauldron toward us 6.2 -> 7.2, the cape-side back
+at 5.7. LESSON (lead): never trade the walk's motion or the legs' bulk for exact symmetry; compare legs against the last-seen version before
+publishing. Republished (notes -hale-9.json).
