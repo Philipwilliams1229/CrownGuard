@@ -191,8 +191,8 @@ const softHead = (sh, N, z, tx, ty) => {
   const hx = N[0], hy = N[1];
   // HAIR C: no ponytail. The knot sits low on the back of the head (KNOT_S, a beat of nothing: it rides the head); under it
   // one short loose wisp at the nape trails the step (its tip thrown back and down by half the old tail's throw)
-  const wr = [hx - 8, hy - 2.5], wt = [hx - 8.5 + tx * 0.45, hy + 0.5 + ty * 0.5];
-  sh.tube([wr, wt], [1.1, 0.8], "hHo", z, { body: "hair", weld: 2, lit: () => false });
+  const wr = [hx - 7.5, hy - 2.5], wt = [hx - 8 + tx * 0.5, hy + 0.5 + ty * 0.5];
+  sh.tube([wr, wt], [1.5, 1.1], "HHH", z);   // a 1-px strand inside its line
   sh.stamp(KNOT_S, hx, hy, z + 0.25, { ax: 10, ay: 7 });
   const fb = [hx - 3.5, hy - 14], fm = [hx - 5.2 + tx * 0.3, hy - 16 + ty * 0.2], ft = [hx - 7 + tx * 0.7, hy - 17.6 + ty * 0.4];   // a row up with the hat
   sh.tube([fb, fm], [1.5, 1.5], "cCC", z + 0.3, { lit: () => true });
@@ -345,9 +345,9 @@ const FRONT_HEAD = [
   ".aoHkaaSSSaasHha.",
   ".aoHkCiSSSCisHha.",
   ".aHHkSSSSsSssHha.",
-  "..aHakSSmSSsaHa..",
-  "..aHHaaSSsaaHHa..",
-  "...aHa.aSsa.aha..",
+  "...aakSSmSSsaa...",
+  ".....aaSSsaa.....",
+  ".......aSsa......",
   "......aSSsa......",
   "......asssa......",
 ];
@@ -357,13 +357,26 @@ const raiseFront = (rows) => [...rows.slice(1, 10), ".aoHkSSSSSSssHha.", ...rows
 const FRONT_UP = raiseFront(FRONT_HEAD), FRONT_BLINK = raiseFront(FRONT_BLINK0);
 // toward us: the feather stands up off the crown's right and trails back (up the screen it cannot go: it rakes to the
 // right and bobs), the ponytail hangs behind the head and swings out past her left jaw a beat after each step
+// HAIR C: the knot seen from the front, behind the head (its upper left hidden by the head, so the shade side shows)
+const KNOT_F = [
+  ".aaaa.",
+  "aHHHha",
+  "aHhhHa",
+  "ahHhha",
+  ".aaaa.",
+];
 const softFront = (sh, N, z, tx, ty) => {
   const hx = N[0], hy = N[1];
   const fb = [hx + 2, hy - 15], fm = [hx + 3.6 - tx * 0.2, hy - 17.2 + ty * 0.2], ft = [hx + 5 - tx * 0.45, hy - 18.6 + ty * 0.4];
   sh.tube([fb, fm], [1.5, 1.5], "cCC", z - 0.3, { lit: () => true });
   sh.tube([fm, ft], [1.5, 1.2], "rRR", z - 0.29, { lit: () => true });
-  const root = [hx + 4.5, hy - 5], mid = [hx + 5.5 - tx * 0.25, hy - 1.5], tip = [hx + 5.5 - tx * 0.6, hy + 1.5 + ty * 0.6];
-  sh.tube([root, mid, tip], [2, 1.9, 1.3], "hHh", z - 0.4, { body: "hair", weld: 5, lit: () => false });
+  // HAIR C toward us: no ponytail. The knot sits behind her head and peeks out past her left jaw, beside the neck, on the
+  // cowl's edge (it rides the head); a loose wisp slips from under it by the neck and another from her right temple lock,
+  // both a beat behind the step (tx swings -1 .. -3.4: centred here so they flick both ways)
+  sh.stamp(KNOT_F, hx, hy, z - 0.1, { ax: -3, ay: 5 });
+  const fl = -(tx + 2.2) * 0.7;
+  sh.tube([[hx + 4, hy - 2], [hx + 4 + fl, hy + 1 + ty * 0.5]], [1.5, 1.1], "HHH", z - 0.15);
+  sh.tube([[hx - 5.5, hy - 5], [hx - 5.8 + fl, hy - 2 + ty * 0.5]], [1.5, 1.1], "ooo", z - 0.15);
 };
 // owner: "she rocks just a bit too much side to side in the towards and away walking": view sway 0.55 -> 0.2, the shift over
 // the planted foot x0.4, the cape's side swing halved toward us and from behind, the back mantle no longer jogs on its own
@@ -514,7 +527,7 @@ const drawBack = (sh, F) => {
   // flick a beat behind the step: thrown out to the side the swing goes, lifted a pixel after each footfall
   for (const [x0, k] of [[-4.5, 1], [3, 1]]) {
     const r0 = [nx + x0, ny - 1 + late], t0 = [nx + x0 + (x0 < 0 ? -0.5 : 0.5) + sw * 1.4 * k, ny + 2.5 + late + s2 * 0.6];
-    sh.tube([r0, t0], [1.6, 1.2], x0 < 0 ? "hHo" : "hHH", 5.6, { lit: () => true });
+    sh.tube([r0, t0], [1.5, 1.1], x0 < 0 ? "ooo" : "HHH", 5.6);   // a 1-px strand inside its line: lit on the left, the body tone on the right
   }
   sh.stamp(nudge(BK_HEAD, BK_TIP, Math.sin(F.ph * TAU * 2 - 1.9) < -0.35 ? 1 : 0), V.N[0], V.N[1] + by + late, 6, { ax: 7, ay: 18 });
   return V;

@@ -180,8 +180,10 @@ const BOW_R = [1.5, 2, 2.2, 2, 1.5];
 // tx / ty: how far the tips are thrown back / down this frame
 const softHead = (sh, N, z, tx, ty) => {
   const hx = N[0], hy = N[1];
-  const root = [hx - 5.5, hy - 4], mid = [hx - 6 + tx * 0.45, hy - 1 + ty * 0.4], tip = [hx - 6.5 + tx, hy + 2 + ty];
-  sh.tube([root, mid, tip], [2.1, 2, 1.3], "hHo", z, { body: "hair", weld: 5, lit: (u) => u < 0.4 });
+  // version D (loose waves): no tied tail; the hair falls behind the ear to just past the shoulder in a fuller lock, a wave
+  // in it (in, then out), the end curling back; it trails the step as the old tail did
+  const root = [hx - 5.5, hy - 4.5], m1 = [hx - 6.3 + tx * 0.3, hy - 1 + ty * 0.3], m2 = [hx - 5.6 + tx * 0.6, hy + 2 + ty * 0.6], tip = [hx - 7 + tx, hy + 4.5 + ty];
+  sh.tube([root, m1, m2, tip], [2.4, 2.3, 2, 1.4], "hHo", z, { body: "hair", weld: 5, lit: (u) => u < 0.35 });
   const fb = [hx - 3.5, hy - 14], fm = [hx - 5.2 + tx * 0.3, hy - 16 + ty * 0.2], ft = [hx - 7 + tx * 0.7, hy - 17.6 + ty * 0.4];   // a row up with the hat
   sh.tube([fb, fm], [1.5, 1.5], "cCC", z + 0.3, { lit: () => true });
   sh.tube([fm, ft], [1.5, 1.2], "rRR", z + 0.31, { lit: () => true });
@@ -449,6 +451,38 @@ for (const [j, r] of [[11, "aooHHHHHHhha"], [12, "aooHHHHHHhha"], [13, "aooHHHHH
 // the hat a row higher (owner): a hair row opens under the hat's rim (the head grows by a row; anchor row 18)
 BK_HEAD.splice(11, 0, BK_HEAD[11]);
 const BK_TIP = [0, 2, 10, 14];        // the feather's tip (stamp rows / cols)
+// VERSION D from behind: the flat disc becomes a wavy mass of three locks (lit on the upper left of each, a dark between them,
+// the seams drifting in an S as the hair falls), covering the back of the head, the tie gone, falling over the top of the
+// cowl to just past the shoulders, the three ends parting and curling out. BK_HEAD padded one column on the left (anchor
+// col 8); rows 11-24 are the hair (stamp col 0 = the column left of the old disc; the two right columns of rows 11-17 keep
+// the approved pixels). The right lock's line never passes the quiver's edge; the left never reaches the bow fist.
+const BK_D_HAIR = [
+  "..aoooHHHHhhha",   // 11
+  ".aooHHHoHHHhha",   // 12
+  ".aoHHhhooHHhha",   // 13
+  "aoHHhhHHHHhhha",   // 14
+  "aHHhhoHHhhoHha",   // 15
+  "aHhhaoHHhhoHha",   // 16
+  "aoHhaHHhhaHHha",   // 17
+  "aHHhaHHhaaHhha",   // 18
+  ".aHha.aHhaoHha",   // 19
+  "aoHha.aHa.aHha",   // 20
+  "aHha..aHa..aHa",   // 21
+  "aHa...aha..aha",   // 22
+  "aa.....a....aa",   // 23
+  "..............",   // 24
+];
+const BK_D = (() => {
+  const g = BK_HEAD.map((r) => "." + r);
+  return [...g.slice(0, 11), ...BK_D_HAIR.map((h, k) => h + (11 + k <= 17 ? g[11 + k].slice(14) : ".."))];
+})();
+const BK_D_TIP = [BK_TIP[0], BK_TIP[1], BK_TIP[2] + 1, BK_TIP[3] + 1];
+// the ends (rows 20-23) swing 1 px side to side a beat behind the step, the three locks out of step; the left lock only
+// swings inward (the bow fist is a pixel past it), the right only inward (the quiver's edge)
+const backHairD = (ph) => {
+  const q = (v) => (v > 0.45 ? 1 : v < -0.45 ? -1 : 0), sl = q(Math.sin(ph * TAU - 1.2)), sm = q(Math.sin(ph * TAU - 1.9)), sr = q(Math.sin(ph * TAU - 2.6));
+  return nudge(nudge(nudge(BK_D, [20, 23, 0, 4], Math.max(0, sl)), [20, 23, 5, 9], sm), [20, 23, 10, 13], Math.min(0, sr));
+};
 const BK_BODY = (() => {
   const rows = cut(BK0, { 10: [23, 28], 11: [23, 28], 12: [23, 28], 13: [23, 28], 14: [23, 28], 15: [23, 28], 16: [23, 28], 17: [8, 28], 18: [8, 28], 19: [8, 28], 20: [8, 28], 21: [8, 28], 22: [10, 26], 23: [10, 26], 24: [10, 26], 25: [10, 26], 26: [9, 26], 27: [9, 26], 28: [10, 25], 29: [10, 26], 30: [10, 26], 31: [10, 26], 32: [10, 26], 33: [10, 26], 34: [10, 26], 35: [10, 26], 36: [10, 26], 37: [10, 26], 38: [10, 26] });   // x0 = 8, y0 = 10 (the quiver's fletchings stand from row 10)
   // the ponytail is its own stamp: under it, the mantle (light on the left, as the light falls)
@@ -519,9 +553,9 @@ const drawBack = (sh, F) => {
   const sw = Math.sin(F.ph * TAU - 1.2), tx = sw > 0.45 ? 1 : sw < -0.45 ? -1 : 0, ty = Math.sin(F.ph * TAU * 2 - 1.9) > 0.5 ? 1 : 0;
   // the ponytail: a chain from under the tie, its tip thrown 2-3 px side to side and lifted a beat after each step
   const s2 = Math.sin(F.ph * TAU * 2 - 1.9), nx = V.N[0], ny = V.N[1] + by;
-  sh.tube([[nx, ny - 0.5 + Math.round(R.clamp((F.lag1.N[1] - sk.N[1]) * 0.8, -1, 1))], [nx + sw * 1.2, ny + 2.5 + s2 * 0.4], [nx + sw * 2.6, ny + 5.5 + s2]], [1.6, 1.6, 1.1], "hHo", 5.6, { lit: (u) => u < 0.4 });
+  // version D: no ponytail chain; the loose hair is in the head stamp (BK_D), its ends swinging (backHairD)
   const late = Math.round(R.clamp((F.lag1.N[1] - sk.N[1]) * 0.8, -1, 1));
-  sh.stamp(nudge(BK_HEAD, BK_TIP, Math.sin(F.ph * TAU * 2 - 1.9) < -0.35 ? 1 : 0), V.N[0], V.N[1] + by + late, 6, { ax: 7, ay: 18 });
+  sh.stamp(nudge(backHairD(F.ph), BK_D_TIP, Math.sin(F.ph * TAU * 2 - 1.9) < -0.35 ? 1 : 0), V.N[0], V.N[1] + by + late, 6, { ax: 8, ay: 18 });
   return V;
 };
 
