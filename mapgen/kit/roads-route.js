@@ -19,10 +19,23 @@ const INF = 1e9;
 // what a cell is (kind grid): 0 land, 1 river, 2 lake, 3 sea, 4 barred land (glacier, the volcano's cone)
 export const CK = { LAND: 0, RIVER: 1, LAKE: 2, SEA: 3, BAR: 4 };
 
+// the named places' ground (their claims' boxes + 24 units): their streets, gates and walls are laid on the march as it
+// runs today, so the step rule below leaves the road alone there
+function placeBoxes(W) {
+  const out = [];
+  for (const c of W.claims || []) {
+    if (!String(c.owner || "").startsWith("place:")) continue;
+    let b = c.rect ? c.rect.slice() : c.pts ? [Infinity, Infinity, -Infinity, -Infinity] : c.r ? [c.x - c.r, c.y - c.r, c.x + c.r, c.y + c.r] : null;
+    if (c.pts) for (const [x, y] of c.pts) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
+    if (b) out.push([b[0] - 24, b[1] - 24, b[2] + 24, b[3] + 24]);
+  }
+  return out;
+}
 export function costGrid(W) {
   if (W._rc) return W._rc;
   const n = GW * GH, cost = new Float32Array(n), kind = new Uint8Array(n), riv = new Int16Array(n).fill(-1);
   const g = W.grid, gw = g.w;
+  const PB = placeBoxes(W);
   const cellOf = (x, y) => Math.max(0, Math.min(g.h - 1, Math.floor(y - g.y0))) * gw + Math.max(0, Math.min(gw - 1, Math.floor(x - g.x0)));
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
     const x = i * CELL, y = j * CELL, k = j * GW + i, kk = cellOf(x, y);
@@ -44,6 +57,10 @@ export function costGrid(W) {
     // slope: dH per unit; gentle ground is cheap, a scarp or a mountainside dear, a cliff nearly barred
     const nx = W.NX[kk], ny = W.NY[kk], nz = Math.sqrt(Math.max(0.0025, 1 - nx * nx - ny * ny)), s = Math.hypot(nx, ny) / nz;
     c += 5 * s * s + 120 * sstep(0.8, 1.5, s);
+    // (owner note 8, 2026-12-14) the plateau's steps: a road keeps ~8 units back from a step's face (top lip and foot
+    // alike), so it never runs along the edge; crossing the band to climb a step costs only its short width
+    // (not on a named place's ground: placeBoxes)
+    if (W.RV && W.RH) { const rv = Math.abs(W.RV[kk]), rh = W.RH[kk]; if (rv < rh + 9 && !PB.some((q) => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3])) c += 3.2 * sstep(rh + 9, rh + 2, rv); }
     // the shore: keep a few units in from the sea
     const sh = W.shore[kk]; if (sh < 4) c += 2.5 * sstep(4, 0.5, sh);
     // a little height (the low road round, not over, when it costs little more) and a gentle world noise
