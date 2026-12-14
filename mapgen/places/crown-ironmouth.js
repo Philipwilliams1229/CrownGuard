@@ -177,9 +177,27 @@ function gateFlat(g, lw) {
   return cached(`im:ghf:${g.aw}:${g.p}:${g.tw}:${g.bh}:${g.th}:${g.tiltL}:${g.tiltR}:${g.plinth ? 1 : 0}:${g.foff || 0}:${lw ? 1 : 0}`, () => {
     const { aw, p, tw, bh, th, tiltL, tiltR, plinth } = g;
     const Wd = 2 * tw + 2 * p + aw, dn = Math.max(0, tiltL, tiltR) + (plinth ? 1 : 0), up = Math.max(0, -tiltL, -tiltR);
-    const H = th + up + dn + 4, F = H - 1 - dn;                       // F: the block's foot row (the road's level)
+    const H = th + up + dn + 9, F = H - 1 - dn;                       // F: the block's foot row (the road's level); 9 rows over
+                                                                      // the towers' tops for their open fighting decks
     const s = sprite(Wd + 2, H, (Wd >> 1) + 1, F), X = 1;
     const litW = (i, i0, i1) => (lw ? i === i0 : i === i1) ? 0.86 : (lw ? i === i1 : i === i0) ? 0.24 : 0.58;
+    // a FIGHTING DECK on top of a face whose coping row is `top` (painted r5 note 3: "the walls have the space on top for
+    // dudes to walk ... the gates are missing that"): seen from the south, the flagged walk (the curtain walk's lit tone,
+    // a joint every unit) recedes D rows behind the coping, a row of shade at the foot of the back parapet; merlons on the
+    // front edge (one row, every other pair, the deck showing between them), the back parapet's south face and its merlons
+    // beyond; side parapets one px at each end (none on the block, whose ends meet the towers)
+    const deck = (i0, i1, top, D, open) => {
+      for (let i = i0; i <= i1; i++) {
+        for (let d = 1; d <= D; d++) {
+          const side = !open && (i === i0 || i === i1);
+          const t = side ? litW(i, i0, i1) * 0.8 + 0.12 : d === D ? 0.6 : ((i - i0) % 4 === 3 ? 0.62 : 0.8);
+          put(s, X + i, top - d, STONE, t);
+        }
+        put(s, X + i, top - D - 1, STONE, 0.56);                            // the back parapet's face
+        if (((i - i0) % 3) !== 2) put(s, X + i, top - D - 2, STONE, 0.86);   // its merlons
+        if (((i - i0) % 3) !== 2) put(s, X + i, top - 1, STONE, i === i0 && lw ? 0.95 : 0.84);   // the front merlons
+      }
+    };
     // the flanking towers (drawn first; the block's front stands flush between them)
     for (const [i0, tilt] of [[0, tiltL], [Wd - tw, tiltR]]) {
       const i1 = i0 + tw - 1, foot = F + tilt, top = foot - th;
@@ -191,7 +209,7 @@ function gateFlat(g, lw) {
         if (j === foot) t -= 0.16;                                       // the footing in its own shade
         put(s, X + i, j, STONE, t);
       }
-      for (let i = i0; i <= i1; i += 2) put(s, X + i, top - 1, STONE, i === i0 && lw ? 0.95 : 0.82);   // merlons
+      deck(i0, i1, top, 3);                                              // an open top to stand on, crenellated round
       const mx = i0 + (tw >> 1);                                         // two arrow slits, one over the other
       for (const sj of [top + 5, top + 11]) if (sj < foot - 2) { sset(s, X + mx, sj, VAULT, 0.05); sset(s, X + mx, sj + 1, VAULT, 0.05); }
       if (plinth) for (let i = i0 - 1; i <= i1 + 1; i++) for (let j = foot - 1; j <= foot + 1; j++) {
@@ -206,7 +224,7 @@ function gateFlat(g, lw) {
       if (j > btop + 3 && (j - btop) % 3 === 0 && ((i + j) % 5 === 0)) t -= 0.08;
       put(s, X + i, j, STONE, t);
     }
-    for (let i = b0 + 1; i < b1; i += 2) put(s, X + i, btop - 1, STONE, 0.84);                    // its merlons
+    deck(b0, b1, btop, 4, true);                                       // the fighting deck over the arch
     // the tower nearer the sun throws a 1-px shade down the block's edge beside the far tower
     for (let j = btop + 2; j <= F; j++) put(s, X + (lw ? b1 : b0), j, STONE, 0.4);
     // the arch: a round head on short jambs (the opening a little wider than tall, as the road asks)
