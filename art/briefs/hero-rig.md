@@ -484,3 +484,5 @@ draws over the cape (z 0.7). The sweep's away legs were already the walk-away le
 Then (owner, relayed by the Hale session: "pixels that go towards the middle when his foot hits the ground. Makes him look
 pidgeon toed. Aldric has the same issue"): the planted end-on stamps FOOT_F2 / HEEL are 9 wide on ax 4 (were 8, reaching a
 column further inward on the screen-right foot), as Hale's. 0 problems.
+Owner: "lighten up the steel, and yes feet look good! almost there. A little less wide overall in the front and back views." (the legs' steel
+back to Hale's lighter tones; front / back 2-3 px narrower, still one solid block).
