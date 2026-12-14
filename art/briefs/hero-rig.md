@@ -478,3 +478,6 @@ wind-up "looks like it goes under his cape"; the sweep's away frames' legs "back
 taken from Aldric (FOOT_F2, HEEL) are 8 wide on ax 4 and used for both feet, so one foot reaches a pixel inward; fix: 9-wide stamps on ax 4
 (symmetric about the shin). RULE: an end-on foot stamp used for both feet is an ODD width centred on the shin. The halberd pointing away
 draws over the cape (z 0.7). The sweep's away legs were already the walk-away legs; asked the owner. Fix sent to Aldric's session.
+Then (owner, relayed by the Hale session: "pixels that go towards the middle when his foot hits the ground. Makes him look
+pidgeon toed. Aldric has the same issue"): the planted end-on stamps FOOT_F2 / HEEL are 9 wide on ax 4 (were 8, reaching a
+column further inward on the screen-right foot), as Hale's. 0 problems.

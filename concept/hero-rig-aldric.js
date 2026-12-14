@@ -309,9 +309,11 @@ export const drawSide = (sh, F, o = {}) => {
 };
 
 // ---- the views (fig-knight-views.js): s = +1 toward us, -1 away. His right (the sword) is screen-left toward us ----
-const FOOT_F2 = [".aaNNaa.", "aNNNNNNa", "anNNNNna", "aaaaaaaa"];   // toward us: the rounded toe cap, wider than the greave
+// planted end-on feet are 9 wide on ax 4, centred under the shin (owner, via the Hale session: "pixels that go towards the
+// middle when his foot hits the ground. Makes him look pidgeon toed. Aldric has the same issue"; they were 8 wide on ax 4)
+const FOOT_F2 = [".aaNNNaa.", "aNNNNNNNa", "anNNNNNna", "aaaaaaaaa"];   // toward us: the rounded toe cap, wider than the greave
 const FOOT_F2U = [".aNNNa.", "anNNNNa", ".aaaaa."];                    // a lifted foot: higher, a touch smaller
-const HEEL = [".aannaa.", "annnnnna", "anNnnnna", "aaaaaaaa"];   // from behind: the heel
+const HEEL = [".aannnaa.", "annnnnnna", "anNnnnnna", "aaaaaaaaa"];   // from behind: the heel
 const HEEL_U = [".annna.", "annnnna", ".aaaaa."];
 const drawView = (sh, F, s) => {
   sh.gy = (y) => sh.h - 3.5 + y;
