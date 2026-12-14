@@ -1,0 +1,164 @@
+{
+ "r3_bomb_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/bomber_throw_loop.webp"
+ },
+ "r3_alch_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/bomber_alch_loop.webp"
+ },
+ "r3_bomb_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_bomber_throw_strip.png"
+ },
+ "r3_bomb_looks": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/bomber_looks.png"
+ },
+ "r3_musk_plain": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/musk_plain_loop.webp"
+ },
+ "r3_musk_sharp": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/musk_sharp_loop.webp"
+ },
+ "r3_musk_grape": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/musk_grape_loop.webp"
+ },
+ "r3_musk_aims": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/musk_aims.png"
+ },
+ "r3_musk_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_musk_shot0_strip.png"
+ },
+ "r3_smith_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/smith_hammer_loop.webp"
+ },
+ "r3_smith_hall": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/smith_hall_new.png"
+ },
+ "r3_smith_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_smith_hammer_strip.png"
+ },
+ "r3_clerk_pay": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/clerk_pay_loop.webp"
+ },
+ "r3_clerk_write": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/clerk_write_loop.webp"
+ },
+ "r3_watch_glass": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/watch_glass_loop.webp"
+ },
+ "r3_stander_looks": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/stander_looks.png"
+ },
+ "r3_clerk_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_stander_pay_strip.png"
+ },
+ "r3_watch_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_stander_glass_strip.png"
+ },
+ "r3_mage_cast": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/mage_cast_loop.webp"
+ },
+ "r3_mage_cast1": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/mage_cast1_loop.webp"
+ },
+ "r3_mage_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_mage_cast_strip.png"
+ },
+ "r3_mage_line": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/mage_1x2x.png"
+ },
+ "r3_priest_bless": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/priest_bless_loop.webp"
+ },
+ "r3_priest_held": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/priest_held_loop.webp"
+ },
+ "r3_priest_hall": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/priest_hall_pair.png"
+ },
+ "r3_priest_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_priest_bless_strip.png"
+ },
+ "r3_mist_cast": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/mistress_cast_loop.webp"
+ },
+ "r3_mist_call": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/mistress_call_loop.webp"
+ },
+ "r3_mist_bird": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/mistress_bird_fix.png"
+ },
+ "r3_mist_looks": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/mistress_looks.png"
+ },
+ "r3_mist_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_mistress_cast_strip.png"
+ },
+ "r3_drum_play": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/drum_play_loop.webp"
+ },
+ "r3_drum_bass": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/drum_bass_loop.webp"
+ },
+ "r3_drum_kettle": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/drum_kettle_loop.webp"
+ },
+ "r3_drum_major": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/drum_major_loop.webp"
+ },
+ "r3_drum_hall": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/drummer_hall_new.png"
+ },
+ "r3_drum_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_drummer_play_strip.png"
+ },
+ "r3_her_fife": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/herald_fife_loop.webp"
+ },
+ "r3_her_trumpet": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/herald_trumpet_loop.webp"
+ },
+ "r3_her_horn": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/herald_horn_loop.webp"
+ },
+ "r3_her_looks": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/herald_looks.png"
+ },
+ "r3_her_tstrip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_herald_playTrumpet_strip.png"
+ },
+ "r3_her_hstrip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_herald_playHorn_strip.png"
+ },
+ "r3_b_run": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/builder_runH_loop.webp"
+ },
+ "r3_b_hand": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/builder_hand_loop.webp"
+ },
+ "r3_b_hammer": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/builder_hammer_loop.webp"
+ },
+ "r3_b_cheer": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/builder_cheer_loop.webp"
+ },
+ "r3_b_family": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/builder_family.png"
+ },
+ "r3_e_load": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/eng_load_loop.webp"
+ },
+ "r3_e_wheel": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/eng_wheel_loop.webp"
+ },
+ "r3_e_bow": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/eng_bow_loop.webp"
+ },
+ "r3_e_hall": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/engineer_hall_rig.png"
+ },
+ "r3_e_spk": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/engineer_spk_rig.png"
+ },
+ "r3_e_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out/s_engineer_winchLoad_strip.png"
+ }
+}

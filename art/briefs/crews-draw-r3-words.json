@@ -1,0 +1,477 @@
+{
+ "title": "Tower crews round 3",
+ "prefix": "r3_",
+ "pixel": true,
+ "base": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out",
+ "eyebrow": "Crownguard tower crews, round 3: everyone else",
+ "h1": "The rest of the tower crews in the new style",
+ "intro": [
+  "You said the bowman was good enough and to go for the other crew. Here they all are, each drawn by his own artist on the game's skeleton in the heroes' style, at a soldier's size like the bowman: the mage, the priest, the smith, the bombardier and the alchemist, the musketeer, the falconer, the Gold Works clerk and the River Watch watchman, the drummer, the herald, the build crew, and the engineer.",
+  "Every playing picture shows TODAY on the left and NEW on the right, side by side and in step, big on top and at game size underneath. They play at half speed. The long strips under them are the new man's frames one by one, for drawing on.",
+  "Not in the game yet: nothing changes on the board until you sign a crewman off. Then I wire him in the way the bowman went in, and he still goes back to the old drawing when the \"New heroes\" switch is off.",
+  "One crewman is not here: the hooded master at the Assassin's Covert. Since your 2026-11-22 call nothing draws him any more (the Covert shows only its blades), so there was nothing to redraw."
+ ],
+ "sections": [
+  {
+   "title": "1. The bombardier (Powder Works) and the alchemist (Gold Works)",
+   "text": [
+    "The same man in two trades. He pulls a charge from his satchel, lights the fuse, cocks his arm back and lobs it. His throwing arm stays in front of his face the whole way. The alchemist has his own beard, hood and flask, and leaves out the match."
+   ],
+   "weak": [
+    "He lets go lower than today's man (he is smaller), so the shell will start about a hand lower. I move the game's start point to his hand when I wire him in.",
+    "On frames 4 to 6 his raised far fist can read a little like a thumbs-up."
+   ],
+   "pics": [
+    {
+     "id": "bomb_loop",
+     "file": "bomber_throw_loop.webp",
+     "title": "Throw: today | new"
+    },
+    {
+     "id": "alch_loop",
+     "file": "bomber_alch_loop.webp",
+     "title": "Alchemist: today | new"
+    },
+    {
+     "id": "bomb_strip",
+     "file": "s_bomber_throw_strip.png",
+     "title": "New throw, all 14 frames (he lets go on the 8th)",
+     "wide": true
+    },
+    {
+     "id": "bomb_looks",
+     "file": "bomber_looks.png",
+     "title": "Both looks beside today's and the bowman"
+    }
+   ]
+  },
+  {
+   "title": "2. The musketeer (Powder Works)",
+   "text": [
+    "He brings the butt to his shoulder and his cheek to the stock, fires, lowers the gun, rams the next ball home with the butt on the ground, primes the pan and raises it again. Nothing crosses his face. He aims at every angle like the bowman, with all three guns: the plain musket, the Sharpshooters' long gun with its scope and forked rest, and the Grapeshot Crew's bell-mouthed gun."
+   ],
+   "weak": [
+    "The ramrod is a bright steel line: clear at double size, only a flicker at game size.",
+    "At the steepest up aims the barrel climbs near his hat brim; at the steepest down aims the stock rises under his beard.",
+    "The long gun's rest still stands in front of the bombardier on the Sharpshooters' form."
+   ],
+   "pics": [
+    {
+     "id": "musk_plain",
+     "file": "musk_plain_loop.webp",
+     "title": "Musket: today | new"
+    },
+    {
+     "id": "musk_sharp",
+     "file": "musk_sharp_loop.webp",
+     "title": "Sharpshooters' long gun: today | new"
+    },
+    {
+     "id": "musk_grape",
+     "file": "musk_grape_loop.webp",
+     "title": "Grapeshot gun: today | new"
+    },
+    {
+     "id": "musk_aims",
+     "file": "musk_aims.png",
+     "title": "Firing at every aim, 70 up to 70 down",
+     "wide": true
+    },
+    {
+     "id": "musk_strip",
+     "file": "s_musk_shot0_strip.png",
+     "title": "New shot, all 16 frames (the kick is the 3rd)",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "3. The smith (Trapsmith)",
+   "text": [
+    "He lifts the hammer, holds it at the top and brings it down flat on the iron; the far hand holds the tongs still. He is in a slate-blue shirt and a dark apron now, so he no longer melts into the brown timber."
+   ],
+   "weak": [
+    "His far arm hides behind him: only the fist and the thin tongs show, faint over the grey anvil.",
+    "His knees bend as he drops into the blow (on purpose)."
+   ],
+   "pics": [
+    {
+     "id": "smith_loop",
+     "file": "smith_hammer_loop.webp",
+     "title": "Hammer: today | new"
+    },
+    {
+     "id": "smith_hall",
+     "file": "smith_hall_new.png",
+     "title": "On his hall: today, then the new man lifting, at the top and striking"
+    },
+    {
+     "id": "smith_strip",
+     "file": "s_smith_hammer_strip.png",
+     "title": "New hammer, all 12 frames (the strike is the 7th)",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "4. The Gold Works clerk and the River Watch watchman",
+   "text": [
+    "One man, two trades. The clerk writes in a red ledger, flips pages and catches the coin when the hall pays; the watchman looks about and raises his spyglass. A quill and a bigger ledger make the clerk read at game size."
+   ],
+   "weak": [
+    "When the clerk takes the quill from his hat and puts it back, his arm crosses his whole face for two frames.",
+    "In the coin catch his sleeve covers his mouth.",
+    "The watchman's darkest coat (the River Watch's last forms) reads very dark under the chin."
+   ],
+   "pics": [
+    {
+     "id": "clerk_pay",
+     "file": "clerk_pay_loop.webp",
+     "title": "Clerk catches the pay: today | new"
+    },
+    {
+     "id": "clerk_write",
+     "file": "clerk_write_loop.webp",
+     "title": "Clerk writes: today | new"
+    },
+    {
+     "id": "watch_glass",
+     "file": "watch_glass_loop.webp",
+     "title": "Watchman's spyglass: today | new"
+    },
+    {
+     "id": "stander_looks",
+     "file": "stander_looks.png",
+     "title": "The clerk and the watchman's three coats"
+    },
+    {
+     "id": "clerk_strip",
+     "file": "s_stander_pay_strip.png",
+     "title": "New coin catch, all 14 frames",
+     "wide": true
+    },
+    {
+     "id": "watch_strip",
+     "file": "s_stander_glass_strip.png",
+     "title": "New spyglass, all 14 frames",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "5. The mage (Wizard Spire, and the castle's Court Wizards)",
+   "text": [
+    "His staff stays planted on the ground while he gathers the spell; it leaves the ground only for the cast. The orb still leaves the tip of the staff at exactly today's point. He comes in all three levels (the staff, hat and beard grow) and every robe colour of the Spire's forms."
+   ],
+   "weak": [
+    "He is smaller than today's, so about 10 px less of him shows above the Spire's parapet; the level-1 apprentice shows little more than hat and face.",
+    "The staff's fork, tilted, reads as a small crooked Y at game size."
+   ],
+   "pics": [
+    {
+     "id": "mage_cast",
+     "file": "mage_cast_loop.webp",
+     "title": "Cast, level 3: today | new"
+    },
+    {
+     "id": "mage_cast1",
+     "file": "mage_cast1_loop.webp",
+     "title": "Cast, level 1: today | new"
+    },
+    {
+     "id": "mage_strip",
+     "file": "s_mage_cast_strip.png",
+     "title": "New cast, all 14 frames (the orb leaves on the 8th)",
+     "wide": true
+    },
+    {
+     "id": "mage_line",
+     "file": "mage_1x2x.png",
+     "title": "Today's three, the bowman, then the new ones"
+    }
+   ]
+  },
+  {
+   "title": "6. The priest (Warden Mage)",
+   "text": [
+    "He raises his open hand to bless and holds it out while the ward is up. The crosses on today's robe and stole are gone, and the charm on his staff is a round gem."
+   ],
+   "weak": [
+    "He is slimmer, with a taller hat, than the bowman.",
+    "Both fists on the staff at rest read a little busy at game size."
+   ],
+   "pics": [
+    {
+     "id": "priest_bless",
+     "file": "priest_bless_loop.webp",
+     "title": "Bless: today | new"
+    },
+    {
+     "id": "priest_held",
+     "file": "priest_held_loop.webp",
+     "title": "Holding the ward: today | new"
+    },
+    {
+     "id": "priest_hall",
+     "file": "priest_hall_pair.png",
+     "title": "On his hall: today, then the new man on four forms",
+     "wide": true
+    },
+    {
+     "id": "priest_strip",
+     "file": "s_priest_bless_strip.png",
+     "title": "New bless, all 10 frames",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "7. The falconer (Falconry)",
+   "text": [
+    "She holds the hawk on a long pale glove, swings her fist down and throws the bird off, and raises the glove to call it back. The glove is lighter than her coat and the hawk so it still shows with the bird on it (I sent it back once: it read as a flat plank)."
+   ],
+   "weak": [
+    "Today's hawk was made for a bigger falconer: on her it looks big, from her head to her waist.",
+    "The glove arm is still a fairly plain pale bar at game size."
+   ],
+   "pics": [
+    {
+     "id": "mist_cast",
+     "file": "mistress_cast_loop.webp",
+     "title": "Throwing the bird: today | new"
+    },
+    {
+     "id": "mist_call",
+     "file": "mistress_call_loop.webp",
+     "title": "Calling: today | new"
+    },
+    {
+     "id": "mist_bird",
+     "file": "mistress_bird_fix.png",
+     "title": "With today's hawk on the glove"
+    },
+    {
+     "id": "mist_looks",
+     "file": "mistress_looks.png",
+     "title": "Her three looks beside today's and the bowman"
+    },
+    {
+     "id": "mist_strip",
+     "file": "s_mistress_cast_strip.png",
+     "title": "New throw, all 14 frames (the bird leaves on the 9th)",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "8. The drummer (King's Band)",
+   "text": [
+    "Four parts, each with its own drum and hat: the side drum, the bass drum, the kettle drums and the drum major with his mace. They all strike on the band's beat, as today."
+   ],
+   "weak": [
+    "On the strike the pale stick lies on the pale drum skin.",
+    "On the kettles the raised far mallet passes just in front of his mouth.",
+    "The tricorn hat reads as a dark cap at game size."
+   ],
+   "pics": [
+    {
+     "id": "drum_play",
+     "file": "drum_play_loop.webp",
+     "title": "Side drum: today | new"
+    },
+    {
+     "id": "drum_bass",
+     "file": "drum_bass_loop.webp",
+     "title": "Bass drum: today | new"
+    },
+    {
+     "id": "drum_kettle",
+     "file": "drum_kettle_loop.webp",
+     "title": "Kettle drums: today | new"
+    },
+    {
+     "id": "drum_major",
+     "file": "drum_major_loop.webp",
+     "title": "Drum major: today | new"
+    },
+    {
+     "id": "drum_hall",
+     "file": "drummer_hall_new.png",
+     "title": "Standing on the bandstand's forms",
+     "wide": true
+    },
+    {
+     "id": "drum_strip",
+     "file": "s_drummer_play_strip.png",
+     "title": "New side drum, all 12 frames",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "9. The herald (King's Band)",
+   "text": [
+    "Three parts: the fife, the long fanfare trumpet with its banner, and the war horn on its stand. His playing arms come up in front of his face. The banner carries a plain gold chevron (today's crossed belts made an X on his chest, so they are one sash now). I sent the trumpet back once: it had come out as a thin squiggle."
+   ],
+   "weak": [
+    "On the fife and the horn his two arms read as one dark lump at the chin at game size.",
+    "The horn player is the same build as the others (today he is a bigger man); his fur mantle gives the bulk."
+   ],
+   "pics": [
+    {
+     "id": "her_fife",
+     "file": "herald_fife_loop.webp",
+     "title": "Fife: today | new"
+    },
+    {
+     "id": "her_trumpet",
+     "file": "herald_trumpet_loop.webp",
+     "title": "Trumpet: today | new"
+    },
+    {
+     "id": "her_horn",
+     "file": "herald_horn_loop.webp",
+     "title": "War horn: today | new"
+    },
+    {
+     "id": "her_looks",
+     "file": "herald_looks.png",
+     "title": "His looks"
+    },
+    {
+     "id": "her_tstrip",
+     "file": "s_herald_playTrumpet_strip.png",
+     "title": "New trumpet, all 8 frames",
+     "wide": true
+    },
+    {
+     "id": "her_hstrip",
+     "file": "s_herald_playHorn_strip.png",
+     "title": "New horn, all 8 frames",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "10. The build crew (they raise every tower)",
+   "text": [
+    "The mason (pale hood, long apron, mallet), the hod carrier (flat cap) and the setter (red knitted cap). Every running, carrying, heaving, hammering, jumping and cheering move is drawn. Their fists now stay within reach, so no arm is pulled across a face."
+   ],
+   "weak": [
+    "The mason's pale hood can read as white hair or a beard at game size.",
+    "They are greyer and a little darker than today's khaki men (to match the bowman).",
+    "In the hod's heave his head sits low between his raised arms."
+   ],
+   "pics": [
+    {
+     "id": "b_run",
+     "file": "builder_runH_loop.webp",
+     "title": "Hod runs with a load: today | new"
+    },
+    {
+     "id": "b_hand",
+     "file": "builder_hand_loop.webp",
+     "title": "Hod heaves the stone up: today | new"
+    },
+    {
+     "id": "b_hammer",
+     "file": "builder_hammer_loop.webp",
+     "title": "Mason hammers: today | new"
+    },
+    {
+     "id": "b_cheer",
+     "file": "builder_cheer_loop.webp",
+     "title": "Cheer when the tower is up: today | new"
+    },
+    {
+     "id": "b_family",
+     "file": "builder_family.png",
+     "title": "Every move, today's and new, at game size and double",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "11. The engineer (Catapult, Trebuchet, Bladewheel, the Archer hall's siege bow)",
+   "text": [
+    "The busiest man: he winches the arm down, loads the stone by hand, works the Bladewheel's wheel and lever, and aims the siege bow at every angle. His hands land on the machines' handles exactly where today's do. A slate-blue work coat keeps him apart from the brown timber."
+   ],
+   "weak": [
+    "The handles were built for a taller man, so his hands sit at his chin on the winch, wheel and lever. I can lower the handles on the halls if you want (that touches the buildings, which are parked).",
+    "When he lifts the stone into the cup his forearms cross his face.",
+    "At the steepest siege-bow aims he leans hard or squats."
+   ],
+   "pics": [
+    {
+     "id": "e_load",
+     "file": "eng_load_loop.webp",
+     "title": "Loading the stone: today | new"
+    },
+    {
+     "id": "e_wheel",
+     "file": "eng_wheel_loop.webp",
+     "title": "Bladewheel wheel: today | new"
+    },
+    {
+     "id": "e_bow",
+     "file": "eng_bow_loop.webp",
+     "title": "Siege bow, level: today | new"
+    },
+    {
+     "id": "e_hall",
+     "file": "engineer_hall_rig.png",
+     "title": "On the catapult's forms",
+     "wide": true
+    },
+    {
+     "id": "e_spk",
+     "file": "engineer_spk_rig.png",
+     "title": "On the Bladewheel's forms",
+     "wide": true
+    },
+    {
+     "id": "e_strip",
+     "file": "s_engineer_winchLoad_strip.png",
+     "title": "New stone loading, all 14 frames",
+     "wide": true
+    }
+   ]
+  }
+ ],
+ "checks": [
+  [
+   "Skeleton check",
+   true,
+   "0 problems",
+   "Every crewman's every frame, on the game's skeleton."
+  ],
+  [
+   "Drawing check",
+   true,
+   "Checks ok",
+   "No loose pieces, every colour named."
+  ],
+  [
+   "The heroes, their followers and the bowman",
+   true,
+   "Unchanged",
+   "Nothing in the game was touched; these are drawings only until you sign them off."
+  ]
+ ],
+ "weak": [
+  [
+   "Smaller than today.",
+   "Every new crewman is a soldier's size, like the bowman, so they all stand a little lower and smaller on their halls than today's men."
+  ],
+  [
+   "Not seen moving on the board yet.",
+   "The hall pictures are the new figures pasted onto today's buildings. Each goes into the real game only after your sign-off."
+  ]
+ ],
+ "asks": [
+  "Which crewmen are signed off? Draw or write on any that are not.",
+  "The priest's tall two-peaked hat still reads as a bishop's mitre (it carries no symbol). Keep it, or a plainer hood or cap?",
+  "The falconer's hawk looks big on her now. Shrink the hawk a little?",
+  "The engineer's hands sit at his chin on the machines: leave it, or lower the handles on the catapult and Bladewheel?"
+ ]
+}

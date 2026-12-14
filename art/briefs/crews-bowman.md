@@ -113,3 +113,19 @@ and changed, weak spots in plain words ("NOT CHECKED" where you did not look).
   Weak: a salute-like upper arm on 6-7; at -60/-70 the hand is at the chin on 6; stow frame 5 the arm passes behind the
   head coming down. Last seen = `concept/hero-rig-bowman-v4.js`. Page round r2 (prefix `r2_`, words / map
   `art/briefs/crews-draw-r2-*.json`, tags `bowman` = v4, `bowmanv3`), republished on the same draw-on page.
+
+## Round 3: every other crewman (2026-12-14)
+
+The owner: "Good enough. Go for the other crew." Eleven Opus artists, one figure each, on `art/briefs/crews-artist.md`:
+`concept/hero-rig-<mage|priest|smith|bomber|musketeer|mistress|stander|drummer|herald|builder|engineer>.js` + `concept/roster-<name>.js`,
+all at 0 problems in hero-rig-check and "checks ok" in hero-style-render. Sent back once each: the falconer (the glove read as a
+plank) and the herald (the trumpet read as a squiggle). The hooded master is DROPPED: nothing draws him since 2026-11-22.
+The stander is one file for the clerk and the river watchman. Page: draw-on round `r3_` on the same Artifact (version
+1797280085-9a48), words `art/briefs/crews-draw-r3-words.json`, map `crews-draw-r3-pics.json`; the today | new loops are made by
+`python3 scripts/crew-pair-loop.py out=<prefix> A=<tag>:<clip> B=<tag>:<clip>` (time-synced, 4x over 1x), renders tagged `r3_<name>`.
+Wiring notes from the artists (for after sign-off): the bombardier lets go ~15 art px lower (muzzles.js `shellFrom` behind
+`sheetsOn()`); the musketeer's muzzle must read MARKS (no rigid pivot: musketMuzzle no longer fits); the falconer's glove mark is
+lower (`mistressGlove`); the priest needs `LIGHT[clip][frame]` passed through for warden.js's `prec.light.k`; the builders' toss,
+pitch and chip points move (table in the builder's report: builders.js / buildanim.js); the engineer's hands sit at chin height on
+handles built for a taller man; the drummer and herald map `role[:b][:gold]` to gear clips + looks. Kit wishes: promote `reachFor`
+/ `intent` (engineer), `shiftNear`, `flagsAt` to the rig kit; `hero-rig-play.py` needs the tag `rig<name>` (the brief should say so).

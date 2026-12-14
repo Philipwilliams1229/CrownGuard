@@ -205,16 +205,18 @@ const intent = (k, deg = 0, G = GUNS.plain) => {
   const s = R.solve(standTall(body), BONES), C = s.C, sN = s.sN, sF = s.sF;
   // (the kick's lift of the barrel is less on a steep shot up the screen: it would throw the barrel back over his face)
   const a0 = (k.ga || 0) * (1 - 0.75 * up * (k.gs || 0));
+  // (a long gun stood on its heel leans further forward, so its muzzle stays out in front of his face)
+  const aG = a0 + (k.gb || 0) * Math.max(0, G.L - 14) * 0.024;
   const oS = gripFrom([sN[0] + (k.bx || 0), sN[1] + (k.by || 0)], a0, BUTT);
-  const oG = gripFrom([k.gfx || 0, -0.4], a0, HEEL);
+  const oG = gripFrom([k.gfx || 0, -0.4], aG, HEEL);
   const oC = [C[0] + (k.gx || 0), C[1] + (k.gy || 0)];
   const gs = k.gs || 0, gb = k.gb || 0;
   const o0 = [oC[0] * (1 - gs - gb) + oS[0] * gs + oG[0] * gb, oC[1] * (1 - gs - gb) + oS[1] * gs + oG[1] * gb];
   // the aim: more and more about the near fist (the butt tucks under his arm), the fist pushed out before his face going
   // up the screen, out and down before his belly going down it
-  const pv = L2(sN, gunPt(o0, a0, GRIP), Math.min(1, up + dn));
+  const pv = L2(sN, gunPt(o0, aG, GRIP), Math.min(1, up + dn));
   // (up the screen he also pushes the gun out before his face and tips his head back, so the barrel climbs clear of it)
-  const o1 = d ? rot(pv, o0, d * RAD) : o0, o = [o1[0] + up * UP_OUT[0] + dn * DN_OUT[0], o1[1] + up * UP_OUT[1] + dn * DN_OUT[1]], a = a0 + d * RAD;
+  const o1 = d ? rot(pv, o0, d * RAD) : o0, o = [o1[0] + up * UP_OUT[0] + dn * DN_OUT[0], o1[1] + up * UP_OUT[1] + dn * DN_OUT[1]], a = aG + d * RAD;
   // the near hand: the grip, the pan (priming) or the rod's knob (ramming)
   const rodTop = gunPt(o, a, [G.L + (G.lip || 0) + (k.rod || 0) + 1, 0]);
   const nh = L2(L2(gunPt(o, a, GRIP), gunPt(o, a, [PAN[0] + 0.4, PAN[1] - 1]), k.prime || 0), [rodTop[0], rodTop[1]], k.ram || 0);
