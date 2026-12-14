@@ -328,7 +328,8 @@ const IDLE_KEYS = [{ breath: 0, blink: 0 }, { breath: 0, blink: 0, hy: 0 }, { br
 // frame (the gun lifts off it on the kick and to load, and comes back down into it)
 const REST_FOOT = 8.2, FORK_U = [10.6, 1.6], FORKS = {};
 const forkAt = (deg) => FORKS[deg] || (FORKS[deg] = (() => { const p = intent({ ...KEY0, ...AIM_K }, deg, GUNS.sharp); return gunPt(p.gun.o, p.gun.a, FORK_U); })());
-const withFork = (p, kind, deg = 0) => (kind === "sharp" ? { ...p, fork: forkAt(deg) } : p);
+// (past 30 degrees either way the barrel leaves the fork: the rest holds at its 30-degree height, never a pole up to his hat)
+const withFork = (p, kind, deg = 0) => (kind === "sharp" ? { ...p, fork: forkAt(cl(deg, -30, 30)) } : p);
 const clipShot = (deg, kind) => ({ n: 16, ms: 1900, loop: false, lag: 0.04, hit: 2 / 15, pose: (ph) => withFork(intent(R.sampleKeys(SHOT_KEYS, ph), deg, GUNS[kind]), kind, deg) });
 const clipIdle = (kind) => ({ n: 4, ms: 2300, loop: true, lag: 0.1, pose: (ph) => withFork(intent({ ...KEY0, ...PORT_K, ...IDLE_KEYS[Math.min(3, Math.floor(ph * 4 + 1e-6))] }, 0, GUNS[kind]), kind) });
 export const AIMS = Array.from({ length: 15 }, (_, i) => -70 + i * 10);

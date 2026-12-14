@@ -154,10 +154,10 @@ const roundTone = (sh, a, u) => {
 const gloveArm = (sh, s, e, hd, z, open) => {
   const L = Math.hypot(hd[0] - e[0], hd[1] - e[1]) || 1, u = [(hd[0] - e[0]) / L, (hd[1] - e[1]) / L];
   const m = (t) => [e[0] + (hd[0] - e[0]) * t, e[1] + (hd[1] - e[1]) * t];
-  const back = [e[0] - u[0] * 1.2, e[1] - u[1] * 1.2];       // the cuff reaches back over the elbow
+  const back = [e[0] - u[0] * 0.9, e[1] - u[1] * 0.9];       // the cuff reaches back over the elbow
   const tone = roundTone(sh, e, u);
   sh.tube([s, e], [2.5, 2.3], "fFv", z, { ...COAT, weld: 1.5 });     // welded only at its root: the arm across her stays a clear shape
-  sh.tube([back, m(0.18)], [4.0, 2.8], "gGG", z + 0.05, { tone: (i, j, ch, T) => (tone(i, j, ch, T) === T.d ? "g" : "G") });     // the gilt cuff, flared open at the elbow
+  sh.tube([back, m(0.16)], [3.3, 2.8], "gGG", z + 0.05, { tone: (i, j, ch, T) => (tone(i, j, ch, T) === T.d ? "g" : "G") });     // the gilt cuff, flared open at the elbow
   const GL = { body: "glove", fill: "nNb", weld: true };
   sh.tube([m(0.18), m(0.62), m(0.7)], [2.6, 1.9, 1.6], "nNb", z + 0.06, { tone, ...GL });                                         // the leather, tapering
   // the wrist (drawn after the fist, welded to it and the leather: a waist in the outline, no seam across it)

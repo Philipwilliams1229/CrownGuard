@@ -296,11 +296,12 @@ const BACK_HIPS = [
 ];
 const HEEL = { down: [".aJJa.", "aJJJja", "ajjjja", ".aaaa."], up: [".aJJa.", "aJJJja", ".aaaa."] };
 const drawClimb = (sh, F) => {
-  const { cs: sd, cm: mid } = F.sk.p, footUp = mid ? 2.6 : 5.2, P = [0, -15.6], C = [0, -27.6];
+  const { cs: sd, cm: mid } = F.sk.p, footUp = mid ? 2.6 : 5.2, P = [0, -15.6], C = [0, -27.6], hands = {};
   // arms up to the rails either side of his head, one hand a rung higher (behind his back and head: he reaches away)
   for (const s of [-1, 1]) {
     const hi = s === -sd, hd = [s * 6, hi ? -40.5 : -36], shp = [s * 4.4, C[1] + 0.6];
     const r = R.ik(shp[0], shp[1], hd[0], hd[1], BONES.upper, BONES.fore, s);
+    hands[s > 0 ? "hand" : "far"] = hd;
     arm(sh, shp, r.mid, hd, 1, s < 0 ? "fFv" : "fFf");
   }
   // legs: one boot on a rung, the other lifted to the next
@@ -315,9 +316,9 @@ const drawClimb = (sh, F) => {
   sh.stamp(BACK_HIPS, P[0], P[1], 5, { ax: 6, ay: 1, ...COAT });
   sh.stamp(BACK_CHEST, C[0], C[1], 5.1, { ax: 6, ay: 2, ...COAT });
   // the mallet stuck through his belt while both hands are on the rungs
-  mallet(sh, [4.6, -18.2], 1.28, 5.3);
+  const head = mallet(sh, [4.6, -18.2], 1.28, 5.3);
   sh.stamp(BACK_HEAD, 0, C[1] - 2.5, 6, { ax: 5, ay: 8 });
-  return { sk: F.sk, head: [6.6, -9], block: null };
+  return { sk: F.sk, head, block: null, hands };
 };
 
 // ---- poses: today's keys (fig-builder.js) re-posed in this build's own units (art px from the feet), every fist within
@@ -409,7 +410,7 @@ for (const [name, [clip, man]] of Object.entries(SIDE)) {
   const marks = [], back = name === "climb";
   const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: back ? null : checkSide, draw: (sh, F) => {
     const d = back ? drawClimb(sh, F) : drawSide(sh, F, man), sk = d.sk;
-    const m = back ? { hand: [6, -40.5], far: [-6, -36] } : { hand: r2(sk.hdN), far: r2(sk.hdF) };
+    const m = back ? { hand: r2(d.hands.hand), far: r2(d.hands.far) } : { hand: r2(sk.hdN), far: r2(sk.hdF) };   // (from behind: hand = screen right, far = screen left)
     if (d.head) m.head = r2(d.head); if (d.block) m.block = r2(d.block);
     marks.push(m); return back ? null : sk;
   } });
