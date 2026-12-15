@@ -384,10 +384,52 @@
  ],
  "checks": [
   [
-   "PENDING",
+   "Layout check",
    true,
-   "",
-   ""
+   "No failures; 11 warnings, all the long marches and the one pass you accepted",
+   "Re-run at the end."
+  ],
+  [
+   "Rivers",
+   true,
+   "18 rivers, every one has a source and an end; none climbs",
+   "Both river checks re-run."
+  ],
+  [
+   "Nothing built on a road",
+   true,
+   "0 of about 8,950 buildings and props, whole map",
+   "Run at the end of the round."
+  ],
+  [
+   "Every level's marker clear",
+   true,
+   "60 of 60",
+   "Same run."
+  ],
+  [
+   "Kingshold: nothing in the water",
+   true,
+   "0 of 1,088 buildings; 0 of 1,616 points along both walls and their towers",
+   "The check now covers walls and towers too."
+  ],
+  [
+   "Seams between map pieces",
+   true,
+   "0 px of difference on all 10 seams tested",
+   "Five spots across the map at normal zoom, plus the artists' own tests on each piece."
+  ],
+  [
+   "Every wall tower and gate joint stands in its wall",
+   false,
+   "80 of 131 pass; 51 fail",
+   "Most of the failures are the towers of Kingshold's new outer wall, which are smaller than the check's size rule on purpose. The rest are four of the Barrowfields' ruined towers and the joints at the Barrowfields gate and Kestrel's sea gate; they look joined in the close-ups, but I have not settled whether the check or the drawing is wrong. The two big walls and Ironmouth pass."
+  ],
+  [
+   "Other zooms, other suns, the full seam grid",
+   false,
+   "Not run this round",
+   "Only midday at normal zoom was checked end to end."
   ]
  ],
  "weak": [
