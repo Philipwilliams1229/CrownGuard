@@ -230,13 +230,19 @@ const PBEARD = [
   "...aHWWHWha..",
   "...aHWHWWha..",
   "...aWWHWHha..",
-  "....aWHWWa...",
-  "....ahWHWa...",
+  "...aWHWWHha..",
+  "...aHWWHWha..",
+  "....aWHWHha..",
+  "....aWWHWha..",
+  "....aHWWHa...",
   "....aWHWha...",
-  "....aHWWha...",
-  ".....aWHa....",
-  ".....aWHa....",
-  ".....ahWa....",
+  "....aWWHha...",
+  "....aHWHWa...",
+  "....aWHWha...",
+  "....aHWWHa...",
+  ".....aWHha...",
+  ".....aWWha...",
+  ".....aHWha...",
   ".....aWHa....",
   ".....aHWa....",
   "......aWa....",
@@ -246,7 +252,7 @@ const PBEARD = [
 ];
 // the final's bib (chin to the belt: as many rows as the pose puts between them; the first four are level 3's)
 const FBIB = ["...ahWWHWHa..", "...aHWWHWha..", "...aHWHWWha..", "...aWWHWHha.."];
-const FBIB_FILL = ["....aWHWWa...", "....aHWWHa..."];
+const FBIB_FILL = ["...aWHWWHha..", "...aHWWHWha.."];
 // the bush below the belt
 const FBUSH = [
   "....aWHWha...",
@@ -280,42 +286,44 @@ const beardSwing = (kind, ph, p) => {
 };
 // rows hung from a pivot: row j's x shift and y step from the swing, then the navy line closed round what moved
 const hang = (rows, dx, lift, x0 = 0) => {
-  const n = rows.length, out = [], ys = [];
+  const n = rows.length, ys = [];
   let y = 0;
-  for (let j = 0; j < n; j++) {
-    const u = n > 1 ? j / (n - 1) : 0;
-    ys.push(Math.round(y)); y += cl(1 - lift * 1.5 * u, 0.3, 1);
-    out.push(Math.round(x0 + dx * Math.pow(u, 1.3)));
-  }
-  return rows.map((r, j) => ({ r, x: out[j], y: ys[j] }));
+  for (let j = 0; j < n; j++) { ys.push(Math.round(y)); y += cl(1 - lift * 1.5 * (n > 1 ? j / (n - 1) : 0), 0.3, 1); }
+  // the shift follows the row's HUNG height (rows folded onto one height shift together: the mass stays whole)
+  const top = Math.max(1, ys[n - 1]);
+  return rows.map((r, j) => ({ r, x: Math.round(x0 + dx * Math.pow(ys[j] / top, 1.3)), y: ys[j] }));
 };
 const longBeard = (sh, tier, nx, ny, P, p, ph, kind) => {
-  const sw = beardSwing(kind, ph, p), cells = new Map(), put = (i, j, ch) => cells.set(j * 1000 + i + 500, ch);
-  const lay = (list, dy) => list.forEach(({ r, x, y }) => [...r].forEach((ch, i) => { if (ch !== ".") put(i - 6 + x, y + dy, ch); }));
-  let belt = null;
-  if (tier === 4) lay(hang(PBEARD, sw.dx * 0.8, sw.lift * 0.8), 0);
-  else {
-    // the bib: chin to the belt's bottom row, slanting from the head to the belt
-    const chin = Math.round(sh.gy(ny + 1) - 0.0001), bb = Math.round(sh.gy(P[1]) - 0.0001), nb = Math.max(4, bb - chin + 1);
-    const bx = Math.round(P[0]) - nx;
-    const bib = Array.from({ length: nb }, (_, j) => (j < FBIB.length ? FBIB[j] : FBIB_FILL[j % 2]));
-    lay(bib.map((r, j) => ({ r, x: Math.round(bx * j / Math.max(1, nb - 1)), y: j })), 0);
-    lay(hang(FBUSH, sw.dx * 1.25, sw.lift, bx), nb);
-    belt = true;
-  }
-  // close the line round every row that moved (no hair pixel left touching the air)
-  const xs = [...cells.keys()].map((k) => ((k % 1000) + 1000) % 1000 - 500);
+  const sw = beardSwing(kind, ph, p);
+  if (tier === 4) { hairStamp(sh, hang(PBEARD, sw.dx * 0.8, sw.lift * 0.8), 0, nx, ny, BEARD_Z); return; }
+  // the bib: chin to the belt's bottom row, slanting from the head to the belt; under the near arm, the belt over it
+  const chin = Math.round(sh.gy(ny + 1) - 0.0001), bb = Math.round(sh.gy(P[1]) - 0.0001), nb = Math.max(4, bb - chin + 1);
+  const bx = Math.round(P[0]) - nx;
+  const bib = Array.from({ length: nb }, (_, j) => (j < FBIB.length ? FBIB[j] : FBIB_FILL[j % 2]));
+  hairStamp(sh, bib.map((r, j) => ({ r, x: Math.round(bx * j / Math.max(1, nb - 1)), y: j })), 0, nx, ny, 6.9);
+  sh.stamp(BELT, P[0], P[1], 6.95, { ax: 4, ay: 3 });   // tucked: the belt over the bib
+  // the bush bursting out under the belt, over the near arm's sleeve (never over a hand)
+  hairStamp(sh, hang(FBUSH, sw.dx * 1.25, sw.lift, bx), nb, nx, ny, BEARD_Z);
+};
+const BEARD_Z = 7.32;
+// hung rows -> one stamp, the navy line closed round every row that moved (no hair pixel left touching the air)
+const hairStamp = (sh, list, dy, nx, ny, z) => {
+  const cells = new Map(), at = (k) => k.split(",").map(Number);
+  // (rows folded onto each other by a lift: hair wins over a later row's line, so the mass stays whole)
+  list.forEach(({ r, x, y }) => [...r].forEach((ch, i) => { const k = i - 6 + x + "," + (y + dy), was = cells.get(k); if (ch !== "." && !(ch === "a" && was && was !== "a")) cells.set(k, ch); }));
+  // a line cell with no hair beside it is a stray (a folded row's end): drop it
+  const hair = (i, j) => { const c = cells.get(i + "," + j); return c && c !== "a"; };
+  for (const [k, ch] of [...cells]) { if (ch !== "a") continue; const [i, j] = at(k); if (![[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([a, b]) => hair(i + a, j + b))) cells.delete(k); }
+  const top = Math.min(...[...cells.keys()].map((k) => at(k)[1]));
   for (const [k, ch] of [...cells]) {
     if (ch === "a") continue;
-    const j = Math.floor((k + 500) / 1000), i = k - j * 1000 - 500;
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1]]) { const q = (j + dj) * 1000 + i + di + 500; if (!cells.has(q)) cells.set(q, "a"); }
+    const [i, j] = at(k);
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (dj < 0 && j === top) continue; const q = i + di + "," + (j + dj); if (!cells.has(q)) cells.set(q, "a"); }
   }
-  let i0 = 1e9, i1 = -1e9, j1 = 0;
-  for (const k of cells.keys()) { const j = Math.floor((k + 500) / 1000), i = k - j * 1000 - 500; i0 = Math.min(i0, i); i1 = Math.max(i1, i); j1 = Math.max(j1, j); }
-  const rows = Array.from({ length: j1 + 1 }, (_, j) => Array.from({ length: i1 - i0 + 1 }, (_, i) => cells.get(j * 1000 + i + i0 + 500) || ".").join(""));
-  sh.stamp(rows, nx, ny + 1, 6.9, { ax: -i0, ay: 0 });
-  void xs;
-  if (belt) sh.stamp(BELT, P[0], P[1], 6.95, { ax: 4, ay: 3 });   // tucked: the belt over the bib
+  let i0 = 1e9, i1 = -1e9, j0 = 1e9, j1 = -1e9;
+  for (const k of cells.keys()) { const [i, j] = at(k); i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j); }
+  const rows = Array.from({ length: j1 - j0 + 1 }, (_, j) => Array.from({ length: i1 - i0 + 1 }, (_, i) => cells.get(i + i0 + "," + (j + j0)) || ".").join(""));
+  sh.stamp(rows, nx, ny + 1 + j0, z, { ax: -i0, ay: 0 });
 };
 const BELT = ["aaaaaaaaaa", "aPPPPGXppa", "appppGgppa", "aaaaaaaaaa"];
 const FOOT = ["aBBba.", "abBbba", ".aaaa."];
