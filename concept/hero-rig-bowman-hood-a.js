@@ -77,7 +77,7 @@ for (const L of Object.values(LOOKS)) if (L.d === LEGEND.d && L.w !== LEGEND.w) 
 // the forester's hood and capelet (y lining, o dark, O body, u light / the rim): a step lighter and warmer than each
 // look's cowl (q Q U), so the head parts from the coat at 1x
 const mix = (h1, h2, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(h1.slice(i, i + 2), 16) * (1 - t) + parseInt(h2.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
-const hoodOf = (L) => ({ y: mix(L.q, "#0a0c14", 0.3), o: mix(L.Q, "#e0c070", 0.08), O: mix(L.U, "#e0c070", 0.1), u: mix(L.U, "#fff2c8", 0.32) });
+const hoodOf = (L) => ({ y: mix(L.q, "#0a0c14", 0.35), o: mix(L.Q, "#c8a040", 0.06), O: mix(mix(L.Q, L.U, 0.6), "#c8a040", 0.15), u: mix(L.U, "#f4e4a8", 0.4) });
 for (const L of [LEGEND, ...Object.values(LOOKS)]) Object.assign(L, hoodOf(L));
 export const FX = "";
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
@@ -107,14 +107,14 @@ export const HEAD = [
   "......a.........",
   ".....aua........",
   "....auuOaaaaa...",
-  "...auuuOOOOOOa..",
-  "..auuoOuuuuuuua.",
-  ".auOoOuyssssssa.",
-  ".aOOouysaaSSaSa.",
-  ".aOoouysCiSSiSka",
-  ".aooOuysSSSmmSa.",
-  ".aooOOuyssSSSa..",
-  ".aoooOOuuuuaa...",
+  "...auoOOOOOOOa..",
+  "..aOoOOuuuuuuua.",
+  ".aOoOOussssssya.",
+  ".aOoousSaaSSaSa.",
+  ".aOoousSCiSSiSka",
+  ".aooOusSSSSmmSa.",
+  ".aooOOusssSSSa..",
+  ".aoooOuuuuyaa...",
   "..aooOOOOO......",
   "...aoOOO........",
 ];
@@ -122,12 +122,13 @@ export const HEAD_AX = 9, HEAD_AY = 10;
 export const HEAD_BLINK = HEAD.map((r, j) => (j === 7 ? r.slice(0, 8) + "ssSSsSka" : r));
 // the capelet: over the chest's cowl rows (it covers them whole), on the chest's anchor, under the arms; dagged hem
 const CAPE = [
-  ".aOuuOOOooa..",
-  "aOuuuOOuuOoa.",
-  "aOOOOOOOOOoa.",
-  "aoOOOOOOOOooa",
-  "aOoaOoaOoaOoa",
-  ".aa.aa.aa.aa.",
+  ".aOuuOooyya..",
+  "aOuuuOOoooya.",
+  "aOOOOOoOoooa.",
+  "aoOOOOoOooyya",
+  "aoooOooooOooa",
+  "aOoaaOoaaooa.",
+  ".aa..aa..aa..",
 ];
 const CHEST = [
   ".aaqQUUQqaa..",

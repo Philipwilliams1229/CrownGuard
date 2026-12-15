@@ -96,6 +96,9 @@ const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 
 // shorten it ... still clearly be a hood"): no pointed tail; the cowl's back is a short ROUNDED hood two pixels behind
 // his head, rising off the crown and curving down onto his shoulders (rows 10-11 hang below the collar, over the chest's
 // cowl: one cloth, no line). Anchor col 9, row 9 (the collar) on the neck point N.
+// OPTION C, HOOD DOWN (2026-12-15): his head BARE, sandy hair (y Y T) lit upper left with a leather brow band (n N, o its
+// one lit pixel), the face exactly today's (lash, glint, iris, rose mouth, the same blink row). The hood lies pushed back
+// as a cowl collar: the COLLAR stamp below.
 export const HEAD = [
   "......aaaaa.....",
   "....aaTTTTYaa...",
