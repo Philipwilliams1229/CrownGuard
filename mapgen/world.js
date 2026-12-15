@@ -199,9 +199,12 @@ export function buildWorld(L, opt = {}) {
       }
     });
   }
-  const rivSegs = [];
+  const rivSegs = [], THREAD_LEN = 45;
   rivers.forEach((r, ri) => rivSegs.push(...segsOf(r.line, (i, a, tot) => {
-    const f = tot ? a / tot : 1, hw = (r.w / 2) * (r.even ? 1 : 0.45 + 0.55 * f);
+    // (full paint, r9) a `thread` river (a marsh stream from a bog pool) rises as a thread and reaches its usual width
+    // over its first THREAD_LEN units, so a small source never feeds a strong river
+    const f = tot ? a / tot : 1, th = r.thread ? Math.min(1, 0.35 + 0.65 * a / THREAD_LEN) : 1;
+    const hw = (r.w / 2) * (r.even ? 1 : 0.45 + 0.55 * f) * th;
     const p = r.line[i], q = r.line[i + 1], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
     return { hw, ri, fx: (q[0] - p[0]) / l, fy: (q[1] - p[1]) / l, name: r.name, along: a, tot, mouth: r.mouth, src: r.srcLake };
   })));

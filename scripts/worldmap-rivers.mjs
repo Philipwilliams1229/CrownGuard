@@ -26,6 +26,8 @@ const glaciers = (L.glaciers || []).map((g) => ({ ...g, line: K.smooth(g.pts, fa
 const lakeEdge = (x, y) => G.dLake(x, y);
 const onOther = (rv, x, y) => G.rivers.filter((o) => o !== rv && K.dLine(o.line, x, y) <= JOIN).map((o) => o.name);
 
+const SRC_AREA = 150;      // a lake source must hold at least this x the river's width in square units (w 4: 600)
+const weak = [];
 let bad = 0;
 const out = [];
 for (const rv of G.rivers) {
@@ -34,7 +36,20 @@ for (const rv of G.rivers) {
   let src = null;
   if (rv.even && sx === mx && sy === my) src = "ring (rejoins itself)";
   const br = onOther(rv, sx, sy);
-  if (!src && lakeEdge(sx, sy) <= 4) src = "lake";
+  // a glacier's own tarn is the glacier's water (the Aldwater): checked before the lake rule
+  if (!src && glaciers.some((g) => K.dLine(g.line, sx, sy) <= g.w / 2 + 24)) src = "glacier";
+  // a marsh stream marked `thread` rises from its bog pool as a thread (world.js THREAD_LEN): no lake size asked
+  if (!src && rv.thread && lakeEdge(sx, sy) <= 4) src = "thread from a bog pool";
+  if (!src && lakeEdge(sx, sy) <= 4) {
+    // (full paint, owner r9: "some rivers seem very wide or strong for how small their source is") the lake a river
+    // leaves must suit its width: every ellipse of the lake by that name (a lake may be several lobes) summed
+    const near = (L.lakes || []).filter((m) => Math.hypot((sx - m.x) / (m.rx + 4), (sy - m.y) / (m.ry + 4)) <= 1.2);
+    const names = new Set(near.map((m) => m.name));
+    const area = (L.lakes || []).filter((m) => names.has(m.name)).reduce((a, m) => a + Math.PI * m.rx * m.ry, 0);
+    const need = SRC_AREA * (rv.w || 4);
+    src = area >= need ? `lake (${[...names].join(", ")}, ${area.toFixed(0)} sq)` : null;
+    if (!src) weak.push(`${rv.name}: its source lake ${[...names].join(", ")} is ${area.toFixed(0)} sq units, under ${need} for a river of width ${rv.w}`);
+  }
   if (!src && glaciers.some((g) => K.dLine(g.line, sx, sy) <= g.w / 2 + 6)) src = "glacier";
   if (!src && br.length) src = `branch of ${br[0]}`;
   if (!src && G.dRange(sx, sy) <= FOOT) src = `range foot (${G.dRange(sx, sy).toFixed(0)} from a flank)`;
@@ -66,5 +81,6 @@ for (const rv of G.rivers) {
     (xs.length ? `   crosses a range at ${xs.map((p) => p.map(Math.round).join(",")).join(" ")}${forbidden.length ? "  FORBIDDEN" : "  (the Kingsgate Gorge)"}` : ""));
 }
 console.log(out.join("\n"));
+if (weak.length) console.log("\nsource too small for its river:\n  " + weak.join("\n  "));
 console.log(`\n${G.rivers.length} rivers, ${bad} bad`);
 process.exit(bad ? 1 : 0);

@@ -347,7 +347,9 @@ export function build(W, M) {
       const m = Math.max(4, t * 0.42);
       ne.push([x + dx / l * m, y + dy / l * m]);
     }
-    const neRoad = dp([[759.1, 654.3], ...ne, [833, 741.2]], 0.6);
+    // (r9, "make it go like dat") the ward road leaves the north road at the SAME point the west ring lane meets it,
+    // running straight on east as one through road (a clean crossing): the old diagonal spur up to the road is gone
+    const neRoad = dp([nj, ...ne.filter((p) => p[0] >= 766), [833, 741.2]], 0.6);
     addW(neRoad, "road", 0.8);
     // the south bank road: off the south bridge's landing, square across the outflow just below its mouth, then west
     // along the bank 1.6 off the water (so the outer wall in front does not hide it) to the march

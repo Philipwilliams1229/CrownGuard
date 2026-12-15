@@ -337,29 +337,33 @@ export default {
     { name: "The Gullwater", w: 4, pts: [[462, 998], [442, 1028], [424, 1058], [400, 1086], [365, 1100], [322, 1080], [298, 1056], [282, 1052]] },
     { name: "The Drake", w: 4, pts: [[1212, 590], [1150, 620], [1090, 626], [1056, 610], [1044, 586], [1040, 560], [1040, 535]] },
     { name: "The Ice", w: 4, pts: [[968, 266], [965, 240], [955, 200], [948, 160], [936, 120], [934, 100]] },
-    { name: "The Iron", w: 4, pts: [[600, 1070], [640, 1045], [680, 1010], [702, 988], [714, 978]] },
-    { name: "The Thornbrook", w: 4, pts: [[402, 741], [400, 760], [380, 800], [370, 835], [372, 880], [360, 912], [345, 940], [334, 962]] },
-    { name: "The Millrace", w: 4, pts: [[181, 857], [203, 850], [225, 852], [245, 872], [255, 900], [265, 940], [280, 985]] },
-    { name: "The Wolfrun", w: 4, pts: [[370, 733], [370, 740], [335, 718], [300, 700], [278, 662], [262, 615], [258, 600]] },
-    { name: "Grave Water", w: 4, pts: [[1166, 1213], [1180, 1200], [1172, 1172], [1160, 1135], [1150, 1100]] },
+    { name: "The Iron", w: 4, thread: true, pts: [[600, 1070], [640, 1045], [680, 1010], [702, 988], [714, 978]] },
+    { name: "The Thornbrook", w: 4, pts: [[403, 744], [400, 760], [380, 800], [370, 835], [372, 880], [360, 912], [345, 940], [334, 962]] },
+    { name: "The Millrace", w: 4, pts: [[190, 853], [203, 850], [225, 852], [245, 872], [255, 900], [265, 940], [280, 985]] },
+    { name: "The Wolfrun", w: 4, pts: [[356, 726], [335, 718], [300, 700], [278, 662], [262, 615], [258, 600]] },
+    { name: "Grave Water", w: 4, thread: true, pts: [[1166, 1213], [1180, 1200], [1172, 1172], [1160, 1135], [1150, 1100]] },
     // (round 8, the new fen) the Saltwater from the Saltgrave Pool east to the creek on the new east coast
-    { name: "The Saltwater", w: 4, pts: [[1246, 1170], [1258, 1184], [1270, 1196], [1290, 1196], [1310, 1186], [1326, 1176], [1334, 1170]] },
+    { name: "The Saltwater", w: 4, thread: true, pts: [[1246, 1170], [1258, 1184], [1270, 1196], [1290, 1196], [1310, 1186], [1326, 1176], [1334, 1170]] },
     // (round 8) the Bellwater from the Bell Pool south to the sea; the Lantern from its tarn south-west to the sea
-    { name: "The Bellwater", w: 4, pts: [[1212, 1199], [1208, 1214], [1204, 1230], [1203, 1246], [1202, 1262]], minor: true },
-    { name: "The Lantern", w: 4, pts: [[1120, 1246], [1108, 1262], [1092, 1278], [1080, 1294], [1074, 1310], [1072, 1324], [1071, 1338]] },
-    { name: "The Sallow", w: 4, pts: [[1006, 1186], [995, 1170], [955, 1180], [915, 1185], [880, 1210], [855, 1250], [860, 1290], [858, 1368]] },
+    { name: "The Bellwater", w: 4, thread: true, pts: [[1212, 1199], [1208, 1214], [1204, 1230], [1203, 1246], [1202, 1262]], minor: true },
+    { name: "The Lantern", w: 4, thread: true, pts: [[1120, 1246], [1108, 1262], [1092, 1278], [1080, 1294], [1074, 1310], [1072, 1324], [1071, 1338]] },
+    { name: "The Sallow", w: 4, thread: true, pts: [[1006, 1186], [995, 1170], [955, 1180], [915, 1185], [880, 1210], [855, 1250], [860, 1290], [858, 1368]] },
     // (round 8, the owner: "I liked the river") the Dust Water: from a spring pool at the step's foot north-east of the
     // Throne of Dust, south-west along the step's foot under the castle's north side, to the Sallow at the Throne's stop
-    { name: "The Dust Water", w: 4, pts: [[1076, 1090], [1060, 1096], [1040, 1110], [1022, 1120], [1000, 1134], [990, 1150], [995, 1170]], minor: true },
+    { name: "The Dust Water", w: 4, thread: true, pts: [[1076, 1090], [1060, 1096], [1040, 1110], [1022, 1120], [1000, 1134], [990, 1150], [995, 1170]], minor: true },
     // (round 10, the owner drew it: "Make this river connect to the bay though") the Dust Run: the spring's other outlet,
     // north-east down to the Hoarfirth's shore
-    { name: "The Dust Run", w: 4, pts: [[1086, 1084], [1096, 1077], [1108, 1070], [1118, 1066], [1128, 1060]], minor: true },
-    { name: "Cairn Water", w: 4, pts: [[708, 1212], [690, 1228], [680, 1250], [685, 1300], [690, 1344]] },
+    { name: "The Dust Run", w: 4, thread: true, pts: [[1086, 1084], [1096, 1077], [1108, 1070], [1118, 1066], [1128, 1060]], minor: true },
+    { name: "Cairn Water", w: 4, thread: true, pts: [[708, 1212], [690, 1228], [680, 1250], [685, 1300], [690, 1344]] },
   ],
 
   lakes: [
     { name: "Foxmere", x: 210, y: 920, rx: 14, ry: 8 },
-    { name: "Oakmere", x: 165, y: 858, rx: 16, ry: 9 },
+    // (full paint, owner r9: "some rivers seem very wide or strong for how small their source is ... some large lakes,
+    // without changing the size of the rivers") Oakmere is a long lake in three lobes, the Millrace leaving its east arm
+    { name: "Oakmere", x: 158, y: 860, rx: 20, ry: 12 },
+    { name: "Oakmere", x: 180, y: 852, rx: 12, ry: 7 },
+    { name: "Oakmere", x: 149, y: 873, rx: 9, ry: 7 },
     { name: "Bramble Tarn", x: 205, y: 795, rx: 12, ry: 8 },
     { name: "The Muster Tanks", x: 900, y: 1117, rx: 12, ry: 7 },
     { name: "Ford Mere", x: 630, y: 884, rx: 12, ry: 7 },
@@ -367,8 +371,11 @@ export default {
     { name: "Frostmere", x: 1060, y: 255, rx: 16, ry: 9 },
     { name: "The Ald Tarn", x: 1166, y: 350, rx: 12, ry: 7 },
     // small source meres (every river rises somewhere: art/briefs/worldmap-paint-y-fixes.md Round 2 item 4)
-    { name: "Thornmere", x: 402, y: 736, rx: 8, ry: 5 },
-    { name: "Wolfmere", x: 370, y: 728, rx: 8, ry: 5 },
+    // (full paint, r9) Thornmere and Wolfmere were two ponds feeding two rivers: now ONE upland lake in three lobes,
+    // the Wolfrun leaving its west end, the Thornbrook its south-east
+    { name: "Thornmere", x: 384, y: 730, rx: 20, ry: 9 },
+    { name: "Thornmere", x: 404, y: 738, rx: 11, ry: 8 },
+    { name: "Thornmere", x: 364, y: 724, rx: 10, ry: 6 },
     { name: "Hythe Mere", x: 1152, y: 1218, rx: 12, ry: 6 },   // feeds Grave Water only (the Lantern rises from its own tarn)
     { name: "Iron Pool", x: 592, y: 1078, rx: 10, ry: 6 },
     { name: "Fox Pond", x: 318, y: 827, rx: 9, ry: 5, minor: true },   // round 6: Foxmere stands on the drawn march
