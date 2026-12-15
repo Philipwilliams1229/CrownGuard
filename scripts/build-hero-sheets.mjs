@@ -15,8 +15,8 @@ const FOLLOWERS = ["squire", "archer", "templar", "watchman", "apprentice"];
 // the tower crews (art/briefs/crews-handoff.md): a crew may also export LOOKS ({ <look>: LEGEND with colours swapped },
 // written as one palette a look in the same letter order) and MARKS ({ <clip>: [{ <mark>: [x, y] } a frame] }, art px from
 // the feet facing right, read by src/render/pix/crews.js markOf and the engine's shot points)
-const CREWS = ["bowman"];
-const SKIP = { archer: ["attack"], bowman: ["shoot", "shootLong"] };   // the bowman's shoot / shootLong = its @0 clips
+const CREWS = ["bowman", "mage", "priest", "smith", "bomber", "musketeer", "mistress", "stander", "drummer", "herald", "builder", "engineer"];
+const SKIP = { archer: ["attack"], bowman: ["shoot", "shootLong"], musketeer: ["shot", "shotSharp", "shotGrape"], engineer: ["bow", "bowIdle", "idle"] };   // a crew's plain names that only repeat an @0 clip (or another clip) for the checker
 // THE TINTED LINE (scripts/lib/tint-line.mjs; owner, 2026-12-14 / 15): every figure in TINT has its navy line redrawn
 // as a dark line in the hue of the part it borders (art/CHARACTER-DESIGN.md rule 2). The crews joined 2026-12-15 ("go
 // ahead and update the design doc and then apply this to the tower crew").

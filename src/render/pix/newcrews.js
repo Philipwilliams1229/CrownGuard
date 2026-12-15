@@ -9,13 +9,21 @@
 // read stay the old figure's, and a new clip with fewer frames is scaled onto them.
 //   SHEET_CREWS[<crew name>] = { fig, ask(clip, f, variant, oldFig) -> { clip, f, look } }
 //   sheetCrewRec(name, clip, f, variant, oldFig) -> the frame's record (bake.js shape, marks included) or null
-import { sheetFig } from "./sheetfig.js";
+//   Each crew but the bowman keeps its entry in ./newcrews/<name>.js (default export, null = not wired), one file a crew
+//   so several sessions can wire crews side by side; the shared helpers are ./newcrews/kit.js.
+import { sheetFig, scaleF } from "./newcrews/kit.js";
 import bowman from "./newheroes/bowman.js";
-
-const scaleF = (f, oldFig, oldClip, nNew) => {
-  const nOld = oldFig?.CLIPS?.[oldClip]?.n || nNew;
-  return nOld === nNew ? f : Math.min(nNew - 1, Math.floor((f * nNew) / nOld));
-};
+import mage from "./newcrews/mage.js";
+import priest from "./newcrews/priest.js";
+import smith from "./newcrews/smith.js";
+import bomber from "./newcrews/bomber.js";
+import musketeer from "./newcrews/musketeer.js";
+import mistress from "./newcrews/mistress.js";
+import stander from "./newcrews/stander.js";
+import drummer from "./newcrews/drummer.js";
+import herald from "./newcrews/herald.js";
+import builder from "./newcrews/builder.js";
+import engineer from "./newcrews/engineer.js";
 // "<livery>[|long][@<deg>]" -> { look, long, deg }
 const bowVariant = (v) => {
   const [head, a] = (v || "").split("@"), [look, bow] = head.split("|");
@@ -36,6 +44,7 @@ export const SHEET_CREWS = {
     },
   },
 };
+for (const [k, v] of Object.entries({ mage, priest, smith, bomber, musketeer, mistress, stander, drummer, herald, builder, engineer })) if (v) SHEET_CREWS[k] = v;
 export const sheetCrewRec = (name, clip, f, variant, old) => {
   const S = SHEET_CREWS[name];
   const q = S && S.ask(clip, f, variant, old);
