@@ -294,7 +294,7 @@ const longBeard = (sh, tier, nx, ny, P, p, ph, kind) => {
   const sw = beardSwing(kind, ph, p);
   hairStamp(sh, hang(tier === 4 ? MBEARD : PBEARD, sw.dx * (tier === 4 ? 0.7 : 0.8), sw.lift * (tier === 4 ? 0.7 : 0.8)), 0, nx, ny, BEARD_Z);
 };
-const BEARD_Z = 7.37;   // over the near sleeve and its cuff, under the near hand (7.4): the length reads at 1x
+const BEARD_Z = 7.25;   // the long beards (P, F) hang UNDER the near sleeve, cuff and hand (7.3-7.4), over the hat (7.1): between his arms (owner, r6)
 // hung rows -> one stamp, the navy line closed round every row that moved (no hair pixel left touching the air)
 const hairStamp = (sh, list, dy, nx, ny, z) => {
   const cells = new Map(), at = (k) => k.split(",").map(Number);
