@@ -41,6 +41,8 @@ export const LEGEND = {
   a: "#050824",
   // the cowl (dark / body / light)
   q: "#2c4228", Q: "#466434", U: "#688a46",
+  // the hood's inner shadow beside his face (owner: "black, like a shadow"): a near-black of the hood's hue, every look
+  o: "#0f160e",
   // the jerkin and sleeves
   f: "#4a3422", F: "#74503a", v: "#966f4a",
   // the belt (the hall's trim) and the buckle
@@ -72,6 +74,9 @@ export const LOOKS = {
   wall: look({ q: "#3a3028", Q: "#5a4a3a", U: "#7a6650", f: "#4a2030", F: "#743848", v: "#94505e", e: "#9c7426", E: "#d8ac40",
     d: "#26262e", D: "#3a3a44", h: "#565664" }),
 };
+// the hood's inner shadow `o` in every look: the look's hood dark (q) taken down to a near-black of the same hue
+const nearBlack = (h) => "#" + [1, 3, 5].map((k) => Math.round(parseInt(h.slice(k, k + 2), 16) * 0.34).toString(16).padStart(2, "0")).join("");
+for (const L of Object.values(LOOKS)) L.o = nearBlack(L.q);
 // the war bow (the `Long` clips) wears its own letters d / D / h: the hall's stave colours, but the castle's is dark steel-grey
 for (const L of Object.values(LOOKS)) if (L.d === LEGEND.d && L.w !== LEGEND.w) Object.assign(L, { d: L.w, D: L.W, h: L.B });
 export const FX = "";
@@ -97,23 +102,23 @@ const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 
 // chest's cowl (CHEST rows 0-3, one column wider each side; the stamp gained a column on the left, ax 6 -> 7) flares a
 // little onto them. Anchor col 9, row 11 (the collar) on the neck point N.
 export const HEAD = [
-  "...aa.............",
-  "..aUUaaa..........",
-  ".aUUUUUQaaaa......",
-  ".aQUUQQQQQQUaaa...",
-  ".aQUQQQQqqqqqqUa..",
-  ".aQUQQQqssssssqUa.",
-  ".aQUQQqsaaSSaSqQa.",
-  ".aQQQQqsCiSSiSqQa.",
-  ".aqQQQqsSSSSksQQa.",
-  ".aqQqQqsSSSmmSQQa.",
-  ".aqqQqqassSSSaQQa.",
-  ".aqqqqqqqssqqqqQa.",
-  "..aqqqqqq.........",
-  "...aqqqq..........",
+  "...aa...........",
+  "..aUUaaa........",
+  ".aUUUUQaaa......",
+  ".aUUQQQQQUaaa...",
+  ".aUQQQqqqqqqUa..",
+  ".aUQQqssssssoUa.",
+  ".aUQqsaaSSaSoQa.",
+  ".aQQqsCiSSiSoQa.",
+  ".aqQqsSSSSksoQa.",
+  ".aqQqsSSSmmSoQa.",
+  ".aqQqassSSSaoQa.",
+  ".aqqqqqssqqqqQa.",
+  ".aqqqqq.........",
+  "..aqqq..........",
 ];
-export const HEAD_AX = 9, HEAD_AY = 11;
-export const HEAD_BLINK = HEAD.map((r, j) => (j === 7 ? r.slice(0, 8) + "ssSSsS" + r.slice(14) : r));
+export const HEAD_AX = 7, HEAD_AY = 11;
+export const HEAD_BLINK = HEAD.map((r, j) => (j === 7 ? r.slice(0, 6) + "ssSSsS" + r.slice(12) : r));
 const CHEST = [
   "..aaqQUUQqqaa.",
   ".aqQQUUUQQqqqa",

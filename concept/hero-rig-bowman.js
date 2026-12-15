@@ -41,6 +41,8 @@ export const LEGEND = {
   a: "#050824",
   // the cowl (dark / body / light)
   q: "#2c4228", Q: "#466434", U: "#688a46",
+  // the hood's inner shadow beside his face (owner: "black, like a shadow"): a near-black of the hood's hue, every look
+  o: "#0f160e",
   // the jerkin and sleeves
   f: "#4a3422", F: "#74503a", v: "#966f4a",
   // the belt (the hall's trim) and the buckle
@@ -72,6 +74,9 @@ export const LOOKS = {
   wall: look({ q: "#3a3028", Q: "#5a4a3a", U: "#7a6650", f: "#4a2030", F: "#743848", v: "#94505e", e: "#9c7426", E: "#d8ac40",
     d: "#26262e", D: "#3a3a44", h: "#565664" }),
 };
+// the hood's inner shadow `o` in every look: the look's hood dark (q) taken down to a near-black of the same hue
+const nearBlack = (h) => "#" + [1, 3, 5].map((k) => Math.round(parseInt(h.slice(k, k + 2), 16) * 0.34).toString(16).padStart(2, "0")).join("");
+for (const L of Object.values(LOOKS)) L.o = nearBlack(L.q);
 // the war bow (the `Long` clips) wears its own letters d / D / h: the hall's stave colours, but the castle's is dark steel-grey
 for (const L of Object.values(LOOKS)) if (L.d === LEGEND.d && L.w !== LEGEND.w) Object.assign(L, { d: L.w, D: L.W, h: L.B });
 export const FX = "";
@@ -88,38 +93,43 @@ const standTall = (p) => KIT.standTall(spread(p), 173, BONES);
 const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 20, AL: 20, R: [1.2, 1.6, 1.9, 1.6, 1.2] } };
 
 // ---- stamps (hand-pixelled) ----
-// the head, three-quarter to screen-right, in the cowl: the face in its opening (one navy lash over a cream glint and a
-// brown eye, a 2-px rose mouth), the cowl lit upper left. Round 5 (owner: "i dont like his long little hoody thing ...
-// shorten it ... still clearly be a hood"): no pointed tail; the cowl's back is a short ROUNDED hood two pixels behind
-// his head, rising off the crown and curving down onto his shoulders (rows 10-11 hang below the collar, over the chest's
-// cowl: one cloth, no line). Anchor col 9, row 9 (the collar) on the neck point N.
+// the head, three-quarter to screen-right. HOOD ROUND 3, OPTION 2 (art/briefs/crews-bowman-hood.md "# Round 3": the peaked
+// hood after the owner's ref 1, drawn our own way): a fuller hood whose top slopes up from the brow to a soft, rounded PEAK
+// rising over the back of the crown; the cloth frames the WHOLE face window: the near side wide (lit fold, then a dark inner edge), a dark
+// inner rim over the brow, and on the FAR side (screen right) a 2-px band, dark inner edge then mid green, from the crown to
+// under the chin, where the two sides close round the neck. The face is a row taller: brow, lash, eye, a CHEEK row (the nose's
+// lit tip and its shade) and only then the rose mouth and the chin. The back drapes onto his shoulders as today, and the
+// chest's cowl (CHEST rows 0-3, one column wider each side; the stamp gained a column on the left, ax 6 -> 7) flares a
+// little onto them. Anchor col 9, row 11 (the collar) on the neck point N.
 export const HEAD = [
-  ".....aaaaaa.....",
-  "...aaUUUUQQa....",
-  "..aUUUUQQQQQa...",
-  ".aQUqQQQQQQQQa..",
-  ".aqQqQQqssssssa.",
-  ".aqQqQqsaaSSaSa.",
-  ".aqQqqqsCiSSiSka",
-  ".aqqqqqsSSSmmSa.",
-  ".aqqqqqassSSSa..",
-  ".aqqqqqqqssa....",
-  "..aqqqqq........",
-  "...aqqq.........",
+  "...aa...........",
+  "..aUUaaa........",
+  ".aUUUUQaaa......",
+  ".aUUQQQQQUaaa...",
+  ".aUQQQqqqqqqUa..",
+  ".aUQQqssssssoUa.",
+  ".aUQqsaaSSaSoQa.",
+  ".aQQqsCiSSiSoQa.",
+  ".aqQqsSSSSksoQa.",
+  ".aqQqsSSSmmSoQa.",
+  ".aqQqassSSSaoQa.",
+  ".aqqqqqssqqqqQa.",
+  ".aqqqqq.........",
+  "..aqqq..........",
 ];
-export const HEAD_AX = 9, HEAD_AY = 9;
-export const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? r.slice(0, 8) + "ssSSsSka" : r));
+export const HEAD_AX = 7, HEAD_AY = 11;
+export const HEAD_BLINK = HEAD.map((r, j) => (j === 7 ? r.slice(0, 6) + "ssSSsS" + r.slice(12) : r));
 const CHEST = [
-  ".aaqQUUQqaa..",
-  "aqQQUUUQQqqa.",
-  "aQQQQQQQqqqa.",
-  ".aqqaaaqqqaa.",
-  ".avFFFFnFffa.",
-  ".aFFFFFFnffa.",
-  ".aFFFFFFFnfa.",
-  ".aFfFFFFFfna.",
-  ".aFFFFFFFffa.",
-  ".avFFFFFFffa.",
+  "..aaqQUUQqqaa.",
+  ".aqQQUUUQQqqqa",
+  "aqQQQQQQQqqqqa",
+  ".aqqqaaaqqqqa.",
+  "..avFFFFnFffa.",
+  "..aFFFFFFnffa.",
+  "..aFFFFFFFnfa.",
+  "..aFfFFFFFfna.",
+  "..aFFFFFFFffa.",
+  "..avFFFFFFffa.",
 ];
 // the hips: the jerkin's lower half, the belt and buckle, the skirt to mid thigh. P = row 5, col 6
 const HIPS = [
@@ -284,7 +294,7 @@ export const drawSide = (sh, F, o = {}) => {
   const hem = Math.round(cl(-vx * 0.6, -1, 1));
   sh.stamp(HIPS.slice(0, 7), P[0], P[1], 5, { ax: 6, ay: 5, ...COAT });
   sh.stamp(HIPS.slice(7), P[0] + hem, P[1] + 2, 5.02, { ax: 6, ay: 0, ...COAT });
-  sh.stamp(CHEST, Cb[0], Cb[1], 5.1, { ax: 6, ay: 2, ...COAT });
+  sh.stamp(CHEST, Cb[0], Cb[1], 5.1, { ax: 7, ay: 2, ...COAT });
   // the head on N, its bob a beat late (the cowl's back is part of the head stamp)
   const hN0 = [Nb[0], Nb[1] + Math.round(cl((lag1.N[1] - N[1]) * 0.8, -1, 1))];
   sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: HEAD_AX, ay: HEAD_AY });

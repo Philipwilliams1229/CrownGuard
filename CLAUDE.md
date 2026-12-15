@@ -685,7 +685,12 @@ looks per form, soldier size, one hall restyled to judge first). Branch `claude/
   and B down, liked C (hood down) "as a variant ... for wrens archer buddies but not for the tower" (an idea, not done), and
   asked for three takes on TODAY's hood varying placement and thickness: `-hood-{1,2,3}.js` (the brief's "Round 2", draw-review
   r7), all turned down too: "there is no green on the far side" (the hood must wrap the face on BOTH sides) and "he need space
-  betwen ihs mouth and eyes", with references in `art/briefs/ref/bowman-hood/`. Round 3: `-hood-r3-{1,2,3}.js`.
+  betwen ihs mouth and eyes", with references in `art/briefs/ref/bowman-hood/`. Round 3: `-hood-r3-{1,2,3}.js` (draw-review r8).
+  **The owner picked option 2, the peaked hood** ("ok 2 but make it 1 or 2 pixels less wide on the back ... one of the lines
+  closest to his face on the inside of the hood black, like a shadow"): done (the far band's inner column is letter `o`, a
+  near-black of each look's hood) and now IS `concept/hero-rig-bowman.js` and the game data (`-v7.js` = the round-5 cowl
+  before it). Same round: the mage's arm in front of his long beard approved ("great"), the watchman's glass TUCKED under his
+  arm at rest ("tucked!"). Notes: `art/briefs/crews-r8-notes.md`.
   Their other r6 notes (mage's arm over the long beard, the watchman's glass away from his waist): `art/briefs/crews-r6-notes.md`.
 - An archer draws to the CHEST, never the cheek (owner: "It still goes through his neck ... look at how we did wren"):
   the arrow at shoulder height, the string hand under the chin, the forearm a bar across the chest.

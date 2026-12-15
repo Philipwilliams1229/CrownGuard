@@ -108,3 +108,9 @@ face at every aim, and is there skin between the eyes and the mouth?
 (`HEAD_AY` 10, rows 11-15 the mantle over the near shoulder, CHEST rows 3-4 a row longer). Renders `r8h_<n>` (+ `_L<look>`),
 today `r7h_today`. Words / pics `art/briefs/crews-draw-r8-words.json` / `-pics.json` (the mage and watchman sections repeated
 from r7, unanswered).
+
+## The pick (same day): option 2, trimmed
+The owner: "ok 2 but make it 1 or 2 pixels less wide on the back (in red), and make one of the lines closest to his face on
+the inside of the hood black, like a shadow." Done in `-hood-r3-2.js` (HEAD 16 x 14 at 7,11; the far band's inner column a
+new letter `o`, `nearBlack(look.q)` in every look), then copied over `concept/hero-rig-bowman.js` (before: `-v7.js`) and the
+game data rebuilt (`newheroes/bowman.js` only; frame size, anchor and marks unchanged, so the shot points did not move).
