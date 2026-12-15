@@ -630,7 +630,11 @@ recolored version of what we had before"): when the owner approves a PixelLab de
   other leg passes straight under her, she rises), then the SAME motion asked for from south and north by adding those directions
   to its animation group: every view keeps PixelLab's drawing of her from that side. A walk's anchor is averaged over its frames
   (`"anchor": "cycle"` in the manifest; one frame may have a foot in the air). Private Artifact "Crownguard: Ysolde's new walk, all
-  three views" (slug c3dba229-aa6c-4512-b446-738c4d985c43). Every hero slides a little: they cover ~84 px of ground per 760 ms
+  three views" (slug c3dba229-aa6c-4512-b446-738c4d985c43). Then the owner saw her bow-legged in front / back ("a cowboy"): the
+  skeleton's rest stance comes from the reference, whose feet stand shoulder-wide, so the poses now pull each foot in under
+  the hip too (owner: "feet brought in is perfect"; private Artifact "Crownguard: Ysolde's walk, feet pulled in", slug
+  6b96d045-9c34-4eb9-9344-0ffee57770bc). The whole recipe for the next heroes: reference/pixellab/out/PIXELLAB-GUIDE.md in
+  the Desktop folder, "A hero straight from PixelLab into the game". Every hero slides a little: they cover ~84 px of ground per 760 ms
   cycle (unitSpeed 110), far more than a stride; left as it is.
 - **Engine:** `NEW_TIP` (heroes/ysolde.js) re-measured off her frames; `legacy` [0, 4, 7, 9], `hit` 7/11 (pixrigs.js). gw1 sim identical.
 - Weak: Thunderclap's lift is small at game size; the attack's wind-up shows the staff with a cup-shaped head (PixelLab's drawing);
