@@ -295,6 +295,9 @@ export function build(W, M) {
   const outer = OUTER.map((p) => p.slice());
   clearRing(W, outer, (x, y) => [x - C0[0], y - C0[1]], OUT_CLR, true);
   M.claim(W, { pts: outer, noTrees: true }, OWNER);
+  // (r8 note 1, the red lane through the outer south-west gate) the skirt outside the south-west wall is the town's too:
+  // settle's march villages keep off it, so no village lane is laid from the march up through that wall
+  M.claim(W, { pts: [[736, 792.5], [722, 790], [683, 780], [668, 765], [661, 770], [678, 789], [719, 799.5], [735, 802]] }, OWNER);
   // (r7) THE WARD LANE: from the south bridge's foot east along the ward, midway between the outer wall and the river,
   // to the east road inside the east gate (the outflow lies west of the bridge, so the lane runs east, not west)
   {

@@ -109,7 +109,7 @@ const PLACES = [
   { id: "crowstair", things: [["ruinTower", 9, -8], ["ruinWall", 15, -5], ["watch", -12, 6]] },
   { id: "wardenmoor", things: [["warden", 10, -7], ["pen", -12, -6]], farm: [-16, 14] },
   { id: "ir3", things: [["ruinWall", -12, -8], ["boat", 8, 10]], hamlet: { side: -1 } },
-  { id: "coldwater", things: [["mill", 10, 6]], hamlet: { side: -1 }, farm: [-18, -12] },
+  { id: "coldwater", things: [["mill", 10, 6]], hamlet: { side: 1 }, farm: [-18, -12] },
   // the uncovered north plateau (absolute points)
   { at: [842, 520], things: [["castle", 0, 0]] },
   { at: [726, 556], things: [["abbey", 0, 0]] },
