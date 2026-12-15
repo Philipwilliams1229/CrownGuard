@@ -116,18 +116,18 @@ export const HEAD = [
 ];
 export const HEAD_AX = 9, HEAD_AY = 10;
 export const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? r.slice(0, 8) + "ssSSsSQa" : r));
-// the mantle down his back: from the shoulders over the quiver's mouth (its fletchings stand above it) to mid-back,
-// lit on its outer (screen-left) edge; under the chest, the arms and the head (z 1.6, the quiver 1.5). On the chest's
-// anchor C: cols C-12 .. C-4, rows C-3 .. C+4.
+// the mantle down his back: from the shoulders it lies over the quiver to mid-back, the fletchings standing out of its
+// top edge and the quiver's foot showing under its hem; lit on its outer (screen-left) edge. Under the chest, the arms
+// and the head (z 1.6; the quiver is 1.5). On the chest's anchor C: cols C-12 .. C-4, rows C-1 .. C+5.
 const MANTLE = [
-  ".......aa",
-  ".....aaUQ",
-  "...aaUUQQ",
-  "..aUUQQQq",
-  ".aUQQQqqq",
-  ".aQQqqqqq",
+  "..aaaaaaa",
+  ".aUUUQQQq",
+  "aUQQQQqqq",
+  "aQQQqqqqq",
+  "aQQqqqqqq",
   "aQqqqqqqq",
-  "aaaaaaaaa",
+  ".aaqaaqaa",
+  "...a..a..",
 ];
 const CHEST = [
   ".aaqQUUQqaa..",
@@ -305,7 +305,7 @@ export const drawSide = (sh, F, o = {}) => {
   sh.stamp(HIPS.slice(0, 7), P[0], P[1], 5, { ax: 6, ay: 5, ...COAT });
   sh.stamp(HIPS.slice(7), P[0] + hem, P[1] + 2, 5.02, { ax: 6, ay: 0, ...COAT });
   sh.stamp(CHEST, Cb[0], Cb[1], 5.1, { ax: 6, ay: 2, ...COAT });
-  sh.stamp(MANTLE, Cb[0], Cb[1], 1.6, { ax: 12, ay: 3 });
+  sh.stamp(MANTLE, Cb[0], Cb[1], 1.6, { ax: 12, ay: 1 });
   // the head on N, its bob a beat late (the cowl's back is part of the head stamp)
   const hN0 = [Nb[0], Nb[1] + Math.round(cl((lag1.N[1] - N[1]) * 0.8, -1, 1))];
   sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: HEAD_AX, ay: HEAD_AY });
