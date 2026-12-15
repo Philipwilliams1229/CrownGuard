@@ -11,6 +11,8 @@ https://philipwilliams1229.github.io/CrownGuard/ (GitHub Pages, ~1 minute).
   kind of art lives, fonts, performance, and the lab pages for checking work.
 - **`art/BRIDGES.md`** (2026-11-30, owner: tired of sending bridges back) — the rules every bridge
   follows in every pass: load path, shore to shore, on the road, boats under, the report checklist.
+- **`art/briefs/worldmap-full-paint.md`** (2026-12-15, owner: "We are going for the full paint. All at once.") the brief for
+  anyone working on the world map: what is approved, the rules, the plan, the definition of done.
 - `art/DESIGN-BRIEF.md` / `art/GEMINI-PROMPTS.md` — sprite sizes and prompts
   if AI-painted images are ever used.
 
@@ -1390,7 +1392,32 @@ the owner's decisions and a 9-question report checklist. The owner's calls the s
   empty copy (empty BRIDGES, unregistered overhaul slots): find the loaded URL in
   `performance.getEntriesByType("resource")` (as ovh-millrace.html's `loaded()` does).
 
-## The world map rework (2026-12-11, owner request; concept rounds, nothing built)
+## The world map rework (2026-12-11, owner request; PAINTED at noon, the FULL PAINT ordered 2026-12-15)
+
+**START HERE (2026-12-15). The owner has ordered the full paint: "We are going for the full paint. All at once. I think
+its ready." The brief is `art/briefs/worldmap-full-paint.md`: read it before touching the map. It carries the
+owner's words to the lead, what is approved and must be kept, every rule the fix rounds taught, the known list of
+mismatched styles, the plan (style bible, shared painters into the kit, region passes, three suns and the phone, a
+hard review, hand back), the definition of done and a STATUS section the lead keeps current.**
+- The goal in the owner's words: "I want the entire thing to look like it was made by one artist. Right now it has
+  many different hodgpodged styles, it needs to all come together now. Detailed, but not so much so that it wont run
+  on a phone ... Work autonomously until done. Use the agents as you need, but limit fable usage to advising and hard
+  reviewer roles."
+- State: the whole continent is painted at NOON in `mapgen/` (never imported by `src/`), on branch
+  `claude/blissful-hypatia-j11s2o` (never push `claude/worldmap-paint`). Nine rounds of the owner's drawn notes are
+  in (the paragraphs below, newest last; briefs `art/briefs/worldmap-painted-r1..r8.md`). The layout
+  (`concept/worldmap/layout-final.js`) is approved: do not move it. `public/map/noon` tiles are stale; morning and
+  golden were never baked; the map screen in the game is not built.
+- Not done yet from the owner's last look (`art/briefs/ref/painted-r9/`): bigger source lakes for the Greenwood's
+  south-west rivers ("some rivers seem very wide or strong for how small their source is"), and Kingshold's north
+  ward lanes meeting as one straight crossing ("make it go like dat"). Both are in the full-paint brief.
+- The three laws that came up most: the WALL decides a gate (the road bends to the arch); every road is FLAT; a
+  fault sent back twice gets a diagnosis before a redraw. The rest are in the brief's rules section.
+- Review page the owner draws on: private Artifact "Painted map fixes"
+  (https://claude.ai/artifact/YG93ADMjzCa9axvmffGFg8, Version 9); the `draw-review` skill reads drawings back.
+
+History, oldest first (concepts, layouts, then the painting and its fix rounds):
+
 
 "More circular. With three areas around the outside and one in the middle ... higher fidelity, seasonal changes ...
 a realistic march through an area." Brief with every owner note in order: `art/briefs/worldmap-round1.md`. Answers:
