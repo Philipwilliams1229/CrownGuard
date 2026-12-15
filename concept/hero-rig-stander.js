@@ -198,7 +198,7 @@ export const drawSide = (sh, F, o = {}) => {
   // his belt at rest, drawn out to its full length at his eye (the far hand under the barrel, BEHIND it).
   if (Wt) {
     const gl = cl(p.gl || 0, 0, 1), ga = p.ga ?? 0.62, u = [Math.cos(ga), Math.sin(ga)], nv = [u[1], -u[0]];
-    const EYE = 2.4, DRAW = 5.2 * gl, BAR = 7.6, grip = R.lerp(1.2, 1.6, gl);
+    const EYE = 2.4, DRAW = 1.4 + 3.8 * gl, BAR = 7.6, grip = R.lerp(1.2, 1.6, gl);
     const e = [hdN[0] - u[0] * grip + nv[0] * 0.6, hdN[1] - u[1] * grip + nv[1] * 0.6];
     const at = (d) => [e[0] + u[0] * d, e[1] + u[1] * d];
     const Lt = EYE + DRAW + BAR, f = at(Lt);
