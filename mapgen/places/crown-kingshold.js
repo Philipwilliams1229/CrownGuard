@@ -240,9 +240,11 @@ export function build(W, M) {
   const mN = onM(751.5, 753), mS = onM(766, 749);
   addW([[mN[0], mN[1] - 1], [751.2, 735], [750.6, 712], [750.5, 704], [750.5, 683]], "street", 0.9);          // the north street, its bridge
   // the north road: (r6) on through the outer ward's north gate to the march where it turns east for Ironmouth
-  addW([[750.5, 683], [751.6, 676], [754, 667], [757.5, 655], [760.2, 648], [764, 640.4], [775, 636.6], onM(789.6, 634.8)], "road", 1.0);
+  // (r8 note 1) square through the outer north gate: straight north across the wall line, bending on either side
+  addW([[750.5, 683], [751.6, 676], [754, 667], [757.5, 657.5], [760.6, 651], [761.7, 648.6], [761.7, 641.6], [763.6, 638.4], [775, 636.6], onM(789.6, 634.8)], "road", 1.0);
   addW([[788.5, 744.4], [798, 745.2], [819, 745.2]], "street", 0.9);                                          // the east street, its bridge
-  addW([[819, 745.2], [828, 743.4], [838, 739.2], [850, 733]], "road", 1.0);                                  // the east road
+  // the east road: (r8 note 1) square through the outer east gate, ending just past its arch (the old stub beyond is gone)
+  addW([[819, 745.2], [828, 743.4], [835.8, 739.6], [840.6, 735.5], [848.8, 736.4]], "road", 1.0);
   addW([[mS[0], mS[1] + 1], [766, 757], [766.2, 777]], "street", 0.85);                                       // the south street, its bridge
   // (r7 note 4, "seemingly a road to nowhere? Seems unnecesary") no road out through the outer wall's south: the south
   // bridge lands in the ward, and a lane runs from its foot along the ward to the east road (laid below, once the outer
@@ -332,6 +334,40 @@ export function build(W, M) {
       ring2.push([x + dx / l * m, y + dy / l * m]);
     }
     if (ring2.length > 2) addW(dp([mj, ...ring2, nj], 0.6), "road", 0.8);
+    // (r8 note 1, the owner's yellow lines, "interior highway type deal") the ward road round the north-east, from the
+    // north road to the east road, midway between the outer wall and the island (it bridges the incoming Aldwater),
+    // and the south bank road between the two south bridges (it bridges the outflow)
+    const otot = ocum[ocum.length - 1], ne = [], aN2 = aOf(761.7, 645.2), aE2 = aOf(844.7, 735.9);
+    for (let a = aN2 + 7; a <= aE2 + otot - 7; a += 1.5) {
+      const [x, y] = alongAt(oring, a % otot), dx = C0[0] - x, dy = C0[1] - y, l = Math.hypot(dx, dy);
+      let t = 2.5; while (t < 60 && !inPoly(isle, x + dx / l * t, y + dy / l * t)) t += 0.25;
+      const m = Math.max(4, t * 0.42);
+      ne.push([x + dx / l * m, y + dy / l * m]);
+    }
+    const neRoad = dp([[759.1, 654.3], ...ne, [833, 741.2]], 0.6);
+    addW(neRoad, "road", 0.8);
+    const sb = [];
+    for (let x = 764; x >= 728; x -= 2) {
+      let y = 768, wet = false; while (y < 792 && !(wet && !W.waterAt(x, y))) { if (W.waterAt(x, y)) wet = true; y += 0.25; }
+      if (wet && y < 792) sb.push([x, Math.min(y + 2.4, 789)]);
+    }
+    const sbRoad = dp([[766.2, 777], ...sb, onM(722.6, 779)], 0.5);
+    addW(sbRoad, "road", 0.8);
+    // bridges where these roads cross water
+    const before = recs.length;
+    for (const [line, hw] of [[neRoad, 0.8], [sbRoad, 0.8]]) {
+      let run = null;
+      for (let i = 0; i + 1 < line.length; i++) {
+        const A = line[i], B = line[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+        for (let u = 0; u <= L; u += 0.25) {
+          const x = A[0] + (B[0] - A[0]) * u / L, y = A[1] + (B[1] - A[1]) * u / L, wet = W.waterAt(x, y) === "river";
+          if (wet && !run) run = { pts: [] };
+          if (wet) run.pts.push([x, y, Math.atan2(B[1] - A[1], B[0] - A[0])]);
+          if (!wet && run) { const m = run.pts[run.pts.length >> 1]; cross([m[0], m[1]], m[2], hw, "The Aldwater"); run = null; }
+        }
+      }
+    }
+    W.bridges.push(...recs.slice(before));
   }
   const corridor = (pts, w) => { const L = [], Rr = []; for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; L.push([pts[i][0] + nx * w, pts[i][1] + ny * w]); Rr.push([pts[i][0] - nx * w, pts[i][1] - ny * w]); } return [...L, ...Rr.reverse()]; };
   const subN = [[750.5, 683], [751.6, 676], [754, 667], [757.5, 655]], subE = [[819, 745.2], [828, 743.4], [838, 739.2], [850, 733]], subS = [[766.2, 777], [767, 786], [766.4, 797]];
@@ -1117,26 +1153,38 @@ function rbox(cx, cy, hu, hv, z0, z1, ang, mat, part, o = {}) {
 }
 // a gatehouse's measures (model px, 4 a unit) at scale k: (r6 note 7, "make the gates here bigger too") the inner ring's
 // at 1.4, the outer ward's a little smaller; span: a WATER gate, the half-width of the river it arches over (px)
-function gateDims(roadHw, k, span) {
-  const aw2 = span ? 0 : Math.max(4, roadHw * 4 + 1) * k, BH = Math.round(WALL_H * k), hu = 5 * k, pier = 2.5 * k, tw = 4.5 * k;
+// skew: the angle between the road and the gate's own axis (r8 note 1, "the gate should always go with the wall first":
+// a gate is turned square to its wall and a road that meets the wall slantwise passes a wider arch)
+function gateDims(roadHw, k, span, skew = 0) {
+  const sk = Math.min(0.75, Math.abs(skew));
+  const aw2 = span ? 0 : Math.max(4 * k, (roadHw * 4 / Math.cos(sk) + 1) * k) + 5 * k * Math.tan(sk), BH = Math.round(WALL_H * k), hu = 5 * k, pier = 2.5 * k, tw = 4.5 * k;
   const hv = (span || aw2) + pier, TH = BH + Math.round(7 * k);
   return { aw2, BH, hu, pier, tw, hv, TH, spring: span ? 2 : Math.max(4.5, BH - 3.2 - aw2 * 0.95), GH: (hv + 2 * tw) / 4 - 0.35 };
 }
 // (r7 note 5, "the wall should be covering the gate here, not vice versa") the gatehouse's FRONT in world y: the curtain
 // keeps its pixels nearer than this (crown-masonry's front.footY), so on an up-screen wall the run and tower south of the
 // gate cover the gatehouse's lower part, while an across-screen gate still stands whole in front of its wall
-function gateFootY(y, ang, roadHw, k, span = 0) {
-  const D = gateDims(roadHw, k, span), c = Math.abs(Math.cos(ang)), sn = Math.abs(Math.sin(ang));
+function gateFootY(y, ang, roadHw, k, span = 0, skew = 0) {
+  const D = gateDims(roadHw, k, span, skew), c = Math.abs(Math.cos(ang)), sn = Math.abs(Math.sin(ang));
   return y + (sn * Math.max(D.hu, D.tw) + c * (D.hv + 2 * D.tw)) / 4 - 0.3;
 }
-function cityGate(ang, roadHw, sun, k = 1.4, span = 0) {
-  const lw = sunLeft(sun), aq = Math.round(((ang % Math.PI) + Math.PI) % Math.PI * 24 / Math.PI) % 24;
-  return cached(`kh:gate:${aq}:${roadHw.toFixed(2)}:${k}:${span.toFixed(1)}:${sun.id}:${lw ? 1 : 0}`, () => {
+// the gate on a wall line at distance a along it, for a road heading roadAng: turned square to the wall there (the
+// wall first), and the skew the road meets it at
+function wallGate(ring, cum, a, roadAng) {
+  let n = 1; while (n < ring.length - 1 && cum[n] < a) n++;
+  const A = ring[n - 1], B = ring[n], th = Math.atan2(B[1] - A[1], B[0] - A[0]);
+  let ang = th + Math.PI / 2, d = Math.atan2(Math.sin(roadAng - ang), Math.cos(roadAng - ang));
+  if (Math.abs(d) > Math.PI / 2) { ang += Math.PI; d = Math.atan2(Math.sin(roadAng - ang), Math.cos(roadAng - ang)); }
+  return { ang, skew: Math.abs(d) };
+}
+function cityGate(ang, roadHw, sun, k = 1.4, span = 0, skew = 0) {
+  const lw = sunLeft(sun), aq = Math.round(((ang % Math.PI) + Math.PI) % Math.PI * 24 / Math.PI) % 24, sq = Math.round(Math.min(0.75, skew) * 20) / 20;
+  return cached(`kh:gate:${aq}:${roadHw.toFixed(2)}:${k}:${span.toFixed(1)}:${sq}:${sun.id}:${lw ? 1 : 0}`, () => {
     const a = (aq * Math.PI) / 24, S = CSTONE, P = [];
     // (r5 note 3) the block's top is a FIGHTING DECK, crenellated front and back; (r6 note 2, "only do the cones above the
     // gate") the flanking towers carry short slate cones. A water gate (span): a run of arches over the river, each with
     // its grille let down to the water
-    const D = gateDims(roadHw, k, span), { aw2, BH, hu, hv, TH, tw, spring } = D;
+    const D = gateDims(roadHw, k, span, sq), { aw2, BH, hu, hv, TH, tw, spring } = D;
     const deck = (x, y, t) => ({ t: 0.6 + (t - 0.86) * 0.3 - (((Math.floor(x / 2) + Math.floor(y / 1.5)) % 2) && (Math.floor(x) % 2 === 0) ? 0.06 : 0) });   // flags, a modest lit tone
     const nA = span ? Math.max(1, Math.ceil((2 * span) / 14)) : 1, wA = span ? (2 * span) / nA : 0, aA = span ? wA / 2 - 1.3 : aw2;
     const local = (v) => (span ? ((((v + span) % wA) + wA) % wA) - wA / 2 : v);   // across one arch
@@ -1226,12 +1274,14 @@ function sprites(Q, W) {
     const g = G.gates?.get(g0.x * 1000 + g0.y) ?? gateAt(W, g0.x, g0.y - 0.1);
     (G.gates ||= new Map()).set(g0.x * 1000 + g0.y, g);
     if (!g) continue;
-    const gs = cityGate(g.ang, g.hw, sun);
+    // (r8 note 1) the gatehouse square to its wall; the road passes its arch at whatever slant it meets the wall
+    const a = alongOf(g.x, g.y), wg = wallGate(ring, cum, a, g.ang);
+    const gs = cityGate(wg.ang, g.hw, sun, 1.4, 0, wg.skew);
     items.push({ x: g.x, y: g.y + 0.1, s: gs, foot: 1, onRoad: true, id: "kh:gate" });
-    gateFront.push({ x: g.x, y: g.y + 0.1, s: scaled(gs, Q.px / 4), footY: gateFootY(g.y, g.ang, g.hw, 1.4) });   // the curtain drops what lies under it and behind its front
+    gateFront.push({ x: g.x, y: g.y + 0.1, s: scaled(gs, Q.px / 4), footY: gateFootY(g.y, wg.ang, g.hw, 1.4, 0, wg.skew) });   // the curtain drops what lies under it and behind its front
     // the curtain's gap: the gatehouse's own width (its block and both flanking towers), so the wall runs INTO the
     // towers and nothing of it shows beside or across them (no gap left either side)
-    const a = alongOf(g.x, g.y), GH = gateDims(g.hw, 1.4).GH;
+    const GH = gateDims(g.hw, 1.4, 0, wg.skew).GH;
     gaps.push([a - GH, a + GH]); keep.push([a - GH - 2.5, a + GH + 2.5]);
   }
   // (r4 note 4, "they look kinda flat, like they don't have the back part of the wall or anywhere to stand") THE CURTAIN in
@@ -1563,10 +1613,11 @@ function outerPlan(W) {
   const gaps = [], keep = [], items = [];
   for (const g of gates) {
     // a road crossing the wall slantwise: the gatehouse (turned to the road) takes more of the wall's length
-    const [A, B] = segAt(g.a), slant = Math.max(0.45, Math.abs(Math.sin(Math.atan2(B[1] - A[1], B[0] - A[0]) - g.ang)));
-    const D = gateDims(g.hw, 1.15), GHs = D.GH / slant;
-    gaps.push([g.a - GHs, g.a + GHs]); keep.push([g.a - GHs - 2.5, g.a + GHs + 2.5]);
-    items.push({ x: g.x, y: g.y + 0.1, kind: "gate", ang: g.ang, hw: g.hw });
+    // (r8 note 1, "the gate should always go with the wall first ... no holes, no broken edges") square to the wall, its
+    // towers touching the wall ends; a road meeting the wall slantwise passes a wider arch
+    const wg = wallGate(ring, cum, g.a, g.ang), D = gateDims(g.hw, 1.15, 0, wg.skew);
+    gaps.push([g.a - D.GH, g.a + D.GH]); keep.push([g.a - D.GH - 2.5, g.a + D.GH + 2.5]);
+    items.push({ x: g.x, y: g.y + 0.1, kind: "gate", ang: wg.ang, hw: g.hw, skew: wg.skew });
   }
   for (const [a0, a1] of waters) {
     const a = (a0 + a1) / 2, [x, y] = alongAt(ring, a), [A, B] = segAt(a), span = ((a1 - a0) / 2 + 0.6) * 4, D = gateDims(0, 1.15, span);
@@ -1588,9 +1639,9 @@ function wardSprites(Q, W) {
   if (b[2] < Q.x0 - 30 || b[0] > Q.x1 + 30 || b[3] < Q.y0 - 30 || b[1] > Q.y1 + 30) return;
   const sun = Q.sun, items = [], cover = [];
   for (const it of O.items) {
-    const s = it.kind === "gate" ? cityGate(it.ang, it.hw, sun, 1.15) : cityGate(it.ang, 0, sun, 1.15, it.span);
+    const s = it.kind === "gate" ? cityGate(it.ang, it.hw, sun, 1.15, 0, it.skew) : cityGate(it.ang, 0, sun, 1.15, it.span);
     items.push({ x: it.x, y: it.y, s, foot: 1, onRoad: true, id: it.kind === "gate" ? "kh:ogate" : "kh:watergate" });
-    cover.push({ x: it.x, y: it.y, s: scaled(s, Q.px / 4), footY: it.kind === "gate" ? gateFootY(it.y, it.ang, it.hw, 1.15) : gateFootY(it.y, it.ang, 0, 1.15, it.span) });
+    cover.push({ x: it.x, y: it.y, s: scaled(s, Q.px / 4), footY: it.kind === "gate" ? gateFootY(it.y, it.ang, it.hw, 1.15, 0, it.skew) : gateFootY(it.y, it.ang, 0, 1.15, it.span) });
   }
   if (Q.px >= 1) for (const it of curtain(W, O.ring, { px: Q.px, sun, key: "kh:outer", id: "kh:outer", h: 11, thick: 1.2, gaps: O.gaps, butEvery: 0, panel: 7, slitEvery: 4.6, seed: 61, drums: O.drums, front: cover }))
     items.push(paleStone(it));

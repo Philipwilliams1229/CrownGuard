@@ -365,16 +365,19 @@ const get = (S, k) => [S.rgb[k * 3], S.rgb[k * 3 + 1], S.rgb[k * 3 + 2]];
 const blend = (a, b, m) => [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m];
 
 // the road's surface at one sample: v = signed distance across (+ north-west), hw = half-width, ax / ay global art px
-function surface(r, rp, v, hw, ax, ay, px, kind, shade, ink) {
+// flat (painted r8 note 3, the owner on the Barrowfields' lanes: "that should be the rule for roads everywhere"): no lit
+// north-west edge and no dark south-east one; the layer gives the road a soft dithered verge instead. Fords and the
+// fen's causeway (flat false) keep their old edged look.
+function surface(r, rp, v, hw, ax, ay, px, kind, shade, ink, flat = false) {
   const av = Math.abs(v), eps = Math.max(0.3, 1.05 / px);
   if (px >= 3 && hw * px >= 3.5) {
-    if (av > hw - eps) return v > 0 ? rp[rp.length - 1] : tint(rp[0], 0.35, ink);
+    if (!flat && av > hw - eps) return v > 0 ? rp[rp.length - 1] : tint(rp[0], 0.35, ink);
   } else if (px >= 3) {
-    // a track: a 2-3 px line, its south-east px darker
-    return v < -hw * 0.3 ? rp[1] : rp[2];
+    // a track: a 2-3 px line (flat: one tone; else its south-east px darker)
+    return flat ? rp[2] : v < -hw * 0.3 ? rp[1] : rp[2];
   }
   // at 2 px a calm line (the snow's road a step darker, or it vanishes on the snow)
-  if (px < 3) { const b0 = r === RID.rime ? 1 : 2; return v < -(hw - eps) && hw * px >= 2.5 ? tint(rp[1], 0.3, ink) : rp[shade ? b0 - 1 : b0]; }
+  if (px < 3) { const b0 = r === RID.rime ? 1 : 2; return !flat && v < -(hw - eps) && hw * px >= 2.5 ? tint(rp[1], 0.3, ink) : rp[shade ? b0 - 1 : b0]; }
   const sh = shade ? -1 : 0, n = rp.length, top = n - 2;
   const at = (i) => rp[clamp(i + sh, 0, n - 1)];
   if (r === RID.crown) {
@@ -399,6 +402,10 @@ function surface(r, rp, v, hw, ax, ay, px, kind, shade, ink) {
   if (rut && vn(ax / 9, ay / 9, 74) > 0.32) return at(1);
   return at(vn(ax / 14, ay / 14, 75) > 0.62 ? 3 : 2);
 }
+
+// the verge's width (units) and how far past the road's half-width it reaches; narrow ways get a thinner one
+const verge = (hw, px) => Math.min(0.55, hw * 0.55);
+const vOut = (hw, px) => px >= 3 && hw * px >= 3.5 ? verge(hw, px) * 0.4 : 0;
 
 function roadsLayer(S, W) {
   const { gw, gh, px } = S, ink = INK;
@@ -429,10 +436,10 @@ function roadsLayer(S, W) {
     if (W.paved && W.paved.some((f) => f(x, y))) continue;
     // ---- the march wins over a way ----
     let hw, v, wkind, wi = -1;
-    if (nearM && dm < mh) { hw = mh; v = S.roadNW[k] > 0 ? dm : -dm; wkind = "march"; }
+    if (nearM && dm < mh + vOut(mh, px)) { hw = mh; v = S.roadNW[k] > 0 ? dm : -dm; wkind = "march"; }
     else if (nearW && S.wayI[k] >= 0) {
       wi = S.wayI[k]; const w = ways[wi]; wkind = w.kind; hw = roadHalf(w.kind, px, w.hw);
-      if (!(dw < hw)) continue; v = S.wayNW[k] > 0 ? dw : -dw;
+      if (!(dw < hw + (w.kind === "quay" ? 0 : vOut(hw, px)))) continue; v = S.wayNW[k] > 0 ? dw : -dw;
     } else continue;
     // joins blend (painted r3 note 2, "the same fix we got in the rivers"): roads that overlap are ONE surface, so a
     // sample on this road's edge that lies well inside another road (the march, or another way) is not edged
@@ -460,7 +467,14 @@ function roadsLayer(S, W) {
       // the causeway (march in the fen over wet ground): a raised cobbled bank, a dark wet ditch line beside it
       let cw = 0;
       if (wkind === "march" && r === RID.hollow) { const q = W.roadIx.near(x, y, 2); cw = q ? q.s.cw : 0; }
-      c = surface(cw ? RID.hollow : matOfKind(r, wkind), rp, v, hw, ax, ay, px, wkind, S.shade[k], ink);
+      if (cw && Math.abs(v) >= hw) continue;  // the causeway keeps its own hard edge (no verge past it)
+      // the verge: a soft uneven band stepped in by dither across the road's edge, the ground showing through
+      // (the Barrowfields' lanes' recipe; world values and the global Bayer only, so seam-safe)
+      if (!cw && px >= 3 && hw * px >= 3.5) {
+        const vg = verge(hw, px), f = (Math.abs(v) - hw + vg * 0.6 + (vn(x * 1.4, y * 1.4, 741) - 0.5) * 0.3) / vg;
+        if (f > 0 && bay(ax, ay) <= f) continue;
+      } else if (Math.abs(v) >= hw) continue;
+      c = surface(cw ? RID.hollow : matOfKind(r, wkind), rp, v, hw, ax, ay, px, wkind, S.shade[k], ink, !cw);
       if (cw && px >= 3) S.h[k] += 0.9;      // the causeway stands a little proud of the fen (its south face shows)
     }
     put(S, k, c);
