@@ -42,3 +42,9 @@ and 1x. Look at every aim at 1x for the hood's outline.
 Every clip and aim at 1x and 4x; diff against `concept/hero-rig-bowman.js` outside the head box (must be 0); name WEAK
 plainly; "NOT CHECKED" where you did not look. Report under 12 lines. Budget about 45 tool calls. Stay inside the repo,
 no git that changes anything, nothing in `src/` or `scripts/`, only your own file and `.shots/hood_<x>*`.
+
+## Status (same day): published as draw-review round `r6_` on the crews page
+A `concept/hero-rig-bowman-hood-a.js` (new `CAPE` stamp on the chest at z 5.12, letters y o O u from `hoodOf`), B `-b.js`
+(sent back once: read too close to today; now an 18 x 14 dome, `HEAD_AX` 10 / `HEAD_AY` 11), C `-c.js` (`COLLAR` stamp,
+sandy hair y Y T). Renders `r6h_<today|a|b|c>` (+ `_L<look>`, idle only), tint=1. Words / pics:
+`art/briefs/crews-draw-r6-words.json` / `-pics.json`. Awaiting the pick.

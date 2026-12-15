@@ -680,6 +680,8 @@ looks per form, soldier size, one hall restyled to judge first). Branch `claude/
 - **Review pages for the crews are DRAW-ON pages** (owner, 2026-12-14): the `draw-review` skill; one page for the whole
   crews pass, private Artifact "Crownguard: tower crews, draw-on review" (slug d2ac5240-904d-4c9a-858e-ace97f9f7724),
   republished each round with a new prefix; status and the round's files in `art/briefs/crews-bowman.md`.
+- **The bowman's hood, three fresh options** (owner, 2026-12-15: "I don't love them. Can you give me 3 fresh designs?"):
+  `art/briefs/crews-bowman-hood.md`, `concept/hero-rig-bowman-hood-{a,b,c}.js`, draw-review round r6. Awaiting the pick.
 - An archer draws to the CHEST, never the cheek (owner: "It still goes through his neck ... look at how we did wren"):
   the arrow at shoulder height, the string hand under the chin, the forearm a bar across the chest.
 - `concept/hall-archer-char.js` is a CONCEPT of the Archer hall in the characters' look (level 3 only), not wired. The
