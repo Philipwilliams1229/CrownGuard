@@ -31,6 +31,7 @@ import { buildPlan, pumpCut, retirePlan } from "./buildanim.js";
 import { bakeSprite, PX, hash, shadow } from "./paint.js";
 import * as builderFig from "./pix/fig-builder.js";
 import { crew, crewRec, crewMark } from "./pix/crews.js";
+import { newHeroesOn } from "./pix/pixrigs.js";
 import { RIVERS, PONDS, BRIDGES, bridgeLift, seaDepthAt } from "../data/terrain.js";
 import { ovhOn, OVH } from "./overhaul/index.js";
 
@@ -55,7 +56,7 @@ const BUILDER = crew("builder", builderFig);
 const clipOf = (look, pose, load) => (pose === "run" ? (look === "mason" ? "runM" : !load ? "run" : look === "hod" ? "runH" : "runS") : pose);
 // A worker's baked frame facing `dir` (a mirrored copy of the +x bake).
 export const workerSprite = (look, pose, frame, load, dir = 1) => {
-  const key = `${look}|${pose}|${frame}|${load ? 1 : 0}|${dir < 0 ? -1 : 1}`;
+  const key = `${look}|${pose}|${frame}|${load ? 1 : 0}|${dir < 0 ? -1 : 1}|${newHeroesOn() ? 1 : 0}`;   // (the "New heroes" switch swaps the crew)
   let cv = SPR.get(key);
   if (cv) return cv;
   // a left-facing frame is baked for the light from the right, then mirrored: the sun stays upper-left
