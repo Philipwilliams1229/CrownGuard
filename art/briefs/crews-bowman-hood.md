@@ -1,0 +1,44 @@
+# The bowman's hood: three fresh designs (2026-12-15)
+
+The owner, after round 5's short cowl: "Couldn't figure out exactly what was wrong with archer hoods, so I didn't say
+anything. But I don't love them. Can you give me 3 fresh designs?" Before that (round 4): "i actually dont like his long
+little hoody thing ... I want it to still clearly be a hood."
+
+## What is weak about today's hood (the lead's reading)
+Look at `.shots/hs_r5n_bowman_idle.png` (4x crops in `.shots/r5_bowman_hood.png`). The hood is one shapeless green mass
+round the head: no structure (no rim, peak, seam or fold that says "cloth hood"), the face peeps out of a small window,
+and the hood runs into the cowl on the shoulders and the jerkin in near the same greens, so at 1x his head and body read
+as one lump. Turned down already: the long pointed tail trailing back (round 4) and the short rounded sack (round 5).
+
+## The three options (one file each, every one a whole copy of today's figure)
+- **A, the forester's hood** (`concept/hero-rig-bowman-hood-a.js`): a close-fitting hood with a crisp edge round a WIDE
+  face opening, a small upright point at the crown (2-4 px, not a tail), and a short shoulder capelet whose hem is cut in
+  dags (scallops) over the shoulders. The hood and capelet a step LIGHTER and warmer green than the jerkin, so head and
+  body separate at 1x. Lit upper left, the opening's inner edge dark.
+- **B, the ranger's deep hood** (`concept/hero-rig-bowman-hood-b.js`): a deeper, looser hood with a firm rim that juts a
+  little over the brow and throws the upper face into shadow (eyes still readable: a glint or iris lit under the rim), one
+  or two big soft folds down the back of the head, falling into a mantle to the shoulders. Moody and solid: a clear
+  silhouette, the rim the brightest line.
+- **C, hood down** (`concept/hero-rig-bowman-hood-c.js`): the hood pushed back off his head and lying in thick folds round
+  his neck and shoulders as a cowl collar (its peak lying on his back), his head bare: hair in our palette and a simple
+  leather band or cord round the brow so he still reads as a woodsman archer. Clearly a hood, worn down.
+
+## Every option keeps
+The figure everywhere else pixel for pixel (body, arms, bow, arrows, quiver, legs, marks, every clip and aim); the
+head stays a stamp (`HEAD`, `HEAD_BLINK`, `HEAD_AX/AY`) so every clip and aim gets it; the face recipe
+(art/CHARACTER-DESIGN.md: a 2-px lash over a glint and iris, the rose mouth, a blink); the archer draws to the chest,
+the string hand never behind the head; soldier size (a head no bigger than today's by more than a pixel or two each way);
+every LOOK (base a b aa ab bb wall) recoloured sensibly through the look letters (add new letters to each look if the
+hood needs its own tones); navy `a` line in the file, judged with `tint=1`; one sun upper left; no symbols.
+
+## Render and look
+`node scripts/hero-style-render.mjs mod=concept/hero-rig-bowman-hood-<x>.js tag=hood_<x> tint=1` (checks ok; `look=<k>`
+for a look), `node scripts/hero-rig-check.mjs` on your file (0 problems; it takes a name: copy-check via the module path
+if the script allows, else say how you checked). Make `.shots/hood_<x>_sheet.png`: idle frame 0 and shoot@-30 frame 5
+and shoot@40 frame 8 at 4x and 1x, today beside yours (today = tag `r5n_bowman`), plus idle frame 0 in every look at 4x
+and 1x. Look at every aim at 1x for the hood's outline.
+
+## Before you report
+Every clip and aim at 1x and 4x; diff against `concept/hero-rig-bowman.js` outside the head box (must be 0); name WEAK
+plainly; "NOT CHECKED" where you did not look. Report under 12 lines. Budget about 45 tool calls. Stay inside the repo,
+no git that changes anything, nothing in `src/` or `scripts/`, only your own file and `.shots/hood_<x>*`.

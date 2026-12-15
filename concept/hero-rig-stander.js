@@ -248,7 +248,7 @@ const clerk = (body, near) => {
 };
 // The watchman: `u` 0..1 brings the glass from his belt to his eye, `ga` its angle there (0 level, minus = raised), `sh`
 // 0..1 puts the far hand to his brim.
-const FAR_REST = [0.12, 0.95, 0];
+const FAR_REST = [0.12, 0.95, 0], REST_GA = -0.8;
 const watchman = (body, u = 0, ga = -0.04, shd = 0) => {
   const p = stand({ ...CSTAND, ...body }), s = R.solve(p, BONES), hx = Math.round(s.N[0]);
   // the eyepiece at his eye: the near fist just ahead of it, the far fist under the barrel (the glass is 15 px drawn out)
@@ -258,6 +258,10 @@ const watchman = (body, u = 0, ga = -0.04, shd = 0) => {
   const e = R.EASE.io(u);
   p.aN = mixA(aim(s.sN, [s.P[0] + 4, s.P[1] - 2]), aim(s.sN, nearEye), e);
   p.gl = cl(u * 1.5, 0, 1); p.ga = R.lerp(0.62 + (p.gsw || 0), ga, e);
+  // at rest (owner, round 6: "Let's not have him hold it from his groin"): the shut glass carried like a baton, his near
+  // fist at the eyepiece above the belt, the tube pointing up and forward in front of his chest. (Only at u = 0 exactly:
+  // the approved glass clip's raise keeps its own path from the hip.)
+  if (u <= 0) { p.aN = aim(s.sN, [s.C[0] + 7.5, s.C[1] + 7]); p.ga = REST_GA + (p.gsw || 0); }
   const fu = cl((u - 0.3) / 0.7, 0, 1);
   p.aF = mixA(FAR_REST, aim(s.sF, farEye), R.EASE.io(fu)); p.two = u > 0.45 ? 1 : 0;
   // the far hand up to the brim, shading his eyes, close before his face
