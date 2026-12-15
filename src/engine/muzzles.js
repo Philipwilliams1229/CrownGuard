@@ -17,6 +17,9 @@ import { nearestOnPath, SEGS } from "./path.js";
 import { aimDeg, quantAim, rotAbout, leadPoint } from "./aim.js";
 import * as bowmanFig from "../render/pix/fig-bowman.js";
 import { bowmanHand } from "../render/pix/newcrews.js";
+import { bomberRelease } from "../render/pix/newcrews/bomber.js";
+import { musketeerMuzzle } from "../render/pix/newcrews/musketeer.js";
+import { mistressCastGlove } from "../render/pix/newcrews/mistress.js";
 import * as skiffFig from "../render/pix/fig-skiff.js";
 import * as archerFig from "../render/pix/fig-archer.js";
 import * as fieldbowFig from "../render/pix/fig-fieldbow.js";
@@ -100,6 +103,9 @@ export const shellFrom = (t) => {
   // the Flak Crew's shell leaves the sky mortar's mouth (halls/gunpowder.js mouthOf: the mortar 8 back from the
   // hall's middle on the ground, its mouth 1.85 toward the road from there and 14.85 up)
   if (t.branch === "a" && t.rank4 === "b") return [t.x - powderHome(t) * 6.15, t.y - 3.35];
+  // the new-style bombardier (render/pix/newcrews/bomber.js): the charge leaves his fingertips as DRAWN at the release
+  // (frame 7, concept/hero-rig-bomber.js MARKS "charge"), from his feet (halls/gunpowder.js bx, by); sims keep the line below
+  if (sheetsOn()) { const [rx, ry] = bomberRelease(false); return [t.x - powderHome(t) * 5.5 + bomberFacing(t) * rx / 2, t.y - 9 - lvl - 2.5 + ry / 2]; }
   return [t.x - powderHome(t) * 5.5 + bomberFacing(t) * 7, t.y - 34 - lvl];
 };
 
@@ -181,8 +187,9 @@ export const wheelAt = (t, b, n, time) => {
   return [t.x + Math.cos(ang) * 18, my - 39 + Math.sin(ang) * 5];
 };
 // a bird sitting on her glove in `pose` (folk-gunners.js mistressGlove), facing f
+// (the new-style falconer, "New heroes" on: her drawn glove at the cast's hit frame, newcrews/mistress.js; screen only)
 export const gloveBirdAt = (t, pose, f = facing(t)) => {
-  const [gx, gy] = mistressGlove(pose), { my } = falconPerch(t);
+  const [gx, gy] = pose === "cast" && sheetsOn() ? mistressCastGlove() : mistressGlove(pose), { my } = falconPerch(t);
   return [t.x + f * (gx + 1), my + gy - 3.1];
 };
 
@@ -191,6 +198,10 @@ export const gloveBirdAt = (t, pose, f = facing(t)) => {
 // gilded gun's muzzle (it points east: its smoke and flash sit at x + 21).
 export const flaskFrom = (t) => {
   if (t.rank4 === "a") return [t.x + 21, t.y - 5.5];
+  // the new-style alchemist (render/pix/newcrews/bomber.js, the alch look): the flask leaves his fingertips as DRAWN at the
+  // release, from his feet (halls/goldworks.js crewSpot: [x + 11, y + 8], the Transmuter's finals [x - 1, y + 8.5]), facing
+  // west; sims keep the line below
+  if (sheetsOn()) { const [rx, ry] = bomberRelease(true), [fx, fy] = t.rank4 ? [t.x - 1, t.y + 8.5] : [t.x + 11, t.y + 8]; return [fx - rx / 2, fy + ry / 2]; }
   return [t.x + (t.rank4 ? -8 : 4), t.y - 14];
 };
 
@@ -225,6 +236,10 @@ export const planShot = (foe, tms, feet, f, key, old, speed, mark, hold) => {
   // as DRAWN at this aim (measured per angle off concept/hero-rig-bowman.js); sims have no screen and keep the line below
   const H = (key === "bow" || key === "long") && sheetsOn() ? bowmanHand(deg, key === "long") : null;
   if (H) return { mx: feet[0] + f * H[0] / 2, my: feet[1] + H[1] / 2, ax, ay, deg };
+  // the new-style musketeer (render/pix/newcrews/musketeer.js): the ball leaves the muzzle as DRAWN on the kick at this
+  // gun and aim (concept/hero-rig-musketeer.js MARKS "muzzle", frame 2); sims keep the line below
+  const M = key.startsWith("musket") && sheetsOn() ? musketeerMuzzle(key.slice(7) || "plain", deg) : null;
+  if (M) return { mx: feet[0] + f * M[0] / 2, my: feet[1] + M[1] / 2, ax, ay, deg };
   const [rx, ry] = rotAbout(T.pivot, T.muzzle, deg);
   return { mx: feet[0] + f * rx / 2, my: feet[1] + ry / 2, ax, ay, deg };
 };
