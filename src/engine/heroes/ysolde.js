@@ -17,7 +17,9 @@ const TIP = { fight: [16, -19], sky: [5, -30], walk: [6, -24] };
 // The new-style Ysolde (render/pix/newheroes/ysolde.js, the "New heroes" switch): her crystal where it is drawn
 // as the bolt leaves it (concept/hero-rig-ysolde.js tipOf, art px / 2): her shot on the attack's release frame 7
 // (hit 7/11), Chain Storm on the storm clip's full thrust, frame 8. The sims have no screen and keep STORM_TIP.
-const NEW_TIP = { fight: [20.8, -26.7], storm: [23.4, -25.5] };
+// Since 2026-12-15 she is PixelLab's figure (art/heroes/ysolde-pixellab/): the crystal's middle measured off its frames
+// (attack frame 7, the thrust held low at the waist; storm frame 8), feet to crystal in board units.
+const NEW_TIP = { fight: [22.3, -9.5], storm: [14.4, -13.6] };
 export const staffTip = (u, sheet = "fight", frame = 1) => {
   const own = sheetsOn() && NEW_TIP[sheet] ? NEW_TIP[sheet] : typeof CR.stormStaffTip === "function" ? CR.stormStaffTip(sheet, frame) : null;
   const [dx, dy] = own || TIP[sheet] || TIP.fight;

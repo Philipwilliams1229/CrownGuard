@@ -42,7 +42,7 @@ export const bakeStats = () => ({ clips: CACHE.size, bytes });
 // one frame, baked the first time it is asked for (the board asks frame by frame, so
 // a figure walking on for the first time costs one small bake, not a whole clip)
 export const bakeFrame = (fig, name, f, o = {}) => {
-  if (fig.sheet) return fig.rec(name, f);   // a hand-pixelled sheet figure (sheetfig.js): its frames are ready-made, one drawing for both facings
+  if (fig.sheet) return fig.rec(name, f, !!o.flip);   // a hand-pixelled sheet figure (sheetfig.js): its frames are ready-made, one drawing for both facings (one bake a facing when the sun re-lights it)
   const key = `${fig.NAME}|${name}|${o.flip ? 1 : 0}|${o.line || "tint"}|${o.variant || ""}`;
   const clip = fig.CLIPS[name];
   let arr = CACHE.get(key);
@@ -79,9 +79,9 @@ export const bakeClip = (fig, name, o = {}) => { const out = []; for (let f = 0;
 // the light in the SPRITE's own space (+x is the way the figure faces)
 export const rimOf = (fr, dir, col, line = false) => {
   const key = `${dir[0]},${dir[1]},${col}${line ? ",L" : ""}`;
-  if (fr.flat) return noRim();   // (a sheet figure has no sculpt to light)
+  if (fr.flat && !fr.rimFrom) return noRim();   // (a sheet figure has no sculpt to light, unless it carries normals)
   let cv = fr.rims.get(key);
-  if (!cv) { cv = toCanvas(fr.remake().lightLayer({ dir, col, k: 1, line })); fr.rims.set(key, cv); if (!fr.gone) bytes += cvBytes(cv); }
+  if (!cv) { cv = fr.rimFrom ? fr.rimFrom(dir, col, line) : toCanvas(fr.remake().lightLayer({ dir, col, k: 1, line })); fr.rims.set(key, cv); if (!fr.gone && !fr.rimFrom) bytes += cvBytes(cv); }
   return cv;
 };
 export const clearBakes = () => { releaseDeep(CACHE, 3); CACHE.clear(); bytes = 0; };   // (release.js: hand the pixels back now)

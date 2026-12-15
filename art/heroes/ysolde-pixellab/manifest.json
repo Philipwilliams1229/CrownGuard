@@ -1,0 +1,12 @@
+{
+  "source": "PixelLab character ee2a26a3-bfde-466a-a38b-54f55c93284f (Ysolde battle-mage v3), side = its south-east view",
+  "clips": {
+    "idle": { "dir": "frames/idle", "ms": 2000 },
+    "walk": { "dir": "frames/walk", "ms": 760 },
+    "front": { "dir": "frames/front", "ms": 760 },
+    "back": { "dir": "frames/back", "ms": 760 },
+    "attack": { "dir": "frames/attack", "ms": 900 },
+    "storm": { "dir": "frames/storm", "ms": 1200 },
+    "thunder": { "dir": "frames/thunder", "ms": 1300 }
+  }
+}

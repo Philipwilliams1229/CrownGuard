@@ -29,6 +29,8 @@
       const [CW, CH] = (q.get("crop") || "120,90").split(",").map(Number);
       selectRealm(q.get("realm") || "greenwood");
       selectFaction(q.get("faction") || "greenwood");
+      // &sun=<sunrise|early|morning|noon|afternoon|late|golden>: the level's time of day (a sheet hero with normals re-lights)
+      if (q.get("sun")) (await import("/src/data/sun.js")).setDay(q.get("sun"));
       const g = {
         run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: CASTLE_HP, wave: 5, phase: "combat",
         towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false,

@@ -293,7 +293,7 @@ const NEW_HEROES = {
   heroHunter: sheetHero("wren2", wren2, { hit: 9 / 13, legacy: [8, 9, 11, 2], sky: [3, 4, 6, 1], skyClip: "volley", nofx: ["*"] }),
   heroFriar: sheetHero("osric2", osric2, { hit: 6 / 11, legacy: [0, 3, 6, 8], nofx: ["sanctuary", "consecrate"] }),
   heroCaptain: sheetHero("hale2", hale2, { hit: 6 / 11, legacy: [0, 3, 6, 8] }),
-  heroStorm: sheetHero("ysolde2", ysolde2, { hit: 7 / 11, legacy: [0, 6, 7, 10], nofx: ["storm"] }),
+  heroStorm: sheetHero("ysolde2", ysolde2, { hit: 7 / 11, legacy: [0, 4, 7, 9], nofx: ["storm"] }),   // PixelLab frames since 2026-12-15 (scripts/build-pixellab-hero.mjs)
 };
 // The heroes' followers (owner, 2026-12-14: signed off, "Yes, wire them in"): the retinue draws its own keys, so the
 // Paladin Order, the Levy, the Gate Guard and Hale's levy, which share the old figures, keep them. The old figure is
