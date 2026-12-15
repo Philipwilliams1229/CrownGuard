@@ -48,3 +48,21 @@ A `concept/hero-rig-bowman-hood-a.js` (new `CAPE` stamp on the chest at z 5.12, 
 (sent back once: read too close to today; now an 18 x 14 dome, `HEAD_AX` 10 / `HEAD_AY` 11), C `-c.js` (`COLLAR` stamp,
 sandy hair y Y T). Renders `r6h_<today|a|b|c>` (+ `_L<look>`, idle only), tint=1. Words / pics:
 `art/briefs/crews-draw-r6-words.json` / `-pics.json`. Awaiting the pick.
+
+# Round 2: three takes on TODAY's hood (2026-12-15)
+
+The owner on round 1: "ooh i like C as ike a variant. Maybe thats good for wrens archer buddies but not for the tower. Lets
+try three new ones for the today version, messing around with the placement and thickeness of the hood." So A and B are
+out; C is an idea for Wren's followers, not this. Each new file starts as a copy of TODAY (`concept/hero-rig-bowman.js`, the
+round-5 cowl: its `HEAD` stamp is the hood) and turns ONE dial:
+- **1, thinner and closer** (`concept/hero-rig-bowman-hood-1.js`): the same placement as today, the cloth a pixel or two
+  thinner all round, fitted to the skull, so the head reads rounder and smaller and the face opening a little wider.
+- **2, thicker, pulled forward** (`concept/hero-rig-bowman-hood-2.js`): heavier cloth with a rolled edge round the face,
+  pulled forward and down over the brow (eyes still readable under it), the cowl a little fuller on the shoulders.
+- **3, set back** (`concept/hero-rig-bowman-hood-3.js`): today's hood worn pushed back on the head: the front edge sits
+  behind the hairline so the forehead and a band of hair show, the hood's bulk riding the back of the skull and neck. Still
+  clearly UP, not down (down is round 1's C).
+Each keeps today's colours, the face (lash, glint, iris, rose mouth, blink) and everything outside the head box pixel for
+pixel; the round-1 rules above ("Every option keeps", "Render and look", "Before you report") all stand. Render tags
+`hood2_<n>`; sheet `.shots/hood2_<n>_sheet.png` with today beside it (today = tag `r6h_today`). Round-1 files A/B/C show
+how a new hood letter goes into every LOOK (`hoodOf`), if you need one.
