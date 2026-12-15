@@ -1,0 +1,56 @@
+{
+ "prefix": "p9_",
+ "noLevels": true,
+ "eyebrow": "Crownguard world map: your eighth notes, done",
+ "h1": "The painted map, after your eighth notes",
+ "before": "p9_continent_before.png",
+ "after": "continent_noon_z2.png",
+ "contWidth": 2400,
+ "intro": [
+  "Each note has its own section: your words, what was done, before and after, and what is still weak. You can draw on every picture again."
+ ],
+ "areas": [
+  {
+   "title": "1. Kingshold: gates in the wall, red roads out, yellow roads in",
+   "did": "You wrote: \"delete these red roads, then fix the gates so they go along with the fence along the drawn white lines. new rule, whenever there is an issue with a road and wall, the gate should always go with the wall first, no holes, no broken adges, no walls that dont touch ... and then change the roads path if necessary to match. add road on the yellow line. interior highway type deal.\" Done. Every gatehouse on both rings now sits in the wall's own line, turned to the wall, with its side towers touching the wall ends; the road is then bent to go through the arch. The red lane through the south-west wall is gone, and with it that second gate: the wall there is plain, with only the march's gate left. The east gate's road runs square through the arch and stops just outside. Both yellow roads are in: the long one round the north-east of the ward, and the one along the south bank between the two bridges; each has a small bridge where it meets the river. The squares inside the city also lost their light-and-dark kerbs, to match the flat roads.",
+   "weak": [
+    "The march still meets its south-west gate at a slant (about 30 degrees); the arch was widened so the road passes inside it. The march's own path was not bent.",
+    "The outer east gate now opens onto fields with no road beyond.",
+    "Gates on walls that run up the screen show mostly their deck between two cones.",
+    "The south bank road is faint west of the river's outflow: the strip between bank and wall is narrow and the wall in front hides part of it.",
+    "Not looked at close up: the inner north, east and west gates, and the two new bridges."
+   ],
+   "pics": [
+    { "id": "kh_b", "file": "p8_kingshold.png", "rect": [650, 625, 860, 800], "title": "Before" },
+    { "id": "kh_a", "file": "p9_kingshold.png", "rect": [650, 625, 860, 800], "title": "After" },
+    { "id": "kh_sw", "file": "p9_kh_sw.png", "rect": [680, 755, 730, 792], "title": "The south-west wall, close up" },
+    { "id": "kh_e", "file": "p9_kh_east.png", "rect": [822, 705, 862, 745], "title": "The east gate, close up" },
+    { "id": "kh_n", "file": "p9_kh_north.png", "rect": [738, 622, 784, 662], "title": "The north gate, close up" },
+    { "id": "ks_b", "file": "p8_kh_south.png", "rect": [720, 750, 810, 805], "title": "The south bank, before" },
+    { "id": "ks_a", "file": "p9_kh_south.png", "rect": [720, 750, 810, 805], "title": "The south bank, after" }
+   ]
+  },
+  {
+   "title": "2. The long wall's gate: on the ground",
+   "did": "You wrote: \"not on the ground silly.\" The gatehouse had been left standing about a unit behind the thickened wall's foot, so its door ended in the air and the wall's base ran on in front of it. It now stands on the ground in line with the wall's foot.",
+   "weak": [],
+   "pics": [
+    { "id": "lg_b", "file": "p8_longwall_gate.png", "rect": [552, 1070, 606, 1112], "title": "Before" },
+    { "id": "lg_a", "file": "p9_longwall_gate.png", "rect": [552, 1070, 606, 1112], "title": "After" }
+   ]
+  },
+  {
+   "title": "3. Flat roads everywhere",
+   "did": "You wrote, on the Barrowfields' lanes: \"perfect. yeah that should be the rule for roads everywhere.\" Every road and lane on the map is now flat: its own colour and texture, a soft verge, no light edge on one side and dark on the other. Bridges, fords and the fen's raised causeway are as they were.",
+   "weak": [
+    "With the edges gone, the two dark wheel ruts on dirt roads are the strongest lines on them. They are texture, not an edge, so they were kept.",
+    "On grey town ground (Ironmouth) the soft verge reads a little ragged."
+   ],
+   "pics": [
+    { "id": "im_b", "file": "p8_im_close.png", "rect": [840, 612, 920, 672], "title": "Ironmouth, before" },
+    { "id": "im_a", "file": "p9_im_close.png", "rect": [840, 612, 920, 672], "title": "Ironmouth, after" },
+    { "id": "bw_a", "file": "p9_barrow_wide.png", "rect": [150, 690, 250, 770], "title": "Round the Barrowfields, after" }
+   ]
+  }
+ ]
+}
