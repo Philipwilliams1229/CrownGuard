@@ -249,15 +249,16 @@ const clerk = (body, near) => {
 // The watchman: `u` 0..1 brings the glass from his belt to his eye, `ga` its angle there (0 level, minus = raised), `sh`
 // 0..1 puts the far hand to his brim.
 const FAR_REST = [0.12, 0.95, 0], REST_GA = -0.8;
-const watchman = (body, u = 0, ga = -0.04, shd = 0) => {
+const watchman = (body, u = 0, ga = -0.04, shd = 0, chest = false) => {
   const p = stand({ ...CSTAND, ...body }), s = R.solve(p, BONES), hx = Math.round(s.N[0]);
   // the eyepiece at his eye: the near fist just ahead of it, the far fist under the barrel (the glass is 15 px drawn out)
   const d = [Math.cos(ga), Math.sin(ga)], eye = [hx + 4.2, s.C[1] - 7.8];
   const nearEye = [eye[0] + d[0] * 1.6 - d[1] * 0.6, eye[1] + d[1] * 1.6 + d[0] * 0.6];
   const farEye = [eye[0] + d[0] * 10.5 - d[1] * 1.8, eye[1] + d[1] * 10.5 + d[0] * 1.8];
   const e = R.EASE.io(u);
-  p.aN = mixA(aim(s.sN, [s.P[0] + 4, s.P[1] - 2]), aim(s.sN, nearEye), e);
-  p.gl = cl(u * 1.5, 0, 1); p.ga = R.lerp(0.62 + (p.gsw || 0), ga, e);
+  // (chest: the raise's first and the lowering's last in-between leave from / come back to the chest carry below)
+  p.aN = mixA(chest ? aim(s.sN, [s.C[0] + 7.5, s.C[1] + 7]) : aim(s.sN, [s.P[0] + 4, s.P[1] - 2]), aim(s.sN, nearEye), e);
+  p.gl = cl(u * 1.5, 0, 1); p.ga = R.lerp((chest ? REST_GA : 0.62) + (p.gsw || 0), ga, e);
   // at rest (owner, round 6: "Let's not have him hold it from his groin"): the shut glass carried like a baton, his near
   // fist at the eyepiece above the belt, the tube pointing up and forward in front of his chest. (Only at u = 0 exactly:
   // the approved glass clip's raise keeps its own path from the hip.)
@@ -319,7 +320,7 @@ const SIDE = {
     pose: (ph) => {
       const u = track(ph, [[0, 0], [0.05, -0.06, "io"], [0.18, 1, "out"], [0.86, 1], [1, 0, "io"]]);
       const sw = track(ph, [[0, 0], [0.42, 0], [0.56, 1, "io"], [0.72, 1], [0.84, 0, "io"], [1, 0]]), c = cl(u, 0, 1);
-      return watchman({ lean: 0.04 * c - 0.08 * sw * c, breath: sw > 0.5 ? 1 : 0 }, c, -0.04 - 0.3 * sw);
+      return watchman({ lean: 0.04 * c - 0.08 * sw * c, breath: sw > 0.5 ? 1 : 0 }, c, -0.04 - 0.3 * sw, 0, ph < 0.12 || ph > 0.88);
     } },
 };
 const WATCH_CLIPS = new Set(["watch", "glance", "glass"]);
