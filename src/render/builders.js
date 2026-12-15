@@ -32,6 +32,7 @@ import { bakeSprite, PX, hash, shadow } from "./paint.js";
 import * as builderFig from "./pix/fig-builder.js";
 import { crew, crewRec, crewMark } from "./pix/crews.js";
 import { newHeroesOn } from "./pix/pixrigs.js";
+import { blockCanvas as newBlock } from "./pix/newcrews/builder.js";
 import { RIVERS, PONDS, BRIDGES, bridgeLift, seaDepthAt } from "../data/terrain.js";
 import { ovhOn, OVH } from "./overhaul/index.js";
 
@@ -459,7 +460,11 @@ const drawBuilder = (C, B) => {
     puff(B.dust, B.dustX, B.dustY, false);
     puff(B.dust2, B.dust2X, B.dust2Y, false);
   }
-  if (B.fly) stamp(ctx, blockCv(), B.flyX - 4, B.flyY - 3.5, 8, 7);
+  if (B.fly) {
+    const nb = newHeroesOn() && newBlock();   // the new-style crew: the same stone they hold (art px, 2 a unit), centred where the old one was
+    if (nb) stamp(ctx, nb, B.flyX - nb.width / 4, B.flyY - nb.height / 4, nb.width / 2, nb.height / 2);
+    else stamp(ctx, blockCv(), B.flyX - 4, B.flyY - 3.5, 8, 7);
+  }
 };
 
 // Drawables ({ y, fn }) for tower t's builders at `time`, for draw.js's

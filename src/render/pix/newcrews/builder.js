@@ -24,3 +24,13 @@ export default {
     return c ? { clip: name, f: scaleF(f, old, clip, c.n), look } : null;
   },
 };
+// the block in flight (builders.js stamps it while "New heroes" is on): the same stone the men hold, art px (2 a unit)
+let blockCv = null;
+export const blockCanvas = () => {
+  if (blockCv || !data.block || typeof document === "undefined") return blockCv;
+  const { w, h, rows } = data.block, cv = document.createElement("canvas"), c = cv.getContext("2d");
+  cv.width = w; cv.height = h;
+  const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-/:;<=>?@[]^_{|}~ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ";
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const ch = rows[y][x]; if (ch === ".") continue; c.fillStyle = data.pal[A.indexOf(ch)]; c.fillRect(x, y, 1, 1); }
+  return (blockCv = cv);
+};
