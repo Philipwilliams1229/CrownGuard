@@ -1,0 +1,128 @@
+{
+ "r9_bomb_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/bomber_throw_loop.webp"
+ },
+ "r9_bomb_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/s_bomber_throw_strip.png"
+ },
+ "r9_bomb_looks": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/bomber_looks4.png"
+ },
+ "r9_musk_plain": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/musk_plain_loop.webp"
+ },
+ "r9_musk_sharp": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/musk_sharp_loop.webp"
+ },
+ "r9_musk_grape": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/musk_grape_loop.webp"
+ },
+ "r9_musk_aims": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/musk_aims.png"
+ },
+ "r9_musk_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/s_musk_shot0_strip.png"
+ },
+ "r9_alch_idle": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/alch_idle_loop.webp"
+ },
+ "r9_alch_throw": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/alch_throw_loop.webp"
+ },
+ "r9_alch_beard": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/r5_alch_beard.png"
+ },
+ "r9_smith_loop": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/smith_hammer_loop.webp"
+ },
+ "r9_smith_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/s_smith_hammer_strip.png"
+ },
+ "r9_clerk_pay": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/clerk_pay_loop.webp"
+ },
+ "r9_clerk_write": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/clerk_write_loop.webp"
+ },
+ "r9_clerk_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/s_stander_pay_strip.png"
+ },
+ "r9_priest_bless": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/priest_bless_loop.webp"
+ },
+ "r9_priest_held": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/priest_held_loop.webp"
+ },
+ "r9_priest_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/s_priest_bless_strip.png"
+ },
+ "r9_priest_looks": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/priest_looks4.png"
+ },
+ "r9_drum_play": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/drum_play_loop.webp"
+ },
+ "r9_drum_bass": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/drum_bass_loop.webp"
+ },
+ "r9_drum_kettle": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/drum_kettle_loop.webp"
+ },
+ "r9_drum_major": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/drum_major_loop.webp"
+ },
+ "r9_drum_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/s_drummer_play_strip.png"
+ },
+ "r9_drummer_looks": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/drummer_looks4.png"
+ },
+ "r9_her_fife": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/herald_fife_loop.webp"
+ },
+ "r9_her_trumpet": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/herald_trumpet_loop.webp"
+ },
+ "r9_her_horn": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/herald_horn_loop.webp"
+ },
+ "r9_her_looks": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/herald_looks4.png"
+ },
+ "r9_her_tstrip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/s_herald_playTrumpet_strip.png"
+ },
+ "r9_her_hstrip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/s_herald_playHorn_strip.png"
+ },
+ "r9_b_run": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/builder_runH_loop.webp"
+ },
+ "r9_b_hand": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/builder_hand_loop.webp"
+ },
+ "r9_b_hammer": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/builder_hammer_loop.webp"
+ },
+ "r9_b_cheer": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/builder_cheer_loop.webp"
+ },
+ "r9_builder_looks": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/builder_looks4.png"
+ },
+ "r9_e_load": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/eng_load_loop.webp"
+ },
+ "r9_e_wheel": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/eng_wheel_loop.webp"
+ },
+ "r9_e_bow": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/eng_bow_loop.webp"
+ },
+ "r9_e_strip": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/s_engineer_winchLoad_strip.png"
+ },
+ "r9_engineer_looks": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr3/out4/engineer_looks4.png"
+ }
+}
