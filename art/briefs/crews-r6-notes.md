@@ -14,3 +14,10 @@ Drawn pictures: `art/briefs/ref/crews-r6-notes/drawn_r6_*.png` (the owner's red 
 - **Watchman at rest** (`r6_watch_watch`): "still reading very phallic lol you gotta not have it held where its near his
   groin." -> the upright chest carry is out too. At rest the glass goes well above the belt and away from the body's middle
   (e.g. collapsed short and tucked under the arm, or on the shoulder). The look-through (frames 2-11) stays as approved.
+
+## Done (published as round `r7_`)
+- Mage: `BEARD_Z` 7.37 -> 7.25 (under the near sleeve / cuff 7.3 and hand 7.4, over the hat); levels 1-3 pixel-identical. Before
+  copy `concept/hero-rig-mage-v6.js`.
+- Watchman: `REST_MODE` in `concept/hero-rig-stander.js`: "tuck" (shut glass under the near arm, level at chest height, lens out
+  past his back; the lead's pick) and `concept/hero-rig-stander-alt.js` "shoulder". Look-through frames 2-11 and the clerk
+  unchanged; the `lens` mark at rest is behind his back. Before copy `-v6.js`.

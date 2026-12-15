@@ -66,3 +66,9 @@ Each keeps today's colours, the face (lash, glint, iris, rose mouth, blink) and 
 pixel; the round-1 rules above ("Every option keeps", "Render and look", "Before you report") all stand. Render tags
 `hood2_<n>`; sheet `.shots/hood2_<n>_sheet.png` with today beside it (today = tag `r6h_today`). Round-1 files A/B/C show
 how a new hood letter goes into every LOOK (`hoodOf`), if you need one.
+
+## Round 2 status (same day): published as draw-review round `r7_`
+1 `-hood-1.js` (sent back once: too close to today; now one cloth column at the back, one row over the brow, an inner rim on
+the near cheek), 2 `-hood-2.js` (HEAD 18 x 14 at 10,10, a rolled edge; the CHEST stamp's rows 0-3 one column wider each side for
+the fuller cowl, `ax` 6 -> 7), 3 `-hood-3.js` (13 rows, `HEAD_AY` 10, brown hair letters y Y T; sandy in the wall look).
+Renders `r7h_<today|1|2|3>` (+ `_L<look>`), tint=1. Words / pics `art/briefs/crews-draw-r7-words.json` / `-pics.json`.

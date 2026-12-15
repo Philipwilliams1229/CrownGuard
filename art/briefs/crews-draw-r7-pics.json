@@ -1,0 +1,35 @@
+{
+ "r7_hood_idle": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out7/hood_idle_loop.webp"
+ },
+ "r7_hood_shoot": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out7/hood_shoot_loop.webp"
+ },
+ "r7_hood_up": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out7/hood_up_loop.webp"
+ },
+ "r7_hood_stow": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out7/hood_stow_loop.webp"
+ },
+ "r7_hood_looks": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out7/hood_looks.png"
+ },
+ "r7_mage_idle": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out7/mage_idle_loop.webp"
+ },
+ "r7_mage_walk": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out7/mage_walk_loop.webp"
+ },
+ "r7_mage_cast": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out7/mage_cast_loop.webp"
+ },
+ "r7_watch_watch": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out7/watch_watch_loop.webp"
+ },
+ "r7_watch_glance": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out7/watch_glance_loop.webp"
+ },
+ "r7_watch_glass": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out7/watch_glass_loop.webp"
+ }
+}
