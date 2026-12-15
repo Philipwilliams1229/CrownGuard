@@ -1,6 +1,6 @@
 # Brief: one hero's sub-session in the PixelLab heroes job (2026-12-15)
 
-You are ONE hero's sub-session. The manager (the session that started you) runs the job; its brief is
+You are ONE hero's sub-session. The manager (session "heroes-manager", id `local_3197320c-bacf-4415-98a7-eaf22316b16b`; NOT necessarily the session that started you) runs the job; its brief is
 `art/briefs/pixellab-heroes-manager.md`: read ALL of it, then do your hero's part below. The recipe as it was really
 run for Ysolde is `/Users/philiplago-williams/Desktop/CrownGuard/reference/pixellab/out/PIXELLAB-GUIDE.md`, section
 "A hero straight from PixelLab into the game" (read it in the Desktop folder; it is not in git).
@@ -41,7 +41,7 @@ run for Ysolde is `/Users/philiplago-williams/Desktop/CrownGuard/reference/pixel
 - **Pages** for the owner: private Artifacts built with `scripts/concept-page.mjs` (the concept-round skill), pictures
   inlined, big and at true size side by side with today's hero, every loop with a Slow button. The owner is on their
   phone: test the page alone before publishing.
-- **Reports go to the manager** (it relays to the owner): at the end of each phase step, say what is done, what it cost
+- **Reports go to the manager** (SendMessage, `to`: `local_3197320c-bacf-4415-98a7-eaf22316b16b`; it relays to the owner): at the end of each phase step, say what is done, what it cost
   (and the account's balance from `get_balance`), the page link, the weak spots in plain words, and the ONE question
   for the owner as a pick (A / B / C). The owner is new to coding: plain words, no jargon.
 
