@@ -148,6 +148,46 @@ function behindRock(x, y) {
   return false;
 }
 
+// ---------- the walls' ground (r6) ----------
+const WALL_CLR = 3.6;        // the inner curtain's line from the water: its biggest tower's radius + 1.5 of dry bank
+const OUT_CLR = 3.4;         // the outer curtain's (smaller towers)
+// the outer ward's curtain (the owner's drawn ring, p6_after, in straight runs; kept clear of Ironmouth to the north-east
+// and of the march where it turns east at y ~635); clearRing then keeps it off the river's banks
+const OUTER = [[848, 708], [843, 750], [823, 779], [792, 790.4], [752, 792], [722, 790], [683, 780], [663, 759], [660, 722], [669, 689],
+  [692, 662], [726, 646], [768, 645], [800, 646], [818, 651], [840, 672]];
+// is there water within r of (x, y)? (a ring of 16 rays, in half-unit steps)
+function wetNear(W, x, y, r) {
+  if (W.waterAt(x, y)) return true;
+  for (let rr = 0.5; rr <= r + 1e-6; rr += 0.5) for (let k = 0; k < 16; k++) { const a = (k * Math.PI) / 8; if (W.waterAt(x + Math.cos(a) * rr, y + Math.sin(a) * rr)) return true; }
+  return false;
+}
+// keep a closed wall line `clr` clear of the water: a point too near is pushed along dir(x, y) (away from the water) until
+// dry, moving the corner it sits on or putting in a new one; a run that crosses the water (cross: the outer ward's arches
+// over the Aldwater) is left as it is
+function clearRing(W, ring, dir, clr, cross = false) {
+  // the crossings (the outer ward's): no point within 8 units of one is pushed (the wall runs straight over to the arch)
+  const xing = [];
+  if (cross) for (let i = 0; i < ring.length; i++) { const A = ring[i], B = ring[(i + 1) % ring.length], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; for (let s = 0; s <= L; s += 0.25) { const x = A[0] + (B[0] - A[0]) * s / L, y = A[1] + (B[1] - A[1]) * s / L; if (W.waterAt(x, y)) xing.push([x, y]); } }
+  for (let pass = 0; pass < 60; pass++) {     // each pass mends at most one point a run, every run
+    let moved = false;
+    for (let i = 0; i < ring.length; i++) {
+      const A = ring[i], B = ring[(i + 1) % ring.length], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+      if (cross) { let wet = false; for (let s = 0; s <= L && !wet; s += 0.25) if (W.waterAt(A[0] + (B[0] - A[0]) * s / L, A[1] + (B[1] - A[1]) * s / L)) wet = true; if (wet) continue; }
+      for (let s = 0; s <= L; s += 0.5) {
+        const x = A[0] + (B[0] - A[0]) * s / L, y = A[1] + (B[1] - A[1]) * s / L;
+        if (xing.some(([qx, qy]) => Math.hypot(qx - x, qy - y) < (cross ? 8 : 0.3)) || !wetNear(W, x, y, clr)) continue;
+        const [dx0, dy0] = dir(x, y), dl = Math.hypot(dx0, dy0) || 1;
+        let px = x, py = y;
+        for (let k = 0; k < 60 && wetNear(W, px, py, clr); k++) { px += (dx0 / dl) * 0.3; py += (dy0 / dl) * 0.3; }
+        if (wetNear(W, px, py, clr)) { xing.push([x, y]); continue; }   // cannot be cleared (a bridge head): left to its gate
+        if (s < 1) ring[i] = [px, py]; else if (s > L - 1) ring[(i + 1) % ring.length] = [px, py]; else ring.splice(i + 1, 0, [px, py]);
+        moved = true; break;
+      }
+    }
+    if (!moved) break;
+  }
+}
+
 // ---------- build ----------
 let G = null;            // the plan (one world a page)
 export function build(W, M) {
@@ -184,6 +224,11 @@ export function build(W, M) {
     wall[i] = [p[0] + dx / l * Math.max(0, push), p[1] + dy / l * Math.max(0, push)];
   }
   const bast = bi4.map((i) => wall[i]);
+  // (r6 note 8, "were kina going in to the river here") the curtain and its towers stand on DRY bank: every point of the
+  // wall's line keeps WALL_CLR units clear of the water (a tower's radius plus 1.5 of bank), pulled in toward the city
+  // where it was not, a new corner put in where a straight run cut across a bend of the river
+  clearRing(W, wall, (x, y) => [C0[0] - x, C0[1] - y], WALL_CLR);
+  for (let i = 0; i < bast.length; i++) { let best = 0; for (let j = 1; j < wall.length; j++) if (Math.hypot(wall[j][0] - bast[i][0], wall[j][1] - bast[i][1]) < Math.hypot(wall[best][0] - bast[i][0], wall[best][1] - bast[i][1])) best = j; bast[i] = wall[best]; }
 
 
   // the streets (ways). Each crossing runs STRAIGHT over the water (the deck is the street continued).
@@ -193,11 +238,14 @@ export function build(W, M) {
   const onM = (x, y) => { const q = W.roadIx.near(x, y, 8); if (!q) return [x, y]; const s = q.s; return [s.ax + q.t * (s.bx - s.ax), s.ay + q.t * (s.by - s.ay)]; };
   const mN = onM(751.5, 753), mS = onM(766, 749);
   addW([[mN[0], mN[1] - 1], [751.2, 735], [750.6, 712], [750.5, 704], [750.5, 683]], "street", 0.9);          // the north street, its bridge
-  addW([[750.5, 683], [751.6, 676], [754, 667], [757.5, 655]], "road", 1.0);                                   // the north road
+  // the north road: (r6) on through the outer ward's north gate to the march where it turns east for Ironmouth
+  addW([[750.5, 683], [751.6, 676], [754, 667], [757.5, 655], [760.2, 648], [764, 640.4], [775, 636.6], onM(789.6, 634.8)], "road", 1.0);
   addW([[788.5, 744.4], [798, 745.2], [819, 745.2]], "street", 0.9);                                          // the east street, its bridge
   addW([[819, 745.2], [828, 743.4], [838, 739.2], [850, 733]], "road", 1.0);                                  // the east road
   addW([[mS[0], mS[1] + 1], [766, 757], [766.2, 777]], "street", 0.85);                                       // the south street, its bridge
-  addW([[766.2, 777], [767, 786], [766.4, 797]], "road", 1.0);                                                // the south road
+  // the south road (r6 note 4, the stub that "did not read"): a clear lane from the bridge across the ward to the outer
+  // wall's south gate, clear of the mill race, then down to the lower mill's yard
+  addW([[766.2, 777], [769, 785], [775, 793.5], [777.5, 799], [773, 803.2], [768.6, 804.4]], "road", 1.0);
   // the cross street, from the water gate on the west run (its stair down to the quay) to the citadel's rock
   let wgx = 713; while (wgx > 690 && sdPoly(wall, wgx, 727.5) > -1.3) wgx -= 0.2;
   addW([[wgx, 727.5], [730, 726.2], [750.7, 724.6], [776, 725.6]], "street", 0.7);
@@ -235,8 +283,15 @@ export function build(W, M) {
   for (const w of ways) for (let i = 0; i + 1 < w.pts.length; i++) for (let t = 0; t <= 1; t += 0.05) { const x = w.pts[i][0] + (w.pts[i + 1][0] - w.pts[i][0]) * t, y = w.pts[i][1] + (w.pts[i + 1][1] - w.pts[i][1]) * t; if (Math.abs(sdPoly(wall, x, y)) < 0.3) crossAt.push([x, y]); }
   for (let a = 0; a < 200; a++) { const q = W.roadIx.near(C0[0] + Math.cos(a / 200 * 6.283) * 40, C0[1] + Math.sin(a / 200 * 6.283) * 36, 30); if (q) { const x = q.s.ax + q.t * (q.s.bx - q.s.ax), y = q.s.ay + q.t * (q.s.by - q.s.ay); if (Math.abs(sdPoly(wall, x, y)) < 0.4) crossAt.push([x, y]); } }
   for (let i = wall.length - 1; i >= 0; i--) if (wall.length > 6 && crossAt.some((c) => Math.hypot(c[0] - wall[i][0], c[1] - wall[i][1]) < 4.5)) { if (bast.includes(wall[i])) bast.splice(bast.indexOf(wall[i]), 1); wall.splice(i, 1); }
+  clearRing(W, wall, (x, y) => [C0[0] - x, C0[1] - y], WALL_CLR);      // (r6) a corner dropped for a gate must not let the run cut into the river
   // claims: the island (no trees, no fields, no settle), and the suburbs' ground along the roads out
   M.claim(W, { pts: isle, noTrees: true }, OWNER);
+  // (r6 note 1) THE OUTER WARD: "a secondary wall along this white circle, and then this area can have like stables and
+  // some ranches and vegetable gardens". Its curtain follows the owner's ring in straight runs, kept off the river bank;
+  // where the Aldwater comes in and goes out it crosses on water arches. The whole ward is this place's ground.
+  const outer = OUTER.map((p) => p.slice());
+  clearRing(W, outer, (x, y) => [x - C0[0], y - C0[1]], OUT_CLR, true);
+  M.claim(W, { pts: outer, noTrees: true }, OWNER);
   const corridor = (pts, w) => { const L = [], Rr = []; for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; L.push([pts[i][0] + nx * w, pts[i][1] + ny * w]); Rr.push([pts[i][0] - nx * w, pts[i][1] - ny * w]); } return [...L, ...Rr.reverse()]; };
   const subN = [[750.5, 683], [751.6, 676], [754, 667], [757.5, 655]], subE = [[819, 745.2], [828, 743.4], [838, 739.2], [850, 733]], subS = [[766.2, 777], [767, 786], [766.4, 797]];
   for (const p of [subN, subE, subS]) M.claim(W, { pts: corridor(p, 13), noTrees: true }, OWNER);
@@ -245,7 +300,7 @@ export function build(W, M) {
   M.claim(W, { pts: corridor(subM, 11), noTrees: true }, OWNER);
   // the suburbs' streets: [points, which sides (+1 the street's left as it runs, -1 its right), half-width, seed]
   const subs = [[subN, [1, -1], 1.0, 4101], [subE, [1, -1], 1.0, 4102], [subS, [-1], 1.0, 4103], [subM, [1, -1], 1.5, 4104]];
-  G = { isle, bank, wall, bast, crossAt, ways, recs, subs, wgate, bb: [Math.min(...isle.map((p) => p[0])) - 1, Math.min(...isle.map((p) => p[1])) - 1, Math.max(...isle.map((p) => p[0])) + 1, Math.max(...isle.map((p) => p[1])) + 1] };
+  G = { outer, isle, bank, wall, bast, crossAt, ways, recs, subs, wgate, bb: [Math.min(...isle.map((p) => p[0])) - 1, Math.min(...isle.map((p) => p[1])) - 1, Math.max(...isle.map((p) => p[0])) + 1, Math.max(...isle.map((p) => p[1])) + 1] };
   G.segs = []; for (const w of ways) for (let i = 0; i + 1 < w.pts.length; i++) G.segs.push({ a: w.pts[i], b: w.pts[i + 1], hw: w.hw });
   W.kingshold = G;
   // the squares are paved as one with the streets running in (roads.js skips W.paved ground), and so are the lanes'
@@ -295,7 +350,7 @@ function riserPaint(x, y, to, lt, L) {
 // ---------- the layer: the city's ground, the quays, the rock ----------
 function layer(S, W) {
   if (!G) return;
-  suburbLayer(S, W);
+  wardLayer(S, W);
   const { px, gw, gh } = S, b = G.bb;
   const i0 = Math.max(0, Math.floor((b[0] - S.xs(0)) * px)), i1 = Math.min(gw - 1, Math.ceil((b[2] - S.xs(0)) * px));
   const j0 = Math.max(0, Math.floor((b[1] - S.ys(0)) * px)), j1 = Math.min(gh - 1, Math.ceil((b[3] - S.ys(0)) * px));
@@ -1019,32 +1074,46 @@ function rbox(cx, cy, hu, hv, z0, z1, ang, mat, part, o = {}) {
     face: (x, y, z) => { const [u, v] = loc(x, y); return z1 - z < 0.35 && Math.min(hu - Math.abs(u), hv - Math.abs(v)) > 0.3 ? "T" : (o.hole && Math.abs(u) < hu - 0.4 && Math.abs(v) < o.aw2 + 0.6 ? "TUN" : "R"); },
     loc };
 }
-function cityGate(ang, roadHw, sun) {
+// a gatehouse's measures (model px, 4 a unit) at scale k: (r6 note 7, "make the gates here bigger too") the inner ring's
+// at 1.4, the outer ward's a little smaller; span: a WATER gate, the half-width of the river it arches over (px)
+function gateDims(roadHw, k, span) {
+  const aw2 = span ? 0 : Math.max(4, roadHw * 4 + 1) * k, BH = Math.round(WALL_H * k), hu = 5 * k, pier = 2.5 * k, tw = 4.5 * k;
+  const hv = (span || aw2) + pier, TH = BH + Math.round(7 * k);
+  return { aw2, BH, hu, pier, tw, hv, TH, spring: span ? 2 : Math.max(4.5, BH - 3.2 - aw2 * 0.95), GH: (hv + 2 * tw) / 4 - 0.35 };
+}
+function cityGate(ang, roadHw, sun, k = 1.4, span = 0) {
   const lw = sunLeft(sun), aq = Math.round(((ang % Math.PI) + Math.PI) % Math.PI * 24 / Math.PI) % 24;
-  return cached(`kh:gate:${aq}:${roadHw.toFixed(2)}:${sun.id}:${lw ? 1 : 0}`, () => {
+  return cached(`kh:gate:${aq}:${roadHw.toFixed(2)}:${k}:${span.toFixed(1)}:${sun.id}:${lw ? 1 : 0}`, () => {
     const a = (aq * Math.PI) / 24, S = CSTONE, P = [];
-    // (r5 note 3, "the gates are missing that": a place to stand) the block's top is a FIGHTING DECK at the curtain's walk
-    // level (BH = the curtain's h), crenellated front and back; the flanking towers open-topped, a flagged deck in their crenels
-    const aw2 = Math.max(4, roadHw * 4 + 1), BH = WALL_H, spring = Math.max(4.5, BH - 3.2 - aw2 * 0.95), hu = 5, pier = 2.5, hv = aw2 + pier, TH = BH + 7, tw = 4.5;
+    // (r5 note 3) the block's top is a FIGHTING DECK, crenellated front and back; (r6 note 2, "only do the cones above the
+    // gate") the flanking towers carry short slate cones. A water gate (span): a run of arches over the river, each with
+    // its grille let down to the water
+    const D = gateDims(roadHw, k, span), { aw2, BH, hu, hv, TH, tw, spring } = D;
     const deck = (x, y, t) => ({ t: 0.6 + (t - 0.86) * 0.3 - (((Math.floor(x / 2) + Math.floor(y / 1.5)) % 2) && (Math.floor(x) % 2 === 0) ? 0.06 : 0) });   // flags, a modest lit tone
-    const archTop = (v) => spring + Math.sqrt(Math.max(0, aw2 * aw2 - v * v)) * 0.95;
-    const hole = (u, v, z) => Math.abs(v) < aw2 && z < archTop(v) && !(Math.abs(u) > hu - 1.2 && z > archTop(v) - 2 && (Math.round(v + 20) % 2 === 0));   // the raised portcullis's teeth at each end
+    const nA = span ? Math.max(1, Math.ceil((2 * span) / 14)) : 1, wA = span ? (2 * span) / nA : 0, aA = span ? wA / 2 - 1.3 : aw2;
+    const local = (v) => (span ? ((((v + span) % wA) + wA) % wA) - wA / 2 : v);   // across one arch
+    const archTop = (v) => spring + Math.sqrt(Math.max(0, aA * aA - local(v) ** 2)) * 0.95;
+    const inArch = (v) => Math.abs(local(v)) < aA && Math.abs(v) < (span || aw2);
+    const hole = span
+      ? (u, v, z) => inArch(v) && z < archTop(v) && !(Math.abs(u) > hu - 1.4 && Math.round(local(v) + 20) % 2 === 0)   // the grille, down to the water
+      : (u, v, z) => inArch(v) && z < archTop(v) && !(Math.abs(u) > hu - 1.2 && z > archTop(v) - 2 && (Math.round(v + 20) % 2 === 0));   // the raised portcullis's teeth at each end
     const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [u * c - v * s, u * s + v * c];
     const blockP = (x, y, z, f, t) => {
       if (f === "TUN") return { t: 0.12 + z * 0.006, ramp: S };
       if (f === "T") return deck(x, y, t);
       if (f !== "R") return null;
-      const [, v] = P[0].loc(x, y);
-      if (Math.abs(v) < aw2 + 1.2 && z < archTop(v) + 1.3 && Math.abs(v) >= aw2 - 0.01) return { t: 0.8 };                 // voussoirs
-      if (z > archTop(0) - 0.5 && Math.abs(v) < aw2 + 1.2 && z < archTop(0) + 1.3) return { t: Math.abs(v) < 0.9 ? 0.86 : 0.78 };   // the keystone
+      const [, v] = P[0].loc(x, y), lv = Math.abs(local(v));
+      if (Math.abs(v) < (span || aw2) + 1.2 && lv < aA + 1.2 && lv >= aA - 0.01 && z < archTop(v) + 1.3) return { t: 0.8 };      // voussoirs
+      if (lv < aA + 1.2 && z > archTop(v) - 0.5 && z < archTop(v) + 1.3 && Math.abs(v) < (span || aw2)) return { t: lv < 0.9 ? 0.86 : 0.78 };   // the keystone
       if (z > BH - 2.2 && z < BH - 1) return { t: Math.round(v + 30) % 3 === 0 ? t - 0.05 : t - 0.26 };                  // corbels
       return { t: courses(x + y, z, t, BH) };
     };
-    P.push(rbox(0, 0, hu, hv, 0, BH, a, S, 1, { hole, paint: blockP, aw2 }));
+    P.push(rbox(0, 0, hu, hv, 0, BH, a, S, 1, { hole, paint: blockP, aw2: span || aw2 }));
     P[0].paint = blockP;
     // its merlons along both faces
     for (let v = -hv + 0.8; v <= hv - 0.8; v += 3) for (const u of [-hu + 0.8, hu - 0.8]) { const [x, y] = at(u, v); P.push(rbox(x, y, 0.8, 0.8, BH, BH + 3, a, S, 1)); }
-    // the flanking towers, a slit or two, open tops (a deck inside a ring of merlons)
+    // the flanking towers, a slit or two, short slate cones
+    const coneH = Math.round(7 * k);
     for (const sv of [-1, 1]) {
       const [x, y] = at(0, sv * (hv + tw)), pt = 2 + (sv > 0);
       P.push(rbox(x, y, tw, tw, 0, TH, a, S, pt, { paint: (xx, yy, z, f, t) => {
@@ -1055,14 +1124,14 @@ function cityGate(ang, roadHw, sun) {
         if (Math.abs(z - (BH - 1)) < 0.6) return { t: 0.74 };
         return { t: courses(xx + yy, z, t, TH) };
       } }));
-      const m = tw - 0.8; for (const [mu, mv] of [[-m, -m], [0, -m], [m, -m], [-m, 0], [m, 0], [-m, m], [0, m], [m, m]]) { const q = at(mu, sv * (hv + tw) + mv); P.push(rbox(q[0], q[1], 0.8, 0.8, TH, TH + 3, a, S, pt)); }
+      P.push(cone(x, y, tw + 1.2, TH, coneH, SLATE, pt + 4));
     }
     const [sp] = model(P, sun, [0]);
     // a blue pennant on each cap
     for (const sv of [-1, 1]) {
-      const [x, y] = at(0, sv * (hv + tw)), i = Math.round(x) + sp.ox, j = sp.oy + Math.round(y) - TH;
-      for (let q = 0; q < 7; q++) sset(sp, i, j - q, hx("#3a3236"), 0.5);
-      for (let q = 0; q < 3; q++) { sset(sp, i + 1 + q, j - 6, hx("#4a6ac0"), 0.7); sset(sp, i + 1 + q, j - 5, hx("#2c4a9a"), 0.6); }
+      const [x, y] = at(0, sv * (hv + tw)), i = Math.round(x) + sp.ox, j = sp.oy + Math.round(y) - TH - coneH;
+      for (let q = 0; q < 4; q++) sset(sp, i, j - q, hx("#3a3236"), 0.5);
+      for (let q = 0; q < 3; q++) { sset(sp, i + 1 + q, j - 3, hx("#4a6ac0"), 0.7); sset(sp, i + 1 + q, j - 2, hx("#2c4a9a"), 0.6); }
     }
     return sp;
   });
@@ -1092,7 +1161,7 @@ function gateAt(W, gx, gy) {
 function sprites(Q, W) {
   if (!G) return;
   const b = G.bb;
-  if (b[2] < Q.x0 - 30 || b[0] > Q.x1 + 30 || b[3] < Q.y0 - 30 || b[1] > Q.y1 + 30) { mills(Q, W); return; }
+  if (b[2] < Q.x0 - 30 || b[0] > Q.x1 + 30 || b[3] < Q.y0 - 30 || b[1] > Q.y1 + 30) { mills(Q, W); wardSprites(Q, W); return; }
   const sun = Q.sun, items = [];
   // the curtain wall: straight runs, drum towers at the turns and every ~15 units, gatehouses where the streets
   // pass, the bastions bigger, a water gate on the west run
@@ -1114,7 +1183,7 @@ function sprites(Q, W) {
     gateFront.push({ x: g.x, y: g.y + 0.1, s: scaled(gs, Q.px / 4) });   // the curtain drops what lies under it: the whole gatehouse in front
     // the curtain's gap: the gatehouse's own width (its block and both flanking towers), so the wall runs INTO the
     // towers and nothing of it shows beside or across them (no gap left either side)
-    const a = alongOf(g.x, g.y), GH = (Math.max(4, g.hw * 4 + 1) + 2.5 + 9) / 4 - 0.35;
+    const a = alongOf(g.x, g.y), GH = gateDims(g.hw, 1.4).GH;
     gaps.push([a - GH, a + GH]); keep.push([a - GH - 2.5, a + GH + 2.5]);
   }
   // (r4 note 4, "they look kinda flat, like they don't have the back part of the wall or anywhere to stand") THE CURTAIN in
@@ -1133,8 +1202,10 @@ function sprites(Q, W) {
     if (a > tot - 1 || keep.some(([k0, k1]) => a > k0 && a < k1)) continue;
     if (drums.some((d) => Math.abs(d.a - a) < 5)) continue;
     const [x, y] = alongAt(ring, a), big = G.bast.some((p) => Math.hypot(p[0] - x, p[1] - y) < 3);
-    drums.push(big ? { a, r: 8, h: 26, top: "cone", coneK: 2.3, banner: BANNER, seed: drums.length } : { a, r: 6.5, h: 21, top: "cone", coneK: 2.1, door: drums.length % 4 === 1, seed: drums.length });
+    // (r6 note 2, "only do the cones above the gate, the other ones can be like towers that have a 'trap door'") flat tops
+    drums.push(big ? { a, r: 8, h: 26, top: "flat", banner: BANNER, seed: drums.length } : { a, r: 6.5, h: 21, top: "flat", door: drums.length % 4 === 1, seed: drums.length });
   }
+  G.idrums = drums.map((d) => ({ ...d, xy: alongAt(ring, d.a) }));        // for scripts/worldmap-kingshold-dry.cjs
   if (Q.px >= 1) {
     for (const it of curtain(W, ring, { px: Q.px, sun, key: "kh:curtain", id: "kh:wall", h: WALL_H, thick: 1.4, gaps, butEvery: 0, panel: 6, slitEvery: 3.8, seed: 47, drums, front: cover }))
       items.push(paleStone(it));
@@ -1161,6 +1232,7 @@ function sprites(Q, W) {
   for (const it of items) if (it.darkLater) { it.s = darken(it.s); delete it.darkLater; }
   emit(Q, items);
   mills(Q, W);
+  wardSprites(Q, W);
 }
 // the mills on the outflow south of the city, and the orchard by the north suburb
 function mills(Q, W) {
@@ -1168,20 +1240,252 @@ function mills(Q, W) {
   // (r4 note 4, "This house is in the water. Mirror it?") each mill house on the race's BANK, its wheel standing in the
   // race at the bank's edge: the upper mill on the west bank (the wheel east of it), the lower on the east bank (the wheel
   // west of it); the banks found from the world's water
-  for (const [y, side] of [[788.2, -1], [795.4, 1]]) {
+  for (const [y, side] of [[798.6, -1], [804.6, 1]]) {      // (r6) both below the outer wall's water arch
     let bx = side < 0 ? 748 : 772;
     while (Math.abs(bx - 760) < 14 && !W.waterAt(bx, y) && !W.waterAt(bx, y - 1.2)) bx -= side * 0.1;
     const x = bx + side * 2.1, wx = bx - side * 0.8;
     items.push({ x, y, s: houseSprite({ w: 12, d: 6, wh: 6, roof: TILE, wall: STONE, rise: 3, chim: true }, sun), foot: 1, id: "kh:mill" });
     items.push({ x: wx, y: y + 0.3, s: wheelSprite(), foot: 0.3, shadow: 0.5, id: "kh:wheel" });
   }
-  const sub = suburbPlan(W);
-  for (const h of sub.houses) items.push({ x: h.x, y: h.y, s: cityHouse(h.lk, sun), foot: 0.9, id: "kh:suburb" });
-  for (const t of sub.trees) items.push({ x: t.x, y: t.y, s: treeSprite(ORCH, t.seed, sun), foot: 0.3, shadow: 0.8, id: "kh:croft" });
-  for (let a = 0; a < 4; a++) for (let b2 = 0; b2 < 7; b2++) {
-    const x = 729 + a * 2.4 + (b2 & 1) * 1.2, y = 665 + b2 * 2.2;
-    if (W.waterAt(x, y) || onWay(W, x, y, 1.2) || sub.crofts.some((c) => inCroft(c, x, y))) continue;
-    items.push({ x, y, s: treeSprite(ORCH, a * 5 + b2, sun), foot: 0.3, shadow: 0.8, id: "kh:orchard" });
+  emit(Q, items);
+}
+
+// ============ THE OUTER WARD (painted r6 note 1, 2026-12-14) ============
+// "lemme get a secondary wall along this white circle, and then this area can have like stables and some ranches and
+// vegetable gardens and stuff." Between the Aldwater's ring and the outer curtain: NOT streets but horse country and market
+// gardens. Plots on a world grid of 11 x 8 units (bounded by fences, lanes, the river and the wall; a plot the wall or the
+// river cuts to a sliver is left rough grass, unfenced): vegetable gardens in beds with cold frames, horse paddocks behind
+// rail fences, orchards, hay meadows with ricks, a pond or two; the plots along the roads are yards, the stables, barns and
+// ranch houses fronting the road. Decided from world values only (seam-safe).
+const WBW = 11, WBH = 8;
+const LETT = R("#3e5a22", "#567a2e", "#729a3a", "#90b84a"), STRAW = R("#7a6a32", "#98864a", "#b8a25c", "#d0bc74"), GLASS = R("#5a6a70", "#8a9ca2", "#bccccc", "#e0eaea");
+const POND = R("#1e3a4c", "#2a5064", "#3a687c", "#5e8ea0", "#8cb4c0");
+const inWard = (W, x, y) => G.outer && inPoly(G.outer, x, y) && !inPoly(G.isle, x, y);
+function wardPlan(W) {
+  if (G.ward) return G.ward;
+  const O = G.outer, xs = O.map((p) => p[0]), ys = O.map((p) => p[1]);
+  const bb = [Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) + 1, Math.max(...ys) + 1];
+  const land = (x, y) => inPoly(O, x, y) && sdPoly(O, x, y) > 1.8 && !inPoly(G.isle, x, y) && !W.waterAt(x, y) && !wetNear(W, x, y, 0.6);
+  const blocks = new Map(), items = [], foots = [];
+  for (let bj = Math.floor(bb[1] / WBH); bj <= Math.ceil(bb[3] / WBH); bj++) for (let bi = Math.floor(bb[0] / WBW); bi <= Math.ceil(bb[2] / WBW); bi++) {
+    let n = 0, road = 0;
+    for (const fx of [0.17, 0.5, 0.83]) for (const fy of [0.17, 0.5, 0.83]) {
+      const x = (bi + fx) * WBW, y = (bj + fy) * WBH;
+      if (land(x, y)) n++;
+      if (onWay(W, x, y, 1.8)) road++;
+    }
+    if (n < 3) { if (n) blocks.set(bi * 4096 + bj, { bi, bj, kind: "rough" }); continue; }
+    const pair = h2(bi >> 1, bj, 1141) < 0.5, h = h2(pair ? bi >> 1 : bi, bj, pair ? 1143 : 1101);   // some plots two wide
+    let kind = road ? "yard" : n < 8 ? "rough" : h < 0.32 ? "garden" : h < 0.62 ? "paddock" : h < 0.76 ? "orchard" : h < 0.93 ? "meadow" : "pond";
+    if (kind === "pond" && n < 9) kind = "meadow";
+    blocks.set(bi * 4096 + bj, { bi, bj, kind, h, pair });
+  }
+  // what stands in each plot
+  const free = (x, y, hw, d) => {
+    for (const [qx, qy] of [[x - hw, y], [x + hw, y], [x, y], [x - hw, y - d], [x + hw, y - d], [x, y - d / 2]]) if (!land(qx, qy) || onWay(W, qx, qy, 1.0)) return false;
+    if (hidesStop(W, x, y, d * 4 + 12, hw * 8 + 2)) return false;
+    return !foots.some((f) => Math.abs(f.x - x) < f.hw + hw + 0.8 && y > f.y - f.d - d - 0.8 && y - d < f.y + 0.8);
+  };
+  const put = (x, y, hw, d, it) => { if (!free(x, y, hw, d)) return false; foots.push({ x, y, hw, d }); items.push({ x, y, ...it }); return true; };
+  for (const B of blocks.values()) {
+    const x0 = B.bi * WBW, y0 = B.bj * WBH, r = (k) => h2(B.bi * 7 + k, B.bj, 1103);
+    if (B.kind === "yard") {
+      // a stable range or a barn, a ranch house, a hay rick or a cart: tried on a lattice across the plot
+      const want = [r(1) < 0.55 ? ["stable", 3.0, 1.9] : ["barn", 2.3, 2.6], ["house", 1.5, 1.6], r(2) < 0.5 ? ["rick", 0.6, 0.8] : ["shed", 1.0, 1.1]];
+      for (const [kind, hw, d] of want) {
+        let done = false;
+        for (let tj = 0; tj < 4 && !done; tj++) for (let ti = 0; ti < 6 && !done; ti++) {
+          const x = x0 + 1.4 + hw + ((ti + r(3) * 6) % 6) * ((WBW - 2.8 - 2 * hw) / 5), y = y0 + 1.6 + d + tj * ((WBH - 3.2 - d) / 3);
+          if (x + hw > x0 + WBW - 1 || y > y0 + WBH - 1) continue;
+          done = put(x, y, hw, d, { kind, seed: Math.round(r(4) * 999) });
+        }
+      }
+    } else if (B.kind === "paddock") {
+      put(x0 + 2 + r(5) * 2, y0 + WBH - 1.6, 0.5, 0.4, { kind: "trough" });
+      const nH = 2 + Math.floor(r(6) * 3);
+      for (let k = 0; k < nH; k++) put(x0 + 2 + r(10 + k) * (WBW - 4), y0 + 2.2 + r(20 + k) * (WBH - 3.6), 0.6, 0.5, { kind: "horse", v: Math.floor(r(30 + k) * 8) });
+    } else if (B.kind === "orchard") {
+      for (let ty = y0 + 2.2; ty < y0 + WBH - 0.8; ty += 2.2) for (let tx = x0 + 1.6 + ((ty / 2.2) & 1) * 1.1; tx < x0 + WBW - 1; tx += 2.2) put(tx, ty, 0.5, 0.4, { kind: "tree", seed: Math.round(tx * 3 + ty) });
+    } else if (B.kind === "meadow") {
+      const nR = 1 + Math.floor(r(7) * 3);
+      for (let k = 0; k < nR; k++) put(x0 + 2 + r(40 + k) * (WBW - 4), y0 + 2.2 + r(50 + k) * (WBH - 3.6), 0.6, 0.8, { kind: "rick" });
+    } else if (B.kind === "garden") {
+      if (r(8) < 0.6) put(x0 + WBW - 1.9, y0 + 2.4, 0.8, 1.0, { kind: "shed", seed: Math.round(r(9) * 999) });
+    }
+  }
+  return (G.ward = { bb, blocks, items });
+}
+// the ward's ground (in the city layer, before the roads)
+function wardLayer(S, W) {
+  if (!G.outer) return;
+  const P = wardPlan(W), b = P.bb, { px, gw, gh } = S;
+  const i0 = Math.max(0, Math.floor((b[0] - S.xs(0)) * px)), i1 = Math.min(gw - 1, Math.ceil((b[2] - S.xs(0)) * px));
+  const j0 = Math.max(0, Math.floor((b[1] - S.ys(0)) * px)), j1 = Math.min(gh - 1, Math.ceil((b[3] - S.ys(0)) * px));
+  if (i0 > i1 || j0 > j1) return;
+  for (let j = j0; j <= j1; j++) {
+    const y = S.ys(j);
+    for (let i = i0; i <= i1; i++) {
+      const x = S.xs(i), k = j * gw + i;
+      if (S.kind[k] !== 0 || !inWard(W, x, y)) continue;
+      const lt = (S.light[k] || 0.6) - 0.6, ax = Math.floor(x * 4), ay = Math.floor(y * 4), sd = sdPoly(G.outer, x, y);
+      let c, t;
+      const bi = Math.floor(x / WBW), bj = Math.floor(y / WBH), B = P.blocks.get(bi * 4096 + bj);
+      const fx = x / WBW - bi, fy = y / WBH - bj, ey = Math.min(fy, 1 - fy) * WBH;
+      // a pair of plots of one kind is one plot: no fence on the edge they share
+      const shared = B && B.pair && B.kind !== "yard" && P.blocks.get((bi ^ 1) * 4096 + bj)?.kind === B.kind;
+      const exl = shared && (bi & 1) ? 9 : fx * WBW, exr = shared && !(bi & 1) ? 9 : (1 - fx) * WBW, ex = Math.min(exl, exr), edge = Math.min(ex, ey);
+      const kind = sd < 1.4 ? "foot" : B ? B.kind : "rough";
+      const fence = edge < 0.26 && kind !== "rough" && kind !== "foot";
+      if (kind === "foot") { t = 0.42 + lt * 0.3 + (h2(ax, ay, 1111) - 0.5) * 0.2; c = rp(TOFT, t); }   // the trodden strip inside the wall
+      else if (fence && kind === "paddock") {
+        const along = ex < ey ? y : x, post = Math.floor(along * 2) % 3 === 0;   // post and rail
+        t = post ? 0.3 : 0.7 + lt * 0.2; c = rp(TIMBER, t);
+      } else if (fence) { t = 0.4 + lt * 0.3 + (h2(ax >> 1, ay >> 1, 1113) - 0.5) * 0.3; c = rp(kind === "yard" ? TIMBER : HEDGE, kind === "yard" ? 0.45 + lt * 0.2 : t); }
+      else if (kind === "garden") {
+        const row = Math.floor((y - bj * WBH) / 0.7), bed = (row + B.bi) % 5, pathRow = ((y - bj * WBH) / 0.7) % 1 < 0.22;
+        if (fx > 0.06 && fx < 0.24 && fy > 0.1 && fy < 0.3) {                // the cold frames
+          const cf = (ax % 4 === 0) || (ay % 3 === 0); t = cf ? 0.4 : 0.6 + lt * 0.3; c = cf ? rp(TIMBER, t) : rp(GLASS, t);
+        } else if (pathRow) { t = 0.4 + lt * 0.2; c = rp(SOIL, t); }
+        else if (bed === 0) { t = 0.45 + lt * 0.3 + ((ax & 1) ? 0.1 : -0.05); c = rp(KALE, t); }                 // kale and cabbages
+        else if (bed === 1) { t = 0.5 + lt * 0.3 + (h2(ax, ay, 1115) < 0.3 ? 0.15 : 0); c = rp(LETT, t); }     // lettuces
+        else if (bed === 2) { t = 0.4 + lt * 0.2; c = (ax % 3 === 0) ? rp(TIMBER, 0.25) : (h2(ax, ay, 1117) < 0.55 ? rp(LETT, 0.35 + lt * 0.2) : rp(SOIL, 0.35)); }   // bean poles
+        else if (bed === 3) { t = 0.4 + lt * 0.3; c = (ax + ay) % 2 ? rp(LETT, t - 0.1) : rp(SOIL, t); }        // carrot rows
+        else { t = 0.42 + lt * 0.2; c = rp(SOIL, t + (h2(ax, ay, 1119) - 0.5) * 0.2); }                          // dug ground
+      } else if (kind === "paddock") {
+        const worn = Math.hypot((fx - 0.3) * WBW, (fy - 0.85) * WBH) < 2 + vn(x, y, 1121) * 0.8;
+        t = 0.48 + lt * 0.35 + (vn(x * 1.5, y * 1.5, 1123) - 0.5) * 0.2; c = worn ? rp(TOFT, t - 0.05) : rp(GRAZE, t);
+      } else if (kind === "orchard") { t = 0.55 + lt * 0.35 + (vn(x * 2, y * 2, 1125) - 0.5) * 0.15; c = rp(GRAZE, t); }
+      else if (kind === "meadow") { const mow = Math.floor((x + y * 0.3) / 0.8) & 1; t = 0.5 + lt * 0.3 + (mow ? 0.12 : -0.04); c = rp(STRAW, t); }
+      else if (kind === "pond") {
+        const d = Math.hypot((fx - 0.5) / 0.34, (fy - 0.52) / 0.36) + (vn(x, y, 1127) - 0.5) * 0.12;
+        if (d < 0.86) { t = 0.35 + (1 - d) * 0.4 + ((ax + ay * 3) % 11 === 0 ? 0.3 : 0); c = rp(POND, t); }
+        else if (d < 1.0) { t = 0.35 + lt * 0.3; c = h2(ax, ay, 1129) < 0.5 ? rp(KALE, t) : rp(TOFT, t + 0.1); }   // reeds and a muddy rim
+        else { t = 0.5 + lt * 0.35; c = rp(GRAZE, t); }
+      } else if (kind === "yard") { t = 0.45 + lt * 0.3 + (h2(ax >> 1, ay >> 1, 1131) - 0.5) * 0.15; c = rp(TOFT, t); }
+      else { t = 0.47 + lt * 0.35 + (vn(x * 1.3, y * 1.3, 1133) - 0.5) * 0.08 + (h2(ax, ay, 1135) < 0.06 ? 0.14 : 0); c = rp(GRAZE, t); }   // rough grass, a few tufts
+      c = grade(c, clamp(t), S.sun);
+      S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2];
+    }
+  }
+}
+// the ward's small sprites (4 px a unit)
+function horseSprite(v) {
+  return cached(`kh:horse:${v}`, () => {
+    const C = [["#5a3420", "#7a4a2c", "#2a1a12"], ["#8a8680", "#b0aca4", "#4a4642"], ["#7a3a1c", "#a0542a", "#3a1c0e"], ["#2a2624", "#443e3a", "#141210"]][v % 4].map(hx), L = v & 4;
+    const s = sprite(7, 6, 3, 5), X = (i) => (L ? 6 - i : i);
+    for (const i of [1, 2, 3, 4]) { sset(s, X(i), 2, C[1], 0.8); sset(s, X(i), 3, C[0], 0.45); }
+    sset(s, X(5), 1, C[1], 0.8); sset(s, X(5), 2, C[0], 0.6); sset(s, X(6), 1, C[0], 0.5); sset(s, X(5), 0, C[2], 0.4);   // neck, head, mane
+    sset(s, X(0), 2, C[2], 0.4); sset(s, X(0), 3, C[2], 0.3);                                                              // the tail
+    for (const i of [1, 4]) { sset(s, X(i), 4, C[2], 0.3); sset(s, X(i), 5, C[2], 0.25); }
+    return s;
+  });
+}
+function troughSprite() {
+  return cached("kh:trough", () => { const s = sprite(4, 2, 2, 1); for (let i = 0; i < 4; i++) { sset(s, i, 0, i === 0 || i === 3 ? rp(STONE, 0.8) : rp(POND, 0.6), 0.7); sset(s, i, 1, rp(STONE, 0.35), 0.4); } return s; });
+}
+function rickSprite(seed) {
+  return cached(`kh:rick:${seed & 1}`, () => {
+    const s = sprite(5, 5, 2, 4);
+    for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const d = Math.hypot((i - 2) / 2.4, (j - 2.6) / 2.4); if (d > 1 || (j === 0 && (i === 0 || i === 4))) continue; sset(s, i, j, rp(STRAW, 0.85 - j * 0.1 - (i > 2 ? 0.12 : 0) + ((i + j + seed) % 3 === 0 ? 0.06 : 0)), clamp(0.8 - j * 0.12)); }
+    return s;
+  });
+}
+// a stable range: a long low timber building under a tile roof, a row of half-doors (the upper leaves open, dark)
+function stableSprite(sun) {
+  const lw = sunLeft(sun);
+  return cached(`kh:stable:${sun.id}:${lw ? 1 : 0}`, () => {
+    const P = [], X1 = 12;
+    P.push(box(-X1, X1, -7, 0, 0, 7, TIMBER, 1, (x, y, z, f, t) => {
+      if (f !== "S") return null;
+      const m = ((x + X1) % 4 + 4) % 4;
+      if (m > 1 && m < 3.6 && z < 5.2) return z < 2.8 ? { t: 0.32 + (Math.floor(x) % 2 ? 0.05 : 0) } : { t: 0.03 };   // the half-doors
+      return { t: t + (Math.floor(x) % 3 === 0 ? -0.08 : 0.04) };
+    }));
+    P.push(roof(-X1 - 0.6, X1 + 0.6, -7.6, 0.6, 7, 6, "x", TILE, 2));
+    return model(P, sun, [0])[0];
+  });
+}
+// a barn: tall, a steep tile roof, great double doors with a cross brace
+function barnSprite(sun) {
+  const lw = sunLeft(sun);
+  return cached(`kh:barn:${sun.id}:${lw ? 1 : 0}`, () => {
+    const P = [];
+    P.push(box(-9, 9, -10, 0, 0, 10, TIMBER, 1, (x, y, z, f, t) => {
+      if (f !== "S") return null;
+      if (Math.abs(x) < 3.5 && z < 8) return { t: Math.abs(Math.abs(x) - (z * 3.5) / 8) < 0.6 || Math.abs(x) < 0.4 ? 0.62 : 0.22 };   // the doors and their brace
+      return { t: t + (Math.floor(x) % 2 ? -0.06 : 0.03) };
+    }));
+    P.push(roof(-9.6, 9.6, -10.6, 0.6, 10, 9, "x", TILE, 2));
+    return model(P, sun, [0])[0];
+  });
+}
+// the outer curtain, its gatehouses and water arches (computed once a world, at first use: the roads are known then)
+function outerPlan(W) {
+  if (G.oplan) return G.oplan;
+  const ring = [...G.outer, G.outer[0]], cum = [0];
+  for (let n = 1; n < ring.length; n++) cum.push(cum[n - 1] + Math.hypot(ring[n][0] - ring[n - 1][0], ring[n][1] - ring[n - 1][1]));
+  const tot = cum[cum.length - 1], segAt = (a) => { let n = 1; while (n < ring.length - 1 && cum[n] < a) n++; return [ring[n - 1], ring[n]]; };
+  const ways = W.ways || [];
+  // where a road's centre line crosses the line: the nearest approach along the run, the road's own heading there
+  const roadD = (x, y) => {
+    let best = { d: 1e9 };
+    const m = W.roadIx.near(x, y, 3); if (m && m.d < best.d) best = { d: m.d, ang: Math.atan2(m.s.by - m.s.ay, m.s.bx - m.s.ax), hw: roadHalf("march", 4) };
+    if (W.wayIx) W.wayIx.each(x, y, (sg, d) => { const w = ways[sg.wi]; if (w && w.kind !== "quay" && d < best.d) best = { d, ang: Math.atan2(sg.by - sg.ay, sg.bx - sg.ax), hw: roadHalf(w.kind, 4, w.hw) }; });
+    return best;
+  };
+  const gates = [], waters = [];
+  let wet0 = -1;
+  for (let a = 0, prev = null; a <= tot; a += 0.2) {
+    const [x, y] = alongAt(ring, a), wet = !!W.waterAt(x, y);
+    if (wet && wet0 < 0) wet0 = a;
+    if (!wet && wet0 >= 0) { waters.push([wet0, a]); wet0 = -1; }
+    const r = roadD(x, y);
+    if (prev && prev.d < 0.5 && prev.d <= r.d && prev.d <= prev.pd && !wet && !gates.some((g) => Math.abs(g.a - prev.a) < 4)) gates.push({ a: prev.a, x: prev.x, y: prev.y, ang: prev.ang, hw: prev.hw });
+    prev = { ...r, pd: prev ? prev.d : 1e9, a, x, y };
+  }
+  const gaps = [], keep = [], items = [];
+  for (const g of gates) {
+    const D = gateDims(g.hw, 1.15);
+    gaps.push([g.a - D.GH, g.a + D.GH]); keep.push([g.a - D.GH - 2.5, g.a + D.GH + 2.5]);
+    items.push({ x: g.x, y: g.y + 0.1, kind: "gate", ang: g.ang, hw: g.hw });
+  }
+  for (const [a0, a1] of waters) {
+    const a = (a0 + a1) / 2, [x, y] = alongAt(ring, a), [A, B] = segAt(a), span = ((a1 - a0) / 2 + 0.6) * 4, D = gateDims(0, 1.15, span);
+    gaps.push([a - D.GH, a + D.GH]); keep.push([a - D.GH - 2.5, a + D.GH + 2.5]);
+    items.push({ x, y: y + 0.1, kind: "water", ang: Math.atan2(B[1] - A[1], B[0] - A[0]) + Math.PI / 2, span });
+  }
+  for (const L2 of [gaps, keep]) for (const [a0, a1] of L2.slice()) { if (a0 < 0) L2.push([tot + a0, tot + 1]); if (a1 > tot) L2.push([-1, a1 - tot]); }
+  const drums = [];
+  for (const a of drumsAlong(ring, 14, keep)) {
+    if (a > tot - 1 || keep.some(([k0, k1]) => a > k0 && a < k1) || drums.some((d) => Math.abs(d.a - a) < 5)) continue;
+    drums.push({ a, r: 5, h: 16, top: "flat", door: drums.length % 3 === 1, seed: 40 + drums.length });
+  }
+  const xs = G.outer.map((p) => p[0]), ys = G.outer.map((p) => p[1]);
+  return (G.oplan = { ring, tot, gaps, drums, items, waters, bb: [Math.min(...xs) - 2, Math.min(...ys) - 2, Math.max(...xs) + 2, Math.max(...ys) + 2] });
+}
+function wardSprites(Q, W) {
+  if (!G.outer) return;
+  const O = outerPlan(W), b = O.bb;
+  if (b[2] < Q.x0 - 30 || b[0] > Q.x1 + 30 || b[3] < Q.y0 - 30 || b[1] > Q.y1 + 30) return;
+  const sun = Q.sun, items = [], cover = [];
+  for (const it of O.items) {
+    const s = it.kind === "gate" ? cityGate(it.ang, it.hw, sun, 1.15) : cityGate(it.ang, 0, sun, 1.15, it.span);
+    items.push({ x: it.x, y: it.y, s, foot: 1, onRoad: true, id: it.kind === "gate" ? "kh:ogate" : "kh:watergate" });
+    cover.push({ x: it.x, y: it.y, s: scaled(s, Q.px / 4) });
+  }
+  if (Q.px >= 1) for (const it of curtain(W, O.ring, { px: Q.px, sun, key: "kh:outer", id: "kh:outer", h: 11, thick: 1.2, gaps: O.gaps, butEvery: 0, panel: 7, slitEvery: 4.6, seed: 61, drums: O.drums, front: cover }))
+    items.push(paleStone(it));
+  for (const it of wardPlan(W).items) {
+    let s, foot = 0.8, shadow;
+    if (it.kind === "stable") { s = stableSprite(sun); foot = 1.2; }
+    else if (it.kind === "barn") s = barnSprite(sun);
+    else if (it.kind === "house") s = cityHouse({ ...houseLook(it.x, it.y), roof: 0, gable: true, w: 7, d: 6 }, sun);
+    else if (it.kind === "shed") s = houseSprite({ w: 5, d: 4, wh: 3, roof: TIMBER, wall: TIMBER }, sun);
+    else if (it.kind === "rick") { s = rickSprite(Math.round(it.x * 3)); foot = 0.5; }
+    else if (it.kind === "horse") { s = horseSprite(it.v); foot = 0.4; shadow = 0.5; }
+    else if (it.kind === "trough") { s = troughSprite(); foot = 0.4; }
+    else if (it.kind === "tree") { s = treeSprite(h2(Math.round(it.x), 3, 1) < 0.3 ? AUT : ORCH, it.seed, sun); foot = 0.3; shadow = 0.8; }
+    if (s) items.push({ x: it.x, y: it.y, s, foot, shadow, id: "kh:ward:" + it.kind });
   }
   emit(Q, items);
 }

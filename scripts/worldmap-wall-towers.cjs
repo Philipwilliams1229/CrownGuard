@@ -12,7 +12,7 @@
 const { chromium } = require("playwright");
 const arg = Object.fromEntries(process.argv.slice(2).map((a) => { const i = a.indexOf("="); return i < 0 ? [a, "1"] : [a.slice(0, i), a.slice(i + 1)]; }));
 const PX = +(arg.px || 16);
-const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 1010, 635]], ["kingshold", [680, 670, 840, 792]], ["ironmouth", [798, 581, 958, 701]], ["kestrel", [806, 948, 850, 972]]];
+const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 1010, 635]], ["kingshold", [680, 670, 840, 792]], ["ironmouth", [798, 581, 958, 701]], ["kestrel", [806, 948, 850, 972]], ["barrowfields", [170, 700, 236, 762]]];
 (async () => {
   const b = await chromium.launch(), p = await b.newPage();
   p.on("pageerror", (e) => console.log("PAGE ERROR", e.message));
@@ -24,7 +24,7 @@ const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 10
     globalThis.__wallDebugOn = false;
     const out = [];
     for (const [key, D] of globalThis.__wallDebug) {
-      if (!/^(marshal|kingsgate|kh|im)/.test(key) || D.px !== px || !D.drums.length) continue;
+      if (!/^(marshal|kingsgate|kh|im|gwb)/.test(key) || D.px !== px || !D.drums.length) continue;
       const map = D.MAPX, get = (X, Y) => map.get(Y * 1e6 + X);
       D.drums.forEach((d, di) => {
         const fails = [], tag = `${key.split(":")[0]}:${key.split(":")[1]} drum ${di} @a=${d.a.toFixed(1)} (${d.cx.toFixed(1)},${d.cy.toFixed(1)}) r=${d.R}`;
@@ -93,10 +93,37 @@ const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 10
         out.push({ tag, fails });
       });
     }
+    // (g) a curtain meets the piece standing in its gap (a gatehouse, a water gate): at each end of a gap with a front
+    // piece in it, the wall's last columns must run INTO the piece (the next pixel toward the gap is wall or the piece's
+    // own), never an end face standing free beside it
+    for (const [key, D] of globalThis.__wallDebug) {
+      if (!/^(marshal|kingsgate|kh|im|gwb)/.test(key) || D.px !== px || !D.front.size) continue;
+      const map = D.MAPX, front = D.front;
+      const scr = (a) => { const pts = D.pts; let acc = 0; for (let n = 1; n < pts.length; n++) { const l = Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]); if (acc + l >= a || n === pts.length - 1) { const t = Math.max(0, Math.min(1, (a - acc) / (l || 1))), x = pts[n - 1][0] + (pts[n][0] - pts[n - 1][0]) * t, y = pts[n - 1][1] + (pts[n][1] - pts[n - 1][1]) * t; return [Math.floor(x * px), Math.floor((y - D.H(x, y) * LIFT) * px)]; } acc += l; } };
+      for (const [g0, g1] of D.gaps) {
+        const [Xm, Ym] = scr((g0 + g1) / 2);
+        let has = false; for (const k of front) { const Y = Math.floor(k / 1e6), X = k - Y * 1e6; if (Math.abs(X - Xm) < (g1 - g0) * px * 0.5 && Math.abs(Y - Ym) < 40 * px / 4) { has = true; break; } }
+        if (!has) continue;
+        for (const [ae, sg] of [[g0, -1], [g1, 1]]) {
+          if (ae <= 0.05 || ae >= D.tot - 0.05) continue;
+          const [Xe] = scr(ae - sg * 0.05), dir = Math.sign(Xm - Xe) || 1;
+          let n = 0, bad = 0;
+          for (const [k, v] of map) {
+            if (v[4] !== 0) continue;
+            const Y = Math.floor(k / 1e6), X = k - Y * 1e6; if (Math.abs(X - Xe) > 1) continue;
+            if (Math.abs(Y - Ym) > 40 * px / 4) continue;
+            const nk = Y * 1e6 + X + dir; if (map.has(nk)) continue;
+            n++; if (!front.has(nk) && !front.has(nk + dir)) bad++;
+          }
+          const tag = `${key.split(":")[0]}:${key.split(":")[1]} gap ${g0.toFixed(1)}-${g1.toFixed(1)} end ${sg < 0 ? "start" : "end"}`;
+          out.push({ tag, fails: bad > 2 ? [`(g) ${bad} of ${n} wall-end pixels stand free beside the gap's piece (no wall and no piece next to them)`] : [] });
+        }
+      }
+    }
     return out;
   }, [WINDOWS, PX]);
   let bad = 0;
   for (const r of res) { if (r.fails.length) bad++; console.log((r.fails.length ? "FAIL " : "ok   ") + r.tag + (r.fails.length ? "\n       " + r.fails.join("\n       ") : "")); }
-  console.log(`${res.length} drums checked at px ${PX}, ${bad} failing`);
+  console.log(`${res.length} drums and gap joints checked at px ${PX}, ${bad} failing`);
   await b.close(); process.exit(bad || !res.length ? 1 : 0);
 })();

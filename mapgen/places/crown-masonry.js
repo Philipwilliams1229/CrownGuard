@@ -22,6 +22,7 @@ export const STONE = R("#3e3834", "#5a524a", "#7a7064", "#998e7e", "#b6aa96", "#
 const ROOFB = R("#1c2234", "#28324a", "#384868", "#4e6690", "#6a84ac", "#8aa2c4");
 const WET = R("#161c1e", "#222a2c", "#323c3c", "#465050");
 const MOSS = R("#26301c", "#34401f", "#465426", "#5a6830");
+const IVY = R("#18281a", "#22361e", "#2e4824", "#3e5c2a", "#527234");
 const TURF = R("#2e3a1c", "#3e4c24", "#52602c", "#687436");
 const SCREE = R("#3a3432", "#544c46", "#6e665c", "#8a8072");
 const TIMB = R("#2a1c14", "#3e2a1e", "#5a4030", "#7a5a44", "#9c7c60");
@@ -69,6 +70,22 @@ export function curtain(W, pts, o) {
   let got = dbg ? null : RUNS.get(key); if (got) return got;
   const hp = Math.max(3, Math.round(o.h * k4)), T = o.thick ?? 1.2, H = (x, y) => W.heightAt(x, y), L = sun.L;
   const ST = o.stone || STONE;                     // o.stone: the stone's ramp (a town's own stone)
+  // RUIN (owner, 2026-12-14, the Barrowfields: "the Greenwood will have similar walls to what weve been doing in
+  // crownlands, but broken, in disrepair ... But clearly from the same builder"): o.ruin 0..1 slumps stretches of the
+  // curtain by whole courses (a ragged stepped top, no walk or parapet there), drops merlons, runs the top down in steps
+  // into each breach of o.breaches ([[a0, a1]], gaps whose floor is rubble), lays rubble fans at the foot and across the
+  // breaches, and climbs ivy up the near face. A drum's own d.ruin makes it roofless: lower, a jagged broken rim, its
+  // far inner face showing, ivy on it. o.ruin 0 (the default) changes nothing.
+  const RU = clamp(o.ruin ?? 0), rSeed = (o.seed ?? 0) + 977, cHr = Math.max(2, Math.round(3 * k4)), BR = o.breaches || [];
+  const inBr = (a) => BR.some(([g0, g1]) => a > g0 && a < g1);
+  const brD = (a) => BR.reduce((m, [g0, g1]) => Math.min(m, a < g0 ? g0 - a : a > g1 ? a - g1 : 0), 1e9);
+  const rDrop = (a, hpH) => {
+    if (!RU) return 0;
+    const b = Math.floor(a / 1.1), nearT = (o.drums || []).some((d) => Math.abs(a - d.a) < d.r / 4 + 1.2);
+    let f = !nearT && h2(b, 3, rSeed) < RU * 0.85 ? (0.2 + 0.55 * h2(b, 4, rSeed)) * Math.min(1, RU * 1.3) : 0;
+    const gd = brD(a); if (gd < 2.4) f = Math.max(f, 0.85 * (1 - gd / 2.4));
+    return Math.floor(hpH * f / cHr) * cHr;
+  };
   const hpA = (a) => o.hAt ? Math.max(3, Math.round(o.hAt(a) * k4)) : hp;
   const cum = [0]; for (let n = 1; n < pts.length; n++) cum.push(cum[n - 1] + Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]));
   const tot = cum[cum.length - 1];
@@ -82,13 +99,42 @@ export function curtain(W, pts, o) {
   const TR = o.tread ?? 0.9;
   const gAt = (a) => { const [x, y] = at(clamp(a, 0, tot)); return H(x, y); };
   const gc = (a) => (gAt(a - 0.75) + gAt(a - 0.25) + gAt(a + 0.25) + gAt(a + 0.75)) / 4;
-  const gsRaw = (a) => Math.round(gc(a) / TR) * TR;
+  // FLIGHTS (owner, 2026-12-14: "steps are not really reading much at all"): with o.flights n (default 4 on a curtain
+  // with drums) the walk holds one level for as long as it can (the ground rounded to whole flights of n treads) and
+  // takes each change as ONE flight of n clear treads `FT` units long, centred where the ground crosses the level's
+  // middle; over a flight the near parapet drops to a kerb so the treads show from the camera.
+  const NF = o.flights ?? (DT ? 4 : 0), FT = 0.55;
+  const FL = [];
+  if (NF > 0) {
+    const Fh = NF * TR, C = (a) => Math.round(gc(a) / Fh) * Fh;
+    let prev = C(0);
+    for (let a = 0.1; a <= tot; a += 0.1) { const c = C(a); if (c !== prev) { const n = Math.round(Math.abs(c - prev) / TR); FL.push({ a: a - 0.05, from: prev, to: c, n, len: n * FT }); prev = c; } }
+  }
+  const inFlight = (a) => FL.some((f) => Math.abs(a - f.a) < f.len / 2);
+  const gsRaw = NF > 0 ? (a) => {
+    for (const f of FL) if (Math.abs(a - f.a) < f.len / 2) { const k = clamp(Math.floor((a - (f.a - f.len / 2)) / FT), 0, f.n - 1); return f.from + Math.sign(f.to - f.from) * TR * (k + 1); }
+    return Math.round(gc(a) / (NF * TR)) * NF * TR;
+  } : (a) => Math.round(gc(a) / TR) * TR;
   const zones = drums.map((d) => {
     const R0 = d.r / 4, a0 = d.a - R0 - 1.5, a1 = d.a + R0 + 1.5; let lo = gsRaw(clamp(a0, 0, tot)), hi = gsRaw(clamp(a1, 0, tot));
     // two landings closer than the tower's 8 art px of parapet: both at the higher (the step is taken outside the landing)
     if (Math.abs(lo - hi) * LIFT * px < 8 * k4) lo = hi = Math.max(lo, hi);
     return { a: d.a, a0, a1, lo, hi };
   });
+  // a gate's gap (a gatehouse stands in it) gets the same level landings either side, so the walk runs level into it
+  // a level change that falls inside a landing (or a landing merged up to its higher side) would show as one tall jog
+  // at the landing's edge: take it as a flight just OUTSIDE the landing instead
+  if (NF > 0) for (const z of zones) {
+    for (let i = FL.length - 1; i >= 0; i--) if (FL[i].a > z.a0 && FL[i].a < z.a1) FL.splice(i, 1);
+    for (const [edge, lvl, side] of [[z.a0, z.lo, -1], [z.a1, z.hi, 1]]) {
+      if (edge <= 0 || edge >= tot) continue;
+      const out = gsRaw(edge + side * 0.05);
+      if (Math.abs(out - lvl) < TR / 2) continue;
+      const n = Math.round(Math.abs(lvl - out) / TR), len = n * FT;
+      FL.push(side < 0 ? { a: edge - len / 2, from: out, to: lvl, n, len } : { a: edge + len / 2, from: lvl, to: out, n, len });
+    }
+  }
+  if (DT) for (const [g0, g1] of gaps) zones.push({ a: (g0 + g1) / 2, a0: g0 - 1.5, a1: g1 + 1.5, lo: gsRaw(clamp(g0 - 1.5, 0, tot)), hi: gsRaw(clamp(g1 + 1.5, 0, tot)) });
   const gs = (a) => { for (const z of zones) if (a > z.a0 && a < z.a1) return a < z.a ? z.lo : z.hi; return gsRaw(a); };
   const inGap = (a) => gaps.some(([g0, g1]) => a > g0 && a < g1);
   const inTower = (a, e) => towers.some((t) => Math.hypot(a - t.a, e) < (t.cut ?? t.r * 0.92));
@@ -133,16 +179,29 @@ export function curtain(W, pts, o) {
     const NE = Math.max(2, Math.ceil(T * px / 0.7) + 1), rows = [];
     for (let ei = 0; ei < NE; ei++) rows.push({ e: -T / 2 + (T * ei) / (NE - 1), kind: ei === 0 ? "far" : ei === NE - 1 ? "near" : "mid" });
     const PN = Math.max(1, Math.ceil(0.32 * px / 0.7)); for (let k = 1; k <= PN; k++) rows.push({ e: T / 2 + 0.32 * k / PN, kind: "plinth" });
+    // a ruin's rubble: fans beyond the plinth, and across the wall's whole thickness in a breach
+    if (RU) { const RN = Math.max(2, Math.ceil(1.6 * px / 0.7)); for (let k = 0; k <= RN; k++) rows.push({ e: -T / 2 + (T + 1.35) * k / RN, kind: "rubble" }); }
     const BN = Math.max(1, Math.ceil(bOut * px / 0.7)); if (bE) for (let k = 1; k <= BN; k++) rows.push({ e: T / 2 + bOut * k / BN, kind: "but" });
     for (const R0 of rows) {
       const e = R0.e;
       for (let s = 0; s <= len + 1e-6; s += ds) {
         const a = rev ? a1 - s : a0 + s;
-        if (inGap(a) || inTower(a, e)) continue;
+        if (R0.kind === "rubble") { if (inTower(a, e) || (e < T / 2 + 0.32 && !inBr(a)) || (inGap(a) && !inBr(a))) continue; }
+        else if (inGap(a) || inTower(a, e)) continue;
         const x = A[0] + ux * s + nx * e, y = A[1] + uy * s + ny * e;
         const X = Math.floor(x * px), Y = Math.floor((y - H(x, y) * LIFT) * px), piece = Math.floor(a / PIECE);
         const set = (yy, c, lk) => put(X, yy, c, lk, piece, y, 0);
         const hpH = hpA(a);
+        if (R0.kind === "rubble") {
+          const gd = brD(a), w = inBr(a) ? 1 : gd < 2.6 ? 0.25 + 0.75 * (1 - gd / 2.6) : 0.12 + rDrop(a, hpH) / hpH;
+          const p = RU * w * Math.pow(1 - Math.min(1, Math.max(0, e - T / 2) / 1.4), 2);
+          // blocky stones (a block ~0.7 art px a side at 4 px), each lit on top, shaded below, now and then mossed
+          const sz = Math.max(1, Math.round(k4 * 0.75)), bx = Math.floor(X / sz), be = Math.floor(e * px / sz);
+          if (h2(bx, be, rSeed + 5) >= p * 0.85 || W.waterAt(x, y) || WM.onWay(W, x, y, 0.25)) continue;
+          const ch = inBr(a) && h2(bx, be, rSeed + 6) < 0.4 ? 2 * sz : sz, mos = h2(bx, be, rSeed + 7) < 0.22, lt = 0.32 + 0.3 * h2(bx, be, rSeed + 8);
+          for (let z = 0; z < ch; z++) set(Y - z, mos && z === ch - 1 ? rp(MOSS, 3) : rp(ST, z === ch - 1 ? lt + 0.15 : z === 0 ? 0.18 : lt - 0.12), 0.4);
+          continue;
+        }
         if (R0.kind === "plinth") {                                   // the battered base course, sloping in to the wall
           const ph = Math.max(1, Math.round((2.5 - 1.8 * (e - T / 2) / 0.32) * k4));
           for (let z = 0; z < ph; z++) { const g = z < Math.max(1, k4) ? lap(x, y, X, z) : null; const t = tF - 0.1 + (Math.floor(a / 1.35 + 0.25) % 2 ? 0.04 : 0); set(Y - z, g || rp(ST, z === ph - 1 ? t + 0.18 : t), 0.4); }
@@ -160,7 +219,8 @@ export function curtain(W, pts, o) {
           continue;
         }
         const near = R0.kind === "near";
-        const lvl = gs(a), hpe = Math.max(2, Math.round(hpH + (H(x, y) - lvl) * LIFT * px));   // this column's height to the stepped walk
+        const drop = rDrop(a, hpH), broken = drop > 0;
+        const lvl = gs(a), hpe = Math.max(2, Math.round(hpH + (H(x, y) - lvl) * LIFT * px) - drop);   // this column's height to the stepped walk
         const dn = Math.max(1, k4 * 0.7) / px, lv2 = gs(a - dn), lv3 = gs(a + dn);
         const rise = Math.round((Math.max(lvl, lv2, lv3) - Math.min(lvl, lv2, lv3)) * LIFT * px), stepEdge = lv2 !== lvl || lv3 !== lvl;
         for (let z = 0; z < hpe; z++) {
@@ -178,8 +238,24 @@ export function curtain(W, pts, o) {
           }
           // the riser of a step on the walk: its face in shade, the walk's step read as a flight of stairs
           if (stepEdge && !near && lvl >= Math.max(lv2, lv3) && z >= hpe - rise) t = 0.34;
+          if (RU && near) {                                          // ivy up the near face of a ruin
+            const ib = Math.floor(a * 1.4);
+            // in leafy clumps (cells ~1 art px at 4 px), thinning as it climbs to a ragged crown
+            const cs = Math.max(1, Math.round(k4)), cu = Math.floor(a * px / cs), cz = Math.floor(z / cs), ih = hpe * (0.35 + 0.55 * h2(ib, 12, rSeed));
+            if (h2(ib, 11, rSeed) < RU * 0.45 && z < ih && h2(cu, cz, rSeed) < 0.92 - 0.55 * (z / ih)) {
+              const lt2 = h2(cu, cz, rSeed + 1), edgeL = z % cs === cs - 1 && cs > 1;
+              set(Y - z, rp(IVY, edgeL ? 0.85 : 0.15 + 0.55 * lt2), 0.3); continue;
+            }
+          }
           c = rp(ST, t);
           set(Y - z, c, t);
+        }
+        if (broken) {                                                // a slumped top: a ragged lit edge, no walk or parapet
+          // the broken core seen from above: rough blocks across the thickness, lit, a few mossed; the near lip brightest
+          const sz = Math.max(1, Math.round(k4 * 0.75)), q = h2(Math.floor(X / sz), Math.floor(e * px / sz), rSeed + 3);
+          set(Y - hpe, near ? rp(ST, 0.8) : q < 0.14 ? rp(MOSS, 2 + (q < 0.07 ? 1 : 0)) : rp(ST, 0.5 + 0.22 * q), 0.8);
+          if (near && h2(X, 6, rSeed) < 0.3) set(Y - hpe - 1, rp(ST, 0.7), 0.7);
+          continue;
         }
         // the wall-walk (lit, flagged every unit), the parapet on the near edge, a low lip on the far edge
         // the tread: lit; its nosing a step darker where it rises from the last one (the riser's shadow line)
@@ -188,7 +264,7 @@ export function curtain(W, pts, o) {
         const outer = oF ? R0.kind === "far" : near, inner = oF ? near : R0.kind === "far";
         if (outer) {
           const mer = fr(a / mP + 0.25) < 0.5;
-          const top = mer ? mH + 1 : 1;
+          const top = mer && !(near && !oF && inFlight(a)) && !(RU && h2(Math.floor(a / mP), 7, rSeed) < RU * 0.7) ? mH + 1 : 1;
           for (let z = 1; z <= top; z++) set(Y - hpe - z, rp(ST, z === top ? (oF ? 0.9 : 0.88) : (oF ? 0.66 : tF + 0.08)), 0.8);
         } else if (inner && k4 >= 2) set(Y - hpe - 1, rp(ST, 0.7), 0.7);
       }
@@ -212,7 +288,9 @@ export function curtain(W, pts, o) {
     // one level top: the drum's height over its highest ground, but never so tall that a walk meets it below 0.45 of the
     // body, and its parapet's foot at least 8 art px over the higher walk
     let cap = Infinity; for (const s2 of sides) { const Zg = H(s2.x, s2.y) * LP; cap = Math.min(cap, Zg + (s2.Z - Zg) / 0.46); }
-    const Ztop = Math.max(Math.min(Hmax * LP + hpD, cap), wMax + 8 * k4), Zbase = Hmin * LP;
+    const Ztop0 = Math.max(Math.min(Hmax * LP + hpD, cap), wMax + 8 * k4), Zbase = Hmin * LP, DR = clamp(d.ruin ?? 0);
+    const Ztop = DR ? Math.max(Zbase + (Ztop0 - Zbase) * (1 - 0.35 * DR), wMax + 3 * k4) : Ztop0;
+    const jag = (t) => DR ? Math.round(h2(Math.floor(t * R0 * px / Math.max(2, 2 * k4)), 21, d.seed || 0) * DR * 6 * k4) : 0;
     const cH = Math.max(2, Math.round(3 * k4)), bw = Math.max(3, Math.round(4 * k4)) / px;
     const sc = Zbase + (Ztop - Zbase) * 0.64, slitZ = [0.22, 0.72].map((f) => Zbase + (Ztop - Zbase) * f);
     const dset = (X, Y, ramp, t, dep, lk) => put(X, Y, rp(ramp, t), lk ?? clamp(t), piece, dep, 1);
@@ -228,7 +306,8 @@ export function curtain(W, pts, o) {
     const nB = Math.ceil(Math.PI * R0 * px / 0.4);
     for (let i = 0; i <= nB; i++) {
       const t = (i / nB) * Math.PI, ct = Math.cos(t), st = Math.sin(t), x = cx + R0 * ct, y = cy + R0 * st, X = Math.floor(x * px);
-      const Zg = H(x, y) * LP, Yf = Math.floor(y * px - Zg), Yt = Math.floor(y * px - Ztop), sd = lw ? -ct : ct, u = (t * R0) / bw;
+      const Zg = H(x, y) * LP, Yf = Math.floor(y * px - Zg), Yt = Math.floor(y * px - Ztop) + jag(t), sd = lw ? -ct : ct, u = (t * R0) / bw;
+      const ivy = DR && h2(Math.floor(u * 0.8), 31, d.seed || 0) < DR * 0.5 ? (Ztop - Zg) * (0.3 + 0.55 * h2(Math.floor(u * 0.8), 32, d.seed || 0)) : 0;
       for (let Y = Yt; Y <= Yf; Y++) {
         const Zp = y * px - Y, z = Zp - Zg, zl = Zp - Zbase, row = Math.floor(zl / cH);
         let ramp = ST, tt = 0.46 + 0.3 * sd - (st < 0.25 ? 0.08 : 0);
@@ -246,6 +325,8 @@ export function curtain(W, pts, o) {
         if (z < Math.max(1, Math.round(1.5 * k4))) { const g = lap(x, y, X, Math.floor(z)); if (g) { put(X, Y, g, 0.3, piece, y, 1); continue; } tt -= 0.12; }
         if (d.wet && z < Math.round(3 * k4)) { ramp = WET; tt = 0.3 + 0.4 * (sd > 0 ? 1 : 0) * (z / (3 * k4)); }
         else if (!d.door && z < Math.round(2 * k4) && h2(X, Math.floor(z), 955) < 0.25) { ramp = MOSS; tt = 0.5; }
+        if (DR && Y === Yt) { ramp = h2(X, 7, d.seed || 0) < 0.3 ? MOSS : ST; tt = ramp === MOSS ? 0.9 : 0.8; }   // the broken rim, lit
+        else if (ivy && z < ivy && h2(X, Math.floor(z), 957) < 0.8) { ramp = IVY; tt = 0.2 + 0.6 * h2(X >> 1, Math.floor(z) >> 1, 958); }
         dset(X, Y, ramp, tt, y);
       }
     }
@@ -254,6 +335,19 @@ export function curtain(W, pts, o) {
       if ((s2.y - cy) / R0 < 0.2) continue;
       const Xd = Math.floor(s2.x * px), Yw = Math.floor(s2.y * px - s2.Z), dw = Math.max(1, Math.round(k4)), dh = Math.max(2, Math.round(3 * k4));
       for (let i = -dw; i < dw; i++) for (let j = 1; j <= dh; j++) put(Xd + i, Yw - j, rp(ST, j === dh ? 0.3 : 0.02), 0.05, piece, s2.y + 0.05, 1);
+    }
+    // a roofless ruin: no parapet or top; the far half's inner face shows down into the dark shell, a lit broken rim
+    if (DR) {
+      const nF = Math.ceil(Math.PI * R0 * px / 0.4), deep = Math.round(2 * R0 * px) + 1;
+      for (let i = 0; i <= nF; i++) {
+        const t = Math.PI + (i / nF) * Math.PI, ct = Math.cos(t), x = cx + R0 * ct, y = cy + R0 * Math.sin(t), X = Math.floor(x * px);
+        const Yt = Math.floor(y * px - Ztop) + jag(t), sdI = lw ? ct : -ct;
+        for (let j = 0; j <= deep; j++) {
+          const tt = j === 0 ? 0.78 : j === 1 ? 0.5 + 0.15 * sdI : 0.3 + 0.16 * sdI - 0.24 * (j / deep);
+          put(X, Yt + j, j === 0 && h2(X, 8, d.seed || 0) < 0.3 ? rp(MOSS, 3) : rp(ST, tt), clamp(tt), piece, y - R0 * 2, 1);
+        }
+      }
+      return { a, cx, cy, R: R0, Ztop, Zbase, hpD, sides, LP };
     }
     // the corbelled parapet (overhanging by a quarter unit), merlons on its rim
     const R2 = R0 + 0.25, nR = Math.ceil(2 * Math.PI * R2 * px / 0.4), mw = Math.max(1, Math.round(1.5 * k4)) / px;
@@ -331,12 +425,13 @@ export function curtain(W, pts, o) {
   // what stands IN FRONT of the curtain (a gatehouse, a water gate: o.front, sprites at this px placed as the stage
   // places them): the curtain's pixels under their opaque pixels are dropped, so the piece stands whole on the wall line,
   // whatever order the stage sorts the pieces in. A piece with footY drops only the curtain pixels BEHIND its foot.
-  let cutK = null;
+  let cutK = null, frontK = null;
   for (const f of o.front || []) {
     if (!f || !f.s) continue;
     const fs = f.s, X0 = Math.floor(f.x * px) - fs.ox, Y0 = Math.floor((f.y - H(f.x, f.y) * LIFT) * px) - fs.oy;
     for (let j = 0; j < fs.h; j++) for (let i = 0; i < fs.w; i++) if (fs.c[j * fs.w + i]) {
       const k = (Y0 + j) * 1e6 + X0 + i;
+      if (dbg) (frontK ||= new Set()).add(k);
       if (f.footY != null) { const v = MAPX.get(k); if (v && v[3] >= f.footY) continue; }
       if (dbg && MAPX.has(k)) (cutK ||= new Set()).add(k);
       MAPX.delete(k);
@@ -390,7 +485,7 @@ export function curtain(W, pts, o) {
     s.noInk = true;
     items.push({ x: fx, y: fy, s, foot: T, native: true, id: (o.id || "curtain") + ":" + piece });
   }
-  if (dbg) (globalThis.__wallDebug ||= new Map()).set(key, { px, T, MAPX, cut: cutK || new Set(), drums: info, tot, at, gaps, pts, H: (x, y) => H(x, y) });
+  if (dbg) (globalThis.__wallDebug ||= new Map()).set(key, { px, T, MAPX, cut: cutK || new Set(), front: frontK || new Set(), drums: info, tot, at, gaps, pts, H: (x, y) => H(x, y) });
   RUNS.set(key, items); if (RUNS.size > 200) RUNS.delete(RUNS.keys().next().value);
   return items;
 }

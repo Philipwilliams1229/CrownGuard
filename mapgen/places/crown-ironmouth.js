@@ -76,6 +76,7 @@ const COB = R("#46423c", "#58534b", "#6c665c", "#7e776c", "#91897c");       // t
 const YARDG = R("#4a4230", "#5e553c", "#746a4a", "#8a7f58", "#9e9264");     // trampled ground (sites' crown TRAMP)
 const IRON = hx("#26242c"), IRONL = hx("#5a5866");
 const BANNER = hx("#2c4a9a"), GOLD = hx("#e8b830");
+const ROOF = R("#1c2234", "#28324a", "#384868", "#4e6690", "#6a84ac", "#8aa2c4");   // the gate towers' cones (the town's blue)
 const rp = (ramp, t) => ramp[clamp(Math.round(t * (ramp.length - 1)), 0, ramp.length - 1)];
 const put = (s, i, j, ramp, t) => sset(s, i, j, rp(ramp, t), clamp(t, 0, 1));
 
@@ -155,6 +156,17 @@ function smokeSprite(hPx, big) {
   });
 }
 // a pennant on a pole (the muster yard), or a banner pole standing hAbove px over a building's foot
+// a lamp post at the bridge's town end: an iron post, a lantern lit warm
+function lampSprite(lw) {
+  return cached(`im:lamp:${lw ? 1 : 0}`, () => {
+    const s = sprite(4, 11, 1, 10);
+    for (let j = 3; j <= 10; j++) sset(s, 1, j, lw ? IRONL : IRON, 0.3);
+    sset(s, 0, 3, IRON, 0.2); sset(s, 2, 3, IRON, 0.2);
+    for (const [i, j, c] of [[0, 1, hx("#c88a30")], [1, 1, hx("#ffe08a")], [2, 1, hx("#e8a840")], [0, 2, hx("#a86a28")], [1, 2, hx("#ffd070")], [2, 2, hx("#c88a30")]]) sset(s, i, j, c, 0.95);
+    sset(s, 1, 0, IRON, 0.3);
+    return s;
+  });
+}
 function flagSprite(hAbove, pole, col, lw) {
   return cached(`im:flag:${hAbove}:${pole}:${col.join()}:${lw ? 1 : 0}`, () => {
     const s = sprite(7, hAbove + pole + 4, 1, hAbove + pole + 3), top = 1;
@@ -198,6 +210,20 @@ function gateFlat(g, lw) {
         if (((i - i0) % 3) !== 2) put(s, X + i, top - 1, STONE, i === i0 && lw ? 0.95 : 0.84);   // the front merlons
       }
     };
+    // a SHORT CONE on a gate tower (painted r6 note 2: "only do the cones above the gate"): merlons round the coping,
+    // then a slate-blue cone like the town's roofs, set inside them, about as tall as the tower is wide, lit on the sun's side
+    const coneTop = (i0, i1, top) => {
+      for (let i = i0; i <= i1; i += 2) put(s, X + i, top - 1, STONE, i === i0 && lw ? 0.95 : 0.82);
+      const cx = (i0 + i1) / 2, ch = Math.max(5, i1 - i0 + 2), hw0 = (i1 - i0) / 2 + 1;   // eaves a px out each side
+      for (let k = 0; k < ch; k++) {
+        const hw = hw0 * (1 - k / ch), j = top - 1 - k;
+        for (let i = Math.ceil(cx - hw); i <= Math.floor(cx + hw); i++) {
+          const u = (i - cx) / (hw0 || 1), litSide = lw ? u < -0.15 : u > 0.15, shadeSide = lw ? u > 0.35 : u < -0.35;
+          const t = k === 0 ? (litSide ? 0.45 : 0.25) : k === ch - 1 ? 0.95 : litSide ? 0.8 : shadeSide ? 0.3 : 0.56;
+          sset(s, X + i, j, rp(ROOF, t), 0.6);
+        }
+      }
+    };
     // the flanking towers (drawn first; the block's front stands flush between them)
     for (const [i0, tilt] of [[0, tiltL], [Wd - tw, tiltR]]) {
       const i1 = i0 + tw - 1, foot = F + tilt, top = foot - th;
@@ -209,7 +235,7 @@ function gateFlat(g, lw) {
         if (j === foot) t -= 0.16;                                       // the footing in its own shade
         put(s, X + i, j, STONE, t);
       }
-      deck(i0, i1, top, 4);                                              // an open top to stand on, crenellated round
+      coneTop(i0, i1, top);                                              // a short blue cone (painted r6 note 2: cones only at gates)
       const mx = i0 + (tw >> 1);                                         // two arrow slits, one over the other
       for (const sj of [top + 5, top + 11]) if (sj < foot - 2) { sset(s, X + mx, sj, VAULT, 0.05); sset(s, X + mx, sj + 1, VAULT, 0.05); }
       if (plinth) for (let i = i0 - 1; i <= i1 + 1; i++) for (let j = foot - 1; j <= foot + 1; j++) {
@@ -298,6 +324,41 @@ function gateSprite(g, lw) {
   });
 }
 
+// The WEST GATE (painted r6 note 3: "put it on the other road heading west"): the road runs due west there, so from
+// this camera a gatehouse between the wall's two drums would hide behind the south drum. It is built as a BARBICAN instead:
+// the two drums (masonry's, cone-topped as gate towers) flank the march in the wall, and a gate block stands out before
+// them astride the road, GW px east-west, D rows north-south, its top a fighting deck one step above the wall-walk (BH 11
+// px against the curtain's 10) that butts onto the drums' outer faces: flags in the walk's tone, a shade row at the back
+// parapet, merlons on its south, north and outer (west) edges; its south face coursed with corbels and slits. The road
+// goes in under its south face.
+function sideGate(D, GW, lw) {
+  return cached(`im:sg:${D}:${GW}:${lw ? 1 : 0}`, () => {
+    const BH = 11, H = BH + D + 5, F = H - 1;
+    const s = sprite(GW + 2, H, (GW >> 1) + 1, F), X = 1;
+    const wl = lw ? 0 : GW - 1, el = lw ? GW - 1 : 0;              // the lit (sunward) and shaded edge columns
+    const top = F - BH + 1;                                       // the south face's coping row
+    for (let i = 0; i < GW; i++) {
+      for (let j = top; j <= F; j++) {                            // the south face (the passage's flank), coursed, two slits
+        let t = j === top ? 0.88 : j === top + 1 ? 0.5 : j === top + 3 && (i & 1) ? 0.2 : i === wl ? 0.8 : i === el ? 0.3 : 0.56;
+        if (j > top + 3 && (j - top) % 3 === 0 && ((i + (j >> 1)) & 1)) t -= 0.08;
+        if (j === F) t -= 0.14;
+        put(s, X + i, j, STONE, t);
+      }
+      for (let d = 1; d <= D; d++)                                // the deck: flags receding north, shade at the back parapet
+        put(s, X + i, top - d, STONE, d === D ? 0.2 : (i % 6 === 5 && d === 2 ? 0.3 : 0.42));
+      put(s, X + i, top - D - 1, STONE, 0.7);                     // the back (north) parapet's face
+      if ((i % 3) !== 2) put(s, X + i, top - D - 2, STONE, 0.86); // its merlons
+      if ((i % 3) !== 2) put(s, X + i, top - 1, STONE, i === wl ? 0.95 : 0.84);   // the front (south) merlons
+    }
+    for (let d = 1; d <= D; d++) {                                // the outer (west) parapet, crenellated, down its far edge
+      put(s, X + 0, top - d, STONE, lw ? 0.86 : 0.5);
+      if ((d % 3) !== 2) put(s, X + 0, top - d - 1, STONE, 0.92);
+    }
+    for (const sx of [Math.round(GW * 0.3), Math.round(GW * 0.7)]) for (const sj of [top + 5, top + 6]) sset(s, X + sx, sj, VAULT, 0.05);
+    return s;
+  });
+}
+
 // ---------------------------------------------------------------- the plan (once a world; world values only)
 function plan(W) {
   if (W._ironmouth) return W._ironmouth;
@@ -361,6 +422,12 @@ function plan(W) {
       if (Math.abs(dy) > 0.01) GH_S.slope = Math.round((seg.bx - seg.ax) / dy * 100) / 100;
       P.southGate = { x: gx, y: gy, off: best, slope: GH_S.slope };
     }
+  }
+  // the WEST GATE where the routed road crosses the west wall's gap (between WALL_B's and WALL_A's first points)
+  if (W.roadIx) {
+    const x = (WALL_A[0][0] + WALL_B[0][0]) / 2; let best = 1e9, by = 0;
+    for (let y = WALL_B[0][1] + 0.5; y <= WALL_A[0][1] - 0.5; y += 0.02) { const q = W.roadIx.near(x, y, 3); if (q && q.d < best) { best = q.d; by = y; } }
+    if (best < 1) { P.westGate = { x, y: by, n: WALL_B[0][1], s: WALL_A[0][1] }; taken.push([x - 5, WALL_B[0][1] - 1.5, x + 1.8, WALL_A[0][1] + 0.5]); }
   }
   // the landmarks first
   P.specials.push({ t: "keep", x: KEEP[0], y: KEEP[1] }); taken.push([KEEP[0] - 2.1, KEEP[1] - 2.3, KEEP[0] + 2.1, KEEP[1]]);
@@ -545,7 +612,7 @@ function runDrums(L) {
     // a drum r >= the wall's half-thickness + 0.9 units (1.45): the west gate's pair r 5.8 (the march passes between
     // them), the rest 6, the bigger ones (r 5 before) and the chain tower 7
     const r = t.r >= 5 ? 7 : t.y > 630 && t.y < 638 && t.x < 851 ? 5.8 : 6;
-    out.push({ a: best.a, r, h: Math.max(18, t.h + 3), top: "cone", coneK: 2.1, banner: t.b ? BANNER : null, door: t.i === 3 || t.i === 9, seed: 30 + (typeof t.i === "number" ? t.i : 20) });
+    out.push({ a: best.a, r, h: Math.max(18, t.h + 3), top: t.i === 0 || t.i === 1 ? "cone" : "flat", banner: t.b ? BANNER : null, door: t.i === 3 || t.i === 9, seed: 30 + (typeof t.i === "number" ? t.i : 20) });
   }
   return { drums: out, used };
 }
@@ -586,9 +653,16 @@ function sprites(Q, W) {
   for (const it of P.quays) items.push({ x: it.x, y: it.y, s: H(it.look), foot: 0.9, id: "ironmouth:ware" });
   for (const it of P.houses) items.push({ x: it.x, y: it.y, s: H(it.look), foot: 0.9, id: "ironmouth:house" });
   // the bridge-castle's gatehouse, standing on the deck (the road runs through its arch)
-  if (P.bridge) {
-    items.push({ x: P.bridge.x, y: P.bridge.y, s: gateSprite({ ...GH_B, slope: P.span ? Math.round(P.span.ux / P.span.uy * 100) / 100 : 0 }, lw), foot: 1, onRoad: true, id: "ironmouth:bridgegate" });
-    items.push({ x: P.bridge.x, y: P.bridge.y + 0.02, s: flagSprite(GH_B.bh + 2, 6, BANNER, lw), foot: 0.2, shadow: 0, onRoad: true, id: "ironmouth:bridgeflag" });
+  // the town bridge stands OPEN (painted r6 note 3: "it doesn't make much sense for this gate to be here in the middle of
+  // the city"): its parapets and cutwaters (ground layer) only, and a lamp on each corner at its town (north) end
+  if (P.bridge && P.span) {
+    const px_ = -P.span.uy, py_ = P.span.ux, off = P.span.hw + 0.15;
+    for (const sg of [-1, 1]) items.push({ x: P.bridge.x + px_ * off * sg, y: P.bridge.y + py_ * off * sg, s: lampSprite(lw), foot: 0.2, shadow: 0.4, onRoad: true, id: "ironmouth:bridgelamp" });
+  }
+  // the west gate: its block over the march between the two gate drums
+  if (P.westGate) {
+    const g = P.westGate, D = 13, GW = 13;                         // 3.25 units across the march, 3.25 out from the wall
+    items.push({ x: g.x - 1.45 - GW / 8, y: g.y + D / 8, s: sideGate(D, GW, lw), foot: 0.6, onRoad: true, id: "ironmouth:westgate" });
   }
   // the muster yard outside the west gate: tents round a fire, stakes, the Marshal's pennants
   items.push(...camp("crown", { W, px: Q.px, sun, x: 836.0, y: 626.0, r: 5.2, n: 7, seed: 41, id: "ironmouth:muster" }));

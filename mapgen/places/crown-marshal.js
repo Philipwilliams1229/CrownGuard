@@ -55,6 +55,16 @@ function inPoly(P, x, y) {
   for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < ((P[j][0] - P[i][0]) * (y - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c;
   return c;
 }
+// the Kestrel quay's ways (its stop -> shore -> jetty tip), read from W.quays at paint time
+function kestQuay(W) {
+  let P = null;
+  return (x, y) => {
+    if (x < ISLE_BOX[0] || x > ISLE_BOX[2] || y < ISLE_BOX[1] || y > ISLE_BOX[3]) return false;
+    // (the quay's lane and jetty, and the stop site's track down to the shore beside it)
+    if (!P) P = (W.ways || []).filter((w) => /^(roads:quay|roads:jetty|site:kestrel)$/.test(w.owner || "") && w.pts.some(([u, v]) => u > ISLE_BOX[0] && u < ISLE_BOX[2] && v > ISLE_BOX[1] && v < ISLE_BOX[3])).map((w) => w.pts);
+    return P.some((pts) => segD(pts, x, y) < 1.4);
+  };
+}
 const segD = (pts, x, y) => { let d = 1e9; for (let n = 1; n < pts.length; n++) d = Math.min(d, dSeg(x, y, pts[n - 1][0], pts[n - 1][1], pts[n][0], pts[n][1])); return d; };
 
 // ---------------------------------------------------------------- the wall's line: shore to shore across the neck
@@ -134,6 +144,12 @@ export function build(W, M) {
   let iS = line.length - 1; while (iS > 0 && !(W.landAt(line[iS][0], line[iS][1]) && W.waterAt(line[iS][0], line[iS][1]) !== "sea")) iS--;
   const main = iS > 0 ? line.slice(0, iS + 1) : line, apron = iS > 0 && iS < line.length - 1 ? line.slice(iS) : null;
   W.marshal = { line, main, apron, box: bboxOf(line, 4), gate: line.length > 1 ? gateDist(main) : null };
+  // (2026-12-14, the owner on Kestrel Head: "im confused by what the triangel is on the bottom part though"): the boat
+  // legs' quay (roads.js) ran a planked way from the stop across the ward and out as a jetty, an A-frame over the wall.
+  // The keep lands its boats by the sea gate's stair (LANDING), so Kestrel's quay ways are left unpainted (W.paved:
+  // roads.js skips them) and the ward / rock is painted there instead (marshalGround's isle branch)
+  W.paved ||= [];
+  W.paved.push(kestQuay(W));
   // the wall's corridor (woods and settle keep off), a little wider on the cliff side
   const L = [], Rr = [];
   for (let i = 0; i < line.length; i++) {
@@ -419,8 +435,9 @@ function marshalSprites(Q, W) {
       // ONE curtain from sea tower to sea tower (crown-masonry.js): the main wall, then the lower beach apron on from the
       // joint drum (o.hAt), its drums drawn INTO it (the owner: the towers' "Base ... not connected"; each drum's axis on
       // the line, its foot on its own ground, the wall running into it). The gatehouse's own width (8.5 units) is the
-      // curtain's gap and stands whole in front; no drum within a gatehouse's width of it.
-      const GH = 4.4, gaps = g != null ? [[g - GH, g + GH]] : [], keep = g != null ? [[g - 8.4, g + 8.4]] : [];
+      // curtain's gap less a unit a side (the wall runs on behind its flanking towers: owner, "still just some connecting
+      // issues"), and it stands whole in front; no drum within a gatehouse's width of it.
+      const GH = 3.3, gaps = g != null ? [[g - GH, g + GH]] : [], keep = g != null ? [[g - 8.4, g + 8.4]] : [];
       const totM = drumsAlong(main, 0).slice(-1)[0] ?? 0, totL = drumsAlong(line, 0).slice(-1)[0] ?? 0;
       const tA = drumsAlong(main, 13, keep).filter((a) => a > 3 && a < totM - 3);
       const MR = 6.5;                                                  // drum radius, art px at 4 px (1.5 units)
@@ -431,7 +448,7 @@ function marshalSprites(Q, W) {
       drums.push({ a: 0, r: 9, h: 22, top: "flat", wet: true, brazier: true, banner: MRED[2], seed: 51 });
       drums.push({ a: totL, r: 9, h: 15, top: "flat", wet: true, brazier: true, banner: MRED[2], seed: 52 });
       const front = [];
-      if (g != null) { const [gx, gy] = alongAt(main, g); front.push({ x: gx, y: gy + 0.12, s: gateHouse(k4, lw, { banner: MRED[2] }), foot: 1.4, native: true, onRoad: true, id: "marshal:gatehouse" }); }
+      if (g != null) { const [gx, gy0] = alongAt(main, g), gy = Math.max(gy0, alongAt(main, g - GH)[1], alongAt(main, g + GH)[1]); front.push({ x: gx, y: gy + 0.12, s: gateHouse(k4, lw, { banner: MRED[2] }), foot: 1.4, native: true, onRoad: true, id: "marshal:gatehouse" }); }
       r = curtain(W, line, { px: Q.px, sun, key: "marshal:curtain", id: "marshal:wall", h: 12, thick: 1.3, gaps, butEvery: 0, panel: 6.5, slitEvery: 4.3,
         hAt: (a) => a > totM ? 9 : 12, slitTo: totM - 1, drums, front });
       r = r.concat(front);
@@ -521,7 +538,7 @@ function marshalGround(S, W) {
       if (doIsle && x > ISLE_BOX[0] && x < ISLE_BOX[2] && y > ISLE_BOX[1] && y < ISLE_BOX[3]) {
         const dl = segD(LANDING, x, y);
         if (dl < 0.7) { set(k, ((ay >> 0) & 1) ? PAVE[1 + (dl > 0.5 ? 0 : 1)] : PAVE[2 + (li > 0 ? 1 : 0)]); S.noTree[k] = 1; continue; }
-        if (S.kind[k] !== 0 || S.way[k] < 1.2) continue;
+        if (S.kind[k] !== 0 || (S.way[k] < 1.2 && !(W.paved && W.paved.some((f) => f(x, y))))) continue;
         if (inPoly(RING, x, y)) {     // the ward: flagstones, worn
           const f = ((ax >> 2) + (ay >> 1)) & 1;
           set(k, PAVE[clamp(1 + li + f + (h2(ax >> 2, ay >> 1, 917) < 0.2 ? -1 : 0), 0, 4)]); S.noTree[k] = 1; continue;

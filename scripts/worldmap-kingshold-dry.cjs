@@ -1,4 +1,5 @@
-// No Kingshold building stands in water (painted r4 note 4, 2026-12-14: "This house is in the water"): stands up the
+// No Kingshold building stands in water (painted r4 note 4, 2026-12-14: "This house is in the water"), and (r6 note 8)
+// no wall or tower foot within 1.5 units of it (both curtains; the outer ward's water arches excepted). Stands up the
 // capital's windows at 4 px and tests each building's footprint (its foot line across the sprite's width, and a row
 // a unit behind it) against W.waterAt. Wheels, boats and bridge pieces belong in the water and are left out.
 //   NODE_PATH=<playwright> BASE=http://127.0.0.1:<port>/ node scripts/worldmap-kingshold-dry.cjs [rect=x0,y0,x1,y1]
@@ -23,9 +24,34 @@ const R = (arg.rect || "660,640,880,820").split(",").map(Number);
         if (wet.length) out.push({ id: it.id, x: +it.x.toFixed(2), y: +it.y.toFixed(2), wet });
       }
     }
-    return { n, out };
+    // (r6 note 8) the walls and their towers on dry bank: every point of both curtains' lines at least 1.5 units of bank
+    // (plus half the wall's thickness) from the water, every tower's foot (its radius) 1.5 more; the outer ward's water
+    // arches are the only stretches allowed over the river
+    const G = W.kingshold, walls = [];
+    const wetNear = (x, y, r) => { if (W.waterAt(x, y)) return true; for (let rr = 0.5; rr <= r + 1e-6; rr += 0.5) for (let k = 0; k < 16; k++) { const a = (k * Math.PI) / 8; if (W.waterAt(x + Math.cos(a) * rr, y + Math.sin(a) * rr)) return true; } return false; };
+    let nw = 0;
+    for (const [name, pts, half, skip] of [["inner wall", G.wall, 0.7, []], ["outer wall", G.outer, 0.6, (G.oplan && G.oplan.waters) || []]]) {
+      if (!pts) continue;
+      const ring = [...pts, pts[0]]; let a = 0;
+      for (let i = 1; i < ring.length; i++) {
+        const A = ring[i - 1], B = ring[i], L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+        for (let s = 0; s <= L; s += 0.5, a += 0.5) {
+          if (skip.some(([a0, a1]) => a > a0 - 9 && a < a1 + 9)) continue;
+          const x = A[0] + (B[0] - A[0]) * s / L, y = A[1] + (B[1] - A[1]) * s / L;
+          if (name === "inner wall" && [...(G.gates ? G.gates.values() : [])].some((g) => g && Math.hypot(g.x - x, g.y - y) < 5)) continue;   // a gate at its bridge head
+          nw++;
+          if (wetNear(x, y, 1.5 + half)) walls.push(name + " at " + x.toFixed(1) + "," + y.toFixed(1));
+        }
+        a -= (Math.ceil(L / 0.5) * 0.5 - L);
+      }
+    }
+    for (const d of G.idrums || []) { nw++; if (wetNear(d.xy[0], d.xy[1], d.r / 4 + 1.5)) walls.push("inner tower at " + d.xy.map((v) => v.toFixed(1)).join(",")); }
+    return { n, out, walls, nw };
   }, R);
+  console.log(`${res.walls.length} wall / tower points within 1.5 units of the water (of ${res.nw} tested)`);
+  for (const w of res.walls.slice(0, 12)) console.log("  " + w);
+  if (res.walls.length) process.exitCode = 1;
   console.log(`${res.out.length} Kingshold buildings with a foot in the water (of ${res.n} checked)`);
   for (const h of res.out.slice(0, 20)) console.log(`  ${h.id} (${h.x},${h.y}) wet at ${h.wet.map((q) => q.join(",")).join(" ")}`);
-  await b.close(); process.exit(res.out.length ? 1 : 0);
+  await b.close(); process.exit(res.out.length || res.walls.length ? 1 : 0);
 })();

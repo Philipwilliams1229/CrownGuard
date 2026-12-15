@@ -19,7 +19,8 @@
 // coordinates, the sprites are emitted whole for any window whose Q holds their foot.
 import { R, hx, mix, clamp, h2, vn, fbm, bay, pick, dSeg, sunOf, INK } from "../kit/core.js";
 import { sprite, sset, cached, sunLeft } from "../kit/stamp.js";
-import { wallRun, emit, prop, hidesStop } from "../kit/sites.js";
+import { wallRun, emit, prop, hidesStop, scaled } from "../kit/sites.js";
+import { curtain, STONE as CSTONE } from "./crown-masonry.js";
 import { houseSprite, STYLES } from "../kit/settle.js";
 
 const ID = "greenwood-barrowfields", OWNER = "place:" + ID;
@@ -275,16 +276,17 @@ function towerS(state, seed, lw, fl = -1) {
   });
 }
 // the gatehouse over the gap: a stone block, a dark arch, a crude timber barricade at its foot, skulls on its top
-function gateS(lw) {
-  return cached(`gwb:gate:${lw ? 1 : 0}`, () => {
+function gateS(lw, SR = STONE) {
+  return cached(`gwb:gate:${lw ? 1 : 0}:${SR === STONE ? 0 : 1}`, () => {
+    const S5 = SR[SR.length - 1 - (SR.length - 6)], S4 = SR[SR.length - 2 - (SR.length - 6)], S2 = SR[2];
     const w = 18, h = 11, d = 5, s = sprite(w, h + d + 6, w >> 1, h + d + 4), sx = lw ? -1 : 1;
     for (let i = 0; i < w; i++) {
       const edge = (sx < 0 ? i < 2 : i > w - 3) ? 0.18 : (sx < 0 ? i > w - 3 : i < 2) ? -0.2 : 0;
       for (let j = 0; j < h; j++) {
         const ax = Math.abs(i - w / 2 + 0.5), inArch = ax < 3 && j < 7 && (j < 5 || ax < 3 - (j - 5) * 1.3);
-        sset(s, i, s.oy - j, inArch ? ARCH : pick(STONE, 0.5 + edge - (j === 0 ? 0.2 : 0) - (j % 3 === 2 && h2(i, j, 7) > 0.5 ? 0.1 : 0), i, j), inArch ? 0.1 : 0.45);
+        sset(s, i, s.oy - j, inArch ? ARCH : pick(SR, 0.5 + edge - (j === 0 ? 0.2 : 0) - (j % 3 === 2 && h2(i, j, 7) > 0.5 ? 0.1 : 0), i, j), inArch ? 0.1 : 0.45);
       }
-      for (let j = 0; j < d; j++) sset(s, i, s.oy - h - j, j === d - 1 ? (i % 3 === 1 ? STONE[2] : STONE[5]) : STONE[4], 0.9);
+      for (let j = 0; j < d; j++) sset(s, i, s.oy - h - j, j === d - 1 ? (i % 3 === 1 ? S2 : S5) : S4, 0.9);
     }
     for (const i of [5, 12]) sset(s, i, s.oy - 8, WIN, 0.3);
     for (const i of [2, 15]) { sset(s, i, s.oy - h - d, TIMBER[0]); sset(s, i, s.oy - h - d - 1, BONE); sset(s, i + 1, s.oy - h - d - 1, BONE); sset(s, i, s.oy - h - d - 2, BONE); }
@@ -442,21 +444,29 @@ const ITEMS = new Map();
 function itemsFor(W, px, sun) {
   const key = `${px}|${sun.id}`; let got = ITEMS.get(key); if (got) return got;
   const P = plan(W), lw = sunLeft(sun), out = [];
-  // the curtain: the kit's run (stone, breaches, gaps at the turns and the gate), its own towers and gate swapped for ours
+  // the curtain (owner, 2026-12-14: "greenwood will have similar walls to what weve been doing in crownlands, but
+  // broken, in disrepair ... clearly from the same builder"): the Crownlands' masonry (crown-masonry.js) in RUIN, on the
+  // same plan, breaches and gate. The kit's run is still asked where its towers and gate stand (unchanged), and those
+  // become the curtain's drums (roofless, broken by how far gone each is) and its gate piece; its own wall is not drawn.
   const run = wallRun(WALL, "greenwood", { W, px, sun, closed: true, h: 9, thick: 1.2, towerR: 5, towerEvery: 15, breaches: [BREACH_OPEN, BREACH_PAL], seed: 8, key: "gwb:wall", id: "gwb:wall" });
-  let tn = 0;
+  const ringL = [...WALL, WALL[0]], alongOf = (x, y) => { let ba = 0, bd = 1e9; for (let a = 0; a < WCUM[WALL.length]; a += 0.1) { const [u, v] = wallAt(a), d = Math.hypot(u - x, v - y); if (d < bd) { bd = d; ba = a; } } return ba; };
   const gates = run.filter((it) => it.id.endsWith(":gate"));
+  const bp = wallAt((BREACH_PAL[0] + BREACH_PAL[1]) / 2);
+  const drums = []; let tn = 0;
   for (const it of run) {
-    if (it.id.endsWith(":tower")) {
-      if (gates.some((g) => Math.hypot(g.x - it.x, g.y - it.y) < 4.2)) continue;   // an every-15 tower that fell on the gate
-      const bp = wallAt((BREACH_PAL[0] + BREACH_PAL[1]) / 2);
-      if (Math.hypot(bp[0] - it.x, bp[1] - it.y) < 3.2) continue;                     // nor in the stopped breach
-      const st = ["hide", "whole", "broken", "hide", "whole", "hide", "broken", "whole", "hide", "whole", "hide"][tn % 11]; tn++;
-      out.push({ ...it, native: false, s: towerS(st, tn * 13 + 5, lw, st === "hide" && tn % 2 ? tn % 3 === 0 ? 1 : 0 : -1), foot: 1.3, id: "gwb:tower" });
-    } else if (it.id.endsWith(":gate")) {
-      out.push({ ...it, native: false, s: gateS(lw), foot: 1, onRoad: true, id: "gwb:gate" });
-    } else out.push(it);
+    if (!it.id.endsWith(":tower")) continue;
+    if (gates.some((g) => Math.hypot(g.x - it.x, g.y - it.y) < 4.2)) continue;   // an every-15 tower that fell on the gate
+    if (Math.hypot(bp[0] - it.x, bp[1] - it.y) < 3.2) continue;                     // nor in the stopped breach
+    const st = ["hide", "whole", "broken", "hide", "whole", "hide", "broken", "whole", "hide", "whole", "hide"][tn % 11]; tn++;
+    const DR = { whole: [17, 0.3], hide: [15, 0.55], broken: [12, 0.85] }[st];
+    drums.push({ a: alongOf(it.x, it.y), r: 5, h: DR[0], top: "flat", ruin: DR[1], seed: 40 + tn, door: st === "whole" && tn % 2 === 0 });
   }
+  const RSTONE = CSTONE.map((c) => mix(c, [70, 76, 58], 0.22));       // the same courses, weathered and greened
+  const gFront = gates.map((g) => ({ x: g.x, y: g.y, s: scaled(gateS(lw, RSTONE), px / 4), footY: g.y + 0.2 }));
+  const gGaps = gates.map((g) => { const a = alongOf(g.x, g.y); return [a - 2.3, a + 2.3]; });
+  out.push(...curtain(W, ringL, { px, sun, key: "gwb:curtain", id: "gwb:curtain", h: 9, thick: 1.2, gaps: [...gGaps, BREACH_OPEN, BREACH_PAL],
+    breaches: [BREACH_OPEN, BREACH_PAL], ruin: 0.75, butEvery: 0, slitEvery: 4.3, seed: 81, drums, front: gFront, stone: RSTONE, centre: [203, 734] }));
+  for (const g of gates) out.push({ ...g, native: false, s: gateS(lw, RSTONE), foot: 1, onRoad: true, id: "gwb:gate" });
   // the palisade the goblins drove across the west breach (a little inside the line), and the breach behind it
   {
     const a = wallAt(BREACH_PAL[0] - 0.4), b = wallAt(BREACH_PAL[1] + 0.4), m = wallAt((BREACH_PAL[0] + BREACH_PAL[1]) / 2);
