@@ -1,0 +1,325 @@
+{
+ "prefix": "p8_",
+ "noLevels": true,
+ "eyebrow": "Crownguard world map: your seventh notes, done",
+ "h1": "The painted map, after your seven notes",
+ "before": "p7_continent.png",
+ "after": "continent_noon_z2.png",
+ "contWidth": 2400,
+ "intro": [
+  "Each note has its own section: your words, what was done, before and after, and what is still weak. You can draw on every picture again."
+ ],
+ "areas": [
+  {
+   "title": "1. Kingshold: the road to nowhere is gone, and calmer plots",
+   "did": "You wrote: \"Yeah seemingly a road to nowhere? Seems unnecesary\". The road from the south bridge out through the outer wall to the lower mill is gone, and so is that outer gate; the river's arches now stand alone. The south bridge still leads into the ward, where a lane runs east along the river bank to the east road, so nothing ends blind. Both mills are inside the ward on the bank. I also had the ward's plots re-laid (my own call, not your note): the grid of equal squares is gone; plots now run off the lanes in strips of different sizes, with a new lane round the west and north of the ward.",
+   "weak": [
+    "The bridge's lane goes east, not west to the gate where the march leaves: the river's outflow is in the way to the west and would need a footbridge. Say if you want one.",
+    "In the north-east, far from any lane, the plots make long parallel stripes.",
+    "The new lanes are drawn as paved road, not dirt lanes.",
+    "Some yards are small brown patches with one building."
+   ],
+   "pics": [
+    {
+     "id": "kh_b",
+     "file": "p7_kingshold.png",
+     "rect": [
+      650,
+      625,
+      860,
+      800
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kh_a",
+     "file": "p8_kingshold.png",
+     "rect": [
+      650,
+      625,
+      860,
+      800
+     ],
+     "title": "After"
+    },
+    {
+     "id": "ks_b",
+     "file": "p7_kh_south.png",
+     "rect": [
+      720,
+      750,
+      810,
+      805
+     ],
+     "title": "The south, before"
+    },
+    {
+     "id": "ks_a",
+     "file": "p8_kh_south.png",
+     "rect": [
+      720,
+      750,
+      810,
+      805
+     ],
+     "title": "The south, after"
+    },
+    {
+     "id": "kh_w",
+     "file": "p8_kh_ward_w.png",
+     "rect": [
+      660,
+      690,
+      710,
+      730
+     ],
+     "title": "The west ward, close up"
+    }
+   ]
+  },
+  {
+   "title": "2. Kingshold's west gate: the wall in front",
+   "did": "You wrote: \"careful with the [gate] and the wall, the wall should be covering the gate here, not vice versa\". Fixed by depth: the wall and tower south of that gate are nearer to you, so they now cover the gatehouse's lower part. Every gatehouse on both rings follows the same rule now, the east gate included.",
+   "weak": [
+    "On a gate whose road runs across the screen you now see mostly its deck between two cones; the faces are hidden by the view and by the nearer wall.",
+    "Not looked at close up this round: the north and south gates. One wall end at the outer north gate fails the joint check."
+   ],
+   "pics": [
+    {
+     "id": "kv_b",
+     "file": "p7_kh_west.png",
+     "rect": [
+      682,
+      712,
+      712,
+      752
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kv_a",
+     "file": "p8_kh_west.png",
+     "rect": [
+      682,
+      712,
+      712,
+      752
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "3. Ironmouth: the south gate in line with its wall",
+   "did": "You wrote: \"Just make it so that southern gate lines up better with the wall. Maybe change the wall a tad since the gate is centered on the road.\" The gate did not move. The wall on its east side was arriving about a unit in front of the gate's tower; both sides now bend over their last stretch to meet the gate's side towers at one level, with the walk running into them.",
+   "weak": [
+    "The walls arrive a few degrees off square to the gate.",
+    "Close up, one wall end shows a one-pixel pale lip."
+   ],
+   "pics": [
+    {
+     "id": "im_b",
+     "file": "p7_im_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "im_c",
+     "file": "p8_im_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "4. The long wall: a walk on top, and level at the gatehouse",
+   "did": "You wrote: \"Can you make these walls too like the others where the have the space up top for dudes to walk?\" and, on the gatehouse, \"you can move the wall like the white drawing.\" Both big walls now have a wide lit floor between two rows of battlements; they and their towers are thicker to carry it. (The walk had been hidden by a fault: the wall top tilted with the ground. That is fixed for every wall on the map.) At the gatehouse the wall runs level along your white line on both sides, so the square gatehouse sits in a straight piece of wall.",
+   "weak": [
+    "On the mountain wall's wing that runs down to the right the walk is still narrow.",
+    "The towers got bigger again with the thicker wall."
+   ],
+   "pics": [
+    {
+     "id": "lm_b",
+     "file": "p7_longwall_mid.png",
+     "rect": [
+      640,
+      1000,
+      700,
+      1065
+     ],
+     "title": "The middle, before"
+    },
+    {
+     "id": "lm_a",
+     "file": "p8_longwall_mid.png",
+     "rect": [
+      640,
+      1000,
+      700,
+      1065
+     ],
+     "title": "The middle, after"
+    },
+    {
+     "id": "ls_a",
+     "file": "p8_longwall_steps.png",
+     "rect": [
+      652,
+      1012,
+      680,
+      1044
+     ],
+     "title": "The walk, close up"
+    },
+    {
+     "id": "lg_b",
+     "file": "p7_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "The gatehouse, before"
+    },
+    {
+     "id": "lg_a",
+     "file": "p8_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "The gatehouse, after"
+    },
+    {
+     "id": "gw_b",
+     "file": "p7_gorgewall.png",
+     "rect": [
+      925,
+      545,
+      1015,
+      630
+     ],
+     "title": "The mountain wall, before"
+    },
+    {
+     "id": "gw_a",
+     "file": "p8_gorgewall.png",
+     "rect": [
+      925,
+      545,
+      1015,
+      630
+     ],
+     "title": "The mountain wall, after"
+    }
+   ]
+  },
+  {
+   "title": "5. Kestrel Head: a bigger island",
+   "did": "You wrote: \"make the island a bit bigger so the walls don't fall in the sea!\" The islet is bigger, with dry rock under every wall and tower; the sea gate's stair and the boat slip still reach the water. A new check tests every point along the walls for water.",
+   "weak": [
+    "The new outline is rounder than a real rock should be."
+   ],
+   "pics": [
+    {
+     "id": "ke_b",
+     "file": "p7_kestrel.png",
+     "rect": [
+      808,
+      944,
+      850,
+      972
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "ke_a",
+     "file": "p8_kestrel.png",
+     "rect": [
+      804,
+      944,
+      852,
+      974
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "6. The Barrowfields' lanes, flat",
+   "did": "You wrote: \"Don't love how the road looks 3d, with the dark and light bottom and top. Make it flatter please.\" The town's lanes are now one flat earth tone with a soft, uneven verge and no light or dark edge.",
+   "weak": [
+    "Other towns whose lanes use the same road style still have the light and dark edges. Say the word and they all go flat."
+   ],
+   "pics": [
+    {
+     "id": "bf_b",
+     "file": "p7_barrow_close.png",
+     "rect": [
+      190,
+      715,
+      220,
+      740
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "bf_c",
+     "file": "p8_barrow_close.png",
+     "rect": [
+      190,
+      715,
+      220,
+      740
+     ],
+     "title": "After"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  [
+   "PENDING",
+   true,
+   "",
+   ""
+  ]
+ ],
+ "weak": [
+  [
+   "The fen's shores are still not tuned.",
+   "They paint mostly as sand; marsh and mud flats are still to do."
+  ],
+  [
+   "Side-on gates.",
+   "A gate whose road runs across the screen cannot show its arch from this camera."
+  ],
+  [
+   "The map tiles in the repository are stale.",
+   "They get re-baked once you are happy with the map."
+  ],
+  [
+   "Only midday.",
+   "No morning or golden-hour pictures yet."
+  ]
+ ],
+ "asks": [
+  "Kingshold's south bridge: is a lane east along the bank fine, or do you want a footbridge west toward the march's gate?",
+  "Flatten the lanes in every town like the Barrowfields'?",
+  "Ironmouth's west gate still shows no arch (its road runs due west). Bend that road so a real gatehouse can face you, or leave it?"
+ ]
+}
