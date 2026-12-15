@@ -293,10 +293,58 @@
  ],
  "checks": [
   [
-   "PENDING",
+   "Layout check",
    true,
-   "",
-   ""
+   "No failures; 11 warnings, all the long marches and the one pass you accepted",
+   "Re-run after the long wall and Kestrel's islet moved."
+  ],
+  [
+   "Rivers",
+   true,
+   "18 rivers, every one has a source and an end; none climbs",
+   "Both river checks re-run."
+  ],
+  [
+   "Nothing built on a road",
+   true,
+   "0 of about 8,990 buildings and props, whole map",
+   "Run at the end of the round."
+  ],
+  [
+   "Every level's marker clear",
+   true,
+   "60 of 60",
+   "Same run."
+  ],
+  [
+   "Kingshold: nothing in the water",
+   true,
+   "0 of 1,120 buildings; 0 of 1,622 points along both walls and their towers",
+   "Re-run."
+  ],
+  [
+   "Kestrel Head: walls on dry rock",
+   true,
+   "0 of 3,920 points near the walls are wet; the sea gate's stair reaches the water",
+   "A new check."
+  ],
+  [
+   "Seams between map pieces",
+   true,
+   "0 px of difference on all 10 seams tested",
+   "Five spots across the map at normal zoom, plus the artists' own tests on each piece."
+  ],
+  [
+   "Every wall tower and gate joint stands in its wall",
+   false,
+   "88 of 129 pass; 41 fail",
+   "32 are the towers of Kingshold's outer wall, smaller than the check's size rule on purpose. The other 9: two towers on the mountain wall, four ruined towers at the Barrowfields, one tower on Kingshold's city wall by the castle rock, and two wall ends (Kingshold's outer north gate, Kestrel's sea gate). The ones looked at close up read as joined; the rest have not been looked at by eye."
+  ],
+  [
+   "Other zooms, other suns, the full seam grid",
+   false,
+   "Not run this round",
+   "Only midday at normal zoom was checked end to end."
   ]
  ],
  "weak": [

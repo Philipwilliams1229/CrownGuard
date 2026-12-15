@@ -1,0 +1,200 @@
+{
+ "p8_after": {
+  "file": ".shots/map/continent_noon_z2.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p8_before": {
+  "file": ".shots/map/p7_continent.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "p8_kh_b": {
+  "file": ".shots/map/p7_kingshold.png",
+  "rect": [
+   650,
+   625,
+   860,
+   800
+  ]
+ },
+ "p8_kh_a": {
+  "file": ".shots/map/p8_kingshold.png",
+  "rect": [
+   650,
+   625,
+   860,
+   800
+  ]
+ },
+ "p8_ks_b": {
+  "file": ".shots/map/p7_kh_south.png",
+  "rect": [
+   720,
+   750,
+   810,
+   805
+  ]
+ },
+ "p8_ks_a": {
+  "file": ".shots/map/p8_kh_south.png",
+  "rect": [
+   720,
+   750,
+   810,
+   805
+  ]
+ },
+ "p8_kh_w": {
+  "file": ".shots/map/p8_kh_ward_w.png",
+  "rect": [
+   660,
+   690,
+   710,
+   730
+  ]
+ },
+ "p8_kv_b": {
+  "file": ".shots/map/p7_kh_west.png",
+  "rect": [
+   682,
+   712,
+   712,
+   752
+  ]
+ },
+ "p8_kv_a": {
+  "file": ".shots/map/p8_kh_west.png",
+  "rect": [
+   682,
+   712,
+   712,
+   752
+  ]
+ },
+ "p8_im_b": {
+  "file": ".shots/map/p7_im_close.png",
+  "rect": [
+   840,
+   612,
+   920,
+   672
+  ]
+ },
+ "p8_im_c": {
+  "file": ".shots/map/p8_im_close.png",
+  "rect": [
+   840,
+   612,
+   920,
+   672
+  ]
+ },
+ "p8_lm_b": {
+  "file": ".shots/map/p7_longwall_mid.png",
+  "rect": [
+   640,
+   1000,
+   700,
+   1065
+  ]
+ },
+ "p8_lm_a": {
+  "file": ".shots/map/p8_longwall_mid.png",
+  "rect": [
+   640,
+   1000,
+   700,
+   1065
+  ]
+ },
+ "p8_ls_a": {
+  "file": ".shots/map/p8_longwall_steps.png",
+  "rect": [
+   652,
+   1012,
+   680,
+   1044
+  ]
+ },
+ "p8_lg_b": {
+  "file": ".shots/map/p7_longwall_gate.png",
+  "rect": [
+   552,
+   1070,
+   606,
+   1112
+  ]
+ },
+ "p8_lg_a": {
+  "file": ".shots/map/p8_longwall_gate.png",
+  "rect": [
+   552,
+   1070,
+   606,
+   1112
+  ]
+ },
+ "p8_gw_b": {
+  "file": ".shots/map/p7_gorgewall.png",
+  "rect": [
+   925,
+   545,
+   1015,
+   630
+  ]
+ },
+ "p8_gw_a": {
+  "file": ".shots/map/p8_gorgewall.png",
+  "rect": [
+   925,
+   545,
+   1015,
+   630
+  ]
+ },
+ "p8_ke_b": {
+  "file": ".shots/map/p7_kestrel.png",
+  "rect": [
+   808,
+   944,
+   850,
+   972
+  ]
+ },
+ "p8_ke_a": {
+  "file": ".shots/map/p8_kestrel.png",
+  "rect": [
+   804,
+   944,
+   852,
+   974
+  ]
+ },
+ "p8_bf_b": {
+  "file": ".shots/map/p7_barrow_close.png",
+  "rect": [
+   190,
+   715,
+   220,
+   740
+  ]
+ },
+ "p8_bf_c": {
+  "file": ".shots/map/p8_barrow_close.png",
+  "rect": [
+   190,
+   715,
+   220,
+   740
+  ]
+ }
+}
