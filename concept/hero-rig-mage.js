@@ -219,6 +219,104 @@ const TIPS = {
     "...aUSSsa....",
   ],
 };
+// ---- THE LONG BEARDS (crews round 5, the owner: "itd be funny to make his beard get longer from base level to fully
+// leveled"): level 3's beard stays as it is; the PATHS (tier 4, clips ...P) wear it a step longer, down over the belt to
+// a point; the FINALS (tier 5, clips ...F) the comic one: TUCKED into the belt (the belt drawn over it) and bursting out
+// below it in a big bush that hangs to the knees and ends in a curl. Each is hand-pixelled rows (anchor col 6, as
+// BEARDS), hung row by row: a row's x follows the swing (more toward the tip), and a LIFT folds the rows up (the tip
+// rises). The path's whole beard swings from the chin; the final's bib stays tucked and its bush swings from the belt.
+const PBEARD = [
+  "...ahWWHWHa..",
+  "...aHWWHWha..",
+  "...aHWHWWha..",
+  "...aWWHWHha..",
+  "....aWHWWa...",
+  "....ahWHWa...",
+  "....aWHWha...",
+  "....aHWWha...",
+  ".....aWHa....",
+  ".....aWHa....",
+  ".....ahWa....",
+  ".....aWHa....",
+  ".....aHWa....",
+  "......aWa....",
+  "......aHa....",
+  "......aWa....",
+  "......aa.....",
+];
+// the final's bib (chin to the belt: as many rows as the pose puts between them; the first four are level 3's)
+const FBIB = ["...ahWWHWHa..", "...aHWWHWha..", "...aHWHWWha..", "...aWWHWHha.."];
+const FBIB_FILL = ["....aWHWWa...", "....aHWWHa..."];
+// the bush below the belt
+const FBUSH = [
+  "....aWHWha...",
+  "...aWWHWHha..",
+  "..aWWHWWHhha.",
+  "..aWHWWHWHha.",
+  ".aWWHWWHWHhha",
+  ".aWHWWHWWHha.",
+  "..aWHWWHWhha.",
+  "..aWWHWHWha..",
+  "...aWHWWHa...",
+  "...aHWHWha...",
+  "....aWHWa....",
+  "....ahWHa....",
+  ".....aWa.....",
+  "....aWHa.....",
+  "...aWaa......",
+  "...aa........",
+];
+// the swing of each clip (tip's x px, + ahead / - back; lift 0..1 folds the beard up), scaled by the tier's `amp`
+const CAST_DX = [0, 0.5, 1, 1.5, 2, 2.5, 2.5, -1.5, 3.5, 4.5, 3, 1.5, 0.5, 0];
+const CAST_LIFT = [0, 0, 0.05, 0.1, 0.1, 0.15, 0.15, 0, 0.35, 0.45, 0.3, 0.12, 0.04, 0];
+const beardSwing = (kind, ph, p) => {
+  const base = String(kind || "idle").replace(/[PF]$/, ""), g = p.gust || 0;
+  if (base === "idle") return { dx: Math.sin(ph * TAU), lift: 0 };
+  if (base === "walk") return { dx: -0.6 + 1.6 * Math.sin(2 * TAU * ph - 1.2), lift: 0.06 * (1 + Math.sin(2 * TAU * ph - 0.4)) };
+  if (base === "cast") { const f = Math.round(ph * 13); return { dx: CAST_DX[f], lift: CAST_LIFT[f] }; }
+  if (base === "hold") return { dx: 2 + 0.7 * Math.sin(ph * TAU), lift: 0.08 + 0.04 * Math.cos(ph * TAU) };
+  // the level and the Dragonbreath brace: the blast's back-draught (the pose's gust) flies it back and up
+  return { dx: -g * 4.2, lift: Math.min(0.55, g * 0.3) };
+};
+// rows hung from a pivot: row j's x shift and y step from the swing, then the navy line closed round what moved
+const hang = (rows, dx, lift, x0 = 0) => {
+  const n = rows.length, out = [], ys = [];
+  let y = 0;
+  for (let j = 0; j < n; j++) {
+    const u = n > 1 ? j / (n - 1) : 0;
+    ys.push(Math.round(y)); y += cl(1 - lift * 1.5 * u, 0.3, 1);
+    out.push(Math.round(x0 + dx * Math.pow(u, 1.3)));
+  }
+  return rows.map((r, j) => ({ r, x: out[j], y: ys[j] }));
+};
+const longBeard = (sh, tier, nx, ny, P, p, ph, kind) => {
+  const sw = beardSwing(kind, ph, p), cells = new Map(), put = (i, j, ch) => cells.set(j * 1000 + i + 500, ch);
+  const lay = (list, dy) => list.forEach(({ r, x, y }) => [...r].forEach((ch, i) => { if (ch !== ".") put(i - 6 + x, y + dy, ch); }));
+  let belt = null;
+  if (tier === 4) lay(hang(PBEARD, sw.dx * 0.8, sw.lift * 0.8), 0);
+  else {
+    // the bib: chin to the belt's bottom row, slanting from the head to the belt
+    const chin = Math.round(sh.gy(ny + 1) - 0.0001), bb = Math.round(sh.gy(P[1]) - 0.0001), nb = Math.max(4, bb - chin + 1);
+    const bx = Math.round(P[0]) - nx;
+    const bib = Array.from({ length: nb }, (_, j) => (j < FBIB.length ? FBIB[j] : FBIB_FILL[j % 2]));
+    lay(bib.map((r, j) => ({ r, x: Math.round(bx * j / Math.max(1, nb - 1)), y: j })), 0);
+    lay(hang(FBUSH, sw.dx * 1.25, sw.lift, bx), nb);
+    belt = true;
+  }
+  // close the line round every row that moved (no hair pixel left touching the air)
+  const xs = [...cells.keys()].map((k) => ((k % 1000) + 1000) % 1000 - 500);
+  for (const [k, ch] of [...cells]) {
+    if (ch === "a") continue;
+    const j = Math.floor((k + 500) / 1000), i = k - j * 1000 - 500;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1]]) { const q = (j + dj) * 1000 + i + di + 500; if (!cells.has(q)) cells.set(q, "a"); }
+  }
+  let i0 = 1e9, i1 = -1e9, j1 = 0;
+  for (const k of cells.keys()) { const j = Math.floor((k + 500) / 1000), i = k - j * 1000 - 500; i0 = Math.min(i0, i); i1 = Math.max(i1, i); j1 = Math.max(j1, j); }
+  const rows = Array.from({ length: j1 + 1 }, (_, j) => Array.from({ length: i1 - i0 + 1 }, (_, i) => cells.get(j * 1000 + i + i0 + 500) || ".").join(""));
+  sh.stamp(rows, nx, ny + 1, 6.9, { ax: -i0, ay: 0 });
+  void xs;
+  if (belt) sh.stamp(BELT, P[0], P[1], 6.95, { ax: 4, ay: 3 });   // tucked: the belt over the bib
+};
 const BELT = ["aaaaaaaaaa", "aPPPPGXppa", "appppGgppa", "aaaaaaaaaa"];
 const FOOT = ["aBBba.", "abBbba", ".aaaa."];
 const FIST = ["aKka", "akka", ".aa."];                             // a closed fist (on the staff) / a relaxed hand
@@ -321,7 +419,9 @@ export const drawSide = (sh, F, o = {}) => {
   sh.poly([[N[0] - 1.5, N[1] - 2], [N[0] + 2.5, N[1] - 2], [C[0] + 2.5, C[1]], [C[0] - 1.5, C[1]]], { d: "k", b: "k", l: "K" }, 5.9);
   const nx = Math.round(sh.gx(N[0])) - sh.ox, ny = N[1], face = p.blink ? BLINKS[lvl] : FACES[lvl];
   sh.stamp(face, nx, ny, 7, { ax: 6, ay: face.length - 1 });
-  if (BEARDS[lvl]) sh.stamp(BEARDS[lvl], nx + Math.round(cl(-(p.gust || 0) * 0.5, -1, 0)), ny + 1, 6.9, { ax: 6, ay: 0 });
+  const bt = o.beard ?? lvl;
+  if (bt <= 3) { if (BEARDS[lvl]) sh.stamp(BEARDS[lvl], nx + Math.round(cl(-(p.gust || 0) * 0.5, -1, 0)), ny + 1, 6.9, { ax: 6, ay: 0 }); }
+  else longBeard(sh, bt, nx, ny, P, p, ph, o.kind);
   const hat = HATS[lvl], top = ny - face.length;
   sh.stamp(hat, nx, top, 7.1, { ax: 6, ay: hat.length - 1 });
   const tx = p.tipFixed ? p.tip : R.clamp(Math.round(-tipO[1] * 0.8 - (p.gust || 0) * 0.8), lvl >= 3 ? -2 : -1, 1);
@@ -421,12 +521,12 @@ const clipsFor = (lvl) => {
 
 // ---- bake every level ----
 const out = {}; export const PROBLEMS = [], MARKS = {}, SIDE = {};
-for (const lvl of [3, 2, 1]) {
-  const sfx = lvl === 3 ? "" : String(lvl);
+// levels 3, 2, 1, then the paths' (P) and the finals' (F) long beards on level 3's figure
+for (const [lvl, sfx, tier] of [[3, "", 3], [2, "2", 2], [1, "1", 1], [3, "P", 4], [3, "F", 5]]) {
   for (const [name, clip] of Object.entries(clipsFor(lvl))) {
     const nm = name + sfx, marks = [];
     SIDE[nm] = clip;
-    const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name: nm, check: checkSide, draw: (sh, F) => { const sk = drawSide(sh, F, { level: lvl, clip }); marks.push(sk.marks); return sk; } });
+    const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name: nm, check: checkSide, draw: (sh, F) => { const sk = drawSide(sh, F, { level: lvl, clip, beard: tier, kind: name }); marks.push(sk.marks); return sk; } });
     out[nm] = { ms: b.ms, frames: b.frames, ...(clip.hit ? { hit: clip.hit } : {}) }; PROBLEMS.push(...b.problems);
     MARKS[nm] = marks;
   }

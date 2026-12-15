@@ -5,7 +5,7 @@
 // The still (concept/roster-bowman.js) is this file's own idle written out (scratchpad bowman/still.mjs).
 //
 // THE DESIGN (today's tower bowman, remastered; plainer than Wren, his own man beside her archer):
-// the Archery's PEAKED COWL whose long point trails back off the crown (the archer's hood has a short hanging tail);
+// the Archery's COWL, a short rounded hood (round 5: its long point trailing off the crown is gone, owner's note);
 // the cowl falls over his shoulders; a belted JERKIN to mid thigh in the hall's coat colour (the archer is green, the
 // bowman base is a moss-green cowl over a BROWN jerkin: the archer's colours turned round); a leather quiver on his back,
 // three fletchings over his shoulder; a leather BRACER on the bow arm, a plain sleeve and bare fist on the string arm;
@@ -24,8 +24,8 @@
 // is a tube through points turned about its grip, the string and arrow 1-px lines between the drawn points.
 // Frames 0 and 9-15 (ready, the reach for the quiver, the reload) are the same at every angle.
 //
-// CLIPS (the hall's own names and timing): idle 4 f / 1600 ms (the followers' middle ground: breath, blink, the cowl's
-// point sways); stow 9 f / 700 ms; shoot@<deg> 16 f / 900 ms, hit 0.40 (the loose on frame 6; frame 5 is full draw, the
+// CLIPS (the hall's own names and timing): idle 4 f / 1600 ms (the followers' middle ground: breath, blink; the cowl has
+// no point now); stow 9 f / 700 ms; shoot@<deg> 16 f / 900 ms, hit 0.40 (the loose on frame 6; frame 5 is full draw, the
 // frame the hall holds); idleLong, stowLong, shootLong@<deg> the same with the Master Longbowman's war bow (a taller bow,
 // a longer arrow, the same man), shootLong 1500 ms. `shoot` / `shootLong` (no @) = aim 0.
 // LOOKS: palette swaps of the one drawing, by the hall's livery key (base, a, b, aa, ab, bb) and the castle wall's crimson.
@@ -89,30 +89,26 @@ const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 
 
 // ---- stamps (hand-pixelled) ----
 // the head, three-quarter to screen-right, in the cowl: the face in its opening (one navy lash over a cream glint and a
-// brown eye, a 2-px rose mouth), the cowl lit upper left, its crown rising to the back where the point leaves it.
-// Anchor col 6, the last row (the collar) on the neck point N.
+// brown eye, a 2-px rose mouth), the cowl lit upper left. Round 5 (owner: "i dont like his long little hoody thing ...
+// shorten it ... still clearly be a hood"): no pointed tail; the cowl's back is a short ROUNDED hood two pixels behind
+// his head, rising off the crown and curving down onto his shoulders (rows 10-11 hang below the collar, over the chest's
+// cowl: one cloth, no line). Anchor col 9, row 9 (the collar) on the neck point N.
 export const HEAD = [
-  "...aaaaa.....",
-  "..aUUUQQa....",
-  ".aUUQQQQQa...",
-  "aqQQQQQQQQa..",
-  "aqQQqssssssa.",
-  "aqQqsaaSSaSa.",
-  "aqqqsCiSSiSka",
-  "aqqqsSSSmmSa.",
-  ".aqqassSSSa..",
-  "..aqqqssa....",
+  ".....aaaaaa.....",
+  "...aaUUUUQQa....",
+  "..aUUUUQQQQQa...",
+  ".aQUqQQQQQQQQa..",
+  ".aqQqQQqssssssa.",
+  ".aqQqQqsaaSSaSa.",
+  ".aqQqqqsCiSSiSka",
+  ".aqqqqqsSSSmmSa.",
+  ".aqqqqqassSSSa..",
+  ".aqqqqqqqssa....",
+  "..aqqqqq........",
+  "...aqqq.........",
 ];
-export const HEAD_AX = 6, HEAD_AY = 9;
-export const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? r.slice(0, 5) + "ssSSsSka" : r));
-// the cowl's point, trailing back off the crown and drooping (its tip a beat behind him: three drawings)
-const POINT = [
-  [".............", ".........aaaa", "......aaaQQUa", "...aaaqqQQQQa", ".aaqqqqaaqqa.", "aqqaaaa......", "aa...........", "............."],   // still
-  ["aa...........", "aqaa.....aaaa", ".aqqaaaaaQQUa", "..aaqqqqQQQQa", "....aaaaaqqa.", ".............", ".............", "............."],   // swung up (moving back)
-  [".............", ".........aaaa", ".......aaQQUa", ".....aaqQQQQa", "...aaqqqaqqa.", "..aqqaaa.....", ".aqaa........", ".aa.........."],   // hanging: the idle's sway
-];
-// its root (col 11, row 3) on the crown's back (head col 2, row 2)
-const point = (sh, N, z, k) => sh.stamp(POINT[k], N[0] - 4, N[1] - 7, z, { ax: 11, ay: 3 });
+export const HEAD_AX = 9, HEAD_AY = 9;
+export const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? r.slice(0, 8) + "ssSSsSka" : r));
 const CHEST = [
   ".aaqQUUQqaa..",
   "aqQQUUUQQqqa.",
@@ -289,10 +285,8 @@ export const drawSide = (sh, F, o = {}) => {
   sh.stamp(HIPS.slice(0, 7), P[0], P[1], 5, { ax: 6, ay: 5, ...COAT });
   sh.stamp(HIPS.slice(7), P[0] + hem, P[1] + 2, 5.02, { ax: 6, ay: 0, ...COAT });
   sh.stamp(CHEST, Cb[0], Cb[1], 5.1, { ax: 6, ay: 2, ...COAT });
-  // the head on N, its bob a beat late; the cowl's point a beat behind the head
+  // the head on N, its bob a beat late (the cowl's back is part of the head stamp)
   const hN0 = [Nb[0], Nb[1] + Math.round(cl((lag1.N[1] - N[1]) * 0.8, -1, 1))];
-  const pk = p.tail ? 2 : vx < -0.4 ? 1 : vx > 0.4 ? 2 : 0;
-  point(sh, hN0, 5.9, pk);
   sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: HEAD_AX, ay: HEAD_AY });
   // an arrow carried in the string hand (to and from the quiver): head first, behind the head, over the chest
   if (p.carry > 0.5) {
