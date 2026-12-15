@@ -488,7 +488,7 @@ function marshalSprites(Q, W) {
       const D = (a, h, seed) => ({ a, r: 6, h, top: "flat", seed });
       const gs = { x: SEAGATE[0], y: SEAGATE[1] + 0.1, s: scaled(gate("crown", { w: 13, h: 10, sun }), Q.px / 4) };
       r = [
-        ...curtain(W, ringL, { px: Q.px, sun, key: "marshal:ring", id: "marshal:ring", flights: 0, h: 9, thick: 1.0, gaps: [[ga - 1.7, ga + 1.7]], butEvery: 0, slitEvery: 3.6, seed: 61,
+        ...curtain(W, ringL, { px: Q.px, sun, key: "marshal:ring", id: "marshal:ring", flights: 0, h: 9, thick: 1.0, gaps: [[ga - 1.5, ga + 1.5]], butEvery: 0, slitEvery: 3.6, seed: 61,
           // (the ring closes at its first vertex: that drum is given at both ends of the run, so both ends run into it)
           drums: [0, 2, 4, RING.length].filter((i) => Math.abs(accR[i] - ga) > 4).map((i) => D(accR[i], 18, 60 + (i % RING.length))), front: [gs] }),
         ...curtain(W, NCURT, { px: Q.px, sun, key: "marshal:ncurt", id: "marshal:ncurt", flights: 0, h: 8, thick: 1.0, butEvery: 0, slitEvery: 3.6, seed: 63,

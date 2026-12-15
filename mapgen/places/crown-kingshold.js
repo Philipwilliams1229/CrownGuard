@@ -311,12 +311,27 @@ export function build(W, M) {
       if (wide) cand.push({ a, ex: x + dx / l * t, ey: y + dy / l * t, nx: dx / l, ny: dy / l });
     }
     // (r7 note 4) the mills on the river's bank between the lane and the water, reached from the lane
-    const mills = [];
-    for (const c of cand) if (!mills.some((q) => Math.abs(q.a - c.a) < 16) && mills.length < 2 && c.a > aE + 12) mills.push(c);
-    G0mills = mills;
     const lane = dp([join, ...mid, [foot[0] + 1.5, foot[1] + 5], foot], 0.5);
-    addW(lane, "lane", 0.75);
+    const laneD = (x, y) => { let d = 1e9; for (let i = 0; i + 1 < lane.length; i++) d = Math.min(d, segD(x, y, lane[i], lane[i + 1])); return d; };
+    const mills = [];
+    for (const c of cand) {
+      const hx0 = c.ex - c.nx * 2.9, hy0 = c.ey - c.ny * 2.9;
+      if (laneD(hx0, hy0) < 3.4 || laneD(hx0 + 2.3, hy0) < 2.6 || laneD(hx0 - 2.3, hy0) < 2.6) continue;     // the house and its wheel clear of the lane
+      if (!mills.some((q) => Math.abs(q.a - c.a) < 16) && mills.length < 2 && c.a > aE + 12) mills.push(c);
+    }
+    G0mills = mills;
+    addW(lane, "road", 0.8);
     G0lane = lane;
+    // and a ring lane round the ward's west and north, midway between the wall and the river, from the march inside its
+    // gate to the north road (so the ward's big west and north are lanes' land, cut into plots, not one field)
+    const mj = onM(719.5, 779), nj = [754.6, 664], aM = aOf(mj[0], mj[1] + 9), aN = aOf(nj[0], nj[1] - 19), ring2 = [];
+    for (let a = aM + 6; a <= aN - 6; a += 1.5) {
+      const [x, y] = alongAt(oring, a), dx = C0[0] - x, dy = C0[1] - y, l = Math.hypot(dx, dy);
+      let t = 2.5; while (t < 40 && !W.waterAt(x + dx / l * t, y + dy / l * t)) t += 0.25;
+      const m = (2.6 + Math.max(2.6, t - 2.6)) / 2;
+      ring2.push([x + dx / l * m, y + dy / l * m]);
+    }
+    if (ring2.length > 2) addW(dp([mj, ...ring2, nj], 0.6), "road", 0.8);
   }
   const corridor = (pts, w) => { const L = [], Rr = []; for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; L.push([pts[i][0] + nx * w, pts[i][1] + ny * w]); Rr.push([pts[i][0] - nx * w, pts[i][1] - ny * w]); } return [...L, ...Rr.reverse()]; };
   const subN = [[750.5, 683], [751.6, 676], [754, 667], [757.5, 655]], subE = [[819, 745.2], [828, 743.4], [838, 739.2], [850, 733]], subS = [[766.2, 777], [767, 786], [766.4, 797]];
@@ -1287,68 +1302,147 @@ function mills(Q, W) {
 // river cuts to a sliver is left rough grass, unfenced): vegetable gardens in beds with cold frames, horse paddocks behind
 // rail fences, orchards, hay meadows with ricks, a pond or two; the plots along the roads are yards, the stables, barns and
 // ranch houses fronting the road. Decided from world values only (seam-safe).
-const WBW = 11, WBH = 8;
 const LETT = R("#3e5a22", "#567a2e", "#729a3a", "#90b84a"), STRAW = R("#7a6a32", "#98864a", "#b8a25c", "#d0bc74"), GLASS = R("#5a6a70", "#8a9ca2", "#bccccc", "#e0eaea");
 const POND = R("#1e3a4c", "#2a5064", "#3a687c", "#5e8ea0", "#8cb4c0");
 const inWard = (W, x, y) => G.outer && inPoly(G.outer, x, y) && !inPoly(G.isle, x, y);
-function wardPlan(W) {
-  if (G.ward) return G.ward;
+// (r7, the lead's review: "the 11 x 8 grid reads as a quilt of equal squares") the plots are laid off the LANES: each
+// point of the ward belongs to its nearest lane (the march, the roads through the gates, the ward lane, a settle lane),
+// the land between two lanes split where they are equally near (a hedge), each lane's side cut into strips of unequal
+// width turned square to it (no two neighbours the same), each strip into a front plot and one or two back plots; the
+// wall, the river and the lanes bound them. Decided from world values only (seam-safe).
+const hstr = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 1000003; return h; };
+function laneNet(W) {
+  if (G.lnet) return G.lnet;
   const O = G.outer, xs = O.map((p) => p[0]), ys = O.map((p) => p[1]);
   const bb = [Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) + 1, Math.max(...ys) + 1];
+  const segs = [];
+  const take = (ax, ay, bx, by, li, s0, hw, e0 = false, e1 = false) => {
+    const mx = (ax + bx) / 2, my = (ay + by) / 2;
+    if (inPoly(G.isle, mx, my) || !(inPoly(O, mx, my) || inPoly(O, ax, ay) || inPoly(O, bx, by))) return;
+    segs.push({ ax, ay, bx, by, li, s0, hw, e0, e1, len: Math.hypot(bx - ax, by - ay) || 1e-6 });
+  };
+  for (const q of W.marchSegs || []) take(q.ax, q.ay, q.bx, q.by, "m" + q.ch, q.al, roadHalf("march", 4), q.al < 1e-6, q.al + Math.hypot(q.bx - q.ax, q.by - q.ay) > q.tot - 1e-3);
+  (W.ways || []).forEach((w, wi) => {
+    if (!/^(road|street|lane|track)$/.test(w.kind) || !w.pts) return;     // drawn ways only (no boat lanes, quays)
+    let acc = 0;
+    for (let k = 0; k + 1 < w.pts.length; k++) { const A = w.pts[k], B = w.pts[k + 1]; take(A[0], A[1], B[0], B[1], "w" + wi + w.kind, acc, roadHalf(w.kind, 4, w.hw), k === 0, k === w.pts.length - 2); acc += Math.hypot(B[0] - A[0], B[1] - A[1]); }
+  });
+  { const m = new Map(); for (const q of segs) { const r = m.get(q.li) || [1e9, 1e9, -1e9, -1e9, 0]; r[0] = Math.min(r[0], q.ax, q.bx); r[1] = Math.min(r[1], q.ay, q.by); r[2] = Math.max(r[2], q.ax, q.bx); r[3] = Math.max(r[3], q.ay, q.by); r[4]++; m.set(q.li, r); } }
+  const CELL = 2, cells = new Map();
+  for (let cy = Math.floor(bb[1] / CELL); cy <= Math.ceil(bb[3] / CELL); cy++) for (let cx = Math.floor(bb[0] / CELL); cx <= Math.ceil(bb[2] / CELL); cx++) {
+    const x = (cx + 0.5) * CELL, y = (cy + 0.5) * CELL, ds = segs.map((q) => { const dx = q.bx - q.ax, dy = q.by - q.ay, t = clamp(((x - q.ax) * dx + (y - q.ay) * dy) / (q.len * q.len)); return Math.hypot(x - q.ax - t * dx, y - q.ay - t * dy); });
+    const dm = Math.min(...ds), byLi = new Map();
+    ds.forEach((d, i) => { if (d <= dm + CELL * 1.5 + 0.5 || d <= (byLi.get(segs[i].li) ?? 1e9)) byLi.set(segs[i].li, Math.min(d, byLi.get(segs[i].li) ?? 1e9)); });
+    // the candidates: every segment near the nearest, and each other lane's nearest within reach (for the hedge between)
+    const cand = []; ds.forEach((d, i) => { if (d <= dm + CELL * 1.5 + 0.5 || (d <= byLi.get(segs[i].li) + CELL * 1.5 + 0.5 && d <= dm + 30)) cand.push(i); });
+    cells.set(cy * 4096 + cx, cand);
+  }
+  return (G.lnet = { segs, cells, CELL, bb, strips: new Map() });
+}
+// the nearest lane at (x, y): its id, the distance along it, the distance off it, the side, the next lane's distance
+function laneAt(N, x, y) {
+  const c = N.cells.get(Math.floor(y / N.CELL) * 4096 + Math.floor(x / N.CELL));
+  if (!c || !c.length) return null;
+  const per = new Map();
+  for (const i of c) {
+    const q = N.segs[i], dx = q.bx - q.ax, dy = q.by - q.ay, tr = ((x - q.ax) * dx + (y - q.ay) * dy) / (q.len * q.len), t = clamp(tr), d = Math.hypot(x - q.ax - t * dx, y - q.ay - t * dy);
+    const o = per.get(q.li); if (!o || d < o.d) per.set(q.li, { q, t, tr, d });
+  }
+  // past a lane's END (where it meets another lane, or stops) the land goes to the next lane, not to a thin wedge
+  // fanning out of the end point
+  const L0 = [...per.values()].sort((a, b) => a.d - b.d);
+  let best = L0[0];
+  const past = (b) => (b.q.e0 && b.tr < 0) || (b.q.e1 && b.tr > 1);
+  if (past(best)) { const o = L0.find((b) => !past(b) && b.d < best.d + 14); if (o) best = o; }
+  let d2 = 1e9; for (const b of L0) if (b.q.li !== best.q.li && !past(b)) d2 = Math.min(d2, b.d);
+  const q = best.q, side = ((q.bx - q.ax) * (y - q.ay) - (q.by - q.ay) * (x - q.ax)) >= 0 ? 1 : -1;
+  return { li: q.li, s: q.s0 + best.tr * q.len, d: best.d, dd: best.d - q.hw, d2, side, hw: q.hw, q };
+}
+// a lane side's strips: their bounds along the lane (unequal widths 8-18, no two neighbours within 2 of each other)
+function stripOf(N, li, side, s) {
+  const key = li + ":" + side, hk = hstr(key);
+  let B = N.strips.get(key);
+  if (!B) N.strips.set(key, (B = [-h2(hk, 1, 1201) * 9 - 2000]));
+  while (B[B.length - 1] <= s + 20) {
+    const k = B.length, prev = k > 1 ? B[k - 1] - B[k - 2] : 0;
+    let w = 8 + h2(hk, k, 1203) * 10; if (Math.abs(w - prev) < 2) w += w < 13 ? 3 : -3;
+    B.push(B[k - 1] + w);
+  }
+  let k = 1; while (B[k] <= s) k++;
+  return { k, s0: B[k - 1], s1: B[k], key, hk };
+}
+// the plot at (x, y), or null off the lanes' land
+function plotAt(N, x, y, W) {
+  const L = laneAt(N, x, y); if (!L) return null;
+  // land cut off from its lane by water (across the river) is a plot of its own
+  let wet = "";
+  if (W) { const q = L.q, t = clamp(L.s - q.s0 === 0 ? 0 : (L.s - q.s0) / q.len), lx = q.ax + (q.bx - q.ax) * t, ly = q.ay + (q.by - q.ay) * t; for (let f = 0.2; f < 1; f += 0.2) if (W.waterAt(x + (lx - x) * f, y + (ly - y) * f)) { wet = ":x"; break; } }
+  const S = stripOf(N, L.li, L.side, L.s), ph = h2(S.hk, S.k, 1205);
+  const F = 5.5 + ph * 5, Bk = 10 + h2(S.hk, S.k, 1209) * 10;          // a front plot, then back plots 10-20 deep
+  const tier = L.dd < F ? 0 : 1 + Math.floor((L.dd - F) / Bk), r0 = tier ? (L.dd - F) % Bk : 0;
+  const e0 = tier === 0 ? F - L.dd : Math.min(r0, Bk - r0);
+  return { L, S, tier, id: S.key + ":" + S.k + ":" + tier + wet, ph, edge: Math.min(Math.abs(L.s - S.s0), Math.abs(S.s1 - L.s), e0, (L.d2 - L.d) / 2) };
+}
+function wardPlan(W) {
+  if (G.ward) return G.ward;
+  const N = laneNet(W), O = G.outer, bb = N.bb;
   const land = (x, y) => inPoly(O, x, y) && sdPoly(O, x, y) > 1.8 && !inPoly(G.isle, x, y) && !W.waterAt(x, y) && !wetNear(W, x, y, 0.6);
-  const blocks = new Map(), items = [], foots = [];
-  for (let bj = Math.floor(bb[1] / WBH); bj <= Math.ceil(bb[3] / WBH); bj++) for (let bi = Math.floor(bb[0] / WBW); bi <= Math.ceil(bb[2] / WBW); bi++) {
-    let n = 0, road = 0;
-    for (const fx of [0.17, 0.5, 0.83]) for (const fy of [0.17, 0.5, 0.83]) {
-      const x = (bi + fx) * WBW, y = (bj + fy) * WBH;
-      if (land(x, y)) n++;
-      if (onWay(W, x, y, 1.8)) road++;
-    }
-    if (n < 3) { if (n) blocks.set(bi * 4096 + bj, { bi, bj, kind: "rough" }); continue; }
-    const pair = h2(bi >> 1, bj, 1141) < 0.5, h = h2(pair ? bi >> 1 : bi, bj, pair ? 1143 : 1101);   // some plots two wide
-    let kind = road ? "yard" : n < 8 ? "rough" : h < 0.32 ? "garden" : h < 0.62 ? "paddock" : h < 0.76 ? "orchard" : h < 0.93 ? "meadow" : "pond";
-    if (kind === "pond" && n < 9) kind = "meadow";
-    blocks.set(bi * 4096 + bj, { bi, bj, kind, h, pair });
+  // each plot's area and middle, counted on a unit grid
+  const plots = new Map();
+  for (let y = Math.floor(bb[1]) + 0.5; y < bb[3]; y += 1) for (let x = Math.floor(bb[0]) + 0.5; x < bb[2]; x += 1) {
+    if (!land(x, y)) continue;
+    const P = plotAt(N, x, y, W); if (!P || P.L.dd < 0.3) continue;
+    let r = plots.get(P.id); if (!r) plots.set(P.id, (r = { n: 0, sx: 0, sy: 0, li: P.L.li, side: P.L.side, k: P.S.k, tier: P.tier, w: P.S.s1 - P.S.s0, h: h2(P.S.hk, P.S.k * 3 + P.tier, 1211), road: /m|road/.test(P.L.li) }));
+    r.n++; r.sx += x; r.sy += y;
+  }
+  for (const r of plots.values()) {
+    const h = r.h;
+    r.kind = r.n < 26 ? "rough"
+      : r.tier === 0 ? (h < (r.road ? 0.55 : 0.4) ? "yard" : r.w >= 11 && h < 0.82 ? "garden" : "orchard")
+      : r.tier === 1 ? (h < 0.45 ? "paddock" : h < 0.8 ? "meadow" : "orchard")
+      : h < 0.55 ? "paddock" : "meadow";
   }
   // what stands in each plot
-  const free = (x, y, hw, d) => {
-    for (const [qx, qy] of [[x - hw, y], [x + hw, y], [x, y], [x - hw, y - d], [x + hw, y - d], [x, y - d / 2]]) if (!land(qx, qy) || onWay(W, qx, qy, 1.0)) return false;
+  const items = [], foots = [];
+  const free = (x, y, hw, d, id) => {
+    for (const [qx, qy] of [[x - hw, y], [x + hw, y], [x, y], [x - hw, y - d], [x + hw, y - d], [x, y - d / 2]]) { if (!land(qx, qy) || onWay(W, qx, qy, 1.0)) return false; const P = plotAt(N, qx, qy, W); if (!P || P.id !== id || P.edge < 0.6) return false; }
     if (hidesStop(W, x, y, d * 4 + 12, hw * 8 + 2)) return false;
     return !foots.some((f) => Math.abs(f.x - x) < f.hw + hw + 0.8 && y > f.y - f.d - d - 0.8 && y - d < f.y + 0.8);
   };
-  const put = (x, y, hw, d, it) => { if (!free(x, y, hw, d)) return false; foots.push({ x, y, hw, d }); items.push({ x, y, ...it }); return true; };
-  for (const B of blocks.values()) {
-    const x0 = B.bi * WBW, y0 = B.bj * WBH, r = (k) => h2(B.bi * 7 + k, B.bj, 1103);
-    if (B.kind === "yard") {
-      // a stable range or a barn, a ranch house, a hay rick or a cart: tried on a lattice across the plot
-      const want = [r(1) < 0.55 ? ["stable", 3.0, 1.9] : ["barn", 2.3, 2.6], ["house", 1.5, 1.6], r(2) < 0.5 ? ["rick", 0.6, 0.8] : ["shed", 1.0, 1.1]];
-      for (const [kind, hw, d] of want) {
-        let done = false;
-        for (let tj = 0; tj < 4 && !done; tj++) for (let ti = 0; ti < 6 && !done; ti++) {
-          const x = x0 + 1.4 + hw + ((ti + r(3) * 6) % 6) * ((WBW - 2.8 - 2 * hw) / 5), y = y0 + 1.6 + d + tj * ((WBH - 3.2 - d) / 3);
-          if (x + hw > x0 + WBW - 1 || y > y0 + WBH - 1) continue;
-          done = put(x, y, hw, d, { kind, seed: Math.round(r(4) * 999) });
-        }
-      }
-    } else if (B.kind === "paddock") {
-      put(x0 + 2 + r(5) * 2, y0 + WBH - 1.6, 0.5, 0.4, { kind: "trough" });
-      const nH = 2 + Math.floor(r(6) * 3);
-      for (let k = 0; k < nH; k++) put(x0 + 2 + r(10 + k) * (WBW - 4), y0 + 2.2 + r(20 + k) * (WBH - 3.6), 0.6, 0.5, { kind: "horse", v: Math.floor(r(30 + k) * 8) });
-    } else if (B.kind === "orchard") {
-      for (let ty = y0 + 2.2; ty < y0 + WBH - 0.8; ty += 2.2) for (let tx = x0 + 1.6 + ((ty / 2.2) & 1) * 1.1; tx < x0 + WBW - 1; tx += 2.2) put(tx, ty, 0.5, 0.4, { kind: "tree", seed: Math.round(tx * 3 + ty) });
-    } else if (B.kind === "meadow") {
-      const nR = 1 + Math.floor(r(7) * 3);
-      for (let k = 0; k < nR; k++) put(x0 + 2 + r(40 + k) * (WBW - 4), y0 + 2.2 + r(50 + k) * (WBH - 3.6), 0.6, 0.8, { kind: "rick" });
-    } else if (B.kind === "garden") {
-      if (r(8) < 0.6) put(x0 + WBW - 1.9, y0 + 2.4, 0.8, 1.0, { kind: "shed", seed: Math.round(r(9) * 999) });
+  const put = (x, y, hw, d, id, it) => { if (!free(x, y, hw, d, id)) return false; foots.push({ x, y, hw, d }); items.push({ x, y, ...it }); return true; };
+  for (const [id, r] of plots) {
+    const cx = r.sx / r.n, cy = r.sy / r.n, rr = (k) => h2(hstr(id), k, 1213);
+    // points of this plot, nearest the lane first (for things that front it) or spread through it
+    const pts = [];
+    for (let dy = -9; dy <= 9; dy += 1.5) for (let dx = -12; dx <= 12; dx += 1.5) { const x = cx + dx, y = cy + dy, P = plotAt(N, x, y, W); if (P && P.id === id) pts.push([x, y, P.L.dd]); }
+    if (!pts.length) continue;
+    const near = pts.slice().sort((a, b) => a[2] - b[2] || a[0] - b[0]);
+    const spread = pts.slice().sort((a, b) => h2(Math.round(a[0] * 2), Math.round(a[1] * 2), 1215) - h2(Math.round(b[0] * 2), Math.round(b[1] * 2), 1215));
+    const tryAt = (list, hw, d, it) => { for (const [x, y] of list) if (put(x, y, hw, d, id, it)) return true; return false; };
+    if (r.kind === "yard") {
+      // a stable range or a barn fronting the lane, a ranch house beside it, a rick or a shed behind
+      tryAt(near, ...(rr(1) < 0.55 ? [3.0, 1.9, { kind: "stable" }] : [2.3, 2.6, { kind: "barn" }]));
+      tryAt(near, 1.5, 1.6, { kind: "house", seed: Math.round(rr(2) * 999) });
+      tryAt(spread, ...(rr(3) < 0.5 ? [0.6, 0.8, { kind: "rick" }] : [1.0, 1.1, { kind: "shed", seed: Math.round(rr(4) * 999) }]));
+    } else if (r.kind === "paddock") {
+      tryAt(near, 0.5, 0.4, { kind: "trough" });
+      const nH = 2 + Math.floor(rr(5) * Math.min(5, r.n / 40));
+      for (let k = 0; k < nH; k++) tryAt(spread.slice(k * 3), 0.6, 0.5, { kind: "horse", v: Math.floor(rr(30 + k) * 8) });
+    } else if (r.kind === "orchard") {
+      for (const [x, y] of pts) if (((Math.round(x / 1.5) + Math.round(y / 1.5)) & 1) === 0) put(x, y, 0.5, 0.4, id, { kind: "tree", seed: Math.round(x * 3 + y) });
+    } else if (r.kind === "meadow") {
+      const nR = 1 + Math.floor(rr(7) * Math.min(4, r.n / 50));
+      for (let k = 0; k < nR; k++) tryAt(spread.slice(k * 5), 0.6, 0.8, { kind: "rick" });
+    } else if (r.kind === "garden") {
+      if (rr(8) < 0.7) tryAt(near, 0.8, 1.0, { kind: "shed", seed: Math.round(rr(9) * 999) });
     }
   }
-  return (G.ward = { bb, blocks, items });
+  return (G.ward = { bb, plots, items, N });
 }
 // the ward's ground (in the city layer, before the roads)
 function wardLayer(S, W) {
   if (!G.outer) return;
-  const P = wardPlan(W), b = P.bb, { px, gw, gh } = S;
+  const P = wardPlan(W), b = P.bb, { px, gw, gh } = S, N = P.N;
   const i0 = Math.max(0, Math.floor((b[0] - S.xs(0)) * px)), i1 = Math.min(gw - 1, Math.ceil((b[2] - S.xs(0)) * px));
   const j0 = Math.max(0, Math.floor((b[1] - S.ys(0)) * px)), j1 = Math.min(gh - 1, Math.ceil((b[3] - S.ys(0)) * px));
   if (i0 > i1 || j0 > j1) return;
@@ -1358,22 +1452,20 @@ function wardLayer(S, W) {
       const x = S.xs(i), k = j * gw + i;
       if (S.kind[k] !== 0 || !inWard(W, x, y)) continue;
       const lt = (S.light[k] || 0.6) - 0.6, ax = Math.floor(x * 4), ay = Math.floor(y * 4), sd = sdPoly(G.outer, x, y);
+      const Pl = plotAt(N, x, y, W), r = Pl && P.plots.get(Pl.id);
       let c, t;
-      const bi = Math.floor(x / WBW), bj = Math.floor(y / WBH), B = P.blocks.get(bi * 4096 + bj);
-      const fx = x / WBW - bi, fy = y / WBH - bj, ey = Math.min(fy, 1 - fy) * WBH;
-      // a pair of plots of one kind is one plot: no fence on the edge they share
-      const shared = B && B.pair && B.kind !== "yard" && P.blocks.get((bi ^ 1) * 4096 + bj)?.kind === B.kind;
-      const exl = shared && (bi & 1) ? 9 : fx * WBW, exr = shared && !(bi & 1) ? 9 : (1 - fx) * WBW, ex = Math.min(exl, exr), edge = Math.min(ex, ey);
-      const kind = sd < 1.4 ? "foot" : B ? B.kind : "rough";
-      const fence = edge < 0.26 && kind !== "rough" && kind !== "foot";
+      const kind = sd < 1.4 ? "foot" : r ? r.kind : "rough";
+      const fence = Pl && Pl.edge < 0.26 && Pl.L.dd > 0.3 && kind !== "rough" && kind !== "foot";
+      const u = Pl ? Pl.L.s - Pl.S.s0 : 0, v = Pl ? Pl.L.dd : 0;      // along the plot's lane, off it
       if (kind === "foot") { t = 0.42 + lt * 0.3 + (h2(ax, ay, 1111) - 0.5) * 0.2; c = rp(TOFT, t); }   // the trodden strip inside the wall
       else if (fence && kind === "paddock") {
-        const along = ex < ey ? y : x, post = Math.floor(along * 2) % 3 === 0;   // post and rail
+        const along = Math.abs(Pl.L.s - Pl.S.s0) < 0.3 || Math.abs(Pl.S.s1 - Pl.L.s) < 0.3 ? v : Pl.L.s, post = Math.floor(along * 2) % 3 === 0;   // post and rail
         t = post ? 0.3 : 0.7 + lt * 0.2; c = rp(TIMBER, t);
       } else if (fence) { t = 0.4 + lt * 0.3 + (h2(ax >> 1, ay >> 1, 1113) - 0.5) * 0.3; c = rp(kind === "yard" ? TIMBER : HEDGE, kind === "yard" ? 0.45 + lt * 0.2 : t); }
       else if (kind === "garden") {
-        const row = Math.floor((y - bj * WBH) / 0.7), bed = (row + B.bi) % 5, pathRow = ((y - bj * WBH) / 0.7) % 1 < 0.22;
-        if (fx > 0.06 && fx < 0.24 && fy > 0.1 && fy < 0.3) {                // the cold frames
+        // beds in rows along the lane, a path between, cold frames at the plot's lane end
+        const row = Math.floor(v / 0.7), bed = (row + Pl.S.k) % 5, pathRow = (v / 0.7) % 1 < 0.22;
+        if (u > 0.8 && u < 3.4 && v > 0.8 && v < 2.2) {
           const cf = (ax % 4 === 0) || (ay % 3 === 0); t = cf ? 0.4 : 0.6 + lt * 0.3; c = cf ? rp(TIMBER, t) : rp(GLASS, t);
         } else if (pathRow) { t = 0.4 + lt * 0.2; c = rp(SOIL, t); }
         else if (bed === 0) { t = 0.45 + lt * 0.3 + ((ax & 1) ? 0.1 : -0.05); c = rp(KALE, t); }                 // kale and cabbages
@@ -1382,16 +1474,11 @@ function wardLayer(S, W) {
         else if (bed === 3) { t = 0.4 + lt * 0.3; c = (ax + ay) % 2 ? rp(LETT, t - 0.1) : rp(SOIL, t); }        // carrot rows
         else { t = 0.42 + lt * 0.2; c = rp(SOIL, t + (h2(ax, ay, 1119) - 0.5) * 0.2); }                          // dug ground
       } else if (kind === "paddock") {
-        const worn = Math.hypot((fx - 0.3) * WBW, (fy - 0.85) * WBH) < 2 + vn(x, y, 1121) * 0.8;
+        const worn = v < 1.6 + vn(x, y, 1121) * 1.4 && u < 6;               // trodden by the gate, along the lane
         t = 0.48 + lt * 0.35 + (vn(x * 1.5, y * 1.5, 1123) - 0.5) * 0.2; c = worn ? rp(TOFT, t - 0.05) : rp(GRAZE, t);
       } else if (kind === "orchard") { t = 0.55 + lt * 0.35 + (vn(x * 2, y * 2, 1125) - 0.5) * 0.15; c = rp(GRAZE, t); }
-      else if (kind === "meadow") { const mow = Math.floor((x + y * 0.3) / 0.8) & 1; t = 0.5 + lt * 0.3 + (mow ? 0.12 : -0.04); c = rp(STRAW, t); }
-      else if (kind === "pond") {
-        const d = Math.hypot((fx - 0.5) / 0.34, (fy - 0.52) / 0.36) + (vn(x, y, 1127) - 0.5) * 0.12;
-        if (d < 0.86) { t = 0.35 + (1 - d) * 0.4 + ((ax + ay * 3) % 11 === 0 ? 0.3 : 0); c = rp(POND, t); }
-        else if (d < 1.0) { t = 0.35 + lt * 0.3; c = h2(ax, ay, 1129) < 0.5 ? rp(KALE, t) : rp(TOFT, t + 0.1); }   // reeds and a muddy rim
-        else { t = 0.5 + lt * 0.35; c = rp(GRAZE, t); }
-      } else if (kind === "yard") { t = 0.45 + lt * 0.3 + (h2(ax >> 1, ay >> 1, 1131) - 0.5) * 0.15; c = rp(TOFT, t); }
+      else if (kind === "meadow") { const mow = Math.floor(u / 0.8) & 1; t = 0.5 + lt * 0.3 + (mow ? 0.12 : -0.04); c = rp(STRAW, t); }   // mown in swathes square to the lane
+      else if (kind === "yard") { t = 0.45 + lt * 0.3 + (h2(ax >> 1, ay >> 1, 1131) - 0.5) * 0.15; c = rp(TOFT, t); }
       else { t = 0.47 + lt * 0.35 + (vn(x * 1.3, y * 1.3, 1133) - 0.5) * 0.08 + (h2(ax, ay, 1135) < 0.06 ? 0.14 : 0); c = rp(GRAZE, t); }   // rough grass, a few tufts
       c = grade(c, clamp(t), S.sun);
       S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2];

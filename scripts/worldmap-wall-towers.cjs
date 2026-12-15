@@ -98,7 +98,8 @@ const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 10
     // own), never an end face standing free beside it
     for (const [key, D] of globalThis.__wallDebug) {
       if (!/^(marshal|kingsgate|kh|im|gwb)/.test(key) || D.px !== px || !D.front.size) continue;
-      const map = D.MAPX, front = D.front;
+      const map = D.MAPX, front = D.front, fFoot = new Map();
+      for (const k of front) { const Y = Math.floor(k / 1e6), X = k - Y * 1e6; if (!fFoot.has(X) || Y > fFoot.get(X)) fFoot.set(X, Y); }
       const scr = (a) => { const pts = D.pts; let acc = 0; for (let n = 1; n < pts.length; n++) { const l = Math.hypot(pts[n][0] - pts[n - 1][0], pts[n][1] - pts[n - 1][1]); if (acc + l >= a || n === pts.length - 1) { const t = Math.max(0, Math.min(1, (a - acc) / (l || 1))), x = pts[n - 1][0] + (pts[n][0] - pts[n - 1][0]) * t, y = pts[n - 1][1] + (pts[n][1] - pts[n - 1][1]) * t; return [Math.floor(x * px), Math.floor((y - D.H(x, y) * LIFT) * px)]; } acc += l; } };
       for (const [g0, g1] of D.gaps) {
         const [Xm, Ym] = scr((g0 + g1) / 2);
@@ -113,6 +114,8 @@ const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 10
             const Y = Math.floor(k / 1e6), X = k - Y * 1e6; if (Math.abs(X - Xe) > 1) continue;
             if (Math.abs(Y - Ym) > 40 * px / 4) continue;
             const nk = Y * 1e6 + X + dir; if (map.has(nk)) continue;
+            // the wall's own foot below the piece's foot (its plinth on the ground beside the gate) is not an end face
+            const ff = fFoot.get(X + dir) ?? fFoot.get(X + 2 * dir); if (ff == null || Y > ff) continue;
             n++; if (!front.has(nk) && !front.has(nk + dir)) bad++;
           }
           const tag = `${key.split(":")[0]}:${key.split(":")[1]} gap ${g0.toFixed(1)}-${g1.toFixed(1)} end ${sg < 0 ? "start" : "end"}`;
