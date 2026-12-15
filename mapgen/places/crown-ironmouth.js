@@ -32,8 +32,8 @@ const RIVER = [[918, 617.25], [910, 622.25], [902, 627.25], [894, 632], [886, 63
 // gate's north drum round to the chain-keep. South quarter: S from the bank downstream round to the south chain tower.
 // Two wedges offset along the river (never an oval): the north quarter wide at its west gate, narrowing to the keep;
 // the south quarter narrow at its downstream tip, widening east to the foundry quarter.
-const WALL_A = [[850.0, 636.9], [849.4, 643.6], [850.8, 649.4]];
-const WALL_B = [[850.0, 631.1], [853.5, 624.6], [898.4, 619.9]];
+const WALL_A = [[849.55, 642.0], [849.4, 643.6], [850.8, 649.4]];
+const WALL_B = [[850.0, 630.6], [853.5, 624.6], [898.4, 619.9]];
 // the south wall stops either side of the march (so no piece of it stands on the road); our gate fills the gap
 // (the runs end at the gatehouse's flanking towers' outer faces, so the wall walks butt into them: see GH_S)
 const WALL_S1 = [[864.6, 650.4], [866.2, 655.6], [877.35, 653.2]];
@@ -57,7 +57,7 @@ const ST_BACK = [[852.4, 634.0], [858.0, 629.4], [874.0, 627.3], [889.0, 625.6],
 const ST_NE = [[875.0, 634.6], [880.6, 629.6], [884.0, 626.3]];
 const ST_X = [[867.0, 651.6], [872.0, 650.4], [880.1, 648.2], [892.0, 645.0], [905.5, 639.6]];
 // the wall's towers (ours, not the kit's): [x, y, r, h, banner]
-const TOWERS = [[850.0, 631.1, 4, 16, 1], [850.0, 636.9, 4, 16, 0], [850.8, 649.4, 4, 15, 0], [853.5, 624.6, 4, 14, 0],
+const TOWERS = [[850.0, 630.6, 4, 16, 1], [849.55, 642.0, 4, 16, 1], [850.8, 649.4, 4, 15, 0], [853.5, 624.6, 4, 14, 0],
   [864.6, 623.4, 3, 12, 0], [875.6, 622.2, 3, 12, 0], [886.7, 621.0, 3, 12, 0],
   [864.6, 650.4, 4, 15, 0], [866.2, 655.6, 4, 14, 0], [873.6, 654.0, 3, 12, 0], [895.4, 649.2, 3, 12, 0], [910.0, 646.0, 5, 15, 1], [909.4, 637.2, 3, 13, 0]];
 
@@ -324,37 +324,37 @@ function gateSprite(g, lw) {
   });
 }
 
-// The WEST GATE (painted r6 note 3: "put it on the other road heading west"): the road runs due west there, so from
-// this camera a gatehouse between the wall's two drums would hide behind the south drum. It is built as a BARBICAN instead:
-// the two drums (masonry's, cone-topped as gate towers) flank the march in the wall, and a gate block stands out before
-// them astride the road, GW px east-west, D rows north-south, its top a fighting deck one step above the wall-walk (BH 11
-// px against the curtain's 10) that butts onto the drums' outer faces: flags in the walk's tone, a shade row at the back
-// parapet, merlons on its south, north and outer (west) edges; its south face coursed with corbels and slits. The road
-// goes in under its south face.
-function sideGate(D, GW, lw) {
-  return cached(`im:sg:${D}:${GW}:${lw ? 1 : 0}`, () => {
-    const BH = 11, H = BH + D + 5, F = H - 1;
-    const s = sprite(GW + 2, H, (GW >> 1) + 1, F), X = 1;
-    const wl = lw ? 0 : GW - 1, el = lw ? GW - 1 : 0;              // the lit (sunward) and shaded edge columns
-    const top = F - BH + 1;                                       // the south face's coping row
+// The WEST GATE (painted r6 note 3: "put it on the other road heading west"; r7: make the GATEWAY visible from above).
+// The road runs due west there, so no arch can show: the gateway is read from above instead. Two gate drums (masonry's,
+// short cones, banners) stand north and south of the road, the south one lower so its top stays clear of the road on
+// screen; between them only a THIN SPAN over the road at the wall-walk's level (BH 10 px, as the curtain): a flagged
+// bridge-walk GW px deep (west to east), crenellated down its outer (west) edge, a low lip on its inner one, so the walk
+// runs drum -> span -> drum. Under it the raised portcullis's teeth on its west side, its shadow on the road to the east,
+// and outside, the two open timber leaves swung back flat beside the drums' feet. Drawn at 4 px a unit, its anchor the
+// span's south end; L = the span's north-south length in rows, RN / RS the road's north / south edge in rows from the anchor.
+function gateSpan(L, RN, RS, lw) {
+  return cached(`im:gs:${L}:${RN}:${RS}:${lw ? 1 : 0}`, () => {
+    const GW = 5, BH = 10, WX = 9, EX = 5;                         // the span; room west for the leaves, east for the shadow
+    const Wd = WX + GW + EX, H = BH + L + 4, F = H - 1;
+    const s = sprite(Wd, H, WX + (GW >> 1), F), X0 = WX;
+    const TIMB = R("#2a1c14", "#3e2a1e", "#5a4030", "#7a5a44", "#9c7c60");
+    // the span's shadow on the road, east of it (a checker of the vault's shade over the setts)
+    for (let r = RS; r <= RN; r++) for (let i = 0; i < 3; i++) if (((i + r) & 1) === 0 || i === 0) sset(s, X0 + GW + i, F - r, rp(ROADP, 0.12), 0.1);
+    // the leaves: dark planks with two iron straps, lying open along the road's edges just outside the drums' feet
+    for (const [r0, r1] of [[RN, RN + 2], [RS - 2, RS]]) for (let r = r0; r <= r1; r++) for (let i = 0; i < 7; i++) {
+      const c = (i === 1 || i === 5) ? IRON : rp(TIMB, r === r0 ? 0.75 : r === r1 ? 0.2 : (i & 1) ? 0.45 : 0.6);
+      sset(s, i + 1, F - r, c, 0.3);
+    }
+    // the span: its south face (most of it behind the south drum), then the deck receding north at the walk's height
     for (let i = 0; i < GW; i++) {
-      for (let j = top; j <= F; j++) {                            // the south face (the passage's flank), coursed, two slits
-        let t = j === top ? 0.88 : j === top + 1 ? 0.5 : j === top + 3 && (i & 1) ? 0.2 : i === wl ? 0.8 : i === el ? 0.3 : 0.56;
-        if (j > top + 3 && (j - top) % 3 === 0 && ((i + (j >> 1)) & 1)) t -= 0.08;
-        if (j === F) t -= 0.14;
-        put(s, X + i, j, STONE, t);
-      }
-      for (let d = 1; d <= D; d++)                                // the deck: flags receding north, shade at the back parapet
-        put(s, X + i, top - d, STONE, d === D ? 0.2 : (i % 6 === 5 && d === 2 ? 0.3 : 0.42));
-      put(s, X + i, top - D - 1, STONE, 0.7);                     // the back (north) parapet's face
-      if ((i % 3) !== 2) put(s, X + i, top - D - 2, STONE, 0.86); // its merlons
-      if ((i % 3) !== 2) put(s, X + i, top - 1, STONE, i === wl ? 0.95 : 0.84);   // the front (south) merlons
+      for (let j = F - BH + 1; j <= F; j++) put(s, X0 + i, j, STONE, j === F - BH + 1 ? 0.88 : i === (lw ? 0 : GW - 1) ? 0.8 : 0.5);
+      for (let d = 1; d <= L; d++) put(s, X0 + i, F - BH + 1 - d, STONE, i === 0 || i === GW - 1 ? (i === (lw ? 0 : GW - 1) ? 0.82 : 0.5) : d % 4 === 0 ? 0.3 : 0.42);
     }
-    for (let d = 1; d <= D; d++) {                                // the outer (west) parapet, crenellated, down its far edge
-      put(s, X + 0, top - d, STONE, lw ? 0.86 : 0.5);
-      if ((d % 3) !== 2) put(s, X + 0, top - d - 1, STONE, 0.92);
-    }
-    for (const sx of [Math.round(GW * 0.3), Math.round(GW * 0.7)]) for (const sj of [top + 5, top + 6]) sset(s, X + sx, sj, VAULT, 0.05);
+    // the outer (west) parapet's merlons, every other pair down the span; the inner lip a step lower
+    for (let d = 1; d <= L; d++) { if ((d % 3) !== 2) put(s, X0, F - BH - d, STONE, 0.95); }
+    for (let d = 1; d <= L; d += 2) put(s, X0 + GW - 1, F - BH + 1 - d, STONE, 0.7);
+    // the raised portcullis: dark iron teeth hanging just under the span's west edge, over the road
+    for (let r = RS + 1; r <= RN - 1; r++) { const j = F - r - BH + 2; sset(s, X0 - 1, j, (r & 1) ? IRON : VAULT, 0.1); if (r & 1) sset(s, X0 - 1, j + 1, IRON, 0.1); }
     return s;
   });
 }
@@ -427,7 +427,7 @@ function plan(W) {
   if (W.roadIx) {
     const x = (WALL_A[0][0] + WALL_B[0][0]) / 2; let best = 1e9, by = 0;
     for (let y = WALL_B[0][1] + 0.5; y <= WALL_A[0][1] - 0.5; y += 0.02) { const q = W.roadIx.near(x, y, 3); if (q && q.d < best) { best = q.d; by = y; } }
-    if (best < 1) { P.westGate = { x, y: by, n: WALL_B[0][1], s: WALL_A[0][1] }; taken.push([x - 5, WALL_B[0][1] - 1.5, x + 1.8, WALL_A[0][1] + 0.5]); }
+    if (best < 1) { P.westGate = { x, y: by, n: WALL_B[0][1], s: WALL_A[0][1] }; taken.push([x - 3, WALL_B[0][1] - 1.5, x + 1.8, WALL_A[0][1] + 0.5]); }
   }
   // the landmarks first
   P.specials.push({ t: "keep", x: KEEP[0], y: KEEP[1] }); taken.push([KEEP[0] - 2.1, KEEP[1] - 2.3, KEEP[0] + 2.1, KEEP[1]]);
@@ -611,8 +611,8 @@ function runDrums(L) {
     used.add(t.i);
     // a drum r >= the wall's half-thickness + 0.9 units (1.45): the west gate's pair r 5.8 (the march passes between
     // them), the rest 6, the bigger ones (r 5 before) and the chain tower 7
-    const r = t.r >= 5 ? 7 : t.y > 630 && t.y < 638 && t.x < 851 ? 5.8 : 6;
-    out.push({ a: best.a, r, h: Math.max(18, t.h + 3), top: t.i === 0 || t.i === 1 ? "cone" : "flat", banner: t.b ? BANNER : null, door: t.i === 3 || t.i === 9, seed: 30 + (typeof t.i === "number" ? t.i : 20) });
+    const r = t.r >= 5 ? 7 : t.i === 0 || t.i === 1 ? 5.8 : 6;
+    out.push({ a: best.a, r, h: t.i === 1 ? 14 : Math.max(18, t.h + 3), top: t.i === 0 || t.i === 1 ? "cone" : "flat", banner: t.b ? BANNER : null, door: t.i === 3 || t.i === 9, seed: 30 + (typeof t.i === "number" ? t.i : 20) });
   }
   return { drums: out, used };
 }
@@ -661,8 +661,9 @@ function sprites(Q, W) {
   }
   // the west gate: its block over the march between the two gate drums
   if (P.westGate) {
-    const g = P.westGate, D = 13, GW = 13;                         // 3.25 units across the march, 3.25 out from the wall
-    items.push({ x: g.x - 1.45 - GW / 8, y: g.y + D / 8, s: sideGate(D, GW, lw), foot: 0.6, onRoad: true, id: "ironmouth:westgate" });
+    const g = P.westGate, n = g.n + 1.45, sth = g.s - 1.45, L = Math.round((sth - n) * 4);   // between the drums' faces
+    const RN = Math.round((sth - (g.y - 1.5)) * 4), RS = Math.round((sth - (g.y + 1.5)) * 4);
+    items.push({ x: g.x, y: sth, s: gateSpan(L, RN, RS, lw), foot: 0.6, onRoad: true, id: "ironmouth:westgate" });
   }
   // the muster yard outside the west gate: tents round a fire, stakes, the Marshal's pennants
   items.push(...camp("crown", { W, px: Q.px, sun, x: 836.0, y: 626.0, r: 5.2, n: 7, seed: 41, id: "ironmouth:muster" }));

@@ -459,7 +459,7 @@ function itemsFor(W, px, sun) {
     if (Math.hypot(bp[0] - it.x, bp[1] - it.y) < 3.2) continue;                     // nor in the stopped breach
     const st = ["hide", "whole", "broken", "hide", "whole", "hide", "broken", "whole", "hide", "whole", "hide"][tn % 11]; tn++;
     const DR = { whole: [17, 0.3], hide: [15, 0.55], broken: [12, 0.85] }[st];
-    drums.push({ a: alongOf(it.x, it.y), r: 5, h: DR[0], top: "flat", ruin: DR[1], seed: 40 + tn, door: st === "whole" && tn % 2 === 0 });
+    drums.push({ a: alongOf(it.x, it.y), r: 6, h: DR[0], top: "flat", ruin: DR[1], seed: 40 + tn, door: st === "whole" && tn % 2 === 0 });
   }
   const RSTONE = CSTONE.map((c) => mix(c, [70, 76, 58], 0.22));       // the same courses, weathered and greened
   const gFront = gates.map((g) => ({ x: g.x, y: g.y, s: scaled(gateS(lw, RSTONE), px / 4), footY: g.y + 0.2 }));

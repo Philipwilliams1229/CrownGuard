@@ -106,7 +106,7 @@ const WINDOWS = [["marshal", [540, 970, 735, 1110]], ["kingsgate", [925, 480, 10
         if (!has) continue;
         for (const [ae, sg] of [[g0, -1], [g1, 1]]) {
           if (ae <= 0.05 || ae >= D.tot - 0.05) continue;
-          const [Xe] = scr(ae - sg * 0.05), dir = Math.sign(Xm - Xe) || 1;
+          const [Xe] = scr(ae + sg * 0.05), dir = Math.sign(Xm - Xe) || 1;
           let n = 0, bad = 0;
           for (const [k, v] of map) {
             if (v[4] !== 0) continue;

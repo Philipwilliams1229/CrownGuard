@@ -1445,8 +1445,10 @@ function outerPlan(W) {
   }
   const gaps = [], keep = [], items = [];
   for (const g of gates) {
-    const D = gateDims(g.hw, 1.15);
-    gaps.push([g.a - D.GH, g.a + D.GH]); keep.push([g.a - D.GH - 2.5, g.a + D.GH + 2.5]);
+    // a road crossing the wall slantwise: the gatehouse (turned to the road) takes more of the wall's length
+    const [A, B] = segAt(g.a), slant = Math.max(0.45, Math.abs(Math.sin(Math.atan2(B[1] - A[1], B[0] - A[0]) - g.ang)));
+    const D = gateDims(g.hw, 1.15), GHs = D.GH / slant;
+    gaps.push([g.a - GHs, g.a + GHs]); keep.push([g.a - GHs - 2.5, g.a + GHs + 2.5]);
     items.push({ x: g.x, y: g.y + 0.1, kind: "gate", ang: g.ang, hw: g.hw });
   }
   for (const [a0, a1] of waters) {

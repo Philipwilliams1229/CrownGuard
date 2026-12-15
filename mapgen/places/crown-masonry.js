@@ -290,7 +290,8 @@ export function curtain(W, pts, o) {
     let cap = Infinity; for (const s2 of sides) { const Zg = H(s2.x, s2.y) * LP; cap = Math.min(cap, Zg + (s2.Z - Zg) / 0.46); }
     const Ztop0 = Math.max(Math.min(Hmax * LP + hpD, cap), wMax + 8 * k4), Zbase = Hmin * LP, DR = clamp(d.ruin ?? 0);
     const Ztop = DR ? Math.max(Zbase + (Ztop0 - Zbase) * (1 - 0.35 * DR), wMax + 3 * k4) : Ztop0;
-    const jag = (t) => DR ? Math.round(h2(Math.floor(t * R0 * px / Math.max(2, 2 * k4)), 21, d.seed || 0) * DR * 6 * k4) : 0;
+    const jMax = Math.max(0, Math.floor(Ztop - wMax - 2 * k4));   // a broken rim never drops below the walks that meet it
+    const jag = (t) => DR ? Math.min(jMax, Math.round(h2(Math.floor(t * R0 * px / Math.max(2, 2 * k4)), 21, d.seed || 0) * DR * 6 * k4)) : 0;
     const cH = Math.max(2, Math.round(3 * k4)), bw = Math.max(3, Math.round(4 * k4)) / px;
     const sc = Zbase + (Ztop - Zbase) * 0.64, slitZ = [0.22, 0.72].map((f) => Zbase + (Ztop - Zbase) * f);
     const dset = (X, Y, ramp, t, dep, lk) => put(X, Y, rp(ramp, t), lk ?? clamp(t), piece, dep, 1);
