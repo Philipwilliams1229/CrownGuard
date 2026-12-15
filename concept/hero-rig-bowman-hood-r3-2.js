@@ -89,25 +89,25 @@ const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 
 
 // ---- stamps (hand-pixelled) ----
 // the head, three-quarter to screen-right. HOOD ROUND 3, OPTION 2 (art/briefs/crews-bowman-hood.md "# Round 3": the peaked
-// hood after the owner's ref 1, drawn our own way): a fuller hood whose top slopes up from the brow to a soft PEAK over the
-// back of the head; the cloth frames the WHOLE face window: the near side wide (lit fold, then a dark inner edge), a dark
+// hood after the owner's ref 1, drawn our own way): a fuller hood whose top slopes up from the brow to a soft, rounded PEAK
+// rising over the back of the crown; the cloth frames the WHOLE face window: the near side wide (lit fold, then a dark inner edge), a dark
 // inner rim over the brow, and on the FAR side (screen right) a 2-px band, dark inner edge then mid green, from the crown to
 // under the chin, where the two sides close round the neck. The face is a row taller: brow, lash, eye, a CHEEK row (the nose's
 // lit tip and its shade) and only then the rose mouth and the chin. The back drapes onto his shoulders as today, and the
 // chest's cowl (CHEST rows 0-3, one column wider each side; the stamp gained a column on the left, ax 6 -> 7) flares a
 // little onto them. Anchor col 9, row 11 (the collar) on the neck point N.
 export const HEAD = [
-  "..aaa.............",
-  ".aUUUaaaa.........",
-  ".aUUUUUQQaaaa.....",
-  ".aQUUQQQQQQQQaa...",
-  ".aQUQQQQqqqqqqQa..",
-  ".aQUQQQqssssssqQa.",
+  "...aa.............",
+  "..aUUaaa..........",
+  ".aUUUUUQaaaa......",
+  ".aQUUQQQQQQUaaa...",
+  ".aQUQQQQqqqqqqUa..",
+  ".aQUQQQqssssssqUa.",
   ".aQUQQqsaaSSaSqQa.",
   ".aQQQQqsCiSSiSqQa.",
-  ".aqQQQqsSSSSksqQa.",
-  ".aqQqQqsSSSmmSqQa.",
-  ".aqqQqqassSSSaqQa.",
+  ".aqQQQqsSSSSksQQa.",
+  ".aqQqQqsSSSmmSQQa.",
+  ".aqqQqqassSSSaQQa.",
   ".aqqqqqqqssqqqqQa.",
   "..aqqqqqq.........",
   "...aqqqq..........",

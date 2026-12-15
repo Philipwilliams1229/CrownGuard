@@ -111,8 +111,10 @@ export const HEAD = [
   ".aqqqqqsSSSmmSQa",
   ".aqqqqqassSSSaQa",
   ".aqqqqqqqssa....",
-  "..aqqqqq........",
-  "...aqqq.........",
+  "aUQqqqqq........",
+  "aUQQqqqq........",
+  "aQQqqqqa........",
+  ".aaqaaa.........",
 ];
 export const HEAD_AX = 9, HEAD_AY = 10;
 export const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? r.slice(0, 8) + "ssSSsSQa" : r));
@@ -305,7 +307,7 @@ export const drawSide = (sh, F, o = {}) => {
   sh.stamp(HIPS.slice(0, 7), P[0], P[1], 5, { ax: 6, ay: 5, ...COAT });
   sh.stamp(HIPS.slice(7), P[0] + hem, P[1] + 2, 5.02, { ax: 6, ay: 0, ...COAT });
   sh.stamp(CHEST, Cb[0], Cb[1], 5.1, { ax: 6, ay: 2, ...COAT });
-  sh.stamp(MANTLE, Cb[0], Cb[1], 1.6, { ax: 12, ay: 1 });
+  // sh.stamp(MANTLE, Cb[0], Cb[1], 1.6, { ax: 12, ay: 1 });
   // the head on N, its bob a beat late (the cowl's back is part of the head stamp)
   const hN0 = [Nb[0], Nb[1] + Math.round(cl((lag1.N[1] - N[1]) * 0.8, -1, 1))];
   sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: HEAD_AX, ay: HEAD_AY });
