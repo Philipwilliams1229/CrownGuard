@@ -47,6 +47,14 @@ run for Ysolde is `/Users/philiplago-williams/Desktop/CrownGuard/reference/pixel
 
 ## Phase 1: the design, front view only (cheap)
 
+**The owner's direction (2026-12-15, their words): "No have them start from the generations we had before. Plus
+ysolde as a reference for the style of our world."** So: NO fresh wide round. Phase 1 starts from the PixelLab images
+already made for this hero in the earlier rounds (round 3's fronts and the earlier looks A / B / C and the new takes:
+`reference/pixellab/out/heroes/`, `.shots/pxl_heroes_*`, the image ids in the shared notes). The approved battle-mage
+Ysolde (her locked front, PixelLab id `ee2a26a3-bfde-466a-a38b-54f55c93284f`, and her in-game frames in
+`art/heroes/ysolde-pixellab/frames/`) is THE style reference every hero is matched to: outline, palette weight,
+shading, proportions, size. Every narrowing edit gives Ysolde as the style image.
+
 As in the manager's brief: start from the owner's pick in round 3 if there is one (the manager tells you), else show
 the owner round 3's six for your hero again and ask which to start from. Narrowing rounds edit the picked image
 (`edit_image_pro_flash`, ~5 a try), front view only, at the game's size (64 x 64 canvas, the figure about as tall as

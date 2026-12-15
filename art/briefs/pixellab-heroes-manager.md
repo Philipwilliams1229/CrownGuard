@@ -74,6 +74,14 @@ this pass unless the owner says so. Large cutscene figures and portraits: LATER 
 
 ## Phase 1, per hero: the design, front view only (cheap)
 
+**The owner's direction (2026-12-15, their words): "No have them start from the generations we had before. Plus
+ysolde as a reference for the style of our world."** So: NO fresh wide round. Phase 1 starts from the PixelLab images
+already made for this hero in the earlier rounds (round 3's fronts and the earlier looks A / B / C and the new takes:
+`reference/pixellab/out/heroes/`, `.shots/pxl_heroes_*`, the image ids in the shared notes). The approved battle-mage
+Ysolde (her locked front, PixelLab id `ee2a26a3-bfde-466a-a38b-54f55c93284f`, and her in-game frames in
+`art/heroes/ysolde-pixellab/frames/`) is THE style reference every hero is matched to: outline, palette weight,
+shading, proportions, size. Every narrowing edit gives Ysolde as the style image.
+
 Goal: the owner approves ONE front-facing design before any animation is made.
 1. Start from round 3 (`pxl_heroes_round3.html`). If the owner has already named a pick ("Aldric new 2"), go straight
    to step 3.
