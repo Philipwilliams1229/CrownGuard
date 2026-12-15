@@ -252,7 +252,7 @@ const FAR_REST = [0.12, 0.95, 0];
 const watchman = (body, u = 0, ga = -0.04, shd = 0) => {
   const p = stand({ ...CSTAND, ...body }), s = R.solve(p, BONES), hx = Math.round(s.N[0]);
   // the eyepiece at his eye: the near fist just ahead of it, the far fist under the barrel (the glass is 15 px drawn out)
-  const d = [Math.cos(ga), Math.sin(ga)], eye = [hx + 4.6, s.C[1] - 6.4];
+  const d = [Math.cos(ga), Math.sin(ga)], eye = [hx + 4.2, s.C[1] - 7.8];
   const nearEye = [eye[0] + d[0] * 1.6 - d[1] * 0.6, eye[1] + d[1] * 1.6 + d[0] * 0.6];
   const farEye = [eye[0] + d[0] * 10.5 - d[1] * 1.8, eye[1] + d[1] * 10.5 + d[0] * 1.8];
   const e = R.EASE.io(u);
