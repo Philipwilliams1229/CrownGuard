@@ -9,7 +9,7 @@
 // signature colour, with the bag), a drab olive coat belted and skirted to mid thigh, a leather satchel of charges on the
 // near hip, its strap across the chest, dark breeches and tall boots. He holds a black iron charge, fuse sputtering.
 // THE ALCHEMIST (variant "alch": the Alch clips, the `alch` look): the same man and the same moves, his own head (a
-// rounded chaperon twisted with gold, a grey beard) and a green glass FLASK for a charge (no fuse); green coat, gold belt.
+// rounded chaperon twisted with gold, a white beard) and a green glass FLASK for a charge (no fuse); green coat, gold belt.
 //
 // CLIPS (the hall's own names and timing): idle 4 f / 2200 ms (the followers' middle ground: a breath, the bag sways, a
 // blink; newcrews.js scales the old 8-frame index onto it); throw 14 f / 1500 ms, hit 7/13 (0.54): the hold, a glance at
@@ -41,7 +41,7 @@ export const LEGEND = {
   e: "#2a2024", E: "#4a3a34",
   // leather: the satchel, its strap
   l: "#3e2e2a", L: "#6e4e3a", b: "#8c6c56",
-  // skin, the eye (glint, iris), the rose mouth, hair (the alchemist's beard: greys)
+  // skin, the eye (glint, iris), the rose mouth, the bombardier's hair
   s: "#b27a62", S: "#e2aa84", k: "#f0c69c", C: "#c4bda9", i: "#4a3428", m: "#a85a56", h: "#2a1e1e", H: "#4a3026",
   // breeches, boots
   p: "#2a282c", P: "#454045", t: "#625b5c", j: "#1c1a1c", J: "#3a2e2a", q: "#58463a",
@@ -51,14 +51,17 @@ export const LEGEND = {
   // the throw's smear (bright, then dim)
   V: "#fff3d2", T: "#b8ac90",
   w: "#2c5640", W: "#4a9468", x: "#8ad0a0", Y: "#e8fff0", K: "#a88a68",
+  // the alchemist's WHITE hair and beard (owner, round 5: "make his beard white again"): light / body / shade, a step
+  // lighter than today's figure's #b8b0a4 so it reads white at 1x under the tinted line
+  c: "#f2ede4", d: "#d4cec4", n: "#9e978e",
 };
 const look = (o) => ({ ...LEGEND, ...o });
 export const LOOKS = {
   base: look({}),
-  // the Gold Works' alchemist: a deep green chaperon (the cap's letters), a green coat, a gold belt, grey hair and beard,
-  // a cream neckcloth (the red letters), dark grey boots
+  // the Gold Works' alchemist: a deep green chaperon (the cap's letters), a green coat, a gold belt, a cream neckcloth (the
+  // red letters), dark grey boots; his white hair and beard are their own letters (c / d / n in LEGEND)
   alch: look({ u: "#1a3226", U: "#2c4a38", y: "#456a50", f: "#2a4a36", F: "#427056", v: "#62946e", e: "#9c7426", E: "#d8ac40",
-    r: "#8c8470", R: "#b8b098", X: "#d8d0b4", h: "#6e6a66", H: "#a8a29a", j: "#1c1c22", J: "#34343c", q: "#4c4c56" }),
+    r: "#8c8470", R: "#b8b098", X: "#d8d0b4", j: "#1c1c22", J: "#34343c", q: "#4c4c56" }),
 };
 export const FX = "ZOVT";   // the sparks as the slow match takes the fuse, and the throw's smear, fly free
 const TAU = Math.PI * 2;
@@ -89,20 +92,21 @@ const HEAD = [
   "..asssSSa....",
 ];
 // the alchemist's head: a rounded chaperon (a gathered puff, its folds in shadow) over a padded roundlet twisted with
-// gold, its short tail hanging behind to the ear; grey hair, a grey beard round the jaw
+// gold, its short tail hanging behind to the ear; WHITE hair at the roundlet's edge and a white beard round the jaw (its own
+// letters c / d / n, so the beard is white in every look and the bombardier's hair letters h / H never touch it)
 const HEAD_ALCH = [
   "....aaaaa....",
   "..aayUUyUa...",
   ".ayUUUuUUUa..",
   "aGUgUUGgUUGa.",
   "auGuuuGuuuGa.",
-  "auhhsssssssa.",
-  "auhhsaaSSaSa.",
-  ".ahhsCiSSiSka",
-  ".ahHsSSHmmHa.",
-  ".ahHHHHHHHa..",
-  "..aHHhHHHa...",
-  "...asshHa....",
+  "aucdsssssssa.",
+  "audnsaaSSaSa.",
+  ".adnsCiSSiSka",
+  ".adcsSSdmmda.",
+  ".adccddddna..",
+  "..addnddna...",
+  "...assnda....",
 ];
 const HEAD_AX = 6, HEAD_AY = 11;
 const blinkOf = (rows, j) => rows.map((r, k) => (k === j ? r.slice(0, 5) + "sSSsSka" : r));
