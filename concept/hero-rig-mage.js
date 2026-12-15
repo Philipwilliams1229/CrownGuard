@@ -220,11 +220,30 @@ const TIPS = {
   ],
 };
 // ---- THE LONG BEARDS (crews round 5, the owner: "itd be funny to make his beard get longer from base level to fully
-// leveled"): level 3's beard stays as it is; the PATHS (tier 4, clips ...P) wear it a step longer, down over the belt to
-// a point; the FINALS (tier 5, clips ...F) the comic one: TUCKED into the belt (the belt drawn over it) and bursting out
-// below it in a big bush that hangs to the knees and ends in a curl. Each is hand-pixelled rows (anchor col 6, as
-// BEARDS), hung row by row: a row's x follows the swing (more toward the tip), and a LIFT folds the rows up (the tip
-// rises). The path's whole beard swings from the chin; the final's bib stays tucked and its bush swings from the belt.
+// leveled"; round 6: "the final is too long. Make the path length the final length, and give me a middle ground between 3
+// and path"): level 3's beard stays as it is; the PATHS (tier 4, clips ...P) wear it a step longer, a few rows past the
+// belt (MBEARD); the FINALS (tier 5, clips ...F) the longest, to mid-thigh (PBEARD). Each is hand-pixelled rows (anchor
+// col 6, as BEARDS), hung row by row from the chin: a row's x follows the swing (more toward the tip), and a LIFT folds
+// the rows up (the tip rises).
+const MBEARD = [
+  "...ahWWHWHa..",
+  "...aHWWHWha..",
+  "...aHWHWWha..",
+  "...aWWHWHha..",
+  "...aWHWWHha..",
+  "....aWHWHha..",
+  "....aWWHWha..",
+  "....aHWWHa...",
+  "....aWHWha...",
+  "....aWWHha...",
+  "....aHWHWa...",
+  "...aWHWWHa...",
+  "...aWWHWha...",
+  "....aHWHa....",
+  "....aWHWa....",
+  ".....aWa.....",
+  ".....aa......",
+];
 const PBEARD = [
   "...ahWWHWHa..",
   "...aHWWHWha..",
@@ -250,28 +269,6 @@ const PBEARD = [
   "......aWa....",
   "......aa.....",
 ];
-// the final's bib (chin to the belt: as many rows as the pose puts between them; the first four are level 3's)
-const FBIB = ["...ahWWHWHa..", "...aHWWHWha..", "...aHWHWWha..", "...aWWHWHha.."];
-const FBIB_FILL = ["...aWHWWHha..", "...aHWWHWha.."];
-// the bush below the belt
-const FBUSH = [
-  "....aWHWha...",
-  "...aWWHWHha..",
-  "..aWWHWWHhha.",
-  "..aWHWWHWHha.",
-  ".aWWHWWHWHhha",
-  ".aWHWWHWWHha.",
-  "..aWHWWHWhha.",
-  "..aWWHWHWha..",
-  "...aWHWWHa...",
-  "...aHWHWha...",
-  "....aWHWa....",
-  "....ahWHa....",
-  ".....aWa.....",
-  "....aWHa.....",
-  "...aWaa......",
-  "...aa........",
-];
 // the swing of each clip (tip's x px, + ahead / - back; lift 0..1 folds the beard up), scaled by the tier's `amp`
 const CAST_DX = [0, 0.5, 1, 1.5, 2, 2.5, 2.5, -1.5, 3.5, 4.5, 3, 1.5, 0.5, 0];
 const CAST_LIFT = [0, 0, 0.05, 0.1, 0.1, 0.15, 0.15, 0, 0.35, 0.45, 0.3, 0.12, 0.04, 0];
@@ -295,15 +292,7 @@ const hang = (rows, dx, lift, x0 = 0) => {
 };
 const longBeard = (sh, tier, nx, ny, P, p, ph, kind) => {
   const sw = beardSwing(kind, ph, p);
-  if (tier === 4) { hairStamp(sh, hang(PBEARD, sw.dx * 0.8, sw.lift * 0.8), 0, nx, ny, BEARD_Z); return; }
-  // the bib: chin to the belt's bottom row, slanting from the head to the belt; under the near arm, the belt over it
-  const chin = Math.round(sh.gy(ny + 1) - 0.0001), bb = Math.round(sh.gy(P[1]) - 0.0001), nb = Math.max(4, bb - chin + 1);
-  const bx = Math.round(P[0]) - nx;
-  const bib = Array.from({ length: nb }, (_, j) => (j < FBIB.length ? FBIB[j] : FBIB_FILL[j % 2]));
-  hairStamp(sh, bib.map((r, j) => ({ r, x: Math.round(bx * j / Math.max(1, nb - 1)), y: j })), 0, nx, ny, 6.9);
-  sh.stamp(BELT, P[0], P[1], 6.95, { ax: 4, ay: 3 });   // tucked: the belt over the bib
-  // the bush bursting out under the belt, over the near arm's sleeve (never over a hand)
-  hairStamp(sh, hang(FBUSH, sw.dx * 1.25, sw.lift, bx), nb, nx, ny, BEARD_Z);
+  hairStamp(sh, hang(tier === 4 ? MBEARD : PBEARD, sw.dx * (tier === 4 ? 0.7 : 0.8), sw.lift * (tier === 4 ? 0.7 : 0.8)), 0, nx, ny, BEARD_Z);
 };
 const BEARD_Z = 7.32;
 // hung rows -> one stamp, the navy line closed round every row that moved (no hair pixel left touching the air)
