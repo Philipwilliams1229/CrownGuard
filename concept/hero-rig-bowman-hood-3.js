@@ -51,6 +51,8 @@ export const LEGEND = {
   w: "#33221a", W: "#5c3f2e", B: "#7d573c", d: "#33221a", D: "#5c3f2e", h: "#7d573c", c: "#8f8a8c", C: "#c4bda9", b: "#d0ad7c", x: "#b3c0ce", z: "#c4bda9", Z: "#a04a3f",
   // skin, his eye, the rose mouth
   s: "#b27a62", S: "#e2aa84", k: "#f0c69c", i: "#4a3428", m: "#a85a56",
+  // his hair under the set-back hood (dark / body / light), mid brown, dark enough to stand off the forehead
+  y: "#4e3422", Y: "#7a5434", T: "#a07848",
   // trousers and boots
   p: "#2f2b2e", P: "#544a4a", t: "#72655f", j: "#2a1e1c", J: "#4e3626", l: "#6e4e36",
 };
@@ -93,22 +95,28 @@ const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 
 // shorten it ... still clearly be a hood"): no pointed tail; the cowl's back is a short ROUNDED hood two pixels behind
 // his head, rising off the crown and curving down onto his shoulders (rows 10-11 hang below the collar, over the chest's
 // cowl: one cloth, no line). Anchor col 9, row 9 (the collar) on the neck point N.
+// OPTION 3, SET BACK (art/briefs/crews-bowman-hood.md, round 2): today's cowl worn pushed back on the head. Its front
+// edge (a lit rolled rim, U) runs from the crown down behind the temple to the jaw, so the forehead (a row more of it)
+// and a band of brown hair (y Y T) show over the face; the cloth's bulk rides the back of the skull
+// and the nape, a column further back than today. The face below the forehead is today's, pixel for pixel (lash,
+// glint, iris, rose mouth, blink). One row taller than today; anchor col 9, row 10 (the collar) on the neck point N.
 export const HEAD = [
-  ".....aaaaaa.....",
-  "...aaUUUUQQa....",
-  "..aUUUUQQQQQa...",
-  ".aQUqQQQQQQQQa..",
-  ".aqQqQQqssssssa.",
-  ".aqQqQqsaaSSaSa.",
-  ".aqQqqqsCiSSiSka",
-  ".aqqqqqsSSSmmSa.",
-  ".aqqqqqassSSSa..",
-  ".aqqqqqqqssa....",
-  "..aqqqqq........",
-  "...aqqq.........",
+  "....aaaa........",
+  "..aaUUUUaaaaa...",
+  ".aUUUQQUTTTYYa..",
+  "aQUqQQQUTYYyyya.",
+  "aqQqQQQUysssssa.",
+  "aqQqQqUyssssssa.",
+  "aqQqQUysaaSSaSa.",
+  "aqQqqUysCiSSiSka",
+  "aqqqqqUsSSSmmSa.",
+  "aqqqqqqassSSSa..",
+  "aqqqqqqqqssa....",
+  ".aqqqqqq........",
+  "..aqqqq.........",
 ];
-export const HEAD_AX = 9, HEAD_AY = 9;
-export const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? r.slice(0, 8) + "ssSSsSka" : r));
+export const HEAD_AX = 9, HEAD_AY = 10;
+export const HEAD_BLINK = HEAD.map((r, j) => (j === 7 ? r.slice(0, 8) + "ssSSsSka" : r));
 const CHEST = [
   ".aaqQUUQqaa..",
   "aqQQUUUQQqqa.",

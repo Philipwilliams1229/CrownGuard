@@ -199,17 +199,20 @@ export const drawSide = (sh, F, o = {}) => {
   if (Wt) {
     const gl = cl(p.gl || 0, 0, 1), ga = p.ga ?? 0.62, u = [Math.cos(ga), Math.sin(ga)], nv = [u[1], -u[0]];
     const EYE = 2.4, DRAW = 1.4 + 3.8 * gl, BAR = 7.6, grip = R.lerp(1.2, 1.6, gl);
-    const e = [hdN[0] - u[0] * grip + nv[0] * 0.6, hdN[1] - u[1] * grip + nv[1] * 0.6];
+    // (round 7: at rest the glass lies where the pose puts it, `gAt` = its eyepiece end, `gz` its depth: tucked under
+    // the arm or sloped on the shoulder, never held at the belt; otherwise the near fist holds the eyepiece)
+    const e = p.gAt ? [p.gAt[0], p.gAt[1]] : [hdN[0] - u[0] * grip + nv[0] * 0.6, hdN[1] - u[1] * grip + nv[1] * 0.6];
+    const gz = (p.gz ?? 7.5) - 7.5;
     const at = (d) => [e[0] + u[0] * d, e[1] + u[1] * d];
     const Lt = EYE + DRAW + BAR, f = at(Lt);
-    sh.tube([e, at(EYE + 0.4)], 1.1, "BYY", 7.5, { lit: () => true });
-    if (DRAW > 0.6) sh.tube([at(EYE), at(EYE + DRAW + 0.4)], 1.45, "bBY", 7.51, { lit: () => true });
-    sh.tube([at(EYE + DRAW), f], 2.05, "bBY", 7.52, { lit: () => true });
+    sh.tube([e, at(EYE + 0.4)], 1.1, "BYY", 7.5 + gz, { lit: () => true });
+    if (DRAW > 0.6) sh.tube([at(EYE), at(EYE + DRAW + 0.4)], 1.45, "bBY", 7.51 + gz, { lit: () => true });
+    sh.tube([at(EYE + DRAW), f], 2.05, "bBY", 7.52 + gz, { lit: () => true });
     // the hood at the lens end: a slightly wider dark ring
-    sh.tube([at(Lt - 1.3), f], 2.3, "bbB", 7.53, { lit: () => true });
+    sh.tube([at(Lt - 1.3), f], 2.3, "bbB", 7.53 + gz, { lit: () => true });
     // a band round the barrel near its back, and the lit lens in the end
-    for (const k of [-1, 0, 1]) sh.dot(...at(EYE + DRAW + 2.2).map((v, i) => v + nv[i] * k), "b", 7.54);
-    for (const k of [-0.5, 0.5]) sh.dot(...[f[0] - u[0] * 0.6 + nv[0] * k, f[1] - u[1] * 0.6 + nv[1] * k], "c", 7.55);
+    for (const k of [-1, 0, 1]) sh.dot(...at(EYE + DRAW + 2.2).map((v, i) => v + nv[i] * k), "b", 7.54 + gz);
+    for (const k of [-0.5, 0.5]) sh.dot(...[f[0] - u[0] * 0.6 + nv[0] * k, f[1] - u[1] * 0.6 + nv[1] * k], "c", 7.55 + gz);
     marks.lens = [f[0] + u[0], f[1] + u[1]];
   }
   // the near arm over it all
@@ -248,7 +251,23 @@ const clerk = (body, near) => {
 };
 // The watchman: `u` 0..1 brings the glass from his belt to his eye, `ga` its angle there (0 level, minus = raised), `sh`
 // 0..1 puts the far hand to his brim.
-const FAR_REST = [0.12, 0.95, 0], REST_GA = -0.8;
+const FAR_REST = [0.12, 0.95, 0];
+// The two carries at rest (REST_MODE): "tuck", the shut glass clamped under his near arm, lying back along his ribs with
+// the lens end out past his back, the arm hanging easy over it; "shoulder", sloped back over his near shoulder like a
+// pike at the slope, his fist at the eyepiece by the collar, the lens end out behind his head. Each with the in-between
+// it swings through on the way to the eye (up and over the top: never down past his middle).
+export const REST_MODE = "tuck";
+const RESTS = {
+  tuck: {
+    pose: (s, sw) => ({ aN: aim(s.sN, [s.C[0] - 2.2, s.P[1] - 2.4]), ga: Math.PI - 0.2 + sw, gAt: [s.C[0] + 3.6, s.C[1] + 2.2], gz: 7.5 }),
+    mid: (s, hx) => ({ aN: aim(s.sN, [hx + 5.8, s.C[1] - 3.2]), ga: -1.05, gz: 7.5 }),
+  },
+  shoulder: {
+    pose: (s, sw) => ({ aN: aim(s.sN, [s.C[0] + 3.6, s.C[1] + 2]), ga: -2.55 - sw * 0.5, gz: 5.9 }),
+    mid: (s, hx) => ({ aN: aim(s.sN, [hx + 5.8, s.C[1] - 3.2]), ga: -1.05, gz: 7.5 }),
+  },
+};
+const REST = RESTS[REST_MODE];
 const watchman = (body, u = 0, ga = -0.04, shd = 0, chest = false) => {
   const p = stand({ ...CSTAND, ...body }), s = R.solve(p, BONES), hx = Math.round(s.N[0]);
   // the eyepiece at his eye: the near fist just ahead of it, the far fist under the barrel (the glass is 15 px drawn out)
@@ -258,13 +277,16 @@ const watchman = (body, u = 0, ga = -0.04, shd = 0, chest = false) => {
   const e = R.EASE.io(u);
   // (chest: the raise's first and the lowering's last in-between leave from / come back to the chest carry below)
   p.aN = mixA(chest ? aim(s.sN, [s.C[0] + 7.5, s.C[1] + 7]) : aim(s.sN, [s.P[0] + 4, s.P[1] - 2]), aim(s.sN, nearEye), e);
-  p.gl = cl(u * 1.5, 0, 1); p.ga = R.lerp((chest ? REST_GA : 0.62) + (p.gsw || 0), ga, e);
-  // at rest (owner, round 6: "Let's not have him hold it from his groin"): the shut glass carried like a baton, his near
-  // fist at the eyepiece above the belt, the tube pointing up and forward in front of his chest. (Only at u = 0 exactly:
-  // the approved glass clip's raise keeps its own path from the hip.)
-  if (u <= 0) { p.aN = aim(s.sN, [s.C[0] + 7.5, s.C[1] + 7]); p.ga = REST_GA + (p.gsw || 0); }
+  p.gl = cl(u * 1.5, 0, 1); p.ga = R.lerp((chest ? 0 : 0.62) + (p.gsw || 0), ga, e);
   const fu = cl((u - 0.3) / 0.7, 0, 1);
   p.aF = mixA(FAR_REST, aim(s.sF, farEye), R.EASE.io(fu)); p.two = u > 0.45 ? 1 : 0;
+  // at rest (owner, rounds 5 and 6: not at the groin, not upright before the chest): REST.pose puts the shut glass well
+  // above the belt and off his front; the raise's first and the lowering's last in-between (chest) swing it through
+  // REST.mid on the way to / from the eye. The look-through itself (u > 0, not chest) is untouched.
+  if (u <= 0 || chest) {
+    const r = u <= 0.02 ? REST.pose(s, p.gsw || 0) : REST.mid(s, hx);
+    p.aN = r.aN; p.ga = r.ga; p.gl = r.gl ?? 0; p.gAt = r.gAt; p.gz = r.gz; p.aF = FAR_REST; p.two = 0;
+  }
   // the far hand up to the brim, shading his eyes, close before his face
   if (shd > 0) { p.aF = mixA(FAR_REST, aim(s.sF, [hx + 8, s.C[1] - 8.6]), shd); p.aF[1] *= 1 - 0.38 * Math.sin(Math.PI * shd); p.shade = shd > 0.35 ? 1 : 0; }
   return p;

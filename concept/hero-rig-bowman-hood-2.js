@@ -94,21 +94,23 @@ const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 
 // his head, rising off the crown and curving down onto his shoulders (rows 10-11 hang below the collar, over the chest's
 // cowl: one cloth, no line). Anchor col 9, row 9 (the collar) on the neck point N.
 export const HEAD = [
-  ".....aaaaaa.....",
-  "...aaUUUUQQa....",
-  "..aUUUUQQQQQa...",
-  ".aQUqQQQQQQQQa..",
-  ".aqQqQQqssssssa.",
-  ".aqQqQqsaaSSaSa.",
-  ".aqQqqqsCiSSiSka",
-  ".aqqqqqsSSSmmSa.",
-  ".aqqqqqassSSSa..",
-  ".aqqqqqqqssa....",
-  "..aqqqqq........",
-  "...aqqq.........",
+  "......aaaaaa......",
+  "....aaUUUUQQaa....",
+  "...aUUUUQQQQQQa...",
+  "..aQUqQQqqqqqqqa..",
+  ".aqQQqUUUUUUUUUUa.",
+  ".aqQQqUQQQQQQQQQa.",
+  ".aqQQqUQsaaSSaSa..",
+  ".aqQqqUQsCiSSiSka.",
+  ".aqqqqUQsSSSmmSa..",
+  ".aqqqqQUassSSSa...",
+  ".aqqqqQQQQssa.....",
+  "..aqqqqqq.........",
+  "...aqqqq..........",
+  "....aqqq..........",
 ];
-export const HEAD_AX = 9, HEAD_AY = 9;
-export const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? r.slice(0, 8) + "ssSSsSka" : r));
+export const HEAD_AX = 10, HEAD_AY = 10;
+export const HEAD_BLINK = HEAD.map((r, j) => (j === 7 ? r.slice(0, 9) + "ssSSsSka" + r.slice(17) : r));
 const CHEST = [
   ".aaqQUUQqaa..",
   "aqQQUUUQQqqa.",
