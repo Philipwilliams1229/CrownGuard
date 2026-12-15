@@ -648,7 +648,7 @@ published with publish_files, all files but the webmanifests, vp.html, privacy.h
   the heroes and followers draw with the tinted one-pixel line, not the navy one (build-hero-sheets.mjs `TINT`; face marks
   stay navy). Then (2026-12-15: Osric's "too red, do a darker brown", the same on Hale's blue and Ysolde, "that dark brown
   red color shows up alot") the line keeps the part's own hue, much darker, its red cut hard and no plum ink (`tintOf`);
-  Aldric's visor slit is its own black letter `v` in his helm stamps. Owner: "yeah thats FLIPPIN fantastic" (approved). The crews (bowman first) still draw navy until the owner says. Page: private Artifact "Crownguard: the heroes
+  Aldric's visor slit is its own black letter `v` in his helm stamps. Owner: "yeah thats FLIPPIN fantastic" (approved). The crews joined on 2026-12-15 (owner: "go ahead and update the design doc and then apply this to the tower crew"): `TINT` is every hero, follower and crewman; the rule lives in `scripts/lib/tint-line.mjs`, and review renders take `tint=1` (hero-style-render.mjs). Page: private Artifact "Crownguard: the heroes
   with the old-style lines" (https://claude.ai/artifact/5H2P9CHLddS9HGCbBtTGAw; `node scripts/hero-lines-page.mjs
   before=<dir of the old newheroes modules> out=...`). `scripts/crew-tint-line.py` does it to any render for a comparison.
 - **Not wired / weaker than the old figures:** Wren shoots level (no per-angle aim); Ysolde's bolt leaves her NEW crystal

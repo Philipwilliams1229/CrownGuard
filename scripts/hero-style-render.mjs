@@ -1,5 +1,5 @@
 // The hero style round (art/briefs/hero-style.md): renders one option (a hand-pixelled grid module) with no browser.
-//   node scripts/hero-style-render.mjs mod=concept/hero-r1-aldric-a.js tag=aldric_a [zoom=6]
+//   node scripts/hero-style-render.mjs mod=concept/hero-r1-aldric-a.js tag=aldric_a [zoom=6] [tint=1] [look=<crew look>]
 //   node scripts/hero-style-render.mjs fig=knight tag=aldric_today [clips=idle,walk,attack]   (TODAY: the game's figure)
 // A module exports LEGEND ({ char: "#rrggbb" }) and CLIPS ({ idle: { ms, frames: [grid, ...] } }); see concept/hero-r1-kit.js.
 // Writes to .shots/:
@@ -37,7 +37,10 @@ if (q.fig) {
   clips[cn] = { ms: clip.ms, frames: raw.map((f) => { const d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const sx = x + x0, sy = y + y0; if (sx < 0 || sy < 0 || sx >= f.w || sy >= f.h) continue; for (let c = 0; c < 4; c++) d[(y * w + x) * 4 + c] = f.data[(sy * f.w + sx) * 4 + c]; } return { w, h, data: d }; }) };
   }
 } else {
-  const M = await import(`${ROOT}/${q.mod}?${Date.now()}`);
+  let M = await import(`${ROOT}/${q.mod}?${Date.now()}`);
+  // tint=1: the game's tinted line (scripts/lib/tint-line.mjs), exactly as build-hero-sheets.mjs makes it; look=<name> a crew's look
+  if (q.tint) M = { ...M, ...(await import(ROOT + "/scripts/lib/tint-line.mjs")).tintModule(M) };
+  if (q.look && M.LOOKS && M.LOOKS[q.look]) M = { ...M, LEGEND: { ...M.LEGEND, ...M.LOOKS[q.look] } };
   for (const [name, clip] of Object.entries(M.CLIPS)) {
     const W = clip.frames[0][0].length, H = clip.frames[0].length, frames = [];
     clip.frames.forEach((g, fi) => {

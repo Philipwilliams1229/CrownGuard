@@ -29,7 +29,7 @@ the owner's pick: round 9 version 3 with the thin T visor). Look at both before 
 | Size | 48-56 wide, 63 tall | about 30 wide, 49 tall to the top of the head (plumes, hats, staffs above that); grid 34 x 56 |
 | Build | 3 heads tall, a big head for the face | about 5 heads tall, a small head (9-10 wide), grown-up and solid |
 | Face | the main read: brows, lids, a mouth | none, or nearly: a closed helm, or a few flat skin pixels in shadow |
-| Line | tinted per material, soft | ONE very dark navy line, `#050824`, 1 px, round the outside and between every part |
+| Line | tinted per material, soft | 1 px round the outside and between every part; drawn navy `#050824`, shown in the game as a dark shade of each part's own colour (rule 2) |
 | Tones | 5-6 a material, blended | 3-4 a material, flat, hard edges, no dithering |
 | Shading | an even bevel round each part | dark-leaning; light in small hand-placed patches on the upper left |
 | Told apart by | the face | silhouette, gear and one or two colours |
@@ -38,14 +38,21 @@ the owner's pick: round 9 version 3 with the thin T visor). Look at both before 
 
 1. **The grid is 34 x 56.** The body stands about 49 tall on the last row; hats, plumes, bows and staff heads may
    use the rows above. About 30 wide including what is carried. One art pixel must matter: no 1-px noise.
-2. **The line** is `#050824`, 1 px. It goes round the whole figure AND between every part that overlaps another
-   (arm over body, plate over plate, belt over cloth). About 35-40% of a figure's pixels are line. Never black,
-   never a second line colour. **In the GAME the line is tinted** (owner, 2026-12-14, after
-   seeing the five heroes both ways: "i like that better! lets swap them and their followers"): artists still draw the
-   navy `a`; `scripts/build-hero-sheets.mjs` (`TINT`) redraws every line pixel as a tinted line (the dark of the part it
-   borders in its own hue, with no red cast: 2026-12-15, "that dark brown red color ... doesnt look good"; lighter on
-   the sunny upper-left edge), and keeps small enclosed
-   islands of line (eyes, lashes, brows, a visor slit) navy. So draw the line in navy and the build tints it.
+2. **The line** is 1 px, round the whole figure and between parts of DIFFERENT materials (skin on cloth, steel on
+   cloth, a weapon on anything). About 35-40% of a still figure's pixels are line.
+   - **In the game it is TINTED, not navy** (owner, 2026-12-14/15, after the five heroes side by side: "i like that
+     better!", then "yeah thats FLIPPIN fantastic"): each line pixel is a much darker shade of the part it borders, in
+     that part's own hue, with its red cut hard and no plum ink (steel gets a neutral dark grey, brown a dark umber,
+     blue a deep blue, violet an indigo; "that dark brown red color ... doesnt look good on most of them"), a step
+     lighter on the sunny upper-left outer edge. The part a line pixel borders is its right / lower neighbour first,
+     then left, then above.
+   - **Artists still draw it as the navy `a` (`#050824`)**, one colour, never black, never a second line colour.
+     `scripts/lib/tint-line.mjs` turns it into the tinted line when the game data is built (`scripts/build-hero-sheets.mjs`,
+     every hero, follower and crewman) and in review renders (`node scripts/hero-style-render.mjs mod=... tint=1`), so
+     always judge and show figures with `tint=1`.
+   - **Face marks stay navy:** a small island of line (up to 10 px) that touches no empty pixel: eyes, lashes, brows,
+     a mouth line. A mark that must read black and joins the outline (Sir Aldric's visor slit, the owner: "make
+     aldrics slit in his helm black") is its own LEGEND letter, not `a` (Aldric's `v`, `#08080c`).
 3. **Tones:** every material has a dark, a body and a light tone; metal adds one glint. The figure leans DARK:
    mostly dark and body tones, light only in small irregular patches on the upper left of each part, a glint once
    per plate. No even bevels, no gradients, no dithering, no texture.

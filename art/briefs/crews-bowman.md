@@ -129,3 +129,11 @@ lower (`mistressGlove`); the priest needs `LIGHT[clip][frame]` passed through fo
 pitch and chip points move (table in the builder's report: builders.js / buildanim.js); the engineer's hands sit at chin height on
 handles built for a taller man; the drummer and herald map `role[:b][:gold]` to gear clips + looks. Kit wishes: promote `reachFor`
 / `intent` (engineer), `shiftNear`, `flagsAt` to the rig kit; `hero-rig-play.py` needs the tag `rig<name>` (the brief should say so).
+
+## Round 4: the heroes' new lines on the crews (2026-12-15)
+
+Owner: "go ahead and update the design doc and then apply this to the tower crew". The tinted line (art/CHARACTER-DESIGN.md
+rule 2) moved into `scripts/lib/tint-line.mjs`; build-hero-sheets.mjs `TINT` now covers every crew (the bowman in the game;
+heroes' and followers' data byte-identical), and `hero-style-render.mjs tint=1 [look=<name>]` renders reviews with it.
+Page: round `r4_` on the same Artifact (version 1797293503-78e8), words `crews-draw-r4-words.json`, map `crews-draw-r4-pics.json`,
+renders tagged `t4_<name>` (looks `t4L_<name>_<look>`). The hall composites of round 3 were navy and are left out.

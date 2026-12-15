@@ -25,6 +25,10 @@ they are; only the people change. One Opus artist a figure, all at once, checked
 - The owner reviews on a DRAW-ON page and rings frames; expect notes frame by frame. Make every frame of a work clip read
   on its own at 4x before you report, and check every frame at 1x too.
 
+**The line (2026-12-15):** draw it in navy `a` as always; the game shows it TINTED (a dark shade of each part's own
+colour, art/CHARACTER-DESIGN.md rule 2). Render your review shots with `tint=1`
+(`node scripts/hero-style-render.mjs mod=concept/hero-rig-<name>.js tag=<tag> tint=1`) so you judge what the game draws.
+
 ## What every crewman is
 - Today's figure REMASTERED in the new style (no options round), at SOLDIER size (~41 body rows; casters may keep a
   little more for a hat or staff head), lit upper left, three tones a material, the navy line. Fix the weak spot named
