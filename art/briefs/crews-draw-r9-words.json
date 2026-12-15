@@ -5,9 +5,8 @@
  "eyebrow": "Crownguard tower crews, round 9: the rest of the crew",
  "h1": "The rest of the crew, back for your notes",
  "intro": [
-  "Your notes on the rest of the crew didn't reach me: the last page only showed the bowman, the mage and the watchman, so there was nowhere to mark the others. Here they all are again, the same pictures as round 4 (none of them has changed since), plus the alchemist's white beard from round 5.",
-  "Today on the left, new on the right in each playing picture, at half speed; the strips show every frame for drawing on. Draw or write under any picture, then press Send to Claude on each one you marked. A plain 'good' on a picture signs that crewman off.",
-  "Signed off already: the bowman (in the game), the mage, the falconer's face, the watchman's glass. None of these men goes into the game until you sign him off."
+  "The whole crew below is signed off (you said they're all good), and I'm putting them into the game now. First, the bowman's hood as you picked it, which is what you were looking for.",
+  "Below the hood: the rest of the crew as you signed them off (the same pictures as round 4; the alchemist's white beard from round 5). Today on the left, new on the right in each playing picture. You can still draw on any of them if something bothers you once you see them on the halls."
  ],
  "checks": [
   [
@@ -29,13 +28,30 @@
    "Every new crewman is a soldier's size, like the bowman, so they stand a little lower and smaller on their halls."
   ]
  ],
- "asks": [
-  "Which of these crewmen are signed off? Draw or write on any that are not.",
-  "The priest's tall two-peaked hat still reads a bit like a bishop's mitre (it carries no symbol). Keep it, or a plainer hood or cap?",
-  "The engineer's hands sit at his chin on the machines: leave it, or lower the handles on the catapult and Bladewheel?",
-  "The falconer's hawk looks big on her. Shrink it a little?"
- ],
+ "asks": [],
  "sections": [
+  {
+   "title": "The bowman's hood, as you picked it (in the game now)",
+   "text": [
+    "You wrote: \"ok 2 but make it 1 or 2 pixels less wide on the back (in red), and make one of the lines closest to his face on the inside of the hood black, like a shadow.\"",
+    "Done, and he wears it in the game now: the back is two pixels narrower, and the column next to his face on the far side is a near-black shadow line inside the green. Left: the hood he wore before; right: now."
+   ],
+   "weak": [
+    "At game size the shadow line blends into the outline, so that side reads as a dark edge with a pixel of green."
+   ],
+   "pics": [
+    {
+     "id": "hood_final_idle",
+     "file": "/tmp/claude-0/s/146004942864/scratchpad/cr10/hood_idle_loop.webp",
+     "title": "Standing: before | now"
+    },
+    {
+     "id": "hood_final_shoot",
+     "file": "/tmp/claude-0/s/146004942864/scratchpad/cr10/hood_shoot_loop.webp",
+     "title": "Shooting: before | now"
+    }
+   ]
+  },
   {
    "title": "1. The bombardier (Powder Works)",
    "text": [

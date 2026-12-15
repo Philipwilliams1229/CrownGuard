@@ -692,6 +692,10 @@ looks per form, soldier size, one hall restyled to judge first). Branch `claude/
   before it). Same round: the mage's arm in front of his long beard approved ("great"), the watchman's glass TUCKED under his
   arm at rest ("tucked!"). Notes: `art/briefs/crews-r8-notes.md`.
   Their other r6 notes (mage's arm over the long beard, the watchman's glass away from his waist): `art/briefs/crews-r6-notes.md`.
+- **The whole crew is signed off** (owner, 2026-12-15, round 9: "yeah theyre all good"; the priest's tall hat, the engineer's
+  hands at the handles and the falconer's hawk kept as drawn). Wiring them in: `art/briefs/crews-wire.md` (one Opus artist a hall
+  group); every crew is in `build-hero-sheets.mjs` CREWS; each crew's entry is its own file `src/render/pix/newcrews/<name>.js`
+  (default export null = the old sculpt draws), gathered by newcrews.js.
 - An archer draws to the CHEST, never the cheek (owner: "It still goes through his neck ... look at how we did wren"):
   the arrow at shoulder height, the string hand under the chin, the forearm a bar across the chest.
 - `concept/hall-archer-char.js` is a CONCEPT of the Archer hall in the characters' look (level 3 only), not wired. The
