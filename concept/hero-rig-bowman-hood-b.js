@@ -74,6 +74,13 @@ export const LOOKS = {
 };
 // the war bow (the `Long` clips) wears its own letters d / D / h: the hall's stave colours, but the castle's is dark steel-grey
 for (const L of Object.values(LOOKS)) if (L.d === LEGEND.d && L.w !== LEGEND.w) Object.assign(L, { d: L.w, D: L.W, h: L.B });
+// option B's hood tones, from each look's own cowl and skin: Y the rim (a step over U), o the hood's dark inside, O the
+// forehead in the rim's shade
+const hx2 = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), rgb2 = (c) => "#" + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
+const mix2 = (h, t, k) => { const A = hx2(h), B = hx2(t); return rgb2(A.map((v, i) => v + (B[i] - v) * k)); };
+const lum2 = (h) => { const [r, g, b] = hx2(h); return 0.3 * r + 0.59 * g + 0.11 * b; };
+const hoodTones = (L) => Object.assign(L, { Y: mix2(L.U, "#eef0d8", lum2(L.U) > 150 ? 0.18 : 0.3), o: mix2(L.q, "#050824", 0.45), O: mix2(L.s, "#3a2420", 0.3) });
+hoodTones(LEGEND); for (const L of Object.values(LOOKS)) hoodTones(L);
 export const FX = "";
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -88,27 +95,28 @@ const standTall = (p) => KIT.standTall(spread(p), 173, BONES);
 const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 20, AL: 20, R: [1.2, 1.6, 1.9, 1.6, 1.2] } };
 
 // ---- stamps (hand-pixelled) ----
-// the head, three-quarter to screen-right, in the cowl: the face in its opening (one navy lash over a cream glint and a
-// brown eye, a 2-px rose mouth), the cowl lit upper left. Round 5 (owner: "i dont like his long little hoody thing ...
-// shorten it ... still clearly be a hood"): no pointed tail; the cowl's back is a short ROUNDED hood two pixels behind
-// his head, rising off the crown and curving down onto his shoulders (rows 10-11 hang below the collar, over the chest's
-// cowl: one cloth, no line). Anchor col 9, row 9 (the collar) on the neck point N.
+// the head, three-quarter to screen-right: OPTION B, THE RANGER'S DEEP HOOD (art/briefs/crews-bowman-hood.md). A deep,
+// loose hood with a firm rim (Y, the brightest line) that juts a pixel over the brow and runs down the cheek side of the
+// opening; under it the forehead is in shade (O) and the hood's inside is dark (o), the eye still lit (glint + iris).
+// Two soft folds (q) run down the back of the head; the back sags low and loose into the mantle on the shoulders (rows
+// 11-12 hang below the collar over the chest's cowl: one cloth). Anchor col 9, row 10 (the collar) on the neck point N.
 export const HEAD = [
-  ".....aaaaaa.....",
-  "...aaUUUUQQa....",
-  "..aUUUUQQQQQa...",
-  ".aQUqQQQQQQQQa..",
-  ".aqQqQQqssssssa.",
-  ".aqQqQqsaaSSaSa.",
-  ".aqQqqqsCiSSiSka",
-  ".aqqqqqsSSSmmSa.",
-  ".aqqqqqassSSSa..",
-  ".aqqqqqqqssa....",
-  "..aqqqqq........",
-  "...aqqq.........",
+  "......aaaaa......",
+  "....aaUUUUQaa....",
+  "...aUUUUQQQQQa...",
+  "..aUUUqQQQQQQQQa.",
+  ".aQUUqQYYYYYYYYYa",
+  ".aQUqQYoOOOOOOoa.",
+  "aQQQqqYoaassasa..",
+  "aQQqqqYsCiSSiSka.",
+  "aQQqqqYsSSSmmSa..",
+  "aqQqqqYassSSSa...",
+  ".aqqqqqoossa.....",
+  "..aqQqqqq........",
+  "...aqqq..........",
 ];
-export const HEAD_AX = 9, HEAD_AY = 9;
-export const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? r.slice(0, 8) + "ssSSsSka" : r));
+export const HEAD_AX = 9, HEAD_AY = 10;
+export const HEAD_BLINK = HEAD.map((r, j) => (j === 7 ? r.slice(0, 8) + "ssSSsSka" + r.slice(16) : r));
 const CHEST = [
   ".aaqQUUQqaa..",
   "aqQQUUUQQqqa.",

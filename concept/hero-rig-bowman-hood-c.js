@@ -51,6 +51,8 @@ export const LEGEND = {
   w: "#33221a", W: "#5c3f2e", B: "#7d573c", d: "#33221a", D: "#5c3f2e", h: "#7d573c", c: "#8f8a8c", C: "#c4bda9", b: "#d0ad7c", x: "#b3c0ce", z: "#c4bda9", Z: "#a04a3f",
   // skin, his eye, the rose mouth
   s: "#b27a62", S: "#e2aa84", k: "#f0c69c", i: "#4a3428", m: "#a85a56",
+  // his hair (dark / body / light), dark brown; o the brow band's lit leather (its ends the quiver's N)
+  y: "#2e1c14", Y: "#4a2e1e", T: "#6e4a2e", o: "#a4825e",
   // trousers and boots
   p: "#2f2b2e", P: "#544a4a", t: "#72655f", j: "#2a1e1c", J: "#4e3626", l: "#6e4e36",
 };
@@ -94,20 +96,37 @@ const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 
 // his head, rising off the crown and curving down onto his shoulders (rows 10-11 hang below the collar, over the chest's
 // cowl: one cloth, no line). Anchor col 9, row 9 (the collar) on the neck point N.
 export const HEAD = [
-  ".....aaaaaa.....",
-  "...aaUUUUQQa....",
-  "..aUUUUQQQQQa...",
-  ".aQUqQQQQQQQQa..",
-  ".aqQqQQqssssssa.",
-  ".aqQqQqsaaSSaSa.",
-  ".aqQqqqsCiSSiSka",
-  ".aqqqqqsSSSmmSa.",
-  ".aqqqqqassSSSa..",
-  ".aqqqqqqqssa....",
-  "..aqqqqq........",
-  "...aqqq.........",
+  "......aaaaa.....",
+  "....aaTTTTYaa...",
+  "...aYTTYYYYYYa..",
+  "...aYynNooooNNa.",
+  "...ayYysssssssa.",
+  "...ayYysaaSSaSa.",
+  "...ayyysCiSSiSka",
+  "....ayysSSSmmSa.",
+  "....aaaassSSSa..",
+  "........assa....",
 ];
 export const HEAD_AX = 9, HEAD_AY = 9;
+// OPTION C, HOOD DOWN (art/briefs/crews-bowman-hood.md): the hood pushed back off his head, lying as a thick cowl
+// collar round his neck, bunched high at the nape, its peak lying down his back. Its own stamp on the head's anchor,
+// drawn with the head but at z 5.2 (over the chest's cowl, under the string arm and the arrow, so the drawing hand under
+// his chin is never hidden). Rows 0.. = the head's rows 5.. (ay 4 = the neck row 9).
+export const COLLAR = [
+  ".aa.............",
+  "aUUa............",
+  "aUqqa...........",
+  "aUqqqa..........",
+  "aQUqqqqqqa......",
+  "aQQUQQqqqQUUQa..",
+  "aqQQqQQqqqQqqa..",
+  ".aqQqqaqqqqqa...",
+  ".aqqqa.aaaaa....",
+  "..aqqa..........",
+  "..aqa...........",
+  "...a............",
+];
+export const COLLAR_AY = 4;
 export const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? r.slice(0, 8) + "ssSSsSka" : r));
 const CHEST = [
   ".aaqQUUQqaa..",
@@ -287,6 +306,7 @@ export const drawSide = (sh, F, o = {}) => {
   sh.stamp(CHEST, Cb[0], Cb[1], 5.1, { ax: 6, ay: 2, ...COAT });
   // the head on N, its bob a beat late (the cowl's back is part of the head stamp)
   const hN0 = [Nb[0], Nb[1] + Math.round(cl((lag1.N[1] - N[1]) * 0.8, -1, 1))];
+  sh.stamp(COLLAR, hN0[0], hN0[1], 5.2, { ax: HEAD_AX, ay: COLLAR_AY });
   sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: HEAD_AX, ay: HEAD_AY });
   // an arrow carried in the string hand (to and from the quiver): head first, behind the head, over the chest
   if (p.carry > 0.5) {
