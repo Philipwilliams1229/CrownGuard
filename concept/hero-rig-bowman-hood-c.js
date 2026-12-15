@@ -51,8 +51,9 @@ export const LEGEND = {
   w: "#33221a", W: "#5c3f2e", B: "#7d573c", d: "#33221a", D: "#5c3f2e", h: "#7d573c", c: "#8f8a8c", C: "#c4bda9", b: "#d0ad7c", x: "#b3c0ce", z: "#c4bda9", Z: "#a04a3f",
   // skin, his eye, the rose mouth
   s: "#b27a62", S: "#e2aa84", k: "#f0c69c", i: "#4a3428", m: "#a85a56",
-  // his hair (dark / body / light), dark brown; o the brow band's lit leather (its ends the quiver's N)
-  y: "#2e1c14", Y: "#4a2e1e", T: "#6e4a2e", o: "#a4825e",
+  // his hair (dark / body / light), sandy (it stands off the brown jerkin at 1x); the brow band the quiver's leather
+  // n / N, o its one lit pixel
+  y: "#6a5030", Y: "#94763e", T: "#b8995a", o: "#9a7a62",
   // trousers and boots
   p: "#2f2b2e", P: "#544a4a", t: "#72655f", j: "#2a1e1c", J: "#4e3626", l: "#6e4e36",
 };
@@ -99,11 +100,11 @@ export const HEAD = [
   "......aaaaa.....",
   "....aaTTTTYaa...",
   "...aYTTYYYYYYa..",
-  "...aYynNooooNNa.",
+  "...aYyNNNoNNnna.",
   "...ayYysssssssa.",
   "...ayYysaaSSaSa.",
   "...ayyysCiSSiSka",
-  "....ayysSSSmmSa.",
+  "...aayysSSSmmSa.",
   "....aaaassSSSa..",
   "........assa....",
 ];
@@ -118,10 +119,10 @@ export const COLLAR = [
   "aUqqa...........",
   "aUqqqa..........",
   "aQUqqqqqqa......",
-  "aQQUQQqqqQUUQa..",
-  "aqQQqQQqqqQqqa..",
-  ".aqQqqaqqqqqa...",
-  ".aqqqa.aaaaa....",
+  "aQQUQQqqqQUUQq..",
+  "aqQQqQQqqqQqqq..",
+  ".aqQqqqqqqqqq...",
+  ".aqqqa..........",
   "..aqqa..........",
   "..aqa...........",
   "...a............",
