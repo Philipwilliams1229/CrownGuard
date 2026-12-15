@@ -465,7 +465,7 @@ function itemsFor(W, px, sun) {
   const gFront = gates.map((g) => ({ x: g.x, y: g.y, s: scaled(gateS(lw, RSTONE), px / 4), footY: g.y + 0.2 }));
   const gGaps = gates.map((g) => { const a = alongOf(g.x, g.y); return [a - 2.3, a + 2.3]; });
   out.push(...curtain(W, ringL, { px, sun, key: "gwb:curtain", id: "gwb:curtain", h: 9, thick: 1.2, gaps: [...gGaps, BREACH_OPEN, BREACH_PAL],
-    breaches: [BREACH_OPEN, BREACH_PAL], ruin: 0.75, butEvery: 0, slitEvery: 4.3, seed: 81, drums, front: gFront, stone: RSTONE, centre: [203, 734] }));
+    breaches: [BREACH_OPEN, BREACH_PAL], ruin: 0.75, flights: 0, butEvery: 0, slitEvery: 4.3, seed: 81, drums, front: gFront, stone: RSTONE, centre: [203, 734] }));
   for (const g of gates) out.push({ ...g, native: false, s: gateS(lw, RSTONE), foot: 1, onRoad: true, id: "gwb:gate" });
   // the palisade the goblins drove across the west breach (a little inside the line), and the breach behind it
   {
