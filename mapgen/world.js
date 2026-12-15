@@ -975,14 +975,15 @@ function spriteStage(S, W, out) {
   }
   for (let o = 0; o < ow * oh; o++) if (shm[o]) { const q = o * 4; out[q] += (shc[0] - out[q]) * sha; out[q + 1] += (shc[1] - out[q + 1]) * sha; out[q + 2] += (shc[2] - out[q + 2]) * sha; }
   for (const it of items) {
-    const s = it.s, x0 = it.fx - s.ox, y0 = it.fy - s.oy, ik = it.ink ?? 1;
+    // (full paint, the ink rule) a sprite's line takes its REGION's ink (the snow country its own cold ink)
+    const s = it.s, x0 = it.fx - s.ox, y0 = it.fy - s.oy, ik = it.ink ?? 1, rg = W.regionAt(it.x, it.y), rink = (rg >= 0 && REGIONS[rg] && REGIONS[rg].ink) || ink;
     if (x0 >= ow || y0 >= oh || x0 + s.w <= 0 || y0 + s.h <= 0) continue;
     for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
       let c = s.c[j * s.w + i]; if (!c) continue;
       const X = x0 + i, Y = y0 + j; if (X < 0 || Y < 0 || X >= ow || Y >= oh) continue;
       if (ik && !s.noInk) {
         const e = (a, b) => a < 0 || b < 0 || a >= s.w || b >= s.h || !s.c[b * s.w + a];
-        if (e(i, j + 1) || e(i + side, j)) c = tint(c, 0.62 * ik, s.ink || ink); else if (e(i, j - 1) || e(i - side, j)) c = tint(c, 0.28 * ik, s.ink || ink);
+        if (e(i, j + 1) || e(i + side, j)) c = tint(c, 0.62 * ik, s.ink || rink); else if (e(i, j - 1) || e(i - side, j)) c = tint(c, 0.28 * ik, s.ink || rink);
       }
       if (!s.raw) c = grade(c, s.lk[j * s.w + i], sun);
       const q = (Y * ow + X) * 4; out[q] = c[0]; out[q + 1] = c[1]; out[q + 2] = c[2]; out[q + 3] = 255;
