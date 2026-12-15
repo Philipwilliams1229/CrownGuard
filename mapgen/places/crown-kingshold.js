@@ -149,11 +149,12 @@ function behindRock(x, y) {
 }
 
 // ---------- the walls' ground (r6) ----------
+let G0lane = null, G0mills = [];
 const WALL_CLR = 3.6;        // the inner curtain's line from the water: its biggest tower's radius + 1.5 of dry bank
 const OUT_CLR = 3.4;         // the outer curtain's (smaller towers)
 // the outer ward's curtain (the owner's drawn ring, p6_after, in straight runs; kept clear of Ironmouth to the north-east
 // and of the march where it turns east at y ~635); clearRing then keeps it off the river's banks
-const OUTER = [[848, 708], [843, 750], [823, 779], [792, 790.4], [752, 792], [722, 790], [683, 780], [663, 759], [660, 722], [669, 689],
+const OUTER = [[848, 708], [843, 750], [823, 781], [792, 794], [760, 795.5], [722, 790], [683, 780], [663, 759], [660, 722], [669, 689],
   [692, 662], [726, 646], [768, 645], [800, 646], [818, 651], [840, 672]];
 // is there water within r of (x, y)? (a ring of 16 rays, in half-unit steps)
 function wetNear(W, x, y, r) {
@@ -243,9 +244,9 @@ export function build(W, M) {
   addW([[788.5, 744.4], [798, 745.2], [819, 745.2]], "street", 0.9);                                          // the east street, its bridge
   addW([[819, 745.2], [828, 743.4], [838, 739.2], [850, 733]], "road", 1.0);                                  // the east road
   addW([[mS[0], mS[1] + 1], [766, 757], [766.2, 777]], "street", 0.85);                                       // the south street, its bridge
-  // the south road (r6 note 4, the stub that "did not read"): a clear lane from the bridge across the ward to the outer
-  // wall's south gate, clear of the mill race, then down to the lower mill's yard
-  addW([[766.2, 777], [769, 785], [775, 793.5], [777.5, 799], [773, 803.2], [768.6, 804.4]], "road", 1.0);
+  // (r7 note 4, "seemingly a road to nowhere? Seems unnecesary") no road out through the outer wall's south: the south
+  // bridge lands in the ward, and a lane runs from its foot along the ward to the east road (laid below, once the outer
+  // ring is known)
   // the cross street, from the water gate on the west run (its stair down to the quay) to the citadel's rock
   let wgx = 713; while (wgx > 690 && sdPoly(wall, wgx, 727.5) > -1.3) wgx -= 0.2;
   addW([[wgx, 727.5], [730, 726.2], [750.7, 724.6], [776, 725.6]], "street", 0.7);
@@ -292,15 +293,40 @@ export function build(W, M) {
   const outer = OUTER.map((p) => p.slice());
   clearRing(W, outer, (x, y) => [x - C0[0], y - C0[1]], OUT_CLR, true);
   M.claim(W, { pts: outer, noTrees: true }, OWNER);
+  // (r7) THE WARD LANE: from the south bridge's foot east along the ward, midway between the outer wall and the river,
+  // to the east road inside the east gate (the outflow lies west of the bridge, so the lane runs east, not west)
+  {
+    const oring = [...outer, outer[0]], ocum = [0];
+    for (let n = 1; n < oring.length; n++) ocum.push(ocum[n - 1] + Math.hypot(oring[n][0] - oring[n - 1][0], oring[n][1] - oring[n - 1][1]));
+    const aOf = (px0, py0) => { let best = 1e9, a = 0; for (let n = 1; n < oring.length; n++) { const A = oring[n - 1], B = oring[n], dx = B[0] - A[0], dy = B[1] - A[1], l = dx * dx + dy * dy || 1, t = clamp(((px0 - A[0]) * dx + (py0 - A[1]) * dy) / l), d = Math.hypot(px0 - A[0] - t * dx, py0 - A[1] - t * dy); if (d < best) { best = d; a = ocum[n - 1] + t * Math.sqrt(l); } } return a; };
+    const foot = [766.2, 777], join = [834, 740.8], aS = aOf(foot[0], foot[1] + 6), aE = aOf(join[0], join[1]);
+    // the lane keeps 2.6 off the river where the strip is narrow (so the outer wall, standing in front, does not hide
+    // it), 6 where it is wide enough for a mill between lane and river
+    const mid = [], cand = [];
+    for (let a = aE + 7; a <= aS - 3; a += 1.5) {
+      const [x, y] = alongAt(oring, a), dx = C0[0] - x, dy = C0[1] - y, l = Math.hypot(dx, dy);
+      let t = 2.5; while (t < 30 && !W.waterAt(x + dx / l * t, y + dy / l * t)) t += 0.25;
+      const wide = t >= 12, m = Math.max(2.6, t - (wide ? 6 : 2.6));
+      mid.push([x + dx / l * m, y + dy / l * m]);
+      if (wide) cand.push({ a, ex: x + dx / l * t, ey: y + dy / l * t, nx: dx / l, ny: dy / l });
+    }
+    // (r7 note 4) the mills on the river's bank between the lane and the water, reached from the lane
+    const mills = [];
+    for (const c of cand) if (!mills.some((q) => Math.abs(q.a - c.a) < 16) && mills.length < 2 && c.a > aE + 12) mills.push(c);
+    G0mills = mills;
+    const lane = dp([join, ...mid, [foot[0] + 1.5, foot[1] + 5], foot], 0.5);
+    addW(lane, "lane", 0.75);
+    G0lane = lane;
+  }
   const corridor = (pts, w) => { const L = [], Rr = []; for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; L.push([pts[i][0] + nx * w, pts[i][1] + ny * w]); Rr.push([pts[i][0] - nx * w, pts[i][1] - ny * w]); } return [...L, ...Rr.reverse()]; };
   const subN = [[750.5, 683], [751.6, 676], [754, 667], [757.5, 655]], subE = [[819, 745.2], [828, 743.4], [838, 739.2], [850, 733]], subS = [[766.2, 777], [767, 786], [766.4, 797]];
-  for (const p of [subN, subE, subS]) M.claim(W, { pts: corridor(p, 13), noTrees: true }, OWNER);
+  for (const p of [subN, subE]) M.claim(W, { pts: corridor(p, 13), noTrees: true }, OWNER);
   // the march south of the city's bridge (a suburb at the bridge's foot): its points, snapped
   const subM = [onM(722.5, 768.5), onM(718.6, 776), onM(715.6, 784), onM(713.6, 792)];
   M.claim(W, { pts: corridor(subM, 11), noTrees: true }, OWNER);
   // the suburbs' streets: [points, which sides (+1 the street's left as it runs, -1 its right), half-width, seed]
   const subs = [[subN, [1, -1], 1.0, 4101], [subE, [1, -1], 1.0, 4102], [subS, [-1], 1.0, 4103], [subM, [1, -1], 1.5, 4104]];
-  G = { outer, isle, bank, wall, bast, crossAt, ways, recs, subs, wgate, bb: [Math.min(...isle.map((p) => p[0])) - 1, Math.min(...isle.map((p) => p[1])) - 1, Math.max(...isle.map((p) => p[0])) + 1, Math.max(...isle.map((p) => p[1])) + 1] };
+  G = { mills: G0mills, outer, isle, bank, wall, bast, crossAt, ways, recs, subs, wgate, bb: [Math.min(...isle.map((p) => p[0])) - 1, Math.min(...isle.map((p) => p[1])) - 1, Math.max(...isle.map((p) => p[0])) + 1, Math.max(...isle.map((p) => p[1])) + 1] };
   G.segs = []; for (const w of ways) for (let i = 0; i + 1 < w.pts.length; i++) G.segs.push({ a: w.pts[i], b: w.pts[i + 1], hw: w.hw });
   W.kingshold = G;
   // the squares are paved as one with the streets running in (roads.js skips W.paved ground), and so are the lanes'
@@ -1081,6 +1107,13 @@ function gateDims(roadHw, k, span) {
   const hv = (span || aw2) + pier, TH = BH + Math.round(7 * k);
   return { aw2, BH, hu, pier, tw, hv, TH, spring: span ? 2 : Math.max(4.5, BH - 3.2 - aw2 * 0.95), GH: (hv + 2 * tw) / 4 - 0.35 };
 }
+// (r7 note 5, "the wall should be covering the gate here, not vice versa") the gatehouse's FRONT in world y: the curtain
+// keeps its pixels nearer than this (crown-masonry's front.footY), so on an up-screen wall the run and tower south of the
+// gate cover the gatehouse's lower part, while an across-screen gate still stands whole in front of its wall
+function gateFootY(y, ang, roadHw, k, span = 0) {
+  const D = gateDims(roadHw, k, span), c = Math.abs(Math.cos(ang)), sn = Math.abs(Math.sin(ang));
+  return y + (sn * Math.max(D.hu, D.tw) + c * (D.hv + 2 * D.tw)) / 4 - 0.3;
+}
 function cityGate(ang, roadHw, sun, k = 1.4, span = 0) {
   const lw = sunLeft(sun), aq = Math.round(((ang % Math.PI) + Math.PI) % Math.PI * 24 / Math.PI) % 24;
   return cached(`kh:gate:${aq}:${roadHw.toFixed(2)}:${k}:${span.toFixed(1)}:${sun.id}:${lw ? 1 : 0}`, () => {
@@ -1180,7 +1213,7 @@ function sprites(Q, W) {
     if (!g) continue;
     const gs = cityGate(g.ang, g.hw, sun);
     items.push({ x: g.x, y: g.y + 0.1, s: gs, foot: 1, onRoad: true, id: "kh:gate" });
-    gateFront.push({ x: g.x, y: g.y + 0.1, s: scaled(gs, Q.px / 4) });   // the curtain drops what lies under it: the whole gatehouse in front
+    gateFront.push({ x: g.x, y: g.y + 0.1, s: scaled(gs, Q.px / 4), footY: gateFootY(g.y, g.ang, g.hw, 1.4) });   // the curtain drops what lies under it and behind its front
     // the curtain's gap: the gatehouse's own width (its block and both flanking towers), so the wall runs INTO the
     // towers and nothing of it shows beside or across them (no gap left either side)
     const a = alongOf(g.x, g.y), GH = gateDims(g.hw, 1.4).GH;
@@ -1237,15 +1270,12 @@ function sprites(Q, W) {
 // the mills on the outflow south of the city, and the orchard by the north suburb
 function mills(Q, W) {
   const sun = Q.sun, items = [];
-  // (r4 note 4, "This house is in the water. Mirror it?") each mill house on the race's BANK, its wheel standing in the
-  // race at the bank's edge: the upper mill on the west bank (the wheel east of it), the lower on the east bank (the wheel
-  // west of it); the banks found from the world's water
-  for (const [y, side] of [[798.6, -1], [804.6, 1]]) {      // (r6) both below the outer wall's water arch
-    let bx = side < 0 ? 748 : 772;
-    while (Math.abs(bx - 760) < 14 && !W.waterAt(bx, y) && !W.waterAt(bx, y - 1.2)) bx -= side * 0.1;
-    const x = bx + side * 2.1, wx = bx - side * 0.8;
+  // (r7 note 4) both inside the ward on the Aldwater's south bank, between the river and the ward lane (their yard on
+  // it), each wheel at the water's edge beside its house
+  for (const c of G.mills || []) {
+    const x = c.ex - c.nx * 2.9, y = c.ey - c.ny * 2.9, wx = c.ex - c.nx * 0.2 + 2.3, wy = c.ey - c.ny * 0.2;
     items.push({ x, y, s: houseSprite({ w: 12, d: 6, wh: 6, roof: TILE, wall: STONE, rise: 3, chim: true }, sun), foot: 1, id: "kh:mill" });
-    items.push({ x: wx, y: y + 0.3, s: wheelSprite(), foot: 0.3, shadow: 0.5, id: "kh:wheel" });
+    items.push({ x: wx, y: wy, s: wheelSprite(), foot: 0.3, shadow: 0.5, id: "kh:wheel" });
   }
   emit(Q, items);
 }
@@ -1473,7 +1503,7 @@ function wardSprites(Q, W) {
   for (const it of O.items) {
     const s = it.kind === "gate" ? cityGate(it.ang, it.hw, sun, 1.15) : cityGate(it.ang, 0, sun, 1.15, it.span);
     items.push({ x: it.x, y: it.y, s, foot: 1, onRoad: true, id: it.kind === "gate" ? "kh:ogate" : "kh:watergate" });
-    cover.push({ x: it.x, y: it.y, s: scaled(s, Q.px / 4) });
+    cover.push({ x: it.x, y: it.y, s: scaled(s, Q.px / 4), footY: it.kind === "gate" ? gateFootY(it.y, it.ang, it.hw, 1.15) : gateFootY(it.y, it.ang, 0, 1.15, it.span) });
   }
   if (Q.px >= 1) for (const it of curtain(W, O.ring, { px: Q.px, sun, key: "kh:outer", id: "kh:outer", h: 11, thick: 1.2, gaps: O.gaps, butEvery: 0, panel: 7, slitEvery: 4.6, seed: 61, drums: O.drums, front: cover }))
     items.push(paleStone(it));

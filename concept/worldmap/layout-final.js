@@ -180,7 +180,11 @@ export default {
     // tidal flats in the Hoarfirth off the fen shore
     blob(1300, 1108, 5, 0.4, 2.2, 0.5),
     // the King's Isle in the inner bay
-    blob(830, 960, 12, 1.0, 1.5, 0.8),
+    // (round 10, owner: "make the island a bit bigger so the walls don't fall in the sea!"): a rocky outline drawn
+    // round the keep's walls with ~1.5 units of dry rock outside every wall and tower foot; the sea gate's stair and the
+    // slip on the south shore still reach the water
+    [[808.5, 958], [810, 953.5], [814, 950.5], [820, 949], [827, 949.5], [833, 950.5], [839, 951.5], [844, 953], [847.5, 956.5],
+      [848, 961], [845.5, 965], [841, 966.8], [836, 967.2], [831, 967.6], [826, 968.5], [820, 970], [814, 970.2], [810, 967.5], [808, 963]],
     // (round 8: Mourn Ness and its bar went with the old fen's south-east)
   ],
 
@@ -490,7 +494,7 @@ export default {
     { name: "Saltmouth", x: 1322, y: 1160, kind: "port" },   // round 8: moved to the Saltwater's creek (the old ness is sea)
     // round 6: the fortified cliff edge (the owner's black bar); 2026-12-14 ("Yes to the long wall"): shore to shore across the
     // neck, from the Hoarfirth east of the river mouth, down the gorge's east rim, round the mere's south side, into Aldmouth Bay
-    { name: "The Marshal's Wall", x: 679, y: 1012, kind: "fort", pts: [[720, 982], [711, 990], [690, 1004], [664, 1030], [643, 1058], [618, 1074], [604, 1088], [588, 1093], [570, 1095], [553, 1096]] },
+    { name: "The Marshal's Wall", x: 679, y: 1012, kind: "fort", pts: [[720, 982], [711, 990], [690, 1004], [664, 1030], [643, 1058], [618, 1074], [604, 1088], [596, 1092], [560, 1092], [553, 1096]] },   // round 10 (owner: "move the wall like the white drawing"): level at y 1092 from 560 to 596, the square gatehouse on it
     // 2026-12-14 (owner: "a similar fortified wall at the opening in the mountains where the river comes through"): cliff to
     // cliff across the Kingsgate Gorge below the fall, a water gate on the Aldwater (painter: mapgen/places/crown-kingsgate.js)
     { name: "The Kingsgate Wall", x: 968, y: 590, kind: "ruin", pts: [[955, 566], [981, 614]] },   // kind "ruin": the one kind (besides "pass", which cuts ranges) world.js W.towns leaves out, so no fields gather round it

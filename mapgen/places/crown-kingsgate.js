@@ -204,10 +204,10 @@ function kingsgateSprites(Q, W) {
       for (let k = 1; k < n; k++) dA.push(2.25 + (k * (L - 4.5)) / n);      // every ~12 units between the end towers
       const drums = [
         { a: 0, r: 9, h: 34, top: "cone", wet: true, banner: CROWNB, seed: 61 + i },   // the water tower on the bank
-        ...dA.map((a, k) => ({ a, r: 7, h: 26, top: "flat", seed: i * 7 + k })),
+        ...dA.map((a, k) => ({ a, r: 8.5, h: 26, top: "flat", seed: i * 7 + k })),
         { a: L, r: 9, h: 28, top: "flat", door: true, seed: 71 + i },                   // the crag tower at its end
       ];
-      for (const it of curtain(W, sd.pts, { px: Q.px, sun, key: "kingsgate:curtain" + i, id: "kingsgate:wall" + i, h: WALL_H, thick: 1.5, butEvery: 0, slitEvery: 3.6, seed: 31 + i, drums, front: [{ ...gate, footY: P.c[1] }] }))
+      for (const it of curtain(W, sd.pts, { px: Q.px, sun, key: "kingsgate:curtain" + i, id: "kingsgate:wall" + i, h: WALL_H, thick: 2.0, walkway: true, butEvery: 0, slitEvery: 3.6, seed: 31 + i, drums, front: [{ ...gate, footY: P.c[1] }] }))
         items.push({ ...it, s: slate(it.s) });
     });
     items.push(gate);

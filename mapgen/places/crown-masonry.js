@@ -220,7 +220,7 @@ export function curtain(W, pts, o) {
         }
         const near = R0.kind === "near";
         const drop = rDrop(a, hpH), broken = drop > 0;
-        const lvl = gs(a), hpe = Math.max(2, Math.round(hpH + (H(x, y) - lvl) * LIFT * px) - drop);   // this column's height to the stepped walk
+        const lvl = gs(a), hpe = Math.max(2, Math.round(hpH + (lvl - H(x, y)) * LIFT * px) - drop);   // this column's height to the stepped walk
         const dn = Math.max(1, k4 * 0.7) / px, lv2 = gs(a - dn), lv3 = gs(a + dn);
         const rise = Math.round((Math.max(lvl, lv2, lv3) - Math.min(lvl, lv2, lv3)) * LIFT * px), stepEdge = lv2 !== lvl || lv3 !== lvl;
         for (let z = 0; z < hpe; z++) {
@@ -260,12 +260,19 @@ export function curtain(W, pts, o) {
         // the wall-walk (lit, flagged every unit), the parapet on the near edge, a low lip on the far edge
         // the tread: lit; its nosing a step darker where it rises from the last one (the riser's shadow line)
         const pv = stepEdge && rise >= 1 ? (lvl >= Math.max(lv2, lv3) ? 0.92 : 0.5) : fr(a) < 1 / px ? 0.62 : 0.8;
-        set(Y - hpe, rp(ST, oF ? (R0.kind === "far" || R0.kind === "mid" && R0.e < -T / 2 + T * 0.3 ? 0.22 : pv < 0.7 ? 0.3 : 0.42) : R0.kind === "far" ? 0.66 : pv), 0.8);   // outer far: the flags in the parapet's shade
+        if (o.walkway && !oF) {                                       // the walk's flags: lit, a joint every unit and across the middle
+          const joint = fr(a) < 1 / px || Math.abs(e) < 0.5 / px;
+          set(Y - hpe, rp(ST, stepEdge && rise >= 1 ? pv : joint ? 0.6 : 0.78 + (h2(Math.floor(a), e > 0 ? 1 : 0, 977) < 0.3 ? 0.06 : 0)), 0.8);
+        } else set(Y - hpe, rp(ST, oF ? (R0.kind === "far" || R0.kind === "mid" && R0.e < -T / 2 + T * 0.3 ? 0.22 : pv < 0.7 ? 0.3 : 0.42) : R0.kind === "far" ? 0.66 : pv), 0.8);   // outer far: the flags in the parapet's shade
         const outer = oF ? R0.kind === "far" : near, inner = oF ? near : R0.kind === "far";
-        if (outer) {
-          const mer = fr(a / mP + 0.25) < 0.5;
+        // o.walkway (owner, 2026-12-15, the two great walls: "the space up top for dudes to walk"): battlements on
+        // BOTH edges, the flagged walk lit between them (give such a wall a thick o.thick so the floor shows)
+        if (outer || (o.walkway && inner)) {
+          const farEdge = R0.kind === "far";
+          const mer = fr(a / mP + 0.25 + (o.walkway && farEdge ? 0.5 : 0)) < 0.5;
           const top = mer && !(near && !oF && inFlight(a)) && !(RU && h2(Math.floor(a / mP), 7, rSeed) < RU * 0.7) ? mH + 1 : 1;
-          for (let z = 1; z <= top; z++) set(Y - hpe - z, rp(ST, z === top ? (oF ? 0.9 : 0.88) : (oF ? 0.66 : tF + 0.08)), 0.8);
+          const dim = farEdge !== oF;                    // a battlement on the far edge: its face to us is its inner one
+          for (let z = 1; z <= top; z++) set(Y - hpe - z, rp(ST, z === top ? (dim ? 0.9 : 0.88) : (dim ? (o.walkway ? 0.5 : 0.66) : tF + 0.08)), 0.8);
         } else if (inner && k4 >= 2) set(Y - hpe - 1, rp(ST, 0.7), 0.7);
       }
     }

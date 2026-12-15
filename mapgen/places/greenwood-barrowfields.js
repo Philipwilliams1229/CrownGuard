@@ -179,6 +179,16 @@ function build(W, M) {
   M.addWay(W, { pts: LANE, kind: "street", hw: 0.65, owner: OWNER });
   M.addWay(W, { pts: KEEPWAY, kind: "street", hw: 0.6, owner: OWNER });
   M.addWay(W, { pts: NLANE, kind: "street", hw: 0.6, owner: OWNER });
+  // (round 10, owner: "Don't love how the road looks 3d, with the dark and light bottom and top. Make it flatter
+  // please."): the burgh paints its own streets flat (the ground layer below, `laneAt`); roads.js leaves them to it
+  (W.paved ||= []).push((x, y) => laneAt(x, y) < 0.2);
+}
+// the burgh's streets: how far (units) a point is from a street's edge (negative inside); the verge wanders a little
+const LANES = [[STREET, 0.85], [LANE, 0.65], [KEEPWAY, 0.6], [NLANE, 0.6]];
+function laneAt(x, y) {
+  let d = 1e9;
+  for (const [P, hw] of LANES) d = Math.min(d, lineD(P, x, y) - hw);
+  return d;
 }
 
 // ============================================================ the layer: the burgh's ground and the camp's mud
@@ -194,7 +204,14 @@ function ground(S, W) {
     const ay = S.AY + j - 1;
     for (let i = i0; i <= i1; i++) {
       const k = j * gw + i; if (S.kind[k] !== 0) continue;
-      const x = S.xs(i); if (!inPoly(CLAIM, x, y)) continue;
+      const x = S.xs(i);
+      // the streets: ONE flat packed-earth tone, a soft uneven verge stepped in by dither, no edge line either side
+      const dl = laneAt(x, y);
+      if (dl < 0.2) {
+        const ax = S.AX + i - 1, f = (dl + 0.35 + (vn(x * 1.4, y * 1.4, 741) - 0.5) * 0.3) / 0.55;   // 0 inside .. 1 at the verge's outer edge
+        if (f <= 0 || bay(ax, ay) > f) { const c = h2(ax >> 1, ay >> 1, 743) < 0.1 ? DIRT[3] : DIRT[4]; S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2]; S.noTree[k] = 1; continue; }
+      }
+      if (!inPoly(CLAIM, x, y)) continue;
       const ax = S.AX + i - 1, lt = S.light[k] - L2, li = S.shade[k] || lt < -0.08 ? -1 : lt > 0.06 ? 1 : 0;
       const cur = [S.rgb[k * 3], S.rgb[k * 3 + 1], S.rgb[k * 3 + 2]];
       let c = null;

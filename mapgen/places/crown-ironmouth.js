@@ -39,6 +39,7 @@ const WALL_B = [[850.0, 630.6], [853.5, 624.6], [898.4, 619.9]];
 const WALL_S1 = [[864.6, 650.4], [866.2, 655.6], [877.35, 653.2]];
 const WALL_S2 = [[885.15, 651.45], [910.0, 646.0], [909.4, 637.2], [906.2, 632.4]];
 const WALL_S = [...WALL_S1, ...WALL_S2];
+const BEND_E = [895.4, 649.2];        // the east run's bend (its first drum) where it turns to meet the south gate's line
 const GATE_S = [881.1, 652.4];         // on the march's centre line where it crosses the south wall
 // the two gatehouses (painter-made, below): arch as wide as the march (12 px at 4 a unit), piers, flanking towers.
 // tiltL / tiltR: left 0 (gateSprite turns the whole block to the road instead: slope = the road's run east a unit south)
@@ -415,11 +416,17 @@ function plan(W) {
     if (seg && best < 1) {
       const gx = A[0] + wx * bu, gy = A[1] + wy * bu, half = (2 * GH_S.tw + 2 * GH_S.p + GH_S.aw) / 8;
       GATE_S[0] = gx; GATE_S[1] = gy;
-      const e1 = WALL_S1[WALL_S1.length - 1], e2 = WALL_S2[0];
-      e1[0] = gx - wx * (half - 0.25); e1[1] = gy - wy * (half - 0.25);
-      e2[0] = gx + wx * half; e2[1] = gy + wy * half;
       const dy = seg.by - seg.ay;
       if (Math.abs(dy) > 0.01) GH_S.slope = Math.round((seg.bx - seg.ax) / dy * 100) / 100;
+      // the runs meet the gatehouse ON ITS OWN LINE (painted r7 note 2: "make it so that southern gate lines up better
+      // with the wall"): the turned gatehouse's face runs (1, -slope) from the road's centre, so each flank tower's outer
+      // side stands at x = gx +- half, y = gy -+ slope * half; the wall's centre line ends there, set back 0.5 (the middle
+      // of the tower's depth, its 4-row deck), so its walk lands in the tower's side and its faces meet the tower's.
+      // The east run, which arrived 1.2 units forward of the east tower, now bends at its first drum (east of the gate).
+      const e1 = WALL_S1[WALL_S1.length - 1], e2 = WALL_S2[0], sl = GH_S.slope, DEP = 0.5;
+      e1[0] = gx - half; e1[1] = gy + sl * half - DEP;
+      e2[0] = gx + half; e2[1] = gy - sl * half - DEP;
+      if (!(WALL_S2[1][0] === BEND_E[0] && WALL_S2[1][1] === BEND_E[1])) WALL_S2.splice(1, 0, BEND_E);
       P.southGate = { x: gx, y: gy, off: best, slope: GH_S.slope };
     }
   }

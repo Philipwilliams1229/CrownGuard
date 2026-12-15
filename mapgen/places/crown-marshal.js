@@ -121,7 +121,7 @@ function wallLine(W) {
 // the gate: on the lowland stretch south of the mere (a cross-screen run, so the gatehouse faces the camera), where the
 // way from the west would come round the mere's foot. No routed road crosses the neck today (the march's hollow -> iron
 // leg runs from the Throne to ir1, well east): the gate is shut, its portcullis down.
-const GATE_NEAR = [578, 1094];
+const GATE_NEAR = [578, 1092];   // round 10: on the level stretch of the wall (layout-final, y 1092 from 560 to 596)
 function gateDist(line) {
   let best = 1e9, at = 0, acc = 0;
   for (let n = 1; n < line.length; n++) {
@@ -440,7 +440,7 @@ function marshalSprites(Q, W) {
       const GH = 3.3, gaps = g != null ? [[g - GH, g + GH]] : [], keep = g != null ? [[g - 8.4, g + 8.4]] : [];
       const totM = drumsAlong(main, 0).slice(-1)[0] ?? 0, totL = drumsAlong(line, 0).slice(-1)[0] ?? 0;
       const tA = drumsAlong(main, 13, keep).filter((a) => a > 3 && a < totM - 3);
-      const MR = 6.5;                                                  // drum radius, art px at 4 px (1.5 units)
+      const MR = 8.5;                                                  // drum radius, art px at 4 px (2.1 units: the walk wall is 2.2 thick)
       const drums = tA.map((a, i) => ({ a, r: MR, h: 20, top: "flat", door: i % 3 === 1, seed: i }));
       if (W.marshal.apron) drums.push({ a: totM, r: MR, h: 20, top: "flat", seed: 41 });     // the joint with the apron
       // a sea tower at each end, standing in the water past the strand: wet stone and foam at its foot, a brazier lit
@@ -449,7 +449,7 @@ function marshalSprites(Q, W) {
       drums.push({ a: totL, r: 9, h: 15, top: "flat", wet: true, brazier: true, banner: MRED[2], seed: 52 });
       const front = [];
       if (g != null) { const [gx, gy0] = alongAt(main, g), gy = Math.max(gy0, alongAt(main, g - GH)[1], alongAt(main, g + GH)[1]); front.push({ x: gx, y: gy + 0.12, s: gateHouse(k4, lw, { banner: MRED[2] }), foot: 1.4, native: true, onRoad: true, id: "marshal:gatehouse" }); }
-      r = curtain(W, line, { px: Q.px, sun, key: "marshal:curtain", id: "marshal:wall", h: 12, thick: 1.3, gaps, butEvery: 0, panel: 6.5, slitEvery: 4.3,
+      r = curtain(W, line, { px: Q.px, sun, key: "marshal:curtain", id: "marshal:wall", h: 12, thick: 2.2, walkway: true, gaps, butEvery: 0, panel: 6.5, slitEvery: 4.3,
         hAt: (a) => a > totM ? 9 : 12, slitTo: totM - 1, drums, front });
       r = r.concat(front);
       RUNS.set("wall:" + keyPx, r);
