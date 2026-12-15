@@ -245,6 +245,9 @@ export function build(W, M) {
   addW([[788.5, 744.4], [798, 745.2], [819, 745.2]], "street", 0.9);                                          // the east street, its bridge
   // the east road: (r8 note 1) square through the outer east gate, ending just past its arch (the old stub beyond is gone)
   addW([[819, 745.2], [828, 743.4], [835.8, 739.6], [840.6, 735.5], [848.8, 736.4]], "road", 1.0);
+  // (full paint, the open ask: no gate onto nothing) a field track on from the east gate's road along the fields' south
+  // side to the march where it comes down past the Moor Tarn
+  addW([[848.8, 736.4], [858, 739.5], [870, 740.5], [882, 735], [891, 726], onM(896.5, 718)], "track", 0.6);
   addW([[mS[0], mS[1] + 1], [766, 757], [766.2, 777]], "street", 0.85);                                       // the south street, its bridge
   // (r7 note 4, "seemingly a road to nowhere? Seems unnecesary") no road out through the outer wall's south: the south
   // bridge lands in the ward, and a lane runs from its foot along the ward to the east road (laid below, once the outer
@@ -1670,7 +1673,52 @@ function wardSprites(Q, W) {
   emit(Q, items);
 }
 
+// (full paint, the owner's open ask "bend the march square to Kingshold's gate"; the wall decides a gate, the road bends
+// to the arch) every place the routed march crosses the outer ring, the last OUT units before the wall and the first IN
+// after it are replaced by a smooth bend that meets the wall square (along the wall's normal there). Runs on the first
+// build's routes (install.js), so the ramps, the gate (placed from the road's crossing) and the bake all follow it.
+function squareMarch(R) {
+  const OUT = 20, IN = 7;
+  const edgeN = (x, y) => {           // the outer ring's unit normal near (x, y) (edges within 3 units averaged: corners), pointing out
+    let nx = 0, ny = 0;
+    for (let i = 0; i < OUTER.length; i++) {
+      const a = OUTER[i], b = OUTER[(i + 1) % OUTER.length], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2)), d = Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t);
+      if (d < 3) { const l = Math.sqrt(l2), w = 3 - d; let ex = dy / l, ey = -dx / l; if (inPoly(OUTER, x + ex * 4, y + ey * 4)) { ex = -ex; ey = -ey; } nx += ex * w; ny += ey * w; }
+    }
+    const l = Math.hypot(nx, ny) || 1; return [nx / l, ny / l];
+  };
+  const bez = (A, a1, b1, B, n) => { const o = []; for (let k = 1; k < n; k++) { const t = k / n, u = 1 - t; o.push([u * u * u * A[0] + 3 * u * u * t * a1[0] + 3 * u * t * t * b1[0] + t * t * t * B[0], u * u * u * A[1] + 3 * u * u * t * a1[1] + 3 * u * t * t * b1[1] + t * t * t * B[1]]); } return o; };
+  for (const k in R) {
+    let line = R[k].line;
+    for (let guard = 0, from = 0; guard < 8; guard++) {
+      const cum = [0]; for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
+      let ci = -1; for (let i = from; i + 1 < line.length; i++) if (inPoly(OUTER, line[i][0], line[i][1]) !== inPoly(OUTER, line[i + 1][0], line[i + 1][1])) { ci = i; break; }
+      if (ci < 0) break;
+      const a = line[ci], b = line[ci + 1], ina = inPoly(OUTER, a[0], a[1]);
+      let lo = 0, hi = 1; for (let it = 0; it < 30; it++) { const m = (lo + hi) / 2; (inPoly(OUTER, a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m) === ina ? (lo = m) : (hi = m)); }
+      const P = [a[0] + (b[0] - a[0]) * lo, a[1] + (b[1] - a[1]) * lo], sP = cum[ci] + Math.hypot(P[0] - a[0], P[1] - a[1]);
+      const [nx, ny] = edgeN(P[0], P[1]), sgn = ina ? 1 : -1;          // sgn +1: the line runs from inside out
+      const at = (s) => { s = Math.max(0, Math.min(cum[cum.length - 1], s)); let i = 0; while (i + 2 < cum.length && cum[i + 1] < s) i++; const f = (s - cum[i]) / ((cum[i + 1] - cum[i]) || 1); return [line[i][0] + (line[i + 1][0] - line[i][0]) * f, line[i][1] + (line[i + 1][1] - line[i][1]) * f]; };
+      const sO = sP + sgn * OUT, sI = sP - sgn * IN;
+      (globalThis.__sqDbg ||= []).push({ k: k.slice(0, 20), P, n: [nx, ny], sgn, ci, len: line.length });                     // the outside and inside ends of the stretch replaced
+      const O = at(sO), I = at(sI), dO = [at(sO + sgn)[0] - O[0], at(sO + sgn)[1] - O[1]], dI = [I[0] - at(sI - sgn)[0], I[1] - at(sI - sgn)[1]];
+      // a straight run square to the wall for the last 7 units before the arch, the bend beyond it
+      const Qo = [P[0] + nx * 7, P[1] + ny * 7], Qi = [P[0] - nx * 2.5, P[1] - ny * 2.5];
+      const outPart = [...bez(O, [O[0] - dO[0] * OUT * 0.3, O[1] - dO[1] * OUT * 0.3], [Qo[0] + nx * OUT * 0.3, Qo[1] + ny * OUT * 0.3], Qo, 10), Qo, [P[0] + nx * 4.5, P[1] + ny * 4.5]];
+      const inPart = bez(Qi, [Qi[0] - nx * IN * 0.35, Qi[1] - ny * IN * 0.35], [I[0] + dI[0] * IN * 0.35, I[1] + dI[1] * IN * 0.35], I, 5);
+      const mid = sgn > 0 ? [I, ...inPart.reverse(), Qi, P, ...outPart.reverse(), O] : [O, ...outPart, P, Qi, ...inPart, I];
+      const s0 = Math.min(sO, sI), s1 = Math.max(sO, sI);
+      const before = line.filter((_, i) => cum[i] < s0), after = line.filter((_, i) => cum[i] > s1);
+      line = [...before, ...mid, ...after];
+      from = before.length + mid.length;
+    }
+    R[k].line = line;
+  }
+}
+
 export default {
+  routes: squareMarch,
   id: "crown-kingshold",
   region: "crown",
   build,

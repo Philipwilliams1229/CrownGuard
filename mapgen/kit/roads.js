@@ -395,11 +395,13 @@ function surface(r, rp, v, hw, ax, ay, px, kind, shade, ink, flat = false) {
   const rut = hw * px >= 6 && av > hw * 0.3 && av < hw * 0.3 + 1.05 / px;
   if (r === RID.rime) {
     // packed snow, two sledge ruts the length of the way, a glint now and then
-    if (rut) return at(1);
+    // (full paint: the ruts "read as edges") dithered, so a rut is a faint track, never a line
+    if (rut && ((ax ^ ay) & 1)) return at(top - 1);
     return h2(ax >> 1, ay, 73) > 0.96 ? at(top + 1) : at(top);
   }
   // dirt (Greenwood, Ashcrown): two broken wheel ruts, broad lighter patches worn by feet
-  if (rut && vn(ax / 9, ay / 9, 74) > 0.32) return at(1);
+  // (full paint: the dark ruts read as the road's edges) broken more, dithered, one step darker than the bed, not two
+  if (rut && vn(ax / 9, ay / 9, 74) > 0.45 && ((ax ^ ay) & 1)) return at(1);
   return at(vn(ax / 14, ay / 14, 75) > 0.62 ? 3 : 2);
 }
 

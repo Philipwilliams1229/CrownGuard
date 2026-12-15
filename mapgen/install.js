@@ -33,7 +33,13 @@ export async function setup(L, opt = {}) {
   // routed road climbs the steps (world.js opt.routes), and roads.js reuses the same routes in its second build
   let W = M.buildWorld(L, opt); W.kit = kit;
   if (kit.roads?.build) {
-    try { kit.roads.build(W, M); if (W.routes) { W = M.buildWorld(L, { ...opt, routes: W.routes }); W.kit = kit; } }
+    try {
+      kit.roads.build(W, M);
+      // (full paint) a place may bend the routed march before the second build: `routes(routes, W)` (the wall decides
+      // a gate, then the road bends square to its arch: Kingshold's outer gates)
+      for (const P of places) if (P.routes && W.routes) { try { P.routes(W.routes, W); } catch (e) { notes.push("place " + P.id + " routes FAILED: " + String(e.message || e).split("\n")[0]); } }
+      if (W.routes) { W = M.buildWorld(L, { ...opt, routes: W.routes }); W.kit = kit; }
+    }
     catch (e) { notes.push("roads first pass FAILED: " + String(e.message || e).split("\n")[0]); }
   }
   const run = (who, fn) => { try { fn(); } catch (e) { notes.push(who + " build FAILED: " + String(e.message || e).split("\n")[0]); console.error(who, e); } };
