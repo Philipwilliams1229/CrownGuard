@@ -97,7 +97,10 @@ const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 
 // hood WRAPS the face: the near band (lit rim U) down the screen-left side, a lit brow rim over the forehead and a green
 // band down the FAR (screen-right) side to the jaw, so green shows on both sides at every aim. The face is open and lit
 // and a row taller: a cheek row (lit cheekbone, the nose's shade) between the eyes and the mouth. The hood runs on into
-// a short mantle over both shoulders (CHEST rows 0-4) and down his back to mid-back (MANTLE, behind the quiver).
+// a short mantle over both shoulders: rows 11-15 hang from the hood over his near shoulder and upper back (over the
+// sleeve's top, the arm coming out from under it; never right of the neck, so the drawing hand under the chin stays
+// clear), and the chest's cowl is a row longer with a hemmed edge (CHEST rows 3-4). A cape behind or over the quiver
+// was tried and read as a separate green lump on his back, so the mantle stops at the upper back.
 // Anchor col 9, row 10 (the collar) on the neck point N.
 export const HEAD = [
   ".....aaaaaa.....",
@@ -119,19 +122,6 @@ export const HEAD = [
 ];
 export const HEAD_AX = 9, HEAD_AY = 10;
 export const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? r.slice(0, 8) + "ssSSsSQa" : r));
-// the mantle down his back: from the shoulders it lies over the quiver to mid-back, the fletchings standing out of its
-// top edge and the quiver's foot showing under its hem; lit on its outer (screen-left) edge. Under the chest, the arms
-// and the head (z 1.6; the quiver is 1.5). On the chest's anchor C: cols C-12 .. C-4, rows C-1 .. C+5.
-const MANTLE = [
-  "..aaaaaaa",
-  ".aUUUQQQq",
-  "aUQQQQqqq",
-  "aQQQqqqqq",
-  "aQQqqqqqq",
-  "aQqqqqqqq",
-  ".aaqaaqaa",
-  "...a..a..",
-];
 const CHEST = [
   ".aaqQUUQqaa..",
   "aqQQUUUQQqqa.",
@@ -308,7 +298,6 @@ export const drawSide = (sh, F, o = {}) => {
   sh.stamp(HIPS.slice(0, 7), P[0], P[1], 5, { ax: 6, ay: 5, ...COAT });
   sh.stamp(HIPS.slice(7), P[0] + hem, P[1] + 2, 5.02, { ax: 6, ay: 0, ...COAT });
   sh.stamp(CHEST, Cb[0], Cb[1], 5.1, { ax: 6, ay: 2, ...COAT });
-  // sh.stamp(MANTLE, Cb[0], Cb[1], 1.6, { ax: 12, ay: 1 });
   // the head on N, its bob a beat late (the cowl's back is part of the head stamp)
   const hN0 = [Nb[0], Nb[1] + Math.round(cl((lag1.N[1] - N[1]) * 0.8, -1, 1))];
   sh.stamp(p.blink ? HEAD_BLINK : HEAD, hN0[0], hN0[1], 6, { ax: HEAD_AX, ay: HEAD_AY });
