@@ -21,13 +21,83 @@
     "Not looked at close up: the inner north, east and west gates, and the two new bridges."
    ],
    "pics": [
-    { "id": "kh_b", "file": "p8_kingshold.png", "rect": [650, 625, 860, 800], "title": "Before" },
-    { "id": "kh_a", "file": "p9_kingshold.png", "rect": [650, 625, 860, 800], "title": "After" },
-    { "id": "kh_sw", "file": "p9_kh_sw.png", "rect": [680, 755, 730, 792], "title": "The south-west wall, close up" },
-    { "id": "kh_e", "file": "p9_kh_east.png", "rect": [822, 705, 862, 745], "title": "The east gate, close up" },
-    { "id": "kh_n", "file": "p9_kh_north.png", "rect": [738, 622, 784, 662], "title": "The north gate, close up" },
-    { "id": "ks_b", "file": "p8_kh_south.png", "rect": [720, 750, 810, 805], "title": "The south bank, before" },
-    { "id": "ks_a", "file": "p9_kh_south.png", "rect": [720, 750, 810, 805], "title": "The south bank, after" }
+    {
+     "id": "kh_b",
+     "file": "p8_kingshold.png",
+     "rect": [
+      650,
+      625,
+      860,
+      800
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kh_a",
+     "file": "p9_kingshold.png",
+     "rect": [
+      650,
+      625,
+      860,
+      800
+     ],
+     "title": "After"
+    },
+    {
+     "id": "kh_sw",
+     "file": "p9_kh_sw.png",
+     "rect": [
+      680,
+      755,
+      730,
+      792
+     ],
+     "title": "The south-west wall, close up"
+    },
+    {
+     "id": "kh_e",
+     "file": "p9_kh_east.png",
+     "rect": [
+      822,
+      705,
+      862,
+      745
+     ],
+     "title": "The east gate, close up"
+    },
+    {
+     "id": "kh_n",
+     "file": "p9_kh_north.png",
+     "rect": [
+      738,
+      622,
+      784,
+      662
+     ],
+     "title": "The north gate, close up"
+    },
+    {
+     "id": "ks_b",
+     "file": "p8_kh_south.png",
+     "rect": [
+      720,
+      750,
+      810,
+      805
+     ],
+     "title": "The south bank, before"
+    },
+    {
+     "id": "ks_a",
+     "file": "p9_kh_south.png",
+     "rect": [
+      720,
+      750,
+      810,
+      805
+     ],
+     "title": "The south bank, after"
+    }
    ]
   },
   {
@@ -35,8 +105,28 @@
    "did": "You wrote: \"not on the ground silly.\" The gatehouse had been left standing about a unit behind the thickened wall's foot, so its door ended in the air and the wall's base ran on in front of it. It now stands on the ground in line with the wall's foot.",
    "weak": [],
    "pics": [
-    { "id": "lg_b", "file": "p8_longwall_gate.png", "rect": [552, 1070, 606, 1112], "title": "Before" },
-    { "id": "lg_a", "file": "p9_longwall_gate.png", "rect": [552, 1070, 606, 1112], "title": "After" }
+    {
+     "id": "lg_b",
+     "file": "p8_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "lg_a",
+     "file": "p9_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "After"
+    }
    ]
   },
   {
@@ -47,10 +137,95 @@
     "On grey town ground (Ironmouth) the soft verge reads a little ragged."
    ],
    "pics": [
-    { "id": "im_b", "file": "p8_im_close.png", "rect": [840, 612, 920, 672], "title": "Ironmouth, before" },
-    { "id": "im_a", "file": "p9_im_close.png", "rect": [840, 612, 920, 672], "title": "Ironmouth, after" },
-    { "id": "bw_a", "file": "p9_barrow_wide.png", "rect": [150, 690, 250, 770], "title": "Round the Barrowfields, after" }
+    {
+     "id": "im_b",
+     "file": "p8_im_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "Ironmouth, before"
+    },
+    {
+     "id": "im_a",
+     "file": "p9_im_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "Ironmouth, after"
+    },
+    {
+     "id": "bw_a",
+     "file": "p9_barrow_wide.png",
+     "rect": [
+      150,
+      690,
+      250,
+      770
+     ],
+     "title": "Round the Barrowfields, after"
+    }
    ]
   }
+ ],
+ "checks": [
+  [
+   "Layout",
+   true,
+   "0 failures",
+   "No march crosses itself or doubles back."
+  ],
+  [
+   "Rivers",
+   true,
+   "18 rivers, none loose, none uphill",
+   "Every river has a source and an end and runs downhill."
+  ],
+  [
+   "Nothing on a road",
+   true,
+   "0 of about 9,120 pieces",
+   "No building, wall or prop stands on a road, map-wide."
+  ],
+  [
+   "Stops",
+   true,
+   "60 of 60 clear",
+   "No level marker is hidden."
+  ],
+  [
+   "Kingshold dry",
+   true,
+   "0 of 1,622 wall points, 0 of 1,167 buildings",
+   "Nothing in Kingshold stands in the water."
+  ],
+  [
+   "Seams",
+   true,
+   "0 px at 10 seams",
+   "Neighbouring map tiles match exactly (midday, normal zoom)."
+  ],
+  [
+   "Wall towers",
+   false,
+   "41 of 128 fail",
+   "33 are the outer wall towers, smaller than the size rule on purpose. 8 are unsettled: two on the mountain wall, four ruined ones at the Barrowfields, one on the city wall by the castle rock, and Kestrel sea gate wall end."
+  ]
+ ],
+ "weak": [
+  "Only midday at normal zoom was checked; the stored map tiles are not re-baked yet.",
+  "One tower on Kingshold city wall by the castle rock still fails its base check.",
+  "The march meets Kingshold south-west gate at a slant.",
+  "Ironmouth west gate still shows no arch (unchanged)."
+ ],
+ "asks": [
+  "Should the march itself bend so it meets Kingshold south-west gate square?",
+  "The outer east gate now opens onto fields with no road. Keep the gate, or close the wall there?",
+  "Thin the dark wheel ruts on dirt roads now that the edges are gone?"
  ]
 }
