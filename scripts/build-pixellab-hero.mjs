@@ -8,6 +8,7 @@
 //   dir   a folder of frame_000.png, frame_001.png ... (PixelLab's download layout), all one canvas size
 //   ms    the clip's length (keep the old figure's, so the engine's timing is untouched)
 //   ox/oy the feet's anchor on the canvas; left out, read off frame 0 (the middle of the lowest body rows, the row under them)
+//   anchor "cycle": read the anchor off every frame and average it (walks)
 // Lighting maps (scripts/hero-normals.mjs) are embedded as for the other heroes, from art/heroes/normals/<hero>/<clip>.png.
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -28,10 +29,15 @@ for (const [name, c] of Object.entries(M.clips)) {
   const on = (f, x, y) => f.d[(y * W + x) * 4 + 3] >= 128;
   let x0 = W, x1 = -1, y0 = H, y1 = -1;
   for (const f of fr) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on(f, x, y)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  // the anchor: the row under frame 0's lowest body pixel, and the middle of its lowest 3 rows
-  let gy = -1; for (let y = H - 1; y >= 0 && gy < 0; y--) for (let x = 0; x < W; x++) if (on(fr[0], x, y)) { gy = y; break; }
-  let sx = 0, n = 0; for (let y = gy - 2; y <= gy; y++) for (let x = 0; x < W; x++) if (on(fr[0], x, y)) { sx += x + 0.5; n++; }
-  const ox = c.ox ?? sx / n, oy = c.oy ?? gy + 1;
+  // the anchor: the row under the lowest body pixel, and the middle of the lowest 3 rows, read off frame 0; a walk
+  // ("anchor": "cycle") averages every frame instead, since a step can lift one foot off the ground in any one frame
+  const feet = (f) => {
+    let gy = -1; for (let y = H - 1; y >= 0 && gy < 0; y--) for (let x = 0; x < W; x++) if (on(f, x, y)) { gy = y; break; }
+    let sx = 0, n = 0; for (let y = gy - 2; y <= gy; y++) for (let x = 0; x < W; x++) if (on(f, x, y)) { sx += x + 0.5; n++; }
+    return [sx / n, gy + 1];
+  };
+  const ft = c.anchor === "cycle" ? fr.map(feet) : [feet(fr[0])];
+  const ox = c.ox ?? ft.reduce((a, p) => a + p[0], 0) / ft.length, oy = c.oy ?? Math.max(...ft.map((p) => p[1]));
   y1 = Math.max(y1, Math.ceil(oy) - 1);
   const w = x1 - x0 + 1, h = y1 - y0 + 1;
   const isFx = (fi, x, y) => (c.fx || []).some(([fx, fy, fw, fh, only]) => x >= fx && x < fx + fw && y >= fy && y < fy + fh && (!only || only.includes(fi)));

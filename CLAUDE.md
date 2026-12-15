@@ -626,6 +626,12 @@ recolored version of what we had before"): when the owner approves a PixelLab de
 - **Lighting:** sheet heroes now take PixelLab normal maps (`scripts/hero-normals.mjs`: export -> `create_normal_map` -> strips in
   `art/heroes/normals/<hero>/<clip>.png` -> `check` -> rebuild): sheetfig.js `relight` (the level's sun, per facing) and
   `rimFrom` (spell, fire and moon light on the edges). A hero without maps draws exactly as before. ~+100 KB of data for her.
+- **Her walk** (owner's pick "B" of three, same day): one skeleton-v3 motion posed by hand (`poses`: foot lands, she sinks, the
+  other leg passes straight under her, she rises), then the SAME motion asked for from south and north by adding those directions
+  to its animation group: every view keeps PixelLab's drawing of her from that side. A walk's anchor is averaged over its frames
+  (`"anchor": "cycle"` in the manifest; one frame may have a foot in the air). Private Artifact "Crownguard: Ysolde's new walk, all
+  three views" (slug c3dba229-aa6c-4512-b446-738c4d985c43). Every hero slides a little: they cover ~84 px of ground per 760 ms
+  cycle (unitSpeed 110), far more than a stride; left as it is.
 - **Engine:** `NEW_TIP` (heroes/ysolde.js) re-measured off her frames; `legacy` [0, 4, 7, 9], `hit` 7/11 (pixrigs.js). gw1 sim identical.
 - Weak: Thunderclap's lift is small at game size; the attack's wind-up shows the staff with a cup-shaped head (PixelLab's drawing);
   PixelLab's spell flashes stay drawn in the attack and Thunderclap frames. Not seen on a phone.
