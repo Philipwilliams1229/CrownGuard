@@ -72,3 +72,32 @@ how a new hood letter goes into every LOOK (`hoodOf`), if you need one.
 the near cheek), 2 `-hood-2.js` (HEAD 18 x 14 at 10,10, a rolled edge; the CHEST stamp's rows 0-3 one column wider each side for
 the fuller cowl, `ax` 6 -> 7), 3 `-hood-3.js` (13 rows, `HEAD_AY` 10, brown hair letters y Y T; sandy in the wall look).
 Renders `r7h_<today|1|2|3>` (+ `_L<look>`), tint=1. Words / pics `art/briefs/crews-draw-r7-words.json` / `-pics.json`.
+
+# Round 3: after the owner's references (2026-12-15)
+
+The owner on round 2: "heres some inspo. none of th4e ones you gave are good. I think the issue is there is no green on the far
+side. also our dude face is too squished, he need space betwen ihs mouth and eyes." References: `art/briefs/ref/bowman-hood/ref-1.png`
+(a chunky stock pixel archer: a peaked green hood whose cloth runs down BOTH sides of the face, a big face window), `ref-2.png`
+(a hooded ranger: the hood frames the whole face and runs on into a cape over the shoulders and back), `ref-3.png` (a small
+archer girl: a light green hood framing her face on both sides, open face). Copy HOW they are drawn; never trace them (ref 1 is
+a stock picture).
+
+**The two faults the owner named, fixed in every option:**
+- **Green on the far side.** Today the face's front (screen-right) edge ends straight on the outline (`HEAD` rows 4-8: the face
+  runs to the line with no cloth beyond it), so the hood looks like it only covers the back of his head. The hood must WRAP the
+  face: a band of green cloth down the far side of the face too, from the crown to the jaw/chin, as in all three references
+  (in a three-quarter view the far band is narrower than the near one: 1-2 px, but it must be there at every aim).
+- **A taller face.** Today the lash and eye are on row 6 and the mouth on row 7, touching. Give him at least one clear row of
+  skin (cheek, the nose's shade) between the eyes and the mouth, two if it reads better; the head may grow a row or two for it.
+  The face recipe stays (art/CHARACTER-DESIGN.md: navy lash over a glint and iris, rose mouth, a blink).
+
+**The three options (one artist each, files `concept/hero-rig-bowman-hood-r3-<n>.js`, each a copy of today's figure):**
+- **1, today's hood mended**: today's hood shape and colours with only the two faults fixed. The smallest change.
+- **2, the peaked hood (after ref 1)**: a fuller hood with a soft peak at the crown leaning back, a clear green frame round the
+  whole face window (near side wider, far side 1-2 px), flaring a little onto the shoulders. Chunky and readable at 1x.
+- **3, hood and mantle (after refs 2-3)**: the hood frames the face on both sides and runs on into a short green mantle over both
+  shoulders and down his back (a cape to mid-back at most; it may need pixels on the chest / back stamps: keep them to the mantle
+  and say so). Face open and lit, not in shadow (round 1's shadowed hood was turned down).
+Everything else as round 1 ("Every option keeps", "Render and look", "Before you report"); render tags `hood3_<n>`; sheet
+`.shots/hood3_<n>_sheet.png` with today (tag `r7h_today`) beside it. Look at it at 1x: does the green show on BOTH sides of the
+face at every aim, and is there skin between the eyes and the mouth?

@@ -683,7 +683,9 @@ looks per form, soldier size, one hall restyled to judge first). Branch `claude/
 - **The bowman's hood, three fresh options** (owner, 2026-12-15: "I don't love them. Can you give me 3 fresh designs?"):
   `art/briefs/crews-bowman-hood.md`, `concept/hero-rig-bowman-hood-{a,b,c}.js`, draw-review round r6. The owner turned A
   and B down, liked C (hood down) "as a variant ... for wrens archer buddies but not for the tower" (an idea, not done), and
-  asked for three takes on TODAY's hood varying placement and thickness: `-hood-{1,2,3}.js` (the brief's "Round 2").
+  asked for three takes on TODAY's hood varying placement and thickness: `-hood-{1,2,3}.js` (the brief's "Round 2", draw-review
+  r7), all turned down too: "there is no green on the far side" (the hood must wrap the face on BOTH sides) and "he need space
+  betwen ihs mouth and eyes", with references in `art/briefs/ref/bowman-hood/`. Round 3: `-hood-r3-{1,2,3}.js`.
   Their other r6 notes (mage's arm over the long beard, the watchman's glass away from his waist): `art/briefs/crews-r6-notes.md`.
 - An archer draws to the CHEST, never the cheek (owner: "It still goes through his neck ... look at how we did wren"):
   the arrow at shoulder height, the string hand under the chin, the forearm a bar across the chest.
