@@ -1,0 +1,417 @@
+{
+ "prefix": "p7_",
+ "noLevels": true,
+ "eyebrow": "Crownguard world map: your sixth notes, done",
+ "h1": "The painted map, after your ten notes",
+ "before": "p6_continent.png",
+ "after": "continent_noon_z2.png",
+ "contWidth": 2400,
+ "intro": [
+  "Each note has its own section: your words, what was done, before and after, and what is still weak. You can draw on every picture again."
+ ],
+ "areas": [
+  {
+   "title": "1. Kingshold's outer wall and ward",
+   "did": "You wrote: \"lemme get a secondary wall along this white circle, and then this area can have like stables and some ranches and vegetable gardens and stuff.\" A second wall now follows your ring on the far side of the river, lower and plainer than the city wall, with a gatehouse on every road that crosses it and a row of arches with grilles where the river goes in and out. Between river and wall: vegetable gardens in beds, orchards, horse paddocks behind rail fences, stables with half-doors, barns, ranch houses, hay meadows with ricks and a few ponds. The old suburbs and fields there are gone; both mills are still on the bank.",
+   "weak": [
+    "The gardens and paddocks sit on a regular grid of near-equal squares and read a bit like a quilt. I would like one more pass with bigger, more varied plots that follow the lanes.",
+    "On the south side the road's gate and the river's arches stand side by side, towers nearly touching.",
+    "Horses, hay ricks and troughs are tiny unless you zoom in.",
+    "A small farm lane crosses the ward in the south-west, so it got its own small gate. Keep it, or lose the lane?"
+   ],
+   "pics": [
+    {
+     "id": "kw_b",
+     "file": "r8_b_kingshold_wide.png",
+     "rect": [
+      640,
+      620,
+      870,
+      805
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "kw_a",
+     "file": "p7_kh_wide.png",
+     "rect": [
+      640,
+      620,
+      870,
+      805
+     ],
+     "title": "After"
+    },
+    {
+     "id": "kh_a",
+     "file": "p7_kingshold.png",
+     "rect": [
+      650,
+      625,
+      860,
+      800
+     ],
+     "title": "After, closer"
+    },
+    {
+     "id": "kh_w",
+     "file": "p7_kh_ward_w.png",
+     "rect": [
+      660,
+      690,
+      710,
+      730
+     ],
+     "title": "The west ward, close up"
+    }
+   ]
+  },
+  {
+   "title": "2. The south side, wider",
+   "did": "You wrote: \"this is messed up but im not sure what its supposed to be so we can take a second look next round. wider view next time please.\" What you ringed was the road south of the bridge, the lower mill and its race. It is rebuilt as part of the ward: the road runs from the south bridge to the outer south gate, and both mills stand on the bank below the river's arches. The white stripes are the water falling from the arches' grilles.",
+   "weak": [
+    "This is the crowded corner: gate, arches and two mills close together."
+   ],
+   "pics": [
+    {
+     "id": "ks_b",
+     "file": "p6_kh_mill.png",
+     "rect": [
+      730,
+      756,
+      790,
+      790
+     ],
+     "title": "Before (the view you marked)"
+    },
+    {
+     "id": "ks_a",
+     "file": "p7_kh_south.png",
+     "rect": [
+      720,
+      750,
+      810,
+      805
+     ],
+     "title": "After, wider"
+    }
+   ]
+  },
+  {
+   "title": "3. Bigger gates, and the west wall off the river",
+   "did": "You wrote: \"make the gates here bigger too\" and \"were kina going in to the river here, can you either redraw the river or the wall?\" The city's five gatehouses are about 1.4 times bigger, so they lead over the wall towers; they keep the standing deck between their towers. The city wall is pulled back onto the bank all the way round, and a check now tests every stretch of wall and every tower on both rings for dry ground beside the water.",
+   "weak": [
+    "The city is a little narrower where the wall moved in."
+   ],
+   "pics": [
+    {
+     "id": "kg_b",
+     "file": "tw_kh_gate_s.png",
+     "rect": [
+      730,
+      756,
+      790,
+      790
+     ],
+     "title": "The south gate, before"
+    },
+    {
+     "id": "kg_a",
+     "file": "p7_kh_gate.png",
+     "rect": [
+      730,
+      756,
+      790,
+      790
+     ],
+     "title": "The south gate, after"
+    },
+    {
+     "id": "kv_b",
+     "file": "tw_kh_west.png",
+     "rect": [
+      682,
+      712,
+      712,
+      752
+     ],
+     "title": "The west wall, before"
+    },
+    {
+     "id": "kv_a",
+     "file": "p7_kh_west.png",
+     "rect": [
+      682,
+      712,
+      712,
+      752
+     ],
+     "title": "The west wall, after"
+    }
+   ]
+  },
+  {
+   "title": "4. Tower tops on every wall",
+   "did": "You wrote: \"Can you just shorten the cones on top? they got kinda comically tall. actually only do the cones above the gate, the other ones can be like towers that have a \\\"trap door\\\" on them for gaurds to come in and out. This will apply to all walls.\" Every wall tower now has a flat open top with a trap door. Only towers at a gate keep a cone, and it is less than half its old height. I read \"above the gate\" as the towers that flank a gate; say if you meant something else.",
+   "weak": [
+    "The trap door is a small dark square at normal zoom; its frame and ring only show close up."
+   ],
+   "pics": [
+    {
+     "id": "gw_b",
+     "file": "p6_gorgewall.png",
+     "rect": [
+      925,
+      545,
+      1015,
+      630
+     ],
+     "title": "The mountain wall, before"
+    },
+    {
+     "id": "gw_a",
+     "file": "p7_gorgewall.png",
+     "rect": [
+      925,
+      545,
+      1015,
+      630
+     ],
+     "title": "After"
+    },
+    {
+     "id": "gw_g",
+     "file": "p7_gorgewall_gate.png",
+     "rect": [
+      950,
+      570,
+      990,
+      610
+     ],
+     "title": "The water gate, close up"
+    }
+   ]
+  },
+  {
+   "title": "5. The long wall: the gatehouse joint and the steps",
+   "did": "You wrote: \"still jsut some connecting issues\" and \"steps are not really reading much at all.\" The wall now runs in behind the gatehouse's towers on both sides and its walk meets the gatehouse at one level, with no notch or loose end. The steps are redone as proper flights: the walk stays level as long as it can, then climbs in one flight of four treads, and the battlements beside each flight drop to a low kerb so the treads show.",
+   "weak": [
+    "The flights read clearly close up; at normal zoom they are still faint, mostly a step in the battlements beside a tower."
+   ],
+   "pics": [
+    {
+     "id": "lg_b",
+     "file": "p6_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "The gatehouse, before"
+    },
+    {
+     "id": "lg_a",
+     "file": "p7_longwall_gate.png",
+     "rect": [
+      552,
+      1070,
+      606,
+      1112
+     ],
+     "title": "The gatehouse, after"
+    },
+    {
+     "id": "lm_b",
+     "file": "p6_longwall_mid.png",
+     "rect": [
+      640,
+      1000,
+      700,
+      1065
+     ],
+     "title": "The middle, before"
+    },
+    {
+     "id": "lm_a",
+     "file": "p7_longwall_mid.png",
+     "rect": [
+      640,
+      1000,
+      700,
+      1065
+     ],
+     "title": "The middle, after"
+    },
+    {
+     "id": "ls_a",
+     "file": "p7_longwall_steps.png",
+     "rect": [
+      652,
+      1012,
+      680,
+      1044
+     ],
+     "title": "The steps, close up"
+    }
+   ]
+  },
+  {
+   "title": "6. Ironmouth: the gate moved to the west road",
+   "did": "You wrote: \"it doesn tmake much sense forr this gate to be here in the middle of the city lol. You can put it on the other road heading west marked in yellow.\" The gatehouse on the bridge is gone; the bridge is an open town bridge with a lamp at each corner. The west road now leaves between two gate towers with a battlemented walk across the road, a raised portcullis and open gate leaves.",
+   "weak": [
+    "The west gate is the weak one. That road runs due west, so the gate's opening faces sideways and no arch can show from this view; it reads mostly as a blue-roofed tower by the road. If you want a proper gatehouse with an arch, I would bend the road to leave heading south-west for a short stretch."
+   ],
+   "pics": [
+    {
+     "id": "im_b",
+     "file": "tw_im_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "im_c",
+     "file": "p7_im_close.png",
+     "rect": [
+      840,
+      612,
+      920,
+      672
+     ],
+     "title": "After"
+    },
+    {
+     "id": "im_w",
+     "file": "p7_im_west.png",
+     "rect": [
+      838,
+      618,
+      866,
+      642
+     ],
+     "title": "The west gate, close up"
+    },
+    {
+     "id": "im_a",
+     "file": "p7_ironmouth.png",
+     "rect": [
+      798,
+      581,
+      958,
+      701
+     ],
+     "title": "The whole town"
+    }
+   ]
+  },
+  {
+   "title": "7. Kestrel Head's triangle",
+   "did": "You wrote: \"im confused by what the triangel is on the bottom part though.\" It was not meant as anything: two planked ways (the boat landing's lane and a track) crossed there and ran over the wall. They are gone. The stone slip into the water with its two boats and net rack stays.",
+   "weak": [],
+   "pics": [
+    {
+     "id": "ke_b",
+     "file": "tw_kestrel.png",
+     "rect": [
+      808,
+      944,
+      850,
+      972
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "ke_a",
+     "file": "p7_kestrel.png",
+     "rect": [
+      808,
+      944,
+      850,
+      972
+     ],
+     "title": "After"
+    }
+   ]
+  },
+  {
+   "title": "8. The Barrowfields: the same builder, in ruin",
+   "did": "You wrote: \"greenwood will have similar walls to what weve been doing in crownlands, but broken,, in disrepair, how you have them here. But clearly from the same builder ya know.\" The ring is now the Crownlands' stone, wall-walk and built-in towers, ruined: the same breaches as before, stretches slumped by whole courses, fallen battlements, rubble at the feet and in the breaches, roofless towers with broken rims, ivy, and the stone gone green.",
+   "weak": [
+    "The towers lost the goblins' hide roofs and flags when they became roofless stone; the gate's rag and the keep's banner are still there. I can put hide roofs or flags back on a few.",
+    "The gate itself is still the older gate, only re-coloured to match."
+   ],
+   "pics": [
+    {
+     "id": "bf_b",
+     "file": "r8_b_barrow.png",
+     "rect": [
+      174,
+      708,
+      232,
+      758
+     ],
+     "title": "Before"
+    },
+    {
+     "id": "bf_a",
+     "file": "p7_barrow.png",
+     "rect": [
+      174,
+      708,
+      232,
+      758
+     ],
+     "title": "After"
+    },
+    {
+     "id": "bf_c",
+     "file": "p7_barrow_close.png",
+     "rect": [
+      190,
+      715,
+      220,
+      740
+     ],
+     "title": "Close up"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  [
+   "PENDING",
+   true,
+   "",
+   ""
+  ]
+ ],
+ "weak": [
+  [
+   "The fen's shores are still not tuned.",
+   "They paint mostly as sand; marsh and mud flats are still to do."
+  ],
+  [
+   "Side-on gates.",
+   "A gate whose road runs across the screen cannot show its arch from this camera."
+  ],
+  [
+   "The map tiles in the repository are stale.",
+   "They get re-baked once you are happy with the map."
+  ],
+  [
+   "Only midday.",
+   "No morning or golden-hour pictures yet."
+  ]
+ ],
+ "asks": [
+  "Kingshold's ward: one more pass to break up the grid of plots?",
+  "Ironmouth's west gate: bend the road so a real gatehouse with an arch can face you, or leave it?",
+  "Tower tops: did you mean cones on the towers beside a gate, as drawn?",
+  "The Barrowfields: goblin hide roofs or flags back on some towers?"
+ ]
+}
