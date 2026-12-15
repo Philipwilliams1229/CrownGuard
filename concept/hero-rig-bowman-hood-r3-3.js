@@ -113,7 +113,8 @@ export const HEAD = [
   ".aqqqqqqqssa....",
   "aUQqqqqq........",
   "aUQQqqqq........",
-  "aQQqqqqa........",
+  "aQQqqqqq........",
+  "aQqqqqqa........",
   ".aaqaaa.........",
 ];
 export const HEAD_AX = 9, HEAD_AY = 10;
