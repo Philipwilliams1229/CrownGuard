@@ -101,3 +101,10 @@ a stock picture).
 Everything else as round 1 ("Every option keeps", "Render and look", "Before you report"); render tags `hood3_<n>`; sheet
 `.shots/hood3_<n>_sheet.png` with today (tag `r7h_today`) beside it. Look at it at 1x: does the green show on BOTH sides of the
 face at every aim, and is there skin between the eyes and the mouth?
+
+## Round 3 status (same day): published as draw-review round `r8_`
+1 `-hood-r3-1.js` (17 x 13, `HEAD_AY` 10; far band sent back once: it read as shadow, now mid green), 2 `-hood-r3-2.js`
+(18 x 14 at 9,11, CHEST rows 0-3 one column wider; sent back once for the same band and a squarer peak), 3 `-hood-r3-3.js`
+(`HEAD_AY` 10, rows 11-15 the mantle over the near shoulder, CHEST rows 3-4 a row longer). Renders `r8h_<n>` (+ `_L<look>`),
+today `r7h_today`. Words / pics `art/briefs/crews-draw-r8-words.json` / `-pics.json` (the mage and watchman sections repeated
+from r7, unanswered).

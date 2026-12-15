@@ -1,0 +1,122 @@
+{
+ "title": "Tower crews round 8",
+ "prefix": "r8_",
+ "pixel": true,
+ "base": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out8",
+ "eyebrow": "Crownguard tower crews, round 8: the hood after your pictures",
+ "h1": "The hood, after your pictures",
+ "intro": [
+  "Every option fixes the two things you named: green cloth down the FAR side of his face too, so the hood wraps his face, and a row of cheek between his eyes and his mouth. Each hood picture is in the same order: TODAY, then 1, 2 and 3. Draw on the one you like, or on what you'd change.",
+  "Below the hoods, last round's mage and watchman are here again (unchanged): you didn't comment on them yet."
+ ],
+ "sections": [
+  {
+   "title": "1. The bowman's hood: today | 1 | 2 | 3",
+   "text": [
+    "1, today's hood mended: today's shape and colours, with a band of green down the far side of his face from crown to chin and a taller face.",
+    "2, the peaked hood (after your first picture): a fuller hood rising to a soft rounded peak at the back, green framing his whole face, flaring a little onto his shoulders.",
+    "3, hood and mantle (after your second and third pictures): the hood frames his face on both sides and its back drapes over his shoulder and upper back. His face open and lit.",
+    "The first picture is a close-up of the four heads, so you can see the faces."
+   ],
+   "weak": [
+    "All three: at game size the green on the far side is a thin edge (1-2 pixels), not a bold band.",
+    "2: his head is about two pixels bigger each way than today's, so it reads a little chunky.",
+    "3: the mantle stops at his upper back (a longer drape read as a green lump on his quiver); the far band is one pixel and touches his far eye; the face window is a little square.",
+    "In the cream and brown colour schemes the hood's frame has the least contrast on all three."
+   ],
+   "pics": [
+    {
+     "id": "hood_heads",
+     "file": "hood_heads.png",
+     "title": "The heads up close: today | 1 | 2 | 3",
+     "width": 760
+    },
+    {
+     "id": "hood_idle",
+     "file": "hood_idle_loop.webp",
+     "title": "Standing: today | 1 | 2 | 3"
+    },
+    {
+     "id": "hood_shoot",
+     "file": "hood_shoot_loop.webp",
+     "title": "Shooting level: today | 1 | 2 | 3"
+    },
+    {
+     "id": "hood_up",
+     "file": "hood_up_loop.webp",
+     "title": "Shooting at a steep angle: today | 1 | 2 | 3"
+    },
+    {
+     "id": "hood_stow",
+     "file": "hood_stow_loop.webp",
+     "title": "Putting the bow away: today | 1 | 2 | 3"
+    },
+    {
+     "id": "hood_looks",
+     "file": "hood_looks.png",
+     "title": "Every colour scheme, rows: today, 1, 2, 3 (4x, then game size)",
+     "width": 760
+    }
+   ]
+  },
+  {
+   "title": "2. The mage: his arm in front of the long beard",
+   "text": [
+    "You wrote: \"arm should go in front of beard in path and final\" and \"make sure it stays inbetween his arms\".",
+    "Now his near arm, sleeve and hand cross in front of the beard in every path and final animation, so the beard hangs between his arms. The lengths you approved are unchanged; levels 1-3 are exactly as before.",
+    "Each picture: path before | path after | final before | final after."
+   ],
+   "weak": [
+    "Standing, the arm crosses the beard on a slant, so a small white tip of beard pokes out under his cuff.",
+    "Mid-step, a short bit of beard shows below his fist.",
+    "When he braces for a cast, the blown-back beard sits behind his near forearm rather than between his arms."
+   ],
+   "pics": [
+    {
+     "id": "mage_idle",
+     "file": "mage_idle_loop.webp",
+     "title": "Standing: path before | after | final before | after"
+    },
+    {
+     "id": "mage_walk",
+     "file": "mage_walk_loop.webp",
+     "title": "Walking: path before | after | final before | after"
+    },
+    {
+     "id": "mage_cast",
+     "file": "mage_cast_loop.webp",
+     "title": "Casting: path before | after | final before | after"
+    }
+   ]
+  },
+  {
+   "title": "3. The watchman's glass at rest: two ways",
+   "text": [
+    "You wrote: \"still reading very phallic lol you gotta not have it held where its near his groin.\"",
+    "Each picture: last round | TUCKED | ON THE SHOULDER. Tucked: the glass shut short and held under his arm, lying level at chest height, the lens end out past his back (the one I'd pick). On the shoulder: the glass sloped back over his shoulder, his fist by his collar.",
+    "In both, the glass is never near his waist; it swings up past his face to his eye and back. The look-through itself is the one you approved, unchanged."
+   ],
+   "weak": [
+    "At game size neither reads as clearly 'a spyglass' as before: tucked it's a small brass knob behind his back, on the shoulder a short gold stroke behind his neck.",
+    "On the frame where it comes up to his eye and goes back, the glass is tilted up in front of his face for a moment."
+   ],
+   "pics": [
+    {
+     "id": "watch_watch",
+     "file": "watch_watch_loop.webp",
+     "title": "Standing watch: last round | tucked | on the shoulder"
+    },
+    {
+     "id": "watch_glance",
+     "file": "watch_glance_loop.webp",
+     "title": "A glance: last round | tucked | on the shoulder"
+    },
+    {
+     "id": "watch_glass",
+     "file": "watch_glass_loop.webp",
+     "title": "Looking through the glass: last round | tucked | on the shoulder"
+    }
+   ]
+  }
+ ]
+}
