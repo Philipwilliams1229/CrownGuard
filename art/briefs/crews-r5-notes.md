@@ -59,3 +59,12 @@ in the scratch copy) from tags `t4_<name>` (what the owner saw), `r5n_<name>` (n
 4. Falconer: mouth row 11, cols 9-10 (Wren's layout), the call's whistle on the mouth row.
 5. Watchman: a 15-px three-section brass glass held by the eyepiece; the `lens` mark moved (rest ~(13,-11), raised
    ~(21,-38)): the River Watch hall's lens glint reads it when he is wired.
+
+## The owner's notes on round 5 (2026-12-15), word for word
+- Mage (`r5_mage_cast`): "Lmao the final is too long. Make the path length the final length, and give me a middle ground
+  between 3 and path." -> F takes round 5's P beard (mid-thigh); P a new middle length; the belt-tucked bush dropped.
+- Falconer (`r5_mist_call`): "Good fix" (approved).
+- Watchman (`r5_watch_glass`): "Great" (the glass clip approved); (`r5_watch_glance`): "Let's not have him hold it from his
+  groin…. Lol" -> the rest carry (watch, glance) moves off the crotch: under the arm, across the chest or on the shoulder.
+- No notes this round on the bowman's hood or the alchemist's beard.
+Drawings rendered over the pictures: `art/briefs/ref/crews-r5-notes/`. Round 6 goes up as prefix `r6_`.
