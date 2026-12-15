@@ -58,3 +58,9 @@ arrow leaves his drawn bow hand).
 What each hall ask maps to; marks added / renamed; muzzles.js changes with numbers; anything falling back to the old
 sculpt and why; weak spots you saw (say them plainly, never "fine"); shot paths (board size first); "NOT CHECKED" for
 anything you could not check. Stay inside the repo.
+
+## Status
+- 2026-12-15: all eleven wired (mage + priest, engineer, bomber + musketeer, stander + smith, falconer + drummer + herald,
+  builders), each checked by the lead from the artist's shots; sims gw1 and Cinderholt identical; hero-rig-check 0 on all
+  twelve crews; heroes' and followers' data unchanged. Review page round 10 (`crews-draw-r10-words.json`). Open questions for
+  the owner: the falconer's bird size, moving the bombardier so his throw shows.

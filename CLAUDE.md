@@ -695,7 +695,15 @@ looks per form, soldier size, one hall restyled to judge first). Branch `claude/
 - **The whole crew is signed off** (owner, 2026-12-15, round 9: "yeah theyre all good"; the priest's tall hat, the engineer's
   hands at the handles and the falconer's hawk kept as drawn). Wiring them in: `art/briefs/crews-wire.md` (one Opus artist a hall
   group); every crew is in `build-hero-sheets.mjs` CREWS; each crew's entry is its own file `src/render/pix/newcrews/<name>.js`
-  (default export null = the old sculpt draws), gathered by newcrews.js.
+  (default export null = the old sculpt draws), gathered by newcrews.js. **ALL WIRED the same day** (six Opus artists by hall
+  group): every crewman draws as his sheet while "New heroes" is on, on every form; switch off = pixel-identical; gw1 and
+  Cinderholt sims identical; shots leave the drawn hands / muzzles (muzzles.js behind `sheetsOn()`: musket `musketeerMuzzle`,
+  `shellFrom` / `flaskFrom` from the `charge` mark, `gloveBirdAt` from `mistressCastGlove`; the mage's `tip` already matched
+  `staffFrom`). Extras: the priest's light strength rides a one-number `glow` mark (newcrews/priest.js sets `rec.light`);
+  the build crew's flying block is `BLOCK_ROWS` carried into the data (`data.block`, newcrews/builder.js `blockCanvas`);
+  catapult.js lifts the carried stone 2.4 onto the new engineer's raised hands. ~150 KB gzip. Shown on the review page
+  round 10 (r10_); open: the falconer's bird size (owner never saw it before), the bombardier hidden behind the musketeer
+  on the throw. Weak: every crewman is soldier size (smaller on his hall), the clerk dark on the level 1-2 Gold Works.
 - An archer draws to the CHEST, never the cheek (owner: "It still goes through his neck ... look at how we did wren"):
   the arrow at shoulder height, the string hand under the chin, the forearm a bar across the chest.
 - `concept/hall-archer-char.js` is a CONCEPT of the Archer hall in the characters' look (level 3 only), not wired. The

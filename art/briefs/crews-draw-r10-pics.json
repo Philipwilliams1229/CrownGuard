@@ -1,0 +1,41 @@
+{
+ "r10_mist_forms": {
+  "file": "/home/user/CrownGuard/.shots/wf_owner_idle_right_x4.png"
+ },
+ "r10_mist_forms1": {
+  "file": "/home/user/CrownGuard/.shots/wf_owner_idle_right_x1.png"
+ },
+ "r10_mist_cast": {
+  "file": "/home/user/CrownGuard/.shots/wf_owner_cast_b_x4.png"
+ },
+ "r10_powder": {
+  "file": "/home/user/CrownGuard/scratchpad/wp/baz.png"
+ },
+ "r10_gold": {
+  "file": "/home/user/CrownGuard/scratchpad/wp/ba_goldworks.png"
+ },
+ "r10_wiz": {
+  "file": "/home/user/CrownGuard/scratchpad/wm/wiz_zoom_ba.png"
+ },
+ "r10_priest": {
+  "file": "/home/user/CrownGuard/scratchpad/wm/sup_zoom_ba.png"
+ },
+ "r10_catapult": {
+  "file": "/home/user/CrownGuard/.shots/we_cmp_catapult.png"
+ },
+ "r10_siege": {
+  "file": "/home/user/CrownGuard/.shots/we_bal_oldnew.png"
+ },
+ "r10_stander": {
+  "file": "/home/user/CrownGuard/.shots/ws_hallshot_zoom.png"
+ },
+ "r10_band_old": {
+  "file": "/home/user/CrownGuard/.shots/hall_band_wf_before.png"
+ },
+ "r10_band_new": {
+  "file": "/home/user/CrownGuard/.shots/hall_band_wf_after2.png"
+ },
+ "r10_build": {
+  "file": "/home/user/CrownGuard/.shots/wb_board_build_archer_lead.png"
+ }
+}

@@ -1,0 +1,211 @@
+{
+ "title": "Tower crews round 10",
+ "prefix": "r10_",
+ "pixel": true,
+ "eyebrow": "Crownguard tower crews, round 10: the whole crew in the game",
+ "h1": "The whole crew is in the game",
+ "intro": [
+  "You signed the whole crew off, so every one of them now stands on his tower in the real game, on every level, path and final. In each picture below today's man is on the top row (or the left), the new one under it (or the right). Their shots, orbs, birds, coins and spyglasses all start from what the new drawing holds.",
+  "With the \"New heroes\" switch off, the old men come back exactly as they were. Battles play out exactly the same as before (checked on two levels).",
+  "Two things need you: the falconer's bird, which you never saw, and where the bombardier stands. Draw or write on anything that looks off, then press Send to Claude."
+ ],
+ "sections": [
+  {
+   "title": "1. The falconer and her bird",
+   "text": [
+    "You wrote: \"never saw the eagle actually\". Right: the earlier pictures showed her alone, because the tower draws her bird. Here she is with it on every Falconry form, perched and then flying off. The bird is the same size as today; she is a little shorter and much slimmer than today's falconer."
+   ],
+   "weak": [
+    "The bird reads a bit big on her now and covers most of her glove (only the cuff shows). Say if you want it a little smaller."
+   ],
+   "pics": [
+    {
+     "id": "mist_forms",
+     "file": "/home/user/CrownGuard/.shots/wf_owner_idle_right_x4.png",
+     "title": "Every Falconry form, idle, bird on the glove: today (top) | new (bottom)",
+     "width": 1400,
+     "wide": true
+    },
+    {
+     "id": "mist_forms1",
+     "file": "/home/user/CrownGuard/.shots/wf_owner_idle_right_x1.png",
+     "title": "The same at game size",
+     "width": 780,
+     "wide": false
+    },
+    {
+     "id": "mist_cast",
+     "file": "/home/user/CrownGuard/.shots/wf_owner_cast_b_x4.png",
+     "title": "The bird leaving her glove: today (top) | new (bottom)",
+     "width": 1400,
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "2. The bombardier and the musketeer",
+   "text": [
+    "Both work on every Powder Works form, and the alchemist on the Gold Works. The musket ball leaves the drawn muzzle at every aim, and the alchemist's flask leaves his fingers."
+   ],
+   "weak": [
+    "On the deck the bombardier stands behind the musketeer, so on the throw his hand is hidden behind the musketeer's head and the charge seems to appear from there (second row of new men). I can stand the bombardier on the musketeer's other side or in front of him. Want that?"
+   ],
+   "pics": [
+    {
+     "id": "powder",
+     "file": "/home/user/CrownGuard/scratchpad/wp/baz.png",
+     "title": "Powder Works: today (top two rows) | new (bottom two), idle and throwing",
+     "width": 1100,
+     "wide": true
+    },
+    {
+     "id": "gold",
+     "file": "/home/user/CrownGuard/scratchpad/wp/ba_goldworks.png",
+     "title": "Gold Works, every form: today (top) | new (bottom)",
+     "width": 1400,
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "3. The mage and the priest",
+   "text": [
+    "Every Wizard Spire form with the beard growing level by level, and the castle's Court Wizards. The orb sits in his staff's fork through the whole cast. The priest on every Warden form, his palm and staff gem lighting up while the ward works."
+   ],
+   "weak": [
+    "Both are smaller than today's men; the mage on the level-1 spire is small."
+   ],
+   "pics": [
+    {
+     "id": "wiz",
+     "file": "/home/user/CrownGuard/scratchpad/wm/wiz_zoom_ba.png",
+     "title": "Wizard Spire: today (top) | new (bottom)",
+     "width": 1400,
+     "wide": true
+    },
+    {
+     "id": "priest",
+     "file": "/home/user/CrownGuard/scratchpad/wm/sup_zoom_ba.png",
+     "title": "Warden Mage: today (top) | new (bottom)",
+     "width": 1400,
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "4. The engineer",
+   "text": [
+    "On the Catapult and Trebuchet lines, the Log Roller, the Bladewheel and the siege bow at every aim. His hands land on each machine's handles. One fix: the stone he heaves into the catapult covered his face, so it now rests on his raised hands."
+   ],
+   "weak": [
+    "At the siege bow's steepest downward aims the machine's winch sits right beside his head (today's man had the same, but the new head is smaller)."
+   ],
+   "pics": [
+    {
+     "id": "catapult",
+     "file": "/home/user/CrownGuard/.shots/we_cmp_catapult.png",
+     "title": "Catapult line, every form: today (top) | new (bottom)",
+     "width": 1400,
+     "wide": true
+    },
+    {
+     "id": "siege",
+     "file": "/home/user/CrownGuard/.shots/we_bal_oldnew.png",
+     "title": "Siege bow at five aims: today (left) | new (right)",
+     "width": 1100,
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "5. The clerk, the watchman and the smith",
+   "text": [
+    "Gold Works clerk with his ledger and the coin he catches; the River Watch watchman with his glass (tucked under his arm at rest); the Trapsmith's smith, sparks from his hammer."
+   ],
+   "weak": [
+    "At game size the clerk is small and dark against the dark stone of the first two Gold Works levels."
+   ],
+   "pics": [
+    {
+     "id": "stander",
+     "file": "/home/user/CrownGuard/.shots/ws_hallshot_zoom.png",
+     "title": "Gold Works, River Watch and Trapsmith forms, new men",
+     "width": 1400,
+     "wide": true
+    }
+   ]
+  },
+  {
+   "title": "6. The band and the build crew",
+   "text": [
+    "Every bandstand form with the drummers and heralds playing on the beat. The build crew raising a tower: the hod carrier throws the stone up to the mason, and the stone in flight is now the same small dark stone they hold."
+   ],
+   "weak": [
+    "The bandsmen are smaller than today's, so the big stands look emptier. The war horn reads greyer than today's bone horn."
+   ],
+   "pics": [
+    {
+     "id": "band_old",
+     "file": "/home/user/CrownGuard/.shots/hall_band_wf_before.png",
+     "title": "Bandstands today",
+     "width": 1400,
+     "wide": true
+    },
+    {
+     "id": "band_new",
+     "file": "/home/user/CrownGuard/.shots/hall_band_wf_after2.png",
+     "title": "Bandstands new",
+     "width": 1400,
+     "wide": true
+    },
+    {
+     "id": "build",
+     "file": "/home/user/CrownGuard/.shots/wb_board_build_archer_lead.png",
+     "title": "Raising an Archer hall, new crew",
+     "width": 1400,
+     "wide": true
+    }
+   ]
+  }
+ ],
+ "checks": [
+  [
+   "Skeleton check",
+   true,
+   "0 problems",
+   "All twelve crewmen."
+  ],
+  [
+   "Battles unchanged",
+   true,
+   "Identical",
+   "The Vale Road and Cinderholt played out exactly as before."
+  ],
+  [
+   "Switch off",
+   true,
+   "Pixel-identical",
+   "Every tower with the old men, against shots taken before."
+  ],
+  [
+   "Game builds",
+   true,
+   "Yes",
+   "The crew's drawings add about 150 KB to the download."
+  ]
+ ],
+ "weak": [
+  [
+   "Smaller than today.",
+   "Every new crewman is a soldier's size, so they all stand a little smaller on their towers."
+  ],
+  [
+   "Not tried on a phone.",
+   "Checked on the computer at board size and zoomed in."
+  ]
+ ],
+ "asks": [
+  "The falconer's bird: keep its size, or a little smaller?",
+  "The bombardier: leave him behind the musketeer, or move him so his throw shows?"
+ ]
+}
