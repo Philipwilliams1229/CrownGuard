@@ -192,15 +192,24 @@ export const drawSide = (sh, F, o = {}) => {
   marks.hat = [hx - 2, hy - 7];
   // the far arm in front, while it is up (on the glass, at the brim)
   if (two || shade || up) arm(sh, sF, eF, hdF, 7, Wt);
-  // the spyglass in the near hand: shut at his belt, drawn out as it comes up to the eye
+  // the spyglass (owner, round 5: "hands cover the spyglass too much, cant tell what it is"): a long brass tube in three
+  // stepped sections, eyepiece -> draw tube -> the fat barrel with a dark hood band and a lit lens at its end. The near
+  // fist holds it at the EYEPIECE end only, so the whole barrel shows past the hand: shut and hanging forward-down from
+  // his belt at rest, drawn out to its full length at his eye (the far hand under the barrel, BEHIND it).
   if (Wt) {
-    const gl = cl(p.gl || 0, 0, 1), ga = p.ga ?? 0.9, Lg = 6.5 + 6.5 * gl, grip = 0.5 + 0.05 * gl, u = [Math.cos(ga), Math.sin(ga)];
-    const e = [hdN[0] - u[0] * grip * Lg + u[1] * 1.0, hdN[1] - u[1] * grip * Lg - u[0] * 1.0], f = [e[0] + u[0] * Lg, e[1] + u[1] * Lg];
-    const m = [R.lerp(e[0], f[0], 0.45), R.lerp(e[1], f[1], 0.45)];
-    sh.tube([e, m], 1.1, "BYY", 7.5, { lit: () => true });
-    sh.tube([m, f], 1.6, "bBY", 7.52, { lit: () => true });
-    sh.line(R.lerp ? [R.lerp(m[0], f[0], 0.2), R.lerp(m[1], f[1], 0.2) - 1] : m, [R.lerp(m[0], f[0], 0.9), R.lerp(m[1], f[1], 0.9) - 1], "Y", 7.53);
-    sh.dot(f[0], f[1], "c", 7.55);
+    const gl = cl(p.gl || 0, 0, 1), ga = p.ga ?? 0.62, u = [Math.cos(ga), Math.sin(ga)], nv = [u[1], -u[0]];
+    const EYE = 2.4, DRAW = 5.2 * gl, BAR = 7.6, grip = R.lerp(1.2, 1.6, gl);
+    const e = [hdN[0] - u[0] * grip + nv[0] * 0.6, hdN[1] - u[1] * grip + nv[1] * 0.6];
+    const at = (d) => [e[0] + u[0] * d, e[1] + u[1] * d];
+    const Lt = EYE + DRAW + BAR, f = at(Lt);
+    sh.tube([e, at(EYE + 0.4)], 1.1, "BYY", 7.5, { lit: () => true });
+    if (DRAW > 0.6) sh.tube([at(EYE), at(EYE + DRAW + 0.4)], 1.45, "bBY", 7.51, { lit: () => true });
+    sh.tube([at(EYE + DRAW), f], 2.05, "bBY", 7.52, { lit: () => true });
+    // the hood at the lens end: a slightly wider dark ring
+    sh.tube([at(Lt - 1.3), f], 2.3, "bbB", 7.53, { lit: () => true });
+    // a band round the barrel near its back, and the lit lens in the end
+    for (const k of [-1, 0, 1]) sh.dot(...at(EYE + DRAW + 2.2).map((v, i) => v + nv[i] * k), "b", 7.54);
+    for (const k of [-0.5, 0.5]) sh.dot(...[f[0] - u[0] * 0.6 + nv[0] * k, f[1] - u[1] * 0.6 + nv[1] * k], "c", 7.55);
     marks.lens = [f[0] + u[0], f[1] + u[1]];
   }
   // the near arm over it all
@@ -242,12 +251,13 @@ const clerk = (body, near) => {
 const FAR_REST = [0.12, 0.95, 0];
 const watchman = (body, u = 0, ga = -0.04, shd = 0) => {
   const p = stand({ ...CSTAND, ...body }), s = R.solve(p, BONES), hx = Math.round(s.N[0]);
-  const d = [Math.cos(ga), Math.sin(ga)], Lg = 11.5, eye = [hx + 4.6, s.C[1] - 6.4];
-  const nearEye = [eye[0] + d[0] * 0.55 * Lg - d[1] * 1.0, eye[1] + d[1] * 0.55 * Lg + d[0] * 1.0];
-  const farEye = [eye[0] + d[0] * 0.85 * Lg - d[1] * 1.3, eye[1] + d[1] * 0.85 * Lg + d[0] * 1.3];
+  // the eyepiece at his eye: the near fist just ahead of it, the far fist under the barrel (the glass is 15 px drawn out)
+  const d = [Math.cos(ga), Math.sin(ga)], eye = [hx + 4.6, s.C[1] - 6.4];
+  const nearEye = [eye[0] + d[0] * 1.6 - d[1] * 0.6, eye[1] + d[1] * 1.6 + d[0] * 0.6];
+  const farEye = [eye[0] + d[0] * 10.5 - d[1] * 1.8, eye[1] + d[1] * 10.5 + d[0] * 1.8];
   const e = R.EASE.io(u);
   p.aN = mixA(aim(s.sN, [s.P[0] + 4, s.P[1] - 2]), aim(s.sN, nearEye), e);
-  p.gl = cl(u * 1.5, 0, 1); p.ga = R.lerp(0.42 + (p.gsw || 0), ga, e);
+  p.gl = cl(u * 1.5, 0, 1); p.ga = R.lerp(0.62 + (p.gsw || 0), ga, e);
   const fu = cl((u - 0.3) / 0.7, 0, 1);
   p.aF = mixA(FAR_REST, aim(s.sF, farEye), R.EASE.io(fu)); p.two = u > 0.45 ? 1 : 0;
   // the far hand up to the brim, shading his eyes, close before his face

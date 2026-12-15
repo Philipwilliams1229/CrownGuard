@@ -73,7 +73,8 @@ const standTall = (p) => KIT.standTall(spread(p), 173, BONES);
 // ---- stamps (hand-pixelled) ----
 // the head, three-quarter to screen-right, under the bycocket: the crown with its gold band, the brim turned up behind
 // (screen-left) and drawn to a point over her brow (screen-right); dark hair at the back, the face in front (one navy lash
-// over a cream glint and a brown eye, the far eye's lash and iris, the nose, a 2-px rose mouth). Anchor col 7, the last
+// over a cream glint and a brown eye, the far eye's lash and iris, the nose, a 2-px rose mouth two rows under the eyes and
+// a column behind the far eye, a row of cheek between, as Wren's side face; round 5). Anchor col 7, the last
 // row (the neck) on N.
 export const HEAD = [
   "......aaaaa.....",
@@ -86,15 +87,16 @@ export const HEAD = [
   "..aORrssssSSa...",
   ".aORRrsaaSSaSa..",
   ".aRRRrsCiSSiSka.",
-  ".arRRrsSSSmmSa..",
-  "..arrRssSSSSa...",
-  "...aarssSSa.....",
+  ".arRRrsSSSSSSa..",
+  "..arrRssSmmSa...",
+  "...aarssSSSa....",
   ".....assSa......",
 ];
 export const HEAD_AX = 7, HEAD_AY = 13;
 export const HEAD_BLINK = HEAD.map((r, j) => (j === 9 ? r.slice(0, 6) + "sSSSSSSka." : r));
-// calling the eagle: the lips pursed to a whistle (one dark-rose pixel, the other closed)
-const HEAD_WHISTLE = HEAD.map((r, j) => (j === 10 ? r.slice(0, 7) + "SSSSaSa.." : r));
+// calling the eagle: the lips pursed to a whistle (one dark pixel at the mouth's front, the other closed), a row of
+// cheek between it and the far eye (owner, round 4: "her right eye is blending into her mouth")
+const HEAD_WHISTLE = HEAD.map((r, j) => (j === 11 ? r.slice(0, 9) + "SaSa..." : r));
 // the chest with no arms on it: the coat's shoulders, a gold collar at the neck, the bodice to the waist. C = row 2, col 6
 const CHEST = [
   "...aagGaa....",
