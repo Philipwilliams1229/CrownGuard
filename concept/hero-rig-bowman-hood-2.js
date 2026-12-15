@@ -89,10 +89,14 @@ const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 
 
 // ---- stamps (hand-pixelled) ----
 // the head, three-quarter to screen-right, in the cowl: the face in its opening (one navy lash over a cream glint and a
-// brown eye, a 2-px rose mouth), the cowl lit upper left. Round 5 (owner: "i dont like his long little hoody thing ...
-// shorten it ... still clearly be a hood"): no pointed tail; the cowl's back is a short ROUNDED hood two pixels behind
-// his head, rising off the crown and curving down onto his shoulders (rows 10-11 hang below the collar, over the chest's
-// cowl: one cloth, no line). Anchor col 9, row 9 (the collar) on the neck point N.
+// brown eye, a 2-px rose mouth), the cowl lit upper left. HOOD ROUND 2, OPTION 2 (art/briefs/crews-bowman-hood.md:
+// "thicker, pulled forward"): today's hood in heavier cloth, a row taller and a column deeper at the back; a ROLLED EDGE
+// (a dark crease, then the roll lit on top, mid green beneath) runs over the brow and down the near cheek round under the
+// chin; it is pulled forward and DOWN over the brow (the forehead row is cloth now, the roll's mid-green underside sits on
+// the lash so the navy lash stands clear, a row of shaded skin under it) and its lip juts a pixel past the face and drops
+// over the far brow corner. The back still drapes onto his shoulders (one row longer), and the chest's cowl (CHEST rows
+// 0-3, one column wider each side; the stamp gained a column on the left, ax 6 -> 7) sits a little fuller on them.
+// Anchor col 10, row 10 (the collar) on the neck point N.
 export const HEAD = [
   "......aaaaaa......",
   "....aaUUUUQQaa....",
