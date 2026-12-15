@@ -30,7 +30,7 @@
 import { buildPlan, pumpCut, retirePlan } from "./buildanim.js";
 import { bakeSprite, PX, hash, shadow } from "./paint.js";
 import * as builderFig from "./pix/fig-builder.js";
-import { crew, crewRec } from "./pix/crews.js";
+import { crew, crewRec, crewMark } from "./pix/crews.js";
 import { RIVERS, PONDS, BRIDGES, bridgeLift, seaDepthAt } from "../data/terrain.js";
 import { ovhOn, OVH } from "./overhaul/index.js";
 
@@ -60,7 +60,16 @@ export const workerSprite = (look, pose, frame, load, dir = 1) => {
   if (cv) return cv;
   // a left-facing frame is baked for the light from the right, then mirrored: the sun stays upper-left
   const clip = clipOf(look, pose, load), n = builderFig.CLIPS[clip].n;
-  const src = crewRec(BUILDER, clip, frame % n, dir < 0, look).cv;
+  const rec = crewRec(BUILDER, clip, frame % n, dir < 0, look);
+  let src = rec.cv;
+  if (rec.flat) {
+    // the new-style crew ("New heroes" on: pix/newcrews/builder.js) is a sheet frame of its own size: laid into the
+    // old box with its feet on the box's (AX, AY), so every stamp below stays as it was
+    cv = document.createElement("canvas"); cv.width = BW * 2; cv.height = BH * 2;   // (its art is two pixels to a unit)
+    cv.getContext("2d").drawImage(src, AX * 2 - rec.ox, AY * 2 - rec.oy);
+    if (dir > 0) { SPR.set(key, cv); return cv; }
+    src = cv;
+  }
   if (dir < 0) {
     cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height;
     const c = cv.getContext("2d");
@@ -70,6 +79,12 @@ export const workerSprite = (look, pose, frame, load, dir = 1) => {
   return cv;
 };
 export const WORKER_BOX = { w: BW, h: BH, ax: AX, ay: AY };
+// A named point of a worker's drawn frame (the new-style crew's marks: hand, far, head = the mallet's head, block), in
+// world units from his feet, turned the way he faces; null for the old sculpt (no marks), so callers keep their numbers
+export const workerMark = (look, pose, frame, key, dir = 1, load = false) => {
+  const clip = clipOf(look, pose, load);
+  return crewMark(BUILDER, clip, frame % builderFig.CLIPS[clip].n, key, dir, look);
+};
 // Every frame a build uses, in the order a build needs them. A bake is a
 // few milliseconds; builderDrawables bakes the rest of this list a couple
 // of milliseconds a frame once a build starts (whatever is needed sooner
@@ -378,7 +393,11 @@ const hod = (C, B, time) => {
   if (c.step === 3) {
     // the block goes up to the mason's hands (a toss once he's up high)
     const M = C.b[0], yP = P.platformY(time), mx = sn(M.ps.x ?? P.ladder), mdir = M.ps.dir || -1;
-    const sx = B.x + B.dir * 2.8, sy = B.y + B.wet - 25.4, tx = mx + mdir * 3, ty = yP - 17;
+    // (the new-style crew: from the stone's place in his raised hands as he lets go, to the mason's free fist as he
+    // strikes; the old sculpt keeps its numbers)
+    const from = workerMark("hod", "hand", 3, "block", B.dir), to = workerMark("mason", "hammer", 2, "far", mdir);
+    const sx = from ? B.x + from[0] : B.x + B.dir * 2.8, sy = B.y + B.wet + (from ? from[1] : -25.4);
+    const tx = mx + (to ? to[0] : mdir * 3), ty = yP + (to ? to[1] : -17);
     const u = cl(c.u), h = Math.max(3, (sy - ty) * 0.35);
     B.fly = 1; B.flyX = sn(sx + (tx - sx) * u); B.flyY = sn(sy + (ty - sy) * u - h * 4 * u * (1 - u));
   }
@@ -394,7 +413,8 @@ const setter = (C, B, time) => {
     // a stone pitched at the piece he feeds, arriving as it swings in
     const pi = C.beatPiece[c.k], pc = pi >= 0 && P.pieces ? P.pieces[pi] : null;
     const tx = pc ? pc.cx : P.x, ty = pc ? pc.y + pc.h * 0.5 - 5 : P.platformY(time) - 4;
-    const sx = B.x + B.dir * 7, sy = B.y + B.wet - 18;
+    const from = workerMark("setter", "pick", 3, "block", B.dir);   // (the new-style crew: the stone as it leaves his hands)
+    const sx = from ? B.x + from[0] : B.x + B.dir * 7, sy = B.y + B.wet + (from ? from[1] : -18);
     const u = cl(c.u), h = 6 + Math.max(0, sy - ty) * 0.25;
     B.fly = 1; B.flyX = sn(sx + (tx - sx) * u); B.flyY = sn(sy + (ty - sy) * u - h * 4 * u * (1 - u));
   }

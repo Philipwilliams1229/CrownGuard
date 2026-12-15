@@ -29,6 +29,8 @@
 //   today's LIVERY (alb, hat, accent, gem, metal, staff, hair, skin) pulled to the new style's darkness; the light he
 //   is lit by takes the form's aura colour.
 // MARKS[clip][frame] = { palm, charm, head } (art px from the feet, facing right, +y down) off the drawn skeleton;
+// MARKS[clip][frame].glow = [k] (not a point: the same number as LIGHT, carried in the marks so the game data has it;
+// src/render/pix/newcrews/priest.js hands it on as the frame record's light.k).
 // LIGHT[clip][frame] = the pose's glow 0..1 (today's frame record `light.k`: how strongly the hall lights palm and charm;
 // a sheet frame carries no light, so the lead hands this on).
 import { R, bake, checkSide } from "./hero-rig.js";
@@ -279,7 +281,8 @@ for (const [name, clip] of Object.entries(SIDE)) {
   const marks = [], light = [];
   const b = bake({ w: W, h: H, ox: OX, clip, bones: BONES, name, check: checkSide, draw: (sh, F) => {
     const sk = drawSide(sh, F, { name });
-    marks.push({ palm: r2(sk.palm), charm: r2(sk.charm), head: r2(sk.head) }); light.push(Math.round(Math.min(1, sk.p.glow || 0) * 100) / 100);
+    const k = Math.round(Math.min(1, sk.p.glow || 0) * 100) / 100;
+    marks.push({ palm: r2(sk.palm), charm: r2(sk.charm), head: r2(sk.head), glow: [k] }); light.push(k);
     return sk;
   } });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems);

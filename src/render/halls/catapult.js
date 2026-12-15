@@ -22,6 +22,7 @@ import { getStats } from "../../engine/towers.js";
 import { pxArc, pxRing } from "./pixrings.js";
 import * as engineerFig from "../pix/fig-engineer.js";
 import { crew, drawCrewPix, loopFrame, fracFrame, markOf, crewMark } from "../pix/crews.js";
+import { newHeroesOn } from "../pix/pixrigs.js";
 import * as catHall from "../pix/hall-catapult.js";
 import { hallPix, drawHallBack, drawHallFront, stampPix, pixSprite } from "../pix/halls.js";
 
@@ -302,11 +303,14 @@ export const drawCatapult = (ctx, t, time) => {
     const carried = lp >= 0.34 && lp < LC.hit;
     if (!s.roller && !carried && !(ld && ld.since >= ld.P.hit)) stone(ex + pick[0], ey + pick[1] - 0.6);
     const rec = drawCrewPix(ctx, ENG, ex, ey, f, now.clip, now.f, { variant: "engineer" });
-    if (carried) stone(ex + grip[0], ey + grip[1] - 0.8);
+    // (the new-style engineer, pix/newcrews/engineer.js: heaved overhead his fists reach only the top of his cap, so the
+    // stone sits ON his raised hands, not between them over his face; 2.4 = the stone's radius + a fist)
+    const atop = (g) => (newHeroesOn() && g[1] < -18 ? 2.4 : 0);
+    if (carried) stone(ex + grip[0], ey + grip[1] - 0.8 - atop(grip));
     else if (ld && ld.since >= ld.P.hit && t._cup) {
       // in flight: from where his hands let go to the cup, over a little arc
       const rel = crewMark(ENG, "winchLoad", Math.round(LC.hit * (LC.n - 1)), "grip", f, "engineer");
-      const u = Math.min(1, (ld.since - ld.P.hit) / LOAD_FLY), x0 = ex + rel[0], y0 = ey + rel[1] - 0.8;
+      const u = Math.min(1, (ld.since - ld.P.hit) / LOAD_FLY), x0 = ex + rel[0], y0 = ey + rel[1] - 0.8 - atop(rel);
       stone(x0 + (t._cup[0] - x0) * u, y0 + (t._cup[1] - y0) * u - Math.sin(u * Math.PI) * 4);
     }
     if (now.clip === "winchRap") {

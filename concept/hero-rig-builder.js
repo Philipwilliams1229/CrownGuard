@@ -406,13 +406,22 @@ export const SIDE = {
 
 const out = {}; export const PROBLEMS = [], MARKS = {};
 const r2 = (v) => v && [Math.round(v[0] * 100) / 100, Math.round(v[1] * 100) / 100];
+// the let-go frame of a throw (hand 3, pick 3) has no stone drawn: its `block` (where builders.js starts the flying
+// block) is the stone's place on the frame before, carried by how far the two fists moved between them
+const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 for (const [name, [clip, man]] of Object.entries(SIDE)) {
   const marks = [], back = name === "climb";
+  let held = null;   // the last frame's stone, as an offset from the middle of its fists
   const b = bake({ w: W, h: H, ox: OX, clip, bones: /^run/.test(name) ? BR : BONES, name,   // (running, the hips straddle one line)
     check: back ? null : checkSide, draw: (sh, F) => {
     const d = back ? drawClimb(sh, F) : drawSide(sh, F, man), sk = d.sk;
     const m = back ? { hand: r2(d.hands.hand), far: r2(d.hands.far) } : { hand: r2(sk.hdN), far: r2(sk.hdF) };   // (from behind: hand = screen right, far = screen left)
     if (d.head) m.head = r2(d.head); if (d.block) m.block = r2(d.block);
+    if (!back && (name === "hand" || name === "pick")) {
+      const c = mid(sk.hdN, sk.hdF);
+      if (d.block) held = [d.block[0] - c[0], d.block[1] - c[1]];
+      else if (held) { m.block = r2([c[0] + held[0], c[1] + held[1]]); held = null; }
+    }
     marks.push(m); return back ? null : sk;
   } });
   out[name] = { ms: b.ms, frames: b.frames }; PROBLEMS.push(...b.problems); MARKS[name] = marks;
