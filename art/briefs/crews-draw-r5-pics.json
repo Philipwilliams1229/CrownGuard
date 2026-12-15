@@ -1,0 +1,50 @@
+{
+ "r5_bow_idle": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/bow_idle_loop.webp"
+ },
+ "r5_bow_shoot": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/bow_shoot_loop.webp"
+ },
+ "r5_bow_hood": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/r5_bowman_hood.png"
+ },
+ "r5_alch_idle": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/alch_idle_loop.webp"
+ },
+ "r5_alch_throw": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/alch_throw_loop.webp"
+ },
+ "r5_alch_beard": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/r5_alch_beard.png"
+ },
+ "r5_mage_ladder": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/mage_ladder_loop.webp"
+ },
+ "r5_mage_cast": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/mage_cast_loop.webp"
+ },
+ "r5_mage_walk": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/mage_walk_loop.webp"
+ },
+ "r5_mage_breath": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/mage_breath_loop.webp"
+ },
+ "r5_mist_idle": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/mist_idle_loop.webp"
+ },
+ "r5_mist_call": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/mist_call_loop.webp"
+ },
+ "r5_mist_face": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/r5_mist_face.png"
+ },
+ "r5_watch_glass": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/watch_glass_loop.webp"
+ },
+ "r5_watch_glance": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/watch_glance_loop.webp"
+ },
+ "r5_watch_watch": {
+  "file": "/tmp/claude-0/s/146004942864/scratchpad/cr5/out/watch_watch_loop.webp"
+ }
+}

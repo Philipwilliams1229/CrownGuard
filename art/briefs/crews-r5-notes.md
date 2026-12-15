@@ -44,3 +44,18 @@ picture is a rule for the whole figure.
 
 No one has said anything yet about the mage's other parts, the priest, smith, bombardier, musketeer, drummer, herald,
 builder or engineer: leave them.
+
+## Done (same day), published as draw-review round `r5_` on the same page
+Files: `art/briefs/crews-draw-r5-words.json` / `-pics.json`; loops made with `scripts/crew-pair-loop.py` (A..F columns
+in the scratch copy) from tags `t4_<name>` (what the owner saw), `r5n_<name>` (now, `tint=1`), `<name>_today*` (today).
+1. Bowman: `POINT` stamp gone, the cowl's back in `HEAD` (16 x 12, `HEAD_AX` 9); game data rebuilt (he is wired). Weak:
+   the hood covers the fletchings but their tips; 1-9 strap line pixels a frame stay navy (closed little islands count as
+   face marks in tint-line.mjs; a "face marks need a light neighbour" rule was tried and dropped: it re-tinted hundreds of
+   pixels on the approved heroes). `concept/roster-bowman.js` still shows the old cowl (a still, not used by the game).
+2. Alchemist: own beard letters c / d / n in LEGEND (white whatever the look). Render him with `look=alch`: round 4's page
+   showed him without it (brown beard, red neckcloth), which is half of why the owner saw brown.
+3. Mage: clips `idleP walkP castP holdP levelP breathP` (paths) and `...F` (finals). Wiring: variant "L|key": key "" ->
+   level L's names, key length 1 -> P, length 2 -> F; look = key.
+4. Falconer: mouth row 11, cols 9-10 (Wren's layout), the call's whistle on the mouth row.
+5. Watchman: a 15-px three-section brass glass held by the eyepiece; the `lens` mark moved (rest ~(13,-11), raised
+   ~(21,-38)): the River Watch hall's lens glint reads it when he is wired.
