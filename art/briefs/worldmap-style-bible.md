@@ -374,3 +374,44 @@ at 4 px in `fpA_barrow`; the Warrens not baked here). Building.js should give ev
 
 NOT CHECKED in Phase A: morning and golden suns; 8 px and 1 px; Ironmouth, Jarlshall, Wightwood, the Warrens, Kestrel
 Head, the Marshal's Wall, the Kingsgate, Ashcrown (not baked); seams (no painter changed).
+
+---------------------------------------------------------------------------------------------------------------------
+
+## REVIEW CORRECTIONS (the advisor's hard review, 2026-12-15): THESE OVERRIDE ANYTHING ABOVE
+
+Priority is by what shows at FULL-MAP size (1-2 px a unit), not by colour counts:
+1. Rime rock blobs, the dark rim on every Rime shore, the straight diagonal on the Crownlands border, the Greywall's
+   south-west face (a blue-white hatched streak band, a fifth technique).
+2. The fen's airbrushed dark zones. 3. Field stickers (Greenwood AND fen; the fen's plateau fields with heavy outlines).
+4. The saturation jump Greenwood > Crownlands > fen. 5. Sea shelf colour by region. 6. Plateau risers as pale ribbons.
+7. Then stone, roofs, sprite trees.
+
+- The Greenwood ground is NOT a clean reference either (flat green with soft dithered blobs). ONE ground helper in
+  `kit/core.js` on top of `pick`: stepped tones, the 2-px seam, one tuft stipple; every region's ground uses it.
+- Judge every ground recipe at 1 px and 2 px too (tiles ship at 4 / 2 / 1): texture finer than 2 px at 4 px turns to mush.
+- NO `kit/building.js`, NO `kit/masonry.js` move, NO `kit/light.js`. `kit/sites.js` stone calls crown-masonry's
+  `faceTone` with the region's derived ramp; light constants live in `kit/stamp.js`; "Lambert on true normals" for new
+  sprites only. One `longhouse` exported from `rime-steads.js` for the other two Rime files. Redraw in place only the
+  boxy Warrens burrows and Barrowfields burnt houses. Wightwood: recolour only.
+- KEEP `kit/rock.js` and do it FIRST: one ledge painter (from `stepRock`) for plateau risers, Rime faces and shores, sea
+  cliffs, the Greywall face. Delete `crown:steps`. The Throne's crag and Kingshold's castle rock only take the palette.
+- Trees: a small lobed `treeSprite` in `kit/woods.js` (SP colours); no new file. STRIKE "no single tree in open meadow"
+  (not an owner rule): cluster them and redraw the sprite. Taiga blocks get ragged edges and lobed spruce tiers.
+- Shadow: do NOT cap terrain shade (it keeps the approved towering mountains and steps). Only the woods' cast shadow
+  goes to `sun.shade`.
+- Ink per region at the sprite stage: DONE (world.js). Only the Rime place files' own INKR remain to remove.
+- Palette vs KEEP: the Throne keeps its own stone ramp as a named PAL entry; Kingshold's red castle cones STAY (the
+  castle is approved, red marks the seat); Barrowfields `RSTONE` must come out identical.
+- Targets (mean land HSL L / S at 2 px): Greenwood S 45 -> ~42 at most (it is the approved region); Crownlands L 36, S ~34;
+  fen L 32-33, S 28-30 (mostly by killing the darkest zone tone); Rime rock lighter AND its area roughly halved, hue
+  from maroon toward the ink's violet-grey.
+- Fields are top three: fix once in `kit/settle.js` `fieldsLayer` for every region (blocks of >= 3, crop lightness near
+  the meadow's, no ink box); call `hedgeLayer`, don't move it.
+- Also: ring terraces round the frozen lakes read as drawn ovals at full size (the "pale circles"); fen roads are pale
+  grey bars (brightest thing in the fen); `fpA_fencrown` left has a flat pale-green blob with neon specks (a region-weight
+  leak). The elliptical bay in `fpA_snowcoast` is the approved coast: break its pale 1-px shore line with rock foreshore
+  and larger, fewer floes; never move it.
+
+Order: Wave 1 kit (A core palette + ground helper, B rock.js, C settle fields + sites stone, D woods trees/shadow/taiga +
+one sea + ruts); Wave 2 regions ground first then seats (Rime, Hollow, Crown with steps and borders, Greenwood); Wave 3 a
+borders artist and a Sonnet PAL sweep of place files; then the other suns and tiles.
