@@ -519,12 +519,13 @@ function layer(S, W) {
             let cc;
             if (px < 3) cc = rpv[S.shade[k] ? 1 : 2];
             else { const row = AY >> 1, lx = (AX + (row & 1) * 2) & 3, cell = h2((AX + (row & 1) * 2) >> 2, row, 71); cc = ((AY & 1) && lx === 3) ? at(1) : at(cell > 0.7 ? 3 : 2); }
-            // its kerb only where the square meets what is not road (the lit north-west side, the shaded south-east)
+            // (r8, the owner's rule for every road: flat, no light edge one side and dark the other) where the square meets
+            // what is not road: one flat edge tone all round and a soft dithered verge inside it
             const e = Math.max(0.3, 1.05 / px);
-            if (px >= 3 && SQ.some((Q) => inPoly(Q, x, y) && polyD(Q, x, y) < e)) {
-              for (const [dx, dy, lit] of [[-e, 0, 1], [0, -e, 1], [e, 0, 0], [0, e, 0]]) {
-                const qx = x + dx, qy = y + dy;
-                if (!inSq(qx, qy) && !onWay(W, qx, qy, 0)) { cc = lit ? rpv[Math.min(n - 1, 3)] : rpv[0]; break; }
+            if (px >= 3 && SQ.some((Q) => inPoly(Q, x, y) && polyD(Q, x, y) < 2 * e)) {
+              for (const [dx, dy] of [[-e, 0], [0, -e], [e, 0], [0, e], [-2 * e, 0], [0, -2 * e], [2 * e, 0], [0, 2 * e]]) {
+                const qx = x + dx, qy = y + dy, near = Math.abs(dx) + Math.abs(dy) < 1.5 * e;
+                if (!inSq(qx, qy) && !onWay(W, qx, qy, 0)) { if (near || ((AX + AY) & 1)) cc = at(1); break; }
               }
             }
             S.rgb[k * 3] = cc[0]; S.rgb[k * 3 + 1] = cc[1]; S.rgb[k * 3 + 2] = cc[2];
