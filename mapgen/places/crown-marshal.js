@@ -448,7 +448,7 @@ function marshalSprites(Q, W) {
       drums.push({ a: 0, r: 9, h: 22, top: "flat", wet: true, brazier: true, banner: MRED[2], seed: 51 });
       drums.push({ a: totL, r: 9, h: 15, top: "flat", wet: true, brazier: true, banner: MRED[2], seed: 52 });
       const front = [];
-      if (g != null) { const [gx, gy0] = alongAt(main, g), gy = Math.max(gy0, alongAt(main, g - GH)[1], alongAt(main, g + GH)[1]); front.push({ x: gx, y: gy + 0.12, s: gateHouse(k4, lw, { banner: MRED[2] }), foot: 1.4, native: true, onRoad: true, id: "marshal:gatehouse" }); }
+      if (g != null) { const [gx, gy0] = alongAt(main, g), gy = Math.max(gy0, alongAt(main, g - GH)[1], alongAt(main, g + GH)[1]); front.push({ x: gx, y: gy + 2.2 / 2 + 0.2, s: gateHouse(k4, lw, { banner: MRED[2] }), foot: 1.4, native: true, onRoad: true, id: "marshal:gatehouse" }); }
       r = curtain(W, line, { px: Q.px, sun, key: "marshal:curtain", id: "marshal:wall", h: 12, thick: 2.2, walkway: true, gaps, butEvery: 0, panel: 6.5, slitEvery: 4.3,
         hAt: (a) => a > totM ? 9 : 12, slitTo: totM - 1, drums, front });
       r = r.concat(front);
