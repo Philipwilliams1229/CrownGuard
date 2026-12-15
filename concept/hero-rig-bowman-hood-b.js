@@ -79,7 +79,7 @@ for (const L of Object.values(LOOKS)) if (L.d === LEGEND.d && L.w !== LEGEND.w) 
 const hx2 = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), rgb2 = (c) => "#" + c.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
 const mix2 = (h, t, k) => { const A = hx2(h), B = hx2(t); return rgb2(A.map((v, i) => v + (B[i] - v) * k)); };
 const lum2 = (h) => { const [r, g, b] = hx2(h); return 0.3 * r + 0.59 * g + 0.11 * b; };
-const hoodTones = (L) => Object.assign(L, { Y: mix2(L.U, "#eef0d8", lum2(L.U) > 150 ? 0.18 : 0.3), o: mix2(L.q, "#050824", 0.45), O: mix2(L.s, "#3a2420", 0.3) });
+const hoodTones = (L) => Object.assign(L, { Y: mix2(L.U, "#eef0d8", lum2(L.U) > 150 ? 0.18 : 0.3), o: mix2(L.q, "#050824", 0.45), O: mix2(L.s, "#3a2420", 0.45) });
 hoodTones(LEGEND); for (const L of Object.values(LOOKS)) hoodTones(L);
 export const FX = "";
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
@@ -96,27 +96,29 @@ const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 
 
 // ---- stamps (hand-pixelled) ----
 // the head, three-quarter to screen-right: OPTION B, THE RANGER'S DEEP HOOD (art/briefs/crews-bowman-hood.md). A deep,
-// loose hood with a firm rim (Y, the brightest line) that juts a pixel over the brow and runs down the cheek side of the
-// opening; under it the forehead is in shade (O) and the hood's inside is dark (o), the eye still lit (glint + iris).
-// Two soft folds (q) run down the back of the head; the back sags low and loose into the mantle on the shoulders (rows
-// 11-12 hang below the collar over the chest's cowl: one cloth). Anchor col 9, row 10 (the collar) on the neck point N.
+// loose hood, a big soft dome over and behind the head; its rim (Y, the brightest line) is an ARCH round the opening that
+// rises over the brow, comes forward to jut most at the brow front and sweeps down the cheek side. Inside it the hood is
+// dark (o) and the forehead and the top of the eye socket lie in its shadow (O), the eye still lit (glint + iris). A soft
+// fold (q) runs down the back into the mantle on the shoulders (rows 12-13 hang below the collar over the chest's cowl:
+// one cloth). Anchor col 10, row 11 (the collar) on the neck point N.
 export const HEAD = [
-  "......aaaaa......",
-  "....aaUUUUQaa....",
-  "...aUUUUQQQQQa...",
-  "..aUUUqQQQQQQQQa.",
-  ".aQUUqQYYYYYYYYYa",
-  ".aQUqQYoOOOOOOoa.",
-  "aQQQqqYoaassasa..",
-  "aQQqqqYsCiSSiSka.",
-  "aQQqqqYsSSSmmSa..",
-  "aqQqqqYassSSSa...",
-  ".aqqqqqoossa.....",
-  "..aqQqqqq........",
-  "...aqqq..........",
+  ".......aaaaaa.....",
+  ".....aaUUUUUUaa...",
+  "....aUUUUUUQQQQa..",
+  "...aUUUUQQYYYQQQa.",
+  "..aUUUQQQYoooYYQa.",
+  ".aQUUQqQYooooooYYa",
+  "aQQQQqQYoOOOOOOoa.",
+  "aQQQQqqYoaaOOaOa..",
+  "aqQQqqqYsCiSSiSka.",
+  "aqQQqqqYsSSSmmSa..",
+  "aqqQqqqYassSSSa...",
+  ".aqqqqqqoossa.....",
+  "..aqqQqqqq........",
+  "...aqqqq..........",
 ];
-export const HEAD_AX = 9, HEAD_AY = 10;
-export const HEAD_BLINK = HEAD.map((r, j) => (j === 7 ? r.slice(0, 8) + "ssSSsSka" + r.slice(16) : r));
+export const HEAD_AX = 10, HEAD_AY = 11;
+export const HEAD_BLINK = HEAD.map((r, j) => (j === 8 ? r.slice(0, 9) + "ssSSsSka" + r.slice(17) : r));
 const CHEST = [
   ".aaqQUUQqaa..",
   "aqQQUUUQQqqa.",
