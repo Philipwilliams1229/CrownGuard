@@ -77,7 +77,12 @@ for (const L of Object.values(LOOKS)) if (L.d === LEGEND.d && L.w !== LEGEND.w) 
 // the forester's hood and capelet (y lining, o dark, O body, u light / the rim): a step lighter and warmer than each
 // look's cowl (q Q U), so the head parts from the coat at 1x
 const mix = (h1, h2, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(h1.slice(i, i + 2), 16) * (1 - t) + parseInt(h2.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
-const hoodOf = (L) => ({ y: mix(L.q, "#0a0c14", 0.35), o: mix(L.Q, "#c8a040", 0.06), O: mix(mix(L.Q, L.U, 0.6), "#c8a040", 0.15), u: mix(L.U, "#f4e4a8", 0.4) });
+const lift = (h, k) => "#" + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * k)).toString(16).padStart(2, "0")).join("");
+const greenish = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return g > r && g > b; };
+// a green cowl is warmed toward olive (it must not melt into the grass); any other colour is lifted in its own hue
+const hoodOf = (L) => greenish(L.U)
+  ? { y: mix(L.q, "#0a0c14", 0.35), o: mix(L.Q, "#c8a040", 0.06), O: mix(mix(L.Q, L.U, 0.6), "#c8a040", 0.15), u: mix(L.U, "#f4e4a8", 0.4) }
+  : { y: mix(L.q, "#0a0c14", 0.35), o: L.Q, O: mix(L.Q, L.U, 0.6), u: lift(L.U, 1.22) };
 for (const L of [LEGEND, ...Object.values(LOOKS)]) Object.assign(L, hoodOf(L));
 export const FX = "";
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
@@ -120,15 +125,16 @@ export const HEAD = [
 ];
 export const HEAD_AX = 9, HEAD_AY = 10;
 export const HEAD_BLINK = HEAD.map((r, j) => (j === 7 ? r.slice(0, 8) + "ssSSsSka" : r));
-// the capelet: over the chest's cowl rows (it covers them whole), on the chest's anchor, under the arms; dagged hem
+// the capelet: over the chest's cowl rows (it covers them whole), on the chest's anchor, under the arms; its dagged hem
+// is edged in the lining's dark `y`, not the line, so no little closed line islands sit on the jerkin (they would stay navy)
 const CAPE = [
   ".aOuuOooyya..",
   "aOuuuOOoooya.",
   "aOOOOOoOoooa.",
-  "aoOOOOoOooyya",
-  "aoooOooooOooa",
-  "aOoaaOoaaooa.",
-  ".aa..aa..aa..",
+  "aoOOOOoOooya.",
+  "aoooOooooOoa.",
+  "aOoyyOoyyOoa.",
+  ".yy..yy..yy..",
 ];
 const CHEST = [
   ".aaqQUUQqaa..",
