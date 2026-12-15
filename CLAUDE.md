@@ -646,7 +646,9 @@ published with publish_files, all files but the webmanifests, vp.html, privacy.h
   shows a hero with both followers (that lab ends its wave at once, so shots in flight freeze: a lab quirk).
 - **Their lines are the old style's** (owner, 2026-12-14: "ah yeah i like that better! lets swap them and their followers"):
   the heroes and followers draw with the tinted one-pixel line, not the navy one (build-hero-sheets.mjs `TINT`; face marks
-  stay navy). The crews (bowman first) still draw navy until the owner says. Page: private Artifact "Crownguard: the heroes
+  stay navy). Then (2026-12-15: Osric's "too red, do a darker brown", the same on Hale's blue and Ysolde, "that dark brown
+  red color shows up alot") the line keeps the part's own hue, much darker, its red cut hard and no plum ink (`tintOf`);
+  Aldric's visor slit is its own black letter `v` in his helm stamps. The crews (bowman first) still draw navy until the owner says. Page: private Artifact "Crownguard: the heroes
   with the old-style lines" (https://claude.ai/artifact/5H2P9CHLddS9HGCbBtTGAw; `node scripts/hero-lines-page.mjs
   before=<dir of the old newheroes modules> out=...`). `scripts/crew-tint-line.py` does it to any render for a comparison.
 - **Not wired / weaker than the old figures:** Wren shoots level (no per-angle aim); Ysolde's bolt leaves her NEW crystal

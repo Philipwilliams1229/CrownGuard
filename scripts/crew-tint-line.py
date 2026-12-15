@@ -28,8 +28,15 @@ cache={}
 def lines(p):
   if p in cache: return cache[p]
   L,a,b=rgb2lab(p)
-  dark=lab2rgb(cl(L*0.5-0.02,0.17,0.4),a*0.75,b*0.75); lit=lab2rgb(cl(L*0.62,0.22,0.5),a*0.85,b*0.85)
-  cache[p]=(mix(dark,INK,0.45),mix(lit,INK,0.25)); return cache[p]
+  mode=kw.get("mode","plum")
+  if mode=="plum":
+    dark=lab2rgb(cl(L*0.5-0.02,0.17,0.4),a*0.75,b*0.75); lit=lab2rgb(cl(L*0.62,0.22,0.5),a*0.85,b*0.85)
+    cache[p]=(mix(dark,INK,0.45),mix(lit,INK,0.25)); return cache[p]
+  dk=float(kw.get("dk",0.42)); ck=float(kw.get("ck",0.6)); rk=float(kw.get("rk",ck))
+  if mode=="cool":   # no red cast: the red-green axis cut hard where it leans red
+    ar=a*(rk if a>0 else ck); cache[p]=(lab2rgb(cl(L*dk,0.08,0.28),ar,b*ck), lab2rgb(cl(L*(dk+0.14),0.14,0.4),ar*1.15,b*(ck+0.1))); return cache[p]
+  # hue-true: the part's own hue, darker, less colourful; no plum ink
+  cache[p]=(lab2rgb(cl(L*dk,0.08,0.3),a*ck,b*ck), lab2rgb(cl(L*(dk+0.14),0.14,0.42),a*(ck+0.1),b*(ck+0.1))); return cache[p]
 meta=json.load(open(f"{R}hs_{src}_meta.json"))
 for clip,m in meta["clips"].items():
   s=Image.open(f"{R}hs_{src}_{clip}.png").convert("RGBA"); W,H=s.size; px=s.load()

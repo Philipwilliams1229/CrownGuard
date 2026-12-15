@@ -18,7 +18,7 @@ import { CLIPS as GAME, GRIP, WRIST } from "../src/render/pix/fig-knight.js";
 export const NAME = "Sir Aldric on the game's skeleton";
 // x / y: letters used ONLY by things that fly free of him (the slam's impact flash, the charge's dust): the loose-part
 // check allows them
-export const LEGEND = { ...L0, x: L0.w, y: L0.N };
+export const LEGEND = { ...L0, x: L0.w, y: L0.N, v: "#08080c" };   // v: the visor slit, black (owner, 2026-12-15: "make aldrics slit in his helm black")
 export const FX = "xy";
 const F0 = IDLE.idle.frames[0];
 const cut = (rows, ranges) => { const x0 = Math.min(...Object.values(ranges).map((r) => r[0])), x1 = Math.max(...Object.values(ranges).map((r) => r[1])); const ys = Object.keys(ranges).map(Number); const out = []; for (let y = Math.min(...ys); y <= Math.max(...ys); y++) { const r = ranges[y]; out.push([...Array(x1 - x0 + 1)].map((_, i) => (r && x0 + i >= r[0] && x0 + i <= r[1] ? rows[y][x0 + i] : ".")).join("")); } return out; };
@@ -43,11 +43,11 @@ export const HEAD = [
   "addmdmmlwmda",
   "adddmmmmlmda",
   "agGGGGGGGGga",
-  "addmmaaaaaaa",
-  "addmmllwalma",
-  "aaaadmllamma",
-  "...admmlamda",
-  "...admmmamda",
+  "addmmvvvvvva",
+  "addmmllwvlma",
+  "aaaadmllvmma",
+  "...admmlvmda",
+  "...admmmvmda",
   "...aaaaaaaa.",
 ];
 // the helm from behind (drawn): no visor, the brow band all the way round, the back of the bevor and a nape plate
@@ -80,11 +80,11 @@ const HEAD_FR = [
   "alwmmmmmdmda",
   "almmmmmmmdda",
   "agGGGGGGGGga",
-  "admaaaaaaada",
-  "almmmmammdda",
-  "almlmmammdda",
-  "almmmmammdda",
-  ".admmmamdda.",
+  "admvvvvvvvda",
+  "almmmmvmmdda",
+  "almlmmvmmdda",
+  "almmmmvmmdda",
+  ".admmmvmdda.",
   "..aaaaaaaa..",
 ];
 // the breastplate with NO arms on it (drawn in the idle's letters): col 0 = idle x 11, row 0 = idle row 18; C = idle (16, 22)

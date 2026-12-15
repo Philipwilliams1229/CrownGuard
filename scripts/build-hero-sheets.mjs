@@ -19,14 +19,13 @@ const CREWS = ["bowman"];
 const SKIP = { archer: ["attack"], bowman: ["shoot", "shootLong"] };   // the bowman's shoot / shootLong = its @0 clips
 // THE OLD STYLE'S LINES (owner, 2026-12-14, after a side-by-side on the five heroes: "i like that better! lets swap them and
 // their followers"): the rigs draw one navy line ("a"); for the figures in TINT every line pixel is redrawn as the old
-// pix sculptor's tinted line (src/render/pix/pix.js ramp: the dark of the part it borders, mixed 45% with the ink, and a
-// lighter line on the sunward, upper-left outer edge). The part a line pixel borders is its right / lower neighbour first
+// pix sculptor's tinted line (the dark of the part it borders, and a lighter line on the sunward, upper-left outer edge). The part a line pixel borders is its right / lower neighbour first
 // (pix.js's rule), then left, then above; effect letters (FX) never own a line. Face marks stay navy: a little island of
 // line no larger than FACE_MARK pixels that touches no empty pixel (eyes, lashes, brows, a visor slit). Each (part, lit)
 // pair becomes a palette letter of its own, so a crew's LOOKS get their own tints. `node scripts/crew-tint-line.py` is the
 // picture-only version this was judged from.
 const TINT = new Set([...HEROES, ...FOLLOWERS]);
-const LINE = "a", FACE_MARK = 10, INK = [0x24, 0x1a, 0x26];
+const LINE = "a", FACE_MARK = 10;
 const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const gam = (c) => Math.round(255 * Math.max(0, Math.min(1, c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055)));
 const toLab = ([r, g, b]) => {
@@ -42,9 +41,14 @@ const fromLab = ([L, a, b]) => {
 };
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (p, q, t) => p.map((v, i) => Math.round(v + (q[i] - v) * t));
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), toHex = (c) => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+// (2026-12-15, owner: Osric's line "reads too red, do a darker brown", the same on Hale's blue and on Ysolde, and "that dark
+// brown red color shows up alot ... it doesnt look good on most of them"): the plum ink the old sculptor mixed in tinted
+// every line toward brown-red. Now the line keeps the part's own hue with no ink, much darker and less colourful, and its
+// red cut hard (Lab a* x 0.15 where it leans red, x 0.5 where it leans green; b* x 0.5): steel gets a neutral line, brown a
+// dark umber, blue a deep blue, violet an indigo. Picked from four options on .shots/lines_variants2.png ("no red, darker").
 const tintOf = (col, lit) => {
-  const [L, a, b] = toLab(hex(col));
-  return toHex(lit ? mix(fromLab([cl(L * 0.62, 0.22, 0.5), a * 0.85, b * 0.85]), INK, 0.25) : mix(fromLab([cl(L * 0.5 - 0.02, 0.17, 0.4), a * 0.75, b * 0.75]), INK, 0.45));
+  const [L, a, b] = toLab(hex(col)), ar = a * (a > 0 ? 0.15 : 0.5);
+  return toHex(lit ? fromLab([cl(L * 0.46, 0.14, 0.4), ar * 1.15, b * 0.6]) : fromLab([cl(L * 0.32, 0.08, 0.28), ar, b * 0.5]));
 };
 // a frame (rows of letters) with its line letters swapped for derived keys "<owner letter>|d" / "|l"
 const tintFrame = (fr, legend, fx) => {
