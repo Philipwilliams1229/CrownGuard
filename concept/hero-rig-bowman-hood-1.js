@@ -94,21 +94,22 @@ const BOWS = { std: { L: 16, AL: 17, R: [1.2, 1.6, 1.8, 1.6, 1.2] }, long: { L: 
 // his head, rising off the crown and curving down onto his shoulders (rows 10-11 hang below the collar, over the chest's
 // cowl: one cloth, no line). Anchor col 9, row 9 (the collar) on the neck point N.
 // Round 2 of the hood (option 1, "thinner and closer"; art/briefs/crews-bowman-hood.md): today's hood in the same place,
-// the cloth a pixel thinner all round (the crown a row lower, the back a column in, the cape on the chest a column
-// narrower) and the face opening a column wider on the near cheek; the face itself (lash, glint, iris, mouth, blink) unchanged.
+// a snug thin hood: the crown two rows lower (one cloth row over the brow, still a rounded top), the back two columns in, the
+// flap on the chest a row shorter; the face opening a column wider on the near cheek, edged by the hood's inner dark rim so
+// skin and cloth never merge. The face itself (lash, glint, iris, mouth, blink) unchanged.
 export const HEAD = [
   "................",
-  ".....aaaaaa.....",
-  "...aaUUUUQQaa...",
-  "..aUUqQQQQQQQa..",
-  "..aUqQqsssssssa.",
-  "..aqQqssaaSSaSa.",
-  "..aqQqssCiSSiSka",
-  "..aqqqssSSSmmSa.",
-  "..aqqqqassSSSa..",
-  "..aqqqqqqssa....",
-  "...aqqqq........",
-  "....aqq.........",
+  "................",
+  "......aaaaaaa...",
+  "....aaUUUQQQQa..",
+  "...aUQasssssssa.",
+  "...aQassaaSSaSa.",
+  "...aqassCiSSiSka",
+  "...aqassSSSmmSa.",
+  "...aqqaassSSSa..",
+  "...aqqqqqssa....",
+  "....aqqq........",
+  "................",
 ];
 export const HEAD_AX = 9, HEAD_AY = 9;
 export const HEAD_BLINK = HEAD.map((r, j) => (j === 6 ? r.slice(0, 8) + "ssSSsSka" : r));

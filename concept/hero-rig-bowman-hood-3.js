@@ -71,7 +71,8 @@ export const LOOKS = {
     z: "#8eb2cc", j: "#1e1e24", J: "#34343c", l: "#4c4c56", p: "#26262c", P: "#3e3e48", t: "#5a5a66" }),
   bb: look({ q: "#6e1a28", Q: "#a82c3a", U: "#cf4a54", f: "#4a1c22", F: "#723030", v: "#94483e", e: "#9c7426", E: "#d8ac40",
     w: "#4e1a1a", W: "#842e26", B: "#a8463a", z: "#d8ac40", Z: "#d8ac40", j: "#1e1e24", J: "#34343c", l: "#4c4c56", p: "#26262c", P: "#3e3e48", t: "#5a5a66" }),
-  wall: look({ q: "#3a3028", Q: "#5a4a3a", U: "#7a6650", f: "#4a2030", F: "#743848", v: "#94505e", e: "#9c7426", E: "#d8ac40",
+  // (wall: its cowl is brown, so his hair goes sandy, round 1 C's tones, to stand off it)
+  wall: look({ q: "#3a3028", Q: "#5a4a3a", U: "#7a6650", y: "#6a5030", Y: "#94763e", T: "#b8995a", f: "#4a2030", F: "#743848", v: "#94505e", e: "#9c7426", E: "#d8ac40",
     d: "#26262e", D: "#3a3a44", h: "#565664" }),
 };
 // the war bow (the `Long` clips) wears its own letters d / D / h: the hall's stave colours, but the castle's is dark steel-grey
