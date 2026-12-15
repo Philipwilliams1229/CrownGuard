@@ -346,18 +346,22 @@ export function build(W, M) {
     }
     const neRoad = dp([[759.1, 654.3], ...ne, [833, 741.2]], 0.6);
     addW(neRoad, "road", 0.8);
+    // the south bank road: off the south bridge's landing, square across the outflow just below its mouth, then west
+    // along the bank 1.6 off the water (so the outer wall in front does not hide it) to the march
+    const bankY = (x) => { let y = 770, wet = false; while (y < 792 && !(wet && !W.waterAt(x, y))) { if (W.waterAt(x, y)) wet = true; y += 0.25; } return wet ? y : null; };
+    let land = 783; while (land < 792 && W.waterAt(766.2, land)) land += 0.25;            // the south bridge's landing
+    const yX = land + 1.6;                                                                  // where it crosses the outflow
+    let east = 766.2; while (east > 745 && !W.waterAt(east, yX)) east -= 0.2;
+    let westX = east; while (westX > 745 && W.waterAt(westX, yX)) westX -= 0.2;
     const sb = [];
-    for (let x = 764; x >= 728; x -= 2) {
-      let y = 768, wet = false; while (y < 792 && !(wet && !W.waterAt(x, y))) { if (W.waterAt(x, y)) wet = true; y += 0.25; }
-      if (wet && y < 792) sb.push([x, Math.min(y + 2.4, 789)]);
-    }
-    const sbRoad = dp([[766.2, 777], ...sb, onM(722.6, 779)], 0.5);
+    for (let x = Math.floor(westX - 4); x >= 728; x -= 2) { const y = bankY(x); if (y != null) sb.push([x, Math.min(y + 1.6, 789)]); }
+    const sbRoad = dp([[766.2, 777], [766.2, land + 0.4], [east + 1.4, yX], [westX - 1.4, yX], ...sb, onM(722.4, 780.5)], 0.5);
     addW(sbRoad, "road", 0.8);
     // bridges where these roads cross water
     const before = recs.length;
     for (const [line, hw] of [[neRoad, 0.8], [sbRoad, 0.8]]) {
       let run = null;
-      for (let i = 0; i + 1 < line.length; i++) {
+      for (let i = line === sbRoad ? 1 : 0; i + 1 < line.length; i++) {      // (the south road's first leg is the old bridge)
         const A = line[i], B = line[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]);
         for (let u = 0; u <= L; u += 0.25) {
           const x = A[0] + (B[0] - A[0]) * u / L, y = A[1] + (B[1] - A[1]) * u / L, wet = W.waterAt(x, y) === "river";
