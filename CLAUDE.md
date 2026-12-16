@@ -652,7 +652,9 @@ brown hair, clean-shaven, royal blue and gold, a crown on the shield and none on
 aa1c-e4a05e04797f; IN, merged: Attack A, the walk with the sword bobbing 1 px by hand ("F"), Attack B unused in
 `art/heroes/aldric-pixellab/alt/`); **Wren** in a green HOOD (the owner reopened hoods: "Hood 1 no feather"), no cape, a laced-waist forest-green
 tunic, copper hair (012582e5-82f1-4491-ba81-c4820a78d8e2; IN, merged: walk with the bow swaying, the string drawn back to her cheek with
-the bow bending (Ysolde's keyframe trick), shot point `SHEET_BOW.hero` re-measured in muzzles.js, Volley `sky` [4, 5, 6, 1]); Hale and Osric next. A shared file change (pixrigs.js `hit` / `legacy`
+the bow bending (Ysolde's keyframe trick), shot point `SHEET_BOW.hero` re-measured in muzzles.js, Volley `sky` [4, 5, 6, 1]); **Osric** (owner: the NEW look, "Lantern friar for sure"): a Black man with a white beard, tan robes under a white-and-gold
+garment, a one-handed mace in his right hand and a small blue book carried in his left (PixelLab character 0fbcaeed; IN, merged;
+side view = south-west mirrored, "Side A", so his face stays clear; the mace changes hands between side and front). Hale next. A shared file change (pixrigs.js `hit` / `legacy`
 lines, the build scripts, sheetfig.js) goes through the manager.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
