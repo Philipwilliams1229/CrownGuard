@@ -1,0 +1,12 @@
+{
+  "source": "PixelLab character 9e53545a-6c7b-462c-aa1c-e4a05e04797f (Sir Aldric blue v1), side = its south-east view. attack frame 0 and charge frame 0 = the character's own south-east rotation (the clip's frame 0 dropped the sword)",
+  "clips": {
+    "idle": { "dir": "frames/idle", "ms": 1700 },
+    "walk": { "dir": "frames/walk", "ms": 720, "anchor": "cycle" },
+    "front": { "dir": "frames/front", "ms": 720, "anchor": "cycle" },
+    "back": { "dir": "frames/back", "ms": 720, "anchor": "cycle" },
+    "attack": { "dir": "frames/attack", "ms": 760 },
+    "slam": { "dir": "frames/slam", "ms": 1100 },
+    "charge": { "dir": "frames/charge", "ms": 1200 }
+  }
+}
