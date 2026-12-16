@@ -72,6 +72,8 @@ then animate from the rest pose to that keyframe in PixelLab; fix any shrunken w
 picture), +-0.055 with the elbow swings it far too far. For a subtle bob, have an artist shift the weapon's own pixels 1 px in
 step (free). **An archer holding the bow in the LEFT hand stands side-on with NEGATIVE hips / chest turn** in skeleton-v3
 (Wren); positive turns the bow shoulder away.
+**Front walk (toward us): keep hips and chest turn at 0** (Wren): the side walk's +-6 degree hip turn twists the feet outward
+in the front view, so she looked to spin on her heels.
 
 The manager's brief, steps 1-8, and the guide's recipe: 8-direction character; every clip at today's frame count and
 length; the walk is Ysolde's hand-posed walk B (feet landing under the hips) carried to front and back in one motion;
