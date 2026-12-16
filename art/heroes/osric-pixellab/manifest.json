@@ -1,5 +1,5 @@
 {
-  "source": "PixelLab character 0eb3cfbf-e21f-47ce-ad3e-28effb4fb151 (Osric lantern friar, the owner's locked design: Design 1, turn B). Side clips = its SOUTH-WEST view mirrored (facing right; the south-east view hid his face behind the mace, Fable's advice), front = south, back = north. consecrate frame 0 = the character's own south-west rotation mirrored, padded 64->96 (+16,+16), then the 15 skeleton frames",
+  "source": "PixelLab character 8975e47d-e75f-4d0f-82a2-2ce53f3d769e (Osric lantern friar with the blue book in his left hand instead of the lantern: owner 2026-12-15, the approved Design 1 edited with PixelLab, turned seed 42). Side clips = its SOUTH-WEST view mirrored (owner's Side A), front = south (walk with hips and chest at 0), back = north. consecrate frame 0 = the character's own south-west rotation mirrored, padded 64->96 (+16,+16), then the 15 skeleton frames",
   "clips": {
     "idle": {
       "dir": "frames/idle",
