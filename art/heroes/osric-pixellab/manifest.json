@@ -1,5 +1,5 @@
 {
-  "source": "PixelLab character 8975e47d-e75f-4d0f-82a2-2ce53f3d769e (Osric lantern friar with the blue book in his left hand instead of the lantern: owner 2026-12-15, the approved Design 1 edited with PixelLab, turned seed 42). Side clips = its SOUTH-WEST view mirrored (owner's Side A), front = south (walk with hips and chest at 0), back = north. consecrate frame 0 = the character's own south-west rotation mirrored, padded 64->96 (+16,+16), then the 15 skeleton frames",
+  "source": "PixelLab character 0fbcaeed-ad1a-46fd-b272-b59c1a66ac8d (Osric lantern friar, owner 2026-12-15: the lantern replaced by a small blue book carried in the left hand, hand cupping its bottom, book leaning on the forearm; the approved face pasted back over PixelLab's edit before turning, seed 42). Side clips = its SOUTH-WEST view mirrored (owner's Side A), front = south (walk with hips and chest at 0), back = north. consecrate frame 0 = the character's own south-west rotation mirrored, padded 64->96 (+16,+16), then the 15 skeleton frames",
   "clips": {
     "idle": {
       "dir": "frames/idle",
