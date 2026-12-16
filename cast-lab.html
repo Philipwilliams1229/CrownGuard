@@ -1,0 +1,69 @@
+<!doctype html>
+<!--
+  The five heroes standing together on the real engine: Aldric, Wren, Osric, Hale and Ysolde fielded side by side
+  along the road (spaced `gap` road units), idle, one draw() snapped and cropped round them.
+
+    /cast-lab.html?realm=millrace&faction=greenwood[&at=0.42]&gap=30&sun=noon&scale=4&tag=x[&face=-1][&frames=1&every=6]
+
+  Saved to .shots/cast_<tag>.png (the crop at 2x art pixels, scaled by `scale`).
+-->
+<html>
+  <head><meta charset="utf-8" /><title>cast lab</title>
+  <style>body { background: #20242c; color: #e8e0c8; font-family: monospace; padding: 12px; }</style></head>
+  <body>
+    <div id="status">running…</div>
+    <script type="module">
+      import { W, H, CASTLE_HP } from "/src/data/constants.js";
+      import { selectRealm } from "/src/data/maps.js";
+      import { selectFaction } from "/src/data/factions.js";
+      import { TOTAL_LEN, posAt } from "/src/engine/path.js";
+      import { updateGame } from "/src/engine/update.js";
+      import { fieldHero } from "/src/engine/actions.js";
+      import { draw } from "/src/render/draw.js";
+      const q = new URLSearchParams(location.search);
+      const TAG = q.get("tag") || "x", SC = Number(q.get("scale")) || 3, GAP = Number(q.get("gap")) || 30;
+      const N = Number(q.get("frames")) || 1, EVERY = Number(q.get("every")) || 6, FACE = Number(q.get("face")) || 1;
+      selectRealm(q.get("realm") || "greenwood");
+      selectFaction(q.get("faction") || "greenwood");
+      if (q.get("sun")) (await import("/src/data/sun.js")).setDay(q.get("sun"));
+      const g = {
+        run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: CASTLE_HP, wave: 1, phase: "build",
+        towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false,
+        selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null,
+        cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0,
+      };
+      const ORDER = (q.get("heroes") || "aldric,wren,osric,hale,ysolde").split(",");
+      // the straightest level stretch of road long enough for the row (unless &at= picks a point)
+      const span = GAP * (ORDER.length + 1);
+      let best = 0.5, bestDy = 1e9;
+      for (let s = TOTAL_LEN * 0.1; s < TOTAL_LEN * 0.85 - span; s += 5) {
+        const [ax, ay] = posAt(s), [mx, my] = posAt(s + span / 2), [bx, by] = posAt(s + span);
+        const dy = Math.abs(by - ay) + Math.abs(my - (ay + by) / 2) * 2 + Math.max(0, span * 0.9 - Math.abs(bx - ax)) * 3;
+        if (dy < bestDy) { bestDy = dy; best = (s + span / 2) / TOTAL_LEN; }
+      }
+      const at = Number(q.get("at")) || best;
+      const spots = ORDER.map((_, i) => posAt(TOTAL_LEN * at + (i - (ORDER.length - 1) / 2) * GAP)).sort((a, b) => a[0] - b[0]);   // left to right
+      const us = ORDER.map((key, i) => {
+        const [x, y] = spots[i];
+        const b = fieldHero(g, key, 6, x, y);
+        const u = b.units[0]; u.state = "rally"; u.face = FACE;
+        return u;
+      });
+      const DT = 1 / 60;
+      for (let i = 0; i < 90; i++) { updateGame(g, DT); us.forEach((u) => (u.face = FACE)); }
+      const xs = us.map((u) => u.x), ys = us.map((u) => u.y);
+      const pad = 34, x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - 70, y1 = Math.max(...ys) + 24;
+      const CW = x1 - x0, CH = y1 - y0;
+      const cv = document.createElement("canvas"); cv.width = W * 2; cv.height = H * 2;
+      const out = document.createElement("canvas"); out.width = Math.round(CW * 2 * SC); out.height = Math.round(CH * 2 * SC) * N;
+      const o = out.getContext("2d"); o.imageSmoothingEnabled = false;
+      for (let f = 0; f < N; f++) {
+        draw(g, cv, { current: null });
+        o.drawImage(cv, x0 * 2, y0 * 2, CW * 2, CH * 2, 0, f * CH * 2 * SC, CW * 2 * SC, CH * 2 * SC);
+        for (let i = 0; i < EVERY; i++) { updateGame(g, DT); us.forEach((u) => (u.face = FACE)); }
+      }
+      await fetch(`/__shot?name=cast/${TAG}`, { method: "POST", body: out.toDataURL("image/png").slice(22) });
+      document.title = "DONE"; document.getElementById("status").textContent = `saved .shots/cast/${TAG}.png`;
+    </script>
+  </body>
+</html>
