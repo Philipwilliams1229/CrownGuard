@@ -74,6 +74,9 @@ step (free). **An archer holding the bow in the LEFT hand stands side-on with NE
 (Wren); positive turns the bow shoulder away.
 **Front walk (toward us): keep hips and chest turn at 0** (Wren): the side walk's +-6 degree hip turn twists the feet outward
 in the front view, so she looked to spin on her heels.
+**Cloth that should swing** (Hale's cape): skeleton-v3 walks keep cloth stiff; PixelLab's freehand `pixminimax` walk (1 a direction)
+moves it, at the cost of a softer weapon. **A weapon that changes shape** (his halberd became an axe): name its parts in the
+keyframe edit (spear point, ONE blade, a hook) and compare the head with the locked front before animating.
 
 The manager's brief, steps 1-8, and the guide's recipe: 8-direction character; every clip at today's frame count and
 length; the walk is Ysolde's hand-posed walk B (feet landing under the hips) carried to front and back in one motion;
