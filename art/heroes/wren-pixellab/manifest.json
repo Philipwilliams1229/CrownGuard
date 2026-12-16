@@ -1,5 +1,5 @@
 {
-  "source": "PixelLab character 012582e5-82f1-4491-ba81-c4820a78d8e2 (Wren, hood 1 no feather, laced waist), side = its south-east view. heart frame 9 repeats frame 8 (PixelLab's skeleton-v3 makes at most 15 frames).",
+  "source": "PixelLab character 012582e5-82f1-4491-ba81-c4820a78d8e2 (Wren, hood 1 no feather, laced waist), side = its south-east view. Walk C (feet under the hips, bow close with a small swing), hand-posed side-on shot / volley / heart. heart frame 15 repeats frame 14 (PixelLab's skeleton-v3 makes at most 15 frames).",
   "clips": {
     "idle": {
       "dir": "frames/idle",
@@ -25,12 +25,21 @@
       "ms": 1000,
       "fx": [
         [
-          54,
-          48,
+          56,
+          34,
           1,
-          2,
+          5,
           [
-            12
+            2
+          ]
+        ],
+        [
+          63,
+          40,
+          10,
+          5,
+          [
+            9
           ]
         ]
       ]
@@ -40,20 +49,48 @@
       "ms": 800,
       "fx": [
         [
-          60,
-          22,
-          9,
-          8,
+          65,
+          23,
+          5,
+          4,
           [
-            5,
-            6
+            4
+          ]
+        ],
+        [
+          59,
+          26,
+          7,
+          4,
+          [
+            5
+          ]
+        ],
+        [
+          44,
+          21,
+          1,
+          4,
+          [
+            5
           ]
         ]
       ]
     },
     "heart": {
       "dir": "frames/heart",
-      "ms": 1400
+      "ms": 1400,
+      "fx": [
+        [
+          64,
+          42,
+          6,
+          3,
+          [
+            11
+          ]
+        ]
+      ]
     }
   }
 }
