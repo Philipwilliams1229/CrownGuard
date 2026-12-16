@@ -1,0 +1,1 @@
+{"clips":{"idle":{"dir":"frames/idle","ms":2000},"walk":{"dir":"frames/walk","ms":760,"anchor":"cycle"},"front":{"dir":"frames/front","ms":760,"anchor":"cycle"},"back":{"dir":"frames/back","ms":760,"anchor":"cycle"}}}
