@@ -101,7 +101,7 @@ the slam's point must be re-measured off the new frames. Phase 1 first.
 ### Wren (shots `wrn_`)
 
 Clips: idle 8 / 1900, walk 8 / 680, front 8 / 680, back 8 / 680, attack 14 / 1000, volley 8 / 800, heart 16 / 1400.
-The hunting cap and feather, NEVER a hood (owner). Her arrows leave the bow: the shot point is read from the figure
+The hunting cap and feather, NEVER a hood (owner, until 2026-12-15: then the owner asked for hoods and picked "Hood 1 no feather": a green hood up with a short cowl, no cape, laced waist; locked as PixelLab character 012582e5-82f1-4491-ba81-c4820a78d8e2, pending their approval of the turn). Her arrows leave the bow: the shot point is read from the figure
 (her `AIM`, `engine/muzzles.js`): re-measure it. The volley aims at the sky. Phase 1 first.
 
 ### Captain Hale (shots `hal_`), later
