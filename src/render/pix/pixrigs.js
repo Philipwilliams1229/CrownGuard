@@ -290,7 +290,7 @@ const sheetHero = (name, data, o) => {
 };
 const NEW_HEROES = {
   heroKnight: sheetHero("aldric2", aldric2, { hit: 6 / 11, legacy: [0, 3, 6, 8] }),   // PixelLab frames since 2026-12-15 (scripts/build-pixellab-hero.mjs)
-  heroHunter: sheetHero("wren2", wren2, { hit: 9 / 13, legacy: [8, 9, 11, 2], sky: [3, 4, 6, 1], skyClip: "volley", nofx: ["*"] }),
+  heroHunter: sheetHero("wren2", wren2, { hit: 9 / 13, legacy: [8, 9, 11, 2], sky: [4, 5, 6, 1], skyClip: "volley", nofx: ["*"] }),   // PixelLab frames since 2026-12-15
   heroFriar: sheetHero("osric2", osric2, { hit: 6 / 11, legacy: [0, 3, 6, 8], nofx: ["sanctuary", "consecrate"] }),
   heroCaptain: sheetHero("hale2", hale2, { hit: 6 / 11, legacy: [0, 3, 6, 8] }),
   heroStorm: sheetHero("ysolde2", ysolde2, { hit: 7 / 11, legacy: [0, 4, 7, 9], nofx: ["storm"] }),   // PixelLab frames since 2026-12-15 (scripts/build-pixellab-hero.mjs)

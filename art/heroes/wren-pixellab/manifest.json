@@ -1,0 +1,116 @@
+{
+  "source": "PixelLab character 012582e5-82f1-4491-ba81-c4820a78d8e2 (Wren, hood 1 no feather, laced waist), side = its south-east view. Walk C side view; walk G toward us (walk E's poses with the hips held square, so the feet don't twist out) and walk E away (feet under the hips, the bow hand swaying up and down), hand-posed side-on shot / volley / heart. heart frame 15 repeats frame 14 (PixelLab's skeleton-v3 makes at most 15 frames). The full draws are PixelLab keyframes (edit_image_pro_flash: the bow limbs flexed, the string in a V to her cheek in front of her) animated v3 from the nock: attack 6-8, volley 2-4, heart 5-10 (PixelLab's white sparkles cleared from heart 6-8; Wren has no near-white pixels).",
+  "clips": {
+    "idle": {
+      "dir": "frames/idle",
+      "ms": 1900
+    },
+    "walk": {
+      "dir": "frames/walk",
+      "ms": 680,
+      "anchor": "cycle"
+    },
+    "front": {
+      "dir": "frames/front",
+      "ms": 680,
+      "anchor": "cycle"
+    },
+    "back": {
+      "dir": "frames/back",
+      "ms": 680,
+      "anchor": "cycle",
+      "fx": [
+        [
+          40,
+          36,
+          1,
+          3,
+          [
+            5
+          ]
+        ],
+        [
+          40,
+          34,
+          1,
+          1,
+          [
+            6
+          ]
+        ]
+      ]
+    },
+    "attack": {
+      "dir": "frames/attack",
+      "ms": 1000,
+      "fx": [
+        [
+          56,
+          34,
+          1,
+          5,
+          [
+            2
+          ]
+        ],
+        [
+          63,
+          40,
+          10,
+          5,
+          [
+            9
+          ]
+        ]
+      ]
+    },
+    "volley": {
+      "dir": "frames/volley",
+      "ms": 800,
+      "fx": [
+        [
+          59,
+          26,
+          7,
+          4,
+          [
+            5
+          ]
+        ],
+        [
+          44,
+          21,
+          1,
+          4,
+          [
+            5
+          ]
+        ]
+      ]
+    },
+    "heart": {
+      "dir": "frames/heart",
+      "ms": 1400,
+      "fx": [
+        [
+          64,
+          42,
+          6,
+          3,
+          [
+            11
+          ]
+        ],
+        [
+          82,
+          49,
+          1,
+          1,
+          [
+            7
+          ]
+        ]
+      ]
+    }
+  }
+}
