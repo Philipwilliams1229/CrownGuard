@@ -1,5 +1,5 @@
 {
-  "source": "PixelLab character 012582e5-82f1-4491-ba81-c4820a78d8e2 (Wren, hood 1 no feather, laced waist), side = its south-east view. Walk C (feet under the hips, bow close with a small swing), hand-posed side-on shot / volley / heart. heart frame 15 repeats frame 14 (PixelLab's skeleton-v3 makes at most 15 frames).",
+  "source": "PixelLab character 012582e5-82f1-4491-ba81-c4820a78d8e2 (Wren, hood 1 no feather, laced waist), side = its south-east view. Walk C side view; walk E toward / away (feet under the hips, the bow hand swaying up and down; front frame 7 is walk C's, walk E's tangled the bow into her boot), hand-posed side-on shot / volley / heart. heart frame 15 repeats frame 14 (PixelLab's skeleton-v3 makes at most 15 frames).",
   "clips": {
     "idle": {
       "dir": "frames/idle",
@@ -18,7 +18,27 @@
     "back": {
       "dir": "frames/back",
       "ms": 680,
-      "anchor": "cycle"
+      "anchor": "cycle",
+      "fx": [
+        [
+          40,
+          36,
+          1,
+          3,
+          [
+            5
+          ]
+        ],
+        [
+          40,
+          34,
+          1,
+          1,
+          [
+            6
+          ]
+        ]
+      ]
     },
     "attack": {
       "dir": "frames/attack",
