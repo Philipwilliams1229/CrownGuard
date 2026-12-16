@@ -637,8 +637,21 @@ recolored version of what we had before"): when the owner approves a PixelLab de
   the Desktop folder, "A hero straight from PixelLab into the game". Every hero slides a little: they cover ~84 px of ground per 760 ms
   cycle (unitSpeed 110), far more than a stride; left as it is.
 - **Engine:** `NEW_TIP` (heroes/ysolde.js) re-measured off her frames; `legacy` [0, 4, 7, 9], `hit` 7/11 (pixrigs.js). gw1 sim identical.
-- Weak: Thunderclap's lift is small at game size; the attack's wind-up shows the staff with a cup-shaped head (PixelLab's drawing);
-  PixelLab's spell flashes stay drawn in the attack and Thunderclap frames. Not seen on a phone.
+- **Finished and approved** (owner, 2026-12-15: "A"): Thunderclap raises the staff high (a hand-posed skeleton moved her free hand
+  and not the staff, so: an EDITED KEYFRAME of her holding it high, then a PixelLab animation from rest to that keyframe); the
+  attack's cup-shaped crystal fixed; PixelLab's painted spell flashes removed (the game draws its own). Private Artifact
+  "Crownguard: Ysolde, finished". Weak: one unseen Chain Storm frame has a short hand; her hair swings shorter as she lifts. Not seen on a phone.
+
+## Every hero redone with PixelLab (2026-12-15, owner: "start working on the rest of the heroes")
+
+A manager session runs one sub-session per hero (briefs `art/briefs/pixellab-heroes-manager.md` and `pixellab-hero-session.md`),
+each on its own branch cut from `heroes-pixellab`, merged back when the owner approves the hero. Nothing pushed without their word.
+Phase 1 is the design, front view only, from the earlier PixelLab pictures with Ysolde as the style image, narrowed one thing at a
+time by the owner; Phase 2 is Ysolde's recipe (above, and the PixelLab guide). Owner's calls so far: **Aldric** bare-headed, young,
+brown hair, clean-shaven, royal blue and gold, a crown on the shield and none on the chest (PixelLab character 9e53545a-6c7b-462c-
+aa1c-e4a05e04797f); **Wren** in a green HOOD (the owner reopened hoods: "Hood 1 no feather"), no cape, a laced-waist forest-green
+tunic, copper hair (012582e5-82f1-4491-ba81-c4820a78d8e2); Hale and Osric next. A shared file change (pixrigs.js `hit` / `legacy`
+lines, the build scripts, sheetfig.js) goes through the manager.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 
