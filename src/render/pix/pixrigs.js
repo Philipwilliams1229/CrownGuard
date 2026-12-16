@@ -289,7 +289,7 @@ const sheetHero = (name, data, o) => {
   return d;
 };
 const NEW_HEROES = {
-  heroKnight: sheetHero("aldric2", aldric2, { hit: 5 / 11, legacy: [0, 3, 5, 6] }),
+  heroKnight: sheetHero("aldric2", aldric2, { hit: 6 / 11, legacy: [0, 3, 6, 8] }),   // PixelLab frames since 2026-12-15 (scripts/build-pixellab-hero.mjs)
   heroHunter: sheetHero("wren2", wren2, { hit: 9 / 13, legacy: [8, 9, 11, 2], sky: [3, 4, 6, 1], skyClip: "volley", nofx: ["*"] }),
   heroFriar: sheetHero("osric2", osric2, { hit: 6 / 11, legacy: [0, 3, 6, 8], nofx: ["sanctuary", "consecrate"] }),
   heroCaptain: sheetHero("hale2", hale2, { hit: 6 / 11, legacy: [0, 3, 6, 8] }),
