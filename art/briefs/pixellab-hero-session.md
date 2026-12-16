@@ -65,6 +65,10 @@ Budget about 60 generations; stop and ask before 100. Only after the owner appro
 
 ## Phase 2: playable in the game
 
+**When a held weapon won't move** (Ysolde's Thunderclap, 2026-12-15: hand-posed skeletons raised her free hand and
+left the staff where it was): edit a KEYFRAME of the hero in the pose you want (`edit_image_pro_flash` on a frame),
+then animate from the rest pose to that keyframe in PixelLab; fix any shrunken weapon with the hero's own pixels.
+
 The manager's brief, steps 1-8, and the guide's recipe: 8-direction character; every clip at today's frame count and
 length; the walk is Ysolde's hand-posed walk B (feet landing under the hips) carried to front and back in one motion;
 attacks and abilities from skeleton-v3 library moves, posed by hand when they go wrong; frames + `manifest.json`;
