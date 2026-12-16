@@ -10,3 +10,13 @@ Opus artist; 0 PixelLab generations. Legs, feet, body, hair, robe: today's, pixe
   frame 4 got one outline pixel by hand at (41,64).
 The scripts were written in the scratch folder and expect their inputs there; they are kept here as the record.
 Page: private Artifact "Crownguard: Ysolde, same walk, cape flowing".
+
+## Round 2 (same day): side and back redone
+Owner: walking away "very lackluster compared to aldric and hale"; sideways "They look exactly the same" (the first pass
+moved 25-35 px a frame). Both redrawn per frame by the same Opus artists against Aldric's and Hale's capes:
+- walk/: the outer flap swings back from the shoulder and widens down the cape, opening on push-off (frames 2, 6) and
+  closing on landing (0, 4); the hem tip sweeps x 23-29 and lifts ~5 px; 36-115 px a frame (scripts/walk-cape2.mjs).
+- back/: a new cape shape every frame: sway ~3.4 px at the hem, the hem tilting left and right in turn, folds
+  rippling, the free corner flaring; 104-295 px a frame (scripts/cape_back2.py; settings S_HEM DIP RIP FLARE FLY LAG).
+Weak: the side flap at full open goes nearly flat; from behind her hair hides most of the cape.
+front/ is unchanged (approved).
