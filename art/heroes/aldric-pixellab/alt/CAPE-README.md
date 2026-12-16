@@ -11,3 +11,9 @@ To use one view: copy its frames over ../frames/<clip>/, redo that clip's normal
 (node scripts/hero-normals.mjs export aldric <dir> -> create_normal_map lite -> art/heroes/normals/aldric/<clip>.png -> check),
 then node scripts/build-pixellab-hero.mjs aldric. The sword bob (scripts/) belongs to today's walk and is not on these.
 Tried and dropped: skeleton walk with hips +-13 / chest -+9 (e92a56fd, cape stiff), a shuffle (pixminimax custom side, a97336fa SE), a spinning stride (4a2d0e67).
+
+## Picked: A (owner, 2026-12-16: "For aldric A, but his shield is a star not a crown")
+A is now in ../frames (walk, front, back, idle), with the gold crown put back on the shield from his own pixels
+(walk frames 2-6: a squeezed copy of today's front crown; scripts/crownfix/fix.py) and front frame 6's wavy blade
+mended from frame 7's (scripts/crownfix/blade.py). alt/capeA keeps A as PixelLab drew it. The side walk's half-turn
+was kept (the owner saw it). scripts/*.mjs (the 1-px sword bob) belonged to the old walk and are obsolete.
