@@ -1,5 +1,5 @@
 {
-  "source": "PixelLab character 012582e5-82f1-4491-ba81-c4820a78d8e2 (Wren, hood 1 no feather, laced waist), side = its south-east view. Walk C side view; walk E toward / away (feet under the hips, the bow hand swaying up and down; front frame 7 is walk C's, walk E's tangled the bow into her boot), hand-posed side-on shot / volley / heart. heart frame 15 repeats frame 14 (PixelLab's skeleton-v3 makes at most 15 frames).",
+  "source": "PixelLab character 012582e5-82f1-4491-ba81-c4820a78d8e2 (Wren, hood 1 no feather, laced waist), side = its south-east view. Walk C side view; walk E toward / away (feet under the hips, the bow hand swaying up and down; front frame 7 is walk C's, walk E's tangled the bow into her boot), hand-posed side-on shot / volley / heart. heart frame 15 repeats frame 14 (PixelLab's skeleton-v3 makes at most 15 frames). The full draws are PixelLab keyframes (edit_image_pro_flash: the bow limbs flexed, the string in a V to her cheek in front of her) animated v3 from the nock: attack 6-8, volley 2-4, heart 5-10 (PixelLab's white sparkles cleared from heart 6-8; Wren has no near-white pixels).",
   "clips": {
     "idle": {
       "dir": "frames/idle",
@@ -69,15 +69,6 @@
       "ms": 800,
       "fx": [
         [
-          65,
-          23,
-          5,
-          4,
-          [
-            4
-          ]
-        ],
-        [
           59,
           26,
           7,
@@ -108,6 +99,15 @@
           3,
           [
             11
+          ]
+        ],
+        [
+          82,
+          49,
+          1,
+          1,
+          [
+            7
           ]
         ]
       ]
