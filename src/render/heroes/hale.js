@@ -31,8 +31,9 @@ import { PX } from "../paint.js";
 import { hasClip, newHeroesOn } from "../pix/pixrigs.js";
 import { ringPx } from "../fx.js";
 // Sweep B (2026-12-15, on trial beside the default): the whirlwind with the halberd held out level the whole turn.
-// Off unless a page asks for it (?sweep=b) until the owner picks; the clip is "sweepB" in the PixelLab data.
-const SWEEP = typeof location !== "undefined" && /[?&]sweep=b\b/.test(location.search) ? "sweepB" : "sweep";
+// Off unless a page asks for it (?sweep=b, or ?sweep=c for Sweep C) until the owner picks; the clip is "sweepB" in the PixelLab data.
+const SWEEP_Q = typeof location !== "undefined" ? (location.search.match(/[?&]sweep=([bc])\b/) || [])[1] : null;
+const SWEEP = SWEEP_Q === "b" ? "sweepB" : SWEEP_Q === "c" ? "sweepC" : "sweep";
 
 const INK = "#241a26", STEEL = ["#fff3d2", "#e0e4ea", "#c4c8d0", "#8a90a0"], OAK = ["#a07a52", "#7a5334"];
 const GOLD = ["#fff3d2", "#f0d885", "#d8b34a", "#a8782e"], BLUE = ["#5a7aa8", "#3a5474", "#2a3c58"];
