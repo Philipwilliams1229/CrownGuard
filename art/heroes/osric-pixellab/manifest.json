@@ -1,0 +1,36 @@
+{
+  "source": "PixelLab character 0eb3cfbf-e21f-47ce-ad3e-28effb4fb151 (Osric lantern friar, the owner's locked design: Design 1, turn B). Side clips = its SOUTH-WEST view mirrored (facing right; the south-east view hid his face behind the mace, Fable's advice), front = south, back = north. consecrate frame 0 = the character's own south-west rotation mirrored, padded 64->96 (+16,+16), then the 15 skeleton frames",
+  "clips": {
+    "idle": {
+      "dir": "frames/idle",
+      "ms": 1800
+    },
+    "walk": {
+      "dir": "frames/walk",
+      "ms": 800,
+      "anchor": "cycle"
+    },
+    "front": {
+      "dir": "frames/front",
+      "ms": 800,
+      "anchor": "cycle"
+    },
+    "back": {
+      "dir": "frames/back",
+      "ms": 800,
+      "anchor": "cycle"
+    },
+    "attack": {
+      "dir": "frames/attack",
+      "ms": 860
+    },
+    "sanctuary": {
+      "dir": "frames/sanctuary",
+      "ms": 1250
+    },
+    "consecrate": {
+      "dir": "frames/consecrate",
+      "ms": 1300
+    }
+  }
+}
