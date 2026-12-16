@@ -1,0 +1,40 @@
+{
+  "source": "PixelLab character 561810a7-ca37-47f2-88bf-b6478b77e4af (Captain Hale red morion cloak A), side = its south-east view. walk: hand-posed skeleton-v3 (Ysolde's walk B, feet pulled in, hips +-6); front / back: the same steps with hips and chest held square (Wren's lesson). attack: skeleton-v3 stab (the halberd kept whole; the chop lost it). sweep: hand-posed skeleton-v3 whirlwind, frames 0-2 the gather, 3-9 one whole turn (right, away, left, toward us), 10-13 the settle. spin: sweep frames 4 and 8. levy: a PixelLab keyframe (edit_image_pro_flash: the halberd raised high overhead), then v3 rest -> keyframe; its middle frames flailed, so the clip is the clean frames 0, 1, 7, 8 held: 0 1 7 8x8 7 1 0 (old halberd butt pixels cleared from 7 and 8).",
+  "clips": {
+    "idle": {
+      "dir": "frames/idle",
+      "ms": 1800
+    },
+    "walk": {
+      "dir": "frames/walk",
+      "ms": 780,
+      "anchor": "cycle"
+    },
+    "front": {
+      "dir": "frames/front",
+      "ms": 780,
+      "anchor": "cycle"
+    },
+    "back": {
+      "dir": "frames/back",
+      "ms": 780,
+      "anchor": "cycle"
+    },
+    "attack": {
+      "dir": "frames/attack",
+      "ms": 900
+    },
+    "sweep": {
+      "dir": "frames/sweep",
+      "ms": 1100
+    },
+    "spin": {
+      "dir": "frames/spin",
+      "ms": 130
+    },
+    "levy": {
+      "dir": "frames/levy",
+      "ms": 1300
+    }
+  }
+}
