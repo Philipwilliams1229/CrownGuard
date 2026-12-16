@@ -651,7 +651,8 @@ time by the owner; Phase 2 is Ysolde's recipe (above, and the PixelLab guide). O
 brown hair, clean-shaven, royal blue and gold, a crown on the shield and none on the chest (PixelLab character 9e53545a-6c7b-462c-
 aa1c-e4a05e04797f; IN, merged: Attack A, the walk with the sword bobbing 1 px by hand ("F"), Attack B unused in
 `art/heroes/aldric-pixellab/alt/`); **Wren** in a green HOOD (the owner reopened hoods: "Hood 1 no feather"), no cape, a laced-waist forest-green
-tunic, copper hair (012582e5-82f1-4491-ba81-c4820a78d8e2); Hale and Osric next. A shared file change (pixrigs.js `hit` / `legacy`
+tunic, copper hair (012582e5-82f1-4491-ba81-c4820a78d8e2; IN, merged: walk with the bow swaying, the string drawn back to her cheek with
+the bow bending (Ysolde's keyframe trick), shot point `SHEET_BOW.hero` re-measured in muzzles.js, Volley `sky` [4, 5, 6, 1]); Hale and Osric next. A shared file change (pixrigs.js `hit` / `legacy`
 lines, the build scripts, sheetfig.js) goes through the manager.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
