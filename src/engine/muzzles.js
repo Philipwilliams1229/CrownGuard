@@ -123,7 +123,9 @@ export const skiffShotFrom = (u, time, deg = 0) => {
 // their arrow leaves the bow hand as drawn on the loose (concept/hero-rig-<name>.js, the bow hand hdF on the frame
 // before the arrow flies, half an art pixel up, in board units = art px / 2). Wren and a hero's follower archer.
 export const sheetsOn = () => typeof document !== "undefined" && prefs.newHeroes !== false && !(typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search));
-const SHEET_BOW = { hero: [9.55, -17.75], ret: [7.95, -14.7] };
+// Wren is PixelLab's figure since 2026-12-15 (art/heroes/wren-pixellab): her bow fist at the loose (attack frame 9,
+// the top of the fist where the arrow rests), 14.6 art px out and 38 up from the sheet's feet anchor.
+const SHEET_BOW = { hero: [7.3, -19], ret: [7.95, -14.7] };
 const sheetBow = (u, hero, ret) => sheetsOn() && (hero || (ret && u.rig === "bowman"));
 export const bandArrowFrom = (u, hero, ret) => {
   const s = hero ? 1 : 21 / 22, f = u.face < 0 ? -1 : 1;

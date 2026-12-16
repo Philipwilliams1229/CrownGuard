@@ -1,0 +1,59 @@
+{
+  "source": "PixelLab character 012582e5-82f1-4491-ba81-c4820a78d8e2 (Wren, hood 1 no feather, laced waist), side = its south-east view. heart frame 9 repeats frame 8 (PixelLab's skeleton-v3 makes at most 15 frames).",
+  "clips": {
+    "idle": {
+      "dir": "frames/idle",
+      "ms": 1900
+    },
+    "walk": {
+      "dir": "frames/walk",
+      "ms": 680,
+      "anchor": "cycle"
+    },
+    "front": {
+      "dir": "frames/front",
+      "ms": 680,
+      "anchor": "cycle"
+    },
+    "back": {
+      "dir": "frames/back",
+      "ms": 680,
+      "anchor": "cycle"
+    },
+    "attack": {
+      "dir": "frames/attack",
+      "ms": 1000,
+      "fx": [
+        [
+          54,
+          48,
+          1,
+          2,
+          [
+            12
+          ]
+        ]
+      ]
+    },
+    "volley": {
+      "dir": "frames/volley",
+      "ms": 800,
+      "fx": [
+        [
+          60,
+          22,
+          9,
+          8,
+          [
+            5,
+            6
+          ]
+        ]
+      ]
+    },
+    "heart": {
+      "dir": "frames/heart",
+      "ms": 1400
+    }
+  }
+}
