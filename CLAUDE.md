@@ -654,7 +654,11 @@ aa1c-e4a05e04797f; IN, merged: Attack A, the walk with the sword bobbing 1 px by
 tunic, copper hair (012582e5-82f1-4491-ba81-c4820a78d8e2; IN, merged: walk with the bow swaying, the string drawn back to her cheek with
 the bow bending (Ysolde's keyframe trick), shot point `SHEET_BOW.hero` re-measured in muzzles.js, Volley `sky` [4, 5, 6, 1]); **Osric** (owner: the NEW look, "Lantern friar for sure"): a Black man with a white beard, tan robes under a white-and-gold
 garment, a one-handed mace in his right hand and a small blue book carried in his left (PixelLab character 0fbcaeed; IN, merged;
-side view = south-west mirrored, "Side A", so his face stays clear; the mace changes hands between side and front). Hale next. A shared file change (pixrigs.js `hit` / `legacy`
+side view = south-west mirrored, "Side A", so his face stays clear; the mace changes hands between side and front). **Hale** in red: an open steel morion, a big white moustache, a
+shoulder cloak to the knee over his left shoulder (PixelLab character 561810a7-ca37-47f2-88bf-b6478b77e4af; IN, merged: side
+walk B (pixminimax, so the cape swings), a wide sweeping attack, whirlwind "C" gripped low on the shaft). **All five are in**
+(2026-12-15) on `heroes-pixellab`, not pushed; `cast-lab.html` stands them together on a board; private Artifact
+"Crownguard: the five heroes together" (slug 283d95f4-03d5-4a8a-94c4-fac09ce849a2). A shared file change (pixrigs.js `hit` / `legacy`
 lines, the build scripts, sheetfig.js) goes through the manager.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
