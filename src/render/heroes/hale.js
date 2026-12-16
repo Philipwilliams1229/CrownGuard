@@ -30,10 +30,6 @@
 import { PX } from "../paint.js";
 import { hasClip, newHeroesOn } from "../pix/pixrigs.js";
 import { ringPx } from "../fx.js";
-// Sweep B (2026-12-15, on trial beside the default): the whirlwind with the halberd held out level the whole turn.
-// Off unless a page asks for it (?sweep=b, or ?sweep=c for Sweep C) until the owner picks; the clip is "sweepB" in the PixelLab data.
-const SWEEP_Q = typeof location !== "undefined" ? (location.search.match(/[?&]sweep=([bc])\b/) || [])[1] : null;
-const SWEEP = SWEEP_Q === "b" ? "sweepB" : SWEEP_Q === "c" ? "sweepC" : "sweep";
 
 const INK = "#241a26", STEEL = ["#fff3d2", "#e0e4ea", "#c4c8d0", "#8a90a0"], OAK = ["#a07a52", "#7a5334"];
 const GOLD = ["#fff3d2", "#f0d885", "#d8b34a", "#a8782e"], BLUE = ["#5a7aa8", "#3a5474", "#2a3c58"];
@@ -314,11 +310,11 @@ export default {
       // settle. Its turn runs right -> away -> left -> toward us, the engine's blade the other way round, so the
       // turn's frames are read backwards to keep his body with the trail.)
       const NF = 13;
-      if (rel < S0) return { sheet: "sweep", frame: 1, face: br.face, clip: SWEEP, p: Math.max(0, Math.min(2, Math.round((1 - (S0 - rel) / Math.max(1, S0)) * 2))) / NF };
-      if (rel > S1) return { sheet: "sweep", frame: rel - S1 < 90 ? 5 : 0, face: br.face, clip: SWEEP, p: Math.min(13, 10 + Math.floor((rel - S1) / 60)) / NF };
+      if (rel < S0) return { sheet: "sweep", frame: 1, face: br.face, clip: "sweep", p: Math.max(0, Math.min(2, Math.round((1 - (S0 - rel) / Math.max(1, S0)) * 2))) / NF };
+      if (rel > S1) return { sheet: "sweep", frame: rel - S1 < 90 ? 5 : 0, face: br.face, clip: "sweep", p: Math.min(13, 10 + Math.floor((rel - S1) / 60)) / NF };
       const sp = spinAt(br, tms), c = Math.cos(sp.psi), s = Math.sin(sp.psi);
       const turn = ((sp.th / (Math.PI * 2)) % 1 + 1) % 1, tf = 3 + (Math.round((1 - turn) * 6) % 6);
-      const own = { clip: SWEEP, p: tf / NF };
+      const own = { clip: "sweep", p: tf / NF };
       // he faces where the blade is: from the side while it is out to his left or right
       // (frame 0 the blade on the far side of him, 1 the near), from the front while it
       // comes at the camera, from behind while it goes away (frame 0 the blade to screen
