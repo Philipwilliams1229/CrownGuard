@@ -658,7 +658,11 @@ side view = south-west mirrored, "Side A", so his face stays clear; the mace cha
 shoulder cloak to the knee over his left shoulder (PixelLab character 561810a7-ca37-47f2-88bf-b6478b77e4af; IN, merged: side
 walk B (pixminimax, so the cape swings), a wide sweeping attack, whirlwind "C" gripped low on the shaft). **All five are in**
 (2026-12-15) on `heroes-pixellab`, not pushed; `cast-lab.html` stands them together on a board; private Artifact
-"Crownguard: the five heroes together" (slug 283d95f4-03d5-4a8a-94c4-fac09ce849a2). A shared file change (pixrigs.js `hit` / `legacy`
+"Crownguard: the five heroes together" (slug 283d95f4-03d5-4a8a-94c4-fac09ce849a2). **Capes that move** (2026-12-16, owner: "we cooked too hard
+with hales cape so now aldric and ysolde need theirs upgraded"): Aldric's walks and idle are pixminimax (A, the crown put back on
+his shield by hand); Ysolde keeps TODAY's walk legs with only the cape redrawn by Opus artists (PixelLab's walks of her came out
+rough: the long robe), idle A with her hair hanging and her face copied back, the robe's gold emblems removed by a pixel script
+(art/heroes/ysolde-pixellab/options/notes2/); Osric's mace swings in his front walk (B). A shared file change (pixrigs.js `hit` / `legacy`
 lines, the build scripts, sheetfig.js) goes through the manager.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
