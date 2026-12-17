@@ -3305,8 +3305,9 @@ in a worktree and pushed straight to origin/main, so the Desktop folder's own ma
 
 ## Two heat switches: Lighting effects and Weather effects (2026-12-17, owner request)
 
-"Any way we can turn off shaders? Lighting effects ... It's making the phone really hot." Settings > Display, both on by
-default, both read live (`src/data/prefs.js`; pending a check on the owner's iPhone, which is the only way to know the heat).
+"Any way we can turn off shaders? Lighting effects ... It's making the phone really hot." Settings > Display, both OFF by
+default (owner, same day: "turn those ... to off by default"; prefs.js moves any save from before `lightV` to off once, then keeps the
+player's own choice; labs and shots therefore show no spell light unless a lab sets `prefs.spellLight`), both read live (`src/data/prefs.js`; pending a check on the owner's iPhone, which is the only way to know the heat).
 - **Lighting effects** = `prefs.spellLight` (the old "Spell light" key, kept so a saved choice carries over), `lightingOn()`.
   Off skips: the time of day's grade, cast shadows and key lights (daylight.js `live`, dayshadows.js), the realm's tint /
   vignette / glow (atmosphere.js `drawGrade`), the Blood

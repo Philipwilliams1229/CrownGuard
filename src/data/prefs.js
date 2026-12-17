@@ -33,7 +33,7 @@ const KEY = "crownguard.prefs.v1";
 export const FPS_CHOICES = [30, 60];
 //   newHeroes  the five heroes drawn in the new hand-pixelled style (owner, 2026-12-14; render/pix/sheetfig.js);
 //            off = the sculpted heroes as before. `?oldheroes=1` in a lab URL forces the old ones.
-const DEFAULTS = { shake: true, floats: true, newSprites: true, spellLight: true, weatherFx: true, showFps: true, fps: 60, newHeroes: true };
+const DEFAULTS = { shake: true, floats: true, newSprites: true, spellLight: false, weatherFx: false, showFps: true, fps: 60, newHeroes: true, lightV: 1 };
 
 function load() {
   try {
@@ -42,6 +42,11 @@ function load() {
     for (const k of Object.keys(DEFAULTS)) if (typeof DEFAULTS[k] === "boolean" && typeof raw[k] === "boolean") out[k] = raw[k];
     if (FPS_CHOICES.includes(raw.fps)) out.fps = raw.fps; else if (raw.saver === true || raw.fps === 24) out.fps = 30;
     out.newSprites = true;
+    // (owner, 2026-12-17: "turn those lighting effects and weather to off by default"): "Lighting effects" and "Weather
+    // effects" start OFF. A save from before this (no `lightV`) is moved to off once, whatever it held, since saving any
+    // other setting had written the old default (on) into it; the owner's own choice after that is kept.
+    if (raw.lightV !== 1) { out.spellLight = false; out.weatherFx = false; }
+    out.lightV = 1;
     return out;
   } catch {
     return { ...DEFAULTS };
