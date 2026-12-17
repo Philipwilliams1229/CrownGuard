@@ -42,7 +42,10 @@ export const pondAt = (x, y) => PONDS.find((p) => p.t !== "lava" && p.t !== "ice
 // Where a hall may stand follows its footing, an ellipse the shape of its base
 // (engine/footing.js, data/hallfoot.js): a small hall fits a small gap, a big one
 // needs more room. `kind` null measures an Archer hall's footing.
+// A hall may carry `maxOnField` (towers.js): no more than that many of its kind stand at once.
+export const atHallCap = (g, kind) => { const m = kind && TOWERS[kind]?.maxOnField; return !!m && g.towers.filter((t) => t.kind === kind).length >= m; };
 export const buildableAt = (g, x, y, kind = null) => {
+  if (atHallCap(g, kind)) return false;
   // A hall that floats has the opposite requirement to every other: it MUST
   // stand in running water, and nothing else may.
   const afloat = !!(kind && TOWERS[kind] && TOWERS[kind].water);

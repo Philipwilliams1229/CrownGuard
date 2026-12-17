@@ -303,6 +303,7 @@ export const TOWERS = {
   },
   assassin: {
     name: "Assassin's Covert", cost: 140, dtype: "phys", proj: "shadow",
+    maxOnField: 2,   // (owner, 2026-12-17: "Limited number of assassins coverts on the field. Maybe just 2"; buildableAt reads it)
     blurb: "Sends BLADES out from the tent, as far as its reach. They hold no ground — the column walks right past them — their knives slip under shields, and they kill by standing order: healers, bell-ringers, banner-lords, whoever you name.",
     levels: [
       { dmg: 53, rate: 1391, range: 90, hp: 70, count: 1, unitSpeed: 118, preyMult: 1.5 },

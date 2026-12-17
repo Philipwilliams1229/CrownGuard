@@ -51,7 +51,7 @@ const CREW_NAME = { riverwatch: "Skiff", falconry: "Falcon", assassin: "Blade", 
 // a crew whose members are told apart by trade, not number: [short label, full name]
 const CREW_LABELS = { gunpowder: [["Bombs", "The bombardier"], ["Musket", "The musketeer"]] };
 import {
-  towerNear, buildableAt, placeTower, upgradeTower, branchTower, ascendTower, sellTower,
+  towerNear, buildableAt, atHallCap, placeTower, upgradeTower, branchTower, ascendTower, sellTower,
   startWave, restartWave, takeSnapshot, masterPlan, masterPlans, placeMasterTower, MASTER_MIN, buyCastleWork, raiseCastleWork, nextCastleWork, lowerAllWorks, callMilitia, placeBarricade, fieldHero, heroBand, heroBands, snapHeroes, heroAbilityState, fireHeroAbility, canSwapHero, swapHero,
 } from "./engine/actions.js";
 import { updateGame } from "./engine/update.js";
@@ -2282,7 +2282,7 @@ export default function Crownguard() {
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7 }}>
                       {masterPlans(key).filter((pl) => tierGate(key, pl.rank4 ? 5 : 4, G.current).open).map((plan) => {
                         const pk = `${key}:${plan.branch}${plan.rank4 || ""}`;
-                        const can = ui.gold >= plan.cost;
+                        const can = ui.gold >= plan.cost && !atHallCap(G.current, key);
                         const active = ui.buildMode === key && ui.masterPick === pk;
                         return (
                           <div key={pk} style={{ position: "relative" }}>
@@ -2323,7 +2323,8 @@ export default function Crownguard() {
               {hallsInOrder.slice().sort(([a], [b]) => hallAvail(b) - hallAvail(a))
                 .filter(([key]) => !compact || showLocked || hallAvail(key)).map(([key, def]) => {
                 const open = hallAvail(key);
-                const can = open && ui.gold >= def.cost;
+                const capped = open && atHallCap(G.current, key);
+                const can = open && !capped && ui.gold >= def.cost;
                 const active = ui.buildMode === key;
                 const need = open ? null : unlockLevel(key);
                 // a hall the sandbox left out, rather than one still to be won
@@ -2339,7 +2340,9 @@ export default function Crownguard() {
                       <TowerPortrait kind={key} size={roomy && compact ? 60 : compact ? 48 : 50} />
                     </span>
                     <span className="cg-dim" style={{ fontSize: compact ? 11 : 10, lineHeight: 1.15 }}>{def.name}</span>
-                    {open
+                    {capped
+                      ? <span style={{ fontFamily: "var(--body)", fontWeight: "normal", fontSize: 10, textShadow: "none", color: "var(--muted)", lineHeight: 1.2 }}>{def.maxOnField} of {def.maxOnField} built</span>
+                      : open
                       ? price(def.cost, can, 12)
                       : <span style={{ display: "flex", alignItems: "center", gap: 4, fontFamily: "var(--body)", fontWeight: "normal", fontSize: 9, textShadow: "none", color: "var(--muted)", lineHeight: 1.2 }}><LockIcon size={11} />{!compact && (benched ? "sandbox" : need ? need.short || need.name : "campaign")}</span>}
                   </button>

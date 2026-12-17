@@ -2671,6 +2671,8 @@ knights); all 30 held, none stuck. Provisional, pending the owner's playtest.
 
 ## The Covert reworked (2026-11-09, owner request)
 
+**At most two Covert tents stand at once** (owner, 2026-12-17: "Limited number of assassins coverts on the field. Maybe just 2"): a hall def may carry `maxOnField` (towers.js; the Covert's is 2). `atHallCap` (engine/actions.js) is checked first in `buildableAt`, so the ghost goes red, `placeTower` / `placeMasterTower` refuse, and the tray tile (and master card) is disabled and reads "2 of 2 built"; selling one frees a place. Not simmed (the sims seldom field a Covert). Provisional.
+
 (2026-11-22, owner: the Covert keeps no light and no idle people: no lamp post, no night light, no hood in
 the doorway or lookout out front; only the working blades, drawn with the bands.)
 
