@@ -124,12 +124,14 @@ const clearHalls = (c, g, r, box = null, alpha = 1) => {
 // board's layer at each edge.)
 let NEED = [0, 0, 0, 0];                             // units past the left, top, right, bottom edge
 let WIDE = null, WR = [0, 0, W, H];                 // the wide layer and its world rect
+let FOGC = { t: -1e9, n: -1, k: -1, need: "" };      // "Weather effects" off: when the fog's layer was last built (the cheap fog rebuilds at 5 a second)
 const needOf = (v) => (v <= 0.5 ? 0 : Math.min(B.FOG_WIDE, Math.ceil(v / 8) * 8));
 const setNeed = () => { NEED = [needOf(-VIEW.x0), needOf(-VIEW.y0), needOf(VIEW.x1 - W), needOf(VIEW.y1 - H)]; };
 const isWide = () => WR[0] < 0 || WR[1] < 0 || WR[2] > W || WR[3] > H;
 // the wide layer, cleared, its context in world units
 const wideLayer = () => {
   if (typeof document === "undefined") return null;
+  FOGC.t = -1e9;   // anything that clears the layer invalidates the cheap fog's kept copy
   setNeed();
   const [l, t, r, b] = NEED, ww = W + l + r, hh = H + t + b;
   if (!WIDE) WIDE = B.mk(ww, hh);
@@ -301,8 +303,16 @@ const fog = (ctx, g, w, def) => {
   const k = floor > 0 && w.k < LINGER_LOOK ? w.k + (LINGER_LOOK - floor) * clamp01((LINGER_LOOK - w.k) / (LINGER_LOOK - floor)) : w.k;
   const t = g.time;
   if (k < 0.02) { clearLamps(); return; }
-  const F = fogArt(), c = wideLayer();
-  if (!c) return;
+  const F = fogArt();
+  // "Weather effects" off: the fog drifts a unit or two a second, so its layer (five full-view draws and the clearings
+  // round the halls) is rebuilt 5 times a second and the kept copy blitted in between. Same picture, a fraction of the
+  // work; the sun shafts of a lifting fog are skipped. Anything that clears the layer first (wideLayer) voids the copy.
+  const cheap = !weatherFxOn();
+  let reuse = false;
+  if (cheap && t >= FOGC.t && t - FOGC.t < 0.2 && FOGC.n === g.towers.length && Math.abs(k - FOGC.k) < 0.015) { setNeed(); reuse = FOGC.need === NEED.join(); }
+  const c = reuse ? null : wideLayer();
+  if (!reuse && !c) return;
+  if (!reuse) {
   const wide = isWide();
   // the lie of the land: thick over the wood, the last to go
   c.globalAlpha = Math.min(1, k * 1.9);
@@ -320,7 +330,7 @@ const fog = (ctx, g, w, def) => {
   // is not lit as if it were already lifting)
   const rel = w.thick ?? k;
   const sun = w.phase === "easing" && rel < 0.995 ? clamp01((1 - rel) / 0.55) : 0;
-  if (sun > 0) {
+  if (sun > 0 && !cheap) {
     c.globalCompositeOperation = "source-atop";
     c.globalAlpha = sun * 0.2; c.fillStyle = "#fff0c4"; c.fillRect(WR[0], WR[1], WR[2] - WR[0], WR[3] - WR[1]);
     const m = wide ? B.FOG_WIDE : 0;
@@ -328,6 +338,8 @@ const fog = (ctx, g, w, def) => {
   }
   // the fog thins over each hall (thinHalls, above)
   thinHalls(c, g);
+  if (cheap) FOGC = { t, n: g.towers.length, k, need: NEED.join() };
+  }
   showWide(ctx, 1);
   // the lamps, glowing through it, the same strength in any fog (owner, 2026-11-24: "dont make the
   // lights brighter for denser fog"); the pools at half: on the pale fog a full one burns to a white smear
@@ -1123,8 +1135,12 @@ const blizzard = (ctx, g, w, def) => {
   const fl = frostLevel(w, def);
   if (k < 0.02) return;
   const wob = Math.sin(t * 1.3) * 6;
+  // "Weather effects" off: one flat pale wash and 40% of the near flakes, no whole-view layer (drifts, far snow, the
+  // clearings round halls); the frost creeping in at the view's edges stays
+  const cheap = !weatherFxOn();
+  if (cheap) wash(ctx, "224,236,248", 0.24 * k);
   // the whiteout, the far snow and both drifts share one 1-unit layer: one blit
-  const c = layer();
+  const c = cheap ? null : layer();
   if (c) {
     wash(c, "224,236,248", 0.16 * k);
     fillSheet(c, B.snowDrift(false), 2, -t * 70, t * 7, 0.55 * k);
@@ -1139,7 +1155,7 @@ const blizzard = (ctx, g, w, def) => {
     clearHalls(c, g, 34, null, 0.8);
     showLayer(ctx, 1);
   }
-  fall(ctx, Math.round(420 * k), (i) => B.snowFlake(i % 9 === 0 ? 3 : i % 3), -340, 92, t, 303, 5);
+  fall(ctx, Math.round(420 * k * (cheap ? 0.4 : 1)), (i) => B.snowFlake(i % 9 === 0 ? 3 : i % 3), -340, 92, t, 303, 5);
   frost(ctx, fl);
 };
 

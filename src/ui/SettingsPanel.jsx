@@ -53,7 +53,7 @@ function DisplayPanel() {
         Spell and fire glows, lamps, the time of day's colour and shadows, and the Blood Moon's night. Turn it off if this device runs hot or slow: the board is lit plainly.
       </Switch>
       <Switch label="Weather effects" on={prefs.weatherFx} onFlip={() => setPrefs({ weatherFx: !prefs.weatherFx })}>
-        The storm's full rain, dark sky and wet roads. Turn it off for a lighter, cheaper rain if this device runs hot. The storm's effects on play stay the same.
+        The storm's rain and wet roads, the fog and the blizzard's snow. Turn it off for lighter, cheaper weather if this device runs hot. What the weather does to play stays the same.
       </Switch>
       <Switch label="Power saver" on={prefs.fps === 30} onFlip={() => setPrefs({ fps: prefs.fps === 30 ? 60 : 30 })}>
         The battle is drawn 30 times a second instead of 60. The game plays at the same speed; the device runs cooler and the battery lasts longer.

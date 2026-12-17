@@ -3317,12 +3317,15 @@ default, both read live (`src/data/prefs.js`; pending a check on the owner's iPh
   `SUN.t`, `LOD.long*`, the late-torch queue) must be cleared in the off branch (`nightOff()`), or paused frames show stale
   amber / no foot shadows / lost torches. Any NEW whole-board light pass must read `lightingOn()` and disarm the same way.
   Not switched off: lighting baked into the ground / scenery / castle stone (no per-frame cost).
-- **Weather effects** = `prefs.weatherFx`, `weatherFxOn()`. Only the STORM so far: off = a cheap storm (weatherfx.js `storm`:
-  one flat wash 0.36 x k, no whole-view sky / rain-sheet layer, 30% of the near drops, no wet-road
-  film or silt). The rules (mud, lightning, floods, puddle strikes, bolts) never change. Fog, blizzard,
-  eruption and grave mist are NOT covered yet: fog is the one whose look carries a rule (the cut in reach).
+- **Weather effects** = `prefs.weatherFx`, `weatherFxOn()`. Off = cheap storm, fog and blizzard (weatherfx.js); the rules
+  (mud, lightning, floods, puddle strikes, the fog's cut in reach) never change, only the picture. Storm: one flat wash 0.36 x k,
+  no whole-view sky / rain-sheet layer, 30% of the near drops, no wet-road film or silt. Blizzard: one flat pale wash, no
+  whole-view layer (drifts, far snow, the clearings round halls), 40% of the near flakes; the frost at the view's edges stays.
+  Fog: the same picture, but its wide layer (five full-view draws + the clearings round halls) is rebuilt 5 times a second
+  and the kept copy blitted between (`FOGC`; `wideLayer()` voids the copy), no sun shafts while it lifts. Eruption and grave
+  mist are NOT covered yet.
 - Reviewed by two Opus passes (the first found the stale-state bugs above). Weak: "off" is not fully flat under a sun
-  (baked scenery shadows and warmth stay); the cheap storm reads brighter than the full one.
+  (baked scenery shadows and warmth stay); the cheap storm and blizzard read lighter than the full ones.
 
 ## Project skills (`.claude/skills/`, 2026-11-30)
 
