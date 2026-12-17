@@ -3303,6 +3303,27 @@ in a worktree and pushed straight to origin/main, so the Desktop folder's own ma
   it its own cache (vite.config.js). The built-in browser's pane throttles frames when hidden:
   drive the loop by stubbing `requestAnimationFrame` and calling the callback with made-up times.
 
+## Two heat switches: Lighting effects and Weather effects (2026-12-17, owner request)
+
+"Any way we can turn off shaders? Lighting effects ... It's making the phone really hot." Settings > Display, both on by
+default, both read live (`src/data/prefs.js`; pending a check on the owner's iPhone, which is the only way to know the heat).
+- **Lighting effects** = `prefs.spellLight` (the old "Spell light" key, kept so a saved choice carries over), `lightingOn()`.
+  Off skips: the time of day's grade, cast shadows and key lights (daylight.js `live`, dayshadows.js), the realm's tint /
+  vignette / glow (atmosphere.js `drawGrade`), the Blood
+  Moon's night (bloodmoon.js: `bloodmoonGround` returns after disarming, `bloodmoonPaint` lays ONE flat plain-alpha wine
+  wash over the whole VIEW, 0.34 x shade), the castle's sun wash and ground shadow, the fog's lamp read-back, and
+  every glow / lamp / torch light already behind `spellLight`. A hall's small ground ellipse draws when the sun's shadow is
+  skipped (halls.js). **Disarming matters:** a paused game's clock never moves, so state stamped "this frame" (`nightOn`,
+  `SUN.t`, `LOD.long*`, the late-torch queue) must be cleared in the off branch (`nightOff()`), or paused frames show stale
+  amber / no foot shadows / lost torches. Any NEW whole-board light pass must read `lightingOn()` and disarm the same way.
+  Not switched off: lighting baked into the ground / scenery / castle stone (no per-frame cost).
+- **Weather effects** = `prefs.weatherFx`, `weatherFxOn()`. Only the STORM so far: off = a cheap storm (weatherfx.js `storm`:
+  one flat wash 0.36 x k, no whole-view sky / rain-sheet layer, 30% of the near drops, no wet-road
+  film or silt). The rules (mud, lightning, floods, puddle strikes, bolts) never change. Fog, blizzard,
+  eruption and grave mist are NOT covered yet: fog is the one whose look carries a rule (the cut in reach).
+- Reviewed by two Opus passes (the first found the stale-state bugs above). Weak: "off" is not fully flat under a sun
+  (baked scenery shadows and warmth stay); the cheap storm reads brighter than the full one.
+
 ## Project skills (`.claude/skills/`, 2026-11-30)
 
 Repeated workflows are written down as skills; every session sees them by name and loads one when its task matches.

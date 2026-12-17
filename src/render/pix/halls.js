@@ -15,7 +15,7 @@
 // once: the two pictures (BACK behind the crew, FRONT over their shins), the ground shadow,
 // each light's overlay, and the frames of what moves (a pennant, a flame). One form bakes in
 // a few milliseconds the first time it is drawn (three stonework variants a form, t.id % 3).
-import { prefs } from "../../data/prefs.js";
+import { prefs, lightingOn } from "../../data/prefs.js";
 import { lampsOn, nightOn, noteLamp } from "../nightlight.js";
 import { stampTorch, torchLate } from "../torchflame.js";
 const per7 = (v) => ((v % 7) + 7) % 7;
@@ -132,7 +132,7 @@ export const drawHallBack = (ctx, H, x, y, time, o = {}) => {
     const warm = isWarm(l.col);
     noteLamp(x + dir * l.x / 2, y + l.y / 2, Math.min(l.r, warm ? 24 : 18) / 2, l.col, (l.a ?? 0.7) * Math.min(1, on + 0.3) * (warm ? 1 : 0.75), -l.y / 2, !warm);
   }
-  if (H.shadow && !DAY.on) stampPix(ctx, H.shadow, x, y);   // under a fixed sun the hall throws its own cast shadow (render/dayshadows.js)
+  if (H.shadow && !(DAY.on && lightingOn())) stampPix(ctx, H.shadow, x, y);   // under a fixed sun the hall throws its own cast shadow (render/dayshadows.js)
   lay(ctx, H.back, H, x, y, dir);
   if (ovhOn()) OVH.stormNoteHall(H, x, y, dir);   // the Iron storm notes each hall form for its struck-hall sparks
   noteHall(H, x, y, dir, time, ctx.globalAlpha); hallRim(ctx, H, x, y, dir, "back", time);   // the setting sun (render/sunset.js)

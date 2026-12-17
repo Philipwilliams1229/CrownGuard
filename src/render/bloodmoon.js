@@ -17,10 +17,12 @@
 import { W, H } from "../data/constants.js";
 import { ENEMIES } from "../data/enemies.js";
 import { pixRec, hasPix, isViewSheet } from "./pix/pixrigs.js";
-import { nightTick, nightOn, drawLampPools, drawLampBloom, swapLamps } from "./nightlight.js";
+import { nightTick, nightOff, nightOn, drawLampPools, drawLampBloom, swapLamps } from "./nightlight.js";
 import { drawTorchesLate } from "./torchflame.js";
+import { lightingOn } from "../data/prefs.js";
 import { VIEW, viewKey, isBoardView } from "./view.js";
-import { sunCurves, drawLongShadows, drawHallShadows, sunFrame, SUN_KEY, SUN_RIM } from "./sunset.js";
+import { sunCurves, drawLongShadows, drawHallShadows, sunFrame, SUN, SUN_KEY, SUN_RIM } from "./sunset.js";
+import { LOD } from "./lod.js";
 
 const PX = 2;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
@@ -179,6 +181,14 @@ const shade = (ctx, a) => {
 // swell keeps the light alive between waves too (g.time).
 export const bloodmoonPaint = (ctx, g, w) => {
   const c = sunCurves(clamp01(w.k)), t = g.time;
+  if (!lightingOn()) {
+    // "Lighting effects" off (owner, 2026-12-17: the phone ran hot): none of the night's blended layers, lamps,
+    // eyes or rims, only ONE cheap flat wine wash (plain alpha, no blend mode) so the board still reads as a
+    // blood moon. nightTick is never called, so nothing notes a lamp or queues a late torch.
+    drawTorchesLate(ctx);   // flames queued before the switch went off
+    if (c.shade > 0.01) { const pa = ctx.globalAlpha; ctx.globalAlpha = 1; ctx.fillStyle = `rgba(48,6,26,${(0.34 * c.shade).toFixed(3)})`; ctx.fillRect(VIEW.x0 - 8, VIEW.y0 - 8, VIEW.x1 - VIEW.x0 + 16, VIEW.y1 - VIEW.y0 + 16); ctx.globalAlpha = pa; }   // the whole VIEW (render/view.js)
+    return;
+  }
   nightTick(t);
   layers();
   const prevOp = ctx.globalCompositeOperation, pa = ctx.globalAlpha;
@@ -202,6 +212,13 @@ export const bloodmoonPaint = (ctx, g, w) => {
 export const bloodmoonGround = (ctx, g, w) => {
   const k = clamp01(w.k);
   if (k < 0.01) return;
+  if (!lightingOn()) {
+    // off: no ground shade, long shadows or lamp pools (see bloodmoonPaint). Disarm everything the night had armed:
+    // a PAUSED game's clock never moves, so the old stamps would otherwise stay "this frame" (torches queued and
+    // never drawn, the castle and halls still amber, foes with no foot shadow).
+    nightOff(); SUN.t = -1; SUN.list = []; LOD.long = LOD.longMen = LOD.longFliers = -1;
+    return;
+  }
   const c = sunCurves(k);
   nightTick(g.time);
   // the land's full night, under everything standing on it

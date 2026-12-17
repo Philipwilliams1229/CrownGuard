@@ -9,6 +9,7 @@
 // The machinery is the blood moon's sunset (render/sunset.js), given a direction and a colour; at noon,
 // and while the blood moon is up, nothing here runs (daylight.js `live`).
 import { DAY } from "../data/sun.js";
+import { lightingOn } from "../data/prefs.js";
 import { drawLongShadows, drawHallShadows, dayFrame } from "./sunset.js";
 
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -32,7 +33,7 @@ const dayParams = () => {
     unitH: 19, foeK: 1.15,           // figures' heights (board units; a foe's by its size)
     fliers: true,
     rim: DAY.rim, line, soft,
-    live: (dv) => DAY.on && dv === DAY.v,
+    live: (dv) => DAY.on && lightingOn() && dv === DAY.v,
   };
   return P;
 };

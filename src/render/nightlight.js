@@ -21,6 +21,7 @@
 const PX = 2;                               // art pixels to a board unit
 let STAMP = -1e9;
 export const nightTick = (time) => { STAMP = time; };
+export const nightOff = () => { STAMP = -1e9; };   // lighting switched off mid-night (a paused game's clock never moves past the old stamp)
 export const nightOn = (time) => time - STAMP < 0.3 && time - STAMP > -0.3;
 // lamps lit in the FOG too (owner, 2026-11-24: "turn lights on if the tower has them, villages and stuff
 // like that too"): the fog painter ticks it while the fog is thick enough to want them. Halls, the

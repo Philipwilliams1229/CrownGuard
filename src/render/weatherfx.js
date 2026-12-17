@@ -46,6 +46,7 @@
 import { W, H, WALL_W, RES } from "../data/constants.js";
 import { WEATHER_KINDS, weatherDef } from "../engine/weather.js";
 import { REALM } from "../data/maps.js";
+import { lightingOn, weatherFxOn } from "../data/prefs.js";
 import { TOTAL_LEN, SEGS, posAt, lanePos } from "../engine/path.js";
 import { puddles, bridgePools, onDeck, puddleW, setDeckSource } from "../engine/puddles.js";
 import { forestDepthAt, inRiver, inSea, COAST, RIVERS, PONDS, BRIDGES, BRIDGE_HALF, underBridge } from "../data/terrain.js";
@@ -335,9 +336,11 @@ const fog = (ctx, g, w, def) => {
   // each lamp dimmed by how bright the picture already is behind it (lampWeight): over pale fog or the
   // golden hour's bright west edge a full lamp burned to a white blob (owner, 2026-11-24: "the lanterns
   // in the golden glow ... look too bright. On the right I like the way they look")
-  sampleLum(ctx, t);
-  ctx.globalAlpha = FOG_LAMP * FOG_POOL; drawLampPools(ctx, t, "lighter", lampWeight);
-  ctx.globalAlpha = FOG_LAMP; drawLampBloom(ctx, t, "lighter", lampWeight);
+  if (lightingOn()) {   // off: no lamp is noted, so skip the GPU read-back that weighs them
+    sampleLum(ctx, t);
+    ctx.globalAlpha = FOG_LAMP * FOG_POOL; drawLampPools(ctx, t, "lighter", lampWeight);
+    ctx.globalAlpha = FOG_LAMP; drawLampBloom(ctx, t, "lighter", lampWeight);
+  }
   ctx.globalAlpha = pa;
   swapLamps();
 };
@@ -641,7 +644,7 @@ const stormGround = (ctx, g, w) => {
   if (SCORCH.length) SCORCH = SCORCH.filter((s) => t - s.t < SCORCH_LIFE && s.t <= t + 0.1);
   const flash = boltFlash(g);
   // the soaked road: its stone darkens, then holds the storm's sky (and the flash)
-  if (wet > 0.02) {
+  if (wet > 0.02 && weatherFxOn()) {   // "Weather effects" off: no wet-road film, no silt
     if (!(ovhOn() && OVH.stormWetRoad(ctx, g, wet, flash))) {
       const R = wetRoadArt();
       ctx.save();
@@ -934,7 +937,9 @@ const storm = (ctx, g, w) => {
   if (k < 0.25) wind.G *= k / 0.25;
   // the sky closes in: darker and cooler, cloud shadow racing over; the far
   // and mid rain, the spray and a gust's curtain share one 1-unit layer: one blit
-  const c = layer();
+  const cheap = !weatherFxOn();   // "Weather effects" off: one flat wash, a thin rain, nothing past the board
+  if (cheap) wash(ctx, "14,20,40", 0.36 * k * SKY_LOOK);
+  const c = cheap ? null : layer();
   if (c) {
     wash(c, "14,20,40", 0.28 * k * SKY_LOOK);
     fillSheet(c, B.stormShade(), 2, t * 38, t * 9, k * SKY_LOOK);
@@ -965,7 +970,7 @@ const storm = (ctx, g, w) => {
   }
   // the near rain, crisp at the art grid, in three depths; a gust leans it
   // over and thickens it
-  const li = Math.round(wind.G * 3), more = (1 + 0.35 * wind.G) * rainOf(k) * RAIN_LOOK;
+  const li = Math.round(wind.G * 3), more = (1 + 0.35 * wind.G) * rainOf(k) * RAIN_LOOK * (cheap ? 0.3 : 1);
   rainFall(ctx, Math.round(RAIN_N[0] * more), 0, li, t, wind, 301);
   rainFall(ctx, Math.round(RAIN_N[1] * more), 1, li, t, wind, 302);
   rainFall(ctx, Math.round(RAIN_N[2] * more), 2, li, t, wind, 303);

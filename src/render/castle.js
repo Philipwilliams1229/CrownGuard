@@ -15,6 +15,7 @@ import { ballistaPix, PITCHES } from "./pix/castle-ballista.js";
 import { pixSprite, stampPix } from "./pix/halls.js";
 import { SUN, SUN_DIR, SUN_SHEAR } from "./sunset.js";
 import { DAY } from "../data/sun.js";
+import { lightingOn } from "../data/prefs.js";
 import { nightOn } from "./nightlight.js";
 import { stampTorch, torchLate } from "./torchflame.js";
 import { wallFeet } from "../engine/muzzles.js";
@@ -2380,13 +2381,13 @@ const dayGroundShadow = (gy, ya, yb) => {
 };
 let DAYC = { key: "", cv: null }, DAYG = { key: "", s: null };
 const castleDay = (ctx, time, gy) => {
-  if (!DAY.on || SUN.t === time || !CASTLE.cv || typeof document === "undefined") return;
+  if (!DAY.on || !lightingOn() || SUN.t === time || !CASTLE.cv || typeof document === "undefined") return;
   const key = CASTLE.key + "|" + DAY.v;
   if (DAYC.key !== key) release(DAYC.cv), DAYC = { key, cv: dayStoneBake(CASTLE.cv, CASTLE.x0, CASTLE.y0, gy, TOP, BOT) };
   ctx.drawImage(DAYC.cv, CASTLE.x0, CASTLE.y0, CASTLE.w, CASTLE.h);
 };
 const castleDayGround = (ctx, gy) => {
-  if (!DAY.on || DAY.side <= 0 || typeof document === "undefined") return;
+  if (!DAY.on || !lightingOn() || DAY.side <= 0 || typeof document === "undefined") return;
   const key = `${gy}|${W}|${H}|${REALM.id}|${DAY.v}`;
   if (DAYG.key !== key) releaseDeep(DAYG.s), DAYG = { key, s: dayGroundShadow(gy, TOP, BOT) };
   const s = DAYG.s;

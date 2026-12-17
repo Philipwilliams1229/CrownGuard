@@ -13,6 +13,7 @@ import { W, H, S, CELL } from "../data/constants.js";
 import { REALM } from "../data/maps.js";
 import { COAST, inSea } from "../data/terrain.js";
 import { VIEW, viewW, viewH, viewKey, isBoardView } from "./view.js";
+import { lightingOn } from "../data/prefs.js";
 
 // ---- light ----------------------------------------------------------------
 // Per-realm grade, keyed by REALM.light. `tint` is multiplied over the whole
@@ -104,6 +105,7 @@ const gradeLayer = (L) => {
 };
 
 export const drawGrade = (ctx) => {
+  if (!lightingOn()) return;   // "Lighting effects" off: no tint, vignette or glow over the board
   const L = REALM.light || DEFAULT_LIGHT;
   const vx = VIEW.x0, vy = VIEW.y0, vw = viewW(), vh = viewH();
   if (!L.glow && (L.amount > 0 || L.vignette > 0)) {

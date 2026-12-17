@@ -5,12 +5,18 @@
 // The castle (castle.js) and the scenery read DAY themselves.
 // Nothing here runs at noon (DAY.on false) or while the blood moon is up (its own sunset).
 import { DAY } from "../data/sun.js";
+import { SUN } from "./sunset.js";
+import { LOD } from "./lod.js";
+import { lightingOn } from "../data/prefs.js";
 import { drawDayShadows } from "./dayshadows.js";
 import { dayGradeGround, dayGradeOver, dayKeyLights } from "./daygrade.js";
 
-const live = (g) => DAY.on && !(g.weather && g.weather.paint === "bloodmoon");
+const live = (g) => DAY.on && lightingOn() && !(g.weather && g.weather.paint === "bloodmoon");   // "Lighting effects" off: no grade, no cast shadows
 // the ground pass: after the road, bridges, traps and remains; before anything that stands
-export const dayGround = (ctx, g) => { if (!live(g)) return; dayGradeGround(ctx, g); drawDayShadows(ctx, g); };
+export const dayGround = (ctx, g) => {
+  // switched off: disarm what the sun left armed (the halls' rim and noted shadows), so "off" looks the same whether it was ever on
+  if (!live(g)) { if (!lightingOn()) { if (SUN.P || SUN.list.length) { SUN.P = null; SUN.list = []; } LOD.long = LOD.longMen = LOD.longFliers = -1; } return; } dayGradeGround(ctx, g); drawDayShadows(ctx, g);
+};
 // after everything standing (figures, halls, scenery, castle), before the ambient specks and the weather
 export const dayOver = (ctx, g) => { if (live(g)) dayGradeOver(ctx, g); };
 // with the frame's other lights (pixrigs addLight): the sun's edge light on every figure

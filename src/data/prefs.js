@@ -12,8 +12,13 @@
 //   newSprites  always true now (owner, 2026-11-15: the switch is gone from
 //           Settings; a saved false is ignored). The old painters behind it are
 //           still in the code, unused, for a later cleanup.
-//   spellLight  spells and fires light the redrawn figures near them (one
-//           more stamp per lit figure; off for a device that struggles)
+//   weatherFx   "Weather effects" (see weatherFxOn below)
+//   spellLight  "Lighting effects" in Settings (owner, 2026-12-17: the phone ran hot; the key keeps
+//           its old name so a saved choice carries over). One switch for every light the game
+//           lays: spells and fires lighting the figures near them, the lamps, torches and glows,
+//           the time of day's colour grade and cast shadows, the Blood Moon's night shade, and the
+//           realm's tint / vignette. Off = a plain, flat-lit board (the whole-board blended
+//           passes are skipped); use `lightingOn()` in new code.
 //
 // The HUD half works through two flags on <html> (data-no-shake,
 // data-no-floats) that hud.css reads, so no component needs to know.
@@ -28,7 +33,7 @@ const KEY = "crownguard.prefs.v1";
 export const FPS_CHOICES = [30, 60];
 //   newHeroes  the five heroes drawn in the new hand-pixelled style (owner, 2026-12-14; render/pix/sheetfig.js);
 //            off = the sculpted heroes as before. `?oldheroes=1` in a lab URL forces the old ones.
-const DEFAULTS = { shake: true, floats: true, newSprites: true, spellLight: true, showFps: true, fps: 60, newHeroes: true };
+const DEFAULTS = { shake: true, floats: true, newSprites: true, spellLight: true, weatherFx: true, showFps: true, fps: 60, newHeroes: true };
 
 function load() {
   try {
@@ -44,6 +49,11 @@ function load() {
 }
 
 export const prefs = load();
+export const lightingOn = () => prefs.spellLight !== false;
+// "Weather effects" (owner, 2026-12-17): off = a CHEAP storm. The rules (mud, lightning, floods, puddle strikes) are the
+// engine's and never change; only the picture does: no sky darkening / cloud shadow / far and mid rain sheets / spray /
+// gust curtain (one whole-board layer), 30% of the near drops, no rain past the board's edge, no wet-road film.
+export const weatherFxOn = () => prefs.weatherFx !== false;
 const listeners = new Set();
 
 function apply() {
