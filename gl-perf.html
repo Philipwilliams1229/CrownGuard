@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- WebGL renderer: the JS-side cost of a frame (draw() alone, no waiting for the GPU or the 2D rasteriser),
+     Canvas 2D vs GLCtx, alternating blocks. ?scene=moon&n=60 . Software Chromium: the GPU side here is SwiftShader
+     (a CPU pretending to be a GPU), so only the JS numbers mean anything. -->
+<html><head><meta charset="utf-8"><title>gl perf</title></head><body><pre id="o">…</pre><script type="module">
+import { draw } from "/src/render/draw.js";
+import { makeScene, SCENES } from "/src/dev/glscene.js";
+import { glContextFor, GLSTATS } from "/src/render/gl/index.js";
+import { PERF } from "/src/render/perfmark.js";
+const q = new URLSearchParams(location.search), N = +q.get("n") || 60;
+const { g } = makeScene(SCENES[q.get("scene") || "moon"]);
+const W = 1680, H = 1120;
+const mk = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; document.body.appendChild(c); c.style.width = "200px"; return c; };
+const c2 = mk(), x2 = c2.getContext("2d"), cg = mk(), xg = glContextFor(cg, { quiet: true });
+const fake = (c, x) => ({ get width() { return c.width; }, set width(v) { c.width = v; }, get height() { return c.height; }, set height(v) { c.height = v; }, getContext: () => x });
+const f2 = fake(c2, x2), fg = fake(cg, xg);
+const T0 = g.time;
+for (let i = 0; i < 15; i++) { draw(g, f2); xg.beginFrame(); draw(g, fg); xg.present(); }
+if (q.get("log")) { globalThis.__glLog = []; xg.beginFrame(); draw(g, fg); xg.present(); window.__o = globalThis.__glLog.join("\n") + "\nuploads " + JSON.stringify(GLSTATS); globalThis.__glLog = null; document.title = "DONE"; throw 0; }
+const res = { "2d": [], gl: [] }, st = [];
+const tick = () => new Promise((r) => requestAnimationFrame(() => r()));
+for (let rep = 0; rep < 3; rep++) for (const k of ["2d", "gl"]) {
+  let tot = 0;
+  for (let i = 0; i < N; i++) {
+    g.time = T0 + i / 60;
+    const t0 = performance.now();
+    if (k === "2d") draw(g, f2); else { xg.beginFrame(); draw(g, fg); xg.present(); }
+    tot += performance.now() - t0;
+    if (k === "gl" && rep === 2 && i === N - 1) st.push({ ...GLSTATS });
+    if (i % 10 === 9) await tick();
+  }
+  res[k].push(+(tot / N).toFixed(2));
+}
+window.__o = JSON.stringify({ scene: q.get("scene"), foes: g.enemies.length, jsMsPerFrame: res, glstats: st[0] });
+document.getElementById("o").textContent = window.__o; document.title = "DONE";
+</script></body></html>

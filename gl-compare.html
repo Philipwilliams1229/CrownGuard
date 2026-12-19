@@ -1,0 +1,256 @@
+<!doctype html>
+<!--
+  Canvas 2D vs WebGL, the same frozen battle drawn by both (render/gl/; owner, 2026-12-19: the phone ran hot).
+    /gl-compare.html?scene=moon&tag=x            (scenes in src/dev/glscene.js)
+    &perf=1 &frames=120                          also time draws each way (software Chromium: NOT a phone)
+    &clock=live                                  leave performance.now / Date.now running during the compared
+                                                 draws (default: frozen, so time-gated painters agree)
+    &self=1                                      the "GL" side is a second Canvas 2D (tests the tool itself: expect 0)
+    &taint=1                                     with self=1: paints two fake differences (tests the diff sheets)
+    &rise=S &fight=S &wave=N &sun= &weather= &realm= &faction= &towers= &light=0|1 &wx=0|1
+                                                 override the scene's fields (glscene.js makeScene)
+    &seed=N                                      the Math.random seed reset before every draw (default 1234)
+  Draws the 2D context ~12 times so every lazy bake is done, then the reference twice (the second gives the 2D
+  renderer's own noise floor), then the GL context ~6 times (its texture cache warms) and diffs the last frame.
+  Saves .shots/glc_<tag>_2d.png, _gl.png, _diff.png (diff x8 over a dimmed grey of the reference), _worst.png
+  (the 4 worst 40x40 cells at 3x: 2d | gl | diff), and puts everything on window.__glc. title = DONE | ERROR: ...
+  scripts/gl-compare.mjs runs it per scene headless.
+-->
+<html><head><meta charset="utf-8" /><title>gl compare</title>
+<style>body { background:#20242c; color:#e8e0c8; font: 12px monospace; padding: 12px; white-space: pre; }
+canvas.v { max-width: 45vw; image-rendering: pixelated; border: 1px solid #555; margin: 4px; }</style></head>
+<body><div id="out">running…</div><div id="pics"></div>
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  const sc = q.get("scene") || "noon";
+  const tag = q.get("tag") || sc;
+  const PERF = q.get("perf") === "1";
+  const FRAMES = Number(q.get("frames") || 120);
+  const SEED = Number(q.get("seed") || 1234);
+  const FREEZE = q.get("clock") !== "live";
+  const CW = 1680, CH = 1120, CELL = 40;
+  const out = document.getElementById("out");
+  const say = (s) => (out.textContent += "\n" + s);
+  const R = { scene: sc, tag, size: [CW, CH], seed: SEED, clockFrozen: FREEZE, gl: null, notes: [] };
+  window.__glc = R;
+
+  // ---- deterministic randomness and (optionally) clocks, reset before every draw
+  const realRandom = Math.random, realPerfNow = performance.now.bind(performance), realDateNow = Date.now;
+  let sState = SEED >>> 0;
+  const mulberry = () => { sState = (sState + 0x6D2B79F5) >>> 0; let t = sState; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  Math.random = mulberry;
+  const reseed = () => { sState = SEED >>> 0; };
+  let frozenAt = null;
+  const freezeClock = () => {
+    if (!FREEZE) return;
+    if (frozenAt == null) frozenAt = { p: realPerfNow(), d: realDateNow() };
+    performance.now = () => frozenAt.p; Date.now = () => frozenAt.d;
+  };
+  const thawClock = () => { performance.now = realPerfNow; Date.now = realDateNow; };
+
+  const post = async (name, cv) => {
+    const r = await fetch("/__shot?name=" + encodeURIComponent(name), { method: "POST", body: cv.toDataURL("image/png") });
+    if (!r.ok) throw new Error("save failed " + name);
+  };
+  const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+  const fakeOf = (real, ctx) => ({ get width() { return real.width; }, set width(v) { real.width = v; },
+    get height() { return real.height; }, set height(v) { real.height = v; }, getContext: () => ctx });
+
+  function diffStats(A, B, w, h) {
+    const n = w * h, d = new Uint8Array(n);
+    let max = 0, sum = 0, c2 = 0, c8 = 0, c32 = 0;
+    const gw = Math.ceil(w / CELL), gh = Math.ceil(h / CELL), cells = new Int32Array(gw * gh), cellMax = new Uint8Array(gw * gh);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      let m = Math.abs(A[p] - B[p]);
+      const g1 = Math.abs(A[p + 1] - B[p + 1]); if (g1 > m) m = g1;
+      const b1 = Math.abs(A[p + 2] - B[p + 2]); if (b1 > m) m = b1;
+      const a1 = Math.abs(A[p + 3] - B[p + 3]); if (a1 > m) m = a1;
+      d[i] = m; sum += m; if (m > max) max = m;
+      if (m > 2) c2++;
+      if (m > 8) { c8++; const x = i % w, y = (i / w) | 0, ci = ((y / CELL) | 0) * gw + ((x / CELL) | 0); cells[ci]++; }
+      if (m > 32) c32++;
+      if (m) { const x = i % w, y = (i / w) | 0, ci = ((y / CELL) | 0) * gw + ((x / CELL) | 0); if (m > cellMax[ci]) cellMax[ci] = m; }
+    }
+    const order = [...cells.keys()].filter((i) => cells[i] > 0).sort((a, b) => cells[b] - cells[a]).slice(0, 8);
+    const worst = order.map((i) => ({ x: (i % gw) * CELL, y: ((i / gw) | 0) * CELL, w: CELL, h: CELL, over8: cells[i], max: cellMax[i],
+      board: [+(((i % gw) * CELL) / 2).toFixed(0), +((((i / gw) | 0) * CELL) / 2).toFixed(0)] }));
+    // the worst spots for the crop sheet: the worst cells at least two cells apart, so each crop shows a new place
+    const spots = [];
+    for (const i of [...cells.keys()].filter((i) => cells[i] > 0).sort((a, b) => cells[b] - cells[a])) {
+      const cx = i % gw, cy = (i / gw) | 0;
+      if (spots.some((o) => Math.abs(o.cx - cx) < 2 && Math.abs(o.cy - cy) < 2)) continue;
+      spots.push({ cx, cy, x: cx * CELL, y: cy * CELL, w: CELL, h: CELL, over8: cells[i], max: cellMax[i], board: [cx * CELL / 2, cy * CELL / 2] });
+      if (spots.length === 4) break;
+    }
+    const pc = (k) => +(100 * k / n).toFixed(3);
+    return { d, stats: { max, mean: +(sum / n).toFixed(4), pctOver2: pc(c2), pctOver8: pc(c8), pctOver32: pc(c32), over8: c8, worst, spots } };
+  }
+
+  function diffImage(ref, d, w, h) {
+    const cv = mk(w, h), x = cv.getContext("2d"), im = x.createImageData(w, h), o = im.data;
+    for (let i = 0, p = 0; i < w * h; i++, p += 4) {
+      const gr = (ref[p] * 0.3 + ref[p + 1] * 0.59 + ref[p + 2] * 0.11) * 0.3, a = d[i] * 8;
+      o[p] = Math.min(255, gr + a); o[p + 1] = Math.min(255, gr + Math.max(0, a - 255)); o[p + 2] = gr; o[p + 3] = 255;
+    }
+    x.putImageData(im, 0, 0);
+    return cv;
+  }
+
+  function worstSheet(cvs, worst) {
+    const Z = 3, PAD = 20, box = CELL * 2, cellPx = box * Z, gap = 8, take = worst.slice(0, 4);
+    const cv = mk(3 * cellPx + 4 * gap, Math.max(1, take.length) * (cellPx + gap + 14) + gap), x = cv.getContext("2d");
+    x.fillStyle = "#20242c"; x.fillRect(0, 0, cv.width, cv.height);
+    x.imageSmoothingEnabled = false; x.font = "12px monospace";
+    take.forEach((c, r) => {
+      const sx = Math.max(0, Math.min(CW - box, c.x - CELL / 2)), sy = Math.max(0, Math.min(CH - box, c.y - CELL / 2));
+      const y0 = gap + r * (cellPx + gap + 14);
+      x.fillStyle = "#e8e0c8";
+      x.fillText(`cell ${c.x},${c.y} (canvas px; board ${c.board})  >8: ${c.over8}  max ${c.max}   2d | gl | diff`, gap, y0 + 10);
+      cvs.forEach((src, k) => {
+        const dx = gap + k * (cellPx + gap);
+        x.drawImage(src, sx, sy, box, box, dx, y0 + 14, cellPx, cellPx);
+        x.strokeStyle = "#ffd23a"; x.strokeRect(dx + (c.x - sx) * Z + 0.5, y0 + 14 + (c.y - sy) * Z + 0.5, CELL * Z, CELL * Z);
+      });
+    });
+    return cv;
+  }
+
+  async function main() {
+    say(`scene ${sc}  tag ${tag}  seed ${SEED}  clock ${FREEZE ? "frozen" : "live"}`);
+    const { draw } = await import("/src/render/draw.js");
+    const { makeScene, SCENES } = await import("/src/dev/glscene.js");
+    const { prefs } = await import("/src/data/prefs.js");
+    if (!SCENES[sc]) throw new Error("no scene " + sc + " (have " + Object.keys(SCENES).join(",") + ")");
+    prefs.renderer = "canvas";   // draw() must use the context the lab hands it
+    reseed();
+    let t0 = realPerfNow();
+    const spec = { ...SCENES[sc] };   // any scene field may be overridden from the URL (&rise=120&fight=20&sun=golden...)
+    for (const k of ["realm", "faction", "weather", "sun", "towers"]) if (q.has(k)) spec[k] = q.get(k);
+    for (const k of ["wave", "fight", "rise"]) if (q.has(k)) spec[k] = Number(q.get(k));
+    for (const k of ["light", "wx"]) if (q.has(k)) spec[k] = q.get(k) !== "0";
+    R.spec = spec;
+    const { g } = makeScene(spec);
+    R.foes = g.enemies.length; R.effects = g.effects.length; R.towers = g.towers.length;
+    R.sceneMs = Math.round(realPerfNow() - t0);
+    const w = g.weather; R.weather = w ? { kind: w.kind ?? w.def?.kind ?? null, k: w.k != null ? +(+w.k).toFixed(3) : null, wet: w.wet != null ? +(+w.wet).toFixed(3) : null, clock: w.clock != null ? +(+w.clock).toFixed(1) : null, phase: w.phase ?? null } : null;
+    say(`scene built in ${R.sceneMs} ms: ${R.foes} foes, ${R.towers} halls, ${R.effects} effects`);
+    const T = g.time;
+
+    // ---- Canvas 2D: warm up, then the reference (twice: the noise floor)
+    const c2 = mk(CW, CH), x2 = c2.getContext("2d"), f2 = fakeOf(c2, x2);
+    const draw2 = () => { reseed(); freezeClock(); try { draw(g, f2); } finally { thawClock(); } };
+    t0 = realPerfNow();
+    for (let i = 0; i < 12; i++) { g.time = T; draw2(); await new Promise((r) => setTimeout(r, 0)); }
+    R.warm2dMs = Math.round(realPerfNow() - t0);
+    if (c2.width !== CW || c2.height !== CH) R.notes.push(`draw() sized the canvas to ${c2.width}x${c2.height}`);
+    const W2 = c2.width, H2 = c2.height;
+    // settle: keep drawing until two frames in a row match (a bake still finishing would show as noise)
+    g.time = T; draw2();
+    let ref = x2.getImageData(0, 0, W2, H2).data;
+    R.settle = 0;
+    for (let i = 0; i < 10; i++) {
+      await new Promise((r) => setTimeout(r, 30));
+      g.time = T; draw2();
+      const nx = x2.getImageData(0, 0, W2, H2).data;
+      let same = true;
+      for (let k = 0; k < nx.length; k++) if (nx[k] !== ref[k]) { same = false; break; }
+      ref = nx; R.settle = i + 1;
+      if (same) break;
+    }
+    const ref2d = mk(W2, H2); ref2d.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(ref), W2, H2), 0, 0);
+    g.time = T; draw2();
+    const again = x2.getImageData(0, 0, W2, H2).data;
+    const nz = diffStats(ref, again, W2, H2);
+    R.noise2d = nz.stats;
+    if (nz.stats.max > 8) {   // the 2D renderer itself is not repeatable here: show where
+      const againCv = mk(W2, H2); againCv.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(again), W2, H2), 0, 0);
+      await post(`glc_${tag}_noise`, worstSheet([ref2d, againCv, diffImage(ref, nz.d, W2, H2)], nz.stats.spots));
+      R.notes.push("2D vs 2D differs: see glc_" + tag + "_noise.png (2d | 2d again | diff)");
+    }
+    say(`2D warm ${R.warm2dMs} ms, settled after ${R.settle}; 2D vs 2D noise floor: max ${R.noise2d.max}, >2 ${R.noise2d.pctOver2}%`);
+    await post(`glc_${tag}_2d`, ref2d);
+
+    // ---- WebGL
+    const cg = mk(CW, CH);
+    let gctx = null, glErr = null, GLSTATS = null;
+    if (q.get("self") === "1") { gctx = cg.getContext("2d"); R.notes.push("self=1: the 'GL' side is a second Canvas 2D (tests the tool; expect 0)"); }
+    else try {
+      const mod = await import("/src/render/gl/index.js");
+      GLSTATS = mod.GLSTATS;
+      gctx = mod.glContextFor(cg, { preserveDrawingBuffer: true, quiet: true });
+      if (!gctx) glErr = "glContextFor returned null (WebGL2 or GLCtx failed)" + (mod.GL_STATE?.reason ? ": " + mod.GL_STATE.reason : "");
+    } catch (e) { glErr = "GL unavailable (src/render/gl/index.js or glctx.js failed to load): " + (e && (e.stack || e.message) || e); }
+    let glPresents = 0;
+    if (gctx && gctx.present) { const p0 = gctx.present.bind(gctx); gctx.present = (...a) => { glPresents++; return p0(...a); }; }
+    const fg = gctx && fakeOf(cg, gctx);
+    const drawGL = () => {
+      reseed(); freezeClock();
+      try { const n0 = glPresents; gctx.beginFrame?.(); draw(g, fg); if (glPresents === n0) gctx.present?.(); }
+      finally { thawClock(); }
+    };
+    if (gctx) {
+      try {
+        t0 = realPerfNow();
+        for (let i = 0; i < 6; i++) { g.time = T; drawGL(); if (i < 5) await new Promise((r) => setTimeout(r, 0)); }
+        // read it back in the same task as the last present
+        const grab = mk(cg.width, cg.height), gx = grab.getContext("2d", { willReadFrequently: true });
+        gx.drawImage(cg, 0, 0);
+        if (q.get("taint") === "1") {   // tool test: fake differences so the sheets have something to show
+          gx.fillStyle = "rgba(255,0,0,0.25)"; gx.fillRect(400, 300, 60, 50); gx.fillStyle = "rgba(0,0,255,0.06)"; gx.fillRect(1000, 700, 90, 30);
+        }
+        R.warmGlMs = Math.round(realPerfNow() - t0);
+        if (cg.width !== W2 || cg.height !== H2) throw new Error(`GL canvas is ${cg.width}x${cg.height}, 2D is ${W2}x${H2}`);
+        const glp = gx.getImageData(0, 0, W2, H2).data;
+        // the 2D renderer again after the GL frames: a difference here means drawing with GL changed shared state
+        // (a cache, a counter), not that GL draws it differently
+        g.time = T; draw2();
+        R.after2d = diffStats(ref, x2.getImageData(0, 0, W2, H2).data, W2, H2).stats;
+        if (R.after2d.max > 0) R.notes.push(`2D after the GL frames differs from the 2D reference (max ${R.after2d.max}, ${R.after2d.over8} px > 8): shared state moved`);
+        const { d, stats } = diffStats(ref, glp, W2, H2);
+        R.gl = stats;
+        try { R.glstats = GLSTATS ? JSON.parse(JSON.stringify(GLSTATS)) : null; } catch { R.glstats = null; }
+        say(`GL warm ${R.warmGlMs} ms; 2D vs GL: max ${stats.max}, mean ${stats.mean}, >2 ${stats.pctOver2}%, >8 ${stats.pctOver8}%, >32 ${stats.pctOver32}%`);
+        say("worst cells (>8 count): " + stats.worst.map((c) => `${c.x},${c.y}:${c.over8}/max${c.max}`).join("  "));
+        const dimg = diffImage(ref, d, W2, H2);
+        await post(`glc_${tag}_gl`, grab);
+        await post(`glc_${tag}_diff`, dimg);
+        await post(`glc_${tag}_worst`, worstSheet([ref2d, grab, dimg], stats.spots));
+        for (const c of [ref2d, grab, dimg]) { c.className = "v"; document.getElementById("pics").appendChild(c); }
+      } catch (e) { glErr = "GL draw failed: " + (e && (e.stack || e.message) || e); }
+    }
+    if (glErr) { R.glError = glErr; say(glErr); }
+
+    // ---- timings (software Chromium in a container: NOT a phone)
+    if (PERF) {
+      const per = Math.max(1, Math.round(FRAMES / 3));
+      const sync2 = () => x2.getImageData(0, 0, 1, 1);
+      const syncGL = () => { const gl = gctx.gl; if (!gl) gctx.getImageData?.(0, 0, 1, 1); if (gl) { gl.finish(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } };
+      const block = (fn, sync) => {
+        const s = realPerfNow();
+        for (let i = 0; i < per; i++) { g.time += 1 / 60; fn(); }
+        sync();
+        return (realPerfNow() - s) / per;
+      };
+      const plain2 = () => { reseed(); draw(g, f2); };
+      const plainGL = () => { reseed(); gctx.beginFrame?.(); const n0 = glPresents; draw(g, fg); if (glPresents === n0) gctx.present?.(); };
+      const b2 = [], bg = [];
+      g.time = T;
+      try {
+        for (let k = 0; k < 3; k++) {
+          b2.push(+block(plain2, sync2).toFixed(2));
+          if (gctx && !glErr) bg.push(+block(plainGL, syncGL).toFixed(2));
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      } catch (e) { R.perfError = String(e && (e.stack || e.message) || e); }
+      const avg = (a) => (a.length ? +(a.reduce((s, v) => s + v, 0) / a.length).toFixed(2) : null);
+      R.perf = { note: "software Chromium (SwiftShader) in a cloud container, not a phone", framesEach: per * 3,
+        ms2d: avg(b2), msGl: avg(bg), blocks2d: b2, blocksGl: bg };
+      g.time = T;
+      say(`perf (${R.perf.note}): 2D ${R.perf.ms2d} ms/frame ${JSON.stringify(b2)}  GL ${R.perf.msGl} ms/frame ${JSON.stringify(bg)}`);
+    }
+  }
+
+  main().then(() => { say("\n" + JSON.stringify({ ...R, gl: R.gl && { ...R.gl } }, null, 1)); document.title = "DONE"; })
+    .catch((e) => { R.error = String(e && (e.stack || e.message) || e); say("ERROR " + R.error); document.title = "ERROR: " + (e && e.message || e); })
+    .finally(() => { Math.random = realRandom; thawClock(); });
+</script></body></html>

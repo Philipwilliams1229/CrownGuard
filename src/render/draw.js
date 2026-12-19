@@ -13,6 +13,7 @@
 import { VIEW, viewW, viewH } from "./view.js";
 import { drawApronGround, drawApronFront } from "./apron.js";   // the land past the board (agent 1, extend-view)
 import { pmStart, pm } from "./perfmark.js";
+import { battleContext, endFrame } from "./gl/index.js";
 import { W, H, CELL, S, INK, CASTLE_HP, RALLY_RANGE, RES } from "../data/constants.js";
 import { REALM } from "../data/maps.js";
 import { PTS, posAt, angleAt } from "../engine/path.js";
@@ -134,7 +135,9 @@ export function draw(g, canvas, bufRef) {
   // Painted straight onto the screen's canvas (2026-11-22: it used to go to a hidden copy first and be
   // copied across, a whole board of pixels a frame for nothing; the browser shows a canvas only once
   // the frame's work is done, so nothing half-drawn is ever seen). `bufRef` is no longer used.
-  const ctx = cv.getContext("2d");
+  // (the WebGL renderer, Settings > Display "GPU drawing", hands over a context that takes the same calls: render/gl/)
+  const ctx = battleContext(cv);
+  if (!ctx) return;
   pmStart();   // where the frame's time goes (perfmark.js; the frame counter and the crash log read it)
   if (ovhOn()) OVH.frame(g);   // the overhaul's per-frame bookkeeping (overhaul/index.js)
   // how packed the road is this frame, for the crowd's small extras (render/lod.js)
@@ -848,4 +851,5 @@ export function draw(g, canvas, bufRef) {
     sc.fillText("* PAUSED *", W / 2, H / 2);
     sc.restore();
   }
+  endFrame(ctx);   // the GPU context sends what it still holds (a 2D context has nothing to do)
 }

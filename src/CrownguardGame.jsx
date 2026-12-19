@@ -15,7 +15,8 @@ import { perfFrame, PERF } from "./render/perfmark.js";
 import { TIDY } from "./audio/tidy.js";
 import { canvasStats } from "./dev/canvaswatch.js";
 import { RELEASED } from "./render/release.js";
-import { prefs } from "./data/prefs.js";
+import { prefs, onPrefs } from "./data/prefs.js";
+import { GL_STATE, GLSTATS, onRendererChange } from "./render/gl/index.js";
 import { sfx } from "./audio/sfx.js";
 import SettingsPanel from "./ui/SettingsPanel.jsx";
 import { music } from "./audio/music.js";
@@ -156,6 +157,18 @@ const resumeBattle = (g, ck, scope) => {
 export default function Crownguard() {
   const canvasRef = useRef(null);
   const bufRef = useRef(null);
+  // The battle canvas's renderer (Settings > Display "GPU drawing (WebGL)", render/gl/index.js). A canvas keeps
+  // the kind of context it first got, so the canvas element is KEYED on the setting and on GL_STATE.epoch (bumped
+  // when WebGL fails or its context is lost): either change mounts a fresh canvas. The two subscriptions re-render
+  // only when that key changes (not on every pref).
+  const canvasKey = `${prefs.renderer}:${GL_STATE.epoch}`;
+  const [, bumpCanvas] = useState(0);
+  const canvasKeyRef = useRef(canvasKey);
+  useEffect(() => {
+    const check = () => { const k = `${prefs.renderer}:${GL_STATE.epoch}`; if (k !== canvasKeyRef.current) { canvasKeyRef.current = k; bumpCanvas((n) => n + 1); } };
+    const offA = onPrefs(check), offB = onRendererChange(check);
+    return () => { offA(); offB(); };
+  }, []);
   const G = useRef(null);
   const [ui, setUi] = useState({ gold: 0, lives: 0, wave: 0, phase: "build", selected: null, buildMode: null, rallyFor: null, speed: 1, paused: false, result: null, canRestart: false, cdSec: null, zoom: 1, rush: false });
   const [menuOpen, setMenuOpen] = useState(false);
@@ -677,6 +690,9 @@ export default function Crownguard() {
     meter.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top, 0px) + 2px);right:calc(env(safe-area-inset-right, 0px) + 3px);z-index:9999;pointer-events:none;font:700 9px/1 ui-monospace,Menlo,monospace;color:#5cff5c;text-shadow:0 0 2px #000,0 1px 0 #000;display:none";
     document.body.appendChild(meter);
     let painted = 0, meterAt = 0, meterOn = false;
+    // the canvas element painted on: a new one (the battle screen opening, or the renderer switched and the canvas
+    // remounted) changes the repaint signature below, so it is painted at once
+    let cvSeen = null, cvN = 0;
     // where the time goes (render/perfmark.js), and a sample of it kept in the crash log once per battle, plus
     // one more if the battle runs under 20 frames a second for 5 s (owner, 2026-11-25: ~10 fps on the level
     // after a won one, on an iPhone only): Settings > Progress > Crash reports > Copy reads them off the phone
@@ -692,6 +708,9 @@ export default function Crownguard() {
       domNodes: document.getElementsByTagName("*").length, audioLeft: TIDY.made - TIDY.unplugged,
       audioSwept: TIDY.swept, audioState: sfx.state,
       upS: Math.round(performance.now() / 1000), standalone: !!window.navigator.standalone,
+      // which renderer drew this battle, and (WebGL) its last frame's counts
+      renderer: prefs.renderer === "webgl" && !GL_STATE.failed ? "webgl" : "canvas",
+      gl: prefs.renderer === "webgl" && !GL_STATE.failed ? { ...GLSTATS } : (GL_STATE.failed ? { failed: GL_STATE.reason } : null),
       canvases: window.__cgWatch ? canvasStats() : null, released: { n: RELEASED.n, mb: Math.round(RELEASED.mb) }, trees: (() => { const t = window.__cgTrees; return t ? { bakes: t.bakes, poses: t.poses, ghosts: t.ghosts, lazy: t.lazyN || 0, lazyWorst: Math.round(t.lazyWorst || 0), mb: Math.round((t.bytes || 0) / 1048576) } : null; })(),
     });
 
@@ -729,7 +748,8 @@ export default function Crownguard() {
       // a painter's fault must cost one frame's picture, never freeze the board for good
       // (anything the player does to the board changes one of these: then it is painted at once, at full pace)
       const hv = g.hover, up = g.upPreview;
-      const k2 = `${g.selectedId}|${g.buildMode}|${hv ? `${hv[0] | 0},${hv[1] | 0}` : ""}|${g.cam.x}|${g.cam.y}|${g.cam.zoom}|${g.rallyFor}|${g.towers.length}|${g.phase}|${Math.floor(g.gold)}|${up ? up.id : ""}|${g.masterBuild ? 1 : 0}|${g.skiffPick ?? ""}|${g.paused ? 1 : 0}|${g.lives}|${canvasRef.current ? 1 : 0}|${VIEW.x0},${VIEW.y0},${VIEW.x1},${VIEW.y1}`;
+      if (canvasRef.current !== cvSeen) { cvSeen = canvasRef.current; cvN++; }
+      const k2 = `${g.selectedId}|${g.buildMode}|${hv ? `${hv[0] | 0},${hv[1] | 0}` : ""}|${g.cam.x}|${g.cam.y}|${g.cam.zoom}|${g.rallyFor}|${g.towers.length}|${g.phase}|${Math.floor(g.gold)}|${up ? up.id : ""}|${g.masterBuild ? 1 : 0}|${g.skiffPick ?? ""}|${g.paused ? 1 : 0}|${g.lives}|${canvasRef.current ? cvN : 0}|${prefs.renderer}:${GL_STATE.epoch}|${VIEW.x0},${VIEW.y0},${VIEW.x1},${VIEW.y1}`;
       if (k2 !== sig) { sig = k2; stirred = now; }
       const calm = now - stirred > CALM_MS;
       // nothing on the move (owner, 2026-11-30: "drop to 30 when non movement"): no foe on the field, no shot
@@ -866,9 +886,10 @@ export default function Crownguard() {
     };
     cv.addEventListener("wheel", onWheel, { passive: false });
     return () => cv.removeEventListener("wheel", onWheel);
-    // the canvas is only mounted on the battle screen, so listen again each time it appears
+    // the canvas is only mounted on the battle screen, so listen again each time it appears (or is remounted
+    // for a renderer change: canvasKey)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen]);
+  }, [screen, canvasKey]);
 
   // a point on the screen in the board's own screen units (0..W across the board at any zoom; the
   // canvas shows the whole VIEW, so a point beside the board reads below 0 or past W)
@@ -1915,6 +1936,7 @@ export default function Crownguard() {
         onPointerDown={(e) => { if (e.target === e.currentTarget) trayHome(); }}>
         {/* the battle: the board and the land past it, one canvas over the whole play cell (render/view.js) */}
         <canvas
+          key={canvasKey}
           ref={canvasRef}
           onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasCancel}
           onPointerLeave={(ev) => { if (ev.pointerType === "mouse" && G.current) G.current.hover = null; }}

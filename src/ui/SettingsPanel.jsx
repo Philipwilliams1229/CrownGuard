@@ -5,7 +5,7 @@
 // onCampaignReset handler). It sits outside any <Fit> (a fixed modal inside a transform would
 // pin to it).
 //   Sound     SoundPanel (audio/settings.js)
-//   Display   screen shake, floating numbers (data/prefs.js)
+//   Display   screen shake, floating numbers, GPU drawing ... (data/prefs.js)
 //   Progress  back up / restore the save as a code (data/backup.js), start
 //             the campaign over, erase everything. A restore or an erase
 //             reloads the page; from the pause menu (inBattle) that ends the
@@ -13,6 +13,7 @@
 import { useState, useReducer, useEffect, useRef } from "react";
 import SoundPanel from "./SoundPanel.jsx";
 import { prefs, setPrefs, onPrefs } from "../data/prefs.js";
+import { GL_STATE, onRendererChange } from "../render/gl/index.js";
 import { makeSaveCode, readSaveCode, restoreSave, eraseAll } from "../data/backup.js";
 import { resetProgress } from "../data/campaign.js";
 import { crashReport, crashCount, clearCrashes } from "../native/crashlog.js";
@@ -38,6 +39,8 @@ function Switch({ label, on, onFlip, children }) {
 function DisplayPanel() {
   const [, bump] = useReducer((n) => n + 1, 0);
   useEffect(() => onPrefs(bump), []);
+  useEffect(() => onRendererChange(bump), []);
+  const gl = prefs.renderer === "webgl";
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <Switch label="Screen shake" on={prefs.shake} onFlip={() => setPrefs({ shake: !prefs.shake })}>
@@ -57,6 +60,14 @@ function DisplayPanel() {
       </Switch>
       <Switch label="Power saver" on={prefs.fps === 30} onFlip={() => setPrefs({ fps: prefs.fps === 30 ? 60 : 30 })}>
         The battle is drawn 30 times a second instead of 60. The game plays at the same speed; the device runs cooler and the battery lasts longer.
+      </Switch>
+      <Switch label="GPU drawing (WebGL)" on={gl} onFlip={() => setPrefs({ renderer: gl ? "canvas" : "webgl" })}>
+        Draws the battle with the device's graphics chip. Should run cooler; turn it off if anything looks wrong.
+        {gl && GL_STATE.failed && (
+          <div style={{ ...say, marginTop: 4 }}>
+            The GPU drawing could not start on this device{GL_STATE.reason ? ` (${GL_STATE.reason})` : ""}, so the classic drawing is in use.
+          </div>
+        )}
       </Switch>
       <Switch label="Frame counter" on={prefs.showFps} onFlip={() => setPrefs({ showFps: !prefs.showFps })}>
         A small green number in the upper right corner of a battle: how many frames were drawn in the last second.

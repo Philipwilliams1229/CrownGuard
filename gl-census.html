@@ -1,0 +1,56 @@
+<!doctype html>
+<!--
+  Renderer census (render/gl/ planning): what the frame's draw() actually asks of its canvas context, call by call.
+    /gl-census.html?scene=moon      (scenes in src/dev/glscene.js)
+  window.__census holds the counts; the page shows them.
+-->
+<html><head><meta charset="utf-8" /><title>gl census</title>
+<style>body { background:#20242c; color:#e8e0c8; font: 12px monospace; padding: 12px; white-space: pre; }</style></head>
+<body><div id="out">running…</div>
+<script type="module">
+  import { draw } from "/src/render/draw.js";
+  import { makeScene, SCENES } from "/src/dev/glscene.js";
+  const q = new URLSearchParams(location.search);
+  const sc = q.get("scene") || "moon";
+  const { g } = makeScene(SCENES[sc]);
+  const real = document.createElement("canvas"); real.width = 1680; real.height = 1120;
+  const rctx = real.getContext("2d");
+  const counts = {}, ops = {}, big = [], fills = {}, srcs = new Set();
+  const inc = (o, k, n = 1) => (o[k] = (o[k] || 0) + n);
+  let rec = false;
+  const P = new Proxy(rctx, {
+    get(t, k) {
+      const v = t[k];
+      if (typeof v !== "function") return v;
+      return (...a) => {
+        if (rec) {
+          inc(counts, k);
+          if (k === "drawImage") {
+            const s = a[0];
+            srcs.add(s);
+            inc(ops, `${t.globalCompositeOperation}${t.globalAlpha < 1 ? "+a" : ""}`);
+            const dw = a.length >= 9 ? a[7] : a.length >= 5 ? a[3] : s.width, dh = a.length >= 9 ? a[8] : a.length >= 5 ? a[4] : s.height;
+            const m = t.getTransform();
+            const area = Math.abs(dw * m.a * dh * m.d);
+            if (area > 1680 * 1120 * 0.3) big.push(`${t.globalCompositeOperation} a=${t.globalAlpha.toFixed(2)} src ${s.width}x${s.height} -> ${Math.round(dw*m.a)}x${Math.round(dh*m.d)} ${new Error().stack.split("\n")[2].trim().replace(/https?:\/\/[^/]+/, "")}`);
+          }
+          if (k === "fillRect" || k === "fill" || k === "fillText" || k === "stroke") {
+            const fs = k === "stroke" ? t.strokeStyle : t.fillStyle;
+            inc(fills, `${k}:${typeof fs === "string" ? "colour" : fs.constructor.name}:${t.globalCompositeOperation}`);
+            if (k === "fillRect") { const m = t.getTransform(); if (Math.abs(a[2]*m.a*a[3]*m.d) > 1680*1120*0.3) big.push(`fillRect ${t.globalCompositeOperation} ${typeof fs === "string" ? fs : fs.constructor.name} ${new Error().stack.split("\n")[2].trim().replace(/https?:\/\/[^/]+/, "")}`); }
+          }
+        }
+        return v.apply(t, a);
+      };
+    },
+    set(t, k, v) { if (rec) inc(counts, "set:" + k); t[k] = v; return true; },
+  });
+  const fake = { get width() { return real.width; }, set width(v) { real.width = v; }, get height() { return real.height; }, set height(v) { real.height = v; }, getContext: () => P };
+  draw(g, fake); draw(g, fake);
+  for (let i = 0; i < 8; i++) { g.time += 0.016; draw(g, fake); }
+  rec = true; draw(g, fake); rec = false;
+  const out = { scene: sc, foes: g.enemies.length, effects: g.effects.length, counts, drawImageOps: ops, fills, sources: srcs.size, big };
+  window.__census = out;
+  document.getElementById("out").textContent = JSON.stringify(out, null, 1);
+  document.title = "DONE";
+</script></body></html>

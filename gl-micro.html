@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- WebGL renderer micro tests: one call drawn by Canvas 2D and by GLCtx, pixel diff per case. -->
+<html><head><meta charset="utf-8"><title>gl micro</title></head><body><pre id="o">…</pre><script type="module">
+const q0 = new URLSearchParams(location.search); if (q0.has("ex")) { globalThis.__glEX = +q0.get("ex"); globalThis.__glEY = +q0.get("ey"); }
+const { glContextFor } = await import("/src/render/gl/index.js");
+const W = 64, H = 48;
+const src = document.createElement("canvas"); src.width = 10; src.height = 7;
+const sx = src.getContext("2d");
+for (let y = 0; y < 7; y++) for (let x = 0; x < 10; x++) { sx.fillStyle = `rgb(${(x * 53 + y * 17) % 256},${(x * 29 + y * 71) % 256},${(x * 11 + y * 113) % 256})`; if ((x + y) % 5) sx.fillRect(x, y, 1, 1); }
+const cases = [];
+for (const s of [2, -2]) for (const off of [0, 0.25, 0.27, 0.5, 0.73, 0.75, 1.5]) cases.push({ name: `img s${s} off${off}`, run: (c) => { c.imageSmoothingEnabled = false; c.setTransform(s, 0, 0, 2, 30 + off, 10 + off); c.drawImage(src, -5, 0, 5, 3.5); } });
+for (const off of [0, 0.25, 0.5]) cases.push({ name: `img 9arg s2 off${off}`, run: (c) => { c.imageSmoothingEnabled = false; c.setTransform(2, 0, 0, 2, 10 + off, 10 + off); c.drawImage(src, 2, 1, 6, 4, 0, 0, 6, 4); } });
+for (const off of [0, 0.25, 0.5, 0.75]) cases.push({ name: `rect off${off}`, run: (c) => { c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = "rgba(34,22,34,0.3)"; c.fillRect(5 + off, 5 + off, 0.5, 0.5); c.fillStyle = "#c04020"; c.fillRect(10 + off, 5, 7.3, 4.6); } });
+cases.push({ name: "disc grad", run: (c) => { c.setTransform(2, 0, 0, 2, 0, 0); c.translate(15, 12); c.scale(9, 5); const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, "rgba(28,20,30,0.5)"); g.addColorStop(0.55, "rgba(28,20,30,0.3)"); g.addColorStop(1, "rgba(28,20,30,0)"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, Math.PI * 2); c.fill(); } });
+cases.push({ name: "disc ball", run: (c) => { c.setTransform(2, 0, 0, 2, 0, 0); c.translate(15, 12); c.scale(9, 7); const g = c.createRadialGradient(-0.3, -0.3, 0, 0, 0, 1); g.addColorStop(0.1, "#e0c080"); g.addColorStop(0.5, "#a06030"); g.addColorStop(0.92, "#402010"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, Math.PI * 2); c.fill(); } });
+const out = [];
+const mk = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c; };
+const read = (c) => { const k = mk(), kx = k.getContext("2d", { willReadFrequently: true }); kx.drawImage(c, 0, 0); return kx.getImageData(0, 0, W, H).data; };
+for (const t of cases) {
+  const a = mk(), ax = a.getContext("2d"); ax.fillStyle = "#406080"; ax.fillRect(0, 0, W, H); t.run(ax);
+  const b = mk(), bx = glContextFor(b, { preserveDrawingBuffer: true, quiet: true }); bx.beginFrame(); bx.fillStyle = "#406080"; bx.fillRect(0, 0, W, H); t.run(bx); bx.present();
+  const A = read(a), B = read(b);
+  let n = 0, mx = 0, first = "";
+  for (let i = 0; i < A.length; i++) { const d = Math.abs(A[i] - B[i]); if (d > 2) { n++; if (!first) first = `@${(i >> 2) % W},${(i >> 2) / W | 0} 2d ${A.slice(i - i % 4, i - i % 4 + 4)} gl ${B.slice(i - i % 4, i - i % 4 + 4)}`; } mx = Math.max(mx, d); }
+  out.push(`${t.name.padEnd(22)} >2 ${n} max ${mx} ${first}`);
+}
+window.__o = out.join("\n"); document.getElementById("o").textContent = window.__o; document.title = "DONE";
+</script></body></html>
