@@ -1870,7 +1870,8 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
 
 Bring these up with the owner; don't act on them unasked.
 - **The WebGL renderer is BUILT, behind a switch, default OFF** (2026-12-19, branch
-  `claude/optimistic-albattani-r6jp93`, not on main; pending the owner's try on their iPhone). Settings > Display
+  `claude/optimistic-albattani-r6jp93`, not on main; pending the owner's try on their iPhone in the private Artifact
+  "Crownguard Preview: GPU drawing (WebGL)", slug 69413af3-bc76-4b96-bc57-c5fab8d38c71). Settings > Display
   "GPU drawing (WebGL)" = `prefs.renderer` ("canvas" | "webgl", data/prefs.js). `src/render/gl/`: `glctx.js` is a
   Canvas 2D-compatible context on WebGL2, so EVERY painter runs unchanged (draw.js only asks `battleContext(cv)`
   for it and calls `endFrame(ctx)` at the end): images and colour rects are batched quads (baked canvases become
