@@ -16,7 +16,7 @@ import { TIDY } from "./audio/tidy.js";
 import { canvasStats } from "./dev/canvaswatch.js";
 import { RELEASED } from "./render/release.js";
 import { prefs, onPrefs } from "./data/prefs.js";
-import { GL_STATE, GLSTATS, onRendererChange } from "./render/gl/index.js";
+import { GL_STATE, GLSTATS, onRendererChange, releaseBattleCanvas } from "./render/gl/index.js";
 import { sfx } from "./audio/sfx.js";
 import SettingsPanel from "./ui/SettingsPanel.jsx";
 import { music } from "./audio/music.js";
@@ -889,6 +889,14 @@ export default function Crownguard() {
     // the canvas is only mounted on the battle screen, so listen again each time it appears (or is remounted
     // for a renderer change: canvasKey)
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen, canvasKey]);
+
+  // The WebGL renderer's context goes with its canvas (a browser keeps only ~16 live ones and force-loses the
+  // oldest, which would turn the renderer off): checked a moment after the canvas may have left the page.
+  useEffect(() => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    return () => { setTimeout(() => { if (!cv.isConnected) releaseBattleCanvas(cv); }, 0); };
   }, [screen, canvasKey]);
 
   // a point on the screen in the board's own screen units (0..W across the board at any zoom; the

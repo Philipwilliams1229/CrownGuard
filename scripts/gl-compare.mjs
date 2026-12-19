@@ -2,7 +2,7 @@
 //
 //   node scripts/gl-compare.mjs                                  every scene (moon,noon,golden,east,storm,fog,ember,snow)
 //   node scripts/gl-compare.mjs scenes=noon,moon perf=1 tag=x    timings too; shots named glc_<tag>-<scene>_*.png
-//   ... frames=120 clock=live seed=N timeout=240                 (timeout in seconds a scene)
+//   ... frames=120 clock=live seed=N timeout=240 zoom=1.37 camx=200 camy=120                 (timeout in seconds a scene)
 //
 // Prints one line per scene and writes .shots/glc_<tag>_summary.json. Page console errors are printed.
 // Needs the dev server on 5173 (scripts/dev-server.sh) and the global playwright (never `playwright install`):
@@ -24,7 +24,7 @@ const scenes = (arg.scenes || arg.scene || "moon,noon,golden,east,storm,fog,embe
 const tag = arg.tag || "run";
 const base = process.env.CG_DEV || "http://127.0.0.1:5173";
 const timeout = Number(arg.timeout || 240) * 1000;
-const extra = ["perf", "nocache", "frames", "clock", "seed", "self", "taint", "rise", "fight", "wave", "sun", "weather", "realm", "faction", "towers", "light", "wx"].filter((k) => arg[k] != null).map((k) => `&${k}=${encodeURIComponent(arg[k])}`).join("");
+const extra = ["perf", "nocache", "frames", "clock", "seed", "self", "taint", "rise", "fight", "wave", "sun", "weather", "realm", "faction", "towers", "light", "wx", "zoom", "camx", "camy"].filter((k) => arg[k] != null).map((k) => `&${k}=${encodeURIComponent(arg[k])}`).join("");
 
 const b = await chromium.launch();   // plain launch has WebGL2 (ANGLE on SwiftShader) in this container
 const summary = { tag, when: new Date().toISOString(), note: "headless software Chromium (SwiftShader), not a phone", scenes: {} };

@@ -10,6 +10,8 @@
 //                          for the session and bumps `epoch`; the game keys its canvas on it, so a fresh canvas
 //                          (which can take a "2d" context) replaces the dead one
 //   onRendererChange(fn)   called after a failure (fn(GL_STATE)); returns an unsubscribe
+//   releaseBattleCanvas(cv) the game calls it when its battle canvas leaves the page: the GL context goes at once
+//                          (a browser keeps only ~16 live WebGL contexts, and the oldest is force-lost)
 //   GLSTATS                last frame's counts (draw calls, uploads, fallback paints, texture MB) for the perf sample
 //
 // A canvas keeps the kind of context it was first given: switching the setting needs a new canvas element
@@ -27,10 +29,27 @@ export const wantsGL = () => prefs.renderer === "webgl" && !GL_STATE.failed;
 
 const KIND = new WeakMap();   // canvas -> "gl" | "2d" (a canvas can never change kind)
 const GLS = new WeakMap();    // canvas -> GLCtx
+const BATTLE = new Set();     // the GL contexts battleContext made (the game's), disposed when their canvas goes
+
+function disposeBattles(keep) {
+  for (const c of BATTLE) {
+    if (c === keep) continue;
+    if (keep && c._canvas.isConnected) continue;
+    BATTLE.delete(c);
+    try { c.dispose(); } catch { /* */ }
+  }
+}
+export function releaseBattleCanvas(canvas) {
+  const c = canvas && GLS.get(canvas);
+  if (!c || !BATTLE.has(c)) return;
+  BATTLE.delete(c);
+  try { c.dispose(); } catch { /* */ }
+}
 
 export function failGL(reason, err) {
   if (GL_STATE.failed) return;
   GL_STATE.failed = true; GL_STATE.reason = reason; GL_STATE.epoch++;
+  disposeBattles(null);   // the game swaps in a 2D canvas; free the GPU's share now
   try { console.warn("[crownguard] WebGL renderer off:", reason, err || ""); } catch { /* */ }
   // the crash recorder (dynamic: labs and sims never load it)
   import("../../native/crashlog.js").then((m) => m.noteCrash && m.noteCrash("webgl", err || new Error(reason), { reason })).catch(() => {});
@@ -58,7 +77,7 @@ export function battleContext(canvas) {
   }
   if (kind !== "2d" && wantsGL()) {
     const c = glContextFor(canvas);
-    if (c) { c.beginFrame(); return c; }
+    if (c) { BATTLE.add(c); disposeBattles(c); c.beginFrame(); return c; }
   }
   const ctx = canvas.getContext("2d");
   if (ctx) KIND.set(canvas, "2d");

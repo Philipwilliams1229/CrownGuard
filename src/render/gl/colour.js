@@ -3,6 +3,8 @@
 // (a name, hsl()) is read back from a 1 x 1 canvas's own parser once. Cached by string.
 const CACHE = new Map();
 let probe = null;
+const BAD = Object.assign([0, 0, 0, 1], { bad: true });   // what a string that isn't a colour reads as
+export const isColour = (s) => !parseColour(s).bad;
 const clamp8 = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
 const hex = (s) => {
   const n = s.length - 1;
@@ -31,7 +33,10 @@ const viaCanvas = (s) => {
   probe.fillStyle = "#000000";
   probe.fillStyle = s;
   const n = probe.fillStyle;   // normalised: "#rrggbb" or "rgba(r, g, b, a)"
-  return (n[0] === "#" ? hex(n) : func(n)) || [0, 0, 0, 1];
+  probe.fillStyle = "#ffffff";
+  probe.fillStyle = s;
+  if (probe.fillStyle !== n) return BAD;   // not a colour: the canvas kept the one before
+  return (n[0] === "#" ? hex(n) : func(n)) || BAD;
 };
 export const parseColour = (s) => {
   let c = CACHE.get(s);

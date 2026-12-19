@@ -130,6 +130,10 @@ canvas.v { max-width: 45vw; image-rendering: pixelated; border: 1px solid #555; 
     for (const k of ["light", "wx"]) if (q.has(k)) spec[k] = q.get(k) !== "0";
     R.spec = spec;
     const { g } = makeScene(spec);
+    if (q.has("zoom")) {   // a fractional camera zoom (&zoom=1.37&camx=200&camy=120): images no longer land on whole pixels
+      g.cam.zoom = Number(q.get("zoom")); g.cam.x = Number(q.get("camx") || 0); g.cam.y = Number(q.get("camy") || 0);
+      R.notes.push(`camera zoom ${g.cam.zoom} at ${g.cam.x},${g.cam.y}`);
+    }
     R.foes = g.enemies.length; R.effects = g.effects.length; R.towers = g.towers.length;
     R.sceneMs = Math.round(realPerfNow() - t0);
     const w = g.weather; R.weather = w ? { kind: w.kind ?? w.def?.kind ?? null, k: w.k != null ? +(+w.k).toFixed(3) : null, wet: w.wet != null ? +(+w.wet).toFixed(3) : null, clock: w.clock != null ? +(+w.clock).toFixed(1) : null, phase: w.phase ?? null } : null;

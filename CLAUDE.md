@@ -1869,7 +1869,39 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
 ## Open threads (as of 2026-09-29)
 
 Bring these up with the owner; don't act on them unasked.
-- **NEXT: a WebGL renderer behind a switch** (2026-11-26, owner: "the webgl sounds like the right move
+- **The WebGL renderer is BUILT, behind a switch, default OFF** (2026-12-19, branch
+  `claude/optimistic-albattani-r6jp93`, not on main; pending the owner's try on their iPhone). Settings > Display
+  "GPU drawing (WebGL)" = `prefs.renderer` ("canvas" | "webgl", data/prefs.js). `src/render/gl/`: `glctx.js` is a
+  Canvas 2D-compatible context on WebGL2, so EVERY painter runs unchanged (draw.js only asks `battleContext(cv)`
+  for it and calls `endFrame(ctx)` at the end): images and colour rects are batched quads (baked canvases become
+  textures, re-uploaded only when a canvas is drawn on again: the 2D prototype's drawing calls and the canvas's
+  width / height setters stamp a version), radial / linear gradients and the round glows are a shader, multiply /
+  lighter / screen / destination-out are blend modes, soft-light and the other "colour" blends a shader reading the
+  screen. Anything else (curved paths, strokes, text, filters, shadows, complex clips) is painted by real Canvas 2D
+  on a board-sized scratch canvas and handed to the GPU in one upload when something is drawn over it. Images snap
+  to whole pixels the way Chrome's Canvas 2D does (nearest-neighbour ties round half up). A lost GPU context waits
+  4 s for the browser to give it back (iOS drops it in the background); otherwise `failGL` turns WebGL off for the
+  session, logs a "webgl" crash entry and the game remounts its canvas (keyed on the renderer) in Canvas 2D. The
+  perf sample carries `renderer` and `gl` (GLSTATS). A battle canvas's context is DISPOSED when the canvas leaves
+  the page (`releaseBattleCanvas`, CrownguardGame.jsx; a browser keeps ~16 live WebGL contexts and force-loses the
+  oldest, which would turn the renderer off: `gl-game.mjs cycle=20` checks one stays alive); the lost-context wait
+  counts only while the page is visible. The scratch / staging canvases ask for `willReadFrequently` (no GPU round
+  trip on iOS); textures held to 96 MB. Once any GLCtx has been made, every 2D context's drawing calls carry a tiny
+  version-stamp wrapper for the rest of the session: don't benchmark Canvas 2D after flipping the switch. A
+  gradient belongs to the context that made it (atmosphere.js's vignette cache is now per context). Labs: `node scripts/gl-compare.mjs [scenes=moon,noon,...]
+  [perf=1] [tag=]` (2D vs GL of eight frozen scenes from `src/dev/glscene.js`, diff images in `.shots/glc_*`),
+  `gl-perf.html`, `gl-micro.html`, `gl-census.html` (every call of one frame), `node scripts/gl-game.mjs
+  level=<id> [lose=1|back]` (the real game with the switch on, and a lost context). Measured in software Chromium
+  (no real GPU here, so no speed or heat figure): pixels differing by more than 8/255: 0.003-0.03% on noon, golden,
+  eastern sun, storm, fog, Ember Wastes, blizzard; 0.14% under the Blood Moon (lantern / stone edges); ~1% at a
+  fractional camera zoom (`zoom=1.37`: texel columns one pixel apart, no gaps); our own JS
+  per frame ~0.5-2 ms MORE than Canvas 2D (2D's own pixel work is hidden from that timing, GL's isn't). NOT done:
+  measured on a phone (the whole point); curved shapes and text still go through the scratch canvas (~15 hand-
+  overs a Blood Moon frame, ~48 in a storm); the title, map and menus stay Canvas 2D; weatherfx.js `sampleLum` reads
+  the GL board back every 0.4 s under fog lamps / night lights (only with Lighting effects on). Reviewed by Fable
+  (lifecycle, lost context, uploads, blend maths: the blends and ordering checked correct); its notes on per-draw
+  garbage and folding the ~60 gradient draws a frame into the batch were left for after the phone test.
+- **The WebGL plan, as agreed** (2026-11-26, owner: "the webgl sounds like the right move
   right now"; start when the owner says, planned after their usage resets on Saturday 2026-11-28). The
   owner asked whether the ~10 fps slowdown (see "Frame timings on the device") means moving off the web to
   a native app. The answer given: not yet. Our own code is ~4-6 ms a frame and the slowdown was intermittent

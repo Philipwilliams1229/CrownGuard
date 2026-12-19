@@ -15,13 +15,13 @@
 // Rectangular clips are a scissor; any other clip sends the calls under it to the scratch canvas.
 // Every texture counts against TEX_BUDGET; textures not drawn for SWEEP_IDLE frames are freed, and a canvas
 // handed back with release() (width 1) frees its texture at once.
-import { parseColour } from "./colour.js";
+import { parseColour, isColour } from "./colour.js";
 import { VS_BATCH, FS_BATCH, VS_GRAD, FS_GRAD, FS_BLEND, TEX_SLOTS, MAX_STOPS } from "./shaders.js";
 
 export const GLSTATS = { frame: 0, draws: 0, quads: 0, uploads: 0, uploadMB: 0, fallbacks: 0, finalizes: 0, grads: 0, shaderBlends: 0, textures: 0, texMB: 0 };
 
-const TEX_BUDGET = 160 * 1048576, SWEEP_EVERY = 120, SWEEP_IDLE = 900, LOST_WAIT = 4000;
-const MAXQ = 4096, VF = 13;   // quads a batch, floats a vertex
+const TEX_BUDGET = 96 * 1048576, SWEEP_EVERY = 120, SWEEP_IDLE = 900, LOST_WAIT = 4000;
+const MAXQ = 4096, VF = 13, STAGES = 3;   // quads a batch, floats a vertex
 
 // ---- version stamps on every 2D canvas: a texture is uploaded again only when its canvas changed ----
 const SHRINK = new Set();   // live GLCtx's, told when a canvas is shrunk (release(): its texture goes at once)
@@ -30,7 +30,11 @@ function patchCanvases() {
   if (patched || typeof CanvasRenderingContext2D === "undefined") return;
   patched = true;
   const P = CanvasRenderingContext2D.prototype;
-  for (const name of ["fillRect", "clearRect", "strokeRect", "fill", "stroke", "fillText", "strokeText", "putImageData", "reset"]) {
+  // the pixel sculptor calls fillRect per pixel while baking: a fixed-arity wrapper, no apply(arguments)
+  const fr = P.fillRect, cr = P.clearRect;
+  P.fillRect = function (x, y, w, h) { const c = this.canvas; if (c) c.__glv = (c.__glv | 0) + 1; return fr.call(this, x, y, w, h); };
+  P.clearRect = function (x, y, w, h) { const c = this.canvas; if (c) c.__glv = (c.__glv | 0) + 1; return cr.call(this, x, y, w, h); };
+  for (const name of ["strokeRect", "fill", "stroke", "fillText", "strokeText", "putImageData", "reset"]) {
     const f = P[name];
     if (typeof f !== "function") continue;
     P[name] = function () { const c = this.canvas; if (c) c.__glv = (c.__glv | 0) + 1; return f.apply(this, arguments); };
@@ -64,7 +68,7 @@ class GLGradient {
     const c = parseColour(col);
     this.stops.push([off, c[0] / 255, c[1] / 255, c[2] / 255, c[3]]);
     this.stops.sort((a, b) => a[0] - b[0]);   // stable: equal offsets keep their order, as the canvas does
-    this._real = null;
+    this._real = null; this._u = null;
   }
   real(ctx) {
     if (this._real && this._for === ctx) return this._real;
@@ -139,15 +143,21 @@ export class GLCtx {
     // A lost context (iOS drops them when the app goes to the background, or under memory pressure) is asked
     // back (preventDefault); restored, everything is set up again and every texture uploaded afresh as it is
     // drawn. Not back within LOST_WAIT ms: onLost (index.js turns the renderer off for the session).
-    canvas.addEventListener("webglcontextlost", (e) => {
-      e.preventDefault(); this.ok = false; this.lost = true;
-      clearTimeout(this._lostT);
-      this._lostT = setTimeout(() => { if (this.lost && this.onLost) this.onLost("WebGL context lost"); }, LOST_WAIT);
-    }, false);
-    canvas.addEventListener("webglcontextrestored", () => {
-      clearTimeout(this._lostT);
+    // The wait only counts while the page is visible: iOS suspends timers in the background and may hand the
+    // restored event over only after an overdue timer has run.
+    this._onLost = (e) => {
+      e.preventDefault(); if (this.dead) return;
+      this.ok = false; this.lost = true;
+      this._armLost();
+    };
+    this._onRestored = () => {
+      clearTimeout(this._lostT); if (this.dead) return;
       try { this._restore(); } catch (err) { if (this.onLost) this.onLost("WebGL restore failed"); }
-    }, false);
+    };
+    this._onVis = () => { if (this.lost && !this.dead && typeof document !== "undefined" && !document.hidden) this._armLost(); };
+    canvas.addEventListener("webglcontextlost", this._onLost, false);
+    canvas.addEventListener("webglcontextrestored", this._onRestored, false);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", this._onVis);
     this.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     this._init();
     this.st = freshState(); this.stack = [];
@@ -160,7 +170,46 @@ export class GLCtx {
     SHRINK.add(this);
   }
 
+  _armLost() {
+    clearTimeout(this._lostT);
+    this._lostT = setTimeout(() => {
+      if (!this.lost || this.dead) return;
+      if (typeof document !== "undefined" && document.hidden) return;   // counted again when the page is back
+      if (this.onLost) this.onLost("WebGL context lost");
+    }, LOST_WAIT);
+  }
+  // Let everything go: the textures, buffers, programs, the scratch and staging canvases, and the context itself
+  // (a browser keeps only ~16 live WebGL contexts and force-loses the oldest). Called when the battle canvas
+  // leaves the page or the renderer is turned off. Safe to call twice.
+  dispose() {
+    if (this.dead) return;
+    this.dead = true; this.ok = false;
+    clearTimeout(this._lostT);
+    SHRINK.delete(this);
+    const cv = this._canvas, gl = this.gl;
+    cv.removeEventListener("webglcontextlost", this._onLost, false);
+    cv.removeEventListener("webglcontextrestored", this._onRestored, false);
+    if (typeof document !== "undefined") document.removeEventListener("visibilitychange", this._onVis);
+    if (cv.__glctx === this) cv.__glctx = null;
+    const shrink = (c) => { if (c) { c.width = 1; c.height = 1; } };
+    shrink(this.scratch); this.scratch = this.sx = null;
+    for (const s of this.stage.values()) shrink(s.cv);
+    if (!gl.isContextLost()) {
+      for (const e of this.texList) if (e.tex) gl.deleteTexture(e.tex);
+      for (const s of this.stage.values()) gl.deleteTexture(s.e.tex);
+      if (this.dstTex) gl.deleteTexture(this.dstTex);
+      for (const b of [this.vbo, this.ibo, this.gvbo]) gl.deleteBuffer(b);
+      gl.deleteVertexArray(this.vao); gl.deleteVertexArray(this.gvao);
+      for (const p of [this.pb, this.pg, this.px]) gl.deleteProgram(p.p);
+      gl.deleteSampler(this.smpN); gl.deleteSampler(this.smpL);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+    }
+    this.stage.clear(); this.tex = new WeakMap(); this.texList = []; this.texBytes = 0;
+  }
+
   _restore() {
+    if (this.scratch) { this.scratch.width = 1; this.scratch.height = 1; }
+    for (const s of this.stage.values()) { s.cv.width = 1; s.cv.height = 1; }
     this._init();
     this.tex = new WeakMap(); this.texList = []; this.texBytes = 0;
     this.vw = 0; this.vh = 0;
@@ -240,7 +289,8 @@ export class GLCtx {
     this.slots = [];          // texture entries bound for the batch
     this.bBlend = "source-over"; this.bSmooth = false; this.bSc = null;
     this.dstTex = null; this.dstW = 0; this.dstH = 0;
-    this.stage = new Map();   // "wxh" -> { cv, cx, tex } for handing scratch rectangles over
+    this.stage = new Map();   // "wxh" -> { cv, cx, e, used } for handing scratch rectangles over
+    this.stageBytes = 0;
     this.scratch = null; this.sx = null;
     this.vw = 0; this.vh = 0;
   }
@@ -255,9 +305,11 @@ export class GLCtx {
     }
     this.frame++;
     this.st = freshState(); this.stack.length = 0; this.path = []; this.pbox = null;
-    this.pend = null;
+    // the scratch canvas is clean between frames: each piece is cleared as it is handed over, and a frame that
+    // stopped short (a painter threw) leaves its pieces in `pend`, cleared here
     if (this.scratch && (this.scratch.width !== this.vw || this.scratch.height !== this.vh)) { this.scratch.width = this.vw; this.scratch.height = this.vh; }
-    else if (this.scratch) this.sx.clearRect(0, 0, this.vw, this.vh);
+    else if (this.scratch && this.pend) for (const r of this.pend.rects) this.sx.clearRect(r[0], r[1], r[2] - r[0], r[3] - r[1]);
+    this.pend = null;
     this.nq = 0; this.slots.length = 0; this.batchSerial++;
     gl.disable(gl.SCISSOR_TEST); this.bSc = null;
     for (const k in GLSTATS) GLSTATS[k] = 0;
@@ -266,8 +318,9 @@ export class GLCtx {
   present() {
     if (!this.ok) return;
     this.flushAll();
-    if (this.frame % SWEEP_EVERY === 0) this._sweep();
-    GLSTATS.textures = this.texList.length; GLSTATS.texMB = +(this.texBytes / 1048576).toFixed(1);
+    if (this.frame % SWEEP_EVERY === 0 || this.texBytes > TEX_BUDGET) this._sweep();
+    GLSTATS.textures = this.texList.length;
+    GLSTATS.texMB = +((this.texBytes + this.stageBytes + (this.dstTex ? this.dstW * this.dstH * 4 : 0)) / 1048576).toFixed(1);
     GLSTATS.uploadMB = +GLSTATS.uploadMB.toFixed(2);
   }
   flushAll() { if (this.pend) this.finalize(); this.flush(); }
@@ -394,7 +447,7 @@ export class GLCtx {
     gl.uniform2f(this.pb.u.u_size, this.vw, this.vh);
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.vdata, 0, this.nq * 4 * VF);
+    gl.bufferData(gl.ARRAY_BUFFER, this.vdata, gl.STREAM_DRAW, 0, this.nq * 4 * VF);   // fresh storage each batch (no stall on a buffer still in use)
     for (let i = 0; i < this.slots.length; i++) {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, this.slots[i].tex);
@@ -414,7 +467,8 @@ export class GLCtx {
     if (!this.scratch) {
       this.scratch = document.createElement("canvas");
       this.scratch.width = this.vw; this.scratch.height = this.vh;
-      this.sx = this.scratch.getContext("2d");
+      // kept in memory, not on the GPU: every hand-over reads it back for the upload (iOS: no GPU round trip)
+      this.sx = this.scratch.getContext("2d", { willReadFrequently: true });
     }
     return this.sx;
   }
@@ -439,6 +493,7 @@ export class GLCtx {
     const c = this._scratch();
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
+    c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip();   // only the claimed piece is handed over (and cleared)
     if (st.clips) for (const cl of st.clips) { this._replay(c, cl.path); c.clip(cl.rule); }
     else if (sc) { c.beginPath(); c.rect(sc[0], sc[1], sc[2] - sc[0], sc[3] - sc[1]); c.clip(); }
     const m = st.m;
@@ -495,18 +550,33 @@ export class GLCtx {
     const key = bw + "x" + bh;
     let s = this.stage.get(key);
     if (!s) {
+      if (this.stage.size >= STAGES) {   // at most STAGES sizes kept: the least recently used goes
+        let oldK = null, old = null;
+        for (const [k, v] of this.stage) if (!old || v.used < old.used) { old = v; oldK = k; }
+        gl.deleteTexture(old.e.tex); old.cv.width = 1; old.cv.height = 1;
+        this.stageBytes -= old.e.bytes; this.stage.delete(oldK);
+      }
       const cv = document.createElement("canvas"); cv.width = bw; cv.height = bh;
-      s = { cv, cx: cv.getContext("2d"), e: { tex: gl.createTexture(), w: bw, h: bh, ver: 0, frame: 0, bytes: bw * bh * 4, batch: 0, stage: true } };
+      s = { cv, cx: cv.getContext("2d", { willReadFrequently: true }), used: 0,
+        e: { tex: gl.createTexture(), w: bw, h: bh, ver: 0, frame: 0, bytes: bw * bh * 4, batch: 0, stage: true } };
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.e.tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, bw, bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      this.stage.set(key, s);
+      this.stage.set(key, s); this.stageBytes += s.e.bytes;
     }
+    s.used = this.frame;
     // (cleared, then laid source-over: a "copy" draw would wipe the pieces already laid)
     s.cx.clearRect(0, 0, Math.min(bw, wMax + 1), Math.min(bh, hTot + 1));
     rects.forEach((r, i) => s.cx.drawImage(this.scratch, r[0], r[1], r[2] - r[0], r[3] - r[1], at[i][0], at[i][1], r[2] - r[0], r[3] - r[1]));
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.e.tex);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, s.cv);
-    GLSTATS.uploads++; GLSTATS.uploadMB += (bw * bh * 4) / 1048576; GLSTATS.finalizes++;
+    // only the part the pieces fill (WebGL2's sub-rectangle upload); the whole canvas if that form is refused
+    const uw = Math.min(bw, wMax), uh = Math.min(bh, hTot);
+    let up = uw * uh;
+    if (this.subUp !== false) {
+      try { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, uw, uh, gl.RGBA, gl.UNSIGNED_BYTE, s.cv); this.subUp = true; }
+      catch (err) { this.subUp = false; }
+    }
+    if (this.subUp === false) { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, s.cv); up = bw * bh; }
+    GLSTATS.uploads++; GLSTATS.uploadMB += (up * 4) / 1048576; GLSTATS.finalizes++;
     // the scissor was already applied on the scratch canvas: draw them unclipped
     const keepSc = this.st.scissor; this.st.scissor = null;
     rects.forEach((r, i) => {
@@ -558,7 +628,7 @@ export class GLCtx {
     this._quad(pos, uv, [alpha, alpha, alpha, alpha], 0, rect || uvr || [0, 0, 1, 1]);
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.vdata, 0, 4 * VF);
+    gl.bufferData(gl.ARRAY_BUFFER, this.vdata, gl.STREAM_DRAW, 0, 4 * VF);
     gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
     this.nq = 0; this.batchSerial++;
     gl.enable(gl.BLEND);
@@ -579,9 +649,9 @@ export class GLCtx {
   get globalCompositeOperation() { return this.st.op; }
   set globalCompositeOperation(v) { if (BATCH_BLEND[v] || SHADER_BLEND[v]) this.st.op = v; }
   get fillStyle() { return this.st.fill; }
-  set fillStyle(v) { if (v != null) this.st.fill = v; }
+  set fillStyle(v) { if (v != null && (typeof v !== "string" || isColour(v))) this.st.fill = v; }   // a string that isn't a colour is ignored, as the canvas does
   get strokeStyle() { return this.st.stroke; }
-  set strokeStyle(v) { if (v != null) this.st.stroke = v; }
+  set strokeStyle(v) { if (v != null && (typeof v !== "string" || isColour(v))) this.st.stroke = v; }   // a string that isn't a colour is ignored, as the canvas does
   get lineWidth() { return this.st.lineWidth; }
   set lineWidth(v) { if (v > 0 && Number.isFinite(v)) this.st.lineWidth = v; }
   get lineCap() { return this.st.lineCap; }
@@ -777,13 +847,16 @@ export class GLCtx {
       return;
     }
     const m = st.m;
-    // An image drawn pixel for pixel (one texel a device pixel, not mirrored, no smoothing) has its position
+    // An image drawn without smoothing, square to the screen and a whole number of pixels big, has its position
     // rounded to whole pixels first, as Chrome's Canvas 2D does; without it a sprite on an exact half pixel
     // lands one pixel over (the GPU breaks that tie the other way).
     // (a mirrored image: Chrome rounds its edges but samples it unmoved: the texels follow the true mapping)
     let ex = m[4], ey = m[5], dux = 0, dvy = 0;
     const u0 = sx / iw, v0 = sy / ih, u1 = (sx + sw) / iw, v1 = (sy + sh) / ih;
-    if (!st.smooth && Math.abs(m[1]) < 1e-9 && Math.abs(m[2]) < 1e-9) {
+    // only when the stamp is a whole number of pixels on screen: at a fractional zoom two touching stamps
+    // shifted by different amounts would open a one-pixel gap
+    const dW = Math.abs(m[0] * dw), dH = Math.abs(m[3] * dh);
+    if (!st.smooth && Math.abs(m[1]) < 1e-9 && Math.abs(m[2]) < 1e-9 && Math.abs(dW - Math.round(dW)) < 1e-3 && Math.abs(dH - Math.round(dH)) < 1e-3) {
       const X0 = Math.min(m[0] * dx, m[0] * (dx + dw)) + m[4], Y0 = Math.min(m[3] * dy, m[3] * (dy + dh)) + m[5];
       const sX = Math.floor(X0 + 0.5) - X0, sY = Math.floor(Y0 + 0.5) - Y0;
       ex += sX; ey += sY;
@@ -846,7 +919,11 @@ export class GLCtx {
     // a gradient over a rectangle
     const m = st.m;
     const loc = [x, y, x + w, y, x + w, y + h, x, y + h];
-    this._gradDraw(f, loc, m, null, axisAligned(m));
+    if (this._gradDraw(f, loc, m, null, axisAligned(m)) === false) {
+      const c = [apply(m, x, y), apply(m, x + w, y), apply(m, x + w, y + h), apply(m, x, y + h)];
+      this._fb([Math.min(c[0][0], c[1][0], c[2][0], c[3][0]), Math.min(c[0][1], c[1][1], c[2][1], c[3][1]), Math.max(c[0][0], c[1][0], c[2][0], c[3][0]), Math.max(c[0][1], c[1][1], c[2][1], c[3][1])],
+        (c2) => c2.fillRect(x, y, w, h));
+    }
   }
 
   clearRect(x, y, w, h) {
@@ -883,6 +960,7 @@ export class GLCtx {
   _gradDraw(f, loc, cm, shp, box, disc = false) {
     const st = this.st, gl = this.gl;
     if (f instanceof GLGradient && !f.stops.length) return;
+    if (f instanceof GLGradient && f.stops.length > MAX_STOPS) return false;   // more than the shader holds: the scratch canvas
     const inv = invert(st.m);
     if (!inv) return;
     const v = this.gvdata;
@@ -919,15 +997,18 @@ export class GLCtx {
     if (typeof f === "string") {
       const c = parseColour(f);
       gl.uniform1i(u.u_kind, 0); gl.uniform1i(u.u_n, 1);
-      gl.uniform4fv(u.u_col, new Float32Array([c[0] / 255, c[1] / 255, c[2] / 255, c[3]]));
+      gl.uniform4f(u.u_col, c[0] / 255, c[1] / 255, c[2] / 255, c[3]);
     } else {
       const a = f.args;
       if (f.kind === "linear") { gl.uniform1i(u.u_kind, 1); gl.uniform4f(u.u_g0, a[0], a[1], a[2], a[3]); }
       else { gl.uniform1i(u.u_kind, 2); gl.uniform4f(u.u_g0, a[0], a[1], a[2], 0); gl.uniform4f(u.u_g1, a[3], a[4], a[5], 0); }
-      const n = Math.min(MAX_STOPS, f.stops.length);
-      const off = new Float32Array(MAX_STOPS), col = new Float32Array(MAX_STOPS * 4);
-      for (let i = 0; i < n; i++) { const s = f.stops[i]; off[i] = s[0]; col.set([s[1], s[2], s[3], s[4]], i * 4); }
-      gl.uniform1i(u.u_n, n); gl.uniform1fv(u.u_off, off); gl.uniform4fv(u.u_col, col);
+      const n = f.stops.length;
+      if (!f._u) {   // the stops as uniform arrays, made once a gradient (painters often reuse one)
+        const off = new Float32Array(MAX_STOPS), col = new Float32Array(MAX_STOPS * 4);
+        for (let i = 0; i < n; i++) { const s = f.stops[i]; off[i] = s[0]; col[i * 4] = s[1]; col[i * 4 + 1] = s[2]; col[i * 4 + 2] = s[3]; col[i * 4 + 3] = s[4]; }
+        f._u = { off, col };
+      }
+      gl.uniform1i(u.u_n, n); gl.uniform1fv(u.u_off, f._u.off); gl.uniform4fv(u.u_col, f._u.col);
     }
     const bf = BATCH_BLEND[op] || BATCH_BLEND["source-over"];
     gl.enable(gl.BLEND); gl.blendFuncSeparate(bf[0], bf[1], bf[2], bf[3]);
@@ -935,7 +1016,7 @@ export class GLCtx {
     this._setScissor(sc); this.bSc = undefined;
     gl.bindVertexArray(this.gvao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.gvbo);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, v);
+    gl.bufferData(gl.ARRAY_BUFFER, v, gl.STREAM_DRAW);   // fresh storage (a tiled GPU would copy a buffer still in use)
     gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
     GLSTATS.draws++; GLSTATS.grads++;
     return true;
@@ -991,7 +1072,9 @@ export class GLCtx {
           boxes.push([Math.round(Math.min(p0[0], p1[0])), Math.round(Math.min(p0[1], p1[1])), Math.round(Math.max(p0[0], p1[0])), Math.round(Math.max(p0[1], p1[1]))]);
           return true;
         });
-        if (ok && al < 1) {
+        // overlaps change nothing only for an opaque colour, the nonzero rule and rectangles all wound one way
+        const sameWay = (rule || "nonzero") === "nonzero" && this.path.every((k) => k.t !== "R" || (k.a[2] > 0 && k.a[3] > 0));
+        if (ok && (al < 1 || !sameWay)) {
           boxes.sort((a, b) => a[0] - b[0]);
           for (let i = 0; i < boxes.length && ok; i++) for (let j = i + 1; j < boxes.length && boxes[j][0] < boxes[i][2]; j++) {
             const A = boxes[i], B = boxes[j];

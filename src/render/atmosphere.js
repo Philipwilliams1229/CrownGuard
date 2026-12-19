@@ -23,8 +23,11 @@ const DEFAULT_LIGHT = { tint: "255,244,222", amount: 0.09, vignette: 0.26 };
 
 let vignetteCache = null;
 let vignetteKey = "";
+let vignetteCtx = null;
 const vignetteFor = (ctx, strength) => {
-  if (vignetteKey !== `${strength}`) {
+  // (per context too: a gradient belongs to the context that made it, and the WebGL renderer reads its own)
+  if (vignetteKey !== `${strength}` || vignetteCtx !== ctx) {
+    vignetteCtx = ctx;
     // radial falloff, transparent until well past the middle
     const gr = ctx.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.92);
     gr.addColorStop(0, "rgba(12,10,18,0)");
