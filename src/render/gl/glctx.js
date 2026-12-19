@@ -20,7 +20,7 @@ import { VS_BATCH, FS_BATCH, VS_GRAD, FS_GRAD, FS_BLEND, TEX_SLOTS, MAX_STOPS } 
 
 export const GLSTATS = { frame: 0, draws: 0, quads: 0, uploads: 0, uploadMB: 0, fallbacks: 0, finalizes: 0, grads: 0, shaderBlends: 0, textures: 0, texMB: 0 };
 
-const TEX_BUDGET = 160 * 1048576, SWEEP_EVERY = 120, SWEEP_IDLE = 900;
+const TEX_BUDGET = 160 * 1048576, SWEEP_EVERY = 120, SWEEP_IDLE = 900, LOST_WAIT = 4000;
 const MAXQ = 4096, VF = 13;   // quads a batch, floats a vertex
 
 // ---- version stamps on every 2D canvas: a texture is uploaded again only when its canvas changed ----
@@ -136,7 +136,18 @@ export class GLCtx {
     if (!gl) return;
     this.gl = gl; this._canvas = canvas; this.onLost = opts.onLost;
     canvas.__glctx = this;
-    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.ok = false; if (this.onLost) this.onLost("WebGL context lost"); }, false);
+    // A lost context (iOS drops them when the app goes to the background, or under memory pressure) is asked
+    // back (preventDefault); restored, everything is set up again and every texture uploaded afresh as it is
+    // drawn. Not back within LOST_WAIT ms: onLost (index.js turns the renderer off for the session).
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault(); this.ok = false; this.lost = true;
+      clearTimeout(this._lostT);
+      this._lostT = setTimeout(() => { if (this.lost && this.onLost) this.onLost("WebGL context lost"); }, LOST_WAIT);
+    }, false);
+    canvas.addEventListener("webglcontextrestored", () => {
+      clearTimeout(this._lostT);
+      try { this._restore(); } catch (err) { if (this.onLost) this.onLost("WebGL restore failed"); }
+    }, false);
     this.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     this._init();
     this.st = freshState(); this.stack = [];
@@ -147,6 +158,14 @@ export class GLCtx {
     this.pend = null;   // the scratch canvas's painted, not yet handed-over pieces { op, rects: [[x0, y0, x1, y1], ...] }
     this.ok = !gl.isContextLost();
     SHRINK.add(this);
+  }
+
+  _restore() {
+    this._init();
+    this.tex = new WeakMap(); this.texList = []; this.texBytes = 0;
+    this.vw = 0; this.vh = 0;
+    this.lost = false;
+    this.ok = !this.gl.isContextLost();
   }
 
   // ---------------------------------------------------------------- GL setup
@@ -482,7 +501,8 @@ export class GLCtx {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, bw, bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       this.stage.set(key, s);
     }
-    s.cx.globalCompositeOperation = "copy";
+    // (cleared, then laid source-over: a "copy" draw would wipe the pieces already laid)
+    s.cx.clearRect(0, 0, Math.min(bw, wMax + 1), Math.min(bh, hTot + 1));
     rects.forEach((r, i) => s.cx.drawImage(this.scratch, r[0], r[1], r[2] - r[0], r[3] - r[1], at[i][0], at[i][1], r[2] - r[0], r[3] - r[1]));
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.e.tex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, s.cv);
@@ -747,17 +767,34 @@ export class GLCtx {
       return;
     }
     const e = this._entry(src);
-    if (!e) return;
+    if (!e) {
+      // bigger than the GPU takes (never seen): the scratch canvas draws it
+      if (src.complete !== false && (iw > this.maxTex || ih > this.maxTex)) {
+        const m = st.m, c = [apply(m, dx, dy), apply(m, dx + dw, dy), apply(m, dx + dw, dy + dh), apply(m, dx, dy + dh)];
+        this._fb([Math.min(c[0][0], c[1][0], c[2][0], c[3][0]), Math.min(c[0][1], c[1][1], c[2][1], c[3][1]), Math.max(c[0][0], c[1][0], c[2][0], c[3][0]), Math.max(c[0][1], c[1][1], c[2][1], c[3][1])],
+          (c2) => c2.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh));
+      }
+      return;
+    }
     const m = st.m;
-    // (an image whose edge falls exactly on a half pixel may land one pixel over from Chrome's Canvas 2D: the
-    // two round that tie opposite ways, and Safari has its own rule; not worth matching)
-    const ex = m[4], ey = m[5];
+    // An image drawn pixel for pixel (one texel a device pixel, not mirrored, no smoothing) has its position
+    // rounded to whole pixels first, as Chrome's Canvas 2D does; without it a sprite on an exact half pixel
+    // lands one pixel over (the GPU breaks that tie the other way).
+    // (a mirrored image: Chrome rounds its edges but samples it unmoved: the texels follow the true mapping)
+    let ex = m[4], ey = m[5], dux = 0, dvy = 0;
+    const u0 = sx / iw, v0 = sy / ih, u1 = (sx + sw) / iw, v1 = (sy + sh) / ih;
+    if (!st.smooth && Math.abs(m[1]) < 1e-9 && Math.abs(m[2]) < 1e-9) {
+      const X0 = Math.min(m[0] * dx, m[0] * (dx + dw)) + m[4], Y0 = Math.min(m[3] * dy, m[3] * (dy + dh)) + m[5];
+      const sX = Math.floor(X0 + 0.5) - X0, sY = Math.floor(Y0 + 0.5) - Y0;
+      ex += sX; ey += sY;
+      // (and a texel boundary at a pixel's centre goes to the lower texel)
+      if (m[0] < 0 || m[3] < 0) { dux = (sX * (u1 - u0)) / (m[0] * dw) - (m[0] < 0 ? 1e-3 / iw : 0); dvy = (sY * (v1 - v0)) / (m[3] * dh) - (m[3] < 0 ? 1e-3 / ih : 0); }
+    }
     const pos = [m[0] * dx + m[2] * dy + ex, m[1] * dx + m[3] * dy + ey,
       m[0] * (dx + dw) + m[2] * dy + ex, m[1] * (dx + dw) + m[3] * dy + ey,
       m[0] * (dx + dw) + m[2] * (dy + dh) + ex, m[1] * (dx + dw) + m[3] * (dy + dh) + ey,
       m[0] * dx + m[2] * (dy + dh) + ex, m[1] * dx + m[3] * (dy + dh) + ey];
-    const u0 = sx / iw, v0 = sy / ih, u1 = (sx + sw) / iw, v1 = (sy + sh) / ih;
-    const uv = [u0, v0, u1, v0, u1, v1, u0, v1];
+    const uv = [u0 + dux, v0 + dvy, u1 + dux, v0 + dvy, u1 + dux, v1 + dvy, u0 + dux, v1 + dvy];
     const smooth = st.smooth;
     const hx = smooth ? 0.5 / iw : 1e-4 / iw, hy = smooth ? 0.5 / ih : 1e-4 / ih;
     const uvr = [u0 + (smooth ? hx : 0), v0 + (smooth ? hy : 0), u1 - hx, v1 - hy];
