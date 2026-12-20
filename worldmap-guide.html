@@ -21,7 +21,7 @@ const GUIDE = {
   rock: "#8a8890", snow: "#ffffff",
   broadleaf: "#2e6a2a", pine: "#24543a", taiga: "#2a4a40", willow: "#5a7a3a", carr: "#4a6438", dead: "#5a5040",
   march: "#b4282a", road: "#e6c46a", lane: "#d4a868", track: "#b08a5a", street: "#f2e2a8", causeway: "#c89a5a",
-  quay: "#9a7a5a", ford: "#7ac0d8", bridge: "#ff7a1e", place: "#d23cc0", town: "#ff40e0",
+  quay: "#9a7a5a", field: "#b8c46a", village: "#e070d0", ford: "#7ac0d8", bridge: "#ff7a1e", place: "#d23cc0", town: "#ff40e0",
 };
 const C = Object.fromEntries(Object.entries(GUIDE).map(([k, v]) => [k, hex(v)]));
 const REG = ["crown", "rime", "hollow", "greenwood", "ash"];   // world.js RID order
@@ -47,7 +47,10 @@ function guideLayer(S) {
       else {
         const reg = REG[S.region[k]] || "crown", hr = S.h[k] / MAXH, sl = S.slope[k];
         if (sl > 1.1 && hr > 0.45) c = C.snow; else if (sl > 0.9) c = C.rock;
-        else { const wd = W.kit.woods.woodGuide(W, x, y); c = wd.dens >= 0.45 ? (C[wd.kind] || C.broadleaf) : C[reg]; }
+        else {
+          const wd = W.kit.woods.woodGuide(W, x, y), sg = W.kit.settle.settleGuide(W, x, y);
+          c = sg === 2 ? C.village : wd.dens >= 0.45 ? (C[wd.kind] || C.broadleaf) : sg === 1 ? C.field : C[reg];
+        }
       }
       // settlements, then ways, then the march on top
       if (claimAt(x, y) !== null) c = mix(c, C.place, 0.7);

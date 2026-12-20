@@ -938,3 +938,12 @@ export { fieldsLayer, settleSprites, plotAt, fieldInfo };
 //   itemSprite(it, sun, tier)                  the cached sprite for a planned item ({ t, style, look }) at a scale tier
 //   plotAt(W, x, y) / fieldInfo(W, x, y)       the field plot at a point (painters, woods)
 //   STYLES, DEF                                the house styles and the per-region default settings
+
+// (2026-12-20, the PixelLab guides: worldmap-guide.html) what the settlements put at a point, read-only: 2 = a village's
+// ground (tofts, yards, greens, the market), 1 = a farmed field, 0 = neither. Same rules as the fields layer.
+export function settleGuide(W, x, y) {
+  const P = plan(W); if (!P.built) return 0;
+  if (quadAt(P, x, y)) return 2;
+  const I = plotAt(W, x, y), f = I.f;
+  return f.ok && !cutOut(f, x, y) ? 1 : 0;
+}

@@ -101,3 +101,23 @@ strip is already finished art: continue it seamlessly": no visible seam. PixelLa
 keeps only the new part and cuts at the strip's edge. `scripts/pixellab-edit-tile.py file:<input.png>:<name>`.
 Cost with overlap: each call adds 416 new px a side (96 overlap), so about 160 calls at z4 (~4,000 generations, more than
 the balance) or about 40 at z2 (~1,000); a 48-px overlap at z4 is about 130 calls (~3,250).
+
+## The whole map at half detail (2026-12-20, the owner's go)
+
+`art/briefs/ref/worldmap-pixellab-z2/`: `map_z2_filled.png` (3040 x 2860, 2 px a unit, the same grid as the guides and the
+old paint), `map_z2_small.png` (half size), `map_z2.png` (PixelLab's windows only, transparent where nothing was asked),
+`raw/` (each window as returned), `run.log`, `stops_check.png`. Run: `scripts/pixellab-run.py z=2` over
+`art/briefs/ref/worldmap-guide/windows_z2/` (48 of 56 windows have land; 18 waves of c + 2r, 4 at once; ~20 min; 1,200
+generations; resumable). The guides first gained the settlements' villages (pink) and fields (pale green) through
+`kit/settle.js` `settleGuide`; `tiles_z2/` and `tiles_z4/` were made BEFORE that (re-run worldmap-guide.cjs to refresh them).
+After the run: the 8 open-sea windows and all open sea more than ~28 px from the shelf are filled with a tiled patch of
+PixelLab's own deep water (the windows' sea tones differed a little: visible rectangles); one stand of pink-blossom trees in
+the Glacier Foot town (the guide's pink taken literally) recoloured to spruce.
+Result: one hand across all four regions, no seams on land, Kingshold and the coasts very good.
+Weak, for the next run:
+- **Stops:** about half of the 60 stops sit on painted road or street; the rest have a house, wall or courtyard under them
+  (a stop's town is a pink patch, and nothing says the spot stays clear). Fix in the guide: a clear road-coloured disc at each
+  stop and a thicker march.
+- **The march:** kept through the towns as streets, but in places drifted or dropped (e.g. west and south of Kingshold);
+  the guide's march is only 3 px wide at z2.
+- Faint lines in the shelf glow offshore east of the Rimewater and the fen (window edges in shallow water).
