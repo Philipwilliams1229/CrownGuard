@@ -62,11 +62,11 @@ this pass unless the owner says so. Large cutscene figures and portraits: LATER 
 ## Read first (and point every sub-session at the same)
 
 1. `CLAUDE.md` on your branch (the project's rules; "Several sessions at once" and "Who does what").
-2. `reference/pixellab/out/PIXELLAB-GUIDE.md` in the Desktop folder (read it there; it is not in git): PixelLab's
+2. `art/pixellab/PIXELLAB-GUIDE.md`: PixelLab's
    tools, costs and the rules that each cost a round to learn. The PixelLab test session was asked to add the whole hero
    pipeline to it; if it has, that section is the recipe.
-3. `reference/pixellab/out/heroes/README.md` and `<hero>.md` (each hero's design doc: identity, weapon hand, the owner's
-   past decisions) and the earlier rounds' pages under `.shots/` (`pxl_heroes_round3.html` is the latest: front view
+3. `art/pixellab/heroes/README.md` and `<hero>.md` (each hero's design doc: identity, weapon hand, the owner's
+   past decisions) and the earlier rounds' pages under `.shots/`, on the owner's Mac only (`pxl_heroes_round3.html` is the latest: front view
    only, 3 versions of ours + 3 new takes per hero).
 4. The worked example, on `ysolde-battlemage`: `art/heroes/ysolde-pixellab/manifest.json`, the headers of
    `scripts/build-pixellab-hero.mjs` and `scripts/hero-normals.mjs`, the diff of the two commits
@@ -77,7 +77,7 @@ this pass unless the owner says so. Large cutscene figures and portraits: LATER 
 **The owner's direction (2026-12-15, their words): "No have them start from the generations we had before. Plus
 ysolde as a reference for the style of our world."** So: NO fresh wide round. Phase 1 starts from the PixelLab images
 already made for this hero in the earlier rounds (round 3's fronts and the earlier looks A / B / C and the new takes:
-`reference/pixellab/out/heroes/`, `.shots/pxl_heroes_*`, the image ids in the shared notes). The approved battle-mage
+`art/pixellab/heroes/`, `.shots/pxl_heroes_*` (on the owner's Mac only), the image ids in the shared notes). The approved battle-mage
 Ysolde (her locked front, PixelLab id `ee2a26a3-bfde-466a-a38b-54f55c93284f`, and her in-game frames in
 `art/heroes/ysolde-pixellab/frames/`) is THE style reference every hero is matched to: outline, palette weight,
 shading, proportions, size. Every narrowing edit gives Ysolde as the style image.

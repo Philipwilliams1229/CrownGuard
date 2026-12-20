@@ -633,8 +633,8 @@ recolored version of what we had before"): when the owner approves a PixelLab de
   three views" (slug c3dba229-aa6c-4512-b446-738c4d985c43). Then the owner saw her bow-legged in front / back ("a cowboy"): the
   skeleton's rest stance comes from the reference, whose feet stand shoulder-wide, so the poses now pull each foot in under
   the hip too (owner: "feet brought in is perfect"; private Artifact "Crownguard: Ysolde's walk, feet pulled in", slug
-  6b96d045-9c34-4eb9-9344-0ffee57770bc). The whole recipe for the next heroes: reference/pixellab/out/PIXELLAB-GUIDE.md in
-  the Desktop folder, "A hero straight from PixelLab into the game". Every hero slides a little: they cover ~84 px of ground per 760 ms
+  6b96d045-9c34-4eb9-9344-0ffee57770bc). The whole recipe for the next heroes: `art/pixellab/PIXELLAB-GUIDE.md`,
+  "A hero straight from PixelLab into the game". Every hero slides a little: they cover ~84 px of ground per 760 ms
   cycle (unitSpeed 110), far more than a stride; left as it is.
 - **Engine:** `NEW_TIP` (heroes/ysolde.js) re-measured off her frames; `legacy` [0, 4, 7, 9], `hit` 7/11 (pixrigs.js). gw1 sim identical.
 - **Finished and approved** (owner, 2026-12-15: "A"): Thunderclap raises the staff high (a hand-posed skeleton moved her free hand
@@ -647,8 +647,8 @@ recolored version of what we had before"): when the owner approves a PixelLab de
 is `pixellab`: when the Mac's Claude Code asks about the new server in `.mcp.json`, decline it there). The token is NEVER in
 the repo: it is a network secret for host `api.pixellab.ai` (header Authorization, prefix Bearer) on the cloud environment
 "CrownGuard", and the network fills it in (the file's `filled-in-by-the-network` is a stand-in). The PixelLab scripts take
-ImageMagick 6 or 7 (`scripts/lib/magick.mjs`). Still on the Desktop only: `reference/pixellab/out/PIXELLAB-GUIDE.md` and the
-hero notes beside it (push them before a cloud session needs them).
+ImageMagick 6 or 7 (`scripts/lib/magick.mjs`). The recipe and hero notes are in `art/pixellab/`
+(`PIXELLAB-GUIDE.md`, `heroes/`).
 
 ## Every hero redone with PixelLab (2026-12-15, owner: "start working on the rest of the heroes")
 

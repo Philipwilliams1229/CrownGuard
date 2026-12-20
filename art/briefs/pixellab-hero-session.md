@@ -2,16 +2,16 @@
 
 You are ONE hero's sub-session. The manager (session "heroes-manager", id `local_3197320c-bacf-4415-98a7-eaf22316b16b`; NOT necessarily the session that started you) runs the job; its brief is
 `art/briefs/pixellab-heroes-manager.md`: read ALL of it, then do your hero's part below. The recipe as it was really
-run for Ysolde is `/Users/philiplago-williams/Desktop/CrownGuard/reference/pixellab/out/PIXELLAB-GUIDE.md`, section
-"A hero straight from PixelLab into the game" (read it in the Desktop folder; it is not in git).
+run for Ysolde is `art/pixellab/PIXELLAB-GUIDE.md`, section
+"A hero straight from PixelLab into the game".
 
 ## Read first
 
 1. `CLAUDE.md` (the project's rules: "Several sessions at once", "Who does what").
 2. The PixelLab guide above, all of it.
-3. `/Users/philiplago-williams/Desktop/CrownGuard/reference/pixellab/out/heroes/README.md` and your hero's `<hero>.md`
+3. `art/pixellab/heroes/README.md` and your hero's `<hero>.md`
    (identity, weapon hand, the owner's past decisions, the art direction).
-4. The earlier rounds' pages in `/Users/philiplago-williams/Desktop/CrownGuard/.shots/`: `pxl_heroes_round3.html` is the
+4. (On the owner's Mac only.) The earlier rounds' pages in `/Users/philiplago-williams/Desktop/CrownGuard/.shots/`: `pxl_heroes_round3.html` is the
    latest (front view only, 3 versions of ours + 3 new takes per hero); its pictures and the PixelLab image ids are
    in the shared notes `/Users/philiplago-williams/Library/Application Support/Claude/side-session-notes/local_12841cc9-4434-4304-aea1-e5c2db90083e/pixellab-test.md`
    (rounds 10-12) and the test session's scratchpad `/private/tmp/claude-501/s/894720907304/scratchpad/` (READ ONLY).
@@ -50,7 +50,7 @@ run for Ysolde is `/Users/philiplago-williams/Desktop/CrownGuard/reference/pixel
 **The owner's direction (2026-12-15, their words): "No have them start from the generations we had before. Plus
 ysolde as a reference for the style of our world."** So: NO fresh wide round. Phase 1 starts from the PixelLab images
 already made for this hero in the earlier rounds (round 3's fronts and the earlier looks A / B / C and the new takes:
-`reference/pixellab/out/heroes/`, `.shots/pxl_heroes_*`, the image ids in the shared notes). The approved battle-mage
+`art/pixellab/heroes/`, `.shots/pxl_heroes_*` (on the owner's Mac only), the image ids in the shared notes). The approved battle-mage
 Ysolde (her locked front, PixelLab id `ee2a26a3-bfde-466a-a38b-54f55c93284f`, and her in-game frames in
 `art/heroes/ysolde-pixellab/frames/`) is THE style reference every hero is matched to: outline, palette weight,
 shading, proportions, size. Every narrowing edit gives Ysolde as the style image.
