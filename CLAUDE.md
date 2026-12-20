@@ -642,6 +642,14 @@ recolored version of what we had before"): when the owner approves a PixelLab de
   attack's cup-shaped crystal fixed; PixelLab's painted spell flashes removed (the game draws its own). Private Artifact
   "Crownguard: Ysolde, finished". Weak: one unseen Chain Storm frame has a short hand; her hair swings shorter as she lifts. Not seen on a phone.
 
+**PixelLab in a cloud session** (2026-12-20, owner: "set it up"): `.mcp.json` declares the server `pixellab-cloud`
+(https://api.pixellab.ai/mcp), so a cloud session's tools are `mcp__pixellab-cloud__*` (the Mac's own `claude mcp add` server
+is `pixellab`: when the Mac's Claude Code asks about the new server in `.mcp.json`, decline it there). The token is NEVER in
+the repo: it is a network secret for host `api.pixellab.ai` (header Authorization, prefix Bearer) on the cloud environment
+"CrownGuard", and the network fills it in (the file's `filled-in-by-the-network` is a stand-in). The PixelLab scripts take
+ImageMagick 6 or 7 (`scripts/lib/magick.mjs`). Still on the Desktop only: `reference/pixellab/out/PIXELLAB-GUIDE.md` and the
+hero notes beside it (push them before a cloud session needs them).
+
 ## Every hero redone with PixelLab (2026-12-15, owner: "start working on the rest of the heroes")
 
 A manager session runs one sub-session per hero (briefs `art/briefs/pixellab-heroes-manager.md` and `pixellab-hero-session.md`),

@@ -12,13 +12,14 @@
 // Lighting maps (scripts/hero-normals.mjs) are embedded as for the other heroes, from art/heroes/normals/<hero>/<clip>.png.
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
+import { magick } from "./lib/magick.mjs";
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const { encodeNormals, readRGBA, stripFile } = await import(ROOT + "/scripts/hero-normals.mjs");
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-/:;<=>?@[]^_{|}~" + Array.from({ length: 0x800 - 0xc0 }, (_, i) => String.fromCharCode(0xc0 + i)).filter((c) => c !== "×" && c !== "÷").join("");
 const hero = process.argv[2];
 if (!hero) { console.error("usage: node scripts/build-pixellab-hero.mjs <hero>"); process.exit(2); }
 const BASE = `${ROOT}/art/heroes/${hero}-pixellab`, M = JSON.parse(fs.readFileSync(BASE + "/manifest.json", "utf8"));
-const png = (f) => { const [w, h] = execFileSync("magick", ["identify", "-format", "%w %h", f]).toString().split(" ").map(Number); return { w, h, d: execFileSync("magick", [f, "-depth", "8", "rgba:-"], { maxBuffer: 1 << 26 }) }; };
+const png = (f) => { const [w, h] = magick(["identify", "-format", "%w %h", f]).toString().split(" ").map(Number); return { w, h, d: magick([f, "-depth", "8", "rgba:-"], { maxBuffer: 1 << 26 }) }; };
 const hex = (d, q) => "#" + [0, 1, 2].map((k) => d[q + k].toString(16).padStart(2, "0")).join("");
 const pal = [], idx = new Map(), letter = (c) => { if (!idx.has(c)) { if (pal.length >= ALPHA.length) throw new Error("too many colours"); idx.set(c, ALPHA[pal.length]); pal.push(c); } return idx.get(c); };
 const clips = {}, fxLetters = new Set();
