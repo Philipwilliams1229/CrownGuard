@@ -1,0 +1,12 @@
+{
+  "title": "Crownguard: the Goblin Raider, one more try (hooded and bare-headed)",
+  "intro": "Two new hooded raiders and two new bare-headed ones, beside the first pick and today's two goblins. Each enlarged, and at true size under it.",
+  "foes": [
+    { "id": "goblin", "name": "Hooded", "today": ["goblin"], "skip": ["B"], "A": "The first pick.",
+      "extra": [["goblin-hooded-r2-1", "New 1: hood pushed back (purple hood, bright outline)"], ["goblin-hooded-r2-2", "New 2: hood back off the face, knife in front"]],
+      "weak": {} },
+    { "id": "goblin", "name": "Bare-headed", "today": ["goblin-bare"], "skip": ["A", "B"],
+      "extra": [["goblin-bare-r2-1", "New 1: bald, notched ear, sneer"], ["goblin-bare-r2-2", "New 2: a tuft of black hair, knife in front"]] }
+  ],
+  "ask": "Which hooded and which bare-headed raider do you want?"
+}

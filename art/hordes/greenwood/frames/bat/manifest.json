@@ -1,0 +1,24 @@
+{
+ "character_id": "cb00f1be-ab0c-4658-8084-00a1f2b73a73",
+ "recolour": "scripts/bat-purple.py applied to every frame",
+ "clips": {
+  "fly": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 800,
+   "group": "a58e32a0-e264-4191-b06d-89df0d4bf78e",
+   "note": "canvas 56 (SE) / 68 (S,N)"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 700,
+   "group": "f7c4852c-d2af-4bd1-9d8c-892d1b73f071",
+   "hit": 4
+  }
+ }
+}

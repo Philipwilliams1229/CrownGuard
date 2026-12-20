@@ -1,0 +1,12 @@
+{
+ "boarrider-fix": {
+  "character_id": "6e204090-4083-48b1-97e3-cc8f967b4b37",
+  "canvas": [
+   96,
+   96
+  ],
+  "source": "pass1/boarrider-A-fix.png via create_character_pro_flash first_frame_url"
+ },
+ "bat-A": "cb00f1be-ab0c-4658-8084-00a1f2b73a73 (original, animated)",
+ "rafter-A": "ba96b59a-b15c-4561-872a-0a06a334afdd (original, animated)"
+}

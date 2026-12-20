@@ -1,0 +1,31 @@
+{
+ "character_id": "6622b315-04a0-4548-bca0-35e189c49bf5",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 800,
+   "group": "7519587d-1f05-414c-adfb-65bc82d635b0"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "33dfe47f-193f-4a5f-8df6-a6bc5d022608",
+   "hit": 3
+  },
+  "horn": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1100,
+   "group": "ba6908fb-ec23-4bad-9318-a26d980cd3b2",
+   "peak": 5,
+   "note": "pixminimax, 9 frames, canvas 124"
+  }
+ }
+}

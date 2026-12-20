@@ -1,0 +1,22 @@
+{
+ "character_id": "ba96b59a-b15c-4561-872a-0a06a334afdd",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 800,
+   "group": "63399d98-65ae-461e-9f0b-1a64d4aecdf8"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "group": "f0a6f550-b233-4dcf-9697-4ff7be04de02",
+   "hit": 2
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "necro-AB": {
+  "character_id": "17b9de88-9fc6-49ca-b46a-657b0e8097ce",
+  "canvas": [
+   72,
+   72
+  ],
+  "source": "pass1/necro-AB.png"
+ },
+ "shaman-A-fix": {
+  "character_id": "e7f2d39e-8121-4a26-a3fd-977b56fde409"
+ },
+ "hobgoblin-A": {
+  "character_id": "6622b315-04a0-4548-bca0-35e189c49bf5"
+ },
+ "_note": "hobgoblin frames recoloured by scripts/hob-helm.py"
+}

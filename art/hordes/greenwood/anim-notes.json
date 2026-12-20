@@ -1,0 +1,5 @@
+{
+ "wolf": {"name": "Dire Wolf"}, "orc": {"name": "Orc"}, "armored": {"name": "Ironclad"}, "troll": {"name": "Troll"},
+ "shaman": {"name": "Goblin Shaman"}, "necro": {"name": "Necromancer"}, "bat": {"name": "Fell Bat"},
+ "boarrider": {"name": "Boar Rider"}, "hobgoblin": {"name": "Hobgoblin Warchief"}, "rafter": {"name": "Raft Goblin"}
+}

@@ -1,0 +1,23 @@
+{
+ "character_id": "6e204090-4083-48b1-97e3-cc8f967b4b37",
+ "clips": {
+  "run": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 700,
+   "group": "776f08cf-5778-4017-924c-2bda31ae4fd4",
+   "note": "canvas 120 (SE) / 96 (S,N)"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "38e23be5-0a98-4f46-9a0a-f3bdaee986c3",
+   "hit": 3
+  }
+ }
+}

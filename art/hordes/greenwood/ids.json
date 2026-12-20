@@ -275,5 +275,47 @@
   "height": 41,
   "cost": 6,
   "note": "on a lashed-log raft"
+ },
+ "goblin-hooded-r2-1": {
+  "character_id": "91bedaee-ab7c-491f-b6fe-73ed2da5c389",
+  "canvas": [
+   48,
+   48
+  ],
+  "cost": 6,
+  "style": "Ysolde crop"
+ },
+ "goblin-hooded-r2-2": {
+  "character_id": "8cedca95-709c-4283-8057-9d294aa81ce5",
+  "canvas": [
+   48,
+   48
+  ],
+  "cost": 6,
+  "style": "goblin-A"
+ },
+ "goblin-bare-r2-1": {
+  "character_id": "cc5d7f0e-f8f7-405c-a4eb-11ee662c5d7e",
+  "canvas": [
+   48,
+   48
+  ],
+  "cost": 6,
+  "style": "Ysolde crop"
+ },
+ "goblin-bare-r2-2": {
+  "character_id": "372b0a5f-6527-4cbb-97c9-49f611d90ce3",
+  "canvas": [
+   48,
+   48
+  ],
+  "cost": 6,
+  "style": "goblin-A"
+ },
+ "goblin-A walk+attack test": {
+  "character_id": "281de2ff-ce64-415c-9e7c-80227243e44c",
+  "walk_group": "51dcdc93-76fd-44d1-9dac-4a60033f4860",
+  "attack_group": "f4a00114-92b9-4ca1-939c-891378632860",
+  "cost": 12
  }
 }
