@@ -16,7 +16,8 @@
    ],
    "ms": 1100,
    "group": "fa148ac3-02f0-4aaa-b5b0-f0493679e5cf",
-   "hit": 5
+   "hit": 5,
+   "note": "fix-troll.py: padded 16 px right (112 wide), club head stamped on frames 5,6"
   }
  }
 }

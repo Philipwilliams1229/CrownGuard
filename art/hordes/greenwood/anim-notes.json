@@ -1,5 +1,37 @@
 {
- "wolf": {"name": "Dire Wolf"}, "orc": {"name": "Orc"}, "armored": {"name": "Ironclad"}, "troll": {"name": "Troll"},
- "shaman": {"name": "Goblin Shaman"}, "necro": {"name": "Necromancer"}, "bat": {"name": "Fell Bat"},
- "boarrider": {"name": "Boar Rider"}, "hobgoblin": {"name": "Hobgoblin Warchief"}, "rafter": {"name": "Raft Goblin"}
+ "wolf": {
+  "name": "Dire Wolf",
+  "weak": "the bite's lunge is small (mostly the jaws and head)"
+ },
+ "orc": {
+  "name": "Orc"
+ },
+ "armored": {
+  "name": "Ironclad"
+ },
+ "troll": {
+  "name": "Troll"
+ },
+ "shaman": {
+  "name": "Goblin Shaman",
+  "weak": "his staff swat is short and plain (two smeared frames were cut out)"
+ },
+ "necro": {
+  "name": "Necromancer"
+ },
+ "bat": {
+  "name": "Fell Bat",
+  "weak": "from the front the wing comes back up in one quick frame"
+ },
+ "boarrider": {
+  "name": "Boar Rider"
+ },
+ "hobgoblin": {
+  "name": "Hobgoblin Warchief",
+  "weak": "the skull on his banner smears a little early in the attack; the helm lining is grey-blue"
+ },
+ "rafter": {
+  "name": "Raft Goblin",
+  "weak": "his stab is short: the second half of PixelLab's swing was unusable and was cut"
+ }
 }

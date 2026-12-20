@@ -42,6 +42,9 @@ for foe in foes:
         for d in c["dirs"]:
             files = sorted(glob.glob(str(HERE / "frames" / foe / clip / d / "frame_*.png")))
             if not files: continue
+            order = c.get("frames")  # a play order (list for every direction, or {dir: list}): originals untouched
+            if isinstance(order, dict): order = order.get(d)
+            if order: files = [files[i] for i in order]
             key = f"{foe}/{clip}/{d}"
             src, cw, ch, n = strip(files)
             data[key] = {"src": src, "w": cw, "h": ch, "n": n, "ms": c.get("ms", 800)}

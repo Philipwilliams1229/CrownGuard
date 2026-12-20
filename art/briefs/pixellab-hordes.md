@@ -160,4 +160,19 @@ picks. Cost: 211 generations (pilot 34, two Sonnet artists 60 + 103, the advisor
   rider changed only him and left the boar byte-identical (5 a try). So: fix a part with inpaint, merge two designs with
   the reference edit, recolour with a script. The account is shared: other sessions spent ~100 generations meanwhile, so
   read `get_balance` before and after and count your own from the ids files.
+- **Animations (same day; `art/hordes/greenwood/anim-brief.md`, frames in `art/hordes/greenwood/frames/<foe>/` with a
+  `manifest.json` each, page builder `anim-page.py` + `anim-notes.json`):** ten foes animated by three Sonnet artists in
+  ~7 minutes, ~140 generations, + a free fix pass. What worked: skeleton-v3 with a library `move` (`walk`, `stab`,
+  `chop`, `slash`, `arms_overhead`; `action_description` is still required) and ALL THREE views (south-east, south,
+  north) in one call so they share the motion (3 a direction); template `walking-8-frames` for a slow walk (plain
+  `walking` gives 6 frames); dog template for the wolf (`run`, `bite`); pixminimax (1 a direction) for custom characters
+  (bat, boar rider) and moves the skeleton has no move for (the war horn, a staff raised): those come on a bigger canvas
+  than the rotation. A picture that was EDITED becomes a character with `create_character_pro_flash` +
+  `first_frame_url` (rotations only, 1-2 generations); a recolour pick (bat, warchief helm) is animated on the original
+  and the same recolour script run on every frame. Failures: `stab` crouched and turned away in its second half
+  (twice), a fast `bash` at energy 1.2 smears, a skeleton `raise_weapon` held the staff flat, pixminimax paints slash
+  arcs and dirt the game should draw itself, a big swing can leave PixelLab's canvas. The Fable advisor fixed all six
+  weak clips with NO re-rolls: reorder frames in the manifest (`"frames": [...]`, originals untouched), drop bad frames,
+  pad the canvas and patch a cut club from a neighbouring frame, delete painted effects by distance / connected pieces
+  (scripts in `scripts/fix-*.py`, originals in `frames/<foe>/orig/`). Ask for the fix by script first.
 

@@ -6,15 +6,15 @@ all their poses and animations."
 
 | Foe | Pick | File |
 |---|---|---|
-| Goblin Raider | A restyled | pass1/goblin-A.png |
+| Goblin Raider | REOPENED by the owner: one hooded and one bare-headed (round 2: pass1/goblin-hooded-r2-*.png, goblin-bare-r2-*.png) | pending |
 | Dire Wolf | A restyled | pass1/wolf-A.png |
 | Orc | A restyled | pass1/orc-A.png |
 | Ironclad | A restyled | pass1/armored-A.png |
 | Troll | A restyled (the original A, not the advisor's fix) | pass1/troll-A.png |
 | Goblin Shaman | A, the advisor's fix | pass1/shaman-A-fix.png |
-| Necromancer | another pass: A's simple purple robes + B's green staff, face and hands | pass1/necro-AB.png (edit_image_pro_flash on A with B as reference; try2 kept) |
+| Necromancer | the merge, try 1 (owner: "new try 1") | pass1/necro-AB.png |
 | Fell Bat | A with the webbing purple, not pink | pass1/bat-A-purple.png (scripts/bat-purple.py) |
-| Boar Rider | A with the rider's head reworked and the lance in his hands | pass1/boarrider-A-try12.png (clearer fist, lance level) or -fix.png (= try13, lance couched down): inpaint of the rider only, the boar byte-identical |
+| Boar Rider | A with the rider's head reworked and the lance in his hands | pass1/boarrider-A-fix.png (owner: "fix 2") |
 | Hobgoblin Warchief | A fixed (helm lining greyed) | pass1/hobgoblin-A-fix.png |
 | Raft Goblin | A restyled | pass1/rafter-A.png |
 
