@@ -1394,6 +1394,16 @@ the owner's decisions and a 9-question report checklist. The owner's calls the s
 
 ## The world map rework (2026-12-11, owner request; PAINTED at noon, the FULL PAINT ordered 2026-12-15)
 
+**HAND-OFF (2026-12-20): the full paint is PAUSED; the owner is taking the map's art to PixelLab.** Where the map lives,
+for a fresh session: the layout (shape, regions, rivers, lakes, ranges, woods, places, all 60 stops in `pos`, the map's
+own chapter order in `story`, the boat legs in `boats`) is `concept/worldmap/layout-final.js` (approved; checks
+`node scripts/worldmap-check.mjs opt=final`, `worldmap-rivers.mjs`, `worldmap-downhill.mjs`); the procedural painter is
+`mapgen/` (bake with `scripts/worldmap-bake.cjs`, see "The world map rework" below); the latest picture of the whole
+continent is `art/briefs/ref/worldmap-handoff/continent-noon-2px.png` (2 px a map unit; `continent-noon-small.jpg`).
+What was done and what is open: the STATUS at the end of `art/briefs/worldmap-full-paint.md`, the style audit in
+`art/briefs/worldmap-style-bible.md`. The game itself still uses the old campaign map (`src/ui/CampaignMap.jsx`,
+mapArt.js); nothing in `src/` reads `mapgen/`.
+
 **START HERE (2026-12-15). The owner has ordered the full paint: "We are going for the full paint. All at once. I think
 its ready." The brief is `art/briefs/worldmap-full-paint.md`: read it before touching the map. It carries the
 owner's words to the lead, what is approved and must be kept, every rule the fix rounds taught, the known list of

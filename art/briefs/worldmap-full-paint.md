@@ -226,3 +226,14 @@ approved layout; usage running out (then commit, write exactly where you are at 
 
 (the lead of the full paint keeps this current: phase, what is done, what is next, anything declined and why)
 - 2026-12-15: brief written by the session that ran the nine fix rounds. Nothing of the full paint started.
+- 2026-12-15/20: PAUSED by the owner ("I'm gonna have pixel lab do this"): the full paint moves to PixelLab. Done before
+  the pause (all committed, branch `claude/blissful-hypatia-j11s2o`): the owner's two r9 notes (Thornmere one lake
+  feeding the Wolfrun and Thornbrook, Oakmere in three lobes feeding the Millrace; fen streams `thread: true` rise thin;
+  `worldmap-rivers.mjs` asks a lake source to suit its river: 18 / 0 bad; Kingshold's north ward one clean crossing),
+  three of the four open asks (the march square to Kingshold's south-west gate via a place `routes(R, W)` hook in
+  install.js, a track from the east gate to the march, fainter ruts; Ironmouth's west road NOT done), sprites take their
+  region's ink (world.js). Phase A: `art/briefs/worldmap-style-bible.md` (audit + recipes; its LAST section, the
+  advisor's corrections, overrides the rest) and `art/briefs/worldmap-fullpaint-artist.md` (the shared artist brief).
+  Wave 1 artists were started and stopped before changing any file. Nothing of Phases B-F is done; tiles still stale.
+  The map as it stands: `art/briefs/ref/worldmap-handoff/continent-noon-2px.png` (2 px a map unit, 3040 x 2860) and
+  `continent-noon-small.jpg`.
