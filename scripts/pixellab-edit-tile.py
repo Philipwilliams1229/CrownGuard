@@ -28,6 +28,10 @@ STYLE = ("Detailed pixel-art fantasy world map, high top-down view with a slight
  "One-pixel dark plum outlines, flat stepped shading, chunky readable detail, no text, no labels.")
 size = {"width": 512, "height": 512}
 which = sys.argv[1]
+if which.startswith("file:"):
+    _, src, name = which.split(":")
+    extra = " The left strip is already finished art: continue it seamlessly." if "overlap" in src else ""
+    run(name, {"method": "edit_with_text", "edit_images": [{"image": b64(src), "width": 512, "height": 512}], "image_size": size, "description": STYLE + extra, "seed": 7}); sys.exit()
 if which == "text":
     run("text", {"method": "edit_with_text", "edit_images": [{"image": b64("guide.png"), "width": 512, "height": 512}], "image_size": size, "description": STYLE, "seed": 7})
 else:

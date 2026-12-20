@@ -91,3 +91,13 @@ paint). Tool: `/v2/edit-images-v2` (Pro) at 512 x 512, the guide as the image to
 on the pink patches. Cost: 25 generations a tile (113 tiles at z4 ~2,800; the 36 z2 tiles were not priced).
 Found: the guides miss settle.js's villages and fields (they are not claims), so PixelLab puts houses only where the guide has
 pink. Not tested: seams between two neighbouring tiles.
+
+## Seam test (2026-12-20): 2_6 -> 3_6, the text look (the owner's pick)
+
+`seam_2_6-3_6_alone-vs-overlap.png`: left, 3_6 painted on its own (darker, other trees, a hard seam); right, 3_6 painted from
+an input whose left 96 px are 2_6's finished right edge and the rest 3_6's guide (`3_6_overlap-input.png`), with "the left
+strip is already finished art: continue it seamlessly": no visible seam. PixelLab kept that strip nearly as given (mean change
+3.3 / 255). So the run paints tiles in order with the finished neighbours' strips in the input (west, and north for later rows),
+keeps only the new part and cuts at the strip's edge. `scripts/pixellab-edit-tile.py file:<input.png>:<name>`.
+Cost with overlap: each call adds 416 new px a side (96 overlap), so about 160 calls at z4 (~4,000 generations, more than
+the balance) or about 40 at z2 (~1,000); a 48-px overlap at z4 is about 130 calls (~3,250).
