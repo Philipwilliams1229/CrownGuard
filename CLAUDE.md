@@ -1403,6 +1403,11 @@ continent is `art/briefs/ref/worldmap-handoff/continent-noon-2px.png` (2 px a ma
 What was done and what is open: the STATUS at the end of `art/briefs/worldmap-full-paint.md`, the style audit in
 `art/briefs/worldmap-style-bible.md`. The game itself still uses the old campaign map (`src/ui/CampaignMap.jsx`,
 mapArt.js); nothing in `src/` reads `mapgen/`.
+**PixelLab guides (2026-12-20):** `art/briefs/worldmap-pixellab.md` (the guides, how art comes back, the style to ask
+for). Flat colour-code guides of the layout in `art/briefs/ref/worldmap-guide/` (512-px tiles at 4 and 2 px a unit, overviews
+with the grid and stops, `legend.json`; `painted_z2/` = the current paint cut on the same z2 grid), made by `worldmap-guide.html`
++ `scripts/worldmap-guide.cjs` (BASE=http://127.0.0.1:5175/): the same world, lift, roads and woods as the paint, so a guide tile
+lines up with the painted tile of the same rect (checked on z2 2_2).
 
 **START HERE (2026-12-15). The owner has ordered the full paint: "We are going for the full paint. All at once. I think
 its ready." The brief is `art/briefs/worldmap-full-paint.md`: read it before touching the map. It carries the

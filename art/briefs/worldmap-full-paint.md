@@ -237,3 +237,4 @@ approved layout; usage running out (then commit, write exactly where you are at 
   Wave 1 artists were started and stopped before changing any file. Nothing of Phases B-F is done; tiles still stale.
   The map as it stands: `art/briefs/ref/worldmap-handoff/continent-noon-2px.png` (2 px a map unit, 3040 x 2860) and
   `continent-noon-small.jpg`.
+- 2026-12-20: guide images for PixelLab made (`art/briefs/worldmap-pixellab.md`, `art/briefs/ref/worldmap-guide/`). No painting.

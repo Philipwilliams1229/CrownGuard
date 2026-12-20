@@ -496,3 +496,10 @@ function woodsLayer(S, W) {
 register("woods", woodsLayer, "roads");
 export function install(M) { M.register("woods", woodsLayer, "roads"); }
 export { woodsLayer };
+
+// (2026-12-20, the PixelLab guides: worldmap-guide.html) the wood's density and kind at a point, from the same rule the
+// woods layer plants by, so a guide marks forest exactly where the painted map grows it. Read-only; paints nothing.
+export function woodGuide(W, x, y) {
+  const w = woodAt(W, prep(W), x, y);
+  return { dens: w.dens, kind: w.kind || DEF_KIND[w.reg] || "broadleaf" };
+}

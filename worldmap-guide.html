@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- The world map GUIDE (2026-12-20, for PixelLab): the same world as worldmap-bake.html (mapgen/install.js: routed
+     march, ways, places' claims, heights, the oblique lift), but every paint layer and sprite pass swapped for ONE flat
+     colour-code layer, so a guide window lines up pixel for pixel with the painted map's window of the same rect.
+     Colours: GUIDE below (the legend is written by scripts/worldmap-guide.cjs). Driven by that script: window.guide(win, px). -->
+<html><head><meta charset="utf-8"><title>world map guide</title>
+<style>body{background:#20242c;color:#e8e0c8;font-family:monospace;padding:12px}canvas{image-rendering:pixelated;max-width:100%}</style></head>
+<body><pre id="status">building the world…</pre><script type="module">
+const q = new URLSearchParams(location.search);
+const L = (await import(`/concept/worldmap/layout-final.js?t=${Date.now()}`)).default;
+const { setup } = await import(`/mapgen/install.js`);
+const { smooth, inPoly } = await import(`/concept/worldmap/kit.js`);
+const st = document.getElementById("status");
+const { W, M, notes } = await setup(L, { blend: "a" });
+
+// ---- the colour code (one flat colour a class; relief shades it a little so forms read) ----
+const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const GUIDE = {
+  deep: "#1f4f7a", shelf: "#3f8fb8", lake: "#3a86c8", river: "#3a86c8", glacier: "#a6dcee",
+  greenwood: "#78ac4c", crown: "#c4a060", hollow: "#7c8450", rime: "#e6eaf0", ash: "#5c5450",
+  rock: "#8a8890", snow: "#ffffff",
+  broadleaf: "#2e6a2a", pine: "#24543a", taiga: "#2a4a40", willow: "#5a7a3a", carr: "#4a6438", dead: "#5a5040",
+  march: "#b4282a", road: "#e6c46a", lane: "#d4a868", track: "#b08a5a", street: "#f2e2a8", causeway: "#c89a5a",
+  quay: "#9a7a5a", ford: "#7ac0d8", bridge: "#ff7a1e", place: "#d23cc0", town: "#ff40e0",
+};
+const C = Object.fromEntries(Object.entries(GUIDE).map(([k, v]) => [k, hex(v)]));
+const REG = ["crown", "rime", "hollow", "greenwood", "ash"];   // world.js RID order
+// a wood is a polygon (pts) or an ellipse (x, y, rx, ry)
+const woods = (L.woods || []).map((w) => { const p = w.pts ? smooth(w.pts, true, 6) : Array.from({ length: 32 }, (_, i) => [w.x + w.rx * Math.cos(i / 16 * Math.PI), w.y + w.ry * Math.sin(i / 16 * Math.PI)]); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { kind: w.kind, p, b: [x0, y0, x1, y1] }; });
+const woodAt = (x, y) => { for (const w of woods) if (x >= w.b[0] && x <= w.b[2] && y >= w.b[1] && y <= w.b[3] && inPoly(w.p, x, y)) return w.kind; return null; };
+// claimed ground = where a place, seat, town or stead stands (the regions' own claims are field and keep-out zones: left out)
+const claims = (W.claims || []).filter((c) => c.owner && !/^region:|^nosettle$|settle/.test(c.owner) && (c.pts || c.r));
+const claimAt = (x, y) => M.claimedBy({ claims }, x, y);
+const towns = (W.towns || []).filter((p) => p.x != null || p.at);
+const MAXH = W.maxH;
+
+function guideLayer(S) {
+  const { gw, gh, px } = S;
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    const k = j * gw + i, x = S.xs(i), y = S.ys(j);
+    let c;
+    if (!S.land[k]) c = S.depth[k] > 7 ? C.deep : C.shelf;
+    else if (S.kind[k] === M.WK.LAKE) c = C.lake;
+    else if (S.kind[k] === M.WK.RIVER) c = C.river;
+    if (S.land[k] && !c) {
+      if (S.glac[k] > 0) c = C.glacier;
+      else {
+        const reg = REG[S.region[k]] || "crown", hr = S.h[k] / MAXH, sl = S.slope[k];
+        if (sl > 1.1 && hr > 0.45) c = C.snow; else if (sl > 0.9) c = C.rock;
+        else { const wd = W.kit.woods.woodGuide(W, x, y); c = wd.dens >= 0.45 ? (C[wd.kind] || C.broadleaf) : C[reg]; }
+      }
+      // settlements, then ways, then the march on top
+      if (claimAt(x, y) !== null) c = mix(c, C.place, 0.7);
+      if (S.way[k] < Infinity && S.wayI[k] >= 0) { const w = W.ways[S.wayI[k]]; if (S.way[k] < Math.max(0.45, (w.hw || 0.7))) c = C[w.kind] || C.lane; }
+      if (S.road[k] < 1.5) c = C.march;
+      // relief: a light hillshade so heights read (water stays flat)
+      const L0 = Math.max(0.72, Math.min(1.12, 0.62 + 0.5 * S.light[k]));
+      S.rgb[k * 3] = Math.min(255, c[0] * L0); S.rgb[k * 3 + 1] = Math.min(255, c[1] * L0); S.rgb[k * 3 + 2] = Math.min(255, c[2] * L0);
+      continue;
+    }
+    S.rgb[k * 3] = c[0]; S.rgb[k * 3 + 1] = c[1]; S.rgb[k * 3 + 2] = c[2];
+  }
+  // bridges as bars over the water
+  for (const b of W.bridges || []) if (b.kind === "bridge" || b.kind === "causeway") {
+    const ux = Math.cos(b.ang), uy = Math.sin(b.ang), half = (b.len || b.span || 6) / 2, hw = b.hw || 1.2;
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+      const dx = S.xs(i) - b.x, dy = S.ys(j) - b.y, a = dx * ux + dy * uy, c2 = -dx * uy + dy * ux;
+      if (Math.abs(a) <= half && Math.abs(c2) <= hw) { const k = (j * gw + i) * 3, cc = b.kind === "bridge" ? C.bridge : C.causeway; S.rgb[k] = cc[0]; S.rgb[k + 1] = cc[1]; S.rgb[k + 2] = cc[2]; }
+    }
+  }
+}
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+// swap every paint layer and sprite pass for the guide (register replaces by name)
+for (const n of M.layers()) M.register(n, () => {});
+for (const n of M.spriters()) M.registerSprites(n, () => {});
+M.register("guide", guideLayer);
+
+const toCanvas = (r) => { const cv = document.createElement("canvas"); cv.width = r.w; cv.height = r.h; cv.getContext("2d").putImageData(new ImageData(r.data, r.w, r.h), 0, 0); return cv; };
+window.guide = (win, px = 4) => {
+  const r = M.paintWindow(W, win, px, "noon"), cv = toCanvas(r);
+  let open = 0; for (let o = 0; o < r.data.length; o += 4) if (r.data[o] !== C.deep[0] || r.data[o + 1] !== C.deep[1] || r.data[o + 2] !== C.deep[2]) open++;
+  return { b64: cv.toDataURL("image/png").slice(22), w: r.w, h: r.h, ms: r.ms, land: open / (r.w * r.h) };
+};
+// the overview: the whole guide at `px` a unit, the tile grid (`u` units a tile) with each tile's name, and every stop
+// (a dot where its marker stands on the lifted map, the chapter's colour, its number)
+window.overview = (px, u, names) => {
+  const r = M.paintWindow(W, [0, 0, L.size.w, L.size.h], px, "noon"), cv = toCanvas(r), g = cv.getContext("2d");
+  g.strokeStyle = "rgba(0,0,0,0.55)"; g.lineWidth = 1; g.font = "bold 11px monospace";
+  for (let x = 0; x <= L.size.w; x += u) { g.beginPath(); g.moveTo(x * px + 0.5, 0); g.lineTo(x * px + 0.5, r.h); g.stroke(); }
+  for (let y = 0; y <= L.size.h; y += u) { g.beginPath(); g.moveTo(0, y * px + 0.5); g.lineTo(r.w, y * px + 0.5); g.stroke(); }
+  for (const t of names) { g.fillStyle = t.land > 0.002 ? "#000" : "rgba(0,0,0,0.3)"; g.fillText(t.name, t.x * px + 3, t.y * px + 12); }
+  const CH = { greenwood: "#ffe14a", rime: "#40e0ff", hollow: "#c080ff", iron: "#ff5a3a" };
+  for (const s of W.stops) {
+    const sy = s.y - W.heightAt(s.x, s.y) * W.LIFT;
+    g.fillStyle = "#000"; g.beginPath(); g.arc(s.x * px, sy * px, 4, 0, 7); g.fill();
+    g.fillStyle = CH[s.ch] || "#fff"; g.beginPath(); g.arc(s.x * px, sy * px, 3, 0, 7); g.fill();
+  }
+  return { b64: cv.toDataURL("image/png").slice(22), w: r.w, h: r.h };
+};
+// where a world point lands on the painted (lifted) map, in map units: the stops' and towns' screen spots
+window.lifted = (x, y) => [x, y - W.heightAt(x, y) * W.LIFT];
+window.stops = () => W.stops.map((s) => ({ ...s, sy: s.y - W.heightAt(s.x, s.y) * W.LIFT }));
+window.legend = () => GUIDE;
+window.world_claims = () => W.claims || [];
+st.textContent = `guide ready; ${notes.join("; ")}`; window.READY = true;
+</script></body></html>
