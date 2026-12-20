@@ -122,4 +122,34 @@ road), gryphon (Gryphon Knight, flies), unhorsed (Unhorsed Knight: the cavalier'
 
 ## Lessons (each chapter's session adds here)
 
-(none yet)
+### The Greenwood, first pass (2026-12-20)
+Status: 11 foes x A/B in `art/hordes/greenwood/pass1/` (ids and prompts in `ids.json`, today's figures in `today/`, the
+artists' brief `artist-brief.md`, page builder `page.py` + `notes.json`). Private Artifact "Crownguard: the Greenwood
+horde redone in the heroes' style (first look)" (slug 371c4e8e-3266-4175-bc5c-6fc96972b2a4). Awaiting the owner's
+picks. Cost: 211 generations (pilot 34, two Sonnet artists 60 + 103, the advisor's fix pass 22; 3,192 left).
+- **Tool: `create_character_pro_flash`**, 6 a try (it always draws 8 views; there is no one-direction option; take
+  `south-east` from the ZIP). It matched the heroes' look well on the FIRST try for 18 of 22 pictures.
+  `create_image_pro_from_style` (10 for 16 candidates at 64) was rejected: it ignores the asked size (every goblin
+  ~58 px, filling the canvas) and came out darker and muddier.
+- **Downloads:** the rotation URLs on backblaze.pixellab.ai are BLOCKED from a cloud session; use
+  `https://api.pixellab.ai/mcp/characters/<id>/download` (ZIP, `<state>/rotations/south-east.png`).
+- **Size: the canvas sets it, loosely.** Never write a pixel height in the prompt. The figure fills ~70-91% of the
+  canvas height depending on the creature (goblin 48 -> 41, orc/ironclad 64 -> 56-60, necro 72 -> 65, hobgoblin 88 ->
+  80, troll 84 -> 68-76 but 96 -> 54!). Canvases come back SQUARE whatever you ask (80x48 -> 80x80). Most pictures
+  ended 10-20% taller than today's, the wolf 30% (a three-quarter wolf is short and tall). Accept it for a design pass;
+  for a build, measure each foe's fill and set canvas = target / fill.
+- **The style image must fit inside the canvas:** crop a hero (Ysolde's upper body 44x44 for small canvases).
+- **Prompt rules that worked:** the weapon "held forward in the near right fist, clearly visible" (else it hides
+  behind the body in south-east); "standing with feet under the hips"; end with "Dark fantasy with bright saturated
+  colours, one-pixel dark navy outline, lit from the upper left". Busy B concepts (a skull helm) read badly; one clear
+  idea per foe reads.
+- **Goblin-kin and heavies drift toward the hero's proportions** when the style image is a hero: the shaman lost his
+  big goblin head and the troll shrank into a dwarf. The advisor's fix worked first try: use one of OUR OWN finished
+  pass pictures as the style image (goblin-A for the shaman, orc-A for the troll) and lead the prompt with the
+  silhouette ("very big head, a third of his height"; "wider than tall, gorilla build, hump higher than the head").
+- **Small recolours: do them with a script, not `edit_image_pro_flash`** (5 a try): the edit either changed nothing or
+  damaged other parts (hobgoblin horn, skin). A colour PixelLab drew wrong on the shape it meant (a horn in skin tone)
+  cannot be fixed by recolouring; regenerate.
+- **Watch for blue + gold** (the player's colours) in helmets and trim: PixelLab adds it from the hero style image.
+- Two Sonnet artists, 5 foes each, finished in ~5-7 minutes each with 3 jobs running apiece. They checked at 4x only:
+  the lead's 1x and side-by-side look found the weak ones.

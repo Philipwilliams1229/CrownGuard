@@ -1,0 +1,121 @@
+{
+ "shaman-A": {
+  "character_id": "ea6584d0-a91c-4374-9384-a3cee6724307",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 44,
+  "cost": 6
+ },
+ "shaman-B": {
+  "character_id": "e8e5ce5e-8ee3-41c8-ad79-5b2c575ae2b6",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 47,
+  "cost": 6
+ },
+ "necro-A": {
+  "character_id": "ffaeb675-49d5-4c57-a2d1-302813520a3d",
+  "canvas": [
+   72,
+   72
+  ],
+  "height": 65,
+  "cost": 6
+ },
+ "necro-B": {
+  "character_id": "237c2bd6-0897-4cbb-b2dd-1be33d5f37c0",
+  "canvas": [
+   72,
+   72
+  ],
+  "height": 67,
+  "cost": 6
+ },
+ "bat-A": {
+  "character_id": "cb00f1be-ab0c-4658-8084-00a1f2b73a73",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 39,
+  "cost": 6
+ },
+ "bat-B": {
+  "character_id": "a2ffb415-fcc7-445d-9e4a-0ad8e9437baa",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 34,
+  "cost": 6
+ },
+ "hobgoblin-A": {
+  "character_id": "6622b315-04a0-4548-bca0-35e189c49bf5",
+  "canvas": [
+   88,
+   88
+  ],
+  "height": 80,
+  "cost": 6
+ },
+ "hobgoblin-B": {
+  "character_id": "60ed08ad-a808-4d49-99a3-528b1e82eaa2",
+  "canvas": [
+   88,
+   88
+  ],
+  "height": 79,
+  "cost": 6
+ },
+ "rafter-A": {
+  "character_id": "ba96b59a-b15c-4561-872a-0a06a334afdd",
+  "canvas": [
+   44,
+   44
+  ],
+  "height": 42,
+  "cost": 6
+ },
+ "rafter-B": {
+  "character_id": "17b37cec-b831-4b13-96fa-94bd56494b60",
+  "canvas": [
+   44,
+   44
+  ],
+  "height": 41,
+  "cost": 6,
+  "note": "on a lashed-log raft"
+ },
+ "shaman-A-fix": {
+  "character_id": "e7f2d39e-8121-4a26-a3fd-977b56fde409",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 47,
+  "cost": 6
+ },
+ "troll-A-fix": {
+  "character_id": "8f467d8d-e48d-4155-8a2f-65d229030814",
+  "canvas": [
+   84,
+   84
+  ],
+  "height": 68,
+  "cost": 6
+ },
+ "hobgoblin-A-fix": {
+  "note": "script recolour of blue helm lining to greys on hobgoblin-A.png; PixelLab edit kept as hobgoblin-A-fix-edit.png",
+  "image_id": "38b00130-34db-51c7-9f19-e2dbd90139de",
+  "cost": 5
+ },
+ "hobgoblin-B-fix": {
+  "note": "script repaint of pale forearm to skin yellow-green; PixelLab edit kept as hobgoblin-B-fix-edit.png",
+  "image_id": "8ce22b0a-6439-5bcb-9b88-773445975230",
+  "cost": 5
+ }
+}

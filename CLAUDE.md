@@ -673,6 +673,15 @@ rough: the long robe), idle A with her hair hanging and her face copied back, th
 (art/heroes/ysolde-pixellab/options/notes2/); Osric's mace swings in his front walk (B). A shared file change (pixrigs.js `hit` / `legacy`
 lines, the build scripts, sheetfig.js) goes through the manager.
 
+## The hordes redone with PixelLab (2026-12-20, owner: "Greenwood vale first, then rimewater, then hallowfen, then iron marches")
+
+One session a chapter, in that order; the brief, the owner's answers and every session's lessons are in
+`art/briefs/pixellab-hordes.md`. **The Greenwood's first pass is done** (11 foes, an A "ours, restyled" and a B
+"fresh take" each, south-east view, `create_character_pro_flash`; files `art/hordes/greenwood/`; private Artifact
+"Crownguard: the Greenwood horde redone in the heroes' style (first look)", slug
+371c4e8e-3266-4175-bc5c-6fc96972b2a4). Awaiting the owner's answer: which foes meet the standard, which go to three
+tries. Nothing in `src/`.
+
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 
 All five heroes were signed off in their own sessions (Aldric, Wren, Osric, Hale, Ysolde; finals `concept/hero-rig-<hero>.js`

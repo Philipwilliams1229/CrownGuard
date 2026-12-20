@@ -1,0 +1,129 @@
+{
+ "title": "Crownguard: the Greenwood horde redone in the heroes' style (first look)",
+ "intro": "Each of the eleven Greenwood foes drawn twice in PixelLab, in the same style as the five new heroes. <b>A</b> keeps today's look (shape, weapon, colours), redrawn. <b>B</b> is a fresh take on the same foe. Each picture is shown enlarged and, under it, at true size (as on the board), with today's figure first and Sir Aldric at the end for size. Side view only, standing still; nothing here is in the game yet. Where a picture had a weak spot, our advisor suggested a fix and both are shown. <b>Sizes:</b> PixelLab does not hit an exact height, so most come out 10-20% taller than today's (the wolf about 30%, and the troll not yet clearly bigger than the orc). That is fixed when a picked design is built for the game.",
+ "foes": [
+  {
+   "id": "goblin",
+   "name": "Goblin Raider",
+   "today": [
+    "goblin",
+    "goblin-bare"
+   ],
+   "A": "The hooded raider: knife and round shield.",
+   "B": "A red bandana, a cleaver and a spiked buckler, brighter cloth."
+  },
+  {
+   "id": "wolf",
+   "name": "Dire Wolf",
+   "A": "The grey wolf, snarling.",
+   "B": "Silver-white with red war paint and a studded collar.",
+   "weak": {
+    "A": "about 30% taller and shorter-bodied than today's (the turned view)",
+    "B": "same size issue"
+   }
+  },
+  {
+   "id": "orc",
+   "name": "Orc",
+   "A": "Fur collar, topknot, tusks, the bearded axe.",
+   "B": "Red war paint, a yellow crest, spiked iron shoulders, a double axe."
+  },
+  {
+   "id": "armored",
+   "name": "Ironclad",
+   "A": "Riveted plate, pot helm, kite shield and falchion.",
+   "B": "Red enamelled plate, horned helm, skull shield, a spiked mace.",
+   "weak": {
+    "A": "the plate reads grey and dark; the tusks and green skin hardly show"
+   }
+  },
+  {
+   "id": "troll",
+   "name": "Troll",
+   "A": "Pale belly, bone necklace, a club.",
+   "B": "Teal skin with orange lichen and mushrooms, a spiked club.",
+   "weak": {
+    "A": "muddy, small, no hump: reads as a hunched dwarf"
+   },
+   "extra": [
+    [
+     "troll-A-fix",
+     "A, the advisor's fix: bigger, brighter, a hump"
+    ]
+   ]
+  },
+  {
+   "id": "shaman",
+   "name": "Goblin Shaman",
+   "A": "Red-brown robe with gold trim, staff with a teal orb.",
+   "B": "Patchwork robe, a feather headdress, an orb in a bone cage.",
+   "weak": {
+    "A": "lost the goblin's big head; the three feathers don't read"
+   },
+   "extra": [
+    [
+     "shaman-A-fix",
+     "A, the advisor's fix: the goblin head and three feathers back"
+    ]
+   ]
+  },
+  {
+   "id": "necro",
+   "name": "Necromancer",
+   "A": "The violet cowl and the staff with a violet shard.",
+   "B": "A horned skull face, a plum robe, green witch-fire.",
+   "weak": {
+    "A": "the face is a dark blur; small white scraps at the hem"
+   }
+  },
+  {
+   "id": "bat",
+   "name": "Fell Bat (in flight)",
+   "A": "Grey with pink wings, red eyes.",
+   "B": "Red and violet wings, yellow eyes.",
+   "weak": {
+    "A": "taller than today's (the raised wing)"
+   }
+  },
+  {
+   "id": "boarrider",
+   "name": "Boar Rider",
+   "A": "A goblin lancer on a brown boar.",
+   "B": "A painted, armoured boar; the lance level with a red pennant.",
+   "weak": {
+    "A": "the lance head is broad, more a spear"
+   }
+  },
+  {
+   "id": "hobgoblin",
+   "name": "Hobgoblin Warchief",
+   "A": "Horned helm, fur mantle, red sash, the totem banner.",
+   "B": "Spiked black helm, violet cloak, a skull and red-flag banner.",
+   "weak": {
+    "A": "blue and gold in the helm (your colours, not the horde's); the war horn at his hip is unclear",
+    "B": "the war horn in his hand reads like a pink arm"
+   },
+   "extra": [
+    [
+     "hobgoblin-A-fix",
+     "A fixed: helm lining greyed (still a little cool)"
+    ],
+    [
+     "hobgoblin-B-fix",
+     "B fixed: the pink shape painted as his hand"
+    ]
+   ]
+  },
+  {
+   "id": "rafter",
+   "name": "Raft Goblin",
+   "A": "The bare-headed goblin with his long spear (no raft, as today).",
+   "B": "Standing on a small log raft, poling with the spear.",
+   "weak": {
+    "A": "about 20% taller than today's",
+    "B": "busy at true size; the goblin himself is small on the raft"
+   }
+  }
+ ],
+ "ask": "Which foes meet your standard as they are, and which go to three tries?"
+}

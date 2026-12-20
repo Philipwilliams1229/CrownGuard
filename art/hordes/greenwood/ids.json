@@ -1,0 +1,279 @@
+{
+ "goblin-A-try64": {
+  "character_id": "c1658af2-dd7a-42cf-99c8-bc742a92a1f2",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 47,
+  "cost": 6,
+  "note": "too tall at 64 canvas"
+ },
+ "goblin-A": {
+  "character_id": "281de2ff-ce64-415c-9e7c-80227243e44c",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 41,
+  "cost": 6
+ },
+ "goblin-B-try1": {
+  "character_id": "9d5f5b24-5a63-41d8-9adf-96723bfd01ba",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 45,
+  "cost": 6,
+  "note": "skull helm read badly, cleaver hidden"
+ },
+ "goblin-B": {
+  "character_id": "f722226e-5778-45df-ab8a-a496ea58b89c",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 39,
+  "cost": 6
+ },
+ "goblin-style-test": {
+  "job_id": "094a2c4a-34ff-4519-a735-c651f42fa3c1",
+  "tool": "create_image_pro_from_style",
+  "cost": 10,
+  "note": "16 candidates, all ~58 tall and darker: rejected"
+ },
+ "wolf-A": {
+  "character_id": "084022a2-e73f-4c14-a41c-14ef19081e2f",
+  "canvas": [
+   80,
+   80
+  ],
+  "height": 41,
+  "cost": 6,
+  "note": "asked 80x48 dog; PixelLab made it square"
+ },
+ "wolf-A-try2": {
+  "character_id": "492f87c8-a19c-4bf9-a268-50c6f3e97f10",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 51,
+  "cost": 6,
+  "note": "faces camera, tall"
+ },
+ "wolf-A-try3": {
+  "character_id": "324bedfa-abb9-42e4-bf51-8c849af1a36a",
+  "canvas": [
+   96,
+   96
+  ],
+  "height": 49,
+  "cost": 7,
+  "note": "good snarl but tall"
+ },
+ "wolf-B": {
+  "character_id": "ecd0cb78-6351-4296-b5d5-8582c892a7cc",
+  "canvas": [
+   80,
+   80
+  ],
+  "height": 41,
+  "cost": 6
+ },
+ "orc-A": {
+  "character_id": "cb1fcf18-dc2a-479c-8e0c-a96623edfb63",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 56,
+  "cost": 6
+ },
+ "orc-B": {
+  "character_id": "772973ac-a682-4f48-ae9a-f43b495e6b3f",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 59,
+  "cost": 6
+ },
+ "armored-A": {
+  "character_id": "1650ba08-140c-4dd4-901f-b7ac7ad76e36",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 57,
+  "cost": 6
+ },
+ "armored-B": {
+  "character_id": "ee4166e1-5ef9-4360-8a80-d9f4ac90e98e",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 60,
+  "cost": 6
+ },
+ "troll-A": {
+  "character_id": "b60bed97-3858-47cb-a493-054424c3bb6e",
+  "canvas": [
+   84,
+   84
+  ],
+  "height": 59,
+  "cost": 6,
+  "note": "asked 80x84, square result; muddy olive, no hump"
+ },
+ "troll-A-try2": {
+  "character_id": "3641ea72-f242-4632-a7ba-f2748793b812",
+  "canvas": [
+   96,
+   96
+  ],
+  "height": 54,
+  "cost": 7,
+  "note": "brighter but smaller"
+ },
+ "troll-B": {
+  "character_id": "e670e021-3069-48ed-89d8-2b1a87f0065c",
+  "canvas": [
+   84,
+   84
+  ],
+  "height": 76,
+  "cost": 6
+ },
+ "troll-B-try1": {
+  "character_id": "d97ea9fd-f6c8-4cca-b0f2-c4be76add41f",
+  "canvas": [
+   84,
+   84
+  ],
+  "height": 73,
+  "cost": 6,
+  "note": "face hidden by bone necklace"
+ },
+ "boarrider-A": {
+  "character_id": "4b6f4c78-b280-4d34-a090-58330b115ea4",
+  "canvas": [
+   96,
+   96
+  ],
+  "height": 62,
+  "cost": 7
+ },
+ "boarrider-B": {
+  "character_id": "c9cb83b3-710d-4fde-9502-84c896d98e7c",
+  "canvas": [
+   96,
+   96
+  ],
+  "height": 58,
+  "cost": 7
+ },
+ "boarrider-B-try1": {
+  "character_id": "31348b46-3696-47e8-9c71-905430a24fa7",
+  "canvas": [
+   96,
+   96
+  ],
+  "height": 62,
+  "cost": 7,
+  "note": "lance pointed up"
+ },
+ "shaman-A": {
+  "character_id": "ea6584d0-a91c-4374-9384-a3cee6724307",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 44,
+  "cost": 6
+ },
+ "shaman-B": {
+  "character_id": "e8e5ce5e-8ee3-41c8-ad79-5b2c575ae2b6",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 47,
+  "cost": 6
+ },
+ "necro-A": {
+  "character_id": "ffaeb675-49d5-4c57-a2d1-302813520a3d",
+  "canvas": [
+   72,
+   72
+  ],
+  "height": 65,
+  "cost": 6
+ },
+ "necro-B": {
+  "character_id": "237c2bd6-0897-4cbb-b2dd-1be33d5f37c0",
+  "canvas": [
+   72,
+   72
+  ],
+  "height": 67,
+  "cost": 6
+ },
+ "bat-A": {
+  "character_id": "cb00f1be-ab0c-4658-8084-00a1f2b73a73",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 39,
+  "cost": 6
+ },
+ "bat-B": {
+  "character_id": "a2ffb415-fcc7-445d-9e4a-0ad8e9437baa",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 34,
+  "cost": 6
+ },
+ "hobgoblin-A": {
+  "character_id": "6622b315-04a0-4548-bca0-35e189c49bf5",
+  "canvas": [
+   88,
+   88
+  ],
+  "height": 80,
+  "cost": 6
+ },
+ "hobgoblin-B": {
+  "character_id": "60ed08ad-a808-4d49-99a3-528b1e82eaa2",
+  "canvas": [
+   88,
+   88
+  ],
+  "height": 79,
+  "cost": 6
+ },
+ "rafter-A": {
+  "character_id": "ba96b59a-b15c-4561-872a-0a06a334afdd",
+  "canvas": [
+   44,
+   44
+  ],
+  "height": 42,
+  "cost": 6
+ },
+ "rafter-B": {
+  "character_id": "17b37cec-b831-4b13-96fa-94bd56494b60",
+  "canvas": [
+   44,
+   44
+  ],
+  "height": 41,
+  "cost": 6,
+  "note": "on a lashed-log raft"
+ }
+}

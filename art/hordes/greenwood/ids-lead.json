@@ -1,0 +1,7 @@
+{
+  "goblin-A-try64": { "character_id": "c1658af2-dd7a-42cf-99c8-bc742a92a1f2", "canvas": [64,64], "height": 47, "cost": 6, "note": "too tall at 64 canvas" },
+  "goblin-A": { "character_id": "281de2ff-ce64-415c-9e7c-80227243e44c", "canvas": [48,48], "height": 41, "cost": 6 },
+  "goblin-B-try1": { "character_id": "9d5f5b24-5a63-41d8-9adf-96723bfd01ba", "canvas": [48,48], "height": 45, "cost": 6, "note": "skull helm read badly, cleaver hidden" },
+  "goblin-B": { "character_id": "f722226e-5778-45df-ab8a-a496ea58b89c", "canvas": [48,48], "height": 39, "cost": 6 },
+  "goblin-style-test": { "job_id": "094a2c4a-34ff-4519-a735-c651f42fa3c1", "tool": "create_image_pro_from_style", "cost": 10, "note": "16 candidates, all ~58 tall and darker: rejected" }
+}
