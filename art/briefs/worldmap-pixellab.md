@@ -82,3 +82,12 @@ below plus "follow the colour guide exactly".
 Approved designs to match, not redesign (see the full-paint brief's KEEP list): the continent's shape, the plateau as
 steps, Kingshold, the Throne of Dust, the Marshal's Wall and the Kingsgate wall, Wightwood. The current paint,
 `art/briefs/ref/worldmap-handoff/continent-noon-2px.png`, is the best reference for what each place looks like.
+
+## First try (2026-12-20): Greenwood tile z4 2_6
+
+`art/briefs/ref/worldmap-pixellab-try/` (sheet: guide | current paint / PixelLab from text | PixelLab matching the current
+paint). Tool: `/v2/edit-images-v2` (Pro) at 512 x 512, the guide as the image to edit; `scripts/pixellab-edit-tile.py text|ref`
+(run from a folder holding guide.png and painted.png). Both kept the layout: road, river, bridge, ponds, forest edge, villages
+on the pink patches. Cost: 25 generations a tile (113 tiles at z4 ~2,800; the 36 z2 tiles were not priced).
+Found: the guides miss settle.js's villages and fields (they are not claims), so PixelLab puts houses only where the guide has
+pink. Not tested: seams between two neighbouring tiles.
