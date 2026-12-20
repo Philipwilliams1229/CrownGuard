@@ -44,12 +44,20 @@ def cell(src, wh, label, note="", weak=""):
 
 
 rows = []
+if notes.get("lineup"):  # one row: the picked figures side by side, a hero at the end
+    cells = []
+    for name, lab in notes["lineup"]["pics"]:
+        src, wh = pic(HERE / "pass1" / f"{name}.png")
+        cells.append(cell(src, wh, lab, ""))
+    cells.append(cell(hero_src, hero_wh, "Sir Aldric, for size", ""))
+    rows.append(f'<section><h2>{html.escape(notes["lineup"]["title"])}</h2><div class="row">{"".join(cells)}</div></section>')
 for f in notes["foes"]:
     cells = []
-    for t in f.get("today", [f["id"]]):
+    for t in f.get("today", [f["id"]]) if f.get("showToday", True) else []:
         src, wh = pic(HERE / "today" / f"{t}.png")
         cells.append(cell(src, wh, "Today" + (" (bare head)" if t.endswith("bare") else ""), ""))
     for k, lab in (("A", "A: ours, restyled"), ("B", "B: fresh take")):
+        if k in f.get("skip", []): continue
         p = HERE / "pass1" / f"{f['id']}-{k}.png"
         if p.exists():
             src, wh = pic(p)

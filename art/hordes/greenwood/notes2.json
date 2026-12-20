@@ -1,0 +1,19 @@
+{
+  "title": "Crownguard: the Greenwood horde, your picks and the three fixes",
+  "intro": "Your picks from the first look, all eleven side by side, then the three you asked to change. Each picture is shown enlarged and, under it, at true size. Still side view only; nothing is in the game yet.",
+  "lineup": { "title": "The eleven you picked (with the fixes below)", "pics": [
+    ["goblin-A", "Goblin Raider"], ["wolf-A", "Dire Wolf"], ["orc-A", "Orc"], ["armored-A", "Ironclad"], ["troll-A", "Troll"],
+    ["shaman-A-fix", "Goblin Shaman"], ["necro-AB", "Necromancer (new)"], ["bat-A-purple", "Fell Bat (purple wings)"],
+    ["boarrider-A-try12", "Boar Rider (fixed)"], ["hobgoblin-A-fix", "Hobgoblin Warchief"], ["rafter-A", "Raft Goblin"] ] },
+  "foes": [
+    { "id": "necro", "name": "Necromancer: A's purple robes with B's staff, face and hands",
+      "extra": [["necro-AB", "New: try 1 (our pick)"], ["necro-AB-try2", "New: try 2"]],
+      "weak": { } , "A": "Before: the robes you liked.", "B": "Before: the staff, face and hands you liked." },
+    { "id": "bat", "name": "Fell Bat: purple webbing instead of pink", "skip": ["B"],
+      "A": "Before.", "extra": [["bat-A-purple", "After: purple webbing"]] },
+    { "id": "boarrider", "name": "Boar Rider: the rider's head redone, the lance in his hand", "skip": ["B"],
+      "A": "Before. The boar is kept exactly as it was in both fixes.",
+      "extra": [["boarrider-A-try12", "Fix 1: clearer fist, lance level"], ["boarrider-A-fix", "Fix 2: lance couched, pointing down (the fist is a little softer)"]] }
+  ],
+  "ask": "Are these three right now? If so, next is every pose and animation for all eleven."
+}

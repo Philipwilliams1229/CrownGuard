@@ -1,0 +1,4 @@
+{"boarrider-A-try11":{"job":"60d191a7-3e74-481f-9843-d2a0a891322e","tool":"inpaint_image_pro_flash","mask":[34,14,44,28],"seed":11,"cost":5},
+"boarrider-A-try12":{"job":"bbd52134-e8fd-4401-855f-8050d3064f0a","tool":"inpaint_image_pro_flash","mask":[34,14,44,28],"seed":12,"cost":5},
+"boarrider-A-try13":{"job":"a93d3ee5-1757-4df1-82bf-99567e60fa2b","tool":"inpaint on try12","mask":[36,28,42,14],"seed":13,"cost":5,"note":"= boarrider-A-fix.png"},
+"source_upload":"upload:3c0bc4ef-37ee-470b-8a7b-3ddcabcf4673"}

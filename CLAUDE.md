@@ -679,8 +679,10 @@ One session a chapter, in that order; the brief, the owner's answers and every s
 `art/briefs/pixellab-hordes.md`. **The Greenwood's first pass is done** (11 foes, an A "ours, restyled" and a B
 "fresh take" each, south-east view, `create_character_pro_flash`; files `art/hordes/greenwood/`; private Artifact
 "Crownguard: the Greenwood horde redone in the heroes' style (first look)", slug
-371c4e8e-3266-4175-bc5c-6fc96972b2a4). Awaiting the owner's answer: which foes meet the standard, which go to three
-tries. Nothing in `src/`.
+371c4e8e-3266-4175-bc5c-6fc96972b2a4). The owner picked A for nearly all and asked three fixes (necromancer merge,
+purple bat wings, the boar rider's head and lance): `art/hordes/greenwood/PICKS.md`, shown on the private Artifact
+"Crownguard: the Greenwood horde, your picks and the three fixes" (slug 927661a3-9f53-4496-aba5-48370205b39e).
+Next, once the owner approves them: every pose and animation for the eleven. Nothing in `src/`.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 

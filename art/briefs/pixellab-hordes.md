@@ -153,3 +153,11 @@ picks. Cost: 211 generations (pilot 34, two Sonnet artists 60 + 103, the advisor
 - **Watch for blue + gold** (the player's colours) in helmets and trim: PixelLab adds it from the hero style image.
 - Two Sonnet artists, 5 foes each, finished in ~5-7 minutes each with 3 jobs running apiece. They checked at 4x only:
   the lead's 1x and side-by-side look found the weak ones.
+- **The owner's picks (same day):** A "ours, restyled" for almost all; three fixes (art/hordes/greenwood/PICKS.md).
+  What worked for fixes, 25 generations in all: a pink-to-purple recolour by a free script (`scripts/bat-purple.py`);
+  `edit_image_pro_flash` in REFERENCE mode (the picture to keep as the source, the other picture as the reference) merged
+  A's robe with B's staff, face and hands on the first try (5 a try); `inpaint_image_pro_flash` on a rectangle round the
+  rider changed only him and left the boar byte-identical (5 a try). So: fix a part with inpaint, merge two designs with
+  the reference edit, recolour with a script. The account is shared: other sessions spent ~100 generations meanwhile, so
+  read `get_balance` before and after and count your own from the ids files.
+

@@ -1,0 +1,5 @@
+{
+ "necro-AB-try1": {"edit_job":"de3787ca-3744-4b0b-8912-1260c2fa06e1","source":"necro-A (upload bd18b074), reference necro-B (upload 4ad1c5c2)","method":"edit_image_pro_flash reference, seed 0","canvas":[72,72],"height":68,"cost":5},
+ "necro-AB-try2": {"edit_job":"df2005c3-2e4f-48cf-a618-8d9f379877da","method":"edit_image_pro_flash reference, seed 7","canvas":[72,72],"height":68,"cost":5},
+ "best": "necro-AB-try1 (copied to pass1/necro-AB.png)"
+}
