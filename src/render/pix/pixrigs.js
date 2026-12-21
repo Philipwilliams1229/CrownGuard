@@ -348,6 +348,31 @@ Object.assign(NEW_HEROES, {
   boarrider: sheetFoe("gw-boarrider", gw_boarrider, { ...blow(3, 8), per: 2.9 }),
   bat: sheetFoe("gw-bat", gw_bat, { ...blow(4, 8), fx: false }),
 });
+// The Hollowfen horde redone with PixelLab (owner, 2026-12-21: "approved iron marches and hallowfen"; art/hordes/hollow/PICKS.md):
+// the same road as the Greenwood's above (scripts/build-hollow-horde.sh -> ./newfoes/hl_<foe>.js, art/hordes/hollow/game/*.json;
+// an attack's anchor is the walk's, moved to where its frame 0 overlays the walk: art/hordes/hollow/scripts/anchor.py).
+// The Barrow Archer's attack clip is its shoot (loose at frame 7 of 12; its arrow leaves the drawn bow: muzzles.js
+// "bonesheet"). The Gravecaller's toll swings the bell out at frame 6 of 10, on the summons. Left old: the Hollow King.
+import hl_skeleton from "./newfoes/hl_skeleton.js";
+import hl_ghoul from "./newfoes/hl_ghoul.js";
+import hl_bonearcher from "./newfoes/hl_bonearcher.js";
+import hl_wraith from "./newfoes/hl_wraith.js";
+import hl_wight from "./newfoes/hl_wight.js";
+import hl_ghast from "./newfoes/hl_ghast.js";
+import hl_crypt from "./newfoes/hl_crypt.js";
+import hl_gravecaller from "./newfoes/hl_gravecaller.js";
+import hl_amalgam from "./newfoes/hl_amalgam.js";
+Object.assign(NEW_HEROES, {
+  skeleton: sheetFoe("hl-skeleton", hl_skeleton, { ...blow(5, 10), per: 3.5 }),
+  ghoul: sheetFoe("hl-ghoul", hl_ghoul, { ...blow(5, 8), per: 3.35 }),
+  bonearcher: sheetFoe("hl-bonearcher", hl_bonearcher, { ...blow(7, 12), per: 3.7 }),
+  wraith: sheetFoe("hl-wraith", hl_wraith, { ...blow(6, 12) }),
+  wight: sheetFoe("hl-wight", hl_wight, { ...blow(5, 12) }),
+  ghast: sheetFoe("hl-ghast", hl_ghast, { ...blow(3, 12), per: 4.7 }),
+  crypt: sheetFoe("hl-crypt", hl_crypt, { ...blow(6, 12), per: 3.2 }),
+  gravecaller: sheetFoe("hl-gravecaller", hl_gravecaller, { ...blow(6, 10), per: 3.8, casts: [{ clip: "toll", clock: "summonCd", every: "summonEvery", lead: 667, hold: 333, once: true }] }),
+  amalgam: sheetFoe("hl-amalgam", hl_amalgam, { ...blow(5, 12), per: 2.8 }),
+});
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
 const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
 let heroStyle = null;
