@@ -28,6 +28,11 @@ player's first battle, and it teaches building and fighting.
 What the player doesn't know: the Marshal emptied that outpost on purpose, so the raid would draw the
 guard away. He says so himself at the feast in chapter IV.
 
+A line for this level (owner, 2026-12-21, after the world map's west was redrawn: the outpost lies far
+from the goblins' forest). One of the guard asks something like "But how did all these goblins get down
+here?", and another answers something like "Yeah, the goblin-infested forest is far from here..." It
+starts the intrigue (how did a war band get this deep in?). Only a note for now: nothing else hangs on it yet.
+
 ## The murder, then the coronation (decided)
 
 The guard ride home in victory and find the king dead in his chamber. The first win is hollow.
