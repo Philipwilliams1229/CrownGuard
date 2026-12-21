@@ -708,6 +708,17 @@ Animated (walk / fly / roll in three views, attacks, the chant, the ward, the lo
 **The Hollowfen's first pass** (2026-12-21, branch `claude/hordes-hollow`): 9 foes x A/B in `art/hordes/hollow/`, weak spots shown beside the advisor's fixes; private Artifact "Crownguard: the Hollowfen horde redone in the heroes' style (first look)" (slug 121e59e1-7e51-42b7-a8f3-c6f3b5829da3). The owner picked (army colours: the Risen's purple and flame teal, the archer's deep green; `art/hordes/hollow/PICKS.md`); round 2 (three wraith tries, the Crypt Warden with B's hammer, recolours) is on the private Artifact "Crownguard: the Hollowfen horde, your picks and round 2" (slug c34fa054-635d-4fec-9778-22da3bcecca2). **All nine designs are picked** (owner, same day; the final list is at the end of `art/hordes/hollow/PICKS.md`; two purples: the raised dead faded, casters and leaders bright). **Animated** (owner: "go ahead with animations"; frames `art/hordes/hollow/frames/`, private Artifact "Crownguard: the Hollowfen horde, animations", slug 3d4bdd03-fae2-4eef-9fb4-f45e061a2bc2); The owner approved it (2026-12-21: "Fantastic push to main"; art files only, merged to main). Nothing in `src/` yet: putting the horde into the game waits for the owner's word.
 **IN THE GAME** (2026-12-21, owner: "approved iron marches and hallowfen"; branch `claude/hordes-hollow`, merged by the main session): all nine foes (Risen, ghoul, Barrow Archer, wraith, Barrow Wight, Plague Ghast, Crypt Warden, Gravecaller, Grave Amalgam) as PixelLab's frames, the Greenwood's road: `art/hordes/hollow/game/<foe>.json`, `scripts/build-hollow-horde.sh` -> `src/render/pix/newfoes/hl_<foe>.js` (GENERATED), one Hollow block in pixrigs.js behind the "New heroes" switch (old sculpts the fallback). Attacks take the walk's anchor moved to where their first frame overlays it (`art/hordes/hollow/scripts/anchor.py`), so a foe does not jump into a blow. The Gravecaller's toll is a `once` cast, the bell out on the summons; the Barrow Archer's arrow leaves the drawn bow's grip (muzzles.js `BONE_SHEET`, key `bonesheet`). Left old: the Hollow King. hl3 sim identical.
 
+## The towers redone with PixelLab: the Archer hall first (2026-12-21, owner: "Start the Archer hall concept round with PixelLab")
+
+After the hordes, the halls (then, later, the boards: owner, same day). Round 1 is level 3 only: towers A (today's
+restyled), B (a fresh round tower), C (a square keep), each with new archers on the deck, red garrison bowmen or green
+woodland bowmen (owner: "new archers as well up top ... inspo from Wren's buddies, but different"; her followers are
+still the hand-drawn rig figures). Files, tools, costs and what a pick needs before the game: `art/halls/archer-pixellab/README.md`.
+Private Artifact "Crownguard Archer Hall Concepts (PixelLab)" (slug 12403847-deb0-42b5-a136-216b2ea69a37). PixelLab's REST
+`/v2/resize` redraws a sprite smaller cleanly for 1 generation (hero size -> crew size). A cloud session must run on the
+"CrownGuard" environment (it holds the PixelLab key): a session started on "Default" switches with `switch_environment`.
+Only ~250 generations are left until 2027-01-15. Awaiting the owner's pick.
+
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 
 All five heroes were signed off in their own sessions (Aldric, Wren, Osric, Hale, Ysolde; finals `concept/hero-rig-<hero>.js`
