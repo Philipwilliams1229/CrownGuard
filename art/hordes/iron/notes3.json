@@ -1,0 +1,96 @@
+{
+ "title": "Crownguard: the Iron Marches army, round 3: the Siege Ram",
+ "intro": "Every foe but the ram is picked (they stand together at the top, with your gryphon, try 3). Here are six side-on rams: <b>round 2's three designs redrawn from the side</b>, and <b>three fresh designs</b>. All have three wheels a side, a short ram's head and no crew: the Aegis Magister's blue crystal drives them. Pictures are shown at half the usual zoom, as they're wide.",
+ "lineup": {
+  "title": "The army, your picks",
+  "pics": [
+   [
+    "pass2/levy-A",
+    "Levy"
+   ],
+   [
+    "pass2/crossbow-A",
+    "Crossbowman"
+   ],
+   [
+    "pass2/sergeant-A",
+    "Knight-Sergeant"
+   ],
+   [
+    "pass2/chaplain-A",
+    "Battle Chaplain"
+   ],
+   [
+    "pass2/magister-A",
+    "Aegis Magister"
+   ],
+   [
+    "pass2/unhorsed-A",
+    "Unhorsed Knight"
+   ],
+   [
+    "pass2/unseated-A",
+    "Unseated Knight"
+   ],
+   [
+    "pass2/cavalier-A",
+    "Cavalier"
+   ],
+   [
+    "pass2/gryphon-3",
+    "Gryphon Knight"
+   ]
+  ]
+ },
+ "foes": [
+  {
+   "id": "ram",
+   "name": "Round 2's designs, now from the side",
+   "role": "A magic siege engine wide as the whole road: nothing walks past it, so the army marches in its lee behind it. Can't be slowed or stunned, steel barely scratches it, magic hits it extra hard, traps hurt it. Tramples any soldier in its way (heroes survive one trample). Costs the castle 5 lives.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass3/ram-s1",
+     "1: the hide shed"
+    ],
+    [
+     "pass3/ram-s2",
+     "2: the shed with the curled-horn head and blue runes"
+    ],
+    [
+     "pass3/ram-s3",
+     "3: the shield wedge behind a little tower"
+    ]
+   ],
+   "weakline": "1's beast head is a small grey lump at true size; 2's bronze head blends into the brown skirt, and 1 and 2 are close cousins; 3 is seen a touch from above and its skull head reads as a dark knob"
+  },
+  {
+   "id": "ram",
+   "name": "Three fresh designs, from the side",
+   "showToday": false,
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass3/ram-n1",
+     "4: an open timber frame, the ram log hanging on chains under a hide canopy"
+    ],
+    [
+     "pass3/ram-n2",
+     "5: an iron tortoise, a domed shell of scales"
+    ],
+    [
+     "pass3/ram-n3",
+     "6: a wheeled longboat with round shields along its side"
+    ]
+   ],
+   "weakline": "4 reads light and cart-like, with a plain iron-tipped log for a head; 5's scales are a little blue, its skirt hangs nearly to the ground, its head nearly vanishes and the crystal mast looks like a chimney; 6's crystal post looks like a street lamp, its hide top reads as one red sausage at true size, and the hull hangs between the wheels"
+  }
+ ],
+ "ask": "Which ram should go forward (or mix: which design and which head)?"
+}

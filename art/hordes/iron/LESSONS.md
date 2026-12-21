@@ -1,0 +1,77 @@
+# The Iron Marches, first pass (2026-12-21): lessons
+(Kept here, not in `art/briefs/pixellab-hordes.md`, so this branch does not collide with the Greenwood branch's edits
+of the brief; fold it into the brief's "Lessons" when the branches meet.)
+
+Status: 10 foes x A/B in `art/hordes/iron/pass1/` (tries `*-try1.png`, fixes `*-fix.png`), today's figures in `today/`
+(`scripts/today.mjs fig= variant=` renders any pix figure trimmed and transparent), ids and prompts in `ids-*.json`,
+artists' brief `artist-brief.md`, page `page.py` + `notes.json` (`todayLabels`, `extra` cells). Private Artifact
+"Crownguard: the Iron Marches army redone in the heroes' style (first look)" (https://claude.ai/artifact/THycXg7WowetLZ49MiCDU2).
+Awaiting the owner's picks. Cost ~186 generations (pilot 12, infantry 60, riders ~74, ram 24, Fable's fixes 16).
+
+- `create_character_pro_flash` again worked first try for most foot soldiers (6 a try). Canvas fill for humans with a
+  tall weapon: 80 -> 67 (levy with spear), 64 -> 56 (crossbow), 68 -> 60 (sergeant).
+- **Mounts: `template_id: "horse"` holds four legs and the stockings, but canvas 96 gave a figure 50% too tall; 64 gave
+  the target (~57).** Mounts fill 85-90% of the canvas. A horse at 64 still turns a little toward the viewer.
+- **The gryphon (custom template) always came out head-on and rearing, three tries.** What worked first try (Fable):
+  `edit_image_pro_flash` in REFERENCE mode with TODAY's approved figure (centred on an 88 canvas) as the source and the
+  best PixelLab try as the reference: the pose, side view and size stay, the rendering is PixelLab's. Use this for any
+  owner-approved design whose pose the generator won't hold. It gives a straight SIDE view, not south-east, and a
+  picture (not a character): animate it later with pixminimax + a custom start frame. The same edit for B pulled B toward
+  today's colours (lost its black-and-red wings): the reference's palette does not carry over strongly.
+- **The ram: `create_image_pro_flash` at a custom size (200 x 100-124), 6 a try, with "south-east" in the prompt gave a
+  true three-quarter view directly.** No object tools needed (`create_object_pro_flash` always draws south first). The
+  first try came out a short wagon on two wheels; "very long and low, about twice as long as tall, a row of exactly four
+  spoked wheels along the near side, the body resting on their axles" fixed it.
+- Script fixes did the rest for free (Fable's recipes, `scripts/fix-*.py`): a lance shaft drawn to an existing tip, a
+  navy horse turned charcoal (blue + saffron read as the player's colours), a mace drawn into an empty fist, a cross-like
+  vertical brass band erased from a chasuble, the levy's face pasted under the crossbowman's kettle hat.
+- PixelLab adds a vertical band + hem band to church robes that reads as a cross: check every robed foe at 1x.
+- The shared account rule arrived mid-pass (2 jobs at once for the whole session): pausing one artist and running the
+  others one job each worked; Sonnet artists ran ~20-25 min each at one job at a time.
+
+## Round 2 (same day): the owner's notes; ~59 generations (fixes 15, gryphon + ram tries 44)
+Brief `round2-brief.md`, pictures `pass2/` (`*-raw.png` = PixelLab's, `*.png` = army colours), page notes `notes2.json`,
+private Artifact "Crownguard: the Iron Marches army, round 2" (https://claude.ai/artifact/TebqfaxGDgUPacS7tYNQru).
+- **One army, one red and one gold** (owner): `scripts/army.py` maps a picture's reds and golds onto levy-A's ramps by
+  brightness rank, keeping the shading (free). It CANNOT run unmasked on animals or wood: it turned gryphon fur and wing
+  coverts saffron, dark flight feathers red, and the ram's wheels orange. `scripts/armymask.py` keeps only big connected
+  red areas (and bright brass) for creatures and machines. Skin can read as gold: the chaplain needed `goldsat=0.6`.
+- Part changes by `inpaint_image_pro_flash` on a rectangle worked first try (crossbow held lower; the sergeant's closed
+  helm). A rider made to match another picture: `edit_image_pro_flash` reference mode (source = the character's EAST
+  rotation, padded so the lance fits; reference = the knight on foot), then a script mapping the rider's steel onto the
+  foot knight's steel ramp.
+- **The gryphon in flight**: `create_image_pro_flash` (side view, the knight's picture as the style image) gave the
+  only true flying, side-on gryphon; reference edits of today's figure keep today's hanging legs.
+- The ram: `create_image_pro_flash` with ram-A as the style image pulls every try toward the same shed (tries 1 and 2
+  came out cousins); for a different design, use a different style image (levy-A gave the wedge-and-tower). PixelLab
+  painted crosses on shields: erased by script. "Three wheels" was held 3 times of 4.
+- Lead's own check caught a gold band painted across the chaplain's brow (a "blindfold"): put trim on the garment, never
+  on skin rows.
+
+## Round 3 (same day): the ram side-on; 42 generations
+Private Artifact "Crownguard: the Iron Marches army, round 3: the Siege Ram" (https://claude.ai/artifact/BkxdjC3LqoHLKTTdhy4h38),
+notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
+- A side view: `create_image_pro_flash` 200-208 x 112-116 with "Straight SIDE VIEW, front points to the RIGHT, slightly from
+  above" held for all six, first try. A design's own earlier picture as the style image keeps it while turning it.
+- Variety: a different style image per fresh design (crops of cavalier-A, magister-A, gryphon-3) gave three distinct
+  machines; recolour wood carefully (armymask.py's row limit keeps wheel spokes wood).
+- A front end that read as a cannon was fixed by one inpaint on a rectangle (6).
+
+## Round 4 (the ram, owner's mix of 2 + 1 + 5)
+- edit_image_pro_flash (text) changes proportions well: "bigger wheels" and "plates on the roof" took in one go; "shorter" took a second edit of that result ("20 percent less long", wheels "close together"). A pixel target ("135 px long") dropped a wheel.
+- To copy one feature from another design, a reference edit with that design as the reference worked (round 3's tortoise scales onto the roof); a text-only "scales" edit came out noisy.
+
+## Animations (2026-12-21; brief `anim-brief.md`, frames `frames/<foe>/`, page `anim-page.py` + `anim-notes.json`)
+- Two artists, one PixelLab job each at a time: foot (Sonnet) ~68 generations, mounts and ram (Opus) ~64.
+- Edited picks (crossbow, sergeant, chaplain): `create_character_pro_flash` + `first_frame_url` (1 generation) then
+  pixminimax: the look held, no recolour needed (army.py turned tan cloth orange: skip it on them). Rotations shift 45
+  degrees: label south = true SE, south-west = true S, north-east = true N. pixminimax echoes the input as frame 0: drop it.
+- Image picks (cavalier, gryphon, ram): pixminimax on the still with first AND last frame pinned to the pick; front / back
+  stills from `edit_image_pro_flash` text ("the same ... seen straight from the FRONT / BEHIND"), one try each. A loop
+  started from a standing pose stalls: key it on a mid-motion frame. Pad the canvas so a big swing stays on it.
+- The ram's roof was redrawn every frame: paste the still's roof back by script. Its stroke is better built by script
+  (slide back, drive in) than drawn by PixelLab (smear + dust).
+- Fable fixed five weak clips by script with no generations (shield put back from a good frame, a built in-between,
+  a lance redrawn, shrunken frames dropped and a held frame added, wheels re-turned at an even step). The advisor is
+  read-only: it leaves scripts in the scratchpad for the lead to copy and run.
+- A character download answers 423 while one of its animations is still generating.

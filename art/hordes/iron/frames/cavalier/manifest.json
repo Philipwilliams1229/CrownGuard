@@ -1,0 +1,43 @@
+{
+ "image_job": "b3ea8d6c-8d89-4aac-bba4-c931ef9cf93d",
+ "character_id": "b6836a2c-ee61-4ad6-b0b4-ca620cb6ae05",
+ "note": "pick pass2/cavalier-A (an edit of the character's east rotation, not a character): pixminimax on images; canvas 144x80 for every clip (side clips: pick padded at (12,10); front/back stills centred, padded at (8,0)). Side = straight side view facing right ('east'). Recolour: scripts/cavalier-frames.py (rider steel table from the pick + army.py); riderless: scripts/horse-army.py (saddle leather kept brown).",
+ "clips": {
+  "gallop": {
+   "dirs": [
+    "east",
+    "south",
+    "north"
+   ],
+   "ms": 640,
+   "count": 8,
+   "group": "pixminimax 3c7667bd (east, loop keyed on a mid-gallop frame of try 1 da0e4fa8), 7d64cf9c (south), 654a5f93 (north)",
+   "fix": "scripts/fix-cavalier-lance-south.py (Fable): the south lance redrawn; originals in orig_gallop/"
+  },
+  "attack": {
+   "dirs": [
+    "east"
+   ],
+   "ms": 900,
+   "count": 12,
+   "hit": 5,
+   "group": "pixminimax 305ddb1e + scripts/fix-cavalier-thrust.py (frame 5's lance end from frame 6)"
+  },
+  "riderless-gallop": {
+   "dirs": [
+    "east"
+   ],
+   "ms": 640,
+   "count": 8,
+   "group": "pixminimax 1aedc7dc on edit d4f0e946 (the loose horse)"
+  },
+  "riderless": {
+   "dirs": [
+    "east"
+   ],
+   "ms": 800,
+   "count": 1,
+   "group": "edit_image_pro_flash d4f0e946 (still: the gallop key, rider and lance removed)"
+  }
+ }
+}

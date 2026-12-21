@@ -1,0 +1,12 @@
+{
+ "owner": "design 2 (pass3/ram-s2), shorter, bigger wheels like 1, steel plates on top like 5",
+ "ram-c1": {"job_id": "af62beb2-9163-4c25-b016-305688f497f8", "tool": "create_image_pro_flash 200x112, style = ram-s2 trimmed", "seed": 1, "cost": 6},
+ "ram-e1": {"job_id": "676b3baa-f238-43b1-aee3-f9479b973193", "image_id": "8e5b53c7-e127-5e16-99d6-c27613421cc7", "tool": "edit_image_pro_flash text on ram-s2: big wheels + plates, not shorter", "seed": 1, "cost": 6},
+ "ram-e2": {"job_id": "8c7dbf9c-3c5f-41e0-aeea-5e7ac0978740", "image_id": "3f4b2de1-8b11-5bd0-85b3-af348c1a9a94", "tool": "edit text on e1: 20% shorter, wheels close (142 px wide vs s2 184)", "seed": 2, "cost": 6},
+ "ram-e3": {"job_id": "2afbdf70-3e21-44bd-b3ae-ade1540d2eec", "tool": "edit text on e1, '135 px': came out with two wheels, unused", "seed": 3, "cost": 6},
+ "ram-f1": {"job_id": "04178d8e-b6dc-4a6d-9c36-0b837d10664c", "tool": "edit reference on e2, reference = ram-n2 trimmed: scale plates", "seed": 4, "cost": 6},
+ "ram-f2": {"job_id": "d1dd6612-e863-457f-a7f2-77bedae3462b", "tool": "edit text on e2: scales, came out noisy, unused", "seed": 5, "cost": 6},
+ "army": "armymask.py <raw> <out> 12 brass 0.4 64 (run from the repo root)",
+ "page": "notes4.json, private Artifact https://claude.ai/artifact/RmnG3VYq7ASvybnavQhGeC",
+ "total_generations": 36
+}

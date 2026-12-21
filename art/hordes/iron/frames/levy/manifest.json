@@ -1,0 +1,35 @@
+{
+ "character_id": "4726cab7-e8b4-4b74-a90a-75b689caa442",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 800,
+   "group": "52462e2c-25be-49a1-ae34-da07cb9e052e",
+   "count": 8,
+   "note": "skeleton-v3 walk energy 1.0"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 700,
+   "group": "4d1e31cd-f5a2-43e0-8234-4ef538590728",
+   "hit": 4,
+   "count": 6,
+   "frames": [
+    0,
+    2,
+    3,
+    10,
+    8,
+    9
+   ],
+   "note": "stab energy 1.2, 10 frames; frames 4-7 crouch and turn away so the manifest drops them (order 0,1,2,3,8,9)",
+   "fix": "scripts/fix-levy-thrust.py (Fable): drawn-back beat frame_010; originals in orig_attack/"
+  }
+ }
+}

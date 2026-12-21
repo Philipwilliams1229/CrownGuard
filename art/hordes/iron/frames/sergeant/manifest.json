@@ -1,0 +1,38 @@
+{
+ "character_id": "63f29a77-a6fc-4ded-b262-85ef390ecd01",
+ "note": "character made from pass2/sergeant-A.png as first frame; rotations shifted 45deg: label south=true SE, south-west=true S, north-east=true N",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 800,
+   "group": "e4931032-4c53-4911-ad80-87cbb6c69ada",
+   "count": 8,
+   "note": "pixminimax label dirs south / south-west / north-east, input echo dropped, no recolour (already army colours)"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "group": "24baa6ff-384a-41db-86d2-1cbcd0fe962d",
+   "hit": 4,
+   "count": 8,
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    8,
+    11
+   ],
+   "note": "pixminimax 12 frames, overhead chop; painted slash arc erased from frame 4; frames 6,7,9,10 (identical low guard) dropped",
+   "fix": "scripts/fix-sergeant-shield.py (Fable): shield put back face-on on frames 4-10, slash arc removed; originals in orig_attack/"
+  }
+ }
+}

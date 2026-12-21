@@ -1,0 +1,27 @@
+{
+ "character_id": "021b0556-cfbe-4487-9188-34aa933fac32",
+ "note": "army.py default on every frame",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 900,
+   "group": "8ad610f3-7245-41f7-9a26-f9cf572996d6",
+   "count": 8,
+   "note": "skeleton-v3 walk energy 0.9"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "e9d3c1f0-551a-4b0e-b9a8-65afe640583f",
+   "hit": 5,
+   "count": 10,
+   "note": "skeleton-v3 chop energy 1.0"
+  }
+ }
+}

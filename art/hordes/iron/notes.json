@@ -1,0 +1,154 @@
+{
+ "title": "Crownguard: the Iron Marches army redone in the heroes' style (first look)",
+ "intro": "Every Iron Kingdom foe drawn twice in PixelLab, facing the way the heroes face. <b>Today</b> is the figure in the game now. <b>A, ours restyled</b> keeps today's design, gear and colours. <b>B, a fresh take</b> keeps the name and role but is free to change the look. Sir Aldric stands at the end of each row for size. Each picture is shown enlarged and, under it, at its true size on the board. The riderless horse comes later, from whichever cavalier you pick. Where a picture had a known weak spot, a fixed version stands beside it, so you can pick either.",
+ "todayLabels": {},
+ "foes": [
+  {
+   "id": "levy",
+   "name": "Levy (spearman)",
+   "A": "Kettle hat, oxblood tabard, the tower shield.",
+   "B": "A striped veteran with a boar-spear and a small buckler.",
+   "weak": {
+    "B": "his helmet's eye slit reads like goggles"
+   }
+  },
+  {
+   "id": "crossbow",
+   "name": "Crossbowman",
+   "A": "Hood under the kettle hat, padded coat, the heavy crossbow.",
+   "B": "Crimson and black stripes, a wrapped helmet, a big crossbow.",
+   "weak": {
+    "A": "the hat hides his face, so he reads turned away; the coat is a little dull",
+    "B": "the crossbow points down instead of up"
+   },
+   "extra": [
+    [
+     "crossbow-A-fix",
+     "A, fixed: his face shows under the hat"
+    ]
+   ]
+  },
+  {
+   "id": "sergeant",
+   "name": "Knight-Sergeant",
+   "A": "T-slit helmet, the big shoulder plate, longsword held low.",
+   "B": "Crested helmet, spiked shoulder, black shield.",
+   "weak": {
+    "A": "the shield is seen edge-on, so its tower doesn't show",
+    "B": "his face is lost in the helmet's shadow"
+   }
+  },
+  {
+   "id": "chaplain",
+   "name": "Battle Chaplain (healer)",
+   "A": "Tall iron mitre, cream robe, oxblood vestment, the lantern reliquary. Note: a mitre is church dress in itself; B has none.",
+   "B": "Striped saffron and crimson over cream, a spiked mace, the lantern.",
+   "extra": [
+    [
+     "chaplain-A-try1",
+     "A, first try (too big, no mace, a band like a cross)"
+    ],
+    [
+     "chaplain-A-fix",
+     "A, fixed: mace added, the band taken off, a tower on the chest"
+    ],
+    [
+     "chaplain-A-small",
+     "A, fixed and redrawn at today's size"
+    ]
+   ],
+   "weak": {
+    "A": "turned away: the face is a smear and the mace is hard to read (see the fixed versions)"
+   }
+  },
+  {
+   "id": "magister",
+   "name": "Aegis Magister (shield mage)",
+   "A": "Oxblood hood, steel shoulder, the caged pale-blue crystal on a tall staff.",
+   "B": "Violet-black coat lined in crimson, a cyan crystal in a cage.",
+   "weak": {
+    "A": "his hands and trim read a little gold",
+    "B": "a bit short; the silver robe detail blurs at true size"
+   }
+  },
+  {
+   "id": "cavalier",
+   "name": "Cavalier (mounted knight)",
+   "A": "Dark horse in the oxblood cloth with the tower, lance couched.",
+   "B": "Crimson and black barding, a saffron tabard.",
+   "extra": [
+    [
+     "cavalier-A-try1",
+     "A, first try (too big)"
+    ],
+    [
+     "cavalier-B-fix",
+     "B, fixed: lance added, the horse charcoal instead of navy"
+    ]
+   ],
+   "weak": {
+    "A": "the horse faces a little toward us; his shield is hidden",
+    "B": "no lance; the saffron reads close to gold"
+   }
+  },
+  {
+   "id": "unhorsed",
+   "name": "Unhorsed Knight (the cavalier's knight on foot)",
+   "A": "Dark plate, oxblood coat, torn cape, sword held low.",
+   "B": "Black plate, crimson crest, saffron coat, a round shield.",
+   "weak": {
+    "A": "his shield is hidden behind him"
+   }
+  },
+  {
+   "id": "gryphon",
+   "name": "Gryphon Knight (flies)",
+   "A": "The gryphon you approved: eagle head, layered wings, talons and hooves.",
+   "B": "Black and crimson wings, an ivory beak.",
+   "extra": [
+    [
+     "gryphon-A-try1",
+     "A, first try (too big, rearing)"
+    ],
+    [
+     "gryphon-A-fix",
+     "A, fixed: today's approved gryphon repainted in the new look (side view)"
+    ],
+    [
+     "gryphon-B-fix",
+     "B, fixed the same way (side view, but lost B's black and red)"
+    ]
+   ],
+   "weak": {
+    "A": "seen almost head-on instead of from the side (see the fixed version)",
+    "B": "also head-on; very dark wings"
+   }
+  },
+  {
+   "id": "unseated",
+   "name": "Unseated Knight (the gryphon's knight on foot)",
+   "A": "As the unhorsed knight, a darker cape and a gryphon feather on the helmet.",
+   "B": "Crimson crest, saffron coat, a dark cape.",
+   "weak": {
+    "A": "the feather is tiny at true size"
+   }
+  },
+  {
+   "id": "ram",
+   "name": "Siege Ram (a magic machine, no crew)",
+   "A": "Today's long low shed on four wheels a side, the ram's head, the glowing crystal on the ridge.",
+   "B": "A spined iron engine on three wheels a side, a beast-head ram and a tall caged crystal.",
+   "extra": [
+    [
+     "ram-A-try1",
+     "A, first try (a short wagon)"
+    ]
+   ],
+   "weak": {
+    "A": "the crystal sits low and small in its cage",
+    "B": "taller than today's and busy; three wheels a side"
+   }
+  }
+ ],
+ "ask": "Which foes meet your standard as they are, and which go to three tries?"
+}

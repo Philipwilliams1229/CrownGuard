@@ -1,0 +1,26 @@
+{
+ "image_job": "04178d8e-b6dc-4a6d-9c36-0b837d10664c",
+ "note": "no character: pixminimax on the picked image (pass4/ram-f1-raw.png, 200x112) and on two edit_image_pro_flash turns (raw/stills/front-try1, back-try1). Side = straight side view facing right ('east'). Roofs: scripts/fix-ram-roof.py keeps each view's still roof (moved with the AI frame's bob) and the AI's wheels, ram head and crystal pulse (inside the crystal's outline only). Recolour: armymask.py <raw> <out> 12 brass 0.4 64.",
+ "clips": {
+  "roll": {
+   "dirs": [
+    "east",
+    "south",
+    "north"
+   ],
+   "ms": 800,
+   "count": 8,
+   "group": "pixminimax 06d4106e (east), 3c313509 (south), c5b7a1bc (north) + fix-ram-roof.py",
+   "fix": "scripts/fix-ram-wheels.py (Fable): wheel insides re-turned evenly 11.25 deg a frame (east); attack rebuilt from it"
+  },
+  "attack": {
+   "dirs": [
+    "east"
+   ],
+   "ms": 900,
+   "count": 12,
+   "hit": 8,
+   "group": "scripts/fix-ram-attack.py: the roll frames slid back 12 px (wheels turning back) and driven forward 10 px into the blow (frame 8, the body jolts up 1 px), then eased home. The AI's own stroke (pixminimax a042bef3, raw/attack-ai-unused) smeared the hull and painted dust."
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "sergeant-A": {
+  "job": "8e1d489a-2f51-4b01-90d2-d715700f7bef",
+  "kind": "inpaint 28,4,16,16",
+  "cost": 5
+ },
+ "chaplain-A": {
+  "kind": "script scripts/fix-chaplain2.py + army.py goldsat=0.6",
+  "cost": 0
+ },
+ "crossbow-A": {
+  "job": "21578d57-0f65-4e5e-a948-ffc865021e16",
+  "kind": "inpaint 16,16,36,32",
+  "cost": 5
+ },
+ "cavalier-A": {
+  "job": "b3ea8d6c-8d89-4aac-bba4-c931ef9cf93d",
+  "kind": "edit reference: source pass2/cavalier-A-rot-east.png padded to 96x64, reference unhorsed-A army; + scripts/fix-cavalier-rider.py + army.py",
+  "cost": 5
+ }
+}

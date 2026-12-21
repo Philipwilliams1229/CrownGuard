@@ -1,0 +1,4 @@
+{
+  "levy-A": { "character_id": "4726cab7-e8b4-4b74-a90a-75b689caa442", "canvas": [80, 80], "height": 67, "cost": 6, "style": "aldric whole", "prompt": "Iron Kingdom levy spearman ... kettle hat, oxblood tabard dagged hem brass line, tower on breast, round oxblood shield with grey tower, ash spear upright in near right fist" },
+  "levy-B": { "character_id": "2d53b57b-e049-481b-a5c0-b8f859b76e3c", "canvas": [80, 80], "height": 71, "cost": 6, "style": "aldric whole", "prompt": "Iron Kingdom conscript pikeman, fresh take: dented sallet with oxblood cloth, crimson/black striped gambeson, quartered tabard, boar-spear, iron-bossed buckler" }
+}
