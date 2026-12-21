@@ -1,0 +1,3 @@
+{ "character_id": "b86e5319-f16b-4f63-9f44-4effb77abf62", "clips": {
+ "walk": { "dirs": ["south-east","south","north"], "ms": 800, "group": "56e4a8dd-802b-46cd-8bfe-fe1fbb6063f0", "count": 8, "note": "skeleton-v3 walk; original frames in orig/, recoloured by scripts/colormap.py (pass1/bonearcher-A.png -> -fix.png)" },
+ "shoot": { "dirs": ["south-east"], "ms": 1100, "group": "051c86a4-e792-470a-bf89-55d83a6b6c15", "loose": 7, "count": 12, "note": "skeleton-v3 shoot_bow; PixelLab's painted arrow cleared from frames 7-8 (the game draws the arrow); draw to the cheek frames 3-6" } } }

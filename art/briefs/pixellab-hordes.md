@@ -97,6 +97,13 @@ neighbour). Name each picture plainly. End the page with ONE ask: "Which foes me
 which go to three tries?" (a note box per foe is welcome: `db` feedback, as the views page did). The owner reads on a
 phone: plain words, no jargon.
 
+**Every foe carries a description of what it does in the game** (owner, 2026-12-21, via the Iron session: "when you
+bring them back, can you include a description of what each enemy does in the game? I want to make sure they match up
+design and description"). On EVERY review page (first pass, tries, animations), beside each foe: a few plain lines on
+its role and how it fights, and any special rule (shield pips, heals, raises the dead, falls off and walks on, flies,
+splits, summons, stands off and shoots...), taken from the game's own data (`src/data/enemies.js`, and CLAUDE.md's
+notes on that foe), never guessed. The owner checks the design against it.
+
 ## Files and git
 
 - **You own:** `art/hordes/<chapter>/` (pictures, `ids.json`, notes), your shots in `.shots/hrd<chapter>_*`, scratch in
@@ -229,3 +236,57 @@ picks. Cost: 211 generations (pilot 34, two Sonnet artists 60 + 103, the advisor
 - Anchor front / back views by `"anchor": "mass"`: the lowest pixel seen from the front is often a club, tail or lance, not the feet (the troll stood on his club's tip).
 - A still snap (`shots.html` snap) never shows the right view on up / down stretches (no heading yet), for old figures too: check views with `death-lab.html`, which marches each foe on the real engine first.
 - `hit` = the blow's index in the PLAYED order / (n - 1); casts get `once: true` and a lead / hold that put the clip's peak frame on the engine's moment.
+### The Hollowfen, first pass (2026-12-21)
+Status: 9 foes x A/B in `art/hordes/hollow/pass1/` (ids and prompts in `ids-*.json`, today's figures in `today/` made by
+`scripts/today.mjs`, artists' brief `artist-brief.md`, the advisor's fixes `fix-plan.md` + `scripts/fix-*.py`, page
+builder `page.py` + `notes.json`). Private Artifact "Crownguard: the Hollowfen horde redone in the heroes' style (first
+look)" (slug 121e59e1-7e51-42b7-a8f3-c6f3b5829da3). Awaiting the owner's picks. Cost: 156 generations (pilot 12, two
+Sonnet artists 66 + 48, the lead's ghast redo 6, the advisor's fix round 24; six fixes free by script).
+- `create_character_pro_flash` again; 13 of 18 pictures were fine on the first try. A 48 canvas gave a 40 px Risen.
+- **Our own finished picture as the style image is the fix that works**, again: the Risen as style pulled the Ghast
+  upright and grey twice; Ghast B as style gave a stooped green A at once. Amalgam B as style turned a tall hulk into
+  the wide heap; wraith-A as style made a wight that reads as its kin; ghoul-B as style made the ghoul crawl.
+- **Hero style images darken and mute the dead**: say the colours outright, and expect gold trim to creep in (crypt,
+  wight); a script recolour to verdigris fixes it for free (`fix-wight.py`, `fix-crypt-style.py`).
+- **A shield on the far arm is edge-on in south-east**: say "held upright IN FRONT of his body, its face turned toward
+  the viewer". A weapon "raised high above his head, clearly visible against the sky" never hides.
+- **Canvas size for armour**: 60 and 64 canvases both filled ~97-100% for the Crypt Warden; a 52 canvas gave 49 px.
+- **Four-legged in three-quarter view stays tall** (ghoul 31 vs today's 21, even with "belly almost dragging"); say so.
+- **Eyes in a dark hood vanish at 1x**: two 2 x 1 marks drawn by script read (wraith, wight).
+- Watch for a foe that reads as a boss: the B wight came out a crowned dead king, too close to the Hollow King.
+- Sonnet artists: one PixelLab job each kept the session at 2; ~13-17 minutes for four foes A/B. Keep sleeps under
+  115 s (longer ones go to the background).
+
+### The Hollowfen, round 2 (2026-12-21)
+The owner's picks and the army's colours are in `art/hordes/hollow/PICKS.md` (purple from the Risen's loincloth,
+flame teal from its eyes for every glow, the fixed archer's deep green for garments; also in the style guide's
+"three armies' colours"). Round 2 brief `art/hordes/hollow/round2.md`, page builder `page.py notes=notes-r2.json`;
+private Artifact "Crownguard: the Hollowfen horde, your picks and round 2" (slug c34fa054-635d-4fec-9778-22da3bcecca2).
+Cost 41 generations (three wraith tries 12 each, the crypt hammer swap 5); every recolour free by script.
+- **The reference edit swapped a weapon in one go**: `edit_image_pro_flash`, the tall Crypt Warden as the source and the
+  fresh-take B as the reference, "replace the shield with the hammer from the reference": everything else kept, 5
+  generations. But it also painted away small details (his moss), so a recolour of those afterwards had nothing to bite on.
+- **Wraith prompts: lead with the part that keeps failing.** "ONE long thin arm reaching far forward ... clearly
+  separate from the body" first, then the hood "lighter, with a dark socket and flame teal eyes #00c6b3", then
+  "rusted dark iron chain links": the third try got all three. Without those words the hood came out near black
+  (eyes lost) and the chain a brown or gold strap. Every first try of the three failed one of these; the second passed.
+- **A colour picked by the owner can be laid on by script** (purple faded, glows to flame teal, rags to purple):
+  `scripts/fix-*.py`, each re-runnable from the original, for the animation frames later.
+
+### The Hollowfen, animations (2026-12-21)
+Nine foes animated (walk / run / hover in three views, attack, the archer's shoot, the gravecaller's toll), brief
+`art/hordes/hollow/anim-brief.md`, frames `art/hordes/hollow/frames/<foe>/` with manifests and `orig/`, page
+`anim-page.py notes=anim-notes.json` (it now prints each foe's "what it does" line). Private Artifact "Crownguard: the
+Hollowfen horde, animations" (slug 3d4bdd03-fae2-4eef-9fb4-f45e061a2bc2). Cost about 112 generations (two artists, 75
+and 37); the shared account fell to 306 and no job was started after that.
+- **A recoloured final animates as its original, then a colour map** (`scripts/colormap.py <orig rotation> <final> <frames>`:
+  each colour of the original paired with the final's colour at the same pixel, nearest colour for the rest). Weak
+  where the original recolour went by POSITION (the archer's bow stayed dark): a colour map can't tell a bow from a cloak.
+- **An edited final's side view: pixminimax from the final picture** (`custom_start_frame_url`); front / back: the
+  character's own south / north brought to the final first (the same reference edit for the crypt's hammer, 5 each;
+  a script for recolours). Giving the final as the END frame too froze a walk (almost no motion): leave it off for walks,
+  keep it for a hover loop.
+- A part grafted by hand (the wraith's 3b claw) lives only in the view it was grafted into; say so on the page.
+- PixelLab painted slash arcs, an arrow in flight, teal weed and dust into attacks again: delete them by script.
+- `animate_character` with three directions queues three jobs at once; count that against the 2-job rule. A character's
+  ZIP can't be downloaded while any of its animations is still generating.

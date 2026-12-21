@@ -1,0 +1,104 @@
+{
+ "ghoul-A": {
+  "character_id": "ebb5f81d-dfbc-47ea-bf0d-0b0765874cde",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 34,
+  "cost": 6,
+  "note": "dog template; 34 tall vs 21 today; grey not green"
+ },
+ "ghoul-B": {
+  "character_id": "0d8c6c56-177b-46c9-a623-54c1c7aa55d4",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 36,
+  "cost": 6,
+  "note": "custom; spidery"
+ },
+ "wraith-A": {
+  "character_id": "adf623f0-6e63-4a17-ae2d-706ed9d2b057",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 41,
+  "cost": 6,
+  "note": ""
+ },
+ "wraith-B": {
+  "character_id": "dd265fd8-c2f6-4d29-930e-a33595dddd6d",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 46,
+  "cost": 6,
+  "note": "drowned woman spirit"
+ },
+ "wight-A": {
+  "character_id": "c32b96ef-fce7-47fb-89a6-f7cbf7ebca2f",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 55,
+  "cost": 6,
+  "note": "style image = wraith-A (upload dc299229)"
+ },
+ "wight-B": {
+  "character_id": "5c17cc8f-4978-4233-b0b2-d1bc53ff6dc2",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 62,
+  "cost": 6,
+  "note": "dead king in robe"
+ },
+ "amalgam-A": {
+  "character_id": "f2c9b7e6-42e3-4710-8919-0d978c08613c",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 52,
+  "cost": 6,
+  "note": ""
+ },
+ "amalgam-B": {
+  "character_id": "ea7ef8f6-6614-4a0b-b7ce-738b66e77063",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 46,
+  "cost": 6,
+  "note": ""
+ },
+ "amalgam-A-fix": {
+  "character_id": "dbc31e23-43a8-4270-85a9-0630ab12119b",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 47,
+  "cost": 6,
+  "style_image": "upload:9ffa7706-cf46-4e72-aad0-2b2cab01e448 (amalgam-B)",
+  "prompt": "Wider than tall: a low heap of several dead bodies stitched into one, dragging itself along the ground with ONE huge arm wrapped in dark iron bands, reaching forward on the near side. Three slack faces on the heap with teal eyes. Drowned grey-green flesh, coarse dark stitches, scraps of rotten purple cloth. No glowing chest. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "ghoul-A-fix": {
+  "character_id": "610a5f9a-568e-453f-9035-335875bf7a13",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 31,
+  "cost": 6,
+  "style_image": "upload:a4306d62-3ded-44f3-88f4-f5c693170d16 (ghoul-B)",
+  "prompt": "A long low crawler, belly almost dragging on the ground, back flat and LOWER than the head is long, elbows and knees bent and splayed out sideways, head thrust forward and low, looking south-east, not at the viewer. Sickly drowned green skin over ribs, long claws, torn purple loincloth, stringy hair, teal glowing eyes, standing on all four legs. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ }
+}

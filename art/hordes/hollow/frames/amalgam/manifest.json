@@ -1,0 +1,3 @@
+{"character_id":"ea7ef8f6-6614-4a0b-b7ce-738b66e77063","note":"as drawn (custom, pixminimax from the character's own rotations, no recolour). PixelLab's purple slash arc deleted by hand from attack frames 5-6 (region clears; a stray spike by the fist in 6 too).",
+"clips":{"walk":{"dirs":["south-east","south","north"],"ms":1200,"group":"5462bfc0-3e2a-4cfe-a905-18bf063ff92d","note":"slow haul"},
+"attack":{"dirs":["south-east"],"ms":1200,"group":"1ccbaefe-36e4-42e0-a85d-9bcede32106d","hit":5}}}
