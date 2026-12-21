@@ -56,7 +56,7 @@ for f in notes["foes"]:
     cells = []
     for t in f.get("today", [f["id"]]) if f.get("showToday", True) else []:
         src, wh = pic(HERE / "today" / f"{t}.png")
-        cells.append(cell(src, wh, "TODAY_LAB.get(t, "Today"), ""))
+        cells.append(cell(src, wh, TODAY_LAB.get(t, "Today"), ""))
     for k, lab in (("A", "A: ours, restyled"), ("B", "B: fresh take")):
         if k in f.get("skip", []): continue
         p = HERE / "pass1" / f"{f['id']}-{k}.png"
