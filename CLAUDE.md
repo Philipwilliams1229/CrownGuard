@@ -690,7 +690,10 @@ try", slug add2caf1-482d-40c2-af1c-1fdc1993f107) ; the owner picked hooded = A, 
 **The Rimewater's first pass is done** (2026-12-21, branch `claude/hordes-rime`, not main): 9 foes + the riderless frost wolf, A and B
 each plus Fable's fixes, in `art/hordes/rime/`; private Artifact "Crownguard: the Rime Clans redone in the heroes' style (first look)"
 (slug da82501e-8c46-406d-9d89-14f4fbecfe33; `python3 art/hordes/rime/page.py out=... notes=art/hordes/rime/notes.json`). Awaiting the
-owner's picks. When it reaches the game, merge the Greenwood branch first (its road into the game). Nothing in `src/`.
+owner's picks. **Round 2** (owner's picks in `art/hordes/rime/PICKS.md`: teal and gold cloth, STEEL weapons / armour / shield
+rims; thrall A, huscarl B fixed, seer A fixed, berserker A, skald A, giant A with steel cuffs; the rider on the lean wolf, the
+loose wolf the same; three new ice drakes, redrawn flying level): private Artifact "Crownguard: the Rime Clans, round 2" (slug
+8b04939d-470c-44ca-99ca-230a13994455). When it reaches the game, merge the Greenwood branch first (its road into the game). Nothing in `src/`.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 

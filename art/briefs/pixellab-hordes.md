@@ -254,3 +254,20 @@ artists 67 + ~66, the fix pass ~41); the account fell 1438 -> ~930 meanwhile wit
   with `inpaint_image_pro_flash` on a rectangle (5) left everything else byte-identical, as in the Greenwood.
 - Sonnet artists checked at 4x only and missed the seer's face fault; the Fable advisor caught it on a 4-8x look beside
   today's, plus the trailing skald arm and the loincloth-like axe on thrall B. Keep the advisor step.
+
+### The Rimewater, round 2 (2026-12-21)
+The owner's picks and notes: `art/hordes/rime/PICKS.md` (the army: the thrall's teal and gold cloth, STEEL for weapons,
+armour and shield rims). Page: private Artifact "Crownguard: the Rime Clans, round 2" (slug
+8b04939d-470c-44ca-99ca-230a13994455; `python3 art/hordes/rime/page.py out=... notes=art/hordes/rime/notes2.json`).
+Cost 51 generations (rider 15, drakes 21 + 15); ~249 for the chapter so far.
+- **A rider on the wolf you want, by script:** paste the picked rider's pixels onto the picked loose wolf (padded to the
+  rider's canvas), then inpaint only a small box round the seat for the near leg (5 a try, 3 tries). The riderless wolf
+  is then the SAME wolf by construction. A white fur boot on a white wolf vanished: Fable's free script
+  (`scripts/fix-rider-seat.py`) recolours the lower leg to dark boot leather, touching only pixels that differ from the wolf.
+- **Fliers made with `create_character_pro_flash` hang upright** (chest to us, tail straight down) in every rotation, and
+  east folds the wings. Fix that worked first try on all three: `edit_image_pro_flash` in REFERENCE mode with OUR flier's
+  level pose as the SOURCE (today's drake padded to the canvas) and the new design as the REFERENCE, prompt "redraw
+  completely in the design of the reference ... keep THIS picture's pose exactly" (5 a design). Wings then rise in a V
+  above the back rather than out to the sides.
+- A script-drawn prop the owner can't place reads as a fault ("a bit of steel on his far foot" was the drawn axe head):
+  label any by-script addition on the page.
