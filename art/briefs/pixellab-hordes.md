@@ -195,3 +195,9 @@ picks. Cost: 211 generations (pilot 34, two Sonnet artists 60 + 103, the advisor
   `running-8-frames` goes airborne and bunches the legs. 36 generations for three views.
 - **A simple garment from behind can be drawn by script** in the side view's own sampled colours (the warchief's kilt): an
   inpaint kept adding detail the owner didn't want.
+
+### Putting a horde into the game (Greenwood, 2026-12-21)
+- One game manifest per foe (`art/hordes/<chapter>/game/<foe>.json`, `base` = its frames folder) and one shell script that builds them all with `build-pixellab-hero.mjs --manifest --out`; the script takes a play `order` per clip (repeats and skips), so the page's frame picks carry over exactly.
+- Anchor front / back views by `"anchor": "mass"`: the lowest pixel seen from the front is often a club, tail or lance, not the feet (the troll stood on his club's tip).
+- A still snap (`shots.html` snap) never shows the right view on up / down stretches (no heading yet), for old figures too: check views with `death-lab.html`, which marches each foe on the real engine first.
+- `hit` = the blow's index in the PLAYED order / (n - 1); casts get `once: true` and a lead / hold that put the clip's peak frame on the engine's moment.

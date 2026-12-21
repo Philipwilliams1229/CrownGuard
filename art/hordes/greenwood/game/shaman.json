@@ -1,0 +1,38 @@
+{
+ "base": "art/hordes/greenwood/frames/shaman",
+ "note": "Game clips for the Greenwood horde (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north.",
+ "clips": {
+  "walk": {
+   "dir": "walk/south-east",
+   "ms": 800,
+   "anchor": "cycle"
+  },
+  "front": {
+   "dir": "walk/south",
+   "ms": 800,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "walk/north",
+   "ms": 800,
+   "anchor": "mass"
+  },
+  "attack": {
+   "dir": "attack/south-east",
+   "ms": 900,
+   "order": [
+    0,
+    1,
+    1,
+    2,
+    3,
+    6,
+    9
+   ]
+  },
+  "chant": {
+   "dir": "chant/south-east",
+   "ms": 1100
+  }
+ }
+}

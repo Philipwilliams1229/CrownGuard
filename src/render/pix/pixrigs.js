@@ -101,6 +101,17 @@ import * as trollwarlord from "./fig-trollwarlord.js";
 import * as gryphonmarshal from "./fig-gryphonmarshal.js";
 import * as headnecro from "./fig-headnecro.js";
 import * as shieldmaiden from "./fig-shieldmaiden.js";
+import gw_goblin from "./newfoes/goblin.js";
+import gw_goblinBare from "./newfoes/goblinBare.js";
+import gw_orc from "./newfoes/orc.js";
+import gw_armored from "./newfoes/armored.js";
+import gw_troll from "./newfoes/troll.js";
+import gw_shaman from "./newfoes/shaman.js";
+import gw_hobgoblin from "./newfoes/hobgoblin.js";
+import gw_necro from "./newfoes/necro.js";
+import gw_wolf from "./newfoes/wolf.js";
+import gw_boarrider from "./newfoes/boarrider.js";
+import gw_bat from "./newfoes/bat.js";
 
 const mk = (NAME, mod) => ({ ...mod, NAME });
 // fig     the figure
@@ -308,6 +319,35 @@ Object.assign(NEW_HEROES, {
   retWatchman: sheetHero("watchman2", watchman2, { atk: "thrust", hit: 0.5, legacy: [0, 3, 6, 9] }),
   retApprentice: sheetHero("apprentice2", apprentice2, { atk: "cast", hit: 7 / 13, legacy: [6, 7, 9, 12] }),
 });
+// The Greenwood horde redone with PixelLab (owner, 2026-12-21: "put the horde in the game"; art/hordes/greenwood/PICKS.md,
+// art/briefs/pixellab-hordes.md): PixelLab's frames AS GENERATED (scripts/build-greenwood-horde.sh -> ./newfoes/<foe>.js),
+// side = south-east (mirrored facing left), front walking down, back walking up. They ride the same "New heroes" switch;
+// the old sculpted figure is each key's fallback. Each keeps its old stride (`per`), so feet and road agree as before.
+// `hit` is the blow's frame in the clip as played (scripts/build-pixellab-hero.mjs `order`); a cast with `once` plays its
+// clip ONCE across its window (enemies.js castFrame), its peak frame on the moment the engine acts. Left old: the raft
+// goblin, the dragon and the riderless boar (boarMount: no PixelLab drawing of the boar alone yet).
+const sheetFoe = (name, data, o) => {
+  const d = sheetHero(name, data, { hit: o.hit, legacy: o.legacy, atk: "attack" });
+  d.per = o.per; if (o.casts) d.casts = o.casts; if (o.fx === false) d.fx = false;
+  for (const c of o.casts || []) d.fig.CLIPS[c.clip].loop = true;   // (marchSheet's casts are "loops" to the old clipFrame; enemies.js plays a `once` cast by its window)
+  return d;
+};
+const blow = (h, n) => ({ hit: h / (n - 1), legacy: [0, Math.max(1, h - 2), h, Math.min(n - 1, h + 2)] });
+Object.assign(NEW_HEROES, {
+  goblin: sheetFoe("gw-goblin", gw_goblin, { ...blow(5, 10), per: 3.5 }),
+  goblinBare: sheetFoe("gw-goblinBare", gw_goblinBare, { ...blow(5, 10), per: 3.05 }),
+  orc: sheetFoe("gw-orc", gw_orc, { ...blow(5, 10), per: 4 }),
+  armored: sheetFoe("gw-armored", gw_armored, { ...blow(4, 10), per: 3.5 }),
+  troll: sheetFoe("gw-troll", gw_troll, { ...blow(5, 10), per: 3.6 }),
+  // the chant's peak (frame 5 of 10, a 1100 ms clip) lands on the heal
+  shaman: sheetFoe("gw-shaman", gw_shaman, { ...blow(3, 7), per: 2.4, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 611, hold: 489, once: true }] }),
+  // the horn: plant the banner, blow (frame 9 of 17 on the summons), pick it up again
+  hobgoblin: sheetFoe("gw-hobgoblin", gw_hobgoblin, { ...blow(3, 9), per: 3.5, casts: [{ clip: "horn", clock: "summonCd", every: "summonEvery", lead: 956, hold: 744, once: true }] }),
+  necro: sheetFoe("gw-necro", gw_necro, { ...blow(5, 9), per: 3, casts: [{ clip: "raise", clock: "raiseCd", every: "raiseEvery", lead: -1, hold: 1100, once: true }] }),
+  wolf: sheetFoe("gw-wolf", gw_wolf, { ...blow(4, 10), per: 3.4 }),
+  boarrider: sheetFoe("gw-boarrider", gw_boarrider, { ...blow(3, 8), per: 2.9 }),
+  bat: sheetFoe("gw-bat", gw_bat, { ...blow(4, 8), fx: false }),
+});
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
 const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
 let heroStyle = null;
@@ -330,6 +370,18 @@ export const pixBox = (type) => { const { w, h, ox, oy } = PIX[type].fig.BOX; re
 
 const frac = (v) => v - Math.floor(v);
 // the walk sheet a marching foe wears just now: "walk", or a cast it is in the middle of
+// how far through a `once` cast's window a marcher is (0..1), or -1 when it is not casting one
+export const castFrame = (type, e, tms = 0) => {
+  for (const c of PIX[type].casts || []) {
+    if (!c.once) continue;
+    const cd = e[c.clock], every = e[c.every];
+    if (cd == null || !every || (e.silencedUntil || 0) > tms) continue;
+    const L = Math.max(0, c.lead), T = L + c.hold;
+    if (cd <= c.lead) return Math.min(1, (L - cd) / T);
+    if (every - cd < c.hold) return Math.min(1, (L + every - cd) / T);
+  }
+  return -1;
+};
 export const marchSheet = (type, e, tms = 0) => {
   for (const c of PIX[type].casts || []) {
     const cd = e[c.clock], every = e[c.every];
