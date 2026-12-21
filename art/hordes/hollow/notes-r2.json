@@ -1,6 +1,6 @@
 {
  "title": "Crownguard: the Hollowfen horde, your picks and round 2",
- "intro": "Your picks from the first look, the army's colours and the fixes you asked for. <b>The army's colours</b>: the Risen's loincloth <b style='color:#7d5a9a'>purple</b>, the Risen's eyes <b style='color:#03e5c1'>flame teal</b> for every glow (eyes, lamps, soul-fire) and the Barrow Archer's <b style='color:#8a9a70'>deep green</b> for garments. Each foe shows today's figure, your pick, then the new versions, and Sir Aldric for size; under each name, what it does in the game. Nothing here is in the game yet.",
+ "intro": "<b>Update:</b> the wraith (try 2 finished) and the plague ghast (faded) are at the top of their rows. Your picks from the first look, the army's colours and the fixes you asked for. <b>The army's colours</b>: the Risen's loincloth <b style='color:#7d5a9a'>purple</b>, the Risen's eyes <b style='color:#03e5c1'>flame teal</b> for every glow (eyes, lamps, soul-fire) and the Barrow Archer's <b style='color:#8a9a70'>deep green</b> for garments. Each foe shows today's figure, your pick, then the new versions, and Sir Aldric for size; under each name, what it does in the game. Nothing here is in the game yet. <b>Two purples:</b> the raised dead wear it faded, the casters and leaders bright.",
  "foes": [
   {
    "id": "skeleton",
@@ -69,6 +69,14 @@
    ],
    "extra": [
     [
+     "wraith-r2-2b",
+     "Your pick: try 2, drowned"
+    ],
+    [
+     "wraith-r2-2b-fix",
+     "Finished: the foot taken off (ragged hem), the purple faded a little more, short hooked claw tips"
+    ],
+    [
      "wraith-A",
      "First pass A (close, not quite)"
     ],
@@ -79,10 +87,6 @@
     [
      "wraith-r2-1b",
      "Try 1b: refined A. Clear clawed hand and iron chain; eyes tiny, hood dark"
-    ],
-    [
-     "wraith-r2-2b",
-     "Try 2: drowned. Clear purple, teal eyes read; the arm is short and stubby"
     ],
     [
      "wraith-r2-3",
@@ -135,6 +139,10 @@
     [
      "ghast-B",
      "Your pick: B"
+    ],
+    [
+     "ghast-B-faded",
+     "Finished: the purple faded, like the other raised dead. The sores stay yellow (not flame teal)"
     ]
    ]
   },
@@ -151,16 +159,16 @@
    ],
    "extra": [
     [
+     "crypt-A-hammer-green",
+     "Your pick: the hammer, deep green"
+    ],
+    [
      "crypt-A",
      "Your pick: A, the tall one"
     ],
     [
      "crypt-A-hammer",
      "The lid shield swapped for B's tombstone hammer, everything else kept"
-    ],
-    [
-     "crypt-A-hammer-green",
-     "The same, green bits moved to the army's deep green. The swap painted most of his moss away, so this barely differs; his plate is grey and the gold trim is kept as you approved it"
     ]
    ]
   },
@@ -213,5 +221,5 @@
    ]
   }
  ],
- "ask": "Which wraith, and do the Crypt Warden, Gravecaller, Barrow Wight and Grave Amalgam changes look right?"
+ "ask": "Do the finished wraith and ghast look right, and should the ghast's yellow sores turn flame teal like every other glow?"
 }

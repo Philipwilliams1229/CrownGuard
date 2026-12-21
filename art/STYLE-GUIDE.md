@@ -121,7 +121,8 @@ own soldiers (the crown's blue `#3a5474` and gold):
   **The PixelLab horde (owner, 2026-12-21):** the army's colours are the Risen's loincloth PURPLE
   (`#3b2951`, `#48325f`, `#5c3b72`, `#6a4f70`), the Risen's eyes FLAME TEAL (`#00c6b3`, `#03e5c1`; every
   glow: eyes, lanterns, soul-fire) and the Barrow Archer's DEEP GREEN for garments (`#2c3731` to
-  `#707a5c`). Full ramps: `art/hordes/hollow/PICKS.md`.
+  `#707a5c`). Two purples (owner, same day): the raised dead wear it FADED (washed toward grey), the casters
+  and leaders (the Gravecaller, the Hollow King, the lieutenant) wear it bright. Full ramps: `art/hordes/hollow/PICKS.md`.
 Colours stay in the rig params so `revive()` and the hit-flash reach them.
 
 ## A chapter's own ground

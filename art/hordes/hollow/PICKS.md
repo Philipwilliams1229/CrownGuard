@@ -8,6 +8,7 @@ Sampled from the pictures the owner named (`pass1/skeleton-A.png`, `pass1/bonear
 - **Flame teal** (the Risen's eyes): `#00877a` (dim / glow edge), `#00c6b3`, `#03e5c1`, core `#b8fff0`.
 - **Deep green** (the fixed archer's cloth, for garments): `#2c3731`, `#3a4640`, `#4a5a50`, `#5d6b55`, `#707a5c`.
 - Bone stays bone (`#dfd8cf`, `#cac1b5`, `#b0a599`); the outline stays the dark navy `#14192d`.
+**Two purples** (owner, round 2: "the risen things to have faded purple, and the more alive things like the casters ... the brighter purple. The ones in charge of the army"): the raised dead (Risen, Ghoul, Barrow Archer, Wraith, Wight, Ghast, Amalgam, Crypt Warden) wear a FADED purple; the casters and leaders (Gravecaller, and later the Hollow King and the lieutenant) wear the bright purple.
 Use: cloth and rags purple or deep green; every glow (eyes, lanterns, soul-fire, spell light) flame teal; no other
 blue, cyan or gold glows. Not royal blue with gold (the player's colours).
 
@@ -23,3 +24,13 @@ blue, cyan or gold glows. Not royal blue with gold (the player's colours).
 | Crypt Warden | **A as first drawn** (`crypt-A.png`, the tall one; the shortened redraw is out) | green garments to the deep green; **drop the lid shield, give him B's tombstone hammer** |
 | Gravecaller | **A** (`gravecaller-A.png`, "perfect") | the blue in the eyes and the lamp to flame teal |
 | Grave Amalgam | **B** (`amalgam-B.png`, "bomb") | the army's colours |
+
+## Round 2 answers (owner, 2026-12-21)
+| Foe | Pick | Still to do |
+|---|---|---|
+| Wraith | **try 2 (drowned)**, `pass1/wraith-r2-2b.png`: "perfect save for the foot coming down from the bottom" | remove the foot; fade the purple a bit more; the claw "a bit more clawish. Not too much" (3b's is too much) |
+| Barrow Wight | **circlet removed** (`wight-B-nocirclet.png`) | none |
+| Plague Ghast | B | fade the purple |
+| Crypt Warden | **the hammer, deep green** (`crypt-A-hammer-green.png`): "holy shit that is perfect" | none |
+| Gravecaller | **A with flame teal** (`gravecaller-A-teal.png`) | none |
+| Grave Amalgam | **B as first drawn** (`amalgam-B.png`, no recolour) | none |
