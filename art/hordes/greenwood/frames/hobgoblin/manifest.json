@@ -1,27 +1,27 @@
 {
- "character_id": "de64c340-f1c3-40fc-a311-c60222e01909",
- "source": "pass1/hobgoblin-sword-fwd.png (round 3: the sword redrawn by script low and forward like Aldric's, pointing ahead and down across his legs); made a character from its front view, so its south-east is PixelLab's turn: pass1/hobgoblin-sword-fwd-char-se.png. Round 2 clips in old-r2/, round 1 in old-r1/.",
+ "character_id": "57ba6142-540d-418c-9b55-a7e8f42f548b",
+ "source": "Round 2's look (pass1/hobgoblin-sword.png; the character's south-east is PixelLab's turn, pass1/hobgoblin-sword-char-se.png). Round 4: only the sword changed, redrawn by script to be held low and forward like Sir Aldric's (orig/fwdsword.py). Round 3 (character de64c340) set aside in old-r3/; round 2 as it was in old-r2/, round 1 in old-r1/.",
  "clips": {
   "walk": {
    "dirs": ["south-east", "south", "north"],
    "ms": 800,
-   "group": "c07c96fe-5b00-4495-b345-c0c98c9ace82",
-   "note": "skeleton-v3 walk, the sword hand held low and forward, the banner hand held; the back (north) is PixelLab's own drawing (hide kilt, red sash, a belt pouch, no skull), not repainted; helm greys by scripts/hob-helm.py"
+   "group": "0f5696fa-7fe9-4dc3-9dee-03d26b57e663",
+   "note": "round 2's walk. south-east: the hanging blade erased and the forward blade drawn from the fist every frame (orig/fwdsword.py; round-2 frames in orig/walk-se-r2/). south: unchanged (sword at his side). north: the skull-face on the back of the kilt painted over with shaded cloth strips, red and hide, whose hem swings through the cycle (orig/backfix2.py from orig/walk-north/); helm greys by scripts/hob-helm.py"
   },
   "attack": {
    "dirs": ["south-east"],
-   "ms": 850,
-   "group": "20643ebc-49e8-47c0-9ca6-ee10ebc09990",
-   "frames": [1, 2, 3, 5, 6, 7, 8, 9],
+   "ms": 900,
+   "group": "1f43e04b-57ac-4a98-8b74-690fab518398",
+   "frames": [1, 2, 3, 4, 5, 6, 7, 8, 9],
    "hit": 3,
-   "note": "skeleton-v3 slash with the sword, ends back in the low-forward hold; file frame_000 (arm smeared) and frame_004 (sword gone, a grey streak) skipped; a hook painted on the blade tip (frame_005) and a wisp (frame_006) erased by orig/fix-r3.py; originals orig/attack-se/. hit = index in frames (file frame_005)"
+   "note": "round 2's slash; the two recovery frames (files 8, 9) now end in the low-forward hold (orig/fwdsword.py; round-2 files in orig/attack-se-r2/). file frame_000 dropped; frame_004's streak erased (orig/attackfix.py). hit = index in frames (file frame_004)"
   },
   "horn": {
    "dirs": ["south-east"],
    "ms": 1700,
-   "group": "3405a8c4-c92f-4c8b-95e6-5ccdc3c37e8e",
+   "group": "8c6fa247-31d3-4f70-af36-e8893da570c1",
    "peak": 9,
-   "note": "pixminimax, 17 frames, canvas 112: lets go of the banner, which stands planted beside him, lifts the horn with that hand and blows (frames 6-12), lowers it, takes the banner up again; sword stays low and forward in the other hand. Gold drips down the pole erased (orig/fix-r3.py), specks dropped (orig/despeck.py); originals orig/horn-se/"
+   "note": "pixminimax, 17 frames, canvas 88 x 112, started from pass1/hobgoblin-sword-r4-rest.png (the round-2 rest with the forward sword): he drives the banner pole into the ground and lets go (frames 1-3, the banner sinks 3 px), lifts the horn with that hand and blows (6-12), lowers it, takes the pole and lifts it again (15-16). The sword stays low and forward. Specks dropped (orig/despeck.py); originals orig/horn-se-r4/"
   }
  }
 }

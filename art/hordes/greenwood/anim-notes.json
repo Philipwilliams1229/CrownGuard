@@ -21,7 +21,7 @@
   "weak": "the attack is a new low sweeping swing (the overhead one hid his face) and ends with the staff held forward, so it jumps when it loops; in the summon his arm barely shows behind the hood; his legs barely show under the robe toward us and away"
  },
  "bat": {
-  "name": "Fell Bat (flights toward us and away mirrored)",
+  "name": "Fell Bat (mirrored flights, tail removed)",
   "weak": "on the downstroke the wings look greyer than purple"
  },
  "boarrider": {
@@ -29,8 +29,8 @@
   "weak": "from behind the lance is a thin line beside the boar's leg at true size; the tusks peek out at the sides and change size a little"
  },
  "hobgoblin": {
-  "name": "Hobgoblin Warchief (sword held low and forward, plant-the-banner horn)",
-  "weak": "in the horn he lets go of a banner that is already standing, with no planting motion; toward us the sword points down at his side and from behind only its hilt shows; the attack jumps from the raised sword to the strike (one smeared frame cut); his face reads golden-yellow under the helm at true size"
+  "name": "Hobgoblin Warchief (round 2 look, sword low and forward, plant-the-banner horn)",
+  "weak": "the kilt from behind is a script's regular stripes, plainer than the rest of him; in the horn a dark rag of kilt flares out for a moment and his chest shows more bare skin; the attack's wind-up still starts from the old hanging hold"
  },
  "rafter": {
   "name": "Raft Goblin",

@@ -1,0 +1,27 @@
+{
+ "character_id": "de64c340-f1c3-40fc-a311-c60222e01909",
+ "source": "pass1/hobgoblin-sword-fwd.png (round 3: the sword redrawn by script low and forward like Aldric's, pointing ahead and down across his legs); made a character from its front view, so its south-east is PixelLab's turn: pass1/hobgoblin-sword-fwd-char-se.png. Round 2 clips in old-r2/, round 1 in old-r1/.",
+ "clips": {
+  "walk": {
+   "dirs": ["south-east", "south", "north"],
+   "ms": 800,
+   "group": "c07c96fe-5b00-4495-b345-c0c98c9ace82",
+   "note": "skeleton-v3 walk, the sword hand held low and forward, the banner hand held; the back (north) is PixelLab's own drawing (hide kilt, red sash, a belt pouch, no skull), not repainted; helm greys by scripts/hob-helm.py"
+  },
+  "attack": {
+   "dirs": ["south-east"],
+   "ms": 850,
+   "group": "20643ebc-49e8-47c0-9ca6-ee10ebc09990",
+   "frames": [1, 2, 3, 5, 6, 7, 8, 9],
+   "hit": 3,
+   "note": "skeleton-v3 slash with the sword, ends back in the low-forward hold; file frame_000 (arm smeared) and frame_004 (sword gone, a grey streak) skipped; a hook painted on the blade tip (frame_005) and a wisp (frame_006) erased by orig/fix-r3.py; originals orig/attack-se/. hit = index in frames (file frame_005)"
+  },
+  "horn": {
+   "dirs": ["south-east"],
+   "ms": 1700,
+   "group": "3405a8c4-c92f-4c8b-95e6-5ccdc3c37e8e",
+   "peak": 9,
+   "note": "pixminimax, 17 frames, canvas 112: lets go of the banner, which stands planted beside him, lifts the horn with that hand and blows (frames 6-12), lowers it, takes the banner up again; sword stays low and forward in the other hand. Gold drips down the pole erased (orig/fix-r3.py), specks dropped (orig/despeck.py); originals orig/horn-se/"
+  }
+ }
+}
