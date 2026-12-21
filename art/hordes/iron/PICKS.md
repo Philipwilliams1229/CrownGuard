@@ -13,8 +13,7 @@ All in the army's one red and one gold (levy-A's ramps, `scripts/army.py`).
 | Unhorsed Knight | A | `pass2/unhorsed-A.png` |
 | Unseated Knight | A | `pass2/unseated-A.png` |
 | Gryphon Knight | round 2 try 3 ("Ooooof try 3. thats fantastic") | `pass2/gryphon-3.png` |
-| Siege Ram | open: round 3 (owner: "make it more sideways, i want to see the sideways view. And then lets give it 3 more fresh tries") | `pass3/` |
+| Siege Ram | round 3: design 2, shorter, design 1's bigger wheels, design 5's steel plates on top. Round 4 takes A / B / C in `pass4/`, awaiting the pick |
 
 Owner's words, round 2: "cross bow great, knight sergeant great, chaplian great, magister great, Cavalier great, unhorsed
 knight great, unseated knight great."
-| Siege Ram | round 3: design 2, shorter, design 1's bigger wheels, design 5's steel plates on top. Round 4 takes A / B / C in `pass4/`, awaiting the pick |
