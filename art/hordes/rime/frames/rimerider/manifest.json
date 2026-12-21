@@ -1,0 +1,62 @@
+{
+ "character_id": null,
+ "source": "not a PixelLab character: pass1/rimerider-r4.png (approved) animated as an image with animate_image_pixminimax",
+ "clips": {
+  "run": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 700,
+   "jobs": {
+    "south-east": "c12a37e1-91dc-4ce0-ae06-ab517f67b2b4",
+    "south": "3cfa6a54-b697-4ae2-9301-6b6be60443c1",
+    "north": "ee3f0398-7f70-4902-ab3f-733d1287bae5"
+   },
+   "canvas": {
+    "south-east": [
+     112,
+     96
+    ],
+    "south": [
+     96,
+     96
+    ],
+    "north": [
+     96,
+     96
+    ]
+   },
+   "note": "Built from the LOOSE WOLF's run (frames/rimewolf/run), with the rider laid on by script: the rider layer is the pixels where the rider still and the riderless still differ (plus everything inside the inpaint mask for the straight views), placed at the offset where the wolf's saddle (side) or head / back (front, back) lands in each frame (scripts/rider_paste.py, rider_paste_box.py). So the rider and axe ride rigid and steady, and the wolf is the loose wolf pixel for pixel. Side: pass1 picture padded to 112x96 at (12,8); pixminimax from it gave a walk-to-gallop stride (orig in rimewolf/orig/run-walkstart), so its mid-gallop frame 4 became the start AND end frame of a second pixminimax (a true gallop loop), shifted sideways so the saddle never drifts (runs in place). Front / back: straight-on stills made with edit_image_pro_flash in REFERENCE mode, the Greenwood boar rider's straight stills as the pose and rimerider-r4 as the design (stills/front-straight.png, back-straight.png); the rider inpainted out for the wolf (rimewolf/stills, masks there); first pixminimax from the standing still popped (front: wolf grew 6 px and a tail rose behind; back: the wolf shrank as if running off), so a running frame of it was the start AND end frame of a second pixminimax. Islands under 60 px (painted dust, speed lines) erased. Hop softened by scripts/settle_bob.py (SE 3,1,0..; S 0,2,4,0,0,2,4,0; N 0,0,0,2,2,2,1,0 px down). 8 frames each, the loop's 9th (= the first) not stored."
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "hit": 4,
+   "job": "7bbe472b-a56f-47b7-917a-3c937a47bcfa",
+   "canvas": [
+    112,
+    96
+   ],
+   "frames": {
+    "south-east": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ]
+   },
+   "note": "pixminimax, 12 frames, the 112x96 still as start AND end frame (take 2; take 1, 8 frames, in orig/attack-take1: the wolf's head ducked out of sight and the axe doubled). Painted slash arcs on frames 3-4 and sand dust on 4-8 erased by scripts/fix-rider-attack.py (raw in orig/attack). Frame 11 dropped (two axes drawn), 12 is the still again. Wind-up 1-3, blow 4 (axe down in front of the wolf's chest), the wolf snaps 5-7, recovery 8-10."
+  }
+ }
+}
