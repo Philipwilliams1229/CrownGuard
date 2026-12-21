@@ -1,0 +1,27 @@
+{
+ "character_id": "d3fe06e7-d48f-418c-a6e9-595a0a62218f",
+ "note": "character made from pass2/crossbow-A.png as first frame; rotations shifted 45deg: label south=true SE, south-west=true S, north-east=true N",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 800,
+   "group": "e35f26c6-d561-4253-ae05-99191279bafb",
+   "count": 8,
+   "note": "pixminimax, label dirs south / south-west / north-east, frame 0 (input echo) dropped; NO army.py (it turned the tan gambeson orange)"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "4d17502b-c714-427a-9199-2cf5b81231bc",
+   "hit": 5,
+   "count": 12,
+   "note": "pixminimax 12 frames; painted muzzle flash/sparks erased by script (frames 5,6); loosed at frame 5"
+  }
+ }
+}

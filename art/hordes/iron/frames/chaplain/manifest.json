@@ -1,0 +1,47 @@
+{
+ "character_id": "ca6dc796-6c05-4970-afc4-d1d78ae5ad93",
+ "note": "character made from pass2/chaplain-A.png (gold already on mitre and lantern) as first frame; rotations shifted 45deg: label south=true SE, south-west=true S, north-east=true N. No recolour needed.",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 900,
+   "group": "50aca66a-a9ee-4673-9ed0-e7a99c1d2c0b",
+   "count": 8,
+   "note": "pixminimax, input echo dropped"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "88e0f16f-7078-4200-b7a9-2d7d752cc3a5",
+   "hit": 4,
+   "count": 9,
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    11
+   ],
+   "note": "pixminimax 12 frames, overhead mace swing; the swing bends him low, recovery frames 7,9,10 dropped"
+  },
+  "chant": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1400,
+   "group": "18f254b7-7b18-4cc6-8820-bc4d95bd1951",
+   "count": 12,
+   "note": "lantern raised high, head bowed, held (frames 3-9), lowered; the heal lands about frame 5"
+  }
+ }
+}

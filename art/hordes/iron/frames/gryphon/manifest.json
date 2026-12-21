@@ -1,0 +1,46 @@
+{
+ "image_job": "a50dfad4-78d3-458f-9307-86d60bb3b1bd",
+ "note": "no character: pixminimax on the picked image (pass2/gryphon-3-raw.png) padded to 128x104 at (8,10); every clip on that canvas. Side = straight side view facing right ('east'). Front/back stills are edit_image_pro_flash turns of the pick (raw/stills/).",
+ "clips": {
+  "fly": {
+   "dirs": [
+    "east",
+    "south",
+    "north"
+   ],
+   "ms": 800,
+   "count": 8,
+   "group": "pixminimax 8fadb030 (east), 816d4318 (south), ecbc768c (north)"
+  },
+  "attack": {
+   "dirs": [
+    "east"
+   ],
+   "ms": 780,
+   "count": 10,
+   "hit": 4,
+   "group": "pixminimax 4df7a5ac (try 2; try 1 35a400f2 left the canvas: raw/attack-t1-unused)",
+   "frames": [
+    0,
+    1,
+    12,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "fix": "scripts/fix-gryphon-windup.py (Fable): shrunken wind-up frames 2-4 dropped, held wind-up frame_012"
+  },
+  "riderless": {
+   "dirs": [
+    "east"
+   ],
+   "ms": 800,
+   "count": 1,
+   "group": "edit_image_pro_flash 45594a01 (still, for the death crumble)"
+  }
+ }
+}

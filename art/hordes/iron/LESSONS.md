@@ -60,3 +60,18 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
 ## Round 4 (the ram, owner's mix of 2 + 1 + 5)
 - edit_image_pro_flash (text) changes proportions well: "bigger wheels" and "plates on the roof" took in one go; "shorter" took a second edit of that result ("20 percent less long", wheels "close together"). A pixel target ("135 px long") dropped a wheel.
 - To copy one feature from another design, a reference edit with that design as the reference worked (round 3's tortoise scales onto the roof); a text-only "scales" edit came out noisy.
+
+## Animations (2026-12-21; brief `anim-brief.md`, frames `frames/<foe>/`, page `anim-page.py` + `anim-notes.json`)
+- Two artists, one PixelLab job each at a time: foot (Sonnet) ~68 generations, mounts and ram (Opus) ~64.
+- Edited picks (crossbow, sergeant, chaplain): `create_character_pro_flash` + `first_frame_url` (1 generation) then
+  pixminimax: the look held, no recolour needed (army.py turned tan cloth orange: skip it on them). Rotations shift 45
+  degrees: label south = true SE, south-west = true S, north-east = true N. pixminimax echoes the input as frame 0: drop it.
+- Image picks (cavalier, gryphon, ram): pixminimax on the still with first AND last frame pinned to the pick; front / back
+  stills from `edit_image_pro_flash` text ("the same ... seen straight from the FRONT / BEHIND"), one try each. A loop
+  started from a standing pose stalls: key it on a mid-motion frame. Pad the canvas so a big swing stays on it.
+- The ram's roof was redrawn every frame: paste the still's roof back by script. Its stroke is better built by script
+  (slide back, drive in) than drawn by PixelLab (smear + dust).
+- Fable fixed five weak clips by script with no generations (shield put back from a good frame, a built in-between,
+  a lance redrawn, shrunken frames dropped and a held frame added, wheels re-turned at an even step). The advisor is
+  read-only: it leaves scripts in the scratchpad for the lead to copy and run.
+- A character download answers 423 while one of its animations is still generating.

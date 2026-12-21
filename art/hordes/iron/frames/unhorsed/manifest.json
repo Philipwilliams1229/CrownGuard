@@ -1,0 +1,27 @@
+{
+ "character_id": "2d26f952-e968-4d0b-a2d5-464514d6eda5",
+ "note": "army.py default on every frame (matches pass2/unhorsed-A.png reds)",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 900,
+   "group": "197578f7-3e5e-40ed-8bff-ec74067676be",
+   "count": 8,
+   "note": "skeleton-v3 walk energy 0.9"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "c327e0da-a5cf-41bc-ace8-c5feb2bc5704",
+   "hit": 5,
+   "count": 10,
+   "note": "skeleton-v3 chop energy 1.0 (second roll: the first, move slash group 019cfbf1..., hid the sword in 5 of 10 frames, kept in raw/attack_slash_rejected)"
+  }
+ }
+}
