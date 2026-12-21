@@ -112,6 +112,19 @@ import gw_necro from "./newfoes/necro.js";
 import gw_wolf from "./newfoes/wolf.js";
 import gw_boarrider from "./newfoes/boarrider.js";
 import gw_bat from "./newfoes/bat.js";
+import ir_levy from "./newfoes/ir_levy.js";
+import ir_crossbow from "./newfoes/ir_crossbow.js";
+import ir_sergeant from "./newfoes/ir_sergeant.js";
+import ir_chaplain from "./newfoes/ir_chaplain.js";
+import ir_magister from "./newfoes/ir_magister.js";
+import ir_unhorsed from "./newfoes/ir_unhorsed.js";
+import ir_unseated from "./newfoes/ir_unseated.js";
+import ir_cavalier from "./newfoes/ir_cavalier.js";
+import ir_cavalierMount from "./newfoes/ir_cavalierMount.js";
+import ir_loosehorse from "./newfoes/ir_loosehorse.js";
+import ir_gryphon from "./newfoes/ir_gryphon.js";
+import ir_gryphonMount from "./newfoes/ir_gryphonMount.js";
+import ir_ram from "./newfoes/ir_ram.js";
 
 const mk = (NAME, mod) => ({ ...mod, NAME });
 // fig     the figure
@@ -347,6 +360,28 @@ Object.assign(NEW_HEROES, {
   wolf: sheetFoe("gw-wolf", gw_wolf, { ...blow(4, 10), per: 3.4 }),
   boarrider: sheetFoe("gw-boarrider", gw_boarrider, { ...blow(3, 8), per: 2.9 }),
   bat: sheetFoe("gw-bat", gw_bat, { ...blow(4, 8), fx: false }),
+});
+// The Iron Marches army redone with PixelLab (owner, 2026-12-21: "approved iron marches"; art/hordes/iron/PICKS.md):
+// the same road (scripts/build-iron-horde.sh -> ./newfoes/ir_<foe>.js). The mounts and the ram are side-on pictures
+// ("east"); the riderless horse and gryphon (their death crumble) and the loose horse are one view only (side), shown
+// walking up and down too. The chaplain's chant and the magister's ward play once over their window like the shaman's.
+const sheetStill = (name, data, per) => { const d = sheetHero(name, data, { hit: 0.5, legacy: [0, 0, 0, 0], atk: "walk" }); if (per) d.per = per; return d; };
+Object.assign(NEW_HEROES, {
+  levy: sheetFoe("ir-levy", ir_levy, { ...blow(4, 6), per: 3.9 }),
+  crossbow: sheetFoe("ir-crossbow", ir_crossbow, { ...blow(5, 12), per: 4.0 }),
+  sergeant: sheetFoe("ir-sergeant", ir_sergeant, { ...blow(4, 8), per: 3.7 }),
+  // the chant's peak (frame 5 of 12, a 1400 ms clip) lands on the heal
+  chaplain: sheetFoe("ir-chaplain", ir_chaplain, { ...blow(4, 9), per: 3.5, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 636, hold: 764, once: true }] }),
+  // the ward: staff raised high at frame 4 of 11 (1300 ms) on the shield
+  magister: sheetFoe("ir-magister", ir_magister, { ...blow(4, 10), per: 3.15, casts: [{ clip: "ward", clock: "wardCd", every: "wardEvery", lead: 520, hold: 780, once: true }] }),
+  unhorsed: sheetFoe("ir-unhorsed", ir_unhorsed, { ...blow(5, 10), per: 3.4 }),
+  unseated: sheetFoe("ir-unseated", ir_unseated, { ...blow(5, 10), per: 3.6 }),
+  cavalier: sheetFoe("ir-cavalier", ir_cavalier, { ...blow(5, 12), per: 3.4 }),
+  cavalierMount: sheetStill("ir-cavalierMount", ir_cavalierMount, 3.4),
+  loosehorse: sheetStill("ir-loosehorse", ir_loosehorse, 5.0),
+  gryphon: sheetFoe("ir-gryphon", ir_gryphon, { ...blow(4, 10) }),
+  gryphonMount: sheetStill("ir-gryphonMount", ir_gryphonMount),
+  ram: sheetFoe("ir-ram", ir_ram, { ...blow(8, 12), per: 3.5 }),
 });
 // The Hollowfen horde redone with PixelLab (owner, 2026-12-21: "approved iron marches and hallowfen"; art/hordes/hollow/PICKS.md):
 // the same road as the Greenwood's above (scripts/build-hollow-horde.sh -> ./newfoes/hl_<foe>.js, art/hordes/hollow/game/*.json;

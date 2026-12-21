@@ -75,3 +75,12 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
   a lance redrawn, shrunken frames dropped and a held frame added, wheels re-turned at an even step). The advisor is
   read-only: it leaves scripts in the scratchpad for the lead to copy and run.
 - A character download answers 423 while one of its animations is still generating.
+
+## Into the game (2026-12-21)
+- Same road as the Greenwood; `sheetHero` needs `front` and `back` clips, so a one-view figure (riderless deaths, the loose
+  horse) gives its side clip for all three (`sheetStill` in pixrigs.js, `atk: "walk"`, no attack clip).
+- A figure whose clips share one canvas (the mounts artist padded every side clip the same) should carry ONE fixed
+  `ox`/`oy` in the manifest for walk, attack and the riderless still, else each clip's anchor is read off its own
+  frame 0 and the figure jumps between walking and striking. A flier is anchored by mass (its lowest pixel is a talon).
+- A foe that shoots needs its muzzle re-measured off the new loose frame (muzzles.js `foeShotFrom`, only when `sheetsOn()`,
+  so sims stay identical).

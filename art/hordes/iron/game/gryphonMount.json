@@ -1,0 +1,27 @@
+{
+ "base": "art/hordes/iron/frames/gryphon",
+ "note": "Game clips for the Iron Marches army (scripts/build-pixellab-hero.mjs --manifest). walk = the side view (mirrored facing left), front = south, back = north.",
+ "clips": {
+  "walk": {
+   "dir": "riderless/east",
+   "ms": 800,
+   "anchor": "cycle",
+   "ox": 49.59,
+   "oy": 96
+  },
+  "front": {
+   "dir": "riderless/east",
+   "ms": 800,
+   "anchor": "cycle",
+   "ox": 49.59,
+   "oy": 96
+  },
+  "back": {
+   "dir": "riderless/east",
+   "ms": 800,
+   "anchor": "cycle",
+   "ox": 49.59,
+   "oy": 96
+  }
+ }
+}

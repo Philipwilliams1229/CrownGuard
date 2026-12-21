@@ -1,0 +1,33 @@
+{
+ "base": "art/hordes/iron/frames/levy",
+ "note": "Game clips for the Iron Marches army (scripts/build-pixellab-hero.mjs --manifest). walk = the side view (mirrored facing left), front = south, back = north.",
+ "clips": {
+  "walk": {
+   "dir": "walk/south-east",
+   "ms": 800,
+   "anchor": "cycle"
+  },
+  "front": {
+   "dir": "walk/south",
+   "ms": 800,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "walk/north",
+   "ms": 800,
+   "anchor": "mass"
+  },
+  "attack": {
+   "dir": "attack/south-east",
+   "ms": 700,
+   "order": [
+    0,
+    2,
+    3,
+    10,
+    8,
+    9
+   ]
+  }
+ }
+}
