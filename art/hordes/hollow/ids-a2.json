@@ -78,5 +78,27 @@
   "height": 46,
   "cost": 6,
   "note": ""
+ },
+ "amalgam-A-fix": {
+  "character_id": "dbc31e23-43a8-4270-85a9-0630ab12119b",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 47,
+  "cost": 6,
+  "style_image": "upload:9ffa7706-cf46-4e72-aad0-2b2cab01e448 (amalgam-B)",
+  "prompt": "Wider than tall: a low heap of several dead bodies stitched into one, dragging itself along the ground with ONE huge arm wrapped in dark iron bands, reaching forward on the near side. Three slack faces on the heap with teal eyes. Drowned grey-green flesh, coarse dark stitches, scraps of rotten purple cloth. No glowing chest. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "ghoul-A-fix": {
+  "character_id": "610a5f9a-568e-453f-9035-335875bf7a13",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 31,
+  "cost": 6,
+  "style_image": "upload:a4306d62-3ded-44f3-88f4-f5c693170d16 (ghoul-B)",
+  "prompt": "A long low crawler, belly almost dragging on the ground, back flat and LOWER than the head is long, elbows and knees bent and splayed out sideways, head thrust forward and low, looking south-east, not at the viewer. Sickly drowned green skin over ribs, long claws, torn purple loincloth, stringy hair, teal glowing eyes, standing on all four legs. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
  }
 }

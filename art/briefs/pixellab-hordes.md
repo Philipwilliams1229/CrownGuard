@@ -223,3 +223,24 @@ picks. Cost: 211 generations (pilot 34, two Sonnet artists 60 + 103, the advisor
   `running-8-frames` goes airborne and bunches the legs. 36 generations for three views.
 - **A simple garment from behind can be drawn by script** in the side view's own sampled colours (the warchief's kilt): an
   inpaint kept adding detail the owner didn't want.
+
+### The Hollowfen, first pass (2026-12-21)
+Status: 9 foes x A/B in `art/hordes/hollow/pass1/` (ids and prompts in `ids-*.json`, today's figures in `today/` made by
+`scripts/today.mjs`, artists' brief `artist-brief.md`, the advisor's fixes `fix-plan.md` + `scripts/fix-*.py`, page
+builder `page.py` + `notes.json`). Private Artifact "Crownguard: the Hollowfen horde redone in the heroes' style (first
+look)" (slug 121e59e1-7e51-42b7-a8f3-c6f3b5829da3). Awaiting the owner's picks. Cost: 156 generations (pilot 12, two
+Sonnet artists 66 + 48, the lead's ghast redo 6, the advisor's fix round 24; six fixes free by script).
+- `create_character_pro_flash` again; 13 of 18 pictures were fine on the first try. A 48 canvas gave a 40 px Risen.
+- **Our own finished picture as the style image is the fix that works**, again: the Risen as style pulled the Ghast
+  upright and grey twice; Ghast B as style gave a stooped green A at once. Amalgam B as style turned a tall hulk into
+  the wide heap; wraith-A as style made a wight that reads as its kin; ghoul-B as style made the ghoul crawl.
+- **Hero style images darken and mute the dead**: say the colours outright, and expect gold trim to creep in (crypt,
+  wight); a script recolour to verdigris fixes it for free (`fix-wight.py`, `fix-crypt-style.py`).
+- **A shield on the far arm is edge-on in south-east**: say "held upright IN FRONT of his body, its face turned toward
+  the viewer". A weapon "raised high above his head, clearly visible against the sky" never hides.
+- **Canvas size for armour**: 60 and 64 canvases both filled ~97-100% for the Crypt Warden; a 52 canvas gave 49 px.
+- **Four-legged in three-quarter view stays tall** (ghoul 31 vs today's 21, even with "belly almost dragging"); say so.
+- **Eyes in a dark hood vanish at 1x**: two 2 x 1 marks drawn by script read (wraith, wight).
+- Watch for a foe that reads as a boss: the B wight came out a crowned dead king, too close to the Hollow King.
+- Sonnet artists: one PixelLab job each kept the session at 2; ~13-17 minutes for four foes A/B. Keep sleeps under
+  115 s (longer ones go to the background).

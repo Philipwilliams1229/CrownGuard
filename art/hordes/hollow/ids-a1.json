@@ -77,5 +77,27 @@
   "height": 39,
   "cost": 6,
   "note": "round swollen belly with bursting pustules"
+ },
+ "crypt-A-fix": {
+  "character_id": "c3c4d536-3343-4616-bc0e-cc87d6d2cf12",
+  "canvas": [
+   52,
+   52
+  ],
+  "height": 49,
+  "cost": 6,
+  "style_image": "upload:61309c5d-d691-4327-be88-d9478d9c6557 (crypt-style.png, crypt-A head+torso 34x46 with gold trim recoloured to verdigris by scripts/fix-crypt-style.py)",
+  "prompt": "Huge, broad skeleton warrior in tarnished grey-green plate armour with verdigris bronze trim, no gold, [fix2: NO HOOD: a bare ivory skull with teal witch-fire eyes and bared teeth, only a small open bascinet with bronze brim on top;] teal-fire eyes, stove-in breastplate with teal glow, rotten purple tabard, weed on shoulders. Holds a tall pale limestone sarcophagus lid upright IN FRONT of his body like a tower shield, carved skull and moss, no cross. Flanged bronze mace raised high above his head in the near right fist. Feet under hips, south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "crypt-A-fix2": {
+  "character_id": "700549ce-fa9f-4dc6-b538-bcff3ff502d4",
+  "canvas": [
+   52,
+   52
+  ],
+  "height": 49,
+  "cost": 6,
+  "style_image": "same",
+  "prompt": "Huge, broad skeleton warrior in tarnished grey-green plate armour with verdigris bronze trim, no gold, [fix2: NO HOOD: a bare ivory skull with teal witch-fire eyes and bared teeth, only a small open bascinet with bronze brim on top;] teal-fire eyes, stove-in breastplate with teal glow, rotten purple tabard, weed on shoulders. Holds a tall pale limestone sarcophagus lid upright IN FRONT of his body like a tower shield, carved skull and moss, no cross. Flanged bronze mace raised high above his head in the near right fist. Feet under hips, south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
  }
 }
