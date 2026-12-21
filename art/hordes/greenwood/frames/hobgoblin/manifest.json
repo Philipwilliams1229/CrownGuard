@@ -10,7 +10,7 @@
    ],
    "ms": 800,
    "group": "0f5696fa-7fe9-4dc3-9dee-03d26b57e663",
-   "note": "round 2's walk. south-east: the hanging blade erased and the forward blade drawn from the fist every frame (orig/fwdsword.py; round-2 frames in orig/walk-se-r2/). south: unchanged (sword at his side). north (round 5): the kilt from behind is PixelLab's own drawing, inpainted once on frame 0 (orig/north-kilt-inpaint-f0.png, mask orig/north-kilt-mask-f0.png) and carried to every frame at the body's offset by orig/north-kilt-carry.py from the round-2 originals in orig/walk-north/, only the kilt box replaced; the round-4 striped kilt is in old-r4/walk/north/. Helm greys by scripts/hob-helm.py"
+   "note": "round 2's walk. south-east: the hanging blade erased and the forward blade drawn from the fist every frame (orig/fwdsword.py; round-2 frames in orig/walk-se-r2/). south: unchanged (sword at his side). north (round 6): the kilt from behind is one plain red cloth skirt in the side view's reds with a curved hem and a dark-brown edge, drawn by orig/north-kilt-red.py over the round-5 frames (kept in old-r5/walk/north/; round 4's in old-r4/). Helm greys by scripts/hob-helm.py"
   },
   "attack": {
    "dirs": [
