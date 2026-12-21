@@ -3,21 +3,39 @@
  "source": "Round 2's look (pass1/hobgoblin-sword.png; the character's south-east is PixelLab's turn, pass1/hobgoblin-sword-char-se.png). Round 4: only the sword changed, redrawn by script to be held low and forward like Sir Aldric's (orig/fwdsword.py). Round 3 (character de64c340) set aside in old-r3/; round 2 as it was in old-r2/, round 1 in old-r1/.",
  "clips": {
   "walk": {
-   "dirs": ["south-east", "south", "north"],
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
    "ms": 800,
    "group": "0f5696fa-7fe9-4dc3-9dee-03d26b57e663",
-   "note": "round 2's walk. south-east: the hanging blade erased and the forward blade drawn from the fist every frame (orig/fwdsword.py; round-2 frames in orig/walk-se-r2/). south: unchanged (sword at his side). north: the skull-face on the back of the kilt painted over with shaded cloth strips, red and hide, whose hem swings through the cycle (orig/backfix2.py from orig/walk-north/); helm greys by scripts/hob-helm.py"
+   "note": "round 2's walk. south-east: the hanging blade erased and the forward blade drawn from the fist every frame (orig/fwdsword.py; round-2 frames in orig/walk-se-r2/). south: unchanged (sword at his side). north (round 5): the kilt from behind is PixelLab's own drawing, inpainted once on frame 0 (orig/north-kilt-inpaint-f0.png, mask orig/north-kilt-mask-f0.png) and carried to every frame at the body's offset by orig/north-kilt-carry.py from the round-2 originals in orig/walk-north/, only the kilt box replaced; the round-4 striped kilt is in old-r4/walk/north/. Helm greys by scripts/hob-helm.py"
   },
   "attack": {
-   "dirs": ["south-east"],
+   "dirs": [
+    "south-east"
+   ],
    "ms": 900,
    "group": "1f43e04b-57ac-4a98-8b74-690fab518398",
-   "frames": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+   "frames": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
    "hit": 3,
    "note": "round 2's slash; the two recovery frames (files 8, 9) now end in the low-forward hold (orig/fwdsword.py; round-2 files in orig/attack-se-r2/). file frame_000 dropped; frame_004's streak erased (orig/attackfix.py). hit = index in frames (file frame_004)"
   },
   "horn": {
-   "dirs": ["south-east"],
+   "dirs": [
+    "south-east"
+   ],
    "ms": 1700,
    "group": "8c6fa247-31d3-4f70-af36-e8893da570c1",
    "peak": 9,

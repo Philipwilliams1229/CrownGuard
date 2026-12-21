@@ -17,20 +17,20 @@
   "weak": "his staff swat is short and plain (two smeared frames were cut out)"
  },
  "necro": {
-  "name": "Necromancer (skull off the staff)",
+  "name": "Necromancer",
   "weak": "the attack is a new low sweeping swing (the overhead one hid his face) and ends with the staff held forward, so it jumps when it loops; in the summon his arm barely shows behind the hood; his legs barely show under the robe toward us and away"
  },
  "bat": {
-  "name": "Fell Bat (mirrored flights, tail removed)",
+  "name": "Fell Bat",
   "weak": "on the downstroke the wings look greyer than purple"
  },
  "boarrider": {
-  "name": "Boar Rider (straight on, lance at his side)",
+  "name": "Boar Rider",
   "weak": "from behind the lance is a thin line beside the boar's leg at true size; the tusks peek out at the sides and change size a little"
  },
  "hobgoblin": {
-  "name": "Hobgoblin Warchief (round 2 look, sword low and forward, plant-the-banner horn)",
-  "weak": "the kilt from behind is a script's regular stripes, plainer than the rest of him; in the horn a dark rag of kilt flares out for a moment and his chest shows more bare skin; the attack's wind-up still starts from the old hanging hold"
+  "name": "Hobgoblin Warchief",
+  "weak": "from behind the new kilt moves with his body but its strips don't swing on their own; in the horn a dark flap of kilt flares out for a moment; the attack's wind-up starts from the old hanging sword"
  },
  "rafter": {
   "name": "Raft Goblin",
