@@ -30,7 +30,7 @@
  },
  "hobgoblin": {
   "name": "Hobgoblin Warchief",
-  "weak": "his walk away from us is a separate PixelLab animation (kilt drawn by PixelLab now, swaying with the steps), so its step timing isn't matched to the other views and the banner's strips shift a little; in the horn a dark flap of kilt flares out for a moment; the attack's wind-up starts from the old hanging sword"
+  "weak": "his walk away from us is a separate PixelLab animation (kilt now plain red with brown trim), so its step timing isn't matched to the other views, and the banner's strips wrap thin round the pole mid-stride; in the horn a dark flap of kilt flares out for a moment; the attack's wind-up starts from the old hanging sword"
  },
  "rafter": {
   "name": "Raft Goblin",

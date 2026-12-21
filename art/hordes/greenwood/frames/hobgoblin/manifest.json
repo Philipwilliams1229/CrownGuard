@@ -10,11 +10,11 @@
    ],
    "ms": 800,
    "group": "0f5696fa-7fe9-4dc3-9dee-03d26b57e663",
-   "note": "round 2's walk. south-east: the hanging blade erased and the forward blade drawn from the fist every frame (orig/fwdsword.py; round-2 frames in orig/walk-se-r2/). south: unchanged (sword at his side). north (round 7): PixelLab's own back walk (pixminimax, 8 frames, group cddeb0e7) from a back still whose kilt PixelLab redrew as his red cloth kilt (edit_image_pro_flash, reference = side attack frame; pass1/hobgoblin-sword-back-kilt.png); its 112x120 frames placed on the 112x112 canvas at (7,4) so the feet stand where the old north walk's did (originals orig/walk-north-r7/). Earlier back walks: old-r6 (script red kilt), old-r5, old-r4.",
+   "note": "round 2's walk. south-east: the hanging blade erased and the forward blade drawn from the fist every frame (orig/fwdsword.py; round-2 frames in orig/walk-se-r2/). south: unchanged (sword at his side). north (round 7): PixelLab's own back walk (pixminimax, 8 frames, group cddeb0e7) from a back still whose kilt PixelLab redrew as his red cloth kilt (edit_image_pro_flash, reference = side attack frame; pass1/hobgoblin-sword-back-kilt.png); its 112x120 frames placed on the 112x112 canvas at (7,4) so the feet stand where the old north walk's did (originals orig/walk-north-r7/). Earlier back walks: old-r6 (script red kilt), old-r5, old-r4. Round 8: back walk redone from a PixelLab edit of the back still (kilt as plain red cloth with brown trim, smooth hem, reference = side attack + front walk kilts; pass1/hobgoblin-sword-back-kilt-r8.png), pixminimax start=end that still; originals orig/walk-north-r8/; round 7 in old-r7/.",
    "groups": {
     "south-east": "0f5696fa-7fe9-4dc3-9dee-03d26b57e663",
     "south": "0f5696fa-7fe9-4dc3-9dee-03d26b57e663",
-    "north": "cddeb0e7-77e9-4c0a-b845-3b0436d843cc"
+    "north": "e56a5591-60cc-49f3-895a-a27bc84c8ea2"
    }
   },
   "attack": {
