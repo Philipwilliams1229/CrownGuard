@@ -267,3 +267,21 @@ Cost 41 generations (three wraith tries 12 each, the crypt hammer swap 5); every
   (eyes lost) and the chain a brown or gold strap. Every first try of the three failed one of these; the second passed.
 - **A colour picked by the owner can be laid on by script** (purple faded, glows to flame teal, rags to purple):
   `scripts/fix-*.py`, each re-runnable from the original, for the animation frames later.
+
+### The Hollowfen, animations (2026-12-21)
+Nine foes animated (walk / run / hover in three views, attack, the archer's shoot, the gravecaller's toll), brief
+`art/hordes/hollow/anim-brief.md`, frames `art/hordes/hollow/frames/<foe>/` with manifests and `orig/`, page
+`anim-page.py notes=anim-notes.json` (it now prints each foe's "what it does" line). Private Artifact "Crownguard: the
+Hollowfen horde, animations" (slug 3d4bdd03-fae2-4eef-9fb4-f45e061a2bc2). Cost about 112 generations (two artists, 75
+and 37); the shared account fell to 306 and no job was started after that.
+- **A recoloured final animates as its original, then a colour map** (`scripts/colormap.py <orig rotation> <final> <frames>`:
+  each colour of the original paired with the final's colour at the same pixel, nearest colour for the rest). Weak
+  where the original recolour went by POSITION (the archer's bow stayed dark): a colour map can't tell a bow from a cloak.
+- **An edited final's side view: pixminimax from the final picture** (`custom_start_frame_url`); front / back: the
+  character's own south / north brought to the final first (the same reference edit for the crypt's hammer, 5 each;
+  a script for recolours). Giving the final as the END frame too froze a walk (almost no motion): leave it off for walks,
+  keep it for a hover loop.
+- A part grafted by hand (the wraith's 3b claw) lives only in the view it was grafted into; say so on the page.
+- PixelLab painted slash arcs, an arrow in flight, teal weed and dust into attacks again: delete them by script.
+- `animate_character` with three directions queues three jobs at once; count that against the 2-job rule. A character's
+  ZIP can't be downloaded while any of its animations is still generating.

@@ -1,0 +1,3 @@
+{ "character_id": "036aa759-0472-424f-9931-45f8ec2b1d41", "clips": {
+ "walk": { "dirs": ["south-east","south","north"], "ms": 800, "group": "bebe8ab9-b637-4112-88af-72f6693e2bd7", "count": 8, "note": "skeleton-v3 walk energy 1; sword hidden behind the leg in south-east (as the final: only the hilt shows)" },
+ "attack": { "dirs": ["south-east"], "ms": 800, "group": "a3d839cc-273c-426a-8184-19183199b535", "hit": 5, "count": 10, "note": "skeleton-v3 chop energy 1.2; the painted grey slash under the blade cleared by hand in frame 5 (raw copy kept in scratchpad)" } } }

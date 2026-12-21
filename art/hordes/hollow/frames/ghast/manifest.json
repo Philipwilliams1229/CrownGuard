@@ -1,0 +1,4 @@
+{"character_id":"47355c7f-569f-4e07-8d3f-9d5f05b546a3","note":"walk = skeleton-v3 on the original ghast-B, every frame through scripts/colormap2.py (original SE -> pass1/ghast-B-faded.png: faded purple). attack = pixminimax with start+end the final picture (both arms up, then drop); attack-alt = skeleton-v3 arms_overhead + bash, colour-mapped, reads as a one-armed punch",
+"clips":{"walk":{"dirs":["south-east","south","north"],"ms":900,"group":"8ec15795-9bf9-4577-9d6b-01ac6f5a5ed6"},
+"attack":{"dirs":["south-east"],"ms":1000,"group":"74b84a84-7aed-4b16-957f-28034d48085c","hit":3,"note":"arms up 0-2, drop 3-5, recover"},
+"attack-alt":{"dirs":["south-east"],"ms":900,"group":"b0367156-d877-43ed-971e-d424907c5985","hit":6}}}

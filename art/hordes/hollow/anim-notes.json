@@ -1,0 +1,47 @@
+{
+ "skeleton": {
+  "name": "Risen",
+  "does": "The Hollow's foot soldier: weak alone, comes in floods. Fights hand to hand. Under the blood moon, one felled by arrows, stones or plain steel pulls itself together and gets back up once, at half health; fire, magic and holy blows keep it down. The dead mend slowly under the full moon.",
+  "weak": "in the side walk the sword hides behind the leg (as in the picture you picked); front and back legs move only a little."
+ },
+ "ghoul": {
+  "name": "Ghoul",
+  "does": "A fast runner on all fours, quick as a wolf. Fights hand to hand. No special rule: it is there to rush your line.",
+  "weak": "the run is lumpy from the side; walking away its head hangs low and the legs are bowed and spindly."
+ },
+ "bonearcher": {
+  "name": "Barrow Archer",
+  "does": "A skeleton bowman. Stands off and shoots your soldiers from beyond sword reach while his column is still ahead of him, then marches on, still shooting. Walks inside the column, not behind it.",
+  "weak": "the bow stays dark instead of brown in the moving frames; the teal eye comes and goes; one front-walk frame kicks a leg out."
+ },
+ "wraith": {
+  "name": "Wraith",
+  "does": "Flies over the road. Arrows, stones and plain steel pass through it: only magic, fire and the Paladins' holy blows hurt it. It carries one shield pip that only steel can knock off, and magic does nothing until it is gone. Wraiths bunch up and claw a soldier together, and a soldier they kill rises as a new wraith.",
+  "weak": "the claw you picked is on the side view only (front and back keep the small hands); the hover bob is subtle."
+ },
+ "wight": {
+  "name": "Barrow Wight",
+  "does": "A rare, heavy wraith (600 health). Flies; only magic and holy blows hurt it, behind three shield pips that only steel can break. Slow, heavy blows that heal it for half the harm they do, and a soldier it kills rises as a wraith.",
+  "weak": "front and back: the top of the head is a flat block where the circlet was cut off (a proper redraw costs about 10 more); the attack stretches the robe tall before the slam."
+ },
+ "ghast": {
+  "name": "Plague Ghast",
+  "does": "Sent ahead at a shambling run to fall on your knights. When it dies it bursts, hurling rot over every soldier within reach (75 each). Best killed far from your line, by the towers.",
+  "weak": "the attack is a weak slam (the arms just drop); a one-armed punch is kept as a second attack."
+ },
+ "crypt": {
+  "name": "Crypt Warden",
+  "does": "Slow and armoured. Its sarcophagus lid is two shield pips: the first two physical blows glance off, magic and fire do nothing while they stand, and its plate turns about half of what follows. Hits hard.",
+  "weak": "front and back walks hardly step (the body sways, the hammer swings); the hammer picked up a teal gem; the side walk's last frame lifts a leg, so the loop hitches."
+ },
+ "gravecaller": {
+  "name": "Gravecaller",
+  "does": "The flood's source. Walks in the thick of the dead, warded against most magic and behind three shield pips. Rings his bell as he leaves the wood and every five seconds after: each toll pulls ten Risen up out of the road in front of him. Your soldiers turn to fight the dead first, so he slips past behind them.",
+  "weak": "front and back walks barely move the legs; a faint grey smudge by the crook in three attack frames."
+ },
+ "amalgam": {
+  "name": "Grave Amalgam",
+  "does": "Very slow and very tough (1,050 health), a heavy hitter. When it is cut down it comes apart into three ghouls at a sprint.",
+  "weak": "a slight cut in the arm on the blow frame where a painted slash was removed; the walk's loop seam not yet checked."
+ }
+}
