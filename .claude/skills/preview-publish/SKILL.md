@@ -13,6 +13,7 @@ preview is the BUILT game; its saves are its own (they don't touch the real game
 |---|---|
 | "Crownguard Preview: the new heroes" | `874044dc-b5fc-4a93-8cf7-d82d93b87329` |
 | "Crownguard Preview: Blood Moon" | `3644f913-b27d-449b-a2b9-86db42d05039` |
+| "Crownguard Preview: the Greenwood horde" | `a281633d-03ed-4582-ae45-2169f6542488` |
 Add a row here (same commit) for every new preview.
 
 ## 1. Build
