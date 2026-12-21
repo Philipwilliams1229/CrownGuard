@@ -1,7 +1,7 @@
 {
  "wolf": {
   "name": "Dire Wolf",
-  "weak": "the bite's lunge is small (mostly the jaws and head)"
+  "weak": "new run: toward us the tail pokes out to one side for two frames; from behind the hind legs move only a little; the bite's lunge is small"
  },
  "orc": {
   "name": "Orc"
@@ -30,7 +30,7 @@
  },
  "hobgoblin": {
   "name": "Hobgoblin Warchief",
-  "weak": "from behind the new kilt moves with his body but its strips don't swing on their own; in the horn a dark flap of kilt flares out for a moment; the attack's wind-up starts from the old hanging sword"
+  "weak": "his kilt from behind is now solid red with a curved hem and brown outline (at true size a wide red block); in the horn a dark flap of kilt flares out for a moment; the attack's wind-up starts from the old hanging sword"
  },
  "rafter": {
   "name": "Raft Goblin",

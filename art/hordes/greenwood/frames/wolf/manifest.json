@@ -8,7 +8,13 @@
     "north"
    ],
    "ms": 800,
-   "group": "90da3809-c7d4-4848-9934-76149a8580f9"
+   "group": "b72ec2b6-2062-4bb9-a619-f4ad50864f64",
+   "groups": {
+    "south-east": "b72ec2b6-2062-4bb9-a619-f4ad50864f64",
+    "south": "139b95b8-7d5d-4e94-8300-054b86c71cef",
+    "north": "139b95b8-7d5d-4e94-8300-054b86c71cef"
+   },
+   "note": "round 2 (owner: 'jumpy and incomplete'): a hand-posed transverse gallop on skeleton-v3 (custom poses: feet in phase BL 0, BR .125, FL .45, FR .575, stance 42%, pelvis bob ~0.01, tilt +-5/6 countered by the head), so every phase is present and the back stays level. SE = 'run-r2d' (long stride), S and N = 'run-r2c' (the same timing, shorter stride, calmer tail from the front and back). Round 1's run (library move 'run') in old-r1/run/."
   },
   "attack": {
    "dirs": [

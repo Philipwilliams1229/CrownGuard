@@ -189,3 +189,9 @@ picks. Cost: 211 generations (pilot 34, two Sonnet artists 60 + 103, the advisor
 - **Small items: draw them by script.** Inpaint gave a grey blob for a sword in a fist twice; 106 pixels by script read.
 - Skeleton-v3 walk: holding a hand at its rest spot relative to the pelvis keeps a carried staff rigid.
 - Cost this round: about 175 generations of ours (goblins 24, bat and boar 33, necromancer 82, warchief 36).
+- **A four-legged run: write the skeleton-v3 poses by hand** (the wolf, round 2): per-foot phase offsets (e.g. back-left 0,
+  back-right 0.125, front-left 0.45, front-right 0.575, each foot down 42% of the cycle), a small pelvis bob, the body tilting
+  ±5 degrees with the head countering. The library `run` move gives only ~3 poses and pops the body 6 px; the dog template's
+  `running-8-frames` goes airborne and bunches the legs. 36 generations for three views.
+- **A simple garment from behind can be drawn by script** in the side view's own sampled colours (the warchief's kilt): an
+  inpaint kept adding detail the owner didn't want.
