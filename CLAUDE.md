@@ -1408,6 +1408,8 @@ for). Flat colour-code guides of the layout in `art/briefs/ref/worldmap-guide/` 
 with the grid and stops, `legend.json`; `painted_z2/` = the current paint cut on the same z2 grid), made by `worldmap-guide.html`
 + `scripts/worldmap-guide.cjs` (BASE=http://127.0.0.1:5175/): the same world, lift, roads and woods as the paint, so a guide tile
 lines up with the painted tile of the same rect (checked on z2 2_2).
+The whole map was then painted by PixelLab at half detail (`art/briefs/ref/worldmap-pixellab-z2/`, `scripts/pixellab-run.py`);
+its weak spots and the owner's next asks (a wider forest out into the sea on the western edge) are at the end of the PixelLab brief.
 
 **START HERE (2026-12-15). The owner has ordered the full paint: "We are going for the full paint. All at once. I think
 its ready." The brief is `art/briefs/worldmap-full-paint.md`: read it before touching the map. It carries the

@@ -121,3 +121,12 @@ Weak, for the next run:
 - **The march:** kept through the towns as streets, but in places drifted or dropped (e.g. west and south of Kingshold);
   the guide's march is only 3 px wide at z2.
 - Faint lines in the shelf glow offshore east of the Rimewater and the fen (window edges in shallow water).
+
+## Next time (the owner, 2026-12-21: "thats fine for now. Ill come back later and we can iron it out")
+- Iron out the weak spots above (stops kept clear, the march, the shelf lines): no choice made yet between a whole repaint
+  (~1,200 generations) and spot repairs on the bad stops.
+- **A more expansive forest on the western edge** (the owner: "it would take space out of the ocean so no worries on
+  remapping the route"): the Greenwood's west coast grows out into the sea as forest. This changes the approved layout
+  (`concept/worldmap/layout-final.js`: the coast and a new wood), so after the edit run worldmap-check / -rivers / -downhill,
+  re-make the guide windows for that edge and repaint only the windows it touches. Stops and the march stay where they are.
+
