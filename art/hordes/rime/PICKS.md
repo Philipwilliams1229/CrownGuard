@@ -33,3 +33,9 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
 - **Frost wolf:** "use the same one that you create from previous" -> `rimewolf-r4.png`, that same wolf, rider off.
 - **Ice Drake:** "needs full retry. Cant read the face at all on the new tries" -> `icedrake-r4-<1|2|3>.png`, three new
   designs built for a face that reads at true size (big profile head, one clear eye, dark head on pale wings).
+
+## Round 4 answer (2026-12-21)
+- **Ice drake: PARKED** (owner: "yaknow lets just leave it alone for now. We can try later"). The round-4 heads were
+  enlarged 1.5x by script on the lead's brief (owner: "why are the heads so big?"); the pre-enlargement versions are
+  `pass1/icedrake-r4-*-try.png` if it is picked up again.
+- Then: "Go ahead with the animations for the rest of the roster." Brief: `anim-brief.md`.
