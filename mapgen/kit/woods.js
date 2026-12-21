@@ -85,6 +85,7 @@ function species(kind, reg, x, y, deep, nearW, hr) {
   }
   if (kind === "willow") return reg === 2 ? (hr < 0.5 ? "fwillow" : "fwillowA") : "willow";
   if (kind === "taiga") return reg === 1 ? "spruce" : reg === 0 ? "pine" : reg === 3 ? "yew" : "fir";
+  if (kind === "dark") return reg !== 3 ? species("pine", reg, x, y, deep, nearW, hr) : mixr < 0.5 ? "old" : mixr < 0.85 ? "yew" : "oak";   // a dark old wood: old oak and yew
   if (kind === "pine") return reg === 1 ? "spruce" : reg === 0 ? "pine" : reg === 3 ? "yew" : "fir";
   // broadleaf
   if (reg === 1) return "spruce";

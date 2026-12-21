@@ -9,7 +9,7 @@
 const arg = Object.fromEntries(process.argv.slice(2).map((a) => a.split("=")));
 const root = process.cwd();
 const { buildWorld } = await import(root + "/mapgen/world.js");
-const L = (await import(root + "/concept/worldmap/layout-final.js")).default;
+const L = (await import(root + `/concept/worldmap/layout-${arg.opt || "final"}.js`)).default;
 const W = buildWorld(L, { plateau: arg.plateau || "c" });
 
 const STEP = 4, RISE = 0.3, BIG = 3;

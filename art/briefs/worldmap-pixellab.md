@@ -141,4 +141,11 @@ Weak, for the next run:
   the west edge (rect 0,400,520,1120) and the whole map old and PixelLab (rect 0,0,1520,1430). Built by the draw-review skill from
   `scripts/worldmap-west-draw-page.json` (base `art/briefs/ref`); its `pics.json` is `scripts/worldmap-west-draw-pics.json`.
   Read drawings back with the skill's step 4 (db_list collection `drawings`).
+- **Sketch C, the owner's drawing** (2026-12-21: a red coast line from Hart Head to Ravenscar's headland, the bay scribbled
+  in, "fill that whole area with dark forest"): `concept/worldmap/layout-west-c.js`. Wolfrun Bay is land; one wood of the new
+  kind `dark` (mapgen/kit/woods.js: old oak and yew in the Greenwood; guide colour #143a1c) covers it; the Wolfrun runs on
+  west to the new shore. Ravenscar is a coast board, so its stop moved to the north shore (322, 368): the march now runs
+  kingstones -> ravenscar 198 and doubles back (123 degrees) to blackbriar (worldmap-check warns; FAIL 0). Rivers 0 bad,
+  downhill 0 climbing (`worldmap-downhill.mjs` now takes `opt=`). Pictures `art/briefs/ref/worldmap-west-sketch/c_z2.png`,
+  `today_vs_c.png`.
 
