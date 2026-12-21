@@ -17,3 +17,4 @@ All in the army's one red and one gold (levy-A's ramps, `scripts/army.py`).
 
 Owner's words, round 2: "cross bow great, knight sergeant great, chaplian great, magister great, Cavalier great, unhorsed
 knight great, unseated knight great."
+| Siege Ram | round 3: design 2, shorter, design 1's bigger wheels, design 5's steel plates on top. Round 4 takes A / B / C in `pass4/`, awaiting the pick |

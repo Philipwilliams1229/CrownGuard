@@ -56,3 +56,7 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
 - Variety: a different style image per fresh design (crops of cavalier-A, magister-A, gryphon-3) gave three distinct
   machines; recolour wood carefully (armymask.py's row limit keeps wheel spokes wood).
 - A front end that read as a cannon was fixed by one inpaint on a rectangle (6).
+
+## Round 4 (the ram, owner's mix of 2 + 1 + 5)
+- edit_image_pro_flash (text) changes proportions well: "bigger wheels" and "plates on the roof" took in one go; "shorter" took a second edit of that result ("20 percent less long", wheels "close together"). A pixel target ("135 px long") dropped a wheel.
+- To copy one feature from another design, a reference edit with that design as the reference worked (round 3's tortoise scales onto the roof); a text-only "scales" edit came out noisy.
