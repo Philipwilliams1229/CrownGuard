@@ -1,0 +1,217 @@
+{
+ "title": "Crownguard: the Hollowfen horde, your picks and round 2",
+ "intro": "Your picks from the first look, the army's colours and the fixes you asked for. <b>The army's colours</b>: the Risen's loincloth <b style='color:#7d5a9a'>purple</b>, the Risen's eyes <b style='color:#03e5c1'>flame teal</b> for every glow (eyes, lamps, soul-fire) and the Barrow Archer's <b style='color:#8a9a70'>deep green</b> for garments. Each foe shows today's figure, your pick, then the new versions, and Sir Aldric for size; under each name, what it does in the game. Nothing here is in the game yet.",
+ "foes": [
+  {
+   "id": "skeleton",
+   "name": "Risen",
+   "does": "The Hollow's foot soldier: weak alone, comes in floods. Fights hand to hand. Under the blood moon, one felled by arrows, stones or plain steel pulls itself together and gets back up once, at half health; fire, magic and holy blows keep it down. The dead mend slowly under the full moon.",
+   "today": [
+    "skeleton"
+   ],
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "skeleton-A",
+     "Your pick: A as first drawn"
+    ]
+   ]
+  },
+  {
+   "id": "ghoul",
+   "name": "Ghoul",
+   "does": "A fast runner on all fours, quick as a wolf. Fights hand to hand. No special rule: it is there to rush your line.",
+   "today": [
+    "ghoul"
+   ],
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "ghoul-A",
+     "Your pick: A as first drawn"
+    ]
+   ]
+  },
+  {
+   "id": "bonearcher",
+   "name": "Barrow Archer",
+   "does": "A skeleton bowman. Stands off and shoots your soldiers from beyond sword reach while his column is still ahead of him, then marches on, still shooting. Walks inside the column, not behind it.",
+   "today": [
+    "bonearcher"
+   ],
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "bonearcher-A-fix",
+     "Your pick: A fixed"
+    ]
+   ]
+  },
+  {
+   "id": "wraith",
+   "name": "Wraith",
+   "does": "Flies over the road. Arrows, stones and plain steel pass through it: only magic, fire and the Paladins' holy blows hurt it. It carries one shield pip that only steel can knock off, and magic does nothing until it is gone. Wraiths bunch up and claw a soldier together, and a soldier they kill rises as a new wraith.",
+   "today": [
+    "wraith"
+   ],
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "wraith-A",
+     "First pass A (close, not quite)"
+    ],
+    [
+     "wraith-r2-1",
+     "Try 1a: refined A. Fuller purple body; eyes small and dim, claw held at the chest"
+    ],
+    [
+     "wraith-r2-1b",
+     "Try 1b: refined A. Clear clawed hand and iron chain; eyes tiny, hood dark"
+    ],
+    [
+     "wraith-r2-2b",
+     "Try 2: drowned. Clear purple, teal eyes read; the arm is short and stubby"
+    ],
+    [
+     "wraith-r2-3",
+     "Try 3a: menace. Good hood and arm, but the hood is near black and hides the eyes"
+    ],
+    [
+     "wraith-r2-3b",
+     "Try 3b: menace. Tall sharp hood, a skull with teal eyes, a long reaching claw; brighter purple"
+    ],
+    [
+     "wraith-r2-3b-faded",
+     "Try 3b with the purple faded, like A's"
+    ]
+   ]
+  },
+  {
+   "id": "wight",
+   "name": "Barrow Wight",
+   "does": "A rare, heavy wraith (600 health). Flies; only magic and holy blows hurt it, behind three shield pips that only steel can break. Slow, heavy blows that heal it for half the harm they do, and a soldier it kills rises as a wraith.",
+   "today": [
+    "wight"
+   ],
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "wight-B-fix",
+     "Your pick: B with the broken circlet"
+    ],
+    [
+     "wight-B-nocirclet",
+     "Circlet removed, eyes now flame teal. The robe's trim is a green-teal, near but not exactly the army's colours"
+    ]
+   ]
+  },
+  {
+   "id": "ghast",
+   "name": "Plague Ghast",
+   "does": "Sent ahead at a shambling run to fall on your knights. When it dies it bursts, hurling rot over every soldier within reach (75 each). Best killed far from your line, by the towers.",
+   "today": [
+    "ghast"
+   ],
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "ghast-B",
+     "Your pick: B"
+    ]
+   ]
+  },
+  {
+   "id": "crypt",
+   "name": "Crypt Warden",
+   "does": "Slow and armoured. Its sarcophagus lid is two shield pips: the first two physical blows glance off, magic and fire do nothing while they stand, and its plate turns about half of what follows. Hits hard.",
+   "today": [
+    "crypt"
+   ],
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "crypt-A",
+     "Your pick: A, the tall one"
+    ],
+    [
+     "crypt-A-hammer",
+     "The lid shield swapped for B's tombstone hammer, everything else kept"
+    ],
+    [
+     "crypt-A-hammer-green",
+     "The same, green bits moved to the army's deep green. The swap painted most of his moss away, so this barely differs; his plate is grey and the gold trim is kept as you approved it"
+    ]
+   ]
+  },
+  {
+   "id": "gravecaller",
+   "name": "Gravecaller",
+   "does": "The flood's source. Walks in the thick of the dead, warded against most magic and behind three shield pips. Rings his bell as he leaves the wood and every five seconds after: each toll pulls ten Risen up out of the road in front of him. Your soldiers turn to fight the dead first, so he slips past behind them.",
+   "today": [
+    "gravecaller"
+   ],
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "gravecaller-A",
+     "Your pick: A"
+    ],
+    [
+     "gravecaller-A-teal",
+     "Eyes, hood wisp and lamp now flame teal"
+    ]
+   ]
+  },
+  {
+   "id": "amalgam",
+   "name": "Grave Amalgam",
+   "does": "Very slow and very tough (1,050 health), a heavy hitter. When it is cut down it comes apart into three ghouls at a sprint.",
+   "today": [
+    "amalgam"
+   ],
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "amalgam-B",
+     "Your pick: B"
+    ],
+    [
+     "amalgam-B-colors-1",
+     "Army colours: purple cloth, flame teal fire and eyes, drowned grey-green flesh (a bit blotchy on the torso)"
+    ],
+    [
+     "amalgam-B-colors-2",
+     "Army colours on the cloth and glows only, flesh kept as drawn"
+    ]
+   ]
+  }
+ ],
+ "ask": "Which wraith, and do the Crypt Warden, Gravecaller, Barrow Wight and Grave Amalgam changes look right?"
+}

@@ -118,6 +118,10 @@ own soldiers (the crown's blue `#3a5474` and gold):
   same oxblood — no blue flags in the Marches.
 - **The Hollow Court:** bone `#e0d8c4`, rotten purple-black and drowned
   green-grey cloth, verdigris bronze, witch-fire teal `#7ce0b8`.
+  **The PixelLab horde (owner, 2026-12-21):** the army's colours are the Risen's loincloth PURPLE
+  (`#3b2951`, `#48325f`, `#5c3b72`, `#6a4f70`), the Risen's eyes FLAME TEAL (`#00c6b3`, `#03e5c1`; every
+  glow: eyes, lanterns, soul-fire) and the Barrow Archer's DEEP GREEN for garments (`#2c3731` to
+  `#707a5c`). Full ramps: `art/hordes/hollow/PICKS.md`.
 Colours stay in the rig params so `revive()` and the hit-flash reach them.
 
 ## A chapter's own ground

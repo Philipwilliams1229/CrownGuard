@@ -99,5 +99,20 @@
   "cost": 6,
   "style_image": "same",
   "prompt": "Huge, broad skeleton warrior in tarnished grey-green plate armour with verdigris bronze trim, no gold, [fix2: NO HOOD: a bare ivory skull with teal witch-fire eyes and bared teeth, only a small open bascinet with bronze brim on top;] teal-fire eyes, stove-in breastplate with teal glow, rotten purple tabard, weed on shoulders. Holds a tall pale limestone sarcophagus lid upright IN FRONT of his body like a tower shield, carved skull and moss, no cross. Flanged bronze mace raised high above his head in the near right fist. Feet under hips, south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "crypt-A-hammer": {
+  "image_id": "e056cf74-b952-5f48-8e8d-66a12a4eb208",
+  "canvas": [
+   60,
+   60
+  ],
+  "height": 60,
+  "cost": 5,
+  "note": "edit_image_pro_flash reference mode: source crypt-A, reference crypt-B (uploads 35138ed8..., a326e294...)",
+  "prompt": "Remove the stone sarcophagus lid shield. Instead he holds the huge stone tombstone war hammer from the reference in both hands, held forward across his body, clearly visible, head on the near side. Keep everything else exactly the same ..."
+ },
+ "crypt-A-hammer-green": {
+  "cost": 0,
+  "note": "scripts/fix-crypt-green.py on crypt-A-hammer"
  }
 }

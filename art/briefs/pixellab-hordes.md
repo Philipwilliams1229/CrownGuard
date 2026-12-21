@@ -251,3 +251,19 @@ Sonnet artists 66 + 48, the lead's ghast redo 6, the advisor's fix round 24; six
 - Watch for a foe that reads as a boss: the B wight came out a crowned dead king, too close to the Hollow King.
 - Sonnet artists: one PixelLab job each kept the session at 2; ~13-17 minutes for four foes A/B. Keep sleeps under
   115 s (longer ones go to the background).
+
+### The Hollowfen, round 2 (2026-12-21)
+The owner's picks and the army's colours are in `art/hordes/hollow/PICKS.md` (purple from the Risen's loincloth,
+flame teal from its eyes for every glow, the fixed archer's deep green for garments; also in the style guide's
+"three armies' colours"). Round 2 brief `art/hordes/hollow/round2.md`, page builder `page.py notes=notes-r2.json`;
+private Artifact "Crownguard: the Hollowfen horde, your picks and round 2" (slug c34fa054-635d-4fec-9778-22da3bcecca2).
+Cost 41 generations (three wraith tries 12 each, the crypt hammer swap 5); every recolour free by script.
+- **The reference edit swapped a weapon in one go**: `edit_image_pro_flash`, the tall Crypt Warden as the source and the
+  fresh-take B as the reference, "replace the shield with the hammer from the reference": everything else kept, 5
+  generations. But it also painted away small details (his moss), so a recolour of those afterwards had nothing to bite on.
+- **Wraith prompts: lead with the part that keeps failing.** "ONE long thin arm reaching far forward ... clearly
+  separate from the body" first, then the hood "lighter, with a dark socket and flame teal eyes #00c6b3", then
+  "rusted dark iron chain links": the third try got all three. Without those words the hood came out near black
+  (eyes lost) and the chain a brown or gold strap. Every first try of the three failed one of these; the second passed.
+- **A colour picked by the owner can be laid on by script** (purple faded, glows to flame teal, rags to purple):
+  `scripts/fix-*.py`, each re-runnable from the original, for the animation frames later.
