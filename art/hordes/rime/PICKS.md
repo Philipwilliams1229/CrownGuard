@@ -24,3 +24,12 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   the loose wolf the same wolf (`rimewolf-r3.png`).
 - **Ice Drake:** take 1 (the wyvern of living ice, flying level) is good, "but the eyes and face read anime. Lets retry
   those" -> `icedrake-r3-1.png`.
+
+## Round 3 answers (2026-12-21)
+- **Huscarl: perfect** -> `huscarl-B-fix3.png` (teal and steel helm). Approved.
+- **Wolf-Rider:** "The 'another try axe upright' wolf face looks good. Just put that face on the same before the
+  shortening" -> `rimerider-r4.png` = `rimerider-r3.png` (uncut, axe on the shoulder) with `rimerider-r3-try2.png`'s
+  wolf head. No leg cut.
+- **Frost wolf:** "use the same one that you create from previous" -> `rimewolf-r4.png`, that same wolf, rider off.
+- **Ice Drake:** "needs full retry. Cant read the face at all on the new tries" -> `icedrake-r4-<1|2|3>.png`, three new
+  designs built for a face that reads at true size (big profile head, one clear eye, dark head on pale wings).

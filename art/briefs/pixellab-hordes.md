@@ -284,3 +284,15 @@ Page: private Artifact "Crownguard: the Rime Clans, round 3" (slug cefa7fb3-4c92
 - **A face that reads "anime":** inpaint only the head box asking for a slit eye under a heavy brow, a long wedge snout,
   "no big round eyes" (5 a try, try 3 kept); a crossing far horn removed by script (`scripts/fix_drake_horn.py`).
 - A teal helm by script on a copper-bearded figure: restrict the recolour to a box above the eyes and diff-check.
+
+### The Rimewater, round 4 (2026-12-21)
+Page: private Artifact "Crownguard: the Rime Clans, round 4" (slug 7446c9ae-5917-461c-863a-8447457723a5;
+`notes4.json`). Cost 30 generations; ~314 for the chapter (past the 300 mark, with the owner's rounds).
+- **Swapping one part between two tries of the same pose: a pixel transplant, free** (`scripts/headswap-r4.py`): the
+  owner liked try 2's wolf face on try 3's body; both came from the same source pose, so the head pasted with a small
+  offset and blended into the ruff. Same script on the loose wolf keeps the pair identical.
+- **A side-view flier whose face READS at 1x** (after three rounds of unreadable faces): `create_image_pro_flash`
+  (5) gives a level, right-facing flier directly (unlike the character tool); then enlarge the head ~1.5x by script and
+  use that paste as the SOURCE of a reference edit (5) with the design as the REFERENCE, which redraws it clean with
+  the big head. Ask for a dark head against pale wings and one bright eye in a dark socket. They come out ~95 px
+  across: aim the canvas smaller (~80) when the size matters.

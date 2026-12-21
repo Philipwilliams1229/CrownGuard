@@ -695,7 +695,8 @@ rims; thrall A, huscarl B fixed, seer A fixed, berserker A, skald A, giant A wit
 loose wolf the same; three new ice drakes, redrawn flying level): private Artifact "Crownguard: the Rime Clans, round 2" (slug
 8b04939d-470c-44ca-99ca-230a13994455). **Round 3** (thrall, berserker, skald, giant, seer approved; huscarl approved with a teal
 helm; the wolf-rider side-on like the boar rider; drake take 1 with a new face): private Artifact "Crownguard: the Rime Clans,
-round 3" (slug cefa7fb3-4c92-4926-af3d-50f93cae8f45). When it reaches the game, merge the Greenwood branch first (its road into the game). Nothing in `src/`.
+round 3" (slug cefa7fb3-4c92-4926-af3d-50f93cae8f45). **Round 4** (huscarl approved; the wolf-rider with try 2's wolf face, uncut; three new drakes
+with faces that read): private Artifact "Crownguard: the Rime Clans, round 4" (slug 7446c9ae-5917-461c-863a-8447457723a5). When it reaches the game, merge the Greenwood branch first (its road into the game). Nothing in `src/`.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 
