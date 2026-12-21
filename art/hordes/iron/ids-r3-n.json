@@ -1,0 +1,9 @@
+{
+ "route": "create_image_pro_flash, custom 208x116, side view in the prompt, a different style image per design; armymask.py <raw> <out> 12 brass",
+ "uploads": {"cavalier-A crop 85x56": "upload:9ca9943b-b3e6-44ce-8842-0cf46d759d0f", "magister-A crop 25x71": "upload:409bce45-2c5d-4eaa-9594-b433505719ee", "gryphon-3 crop 94x73": "upload:61ecc08b-33b4-4159-a115-f18d13b65ee3"},
+ "ram-n1": {"job_id": "097aa91a-4847-4a9e-b6f2-ed9c5ce73934", "image_id": "e5e5cae9-2033-5b79-a01a-40fecdf3ef5a", "design": "open timber gantry, hide canopy, log slung on chains", "style": "cavalier-A", "canvas": [208,116], "seed": 3, "cost": 6, "script": "armymask 12 brass, then the raw restored on the log/frame (x>=58, y>=56: 118 px the mask had turned red)"},
+ "ram-n2": {"job_id": "7a353017-6b65-4941-9932-3f90707e0ce8", "image_id": "44919042-719c-5db7-a5cf-c7e0f66660fe", "design": "iron tortoise-shell dome, hide skirt, horned ram's head", "style": "magister-A", "canvas": [208,116], "seed": 5, "cost": 6, "script": "armymask 12 brass"},
+ "ram-n3-try1": {"job_id": "f201f9c2-c692-4a8c-b333-3b4cefd30982", "image_id": "17ec7797-9c09-53eb-9729-dfe362ddfdee", "design": "land-ship hull with a row of shields", "style": "gryphon-3", "canvas": [208,116], "seed": 9, "cost": 6, "note": "prow read as a cannon barrel: kept as ram-n3-try1*.png"},
+ "ram-n3": {"job_id": "cb595a58-32ab-4f19-b5c9-50a9611abaa7", "image_id": "3d50649c-bb14-57f7-9fa4-a311cc6b2f9d", "tool": "inpaint_image_pro_flash on ram-n3-try1, mask x184 y46 24x28, seed 2", "cost": 6, "note": "prow redrawn as an iron ram's head with a brass horn", "script": "armymask 12 brass"},
+ "total_generations": 24
+}

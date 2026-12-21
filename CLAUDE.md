@@ -691,7 +691,9 @@ try", slug add2caf1-482d-40c2-af1c-1fdc1993f107) ; the owner picked hooded = A, 
 files and lessons `art/hordes/iron/`, `LESSONS.md`; private Artifact "Crownguard: the Iron Marches army redone in the heroes' style
 (first look)", https://claude.ai/artifact/THycXg7WowetLZ49MiCDU2). **Round 2** on the owner's notes (one red and one gold for the whole
 army, from the levy: `art/hordes/iron/scripts/army.py`; each foe shown with what it does in the game): private Artifact "Crownguard:
-the Iron Marches army, round 2" (https://claude.ai/artifact/TebqfaxGDgUPacS7tYNQru). Awaiting the picks. Nothing in `src/`.
+the Iron Marches army, round 2" (https://claude.ai/artifact/TebqfaxGDgUPacS7tYNQru). Every foe but the ram is PICKED (`art/hordes/iron/PICKS.md`); the ram's side-on round 3:
+private Artifact "Crownguard: the Iron Marches army, round 3: the Siege Ram" (https://claude.ai/artifact/BkxdjC3LqoHLKTTdhy4h38).
+Awaiting the ram pick. Nothing in `src/`.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 

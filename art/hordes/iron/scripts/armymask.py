@@ -1,9 +1,10 @@
-# armymask.py raw.png out.png minred goldmode : run army.py, keep its change only on red pixels in big connected
+# armymask.py raw.png out.png minred goldmode [smin] [goldmaxy] : run army.py, keep its change only on red pixels in big connected
 # red regions (>= minred px) and, if goldmode=brass, gold pixels that are bright (v>0.62) and saturated (s>0.6)
 import sys, subprocess, colorsys
 from PIL import Image
 src,out,minred,gm=sys.argv[1],sys.argv[2],int(sys.argv[3]),sys.argv[4]
 SMIN=float(sys.argv[5]) if len(sys.argv)>5 else 0.4
+GMAXY=int(sys.argv[6]) if len(sys.argv)>6 else 10**6  # no gold change at or below this row (wooden wheels)
 tmp=out+'.tmp.png'
 subprocess.run(['python3','art/hordes/iron/scripts/army.py',src,tmp],check=True,capture_output=True)
 a=Image.open(src).convert('RGBA'); b=Image.open(tmp).convert('RGBA'); pa=a.load(); pb=b.load(); W,H=a.size
@@ -27,7 +28,7 @@ for y in range(H):
   for x in range(W):
     if pa[x,y]==pb[x,y]: continue
     if (x,y) in keep: po[x,y]=pb[x,y]; nr+=1
-    elif gm=='brass':
+    elif gm=='brass' and y<GMAXY:
       h,s,v=hsv(pa[x,y])
       if 0.05<h<0.16 and s>0.6 and v>0.62: po[x,y]=pb[x,y]; ng+=1
 o.save(out); import os; os.remove(tmp); print(out,'red px',nr,'gold px',ng)

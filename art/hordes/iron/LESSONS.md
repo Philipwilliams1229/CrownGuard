@@ -47,3 +47,12 @@ private Artifact "Crownguard: the Iron Marches army, round 2" (https://claude.ai
   painted crosses on shields: erased by script. "Three wheels" was held 3 times of 4.
 - Lead's own check caught a gold band painted across the chaplain's brow (a "blindfold"): put trim on the garment, never
   on skin rows.
+
+## Round 3 (same day): the ram side-on; 42 generations
+Private Artifact "Crownguard: the Iron Marches army, round 3: the Siege Ram" (https://claude.ai/artifact/BkxdjC3LqoHLKTTdhy4h38),
+notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
+- A side view: `create_image_pro_flash` 200-208 x 112-116 with "Straight SIDE VIEW, front points to the RIGHT, slightly from
+  above" held for all six, first try. A design's own earlier picture as the style image keeps it while turning it.
+- Variety: a different style image per fresh design (crops of cavalier-A, magister-A, gryphon-3) gave three distinct
+  machines; recolour wood carefully (armymask.py's row limit keeps wheel spokes wood).
+- A front end that read as a cannon was fixed by one inpaint on a rectangle (6).
