@@ -27,7 +27,7 @@ Owner: "I like b with the green archers for sure", and asked whether the base wa
 too big all over (base 85 art px against today's 66, the deck ~126 up against ~98 in the 152x200 canvas). `/v2/resize`
 152x200 -> 116x152 (1 generation) gives `round1/r2_B1.png`: base 66, deck height within ~2 px of today's. It reads
 stockier than today's (flared foot, chunky gallery); a slimmer redraw is the next option if the owner wants it.
-`round1/r2_B1_green.png` = it with green archers 0, 3, 12 (crew size). Shown at the top of the same page.
+`round1/r2_B1_green.png` = it with green archers 0, 3, 12 (crew size). Shown at the top of the same page. **Approved by the owner** ("b with the small base is good"): grow the other eight forms from `round1/r2_B1.png` (edit / inpaint), no slimmer redraw.
 
 ## Before anything goes in the game
 THE CREW DECIDES THE BUILDING: engine/towers.js archerLayout() sets the walk height and the archers' feet,
