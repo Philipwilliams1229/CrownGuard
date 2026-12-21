@@ -176,3 +176,16 @@ picks. Cost: 211 generations (pilot 34, two Sonnet artists 60 + 103, the advisor
   pad the canvas and patch a cut club from a neighbouring frame, delete painted effects by distance / connected pieces
   (scripts in `scripts/fix-*.py`, originals in `frames/<foe>/orig/`). Ask for the fix by script first.
 
+
+### Greenwood animations, round 2 (2026-12-21)
+- **A character's own front / back rotations can be three-quarter views** (the necromancer, the boar rider): anything
+  animated from them reads diagonal, and re-rolling does not help. Redraw a straight-on still with `edit_image_pro_flash`
+  ("facing directly toward the viewer, both shoulders level, symmetrical") and animate it with pixminimax and
+  `custom_start_frame_url` (the edit's api download URL); give it as the END frame too to hold the arms and props still.
+- **`create_character_pro_flash` with `first_frame_url` takes the picture as the SOUTH view**: a south-east picture shifts
+  every rotation by 45 degrees. Make the character from a front view, or take its south-east turn as the new side view.
+- **A prop drawn over the face breaks every clip** (the necromancer's skull staff): the owner had it removed. Watch for
+  heads hidden behind weapons in the base picture before animating.
+- **Small items: draw them by script.** Inpaint gave a grey blob for a sword in a fist twice; 106 pixels by script read.
+- Skeleton-v3 walk: holding a hand at its rest spot relative to the pelvis keeps a carried staff rigid.
+- Cost this round: about 175 generations of ours (goblins 24, bat and boar 33, necromancer 82, warchief 36).

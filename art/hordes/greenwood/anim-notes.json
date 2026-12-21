@@ -17,21 +17,31 @@
   "weak": "his staff swat is short and plain (two smeared frames were cut out)"
  },
  "necro": {
-  "name": "Necromancer"
+  "name": "Necromancer (skull off the staff)",
+  "weak": "the attack is a new low sweeping swing (the overhead one hid his face) and ends with the staff held forward, so it jumps when it loops; in the summon his arm barely shows behind the hood; his legs barely show under the robe toward us and away"
  },
  "bat": {
-  "name": "Fell Bat",
-  "weak": "from the front the wing comes back up in one quick frame"
+  "name": "Fell Bat (new flight toward us)",
+  "weak": "on the downstroke toward us we see the wings' undersides, greyer than purple, and the bat looks narrow for a frame"
  },
  "boarrider": {
-  "name": "Boar Rider"
+  "name": "Boar Rider (straight on, lance at his side)",
+  "weak": "from behind the lance is a thin line beside the boar's leg at true size; the tusks peek out at the sides and change size a little"
  },
  "hobgoblin": {
-  "name": "Hobgoblin Warchief",
-  "weak": "the skull on his banner smears a little early in the attack; the helm lining is grey-blue"
+  "name": "Hobgoblin Warchief (with a sword)",
+  "weak": "from the side his sword is a little shorter than in the still and small at true size; in the horn clip no hand clearly holds the horn; the back of his kilt is plainer than the rest"
  },
  "rafter": {
   "name": "Raft Goblin",
   "weak": "his stab is short: the second half of PixelLab's swing was unusable and was cut"
+ },
+ "goblin": {
+  "name": "Goblin Raider, hooded",
+  "weak": "his small round shield hides behind him for the middle of the stab; the side walk's stride is short"
+ },
+ "goblin-bare": {
+  "name": "Goblin Raider, bare-headed",
+  "weak": "from the side his knife is a small grey blob against the tunic at true size"
  }
 }

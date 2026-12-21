@@ -1,0 +1,60 @@
+{
+ "character_id": "6e204090-4083-48b1-97e3-cc8f967b4b37",
+ "clips": {
+  "run": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 700,
+   "group": "776f08cf-5778-4017-924c-2bda31ae4fd4",
+   "note": "canvas 120 (SE) / 96x100 (S) / 96x112 (N). S and N round 3 (owner: lance at one side, not in the middle): straight-on stills edited with edit_image_pro_flash so the lance is couched under his right arm (screen-left from the front, screen-right from behind; the leftover centre spike above the cap erased by hand on the back still), stills/*-lance.png, then pixminimax from those stills (north with the still as start AND end frame). 9 frames stored, 0-7 played. Round 2 (lance in the middle) in old-r2/, round 1 (diagonal) in old-r1/",
+   "frames": {
+    "south-east": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "south": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "north": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "groups": {
+    "south-east": "776f08cf-5778-4017-924c-2bda31ae4fd4",
+    "south": "af4f1238-5cea-4a0b-9f35-b08eb200582d",
+    "north": "d6222553-7e1e-4148-93a9-1ea2b96aeb75"
+   }
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "38e23be5-0a98-4f46-9a0a-f3bdaee986c3",
+   "hit": 3
+  }
+ }
+}

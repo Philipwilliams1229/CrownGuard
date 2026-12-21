@@ -8,16 +8,42 @@
     "north"
    ],
    "ms": 1000,
-   "group": "d6828597-ea0e-40fd-87a2-17d360dee112"
+   "group": "6d801af6-80c7-44cd-b854-1b84d7b5a0d4",
+   "groups": {
+    "south-east": "6d801af6-80c7-44cd-b854-1b84d7b5a0d4",
+    "south": "3fda6bef-0907-429a-b735-2054443770e5",
+    "north": "66c5ae70-be4c-4fa9-b307-055e56b2ed47"
+   },
+   "note": "round 3, NO skull on the staff (owner). pixminimax from edited keys (keys-r3/side_rest.png, front.png, back.png), same walk words each; canvases SE 96x128, S/N 72x100"
   },
   "attack": {
    "dirs": [
     "south-east"
    ],
    "ms": 900,
-   "group": "959a7b7b-2a3d-4921-b5a3-f46c13bae9d2",
-   "hit": 4,
-   "note": "pixminimax, 9 frames (frame 0 = rest), canvas 96"
+   "group": "e20dd6fb-17a2-4843-bda4-c5f3d38ef0d9",
+   "hit": 5,
+   "note": "round 3: pixminimax from keys-r3/side_rest.png, staff wound back low then swung down; painted green arcs erased by orig/attack-r3b/dearc.py + islands.py (raw frames in orig/attack-r3b/); 9 frames (0 = rest), 112x132; ends with the staff forward, not back at rest"
+  },
+  "raise": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1100,
+   "group": "f32e035a-cbc4-47c7-8d1b-db206ff1ca83",
+   "peak": 2,
+   "note": "round 3: pixminimax from keys-r3/side_rest.png to keys-r3/side_high.png (staff held high); 9 frames, 96x136; lifts over 1-2, holds 2-8"
+  }
+ },
+ "old_r1": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1000,
+   "group": "d6828597-ea0e-40fd-87a2-17d360dee112"
   },
   "raise": {
    "dirs": [
@@ -28,5 +54,41 @@
    "peak": 5,
    "note": "pixminimax, 9 frames, canvas 96"
   }
+ },
+ "old_r2": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1000,
+   "group": "4464e010-fa25-4cfd-8766-e5dbfe15010a",
+   "groups": {
+    "south-east": "4464e010-fa25-4cfd-8766-e5dbfe15010a",
+    "south": "30f42a0b-f66c-4f5c-ae5d-72a71d78a809",
+    "north": "e8a4c548-e658-4de2-bba0-507433bc5577"
+   },
+   "note": "round 2. south-east: skeleton-v3 walk move, staff hand held fixed (staff and skull move as one), free hand hanging (96x96). south / north: pixminimax from edited square-on keys (keys-r2/front_key.png, back_key.png), 72x104. Three groups, not one: the front/back pictures had to be re-drawn square, so they could not share the side's skeleton motion."
+  },
+  "raise": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1100,
+   "group": "d5c10e37-b06b-41ae-aab7-4fbe41a4e72e",
+   "peak": 2,
+   "note": "round 2. pixminimax from rest (keys-r2/se96.png) to an edited keyframe with the staff held high (keys-r2/edit2.png); 9 frames, canvas 96x132; lifts over frames 1-2, holds 2-8, the skull faces right in every frame"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "959a7b7b-2a3d-4921-b5a3-f46c13bae9d2",
+   "hit": 4,
+   "note": "pixminimax, 9 frames (frame 0 = rest), canvas 96"
+  },
+  "note": "round 2 clips (skull-topped staff), frames in old-r2/"
  }
 }

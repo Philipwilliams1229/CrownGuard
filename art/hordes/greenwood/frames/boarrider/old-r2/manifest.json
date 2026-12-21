@@ -1,0 +1,59 @@
+{
+ "character_id": "6e204090-4083-48b1-97e3-cc8f967b4b37",
+ "clips": {
+  "run": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 700,
+   "group": "776f08cf-5778-4017-924c-2bda31ae4fd4",
+   "note": "canvas 120 (SE) / 96x96 (S) / 96x108 (N). S and N redone round 2: straight-on stills made with edit_image_pro_flash (stills/front-straight.png, back-straight.png), then pixminimax from those stills. South plays frames 1-7 (frame_008 = frame_001, frame_000 is the still); round-1 S/N in old-r1/run/",
+   "frames": {
+    "south-east": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "south": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "north": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "groups": {
+    "south-east": "776f08cf-5778-4017-924c-2bda31ae4fd4",
+    "south": "d488eda5-a0ec-429b-a81c-df48bc881000",
+    "north": "7c7eca76-1f5e-4e39-8869-2de7a5f88022"
+   }
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "38e23be5-0a98-4f46-9a0a-f3bdaee986c3",
+   "hit": 3
+  }
+ }
+}

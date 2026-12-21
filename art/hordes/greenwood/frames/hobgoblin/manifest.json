@@ -1,31 +1,28 @@
 {
- "character_id": "6622b315-04a0-4548-bca0-35e189c49bf5",
+ "character_id": "57ba6142-540d-418c-9b55-a7e8f42f548b",
+ "source": "pass1/hobgoblin-sword.png (sword drawn by script on hobgoblin-A-fix.png); the character was made from that picture's front view (turned once by PixelLab), so its south-east is PixelLab's turn: pass1/hobgoblin-sword-char-se.png",
  "clips": {
   "walk": {
-   "dirs": [
-    "south-east",
-    "south",
-    "north"
-   ],
+   "dirs": ["south-east", "south", "north"],
    "ms": 800,
-   "group": "7519587d-1f05-414c-adfb-65bc82d635b0"
+   "group": "0f5696fa-7fe9-4dc3-9dee-03d26b57e663",
+   "note": "skeleton-v3 walk, sword hand and banner hand held; north: the back-of-kilt skull face painted over by orig/backfix.py (originals orig/walk-north/); helm greys by scripts/hob-helm.py"
   },
   "attack": {
-   "dirs": [
-    "south-east"
-   ],
+   "dirs": ["south-east"],
    "ms": 900,
-   "group": "33dfe47f-193f-4a5f-8df6-a6bc5d022608",
-   "hit": 3
+   "group": "1f43e04b-57ac-4a98-8b74-690fab518398",
+   "frames": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+   "hit": 3,
+   "note": "skeleton-v3 slash with the sword, banner held; file frame_000 dropped (sword smeared away); a swing streak erased from frame_004 (orig/attackfix.py, originals orig/attack-se/). hit = index in frames (file frame_004)"
   },
   "horn": {
-   "dirs": [
-    "south-east"
-   ],
+   "dirs": ["south-east"],
    "ms": 1100,
-   "group": "ba6908fb-ec23-4bad-9318-a26d980cd3b2",
-   "peak": 5,
-   "note": "pixminimax, 9 frames, canvas 124"
+   "group": "2accefe1-e225-4c60-8889-0be87cd54286",
+   "frames": [0, 1, 2, 3, 3, 5, 6, 7, 8],
+   "peak": 3,
+   "note": "pixminimax, canvas 112; horn to the mouth in the sword hand, sword pointing up; painted blast erased (orig/hornfix.py; file frame_004 still carries a remnant, so it is skipped and frame_003 held)"
   }
  }
 }

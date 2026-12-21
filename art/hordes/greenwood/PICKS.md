@@ -6,7 +6,7 @@ all their poses and animations."
 
 | Foe | Pick | File |
 |---|---|---|
-| Goblin Raider | REOPENED by the owner: one hooded and one bare-headed (round 2: pass1/goblin-hooded-r2-*.png, goblin-bare-r2-*.png) | pending |
+| Goblin Raider | hooded = A restyled (goblin-A); bare-headed = round 2 new 1 (goblin-bare-r2-1, cc5d7f0e) | pass1/goblin-A.png, pass1/goblin-bare-r2-1.png |
 | Dire Wolf | A restyled | pass1/wolf-A.png |
 | Orc | A restyled | pass1/orc-A.png |
 | Ironclad | A restyled | pass1/armored-A.png |

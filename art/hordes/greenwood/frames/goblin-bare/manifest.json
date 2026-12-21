@@ -1,0 +1,3 @@
+{ "character_id": "cc5d7f0e-f8f7-405c-a4eb-11ee662c5d7e", "clips": {
+ "walk": { "dirs": ["south-east","south","north"], "ms": 720, "group": "f01fa686-9357-4fc9-a890-a7882ac73bc4", "count": 6, "note": "template walking, skeleton-v3, 6 frames" },
+ "attack": { "dirs": ["south-east"], "ms": 800, "group": "caafa0ff-99ea-4ef7-87f9-4a477a5569d6", "hit": 5, "count": 10, "note": "stab, skeleton-v3 energy 1.2" } } }

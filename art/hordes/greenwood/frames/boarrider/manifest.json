@@ -9,7 +9,44 @@
    ],
    "ms": 700,
    "group": "776f08cf-5778-4017-924c-2bda31ae4fd4",
-   "note": "canvas 120 (SE) / 96 (S,N)"
+   "note": "canvas 120 (SE) / 96x100 (S) / 96x100 (N). S round 3, N round 4 (owner: lance at one side, held DOWN in both views): straight-on stills edited with edit_image_pro_flash so the lance is couched under his right arm and angled down past the boar (screen-left from the front, screen-right from behind), stills/front-straight-lance.png and back-straight-lance.png (the raised-lance back still kept as back-straight-lance-up.png), then pixminimax from those stills (north with the still as start AND end frame). 9 frames stored, 0-7 played. Round 3 north (lance raised) in old-r3/, round 2 (lance in the middle) in old-r2/, round 1 (diagonal) in old-r1/",
+   "frames": {
+    "south-east": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "south": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "north": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "groups": {
+    "south-east": "776f08cf-5778-4017-924c-2bda31ae4fd4",
+    "south": "af4f1238-5cea-4a0b-9f35-b08eb200582d",
+    "north": "b7da3c0b-0cb8-4b7d-8ef2-9db332c00fc0"
+   }
   },
   "attack": {
    "dirs": [
