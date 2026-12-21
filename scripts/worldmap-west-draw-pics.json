@@ -1,47 +1,29 @@
 {
- "w1_west_today": {
+ "w2_map_c": {
+  "file": "/home/user/cg-map/art/briefs/ref/worldmap-west-sketch/c_full_marked.png",
+  "rect": [
+   0,
+   0,
+   1520,
+   1430
+  ]
+ },
+ "w2_west_c": {
+  "file": "/home/user/cg-map/art/briefs/ref/worldmap-west-sketch/c_z2.png",
+  "rect": [
+   0,
+   400,
+   520,
+   1120
+  ]
+ },
+ "w2_west_today": {
   "file": "/home/user/cg-map/art/briefs/ref/worldmap-west-sketch/today_z2.png",
   "rect": [
    0,
    400,
    520,
    1120
-  ]
- },
- "w1_west_a": {
-  "file": "/home/user/cg-map/art/briefs/ref/worldmap-west-sketch/a_z2.png",
-  "rect": [
-   0,
-   400,
-   520,
-   1120
-  ]
- },
- "w1_west_b": {
-  "file": "/home/user/cg-map/art/briefs/ref/worldmap-west-sketch/b_z2.png",
-  "rect": [
-   0,
-   400,
-   520,
-   1120
-  ]
- },
- "w1_map_old": {
-  "file": "/home/user/cg-map/art/briefs/ref/worldmap-handoff/continent-noon-small.jpg",
-  "rect": [
-   0,
-   0,
-   1520,
-   1430
-  ]
- },
- "w1_map_pixellab": {
-  "file": "/home/user/cg-map/art/briefs/ref/worldmap-pixellab-z2/map_z2_small.png",
-  "rect": [
-   0,
-   0,
-   1520,
-   1430
   ]
  }
 }

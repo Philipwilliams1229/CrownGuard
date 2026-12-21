@@ -7,7 +7,7 @@
 <style>body{background:#20242c;color:#e8e0c8;font-family:monospace;padding:12px}canvas{image-rendering:pixelated;max-width:100%}</style></head>
 <body><pre id="status">building the world…</pre><script type="module">
 const q = new URLSearchParams(location.search);
-const L = (await import(`/concept/worldmap/layout-final.js?t=${Date.now()}`)).default;
+const L = (await import(/* @vite-ignore */ `/concept/worldmap/layout-${new URLSearchParams(location.search).get("layout") || "final"}.js?t=${Date.now()}`)).default;
 const { setup } = await import(`/mapgen/install.js`);
 const { smooth, inPoly } = await import(`/concept/worldmap/kit.js`);
 const st = document.getElementById("status");
