@@ -717,7 +717,7 @@ still the hand-drawn rig figures). Files, tools, costs and what a pick needs bef
 Private Artifact "Crownguard Archer Hall Concepts (PixelLab)" (slug 12403847-deb0-42b5-a136-216b2ea69a37). PixelLab's REST
 `/v2/resize` redraws a sprite smaller cleanly for 1 generation (hero size -> crew size). A cloud session must run on the
 "CrownGuard" environment (it holds the PixelLab key): a session started on "Default" switches with `switch_environment`.
-Only ~250 generations are left until 2027-01-15. Awaiting the owner's pick.
+Only ~250 generations are left until 2027-01-15. **The owner picked B with the green archers**; B was ~1.3x too big and was resized to today's base and deck height (`round1/r2_B1.png`). Next: the other eight forms grown from it.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 

@@ -22,6 +22,13 @@ rig figures, never redone in PixelLab: "just go for something that's inspired in
 - Page: private Artifact "Crownguard Archer Hall Concepts (PixelLab)" (slug 12403847-deb0-42b5-a136-216b2ea69a37).
   About 50 generations; ~250 left in the cycle (resets 2027-01-15).
 
+## The pick (2026-12-21): B with the green archers
+Owner: "I like b with the green archers for sure", and asked whether the base was too wide. It was: B was drawn ~1.3x
+too big all over (base 85 art px against today's 66, the deck ~126 up against ~98 in the 152x200 canvas). `/v2/resize`
+152x200 -> 116x152 (1 generation) gives `round1/r2_B1.png`: base 66, deck height within ~2 px of today's. It reads
+stockier than today's (flared foot, chunky gallery); a slimmer redraw is the next option if the owner wants it.
+`round1/r2_B1_green.png` = it with green archers 0, 3, 12 (crew size). Shown at the top of the same page.
+
 ## Before anything goes in the game
 THE CREW DECIDES THE BUILDING: engine/towers.js archerLayout() sets the walk height and the archers' feet,
 and every arrow starts there. A pick must be redrawn to today's size or the layout moved (and every shot
