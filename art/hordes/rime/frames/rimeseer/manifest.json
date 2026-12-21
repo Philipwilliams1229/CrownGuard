@@ -1,8 +1,42 @@
 {
  "character_id": "7880138b-93d9-4b68-b7e7-3011544e9cc7",
  "clips": {
-  "walk": {"dirs": ["south-east","south","north"], "ms": 1000, "group": "6f36a40e-950a-4f9a-855a-4c3bfff56470", "note": "template walking-8-frames; staff upright at her side, never across the face"},
-  "attack": {"dirs": ["south-east"], "ms": 1000, "group": "301379e1-3fdc-4105-a910-ce8e301f847a", "hit": 5, "note": "the 'cast' move: she leans into a cast but the staff does NOT thrust forward; painted frost spray erased by scripts/seer-cast-erase.py (originals in orig/)"},
-  "freeze": {"dirs": ["south-east"], "ms": 1200, "group": "d1f6330b-79df-4260-8e33-56f21abba9f7", "hit": 5, "note": "arms_overhead: both hands lift the staff, crystal high above her head frames 3-7, then lowers. Canvas taller than walk's. Staff stays in her grip."}
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1000,
+   "group": "6f36a40e-950a-4f9a-855a-4c3bfff56470",
+   "note": "template walking-8-frames; staff upright at her side, never across the face"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "group": "301379e1-3fdc-4105-a910-ce8e301f847a",
+   "hit": 4,
+   "note": "v2: the staff thrust forward BY SCRIPT (scripts/seer-staff-thrust.py): staff layer rotated about the grip up to 52 degrees toward screen-right, crystal leading, clear of her face, on PixelLab frames of her robe. Not PixelLab-drawn: the thrust staff is a thick dark bar (it carries her sleeve pixels). 0 generations."
+  },
+  "freeze": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1200,
+   "group": "d1f6330b-79df-4260-8e33-56f21abba9f7",
+   "hit": 5,
+   "note": "arms_overhead: both hands lift the staff, crystal high above her head frames 3-7, then lowers. Canvas taller than walk's. Staff stays in her grip."
+  },
+  "attack-prefix": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "group": "301379e1-3fdc-4105-a910-ce8e301f847a",
+   "hit": 5,
+   "note": "v1: PixelLab cast, robe sways but the staff does not thrust (frost spray erased)"
+  }
  }
 }

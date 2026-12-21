@@ -296,3 +296,20 @@ Page: private Artifact "Crownguard: the Rime Clans, round 4" (slug 7446c9ae-5917
   use that paste as the SOURCE of a reference edit (5) with the design as the REFERENCE, which redraws it clean with
   the big head. Ask for a dark head against pale wings and one bright eye in a dark socket. They come out ~95 px
   across: aim the canvas smaller (~80) when the size matters.
+
+### Rimewater animations (2026-12-21)
+- **A mount and its riderless twin stay identical** if you animate the riderless one and lay the rider on by script,
+  tracking the saddle frame by frame (`rime/scripts/rider_paste.py`). The rider can't drift or tear loose.
+- **pixminimax loops from a standing picture always jump** (walk to gallop, the beast growing or shrinking). Take a
+  running frame from that first try and use it as BOTH start and end frame of a second run: a clean loop for 1 gen.
+- **An approved picture that was edited by script** (rows cut, a recolour) has no character: animate the original
+  character and replay the edit on every frame as a COLOUR MAP or by connected components, never a fixed box (it
+  misses moving limbs). Row cuts can't be replayed, so the animated figure stands at the original's height: say so.
+- **A thin pole recoloured by script:** test thinness (a run of 3 px or less across), not position, or the cape's rim
+  goes too. **Leather cuffs to steel:** connected components of the leather ramp; the biggest is the belt and kilt.
+- **A library move that leaves a staff upright** (`cast`) won't thrust it however it is described; the free fix is
+  rotating the cut-out staff layer by script, but it carries sleeve pixels and reads as a dark bar enlarged. The
+  clean route is Ysolde's keyframe trick (~5 more gens).
+- **Snarling heads come back darker** in a skeleton attack; remap the head box to frame 0's ramp by luminance rank.
+- Six foot foes cost ~88 gens (skeleton-v3, walking-8-frames template more reliable than a custom walk), the rider and
+  wolf 28. Fable's review fixed everything else for 0 gens by script and manifest `frames` lists.

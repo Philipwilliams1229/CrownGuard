@@ -2,6 +2,7 @@
 usage: python3 specks-erase.py <dir> (edits in place; keep originals elsewhere)"""
 import sys, glob, os
 from PIL import Image
+TOL = int(os.environ.get("TOL", "2"))
 def comps(m, W, H):
     seen = set(); out = []
     for y in range(H):
@@ -10,8 +11,8 @@ def comps(m, W, H):
                 st = [(x, y)]; seen.add((x, y)); cur = []
                 while st:
                     cx, cy = st.pop(); cur.append((cx, cy))
-                    for j in range(cy - 2, cy + 3):
-                        for i in range(cx - 2, cx + 3):
+                    for j in range(cy - TOL, cy + TOL + 1):
+                        for i in range(cx - TOL, cx + TOL + 1):
                             if 0 <= i < W and 0 <= j < H and m[j][i] and (i, j) not in seen:
                                 seen.add((i, j)); st.append((i, j))
                 out.append(cur)

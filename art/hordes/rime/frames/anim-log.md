@@ -14,3 +14,4 @@ skald walk SE/S/N template 8f 9 gens; attack bash try 3 (deleted, club barely mo
 - rider artist: TOTAL 28 generations (wolf-rider + loose wolf: runs SE/S/N, attack SE, 2 straight stills, 2 inpaints)
 rimeseer walk SE/S/N template 8f 9 gens; attack cast 10f 3; freeze: raise_weapon 3 (staff stayed down, deleted) + pixminimax 12f 1 (staff stayed down, deleted) + arms_overhead 10f 3 (kept). total 19
 frostgiant walk SE/S/N custom e0.8 8f 9 gens; attack chop 10f 3 gens. total 12. GRAND TOTAL (my six foes) ~ 18+12+12+15+19+12 = 88 gens
+fix pass (Fable review): 0 generations. huscarl recolour v2 + axe head by script; giant cuffs v2 by components; seer cast thrust by script (scripts/seer-staff-thrust.py); thrall / giant / huscarl attack frame lists in manifests; skald beater knob. v1 kept as <clip>-prefix clips.

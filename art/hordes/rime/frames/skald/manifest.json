@@ -1,7 +1,33 @@
 {
  "character_id": "ae0b6bb7-d66a-46f6-9d9e-92260f983070",
  "clips": {
-  "walk": {"dirs": ["south-east","south","north"], "ms": 900, "group": "e8785f67-a0cb-4fc3-aa49-953981d91499", "note": "template walking-8-frames; the robe hides his legs so the walk is a glide with small shifts"},
-  "attack": {"dirs": ["south-east"], "ms": 900, "group": "95b025e3-ab4d-433b-9458-90eac90ec97c", "hit": 5, "note": "chop move (first try with bash barely moved the club, deleted): club up beside the head (1-3), slam low (4-6); the beater is small, 3 px"}
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 900,
+   "group": "e8785f67-a0cb-4fc3-aa49-953981d91499",
+   "note": "template walking-8-frames; the robe hides his legs so the walk is a glide with small shifts"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "95b025e3-ab4d-433b-9458-90eac90ec97c",
+   "hit": 5,
+   "note": "v2: a 5x5 cream knob with a dark rim stamped on the beater tip (by script, hand-placed per frame 1,2,3,5,6,7); blow still 5"
+  },
+  "attack-prefix": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "95b025e3-ab4d-433b-9458-90eac90ec97c",
+   "hit": 5,
+   "note": "v1: club beater a 3 px blur"
+  }
  }
 }
