@@ -100,6 +100,38 @@ function species(kind, reg, x, y, deep, nearW, hr) {
   return mixr < 0.42 ? "oak" : mixr < 0.78 ? "beech" : mixr < 0.88 ? "old" : "yew";
 }
 
+
+// L.darkwood's field: 1 inside `inner`, falling to 0 at the `fade` line, measured across from the inner edge's nearest
+// point to the line (so the fade follows the band's own width); a wobble keeps the fade from reading as a ruled stripe
+function darkField({ inner, fade }) {
+  const near = (pts, x, y, closed) => {
+    let best = 1e9, bx = 0, by = 0;
+    for (let i = 0, n = pts.length - (closed ? 0 : 1); i < n; i++) {
+      const [ax, ay] = pts[i], [cx, cy] = pts[(i + 1) % pts.length], dx = cx - ax, dy = cy - ay;
+      const u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+      const px = ax + u * dx, py = ay + u * dy, d = Math.hypot(x - px, y - py);
+      if (d < best) { best = d; bx = px; by = py; }
+    }
+    return [best, bx, by];
+  };
+  const inside = (x, y) => {
+    let c = false;
+    for (let i = 0, j = inner.length - 1; i < inner.length; j = i++) {
+      const [xi, yi] = inner[i], [xj, yj] = inner[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  return (x, y) => {
+    if (inside(x, y)) return 1;
+    const [dR, qx, qy] = near(inner, x, y, true);
+    const F = Math.max(4, near(fade, qx, qy, false)[0]);
+    const wob = (fbm(x / 14, y / 14, 447, 2) - 0.5) * 0.5;
+    return Math.max(0, Math.min(1, 1 - dR / F + wob * (dR < F ? 1 : 0)));
+  };
+}
+const DARK_SP = (hr) => (hr < 0.5 ? "old" : hr < 0.88 ? "yew" : "oak");
+
 // ---------- the woods, prepared once per world ----------
 const PREP = new WeakMap();
 let OUTW = null;                    // the wood depthAt last found
@@ -124,6 +156,9 @@ function prep(W) {
   const V = L.volcano ? { x: L.volcano.x, y: L.volcano.y, r: L.volcano.r * 0.8, flows: L.volcano.flows || [] }
     : { x: 228, y: 200, r: 60, flows: [] };
   const pos = Object.values(L.pos || {}).filter((p) => Array.isArray(p));
+  // a dark old wood the layout draws by hand (L.darkwood: inner polygon, fade polyline): trees inside are dark,
+  // fading to the usual mix at the fade line (t 1 inside, 0 at and beyond the line)
+  const dark = L.darkwood ? darkField(L.darkwood) : null;
   // one signed-depth grid for all the woods (DC units a cell, clamped to [-DMAX, 40]) and which wood is deepest,
   // so a point reads its wood with one bilinear lookup instead of walking every polygon
   const DC = 2, DMAX = 34, gx0 = -64, gy0 = -64, gW = Math.ceil((W.size.w + 128) / DC) + 1, gH = Math.ceil((W.size.h + 128) / DC) + 1;
@@ -177,7 +212,7 @@ function prep(W) {
     }
     fMask.set(f.key, m); return m;
   };
-  P = { woods, V, pos, regAt, depthAt, blend, sdAt, fieldOf, farmedOf };
+  P = { woods, V, pos, regAt, depthAt, blend, sdAt, fieldOf, farmedOf, dark };
   PREP.set(W, P); return P;
 }
 // signed depth inside one wood (units, + inside)
@@ -236,7 +271,7 @@ function woodAt(W, P, x, y, rv = -1) {
     if (dn > 0) {
       dens = sstep(0, EDGE, dn) * 0.88 + 0.12;
       const gl = fbm(x / 22, y / 22, 413, 3);              // glades inside a big wood
-      dens *= 1 - 0.85 * sstep(0.66, 0.74, gl) * sstep(4, 12, dn);
+      dens *= 1 - 0.85 * sstep(0.66, 0.74, gl) * sstep(4, 12, dn) * (P.dark ? 1 - P.dark(x, y) : 1);   // no glades in the hand-drawn dark wood
     } else dens = 0.22 * Math.exp(dn / 3);               // the scatter beyond the edge
     if (sd === sd) {
       const bl = P.blend, gate = clamp(1 - 1.6 * bilG(W, W.regW[REG.hollow], x, y));   // fades out toward the fen
@@ -369,7 +404,8 @@ function woodsLayer(S, W) {
   for (const c of scatter(cell, 4207, X0, Y0, X1, Y1, 1)) {
     const w = woodAt(W, P, c.x, c.y, c.r); if (!(c.r < w.dens)) continue;
     const hr = h2(c.i, c.j, 4219), hs = h2(c.i, c.j, 4231);
-    const sp = w.sp || species(w.kind, w.reg, c.x, c.y, w.deep, w.nearW, hr);
+    let sp = w.sp || species(w.kind, w.reg, c.x, c.y, w.deep, w.nearW, hr);
+    if (P.dark && w.reg === 3 && !w.sp && !WATERY.has(w.kind)) { const t = P.dark(c.x, c.y); if (t > 0 && h2(c.i, c.j, 4243) < t) sp = DARK_SP(hr); }
     // deep wood grows bigger; edge and lone trees smaller
     const r = base * (0.66 + 0.8 * hs * hs) * (w.deep > 8 ? 1.12 : w.deep > 0 ? 1 : 0.85) * (w.small ? 0.75 : 1);
     // the wood's own mass: crowns stand taller toward its heart, so the whole wood is lit as one body
@@ -502,5 +538,6 @@ export { woodsLayer };
 // woods layer plants by, so a guide marks forest exactly where the painted map grows it. Read-only; paints nothing.
 export function woodGuide(W, x, y) {
   const w = woodAt(W, prep(W), x, y);
-  return { dens: w.dens, kind: w.kind || DEF_KIND[w.reg] || "broadleaf" };
+  const P = prep(W), dk = P.dark && w.reg === 3 ? P.dark(x, y) : 0;
+  return { dens: w.dens, kind: dk >= 0.5 ? "dark" : w.kind || DEF_KIND[w.reg] || "broadleaf" };
 }

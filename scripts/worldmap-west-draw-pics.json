@@ -1,6 +1,6 @@
 {
- "w2_map_c": {
-  "file": "/home/user/cg-map/art/briefs/ref/worldmap-west-sketch/c_full_marked.png",
+ "w3_map_c2": {
+  "file": "/home/user/cg-map/art/briefs/ref/worldmap-west-sketch/c2_full_marked.png",
   "rect": [
    0,
    0,
@@ -8,22 +8,13 @@
    1430
   ]
  },
- "w2_west_c": {
-  "file": "/home/user/cg-map/art/briefs/ref/worldmap-west-sketch/c_z2.png",
+ "w3_west_c2": {
+  "file": "/home/user/cg-map/art/briefs/ref/worldmap-west-sketch/c2_west_z2.png",
   "rect": [
-   0,
-   400,
-   520,
-   1120
-  ]
- },
- "w2_west_today": {
-  "file": "/home/user/cg-map/art/briefs/ref/worldmap-west-sketch/today_z2.png",
-  "rect": [
-   0,
-   400,
-   520,
-   1120
+   40,
+   300,
+   440,
+   820
   ]
  }
 }

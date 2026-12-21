@@ -148,4 +148,10 @@ Weak, for the next run:
   kingstones -> ravenscar 198 and doubles back (123 degrees) to blackbriar (worldmap-check warns; FAIL 0). Rivers 0 bad,
   downhill 0 climbing (`worldmap-downhill.mjs` now takes `opt=`). Pictures `art/briefs/ref/worldmap-west-sketch/c_z2.png`,
   `today_vs_c.png`.
+- **The owner's second drawing** (2026-12-21, on the whole map: "Ravenscar i think is fine there"; red = fill with the dark
+  forest, yellow dots = "slowly fade from the dark green to the more varied green forest style"): layout field
+  `darkwood { inner, fade }` (layout-west-c.js), read by mapgen/kit/woods.js `darkField`: trees inside `inner` are dark
+  (old oak / yew / a little oak, `DARK_SP`), fading by chance to the usual species out to the `fade` line, no glades inside;
+  one broadleaf wood out to the yellow line, its west side far out at sea so it is dense to the shore. The guide page's
+  `woodGuide` reports kind "dark" where the field is 0.5+. Pictures `c2_full_marked.png`, `c2_west_z2.png`.
 

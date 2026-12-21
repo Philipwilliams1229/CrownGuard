@@ -1,17 +1,59 @@
-{ "title": "World map: the western forest", "prefix": "w2_", "pixel": true,
-  "eyebrow": "Crownguard world map: sketches to draw on",
-  "h1": "Your dark forest, on the whole map",
-  "intro": ["Draw straight on any picture: tap Draw, pick a colour, and mark what you want (a line for a coast, a ring for a wood or a stop). Add a numbered Note pin where words help, then press Send to Claude.",
-            "These are drawn by the old map painter. It is a sketch only: the real map layout is unchanged until you say so."],
-  "base": "/home/user/cg-map/art/briefs/ref",
-  "sections": [
-    { "title": "1. The whole map with the bay filled",
-      "text": ["Your drawing: Wolfrun Bay filled in, with your red line as the coast, and the new land one dark old wood (old oak and yew). The Wolfrun river now runs west through it to the new shore.",
-               "Ravenscar's battle board has a coast, and the bay was its coast, so it moved to the north shore (red ring; grey ring where it was). The yellow line is the march: Kingstones, then Ravenscar, then back down to Blackbriar. That leg from Kingstones is long, about two days' march instead of one. Draw where you want Ravenscar if not there, or a cove for it to keep its old spot."],
-      "weak": ["The march doubles back at Ravenscar's new spot."],
-      "pics": [ { "id": "map_c", "file": "worldmap-west-sketch/c_full_marked.png", "title": "The whole map, bay filled, Ravenscar marked", "rect": [0, 0, 1520, 1430] } ] },
-    { "title": "2. The west edge up close",
-      "text": ["The same change at twice the size, beside today."],
-      "pics": [ { "id": "west_c", "file": "worldmap-west-sketch/c_z2.png", "title": "Bay filled with dark forest", "rect": [0, 400, 520, 1120] },
-                { "id": "west_today", "file": "worldmap-west-sketch/today_z2.png", "title": "Today", "rect": [0, 400, 520, 1120] } ] } ],
-  "asks": ["Is Ravenscar right on the north shore, or should it keep a cove at its old spot?"] }
+{
+ "title": "World map: the western forest",
+ "prefix": "w3_",
+ "pixel": true,
+ "eyebrow": "Crownguard world map: sketches to draw on",
+ "h1": "The dark forest, filled and faded",
+ "intro": [
+  "Draw straight on any picture: tap Draw, pick a colour, and mark what you want (a line for a coast, a ring for a wood or a stop). Add a numbered Note pin where words help, then press Send to Claude.",
+  "These are drawn by the old map painter. It is a sketch only: the real map layout is unchanged until you say so."
+ ],
+ "base": "/home/user/cg-map/art/briefs/ref",
+ "sections": [
+  {
+   "title": "1. The whole map",
+   "text": [
+    "Your second drawing: the dark wood now fills everything inside your red lines, out to the north shore and down past the river toward the town. Between the red line and the yellow dots it thins into the Greenwood's usual lighter, mixed woods.",
+    "Ravenscar stays on the north shore (red ring), as you said."
+   ],
+   "weak": [
+    "The fade is as wide as you drew it (about the gap between the red and yellow), so it is fairly quick. Draw the yellow further out anywhere you want it slower."
+   ],
+   "pics": [
+    {
+     "id": "map_c2",
+     "file": "worldmap-west-sketch/c2_full_marked.png",
+     "title": "The whole map",
+     "rect": [
+      0,
+      0,
+      1520,
+      1430
+     ]
+    }
+   ]
+  },
+  {
+   "title": "2. The west edge up close",
+   "text": [
+    "The same at twice the size."
+   ],
+   "pics": [
+    {
+     "id": "west_c2",
+     "file": "worldmap-west-sketch/c2_west_z2.png",
+     "title": "The dark forest up close",
+     "rect": [
+      40,
+      300,
+      440,
+      820
+     ]
+    }
+   ]
+  }
+ ],
+ "asks": [
+  "Is the fade right, or should it be wider somewhere?"
+ ]
+}
