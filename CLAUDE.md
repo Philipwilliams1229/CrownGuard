@@ -689,7 +689,9 @@ Goblin Raider was reopened by the owner (one hooded, one bare: private Artifact 
 try", slug add2caf1-482d-40c2-af1c-1fdc1993f107) ; the owner picked hooded = A, bare = round 2 new 1. **Round 2** (owner's notes: necromancer walk and summon, then "remove the skull from his staff", the bat's flight toward us, the boar rider straight on with the lance at his side and down in both views, the warchief with a sword he attacks with, the raft goblin set aside; both goblins animated): brief `art/hordes/greenwood/anim-round2.md`, old clips under `frames/<foe>/old-r1|r2|r3/`, private Artifact "Crownguard: the Greenwood horde, animations round 2" (slug e2376851-2ab8-42eb-b229-9fb7474c8430). The warchief is a new character (57ba6142-540d-418c-9b55-a7e8f42f548b): round 2's look with the sword redrawn low and forward, a plant-the-banner horn, the back kilt inpainted. Every foe's moves on one page: private Artifact "Crownguard: the Greenwood horde, every foe animated" (slug b98313c6-9d0e-46fe-a3c9-abee163ed5f1). Awaiting the owner's word to put the horde into the game. Nothing in `src/`.
 **The Iron Marches' first pass is done** (2026-12-21, branch `claude/hordes-iron`; 10 foes, A and B each, fixes beside the weak ones;
 files and lessons `art/hordes/iron/`, `LESSONS.md`; private Artifact "Crownguard: the Iron Marches army redone in the heroes' style
-(first look)", https://claude.ai/artifact/THycXg7WowetLZ49MiCDU2). Awaiting the owner's picks. Nothing in `src/`.
+(first look)", https://claude.ai/artifact/THycXg7WowetLZ49MiCDU2). **Round 2** on the owner's notes (one red and one gold for the whole
+army, from the levy: `art/hordes/iron/scripts/army.py`; each foe shown with what it does in the game): private Artifact "Crownguard:
+the Iron Marches army, round 2" (https://claude.ai/artifact/TebqfaxGDgUPacS7tYNQru). Awaiting the picks. Nothing in `src/`.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 

@@ -28,3 +28,22 @@ Awaiting the owner's picks. Cost ~186 generations (pilot 12, infantry 60, riders
 - PixelLab adds a vertical band + hem band to church robes that reads as a cross: check every robed foe at 1x.
 - The shared account rule arrived mid-pass (2 jobs at once for the whole session): pausing one artist and running the
   others one job each worked; Sonnet artists ran ~20-25 min each at one job at a time.
+
+## Round 2 (same day): the owner's notes; ~59 generations (fixes 15, gryphon + ram tries 44)
+Brief `round2-brief.md`, pictures `pass2/` (`*-raw.png` = PixelLab's, `*.png` = army colours), page notes `notes2.json`,
+private Artifact "Crownguard: the Iron Marches army, round 2" (https://claude.ai/artifact/TebqfaxGDgUPacS7tYNQru).
+- **One army, one red and one gold** (owner): `scripts/army.py` maps a picture's reds and golds onto levy-A's ramps by
+  brightness rank, keeping the shading (free). It CANNOT run unmasked on animals or wood: it turned gryphon fur and wing
+  coverts saffron, dark flight feathers red, and the ram's wheels orange. `scripts/armymask.py` keeps only big connected
+  red areas (and bright brass) for creatures and machines. Skin can read as gold: the chaplain needed `goldsat=0.6`.
+- Part changes by `inpaint_image_pro_flash` on a rectangle worked first try (crossbow held lower; the sergeant's closed
+  helm). A rider made to match another picture: `edit_image_pro_flash` reference mode (source = the character's EAST
+  rotation, padded so the lance fits; reference = the knight on foot), then a script mapping the rider's steel onto the
+  foot knight's steel ramp.
+- **The gryphon in flight**: `create_image_pro_flash` (side view, the knight's picture as the style image) gave the
+  only true flying, side-on gryphon; reference edits of today's figure keep today's hanging legs.
+- The ram: `create_image_pro_flash` with ram-A as the style image pulls every try toward the same shed (tries 1 and 2
+  came out cousins); for a different design, use a different style image (levy-A gave the wedge-and-tower). PixelLab
+  painted crosses on shields: erased by script. "Three wheels" was held 3 times of 4.
+- Lead's own check caught a gold band painted across the chaplain's brow (a "blindfold"): put trim on the garment, never
+  on skin rows.
