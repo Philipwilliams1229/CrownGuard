@@ -28,7 +28,7 @@ blue, cyan or gold glows. Not royal blue with gold (the player's colours).
 ## Round 2 answers (owner, 2026-12-21)
 | Foe | Pick | Still to do |
 |---|---|---|
-| Wraith | **try 2 (drowned)**, then white nails (turned down: "nah they dont look good, make it more like 1b"), so 1b's claw grafted on (`wraith-r2-2b-hand.png`, `scripts/fix-wraith-hand.py`), `pass1/wraith-r2-2b.png`: "perfect save for the foot coming down from the bottom" | remove the foot; fade the purple a bit more; the claw "a bit more clawish. Not too much" (3b's is too much) |
+| Wraith | **try 2 (drowned)**, then white nails (turned down: "nah they dont look good, make it more like 1b"), 1b's claw tried (`wraith-r2-2b-hand.png`), then "maybe 3b hand is what i want": 3b's hand grafted on as drawn (`wraith-r2-2b-hand3b.png`, `scripts/fix-wraith-hand3b.py`), `pass1/wraith-r2-2b.png`: "perfect save for the foot coming down from the bottom" | remove the foot; fade the purple a bit more; the claw "a bit more clawish. Not too much" (3b's is too much) |
 | Barrow Wight | **circlet removed** (`wight-B-nocirclet.png`) | none |
 | Plague Ghast | B | fade the purple |
 | Crypt Warden | **the hammer, deep green** (`crypt-A-hammer-green.png`): "holy shit that is perfect" | none |
