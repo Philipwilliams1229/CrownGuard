@@ -6,9 +6,16 @@ by generating the default side facing sprite for each, and then if they do not m
 3 tries for each so we can find the right direction. Sonnet subagents to run the stuff through PixelLab."
 
 You are ONE chapter's session. Your chapter is named in your first message. Read this whole file, then do your
-chapter's part. The sessions run ONE AT A TIME. Order (owner, 2026-12-21: after the Greenwood, "start a session
-for the iron marches next"): Greenwood, IRON MARCHES, then Rimewater and Hollowfen (order to be confirmed). The next one
-starts only after the owner signs off the one before.
+chapter's part. Order (owner): Greenwood first, then (2026-12-21) "start a session for the iron marches next", then
+the same day "Go ahead and start the other two areas as well": **Iron Marches, Rimewater and Hollowfen run AT THE SAME
+TIME**, each in its own session, while the Greenwood session may still be putting its horde into the game.
+
+**Sharing one PixelLab account (10 jobs at once for everyone, 1,445 generations left on 2026-12-21 until the
+2027-01-15 refill):** each chapter session keeps **at most 2 PixelLab jobs running at once in total** (all its agents
+together, not 2 each), started at least 8 s apart; a job refused for "too many" or "wait longer" is not charged: wait
+and retry. **Budget per chapter: about 200 generations for the first pass; stop and ask the owner before 300.** Read
+`get_balance` before and after each step and count your own spend from your ids files (the balance moves with the
+other sessions). If the account falls under 300, stop starting jobs and tell the owner.
 
 **Each session's branch is its own:** `claude/hordes-<chapter>` (the Greenwood ran on `claude/adoring-cray-3l5lf3`).
 Create it from the commit you started on, commit there, push only it. Never push to another chapter's branch.
@@ -72,15 +79,14 @@ walk bow-legged), facing south-east, holding its weapon the way today's does.
   `search_help` is free). Two or three agents, a few foes each. Give each: this file, its foes, the uploaded style
   image ids, the target sizes, a generation budget and a tool-call budget, and "save every picture to
   `art/hordes/<chapter>/pass1/<foe>-<A|B>.png` plus its PixelLab job / image id in `art/hordes/<chapter>/ids.json`".
-- **One PixelLab account, 10 jobs at once for everyone:** each agent keeps at most 3 jobs running and starts them at
-  least 8 s apart. A job refused with "wait longer" is not charged: wait and retry.
+- **One PixelLab account, 10 jobs at once for everyone:** see the sharing rule at the top (at most 2 jobs running for
+  your whole session, 8 s apart).
 - **Pilot first:** one foe (the chapter's commonest, e.g. the goblin) through A and B, checked by you, before the rest
   start. Pick the cheapest tool that meets the standard (try `create_character_pro_flash` with one direction, and
   `create_image_pro_from_style`; report the cost of each). Note what worked in "Lessons" below.
 - **Before the owner sees a weak picture:** a Fable advisor (`subagent_type: "advisor"`, `model: "fable"`) looks at it
   and says how to fix it; an agent tries the fix; the page shows both if the fix is not clearly better.
-- **Budget:** check `get_balance` before you start and on every report. About 250 generations for a chapter's first
-  pass; stop and ask before 400. The month's 5,000 refill on 2027-01-15 (1,450 were left on 2026-12-21, when the Iron session started; the account is shared with other sessions).
+- **Budget:** see the sharing rule at the top (about 200 for the first pass, ask before 300).
 
 ## The page for the owner
 
