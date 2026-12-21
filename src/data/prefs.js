@@ -33,7 +33,9 @@ const KEY = "crownguard.prefs.v1";
 export const FPS_CHOICES = [30, 60];
 //   newHeroes  the five heroes drawn in the new hand-pixelled style (owner, 2026-12-14; render/pix/sheetfig.js);
 //            off = the sculpted heroes as before. `?oldheroes=1` in a lab URL forces the old ones.
-const DEFAULTS = { shake: true, floats: true, newSprites: true, spellLight: false, weatherFx: false, showFps: true, fps: 60, newHeroes: true, lightV: 1 };
+//   offline  "Play offline" (owner, 2026-12-21): the web game keeps a copy of itself on this device so it opens
+//            with no internet (native/offline.js). Off by default.
+const DEFAULTS = { shake: true, floats: true, newSprites: true, spellLight: false, weatherFx: false, showFps: true, fps: 60, newHeroes: true, lightV: 1, offline: false };
 
 function load() {
   try {

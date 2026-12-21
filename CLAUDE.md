@@ -64,6 +64,14 @@ Xcode, so keep edits under `ios/` few and plain, and say they're unbuilt).
   a "Reload Crownguard" button. Tested on a local build with a page whose
   bundle was missing. Pushing main twice inside 10 minutes is what strands a
   device on a build without this guard.
+- **"Play offline" (owner, 2026-12-21: a flight; a SETTING, off for everyone unless turned on)**: Settings > Display
+  (web build only; hidden in the iOS app, which always has its files, and on the dev server). On, `src/native/offline.js`
+  registers `sw.js`, which vite.config.js's `offlineWorker` writes into dist at build with the list of every built file
+  (~6 MB). It saves them all (cache `cg-offline-<built>`, a completion marker = "Ready" in the setting), serves pages
+  network-first (6 s, then the saved copy) and everything else from the copy, never touches version.json (so
+  `freshen()` still sees a push), and on each new build re-saves and drops the old copy. Off: unregistered, copy deleted
+  (boot.jsx syncs it at every launch). An iPhone's home-screen app and Safari keep separate copies: turn it on where you
+  play. Tested in headless Chromium (save, start offline, play, update to a new build, turn off); not yet on an iPhone.
 - **Leaving pauses a battle** (web and app): `onAway` (`src/native/app.js`:
   page hidden, or the app going inactive) opens the pause menu in battle.
 - **The default type needs no network**: Press Start 2P and Jersey 15 are in
