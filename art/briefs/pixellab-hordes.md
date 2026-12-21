@@ -97,6 +97,13 @@ neighbour). Name each picture plainly. End the page with ONE ask: "Which foes me
 which go to three tries?" (a note box per foe is welcome: `db` feedback, as the views page did). The owner reads on a
 phone: plain words, no jargon.
 
+**Every foe carries a description of what it does in the game** (owner, 2026-12-21, via the Iron session: "when you
+bring them back, can you include a description of what each enemy does in the game? I want to make sure they match up
+design and description"). On EVERY review page (first pass, tries, animations), beside each foe: a few plain lines on
+its role and how it fights, and any special rule (shield pips, heals, raises the dead, falls off and walks on, flies,
+splits, summons, stands off and shoots...), taken from the game's own data (`src/data/enemies.js`, and CLAUDE.md's
+notes on that foe), never guessed. The owner checks the design against it.
+
 ## Files and git
 
 - **You own:** `art/hordes/<chapter>/` (pictures, `ids.json`, notes), your shots in `.shots/hrd<chapter>_*`, scratch in
