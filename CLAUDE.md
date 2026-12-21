@@ -687,6 +687,10 @@ foes animated (walk / run / fly in three views, attack, the casts), private Arti
 animations" (slug e28f1df1-292a-48f4-94d4-2bfd355b9f9b; `python3 art/hordes/greenwood/anim-page.py out=...`); the
 Goblin Raider was reopened by the owner (one hooded, one bare: private Artifact "Crownguard: the Goblin Raider, one more
 try", slug add2caf1-482d-40c2-af1c-1fdc1993f107) ; the owner picked hooded = A, bare = round 2 new 1. **Round 2** (owner's notes: necromancer walk and summon, then "remove the skull from his staff", the bat's flight toward us, the boar rider straight on with the lance at his side and down in both views, the warchief with a sword he attacks with, the raft goblin set aside; both goblins animated): brief `art/hordes/greenwood/anim-round2.md`, old clips under `frames/<foe>/old-r1|r2|r3/`, private Artifact "Crownguard: the Greenwood horde, animations round 2" (slug e2376851-2ab8-42eb-b229-9fb7474c8430). The warchief is a new character (57ba6142-540d-418c-9b55-a7e8f42f548b): round 2's look with the sword redrawn low and forward, a plant-the-banner horn, the back kilt inpainted. Every foe's moves on one page: private Artifact "Crownguard: the Greenwood horde, every foe animated" (slug b98313c6-9d0e-46fe-a3c9-abee163ed5f1). Awaiting the owner's word to put the horde into the game. Nothing in `src/`.
+**The Rimewater's first pass is done** (2026-12-21, branch `claude/hordes-rime`, not main): 9 foes + the riderless frost wolf, A and B
+each plus Fable's fixes, in `art/hordes/rime/`; private Artifact "Crownguard: the Rime Clans redone in the heroes' style (first look)"
+(slug da82501e-8c46-406d-9d89-14f4fbecfe33; `python3 art/hordes/rime/page.py out=... notes=art/hordes/rime/notes.json`). Awaiting the
+owner's picks. When it reaches the game, merge the Greenwood branch first (its road into the game). Nothing in `src/`.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 

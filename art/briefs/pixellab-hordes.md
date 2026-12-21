@@ -223,3 +223,27 @@ picks. Cost: 211 generations (pilot 34, two Sonnet artists 60 + 103, the advisor
   `running-8-frames` goes airborne and bunches the legs. 36 generations for three views.
 - **A simple garment from behind can be drawn by script** in the side view's own sampled colours (the warchief's kilt): an
   inpaint kept adding detail the owner didn't want.
+
+### The Rimewater, first pass (2026-12-21)
+Status: 9 foes + the loose wolf x A/B, plus Fable's fixes, in `art/hordes/rime/pass1/` (ids and prompts in `ids-lead.json`,
+`ids-men.json`, `ids-beasts.json`, `ids-fix.json`; today's figures in `today/`; brief `artist-brief.md`; page `page.py` +
+`notes.json`). Private Artifact "Crownguard: the Rime Clans redone in the heroes' style (first look)" (slug
+da82501e-8c46-406d-9d89-14f4fbecfe33). Awaiting the owner's picks. Cost: about 198 generations (pilot 24, two Sonnet
+artists 67 + ~66, the fix pass ~41); the account fell 1438 -> ~930 meanwhile with four sessions spending.
+- **Fill ratio varies with the canvas, not just the creature:** the thrall filled 97% of a 60 canvas (58 px, taller than
+  Aldric) and 88% of a 52 one (46 px). For men keep canvas ~ target / 0.92 and check nobody rank-and-file passes 55.
+- **A far-arm shield in south-east is always edge-on** ("turned toward the viewer so its painted face shows" did not
+  work on the thrall or the huscarls). Accept it; the rim colours read.
+- **A staff held "forward" lands over the face** on robed casters (both seers): write "held upright at arm's length out
+  to her near side, clear of her body and face, its crown beside her head", and "hood pushed back so her whole face shows".
+- **The dog template on a small canvas (48-52) draws a puppy / husky:** square and upright. Canvas 64 + our own Greenwood
+  wolf-A (trimmed) as the style image + a silhouette-first prompt without "great / shaggy / fluffy" gave a long lean wolf
+  (A). The same recipe with a charcoal coat still came out upright (B): coat colour seems to pull it toward a husky.
+  `view: "side"` on the dog made it MORE upright.
+- **Riders come out big:** 69-73 px on an 80 canvas against today's 55; the wolves under them are as tall as a thrall.
+  Labelled on the page; a mount round should use a smaller canvas.
+- Free fixes that worked: delete whole rows to shorten a figure (huscarl B 59 -> 55, invisible at 1x), recolour a
+  misdrawn blade to wood and draw a small axe head by script, erase a painted breath by connected pieces. A face redrawn
+  with `inpaint_image_pro_flash` on a rectangle (5) left everything else byte-identical, as in the Greenwood.
+- Sonnet artists checked at 4x only and missed the seer's face fault; the Fable advisor caught it on a 4-8x look beside
+  today's, plus the trailing skald arm and the loincloth-like axe on thrall B. Keep the advisor step.
