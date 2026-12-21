@@ -34,3 +34,19 @@ blue, cyan or gold glows. Not royal blue with gold (the player's colours).
 | Crypt Warden | **the hammer, deep green** (`crypt-A-hammer-green.png`): "holy shit that is perfect" | none |
 | Gravecaller | **A with flame teal** (`gravecaller-A-teal.png`) | none |
 | Grave Amalgam | **B as first drawn** (`amalgam-B.png`, no recolour) | none |
+
+## THE FINAL NINE (owner, 2026-12-21: wraith "yeah that will work. I may want to change it later"; ghast "the yellow sores are good")
+| Foe | Final picture | Notes |
+|---|---|---|
+| Risen | `pass1/skeleton-A.png` | |
+| Ghoul | `pass1/ghoul-A.png` | |
+| Barrow Archer | `pass1/bonearcher-A-fix.png` | |
+| Wraith | `pass1/wraith-r2-2b-hand3b.png` | the owner may revisit the hand later |
+| Barrow Wight | `pass1/wight-B-nocirclet.png` | |
+| Plague Ghast | `pass1/ghast-B-faded.png` | the yellow sores stay yellow (an exception to "every glow flame teal") |
+| Crypt Warden | `pass1/crypt-A-hammer-green.png` | |
+| Gravecaller | `pass1/gravecaller-A-teal.png` | |
+| Grave Amalgam | `pass1/amalgam-B.png` | no recolour |
+Several are edited pictures, not the PixelLab character's own rotation: before animating, each needs a character made from
+its picture (the Greenwood lesson: `create_character_pro_flash` with `first_frame_url` takes it as SOUTH, so make it from
+a front view or take its turn as the side) or the edit repeated on every frame by its script.
