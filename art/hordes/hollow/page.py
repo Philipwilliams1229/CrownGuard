@@ -68,7 +68,8 @@ for f in notes["foes"]:
             src, wh = pic(p)
             cells.append(cell(src, wh, lab, ""))
     cells.append(cell(hero_src, hero_wh, "Sir Aldric, for size", ""))
-    rows.append(f'<section><h2>{html.escape(f["name"])}</h2><div class="row">{"".join(cells)}</div></section>')
+    does = f'<p class="does">{html.escape(f["does"])}</p>' if f.get("does") else ""
+    rows.append(f'<section><h2>{html.escape(f["name"])}</h2>{does}<div class="row">{"".join(cells)}</div></section>')
 
 page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -89,6 +90,7 @@ section{{padding:14px 18px;border-top:1px solid #343a4c}}
 .weak{{color:#6a1010;font-size:13px;text-align:center;max-width:260px;font-weight:600}}
 .zoom{{display:flex;gap:6px;margin-top:10px}} .zoom button{{font:inherit;padding:6px 12px;border-radius:6px;border:0;background:#3a4258;color:#fff}}
 .zoom button.on{{background:#c9a040;color:#1b1b1b}}
+.does{{margin:0 0 10px;max-width:760px;color:#c9c4b4;font-size:15px}}
 .ask{{font-size:19px;font-weight:700;color:#f0d070}}
 </style></head><body style="--z:4">
 <header><h1>{html.escape(notes['title'])}</h1><p>{notes['intro']}</p>
