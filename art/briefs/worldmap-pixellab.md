@@ -136,4 +136,9 @@ Weak, for the next run:
   old painter: `worldmap-bake.html?layout=<name>` / `worldmap-bake.cjs layout=<name>`; shots in
   `art/briefs/ref/worldmap-west-sketch/` (sheet: Today | A | B, map x 0-520, y 400-1120 at 2 px). Awaiting the owner's pick;
   then fold the pick into layout-final.js, re-make the guide windows there and repaint only those windows in PixelLab.
+- **Draw-on page** (2026-12-21, the owner: "gimme a way to draw please"): private Artifact "World map: the western forest"
+  (slug 853c28e2-378c-4923-99aa-648752bb296d, https://claude.ai/artifact/HTExgFrK1gsVrDxLoaCeGC), prefix `w1_`: Today / A / B of
+  the west edge (rect 0,400,520,1120) and the whole map old and PixelLab (rect 0,0,1520,1430). Built by the draw-review skill from
+  `scripts/worldmap-west-draw-page.json` (base `art/briefs/ref`); its `pics.json` is `scripts/worldmap-west-draw-pics.json`.
+  Read drawings back with the skill's step 4 (db_list collection `drawings`).
 
