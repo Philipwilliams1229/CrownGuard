@@ -1,0 +1,9 @@
+{
+ "character_id": "0ed26d1e-68c9-4c36-8b9f-73789c2ce901",
+ "recolour": "scripts/giant-anim-cuffs.py: steel cuffs as a colour map per frame (zone = outer 27% each side, rows 40-64% of the figure); NOT applied on attack frames 4-7 (the hunched body put the zone over hip leather) so those frames keep brown cuffs",
+ "clips": {
+  "walk": {"dirs": ["south-east","south","north"], "ms": 1200, "group": "bfb91b66-0a79-42a0-b741-3ec631bc3394", "note": "custom skeleton-v3 walk energy 0.8; the jawbone drags in the near hand"},
+  "attack": {"dirs": ["south-east"], "ms": 1000, "group": "e2719e39-c450-44a5-82e4-87e6a776ee20", "frames": [0,1,2,3,5,6,7,8,9], "hit": 5,
+   "note": "frame 4 dropped (body garbled mid-swing). Bone overhead with both hands (2-3), hunched slam (5-6 original). Painted ice spray / dust specks erased by scripts/specks-erase.py; some ice at the bone's tip in 5-6 is the bone's own frost."}
+ }
+}

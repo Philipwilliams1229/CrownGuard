@@ -1,0 +1,16 @@
+thrall walk SE+N (custom skeleton-v3 walk, 3 dirs) 9 gens; south rerolled: custom 3 (deleted) + template walking-8-frames 3 (kept) ; attack chop 10f 3 gens. thrall total 18
+- rider artist: edit_image_pro_flash reference, back still rider (job afaacde8), 5 gen
+- rider artist: inpaint_image_pro_flash rider out of front still (job 3f3d9882), 5 gen
+- rider artist: inpaint_image_pro_flash rider out of back still (job c1232b88), 5 gen
+- rider artist: pixminimax rimewolf S run from front still (job 5949a8fd), 1 gen
+huscarl walk SE/S/N template 8f 9 gens; attack chop 10f 3 gens; recolour by script free. huscarl total 12
+- rider artist: pixminimax rimewolf S run loop from running key (job 3cfa6a54), 1 gen
+- rider artist: pixminimax rimewolf N run from back still (job e05f79bc), 1 gen
+berserker walk SE/S/N template 8f 9 gens; attack chop 10f 3 gens. total 12
+- rider artist: pixminimax rimewolf N run loop from running key (job ee3f0398), 1 gen
+- rider artist: pixminimax rimerider SE attack (job 53455e53), 1 gen
+skald walk SE/S/N template 8f 9 gens; attack bash try 3 (deleted, club barely moved) + chop 1.3 10f 3 = 6. total 15
+- rider artist: pixminimax rimerider SE attack re-roll, 12 frames (job 7bbe472b), 1 gen
+- rider artist: TOTAL 28 generations (wolf-rider + loose wolf: runs SE/S/N, attack SE, 2 straight stills, 2 inpaints)
+rimeseer walk SE/S/N template 8f 9 gens; attack cast 10f 3; freeze: raise_weapon 3 (staff stayed down, deleted) + pixminimax 12f 1 (staff stayed down, deleted) + arms_overhead 10f 3 (kept). total 19
+frostgiant walk SE/S/N custom e0.8 8f 9 gens; attack chop 10f 3 gens. total 12. GRAND TOTAL (my six foes) ~ 18+12+12+15+19+12 = 88 gens
