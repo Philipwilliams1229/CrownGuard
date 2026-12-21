@@ -6,8 +6,20 @@ by generating the default side facing sprite for each, and then if they do not m
 3 tries for each so we can find the right direction. Sonnet subagents to run the stuff through PixelLab."
 
 You are ONE chapter's session. Your chapter is named in your first message. Read this whole file, then do your
-chapter's part. The sessions run ONE AT A TIME, in this order: Greenwood, Rimewater, Hollowfen, Iron Marches. The
-next one starts only after the owner signs off the one before.
+chapter's part. The sessions run ONE AT A TIME. Order (owner, 2026-12-21: after the Greenwood, "start a session
+for the iron marches next"): Greenwood, IRON MARCHES, then Rimewater and Hollowfen (order to be confirmed). The next one
+starts only after the owner signs off the one before.
+
+**Each session's branch is its own:** `claude/hordes-<chapter>` (the Greenwood ran on `claude/adoring-cray-3l5lf3`).
+Create it from the commit you started on, commit there, push only it. Never push to another chapter's branch.
+
+**After the first pass, follow the Greenwood's road** (read its Lessons below and `art/hordes/greenwood/`, which is the
+worked example: `PICKS.md`, `anim-brief.md`, `anim-round2.md`, `frames/<foe>/manifest.json`, the page builders
+`page.py` / `anim-page.py`, the fix scripts in `scripts/fix-*.py`): the owner's picks; fixes (inpaint a part, merge
+two designs with the reference edit, recolour by script); then animations (walk in three views sharing one motion,
+attack, casts / specials), checked and shown on a page that plays every loop; round after round on the owner's notes.
+Putting a chapter INTO THE GAME happens only on the owner's word, and the Greenwood session builds that road first:
+reuse what it made, and ask the owner before changing a shared file (`src/render/pix/*`, the build scripts).
 
 ## The owner's answers (2026-12-20)
 
@@ -68,7 +80,7 @@ walk bow-legged), facing south-east, holding its weapon the way today's does.
 - **Before the owner sees a weak picture:** a Fable advisor (`subagent_type: "advisor"`, `model: "fable"`) looks at it
   and says how to fix it; an agent tries the fix; the page shows both if the fix is not clearly better.
 - **Budget:** check `get_balance` before you start and on every report. About 250 generations for a chapter's first
-  pass; stop and ask before 400. The month's 5,000 refill on 2027-01-15 (3,403 were left when this was written).
+  pass; stop and ask before 400. The month's 5,000 refill on 2027-01-15 (1,450 were left on 2026-12-21, when the Iron session started; the account is shared with other sessions).
 
 ## The page for the owner
 
@@ -113,12 +125,22 @@ crown), ghast (Plague Ghast, swollen), crypt (Crypt Warden, sarcophagus lid as a
 bell), amalgam (Grave Amalgam, many dead stitched into one, big).
 
 ### 4. The Iron Marches (shots `hrdir_`, files `art/hordes/iron/`)
-The Iron Kingdom's army. Colours: Iron's (oxblood and dark steel; the army got heavier on 2026-11-27). Eleven foes:
+The Iron Kingdom's army. Colours: Iron's (oxblood and dark steel; the army got heavier on 2026-11-27; it flies NO blue flags). Ten foes, eleven with the
+loose horse:
 levy, crossbow (Crossbowman), sergeant (Knight-Sergeant), cavalier (mounted knight; the riderless horse
 `cavalierMount` / `loosehorse` follows from its design), chaplain (Battle Chaplain), magister (Aegis Magister with
 the caged-crystal staff), ram (Siege Ram: a MAGIC machine now, no crew, the ward crystal in an iron cage; wide as the
 road), gryphon (Gryphon Knight, flies), unhorsed (Unhorsed Knight: the cavalier's knight on foot) and unseated
 (Unseated Knight: the gryphon's knight on foot): design these two from their mounted knights' looks.
+Notes for the Iron session:
+- **The gryphon's look was approved by the owner on 2026-11-30** after five rounds (CLAUDE.md "The gryphon's wings": layered
+  eagle wing, golden-eagle head, legs held in flight with talons in front and hooves behind, the knight sitting where he
+  is). Look A keeps all of it. The cavalier and gryphon stay at a soldier-rider's size (owner: "keep those riders down to
+  the same size as the normal troops").
+- **The ram is a machine, not a creature**, ~102 x 61 board px today: try PixelLab's object tools
+  (`create_object_pro_flash`, then `animate_object` for the roll and the glowing crystal) if the character tool won't
+  hold its shape, and report which worked. Its wheels: four a side, sitting ON the axles (CLAUDE.md "Its wheels").
+- Mounts: look for a horse template in `animate_character` (`search_help` is free) the way the wolf used the dog's.
 
 ## Lessons (each chapter's session adds here)
 
