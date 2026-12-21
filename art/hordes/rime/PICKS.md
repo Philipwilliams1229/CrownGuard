@@ -14,3 +14,13 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
 - **Frost wolf (riderless):** must be the SAME wolf as the rider's.
 - **Frost Giant: A**, the wrist cuffs made more obviously steel.
 - **Ice Drake:** full revamp, 3 tries, PixelLab given free rein, but icy coloured like today's (pale ice blue, white belly).
+
+## Round 2 answers (2026-12-21)
+- **Approved as they stand:** thrall A, berserker A, skald A, frost giant A with steel cuffs (`frostgiant-A-fix.png`),
+  rime seer A fixed.
+- **Huscarl approved** (`huscarl-B-fix2.png`), "just make the colors in his helm the teal with steel" -> `huscarl-B-fix3.png`.
+- **Wolf-Rider:** "The wolf still is not facing right. Look at the boar rider from greenwood for an idea": the mount long
+  and low, seen side-on, head in profile at the right (`greenwood/pass1/boarrider-A-fix.png`) -> `rimerider-r3.png`, and
+  the loose wolf the same wolf (`rimewolf-r3.png`).
+- **Ice Drake:** take 1 (the wyvern of living ice, flying level) is good, "but the eyes and face read anime. Lets retry
+  those" -> `icedrake-r3-1.png`.

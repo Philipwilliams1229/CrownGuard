@@ -271,3 +271,16 @@ Cost 51 generations (rider 15, drakes 21 + 15); ~249 for the chapter so far.
   above the back rather than out to the sides.
 - A script-drawn prop the owner can't place reads as a fault ("a bit of steel on his far foot" was the drawn axe head):
   label any by-script addition on the page.
+
+### The Rimewater, round 3 (2026-12-21)
+Page: private Artifact "Crownguard: the Rime Clans, round 3" (slug cefa7fb3-4c92-4926-af3d-50f93cae8f45;
+`python3 art/hordes/rime/page.py out=... notes=art/hordes/rime/notes3.json`). Cost 35 generations; ~284 for the chapter.
+- **A mount side-on, the owner's way:** the reference edit with the Greenwood boar rider's RUN frame
+  (`greenwood/frames/boarrider/run/south-east/frame_000.png`, the owner's "most up to date" boar, not the pass-1 still)
+  as the SOURCE pose and our rider picture as the REFERENCE design gave a long, low, side-on wolf with the head in
+  profile at the right (3 tries, 5 each). The riderless wolf: one inpaint over the rider's box, so it is the same wolf.
+- **Too tall: cut rows through straight lower legs** (Fable, free): deleting 5 rows in the wolf's legs and belly from
+  BOTH rider and loose wolf (`scripts/cut_rider.py`) took 70 -> 65 with no visible kink; the axe was not the cause.
+- **A face that reads "anime":** inpaint only the head box asking for a slit eye under a heavy brow, a long wedge snout,
+  "no big round eyes" (5 a try, try 3 kept); a crossing far horn removed by script (`scripts/fix_drake_horn.py`).
+- A teal helm by script on a copper-bearded figure: restrict the recolour to a box above the eyes and diff-check.
