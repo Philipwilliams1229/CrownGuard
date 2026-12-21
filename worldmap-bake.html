@@ -8,7 +8,8 @@
 <body><pre id="status">building the world…</pre><script type="module">
 const q = new URLSearchParams(location.search);
 // the layout is read at run time (another session may be editing it): a fresh copy every load
-const L = (await import(`/concept/worldmap/layout-final.js?t=${Date.now()}`)).default;
+// ?layout=<name> bakes concept/worldmap/layout-<name>.js instead (sketches such as west-a); default the approved final
+const L = (await import(/* @vite-ignore */ `/concept/worldmap/layout-${q.get("layout") || "final"}.js?t=${Date.now()}`)).default;
 // the paint run (2026-12-13): mapgen/install.js loads the kit (woods, water, roads, sites, settle), the regions' hooks
 // and every mapgen/places/*.js, runs their build hooks, and returns the world. A part that fails is named in the status.
 const { setup } = await import(`/mapgen/install.js`);

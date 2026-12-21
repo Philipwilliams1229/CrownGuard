@@ -129,4 +129,11 @@ Weak, for the next run:
   remapping the route"): the Greenwood's west coast grows out into the sea as forest. This changes the approved layout
   (`concept/worldmap/layout-final.js`: the coast and a new wood), so after the edit run worldmap-check / -rivers / -downhill,
   re-make the guide windows for that edge and repaint only the windows it touches. Stops and the march stay where they are.
+- **The west sketch** (2026-12-21, the owner: "sketch that out for me? based on our old claude generated map"): two layout
+  variants, NOT the approved layout: `concept/worldmap/layout-west-a.js` (A, the Westwood: the coast 40-50 units out from Gull
+  Head to Wolfrun Bay, a new wood over it) and `layout-west-b.js` (B: A plus a broad wooded shoulder filling the west half of
+  Wolfrun Bay, the Wolfrun's mouth and Ravenscar's cliffs kept). Both pass worldmap-check (no new warnings). Rendered by the
+  old painter: `worldmap-bake.html?layout=<name>` / `worldmap-bake.cjs layout=<name>`; shots in
+  `art/briefs/ref/worldmap-west-sketch/` (sheet: Today | A | B, map x 0-520, y 400-1120 at 2 px). Awaiting the owner's pick;
+  then fold the pick into layout-final.js, re-make the guide windows there and repaint only those windows in PixelLab.
 
