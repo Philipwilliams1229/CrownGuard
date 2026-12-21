@@ -10,7 +10,7 @@
    ],
    "ms": 600,
    "group": "a58e32a0-e264-4191-b06d-89df0d4bf78e",
-   "note": "canvas 56 (SE) / 68 (S,N). South redone round 2 (pixminimax, its own group 'fly-south-r2', 9 frames stored, frame_008 = frame_000 so it is left out); round-1 south in old-r1/fly/south",
+   "note": "canvas 56 (SE) / 68 (S,N). South and north redone in round 2 (pixminimax, one even full wingbeat each, groups 'fly-south-r2' / 'fly-north-r2', 9 frames stored, frame_008 ~ frame_000 so 0-7 play); round-1 south in old-r1/fly/south, round-1 north in old-r2/fly/north",
    "frames": {
     "south-east": [
      4,
@@ -31,19 +31,20 @@
      7
     ],
     "north": [
-     1,
      0,
-     6,
-     5,
-     4,
+     1,
+     2,
      3,
-     2
+     4,
+     5,
+     6,
+     7
     ]
    },
    "groups": {
     "south-east": "a58e32a0-e264-4191-b06d-89df0d4bf78e",
     "south": "a2aebee2-f073-4485-989d-4ebddc9b3e11",
-    "north": "a58e32a0-e264-4191-b06d-89df0d4bf78e"
+    "north": "d44a19e6-520a-44b8-bacc-87e0f11ba2fa"
    }
   },
   "attack": {
