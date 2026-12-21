@@ -1,6 +1,6 @@
 {
  "title": "Crownguard: the Hollowfen horde, your picks and round 2",
- "intro": "<b>Latest:</b> the wraith's claw now has white nails (third picture in its row). Your picks from the first look, the army's colours and the fixes you asked for. <b>The army's colours</b>: the Risen's loincloth <b style='color:#7d5a9a'>purple</b>, the Risen's eyes <b style='color:#03e5c1'>flame teal</b> for every glow (eyes, lamps, soul-fire) and the Barrow Archer's <b style='color:#8a9a70'>deep green</b> for garments. Each foe shows today's figure, your pick, then the new versions, and Sir Aldric for size; under each name, what it does in the game. Nothing here is in the game yet. <b>Two purples:</b> the raised dead wear it faded, the casters and leaders bright.",
+ "intro": "<b>Latest:</b> the wraith now has try 1b's splayed claw (third picture in its row). Your picks from the first look, the army's colours and the fixes you asked for. <b>The army's colours</b>: the Risen's loincloth <b style='color:#7d5a9a'>purple</b>, the Risen's eyes <b style='color:#03e5c1'>flame teal</b> for every glow (eyes, lamps, soul-fire) and the Barrow Archer's <b style='color:#8a9a70'>deep green</b> for garments. Each foe shows today's figure, your pick, then the new versions, and Sir Aldric for size; under each name, what it does in the game. Nothing here is in the game yet. <b>Two purples:</b> the raised dead wear it faded, the casters and leaders bright.",
  "foes": [
   {
    "id": "skeleton",
@@ -77,8 +77,8 @@
      "Finished: the foot taken off (ragged hem), the purple faded a little more, short hooked claw tips"
     ],
     [
-     "wraith-r2-2b-nails",
-     "New: white nails on the claw (bone-white at the root, a shade darker at the tip)"
+     "wraith-r2-2b-hand",
+     "New: try 1b's splayed claw grafted on, in this wraith's own pale skin"
     ],
     [
      "wraith-A",
@@ -225,5 +225,5 @@
    ]
   }
  ],
- "ask": "Do the wraith's white nails work, and should the ghast's yellow sores turn flame teal like every other glow?"
+ "ask": "Does the wraith's new claw work, and should the ghast's yellow sores turn flame teal like every other glow?"
 }
