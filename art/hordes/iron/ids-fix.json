@@ -1,0 +1,8 @@
+{
+ "gryphon-A-fix": {"job_id":"7327325c-3c83-44cc-815e-4edec61c26dd","tool":"edit_image_pro_flash reference mode","canvas":[88,88],"cost":5,"source":"today/gryphon.png centred on 88x88","reference":"gryphon-A-try1.png"},
+ "gryphon-B-fix": {"job_id":"52d7903e-42b9-46f2-9df5-376f3ad94fbc","tool":"edit_image_pro_flash reference mode","canvas":[88,88],"cost":5,"source":"today/gryphon.png centred on 88x88","reference":"gryphon-B.png"},
+ "chaplain-A-small": {"character_id":"58672842-4223-4f28-8d97-72d3f6b197cd","canvas":[52,52],"height":49,"cost":6,"style":"chaplain-A-fix-crop.png (38x50)"},
+ "cavalier-B-fix": {"script":"scripts/fix-cavalier.py","cost":0},
+ "chaplain-A-fix": {"script":"scripts/fix-chaplain.py","cost":0},
+ "crossbow-A-fix": {"script":"scripts/fix-crossbow.py","cost":0}
+}

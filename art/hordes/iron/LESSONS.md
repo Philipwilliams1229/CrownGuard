@@ -1,0 +1,30 @@
+# The Iron Marches, first pass (2026-12-21): lessons
+(Kept here, not in `art/briefs/pixellab-hordes.md`, so this branch does not collide with the Greenwood branch's edits
+of the brief; fold it into the brief's "Lessons" when the branches meet.)
+
+Status: 10 foes x A/B in `art/hordes/iron/pass1/` (tries `*-try1.png`, fixes `*-fix.png`), today's figures in `today/`
+(`scripts/today.mjs fig= variant=` renders any pix figure trimmed and transparent), ids and prompts in `ids-*.json`,
+artists' brief `artist-brief.md`, page `page.py` + `notes.json` (`todayLabels`, `extra` cells). Private Artifact
+"Crownguard: the Iron Marches army redone in the heroes' style (first look)" (https://claude.ai/artifact/THycXg7WowetLZ49MiCDU2).
+Awaiting the owner's picks. Cost ~186 generations (pilot 12, infantry 60, riders ~74, ram 24, Fable's fixes 16).
+
+- `create_character_pro_flash` again worked first try for most foot soldiers (6 a try). Canvas fill for humans with a
+  tall weapon: 80 -> 67 (levy with spear), 64 -> 56 (crossbow), 68 -> 60 (sergeant).
+- **Mounts: `template_id: "horse"` holds four legs and the stockings, but canvas 96 gave a figure 50% too tall; 64 gave
+  the target (~57).** Mounts fill 85-90% of the canvas. A horse at 64 still turns a little toward the viewer.
+- **The gryphon (custom template) always came out head-on and rearing, three tries.** What worked first try (Fable):
+  `edit_image_pro_flash` in REFERENCE mode with TODAY's approved figure (centred on an 88 canvas) as the source and the
+  best PixelLab try as the reference: the pose, side view and size stay, the rendering is PixelLab's. Use this for any
+  owner-approved design whose pose the generator won't hold. It gives a straight SIDE view, not south-east, and a
+  picture (not a character): animate it later with pixminimax + a custom start frame. The same edit for B pulled B toward
+  today's colours (lost its black-and-red wings): the reference's palette does not carry over strongly.
+- **The ram: `create_image_pro_flash` at a custom size (200 x 100-124), 6 a try, with "south-east" in the prompt gave a
+  true three-quarter view directly.** No object tools needed (`create_object_pro_flash` always draws south first). The
+  first try came out a short wagon on two wheels; "very long and low, about twice as long as tall, a row of exactly four
+  spoked wheels along the near side, the body resting on their axles" fixed it.
+- Script fixes did the rest for free (Fable's recipes, `scripts/fix-*.py`): a lance shaft drawn to an existing tip, a
+  navy horse turned charcoal (blue + saffron read as the player's colours), a mace drawn into an empty fist, a cross-like
+  vertical brass band erased from a chasuble, the levy's face pasted under the crossbowman's kettle hat.
+- PixelLab adds a vertical band + hem band to church robes that reads as a cross: check every robed foe at 1x.
+- The shared account rule arrived mid-pass (2 jobs at once for the whole session): pausing one artist and running the
+  others one job each worked; Sonnet artists ran ~20-25 min each at one job at a time.
