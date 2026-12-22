@@ -722,8 +722,9 @@ Only ~250 generations are left until 2027-01-15. **The owner picked B with the g
 **The Wizard Spire in the same look, WITHOUT PixelLab** (2026-12-22, owner: "lets see if you can recreate that pixellab look! since im basically out of
 tokens there"): two level-3 spires and a new mage painted in Python, `art/halls/wizard-handmade/` (README: the recipe, the tools `kit.py` / `tower.py` / `mage.py`,
 the weak spots): Spire 1 = today's tower restyled, Spire 2 = a slate skirt, round window and stair turret. Shown with the approved archer tower, the heroes and
-the horde on the private Artifact "Crownguard Wizard Spire, Drawn by Claude" (https://claude.ai/artifact/VuzSQfVBtLwFkkMNegpXMt). Nothing in `src/`. Awaiting the pick,
-and whether the rest of the halls are drawn this way.
+the horde on the private Artifact "Crownguard Wizard Spire, Drawn by Claude" (https://claude.ai/artifact/VuzSQfVBtLwFkkMNegpXMt). Nothing in `src/`.
+**TURNED DOWN** (owner, same day: "nope! Still not quite there. Pixel lab may just be better at this. For starters the face in yours is awful"): don't offer
+these spires or this mage again, and don't draw new-look figures or halls in code unasked: PixelLab designs them.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 

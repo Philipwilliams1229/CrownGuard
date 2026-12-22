@@ -2,7 +2,7 @@
 
 The owner is nearly out of PixelLab generations: "lets see if you can recreate that pixellab look". Level 3 only,
 painted in Python (numpy + PIL), NO PixelLab calls. Concepts: nothing in `src/`.
-Private Artifact "Crownguard Wizard Spire, Drawn by Claude" (link in CLAUDE.md). Awaiting the owner's pick.
+Private Artifact "Crownguard Wizard Spire, Drawn by Claude" (link in CLAUDE.md). **Turned down by the owner (2026-12-22): not quite there, the mage's face above all.** Kept as a record.
 
 - `kit.py`: the painter. A part = a mask + a brightness field cut to a 5-8 tone ramp (`RAMP`), one near-black ink line
   round it, lone pixels merged (`tidy`: clusters, never dither). `masonry` (coursed stone on a round wall), `round_light`.
