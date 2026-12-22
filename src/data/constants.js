@@ -21,8 +21,27 @@ export const tileY = (r) => MY + r * TILE + TILE / 2;
 // The road is three lanes wide now: 64px, with a marching lane down the
 // middle and one either side. PATH_HALF is half that width; LANE_OFF is how
 // far the outer lanes sit from the centreline.
-export const PATH_HALF = 32;
-export const LANE_OFF = 21;
+//
+// ROAD WIDTHS (2026-12-22, owner, EXPERIMENTAL): a realm may name its own road,
+// `road: "narrow" | "standard" | "wide"` (data/maps.js selectRealm -> setRoad). Such a
+// road has NO lanes: each foe draws a place of its own across it and drifts a little as
+// it walks (`ROAD_MIX`, engine/update.js), and LANE_OFF is only how far off the centre
+// line a walker may stand. A realm that names none keeps the old three lanes, 64 wide.
+// These are LIVE bindings: never copy them into a module-level const.
+export let PATH_HALF = 32;
+export let LANE_OFF = 21;
+export let ROAD_MIX = false;
+export const ROADS = { narrow: 17, standard: 22, wide: 32 };   // half-widths
+export const setRoad = (kind) => {
+  ROAD_MIX = !!ROADS[kind];
+  PATH_HALF = ROADS[kind] || 32;
+  LANE_OFF = ROAD_MIX ? PATH_HALF - 10 : 21;
+};
+// how many lanes' worth of stake frames a barricade right across a mixed road is worth
+export const spikeFrames = () => (ROAD_MIX ? (3 * PATH_HALF) / 32 : 1);
+// Two stretches of a mixed road keep at least this much ground between their edges
+// (owner: "space for a blade spinner tower thing"): scripts/check-roads.mjs.
+export const ROAD_GAP = 26;
 // How close to the road's centreline a hall may stand. 48 = the road's
 // half-width (32) plus 16 of footing, which is exactly the midline between two
 // stretches of road two rows apart — those spots must stay buildable.
@@ -33,8 +52,14 @@ export const BLOCK_DIST = 48;
 export const WALL_W = 102;
 // Pick a lane for something stepping onto the road: bosses take the crown of
 // the road, everyone else draws one of the three and wanders a step in it.
+// (On a mixed road: anywhere across it, the likelier of two places to be clear of the last one out.)
+let lastPlace = 0;
+const pickPlace = () => {
+  const a = (Math.random() * 2 - 1) * LANE_OFF, b = (Math.random() * 2 - 1) * LANE_OFF;
+  return (lastPlace = Math.abs(a - lastPlace) > Math.abs(b - lastPlace) ? a : b);
+};
 export const pickLane = (boss = false) =>
-  boss ? 0 : (Math.floor(Math.random() * 3) - 1) * LANE_OFF + (Math.random() - 0.5) * 6;
+  boss ? 0 : ROAD_MIX ? pickPlace() : (Math.floor(Math.random() * 3) - 1) * LANE_OFF + (Math.random() - 0.5) * 6;
 // How many buffer pixels one world pixel gets. Pixel art is drawn at two art
 // pixels per world unit (paint.js PX), so RES matches it: one art pixel is
 // exactly one buffer pixel, and zoom scales them whole.

@@ -8,7 +8,7 @@
 import { W, WALL_W, tileX, tileY, LANE_OFF } from "../data/constants.js";
 
 // how far off the centre line a hero may post: the outer lanes
-const ROAD_POST = LANE_OFF;
+// (LANE_OFF itself: it changes with the realm's road width)
 
 export let PTS = [];
 export let SEGS = [];
@@ -116,7 +116,7 @@ export function nearestOnPath(x, y) {
 export function onRoad(x, y) {
   const r = nearestOnPath(x, y);
   if (!Number.isFinite(r.d)) return { x, y };
-  const k = r.d > ROAD_POST ? ROAD_POST / r.d : 1;
+  const k = r.d > LANE_OFF ? LANE_OFF / r.d : 1;
   return { x: r.x + (x - r.x) * k, y: r.y + (y - r.y) * k };
 }
 
@@ -130,8 +130,8 @@ export function onRoadNear(x, y, cx, cy, reach) {
   let best = null, bd = Infinity;
   for (let d = 0; d <= TOTAL_LEN; d += 3) {
     const [mx, my] = posAt(d);
-    if (Math.hypot(mx - cx, my - cy) > reach + ROAD_POST) continue;
-    for (let lane = -ROAD_POST; lane <= ROAD_POST; lane += 3) {
+    if (Math.hypot(mx - cx, my - cy) > reach + LANE_OFF) continue;
+    for (let lane = -LANE_OFF; lane <= LANE_OFF; lane += 3) {
       const [qx, qy] = lanePos(d, lane);
       if (Math.hypot(qx - cx, qy - cy) > reach) continue;
       const dd = Math.hypot(qx - x, qy - y);

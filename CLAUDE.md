@@ -396,6 +396,27 @@ spread, hind legs hanging with bent knees and dark hooves. Private Artifact "Cro
 the long foot with sharp talons at the end" both were redone; the owner picked **Version 1 (held pose)**, now IN `fig-gryphon.js`
 (pixel-identical to concept/gryphon-legs-1.js; BOX 126 x 86, ox 62, oy 76; `give` in `beat()`, legs held at leg 0.5 / talon 0.3).
 
+## Roads without lanes, and one row of buttons (2026-12-22, owner request; EXPERIMENTAL, not on main)
+
+On `claude/nice-goodall-phraey`. "Removing the lanes logic all together, and shrinking the size of the path"; different widths by
+level; no two stretches touching (at least a Bladewheel's room between them); the road clear of the phone's buttons.
+- **A realm's `road`: "narrow" 34 | "standard" 44 | "wide" 64** (constants.js `ROADS`, `setRoad` from selectRealm). `PATH_HALF`,
+  `LANE_OFF` and `ROAD_MIX` are LIVE bindings now: never copy one into a module-level const. A realm with no `road` keeps the old
+  three lanes exactly (57 boards; greenwoodVariant drops `road`). On a mixed road `pickLane` gives each foe a place of its own across it and
+  update.js drifts him about it (`e.place`); a barricade is ONE frame right across (`segs` of one with `span`, its health by the road's
+  width, `spikeFrames`).
+- **The pilot:** the Vale Road (standard, no more double back against itself), Thistlecrag (narrow, 2615 long, was 1862), the Goblin
+  Warrens (wide). **`node scripts/check-roads.mjs`** holds every `road` board to the rules: stretches `ROAD_GAP` 26 apart, nothing below
+  y 462 (874x402 phone), clear of the chips top left; a realm's `crosses: true` allows a clean junction (owner: rarely). `--old` lists the rest.
+- Measured `--endure`, swarm / burst, old -> new: gw1 0 / 0 -> 0 / 1, Thistlecrag 866 / 468 -> 301 / 187, gw5 1177 / 977 -> 539 / 546 (each
+  before Thistlecrag's cave moved a step down). The same Warrens road at each width (seeds 1 + 2 summed): narrow 1970, standard 1799,
+  wide 2919: wide IS harder. Waves not retuned: the owner's tuning session takes that.
+- **HUD:** gold and the wave count in one row top left, lives beside pause over the tray; heroes, Masons and militia stand in ONE row with the
+  horn and the speed button (HeroRail.jsx, rendered inside that row), the speed button's size and look, shrinking (54 -> 34) only when
+  the row would not fit; a hero's menu opens above his tile. The column on the right (option E) is gone.
+- Preview: private Artifact "Crownguard Preview: new roads" (slug 50ae74f6-22df-492d-9183-a9a80e3ea7a2). Not seen on a real phone.
+- Next, if the owner likes it: the other 57 boards, then the lane code goes.
+
 ## The hero style round (2026-12-11, owner request; concepts only, nothing in the game)
 
 The owner sent a reference (`art/briefs/ref/hero-style-ref.jpg`: front-facing, big-headed, flat-colour pixel

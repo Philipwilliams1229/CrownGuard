@@ -1343,7 +1343,12 @@ export default function Crownguard() {
   const purse = (
     <>
       <GoldChip gold={mode === "free" && SANDBOX?.infiniteGold ? "∞" : ui.gold} />
-      <LivesChip lives={ui.lives} max={ui.maxLives || CASTLE_HP} base={CASTLE_HP} />
+      {/* (the wave count beside the gold, the lives over the tray: owner, 2026-12-22) */}
+      <div className="cg-panel cg-chip" style={{ gap: 6 }}>
+        <SkullIcon size={14} />
+        <span className="cg-label" style={{ fontSize: 10, color: "var(--muted)" }}>Wave</span>
+        <span className="cg-num" style={{ fontSize: 18, color: "var(--cream)" }}>{Math.max(ui.wave, 1)}<span style={{ fontSize: 12, opacity: 0.75 }}>/{capOf(ui.wave)}</span></span>
+      </div>
       {level && !railsOn && boardCss.vw > 760 && (
         <div className="cg-panel cg-chip" style={{ gap: 6 }}>
           <span className="cg-label">Ch. {level.chapter.numeral}</span>
@@ -1378,7 +1383,7 @@ export default function Crownguard() {
   const talentPanel = null;
 
   // -- the hero rail (owner, 2026-12-11, option E: src/ui/HeroRail.jsx): a tile per hero, then the Masons and the
-  // militia, down the board's right edge; a hero's menu fans out of his tile --
+  // militia, in one row with the horn and the speed button (owner, 2026-12-22); a hero's menu opens over his tile --
   const heroRail = ui.result == null && (() => {
     const crews = [];
     if (masonSt) crews.push(["masons", { sec: ui.masonSec, frac: (ui.masonSec * 1000) / masonSt.cooldown, on: ui.rallyFor === "barricade",
@@ -1392,13 +1397,15 @@ export default function Crownguard() {
       g.rallyFor = g.rallyFor === want ? null : want; g.selectedId = null; g.buildMode = null; setBuildOpen(false); setCastleOpen(false); setTalentsOpen(false);
     };
     return (
-      <HeroRail heroes={ui.heroes || []} open={openId} moving={ui.rallyFor === "hero" ? ui.heroPick : null} crews={crews} board={boardCss} s={s}
+      <HeroRail heroes={ui.heroes || []} open={openId} moving={ui.rallyFor === "hero" ? ui.heroPick : null} crews={crews}
+        room={((boardCss.cw || boardCss.vw) - 16 - inset.left) / s}
         icons={(id, size) => ABIL_ICON[id] ? cloneElement(ABIL_ICON[id], { size }) : <BoltIcon size={size} />}
         onHero={(id) => {
           const g = G.current; if (!g) return;
           // his menu open: a second tap folds it (and the move) away; an ability of his taking aim: the tap calls it off
           if (talentsOpen && ui.heroPick === id) { g.rallyFor = null; trayHome(); return; }
           if (ui.heroPick === id && typeof g.rallyFor === "string" && g.rallyFor.startsWith("ab:")) { g.rallyFor = null; return; }
+          setInfoOpen(false);
           openHeroMenu(id);
         }}
         onFire={(id, a) => {
@@ -1923,7 +1930,6 @@ export default function Crownguard() {
         />
         {FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}><FOOT_LAB.Board ui={ui} compact={compact} vp={vp} s={s} board={boardCss} /></div>}
         {/* the hero rail: every hero, the Masons and the militia, down the board's right edge on the screen's foot */}
-        {!FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}>{heroRail}</div>}
         <div className="cg-boardbox" style={{ position: "absolute", left: boardCss.x, top: boardCss.y, width: boardCss.vw, height: boardCss.vh, overflow: "hidden", pointerEvents: "none" }}>
 
           {/* top centre: what the next tap will do */}
@@ -2132,7 +2138,7 @@ export default function Crownguard() {
         </div>
 
         {/* ---- on the map: the purse top left; the hero, his talents and the militia bottom left ---- */}
-        <div style={{ position: "absolute", top: 8 + inset.top, left: 8 + inset.left, display: "flex", flexDirection: compact ? "column" : "row", alignItems: "flex-start", gap: 6, zIndex: 20, pointerEvents: "none", ...scaleAt("top left") }}>
+        <div style={{ position: "absolute", top: 8 + inset.top, left: 8 + inset.left, display: "flex", flexDirection: "row", alignItems: "flex-start", gap: 6, zIndex: 20, pointerEvents: "none", ...scaleAt("top left") }}>
           {purse}
           {ui.zoom > 1 && <button title="Reset view" className="cg-btn cg-btn--slate" style={{ fontSize: 12, pointerEvents: "auto" }} onClick={() => setZoom(1)}>Reset view</button>}
         </div>
@@ -2186,6 +2192,7 @@ export default function Crownguard() {
               <button title="Game speed" aria-label={`Game speed ${ui.speed}x`} className={cls("cg-btn", ui.speed !== 1 && "is-on")} style={{ minWidth: 54, minHeight: 54, flexDirection: "column", gap: 2, padding: "0 6px" }} onClick={cycleSpeed}>
                 <SpeedIcon speed={ui.speed} size={16} /><span style={{ fontSize: 11 }}>{ui.speed}x</span>
               </button>
+              {!FOOT_LAB?.Board && heroRail}
             </div>
           </div>
         )}
@@ -2200,12 +2207,10 @@ export default function Crownguard() {
             // the oak rim down the tray's left edge is 10 css px wide
             display: "flex", flexDirection: "column", padding: `${6 + inset.top / s}px 6px ${6 + cornerBot / s}px ${10 / s + 4}px`, gap: 6,
           }}>
-            {/* head: the wave count and the pause menu */}
+            {/* head: the castle's lives and the pause menu */}
             <div style={{ display: "flex", gap: 6, alignItems: "stretch", marginRight: cornerR }}>
-              <div className="cg-panel" style={{ flex: 1, display: "flex", alignItems: "center", gap: 6, padding: "0 8px", minHeight: 40 }}>
-                <SkullIcon size={14} />
-                <span className="cg-label" style={{ fontSize: 10, color: "var(--muted)" }}>Wave</span>
-                <span className="cg-num" style={{ fontSize: 15, color: "var(--cream)" }}>{Math.max(ui.wave, 1)}<span style={{ fontSize: 11, opacity: 0.75 }}>/{capOf(ui.wave)}</span></span>
+              <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "stretch" }} className="cg-headlives">
+                <LivesChip lives={ui.lives} max={ui.maxLives || CASTLE_HP} base={CASTLE_HP} />
               </div>
               <button title="Pause and open the menu" aria-label="Pause and open the menu" className={cls("cg-btn", menuOpen && "is-on")} style={{ minWidth: 42, minHeight: 40, padding: 0 }} onClick={openMenu}>
                 <PauseIcon size={15} />

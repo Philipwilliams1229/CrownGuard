@@ -4,7 +4,7 @@
 // clears, the build-phase auto-start horn, and effect/shake decay.
 // `dt` is the raw (already clamped) seconds since the last frame.
 
-import { RESPAWN_MS, W, H, MX, MXR, BUILD_TIME, CASTLE_HP, BASE_SPEED, PATH_HALF, LANE_OFF, pickLane } from "../data/constants.js";
+import { RESPAWN_MS, W, H, MX, MXR, BUILD_TIME, CASTLE_HP, BASE_SPEED, PATH_HALF, LANE_OFF, ROAD_MIX, spikeFrames, pickLane } from "../data/constants.js";
 import { SANDBOX, INFINITE_GOLD } from "../data/sandbox.js";
 import { addTowerXp, DUTY_XP, WAGE_SHARE } from "../data/towerxp.js";
 import { workTier, worksBonusHp, bowmenSpots, ballistaSpots, ballistaMuzzle, BOW_X, guardSpots, GUARD_X, wizardSpots } from "../data/castle.js";
@@ -943,7 +943,6 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
 // road's end, just behind the halberdiers, not a step inside the gate.
 const LEAK_BACK = 20;
 const SPIKE_HOLD = 7, WRECK_MS = 6000;
-export const SPIKE_LANES = [-LANE_OFF, 0, LANE_OFF];
 const syncBarricades = (g, tms) => {
   const tier = g.castle && PTS.length ? workTier(g.castle, "masons", g.castleRanks) : null;
   if (!g.barricades?.length) return;
@@ -952,7 +951,7 @@ const syncBarricades = (g, tms) => {
   if (g._spikeKey !== key) {
     for (const row of g.barricades) for (const sg of row.segs) {
       const f = Math.max(0, sg.hp) / sg.maxHp;
-      sg.hp = tier.spikeHp * f; sg.maxHp = tier.spikeHp; sg.thorns = tier.thorns; sg.mat = tier.mat || "wood";
+      sg.maxHp = tier.spikeHp * spikeFrames(); sg.hp = sg.maxHp * f; sg.thorns = tier.thorns; sg.mat = tier.mat || "wood";
     }
     g._spikeKey = key;
   }
@@ -966,7 +965,7 @@ const barricadePass = (g, e, stunned, sdt, tms) => {
   if (!(e.atk > 0) && !e.crush) return;
   const k = e.lane < -LANE_OFF / 2 ? 0 : e.lane > LANE_OFF / 2 ? 2 : 1;
   for (const row of g.barricades) {
-    const sg = row.segs[k];
+    const sg = row.segs[row.segs.length === 1 ? 0 : k];   // (one frame right across a mixed road)
     if (sg.hp <= 0 || e.dist > row.dist) continue;
     if (e.dist < row.dist - SPIKE_HOLD) return;      // not there yet, and the rows further in are further still
     if (e.crush) {
@@ -2292,6 +2291,11 @@ export function updateGame(g, dt) {
         e.dist = Math.min(e.dist + (step * pace) / stretch, Math.max(e.capDist, e.dist));
       }
       if (g.barricades && g.barricades.length && !e.flying && !e.swimming && !rising) barricadePass(g, e, stunned, sdt, tms);
+      // on a mixed road nobody keeps a file: each drifts about his own place as he covers ground
+      if (ROAD_MIX && !e.boss && !e.roadBlock && !e.swimming && !held && !stunned && !rising) {
+        const own = (e.place ??= e.lane), want = own + Math.sin(e.dist / 62 + (e.id % 97) * 1.7) * LANE_OFF * 0.35;
+        e.lane += (Math.max(-LANE_OFF, Math.min(LANE_OFF, want)) - e.lane) * Math.min(1, sdt * 1.2);
+      }
       const [nx, ny, a] = lanePos(e.dist, e.lane);
       // the walk cycle follows the ground actually covered, so no foot slides
       if (e.px != null) e.gait = (e.gait || 0) + Math.hypot(nx - e.px, ny - e.py) / 14;

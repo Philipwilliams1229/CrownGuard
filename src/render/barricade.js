@@ -144,10 +144,12 @@ export const drawBarricades = (ctx, g) => {
   for (const row of rows) {
     for (const sg of row.segs) {
       const f = sg.hp / sg.maxHp, look = sg.hp <= 0 ? 3 : f > 0.6 ? 0 : f > 0.3 ? 1 : 2;
-      const [x, y] = lanePos(row.dist, sg.lane);
       // it shudders for a moment after a blow
       const sh = sg.hitAt && tms - sg.hitAt < 160 ? (Math.floor(tms / 40) % 2 ? 0.5 : -0.5) : 0;
-      put(ctx, barricadeSprite(sg.mat, look), x + (look === 3 ? 0 : sh), y);
+      for (const lane of sg.span || [sg.lane]) {
+        const [x, y] = lanePos(row.dist, lane);
+        put(ctx, barricadeSprite(sg.mat, look), x + (look === 3 ? 0 : sh), y);
+      }
     }
   }
 };

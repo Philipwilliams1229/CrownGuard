@@ -6,9 +6,11 @@
 // the new realm automatically.
 //
 // Path waypoints are [col, row] on the 15x10 tile grid (fractions allowed at
-// the edges). Keep parallel road lanes at least 2 rows/cols apart or they
+// the edges). A new road (`road:` "narrow"/"standard"/"wide") must pass scripts/check-roads.mjs; on an
+// old three-lane one keep parallel stretches at least 2 rows/cols apart or they
 // visually merge — the road is ~52px wide.
 
+import { setRoad } from "./constants.js";
 import { buildPath } from "../engine/path.js";
 import { regenTerrain } from "./terrain.js";
 
@@ -46,8 +48,10 @@ export const REALMS = {
     CHEVRON: "84,62,36",
     // the road, as [col, row] waypoints on the tile grid
     path: [
-      [0.9, 2], [3, 2], [3, 6], [7, 6], [7, 1], [11, 1], [11, 7], [5, 7], [5, 9], [13, 9], [13, 4], [13.7, 4],
+      // (2026-12-22, owner: no two stretches touch, clear of the phone's buttons; scripts/check-roads.mjs)
+      [0.9, 2], [3, 2], [3, 4.5], [6.6, 4.5], [6.6, 1.2], [11.2, 1.2], [11.2, 4.4], [8.9, 4.4], [8.9, 6.05], [3, 6.05], [3, 7.7], [13, 7.7], [13, 4], [13.7, 4],
     ],
+    road: "standard",
     // scenery: seeded scatter recipe + fixed decor
     seed: 20260710,
     scatter: {
@@ -76,7 +80,7 @@ export const REALMS = {
     // (overhaul/decor-layout.js); `layout` goes up whenever `blocks` change (data/checkpoint.js).
     // greenwoodVariant drops all four, so no other board inherits them.
     look: "overhaul", season: "summer",
-    blocks: [{ x: 676, y: 58, rx: 48, ry: 28 }], layout: 1,
+    blocks: [{ x: 676, y: 58, rx: 48, ry: 28 }], layout: 2,
   },
 
   frostfang: {
@@ -214,8 +218,8 @@ export const REALMS = {
 // them itself and keeps them off the road, so no hand-placing is needed.
 
 // Everything green: the same meadow as Greenwood Vale, a different road.
-// The Vale Road's own overhaul fields (look, season, blocks, layout) are left out: each board sets its own.
-const { look: _look, season: _season, blocks: _blocks, layout: _layout, ...GREENWOOD_BASE } = REALMS.greenwood;
+// The Vale Road's own overhaul fields (look, season, blocks, layout, road) are left out: each board sets its own.
+const { look: _look, season: _season, blocks: _blocks, layout: _layout, road: _road, ...GREENWOOD_BASE } = REALMS.greenwood;
 const greenwoodVariant = (id, name, tag, blurb, seed, path, extra = {}) => ({
   ...GREENWOOD_BASE, id, name, tag, blurb, seed, path,
   spawn: "grove",
@@ -406,8 +410,8 @@ Object.assign(REALMS, {
     "warrens", "The Goblin Warrens", "THE LAIR",
     "The mouth of the horde's home burrow. The road coils like a gut — and the dragon that guards it is awake.",
     20260717,
-    [[0.9, 1], [4, 1], [4, 4], [1, 4], [1, 7], [5, 7], [5, 9], [9, 9], [9, 5], [7, 5], [7, 2], [11, 2], [11, 5], [13, 5], [13, 8], [13.7, 8]],
-    { decorRecipe: { count: 26, types: ["pine", "pine", "tree", "rock"] }, look: "overhaul", season: "summer" },
+    [[0.9, 1.2], [4.8, 1.2], [4.8, 3.3], [1.4, 3.3], [1.4, 7.5], [4.6, 7.5], [4.6, 5.4], [7.4, 5.4], [7.4, 1.3], [12.4, 1.3], [12.4, 3.4], [9.6, 3.4], [9.6, 7.5], [12.6, 7.5], [12.6, 5.5], [13.7, 5.5]],
+    { road: "wide", layout: 1, decorRecipe: { count: 26, types: ["pine", "pine", "tree", "rock"] }, look: "overhaul", season: "summer" },
   ),
 
   // ---- Chapter II: The Iron Marches ----
@@ -626,6 +630,7 @@ export let REALM = REALMS.greenwood;
 
 export function selectRealm(id) {
   REALM = REALMS[id] || REALMS.greenwood;
+  setRoad(REALM.road);   // before the road is built: the width is read by everything after
   buildPath(REALM.path);
   regenTerrain(REALM);
   return REALM;

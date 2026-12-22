@@ -3,7 +3,7 @@
 // placement checks, build / upgrade / evolve / sell, wave start & restart,
 // and the shared damage helper. Each takes `g` explicitly.
 
-import { W, H, WALL_W, LANE_OFF, PATH_HALF } from "../data/constants.js";
+import { W, H, WALL_W, LANE_OFF, ROAD_MIX, spikeFrames, PATH_HALF } from "../data/constants.js";
 import { footOf, footsClash, footPoints, inFoot, HALL_GAP } from "./footing.js";
 import { CASTLE_WORKS, emptyWorks, workTier, nextWork, lastWork, GUARD_X } from "../data/castle.js";
 import { MILITIA, militiaStats, MILITIA_STANDS, HEROES, heroStats, heroAbilities, killXp, KILL_NEAR } from "../data/bands.js";
@@ -675,6 +675,13 @@ const barricadeSpot = (g, x, y) => {
   if ((g.barricades || []).some((r) => !r.brokeAt && Math.abs(r.dist - dist) < ROW_GAP)) return null;
   return { tier, dist };
 };
+// A row's frames: one a lane on the old road; on a mixed road ONE set right across it (drawn as several
+// stakes, `span`), as strong for its width as the three together were (update.js spikeFrames reads the same).
+const rowPlaces = () => (ROAD_MIX && PATH_HALF < 20 ? [-8, 8] : [-LANE_OFF, 0, LANE_OFF]);
+const rowSegs = (tier) => {
+  const seg = (lane, hp) => ({ lane, hp, maxHp: hp, thorns: tier.thorns, mat: tier.mat || "wood" });
+  return ROAD_MIX ? [{ ...seg(0, tier.spikeHp * spikeFrames()), span: rowPlaces() }] : rowPlaces().map((lane) => seg(lane, tier.spikeHp));
+};
 export const canPlaceBarricadeAt = (g, x, y) => !!barricadeSpot(g, x, y);
 export const placeBarricade = (g, x, y) => {
   if (!g || (g.masonCd || 0) > 0) return false;
@@ -688,12 +695,12 @@ export const placeBarricade = (g, x, y) => {
     const [ox, oy] = lanePos(old.dist, 0);
     g.effects.push({ type: "dust", x: ox, y: oy, ttl: 380, r: 18 });
   }
-  rows.push({ dist, at: g.time * 1000, segs: [-LANE_OFF, 0, LANE_OFF].map((lane) => ({ lane, hp: tier.spikeHp, maxHp: tier.spikeHp, thorns: tier.thorns, mat: tier.mat || "wood" })) });
+  rows.push({ dist, at: g.time * 1000, segs: rowSegs(tier) });
   g.barricades = rows.sort((a, b) => a.dist - b.dist);
   g._spikeKey = `${tier.spikeHp}:${tier.mat}:${tier.thorns}`;
   g.masonCd = tier.cooldown;
   g.rowsSet = (g.rowsSet || 0) + 1;
-  for (const lane of [-LANE_OFF, 0, LANE_OFF]) { const [bx, by] = lanePos(dist, lane); g.effects.push({ type: "dust", x: bx, y: by, ttl: 420, r: 16 }); }
+  for (const lane of rowPlaces()) { const [bx, by] = lanePos(dist, lane); g.effects.push({ type: "dust", x: bx, y: by, ttl: 420, r: 16 }); }
   sfx.play("place");
   return true;
 };

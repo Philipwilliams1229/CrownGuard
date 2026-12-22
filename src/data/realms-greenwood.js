@@ -156,21 +156,23 @@ export default function moreGreenwoodRealms(greenwoodVariant) {
     // watches one.
     thistlecrag: greenwoodVariant(
       "thistlecrag", "Thistlecrag", "THE CRAGS",
-      "Grey crags on the vale's north-west headland. The road climbs it in long switchbacks, and a ridge of rock stands between every pair of lanes — only its gaps watch both.",
+      "Grey crags on the vale's north-west headland. A goat track, barely two abreast, winds up and down and back on itself through the rocks: the longest road in the vale.",
       20261013,
-      [[2.0, 0.8], [2.0, 8.4], [5.0, 8.4], [5.0, 1.4], [8.0, 1.4], [8.0, 8.4], [11.0, 8.4], [11.0, 3.4], [13.7, 3.4]],
+      // down the west side, up through a ladder of short turns, over the top and down and up again
+      [[0.9, 1.7], [1.5, 1.7], [1.5, 7.8], [6.8, 7.8], [6.8, 6.1], [3.2, 6.1], [3.2, 4.4], [6.8, 4.4], [6.8, 2.7], [3.2, 2.7], [3.2, 1.0], [8.6, 1.0], [8.6, 7.8], [10.6, 7.8], [10.6, 1.1], [12.6, 1.1], [12.6, 3.8], [13.7, 3.8]],
       {
+        road: "narrow", layout: 1,
         light: { tint: "226,232,236", amount: 0.1, vignette: 0.28 },
         GRASS: "#7aa456", GRASS_DK: "#5c8740", GRASS_LT: "#98bf68", TUFT: "#557d3a",
         // the wood the horde comes out of is thin pine and broken crag up here
         wood: { types: [["pine", 4], ["tree", 1.6], ["ircrag", 1.2]], depth: 0.8 },
         // the ridges: a crag every ~0.6 row, one saddle (a gap) in each
         decor: [
-          ...ridge(3.5, span(1.2, 7.2, 0.62, [4.3])),
-          ...ridge(6.5, span(2.5, 8.9, 0.62, [5.9])),
-          ...ridge(9.5, span(1.2, 7.2, 0.62, [2.8])),
+          ...ridge(2.3, span(1.6, 3.6, 0.62)),
+          ...ridge(9.6, span(2.4, 4.4, 0.62)),
+          ...ridge(12.3, span(5.6, 7.6, 0.62)),
         ],
-        decorRecipe: { count: 58, types: ["ircrag", "rock", "irheather", "pine", "thistle", "ircrag", "tree"] },
+        decorRecipe: { count: 44, types: ["ircrag", "rock", "irheather", "pine", "thistle", "ircrag", "tree"] },
         look: "overhaul", season: "summer",
       },
     ),

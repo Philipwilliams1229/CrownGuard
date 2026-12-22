@@ -92,7 +92,7 @@ export const CHAPTERS = [
       {
         id: "thistlecrag", name: "Thistlecrag", realm: "thistlecrag", labelAbove: true,
         window: { from: 7, to: 26, count: 25, finale: "muster" }, gold: 850,
-        blurb: "Grey crags on the north-west headland. The road climbs in long switchbacks with a ridge of rock between every lane — only its gaps watch two. The trolls don't mind the rocks.",
+        blurb: "Grey crags on the north-west headland. The road is a goat track, barely two abreast, and the longest in the vale. The trolls don't mind the rocks.",
       },
       {
         id: "kingstones", name: "The Kingstones", realm: "kingstones", short: "Kingstones",

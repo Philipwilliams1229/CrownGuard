@@ -125,7 +125,7 @@ export const powderCrew = (t) => {
 // first, then its sides, then behind it, each clear of the road by a margin
 // and of each other. Worked out once per tent (it never moves).
 const COVER_ANGLES = [90, 45, 135, 0, 180, -45, 225, -90].map((a) => (a * Math.PI) / 180);
-const COVER_CLEAR = PATH_HALF + 4;
+const coverClear = () => PATH_HALF + 4;
 const coverCache = new WeakMap();
 // The halls on the board, for the blades to keep out of their neighbours' footings
 // (update.js hands it the live list each tick)
@@ -140,7 +140,7 @@ export const coverSlots = (t) => {
   for (const r of [22, 30, 38]) for (const a of COVER_ANGLES) {
     if (slots.length >= 4) break;
     const x = t.x + Math.cos(a) * r, y = t.y + Math.sin(a) * r * 0.8;
-    if (nearestOnPath(x, y).d <= COVER_CLEAR) continue;
+    if (nearestOnPath(x, y).d <= coverClear()) continue;
     if (near.some((o) => inFoot(o.kind, o.x, o.y, x, y, 4))) continue;
     if (slots.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < 13)) continue;
     slots.push([x, y]);
