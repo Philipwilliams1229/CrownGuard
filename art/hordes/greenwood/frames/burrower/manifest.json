@@ -1,0 +1,60 @@
+{
+ "character_id": "98622299-2a00-4186-99e1-7560be09feef",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 900,
+   "group": "2a165bc1-50a1-4d29-a27d-171ee2794758",
+   "count": 8,
+   "note": "skeleton-v3 walk, energy 1"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 850,
+   "group": "bb1f0695-3c53-4c9f-b334-41350fc444b0",
+   "hit": 4,
+   "count": 10,
+   "frames": [
+    9,
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9
+   ],
+   "note": "skeleton-v3 slash 1.1; frame 0's smeared arm and frame 5's spiked hood left out; hit = index in the played order"
+  },
+  "emerge": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1500,
+   "group": "815112fa-cb76-44e5-9100-253b21844ef0",
+   "count": 13,
+   "frames": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "note": "plays once; the game clips him at the ground for the first frames and draws the hole; the dirt he heaves is in the frames"
+  }
+ }
+}

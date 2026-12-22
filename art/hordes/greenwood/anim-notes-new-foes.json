@@ -1,0 +1,12 @@
+{
+ "slinger": {
+  "name": "Goblin Slinger",
+  "does": "Walks hidden among the trolls, stops when one of your soldiers is in reach and pelts him with weak stones from out of sword reach. Almost anything kills him.",
+  "weak": "the throw ends with him standing, sling low, and jumps back to the raised arm when it repeats"
+ },
+ "burrower": {
+  "name": "Goblin Burrower",
+  "does": "Digs under at the wood and comes up almost half way down the road, at the Goblin Warrens only. Then he fights as a tough goblin.",
+  "weak": "from behind he is plain, and his steps are small toward us and away"
+ }
+}

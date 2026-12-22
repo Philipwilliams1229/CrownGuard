@@ -1875,7 +1875,10 @@ board; now `healPct` 0.05 of each foe's own health, `healCap` 24 x sqrt(mult), w
 Other chapters' waves are unchanged; in Free Play he now keeps to the foot column (gatherEscort's healer rule).
 **Two new Greenwood foes, designs only** (owner, same day: "slinger and burrower sound good", "go ahead with the pixellab stuff"): rules, looks and engine work in
 `art/briefs/greenwood-new-foes.md`; first looks (two takes each, 24 generations; ids `art/hordes/greenwood/ids-new-foes.json`) on the private Artifact "Crownguard: Goblin Slinger and
-Goblin Burrower, first looks" (slug 44d3a868-2d0b-49e4-86c0-c764cd36fbfb). Awaiting the picks; nothing built.
+Goblin Burrower, first looks" (slug 44d3a868-2d0b-49e4-86c0-c764cd36fbfb). Picked (owner: "those are fantastic. Your picks are my picks"): slinger 1, burrower 2 (the mole).
+**Animated** the same day (21 generations): slinger walk in three views + throw, burrower walk in three views + claw rake + `emerge`; frames `art/hordes/greenwood/frames/{slinger,burrower}/`,
+private Artifact "Crownguard: Goblin Slinger and Goblin Burrower, animations" (slug daac96cc-a8e6-4b8a-95bc-2f1371295542). Nothing in `src/`: building them in waits for the owner's word.
+Replayed with the local shaman (8 ordinary players): 107 of 120 first tries won, nobody stuck; the strong player keeps 15+ hearts on every level.
 **Halls sold in the last wave** (owner, same day: "block the sell exploit"): that gold can be spent in the battle but never goes to the treasury (actions.js `lastWaveSale`,
 `g.saleGold`, `goldHome`; the victory card says what stayed behind). Selling before the last horn still counts, since the last wave must then be held without the hall.
 

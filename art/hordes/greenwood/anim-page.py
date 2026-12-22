@@ -14,7 +14,7 @@ notes = json.loads(Path(q["notes"]).read_text()) if "notes" in q else {}
 foes = q.get("foes", "").split(",") if q.get("foes") else sorted(p.parent.name for p in (HERE / "frames").glob("*/manifest.json"))
 LABEL = {"south-east": "side", "south": "toward us", "north": "away"}
 NAMES = {"walk": "Walk", "run": "Run", "fly": "Fly", "attack": "Attack", "chant": "Chant (heal)", "raise": "Raise the dead",
-         "horn": "War horn", "strike": "Strike"}
+         "horn": "War horn", "strike": "Strike", "emerge": "Climbs out of the ground"}
 
 
 def strip(files):
@@ -52,7 +52,8 @@ for foe in foes:
                          f'<div class="lab">{html.escape(NAMES.get(clip, clip))}, {LABEL.get(d, d)}</div></div>')
     n = notes.get(foe, {})
     weak = f'<p class="weak">Weak: {html.escape(n["weak"])}</p>' if n.get("weak") else ""
-    sections.append(f'<section><h2>{html.escape(n.get("name", foe))}</h2>{weak}<div class="row">{"".join(cells)}</div></section>')
+    does = f'<p class="does">{html.escape(n["does"])}</p>' if n.get("does") else ""
+    sections.append(f'<section><h2>{html.escape(n.get("name", foe))}</h2>{does}{weak}<div class="row">{"".join(cells)}</div></section>')
 
 page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -66,7 +67,7 @@ section{{padding:14px 18px;border-top:1px solid #343a4c}}
 .row{{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}}
 .cell{{background:#7fae55;border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}}
 canvas{{image-rendering:pixelated;display:block}}
-.lab{{font-weight:600;color:#1b2410;font-size:13px}} .weak{{color:#f0a0a0;margin:0 0 8px;font-size:14px}}
+.lab{{font-weight:600;color:#1b2410;font-size:13px}} .does{{margin:0 0 6px;max-width:760px;color:#c9c4b4;font-size:15px}} .weak{{color:#f0a0a0;margin:0 0 8px;font-size:14px}}
 .bar{{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}} .bar button{{font:inherit;padding:6px 12px;border-radius:6px;border:0;background:#3a4258;color:#fff;min-height:36px}}
 .bar button.on{{background:#c9a040;color:#1b1b1b}} .ask{{font-size:19px;font-weight:700;color:#f0d070}}
 </style></head><body>

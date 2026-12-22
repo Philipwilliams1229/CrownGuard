@@ -45,3 +45,7 @@ playing (`scripts/player/`), then put them to the owner.
 **First looks drawn (2026-12-22, owner: "go ahead with the pixellab stuff"):** `art/hordes/greenwood/pass1/{slinger,burrower}-{1,2}.png` (+ `-front`, `-back`), 24 generations,
 224 left. All four worked on the first try with the finished bare goblin as the style picture (56 canvas for the slinger, so the sling has headroom; 48 for the burrower). Lead's
 picks: slinger 1, burrower 2 (the mole). Weak: burrower 1's ear covers his face from the side; slinger 2's sling reads as a ladle.
+
+**Picked and animated (2026-12-22):** slinger 1, burrower 2. 21 generations. pixminimax gave everything of the slinger's (12 frames for a walk is what gets TWO steps and a clean loop of the
+whirling sling: 8 gave one step) and the burrower's `emerge` (it painted heaved dirt round him, kept: it suits); skeleton-v3 `walk` and `slash` the burrower's walk and rake. The painted swoosh in the
+throw is erased by `scripts/fix-slinger-arc.py`. Play orders and the blow's frame are in each `frames/<foe>/manifest.json`. Next, on the owner's word: `game/<foe>.json`, the build script, the engine work above.
