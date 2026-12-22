@@ -719,6 +719,12 @@ Private Artifact "Crownguard Archer Hall Concepts (PixelLab)" (slug 12403847-deb
 "CrownGuard" environment (it holds the PixelLab key): a session started on "Default" switches with `switch_environment`.
 Only ~250 generations are left until 2027-01-15. **The owner picked B with the green archers**; B was ~1.3x too big and was resized to today's base and deck height (`round1/r2_B1.png`). The owner approved the resized B ("b with the small base is good"). Next session: the other eight forms grown from `round1/r2_B1.png`, the green archers animated.
 
+**The Wizard Spire in the same look, WITHOUT PixelLab** (2026-12-22, owner: "lets see if you can recreate that pixellab look! since im basically out of
+tokens there"): two level-3 spires and a new mage painted in Python, `art/halls/wizard-handmade/` (README: the recipe, the tools `kit.py` / `tower.py` / `mage.py`,
+the weak spots): Spire 1 = today's tower restyled, Spire 2 = a slate skirt, round window and stair turret. Shown with the approved archer tower, the heroes and
+the horde on the private Artifact "Crownguard Wizard Spire, Drawn by Claude" (https://claude.ai/artifact/VuzSQfVBtLwFkkMNegpXMt). Nothing in `src/`. Awaiting the pick,
+and whether the rest of the halls are drawn this way.
+
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 
 All five heroes were signed off in their own sessions (Aldric, Wren, Osric, Hale, Ysolde; finals `concept/hero-rig-<hero>.js`
