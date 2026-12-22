@@ -373,7 +373,8 @@ W.coldwater = `
 1 ram, 90 levy + 1 magister, 1 ram, 90 levy + 1 magister, 1 ram, 60 levy, 90 crossbow
 70 cavalier, 1 ram, 130 levy + 2 magister, 1 ram, 70 sergeant + 1 magister + 3 chaplain, 1 ram, 40 levy, 80 crossbow | 40 gryphon`;
 
-// 15. The Citadel Gate: thirty waves at the King's own door, every company the army has, and the Lord Marshal under his banner.
+// 15. The Citadel Gate: thirty waves at the King's own door, every company the army has, and the Lord Marshal last, behind a ram,
+// in the middle of his household plate: the ram holds them all to his pace, so his banner is over every one of them.
 W.ir5 = `
 50 levy, 14 crossbow
 24 cavalier, 30 levy
@@ -404,7 +405,7 @@ W.ir5 = `
 1 ram, 90 levy + 1 magister, 1 ram, 80 sergeant + 1 magister + 3 chaplain, 1 ram, 80 levy, 70 crossbow
 100 cavalier | 60 gryphon
 220 levy + 3 magister + 3 chaplain, 100 crossbow
-70 cavalier, 1 ram, 120 levy + 2 magister, 1 ram, 70 sergeant + 1 magister + 3 chaplain, 1 ram, 80 levy, 70 crossbow | 40 gryphon`;
+70 cavalier, 1 ram, 120 levy + 2 magister, 1 ram, 80 levy, 70 crossbow | 40 gryphon | 1 ram, 70 sergeant + 1 marshal + 1 magister + 3 chaplain`;
 
 export const TEXT = W;     // (scripts/player/tune.mjs, lint.mjs)
 export const IRON_WAVES = Object.fromEntries(Object.entries(W).map(([id, t]) => [id, readWaves(t)]));
