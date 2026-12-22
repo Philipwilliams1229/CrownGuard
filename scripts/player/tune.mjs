@@ -85,7 +85,7 @@ for (const id of ids) {
   // the careers go on: each player retries till it is won (4 tries), then banks and spends
   tough = best.tough; const opts = optsOf(best.lines), next = await Promise.all(at.map(async ({ save, fav }, p) => {
     fav = { ...fav }; let r;
-    for (let k = 0; k < 4; k++) { r = await P.run({ save, id, genes: genes(p, k), seed: 1000 * (p + 1) + k * 17, opts }); save = (await P.run({ save, bank: r, opts }, true)).save; if (r.won) break; }
+    for (let k = 0; k < 4; k++) { r = await P.run({ save, id, genes: { ...genes(p, k), fear: r?.scare }, seed: 1000 * (p + 1) + k * 17, opts }); save = (await P.run({ save, bank: r, opts }, true)).save; if (r.won) break; }
     for (const [k, v] of Object.entries(r.dmg)) fav[k] = (fav[k] || 0) + v;
     return { fav, save: (await P.run({ save, bank: r.won ? undefined : { ...r, won: true, towerXp: {} }, spend: { favourite: fav, hero: HEROES[p % 5], works: ["archers", "militia", "guards", "wizards", "masons", "ballista"] }, opts }, true)).save };
   }));
