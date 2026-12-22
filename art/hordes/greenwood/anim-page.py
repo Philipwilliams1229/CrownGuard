@@ -14,7 +14,7 @@ notes = json.loads(Path(q["notes"]).read_text()) if "notes" in q else {}
 foes = q.get("foes", "").split(",") if q.get("foes") else sorted(p.parent.name for p in (HERE / "frames").glob("*/manifest.json"))
 LABEL = {"south-east": "side", "south": "toward us", "north": "away"}
 NAMES = {"walk": "Walk", "run": "Run", "fly": "Fly", "attack": "Attack", "chant": "Chant (heal)", "raise": "Raise the dead",
-         "horn": "War horn", "strike": "Strike", "emerge": "Climbs out of the ground"}
+         "horn": "War horn", "strike": "Strike", "away-march": "Alternative: march", "emerge": "Climbs out of the ground"}
 
 
 def strip(files):

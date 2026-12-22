@@ -49,3 +49,6 @@ picks: slinger 1, burrower 2 (the mole). Weak: burrower 1's ear covers his face 
 **Picked and animated (2026-12-22):** slinger 1, burrower 2. 21 generations. pixminimax gave everything of the slinger's (12 frames for a walk is what gets TWO steps and a clean loop of the
 whirling sling: 8 gave one step) and the burrower's `emerge` (it painted heaved dirt round him, kept: it suits); skeleton-v3 `walk` and `slash` the burrower's walk and rake. The painted swoosh in the
 throw is erased by `scripts/fix-slinger-arc.py`. Play orders and the blow's frame are in each `frames/<foe>/manifest.json`. Next, on the owner's word: `game/<foe>.json`, the build script, the engine work above.
+
+**The owner (2026-12-22):** the burrower "is perfect"; the slinger "almost perfect", his legs crossed walking away. The prompt had asked for "legs crossing under the hips": from the front or
+behind ask instead for parallel legs, each foot on its own side, the lifted foot showing its sole. Redone (2 generations).
