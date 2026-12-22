@@ -1865,6 +1865,14 @@ how tough the bodies are and the wave bonus; `tough` (new) is the last wave's ex
 Measured, 8 ordinary players, up to 4 tries, before -> after: first tries won 1-6 47/48 -> 43/48, 7-8 9/16 -> 11/16, 9-13 6/40 -> 29/40, Cinderholt 0/8 -> 4/8, the Warrens 2/8 -> 3/8;
 nobody gives up on any level now, losses are spread over many waves, 3-5 stars at the win. The strong player (26 halls) still holds nearly everything untouched, but all-archers
 now loses Ravenscar if its armour is heavier. Other chapters, Free Play and the Endless March send exactly the waves they did (hashed). Pending the owner's play.
+**Hordes, and who leaves with whom** (owner, same day: "I typically like to see real hordes. Can we find a balance?", then "having the necromancies come later in a wave to
+pick up bodies, shamans in groups"): the first sizing had halved the late crowds and doubled the hide; `tune.mjs --horde` lets the heads lead and `tough` follow. Each level now has
+about the old random waves' heads or more (the Warrens 6179 -> 7000). A wave line says HOW IT MARCHES: `A , B` follows on (a necromancer at A's very tail), `A + B` B inside A's
+column (shamans in trolls / ironclads / orcs, a warchief in his goblins), `A > B` the faster B overtakes A half way down the road, `A | B` a 9 s lull and a second blow (`marchOut`,
+waves.js; the file's header has the rules and every speed). `node scripts/player/march.mjs <level> <waves>` prints when each group passes 25 / 50 / 75% of the road.
+**The Goblin Shaman heals only near him** (owner, same day: "yeah just foes near him for sure ... you can buff the healing a bit"): was a flat 8 x sqrt(mult) to every foe on the
+board; now `healPct` 0.05 of each foe's own health, `healCap` 24 x sqrt(mult), within 95 (never a fellow shaman), every 3.4 s: about the old amount on an orc, three times it on a troll.
+Other chapters' waves are unchanged; in Free Play he now keeps to the foot column (gatherEscort's healer rule).
 **Halls sold in the last wave** (owner, same day: "block the sell exploit"): that gold can be spent in the battle but never goes to the treasury (actions.js `lastWaveSale`,
 `g.saleGold`, `goldHome`; the victory card says what stayed behind). Selling before the last horn still counts, since the last wave must then be held without the hall.
 

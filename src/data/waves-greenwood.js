@@ -376,7 +376,7 @@ W.cinderholt = `
 26 bat > 236 wolf
 26 troll + 7 shaman > 132 orc
 402 goblin, 2 necro
-30 bat > 64 wolf, 7 boarrider
+20 bat > 56 wolf, 7 boarrider
 62 armored > 104 orc | 248 goblin + 2 hobgoblin
 16 troll > 78 boarrider | 312 wolf
 5 troll + 2 shaman > 20 armored | 20 boarrider, 226 goblin + 1 hobgoblin, 2 necro | 36 orc > 28 bat > 104 wolf`;
