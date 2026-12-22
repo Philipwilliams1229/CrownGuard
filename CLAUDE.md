@@ -1785,6 +1785,32 @@ Now ONE battle canvas covers the whole play cell. Fable's plan C (brief `art/bri
   Chromium. Not seen on an iPad yet. Weak: the Ember Wastes' `glow` path and the edge fade not seen in a shot;
   reeds / ducks / lilies stay on the board; a screen past the 160 cap shows the realm's GRASS colour.
 
+## The headless player and the price pass (2026-12-22, owner request)
+
+"Create a fresh game and play it through ... be smart about it ... our old way of checking was not the most reliable", and
+the waves should be "more tailored to how far along the player would actually be" instead of random. **Judge the campaign's
+balance with `scripts/player/`, not `sim.mjs`** (played for lives, sim.mjs's commander loses 14 of the 15 Greenwood levels with 4-6 halls up,
+and `--xp-gate` hangs it: it retries a refused path for ever). It plays the real engine from an empty save, level by level,
+and banks and spends everything a player would (treasury -> castle works, stars -> skill trees, hall XP gates, valor -> talents, gifts, unlocks), with
+hero abilities, militia and barricades. `play.mjs` (one battle; how it thinks is in its header), `save.mjs` (banking / spending),
+`campaign.mjs` (the whole chapter), `plans.mjs` (plans it tries), `table.json` (what each hall form deals, MEASURED by
+`bench-table.mjs`: rerun after changing a hall's combat numbers).
+- `node scripts/player/campaign.mjs average --players 6 --tries 3 --quiet` (~7 min): ordinary people (13 halls, variety, slips, slow hands).
+- `... strong --fast` (~3 min): plays each level blind on 3 dice; without `--fast` it also studies each board (`--tries N`). `--genes '{"maxHalls":14}'` caps
+  its halls. `--prices '{"l2base":1.2,"path":0.75}'`, `--surcharge '{"from":3,"by":0.15}'`, `--levels file.json` ({ id: { window, gold } }) try numbers without editing the game.
+- A level nobody holds still opens the next. Hearts over 20 come from the Masons. The average player is NOT yet calibrated against the owner's own play.
+**What it found (Greenwood, old prices; 6-8 ordinary players):** levels 1-6 are all but free (47 of 48 first tries won, 4-5 stars); from Bramblewick it
+turns, and Wolfrun to the Warrens are mostly lost at first (Cinderholt won once in 14 careers). **The first wall on six levels is one and the same random
+wave** (war-wave 20 or so of genWave: ~126 bats + 87 goblins: Wolfrun 17, Thistlecrag 16, Kingstones / Ravenscar 15, Blackbriar 13, Cinderholt 12).
+97 of the chapter's 345 waves are generated, 86 more repeat the war-wave before. The strong player never loses: 26+ halls, mostly level-3 Archers (73-93% of the
+damage on most levels), almost never a path. Gold home is ~500-1900 a level, so after the gift the second castle work comes about level 5-6 and most stay at tier 1.
+**Prices** (owner: "some upgrades are cheaper than the base tower, and that feels wrong"): level 2 = 1.2 x the hall, level 3 = 1.8 x (towers.js; paths and
+finals unchanged). Provisional. Per gold a path or final still adds about a third of what a new hall does; a 25% path / final cut and a 15% surcharge on every
+4th+ hall of a kind were tried: neither stopped the many-halls plan on its own.
+**Agreed with the owner:** an average player wins most levels first try with 3-4 stars, five stars takes a plan, the Barrowfields and the Warrens may take a few
+tries; no replays needed; change only the Greenwood's waves and starting gold (other stats go to the owner first); Free Play and the Endless March keep random waves.
+**Next:** hand-write all fifteen levels' waves against this player. Open: selling every hall in the last wave (70% back) carries that gold to the treasury.
+
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 
 The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated.
