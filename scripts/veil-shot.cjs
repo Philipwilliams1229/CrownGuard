@@ -1,7 +1,7 @@
 // Pictures of the campaign map's undiscovered land (src/ui/mapVeil.js) in the real game.
 //   NODE_PATH=<playwright-core> CHROME=<chromium> BASE=http://127.0.0.1:<port>/ node scripts/veil-shot.cjs <job> [<job>...]
 // job: won,w,h,dpr,name,view[,t0:t1:n]   won: how many levels are won (0..60)
-//   view: far | near | x:y:zoom (map units; zoom = css px a unit)   t0:t1:n: n frames of the last won level's patch being painted in (ms, 0..2500)
+//   view: far | near | x:y:zoom (map units; zoom = css px a unit)   t0:t1:n: n frames of the last won level's patch being painted in (ms, 0..2800)
 // -> .shots/veil_<name>.png (or _00.png ...). Prints the page's errors and how long a tile-fresh draw took.
 const { chromium } = require("playwright-core");
 (async () => {

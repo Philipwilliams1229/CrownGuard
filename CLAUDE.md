@@ -905,12 +905,14 @@ Bay filled with the old wood) IS the campaign map. Pending the owner's look on a
   `{ name, reach, blank, warm, drop, picture(env), paint(ctx, env) }`, tiled and cached by mapVeil.js. **The compass rose never
   leaves** ("leave the compass rose even after discovered"): inked on the chart, the same drawing in paint on the finished map
   (`drawRose`, under the chart, so discovery colours it in).
-- **A won patch is painted in with watercolour strokes** (owner, 2026-12-22: "like watercolor strokes kinda that fill in"):
-  mapVeil.js "a won patch, painted in" (`PAINT_MS` 2.5 s): broad strokes back and forth across the march, each further toward the
-  next stop; wet pigment, then a thin wash with the ink showing, then full colour. The camera follows the brush; the road then
+- **A won patch soaks in like colour on wet paper** (owner, 2026-12-22, after a day of brush strokes: "more like droplets that
+  spread out you know rather than brush strokes. I don't want to actually see droplets"): mapVeil.js "a won patch, painted in"
+  (`PAINT_MS` 2.8 s): it wells up at the won flag, the next stop and a few places between (`wells`), each front slowing as it
+  widens, bent by noise and melted into its neighbours, paced by the area wetted (`pace`) so it never stalls or rushes; a spot
+  is first damp with the chapter's pigment (`DAMP`), then the chart fades off it over `DRY` 1 s. The camera follows; the road then
   runs out to the next stop and its shield and name spring up (CampaignMap.jsx `hidden` / `late`, `Pop`, `.cg-run`). Worked out
   in slices behind the victory card (`readyWin`, worldMap.js); given back after 90 s if the map is not opened. Reduced motion
-  skips it. Pictures: `scripts/veil-shot.cjs` (`t0:t1:n` in ms). 1-8 ms a frame on the dev Mac; never seen on a phone.
+  skips it. Pictures: `scripts/veil-shot.cjs` (`t0:t1:n` in ms). 1-10 ms a frame on the dev Mac; never seen on a phone.
 - **Blue is the good guys' colour** (owner, same day; it was red): the map's flags, level ribbons and open shields wear Sir
   Aldric's royal blue and gold, and their symbol is the crown on his shield (markerArt.js `BLUE`, `CROWN`). Boss stops keep
   the skull, chapter ribbons their own colours.
@@ -1771,6 +1773,10 @@ terrain.js, so nothing invisible blocks a hall); walled rivers on Coldwater, sto
 Greyhelm / Crowstair / Blackcliff. Review page "Crownguard: the Iron Marches, every board" (slug
 be52c81a-f49a-4c9b-afd0-c02307f44331); the owner's notes there were done, then (2026-11-30: "Looks so so good. Any
 fixes are minor. Push to main and I'll fix as I play") it went to main. Pending the owner's play on a device.
+**Fixed 2026-12-22: on the LIVE site only, trees stood on the Iron places** (the Muster's camp was buried): iron/trees.js loaded
+the places' blocks with `import(/* @vite-ignore */ path)`, which works on the dev server but asks the built game for files that
+do not exist (a silent 404). Never import through a variable path in `src/`; check a built copy for 404s, not just the dev
+server. Its groves now also keep clear of a block's whole box plus a crown's width and height (`inBlocks`).
 
 ## Bridges follow one rulebook (2026-11-30, owner: "tired of sending bridges back to my artists")
 
