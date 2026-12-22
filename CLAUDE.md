@@ -415,6 +415,10 @@ level; no two stretches touching (at least a Bladewheel's room between them); th
   horn and the speed button (HeroRail.jsx, rendered inside that row), the speed button's size and look, shrinking (54 -> 34) only when
   the row would not fit; a hero's menu opens above his tile. The column on the right (option E) is gone.
 - Preview: private Artifact "Crownguard Preview: new roads" (slug 50ae74f6-22df-492d-9183-a9a80e3ea7a2). Not seen on a real phone.
+- **The owner draws roads here:** private Artifact "Crownguard map drawing board" (slug dd0d3f0f-16cf-4914-8065-a6aebd44613e). Read
+  their drawings with `db_list` collection `boards`: a doc a level id, `strokes` a JSON string ({k:"road", w, p: corner points in board
+  units} or {k:"pen", c, p}), `note` their words. A corner (x, y) is waypoint col (x - 64) / 48, row (y - 64) / 48. Source `scripts/map-draw/`: `page.html`
+  with `/*DATA*/` filled by `node scripts/map-draw/data.mjs`, pictures by `OUT=<dir>/boards node scripts/map-draw/shots.mjs <level ids>` (dev server up).
 - Next, if the owner likes it: the other 57 boards, then the lane code goes.
 
 ## The hero style round (2026-12-11, owner request; concepts only, nothing in the game)

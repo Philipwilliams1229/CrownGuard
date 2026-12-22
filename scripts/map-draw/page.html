@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Crownguard map drawing board</title>
+<meta name="claude:search" content="A drawing board for Crownguard maps. Pick one of fifteen tower defense maps, draw new roads on it at the game's true road widths, sketch with a pen, drag road corners and leave a note. It warns when stretches of road are too close or run under the phone's buttons. A map editor and sketch pad.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#140c16;--slate:#2b2333;--lt:#463a50;--wood:#6d482b;--gold:#e8bc48;--cream:#f0e6cc;--mut:#b7a9bd;--bad:#ff7a66}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--ink);color:var(--cream);font:19px/1.15 "Jersey 15",ui-monospace,monospace;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app{height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:6px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,textarea{font:inherit;color:inherit;background:var(--lt);border:2px solid #000;border-radius:0;min-height:44px;padding:0 11px}
+button{background:var(--wood);box-shadow:inset 2px 2px 0 #92653f,inset -2px -2px 0 #4a2f1b;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);color:#2c1a0c;box-shadow:inset 2px 2px 0 #f9de8d,inset -2px -2px 0 #a97c22}
+button:disabled{opacity:.4}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cream);outline-offset:1px}
+select{flex:1 1 150px;max-width:300px}
+#stage{position:relative;overflow:hidden;background:#3f6330;border:2px solid #000}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#say{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);padding:5px 9px;background:rgba(20,12,22,.86);pointer-events:none}
+#say.bad{color:var(--bad)}
+#save{color:var(--mut);margin-left:auto;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top{flex-wrap:nowrap}.grp{display:flex;gap:6px}
+.sw{width:44px;padding:0}
+#pens{display:flex;gap:6px}
+[hidden]{display:none!important}
+#noteBox{position:absolute;inset:auto 0 0 0;padding:8px;background:var(--slate);display:flex;gap:6px;align-items:stretch}
+textarea{flex:1;min-height:84px;padding:8px;resize:none;-webkit-user-select:text;user-select:text}
+@media (max-height:520px) and (orientation:landscape){
+ #app{grid-template:auto minmax(0,1fr)/236px minmax(0,1fr)}
+ #top{flex-wrap:wrap}#top select{flex:1}#tools{gap:5px}.grp,#pens{width:100%;gap:5px}.grp button,#pens button,#today{flex:1 1 auto}
+ #stage{grid-area:1/2/3/3}#tools{align-content:flex-start;overflow-y:auto}
+ button{padding:0 5px}#save{margin-left:0;width:100%;font-size:16px}}
+</style></head><body>
+<div id="app">
+ <div class="row" id="top"><select id="board" aria-label="Map"></select><button id="note">Note</button><span id="save" role="status">Loading your drawings…</span></div>
+ <div id="stage"><canvas id="cv" aria-label="Map to draw on"></canvas><div id="say" role="status"></div>
+  <div id="noteBox" hidden><textarea id="noteText" aria-label="Note about this map" placeholder="Anything to say about this map?"></textarea><button id="noteOk">Done</button></div></div>
+ <div class="row" id="tools">
+  <span class="grp"><button data-t="road" aria-pressed="true">Road</button><button data-t="move">Move</button><button data-t="pen">Pen</button><button data-t="erase">Erase</button></span>
+  <span id="widths" class="grp"><button data-w="narrow">Narrow</button><button data-w="standard">Standard</button><button data-w="wide">Wide</button></span>
+  <span id="pens" hidden></span>
+  <span class="grp"><button id="undo">Undo</button><button id="redo">Redo</button><button id="clear">Clear</button><button id="fit" hidden>Zoom out</button></span>
+  <button id="today">Edit today's road</button>
+  <span class="grp"><button id="back">Map: full</button><button id="phone" aria-pressed="true">Phone buttons</button></span>
+ </div>
+</div>
+<script>
+{
+const BOARDS=/*DATA*/;
+const HALF={narrow:17,standard:22,wide:32},GAP=26,BOTTOM=462,W=840,H=560,INKS=["#ff4d3d","#ffe14a","#4ab8ff","#ffffff","#141014"];
+const $=i=>document.getElementById(i),cv=$("cv"),c=cv.getContext("2d");
+let board=BOARDS[0],tool="road",width="standard",ink=INKS[0],back=0,phone=true,view={s:1,x:0,y:0},live=null,bad=[],db=null,loaded=false;
+const docs={},hist={},timers={},imgs={};
+const local={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const doc=()=>docs[board.id]||(docs[board.id]={strokes:[],note:""});
+const H_=()=>hist[board.id]||(hist[board.id]={u:[],r:[]});
+const img=b=>{if(!imgs[b.id]){const i=new Image;i.onload=draw;i.src="boards/"+b.id+".webp";imgs[b.id]=i}return imgs[b.id]};
+// ---- the road, rounded at its corners as the game rounds it
+const smooth=P=>{if(P.length<3)return P;const o=[P[0]];for(let i=1;i<P.length-1;i++){const [px,py]=P[i-1],[x,y]=P[i],[nx,ny]=P[i+1],a=Math.hypot(x-px,y-py)||1,b=Math.hypot(nx-x,ny-y)||1,r=Math.min(34,a*.45),q=Math.min(34,b*.45),ax=x-(x-px)/a*r,ay=y-(y-py)/a*r,bx=x+(nx-x)/b*q,by=y+(ny-y)/b*q;for(let s=0;s<=7;s++){const u=s/7;o.push([(1-u)**2*ax+2*(1-u)*u*x+u*u*bx,(1-u)**2*ay+2*(1-u)*u*y+u*u*by])}}o.push(P[P.length-1]);return o};
+const walk=(P,step)=>{const o=[];let d=0,next=0;for(let i=0;i<P.length-1;i++){const [a,b]=P[i],[e,f]=P[i+1],l=Math.hypot(e-a,f-b);while(next<=d+l&&l){const t=(next-d)/l;o.push([a+(e-a)*t,b+(f-b)*t,next]);next+=step}d+=l}return{pts:o,len:d}};
+const roads=()=>doc().strokes.filter(s=>s.k==="road"&&s.p.length>1);
+function check(){
+ bad=[];const R=roads().map(s=>({h:HALF[s.w],...walk(smooth(s.p),6)}));let close=false,low=false;
+ R.forEach((r,i)=>{for(const p of r.pts)if(p[1]+r.h>BOTTOM){low=true;bad.push(p)}
+  for(let j=i;j<R.length;j++){const q=R[j],need=r.h+q.h+GAP,near=Math.PI*(r.h+GAP/2)+20;for(const a of r.pts)for(const b of q.pts){if(i===j&&b[2]-a[2]<near)continue;const dx=a[0]-b[0],dy=a[1]-b[1];if(dx*dx+dy*dy<need*need){close=true;bad.push([(a[0]+b[0])/2,(a[1]+b[1])/2]);break}}}});
+ const s=$("say");s.className="";
+ if(!R.length)s.textContent=tool==="road"?"Draw a road from the cave to the gate with your finger.":tool==="move"?"Nothing to move yet. Draw a road, or tap Edit today's road.":"";
+ else{const L=Math.round(R.reduce((n,r)=>n+r.len,0)),pc=Math.round((L/board.len-1)*100);s.textContent="Length "+L+" ("+(pc===0?"same as":Math.abs(pc)+"% "+(pc>0?"longer than":"shorter than"))+" now)"+(close?". Too close at the red marks":"")+(low?". Runs under the phone's buttons":"");if(close||low)s.className="bad"}
+}
+// a finger's wobbly line -> a few corners; nearly level or upright stretches made true
+const rdp=(P,e)=>{if(P.length<3)return P;const [a,b]=P[0],[x,y]=P[P.length-1],l=Math.hypot(x-a,y-b)||1;let m=0,k=0;for(let i=1;i<P.length-1;i++){const d=l<2?Math.hypot(P[i][0]-a,P[i][1]-b):Math.abs((x-a)*(b-P[i][1])-(a-P[i][0])*(y-b))/l;if(d>m){m=d;k=i}}return m<=e?[P[0],P[P.length-1]]:[...rdp(P.slice(0,k+1),e).slice(0,-1),...rdp(P.slice(k),e)]};
+const tidy=P=>{let q=rdp(P,11).map(p=>p.slice());for(let i=1;i<q.length;){if(i<q.length-1&&Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1])<24)q.splice(i,1);else i++}
+ for(let i=1;i<q.length;i++){const dx=q[i][0]-q[i-1][0],dy=q[i][1]-q[i-1][1];if(Math.abs(dy)<Math.abs(dx)*.22)q[i][1]=q[i-1][1];else if(Math.abs(dx)<Math.abs(dy)*.22)q[i][0]=q[i-1][0]}
+ return q.map(p=>p.map(Math.round))};
+// ---- drawing
+const line=P=>{c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(P.length===1)c.lineTo(P[0][0]+.1,P[0][1])};
+const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight,k=Math.min(w/W,h/H);return{k,x:(w-W*k)/2,y:(h-H*k)/2}};
+const toWorld=e=>{const r=cv.getBoundingClientRect(),f=fit(),k=f.k*view.s;return[(e.clientX-r.left-f.x-view.x)/k,(e.clientY-r.top-f.y-view.y)/k]};
+function blank(){c.fillStyle="#7fae52";c.fillRect(0,0,W,H);c.lineCap="round";c.lineJoin="round";for(const r of board.rivers){c.strokeStyle="#4a9ab4";c.lineWidth=r.w;line(r.p);c.stroke()}c.fillStyle="#4a9ab4";for(const p of board.ponds){c.beginPath();c.ellipse(p[0],p[1],p[2],p[3],0,0,7);c.fill()}
+ const g=board.road[board.road.length-1],s=board.road[0];c.fillStyle="#a59d8c";c.fillRect(738,0,102,H);c.fillStyle="#3b3038";c.fillRect(738,g[1]-26,34,52);c.beginPath();c.arc(s[0],s[1],26,0,7);c.fill();c.fillStyle="#fff";c.font="20px 'Jersey 15'";c.textAlign="center";c.fillText("Cave",Math.max(26,s[0]),s[1]+44);c.fillText("Gate",790,g[1]+6)}
+function road(s,ghost){const P=smooth(s.p),h=HALF[s.w];c.lineCap="butt";c.lineJoin="round";c.globalAlpha=ghost?.75:1;c.strokeStyle="#6d4f2c";c.lineWidth=h*2+3;line(P);c.stroke();c.strokeStyle="#dcb77c";c.lineWidth=h*2-2;line(P);c.stroke();c.setLineDash([10,14]);c.strokeStyle="#9a7440";c.lineWidth=2;line(P);c.stroke();c.setLineDash([]);c.globalAlpha=1}
+let q=0;function draw(){if(!q)q=requestAnimationFrame(paint)}
+function paint(){q=0;const d=Math.min(3,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ const f=fit(),k=f.k*view.s;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);c.setTransform(d*k,0,0,d*k,d*(f.x+view.x),d*(f.y+view.y));c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
+ const i=img(board);if(back===2||!i.complete||!i.naturalWidth)blank();else{c.drawImage(i,0,0,W,H);if(back===1){c.fillStyle="rgba(127,174,82,.62)";c.fillRect(0,0,738,H)}}
+ const S=[...doc().strokes];if(live&&live.s)S.push(live.s);
+ for(const s of S)if(s.k==="road")road(s,live&&s===live.s);
+ for(const s of S)if(s.k==="pen"){c.lineCap=c.lineJoin="round";c.strokeStyle=s.c;c.lineWidth=5;line(s.p);c.stroke()}
+ if(phone){c.fillStyle="rgba(20,12,22,.5)";c.fillRect(0,0,W,40);c.fillRect(0,520,W,40);c.fillStyle="rgba(20,12,22,.62)";c.fillRect(8,464,430,50);c.fillRect(8,48,196,36);c.fillStyle="#f0e6cc";c.font="19px 'Jersey 15'";c.textAlign="center";c.fillText("phone buttons",223,495);c.fillText("gold and wave",106,72);c.fillText("off screen on the phone",369,26)}
+ c.fillStyle="rgba(255,50,30,.75)";for(const p of bad){c.beginPath();c.arc(p[0],p[1],5,0,7);c.fill()}
+ if(tool==="move")for(const s of roads())for(const p of s.p){c.beginPath();c.arc(p[0],p[1],10,0,7);c.fillStyle="#e8bc48";c.fill();c.lineWidth=3;c.strokeStyle="#140c16";c.stroke()}
+ c.restore()}
+// ---- changes, undo, saving
+const snapS=()=>JSON.stringify(doc().strokes);
+function before(){const h=H_();h.u.push(snapS());if(h.u.length>60)h.u.shift();h.r=[]}
+function changed(){check();ui();draw();save(board.id)}
+const step=(a,b)=>{const h=H_();if(!h[a].length)return;h[b].push(snapS());doc().strokes=JSON.parse(h[a].pop());changed()};
+const busy={},again={};
+function save(id){local.set("cg-draw-"+id,docs[id]);clearTimeout(timers[id]);if(!db){if(loaded)$("save").textContent="Kept on this device only";return}
+ $("save").textContent="Saving…";timers[id]=setTimeout(()=>push(id),700)}
+async function push(id){if(busy[id]){again[id]=1;return}busy[id]=1;const d=docs[id];
+ try{await db.doc("boards/"+id).set({name:BOARDS.find(b=>b.id===id).name,strokes:JSON.stringify(d.strokes),note:d.note,at:new Date().toISOString()});$("save").textContent="Saved"}catch(e){$("save").textContent="Not saved. Kept on this device"}
+ busy[id]=0;if(again[id]){again[id]=0;push(id)}}
+// ---- fingers: one draws, two move and zoom the map
+const pts=new Map;let pinch=null;
+const nearest=(P,p)=>{let m=1e9;for(let i=0;i<Math.max(1,P.length-1);i++){const a=P[i],b=P[i+1]||a,vx=b[0]-a[0],vy=b[1]-a[1],l=vx*vx+vy*vy,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*vx+(p[1]-a[1])*vy)/l)):0;m=Math.min(m,Math.hypot(p[0]-a[0]-vx*t,p[1]-a[1]-vy*t))}return m};
+const wipe=p=>{const S=doc().strokes;for(let i=S.length-1;i>=0;i--)if(nearest(S[i].p,p)<(S[i].k==="road"?HALF[S[i].w]:14)){if(!live.did){before();live.did=1}S.splice(i,1);changed();return}};
+const two=()=>{const [a,b]=[...pts.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+cv.addEventListener("pointerdown",e=>{e.preventDefault();if(!loaded)return;try{cv.setPointerCapture(e.pointerId)}catch{}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pts.size===2){if(live&&live.undo)live.undo();live=null;pinch={...two(),v:{...view}};draw();return}if(pts.size>2)return;
+ const p=toWorld(e);
+ if(tool==="road"){let from=null;for(const s of roads()){const z=s.p[s.p.length-1];if(Math.hypot(z[0]-p[0],z[1]-p[1])<34)from=s}live={raw:[from?from.p[from.p.length-1].slice():p],from,s:{k:"road",w:from?from.w:width,p:[p]}}}
+ else if(tool==="pen")live={s:{k:"pen",c:ink,p:[p]}};
+ else if(tool==="erase"){live={};wipe(p)}
+ else{let m=30/Math.min(1.6,view.s),hit=null;for(const s of roads())s.p.forEach((z,i)=>{const d=Math.hypot(z[0]-p[0],z[1]-p[1]);if(d<m){m=d;hit=[s,i]}});
+  if(!hit)for(const s of roads())for(let i=0;i<s.p.length-1;i++)if(!hit&&nearest([s.p[i],s.p[i+1]],p)<HALF[s.w]){before();s.p.splice(i+1,0,p.map(Math.round));hit=[s,i+1,1]}
+  if(hit){if(!hit[2])before();live={at:hit,undo(){doc().strokes=JSON.parse(H_().u.pop())}}}}
+ draw()});
+cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&pts.size===2){const n=two(),r=cv.getBoundingClientRect(),f=fit(),s=Math.max(1,Math.min(5,pinch.v.s*n.d/pinch.d)),wx=(pinch.x-r.left-f.x-pinch.v.x)/pinch.v.s,wy=(pinch.y-r.top-f.y-pinch.v.y)/pinch.v.s;view={s,x:n.x-r.left-f.x-wx*s,y:n.y-r.top-f.y-wy*s};if(s===1)view.x=view.y=0;$("fit").hidden=s===1;draw();return}
+ if(!live)return;const list=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const v of list.length?list:[e]){const p=toWorld(v);
+  if(live.raw){live.raw.push(p);live.s.p=tidy(live.raw)}
+  else if(live.s)live.s.p.push(p.map(n=>Math.round(n*2)/2));
+  else if(live.at)live.at[0].p[live.at[1]]=p.map(Math.round);
+  else if(tool==="erase")wipe(p)}
+ if(live&&live.at)check();draw()});
+const up=e=>{if(!pts.delete(e.pointerId))return;if(pinch){if(!pts.size)pinch=null;return}const l=live;live=null;if(!l)return draw();
+ if(l.raw){const p=tidy(l.raw);if(p.length>1&&walk(p,9).len>30){before();if(l.from)l.from.p=tidy([...l.from.p,...p.slice(1)]);else doc().strokes.push({k:"road",w:width,p});return changed()}}
+ else if(l.s){before();if(l.s.p.length>2)l.s.p=rdp(l.s.p,.8);doc().strokes.push(l.s);return changed()}
+ else if(l.at)return changed();draw()};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect(),f=fit(),x=e.clientX-r.left-f.x,y=e.clientY-r.top-f.y,s=Math.max(1,Math.min(5,view.s*Math.exp(-e.deltaY/400)));view=s===1?{s,x:0,y:0}:{s,x:x-(x-view.x)/view.s*s,y:y-(y-view.y)/view.s*s};$("fit").hidden=s===1;draw()},{passive:false});
+// ---- buttons
+function ui(){document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===tool));document.querySelectorAll("[data-w]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.w===width));document.querySelectorAll("[data-c]").forEach(b=>b.style.outline=b.dataset.c===ink?"3px solid var(--cream)":"");
+ $("widths").hidden=tool==="pen";$("pens").hidden=tool!=="pen";const h=H_();$("undo").disabled=!h.u.length;$("redo").disabled=!h.r.length;$("clear").disabled=!doc().strokes.length;$("phone").setAttribute("aria-pressed",phone);$("back").textContent="Map: "+["full","faded","blank"][back];$("note").textContent=doc().note?"Note ✓":"Note"}
+$("pens").innerHTML=INKS.map((k,i)=>`<button class="sw" data-c="${k}" style="background:${k}" aria-label="${["Red","Yellow","Blue","White","Black"][i]} pen"></button>`).join("");
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.t){tool=b.dataset.t;check()}
+ else if(b.dataset.w){width=b.dataset.w;if(tool==="move"&&roads().length){before();for(const s of roads())s.w=width;changed()}}
+ else if(b.dataset.c)ink=b.dataset.c;
+ ui();draw()});
+$("undo").onclick=()=>step("u","r");$("redo").onclick=()=>step("r","u");
+$("clear").onclick=()=>{before();doc().strokes=[];changed()};
+$("today").onclick=()=>{if(!loaded)return;before();doc().strokes=doc().strokes.filter(s=>s.k!=="road");doc().strokes.push({k:"road",w:board.w,p:board.road.map(p=>p.slice())});width=board.w;tool="move";if(!back)back=2;changed()};
+$("back").onclick=()=>{back=(back+1)%3};$("phone").onclick=()=>{phone=!phone};$("fit").onclick=()=>{view={s:1,x:0,y:0};$("fit").hidden=true};
+$("note").onclick=()=>{if(!loaded)return;$("noteText").value=doc().note;$("noteBox").hidden=false;$("noteText").focus()};
+$("noteText").oninput=e=>{doc().note=e.target.value;save(board.id)};$("noteOk").onclick=()=>{$("noteBox").hidden=true};
+const list=()=>{const s=$("board"),v=board.id;s.replaceChildren(...BOARDS.map(b=>{const o=document.createElement("option"),d=docs[b.id];o.value=b.id;o.textContent=b.name+(d&&(d.strokes.length||d.note)?" ✎":"");return o}));s.value=v};
+$("board").onchange=e=>{$("noteBox").hidden=true;board=BOARDS.find(b=>b.id===e.target.value);view={s:1,x:0,y:0};$("fit").hidden=true;local.set("cg-draw-last",board.id);list();check();ui();draw()};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA")return;if((e.metaKey||e.ctrlKey)&&e.key==="z"){e.preventDefault();step(...(e.shiftKey?["r","u"]:["u","r"]))}});
+// ---- start: read what is saved before anything can be drawn over it
+const last=local.get("cg-draw-last");board=BOARDS.find(b=>b.id===last)||board;
+const begin=t=>{if(loaded)return;loaded=true;$("save").textContent=t;list();check();ui();draw()};
+const fromLocal=()=>{for(const b of BOARDS){const d=local.get("cg-draw-"+b.id);if(d&&!docs[b.id])docs[b.id]=d}};
+const timer=setTimeout(()=>{if(!loaded){db=null;fromLocal();begin("Can't reach saving. Kept on this device only")}},12000);
+(async()=>{try{const D=window.claude&&await claude.use("db");if(!D)throw 0;const s=await D.collection("boards").get();if(loaded)return;if(s.metadata&&s.metadata.fromCache)throw 0;
+ for(const d of s.docs){const v=d.data();try{docs[d.id]={strokes:JSON.parse(v.strokes),note:String(v.note||"")}}catch{}}db=D;clearTimeout(timer);begin("Drawings save by themselves")}catch(e){if(!loaded){clearTimeout(timer);fromLocal();begin("Kept on this device only")}}})();
+new ResizeObserver(draw).observe($("stage"));document.fonts&&document.fonts.ready.then(draw);list();ui();draw();
+}
+</script></body></html>
