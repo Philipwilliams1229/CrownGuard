@@ -1,0 +1,102 @@
+<!doctype html>
+<!-- The world map bake (stage 1, art/briefs/worldmap-build-plan.md): paints one window of the continent from
+     mapgen/world.js. /worldmap-bake.html?win=x0,y0,x1,y1&px=4|2|1&sun=noon[&save=name]
+     (win in map units; save=name also writes .shots/<name>.png through /__shot). Driven by scripts/worldmap-bake.cjs,
+     which calls window.bake() / window.seamTest() on one page so the continent pass is built once. -->
+<html><head><meta charset="utf-8"><title>world map bake</title>
+<style>body{background:#20242c;color:#e8e0c8;font-family:monospace;padding:12px}canvas{image-rendering:pixelated;max-width:100%}</style></head>
+<body><pre id="status">building the world…</pre><script type="module">
+const q = new URLSearchParams(location.search);
+// the layout is read at run time (another session may be editing it): a fresh copy every load
+// ?layout=<name> bakes concept/worldmap/layout-<name>.js instead (sketches such as west-a); default the approved final
+const L = (await import(/* @vite-ignore */ `/concept/worldmap/layout-${q.get("layout") || "final"}.js?t=${Date.now()}`)).default;
+// the paint run (2026-12-13): mapgen/install.js loads the kit (woods, water, roads, sites, settle), the regions' hooks
+// and every mapgen/places/*.js, runs their build hooks, and returns the world. A part that fails is named in the status.
+const { setup } = await import(`/mapgen/install.js`);
+const st = document.getElementById("status");
+const t0 = performance.now();
+const { W, M, notes } = await setup(L, { blend: q.get("blend") || "a", plateau: q.get("plateau") || undefined });
+const buildMs = performance.now() - t0, WOODS = notes.join("; ");
+const toCanvas = (r) => { const cv = document.createElement("canvas"); cv.width = r.w; cv.height = r.h; cv.getContext("2d").putImageData(new ImageData(r.data, r.w, r.h), 0, 0); return cv; };
+// bake one window: returns { b64 (PNG, no header), w, h, ms }
+window.bake = (win, px = 4, sun = "noon") => {
+  const r = M.paintWindow(W, win, px, sun), cv = toCanvas(r);
+  return { b64: cv.toDataURL("image/png").slice(22), w: r.w, h: r.h, ms: r.ms };
+};
+// the seam test: two windows meeting at x = xm (or y = ym), each baked with a gutter g (units) on every side;
+// the band they share (2 g wide) is compared pixel by pixel. Returns the count of differing pixels.
+window.seamTest = (a, b, px, sun = "noon") => {
+  const ra = M.paintWindow(W, a, px, sun), rb = M.paintWindow(W, b, px, sun);
+  const ox = Math.max(a[0], b[0]), oy = Math.max(a[1], b[1]), ex = Math.min(a[2], b[2]), ey = Math.min(a[3], b[3]);
+  const w = Math.round((ex - ox) * px), h = Math.round((ey - oy) * px);
+  const axo = Math.round((ox - a[0]) * px), ayo = Math.round((oy - a[1]) * px), bxo = Math.round((ox - b[0]) * px), byo = Math.round((oy - b[1]) * px);
+  let diff = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const ia = ((y + ayo) * ra.w + x + axo) * 4, ib = ((y + byo) * rb.w + x + bxo) * 4;
+    if (ra.data[ia] !== rb.data[ib] || ra.data[ia + 1] !== rb.data[ib + 1] || ra.data[ia + 2] !== rb.data[ib + 2]) diff++;
+  }
+  return { diff, shared: w * h, msA: ra.ms, msB: rb.ms };
+};
+window.world = W; window.M = M;
+// the items (sprites) one window stood up, for the checks: [{ x, y, foot, id, by }]
+window.items = (win, px = 4) => M.paintWindow(W, win, px, "noon").S.items.map((it) => ({ x: it.x, y: it.y, foot: it.foot || 0, id: it.id || "", fx: it.fx, fy: it.fy, h: it.s.h, w: it.s.w }));
+window.stops = () => W.stops;
+// every stop's marker clear (the paint run's check): a sprite taller than 3 px standing over a stop's spot or its marker's
+// box, by the kit's own keep-out rule (sites.js hidesStop); bridges and other road pieces (onRoad) count too
+window.stopHits = () => {
+  const out = [], hs = W.kit && W.kit.sites && W.kit.sites.hidesStop; if (!hs) return { n: 0, hits: [{ id: "no sites.hidesStop" }] };
+  for (const st of W.stops) {
+    const S = M.paintWindow(W, [st.x - 16, st.y - 8, st.x + 16, st.y + 34], 4, "noon").S;
+    for (const it of S.items) {
+      if (!it.s || hs(W, it.x, it.y, it.s.h, it.s.w, 4) !== st.id) continue;
+      out.push({ stop: st.id, id: it.id || "?", x: +it.x.toFixed(1), y: +it.y.toFixed(1) });
+    }
+  }
+  return { n: W.stops.length, hits: out };
+};
+// THE TILE GRID (scripts/worldmap-tiles.cjs): window (c, r) of `u` units with a gutter of `g` units on every side, kept
+// in memory so its gutter can be compared with its west and north neighbours' (every seam on the map, pixel by pixel);
+// returns its core cut into 512-px tiles (PNG base64) and the two seams' counts
+const KEPT = new Map();
+window.tileWindow = (c, r, px, sun, u, g, tile = 512) => {
+  const win = [c * u - g, r * u - g, (c + 1) * u + g, (r + 1) * u + g], res = M.paintWindow(W, win, px, sun);
+  const G = Math.round(g * px), U = Math.round(u * px), w = res.w;
+  const cmp = (o, ox, oy, sx, sy, bw, bh) => {   // this window's (sx, sy) vs the other's (ox, oy), a bw x bh band
+    let d = 0; for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+      const a = ((sy + y) * w + sx + x) * 4, b = ((oy + y) * o.w + ox + x) * 4;
+      if (res.data[a] !== o.data[b] || res.data[a + 1] !== o.data[b + 1] || res.data[a + 2] !== o.data[b + 2]) d++;
+    } return d;
+  };
+  const L = KEPT.get(`${c - 1},${r}`), N = KEPT.get(`${c},${r - 1}`);
+  // the shared band across the west seam: this window's x 0..2G = the west one's x U..U+2G
+  const seamW = L ? cmp(L, U, 0, 0, 0, 2 * G, res.h) : -1, seamN = N ? cmp(N, 0, U, 0, 0, w, 2 * G) : -1;
+  KEPT.set(`${c},${r}`, { w, h: res.h, data: res.data }); KEPT.delete(`${c - 1},${r - 1}`); KEPT.delete(`${c + 1},${r - 2}`);
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = res.h; cv.getContext("2d").putImageData(new ImageData(res.data, w, res.h), 0, 0);
+  const tiles = [], n = Math.ceil(U / tile);
+  for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) {
+    const t = document.createElement("canvas"); t.width = tile; t.height = tile;
+    t.getContext("2d").drawImage(cv, -(G + tx * tile), -(G + ty * tile));
+    tiles.push({ tx, ty, b64: t.toDataURL("image/png").slice(22) });
+  }
+  return { seamW, seamN, ms: res.ms, tiles, items: res.S.items.length };
+};
+// the no-building-on-a-road check: every sprite in the rect whose footprint touches the march or a way (unless the
+// item says it belongs there: it.onRoad, e.g. a bridge parapet, a gate over the road, a milestone)
+window.roadHits = (win, px = 4) => {   // px 4: the places' sprites draw only from 2 px up, so check where everything stands
+  const S = M.paintWindow(W, win, px, "noon").S, out = [], seen = new Set();
+  for (const it of S.items) {
+    if (it.onRoad || it.x < win[0] || it.x >= win[2] || it.y < win[1] || it.y >= win[3]) continue;
+    const key = it.id + "@" + it.x.toFixed(2) + "," + it.y.toFixed(2); if (seen.has(key)) continue; seen.add(key);
+    if (M.onWay(W, it.x, it.y, it.foot || 0.8)) out.push({ id: it.id || "?", x: +it.x.toFixed(1), y: +it.y.toFixed(1), foot: it.foot || 0 });
+  }
+  return { n: S.items.length, hits: out };
+};
+let msg = `blend ${W.opt.blend}${W.opt.plateau ? ", plateau " + W.opt.plateau : ""}: world built in ${buildMs.toFixed(0)} ms (max height ${W.maxH.toFixed(1)} units, lift ${W.LIFT})\nlayers: ${M.layers().join(", ")}; sprites: ${M.spriters().join(", ") || "none"}\n${WOODS}`;
+if (q.get("win")) {
+  const win = q.get("win").split(",").map(Number), px = +(q.get("px") || 4), sun = q.get("sun") || "noon";
+  const r = M.paintWindow(W, win, px, sun), cv = toCanvas(r); document.body.appendChild(cv);
+  msg += `\nwindow ${win.join(",")} @${px}px ${sun}: ${r.w}x${r.h} in ${r.ms.toFixed(0)} ms`;
+  if (q.get("save")) { await fetch("/__shot?name=" + q.get("save"), { method: "POST", body: cv.toDataURL("image/png").slice(22) }); msg += `\nsaved .shots/${q.get("save")}.png`; }
+}
+st.textContent = msg; window.READY = true; document.title = "DONE";
+</script></body></html>

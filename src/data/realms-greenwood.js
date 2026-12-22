@@ -18,7 +18,7 @@
 //                              its own track; the ring's heart watches the
 //                              whole loop, and the stones leave room for little
 // Each keeps the water the campaign map promises for it (a coast, a river,
-// none, none) — scripts/check-map-water.mjs holds the two to each other.
+// none, none) — scripts/worldmap-check.mjs (opt=west-c) holds the two to each other.
 //
 // Hand-placed `decor` is in grid px (x = 48·col + 24, y = 48·row + 24, before
 // the border); a decorRecipe's count INCLUDES the hand-placed pieces.

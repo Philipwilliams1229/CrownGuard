@@ -62,7 +62,7 @@ export const HOLLOW_LEVELS = [
       {
         id: "barrowdowns", name: "The Barrowdowns", realm: "barrowdowns", short: "Barrowdowns",
         window: { from: 7, to: 26, count: 25 }, gold: 800,
-        blurb: "The high downs at the fen's northern edge, the old kings' barrows shoulder to shoulder. Dry ground at last — but the mounds sit on the best of it, and every one of them is open.",
+        blurb: "The high downs at the fen's far edge, the old kings' barrows shoulder to shoulder. Dry ground at last — but the mounds sit on the best of it, and every one of them is open.",
       },
       {
         id: "hl4", name: "The Cairnfields", realm: "cairnfields", short: "Cairnfields", labelAbove: true,

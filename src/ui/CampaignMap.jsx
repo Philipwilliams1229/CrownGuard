@@ -1,12 +1,12 @@
 // ============ CAMPAIGN MAP ============
 // The overworld: one continent, each chapter a country on it, each level a
-// waypoint on the road through. The land is pixel art painted once (see
-// mapArt.js); over it sit a progress layer (the gold of the walked road, a
-// banner on every won waypoint, a shield on the next fight, fog over the
-// countries not yet reached) and an SVG layer for the names, the pulse on
-// the front line, and the taps.
+// waypoint on the road through. The land is a painting in tiles, drawn on a
+// canvas the size of the window (worldMap.js, with the mist over countries
+// not yet reached); over it lies an SVG layer for the gold of the walked
+// road, a flag on every won waypoint, a shield on the next fight, the names,
+// the pulse on the front line, and the taps.
 //
-// All three share the map's unit space (MAP in mapArt.js, 850x830), so the
+// Both share the map's unit space (MAP in worldMap.js, 1520x1430), so the
 // same picture works on a phone and on a desktop. On a landscape tablet the
 // map takes the height of the screen and the chosen level's card stands
 // beside it; on a phone held upright the card drops below.
@@ -47,14 +47,15 @@ import { FONT, HEAD, MAP as MAP_FONT } from "./theme.js";
 import { PARCH, woodBtn, goldBtn, frame } from "./frames.js";
 import Studs from "./Studs.jsx";
 import { CastleIcon, LockIcon } from "./hud/icons.jsx";
-import { AW, AH, U, MAP, LEVELS as PLACED, terrainFor, drawMapState, labelBox, LABEL_FONT, BANNER_AT } from "./mapArt.js";
+import { MAP, LEVELS as PLACED, ROADS, makeLand, labelBox, LABEL_FONT, BANNER_AT } from "./worldMap.js";
+import { inSight, PAINT_MS } from "./mapVeil.js";
 
 const INK = "#10131a";
 const LINE = "#241a26";
-const SEA = "#2a4a6a";
+const SEA = "#14304c";
 // where the fen's lights wander: [x, y, delay]
-const WISPS = [[415, -106, 0], [591, -82, 0.7], [464, -198, 1.3], [636, -114, 0.4], [351, -90, 1.8], [562, -206, 1.1], [694, -78, 2.2],
-  [460, -20, 0.9], [620, -30, 1.6], [520, -170, 2.5], [700, -130, 0.2]];
+const WISPS = [[1220, 1168, 0], [1172, 1222, 0.7], [1110, 1240, 1.3], [1066, 1302, 0.4], [990, 1306, 1.8], [905, 1268, 1.1], [815, 1306, 2.2],
+  [722, 1272, 0.9], [706, 1214, 1.6], [790, 1186, 2.5], [872, 1172, 0.2]];
 const STAR_SLOTS = Array.from({ length: MAX_STARS }, (_, i) => i + 1);
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -121,7 +122,20 @@ function WaypointStars({ lv, n }) {
   );
 }
 
-const OPEN_CLOTH = { cloth: "#a8505c", lt: "#c46a70", dk: "#7a3440", fold: "#3e1820", gold: "#d8b34a", ink: "#f2dc8a" };
+// The walked road, gilded over the painted one: every leg out of a won level; a boat's leg is a line of gold dots.
+function WalkedRoads({ progress, hidden, late }) {
+  const d = (pts) => "M" + pts.map((p) => p.join(",")).join("L");
+  return (
+    <g fill="none" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
+      {ROADS.filter((r) => progress.cleared[r.from] && r.to !== hidden).map((r) => (r.boat
+        ? <g key={r.from} className={r.to === late ? "cg-fade" : undefined} strokeLinecap="round" strokeDasharray="0.1 4.4"><path d={d(r.pts)} stroke="#5a4420" strokeWidth="2.8" /><path d={d(r.pts)} stroke="#f0d27a" strokeWidth="1.7" /></g>
+        : <g key={r.from} strokeLinecap="round">{[["#6e4a18", 2.5], ["#e8c65a", 1.3]].map(([c, w]) => <path key={c} className={r.to === late ? "cg-run" : undefined} pathLength={r.to === late ? 1 : undefined} d={d(r.pts)} stroke={c} strokeWidth={w} />)}</g>))}
+    </g>
+  );
+}
+
+// the crown's ribbons: Sir Aldric's royal blue and gold (owner, 2026-12-21; they were red)
+const OPEN_CLOTH = { cloth: "#2b4c8e", lt: "#3f6abb", dk: "#1f396b", fold: "#101a35", gold: "#d8b34a", ink: "#f6e2a0" };
 const SHUT_CLOTH = { cloth: "#5c5c6c", lt: "#74748a", dk: "#44444f", fold: "#2e2e38", gold: "#8a8a98", ink: "#c8c8d4" };
 const GOLDL = "#f2cf4a";
 
@@ -143,20 +157,32 @@ const symRects = (pix) => {
   return rects;
 };
 const SHIELD_KINDS = ["open", "boss", "shut", "bossShut"];
+// a wisp shows once the fen's stop nearest it is won (none float over undiscovered land)
+const wispLit = (x, y, progress) => !!progress.cleared[PLACED.filter((l) => l.chapter.id === "hollow").reduce((a, l) => (Math.hypot(l.pos[0] - x, l.pos[1] - y) < Math.hypot(a.pos[0] - x, a.pos[1] - y) ? l : a)).id];
+const NEXT_AT = PAINT_MS * 0.6;   // when the paint has reached the next stop
 function MarkerSymbols() {
   const flags = Array.from({ length: FLAG_FRAMES }, (_, f) => flagPixels(FLAG_STYLE, f));
   const fp = flags[0];
   return (
     <defs>
       <style>{`@keyframes cgWave { from { transform: translateX(0); } to { transform: translateX(-${FLAG_FRAMES * fp.w}px); } }
-        .cg-wave { animation: cgWave ${FLAG_FRAMES * 0.16}s steps(${FLAG_FRAMES}) infinite; animation-delay: var(--d, 0s); }`}</style>
+        .cg-wave { animation: cgWave ${FLAG_FRAMES * 0.16}s steps(${FLAG_FRAMES}) infinite; animation-delay: var(--d, 0s); }
+        @keyframes cgPop { 0% { transform: scale(0.2); opacity: 0; } 55% { transform: scale(1.14); opacity: 1; } 78% { transform: scale(0.96); } 100% { transform: scale(1); } }
+        .cg-pop { animation: cgPop 0.46s ease-out var(--pd, 0s) both; transform-origin: 0 0; }
+        @keyframes cgRun { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+        .cg-run { stroke-dasharray: 1; animation: cgRun 0.6s ease-in-out both; }
+        @keyframes cgFade { from { opacity: 0; } to { opacity: 1; } }
+        .cg-fade { animation: cgFade 0.6s ease-out both; }
+        @media (prefers-reduced-motion: reduce) { .cg-pop, .cg-run, .cg-fade { animation: none; } }`}</style>
       {flags.map((p, f) => <symbol key={f} id={`cg-mk-flag-${f}`} viewBox={`0 0 ${p.w} ${p.h}`}>{symRects(p)}</symbol>)}
       {SHIELD_KINDS.map((k) => { const p = shieldPixels(SHIELD_STYLE, k); return <symbol key={k} id={`cg-mk-${k}`} viewBox={`0 0 ${p.w} ${p.h}`}>{symRects(p)}</symbol>; })}
     </defs>
   );
 }
-function WaypointMarkers({ progress }) {
-  const order = [...PLACED].sort((a, b) => a.pos[1] - b.pos[1]);
+// springs up out of its own spot on the map (the zero point is moved there, which every browser scales about)
+const Pop = ({ at: [x, y], on, d, children }) => (on ? <g transform={`translate(${x} ${y})`}><g className="cg-pop" style={{ "--pd": d }}><g transform={`translate(${-x} ${-y})`}>{children}</g></g></g> : children);
+function WaypointMarkers({ progress, k = 1, hidden, late, won: justWon }) {
+  const order = PLACED.filter((lv) => lv.id !== hidden && inSight(lv, progress)).sort((a, b) => a.pos[1] - b.pos[1]);
   return (
     <g style={{ pointerEvents: "none" }} shapeRendering="crispEdges">
       {order.map((lv, i) => {
@@ -164,18 +190,18 @@ function WaypointMarkers({ progress }) {
         // (a lieutenant's level wears the boss skull too, for now: art/briefs/mini-bosses.md asks for a marker of its own)
         const boss = lv.index === lv.chapter.levels.length - 1 || !!lv.window?.lieut;
         const kind = won ? "flag" : boss ? (open ? "boss" : "bossShut") : open ? "open" : "shut";
-        const p = won ? flagPixels(FLAG_STYLE, 0) : shieldPixels(SHIELD_STYLE, kind);
-        const [x, y] = lv.pos, X = x - p.ax / p.sc, Y = y - p.ay / p.sc, w = p.w / p.sc, h = p.h / p.sc;
-        if (!won) return <use key={lv.id} href={`#cg-mk-${kind}`} x={X} y={Y} width={w} height={h} />;
+        const p = won ? flagPixels(FLAG_STYLE, 0) : shieldPixels(SHIELD_STYLE, kind), sc = p.sc / k;   // k: bigger from far out
+        const [x, y] = lv.pos, X = x - p.ax / sc, Y = y - p.ay / sc, w = p.w / sc, h = p.h / sc;
+        if (!won) return <Pop key={lv.id} at={lv.pos} on={lv.id === late} d="0.42s"><use href={`#cg-mk-${kind}`} x={X} y={Y} width={w} height={h} /></Pop>;
         // a won flag waves: its frames side by side in a window one frame wide, slid along in steps,
         // each flag at its own point in the ripple (the animation runs on a real element, not inside
         // a shared symbol, so WebKit plays it too)
         return (
-          <svg key={lv.id} x={X} y={Y} width={w} height={h} viewBox={`0 0 ${p.w} ${p.h}`} overflow="hidden">
+          <Pop key={lv.id} at={lv.pos} on={lv.id === justWon} d="0.2s"><svg x={X} y={Y} width={w} height={h} viewBox={`0 0 ${p.w} ${p.h}`} overflow="hidden">
             <g className="cg-wave" style={{ "--d": `${-((i * 0.37) % 1) * FLAG_FRAMES * 0.16}s` }}>
               {Array.from({ length: FLAG_FRAMES }, (_, f) => <use key={f} href={`#cg-mk-flag-${f}`} x={f * p.w} y={0} width={p.w} height={p.h} />)}
             </g>
-          </svg>
+          </svg></Pop>
         );
       })}
     </g>
@@ -252,7 +278,7 @@ const pixG = (pix, x, y, s = 1) => <g transform={`translate(${x} ${y}) scale(${s
 // A chapter's title out at sea (owner's pick, 2026-11-27: C's colours with A's crest): the ribbon in the
 // chapter's own colour, gold trimmed, a shield bearing its sigil (chapterArt.js) standing on it, and a
 // small "CHAPTER II" under the ribbon. Slate, a padlock and SEALED while the chapter is shut.
-function Banner({ ch, open }) {
+function Banner({ ch, open, k: big = 1 }) {
   const [cx, cy] = BANNER_AT[ch.id];
   const text = open ? ch.name.toUpperCase() : "SEALED";
   const w = text.length * 6 + 22, h = 14, x = cx - w / 2, y = cy - h / 2 + 4;
@@ -260,7 +286,7 @@ function Banner({ ch, open }) {
   const k = open ? { ...c, gold: "#d8b34a", ink: "#f2dc8a" } : SHUT_CLOTH;
   const crest = crestPixels(ch.id, open, "shield"), cs = 1.5;
   return (
-    <g style={{ pointerEvents: "none" }} shapeRendering="crispEdges">
+    <g style={{ pointerEvents: "none" }} shapeRendering="crispEdges" transform={big === 1 ? undefined : `translate(${cx} ${cy}) scale(${big}) translate(${-cx} ${-cy})`}>
       <Ribbon x={x} y={y} w={w} h={h} k={k} drop={4.5} tail={16} cut={4.5} edge={1} line={0.9} />
       <text x={cx} y={y + h / 2 + 3.2} textAnchor="middle" fontSize="8.6" fontWeight="bold" letterSpacing="1.3" fontFamily={MAP_FONT}
         fill={k.ink} stroke={LINE} strokeWidth="1.7" paintOrder="stroke">{text}</text>
@@ -325,28 +351,15 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     mapBox = { width: Math.max(240, room.w - CARD_W - GAP), height: room.h };
   }
 
-  // Paint the land and the progress over it. The land is baked once per
-  // visit to the page (a few hundred ms the first time), so it waits a frame
-  // for the page to show before it starts.
-  const landRef = useRef(null), stateRef = useRef(null);
-  const starKey = LEVELS.map((l) => rating(l.id)).join("");
-  const clearKey = LEVELS.map((l) => (progress.cleared[l.id] ? 1 : 0)).join("");
-  useEffect(() => {
-    let dead = false;
-    const id = setTimeout(() => {
-      if (dead || !landRef.current || !stateRef.current) return;
-      const land = landRef.current.getContext("2d");
-      land.clearRect(0, 0, AW, AH);
-      land.drawImage(terrainFor(progress), 0, 0);
-      const st = stateRef.current.getContext("2d");
-      st.clearRect(0, 0, AW, AH);
-      drawMapState(st, { progress, stars: profile?.stars || {} });
-      setPainted(true);
-    }, painted ? 0 : 30);
-    return () => { dead = true; clearTimeout(id); };
-    // the layout changing remounts the canvases (blank), so it repaints too
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clearKey, starKey, mode]);
+  // The land (worldMap.js): `painted` once its coarse picture is in.
+  const landRef = useRef(null), land = useRef(null), progRef = useRef(progress);
+  // the patch of the level just won, still shut when the map opens on it (mapVeil.js)
+  const opening = useRef(arrive && progress.cleared[arrive.from] ? { id: arrive.from, ms: 0 } : null);
+  const wasOpening = useRef(!!opening.current);
+  // the next stop keeps back until the paint has reached it, then its road runs out to it and it pops up
+  const [nextIn, setNextIn] = useState(!opening.current);
+  const late = wasOpening.current ? arrive.to : null, hidden = nextIn ? null : late;
+  progRef.current = progress;
 
   // ---- the camera over the continent ----
   const viewRef = useRef(null), worldRef = useRef(null);
@@ -367,8 +380,20 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     const el = worldRef.current, v = vRef.current, c = cam.current;
     if (!el || !v || !c) return;
     const tx = Math.round(v.w / 2 - (c.x - MAP.x) * c.z), ty = Math.round(v.h / 2 - (c.y - MAP.y) * c.z);
-    el.style.transform = `translate(${tx}px, ${ty}px) scale(${c.z / U})`;
+    el.style.transform = `translate(${tx}px, ${ty}px) scale(${c.z})`;
+    if (land.current?.draw(v, c, progRef.current, opening.current)) setPainted(true);
   };
+  // the land's canvas (a new one with each layout); a tile landing redraws it on the next frame
+  useLayoutEffect(() => {
+    if (!landRef.current) return;
+    let raf = 0;
+    land.current = makeLand(landRef.current, () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(apply); });
+    apply();
+    return () => { cancelAnimationFrame(raf); land.current?.stop(); land.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { apply(); }, [progress]);
   const farRef = useRef(false);
   const syncFar = () => {
     const v = vRef.current, c = cam.current;
@@ -413,17 +438,34 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, mode]);
   // a level won since the map was last open: once the land is painted, the
-  // camera travels the road from the old front line to the new one
+  // camera travels the road from the old front line to the new one (after its country has mostly opened)
   useEffect(() => {
     if (!painted || !journey.current || !vRef.current) return;
     const [x, y] = journey.current, v = vRef.current, c = cam.current;
-    journey.current = null;
     const px = Math.hypot(x - c.x, y - c.y) * c.z;
-    const id = setTimeout(() => flyTo(x, y, closeZ(v), clamp(700 + px * 1.3, 900, 2400), clamp(px / (v.w * 3), 0, 0.4)), 350);
+    const id = setTimeout(() => { journey.current = null; flyTo(x, y, closeZ(v), clamp(700 + px * 1.3, 900, 2400), clamp(px / (v.w * 3), 0, 0.4)); }, opening.current ? 1250 : 350);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [painted, view]);
   useEffect(() => () => stop(), []);
+  // ...then its country is painted in, stroke by stroke, while the camera sets off after the brush (mapVeil.js PAINT_MS)
+  useEffect(() => {
+    if (!painted || !opening.current) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { opening.current = null; setNextIn(true); apply(); return; }
+    let raf = 0, t0 = 0, shown = false; const { id } = opening.current;
+    const step = (now) => {
+      if (!t0) t0 = now + 220;   // (from the first frame after the patch was made ready)
+      const ms = Math.max(0, now - t0);
+      opening.current = ms < PAINT_MS ? { id, ms } : null;
+      if (!shown && ms > NEXT_AT) { shown = true; setNextIn(true); }
+      if (!anim.current || !opening.current) apply();   // (a camera on the move draws every frame itself)
+      if (opening.current) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [painted]);
+  if (import.meta.env.DEV) Object.assign(window, { __cgOpening: (o) => { opening.current = o; setNextIn(!o || o.ms > NEXT_AT); apply(); }, __cgLook: (x, y, z) => { stop(); setCam({ x, y, z }); syncFar(); } });   // (labs hold a patch part open)
 
   // Gestures. Pointers are followed on the window, so a drag may leave the
   // map; a drag that moved is not a tap, so it selects nothing.
@@ -529,6 +571,8 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     const v = vRef.current, c = cam.current;
     if (v && c && c.z < closeZ(v) * 0.75) closeIn(lv.pos);
   };
+  // from far out the markers and ribbons grow so they still read (the whole continent on a phone is ~0.27 px a unit)
+  const farK = far && view ? clamp(0.85 / fitZ(view), 1.5, 2.2) : 1;
   const clearedCount = LEVELS.filter((l) => progress.cleared[l.id]).length;
 
   const selUnlocked = sel ? isUnlocked(sel.id, progress) : false;
@@ -571,26 +615,24 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
           <rect x="1" y="0" width="3" height="11" fill="#10131a" />
           <rect x="2" y="1" width="1" height="10" fill="#8a6440" />
           <path d="M3,0h8v1h-1v1h-1v1h1v1h1v2h-8z" fill="#10131a" />
-          <path d="M3,1h6v1h-1v2h1v1h-6z" fill="#a8505c" />
+          <path d="M3,1h6v1h-1v2h1v1h-6z" fill="#2f549b" />
           <rect x="4" y="2" width="3" height="2" fill="#f2cf4a" />
         </svg>
       </button>
       <div ref={viewRef} onPointerDown={onDown} onClickCapture={panClick}
         style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", touchAction: "none", userSelect: "none", WebkitUserSelect: "none", border: `2px solid ${INK}`, boxSizing: "border-box", cursor: "grab", background: SEA }}>
-        {/* the whole continent at its art size, moved and scaled by the camera */}
-        <div ref={worldRef} style={{ position: "absolute", left: 0, top: 0, width: AW, height: AH, transformOrigin: "0 0", background: SEA }}>
-          <canvas ref={landRef} width={AW} height={AH}
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", imageRendering: "pixelated", opacity: painted ? 1 : 0, transition: "opacity 0.35s" }} />
-          <canvas ref={stateRef} width={AW} height={AH}
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", imageRendering: "pixelated" }} />
+        <canvas ref={landRef} style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", imageRendering: "pixelated", opacity: painted ? 1 : 0, transition: "opacity 0.25s" }} />
+        {/* the overlay, one CSS px a map unit, moved and scaled by the camera */}
+        <div ref={worldRef} style={{ position: "absolute", left: 0, top: 0, width: MAP.w, height: MAP.h, transformOrigin: "0 0" }}>
           <svg viewBox={`${MAP.x} ${MAP.y} ${MAP.w} ${MAP.h}`} preserveAspectRatio="none"
             style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", opacity: painted ? 1 : 0 }}>
+            <WalkedRoads progress={progress} hidden={hidden} late={late} />
             <StarSymbols />
             <MarkerSymbols />
-            {CHAPTERS.map((ch) => <g key={ch.id} data-ch={ch.id}><Banner ch={ch} open={isUnlocked(ch.levels[0].id, progress)} /></g>)}
+            {CHAPTERS.map((ch) => <g key={ch.id} data-ch={ch.id}><Banner ch={ch} open={isUnlocked(ch.levels[0].id, progress)} k={farK > 1 ? 2 : 1} /></g>)}
 
-            {/* will-o'-wisps drifting over the fen, once the war gets there */}
-            {isUnlocked(CHAPTERS[2].levels[0].id, progress) && WISPS.map(([x, y, d], i) => (
+            {/* will-o'-wisps drifting over the fen, each once its bit of country is won */}
+            {WISPS.map(([x, y, d], i) => wispLit(x, y, progress) && (
               <g key={i} style={{ pointerEvents: "none" }} shapeRendering="crispEdges">
                 <animateTransform attributeName="transform" type="translate" values={`0 0; ${i % 2 ? 2 : -2} -2.5; 0 0`} dur={`${3 + (i % 3)}s`} begin={`${d}s`} repeatCount="indefinite" />
                 <rect x={x - 1.4} y={y - 1.4} width="2.8" height="2.8" fill="#9ae8b0" opacity="0.35">
@@ -604,7 +646,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
 
             {/* the front line: rings spreading out from the next fight, drawn UNDER the markers
                 so they pass behind the shield (owner, 2026-11-26), and a gold chevron bobbing over it */}
-            {front && front.pos && (
+            {front && front.pos && front.id !== hidden && (
               <g style={{ pointerEvents: "none" }}>
                 {[0, 0.8].map((d) => (
                   <ellipse key={d} cx={front.pos[0]} cy={front.pos[1]} rx="6" ry="3" fill="none" stroke="#f2cf4a" strokeWidth="1.2">
@@ -616,9 +658,9 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
               </g>
             )}
 
-            <WaypointMarkers progress={progress} />
+            <WaypointMarkers progress={progress} hidden={hidden} late={late} won={wasOpening.current ? arrive.from : null} k={farK} />
 
-            {front && front.pos && labelBox(front).y > front.pos[1] && (
+            {front && front.pos && !far && front.id !== hidden && labelBox(front).y > front.pos[1] - 25 && (
               <g style={{ pointerEvents: "none" }}>
                 <animateTransform attributeName="transform" type="translate" values="0 0; 0 -2.2; 0 0" dur="0.9s" repeatCount="indefinite" />
                 <path d={`M${front.pos[0] - 3.6},${front.pos[1] - 28} h7.2 l-3.6,4.2 z`} fill="#f2cf4a" stroke={LINE} strokeWidth="0.8" strokeLinejoin="round" />
@@ -626,34 +668,34 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
             )}
 
             {/* the chosen waypoint: gold corner brackets */}
-            {sel && sel.pos && (() => {
-              const [x, y] = sel.pos, l = x - 11, r = x + 11, t = y - 23, b = y + 6, k = 3.6;
+            {sel && sel.pos && sel.id !== hidden && (() => {
+              const [x, y] = sel.pos, f = farK, l = x - 11 * f, r = x + 11 * f, t = y - 23 * f, b = y + 6 * f, k = 3.6 * f;
               const d = `M${l},${t + k}V${t}H${l + k} M${r - k},${t}H${r}V${t + k} M${r},${b - k}V${b}H${r - k} M${l + k},${b}H${l}V${b - k}`;
               return (
                 <g style={{ pointerEvents: "none" }} fill="none" strokeLinecap="square">
-                  <path d={d} stroke={LINE} strokeWidth="2.6" />
-                  <path d={d} stroke="#f2cf4a" strokeWidth="1.2" />
+                  <path d={d} stroke={LINE} strokeWidth={2.6 * farK} />
+                  <path d={d} stroke="#f2cf4a" strokeWidth={1.2 * farK} />
                 </g>
               );
             })()}
 
-            {/* the stars won at every level held */}
-            {PLACED.filter((lv) => progress.cleared[lv.id]).map((lv) => <WaypointStars key={`st${lv.id}`} lv={lv} n={rating(lv.id)} />)}
+            {/* the stars won at every level held (too small to read from far out, like the names) */}
+            {!far && PLACED.filter((lv) => progress.cleared[lv.id]).map((lv) => <WaypointStars key={`st${lv.id}`} lv={lv} n={rating(lv.id)} />)}
 
             {/* names, for every country the war has reached */}
-            {PLACED.filter((lv) => isUnlocked(lv.chapter.levels[0].id, progress)).map((lv) => (
-              <Scroll key={lv.id} lv={lv} open={isUnlocked(lv.id, progress)} sel={lv.id === selId} />
+            {!far && PLACED.filter((lv) => lv.id !== hidden && inSight(lv, progress)).map((lv) => (
+              <Pop key={lv.id} at={lv.pos} on={lv.id === late} d="0.55s"><Scroll lv={lv} open={isUnlocked(lv.id, progress)} sel={lv.id === selId} /></Pop>
             ))}
 
             {/* the taps: every waypoint is a generous target, its name too */}
-            {PLACED.map((lv) => {
+            {PLACED.filter((lv) => lv.id !== hidden && inSight(lv, progress)).map((lv) => {
               const [x, y] = lv.pos, b = labelBox(lv);
               return (
                 <g key={lv.id} role="button" tabIndex={0} aria-label={lv.name}
                   onClick={() => choose(lv)}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") choose(lv); }}
                   style={{ cursor: "pointer", outline: "none" }}>
-                  <rect x={x - 13} y={y - 24} width="26" height="31" fill="transparent" />
+                  <rect x={x - 13 * farK} y={y - 24 * farK} width={26 * farK} height={31 * farK} fill="transparent" />
                   <rect x={b.x - 2} y={b.y - 1} width={b.w + 4} height={b.h + 2} fill="transparent" />
                 </g>
               );
