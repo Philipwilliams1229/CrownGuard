@@ -17,7 +17,7 @@ export const gapOf = (type, n) => Math.max(100, Math.round((STRIDE[type] || 600)
 const payOf = (heads) => { const B = heads.reduce((s, [t, n]) => s + n * (ENEMIES[t]?.bounty || 0), 0); return B > 0 ? Math.min(1, 11 * B ** -0.45) : 1; };
 
 // "8 troll + 2 shaman > 60 goblin, 1 necro" -> [{ n: 8, t: "troll", how: null }, { n: 2, t: "shaman", how: "+" }, ...]
-export const partsOf = (line) => line.split(/([,+>|])/).reduce((out, s, i, all) => {
+export const partsOf = (line) => line.split(/([,+>|~])/).reduce((out, s, i, all) => {
   if (i % 2) return out;
   const m = /^\s*(\d+)\s+(\w+)(?:\s*@(\d+))?\s*$/.exec(s);
   if (!m || !ENEMIES[m[2]]) throw new Error(`waves: can't read "${s}" in "${line}"`);

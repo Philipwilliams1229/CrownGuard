@@ -35,6 +35,7 @@ import { loadProfile, heroRecord } from "../../src/data/profile.js";
 import { tierGate } from "../../src/data/towerxp.js";
 import { RALLY_RANGE } from "../../src/data/constants.js";
 import { footsClash } from "../../src/engine/footing.js";
+import { landingGeom } from "../../src/engine/rime.js";
 import { survey, road, spotsOf, watched, rollAim, STEP } from "./board.mjs";
 
 const TABLE = JSON.parse(readFileSync(new URL("./table.json", import.meta.url), "utf8"));
@@ -100,14 +101,20 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     b.rally = { x, y }; b.post = { x, y };
   });
   // ---- what is coming: health by class, and the seconds each class takes to walk out ----
-  const needs = [];
+  // (the Rimewater: `beach` is where the furthest longship lands its men, `sea` how much of the level's health comes by
+  // ship; a player who has read the level's card keeps some halls past the beach, and buys little frost against the cold-hardy)
+  const needs = []; let beach = 0, sea = 0, all0 = 0;
   for (let w = 1; w <= TOTAL; w++) {
     const m = waveHpMult(w), c = {};
-    for (const [type, n, gap] of waveSpec(w)) { const k = classOf(type), d = ENEMIES[type]; const e = (c[k] ||= { hp: 0, secs: 0, speed: 0, n: 0 }); e.hp += n * d.hp * m * (d.raiseEvery ? 3 : 1) * (type === "hobgoblin" ? 4 : 1); e.secs += n * (gap || 300) / 1000; e.speed += d.speed * n; e.n += n; }
+    for (const grp of waveSpec(w)) {
+      const [type, n, gap] = grp, k = classOf(type), d = ENEMIES[type]; if (d.neutral || d.sea) continue;
+      all0 += n * d.hp * m; if (grp.landing != null) { sea += n * d.hp * m; beach = Math.max(beach, landingGeom(grp.landing).dist); }
+       const e = (c[k] ||= { hp: 0, secs: 0, speed: 0, n: 0 }); e.hp += n * d.hp * m * (d.raiseEvery ? 3 : 1) * (type === "hobgoblin" ? 4 : 1); e.secs += n * (gap || 300) / 1000; e.speed += d.speed * n; e.n += n; }
     for (const e of Object.values(c)) e.speed /= e.n;
     needs.push(c);
   }
-  const zoneOf = (i) => 1 + G.zoneW * Math.exp(-(((i * STEP - zoneAt) / 90) ** 2));
+  const shipped = Math.min(1, 4 * sea / all0), frosty = lv.chapter.faction === "rime" ? 0.3 : 1;
+  const zoneOf = (i) => 1 + (beach && i * STEP > beach - 20 ? shipped : 0) + G.zoneW * Math.exp(-(((i * STEP - zoneAt) / 90) ** 2));
   const worthCache = new Map();
   // the road (zone-weighted, units) a hall of `kind` at a spot watches in form f
   const seen = (kind, sp, f) => {
@@ -122,7 +129,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     }
     return v;
   };
-  const kw = (kind) => (kind === "knight" ? G.knightW : kind === "support" ? G.supportW : 1) * ((G.like && G.like[kind]) || 1);
+  const kw = (kind) => (kind === "knight" ? G.knightW : kind === "support" ? G.supportW * frosty : 1) * ((G.like && G.like[kind]) || 1);
   // damage a hall deals to one wave's class: its rate for as long as the class streams past and crosses its reach
   const deals = (kind, f, len, c, e) => (TABLE[kind][f]?.[c] || 0) * kw(kind) * Math.min(1, len / G.reach) * (e.secs * 0.8 + Math.min(len, 400) / e.speed);
   const supply = () => {

@@ -14,9 +14,10 @@ import { SANDBOX } from "./sandbox.js";
 import { ENEMIES } from "./enemies.js";
 import { REALM } from "./maps.js";
 import { MECH } from "./zone-flags.js";
+import { tileX, tileY } from "./constants.js";
 // (zone IV: is there water for a sea monster on this board? engine/serpent.js)
 import { hasWater } from "../engine/serpent.js";
-import { TOTAL_LEN } from "../engine/path.js";   // (marchOut: when one group overtakes another)
+import { TOTAL_LEN, nearestOnPath } from "../engine/path.js";   // (marchOut: when one group overtakes another)
 
 // A campaign level plays a stretch of its faction's WAR rather than the
 // whole thing: `{ from, to, count }` means "count waves, climbing from war-
@@ -249,14 +250,24 @@ const lastWave = (spec, w) => {
 
 // ---- WHO LEAVES WITH WHOM (hand-written waves only) ----
 // The marks between a written wave's groups (waves-greenwood.js: `,` follows on, `+` inside its column, `>` overtakes it
-// half way down this board's road, `|` after a lull) become a clock and a gap for each group, ms from the horn, which
+// half way down this board's road, `|` after a lull, `~` by sea) become a clock and a gap for each group, ms from the horn, which
 // startWave (actions.js) reads as it does any `clock`.
 const LULL = 9000, MEET = 0.5;
 const raises = (t) => !!ENEMIES[t]?.raiseEvery;
-const marchOut = (spec, ov) => {
+// `~` (the Rimewater, waves-rime.js): the group boards the wave's ONE longship (engine/rime.js), which grounds as the head of
+// the column before it comes half way down the road, or up to the beach if that is nearer: the line is struck from both ends
+// at once. A board with two beaches takes them turn about, wave by wave; one with none gets no landing.
+const marchOut = (spec, ov, w) => {
   let lead = null, last = 400;      // the group others are placed by: { at, span, type }; and when the road is empty behind it
   return spec.map((g) => {
     const [type, count, gap] = g, how = lead ? g.how || "," : null, c = Object.assign(g.slice(), { how: g.how });
+    if (g.how === "~") {
+      const spots = landingSpots(), i = spots ? w % spots.length : -1; if (i < 0) return null;
+      const L = spots[i], beach = Array.isArray(L.at) ? nearestOnPath(tileX(L.at[0]), tileY(L.at[1])).dist : L.at * TOTAL_LEN;
+      const mid = Math.min(TOTAL_LEN * MEET, beach) * 1000;
+      c.landing = i; c.ship = FACTION.landingShip || "longship"; c.clock = Math.max(4000, Math.round((lead ? lead.at + mid / ENEMIES[lead.type].speed : mid / 72) - 6500));
+      return c;
+    }
     if (how === "+") {              // from a quarter to three quarters of the way along the column
       const n = Math.max(1, count - 1);
       c.clock = Math.round(lead.at + lead.span * (count > 1 ? 0.25 : 0.45)); c[2] = Math.round(lead.span * 0.5 / n);
@@ -272,7 +283,7 @@ const marchOut = (spec, ov) => {
     lead = { at, span, type }; last = Math.max(last, at + span);
     c.clock = Math.round(at);
     return c;
-  });
+  }).filter(Boolean);
 };
 
 // The single source of truth for "what does wave w hold?"
@@ -293,7 +304,7 @@ export const waveSpec = (w) => {
   // a level may write every wave itself (`waves` in its window: waves-greenwood.js; owner, 2026-12-22): the heads
   // are the real heads, so no swell, push or finale, and the line says who marches with whom (marchOut)
   if (WINDOW.waves?.[w - 1]) {
-    const sp = marchOut(lastWave(dryLand(WINDOW.waves[w - 1]), w), overlap(a));
+    const sp = marchOut(lastWave(dryLand(WINDOW.waves[w - 1]), w), overlap(a), w);
     sp.overlap = overlap(a);
     return sp;
   }

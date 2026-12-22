@@ -114,7 +114,7 @@ export const queueLanding = (g, spec, mult, roadEnd, queue) => {
   const spot = party[0].landing;
   const type = party[0].ship || "longship";
   queue.push({
-    type, at: Math.max(LAND_MIN, Math.round(roadEnd * LAND_AT)), mult,
+    type, at: party[0].clock ?? Math.max(LAND_MIN, Math.round(roadEnd * LAND_AT)), mult,   // (a written wave says when: waves.js marchOut)
     ship: { spot, party: party.map(([t, n, gap, pay = 1]) => ({ type: t, count: n, gap: Math.max(160, gap || 0), pay })) },
   });
 };

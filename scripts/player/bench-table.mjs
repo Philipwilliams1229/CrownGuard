@@ -5,13 +5,13 @@
 // hall's combat numbers (prices are read live from towers.js):
 //   node scripts/player/bench-table.mjs [kind ...]
 // Knight halls and Warden Mages are measured by what they ADD beside an Archer and a Wizard (holding and
-// slowing foes is most of their worth), the rest alone.
+// slowing foes is most of their worth), the rest alone. (The Covert is left out: its blades hunt by order, never plain streams.)
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import os from "node:os";
 
 const OUT = new URL("./table.json", import.meta.url);
-const KINDS = ["archer", "knight", "wizard", "catapult", "spiker", "support", "riverwatch", "trapsmith"];
+const KINDS = ["archer", "knight", "wizard", "catapult", "spiker", "support", "riverwatch", "trapsmith", "falconry", "gunpowder"];
 const FORMS = ["1", "2", "3", "3a", "3b", "3aa", "3ab", "3ba", "3bb"];
 // [type, game-ms between heads, health x]
 const MIX = { light: ["goblin", 240, 2.2], fast: ["wolf", 260, 2.2], orc: ["orc", 520, 2], armor: ["armored", 650, 2], heavy: ["troll", 1300, 2], air: ["bat", 240, 3] };
