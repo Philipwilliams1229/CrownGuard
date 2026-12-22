@@ -2348,7 +2348,7 @@ export function updateGame(g, dt) {
             const [qx, qy] = foeShotFrom(e);   // from the crossbow's nose / the bow hand
             const P = planShot(null, tms, foeFeet(e), e.face, foeKey(e), [qx, qy], 0, [mark.x, mark.y - 8], e._ar?.a);   // (aimed; `e.aimDeg` is what its figure holds)
             e.aimDeg = quantAim(e._ar?.a ?? P.deg);
-            g.effects.push({ type: "bolt", x: P.mx, y: P.my, tx: P.ax, ty: P.ay, ttl: 170, arrow: e.type === "bonearcher" ? "grave" : undefined });
+            g.effects.push({ type: "bolt", x: P.mx, y: P.my, tx: P.ax, ty: P.ay, ttl: 170, arrow: e.type === "bonearcher" ? "grave" : e.type === "slinger" ? "stone" : undefined });
             sfx.play("enemyBolt");
             if (mark.shield) {
               mark.shield = false; mark.shieldCd = 6500;

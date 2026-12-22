@@ -103,6 +103,7 @@ import * as headnecro from "./fig-headnecro.js";
 import * as shieldmaiden from "./fig-shieldmaiden.js";
 import gw_goblin from "./newfoes/goblin.js";
 import gw_goblinBare from "./newfoes/goblinBare.js";
+import gw_slinger from "./newfoes/slinger.js";
 import gw_orc from "./newfoes/orc.js";
 import gw_armored from "./newfoes/armored.js";
 import gw_troll from "./newfoes/troll.js";
@@ -191,6 +192,7 @@ export const PIX = {
   // (the shaman's chant: healCd runs down to each heal and is reset to healEvery)
   shaman: { fig: mk("shaman", shaman), atk: "attack", hit: 0.52, per: 2.4, legacy: [0, 4, 6, 7], fx: true, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 500, hold: 700 }] },
   // (the warchief's horn: summonCd, the same way)
+  slinger: { fig: mk("goblin", goblin), variant: "bare", atk: "attack", hit: 0.47, per: 3.05, legacy: [0, 4, 5, 6], fx: true },   // (no old figure of his own: the bare goblin)
   hobgoblin: { fig: mk("warchief", warchief), atk: "attack", hit: 0.54, per: 3.5, legacy: [0, 5, 7, 8], fx: true, casts: [{ clip: "horn", clock: "summonCd", every: "summonEvery", lead: 900, hold: 900 }] },
   wolf: { fig: mk("wolf", wolf), atk: "attack", hit: 0.52, per: 3.4, legacy: [0, 3, 4, 6], fx: true },
   boarrider: { fig: mk("boar", boar), atk: "attack", hit: 0.48, per: 2.9, legacy: [0, 3, 5, 6], fx: true },
@@ -349,6 +351,9 @@ const blow = (h, n) => ({ hit: h / (n - 1), legacy: [0, Math.max(1, h - 2), h, M
 Object.assign(NEW_HEROES, {
   goblin: sheetFoe("gw-goblin", gw_goblin, { ...blow(5, 10), per: 3.5 }),
   goblinBare: sheetFoe("gw-goblinBare", gw_goblinBare, { ...blow(5, 10), per: 3.05 }),
+  // the slinger throws where he stands (`when`): wind-up, the stone away at frame 6 of 11 on the shot, a new stone. His
+  // clip fills the whole 1600 ms between shots, so he is never a frozen figure; on the march he only whirls it
+  slinger: sheetFoe("gw-slinger", gw_slinger, { ...blow(6, 11), per: 4.6, casts: [{ clip: "attack", clock: "rangedCd", every: "rangedRate", when: "aiming", lead: 960, hold: 640, once: true }] }),
   orc: sheetFoe("gw-orc", gw_orc, { ...blow(5, 10), per: 4 }),
   armored: sheetFoe("gw-armored", gw_armored, { ...blow(4, 10), per: 3.5 }),
   troll: sheetFoe("gw-troll", gw_troll, { ...blow(5, 10), per: 3.6 }),
@@ -436,7 +441,7 @@ const frac = (v) => v - Math.floor(v);
 // how far through a `once` cast's window a marcher is (0..1), or -1 when it is not casting one
 export const castFrame = (type, e, tms = 0) => {
   for (const c of PIX[type].casts || []) {
-    if (!c.once) continue;
+    if (!c.once || (c.when && !e[c.when])) continue;
     const cd = e[c.clock], every = e[c.every];
     if (cd == null || !every || (e.silencedUntil || 0) > tms) continue;
     const L = Math.max(0, c.lead), T = L + c.hold;
@@ -447,6 +452,7 @@ export const castFrame = (type, e, tms = 0) => {
 };
 export const marchSheet = (type, e, tms = 0) => {
   for (const c of PIX[type].casts || []) {
+    if (c.when && !e[c.when]) continue;
     const cd = e[c.clock], every = e[c.every];
     if (cd == null || !every || (e.silencedUntil || 0) > tms) continue;
     if (cd <= c.lead || every - cd < c.hold) return c.clip;

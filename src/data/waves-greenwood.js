@@ -6,21 +6,21 @@
 //   A , B   B follows on behind A. A raiser (necromancer) comes at A's very tail, so there are dead to raise: put him
 //           behind chaff that dies on the way, never first.
 //   A + B   B walks spread INSIDE A's column: shamans in a company that lives long enough to be mended (trolls,
-//           ironclads, orcs; never loose goblins), a warchief in the goblins his banner speeds and armours.
+//           ironclads, orcs; never loose goblins), slingers hidden behind trolls and plate, a warchief in the goblins his banner speeds and armours.
 //   A > B   B leaves later but FASTER, and overtakes A half way down the road, so both hit the line at once: slow
 //           bodies in front draw the towers' fire while goblins, wolves or bats run through. B must be the faster:
-//           troll 40, necro 44, armored 47, shaman 60, orc 62, hobgoblin 64, goblin 82-94, boarrider 108, bat 135, wolf 145.
+//           troll 40, necro 44, armored 47, shaman 60, orc 62, hobgoblin 64, slinger 78 (at his company's pace), goblin 82-94, boarrider 108, bat 135, wolf 145.
 //   A | B   a lull (LULL ms), then B: the second blow, when the player thinks the wave is over.
 // A boar charge goes in FRONT of its goblins ("20 boarrider, 60 goblin"): it flattens the first knight, they run over him.
 // Rules these were written by:
 //   - a foe the player has not met comes ALONE, or nearly, before it comes in a crowd, and each level teaches at
 //     most one or two: wolf, orc (1), bat (2), boar rider (3), ironclad (4), shaman (5), necromancer (6), troll (7),
-//     warchief (9);
+//     warchief (9), slinger (10);
 //   - every level has a character of its own (its heading), and no two waves of a level are the same;
 //   - waves climb in steps of three or four, a hard one and then a breather; the last is the hardest;
 //   - sizes were set by playing them: scripts/player/tune.mjs (ordinary players, on the save they would have).
 // How tough each body is, and what a held wave pays, still climb with the level's `window` from -> to (waves.js).
-import { ENEMIES } from "./enemies.js";
+import { readWaves } from "./wave-lines.js";
 
 const W = {};
 
@@ -245,29 +245,29 @@ W.wolfrun = `
 W.thistlecrag = `
 8 orc > 8 goblin
 6 armored
-2 troll
+2 troll + 5 slinger
 40 goblin > 12 wolf
 6 armored > 22 orc
 24 goblin > 16 bat
 5 troll + 1 shaman
 20 armored > 20 orc
 14 boarrider, 42 wolf
-7 troll > 102 goblin
+7 troll + 10 slinger > 102 goblin
 78 orc + 2 shaman
 26 armored > 212 goblin
 36 bat > 40 wolf
-12 troll > 42 armored
+12 troll + 14 slinger > 42 armored
 92 orc > 142 goblin + 1 hobgoblin
 44 boarrider, 106 goblin
 20 troll + 6 shaman > 46 orc
-86 armored > 68 orc
+86 armored + 24 slinger > 68 orc
 230 goblin, 1 necro | 80 wolf
 22 troll + 3 shaman > 92 orc
 32 bat > 54 wolf
 52 armored > 98 goblin + 1 hobgoblin
 102 orc + 3 shaman > 34 boarrider
 22 troll + 4 shaman > 42 armored
-12 troll + 5 shaman > 44 armored | 64 orc > 232 goblin | 98 wolf`;
+12 troll + 5 shaman + 16 slinger > 44 armored | 64 orc > 232 goblin | 98 wolf`;
 
 // 11. The Kingstones: necromancers at the old stones. What falls comes round again.
 W.kingstones = `
@@ -281,10 +281,10 @@ W.kingstones = `
 24 armored + 2 shaman > 66 orc
 34 boarrider, 70 goblin
 34 bat > 170 wolf
-122 orc, 1 necro
+122 orc + 16 slinger, 1 necro
 240 goblin + 1 hobgoblin
 62 armored + 6 shaman
-18 troll > 128 goblin
+18 troll + 20 slinger > 128 goblin
 226 goblin, 1 necro | 84 wolf
 80 goblin > 68 bat
 60 boarrider, 76 orc
@@ -293,7 +293,7 @@ W.kingstones = `
 20 troll + 6 shaman > 96 orc
 338 goblin, 2 necro
 52 bat > 66 wolf
-74 armored > 106 orc | 88 goblin + 1 hobgoblin
+74 armored + 26 slinger > 106 orc | 88 goblin + 1 hobgoblin
 240 goblin, 1 necro | 26 troll
 6 troll + 4 shaman > 30 armored | 264 goblin, 2 necro | 66 orc > 114 wolf`;
 
@@ -312,7 +312,7 @@ W.ravenscar = `
 264 goblin, 1 necro
 66 goblin > 64 bat
 32 armored > 52 orc
-12 troll > 50 bat
+12 troll + 16 slinger > 50 bat
 54 bat > 158 wolf
 90 orc > 130 goblin + 1 hobgoblin
 48 bat | 54 bat
@@ -321,7 +321,7 @@ W.ravenscar = `
 24 troll > 116 orc
 194 goblin > 54 bat
 48 bat > 200 wolf | 24 boarrider
-54 armored > 144 goblin + 1 hobgoblin
+54 armored + 22 slinger > 144 goblin + 1 hobgoblin
 46 orc > 58 bat
 6 troll + 2 shaman > 24 armored | 40 orc > 182 goblin | 68 bat > 106 wolf`;
 
@@ -339,12 +339,12 @@ W.blackbriar = `
 32 boarrider, 62 wolf
 28 armored + 2 shaman > 62 orc
 262 goblin, 1 necro
-11 troll > 116 goblin
+11 troll + 16 slinger > 116 goblin
 26 bat > 50 wolf
 80 orc > 160 goblin + 1 hobgoblin
 56 armored + 4 shaman
 178 goblin | 178 goblin
-16 troll > 38 armored
+16 troll + 22 slinger > 38 armored
 126 wolf | 112 wolf, 44 boarrider
 320 goblin + 2 hobgoblin, 1 necro
 88 goblin > 32 bat
@@ -360,14 +360,14 @@ W.cinderholt = `
 82 goblin > 20 wolf
 14 armored + 1 shaman
 22 boarrider, 56 wolf
-5 troll > 62 goblin
+5 troll + 8 slinger > 62 goblin
 26 goblin > 14 bat
 66 orc > 110 goblin + 1 hobgoblin
 290 wolf
 50 armored + 3 shaman > 78 orc
 346 goblin, 1 necro
 82 boarrider, 192 goblin
-22 troll > 64 armored
+22 troll + 28 slinger > 64 armored
 26 bat > 52 wolf
 50 orc > 320 goblin + 1 hobgoblin
 204 orc + 8 shaman, 1 necro
@@ -377,7 +377,7 @@ W.cinderholt = `
 26 troll + 7 shaman > 132 orc
 402 goblin, 2 necro
 20 bat > 56 wolf, 7 boarrider
-62 armored > 104 orc | 248 goblin + 2 hobgoblin
+62 armored + 28 slinger > 104 orc | 248 goblin + 2 hobgoblin
 16 troll > 78 boarrider | 312 wolf
 5 troll + 2 shaman > 20 armored | 20 boarrider, 226 goblin + 1 hobgoblin, 2 necro | 36 orc > 28 bat > 104 wolf`;
 
@@ -388,7 +388,7 @@ W.gw5 = `
 9 bat > 40 wolf
 90 goblin, 1 necro
 28 armored > 28 orc
-9 troll > 74 goblin
+9 troll + 12 slinger > 74 goblin
 42 boarrider, 138 goblin
 38 bat > 44 wolf
 344 goblin + 1 hobgoblin
@@ -400,40 +400,21 @@ W.gw5 = `
 78 armored > 172 orc, 1 necro
 378 goblin + 2 hobgoblin
 140 boarrider, 146 orc
-28 troll + 5 shaman > 88 armored
+28 troll + 5 shaman + 30 slinger > 88 armored
 394 goblin, 2 necro
 48 bat > 268 wolf
 68 armored + 4 shaman > 132 orc
 112 goblin > 50 bat
 26 troll > 388 goblin, 1 necro
-82 armored > 174 orc | 162 goblin + 2 hobgoblin
+82 armored + 34 slinger > 174 orc | 162 goblin + 2 hobgoblin
 76 boarrider, 350 wolf
 214 goblin, 1 necro | 214 goblin, 1 necro
-24 troll + 4 shaman > 70 armored
+24 troll + 4 shaman + 28 slinger > 70 armored
 42 bat > 80 wolf | 14 boarrider
 304 goblin + 2 hobgoblin, 2 necro | 42 armored > 94 orc
 6 troll + 3 shaman > 30 armored | 270 goblin + 1 hobgoblin, 2 necro | 56 orc > 24 bat > 110 wolf`;
 
-// ms between heads: a small group keeps its stride, a crowd packs in (never a solid wall)
-const STRIDE = { goblin: 480, wolf: 420, bat: 400, orc: 720, boarrider: 850, armored: 850, troll: 1900, shaman: 4200, hobgoblin: 5000, necro: 5000 };
-export const gapOf = (type, n) => Math.max(100, Math.round((STRIDE[type] || 600) * Math.min(1, (10 / n) ** 0.6)));
-// A crowd pays less a head, so the purse grows far slower than the horde: a line whose bounties add up to B pays B
-// while it is small and about 11 x B^0.55 past that (B 300 -> 250, 1000 -> 490, 2000 -> 720).
-const payOf = (heads) => { const B = heads.reduce((s, [t, n]) => s + n * (ENEMIES[t]?.bounty || 0), 0); return B > 0 ? Math.min(1, 11 * B ** -0.45) : 1; };
-
-// "8 troll + 2 shaman > 60 goblin, 1 necro" -> [{ n: 8, t: "troll", how: null }, { n: 2, t: "shaman", how: "+" }, ...]
-export const partsOf = (line) => line.split(/([,+>|])/).reduce((out, s, i, all) => {
-  if (i % 2) return out;
-  const m = /^\s*(\d+)\s+(\w+)(?:\s*@(\d+))?\s*$/.exec(s);
-  if (!m || !ENEMIES[m[2]]) throw new Error(`waves: can't read "${s}" in "${line}"`);
-  return [...out, { n: +m[1], t: m[2], gap: m[3] ? +m[3] : null, how: i ? all[i - 1] : null }];
-}, []);
-export const lineOf = (parts) => parts.map((p) => `${p.how === "," ? "," : p.how ? ` ${p.how}` : ""}${p.how ? " " : ""}${p.n} ${p.t}${p.gap ? ` @${p.gap}` : ""}`).join("");
-// ...and as a wave: [["troll", 8, gap, pay], ...], each group's `how` beside it for marchOut (waves.js)
-export const readWave = (line) => {
-  const parts = partsOf(line), pay = payOf(parts.map((p) => [p.t, p.n]));
-  return parts.map((p) => Object.assign([p.t, p.n, p.gap ?? gapOf(p.t, p.n), pay], { how: p.how || "," }));
-};
-export const readWaves = (text) => text.trim().split("\n").map(readWave);
+export { partsOf, lineOf, readWave, readWaves, gapOf } from "./wave-lines.js";
 export const GREENWOOD_TEXT = W;
 export const GREENWOOD_WAVES = Object.fromEntries(Object.entries(W).map(([id, t]) => [id, readWaves(t)]));
+export const TEXT = W;     // (scripts/player/tune.mjs)

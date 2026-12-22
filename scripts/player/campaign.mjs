@@ -13,8 +13,14 @@ import { mutate, score } from "./plans.mjs";
 
 const args = process.argv.slice(2), after = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args[i + 1]; };
 const who = args[0] === "average" ? "average" : "strong";
-const IDS = ["gw1", "gw2", "gullwick", "millrace", "foxmere", "gw3", "bramblewick", "gw4", "wolfrun", "thistlecrag", "kingstones", "ravenscar", "blackbriar", "cinderholt", "gw5"];
-const ids = IDS.slice(0, after("to") ? IDS.indexOf(after("to")) + 1 : 15);
+// --chapter greenwood | rime | hollow | iron (the order they are played in; default greenwood)
+// --start f.json: the players' saves to begin from ([{ save, fav }], one a player; strong takes the first), as --end wrote
+// them after the chapter before; scripts/player/saves/ keeps some. Without it a save is empty.
+globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
+const { LEVELS } = await import("../../src/data/campaign.js");
+const CH = after("chapter", "greenwood"), IDS = LEVELS.filter((l) => l.chapter.id === CH).map((l) => l.id);
+const START = after("start") ? JSON.parse(readFileSync(after("start"), "utf8")) : [];
+const ids = IDS.slice(after("from") ? IDS.indexOf(after("from")) : 0, after("to") ? IDS.indexOf(after("to")) + 1 : IDS.length);
 const opts = {}; if (after("prices")) opts.prices = JSON.parse(after("prices")); if (after("levels")) opts.levels = JSON.parse(readFileSync(after("levels"), "utf8"));
 // --genes '{"maxHalls":14}': taste every plan of this run must keep
 const fixed = JSON.parse(after("genes", "{}"));
@@ -27,7 +33,7 @@ const works = (c) => Object.entries(c).filter(([k, v]) => v && k !== "_v").map((
 const t0 = Date.now();
 
 if (who === "strong") {
-  const TRIES = +after("tries", 40); let save = {}, know = [{ skill: "strong", ...fixed }]; const fav = {};
+  const TRIES = +after("tries", 40); let save = START[0]?.save || {}, know = [{ skill: "strong", ...fixed }]; const fav = { ...START[0]?.fav };
   if (after("know")) know = JSON.parse(readFileSync(after("know"), "utf8"));
   for (const id of ids) {
     const play = (genes, seed, stopAt) => P.run({ save, id, genes: { ...genes, ...fixed }, seed, opts: stopAt ? { ...opts, stopAt } : opts });
@@ -60,12 +66,13 @@ if (who === "strong") {
     console.log(id.padEnd(12), "blind", row.blind.map((r) => (r.won ? `${r.lives}♥` : `lost w${r.wave}`)).join(" ").padEnd(24), "| known", row.best.map((r) => (r.won ? `${r.lives}♥` : `lost w${r.wave}`)).join(" ").padEnd(24), `| ${kept.towers.length} halls, ${best[0].genes.hero || "aldric"} L${kept.heroes[0].level}, gold home ${kept.gold}, treasury ${b.purse.treasury}, works ${works(b.purse.castle)} | ${Math.round((Date.now() - t0) / 1000)}s`);
     if (after("out")) writeFileSync(after("out"), JSON.stringify(out));
   }
+  if (after("end")) writeFileSync(after("end"), JSON.stringify([{ save, fav }]));
   if (after("learn")) writeFileSync(after("learn"), JSON.stringify(know, null, 1));
 } else {
   const N = +after("players", 8), TRIES = +after("tries", 6);
   const base = after("know") ? JSON.parse(readFileSync(after("know"), "utf8"))[0] : {};
-  const careers = await Promise.all(Array.from({ length: N }, async (_, p) => {
-    let save = {}; const fav = {}, rows = [], hero = ["aldric", "wren", "osric", "hale", "ysolde"][p % 5];
+  const ends = [], careers = await Promise.all(Array.from({ length: N }, async (_, p) => {
+    let save = START[p]?.save || {}; const fav = { ...START[p]?.fav }, rows = [], hero = ["aldric", "wren", "osric", "hale", "ysolde"][p % 5];
     for (const id of ids) {
       const tries = []; let r;
       for (let k = 0; k < TRIES; k++) {
@@ -80,9 +87,9 @@ if (who === "strong") {
       rows.push({ id, tries: tries.map((t) => ({ won: t.won, wave: t.wave, lives: t.lives, stars: starOf(t), waves: t.waves, gold: t.gold, towers: t.towers.length })), last: { ...r, log: undefined }, castle: b.purse.castle, treasury: b.purse.treasury });
       if (!args.includes("--quiet")) console.log(`player ${p} ${id.padEnd(12)} ${tries.map((t) => (t.won ? `won ${t.lives}♥ ${starOf(t)}★` : `lost w${t.wave}`)).join(", ")} | ${Math.round((Date.now() - t0) / 1000)}s`);
     }
-    return rows;
+    ends[p] = { save, fav }; return rows;
   }));
-  out.players = careers;
+  out.players = careers; if (after("end")) writeFileSync(after("end"), JSON.stringify(ends));
   console.log("\nlevel         first-try wins | tries to win | stars at the win | gave up | halls | gold home | treasury and works after");
   ids.forEach((id, i) => {
     const L = careers.map((c) => c[i]), won = L.filter((l) => l.tries.at(-1).won), avg = (a) => (a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : "-");

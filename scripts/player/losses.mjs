@@ -1,0 +1,4 @@
+// Where the ordinary players lost, how long a level is fought, the most foes alive at once: node scripts/player/losses.mjs <campaign.mjs --out file>
+import {readFileSync} from "fs";const j=JSON.parse(readFileSync(process.argv[2]));const n=j.players[0].length;
+for(let i=0;i<n;i++){const L=j.players.map(p=>p[i]);const at=L.flatMap(l=>l.tries.filter(t=>!t.won).map(t=>t.wave)).sort((a,b)=>a-b);const secs=L.flatMap(l=>l.tries.filter(t=>t.won).map(t=>t.waves.reduce((s,w)=>s+w.secs,0)));const lk={};let m=0;for(const l of L)for(const w of l.tries[0].waves){lk[w.w]=(lk[w.w]||0)+w.lost/8;m=Math.max(m,w.most||0)}
+console.log(L[0].id.padEnd(12),"lost at",at.join(" ").padEnd(40),"min of fight",(secs.reduce((a,b)=>a+b,0)/secs.length/60).toFixed(0),"most alive",m,"leaks",Object.entries(lk).filter(x=>x[1]>1).map(([a,b])=>a+":"+b.toFixed(1)).join(" "))}

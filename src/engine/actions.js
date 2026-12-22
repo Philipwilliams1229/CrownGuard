@@ -458,7 +458,7 @@ export const sellTower = (g, t) => {
 
 // which of the fallen a necromancer can call back
 const CORPSE_CAP = 120;
-const CORPSE_TYPES = new Set(["goblin", "wolf", "orc", "armored", "boarrider", "troll"]);
+const CORPSE_TYPES = new Set(["goblin", "wolf", "orc", "armored", "boarrider", "troll", "slinger"]);
 
 // `tick` marks the slow bleed of fire, poison and standing in lava — it is
 // passed so that shields can tell a blow from a burn.

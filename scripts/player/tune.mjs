@@ -9,16 +9,23 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const { LEVELS } = await import("../../src/data/campaign.js");
-const { GREENWOOD_TEXT, readWave, partsOf, lineOf } = await import("../../src/data/waves-greenwood.js");
+const { readWave, partsOf, lineOf } = await import("../../src/data/wave-lines.js");
 import { pool } from "./pool.mjs";
 const args = process.argv.slice(2), after = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args[i + 1]; };
-const IDS = LEVELS.filter((l) => GREENWOOD_TEXT[l.id]).map((l) => l.id);
+// --chapter <id>: reads src/data/waves-<id>.js, which exports TEXT ({ levelId: "one line a wave" }). --start f.json: the saves
+// the chapter's first level begins on (campaign.mjs --end).
+const CH = after("chapter", "greenwood"), TEXT = await import(`../../src/data/waves-${CH}.js`).then((m) => m.TEXT);
+const IDS = LEVELS.filter((l) => TEXT[l.id]).map((l) => l.id);
 const ids = IDS.slice(IDS.indexOf(after("from", IDS[0])), IDS.indexOf(after("to", IDS.at(-1))) + 1);
 const N = +after("players", 8), ROUNDS = +after("rounds", 7), FILE = after("saves");
 // lives an ordinary first try should lose (of 20), level by level
 const AIM = { gw1: 2.5, gw2: 3.5, gullwick: 4, millrace: 5, foxmere: 5, gw3: 5.5, bramblewick: 6, gw4: 10, wolfrun: 6.5, thistlecrag: 6.5, kingstones: 7, ravenscar: 7, blackbriar: 7, cinderholt: 8, gw5: 11 };
+// (a chapter not listed: the same climb, 4 lives on its first level to 9 on its last, the lieutenant's level 9)
+IDS.forEach((id, i) => { AIM[id] ??= LEVELS.find((l) => l.id === id).window.lieut ? 9 : +(4 + 5 * i / (IDS.length - 1)).toFixed(1); });
 const HEROES = ["aldric", "wren", "osric", "hale", "ysolde"], P = pool();
+const START = after("start") ? JSON.parse(readFileSync(after("start"), "utf8")) : null;
 let store = FILE && existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : {};
+if (START) store[IDS[0]] ??= START;
 const genes = (p, k) => ({ skill: "average", ahead: Math.min(4, 1 + k), react: 2.5, err: 0.35 * 0.88 ** k, hero: HEROES[p % 5], zone: 0.4 + ((p * 37 + k * 13) % 40) / 100 });
 const MOST = +after("most", 2.6);
 // --horde: the crowds lead and the hide follows (owner, 2026-12-22: "I typically like to see real hordes"). Each level
@@ -31,14 +38,14 @@ const KEEP = new Set(["hobgoblin", "necro"]);     // (captains keep their number
 const line = (heads) => lineOf(heads.map(([t, n, p]) => ({ ...p, t, n })));      // (the marks between the groups stay as written)
 const round = (n) => (n < 12 ? Math.max(1, Math.round(n)) : Math.round(n / 2) * 2);
 for (const id of ids) {
-  const lv = LEVELS.find((l) => l.id === id), base = GREENWOOD_TEXT[id].trim().split("\n").map((l) => partsOf(l).map((p) => [p.t, p.n, p]));
+  const lv = LEVELS.find((l) => l.id === id), base = TEXT[id].trim().split("\n").map((l) => partsOf(l).map((p) => [p.t, p.n, p]));
   const T = base.length, f = base.map(() => 1), at = store[id] || Array.from({ length: N }, () => ({ save: {}, fav: {} }));
   // no wave is a longer queue than a phone and a new player can take: 60 heads on the first level, 200 on the last, x1.6 for a level's last wave
   const cap = (60 + 10 * IDS.indexOf(id)) * (HORDE ? 1.9 : 1);
   if (HORDE && !args.includes("--grown")) {
     const top = (i) => cap * (i === T - 1 ? 1.6 : 0.8 + 0.4 * i / T), sum = (w) => w.reduce((a, [, n]) => a + n, 0);
     const grown = (x) => base.map((w, i) => { const y = x * Math.min(1, 0.1 + i / 7), at = (z) => w.map(([t, n, p]) => [t, n * (1 + z * (GROW[t] || 0)), p]); let z = y; while (z > 0.02 && sum(at(z)) > top(i)) z *= 0.93; return at(z); });
-    let x = 0; while (x < 8 && grown(x).reduce((a, w) => a + sum(w), 0) < HORDE[id]) x += 0.05;
+    let x = 0; while (x < 8 && grown(x).reduce((a, w) => a + sum(w), 0) < (HORDE[id] ?? 0)) x += 0.05;
     grown(x).forEach((w, i) => { base[i] = w; });
   }
   const text = () => base.map((w, i) => { const heads = w.reduce((s, [, n]) => s + n, 0); f[i] = Math.min(f[i], cap * (i === T - 1 ? 1.6 : 0.8 + 0.4 * i / T) / heads); return line(w.map(([t, n, p]) => [t, KEEP.has(t) ? n : round(n * f[i]), p])); });
@@ -71,7 +78,7 @@ for (const id of ids) {
   }
   console.log(`== ${id}: tough ${best.tough}, won ${Math.round(best.won * 100)}%, lost ${best.mean.toFixed(1)}\n${best.lines.join("\n")}\n`);
   if (args.includes("--write")) {
-    const file = new URL("../../src/data/waves-greenwood.js", import.meta.url), s = readFileSync(file, "utf8");
+    const file = new URL(`../../src/data/waves-${CH}.js`, import.meta.url), s = readFileSync(file, "utf8");
     writeFileSync(file, s.replace(new RegExp(`(W\\.${id} = \`\\n)[^\`]*\``), (_, a) => `${a}${best.lines.join("\n")}\``));
   }
   if (args.includes("--stay")) continue;      // (levels sized one by one on the saves in --saves)
