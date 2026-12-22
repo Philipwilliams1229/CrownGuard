@@ -141,6 +141,9 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     }
     return out;
   };
+  // what got through is what a person builds against next: the classes that cost lives this battle (`hurt`, fading wave by
+  // wave) and those that beat him on the last try (`fear`, campaign.mjs)
+  const hurt = {}, scare = {}, wary = (k) => 1 + Math.min(10, hurt[k] || 0) + 3 * Math.min(1, (G.fear?.[k] || 0) / 6);
   const NEED = G.need;     // how many times a class's health the halls should be able to deal: nothing hits all the time
   const sat = (s, hp) => 1 - Math.exp(-1.6 * s / (NEED * hp));
   const have = (kind) => g.towers.reduce((n, t) => n + (t.kind === kind), 0);
@@ -152,7 +155,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
       let v = 0;
       for (let w = W0; w < held; w++) {
         const c = needs[w], s = sup[w - W0], disc = 0.85 ** (w - W0); let tot = 0; for (const k in c) tot += c[k].hp;
-        for (const k in c) { const e = c[k], add = deals(kind, to, lenT, k, e) - (from ? deals(kind, from, lenF, k, e) : 0); v += disc * (e.hp / tot + 0.12) * (sat(s[k] + add, e.hp) - sat(s[k], e.hp)); }
+        for (const k in c) { const e = c[k], add = deals(kind, to, lenT, k, e) - (from ? deals(kind, from, lenF, k, e) : 0); v += disc * wary(k) * (e.hp / tot + 0.12) * (sat(s[k] + add, e.hp) - sat(s[k], e.hp)); }
       }
       return v * noise();
     };
@@ -208,8 +211,8 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
       if (cover >= G.safe || g.towers.length >= 3 && best.first - g.gold < 90) return;     // save up for it
       // can't afford the best and the wave is not safe: the best that can be afforded
       const purse = g.gold; let alt = null;
-      if (g.towers.length < G.maxHalls) for (const kind of kinds) if (costOf(kind, "1") <= purse && kind !== "support" && (kind !== "knight" || have(kind) < G.maxKnights)) { const sp = bestSpot(kind); if (sp) { const v = seen(kind, sp, "1") * CLASSES.reduce((n, c) => n + (needs[g.wave]?.[c] ? TABLE[kind]["1"][c] : 0), 0) / costOf(kind, "1"); if (!alt || v > alt.v) alt = { v, go: () => put(kind, sp) }; } }
-      for (const t of g.towers) { const f = formKey(t); if (f.length === 1 && +f < 3) { const to = String(+f + 1), c0 = costOf(t.kind, to); if (c0 <= purse) { const v = seen(t.kind, t.sp, to) * CLASSES.reduce((n, c) => n + (needs[g.wave]?.[c] ? TABLE[t.kind][to][c] - TABLE[t.kind][f][c] : 0), 0) / c0; if (!alt || v > alt.v) alt = { v, go: () => step(t, to) }; } } }
+      if (g.towers.length < G.maxHalls) for (const kind of kinds) if (costOf(kind, "1") <= purse && kind !== "support" && (kind !== "knight" || have(kind) < G.maxKnights)) { const sp = bestSpot(kind); if (sp) { const v = seen(kind, sp, "1") * CLASSES.reduce((n, c) => n + (needs[g.wave]?.[c] ? wary(c) * TABLE[kind]["1"][c] : 0), 0) / costOf(kind, "1"); if (!alt || v > alt.v) alt = { v, go: () => put(kind, sp) }; } }
+      for (const t of g.towers) { const f = formKey(t); if (f.length === 1 && +f < 3) { const to = String(+f + 1), c0 = costOf(t.kind, to); if (c0 <= purse) { const v = seen(t.kind, t.sp, to) * CLASSES.reduce((n, c) => n + (needs[g.wave]?.[c] ? wary(c) * (TABLE[t.kind][to][c] - TABLE[t.kind][f][c]) : 0), 0) / c0; if (!alt || v > alt.v) alt = { v, go: () => step(t, to) }; } } }
       if (!alt || !alt.go()) return;
     }
   };
@@ -250,8 +253,11 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
       const lives = g.lives, t0 = g.time, gold = Math.round(g.gold);
       if (g.phase === "build") A.startWave(g);
       const heads = g.spawnQueue.length; let deep = 0, most = 0;
+      for (const k in hurt) hurt[k] *= 0.7;
       while (g.phase === "combat" && guard < 30 * 60 * 90) {
+        const had = g.lives, late = g.enemies.filter((e) => !e.dead && !e.neutral && e.dist > LEN - 45);
         updateGame(g, DT); g.effects.length = 0; guard++;
+        if (g.lives < had && late.length) { const c = {}; for (const e of late) if (e.dead || !g.enemies.includes(e)) c[classOf(e.type)] = 1; const ks = Object.keys(c); for (const k of ks) { hurt[k] = (hurt[k] || 0) + (had - g.lives) / ks.length; scare[k] = (scare[k] || 0) + (had - g.lives) / ks.length; } }
         if (g.time >= nextLook) { nextLook = g.time + G.react; hands(); most = Math.max(most, g.enemies.length); for (const e of g.enemies) if (!e.dead && e.dist > deep) deep = e.dist; }
         if (g.time >= nextShop) { nextShop = g.time + (G.skill === "average" ? 9 : 2); if (g.gold >= 80 && (G.skill !== "average" || dice() < 0.4)) shop(); }
         if (g.time - t0 > 600) { guard = 1e9; break; }
@@ -265,6 +271,6 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
   return {
     id: lv.id, seed, genes: G, won: !!g.victory, stuck: guard >= 1e9 || guard >= 30 * 60 * 90, wave: g.wave, lives: g.lives, maxLives, lost: waves.reduce((n, w) => n + w.lost, 0),
     gold: Math.floor(g.gold), earned: Math.round(g.run.goldEarned), spent: g.towers.reduce((n, t) => n + t.invested, 0), secs: Math.round(g.time),
-    towers: g.towers.map((t) => `${t.kind}${formKey(t)}@${t.x},${t.y}`), dmg, heroes: A.heroBands(g).map((b) => ({ key: b.hero, level: b.level, kills: b.kills || 0 })), towerXp: g.towerXp, run: g.run, waves, log,
+    towers: g.towers.map((t) => `${t.kind}${formKey(t)}@${t.x},${t.y}`), dmg, heroes: A.heroBands(g).map((b) => ({ key: b.hero, level: b.level, kills: b.kills || 0 })), towerXp: g.towerXp, run: g.run, waves, log, scare,
   };
 }

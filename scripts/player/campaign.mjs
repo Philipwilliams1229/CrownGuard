@@ -77,7 +77,7 @@ if (who === "strong") {
       const tries = []; let r;
       for (let k = 0; k < TRIES; k++) {
         // each try teaches the board a little: fewer slips, a longer look ahead
-        const genes = { ...base, ...fixed, skill: "average", ahead: Math.min(4, 1 + k), react: 2.5, err: 0.35 * 0.88 ** k, hero, zone: 0.4 + ((p * 37 + k * 13) % 40) / 100 };
+        const genes = { ...base, ...fixed, skill: "average", ahead: Math.min(4, 1 + k), react: 2.5, err: 0.35 * 0.88 ** k, hero, zone: 0.4 + ((p * 37 + k * 13) % 40) / 100, fear: r?.scare };      // (and what beat him last time)
         r = await P.run({ save, id, genes, seed: 1000 * (p + 1) + k * 17 + ids.indexOf(id), opts }); tries.push(r);
         const b = await P.run({ save, bank: r, opts }, true); save = b.save;
         if (r.won) break;
