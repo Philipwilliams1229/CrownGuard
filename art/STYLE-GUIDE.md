@@ -80,7 +80,7 @@ copy what the rebuilt pieces do.
 | The tower edit menu (banner, targets bar, upgrade tree) | `src/ui/TowerEdit.jsx` (pictures) + `towerPanel` in `src/CrownguardGame.jsx` (actions) + `hud.css` "the tower edit menu" | the tray turns into it when a tower is selected; layers (`cg-drop`, `cg-layer`) slide down in hard `steps()`; rules in `CLAUDE.md` |
 | Type: every font family, the type options, canvas fonts | `src/ui/fonts.js` (`TYPES`, the roles' CSS variables, `canvasFont`, `typeEpoch`); `src/ui/theme.js` re-exports the roles | nothing else names a font family; see "Type (HUD)" |
 | The landscape beyond the board (the apron: ground, road and rivers running off, the realm's trees thickening, the wall continuing) | `src/render/apron.js` `paintApron(canvas, { cssW, cssH, dpr, board })`; the wall past the board's ends is castle.js `bakeCastleRun` (towers at the board's rhythm, no seam), never a repeated slice | painted once per realm and layout, cached. Fog and mist run on over it from ONE wide layer (weatherfx.js `paintWeatherEdge`), never a mirrored or repeated copy of the board's: the banks tile seamlessly, the land's fog eases out, and the layer takes the apron's vignette and falloff (`apronShade`) |
-| Campaign map / title screen | `src/ui/mapArt.js`, `src/ui/titleArt.js` (`vistaStages`: the vista in named stages) | painted once, cached; see "The campaign map" and "The title screen" |
+| Campaign map / title screen | `mapgen/` (baked) + `src/ui/worldMap.js`, `src/ui/titleArt.js` (`vistaStages`: the vista in named stages) | painted once, cached; see "The campaign map" and "The title screen" |
 | Title-screen crowd and castle life (walkers, guards, the hay-forker; banners, the garrison on the towers, smoke, torches, birds) | `src/ui/titleCrowd.js`, placed from `ROAD`, `ROAD_W`, `HAY` and `CASTLE_LIFE` in `titleArt.js`; the vista castle matches the board castle (square open-topped towers, red stair turrets, blue crown banners, cobbled threshold) | a second canvas with the vista's own fit, ~30 fps, paused when hidden |
 
 Status tells (`drawStatus` in fx.js) must tell the holds apart at 1x:
@@ -892,106 +892,23 @@ actions.js `buildableAt`).
   cleft and a shadow in the water; skerries are wet and dark with rime on
   the north side; `seals` is a floe with seals on it.
 
-## The campaign map (`src/ui/mapArt.js`)
+## The campaign map (`mapgen/`, `src/ui/worldMap.js`)
 
-- Roads: good as they are — well connected.
-- **A continent to travel** (owner, 2026-09-25; grown 2026-10-03 for
-  fifteen stops a chapter): the map is 850x830 units (`MAP` in mapArt.js;
-  y from -310), each chapter with room for 15 stops;
-  waypoints, name scrolls, road width and dressing keep their on-screen size,
-  so the countryside between stops fills with the region's own dressing.
-  The layout lives in `src/data/mapLayout.js` (coastlines + waypoints). The
-  campaign screen is a camera: it opens close on the front line, glides to a
-  newly opened stop, drags/pinches/wheel-zooms, and has buttons for the
-  whole continent and "back to the front". Paint is split into stages so
-  the title screen can warm it; keep each stage under ~100ms.
-- **Each country in its own palette** (2026-09-26): the Greenwood lush
-  and farmed; the Iron Marches a cool moor (MOOR/moorPx) of walled
-  fields, keeps, forts and camps flying OXBLOOD banners, never blue; the
-  Hollowfen dark bog (FEN_GROUND/fenPx, fenDressing) with black water,
-  mist, dead trees and willows, barrows and ruins. Fen dressing may stand
-  in water (`dryBusy`). Never write a new ground source as `{ x: N, y: N,
-  rx:` in mapArt.js — check-map-water.mjs reads lakes from that pattern.
-- **Water is natural and informative** (owner, 2026-09-25). Rivers
-  (`RIVERS`, built by `river()`) are splines through control points,
-  meandered by noise, held still at their `pins` (the waypoints they run
-  through, a lake's outflow) and widening from source to mouth; lakes
-  (`MERES`) have noisy, tilted shores; `fen: true` water is the bog's black.
-  The map tells the truth: a level whose realm has `rivers` gets a river
-  through its waypoint, one with `ponds` a lake or pool beside it, and no
-  river passes near a dry level. After adding a level or moving water, run
-  `node scripts/check-map-water.mjs` and look at `map-lab.html`. It also
-  fails a DRY level within 10 units of a lake.
-- **Water meets water with one outline** (2026-10-04): rivers and meres are
-  one inked layer, so a river leaving or entering a lake and two becks
-  meeting share an outline, never a line across the junction. A river
-  flagged `sea: true` (or `{ bars, fan }`) gets a mouth: `fitMouth` opens
-  its flare 3 units past its LAST POINT ON THE PAINTED LAND (not the data's
-  end: the coast is warped), the water mask lets it run over the coast's
-  ink and down a cliff face as a notch, and the `riverMouths` stage paints
-  the channel out over the sea's ink line, a plume of silt (the sea's bands
-  pushed coastward plus `SILT`, Bayer-dithered, no surf) that dissolves in
-  a few units, sand bars across the flow in the big estuaries, peat and
-  salt-marsh mud for a fen river, a milky plume for a glacier river. It
-  repaints only the sea's own tones, so ice and set pieces stand. A river
-  rising in the open tapers to a nib (`taper`, default 12 units) or wells
-  from a `spring` pool; one out of a mere starts INSIDE it (`lake: "from"`),
-  one into a mere fans out and its deep channel dies short (`lake:
-  "into"`). A mere's shallows rim is wider on its lee (east) shore. Check a
-  mouth with `map-lab.html?...&scale=4&crop=x,y,w,h&mwdebug=1`.
-- **Sea ice on the map** (2026-10-05, mapArt.js): `seaIce` paints every
-  cold-sea pixel from `iceAt` (fast ice within `fastEdge`, 5-12 units of
-  the Rimewater's own shore and through its fjords, with a broken fringe;
-  else a pack floe from `inFloe`, crowding northward with `floeDens`).
-  Every plate is lit upper-left, has a waterline lower-right and a shadow
-  line in the water beneath; the fast sheet carries a tide crack and
-  noise-contour cracks, the pack rafted ridges in pinched leads and a brash
-  fringe at its edge; `OPEN_WATER` keeps the anchored longships clear. The
-  ice is asked before the surf, so no foam on a sheet. Frozen meres (`ice:
-  true`) go through `frozenMere`: an ice sheet with a NW thaw rim, NE snow
-  drift, two dark windows and cracks, never a dark pool. Glaciers: flow
-  lines, crevasse arcs concave downstream with a blue core, lateral
-  moraines on the lower reach. Check with `map-lab.html?scale=4&crop=300,
-  -640,64,52` (pack and shore) and `crop=412,-418,64,42` (the Frostmere).
-  The pack is a SHEET cracked into plates (`inFloe`: a jittered Voronoi
-  of 24-px cells, a lead where the two nearest seeds stand within a
-  noise-wandered width that shrinks with `floeDens`; a plate drops out on
-  its seed's dice where the ice thins), so plates are irregular polygons
-  of varied size with a hair of dark lead between them in the north and
-  open water between floes at the edge; ridges lie in patches of the
-  pinched leads, brash is 2x2 bits at the edge; `ICE_MEMO` caches each
-  pixel's answer for its neighbours. A glacier with `calves: true` floats
-  out over the water to a flat front (`glacierPath(..., cap=false)`; the
-  layer's mask takes in the tongue, `seaIce` keeps open water round the
-  snout): a lit top, a pale face with blue clefts, a dark waterline,
-  fallen blocks and `bergBit`s drifting off (each berg a lit left face, a
-  shaded right face, a cleft, a waterline and a shadow). The snowfield
-  carries sparse wind-combed sastrugi dashes and a blue shadow band on the
-  south-east lee of each range (`RIME_RANGES` mirrors `rimeDressing`'s
-  `range(...)` calls: move a range, move both).
-- **Growing a country** (2026-10-03): new land is new lobes of coastline
-  (REGIONS in mapLayout.js), never a rescale — the hand-placed dressing,
-  rivers and set pieces of the old land keep their coordinates. Dress new
-  land with new loops on their own seeds rather than widening the old
-  scatter boxes (that would reshuffle the old land). Check every river
-  mouth, islet, ship, ribbon (`BANNER_AT`) and set piece near a moved coast.
-- **Mountains read as ranges:** `range()` builds peaks up toward its middle
-  (smaller at the rim and ends, snow only on the big central ones) and
-  stands every peak in a skirt of low hills in its country's colour (its
-  foothill palette, tilt and density arguments). No bare grey cones on flat
-  meadow. `river()` takes `flare` to open its last stretch into an estuary.
-- **Never write a non-lake object as `{ x: N, y: N, rx:`** in mapArt.js:
-  the water check reads every such literal as a lake (a dry-ground zone
-  once made the Barrowdowns' waypoint "stand in a lake").
-- **The Rimewater (zone IV, 2026-10-04):** a chapter maps to its zone
-  through `zoneOfChapter` (never the chapter index: the isthmus and islets
-  are zones 3-4, the Rimewater zone 5); its islands go in `RIME_ISLES`, its
-  water is `ice: true` (frozen-rim meres), its glaciers in `GLACIERS` count
-  as busy ground for dressing, its coast is warped at half strength so the
-  fjords keep their shape, and `rimeDressing` holds its ranges, woods,
-  steadings, rune stones, strand pieces and the Jarl's hall (`SET.jarl`).
-  The base pixel loops run in eighths (stage timing). check-map-water.mjs
-  reads multi-shape regions (M/C/L/Z).
+- **A painting, baked once.** The continent (1520 x 1430 map units) is painted by `mapgen/` (its kit's rules:
+  `mapgen/kit/README.md`) from a layout, `concept/worldmap/layout-west-c.js` (layout-final.js with the bay filled by the dark
+  wood), and baked into tiles at 1, 2 and 4 art px a unit. The game never paints land; never edit a tile by hand.
+- **To change it:** edit the layout or mapgen, then, with a dev server up (`CG_NO_HMR=1`):
+  1. `node scripts/worldmap-check.mjs opt=west-c` (the march, and each board's water as noted in `concept/worldmap/levels.json`: update that when a board's water changes; FAIL 0);
+  2. `node scripts/worldmap-tiles.cjs layout=west-c` (every seam must read 0 px; `rows=0-1` etc. bakes a band, so bands can
+     run side by side; needs `cwebp`), `worldmap-stops-check.cjs` for sprites over a stop;
+  3. `node scripts/worldmap-layout.cjs` (writes LEVEL_POS, the road legs and lands.png from the same world);
+  4. `node scripts/worldmap-names.cjs` (which side each name hangs, into `LABEL_SIDE`; `check=1` tests it);
+  5. bump `MAP_V` in worldMap.js, or browsers keep the old tiles.
+  The scripts use playwright-core; `CHROME=<path>` names the browser, `BASE=` the server.
+- **Positions are as DRAWN:** the land is painted lifted by its height, so a stop in the hills sits up to 17 units above its
+  layout position. Always take them from mapLayout.js.
+- **Over it** (CampaignMap.jsx, an SVG in map units): the walked road in gold (a boat's leg in dots), flags, shields, stars,
+  ribbons. A new chapter's ribbon goes in `BANNER_AT`, over sea, clear of the top right corner (the buttons).
 
 ## The title screen (`src/ui/titleArt.js`)
 
@@ -1204,7 +1121,7 @@ actions.js `buildableAt`).
   foam. Nothing is built in the sea; the beach is honest ground; scatter
   and decor keep off both. A forest on the same edge keeps to the gate end.
 - A coastal level's waypoint on the campaign map stands by its country's
-  shore (`scripts/check-map-water.mjs` checks it).
+  shore (`scripts/worldmap-check.mjs` checks it).
 
 ## Effects on the ground: rings never cross a body (owner, 2026-11-16)
 

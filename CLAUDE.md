@@ -873,6 +873,28 @@ torch and spell light on the stone.
   oldest; the hawks, the cauldron's bubbles and other live bits the hall
   files still paint are old-style until each is redrawn.
 
+## The new continent and the new campaign order (2026-12-21, owner request)
+
+The Claude-made world map (`mapgen/`, layout `concept/worldmap/layout-west-c.js`, the owner's pick "Dark forest": Wolfrun
+Bay filled with the old wood) IS the campaign map. Pending the owner's look on a device.
+- **Order: Greenwood, Rimewater, Hollowfen, Iron Marches** (was Greenwood, Iron, Hollow, Rime; art/STORY.md), and the Rime
+  and Iron levels march in a new order inside their chapters (levels-rime.js, levels-iron.js). A level's PLACE decides its
+  window, gold, weather and sun; its id and board never change. Kestrel Head keeps its Gryphon Marshal, now Iron's 5th.
+  The Rime boss brings 3 heroes, the Citadel Gate (the finale) 5. Falconry / Covert / Powder Works moved to whalebone /
+  glacierfoot / bergwater, the same numbers on the road (19 / 23 / 27).
+- **Old saves are carried over, not wiped** (campaign.js `upgradeOrder`, once a save, `order: 2`): wins, stars, money and
+  castle by id as before; `halls` (already learned), `opened` (the next level of a chapter already begun, and a kept
+  battle's level), `early` (old wins, which no longer teach the halls before them). Continue goes to the first level not
+  won, so a save that was in the Iron Marches is sent to the Rimewater next. Tested for every point of the old campaign.
+- **`--endure`, castle damage swarm / burst, old -> new:** Rime climbs 156 -> 3484 (runestead 432 -> 932, frostmere 282 ->
+  1302, wolfsound 639 -> 346, saltreach 1297 -> 509), Iron 171 -> 4124 (blackcliff 2316 -> 587, undercliff 2301 -> 752,
+  ironmouth 526 -> 1017, gallowscross 517 -> 1334, ir3 811 -> 2314); all held, none stuck. One seed. Provisional.
+- **How it draws** (`src/ui/worldMap.js`): baked 512-px WebP tiles (`public/map/noon/<px>/`, 6.3 MB in all, only what is in
+  view is fetched) on a canvas the size of the window, 0.2 ms a redraw; nothing is painted at run time, so the old map's
+  long first open is gone (mapArt.js and check-map-water.mjs are deleted). Chapters not reached lie under mist
+  (`public/map/lands.png`). Roads: `src/ui/mapRoads.js`. From far out names hide and flags / ribbons grow (`farK`).
+- **Changing the map:** style guide, "The campaign map".
+
 ## Fifteen levels a chapter (2026-10-03, owner request)
 
 Each chapter grew from 11 to 15 levels: Greenwood gullwick, millrace,
@@ -887,7 +909,7 @@ neighbours', so the levels already played keep theirs.
   the first new map not yet cleared.
 - `xpFor`'s depth term runs 0 -> 1.5 over a chapter whatever its length.
 - The continent grew new coast lobes (see the style guide, "The campaign
-  map"); `check-map-water.mjs` holds each board's water (river / ponds /
+  map"); `worldmap-check.mjs opt=west-c` (was `check-map-water.mjs`) holds each board's water (river / ponds /
   coast / dry) to its waypoint — a new board must keep the water kind the
   map shows. Pending the owner's playtest: Warden Moor bleeds ~2x Crowstair
   in the sim (late waves; gold barely moves it), the Lantern Fen bleeds on
@@ -972,7 +994,7 @@ first horn (the hero's menu, "Change hero") or in the pause menu. Pending the ow
 ## The star is sculpted (2026-11-26, owner's pick "B1 fuller")
 
 The campaign star (`StarIcon`, ui/hud/icons.jsx: victory card, level card, title, War Room, save files,
-Free Play) and the map's marker stars (mapArt.js `star`) all come from ONE generator,
+Free Play) and the map's marker stars (CampaignMap.jsx) all come from ONE generator,
 `src/ui/starArt.js` `starPixels(n, lit)`: a rounded gold dome lit from the upper left, a cream shine on
 its crown, a one-pixel tinted outline; unearned, the same star sunk into slate (light turned round).
 `starArtSize` picks the art size (1 art px a CSS px on small icons, 2 on the victory card's big ones);
@@ -1014,8 +1036,8 @@ Provisional, pending the owner's playtest.
   these gaps over the continent's 60 levels: Bladewheel gw1 (1), Catapult
   gullwick (3), Warden Mage gw3 (6), River Watch gw4 (8), Trapsmith
   ravenscar (12), Gold Works gw5 (15) (swapped 2026-11-07, owner: the
-  Gold Works waits until the first region is won), Falconry brinewick (19), Assassin's
-  Covert kestrel (23), Powder Works wardenmoor (27), Sunforge hl1 (31), King's Band stillmere (35). The
+  Gold Works waits until the first region is won), Falconry whalebone (19), Assassin's
+  Covert glacierfoot (23), Powder Works bergwater (27), Sunforge hl1 (31), King's Band stillmere (35). The
   Warden Mage is locked on the first levels now. The tray's grid lists the halls in that order (the three
   starting halls, then by unlock level: `hallRank`, campaign.js; owner, 2026-11-25), so a newly
   learned hall joins the end and none moves; the master menu uses the same order. `towerUnlocked` also opens a
@@ -1708,7 +1730,7 @@ apply to the whole first area"; brief `art/briefs/overhaul-greenwood-rollout.md`
   the same list in the same order.
 - **New water on three dry boards** (owner: "you can add more lakes and streams yes"; pushed 2026-11-23): a stream
   on Barrowfields, a spring-fed mere + stream on Kingstones (its field wall trimmed), a reed fen on Cinderholt, each
-  entry `minor: true` (too small for the campaign map: `check-map-water.mjs` leaves `minor` water out) and the realm
+  entry `minor: true` (too small for the campaign map: the map check's snapshot, `concept/worldmap/levels.json`, leaves it out) and the realm
   `layout: 1`. No bridges; sims: Barrowfields and Kingstones exact, Cinderholt 419 / 338 -> 446 / 371.
 - NOT done: other
   seasons; anything seen on a phone beyond Millrace. Next area: the Iron Marches, CONCEPTS FIRST

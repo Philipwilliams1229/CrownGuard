@@ -27,7 +27,7 @@ import { readSlots } from "../data/saveSlots.js";
 import BuildTag from "./BuildTag.jsx";
 import { titleVistaAsync, VW, VH } from "./titleArt.js";
 import { startCrowd } from "./titleCrowd.js";
-import { warmMapTerrain } from "./mapArt.js";
+import { warmMap } from "./worldMap.js";
 
 const INK = "#10131a";
 
@@ -59,7 +59,7 @@ export default function HomeScreen({ progress, profile, setProfile, resume, onCo
       if (!c) return;
       c.getContext("2d").drawImage(v, 0, 0);
       setShown(true);
-      warm = setTimeout(warmMapTerrain, 600);
+      warm = setTimeout(warmMap, 600);
     });
     return () => { stop(); clearTimeout(warm); };
   }, []);
