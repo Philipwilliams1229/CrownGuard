@@ -38,8 +38,9 @@ import { footsClash } from "../../src/engine/footing.js";
 import { survey, road, spotsOf, watched, rollAim, STEP } from "./board.mjs";
 
 const TABLE = JSON.parse(readFileSync(new URL("./table.json", import.meta.url), "utf8"));
-const CLASSES = ["light", "fast", "orc", "armor", "heavy", "air"];
-const classOf = (t) => { const d = ENEMIES[t]; if (!d) return "orc"; if (d.flying) return "air"; if (d.armor >= 0.3) return "armor"; if (d.speed >= 105) return "fast"; if (d.hp >= 280) return "heavy"; return d.hp <= 70 ? "light" : "orc"; };
+const CLASSES = ["light", "fast", "orc", "armor", "heavy", "air", "pips", "wall", "captain"];
+// (the Iron Marches: a ram is a class of its own, so are healers and warders behind their shields)
+const classOf = (t) => { const d = ENEMIES[t]; if (!d) return "orc"; if (d.roadBlock) return "wall"; if (d.guard && (d.healPct || d.wardEvery)) return "captain"; if (d.flying) return "air"; if (d.armor >= 0.3) return "armor"; if (d.speed >= 105) return "fast"; if (d.hp >= 280) return "heavy"; return d.hp <= 70 ? "light" : "orc"; };
 
 export const GENES = {
   strong: { skill: "strong", zone: 0.55, zoneW: 1.6, ahead: 4, knightW: 1.2, supportW: 1, safe: 1.5, hero: "aldric", heroOff: 0, err: 0, react: 0.5, breadth: 1, need: 3, reach: 420, maxKnights: 3, maxHalls: 26, variety: 0, polish: 1, like: { trapsmith: 0.6 } },
@@ -105,6 +106,11 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     const m = waveHpMult(w), c = {};
     for (const [type, n, gap] of waveSpec(w)) { const k = classOf(type), d = ENEMIES[type]; const e = (c[k] ||= { hp: 0, secs: 0, speed: 0, n: 0 }); e.hp += n * d.hp * m * (d.raiseEvery ? 3 : 1) * (type === "hobgoblin" ? 4 : 1); e.secs += n * (gap || 300) / 1000; e.speed += d.speed * n; e.n += n; }
     for (const e of Object.values(c)) e.speed /= e.n;
+    // blue shields are a need of their own (bench-table.mjs PIP 30 a shield): nothing but steel meets it, and a warder lays more
+    let pips = 0, n = 0, wards = 0, secs = 0, speed = 0;
+    for (const [type, k, gap] of waveSpec(w)) { const d = ENEMIES[type]; if (d.wardEvery) wards += k; if (!d.guard && !wards) continue; pips += k * (d.guard || 0); n += k; secs += k * (gap || 300) / 1000; speed += d.speed * k; }
+    if (pips) c.pips = { hp: 30 * (pips + wards * 45), secs, speed: speed / n, n };
+    if (c.captain) c.captain.hp *= 3;      // (each is worth more than his body)
     needs.push(c);
   }
   const zoneOf = (i) => 1 + G.zoneW * Math.exp(-(((i * STEP - zoneAt) / 90) ** 2));
@@ -186,6 +192,11 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     if (t.kind === "archer" && t.branch === "b") t.aim = "strong";
     if (t.kind === "catapult" && t.branch === "b") t.logAim = rollAim(t);
   };
+  const contracts = () => {        // a Covert's blades are told what to hunt in the wave to come
+    const has = new Set(waveSpec(g.wave + 1).map(([t]) => { const d = ENEMIES[t]; return d.healPct || d.heal ? "healer" : d.raiseEvery || d.summonEvery ? "raiser" : d.wardEvery || d.bannerRange ? "prey" : d.rangedAtk ? "ranged" : null; }).filter(Boolean));
+    const list = ["healer", "prey", "raiser", "ranged"].filter((k) => has.has(k)); if (!list.length) return;
+    for (const t of g.towers) if (t.kind === "assassin" && !statsOf("assassin", formKey(t)).openContract) { t.aim = list[0]; (t.units || []).forEach((u, i) => { u.aim = list[i % list.length]; }); }
+  };
   const log = [], waves = [];
   const note = (s) => log.push(`w${g.wave + (g.phase === "build" ? 1 : 0)} ${s}`);
   const put = (kind, sp) => { const n = g.towers.length; A.placeTower(g, kind, sp.x, sp.y); if (g.towers.length === n) return false; const t = g.towers.at(-1); t.sp = sp; post(t); reprice(); note(`+${kind}@${sp.x},${sp.y}`); return true; };
@@ -241,6 +252,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
       // halls just raised need ~2 s to man: a person waits for them
       while (g.towers.some((t) => t.readyAt > g.time)) { updateGame(g, DT); g.effects.length = 0; guard++; if (g.phase !== "build") break; }
       const lives = g.lives, t0 = g.time, gold = Math.round(g.gold);
+      contracts();
       if (g.phase === "build") A.startWave(g);
       const heads = g.spawnQueue.length; let deep = 0, most = 0;
       while (g.phase === "combat" && guard < 30 * 60 * 90) {

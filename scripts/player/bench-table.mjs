@@ -3,7 +3,7 @@
 // scripts/player/table.json: { kind: { form: { light, fast, orc, armor, heavy, air } } }, damage a second
 // while a foe is in reach. The headless player (play.mjs) buys by it, so rerun this after any change to a
 // hall's combat numbers (prices are read live from towers.js):
-//   node scripts/player/bench-table.mjs [kind ...]
+//   node scripts/player/bench-table.mjs [kind ...] [--cols pips,wall]     (--cols: only these columns, the rest kept)
 // Knight halls and Warden Mages are measured by what they ADD beside an Archer and a Wizard (holding and
 // slowing foes is most of their worth), the rest alone.
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
@@ -11,20 +11,27 @@ import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import os from "node:os";
 
 const OUT = new URL("./table.json", import.meta.url);
-const KINDS = ["archer", "knight", "wizard", "catapult", "spiker", "support", "riverwatch", "trapsmith"];
+const KINDS = ["archer", "knight", "wizard", "catapult", "spiker", "support", "riverwatch", "trapsmith", "falconry", "gunpowder", "assassin", "sunforge"];
 const FORMS = ["1", "2", "3", "3a", "3b", "3aa", "3ab", "3ba", "3bb"];
 // [type, game-ms between heads, health x]
-const MIX = { light: ["goblin", 240, 2.2], fast: ["wolf", 260, 2.2], orc: ["orc", 520, 2], armor: ["armored", 650, 2], heavy: ["troll", 1300, 2], air: ["bat", 240, 3] };
+const MIX = { light: ["goblin", 240, 2.2], fast: ["wolf", 260, 2.2], orc: ["orc", 520, 2], armor: ["armored", 650, 2], heavy: ["troll", 1300, 2], air: ["bat", 240, 3],
+  // (the Iron Marches, 2026-12-22) `pips`: blue shields knocked off a second, x PIP, by a stream of levies whose shields never
+  // run out; `wall`: a siege ram every 6 s
+  pips: ["levy", 240, 40], wall: ["ram", 6000, 1.5],
+  // `captain`: a chaplain every 2.5 s behind his own three shields (the Covert's prey)
+  captain: ["chaplain", 2500, 1.5] };
+const PIP = 30;
 
 if (isMainThread) {
-  const want = process.argv.slice(2).length ? process.argv.slice(2) : KINDS;
+  const argv = process.argv.slice(2), ci = argv.indexOf("--cols"), cols = ci < 0 ? null : argv[ci + 1].split(","), names = ci < 0 ? argv : argv.slice(0, ci);
+  const want = names.length ? names : KINDS;
   const jobs = want.flatMap((k) => FORMS.map((f) => [k, f]));
   const table = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
   const n = Math.min(os.cpus().length, 4);
   await Promise.all(Array.from({ length: n }, () => new Promise((done) => {
     const w = new Worker(new URL(import.meta.url), { workerData: 1 });
-    const next = () => { const j = jobs.shift(); if (!j) { w.terminate(); return done(); } w.postMessage(j); };
-    w.on("message", ({ kind, form, row }) => { (table[kind] ||= {})[form] = row; console.log(kind.padEnd(10), form.padEnd(4), Object.entries(row).map(([m, v]) => `${m} ${String(v).padStart(4)}`).join("  ")); next(); });
+    const next = () => { const j = jobs.shift(); if (!j) { w.terminate(); return done(); } w.postMessage([...j, cols]); };
+    w.on("message", ({ kind, form, row }) => { (table[kind] ||= {})[form] = { ...table[kind][form], ...row }; console.log(kind.padEnd(10), form.padEnd(4), Object.entries(row).map(([m, v]) => `${m} ${String(v).padStart(4)}`).join("  ")); next(); });
     w.on("error", (e) => { console.error(e); process.exit(1); });
     next();
   })));
@@ -54,6 +61,7 @@ if (isMainThread) {
     if (form[2]) A.ascendTower(g, t, form[2]);
     t.readyAt = 0; t.raised = null;
     if (kind === "wizard" || kind === "catapult") t.aim = "most";
+    if (kind === "assassin") t.aim = "healer";
     if (kind === "catapult" && form[1] === "b") t.logAim = rollAim(t);
     if (kind === "knight") { const p = nearestOnPath(...P.posAt(at * P.TOTAL_LEN)); t.rally = { x: p.x, y: p.y }; }
     return t;
@@ -69,18 +77,20 @@ if (isMainThread) {
       while (g.time * 1000 >= next) { spawnAt(g, type, mult, Math.max(0, at * P.TOTAL_LEN - 260), g.time * 1000); next += gap; }
       if (!on && g.time > 8) { on = true; t0 = t?.formTime || 0; }
       g.phase = "combat"; g.lives = 1e6;
+      if (type === "levy") for (const e of g.enemies) e.guard = 1e6;
       const pre = on ? g.enemies.map((e) => [e, Math.max(0, e.hp)]) : null;
       updateGame(g, 1 / 30);
-      if (pre) for (const [e, was] of pre) { const now = Math.max(0, e.hp); if (now < was) lost += was - now; }
+      if (pre) for (const [e, was] of pre) { if (type === "levy") { lost += (1e6 - e.guard) * PIP; continue; } const now = Math.max(0, e.hp); if (now < was) lost += was - now; }
       g.effects.length = 0;
     }
     return lost / (friends || kind === "riverwatch" || kind === "trapsmith" || kind === "catapult" ? 40 : Math.max(8, (t.formTime || 0) - t0));
   };
   const alone = {};
-  parentPort.on("message", ([kind, form]) => {
+  parentPort.on("message", ([kind, form, cols]) => {
     selectRealm(kind === "riverwatch" ? "wolfrun" : "greenwood"); selectFaction("greenwood"); setLevelWeather(null);
     const row = {}, pair = kind === "knight" || kind === "support";
     for (const [m, mix] of Object.entries(MIX)) {
+      if (cols && !cols.includes(m)) continue;
       let sum = 0, n = 0;
       for (const at of [0.35, 0.6]) {
         const v = run(kind, form, mix, at, 1, pair); if (v == null) continue;
