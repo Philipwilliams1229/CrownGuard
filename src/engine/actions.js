@@ -14,7 +14,7 @@ import { riverMouths } from "../render/water.js";
 import { TOWERS } from "../data/towers.js";
 import { cragBlocks } from "../data/gatecrag.js";
 import { barrowBlocks } from "../data/barrowgate.js";
-import { waveSpec, waveHpMult, CROWD_WEIGHT } from "../data/waves.js";
+import { waveSpec, waveHpMult, victoryWave, CROWD_WEIGHT } from "../data/waves.js";
 import { ENEMIES, RISE_ONLY_IN_MOON } from "../data/enemies.js";
 import { makeTower, syncUnits, getStats, bowPosts } from "./towers.js";
 import { nextId } from "./ids.js";
@@ -228,7 +228,7 @@ export const startWave = (g) => {
 export const restartWave = (g) => {
   if (!g || !g.snapshot) return;
   const s = g.snapshot;
-  g.wave = s.wave; g.gold = s.gold; g.lives = s.lives;
+  g.wave = s.wave; g.gold = s.gold; g.saleGold = 0; g.lives = s.lives;
   g.towers = s.towers.map((td) => {
     const t = makeTower(td.kind, td.x, td.y, td.level, td.branch, td.invested, td.rank4);
     t.aim = td.aim || "first";  // a retried wave keeps the orders you gave
@@ -285,7 +285,7 @@ const formOf = (t) => ({ level: t.level, branch: t.branch, rank4: t.rank4 });
 export const placeTower = (g, kind, x, y) => {
   const def = TOWERS[kind];
   if (g.gold < def.cost || !buildableAt(g, x, y, kind)) return;
-  g.gold -= def.cost;
+  pay(g, def.cost);
   g.towers.push(makeTower(kind, x, y));
   markRaised(g, g.towers[g.towers.length - 1], "build");
   if (g.run) g.run.towersBuilt += 1;
@@ -350,7 +350,7 @@ export const placeMasterTower = (g, kind, x, y, pick = null) => {
     };
   }
   if (g.gold < plan.cost || !buildableAt(g, x, y, kind) || !tierGate(kind, plan.rank4 ? 5 : 4, g).open) return;
-  g.gold -= plan.cost;
+  pay(g, plan.cost);
   g.towers.push(makeTower(kind, x, y, 3, plan.branch, plan.cost, plan.rank4));
   markRaised(g, g.towers[g.towers.length - 1], "build");
   // a master purchase is as deliberate as a hand-built one — remember it
@@ -380,7 +380,7 @@ export const completeTower = (g, t) => {
   if (t.rank4) return;
   const c = completionCost(t);
   if (g.gold < c.cost) return;
-  g.gold -= c.cost; t.invested += c.cost;
+  pay(g, c.cost); t.invested += c.cost;
   const prevC = formOf(t);
   t.level = 3; t.branch = t.branch || c.branch; t.rank4 = c.rank4;
   markRaised(g, t, "ascend", prevC);
@@ -397,7 +397,7 @@ export const upgradeTower = (g, t) => {
   const cost = def.levels[t.level].cost;
   if (g.gold < cost) return;
   const prevL = formOf(t);
-  g.gold -= cost; t.level += 1; t.invested += cost;
+  pay(g, cost); t.level += 1; t.invested += cost;
   markRaised(g, t, "level", prevL);
   sfx.play("upgrade");
   if (t.kind === "knight") { syncUnits(t, g); for (const u of t.units) if (u.state !== "dead") u.hp = u.maxHp; }
@@ -409,7 +409,7 @@ export const branchTower = (g, t, key) => {
   const br = TOWERS[t.kind].branches[key];
   if (t.branch || t.level < 3 || g.gold < br.cost || !tierOpen(4) || !tierGate(t.kind, 4, g).open) return;
   const prevB = formOf(t);
-  g.gold -= br.cost; t.branch = key; t.invested += br.cost;
+  pay(g, br.cost); t.branch = key; t.invested += br.cost;
   markRaised(g, t, "branch", prevB);
   recordFavored(t.kind, { branch: key });
   sfx.play("evolve");
@@ -425,7 +425,7 @@ export const ascendTower = (g, t, key) => {
   const r4 = TOWERS[t.kind].branches[t.branch].rank4?.[key];
   if (!r4 || g.gold < r4.cost) return;
   const prevR = formOf(t);
-  g.gold -= r4.cost; t.rank4 = key; t.invested += r4.cost;
+  pay(g, r4.cost); t.rank4 = key; t.invested += r4.cost;
   markRaised(g, t, "ascend", prevR);
   recordFavored(t.kind, { rank4: { [t.branch]: key } });
   sfx.play("ascend");
@@ -437,10 +437,20 @@ export const ascendTower = (g, t, key) => {
 
 export const releaseEnemy = (g, e) => { if (!e) return; e.blockedBy = null; e.engaged = false; };
 
+// Gold from halls sold in the LAST wave stays on the field (owner, 2026-12-22): it used to be carried home, so
+// selling everything as the last foe fell turned 70% of the board into castle works. `g.saleGold` is what such sales
+// have paid and hasn't been spent since; `goldHome` is what a win banks. Sales before the last horn count as before,
+// since the last wave must then be held without the hall.
+const pay = (g, cost) => { g.gold -= cost; if (g.saleGold) g.saleGold = Math.max(0, g.saleGold - cost); };
+export const lastWaveSale = (g) => !SANDBOX && !g.victory && g.phase === "combat" && g.wave >= victoryWave();
+export const goldHome = (g) => Math.max(0, Math.floor(g.gold - (g.saleGold || 0)));
+
 export const sellTower = (g, t) => {
   if (t.units) for (const u of t.units) { const e = g.enemies.find((x) => x.blockedBy === u.id); releaseEnemy(g, e); }
   if (t.eagle) releaseEnemy(g, g.enemies.find((x) => x.blockedBy === t.eagle.id));
-  g.gold += Math.floor(t.invested * (SANDBOX ? SANDBOX.sellRefund : 0.7));
+  const refund = Math.floor(t.invested * (SANDBOX ? SANDBOX.sellRefund : 0.7));
+  if (lastWaveSale(g)) g.saleGold = (g.saleGold || 0) + refund;
+  g.gold += refund;
   sfx.play("sell");
   g.towers = g.towers.filter((x) => x.id !== t.id);
   g.selectedId = null;

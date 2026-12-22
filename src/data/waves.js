@@ -237,6 +237,15 @@ const shapeCompany = (spec, a) => {
   return out;
 };
 
+// A level's last wave brings its boss, or the chief's second in command with his own guard (`lieut` in its
+// window: { type, guard: [[type, count, gap], ...] }; art/briefs/mini-bosses.md).
+const lastWave = (spec, w) => {
+  if (w !== WINDOW.count) return spec;
+  if (WINDOW.boss) spec = [...spec, [FACTION.endlessBoss, 1, 0, 1]];
+  if (WINDOW.lieut) spec = [...spec, ...WINDOW.lieut.guard.map(([t, n, gap]) => [t, n, gap, 1]), [WINDOW.lieut.type, 1, 0, 1]];
+  return spec;
+};
+
 // The single source of truth for "what does wave w hold?"
 // Free Play: the faction's script, then the Endless March.
 // A campaign level: its slice of the script — a level that runs past the
@@ -251,6 +260,13 @@ export const waveSpec = (w) => {
     const sp = archersAmid(gatherMore(escortOf(partyOf(raisersLast(shapeCompany(swell(dryLand(w <= scriptedWaves() ? FACTION.waves[a - 1] : genWave(w)), a), a)), a), a)));
     sp.overlap = overlap(a);
     return landingsOf(SANDBOX ? sandboxShape(sp) : sp, a, 1);
+  }
+  // a level may write every wave itself (`waves` in its window: waves-greenwood.js; owner, 2026-12-22): the heads
+  // are the real heads, so no swell, push or finale; the column still takes its shape, and `a` its overlap
+  if (WINDOW.waves?.[w - 1]) {
+    const sp = lastWave(archersAmid(gatherMore(escortOf(partyOf(raisersLast(shapeCompany(dryLand(WINDOW.waves[w - 1]), a)), a), a))), w);
+    sp.overlap = overlap(a);
+    return sp;
   }
   // two waves of a level can land on the same war-wave; the later one comes
   // thicker, because the crowd reads the level's true (fractional) position
@@ -274,10 +290,7 @@ export const waveSpec = (w) => {
   // few waves, so a fresh purse never meets a full-grown horde on wave one
   spec = raisersLast(shapeCompany(openRamp(push(swell(spec, absWaveF(w), Math.min(1, 0.35 + 0.13 * (w - 1))), WINDOW.push), w), a));
   spec = archersAmid(gatherMore(escortOf(partyOf(spec, a), a)));
-  if (WINDOW.boss && w === WINDOW.count) spec = [...spec, [FACTION.endlessBoss, 1, 0, 1]];
-  // the chief's second in command leads a level's last wave with his own guard (`lieut` in its
-  // window: { type, guard: [[type, count, gap], ...] }; art/briefs/mini-bosses.md)
-  if (WINDOW.lieut && w === WINDOW.count) spec = [...spec, ...WINDOW.lieut.guard.map(([t, n, gap]) => [t, n, gap, 1]), [WINDOW.lieut.type, 1, 0, 1]];
+  spec = lastWave(spec, w);
   spec.overlap = overlap(a);
   return landingsOf(spec, a, Math.min(1, 0.35 + 0.13 * (w - 1)));
 };
@@ -510,7 +523,9 @@ const baseHpMult = (w) => {
   // A campaign level climbs more gently than the Endless March: the march
   // is meant to end, a level is meant to be held.
   // The horde grows by NUMBERS more than by hide (see the crowd, above).
-  if (WINDOW) return 1 + (a - 1) * 0.06 + past * past * 0.006;
+  // (`tough` in a level's window: its last wave is that much tougher again, eased in from its first. The Greenwood's
+  // early levels need it: by their second half a player has every hall he wants, and heads alone would flood the road)
+  if (WINDOW) return (1 + (a - 1) * 0.06 + past * past * 0.006) * (1 + ((WINDOW.tough || 1) - 1) * Math.min(1, (w - 1) / Math.max(1, WINDOW.count - 1)));
   // The march must end — but it was ending by arithmetic rather than by
   // anything the player could answer: at wave 85 the quadratic had outrun
   // every purse on the board. Eased so deep runs are decided by the board.
