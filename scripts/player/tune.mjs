@@ -34,14 +34,15 @@ const MOST = +after("most", 2.6);
 const HORDE = args.includes("--horde") ? { gw1: 1050, gw2: 1150, gullwick: 1250, millrace: 1300, foxmere: 1350, gw3: 1800, bramblewick: 1700, gw4: 2700, wolfrun: 2800, thistlecrag: 2500, kingstones: 3400, ravenscar: 2800, blackbriar: 3800, cinderholt: 3900, gw5: 5800 } : null;
 const GROW = { goblin: 1, wolf: 0.9, bat: 0.2, orc: 0.55, boarrider: 0.3, armored: 0.25 };
 const SPLASH = ["wizard", "catapult", "spiker", "gunpowder"];
-const KEEP = new Set(["hobgoblin", "necro"]);     // (captains keep their number)
+const KEEP = new Set(["hobgoblin", "necro", "gravecaller", "wight"]);     // (captains keep their number)
 const line = (heads) => lineOf(heads.map(([t, n, p]) => ({ ...p, t, n })));      // (the marks between the groups stay as written)
 const round = (n) => (n < 12 ? Math.max(1, Math.round(n)) : Math.round(n / 2) * 2);
 for (const id of ids) {
   const lv = LEVELS.find((l) => l.id === id), base = TEXT[id].trim().split("\n").map((l) => partsOf(l).map((p) => [p.t, p.n, p]));
   const T = base.length, f = base.map(() => 1), at = store[id] || Array.from({ length: N }, () => ({ save: {}, fav: {} }));
   // no wave is a longer queue than a phone and a new player can take: 60 heads on the first level, 200 on the last, x1.6 for a level's last wave
-  const cap = (60 + 10 * IDS.indexOf(id)) * (HORDE ? 1.9 : 1);
+  // (a flood chapter's crowds are bigger from its first level: --cap 160 = 160 heads there, half as many again on the last)
+  const cap = after("cap") ? +after("cap") * (1 + 0.5 * IDS.indexOf(id) / Math.max(1, IDS.length - 1)) * 1.2 : (60 + 10 * IDS.indexOf(id)) * (HORDE ? 1.9 : 1);
   if (HORDE && !args.includes("--grown")) {
     const top = (i) => cap * (i === T - 1 ? 1.6 : 0.8 + 0.4 * i / T), sum = (w) => w.reduce((a, [, n]) => a + n, 0);
     const grown = (x) => base.map((w, i) => { const y = x * Math.min(1, 0.1 + i / 7), at = (z) => w.map(([t, n, p]) => [t, n * (1 + z * (GROW[t] || 0)), p]); let z = y; while (z > 0.02 && sum(at(z)) > top(i)) z *= 0.93; return at(z); });
