@@ -1,4 +1,5 @@
-// ============ OPTION A: THE MAPMAKER'S CHART ============
+// ============ UNDISCOVERED LAND: THE MAPMAKER'S CHART ============
+// (the owner's pick of the round of 2026-12-21, "mapmaker is sick"; art/briefs/map-undiscovered.md. The painter mapVeil.js uses.)
 // Undiscovered country is the bare old chart: warm folded parchment with what a mapmaker guessed at, in faded brown ink.
 // Discovered country is painted in: wet watercolour soaking into the paper (a dark pigment rim, blots running ahead of it,
 // a thin wash behind it where the paper and the pen lines still show through).
@@ -178,27 +179,49 @@ const drake = ({ line, fill, dot }) => {
   const m = [[-2, 18], [12, -6], [22, -26], [27, -23], [32, -26], [38, -24], [49, -4], [64, 18]]; fill(m, 1, true); line(m, { sharp: true, w: 1.3, taper: 0.1 });
   for (let i = 0; i < 7; i++) line([[39 + i * 3, -20 + i * 5], [36 + i * 2, -13 + i * 4.4], [37 + i * 2, -7 + i * 3.4]], { v: MID, w: 0.8 });
   line([[27, -29], [22, -36], [29, -41], [22, -48], [30, -54]], { v: MID, w: 1 }); line([[33, -28], [37, -36], [43, -40], [39, -47], [46, -52]], { v: MID, w: 1 });
-  // the wing behind, the long body, the wing before: ribs fanned from the shoulder
-  const wing = (sx, sy, tips) => { const e = tips[0], o = [[sx, sy], e]; for (let i = 1; i < tips.length; i++) { const [a, b] = [tips[i - 1], tips[i]]; o.push([(a[0] + b[0]) / 2 + (sx - (a[0] + b[0]) / 2) * 0.2, (a[1] + b[1]) / 2 + (sy - (a[1] + b[1]) / 2) * 0.2], b); } o.push([sx, sy]); fill(o, 1, true); line(o, { sharp: true, w: 1.15, taper: 0.1 }); for (const t of tips.slice(1)) line([[sx, sy], [(sx + t[0]) / 2 + 1, (sy + t[1]) / 2 - 2], t], { v: MID, w: 0.85 }); };
-  wing(-30, -8, [[-20, -52], [-4, -44], [2, -31], [0, -18]]);
-  const b = [[-44, -29], [-37, -22], [-33, -10], [-22, -4], [-10, 0], [-3, 8], [-9, 16], [-20, 17], [-25, 12.4], [-19, 13], [-12, 11], [-14, 6], [-26, 5], [-38, 2], [-45, -7], [-48, -19], [-53, -21], [-63, -17], [-65, -20], [-58, -26], [-52, -32], [-44, -29]]; fill(b); line(b, { w: 1.35, taper: 0.1 });
-  wing(-37, -8, [[-52, -56], [-38, -54], [-27, -45], [-23, -30]].map(([x, y]) => [x + 4, y]));
-  dot(-53, -27.4, 1.1); line([[-47, -31], [-41, -37]], { w: 1.1 }); line([[-51, -32], [-48, -38]], { w: 1 }); line([[-64, -19], [-58, -21]], { w: 0.8 });
-  line([[-20, 17], [-28, 20], [-27, 12]], { w: 1.2 }); line([[-38, 2], [-41, 9], [-46, 9.6]], { w: 1.2 }); line([[-41, 9], [-38, 11]], { w: 1 }); line([[-25, 5], [-26, 11], [-31, 12]], { w: 1.2 });
-  for (let i = 0; i < 5; i++) line([[-46 + i * 2.4, -16 + i * 4.2], [-41 + i * 2.4, -15.4 + i * 4]], { v: MID, w: 0.8 });
+  // a bat's wing: the arm up to the wrist, long fingers fanned from it, the skin hung in scallops between their tips
+  const wing = (sh, el, wr, tips, root) => {
+    const sk = [sh, el, wr, tips[0]];
+    [...tips, root].forEach((b, i, all) => { if (!i) return; const a = all[i - 1], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; for (const t of [0.25, 0.5, 0.75]) { const k = 0.34 * 4 * t * (1 - t) * 0.8; sk.push([a[0] + (b[0] - a[0]) * t + (wr[0] - mx) * k, a[1] + (b[1] - a[1]) * t + (wr[1] - my) * k]); } sk.push(b); });
+    fill(sk, 1, true); line([...sk.slice(3)], { sharp: true, w: 1, taper: 0.1 });
+    for (const t of tips.slice(1)) line([wr, [(wr[0] + t[0]) / 2 + (t[1] - wr[1]) * 0.07, (wr[1] + t[1]) / 2 - (t[0] - wr[0]) * 0.07], t], { v: MID, w: 0.9 });
+    line([sh, el, wr], { sharp: true, w: 1.9, taper: 0 }); line([wr, tips[0]], { w: 1.5 }); line([wr, [wr[0] - 2.5, wr[1] - 5]], { w: 1.1 });
+  };
+  // a limb or a body: a line with a thickness along it, inked both sides
+  const tube = (sp, R) => { const L = [], Q = []; sp.forEach(([x, y], i) => { const a = sp[Math.max(0, i - 1)], b = sp[Math.min(sp.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (-(b[1] - a[1]) / d) * R[i], ny = ((b[0] - a[0]) / d) * R[i]; L.push([x + nx, y + ny]); Q.push([x - nx, y - ny]); }); fill([...L, ...Q.slice().reverse()], 1); line(L, { w: 1.2, taper: 0.2 }); line(Q, { w: 1.2, taper: 0.2 }); return [L, Q]; };
+  wing([-27, -9], [-19, -25], [-10, -38], [[14, -52], [15, -35], [8, -21], [-2, -11]], [-15, -4]);
+  // the tail, looped round behind him to a spade; the hind leg; the body and the arched neck in one
+  tube([[-16, 4], [-6, 10], [2, 17], [-6, 21.5], [-20, 20.5], [-32, 21], [-42, 17]], [5, 3.6, 2.6, 2, 1.7, 1.3, 0.8]);
+  const sp = [[-41, 17], [-50, 19], [-45, 14], [-48, 8], [-39, 14]]; fill(sp, 1, true); line([...sp, sp[0]], { sharp: true, w: 1, taper: 0 });
+  const [back, belly] = tube([[-12, 5], [-19, 1], [-28, -1], [-36, -4], [-42, -12], [-43, -22], [-47, -30], [-54, -33]], [3.5, 6.4, 7.2, 6.4, 4.8, 3.7, 3.1, 2.8]);
+  const under = back[3][0] < belly[3][0] ? back : belly, top = under === back ? belly : back;
+  for (let i = 2; i < 6; i++) for (const t of [0, 0.5]) { const x = under[i][0] + (under[i + 1][0] - under[i][0]) * t, y = under[i][1] + (under[i + 1][1] - under[i][1]) * t, X = top[i][0] + (top[i + 1][0] - top[i][0]) * t, Y = top[i][1] + (top[i + 1][1] - top[i][1]) * t; line([[x, y], [x + (X - x) * 0.42, y + (Y - y) * 0.42 + 0.8]], { v: MID, w: 0.75 }); }
+  for (let i = 3; i < 7; i++) line([[top[i][0], top[i][1]], [top[i][0] + 4, top[i][1] - 2.6], [top[i][0] + 0.6, top[i][1] - 4.4]], { sharp: true, w: 0.95, taper: 0.1 });
+  const claw = (x, y) => { for (const d of [-3.4, -1.2, 1.2]) line([[x, y], [x + d - 1, y + 2.6]], { w: 0.95 }); };
+  tube([[-18, 3], [-22, 9], [-18, 13], [-22, 18]], [4.6, 3.2, 1.9, 1.4]); claw(-22, 18);
+  tube([[-35, 0], [-39, 7], [-36, 12], [-40, 17]], [3.6, 2.3, 1.6, 1.3]); claw(-40, 17);
+  // the head: brow, snout, an open jaw, swept horns, a breath of fire
+  const jaw = [[-52, -30], [-58, -26.6], [-65, -25.4], [-59, -29.4], [-54, -32]]; fill(jaw, 1, true); line(jaw, { sharp: true, w: 1.05, taper: 0.1 });
+  const hd = [[-49, -31], [-48, -36], [-52, -39.4], [-57, -38.6], [-61, -36], [-66, -35.4], [-68, -32.6], [-65, -31.4], [-59, -31.6], [-54, -31]]; fill(hd, 1, true); line([...hd, hd[0]], { sharp: true, w: 1.15, taper: 0 });
+  dot(-55.6, -35.6, 1); dot(-65.6, -33.8, 0.6); line([[-51, -39], [-45, -43], [-38, -43.5]], { w: 1.35 }); line([[-49, -36.5], [-43.5, -39], [-38, -38.4]], { w: 1.1 });
+  for (const x of [-64, -61.4, -58.8]) line([[x, -31.4], [x - 0.5, -29.6]], { w: 0.8 });
+  wing([-31, -8], [-33, -28], [-29, -44], [[-2, -58], [-3, -40], [-9, -25], [-15, -12]], [-20, -3]);
 };
-const rose = ({ line, fill, dot }) => {
+// (its colours by part, so the same rose is drawn in ink on the chart and in paint on the finished map)
+const ROSE_INK = { ring: INK, ring2: MID, tick: MID, lit: 1, edge: INK, p8: PALE, p4: MID, p1: INK, hub: INK, hub2: 1, crown: 1, crownEdge: INK };
+const ROSE_PAINT = { ring: 23, ring2: 22, tick: 23, lit: 25, edge: 20, p8: 22, p4: 27, p1: 26, hub: 20, hub2: 24, crown: 24, crownEdge: 20 };
+const roseIn = (C) => ({ line, fill, dot }) => {
   const ring = (r, o) => line(arc(0, 0, r, r, 0, 360, 72), { sharp: true, taper: 0, ...o });
-  ring(50, { w: 1.3 }); ring(46.5, { w: 0.7, v: MID }); ring(20, { w: 0.8, v: MID }); ring(17.6, { w: 0.7, v: MID });
-  for (let i = 0; i < 72; i++) if (i % 2) { const a = (i / 72) * TAU; line([[Math.cos(a) * 47.6, Math.sin(a) * 47.6], [Math.cos(a) * 49, Math.sin(a) * 49]], { w: 1.7, taper: 0, v: MID }); }
+  ring(50, { w: 1.3, v: C.ring }); ring(46.5, { w: 0.7, v: C.ring2 }); ring(20, { w: 0.8, v: C.ring2 }); ring(17.6, { w: 0.7, v: C.ring2 });
+  for (let i = 0; i < 72; i++) if (i % 2) { const a = (i / 72) * TAU; line([[Math.cos(a) * 47.6, Math.sin(a) * 47.6], [Math.cos(a) * 49, Math.sin(a) * 49]], { w: 1.7, taper: 0, v: C.tick }); }
   // the points: the short four first, each with a lit and an inked half
-  const pt = (a, R, w, v) => { const c = Math.cos(a), s = Math.sin(a), P = (r, o) => [c * r - s * o, s * r + c * o]; fill([[0, 0], P(w * 1.05, -w), P(R, 0)], 1, true); fill([[0, 0], P(w * 1.05, w), P(R, 0)], v, true); line([[0, 0], P(w * 1.05, -w), P(R, 0), P(w * 1.05, w), [0, 0]], { sharp: true, taper: 0, w: 0.85 }); };
-  for (let i = 0; i < 8; i++) pt((i + 0.5) * (TAU / 8), 30, 3.4, PALE);
-  for (let i = 0; i < 4; i++) pt((i + 0.5) * (TAU / 4), 41, 6, MID);
-  for (let i = 0; i < 4; i++) pt(i * (TAU / 4) - TAU / 4, i ? 57 : 60, 8, INK);
-  dot(0, 0, 3.4); dot(0, 0, 1.9, 1);
+  const pt = (a, R, w, v) => { const c = Math.cos(a), s = Math.sin(a), P = (r, o) => [c * r - s * o, s * r + c * o]; fill([[0, 0], P(w * 1.05, -w), P(R, 0)], C.lit, true); fill([[0, 0], P(w * 1.05, w), P(R, 0)], v, true); line([[0, 0], P(w * 1.05, -w), P(R, 0), P(w * 1.05, w), [0, 0]], { sharp: true, taper: 0, w: 0.85, v: C.edge }); };
+  for (let i = 0; i < 8; i++) pt((i + 0.5) * (TAU / 8), 30, 3.4, C.p8);
+  for (let i = 0; i < 4; i++) pt((i + 0.5) * (TAU / 4), 41, 6, C.p4);
+  for (let i = 0; i < 4; i++) pt(i * (TAU / 4) - TAU / 4, i ? 57 : 60, 8, C.p1);
+  dot(0, 0, 3.4, C.hub); dot(0, 0, 1.9, C.hub2);
   // north wears a crown
-  const c = [[-7, -62], [-8.6, -72], [-4, -67.6], [0, -75], [4, -67.6], [8.6, -72], [7, -62], [-7, -62]]; fill(c, 1, true); line(c, { sharp: true, taper: 0, w: 1.2 }); dot(-8.6, -72.6, 1.3); dot(0, -75.6, 1.5); dot(8.6, -72.6, 1.3);
+  const c = [[-7, -62], [-8.6, -72], [-4, -67.6], [0, -75], [4, -67.6], [8.6, -72], [7, -62], [-7, -62]]; fill(c, C.crown, true); line(c, { sharp: true, taper: 0, w: 1.2, v: C.crownEdge }); for (const [x, y, r] of [[-8.6, -72.6, 1.3], [0, -75.6, 1.5], [8.6, -72.6, 1.3]]) dot(x, y, r, C.crownEdge);
 };
 const ART = {   // name: [w, h, anchor x, anchor y, draw]
   h0: [44, 20, 22, 17, hill(19, 13, 0)], h1: [60, 24, 30, 21, hill(27, 17, 1)], h2: [32, 15, 16, 12, hill(13, 9, 0.5)],
@@ -212,7 +235,7 @@ const ART = {   // name: [w, h, anchor x, anchor y, draw]
   x0: [30, 30, 15, 26, dead(1)], x1: [30, 30, 15, 26, dead(-1)], b0: [42, 18, 21, 15, barrow],
   c0: [48, 46, 24, 40, tower], c1: [38, 28, 19, 22, poplars], c2: [40, 20, 20, 9, plough],
   w0: [34, 10, 17, 6, wave(3)], w1: [16, 10, 8, 6, wave(1)], w2: [22, 10, 11, 4, ripple],
-  serpent: [122, 54, 60, 40, serpent], whale: [84, 48, 40, 38, whale], ship: [48, 50, 24, 41, ship], drake: [138, 84, 70, 60, drake], rose: [126, 142, 63, 81, rose, 0.2],
+  serpent: [122, 54, 60, 40, serpent], whale: [84, 48, 40, 38, whale], ship: [48, 50, 24, 41, ship], drake: [138, 84, 70, 60, drake], rose: [126, 142, 63, 81, roseIn(ROSE_INK), 0.2],
 };
 const PLATES = {};
 const plateOf = (n, px) => (PLATES[n + px] ??= plate(px, ...ART[n]));
@@ -275,7 +298,7 @@ function survey(coast, land) {
 }
 
 // ---- one tile of the chart ----
-const KEEP = 26, CHARTS = new Map();
+const KEEP = 10, CHARTS = new Map();
 const EDGE = 9;   // the sheet's own ragged edge, in from the map's
 function chartFor(px, x0, y0, S, coast, land) {
   const key = `${px}|${x0}|${y0}`; let t = CHARTS.get(key);
@@ -376,7 +399,8 @@ function rags(t, px, x0, y0, S) {
   }
   for (let j = Math.floor(y0 / CELL) - 1; j * CELL < y0 + side + CELL; j++) for (let i = Math.floor(x0 / CELL) - 1; i * CELL < x0 + side + CELL; i++) {
     const k = j * 211 + i; if (hash(k, 21) > 0.5) continue;
-    const R = 0.9 + 5.6 * hash(k, 22) ** 2.6, cx = (i + hash(k, 23)) * CELL, cy = (j + hash(k, 24)) * CELL, m = (R + 5) * 1.3;
+    const R = 0.9 + 5.6 * hash(k, 22) ** 2.6; if (R < 1.9) continue;   // (smaller ones read as green specks)
+    const cx = (i + hash(k, 23)) * CELL, cy = (j + hash(k, 24)) * CELL, m = (R + 5) * 1.3;
     for (let y = Math.max(0, Math.floor((cy - m - y0) * px)); y < Math.min(S, (cy + m - y0) * px); y++) for (let x = Math.max(0, Math.floor((cx - m - x0) * px)); x < Math.min(S, (cx + m - x0) * px); x++) {
       const wx = x0 + (x + 0.5) / px - cx, wy = y0 + (y + 0.5) / px - cy, o = y * S + x, d = Math.hypot(wx, wy) * (1 + 0.22 * noise(Math.atan2(wy, wx) * 1.4 + k, k * 0.37)), D = Math.min(250, d * 12);
       if (D - R * 12 < bd[o] - br[o] * 1.0 || bd[o] === 255) { bd[o] = D; br[o] = R * 12; }
@@ -385,15 +409,39 @@ function rags(t, px, x0, y0, S) {
   return Object.assign(t, { rag, grain, bd, br });
 }
 
+// ---- the compass rose, painted: it stays on the finished map (owner, 2026-12-21: "leave the compass rose even after discovered") ----
+// drawn on the real map at the very spot the chart inks it, so the paint reaching it simply colours it in
+const ROSE_COLS = { 20: "#0c1424", 22: "#a87c34", 23: "#dcb04c", 24: "#f6d878", 25: "#f0e4c4", 26: "#2b4c8e", 27: "#4a72b8" };
+const PAINTED = {};
+export function drawRose(g, z, ox, oy, px) {
+  const [w, h, ax, ay] = ART.rose;
+  if (ox + (ROSE[0] + w) * z < 0 || oy + (ROSE[1] + h) * z < 0 || ox + (ROSE[0] - w) * z > g.canvas.width || oy + (ROSE[1] - h) * z > g.canvas.height) return;
+  const r = (PAINTED[px] ??= (() => {
+    const p = plate(px, w, h, ax, ay, roseIn(ROSE_PAINT), 0.2), cv = document.createElement("canvas"); cv.width = p.W; cv.height = p.H;
+    const c = cv.getContext("2d"), im = c.createImageData(p.W, p.H), o = new Uint32Array(im.data.buffer);
+    for (let i = 0; i < o.length; i++) if (p.a[i]) { const s = ROSE_COLS[p.a[i]]; o[i] = pack([1, 3, 5].map((k) => parseInt(s.slice(k, k + 2), 16))); }
+    c.putImageData(im, 0, 0);
+    return { cv, p };
+  })());
+  const k = z / px, x = Math.round(ox + (Math.round(ROSE[0] * px) - r.p.ax) * k), y = Math.round(oy + (Math.round(ROSE[1] * px) - r.p.ay) * k);
+  g.imageSmoothingEnabled = z < px * 1.05;
+  g.drawImage(r.cv, x, y, Math.round(r.p.W * k), Math.round(r.p.H * k));
+}
+
 export default {
-  reach: 26,
-  paint(ctx, { x0, y0, px, S, F, coast, land }) {
+  name: "chart", reach: 26,
+  // what stands in for a hidden tile for a frame or two while it is being drawn
+  blank: "#ddc293",
+  warm(coast, land) { if (!GUESS) survey(coast, land); },
+  drop() { CHARTS.clear(); },
+  paint(ctx, env) { ctx.putImageData(this.picture(env), 0, 0); },
+  picture({ x0, y0, px, S, F, coast, land }) {
     const t = chartFor(px, x0, y0, S, coast, land), { idx, paper } = t;
-    const im = ctx.createImageData(S, S), out = new Uint32Array(im.data.buffer);
+    const im = new ImageData(S, S), out = new Uint32Array(im.data.buffer);
     // the distance to discovered land, on a 4-px grid
     const q = 4, gn = S / q + 1, f = new Float32Array(gn * gn); let lo = 1e9;
     for (let j = 0; j < gn; j++) for (let i = 0; i < gn; i++) { const v = F(x0 + (i * q) / px, y0 + (j * q) / px); f[j * gn + i] = v; if (v < lo) lo = v; }
-    if (lo > AHEAD + 10) { for (let i = 0; i < out.length; i++) if (idx[i]) out[i] = LUT[idx[i]]; ctx.putImageData(im, 0, 0); return; }
+    if (lo > AHEAD + 10) { for (let i = 0; i < out.length; i++) if (idx[i]) out[i] = LUT[idx[i]]; return im; }
     rags(t, px, x0, y0, S);
     const { rag, grain, bd, br } = t, rim = px === 1 ? 1.9 : 1.25, X0 = Math.round(x0 * px), Y0 = Math.round(y0 * px);
     const deep = pack([20, 40, 52], 142), edge = pack([24, 48, 58], 112), tide = pack([34, 42, 56], 74), soft = pack([26, 32, 48], 84);
@@ -424,6 +472,6 @@ export default {
         if (alpha) out[o] = wet ? pack(WATER, alpha * 0.8) : pack(RGB[i], alpha);
       }
     }
-    ctx.putImageData(im, 0, 0);
+    return im;
   },
 };

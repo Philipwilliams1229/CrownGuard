@@ -907,9 +907,11 @@ actions.js `buildableAt`).
   The scripts use playwright-core; `CHROME=<path>` names the browser, `BASE=` the server.
 - **Positions are as DRAWN:** the land is painted lifted by its height, so a stop in the hills sits up to 17 units above its
   layout position. Always take them from mapLayout.js.
-- **Undiscovered land** opens patch by patch (mapVeil.js); its look is being chosen (CLAUDE.md). The clouds, for now: opaque heaps, white and lavender, lit from the upper left, overlapping into one cover with
-  no land showing through; tone follows the cover's own hills (sunny slope, shaded lee), small heaps along a border. The
-  Citadel's oval stays clear. Never one flat grey veil, never a cloud with a straight cut side.
+- **Undiscovered land** is the mapmaker's chart (mapChart.js): parchment, brown pen, a dashed guessed coast, guessed hills and
+  woods, sea beasts, folds and cup rings; every piece is pen lines on a flat paper fill, never shaded. Discovered land meets it
+  as paint does paper: a ragged wet edge, darker at the rim, a few blots beyond (none under 1.9 units: they read as specks).
+  The compass rose stands on both, inked or painted. A won patch goes on in brush strokes (mapVeil.js): bristles about 4 units
+  wide (finer ones read as scratches), wet pigment never near-black, the ink showing through the wash until it dries.
 - **The crown's colours:** royal blue #132346 #1f396b #26447e #2f549b #3f6abb with gold, the crown as the charge.
 - **Over it** (CampaignMap.jsx, an SVG in map units): the walked road in gold (a boat's leg in dots), flags, shields, stars,
   ribbons. A new chapter's ribbon goes in `BANNER_AT`, over sea, clear of the top right corner (the buttons).

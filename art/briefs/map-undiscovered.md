@@ -48,7 +48,7 @@ example (today's look, `.shots/veil_today.png`: far view with 0, 6 and 22 levels
 
 ## Look at your work
 `sh .shots/veil.sh <job> ...` (several jobs at once; ~6 s) -> `.shots/veil_<name>.png`. Name yours `<x>_...`.
-job = `veil,won,w,h,dpr,name,view[,t0:t1:n]`, view = `far` | `near` | `x:y:zoom`; `t0:t1:n` = frames of the last won level's patch opening (prints ms a step).
+job = `won,w,h,dpr,name,view[,t0:t1:n]`, view = `far` | `near` | `x:y:zoom`; `t0:t1:n` = frames of the last won level's patch opening (prints ms a step).
 The set to judge by: `<x>,0,900,700,1,<x>_f0,far` `<x>,6,900,700,1,<x>_f6,far` `<x>,22,900,700,1,<x>_f22,far` `<x>,48,900,700,1,<x>_f48,far`
 `<x>,6,1180,820,2,<x>_n6,near` `<x>,18,1180,820,2,<x>_n18,near` `<x>,6,844,390,3,<x>_open,near,0:1:6`. Wins 0-14 are the Greenwood (lower and left),
 15-29 the frozen north, 30-44 the fen (south), 45-59 the crownlands (middle). LOOK at every picture (Read it, crop with `magick`).
@@ -60,3 +60,6 @@ named plainly ("NOT CHECKED" / "BLOCKED" where true). Budget: about 50 tool call
 
 ## Log
 - 2026-12-21: round 1, three artists (A Opus, B Opus, C Fable).
+- 2026-12-21: the owner picked A, the mapmaker's chart ("mapmaker is sick"), the compass rose to stay after discovery. In the game as
+  `src/ui/mapChart.js`; B, C and the clouds were removed (they are in git history at d9c8409e). `?veil=` is gone with them.
+- 2026-12-22: a won patch is painted in with watercolour strokes; the volcano isle stays undiscovered.

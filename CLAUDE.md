@@ -896,14 +896,21 @@ Bay filled with the old wood) IS the campaign map. Pending the owner's look on a
 - **Changing the map:** style guide, "The campaign map".
 - **The map opens level by level** (owner, 2026-12-21: "the first mission would clear that area, and then as the player advances
   to the next level, the clouds ( or whatever) clear from the map"): `src/ui/mapVeil.js`. Each level owns a patch (the country
-  nearest its stop and road, inside its chapter's land); winning it opens the patch (`opening`, 1.7 s after March On), the next
-  stop has a small clearing, every other stop is hidden (`inSight`). The Citadel's oval is always clear ("that is where the
-  game will start in the story"). What the hidden land LOOKS like is a painter, `{ reach, paint(ctx, env) }`, tiled and cached.
-- **The look of undiscovered land is being chosen** (concept round 1, brief `art/briefs/map-undiscovered.md`, private Artifact
-  "Crownguard undiscovered map concepts", slug 825f22f3-f950-4c13-8aa8-0e1ce2d9e318): A the mapmaker's chart
-  (`concept/veil-a.js`), B the long night (`veil-b.js`), C the torn map (`veil-c.js`), D the clouds (in the game now,
-  worldMap.js `cloudCover`; `art/map-clouds/` -> `scripts/build-map-clouds.mjs`). `?veil=a` shows one in the real game (dev only);
-  pictures: `scripts/veil-shot.cjs`. AWAITING THE PICK; then move it into src/ui/, drop the others and the clouds' files.
+  nearest its stop and road, inside its chapter's land); winning it opens the patch, the next stop has a small clearing, every
+  other stop is hidden (`inSight`). The Citadel's oval is always clear ("that is where the game will start in the story").
+  **The volcano isle stays undiscovered** even with all 60 won (owner, 2026-12-22: "for now"): `UNKNOWN` in mapVeil.js, the
+  sheet's upper left corner; delete it when its zone comes.
+- **Undiscovered land is the mapmaker's chart** (owner's pick of four, 2026-12-21: "mapmaker is sick"; round 1, brief
+  `art/briefs/map-undiscovered.md`, Artifact "Crownguard undiscovered map concepts"): `src/ui/mapChart.js`, a painter
+  `{ name, reach, blank, warm, drop, picture(env), paint(ctx, env) }`, tiled and cached by mapVeil.js. **The compass rose never
+  leaves** ("leave the compass rose even after discovered"): inked on the chart, the same drawing in paint on the finished map
+  (`drawRose`, under the chart, so discovery colours it in).
+- **A won patch is painted in with watercolour strokes** (owner, 2026-12-22: "like watercolor strokes kinda that fill in"):
+  mapVeil.js "a won patch, painted in" (`PAINT_MS` 2.5 s): broad strokes back and forth across the march, each further toward the
+  next stop; wet pigment, then a thin wash with the ink showing, then full colour. The camera follows the brush; the road then
+  runs out to the next stop and its shield and name spring up (CampaignMap.jsx `hidden` / `late`, `Pop`, `.cg-run`). Worked out
+  in slices behind the victory card (`readyWin`, worldMap.js); given back after 90 s if the map is not opened. Reduced motion
+  skips it. Pictures: `scripts/veil-shot.cjs` (`t0:t1:n` in ms). 1-8 ms a frame on the dev Mac; never seen on a phone.
 - **Blue is the good guys' colour** (owner, same day; it was red): the map's flags, level ribbons and open shields wear Sir
   Aldric's royal blue and gold, and their symbol is the crown on his shield (markerArt.js `BLUE`, `CROWN`). Boss stops keep
   the skull, chapter ribbons their own colours.

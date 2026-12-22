@@ -8,7 +8,8 @@
 // is CampaignMap.jsx. Nothing here is painted at run time, so the map opens at once.
 
 import { LEVELS as ALL_LEVELS } from "../data/campaign.js";
-import { drawVeil } from "./mapVeil.js";
+import { drawVeil, warmVeil, dropVeil, readyPatch } from "./mapVeil.js";
+import chart, { drawRose } from "./mapChart.js";
 import { ROAD_LINES } from "./mapRoads.js";
 import { hash } from "../render/paint.js";
 import { canvasFont, typeEpoch } from "./fonts.js";
@@ -50,9 +51,9 @@ const trim = () => {
 };
 const coarse = () => { const out = []; for (let r = 0; r < Math.ceil(MAP.h / TILE); r++) for (let c = 0; c < Math.ceil(MAP.w / TILE); c++) out.push(tile(1, c, r)); return out; };
 // the title screen asks for the coarse picture (a few hundred kB) so the map opens at once
-export function warmMap() { coarse(); lands(); sheet(); }
+export function warmMap() { coarse(); lands(); }
 
-// ---- the land not discovered yet (mapVeil.js knows what is hidden; the painter here draws it) ----
+// ---- the land not discovered yet (mapVeil.js knows what is hidden; mapChart.js draws it) ----
 let LANDS = null;
 function lands() {
   if (LANDS) return LANDS;
@@ -63,88 +64,23 @@ function lands() {
     const d = c.getImageData(0, 0, w, h).data, px = new Uint8Array(w * h);
     for (let i = 0; i < px.length; i++) px[i] = d[i * 4];
     Object.assign(LANDS, { w, h, px, im: null }); landed();
+    setTimeout(() => warmVeil(px, chart), 60);
   };
   LANDS.im.onerror = () => { LANDS = null; };
   LANDS.im.src = url("lands.png");
   return LANDS;
 }
-// The clouds themselves: four banks drawn in the game's own (PixelLab) style, 128 px squares side by side, their real
-// boxes inside those squares below; laid at CLOUD_PX art px a unit (the flags' own pixel size).
-const CLOUD_PX = 2.42, CLOUDS = [[0, 0, 128, 128], [128, 0, 128, 128], [256, 0, 128, 128], [384, 0, 128, 128]];
-let SHEET = null;
-const sheet = () => {
-  if (SHEET) return SHEET;
-  const im = new Image(), S = (SHEET = { im, ok: false });
-  // the same four in five tones, sunlit crest to deep hollow
-  im.onload = () => {
-    S.tones = ["#ffffff", "#eef0fb", "#d9def4", "#c0c8e8", "#a6b0d8"].map((col) => {
-      const cv = document.createElement("canvas"); cv.width = im.width; cv.height = im.height;
-      const c = cv.getContext("2d"); c.drawImage(im, 0, 0); c.globalCompositeOperation = "multiply"; c.fillStyle = col; c.fillRect(0, 0, cv.width, cv.height);
-      c.globalCompositeOperation = "destination-in"; c.drawImage(im, 0, 0);
-      return cv;
-    });
-    S.ok = true; landed();
-  };
-  im.onerror = () => { SHEET = null; };
-  im.src = url("clouds.webp");
-  return S;
-};
-// the clouds: a heap every few steps, so they overlap into one cover; small ones along the edge of discovered country
-const hill = (x, y) => { x += Math.sin(y / 61) * 26; y += Math.sin(x / 83) * 20; return Math.sin(x / 39) * Math.sin(y / 29 + 1) + 0.6 * Math.sin(x / 21 + y / 34); };
-const shade = (x, y) => (hill(x + 9, y + 9) - hill(x - 9, y - 9)) * 1.05 - hill(x, y) * 0.45;   // + in shadow
-const cloudCover = {
-  name: "clouds", reach: 30,
-  paint(g, { x0, y0, px, S, F, coast }) {
-    const C = sheet(), n2 = S >> 1, im = g.createImageData(n2, n2);
-    for (let y = 0; y < n2; y++) for (let x = 0; x < n2; x++) {
-      const X = x0 + (x * 2 + 1) / px, Y = y0 + (y * 2 + 1) / px, f = F(X, Y);
-      if (f > 0) im.data.set([104, 116, 150, Math.min(1, f / 26) * Math.max(0, Math.min(1, 1 + coast(X, Y) / 13)) * 225], (y * n2 + x) * 4);
-    }
-    const cv = document.createElement("canvas"); cv.width = cv.height = n2; cv.getContext("2d").putImageData(im, 0, 0);
-    g.drawImage(cv, 0, 0, S, S);
-    if (!C.ok) return false;
-    g.imageSmoothingEnabled = px < 2;
-    const puffs = [], side = S / px;
-    for (let row = Math.max(0, Math.floor((y0 - 70) / 20)); row * 20 - 4 < Math.min(MAP.h + 10, y0 + side + 70); row++) for (let gx = Math.max(0, Math.floor((x0 - 90) / 40) * 40); gx < Math.min(MAP.w, x0 + side + 90); gx += 40) {
-      const gy = row * 20 - 4, k = Math.round(gx * 13 + gy * 7), x = gx + (hash(k, 1) - 0.5) * 22 + (row & 1 ? 20 : 0), y = gy + (hash(k, 2) - 0.5) * 12, sea = -coast(x, y);
-      if (sea > 7) continue;
-      const big = Math.min(1.05 + hash(k, 5) ** 2 * 0.95 + Math.max(0, hill(x, y)) * 0.25, (F(x, y) - 3) / 24, 1.2 + (40 - Math.max(0, sea)) * 0.02);
-      const n = big < 0.9 && hash(k, 4) < 0.4 ? 1 : [0, 2, 3][Math.floor(hash(k, 7) * 3)];   // (the one of many small bobbles only where it is small)
-      if (big > 0.3) puffs.push([x, y, n, big, Math.max(0, Math.min(4, Math.round(1.5 + shade(x, y) * 1.3 + (hash(k, 8) - 0.5) * 0.4)))]);
-    }
-    puffs.sort((p, q) => p[1] - q[1]);
-    for (const [X, Y, n, big, tone] of puffs) {
-      const [sx, sy, sw, sh] = CLOUDS[n], k = (px / CLOUD_PX) * big, w = Math.round(sw * k), h = Math.round(sh * k);
-      g.drawImage(C.tones[tone], sx, sy, sw, sh, Math.round(X * px - w / 2) - Math.round(x0 * px), Math.round(Y * px - h * 0.55) - Math.round(y0 * px), w, h);
-    }
-  },
-};
-let COVER = cloudCover;
-// (dev only) ?veil=<x> draws concept/veil-<x>.js instead: the concept round of 2026-12-21, art/briefs/map-undiscovered.md
-if (import.meta.env?.DEV && typeof location !== "undefined") {
-  const v = new URLSearchParams(location.search).get("veil");
-  if (/^[\w-]+$/.test(v || "") && v !== "clouds") { COVER = null; import(/* @vite-ignore */ `/concept/veil-${v}.js`).then((m) => { COVER = { name: v, ...m.default }; landed(); }); }
-}
-// the real map's own picture of one square of country (for a painter that wants it); false while tiles are still landing
-function basePicture(g, px, x0, y0, S) {
-  let all = true;
-  for (const p of px === 1 ? [1] : [1, px]) {
-    const s = TILE / p, k = px / p; all = true;
-    for (let r = Math.floor(y0 / s); r * s < Math.min(MAP.h, y0 + S / px); r++) for (let c = Math.floor(x0 / s); c * s < Math.min(MAP.w, x0 + S / px); c++) {
-      const t = tile(p, c, r);
-      if (t.ok) { g.imageSmoothingEnabled = false; g.drawImage(t.im, (c * s - x0) * px, (r * s - y0) * px, t.im.width * k, t.im.height * k); } else all = false;
-    }
-  }
-  return all;
-}
+// a level was just won: its patch's painting is made ready behind the victory card, at the sharpness the map was last seen at
+let LAST_PX = 0;
+export function readyWin(id, progress) { const L = lands(); if (LAST_PX && L?.px) readyPatch(id, L.px, progress, chart, LAST_PX); }
 
 // ---- the window onto it ----
-// makeLand(canvas, again): `draw(view, cam, progress, opening)` paints (opening { id, t }: the patch of a level just won, part way open); `again()` is called when a picture lands and a redraw would show more.
+// makeLand(canvas, again): `draw(view, cam, progress, opening)` paints (opening { id, ms }: the patch of a level just won, being painted in: mapVeil.js); `again()` is called when a picture lands and a redraw would show more.
 export function makeLand(canvas, again) {
   const g = canvas.getContext("2d", { alpha: false });
   WAIT.add(again);
   return {
-    stop() { WAIT.delete(again); },
+    stop() { WAIT.delete(again); if (!WAIT.size) dropVeil(chart); },
     // true once there is something to see
     draw(v, cam, progress, opening = null) {
       const dpr = Math.min(3, window.devicePixelRatio || 1), cw = Math.round(v.w * dpr), chh = Math.round(v.h * dpr);
@@ -168,6 +104,7 @@ export function makeLand(canvas, again) {
         return all;
       };
       const best = PXS.find((px) => px >= z * 0.8) || 4;
+      LAST_PX = best;
       const base = coarse().every((t) => t.ok);
       // (the coarse picture first, unless the sharp one covers everything)
       if (best === 1) lay(1);
@@ -190,7 +127,9 @@ export function makeLand(canvas, again) {
         });
       }
       const L = lands();
-      if (L?.px && COVER) drawVeil(g, { z, ox, oy, cw, ch: chh, best }, { px: L.px, progress, opening, painter: COVER, base: basePicture });
+      drawRose(g, z, ox, oy, best);
+      if (L?.px && !drawVeil(g, { z, ox, oy, cw, ch: chh, best }, { px: L.px, progress, opening, painter: chart })) again();
+      if (!L?.px) return false;   // (never the bare map before we know what is hidden)
       trim();
       return base;
     },
