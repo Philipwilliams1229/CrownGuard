@@ -109,12 +109,12 @@ export const CHAPTERS = [
       },
       {
         id: "ravenscar", name: "Ravenscar", realm: "ravenscar", labelAbove: true,
-        window: { from: 8, to: 27, count: 25, waves: GW.ravenscar, tough: 1.25 }, gold: 1000,
+        window: { from: 8, to: 27, count: 25, waves: GW.ravenscar, tough: 1.35 }, gold: 1000,
         blurb: "The high ridge over the vale, boulders and ravens. The road climbs in long switchbacks — and every one of them is in bowshot of the next.",
       },
       {
         id: "blackbriar", name: "Blackbriar", realm: "blackbriar",
-        window: { from: 9, to: 29, count: 25, waves: GW.blackbriar, tough: 1.25 }, gold: 850,
+        window: { from: 9, to: 29, count: 25, waves: GW.blackbriar, tough: 1.4 }, gold: 850,
         blurb: "The deep wood the goblins came out of. The road coils blind between the trunks; you will hear the trolls before you see them.",
       },
       {

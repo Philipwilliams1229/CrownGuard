@@ -66,9 +66,9 @@ W.gw2 = `
 58 goblin > 30 wolf
 76 bat | 62 bat
 34 orc > 42 wolf
-102 goblin > 24 bat
-52 orc > 36 bat
-44 orc > 76 goblin | 48 wolf, 44 bat`;
+84 goblin > 20 bat
+42 orc > 30 bat
+32 orc > 60 goblin | 38 wolf, 34 bat`;
 
 // 3. Gullwick Sands: things that run. Wolf packs, and the first boar riders.
 W.gullwick = `
@@ -400,10 +400,10 @@ W.gw5 = `
 78 armored > 172 orc, 1 necro
 378 goblin + 2 hobgoblin
 140 boarrider, 146 orc
-38 troll + 6 shaman > 116 armored
+28 troll + 5 shaman > 88 armored
 394 goblin, 2 necro
 48 bat > 268 wolf
-92 armored + 6 shaman > 166 orc
+68 armored + 4 shaman > 132 orc
 112 goblin > 50 bat
 26 troll > 388 goblin, 1 necro
 82 armored > 174 orc | 162 goblin + 2 hobgoblin
@@ -412,7 +412,7 @@ W.gw5 = `
 24 troll + 4 shaman > 70 armored
 42 bat > 80 wolf | 14 boarrider
 304 goblin + 2 hobgoblin, 2 necro | 42 armored > 94 orc
-4 troll + 2 shaman > 18 armored | 150 goblin + 1 hobgoblin, 2 necro | 32 orc > 18 bat > 72 wolf`;
+6 troll + 3 shaman > 30 armored | 270 goblin + 1 hobgoblin, 2 necro | 56 orc > 24 bat > 110 wolf`;
 
 // ms between heads: a small group keeps its stride, a crowd packs in (never a solid wall)
 const STRIDE = { goblin: 480, wolf: 420, bat: 400, orc: 720, boarrider: 850, armored: 850, troll: 1900, shaman: 4200, hobgoblin: 5000, necro: 5000 };
