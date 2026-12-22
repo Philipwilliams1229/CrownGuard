@@ -47,7 +47,8 @@ import { FONT, HEAD, MAP as MAP_FONT } from "./theme.js";
 import { PARCH, woodBtn, goldBtn, frame } from "./frames.js";
 import Studs from "./Studs.jsx";
 import { CastleIcon, LockIcon } from "./hud/icons.jsx";
-import { MAP, LEVELS as PLACED, ROADS, makeLand, labelBox, LABEL_FONT, BANNER_AT, CITADEL } from "./worldMap.js";
+import { MAP, LEVELS as PLACED, ROADS, makeLand, labelBox, LABEL_FONT, BANNER_AT } from "./worldMap.js";
+import { inSight } from "./mapVeil.js";
 
 const INK = "#10131a";
 const LINE = "#241a26";
@@ -156,8 +157,9 @@ const symRects = (pix) => {
   return rects;
 };
 const SHIELD_KINDS = ["open", "boss", "shut", "bossShut"];
-// a stop shows once its chapter is reached (the rest lie under cloud); the Citadel always does: the story starts there
-const inSight = (lv, progress) => lv.id === CITADEL || isUnlocked(lv.chapter.levels[0].id, progress);
+// a wisp shows once the fen's stop nearest it is won (none float over undiscovered land)
+const wispLit = (x, y, progress) => !!progress.cleared[PLACED.filter((l) => l.chapter.id === "hollow").reduce((a, l) => (Math.hypot(l.pos[0] - x, l.pos[1] - y) < Math.hypot(a.pos[0] - x, a.pos[1] - y) ? l : a)).id];
+const OPEN_MS = 1700;   // a won level's country opening
 function MarkerSymbols() {
   const flags = Array.from({ length: FLAG_FRAMES }, (_, f) => flagPixels(FLAG_STYLE, f));
   const fp = flags[0];
@@ -342,6 +344,8 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
 
   // The land (worldMap.js): `painted` once its coarse picture is in.
   const landRef = useRef(null), land = useRef(null), progRef = useRef(progress);
+  // the patch of the level just won, still shut when the map opens on it (mapVeil.js)
+  const opening = useRef(arrive && progress.cleared[arrive.from] ? { id: arrive.from, t: 0 } : null);
   progRef.current = progress;
 
   // ---- the camera over the continent ----
@@ -364,7 +368,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     if (!el || !v || !c) return;
     const tx = Math.round(v.w / 2 - (c.x - MAP.x) * c.z), ty = Math.round(v.h / 2 - (c.y - MAP.y) * c.z);
     el.style.transform = `translate(${tx}px, ${ty}px) scale(${c.z})`;
-    if (land.current?.draw(v, c, progRef.current)) setPainted(true);
+    if (land.current?.draw(v, c, progRef.current, opening.current)) setPainted(true);
   };
   // the land's canvas (a new one with each layout); a tile landing redraws it on the next frame
   useLayoutEffect(() => {
@@ -421,17 +425,31 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, mode]);
   // a level won since the map was last open: once the land is painted, the
-  // camera travels the road from the old front line to the new one
+  // camera travels the road from the old front line to the new one (after its country has mostly opened)
   useEffect(() => {
     if (!painted || !journey.current || !vRef.current) return;
     const [x, y] = journey.current, v = vRef.current, c = cam.current;
     journey.current = null;
     const px = Math.hypot(x - c.x, y - c.y) * c.z;
-    const id = setTimeout(() => flyTo(x, y, closeZ(v), clamp(700 + px * 1.3, 900, 2400), clamp(px / (v.w * 3), 0, 0.4)), 350);
+    const id = setTimeout(() => flyTo(x, y, closeZ(v), clamp(700 + px * 1.3, 900, 2400), clamp(px / (v.w * 3), 0, 0.4)), opening.current ? 1100 : 350);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [painted, view]);
   useEffect(() => () => stop(), []);
+  // ...then it opens, out from its flag, while the camera sets off (OPEN_MS, in steps: each one paints the edge again)
+  useEffect(() => {
+    if (!painted || !opening.current) return;
+    let raf = 0; const t0 = performance.now() + 150, { id } = opening.current;
+    const step = (now) => {
+      const t = clamp((now - t0) / OPEN_MS, 0, 1), q = Math.round((1 - (1 - t) ** 1.7) * 20) / 20;
+      if (q !== opening.current?.t) { opening.current = t < 1 ? { id, t: q } : null; apply(); }
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => { cancelAnimationFrame(raf); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [painted]);
+  if (import.meta.env.DEV) Object.assign(window, { __cgOpening: (o) => { opening.current = o; apply(); }, __cgLook: (x, y, z) => { stop(); setCam({ x, y, z }); syncFar(); } });   // (labs hold a patch part open)
 
   // Gestures. Pointers are followed on the window, so a drag may leave the
   // map; a drag that moved is not a tap, so it selects nothing.
@@ -597,8 +615,8 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
             <MarkerSymbols />
             {CHAPTERS.map((ch) => <g key={ch.id} data-ch={ch.id}><Banner ch={ch} open={isUnlocked(ch.levels[0].id, progress)} k={farK > 1 ? 2 : 1} /></g>)}
 
-            {/* will-o'-wisps drifting over the fen, once the war gets there */}
-            {isUnlocked("hl1", progress) && WISPS.map(([x, y, d], i) => (
+            {/* will-o'-wisps drifting over the fen, each once its bit of country is won */}
+            {WISPS.map(([x, y, d], i) => wispLit(x, y, progress) && (
               <g key={i} style={{ pointerEvents: "none" }} shapeRendering="crispEdges">
                 <animateTransform attributeName="transform" type="translate" values={`0 0; ${i % 2 ? 2 : -2} -2.5; 0 0`} dur={`${3 + (i % 3)}s`} begin={`${d}s`} repeatCount="indefinite" />
                 <rect x={x - 1.4} y={y - 1.4} width="2.8" height="2.8" fill="#9ae8b0" opacity="0.35">

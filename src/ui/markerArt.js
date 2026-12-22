@@ -119,19 +119,6 @@ const CROWN = [
   "ddddddddddd",
   "xxxxxxxxxxx",
 ];
-const CROWN_BIG = [
-  ".......xx.......",
-  "x......xx......x",
-  "xx....xxxx....xx",
-  "xxx...xxxx...xxx",
-  "xxxx.xxxxxx.xxxx",
-  "xxxxxxxxxxxxxxxx",
-  "xxxxxxxxxxxxxxxx",
-  "xxxxxxxxxxxxxxxx",
-  "dddddddddddddddd",
-  "xxxxxxxxxxxxxxxx",
-  "xxxxxxxxxxxxxxxx",
-];
 const gild = (ch, i, j, w, h) => (ch === "d" ? GOLD[1] : j === h - 1 ? GOLD[2] : i + j < w * 0.55 ? GOLD[5] : i > w * 0.72 ? GOLD[3] : GOLD[4]);
 
 // The won level's flag: a swallowtail in the crown's royal blue, gold edged, a gold crown on it.
@@ -254,7 +241,7 @@ export function shieldPixels(style = 1, kind = "open") {
     for (const tx of [cx - 3, cx - 1, cx + 1]) put(g, tx, 21, hole, "charge");
   } else if (lit) {
     // the crown (it was a sword until 2026-12-21)
-    CROWN_BIG.forEach((row, j) => [...row].forEach((ch2, i) => { if (ch2 !== ".") put(g, cx - 8 + i, 9 + j, gild(ch2, i, j, 16, 11), "charge"); }));
+    CROWN.forEach((row, j) => [...row].forEach((ch2, i) => { if (ch2 !== ".") put(g, cx - 6 + i, 11 + j, gild(ch2, i, j, 11, 8), "charge"); }));
   } else {
     // a padlock
     const lock = ["#4a4656", "#625e6e", "#7e7a88", "#9a96a2", "#b4b0bc"];

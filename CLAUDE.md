@@ -894,12 +894,16 @@ Bay filled with the old wood) IS the campaign map. Pending the owner's look on a
   long first open is gone (mapArt.js and check-map-water.mjs are deleted). Chapters not reached lie under
   thick cloud (`public/map/lands.png` says whose land). Roads: `src/ui/mapRoads.js`. From far out names hide and flags / ribbons grow (`farK`).
 - **Changing the map:** style guide, "The campaign map".
-- **The Citadel is never clouded** (owner, 2026-12-21: "that is where the game will start in the story"): worldMap.js
-  `CITADEL` / `CLEAR` cut an oval out of the clouds round it and its marker always shows; every other stop of a sealed
-  chapter is hidden (`inSight`, CampaignMap.jsx).
-- **Clouds** (owner, same day: "hide more of the maps underneath, and look a lil fluffier", in the PixelLab look): four
-  PixelLab heaps in `art/map-clouds/` -> `node scripts/build-map-clouds.mjs` -> `public/map/clouds.webp`; laid by `mistFor`
-  and painted once into tiles (`cloudTile`: redrawing every heap each frame took 58 ms).
+- **The map opens level by level** (owner, 2026-12-21: "the first mission would clear that area, and then as the player advances
+  to the next level, the clouds ( or whatever) clear from the map"): `src/ui/mapVeil.js`. Each level owns a patch (the country
+  nearest its stop and road, inside its chapter's land); winning it opens the patch (`opening`, 1.7 s after March On), the next
+  stop has a small clearing, every other stop is hidden (`inSight`). The Citadel's oval is always clear ("that is where the
+  game will start in the story"). What the hidden land LOOKS like is a painter, `{ reach, paint(ctx, env) }`, tiled and cached.
+- **The look of undiscovered land is being chosen** (concept round 1, brief `art/briefs/map-undiscovered.md`, private Artifact
+  "Crownguard undiscovered map concepts", slug 825f22f3-f950-4c13-8aa8-0e1ce2d9e318): A the mapmaker's chart
+  (`concept/veil-a.js`), B the long night (`veil-b.js`), C the torn map (`veil-c.js`), D the clouds (in the game now,
+  worldMap.js `cloudCover`; `art/map-clouds/` -> `scripts/build-map-clouds.mjs`). `?veil=a` shows one in the real game (dev only);
+  pictures: `scripts/veil-shot.cjs`. AWAITING THE PICK; then move it into src/ui/, drop the others and the clouds' files.
 - **Blue is the good guys' colour** (owner, same day; it was red): the map's flags, level ribbons and open shields wear Sir
   Aldric's royal blue and gold, and their symbol is the crown on his shield (markerArt.js `BLUE`, `CROWN`). Boss stops keep
   the skull, chapter ribbons their own colours.
