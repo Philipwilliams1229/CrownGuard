@@ -16,6 +16,7 @@ import { REALM } from "./maps.js";
 import { MECH } from "./zone-flags.js";
 // (zone IV: is there water for a sea monster on this board? engine/serpent.js)
 import { hasWater } from "../engine/serpent.js";
+import { TOTAL_LEN } from "../engine/path.js";   // (marchOut: when one group overtakes another)
 
 // A campaign level plays a stretch of its faction's WAR rather than the
 // whole thing: `{ from, to, count }` means "count waves, climbing from war-
@@ -246,6 +247,34 @@ const lastWave = (spec, w) => {
   return spec;
 };
 
+// ---- WHO LEAVES WITH WHOM (hand-written waves only) ----
+// The marks between a written wave's groups (waves-greenwood.js: `,` follows on, `+` inside its column, `>` overtakes it
+// half way down this board's road, `|` after a lull) become a clock and a gap for each group, ms from the horn, which
+// startWave (actions.js) reads as it does any `clock`.
+const LULL = 9000, MEET = 0.5;
+const raises = (t) => !!ENEMIES[t]?.raiseEvery;
+const marchOut = (spec, ov) => {
+  let lead = null, last = 400;      // the group others are placed by: { at, span, type }; and when the road is empty behind it
+  return spec.map((g) => {
+    const [type, count, gap] = g, how = lead ? g.how || "," : null, c = Object.assign(g.slice(), { how: g.how });
+    if (how === "+") {              // from a quarter to three quarters of the way along the column
+      const n = Math.max(1, count - 1);
+      c.clock = Math.round(lead.at + lead.span * (count > 1 ? 0.25 : 0.45)); c[2] = Math.round(lead.span * 0.5 / n);
+      return c;
+    }
+    const span = (count - 1) * gap;
+    let at = 400;
+    if (how === ">") {              // the head of this group comes up with the middle of that one at MEET of the road
+      const D = TOTAL_LEN * MEET * 1000;
+      at = Math.max(lead.at + 600, lead.at + lead.span / 2 + D / ENEMIES[lead.type].speed - D / ENEMIES[type].speed);
+    } else if (how === "|") at = last + LULL;
+    else if (how === ",") at = raises(type) ? last + 900 : lead.at + lead.span * (1 - ((CROWD_WEIGHT[lead.type] ?? 0) >= 0.4 ? ov : 0)) + 900;
+    lead = { at, span, type }; last = Math.max(last, at + span);
+    c.clock = Math.round(at);
+    return c;
+  });
+};
+
 // The single source of truth for "what does wave w hold?"
 // Free Play: the faction's script, then the Endless March.
 // A campaign level: its slice of the script — a level that runs past the
@@ -262,9 +291,9 @@ export const waveSpec = (w) => {
     return landingsOf(SANDBOX ? sandboxShape(sp) : sp, a, 1);
   }
   // a level may write every wave itself (`waves` in its window: waves-greenwood.js; owner, 2026-12-22): the heads
-  // are the real heads, so no swell, push or finale; the column still takes its shape, and `a` its overlap
+  // are the real heads, so no swell, push or finale, and the line says who marches with whom (marchOut)
   if (WINDOW.waves?.[w - 1]) {
-    const sp = lastWave(archersAmid(gatherMore(escortOf(partyOf(raisersLast(shapeCompany(dryLand(WINDOW.waves[w - 1]), a)), a), a))), w);
+    const sp = marchOut(lastWave(dryLand(WINDOW.waves[w - 1]), w), overlap(a));
     sp.overlap = overlap(a);
     return sp;
   }
