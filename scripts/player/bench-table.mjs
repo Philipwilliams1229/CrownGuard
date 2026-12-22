@@ -11,20 +11,24 @@ import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import os from "node:os";
 
 const OUT = new URL("./table.json", import.meta.url);
-const KINDS = ["archer", "knight", "wizard", "catapult", "spiker", "support", "riverwatch", "trapsmith"];
+const KINDS = ["archer", "knight", "wizard", "catapult", "spiker", "support", "riverwatch", "trapsmith", "falconry", "assassin", "gunpowder", "sunforge"];
 const FORMS = ["1", "2", "3", "3a", "3b", "3aa", "3ab", "3ba", "3bb"];
 // [type, game-ms between heads, health x]
-const MIX = { light: ["goblin", 240, 2.2], fast: ["wolf", 260, 2.2], orc: ["orc", 520, 2], armor: ["armored", 650, 2], heavy: ["troll", 1300, 2], air: ["bat", 240, 3] };
+const MIX = { light: ["goblin", 240, 2.2], fast: ["wolf", 260, 2.2], orc: ["orc", 520, 2], armor: ["armored", 650, 2], heavy: ["troll", 1300, 2], air: ["bat", 240, 3], ghost: ["wraith", 900, 1.6] };
+// `ghost` (the Hollowfen's wraiths: only magic and holy blows hurt them, and only once steel has broken their shield) is measured beside
+// an Archer that strips the shields; a plain knight hall counts 0 (whoever it loses rises as another wraith).
+//   --only ghost   measures one class and keeps the rest of the table
 
 if (isMainThread) {
-  const want = process.argv.slice(2).length ? process.argv.slice(2) : KINDS;
+  const args = process.argv.slice(2), o = args.indexOf("--only"), only = o < 0 ? null : args.splice(o, 2)[1];
+  const want = args.length ? args : KINDS;
   const jobs = want.flatMap((k) => FORMS.map((f) => [k, f]));
   const table = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
   const n = Math.min(os.cpus().length, 4);
   await Promise.all(Array.from({ length: n }, () => new Promise((done) => {
     const w = new Worker(new URL(import.meta.url), { workerData: 1 });
-    const next = () => { const j = jobs.shift(); if (!j) { w.terminate(); return done(); } w.postMessage(j); };
-    w.on("message", ({ kind, form, row }) => { (table[kind] ||= {})[form] = row; console.log(kind.padEnd(10), form.padEnd(4), Object.entries(row).map(([m, v]) => `${m} ${String(v).padStart(4)}`).join("  ")); next(); });
+    const next = () => { const j = jobs.shift(); if (!j) { w.terminate(); return done(); } w.postMessage([...j, only]); };
+    w.on("message", ({ kind, form, row }) => { (table[kind] ||= {})[form] = { ...table[kind][form], ...row }; console.log(kind.padEnd(10), form.padEnd(4), Object.entries(row).map(([m, v]) => `${m} ${String(v).padStart(4)}`).join("  ")); next(); });
     w.on("error", (e) => { console.error(e); process.exit(1); });
     next();
   })));
@@ -46,14 +50,14 @@ if (isMainThread) {
     for (let y = 24; y < 550; y += 6) for (let x = 20; x < 730; x += 6) { const d = Math.hypot(x - rx, y - ry); if (d < bd && d < 200 && A.buildableAt(g, x, y, kind)) { bd = d; best = [x, y]; } }
     return best;
   };
-  const raise = (g, kind, form, at) => {
+  const raise = (g, kind, form, at, type) => {
     const sp = near(g, kind, at); if (!sp) return null;
     A.placeTower(g, kind, sp[0], sp[1]); const t = g.towers.at(-1);
     for (let l = 1; l < +form[0]; l++) A.upgradeTower(g, t);
     if (form[1]) A.branchTower(g, t, form[1]);
     if (form[2]) A.ascendTower(g, t, form[2]);
     t.readyAt = 0; t.raised = null;
-    if (kind === "wizard" || kind === "catapult") t.aim = "most";
+    if ((kind === "wizard" && type !== "wraith") || kind === "catapult") t.aim = "most";
     if (kind === "catapult" && form[1] === "b") t.logAim = rollAim(t);
     if (kind === "knight") { const p = nearestOnPath(...P.posAt(at * P.TOTAL_LEN)); t.rally = { x: p.x, y: p.y }; }
     return t;
@@ -61,8 +65,8 @@ if (isMainThread) {
   const run = (kind, form, [type, gap, mult], at, seed, friends) => {
     s = seed * 7919;
     const g = { run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: 1e6, wave: 12, phase: "combat", towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false, time: 0, shake: 0, cam: { zoom: 1, x: 0, y: 0 }, bands: [], militiaCd: 0, freeplay: true };
-    if (friends) { raise(g, "archer", "3", at); raise(g, "wizard", "2", at); }
-    const t = kind ? raise(g, kind, form, at) : null;
+    if (friends) { raise(g, "archer", "3", at); if (friends !== "steel") raise(g, "wizard", "2", at); }
+    const t = kind ? raise(g, kind, form, at, type) : null;
     if (kind && !t) return null;
     let next = 0, lost = 0, on = false, t0 = 0;
     while (g.time < 48) {
@@ -77,10 +81,13 @@ if (isMainThread) {
     return lost / (friends || kind === "riverwatch" || kind === "trapsmith" || kind === "catapult" ? 40 : Math.max(8, (t.formTime || 0) - t0));
   };
   const alone = {};
-  parentPort.on("message", ([kind, form]) => {
+  parentPort.on("message", ([kind, form, only]) => {
     selectRealm(kind === "riverwatch" ? "wolfrun" : "greenwood"); selectFaction("greenwood"); setLevelWeather(null);
-    const row = {}, pair = kind === "knight" || kind === "support";
+    const row = {};
     for (const [m, mix] of Object.entries(MIX)) {
+      if (only && only !== m) continue;
+      if (m === "ghost" && kind === "knight" && form[1] !== "a") { row[m] = 0; continue; }
+      const pair = kind === "knight" || kind === "support" || (m === "ghost" && "steel");
       let sum = 0, n = 0;
       for (const at of [0.35, 0.6]) {
         const v = run(kind, form, mix, at, 1, pair); if (v == null) continue;
