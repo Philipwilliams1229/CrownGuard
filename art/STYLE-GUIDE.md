@@ -907,6 +907,10 @@ actions.js `buildableAt`).
   The scripts use playwright-core; `CHROME=<path>` names the browser, `BASE=` the server.
 - **Positions are as DRAWN:** the land is painted lifted by its height, so a stop in the hills sits up to 17 units above its
   layout position. Always take them from mapLayout.js.
+- **Clouds over a sealed chapter:** opaque heaps, white and lavender, lit from the upper left, overlapping into one cover with
+  no land showing through; tone follows the cover's own hills (sunny slope, shaded lee), small heaps along a border. The
+  Citadel's oval stays clear. Never one flat grey veil, never a cloud with a straight cut side.
+- **The crown's colours:** royal blue #132346 #1f396b #26447e #2f549b #3f6abb with gold, the crown as the charge.
 - **Over it** (CampaignMap.jsx, an SVG in map units): the walked road in gold (a boat's leg in dots), flags, shields, stars,
   ribbons. A new chapter's ribbon goes in `BANNER_AT`, over sea, clear of the top right corner (the buttons).
 

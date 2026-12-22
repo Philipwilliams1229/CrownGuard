@@ -47,7 +47,7 @@ import { FONT, HEAD, MAP as MAP_FONT } from "./theme.js";
 import { PARCH, woodBtn, goldBtn, frame } from "./frames.js";
 import Studs from "./Studs.jsx";
 import { CastleIcon, LockIcon } from "./hud/icons.jsx";
-import { MAP, LEVELS as PLACED, ROADS, makeLand, labelBox, LABEL_FONT, BANNER_AT } from "./worldMap.js";
+import { MAP, LEVELS as PLACED, ROADS, makeLand, labelBox, LABEL_FONT, BANNER_AT, CITADEL } from "./worldMap.js";
 
 const INK = "#10131a";
 const LINE = "#241a26";
@@ -133,7 +133,8 @@ function WalkedRoads({ progress }) {
   );
 }
 
-const OPEN_CLOTH = { cloth: "#a8505c", lt: "#c46a70", dk: "#7a3440", fold: "#3e1820", gold: "#d8b34a", ink: "#f2dc8a" };
+// the crown's ribbons: Sir Aldric's royal blue and gold (owner, 2026-12-21; they were red)
+const OPEN_CLOTH = { cloth: "#2b4c8e", lt: "#3f6abb", dk: "#1f396b", fold: "#101a35", gold: "#d8b34a", ink: "#f6e2a0" };
 const SHUT_CLOTH = { cloth: "#5c5c6c", lt: "#74748a", dk: "#44444f", fold: "#2e2e38", gold: "#8a8a98", ink: "#c8c8d4" };
 const GOLDL = "#f2cf4a";
 
@@ -155,6 +156,8 @@ const symRects = (pix) => {
   return rects;
 };
 const SHIELD_KINDS = ["open", "boss", "shut", "bossShut"];
+// a stop shows once its chapter is reached (the rest lie under cloud); the Citadel always does: the story starts there
+const inSight = (lv, progress) => lv.id === CITADEL || isUnlocked(lv.chapter.levels[0].id, progress);
 function MarkerSymbols() {
   const flags = Array.from({ length: FLAG_FRAMES }, (_, f) => flagPixels(FLAG_STYLE, f));
   const fp = flags[0];
@@ -168,7 +171,7 @@ function MarkerSymbols() {
   );
 }
 function WaypointMarkers({ progress, k = 1 }) {
-  const order = [...PLACED].sort((a, b) => a.pos[1] - b.pos[1]);
+  const order = PLACED.filter((lv) => inSight(lv, progress)).sort((a, b) => a.pos[1] - b.pos[1]);
   return (
     <g style={{ pointerEvents: "none" }} shapeRendering="crispEdges">
       {order.map((lv, i) => {
@@ -578,7 +581,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
           <rect x="1" y="0" width="3" height="11" fill="#10131a" />
           <rect x="2" y="1" width="1" height="10" fill="#8a6440" />
           <path d="M3,0h8v1h-1v1h-1v1h1v1h1v2h-8z" fill="#10131a" />
-          <path d="M3,1h6v1h-1v2h1v1h-6z" fill="#a8505c" />
+          <path d="M3,1h6v1h-1v2h1v1h-6z" fill="#2f549b" />
           <rect x="4" y="2" width="3" height="2" fill="#f2cf4a" />
         </svg>
       </button>
@@ -646,12 +649,12 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
             {!far && PLACED.filter((lv) => progress.cleared[lv.id]).map((lv) => <WaypointStars key={`st${lv.id}`} lv={lv} n={rating(lv.id)} />)}
 
             {/* names, for every country the war has reached */}
-            {!far && PLACED.filter((lv) => isUnlocked(lv.chapter.levels[0].id, progress)).map((lv) => (
+            {!far && PLACED.filter((lv) => inSight(lv, progress)).map((lv) => (
               <Scroll key={lv.id} lv={lv} open={isUnlocked(lv.id, progress)} sel={lv.id === selId} />
             ))}
 
             {/* the taps: every waypoint is a generous target, its name too */}
-            {PLACED.map((lv) => {
+            {PLACED.filter((lv) => inSight(lv, progress)).map((lv) => {
               const [x, y] = lv.pos, b = labelBox(lv);
               return (
                 <g key={lv.id} role="button" tabIndex={0} aria-label={lv.name}

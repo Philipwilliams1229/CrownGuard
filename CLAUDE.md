@@ -891,9 +891,18 @@ Bay filled with the old wood) IS the campaign map. Pending the owner's look on a
   ironmouth 526 -> 1017, gallowscross 517 -> 1334, ir3 811 -> 2314); all held, none stuck. One seed. Provisional.
 - **How it draws** (`src/ui/worldMap.js`): baked 512-px WebP tiles (`public/map/noon/<px>/`, 6.3 MB in all, only what is in
   view is fetched) on a canvas the size of the window, 0.2 ms a redraw; nothing is painted at run time, so the old map's
-  long first open is gone (mapArt.js and check-map-water.mjs are deleted). Chapters not reached lie under mist
-  (`public/map/lands.png`). Roads: `src/ui/mapRoads.js`. From far out names hide and flags / ribbons grow (`farK`).
+  long first open is gone (mapArt.js and check-map-water.mjs are deleted). Chapters not reached lie under
+  thick cloud (`public/map/lands.png` says whose land). Roads: `src/ui/mapRoads.js`. From far out names hide and flags / ribbons grow (`farK`).
 - **Changing the map:** style guide, "The campaign map".
+- **The Citadel is never clouded** (owner, 2026-12-21: "that is where the game will start in the story"): worldMap.js
+  `CITADEL` / `CLEAR` cut an oval out of the clouds round it and its marker always shows; every other stop of a sealed
+  chapter is hidden (`inSight`, CampaignMap.jsx).
+- **Clouds** (owner, same day: "hide more of the maps underneath, and look a lil fluffier", in the PixelLab look): four
+  PixelLab heaps in `art/map-clouds/` -> `node scripts/build-map-clouds.mjs` -> `public/map/clouds.webp`; laid by `mistFor`
+  and painted once into tiles (`cloudTile`: redrawing every heap each frame took 58 ms).
+- **Blue is the good guys' colour** (owner, same day; it was red): the map's flags, level ribbons and open shields wear Sir
+  Aldric's royal blue and gold, and their symbol is the crown on his shield (markerArt.js `BLUE`, `CROWN`). Boss stops keep
+  the skull, chapter ribbons their own colours.
 
 ## Fifteen levels a chapter (2026-10-03, owner request)
 
@@ -1007,7 +1016,7 @@ were drawn from a scratch lab; A was turned down for its dead dark bottom-right 
 
 **The map's names are ribbons** (owner, 2026-11-26, after options A hung pennants / B oak signboards / C rolled
 scrolls: "I like this! Could we use that for the map level labels?", of A's chapter ribbon): every level's name and every
-chapter's name is the same folded ribbon (CampaignMap.jsx `Ribbon`: red cloth edged in gold, both ends tucked under,
+chapter's name is the same folded ribbon (CampaignMap.jsx `Ribbon`: cloth edged in gold (red then; Aldric's royal blue since 2026-12-21), both ends tucked under,
 dropped and cut in a V, the band's gold trim carried round each tail and meeting at the V's point (`insetPath`); slate while sealed; `Scroll` and `Banner` size it). The level ribbons' tails (`tail` 5.5) are
 held short so no two names touch with every level open (checked by bounding boxes on the real map: 64 labels, no
 overlap; at 7 Brinewick and Ironmouth touched).
@@ -1019,8 +1028,8 @@ snowflake; a padlock on slate while sealed), and a small "CHAPTER II" under the 
 (mapArt.js `BANNERS`, the crest included).
 **The map's markers are sculpted** (owner, same day: B, the swallowtail, "but in the newer style", then "Flags from 2
 shields from 3"): `src/ui/markerArt.js` sculpts them pixel by pixel like the star (lit from the upper left, tinted
-one-pixel line): `flagPixels(style, frame)` (the ribbons' red, gold edged, a gold crown, a gold ball on the pole; style 2
-WAVES over `FLAG_FRAMES` 6 frames) and `shieldPixels(style, kind)` (open sword / boss skull / locked padlock / locked
+one-pixel line): `flagPixels(style, frame)` (royal blue since 2026-12-21, gold edged, the crown from Aldric's shield, a gold ball on the pole; style 2
+WAVES over `FLAG_FRAMES` 6 frames) and `shieldPixels(style, kind)` (open crown, a sword until 2026-12-21 / boss skull / locked padlock / locked
 boss; style 3 has gold studs). Drawn crisp in the map's SVG overlay (CampaignMap.jsx `MarkerSymbols` /
 `WaypointMarkers`, `FLAG_STYLE` 2, `SHIELD_STYLE` 3), not on the map canvas (it keeps only their ground shadows): the
 flag at the stars' 2.42 art px a unit, the shield at 2.1 to stand as wide as the old one. Each won flag is its own
