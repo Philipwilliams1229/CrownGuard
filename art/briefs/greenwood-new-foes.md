@@ -52,3 +52,5 @@ throw is erased by `scripts/fix-slinger-arc.py`. Play orders and the blow's fram
 
 **The owner (2026-12-22):** the burrower "is perfect"; the slinger "almost perfect", his legs crossed walking away. The prompt had asked for "legs crossing under the hips": from the front or
 behind ask instead for parallel legs, each foot on its own side, the lifted foot showing its sole. Redone (2 generations).
+
+**In the game (2026-12-22): the slinger only** (owner: "can go in how you see fit"; the burrower waits for the owner's own idea of how he comes in). First seen on Thistlecrag wave 3 behind two trolls; two to five waves a level after.

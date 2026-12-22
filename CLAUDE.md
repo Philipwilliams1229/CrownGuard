@@ -1871,13 +1871,18 @@ about the old random waves' heads or more (the Warrens 6179 -> 7000). A wave lin
 column (shamans in trolls / ironclads / orcs, a warchief in his goblins), `A > B` the faster B overtakes A half way down the road, `A | B` a 9 s lull and a second blow (`marchOut`,
 waves.js; the file's header has the rules and every speed). `node scripts/player/march.mjs <level> <waves>` prints when each group passes 25 / 50 / 75% of the road.
 **The Goblin Shaman heals only near him** (owner, same day: "yeah just foes near him for sure ... you can buff the healing a bit"): was a flat 8 x sqrt(mult) to every foe on the
-board; now `healPct` 0.05 of each foe's own health, `healCap` 24 x sqrt(mult), within 95 (never a fellow shaman), every 3.4 s: about the old amount on an orc, three times it on a troll.
+board; now `healPct` 0.1 (0.05 for a few hours) of each foe's own health, `healCap` 48 x sqrt(mult), within 95 (never a fellow shaman), every 3.4 s: about the old amount on an orc, three times it on a troll.
 Other chapters' waves are unchanged; in Free Play he now keeps to the foot column (gatherEscort's healer rule).
 **Two new Greenwood foes, designs only** (owner, same day: "slinger and burrower sound good", "go ahead with the pixellab stuff"): rules, looks and engine work in
 `art/briefs/greenwood-new-foes.md`; first looks (two takes each, 24 generations; ids `art/hordes/greenwood/ids-new-foes.json`) on the private Artifact "Crownguard: Goblin Slinger and
 Goblin Burrower, first looks" (slug 44d3a868-2d0b-49e4-86c0-c764cd36fbfb). Picked (owner: "those are fantastic. Your picks are my picks"): slinger 1, burrower 2 (the mole).
 **Animated** the same day (21 generations): slinger walk in three views + throw, burrower walk in three views + claw rake + `emerge`; frames `art/hordes/greenwood/frames/{slinger,burrower}/`,
-private Artifact "Crownguard: Goblin Slinger and Goblin Burrower, animations" (slug daac96cc-a8e6-4b8a-95bc-2f1371295542). Nothing in `src/`: building them in waits for the owner's word.
+private Artifact "Crownguard: Goblin Slinger and Goblin Burrower, animations" (slug daac96cc-a8e6-4b8a-95bc-2f1371295542). The owner: the burrower "is perfect" but stays OUT ("I want to be more in charge of how he comes into the game"): never put him in unasked.
+**The Goblin Slinger is in** (owner, same day: "The slinger can go in how you see fit"): `slinger` in enemies.js (hp 40, a stone of 7 every 1.6 s at range 80, `packRange` so he keeps his company's pace), from
+Thistlecrag on, behind trolls and plate. `written: true` = only in hand-written waves, never Free Play's roster; the Field Guide lists him. pixrigs.js `casts` may carry `when` (a field of the foe):
+his throw plays while he stands to shoot (`aiming`), the clip filling the time between shots; the other armies' archers still stand on a frozen walk frame while they shoot (offered, not done). Shaman healing 5 -> 10% (`healCap` 24 -> 48, so a late troll gets 4-6%; owner: "let's see how it plays").
+**The other three chapters** (owner, same day: "spin off some new sessions ... do it all autonomously"): one session each on `claude/balance-rime | -hollow | -iron`, brief `art/briefs/balance-chapter.md`, reports in
+`art/briefs/balance-<chapter>.md`; this session merges them. The wave language moved to `src/data/wave-lines.js`; `campaign.mjs` / `tune.mjs` take `--chapter`, `--start` / `--end` saves; `lint.mjs`, `losses.mjs`, `hash.mjs` are new.
 Replayed with the local shaman (8 ordinary players): 107 of 120 first tries won, nobody stuck; the strong player keeps 15+ hearts on every level.
 **Halls sold in the last wave** (owner, same day: "block the sell exploit"): that gold can be spent in the battle but never goes to the treasury (actions.js `lastWaveSale`,
 `g.saleGold`, `goldHome`; the victory card says what stayed behind). Selling before the last horn still counts, since the last wave must then be held without the hall.
