@@ -242,15 +242,15 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
       while (g.towers.some((t) => t.readyAt > g.time)) { updateGame(g, DT); g.effects.length = 0; guard++; if (g.phase !== "build") break; }
       const lives = g.lives, t0 = g.time, gold = Math.round(g.gold);
       if (g.phase === "build") A.startWave(g);
-      const heads = g.spawnQueue.length; let deep = 0;
+      const heads = g.spawnQueue.length; let deep = 0, most = 0;
       while (g.phase === "combat" && guard < 30 * 60 * 90) {
         updateGame(g, DT); g.effects.length = 0; guard++;
-        if (g.time >= nextLook) { nextLook = g.time + G.react; hands(); for (const e of g.enemies) if (!e.dead && e.dist > deep) deep = e.dist; }
+        if (g.time >= nextLook) { nextLook = g.time + G.react; hands(); most = Math.max(most, g.enemies.length); for (const e of g.enemies) if (!e.dead && e.dist > deep) deep = e.dist; }
         if (g.time >= nextShop) { nextShop = g.time + (G.skill === "average" ? 9 : 2); if (g.gold >= 80 && (G.skill !== "average" || dice() < 0.4)) shop(); }
         if (g.time - t0 > 600) { guard = 1e9; break; }
       }
       const mend = Math.max(0, lives - g.lives);
-      waves.push({ w: g.wave, heads, lost: mend, deep: +(deep / LEN).toFixed(2), secs: Math.round(g.time - t0), gold, lives: g.lives });
+      waves.push({ w: g.wave, heads, most, lost: mend, deep: +(deep / LEN).toFixed(2), secs: Math.round(g.time - t0), gold, lives: g.lives });
       if (opts.stopAt && waves.reduce((n, w) => n + w.lost, 0) > opts.stopAt) break;
     } else { updateGame(g, DT); guard++; }
   }
