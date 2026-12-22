@@ -32,9 +32,9 @@ const MOST = +after("most", 2.6);
 // first grows to its share of HORDE heads, chaff most (GROW); what is still too easy goes into more heads first and
 // `tough` second.
 const HORDE = args.includes("--horde") ? { gw1: 1050, gw2: 1150, gullwick: 1250, millrace: 1300, foxmere: 1350, gw3: 1800, bramblewick: 1700, gw4: 2700, wolfrun: 2800, thistlecrag: 2500, kingstones: 3400, ravenscar: 2800, blackbriar: 3800, cinderholt: 3900, gw5: 5800 } : null;
-const GROW = { goblin: 1, wolf: 0.9, bat: 0.2, orc: 0.55, boarrider: 0.3, armored: 0.25 };
+const GROW = { thrall: 1, rimerider: 0.4, huscarl: 0.3, berserker: 0.5, icedrake: 0.35, goblin: 1, wolf: 0.9, bat: 0.2, orc: 0.55, boarrider: 0.3, armored: 0.25 };
 const SPLASH = ["wizard", "catapult", "spiker", "gunpowder"];
-const KEEP = new Set(["hobgoblin", "necro"]);     // (captains keep their number)
+const KEEP = new Set(["hobgoblin", "necro", "seaserpent", "kraken", "skald"]);     // (captains and sea monsters keep their number)
 const line = (heads) => lineOf(heads.map(([t, n, p]) => ({ ...p, t, n })));      // (the marks between the groups stay as written)
 const round = (n) => (n < 12 ? Math.max(1, Math.round(n)) : Math.round(n / 2) * 2);
 for (const id of ids) {

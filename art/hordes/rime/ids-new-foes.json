@@ -1,0 +1,6 @@
+{
+ "harpooner-1": { "character_id": "15605d99-f130-45a5-a680-8a8e93c1e3e8", "canvas": [64, 64], "cost": 6, "style": "thrall-A (branch claude/hordes-rime)" },
+ "harpooner-2": { "character_id": "003c9af4-3d27-4f80-93a0-05b234f8bd3a", "canvas": [64, 64], "cost": 6, "style": "thrall-A" },
+ "tusker-1": { "character_id": "d55067d3-605a-424c-b8e3-8516e3068b6a", "canvas": [88, 88], "cost": 6, "style": "rimerider-r4", "template": "custom (no skeleton: animate with pixminimax or v3)" },
+ "tusker-2": { "character_id": "3d3c1161-d95e-4d46-b44e-7fdb24035ec9", "canvas": [88, 88], "cost": 6, "style": "rimerider-r4", "template": "custom" }
+}
