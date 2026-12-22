@@ -1851,7 +1851,16 @@ finals unchanged). Provisional. Per gold a path or final still adds about a thir
 4th+ hall of a kind were tried: neither stopped the many-halls plan on its own.
 **Agreed with the owner:** an average player wins most levels first try with 3-4 stars, five stars takes a plan, the Barrowfields and the Warrens may take a few
 tries; no replays needed; change only the Greenwood's waves and starting gold (other stats go to the owner first); Free Play and the Endless March keep random waves.
-**Next:** hand-write all fifteen levels' waves against this player. Open: selling every hall in the last wave (70% back) carries that gold to the treasury.
+**The Greenwood's waves are written by hand** (owner, same day: "yes start on the new waves"): `src/data/waves-greenwood.js`, one line a wave ("24 goblin, 8 wolf": the REAL
+heads, no swell, no push; its header has the rules), read through a level's `window.waves` (waves.js `waveSpec`). Each level has a character and teaches one or two foes (wolf, orc on
+the Vale Road; bats Thornbrook; boar riders Gullwick; ironclads Millrace; shamans Foxmere; necromancer Oakmere; trolls Bramblewick; warchief Wolfrun). `from` / `to` there only set
+how tough the bodies are and the wave bonus; `tough` (new) is the last wave's extra hide, eased in over the level. Sizes set by `node scripts/player/tune.mjs [--from id] [--to id]
+[--saves f.json] [--write]` (~15 min for all; it aims each wave at a depth down the road and a number of lives lost), then edited by hand. To change a level: edit its lines, replay.
+Measured, 8 ordinary players, up to 4 tries, before -> after: first tries won 1-6 47/48 -> 43/48, 7-8 9/16 -> 11/16, 9-13 6/40 -> 29/40, Cinderholt 0/8 -> 4/8, the Warrens 2/8 -> 3/8;
+nobody gives up on any level now, losses are spread over many waves, 3-5 stars at the win. The strong player (26 halls) still holds nearly everything untouched, but all-archers
+now loses Ravenscar if its armour is heavier. Other chapters, Free Play and the Endless March send exactly the waves they did (hashed). Pending the owner's play.
+**Halls sold in the last wave** (owner, same day: "block the sell exploit"): that gold can be spent in the battle but never goes to the treasury (actions.js `lastWaveSale`,
+`g.saleGold`, `goldHome`; the victory card says what stayed behind). Selling before the last horn still counts, since the last wave must then be held without the hall.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 

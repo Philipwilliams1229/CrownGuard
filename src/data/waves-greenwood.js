@@ -30,11 +30,11 @@ W.gw1 = `
 44 goblin, 14 orc
 58 goblin
 60 wolf
-62 orc
+44 orc
 40 goblin, 22 wolf
 34 orc, 30 goblin
 64 goblin
-66 orc
+52 orc
 30 wolf, 38 goblin
 28 orc, 42 wolf
 32 orc, 38 goblin
@@ -42,8 +42,8 @@ W.gw1 = `
 
 // 2. Thornbrook Ford: the sky. Bats a few at a time, wolves ahead of the foot.
 W.gw2 = `
-9 goblin
-8 goblin, 3 wolf
+12 goblin
+10 goblin, 4 wolf
 11 bat
 14 goblin, 4 bat
 12 orc
@@ -65,7 +65,7 @@ W.gw2 = `
 
 // 3. Gullwick Sands: things that run. Wolf packs, and the first boar riders.
 W.gullwick = `
-9 goblin
+12 goblin
 10 wolf
 5 orc, 6 goblin
 14 wolf
@@ -111,7 +111,7 @@ W.millrace = `
 
 // 5. Foxmere: the chant. Shamans mending the warband while it walks its circle.
 W.foxmere = `
-7 goblin, 4 wolf
+10 goblin, 4 wolf
 8 orc
 18 goblin
 14 goblin, 1 shaman
@@ -232,7 +232,7 @@ W.wolfrun = `
 14 troll, 92 wolf
 134 goblin, 24 boarrider, 1 necro
 2 hobgoblin, 64 goblin, 64 orc, 30 armored
-118 wolf, 66 goblin, 32 orc, 7 troll, 1 hobgoblin, 3 shaman`;
+120 wolf, 76 goblin, 38 orc, 8 troll, 1 hobgoblin, 3 shaman`;
 
 // 10. Thistlecrag: heavy feet on the switchbacks. Trolls and plate, few and slow.
 W.thistlecrag = `
@@ -279,7 +279,7 @@ W.kingstones = `
 46 armored, 5 shaman
 14 troll, 52 goblin
 116 goblin, 46 wolf, 1 necro
-66 bat, 34 goblin
+54 bat, 30 goblin
 44 boarrider, 50 orc
 62 armored, 36 orc, 1 necro
 146 wolf, 30 boarrider
@@ -292,7 +292,7 @@ W.kingstones = `
 
 // 12. Ravenscar: the ravens' ridge. The sky thickens a flight at a time.
 W.ravenscar = `
-9 bat
+12 bat
 10 orc, 7 goblin
 18 goblin, 6 bat
 9 armored, 9 goblin
@@ -304,10 +304,10 @@ W.ravenscar = `
 20 boarrider, 22 goblin
 88 goblin, 1 necro
 60 bat, 1 shaman
-32 armored, 26 orc
+22 armored, 18 orc
 10 troll, 40 bat
 66 wolf, 44 bat
-1 hobgoblin, 74 orc, 50 goblin
+1 hobgoblin, 50 orc, 34 goblin
 64 bat
 42 boarrider, 50 wolf
 32 armored, 38 bat, 2 shaman
@@ -404,8 +404,8 @@ W.gw5 = `
 220 goblin, 2 necro, 4 shaman
 22 troll, 54 armored, 4 shaman
 50 bat, 36 wolf, 10 boarrider
-2 hobgoblin, 136 goblin, 60 orc, 32 armored, 2 necro
-30 wolf, 56 goblin, 20 orc, 14 armored, 4 troll, 20 bat, 1 hobgoblin, 2 shaman, 2 necro`;
+2 hobgoblin, 96 goblin, 46 orc, 26 armored, 2 necro
+40 wolf, 80 goblin, 30 orc, 20 armored, 5 troll, 26 bat, 1 hobgoblin, 2 shaman, 2 necro`;
 
 // ms between heads: a small group keeps its stride, a crowd packs in (never a solid wall)
 const STRIDE = { goblin: 480, wolf: 420, bat: 400, orc: 720, boarrider: 850, armored: 850, troll: 1900, shaman: 4200, hobgoblin: 5000, necro: 5000 };
