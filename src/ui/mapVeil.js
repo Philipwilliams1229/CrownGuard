@@ -99,13 +99,14 @@ function fieldFor(px, progress, before = -1) {
 }
 
 // ---- a won patch, painted in ----
-// (owner, 2026-12-21: "make the discovering animation after each level be like watercolor strokes kinda that fill in")
-// Broad brush strokes, back and forth, each a little further along the march from the won flag to the next stop; bristles run
-// ahead and lag behind, dry streaks fill a moment later, the outer edge bleeds out last. Each spot goes on as wet pigment, then
-// a thin wash with the chart's ink still showing, then full colour. One picture of the patch, anchored to the land: STROKE[o] =
-// the moment (ms) the brush reaches pixel o; a frame only touches the 64-px blocks where something is changing.
-export const PAINT_MS = 2500;
-const DRY = 640, BRUSH = 32, BLOCK = 64;
+// (owner, 2026-12-22: "more like droplets that spread out you know rather than brush strokes. I don't want to actually see
+// droplets"): colour soaks outward through the paper, as on a wet sheet. It wells up at the won flag, then at a few places
+// further along the march, each spreading fast and slowing as it goes, with a soft lobed front; they run together before any
+// reads as a blot of its own. A spot is first damp with the chapter's pigment, then the chart fades off it slowly. One picture
+// of the patch, anchored to the land: SOAK[o] = the moment (ms) the wet reaches pixel o; a frame only touches the 64-px
+// blocks where something is changing.
+export const PAINT_MS = 2800;
+const DRY = 1000, BLOCK = 64;
 let JOB = null;
 const LATT = new Float32Array(4096); for (let i = 0; i < 4096; i++) { let h = Math.imul(i + 11, 0x5bd1e995); h ^= h >>> 15; h = Math.imul(h, 0x27d4eb2d); LATT[i] = ((h ^ (h >>> 13)) >>> 0) / 2147483648 - 1; }
 const noise = (x, y) => {
@@ -157,54 +158,69 @@ function* makeJob(id, grid, progress, painter, want) {
     return out;
   };
   const old = yield* shot(fo), now = yield* shot(fn);
-  // the strokes lie across the march; `s` runs along it, `w` along a stroke
-  const A = STOPS[n].pos, B = STOPS[n + 1]?.pos || [A[0], A[1] + 1], len = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ax = (B[0] - A[0]) / len, ay = (B[1] - A[1]) / len;
-  const S = (x, y) => (x - A[0]) * ax + (y - A[1]) * ay, Q = (x, y) => -(x - A[0]) * ay + (y - A[1]) * ax;
-  const bend = (s, w) => s + 9 * Math.sin(w / 41 + n) + 5 * noise(w / 26, n);
-  let s0 = 1e9, s1 = -1e9;
-  const cells = []; for (let y = by0; y <= by1; y += 2) for (let x = bx0; x <= bx1; x += 2) if (diff(y * W + x) && fn.a[y * W + x] < 6) { const w = Q(x * U, y * U), s = bend(S(x * U, y * U), w); cells.push([s, w]); if (s < s0) s0 = s; if (s > s1) s1 = s; }
-  const nb = Math.max(3, Math.min(8, Math.round((s1 - s0) / BRUSH))), bw = (s1 - s0) / nb + 0.01, ends = Array.from({ length: nb }, () => [1e9, -1e9]);
-  for (const [s, w] of cells) { const e = ends[Math.max(0, Math.min(nb - 1, Math.floor((s - s0) / bw)))]; if (w < e[0]) e[0] = w; if (w > e[1]) e[1] = w; }
-  let at = 0; const strokes = ends.map(([a, b]) => { const L = Math.max(20, b - a), o = { a, b, L, at }; at += (L + 26) * 0.6; return o; });
-  const reach = Math.max(...strokes.map((o) => o.at + o.L + 34)), ms = (PAINT_MS - DRY - 330) / reach;   // units of brush travel -> ms
-  const STROKE = new Uint16Array(RW * RH), wet = new Uint8Array(RW * RH), g = px === 4 ? 2 : 1, F1 = sampler(fn.a);
+  // where it wells up: the won flag, the next stop, then whatever is furthest from those, well inside the patch
+  const A = STOPS[n].pos, B = STOPS[n + 1]?.pos, F1 = sampler(fn.a), cells = [];
+  for (let y = by0; y <= by1; y += 3) for (let x = bx0; x <= bx1; x += 3) { const i = y * W + x; if (diff(i) && fn.a[i] < 4) cells.push([x * U, y * U, fn.a[i]]); }
+  const wells = [[A[0], A[1]]], far = (x, y) => Math.min(...wells.map((q) => Math.hypot(q[0] - x, q[1] - y)));
+  if (B && B[0] > ux0 && B[0] < ux0 + uw && B[1] > uy0 && B[1] < uy0 + uh) wells.push([B[0], B[1]]);
+  while (wells.length < 9) { let m = 46, at = null; for (const [x, y, d] of cells) { if (d > -9) continue; const v = far(x, y); if (v > m) { m = v; at = [x, y]; } } if (!at) break; wells.push(at); }
+  yield;
+  // when it gets there, on the 2-unit grid: each front slows as it widens and is bent by the paper's grain; the fronts melt together
+  const span = Math.max(60, ...wells.map((q) => Math.hypot(q[0] - A[0], q[1] - A[1])));
+  wells.forEach((q, k) => { q[2] = k ? 0.12 + 0.62 * (Math.hypot(q[0] - A[0], q[1] - A[1]) / span) + 0.05 * noise(k * 7.3 + n, 3.1) : 0; });
+  const gw = (uw >> 1) + 2, gh = (uh >> 1) + 2, T = new Float32Array(gw * gh);
+  for (let y = 0; y < gh; y++) { if (y % 24 === 0) yield; for (let x = 0; x < gw; x++) {
+    const X = ux0 + x * 2, Y = uy0 + y * 2, wx = X + 15 * noise(X / 31, Y / 31 + 5) + 6 * noise(X / 12 + 20, Y / 12), wy = Y + 15 * noise(X / 31 + 40, Y / 31) + 6 * noise(X / 12, Y / 12 + 33);
+    let sum = 0; for (const q of wells) { const d = Math.hypot(wx - q[0], wy - q[1]) / 74; sum += Math.exp(-(q[2] + Math.pow(d, 1.35)) * 11); }
+    T[y * gw + x] = -Math.log(sum + 1e-30) / 11;
+  } }
+  const when = (X, Y) => { const x = (X - ux0) / 2, y = (Y - uy0) / 2, i = x | 0, j = y | 0, u = x - i, v = y - j, k = j * gw + i; return (T[k] * (1 - u) + T[k + 1] * u) * (1 - v) + (T[k + gw] * (1 - u) + T[k + gw + 1] * u) * v; };
+  // paced by how much paper is wet: it starts moving at once and never rushes or stalls (mostly the share of the patch
+  // reached before this spot, a little the plain distance)
+  const all = cells.map(([x, y]) => when(x, y)).sort((p, q) => p - q), lo = all[0] || 0, hi = Math.max(lo + 0.1, all[all.length - 1] || 0), PACE = new Float32Array(66);
+  for (let i = 0, k = 0; i < 66; i++) { const v = lo + ((hi - lo) * i) / 64; while (k < all.length && all[k] <= v) k++; PACE[i] = 0.68 * (k / (all.length || 1)) + (0.32 * Math.min(64, i)) / 64; }
+  const pace = (v) => { const q = Math.max(0, Math.min(64, ((v - lo) / (hi - lo)) * 64)), i = q | 0; return PACE[i] + (PACE[i + 1] - PACE[i]) * (q - i); };
+  const ms = PAINT_MS - DRY - 200, SOAK = new Uint16Array(RW * RH), wet = new Uint8Array(RW * RH), g = px === 4 ? 2 : 1;
   for (let y = 0; y < RH; y += g) { if (y % 32 === 0) yield; for (let x = 0; x < RW; x += g) {
     const o = y * RW + x; if (old[o] === now[o] && (g === 1 || old[o + RW + 1] === now[o + RW + 1])) continue;
-    const X = ux0 + (x + g / 2) / px, Y = uy0 + (y + g / 2) / px, w = Q(X, Y), s = bend(S(X, Y), w) + 2.6 * noise(w / 7 + 40, s0 + X / 5);
-    const b = Math.max(0, Math.min(nb - 1, Math.floor((s - s0) / bw))), k = strokes[b], q = Math.max(0, Math.min(1, (s - s0) / bw - b));
-    const hair = 0.7 * noise((q * bw) / 4.6 + b * 37, w / 70 + 9) + 0.3 * noise((q * bw) / 1.9 + b * 53, w / 44), dry = noise((q * bw) / 2.2 + b * 91 + 7, w / 30);   // bristles
-    let d = k.at + (b & 1 ? k.b - w : w - k.a) + 13 * (2 * q - 1) ** 2 + 9 * hair + 9, t = Math.max(0, d) * ms;
-    if (dry > 0.5) t += 40 + 220 * dry;
-    const f = F1(X, Y); if (f > -9) t += Math.min(330, (f + 9) * 13);   // the edge bleeds out last
+    const X = ux0 + (x + g / 2) / px, Y = uy0 + (y + g / 2) / px;
+    let t = pace(when(X, Y)) * ms + 70 * noise(X / 5.5, Y / 5.5 + 60) + 34 * noise(X / 2.3 + 9, Y / 2.3);   // the fibres
+    const f = F1(X, Y); if (f > -9) t += Math.min(200, (f + 9) * 9);   // the patch's own edge last
     const v = Math.max(1, Math.min(PAINT_MS - DRY, t)), sea = coast(X, Y) < 0 ? 1 : 0;
-    for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) { STROKE[o + j * RW + i] = v; wet[o + j * RW + i] = sea; }
+    for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) { SOAK[o + j * RW + i] = v; wet[o + j * RW + i] = sea; }
   } }
   yield;
   const blocks = [];
-  for (let y = 0; y < RH; y += BLOCK) for (let x = 0; x < RW; x += BLOCK) { let lo = 1e9, hi = -1; for (let j = y; j < Math.min(RH, y + BLOCK); j++) for (let i = x; i < Math.min(RW, x + BLOCK); i++) { const v = STROKE[j * RW + i]; if (v) { if (v < lo) lo = v; if (v > hi) hi = v; } } if (hi > 0) blocks.push([x, y, lo, hi]); }
+  for (let y = 0; y < RH; y += BLOCK) for (let x = 0; x < RW; x += BLOCK) { let lo = 1e9, hi = -1; for (let j = y; j < Math.min(RH, y + BLOCK); j++) for (let i = x; i < Math.min(RW, x + BLOCK); i++) { const v = SOAK[j * RW + i]; if (v) { if (v < lo) lo = v; if (v > hi) hi = v; } } if (hi > 0) blocks.push([x, y, lo, hi]); }
   const cv = document.createElement("canvas"); cv.width = RW; cv.height = RH;
   const c = cv.getContext("2d"), im = c.createImageData(RW, RH), out = new Uint32Array(im.data.buffer);
-  for (let i = 0; i < out.length; i++) out[i] = STROKE[i] ? old[i] : now[i];
+  for (let i = 0; i < out.length; i++) out[i] = SOAK[i] ? old[i] : now[i];
   c.putImageData(im, 0, 0);
-  return (JOB = { id, px, x0: ux0, y0: uy0, uw, uh, RW, RH, old, now, STROKE, wet, blocks, cv, c, im, out, was: 0 });
+  return (JOB = { id, px, x0: ux0, y0: uy0, uw, uh, RW, RH, old, now, SOAK, wet, damp: DAMP[STOPS[n].chapter.id] || DAMP.greenwood, blocks, cv, c, im, out, was: 0 });
 }
-const RGBA = (r, g, b, a) => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0, WETSEA = RGBA(126, 178, 196, 0) & 0xffffff, WETINK = [RGBA(36, 66, 58, 138), RGBA(30, 74, 104, 138)];
-const JIT = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v * 5 - 38);
-function brushTo(J, ms) {
-  const { RW, RH, old, now, STROKE, wet, out } = J, back = ms < J.was;
+// a spot's life by its age: how far the chart has gone (0..256), and how much pigment sits in the wet (0..256)
+const DAMP = { greenwood: [104, 136, 78], rime: [134, 164, 190], hollow: [112, 108, 122], iron: [140, 124, 88] }, DAMPSEA = [92, 152, 178];
+const GONE = new Uint16Array(DRY + 1), TINT = new Uint16Array(DRY + 1);
+for (let i = 0; i <= DRY; i++) { const k = i / DRY, e = k * k * (3 - 2 * k); GONE[i] = Math.round(e * 16) * 16; TINT[i] = Math.round(Math.min(1, k / 0.14) * (1 - 0.75 * k) * 10) * 13; }
+const JIT = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v * 5 - 38);   // (the steps are dithered into each other)
+function soakTo(J, ms) {
+  const { RW, RH, old, now, SOAK, wet, out, damp } = J, back = ms < J.was;
   for (const [bx, by, lo, hi] of J.blocks) {
     if (!back && (ms < lo || J.was > hi + DRY + 40)) continue;
     const x1 = Math.min(RW, bx + BLOCK), y1 = Math.min(RH, by + BLOCK);
     for (let y = by; y < y1; y++) for (let x = bx, o = y * RW + bx; x < x1; x++, o++) {
-      const t = STROKE[o]; if (!t) continue;
+      const t = SOAK[o]; if (!t) continue;
       const age = ms - t;
       if (age < 0) { out[o] = old[o]; continue; }
-      const n = now[o], a = age + JIT[((y & 3) << 2) | (x & 3)];
-      if (n >>> 24 === 255 || a > DRY) { out[o] = n; continue; }                 // paper still (a blot's gap), or dry
-      if (age < 46) { out[o] = WETINK[wet[o]]; continue; }                       // the loaded brush's edge
-      if (n && a > 190) { out[o] = n; continue; }
-      const c = (wet[o] ? WETSEA : old[o] & 0xffffff) | 0;
-      out[o] = (c | ((a < 190 ? 170 : a < 330 ? 116 : a < 480 ? 66 : 30) << 24)) >>> 0;
+      const a = age + JIT[((y & 3) << 2) | (x & 3)], n = now[o];
+      if (a >= DRY) { out[o] = n; continue; }
+      const i = a > 0 ? a | 0 : 0, k = GONE[i], q = TINT[i], c = old[o], d = wet[o] ? DAMPSEA : damp, na = n >>> 24, m = na ? k : 0;
+      // the chart's colour, damp with pigment, going over to what will stand here (nothing, or the patch's own soaked edge)
+      let r = c & 255, G = (c >> 8) & 255, b = (c >> 16) & 255;
+      r += ((d[0] - r) * q) >> 8; G += ((d[1] - G) * q) >> 8; b += ((d[2] - b) * q) >> 8;
+      if (m) { r += (((n & 255) - r) * m) >> 8; G += ((((n >> 8) & 255) - G) * m) >> 8; b += ((((n >> 16) & 255) - b) * m) >> 8; }
+      const ca = c >>> 24;
+      out[o] = (((ca + (((na - ca) * k) >> 8)) << 24) | (b << 16) | (G << 8) | r) >>> 0;
     }
     J.c.putImageData(J.im, 0, 0, bx, by, x1 - bx, y1 - by);
   }
@@ -236,7 +252,7 @@ export function drawVeil(g, { z, ox, oy, cw, ch, best }, { px, progress, opening
   if (!opening && (JOB || MAKING)) dropJob();
   let hole = null;
   if (J && !J.none) {
-    brushTo(J, opening.ms);
+    soakTo(J, opening.ms);
     const x = Math.round(ox + J.x0 * z), y = Math.round(oy + J.y0 * z);
     hole = [x, y, Math.round(ox + (J.x0 + J.uw) * z) - x, Math.round(oy + (J.y0 + J.uh) * z) - y];
     g.imageSmoothingEnabled = z < J.px * 1.05;

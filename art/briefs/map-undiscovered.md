@@ -63,3 +63,4 @@ named plainly ("NOT CHECKED" / "BLOCKED" where true). Budget: about 50 tool call
 - 2026-12-21: the owner picked A, the mapmaker's chart ("mapmaker is sick"), the compass rose to stay after discovery. In the game as
   `src/ui/mapChart.js`; B, C and the clouds were removed (they are in git history at d9c8409e). `?veil=` is gone with them.
 - 2026-12-22: a won patch is painted in with watercolour strokes; the volcano isle stays undiscovered.
+- 2026-12-22, later: brush strokes turned down; the patch soaks outward like colour on wet paper, no visible droplets.

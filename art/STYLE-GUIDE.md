@@ -910,8 +910,9 @@ actions.js `buildableAt`).
 - **Undiscovered land** is the mapmaker's chart (mapChart.js): parchment, brown pen, a dashed guessed coast, guessed hills and
   woods, sea beasts, folds and cup rings; every piece is pen lines on a flat paper fill, never shaded. Discovered land meets it
   as paint does paper: a ragged wet edge, darker at the rim, a few blots beyond (none under 1.9 units: they read as specks).
-  The compass rose stands on both, inked or painted. A won patch goes on in brush strokes (mapVeil.js): bristles about 4 units
-  wide (finer ones read as scratches), wet pigment never near-black, the ink showing through the wash until it dries.
+  The compass rose stands on both, inked or painted. A won patch soaks in like colour on wet paper
+  (mapVeil.js): soft, lobed, dithered fronts that melt together (never a round blot or a splash of their own), a pale damp tint
+  in the chapter's pigment first, the ink showing through until it dries.
 - **The crown's colours:** royal blue #132346 #1f396b #26447e #2f549b #3f6abb with gold, the crown as the charge.
 - **Over it** (CampaignMap.jsx, an SVG in map units): the walked road in gold (a boat's leg in dots), flags, shields, stars,
   ribbons. A new chapter's ribbon goes in `BANNER_AT`, over sea, clear of the top right corner (the buttons).

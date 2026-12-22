@@ -448,7 +448,7 @@ export default function CampaignMap({ progress, profile, resume, onResume, onSta
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [painted, view]);
   useEffect(() => () => stop(), []);
-  // ...then its country is painted in, stroke by stroke, while the camera sets off after the brush (mapVeil.js PAINT_MS)
+  // ...then its country soaks in, spreading from the flag, while the camera sets off after it (mapVeil.js PAINT_MS)
   useEffect(() => {
     if (!painted || !opening.current) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { opening.current = null; setNextIn(true); apply(); return; }
