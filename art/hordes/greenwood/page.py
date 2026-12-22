@@ -62,13 +62,13 @@ for f in notes["foes"]:
         if p.exists():
             src, wh = pic(p)
             cells.append(cell(src, wh, lab, f.get(k, ""), f.get("weak", {}).get(k, "")))
-    for name, lab in f.get("extra", []):
+    for name, lab, *more in f.get("extra", []):  # [picture, label, note, weak spot]
         p = HERE / "pass1" / f"{name}.png"
         if p.exists():
             src, wh = pic(p)
-            cells.append(cell(src, wh, lab, ""))
+            cells.append(cell(src, wh, lab, *more[:2]))
     cells.append(cell(hero_src, hero_wh, "Sir Aldric, for size", ""))
-    rows.append(f'<section><h2>{html.escape(f["name"])}</h2><div class="row">{"".join(cells)}</div></section>')
+    rows.append(f'<section><h2>{html.escape(f["name"])}</h2>{f"<p>{html.escape(f['does'])}</p>" if f.get("does") else ""}<div class="row">{"".join(cells)}</div></section>')
 
 page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

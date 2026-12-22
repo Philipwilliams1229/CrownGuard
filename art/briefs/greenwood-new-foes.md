@@ -41,3 +41,7 @@ playing (`scripts/player/`), then put them to the owner.
 `art/briefs/pixellab-hordes.md` is the recipe (`create_character_pro_flash`, a 48 canvas, our own finished goblin
 `goblin-A.png` as the style picture). First look: two takes a foe, 6 generations each, about 24 with no re-rolls; animations after the picks, about
 25-35 a foe. **The account was at 248 on 2026-12-22 until the 2027-01-15 refill, under that brief's 300 floor: the owner decides.**
+
+**First looks drawn (2026-12-22, owner: "go ahead with the pixellab stuff"):** `art/hordes/greenwood/pass1/{slinger,burrower}-{1,2}.png` (+ `-front`, `-back`), 24 generations,
+224 left. All four worked on the first try with the finished bare goblin as the style picture (56 canvas for the slinger, so the sling has headroom; 48 for the burrower). Lead's
+picks: slinger 1, burrower 2 (the mole). Weak: burrower 1's ear covers his face from the side; slinger 2's sling reads as a ladle.

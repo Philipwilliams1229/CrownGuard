@@ -1873,6 +1873,9 @@ waves.js; the file's header has the rules and every speed). `node scripts/player
 **The Goblin Shaman heals only near him** (owner, same day: "yeah just foes near him for sure ... you can buff the healing a bit"): was a flat 8 x sqrt(mult) to every foe on the
 board; now `healPct` 0.05 of each foe's own health, `healCap` 24 x sqrt(mult), within 95 (never a fellow shaman), every 3.4 s: about the old amount on an orc, three times it on a troll.
 Other chapters' waves are unchanged; in Free Play he now keeps to the foot column (gatherEscort's healer rule).
+**Two new Greenwood foes, designs only** (owner, same day: "slinger and burrower sound good", "go ahead with the pixellab stuff"): rules, looks and engine work in
+`art/briefs/greenwood-new-foes.md`; first looks (two takes each, 24 generations; ids `art/hordes/greenwood/ids-new-foes.json`) on the private Artifact "Crownguard: Goblin Slinger and
+Goblin Burrower, first looks" (slug 44d3a868-2d0b-49e4-86c0-c764cd36fbfb). Awaiting the picks; nothing built.
 **Halls sold in the last wave** (owner, same day: "block the sell exploit"): that gold can be spent in the battle but never goes to the treasury (actions.js `lastWaveSale`,
 `g.saleGold`, `goldHome`; the victory card says what stayed behind). Selling before the last horn still counts, since the last wave must then be held without the hall.
 
