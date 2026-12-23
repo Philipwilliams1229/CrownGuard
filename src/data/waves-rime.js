@@ -92,72 +92,72 @@ W.skerryway = `
 
 // 4. Whalebone Bay: bear-mad. Berserkers, who only get worse for being hurt, and ships on either strand.
 W.whalebone = `
-22 thrall
-6 huscarl, 12 thrall
-4 berserker
-30 thrall ~ 10 thrall
-12 berserker
-14 rimerider, 30 thrall
-18 huscarl > 12 berserker
-70 thrall
-14 icedrake
-22 huscarl ~ 16 thrall
-30 berserker
-20 rimerider, 60 thrall
-24 huscarl > 26 berserker
-46 thrall ~ 14 thrall ~ 6 berserker
-110 thrall
-30 huscarl > 14 icedrake
-44 berserker + 1 seaserpent
-34 rimerider ~ 20 thrall
-36 huscarl > 80 thrall
-30 huscarl > 34 berserker | 70 thrall ~ 18 thrall ~ 8 berserker`;
+24 thrall
+6 huscarl, 11 thrall
+5 berserker
+40 thrall ~ 14 thrall
+16 berserker
+18 rimerider, 38 thrall
+16 huscarl > 11 berserker
+108 thrall
+11 icedrake
+26 huscarl ~ 20 thrall
+44 berserker
+36 rimerider, 106 thrall
+36 huscarl > 40 berserker
+88 thrall ~ 26 thrall ~ 11 berserker
+184 thrall
+22 huscarl > 11 icedrake
+50 berserker + 1 seaserpent
+56 rimerider ~ 32 thrall
+58 huscarl > 126 thrall
+52 huscarl > 58 berserker | 120 thrall ~ 30 thrall ~ 14 berserker`;
 
 // 5. Wolfsound: the wolves' own country. Riders in packs, and the first song that stops a tower.
 W.wolfsound = `
-7 rimerider
+5 rimerider
 26 thrall
-8 huscarl + 1 rimeseer
+6 huscarl + 1 rimeseer
 14 rimerider, 24 thrall
-16 berserker
-36 thrall ~ 12 thrall
-26 rimerider
+18 berserker
+46 thrall ~ 16 thrall
+30 rimerider
 24 huscarl + 1 rimeseer
-80 thrall
-20 rimerider | 24 rimerider
-26 huscarl + 1 rimeseer > 20 berserker
-12 icedrake
-40 thrall ~ 16 thrall ~ 4 huscarl
-30 rimerider, 80 thrall
-34 huscarl + 2 rimeseer
-44 berserker
-58 rimerider
-26 huscarl + 2 rimeseer > 12 icedrake
-120 thrall ~ 16 thrall ~ 6 berserker
-32 huscarl + 2 rimeseer > 36 rimerider | 90 thrall ~ 20 thrall`;
+138 thrall
+28 rimerider | 34 rimerider
+28 huscarl + 1 rimeseer > 22 berserker
+9 icedrake
+62 thrall ~ 24 thrall ~ 6 huscarl
+50 rimerider, 136 thrall
+48 huscarl + 3 rimeseer
+78 berserker
+96 rimerider
+20 huscarl + 2 rimeseer > 10 icedrake
+186 thrall ~ 24 thrall ~ 9 berserker
+54 huscarl + 3 rimeseer > 60 rimerider | 150 thrall ~ 34 thrall`;
 
 // 6. The Seal Rocks: the war-song. A skald in the thick of it, and the whole warband at a run.
 W.sealrocks = `
 28 thrall
-8 huscarl
-30 thrall + 1 skald
+6 huscarl
+36 thrall + 1 skald
 16 rimerider ~ 12 thrall
-18 berserker, 20 thrall
+22 berserker, 24 thrall
 16 huscarl + 1 rimeseer
-70 thrall + 1 skald
-12 icedrake
-24 huscarl ~ 18 thrall
-28 rimerider, 50 thrall
-30 huscarl + 1 skald
-40 berserker
-60 thrall ~ 16 thrall ~ 5 huscarl
-30 huscarl + 2 rimeseer > 12 icedrake
-130 thrall + 2 skald
-30 rimerider | 34 rimerider
-44 huscarl + 1 skald + 2 rimeseer
-50 berserker ~ 20 thrall
-40 huscarl > 100 thrall + 1 skald
-34 huscarl + 2 rimeseer > 40 berserker | 110 thrall + 2 skald ~ 22 thrall ~ 5 huscarl`;
+100 thrall + 1 skald
+10 icedrake
+20 huscarl ~ 16 thrall
+40 rimerider, 72 thrall
+34 huscarl + 1 skald
+58 berserker
+50 thrall ~ 14 thrall ~ 4 huscarl
+22 huscarl + 2 rimeseer > 9 icedrake
+222 thrall + 2 skald
+58 rimerider | 64 rimerider
+74 huscarl + 1 skald + 3 rimeseer
+96 berserker ~ 38 thrall
+62 huscarl > 156 thrall + 1 skald
+52 huscarl + 3 rimeseer > 62 berserker | 172 thrall + 2 skald ~ 34 thrall ~ 8 huscarl`;
 
 // 7. Saltreach: giants on the tideline. One at a time, then with the berserkers let loose round their knees.
 W.saltreach = `
