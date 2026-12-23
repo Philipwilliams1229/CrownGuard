@@ -53,14 +53,14 @@ LAB = {"walk": "walk, side", "front": "walk, toward us", "back": "walk, away", "
        "horn": "blows his horn", "raise": "raises the dead", "chant": "heals, side", "chant_front": "heals, toward us", "chant_back": "heals, away", "toll": "rings the bell",
        "freeze": "freezes a tower, side", "freeze_front": "freezes a tower, toward us", "freeze_back": "freezes a tower, away", "ward": "lays shields, side", "ward_front": "lays shields, toward us", "ward_back": "lays shields, away"}
 
-LIVE, OK, NEW, WIP, PICK = "In the game", "Approved", "Needs your OK", "Being worked on", "Needs your pick"
+LIVE, OK, NEW, WIP, PICK = "In the game", "New foe, going live with the balance update", "Needs your OK", "Being worked on", "Needs your pick"
 # army: name, ground colour, [(name, game file or None, state, what it does, note, {opts})]
 FOES = {
 "greenwood": ("Greenwood", "#7fae55", [
  ("Goblin Raider, hooded", "goblin", LIVE, "The horde's foot soldier: fragile and quick, dangerous only in a party. The hooded ones run a little ahead.", "", {}),
  ("Goblin Raider, bare-headed", "goblin-bare", LIVE, "The same raider without the hood; he keeps the party's pace.", "", {}),
- ("Goblin Slinger", "slinger", WIP, "New foe. Walks behind the trolls and Ironclads and pelts your soldiers with stones from out of sword reach. Dies to almost anything that reaches him.", "He belongs to the chat working on game balance, and isn't in the live game yet.", {"src": "newt"}),
- ("Goblin Burrower", None, WIP, "New foe. Digs under your line and comes up out of the road.", "Drawn and animated, not in the live game yet.", {"src": "newt", "clips": [("walk/south-east", "walk, side", 900), ("walk/south", "walk, toward us", 900), ("walk/north", "walk, away", 900), ("attack/south-east", "attack", 850, [9, 1, 2, 3, 4, 6, 7, 8, 9]), ("emerge/south-east", "comes up out of the ground", 1700)], "dir": "burrower"}),
+ ("Goblin Slinger", "slinger", OK, "Walks behind the trolls and Ironclads and pelts your soldiers with stones from out of sword reach. Dies to almost anything that reaches him.", "", {"src": "newt"}),
+ ("Goblin Burrower", None, WIP, "A mole goblin. Digs under your line and comes up out of the road.", "You said he's perfect. He's waiting on your idea for how he comes into the game.", {"src": "newt", "clips": [("walk/south-east", "walk, side", 900), ("walk/south", "walk, toward us", 900), ("walk/north", "walk, away", 900), ("attack/south-east", "attack", 850, [9, 1, 2, 3, 4, 6, 7, 8, 9]), ("emerge/south-east", "comes up out of the ground", 1700)], "dir": "burrower"}),
  ("Dire Wolf", "wolf", LIVE, "Extremely fast. Slows and stuns bring it to heel.", "", {}),
  ("Orc", "orc", NEW, "A heavy bruiser with a big pool of health.", "New: bigger, and redrawn crisp the way you liked the frost giant. Ragged fur collar, stitched straps, a bright notched axe. All his moves are new.", {}),
  ("Ironclad", "armored", NEW, "The orc's build in riveted plate: much of every arrow, stone or sword blow bounces off. Magic ignores his armour.", "Redrawn bigger.", {}),
@@ -79,11 +79,16 @@ FOES = {
  ("Rime Seer", "rimeseer", NEW, None, None, {}), ("Skald", "skald", NEW, None, None, {"lab": {"chant": "beats his drum, side", "chant_front": "beats his drum, toward us", "chant_back": "beats his drum, away"}}),
  ("Wolf-Rider", "rimerider", NEW, None, None, {"ride": 1}), ("Frost Wolf, riderless", "rimewolf", NEW, None, None, {"ride": 1, "notes": "rimewolf"}),
  ("Frost Giant", None, NEW, None, None, {"dir": "frostgiant", "clips": [("walk/south-east", "walk, side", 1300), ("walk/south", "walk, toward us", 1300), ("walk/north", "walk, away", 1300), ("attack/south-east", "slam", 1300)]}),
+ ("Harpooner", "harpooner", OK, "Throws a barbed iron on a rope at the man holding your line, hauls him off his feet, and whoever that man was holding walks on. Heroes and riders shrug it off.", "", {"src": "newt", "lab": {"attack": "jab", "cast": "throws and hauls the rope"}}),
+ ("Tusker", "tusker", OK, "A bull walrus in war harness. Blasts spend themselves in his blubber, a rolling log stops dead on him, and he bowls over the first two men in his way.", "", {"src": "newt"}),
+ ("Frost Owl", "frostowl", OK, "Takes the ice drake's place. Hard to see, easy to kill, and it flies straight from the wood to your gate instead of following the road.", "It has no attack, so it only has flying.", {"src": "newt", "fly": 1, "noattack": 1}),
 ]),
 "hollow": ("Hollowfen", "#7c8f63", [
  ("Risen", "skeleton", LIVE, None, "", {}), ("Ghoul", "ghoul", NEW, None, None, {"ride": 1}), ("Barrow Archer", "bonearcher", NEW, None, None, {"lab": {"attack": "shooting, side"}}),
  ("Wraith", "wraith", NEW, None, None, {"fly": 1}), ("Barrow Wight", "wight", NEW, None, None, {"fly": 1, "more": [("alt-crown/walk/south-east", "option: rounder head, side", 1100), ("alt-crown/attack/south-east", "option: rounder head, attack", 1200)]}),
  ("Plague Ghast", "ghast", NEW, None, None, {}), ("Crypt Warden", "crypt", NEW, None, None, {}), ("Gravecaller", "gravecaller", NEW, None, None, {}), ("Grave Amalgam", "amalgam", NEW, None, None, {}),
+ ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "", {"src": "newt", "lab": {"mend": "stitches the dead together"}}),
+ ("Keening Widow", "widow", OK, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "", {"src": "newt", "lab": {"wail": "her scream"}}),
 ]),
 "iron": ("Iron Marches", "#a3a35c", [
  ("Levy", "levy", LIVE, None, "", {}), ("Crossbowman", "crossbow", LIVE, None, "", {"lab": {"attack": "shooting"}}), ("Knight-Sergeant", "sergeant", LIVE, None, "", {}), ("Battle Chaplain", "chaplain", LIVE, None, "", {}),
@@ -122,12 +127,17 @@ OPTS = {
   ("Hollow King B with A's flaming sword", "My pick: B's body with the raised sword from A. It isn't drawn yet, and it would keep him from looking like the Crypt Warden with his hammer.", [])],
   [(P("hollow", "art/hordes/hollow/today/hollowking.png"), "in the game today")]),
 }
+NEWPICK = {"iron": [
+ ("Siege Bombardier", "New foe, not in the game. He would stop and lob bombs at your towers, and a tower he hits goes quiet for a few seconds. Still pictures only.", [
+  ("Bombardier 1", "My pick. The big mortar he hugs reads straight away, with bombs on his back.", "bombardier-1"), ("Bombardier 2", "The mortar over his shoulder looks a bit like a drinking horn.", "bombardier-2")]),
+ ("Houndmaster", "New foe, not in the game. He would walk in the column with war dogs on the leash, and let them go when he meets your line, so they run past your soldiers for the gate. Still pictures only.", [
+  ("Houndmaster 1", "His wolf pelt turned into a wolf's head, and it paints a face on his back.", "houndmaster-1"), ("Houndmaster 2", "My pick. You see the man's face, and the dog shows what he's for.", "houndmaster-2")])]}
 ALD = trim(W / "main/art/heroes/aldric-pixellab/frames/idle/frame_000.png")
 def lineup(ims):
     w = sum(i.width + 10 for i in ims) + 10; h = max(i.height for i in ims) + 10; o = Image.new("RGBA", (w, h)); x = 10
     for i in ims: o.alpha_composite(i, (x, h - 5 - i.height)); x += i.width + 10
     b = io.BytesIO(); o.save(b, "WEBP", lossless=True); return f'<div class="lu"><img src="data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}" width="{w*2}" height="{h*2}" alt="Everyone in this army on one ground line beside Sir Aldric"></div>'
-CLS = {LIVE: "live", OK: "live", NEW: "new", WIP: "wip", PICK: "new"}
+CLS = {LIVE: "live", OK: "wip", NEW: "new", WIP: "wip", PICK: "new"}
 body, tabs, count = [], [], {}
 for army, (aname, ground, foes) in FOES.items():
     secs, jump, line, need = [], [], [ALD], 0
@@ -171,11 +181,14 @@ for army, (aname, ground, foes) in FOES.items():
                 b += f'<div class="opt"><h3>{tt}</h3><p>{x}</p><div class="row">{still(ALD, "Sir Aldric")}{still(k, "size mock-up", s)}</div></div>'
         secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st new">{PICK}</p><p>{esc(intro)}</p>{b}</section>')
         line += [trim(opts[-1][2][0][0]) if opts[-1][2] else trim(opts[1][2][0][0])] if army != "greenwood" else [trim(opts[2][2][0][0])]
+    for t, intro, opts in NEWPICK.get(army, []):
+        sid = f"{army}-p{len(secs)}"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); count[PICK] = count.get(PICK, 0) + 1; need += 1
+        secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st new">{PICK}</p><p>{esc(intro)}</p>' + "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{"".join(still(P("newt", f"art/hordes/iron/pass5/{k}{e}.png"), l) for e, l in (("", "side"), ("-front", "toward us"), ("-back", "away")))}</div></div>' for n, x, k in opts) + "</section>")
     tabs.append(f'<button type="button" role="tab" data-t="{army}" aria-controls="t-{army}">{esc(aname)}{f' <i aria-label="{need} need you">{need}</i>' if need else ""}</button>')
     body.append(f'<div class="army" id="t-{army}" role="tabpanel" style="--g:{ground}" hidden><nav class="jump" aria-label="Jump to a character">{"".join(jump)}</nav><p class="lab">Everyone in the {esc(aname)} beside Sir Aldric, at one scale (swipe sideways):</p>{lineup(line)}{"".join(secs)}</div>')
 T = "Crownguard: every army, every animation"
 page = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{T}</title>
-<meta name="claude:search" content="Review sheet of every enemy character in the Crownguard tower defense, one tab per army, each with its animations playing and a comment box.">
+<meta name="claude:search" content="Review sheet of every enemy character we redid in the Crownguard tower defense, one tab per army, each with its animations playing and a comment box.">
 <style>:root{{color-scheme:dark}}*{{box-sizing:border-box}}body{{margin:0;background:#1d2128;color:#ece6d6;font:16px/1.45 system-ui,sans-serif}}
 header,section{{padding:16px 18px;border-bottom:1px solid #333a45}}h1{{font-size:22px;margin:0 0 6px}}h2{{font-size:20px;margin:0 0 6px}}h3{{font-size:17px;margin:14px 0 4px;color:#f0c860}}p{{max-width:820px;margin:0 0 8px}}section{{scroll-margin-top:var(--bar,120px)}}
 .top{{position:sticky;top:env(safe-area-inset-top,0);z-index:5;background:#12151d;padding:8px 12px;border-bottom:1px solid #465069}}.tabs,.ctl{{display:flex;flex-wrap:wrap;gap:6px;align-items:center}}.ctl{{margin-top:6px;font-size:14px;color:#cfc8b4}}

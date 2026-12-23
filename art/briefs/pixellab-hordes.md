@@ -71,6 +71,9 @@ small detail (scars, rivets, separate fur locks), and compare it with Aldric at 
   every frame, and at the far leg (the giant's far foot had no ankle; rebuilt by script from his near leg, a little darker).
 - Example (branch `claude/hordes-rime`): `art/hordes/rime/big/frostgiant-pick.png` (smooth), `frostgiant-7.png` (crisp).
 
+**The ice drake is OUT of the game** (owner, 2026-12-23: "ice drake is being removed form the game"): don't draw, animate or offer it. The
+Frost Owl has its place on the balance branch (`claude/gifted-newton-bfumzj`); main drops it when that branch is merged.
+
 **The one review sheet** (owner, 2026-12-23: "one ginormous sheet with everything on it"): every foe of every army, every
 animation, a comment box each, a button per army: private Artifact "Crownguard: every army, every animation"
 (https://claude.ai/artifact/UDDcLzvhxcCpy8QQX658DG, slug dc5b709b-9b49-4862-a52c-d99121e1adb3, kept by the main hordes session,
