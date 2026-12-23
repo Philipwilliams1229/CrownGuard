@@ -38,6 +38,18 @@
    "ms": 900,
    "ox": 41.43,
    "oy": 71
+  },
+  "shootFront": {
+   "dir": "shoot/south",
+   "ms": 900,
+   "ox": 41.13,
+   "oy": 71
+  },
+  "shootBack": {
+   "dir": "shoot/north",
+   "ms": 900,
+   "ox": 41.43,
+   "oy": 71
   }
  }
 }

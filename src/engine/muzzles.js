@@ -147,7 +147,9 @@ export const foeShotFrom = (e) => {
   const feet = e.y + (e.size || 14) * 0.55, f = e.face < 0 ? -1 : 1;
   // the Iron crossbowman drawn by PixelLab ("New heroes" on): the crossbow's nose on the loose, attack frame 5
   // (art/hordes/iron/frames/crossbow), ~25 art px out and 36 up from his feet = 12.5 / 18 board units
-  if (e.type === "crossbow" && sheetsOn()) return [e.x + f * 12.5, feet - 18];
+  // (seen from the front or behind, never mirrored: the bow is levelled at us or away, read off shootFront / shootBack frame 5;
+  // e._mv is the drawing's heading up or down the screen, render/march.js, past pixrigs.js vertSheet's 0.6; absent in sims)
+  if (e.type === "crossbow" && sheetsOn()) return (e._mv || 0) > 0.6 ? [e.x + 1, feet - 19] : (e._mv || 0) < -0.6 ? [e.x + 1.5, feet - 23] : [e.x + f * 12.5, feet - 18];
   return e.type === "bonearcher" ? [e.x + f * 4, feet - 12.4] : [e.x + f * 8.8, feet - 15];
 };
 

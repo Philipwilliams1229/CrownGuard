@@ -67,6 +67,7 @@ def chaplain(view):
     if view == 'south': DY[2] = DY[1]          # a stray outline pixel sits on that mitre
     GOLD, RED, BROWN, CREAM, FOLD, GREY = [(*v, 255) for v in ((224, 140, 41), (165, 24, 41), (90, 66, 58), (232, 224, 208), (176, 160, 138), (58, 54, 64))]
     def fit(ys, xs): return np.poly1d(np.polyfit(ys, xs, 1))
+    if view == 'south-east': c = [c[11], c[0]] + c[2:]      # hip -> low before him -> held out -> high: no jump on the first frame
     out = []
     for k in range(12):
         i = (start + k) % 8; p = w[i].copy(); e0, e1 = EDGE[i]; W = p.shape[1]; X = np.arange(W); Y0 = 44
@@ -232,7 +233,33 @@ def biggest(a):
         if best is None or len(c) > best[1]: best = (n, len(c))
         n += 1
     a[lab != best[0]] = 0; return a
-def crossbow(view):
+def half_south(r):
+    """half raised: his face and scarf still clear, the bow almost level at his chest (between PixelLab's frames 1 and 2)"""
+    H, W = r[1].shape[:2]; X = np.arange(W)[None, :].repeat(H, 0); Y = np.arange(H)[:, None].repeat(W, 1)
+    a = r[1].copy(); b = r[2]
+    def bowof(f, y0, y1):
+        st = on(f) & (f[..., :3].max(2) - f[..., :3].min(2) < 26) & (f[..., :3].sum(2) > 200) & (Y >= y0) & (Y <= y1)
+        return st | (grow(st) & ink(f) & (Y >= y0) & (Y <= y1))
+    old, new = bowof(a, 29, 42), bowof(b, 28, 37)
+    o = a.copy(); o[old | (Y >= 34) | (X <= 28)] = 0; m = on(b) & (Y >= 33) & (X >= 33) & (X <= 50) & ~on(o); o[m] = b[m]
+    for y in range(28, 38):                                  # what the bow covered: his coat
+        for x in range(34, 49):
+            if not o[y, x, 3] or old[y, x]: o[y, x] = (150, 105, 62, 255)
+    new &= ~((X > 33) & (X < 50) & (Y < 29))
+    for y, x in zip(*np.nonzero(new)):                       # the level bow, lowered to his chest and tilted a little
+        o[min(H - 1, y + 3 + int(round((41 - x) * 0.11))), x] = b[y, x]
+    return o
+def half_north(r):
+    """from behind: the elbow is up but the bow still hangs low on his right, the stock by his left shoulder"""
+    H, W = r[1].shape[:2]; X = np.arange(W)[None, :].repeat(H, 0); Y = np.arange(H)[:, None].repeat(W, 1)
+    b = r[2].copy(); right = on(b) & (X >= 49) & (Y <= 28); left = on(b) & (X <= 33) & (Y <= 28)
+    o = b.copy(); o[right | left] = 0
+    st = on(r[1]) & (X <= 35) & (Y <= 27) & ~on(o); o[st] = r[1][st]
+    for x in range(49, W):
+        d = int(round((x - 48) * 0.45))
+        for y in np.nonzero(right[:, x])[0]: o[y + d, x] = b[y, x]
+    return o
+def crossbow(view, still=False):
     w = [hard(f) for f in load('crossbow/walk/' + view)]; H, W = w[0].shape[:2]
     X = np.arange(W)[None, :].repeat(H, 0); Y = np.arange(H)[:, None].repeat(W, 1); out = []
     top = lambda f: int(np.nonzero(on(f)[:26].sum(1) > 4)[0][0])
@@ -254,12 +281,17 @@ def crossbow(view):
             f[left | right] = 0
             over(f, shift(np.where(left[..., None], q, 0), n, 0) if j not in (1, 11) else shift(np.where(left[..., None], q, 0), n, -1))
             over(f, shift(np.where(right[..., None], q, 0), -n, 0) if j not in (1, 11) else shift(np.where(right[..., None], q, 0), -n, 0))
-        seq = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 12]; start = 4; S = 43
+        r.append(half_south(r)); seq = [1, 13, 3, 4, 5, 7, 8, 9, 13, 11, 12, 12]; start = 4; S = 43
     else:
         for f in r[8:11]: f[on(f) & (Y < 23) & ((f[..., 0] - f[..., 2]) > 60)] = 0
-        seq = [1, 2, 3, 4, 5, 9, 10, 7, 6, 11, 12, 12]; start = 0; S = 45
+        r.append(half_north(r)); seq = [1, 13, 3, 4, 5, 9, 10, 7, 13, 11, 12, 12]; start = 0; S = 45
+    if still:
+        w = [w[0].copy()]
+        if view == 'north':                                  # both boots planted: the near one mirrored for the lifted one
+            g = w[0]; leg = g[55:, 34:42].copy(); g[55:, 42:] = 0; g[55:, 42:50] = leg[:, ::-1]; g[43:50, :34] = 0; g[43:50, 34] = INK
+            for y in range(55, 58): g[y, 40:44][~on(g)[y, 40:44]] = INK
     for k in range(12):
-        i = (start + STRIDE[k]) % 8; j = seq[k]; p = w[i].copy(); cj = biggest(snap(r[j], P))
+        i = 0 if still else (start + STRIDE[k]) % 8; j = seq[k]; p = w[i].copy(); cj = biggest(snap(r[j], P))
         dy = top(p) - top(w[0]); dx = int(round(hx(p) - hx(w[0]))); up = -1 if (view == 'south' and k == 6) else 0
         ca = shift(cj, dx, dy); s = S + dy
         tool = ((X <= 32 + dx) if view == 'south' else (X >= (50 if dx <= 0 else 49) + dx)) & (Y >= 43 + dy) & (Y <= 57)
@@ -269,6 +301,7 @@ def crossbow(view):
         body = ca.copy()
         lim = (X >= 33 + dx) & (X <= 50 + dx) if view == 'south' else (X >= 32 + dx) & (X <= 50 + dx)
         cm = marks(np.where(lim[..., None], ca, 0), s - 1, mid=None)
+        if still: cm = marks(np.where(lim[..., None], p, 0), s, mid=None)
         pl = np.where((lim | (Y > 54))[..., None], p, 0)
         o = join(body, p, s, cm, lambda y: marks(pl, y, mid=None), 4)
         if j == 12: over(o, hook)
@@ -280,9 +313,11 @@ def crossbow(view):
 
 if __name__ == '__main__':
     only = sys.argv[1].split(',') if len(sys.argv) > 1 else None
-    for foe, clip, fn in (('chaplain', 'chantWalk', chaplain), ('magister', 'wardWalk', magister), ('crossbow', 'shootWalk', crossbow)):
+    for foe, clip, fn in (('chaplain', 'chantWalk', chaplain), ('magister', 'wardWalk', magister), ('crossbow', 'shootWalk', crossbow),
+                          ('crossbow', 'shoot', lambda v: crossbow(v, still=True))):
         for v in ('south-east', 'south', 'north'):
             if only and f'{clip}/{v}' not in only: continue
+            if clip == 'shoot' and v == 'south-east': continue      # (the side's is attack/south-east)
             fr, info = fn(v); d = f'{ROOT}{foe}/{clip}/{v}'; os.makedirs(d, exist_ok=True)
             for f in glob.glob(d + '/frame_*.png'): os.remove(f)
             P = palette(f'{foe}/walk/{v}', f'{foe}/' + {'chaplain': f'chant2/{v}', 'magister': f'ward2/{v}', 'crossbow': 'attack/south-east'}[foe])
