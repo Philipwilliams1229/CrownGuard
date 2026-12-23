@@ -87,54 +87,54 @@ W.ir2 = `
 
 // 4. Brinewick: the field chaplains, praying over plate. The first siege ram rolls down the sea-dyke at the fifteenth.
 W.brinewick = `
-30 levy, 8 crossbow
-11 sergeant
-14 cavalier, 24 levy
-16 sergeant + 1 chaplain
-46 levy, 16 crossbow
-4 gryphon > 19 cavalier
-59 levy + 1 magister
-19 sergeant + 1 chaplain > 35 levy
-32 cavalier
-35 levy, 35 crossbow
-24 sergeant + 2 chaplain
+22 levy, 6 crossbow
+8 sergeant
+11 cavalier, 18 levy
+12 sergeant + 1 chaplain
+34 levy, 12 crossbow
+3 gryphon > 14 cavalier
+44 levy + 1 magister
+14 sergeant + 1 chaplain > 28 levy
+24 cavalier
+38 levy, 38 crossbow
+28 sergeant + 2 chaplain
 6 gryphon | 46 levy + 1 magister
-27 cavalier, 54 levy, 14 crossbow
-22 sergeant + 1 chaplain > 68 levy
+28 cavalier, 58 levy, 14 crossbow
+28 sergeant + 1 chaplain > 88 levy
 1 ram
-94 levy + 1 magister, 22 crossbow
-32 sergeant + 2 chaplain
-1 ram, 59 levy + 1 magister, 22 crossbow
-40 cavalier | 7 gryphon
-27 cavalier, 1 ram, 73 levy + 1 magister, 19 crossbow | 24 sergeant + 2 chaplain`;
+124 levy + 1 magister, 28 crossbow
+54 sergeant + 2 chaplain
+1 ram, 68 levy + 1 magister, 26 crossbow
+46 cavalier | 8 gryphon
+26 cavalier, 1 ram, 72 levy + 1 magister, 18 crossbow | 24 sergeant + 2 chaplain`;
 
 // 5. Kestrel Head: the sky. Flights off the strait, more each time; the Gryphon Marshal leads the last (levels-iron.js `lieut`).
 W.kestrel = `
-25 levy, 12 crossbow
-4 gryphon
-15 cavalier, 22 levy
-6 gryphon
-15 sergeant + 1 chaplain
-50 levy + 1 magister > 4 gryphon
-5 gryphon | 5 gryphon
-22 cavalier, 18 crossbow
-62 levy, 20 crossbow
-22 sergeant > 7 gryphon
-11 gryphon
-75 levy + 1 magister, 18 crossbow
-32 cavalier | 7 gryphon
-25 sergeant + 2 chaplain > 50 levy
+20 levy, 10 crossbow
+3 gryphon
+12 cavalier, 18 levy
+5 gryphon
+14 sergeant + 1 chaplain
+44 levy + 1 magister > 3 gryphon
+6 gryphon | 6 gryphon
+24 cavalier, 20 crossbow
+74 levy, 24 crossbow
+26 sergeant > 9 gryphon
 14 gryphon
-1 ram, 55 levy + 1 magister, 20 crossbow
-38 cavalier, 50 levy > 7 gryphon
-10 gryphon | 10 gryphon
-30 sergeant + 2 chaplain, 30 crossbow
-100 levy + 2 magister > 10 gryphon
-50 cavalier
-1 ram, 75 levy + 1 magister, 25 crossbow | 8 gryphon
+86 levy + 1 magister, 20 crossbow
+38 cavalier | 8 gryphon
+30 sergeant + 2 chaplain > 60 levy
 18 gryphon
-32 sergeant + 2 chaplain > 88 levy + 1 magister
-25 cavalier, 1 ram, 75 levy + 1 magister, 18 crossbow | 6 gryphon`;
+1 ram, 70 levy + 1 magister, 26 crossbow
+48 cavalier, 64 levy > 9 gryphon
+12 gryphon | 12 gryphon
+38 sergeant + 2 chaplain, 38 crossbow
+114 levy + 2 magister > 11 gryphon
+64 cavalier
+1 ram, 96 levy + 1 magister, 32 crossbow | 10 gryphon
+24 gryphon
+42 sergeant + 2 chaplain > 112 levy + 1 magister
+32 cavalier, 1 ram, 96 levy + 1 magister, 24 crossbow | 8 gryphon`;
 
 // 6. Blackcliff: everything that is quick. Horse on the ring road and wings across the cove, together.
 W.blackcliff = `
