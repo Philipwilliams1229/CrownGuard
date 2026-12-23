@@ -333,3 +333,13 @@ and 37); the shared account fell to 306 and no job was started after that.
   the figure a PIX `eyes` hint (`amber` / `dark`, rigs.js) and check all three views; the back view never gets eyes.
 - Measure height against the HEROES in the same switch state (rigFrame walk 0, `?oldheroes=1` for the old): the whole
   new set grew ~10% together, so a foe ~10% taller than its old sculpt is in proportion.
+
+### Redrawing a foe bigger (Greenwood, 2026-12-23)
+- PixelLab copies the STYLE IMAGE's figure size more than the canvas: the approved picture as style image gave 59-65 px on
+  any canvas (80-96). What worked for the brutes: the first good try (approved design, ~60 px) trimmed and used as the
+  style image on a slightly bigger canvas (88 gave 70-75). For the troll the canvas alone worked but jumped about
+  (120: 81, 128: 86, 140: 74, 148: 92): try two sizes and keep the closest.
+- A weapon that hangs below the feet (the troll's club, the Ironclad's blade from the front) breaks the lowest-pixel anchor:
+  give that view a fixed `oy` read off the feet, and walk + attack on one canvas share one `ox`/`oy`.
+- A taller attack box set the figure's box ground line for every clip, so walk frames rode high in `pixSprite` (health
+  bar, icons, death crumble): fixed in rigs.js for all sheet figures.
