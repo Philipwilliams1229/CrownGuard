@@ -39,9 +39,10 @@ import { landingGeom } from "../../src/engine/rime.js";
 import { survey, road, spotsOf, watched, rollAim, STEP } from "./board.mjs";
 
 const TABLE = JSON.parse(readFileSync(new URL("./table.json", import.meta.url), "utf8"));
-const CLASSES = ["light", "fast", "orc", "armor", "heavy", "air", "ghost"];
+const CLASSES = ["light", "fast", "orc", "armor", "heavy", "air", "ghost", "pips", "wall", "captain", "wing"];
 // (`ghost`: the Hollowfen's wraiths and wights, whom arrows and plain steel pass through; table.json has its own column for them)
-const classOf = (t) => { const d = ENEMIES[t]; if (!d) return "orc"; if (d.holyOnly) return "ghost"; if (d.flying) return "air"; if (d.armor >= 0.3) return "armor"; if (d.speed >= 105) return "fast"; if (d.hp >= 280) return "heavy"; return d.hp <= 70 ? "light" : "orc"; };
+// (the Iron Marches: a ram is a class of its own, so are healers and warders behind their shields)
+const classOf = (t) => { const d = ENEMIES[t]; if (!d) return "orc"; if (d.holyOnly) return "ghost"; if (d.roadBlock) return "wall"; if (d.guard && (d.healPct || d.wardEvery)) return "captain"; if (d.flying) return d.armor >= 0.3 ? "wing" : "air"; if (d.armor >= 0.3) return "armor"; if (d.speed >= 105) return "fast"; if (d.hp >= 280) return "heavy"; return d.hp <= 70 ? "light" : "orc"; };
 
 const MAGIC = new Set(["wizard", "sunforge"]);
 export const GENES = {
@@ -116,8 +117,16 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
       if (d.faction === "hollow" && d.summonEvery) { const S = ENEMIES[d.summonType], x = n * d.summonCount * (d.boss ? 3 : 5), l = (c.light ||= { hp: 0, secs: 0, speed: 0, n: 0 }); l.hp += x * S.hp * m; l.secs += n * 12; l.speed += S.speed * x; l.n += x; } }
     for (const e of Object.values(c)) e.ward = (e.ward || 0) / e.hp;      // the share of magic this class shrugs off (the undead)
     for (const e of Object.values(c)) e.speed /= e.n;
+    // blue shields are a need of their own (bench-table.mjs PIP 30 a shield): nothing but steel meets it, and a warder lays more
+    let pips = 0, n = 0, wards = 0, secs = 0, speed = 0;
+    for (const [type, k, gap] of waveSpec(w)) { const d = ENEMIES[type]; if (d.wardEvery) wards += k; if (!d.guard && !wards) continue; pips += k * (d.guard || 0); n += k; secs += k * (gap || 300) / 1000; speed += d.speed * k; }
+    if (pips) c.pips = { hp: 30 * (pips + wards * 45), secs, speed: speed / n, n };
+    if (c.wing) c.wing.hp *= 2;          // (no knight holds them, and each costs two lives)
+    if (c.captain) c.captain.hp *= 3;      // (each is worth more than his body)
     needs.push(c);
   }
+  // he has met this army before: some answer to its gryphons stands before the flight is on the road, not after his ground is full
+  for (let w = 0; w < TOTAL; w++) { let m = null; for (let v = w; v < Math.min(TOTAL, w + 8); v++) if (needs[v].wing && (!m || needs[v].wing.hp > m.hp)) m = needs[v].wing; if (m && w > 1 && (needs[w].wing?.hp || 0) < m.hp * 0.7) needs[w].wing = { ...m, hp: m.hp * 0.7 }; }
   const shipped = Math.min(1, 4 * sea / all0), frosty = lv.chapter.faction === "rime" ? 0.3 : 1;
   const zoneOf = (i) => 1 + (beach && i * STEP > beach - 20 ? shipped : 0) + G.zoneW * Math.exp(-(((i * STEP - zoneAt) / 90) ** 2));
   const worthCache = new Map();
@@ -136,7 +145,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
   };
   const kw = (kind) => (kind === "knight" ? G.knightW : kind === "support" ? G.supportW * frosty : 1) * ((G.like && G.like[kind]) || 1);
   // damage a hall deals to one wave's class: its rate for as long as the class streams past and crosses its reach
-  const deals = (kind, f, len, c, e) => (TABLE[kind][f]?.[c] || 0) * (MAGIC.has(kind) ? 1 - e.ward : 1) * kw(kind) * Math.min(1, len / G.reach) * (e.secs * 0.8 + Math.min(len, 400) / e.speed);
+  const deals = (kind, f, len, c, e) => (TABLE[kind][f]?.[c] || 0) * (MAGIC.has(kind) ? 1 - (e.ward || 0) : 1) * kw(kind) * Math.min(1, len / G.reach) * (e.secs * 0.8 + Math.min(len, 400) / e.speed);
   const supply = () => {
     const out = [];
     for (let w = g.wave; w < Math.min(TOTAL, g.wave + G.ahead); w++) {
@@ -200,6 +209,11 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     if (t.kind === "wizard" || (t.kind === "catapult" && t.branch !== "b")) t.aim = "most";
     if (t.kind === "archer" && t.branch === "b") t.aim = "strong";
     if (t.kind === "catapult" && t.branch === "b") t.logAim = rollAim(t);
+  };
+  const contracts = () => {        // a Covert's blades are told what to hunt in the wave to come
+    const has = new Set(waveSpec(g.wave + 1).map(([t]) => { const d = ENEMIES[t]; return d.healPct || d.heal ? "healer" : d.raiseEvery || d.summonEvery ? "raiser" : d.wardEvery || d.bannerRange ? "prey" : d.rangedAtk ? "ranged" : null; }).filter(Boolean));
+    const list = ["healer", "prey", "raiser", "ranged"].filter((k) => has.has(k)); if (!list.length) return;
+    for (const t of g.towers) if (t.kind === "assassin" && !statsOf("assassin", formKey(t)).openContract) { t.aim = list[0]; (t.units || []).forEach((u, i) => { u.aim = list[i % list.length]; }); }
   };
   const log = [], waves = [];
   const note = (s) => log.push(`w${g.wave + (g.phase === "build" ? 1 : 0)} ${s}`);
@@ -273,6 +287,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
       // halls just raised need ~2 s to man: a person waits for them
       while (g.towers.some((t) => t.readyAt > g.time)) { updateGame(g, DT); g.effects.length = 0; guard++; if (g.phase !== "build") break; }
       const lives = g.lives, t0 = g.time, through = {}; let hearts = g.lives, gold = Math.round(g.gold);
+      contracts();
       if (g.phase === "build") A.startWave(g);
       const heads = g.spawnQueue.length; let deep = 0, most = 0;
       for (const k in hurt) hurt[k] *= 0.7;

@@ -1,0 +1,6 @@
+{
+ "bombardier-1": { "character_id": "40bb21ac-6cc9-4d67-862d-0891d5e70ebc", "canvas": [64, 64], "cost": 6, "style": "crossbow-A" },
+ "bombardier-2": { "character_id": "e9aa8e57-ea3d-45e9-805a-7b16a141f5cc", "canvas": [68, 68], "cost": 6, "style": "sergeant-A" },
+ "houndmaster-1": { "character_id": "5b78adb5-d94f-407e-b7bb-d3da77c32315", "canvas": [64, 64], "cost": 6, "style": "crossbow-A" },
+ "houndmaster-2": { "character_id": "bbb84876-1569-4868-8b61-cc2d7693cf60", "canvas": [88, 64], "cost": 6, "style": "crossbow-A" }
+}

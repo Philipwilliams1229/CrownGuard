@@ -5,6 +5,7 @@
 // the foes it was, only x0.5 to x2.6 as many. A level's `tough` (its bodies' extra hide by the end,
 // waves.js) is found with them. Prints the new lines; --write puts them in the file (`tough` goes into campaign.js by hand).
 //   node scripts/player/tune.mjs [--from gw1] [--to gw5] [--rounds 7] [--players 8] [--write] [--saves f.json]
+// --cap 120: the longest queue of the first level (60 for a new player; a later chapter's player can take more).
 // --saves keeps the players' saves level by level, so a later run can start at --from.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
@@ -35,7 +36,7 @@ const HORDE = args.includes("--horde") ? { gw1: 1050, gw2: 1150, gullwick: 1250,
   frostwake: 1700, icefjord: 1800, skerryway: 1900, whalebone: 2000, wolfsound: 2100, sealrocks: 2300, saltreach: 2400, glacierfoot: 3000, runestead: 3300, drakesfell: 3000, frostmere: 3100, bergwater: 3500, krakenfirth: 3700, skaldhold: 4000, jarlsfjord: 5600 } : null;
 const GROW = { thrall: 1, rimerider: 0.4, huscarl: 0.3, berserker: 0.5, icedrake: 0.35, goblin: 1, wolf: 0.9, bat: 0.2, orc: 0.55, boarrider: 0.3, armored: 0.25 };
 const SPLASH = ["wizard", "catapult", "spiker", "gunpowder"];
-const KEEP = new Set(["hobgoblin", "necro", "seaserpent", "kraken", "skald", "gravecaller", "wight"]);     // (captains and sea monsters keep their number)
+const KEEP = new Set(["hobgoblin", "necro", "seaserpent", "kraken", "skald", "gravecaller", "wight", "ram", "magister", "chaplain", "marshal"]);     // (captains and sea monsters keep their number)
 const line = (heads) => lineOf(heads.map(([t, n, p]) => ({ ...p, t, n })));      // (the marks between the groups stay as written)
 const round = (n) => (n < 12 ? Math.max(1, Math.round(n)) : Math.round(n / 2) * 2);
 for (const id of ids) {

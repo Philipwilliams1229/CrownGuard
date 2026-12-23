@@ -1,282 +1,1412 @@
 {
  "archer": {
-  "1": { "light": 22, "fast": 22, "orc": 22, "armor": 13, "heavy": 19, "air": 22, "ghost": 0
- },
-  "2": { "light": 41, "fast": 41, "orc": 41, "armor": 24, "heavy": 35, "air": 42, "ghost": 0
- },
-  "3": { "light": 67, "fast": 68, "orc": 67, "armor": 39, "heavy": 57, "air": 68, "ghost": 0
- },
-  "3a": { "light": 93, "fast": 94, "orc": 94, "armor": 54, "heavy": 79, "air": 94, "ghost": 0
- },
-  "3b": { "light": 50, "fast": 39, "orc": 112, "armor": 110, "heavy": 109, "air": 34, "ghost": 0
- },
-  "3aa": { "light": 201, "fast": 214, "orc": 222, "armor": 172, "heavy": 153, "air": 194, "ghost": 87
- },
-  "3ab": { "light": 167, "fast": 168, "orc": 168, "armor": 98, "heavy": 142, "air": 168, "ghost": 0
- },
-  "3ba": { "light": 16, "fast": 2, "orc": 41, "armor": 79, "heavy": 155, "air": 2, "ghost": 0
- },
-  "3bb": { "light": 53, "fast": 41, "orc": 115, "armor": 142, "heavy": 196, "air": 36, "ghost": 0
- }
+  "1": {
+   "light": 22,
+   "fast": 22,
+   "orc": 22,
+   "armor": 13,
+   "heavy": 19,
+   "air": 22,
+   "ghost": 0,
+   "pips": 39,
+   "wall": 5,
+   "captain": 2,
+   "wing": 12
+  },
+  "2": {
+   "light": 41,
+   "fast": 41,
+   "orc": 41,
+   "armor": 24,
+   "heavy": 35,
+   "air": 42,
+   "ghost": 0,
+   "pips": 83,
+   "wall": 10,
+   "captain": 18,
+   "wing": 23
+  },
+  "3": {
+   "light": 67,
+   "fast": 68,
+   "orc": 67,
+   "armor": 39,
+   "heavy": 57,
+   "air": 68,
+   "ghost": 0,
+   "pips": 135,
+   "wall": 16,
+   "captain": 38,
+   "wing": 37
+  },
+  "3a": {
+   "light": 93,
+   "fast": 94,
+   "orc": 94,
+   "armor": 54,
+   "heavy": 79,
+   "air": 94,
+   "ghost": 0,
+   "pips": 188,
+   "wall": 21,
+   "captain": 53,
+   "wing": 52
+  },
+  "3b": {
+   "light": 50,
+   "fast": 39,
+   "orc": 112,
+   "armor": 110,
+   "heavy": 109,
+   "air": 34,
+   "ghost": 0,
+   "pips": 14,
+   "wall": 111,
+   "captain": 0,
+   "wing": 109
+  },
+  "3aa": {
+   "light": 201,
+   "fast": 214,
+   "orc": 222,
+   "armor": 172,
+   "heavy": 153,
+   "air": 194,
+   "ghost": 87,
+   "pips": 188,
+   "wall": 104,
+   "captain": 96,
+   "wing": 171
+  },
+  "3ab": {
+   "light": 167,
+   "fast": 168,
+   "orc": 168,
+   "armor": 98,
+   "heavy": 142,
+   "air": 168,
+   "ghost": 0,
+   "pips": 374,
+   "wall": 24,
+   "captain": 70,
+   "wing": 92
+  },
+  "3ba": {
+   "light": 16,
+   "fast": 2,
+   "orc": 41,
+   "armor": 79,
+   "heavy": 155,
+   "air": 2,
+   "ghost": 0,
+   "pips": 3,
+   "wall": 171,
+   "captain": 10,
+   "wing": 39
+  },
+  "3bb": {
+   "light": 53,
+   "fast": 41,
+   "orc": 115,
+   "armor": 142,
+   "heavy": 196,
+   "air": 36,
+   "ghost": 0,
+   "pips": 15,
+   "wall": 216,
+   "captain": 3,
+   "wing": 133
+  }
  },
  "knight": {
-  "1": { "light": 13, "fast": 9, "orc": 12, "armor": 12, "heavy": 9, "air": 0, "ghost": 0
- },
-  "2": { "light": 33, "fast": 25, "orc": 34, "armor": 23, "heavy": 31, "air": 0, "ghost": 0
- },
-  "3": { "light": 78, "fast": 68, "orc": 71, "armor": 58, "heavy": 62, "air": 0, "ghost": 0
- },
-  "3a": { "light": 123, "fast": 94, "orc": 115, "armor": 136, "heavy": 120, "air": 0, "ghost": 42
- },
-  "3b": { "light": 131, "fast": 120, "orc": 118, "armor": 101, "heavy": 116, "air": 0, "ghost": 0
- },
-  "3aa": { "light": 94, "fast": 70, "orc": 109, "armor": 112, "heavy": 123, "air": 0, "ghost": 42
- },
-  "3ab": { "light": 288, "fast": 208, "orc": 264, "armor": 337, "heavy": 250, "air": 86, "ghost": 90
- },
-  "3ba": { "light": 194, "fast": 162, "orc": 192, "armor": 140, "heavy": 171, "air": 0, "ghost": 0
- },
-  "3bb": { "light": 145, "fast": 109, "orc": 144, "armor": 95, "heavy": 115, "air": 79, "ghost": 0
- }
+  "1": {
+   "light": 13,
+   "fast": 9,
+   "orc": 12,
+   "armor": 12,
+   "heavy": 9,
+   "air": 0,
+   "ghost": 0,
+   "pips": 17,
+   "wall": 0,
+   "captain": 10,
+   "wing": 0
+  },
+  "2": {
+   "light": 33,
+   "fast": 25,
+   "orc": 34,
+   "armor": 23,
+   "heavy": 31,
+   "air": 0,
+   "ghost": 0,
+   "pips": 41,
+   "wall": 0,
+   "captain": 37,
+   "wing": 0
+  },
+  "3": {
+   "light": 78,
+   "fast": 68,
+   "orc": 71,
+   "armor": 58,
+   "heavy": 62,
+   "air": 0,
+   "ghost": 0,
+   "pips": 79,
+   "wall": 0,
+   "captain": 58,
+   "wing": 0
+  },
+  "3a": {
+   "light": 123,
+   "fast": 94,
+   "orc": 115,
+   "armor": 136,
+   "heavy": 120,
+   "air": 0,
+   "ghost": 42,
+   "pips": 90,
+   "wall": 0,
+   "captain": 58,
+   "wing": 0
+  },
+  "3b": {
+   "light": 131,
+   "fast": 120,
+   "orc": 118,
+   "armor": 101,
+   "heavy": 116,
+   "air": 0,
+   "ghost": 0,
+   "pips": 120,
+   "wall": 0,
+   "captain": 58,
+   "wing": 0
+  },
+  "3aa": {
+   "light": 94,
+   "fast": 70,
+   "orc": 109,
+   "armor": 112,
+   "heavy": 123,
+   "air": 0,
+   "ghost": 42,
+   "pips": 33,
+   "wall": 27,
+   "captain": 56,
+   "wing": 0
+  },
+  "3ab": {
+   "light": 288,
+   "fast": 208,
+   "orc": 264,
+   "armor": 337,
+   "heavy": 250,
+   "air": 86,
+   "ghost": 90,
+   "pips": 113,
+   "wall": 2,
+   "captain": 58,
+   "wing": 39
+  },
+  "3ba": {
+   "light": 194,
+   "fast": 162,
+   "orc": 192,
+   "armor": 140,
+   "heavy": 171,
+   "air": 0,
+   "ghost": 0,
+   "pips": 153,
+   "wall": 0,
+   "captain": 58,
+   "wing": 0
+  },
+  "3bb": {
+   "light": 145,
+   "fast": 109,
+   "orc": 144,
+   "armor": 95,
+   "heavy": 115,
+   "air": 79,
+   "ghost": 0,
+   "pips": 95,
+   "wall": 9,
+   "captain": 58,
+   "wing": 50
+  }
  },
  "wizard": {
-  "1": { "light": 37, "fast": 20, "orc": 22, "armor": 22, "heavy": 16, "air": 21, "ghost": 0
- },
-  "2": { "light": 70, "fast": 38, "orc": 42, "armor": 47, "heavy": 30, "air": 41, "ghost": 0
- },
-  "3": { "light": 117, "fast": 63, "orc": 75, "armor": 84, "heavy": 49, "air": 78, "ghost": 4
- },
-  "3a": { "light": 153, "fast": 81, "orc": 91, "armor": 100, "heavy": 50, "air": 92, "ghost": 9
- },
-  "3b": { "light": 120, "fast": 118, "orc": 119, "armor": 120, "heavy": 116, "air": 119, "ghost": 16
- },
-  "3aa": { "light": 226, "fast": 118, "orc": 173, "armor": 190, "heavy": 97, "air": 119, "ghost": 18
- },
-  "3ab": { "light": 217, "fast": 143, "orc": 139, "armor": 144, "heavy": 87, "air": 147, "ghost": 8
- },
-  "3ba": { "light": 210, "fast": 202, "orc": 211, "armor": 213, "heavy": 213, "air": 195, "ghost": 49
- },
-  "3bb": { "light": 199, "fast": 176, "orc": 225, "armor": 226, "heavy": 232, "air": 157, "ghost": 47
- }
+  "1": {
+   "light": 37,
+   "fast": 20,
+   "orc": 22,
+   "armor": 22,
+   "heavy": 16,
+   "air": 21,
+   "ghost": 0,
+   "pips": 0,
+   "wall": 22,
+   "captain": 0,
+   "wing": 15
+  },
+  "2": {
+   "light": 70,
+   "fast": 38,
+   "orc": 42,
+   "armor": 47,
+   "heavy": 30,
+   "air": 41,
+   "ghost": 0,
+   "pips": 0,
+   "wall": 38,
+   "captain": 0,
+   "wing": 27
+  },
+  "3": {
+   "light": 117,
+   "fast": 63,
+   "orc": 75,
+   "armor": 84,
+   "heavy": 49,
+   "air": 78,
+   "ghost": 4,
+   "pips": 0,
+   "wall": 64,
+   "captain": 0,
+   "wing": 42
+  },
+  "3a": {
+   "light": 153,
+   "fast": 81,
+   "orc": 91,
+   "armor": 100,
+   "heavy": 50,
+   "air": 92,
+   "ghost": 9,
+   "pips": 0,
+   "wall": 72,
+   "captain": 0,
+   "wing": 54
+  },
+  "3b": {
+   "light": 120,
+   "fast": 118,
+   "orc": 119,
+   "armor": 120,
+   "heavy": 116,
+   "air": 119,
+   "ghost": 16,
+   "pips": 0,
+   "wall": 64,
+   "captain": 0,
+   "wing": 110
+  },
+  "3aa": {
+   "light": 226,
+   "fast": 118,
+   "orc": 173,
+   "armor": 190,
+   "heavy": 97,
+   "air": 119,
+   "ghost": 18,
+   "pips": 0,
+   "wall": 117,
+   "captain": 0,
+   "wing": 81
+  },
+  "3ab": {
+   "light": 217,
+   "fast": 143,
+   "orc": 139,
+   "armor": 144,
+   "heavy": 87,
+   "air": 147,
+   "ghost": 8,
+   "pips": 0,
+   "wall": 93,
+   "captain": 0,
+   "wing": 83
+  },
+  "3ba": {
+   "light": 210,
+   "fast": 202,
+   "orc": 211,
+   "armor": 213,
+   "heavy": 213,
+   "air": 195,
+   "ghost": 49,
+   "pips": 0,
+   "wall": 93,
+   "captain": 0,
+   "wing": 184
+  },
+  "3bb": {
+   "light": 199,
+   "fast": 176,
+   "orc": 225,
+   "armor": 226,
+   "heavy": 232,
+   "air": 157,
+   "ghost": 47,
+   "pips": 0,
+   "wall": 150,
+   "captain": 0,
+   "wing": 213
+  }
  },
  "catapult": {
-  "1": { "light": 41, "fast": 18, "orc": 25, "armor": 15, "heavy": 13, "air": 0, "ghost": 0
- },
-  "2": { "light": 79, "fast": 34, "orc": 46, "armor": 30, "heavy": 24, "air": 0, "ghost": 0
- },
-  "3": { "light": 122, "fast": 57, "orc": 76, "armor": 43, "heavy": 41, "air": 0, "ghost": 0
- },
-  "3a": { "light": 114, "fast": 47, "orc": 110, "armor": 73, "heavy": 72, "air": 0, "ghost": 0
- },
-  "3b": { "light": 137, "fast": 108, "orc": 118, "armor": 66, "heavy": 63, "air": 0, "ghost": 0
- },
-  "3aa": { "light": 121, "fast": 46, "orc": 114, "armor": 94, "heavy": 70, "air": 0, "ghost": 0
- },
-  "3ab": { "light": 45, "fast": 15, "orc": 76, "armor": 54, "heavy": 44, "air": 17, "ghost": 0
- },
-  "3ba": { "light": 193, "fast": 130, "orc": 217, "armor": 118, "heavy": 131, "air": 0, "ghost": 0
- },
-  "3bb": { "light": 198, "fast": 145, "orc": 231, "armor": 178, "heavy": 141, "air": 0, "ghost": 0
- }
+  "1": {
+   "light": 41,
+   "fast": 18,
+   "orc": 25,
+   "armor": 15,
+   "heavy": 13,
+   "air": 0,
+   "ghost": 0,
+   "pips": 50,
+   "wall": 3,
+   "captain": 0,
+   "wing": 0
+  },
+  "2": {
+   "light": 79,
+   "fast": 34,
+   "orc": 46,
+   "armor": 30,
+   "heavy": 24,
+   "air": 0,
+   "ghost": 0,
+   "pips": 54,
+   "wall": 4,
+   "captain": 0,
+   "wing": 0
+  },
+  "3": {
+   "light": 122,
+   "fast": 57,
+   "orc": 76,
+   "armor": 43,
+   "heavy": 41,
+   "air": 0,
+   "ghost": 0,
+   "pips": 66,
+   "wall": 7,
+   "captain": 0,
+   "wing": 0
+  },
+  "3a": {
+   "light": 114,
+   "fast": 47,
+   "orc": 110,
+   "armor": 73,
+   "heavy": 72,
+   "air": 0,
+   "ghost": 0,
+   "pips": 32,
+   "wall": 8,
+   "captain": 0,
+   "wing": 0
+  },
+  "3b": {
+   "light": 137,
+   "fast": 108,
+   "orc": 118,
+   "armor": 66,
+   "heavy": 63,
+   "air": 0,
+   "ghost": 0,
+   "pips": 86,
+   "wall": 17,
+   "captain": 0,
+   "wing": 0
+  },
+  "3aa": {
+   "light": 121,
+   "fast": 46,
+   "orc": 114,
+   "armor": 94,
+   "heavy": 70,
+   "air": 0,
+   "ghost": 0,
+   "pips": 37,
+   "wall": 8,
+   "captain": 0,
+   "wing": 0
+  },
+  "3ab": {
+   "light": 45,
+   "fast": 15,
+   "orc": 76,
+   "armor": 54,
+   "heavy": 44,
+   "air": 17,
+   "ghost": 0,
+   "pips": 20,
+   "wall": 11,
+   "captain": 0,
+   "wing": 22
+  },
+  "3ba": {
+   "light": 193,
+   "fast": 130,
+   "orc": 217,
+   "armor": 118,
+   "heavy": 131,
+   "air": 0,
+   "ghost": 0,
+   "pips": 102,
+   "wall": 31,
+   "captain": 0,
+   "wing": 0
+  },
+  "3bb": {
+   "light": 198,
+   "fast": 145,
+   "orc": 231,
+   "armor": 178,
+   "heavy": 141,
+   "air": 0,
+   "ghost": 0,
+   "pips": 83,
+   "wall": 25,
+   "captain": 0,
+   "wing": 0
+  }
  },
  "spiker": {
-  "1": { "light": 40, "fast": 28, "orc": 38, "armor": 20, "heavy": 28, "air": 0, "ghost": 0
- },
-  "2": { "light": 82, "fast": 55, "orc": 77, "armor": 42, "heavy": 52, "air": 0, "ghost": 0
- },
-  "3": { "light": 188, "fast": 115, "orc": 181, "armor": 110, "heavy": 127, "air": 0, "ghost": 0
- },
-  "3a": { "light": 279, "fast": 179, "orc": 261, "armor": 168, "heavy": 187, "air": 0, "ghost": 0
- },
-  "3b": { "light": 254, "fast": 131, "orc": 158, "armor": 172, "heavy": 82, "air": 0, "ghost": 0
- },
-  "3aa": { "light": 354, "fast": 243, "orc": 340, "armor": 275, "heavy": 319, "air": 0, "ghost": 0
- },
-  "3ab": { "light": 370, "fast": 248, "orc": 368, "armor": 303, "heavy": 364, "air": 0, "ghost": 0
- },
-  "3ba": { "light": 406, "fast": 260, "orc": 352, "armor": 386, "heavy": 196, "air": 0, "ghost": 9
- },
-  "3bb": { "light": 368, "fast": 226, "orc": 269, "armor": 274, "heavy": 123, "air": 0, "ghost": 5
- }
+  "1": {
+   "light": 40,
+   "fast": 28,
+   "orc": 38,
+   "armor": 20,
+   "heavy": 28,
+   "air": 0,
+   "ghost": 0,
+   "pips": 141,
+   "wall": 3,
+   "captain": 4,
+   "wing": 0
+  },
+  "2": {
+   "light": 82,
+   "fast": 55,
+   "orc": 77,
+   "armor": 42,
+   "heavy": 52,
+   "air": 0,
+   "ghost": 0,
+   "pips": 195,
+   "wall": 5,
+   "captain": 11,
+   "wing": 0
+  },
+  "3": {
+   "light": 188,
+   "fast": 115,
+   "orc": 181,
+   "armor": 110,
+   "heavy": 127,
+   "air": 0,
+   "ghost": 0,
+   "pips": 410,
+   "wall": 12,
+   "captain": 18,
+   "wing": 0
+  },
+  "3a": {
+   "light": 279,
+   "fast": 179,
+   "orc": 261,
+   "armor": 168,
+   "heavy": 187,
+   "air": 0,
+   "ghost": 0,
+   "pips": 1034,
+   "wall": 16,
+   "captain": 33,
+   "wing": 0
+  },
+  "3b": {
+   "light": 254,
+   "fast": 131,
+   "orc": 158,
+   "armor": 172,
+   "heavy": 82,
+   "air": 0,
+   "ghost": 0,
+   "pips": 0,
+   "wall": 55,
+   "captain": 0,
+   "wing": 0
+  },
+  "3aa": {
+   "light": 354,
+   "fast": 243,
+   "orc": 340,
+   "armor": 275,
+   "heavy": 319,
+   "air": 0,
+   "ghost": 0,
+   "pips": 1502,
+   "wall": 28,
+   "captain": 57,
+   "wing": 0
+  },
+  "3ab": {
+   "light": 370,
+   "fast": 248,
+   "orc": 368,
+   "armor": 303,
+   "heavy": 364,
+   "air": 0,
+   "ghost": 0,
+   "pips": 1394,
+   "wall": 21,
+   "captain": 56,
+   "wing": 0
+  },
+  "3ba": {
+   "light": 406,
+   "fast": 260,
+   "orc": 352,
+   "armor": 386,
+   "heavy": 196,
+   "air": 0,
+   "ghost": 9,
+   "pips": 0,
+   "wall": 97,
+   "captain": 0,
+   "wing": 0
+  },
+  "3bb": {
+   "light": 368,
+   "fast": 226,
+   "orc": 269,
+   "armor": 274,
+   "heavy": 123,
+   "air": 0,
+   "ghost": 5,
+   "pips": 0,
+   "wall": 73,
+   "captain": 0,
+   "wing": 0
+  }
  },
  "support": {
-  "1": { "light": 2, "fast": 4, "orc": 5, "armor": 3, "heavy": 1, "air": 6, "ghost": 0
- },
-  "2": { "light": 5, "fast": 6, "orc": 8, "armor": 7, "heavy": 1, "air": 9, "ghost": 0
- },
-  "3": { "light": 9, "fast": 9, "orc": 10, "armor": 10, "heavy": 2, "air": 9, "ghost": 1
- },
-  "3a": { "light": 34, "fast": 19, "orc": 34, "armor": 28, "heavy": 16, "air": 27, "ghost": 1
- },
-  "3b": { "light": 4, "fast": 4, "orc": 6, "armor": 4, "heavy": 1, "air": 6, "ghost": 0
- },
-  "3aa": { "light": 199, "fast": 113, "orc": 162, "armor": 179, "heavy": 75, "air": 129, "ghost": 3
- },
-  "3ab": { "light": 50, "fast": 27, "orc": 49, "armor": 39, "heavy": 31, "air": 30, "ghost": 1
- },
-  "3ba": { "light": 4, "fast": 4, "orc": 7, "armor": 4, "heavy": 1, "air": 6, "ghost": 0
- },
-  "3bb": { "light": 3, "fast": 4, "orc": 6, "armor": 4, "heavy": 1, "air": 6, "ghost": 0
- }
+  "1": {
+   "light": 2,
+   "fast": 4,
+   "orc": 5,
+   "armor": 3,
+   "heavy": 1,
+   "air": 6,
+   "ghost": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 0,
+   "wing": 0
+  },
+  "2": {
+   "light": 5,
+   "fast": 6,
+   "orc": 8,
+   "armor": 7,
+   "heavy": 1,
+   "air": 9,
+   "ghost": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 0,
+   "wing": 0
+  },
+  "3": {
+   "light": 9,
+   "fast": 9,
+   "orc": 10,
+   "armor": 10,
+   "heavy": 2,
+   "air": 9,
+   "ghost": 1,
+   "pips": 0,
+   "wall": 0,
+   "captain": 0,
+   "wing": 0
+  },
+  "3a": {
+   "light": 34,
+   "fast": 19,
+   "orc": 34,
+   "armor": 28,
+   "heavy": 16,
+   "air": 27,
+   "ghost": 1,
+   "pips": 0,
+   "wall": 2,
+   "captain": 0,
+   "wing": 9
+  },
+  "3b": {
+   "light": 4,
+   "fast": 4,
+   "orc": 6,
+   "armor": 4,
+   "heavy": 1,
+   "air": 6,
+   "ghost": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 0,
+   "wing": 0
+  },
+  "3aa": {
+   "light": 199,
+   "fast": 113,
+   "orc": 162,
+   "armor": 179,
+   "heavy": 75,
+   "air": 129,
+   "ghost": 3,
+   "pips": 0,
+   "wall": 15,
+   "captain": 4,
+   "wing": 71
+  },
+  "3ab": {
+   "light": 50,
+   "fast": 27,
+   "orc": 49,
+   "armor": 39,
+   "heavy": 31,
+   "air": 30,
+   "ghost": 1,
+   "pips": 0,
+   "wall": 5,
+   "captain": 5,
+   "wing": 14
+  },
+  "3ba": {
+   "light": 4,
+   "fast": 4,
+   "orc": 7,
+   "armor": 4,
+   "heavy": 1,
+   "air": 6,
+   "ghost": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 0,
+   "wing": 0
+  },
+  "3bb": {
+   "light": 3,
+   "fast": 4,
+   "orc": 6,
+   "armor": 4,
+   "heavy": 1,
+   "air": 6,
+   "ghost": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 0,
+   "wing": 0
+  }
  },
  "riverwatch": {
-  "1": { "light": 16, "fast": 15, "orc": 17, "armor": 10, "heavy": 16, "air": 16, "ghost": 0
- },
-  "2": { "light": 44, "fast": 44, "orc": 49, "armor": 29, "heavy": 46, "air": 41, "ghost": 0
- },
-  "3": { "light": 61, "fast": 48, "orc": 68, "armor": 43, "heavy": 65, "air": 41, "ghost": 0
- },
-  "3a": { "light": 145, "fast": 112, "orc": 177, "armor": 108, "heavy": 167, "air": 105, "ghost": 0
- },
-  "3b": { "light": 126, "fast": 71, "orc": 99, "armor": 76, "heavy": 67, "air": 30, "ghost": 0
- },
-  "3aa": { "light": 244, "fast": 176, "orc": 348, "armor": 164, "heavy": 294, "air": 140, "ghost": 0
- },
-  "3ab": { "light": 134, "fast": 313, "orc": 242, "armor": 325, "heavy": 291, "air": 301, "ghost": 0
- },
-  "3ba": { "light": 199, "fast": 98, "orc": 153, "armor": 129, "heavy": 108, "air": 26, "ghost": 0
- },
-  "3bb": { "light": 184, "fast": 93, "orc": 187, "armor": 127, "heavy": 144, "air": 54, "ghost": 0
- }
+  "1": {
+   "light": 16,
+   "fast": 15,
+   "orc": 17,
+   "armor": 10,
+   "heavy": 16,
+   "air": 16,
+   "ghost": 0,
+   "pips": 16,
+   "wall": 5,
+   "captain": 3,
+   "wing": 9
+  },
+  "2": {
+   "light": 44,
+   "fast": 44,
+   "orc": 49,
+   "armor": 29,
+   "heavy": 46,
+   "air": 41,
+   "ghost": 0,
+   "pips": 34,
+   "wall": 15,
+   "captain": 21,
+   "wing": 25
+  },
+  "3": {
+   "light": 61,
+   "fast": 48,
+   "orc": 68,
+   "armor": 43,
+   "heavy": 65,
+   "air": 41,
+   "ghost": 0,
+   "pips": 35,
+   "wall": 21,
+   "captain": 33,
+   "wing": 36
+  },
+  "3a": {
+   "light": 145,
+   "fast": 112,
+   "orc": 177,
+   "armor": 108,
+   "heavy": 167,
+   "air": 105,
+   "ghost": 0,
+   "pips": 72,
+   "wall": 46,
+   "captain": 105,
+   "wing": 85
+  },
+  "3b": {
+   "light": 126,
+   "fast": 71,
+   "orc": 99,
+   "armor": 76,
+   "heavy": 67,
+   "air": 30,
+   "ghost": 0,
+   "pips": 119,
+   "wall": 25,
+   "captain": 15,
+   "wing": 29
+  },
+  "3aa": {
+   "light": 244,
+   "fast": 176,
+   "orc": 348,
+   "armor": 164,
+   "heavy": 294,
+   "air": 140,
+   "ghost": 0,
+   "pips": 102,
+   "wall": 71,
+   "captain": 105,
+   "wing": 142
+  },
+  "3ab": {
+   "light": 134,
+   "fast": 313,
+   "orc": 242,
+   "armor": 325,
+   "heavy": 291,
+   "air": 301,
+   "ghost": 0,
+   "pips": 65,
+   "wall": 374,
+   "captain": 105,
+   "wing": 363
+  },
+  "3ba": {
+   "light": 199,
+   "fast": 98,
+   "orc": 153,
+   "armor": 129,
+   "heavy": 108,
+   "air": 26,
+   "ghost": 0,
+   "pips": 125,
+   "wall": 36,
+   "captain": 20,
+   "wing": 32
+  },
+  "3bb": {
+   "light": 184,
+   "fast": 93,
+   "orc": 187,
+   "armor": 127,
+   "heavy": 144,
+   "air": 54,
+   "ghost": 0,
+   "pips": 171,
+   "wall": 28,
+   "captain": 46,
+   "wing": 42
+  }
  },
  "trapsmith": {
-  "1": { "light": 26, "fast": 28, "orc": 28, "armor": 17, "heavy": 22, "air": 0, "ghost": 0
- },
-  "2": { "light": 82, "fast": 81, "orc": 81, "armor": 45, "heavy": 34, "air": 0, "ghost": 0
- },
-  "3": { "light": 125, "fast": 126, "orc": 121, "armor": 67, "heavy": 64, "air": 0, "ghost": 0
- },
-  "3a": { "light": 168, "fast": 126, "orc": 169, "armor": 104, "heavy": 142, "air": 0, "ghost": 0
- },
-  "3b": { "light": 244, "fast": 100, "orc": 188, "armor": 121, "heavy": 113, "air": 0, "ghost": 0
- },
-  "3aa": { "light": 187, "fast": 141, "orc": 221, "armor": 125, "heavy": 141, "air": 0, "ghost": 0
- },
-  "3ab": { "light": 295, "fast": 269, "orc": 196, "armor": 89, "heavy": 63, "air": 0, "ghost": 0
- },
-  "3ba": { "light": 260, "fast": 114, "orc": 278, "armor": 173, "heavy": 155, "air": 0, "ghost": 0
- },
-  "3bb": { "light": 50, "fast": 21, "orc": 57, "armor": 57, "heavy": 50, "air": 31, "ghost": 0
- }
+  "1": {
+   "light": 26,
+   "fast": 28,
+   "orc": 28,
+   "armor": 17,
+   "heavy": 22,
+   "air": 0,
+   "ghost": 0,
+   "pips": 57,
+   "wall": 11,
+   "captain": 1,
+   "wing": 0
+  },
+  "2": {
+   "light": 82,
+   "fast": 81,
+   "orc": 81,
+   "armor": 45,
+   "heavy": 34,
+   "air": 0,
+   "ghost": 0,
+   "pips": 137,
+   "wall": 15,
+   "captain": 1,
+   "wing": 0
+  },
+  "3": {
+   "light": 125,
+   "fast": 126,
+   "orc": 121,
+   "armor": 67,
+   "heavy": 64,
+   "air": 0,
+   "ghost": 0,
+   "pips": 159,
+   "wall": 23,
+   "captain": 7,
+   "wing": 0
+  },
+  "3a": {
+   "light": 168,
+   "fast": 126,
+   "orc": 169,
+   "armor": 104,
+   "heavy": 142,
+   "air": 0,
+   "ghost": 0,
+   "pips": 48,
+   "wall": 52,
+   "captain": 15,
+   "wing": 0
+  },
+  "3b": {
+   "light": 244,
+   "fast": 100,
+   "orc": 188,
+   "armor": 121,
+   "heavy": 113,
+   "air": 0,
+   "ghost": 0,
+   "pips": 72,
+   "wall": 14,
+   "captain": 1,
+   "wing": 0
+  },
+  "3aa": {
+   "light": 187,
+   "fast": 141,
+   "orc": 221,
+   "armor": 125,
+   "heavy": 141,
+   "air": 0,
+   "ghost": 0,
+   "pips": 55,
+   "wall": 61,
+   "captain": 7,
+   "wing": 0
+  },
+  "3ab": {
+   "light": 295,
+   "fast": 269,
+   "orc": 196,
+   "armor": 89,
+   "heavy": 63,
+   "air": 0,
+   "ghost": 0,
+   "pips": 737,
+   "wall": 25,
+   "captain": 20,
+   "wing": 0
+  },
+  "3ba": {
+   "light": 260,
+   "fast": 114,
+   "orc": 278,
+   "armor": 173,
+   "heavy": 155,
+   "air": 0,
+   "ghost": 0,
+   "pips": 84,
+   "wall": 23,
+   "captain": 0,
+   "wing": 0
+  },
+  "3bb": {
+   "light": 50,
+   "fast": 21,
+   "orc": 57,
+   "armor": 57,
+   "heavy": 50,
+   "air": 31,
+   "ghost": 0,
+   "pips": 17,
+   "wall": 10,
+   "captain": 0,
+   "wing": 25
+  }
  },
  "falconry": {
-  "1": { "ghost": 0, "light": 16, "fast": 17, "orc": 17, "armor": 10, "heavy": 15, "air": 23
- },
-  "2": { "ghost": 0, "light": 26, "fast": 27, "orc": 29, "armor": 19, "heavy": 26, "air": 53
- },
-  "3": { "ghost": 0, "light": 36, "fast": 39, "orc": 45, "armor": 27, "heavy": 41, "air": 54
- },
-  "3a": { "ghost": 0, "light": 70, "fast": 52, "orc": 85, "armor": 58, "heavy": 83, "air": 97
- },
-  "3b": { "ghost": 0, "light": 42, "fast": 40, "orc": 42, "armor": 22, "heavy": 38, "air": 59
- },
-  "3aa": { "ghost": 0, "light": 73, "fast": 67, "orc": 79, "armor": 46, "heavy": 68, "air": 38
- },
-  "3ab": { "ghost": 0, "light": 133, "fast": 109, "orc": 165, "armor": 107, "heavy": 158, "air": 164
- },
-  "3ba": { "ghost": 0, "light": 55, "fast": 81, "orc": 80, "armor": 79, "heavy": 97, "air": 72
- },
-  "3bb": { "ghost": 0, "light": 121, "fast": 89, "orc": 130, "armor": 114, "heavy": 132, "air": 173
- }
+  "1": {
+   "light": 16,
+   "fast": 17,
+   "orc": 17,
+   "armor": 10,
+   "heavy": 15,
+   "air": 23,
+   "pips": 17,
+   "wall": 5,
+   "captain": 8,
+   "wing": 18
+  },
+  "2": {
+   "light": 26,
+   "fast": 27,
+   "orc": 29,
+   "armor": 19,
+   "heavy": 26,
+   "air": 53,
+   "pips": 22,
+   "wall": 8,
+   "captain": 11,
+   "wing": 32
+  },
+  "3": {
+   "light": 36,
+   "fast": 39,
+   "orc": 45,
+   "armor": 27,
+   "heavy": 41,
+   "air": 54,
+   "pips": 22,
+   "wall": 14,
+   "captain": 13,
+   "wing": 43
+  },
+  "3a": {
+   "light": 70,
+   "fast": 52,
+   "orc": 85,
+   "armor": 58,
+   "heavy": 83,
+   "air": 97,
+   "pips": 38,
+   "wall": 27,
+   "captain": 37,
+   "wing": 101
+  },
+  "3b": {
+   "light": 42,
+   "fast": 40,
+   "orc": 42,
+   "armor": 22,
+   "heavy": 38,
+   "air": 59,
+   "pips": 24,
+   "wall": 21,
+   "captain": 14,
+   "wing": 46
+  },
+  "3aa": {
+   "light": 74,
+   "fast": 66,
+   "orc": 77,
+   "armor": 46,
+   "heavy": 68,
+   "air": 38,
+   "pips": 28,
+   "wall": 19,
+   "captain": 3,
+   "wing": 16
+  },
+  "3ab": {
+   "light": 135,
+   "fast": 108,
+   "orc": 165,
+   "armor": 107,
+   "heavy": 157,
+   "air": 160,
+   "pips": 80,
+   "wall": 32,
+   "captain": 47,
+   "wing": 203
+  },
+  "3ba": {
+   "light": 55,
+   "fast": 81,
+   "orc": 80,
+   "armor": 80,
+   "heavy": 97,
+   "air": 72,
+   "pips": 31,
+   "wall": 58,
+   "captain": 28,
+   "wing": 118
+  },
+  "3bb": {
+   "light": 121,
+   "fast": 88,
+   "orc": 129,
+   "armor": 114,
+   "heavy": 132,
+   "air": 173,
+   "pips": 57,
+   "wall": 73,
+   "captain": 72,
+   "wing": 214
+  }
  },
  "assassin": {
-  "1": { "ghost": 0, "light": 0, "fast": 0, "orc": 0, "armor": 0, "heavy": 0, "air": 0
- },
-  "2": { "ghost": 0, "light": 0, "fast": 0, "orc": 0, "armor": 0, "heavy": 0, "air": 0
- },
-  "3": { "ghost": 0, "light": 0, "fast": 0, "orc": 0, "armor": 0, "heavy": 0, "air": 0
- },
-  "3a": { "ghost": 0, "light": 0, "fast": 0, "orc": 0, "armor": 0, "heavy": 0, "air": 0
- },
-  "3b": { "ghost": 0, "light": 0, "fast": 0, "orc": 0, "armor": 0, "heavy": 0, "air": 0
- },
-  "3aa": { "ghost": 0, "light": 0, "fast": 0, "orc": 0, "armor": 0, "heavy": 0, "air": 0
- },
-  "3ab": { "ghost": 0, "light": 242, "fast": 90, "orc": 279, "armor": 220, "heavy": 285, "air": 0
- },
-  "3ba": { "ghost": 0, "light": 0, "fast": 0, "orc": 0, "armor": 0, "heavy": 0, "air": 0
- },
-  "3bb": { "ghost": 0, "light": 0, "fast": 0, "orc": 0, "armor": 0, "heavy": 0, "air": 0
- }
+  "1": {
+   "ghost": 0,
+   "light": 0,
+   "fast": 0,
+   "orc": 0,
+   "armor": 0,
+   "heavy": 0,
+   "air": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 40,
+   "wing": 0
+  },
+  "2": {
+   "ghost": 0,
+   "light": 0,
+   "fast": 0,
+   "orc": 0,
+   "armor": 0,
+   "heavy": 0,
+   "air": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 97,
+   "wing": 0
+  },
+  "3": {
+   "ghost": 0,
+   "light": 0,
+   "fast": 0,
+   "orc": 0,
+   "armor": 0,
+   "heavy": 0,
+   "air": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 136,
+   "wing": 0
+  },
+  "3a": {
+   "ghost": 0,
+   "light": 0,
+   "fast": 0,
+   "orc": 0,
+   "armor": 0,
+   "heavy": 0,
+   "air": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 460,
+   "wing": 0
+  },
+  "3b": {
+   "ghost": 0,
+   "light": 0,
+   "fast": 0,
+   "orc": 0,
+   "armor": 0,
+   "heavy": 0,
+   "air": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 380,
+   "wing": 0
+  },
+  "3aa": {
+   "ghost": 0,
+   "light": 0,
+   "fast": 0,
+   "orc": 0,
+   "armor": 0,
+   "heavy": 0,
+   "air": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 525,
+   "wing": 0
+  },
+  "3ab": {
+   "ghost": 0,
+   "light": 242,
+   "fast": 90,
+   "orc": 279,
+   "armor": 220,
+   "heavy": 285,
+   "air": 0,
+   "pips": 0,
+   "wall": 333,
+   "captain": 427,
+   "wing": 0
+  },
+  "3ba": {
+   "ghost": 0,
+   "light": 0,
+   "fast": 0,
+   "orc": 0,
+   "armor": 0,
+   "heavy": 0,
+   "air": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 419,
+   "wing": 0
+  },
+  "3bb": {
+   "ghost": 0,
+   "light": 0,
+   "fast": 0,
+   "orc": 0,
+   "armor": 0,
+   "heavy": 0,
+   "air": 0,
+   "pips": 0,
+   "wall": 0,
+   "captain": 419,
+   "wing": 0
+  }
  },
  "gunpowder": {
-  "1": { "ghost": 0, "light": 65, "fast": 37, "orc": 55, "armor": 33, "heavy": 39, "air": 15
- },
-  "2": { "ghost": 0, "light": 105, "fast": 56, "orc": 92, "armor": 51, "heavy": 67, "air": 15
- },
-  "3": { "ghost": 0, "light": 152, "fast": 91, "orc": 149, "armor": 101, "heavy": 110, "air": 18
- },
-  "3a": { "ghost": 0, "light": 184, "fast": 105, "orc": 222, "armor": 153, "heavy": 172, "air": 25
- },
-  "3b": { "ghost": 0, "light": 163, "fast": 103, "orc": 202, "armor": 130, "heavy": 156, "air": 26
- },
-  "3aa": { "ghost": 0, "light": 197, "fast": 107, "orc": 237, "armor": 163, "heavy": 199, "air": 24
- },
-  "3ab": { "ghost": 0, "light": 59, "fast": 28, "orc": 92, "armor": 54, "heavy": 76, "air": 131
- },
-  "3ba": { "ghost": 0, "light": 163, "fast": 107, "orc": 204, "armor": 153, "heavy": 189, "air": 33
- },
-  "3bb": { "ghost": 0, "light": 203, "fast": 123, "orc": 203, "armor": 127, "heavy": 170, "air": 68
- }
+  "1": {
+   "light": 65,
+   "fast": 37,
+   "orc": 55,
+   "armor": 33,
+   "heavy": 39,
+   "air": 15,
+   "pips": 51,
+   "wall": 10,
+   "captain": 2,
+   "wing": 11
+  },
+  "2": {
+   "light": 105,
+   "fast": 56,
+   "orc": 92,
+   "armor": 51,
+   "heavy": 67,
+   "air": 15,
+   "pips": 56,
+   "wall": 21,
+   "captain": 2,
+   "wing": 17
+  },
+  "3": {
+   "light": 152,
+   "fast": 91,
+   "orc": 149,
+   "armor": 101,
+   "heavy": 110,
+   "air": 18,
+   "pips": 75,
+   "wall": 32,
+   "captain": 5,
+   "wing": 33
+  },
+  "3a": {
+   "light": 184,
+   "fast": 105,
+   "orc": 222,
+   "armor": 153,
+   "heavy": 172,
+   "air": 25,
+   "pips": 121,
+   "wall": 55,
+   "captain": 8,
+   "wing": 41
+  },
+  "3b": {
+   "light": 163,
+   "fast": 103,
+   "orc": 202,
+   "armor": 130,
+   "heavy": 156,
+   "air": 26,
+   "pips": 99,
+   "wall": 47,
+   "captain": 3,
+   "wing": 49
+  },
+  "3aa": {
+   "light": 197,
+   "fast": 107,
+   "orc": 237,
+   "armor": 163,
+   "heavy": 199,
+   "air": 24,
+   "pips": 179,
+   "wall": 55,
+   "captain": 7,
+   "wing": 52
+  },
+  "3ab": {
+   "light": 59,
+   "fast": 28,
+   "orc": 92,
+   "armor": 54,
+   "heavy": 76,
+   "air": 131,
+   "pips": 18,
+   "wall": 20,
+   "captain": 3,
+   "wing": 158
+  },
+  "3ba": {
+   "light": 163,
+   "fast": 107,
+   "orc": 204,
+   "armor": 153,
+   "heavy": 189,
+   "air": 33,
+   "pips": 92,
+   "wall": 59,
+   "captain": 8,
+   "wing": 86
+  },
+  "3bb": {
+   "light": 203,
+   "fast": 123,
+   "orc": 203,
+   "armor": 127,
+   "heavy": 170,
+   "air": 68,
+   "pips": 128,
+   "wall": 53,
+   "captain": 4,
+   "wing": 47
+  }
  },
  "sunforge": {
-  "1": { "ghost": 0, "light": 31, "fast": 29, "orc": 33, "armor": 34, "heavy": 33, "air": 29
- },
-  "2": { "ghost": 0, "light": 51, "fast": 46, "orc": 53, "armor": 57, "heavy": 61, "air": 46
- },
-  "3": { "ghost": 8, "light": 78, "fast": 71, "orc": 83, "armor": 90, "heavy": 105, "air": 71
- },
-  "3a": { "ghost": 19, "light": 112, "fast": 101, "orc": 121, "armor": 133, "heavy": 165, "air": 101
- },
-  "3b": { "ghost": 16, "light": 92, "fast": 84, "orc": 101, "armor": 112, "heavy": 137, "air": 83
- },
-  "3aa": { "ghost": 32, "light": 265, "fast": 230, "orc": 340, "armor": 417, "heavy": 385, "air": 238
- },
-  "3ab": { "ghost": 28, "light": 125, "fast": 110, "orc": 140, "armor": 160, "heavy": 210, "air": 109
- },
-  "3ba": { "ghost": 22, "light": 99, "fast": 91, "orc": 111, "armor": 125, "heavy": 164, "air": 90
- },
-  "3bb": { "ghost": 13, "light": 161, "fast": 155, "orc": 188, "armor": 215, "heavy": 252, "air": 153
- }
- },
- "falconry": {
-  "1": { "light": 16, "fast": 17, "orc": 17, "armor": 10, "heavy": 15, "air": 23
- },
-  "2": { "light": 26, "fast": 27, "orc": 29, "armor": 19, "heavy": 26, "air": 53
- },
-  "3": { "light": 36, "fast": 39, "orc": 45, "armor": 27, "heavy": 41, "air": 54
- },
-  "3a": { "light": 70, "fast": 52, "orc": 85, "armor": 58, "heavy": 83, "air": 97
- },
-  "3b": { "light": 42, "fast": 40, "orc": 42, "armor": 22, "heavy": 38, "air": 59
- },
-  "3aa": { "light": 74, "fast": 66, "orc": 77, "armor": 46, "heavy": 68, "air": 38
- },
-  "3ab": { "light": 135, "fast": 108, "orc": 165, "armor": 107, "heavy": 157, "air": 160
- },
-  "3ba": { "light": 55, "fast": 81, "orc": 80, "armor": 80, "heavy": 97, "air": 72
- },
-  "3bb": { "light": 121, "fast": 88, "orc": 129, "armor": 114, "heavy": 132, "air": 173
- }
- },
- "gunpowder": {
-  "1": { "light": 65, "fast": 37, "orc": 55, "armor": 33, "heavy": 39, "air": 15
- },
-  "2": { "light": 105, "fast": 56, "orc": 92, "armor": 51, "heavy": 67, "air": 15
- },
-  "3": { "light": 152, "fast": 91, "orc": 149, "armor": 101, "heavy": 110, "air": 18
- },
-  "3a": { "light": 184, "fast": 105, "orc": 222, "armor": 153, "heavy": 172, "air": 25
- },
-  "3b": { "light": 163, "fast": 103, "orc": 202, "armor": 130, "heavy": 156, "air": 26
- },
-  "3aa": { "light": 197, "fast": 107, "orc": 237, "armor": 163, "heavy": 199, "air": 24
- },
-  "3ab": { "light": 59, "fast": 28, "orc": 92, "armor": 54, "heavy": 76, "air": 131
- },
-  "3ba": { "light": 163, "fast": 107, "orc": 204, "armor": 153, "heavy": 189, "air": 33
- },
-  "3bb": { "light": 203, "fast": 123, "orc": 203, "armor": 127, "heavy": 170, "air": 68
- }
+  "1": {
+   "ghost": 0,
+   "light": 31,
+   "fast": 29,
+   "orc": 33,
+   "armor": 34,
+   "heavy": 33,
+   "air": 29,
+   "pips": 0,
+   "wall": 52,
+   "captain": 0,
+   "wing": 32
+  },
+  "2": {
+   "ghost": 0,
+   "light": 51,
+   "fast": 46,
+   "orc": 53,
+   "armor": 57,
+   "heavy": 61,
+   "air": 46,
+   "pips": 0,
+   "wall": 95,
+   "captain": 0,
+   "wing": 54
+  },
+  "3": {
+   "ghost": 8,
+   "light": 78,
+   "fast": 71,
+   "orc": 83,
+   "armor": 90,
+   "heavy": 105,
+   "air": 71,
+   "pips": 0,
+   "wall": 180,
+   "captain": 0,
+   "wing": 89
+  },
+  "3a": {
+   "ghost": 19,
+   "light": 112,
+   "fast": 101,
+   "orc": 121,
+   "armor": 133,
+   "heavy": 165,
+   "air": 101,
+   "pips": 0,
+   "wall": 319,
+   "captain": 0,
+   "wing": 132
+  },
+  "3b": {
+   "ghost": 16,
+   "light": 92,
+   "fast": 84,
+   "orc": 101,
+   "armor": 112,
+   "heavy": 137,
+   "air": 83,
+   "pips": 0,
+   "wall": 228,
+   "captain": 0,
+   "wing": 108
+  },
+  "3aa": {
+   "ghost": 32,
+   "light": 265,
+   "fast": 230,
+   "orc": 340,
+   "armor": 417,
+   "heavy": 385,
+   "air": 238,
+   "pips": 0,
+   "wall": 228,
+   "captain": 0,
+   "wing": 216
+  },
+  "3ab": {
+   "ghost": 28,
+   "light": 125,
+   "fast": 110,
+   "orc": 140,
+   "armor": 160,
+   "heavy": 210,
+   "air": 109,
+   "pips": 0,
+   "wall": 460,
+   "captain": 0,
+   "wing": 162
+  },
+  "3ba": {
+   "ghost": 22,
+   "light": 99,
+   "fast": 91,
+   "orc": 111,
+   "armor": 125,
+   "heavy": 164,
+   "air": 90,
+   "pips": 0,
+   "wall": 257,
+   "captain": 0,
+   "wing": 120
+  },
+  "3bb": {
+   "ghost": 13,
+   "light": 161,
+   "fast": 155,
+   "orc": 188,
+   "armor": 215,
+   "heavy": 252,
+   "air": 153,
+   "pips": 0,
+   "wall": 256,
+   "captain": 0,
+   "wing": 193
+  }
  }
 }

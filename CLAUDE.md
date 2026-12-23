@@ -1892,6 +1892,11 @@ Pending the owner's play.
 Rimewater saves, 8 ordinary players, old waves -> new: first tries won 95 -> 89 of 120, heads 44,000 -> 66,000, waves that never end 8 -> 0, wins without a scratch 108 -> 84. **One Paladin hall stops six wraiths, three level-3 mages stop none:** never send a wraith before
 about wave 9 of a level that teaches it. **Two endless waves fixed:** a wraith slips after `SLIP_MS` 22 s from a holder who cannot hurt it (update.js), and the blood moon mends the Hollow King and the Head Necromancer at a fifth (`moonMend`, enemies.js). `scripts/player/level.mjs`
 plays one level and says who got through on which wave. Two foes designed, not in: the Bonesetter and the Keening Widow (`art/briefs/hollow-new-foes.md`). The Head Necromancer's raise does nothing (no Hollow foe is in `CORPSE_TYPES`). Pending the owner's play.
+**The Iron Marches' waves are written by hand** (2026-12-23, branch `claude/balance-iron`, report `art/briefs/balance-iron.md`; pending the owner's play): `src/data/waves-iron.js` (header: how this army leaves the wood: horse, ram, foot,
+bows; a magister in every column of 40+ from the third level; no ram before wave 15, at most three). The windows in levels-iron.js now start at war-wave 10-13 (a last chapter's player). First tries won by eight ordinary players, before -> after:
+levels 1-10 74 -> 68 of 80, levels 11-15 12 -> 30 of 40; careers stopped by a level (4 tries) 21 -> 6. No foe changed. The Lord Marshal walks inside his last column (a written last wave may name the boss, waves.js `lastWave`). The headless player knows shields, rams, healers and gryphon
+plate now (`play.mjs` classes `pips` / `wall` / `captain` / `wing`, columns in `table.json`); `check.mjs` replays a few levels from kept saves in a minute or two, `seen.mjs` shows a late wave in the real game.
+Two new foes designed and drawn, NOT in the game: Siege Bombardier, Houndmaster (`art/briefs/iron-new-foes.md`, pictures `art/hordes/iron/pass5/`).
 **Halls sold in the last wave** (owner, same day: "block the sell exploit"): that gold can be spent in the battle but never goes to the treasury (actions.js `lastWaveSale`,
 `g.saleGold`, `goldHome`; the victory card says what stayed behind). Selling before the last horn still counts, since the last wave must then be held without the hall.
 

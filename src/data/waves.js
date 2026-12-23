@@ -240,10 +240,10 @@ const shapeCompany = (spec, a) => {
 };
 
 // A level's last wave brings its boss, or the chief's second in command with his own guard (`lieut` in its
-// window: { type, guard: [[type, count, gap], ...] }; art/briefs/mini-bosses.md).
+// window: { type, guard: [[type, count, gap], ...] }; art/briefs/mini-bosses.md). A written last wave may place the boss itself.
 const lastWave = (spec, w) => {
   if (w !== WINDOW.count) return spec;
-  if (WINDOW.boss) spec = [...spec, [FACTION.endlessBoss, 1, 0, 1]];
+  if (WINDOW.boss && !spec.some(([t]) => t === FACTION.endlessBoss)) spec = [...spec, [FACTION.endlessBoss, 1, 0, 1]];
   if (WINDOW.lieut) spec = [...spec, ...WINDOW.lieut.guard.map(([t, n, gap]) => [t, n, gap, 1]), [WINDOW.lieut.type, 1, 0, 1]];
   return spec;
 };
