@@ -53,7 +53,9 @@ for (const id of ids) {
   const optsOf = (lines) => ({ levels: { [id]: { window: { ...lv.window, tough: +tough.toFixed(2), waves: lines.map(readWave) }, gold: lv.gold } } });
   // how far down the road each wave should get (0 the wood, 1 the gate): further as the level goes on, the last furthest
   const ease = Math.min(1, AIM[id] / 7), deepT = base.map((_, i) => (i === T - 1 ? 0.88 : 0.66 + 0.16 * i / T) - 0.07 * (1 - ease));
-  let best = null, tough = HORDE ? 1 + ((lv.window.tough || 1) - 1) * 0.4 : lv.window.tough || 1;
+  // (--tough 1.8 --toughest 4: where the hide starts and how far it may go; a later chapter's player is far stronger than its window)
+  const TOP = +after("toughest", 2);
+  let best = null, tough = after("tough") && (lv.window.tough || 1) === 1 ? +after("tough") : HORDE && !after("tough") ? 1 + ((lv.window.tough || 1) - 1) * 0.4 : lv.window.tough || 1;
   for (let r = 0; r <= ROUNDS; r++) {
     const lines = text(), opts = optsOf(lines);
     const runs = await Promise.all(Array.from({ length: +after("runs", N * 2) }, (_, i) => P.run({ save: at[i % N].save, id, genes: genes(i % N, 0), seed: 5000 * (i + 1) + r * 131, opts })));
@@ -70,7 +72,7 @@ for (const id of ids) {
     if (off < 1.6 && r > 1) break;
     // half by the wave's own miss, half by its neighbours', so a breather written between two hard waves stays one
     const gap = deep.map((d, i) => (d == null ? -0.1 : deepT[i] - d) - 0.06 * Math.max(0, (lost[i] ?? 0) - AIM[id] * (i === T - 1 ? 0.4 : 0.1)));
-    const late = gap.slice(Math.floor(T * 0.55)); tough = Math.max(HORDE ? 0.7 : 1, Math.min(2, tough * Math.exp(Math.max(-0.12, Math.min(0.16, (HORDE ? 0.9 : 1.5) * late.reduce((x, y) => x + y, 0) / late.length)))));
+    const late = gap.slice(Math.floor(T * 0.55)); tough = Math.max(HORDE ? 0.7 : 1, Math.min(TOP, tough * Math.exp(Math.max(-0.12, Math.min(TOP > 2 ? 0.3 : 0.16, (HORDE ? 0.9 : 1.5) * (TOP > 2 ? 1.6 : 1) * late.reduce((x, y) => x + y, 0) / late.length)))));
     base.forEach((_, i) => {
       const near = gap.slice(Math.max(0, i - 2), i + 3), g = (gap[i] + near.reduce((x, y) => x + y, 0) / near.length) / 2;
       const all = HORDE ? late.reduce((x, y) => x + y, 0) / late.length * i / T * 0.4 : 0;      // (what `tough` is already seeing to)
