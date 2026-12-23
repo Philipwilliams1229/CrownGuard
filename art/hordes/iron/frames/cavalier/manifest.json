@@ -98,6 +98,14 @@
    "ms": 640,
    "count": 8,
    "group": "as gallop125-a with take b: only the butt under the arm and the blade + pennant on his shoulder show"
+  },
+  "gallop125-c": {
+   "dirs": [
+    "north"
+   ],
+   "ms": 640,
+   "count": 8,
+   "group": "take C: the Fable advisor's script on take A (one straight tapering pole on the butt-to-fist line, dark-red butt, clean pauldron), then scripts/fix-cavalier125-north-c.py (no pennant, 3 px of shaft in the gap between forearm and torso, frame 3's stray pixel removed)"
   }
  }
 }
