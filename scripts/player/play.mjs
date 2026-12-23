@@ -271,6 +271,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
         if (g.lives < hearts) { const left = new Set(g.enemies); for (const e of near) if (!left.has(e) && e.hp > 0) through[e.type] = (through[e.type] || 0) + (e.castleDmg || 1); } hearts = g.lives;
         if (g.time >= nextLook) { nextLook = g.time + G.react; hands(); most = Math.max(most, g.enemies.length); for (const e of g.enemies) if (!e.dead && e.dist > deep) deep = e.dist; }
         if (g.time >= nextShop) { nextShop = g.time + (G.skill === "average" ? 9 : 2); if (g.gold >= 80 && (G.skill !== "average" || dice() < 0.4)) shop(); }
+        if (opts.dumpAt && g.time - t0 > opts.dumpAt) { opts.dumpAt = 0; console.log(`wave ${g.wave} still on:`, g.enemies.filter((e) => !e.dead).slice(0, 12).map((e) => `${e.type} ${Math.round(e.hp)}/${Math.round(e.maxHp)} at ${(e.dist / LEN).toFixed(2)} guard ${e.guard} held ${e.blockedBy ?? "-"}${e.clawing ? " clawing" : ""}`).join(" | "), `queue ${g.spawnQueue.length}`); }
         if (g.time - t0 > 600) { guard = 1e9; break; }
       }
       const mend = Math.max(0, lives - g.lives);

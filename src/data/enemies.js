@@ -345,6 +345,9 @@ export const ENEMIES = {
     faction: "hollow", hp: 4400, speed: 42, bounty: 130, armor: 0.25, mres: 0.5, immStun: true, size: 26,
     name: "THE HOLLOW KING", boss: true, atk: 40, atkRate: 1000, castleDmg: 5,
     summonEvery: 10000, summonFirst: 0, summonType: "skeleton", summonCount: 50,
+    // the blood moon mends him at a fifth of the others' pace (2026-12-22): at the full 1.5% a second he got back 300 health a
+    // second on his own level, more than a man at arms could take from him, and the last wave could go on for ever
+    moonMend: 0.2,
     note: "Boss. The drowned crown itself. Stuns break against his will, half your magic drowns in him — and every few heartbeats he calls more dead out of the ground to walk in front of him. The court dies when the King does.",
   },
   // ---- the chiefs' seconds in command (art/briefs/mini-bosses.md; 2026-12-12, placeholders) ----
@@ -357,6 +360,7 @@ export const ENEMIES = {
     raiseEvery: 3000,
     // the drain: a beam at a soldier from outside sword reach, every drop of it healing him
     rangedAtk: 26, rangedRange: 120, rangedRate: 1400, drain: 1,
+    moonMend: 0.2,   // (as his king's)
     note: "The Hollow King's bone priest. Every few seconds he drags sixteen Risen up out of the road in front of him, and from outside sword reach his beam drains your soldiers, every drop of it healing him. Three shields only steel can break, half your magic drowns in him, and stuns break on him.",
   },
 
