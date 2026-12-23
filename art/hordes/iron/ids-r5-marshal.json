@@ -1,5 +1,5 @@
 {
- "_note": "Lord Marshal, round 5 first look. Style image for all: upload:804eb150-d80d-49e0-aab8-7677728f34da (levy-A). Size rule from the owner mid-pass: the man 100-115 px tall. 74 generations in all. Round B2 (owner's pick B, 1.5x Aldric): 12 more, 86 in all.",
+ "_note": "Lord Marshal, round 5 first look. Style image for all: upload:804eb150-d80d-49e0-aab8-7677728f34da (levy-A). Size rule from the owner mid-pass: the man 100-115 px tall. 74 generations in all. Round B2 (owner's pick B, 1.5x Aldric): 12 more, 86 in all. B4 + character: 10 more, 96 in all.",
  "marshal-A": {
   "character_id": "929e46ac-5355-4e58-abc4-b438a2f3f147",
   "canvas": [
@@ -80,5 +80,19 @@
    "cost": 6,
    "note": "stray navy marks round the outline; not picked"
   }
+ },
+ "marshal-B4": {
+  "file": "pass5/marshal-B4.png",
+  "raw": "pass5/marshal-B4-raw.png",
+  "edit_job": "c10db2bd-ed28-45a5-8aaa-6a2efcb72fb5",
+  "method": "reference edit of marshal-B2 with marshal-B-fable as reference (helm, crown, dark iron) 6 gen; then by script: crown nub removed, plate greys mapped to B's iron ramp by quantile (mace kept bright), army.py, the old tabard tower painted out and a 9x11 army-gold tower drawn with a dark outline (scratchpad tower.py)",
+  "height_man": 93
+ },
+ "character": {
+  "character_id": "6dcbeadb-9801-48c7-980e-652827b4d894",
+  "from": "pass5/marshal-B4.png as first_frame_url",
+  "cost": 4,
+  "rotations": "shifted 45 deg: label south = true SE (the still), label south-west = true S, label north-east = true N, label south-east = true E",
+  "weak": "stray thin grey lines float above the banner on most non-SE rotations (erase by script)"
  }
 }

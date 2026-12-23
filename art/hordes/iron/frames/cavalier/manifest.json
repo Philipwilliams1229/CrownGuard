@@ -82,6 +82,22 @@
    "ms": 640,
    "count": 8,
    "group": "pixminimax 9df674d8 (east), c0765b61 (south; try 2 5f6ddd0f unused in raw/riderless-gallop125-t2-unused), 02791ba3 (north), first and last frame pinned to the riderless125 stills, frames 1-8 (1.25x, 2026-12-23: canvas 180x100 = today's 144x80 x1.25, so side anchors scale: ox 51.97->64.96, oy 70->87.5; loose horse ox 50.59->63.24, oy 68->85; front/back anchor by mass. Colours snapped to today's cavalier palette by scripts/snap-palette.py (palette = every frame of today's cavalier clips); raw in raw/<clip>125/.)"
+  },
+  "gallop125-a": {
+   "dirs": [
+    "north"
+   ],
+   "ms": 640,
+   "count": 8,
+   "group": "gallop125-orig/north + scripts/fix-cavalier125-north-couched.py a (owner, second note: lance couched under his right arm, near vertical leaning in; butt under the arm, tip and pennant beside his helm; the old butt stub at his left hip removed; his right upper arm widened 2 px to clamp it)"
+  },
+  "gallop125-b": {
+   "dirs": [
+    "north"
+   ],
+   "ms": 640,
+   "count": 8,
+   "group": "as gallop125-a with take b: only the butt under the arm and the blade + pennant on his shoulder show"
   }
  }
 }
