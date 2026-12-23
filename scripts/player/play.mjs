@@ -38,9 +38,9 @@ import { footsClash } from "../../src/engine/footing.js";
 import { survey, road, spotsOf, watched, rollAim, STEP } from "./board.mjs";
 
 const TABLE = JSON.parse(readFileSync(new URL("./table.json", import.meta.url), "utf8"));
-const CLASSES = ["light", "fast", "orc", "armor", "heavy", "air", "pips", "wall", "captain"];
+const CLASSES = ["light", "fast", "orc", "armor", "heavy", "air", "pips", "wall", "captain", "wing"];
 // (the Iron Marches: a ram is a class of its own, so are healers and warders behind their shields)
-const classOf = (t) => { const d = ENEMIES[t]; if (!d) return "orc"; if (d.roadBlock) return "wall"; if (d.guard && (d.healPct || d.wardEvery)) return "captain"; if (d.flying) return "air"; if (d.armor >= 0.3) return "armor"; if (d.speed >= 105) return "fast"; if (d.hp >= 280) return "heavy"; return d.hp <= 70 ? "light" : "orc"; };
+const classOf = (t) => { const d = ENEMIES[t]; if (!d) return "orc"; if (d.roadBlock) return "wall"; if (d.guard && (d.healPct || d.wardEvery)) return "captain"; if (d.flying) return d.armor >= 0.3 ? "wing" : "air"; if (d.armor >= 0.3) return "armor"; if (d.speed >= 105) return "fast"; if (d.hp >= 280) return "heavy"; return d.hp <= 70 ? "light" : "orc"; };
 
 export const GENES = {
   strong: { skill: "strong", zone: 0.55, zoneW: 1.6, ahead: 4, knightW: 1.2, supportW: 1, safe: 1.5, hero: "aldric", heroOff: 0, err: 0, react: 0.5, breadth: 1, need: 3, reach: 420, maxKnights: 3, maxHalls: 26, variety: 0, polish: 1, like: { trapsmith: 0.6 } },
@@ -110,6 +110,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     let pips = 0, n = 0, wards = 0, secs = 0, speed = 0;
     for (const [type, k, gap] of waveSpec(w)) { const d = ENEMIES[type]; if (d.wardEvery) wards += k; if (!d.guard && !wards) continue; pips += k * (d.guard || 0); n += k; secs += k * (gap || 300) / 1000; speed += d.speed * k; }
     if (pips) c.pips = { hp: 30 * (pips + wards * 45), secs, speed: speed / n, n };
+    if (c.wing) c.wing.hp *= 2;          // (no knight holds them, and each costs two lives)
     if (c.captain) c.captain.hp *= 3;      // (each is worth more than his body)
     needs.push(c);
   }

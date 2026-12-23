@@ -19,7 +19,9 @@ const MIX = { light: ["goblin", 240, 2.2], fast: ["wolf", 260, 2.2], orc: ["orc"
   // run out; `wall`: a siege ram every 6 s
   pips: ["levy", 240, 40], wall: ["ram", 6000, 1.5],
   // `captain`: a chaplain every 2.5 s behind his own three shields (the Covert's prey)
-  captain: ["chaplain", 2500, 1.5] };
+  captain: ["chaplain", 2500, 1.5],
+  // `wing`: armoured fliers (gryphons; arrows glance off their plate, magic does not)
+  wing: ["gryphon", 900, 1.5] };
 const PIP = 30;
 
 if (isMainThread) {
