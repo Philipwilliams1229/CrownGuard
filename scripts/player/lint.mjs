@@ -15,7 +15,7 @@ for (const [id, t] of Object.entries(TEXT)) {
     p.forEach((q, j) => {
       if (E[q.t].faction !== lv?.chapter.faction) say(`${q.t} is not of this army`, i);
       if (E[q.t].raiseEvery && !j && p.length > 1) say("raiser first", i);
-      if ((E[q.t].heal || E[q.t].healPct) && q.how !== "+") say("healer alone", i);
+      if ((E[q.t].heal || E[q.t].healPct || E[q.t].setRange || E[q.t].wailEvery) && q.how !== "+") say("healer alone", i);
       if ((E[q.t].freezeEvery || E[q.t].bannerRange || E[q.t].sea) && !E[q.t].boss && q.how !== "+") say(`${q.t} not inside a company`, i);
       if (q.how === "~" && !BEACH(lv)) say("a ship and no beach", i);
       if (q.how === ">" && !E[q.t].airline && E[q.t].speed <= E[lead.t].speed) say("slow chaser", i);

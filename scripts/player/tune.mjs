@@ -36,7 +36,7 @@ const HORDE = args.includes("--horde") ? { gw1: 1050, gw2: 1150, gullwick: 1250,
   frostwake: 1700, icefjord: 1800, skerryway: 1900, whalebone: 2000, wolfsound: 2100, sealrocks: 2300, saltreach: 2400, glacierfoot: 3000, runestead: 3300, drakesfell: 3000, frostmere: 3100, bergwater: 3500, krakenfirth: 3700, skaldhold: 4000, jarlsfjord: 5600 } : null;
 const GROW = { thrall: 1, rimerider: 0.4, huscarl: 0.3, berserker: 0.5, icedrake: 0.35, frostowl: 0.35, goblin: 1, wolf: 0.9, bat: 0.2, orc: 0.55, boarrider: 0.3, armored: 0.25 };
 const SPLASH = ["wizard", "catapult", "spiker", "gunpowder"];
-const KEEP = new Set(["hobgoblin", "necro", "seaserpent", "kraken", "skald", "gravecaller", "wight", "ram", "magister", "chaplain", "marshal"]);     // (captains and sea monsters keep their number)
+const KEEP = new Set(["hobgoblin", "necro", "seaserpent", "kraken", "skald", "gravecaller", "bonesetter", "widow", "wight", "ram", "magister", "chaplain", "marshal"]);     // (captains and sea monsters keep their number)
 const line = (heads) => lineOf(heads.map(([t, n, p]) => ({ ...p, t, n })));      // (the marks between the groups stay as written)
 const round = (n) => (n < 12 ? Math.max(1, Math.round(n)) : Math.round(n / 2) * 2);
 for (const id of ids) {

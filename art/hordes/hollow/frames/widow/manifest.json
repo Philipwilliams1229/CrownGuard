@@ -1,0 +1,76 @@
+{
+ "character_id": "588db50b-4c5b-410f-a303-6f4d91739037",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1000,
+   "group": "7e5c7805-65f4-493c-9afb-5486613b8bb6",
+   "count": 13,
+   "note": "pixminimax, 12 frames, two steps a loop; north redone (group 9152ebe9-10c9-4611-ba5f-3fe622c90c62): the first painted a face on the back of her hood",
+   "frames": {
+    "south-east": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "south": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "north": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   }
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "group": "66c5d74a-c382-42a2-a5c8-2cd56ab8678e",
+   "count": 13,
+   "hit": 7,
+   "note": "the painted swoosh erased by scripts/fix-widow-arc.py"
+  },
+  "wail": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1400,
+   "group": "5abd6ad2-90ad-4d88-9519-c8f2018c5324",
+   "count": 13,
+   "cry": 8,
+   "note": "draws in (1-4), flings her arms wide at 5, holds the scream 6-12"
+  }
+ }
+}

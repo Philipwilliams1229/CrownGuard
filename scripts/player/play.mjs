@@ -219,7 +219,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     if (t.kind === "catapult" && t.branch === "b") t.logAim = rollAim(t);
   };
   const contracts = () => {        // a Covert's blades are told what to hunt in the wave to come
-    const has = new Set(waveSpec(g.wave + 1).map(([t]) => { const d = ENEMIES[t]; return d.healPct || d.heal ? "healer" : d.raiseEvery || d.summonEvery ? "raiser" : d.wardEvery || d.bannerRange ? "prey" : d.rangedAtk ? "ranged" : null; }).filter(Boolean));
+    const has = new Set(waveSpec(g.wave + 1).map(([t]) => { const d = ENEMIES[t]; return d.healPct || d.heal || d.setRange ? "healer" : d.raiseEvery || d.summonEvery ? "raiser" : d.wardEvery || d.bannerRange || d.wailEvery ? "prey" : d.rangedAtk ? "ranged" : null; }).filter(Boolean));
     const list = ["healer", "prey", "raiser", "ranged"].filter((k) => has.has(k)); if (!list.length) return;
     for (const t of g.towers) if (t.kind === "assassin" && !statsOf("assassin", formKey(t)).openContract) { t.aim = list[0]; (t.units || []).forEach((u, i) => { u.aim = list[i % list.length]; }); }
   };
@@ -297,7 +297,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
       const lives = g.lives, t0 = g.time, through = {}; let hearts = g.lives, gold = Math.round(g.gold);
       contracts();
       if (g.phase === "build") A.startWave(g);
-      const heads = g.spawnQueue.length; let deep = 0, most = 0;
+      const heads = g.spawnQueue.length; let deep = 0, most = 0; const seen = new Map(), was = [g.bonesSet || 0, g.wails || 0, g.cowed || 0];
       for (const k in hurt) hurt[k] *= 0.7;
       while (g.phase === "combat" && guard < 30 * 60 * 90) {
         const had = g.lives, late = g.enemies.filter((e) => !e.dead && !e.neutral && e.dist > LEN - 45);
@@ -305,13 +305,15 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
         updateGame(g, DT); g.effects.length = 0; guard++;
         if (g.lives < had && late.length) { const c = {}; for (const e of late) if (e.dead || !g.enemies.includes(e)) c[classOf(e.type)] = 1; const ks = Object.keys(c); for (const k of ks) { hurt[k] = (hurt[k] || 0) + (had - g.lives) / ks.length; scare[k] = (scare[k] || 0) + (had - g.lives) / ks.length; } }
         if (g.lives < hearts) { const left = new Set(g.enemies); for (const e of near) if (!left.has(e) && e.hp > 0) through[e.type] = (through[e.type] || 0) + (e.castleDmg || 1); } hearts = g.lives;
-        if (g.time >= nextLook) { nextLook = g.time + G.react; hands(); most = Math.max(most, g.enemies.length); for (const e of g.enemies) if (!e.dead && e.dist > deep) deep = e.dist; }
+        if (g.time >= nextLook) { nextLook = g.time + G.react; hands(); most = Math.max(most, g.enemies.length); for (const e of g.enemies) if (e.setRange || e.wailEvery) seen.set(e.id, [e.type, +(e.dist / LEN).toFixed(2)]); for (const e of g.enemies) if (!e.dead && e.dist > deep) deep = e.dist; }
         if (g.time >= nextShop) { nextShop = g.time + (G.skill === "average" ? 9 : 2); if (g.gold >= 80 && (G.skill !== "average" || dice() < 0.4)) shop(); }
         if (opts.dumpAt && g.time - t0 > opts.dumpAt) { opts.dumpAt = 0; console.log(`wave ${g.wave} still on:`, g.enemies.filter((e) => !e.dead).slice(0, 12).map((e) => `${e.type} ${Math.round(e.hp)}/${Math.round(e.maxHp)} at ${(e.dist / LEN).toFixed(2)} guard ${e.guard} held ${e.blockedBy ?? "-"}${e.clawing ? " clawing" : ""}`).join(" | "), `queue ${g.spawnQueue.length}`); }
         if (g.time - t0 > 600) { guard = 1e9; break; }
       }
       const mend = Math.max(0, lives - g.lives);
-      waves.push({ w: g.wave, heads, most, lost: mend, through, deep: +(deep / LEN).toFixed(2), secs: Math.round(g.time - t0), gold, lives: g.lives });
+      // (the Bonesetter and the Widow: [bones set, wails, men cowed] this wave, and how far down the road each was last seen)
+      const court = seen.size ? { did: [(g.bonesSet || 0) - was[0], (g.wails || 0) - was[1], (g.cowed || 0) - was[2]], far: [...seen.values()] } : undefined;
+      waves.push({ w: g.wave, heads, most, lost: mend, through, court, deep: +(deep / LEN).toFixed(2), secs: Math.round(g.time - t0), gold, lives: g.lives });
       if (opts.stopAt && waves.reduce((n, w) => n + w.lost, 0) > opts.stopAt) break;
     } else { updateGame(g, DT); guard++; }
   }

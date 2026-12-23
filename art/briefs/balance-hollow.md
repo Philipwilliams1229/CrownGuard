@@ -31,6 +31,21 @@ sample: the same level moved by up to four wins between two runs with nearly the
 - **Waves that never ended:** 8 -> 0. Longest wave of any other kind 448 -> 277 s.
 - **Won without a scratch:** 108 of 118 wins -> 84 of 119. **Stars at the win** (1..5): 2 1 1 1 113 -> 3 2 4 3 107. **Given up after four tries:** 2 -> 1.
 
+## The Bonesetter and the Keening Widow put in (2026-12-23, after the pass above)
+The same eight players and saves (`saves/after-rime.json`, the player joined from all four chapters), the chapter without the two and with them; nothing else changed (72 of the two added over the chapter, no other head changed):
+
+| | Without | With |
+|---|---|---|
+| First tries won | 95 of 120 | 100 of 120 |
+| Wins, stars 1..5 | 4 2 4 4 105 | 6 3 5 5 101 |
+| Wins without losing a heart | 89 | 87 |
+| Given up after four tries | 1 | 0 |
+| Longest wave | 269 s | 420 s (Throne wave 29, two Barrow Wights; neither new foe is in it) |
+
+**They change how waves play, not how hard the chapter is:** every difference is inside the dice. Neither foe reached the gate itself in any run. The strong player's blind catapult plan is as uneven as before (he won 14 of 45 without them, 19 of 45 with). **Should it bite
+more is the owner's to say.** The advice given: a little, from the Barrowdowns on, by a second Widow a wave and more ghouls behind her (small leaks), not by `tough`, which brings back lost levels instead of close ones.
+A first play with the Widow at 240 health and her own pace gave 98 of 120, 104 at five stars: she was only scenery.
+
 ## What was wrong
 1. **It was all or nothing.** The old waves either never touched the castle or ended the level on one wave, and that wave was nearly always one with wraiths in it.
 2. **Two kinds of wave could go on for ever** (one battle of each replayed and watched, and fixed, below).
@@ -81,4 +96,4 @@ Take `waves:` and `tough:` out of a level's `window` and put its `push` back (li
 **The Hollowfen's waves are written by hand** (2026-12-23, owner: "do the same with the other areas"; report `art/briefs/balance-hollow.md`): `src/data/waves-hollow.js` (its header has the Court's own rules), pay a head `PAY` 0.78. Measured on the real
 Rimewater saves, 8 ordinary players, old waves -> new: first tries won 95 -> 89 of 120, heads 44,000 -> 66,000, waves that never end 8 -> 0, wins without a scratch 108 -> 84. **One Paladin hall stops six wraiths, three level-3 mages stop none:** never send a wraith before
 about wave 9 of a level that teaches it. **Two endless waves fixed:** a wraith slips after `SLIP_MS` 22 s from a holder who cannot hurt it (update.js), and the blood moon mends the Hollow King and the Head Necromancer at a fifth (`moonMend`, enemies.js). `scripts/player/level.mjs`
-plays one level and says who got through on which wave. Two foes designed, not in: the Bonesetter and the Keening Widow (`art/briefs/hollow-new-foes.md`). The Head Necromancer's raise does nothing (no Hollow foe is in `CORPSE_TYPES`). Pending the owner's play.
+plays one level and says who got through on which wave. **Two new foes are in** (owner, 2026-12-23: "Lets get them in the game"; `src/engine/court.js`, `art/briefs/hollow-new-foes.md`, `court-lab.html`): the Bonesetter (Risen felled by steel within 85 of him rise once at any hour, 90% health under the moon; from Saltgrave) and the Keening Widow (her wail makes soldiers let go and back away 1.6 s, Paladins stand fast; from Drownholm). `written`: never in Free Play. With them the chapter plays no harder (first tries 95 -> 100 of 120, five stars 105 -> 101): whether it should bite more is the owner's call. `level.mjs` prints bones set and wails. The Head Necromancer's raise does nothing (no Hollow foe is in `CORPSE_TYPES`). Pending the owner's play.

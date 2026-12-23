@@ -82,7 +82,7 @@ const headroom = (skin) => {
 const FOOT_RATE = {
   troll: 3, hollowking: 3, orc: 5, hobgoblin: 5, chaplain: 5, ram: 5, ghast: 5, skiff: 5,
   shaman: 6, levy: 6, crossbow: 6, sergeant: 6, rafter: 6, skeleton: 7, bonearcher: 7, dragon: 8, gryphon: 8,
-  goblin: 9, goblinBare: 9, slinger: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12, harpooner: 6, tusker: 3,
+  widow: 5, bonesetter: 5, goblin: 9, goblinBare: 9, slinger: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12, harpooner: 6, tusker: 3,
 };
 
 // how long and from how high an unseated rider falls (engine: splitDrop)
@@ -188,6 +188,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   const viewed = !!PIX[skin]?.views;
   if (rsheet === "walk") { pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id); if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), (airborne && !viewed) || e.swimming ? 0 : heading);
     const cf = castFrame(skin, e, tms); if (cf >= 0) { ps = "clip:" + marchSheet(skin, e, tms); pf = cf; } }   // a sheet foe's cast plays once across its window
+  else if ((e.wailing || e.mending) && castFrame(skin, e, tms) >= 0) { ps = "clip:" + marchSheet(skin, e, tms); pf = castFrame(skin, e, tms); }   // (a widow wails with a man's sword in her: court.js)
   else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
   // a foe archer's bow or crossbow turns to its last mark (engine: e.aimDeg, aim.js)
   const aim = e.rangedAtk && e.aimDeg ? e.aimDeg : 0;

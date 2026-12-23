@@ -23,6 +23,7 @@ import { layBands, bandSoldiers } from "./bandplay.js";
 // zone IV: landings, the frost shroud (fights = built and not frozen), weather
 import { rimeTick, seaborne } from "./rime.js";
 import { lieutTick } from "./lieutenants.js";
+import { courtTick, cowed } from "./court.js";
 import { registerSeaTools, seaHold } from "./serpent.js";
 import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
@@ -645,6 +646,7 @@ const makeEnemy = (type, mult) => {
     bannerSpeed: 0, bannerArmor: 0,
     // Hollow Court traits: bells that summon, bodies that split or burst
     summonEvery: d.summonEvery || 0, summonType: d.summonType || null, summonCount: d.summonCount || 0, summonAhead: !!d.summonAhead, summonAtStart: !!d.summonAtStart, summonCd: d.summonFirst ?? null,
+    setRange: d.setRange || 0, wailEvery: d.wailEvery || 0, wailRange: d.wailRange || 0,   // (the Bonesetter, the Keening Widow: court.js)
     reassemble: d.reassemble || 0, reformMs: d.reformMs || 2000, reforms: false,
     splitInto: d.splitInto || null, splitDrop: !!d.splitDrop, splitChance: d.splitChance ?? null, dropStun: d.dropStun || 650, splits: undefined, deathBurst: d.deathBurst || null, deathDone: false,
     // falconry marks and alchemical shred
@@ -841,6 +843,7 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     }
     if (u.hp <= 0) { killUnit(g, b, u); return; }
     if (u.downUntil > tms) { u.state = "rally"; return; }   // knocked flat by a ram (trample)
+    if (cowed(u, sdt, tms)) return;   // a Keening Widow's wail (court.js)
     const hx = slots[i][0], hy = slots[i][1];
     const dx = hx - u.x, dy = hy - u.y;
     const d = Math.hypot(dx, dy);
@@ -1260,6 +1263,8 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         if (u.seizedBy && seaHold(g, t, st, u, tms)) return;
         // knocked aside by a ram (below): down for RAM_KNOCK_MS
         if (u.downUntil > tms) { u.state = "rally"; return; }
+        // cowed by a Keening Widow's wail: he gives ground, holding no one (court.js)
+        if (cowed(u, sdt, tms)) return;
 
         let target = u.targetId ? g.enemies.find((e) => e.id === u.targetId && !e.dead) : null;
         // tight leash: knights break off quickly once a foe leaves the rally circle
@@ -1478,6 +1483,7 @@ export function updateGame(g, dt) {
   if (!g.paused) rimeTick(g, sdt, tms);
   if (!g.paused) lieutTick(g, sdt, tms);
   if (!g.paused) runHauls(g, tms);
+  if (!g.paused) courtTick(g, sdt, tms);   // (the Bonesetter and the Keening Widow, court.js)
   // who owns which id this frame — the damage ledger resolves through this
   g._towerById = new Map(g.towers.map((t) => [t.id, t]));
   if (g.bands) for (const b of g.bands) g._towerById.set(b.id, b);
@@ -1610,7 +1616,7 @@ export function updateGame(g, dt) {
           }
           // the newer heroes' own doings (engine/heroes/<key>.js); true skips the fighting
           const tick = heroHook(b.hero)?.tick;
-          if (tick && u.state !== "dead" && tick(g, b, u, sdt, tms)) continue;
+          if (tick && u.state !== "dead" && !(u.cowUntil > tms) && tick(g, b, u, sdt, tms)) continue;
         }
         const st = b.st;
         const n = st.count || 1;
@@ -2306,7 +2312,7 @@ export function updateGame(g, dt) {
       const waiting = !standing && e.followColumn && !stunned && !held && (e.waitLeft ??= COLUMN_WAIT_MS) > 0 && columnBehind(g, e);
       if (waiting) e.waitLeft -= sdt * 1000;
       const rising = e.riseAt !== undefined && tms - e.riseAt < e.riseMs;
-      if (!stunned && !held && !standing && !waiting && !rising) {
+      if (!stunned && !held && !standing && !waiting && !rising && !(e.haltUntil > tms)) {
         const slow = (e.immSlow || e.guard > 0) ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0);
         // (WX: weather.js — a squall's flierSpeed, the storm's mud (foeSpeed: ground foes
         // only, never fliers or ships); 1 on a clear day)
