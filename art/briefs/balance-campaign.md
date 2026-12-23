@@ -18,3 +18,6 @@ loses 12 of 15 Hollowfen levels on all three tries (he builds walls of catapults
 
 By chapter reports: `balance-rime.md`, `balance-hollow.md`, `balance-iron.md`; the Greenwood in CLAUDE.md.
 Not checked: a person playing, a phone.
+
+**After this replay** (2026-12-23): the Rimewater got stronger fire (`fireBane` 1.5) and a flat 15% blizzard. Its own session replayed that chapter alone: 109 of 120 first tries won, nobody
+stopped, hardest Bergwater (Rimewater 12). The table above is from before that; the Hollowfen and the Iron Marches were not replayed on the new Rimewater saves (their waves are unchanged, by hash).
