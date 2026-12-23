@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- Any foe on the real engine and draw(): /foe-lab.html?mode=walk|fight|shoot|moon&foes=a,b&realm=wightwood&pre=20&n=8&every=9&cw=80&ch=80&scale=3&tag=x
-     walk: across / up / down a road; fight: against Sir Aldric; shoot: the Barrow Archer up to his loose (&cd=60); moon: under the full Blood Moon (&light=1).
+<!-- Any foe on the real engine and draw(): /foe-lab.html?mode=walk|fight|shoot|moon|burst&foes=a,b&realm=wightwood&pre=20&n=8&every=9&cw=80&ch=80&scale=3&tag=x
+     walk: across / up / down a road; fight: against Sir Aldric; shoot: the Barrow Archer up to his loose (&cd=60); burst: killed where it stands; fight takes &hurt=1 for the health bar; moon: under the full Blood Moon (&light=1).
      Hollow faction. Saved to .shots/hl2_<tag>.png. --><html><head><meta charset="utf-8"><title>hl2</title></head><body><div id="status">running</div>
 <script type="module">
 import { W, H, CASTLE_HP } from "/src/data/constants.js";
@@ -8,7 +8,7 @@ import { selectRealm } from "/src/data/maps.js";
 import { selectFaction } from "/src/data/factions.js";
 import { TOTAL_LEN, angleAt, posAt } from "/src/engine/path.js";
 import { updateGame, spawnAt } from "/src/engine/update.js";
-import { fieldHero } from "/src/engine/actions.js";
+import { fieldHero, dealDamage } from "/src/engine/actions.js";
 import { draw } from "/src/render/draw.js";
 import { prefs } from "/src/data/prefs.js";
 import { setLevelWeather } from "/src/engine/weather.js";
@@ -22,7 +22,8 @@ const snap = (x, y, l) => { draw(g, cv, { current: null }); const k = cv.width /
 const step = (n) => { for (let i = 0; i < n; i++) { updateGame(g, DT); if (i % 3 === 0) draw(g, cv, { current: null }); } };
 const hero = (d) => { const [x, y] = posAt(d); const b = fieldHero(g, "aldric", 1, x, y); if (b) b.rally = { x, y }; return b; };
 if (MODE === "shoot") for (const h of ["across", "up", "down"]) { const d = find(h); if (d == null) continue; g = mk(); spawnAt(g, "bonearcher", 1, d - 45, 0); spawnAt(g, "crypt", 1, d + 200, 0); const e = g.enemies[0]; g.enemies[1].speed = 0; hero(d + 95); step(70); let k = 0; while (!e.aiming && k++ < 400) step(1); while (e.rangedCd > (+q.get("cd") || 620) && k++ < 900) step(1); const r = []; for (let i = 0; i < N; i++) { step(EV); r.push(snap(e.x, e.y, `${h} cd${Math.round(e.rangedCd)} f${e.face} a${+e.aiming}`)); } rows.push(r); }
-else if (MODE === "fight") for (const f of FOES) { const d = find("across", 200); g = mk(); spawnAt(g, f, 1, d - 30, 0); const e = g.enemies[0]; e.hp = e.maxHp = 1e6; const b = hero(d + 25); step(150); const r = []; for (let i = 0; i < N; i++) { step(EV); for (const u of b?.units || []) u.hp = u.maxHp || 1e4; r.push(snap(e.x, e.y, `${f} cd${Math.round(e.meleeCd)}`)); } rows.push(r); }
+else if (MODE === "fight") for (const f of FOES) { const d = find("across", 200); g = mk(); spawnAt(g, f, 1, d - 30, 0); const e = g.enemies[0]; e.maxHp = 1e6; e.hp = q.get("hurt") ? 6e5 : 1e6; const b = hero(d + 25); step(150); const r = []; for (let i = 0; i < N; i++) { step(EV); if (q.get("burn")) { e.burnUntil = 1e12; e.burnDps = 0; } if (q.get("slow")) { e.slowUntil = 1e12; e.slowPct = 0.3; } for (const u of b?.units || []) u.hp = u.maxHp || 1e4; r.push(snap(e.x, e.y, `${f} cd${Math.round(e.meleeCd)}`)); } rows.push(r); }
+else if (MODE === "burst") for (const f of FOES) { const d = find("across", 200); g = mk(); spawnAt(g, f, 1, d, 0); const e = g.enemies[0], r = []; step(40); const x = e.x, y = e.y; r.push(snap(x, y, f)); e.guard = 0; dealDamage(g, e, 1e9, "phys"); for (let i = 0; i < N; i++) { step(EV); r.push(snap(x, y, `+${Math.round((i + 1) * EV * 16.7)}ms`)); } rows.push(r); }
 else if (MODE === "walk") for (const f of FOES) for (const h of ["across", "up", "down"]) { const d = find(h); if (d == null) continue; g = mk(); spawnAt(g, f, 1, d - 30, 0); const e = g.enemies[0]; step(60); const r = []; for (let i = 0; i < N; i++) { step(EV); r.push(snap(e.x, e.y, `${f} ${h}`)); } rows.push(r); }
 else if (MODE === "moon") { g = mk(); setLevelWeather({ kind: "bloodmoon", strength: 1, whole: true }); step(30); g.weather.clock = (g.weather.clock || 0) + 300; for (let i = 0; i < 3; i++) step(60); for (const h of ["across", "down"]) { const d = find(h); g.enemies.length = 0; FOES.forEach((t, i) => spawnAt(g, t, 1, d - 40 + i * 14, 0)); const es = [...g.enemies]; step(50); rows.push(es.map((e) => snap(e.x, e.y, e.type + " " + h))); } }
 const out = document.createElement("canvas"); out.width = Math.max(...rows.map((r) => r.length)) * CW * SC; out.height = rows.length * (CH * SC + 14); const o = out.getContext("2d"); rows.forEach((r, j) => r.forEach((s, i) => o.drawImage(s, i * CW * SC, j * (CH * SC + 14))));
