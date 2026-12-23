@@ -33,7 +33,7 @@ def cell(key, lab, big=True):
 def pair(title, what, before, after, weak=""):
     w = f'<p class="weak">Weak: {html.escape(weak)}</p>' if weak else ""
     return (f'<section><h2>{html.escape(title)}</h2><p>{html.escape(what)}</p>{w}'
-            f'<h3>Before (in the game now)</h3><div class="row">{"".join(before)}</div>'
+            f'<h3>Before</h3><div class="row">{"".join(before)}</div>'
             f'<h3>After</h3><div class="row">{"".join(after)}</div></section>')
 
 S = []
@@ -65,9 +65,10 @@ S.append(pair("0.3 The loose horse at 1.25x (a knight thrown by thunder)",
   row("riderless-gallop", ["east"], 640, ", also used up and down"), row("riderless-gallop125", ["east", "south", "north"], 640),
   "toward us the horse lifts its forehand high mid-stride (a big bob), and in a few frames its forelock bunches into a small dark shape."))
 S.append(pair("1. The Battle Chaplain's chant (his heal)",
-  "Now he chants side-on whichever way he walks; after: the lantern raised toward us and from behind, peaking on the heal.",
-  [cell(clip("chaplain", "chant/south-east", 1400), "side, also used walking up and down")],
-  [cell(clip("chaplain", "chant/south-east", 1400), "side"), cell(clip("chaplain", "chant/south", 1400), "toward us (new)"), cell(clip("chaplain", "chant/north", 1400), "away (new)")]))
+  "Your note: a bit of light when he raises the lantern, and from behind the lantern hangs down. Now a warm glow rises with the lantern, fullest on the heal (a brighter flame, a soft halo, a warm edge on his sleeve and hat, a few gold motes), drawn into his frames so it shows with Lighting effects off (with it on, the lantern also lights those near him). From behind, the lantern hangs below his raised hand.",
+  [cell(clip("chaplain", "chant/south-east", 1400), "side, the first version"), cell(clip("chaplain", "chant/south", 1400), "toward us, the first version"), cell(clip("chaplain", "chant/north", 1400), "away, the first version")],
+  [cell(clip("chaplain", "chant2/south-east", 1400), "side (new)"), cell(clip("chaplain", "chant2/south", 1400), "toward us (new)"), cell(clip("chaplain", "chant2/north", 1400), "away (new)")],
+  "the glow is subtle at true size (you asked for a bit; it can be stronger); from behind his arm only reaches shoulder height, so the lantern hangs beside his head rather than high above."))
 S.append(pair("2. The Aegis Magister's ward (his shield spell)",
   "Now side-on in every heading; after: the staff raised toward us and from behind, the shield landing on the same frame.",
   [cell(clip("magister", "ward/south-east", 1300), "side, also used walking up and down")],
