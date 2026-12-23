@@ -1,31 +1,31 @@
-// A PREVIEW build's starting save (2026-11-21, owner: "put some progress on the campaign map to get
-// me to the first level that has it"). Only a build made with VITE_PREVIEW_SEED=1 loads this file
-// (main.jsx); the real game never does. On a device with no levels cleared it writes a save with the
-// Greenwood and the Rimewater won and the Grave Road cleared, so Saltgrave Strand (the first Blood
-// Moon level) is next, and every hall's paths and finals open. Each new SEED_V also tops the crown's
-// treasury up to TREASURY once (owner, 2026-11-22: "give me more castle works gold"): 350,000 buys
-// every castle work to its top tier. Plain ids, no imports: the stores read their keys at load.
-const SEED_V = "2";
-const TREASURY = 350000;
-const CLEARED = ["gw1", "gw2", "gullwick", "millrace", "foxmere", "gw3", "bramblewick", "gw4", "wolfrun", "thistlecrag",
-  "kingstones", "ravenscar", "blackbriar", "cinderholt", "gw5", "frostwake", "icefjord", "skerryway", "whalebone", "wolfsound",
-  "sealrocks", "saltreach", "glacierfoot", "runestead", "drakesfell", "frostmere", "bergwater", "krakenfirth", "skaldhold", "jarlsfjord", "hl1"];
-const HALLS = ["archer", "knight", "wizard", "catapult", "spiker", "goldworks", "trapsmith", "falconry", "gunpowder",
-  "riverwatch", "assassin", "sunforge", "support", "band"];
-export const seedPreview = () => {
+// A PREVIEW build's starting save. Only a build made with VITE_PREVIEW_SEED=1 loads this file (main.jsx); the real game
+// never does. Whenever the save file in use is empty (the first launch, or a NEW GAME in Save Files) it asks which chapter
+// to begin at and writes that save: nothing for the Greenwood, else what an ordinary simulated player owns on arriving
+// there (gold, castle works, stars, hall experience; preview-saves.json, from scripts/player/campaign.mjs --end). With
+// three save files the owner can keep three chapters going at once. Plain keys, no game imports: the stores read theirs at load.
+import saves from "./preview-saves.json";
+const CHAPTERS = [["greenwood", "Greenwood Vale", "a brand-new game"], ["rime", "The Rimewater", "the Greenwood behind you"], ["hollow", "The Hollowfen", "two chapters behind you"], ["iron", "The Iron Marches", "three chapters behind you"]];
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+export const seedPreview = () => new Promise((done) => {
   try {
-    if (localStorage.getItem("cg-preview-seed") === SEED_V) return;
-    const camp = JSON.parse(localStorage.getItem("crownguard.campaign.v1") || "{}");
-    if (!camp.cleared || !Object.keys(camp.cleared).length) {
-      camp.order = 2;
-      camp.cleared = Object.fromEntries(CLEARED.map((id) => [id, true]));
-      const prof = JSON.parse(localStorage.getItem("crownguard.profile.v1") || "{}");
-      prof.stats = { ...(prof.stats || {}), levelsCleared: Math.max(prof.stats?.levelsCleared || 0, CLEARED.length) };
-      prof.towerXp = { ...Object.fromEntries(HALLS.map((k) => [k, 10000])), ...(prof.towerXp || {}) };
-      localStorage.setItem("crownguard.profile.v1", JSON.stringify(prof));
-    }
-    camp.treasury = Math.max(Number(camp.treasury) || 0, TREASURY);
-    localStorage.setItem("crownguard.campaign.v1", JSON.stringify(camp));
-    localStorage.setItem("cg-preview-seed", SEED_V);
-  } catch { /* no storage in this frame: start fresh */ }
-};
+    const camp = read("crownguard.campaign.v1");
+    if (Object.keys(camp?.cleared || {}).length || read("crownguard.checkpoint.v1")) return done();
+  } catch { return done(); }      // no storage in this frame: start fresh
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#20242c;color:#f0e6cc;font:18px/1.3 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;box-sizing:border-box";
+  box.innerHTML = '<div style="font-weight:700">Preview: where do you want to begin?</div>';
+  const grid = document.createElement("div"); grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;width:100%;max-width:560px"; box.append(grid);
+  for (const [id, name, sub] of CHAPTERS) {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.chapter = id;
+    b.style.cssText = "padding:12px;border:2px solid #b8923e;border-radius:6px;background:#2f3542;color:inherit;font:inherit;cursor:pointer";
+    b.innerHTML = `<b>${name}</b><br><small>${sub}</small>`;
+    b.onclick = () => {
+      try { for (const [k, v] of Object.entries(saves[id] || {})) localStorage.setItem(k, v); } catch { /* full or blocked: a new game */ }
+      box.remove(); done();
+    };
+    grid.append(b);
+  }
+  const foot = document.createElement("small"); foot.textContent = "Save Files on the title screen holds three games: a new one asks this again."; foot.style.opacity = 0.7; box.append(foot);
+  document.getElementById("root")?.append(document.createElement("i"));   // (index.html reloads a page whose root is still empty after 15 s)
+  document.body.append(box);
+});
