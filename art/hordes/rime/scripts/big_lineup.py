@@ -6,7 +6,7 @@ R = "art/hordes/rime/"
 items = [("Aldric (hero)", "art/heroes/aldric-pixellab/frames/idle/frame_000.png"),
          ("thrall", R + "pass1/thrall-A.png"),
          ("huscarl (approved)", R + "big/huscarl-pick.png"), ("berserker (picked)", R + "big/berserker-7.png"),
-         ("giant 1", R + "big/frostgiant-7.png"), ("giant 2", R + "big/frostgiant-8.png")]
+         ("frost giant", R + "big/frostgiant-pick-crisp.png")]
 ims = []
 for name, f in items:
     im = Image.open(f).convert("RGBA"); ims.append((name, im.crop(im.getbbox())))

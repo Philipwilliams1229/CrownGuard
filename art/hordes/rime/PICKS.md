@@ -56,3 +56,5 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
 - **Rime Jarl on his war-mammoth, first look** (`jarl/`, `jarl-page.py`): A ours restyled (177 x 196), B fresh take (231 x 236, a
   blue-black mammoth in a steel mask, the Jarl in a longship's bow). Awaiting the pick. PixelLab turned both 45 degrees off
   (each character took our south-east picture as its south): see `jarl/ids-*.json` before animating.
+- **Frost giant: option 1** (owner: "yes thats the way!!! looks great. his left foot is kinda effed up"): `big/frostgiant-pick-crisp.png`,
+  the far leg rebuilt from the near one (`scripts/giant-far-leg.py`).
