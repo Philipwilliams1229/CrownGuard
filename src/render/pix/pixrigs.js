@@ -417,8 +417,8 @@ for (const k of ["skeleton", "ghoul", "bonearcher", "wraith", "wight", "ghast", 
 // The Rime Clans redone with PixelLab (art/hordes/rime/PICKS.md): the same road (scripts/build-rime-horde.sh ->
 // ./newfoes/rm_<foe>.js, art/hordes/rime/game/*.json). The seer's shroud is up at frame 5 of 10 as the hall freezes. The
 // skald's chant has no engine clock, so it keeps one of the picture's own (`pace`: every so many ms, each man at his own
-// moment; no rule reads it). Left old: the ice drake (the owner
-// parked it) and the Jarl until his design is picked.
+// moment; no rule reads it). Left old: the ice drake (the owner is
+// taking it out of the game) and the Jarl until his design is picked.
 import rm_thrall from "./newfoes/rm_thrall.js";
 import rm_rimeseer from "./newfoes/rm_rimeseer.js";
 import rm_skald from "./newfoes/rm_skald.js";

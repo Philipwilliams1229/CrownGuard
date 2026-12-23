@@ -58,3 +58,5 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   (each character took our south-east picture as its south): see `jarl/ids-*.json` before animating.
 - **Frost giant: option 1** (owner: "yes thats the way!!! looks great. his left foot is kinda effed up"): `big/frostgiant-pick-crisp.png`,
   the far leg rebuilt from the near one (`scripts/giant-far-leg.py`).
+- **Ice drake: OUT of the game for good** (owner, 2026-12-23, through the main session): no drawing, animation or page. The Frost
+  Owl takes its place (the balance branch does the engine side). Every "parked" above about the drake means this now.
