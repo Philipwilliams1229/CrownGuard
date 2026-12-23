@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+  What a foe does ON THE MARCH and when a soldier HOLDS him, on the real engine and the real draw(): for each foe type one
+  marches a stretch of road UP the screen, ACROSS it and DOWN it, and one stands held; each is snapped through his cast.
+
+    /march-cast-lab.html?foes=shaman,necro&realm=thornbrook&faction=greenwood&tag=x
+    &frames=10&every=8   snaps, every N steps (60 a second)      &shoot=1  an archer marching on, shooting (a man in reach)
+    &crop=70,70 &scale=4
+
+  Rows: one per foe and heading, then HELD; saved to .shots/cast_<tag>.png.
+-->
+<html>
+  <head><meta charset="utf-8" /><title>Cast lab</title>
+  <style>body { background: #20242c; color: #e8e0c8; font-family: monospace; padding: 12px; }</style></head>
+  <body>
+    <div id="status">running…</div>
+    <script type="module">
+      import { W, H, CASTLE_HP } from "/src/data/constants.js";
+      import { selectRealm } from "/src/data/maps.js";
+      import { selectFaction } from "/src/data/factions.js";
+      import { TOTAL_LEN, angleAt } from "/src/engine/path.js";
+      import { updateGame, spawnAt } from "/src/engine/update.js";
+      import { dealDamage } from "/src/engine/actions.js";
+      import { draw } from "/src/render/draw.js";
+      import { castFrame, PIX } from "/src/render/pix/pixrigs.js";
+      const q = new URLSearchParams(location.search);
+      const FOES = (q.get("foes") || "goblin,orc").split(",").filter(Boolean), TAG = q.get("tag") || "x";
+      const N = Number(q.get("frames")) || 10, EVERY = Number(q.get("every")) || 8, SC = Number(q.get("scale")) || 4;
+      const [CW, CH] = (q.get("crop") || "70,70").split(",").map(Number);
+      selectRealm(q.get("realm") || "greenwood");
+      selectFaction(q.get("faction") || "greenwood");
+      // a stretch heading up, one across, one down: the road distance with the steadiest heading of each kind
+      const find = (want) => {
+        for (let d = 60; d < TOTAL_LEN - 140; d += 4) {
+          let ok = true;
+          for (let k = 0; k < 90 && ok; k += 6) { const s = Math.sin(angleAt(d + k)), c = Math.cos(angleAt(d + k)); ok = want === "up" ? s < -0.85 : want === "down" ? s > 0.85 : Math.abs(c) > 0.9; }
+          if (ok) return d;
+        }
+        return null;
+      };
+      const HEADS = ["up", "across", "down"].map((h) => [h, find(h)]);
+      const rows = [];
+      for (const type of FOES) for (const hold of q.get("shoot") ? [0] : [0, 1]) for (const [h, d] of hold ? HEADS.filter((p) => p[0] === "across") : HEADS) {
+        if (d == null) { rows.push({ type, h, none: true }); continue; }
+        const g = {
+          run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: CASTLE_HP, wave: 1, freeplay: true, phase: "combat",
+          towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false,
+          selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null,
+          cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0,
+        };
+        spawnAt(g, type, 1, d, 0);
+        if (q.get("shoot")) { const u = { id: 1, x: 0, y: 0, hp: 9e9, maxHp: 9e9, state: "idle", atkCd: 9e9, face: 1 }; g.bands = [{ id: "m", kind: "militia", units: [u], rally: { x: 0, y: 0 }, st: { range: 0, dmg: 0, rate: 9e9, hp: 9e9, unitSpeed: 0 } }]; }
+        const e = g.enemies[0], cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        // march until a cast is under way (drawing: it is the board that learns the heading), then snap it to its end
+        const held = !!hold, x0 = () => [e.x, e.y], snaps = [];
+        const step = () => { if (held) e.dist = d; if (shoot) { e.pauseLeft = 0; g.militiaCd = 9e9; g.enemies.splice(1); if (g.bands[0]) for (const u of g.bands[0].units) { u.x = e.x + 40; u.y = e.y - 40; u.hp = u.maxHp; } } updateGame(g, 1 / 60); if (held) { e.blockedBy = 99; e.engaged = true; } };
+        const snap = () => { draw(g, cv, { current: null }); const s = document.createElement("canvas"); s.width = CW * SC; s.height = CH * SC; const k = cv.width / W, c = s.getContext("2d"), [x, y] = x0(); c.imageSmoothingEnabled = false; c.drawImage(cv, (x - CW / 2) * k, (y - CH * 0.65) * k, CW * k, CH * k, 0, 0, CW * SC, CH * SC); return s; };
+        const shoot = !!q.get("shoot");   // (his column is gone and his time to stand is up: he walks on, a mark always in reach)
+        const casting = () => shoot ? e.rangedCd > 0 && e.rangedCd > e.rangedRate - 40 : castFrame(type, e, g.time * 1000) >= 0;
+        const NM = { chaplain: "healCd", shaman: "healCd", magister: "wardCd", rimeseer: "freezeCd", hobgoblin: "summonCd", gravecaller: "summonCd" };
+        for (let i = 0; i < 50; i++) { step(); if (i % 3 === 0) draw(g, cv, { current: null }); }
+        if (NM[type]) e[NM[type]] = Math.max(...(PIX[type].casts || []).map((c) => c.lead)) + 40;   // (no waiting for a long clock)
+        if (type === "necro") { g.corpses = [{ type: "goblin", x: e.x, y: e.y, dist: e.dist, lane: 0, wave: 1, at: 0 }]; e.raiseCd = 0; }
+        for (let i = 0; i < 400 && !casting(); i++) { step(); if (i % 6 === 0) draw(g, cv, { current: null }); }
+        const alive = snap();
+        for (let f = 0; f < N; f++) { for (let i = 0; i < EVERY; i++) { step(); if (i % 3 === 2) draw(g, cv, { current: null }); } g.effects = []; snaps.push(snap()); }
+        const fx = null;
+        rows.push({ type, h: hold ? "HELD" : h, alive, snaps });
+      }
+      const out = document.createElement("canvas"); out.width = (N + 1) * CW * SC + 160; out.height = rows.length * (CH * SC + 6);
+      const o = out.getContext("2d"); o.imageSmoothingEnabled = false; o.fillStyle = "#20242c"; o.fillRect(0, 0, out.width, out.height);
+      o.font = "14px monospace"; o.fillStyle = "#e8e0c8";
+      rows.forEach((r, i) => {
+        const y0 = i * (CH * SC + 6);
+        o.fillText(`${r.type}`, 6, y0 + 20); o.fillText(r.none ? `${r.h}: no road` : `${r.h} mv ${r.mv == null ? "-" : r.mv.toFixed(2)}`, 6, y0 + 40);
+        if (r.none) return;
+        o.drawImage(r.alive, 160, y0);
+        r.snaps.forEach((s, j) => o.drawImage(s, 160 + (j + 1) * CW * SC, y0));
+      });
+      await fetch(`/__shot?name=cast_${TAG}`, { method: "POST", body: out.toDataURL("image/png").slice(22) });
+      document.title = "DONE"; document.getElementById("status").textContent = `saved .shots/cast_${TAG}.png`;
+    </script>
+  </body>
+</html>

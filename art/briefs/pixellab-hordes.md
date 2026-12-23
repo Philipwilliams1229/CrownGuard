@@ -56,6 +56,46 @@ reuse what it made, and ask the owner before changing a shared file (`src/render
    `art/CHARACTER-DESIGN.md` "The size ladder".
 5. The `.skills`: `concept-round` (how a round runs and its page, `scripts/concept-page.mjs`).
 
+**Big figures must stay crisp** (owner, 2026-12-23, turning down the first big frost giant: "too smooth, lost his
+pixellated look"): a form drawn bigger comes back from PixelLab as soft fades. Ask for 3-4 hard tones a surface and named
+small detail (scars, rivets, separate fur locks), and compare it with Aldric at the same zoom before showing it.
+- **What brought the giant back** (owner: "yes thats the way!!! looks great."; 6 generations, first try): `edit_image_pro_flash`,
+  method "text", on the big figure itself: "Redraw this same <foe>, same pose, same size, same outline and same colours, as crisp
+  old-school 16-bit pixel art. Remove all smooth airbrushed gradients. Every surface uses only three or four flat hard-edged tones
+  in chunky pixel clusters. <each material with its own small detail>. Small sharp detail everywhere, no blur, no soft shading."
+  Name the detail material by material (fur and beard in jagged locks with dark gaps, hard-edged muscle with scars, stitched
+  leather panels, riveted steel, cracked bone). Put the crisp wording in the FIRST prompt of any new big foe.
+- **What failed:** cutting colours by script (mud, no detail); reference mode with a small approved picture (2-px blocks);
+  reference mode with another foe (took its colours).
+- **Check** at 3x beside an approved man-sized foe. Turned views and animation frames can go soft again: look at south, north and
+  every frame, and at the far leg (the giant's far foot had no ankle; rebuilt by script from his near leg, a little darker).
+- Example (branch `claude/hordes-rime`): `art/hordes/rime/big/frostgiant-pick.png` (smooth), `frostgiant-7.png` (crisp).
+
+**The ice drake is OUT of the game** (owner, 2026-12-23: "ice drake is being removed form the game"): don't draw, animate or offer it. The
+Frost Owl has its place on the balance branch (`claude/gifted-newton-bfumzj`); main drops it when that branch is merged.
+
+**TO DO, when the owner says so: one finish for every foe** (owner, 2026-12-23, of the Rime Seer: "she stands out now against the
+other enemies here. dont worry about changing it though, just mark it as a to do. I wonder if the enemies above got too high def,
+as they got sized up"). Measured on one side-walk frame, the share of colour steps that are SOFT (under 14 of brightness apart):
+Aldric and the thrall 16%, orc 9, troll 12, crypt warden 16, frost giant 19; too soft: huscarl 28, berserker 32 / raging 37, Ironclad 28,
+Warchief (new) 26, amalgam 26, ghast 25; too stark: the seer 9 (nearly black and white). Aim for 12-20: harder ramps on the soft ones
+(merge near-equal tones by script, as the troll's and orc's ramps were), a midtone or two on the seer.
+
+**Casts on the march** (owner, 2026-12-23, of the Goblin Shaman: "keep him walking while he does his chant ... a stopped version for
+when he does it while engaged with a foe, and a walking one for when hes on the move ... all the rosters"). In a foe's game json:
+`<cast>` / `<cast>_front` / `<cast>_back` standing, `<cast>Walk` / `<cast>Walk_front` / `<cast>Walk_back` striding, the same length and
+peak; an archer the same with `shoot` (`shoots: true` in pixrigs.js). src/render/enemies.js `castPose` picks: the walking clip while his
+gait grows, the standing one while a soldier holds him (it takes the place of his blows for the cast), and a missing clip falls back
+to what there is. A cast's `walkOut` { side, front, back } (pixrigs.js) is the walk frame (of 8) his legs end on, so the walk goes on
+from there. An archer marching on into your men shoots as he walks (`e.markAt`, a render-only stamp in update.js; sims identical).
+Look: `march-cast-lab.html?foes=chaplain,magister&realm=ironford&faction=iron&tag=x` (up, across, down, HELD; `&shoot=1` for archers).
+
+**The one review sheet** (owner, 2026-12-23: "one ginormous sheet with everything on it"): every foe of every army, every
+animation, a comment box each, a button per army: private Artifact "Crownguard: every army, every animation"
+(https://claude.ai/artifact/UDDcLzvhxcCpy8QQX658DG, slug dc5b709b-9b49-4862-a52c-d99121e1adb3, kept by the main hordes session,
+which gets its comments and passes them on). It reads each chapter's branch: `scripts/horde-sheet.py` (header) rebuilds it. A
+chapter session pushes its art and tells the main session, instead of making the owner another page.
+
 ## The look to match
 
 The five heroes ARE the style: `art/heroes/<hero>-pixellab/frames/` (their south-east walk / idle frames, at true
