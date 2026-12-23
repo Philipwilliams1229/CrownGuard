@@ -13,13 +13,13 @@ import { RIME_WAVES as RW } from "./waves-rime.js";
 export const RIME_LEVELS = [
       // seven twenty-wave levels along the north shore and down its eastern side...
       { id: "frostwake", name: "Frostwake Strand", realm: "frostwake", short: "Frostwake",
-        window: { from: 1, to: 12, count: 20, waves: RW.frostwake, tough: 1.4 }, gold: 450,
+        window: { from: 1, to: 12, count: 20, waves: RW.frostwake, tough: 1.9 }, gold: 450,
         blurb: "First sight of the Rimewater's black shore. The road walks the head of a sheltered cove — and halfway along it the first longship runs up the sand behind your towers." },
       { id: "icefjord", name: "Ice-Fjord", realm: "icefjord",
-        window: { from: 2, to: 14, count: 20, waves: RW.icefjord, tough: 1.4 }, gold: 500,
+        window: { from: 2, to: 14, count: 20, waves: RW.icefjord, tough: 1.85 }, gold: 500,
         blurb: "A glacier river runs west between the first two lanes, a creek at its head and a fjord at its mouth. Bank halls reach both lanes — and something long swims beneath them." },
       { id: "skerryway", name: "The Skerry Way", realm: "skerryway", short: "Skerry Way",
-        window: { from: 3, to: 15, count: 20, waves: RW.skerryway, tough: 1.4 }, gold: 550,
+        window: { from: 3, to: 15, count: 20, waves: RW.skerryway, tough: 1.16 }, gold: 550,
         blurb: "A shelf of snow under a black sea. The road zigzags four times between strand and snowfield, and the deep things hunt along every northern turn." },
       { id: "whalebone", name: "Whalebone Bay", realm: "whalebone", short: "Whalebone",
         window: { from: 4, to: 16, count: 20, waves: RW.whalebone, tough: 1.4 }, gold: 600,
