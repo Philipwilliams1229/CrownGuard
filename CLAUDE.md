@@ -728,7 +728,7 @@ these spires or this mage again, and don't draw new-look figures or halls in cod
 **Every tower and crew, round 1** (2026-12-23, owner bought the 10,000-generation tier: "give me all the towers and all the operators. one in our
 style updated, one fresh take each"): 13 halls (level 3) and 17 crew, Today | A updated | B fresh, private Artifact "Crownguard Towers and Crews
 (PixelLab)" (slug 29ee29d8-ccff-4c01-9e01-3fc1aa5c60c5). Files, prompts, the recipe that worked (`create_image_pro` with the approved archer tower
-/ small green archers as the style, today's picture as a labelled reference) and weak spots: `art/halls/pixellab-round1/README.md`. **Picked** (owner, same day): the table is PICKS in that README, all together in `picks.png`. Next, on their word: each hall's other forms, then the crews turned and animated.
+/ small green archers as the style, today's picture as a labelled reference) and weak spots: `art/halls/pixellab-round1/README.md`. **Picked** (owner, same day): the table is PICKS in that README, all together in `picks.png`. **Every form, the Knight Garrison and Wizard Spire first** (same day, owner's go): `art/halls/pixellab-forms/README.md` (the recipe: EDIT the picked building with `edit_image_pro_flash`, never describe it again), private Artifact "Crownguard Garrison and Spire, Every Form (PixelLab)" (slug 4c8b73b3-db48-4508-bbef-64ae38830c27). Awaiting their keep / change list; then the other twelve halls, then the crews turned and animated.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 

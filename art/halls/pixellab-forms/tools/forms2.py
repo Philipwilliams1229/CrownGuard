@@ -1,0 +1,19 @@
+from forms1 import ed
+from compose import *
+import json
+J=[]
+wa,wb,ka,kb='out/fe_wizard_a_s1/0.png','out/fe_wizard_b_s2/0.png','out/fe_knight_a_s1/0.png','out/fe_knight_b_s2/0.png'
+J+=ed('wizard_aa',wa,"The same fire tower grown into the throne of a fire lord: pale golden sandstone instead of red-brown stone, richer gold trim, crimson banners, a tall gold arched throne back with a dark red panel rising behind the crown and small flames along its top, the two braziers burning, two small stone fire bowls either side of the door. The flat crown in front of the throne back is empty.")
+J+=ed('wizard_ab',wa,"The same fire tower turned into a dragon mage's lair: dark sooty charcoal stone instead of red-brown, embers glowing in the cracks, burnt orange banners, orange windows, and two big pale horned dragon skulls on posts in place of the two braziers on the crown's outer corners, embers in their eyes. The flat crown is empty.")
+J+=ed('wizard_ba',wb,"The same storm tower grown stronger: two tall copper coils with rings and glowing cyan glass balls, one on each outer corner of the crown, thin small sparks between the rings, bright silver bands, lightning banners. The single rod is replaced by the pair. The flat crown is empty.")
+J+=ed('wizard_bb',wb,"The same storm tower as the seat of a thunder king: midnight indigo stone, heavy gold bands instead of silver, indigo banners with a gold lightning bolt, warm yellow lit windows, and a large upright gold ring with short pointed rays standing behind the crown like a halo of lightning. The rod is gone. The flat crown is empty.")
+J+=ed('knight_aa',ka,"The same white and blue hall as the home of a grand champion: the round tower at the left is much taller, white stone with a gleaming gold cone roof, and a huge upright war hammer with a white and gold head stands as a monument at the right in place of the weapon rack. The round window on the roof is replaced by a plain gold sun.")
+J+=ed('knight_ab',ka,"The same white and blue hall turned radiant: the house's roof is pale white marble tiles with gold edges, crowned by a round shining gold dome in the middle with a gold sun on top, warm golden light in the windows and door, a thin ring of glowing gold on the ground round the yard. The round tower stays blue. No round window on the roof.")
+J+=ed('knight_ba',kb,"The same green hall as the stable of a lancer order: at the left front an open stable stall under a small green roof with a brown horse looking out over its door, two tall striped lances with long green pennants standing upright at the right, a hay bale and a water trough, no crossed swords on the roof.")
+J+=ed('knight_bb',kb,"The same green hall as the post of a crossbow company: the round tower at the left has a square battlemented stone top instead of its cone roof, a round straw archery target with bolts in it on a stand at the front right, a tall green pavise shield and a rack of crossbows by the wall.")
+def ee(n,src,d,w,h,seeds=(1,2)):
+    im=crop(op(src)); c=Image.new('RGBA',(w,h)); c.alpha_composite(im,((w-im.width)//2,h-4-im.height)); c.save(f'forms/b_{n}.png')
+    return [dict(name=f'fm_{n}_s{s}',tool='edit_image_pro_flash',args=dict(description=d,image_url=f'forms/b_{n}.png',seed=s)) for s in seeds]
+J+=ee('mage_aaE','out/fm_mage_a/1.png',"The same old fire mage raised to a fire lord: rich crimson and gold robes, a ring of small gold flames round the brim of his hat, a gold staff with a blazing fire at its top. Keep his face, beard, pose and exact size.",56,64)
+J+=ee('lancerE','out/fm_lancer/1.png',"The horse's green cloth is plain green with only a thin gold hem along its edge and one small gold oak leaf: no crossing gold lines, no cross. Keep everything else exactly as it is.",96,96)
+json.dump(J,open('forms2.json','w')); print(len(J))
