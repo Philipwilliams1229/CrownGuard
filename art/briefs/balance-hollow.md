@@ -33,12 +33,12 @@ sample: the same level moved by up to four wins between two runs with nearly the
 
 ## What was wrong
 1. **It was all or nothing.** The old waves either never touched the castle or ended the level on one wave, and that wave was nearly always one with wraiths in it.
-2. **Two waves could go on for ever** (both reproduced and fixed, below).
-   - *A hero holding a wraith.* Sir Aldric's sword cannot hurt a wraith, but he seizes it like anyone; its claws are slower than his mending; and they stand there for good. Seen on ten of the fifteen levels.
+2. **Two kinds of wave could go on for ever** (one battle of each replayed and watched, and fixed, below).
+   - *A hero holding a wraith.* Sir Aldric's sword cannot hurt a wraith, but he seizes it like anyone; its claws are slower than his mending; and they stand there for good. Endless waves turned up on nine of the fifteen levels over the runs; the one looked at closely was this.
    - *The Hollow King.* The blood moon mended him 1.5% of his health a second, 300 a second on his own level, more than the man holding him could take off.
-3. **The first wraiths came before their answer.** One Paladin hall stops six wraiths; three level-3 mages stop none (a wraith crosses a mage's reach in the time of one bolt). A Paladin hall costs about 900 gold in all, which is
-   out of reach at wave 5. The first wraith of the chapter now comes at wave 9 of the Causeway, alone, on the tail of a wave.
-4. **Half the waves repeated the wave before** (two waves of a level landing on one war-wave), and the last seven levels ran on random ones.
+3. **The first wraiths came before their answer.** One Paladin hall stops six wraiths; three level-3 mages stop none (a wraith crosses a mage's reach in the time of one bolt). A Paladin hall costs 735 gold in all (80 + 95 + 145 + 415),
+   more than the level starts with. The first wraith of the chapter now comes at wave 9 of the Causeway, alone, on the tail of a wave.
+4. **Nearly half the waves of an early level repeated the wave before** (two of a level's waves landing on one war-wave), and the later levels ended on random ones.
 
 ## Each level in a line
 1 Grave Road: Risen and ghouls, nothing else, more of them than ever. 2 Saltgrave: bows behind the bones, the first red moon. 3 Causeway: the first wraith. 4 Bellmarsh: the first bells, always inside a flood. 5 Stillmere: Crypt
@@ -69,9 +69,9 @@ session's, unchanged.
 ## Weak or unproven
 - **Winners still mostly finish with full hearts** (107 of 119 at five stars; the aim was three to four). The player's defence either holds a wave whole or breaks. More small leaks need a foe made to leak; the Keening Widow would.
 - Gold carried home is up on every level although the waves pay the same: fewer battles are cut short and players stop buying sooner.
-- The "many catapults" player loses eight levels he used to win. He builds 25 catapults and little else, and stones fall behind running ghouls. That is a one-sided army being punished, but it is a harder chapter for anyone who plays that way.
+- The "many catapults" player loses nine levels he used to win. He builds 25 catapults and little else, and stones fall behind running ghouls. That is a one-sided army being punished, but it is a harder chapter for anyone who plays that way.
 - The simulated player never builds a Covert or a King's Band, seldom a Sunforge or Falconry, and does not move his hero out of trouble. He was taught that wraiths need a Paladin hall; a new player who does not know it will lose to them.
-- Seen in headless Chromium only (Throne wave 28: 250 foes on the road, no page errors), not on a phone. About a third more foes are alive at once than before (up to 296, was 232).
+- Seen in headless Chromium only (Throne wave 28: 250 foes on the road, no page errors), not on a phone. Over a quarter more foes are alive at once than before (up to 296, was 232).
 - The two moon fixes were checked by replaying the stuck battles, not by hand.
 
 ## To undo it
