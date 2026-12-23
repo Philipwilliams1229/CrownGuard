@@ -1884,6 +1884,10 @@ his throw plays while he stands to shoot (`aiming`), the clip filling the time b
 **The other three chapters** (owner, same day: "spin off some new sessions ... do it all autonomously"): one session each on `claude/balance-rime | -hollow | -iron`, brief `art/briefs/balance-chapter.md`, reports in
 `art/briefs/balance-<chapter>.md`; this session merges them. The wave language moved to `src/data/wave-lines.js`; `campaign.mjs` / `tune.mjs` take `--chapter`, `--start` / `--end` saves; `lint.mjs`, `losses.mjs`, `hash.mjs` are new.
 Replayed with the local shaman (8 ordinary players): 107 of 120 first tries won, nobody stuck; the strong player keeps 15+ hearts on every level.
+**The Rimewater's waves are written by hand** (2026-12-23, its own session; `art/briefs/balance-rime.md`): `src/data/waves-rime.js`, the Greenwood's way, plus one mark: `~` = by sea (one longship a wave, grounding as the column before it comes half way down the road or up to the beach; odd / even waves
+take a two-beach board's strands turn about). No foe's numbers or gold changed, only waves and `tough`. The old walls were two ice drake waves repeated on nine levels. Eight ordinary players: first tries won 51 -> 101 of 120, beaten in the end 70 -> 119 of 120. The player now learns from what gets through (`hurt` / `fear`, play.mjs), in every chapter.
+`castle.js` `wallDrums` is kept per board (it was half of a battle's time on river boards). `node scripts/player/try.mjs <saves> <level>` = one level's first tries in under a minute. Two new foes designed and drawn, not in the game: Harpooner, Tusker (`art/briefs/rime-new-foes.md`). The owner wants the ice drakes replaced: suggestions in the report.
+Pending the owner's play.
 **Halls sold in the last wave** (owner, same day: "block the sell exploit"): that gold can be spent in the battle but never goes to the treasury (actions.js `lastWaveSale`,
 `g.saleGold`, `goldHome`; the victory card says what stayed behind). Selling before the last horn still counts, since the last wave must then be held without the hall.
 
