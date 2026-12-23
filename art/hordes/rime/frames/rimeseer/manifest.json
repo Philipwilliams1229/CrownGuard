@@ -67,6 +67,16 @@
    "ms": 1000,
    "hit": 4,
    "note": "the scripted staff-thrust version (scripts/seer-staff-thrust.py), kept beside the new PixelLab cast; frames in frames/rimeseer/attack-scripted/"
+  },
+  "freeze-walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1200,
+   "hit": 9,
+   "note": "the cast while walking (scripts/cast-walk.py): the walk's legs under the cast's upper body, 17 frames, two whole walk cycles; no generations"
   }
  }
 }

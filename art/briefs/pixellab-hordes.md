@@ -420,3 +420,7 @@ Page: private Artifact "Crownguard: the Rime Clans, round 4" (slug 7446c9ae-5917
   the road. These take that view's walk anchor (`art/hordes/rime/scripts/anchor.py`).
 - A cast the engine keeps no clock for can keep its own: `pace: <ms>` on the cast (picture only).
 - One man in two states (berserker / berserkerRage) shares his attack clip AND its anchor: copy it, don't re-measure off the run.
+- **A caster casts WALKING on the march, standing only when held** (owner, 2026-12-23): `<clip>Walk`, `_front`, `_back` in the game
+  json. Free by script when cast and walk share a view's drawing (`art/hordes/rime/scripts/cast-walk.py`): the walk's rows below the
+  belt / hem, the cast above, held things (staff, drum, beater) whole from the cast. 17 frames = two walk cycles, so the first and
+  last are the same contact frame and the peak keeps its fraction.

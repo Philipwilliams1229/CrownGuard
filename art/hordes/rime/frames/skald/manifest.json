@@ -53,6 +53,16 @@
    ],
    "hit": 6,
    "note": "pixminimax 12 frames (13 stored; frame 12 repeats the start and is not played, so it loops): drum lifted beside his head, beater pounds it, head tips back, drum lowered. The drum is raised to head height, not far overhead. The drum's red rim shows when it tilts (a drift from the rest drawing, which has a dark rim). A thin painted streak above the drum in frame 7 was erased. A 10-frame skeleton-v3 arms_overhead try (3 gens) barely lifted the drum, not used (frames in orig-chant2 in the scratch, not copied). | Free fix: drum-rim reds (frames 2-9, x>=48 only) recoloured to the rest rim tones; frame 7 white streak above the drum erased. Originals: orig/chant/ and chant-prefix/. | south + north (2026-12-23): edited keyframes (south: the strike; north: beater raised, then the strike) then pixminimax between them; 80 px canvas as the walk's (south-east is 68), 12 frames, beat on frame 6, first and last frame = walk frame 0. Built by scripts/cast-views-install.py."
+  },
+  "chant-walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1300,
+   "hit": 9,
+   "note": "the cast while walking (scripts/cast-walk.py): the walk's legs under the cast's upper body, 17 frames, two whole walk cycles; no generations"
   }
  }
 }

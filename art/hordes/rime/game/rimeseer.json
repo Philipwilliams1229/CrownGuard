@@ -60,6 +60,24 @@
    "ms": 1200,
    "ox": 38.75,
    "oy": 65
+  },
+  "freezeWalk": {
+   "dir": "freeze-walk/south-east",
+   "ms": 1200,
+   "ox": 37.86,
+   "oy": 65
+  },
+  "freezeWalk_front": {
+   "dir": "freeze-walk/south",
+   "ms": 1200,
+   "ox": 39.32,
+   "oy": 65
+  },
+  "freezeWalk_back": {
+   "dir": "freeze-walk/north",
+   "ms": 1200,
+   "ox": 38.75,
+   "oy": 65
   }
  }
 }

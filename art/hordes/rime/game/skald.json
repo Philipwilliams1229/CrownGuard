@@ -54,6 +54,24 @@
    "ms": 1300,
    "ox": 39.02,
    "oy": 65
+  },
+  "chantWalk": {
+   "dir": "chant-walk/south-east",
+   "ms": 1300,
+   "ox": 40.07,
+   "oy": 64
+  },
+  "chantWalk_front": {
+   "dir": "chant-walk/south",
+   "ms": 1300,
+   "ox": 39.72,
+   "oy": 64
+  },
+  "chantWalk_back": {
+   "dir": "chant-walk/north",
+   "ms": 1300,
+   "ox": 39.02,
+   "oy": 65
   }
  }
 }
