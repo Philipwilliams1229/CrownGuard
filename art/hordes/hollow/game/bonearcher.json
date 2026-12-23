@@ -5,17 +5,47 @@
   "walk": {
    "dir": "walk/south-east",
    "ms": 800,
-   "anchor": "cycle"
+   "anchor": "cycle",
+   "order": [
+    4,
+    5,
+    6,
+    7,
+    0,
+    1,
+    2,
+    3
+   ]
   },
   "front": {
    "dir": "walk/south",
    "ms": 800,
-   "anchor": "mass"
+   "anchor": "mass",
+   "order": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    0,
+    1,
+    2
+   ]
   },
   "back": {
    "dir": "walk/north",
    "ms": 800,
-   "anchor": "mass"
+   "anchor": "mass",
+   "order": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    0,
+    1,
+    2
+   ]
   },
   "attack": {
    "dir": "shoot/south-east",
