@@ -1,0 +1,20 @@
+{
+ "base": "art/hordes/greenwood/frames/boarrider",
+ "note": "The riderless boar (boarMount): the boar's death crumble when its goblin rolls clear. The boar rider's run frame 0 with the rider and lance inpainted away (PixelLab inpaint_image_pro_flash) and the lance's leftover shaft erased by script; one still a view.",
+ "clips": {
+  "walk": {
+   "dir": "riderless/south-east",
+   "ms": 700
+  },
+  "front": {
+   "dir": "riderless/south",
+   "ms": 700,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "riderless/north",
+   "ms": 700,
+   "anchor": "mass"
+  }
+ }
+}

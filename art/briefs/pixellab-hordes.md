@@ -290,3 +290,13 @@ and 37); the shared account fell to 306 and no job was started after that.
 - PixelLab painted slash arcs, an arrow in flight, teal weed and dust into attacks again: delete them by script.
 - `animate_character` with three directions queues three jobs at once; count that against the 2-job rule. A character's
   ZIP can't be downloaded while any of its animations is still generating.
+
+### Greenwood finishing pass (2026-12-23)
+- A riderless mount for a death crumble needs no animation: one still a view (the crumble draws walk frame 0 in the view
+  it died in). Inpaint the rider out of the rider's own frames (`inpaint_image_pro_flash`, 6 generations a view, a rect
+  over the rider plus a thick line over the lance); a lance end outside the mask comes back as a stick: erase thin
+  runs separated from the body by script.
+- PixelLab heads are tiny and their eyes are often one dull amber or dark pixel, which `boneify`'s red test misses: give
+  the figure a PIX `eyes` hint (`amber` / `dark`, rigs.js) and check all three views; the back view never gets eyes.
+- Measure height against the HEROES in the same switch state (rigFrame walk 0, `?oldheroes=1` for the old): the whole
+  new set grew ~10% together, so a foe ~10% taller than its old sculpt is in proportion.
