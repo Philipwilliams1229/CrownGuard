@@ -56,6 +56,10 @@ reuse what it made, and ask the owner before changing a shared file (`src/render
    `art/CHARACTER-DESIGN.md` "The size ladder".
 5. The `.skills`: `concept-round` (how a round runs and its page, `scripts/concept-page.mjs`).
 
+**Big figures must stay crisp** (owner, 2026-12-23, turning down the first big frost giant: "too smooth, lost his
+pixellated look"): a form drawn bigger comes back from PixelLab as soft fades. Ask for 3-4 hard tones a surface and named
+small detail (scars, rivets, separate fur locks), and compare it with Aldric at the same zoom before showing it.
+
 ## The look to match
 
 The five heroes ARE the style: `art/heroes/<hero>-pixellab/frames/` (their south-east walk / idle frames, at true
