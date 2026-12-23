@@ -424,3 +424,5 @@ Page: private Artifact "Crownguard: the Rime Clans, round 4" (slug 7446c9ae-5917
   json. Free by script when cast and walk share a view's drawing (`art/hordes/rime/scripts/cast-walk.py`): the walk's rows below the
   belt / hem, the cast above, held things (staff, drum, beater) whole from the cast. 17 frames = two walk cycles, so the first and
   last are the same contact frame and the peak keeps its fraction.
+- **PixelLab can dim a whole back view** (the huscarl: cream #f6e7d0 came back #b8aca3, a flat sheet). Compare the mean colour of each
+  material, side against back, before showing a foe; fix with a ramp map, and give a big empty cloak 3 folds that follow its edges.

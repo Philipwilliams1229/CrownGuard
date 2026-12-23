@@ -60,3 +60,6 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   the far leg rebuilt from the near one (`scripts/giant-far-leg.py`).
 - **Ice drake: OUT of the game for good** (owner, 2026-12-23, through the main session): no drawing, animation or page. The Frost
   Owl takes its place (the balance branch does the engine side). Every "parked" above about the drake means this now.
+- **Animations (owner, 2026-12-23, on the combined sheet):** thrall and berserker APPROVED. Huscarl good but "the lights turned down a
+  bit" walking away: his cream went back to the side view's ramp, with folds on the cloak (`scripts/huscarl-back-light.py`). Every
+  other back view measured against its side: none had dropped.
