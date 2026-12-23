@@ -15,20 +15,10 @@
    "dirs": [
     "south-east"
    ],
-   "ms": 900,
-   "group": "60ba7683-bfa5-4b3c-a34c-3c00d1a537a5",
+   "ms": 1000,
    "hit": 4,
-   "note": "v2: played list drops 4 and 7 (hunched frames where the shield vanishes); blow = orig 5 (now index 4)",
-   "frames": [
-    0,
-    1,
-    2,
-    3,
-    5,
-    6,
-    8,
-    9
-   ]
+   "group": "pixminimax jobs 6e83ae88-42bf-44ef-bbfe-a06a3fe2f5d6 (rest -> keyframe, 4f) + db6cc37d-e234-44b4-bb78-596d1ef7217c (keyframe -> rest, 8f); keyframe = the r1 attack's frame 2",
+   "note": "r2 (2026-12-23 fix pass): 11 frames from the approved still thrall-A (rest, frame 0) -> lift -> axe raised -> cocked behind the head (old frame 2) -> CHOP (frame 4, the blow) -> follow-through -> back to rest; the slash arc PixelLab painted on frame 4 erased, and on frames 4-6 (hunched, where PixelLab dropped the shield again) the rest still's shield is drawn BEHIND the figure so its rim shows past the outline on the far arm (by script, scripts/thrall-chop-r2.py; raw clips in orig/attack-r2/). The r1 clip (v2 played list) is kept in old-r2/attack/."
   },
   "attack-prefix": {
    "dirs": [
@@ -38,6 +28,25 @@
    "group": "60ba7683-bfa5-4b3c-a34c-3c00d1a537a5",
    "hit": 5,
    "note": "v1: all 10 frames"
+  },
+  "attack-old-r2": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "path": "old-r2/attack",
+   "hit": 4,
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    8,
+    9
+   ],
+   "note": "the r1 attack with the Fable v2 played list, before the r2 redo"
   }
  }
 }

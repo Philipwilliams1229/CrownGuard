@@ -20,3 +20,7 @@ rimeseer cast v3: 2 keyframe edits (5 each) + 2 pixminimax 8f (1 each) = 12 gens
 skald chant: pixminimax 12f 1 gen + skeleton arms_overhead try 3 gens (not used). berserker rage DROPPED by coordinator (nothing generated). round total ~16 gens
 - rider artist (round 2): TOTAL 6 generations (one reference-edit try, not used; everything else by script)
 skald chant free fix: drum rim reds->dark (frames 2-9, x>=48), frame 7 streak erased; 0 gens. originals in skald/orig/chant + chant-prefix
+- anim fix pass (2026-12-23): huscarl side walk pixminimax from huscarl-B-fix3 (job ae26187c, 1 gen) then STOPPED by the
+  lead (huscarl and giant to be redrawn bigger): result left in the artist's scratchpad only, nothing installed. Frost giant:
+  no work, 0 gens. Thrall attack r2: pixminimax wind-up rest->keyframe 4f (job 6e83ae88, 1 gen) + chop keyframe->rest 8f
+  (job db6cc37d, 1 gen), arc erase + shield-behind by script (scripts/thrall-chop-r2.py). Pass total 3 gens.
