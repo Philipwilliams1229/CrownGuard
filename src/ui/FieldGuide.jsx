@@ -275,6 +275,8 @@ function EnemyDetail({ type }) {
         {e.summonEvery ? <Row label="Summons">{e.summonCount} {ENEMIES[e.summonType]?.name || e.summonType}{e.summonCount > 1 ? "s" : ""} / {(e.summonEvery / 1000).toFixed(1)}s</Row> : null}
         {e.splitInto ? <Row label="On death">{e.splitDrop ? "drops" : "splits into"} {e.splitInto[1] > 1 ? `${e.splitInto[1]} ` : "its "}{ENEMIES[e.splitInto[0]]?.name || e.splitInto[0]}{e.splitInto[1] > 1 ? "s" : ""}</Row> : null}
         {e.reassemble ? <Row label="On death">{RISE_ONLY_IN_MOON ? "under a blood moon, " : ""}gets back up once at {Math.round(e.reassemble * 100)}% health, unless magic or holy</Row> : null}
+        {e.setRange ? <Row label="Sets bones">Risen felled within {e.setRange} get back up once at any hour ({Math.round(e.setMoon * 100)}% health under a blood moon), unless magic or holy</Row> : null}
+        {e.wailEvery ? <Row label="Wails">soldiers within {e.wailRange} let go and back away {(e.wailCow / 1000).toFixed(1)}s / {(e.wailEvery / 1000).toFixed(0)}s; holy men stand fast</Row> : null}
         {e.slam ? <Row label="Ground slam">{e.slam.dmg} to soldiers within {e.slam.r}, knocked flat {(e.slam.down / 1000).toFixed(1)}s / {(e.slam.every / 1000).toFixed(0)}s</Row> : null}
         {e.hurl ? <Row label={e.hurl.fx === "dive" ? "Dives on halls" : "Hurls at halls"}>stuns one {(e.hurl.shock / 1000).toFixed(1)}s, within {e.hurl.range} / {(e.hurl.every / 1000).toFixed(0)}s</Row> : null}
         {e.drain ? <Row label="Life drain">heals {Math.round(e.drain * 100)}% of the harm its blows do</Row> : null}

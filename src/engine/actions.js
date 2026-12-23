@@ -3,6 +3,7 @@
 // placement checks, build / upgrade / evolve / sell, wave start & restart,
 // and the shared damage helper. Each takes `g` explicitly.
 
+import { setterNear, setBones } from "./court.js";
 import { W, H, WALL_W, LANE_OFF, PATH_HALF } from "../data/constants.js";
 import { footOf, footsClash, footPoints, inFoot, HALL_GAP } from "./footing.js";
 import { CASTLE_WORKS, emptyWorks, workTier, nextWork, lastWork, GUARD_X } from "../data/castle.js";
@@ -558,7 +559,12 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
     // (`reassemble`, enemies.js); magic and holy blows end it (update.js).
     // Only under the blood moon (g.moonUp, engine/weather.js) unless the old
     // rule is switched back on (RISE_ONLY_IN_MOON false, enemies.js)
-    if (e.reassemble && !e.revived && dtype === "phys" && !holy && (!RISE_ONLY_IN_MOON || g.moonUp)) e.reforms = true;
+    // ...or, at any hour, within reach of a living Bonesetter (court.js)
+    if (e.reassemble && !e.revived && dtype === "phys" && !holy) {
+      const setter = setterNear(g, e);
+      if (setter) setBones(g, setter, e);
+      if (setter || !RISE_ONLY_IN_MOON || g.moonUp) e.reforms = true;
+    }
     // a transmuter's aura makes every nearby death pay better — in fractions,
     // carried over, so a one-coin goblin in the aura pays 1.25 and not 2
     let pay = e.bounty;

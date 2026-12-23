@@ -34,6 +34,7 @@ const STONE = ["#cdc6ba", "#9a948e", "#6a6470", "#4a4452"];
 const GOLD = ["#fff3d2", "#f0d885", "#d8b34a", "#a8782e", "#6a4424"];
 const BRONZE = ["#f4d8a0", "#d8a45a", "#b07a3a", "#7a4e2a", "#4a2e22"];
 const HEAL = ["#fff3d2", "#d8f4b0", "#a8e08a", "#6ab458", "#3a7a44"];
+const TEAL = ["#b8fff0", "#03e5c1", "#00c6b3", "#00877a"];   // the Hollow's flame (keen, setthread)
 const WARD = ["#ffffff", "#e4eefa", "#b8d0f0", "#8aa8d8", "#5a70a8"];
 // the Aegis Magister's shields: the ward pips' own blue (#9ab6d8, flashing
 // #eaf2ff in render/enemies.js), a deeper steel-blue body and a dark rim
@@ -1542,6 +1543,49 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
         }
       }
       ctx.restore();
+      return true;
+    }
+    case "keen": {
+      // The Keening Widow's wail (engine/court.js): while she draws breath the reach shows as a pale teal ring filling in
+      // and ripples creeping back to her; the cry (`cry`) runs out from her in three bright bands. A true circle: its rule is.
+      const life = fx.life || 900, p = lifeP(fx, life), R = fx.r || 95, A = stepA(a);
+      ctx.save();
+      if (!fx.cry) {
+        ctx.globalAlpha *= stepA(Math.min(1, 0.4 + p));   // (it swells to the cry: no fade at its end)
+        const base = ctx.globalAlpha;
+        if (GR) disc(ctx, fx.x, fx.y, R, 0, dither(ctx, TEAL[3], 0.06 + 0.06 * p));
+        dashArc(ctx, fx.x, fx.y, R, R, 1, p < 0.5 ? 3 : 1.5, TEAL[1], GR, AIR);
+        for (let k = 0; k < 2; k++) {
+          const q = (p * 1.6 + k * 0.5) % 1, r = R * (1 - q * 0.85);
+          ctx.globalAlpha = base * stepA(0.6 * q);
+          arcPx(ctx, fx.x, fx.y, r, r, 1, TEAL[1], GR, AIR);
+        }
+      } else for (let k = 0; k < 3; k++) {
+        const q = p * 1.5 - k * 0.2;
+        if (q <= 0 || q >= 1) continue;
+        const r = R * easeOut(q);
+        ctx.globalAlpha = A * stepA(1 - q * q);
+        if (GR) disc(ctx, fx.x, fx.y, r, Math.max(0, r - 9), dither(ctx, TEAL[1], 0.3));
+        arcPx(ctx, fx.x, fx.y, r, r, k ? 1 : 2, k ? TEAL[1] : TEAL[0], GR, AIR);
+      }
+      ctx.restore();
+      return true;
+    }
+    case "cowed": {
+      // a man she has cowed: three small teal strokes shivering over his head
+      if (!AIR || !fx.u || fx.u.state === "dead") return true;
+      const x = fx.u.x, y = fx.u.y - 25, j = Math.floor(fx.ttl / 90) % 2 ? 0.5 : -0.5, l = [];
+      for (const [dx, h] of [[-4, 2], [0, 3], [4, 2]]) for (let i = 0; i < h * 2; i++) l.push(x + dx * (1 + i * 0.08) + (i % 2 ? j : -j), y - i * 0.5, 0.75);
+      ctx.save(); ctx.globalAlpha *= stepA(a); dots(ctx, l, TEAL[1]); ctx.restore();
+      return true;
+    }
+    case "setthread": {
+      // the Bonesetter's stitch: a thread of cold light from his needle to the bones he is setting, drawn tight, then gone
+      if (!AIR || !fx.s) return true;
+      const p = lifeP(fx, fx.life), s = fx.s, x0 = s.x + (s.face || 1) * 8, y0 = s.y - 20, n = Math.max(6, Math.round(Math.hypot(fx.x - x0, fx.y - y0) / 1.5));
+      const out = Math.min(1, p / 0.35), sag = 10 * Math.max(0, 1 - p / 0.6), l = [], hi = [];
+      for (let i = 0; i <= n * out; i++) { const t = i / n; (((i + Math.floor(p * 24)) % 7) ? l : hi).push(x0 + (fx.x - x0) * t, y0 + (fx.y - y0) * t + Math.sin(t * Math.PI) * sag, 0.5); }
+      ctx.save(); ctx.globalAlpha *= stepA(Math.min(1, (1 - p) * 2.5)); dots(ctx, l, TEAL[1]); dots(ctx, hi, TEAL[0]); ctx.restore();
       return true;
     }
     case "wardwave": {
