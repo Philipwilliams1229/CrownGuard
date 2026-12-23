@@ -84,7 +84,7 @@ FOES = {
  ("Fell Bat", "bat", LIVE, "Flies clean over your knights, but almost anything that hits it ends it.", "", {"fly": 1}),
  ("Boar Rider", "boarrider", LIVE, "A goblin lancer on a boar. The charge flattens the first knight who steps up. Half the time he leaps clear when the boar falls, and fights on as a goblin.", "", {"ride": 1}),
  ("Boar without its rider", "boarMount", YES, "Not a foe of its own: the boar you see fall when the lancer leaps clear.", "New. Until now the old-style boar fell here.", {"still": 1}),
- ("Hobgoblin Warchief", "hobgoblin", NEW, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "New: the big Warchief with all his moves, and he blows his horn standing or on the march. Weak spots: marching toward us he steps a bit quicker while he blows the horn.", {}),
+ ("Hobgoblin Warchief", "hobgoblin", NEW, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "New: the big Warchief with all his moves, and he blows his horn standing or on the march.", {}),
 ]),
 "rime": ("Rimewater", "#cfd9e2", [
  ("Thrall", "thrall", YES, None, None, {}), ("Huscarl", "huscarl", YES, None, "New: seen from behind, his cloak, fur and horns are as bright as from the front now, and the cloak has soft folds.", {}), ("Berserker", "berserker", YES, None, None, {}),
