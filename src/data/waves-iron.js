@@ -138,72 +138,72 @@ W.kestrel = `
 
 // 6. Blackcliff: everything that is quick. Horse on the ring road and wings across the cove, together.
 W.blackcliff = `
-30 levy, 12 crossbow
-12 cavalier, 20 levy
-5 gryphon
-12 sergeant > 15 cavalier
-45 levy + 1 magister, 10 crossbow
-28 cavalier
-8 gryphon, 25 levy
-18 sergeant + 1 chaplain > 5 gryphon
-62 levy > 22 cavalier
-22 cavalier | 22 cavalier
-75 levy + 1 magister, 20 crossbow
-12 gryphon
-28 sergeant > 25 cavalier
-88 levy + 1 magister > 8 gryphon
-42 cavalier, 1 ram, 50 levy + 1 magister
-13 gryphon | 20 cavalier
-32 sergeant + 2 chaplain, 30 crossbow
-62 cavalier
-100 levy + 2 magister, 25 crossbow | 11 gryphon
-38 cavalier, 1 ram, 75 levy + 1 magister, 20 crossbow | 10 gryphon > 28 cavalier`;
+22 levy, 9 crossbow
+9 cavalier, 16 levy
+4 gryphon
+9 sergeant > 11 cavalier
+34 levy + 1 magister, 8 crossbow
+22 cavalier
+6 gryphon, 18 levy
+14 sergeant + 1 chaplain > 4 gryphon
+60 levy > 22 cavalier
+24 cavalier | 24 cavalier
+98 levy + 1 magister, 26 crossbow
+11 gryphon
+36 sergeant > 32 cavalier
+66 levy + 1 magister > 6 gryphon
+44 cavalier, 1 ram, 54 levy + 1 magister
+16 gryphon | 24 cavalier
+54 sergeant + 2 chaplain, 52 crossbow
+88 cavalier
+136 levy + 2 magister, 34 crossbow | 16 gryphon
+64 cavalier, 1 ram, 128 levy + 1 magister, 34 crossbow | 16 gryphon > 48 cavalier`;
 
 // 7. Undercliff: three lanes and a column in each. Long files of levies under the magisters' shields.
 W.undercliff = `
-39 levy
-28 levy, 16 crossbow
-14 sergeant > 28 levy
-51 levy + 1 magister
-18 cavalier, 30 levy
-34 levy, 12 crossbow | 34 levy, 12 crossbow
-18 sergeant + 1 chaplain
-80 levy + 1 magister
-8 gryphon, 39 levy
-6 gryphon > 28 cavalier
-69 levy + 1 magister, 28 crossbow
-23 sergeant + 2 chaplain > 57 levy
-57 levy + 1 magister | 57 levy + 1 magister
-34 cavalier, 41 crossbow
-1 ram, 80 levy + 1 magister, 21 crossbow
-13 gryphon | 51 levy + 1 magister
-32 sergeant + 2 chaplain
-126 levy + 2 magister
-1 ram, 57 levy + 1 magister, 1 ram, 46 levy, 23 crossbow
-30 cavalier, 1 ram, 92 levy + 2 magister, 28 crossbow | 25 sergeant + 2 chaplain > 57 levy`;
+30 levy
+22 levy, 12 crossbow
+11 sergeant > 22 levy
+46 levy + 1 magister
+16 cavalier, 26 levy
+42 levy, 14 crossbow | 42 levy, 14 crossbow
+22 sergeant + 1 chaplain
+94 levy + 1 magister
+7 gryphon, 36 levy
+6 gryphon > 26 cavalier
+88 levy + 1 magister, 36 crossbow
+30 sergeant + 2 chaplain > 76 levy
+90 levy + 1 magister | 90 levy + 1 magister
+40 cavalier, 48 crossbow
+1 ram, 98 levy + 1 magister, 26 crossbow
+10 gryphon | 40 levy + 1 magister
+50 sergeant + 2 chaplain
+182 levy + 2 magister
+1 ram, 76 levy + 1 magister, 1 ram, 60 levy, 30 crossbow
+36 cavalier, 1 ram, 112 levy + 2 magister, 34 crossbow | 30 sergeant + 2 chaplain > 70 levy`;
 
 // 8. Ironmouth: the rams. None till the fifteenth; before it the army that will walk in their lee, and the horse that opens the road.
 W.ironmouth = `
-33 levy, 9 crossbow
-13 sergeant > 22 levy
-20 cavalier
-51 levy + 1 magister, 11 crossbow
-15 sergeant + 1 chaplain, 15 crossbow
-7 gryphon | 33 levy
-29 cavalier, 40 levy + 1 magister
-48 crossbow
-26 sergeant + 2 chaplain
-88 levy + 2 magister
-11 gryphon > 22 cavalier
-77 levy + 1 magister, 33 crossbow
-33 sergeant > 55 levy
-44 cavalier | 10 gryphon
-1 ram, 66 levy + 1 magister, 22 crossbow
-99 levy + 2 magister, 26 crossbow
-33 cavalier, 2 ram, 66 levy + 1 magister
-37 sergeant + 3 chaplain | 12 gryphon
-1 ram, 66 levy + 1 magister, 1 ram, 55 levy, 26 crossbow
-40 cavalier, 1 ram, 66 levy + 1 magister, 1 ram, 66 levy + 1 magister, 1 ram, 33 sergeant + 2 chaplain, 26 crossbow`;
+24 levy, 7 crossbow
+10 sergeant > 16 levy
+16 cavalier
+38 levy + 1 magister, 8 crossbow
+12 sergeant + 1 chaplain, 12 crossbow
+6 gryphon | 26 levy
+22 cavalier, 32 levy + 1 magister
+70 crossbow
+30 sergeant + 2 chaplain
+106 levy + 2 magister
+8 gryphon > 16 cavalier
+86 levy + 1 magister, 36 crossbow
+40 sergeant > 68 levy
+36 cavalier | 8 gryphon
+1 ram, 90 levy + 1 magister, 30 crossbow
+130 levy + 2 magister, 34 crossbow
+44 cavalier, 2 ram, 88 levy + 1 magister
+44 sergeant + 3 chaplain | 14 gryphon
+1 ram, 88 levy + 1 magister, 1 ram, 72 levy, 34 crossbow
+30 cavalier, 1 ram, 50 levy + 1 magister, 1 ram, 50 levy + 1 magister, 1 ram, 24 sergeant + 2 chaplain, 20 crossbow`;
 
 // 9. Gallows Cross: plate. Knight-sergeants in every wave that matters, and what hides behind them.
 W.gallowscross = `
