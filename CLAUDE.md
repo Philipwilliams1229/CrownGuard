@@ -14,6 +14,15 @@ https://philipwilliams1229.github.io/CrownGuard/ (GitHub Pages, ~1 minute).
 - `art/DESIGN-BRIEF.md` / `art/GEMINI-PROMPTS.md` — sprite sizes and prompts
   if AI-painted images are ever used.
 
+## Say a level's number (2026-12-23, owner: "when the sessions tell me in which level things are, that they include the number")
+
+Whenever you name a level to the owner (chat, reports, pages, handovers), give its number in its area, 1 to 15: "Frostmere
+(Rimewater 11)", never the name or the id (`hl4`) alone. The order lives in `LEVELS` (campaign.js); as of today:
+- **Greenwood Vale:** 1 The Vale Road, 2 Thornbrook Ford, 3 Gullwick Sands, 4 Millrace, 5 Foxmere, 6 Oakmere Hollow, 7 Bramblewick, 8 The Barrowfields, 9 Wolfrun Ford, 10 Thistlecrag, 11 The Kingstones, 12 Ravenscar, 13 Blackbriar, 14 Cinderholt, 15 The Goblin Warrens.
+- **The Rimewater:** 1 Frostwake Strand, 2 Ice-Fjord, 3 The Skerry Way, 4 Whalebone Bay, 5 Wolfsound, 6 The Seal Rocks, 7 Saltreach, 8 Glacier Foot, 9 Runestead, 10 Drakesfell, 11 Frostmere, 12 Bergwater, 13 Kraken Firth, 14 Skaldhold, 15 The Jarl's Fjord.
+- **The Hollowfen:** 1 The Grave Road, 2 Saltgrave Strand, 3 The Sunken Causeway, 4 Bellmarsh, 5 The Stillmere, 6 The Lantern Fen, 7 Abbeymere, 8 Wightwood, 9 Drownholm, 10 The Barrowdowns, 11 The Cairnfields, 12 The Reedmaze, 13 The Lichgate, 14 The Dead Weir, 15 The Throne of Dust.
+- **The Iron Marches:** 1 The King's Road, 2 The Muster, 3 Stonewatch, 4 Brinewick, 5 Kestrel Head, 6 Blackcliff, 7 Undercliff, 8 Ironmouth, 9 Gallows Cross, 10 Greyhelm Pass, 11 Crowstair, 12 Warden Moor, 13 Ironford, 14 Coldwater, 15 The Citadel Gate.
+
 ## The iOS app (2026-10-16, owner request)
 
 The game ships to the App Store as itself, wrapped by **Capacitor 8** (no
