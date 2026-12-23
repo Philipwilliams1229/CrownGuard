@@ -10,9 +10,9 @@
   "attack": {
    "dirs": ["south-east"],
    "ms": 1100,
-   "group": "76ba4ca5-05f8-40ce-a834-da02e56e4373",
+   "group": "046a7c28-1259-48e0-b8aa-f4453ad47e0b",
    "hit": 5,
-   "note": "PixelLab animation 'attack2' (skeleton-v3 chop 0.9; the first roll 'attack', bash 1.0, lost the club on its blow frame and is unused). Frames 5,6: club cut by the canvas edge, trimmed at x 146 and capped with frame 7's club end (fix by script). Eyes painted on 0-3 and 5-9 (frame 4: face hidden behind the club). Originals in orig/attack"
+   "note": "Round 2 (owner: the club hid his face, the eye dot sat on his forehead, the near foot was broken). pixminimax 12 frames from orig/rest.png to itself; frames 2, 5 and 12 left out, orig/raised.png (near foot inpainted) in place of 5; specks removed (scripts/troll-big-attack.py). Raw: orig/attack-r2; the first attack: orig/attack. The walk got the same foot and the eyes under the brow (scripts/troll-big-walkfix.py)"
   }
  }
 }

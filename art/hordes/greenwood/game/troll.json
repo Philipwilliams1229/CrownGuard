@@ -1,6 +1,6 @@
 {
  "base": "art/hordes/greenwood/frames/troll-big",
- "note": "The troll redrawn big (owner, 2026-12-23: big foes are big; 92 art px). The club hangs below his feet, so every view carries a fixed ground line oy read off the feet; walk and attack share the 160 canvas and one anchor.",
+ "note": "The troll redrawn big (owner, 2026-12-23: big foes are big; 92 art px). The club hangs below his feet, so every view carries a fixed ground line oy read off the feet; the attack (round 2, 232 x 176 canvas) stands on the walk's feet, shifted by 20,12.",
  "clips": {
   "walk": {
    "dir": "walk/south-east",
@@ -23,8 +23,8 @@
   "attack": {
    "dir": "attack/south-east",
    "ms": 1100,
-   "ox": 74,
-   "oy": 125
+   "ox": 94,
+   "oy": 137
   }
  }
 }

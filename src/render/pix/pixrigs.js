@@ -354,7 +354,7 @@ Object.assign(NEW_HEROES, {
   goblinBare: sheetFoe("gw-goblinBare", gw_goblinBare, { ...blow(5, 10), per: 3.05 }),
   orc: sheetFoe("gw-orc", gw_orc, { ...blow(5, 9), per: 4.8, eyes: { amber: true } }),   // redrawn big (~70 art px, 2026-12-23): stride scaled with him
   armored: sheetFoe("gw-armored", gw_armored, { ...blow(6, 9), per: 4.2, eyes: { amber: true } }),   // redrawn big (~69 art px, 2026-12-23)
-  troll: sheetFoe("gw-troll", gw_troll, { ...blow(5, 10), per: 5.5, eyes: { amber: true } }),   // redrawn big (92 art px, 2026-12-23): his stride scaled with him
+  troll: sheetFoe("gw-troll", gw_troll, { ...blow(5, 11), per: 5.5, eyes: { amber: true } }),   // redrawn big (92 art px, 2026-12-23): his stride scaled with him
   // the chant's peak (frame 5 of 10, a 1100 ms clip) lands on the heal
   shaman: sheetFoe("gw-shaman", gw_shaman, { ...blow(3, 7), per: 2.4, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 611, hold: 489, once: true }] }),
   // the horn: plant the banner, blow (frame 9 of 17 on the summons), pick it up again
