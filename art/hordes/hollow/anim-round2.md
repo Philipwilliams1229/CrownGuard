@@ -54,3 +54,16 @@ rim, rune, sore or lantern is not an eye. The Amalgam: its main head's eyes only
 ## Report
 Per clip: tries, cost, blow / loose frame, what is better than before, and what is still weak ("NOT CHECKED" where you did not
 look). Look at 3x strips and 1x, and a GIF for each loop. Save before | after strips to your scratch folder.
+
+## BIG foes are BIG (owner, 2026-12-23: "I like that some enemies are big. Like the trolls ... Its actually cool that they are bigger than the heroes")
+Three of ours are redrawn BIGGER (side view, art px, body to the top of the head, weapon not counted; heroes ~62):
+**Grave Amalgam 84-92 tall and WIDE** (many dead stitched together: it must look able to hold the three ghouls it splits into),
+**Crypt Warden 80-86** (his hammer in proportion), **Plague Ghast 56-60**, bloated WIDE rather than tall.
+- REDRAW at the bigger size with the approved final as the reference (same design, colours, one-pixel line, MORE detail where there is
+  room). Never enlarge the old picture. Road: `create_character_pro_flash` on a canvas that fits (about 112-128 for the warden and the
+  amalgam, 80-88 for the ghast), the approved final as `style_image` ("this exact character, same design, drawn larger") + a
+  full description; 3-5 tries, keep the closest; reference edits (`edit_image_pro_flash`) for a part that drifts. It must be the same
+  creature the owner approved, seen side by side.
+- Save the still as `pass2/<foe>-big.png` (+ `-south`, `-north`), then make ALL its clips new from it: walk in three views, attack, eyes.json;
+  the weak-spot fixes above are folded in (not done on the small one). Old clips to `old-r1/`. Ids in `ids-big.json`.
+- The weight must show: slower steps, the body sinking on each plant.
