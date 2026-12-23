@@ -59,6 +59,17 @@ reuse what it made, and ask the owner before changing a shared file (`src/render
 **Big figures must stay crisp** (owner, 2026-12-23, turning down the first big frost giant: "too smooth, lost his
 pixellated look"): a form drawn bigger comes back from PixelLab as soft fades. Ask for 3-4 hard tones a surface and named
 small detail (scars, rivets, separate fur locks), and compare it with Aldric at the same zoom before showing it.
+- **What brought the giant back** (owner: "yes thats the way!!! looks great."; 6 generations, first try): `edit_image_pro_flash`,
+  method "text", on the big figure itself: "Redraw this same <foe>, same pose, same size, same outline and same colours, as crisp
+  old-school 16-bit pixel art. Remove all smooth airbrushed gradients. Every surface uses only three or four flat hard-edged tones
+  in chunky pixel clusters. <each material with its own small detail>. Small sharp detail everywhere, no blur, no soft shading."
+  Name the detail material by material (fur and beard in jagged locks with dark gaps, hard-edged muscle with scars, stitched
+  leather panels, riveted steel, cracked bone). Put the crisp wording in the FIRST prompt of any new big foe.
+- **What failed:** cutting colours by script (mud, no detail); reference mode with a small approved picture (2-px blocks);
+  reference mode with another foe (took its colours).
+- **Check** at 3x beside an approved man-sized foe. Turned views and animation frames can go soft again: look at south, north and
+  every frame, and at the far leg (the giant's far foot had no ankle; rebuilt by script from his near leg, a little darker).
+- Example (branch `claude/hordes-rime`): `art/hordes/rime/big/frostgiant-pick.png` (smooth), `frostgiant-7.png` (crisp).
 
 ## The look to match
 
