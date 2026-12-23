@@ -31,7 +31,8 @@ const MOST = +after("most", 2.6);
 // --horde: the crowds lead and the hide follows (owner, 2026-12-22: "I typically like to see real hordes"). Each level
 // first grows to its share of HORDE heads, chaff most (GROW); what is still too easy goes into more heads first and
 // `tough` second.
-const HORDE = args.includes("--horde") ? { gw1: 1050, gw2: 1150, gullwick: 1250, millrace: 1300, foxmere: 1350, gw3: 1800, bramblewick: 1700, gw4: 2700, wolfrun: 2800, thistlecrag: 2500, kingstones: 3400, ravenscar: 2800, blackbriar: 3800, cinderholt: 3900, gw5: 5800 } : null;
+const HORDE = args.includes("--horde") ? { gw1: 1050, gw2: 1150, gullwick: 1250, millrace: 1300, foxmere: 1350, gw3: 1800, bramblewick: 1700, gw4: 2700, wolfrun: 2800, thistlecrag: 2500, kingstones: 3400, ravenscar: 2800, blackbriar: 3800, cinderholt: 3900, gw5: 5800,
+  frostwake: 1700, icefjord: 1800, skerryway: 1900, whalebone: 2000, wolfsound: 2100, sealrocks: 2300, saltreach: 2400, glacierfoot: 3000, runestead: 3300, drakesfell: 3000, frostmere: 3100, bergwater: 3500, krakenfirth: 3700, skaldhold: 4000, jarlsfjord: 5600 } : null;
 const GROW = { thrall: 1, rimerider: 0.4, huscarl: 0.3, berserker: 0.5, icedrake: 0.35, goblin: 1, wolf: 0.9, bat: 0.2, orc: 0.55, boarrider: 0.3, armored: 0.25 };
 const SPLASH = ["wizard", "catapult", "spiker", "gunpowder"];
 const KEEP = new Set(["hobgoblin", "necro", "seaserpent", "kraken", "skald"]);     // (captains and sea monsters keep their number)
