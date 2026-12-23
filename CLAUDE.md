@@ -1532,9 +1532,7 @@ owner wants it reversible and played in a preview before it reaches main.
   publish_files from `npx vite build --outDir <scratchpad>/preview` (all files but the webmanifests,
   vp.html, privacy.html). Its saves are its own. Republish with slug + base_version after each change.
   Build it with `VITE_PREVIEW_SEED=1` (owner: "put some progress on the campaign map"): main.jsx then
-  loads `src/native/previewSeed.js`, which on a device with no save writes one with the Greenwood, the
-  Iron Marches and the Grave Road cleared (Saltgrave next), every hall's paths and finals open and
-  the treasury topped up to 350,000 once per `SEED_V` (bump it to top up again). The real build never loads it (no chunk is emitted without the flag).
+  loads `src/native/previewSeed.js`, which (since 2026-12-23) asks which chapter to begin at on an empty save file. The real build never loads it (no chunk is emitted without the flag).
 
 ## The time of day: a fixed sun for every level (2026-11-22, owner request)
 
@@ -1897,6 +1895,8 @@ bows; a magister in every column of 40+ from the third level; no ram before wave
 levels 1-10 74 -> 68 of 80, levels 11-15 12 -> 30 of 40; careers stopped by a level (4 tries) 21 -> 6. No foe changed. The Lord Marshal walks inside his last column (a written last wave may name the boss, waves.js `lastWave`). The headless player knows shields, rams, healers and gryphon
 plate now (`play.mjs` classes `pips` / `wall` / `captain` / `wing`, columns in `table.json`); `check.mjs` replays a few levels from kept saves in a minute or two, `seen.mjs` shows a late wave in the real game.
 Two new foes designed and drawn, NOT in the game: Siege Bombardier, Houndmaster (`art/briefs/iron-new-foes.md`, pictures `art/hordes/iron/pass5/`).
+**The whole campaign replayed with all four chapters in** (2026-12-23, `art/briefs/balance-campaign.md`): 8 ordinary players win 418 of 480 first tries (Greenwood 112, Rimewater 106, Hollowfen 95, Iron 105 of 120), five careers
+stopped by a level. Saves after each chapter: `scripts/player/saves/after-<chapter>.json`; the preview build starts from them (previewSeed.js asks which chapter; private Artifact "Crownguard Preview: the balance pass, all four chapters", slug 301594df-2f69-4869-b479-43e0f06749e1). Pending the owner's play.
 **Halls sold in the last wave** (owner, same day: "block the sell exploit"): that gold can be spent in the battle but never goes to the treasury (actions.js `lastWaveSale`,
 `g.saleGold`, `goldHome`; the victory card says what stayed behind). Selling before the last horn still counts, since the last wave must then be held without the hall.
 

@@ -14,20 +14,21 @@ preview is the BUILT game; its saves are its own (they don't touch the real game
 | "Crownguard Preview: the new heroes" | `874044dc-b5fc-4a93-8cf7-d82d93b87329` |
 | "Crownguard Preview: Blood Moon" | `3644f913-b27d-449b-a2b9-86db42d05039` |
 | "Crownguard Preview: the Greenwood horde" | `a281633d-03ed-4582-ae45-2169f6542488` |
+| "Crownguard Preview: the balance pass, all four chapters" | `301594df-2f69-4869-b479-43e0f06749e1` (the map tiles are in it: a republish in patch mode need only send the changed `assets/`, `index.html`, `version.json`) |
 Add a row here (same commit) for every new preview.
 
 ## 1. Build
 ```bash
 P=<your scratchpad>/preview && rm -rf "$P" && VITE_PREVIEW_SEED=1 npx vite build --outDir "$P"
 ```
-`VITE_PREVIEW_SEED=1` loads `src/native/previewSeed.js`: on a device with no save it writes one (the Greenwood, the
-Iron Marches and the Grave Road cleared, every hall's paths and finals open, the treasury topped up once per
-`SEED_V`; bump `SEED_V` to top up again). The real build never carries it. Run the build from the branch the owner
+`VITE_PREVIEW_SEED=1` loads `src/native/previewSeed.js`: whenever the save file in use is empty it asks which chapter to
+begin at and writes a simulated player's save on arriving there (`preview-saves.json`, taken from
+`scripts/player/saves/after-<chapter>.json`). The real build never carries it. Run the build from the branch the owner
 wants to see (a worktree's own folder), never after switching someone else's checkout.
 
 ## 2. Publish
 - **Send:** `index.html`, `version.json`, the three icons (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`),
-  everything in `assets/`, the `.woff2` fonts. **Leave out:** `manifest.webmanifest`, `vp.webmanifest`, `vp.html`,
+  everything in `assets/` and `map/` (the campaign map's tiles, ~190 files: copy the build to `.shots/p` for short paths), the `.woff2` fonts. **Leave out:** `manifest.webmanifest`, `vp.webmanifest`, `vp.html`,
   `privacy.html`, the fonts' `-LICENSE.txt` files. List them with `find "$P" -type f | sort`: the hashed names change
   every build.
 - New preview: `publish_files` with no slug, a `title` ("Crownguard Preview: <what>"), `icon` "game", then add it to
