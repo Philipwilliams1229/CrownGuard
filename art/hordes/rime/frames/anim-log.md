@@ -24,3 +24,9 @@ skald chant free fix: drum rim reds->dark (frames 2-9, x>=48), frame 7 streak er
   lead (huscarl and giant to be redrawn bigger): result left in the artist's scratchpad only, nothing installed. Frost giant:
   no work, 0 gens. Thrall attack r2: pixminimax wind-up rest->keyframe 4f (job 6e83ae88, 1 gen) + chop keyframe->rest 8f
   (job db6cc37d, 1 gen), arc erase + shield-behind by script (scripts/thrall-chop-r2.py). Pass total 3 gens.
+
+## big redraw (2026-12-23, owner: "BIG foes are BIG")
+Frost Giant, Huscarl, Berserker redrawn bigger as new characters (create_character_pro_flash, the approved picture as
+style_image). 101 generations: giant 6 tries 54, huscarl 3 tries 18, berserker 4 tries 25 + 2 rehosts 4. Picks:
+frostgiant-3 545ea498 (113 body), huscarl-3 11d258ad (69), berserker-3s d3821b0d (75). Account 9769.5 -> 8515.5 left
+over the run (other sessions spending too). Details art/hordes/rime/big/ids.json.
