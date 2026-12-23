@@ -103,6 +103,22 @@ export const drawEnemy = (ctx, e, time, tms) => {
   if (fade < 1) { const pa = ctx.globalAlpha; ctx.globalAlpha = pa * fade; drawEnemyIn(ctx, e, time, tms, fade); ctx.globalAlpha = pa; return; }
   drawEnemyIn(ctx, e, time, tms, 1);
 };
+// is he covering ground just now? (his gait grows only as he moves: engine/update.js)
+const onTheMove = (e, tms) => { if (e._wg !== e.gait || e._wt > tms) { e._wg = e.gait; e._wt = tms; } return tms - e._wt < 160; };
+// A caster's pose while a `once` cast of his (pixrigs.js `casts`) runs, or null. Most of them never stop for it, so each has
+// two clips (owner, 2026-12-23, of the Goblin Shaman: "a stopped version for when he does it while engaged with a foe, and a
+// walking one for when hes on the move ... all the rosters"): "<cast>" standing, "<cast>Walk" striding, the same length and
+// peak; seen from the front or behind when that view has the clip ("<cast>_front", "<cast>Walk_front" ... in the data).
+const castPose = (skin, e, tms, heading, moving) => {
+  const pf = castFrame(skin, e, tms); if (pf < 0) return null;
+  const cn = marchSheet(skin, e, tms), wv = heading ? vertSheet(skin, "walk", heading) : "walk", P = PIX[skin];
+  const pre = wv === "walkFront" ? "clipFront:" : wv === "walkBack" ? "clipBack:" : "", V = pre && P.views?.[pre === "clipFront:" ? "front" : "back"]?.CLIPS, S = P.fig.CLIPS, wn = cn + "Walk";
+  const ps = moving && V && V[wn] ? pre + wn : V && V[cn] ? pre + cn : moving && S[wn] ? "clip:" + wn : "clip:" + cn;
+  // the walk frame (of 8) his legs stand on as a walking cast ends, so the walk goes on from there: the cast's `walkOut`
+  // { side, front, back } in pixrigs.js, 0 (the contact frame) when it says nothing
+  const c = (P.casts || []).find((k) => k.clip === cn), out = c?.walkOut?.[ps.startsWith("clipFront:") ? "front" : ps.startsWith("clipBack:") ? "back" : "side"] || 0;
+  return { ps, pf, walking: ps.endsWith("Walk"), out: out / 2 };
+};
 const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // mixed-party foes carry their drawn look on e.sprite; everyone else
   // wears their type's sheet; a berserker past half health wears his
@@ -186,15 +202,30 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   const strain = e.pinUntil > tms ? 0.5 : 0;
   // (a flier drawn from the front and behind, e.g. the dragon and the gryphon, shows them flying down / up the screen too)
   const viewed = !!PIX[skin]?.views;
-  if (rsheet === "walk") { pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id); if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), (airborne && !viewed) || e.swimming ? 0 : heading);
-    const cf = castFrame(skin, e, tms); if (cf >= 0) {   // a sheet foe's cast plays once across its window
-      const cn = marchSheet(skin, e, tms), wv = (!def.fly || viewed) ? vertSheet(skin, "walk", (airborne && !viewed) || e.swimming ? 0 : heading) : "walk";
-      const vs = wv === "walkFront" ? "clipFront:" : wv === "walkBack" ? "clipBack:" : "";
-      const vf = vs && PIX[skin].views?.[vs === "clipFront:" ? "front" : "back"];
-      ps = vf && vf.CLIPS[cn] ? vs + cn : "clip:" + cn; pf = cf; } }   // (seen from the front or behind when the view has the cast)
-  else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
-  // an archer standing to shoot (engine: e.aiming with time left to stand) draws and looses on his own shot clock
-  if (rsheet === "walk" && PIX[skin]?.shoots && e.aiming && !(e.pauseLeft <= 0)) { ps = ps === "walkFront" ? "shootFront" : ps === "walkBack" ? "shootBack" : "atk"; pf = atkFrac(skin, e.rangedCd, e.rangedRate); }
+  if (rsheet === "walk") {
+    const vh = (airborne && !viewed) || e.swimming ? 0 : heading;
+    pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id);
+    if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), vh);
+    const step = pf, cast = castPose(skin, e, tms, !def.fly || viewed ? vh : 0, onTheMove(e, tms));
+    if (cast) { ps = cast.ps; pf = cast.pf; e._wc = cast.walking; e._wOut = cast.out; }
+    else if (!def.fly) {   // he walks on out of a walking cast from the footfall it ends on
+      if (e._wc) { e._wo = 4 - step + (e._wOut || 0); e._wc = false; }
+      if (e._wo) pf = (step + e._wo) % 4;
+    }
+  } else {   // held by a soldier: his blows, or the cast he makes where he stands
+    const cast = airborne || !e.blockedBy ? null : castPose(skin, e, tms, 0, false);
+    if (cast) { ps = cast.ps; pf = cast.pf; }
+    else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
+  }
+  // an archer (`shoots`): standing to shoot (engine: e.aiming with time left to stand) he draws and looses on his own shot
+  // clock; marching on into your men (his column is gone, or his time is up) he does it as he walks (e.markAt: a mark in reach)
+  if (rsheet === "walk" && PIX[skin]?.shoots) {
+    const stands = e.aiming && !(e.pauseLeft <= 0), up = ps === "walkBack", down = ps === "walkFront", P = PIX[skin];
+    if (stands) { ps = down ? "shootFront" : up ? "shootBack" : "atk"; pf = atkFrac(skin, e.rangedCd, e.rangedRate); }
+    else if (e.markAt != null && tms - e.markAt < 120 && P.fig.CLIPS.shootWalk && atkFrac(skin, e.rangedCd, e.rangedRate) > 0) {   // (0 = between two shots: he just walks)
+      ps = down && P.views.front.CLIPS.shootWalk ? "clipFront:shootWalk" : up && P.views.back.CLIPS.shootWalk ? "clipBack:shootWalk" : "clip:shootWalk"; pf = atkFrac(skin, e.rangedCd, e.rangedRate);
+      e._wc = true; e._wOut = (P.shootOut?.[down ? "front" : up ? "back" : "side"] || 0) / 2; }   // (the walk goes on from the frame of 8 the shot ends on, as a cast's `walkOut`)
+  }
   // a foe archer's bow or crossbow turns to its last mark (engine: e.aimDeg, aim.js)
   const aim = e.rangedAtk && e.aimDeg ? e.aimDeg : 0;
   // a change of facing turns him through a squeeze, not a one-frame mirror (render/march.js)
