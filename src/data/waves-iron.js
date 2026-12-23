@@ -207,59 +207,59 @@ W.ironmouth = `
 
 // 9. Gallows Cross: plate. Knight-sergeants in every wave that matters, and what hides behind them.
 W.gallowscross = `
-10 sergeant
+9 sergeant
 36 levy, 10 crossbow
 16 sergeant > 20 levy
 20 cavalier
-18 sergeant + 1 chaplain
-50 levy + 1 magister
+22 sergeant + 1 chaplain
+64 levy + 1 magister
 8 gryphon, 20 crossbow
-24 sergeant > 24 cavalier
-60 levy + 1 magister, 20 crossbow
-28 sergeant + 1 magister
-40 cavalier
-13 gryphon | 40 levy
-34 sergeant + 2 chaplain > 60 levy
-90 levy + 2 magister
-1 ram, 34 sergeant + 1 chaplain
-50 crossbow > 26 cavalier
-40 sergeant + 1 magister, 24 crossbow
-18 gryphon
-1 ram, 80 levy + 2 magister, 20 crossbow
-40 sergeant + 3 chaplain | 30 cavalier
-110 levy + 2 magister, 30 crossbow
-50 sergeant > 14 gryphon
-34 cavalier, 1 ram, 40 sergeant + 1 magister + 2 chaplain
-120 levy + 2 magister | 14 gryphon
-30 cavalier, 1 ram, 80 levy + 1 magister, 1 ram, 50 sergeant + 1 magister + 2 chaplain, 34 crossbow`;
+28 sergeant > 28 cavalier
+74 levy + 1 magister, 24 crossbow
+34 sergeant + 1 magister
+44 cavalier
+12 gryphon | 38 levy
+42 sergeant + 2 chaplain > 76 levy
+116 levy + 2 magister
+1 ram, 44 sergeant + 1 chaplain
+64 crossbow > 34 cavalier
+52 sergeant + 1 magister, 30 crossbow
+22 gryphon
+1 ram, 102 levy + 2 magister, 26 crossbow
+52 sergeant + 3 chaplain | 38 cavalier
+142 levy + 2 magister, 38 crossbow
+64 sergeant > 18 gryphon
+44 cavalier, 1 ram, 52 sergeant + 1 magister + 2 chaplain
+154 levy + 2 magister | 18 gryphon
+38 cavalier, 1 ram, 100 levy + 1 magister, 1 ram, 62 sergeant + 1 magister + 2 chaplain, 42 crossbow`;
 
 // 10. Greyhelm Pass: the prayers. Chaplains in every company, so what you only wound walks on whole.
 W.ir4 = `
-14 sergeant + 1 chaplain
-40 levy, 12 crossbow
-22 cavalier
-40 levy + 1 chaplain + 1 magister
+11 sergeant + 1 chaplain
+30 levy, 9 crossbow
+16 cavalier
+36 levy + 1 chaplain + 1 magister
 20 sergeant + 2 chaplain
-30 crossbow, 8 gryphon
-24 sergeant + 1 chaplain > 40 levy
-80 levy + 1 magister + 2 chaplain
+22 crossbow, 6 gryphon
+26 sergeant + 1 chaplain > 44 levy
+104 levy + 1 magister + 2 chaplain
 34 cavalier | 7 gryphon
-30 sergeant + 2 chaplain, 24 crossbow
-70 levy + 1 magister, 34 crossbow
-16 gryphon
-36 sergeant + 3 chaplain
-50 cavalier, 40 levy + 1 magister
-1 ram, 80 levy + 1 magister + 2 chaplain, 20 crossbow
-44 sergeant + 2 chaplain > 16 gryphon
-110 levy + 2 magister + 2 chaplain
-70 crossbow | 30 cavalier
-1 ram, 44 sergeant + 1 magister + 3 chaplain
-22 gryphon
-40 cavalier, 1 ram, 80 levy + 1 magister, 30 crossbow
-130 levy + 2 magister + 3 chaplain
-54 sergeant + 3 chaplain | 70 levy > 12 gryphon
-1 ram, 70 levy + 1 magister, 1 ram, 70 levy + 1 magister, 40 crossbow
-40 cavalier, 1 ram, 100 levy + 2 magister + 2 chaplain, 1 ram, 50 sergeant + 3 chaplain, 34 crossbow`;
+42 sergeant + 2 chaplain, 34 crossbow
+104 levy + 1 magister, 50 crossbow
+14 gryphon
+68 sergeant + 3 chaplain
+52 cavalier, 42 levy + 1 magister
+1 ram, 140 levy + 1 magister + 2 chaplain, 34 crossbow
+40 sergeant + 2 chaplain > 14 gryphon
+210 levy + 2 magister + 2 chaplain
+134 crossbow | 58 cavalier
+1 ram, 84 sergeant + 1 magister + 3 chaplain
+20 gryphon
+52 cavalier, 1 ram, 104 levy + 1 magister, 38 crossbow
+248 levy + 2 magister + 3 chaplain
+80 sergeant + 3 chaplain | 102 levy > 18 gryphon
+1 ram, 88 levy + 1 magister, 1 ram, 88 levy + 1 magister, 50 crossbow
+30 cavalier, 1 ram, 76 levy + 2 magister + 2 chaplain, 1 ram, 38 sergeant + 3 chaplain, 26 crossbow`;
 
 // 11. Crowstair: the horse. Charges down the long traverses, in front of the foot, through it, and after it.
 W.crowstair = `
