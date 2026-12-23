@@ -350,8 +350,9 @@ export const ENEMIES = {
     note: "An old servant under a yoke of skulls, with a needle and a thread of cold light. Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon; under a blood moon it gets up nearly whole. Fire, magic and holy blows still put it down for good. He wears no shield, so reach past the flood and drop him.",
   },
   widow: {
-    faction: "hollow", written: true, hp: 240, speed: 74, bounty: 26, armor: 0, mres: 0.2, size: 17,
-    name: "Keening Widow", atk: 14, atkRate: 1000, castleDmg: 2,
+    faction: "hollow", written: true, hp: 620, speed: 74, bounty: 30, armor: 0, mres: 0.2, size: 17,
+    // (hp 240 and no `packRange` at first: she outwalked the wardens she hid behind and died alone a third of the way down the road)
+    name: "Keening Widow", atk: 14, atkRate: 1000, castleDmg: 2, packRange: 110, paceK: 0.93,
     wailEvery: 9000, wailRange: 95, wailWind: 900, wailCow: 1600, wailHero: 600,
     note: "She walks among the dead until she sees your line, stops, throws back her head and screams. Every soldier in the ring lets go of whatever he is holding and backs away, and the dead walk through. Holy men stand fast, and a hero shakes it off almost at once. Nothing guards her: kill her on the way, stun her, or keep a second line behind the first.",
   },
