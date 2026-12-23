@@ -248,6 +248,9 @@ grown: "that horse is too big"), measured against the old figure's height:
 | Giants and bosses (troll, frost giant, Marshal, Hollow King) | 90-110 | "few big pixels" still: bigger shapes, the SAME 1-px line and three tones, more plates, not more noise |
 | Mounted, beasts, fliers | as today | as today; the rider at a soldier's size |
 
+**Foes redone with PixelLab follow the newer ladder in `art/briefs/pixellab-hordes.md`** ("BIG foes are BIG", owner,
+2026-12-23: giants stand well over the heroes).
+
 Line stays 1 px and tones stay three at EVERY size: a small figure simply has fewer parts.
 
 ### What changes from the heroes' process (they took ~15 passes each; the roster cannot)
