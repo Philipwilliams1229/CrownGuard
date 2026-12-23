@@ -91,3 +91,8 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
 - **Seen from behind, a couched lance is mostly hidden by the rider**: show the butt under the elbow and a thin pole to a tapered tip beside the helm, all on one line, no pennant (the owner's pick after two misses; Fable's fix).
 - **Glow for casts is drawn into the frames** (dithered halo, bright core, a 1-px warm or cool edge, a few motes) so it shows with Lighting effects off; draw.js `CAST_LIGHT` adds a real light when it is on.
 - **A push GitHub refuses with "missing necessary objects"** went through with `git -c protocol.version=0 push`.
+- **Crisp big figures (the Marshal's two takes, 2026-12-23):** the frost giant's recipe (`edit_image_pro_flash`, text; see
+  `art/briefs/pixellab-hordes.md`) worked first try on take 2. Take 1 stayed soft until the prompt said "completely replace the smooth
+  shaded tubes of his arms and legs with segmented plate: a stack of separate overlapping plates with a black gap line between them".
+  After it: `army.py`, plate greys x0.74 (the edit lightens dark iron), the approved head stamped back pixel for pixel, a red eye slit
+  repainted orange. Soft originals: `pass5/marshal-take<n>-soft.png`. Animation frames can go soft again: check every one.
