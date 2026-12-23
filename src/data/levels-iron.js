@@ -56,7 +56,7 @@ export const IRON_LEVELS = [
       },
       {
         id: "ironmouth", name: "Ironmouth", realm: "ironmouth",
-        window: { from: 12, to: 23, count: 20, waves: IW.ironmouth, tough: 1.08 }, gold: 800,
+        window: { from: 12, to: 23, count: 20, waves: IW.ironmouth, tough: 1.02 }, gold: 800,
         blurb: "Where the Iron river comes down to the King's city. A battle on either bank, one long bridge between them, and on the span itself nowhere for a knight to stand — the rams cross it untouched.",
       },
       // ...the second half, twenty-five waves each, right round the walls...

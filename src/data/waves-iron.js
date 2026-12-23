@@ -37,7 +37,7 @@ W.ir1 = `
 118 levy | 47 crossbow
 50 sergeant
 141 levy, 37 crossbow
-37 sergeant > 99 levy, 31 crossbow | 84 levy`;
+30 sergeant > 88 levy, 28 crossbow | 70 levy`;
 
 // 2. The Muster: the drill field. The first horse, the first wings, a few and then a charge.
 W.muster = `
@@ -186,22 +186,22 @@ W.undercliff = `
 W.ironmouth = `
 24 levy, 7 crossbow
 10 sergeant > 16 levy
-16 cavalier
-38 levy + 1 magister, 8 crossbow
+13 cavalier
+34 levy + 1 magister, 8 crossbow
 12 sergeant + 1 chaplain, 12 crossbow
 6 gryphon | 26 levy
 22 cavalier, 32 levy + 1 magister
 70 crossbow
-30 sergeant + 2 chaplain
-106 levy + 2 magister
-8 gryphon > 16 cavalier
+26 sergeant + 2 chaplain
+96 levy + 2 magister
+6 gryphon > 16 cavalier
 86 levy + 1 magister, 36 crossbow
 40 sergeant > 68 levy
 36 cavalier | 8 gryphon
 1 ram, 90 levy + 1 magister, 30 crossbow
-130 levy + 2 magister, 34 crossbow
-44 cavalier, 2 ram, 88 levy + 1 magister
-44 sergeant + 3 chaplain | 14 gryphon
+112 levy + 2 magister, 30 crossbow
+40 cavalier, 2 ram, 88 levy + 1 magister
+40 sergeant + 3 chaplain | 10 gryphon
 1 ram, 88 levy + 1 magister, 1 ram, 72 levy, 34 crossbow
 30 cavalier, 1 ram, 50 levy + 1 magister, 1 ram, 50 levy + 1 magister, 1 ram, 24 sergeant + 2 chaplain, 20 crossbow`;
 
@@ -231,7 +231,7 @@ W.gallowscross = `
 64 sergeant > 18 gryphon
 44 cavalier, 1 ram, 52 sergeant + 1 magister + 2 chaplain
 154 levy + 2 magister | 18 gryphon
-38 cavalier, 1 ram, 100 levy + 1 magister, 1 ram, 62 sergeant + 1 magister + 2 chaplain, 42 crossbow`;
+34 cavalier, 1 ram, 84 levy + 1 magister, 32 crossbow | 1 ram, 54 sergeant + 1 magister + 2 chaplain`;
 
 // 10. Greyhelm Pass: the prayers. Chaplains in every company, so what you only wound walks on whole.
 W.ir4 = `
@@ -291,11 +291,11 @@ W.crowstair = `
 
 // 12. Warden Moor: the shield wall at drill. Magisters everywhere, and every hard wave comes in two blows.
 W.wardenmoor = `
-40 levy + 1 magister
+30 levy + 1 magister
 18 cavalier | 14 crossbow
 22 sergeant + 1 magister
 60 levy + 1 magister, 14 crossbow
-12 gryphon
+9 gryphon
 36 levy + 1 magister | 36 levy + 1 magister
 40 crossbow + 1 magister
 34 cavalier, 40 levy + 1 magister
@@ -312,7 +312,7 @@ W.wardenmoor = `
 40 cavalier, 1 ram, 50 sergeant + 1 magister + 2 chaplain
 80 crossbow + 1 magister | 40 cavalier
 1 ram, 90 levy + 1 magister, 1 ram, 90 levy + 1 magister
-30 gryphon
+25 gryphon
 60 sergeant + 2 magister + 3 chaplain | 60 cavalier
 180 levy + 2 magister, 50 crossbow
 50 cavalier, 1 ram, 120 levy + 2 magister, 30 crossbow | 1 ram, 60 sergeant + 1 magister + 2 chaplain | 18 gryphon`;
