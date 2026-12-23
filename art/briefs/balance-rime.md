@@ -1,6 +1,7 @@
 # The Rimewater's balance pass (2026-12-22/23)
 
 Brief: `art/briefs/balance-chapter.md`. Branch `claude/balance-rime`. Everything here is measured with the simulated player (`scripts/player/`), which is a floor, not the owner.
+The owner's page: private Artifact "The Rimewater rebalanced" (https://claude.ai/artifact/EEWYniWaXYsEWYnEHEFwvQ).
 
 ## Before and after
 Eight ordinary players, up to four tries a level, starting from the saves the Greenwood leaves them; then the strong player, three plays a level. Same player before and after.
