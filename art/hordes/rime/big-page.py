@@ -26,14 +26,18 @@ rows = [
 lu, lw, lh = png(H / "big/lineup-x3.png", 1)
 secs = []
 for fid, name, cells, note in rows:
+    if fid == "berserker":  # options to pick between: each its own part with a heading, so each gets a comment box
+        body = cell(H / cells[0][0], cells[0][1]) + "".join(f'<div class="opt"><h3>Berserker option {l}</h3>{cell(H / p, l)}</div>' for p, l in cells[1:])
+    else:
+        body = "".join(cell(H / p, l) for p, l in cells)
     secs.append(f'<section><h2>{html.escape(name)}</h2><p class="does">{html.escape(does.get(fid, ""))}</p><p class="note">{html.escape(note)}</p><div class="row">'
-                + "".join(cell(H / p, l) for p, l in cells) + "</div></section>")
+                + body + "</div></section>")
 page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crownguard: the Rime Clans, big foes</title>
 <style>body{{margin:0;background:#1d2128;color:#ece6d6;font:16px/1.45 system-ui,sans-serif}}header,section,footer{{padding:16px 20px;border-bottom:1px solid #333a45}}
 h1{{font-size:22px;margin:0 0 8px}}h2{{font-size:19px;margin:0 0 6px}}.does{{color:#cfc8b4;font-size:15px;margin:0 0 6px;max-width:820px}}.note{{color:#f0c890;font-size:14px;margin:0 0 10px;max-width:820px}}
 .row{{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}}figure{{margin:0;background:#7eb257;border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}}
-figcaption{{color:#1b2410;font-weight:600;font-size:13px}}img{{image-rendering:pixelated}}.lu{{overflow-x:auto}}.ask{{font-size:18px;font-weight:600}}</style></head><body>
+figcaption{{color:#1b2410;font-weight:600;font-size:13px}}img{{image-rendering:pixelated}}.lu{{overflow-x:auto}}.opt{{display:flex;flex-direction:column;gap:6px}}.opt h3{{font-size:15px;margin:0}}img{{max-width:100%;height:auto}}.ask{{font-size:18px;font-weight:600}}</style></head><body>
 <header><h1>Crownguard: the Rime Clans, big foes</h1><p>You said big foes should be big ("its actually cool that they are bigger than the heroes"). The frost giant, huscarl and berserker were REDRAWN bigger from your picks (not enlarged), as new PixelLab figures ready to animate. Below: everyone on one ground line beside Sir Aldric (a hero) and the thrall at 3x, then each new figure beside your pick, enlarged and at true size. Nothing is animated at the new size yet. The thrall, seer, skald and wolf-rider keep their size; the ice drake stays parked.</p>
 <div class="lu"><img src="{lu}" width="{lw}" height="{lh}"></div></header>
 {''.join(secs)}
