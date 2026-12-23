@@ -79,9 +79,6 @@ BODY (top of the head to the soles, a raised weapon, horns or a banner not count
 | Other bosses | the biggest thing in their chapter | dragon and war-mammoth at least today's (~125); the Hollow King ~90 or ~115: ask the owner |
 | Mounted | owner, 2026-12-23, off a size test | cavalier 1.25x (~75 tall; its riderless and loose horses to match); gryphon, boar rider, wolf-rider and the siege ram (~95) unchanged |
 
-| Bosses | the biggest thing in their chapter | Lord Marshal and Hollow King 100-115 on foot, dragon and war-mammoth at least today's (~125) |
-| Unchanged | owner's earlier calls | cavalier, gryphon, boar and wolf riders (riders at a soldier's size: "that horse is too big"); the siege ram (~95) |
-
 - **REDRAW at the bigger size, never enlarge the picture** (owner's standing rule: "Redraw them taller"): fat pixels and a
   2-px line beside the heroes look wrong. Give PixelLab the APPROVED design as the reference on a bigger canvas; same
   design, same colours, one-pixel line. The approved picks are not reopened.

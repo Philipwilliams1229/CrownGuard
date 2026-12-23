@@ -5,10 +5,8 @@ from PIL import Image, ImageDraw
 R = "art/hordes/rime/"
 items = [("Aldric (hero)", "art/heroes/aldric-pixellab/frames/idle/frame_000.png"),
          ("thrall", R + "pass1/thrall-A.png"),
-         ("huscarl old", R + "pass1/huscarl-B-fix3.png"), ("huscarl NEW", R + "big/huscarl-pick.png"),
-         ("berserker old", R + "pass1/berserker-A.png"), ("berserker pick (upright)", R + "big/berserker-pick.png"),
-         ("berserker-7 (stoop)", R + "big/berserker-7.png"), ("berserker-8 (stoop)", R + "big/berserker-8.png"),
-         ("giant old", R + "pass1/frostgiant-A-fix.png"), ("giant NEW", R + "big/frostgiant-pick.png")]
+         ("huscarl (approved)", R + "big/huscarl-pick.png"), ("berserker (picked)", R + "big/berserker-7.png"),
+         ("giant 1", R + "big/frostgiant-7.png"), ("giant 2", R + "big/frostgiant-8.png")]
 ims = []
 for name, f in items:
     im = Image.open(f).convert("RGBA"); ims.append((name, im.crop(im.getbbox())))

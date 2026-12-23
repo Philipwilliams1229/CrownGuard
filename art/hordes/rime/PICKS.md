@@ -45,3 +45,11 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
 - **Big foes are big** (owner: "I like that some enemies are big ... Its actually cool that they are bigger than the
   heroes"): the frost giant is redrawn to ~104-110 px, the huscarl and berserker to 66-72 px and wider than a hero, from
   their approved designs (`big/`). The thrall, seer, skald, wolf-rider and frost wolf keep their size.
+
+## The big foes (owner, 2026-12-23, on the big-foes page)
+- **Huscarl:** "Looks good." `big/huscarl-pick.png` (11d258ad, 69 px).
+- **Berserker:** option 3, the deep stoop. `big/berserker-7.png` (09e424c5, 56 px).
+- **Frost giant:** the 113 px one turned down: "he kinda lost his pixellated look. Looks to smooth, doesnt fit in the game
+  anymore." Cause: enlarged forms filled with soft fades, no small detail. Two crisp redraws on the page, same size and pose
+  (`edit_image_pro_flash` asking for 3-4 hard tones a surface and named small detail): `big/frostgiant-7.png` (1, detail) and
+  `-8.png` (2, chunky). Awaiting the pick. Rule for every big foe: more DETAIL, never smoother shading.
