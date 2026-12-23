@@ -1,7 +1,7 @@
 # Two new Hollowfen foes: the Bonesetter and the Keening Widow (2026-12-22)
 
-From the Hollowfen's balance pass (`art/briefs/balance-hollow.md`). **Designs and first looks only: nothing is animated, nothing is in the
-game.** The owner decides if and how they come in. The numbers are starting points, never played: size them with `scripts/player/`.
+From the Hollowfen's balance pass (`art/briefs/balance-hollow.md`). **Both are IN THE GAME since 2026-12-23** (owner: "love your picks for the bonesetter and the widow.
+Lets get them in the game and test again. Then well see if it needs to bite more"): see "In the game" at the end, which corrects the numbers below where they differ. Pending the owner's play.
 
 ## What the roster lacks
 The Court has chaff, runners, bows, ghosts, a burster, plate, a caller and a splitter. It has nobody who:
@@ -62,3 +62,14 @@ Four answers, the first two designed in full below:
 account (other sessions were drawing too). `create_character_pro_flash`, 56 canvas, the finished Gravecaller as the style picture. The session's picks: **bonesetter 2** (the yoke hung with
 skulls, the needle's teal thread) and **widow 2** (the veil like wings): both sit in the army's colours. Weak: bonesetter 1's purple is brighter than anything in the army and his face small;
 bonesetter 2's thread hangs loose from the needle and would need to be the game's effect when he moves; widow 1's eyes run into one teal patch across her face.
+
+## In the game (2026-12-23)
+Look 2 of each (12 generations, 84 left): `frames/{bonesetter,widow}/` + `manifest.json`, `game/*.json`, `src/render/pix/newfoes/hl_{bonesetter,widow}.js`. pixminimax, 12 frames: two clean steps a loop. Two clips were
+redone: her walk away grew a face on the back of the hood (ask for "the back view of a figure entirely covered by a veil", never name the woman), and "jab with the needle" gave him a second blade and a painted slash (ask for "as if hooking
+a fish"). Her claw's painted swoosh is erased by `scripts/fix-widow-arc.py`. They have no old figure: with "New heroes" off they keep these.
+- **Rules:** `src/engine/court.js` (header). Lab `court-lab.html?who=widow|bonesetter|walk`. `written: true`: not in Free Play or the Endless March (its waves hash the same before and after).
+- **The Widow changed from the design:** hp 240 -> 620, bounty 26 -> 30, `packRange` 110, `paceK` 0.93. At 74 she outwalked the wardens she was to hide among and died alone a third of the way down the road, almost never screaming. She starts with a soldier
+  within 0.7 of her reach, so the ring takes in more than the first man, and a man cowed once is safe for 3 s after. Osric and his templars stand fast too.
+- **The Bonesetter is as designed.** He halts to stitch at most once in 5 s; the rule works whether he is stitching or not. The Bonesetter counts as a Healer to the Covert, the Widow as Support.
+- **Where:** Bonesetter from Saltgrave wave 8, two or three waves a level; Widow from Drownholm wave 9, three to five waves a level.
+- **What they do, a wave, in the ordinary players' hands:** 31 bones set by each Bonesetter; 148 screams from 276 Widows, about three men turned loose a scream.
