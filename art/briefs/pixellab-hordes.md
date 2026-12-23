@@ -74,6 +74,13 @@ small detail (scars, rivets, separate fur locks), and compare it with Aldric at 
 **The ice drake is OUT of the game** (owner, 2026-12-23: "ice drake is being removed form the game"): don't draw, animate or offer it. The
 Frost Owl has its place on the balance branch (`claude/gifted-newton-bfumzj`); main drops it when that branch is merged.
 
+**TO DO, when the owner says so: one finish for every foe** (owner, 2026-12-23, of the Rime Seer: "she stands out now against the
+other enemies here. dont worry about changing it though, just mark it as a to do. I wonder if the enemies above got too high def,
+as they got sized up"). Measured on one side-walk frame, the share of colour steps that are SOFT (under 14 of brightness apart):
+Aldric and the thrall 16%, orc 9, troll 12, crypt warden 16, frost giant 19; too soft: huscarl 28, berserker 32 / raging 37, Ironclad 28,
+Warchief (new) 26, amalgam 26, ghast 25; too stark: the seer 9 (nearly black and white). Aim for 12-20: harder ramps on the soft ones
+(merge near-equal tones by script, as the troll's and orc's ramps were), a midtone or two on the seer.
+
 **The one review sheet** (owner, 2026-12-23: "one ginormous sheet with everything on it"): every foe of every army, every
 animation, a comment box each, a button per army: private Artifact "Crownguard: every army, every animation"
 (https://claude.ai/artifact/UDDcLzvhxcCpy8QQX658DG, slug dc5b709b-9b49-4862-a52c-d99121e1adb3, kept by the main hordes session,
