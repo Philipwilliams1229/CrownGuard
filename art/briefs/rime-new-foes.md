@@ -61,7 +61,7 @@ the castle, instead of following the path"; then "side view will be the most imp
   the road's first point to its last; the owl's `dist` is TOTAL_LEN less what it has left to fly, so "first" orders, the wall's
   steps and the leak need no change. `faint: 0.66`: weather.js `canSee(h, e, range)` (and the wall's `steps`) make it out at
   two thirds of a reach. It has the drake's place in the campaign's waves, the Free Play roster and script (the drake is still defined, unused).
-- **Drawing:** PixelLab, 52 generations in all. The owl's own east rotation stood upright, so the side was made by editing (level
+- **Drawing:** PixelLab, 45 generations in all. The owl's own east rotation stood upright, so the side was made by editing (level
   flight first, which read as a dove; then "a head twice as big, no neck, the flat face disc turned toward the viewer") and one
   pixminimax wingbeat. The walrus's walk away turned its head until the prompt said "seen from directly behind, no face and no tusks
   visible". Dirt and swooshes were erased by script and two spoiled frames skipped by the play `order`.
