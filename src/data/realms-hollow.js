@@ -133,7 +133,7 @@ export default function moreHollowRealms(hollowVariant) {
 
     // ---- added when the chapter grew to fifteen (2026-10-03) ----
     // (each board's water kind is fixed: the continent map shows it, and
-    // scripts/check-map-water.mjs holds the two to each other)
+    // scripts/worldmap-check.mjs (opt=west-c) holds the two to each other)
     // A creek of black water winds down through the middle of the board and
     // out to the western sea, and the road crosses it just once. Its loops
     // take the heart of the middle bend: what is left are the necks of land

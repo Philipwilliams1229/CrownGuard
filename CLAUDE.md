@@ -873,6 +873,50 @@ torch and spell light on the stone.
   oldest; the hawks, the cauldron's bubbles and other live bits the hall
   files still paint are old-style until each is redrawn.
 
+## The new continent and the new campaign order (2026-12-21, owner request)
+
+The Claude-made world map (`mapgen/`, layout `concept/worldmap/layout-west-c.js`, the owner's pick "Dark forest": Wolfrun
+Bay filled with the old wood) IS the campaign map. Pending the owner's look on a device.
+- **Order: Greenwood, Rimewater, Hollowfen, Iron Marches** (was Greenwood, Iron, Hollow, Rime; art/STORY.md), and the Rime
+  and Iron levels march in a new order inside their chapters (levels-rime.js, levels-iron.js). A level's PLACE decides its
+  window, gold, weather and sun; its id and board never change. Kestrel Head keeps its Gryphon Marshal, now Iron's 5th.
+  The Rime boss brings 3 heroes, the Citadel Gate (the finale) 5. Falconry / Covert / Powder Works moved to whalebone /
+  glacierfoot / bergwater, the same numbers on the road (19 / 23 / 27).
+- **Old saves are carried over, not wiped** (campaign.js `upgradeOrder`, once a save, `order: 2`): wins, stars, money and
+  castle by id as before; `halls` (already learned), `opened` (the next level of a chapter already begun, and a kept
+  battle's level), `early` (old wins, which no longer teach the halls before them). Continue goes to the first level not
+  won, so a save that was in the Iron Marches is sent to the Rimewater next. Tested for every point of the old campaign.
+- **`--endure`, castle damage swarm / burst, old -> new:** Rime climbs 156 -> 3484 (runestead 432 -> 932, frostmere 282 ->
+  1302, wolfsound 639 -> 346, saltreach 1297 -> 509), Iron 171 -> 4124 (blackcliff 2316 -> 587, undercliff 2301 -> 752,
+  ironmouth 526 -> 1017, gallowscross 517 -> 1334, ir3 811 -> 2314); all held, none stuck. One seed. Provisional.
+- **How it draws** (`src/ui/worldMap.js`): baked 512-px WebP tiles (`public/map/noon/<px>/`, 6.3 MB in all, only what is in
+  view is fetched) on a canvas the size of the window, 0.2 ms a redraw; nothing is painted at run time, so the old map's
+  long first open is gone (mapArt.js and check-map-water.mjs are deleted). Chapters not reached lie under
+  thick cloud (`public/map/lands.png` says whose land). Roads: `src/ui/mapRoads.js`. From far out names hide and flags / ribbons grow (`farK`).
+- **Changing the map:** style guide, "The campaign map".
+- **The map opens level by level** (owner, 2026-12-21: "the first mission would clear that area, and then as the player advances
+  to the next level, the clouds ( or whatever) clear from the map"): `src/ui/mapVeil.js`. Each level owns a patch (the country
+  nearest its stop and road, inside its chapter's land); winning it opens the patch, the next stop has a small clearing, every
+  other stop is hidden (`inSight`). The Citadel's oval is always clear ("that is where the game will start in the story").
+  **The volcano isle stays undiscovered** even with all 60 won (owner, 2026-12-22: "for now"): `UNKNOWN` in mapVeil.js, the
+  sheet's upper left corner; delete it when its zone comes.
+- **Undiscovered land is the mapmaker's chart** (owner's pick of four, 2026-12-21: "mapmaker is sick"; round 1, brief
+  `art/briefs/map-undiscovered.md`, Artifact "Crownguard undiscovered map concepts"): `src/ui/mapChart.js`, a painter
+  `{ name, reach, blank, warm, drop, picture(env), paint(ctx, env) }`, tiled and cached by mapVeil.js. **The compass rose never
+  leaves** ("leave the compass rose even after discovered"): inked on the chart, the same drawing in paint on the finished map
+  (`drawRose`, under the chart, so discovery colours it in).
+- **A won patch soaks in like colour on wet paper** (owner, 2026-12-22, after a day of brush strokes: "more like droplets that
+  spread out you know rather than brush strokes. I don't want to actually see droplets"): mapVeil.js "a won patch, painted in"
+  (`PAINT_MS` 2.8 s): it wells up at the won flag, the next stop and a few places between (`wells`), each front slowing as it
+  widens, bent by noise and melted into its neighbours, paced by the area wetted (`pace`) so it never stalls or rushes; a spot
+  is first damp with the chapter's pigment (`DAMP`), then the chart fades off it over `DRY` 1 s. The camera follows; the road then
+  runs out to the next stop and its shield and name spring up (CampaignMap.jsx `hidden` / `late`, `Pop`, `.cg-run`). Worked out
+  in slices behind the victory card (`readyWin`, worldMap.js); given back after 90 s if the map is not opened. Reduced motion
+  skips it. Pictures: `scripts/veil-shot.cjs` (`t0:t1:n` in ms). 1-10 ms a frame on the dev Mac; never seen on a phone.
+- **Blue is the good guys' colour** (owner, same day; it was red): the map's flags, level ribbons and open shields wear Sir
+  Aldric's royal blue and gold, and their symbol is the crown on his shield (markerArt.js `BLUE`, `CROWN`). Boss stops keep
+  the skull, chapter ribbons their own colours.
+
 ## Fifteen levels a chapter (2026-10-03, owner request)
 
 Each chapter grew from 11 to 15 levels: Greenwood gullwick, millrace,
@@ -887,7 +931,7 @@ neighbours', so the levels already played keep theirs.
   the first new map not yet cleared.
 - `xpFor`'s depth term runs 0 -> 1.5 over a chapter whatever its length.
 - The continent grew new coast lobes (see the style guide, "The campaign
-  map"); `check-map-water.mjs` holds each board's water (river / ponds /
+  map"); `worldmap-check.mjs opt=west-c` (was `check-map-water.mjs`) holds each board's water (river / ponds /
   coast / dry) to its waypoint — a new board must keep the water kind the
   map shows. Pending the owner's playtest: Warden Moor bleeds ~2x Crowstair
   in the sim (late waves; gold barely moves it), the Lantern Fen bleeds on
@@ -972,7 +1016,7 @@ first horn (the hero's menu, "Change hero") or in the pause menu. Pending the ow
 ## The star is sculpted (2026-11-26, owner's pick "B1 fuller")
 
 The campaign star (`StarIcon`, ui/hud/icons.jsx: victory card, level card, title, War Room, save files,
-Free Play) and the map's marker stars (mapArt.js `star`) all come from ONE generator,
+Free Play) and the map's marker stars (CampaignMap.jsx) all come from ONE generator,
 `src/ui/starArt.js` `starPixels(n, lit)`: a rounded gold dome lit from the upper left, a cream shine on
 its crown, a one-pixel tinted outline; unearned, the same star sunk into slate (light turned round).
 `starArtSize` picks the art size (1 art px a CSS px on small icons, 2 on the victory card's big ones);
@@ -985,7 +1029,7 @@ were drawn from a scratch lab; A was turned down for its dead dark bottom-right 
 
 **The map's names are ribbons** (owner, 2026-11-26, after options A hung pennants / B oak signboards / C rolled
 scrolls: "I like this! Could we use that for the map level labels?", of A's chapter ribbon): every level's name and every
-chapter's name is the same folded ribbon (CampaignMap.jsx `Ribbon`: red cloth edged in gold, both ends tucked under,
+chapter's name is the same folded ribbon (CampaignMap.jsx `Ribbon`: cloth edged in gold (red then; Aldric's royal blue since 2026-12-21), both ends tucked under,
 dropped and cut in a V, the band's gold trim carried round each tail and meeting at the V's point (`insetPath`); slate while sealed; `Scroll` and `Banner` size it). The level ribbons' tails (`tail` 5.5) are
 held short so no two names touch with every level open (checked by bounding boxes on the real map: 64 labels, no
 overlap; at 7 Brinewick and Ironmouth touched).
@@ -997,8 +1041,8 @@ snowflake; a padlock on slate while sealed), and a small "CHAPTER II" under the 
 (mapArt.js `BANNERS`, the crest included).
 **The map's markers are sculpted** (owner, same day: B, the swallowtail, "but in the newer style", then "Flags from 2
 shields from 3"): `src/ui/markerArt.js` sculpts them pixel by pixel like the star (lit from the upper left, tinted
-one-pixel line): `flagPixels(style, frame)` (the ribbons' red, gold edged, a gold crown, a gold ball on the pole; style 2
-WAVES over `FLAG_FRAMES` 6 frames) and `shieldPixels(style, kind)` (open sword / boss skull / locked padlock / locked
+one-pixel line): `flagPixels(style, frame)` (royal blue since 2026-12-21, gold edged, the crown from Aldric's shield, a gold ball on the pole; style 2
+WAVES over `FLAG_FRAMES` 6 frames) and `shieldPixels(style, kind)` (open crown, a sword until 2026-12-21 / boss skull / locked padlock / locked
 boss; style 3 has gold studs). Drawn crisp in the map's SVG overlay (CampaignMap.jsx `MarkerSymbols` /
 `WaypointMarkers`, `FLAG_STYLE` 2, `SHIELD_STYLE` 3), not on the map canvas (it keeps only their ground shadows): the
 flag at the stars' 2.42 art px a unit, the shield at 2.1 to stand as wide as the old one. Each won flag is its own
@@ -1014,8 +1058,8 @@ Provisional, pending the owner's playtest.
   these gaps over the continent's 60 levels: Bladewheel gw1 (1), Catapult
   gullwick (3), Warden Mage gw3 (6), River Watch gw4 (8), Trapsmith
   ravenscar (12), Gold Works gw5 (15) (swapped 2026-11-07, owner: the
-  Gold Works waits until the first region is won), Falconry brinewick (19), Assassin's
-  Covert kestrel (23), Powder Works wardenmoor (27), Sunforge hl1 (31), King's Band stillmere (35). The
+  Gold Works waits until the first region is won), Falconry whalebone (19), Assassin's
+  Covert glacierfoot (23), Powder Works bergwater (27), Sunforge hl1 (31), King's Band stillmere (35). The
   Warden Mage is locked on the first levels now. The tray's grid lists the halls in that order (the three
   starting halls, then by unlock level: `hallRank`, campaign.js; owner, 2026-11-25), so a newly
   learned hall joins the end and none moves; the master menu uses the same order. `towerUnlocked` also opens a
@@ -1708,7 +1752,7 @@ apply to the whole first area"; brief `art/briefs/overhaul-greenwood-rollout.md`
   the same list in the same order.
 - **New water on three dry boards** (owner: "you can add more lakes and streams yes"; pushed 2026-11-23): a stream
   on Barrowfields, a spring-fed mere + stream on Kingstones (its field wall trimmed), a reed fen on Cinderholt, each
-  entry `minor: true` (too small for the campaign map: `check-map-water.mjs` leaves `minor` water out) and the realm
+  entry `minor: true` (too small for the campaign map: the map check's snapshot, `concept/worldmap/levels.json`, leaves it out) and the realm
   `layout: 1`. No bridges; sims: Barrowfields and Kingstones exact, Cinderholt 419 / 338 -> 446 / 371.
 - NOT done: other
   seasons; anything seen on a phone beyond Millrace. Next area: the Iron Marches, CONCEPTS FIRST
@@ -1729,6 +1773,10 @@ terrain.js, so nothing invisible blocks a hall); walled rivers on Coldwater, sto
 Greyhelm / Crowstair / Blackcliff. Review page "Crownguard: the Iron Marches, every board" (slug
 be52c81a-f49a-4c9b-afd0-c02307f44331); the owner's notes there were done, then (2026-11-30: "Looks so so good. Any
 fixes are minor. Push to main and I'll fix as I play") it went to main. Pending the owner's play on a device.
+**Fixed 2026-12-22: on the LIVE site only, trees stood on the Iron places** (the Muster's camp was buried): iron/trees.js loaded
+the places' blocks with `import(/* @vite-ignore */ path)`, which works on the dev server but asks the built game for files that
+do not exist (a silent 404). Never import through a variable path in `src/`; check a built copy for 404s, not just the dev
+server. Its groves now also keep clear of a block's whole box plus a crown's width and height (`inBlocks`).
 
 ## Bridges follow one rulebook (2026-11-30, owner: "tired of sending bridges back to my artists")
 
