@@ -53,3 +53,6 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   anymore." Cause: enlarged forms filled with soft fades, no small detail. Two crisp redraws on the page, same size and pose
   (`edit_image_pro_flash` asking for 3-4 hard tones a surface and named small detail): `big/frostgiant-7.png` (1, detail) and
   `-8.png` (2, chunky). Awaiting the pick. Rule for every big foe: more DETAIL, never smoother shading.
+- **Rime Jarl on his war-mammoth, first look** (`jarl/`, `jarl-page.py`): A ours restyled (177 x 196), B fresh take (231 x 236, a
+  blue-black mammoth in a steel mask, the Jarl in a longship's bow). Awaiting the pick. PixelLab turned both 45 degrees off
+  (each character took our south-east picture as its south): see `jarl/ids-*.json` before animating.

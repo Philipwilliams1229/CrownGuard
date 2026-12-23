@@ -1,0 +1,58 @@
+{
+ "_note": "Rime Jarl, version A (ours, restyled), 2026-12-23. 240 x 240 canvas. 71 generations. Style image of try1: huscarl-pick + thrall-A side by side.",
+ "A-try1": {
+  "job_id": "cfbc6ece-a103-4a8f-8c0a-0bf98e6b7f07",
+  "image_id": "13d4b856-ed63-5949-b19a-35d6a9a5ad6a",
+  "cost": 9,
+  "note": "create_image_pro_flash seed 11; mammoth right, rider too slight"
+ },
+ "A-try2": {
+  "job_id": "1a2b0dde-c971-4281-b87c-a26ebbfe5ac7",
+  "image_id": "2ae5eb01-20a8-5730-b8fa-80d910fe64f4",
+  "cost": 9,
+  "note": "text edit of try1; rider about 80 px above the saddle, fur went soft"
+ },
+ "A-try3": {
+  "job_id": "ebbeb243-6912-4acd-bd2f-f1280b963b53",
+  "image_id": "74c3232e-f774-5d3b-8fbf-8e7fb2af1a65",
+  "cost": 9,
+  "note": "text edit of try1, rider one tenth taller and broader, tan lock tips; the base of A"
+ },
+ "A-try4": {
+  "job_id": "85f91d90-28a3-4f91-8374-84e5890131b0",
+  "image_id": "6e6224f6-5fd8-5f35-8fc9-69b94ba9c6de",
+  "cost": 9,
+  "note": "create, 40 colours, style = try2; still soft and rider too big"
+ },
+ "A-try5": {
+  "job_id": "35b49c97-55cd-4a0f-a1fa-369ae24425dd",
+  "image_id": "2cc57c8f-29d9-510c-855c-d10bc11658e7",
+  "cost": 9,
+  "note": "inpaint of try3: saddle cloth"
+ },
+ "A-try6": {
+  "job_id": "0f36463f-dfc0-4db4-ab53-c0cf17215b7d",
+  "image_id": "b8133a9d-3624-53fe-80b2-4fbb1c410aba",
+  "cost": 9,
+  "note": "inpaint of try3: axe, too big and cut off"
+ },
+ "A-try7": {
+  "job_id": "f555a462-64d5-407f-8555-1c083441ae9c",
+  "image_id": "815e6dc4-4ace-594f-bf52-4e5515fe3b7e",
+  "cost": 9,
+  "note": "inpaint of try3: axe, kept"
+ },
+ "A": {
+  "cost": 0,
+  "size": [
+   177,
+   196
+  ],
+  "note": "try5 + the axe of try7; by script: cloth cleaned, checker redrawn, eye ice-blue, pinholes filled, far front leg lightened"
+ },
+ "A-turns": {
+  "character_id": "2676b335-23bc-401a-81f7-a0e18dd9c91c",
+  "cost": 8,
+  "note": "made from A.png by first_frame_url, which PixelLab takes as SOUTH, so every label is 45 degrees off: A-s = its south-west, A-n = its north-east"
+ }
+}
