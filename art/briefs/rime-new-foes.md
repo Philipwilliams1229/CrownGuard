@@ -48,3 +48,22 @@ animated.** The owner decides whether and how they come in. Numbers are starting
 the owner's own Rime picks (`thrall-A`, `rimerider-r4`, branch `claude/hordes-rime`).
 **Our picks: Harpooner 2, Tusker 1.** Weak: Harpooner 1's rope coil reads as a shield and his face as a boy's; Harpooner 2's rope loops are fussy at board size; Tusker 2's hoarfrost came out as
 a white cloak; both Tuskers have finger-like flippers.
+
+# IN THE GAME (2026-12-23), with a third: the Frost Owl
+The owner: "the harpooner and the tusker are both sick ... go ahead and animate and include", and on the drakes' replacement: "The owls
+sound cool ... make them weaker than the drakes were. Easy to take down. hard to see ... fly straight from their entrance to the gates of
+the castle, instead of following the path"; then "side view will be the most important for the owl since it goes straight across".
+- **Harpooner** (take 2) and **Tusker** (take 1) follow the rules above. As built: the harpooner stands only for his throw and pull
+  (`HAUL_WIND` 700 ms, `HAUL_HOLD` 1050) and walks with his company between throws; he looks first for a man who is holding someone; he
+  has an ordinary jab when a man is on him. `throwRope` / `runHauls` in update.js, the line in render/chains.js `drawRope`.
+  `blubber` 0.4 is `soak()` at every place a blast's spread lands; `heavy` = no knock-back, logs stop on him, barricades x2.
+- **Frost Owl** (`frostowl`): hp 40, speed 58, no armor, 1 life, bounty 6. `airline: true`: path.js `airPos` is the straight line from
+  the road's first point to its last; the owl's `dist` is TOTAL_LEN less what it has left to fly, so "first" orders, the wall's
+  steps and the leak need no change. `faint: 0.66`: weather.js `canSee(h, e, range)` (and the wall's `steps`) make it out at
+  two thirds of a reach. It has the drake's place in the campaign's waves, the Free Play roster and script (the drake is still defined, unused).
+- **Drawing:** PixelLab, 52 generations in all. The owl's own east rotation stood upright, so the side was made by editing (level
+  flight first, which read as a dove; then "a head twice as big, no neck, the flat face disc turned toward the viewer") and one
+  pixminimax wingbeat. The walrus's walk away turned its head until the prompt said "seen from directly behind, no face and no tusks
+  visible". Dirt and swooshes were erased by script and two spoiled frames skipped by the play `order`.
+  Frames `art/hordes/rime/frames/{harpooner,tusker,frostowl}/`, game clips `art/hordes/rime/game/`, `scripts/build-rime-horde.sh`.
+- **The headless player** knows the owls' line (`watchedAir`, board.mjs; `look`, play.mjs): it weighs a spot by the road AND the line it watches.

@@ -80,6 +80,8 @@ about, odd and even waves. One ship a wave (as before); a board without a beach 
 - **The strong player still loses almost nothing** (26 halls). The same finding as in the Greenwood, and waves do not fix it: a limit or a rising price on the number of halls would.
 - **Gold home from the Jarl's Fjord is about 6,300**, three times any other level here: with 30 waves he runs out of things to buy at 13 halls.
 
+**(Settled 2026-12-23: the Frost Owl took his place, and the Harpooner and Tusker are in the game: `rime-new-foes.md`, "IN THE GAME".)**
+
 ## The ice drake: replace him? (the owner, 2026-12-23: "I want to replace the ice drakes with something else anyways")
 The numbers agree with the owner. But the chapter needs SOMETHING in the air: Falconry is learned at Whalebone, and with no flier an Archer hall has little to do that a Catapult doesn't do better. Suggestions, best first:
 1. **The Valkyrie: a winged shield-maiden who carries a raider over your line.** She flies in with a thrall or a huscarl in her arms and sets him down past your knights. Shoot her down and he falls with her. Few and important instead of many and samey: 2 to 8 a wave, about hp 220, speed 80. The answer is the
