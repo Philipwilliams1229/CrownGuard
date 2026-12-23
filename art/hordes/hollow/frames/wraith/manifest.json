@@ -1,0 +1,3 @@
+{"character_id":"2ddd4107-bcbd-4580-9469-bc474a9a61c8","note":"side from the final picture (pixminimax, custom start+end = pass1/wraith-r2-2b-hand3b.png); south/north from the character's own rotations, purple faded by scripts/fade.py 0.3 (the hand3b graft is side-only); PixelLab's teal slash arc deleted from attack 5-8; north frame_004 had a black glitch: copy of frame_003",
+"clips":{"walk":{"dirs":["south-east","south","north"],"ms":900,"group":"0d0d95f9-d470-4494-8bb4-6100faf63890","note":"hover loop"},
+"attack":{"dirs":["south-east"],"ms":900,"group":"e86c2ea5-7337-4779-b8d1-ea0bd38f7737","hit":6}}}

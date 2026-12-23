@@ -1,0 +1,108 @@
+{
+ "budget_note": "one PixelLab job at a time; costs in generations",
+ "uploads": {
+  "ram-f1-raw": "upload:f7ff7ca6-50d2-4dd0-b349-f126de91efcb",
+  "gryphon-3-raw": "upload:7dfbe354-cf93-4ccb-a4cd-7bb97fe3fcf2",
+  "gryphon-3 padded 128x104 at (8,10)": "upload:efb19d53-2737-49fa-a10f-767a8631214d",
+  "cavalier-A-raw padded 128x80 at (12,10)": "upload:d0cc5a41-24e5-4b10-b6c7-d396e673793a"
+ },
+ "ram": {
+  "roll-east": [
+   "06d4106e-3dde-4fed-8626-5c5eaaea2281",
+   1
+  ],
+  "attack-ai-unused": [
+   "a042bef3-5499-4e08-9fbc-a702a9ce2c9c",
+   1
+  ],
+  "front-still": [
+   "d3322d87-c8e6-4827-82fa-7e9e68b80c3a",
+   6
+  ],
+  "back-still": [
+   "94a2dddf-b645-425d-9c14-9ad16bd62d18",
+   6
+  ],
+  "roll-south": [
+   "3c313509-3769-4d17-8c23-08cc400b8e1d",
+   1
+  ],
+  "roll-north": [
+   "c5b7a1bc-4928-4ca4-af2a-bf79f00badc4",
+   1
+  ]
+ },
+ "gryphon": {
+  "fly-east": [
+   "8fadb030-dc15-4841-b19e-b74941df2990",
+   1
+  ],
+  "attack-t1-unused": [
+   "35a400f2-b3ae-40f5-a0fd-638bff516d00",
+   1
+  ],
+  "attack": [
+   "4df7a5ac-733b-4a1c-a5e4-49407af1ba6d",
+   2
+  ],
+  "front-still": [
+   "c2f8cbb2-a05e-4748-87d5-a6fd1a492a13",
+   6
+  ],
+  "back-still": [
+   "26e38c62-409d-45e2-b097-f1674bf9514f",
+   6
+  ],
+  "fly-south": [
+   "816d4318-08f7-4632-8ea8-2281e85d6d37",
+   1
+  ],
+  "fly-north": [
+   "ecbc768c-178b-4933-a867-fea4af558452",
+   1
+  ],
+  "riderless-still": [
+   "45594a01-3e9b-4d59-92af-ec9dda36b70a",
+   6
+  ]
+ },
+ "cavalier": {
+  "gallop-t1-unused": [
+   "da0e4fa8-14be-4165-8d92-3b6659cc90d0",
+   1
+  ],
+  "gallop-east": [
+   "3c7667bd-79c5-49aa-b0f4-4640faa3335f",
+   1
+  ],
+  "attack": [
+   "305ddb1e-5a49-4d30-9d26-8622990fa032",
+   1
+  ],
+  "riderless-still": [
+   "d4f0e946-49b4-4a48-a040-ab5d23456789",
+   6
+  ],
+  "riderless-gallop": [
+   "1aedc7dc-9ccc-43f0-8bc8-f80c4f24e891",
+   1
+  ],
+  "front-still": [
+   "71ac5c19-43db-4706-8fb7-4688a2a45a06",
+   6
+  ],
+  "back-still": [
+   "7d264f9e-30ae-47e3-8863-7bd3b6c1c80f",
+   6
+  ],
+  "gallop-south": [
+   "7d64cf9c-8b63-46fd-9549-c12c7b86e7fd",
+   1
+  ],
+  "gallop-north": [
+   "654a5f93-e308-4d57-ba65-6718f382c28d",
+   1
+  ]
+ },
+ "total_generations": 64
+}

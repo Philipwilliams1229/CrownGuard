@@ -1,0 +1,118 @@
+{
+ "bonearcher-A": {
+  "character_id": "b86e5319-f16b-4f63-9f44-4effb77abf62",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 41,
+  "cost": 12,
+  "note": "second try stands; try1 (79bebe46-d8c2-44b9-86a2-312bcd4e6545, 37 px, dull grey) kept as bonearcher-A-try1.png; style image: Risen"
+ },
+ "bonearcher-B": {
+  "character_id": "2ea9f43d-561d-4e49-b3a0-944dc77f89e1",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 40,
+  "cost": 6,
+  "note": "verdigris bronze cap, violet tunic"
+ },
+ "crypt-A": {
+  "character_id": "b6252c1e-234a-41a6-a8ac-6aaeea736fe3",
+  "canvas": [
+   60,
+   60
+  ],
+  "height": 60,
+  "cost": 12,
+  "note": "second try stands; try1 (d9c8a299-614b-470e-b7b9-eeb0b44eb701, 64 canvas, 62 px, hooded, no face) kept as crypt-A-try1.png; style image: Aldric"
+ },
+ "crypt-B": {
+  "character_id": "6cb08247-da9d-45f5-9284-1f15f5969532",
+  "canvas": [
+   60,
+   60
+  ],
+  "height": 59,
+  "cost": 6,
+  "note": "two-handed tombstone maul"
+ },
+ "gravecaller-A": {
+  "character_id": "585da685-079b-419b-b56c-184f6df560eb",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 49,
+  "cost": 6
+ },
+ "gravecaller-B": {
+  "character_id": "9f0bdbe3-1fa9-4bd9-9e6e-e5f146da6fc2",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 50,
+  "cost": 6,
+  "note": "big bronze handbell raised in the near fist"
+ },
+ "ghast-A": {
+  "character_id": "26a99a66-1191-4fc3-96b9-7829f47c87b7",
+  "canvas": [
+   48,
+   48
+  ],
+  "cost": 12,
+  "note": "second try stands (squat prompt); try1 bbc81005-5031-4957-867c-9e6c09cb838e kept as ghast-A-try1.png; still grey and upright, fails",
+  "height": 40
+ },
+ "ghast-B": {
+  "character_id": "47355c7f-569f-4e07-8d3f-9d5f05b546a3",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 39,
+  "cost": 6,
+  "note": "round swollen belly with bursting pustules"
+ },
+ "crypt-A-fix": {
+  "character_id": "c3c4d536-3343-4616-bc0e-cc87d6d2cf12",
+  "canvas": [
+   52,
+   52
+  ],
+  "height": 49,
+  "cost": 6,
+  "style_image": "upload:61309c5d-d691-4327-be88-d9478d9c6557 (crypt-style.png, crypt-A head+torso 34x46 with gold trim recoloured to verdigris by scripts/fix-crypt-style.py)",
+  "prompt": "Huge, broad skeleton warrior in tarnished grey-green plate armour with verdigris bronze trim, no gold, [fix2: NO HOOD: a bare ivory skull with teal witch-fire eyes and bared teeth, only a small open bascinet with bronze brim on top;] teal-fire eyes, stove-in breastplate with teal glow, rotten purple tabard, weed on shoulders. Holds a tall pale limestone sarcophagus lid upright IN FRONT of his body like a tower shield, carved skull and moss, no cross. Flanged bronze mace raised high above his head in the near right fist. Feet under hips, south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "crypt-A-fix2": {
+  "character_id": "700549ce-fa9f-4dc6-b538-bcff3ff502d4",
+  "canvas": [
+   52,
+   52
+  ],
+  "height": 49,
+  "cost": 6,
+  "style_image": "same",
+  "prompt": "Huge, broad skeleton warrior in tarnished grey-green plate armour with verdigris bronze trim, no gold, [fix2: NO HOOD: a bare ivory skull with teal witch-fire eyes and bared teeth, only a small open bascinet with bronze brim on top;] teal-fire eyes, stove-in breastplate with teal glow, rotten purple tabard, weed on shoulders. Holds a tall pale limestone sarcophagus lid upright IN FRONT of his body like a tower shield, carved skull and moss, no cross. Flanged bronze mace raised high above his head in the near right fist. Feet under hips, south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "crypt-A-hammer": {
+  "image_id": "e056cf74-b952-5f48-8e8d-66a12a4eb208",
+  "canvas": [
+   60,
+   60
+  ],
+  "height": 60,
+  "cost": 5,
+  "note": "edit_image_pro_flash reference mode: source crypt-A, reference crypt-B (uploads 35138ed8..., a326e294...)",
+  "prompt": "Remove the stone sarcophagus lid shield. Instead he holds the huge stone tombstone war hammer from the reference in both hands, held forward across his body, clearly visible, head on the near side. Keep everything else exactly the same ..."
+ },
+ "crypt-A-hammer-green": {
+  "cost": 0,
+  "note": "scripts/fix-crypt-green.py on crypt-A-hammer"
+ }
+}

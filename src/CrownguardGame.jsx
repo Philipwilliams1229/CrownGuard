@@ -62,6 +62,7 @@ import EnemyIcon from "./ui/EnemyIcon.jsx";
 import EnemyTooltip from "./ui/EnemyTooltip.jsx";
 import useTap from "./ui/useTap.js";
 import HomeScreen from "./ui/HomeScreen.jsx";
+import { readyWin } from "./ui/worldMap.js";
 import CampaignMap from "./ui/CampaignMap.jsx";
 import WarRoom from "./ui/WarRoom.jsx";
 import FieldGuide, { describe } from "./ui/FieldGuide.jsx";
@@ -646,6 +647,7 @@ export default function Crownguard() {
     if (g) g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 };
     setProfile(loadProfile());
     if (won) markCleared(levelId);
+    if (first) readyWin(levelId, loadProgress());   // the map's painting of it, ahead of time
     payHero();
     // the gold left in the purse goes home to the crown's treasury
     // (the first win of the campaign's first level, and of the Goblin Warrens, brings a gift: CROWN_GIFTS, data/campaign.js)

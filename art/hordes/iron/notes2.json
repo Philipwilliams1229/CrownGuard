@@ -1,0 +1,273 @@
+{
+ "title": "Crownguard: the Iron Marches army, round 2",
+ "intro": "Your notes from the first look, done. Every foe now wears <b>the army's one red and one gold</b>, taken from the levy you liked, so the whole army matches. Each row says what the foe does in the game, so you can check the look fits the job. <b>Today</b> is the figure in the game now; Sir Aldric stands at the end for size. Pictures are enlarged and, under each, at true size.",
+ "lineup": {
+  "title": "The army together (your picks so far, in the army's colours)",
+  "pics": [
+   [
+    "pass2/levy-A",
+    "Levy"
+   ],
+   [
+    "pass2/crossbow-A",
+    "Crossbowman"
+   ],
+   [
+    "pass2/sergeant-A",
+    "Knight-Sergeant"
+   ],
+   [
+    "pass2/chaplain-A",
+    "Battle Chaplain"
+   ],
+   [
+    "pass2/magister-A",
+    "Aegis Magister"
+   ],
+   [
+    "pass2/unhorsed-A",
+    "Unhorsed Knight"
+   ],
+   [
+    "pass2/unseated-A",
+    "Unseated Knight"
+   ],
+   [
+    "pass2/cavalier-A",
+    "Cavalier"
+   ]
+  ]
+ },
+ "foes": [
+  {
+   "id": "levy",
+   "name": "Levy (spearman)",
+   "role": "The rank and file: a spearman who marches in big columns. Carries three blue shields: each one swallows a whole steel blow, and while any stand, magic and fire do nothing to him. Light hitter, comes in numbers.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass2/levy-A",
+     "Approved as is: the army's red and gold come from him"
+    ]
+   ],
+   "showToday": true
+  },
+  {
+   "id": "crossbow",
+   "name": "Crossbowman",
+   "role": "A shooter in the column. Halts and shoots your soldiers from just outside their reach (fires a heavy bolt every 1.8 s), and walks on once his comrades are gone. Three blue shields like the levy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass1/crossbow-A",
+     "First look"
+    ],
+    [
+     "pass2/crossbow-A",
+     "Now: crossbow held lower at the hip, scarf in the army red (no face change)"
+    ]
+   ],
+   "showToday": true,
+   "weakline": "the crossbow is small and grey, so at true size it reads as a dark lump at his belly"
+  },
+  {
+   "id": "sergeant",
+   "name": "Knight-Sergeant",
+   "role": "The heavy foot soldier: half of every steel blow bounces off his plate, and he cannot be slowed by frost or briars. Hits hard. Magic still bites.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass1/sergeant-A",
+     "First look"
+    ],
+    [
+     "pass2/sergeant-A",
+     "Now: a fully closed helm, no face; army colours"
+    ]
+   ],
+   "showToday": true,
+   "weakline": "the new helm is a bit wider and darker than the old one: a heavy bucket helm; its eye slit vanishes at true size"
+  },
+  {
+   "id": "chaplain",
+   "name": "Battle Chaplain (healer)",
+   "role": "The healer: every few seconds his prayer mends every soldier near him by a sixth of their health. Walks in the middle of the column. Three blue shields, some magic resistance.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass1/chaplain-A-small",
+     "First look (redrawn)"
+    ],
+    [
+     "pass2/chaplain-A",
+     "Now: army red, gold on the mitre's rim and edge, a brass lantern with a lit window"
+    ]
+   ],
+   "showToday": true,
+   "weakline": "the gold trim down his vestment is patchy (part orange, part tan); the mitre's gold edge is faint at true size"
+  },
+  {
+   "id": "magister",
+   "name": "Aegis Magister (shield mage)",
+   "role": "The shield mage: walks inside the big columns and every three seconds lays another blue shield on himself and everyone near him (up to three each). Hangs back a step from your knights, then follows his column. Prey for the assassins.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass1/magister-A",
+     "First look"
+    ],
+    [
+     "pass2/magister-A",
+     "Now: army colours (otherwise as you approved)"
+    ]
+   ],
+   "showToday": true
+  },
+  {
+   "id": "cavalier",
+   "name": "Cavalier (mounted knight)",
+   "role": "Mounted knight: gallops fast and rides the first soldier down with his lance, then keeps going. Leads the charge before the ram. Traps cripple his horse. When the horse dies, half the time the knight rolls clear and fights on foot (the Unhorsed Knight); a storm's thunder can spook the horse into bolting riderless.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass1/cavalier-A",
+     "First look"
+    ],
+    [
+     "pass2/cavalier-A",
+     "Now: side-on, facing right, lance couched; the rider repainted as the Unhorsed Knight"
+    ],
+    [
+     "pass2/unhorsed-A",
+     "The Unhorsed Knight, for comparison"
+    ]
+   ],
+   "showToday": true,
+   "weakline": "the rider is small and sits low behind the lance; his cape is a plain red wedge, not the unhorsed knight's torn cape; the tower on the horse's cloth doesn't show from the side"
+  },
+  {
+   "id": "unhorsed",
+   "name": "Unhorsed Knight",
+   "role": "The cavalier's knight on foot after his horse falls. Slow, but his plate turns two thirds of steel; magic goes straight through.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass1/unhorsed-A",
+     "First look"
+    ],
+    [
+     "pass2/unhorsed-A",
+     "Now: army colours, same red as the cavalier's rider"
+    ]
+   ],
+   "showToday": true,
+   "today": [
+    "unhorsed"
+   ]
+  },
+  {
+   "id": "unseated",
+   "name": "Unseated Knight",
+   "role": "The gryphon's knight on foot after his mount is brought down. Shakes off the fall and marches for the gate, where your knights can finally reach him.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass1/unseated-A",
+     "First look"
+    ],
+    [
+     "pass2/unseated-A",
+     "Now: army colours"
+    ]
+   ],
+   "showToday": true
+  },
+  {
+   "id": "gryphon",
+   "name": "Gryphon Knight (flies): three new tries",
+   "role": "Flying knight on an armoured gryphon: sails over every blocker, plate turns arrows. Hunts your war-eagles in the air. Shot down, half the time its knight survives the fall and walks on (the Unseated Knight).",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass2/gryphon-1",
+     "Try 1: today's gryphon repainted, your unseated knight riding"
+    ],
+    [
+     "pass2/gryphon-2",
+     "Try 2: the golden-eagle gryphon repainted, your unseated knight riding"
+    ],
+    [
+     "pass2/gryphon-3",
+     "Try 3: newly drawn in flight, wings up, lance couched"
+    ],
+    [
+     "pass2/gryphon-3-alt",
+     "Try 3, second take"
+    ],
+    [
+     "pass2/unseated-A",
+     "The Unseated Knight, for comparison"
+    ]
+   ],
+   "showToday": true,
+   "weakline": "tries 1 and 2 keep today's hanging legs, so they read more standing than flying; try 3 is a bit bigger than today's (73 tall vs 64) with a smaller rider and softer outlines; the second take of try 3 has a pale blobby head and is cut off at the left"
+  },
+  {
+   "id": "ram",
+   "name": "Siege Ram (a magic machine, no crew): three new tries",
+   "role": "A magic siege engine wide as the whole road: nothing walks past it, so the army marches in its lee behind it. Can't be slowed or stunned, steel barely scratches it, magic hits it extra hard, traps hurt it. Tramples any soldier in its way (heroes survive one trample). Costs the castle 5 lives.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass2/ram-1",
+     "Try 1: hide-covered shed, three wheels, a short beast's head"
+    ],
+    [
+     "pass2/ram-2",
+     "Try 2: the same family with a curled-horn ram's head and blue runes"
+    ],
+    [
+     "pass2/ram-3",
+     "Try 3: a wedge of shields behind a little tower holding the crystal"
+    ],
+    [
+     "pass2/ram-3-alt",
+     "Try 3 as a three-quarter view"
+    ]
+   ],
+   "showToday": true,
+   "weakline": "tries 1 and 2 are close cousins; try 3 is drawn straight from the side and shows FOUR wheels, while its three-quarter version is only about half as long as it should be; try 1's ram head sits low and is hard to read at true size"
+  }
+ ],
+ "ask": "Which of these are done, and which gryphon and which ram do you want to take forward?"
+}

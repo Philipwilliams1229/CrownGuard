@@ -1,0 +1,12 @@
+{
+ "levy": "The rank and file: a spearman who marches in big columns. Carries three blue shields: each one swallows a whole steel blow, and while any stand, magic and fire do nothing to him. Light hitter, comes in numbers.",
+ "crossbow": "A shooter in the column. Halts and shoots your soldiers from just outside their reach (fires a heavy bolt every 1.8 s), and walks on once his comrades are gone. Three blue shields like the levy.",
+ "sergeant": "The heavy foot soldier: half of every steel blow bounces off his plate, and he cannot be slowed by frost or briars. Hits hard. Magic still bites.",
+ "chaplain": "The healer: every few seconds his prayer mends every soldier near him by a sixth of their health. Walks in the middle of the column. Three blue shields, some magic resistance.",
+ "magister": "The shield mage: walks inside the big columns and every three seconds lays another blue shield on himself and everyone near him (up to three each). Hangs back a step from your knights, then follows his column. Prey for the assassins.",
+ "cavalier": "Mounted knight: gallops fast and rides the first soldier down with his lance, then keeps going. Leads the charge before the ram. Traps cripple his horse. When the horse dies, half the time the knight rolls clear and fights on foot (the Unhorsed Knight); a storm's thunder can spook the horse into bolting riderless.",
+ "unhorsed": "The cavalier's knight on foot after his horse falls. Slow, but his plate turns two thirds of steel; magic goes straight through.",
+ "gryphon": "Flying knight on an armoured gryphon: sails over every blocker, plate turns arrows. Hunts your war-eagles in the air. Shot down, half the time its knight survives the fall and walks on (the Unseated Knight).",
+ "unseated": "The gryphon's knight on foot after his mount is brought down. Shakes off the fall and marches for the gate, where your knights can finally reach him.",
+ "ram": "A magic siege engine wide as the whole road: nothing walks past it, so the army marches in its lee behind it. Can't be slowed or stunned, steel barely scratches it, magic hits it extra hard, traps hurt it. Tramples any soldier in its way (heroes survive one trample). Costs the castle 5 lives."
+}

@@ -1,0 +1,8 @@
+{
+ "route": "create_image_pro_flash 200x112, 'Straight SIDE VIEW ... front points to the RIGHT' in the prompt, the round 2 picture of the same design as style_image (uploaded)",
+ "ram-s1": {"job_id": "2bd1c83c-69de-4030-8d49-da01e49f4dea", "image_id": "dcfe7a4d-22ab-5595-8f51-2b39b001d055", "style": "pass2/ram-1.png upload:8cb6b6cc-edac-417e-846e-e5b0d4c52ed8", "canvas": [200,112], "cost": 6},
+ "ram-s2": {"job_id": "1bbac3b6-aba2-43ec-bf95-370a09d9cbb0", "image_id": "f9d40095-45db-5631-8611-dfcebf6ee49e", "style": "pass2/ram-2.png upload:3f4cbe27-89a7-4719-b56e-1ff70347a393", "canvas": [200,112], "cost": 6},
+ "ram-s3": {"job_id": "eea4c120-0f26-4a43-9e79-cf517c666722", "image_id": "6963c26e-28f1-5d22-9609-88a631d988ff", "style": "pass2/ram-3-alt.png upload:49bae575-ee4f-4c30-8ece-2dd9bcdc41db", "canvas": [200,112], "cost": 6},
+ "army": "scripts/armymask.py <raw> <out> 12 brass 0.4 64 for s1/s2 (no gold change at or below row 64: the wooden spokes had turned orange); s3: 12 brass (its hub bosses are real brass)",
+ "total_generations": 18
+}

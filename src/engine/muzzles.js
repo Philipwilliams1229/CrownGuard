@@ -145,6 +145,9 @@ export const bandArrowFrom = (u, hero, ret) => {
 // feet at e.y + size * 0.55, facing e.face.
 export const foeShotFrom = (e) => {
   const feet = e.y + (e.size || 14) * 0.55, f = e.face < 0 ? -1 : 1;
+  // the Iron crossbowman drawn by PixelLab ("New heroes" on): the crossbow's nose on the loose, attack frame 5
+  // (art/hordes/iron/frames/crossbow), ~25 art px out and 36 up from his feet = 12.5 / 18 board units
+  if (e.type === "crossbow" && sheetsOn()) return [e.x + f * 12.5, feet - 18];
   return e.type === "bonearcher" ? [e.x + f * 4, feet - 12.4] : [e.x + f * 8.8, feet - 15];
 };
 
@@ -204,7 +207,7 @@ export const flaskFrom = (t) => {
 // AIM export is picked up the moment it exists.
 const AIM_OF = {
   bow: () => bowmanFig.AIM, long: () => bowmanFig.AIM_LONG, hero: () => archerFig.AIM, field: () => fieldbowFig.AIM,
-  skiff: () => skiffFig.AIM, siege: () => engineerFig.SIEGE_AIM, bone: () => bonearcherFig.AIM, crossbow: () => crossbowFig.AIM, errant: () => errantbowFig.AIM,
+  bonesheet: () => BONE_SHEET, skiff: () => skiffFig.AIM, siege: () => engineerFig.SIEGE_AIM, bone: () => bonearcherFig.AIM, crossbow: () => crossbowFig.AIM, errant: () => errantbowFig.AIM,
 };
 const musketAim = (gun) => { const a = musketeerFig.AIM; return a && !a.pivot ? a[gun] || a.plain : a; };
 const aimOn = () => typeof document !== "undefined" && prefs.newSprites !== false;
@@ -239,4 +242,8 @@ export const foeFeet = (e) => [e.x, e.y + (e.size || 14) * 0.55];
 export const musketFeet = (t) => { const lvl = t.branch ? 3 : t.level; return [t.x + powderHome(t) * 6.5, t.y - 9 - lvl - 2.5]; };
 // which table a band shooter / foe archer uses
 export const bandKey = (u, hero, ret) => (sheetBow(u, hero, ret) ? "sheet" : hero ? "hero" : u.rig === "errantBow" ? "errant" : u.rig === "crossbow" ? "crossbow" : "field");
-export const foeKey = (e) => (e.type === "bonearcher" ? "bone" : "crossbow");
+// the Hollowfen's PixelLab Barrow Archer (pix/pixrigs.js, "New heroes" on): the arrow rests on the drawn bow's grip at the
+// loose (art/hordes/hollow/frames/bonearcher/shoot frame 7), 10.3 art px out and 29 up from the clip's anchor; the
+// drawing does not turn to its aim, so pivot = muzzle (the shot still flies straight to its mark)
+const BONE_SHEET = { pivot: [10.3, -29], muzzle: [10.3, -29] };
+export const foeKey = (e) => (e.type === "bonearcher" ? (sheetsOn() ? "bonesheet" : "bone") : e.type === "crossbow" && sheetsOn() ? "sheet" : "crossbow");   // ("sheet": no AIM table, the level shot above)

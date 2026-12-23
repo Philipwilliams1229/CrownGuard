@@ -1,0 +1,29 @@
+{
+ "base": "art/hordes/iron/frames/cavalier",
+ "note": "Game clips for the Iron Marches army (scripts/build-pixellab-hero.mjs --manifest). walk = the side view (mirrored facing left), front = south, back = north.",
+ "clips": {
+  "walk": {
+   "dir": "gallop/east",
+   "ms": 640,
+   "anchor": "cycle",
+   "ox": 51.97,
+   "oy": 70
+  },
+  "front": {
+   "dir": "gallop/south",
+   "ms": 640,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "gallop/north",
+   "ms": 640,
+   "anchor": "mass"
+  },
+  "attack": {
+   "dir": "attack/east",
+   "ms": 900,
+   "ox": 51.97,
+   "oy": 70
+  }
+ }
+}

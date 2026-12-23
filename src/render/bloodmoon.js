@@ -16,7 +16,7 @@
 // few full-board blits.
 import { W, H } from "../data/constants.js";
 import { ENEMIES } from "../data/enemies.js";
-import { pixRec, hasPix, isViewSheet } from "./pix/pixrigs.js";
+import { PIX, pixRec, hasPix, isViewSheet } from "./pix/pixrigs.js";
 import { nightTick, nightOff, nightOn, drawLampPools, drawLampBloom, swapLamps } from "./nightlight.js";
 import { drawTorchesLate } from "./torchflame.js";
 import { lightingOn } from "../data/prefs.js";
@@ -86,16 +86,30 @@ const EYES = new WeakMap();
 let bakedAt = -1, bakedN = 0;
 const isEyeStrict = (r, g, b) => (r > 165 && r > g + 60 && r > b + 60) || (g > 190 && b > 140 && r < 140 && g < 236 && g > r + 50);   // red, or witch-fire green
 const isEyeLoose = (r, g, b) => (r > 200 && g > 150 && b < 90) || (g > 200 && b < 110 && r > 140 && g > r + 12);          // orange, yellow, yellow-green (gold trim matches too, so a last resort)
-export const eyeSprite = (rec) => {
+// `o` (a PixelLab foe's PIX entry `eyes`, pix/pixrigs.js): { top } the share of the figure's height the head lies in
+// (default 0.45), { spot } the most pixels one eye may be (a long teal hood rim or a rune is not an eye; default any),
+// { loose: false } never fall back to the orange / yellow test (a ghast's yellow sores)
+export const eyeSprite = (rec, o = {}) => {
   const cv = rec.cv;
   if (EYES.has(cv)) return EYES.get(cv);
   const w = cv.width, h = cv.height, d = cv.getContext("2d").getImageData(0, 0, w, h).data;
   let y0 = h, y1 = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  const lim = y0 + (y1 - y0 + 1) * 0.45;
-  const scan = (test) => { const out = []; for (let y = y0; y < lim; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] > 200 && test(d[i], d[i + 1], d[i + 2])) out.push([x, y]); } return out; };
+  const lim = y0 + (y1 - y0 + 1) * (o.top ?? 0.45);
+  const spots = (pts) => {   // keep only clusters (8-connected) of at most o.spot pixels
+    if (!o.spot) return pts;
+    const key = new Map(pts.map((p, i) => [p[1] * w + p[0], i])), seen = new Set(), out = [];
+    for (let i = 0; i < pts.length; i++) {
+      if (seen.has(i)) continue;
+      const comp = [i]; seen.add(i);
+      for (let c = 0; c < comp.length; c++) { const [x, y] = pts[comp[c]]; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = key.get((y + dy) * w + x + dx); if (j != null && !seen.has(j)) { seen.add(j); comp.push(j); } } }
+      if (comp.length <= o.spot) for (const j of comp) out.push(pts[j]);
+    }
+    return out;
+  };
+  const scan = (test) => { const out = []; for (let y = y0; y < lim; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] > 200 && test(d[i], d[i + 1], d[i + 2])) out.push([x, y]); } return spots(out); };
   let pts = scan(isEyeStrict);
-  if (!pts.length || pts.length > 30) pts = scan(isEyeLoose);
+  if ((!pts.length || pts.length > 30) && o.loose !== false) pts = scan(isEyeLoose);
   let s = null;
   if (pts.length && pts.length <= 30) {
     let bx0 = w, bx1 = 0, by0 = h, by1 = 0;
@@ -132,7 +146,7 @@ export const noteEyes = (e, skin, x, y, face, sheet, frame, aim, time) => {
   if (!nightOn(time) || sheet === "walkBack" || !hasPix(skin) || !undead(e) || EYELIST.length > 400) return;
   const left = face < 0 && !isViewSheet(sheet), rec = pixRec(skin, sheet, frame, left, aim);
   if (!EYES.has(rec.cv)) { if (time !== bakedAt) { bakedAt = time; bakedN = 0; } if (bakedN++ >= 4) return; }
-  const s = eyeSprite(rec);
+  const s = eyeSprite(rec, PIX[skin]?.eyes);
   if (s) EYELIST.push({ s, rec, x, y, left, ph: e.id || 0 });
 };
 const drawEyes = (ctx, time, a) => {

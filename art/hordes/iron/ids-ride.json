@@ -1,0 +1,10 @@
+{
+ "cavalier-A": {"character_id":"b6836a2c-ee61-4ad6-b0b4-ca620cb6ae05","canvas":[64,64],"height":57,"cost":6,"style":"aldric upper body","template":"horse, view side","note":"try1 (canvas 96, bff39eca-d4ef-4b4d-9982-2f52df1cb24d, 87 tall, lance upright) kept as cavalier-A-try1.png"},
+ "cavalier-B": {"character_id":"0fe4a2ab-511e-4d56-bdcc-f681aec139b7","canvas":[64,64],"height":59,"cost":6,"style":"aldric upper body","template":"horse","note":"try1 a1677ec6-864e-47a7-b849-b4a01cbd88ab (61 tall, no lance) kept as cavalier-B-try1.png"},
+ "unhorsed-A": {"character_id":"2d26f952-e968-4d0b-a2d5-464514d6eda5","canvas":[60,60],"height":51,"cost":6},
+ "unhorsed-B": {"character_id":"39f376f8-2670-4a10-9fca-e2b1fbd2a397","canvas":[60,60],"height":48,"cost":6},
+ "gryphon-A": {"character_id":"3ee3b2ab-7513-469a-b445-ad68c2980131","canvas":[72,72],"height":70,"cost":6,"template":"custom","note":"try1 (canvas 88, ffa98c60-1caf-446e-9fbd-8261b863fa8b, 82 tall) kept as gryphon-A-try1.png"},
+ "gryphon-B": {"character_id":"d931b77c-ed19-44d9-b0f5-0491dde645f6","canvas":[72,72],"height":70,"cost":6,"template":"custom"},
+ "unseated-A": {"character_id":"021b0556-cfbe-4487-9188-34aa933fac32","canvas":[60,60],"height":51,"cost":6},
+ "unseated-B": {"character_id":"36a2e15b-1616-4468-bbee-02514205e6f6","canvas":[60,60],"height":54,"cost":6}
+}

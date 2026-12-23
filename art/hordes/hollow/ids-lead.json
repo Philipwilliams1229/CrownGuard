@@ -1,0 +1,31 @@
+{
+ "skeleton-A": {
+  "character_id": "036aa759-0472-424f-9931-45f8ec2b1d41",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 40,
+  "cost": 6,
+  "note": "sword blade hidden behind the leg, only the hilt shows"
+ },
+ "skeleton-B": {
+  "character_id": "3eec69a2-b012-4f4b-b40b-2d8f102d4a55",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 40,
+  "cost": 6
+ },
+ "ghast-A": {
+  "character_id": "dd54dc79-9305-4d53-87da-9c49b0b8da7d",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 40,
+  "cost": 6,
+  "note": "lead's 3rd try: ghast-B as style image (artist's two tries with the Risen style came out upright and grey: ghast-A-try1/-try2)"
+ }
+}

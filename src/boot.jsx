@@ -4,6 +4,7 @@ import CrownguardGame from "./CrownguardGame.jsx";
 import TurnDevice from "./ui/TurnDevice.jsx";
 import { guardViewport } from "./ui/viewportGuard.js";
 import { startCrashLog, noteCrash } from "./native/crashlog.js";
+import { syncOffline } from "./native/offline.js";
 
 // Mount the game into the <div id="root"> in index.html (main.jsx imports
 // this once the iOS app's save copy is back in place). The
@@ -13,6 +14,7 @@ import { startCrashLog, noteCrash } from "./native/crashlog.js";
 // draw shows a Reload button instead of a blank page (the error is logged).
 startCrashLog();
 guardViewport();
+syncOffline();   // "Play offline" (native/offline.js): saves the game on this device, or removes the copy
 
 class Shield extends Component {
   constructor(p) { super(p); this.state = { err: null }; }
