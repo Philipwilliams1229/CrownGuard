@@ -247,7 +247,7 @@ W.ir4 = `
 34 cavalier | 7 gryphon
 42 sergeant + 2 chaplain, 34 crossbow
 104 levy + 1 magister, 50 crossbow
-14 gryphon
+12 gryphon
 56 sergeant + 3 chaplain
 52 cavalier, 42 levy + 1 magister
 1 ram, 140 levy + 1 magister + 2 chaplain, 34 crossbow
@@ -280,13 +280,13 @@ W.crowstair = `
 64 cavalier
 46 cavalier, 1 ram, 92 levy + 1 magister, 28 crossbow
 54 sergeant + 3 chaplain, 48 crossbow
-20 gryphon | 42 cavalier
+15 gryphon | 38 cavalier
 146 levy + 2 magister > 46 cavalier
 1 ram, 72 levy + 1 magister, 1 ram, 72 levy, 48 crossbow
 64 sergeant + 2 chaplain > 64 cavalier
 62 cavalier | 62 cavalier
 60 cavalier, 1 ram, 132 levy + 2 magister, 36 crossbow
-18 gryphon > 34 cavalier
+16 gryphon > 34 cavalier
 160 levy + 2 magister + 2 chaplain, 50 crossbow
 46 cavalier, 1 ram, 78 levy + 2 magister, 1 ram, 34 sergeant + 2 chaplain, 24 crossbow | 46 cavalier`;
 
@@ -403,7 +403,7 @@ W.ir5 = `
 70 cavalier, 1 ram, 100 levy + 1 magister, 1 ram, 100 levy + 1 magister, 60 crossbow
 90 sergeant + 2 magister + 3 chaplain > 80 cavalier
 110 levy + 1 magister, 50 crossbow | 110 levy + 1 magister, 50 crossbow
-1 ram, 80 levy + 1 magister, 1 ram, 70 sergeant + 1 magister + 2 chaplain, 1 ram, 60 levy, 60 crossbow
+1 ram, 76 levy + 1 magister, 30 crossbow | 1 ram, 64 sergeant + 1 magister + 2 chaplain, 1 ram, 56 levy, 30 crossbow
 100 cavalier | 27 gryphon
 220 levy + 3 magister + 3 chaplain, 100 crossbow
 60 cavalier, 1 ram, 110 levy + 2 magister, 1 ram, 70 levy, 60 crossbow | 18 gryphon | 1 ram, 60 sergeant + 1 marshal + 1 magister + 2 chaplain`;

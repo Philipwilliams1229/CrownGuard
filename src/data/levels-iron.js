@@ -38,7 +38,7 @@ export const IRON_LEVELS = [
       {
         id: "kestrel", name: "Kestrel Head", realm: "kestrel", short: "Kestrel",
         // the Gryphon Marshal's level (art/briefs/mini-bosses.md): he leads the last wave, Hale rides along
-        window: { from: 12, to: 21, count: 25, waves: IW.kestrel, tough: 1.3, heroes: { n: 2, with: "hale" },
+        window: { from: 12, to: 21, count: 25, waves: IW.kestrel, tough: 1.38, heroes: { n: 2, with: "hale" },
           lieut: { type: "gryphonmarshal", guard: [["gryphon", 4, 900]] } }, gold: 800,
         weather: { kind: "storm", strength: 0.6 },
         blurb: "Gryphons come in off the strait on the sea wind, high over every knight you post. Moor a boat off the beach, and bring magic to pull them down.",
