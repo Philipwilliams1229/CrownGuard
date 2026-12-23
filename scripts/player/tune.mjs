@@ -14,7 +14,7 @@ import { pool } from "./pool.mjs";
 const args = process.argv.slice(2), after = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args[i + 1]; };
 // --chapter <id>: reads src/data/waves-<id>.js, which exports TEXT ({ levelId: "one line a wave" }). --start f.json: the saves
 // the chapter's first level begins on (campaign.mjs --end).
-const CH = after("chapter", "greenwood"), TEXT = await import(`../../src/data/waves-${CH}.js`).then((m) => m.TEXT);
+const CH = after("chapter", "greenwood"), { TEXT, PAY = 1 } = await import(`../../src/data/waves-${CH}.js`);
 const IDS = LEVELS.filter((l) => TEXT[l.id]).map((l) => l.id);
 const ids = IDS.slice(IDS.indexOf(after("from", IDS[0])), IDS.indexOf(after("to", IDS.at(-1))) + 1);
 const N = +after("players", 8), ROUNDS = +after("rounds", 7), FILE = after("saves");
@@ -50,7 +50,7 @@ for (const id of ids) {
     grown(x).forEach((w, i) => { base[i] = w; });
   }
   const text = () => base.map((w, i) => { const heads = w.reduce((s, [, n]) => s + n, 0); f[i] = Math.min(f[i], cap * (i === T - 1 ? 1.6 : 0.8 + 0.4 * i / T) / heads); return line(w.map(([t, n, p]) => [t, KEEP.has(t) ? n : round(n * f[i]), p])); });
-  const optsOf = (lines) => ({ levels: { [id]: { window: { ...lv.window, tough: +tough.toFixed(2), waves: lines.map(readWave) }, gold: lv.gold } } });
+  const optsOf = (lines) => ({ levels: { [id]: { window: { ...lv.window, tough: +tough.toFixed(2), waves: lines.map((l) => readWave(l, PAY)) }, gold: lv.gold } } });
   // how far down the road each wave should get (0 the wood, 1 the gate): further as the level goes on, the last furthest
   const ease = Math.min(1, AIM[id] / 7), deepT = base.map((_, i) => (i === T - 1 ? 0.88 : 0.66 + 0.16 * i / T) - 0.07 * (1 - ease));
   // (--tough 1.8 --toughest 4: where the hide starts and how far it may go; a later chapter's player is far stronger than its window)

@@ -88,7 +88,7 @@ W.hl2 = `
 156 ghoul
 188 skeleton + 34 bonearcher > 84 ghoul
 388 skeleton
-224 skeleton + 30 bonearcher > 5 wraith | 172 skeleton > 104 ghoul`;
+224 skeleton + 30 bonearcher > 4 wraith | 172 skeleton > 104 ghoul`;
 
 // 4. Bellmarsh: the first bells. A caller in the thick of the flood, and the flood has a source.
 W.bellmarsh = `
@@ -131,7 +131,7 @@ W.stillmere = `
 350 skeleton + 28 bonearcher
 9 crypt + 24 bonearcher > 118 skeleton
 134 ghoul
-136 skeleton + 1 gravecaller > 4 wraith
+136 skeleton + 1 gravecaller > 3 wraith
 11 crypt > 160 skeleton
 264 skeleton > 66 ghoul
 8 crypt + 20 bonearcher > 128 skeleton | 158 skeleton + 1 gravecaller > 100 ghoul`;
@@ -154,10 +154,10 @@ W.lanternfen = `
 18 ghast | 100 skeleton
 150 skeleton + 30 bonearcher > 68 ghoul
 9 crypt > 14 ghast
-11 ghast > 4 wraith | 120 skeleton
+16 ghast | 2 wraith, 120 skeleton
 206 ghoul
 308 skeleton + 1 gravecaller
-224 skeleton > 20 ghast | 184 skeleton + 24 bonearcher + 1 gravecaller > 7 wraith`;
+224 skeleton > 20 ghast | 184 skeleton + 24 bonearcher + 1 gravecaller > 5 wraith`;
 
 // 7. Abbeymere: the stitched dead. An amalgam is a wall that turns into ghouls.
 W.abbeymere = `
@@ -202,7 +202,7 @@ W.hl3 = `
 278 ghoul
 5 amalgam > 18 ghast | 148 skeleton
 224 skeleton + 38 bonearcher + 1 gravecaller
-18 ghast > 6 wraith | 176 skeleton
+18 ghast > 4 wraith | 176 skeleton
 390 skeleton
 12 crypt + 32 bonearcher > 142 ghoul
 164 skeleton > 26 ghast | 164 skeleton > 90 ghoul
@@ -222,14 +222,14 @@ W.drownholm = `
 7 crypt + 14 bonearcher
 164 skeleton > 10 ghast
 12 crypt
-4 wraith | 176 skeleton
+3 wraith | 176 skeleton
 10 crypt > 134 ghoul
 166 skeleton + 1 gravecaller | 112 skeleton
 18 crypt > 142 skeleton
 248 ghoul
 220 skeleton + 42 bonearcher
 14 crypt + 22 bonearcher > 148 ghoul
-18 ghast > 6 wraith | 160 skeleton
+18 ghast > 4 wraith | 160 skeleton
 318 skeleton + 1 gravecaller
 5 amalgam > 14 crypt | 148 ghoul
 272 skeleton > 136 ghoul
@@ -250,26 +250,26 @@ W.barrowdowns = `
 1 wight, 130 skeleton
 254 skeleton > 92 ghoul
 10 crypt + 30 bonearcher
-208 skeleton + 1 gravecaller > 5 wraith
+208 skeleton + 1 gravecaller > 3 wraith
 274 ghoul
 1 wight | 202 skeleton > 16 ghast
 416 skeleton
 12 crypt > 166 ghoul
 306 skeleton + 48 bonearcher + 1 gravecaller
-1 wight, 4 wraith | 126 ghoul
+1 wight, 3 wraith | 126 ghoul
 8 amalgam > 266 skeleton
 348 ghoul
 382 skeleton + 1 gravecaller > 20 ghast
 2 wight | 16 crypt > 144 skeleton
 436 skeleton + 32 bonearcher
 146 ghoul | 146 ghoul
-5 amalgam > 130 skeleton + 1 gravecaller > 5 wraith
+5 amalgam > 130 skeleton + 1 gravecaller > 3 wraith
 9 crypt + 20 bonearcher > 164 skeleton | 2 wight, 120 skeleton + 1 gravecaller > 98 ghoul`;
 
 // 11. The Cairnfields: every cairn a door. The bells ring in pairs.
 W.hl4 = `
 46 skeleton
-34 skeleton + 1 gravecaller
+44 skeleton > 8 ghoul
 38 ghoul
 94 skeleton + 16 bonearcher
 86 skeleton + 1 gravecaller
@@ -284,15 +284,15 @@ W.hl4 = `
 402 skeleton + 2 gravecaller
 16 crypt > 190 ghoul
 358 skeleton + 58 bonearcher
-1 wight, 5 wraith | 188 skeleton
+1 wight, 3 wraith | 188 skeleton
 204 skeleton + 2 gravecaller > 22 ghast
 286 ghoul
 9 crypt > 122 skeleton + 2 gravecaller
 474 skeleton
 7 amalgam > 164 ghoul | 164 skeleton + 1 gravecaller
 188 skeleton + 30 bonearcher + 2 gravecaller
-5 wraith > 114 ghoul | 134 skeleton
-150 skeleton + 2 gravecaller > 94 ghoul | 7 crypt > 150 skeleton + 2 gravecaller`;
+4 wraith > 114 ghoul | 134 skeleton
+140 skeleton + 2 gravecaller > 80 ghoul | 6 crypt > 130 skeleton + 1 gravecaller`;
 
 // 12. The Reedmaze: the slow tide. Amalgams wading, and everything quicker pouring round them.
 W.reedmaze = `
@@ -305,7 +305,7 @@ W.reedmaze = `
 112 ghoul
 14 ghast | 96 skeleton
 5 amalgam > 90 ghoul
-224 skeleton > 4 wraith
+224 skeleton > 3 wraith
 10 crypt + 24 bonearcher
 178 skeleton + 1 gravecaller > 108 ghoul
 11 amalgam
@@ -316,7 +316,7 @@ W.reedmaze = `
 300 skeleton + 46 bonearcher
 10 amalgam > 178 ghoul
 1 wight | 276 skeleton + 1 gravecaller
-14 ghast > 5 wraith | 158 ghoul
+14 ghast > 4 wraith | 158 ghoul
 400 skeleton + 28 bonearcher
 9 amalgam > 12 crypt
 180 skeleton + 2 gravecaller > 136 ghoul
@@ -347,7 +347,7 @@ W.lichgate = `
 456 skeleton + 42 bonearcher
 210 ghoul | 224 ghoul
 11 crypt > 132 skeleton + 1 gravecaller
-18 ghast > 5 wraith | 168 ghoul
+18 ghast > 4 wraith | 168 ghoul
 6 amalgam > 150 ghoul | 150 skeleton + 1 gravecaller > 16 ghast | 130 ghoul`;
 
 // 14. The Dead Weir: the last door. Every pair they have, one after another.
@@ -394,7 +394,7 @@ W.hl5 = `
 308 ghoul
 14 crypt > 164 skeleton + 1 gravecaller
 1 wight | 246 skeleton
-28 ghast > 8 wraith | 172 ghoul
+28 ghast > 5 wraith | 172 ghoul
 456 skeleton
 11 amalgam > 236 ghoul
 326 skeleton + 2 gravecaller
@@ -406,10 +406,13 @@ W.hl5 = `
 8 amalgam > 142 skeleton + 1 gravecaller > 94 ghoul
 216 ghoul | 216 ghoul
 13 crypt > 160 skeleton + 2 gravecaller
-20 ghast > 6 wraith | 178 skeleton
+20 ghast > 5 wraith | 178 skeleton
 318 skeleton + 22 bonearcher
 9 amalgam > 208 ghoul | 2 wight
 9 crypt + 18 bonearcher > 150 skeleton + 1 gravecaller | 5 amalgam > 130 ghoul | 2 wight, 150 skeleton > 16 ghast`;
 
+// what a head pays, as a share of its bounty's usual worth in a crowd (wave-lines.js payOf): keeps a level's purse where the old
+// random waves had it, though half as many again march (more would only make the player too rich, here and in the Iron Marches)
+export const PAY = 0.78;
 export const TEXT = W;
-export const HOLLOW_WAVES = Object.fromEntries(Object.entries(W).map(([id, t]) => [id, readWaves(t)]));
+export const HOLLOW_WAVES = Object.fromEntries(Object.entries(W).map(([id, t]) => [id, readWaves(t, PAY)]));

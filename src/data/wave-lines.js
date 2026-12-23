@@ -26,8 +26,9 @@ export const partsOf = (line) => line.split(/([,+>|])/).reduce((out, s, i, all) 
 }, []);
 export const lineOf = (parts) => parts.map((p) => `${p.how === "," ? "," : p.how ? ` ${p.how}` : ""}${p.how ? " " : ""}${p.n} ${p.t}${p.gap ? ` @${p.gap}` : ""}`).join("");
 // ...and as a wave: [["troll", 8, gap, pay], ...], each group's `how` beside it for marchOut (waves.js)
-export const readWave = (line) => {
-  const parts = partsOf(line), pay = payOf(parts.map((p) => [p.t, p.n]));
+// (`k`: a chapter of floods pays less a head, so three thousand Risen are worth what the old two thousand were)
+export const readWave = (line, k = 1) => {
+  const parts = partsOf(line), pay = payOf(parts.map((p) => [p.t, p.n])) * k;
   return parts.map((p) => Object.assign([p.t, p.n, p.gap ?? gapOf(p.t, p.n), pay], { how: p.how || "," }));
 };
-export const readWaves = (text) => text.trim().split("\n").map(readWave);
+export const readWaves = (text, k = 1) => text.trim().split("\n").map((l) => readWave(l, k));
