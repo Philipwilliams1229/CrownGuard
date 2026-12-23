@@ -94,5 +94,54 @@
   "cost": 4,
   "rotations": "shifted 45 deg: label south = true SE (the still), label south-west = true S, label north-east = true N, label south-east = true E",
   "weak": "stray thin grey lines float above the banner on most non-SE rotations (erase by script)"
+ },
+ "take2": {
+  "file": "pass5/marshal-take2.png",
+  "raw": "pass5/marshal-take2-raw.png",
+  "lineup": "pass5/marshal-take2-lineup.png",
+  "head": "pass5/marshal-take2-head.png (marshal-B head | take 2 head, 6x)",
+  "cost": 36,
+  "steps": [
+   {
+    "what": "fresh design, create_image_pro_flash 208x208, style image marshal-B.png, seed 11 (picked)",
+    "job_id": "bf977a7d-83c8-435e-b157-2dec117f0609",
+    "image_id": "7cb392e3-06d8-52ad-bcb7-68880300f2a4",
+    "cost": 6
+   },
+   {
+    "what": "second fresh design, same style, seed 29, bulkier, round helm (not picked)",
+    "job_id": "f5b17537-b705-4b25-be16-0f00c0616c2f",
+    "image_id": "9ee6a657-957d-5ba5-b317-a1b6d2311d5f",
+    "cost": 6
+   },
+   {
+    "what": "both came out ~150 px tall; edit_image_pro_flash reference mode: source = the try scaled x0.61 nearest-neighbour (size guide), reference = the full try",
+    "picked_job": "20c01549-fd27-4e94-8569-1d5b297a62f2",
+    "alt_job": "62f6d2b4-e7b3-4bc5-ac87-ce0e955801f9",
+    "cost": 12
+   },
+   {
+    "what": "inpaint_image_pro_flash rect x102 y110 w22 h22 on the helm's lower half, prow jaw; seed 3 picked, seed 7 not",
+    "picked_job": "fe9e8e45-bd64-4940-a8ac-c438526301ea",
+    "alt_job": "85f7923e-1dbe-4ac4-a4e8-0acd96208560",
+    "cost": 12
+   },
+   {
+    "what": "free script (scratchpad r5take2/jaw.py): the helm's lower back cut on a diagonal (x106-114, y119-127) to dark red, a black outline and a grey steel rim along it, the front tip one px lower; then army.py (raw = PixelLab's inpaint result before the script)"
+   }
+  ],
+  "height_man": 93,
+  "height_total": 121,
+  "aldric": 60,
+  "canvas": [
+   208,
+   208
+  ],
+  "bbox": [
+   77,
+   79,
+   131,
+   200
+  ]
  }
 }
