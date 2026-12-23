@@ -187,7 +187,11 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // (a flier drawn from the front and behind, e.g. the dragon and the gryphon, shows them flying down / up the screen too)
   const viewed = !!PIX[skin]?.views;
   if (rsheet === "walk") { pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id); if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), (airborne && !viewed) || e.swimming ? 0 : heading);
-    const cf = castFrame(skin, e, tms); if (cf >= 0) { ps = "clip:" + marchSheet(skin, e, tms); pf = cf; } }   // a sheet foe's cast plays once across its window
+    const cf = castFrame(skin, e, tms); if (cf >= 0) {   // a sheet foe's cast plays once across its window
+      const cn = marchSheet(skin, e, tms), wv = (!def.fly || viewed) ? vertSheet(skin, "walk", (airborne && !viewed) || e.swimming ? 0 : heading) : "walk";
+      const vs = wv === "walkFront" ? "clipFront:" : wv === "walkBack" ? "clipBack:" : "";
+      const vf = vs && PIX[skin].views?.[vs === "clipFront:" ? "front" : "back"];
+      ps = vf && vf.CLIPS[cn] ? vs + cn : "clip:" + cn; pf = cf; } }   // (seen from the front or behind when the view has the cast)
   else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
   // an archer standing to shoot (engine: e.aiming with time left to stand) draws and looses on his own shot clock
   if (rsheet === "walk" && PIX[skin]?.shoots && e.aiming && !(e.pauseLeft <= 0)) { ps = ps === "walkFront" ? "shootFront" : ps === "walkBack" ? "shootBack" : "atk"; pf = atkFrac(skin, e.rangedCd, e.rangedRate); }
