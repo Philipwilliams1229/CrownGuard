@@ -334,6 +334,21 @@ and 37); the shared account fell to 306 and no job was started after that.
 - Measure height against the HEROES in the same switch state (rigFrame walk 0, `?oldheroes=1` for the old): the whole
   new set grew ~10% together, so a foe ~10% taller than its old sculpt is in proportion.
 
+### Crisp stills into moving clips (Greenwood troll and orc, 2026-12-23)
+
+- The crisp `edit_image_pro_flash` pass works per VIEW (side, south, north), 5-6 generations each, two seeds a view at most.
+  Name the tones ("exactly four flat tones, pale lit tone on the upper left of each muscle"); "no speckles, no noise" stops
+  the pale confetti the first wording gave the troll.
+- Then put every view and frame on ONE set of hard ramps by script (`art/hordes/greenwood/scripts/crisp_pal.py`: colour class
+  first, then nearest brightness): it keeps the views the same green and stops frames going soft again.
+- Animate with `pixminimax`, `custom_start_frame` AND `end_frame` = the crisp still: 1 generation a clip, stays crisp, loops.
+  skeleton-v3 can't take a custom still.
+- Prompts that worked: toward us "one foot is always on the ground, he never jumps" (else he hops); from behind "the weapon
+  stays hidden in front of his body"; side "his near fist grips the handle the whole time" (else it changes hands); an
+  overhead blow "sideways past his hip and up over his near shoulder" (else the weapon crosses his face). Dust and streaks
+  come anyway: drop the smear frame, remove loose pieces by script.
+- Look at where the EYE sits before painting it: find the dark brow line and paint under it, never off one matched patch.
+
 ### Redrawing a foe bigger (Greenwood, 2026-12-23)
 - PixelLab copies the STYLE IMAGE's figure size more than the canvas: the approved picture as style image gave 59-65 px on
   any canvas (80-96). What worked for the brutes: the first good try (approved design, ~60 px) trimmed and used as the

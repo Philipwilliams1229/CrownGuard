@@ -41,18 +41,18 @@ FOES = [
    "Mends 5 health a second, so it has to be burst down rather than worn down.",
    "Hits a knight hard: 38 a blow every 1.1 s. Reaching the gate costs 3 lives; killing it pays 26 gold.",
    "A necromancer can raise a fallen troll at full strength."],
-  "Redrawn from the approved troll, not enlarged: about 92 art px tall (1.5 times Ysolde), built like a giant (small head sunk between the shoulders, long arms, pot belly, short legs).",
-  ["From the front his legs move only a little.",
+  "About 92 art px tall (1.5 times Ysolde), built like a giant (small head sunk between the shoulders, long arms, pot belly, short legs).",
+  ["From behind you see only the end of the club's handle.",
    "A knight standing just behind him is partly hidden by his body (the game draws whoever is nearer the bottom in front)."],
-  "Fixed after your note: his yellow eye sits under his brow now, not on his forehead (walk and attack); the near foot is one solid foot in both; the attack is a new one: he lifts the club to his shoulder, raises it and slams it down, and it never crosses his face."),
- ("orc", "Orc", 1000, list(range(1, 10)),
+  "New: redrawn crisp, the way you liked the frost giant: hard-edged muscle, warts and a scar, separate locks of hair, wood grain in the club. Your three notes are in it: yellow eyes where eyes belong, solid feet, and a new attack where the club swings back past his hip, up and down, never across his face. All three walks are new too, and he really lifts his feet now."),
+ ("orc", "Orc", 1000, None,
   ["A heavy bruiser with a big pool of health: 118 before the wave's scaling, no armour, walks at 62.",
    "22 a blow every 0.9 s; reaching the gate costs 2 lives; killing it pays 10 gold.",
    "A necromancer can raise a fallen orc at full strength."],
-  "Redrawn from the orc you approved: about 70 art px to the top of the hair and clearly wider than a hero (51-63 px against Ysolde's 44).",
-  ["Plainer than the approved picture: fewer straps and bracer details, a bigger fur collar, the head sunk deeper, the axe hanging lower at his side.",
-   "Attack frame 4: the raised axe head is faint. The first stored attack frame (the axe smudged over his face) is left out of the loop.",
-   "His eyes are painted in by script (PixelLab drew one dull pixel); they read faintly at 1x."]),
+  "About 70 art px to the top of the hair and clearly wider than a hero.",
+  ["In the attack he takes the axe in both hands for the swing, and for a moment his far shoulder covers his chin.",
+   "His side-view eye is two amber pixels: easy to miss at game size."],
+  "New: redrawn crisp like the troll: ragged fur collar, hard-edged muscle, stitched straps, a bright notched axe. All his moves are new, and the axe never crosses his face."),
  ("armored", "Ironclad", 900, list(range(1, 10)),
   ["The orc's build in riveted plate: 185 health before the wave's scaling, walks at 47.",
    "Armour 42%: much of every physical blow (arrows, stones, steel) is lost against it; magic ignores its armour.",
@@ -73,17 +73,18 @@ figcaption{font-size:13px;color:#b8b2a0}.weak{color:#f09a7a}ul{margin:4px 0 0 18
 </style></head><body>
 <h1>The Greenwood's big foes: before | after</h1>
 <p>Your call: "I like that some enemies are big ... Its actually cool that they are bigger than the heroes." The troll, the orc
-and the Ironclad were redrawn bigger in PixelLab from their approved designs (not enlarged). Each line-up stands Ysolde and a
+and the Ironclad were redrawn bigger in PixelLab from their approved designs (not enlarged); the troll and the orc were then redrawn again to bring back the crisp pixel look. Each line-up stands Ysolde and a
 goblin beside the foe, everyone at the same scale (3x). They are in the game on the Greenwood branch; nothing else about them
 changed (health, speed, reach: the same).</p>"""]
 for key, name, ms, order, does, what, weak, *fixed in FOES:
     big, old = f"{G}/{key}-big", f"{G}/{key}"
+    smooth = [f"{big}-smooth/walk/south-east/frame_000.png"] if os.path.isdir(big + "-smooth") else []
     html.append(f"""<section class=card><h2>{name}</h2><p>{what}</p>{''.join(f'<p><b>{t}</b></p>' for t in fixed)}
 <h3>What it does in the game</h3><ul>{''.join(f'<li>{t}</li>' for t in does)}</ul>
-<h3>Before | after (Ysolde, goblin, before, after)</h3>
-<figure><img src="{lineup([YS, GOB, old + '/walk/south-east/frame_000.png', big + '/walk/south-east/frame_000.png'])}">
+<h3>{"Ysolde, goblin, the first small one, the big smooth one, NOW" if smooth else "Before | after (Ysolde, goblin, before, after)"}</h3>
+<figure><img src="{lineup([YS, GOB, old + '/walk/south-east/frame_000.png'] + smooth + [big + '/walk/south-east/frame_000.png'])}">
 <figcaption>Ysolde {h(YS)} px · goblin {h(GOB)} · before {h(old + '/walk/south-east/frame_000.png')} · after {h(big + '/walk/south-east/frame_000.png')} (tallest pixel, weapon included)</figcaption></figure>
-<h3>After, moving</h3>
+<h3>{"NOW" if smooth else "After"}, moving</h3>
 <figure><img src="{loop(big + '/walk/south-east', ms=ms)}"><figcaption>walk, side</figcaption></figure>
 <figure><img src="{loop(big + '/walk/south', ms=ms)}"><figcaption>walk, toward us</figcaption></figure>
 <figure><img src="{loop(big + '/walk/north', ms=ms)}"><figcaption>walk, away</figcaption></figure>

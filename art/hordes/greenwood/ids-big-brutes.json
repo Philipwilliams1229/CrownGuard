@@ -1,20 +1,119 @@
 {
- "orc-big": {"character_id": "3be21ccb-d26c-400a-98c9-386bda2d1314", "canvas": [88, 88], "height_side": 75, "height_side_body": 70, "cost": 6,
-   "style_image": "orc-big-try1's south-east, trimmed (43x60): the approved orc-A as style gave 59-65 px on any canvas",
-   "prompt": "A huge brutish orc warrior, wider than tall: massive hunched shoulders and arms, short thick legs, small head sunk low into a plain thick cream-white fur collar ... no skulls, no spikes, no shoulder armour ... great bearded steel axe forward and low in his near right fist ... feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."},
- "orc-big-try1": {"character_id": "88459491-4603-43d8-9361-6a7697a96211", "canvas": [80, 80], "height": 60, "cost": 6, "note": "style = approved orc-A; good design, too short"},
- "orc-big-try2": {"character_id": "a1ccbcb6-f111-46ee-a8b1-a0c245d22efa", "canvas": [92, 92], "height": 65, "cost": 7, "note": "added a skull and a spiked pauldron"},
- "orc-big-try3": {"character_id": "02b29ff6-277f-4068-8e6a-283ce9df5031", "canvas": [96, 96], "height": 59, "cost": 7, "note": "smaller on a bigger canvas"},
- "orc-big walk": {"group": "94a8854c-2495-4cbb-b6d1-bec5b1ea6437", "cost": 9},
- "orc-big attack": {"group": "606ebbc6-a57c-4037-afd5-c03871c36946", "cost": 3},
- "armored-big": {"character_id": "d79d7a65-7224-4caf-9a41-bb6b0c2ba1b4", "canvas": [88, 88], "height_side": 70, "cost": 6,
-   "style_image": "armored-big-try1's south-east, trimmed (52x64)",
-   "prompt": "A huge brutish orc in crude dark steel plate armour, wider than tall ... low rounded iron pot helm with a T-shaped face slot where small bright amber-yellow eyes glow ... lapped riveted pauldrons with short spikes ... tassets over a hanging dark red cloth ... dark iron kite shield on his far left arm ... heavy steel falchion forward and low in his near right fist ... feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."},
- "armored-big-try1": {"character_id": "a79b30a3-50e0-4513-98e5-e3e693d94f6a", "canvas": [80, 80], "height": 64, "cost": 6, "note": "style = approved armored-A; good, 2 px short"},
- "armored-big-try2": {"character_id": "392eb5a9-ba2a-4920-a189-5e0e398e1656", "canvas": [88, 88], "height": 61, "cost": 6},
- "armored-big-try3": {"character_id": "71152db0-bc99-4e35-9598-95985b49be50", "canvas": [92, 92], "height": 62, "cost": 7, "note": "lost the pot helm"},
- "armored-big walk": {"group": "31283469-d86f-4f29-ad45-b1f8e5038790", "cost": 9},
- "armored-big attack": {"group": "e41c9fc6-7d4b-4542-805f-278165244476", "cost": 3, "note": "slash"},
- "armored-big attack re-roll": {"group": "c4f0e490-dffb-45c9-a5bb-fe720cf48ecd", "cost": 3, "note": "chop: blade a stub in the wind-up and broken into debris at the blow; deleted, the first roll kept"},
- "totals": {"orc": 38, "armored": 40}
+ "orc-big": {
+  "character_id": "3be21ccb-d26c-400a-98c9-386bda2d1314",
+  "canvas": [
+   88,
+   88
+  ],
+  "height_side": 75,
+  "height_side_body": 70,
+  "cost": 6,
+  "style_image": "orc-big-try1's south-east, trimmed (43x60): the approved orc-A as style gave 59-65 px on any canvas",
+  "prompt": "A huge brutish orc warrior, wider than tall: massive hunched shoulders and arms, short thick legs, small head sunk low into a plain thick cream-white fur collar ... no skulls, no spikes, no shoulder armour ... great bearded steel axe forward and low in his near right fist ... feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "orc-big-try1": {
+  "character_id": "88459491-4603-43d8-9361-6a7697a96211",
+  "canvas": [
+   80,
+   80
+  ],
+  "height": 60,
+  "cost": 6,
+  "note": "style = approved orc-A; good design, too short"
+ },
+ "orc-big-try2": {
+  "character_id": "a1ccbcb6-f111-46ee-a8b1-a0c245d22efa",
+  "canvas": [
+   92,
+   92
+  ],
+  "height": 65,
+  "cost": 7,
+  "note": "added a skull and a spiked pauldron"
+ },
+ "orc-big-try3": {
+  "character_id": "02b29ff6-277f-4068-8e6a-283ce9df5031",
+  "canvas": [
+   96,
+   96
+  ],
+  "height": 59,
+  "cost": 7,
+  "note": "smaller on a bigger canvas"
+ },
+ "orc-big walk": {
+  "group": "94a8854c-2495-4cbb-b6d1-bec5b1ea6437",
+  "cost": 9
+ },
+ "orc-big attack": {
+  "group": "606ebbc6-a57c-4037-afd5-c03871c36946",
+  "cost": 3
+ },
+ "armored-big": {
+  "character_id": "d79d7a65-7224-4caf-9a41-bb6b0c2ba1b4",
+  "canvas": [
+   88,
+   88
+  ],
+  "height_side": 70,
+  "cost": 6,
+  "style_image": "armored-big-try1's south-east, trimmed (52x64)",
+  "prompt": "A huge brutish orc in crude dark steel plate armour, wider than tall ... low rounded iron pot helm with a T-shaped face slot where small bright amber-yellow eyes glow ... lapped riveted pauldrons with short spikes ... tassets over a hanging dark red cloth ... dark iron kite shield on his far left arm ... heavy steel falchion forward and low in his near right fist ... feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "armored-big-try1": {
+  "character_id": "a79b30a3-50e0-4513-98e5-e3e693d94f6a",
+  "canvas": [
+   80,
+   80
+  ],
+  "height": 64,
+  "cost": 6,
+  "note": "style = approved armored-A; good, 2 px short"
+ },
+ "armored-big-try2": {
+  "character_id": "392eb5a9-ba2a-4920-a189-5e0e398e1656",
+  "canvas": [
+   88,
+   88
+  ],
+  "height": 61,
+  "cost": 6
+ },
+ "armored-big-try3": {
+  "character_id": "71152db0-bc99-4e35-9598-95985b49be50",
+  "canvas": [
+   92,
+   92
+  ],
+  "height": 62,
+  "cost": 7,
+  "note": "lost the pot helm"
+ },
+ "armored-big walk": {
+  "group": "31283469-d86f-4f29-ad45-b1f8e5038790",
+  "cost": 9
+ },
+ "armored-big attack": {
+  "group": "e41c9fc6-7d4b-4542-805f-278165244476",
+  "cost": 3,
+  "note": "slash"
+ },
+ "armored-big attack re-roll": {
+  "group": "c4f0e490-dffb-45c9-a5bb-fe720cf48ecd",
+  "cost": 3,
+  "note": "chop: blade a stub in the wind-up and broken into debris at the blow; deleted, the first roll kept"
+ },
+ "totals": {
+  "orc": 38,
+  "armored": 40
+ },
+ "orc crisp": {
+  "stills (edit_image_pro_flash)": {
+   "south-east": "0b4662e3 seed 1",
+   "south": "1ca9aafd",
+   "north": "283fb781"
+  },
+  "clips": "frames/orc-big/manifest.json",
+  "cost": "~28 with rolls"
+ }
 }

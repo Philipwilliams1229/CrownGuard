@@ -1,35 +1,11 @@
 {
  "character_id": "3be21ccb-d26c-400a-98c9-386bda2d1314",
- "clips": {
-  "walk": {
-   "dirs": [
-    "south-east",
-    "south",
-    "north"
-   ],
-   "ms": 900,
-   "group": "94a8854c-2495-4cbb-b6d1-bec5b1ea6437"
-  },
-  "attack": {
-   "dirs": [
-    "south-east"
-   ],
-   "ms": 1000,
-   "group": "606ebbc6-a57c-4037-afd5-c03871c36946",
-   "hit": 6,
-   "frames": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9
-   ],
-   "note": "frame_000 dropped (the axe is a grey smudge over his face there); hit 6 = stored frame_006, index 5 in the played order"
-  }
+ "how": "The smooth big still, each view, through edit_image_pro_flash with the crisp wording (art/briefs/pixellab-hordes.md, 'Big figures must stay crisp'); put on its own hard ramps (scripts/crisp_pal.py); animated by pixminimax from the still to itself; dust and streaks removed, clips lined up (scripts/crisp-build.py). The smooth version: frames/orc-big-smooth.",
+ "groups": {
+  "walk south-east": "3991d7a0 (c-walk-se2)",
+  "walk south": "fdf62727 (c-walk-s2)",
+  "walk north": "8f43e363 (c-walk-n)",
+  "attack": "8d42d1da (c-atk3) frames 0, 2, 3 then d7c4fbf2 (c-atk2) frames 3, 5, 7-11"
  },
- "note": "Amber eyes painted by script (scripts/orc-big-eyes.py) on walk south-east, walk south and attack (not attack frame 4, where the face is hidden); PixelLab's frames as generated are in orig/."
+ "hit": 5
 }
