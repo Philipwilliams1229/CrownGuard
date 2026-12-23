@@ -28,11 +28,11 @@ The "after" columns were run before the last trim of three drake lines (Skaldhol
 Heads over the chapter: 25,843 -> 35,460. Ice drakes among them: 4,043 -> 1,031.
 
 ## What was wrong
-1. **Two waves were the whole difficulty, and both were ice drakes.** Script wave 15 (17 huscarls, 3 seers, 18 drakes, 12 berserkers) and generated wave 26 (78 drakes and a few riders) came round again on level after level: Saltreach 13 and 20,
+1. **Two waves were the whole difficulty, and both were ice drakes.** Script wave 15 (17 huscarls, 3 seers, 18 drakes, 12 berserkers) and generated wave 20 (78 drakes and a few riders) came round again on level after level: Saltreach 13 and 20,
    Glacier Foot 15 and 22, Runestead 12 and 19, Drakesfell 10 and 17, Frostmere 10 and 16, Bergwater 14, Kraken Firth 13, Skaldhold 7, 9 and 12, the Jarl's Fjord 12. Even the strong player with 26 halls lost every level from Glacier Foot on.
    The proof: on Frostmere, with the drakes made harmless and nothing else changed, the same strong player won with every heart; with the huscarls thinned instead he still lost.
 2. **Everything else was thin.** Outside those waves most were 20 to 60 foes, fewer than the Greenwood's last levels.
-3. **Repeats and random waves:** a level's waves came in identical pairs, and most waves after the script's 18th were generated.
+3. **Repeats and random waves:** a level's waves came in identical pairs, and a long level's last waves were generated ones.
 4. Mail in the first three waves is a wall of its own: the starting purse buys about four halls, and 16 huscarls walk through them.
 
 ## What each level is now
@@ -60,7 +60,7 @@ A new mark, `~`: `30 huscarl > 60 thrall ~ 20 thrall ~ 4 huscarl` puts the last 
 about, odd and even waves. One ship a wave (as before); a board without a beach gets none (`lint.mjs` says so). The next-wave preview shows the ship as it did.
 
 ## Every number changed
-- Waves: all 330 written by hand (`src/data/waves-rime.js`). `push: 1.2` on Glacier Foot removed (it no longer did anything).
+- Waves: all 345 written by hand (`src/data/waves-rime.js`). `push: 1.2` on Glacier Foot removed (it no longer did anything).
 - `tough` (the last wave's extra hide, eased in over the level), 1 -> Frostwake 1.9, Ice-Fjord 2.15, Skerry Way 1.35, Whalebone 1.75, Wolfsound 1.65, Seal Rocks 1.75, Saltreach 1.5, Glacier Foot 2.0, Runestead 1.95, Drakesfell 1.4, Frostmere 1.4, Bergwater 1.3, Kraken Firth 1.42, Skaldhold 1.35, the Jarl's Fjord 1.55.
 - **No foe's numbers, no starting gold, no window, no hall, hero, castle work or price was changed.**
 
@@ -77,7 +77,7 @@ about, odd and even waves. One ship a wave (as before); a board without a beach 
 ## Outside this lane: measured, for the owner to decide
 - **Trapsmith and Catapult do 83% of an ordinary player's damage in this chapter** (46% and 37%; Archer 10%, everything else 7%). It was 71% before. Part of that is the player's own taste, part is real: nothing on the ground resists a blast or avoids a trap. The Tusker (below) is meant for exactly this.
 - **The strong player still loses almost nothing** (26 halls). The same finding as in the Greenwood, and waves do not fix it: a limit or a rising price on the number of halls would.
-- **Gold home from the Jarl's Fjord is about 6,300**, four times any other level here: with 30 waves he runs out of things to buy at 13 halls.
+- **Gold home from the Jarl's Fjord is about 6,300**, three times any other level here: with 30 waves he runs out of things to buy at 13 halls.
 
 ## The ice drake: replace him? (the owner, 2026-12-23: "I want to replace the ice drakes with something else anyways")
 The numbers agree with the owner. But the chapter needs SOMETHING in the air: Falconry is learned at Whalebone, and with no flier an Archer hall has little to do that a Catapult doesn't do better. Suggestions, best first:
@@ -85,7 +85,7 @@ The numbers agree with the owner. But the chapter needs SOMETHING in the air: Fa
    same Archer hall, but WHERE it stands matters. She suits the clans better than a dragon does, and the engine already has most of it (riders who drop from a fallen gryphon).
 2. **Ravens: a black cloud of them**, 30 to 80, hp about 25, fast, one heart each two birds. They die to anything that shoots up, so they punish having nothing rather than not having enough. Cheap to draw. Good beside the Valkyrie: the ravens come first and draw the arrows.
 3. **The Frost Owl: big, white, silent.** Halls only see it from two thirds of their reach. Simple to understand, but it is the drake's role again with a twist.
-To swap: every drake is a separate group in `waves-rime.js` (1031 heads in 57 places), so a new flier is one word a line plus one tuning run. The other two foes designed in this pass are the Harpooner and the Tusker: `art/briefs/rime-new-foes.md`.
+To swap: every drake is a separate group in `waves-rime.js` (1031 heads in about 55 places), so a new flier is one word a line plus one tuning run. The other two foes designed in this pass are the Harpooner and the Tusker: `art/briefs/rime-new-foes.md`.
 
 ## Weak or unproven
 - The player never builds a Covert (the natural answer to seers) and never fires on a ship on purpose: a person does better against both. No ship was looked at being sunk.
