@@ -18,72 +18,72 @@ const W = {};
 
 // 1. The King's Road: shields up, in step. Levies, their crossbows, the first few suits of plate.
 W.ir1 = `
+10 levy
 12 levy
-16 levy
-16 levy, 6 crossbow
-28 levy
-5 sergeant > 16 levy
+12 levy, 5 crossbow
+22 levy
+5 sergeant > 14 levy
 26 levy | 26 levy
-22 crossbow
-52 levy, 12 crossbow
-14 sergeant
-40 levy, 22 crossbow
-12 sergeant > 48 levy
-80 levy
-40 levy, 14 crossbow | 40 levy
-24 sergeant, 20 crossbow
-18 sergeant > 64 levy
-56 levy, 36 crossbow
-84 levy | 34 crossbow
-36 sergeant
-100 levy, 26 crossbow
-26 sergeant > 70 levy, 22 crossbow | 60 levy`;
+26 crossbow
+50 levy, 12 crossbow
+16 sergeant
+46 levy, 26 crossbow
+14 sergeant > 58 levy
+104 levy
+64 levy, 22 crossbow | 64 levy
+36 sergeant, 30 crossbow
+30 sergeant > 104 levy
+106 levy, 68 crossbow
+160 levy | 64 crossbow
+68 sergeant
+190 levy, 50 crossbow
+50 sergeant > 134 levy, 42 crossbow | 114 levy`;
 
 // 2. The Muster: the drill field. The first horse, the first wings, a few and then a charge.
 W.muster = `
-24 levy
-27 levy, 8 crossbow
-5 cavalier
-11 cavalier, 24 levy
+18 levy
+20 levy, 6 crossbow
+4 cavalier
+8 cavalier, 18 levy
 2 gryphon
-40 levy > 8 cavalier
-16 sergeant
-19 cavalier
-4 gryphon, 32 levy
-24 crossbow > 14 cavalier
-65 levy, 14 crossbow
-19 sergeant > 4 gryphon
-27 cavalier | 19 cavalier
-68 levy > 5 gryphon
-22 cavalier, 19 sergeant
-81 levy, 27 crossbow
-7 gryphon | 7 gryphon
-35 cavalier, 54 levy
-27 sergeant > 81 levy
-30 cavalier, 73 levy, 19 crossbow | 7 gryphon`;
+30 levy > 6 cavalier
+18 sergeant
+18 cavalier
+4 gryphon, 36 levy
+30 crossbow > 18 cavalier
+74 levy, 16 crossbow
+24 sergeant > 5 gryphon
+32 cavalier | 22 cavalier
+80 levy > 6 gryphon
+28 cavalier, 24 sergeant
+114 levy, 38 crossbow
+11 gryphon | 11 gryphon
+54 cavalier, 84 levy
+50 sergeant > 148 levy
+52 cavalier, 126 levy, 32 crossbow | 12 gryphon`;
 
 // 3. Stonewatch: bows that outrange your knights, and the first Aegis Magister inside their column.
 W.ir2 = `
-24 levy, 8 crossbow
-22 crossbow
-35 levy + 1 magister
-14 sergeant, 16 crossbow
-16 cavalier, 19 levy
-30 levy, 30 crossbow
-4 gryphon, 22 levy
-54 levy + 1 magister, 14 crossbow
-46 crossbow
-19 sergeant > 19 cavalier
-7 gryphon
-68 levy + 1 magister, 24 crossbow
-27 cavalier, 38 crossbow
-24 sergeant + 1 magister
-59 crossbow | 6 gryphon
+18 levy, 6 crossbow
+16 crossbow
+26 levy + 1 magister
+11 sergeant, 12 crossbow
+12 cavalier, 14 levy
+28 levy, 28 crossbow
+4 gryphon, 20 levy
+60 levy + 1 magister, 16 crossbow
+62 crossbow
+22 sergeant > 22 cavalier
+9 gryphon
 86 levy + 1 magister, 30 crossbow
-22 sergeant > 81 levy
-35 cavalier | 54 crossbow
-8 gryphon, 68 levy + 1 magister
-27 cavalier, 24 sergeant + 1 magister > 81 levy, 46 crossbow`;
+30 cavalier, 44 crossbow
+38 sergeant + 1 magister
+80 crossbow | 8 gryphon
+116 levy + 1 magister, 40 crossbow
+36 sergeant > 134 levy
+48 cavalier | 72 crossbow
+11 gryphon, 90 levy + 1 magister
+34 cavalier, 30 sergeant + 1 magister > 102 levy, 58 crossbow`;
 
 // 4. Brinewick: the field chaplains, praying over plate. The first siege ram rolls down the sea-dyke at the fifteenth.
 W.brinewick = `
