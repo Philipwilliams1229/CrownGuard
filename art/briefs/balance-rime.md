@@ -108,6 +108,6 @@ take a two-beach board's strands turn about). No foe's numbers or gold changed, 
 Pending the owner's play.
 
 ## Fire, and the 15% blizzard (2026-12-23, owner)
-`fireBane` 1.5 on every raider and longship; every blizzard cuts reach by 15% at its height (was 7-20% by strength). Eight ordinary players, up to four tries: first tries won 101 -> 109 of 120, nobody stopped
+`fireBane` 1.5 (cut to 1.25 the same evening on the owner's word; not replayed) on every raider and longship; every blizzard cuts reach by 15% at its height (was 7-20% by strength). Eight ordinary players, up to four tries: first tries won 101 -> 109 of 120, nobody stopped
 (Bergwater, Rimewater 12: 4 of 8, now the hardest; Drakesfell, Rimewater 10: 5 of 8). A fire-leaning mix, 12 first tries, old -> new: Frostmere (11) 7 -> 8, Bergwater (12) 6 -> 7: small. Only archers, knights, mages and
 Bladewheels on Frostmere: 0 of 8 before and after, 1 of 8 at x2, 3 of 8 at x2.5; most fall at waves 10 and 15 (berserkers, then 56 shielded Huscarls).
