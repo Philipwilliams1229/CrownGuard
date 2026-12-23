@@ -42,7 +42,8 @@
    ],
    "ms": 800,
    "count": 1,
-   "group": "edit_image_pro_flash 45594a01 (still, for the death crumble); south edit_image_pro_flash a1e1ad4f (rider removed from front-small; the lance stub left below the left saddle cloth erased by script, raw/stills/riderless-front-raw.png is the untouched edit), north 616f6770 (from back-small)"
+   "group": "edit_image_pro_flash 45594a01 (still, for the death crumble); south edit_image_pro_flash a1e1ad4f (rider removed from front-small; the lance stub left below the left saddle cloth erased by script, raw/stills/riderless-front-raw.png is the untouched edit), north 616f6770 (from back-small)",
+   "fix_south": "scripts/fix-gryphon-south-cloths.py (cloths as above) then scripts/fix-gryphon-riderless-plate.py (the forehead plate copied from fly2/south frame 0, lined up on the beak); original in riderless-orig/south. riderless/east and /north checked: same collar and straps as fly/east and fly2/north, unchanged"
   },
   "fly2": {
    "dirs": [
@@ -52,7 +53,8 @@
    "ms": 800,
    "count": 8,
    "group": "round 5 scale fix: smaller front / back stills (raw/stills/front-small.png 27d876fe, back-small.png 97e388f0: edit_image_pro_flash reference mode, source = the old still scaled 0.78 as a guide, reference = the old still) then pixminimax 73a45249 (south), eb6c34ae (north), first and last frame pinned to the small still, frames 1-8. Same colours as raw: no recolour.",
-   "note": "replaces fly/south|north in the game; widest frame 99 / 96 px against the side 95; body height 59-67 / 53-62 against the side 58-74"
+   "note": "replaces fly/south|north in the game; widest frame 99 / 96 px against the side 95; body height 59-67 / 53-62 against the side 58-74",
+   "fix_south": "scripts/fix-gryphon-south-cloths.py ... helm (owner: no tower emblems toward us: each saddle cloth a narrow edge-on strip, the body filled in behind; the skull-like helm recoloured to steel with a visor slit); originals in fly2-orig/south"
   }
  }
 }

@@ -40,18 +40,18 @@ S = []
 S.append(pair("3. The gryphon knight's size",
   "From the front and behind, the gryphon read bigger than its side (wings 110-116 px wide against the side's 95). Redrawn at the side's size; the side is unchanged, as you asked (riders the size of normal troops).",
   [cell(clip("gryphon", "fly/east", 800), "side"), cell(clip("gryphon", "fly/south", 800), "toward us (old, too big)"), cell(clip("gryphon", "fly/north", 800), "away (old, too big)")],
-  [cell(clip("gryphon", "fly/east", 800), "side (unchanged)"), cell(clip("gryphon", "fly2/south", 800), "toward us (new)"), cell(clip("gryphon", "fly2/north", 800), "away (new)")],
-  "the rider's helm comes out paler from the front, and his lance is a short grey shaft."))
+  [cell(clip("gryphon", "fly/east", 800), "side (unchanged)"), cell(clip("gryphon", "fly2-orig/south", 800), "toward us, your first look"), cell(clip("gryphon", "fly2/south", 800), "toward us (fixed)"), cell(clip("gryphon", "fly2/north", 800), "away (new)")],
+  "Your note: hide the tower emblems from the front. Now the saddle cloths are seen edge-on (narrow red strips, no tower). We also fixed one thing you didn't ask for: from the front the knight's helm read as a skull, so it is the side view's steel helm with a visor slit now (say if you'd rather keep it). Weak: the strips read as a dark red edge at true size; the visor slit is short in a couple of frames."))
 S.append(pair("4. The riderless gryphon (when its knight rolls clear)",
   "Now side-on in every heading; after: front and back at the new size.",
   [cell(clip("gryphon", "riderless/east", 800), "side, also used up and down")],
-  [cell(clip("gryphon", "riderless/east", 800), "side"), cell(clip("gryphon", "riderless/south", 800), "toward us (new)"), cell(clip("gryphon", "riderless/north", 800), "away (new)")]))
+  [cell(clip("gryphon", "riderless/east", 800), "side"), cell(clip("gryphon", "riderless-orig/south", 800), "toward us, your first look"), cell(clip("gryphon", "riderless/south", 800), "toward us (fixed: head plate back, cloths edge-on)"), cell(clip("gryphon", "riderless/north", 800), "away (new)")]))
 V = {"east": "side", "south": "toward us", "north": "away"}
 def row(d, dirs, ms, tag=""):
     return [cell(clip("cavalier", f"{d}/{x}", ms), V[x] + tag) for x in dirs]
 S.append(pair("0. The cavalier at 1.25x (horse and rider together)",
-  "Your pick: the horse 1.25x, redrawn at that size from the approved design (about 60 -> 75 px tall, 97 -> 121 long with the lance), not stretched. Before is today's size.",
-  row("gallop", ["east", "south", "north"], 640), row("gallop125", ["east", "south", "north"], 640),
+  "Your note: keep the lance down from behind, like the forward view; done (the away view now holds it low). Your pick: the horse 1.25x, redrawn at that size from the approved design (about 60 -> 75 px tall, 97 -> 121 long with the lance), not stretched. Before is today's size.",
+  row("gallop", ["east", "south", "north"], 640) + [cell(clip("cavalier", "gallop125-orig/north", 640), "away at 1.25x, your first look (lance up)")], row("gallop125", ["east", "south", "north"], 640),
   "the rider's leg makes a white zig-zag on the caparison from the side (as today)."))
 S.append(pair("0.1 The cavalier's lance charge at 1.25x",
   "The lance strikes on the same frame as today's.",

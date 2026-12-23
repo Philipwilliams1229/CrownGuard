@@ -51,7 +51,8 @@
    ],
    "ms": 640,
    "count": 8,
-   "group": "refs edits fa9e75fd (east), 2d979901 (south), 586f3c1c (north) from the 1.25x guide; pixminimax 03991d13 (east), 69fbaaa0 (south), b0768c0e (north, try 2; try 1 5da74943 in raw/gallop125-t1-unused), first and last frame pinned, frames 1-8 (1.25x, 2026-12-23: canvas 180x100 = today's 144x80 x1.25, so side anchors scale: ox 51.97->64.96, oy 70->87.5; loose horse ox 50.59->63.24, oy 68->85; front/back anchor by mass. Colours snapped to today's cavalier palette by scripts/snap-palette.py (palette = every frame of today's cavalier clips); raw in raw/<clip>125/.)"
+   "group": "refs edits fa9e75fd (east), 2d979901 (south), 586f3c1c (north) from the 1.25x guide; pixminimax 03991d13 (east), 69fbaaa0 (south), b0768c0e (north, try 2; try 1 5da74943 in raw/gallop125-t1-unused), first and last frame pinned, frames 1-8 (1.25x, 2026-12-23: canvas 180x100 = today's 144x80 x1.25, so side anchors scale: ox 51.97->64.96, oy 70->87.5; loose horse ox 50.59->63.24, oy 68->85; front/back anchor by mass. Colours snapped to today's cavalier palette by scripts/snap-palette.py (palette = every frame of today's cavalier clips); raw in raw/<clip>125/.)",
+   "fix_north": "scripts/fix-cavalier125-north-lance.py (owner: the lance kept low as in the forward view; the raised lance erased, a low lance drawn per frame); originals in gallop125-orig/north"
   },
   "attack125": {
    "dirs": [
