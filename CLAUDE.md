@@ -1898,7 +1898,7 @@ take a two-beach board's strands turn about). No foe's numbers or gold changed, 
 Bergwater), the **Tusker** (`blubber`: a blast's spread does 40%, logs stop on him; from Frostmere) and the **Frost Owl** in the ice drake's place everywhere, Free Play too (`airline`: straight from the wood to the
 gate, path.js `airPos`; `faint`: halls make it out at two thirds of their reach). PixelLab figures, `scripts/build-rime-horde.sh` -> `newfoes/rm_<foe>.js`. Harpooner and Tusker are `written` (campaign waves only). Pending the owner's look.
 Pending the owner's play.
-**Fire bites the Rime Clans** (owner, 2026-12-23: "make fire stronger", having brought fire halls against them): `fireBane` 1.5 (enemies.js `FIRE_BANE`) on every raider and longship, not the sea monsters: burns, burning
+**Fire bites the Rime Clans** (owner, 2026-12-23: "make fire stronger", having brought fire halls against them): `fireBane` 1.25 (1.5 for an hour, then "lets do 25"; enemies.js `FIRE_BANE`) on every raider and longship, not the sea monsters: burns, burning
 ground, fireballs, Dragonbreath and the Brazier's ring (update.js `scorch`); bombs and burning stones only through the burn they leave. Shields still stop it all. `play.mjs` genes `only` (kinds) and `ban` (forms) make a player keep to a
 kind of army: on Frostmere (Rimewater 11) mages, knights and archers alone lose at wave 15 (56 Huscarls behind shields) whether fire or lightning; catapults and traps are what hold it.
 **The Hollowfen's waves are written by hand** (2026-12-23, owner: "do the same with the other areas"; report `art/briefs/balance-hollow.md`): `src/data/waves-hollow.js` (its header has the Court's own rules), pay a head `PAY` 0.78. Measured on the real

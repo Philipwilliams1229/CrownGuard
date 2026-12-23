@@ -614,7 +614,7 @@ const breathe = (g, t, sdt, tms) => {
 
 // `blubber` (the Tusker, 0.4): the share of a blast's spread that gets through to him. A blow meant for him lands whole.
 const soak = (e, dmg) => dmg * (e.blubber || 1);
-// `fireBane` (the Rime Clans, 1.5): FIRE hurts these foes that much more: every burn, burning ground and lava, and the
+// `fireBane` (the Rime Clans, 1.25): FIRE hurts these foes that much more: every burn, burning ground and lava, and the
 // magic blows that are fire themselves (fireballs, Dragonbreath, the Brazier Wheel's ring). A bomb, a burning stone or a
 // fireship's shot strikes as ever; only the burn it leaves is worse. A standing shield still stops all of it.
 const scorch = (e, dmg) => dmg * (e.fireBane || 1);
