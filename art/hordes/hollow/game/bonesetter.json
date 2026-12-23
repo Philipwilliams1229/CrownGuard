@@ -1,0 +1,128 @@
+{
+ "base": "art/hordes/hollow/frames/bonesetter",
+ "note": "Game clips for the Hollowfen horde (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north.",
+ "clips": {
+  "walk": {
+   "dir": "walk/south-east",
+   "ms": 1100,
+   "anchor": "cycle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  "front": {
+   "dir": "walk/south",
+   "ms": 1100,
+   "anchor": "mass",
+   "order": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "back": {
+   "dir": "walk/north",
+   "ms": 1100,
+   "anchor": "mass",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  "attack": {
+   "dir": "attack/south-east",
+   "ms": 900,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "ox": 39.35,
+   "oy": 65
+  },
+  "mend": {
+   "dir": "mend/south-east",
+   "ms": 1200,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "ox": 39.35,
+   "oy": 65
+  },
+  "mend_front": {
+   "dir": "mend/south",
+   "ms": 1200,
+   "ox": 35.16,
+   "oy": 66
+  },
+  "mend_back": {
+   "dir": "mend/north",
+   "ms": 1200,
+   "ox": 37.91,
+   "oy": 66
+  },
+  "mendWalk": {
+   "dir": "mendWalk/south-east",
+   "ms": 1200,
+   "ox": 39.35,
+   "oy": 65
+  },
+  "mendWalk_front": {
+   "dir": "mendWalk/south",
+   "ms": 1200,
+   "ox": 35.16,
+   "oy": 66
+  },
+  "mendWalk_back": {
+   "dir": "mendWalk/north",
+   "ms": 1200,
+   "ox": 37.91,
+   "oy": 66
+  }
+ }
+}

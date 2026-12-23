@@ -6,7 +6,7 @@ walk's bob; below it the walk's legs (its bow, which hangs lower, is left out)."
 import glob, json
 from pathlib import Path
 from PIL import Image
-F = Path(__file__).resolve().parents[1] / "art/hordes/hollow/frames/bonearcher"
+F = Path(__file__).resolve().parents[4] / "art/hordes/hollow/frames/bonearcher"
 VIEWS = {   # start: the walk frame a foot lands on; cut: first row taken from the walk (canvas rows of the shot); legs: x range
     "south-east": dict(start=4, cut=39, legs=(20, 38)),
     "south": dict(start=3, cut=39, legs=(20, 38)),
