@@ -2,7 +2,7 @@ from r2look import *
 import numpy as np, colorsys
 from forms1 import ed
 import json
-L=lambda f:np.array(Image.open(f if '/' in f else P+f+'.png').convert('RGBA'))
+L=lambda f:np.array(Image.open(f if '/' in f else P+(f+'.png')).convert('RGBA'))
 def save(a,n): Image.fromarray(a).save('r2/'+n+'.png')
 def hsv(a):
     r=a[...,:3].astype(float)/255; mx=r.max(-1); mn=r.min(-1); d=np.where(mx==mn,1,mx-mn)
