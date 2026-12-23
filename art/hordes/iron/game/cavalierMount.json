@@ -10,14 +10,18 @@
    "oy": 70
   },
   "front": {
-   "dir": "riderless/south",
+   "dir": "riderless/east",
    "ms": 800,
-   "anchor": "mass"
+   "anchor": "cycle",
+   "ox": 51.97,
+   "oy": 70
   },
   "back": {
-   "dir": "riderless/north",
+   "dir": "riderless/east",
    "ms": 800,
-   "anchor": "mass"
+   "anchor": "cycle",
+   "ox": 51.97,
+   "oy": 70
   }
  }
 }

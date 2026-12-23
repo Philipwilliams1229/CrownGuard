@@ -10,12 +10,12 @@
    "oy": 96
   },
   "front": {
-   "dir": "fly2/south",
+   "dir": "fly/south",
    "ms": 800,
    "anchor": "mass"
   },
   "back": {
-   "dir": "fly2/north",
+   "dir": "fly/north",
    "ms": 800,
    "anchor": "mass"
   },

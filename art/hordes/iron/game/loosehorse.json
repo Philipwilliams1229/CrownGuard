@@ -10,14 +10,18 @@
    "oy": 68
   },
   "front": {
-   "dir": "riderless-gallop/south",
+   "dir": "riderless-gallop/east",
    "ms": 640,
-   "anchor": "mass"
+   "anchor": "cycle",
+   "ox": 50.59,
+   "oy": 68
   },
   "back": {
-   "dir": "riderless-gallop/north",
+   "dir": "riderless-gallop/east",
    "ms": 640,
-   "anchor": "mass"
+   "anchor": "cycle",
+   "ox": 50.59,
+   "oy": 68
   }
  }
 }

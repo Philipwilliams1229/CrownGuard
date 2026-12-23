@@ -25,23 +25,19 @@
   },
   "riderless-gallop": {
    "dirs": [
-    "east",
-    "south",
-    "north"
+    "east"
    ],
    "ms": 640,
    "count": 8,
-   "group": "pixminimax 1aedc7dc on edit d4f0e946 (the loose horse); south pixminimax 87129113 (try 2; try 1 75382413 unused), north pixminimax a72d2a46, each from the riderless front / back still (round 5), frames 1-8 (frame 0 echo dropped); recolour horse-army.py"
+   "group": "pixminimax 1aedc7dc on edit d4f0e946 (the loose horse)"
   },
   "riderless": {
    "dirs": [
-    "east",
-    "south",
-    "north"
+    "east"
    ],
    "ms": 800,
    "count": 1,
-   "group": "edit_image_pro_flash d4f0e946 (still: the gallop key, rider and lance removed); south edit_image_pro_flash ec911347, north 73bf8c4d (round 5: rider removed from raw/stills/front-try1 / back-try1, padded at (8,0)); recolour horse-army.py"
+   "group": "edit_image_pro_flash d4f0e946 (still: the gallop key, rider and lance removed)"
   }
  }
 }
