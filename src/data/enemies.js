@@ -56,8 +56,8 @@
 export const RISE_ONLY_IN_MOON = true;
 
 // Fire on the Rime Clans (owner, 2026-12-23: "make fire stronger", having brought fire halls to the Rimewater because it
-// ought to beat ice): their `fireBane`, x this on every burn and fire blow (engine/update.js `scorch` has what counts).
-const FIRE_BANE = 1.5;
+// ought to beat ice; 1.5 for an hour, then "lets do 25"): their `fireBane`, x this on every burn and fire blow (engine/update.js `scorch` has what counts).
+const FIRE_BANE = 1.25;
 export const ENEMIES = {
   // ---- THE GREENWOOD HORDE ----
   goblin: {
@@ -424,18 +424,18 @@ export const ENEMIES = {
   thrall: {
     faction: "rime", hp: 54, speed: 72, bounty: 6, armor: 0.1, size: 16, frostProof: true, fireBane: FIRE_BANE,
     name: "Thrall", atk: 12, atkRate: 850, castleDmg: 1,
-    note: "The raiding rank and file: axe, buckler and nothing to lose. They come in floods — and some of them come by sea. Cold-hardy: frost won't slow him, but fire bites deep.",
+    note: "The raiding rank and file: axe, buckler and nothing to lose. They come in floods — and some of them come by sea. Cold-hardy: frost won't slow him, but fire bites deeper.",
   },
   huscarl: {
     faction: "rime", hp: 290, speed: 50, bounty: 16, armor: 0.35, guard: 1, size: 18, frostProof: true, fireBane: FIRE_BANE,
     name: "Huscarl", atk: 26, atkRate: 1000, castleDmg: 2,
-    note: "A mailed house-warrior behind a great round shield: the first blow glances off it, and the mail turns a third of what follows. Cold-hardy: frost won't slow him, but fire bites deep.",
+    note: "A mailed house-warrior behind a great round shield: the first blow glances off it, and the mail turns a third of what follows. Cold-hardy: frost won't slow him, but fire bites deeper.",
   },
   rimeseer: {
     faction: "rime", hp: 210, speed: 54, bounty: 22, armor: 0, mres: 0.4, size: 17, frostProof: true, fireBane: FIRE_BANE,
     name: "Rime Seer", atk: 8, atkRate: 1000, castleDmg: 2, packRange: 95,
     freezeEvery: 9000, freezeFirst: 3000, freezeRange: 130, freezeFor: 4500,
-    note: "She sings frost over the nearest hall in her reach: an ice shell that holds its fire for a few seconds. A burning, stunned or silenced seer cannot sing. Cold-hardy: frost won't slow her, but fire bites deep.",
+    note: "She sings frost over the nearest hall in her reach: an ice shell that holds its fire for a few seconds. A burning, stunned or silenced seer cannot sing. Cold-hardy: frost won't slow her, but fire bites deeper.",
   },
   longship: {
     faction: "rime", hp: 520, speed: 0, bounty: 30, armor: 0.25, size: 30, frostProof: true, fireBane: FIRE_BANE,
@@ -447,7 +447,7 @@ export const ENEMIES = {
     name: "Berserker", atk: 18, atkRate: 800, castleDmg: 2,
     // wounded, he only gets worse: at a sliver of health he runs ~1.8x and hits ~2.2x
     rage: { speed: 0.8, atk: 1.2 },
-    note: "Bare-chested and bear-mad. Every wound drives him faster and makes him hit harder — half dead, he is twice the man he was. Kill him in one go, or keep him far from your knights. Cold-hardy: frost won't slow him, but fire bites deep.",
+    note: "Bare-chested and bear-mad. Every wound drives him faster and makes him hit harder — half dead, he is twice the man he was. Kill him in one go, or keep him far from your knights. Cold-hardy: frost won't slow him, but fire bites deeper.",
   },
   rimerider: {
     faction: "rime", hp: 125, speed: 112, bounty: 12, armor: 0.1, trapBane: 1.5, size: 19, frostProof: true, fireBane: FIRE_BANE,
@@ -455,7 +455,7 @@ export const ENEMIES = {
     // as the boar rider: half the time the rider leaps clear of his fallen wolf
     // and marches on as a thrall (the mount crumbles alone in the `rimewolf` rig)
     splitInto: ["thrall", 1], splitDrop: true, splitChance: 0.5, deathSkin: "rimewolf",
-    note: "A raider on a frost wolf, fast as the wind off the ice. The charge bowls over the first knight who steps up — only the second holds him. Fell the wolf and, one time in two, the rider leaps clear and marches on afoot. Cold-hardy: frost won't slow him, but fire bites deep.",
+    note: "A raider on a frost wolf, fast as the wind off the ice. The charge bowls over the first knight who steps up — only the second holds him. Fell the wolf and, one time in two, the rider leaps clear and marches on afoot. Cold-hardy: frost won't slow him, but fire bites deeper.",
   },
   skald: {
     faction: "rime", hp: 170, speed: 58, bounty: 18, armor: 0.1, mres: 0.25, size: 17, frostProof: true, fireBane: FIRE_BANE,
@@ -464,18 +464,18 @@ export const ENEMIES = {
     // quicker (the Marshal's banner seam, speed only); he walks amid the
     // biggest group (faction `gather`) and keeps its pace
     bannerRange: 110, bannerSpeed: 0.25, bannerArmor: 0, packRange: 95,
-    note: "A war-poet with a horn and a hundred verses. While he chants, every raider around him marches a quarter faster, and he keeps to the thick of the warband. Silence him, or kill him first. Cold-hardy: frost won't slow him, but fire bites deep.",
+    note: "A war-poet with a horn and a hundred verses. While he chants, every raider around him marches a quarter faster, and he keeps to the thick of the warband. Silence him, or kill him first. Cold-hardy: frost won't slow him, but fire bites deeper.",
   },
   frostgiant: {
     faction: "rime", hp: 520, speed: 38, bounty: 30, armor: 0.2, size: 22, frostProof: true, fireBane: FIRE_BANE, immSlow: true,
     name: "Frost Giant", atk: 44, atkRate: 1200, castleDmg: 3,
     stomp: { every: 5200, r: 52, dmg: 22, daze: 1800 },
-    note: "A hill of blue hide and hoarfrost with a tree for a club. When soldiers crowd him he stamps: every knight near him is hurt and dazed, his blows held back for a heartbeat. Nothing slows him. Cold-hardy: frost won't slow him, but fire bites deep.",
+    note: "A hill of blue hide and hoarfrost with a tree for a club. When soldiers crowd him he stamps: every knight near him is hurt and dazed, his blows held back for a heartbeat. Nothing slows him. Cold-hardy: frost won't slow him, but fire bites deeper.",
   },
   icedrake: {
     faction: "rime", hp: 105, speed: 96, bounty: 10, armor: 0.15, size: 17, frostProof: true, fireBane: FIRE_BANE,
     name: "Ice Drake", flying: true, atk: 0, atkRate: 0, castleDmg: 1,
-    note: "A lesser drake off the ice cliffs, scaled like a frozen lake. It sails over every knight you have; arrows skid off its scales a little. Cold-hardy: frost won't slow it, but fire bites deep.",
+    note: "A lesser drake off the ice cliffs, scaled like a frozen lake. It sails over every knight you have; arrows skid off its scales a little. Cold-hardy: frost won't slow it, but fire bites deeper.",
   },
   // ---- three that came later (owner, 2026-12-23; art/briefs/rime-new-foes.md) ----
   // `written`: only in the campaign's hand-written waves, not Free Play's roster (the owl took the drake's place there too)
@@ -485,21 +485,21 @@ export const ENEMIES = {
     rangedAtk: 14, rangedRange: 105, rangedRate: 4200,
     // the rope (update.js throwRope): how far he drags a man, over how long, and the daze after
     haul: { pull: 60, ms: 500, daze: 400 },
-    note: "A whaler with a barbed iron and forty feet of rope. He throws at the man who is holding the line and hauls him off his feet, and whoever that man held walks on. Heroes, riders and champions shrug the rope off. Kill him first, or post your knights two deep. Cold-hardy: frost won't slow him, but fire bites deep.",
+    note: "A whaler with a barbed iron and forty feet of rope. He throws at the man who is holding the line and hauls him off his feet, and whoever that man held walks on. Heroes, riders and champions shrug the rope off. Kill him first, or post your knights two deep. Cold-hardy: frost won't slow him, but fire bites deeper.",
   },
   tusker: {
     faction: "rime", written: true, hp: 640, speed: 42, bounty: 30, armor: 0.1, size: 24, frostProof: true, fireBane: FIRE_BANE, immSlow: true,
     name: "Tusker", atk: 40, atkRate: 1400, castleDmg: 3, trample: 2,
     // blast soaks into him (update.js soak), nothing throws him back, a rolling log stops on him, and a barricade takes his blows double
     blubber: 0.4, heavy: true,
-    note: "A bull walrus in war harness, shoved up the road ahead of the raiders. Blasts spend themselves in a foot of blubber and a rolling log stops dead against him; a blow aimed at him bites as it should. He bowls over the first two men who stand in his way. Arrows, bolts and beams, all on him at once. Nothing slows him, frost least of all, but fire bites deep.",
+    note: "A bull walrus in war harness, shoved up the road ahead of the raiders. Blasts spend themselves in a foot of blubber and a rolling log stops dead against him; a blow aimed at him bites as it should. He bowls over the first two men who stand in his way. Arrows, bolts and beams, all on him at once. Nothing slows him, frost least of all, but fire bites deeper.",
   },
   frostowl: {
     faction: "rime", hp: 40, speed: 58, bounty: 6, armor: 0, size: 14, frostProof: true, fireBane: FIRE_BANE,
     name: "Frost Owl", flying: true, atk: 0, atkRate: 0, castleDmg: 1,
     // straight from the wood to the gate, road or no road (path.js airPos); made out only at two thirds of a hall's reach
     airline: true, faint: 0.66,
-    note: "White on white, and silent. It ignores the road and flies straight from the wood to your gate, and your halls only make it out at two thirds of their reach. One good arrow is the end of it: keep a hall that can shoot the sky somewhere under that line. Cold-hardy: frost won't slow it, but fire bites deep.",
+    note: "White on white, and silent. It ignores the road and flies straight from the wood to your gate, and your halls only make it out at two thirds of their reach. One good arrow is the end of it: keep a hall that can shoot the sky somewhere under that line. Cold-hardy: frost won't slow it, but fire bites deeper.",
   },
   rimejarl: {
     faction: "rime", hp: 6200, speed: 36, bounty: 120, armor: 0.3, mres: 0.2, size: 30, frostProof: true, fireBane: FIRE_BANE,
@@ -511,7 +511,7 @@ export const ENEMIES = {
     freezeEvery: 11000, freezeFirst: 6000, freezeRange: 150, freezeFor: 5000,
     // and his horn calls a longship in (where there is a beach)
     callLanding: { every: 26000, first: 12000, party: [["thrall", 10, 220], ["huscarl", 2, 520]] },
-    note: "Boss. The lord of the clans on a war-mammoth. He rides down any three knights who stand in his way and gathers for another charge; his song freezes the halls he passes; and his horn calls a longship to the beach behind your lines. Nothing slows or stuns the mammoth. Cold-hardy: frost won't slow him, but fire bites deep.",
+    note: "Boss. The lord of the clans on a war-mammoth. He rides down any three knights who stand in his way and gathers for another charge; his song freezes the halls he passes; and his horn calls a longship to the beach behind your lines. Nothing slows or stuns the mammoth. Cold-hardy: frost won't slow him, but fire bites deeper.",
   },
   // ---- the chiefs' seconds in command (art/briefs/mini-bosses.md; 2026-12-12, placeholders) ----
   // `lieutenant`: leads the last wave of his chapter's level 8; `slam` / `hurl` are engine/lieutenants.js
@@ -523,7 +523,7 @@ export const ENEMIES = {
     freezeEvery: 12000, freezeFirst: 7000, freezeRange: 140, freezeFor: 4500,
     // fell the bear and she always leaps clear and fights on afoot (maidenfoot)
     splitInto: ["maidenfoot", 1], splitDrop: true, dropStun: 1000, deathSkin: "shieldmaidenBear",
-    note: "The Jarl's shield-maiden on a white war-bear. The bear rides down the first knights in her way; her song freezes the halls she passes. Bring the bear down and she leaps clear, and fights on afoot, angrier with every wound. Cold-hardy: frost won't slow her, but fire bites deep.",
+    note: "The Jarl's shield-maiden on a white war-bear. The bear rides down the first knights in her way; her song freezes the halls she passes. Bring the bear down and she leaps clear, and fights on afoot, angrier with every wound. Cold-hardy: frost won't slow her, but fire bites deeper.",
   },
   maidenfoot: {
     faction: "rime", hp: 1500, speed: 56, bounty: 45, armor: 0.35, guard: 2, size: 19, frostProof: true, fireBane: FIRE_BANE,
