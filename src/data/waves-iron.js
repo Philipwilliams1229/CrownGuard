@@ -347,31 +347,31 @@ W.ir3 = `
 
 // 14. Coldwater: the whole army takes its turn at four bridges. Massed bows, and rams that nothing slows.
 W.coldwater = `
-50 levy + 1 magister
-30 crossbow
-26 cavalier, 40 levy
-26 sergeant + 2 chaplain
-14 gryphon | 30 levy
-70 levy + 1 magister, 40 crossbow
-40 cavalier
-36 sergeant + 1 magister > 50 levy
-80 crossbow + 1 chaplain
+26 levy + 1 magister, 8 crossbow
+22 crossbow
+20 cavalier, 30 levy
+20 sergeant + 2 chaplain
+9 gryphon | 24 levy
+56 levy + 1 magister, 32 crossbow
+34 cavalier
+38 sergeant + 1 magister > 54 levy
+84 crossbow + 1 chaplain
 130 levy + 2 magister
-20 gryphon > 40 cavalier
+11 gryphon > 26 cavalier
 50 sergeant + 3 chaplain, 40 crossbow
-80 levy + 1 magister | 80 levy + 1 magister
-70 cavalier
-1 ram, 120 levy + 2 magister, 60 crossbow
-60 sergeant + 2 magister
-30 gryphon | 50 crossbow
-50 cavalier, 1 ram, 70 levy + 1 magister, 1 ram, 70 levy + 1 magister, 40 crossbow
-180 levy + 2 magister + 3 chaplain
-120 crossbow > 60 cavalier
-1 ram, 60 sergeant + 1 magister + 2 chaplain, 1 ram, 100 levy + 1 magister
-36 gryphon
-80 cavalier | 80 sergeant + 3 chaplain
-1 ram, 90 levy + 1 magister, 1 ram, 90 levy + 1 magister, 1 ram, 60 levy, 90 crossbow
-70 cavalier, 1 ram, 130 levy + 2 magister, 1 ram, 70 sergeant + 1 magister + 3 chaplain, 1 ram, 40 levy, 80 crossbow | 24 gryphon`;
+96 levy + 1 magister | 96 levy + 1 magister
+92 cavalier
+1 ram, 116 levy + 2 magister, 58 crossbow
+76 sergeant + 2 magister
+16 gryphon | 34 crossbow
+44 cavalier, 1 ram, 62 levy + 1 magister, 1 ram, 62 levy + 1 magister, 36 crossbow
+258 levy + 2 magister + 3 chaplain
+146 crossbow > 72 cavalier
+1 ram, 76 sergeant + 1 magister + 2 chaplain, 1 ram, 126 levy + 1 magister
+22 gryphon
+76 cavalier | 76 sergeant + 3 chaplain
+1 ram, 68 levy + 1 magister, 1 ram, 68 levy + 1 magister, 1 ram, 46 levy, 68 crossbow
+44 cavalier, 1 ram, 90 levy + 2 magister, 1 ram, 44 sergeant + 1 magister + 2 chaplain, 48 crossbow | 14 gryphon`;
 
 // 15. The Citadel Gate: thirty waves at the King's own door, every company the army has, and the Lord Marshal last, behind a ram,
 // in the middle of his household plate: the ram holds them all to his pace, so his banner is over every one of them.
@@ -389,23 +389,23 @@ W.ir5 = `
 44 sergeant + 1 magister > 80 levy
 70 cavalier
 110 levy + 2 magister, 60 crossbow
-30 gryphon | 50 levy + 1 magister
+24 gryphon | 50 levy + 1 magister
 40 cavalier, 1 ram, 110 levy + 2 magister, 40 crossbow
 60 sergeant + 3 chaplain
 160 levy + 2 magister + 2 chaplain
 1 ram, 80 levy + 1 magister, 1 ram, 80 levy + 1 magister, 60 crossbow
-80 cavalier | 24 gryphon
+80 cavalier | 20 gryphon
 130 crossbow + 2 magister
 2 ram, 70 sergeant + 1 magister + 3 chaplain
 200 levy + 2 magister, 60 crossbow
-42 gryphon
+30 gryphon
 70 cavalier, 1 ram, 100 levy + 1 magister, 1 ram, 100 levy + 1 magister, 60 crossbow
 90 sergeant + 2 magister + 3 chaplain > 80 cavalier
 110 levy + 1 magister, 50 crossbow | 110 levy + 1 magister, 50 crossbow
-1 ram, 90 levy + 1 magister, 1 ram, 80 sergeant + 1 magister + 3 chaplain, 1 ram, 80 levy, 70 crossbow
-100 cavalier | 36 gryphon
+1 ram, 80 levy + 1 magister, 1 ram, 70 sergeant + 1 magister + 2 chaplain, 1 ram, 60 levy, 60 crossbow
+100 cavalier | 27 gryphon
 220 levy + 3 magister + 3 chaplain, 100 crossbow
-70 cavalier, 1 ram, 120 levy + 2 magister, 1 ram, 80 levy, 70 crossbow | 24 gryphon | 1 ram, 70 sergeant + 1 marshal + 1 magister + 3 chaplain`;
+60 cavalier, 1 ram, 110 levy + 2 magister, 1 ram, 70 levy, 60 crossbow | 18 gryphon | 1 ram, 60 sergeant + 1 marshal + 1 magister + 2 chaplain`;
 
 export const TEXT = W;     // (scripts/player/tune.mjs, lint.mjs)
 export const IRON_WAVES = Object.fromEntries(Object.entries(W).map(([id, t]) => [id, readWaves(t)]));
