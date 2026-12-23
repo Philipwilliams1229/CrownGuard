@@ -1,9 +1,54 @@
-{"title":"Crownguard: the Hollow King (first look)",
-"intro":"The Hollowfen's boss, drawn twice at his new, much bigger size. <b>A</b> keeps today's king: crowned skeleton, raised sword. <b>B</b> is a fresh take: the king in the armour he was buried in. Each is shown enlarged and, under it, at true size, beside today's king, a Risen and Sir Aldric. Side view, standing still; nothing here is in the game yet.",
-"foes":[{"id":"king","name":"The Hollow King","today":["hollowking"],
-"does":"The boss of the Throne of Dust: 4,400 health, slow, a heavy hitter. He can't be stunned, and half of any magic thrown at him does nothing. Every ten seconds he tolls fifty Risen up out of the ground to walk in front of him, the first toll at once. In your story he is the heroes' own murdered king, raised by the necromancers.",
-"A":"Today's king, restyled: sword raised in both bone hands, a teal fire where his heart was, a bright purple mantle, tarnished crown.",
-"B":"Buried in his armour: dark iron, a pale fur collar, a great purple mantle rotting into weed at the hem, a hole over the heart, a spiked mace. A mountain of a man.",
-"weak":{"A":"his feet look like bare feet more than bone; the crown's back spikes are uneven","B":"greyer and less colourful than A; he holds his mace much as the Crypt Warden holds his hammer"},
-"extra":[["skeleton-A","A Risen, for size"]]}],
-"ask":"Which king: A or B? Anything you'd take from the other one (the sword, the armour, the mantle)?"}
+{
+ "title": "Crownguard: the Hollow King (first look)",
+ "intro": "The Hollowfen's boss, drawn twice much bigger than today's king. <b>A</b> keeps today's king: crowned skeleton, raised sword. <b>B</b> is a fresh take: the king in the armour he was buried in. Each is shown enlarged and, under it, at true size, beside today's king, a Risen and Sir Aldric. Side view, standing still; nothing here is in the game yet.",
+ "foes": [
+  {
+   "id": "king",
+   "name": "The Hollow King",
+   "today": [
+    "hollowking"
+   ],
+   "does": "The boss of the Throne of Dust: 4,400 health, slow, a heavy hitter. He can't be stunned, and half of any magic thrown at him does nothing. Every ten seconds he tolls fifty Risen up out of the ground to walk in front of him, the first toll at once. In your story he is the heroes' own murdered king, raised by the necromancers.",
+   "A": "Today's king, restyled: sword raised in both bone hands, a teal fire where his heart was, a bright purple mantle, tarnished crown.",
+   "B": "Buried in his armour: dark iron, a pale fur collar, a great purple mantle rotting into weed at the hem, a hole over the heart, a spiked mace. A mountain of a man.",
+   "weak": {
+    "A": "his feet look like bare feet more than bone; the crown's back spikes are uneven",
+    "B": "greyer and less colourful than A; he holds his mace much as the Crypt Warden holds his hammer"
+   },
+   "extra": [
+    [
+     "skeleton-A",
+     "A Risen, for size"
+    ]
+   ]
+  }
+ ],
+ "ask": "Which king, A or B, and which size, smaller or bigger? Anything you'd take from the other one (the sword, the armour, the mantle)?",
+ "sizes": [
+  {
+   "title": "How big?",
+   "text": "The same two drawings at two heights, beside Sir Aldric. This is only a mock-up for size: the smaller ones are shrunk by the computer, so they look a little rough. The size you pick gets drawn properly.",
+   "pics": [
+    [
+     "king-A",
+     114
+    ],
+    [
+     "king-B",
+     119
+    ]
+   ],
+   "options": [
+    {
+     "label": "Smaller: one and a half times Aldric",
+     "body": 90,
+     "note": "A big man. The size you asked for on the armoured Lord Marshal; about as tall as the Crypt Warden and the Grave Amalgam."
+    },
+    {
+     "label": "Bigger: nearly twice Aldric",
+     "note": "The size drawn above. A dead king swollen by the magic that raised him; the tallest thing in the Hollowfen."
+    }
+   ]
+  }
+ ]
+}

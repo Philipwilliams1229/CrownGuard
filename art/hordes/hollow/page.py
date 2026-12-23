@@ -71,6 +71,24 @@ for f in notes["foes"]:
     does = f'<p class="does">{html.escape(f["does"])}</p>' if f.get("does") else ""
     rows.append(f'<section><h2>{html.escape(f["name"])}</h2>{does}<div class="row">{"".join(cells)}</div></section>')
 
+for z in notes.get("sizes", []):  # a size question: the same drawings scaled to each height (body height, crown to foot), beside the hero
+    cells = []
+    for o in z["options"]:
+        pics = ""
+        for name, body in z["pics"]:
+            im = Image.open(HERE / "pass1" / f"{name}.png").convert("RGBA")
+            im = im.crop(im.getbbox())
+            k = o["body"] / body if o.get("body") else 1
+            if k != 1:
+                im = im.convert("RGBa").resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).convert("RGBA")
+                im.putalpha(im.getchannel("A").point(lambda a: 255 if a > 110 else 0))
+            buf = io.BytesIO()
+            im.save(buf, "WEBP", lossless=True)
+            pics += f'<img src="data:image/webp;base64,{base64.b64encode(buf.getvalue()).decode()}" style="--w:{im.width};--h:{im.height}">'
+        pics += f'<img src="{hero_src}" style="--w:{hero_wh[0]};--h:{hero_wh[1]}">'
+        cells.append(f'<div class="cell"><div class="sz">{pics}</div><div class="txt"><h3 class="lab">{html.escape(o["label"])}</h3><div class="note">{html.escape(o["note"])}</div></div></div>')
+    rows.append(f'<section><h2>{html.escape(z["title"])}</h2><p class="does">{html.escape(z["text"])}</p><div class="row" style="flex-wrap:wrap">{"".join(cells)}</div></section>')
+
 page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(notes['title'])}</title>
@@ -84,6 +102,7 @@ section{{padding:14px 18px;border-top:1px solid #343a4c}}
 .row{{display:flex;gap:10px;align-items:flex-end;overflow-x:auto;padding-bottom:6px}}
 .cell{{flex:0 0 auto;background:#7fae55;border-radius:8px;padding:10px 10px 6px;display:flex;flex-direction:column;align-items:center;}}
 .big img{{width:calc(var(--w)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px);image-rendering:pixelated;display:block}}
+.sz{{display:flex;align-items:flex-end;gap:calc(var(--z)*2px)}} .sz img{{width:calc(var(--w)*var(--z)*.5px);height:calc(var(--h)*var(--z)*.5px);image-rendering:pixelated;display:block}}
 .one{{margin-top:8px;height:76px;display:flex;align-items:flex-end}} .one img{{image-rendering:pixelated;display:block}}
 .cell .cgn{{width:100%;max-width:320px}} .txt{{min-height:96px;display:flex;flex-direction:column;align-items:center}} .lab{{margin:6px 0 0;font-weight:600;color:#1b2410;font-size:14px;text-align:center}}
 .note{{color:#203018;font-size:13px;text-align:center;max-width:260px}}
