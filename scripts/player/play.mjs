@@ -195,7 +195,24 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
   const note = (s) => log.push(`w${g.wave + (g.phase === "build" ? 1 : 0)} ${s}`);
   const put = (kind, sp) => { const n = g.towers.length; A.placeTower(g, kind, sp.x, sp.y); if (g.towers.length === n) return false; const t = g.towers.at(-1); t.sp = sp; post(t); reprice(); note(`+${kind}@${sp.x},${sp.y}`); return true; };
   const step = (t, f) => { const was = formKey(t); if (f[2]) A.ascendTower(g, t, f[2]); else if (f[1]) A.branchTower(g, t, f[1]); else A.upgradeTower(g, t); post(t); if (formKey(t) !== was) { note(`${t.kind}>${formKey(t)}`); return true; } return false; };
+  // Wraiths and wights: arrows, stones and plain steel pass through them, and a mage gets one bolt at each as it drifts by, so
+  // the answer is a Paladin hall (measured: one stops six wraiths, three level-3 mages stop none). A person at this point of the
+  // campaign knows it (the blurb, the Field Guide, the wave preview), so he sees them four waves off and raises one, two for a crowd of them.
+  const ghosts = (w) => waveSpec(w).reduce((n, x) => n + (ENEMIES[x[0]].holyOnly ? x[1] * (ENEMIES[x[0]].hp > 300 ? 3 : 1) : 0), 0);
+  const holy = () => {            // true: he is saving for it
+    let due = 0, most = 0; for (let w = g.wave + 1; w <= Math.min(TOTAL, g.wave + 4); w++) { const n = ghosts(w); if (n) { due ||= w - g.wave; most = Math.max(most, n); } }
+    if (!due || !kinds.includes("knight")) return false;
+    const mine = g.towers.filter((t) => t.kind === "knight" && t.branch === "a").length;
+    if (mine >= (most > 7 ? 2 : 1) || !tierGate("knight", 4, g).open) return false;
+    const t = g.towers.filter((t) => t.kind === "knight" && !t.branch).sort((a, b) => b.level - a.level)[0];
+    if (t) { const f = t.level < 3 ? String(t.level + 1) : "3a"; if (g.gold >= costOf("knight", f)) return step(t, f) ? holy() : false; return due <= 2; }
+    const sp = bestSpot("knight"); if (!sp) return false;
+    if (g.gold >= costOf("knight", "1")) return put("knight", sp) ? holy() : false;
+    return due <= 2;
+  };
   const shop = () => {
+    const mustSave = holy();
+    if (mustSave && plan().cover >= G.safe * 0.6) return;
     for (let i = 0; i < 12; i++) {
       const { best, cover, last } = plan();
       if (!best) return;
