@@ -392,3 +392,13 @@ Page: private Artifact "Crownguard: the Rime Clans, round 4" (slug 7446c9ae-5917
 - **Snarling heads come back darker** in a skeleton attack; remap the head box to frame 0's ramp by luminance rank.
 - Six foot foes cost ~88 gens (skeleton-v3, walking-8-frames template more reliable than a custom walk), the rider and
   wolf 28. Fable's review fixed everything else for 0 gens by script and manifest `frames` lists.
+
+### Rimewater, big foes (2026-12-23)
+- **Size is a lottery with create_character_pro_flash:** the same prompt filled 0.57-1.0 of the canvas; a BIGGER canvas
+  did not give a bigger figure (the fill fell as the canvas grew). Expect several rolls (giant 6 tries, 54 gens).
+- **A hunched pose comes out small:** ten berserker rolls, pose-first prompt (Fable's recipe) and canvases 96-116: every
+  stooped one landed 56-64 px, every one in the 66-72 band stood upright. Show the owner the options rather than chase it.
+- **Re-make with headroom from the SOUTH view only:** a padded south view as `first_frame_url` (2 gens) keeps the figure;
+  a south-east picture given the same way is taken as south, so every rotation turns 45 degrees.
+- The approved picture as the style image carried the script fixes (steel cuffs, teal helm, wood haft) by itself: no
+  recolour was needed on the big redraws.

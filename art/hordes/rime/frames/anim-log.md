@@ -30,3 +30,7 @@ Frost Giant, Huscarl, Berserker redrawn bigger as new characters (create_charact
 style_image). 101 generations: giant 6 tries 54, huscarl 3 tries 18, berserker 4 tries 25 + 2 rehosts 4. Picks:
 frostgiant-3 545ea498 (113 body), huscarl-3 11d258ad (69), berserker-3s d3821b0d (75). Account 9769.5 -> 8515.5 left
 over the run (other sessions spending too). Details art/hordes/rime/big/ids.json.
+- Berserker re-roll (Fable's hunched recipe, 96 canvas, seeds 1-3): 21 generations. berserker-5 4d175d91 (body 64, head above
+  the hump), -6 f278526e (50, too small), -7 09e424c5 (the stoop, but body 56). None passed; pick unchanged. 122 in all.
+- Berserker re-roll 2 (canvases 108/112/116, seeds 4-6): 24 generations. -8 87bc75cb (body 63, stooped, nearest), -9
+  9df8ecc8 (56), -10 03d7e8ae (56). None passed; pick unchanged. 146 in all.

@@ -193,5 +193,91 @@
   "prompt": "A burly Norse berserker brute, the exact design of the reference picture, redrawn bigger: broad and hunched, much wider than a normal man, huge shoulders and thick arms. Bare-chested with blue woad stripes painted on the skin, a white bear-skull helm crowned with tall branching antlers, a wild forked red beard, a huge shaggy brown bear-fur mantle over the back and shoulders, brown leather trousers with fur-wrapped boots and a belt. A long-hafted steel axe in EACH fist, both held low and clearly visible. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
   "note": "too small, fewer woad stripes"
  },
- "spent": 101
+ "spent": 146,
+ "berserker-5": {
+  "character_id": "4d175d91-cbb1-4abe-a32e-a27cbca91e48",
+  "canvas": [
+   96,
+   96
+  ],
+  "seed": 1,
+  "height_total": 76,
+  "body": 64,
+  "width": 64,
+  "cost": 7,
+  "prompt": "A HUNCHED, stooping Norse berserker ... (Fable's pose-first recipe; full text in the 2026-12-23 re-roll), 96 canvas, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS: body 64 (2 under), skull top ~4 px ABOVE the mantle hump; S/N views stand fairly upright. Nearest on height"
+ },
+ "berserker-6": {
+  "character_id": "f278526e-fd37-4354-896f-e1df7a5c4643",
+  "canvas": [
+   96,
+   96
+  ],
+  "seed": 2,
+  "height_total": 61,
+  "body": 50,
+  "width": 52,
+  "cost": 7,
+  "prompt": "A HUNCHED, stooping Norse berserker ... (Fable's pose-first recipe; full text in the 2026-12-23 re-roll), 96 canvas, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS: far too small and narrow"
+ },
+ "berserker-7": {
+  "character_id": "09e424c5-8239-4955-8652-a95522508c82",
+  "canvas": [
+   96,
+   96
+  ],
+  "seed": 3,
+  "height_total": 71,
+  "body": 56,
+  "width": 64,
+  "cost": 7,
+  "prompt": "A HUNCHED, stooping Norse berserker ... (Fable's pose-first recipe; full text in the 2026-12-23 re-roll), 96 canvas, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS height only: the true squat stoop (skull ~3 px below the hump top, kept in S and N), width 64, nothing clipped, thin claw-mark woad, beard in points; but body 56 (59 to the hump top), under the hero"
+ },
+ "_reroll": "2026-12-23 re-roll (3 rolls, 21 gens): none passed body 66-72 + skull at/below hump; pick NOT changed (berserker-pick*.png = berserker-3s, upright)",
+ "berserker-8": {
+  "character_id": "87bc75cb-9bd8-4553-bcd3-74c1cd8133bf",
+  "canvas": [
+   108,
+   108
+  ],
+  "seed": 4,
+  "height_total": 76,
+  "body": 63,
+  "width": 62,
+  "cost": 8,
+  "prompt": "the same hunched pose-first recipe as berserker-5..7, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS height only (3 under 66): stoop, skull about level with / just under the hump top, S and N keep it; nearest stooped roll"
+ },
+ "berserker-9": {
+  "character_id": "9df8ecc8-04b9-4344-9039-87765d9e40ee",
+  "canvas": [
+   112,
+   112
+  ],
+  "seed": 5,
+  "height_total": 69,
+  "body": 56,
+  "width": 63,
+  "cost": 8,
+  "prompt": "the same hunched pose-first recipe as berserker-5..7, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS: body 56"
+ },
+ "berserker-10": {
+  "character_id": "03d7e8ae-a342-4385-988f-b99ea72a49e6",
+  "canvas": [
+   116,
+   116
+  ],
+  "seed": 6,
+  "height_total": 66,
+  "body": 56,
+  "width": 62,
+  "cost": 8,
+  "prompt": "the same hunched pose-first recipe as berserker-5..7, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS: body 56; less stooped"
+ },
+ "_reroll2": "second re-roll (108/112/116, 24 gens): none passed; pick still berserker-3s (upright); stooped candidates berserker-7 and berserker-8. Bigger canvases did NOT give bigger figures (fill fell to 0.57-0.70)."
 }

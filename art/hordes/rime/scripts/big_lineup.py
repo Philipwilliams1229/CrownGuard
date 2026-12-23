@@ -6,7 +6,8 @@ R = "art/hordes/rime/"
 items = [("Aldric (hero)", "art/heroes/aldric-pixellab/frames/idle/frame_000.png"),
          ("thrall", R + "pass1/thrall-A.png"),
          ("huscarl old", R + "pass1/huscarl-B-fix3.png"), ("huscarl NEW", R + "big/huscarl-pick.png"),
-         ("berserker old", R + "pass1/berserker-A.png"), ("berserker NEW", R + "big/berserker-pick.png"),
+         ("berserker old", R + "pass1/berserker-A.png"), ("berserker pick (upright)", R + "big/berserker-pick.png"),
+         ("berserker-7 (stoop)", R + "big/berserker-7.png"), ("berserker-8 (stoop)", R + "big/berserker-8.png"),
          ("giant old", R + "pass1/frostgiant-A-fix.png"), ("giant NEW", R + "big/frostgiant-pick.png")]
 ims = []
 for name, f in items:

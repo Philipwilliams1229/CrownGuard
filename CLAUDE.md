@@ -721,7 +721,7 @@ with faces that read): private Artifact "Crownguard: the Rime Clans, round 4" (s
 `art/hordes/rime/anim-brief.md`): all eight others walk / run in three views and attack, the seer also her frost shroud;
 `frames/<foe>/` + manifests, Fable's fix pass kept beside the old clips (`<clip>-prefix`). Private Artifact "Crownguard: the
 Rime Clans, animations" (slug e39541ac-c0b1-4e64-b3e4-6eaf855dce06; `python3 art/hordes/rime/anim-page.py out=...
-notes=art/hordes/rime/anim-notes.json foes=...`). Awaiting the owner's notes. When it reaches the game, merge the Greenwood branch first (its road into the game). Nothing in `src/`.
+notes=art/hordes/rime/anim-notes.json foes=...`). Then (2026-12-23, through the manager: the owner bought a bigger PixelLab tier, "finish up our rosters"; "no ice drake"; "big foes are big") the seer's keyframe cast, the skald's chant, the thrall's attack with the shield, the wolf-rider fixes; the frost giant (113 px), huscarl (69) and berserker REDRAWN big as new characters (`big/`, ids in `big/ids.json`; ten berserker tries: none both hunched and 66-72, three options shown). Private Artifact "Crownguard: the Rime Clans, big foes" (slug 8c527ef2-1a89-477c-a2a2-7006b47933cf; `python3 art/hordes/rime/big-page.py out=...`). Awaiting the owner's look before the big ones are animated. origin/main merged into the branch. Nothing in `src/`.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 
