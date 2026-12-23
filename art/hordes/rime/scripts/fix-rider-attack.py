@@ -29,24 +29,37 @@ def islands(im, keep=60):
 LUM = lambda c: 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
 def fur(c):
     r, g, b, a = c
-    return a > 0 and LUM(c) >= 50 and not (r > g + 30) and b >= r
+    return a > 0 and LUM(c) >= 50 and not (r > g + 30) and b >= r and g - r < 40   # not the saddle's teal
 HEAD = {4: (66, 38, 106, 66), 5: (66, 38, 106, 70), 6: (66, 38, 106, 70), 7: (66, 38, 106, 68),
         8: (66, 38, 106, 66), 9: (66, 38, 106, 68)}
 AXE = {8: [(80, 62, 112, 96)], 9: [(76, 34, 112, 52)]}
 _ref = []
+K_TONES = 5
 def ref_ramp():
+    # frame 0's white coat (the wolf's whole body, head and mane: x 14-88, y 40-84), sorted dark to light, cut into
+    # K_TONES equal bins; each bin's most common colour. The coat, not the mane alone, so the head comes out white.
     if not _ref:
         im = Image.open(src + "/frame_000.png").convert("RGBA"); px = im.load()
-        cs = [px[x, y] for y in range(40, 64) for x in range(66, 88) if fur(px[x, y])]
-        _ref.extend(sorted(cs, key=LUM))
+        cs = sorted((px[x, y] for y in range(40, 84) for x in range(14, 88) if fur(px[x, y])), key=LUM)
+        for k in range(K_TONES):
+            part = cs[k * len(cs) // K_TONES:(k + 1) * len(cs) // K_TONES]
+            _ref.append(max(set(part), key=part.count))
     return _ref
 def head_ramp(im, n):
+    # v2 (fix round 2): the fur's luminance is first smoothed (median of its fur neighbours) so the generator's blotches
+    # do not survive as speckle, then each pixel takes one of frame 0's K_TONES head tones by its rank
     x0, y0, x1, y1 = HEAD[n]; px = im.load(); ramp = ref_ramp()
     pts = [(x, y) for y in range(y0, y1) for x in range(x0, min(x1, im.width))
            if fur(px[x, y]) and not any(a <= x < c and b <= y < d for a, b, c, d in AXE.get(n, []))]
-    pts.sort(key=lambda q: LUM(px[q]))
+    S = set(pts); lum = {q: LUM(px[q]) for q in pts}
+    sm = {}
+    for (x, y) in pts:
+        ns = sorted(lum[(x + dx, y + dy)] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (x + dx, y + dy) in S)
+        sm[(x, y)] = ns[len(ns) // 2]
+    pts.sort(key=lambda q: (sm[q], lum[q]))
     for i, q in enumerate(pts):
-        px[q] = ramp[min(len(ramp) - 1, int(i * len(ramp) / len(pts)))]
+        px[q] = ramp[min(K_TONES - 1, i * K_TONES // len(pts))]
+
 # white impact specks round the axe head (frames 5-6), painted by the generator, unoutlined: boxes read off this take
 SPECKS = {5: [(60, 82, 74, 96), (70, 84, 90, 96)], 6: [(60, 82, 69, 96), (60, 85, 90, 96)]}
 def specks(im, n):
@@ -67,7 +80,7 @@ for f in sorted(glob.glob(src + "/frame_*.png")):
             if n == 3 and ((x < 36 and y < 30) or (x < 24 and y < 34)):
                 px[x, y] = (0, 0, 0, 0)
             elif n == 4 and ((x >= 66 and y < 44) or (x >= 90 and y < 74) or (x >= 89 and 60 <= y < 78 and r > 120)
-                             or (x >= 85 and 62 <= y < 78 and r > 150) or (x >= 89 and y < 62) or (x >= 86 and y >= 78 and r > 150 and r >= b) or (y >= 82 and r > 150 and r >= b)):
+                             or (x >= 85 and 62 <= y < 78 and r > 150) or (x >= 89 and y < 62) or (x >= 86 and y >= 78 and r > 150 and r >= b) or (y >= 82 and r > 150 and r >= b) or (x == 88 and 60 <= y <= 61)):
                 px[x, y] = (0, 0, 0, 0)
             elif y >= 74 and r > 150 and r > g + 10 and g > b + 15:          # sand-coloured dust on the ground
                 px[x, y] = (0, 0, 0, 0)

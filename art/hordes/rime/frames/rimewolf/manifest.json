@@ -28,7 +28,30 @@
      96
     ]
    },
-   "note": "The SAME frames the wolf-rider's run is built on (rimerider/manifest.json says how): the rider is laid over these, so rider and loose wolf are one wolf in every frame and every view. Straight stills in stills/ (front/back-straight.png = the rider's straight stills with him inpainted out; *-key.png = the running frames used as start and end of the loops). Raw generator frames in orig/run (and the first popping tries in orig/run-walkstart, orig/run-standstart)."
+   "note": "The SAME frames the wolf-rider's run is built on (rimerider/manifest.json says how): the rider is laid over these, so rider and loose wolf are one wolf in every frame and every view. Straight stills in stills/ (front/back-straight.png = the rider's straight stills with him inpainted out; *-key.png = the running frames used as start and end of the loops). Raw generator frames in orig/run (and the first popping tries in orig/run-walkstart, orig/run-standstart). Fix round 2: south's glowing teal eyes made dark like the side's (scripts/fix-wolf-eyes.py, also on the front stills); the side run's hop softened further (frame 0 +1 px, frame 1 +1 px more, same on rider and loose wolf); rider and loose wolf still one wolf in every frame."
+  },
+  "run-prefix": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 700,
+   "canvas": {
+    "south-east": [
+     112,
+     96
+    ],
+    "south": [
+     96,
+     96
+    ],
+    "north": [
+     96,
+     96
+    ]
+   },
+   "note": "The run before fix round 2 (kept for before / after)."
   }
  }
 }

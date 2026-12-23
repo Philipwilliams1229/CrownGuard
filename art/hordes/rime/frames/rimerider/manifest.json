@@ -28,7 +28,7 @@
      96
     ]
    },
-   "note": "Built from the LOOSE WOLF's run (frames/rimewolf/run), with the rider laid on by script: the rider layer is the pixels where the rider still and the riderless still differ (plus everything inside the inpaint mask for the straight views), placed at the offset where the wolf's saddle (side) or head / back (front, back) lands in each frame (scripts/rider_paste.py, rider_paste_box.py). So the rider and axe ride rigid and steady, and the wolf is the loose wolf pixel for pixel. Side: pass1 picture padded to 112x96 at (12,8); pixminimax from it gave a walk-to-gallop stride (orig in rimewolf/orig/run-walkstart), so its mid-gallop frame 4 became the start AND end frame of a second pixminimax (a true gallop loop), shifted sideways so the saddle never drifts (runs in place). Front / back: straight-on stills made with edit_image_pro_flash in REFERENCE mode, the Greenwood boar rider's straight stills as the pose and rimerider-r4 as the design (stills/front-straight.png, back-straight.png); the rider inpainted out for the wolf (rimewolf/stills, masks there); first pixminimax from the standing still popped (front: wolf grew 6 px and a tail rose behind; back: the wolf shrank as if running off), so a running frame of it was the start AND end frame of a second pixminimax. Islands under 60 px (painted dust, speed lines) erased. Hop softened by scripts/settle_bob.py (SE 3,1,0..; S 0,2,4,0,0,2,4,0; N 0,0,0,2,2,2,1,0 px down). 8 frames each, the loop's 9th (= the first) not stored."
+   "note": "Built from the LOOSE WOLF's run (frames/rimewolf/run), with the rider laid on by script: the rider layer is the pixels where the rider still and the riderless still differ (plus everything inside the inpaint mask for the straight views), placed at the offset where the wolf's saddle (side) or head / back (front, back) lands in each frame (scripts/rider_paste.py, rider_paste_box.py). So the rider and axe ride rigid and steady, and the wolf is the loose wolf pixel for pixel. Side: pass1 picture padded to 112x96 at (12,8); pixminimax from it gave a walk-to-gallop stride (orig in rimewolf/orig/run-walkstart), so its mid-gallop frame 4 became the start AND end frame of a second pixminimax (a true gallop loop), shifted sideways so the saddle never drifts (runs in place). Front / back: straight-on stills made with edit_image_pro_flash in REFERENCE mode, the Greenwood boar rider's straight stills as the pose and rimerider-r4 as the design (stills/front-straight.png, back-straight.png); the rider inpainted out for the wolf (rimewolf/stills, masks there); first pixminimax from the standing still popped (front: wolf grew 6 px and a tail rose behind; back: the wolf shrank as if running off), so a running frame of it was the start AND end frame of a second pixminimax. Islands under 60 px (painted dust, speed lines) erased. Hop softened by scripts/settle_bob.py (SE 3,1,0..; S 0,2,4,0,0,2,4,0; N 0,0,0,2,2,2,1,0 px down). 8 frames each, the loop's 9th (= the first) not stored. Fix round 2: south's glowing teal eyes made dark like the side's (scripts/fix-wolf-eyes.py, also on the front stills); the side run's hop softened further (frame 0 +1 px, frame 1 +1 px more, same on rider and loose wolf); north: the rider's legs and boots pushed in row by row so they never hang past the wolf further than in frame 0 (scripts/fix-rider-boots-north.py; the loose wolf's frames untouched, so the pair still match)."
   },
   "attack": {
    "dirs": [
@@ -56,7 +56,7 @@
      10
     ]
    },
-   "note": "pixminimax, 12 frames, the 112x96 still as start AND end frame (take 2; take 1, 8 frames, in orig/attack-take1: the wolf's head ducked out of sight and the axe doubled). Painted slash arcs on frames 3-4 and sand dust on 4-8 erased by scripts/fix-rider-attack.py (raw in orig/attack). Frame 11 dropped (two axes drawn), 12 is the still again. Wind-up 1-3, blow 4 (axe down in front of the wolf's chest), the wolf snaps 5-7, recovery 8-10. Fix 2 (Fable's pass, 0 generations): in frames 4-9 the wolf's head and neck (a box right of the saddle) take frame 0's white head ramp by luminance rank (outline, eyes' dark, mouth reds, haft and the axe head left alone); the white impact specks under the axe on 5-6 erased. Before this fix: clip attack-prefix."
+   "note": "pixminimax, 12 frames, the 112x96 still as start AND end frame (take 2; take 1, 8 frames, in orig/attack-take1: the wolf's head ducked out of sight and the axe doubled). Painted slash arcs on frames 3-4 and sand dust on 4-8 erased by scripts/fix-rider-attack.py (raw in orig/attack). Frame 11 dropped (two axes drawn), 12 is the still again. Wind-up 1-3, blow 4 (axe down in front of the wolf's chest), the wolf snaps 5-7, recovery 8-10. Fix 2 (Fable's pass, 0 generations): in frames 4-9 the wolf's head and neck (a box right of the saddle) take frame 0's white head ramp by luminance rank (outline, eyes' dark, mouth reds, haft and the axe head left alone); the white impact specks under the axe on 5-6 erased. Before this fix: clip attack-prefix. Fix round 2: the head remap redone: the fur's luminance median-smoothed, then snapped to 5 tones of frame 0's white coat (body, head and mane), saddle teal excluded, so the head is white and unspeckled; the grey stub before the nose on frame 4 erased. A PixelLab reference edit of frame 5 (6 generations, orig/attack-head-edit-try-frame5.png) made the head white but lost its top outline; not used."
   },
   "attack-prefix": {
    "dirs": [
@@ -85,6 +85,29 @@
     ]
    },
    "note": "The attack as first reported (before the head-ramp fix), kept so the page can show before and after."
+  },
+  "run-prefix": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 700,
+   "canvas": {
+    "south-east": [
+     112,
+     96
+    ],
+    "south": [
+     96,
+     96
+    ],
+    "north": [
+     96,
+     96
+    ]
+   },
+   "note": "The run before fix round 2 (kept for before / after)."
   }
  }
 }
