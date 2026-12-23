@@ -38,23 +38,11 @@
    "ox": 61.9,
    "oy": 147
   },
-  "horn_front": {
-   "dir": "horn/south",
-   "ms": 1700,
-   "ox": 82.3,
-   "oy": 147
-  },
   "hornWalk_front": {
    "dir": "hornWalk/south",
    "ms": 1700,
    "ox": 82.3,
    "oy": 147
-  },
-  "horn_back": {
-   "dir": "horn/north",
-   "ms": 1700,
-   "ox": 67.4,
-   "oy": 148
   },
   "hornWalk_back": {
    "dir": "hornWalk/north",

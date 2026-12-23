@@ -70,7 +70,7 @@ def warchief():
     rest = lambda v: put(v, "wc/H2", "b-walk-" + v, "r_" + v)[0]
     st = {"se": put("se", "wc/H2", "b-horn", "r_se"), "s": put("s", "wc/H6", "hs-s-a", "r_s")[:8] + put("s", "wc/H6", "hs-s-c", "k_s"), "n": put("n", "wc/H5", "hs-n-a", "r_n")[:8] + put("n", "wc/H5", "hs-n-c", "kn1")}
     a, b, c = put("se", "wc/H4", "hw-se-a", "r_se"), put("se", "wc/H4", "hw-se-b2", "k_se"), put("se", "wc/H4", "hw-se-c", "k_se")
-    for v in st: st[v] = [st[v][i] for i in ((0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 8, 7, 12, 13, 14, 15, 0))]   # the held blow: two frames in turn
+    for v in st: st[v] = [st[v][i] for i in ((0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 8, 7, 6, 5, 4, 1, 0) if v == "se" else (0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 8, 7, 12, 13, 14, 15, 0))]   # the held blow: two frames in turn; the side lowers as it raised, backwards
     mv = {"se": a[:3] + b[:7] + [c[2], c[3], rest("se")]}
     a, b, c = put("s", "wc/H4", "hw-s-a", "r_s"), put("s", "wc/H4", "hw-s-b2", "k_s"), put("s", "wc/H4", "hw-s-c", "k_s")
     r = rest("s"); mv["s"] = [r, c[3], c[2], c[1]] + b[5:9] + [c[1], c[2], c[3], r]   # three steps (left, right, left) in 1700 ms: his walk's own pace
@@ -78,7 +78,9 @@ def warchief():
     r = rest("n"); mv["n"] = [r, c[3], c[2], c[1]] + b[:5] + [c[2], c[3], r]   # right, left, right
     for v in ("se", "s", "n"):
         for n, fr in (("horn", st[v]), ("hornWalk", mv[v])):
-            save(fr, f"{B}/{n}/{DIR[v]}"); out[n + SUF[v]] = {"dir": f"{n}/{DIR[v]}", "ms": 1700, "ox": A[v][0], "oy": A[v][1]}
+            save(fr, f"{B}/{n}/{DIR[v]}")
+            if n == "horn" and v != "se": continue   # drawn, kept in art/, not in the game: a held foe always plays the side view
+            out[n + SUF[v]] = {"dir": f"{n}/{DIR[v]}", "ms": 1700, "ox": A[v][0], "oy": A[v][1]}
     # one set of flat tones for every clip (the rolls drift a shade apart from one another): the 78 commonest tones a step apart
     fs = sorted(glob.glob(B + "/[wah]*/*/frame_*.png")); px = np.concatenate([a[a[..., 3] > 0][:, :3] for a in (np.asarray(Image.open(f)) for f in fs)])
     u, n = np.unique(px, axis=0, return_counts=True); u = u[np.argsort(-n)].astype(int); pal = []
