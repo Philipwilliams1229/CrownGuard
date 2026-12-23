@@ -64,6 +64,30 @@ foes add Aldric's or Hale's) with `get_upload_url` + `curl -F file=@<png> <url>`
 every generation: outline, palette weight, shading, proportions. Never upload anyone else's pictures (stock examples
 the owner sends are described in words).
 
+**BIG foes are BIG (owner, 2026-12-23; this wins over "Size: today's" below).** "I like that some enemies are big. Like
+the trolls and stuff. They look weird being as small as they are rn. Its actually cool that they are bigger than the
+heroes." Measured that day: heroes ~62 art px, troll 60, frost giant 69, Grave Amalgam 47. The ladder, height of the
+BODY (top of the head to the soles, a raised weapon, horns or a banner not counted), side view; front and back within 5%:
+
+| Class | Art px tall | Who |
+|---|---|---|
+| Small | as they are (35-48) | goblins, shaman, bat, wolves, ghoul, Risen, bone archer, wraith |
+| Man-sized | at or under the heroes (50-62) | levy, crossbow, sergeant, chaplain, magister, thrall, seer, skald, gravecaller, necromancer, wight |
+| Brutes | 66-72 and clearly wider than a hero | orc, Ironclad, huscarl, berserker; plague ghast 56-60 but bloated wide |
+| Giants | ~1.5x a hero or more | troll 92-98, Crypt Warden 80-86, Grave Amalgam 84-92 and wide, frost giant 104-110; Hobgoblin Warchief ~80-84 (nearly there) |
+| Bosses | the biggest thing in their chapter | Lord Marshal and Hollow King 100-115 on foot, dragon and war-mammoth at least today's (~125) |
+| Unchanged | owner's earlier calls | cavalier, gryphon, boar and wolf riders (riders at a soldier's size: "that horse is too big"); the siege ram (~95) |
+
+- **REDRAW at the bigger size, never enlarge the picture** (owner's standing rule: "Redraw them taller"): fat pixels and a
+  2-px line beside the heroes look wrong. Give PixelLab the APPROVED design as the reference on a bigger canvas; same
+  design, same colours, one-pixel line. The approved picks are not reopened.
+- Giants are big by BUILD: small head, huge shoulders and hands, short legs. A tall thin man is not a giant.
+- Slower, heavier steps: re-measure `per` (the stride) so the feet don't slide, and re-check attack anchors and casts.
+- **Look only.** Never touch `size`, reach, hp or speed in enemies.js; the sims stay identical. Check on a real board: the
+  health bar and shield pips clear the head (`headroom`, enemies.js), status effects fit, he stays on the road and
+  reads beside a hero, a knight holding him and a crowd of small foes, and a giant doesn't hide the men fighting him.
+- Every page shows the foe beside a hero and a goblin-sized or man-sized foe at one scale.
+
 **Size: today's.** Each foe stands as tall on the board as today's figure does (measure it:
 `node scripts/concept-render.mjs fig=<name> clips=walk ext=1`, art px; a hero is 55, Ysolde 62). A small goblin stays
 small, a troll stays big: the heroes must still read as bigger than the rank and file. Pick the PixelLab canvas that
@@ -96,6 +120,15 @@ carry their pictures INSIDE the page"; test it served alone). Per foe, one row: 
 neighbour). Name each picture plainly. End the page with ONE ask: "Which foes meet your standard as they are, and
 which go to three tries?" (a note box per foe is welcome: `db` feedback, as the views page did). The owner reads on a
 phone: plain words, no jargon.
+
+**A comment box under every character** (owner, 2026-12-23: "a way to comment directly under each character section"):
+build the page as before, one part (`<section>`, `.opt`, `.card`...) a character or option, each with its own `<h2>` /
+`<h3>`; then `python3 scripts/page-comments.py in= out= sel= pick= skip=` (its header says how) and publish what it writes.
+The page must declare `{"comments": {}, "db": {}}` first (`declare_capabilities`; a new page: publish it plain, declare,
+then publish the version with the boxes). A sent comment wakes the chat that published the page (`wake: armed`; another
+chat's page: `watch`), and is kept in the page's db collection `feedback`. Read them with `db_list`, and answer ON THE
+PAGE: `db_write` a merge of `{ reply, done: true }` on that document. Keep headings the same on a republish, so notes stay
+under their character. Before each owner-facing turn, `db_list` the open pages for notes you missed.
 
 **Every foe carries a description of what it does in the game** (owner, 2026-12-21, via the Iron session: "when you
 bring them back, can you include a description of what each enemy does in the game? I want to make sure they match up

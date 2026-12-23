@@ -3,27 +3,27 @@
  "note": "Game clips for the Iron Marches army (scripts/build-pixellab-hero.mjs --manifest). walk = the side view (mirrored facing left), front = south, back = north.",
  "clips": {
   "walk": {
-   "dir": "gallop/east",
+   "dir": "gallop125/east",
    "ms": 640,
    "anchor": "cycle",
-   "ox": 51.97,
-   "oy": 70
+   "ox": 64.96,
+   "oy": 88
   },
   "front": {
-   "dir": "gallop/south",
+   "dir": "gallop125/south",
    "ms": 640,
    "anchor": "mass"
   },
   "back": {
-   "dir": "gallop/north",
+   "dir": "gallop125/north",
    "ms": 640,
    "anchor": "mass"
   },
   "attack": {
-   "dir": "attack/east",
+   "dir": "attack125/east",
    "ms": 900,
-   "ox": 51.97,
-   "oy": 70
+   "ox": 64.96,
+   "oy": 88
   }
  }
 }
