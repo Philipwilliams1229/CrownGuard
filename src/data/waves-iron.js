@@ -5,7 +5,8 @@
 //     has ridden your first knights down before the ram arrives; nobody on foot passes a ram, so the column walks in its lee;
 //     the crossbows come out behind the column's middle and shoot your knights over its heads. A second ram leads a second
 //     column ("..., 1 ram, 40 levy"). Never a ram before wave 15 of a level, never more than three in a wave (the owner's rules).
-//   A magister (`+`) walks inside every column of about 35 heads and more, two in about 70 (the owner's rule). Inside levies he
+//   A magister (`+`) walks inside every column of about 40 heads and more, two in the biggest (the owner's rule); none on the first two
+//     levels, before he has been met. Inside levies he
 //     makes shields faster than single arrows strip them; inside sergeants he makes plate that magic can't touch.
 //   A chaplain (`+`) goes where bodies live long enough to be mended: sergeants first, big columns next, never a few levies.
 //   `>`: what is slow draws the fire while the faster passes it: sergeant 60, crossbow 74, levy 78, gryphon 88, cavalier 120.
@@ -80,7 +81,7 @@ W.ir2 = `
 38 sergeant + 1 magister
 80 crossbow | 8 gryphon
 116 levy + 1 magister, 40 crossbow
-36 sergeant > 134 levy
+36 sergeant > 134 levy + 1 magister
 48 cavalier | 72 crossbow
 11 gryphon, 90 levy + 1 magister
 34 cavalier, 30 sergeant + 1 magister > 102 levy, 58 crossbow`;
@@ -99,7 +100,7 @@ W.brinewick = `
 38 levy, 38 crossbow
 28 sergeant + 2 chaplain
 6 gryphon | 46 levy + 1 magister
-28 cavalier, 58 levy, 14 crossbow
+28 cavalier, 58 levy + 1 magister, 14 crossbow
 28 sergeant + 1 chaplain > 88 levy
 1 ram
 124 levy + 1 magister, 28 crossbow
@@ -118,7 +119,7 @@ W.kestrel = `
 44 levy + 1 magister > 3 gryphon
 6 gryphon | 6 gryphon
 24 cavalier, 20 crossbow
-74 levy, 24 crossbow
+74 levy + 1 magister, 24 crossbow
 26 sergeant > 9 gryphon
 14 gryphon
 86 levy + 1 magister, 20 crossbow
@@ -126,7 +127,7 @@ W.kestrel = `
 30 sergeant + 2 chaplain > 60 levy
 18 gryphon
 1 ram, 70 levy + 1 magister, 26 crossbow
-48 cavalier, 64 levy > 9 gryphon
+48 cavalier, 64 levy + 1 magister > 9 gryphon
 12 gryphon | 12 gryphon
 38 sergeant + 2 chaplain, 38 crossbow
 114 levy + 2 magister > 11 gryphon
@@ -146,7 +147,7 @@ W.blackcliff = `
 22 cavalier
 6 gryphon, 18 levy
 14 sergeant + 1 chaplain > 4 gryphon
-60 levy > 22 cavalier
+60 levy + 1 magister > 22 cavalier
 24 cavalier | 24 cavalier
 98 levy + 1 magister, 26 crossbow
 11 gryphon
@@ -166,7 +167,7 @@ W.undercliff = `
 11 sergeant > 22 levy
 46 levy + 1 magister
 16 cavalier, 26 levy
-42 levy, 14 crossbow | 42 levy, 14 crossbow
+42 levy + 1 magister, 14 crossbow | 42 levy, 14 crossbow
 22 sergeant + 1 chaplain
 94 levy + 1 magister
 7 gryphon, 36 levy
@@ -196,7 +197,7 @@ W.ironmouth = `
 96 levy + 2 magister
 6 gryphon > 16 cavalier
 86 levy + 1 magister, 36 crossbow
-40 sergeant > 68 levy
+40 sergeant > 68 levy + 1 magister
 36 cavalier | 8 gryphon
 1 ram, 90 levy + 1 magister, 30 crossbow
 112 levy + 2 magister, 30 crossbow
@@ -228,7 +229,7 @@ W.gallowscross = `
 1 ram, 102 levy + 2 magister, 26 crossbow
 52 sergeant + 3 chaplain | 38 cavalier
 142 levy + 2 magister, 38 crossbow
-64 sergeant > 18 gryphon
+64 sergeant + 1 magister > 18 gryphon
 44 cavalier, 1 ram, 52 sergeant + 1 magister + 2 chaplain
 154 levy + 2 magister | 18 gryphon
 34 cavalier, 1 ram, 84 levy + 1 magister, 32 crossbow | 1 ram, 54 sergeant + 1 magister + 2 chaplain`;
@@ -376,7 +377,7 @@ W.coldwater = `
 // 15. The Citadel Gate: thirty waves at the King's own door, every company the army has, and the Lord Marshal last, behind a ram,
 // in the middle of his household plate: the ram holds them all to his pace, so his banner is over every one of them.
 W.ir5 = `
-50 levy, 14 crossbow
+50 levy + 1 magister, 14 crossbow
 24 cavalier, 30 levy
 60 levy + 1 magister
 26 sergeant + 1 chaplain, 20 crossbow
