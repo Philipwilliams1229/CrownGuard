@@ -10,7 +10,7 @@
    "ms": 1000,
    "group": "851b13e7-19f4-4e0a-8cad-071979df72f3",
    "count": 8,
-   "note": "round 2: skeleton-v3, poses written by hand, from stills already in the flame teal and without the belt bone that read as a cross. Old clips old-r1; orig/ belongs to them",
+   "note": "round 2: skeleton-v3, poses written by hand, from stills already in the flame teal and without the belt bone that read as a cross. Old clips old-r1; orig/ belongs to them; north frame 2's lantern pane redrawn after frame 1 (its glow made a plus shape)",
    "group_north": "139e1400-cdff-4660-bac9-32b7d900ecdf"
   },
   "attack": {
@@ -25,13 +25,26 @@
   },
   "toll": {
    "dirs": [
-    "south-east"
+    "south-east",
+    "south",
+    "north"
    ],
    "ms": 1000,
    "group": "51928011-4878-46ed-ba94-4fceeb11ce6e",
    "ring": 5,
    "count": 10,
-   "note": "skeleton-v3 raise_weapon energy 1.2: crook thrust up, bell swings out at 5-7; the game draws the rings"
+   "note": "skeleton-v3 raise_weapon energy 1.2: crook thrust up, bell swings out at 5-7; the game draws the rings; south / north by scripts/walkcast-gravecaller.py"
+  },
+  "tollWalk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1000,
+   "count": 16,
+   "ring": 10,
+   "note": "scripts/walkcast-gravecaller.py: the toll's upper body over the approved walk"
   }
  }
 }

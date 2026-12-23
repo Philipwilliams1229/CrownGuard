@@ -31,6 +31,36 @@
    "ms": 1000,
    "ox": 36.57,
    "oy": 67
+  },
+  "toll_front": {
+   "dir": "toll/south",
+   "ms": 1000,
+   "ox": 39.05,
+   "oy": 65
+  },
+  "toll_back": {
+   "dir": "toll/north",
+   "ms": 1000,
+   "ox": 41.04,
+   "oy": 66
+  },
+  "tollWalk": {
+   "dir": "tollWalk/south-east",
+   "ms": 1000,
+   "ox": 38.57,
+   "oy": 66
+  },
+  "tollWalk_front": {
+   "dir": "tollWalk/south",
+   "ms": 1000,
+   "ox": 39.05,
+   "oy": 65
+  },
+  "tollWalk_back": {
+   "dir": "tollWalk/north",
+   "ms": 1000,
+   "ox": 41.04,
+   "oy": 66
   }
  }
 }
