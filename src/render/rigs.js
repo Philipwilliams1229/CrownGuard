@@ -21,7 +21,7 @@ export const RIGS = {};
 const PAINTERS = {};
 Object.assign(RIGS, RIMEBEAST_RIGS); Object.assign(PAINTERS, RIMEBEAST_PAINTERS);
 // (a flier's walk sheet is its wingbeat, on the clock, not the ground it covers)
-const FLIERS = new Set(["bat", "dragon", "gryphon", "gryphonMount", "gryphonmarshal", "gryphonmarshalMount", "wraith", "wight", "icedrake", "frostowl", "eagle"]);
+const FLIERS = new Set(["bat", "dragon", "gryphon", "gryphonMount", "gryphonmarshal", "gryphonmarshalMount", "wraith", "wight", "frostowl", "eagle"]);
 for (const type of Object.keys(PIX)) RIGS[type] = { box: pixBox(type), fightN: 4, pix: true, fly: FLIERS.has(type) };
 // the heroes' style switch (pixrigs.js): a hero's box follows the figure now worn
 onHeroStyle(() => { for (const type of Object.keys(RIGS)) if (RIGS[type].pix && hasPix(type)) RIGS[type].box = pixBox(type); });

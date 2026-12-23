@@ -57,7 +57,6 @@ import * as skald from "./fig-skald.js";
 import * as rimejarl from "./fig-rimejarl.js";
 import * as rimerider from "./fig-rimerider.js";
 import * as frostgiant from "./fig-frostgiant.js";
-import * as icedrake from "./fig-icedrake.js";
 import * as mammoth from "./fig-mammoth.js";
 import * as seaserpent from "./fig-seaserpent.js";
 import * as risen from "./fig-risen.js";
@@ -250,7 +249,6 @@ export const PIX = {
   rimewolf: { fig: mk("rimerider", rimerider), variant: "loose", atk: "attack", hit: 0.5, per: 2.65, legacy: [0, 4, 6, 7], fx: true },
   frostgiant: { fig: mk("frostgiant", frostgiant), atk: "attack", hit: 0.5625, per: 3.8, legacy: [0, 5, 8, 10], fx: true },
   // (its frost breath is drawn, unused: the drake has no blow the engine plays)
-  icedrake: { fig: mk("icedrake", icedrake), atk: "attack", hit: 0.52, legacy: [0, 3, 5, 6], fx: false },
   // the Jarl on his war-mammoth (the boss), his frost song on the march
   rimejarl: { fig: mk("mammoth", mammoth), atk: "attack", hit: 0.5, per: 2.3, legacy: [0, 4, 7, 10], fx: true, casts: [{ clip: "song", clock: "freezeCd", every: "freezeEvery", lead: 800, hold: 900 }] },
   // the sea monsters (drawn at the waterline by rigs-rimebeasts.js drawSeaRig; seized victims
@@ -273,7 +271,7 @@ export const PIX = {
 // lead has checked it and added <name> to VIEWS_ON, gives each PIX entry drawn from that figure
 // its `views` (the board then shows its back walking up the screen, its face walking down).
 const VIEW_FILES = import.meta.glob("./fig-*-views.js", { eager: true });
-export const VIEWS_ON = new Set(["goblin", "shaman", "orc", "ironclad", "troll", "warchief", "necro", "halberdier", "blade", "knight", "archer", "captain", "storm", "friar", "thrall", "huscarl", "berserker", "rafter", "garrison", "squire", "paladin", "champion", "risen", "bonearcher", "ghoul", "ghast", "levy", "crossbow", "sergeant", "unhorsed", "boar", "wolfrider", "rimerider", "gravecaller", "hollowking", "amalgam", "crypt", "farmer", "errant", "errantbow", "fieldbow", "cavalier", "wolf", "rimeseer", "skald", "rimejarl", "frostgiant", "magister", "marshal", "chaplain", "mammoth", "dragon", "ram", "bat", "icedrake", "wraith", "wight", "gryphon"]);
+export const VIEWS_ON = new Set(["goblin", "shaman", "orc", "ironclad", "troll", "warchief", "necro", "halberdier", "blade", "knight", "archer", "captain", "storm", "friar", "thrall", "huscarl", "berserker", "rafter", "garrison", "squire", "paladin", "champion", "risen", "bonearcher", "ghoul", "ghast", "levy", "crossbow", "sergeant", "unhorsed", "boar", "wolfrider", "rimerider", "gravecaller", "hollowking", "amalgam", "crypt", "farmer", "errant", "errantbow", "fieldbow", "cavalier", "wolf", "rimeseer", "skald", "rimejarl", "frostgiant", "magister", "marshal", "chaplain", "mammoth", "dragon", "ram", "bat", "wraith", "wight", "gryphon"]);
 for (const d of Object.values(PIX)) {
   const name = d.fig.NAME, m = VIEWS_ON.has(name) && VIEW_FILES[`./fig-${name}-views.js`];
   if (m && m.FRONT && m.BACK) d.views = { front: m.FRONT, back: m.BACK };

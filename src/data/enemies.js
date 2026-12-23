@@ -472,13 +472,8 @@ export const ENEMIES = {
     stomp: { every: 5200, r: 52, dmg: 22, daze: 1800 },
     note: "A hill of blue hide and hoarfrost with a tree for a club. When soldiers crowd him he stamps: every knight near him is hurt and dazed, his blows held back for a heartbeat. Nothing slows him. Cold-hardy: frost won't slow him, but fire bites deeper.",
   },
-  icedrake: {
-    faction: "rime", hp: 105, speed: 96, bounty: 10, armor: 0.15, size: 17, frostProof: true, fireBane: FIRE_BANE,
-    name: "Ice Drake", flying: true, atk: 0, atkRate: 0, castleDmg: 1,
-    note: "A lesser drake off the ice cliffs, scaled like a frozen lake. It sails over every knight you have; arrows skid off its scales a little. Cold-hardy: frost won't slow it, but fire bites deeper.",
-  },
   // ---- three that came later (owner, 2026-12-23; art/briefs/rime-new-foes.md) ----
-  // `written`: only in the campaign's hand-written waves, not Free Play's roster (the owl took the drake's place there too)
+  // `written`: only in the campaign's hand-written waves, not Free Play's roster (the owl is in that too)
   harpooner: {
     faction: "rime", written: true, hp: 110, speed: 62, bounty: 14, armor: 0.1, size: 17, frostProof: true, fireBane: FIRE_BANE,
     name: "Harpooner", atk: 14, atkRate: 1000, castleDmg: 1, packRange: 95,

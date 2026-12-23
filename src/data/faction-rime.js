@@ -12,7 +12,7 @@
 //
 // The full roster (enemies.js, "THE RIME CLANS"): thralls, huscarls, rime
 // seers, berserkers, wolf-riders (`rimerider`), skalds, frost giants, frost
-// owls (in the ice drakes' place since 2026-12-23, owner), the Rime Jarl (the boss, on his war-mammoth) and the sea monsters —
+// owls, the Rime Jarl (the boss, on his war-mammoth) and the sea monsters —
 // the sea serpent and the kraken — NEUTRAL hazards that strike friend and foe
 // near the water (engine/serpent.js), left out on a board with no water
 // (waves.js dryLand). Every one is cold-hardy (`frostProof`): the Frost
