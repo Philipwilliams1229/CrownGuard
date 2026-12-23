@@ -129,10 +129,12 @@ const lookOf = (rec, variant) => {
 const pixSprite = (type, sheet, frame, variant) => {
   const rec = pixRec(type, sheet, frame), key = "box" + variant;
   if (rec[key]) return rec[key];
-  const b = pixBox(type), cv = document.createElement("canvas");
-  cv.width = b.hw * 4; cv.height = rec.cv.height;
-  cv.getContext("2d").drawImage(lookOf(rec, variant), b.hw * 2 - rec.ox, 0);
-  return (rec[key] = { cv, ax: b.hw, ay: b.up });
+  // the anchor is the FRAME's own (drawPix's): a sheet figure's clips are trimmed one by one, so its BOX, the tallest and
+  // widest clip, set the walk's crumble, burn, mist and health bar too high (a fist raised in the attack), 2026-12-23
+  const hw = Math.max(pixBox(type).hw, rec.ox / 2, (rec.cv.width - rec.ox) / 2), cv = document.createElement("canvas");
+  cv.width = hw * 4; cv.height = rec.cv.height;
+  cv.getContext("2d").drawImage(lookOf(rec, variant), hw * 2 - rec.ox, 0);
+  return (rec[key] = { cv, ax: hw, ay: rec.oy / 2 });
 };
 // drawRig's work for a pix type: the frame baked for the way it faces (one sun),
 // then whatever light falls on it, its own glow, and its blow's effect
