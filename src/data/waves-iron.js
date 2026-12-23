@@ -263,31 +263,31 @@ W.ir4 = `
 
 // 11. Crowstair: the horse. Charges down the long traverses, in front of the foot, through it, and after it.
 W.crowstair = `
-14 cavalier
-40 levy, 14 crossbow
-18 sergeant > 14 cavalier
-50 levy + 1 magister
-30 cavalier
-24 crossbow, 8 gryphon
-24 cavalier, 50 levy + 1 magister
-28 sergeant + 2 chaplain
-24 cavalier | 24 cavalier
+11 cavalier
+32 levy, 12 crossbow
+16 sergeant > 12 cavalier
+48 levy + 1 magister
+28 cavalier
+22 crossbow, 7 gryphon
+24 cavalier, 48 levy + 1 magister
+30 sergeant + 2 chaplain
+26 cavalier | 26 cavalier
 90 levy + 2 magister, 20 crossbow
-14 gryphon > 24 cavalier
-36 sergeant + 1 magister > 30 cavalier
-120 levy + 2 magister
-56 cavalier
-40 cavalier, 1 ram, 80 levy + 1 magister, 24 crossbow
-44 sergeant + 3 chaplain, 40 crossbow
-19 gryphon | 40 cavalier
-130 levy + 2 magister > 40 cavalier
-1 ram, 60 levy + 1 magister, 1 ram, 60 levy, 40 crossbow
-50 sergeant + 2 chaplain > 50 cavalier
-50 cavalier | 50 cavalier
-50 cavalier, 1 ram, 110 levy + 2 magister, 30 crossbow
-24 gryphon > 44 cavalier
+12 gryphon > 22 cavalier
+40 sergeant + 1 magister > 32 cavalier
+132 levy + 2 magister
+64 cavalier
+46 cavalier, 1 ram, 92 levy + 1 magister, 28 crossbow
+54 sergeant + 3 chaplain, 48 crossbow
+20 gryphon | 42 cavalier
+146 levy + 2 magister > 46 cavalier
+1 ram, 72 levy + 1 magister, 1 ram, 72 levy, 48 crossbow
+64 sergeant + 2 chaplain > 64 cavalier
+62 cavalier | 62 cavalier
+60 cavalier, 1 ram, 132 levy + 2 magister, 36 crossbow
+18 gryphon > 34 cavalier
 160 levy + 2 magister + 2 chaplain, 50 crossbow
-60 cavalier, 1 ram, 100 levy + 2 magister, 1 ram, 44 sergeant + 2 chaplain, 30 crossbow | 60 cavalier`;
+46 cavalier, 1 ram, 78 levy + 2 magister, 1 ram, 34 sergeant + 2 chaplain, 24 crossbow | 46 cavalier`;
 
 // 12. Warden Moor: the shield wall at drill. Magisters everywhere, and every hard wave comes in two blows.
 W.wardenmoor = `
@@ -301,7 +301,7 @@ W.wardenmoor = `
 34 cavalier, 40 levy + 1 magister
 30 sergeant + 1 magister + 1 chaplain
 100 levy + 2 magister
-17 gryphon | 30 cavalier
+18 gryphon | 30 cavalier
 40 sergeant + 2 chaplain > 60 levy + 1 magister
 70 levy + 1 magister, 20 crossbow | 70 levy + 1 magister
 60 cavalier
