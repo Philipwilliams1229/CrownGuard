@@ -416,6 +416,18 @@ Object.assign(NEW_HEROES, {
 // the Blood Moon's eye glow (bloodmoon.js eyeSprite): eyes only in the head, as small spots, never the yellow test
 // (else the Gravecaller's teal hood rim, the Crypt Warden's runes and the Ghast's sores glowed red)
 for (const k of ["skeleton", "ghoul", "bonearcher", "wraith", "wight", "ghast", "crypt", "gravecaller", "amalgam"]) NEW_HEROES[k].eyes = { top: 0.3, spot: 3, loose: false };
+// The Rime Clans' three new foes (owner, 2026-12-23; art/briefs/rime-new-foes.md; scripts/build-rime-horde.sh ->
+// ./newfoes/rm_<foe>.js). They have no old sculpt, so each is its own fallback. The harpooner's `cast` is throw and pull
+// in one clip: the iron leaves his hand at frame 4 of 11, on the engine's throw (update.js HAUL_WIND / HAUL_HOLD).
+import rm_harpooner from "./newfoes/rm_harpooner.js";
+import rm_tusker from "./newfoes/rm_tusker.js";
+import rm_frostowl from "./newfoes/rm_frostowl.js";
+Object.assign(NEW_HEROES, {
+  harpooner: sheetFoe("rm-harpooner", rm_harpooner, { ...blow(4, 8), per: 3.6, casts: [{ clip: "cast", clock: "rangedCd", every: "rangedRate", when: "aiming", lead: 700, hold: 1050, once: true }] }),
+  tusker: sheetFoe("rm-tusker", rm_tusker, { ...blow(5, 11), per: 3.4 }),
+  frostowl: sheetFoe("rm-frostowl", rm_frostowl, { ...blow(4, 8), fx: false }),
+});
+for (const k of ["harpooner", "tusker", "frostowl"]) PIX[k] = { ...NEW_HEROES[k] };
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
 const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
 let heroStyle = null;

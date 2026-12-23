@@ -31,7 +31,7 @@ import { drawEnemy, drawKnightUnit, drawBandUnit } from "./enemies.js";
 import { drawGroundBlend } from "./groundblend.js";
 import { drawTraps, drawTrapBalloons } from "./traps.js";
 import { drawBarricades, drawBarricadeBars } from "./barricade.js";
-import { drawPinnedChains } from "./chains.js";
+import { drawPinnedChains, drawRope } from "./chains.js";
 import { drawRemains } from "./remains.js";
 import { drawLog } from "./logs.js";
 import { drawHeroUnder, drawHeroFx } from "./heroes/index.js";
@@ -662,6 +662,8 @@ export function draw(g, canvas, bufRef) {
       // chain lightning between struck foes — or, carrying x/tx instead of
       // pts, a crossbow quarrel or a harpoon in flight
       if (fx.pts) drawChain(ctx, fx); else drawQuarrel(ctx, fx);
+    } else if (fx.type === "rope") {
+      drawRope(ctx, fx);   // the Harpooner's line (chains.js)
     } else if (fx.type === "talon") {
       drawStoop(ctx, fx, a);
     } else if (fx.type === "musket") {

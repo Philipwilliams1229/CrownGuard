@@ -82,7 +82,7 @@ const headroom = (skin) => {
 const FOOT_RATE = {
   troll: 3, hollowking: 3, orc: 5, hobgoblin: 5, chaplain: 5, ram: 5, ghast: 5, skiff: 5,
   shaman: 6, levy: 6, crossbow: 6, sergeant: 6, rafter: 6, skeleton: 7, bonearcher: 7, dragon: 8, gryphon: 8,
-  goblin: 9, goblinBare: 9, slinger: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12,
+  goblin: 9, goblinBare: 9, slinger: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12, harpooner: 6, tusker: 3,
 };
 
 // how long and from how high an unseated rider falls (engine: splitDrop)

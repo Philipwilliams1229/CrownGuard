@@ -36,7 +36,7 @@ import { tierGate } from "../../src/data/towerxp.js";
 import { RALLY_RANGE } from "../../src/data/constants.js";
 import { footsClash } from "../../src/engine/footing.js";
 import { landingGeom } from "../../src/engine/rime.js";
-import { survey, road, spotsOf, watched, rollAim, STEP } from "./board.mjs";
+import { survey, road, spotsOf, watched, watchedAir, rollAim, STEP } from "./board.mjs";
 
 const TABLE = JSON.parse(readFileSync(new URL("./table.json", import.meta.url), "utf8"));
 const CLASSES = ["light", "fast", "orc", "armor", "heavy", "air", "ghost", "pips", "wall", "captain", "wing"];
@@ -112,7 +112,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     for (const grp of waveSpec(w)) {
       const [type, n, gap] = grp, k = classOf(type), d = ENEMIES[type]; if (d.neutral || d.sea) continue;
       all0 += n * d.hp * m; if (grp.landing != null) { sea += n * d.hp * m; beach = Math.max(beach, landingGeom(grp.landing).dist); }
-       const e = (c[k] ||= { hp: 0, secs: 0, speed: 0, n: 0 }); e.hp += n * d.hp * m * (d.raiseEvery ? 3 : 1) * (type === "hobgoblin" ? 4 : 1); e.secs += n * (gap || 300) / 1000; e.speed += d.speed * n; e.n += n; if (d.faction === "hollow" && !d.holyOnly) e.ward = (e.ward || 0) + n * d.hp * m * (d.mres || 0);
+       const e = (c[k] ||= { hp: 0, secs: 0, speed: 0, n: 0 }); e.hp += n * d.hp * m * (d.raiseEvery ? 3 : 1) * (type === "hobgoblin" ? 4 : 1); e.secs += n * (gap || 300) / 1000; e.speed += d.speed * n; e.n += n; if (d.airline) e.line = true; if (d.faction === "hollow" && !d.holyOnly) e.ward = (e.ward || 0) + n * d.hp * m * (d.mres || 0);
       // (a bell in the wave: about five tolls of Risen a caller before he falls)
       if (d.faction === "hollow" && d.summonEvery) { const S = ENEMIES[d.summonType], x = n * d.summonCount * (d.boss ? 3 : 5), l = (c.light ||= { hp: 0, secs: 0, speed: 0, n: 0 }); l.hp += x * S.hp * m; l.secs += n * 12; l.speed += S.speed * x; l.n += x; } }
     for (const e of Object.values(c)) e.ward = (e.ward || 0) / e.hp;      // the share of magic this class shrugs off (the undead)
@@ -143,14 +143,22 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     }
     return v;
   };
+  // ...and of the straight line the owls fly, seen at two thirds of its reach: [road, line]
+  const airCache = new Map(), OWL = needs.some((c) => c.air?.line);
+  const look = (kind, sp, f) => {
+    const len = seen(kind, sp, f); if (!OWL || kind === "knight" || kind === "riverwatch") return [len, OWL ? 0 : len];
+    const key = `${kind}:${sp.i}:${f}`; let v = airCache.get(key);
+    if (v == null) { const st = statsOf(kind, f); airCache.set(key, v = watchedAir(sp, Math.min(900, st.range || st.auraRange || 60) * 0.66)); }
+    return [len, v];
+  };
   const kw = (kind) => (kind === "knight" ? G.knightW : kind === "support" ? G.supportW * frosty : 1) * ((G.like && G.like[kind]) || 1);
   // damage a hall deals to one wave's class: its rate for as long as the class streams past and crosses its reach
-  const deals = (kind, f, len, c, e) => (TABLE[kind][f]?.[c] || 0) * (MAGIC.has(kind) ? 1 - (e.ward || 0) : 1) * kw(kind) * Math.min(1, len / G.reach) * (e.secs * 0.8 + Math.min(len, 400) / e.speed);
+  const deals = (kind, f, [road, line], c, e, len = c === "air" && e.line ? line : road) => (TABLE[kind][f]?.[c] || 0) * (MAGIC.has(kind) ? 1 - (e.ward || 0) : 1) * kw(kind) * Math.min(1, len / G.reach) * (e.secs * 0.8 + Math.min(len, 400) / e.speed);
   const supply = () => {
     const out = [];
     for (let w = g.wave; w < Math.min(TOTAL, g.wave + G.ahead); w++) {
       const c = needs[w], s = {}; for (const k in c) s[k] = 0;
-      for (const t of g.towers) { const f = formKey(t), len = seen(t.kind, t.sp, f); for (const k in c) s[k] += deals(t.kind, f, len, k, c[k]); }
+      for (const t of g.towers) { const f = formKey(t), len = look(t.kind, t.sp, f); for (const k in c) s[k] += deals(t.kind, f, len, k, c[k]); }
       out.push(s);
     }
     return out;
@@ -175,11 +183,11 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     };
     const consider = (v, cost, first, go) => { const r = v / cost ** 0.92; if (v > 0.0015 && (!best || r > best.r)) best = { r, v, cost, first, go }; };
     for (const t of g.towers) {
-      const f = formKey(t), len = seen(t.kind, t.sp, f);
+      const f = formKey(t), len = look(t.kind, t.sp, f);
       for (const steps of roads(t.kind, f, g)) {
         const to = steps.at(-1); if (!TABLE[t.kind][to]) continue;
         const cost = steps.reduce((n, s) => n + costOf(t.kind, s), 0);
-        consider(gain(t.kind, f, len, to, seen(t.kind, t.sp, to)) * (to[1] ? G.polish : 1), cost, costOf(t.kind, steps[0]), () => step(t, steps[0]));
+        consider(gain(t.kind, f, len, to, look(t.kind, t.sp, to)) * (to[1] ? G.polish : 1), cost, costOf(t.kind, steps[0]), () => step(t, steps[0]));
       }
     }
     if (g.towers.length < G.maxHalls) for (const kind of kinds) {
@@ -189,7 +197,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
       const len = seen(kind, sp, "1");
       for (const to of ["1", "2", "3"]) {
         const cost = ["1", "2", "3"].slice(0, +to).reduce((n, s) => n + costOf(kind, s), 0);
-        consider(gain(kind, null, 0, to, seen(kind, sp, to)) * G.breadth / (1 + G.variety * have(kind)), cost, costOf(kind, "1"), () => put(kind, sp));
+        consider(gain(kind, null, [0, 0], to, look(kind, sp, to)) * G.breadth / (1 + G.variety * have(kind)), cost, costOf(kind, "1"), () => put(kind, sp));
       }
     }
     return { best, cover: W0 < TOTAL ? cover(W0) : 9, last: Math.min(...Array.from({ length: held - W0 }, (_, i) => cover(W0 + i)), 9) };
@@ -198,7 +206,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     let best = null, bs = 0; const f = kind === "archer" || kind === "wizard" ? "3" : "2";
     for (const sp of spotsOf(kind)) {
       if (kind !== "knight" && kind !== "riverwatch" && sp.d > 140) continue;
-      const v = seen(kind, sp, f) * noise(); if (v <= bs) continue;
+      const v = (OWL ? look(kind, sp, f).reduce((a, b) => a + 0.8 * b) : seen(kind, sp, f)) * noise(); if (v <= bs) continue;
       if (g.towers.some((t) => footsClash(kind, sp.x, sp.y, t.kind, t.x, t.y))) continue;
       bs = v; best = sp;
     }

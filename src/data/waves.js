@@ -17,7 +17,7 @@ import { MECH } from "./zone-flags.js";
 import { tileX, tileY } from "./constants.js";
 // (zone IV: is there water for a sea monster on this board? engine/serpent.js)
 import { hasWater } from "../engine/serpent.js";
-import { TOTAL_LEN, nearestOnPath } from "../engine/path.js";   // (marchOut: when one group overtakes another)
+import { TOTAL_LEN, airStart, nearestOnPath } from "../engine/path.js";   // (marchOut: when one group overtakes another)
 
 // A campaign level plays a stretch of its faction's WAR rather than the
 // whole thing: `{ from, to, count }` means "count waves, climbing from war-
@@ -119,7 +119,7 @@ export const CROWD_WEIGHT = {
   levy: 1, crossbow: 0.7, sergeant: 0.45, cavalier: 0.4, gryphon: 0.35, chaplain: 0.15, ram: 0, magister: 0, unseated: 0, unhorsed: 0, loosehorse: 0,
   skeleton: 1, ghoul: 0.9, bonearcher: 0.7, wraith: 0.3, wight: 0, ghast: 0.4, crypt: 0.35, gravecaller: 0, amalgam: 0.2,
   thrall: 1, huscarl: 0.45, rimeseer: 0.1, longship: 0,
-  berserker: 0.6, rimerider: 0.35, skald: 0.1, frostgiant: 0.1, icedrake: 0.6, rimejarl: 0, seaserpent: 0, kraken: 0, krakenarm: 0,
+  berserker: 0.6, rimerider: 0.35, skald: 0.1, frostgiant: 0.1, icedrake: 0.6, frostowl: 0.6, harpooner: 0.1, tusker: 0, rimejarl: 0, seaserpent: 0, kraken: 0, krakenarm: 0,
 };
 // A faction may swell less (`crowdScale` in factions.js): the Greenwood is
 // a horde and swells fully; the Iron Kingdom and the Hollow Court both swell
@@ -277,7 +277,7 @@ const marchOut = (spec, ov, w) => {
     let at = 400;
     if (how === ">") {              // the head of this group comes up with the middle of that one at MEET of the road
       const D = TOTAL_LEN * MEET * 1000;
-      at = Math.max(lead.at + 600, lead.at + lead.span / 2 + D / ENEMIES[lead.type].speed - D / ENEMIES[type].speed);
+      at = Math.max(lead.at + 600, lead.at + lead.span / 2 + D / ENEMIES[lead.type].speed - (ENEMIES[type].airline ? (TOTAL_LEN - airStart()) * MEET * 1000 : D) / ENEMIES[type].speed);   // (an owl flies the straight line: half of that)
     } else if (how === "|") at = last + LULL;
     else if (how === ",") at = raises(type) ? last + 900 : lead.at + lead.span * (1 - ((CROWD_WEIGHT[lead.type] ?? 0) >= 0.4 ? ov : 0)) + 900;
     lead = { at, span, type }; last = Math.max(last, at + span);

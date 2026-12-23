@@ -46,7 +46,7 @@ export const RIME_LEVELS = [
         blurb: "The clans' rune-field on the high snow, far from any water: no ships, nothing in the deep. The road crosses it in four long slants — build in the crooks of the bends." },
       { id: "drakesfell", name: "Drakesfell", realm: "drakesfell",
         window: { from: 8, to: 26, count: 25, waves: RW.drakesfell, tough: 1.4 }, gold: 950,
-        blurb: "A meltwater river falls off the drakes' fells and cuts every switchback in two. Three bridges no knight can hold, and something swims under all of them." },
+        blurb: "The drakes left these fells long ago; the owls have them now, and fly straight for your gate. A meltwater river cuts every switchback in two, and something swims under all three bridges." },
       { id: "frostmere", name: "Frostmere", realm: "frostmere",
         window: { from: 8, to: 27, count: 25, waves: RW.frostmere, tough: 1.4 }, gold: 1000,
         blurb: "Black meres too deep to freeze lie in the crooks of the road, right where the towers would stand. Build on the outside of the bends — or put boats on the water." },

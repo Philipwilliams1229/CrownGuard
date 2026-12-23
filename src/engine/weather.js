@@ -250,7 +250,9 @@ export const WX = { ...NEUTRAL };
 // Can a hall (or a skiff) at (h.x, h.y) see foe e to target it? Fog limits
 // every hall to WX.sight; a foe in a mist bank can only be picked out from
 // WX.mistSight. (Melee — knights, blades — fight what is in front of them.)
-export const canSee = (h, e) => {
+// (`range`: the caller's reach. A `faint` foe, the Frost Owl, is made out only at that share of it: snow on snow)
+export const canSee = (h, e, range = 0) => {
+  if (e.faint && range && Math.hypot(e.x - h.x, e.y - h.y) > range * e.faint) return false;
   if (!WX.sight && !WX.mistSight) return true;
   const d = Math.hypot(e.x - h.x, e.y - h.y);
   if (WX.sight && d > WX.sight) return false;

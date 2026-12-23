@@ -267,6 +267,10 @@ function EnemyDetail({ type }) {
         {e.trample ? <Row label="Tramples">{e.trample} blocker{e.trample > 1 ? "s" : ""}</Row> : null}
         {e.flying ? <Row label="Flying">knights can't block</Row> : null}
         {e.crush ? <Row label="Vs. knights">{e.crushDmg ? `tramples for ${e.crushDmg}, throws aside` : "crushes them"}</Row> : e.atk > 0 ? <Row label="Vs. knights">{e.atk} damage</Row> : null}
+        {e.haul ? <Row label="Harpoon">drags a soldier {e.haul.pull} toward him, who lets go of whoever he held</Row> : null}
+        {e.blubber ? <Row label="Blubber">blasts and shards do {Math.round(e.blubber * 100)}% unless aimed at it</Row> : null}
+        {e.faint ? <Row label="Hard to see">halls spot it at {Math.round(e.faint * 100)}% of their reach</Row> : null}
+        {e.airline ? <Row label="Its way in">straight to the gate, off the road</Row> : null}
         {e.rangedAtk ? <Row label="Shoots knights">{e.rangedAtk} at {e.rangedRange} range</Row> : null}
         {e.heal ? <Row label="Heals warband">{e.heal} per chant</Row> : null}
         {e.healPct ? <Row label="Heals allies">{Math.round(e.healPct * 100)}% of their health every {(e.healEvery / 1000).toFixed(1)}s, within {e.healRange}</Row> : null}

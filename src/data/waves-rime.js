@@ -6,7 +6,8 @@
 //           to the beach, if that is nearer), so the line is struck from both ends at once. "~ 14 thrall ~ 3 huscarl" puts both
 //           aboard the same ship. Only on boards with a beach (frostwake, whalebone, wolfsound, sealrocks, krakenfirth, skaldhold,
 //           jarlsfjord); with two beaches odd and even waves take them turn about. Holed at sea, she lands fewer; sunk, none.
-// Speeds: frostgiant 38, huscarl 50, rimeseer 54, skald 58, berserker 66 (up to x1.8 wounded), thrall 72, icedrake 96, rimerider 112.
+// Speeds: frostgiant 38, huscarl 50, rimeseer 54, skald 58, berserker 66 (up to x1.8 wounded), thrall 72, rimerider 112; tusker 42, harpooner 62 (at his
+// company's pace). The frost owl (58) flies the straight line from the wood to the gate, about 12 s, whatever the road does.
 // Who makes whom worse:
 //   - RIDERS go in FRONT of the thralls ("12 rimerider, 40 thrall"): they bowl over the first knight, the flood runs over him;
 //   - a SEER walks inside huscarls or giants (`+`), never alone and never in loose thralls: mail keeps her alive long enough to sing,
@@ -14,7 +15,11 @@
 //   - a SKALD makes everyone near him a quarter faster: in thralls a flood arrives as one, in huscarls the mail arrives early;
 //   - GIANTS in front draw the towers and daze the knights, and the splash meant for them only wounds the BERSERKERS overtaking
 //     ("6 frostgiant > 30 berserker"): half dead, a berserker is twice the man he was;
-//   - DRAKES over huscarls split the halls between sky and mail (in a blizzard they fly low enough for the catapults);
+//   - OWLS are weak and easily missed: they never cross the kill zone unless it lies under their line, and halls see them late.
+//     `huscarl > frostowl` sends them over while the halls are busy with the mail (in a blizzard they fly low enough for catapults);
+//   - HARPOONERS go inside mail or a flood (`+`): each throw pulls a man off the line, and the company walks through the gap;
+//   - TUSKERS go in front (`4 tusker > 80 thrall`): blasts spend themselves in the blubber and logs stop on them while the flood
+//     comes up. Never more than six a wave; a few are a wall, a dozen are only a queue;
 //   - a SHIP while heavy bodies hold the front finds the back of the line empty.
 // A sea serpent or a kraken is no one's ally and never holds a wave open: always `+`, so nothing waits on it.
 import { readWaves } from "./wave-lines.js";
@@ -67,28 +72,28 @@ W.icefjord = `
 130 thrall + 1 seaserpent | 50 rimerider
 88 huscarl > 110 thrall | 60 rimerider, 90 thrall`;
 
-// 3. The Skerry Way: wings off the ice cliffs. Drakes a few at a time, then over the heads of the mail.
+// 3. The Skerry Way: wings off the ice cliffs. Owls a few at a time, straight for the gate, then while the halls are busy with the mail.
 W.skerryway = `
 20 thrall
-5 icedrake
+5 frostowl
 6 huscarl, 16 thrall
 14 rimerider
 58 thrall
-12 icedrake
-14 huscarl > 10 icedrake
+12 frostowl
+14 huscarl > 10 frostowl
 16 rimerider, 58 thrall
 116 thrall + 1 seaserpent
 24 huscarl
-14 icedrake | 14 icedrake
+14 frostowl | 14 frostowl
 72 thrall > 22 rimerider
-26 huscarl > 14 icedrake
+26 huscarl > 14 frostowl
 160 thrall
 32 rimerider, 72 thrall
 36 huscarl + 1 seaserpent
-24 icedrake
+24 frostowl
 30 huscarl > 102 thrall
-116 thrall > 14 icedrake
-30 huscarl > 16 icedrake | 28 rimerider, 102 thrall`;
+116 thrall > 14 frostowl
+30 huscarl > 16 frostowl | 28 rimerider, 102 thrall`;
 
 // 4. Whalebone Bay: bear-mad. Berserkers, who only get worse for being hurt, and ships on either strand.
 W.whalebone = `
@@ -100,14 +105,14 @@ W.whalebone = `
 18 rimerider, 38 thrall
 16 huscarl > 11 berserker
 108 thrall
-11 icedrake
+11 frostowl
 26 huscarl ~ 20 thrall
 44 berserker
 36 rimerider, 106 thrall
 30 huscarl > 38 berserker
 88 thrall ~ 26 thrall ~ 11 berserker
 184 thrall
-22 huscarl > 11 icedrake
+22 huscarl > 11 frostowl
 50 berserker + 1 seaserpent
 56 rimerider ~ 32 thrall
 50 huscarl > 126 thrall
@@ -126,13 +131,13 @@ W.wolfsound = `
 138 thrall
 28 rimerider | 34 rimerider
 28 huscarl + 1 rimeseer > 22 berserker
-9 icedrake
+9 frostowl
 62 thrall ~ 24 thrall ~ 6 huscarl
 50 rimerider, 136 thrall
 48 huscarl + 3 rimeseer
 78 berserker
 96 rimerider
-20 huscarl + 2 rimeseer > 10 icedrake
+20 huscarl + 2 rimeseer > 10 frostowl
 186 thrall ~ 24 thrall ~ 9 berserker
 54 huscarl + 3 rimeseer > 60 rimerider | 150 thrall ~ 34 thrall`;
 
@@ -145,13 +150,13 @@ W.sealrocks = `
 22 berserker, 24 thrall
 16 huscarl + 1 rimeseer
 100 thrall + 1 skald
-10 icedrake
+10 frostowl
 20 huscarl ~ 16 thrall
 40 rimerider, 72 thrall
 34 huscarl + 1 skald
 58 berserker
 50 thrall ~ 14 thrall ~ 4 huscarl
-22 huscarl + 2 rimeseer > 9 icedrake
+22 huscarl + 2 rimeseer > 9 frostowl
 222 thrall + 2 skald
 58 rimerider | 64 rimerider
 64 huscarl + 1 skald + 3 rimeseer
@@ -167,19 +172,19 @@ W.saltreach = `
 70 thrall + 1 skald
 28 berserker
 3 frostgiant > 42 thrall
-12 icedrake
+12 frostowl
 26 huscarl + 2 rimeseer
 126 thrall + 1 kraken
 5 frostgiant > 24 berserker
 48 rimerider
-26 huscarl + 1 skald > 12 icedrake
+26 huscarl + 1 skald > 12 frostowl
 168 thrall + 1 skald
 7 frostgiant + 1 rimeseer > 24 huscarl
 36 rimerider, 112 thrall
 68 berserker + 1 kraken
 46 huscarl + 3 rimeseer
 9 frostgiant > 154 thrall
-26 icedrake | 48 rimerider
+26 frostowl | 48 rimerider
 8 frostgiant + 2 rimeseer > 36 huscarl | 140 thrall + 2 skald > 36 rimerider`;
 
 // 8. Glacier Foot: the Shield-maiden's muster, on the short road by the ice. She comes last, with her berserkers.
@@ -189,23 +194,23 @@ W.glacierfoot = `
 24 rimerider
 4 frostgiant
 82 thrall + 1 skald
-20 berserker > 7 icedrake
+20 berserker > 7 frostowl
 26 huscarl + 2 rimeseer
 172 thrall
 36 rimerider, 88 thrall
 9 frostgiant > 38 berserker
-14 icedrake + 1 seaserpent
+14 frostowl + 1 seaserpent
 50 huscarl + 1 skald
 244 thrall + 1 skald
 16 frostgiant + 4 rimeseer
 96 berserker
-26 huscarl > 11 icedrake
+26 huscarl > 11 frostowl
 66 rimerider | 66 rimerider
 16 frostgiant > 190 thrall + 1 skald
 62 huscarl + 3 rimeseer
 106 berserker > 54 rimerider
 274 thrall + 2 skald
-30 huscarl + 2 rimeseer > 14 icedrake
+30 huscarl + 2 rimeseer > 14 frostowl
 22 frostgiant > 96 berserker
 78 rimerider, 212 thrall
 11 frostgiant + 4 rimeseer > 58 huscarl | 210 thrall + 2 skald`;
@@ -220,107 +225,107 @@ W.runestead = `
 5 frostgiant + 1 rimeseer
 114 thrall + 1 skald
 36 huscarl + 2 rimeseer
-12 icedrake
+12 frostowl
 34 huscarl + 1 skald > 34 berserker
 180 thrall
 10 frostgiant + 3 rimeseer > 32 huscarl
 38 rimerider, 116 thrall + 1 skald
 64 berserker + 2 skald
 58 huscarl + 5 rimeseer
-14 icedrake > 38 rimerider
+14 frostowl > 38 rimerider
 206 thrall + 2 skald
 12 frostgiant + 3 rimeseer > 60 berserker
 64 huscarl + 2 skald
 146 thrall | 146 thrall + 1 skald
-36 huscarl + 3 rimeseer > 16 icedrake
+36 huscarl + 3 rimeseer > 16 frostowl
 102 berserker + 2 skald
 76 rimerider, 140 thrall
 16 frostgiant + 4 rimeseer > 56 huscarl
 10 frostgiant + 3 rimeseer > 52 huscarl + 3 rimeseer | 192 thrall + 3 skald > 52 rimerider`;
 
-// 10. Drakesfell: the drakes' own cliffs. The sky thickens a flight at a time, always over something that needs shooting.
+// 10. Drakesfell: the owls' own cliffs. The sky thickens a flight at a time, always over something that needs shooting.
 W.drakesfell = `
-7 icedrake
+7 frostowl
 48 thrall
-7 huscarl > 4 icedrake
+7 huscarl > 4 frostowl
 24 rimerider
-16 icedrake
-66 thrall + 1 skald > 14 icedrake
-5 frostgiant > 14 icedrake
+16 frostowl
+66 thrall + 1 skald > 14 frostowl
+5 frostgiant > 14 frostowl
 22 huscarl + 2 rimeseer
 90 thrall + 1 seaserpent
-24 icedrake | 20 icedrake
+24 frostowl | 20 frostowl
 60 berserker
-32 huscarl > 20 icedrake
+32 huscarl > 20 frostowl
 248 thrall + 1 skald
 16 frostgiant > 62 berserker
 50 rimerider, 130 thrall
-40 icedrake
+40 frostowl
 62 huscarl + 4 rimeseer
-150 thrall > 32 icedrake
+150 thrall > 32 frostowl
 82 berserker > 54 rimerider
-42 huscarl + 1 skald > 28 icedrake
+42 huscarl + 1 skald > 28 frostowl
 294 thrall + 2 skald
-14 frostgiant + 2 rimeseer > 34 icedrake
+14 frostgiant + 2 rimeseer > 34 frostowl
 56 huscarl > 60 berserker
-52 icedrake | 74 rimerider
-10 frostgiant + 3 rimeseer > 44 huscarl | 170 thrall + 2 skald > 42 icedrake`;
+52 frostowl | 74 rimerider
+10 frostgiant + 3 rimeseer > 44 huscarl | 170 thrall + 2 skald > 42 frostowl`;
 
-// 11. Frostmere: the giants' march. Few and slow between the black meres, and the berserkers they shelter.
+// 11. Frostmere: the giants' march. Few and slow between the black meres, the berserkers they shelter, and the first Tuskers: two alone in wave 4.
 W.frostmere = `
 2 frostgiant
 54 thrall
 8 huscarl + 1 rimeseer
-5 frostgiant > 26 thrall
+2 tusker
 32 berserker
 26 rimerider, 36 thrall
 9 frostgiant + 1 rimeseer
 132 thrall + 1 skald
-11 icedrake
+11 frostowl
 9 frostgiant > 38 berserker
 34 huscarl + 2 rimeseer
-234 thrall
+3 tusker > 200 thrall
 18 frostgiant + 3 rimeseer
 74 rimerider
 11 frostgiant > 56 huscarl
 96 berserker + 1 skald
-94 thrall + 1 skald > 14 icedrake
-26 frostgiant > 176 thrall
+94 thrall + 1 skald > 14 frostowl
+4 tusker > 190 thrall
 62 huscarl + 3 rimeseer
 70 rimerider, 156 thrall
 36 frostgiant + 5 rimeseer
-76 berserker > 16 icedrake
+76 berserker > 16 frostowl
 346 thrall + 2 skald
-28 frostgiant > 110 berserker
+5 tusker > 120 berserker
 16 frostgiant + 3 rimeseer > 50 huscarl | 70 berserker > 164 thrall + 2 skald`;
 
-// 12. Bergwater: the shield-wall. House-warriors in ranks round the mere, and never one song but two.
+// 12. Bergwater: the shield-wall. House-warriors in ranks round the mere, and never one song but two. The first harpooners, behind the thralls of wave 5 and in the mail from there on.
 W.bergwater = `
 8 huscarl
 68 thrall
 14 huscarl + 1 rimeseer
 34 rimerider
-82 thrall + 1 skald
+82 thrall + 3 harpooner
 34 huscarl
 9 frostgiant > 44 berserker
-14 icedrake
+14 frostowl
 166 thrall
-54 huscarl + 3 rimeseer
+54 huscarl + 6 harpooner
 42 huscarl > 42 rimerider
 78 berserker
 74 huscarl + 2 skald
 218 thrall + 1 skald
 14 frostgiant + 2 rimeseer > 54 huscarl
 64 rimerider, 128 thrall
-46 huscarl > 18 icedrake
+46 huscarl + 5 harpooner > 18 frostowl
 72 huscarl + 4 rimeseer
 116 berserker + 1 skald
-18 frostgiant > 180 thrall
-60 huscarl | 72 huscarl
-22 icedrake > 56 rimerider
+4 tusker > 190 thrall
+60 huscarl | 68 huscarl + 7 harpooner
+22 frostowl > 56 rimerider
 282 thrall + 2 skald
-64 huscarl + 3 rimeseer > 64 berserker
-52 huscarl + 3 rimeseer > 20 icedrake | 10 frostgiant > 176 thrall + 2 skald`;
+64 huscarl + 8 harpooner > 64 berserker
+52 huscarl + 3 rimeseer > 20 frostowl | 10 frostgiant > 176 thrall + 2 skald`;
 
 // 13. Kraken Firth: the sea takes a side for no one. Ships up the firth into the back of the line, arms out of the black water.
 W.krakenfirth = `
@@ -332,23 +337,23 @@ W.krakenfirth = `
 12 frostgiant + 3 rimeseer
 38 huscarl ~ 18 thrall ~ 3 berserker
 248 thrall + 1 skald
-16 icedrake
+16 frostowl
 16 frostgiant ~ 32 thrall
-58 huscarl + 3 rimeseer
+58 huscarl + 7 harpooner
 142 berserker + 1 kraken
 90 rimerider, 178 thrall
 78 huscarl ~ 28 thrall ~ 8 huscarl
-346 thrall + 2 skald
+340 thrall + 8 harpooner
 30 frostgiant > 112 berserker
-16 icedrake | 38 rimerider
+16 frostowl | 38 rimerider
 70 huscarl + 3 rimeseer ~ 30 thrall
 222 thrall + 1 skald ~ 20 berserker
-18 frostgiant + 3 rimeseer > 66 huscarl
+5 tusker > 66 huscarl + 6 harpooner
 190 berserker + 1 kraken
 102 rimerider ~ 34 thrall ~ 9 huscarl
 390 thrall + 2 skald
-42 huscarl + 2 rimeseer > 16 icedrake
-16 frostgiant + 2 rimeseer > 56 huscarl | 188 thrall + 2 skald ~ 26 thrall ~ 9 berserker`;
+42 huscarl + 2 rimeseer > 16 frostowl
+16 frostgiant + 2 rimeseer > 56 huscarl + 6 harpooner | 188 thrall + 2 skald ~ 26 thrall ~ 9 berserker`;
 
 // 14. Skaldhold: every verse of it. Skalds in every company, berserkers at a run, and the last ship under your own walls.
 W.skaldhold = `
@@ -356,24 +361,24 @@ W.skaldhold = `
 20 berserker
 12 huscarl + 1 skald
 36 rimerider, 40 thrall
-12 icedrake
+12 frostowl
 76 thrall + 2 skald ~ 9 thrall
 60 berserker + 1 skald
 42 huscarl + 3 rimeseer
 238 thrall
-14 frostgiant + 1 rimeseer > 80 berserker
+3 tusker > 80 berserker
 90 rimerider
-46 huscarl + 2 skald ~ 14 thrall
+46 huscarl + 6 harpooner ~ 14 thrall
 296 thrall + 2 skald
-22 icedrake > 42 rimerider
+22 frostowl > 42 rimerider
 20 frostgiant > 82 huscarl + 1 skald
 142 berserker + 2 skald
 130 thrall ~ 14 thrall ~ 5 berserker
 100 huscarl + 5 rimeseer
 84 rimerider, 210 thrall + 2 skald
-26 frostgiant > 146 berserker
-22 icedrake | 24 icedrake
-116 huscarl + 3 skald
+6 tusker > 146 berserker
+22 frostowl | 24 frostowl
+112 huscarl + 3 skald + 10 harpooner
 410 thrall + 3 skald
 20 frostgiant + 4 rimeseer > 80 huscarl
 38 huscarl + 2 rimeseer > 46 berserker + 1 skald | 156 thrall + 3 skald ~ 16 thrall ~ 5 berserker`;
@@ -385,31 +390,31 @@ W.jarlsfjord = `
 34 rimerider
 56 berserker ~ 16 thrall
 12 frostgiant + 2 rimeseer
-14 icedrake
+14 frostowl
 228 thrall + 2 skald
-46 huscarl + 3 rimeseer
+46 huscarl + 5 harpooner
 44 rimerider, 70 thrall ~ 16 thrall
-20 frostgiant > 90 berserker
+4 tusker > 90 berserker
 324 thrall
-32 huscarl > 18 icedrake
+32 huscarl > 18 frostowl
 172 berserker + 2 skald
 74 huscarl + 4 rimeseer ~ 28 thrall ~ 5 huscarl
-372 thrall + 2 skald
+5 tusker > 350 thrall + 2 skald
 152 rimerider + 1 kraken
 24 frostgiant + 4 rimeseer > 80 huscarl
-40 icedrake | 78 rimerider
+40 frostowl | 78 rimerider
 190 thrall + 1 skald ~ 30 thrall ~ 9 berserker
-120 huscarl + 3 skald
+116 huscarl + 3 skald + 10 harpooner
 36 frostgiant > 168 berserker
 408 thrall + 2 skald
-56 huscarl + 3 rimeseer > 24 icedrake
+56 huscarl + 3 rimeseer > 24 frostowl
 150 rimerider, 232 thrall ~ 40 thrall
 228 berserker + 2 skald
 26 frostgiant + 4 rimeseer > 78 huscarl
-432 thrall + 3 skald
+6 tusker > 420 thrall + 3 skald
 92 huscarl + 4 rimeseer ~ 24 thrall ~ 7 huscarl
-100 berserker > 24 icedrake | 90 rimerider
-14 frostgiant + 3 rimeseer > 66 huscarl | 70 berserker > 200 thrall + 3 skald`;
+100 berserker > 24 frostowl | 90 rimerider
+14 frostgiant + 3 rimeseer > 66 huscarl + 6 harpooner | 70 berserker > 200 thrall + 3 skald`;
 
 export const RIME_WAVES = Object.fromEntries(Object.entries(W).map(([id, t]) => [id, readWaves(t)]));
 export const TEXT = W;     // (scripts/player/tune.mjs)

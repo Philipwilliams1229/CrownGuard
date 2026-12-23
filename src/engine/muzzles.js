@@ -150,6 +150,8 @@ export const foeShotFrom = (e) => {
   if (e.type === "crossbow" && sheetsOn()) return [e.x + f * 12.5, feet - 18];
   // the Goblin Slinger: his sling lets go high in front of him, half way from the raised arm (attack frame 5) to the whip (6)
   if (e.type === "slinger") return [e.x + f * 9, feet - 21];
+  // the Harpooner: his open throwing hand (cast frame 4)
+  if (e.type === "harpooner") return [e.x + f * 14, feet - 20];
   return e.type === "bonearcher" ? [e.x + f * 4, feet - 12.4] : [e.x + f * 8.8, feet - 15];
 };
 
@@ -248,4 +250,4 @@ export const bandKey = (u, hero, ret) => (sheetBow(u, hero, ret) ? "sheet" : her
 // loose (art/hordes/hollow/frames/bonearcher/shoot frame 7), 10.3 art px out and 29 up from the clip's anchor; the
 // drawing does not turn to its aim, so pivot = muzzle (the shot still flies straight to its mark)
 const BONE_SHEET = { pivot: [10.3, -29], muzzle: [10.3, -29] };
-export const foeKey = (e) => (e.type === "bonearcher" ? (sheetsOn() ? "bonesheet" : "bone") : e.type === "slinger" || (e.type === "crossbow" && sheetsOn()) ? "sheet" : "crossbow");   // ("sheet": no AIM table, the level shot above)
+export const foeKey = (e) => (e.type === "bonearcher" ? (sheetsOn() ? "bonesheet" : "bone") : e.type === "slinger" || e.type === "harpooner" || (e.type === "crossbow" && sheetsOn()) ? "sheet" : "crossbow");   // ("sheet": no AIM table, the level shot above)

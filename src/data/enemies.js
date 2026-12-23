@@ -457,6 +457,30 @@ export const ENEMIES = {
     name: "Ice Drake", flying: true, atk: 0, atkRate: 0, castleDmg: 1,
     note: "A lesser drake off the ice cliffs, scaled like a frozen lake. It sails over every knight you have; arrows skid off its scales a little. Cold-hardy: frost won't slow it.",
   },
+  // ---- three that came later (owner, 2026-12-23; art/briefs/rime-new-foes.md) ----
+  // `written`: only in the campaign's hand-written waves, not Free Play's roster (the owl took the drake's place there too)
+  harpooner: {
+    faction: "rime", written: true, hp: 110, speed: 62, bounty: 14, armor: 0.1, size: 17, frostProof: true,
+    name: "Harpooner", atk: 14, atkRate: 1000, castleDmg: 1, packRange: 95,
+    rangedAtk: 14, rangedRange: 105, rangedRate: 4200,
+    // the rope (update.js throwRope): how far he drags a man, over how long, and the daze after
+    haul: { pull: 60, ms: 500, daze: 400 },
+    note: "A whaler with a barbed iron and forty feet of rope. He throws at the man who is holding the line and hauls him off his feet, and whoever that man held walks on. Heroes, riders and champions shrug the rope off. Kill him first, or post your knights two deep. Cold-hardy: frost won't slow him.",
+  },
+  tusker: {
+    faction: "rime", written: true, hp: 640, speed: 42, bounty: 30, armor: 0.1, size: 24, frostProof: true, immSlow: true,
+    name: "Tusker", atk: 40, atkRate: 1400, castleDmg: 3, trample: 2,
+    // blast soaks into him (update.js soak), nothing throws him back, a rolling log stops on him, and a barricade takes his blows double
+    blubber: 0.4, heavy: true,
+    note: "A bull walrus in war harness, shoved up the road ahead of the raiders. Blasts spend themselves in a foot of blubber and a rolling log stops dead against him; a blow aimed at him bites as it should. He bowls over the first two men who stand in his way. Arrows, bolts and beams, all on him at once. Cold-hardy, and nothing slows him.",
+  },
+  frostowl: {
+    faction: "rime", hp: 40, speed: 58, bounty: 6, armor: 0, size: 14, frostProof: true,
+    name: "Frost Owl", flying: true, atk: 0, atkRate: 0, castleDmg: 1,
+    // straight from the wood to the gate, road or no road (path.js airPos); made out only at two thirds of a hall's reach
+    airline: true, faint: 0.66,
+    note: "White on white, and silent. It ignores the road and flies straight from the wood to your gate, and your halls only make it out at two thirds of their reach. One good arrow is the end of it: keep a hall that can shoot the sky somewhere under that line. Cold-hardy: frost won't slow it.",
+  },
   rimejarl: {
     faction: "rime", hp: 6200, speed: 36, bounty: 120, armor: 0.3, mres: 0.2, size: 30, frostProof: true,
     name: "THE RIME JARL", boss: true, atk: 60, atkRate: 1100, castleDmg: 5, immSlow: true, immStun: true,

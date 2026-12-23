@@ -9,7 +9,7 @@ const STRIDE = {
   goblin: 480, wolf: 420, bat: 400, orc: 720, boarrider: 850, armored: 850, troll: 1900, shaman: 4200, slinger: 600, hobgoblin: 5000, necro: 5000,
   levy: 480, crossbow: 600, sergeant: 850, cavalier: 850, gryphon: 1000, chaplain: 4200, magister: 5000, ram: 9000,
   skeleton: 460, ghoul: 440, bonearcher: 600, wraith: 1500, wight: 4000, ghast: 1100, crypt: 1300, gravecaller: 5000, amalgam: 2200,
-  thrall: 480, huscarl: 850, berserker: 620, rimerider: 700, rimeseer: 4200, skald: 5000, frostgiant: 2200, icedrake: 900,
+  thrall: 480, huscarl: 850, berserker: 620, rimerider: 700, rimeseer: 4200, skald: 5000, frostgiant: 2200, icedrake: 900, frostowl: 700, harpooner: 1600, tusker: 3000,
 };
 // (a foe that must never bunch, the wraith and the wight, keeps its `minGap`)
 export const gapOf = (type, n) => Math.max(100, ENEMIES[type]?.minGap || 0, Math.round((STRIDE[type] || 600) * Math.min(1, (10 / n) ** 0.6)));

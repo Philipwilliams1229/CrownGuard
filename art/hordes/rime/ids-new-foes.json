@@ -1,6 +1,50 @@
 {
- "harpooner-1": { "character_id": "15605d99-f130-45a5-a680-8a8e93c1e3e8", "canvas": [64, 64], "cost": 6, "style": "thrall-A (branch claude/hordes-rime)" },
- "harpooner-2": { "character_id": "003c9af4-3d27-4f80-93a0-05b234f8bd3a", "canvas": [64, 64], "cost": 6, "style": "thrall-A" },
- "tusker-1": { "character_id": "d55067d3-605a-424c-b8e3-8516e3068b6a", "canvas": [88, 88], "cost": 6, "style": "rimerider-r4", "template": "custom (no skeleton: animate with pixminimax or v3)" },
- "tusker-2": { "character_id": "3d3c1161-d95e-4d46-b44e-7fdb24035ec9", "canvas": [88, 88], "cost": 6, "style": "rimerider-r4", "template": "custom" }
+ "harpooner-1": {
+  "character_id": "15605d99-f130-45a5-a680-8a8e93c1e3e8",
+  "canvas": [
+   64,
+   64
+  ],
+  "cost": 6,
+  "style": "thrall-A (branch claude/hordes-rime)"
+ },
+ "harpooner-2": {
+  "character_id": "003c9af4-3d27-4f80-93a0-05b234f8bd3a",
+  "canvas": [
+   64,
+   64
+  ],
+  "cost": 6,
+  "style": "thrall-A"
+ },
+ "tusker-1": {
+  "character_id": "d55067d3-605a-424c-b8e3-8516e3068b6a",
+  "canvas": [
+   88,
+   88
+  ],
+  "cost": 6,
+  "style": "rimerider-r4",
+  "template": "custom (no skeleton: animate with pixminimax or v3)"
+ },
+ "tusker-2": {
+  "character_id": "3d3c1161-d95e-4d46-b44e-7fdb24035ec9",
+  "canvas": [
+   88,
+   88
+  ],
+  "cost": 6,
+  "style": "rimerider-r4",
+  "template": "custom"
+ },
+ "frostowl": {
+  "character_id": "dba4138c-3ac5-4e23-aefb-14d526b370ef",
+  "canvas": [
+   64,
+   64
+  ],
+  "cost": 6,
+  "template": "custom",
+  "side": "four edits (20) of its rotations, then pixminimax 8 frames: used 3dd967ab-d481-45e3-a92e-ec79a16be36b, alt 12863115-6c54-409b-b9c3-dc619fe8a841"
+ }
 }

@@ -266,7 +266,7 @@ export const pickTarget = (g, t, st) => {
   for (const e of g.enemies) {
     if (e.dead || isRising(e, now) || (st.groundOnly && e.flying && !(st.scorchHaunts && e.haunts) && !(st.dtype === "phys" && lowShield(e)) && !(WX.fliersLow && WX.groundHitsLow))) continue;
     const d = Math.hypot(e.x - t.x, e.y - t.y);
-    if (d > st.range || d < min || !canSee(t, e)) continue;   // (canSee: fog and grave mist, weather.js)
+    if (d > st.range || d < min || !canSee(t, e, st.range)) continue;   // (canSee: fog and grave mist, weather.js)
     // shots already in the air will finish it: look past it, so a crowd
     // isn't met by six arrows into one goblin and none into the rest
     const sure = (e.incoming || 0) >= e.hp;

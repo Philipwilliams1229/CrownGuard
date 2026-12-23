@@ -18,7 +18,7 @@ for (const [id, t] of Object.entries(TEXT)) {
       if ((E[q.t].heal || E[q.t].healPct) && q.how !== "+") say("healer alone", i);
       if ((E[q.t].freezeEvery || E[q.t].bannerRange || E[q.t].sea) && !E[q.t].boss && q.how !== "+") say(`${q.t} not inside a company`, i);
       if (q.how === "~" && !BEACH(lv)) say("a ship and no beach", i);
-      if (q.how === ">" && E[q.t].speed <= E[lead.t].speed) say("slow chaser", i);
+      if (q.how === ">" && !E[q.t].airline && E[q.t].speed <= E[lead.t].speed) say("slow chaser", i);
       if (q.how !== "+" && q.how !== "~") lead = q;
     });
   });
