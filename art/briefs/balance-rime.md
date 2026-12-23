@@ -106,3 +106,8 @@ In `src/data/levels-rime.js` take `waves: RW.<id>, tough: <n>` out of a level's 
 take a two-beach board's strands turn about). No foe's numbers or gold changed, only waves and `tough`. The old walls were two ice drake waves repeated on nine levels. Eight ordinary players: first tries won 51 -> 101 of 120, beaten in the end 70 -> 119 of 120. The player now learns from what gets through (`hurt` / `fear`, play.mjs), in every chapter.
 `castle.js` `wallDrums` is kept per board (it was half of a battle's time on river boards). `node scripts/player/try.mjs <saves> <level>` = one level's first tries in under a minute. Two new foes designed and drawn, not in the game: Harpooner, Tusker (`art/briefs/rime-new-foes.md`). The owner wants the ice drakes replaced: suggestions in the report.
 Pending the owner's play.
+
+## Fire, and the 15% blizzard (2026-12-23, owner)
+`fireBane` 1.5 on every raider and longship; every blizzard cuts reach by 15% at its height (was 7-20% by strength). Eight ordinary players, up to four tries: first tries won 101 -> 109 of 120, nobody stopped
+(Bergwater, Rimewater 12: 4 of 8, now the hardest; Drakesfell, Rimewater 10: 5 of 8). A fire-leaning mix, 12 first tries, old -> new: Frostmere (11) 7 -> 8, Bergwater (12) 6 -> 7: small. Only archers, knights, mages and
+Bladewheels on Frostmere: 0 of 8 before and after, 1 of 8 at x2, 3 of 8 at x2.5; most fall at waves 10 and 15 (berserkers, then 56 shielded Huscarls).
