@@ -54,6 +54,8 @@ LAB = {"walk": "walk, side", "front": "walk, toward us", "back": "walk, away", "
        "freeze": "freezes a tower, side", "freeze_front": "freezes a tower, toward us", "freeze_back": "freezes a tower, away", "ward": "lays shields, side", "ward_front": "lays shields, toward us", "ward_back": "lays shields, away"}
 
 LIVE, OK, NEW, WIP, PICK = "In the game", "New foe, going live with the balance update", "Needs your OK", "Being worked on", "Needs your pick"
+YES = "You approved it, going in the game soon"
+# left out on the owner's word (2026-12-23, "leave out for now"): the raft goblin, the dragon (art kept in art/hordes/greenwood)
 # army: name, ground colour, [(name, game file or None, state, what it does, note, {opts})]
 FOES = {
 "greenwood": ("Greenwood", "#7fae55", [
@@ -62,16 +64,15 @@ FOES = {
  ("Goblin Slinger", "slinger", OK, "Walks behind the trolls and Ironclads and pelts your soldiers with stones from out of sword reach. Dies to almost anything that reaches him.", "", {"src": "newt"}),
  ("Goblin Burrower", None, WIP, "A mole goblin. Digs under your line and comes up out of the road.", "You said he's perfect. He's waiting on your idea for how he comes into the game.", {"src": "newt", "clips": [("walk/south-east", "walk, side", 900), ("walk/south", "walk, toward us", 900), ("walk/north", "walk, away", 900), ("attack/south-east", "attack", 850, [9, 1, 2, 3, 4, 6, 7, 8, 9]), ("emerge/south-east", "comes up out of the ground", 1700)], "dir": "burrower"}),
  ("Dire Wolf", "wolf", LIVE, "Extremely fast. Slows and stuns bring it to heel.", "", {}),
- ("Orc", "orc", NEW, "A heavy bruiser with a big pool of health.", "New: bigger, and redrawn crisp the way you liked the frost giant. Ragged fur collar, stitched straps, a bright notched axe. All his moves are new.", {}),
- ("Ironclad", "armored", NEW, "The orc's build in riveted plate: much of every arrow, stone or sword blow bounces off. Magic ignores his armour.", "Redrawn bigger.", {}),
- ("Troll", "troll", NEW, "A slow giant who mends as he walks, so he has to be burst down. Hits knights hard.", "New: bigger, and redrawn crisp the way you liked the frost giant. Your notes are in: yellow eyes where eyes belong, solid feet, and a new attack where the club never crosses his face.", {}),
+ ("Orc", "orc", YES, "A heavy bruiser with a big pool of health.", "New: bigger, and redrawn crisp the way you liked the frost giant. Ragged fur collar, stitched straps, a bright notched axe. All his moves are new.", {}),
+ ("Ironclad", "armored", YES, "The orc's build in riveted plate: much of every arrow, stone or sword blow bounces off. Magic ignores his armour.", "Redrawn bigger.", {}),
+ ("Troll", "troll", YES, "A slow giant who mends as he walks, so he has to be burst down. Hits knights hard.", "New: bigger, and redrawn crisp the way you liked the frost giant. Your notes are in: yellow eyes where eyes belong, solid feet, and a new attack where the club never crosses his face.", {}),
  ("Goblin Shaman", "shaman", LIVE, "The healer: his chant mends the whole warband. Most magic fizzles against him.", "", {"lab": {"chant": "his healing chant"}}),
  ("Necromancer", "necro", LIVE, "Walks in the middle of the warband and raises its nearest fallen at full strength, every 3 seconds.", "", {}),
  ("Fell Bat", "bat", LIVE, "Flies clean over your knights, but almost anything that hits it ends it.", "", {"fly": 1}),
  ("Boar Rider", "boarrider", LIVE, "A goblin lancer on a boar. The charge flattens the first knight who steps up. Half the time he leaps clear when the boar falls, and fights on as a goblin.", "", {"ride": 1}),
- ("Boar without its rider", "boarMount", NEW, "Not a foe of its own: the boar you see fall when the lancer leaps clear.", "New. Until now the old-style boar fell here.", {"still": 1}),
- ("Hobgoblin Warchief", "hobgoblin", PICK, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "He's in the game at the size of a normal man, while his orcs are getting bigger. Should he grow too? I'd make him bigger, about 1.3 times Aldric. The second picture is only a rough mock-up of that size.", {"grow": 1.3}),
- ("Raft Goblin", None, "Set aside", "Takes the river past your whole line and climbs out at the bridge.", "You set him aside earlier, so the game still uses the old one. Say if you want him back in.", {"dir": "rafter", "clips": [("walk/south-east", "walk, side", 800), ("walk/south", "walk, toward us", 800), ("walk/north", "walk, away", 800), ("attack/south-east", "attack", 900)]}),
+ ("Boar without its rider", "boarMount", YES, "Not a foe of its own: the boar you see fall when the lancer leaps clear.", "New. Until now the old-style boar fell here.", {"still": 1}),
+ ("Hobgoblin Warchief", "hobgoblin", WIP, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "You said yes to the bigger size. He's being redrawn properly at about 1.3 times Aldric now; the second picture is still the rough mock-up until he's done.", {"grow": 1.3}),
 ]),
 "rime": ("Rimewater", "#cfd9e2", [
  ("Thrall", "thrall", NEW, None, None, {}), ("Huscarl", "huscarl", NEW, None, None, {}), ("Berserker", "berserker", NEW, None, None, {}),
@@ -113,11 +114,6 @@ def words(army, fid, does, extra):
     return does.replace("your big one", ""), extra
 P = lambda army, rel: W / army / rel
 OPTS = {
-"greenwood": ("The Dragon", "The Greenwood's boss, on the last level. It flies over your soldiers, so only towers that hit fliers can reach it. It has 3,800 health. Still pictures only: it gets animated once you pick.", [
-  (f"Dragon {t}", x, [(P("greenwood", f"art/hordes/greenwood/pass1/dragon/{k}/{d}.png"), l) for d, l in (("south-east", "side"), ("south", "toward us"), ("north", "away"))])
-  for k, t, x in (("A", "A: today's red dragon, restyled", "Crimson scales, cream belly, wine-red wings. Compact, with a short neck and tail."), ("A2", "A, second try", "Lost the cream belly and the frill. The first A is stronger."),
-                  ("B", "B: old forest dragon", "My pick. Emerald scales going black, a crown of bone horns, fire in its jaws, torn violet wings. The tail club curls up a little like a raised hand."), ("B2", "B, second try", "Longer and closer to today's size, but it dives head-down and the near wing hides much of the body."))],
-  [(P("greenwood", "art/hordes/greenwood/pass1/dragon/today.png"), "in the game today")]),
 "rime": ("The Rime Jarl", "The Rimewater's boss, on his war-mammoth. He rides down up to three soldiers at a time, his song freezes the towers he passes, and his horn calls in a longship. Still pictures only: he gets animated once you pick.", [
   (f"Jarl {t}", x, [(P("rime", f"art/hordes/rime/jarl/{k}{s}.png"), l) for s, l in (("", "side"), ("-s", "toward us, rough"), ("-n", "away, rough"))])
   for k, t, x in (("A", "A: today's Jarl, restyled", "Shaggy brown mammoth, teal saddle cloth, banner and long axe. From the front there's a tusk too many, which would be fixed."), ("B", "B: the longship", "My pick. A dark, frost-tipped mammoth in a steel war mask with bladed tusks. He stands in a longship lashed to its back, war horn in hand."))], []),
@@ -147,7 +143,7 @@ def lineup(ims):
     w = sum(i.width + 10 for i in ims) + 10; h = max(i.height for i in ims) + 10; o = Image.new("RGBA", (w, h)); x = 10
     for i in ims: o.alpha_composite(i, (x, h - 5 - i.height)); x += i.width + 10
     b = io.BytesIO(); o.save(b, "WEBP", lossless=True); return f'<div class="lu"><img src="data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}" width="{w*2}" height="{h*2}" alt="Everyone in this army on one ground line beside Sir Aldric"></div>'
-BIG = []; CLS = {LIVE: "live", OK: "wip", NEW: "new", WIP: "wip", PICK: "new"}
+BIG = []; CLS = {LIVE: "live", OK: "wip", YES: "live", NEW: "new", WIP: "wip", PICK: "new"}
 body, tabs, count = [], [], {}
 for army, (aname, ground, foes) in FOES.items():
     secs, jump, line, need = [], [], [ALD], 0
@@ -194,7 +190,7 @@ for army, (aname, ground, foes) in FOES.items():
                 k = trim(P("hollow", "art/hordes/hollow/pass1/king-B.png")); s = h / 119 if h else 1
                 b += f'<div class="opt"><h3>{tt}</h3><p>{x}</p><div class="row">{beside([k], 1000, "beside Sir Aldric (size mock-up)", s)}</div></div>'
         secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st new">{PICK}</p><p>{esc(intro)}</p>{b}</section>')
-        line += [trim(opts[-1][2][0][0]) if opts[-1][2] else trim(opts[1][2][0][0])] if army != "greenwood" else [trim(opts[2][2][0][0])]
+        line += [trim(opts[-1][2][0][0]) if opts[-1][2] else trim(opts[1][2][0][0])]
     for t, intro, opts in NEWPICK.get(army, []):
         sid = f"{army}-p{len(secs)}"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); count[PICK] = count.get(PICK, 0) + 1; need += 1
         secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st new">{PICK}</p><p>{esc(intro)}</p>' + "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{"".join(still(P("newt", f"art/hordes/iron/pass5/{k}{e}.png"), l) for e, l in (("", "side"), ("-front", "toward us"), ("-back", "away")))}</div></div>' for n, x, k in opts) + "</section>")
