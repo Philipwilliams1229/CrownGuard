@@ -96,3 +96,7 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
   shaded tubes of his arms and legs with segmented plate: a stack of separate overlapping plates with a black gap line between them".
   After it: `army.py`, plate greys x0.74 (the edit lightens dark iron), the approved head stamped back pixel for pixel, a red eye slit
   repainted orange. Soft originals: `pass5/marshal-take<n>-soft.png`. Animation frames can go soft again: check every one.
+- **Walking casts (2026-12-23, chantWalk / wardWalk / shootWalk; `scripts/walkcast.py`)** cost 2 generations for nine clips: clean the held
+  thing off the walk frame, lay the approved cast's upper body over it, bend the rows under the seam by landmarks (edge, trim, edge).
+  Anchors = the walk's own `ox`/`oy`. `walkStart` in each manifest is the walk frame the cast starts on; 1.5-stride casts end at
+  `walkStart` + 4. A shooter's walking shot keeps the standing shot's frame count and loose frame.

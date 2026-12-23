@@ -29,6 +29,22 @@
    "ms": 1300,
    "count": 11,
    "note": "BUILT BY SCRIPT from the attack's frames [9,0,1,2,3,3,3,2,1,0,9]: staff raised high with the crystal overhead, held, lowered. The pixminimax ward (kept as raw/ward_rejected_pixminimax, group 383a21c2-e559-4ab6-a30a-2d13e81efe50) never raised the staff. The shield lands about frame 4."
+  },
+  "wardWalk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1300,
+   "count": 12,
+   "hit": 4,
+   "walkStart": {
+    "south-east": 0,
+    "south": 0,
+    "north": 0
+   },
+   "note": "scripts/walkcast.py: walk/<view> below, the standing ward2 above. walkStart = the walk frame its first frame stands on; ox/oy in game json = the walk clip's own anchor"
   }
  },
  "note": "army.py (default) applied to every frame, matches pass2/magister-A.png reds and brass"

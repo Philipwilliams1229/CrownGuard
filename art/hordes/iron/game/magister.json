@@ -34,6 +34,24 @@
    "dir": "ward2/north",
    "ms": 1300,
    "anchor": "cycle"
+  },
+  "wardWalk": {
+   "dir": "wardWalk/south-east",
+   "ms": 1300,
+   "ox": 51.57,
+   "oy": 92
+  },
+  "wardWalk_front": {
+   "dir": "wardWalk/south",
+   "ms": 1300,
+   "ox": 52.42,
+   "oy": 122
+  },
+  "wardWalk_back": {
+   "dir": "wardWalk/north",
+   "ms": 1300,
+   "ox": 57.52,
+   "oy": 119
   }
  }
 }

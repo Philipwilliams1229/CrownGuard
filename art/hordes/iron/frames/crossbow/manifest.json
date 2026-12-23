@@ -22,6 +22,22 @@
    "hit": 5,
    "count": 12,
    "note": "pixminimax 12 frames; painted muzzle flash/sparks erased by script (frames 5,6); loosed at frame 5"
+  },
+  "shootWalk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 900,
+   "count": 12,
+   "hit": 5,
+   "walkStart": {
+    "south-east": 3,
+    "south": 4,
+    "north": 0
+   },
+   "note": "scripts/walkcast.py: walk/<view> below, the standing attack (south / north: raw/shoot, pixminimax) above. walkStart = the walk frame its first frame stands on; ox/oy in game json = the walk clip's own anchor"
   }
  }
 }
