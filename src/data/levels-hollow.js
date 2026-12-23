@@ -12,44 +12,44 @@ export const HOLLOW_LEVELS = [
       {
         id: "hl1", name: "The Grave Road", realm: "graveroad", short: "Grave Road",
         // war-waves 1-12 -> 2-13 (owner, 2026-11-09: "way too easy")
-        window: { from: 2, to: 13, count: 20, waves: WV.hl1, tough: 1 }, gold: 400,
+        window: { from: 2, to: 13, count: 20, waves: WV.hl1, tough: 3.6 }, gold: 400,
         blurb: "Across the strait and into the fen, and the dead walking its causeway in floods. They are worth almost nothing — and there are so, so many.",
       },
       {
         id: "saltgrave", name: "Saltgrave Strand", realm: "saltgrave", short: "Saltgrave",
-        window: { from: 2, to: 14, count: 20, waves: WV.saltgrave, tough: 1 }, gold: 450,
+        window: { from: 2, to: 14, count: 20, waves: WV.saltgrave, tough: 2.5 }, gold: 450,
         blurb: "The fen's grey shore, where the strait gives back what it drowned. Barrow archers walk behind the bones now and loose at your knights from the strand, and tonight the moon comes up red: what steel knocks down gets up again.",
       },
       {
         id: "hl2", name: "The Sunken Causeway", realm: "sunkencauseway", short: "Causeway",
-        window: { from: 3, to: 16, count: 20, waves: WV.hl2, tough: 1 }, gold: 500,
+        window: { from: 3, to: 16, count: 20, waves: WV.hl2, tough: 2.1 }, gold: 500,
         blurb: "Black water either side, and the first wraiths drifting over your blockers. Steel breaks their shield, but only magic and holy blows touch what is behind it. The dry ground is all there is.",
       },
       {
         id: "bellmarsh", name: "Bellmarsh", realm: "bellmarsh",
-        window: { from: 4, to: 17, count: 20, waves: WV.bellmarsh, tough: 1 }, gold: 550,
+        window: { from: 4, to: 17, count: 20, waves: WV.bellmarsh, tough: 2.45 }, gold: 550,
         blurb: "Every standing stone here rings when struck, and the court has struck them all. A bell walks in the thick of the flood here, and every toll pulls ten more Risen out of the road. Silence the caller.",
       },
       {
         id: "stillmere", name: "The Stillmere", realm: "stillmere", short: "Stillmere",
-        window: { from: 5, to: 20, count: 20, waves: WV.stillmere, tough: 1 }, gold: 550,
+        window: { from: 5, to: 20, count: 20, waves: WV.stillmere, tough: 2.2 }, gold: 550,
         blurb: "Three shores of a mere so still it shows no stars, and hardly a tower's width of dry ground along any of them. Moor a River Watch on the black water — it sees the whole road, and the crypt wardens walking it behind their stone lids.",
       },
       {
         id: "lanternfen", name: "The Lantern Fen", realm: "lanternfen", short: "Lantern Fen",
-        window: { from: 5, to: 20, count: 20, waves: WV.lanternfen, tough: 1 }, gold: 550,
+        window: { from: 5, to: 20, count: 20, waves: WV.lanternfen, tough: 2.0 }, gold: 550,
         blurb: "Corpse-lights dance over a black creek winding out to the western sea. Its loops have eaten the best ground — fight from the necks of land inside them, and never let the swollen ones reach your knights: they burst.",
       },
       {
         id: "abbeymere", name: "Abbeymere", realm: "abbeymere",
-        window: { from: 6, to: 21, count: 20, waves: WV.abbeymere, tough: 1 }, gold: 550,
+        window: { from: 6, to: 21, count: 20, waves: WV.abbeymere, tough: 2.4 }, gold: 550,
         blurb: "An abbey the fen drowned to the bell-tower. Its mere fills the cloister walks, and the monks walk the road around it, stitched together; cut one down and it comes apart running; the garth in the middle holds one hall, and it sees every lane.",
       },
       // ...seven twenty-five-wave levels to hold it...
       {
         id: "hl3", name: "Wightwood", realm: "wightwood", labelAbove: true,
         // the Head Necromancer's level (art/briefs/mini-bosses.md): he leads the last wave, Ysolde rides along
-        window: { from: 6, to: 23, count: 25, waves: WV.hl3, tough: 1, heroes: { n: 2, with: "ysolde" },
+        window: { from: 6, to: 23, count: 25, waves: WV.hl3, tough: 2.6, heroes: { n: 2, with: "ysolde" },
           lieut: { type: "headnecro", guard: [["wraith", 4, 1500], ["skeleton", 20, 180]] } }, gold: 600,
         weather: { kind: "bloodmoon", strength: 0.9 },
         blurb: "A drowned forest of white trees. Plague ghasts burst over your line here — kill them far from your knights, or regret it.",

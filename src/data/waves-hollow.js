@@ -23,192 +23,192 @@ const W = {};
 
 // 1. The Grave Road: the flood itself. Bones that walk, ghouls that run, and nothing else.
 W.hl1 = `
-18 skeleton
-28 skeleton
-28 skeleton > 7 ghoul
-62 skeleton
-32 ghoul
-46 skeleton | 46 skeleton
-92 skeleton > 26 ghoul
-150 skeleton
-40 ghoul | 46 ghoul
-110 skeleton > 52 ghoul
-130 skeleton | 110 skeleton
-114 ghoul
-218 skeleton > 34 ghoul
-298 skeleton
-92 ghoul | 144 skeleton
-188 skeleton > 96 ghoul
-194 skeleton | 188 skeleton
-204 ghoul
-354 skeleton
-218 skeleton > 102 ghoul | 188 skeleton > 82 ghoul`;
+24 skeleton
+38 skeleton
+32 skeleton > 8 ghoul
+80 skeleton
+30 ghoul
+68 skeleton | 68 skeleton
+106 skeleton > 30 ghoul
+230 skeleton
+48 ghoul | 56 ghoul
+132 skeleton > 62 ghoul
+170 skeleton | 144 skeleton
+134 ghoul
+280 skeleton > 44 ghoul
+330 skeleton
+132 ghoul | 206 skeleton
+228 skeleton > 116 ghoul
+178 skeleton | 172 skeleton
+234 ghoul
+362 skeleton
+220 skeleton > 100 ghoul | 190 skeleton > 84 ghoul`;
 
 // 2. Saltgrave Strand: bows behind the bones. The first blood moon.
 W.saltgrave = `
-20 skeleton
+22 skeleton
 16 ghoul
-20 skeleton + 3 bonearcher
+22 skeleton + 3 bonearcher
 54 skeleton
-34 skeleton > 20 ghoul
-56 skeleton + 7 bonearcher
-44 ghoul | 34 ghoul
-130 skeleton
-88 skeleton + 16 bonearcher
-90 skeleton > 56 ghoul
-110 ghoul
-140 skeleton + 20 bonearcher
-188 skeleton
-116 skeleton + 18 bonearcher > 58 ghoul
-150 ghoul
-160 skeleton | 144 skeleton
-174 skeleton + 34 bonearcher
-130 skeleton > 116 ghoul
-304 skeleton + 16 bonearcher
-204 skeleton + 34 bonearcher > 88 ghoul | 144 skeleton > 58 ghoul`;
+30 skeleton > 18 ghoul
+62 skeleton + 8 bonearcher
+40 ghoul | 30 ghoul
+172 skeleton
+116 skeleton + 20 bonearcher
+100 skeleton > 62 ghoul
+90 ghoul
+222 skeleton + 32 bonearcher
+294 skeleton
+130 skeleton + 20 bonearcher > 64 ghoul
+128 ghoul
+180 skeleton | 162 skeleton
+234 skeleton + 46 bonearcher
+120 skeleton > 106 ghoul
+356 skeleton + 18 bonearcher
+186 skeleton + 32 bonearcher > 80 ghoul | 132 skeleton > 52 ghoul`;
 
 // 3. The Sunken Causeway: the wraiths. One, then three, then drifting over a flood.
 W.hl2 = `
-22 skeleton
-18 ghoul
-34 skeleton + 4 bonearcher
-48 skeleton
-1 wraith, 34 skeleton
-46 skeleton > 30 ghoul
-3 wraith, 44 ghoul
+26 skeleton
+20 ghoul
+38 skeleton + 4 bonearcher
+54 skeleton
+24 skeleton | 26 ghoul
+36 skeleton > 24 ghoul
+50 ghoul | 40 skeleton
 136 skeleton
-72 skeleton + 16 bonearcher > 3 wraith
-108 ghoul
-116 skeleton > 58 ghoul
-5 wraith | 102 skeleton
-218 skeleton
-130 skeleton + 22 bonearcher
-5 wraith > 88 ghoul
-174 skeleton > 5 wraith
-160 ghoul
-160 skeleton + 28 bonearcher > 72 ghoul
-290 skeleton
-188 skeleton + 26 bonearcher > 6 wraith | 144 skeleton > 88 ghoul`;
+58 skeleton + 12 bonearcher, 1 wraith
+82 ghoul
+98 skeleton > 50 ghoul
+3 wraith | 96 skeleton
+336 skeleton
+158 skeleton + 26 bonearcher
+3 wraith > 66 ghoul
+136 skeleton > 3 wraith
+146 ghoul
+170 skeleton + 30 bonearcher > 76 ghoul
+388 skeleton
+222 skeleton + 30 bonearcher > 5 wraith | 170 skeleton > 104 ghoul`;
 
 // 4. Bellmarsh: the first bells. A caller in the thick of the flood, and the flood has a source.
 W.bellmarsh = `
-20 skeleton
-28 skeleton > 9 ghoul
-24 skeleton + 1 gravecaller
-42 ghoul
-58 skeleton + 9 bonearcher
-56 skeleton + 1 gravecaller
-102 skeleton > 34 ghoul
-3 wraith, 82 skeleton
-102 skeleton + 1 gravecaller
-116 ghoul
-88 skeleton + 20 bonearcher > 50 ghoul
-130 skeleton + 1 gravecaller > 4 wraith
-218 skeleton
-116 skeleton + 1 gravecaller | 88 ghoul
-116 skeleton + 28 bonearcher
-174 ghoul
-160 skeleton + 1 gravecaller | 130 skeleton + 1 gravecaller
-130 skeleton > 6 wraith | 88 ghoul
-304 skeleton + 22 bonearcher
-174 skeleton + 1 gravecaller > 72 ghoul | 160 skeleton + 18 bonearcher + 1 gravecaller > 5 wraith`;
+24 skeleton
+24 skeleton > 8 ghoul
+20 skeleton + 1 gravecaller
+32 ghoul
+66 skeleton + 10 bonearcher
+60 skeleton + 1 gravecaller
+100 skeleton > 34 ghoul
+4 wraith, 100 skeleton
+124 skeleton + 1 gravecaller
+88 ghoul
+90 skeleton + 20 bonearcher > 52 ghoul
+98 skeleton + 1 gravecaller > 3 wraith
+360 skeleton
+154 skeleton + 1 gravecaller | 116 ghoul
+206 skeleton + 50 bonearcher
+206 ghoul
+208 skeleton + 1 gravecaller | 168 skeleton + 1 gravecaller
+106 skeleton > 5 wraith | 72 ghoul
+374 skeleton + 28 bonearcher
+136 skeleton + 1 gravecaller > 56 ghoul | 126 skeleton + 14 bonearcher + 1 gravecaller > 4 wraith`;
 
 // 5. The Stillmere: the lids. Crypt Wardens walking the shore, and what hides behind them.
 W.stillmere = `
-24 skeleton
+28 skeleton
 20 ghoul
-40 skeleton + 5 bonearcher
+48 skeleton + 6 bonearcher
 2 crypt
-64 skeleton > 24 ghoul
-68 skeleton + 1 gravecaller
-4 crypt > 44 skeleton
-82 ghoul
-4 crypt + 12 bonearcher
-130 skeleton > 4 wraith
-6 crypt > 72 ghoul
-144 skeleton + 1 gravecaller
-9 crypt
-218 skeleton + 18 bonearcher
-7 crypt + 18 bonearcher > 88 skeleton
-160 ghoul
-174 skeleton + 1 gravecaller > 5 wraith
-10 crypt > 144 skeleton
-290 skeleton > 72 ghoul
-8 crypt + 20 bonearcher > 130 skeleton | 160 skeleton + 1 gravecaller > 102 ghoul`;
+70 skeleton > 26 ghoul
+74 skeleton + 1 gravecaller
+5 crypt > 58 skeleton
+66 ghoul
+6 crypt + 16 bonearcher
+140 skeleton > 4 wraith
+7 crypt > 80 ghoul
+242 skeleton + 1 gravecaller
+14 crypt
+350 skeleton + 28 bonearcher
+9 crypt + 24 bonearcher > 118 skeleton
+134 ghoul
+136 skeleton + 1 gravecaller > 4 wraith
+11 crypt > 160 skeleton
+264 skeleton > 66 ghoul
+8 crypt + 20 bonearcher > 128 skeleton | 158 skeleton + 1 gravecaller > 100 ghoul`;
 
 // 6. The Lantern Fen: lights that swell and burst. Plague Ghasts, and wraiths among the reeds.
 W.lanternfen = `
-26 skeleton
+28 skeleton
 22 ghoul
-2 ghast, 24 skeleton
-54 skeleton + 7 bonearcher
-46 skeleton > 5 ghast
-68 ghoul
-3 wraith, 72 skeleton
-88 skeleton + 1 gravecaller
-9 ghast | 58 ghoul
-5 crypt > 88 skeleton
-130 skeleton > 9 ghast
-5 wraith > 88 ghoul
-204 skeleton + 1 gravecaller
-16 ghast | 88 skeleton
-130 skeleton + 26 bonearcher > 58 ghoul
-8 crypt > 12 ghast
-12 ghast > 5 wraith | 130 skeleton
-188 ghoul
-260 skeleton + 1 gravecaller
-174 skeleton > 16 ghast | 144 skeleton + 18 bonearcher + 1 gravecaller > 8 wraith`;
+2 ghast, 26 skeleton
+56 skeleton + 7 bonearcher
+50 skeleton > 5 ghast
+54 ghoul
+2 wraith, 76 skeleton
+92 skeleton + 1 gravecaller
+10 ghast | 68 ghoul
+5 crypt > 92 skeleton
+146 skeleton > 10 ghast
+3 wraith > 68 ghoul
+232 skeleton + 1 gravecaller
+18 ghast | 100 skeleton
+150 skeleton + 30 bonearcher > 68 ghoul
+9 crypt > 14 ghast
+11 ghast > 4 wraith | 120 skeleton
+206 ghoul
+308 skeleton + 1 gravecaller
+224 skeleton > 20 ghast | 184 skeleton + 24 bonearcher + 1 gravecaller > 7 wraith`;
 
 // 7. Abbeymere: the stitched dead. An amalgam is a wall that turns into ghouls.
 W.abbeymere = `
-30 skeleton
-24 ghoul
-46 skeleton + 7 bonearcher
+36 skeleton
+22 ghoul
+60 skeleton + 9 bonearcher
 1 amalgam
-64 skeleton > 5 ghast
-2 amalgam > 56 skeleton
-102 ghoul
-102 skeleton + 1 gravecaller
-4 crypt + 16 bonearcher
-3 amalgam > 58 ghoul
-160 skeleton > 4 wraith
-12 ghast | 88 ghoul
-232 skeleton
-4 amalgam > 102 skeleton + 1 gravecaller
-174 ghoul
-9 crypt + 20 bonearcher > 88 skeleton
-160 skeleton + 1 gravecaller > 12 ghast
-5 amalgam > 6 wraith | 116 ghoul
-320 skeleton + 18 bonearcher
-5 amalgam > 160 skeleton + 1 gravecaller > 88 ghoul | 9 crypt > 144 skeleton`;
+94 skeleton > 7 ghast
+2 amalgam > 60 skeleton
+76 ghoul
+120 skeleton + 1 gravecaller
+6 crypt + 22 bonearcher
+5 amalgam > 88 ghoul
+166 skeleton > 3 wraith
+18 ghast | 138 ghoul
+394 skeleton
+6 amalgam > 156 skeleton + 1 gravecaller
+266 ghoul
+11 crypt + 24 bonearcher > 104 skeleton
+234 skeleton + 1 gravecaller > 18 ghast
+4 amalgam > 4 wraith | 88 ghoul
+416 skeleton + 24 bonearcher
+4 amalgam > 128 skeleton + 1 gravecaller > 70 ghoul | 7 crypt > 116 skeleton`;
 
 // 8. Wightwood: the rot, and the bone priest. Everything taught so far, then the Head Necromancer with his guard.
 W.hl3 = `
-34 skeleton
-28 ghoul
-6 ghast, 30 skeleton
-62 skeleton + 9 bonearcher
-78 skeleton + 1 gravecaller
-4 crypt > 56 skeleton
-102 ghoul
-116 skeleton > 9 ghast
-2 amalgam > 72 skeleton
-160 skeleton + 1 gravecaller
-4 wraith, 116 ghoul
-102 skeleton + 26 bonearcher > 58 ghoul
-18 ghast | 88 skeleton
-232 skeleton + 1 gravecaller
-8 crypt > 130 skeleton
-218 ghoul
-4 amalgam > 14 ghast | 116 skeleton
-174 skeleton + 30 bonearcher + 1 gravecaller
-14 ghast > 5 wraith | 144 skeleton
-304 skeleton
-10 crypt + 26 bonearcher > 116 ghoul
-130 skeleton > 20 ghast | 130 skeleton > 72 ghoul
-5 amalgam > 174 skeleton + 1 gravecaller
-260 skeleton + 26 bonearcher > 88 ghoul
-6 crypt > 174 skeleton > 14 ghast | 188 skeleton + 18 bonearcher > 88 ghoul`;
+38 skeleton
+30 ghoul
+7 ghast, 34 skeleton
+76 skeleton + 11 bonearcher
+88 skeleton + 1 gravecaller
+5 crypt > 66 skeleton
+110 ghoul
+148 skeleton > 12 ghast
+2 amalgam > 90 skeleton
+206 skeleton + 1 gravecaller
+3 wraith, 138 ghoul
+130 skeleton + 34 bonearcher > 74 ghoul
+24 ghast | 112 skeleton
+298 skeleton + 1 gravecaller
+10 crypt > 166 skeleton
+278 ghoul
+5 amalgam > 18 ghast | 148 skeleton
+224 skeleton + 38 bonearcher + 1 gravecaller
+18 ghast > 6 wraith | 176 skeleton
+390 skeleton
+12 crypt + 32 bonearcher > 142 ghoul
+164 skeleton > 26 ghast | 164 skeleton > 90 ghoul
+6 amalgam > 206 skeleton + 1 gravecaller
+306 skeleton + 30 bonearcher > 104 ghoul
+7 crypt > 208 skeleton > 16 ghast | 224 skeleton + 22 bonearcher > 106 ghoul`;
 
 // 9. Drownholm: the wardens take the bridges. Slow doors, and the village running out from behind them.
 W.drownholm = `
@@ -250,13 +250,13 @@ W.barrowdowns = `
 1 wight, 88 skeleton
 160 skeleton > 58 ghoul
 6 crypt + 18 bonearcher
-130 skeleton + 1 gravecaller > 4 wraith
+130 skeleton + 1 gravecaller > 3 wraith
 188 ghoul
 1 wight | 130 skeleton > 10 ghast
 276 skeleton
 10 crypt > 130 ghoul
 188 skeleton + 30 bonearcher + 1 gravecaller
-1 wight, 6 wraith | 130 ghoul
+1 wight, 4 wraith | 130 ghoul
 5 amalgam > 160 skeleton
 232 ghoul
 260 skeleton + 1 gravecaller > 14 ghast
@@ -284,7 +284,7 @@ W.hl4 = `
 212 skeleton + 2 gravecaller
 10 crypt > 124 ghoul
 188 skeleton + 30 bonearcher
-1 wight, 6 wraith | 138 skeleton
+1 wight, 4 wraith | 138 skeleton
 150 skeleton + 2 gravecaller > 16 ghast
 238 ghoul
 12 crypt > 162 skeleton + 2 gravecaller
@@ -305,7 +305,7 @@ W.reedmaze = `
 144 ghoul
 12 ghast | 88 skeleton
 5 amalgam > 88 ghoul
-188 skeleton > 5 wraith
+188 skeleton > 3 wraith
 8 crypt + 20 bonearcher
 144 skeleton + 1 gravecaller > 88 ghoul
 9 amalgam
@@ -332,7 +332,7 @@ W.lichgate = `
 108 ghoul
 14 ghast | 50 ghoul
 112 skeleton + 16 bonearcher
-5 wraith > 76 ghoul
+3 wraith > 76 ghoul
 138 skeleton > 88 ghoul
 200 ghoul
 4 amalgam > 100 ghoul
@@ -340,7 +340,7 @@ W.lichgate = `
 150 ghoul | 150 ghoul
 250 skeleton
 10 crypt + 18 bonearcher > 138 ghoul
-1 wight, 6 wraith | 138 skeleton
+1 wight, 4 wraith | 138 skeleton
 276 ghoul
 162 skeleton + 1 gravecaller > 20 ghast
 8 amalgam > 188 ghoul
@@ -359,7 +359,7 @@ W.deadweir = `
 12 ghast, 58 skeleton
 132 ghoul
 4 amalgam > 76 skeleton
-5 wraith | 112 skeleton
+3 wraith | 112 skeleton
 112 skeleton + 1 gravecaller > 76 ghoul
 11 crypt > 100 skeleton
 212 skeleton + 24 bonearcher
@@ -389,7 +389,7 @@ W.hl5 = `
 10 ghast | 88 skeleton
 3 amalgam > 76 skeleton
 112 skeleton + 1 gravecaller > 50 ghoul
-4 wraith | 138 skeleton
+3 wraith | 138 skeleton
 200 skeleton + 18 bonearcher
 200 ghoul
 10 crypt > 112 skeleton + 1 gravecaller
