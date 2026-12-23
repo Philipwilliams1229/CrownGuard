@@ -60,6 +60,8 @@ LAB = {"walk": "walk, side", "front": "walk, toward us", "back": "walk, away", "
 def label(c, own):
     """a clip's words; "<cast>Walk[_front|_back]" is the cast made on the move (owner, 2026-12-23)"""
     m = re.fullmatch(r"(\w+?)Walk(_front|_back)?", c)
+    v = re.fullmatch(r"(\w+?)(_front|_back)", c)
+    if not m and v and c not in own and c not in LAB: return own.get(v[1], LAB.get(v[1], v[1])).split(",")[0] + (", toward us" if v[2] == "_front" else ", away")
     if not m: return own.get(c, LAB.get(c, c))
     side = {"_front": "toward us", "_back": "away", None: "side"}[m[2]]
     return own.get(m[1], LAB.get(m[1], "shooting" if m[1] == "shoot" else m[1])).split(",")[0] + " WHILE WALKING, " + side
@@ -98,7 +100,7 @@ FOES = {
  ("Risen", "skeleton", LIVE, None, "", {}), ("Ghoul", "ghoul", NEW, None, None, {"ride": 1}), ("Barrow Archer", "bonearcher", NEW, None, None, {"lab": {"attack": "shooting, side"}}),
  ("Wraith", "wraith", NEW, None, None, {"fly": 1}), ("Barrow Wight", "wight", NEW, None, None, {"fly": 1, "more": [("alt-crown/walk/south-east", "option: rounder head, side", 1100), ("alt-crown/attack/south-east", "option: rounder head, attack", 1200)]}),
  ("Plague Ghast", "ghast", NEW, None, None, {"big": 1}), ("Crypt Warden", "crypt", NEW, None, None, {}), ("Gravecaller", "gravecaller", NEW, None, None, {}), ("Grave Amalgam", "amalgam", NEW, None, None, {}),
- ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "", {"src": "newt", "lab": {"mend": "stitches the dead together"}}),
+ ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "", {"src": "hollow", "lab": {"mend": "stitches the dead together"}}),
  ("Keening Widow", "widow", OK, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "", {"src": "newt", "lab": {"wail": "her scream"}}),
 ]),
 "iron": ("Iron Marches", "#a3a35c", [
