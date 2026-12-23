@@ -121,6 +121,15 @@ neighbour). Name each picture plainly. End the page with ONE ask: "Which foes me
 which go to three tries?" (a note box per foe is welcome: `db` feedback, as the views page did). The owner reads on a
 phone: plain words, no jargon.
 
+**A comment box under every character** (owner, 2026-12-23: "a way to comment directly under each character section"):
+build the page as before, one part (`<section>`, `.opt`, `.card`...) a character or option, each with its own `<h2>` /
+`<h3>`; then `python3 scripts/page-comments.py in= out= sel= pick= skip=` (its header says how) and publish what it writes.
+The page must declare `{"comments": {}, "db": {}}` first (`declare_capabilities`; a new page: publish it plain, declare,
+then publish the version with the boxes). A sent comment wakes the chat that published the page (`wake: armed`; another
+chat's page: `watch`), and is kept in the page's db collection `feedback`. Read them with `db_list`, and answer ON THE
+PAGE: `db_write` a merge of `{ reply, done: true }` on that document. Keep headings the same on a republish, so notes stay
+under their character. Before each owner-facing turn, `db_list` the open pages for notes you missed.
+
 **Every foe carries a description of what it does in the game** (owner, 2026-12-21, via the Iron session: "when you
 bring them back, can you include a description of what each enemy does in the game? I want to make sure they match up
 design and description"). On EVERY review page (first pass, tries, animations), beside each foe: a few plain lines on
