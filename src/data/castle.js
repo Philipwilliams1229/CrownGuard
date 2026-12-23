@@ -8,7 +8,7 @@
 // realm. Six works, each in tiers, priced to be fought for.
 
 import { H } from "./constants.js";
-import { inRiver } from "./terrain.js";
+import { inRiver, RIVERS } from "./terrain.js";
 
 // The wall's shooters (archers, ballista, wizards) reach `range` STEPS ALONG THE ROAD back from
 // the gate, not a circle round it (owner, 2026-11-18: top tiers 400 / 500 / 300; was 200 / 260 /
@@ -240,7 +240,14 @@ export const BOW_X = 778;
 const DRUM_EDGE_N = 34, DRUM_EDGE_S = H - 16, DRUM_STEP = 105, DRUM_MIN = 90;
 const CULVERT_X = 748;
 const wet = (foot) => { for (let y = foot - 14; y <= foot + 14; y += 2) if (inRiver(CULVERT_X, y, 2)) return true; return false; };
+// (kept per board: RIVERS is a new array on each. The wall's archers ask every tick, and on a river board this was half of a
+// whole battle's running time, 2026-12-23)
+let DRUMS = { rivers: null, gy: null, out: null };
 export const wallDrums = (gy) => {
+  if (DRUMS.rivers !== RIVERS || DRUMS.gy !== gy) DRUMS = { rivers: RIVERS, gy, out: drumsAt(gy) };
+  return DRUMS.out.slice();
+};
+const drumsAt = (gy) => {
   const out = [];
   for (const [from, to, dir] of [[gy + GATE_TOWER_N, DRUM_EDGE_N, -1], [gy + GATE_TOWER_S, DRUM_EDGE_S, 1]]) {
     const span = (to - from) * dir;
