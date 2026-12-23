@@ -178,5 +178,20 @@
     "used": true
    }
   ]
+ },
+ "crypt-big": {
+  "character_id": "0a87535e-7e5c-422d-a9f7-68371aaa53a3",
+  "canvas": [
+   120,
+   120
+  ],
+  "height": 86,
+  "cost": 8,
+  "note": "third try stands; its rotations were recoloured by scripts/big-crypt.py (deep green rags, purple tabard, flame teal, more contrast) and saved back",
+  "style_image": "try 2's south (pass2 parent)",
+  "tries": {
+   "crypt-big1": "d327ebd0-16b1-4715-b172-fc4ca074f288",
+   "crypt-big2": "beecea00-d7ea-4dc0-a2a6-f4c55e6a3969"
+  }
  }
 }

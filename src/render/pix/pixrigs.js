@@ -407,7 +407,7 @@ Object.assign(NEW_HEROES, {
   wraith: sheetFoe("hl-wraith", hl_wraith, { ...blow(6, 12) }),
   wight: sheetFoe("hl-wight", hl_wight, { ...blow(5, 12) }),
   ghast: sheetFoe("hl-ghast", hl_ghast, { ...blow(7, 11), per: 5.6 }),
-  crypt: sheetFoe("hl-crypt", hl_crypt, { ...blow(6, 12), per: 3.2 }),
+  crypt: sheetFoe("hl-crypt", hl_crypt, { ...blow(7, 12), per: 4.2 }),
   gravecaller: sheetFoe("hl-gravecaller", hl_gravecaller, { ...blow(6, 10), per: 3.8, casts: [{ clip: "toll", clock: "summonCd", every: "summonEvery", lead: 667, hold: 333, once: true }] }),
   amalgam: sheetFoe("hl-amalgam", hl_amalgam, { ...blow(7, 11), per: 3.4 }),
 });

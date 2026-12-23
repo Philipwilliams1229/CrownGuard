@@ -35,7 +35,7 @@ def cell(src, wh, label, note="", weak=""):
     w, h = wh
     s = f'<div class="cell"><div class="big"><img src="{src}" style="--w:{w};--h:{h}"></div>'
     s += f'<div class="one"><img src="{src}" width="{w}" height="{h}"></div>'
-    s += f'<div class="txt"><div class="lab">{html.escape(label)}</div>'
+    s += f'<div class="txt"><h3 class="lab">{html.escape(label)}</h3>'
     if note:
         s += f'<div class="note">{html.escape(note)}</div>'
     if weak:
@@ -85,7 +85,7 @@ section{{padding:14px 18px;border-top:1px solid #343a4c}}
 .cell{{flex:0 0 auto;background:#7fae55;border-radius:8px;padding:10px 10px 6px;display:flex;flex-direction:column;align-items:center;}}
 .big img{{width:calc(var(--w)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px);image-rendering:pixelated;display:block}}
 .one{{margin-top:8px;height:76px;display:flex;align-items:flex-end}} .one img{{image-rendering:pixelated;display:block}}
-.txt{{min-height:96px;display:flex;flex-direction:column;align-items:center}} .lab{{margin-top:6px;font-weight:600;color:#1b2410;font-size:14px;text-align:center}}
+.cell .cgn{{width:100%;max-width:320px}} .txt{{min-height:96px;display:flex;flex-direction:column;align-items:center}} .lab{{margin:6px 0 0;font-weight:600;color:#1b2410;font-size:14px;text-align:center}}
 .note{{color:#203018;font-size:13px;text-align:center;max-width:260px}}
 .weak{{color:#6a1010;font-size:13px;text-align:center;max-width:260px;font-weight:600}}
 .zoom{{display:flex;gap:6px;margin-top:10px}} .zoom button{{font:inherit;padding:6px 12px;border-radius:6px;border:0;background:#3a4258;color:#fff}}

@@ -1,4 +1,37 @@
-{ "character_id": "585da685-079b-419b-b56c-184f6df560eb", "clips": {
- "walk": { "dirs": ["south-east","south","north"], "ms": 900, "group": "f561e989-9fad-4b81-839e-e1fa524ee878", "count": 8, "note": "skeleton-v3 walk; orig/ + scripts/colormap.py (pass1/gravecaller-A.png -> gravecaller-A-teal.png)" },
- "attack": { "dirs": ["south-east"], "ms": 900, "group": "4c7ba073-98f9-44f4-9cde-c97ec82b8431", "hit": 6, "count": 10, "note": "skeleton-v3 slash energy 1.1: crook swung low and forward, blow at 6" },
- "toll": { "dirs": ["south-east"], "ms": 1000, "group": "51928011-4878-46ed-ba94-4fceeb11ce6e", "ring": 5, "count": 10, "note": "skeleton-v3 raise_weapon energy 1.2: crook thrust up, bell swings out at 5-7; the game draws the rings" } } }
+{
+ "character_id": "585da685-079b-419b-b56c-184f6df560eb",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1000,
+   "group": "851b13e7-19f4-4e0a-8cad-071979df72f3",
+   "count": 8,
+   "note": "round 2: skeleton-v3, poses written by hand, from stills already in the flame teal and without the belt bone that read as a cross. Old clips old-r1; orig/ belongs to them",
+   "group_north": "139e1400-cdff-4660-bac9-32b7d900ecdf"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "3e3c67e5-b263-4184-bdfc-2899586dbc58",
+   "hit": 6,
+   "count": 10,
+   "note": "round 2: crook up 2-3, over 4-5, blow 6, held 7, back 8-9 (9 = frame 0); the bell painted back in frame 5 from frame 1"
+  },
+  "toll": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "group": "51928011-4878-46ed-ba94-4fceeb11ce6e",
+   "ring": 5,
+   "count": 10,
+   "note": "skeleton-v3 raise_weapon energy 1.2: crook thrust up, bell swings out at 5-7; the game draws the rings"
+  }
+ }
+}
