@@ -9,7 +9,7 @@ Reads each chapter's own branch, so rerun it whenever a chapter's art changes, t
 Clips, order and timing come from art/hordes/<chapter>/game/<foe>.json (what the game plays); a foe whose art differs from
 main also shows today's walk beside it. Names, words and states are in FOES below: keep names stable, a comment is filed under
 its section's heading. Refs: base=origin/claude/hordes- (the chapter branches), extra foes from REF."""
-import base64, hashlib, html, io, json, subprocess, sys
+import base64, hashlib, html, io, json, re, subprocess, sys
 from pathlib import Path
 from PIL import Image
 q = dict(a.split("=", 1) for a in sys.argv[1:])
@@ -50,9 +50,15 @@ def still(p, lab, scale=1):
     if scale != 1: i = i.resize((round(i.width * scale), round(i.height * scale)), Image.LANCZOS); a = i.split()[3].point(lambda v: 255 if v > 110 else 0); i.putalpha(a)
     return cell(sheet([i], 1000), lab)
 LAB = {"walk": "walk, side", "front": "walk, toward us", "back": "walk, away", "attack": "attack", "shootFront": "shooting, toward us", "shootBack": "shooting, away",
-       "horn": "blows his horn", "raise": "raises the dead", "chant": "heals, side", "chant_front": "heals, toward us", "chant_back": "heals, away", "toll": "rings the bell",
+       "horn": "blows his horn", "raise": "raises the dead", "chant": "heals, side", "chant_front": "heals, toward us", "chant_back": "heals, away", "toll": "rings the bell", "toll_front": "rings the bell, toward us", "toll_back": "rings the bell, away",
        "freeze": "freezes a tower, side", "freeze_front": "freezes a tower, toward us", "freeze_back": "freezes a tower, away", "ward": "lays shields, side", "ward_front": "lays shields, toward us", "ward_back": "lays shields, away"}
 
+def label(c, own):
+    """a clip's words; "<cast>Walk[_front|_back]" is the cast made on the move (owner, 2026-12-23)"""
+    m = re.fullmatch(r"(\w+?)Walk(_front|_back)?", c)
+    if not m: return own.get(c, LAB.get(c, c))
+    side = {"_front": "toward us", "_back": "away", None: "side"}[m[2]]
+    return own.get(m[1], LAB.get(m[1], "shooting" if m[1] == "shoot" else m[1])).split(",")[0] + " WHILE WALKING, " + side
 LIVE, OK, NEW, WIP, PICK = "In the game", "New foe, going live with the balance update", "Needs your OK", "Being worked on", "Needs your pick"
 YES = "You approved it, going in the game soon"
 # left out on the owner's word (2026-12-23, "leave out for now"): the raft goblin, the dragon (art kept in art/hordes/greenwood)
@@ -72,11 +78,11 @@ FOES = {
  ("Fell Bat", "bat", LIVE, "Flies clean over your knights, but almost anything that hits it ends it.", "", {"fly": 1}),
  ("Boar Rider", "boarrider", LIVE, "A goblin lancer on a boar. The charge flattens the first knight who steps up. Half the time he leaps clear when the boar falls, and fights on as a goblin.", "", {"ride": 1}),
  ("Boar without its rider", "boarMount", YES, "Not a foe of its own: the boar you see fall when the lancer leaps clear.", "New. Until now the old-style boar fell here.", {"still": 1}),
- ("Hobgoblin Warchief", "hobgoblin", WIP, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "You said yes to the bigger size. He's being redrawn properly at about 1.3 times Aldric now; the second picture is still the rough mock-up until he's done.", {"grow": 1.3}),
+ ("Hobgoblin Warchief", "hobgoblin", WIP, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "New: redrawn at the bigger size, crisp like the orc and troll. The first four pictures are the new him; his moves are being animated on it now. The rest are the smaller one the game has today.", {"stills": [("frames/hobgoblin-big/stills/W_se.png", "NEW, side"), ("frames/hobgoblin-big/stills/W_s.png", "NEW, toward us"), ("frames/hobgoblin-big/stills/W_n.png", "NEW, away")]}),
 ]),
 "rime": ("Rimewater", "#cfd9e2", [
- ("Thrall", "thrall", NEW, None, None, {}), ("Huscarl", "huscarl", NEW, None, None, {}), ("Berserker", "berserker", NEW, None, None, {}),
- ("Berserker, raging", "berserkerRage", NEW, "The same man once he's past half health: faster, and hitting harder.", "", {"ride": 1, "noattack": 1}),
+ ("Thrall", "thrall", YES, None, None, {}), ("Huscarl", "huscarl", NEW, None, None, {}), ("Berserker", "berserker", YES, None, None, {}),
+ ("Berserker, raging", "berserkerRage", NEW, "The same man once he's past half health: faster, and hitting harder.", "Red eyes and a red smoke trail off them, as you asked, are being drawn now.", {"ride": 1}),
  ("Rime Seer", "rimeseer", NEW, None, None, {}), ("Skald", "skald", NEW, None, None, {"lab": {"chant": "beats his drum, side", "chant_front": "beats his drum, toward us", "chant_back": "beats his drum, away"}}),
  ("Wolf-Rider", "rimerider", NEW, None, None, {"ride": 1}), ("Frost Wolf, riderless", "rimewolf", NEW, None, None, {"ride": 1, "notes": "rimewolf"}),
  ("Frost Giant", None, NEW, None, None, {"dir": "frostgiant", "clips": [("walk/south-east", "walk, side", 1300), ("walk/south", "walk, toward us", 1300), ("walk/north", "walk, away", 1300), ("attack/south-east", "slam", 1300)]}),
@@ -154,7 +160,7 @@ for army, (aname, ground, foes) in FOES.items():
             g = json.loads((A / f"game/{gf}.json").read_text()); base = Path(g["base"]).name; clips = []
             for c, v in g["clips"].items():
                 if c == "attack" and o.get("noattack"): continue
-                l = o.get("lab", {}).get(c, LAB.get(c, c))
+                l = label(c, o.get("lab", {}))
                 if c in ("walk", "front", "back"):
                     if o.get("ride"): l = l.replace("walk", "run")
                     if o.get("fly"): l = l.replace("walk", "flying")
@@ -163,10 +169,10 @@ for army, (aname, ground, foes) in FOES.items():
         else: base, clips = o["dir"], [(*c, None)[:4] for c in o["clips"]]
         clips += [(*c, None) for c in o.get("more", [])]
         walk = frames(A / "frames" / base / clips[0][0], clips[0][3])
+        if o.get("stills"): walk = [Image.open(A / o["stills"][0][0]).convert("RGBA")]; cells = [still(A / f, l) for f, l in o["stills"]] + cells; line.append(trim(A / o["stills"][0][0]))
         if o.get("first"): walk = [Image.open(W / src / o["first"][0]).convert("RGBA")]
-        if o.get("big", large(walk[0]) or o.get("grow")):   # big: 0 / 1 overrules (a tall spear is not a large man)
+        if o.get("big", large(walk[0])):   # big: 0 / 1 overrules (a tall spear is not a large man)
             cells.insert(0, beside(walk, clips[0][2], "beside Sir Aldric")); BIG.append(name)
-            if o.get("grow"): cells.insert(1, beside(walk, clips[0][2], f"{o['grow']} times bigger (rough mock-up)", o["grow"]))
         # what the game shows today, when this walk is new
         mj = W / f"main/art/hordes/{army}/game/{gf}.json"
         if gf and src == army and mj.exists():
@@ -177,7 +183,7 @@ for army, (aname, ground, foes) in FOES.items():
             ims = frames(A / "frames" / base / d, order, fx=A / "frames" / base / d.replace("/", "-fx/", 1))
             if not ims: print("MISSING", name, d); continue
             cells.append(cell(sheet(ims, ms), l))
-            if d == clips[0][0] and not o.get("first"): line.append(ims[0].crop(ims[0].getbbox()))
+            if d == clips[0][0] and not o.get("first") and not o.get("stills"): line.append(ims[0].crop(ims[0].getbbox()))
         does, extra = words(army, fid, does, extra); sid = f"{army}-{len(secs)}"
         need += state in (NEW, PICK); jump.append(f'<a href="#{sid}">{esc(name)}</a>'); count[state] = count.get(state, 0) + 1
         secs.append(f'<section id="{sid}"><h2>{esc(name)}</h2><p class="st {CLS.get(state, "wip")}">{esc(state)}</p><p>{esc(does)}</p>' + (f'<p class="note">{esc(extra)}</p>' if extra else "") + f'<div class="row">{"".join(cells)}</div></section>')

@@ -103,6 +103,19 @@ export const drawEnemy = (ctx, e, time, tms) => {
   if (fade < 1) { const pa = ctx.globalAlpha; ctx.globalAlpha = pa * fade; drawEnemyIn(ctx, e, time, tms, fade); ctx.globalAlpha = pa; return; }
   drawEnemyIn(ctx, e, time, tms, 1);
 };
+// is he covering ground just now? (his gait grows only as he moves: engine/update.js)
+const onTheMove = (e, tms) => { if (e._wg !== e.gait || e._wt > tms) { e._wg = e.gait; e._wt = tms; } return tms - e._wt < 160; };
+// A caster's pose while a `once` cast of his (pixrigs.js `casts`) runs, or null. Most of them never stop for it, so each has
+// two clips (owner, 2026-12-23, of the Goblin Shaman: "a stopped version for when he does it while engaged with a foe, and a
+// walking one for when hes on the move ... all the rosters"): "<cast>" standing, "<cast>Walk" striding, the same length and
+// peak; seen from the front or behind when that view has the clip ("<cast>_front", "<cast>Walk_front" ... in the data).
+const castPose = (skin, e, tms, heading, moving) => {
+  const pf = castFrame(skin, e, tms); if (pf < 0) return null;
+  const cn = marchSheet(skin, e, tms), wv = heading ? vertSheet(skin, "walk", heading) : "walk", P = PIX[skin];
+  const pre = wv === "walkFront" ? "clipFront:" : wv === "walkBack" ? "clipBack:" : "", V = pre && P.views?.[pre === "clipFront:" ? "front" : "back"]?.CLIPS, S = P.fig.CLIPS, wn = cn + "Walk";
+  const ps = moving && V && V[wn] ? pre + wn : V && V[cn] ? pre + cn : moving && S[wn] ? "clip:" + wn : "clip:" + cn;
+  return { ps, pf, walking: ps.endsWith("Walk") };
+};
 const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // mixed-party foes carry their drawn look on e.sprite; everyone else
   // wears their type's sheet; a berserker past half health wears his
@@ -186,13 +199,21 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   const strain = e.pinUntil > tms ? 0.5 : 0;
   // (a flier drawn from the front and behind, e.g. the dragon and the gryphon, shows them flying down / up the screen too)
   const viewed = !!PIX[skin]?.views;
-  if (rsheet === "walk") { pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id); if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), (airborne && !viewed) || e.swimming ? 0 : heading);
-    const cf = castFrame(skin, e, tms); if (cf >= 0) {   // a sheet foe's cast plays once across its window
-      const cn = marchSheet(skin, e, tms), wv = (!def.fly || viewed) ? vertSheet(skin, "walk", (airborne && !viewed) || e.swimming ? 0 : heading) : "walk";
-      const vs = wv === "walkFront" ? "clipFront:" : wv === "walkBack" ? "clipBack:" : "";
-      const vf = vs && PIX[skin].views?.[vs === "clipFront:" ? "front" : "back"];
-      ps = vf && vf.CLIPS[cn] ? vs + cn : "clip:" + cn; pf = cf; } }   // (seen from the front or behind when the view has the cast)
-  else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
+  if (rsheet === "walk") {
+    const vh = (airborne && !viewed) || e.swimming ? 0 : heading;
+    pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id);
+    if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), vh);
+    const step = pf, cast = castPose(skin, e, tms, !def.fly || viewed ? vh : 0, onTheMove(e, tms));
+    if (cast) { ps = cast.ps; pf = cast.pf; e._wc = cast.walking; }
+    else if (!def.fly) {   // he walks on out of a walking cast from the footfall it ends on
+      if (e._wc) { e._wo = 4 - step; e._wc = false; }
+      if (e._wo) pf = (step + e._wo) % 4;
+    }
+  } else {   // held by a soldier: his blows, or the cast he makes where he stands
+    const cast = airborne || !e.blockedBy ? null : castPose(skin, e, tms, 0, false);
+    if (cast) { ps = cast.ps; pf = cast.pf; }
+    else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
+  }
   // a foe archer's bow or crossbow turns to its last mark (engine: e.aimDeg, aim.js)
   const aim = e.rangedAtk && e.aimDeg ? e.aimDeg : 0;
   // a change of facing turns him through a squeeze, not a one-frame mirror (render/march.js)
