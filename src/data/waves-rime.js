@@ -42,7 +42,7 @@ W.frostwake = `
 128 thrall
 44 huscarl > 100 thrall
 66 thrall | 66 thrall
-56 huscarl > 104 thrall ~ 34 thrall ~ 8 huscarl`;
+48 huscarl > 100 thrall ~ 30 thrall ~ 6 huscarl`;
 
 // 2. Ice-Fjord: riders on the river road. Wolf-riders ahead of the foot, and something long under the ice.
 W.icefjord = `
@@ -72,23 +72,23 @@ W.skerryway = `
 20 thrall
 5 icedrake
 6 huscarl, 16 thrall
-12 rimerider
-40 thrall
+14 rimerider
+58 thrall
 12 icedrake
 14 huscarl > 10 icedrake
-14 rimerider, 40 thrall
-80 thrall + 1 seaserpent
+16 rimerider, 58 thrall
+116 thrall + 1 seaserpent
 24 huscarl
 14 icedrake | 14 icedrake
-50 thrall > 18 rimerider
+72 thrall > 22 rimerider
 26 huscarl > 14 icedrake
-110 thrall
-26 rimerider, 50 thrall
+160 thrall
+32 rimerider, 72 thrall
 36 huscarl + 1 seaserpent
 24 icedrake
-30 huscarl > 70 thrall
-80 thrall > 14 icedrake
-30 huscarl > 16 icedrake | 24 rimerider, 70 thrall`;
+30 huscarl > 102 thrall
+116 thrall > 14 icedrake
+30 huscarl > 16 icedrake | 28 rimerider, 102 thrall`;
 
 // 4. Whalebone Bay: bear-mad. Berserkers, who only get worse for being hurt, and ships on either strand.
 W.whalebone = `
@@ -164,23 +164,23 @@ W.saltreach = `
 7 huscarl, 16 thrall
 14 rimerider, 24 thrall
 1 frostgiant
-50 thrall + 1 skald
-24 berserker
-3 frostgiant > 30 thrall
+70 thrall + 1 skald
+28 berserker
+3 frostgiant > 42 thrall
 12 icedrake
 26 huscarl + 2 rimeseer
-90 thrall + 1 kraken
-5 frostgiant > 20 berserker
-40 rimerider
+126 thrall + 1 kraken
+5 frostgiant > 24 berserker
+48 rimerider
 26 huscarl + 1 skald > 12 icedrake
-120 thrall + 1 skald
+168 thrall + 1 skald
 7 frostgiant + 1 rimeseer > 24 huscarl
-30 rimerider, 80 thrall
-56 berserker + 1 kraken
+36 rimerider, 112 thrall
+68 berserker + 1 kraken
 46 huscarl + 3 rimeseer
-9 frostgiant > 110 thrall
-26 icedrake | 40 rimerider
-8 frostgiant + 2 rimeseer > 36 huscarl | 100 thrall + 2 skald > 30 rimerider`;
+9 frostgiant > 154 thrall
+26 icedrake | 48 rimerider
+8 frostgiant + 2 rimeseer > 36 huscarl | 140 thrall + 2 skald > 36 rimerider`;
 
 // 8. Glacier Foot: the Shield-maiden's muster, on the short road by the ice. She comes last, with her berserkers.
 W.glacierfoot = `
@@ -292,7 +292,7 @@ W.frostmere = `
 76 berserker > 16 icedrake
 346 thrall + 2 skald
 28 frostgiant > 110 berserker
-18 frostgiant + 4 rimeseer > 54 huscarl | 74 berserker > 174 thrall + 2 skald`;
+16 frostgiant + 3 rimeseer > 50 huscarl | 70 berserker > 164 thrall + 2 skald`;
 
 // 12. Bergwater: the shield-wall. House-warriors in ranks round the mere, and never one song but two.
 W.bergwater = `
@@ -340,10 +340,10 @@ W.krakenfirth = `
 78 huscarl ~ 28 thrall ~ 8 huscarl
 346 thrall + 2 skald
 30 frostgiant > 112 berserker
-20 icedrake | 38 rimerider
-80 huscarl + 4 rimeseer ~ 36 thrall
+16 icedrake | 38 rimerider
+70 huscarl + 3 rimeseer ~ 30 thrall
 222 thrall + 1 skald ~ 20 berserker
-22 frostgiant + 4 rimeseer > 76 huscarl
+18 frostgiant + 3 rimeseer > 66 huscarl
 190 berserker + 1 kraken
 102 rimerider ~ 34 thrall ~ 9 huscarl
 390 thrall + 2 skald
@@ -398,18 +398,18 @@ W.jarlsfjord = `
 152 rimerider + 1 kraken
 30 frostgiant + 5 rimeseer > 98 huscarl
 40 icedrake | 78 rimerider
-110 thrall + 1 skald ~ 22 thrall ~ 7 berserker
+190 thrall + 1 skald ~ 30 thrall ~ 9 berserker
 154 huscarl + 3 skald
 36 frostgiant > 168 berserker
 408 thrall + 2 skald
-40 huscarl + 2 rimeseer > 22 icedrake
+56 huscarl + 3 rimeseer > 24 icedrake
 150 rimerider, 232 thrall ~ 40 thrall
 228 berserker + 2 skald
 26 frostgiant + 4 rimeseer > 78 huscarl
 432 thrall + 3 skald
 92 huscarl + 4 rimeseer ~ 24 thrall ~ 7 huscarl
-60 berserker > 24 icedrake | 60 rimerider
-12 frostgiant + 3 rimeseer > 56 huscarl | 56 berserker > 168 thrall + 3 skald`;
+100 berserker > 24 icedrake | 90 rimerider
+18 frostgiant + 4 rimeseer > 80 huscarl | 90 berserker > 240 thrall + 3 skald`;
 
 export const RIME_WAVES = Object.fromEntries(Object.entries(W).map(([id, t]) => [id, readWaves(t)]));
 export const TEXT = W;     // (scripts/player/tune.mjs)
