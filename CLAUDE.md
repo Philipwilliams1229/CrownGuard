@@ -717,7 +717,7 @@ still the hand-drawn rig figures). Files, tools, costs and what a pick needs bef
 Private Artifact "Crownguard Archer Hall Concepts (PixelLab)" (slug 12403847-deb0-42b5-a136-216b2ea69a37). PixelLab's REST
 `/v2/resize` redraws a sprite smaller cleanly for 1 generation (hero size -> crew size). A cloud session must run on the
 "CrownGuard" environment (it holds the PixelLab key): a session started on "Default" switches with `switch_environment`.
-Only ~250 generations are left until 2027-01-15. **The owner picked B with the green archers**; B was ~1.3x too big and was resized to today's base and deck height (`round1/r2_B1.png`). The owner approved the resized B ("b with the small base is good"). Next session: the other eight forms grown from `round1/r2_B1.png`, the green archers animated.
+**The owner picked B with the green archers**; B was ~1.3x too big and was resized to today's base and deck height (`round1/r2_B1.png`). The owner approved the resized B ("b with the small base is good"). Next session: the other eight forms grown from `round1/r2_B1.png`, the green archers animated.
 
 **The Wizard Spire in the same look, WITHOUT PixelLab** (2026-12-22, owner: "lets see if you can recreate that pixellab look! since im basically out of
 tokens there"): two level-3 spires and a new mage painted in Python, `art/halls/wizard-handmade/` (README: the recipe, the tools `kit.py` / `tower.py` / `mage.py`,
@@ -725,6 +725,10 @@ the weak spots): Spire 1 = today's tower restyled, Spire 2 = a slate skirt, roun
 the horde on the private Artifact "Crownguard Wizard Spire, Drawn by Claude" (https://claude.ai/artifact/VuzSQfVBtLwFkkMNegpXMt). Nothing in `src/`.
 **TURNED DOWN** (owner, same day: "nope! Still not quite there. Pixel lab may just be better at this. For starters the face in yours is awful"): don't offer
 these spires or this mage again, and don't draw new-look figures or halls in code unasked: PixelLab designs them.
+**Every tower and crew, round 1** (2026-12-23, owner bought the 10,000-generation tier: "give me all the towers and all the operators. one in our
+style updated, one fresh take each"): 13 halls (level 3) and 17 crew, Today | A updated | B fresh, private Artifact "Crownguard Towers and Crews
+(PixelLab)" (slug 29ee29d8-ccff-4c01-9e01-3fc1aa5c60c5). Files, prompts, the recipe that worked (`create_image_pro` with the approved archer tower
+/ small green archers as the style, today's picture as a labelled reference) and weak spots: `art/halls/pixellab-round1/README.md`. Awaiting the picks.
 
 ## The new heroes are in the game (2026-12-14, owner: "i want these in the game. I want to see them")
 
