@@ -807,6 +807,17 @@ const levelHero = (g, b) => {
 
 // how near a foe must come to a ranged hero to stop and fight her
 const RANGED_ENGAGE = 22;
+// A wraith (or wight) held by a man whose blows pass through it (`holyOnly`, enemies.js) slips his grip after SLIP_MS in all, and no
+// such man can hold it again: Sir Aldric's sword could never hurt one, its claws could never outpace his mending, and the two
+// stood there for ever, the wave never over (2026-12-22, found by the headless player). The claws' own 22 s limit (`clawLeft`),
+// for the held. Holy men and magic hold on as before, and nothing slips while its shield still stands.
+const SLIP_MS = 22000;
+const slips = (e, st) => !!e.holyOnly && !(e.guard > 0) && !st.magic && e.slipLeft <= 0;
+const slipping = (e, st, ms) => {
+  if (!e.holyOnly || e.guard > 0 || st.magic) return false;
+  e.slipLeft = (e.slipLeft ?? SLIP_MS) - ms;
+  return e.slipLeft <= 0;
+};
 const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
   b.units.forEach((u, i) => {
     // (wading in a flooded stretch of road he moves and shoots slower: weather.js)
@@ -837,11 +848,12 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     {   // (every ranged band: a foe that walks up to a bowman fights him, as it would any soldier)
       let held = u.targetId ? g.enemies.find((e) => e.id === u.targetId && !e.dead && e.blockedBy === u.id) : null;
       if (held && Math.hypot(held.x - u.x, held.y - u.y) > RANGED_ENGAGE + 10) { releaseEnemy(g, held); held = null; }
+      if (held && slipping(held, st, sdtAll * 1000)) { releaseEnemy(g, held); held = null; }
       if (!held) {
         u.targetId = null;
         let bd2 = RANGED_ENGAGE;
         for (const e of g.enemies) {
-          if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.crush || e.roadBlock || !(e.atk > 0)) continue;
+          if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.crush || e.roadBlock || !(e.atk > 0) || slips(e, st)) continue;
           const dd = Math.hypot(e.x - u.x, e.y - u.y);
           if (dd < bd2) { bd2 = dd; held = e; }
         }
@@ -1216,6 +1228,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         let target = u.targetId ? g.enemies.find((e) => e.id === u.targetId && !e.dead) : null;
         // tight leash: knights break off quickly once a foe leaves the rally circle
         if (target && Math.hypot(target.x - t.rally.x, target.y - t.rally.y) > st.range + 12) { if (target.blockedBy === u.id) releaseEnemy(g, target); target = null; u.targetId = null; }
+        if (target && target.blockedBy === u.id && slipping(target, st, sdtAll * 1000)) { releaseEnemy(g, target); target = null; }
         if (!target && u.targetId) u.targetId = null;
         // A man who had no foe of his own and joined a comrade's fight (below)
         // leaves it the moment a free foe comes into reach: holding the road
@@ -1233,7 +1246,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         if (!target) {
           let best = fightsDead ? freeRisen(g, t, st, tms) : null, bestDist = -1;
           if (!best) for (const e of g.enemies) {
-            if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.net) continue;
+            if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.net || slips(e, st)) continue;
             if (e.crush && u.flankOf === e.id && u.flankUntil > tms) continue;   // the ram that just trampled him: he takes its flank instead (below)
             if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && e.dist > bestDist) { bestDist = e.dist; best = e; }
           }
@@ -2071,7 +2084,7 @@ export function updateGame(g, dt) {
       if (e.regen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.regen * sdt);
       // the blood moon mends the undead (engine/weather.js g.moonMend), never while they burn
       if (g.moonMend && e.hp < e.maxHp && !e.neutral && !(e.burnUntil > tms) && (e.revived || e.haunts || ENEMIES[e.type]?.faction === "hollow"))
-        e.hp = Math.min(e.maxHp, e.hp + e.maxHp * g.moonMend * sdt);
+        e.hp = Math.min(e.maxHp, e.hp + e.maxHp * g.moonMend * (ENEMIES[e.type]?.moonMend ?? 1) * sdt);
       // Goblin Shaman: a rhythmic chant mends the foes near him (the whole horde until 2026-12-22, owner)
       // Battle Chaplain: the same, but only for those near him, by a share of
       // each one's own health (capped, so a ram is not mended like a levy)

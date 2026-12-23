@@ -39,9 +39,11 @@ import { landingGeom } from "../../src/engine/rime.js";
 import { survey, road, spotsOf, watched, rollAim, STEP } from "./board.mjs";
 
 const TABLE = JSON.parse(readFileSync(new URL("./table.json", import.meta.url), "utf8"));
-const CLASSES = ["light", "fast", "orc", "armor", "heavy", "air"];
-const classOf = (t) => { const d = ENEMIES[t]; if (!d) return "orc"; if (d.flying) return "air"; if (d.armor >= 0.3) return "armor"; if (d.speed >= 105) return "fast"; if (d.hp >= 280) return "heavy"; return d.hp <= 70 ? "light" : "orc"; };
+const CLASSES = ["light", "fast", "orc", "armor", "heavy", "air", "ghost"];
+// (`ghost`: the Hollowfen's wraiths and wights, whom arrows and plain steel pass through; table.json has its own column for them)
+const classOf = (t) => { const d = ENEMIES[t]; if (!d) return "orc"; if (d.holyOnly) return "ghost"; if (d.flying) return "air"; if (d.armor >= 0.3) return "armor"; if (d.speed >= 105) return "fast"; if (d.hp >= 280) return "heavy"; return d.hp <= 70 ? "light" : "orc"; };
 
+const MAGIC = new Set(["wizard", "sunforge"]);
 export const GENES = {
   strong: { skill: "strong", zone: 0.55, zoneW: 1.6, ahead: 4, knightW: 1.2, supportW: 1, safe: 1.5, hero: "aldric", heroOff: 0, err: 0, react: 0.5, breadth: 1, need: 3, reach: 420, maxKnights: 3, maxHalls: 26, variety: 0, polish: 1, like: { trapsmith: 0.6 } },
   average: { skill: "average", zone: 0.6, zoneW: 0.6, ahead: 1, knightW: 1, supportW: 1, safe: 1.0, hero: "aldric", heroOff: 0, err: 0.35, react: 2.5, breadth: 1, need: 2.6, reach: 420, maxKnights: 2, maxHalls: 13, variety: 0.3, polish: 1.8, like: {} },
@@ -109,7 +111,10 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     for (const grp of waveSpec(w)) {
       const [type, n, gap] = grp, k = classOf(type), d = ENEMIES[type]; if (d.neutral || d.sea) continue;
       all0 += n * d.hp * m; if (grp.landing != null) { sea += n * d.hp * m; beach = Math.max(beach, landingGeom(grp.landing).dist); }
-       const e = (c[k] ||= { hp: 0, secs: 0, speed: 0, n: 0 }); e.hp += n * d.hp * m * (d.raiseEvery ? 3 : 1) * (type === "hobgoblin" ? 4 : 1); e.secs += n * (gap || 300) / 1000; e.speed += d.speed * n; e.n += n; }
+       const e = (c[k] ||= { hp: 0, secs: 0, speed: 0, n: 0 }); e.hp += n * d.hp * m * (d.raiseEvery ? 3 : 1) * (type === "hobgoblin" ? 4 : 1); e.secs += n * (gap || 300) / 1000; e.speed += d.speed * n; e.n += n; if (d.faction === "hollow" && !d.holyOnly) e.ward = (e.ward || 0) + n * d.hp * m * (d.mres || 0);
+      // (a bell in the wave: about five tolls of Risen a caller before he falls)
+      if (d.faction === "hollow" && d.summonEvery) { const S = ENEMIES[d.summonType], x = n * d.summonCount * (d.boss ? 3 : 5), l = (c.light ||= { hp: 0, secs: 0, speed: 0, n: 0 }); l.hp += x * S.hp * m; l.secs += n * 12; l.speed += S.speed * x; l.n += x; } }
+    for (const e of Object.values(c)) e.ward = (e.ward || 0) / e.hp;      // the share of magic this class shrugs off (the undead)
     for (const e of Object.values(c)) e.speed /= e.n;
     needs.push(c);
   }
@@ -131,7 +136,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
   };
   const kw = (kind) => (kind === "knight" ? G.knightW : kind === "support" ? G.supportW * frosty : 1) * ((G.like && G.like[kind]) || 1);
   // damage a hall deals to one wave's class: its rate for as long as the class streams past and crosses its reach
-  const deals = (kind, f, len, c, e) => (TABLE[kind][f]?.[c] || 0) * kw(kind) * Math.min(1, len / G.reach) * (e.secs * 0.8 + Math.min(len, 400) / e.speed);
+  const deals = (kind, f, len, c, e) => (TABLE[kind][f]?.[c] || 0) * (MAGIC.has(kind) ? 1 - e.ward : 1) * kw(kind) * Math.min(1, len / G.reach) * (e.secs * 0.8 + Math.min(len, 400) / e.speed);
   const supply = () => {
     const out = [];
     for (let w = g.wave; w < Math.min(TOTAL, g.wave + G.ahead); w++) {
@@ -200,7 +205,24 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
   const note = (s) => log.push(`w${g.wave + (g.phase === "build" ? 1 : 0)} ${s}`);
   const put = (kind, sp) => { const n = g.towers.length; A.placeTower(g, kind, sp.x, sp.y); if (g.towers.length === n) return false; const t = g.towers.at(-1); t.sp = sp; post(t); reprice(); note(`+${kind}@${sp.x},${sp.y}`); return true; };
   const step = (t, f) => { const was = formKey(t); if (f[2]) A.ascendTower(g, t, f[2]); else if (f[1]) A.branchTower(g, t, f[1]); else A.upgradeTower(g, t); post(t); if (formKey(t) !== was) { note(`${t.kind}>${formKey(t)}`); return true; } return false; };
+  // Wraiths and wights: arrows, stones and plain steel pass through them, and a mage gets one bolt at each as it drifts by, so
+  // the answer is a Paladin hall (measured: one stops six wraiths, three level-3 mages stop none). A person at this point of the
+  // campaign knows it (the blurb, the Field Guide, the wave preview), so he sees them four waves off and raises one, two for a crowd of them.
+  const ghosts = (w) => waveSpec(w).reduce((n, x) => n + (ENEMIES[x[0]].holyOnly ? x[1] * (ENEMIES[x[0]].hp > 300 ? 3 : 1) : 0), 0);
+  const holy = () => {            // true: he is saving for it
+    let due = 0, most = 0; for (let w = g.wave + 1; w <= Math.min(TOTAL, g.wave + 4); w++) { const n = ghosts(w); if (n) { due ||= w - g.wave; most = Math.max(most, n); } }
+    if (!due || !kinds.includes("knight")) return false;
+    const mine = g.towers.filter((t) => t.kind === "knight" && t.branch === "a").length;
+    if (mine >= (most > 7 ? 2 : 1) || !tierGate("knight", 4, g).open) return false;
+    const t = g.towers.filter((t) => t.kind === "knight" && !t.branch).sort((a, b) => b.level - a.level)[0];
+    if (t) { const f = t.level < 3 ? String(t.level + 1) : "3a"; if (g.gold >= costOf("knight", f)) return step(t, f) ? holy() : false; return due <= (G.skill === "strong" ? 3 : 2); }
+    const sp = bestSpot("knight"); if (!sp) return false;
+    if (g.gold >= costOf("knight", "1")) return put("knight", sp) ? holy() : false;
+    return due <= 2;
+  };
   const shop = () => {
+    const mustSave = holy();
+    if (mustSave && (g.phase === "combat" || plan().cover >= (G.skill === "strong" ? 0.4 : 0.6))) return;
     for (let i = 0; i < 12; i++) {
       const { best, cover, last } = plan();
       if (!best) return;
@@ -250,20 +272,23 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
       shop();
       // halls just raised need ~2 s to man: a person waits for them
       while (g.towers.some((t) => t.readyAt > g.time)) { updateGame(g, DT); g.effects.length = 0; guard++; if (g.phase !== "build") break; }
-      const lives = g.lives, t0 = g.time, gold = Math.round(g.gold);
+      const lives = g.lives, t0 = g.time, through = {}; let hearts = g.lives, gold = Math.round(g.gold);
       if (g.phase === "build") A.startWave(g);
       const heads = g.spawnQueue.length; let deep = 0, most = 0;
       for (const k in hurt) hurt[k] *= 0.7;
       while (g.phase === "combat" && guard < 30 * 60 * 90) {
         const had = g.lives, late = g.enemies.filter((e) => !e.dead && !e.neutral && e.dist > LEN - 45);
+        const near = g.enemies.filter((e) => e.dist > LEN - 60);
         updateGame(g, DT); g.effects.length = 0; guard++;
         if (g.lives < had && late.length) { const c = {}; for (const e of late) if (e.dead || !g.enemies.includes(e)) c[classOf(e.type)] = 1; const ks = Object.keys(c); for (const k of ks) { hurt[k] = (hurt[k] || 0) + (had - g.lives) / ks.length; scare[k] = (scare[k] || 0) + (had - g.lives) / ks.length; } }
+        if (g.lives < hearts) { const left = new Set(g.enemies); for (const e of near) if (!left.has(e) && e.hp > 0) through[e.type] = (through[e.type] || 0) + (e.castleDmg || 1); } hearts = g.lives;
         if (g.time >= nextLook) { nextLook = g.time + G.react; hands(); most = Math.max(most, g.enemies.length); for (const e of g.enemies) if (!e.dead && e.dist > deep) deep = e.dist; }
         if (g.time >= nextShop) { nextShop = g.time + (G.skill === "average" ? 9 : 2); if (g.gold >= 80 && (G.skill !== "average" || dice() < 0.4)) shop(); }
+        if (opts.dumpAt && g.time - t0 > opts.dumpAt) { opts.dumpAt = 0; console.log(`wave ${g.wave} still on:`, g.enemies.filter((e) => !e.dead).slice(0, 12).map((e) => `${e.type} ${Math.round(e.hp)}/${Math.round(e.maxHp)} at ${(e.dist / LEN).toFixed(2)} guard ${e.guard} held ${e.blockedBy ?? "-"}${e.clawing ? " clawing" : ""}`).join(" | "), `queue ${g.spawnQueue.length}`); }
         if (g.time - t0 > 600) { guard = 1e9; break; }
       }
       const mend = Math.max(0, lives - g.lives);
-      waves.push({ w: g.wave, heads, most, lost: mend, deep: +(deep / LEN).toFixed(2), secs: Math.round(g.time - t0), gold, lives: g.lives });
+      waves.push({ w: g.wave, heads, most, lost: mend, through, deep: +(deep / LEN).toFixed(2), secs: Math.round(g.time - t0), gold, lives: g.lives });
       if (opts.stopAt && waves.reduce((n, w) => n + w.lost, 0) > opts.stopAt) break;
     } else { updateGame(g, DT); guard++; }
   }

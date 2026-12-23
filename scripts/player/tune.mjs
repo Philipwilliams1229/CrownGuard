@@ -14,7 +14,7 @@ import { pool } from "./pool.mjs";
 const args = process.argv.slice(2), after = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args[i + 1]; };
 // --chapter <id>: reads src/data/waves-<id>.js, which exports TEXT ({ levelId: "one line a wave" }). --start f.json: the saves
 // the chapter's first level begins on (campaign.mjs --end).
-const CH = after("chapter", "greenwood"), TEXT = await import(`../../src/data/waves-${CH}.js`).then((m) => m.TEXT);
+const CH = after("chapter", "greenwood"), { TEXT, PAY = 1 } = await import(`../../src/data/waves-${CH}.js`);
 const IDS = LEVELS.filter((l) => TEXT[l.id]).map((l) => l.id);
 const ids = IDS.slice(IDS.indexOf(after("from", IDS[0])), IDS.indexOf(after("to", IDS.at(-1))) + 1);
 const N = +after("players", 8), ROUNDS = +after("rounds", 7), FILE = after("saves");
@@ -35,14 +35,15 @@ const HORDE = args.includes("--horde") ? { gw1: 1050, gw2: 1150, gullwick: 1250,
   frostwake: 1700, icefjord: 1800, skerryway: 1900, whalebone: 2000, wolfsound: 2100, sealrocks: 2300, saltreach: 2400, glacierfoot: 3000, runestead: 3300, drakesfell: 3000, frostmere: 3100, bergwater: 3500, krakenfirth: 3700, skaldhold: 4000, jarlsfjord: 5600 } : null;
 const GROW = { thrall: 1, rimerider: 0.4, huscarl: 0.3, berserker: 0.5, icedrake: 0.35, goblin: 1, wolf: 0.9, bat: 0.2, orc: 0.55, boarrider: 0.3, armored: 0.25 };
 const SPLASH = ["wizard", "catapult", "spiker", "gunpowder"];
-const KEEP = new Set(["hobgoblin", "necro", "seaserpent", "kraken", "skald"]);     // (captains and sea monsters keep their number)
+const KEEP = new Set(["hobgoblin", "necro", "seaserpent", "kraken", "skald", "gravecaller", "wight"]);     // (captains and sea monsters keep their number)
 const line = (heads) => lineOf(heads.map(([t, n, p]) => ({ ...p, t, n })));      // (the marks between the groups stay as written)
 const round = (n) => (n < 12 ? Math.max(1, Math.round(n)) : Math.round(n / 2) * 2);
 for (const id of ids) {
   const lv = LEVELS.find((l) => l.id === id), base = TEXT[id].trim().split("\n").map((l) => partsOf(l).map((p) => [p.t, p.n, p]));
   const T = base.length, f = base.map(() => 1), at = store[id] || Array.from({ length: N }, () => ({ save: {}, fav: {} }));
   // no wave is a longer queue than a phone and a new player can take: 60 heads on the first level, 200 on the last, x1.6 for a level's last wave
-  const cap = (60 + 10 * IDS.indexOf(id)) * (HORDE ? 1.9 : 1);
+  // (a flood chapter's crowds are bigger from its first level: --cap 160 = 160 heads there, half as many again on the last)
+  const cap = after("cap") ? +after("cap") * (1 + 0.5 * IDS.indexOf(id) / Math.max(1, IDS.length - 1)) * 1.2 : (60 + 10 * IDS.indexOf(id)) * (HORDE ? 1.9 : 1);
   if (HORDE && !args.includes("--grown")) {
     const top = (i) => cap * (i === T - 1 ? 1.6 : 0.8 + 0.4 * i / T), sum = (w) => w.reduce((a, [, n]) => a + n, 0);
     const grown = (x) => base.map((w, i) => { const y = x * Math.min(1, 0.1 + i / 7), at = (z) => w.map(([t, n, p]) => [t, n * (1 + z * (GROW[t] || 0)), p]); let z = y; while (z > 0.02 && sum(at(z)) > top(i)) z *= 0.93; return at(z); });
@@ -50,10 +51,12 @@ for (const id of ids) {
     grown(x).forEach((w, i) => { base[i] = w; });
   }
   const text = () => base.map((w, i) => { const heads = w.reduce((s, [, n]) => s + n, 0); f[i] = Math.min(f[i], cap * (i === T - 1 ? 1.6 : 0.8 + 0.4 * i / T) / heads); return line(w.map(([t, n, p]) => [t, KEEP.has(t) ? n : round(n * f[i]), p])); });
-  const optsOf = (lines) => ({ levels: { [id]: { window: { ...lv.window, tough: +tough.toFixed(2), waves: lines.map(readWave) }, gold: lv.gold } } });
+  const optsOf = (lines) => ({ levels: { [id]: { window: { ...lv.window, tough: +tough.toFixed(2), waves: lines.map((l) => readWave(l, PAY)) }, gold: lv.gold } } });
   // how far down the road each wave should get (0 the wood, 1 the gate): further as the level goes on, the last furthest
   const ease = Math.min(1, AIM[id] / 7), deepT = base.map((_, i) => (i === T - 1 ? 0.88 : 0.66 + 0.16 * i / T) - 0.07 * (1 - ease));
-  let best = null, tough = HORDE ? 1 + ((lv.window.tough || 1) - 1) * 0.4 : lv.window.tough || 1;
+  // (--tough 1.8 --toughest 4: where the hide starts and how far it may go; a later chapter's player is far stronger than its window)
+  const TOP = +after("toughest", 2);
+  let best = null, tough = after("tough") && (lv.window.tough || 1) === 1 ? +after("tough") : HORDE && !after("tough") ? 1 + ((lv.window.tough || 1) - 1) * 0.4 : lv.window.tough || 1;
   for (let r = 0; r <= ROUNDS; r++) {
     const lines = text(), opts = optsOf(lines);
     const runs = await Promise.all(Array.from({ length: +after("runs", N * 2) }, (_, i) => P.run({ save: at[i % N].save, id, genes: genes(i % N, 0), seed: 5000 * (i + 1) + r * 131, opts })));
@@ -70,7 +73,7 @@ for (const id of ids) {
     if (off < 1.6 && r > 1) break;
     // half by the wave's own miss, half by its neighbours', so a breather written between two hard waves stays one
     const gap = deep.map((d, i) => (d == null ? -0.1 : deepT[i] - d) - 0.06 * Math.max(0, (lost[i] ?? 0) - AIM[id] * (i === T - 1 ? 0.4 : 0.1)));
-    const late = gap.slice(Math.floor(T * 0.55)); tough = Math.max(HORDE ? 0.7 : 1, Math.min(2, tough * Math.exp(Math.max(-0.12, Math.min(0.16, (HORDE ? 0.9 : 1.5) * late.reduce((x, y) => x + y, 0) / late.length)))));
+    const late = gap.slice(Math.floor(T * 0.55)); tough = Math.max(HORDE ? 0.7 : 1, Math.min(TOP, tough * Math.exp(Math.max(-0.12, Math.min(TOP > 2 ? 0.3 : 0.16, (HORDE ? 0.9 : 1.5) * (TOP > 2 ? 1.6 : 1) * late.reduce((x, y) => x + y, 0) / late.length)))));
     base.forEach((_, i) => {
       const near = gap.slice(Math.max(0, i - 2), i + 3), g = (gap[i] + near.reduce((x, y) => x + y, 0) / near.length) / 2;
       const all = HORDE ? late.reduce((x, y) => x + y, 0) / late.length * i / T * 0.4 : 0;      // (what `tough` is already seeing to)
