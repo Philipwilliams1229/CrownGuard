@@ -2352,6 +2352,9 @@ Fable 5.2 (up to ~140 calls each). From now on:
   "opus"`); Sonnet artists keep first fix passes on files they own. No Opus art director: the lead reviews, Fable
   diagnoses weak spots. Building into the game: the concept artists port their own panels, as in the Greenwood.
   Redrawing older art to the new standard: not now (finish the Iron Marches first).
+- **Every review page has a comment box under each character / option** (owner, 2026-12-23): run
+  `scripts/page-comments.py` on the finished page (its header; the page declares `comments` and `db`). Sent notes wake the
+  chat that published it and stay in the page's `feedback` collection; answer there with `{ reply, done: true }`.
 - **Concept pages carry their pictures INSIDE the page** (2026-11-29: the Iron round 6 page's own image files stopped
   loading in the viewer, on the owner's iPad and on the web, even fetched by script; round 5's had worked the day
   before): inline every still and loop as a `data:image/webp;base64,...` table in the page (`PICS`, set `img.src`
