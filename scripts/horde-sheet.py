@@ -29,8 +29,9 @@ def frames(d, order=None, fx=None):
     if fx and Path(fx).is_dir():
         o = [Image.open(f).convert("RGBA") for f in sorted(Path(fx).glob("*.png"))]
         if len(o) == len(ims): ims = [Image.alpha_composite(a, b) if a.size == b.size else a for a, b in zip(ims, o)]
-        if len(o) == len(ims) and o[0].size == (400, 380) and ims[0].size == (256, 256):   # the Marshal's Groundbreaker: a bigger canvas, laid under him
-            for b, i in zip(o, ims): b.alpha_composite(i, (40, 30))
+        at = {((400, 380), (256, 256)): (40, 30), ((400, 300), (192, 192)): (104, 40)}.get((o[0].size, ims[0].size))   # the Marshal's supers: a bigger canvas, laid under him
+        if len(o) == len(ims) and at:
+            for b, i in zip(o, ims): b.alpha_composite(i, at)
             ims = o
     return [ims[i] for i in order if i < len(ims)] if order else ims
 def sheet(ims, ms):
@@ -85,7 +86,7 @@ FOES = {
 ]),
 "rime": ("Rimewater", "#cfd9e2", [
  ("Thrall", "thrall", YES, None, None, {}), ("Huscarl", "huscarl", YES, None, "New: seen from behind, his cloak, fur and horns are as bright as from the front now, and the cloak has soft folds.", {}), ("Berserker", "berserker", YES, None, None, {}),
- ("Berserker, raging", "berserkerRage", NEW, "The same man once he's past half health: faster, and hitting harder.", "Red eyes and a red smoke trail off them, as you asked, are being drawn now.", {"ride": 1}),
+ ("Berserker, raging", "berserkerRage", NEW, "The same man once he's past half health: faster, and hitting harder.", "New: red eyes and red smoke streaming off them, in every view and on his attack. From behind the smoke stands up between the antlers.", {"ride": 1}),
  ("Rime Seer", "rimeseer", NEW, None, "On the to-do list: she is drawn starker than the others, and the big ones softer, so they get matched later. New: she keeps walking while she freezes a tower.", {}), ("Skald", "skald", YES, None, None, {"lab": {"chant": "beats his drum, side", "chant_front": "beats his drum, toward us", "chant_back": "beats his drum, away"}}),
  ("Wolf-Rider", "rimerider", YES, None, None, {"ride": 1}), ("Frost Wolf, riderless", "rimewolf", YES, None, None, {"ride": 1, "notes": "rimewolf"}),
  ("Frost Giant", None, YES, None, None, {"dir": "frostgiant", "clips": [("walk/south-east", "walk, side", 1300), ("walk/south", "walk, toward us", 1300), ("walk/north", "walk, away", 1300), ("attack/south-east", "slam", 1300)]}),
