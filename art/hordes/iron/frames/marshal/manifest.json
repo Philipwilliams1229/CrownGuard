@@ -1,0 +1,64 @@
+{
+ "character_id": "6dcbeadb-9801-48c7-980e-652827b4d894",
+ "clips": {
+  "groundbreaker": {
+   "dirs": [
+    "south-east",
+    "south"
+   ],
+   "ms": 1400,
+   "count": {
+    "south-east": 16,
+    "south": 15
+   },
+   "hit": {
+    "south-east": 6,
+    "south": 5
+   },
+   "canvas": [
+    256,
+    256
+   ],
+   "ox": 104,
+   "oy": 220,
+   "fx": "groundbreaker-fx",
+   "fx_layer": "under bodies (crack, broken impact ring 0.55 tall, jumping stones)",
+   "group": "43126ce9-8a1e-4df3-81bb-268912efbc5c (side), 6cc8a35a-5201-4388-858f-d651055d4d83 (front, groundbreaker-front2)",
+   "route": "animate_character pixminimax 16 frames, end frame pinned to the rotation, echo dropped, snapped to the rotations' palette; front frame 5 (a painted white smear + star burst) dropped",
+   "notes": "no north (back): two tries both turned him side-on at the blow and dragged loose standard lines"
+  },
+  "reaping": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1300,
+   "count": {
+    "south-east": 16
+   },
+   "hit": [
+    3,
+    11
+   ],
+   "quarters": {
+    "east": 3,
+    "south": 4,
+    "west": 5,
+    "north": [
+     7,
+     8
+    ],
+    "east_again": 10
+   },
+   "canvas": [
+    256,
+    256
+   ],
+   "ox": 104,
+   "oy": 220,
+   "fx": "reaping-fx",
+   "fx_layer": "OVER the body (its far half is already cut away where the body is drawn)",
+   "group": "6b185940-e038-4120-9493-c7b01e47981a",
+   "route": "animate_character pixminimax 16 frames, end frame pinned to the rotation, echo dropped, palette snap"
+  }
+ }
+}
