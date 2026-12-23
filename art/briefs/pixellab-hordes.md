@@ -81,6 +81,15 @@ Aldric and the thrall 16%, orc 9, troll 12, crypt warden 16, frost giant 19; too
 Warchief (new) 26, amalgam 26, ghast 25; too stark: the seer 9 (nearly black and white). Aim for 12-20: harder ramps on the soft ones
 (merge near-equal tones by script, as the troll's and orc's ramps were), a midtone or two on the seer.
 
+**Casts on the march** (owner, 2026-12-23, of the Goblin Shaman: "keep him walking while he does his chant ... a stopped version for
+when he does it while engaged with a foe, and a walking one for when hes on the move ... all the rosters"). In a foe's game json:
+`<cast>` / `<cast>_front` / `<cast>_back` standing, `<cast>Walk` / `<cast>Walk_front` / `<cast>Walk_back` striding, the same length and
+peak; an archer the same with `shoot` (`shoots: true` in pixrigs.js). src/render/enemies.js `castPose` picks: the walking clip while his
+gait grows, the standing one while a soldier holds him (it takes the place of his blows for the cast), and a missing clip falls back
+to what there is. A cast's `walkOut` { side, front, back } (pixrigs.js) is the walk frame (of 8) his legs end on, so the walk goes on
+from there. An archer marching on into your men shoots as he walks (`e.markAt`, a render-only stamp in update.js; sims identical).
+Look: `march-cast-lab.html?foes=chaplain,magister&realm=ironford&faction=iron&tag=x` (up, across, down, HELD; `&shoot=1` for archers).
+
 **The one review sheet** (owner, 2026-12-23: "one ginormous sheet with everything on it"): every foe of every army, every
 animation, a comment box each, a button per army: private Artifact "Crownguard: every army, every animation"
 (https://claude.ai/artifact/UDDcLzvhxcCpy8QQX658DG, slug dc5b709b-9b49-4862-a52c-d99121e1adb3, kept by the main hordes session,
