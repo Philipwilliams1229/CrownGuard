@@ -22,7 +22,7 @@ export const RIME_LEVELS = [
         window: { from: 3, to: 15, count: 20, waves: RW.skerryway, tough: 1.35 }, gold: 550,
         blurb: "A shelf of snow under a black sea. The road zigzags four times between strand and snowfield, and the deep things hunt along every northern turn." },
       { id: "whalebone", name: "Whalebone Bay", realm: "whalebone", short: "Whalebone",
-        window: { from: 4, to: 16, count: 20, waves: RW.whalebone, tough: 1.85 }, gold: 600,
+        window: { from: 4, to: 16, count: 20, waves: RW.whalebone, tough: 1.75 }, gold: 600,
         blurb: "A whaling bay ribbed with old bones. The road comes down to the water twice, and the raiders may beach on either strand — early, behind your first towers, or late, by the gate." },
       { id: "wolfsound", name: "Wolfsound", realm: "wolfsound",
         window: { from: 5, to: 17, count: 20, waves: RW.wolfsound, tough: 1.65 }, gold: 650,
@@ -31,7 +31,7 @@ export const RIME_LEVELS = [
         window: { from: 5, to: 18, count: 20, waves: RW.sealrocks, tough: 1.75 }, gold: 700,
         blurb: "Two coves split by the seal rocks, and the road comes down to both. Every longship picks one — watch the water to see which." },
       { id: "saltreach", name: "Saltreach", realm: "saltreach",
-        window: { from: 6, to: 20, count: 20, waves: RW.saltreach, tough: 1.4 }, gold: 750,
+        window: { from: 6, to: 20, count: 20, waves: RW.saltreach, tough: 1.5 }, gold: 750,
         blurb: "A long shore under the ice cliffs. The march starts dry; its last mile runs the tideline to your gate, where the kraken hunts whoever stands near the water." },
       // ...seven of twenty-five through the high snow to the eastern ness...
       { id: "glacierfoot", name: "Glacier Foot", realm: "glacierfoot", short: "Glacier Foot",
@@ -41,7 +41,7 @@ export const RIME_LEVELS = [
         weather: { kind: "blizzard", strength: 0.9 },
         blurb: "Two meltwater channels pour from under the glacier. The road crosses onto the island between them — the best ground on the board, and the serpent's." },
       { id: "runestead", name: "Runestead", realm: "runestead",
-        window: { from: 7, to: 24, count: 25, waves: RW.runestead, tough: 1.7 }, gold: 850,
+        window: { from: 7, to: 24, count: 25, waves: RW.runestead, tough: 1.95 }, gold: 850,
         blurb: "The clans' rune-field on the high snow, far from any water: no ships, nothing in the deep. The road crosses it in four long slants — build in the crooks of the bends." },
       { id: "drakesfell", name: "Drakesfell", realm: "drakesfell",
         window: { from: 8, to: 26, count: 25, waves: RW.drakesfell, tough: 1.4 }, gold: 950,
@@ -60,6 +60,6 @@ export const RIME_LEVELS = [
         blurb: "The skalds' hold above the strand. The road goes the long way round it, and the last landing beaches under your own walls." },
       // ...and the boss, thirty waves deep
       { id: "jarlsfjord", name: "The Jarl's Fjord", realm: "jarlsfjord", short: "Jarl's Fjord",
-        window: { from: 11, to: 34, count: 30, waves: RW.jarlsfjord, tough: 1.9, boss: true, heroes: 3 }, gold: 1150,
+        window: { from: 11, to: 34, count: 30, waves: RW.jarlsfjord, tough: 1.55, boss: true, heroes: 3 }, gold: 1150,
         blurb: "The Rime Jarl's own fjord. The road dips twice to the shore, his longships beach at either crest — then the war-mammoth comes down the road." },
 ];

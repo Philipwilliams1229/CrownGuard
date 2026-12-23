@@ -104,13 +104,13 @@ W.whalebone = `
 26 huscarl ~ 20 thrall
 44 berserker
 36 rimerider, 106 thrall
-36 huscarl > 40 berserker
+30 huscarl > 38 berserker
 88 thrall ~ 26 thrall ~ 11 berserker
 184 thrall
 22 huscarl > 11 icedrake
 50 berserker + 1 seaserpent
 56 rimerider ~ 32 thrall
-58 huscarl > 126 thrall
+50 huscarl > 126 thrall
 52 huscarl > 58 berserker | 120 thrall ~ 30 thrall ~ 14 berserker`;
 
 // 5. Wolfsound: the wolves' own country. Riders in packs, and the first song that stops a tower.
@@ -154,7 +154,7 @@ W.sealrocks = `
 22 huscarl + 2 rimeseer > 9 icedrake
 222 thrall + 2 skald
 58 rimerider | 64 rimerider
-74 huscarl + 1 skald + 3 rimeseer
+64 huscarl + 1 skald + 3 rimeseer
 96 berserker ~ 38 thrall
 62 huscarl > 156 thrall + 1 skald
 52 huscarl + 3 rimeseer > 62 berserker | 172 thrall + 2 skald ~ 34 thrall ~ 8 huscarl`;
@@ -202,7 +202,7 @@ W.glacierfoot = `
 26 huscarl > 11 icedrake
 66 rimerider | 66 rimerider
 16 frostgiant > 190 thrall + 1 skald
-68 huscarl + 4 rimeseer
+62 huscarl + 3 rimeseer
 106 berserker > 54 rimerider
 274 thrall + 2 skald
 30 huscarl + 2 rimeseer > 14 icedrake
@@ -247,7 +247,7 @@ W.drakesfell = `
 16 icedrake
 66 thrall + 1 skald > 14 icedrake
 5 frostgiant > 14 icedrake
-26 huscarl + 2 rimeseer
+22 huscarl + 2 rimeseer
 90 thrall + 1 seaserpent
 24 icedrake | 20 icedrake
 60 berserker
@@ -257,7 +257,7 @@ W.drakesfell = `
 50 rimerider, 130 thrall
 46 icedrake
 62 huscarl + 4 rimeseer
-120 thrall > 40 icedrake
+150 thrall > 32 icedrake
 82 berserker > 54 rimerider
 42 huscarl + 1 skald > 28 icedrake
 294 thrall + 2 skald
@@ -393,13 +393,13 @@ W.jarlsfjord = `
 324 thrall
 32 huscarl > 18 icedrake
 172 berserker + 2 skald
-100 huscarl + 6 rimeseer ~ 28 thrall ~ 6 huscarl
+74 huscarl + 4 rimeseer ~ 28 thrall ~ 5 huscarl
 372 thrall + 2 skald
 152 rimerider + 1 kraken
-30 frostgiant + 5 rimeseer > 98 huscarl
+24 frostgiant + 4 rimeseer > 80 huscarl
 40 icedrake | 78 rimerider
 190 thrall + 1 skald ~ 30 thrall ~ 9 berserker
-154 huscarl + 3 skald
+120 huscarl + 3 skald
 36 frostgiant > 168 berserker
 408 thrall + 2 skald
 56 huscarl + 3 rimeseer > 24 icedrake
@@ -409,7 +409,7 @@ W.jarlsfjord = `
 432 thrall + 3 skald
 92 huscarl + 4 rimeseer ~ 24 thrall ~ 7 huscarl
 100 berserker > 24 icedrake | 90 rimerider
-18 frostgiant + 4 rimeseer > 80 huscarl | 90 berserker > 240 thrall + 3 skald`;
+14 frostgiant + 3 rimeseer > 66 huscarl | 70 berserker > 200 thrall + 3 skald`;
 
 export const RIME_WAVES = Object.fromEntries(Object.entries(W).map(([id, t]) => [id, readWaves(t)]));
 export const TEXT = W;     // (scripts/player/tune.mjs)
