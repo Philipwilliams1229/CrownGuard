@@ -4,7 +4,7 @@
 // there (gold, castle works, stars, hall experience; preview-saves.json, from scripts/player/campaign.mjs --end). With
 // three save files the owner can keep three chapters going at once. Plain keys, no game imports: the stores read theirs at load.
 import saves from "./preview-saves.json";
-const CHAPTERS = [["greenwood", "Greenwood Vale", "a brand-new game"], ["rime", "The Rimewater", "the Greenwood behind you"], ["hollow", "The Hollowfen", "two chapters behind you"], ["iron", "The Iron Marches", "three chapters behind you"]];
+const CHAPTERS = [["greenwood", "Greenwood Vale", "a brand-new game"], ["rime", "The Rimewater", "the Greenwood behind you"], ["rimelate", "The Rimewater, at Frostmere", "level 11: the Tusker here, the Harpooner next"], ["hollow", "The Hollowfen", "two chapters behind you"], ["iron", "The Iron Marches", "three chapters behind you"]];
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 export const seedPreview = () => new Promise((done) => {
   try {

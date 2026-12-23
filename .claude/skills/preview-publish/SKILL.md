@@ -15,6 +15,7 @@ preview is the BUILT game; its saves are its own (they don't touch the real game
 | "Crownguard Preview: Blood Moon" | `3644f913-b27d-449b-a2b9-86db42d05039` |
 | "Crownguard Preview: the Greenwood horde" | `a281633d-03ed-4582-ae45-2169f6542488` |
 | "Crownguard Preview: the balance pass, all four chapters" | `301594df-2f69-4869-b479-43e0f06749e1` (the map tiles are in it: a republish in patch mode need only send the changed `assets/`, `index.html`, `version.json`) |
+The four-chapter preview also starts at Frostmere (`rimelate`, previewSeed.js), for the Tusker and the Harpooner.
 Add a row here (same commit) for every new preview.
 
 ## 1. Build
