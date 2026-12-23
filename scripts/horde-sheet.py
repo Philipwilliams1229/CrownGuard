@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""ONE review page with every foe of every army and every animation (owner, 2026-12-23: "one ginormous sheet with everything
+on it", "for all the characters and animations for all areas. Include a button at the top to swap between armies").
+Reads each chapter's own branch, so rerun it whenever a chapter's art changes, then add the boxes and republish:
+
+  git fetch origin && python3 scripts/horde-sheet.py work=<scratch dir> out=<dir>/raw.html
+  python3 scripts/page-comments.py in=<dir>/raw.html out=<dir>/index.html sel="section, .opt" pick=".opt"
+
+Clips, order and timing come from art/hordes/<chapter>/game/<foe>.json (what the game plays); a foe whose art differs from
+main also shows today's walk beside it. Names, words and states are in FOES below: keep names stable, a comment is filed under
+its section's heading. Refs: base=origin/claude/hordes- (the chapter branches), extra foes from REF."""
+import base64, hashlib, html, io, json, subprocess, sys
+from pathlib import Path
+from PIL import Image
+q = dict(a.split("=", 1) for a in sys.argv[1:])
+REPO = Path(__file__).resolve().parents[1]; W = Path(q.get("work", "/tmp/horde-sheet")); esc = html.escape
+REF = {c: f"origin/claude/hordes-{c}" for c in ("greenwood", "hollow", "rime", "iron")} | {"main": "origin/main", "newt": "origin/claude/gifted-newton-bfumzj"}
+for k, ref in REF.items():
+    sha = subprocess.check_output(["git", "-C", REPO, "rev-parse", ref], text=True).strip(); d = W / k; st = d / ".sha"
+    if st.exists() and st.read_text() == sha: continue
+    subprocess.run(["rm", "-rf", str(d)]); d.mkdir(parents=True)
+    paths = ["art/hordes"] + (["art/heroes/aldric-pixellab/frames/idle"] if k == "main" else [])
+    subprocess.run(f"git -C '{REPO}' archive {sha} {' '.join(paths)} | tar x -C '{d}'", shell=True, check=True); st.write_text(sha)
+
+SHEETS, SEEN = {}, {}
+def frames(d, order=None, fx=None):
+    fs = sorted(Path(d).glob("frame_*.png")) or sorted(Path(d).glob("*.png"))
+    ims = [Image.open(f).convert("RGBA") for f in fs]
+    if fx and Path(fx).is_dir():
+        o = [Image.open(f).convert("RGBA") for f in sorted(Path(fx).glob("*.png"))]
+        if len(o) == len(ims): ims = [Image.alpha_composite(a, b) if a.size == b.size else a for a, b in zip(ims, o)]
+    return [ims[i] for i in order if i < len(ims)] if order else ims
+def sheet(ims, ms):
+    """frames cropped to one shared box, side by side, lossless; returns the key the page draws from"""
+    bbs = [b for b in (i.getbbox() for i in ims) if b]; bb = (min(b[0] for b in bbs), min(b[1] for b in bbs), max(b[2] for b in bbs), max(b[3] for b in bbs))
+    w, h = bb[2] - bb[0], bb[3] - bb[1]; s = Image.new("RGBA", (w * len(ims), h))
+    for k, i in enumerate(ims): s.paste(i.crop(bb), (k * w, 0))
+    dg = hashlib.md5(s.tobytes() + str(s.size).encode()).hexdigest(); f = W / "webp" / dg   # kept, so a rerun only packs what changed
+    if not f.exists(): f.parent.mkdir(exist_ok=True); b = io.BytesIO(); s.save(b, "WEBP", lossless=True, quality=40, method=3); f.write_bytes(b.getvalue())
+    raw = f.read_bytes(); key = hashlib.md5((dg + str(ms)).encode()).hexdigest()[:10]
+    SHEETS.setdefault(key, {"s": base64.b64encode(raw).decode(), "w": w, "h": h, "n": len(ims), "ms": ms}); return key
+def digest(ims): return hashlib.md5(b"".join(i.tobytes() for i in ims)).hexdigest()
+def cell(key, lab, cls=""):
+    z = SHEETS[key]
+    return f'<figure class="{cls}"><canvas class="big" data-k="{key}" role="img" aria-label="{esc(lab)}"></canvas><canvas data-k="{key}" data-z="1" aria-hidden="true"></canvas><figcaption>{esc(lab)}</figcaption></figure>'
+def trim(p):
+    i = Image.open(p).convert("RGBA"); return i.crop(i.getbbox())
+def still(p, lab, scale=1):
+    i = trim(p) if not isinstance(p, Image.Image) else p
+    if scale != 1: i = i.resize((round(i.width * scale), round(i.height * scale)), Image.LANCZOS); a = i.split()[3].point(lambda v: 255 if v > 110 else 0); i.putalpha(a)
+    return cell(sheet([i], 1000), lab)
+LAB = {"walk": "walk, side", "front": "walk, toward us", "back": "walk, away", "attack": "attack", "shootFront": "shooting, toward us", "shootBack": "shooting, away",
+       "horn": "blows his horn", "raise": "raises the dead", "chant": "heals, side", "chant_front": "heals, toward us", "chant_back": "heals, away", "toll": "rings the bell",
+       "freeze": "freezes a tower, side", "freeze_front": "freezes a tower, toward us", "freeze_back": "freezes a tower, away", "ward": "lays shields, side", "ward_front": "lays shields, toward us", "ward_back": "lays shields, away"}
+
+LIVE, OK, NEW, WIP, PICK = "In the game", "Approved", "Needs your OK", "Being worked on", "Needs your pick"
+# army: name, ground colour, [(name, game file or None, state, what it does, note, {opts})]
+FOES = {
+"greenwood": ("Greenwood", "#7fae55", [
+ ("Goblin Raider, hooded", "goblin", LIVE, "The horde's foot soldier: fragile and quick, dangerous only in a party. The hooded ones run a little ahead.", "", {}),
+ ("Goblin Raider, bare-headed", "goblin-bare", LIVE, "The same raider without the hood; he keeps the party's pace.", "", {}),
+ ("Goblin Slinger", "slinger", WIP, "New foe. Walks behind the trolls and Ironclads and pelts your soldiers with stones from out of sword reach. Dies to almost anything that reaches him.", "He belongs to the chat working on game balance, and isn't in the live game yet.", {"src": "newt"}),
+ ("Goblin Burrower", None, WIP, "New foe. Digs under your line and comes up out of the road.", "Drawn and animated, not in the live game yet.", {"src": "newt", "clips": [("walk/south-east", "walk, side", 900), ("walk/south", "walk, toward us", 900), ("walk/north", "walk, away", 900), ("attack/south-east", "attack", 850, [9, 1, 2, 3, 4, 6, 7, 8, 9]), ("emerge/south-east", "comes up out of the ground", 1700)], "dir": "burrower"}),
+ ("Dire Wolf", "wolf", LIVE, "Extremely fast. Slows and stuns bring it to heel.", "", {}),
+ ("Orc", "orc", WIP, "A heavy bruiser with a big pool of health.", "The bigger orc. He came out too smooth, like the first frost giant, so he's being redrawn crisp now. This is the smooth one.", {}),
+ ("Ironclad", "armored", NEW, "The orc's build in riveted plate: much of every arrow, stone or sword blow bounces off. Magic ignores his armour.", "Redrawn bigger.", {}),
+ ("Troll", "troll", WIP, "A slow giant who mends as he walks, so he has to be burst down. Hits knights hard.", "The bigger troll, with his eye, foot and attack fixed as you asked. He's still too smooth, so he's being redrawn crisp now.", {}),
+ ("Goblin Shaman", "shaman", LIVE, "The healer: his chant mends the whole warband. Most magic fizzles against him.", "", {"lab": {"chant": "his healing chant"}}),
+ ("Necromancer", "necro", LIVE, "Walks in the middle of the warband and raises its nearest fallen at full strength, every 3 seconds.", "", {}),
+ ("Fell Bat", "bat", LIVE, "Flies clean over your knights, but almost anything that hits it ends it.", "", {"fly": 1}),
+ ("Boar Rider", "boarrider", LIVE, "A goblin lancer on a boar. The charge flattens the first knight who steps up. Half the time he leaps clear when the boar falls, and fights on as a goblin.", "", {"ride": 1}),
+ ("Boar without its rider", "boarMount", NEW, "Not a foe of its own: the boar you see fall when the lancer leaps clear.", "New. Until now the old-style boar fell here.", {"still": 1}),
+ ("Hobgoblin Warchief", "hobgoblin", PICK, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "He's in the game at the size of a normal man, while his orcs are getting bigger. Should he grow too? I'd make him bigger, about 1.3 times Aldric. The last picture is only a rough mock-up of that size.", {"grow": 1.3}),
+ ("Raft Goblin", None, "Set aside", "Takes the river past your whole line and climbs out at the bridge.", "You set him aside earlier, so the game still uses the old one. Say if you want him back in.", {"dir": "rafter", "clips": [("walk/south-east", "walk, side", 800), ("walk/south", "walk, toward us", 800), ("walk/north", "walk, away", 800), ("attack/south-east", "attack", 900)]}),
+]),
+"rime": ("Rimewater", "#cfd9e2", [
+ ("Thrall", "thrall", NEW, None, None, {}), ("Huscarl", "huscarl", NEW, None, None, {}), ("Berserker", "berserker", NEW, None, None, {}),
+ ("Berserker, raging", "berserkerRage", NEW, "The same man once he's past half health: faster, and hitting harder.", "", {"ride": 1, "noattack": 1}),
+ ("Rime Seer", "rimeseer", NEW, None, None, {}), ("Skald", "skald", NEW, None, None, {"lab": {"chant": "beats his drum, side", "chant_front": "beats his drum, toward us", "chant_back": "beats his drum, away"}}),
+ ("Wolf-Rider", "rimerider", NEW, None, None, {"ride": 1}), ("Frost Wolf, riderless", "rimewolf", NEW, None, None, {"ride": 1, "notes": "rimewolf"}),
+ ("Frost Giant", None, NEW, None, None, {"dir": "frostgiant", "clips": [("walk/south-east", "walk, side", 1300), ("walk/south", "walk, toward us", 1300), ("walk/north", "walk, away", 1300), ("attack/south-east", "slam", 1300)]}),
+]),
+"hollow": ("Hollowfen", "#7c8f63", [
+ ("Risen", "skeleton", LIVE, None, "", {}), ("Ghoul", "ghoul", NEW, None, None, {"ride": 1}), ("Barrow Archer", "bonearcher", NEW, None, None, {"lab": {"attack": "shooting, side"}}),
+ ("Wraith", "wraith", NEW, None, None, {"fly": 1}), ("Barrow Wight", "wight", NEW, None, None, {"fly": 1, "more": [("alt-crown/walk/south-east", "option: rounder head, side", 1100), ("alt-crown/attack/south-east", "option: rounder head, attack", 1200)]}),
+ ("Plague Ghast", "ghast", NEW, None, None, {}), ("Crypt Warden", "crypt", NEW, None, None, {}), ("Gravecaller", "gravecaller", NEW, None, None, {}), ("Grave Amalgam", "amalgam", NEW, None, None, {}),
+]),
+"iron": ("Iron Marches", "#a3a35c", [
+ ("Levy", "levy", LIVE, None, "", {}), ("Crossbowman", "crossbow", LIVE, None, "", {"lab": {"attack": "shooting"}}), ("Knight-Sergeant", "sergeant", LIVE, None, "", {}), ("Battle Chaplain", "chaplain", LIVE, None, "", {}),
+ ("Aegis Magister", "magister", LIVE, None, "", {}), ("Cavalier", "cavalier", LIVE, None, "", {"ride": 1}), ("Unhorsed Knight", "unhorsed", LIVE, None, "", {}),
+ ("Horse without its rider", "cavalierMount", LIVE, "Not a foe of its own: the horse you see fall when the knight rolls clear.", "", {"still": 1}),
+ ("Loose horse", "loosehorse", LIVE, "A horse whose knight was thrown by thunder. It bolts down the road on its own.", "", {"ride": 1}),
+ ("Gryphon Knight", "gryphon", LIVE, None, "", {"fly": 1}), ("Unseated Knight", "unseated", LIVE, None, "", {}),
+ ("Gryphon without its rider", "gryphonMount", LIVE, "Not a foe of its own: the gryphon you see fall when the knight survives.", "", {"still": 1}),
+ ("Siege Ram", "ram", LIVE, None, "", {"lab": {"walk": "rolling, side", "front": "rolling, toward us", "back": "rolling, away", "attack": "batters the gate"}}),
+ ("Lord Marshal, the usurper king", None, WIP, "The boss. His banner drives the whole column faster and harder, and he rides down the first knights who try to hold him.",
+  "First picture: the Take 1 you just picked. His head is being redrawn smaller. The moves are earlier drafts with the older head, and will be redone with yours, so comment on the MOVES here: which super attacks you like and what you'd change.",
+  {"dir": "marshal", "first": ("art/hordes/iron/pass5/marshal-take1.png", "your pick, Take 1"), "clips": [("walk/south-east", "walk, side (draft)", 1000), ("walk/south", "walk, toward us (draft)", 1000), ("walk/north", "walk, away (draft)", 1000), ("attack/south-east", "normal attack (draft)", 1200),
+   ("groundbreaker/south-east", "super: Groundbreaker, the mace cracks the road open", 1700), ("reaping/south-east", "super: Reaping Circle, a full spin", 1500), ("hurl/south-east", "super: Hurled Mace", 1600), ("banner/south-east", "super: Plant the Banner", 2000)]}),
+])}
+iron_does = json.loads((W / "iron/art/hordes/iron/roles.json").read_text())
+note = {"rime": json.loads((W / "rime/art/hordes/rime/anim-notes.json").read_text()), "hollow": json.loads((W / "hollow/art/hordes/hollow/anim-notes.json").read_text())}
+for k, v in json.loads((W / "hollow/art/hordes/hollow/ba-notes.json").read_text()).items(): note["hollow"][k] = v
+def words(army, fid, does, extra):
+    n = note.get(army, {}).get(fid, {})
+    if does is None: does = n.get("does") or iron_does.get(fid, "")
+    if extra is None: extra = " ".join(x for x in [n.get("new", ""), ("Weak spots: " + n["weak"]) if n.get("weak") else ""] if x)
+    return does.replace("your big one", ""), extra
+P = lambda army, rel: W / army / rel
+OPTS = {
+"greenwood": ("The Dragon", "The Greenwood's boss, on the last level. It flies over your soldiers, so only towers that hit fliers can reach it. It has 3,800 health. Still pictures only: it gets animated once you pick.", [
+  (f"Dragon {t}", x, [(P("greenwood", f"art/hordes/greenwood/pass1/dragon/{k}/{d}.png"), l) for d, l in (("south-east", "side"), ("south", "toward us"), ("north", "away"))])
+  for k, t, x in (("A", "A: today's red dragon, restyled", "Crimson scales, cream belly, wine-red wings. Compact, with a short neck and tail."), ("A2", "A, second try", "Lost the cream belly and the frill. The first A is stronger."),
+                  ("B", "B: old forest dragon", "My pick. Emerald scales going black, a crown of bone horns, fire in its jaws, torn violet wings. The tail club curls up a little like a raised hand."), ("B2", "B, second try", "Longer and closer to today's size, but it dives head-down and the near wing hides much of the body."))],
+  [(P("greenwood", "art/hordes/greenwood/pass1/dragon/today.png"), "in the game today")]),
+"rime": ("The Rime Jarl", "The Rimewater's boss, on his war-mammoth. He rides down up to three soldiers at a time, his song freezes the towers he passes, and his horn calls in a longship. Still pictures only: he gets animated once you pick.", [
+  (f"Jarl {t}", x, [(P("rime", f"art/hordes/rime/jarl/{k}{s}.png"), l) for s, l in (("", "side"), ("-s", "toward us, rough"), ("-n", "away, rough"))])
+  for k, t, x in (("A", "A: today's Jarl, restyled", "Shaggy brown mammoth, teal saddle cloth, banner and long axe. From the front there's a tusk too many, which would be fixed."), ("B", "B: the longship", "My pick. A dark, frost-tipped mammoth in a steel war mask with bladed tusks. He stands in a longship lashed to its back, war horn in hand."))], []),
+"hollow": ("The Hollow King", "The Hollowfen's boss: 4,400 health, slow, a heavy hitter who can't be stunned. Every ten seconds he pulls fifty Risen out of the ground. In your story he is the heroes' own murdered king. Still pictures only: he gets animated once you pick.", [
+  ("Hollow King A: today's king, restyled", "Sword raised in both hands, teal fire where his heart was, purple mantle, tarnished crown.", [(P("hollow", "art/hordes/hollow/pass1/king-A.png"), "side")]),
+  ("Hollow King B: buried in his armour", "Dark iron, pale fur collar, a great rotting purple mantle, a hole over the heart, a spiked mace.", [(P("hollow", "art/hordes/hollow/pass1/king-B.png"), "side")]),
+  ("Hollow King B with A's flaming sword", "My pick: B's body with the raised sword from A. It isn't drawn yet, and it would keep him from looking like the Crypt Warden with his hammer.", [])],
+  [(P("hollow", "art/hordes/hollow/today/hollowking.png"), "in the game today")]),
+}
+ALD = trim(W / "main/art/heroes/aldric-pixellab/frames/idle/frame_000.png")
+def lineup(ims):
+    w = sum(i.width + 10 for i in ims) + 10; h = max(i.height for i in ims) + 10; o = Image.new("RGBA", (w, h)); x = 10
+    for i in ims: o.alpha_composite(i, (x, h - 5 - i.height)); x += i.width + 10
+    b = io.BytesIO(); o.save(b, "WEBP", lossless=True); return f'<div class="lu"><img src="data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}" width="{w*2}" height="{h*2}" alt="Everyone in this army on one ground line beside Sir Aldric"></div>'
+CLS = {LIVE: "live", OK: "live", NEW: "new", WIP: "wip", PICK: "new"}
+body, tabs, count = [], [], {}
+for army, (aname, ground, foes) in FOES.items():
+    secs, jump, line, need = [], [], [ALD], 0
+    for name, gf, state, does, extra, o in foes:
+        src = o.get("src", army); A = W / src / f"art/hordes/{army}"; cells = []; fid = o.get("notes") or gf or o["dir"]
+        if o.get("first"): cells.append(still(W / src / o["first"][0], o["first"][1])); line.append(trim(W / src / o["first"][0]))
+        if gf:
+            g = json.loads((A / f"game/{gf}.json").read_text()); base = Path(g["base"]).name; clips = []
+            for c, v in g["clips"].items():
+                if c == "attack" and o.get("noattack"): continue
+                l = o.get("lab", {}).get(c, LAB.get(c, c))
+                if c in ("walk", "front", "back"):
+                    if o.get("ride"): l = l.replace("walk", "run")
+                    if o.get("fly"): l = l.replace("walk", "flying")
+                    if o.get("still"): l = l.replace("walk, ", "")
+                clips.append((v["dir"], l, v["ms"], v.get("order")))
+        else: base, clips = o["dir"], [(*c, None)[:4] for c in o["clips"]]
+        clips += [(*c, None) for c in o.get("more", [])]
+        # what the game shows today, when this walk is new
+        mj = W / f"main/art/hordes/{army}/game/{gf}.json"
+        if gf and src == army and mj.exists():
+            m = json.loads(mj.read_text()); mv = m["clips"]["walk"]; mine = frames(A / "frames" / base / clips[0][0], clips[0][3]); old = frames(W / "main" / m["base"] / mv["dir"], mv.get("order"))
+            if any(digest(frames(A / "frames" / base / v[0], v[3])) != digest(frames(W / "main" / m["base"] / m["clips"][c]["dir"], m["clips"][c].get("order"))) for c, v in zip(g["clips"], clips) if c in m["clips"]) and digest(mine) != digest(old):
+                cells.append(cell(sheet(old, mv["ms"]), "in the game today", "old"))
+        for d, l, ms, order in clips:
+            ims = frames(A / "frames" / base / d, order, fx=A / "frames" / base / d.replace("/", "-fx/", 1))
+            if not ims: print("MISSING", name, d); continue
+            cells.append(cell(sheet(ims, ms), l))
+            if d == clips[0][0] and not o.get("first"): line.append(ims[0].crop(ims[0].getbbox()))
+        if o.get("grow"): cells.append(still(line[-1], f"{o['grow']} times bigger (rough mock-up)", o["grow"]))
+        does, extra = words(army, fid, does, extra); sid = f"{army}-{len(secs)}"
+        need += state in (NEW, PICK); jump.append(f'<a href="#{sid}">{esc(name)}</a>'); count[state] = count.get(state, 0) + 1
+        secs.append(f'<section id="{sid}"><h2>{esc(name)}</h2><p class="st {CLS.get(state, "wip")}">{esc(state)}</p><p>{esc(does)}</p>' + (f'<p class="note">{esc(extra)}</p>' if extra else "") + f'<div class="row">{"".join(cells)}</div></section>')
+    if army in OPTS:
+        t, intro, opts, before = OPTS[army]; sid = f"{army}-boss"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); count[PICK] = count.get(PICK, 0) + 1; need += 1
+        b = f'<div class="row">{"".join(still(p, l) for p, l in before)}</div>' if before else ""
+        b += "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{"".join(still(p, l) for p, l in pics)}</div></div>' for n, x, pics in opts)
+        if army == "hollow":
+            for h, tt, x in ((90, "Hollow King size: smaller", "One and a half times Aldric, about as tall as the Crypt Warden."), (0, "Hollow King size: bigger", "Nearly twice Aldric, the tallest thing in the Hollowfen. I'd go with this one.")):
+                k = trim(P("hollow", "art/hordes/hollow/pass1/king-B.png")); s = h / 119 if h else 1
+                b += f'<div class="opt"><h3>{tt}</h3><p>{x}</p><div class="row">{still(ALD, "Sir Aldric")}{still(k, "size mock-up", s)}</div></div>'
+        secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st new">{PICK}</p><p>{esc(intro)}</p>{b}</section>')
+        line += [trim(opts[-1][2][0][0]) if opts[-1][2] else trim(opts[1][2][0][0])] if army != "greenwood" else [trim(opts[2][2][0][0])]
+    tabs.append(f'<button type="button" role="tab" data-t="{army}" aria-controls="t-{army}">{esc(aname)}{f' <i aria-label="{need} need you">{need}</i>' if need else ""}</button>')
+    body.append(f'<div class="army" id="t-{army}" role="tabpanel" style="--g:{ground}" hidden><nav class="jump" aria-label="Jump to a character">{"".join(jump)}</nav><p class="lab">Everyone in the {esc(aname)} beside Sir Aldric, at one scale (swipe sideways):</p>{lineup(line)}{"".join(secs)}</div>')
+T = "Crownguard: every army, every animation"
+page = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{T}</title>
+<meta name="claude:search" content="Review sheet of every enemy character in the Crownguard tower defense, one tab per army, each with its animations playing and a comment box.">
+<style>:root{{color-scheme:dark}}*{{box-sizing:border-box}}body{{margin:0;background:#1d2128;color:#ece6d6;font:16px/1.45 system-ui,sans-serif}}
+header,section{{padding:16px 18px;border-bottom:1px solid #333a45}}h1{{font-size:22px;margin:0 0 6px}}h2{{font-size:20px;margin:0 0 6px}}h3{{font-size:17px;margin:14px 0 4px;color:#f0c860}}p{{max-width:820px;margin:0 0 8px}}section{{scroll-margin-top:var(--bar,120px)}}
+.top{{position:sticky;top:env(safe-area-inset-top,0);z-index:5;background:#12151d;padding:8px 12px;border-bottom:1px solid #465069}}.tabs,.ctl{{display:flex;flex-wrap:wrap;gap:6px;align-items:center}}.ctl{{margin-top:6px;font-size:14px;color:#cfc8b4}}
+.top button{{font:600 15px system-ui,sans-serif;min-height:44px;padding:6px 12px;border:0;border-radius:8px;background:#3a4258;color:#fff;cursor:pointer}}.tabs button{{flex:1 1 auto}}.tabs i{{font-style:normal;font-size:12px;background:#12151d;color:#f0c860;border-radius:9px;padding:1px 6px}}@media(max-width:600px){{.tabs{{flex-wrap:nowrap;gap:4px}}.tabs button{{flex:1 1 0;min-width:0;padding:4px 2px;font-size:12.5px;line-height:1.25}}.lu img{{width:auto;height:auto;zoom:.5}}}}.ctl button{{min-height:36px;font-size:14px}}.top button.on{{background:#e0b04a;color:#1b1b1b}}button:focus-visible,a:focus-visible{{outline:3px solid #8fc4ff;outline-offset:2px}}
+.jump{{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 6px}}.jump a{{color:#ece6d6;background:#2a303c;border-radius:16px;padding:7px 12px;font-size:14px;text-decoration:none}}.lab{{padding:6px 18px 0;font-size:14px;color:#cfc8b4}}
+.lu{{overflow-x:auto;margin:0 18px 14px;background:var(--g);border-radius:8px}}.lu img{{display:block;image-rendering:pixelated;max-width:none}}
+.st{{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px;margin:0 0 8px}}.live{{background:#2f5a3a;color:#d6f5da}}.new{{background:#e0b04a;color:#1b1b1b}}.wip{{background:#46506e;color:#e6ebff}}.note{{color:#f0c890;font-size:15px}}
+.row{{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}}figure{{margin:0;background:var(--g);border-radius:8px;padding:10px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}}figure.old{{outline:2px dashed #cfc8b4;outline-offset:-4px}}figcaption{{color:#14190d;font-weight:600;font-size:13px;text-align:center;max-width:220px}}
+canvas{{display:block;image-rendering:pixelated;max-width:100%;height:auto}}.opt{{border-left:3px solid #e0b04a;padding:2px 0 2px 14px;margin:16px 0}}[hidden]{{display:none!important}}</style></head><body>
+<header><h1>{T}</h1><p>Tap an army, then write under any character, or tap <b>Looks good</b> or <b>Pick this one</b>. Every note comes straight to me and I pass it to the chat drawing that army. A dashed frame is what the game shows today, where the new one differs. The small copy under each picture is its true size. The number on an army is how many there still need a yes or a pick from you.</p></header>
+<div class="top"><div class="tabs" role="tablist" aria-label="Army">{"".join(tabs)}</div><div class="ctl">Size <button type="button" data-z="2">2x</button><button type="button" data-z="3" class="on">3x</button><button type="button" data-z="4">4x</button> Speed <button type="button" data-s="0.4">slow</button><button type="button" data-s="1" class="on">normal</button></div></div>
+<main>{"".join(body)}</main>
+<script>{{
+const D = {json.dumps(SHEETS, separators=(",", ":"))};
+let zoom = 3, speed = 1, clock = 0, last = 0; const vis = new Set(), $ = (s) => [...document.querySelectorAll(s)];
+const size = (c) => {{ const d = D[c.dataset.k], z = +(c.dataset.z || zoom); c.style.width = d.w * z + 'px'; }};
+const img = (d) => {{ if (!d.i) {{ d.i = new Image(); d.i.src = 'data:image/webp;base64,' + d.s; }} return d.i; }};
+const all = $('canvas[data-k]'); all.forEach((c) => {{ const d = D[c.dataset.k]; c.width = d.w; c.height = d.h; c.f = -1; size(c); }});
+const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)), {{ rootMargin: '300px' }}); all.forEach((c) => io.observe(c));
+const tick = (t) => {{ clock += Math.min(100, t - last) * speed; last = t; for (const c of vis) {{ const d = D[c.dataset.k], i = img(d); if (!i.complete || !i.naturalWidth) continue;
+  const f = Math.floor(clock / d.ms * d.n) % d.n; if (f === c.f) continue; c.f = f; const x = c.getContext('2d'); x.clearRect(0, 0, d.w, d.h); x.drawImage(i, f * d.w, 0, d.w, d.h, 0, 0, d.w, d.h); }} requestAnimationFrame(tick); }}; requestAnimationFrame(tick);
+const KEY = 'cg-horde-army', pos = {{}}; let cur = '';
+const bar = () => document.documentElement.style.setProperty('--bar', document.querySelector('.top').offsetHeight + 10 + 'px');
+const show = (a, jump) => {{ if (cur) pos[cur] = scrollY; const was = cur; cur = a; $('.army').forEach((e) => e.hidden = e.id !== 't-' + a); $('.tabs button').forEach((b) => {{ const on = b.dataset.t === a; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }});
+  try {{ localStorage.setItem(KEY, a); }} catch {{}} if (was && was !== a && !jump) {{ const top = document.querySelector('main').offsetTop - document.querySelector('.top').offsetHeight; scrollTo(0, scrollY < top ? scrollY : (pos[a] ?? top)); }} }};
+$('.tabs button').forEach((b) => b.onclick = () => show(b.dataset.t));
+$('[data-z]').filter((b) => b.tagName === 'BUTTON').forEach((b) => b.onclick = () => {{ zoom = +b.dataset.z; $('button[data-z]').forEach((x) => x.classList.toggle('on', x === b)); all.forEach(size); }});
+$('button[data-s]').forEach((b) => b.onclick = () => {{ speed = +b.dataset.s; $('button[data-s]').forEach((x) => x.classList.toggle('on', x === b)); }});
+$('.jump a').forEach((a) => a.onclick = (e) => {{ e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView(); }});
+let first = 'greenwood'; try {{ first = localStorage.getItem(KEY) || first; }} catch {{}} if (!document.getElementById('t-' + first)) first = 'greenwood'; show(first); bar(); addEventListener('resize', bar);
+}}</script></body></html>'''
+Path(q["out"]).parent.mkdir(parents=True, exist_ok=True); Path(q["out"]).write_text(page); print(q["out"], len(page) // 1024, "KB", len(SHEETS), "sheets", count)

@@ -71,6 +71,12 @@ small detail (scars, rivets, separate fur locks), and compare it with Aldric at 
   every frame, and at the far leg (the giant's far foot had no ankle; rebuilt by script from his near leg, a little darker).
 - Example (branch `claude/hordes-rime`): `art/hordes/rime/big/frostgiant-pick.png` (smooth), `frostgiant-7.png` (crisp).
 
+**The one review sheet** (owner, 2026-12-23: "one ginormous sheet with everything on it"): every foe of every army, every
+animation, a comment box each, a button per army: private Artifact "Crownguard: every army, every animation"
+(https://claude.ai/artifact/UDDcLzvhxcCpy8QQX658DG, slug dc5b709b-9b49-4862-a52c-d99121e1adb3, kept by the main hordes session,
+which gets its comments and passes them on). It reads each chapter's branch: `scripts/horde-sheet.py` (header) rebuilds it. A
+chapter session pushes its art and tells the main session, instead of making the owner another page.
+
 ## The look to match
 
 The five heroes ARE the style: `art/heroes/<hero>-pixellab/frames/` (their south-east walk / idle frames, at true
