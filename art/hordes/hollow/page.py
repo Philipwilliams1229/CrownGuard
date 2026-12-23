@@ -82,7 +82,7 @@ header,footer{{padding:16px 18px;max-width:900px}}
 h1{{font-size:22px;margin:0 0 6px}} h2{{font-size:18px;margin:0 0 8px}}
 section{{padding:14px 18px;border-top:1px solid #343a4c}}
 .row{{display:flex;gap:10px;align-items:flex-end;overflow-x:auto;padding-bottom:6px}}
-.cell{{flex:0 0 auto;background:#7fae55;border-radius:8px;padding:10px 10px 6px;display:flex;flex-direction:column;align-items:center;max-width:300px}}
+.cell{{flex:0 0 auto;background:#7fae55;border-radius:8px;padding:10px 10px 6px;display:flex;flex-direction:column;align-items:center;}}
 .big img{{width:calc(var(--w)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px);image-rendering:pixelated;display:block}}
 .one{{margin-top:8px;height:76px;display:flex;align-items:flex-end}} .one img{{image-rendering:pixelated;display:block}}
 .txt{{min-height:96px;display:flex;flex-direction:column;align-items:center}} .lab{{margin-top:6px;font-weight:600;color:#1b2410;font-size:14px;text-align:center}}
