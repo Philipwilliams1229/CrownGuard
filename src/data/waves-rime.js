@@ -324,59 +324,59 @@ W.bergwater = `
 
 // 13. Kraken Firth: the sea takes a side for no one. Ships up the firth into the back of the line, arms out of the black water.
 W.krakenfirth = `
-50 thrall
-10 huscarl ~ 12 thrall
-40 berserker
-80 thrall + 1 kraken
+42 thrall
+9 huscarl ~ 10 thrall
+48 berserker
+126 thrall + 1 kraken
 28 rimerider ~ 14 thrall
-8 frostgiant + 2 rimeseer
-44 huscarl ~ 20 thrall ~ 4 berserker
-130 thrall + 1 skald
-20 icedrake
-12 frostgiant ~ 24 thrall
-50 huscarl + 3 rimeseer
-80 berserker + 1 kraken
-50 rimerider, 100 thrall
-56 huscarl ~ 20 thrall ~ 6 huscarl
-190 thrall + 2 skald
-16 frostgiant > 60 berserker
-26 icedrake | 50 rimerider
-60 huscarl + 3 rimeseer ~ 26 thrall
-150 thrall + 1 skald ~ 14 berserker
-18 frostgiant + 3 rimeseer > 60 huscarl
-100 berserker + 1 kraken
-70 rimerider ~ 24 thrall ~ 6 huscarl
-240 thrall + 2 skald
-56 huscarl + 3 rimeseer > 22 icedrake
-14 frostgiant + 2 rimeseer > 50 huscarl | 170 thrall + 2 skald ~ 24 thrall ~ 8 berserker`;
+12 frostgiant + 3 rimeseer
+38 huscarl ~ 18 thrall ~ 3 berserker
+248 thrall + 1 skald
+16 icedrake
+16 frostgiant ~ 32 thrall
+58 huscarl + 3 rimeseer
+142 berserker + 1 kraken
+90 rimerider, 178 thrall
+78 huscarl ~ 28 thrall ~ 8 huscarl
+346 thrall + 2 skald
+30 frostgiant > 112 berserker
+20 icedrake | 38 rimerider
+80 huscarl + 4 rimeseer ~ 36 thrall
+222 thrall + 1 skald ~ 20 berserker
+22 frostgiant + 4 rimeseer > 76 huscarl
+190 berserker + 1 kraken
+102 rimerider ~ 34 thrall ~ 9 huscarl
+390 thrall + 2 skald
+42 huscarl + 2 rimeseer > 16 icedrake
+16 frostgiant + 2 rimeseer > 56 huscarl | 188 thrall + 2 skald ~ 26 thrall ~ 9 berserker`;
 
 // 14. Skaldhold: every verse of it. Skalds in every company, berserkers at a run, and the last ship under your own walls.
 W.skaldhold = `
-60 thrall + 1 skald
+56 thrall + 1 skald
 20 berserker
 12 huscarl + 1 skald
 36 rimerider, 40 thrall
-14 icedrake
-100 thrall + 2 skald ~ 12 thrall
-50 berserker + 1 skald
-46 huscarl + 3 rimeseer
-150 thrall
-10 frostgiant + 1 rimeseer > 60 berserker
-60 rimerider
-56 huscarl + 2 skald ~ 18 thrall
-180 thrall + 2 skald
-22 icedrake > 44 rimerider
-14 frostgiant > 60 huscarl + 1 skald
-100 berserker + 2 skald
-150 thrall ~ 16 thrall ~ 6 berserker
-76 huscarl + 4 rimeseer
-60 rimerider, 150 thrall + 2 skald
-18 frostgiant > 100 berserker
-28 icedrake | 28 icedrake
-80 huscarl + 3 skald
-250 thrall + 3 skald
-14 frostgiant + 3 rimeseer > 56 huscarl
-50 huscarl + 3 rimeseer > 60 berserker + 1 skald | 200 thrall + 3 skald ~ 20 thrall ~ 6 berserker`;
+12 icedrake
+76 thrall + 2 skald ~ 9 thrall
+60 berserker + 1 skald
+42 huscarl + 3 rimeseer
+238 thrall
+14 frostgiant + 1 rimeseer > 80 berserker
+90 rimerider
+46 huscarl + 2 skald ~ 14 thrall
+296 thrall + 2 skald
+22 icedrake > 42 rimerider
+20 frostgiant > 82 huscarl + 1 skald
+142 berserker + 2 skald
+130 thrall ~ 14 thrall ~ 5 berserker
+100 huscarl + 5 rimeseer
+84 rimerider, 210 thrall + 2 skald
+26 frostgiant > 146 berserker
+30 icedrake | 30 icedrake
+116 huscarl + 3 skald
+410 thrall + 3 skald
+20 frostgiant + 4 rimeseer > 80 huscarl
+38 huscarl + 2 rimeseer > 46 berserker + 1 skald | 156 thrall + 3 skald ~ 16 thrall ~ 5 berserker`;
 
 // 15. The Jarl's Fjord: thirty waves of the whole war-host, a sail at either crest, and the mammoth at the end.
 W.jarlsfjord = `
