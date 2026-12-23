@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>cast view lab</title></head><body style="margin:0;background:#7aa45a">
+<canvas id="c"></canvas>
+<script type="module">
+// castview-lab.html: a foe's walk (frame 0) then every frame of a cast, side / front / back, on one ground line (x3)
+import { PIX, pixRec } from "/src/render/pix/pixrigs.js";
+const q = new URLSearchParams(location.search), foes = (q.get("foes") || "chaplain:chant,magister:ward").split(",");
+const Z = 3, cv = document.getElementById("c"), rows = [];
+for (const fc of foes) { const [t, k] = fc.split(":"); for (const [v, ws, cs] of [["side", "walk", "clip:" + k], ["front", "walkFront", "clipFront:" + k], ["back", "walkBack", "clipBack:" + k]]) rows.push([t, k, v, ws, cs]); }
+const CELL = 60, H = 100;
+cv.width = CELL * 14 * Z; cv.height = H * rows.length * Z;
+const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+rows.forEach(([t, k, v, ws, cs], ri) => {
+  const gy = (ri * H + 90) * Z;
+  g.fillStyle = "#000"; g.fillRect(0, gy, cv.width, 1);
+  const n = (v === "side" ? PIX[t].fig : PIX[t].views[v]).CLIPS[k]?.n || 0;
+  const draws = [pixRec(t, ws, 0)];
+  for (let i = 0; i < n; i++) draws.push(pixRec(t, cs, n > 1 ? i / (n - 1) : 0));
+  draws.forEach((r, i) => { const x = (i * CELL + 30) * Z; g.drawImage(r.cv, x - r.ox * Z, gy - r.oy * Z, r.cv.width * Z, r.cv.height * Z); });
+});
+window.done = true;
+</script></body></html>

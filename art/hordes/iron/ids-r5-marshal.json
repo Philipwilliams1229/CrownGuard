@@ -1,0 +1,98 @@
+{
+ "_note": "Lord Marshal, round 5 first look. Style image for all: upload:804eb150-d80d-49e0-aab8-7677728f34da (levy-A). Size rule from the owner mid-pass: the man 100-115 px tall. 74 generations in all. Round B2 (owner's pick B, 1.5x Aldric): 12 more, 86 in all. B4 + character: 10 more, 96 in all.",
+ "marshal-A": {
+  "character_id": "929e46ac-5355-4e58-abc4-b438a2f3f147",
+  "canvas": [
+   192,
+   192
+  ],
+  "height_total": 134,
+  "height_man": 113,
+  "height_to_helm": 102,
+  "cost": 11,
+  "fix": "free script: a pale grey cape on his back recoloured to his own oxblood ramp (marshal-A-nofix.png = without), then army.py",
+  "prompt": "Lord Marshal, towering giant knight, dark grey plate, big layered pauldrons, brass edging, closed great helm T-slit, tall white plume, oxblood surcoat dagged brass hem, broad longsword in near right fist, tall banner pole in far left hand, oxblood square banner with grey tower above and behind his head, long legs, fills the canvas height, facing south-east"
+ },
+ "marshal-B": {
+  "character_id": "2f38046e-3498-494c-83e1-fb2f64a7571f",
+  "canvas": [
+   208,
+   208
+  ],
+  "height_total": 170,
+  "height_man": 116,
+  "cost": 12,
+  "fix": "inpaint_image_pro_flash (6) rect x48 y100 w40 h64: the near arm gripping a flanged mace whose head hangs by his knee (raw had no visible weapon; marshal-B-fix-raw.png); then a free script turned the slate-blue steel neutral grey, then army.py. marshal-B-nofix.png = the raw, greyed, no mace",
+  "prompt": "usurper king Lord Marshal, towering giant knight, dark grey plate, brass edging, closed great helm T-slit with a spiked brass crown worked in, long oxblood cloak, oxblood surcoat brass hem, heavy flanged mace in near right fist held out, war-standard fixed at his back with a narrow oxblood banner and grey tower high above his head, only red, steel and brass, facing south-east"
+ },
+ "tries": {
+  "A-try1-104": {
+   "character_id": "4b348006-3adf-4904-84c6-de0ea429aa9d",
+   "canvas": 104,
+   "height_total": 95,
+   "height_man": 77,
+   "cost": 8,
+   "note": "hero size, before the size rule"
+  },
+  "B-try1-104": {
+   "character_id": "c4723057-6ed1-4e9d-8fd9-5e96c444471c",
+   "canvas": 104,
+   "height_total": 97,
+   "cost": 8,
+   "note": "hero size, before the size rule"
+  },
+  "A-try2-148": {
+   "character_id": "81c17184-84ed-478b-a670-ea7f5f085d66",
+   "canvas": 148,
+   "height_total": 102,
+   "cost": 9,
+   "note": "came out squat, man ~75"
+  },
+  "B-try2-148": {
+   "character_id": "72175f3d-4a47-4e5f-812c-8ea0b9f90fe2",
+   "canvas": 148,
+   "height_total": 125,
+   "cost": 9,
+   "note": "man ~85"
+  },
+  "B-try3-192": {
+   "character_id": "99e86feb-008d-4d72-81ad-7d0d843cafd0",
+   "canvas": 192,
+   "height_total": 131,
+   "height_man": 95,
+   "cost": 11,
+   "note": "good design, mace dark against his hip, 5 px under the size rule"
+  }
+ },
+ "marshal-B2": {
+  "from": "pass5/marshal-B-fable.png (the advisor's fix)",
+  "method": "edit_image_pro_flash reference mode, 176x176: source = the fable picture scaled to 0.8 (nearest neighbour, size guide only), reference = the fable picture at full size; description: redraw cleanly, all-steel mace, gold tower on the tabard",
+  "job_id": "c8a711db-e9cc-4a3c-81fe-9969023e7c2b",
+  "height_man": 93,
+  "height_total": 139,
+  "aldric": 60,
+  "cost": 6,
+  "post": "army.py (army red and gold)",
+  "alt": {
+   "file": "pass5/marshal-B2-alt-raw.png",
+   "job_id": "b7c0b063-d5cf-4e41-be1e-8ad8203beed3",
+   "method": "text mode on the same scaled source",
+   "cost": 6,
+   "note": "stray navy marks round the outline; not picked"
+  }
+ },
+ "marshal-B4": {
+  "file": "pass5/marshal-B4.png",
+  "raw": "pass5/marshal-B4-raw.png",
+  "edit_job": "c10db2bd-ed28-45a5-8aaa-6a2efcb72fb5",
+  "method": "reference edit of marshal-B2 with marshal-B-fable as reference (helm, crown, dark iron) 6 gen; then by script: crown nub removed, plate greys mapped to B's iron ramp by quantile (mace kept bright), army.py, the old tabard tower painted out and a 9x11 army-gold tower drawn with a dark outline (scratchpad tower.py)",
+  "height_man": 93
+ },
+ "character": {
+  "character_id": "6dcbeadb-9801-48c7-980e-652827b4d894",
+  "from": "pass5/marshal-B4.png as first_frame_url",
+  "cost": 4,
+  "rotations": "shifted 45 deg: label south = true SE (the still), label south-west = true S, label north-east = true N, label south-east = true E",
+  "weak": "stray thin grey lines float above the banner on most non-SE rotations (erase by script)"
+ }
+}
