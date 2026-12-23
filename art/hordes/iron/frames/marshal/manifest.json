@@ -59,6 +59,79 @@
    "fx_layer": "OVER the body (its far half is already cut away where the body is drawn)",
    "group": "6b185940-e038-4120-9493-c7b01e47981a",
    "route": "animate_character pixminimax 16 frames, end frame pinned to the rotation, echo dropped, palette snap"
+  },
+  "hurl": {
+   "dirs": [
+    "south-east"
+   ],
+   "count": 15,
+   "ms": 1500,
+   "canvas": [
+    192,
+    192
+   ],
+   "release": 6,
+   "hold": 8,
+   "catch": 9,
+   "mace_release_at": [
+    151,
+    124
+   ],
+   "mace_catch_at": [
+    146,
+    98
+   ],
+   "spin": "mace-spin",
+   "note": "super 3 Hurled Mace. 0-5 wind-up (mace swung back), 6 RELEASE (mace leaving the far hand; the flying mace-spin sprite takes over from frame 7 at mace_release_at, its head centre), 7 follow-through, 8 empty-handed HOLD (loop it while the mace flies), 9 CATCH (mace upright in the far hand; the flying sprite ends at mace_catch_at), 10 the mace swung across to the near hand, 11-14 lowered to rest. pixminimax still->empty keyframe (12) and empty->still (8), frames picked; smears erased by script. Head: B5's head-side.png stamped (provisional, the head pick is open); tower: B2's. Raw + scripts in raw/supers34/"
+  },
+  "mace-spin": {
+   "dirs": [
+    "(none)"
+   ],
+   "count": 8,
+   "ms": 400,
+   "canvas": [
+    48,
+    48
+   ],
+   "note": "the flying mace alone, spinning clockwise 45 deg a frame about the head's centre (24,24); cut from the B4 still's mace by script (raw/supers34/mace.py), no generation"
+  },
+  "banner": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "count": 18,
+   "ms": 1800,
+   "canvas": [
+    192,
+    192
+   ],
+   "plant": 6,
+   "peak": [
+    9,
+    11
+   ],
+   "fx": "banner-fx",
+   "note": "super 4 Plant the Banner. 0-5 he pulls the standard off his back, lifts and swings it down; 6 PLANT (pole foot in the road, crouch: start the ring); 7-8 rising; 9-11 mace fist raised high (peak, 11 a held copy); 12-17 pulls the pole up and back onto his back, ends on the still. Same frame timing in all three views. pixminimax still->edited keyframe (16) and keyframe->still (12) per view. Side head: B5 head-side.png stamped (provisional); front/back still carry the rotation's B4 head and tabard (head-front/back stamps not made yet); tower B2's in the side view only."
+  },
+  "banner-fx": {
+   "dirs": [
+    "south-east"
+   ],
+   "count": 18,
+   "ms": 1800,
+   "canvas": [
+    400,
+    300
+   ],
+   "body_offset": [
+    104,
+    40
+   ],
+   "under_bodies": true,
+   "note": "red-gold ring (opaque, squashed 0.55) rolling out from the pole foot (body canvas (121,181)) over frames 6-12 to rx 140, breaking into dashes as it dies, plus a small gold ground flash at 6-7. Bigger canvas than the body: lay the body canvas at body_offset. Drawn by raw/supers34/ring.py; not yet made for south / north (the same ring centred on that view's pole foot would do)."
   }
  }
 }
