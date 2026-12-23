@@ -23,26 +23,26 @@ const W = {};
 
 // 1. Frostwake Strand: raiders on the sand. Thralls, the first mail, and the first sail behind your towers.
 W.frostwake = `
-16 thrall
-22 thrall
-14 thrall | 14 thrall
-4 huscarl
+20 thrall
 30 thrall
-18 thrall ~ 8 thrall
-8 huscarl > 20 thrall
-56 thrall
-12 huscarl, 24 thrall
-30 thrall | 34 thrall
-26 thrall ~ 14 thrall
-20 huscarl
-80 thrall
-14 huscarl > 50 thrall
-36 thrall ~ 16 thrall ~ 3 huscarl
-26 huscarl, 30 thrall
-100 thrall
-20 huscarl > 60 thrall
-54 thrall | 54 thrall
-24 huscarl > 60 thrall ~ 20 thrall ~ 4 huscarl`;
+28 thrall | 28 thrall
+5 huscarl
+72 thrall
+36 thrall ~ 16 thrall
+10 huscarl > 42 thrall
+108 thrall
+16 huscarl, 54 thrall
+52 thrall | 60 thrall
+74 thrall ~ 40 thrall
+34 huscarl
+118 thrall
+18 huscarl > 102 thrall
+82 thrall ~ 36 thrall ~ 4 huscarl
+36 huscarl, 70 thrall
+128 thrall
+24 huscarl > 106 thrall
+66 thrall | 66 thrall
+30 huscarl > 110 thrall ~ 36 thrall ~ 5 huscarl`;
 
 // 2. Ice-Fjord: riders on the river road. Wolf-riders ahead of the foot, and something long under the ice.
 W.icefjord = `
