@@ -23,21 +23,21 @@ W.ir1 = `
 12 levy, 5 crossbow
 22 levy
 5 sergeant > 14 levy
-26 levy | 26 levy
-26 crossbow
-50 levy, 12 crossbow
-16 sergeant
-46 levy, 26 crossbow
-14 sergeant > 58 levy
-104 levy
-64 levy, 22 crossbow | 64 levy
-36 sergeant, 30 crossbow
-30 sergeant > 104 levy
-106 levy, 68 crossbow
-160 levy | 64 crossbow
-68 sergeant
-190 levy, 50 crossbow
-50 sergeant > 134 levy, 42 crossbow | 114 levy`;
+19 levy | 19 levy
+19 crossbow
+37 levy, 9 crossbow
+12 sergeant
+34 levy, 19 crossbow
+10 sergeant > 43 levy
+77 levy
+47 levy, 16 crossbow | 47 levy
+27 sergeant, 22 crossbow
+22 sergeant > 77 levy
+78 levy, 50 crossbow
+118 levy | 47 crossbow
+50 sergeant
+141 levy, 37 crossbow
+37 sergeant > 99 levy, 31 crossbow | 84 levy`;
 
 // 2. The Muster: the drill field. The first horse, the first wings, a few and then a charge.
 W.muster = `
@@ -134,7 +134,7 @@ W.kestrel = `
 1 ram, 96 levy + 1 magister, 32 crossbow | 10 gryphon
 24 gryphon
 42 sergeant + 2 chaplain > 112 levy + 1 magister
-32 cavalier, 1 ram, 96 levy + 1 magister, 24 crossbow | 8 gryphon`;
+40 cavalier, 1 ram, 110 levy + 2 magister, 30 crossbow | 12 gryphon`;
 
 // 6. Blackcliff: everything that is quick. Horse on the ring road and wings across the cove, together.
 W.blackcliff = `
@@ -235,7 +235,7 @@ W.gallowscross = `
 
 // 10. Greyhelm Pass: the prayers. Chaplains in every company, so what you only wound walks on whole.
 W.ir4 = `
-11 sergeant + 1 chaplain
+9 sergeant + 1 chaplain
 30 levy, 9 crossbow
 16 cavalier
 36 levy + 1 chaplain + 1 magister
@@ -250,7 +250,7 @@ W.ir4 = `
 68 sergeant + 3 chaplain
 52 cavalier, 42 levy + 1 magister
 1 ram, 140 levy + 1 magister + 2 chaplain, 34 crossbow
-40 sergeant + 2 chaplain > 14 gryphon
+44 sergeant + 2 chaplain > 11 gryphon
 210 levy + 2 magister + 2 chaplain
 134 crossbow | 58 cavalier
 1 ram, 84 sergeant + 1 magister + 3 chaplain
@@ -259,7 +259,7 @@ W.ir4 = `
 248 levy + 2 magister + 3 chaplain
 80 sergeant + 3 chaplain | 102 levy > 18 gryphon
 1 ram, 88 levy + 1 magister, 1 ram, 88 levy + 1 magister, 50 crossbow
-30 cavalier, 1 ram, 76 levy + 2 magister + 2 chaplain, 1 ram, 38 sergeant + 3 chaplain, 26 crossbow`;
+30 cavalier, 1 ram, 84 levy + 2 magister + 2 chaplain, 26 crossbow | 40 sergeant + 3 chaplain`;
 
 // 11. Crowstair: the horse. Charges down the long traverses, in front of the foot, through it, and after it.
 W.crowstair = `
@@ -319,7 +319,7 @@ W.wardenmoor = `
 
 // 13. Ironford: the crossing. Horse to clear the ford, rams to hold it, and the column over after them.
 W.ir3 = `
-16 cavalier
+11 cavalier
 34 levy + 1 magister, 11 crossbow
 18 sergeant + 1 chaplain
 18 cavalier, 32 levy
@@ -336,14 +336,14 @@ W.ir3 = `
 38 cavalier, 1 ram, 88 levy + 2 magister, 24 crossbow
 56 sergeant + 1 magister + 2 chaplain
 1 ram, 82 levy + 1 magister, 1 ram, 72 levy + 1 magister, 30 crossbow
-18 gryphon | 38 cavalier
+15 gryphon | 38 cavalier
 192 levy + 2 magister + 2 chaplain
 68 cavalier, 2 ram, 68 sergeant + 1 magister + 2 chaplain
 96 crossbow > 72 cavalier
 1 ram, 76 levy + 1 magister, 1 ram, 76 levy + 1 magister, 1 ram, 38 levy, 38 crossbow
-26 gryphon
+21 gryphon
 86 sergeant + 3 chaplain > 122 levy + 1 magister
-48 cavalier, 1 ram, 90 levy + 2 magister, 1 ram, 48 sergeant + 2 chaplain, 1 ram, 40 levy, 40 crossbow`;
+46 cavalier, 1 ram, 96 levy + 2 magister, 36 crossbow | 1 ram, 48 sergeant + 1 magister + 2 chaplain`;
 
 // 14. Coldwater: the whole army takes its turn at four bridges. Massed bows, and rams that nothing slows.
 W.coldwater = `
