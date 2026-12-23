@@ -39,3 +39,9 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   enlarged 1.5x by script on the lead's brief (owner: "why are the heads so big?"); the pre-enlargement versions are
   `pass1/icedrake-r4-*-try.png` if it is picked up again.
 - Then: "Go ahead with the animations for the rest of the roster." Brief: `anim-brief.md`.
+
+## 2026-12-23 (through the manager session)
+- **Ice drake: stays parked** (owner: "no ice drake"): not animated, not put in the game; it keeps its old figure.
+- **Big foes are big** (owner: "I like that some enemies are big ... Its actually cool that they are bigger than the
+  heroes"): the frost giant is redrawn to ~104-110 px, the huscarl and berserker to 66-72 px and wider than a hero, from
+  their approved designs (`big/`). The thrall, seer, skald, wolf-rider and frost wolf keep their size.
