@@ -17,6 +17,7 @@ for f in sys.argv[1:] or ["skeleton","ghoul","bonearcher","wraith","wight","ghas
         ref = M["clips"][{"shootFront": "front", "shootBack": "back"}.get(name, "walk")]   # a view's shot stands where that view walks
         W = masks(f"{base}/{ref['dir']}")
         ft = [feet(m) for m in W]; woy = max(p[1] for p in ft); wox = sum(map(mass, W)) / len(W) if ref.get("anchor") == "mass" else sum(p[0] for p in ft) / len(ft)
+        wox, woy = ref.get("ox", wox), ref.get("oy", woy)   # a hand-set anchor (a hand reaching below the body's ground line) wins
         A = masks(f"{base}/{c['dir']}")[0]
         best = (-1, 0, 0, 0)
         for wi, w in enumerate(W):

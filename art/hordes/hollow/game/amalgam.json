@@ -4,24 +4,27 @@
  "clips": {
   "walk": {
    "dir": "walk/south-east",
-   "ms": 1200,
-   "anchor": "cycle"
+   "ms": 1500,
+   "ox": 88,
+   "oy": 136
   },
   "front": {
    "dir": "walk/south",
-   "ms": 1200,
-   "anchor": "mass"
+   "ms": 1500,
+   "ox": 92,
+   "oy": 136
   },
   "back": {
    "dir": "walk/north",
-   "ms": 1200,
-   "anchor": "mass"
+   "ms": 1500,
+   "ox": 96,
+   "oy": 136
   },
   "attack": {
    "dir": "attack/south-east",
-   "ms": 1200,
-   "ox": 34.49,
-   "oy": 68
+   "ms": 1300,
+   "ox": 88.0,
+   "oy": 136
   }
  }
 }
