@@ -223,7 +223,8 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
     const stands = e.aiming && !(e.pauseLeft <= 0), up = ps === "walkBack", down = ps === "walkFront", P = PIX[skin];
     if (stands) { ps = down ? "shootFront" : up ? "shootBack" : "atk"; pf = atkFrac(skin, e.rangedCd, e.rangedRate); }
     else if (e.markAt != null && tms - e.markAt < 120 && P.fig.CLIPS.shootWalk) {
-      ps = down && P.views.front.CLIPS.shootWalk ? "clipFront:shootWalk" : up && P.views.back.CLIPS.shootWalk ? "clipBack:shootWalk" : "clip:shootWalk"; pf = atkFrac(skin, e.rangedCd, e.rangedRate); }
+      ps = down && P.views.front.CLIPS.shootWalk ? "clipFront:shootWalk" : up && P.views.back.CLIPS.shootWalk ? "clipBack:shootWalk" : "clip:shootWalk"; pf = atkFrac(skin, e.rangedCd, e.rangedRate);
+      e._wc = true; e._wOut = (P.shootOut?.[down ? "front" : up ? "back" : "side"] || 0) / 2; }   // (the walk goes on from the frame of 8 the shot ends on, as a cast's `walkOut`)
   }
   // a foe archer's bow or crossbow turns to its last mark (engine: e.aimDeg, aim.js)
   const aim = e.rangedAtk && e.aimDeg ? e.aimDeg : 0;
