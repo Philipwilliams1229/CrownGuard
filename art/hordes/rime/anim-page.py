@@ -13,7 +13,7 @@ q = dict(a.split("=", 1) for a in sys.argv[1:])
 notes = json.loads(Path(q["notes"]).read_text()) if "notes" in q else {}
 foes = q.get("foes", "").split(",") if q.get("foes") else sorted(p.parent.name for p in (HERE / "frames").glob("*/manifest.json"))
 LABEL = {"south-east": "side", "south": "toward us", "north": "away"}
-NAMES = {"walk": "Walk", "run": "Run", "fly": "Fly", "attack": "Attack", "chant": "War-chant", "freeze-walk": "Frost shroud while walking", "chant-walk": "War-chant while walking", "rage": "Rage run (past half health)", "raise": "Raise the dead",
+NAMES = {"walk": "Walk", "run": "Run", "fly": "Fly", "attack": "Attack", "chant": "War-chant", "freeze-walk": "Frost shroud while walking", "chant-walk": "War-chant while walking", "attack-rage": "Attack, raging", "rage": "Rage run (past half health)", "raise": "Raise the dead",
          "horn": "War horn", "strike": "Strike", "cast": "Cast", "freeze": "Frost shroud (freezes a hall)"}
 
 

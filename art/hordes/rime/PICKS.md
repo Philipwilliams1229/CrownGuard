@@ -63,3 +63,6 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
 - **Animations (owner, 2026-12-23, on the combined sheet):** thrall and berserker APPROVED. Huscarl good but "the lights turned down a
   bit" walking away: his cream went back to the side view's ramp, with folds on the cloak (`scripts/huscarl-back-light.py`). Every
   other back view measured against its side: none had dropped.
+- **Raging berserker** (owner, on the combined sheet: "so cool dude but can you add some red eyes once he starts berserkin ... a
+  little light trail almost like smoke so you could see it even from behind"): red eyes and two red smoke ribbons on the rage run
+  (three views) and a raging attack, by script (`scripts/berserker-rage-eyes.py`). The calm man is unchanged.
