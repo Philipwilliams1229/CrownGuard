@@ -64,6 +64,19 @@ const boneify = (cv, o = {}) => {
       if ((skin(p - 1) && skin(p + 1)) || ((skin(p - 1) || skin(p + 1)) && skin(p + W))) eye[p] = 1;
     }
   }
+  // { cols: ["#rrggbb", ...] }: the figure's own eye colours, exactly (a dull eye no colour test catches: the wolf seen
+  // from the front), in clusters of at most 3, only where nothing else found an eye
+  if (o.cols && !o.back && !eye.some((v) => v)) {
+    const want = new Set(o.cols.map((h) => parseInt(h.slice(1), 16))), hit = [];
+    for (let p = 0; p < n; p++) { if (!solid[p]) continue; const i = p * 4, y = (p / W) | 0; if (y < y0 + bh * 0.45 && want.has((d[i] << 16) | (d[i + 1] << 8) | d[i + 2])) hit.push(p); }
+    const set = new Set(hit), seen = new Set();
+    for (const p of hit) {
+      if (seen.has(p)) continue;
+      const comp = [p]; seen.add(p);
+      for (let c = 0; c < comp.length; c++) for (const q of [comp[c] - 1, comp[c] + 1, comp[c] - W, comp[c] + W, comp[c] - W - 1, comp[c] - W + 1, comp[c] + W - 1, comp[c] + W + 1]) if (set.has(q) && !seen.has(q)) { seen.add(q); comp.push(q); }
+      if (comp.length <= 3) for (const q of comp) eye[q] = 1;
+    }
+  }
   if (o.amber && !o.back && !eye.some((v) => v)) {
     const am = [];
     for (let p = 0; p < n; p++) { if (!solid[p]) continue; const i = p * 4, y = (p / W) | 0; if (y < y0 + bh * 0.45 && d[i] > 170 && d[i + 1] > 110 && d[i + 2] < 90 && d[i] > d[i + 1] + 20) am.push(p); }

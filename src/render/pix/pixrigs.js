@@ -360,7 +360,7 @@ Object.assign(NEW_HEROES, {
   // the horn: plant the banner, blow (frame 9 of 17 on the summons), pick it up again
   hobgoblin: sheetFoe("gw-hobgoblin", gw_hobgoblin, { ...blow(3, 9), per: 3.5, casts: [{ clip: "horn", clock: "summonCd", every: "summonEvery", lead: 956, hold: 744, once: true }] }),
   necro: sheetFoe("gw-necro", gw_necro, { ...blow(5, 9), per: 3, casts: [{ clip: "raise", clock: "raiseCd", every: "raiseEvery", lead: -1, hold: 1100, once: true }] }),
-  wolf: sheetFoe("gw-wolf", gw_wolf, { ...blow(4, 10), per: 3.4, eyes: { amber: true } }),
+  wolf: sheetFoe("gw-wolf", gw_wolf, { ...blow(4, 10), per: 3.4, eyes: { amber: true, cols: ["#936c51"] } }),
   boarrider: sheetFoe("gw-boarrider", gw_boarrider, { ...blow(3, 8), per: 2.9 }),
   bat: sheetFoe("gw-bat", gw_bat, { ...blow(4, 8), fx: false }),
   boarMount: sheetStill("gw-boarMount", gw_boarMount, 2.9),
