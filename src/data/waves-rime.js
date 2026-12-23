@@ -227,7 +227,7 @@ W.runestead = `
 38 rimerider, 116 thrall + 1 skald
 64 berserker + 2 skald
 58 huscarl + 5 rimeseer
-18 icedrake > 38 rimerider
+14 icedrake > 38 rimerider
 206 thrall + 2 skald
 12 frostgiant + 3 rimeseer > 60 berserker
 64 huscarl + 2 skald
@@ -255,7 +255,7 @@ W.drakesfell = `
 248 thrall + 1 skald
 16 frostgiant > 62 berserker
 50 rimerider, 130 thrall
-46 icedrake
+40 icedrake
 62 huscarl + 4 rimeseer
 150 thrall > 32 icedrake
 82 berserker > 54 rimerider
@@ -372,7 +372,7 @@ W.skaldhold = `
 100 huscarl + 5 rimeseer
 84 rimerider, 210 thrall + 2 skald
 26 frostgiant > 146 berserker
-30 icedrake | 30 icedrake
+22 icedrake | 24 icedrake
 116 huscarl + 3 skald
 410 thrall + 3 skald
 20 frostgiant + 4 rimeseer > 80 huscarl

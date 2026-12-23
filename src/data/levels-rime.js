@@ -7,7 +7,8 @@
 // More water than any chapter: nine coastal boards (seven of them beach a
 // longship mid-level — `landings` on the realm), three rivers, two meres and
 // one dry board. Weather is the blizzard (weather-plan.js, by place in the
-// chapter). Windows and gold are a first pass, to be tuned on the sims.
+// chapter). Every wave is written by hand (waves-rime.js; `tough` = how much tougher the last wave's bodies are), sized by
+// playing it with scripts/player/: art/briefs/balance-rime.md.
 import { RIME_WAVES as RW } from "./waves-rime.js";
 
 export const RIME_LEVELS = [
