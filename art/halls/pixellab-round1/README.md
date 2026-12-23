@@ -3,8 +3,29 @@
 Owner: "I bought the higher tier. We got 10000 now on Pixellab. Go ahead and give me all the towers and all the operators.
 one in our style updated, one fresh take each. then present them to me here". Level 3 only. Private Artifact "Crownguard
 Towers and Crews (PixelLab)" (https://claude.ai/artifact/6BJuK8vRhD8mnasAPVPzoe, slug 29ee29d8-ccff-4c01-9e01-3fc1aa5c60c5):
-Today | A (ours, updated) | B (fresh take), pick buttons and a copy-my-picks list. **Awaiting the owner's picks.**
+Today | A (ours, updated) | B (fresh take), pick buttons and a copy-my-picks list. **Picked (2026-12-23): see PICKS below.**
 The Archer hall was already picked (`../archer-pixellab/round1/r2_B1_green.png`) and left alone.
+
+## PICKS (owner, 2026-12-23; `picks.png` shows them together)
+| Tower | Pick | Crew | Pick |
+|---|---|---|---|
+| Archer hall | earlier pick | green archers | earlier pick |
+| Knight Garrison | A | garrison knight | B |
+| Wizard Spire | A | mage | A |
+| Bladewheel | A | engineer | B |
+| Catapult | B | engineer | B |
+| Warden Mage | B | frost mage | B |
+| Trapsmith | B | trap maker | B |
+| Gold Works | A | mint clerk A, alchemist | B |
+| River Watch | B | watchman B, skiff crew | A |
+| Falconry | B | falconer | A |
+| Assassin's Covert | A | assassin | B |
+| Powder Works | A | bombardier B, musketeer | B |
+| Sunforge | A | nobody | |
+| King's Band | B | drummer, bass drummer, fifer, band leader | A |
+
+The exact files are tables T and M in `tools/picks.py`; crew places there too (the band spread out: bass drummer on the steps).
+Weak spots left in the picks: Bladewheel A changes little from today; the frost mage's pale robes on pale ice.
 
 ## What is here
 - `lineA.png` / `lineB.png`: every tower as A / as B with its crew, the heroes and the Greenwood horde.
