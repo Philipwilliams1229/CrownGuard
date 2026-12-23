@@ -358,3 +358,10 @@ and 37); the shared account fell to 306 and no job was started after that.
   give that view a fixed `oy` read off the feet, and walk + attack on one canvas share one `ox`/`oy`.
 - A taller attack box set the figure's box ground line for every clip, so walk frames rode high in `pixSprite` (health
   bar, icons, death crumble): fixed in rigs.js for all sheet figures.
+
+**Casts on the move (the Greenwood, 2026-12-23).** Try the cheap way first: the walk's rows from the hem down under the standing cast's rows
+(the shaman; hide the walk's own staff, keep one hem). A long cast comes from KEY POSES: one still of the rest pose and one of the peak
+(rest -> peak 4 frames taking a step, peak -> peak 8 frames marching a stride, peak -> rest 4 frames taking a step), joined so the steps
+alternate left / right. A single prompt for the whole thing left the horn floating with no hand on it. Two prompt traps: "no sparks" PAINTS
+sparks (leave the word out), and check from behind that the weapon stays in the same hand as in the other views (the first back horn
+swapped the sword over). Lay every clip's frame 0 on the walk's frame 0 and give it the walk's anchor, so nobody jumps.
