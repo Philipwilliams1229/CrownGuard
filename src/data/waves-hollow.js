@@ -34,13 +34,13 @@ W.hl1 = `
 48 ghoul | 56 ghoul
 132 skeleton > 62 ghoul
 170 skeleton | 144 skeleton
-134 ghoul
+116 ghoul
 280 skeleton > 44 ghoul
 330 skeleton
 132 ghoul | 206 skeleton
 228 skeleton > 116 ghoul
 178 skeleton | 172 skeleton
-234 ghoul
+98 ghoul | 98 ghoul
 362 skeleton
 220 skeleton > 100 ghoul | 190 skeleton > 84 ghoul`;
 
@@ -67,7 +67,7 @@ W.saltgrave = `
 356 skeleton + 18 bonearcher
 186 skeleton + 32 bonearcher > 80 ghoul | 132 skeleton > 52 ghoul`;
 
-// 3. The Sunken Causeway: the wraiths. One, then three, then drifting over a flood.
+// 3. The Sunken Causeway: the wraiths. One on the tail of a wave, then three, then drifting over a flood.
 W.hl2 = `
 26 skeleton
 20 ghoul
@@ -99,7 +99,7 @@ W.bellmarsh = `
 66 skeleton + 10 bonearcher
 60 skeleton + 1 gravecaller
 100 skeleton > 34 ghoul
-2 wraith, 100 skeleton
+100 skeleton, 1 wraith
 124 skeleton + 1 gravecaller
 88 ghoul
 90 skeleton + 20 bonearcher > 52 ghoul
@@ -144,12 +144,12 @@ W.lanternfen = `
 56 skeleton + 7 bonearcher
 50 skeleton > 5 ghast
 54 ghoul
-2 wraith, 76 skeleton
+64 skeleton | 36 ghoul
 92 skeleton + 1 gravecaller
 10 ghast | 68 ghoul
-5 crypt > 92 skeleton
+5 crypt > 60 skeleton, 1 wraith
 146 skeleton > 10 ghast
-3 wraith > 68 ghoul
+2 wraith > 68 ghoul
 232 skeleton + 1 gravecaller
 18 ghast | 100 skeleton
 150 skeleton + 30 bonearcher > 68 ghoul
@@ -264,7 +264,7 @@ W.barrowdowns = `
 436 skeleton + 32 bonearcher
 146 ghoul | 146 ghoul
 5 amalgam > 130 skeleton + 1 gravecaller > 3 wraith
-9 crypt + 20 bonearcher > 164 skeleton | 2 wight, 120 skeleton + 1 gravecaller > 98 ghoul`;
+8 crypt + 20 bonearcher > 146 skeleton | 1 wight, 110 skeleton + 1 gravecaller > 84 ghoul`;
 
 // 11. The Cairnfields: every cairn a door. The bells ring in pairs.
 W.hl4 = `
@@ -292,7 +292,7 @@ W.hl4 = `
 7 amalgam > 164 ghoul | 164 skeleton + 1 gravecaller
 188 skeleton + 30 bonearcher + 2 gravecaller
 4 wraith > 114 ghoul | 134 skeleton
-140 skeleton + 2 gravecaller > 80 ghoul | 6 crypt > 130 skeleton + 1 gravecaller`;
+130 skeleton + 2 gravecaller > 70 ghoul | 5 crypt > 116 skeleton + 1 gravecaller`;
 
 // 12. The Reedmaze: the slow tide. Amalgams wading, and everything quicker pouring round them.
 W.reedmaze = `

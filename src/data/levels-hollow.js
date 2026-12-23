@@ -12,7 +12,7 @@ export const HOLLOW_LEVELS = [
       {
         id: "hl1", name: "The Grave Road", realm: "graveroad", short: "Grave Road",
         // war-waves 1-12 -> 2-13 (owner, 2026-11-09: "way too easy")
-        window: { from: 2, to: 13, count: 20, waves: WV.hl1, tough: 3.2 }, gold: 400,
+        window: { from: 2, to: 13, count: 20, waves: WV.hl1, tough: 3 }, gold: 400,
         blurb: "Across the strait and into the fen, and the dead walking its causeway in floods. They are worth almost nothing — and there are so, so many.",
       },
       {
