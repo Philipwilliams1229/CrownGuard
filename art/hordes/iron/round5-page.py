@@ -46,16 +46,24 @@ S.append(pair("4. The riderless gryphon (when its knight rolls clear)",
   "Now side-on in every heading; after: front and back at the new size.",
   [cell(clip("gryphon", "riderless/east", 800), "side, also used up and down")],
   [cell(clip("gryphon", "riderless/east", 800), "side"), cell(clip("gryphon", "riderless/south", 800), "toward us (new)"), cell(clip("gryphon", "riderless/north", 800), "away (new)")]))
-if q.get("mounts") == "1":  # the cavalier at 1.25x: filled in when redrawn
-    S.append(pair("1. The loose horse (a knight thrown by thunder)",
-      "In the game now it gallops side-on whichever way it runs. After: its own gallop toward us and away.",
-      [cell(clip("cavalier", "riderless-gallop/east", 640), "side, also used walking up and down")],
-      [cell(clip("cavalier", "riderless-gallop/east", 640), "side (unchanged)"), cell(clip("cavalier", "riderless-gallop/south", 640), "toward us (new)"), cell(clip("cavalier", "riderless-gallop/north", 640), "away (new)")],
-      "toward us, the horse lifts its forehand high mid-stride (a big bob for 2-3 frames); away, the saddle shows large in the later frames; a small hitch where the loop wraps."))
-    S.append(pair("2. The riderless cavalier horse (when the knight rolls clear, the horse falls alone)",
-      "This picture only shows for the moment it crumbles. Now side-on in every heading; after: front and back.",
-      [cell(clip("cavalier", "riderless/east", 800), "side, also used up and down")],
-      [cell(clip("cavalier", "riderless/east", 800), "side"), cell(clip("cavalier", "riderless/south", 800), "toward us (new)"), cell(clip("cavalier", "riderless/north", 800), "away (new)")]))
+V = {"east": "side", "south": "toward us", "north": "away"}
+def row(d, dirs, ms, tag=""):
+    return [cell(clip("cavalier", f"{d}/{x}", ms), V[x] + tag) for x in dirs]
+S.append(pair("0. The cavalier at 1.25x (horse and rider together)",
+  "Your pick: the horse 1.25x, redrawn at that size from the approved design (about 60 -> 75 px tall, 97 -> 121 long with the lance), not stretched. Before is today's size.",
+  row("gallop", ["east", "south", "north"], 640), row("gallop125", ["east", "south", "north"], 640),
+  "the rider's leg makes a white zig-zag on the caparison from the side (as today)."))
+S.append(pair("0.1 The cavalier's lance charge at 1.25x",
+  "The lance strikes on the same frame as today's.",
+  row("attack", ["east"], 900), row("attack125", ["east"], 900),
+  "on the thrust frame the pennant reads as a small broken flag at the lance tip."))
+S.append(pair("0.2 The riderless horse at 1.25x (when the knight rolls clear, the horse falls alone)",
+  "Today it showed side-on in every heading; now front and back too, at the new size.",
+  row("riderless", ["east"], 800, ", also used up and down"), row("riderless125", ["east", "south", "north"], 800)))
+S.append(pair("0.3 The loose horse at 1.25x (a knight thrown by thunder)",
+  "Today it gallops side-on whichever way it runs; now its own gallop toward us and away, at the new size.",
+  row("riderless-gallop", ["east"], 640, ", also used up and down"), row("riderless-gallop125", ["east", "south", "north"], 640),
+  "toward us the horse lifts its forehand high mid-stride (a big bob), and in a few frames its forelock bunches into a small dark shape."))
 S.append(pair("1. The Battle Chaplain's chant (his heal)",
   "Now he chants side-on whichever way he walks; after: the lantern raised toward us and from behind, peaking on the heal.",
   [cell(clip("chaplain", "chant/south-east", 1400), "side, also used walking up and down")],
@@ -90,14 +98,14 @@ header,footer{{padding:16px 18px;max-width:900px}} h1{{font-size:22px;margin:0 0
 section{{padding:14px 18px;border-top:1px solid #343a4c}} .opt{{margin:10px 0 18px}}
 .row{{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}}
 .cell{{background:#7fae55;border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}}
-canvas{{image-rendering:pixelated;display:block}} .lab{{font-weight:600;color:#1b2410;font-size:13px}} .weak{{color:#f0a0a0;margin:0 0 8px;font-size:14px}}
+canvas{{image-rendering:pixelated;display:block;max-width:100%;object-fit:contain}}.cell{{max-width:100%}} .lab{{font-weight:600;color:#1b2410;font-size:13px}} .weak{{color:#f0a0a0;margin:0 0 8px;font-size:14px}}
 .bar{{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}} .bar button{{font:inherit;padding:6px 12px;border-radius:6px;border:0;background:#3a4258;color:#fff;min-height:36px}}
 .bar button.on{{background:#c9a040;color:#1b1b1b}} .ask{{font-size:19px;font-weight:700;color:#f0d070}}
 </style></head><body>
-<header><h1>{title}</h1><p>Sections 1-2: the two spells that still played side-on when a caster walks up or down the screen. Sections 3-4: the gryphon's front and back at its side's size (you kept its size), and the riderless gryphon. Each shows what plays in the game today, then the new drawings, enlarged and at true size. Section 5: the chapter boss, for you to pick. The cavalier at 1.25x is being redrawn and joins this page when ready.</p>
+<header><h1>{title}</h1><p>Sections 1-2: the two spells that still played side-on when a caster walks up or down the screen. Sections 3-4: the gryphon's front and back at its side's size (you kept its size), and the riderless gryphon. Each shows what plays in the game today, then the new drawings, enlarged and at true size. Section 5: the chapter boss, for you to pick. Section 0 (new): the cavalier at 1.25x, as you picked, today's size beside the new, with its lance charge, the riderless horse and the loose horse.</p>
 <div class="bar">Enlarged: <button data-z="2">2x</button><button data-z="3" class="on">3x</button>&nbsp; Speed: <button data-s="0.5">slow</button><button data-s="1" class="on">normal</button></div></header>
 {''.join(S)}
-<footer><p class="ask">Are sections 1-4 good to go into the game? And which Lord Marshal, A or B (and anything to change)?</p></footer>
+<footer><p class="ask">Are sections 0-4 good to go into the game? And which Lord Marshal, A or B (and anything to change)?</p></footer>
 <script>{{
 const D = {json.dumps(data)}; let Z = innerWidth < 700 ? 2 : 3, S = 1; const imgs = {{}};
 for (const k in D) {{ const im = new Image(); im.src = D[k].src; imgs[k] = im; }}
