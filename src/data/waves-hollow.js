@@ -376,7 +376,7 @@ W.deadweir = `
 424 skeleton + 42 bonearcher
 8 amalgam > 132 ghoul | 122 skeleton
 168 skeleton + 2 gravecaller > 18 ghast | 90 ghoul
-10 crypt + 20 bonearcher > 130 skeleton | 5 amalgam > 130 skeleton + 2 gravecaller > 84 ghoul | 1 wight, 60 skeleton`;
+9 crypt + 18 bonearcher > 120 skeleton | 4 amalgam > 116 skeleton + 1 gravecaller > 64 ghoul | 1 wight, 60 skeleton`;
 
 // 15. The Throne of Dust: thirty waves under the red moon from the first horn. The King comes last.
 W.hl5 = `
