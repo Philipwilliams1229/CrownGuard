@@ -240,87 +240,87 @@ W.runestead = `
 
 // 10. Drakesfell: the drakes' own cliffs. The sky thickens a flight at a time, always over something that needs shooting.
 W.drakesfell = `
-8 icedrake
-50 thrall
-9 huscarl > 5 icedrake
+7 icedrake
+48 thrall
+7 huscarl > 4 icedrake
 24 rimerider
-14 icedrake
-70 thrall + 1 skald > 14 icedrake
+16 icedrake
+66 thrall + 1 skald > 14 icedrake
 5 frostgiant > 14 icedrake
-34 huscarl + 2 rimeseer
-110 thrall + 1 seaserpent
-22 icedrake | 18 icedrake
-40 berserker
-36 huscarl > 24 icedrake
-150 thrall + 1 skald
-10 frostgiant > 40 berserker
-30 rimerider, 80 thrall
-36 icedrake
-50 huscarl + 3 rimeseer
-90 thrall > 30 icedrake
-60 berserker > 40 rimerider
-44 huscarl + 1 skald > 30 icedrake
-180 thrall + 2 skald
-12 frostgiant + 2 rimeseer > 30 icedrake
+26 huscarl + 2 rimeseer
+90 thrall + 1 seaserpent
+24 icedrake | 20 icedrake
+60 berserker
+32 huscarl > 20 icedrake
+248 thrall + 1 skald
+16 frostgiant > 62 berserker
+50 rimerider, 130 thrall
+46 icedrake
+62 huscarl + 4 rimeseer
+120 thrall > 40 icedrake
+82 berserker > 54 rimerider
+42 huscarl + 1 skald > 28 icedrake
+294 thrall + 2 skald
+14 frostgiant + 2 rimeseer > 34 icedrake
 56 huscarl > 60 berserker
-42 icedrake | 60 rimerider
-8 frostgiant + 2 rimeseer > 34 huscarl | 130 thrall + 2 skald > 32 icedrake`;
+52 icedrake | 74 rimerider
+10 frostgiant + 3 rimeseer > 44 huscarl | 170 thrall + 2 skald > 42 icedrake`;
 
 // 11. Frostmere: the giants' march. Few and slow between the black meres, and the berserkers they shelter.
 W.frostmere = `
 2 frostgiant
-60 thrall
-11 huscarl + 1 rimeseer
-6 frostgiant > 30 thrall
-36 berserker
-30 rimerider, 40 thrall
+54 thrall
+8 huscarl + 1 rimeseer
+5 frostgiant > 26 thrall
+32 berserker
+26 rimerider, 36 thrall
 9 frostgiant + 1 rimeseer
-110 thrall + 1 skald
-14 icedrake
-10 frostgiant > 40 berserker
-44 huscarl + 2 rimeseer
-160 thrall
-14 frostgiant + 2 rimeseer
-50 rimerider
-12 frostgiant > 60 huscarl
-70 berserker + 1 skald
-100 thrall + 1 skald > 16 icedrake
-18 frostgiant > 120 thrall
-60 huscarl + 3 rimeseer
-50 rimerider, 110 thrall
-22 frostgiant + 3 rimeseer
-80 berserker > 16 icedrake
-200 thrall + 2 skald
-20 frostgiant > 80 berserker
-14 frostgiant + 3 rimeseer > 44 huscarl | 60 berserker > 140 thrall + 2 skald`;
+132 thrall + 1 skald
+11 icedrake
+9 frostgiant > 38 berserker
+34 huscarl + 2 rimeseer
+234 thrall
+18 frostgiant + 3 rimeseer
+74 rimerider
+11 frostgiant > 56 huscarl
+96 berserker + 1 skald
+94 thrall + 1 skald > 14 icedrake
+26 frostgiant > 176 thrall
+62 huscarl + 3 rimeseer
+70 rimerider, 156 thrall
+36 frostgiant + 5 rimeseer
+76 berserker > 16 icedrake
+346 thrall + 2 skald
+28 frostgiant > 110 berserker
+18 frostgiant + 4 rimeseer > 54 huscarl | 74 berserker > 174 thrall + 2 skald`;
 
 // 12. Bergwater: the shield-wall. House-warriors in ranks round the mere, and never one song but two.
 W.bergwater = `
 8 huscarl
-60 thrall
+68 thrall
 14 huscarl + 1 rimeseer
-30 rimerider
-70 thrall + 1 skald
+34 rimerider
+82 thrall + 1 skald
 34 huscarl
-8 frostgiant > 40 berserker
-16 icedrake
-130 thrall
-50 huscarl + 3 rimeseer
-34 huscarl > 34 rimerider
-60 berserker
-60 huscarl + 2 skald
-170 thrall + 1 skald
-12 frostgiant + 2 rimeseer > 44 huscarl
-50 rimerider, 100 thrall
-44 huscarl > 18 icedrake
-60 huscarl + 3 rimeseer
-90 berserker + 1 skald
-14 frostgiant > 140 thrall
-50 huscarl | 60 huscarl
-24 icedrake > 60 rimerider
-220 thrall + 2 skald
-70 huscarl + 3 rimeseer > 70 berserker
-50 huscarl + 3 rimeseer > 20 icedrake | 10 frostgiant > 170 thrall + 2 skald`;
+9 frostgiant > 44 berserker
+14 icedrake
+166 thrall
+54 huscarl + 3 rimeseer
+42 huscarl > 42 rimerider
+78 berserker
+74 huscarl + 2 skald
+218 thrall + 1 skald
+14 frostgiant + 2 rimeseer > 54 huscarl
+64 rimerider, 128 thrall
+46 huscarl > 18 icedrake
+72 huscarl + 4 rimeseer
+116 berserker + 1 skald
+18 frostgiant > 180 thrall
+60 huscarl | 72 huscarl
+22 icedrake > 56 rimerider
+282 thrall + 2 skald
+64 huscarl + 3 rimeseer > 64 berserker
+52 huscarl + 3 rimeseer > 20 icedrake | 10 frostgiant > 176 thrall + 2 skald`;
 
 // 13. Kraken Firth: the sea takes a side for no one. Ships up the firth into the back of the line, arms out of the black water.
 W.krakenfirth = `
