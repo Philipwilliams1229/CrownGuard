@@ -305,11 +305,14 @@ export const hasPix = (type) => Object.prototype.hasOwnProperty.call(PIX, type);
 // An ability that takes the body over is asked for by name: sheet "clip:<name>", frame = 0..1 through it
 // (render/heroes/*.js `pose` gives `clip` / `p` beside the old sheet / frame; enemies.js picks by hasClip).
 const sheetHero = (name, data, o) => {
-  const side = Object.fromEntries(Object.keys(data.clips).filter((k) => k !== "front" && k !== "back").map((k) => [k, k]));
+  // a clip named "<name>_front" / "<name>_back" (e.g. a cast seen from the front or behind) goes to that view as "<name>"
+  const viewOnly = (k) => k === "front" || k === "back" || /_(front|back)$/.test(k);
+  const side = Object.fromEntries(Object.keys(data.clips).filter((k) => !viewOnly(k)).map((k) => [k, k]));
+  const viewClips = (v) => Object.fromEntries([["walk", v], ...Object.keys(data.clips).filter((k) => k.endsWith("_" + v)).map((k) => [k.slice(0, -v.length - 1), k])]);
   if (o.sky) side.sky = o.skyClip;
   const d = { fig: sheetFig(name, data, { clips: side, nofx: o.nofx }), atk: o.atk || "attack", hit: o.hit, legacy: o.legacy, fx: true, sheet: true };
   if (o.sky) d.sky = o.sky;
-  d.views = { front: sheetFig(name + "-front", data, { clips: { walk: "front" }, loop: ["walk"] }), back: sheetFig(name + "-back", data, { clips: { walk: "back" }, loop: ["walk"] }) };
+  d.views = { front: sheetFig(name + "-front", data, { clips: viewClips("front"), loop: ["walk"] }), back: sheetFig(name + "-back", data, { clips: viewClips("back"), loop: ["walk"] }) };
   return d;
 };
 const NEW_HEROES = {
@@ -474,13 +477,19 @@ const clipFrame = (d, sheet, frame) => {
 // the baked frame record (bake.js) for what the game asked; left: the figure faces left
 // `aim` (degrees in the figure's own frame, engine/aim.js) turns a shooter's bow or gun to its mark: the
 // figure reads it as "<variant>@<deg>" (art/briefs/aim-contract.md); only the shooting clip takes it
-export const isViewSheet = (sheet) => sheet === "walkFront" || sheet === "walkBack" || sheet === "spinFront" || sheet === "spinBack";
+export const isViewSheet = (sheet) => sheet === "walkFront" || sheet === "walkBack" || sheet === "spinFront" || sheet === "spinBack" || (typeof sheet === "string" && (sheet.startsWith("clipFront:") || sheet.startsWith("clipBack:")));
 export const pixRec = (type, sheet, frame, left = false, aim = 0) => {
   const d = PIX[type];
   warmType(type);
+  // a cast seen from the front or behind ("clipFront:<name>" / "clipBack:<name>", frame 0..1 through it; enemies.js
+  // asks for it when the view has that clip): the view's own frames, never mirrored
+  if (typeof sheet === "string" && (sheet.startsWith("clipFront:") || sheet.startsWith("clipBack:")) && d.views) {
+    const vf = sheet.startsWith("clipFront:") ? d.views.front : d.views.back, nm = sheet.slice(sheet.indexOf(":") + 1), c = vf.CLIPS[nm];
+    if (c) return bakeFrame(vf, nm, Math.max(0, Math.min(c.n - 1, Math.round((typeof frame === "number" ? frame : 0) * (c.n - 1)))), { flip: false, variant: d.variant });
+  }
   // the front / back views: their own figure, the walk in step with the side one, never mirrored
   if (isViewSheet(sheet) && d.views) {
-    const vf = sheet === "walkFront" || sheet === "spinFront" ? d.views.front : d.views.back;
+    const vf = sheet === "walkFront" || sheet === "spinFront" || String(sheet).startsWith("clipFront:") ? d.views.front : d.views.back;
     // Hale's whirlwind from the front / behind: the view's own "spin" frames (frame i), else its stance
     if (sheet === "spinFront" || sheet === "spinBack") {
       const sc = vf.CLIPS.spin;

@@ -35,6 +35,16 @@
   "chant": {
    "dir": "chant/south-east",
    "ms": 1400
+  },
+  "chant_front": {
+   "dir": "chant/south",
+   "ms": 1400,
+   "anchor": "cycle"
+  },
+  "chant_back": {
+   "dir": "chant/north",
+   "ms": 1400,
+   "anchor": "cycle"
   }
  }
 }

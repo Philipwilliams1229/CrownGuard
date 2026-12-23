@@ -24,6 +24,16 @@
   "ward": {
    "dir": "ward/south-east",
    "ms": 1300
+  },
+  "ward_front": {
+   "dir": "ward/south",
+   "ms": 1300,
+   "anchor": "cycle"
+  },
+  "ward_back": {
+   "dir": "ward/north",
+   "ms": 1300,
+   "anchor": "cycle"
   }
  }
 }
