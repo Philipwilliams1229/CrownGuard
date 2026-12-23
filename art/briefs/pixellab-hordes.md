@@ -76,7 +76,7 @@ BODY (top of the head to the soles, a raised weapon, horns or a banner not count
 | Brutes | 66-72 and clearly wider than a hero | orc, Ironclad, huscarl, berserker; plague ghast 56-60 but bloated wide |
 | Giants | ~1.5x a hero or more | troll 92-98, Crypt Warden 80-86, Grave Amalgam 84-92 and wide, frost giant 104-110; Hobgoblin Warchief ~80-84 (nearly there) |
 | Bosses | the biggest thing in their chapter | Lord Marshal and Hollow King 100-115 on foot, dragon and war-mammoth at least today's (~125) |
-| Unchanged | owner's earlier calls | cavalier, gryphon, boar and wolf riders (riders at a soldier's size: "that horse is too big"); the siege ram (~95) |
+| Mounted | owner, 2026-12-23, off a size test | cavalier 1.25x (~75 tall; its riderless and loose horses to match); gryphon, boar rider, wolf-rider and the siege ram (~95) unchanged |
 
 - **REDRAW at the bigger size, never enlarge the picture** (owner's standing rule: "Redraw them taller"): fat pixels and a
   2-px line beside the heroes look wrong. Give PixelLab the APPROVED design as the reference on a bigger canvas; same
