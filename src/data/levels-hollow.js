@@ -22,7 +22,7 @@ export const HOLLOW_LEVELS = [
       },
       {
         id: "hl2", name: "The Sunken Causeway", realm: "sunkencauseway", short: "Causeway",
-        window: { from: 3, to: 16, count: 20, waves: WV.hl2, tough: 2.1 }, gold: 500,
+        window: { from: 3, to: 16, count: 20, waves: WV.hl2, tough: 1.7 }, gold: 500,
         blurb: "Black water either side, and the first wraiths drifting over your blockers. Steel breaks their shield, but only magic and holy blows touch what is behind it. The dry ground is all there is.",
       },
       {
@@ -56,12 +56,12 @@ export const HOLLOW_LEVELS = [
       },
       {
         id: "drownholm", name: "Drownholm", realm: "drownholm",
-        window: { from: 7, to: 25, count: 25, waves: WV.drownholm, tough: 1 }, gold: 750,
+        window: { from: 7, to: 25, count: 25, waves: WV.drownholm, tough: 2.0 }, gold: 750,
         blurb: "A village the fen took back, and six bridges over the Weepwater's two arms. Crypt wardens take them like doors they own; the islands between are all the ground you get.",
       },
       {
         id: "barrowdowns", name: "The Barrowdowns", realm: "barrowdowns", short: "Barrowdowns",
-        window: { from: 7, to: 26, count: 25, waves: WV.barrowdowns, tough: 1 }, gold: 800,
+        window: { from: 7, to: 26, count: 25, waves: WV.barrowdowns, tough: 2.0 }, gold: 800,
         blurb: "The high downs at the fen's far edge, the old kings' barrows shoulder to shoulder. Dry ground at last — but the mounds sit on the best of it, and every one of them is open. The old kings come out of them one at a time, crowned, and drink what they strike.",
       },
       {
@@ -69,28 +69,28 @@ export const HOLLOW_LEVELS = [
         // gold 750 → 850 (Sept 2026, provisional): a new hall now holds its fire
         // while it is built, and the sim's wave-16 emergency build lost the map;
         // 850 wins it on all six seeds tried. The owner will check it in playtest.
-        window: { from: 8, to: 27, count: 25, waves: WV.hl4, tough: 1 }, gold: 850,
+        window: { from: 8, to: 27, count: 25, waves: WV.hl4, tough: 2.0 }, gold: 850,
         blurb: "Every cairn a door, and gravecallers ringing them open, two at a time. The flood has a source: silence the bells.",
       },
       {
         id: "reedmaze", name: "The Reedmaze", realm: "reedmaze", short: "Reedmaze",
-        window: { from: 9, to: 29, count: 25, waves: WV.reedmaze, tough: 1 }, gold: 700,
+        window: { from: 9, to: 29, count: 25, waves: WV.reedmaze, tough: 1.6 }, gold: 700,
         blurb: "A road that loses itself in the reeds, and a bog pool in every pocket between its lanes. Grave amalgams wade through it all; find the dry islands and fight from those.",
       },
       {
         id: "lichgate", name: "The Lichgate", realm: "lichgate", short: "Lichgate",
-        window: { from: 9, to: 30, count: 25, waves: WV.lichgate, tough: 1 }, gold: 1150,
+        window: { from: 9, to: 30, count: 25, waves: WV.lichgate, tough: 1.6 }, gold: 1150,
         blurb: "The crypt hill under the throne, the last dry ground before it. The shortest road in the chapter, and the court marching it at a run — everything rides on the field inside the hook.",
       },
       {
         id: "deadweir", name: "The Dead Weir", realm: "deadweir", short: "Dead Weir",
-        window: { from: 10, to: 31, count: 25, waves: WV.deadweir, tough: 1 }, gold: 1100,
+        window: { from: 10, to: 31, count: 25, waves: WV.deadweir, tough: 1.45 }, gold: 1100,
         blurb: "The Blackwater pours through the weir the drowned kingdom built. The road crosses it once, over three sluice bridges side by side — the last place to hold before the throne.",
       },
       // ...and the boss, thirty waves deep
       {
         id: "hl5", name: "The Throne of Dust", realm: "thronedust", short: "Throne of Dust",
-        window: { from: 11, to: 34, count: 30, waves: WV.hl5, tough: 1, boss: true, heroes: 3 }, gold: 1100,
+        window: { from: 11, to: 34, count: 30, waves: WV.hl5, tough: 1.55, boss: true, heroes: 3 }, gold: 1100,
         blurb: "The drowned throne itself. Crypt wardens, amalgams that will not stay dead — and the Hollow King, calling his court out of the ground.",
       },
 ];

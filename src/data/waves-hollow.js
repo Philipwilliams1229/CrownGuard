@@ -71,24 +71,24 @@ W.saltgrave = `
 W.hl2 = `
 26 skeleton
 20 ghoul
-38 skeleton + 4 bonearcher
-54 skeleton
-24 skeleton | 26 ghoul
-36 skeleton > 24 ghoul
-50 ghoul | 40 skeleton
-136 skeleton
-58 skeleton + 12 bonearcher, 1 wraith
-82 ghoul
-98 skeleton > 50 ghoul
-3 wraith | 96 skeleton
-336 skeleton
-158 skeleton + 26 bonearcher
-3 wraith > 66 ghoul
-136 skeleton > 3 wraith
-146 ghoul
-170 skeleton + 30 bonearcher > 76 ghoul
+40 skeleton + 4 bonearcher
+58 skeleton
+26 skeleton | 28 ghoul
+38 skeleton > 26 ghoul
+48 ghoul | 38 skeleton
+146 skeleton
+62 skeleton + 12 bonearcher, 1 wraith
+84 ghoul
+106 skeleton > 54 ghoul
+3 wraith | 110 skeleton
+348 skeleton
+184 skeleton + 30 bonearcher
+3 wraith > 64 ghoul
+148 skeleton > 3 wraith
+156 ghoul
+188 skeleton + 34 bonearcher > 84 ghoul
 388 skeleton
-222 skeleton + 30 bonearcher > 5 wraith | 170 skeleton > 104 ghoul`;
+224 skeleton + 30 bonearcher > 5 wraith | 172 skeleton > 104 ghoul`;
 
 // 4. Bellmarsh: the first bells. A caller in the thick of the flood, and the flood has a source.
 W.bellmarsh = `
@@ -212,204 +212,204 @@ W.hl3 = `
 
 // 9. Drownholm: the wardens take the bridges. Slow doors, and the village running out from behind them.
 W.drownholm = `
-30 skeleton
+34 skeleton
 3 crypt
-28 ghoul
-56 skeleton + 9 bonearcher
+30 ghoul
+64 skeleton + 10 bonearcher
 4 crypt > 40 ghoul
-82 skeleton + 1 gravecaller
-116 ghoul
-6 crypt + 12 bonearcher
-130 skeleton > 8 ghast
-10 crypt
-3 wraith | 144 skeleton
-9 crypt > 116 ghoul
-130 skeleton + 1 gravecaller | 88 skeleton
-14 crypt > 116 skeleton
-218 ghoul
-174 skeleton + 34 bonearcher
-12 crypt + 20 bonearcher > 130 ghoul
-14 ghast > 5 wraith | 130 skeleton
-260 skeleton + 1 gravecaller
-4 amalgam > 12 crypt | 130 ghoul
-232 skeleton > 116 ghoul
-20 crypt + 26 bonearcher
-290 ghoul
-14 crypt > 218 skeleton + 1 gravecaller
-18 crypt + 26 bonearcher > 174 skeleton | 144 skeleton + 1 gravecaller > 160 ghoul`;
+92 skeleton + 1 gravecaller
+100 ghoul
+7 crypt + 14 bonearcher
+164 skeleton > 10 ghast
+12 crypt
+4 wraith | 176 skeleton
+10 crypt > 134 ghoul
+166 skeleton + 1 gravecaller | 112 skeleton
+18 crypt > 142 skeleton
+248 ghoul
+220 skeleton + 42 bonearcher
+14 crypt + 22 bonearcher > 148 ghoul
+18 ghast > 6 wraith | 160 skeleton
+318 skeleton + 1 gravecaller
+5 amalgam > 14 crypt | 148 ghoul
+272 skeleton > 136 ghoul
+22 crypt + 30 bonearcher
+280 ghoul
+11 crypt > 178 skeleton + 1 gravecaller
+14 crypt + 20 bonearcher > 136 skeleton | 112 skeleton + 1 gravecaller > 124 ghoul`;
 
 // 10. The Barrowdowns: the old kings wake. The first Barrow Wight, alone; then with his household.
 W.barrowdowns = `
-36 skeleton
-28 ghoul
-58 skeleton + 9 bonearcher
-5 crypt > 36 skeleton
-78 skeleton + 1 gravecaller
-96 ghoul
-10 ghast, 58 skeleton
-1 wight, 88 skeleton
-160 skeleton > 58 ghoul
-6 crypt + 18 bonearcher
-130 skeleton + 1 gravecaller > 3 wraith
-188 ghoul
-1 wight | 130 skeleton > 10 ghast
-276 skeleton
-10 crypt > 130 ghoul
-188 skeleton + 30 bonearcher + 1 gravecaller
-1 wight, 4 wraith | 130 ghoul
-5 amalgam > 160 skeleton
-232 ghoul
-260 skeleton + 1 gravecaller > 14 ghast
-2 wight | 14 crypt > 130 skeleton
-348 skeleton + 26 bonearcher
-188 ghoul | 188 ghoul
-6 amalgam > 174 skeleton + 1 gravecaller > 6 wraith
-12 crypt + 26 bonearcher > 218 skeleton | 2 wight, 160 skeleton + 1 gravecaller > 130 ghoul`;
+48 skeleton
+30 ghoul
+82 skeleton + 12 bonearcher
+6 crypt > 44 skeleton
+110 skeleton + 1 gravecaller
+94 ghoul
+16 ghast, 90 skeleton
+1 wight, 130 skeleton
+254 skeleton > 92 ghoul
+10 crypt + 30 bonearcher
+208 skeleton + 1 gravecaller > 5 wraith
+274 ghoul
+1 wight | 202 skeleton > 16 ghast
+416 skeleton
+12 crypt > 166 ghoul
+306 skeleton + 48 bonearcher + 1 gravecaller
+1 wight, 4 wraith | 126 ghoul
+8 amalgam > 266 skeleton
+348 ghoul
+382 skeleton + 1 gravecaller > 20 ghast
+2 wight | 16 crypt > 144 skeleton
+436 skeleton + 32 bonearcher
+146 ghoul | 146 ghoul
+5 amalgam > 130 skeleton + 1 gravecaller > 5 wraith
+9 crypt + 20 bonearcher > 164 skeleton | 2 wight, 120 skeleton + 1 gravecaller > 98 ghoul`;
 
 // 11. The Cairnfields: every cairn a door. The bells ring in pairs.
 W.hl4 = `
-40 skeleton
-32 skeleton + 1 gravecaller
-44 ghoul
-64 skeleton + 11 bonearcher
-70 skeleton + 1 gravecaller
-5 crypt > 48 skeleton
-112 ghoul
-100 skeleton + 2 gravecaller
-100 skeleton > 10 ghast
-150 skeleton + 16 bonearcher
-112 skeleton + 1 gravecaller | 76 skeleton + 1 gravecaller
-176 ghoul
-3 amalgam > 100 skeleton + 1 gravecaller
-212 skeleton + 2 gravecaller
-10 crypt > 124 ghoul
-188 skeleton + 30 bonearcher
-1 wight, 4 wraith | 138 skeleton
-150 skeleton + 2 gravecaller > 16 ghast
-238 ghoul
-12 crypt > 162 skeleton + 2 gravecaller
-324 skeleton
-5 amalgam > 124 ghoul | 124 skeleton + 1 gravecaller
+46 skeleton
+34 skeleton + 1 gravecaller
+38 ghoul
+94 skeleton + 16 bonearcher
+86 skeleton + 1 gravecaller
+6 crypt > 60 skeleton
+116 ghoul
+176 skeleton + 2 gravecaller
+190 skeleton > 20 ghast
+286 skeleton + 30 bonearcher
+212 skeleton + 1 gravecaller | 144 skeleton + 1 gravecaller
+312 ghoul
+6 amalgam > 190 skeleton + 1 gravecaller
+402 skeleton + 2 gravecaller
+16 crypt > 190 ghoul
+358 skeleton + 58 bonearcher
+1 wight, 5 wraith | 188 skeleton
+204 skeleton + 2 gravecaller > 22 ghast
+286 ghoul
+9 crypt > 122 skeleton + 2 gravecaller
+474 skeleton
+7 amalgam > 164 ghoul | 164 skeleton + 1 gravecaller
 188 skeleton + 30 bonearcher + 2 gravecaller
-6 wraith > 150 ghoul | 176 skeleton
-200 skeleton + 2 gravecaller > 124 ghoul | 9 crypt > 200 skeleton + 2 gravecaller`;
+5 wraith > 114 ghoul | 134 skeleton
+150 skeleton + 2 gravecaller > 94 ghoul | 7 crypt > 150 skeleton + 2 gravecaller`;
 
 // 12. The Reedmaze: the slow tide. Amalgams wading, and everything quicker pouring round them.
 W.reedmaze = `
 40 skeleton
-38 ghoul
+34 ghoul
 2 amalgam
-74 skeleton + 11 bonearcher
-3 amalgam > 64 skeleton
-96 skeleton + 1 gravecaller
-144 ghoul
-12 ghast | 88 skeleton
-5 amalgam > 88 ghoul
-188 skeleton > 3 wraith
-8 crypt + 20 bonearcher
-144 skeleton + 1 gravecaller > 88 ghoul
-9 amalgam
-320 skeleton
-6 amalgam > 144 skeleton + 1 gravecaller
-260 ghoul
-12 crypt > 174 skeleton > 14 ghast
-246 skeleton + 38 bonearcher
-10 amalgam > 174 ghoul
-1 wight | 232 skeleton + 1 gravecaller
-18 ghast > 7 wraith | 204 ghoul
-376 skeleton + 26 bonearcher
-12 amalgam > 16 crypt
-232 skeleton + 2 gravecaller > 174 ghoul
-12 amalgam > 232 skeleton + 1 gravecaller > 160 ghoul | 246 skeleton + 26 bonearcher > 20 ghast`;
+82 skeleton + 12 bonearcher
+3 amalgam > 60 skeleton
+102 skeleton + 1 gravecaller
+112 ghoul
+14 ghast | 96 skeleton
+5 amalgam > 90 ghoul
+224 skeleton > 4 wraith
+10 crypt + 24 bonearcher
+178 skeleton + 1 gravecaller > 108 ghoul
+11 amalgam
+410 skeleton
+7 amalgam > 166 skeleton + 1 gravecaller
+304 ghoul
+11 crypt > 160 skeleton > 12 ghast
+300 skeleton + 46 bonearcher
+10 amalgam > 178 ghoul
+1 wight | 276 skeleton + 1 gravecaller
+14 ghast > 5 wraith | 158 ghoul
+400 skeleton + 28 bonearcher
+9 amalgam > 12 crypt
+180 skeleton + 2 gravecaller > 136 ghoul
+7 amalgam > 170 skeleton + 1 gravecaller > 96 ghoul | 180 skeleton + 20 bonearcher > 12 ghast`;
 
 // 13. The Lichgate: the court at a run. The shortest road in the fen, and ghouls down the whole of it.
 W.lichgate = `
-30 ghoul
-48 skeleton
+24 ghoul
+60 skeleton
 44 skeleton > 32 ghoul
-4 crypt > 44 ghoul
-70 skeleton + 1 gravecaller
-108 ghoul
-14 ghast | 50 ghoul
-112 skeleton + 16 bonearcher
-3 wraith > 76 ghoul
-138 skeleton > 88 ghoul
-200 ghoul
-4 amalgam > 100 ghoul
-138 skeleton + 1 gravecaller
-150 ghoul | 150 ghoul
-250 skeleton
-10 crypt + 18 bonearcher > 138 ghoul
-1 wight, 4 wraith | 138 skeleton
-276 ghoul
-162 skeleton + 1 gravecaller > 20 ghast
-8 amalgam > 188 ghoul
-300 skeleton + 28 bonearcher
-188 ghoul | 200 ghoul
-14 crypt > 176 skeleton + 1 gravecaller
-24 ghast > 7 wraith | 224 ghoul
-9 amalgam > 250 ghoul | 188 skeleton + 1 gravecaller > 24 ghast | 224 ghoul`;
+4 crypt > 40 ghoul
+98 skeleton + 1 gravecaller
+106 ghoul
+24 ghast | 86 ghoul
+212 skeleton + 30 bonearcher
+3 wraith > 94 ghoul
+216 skeleton > 138 ghoul
+204 ghoul
+7 amalgam > 170 ghoul
+262 skeleton + 1 gravecaller
+224 ghoul | 224 ghoul
+456 skeleton
+16 crypt + 30 bonearcher > 228 ghoul
+1 wight, 3 wraith | 142 skeleton
+432 ghoul
+248 skeleton + 1 gravecaller > 30 ghast
+10 amalgam > 232 ghoul
+456 skeleton + 42 bonearcher
+210 ghoul | 224 ghoul
+11 crypt > 132 skeleton + 1 gravecaller
+18 ghast > 5 wraith | 168 ghoul
+6 amalgam > 150 ghoul | 150 skeleton + 1 gravecaller > 16 ghast | 130 ghoul`;
 
 // 14. The Dead Weir: the last door. Every pair they have, one after another.
 W.deadweir = `
-50 skeleton
-42 ghoul
+52 skeleton
+36 ghoul
 5 crypt + 10 bonearcher
-78 skeleton + 1 gravecaller
-12 ghast, 58 skeleton
-132 ghoul
-4 amalgam > 76 skeleton
-3 wraith | 112 skeleton
-112 skeleton + 1 gravecaller > 76 ghoul
-11 crypt > 100 skeleton
-212 skeleton + 24 bonearcher
-1 wight | 162 ghoul
-16 ghast > 5 wraith | 100 skeleton
-200 skeleton + 2 gravecaller
-250 ghoul
-14 crypt + 28 bonearcher > 112 ghoul
-8 amalgam > 162 skeleton + 1 gravecaller
-324 skeleton
-2 wight | 124 skeleton > 20 ghast
-6 wraith > 262 ghoul
-18 crypt > 212 skeleton + 1 gravecaller
-350 skeleton + 34 bonearcher
-10 amalgam > 176 ghoul | 162 skeleton
-224 skeleton + 2 gravecaller > 24 ghast | 150 ghoul
-16 crypt + 28 bonearcher > 188 skeleton | 8 amalgam > 212 skeleton + 2 gravecaller > 150 ghoul | 2 wight, 6 wraith`;
+102 skeleton + 1 gravecaller
+16 ghast, 78 skeleton
+86 ghoul
+4 amalgam > 84 skeleton
+3 wraith | 124 skeleton
+184 skeleton + 1 gravecaller > 100 ghoul
+16 crypt > 154 skeleton
+350 skeleton + 40 bonearcher
+1 wight | 238 ghoul
+14 ghast > 3 wraith | 90 skeleton
+330 skeleton + 2 gravecaller
+306 ghoul
+14 crypt + 28 bonearcher > 114 ghoul
+10 amalgam > 204 skeleton + 1 gravecaller
+490 skeleton
+2 wight | 120 skeleton > 16 ghast
+4 wraith > 220 ghoul
+12 crypt > 150 skeleton + 1 gravecaller
+424 skeleton + 42 bonearcher
+8 amalgam > 132 ghoul | 122 skeleton
+168 skeleton + 2 gravecaller > 18 ghast | 90 ghoul
+10 crypt + 20 bonearcher > 130 skeleton | 5 amalgam > 130 skeleton + 2 gravecaller > 84 ghoul | 1 wight, 60 skeleton`;
 
 // 15. The Throne of Dust: thirty waves under the red moon from the first horn. The King comes last.
 W.hl5 = `
-40 skeleton
-36 ghoul
-54 skeleton + 8 bonearcher
+50 skeleton
+38 ghoul
+60 skeleton + 9 bonearcher
 56 skeleton + 1 gravecaller
-5 crypt > 46 skeleton
-120 ghoul
-10 ghast | 88 skeleton
-3 amalgam > 76 skeleton
-112 skeleton + 1 gravecaller > 50 ghoul
-3 wraith | 138 skeleton
-200 skeleton + 18 bonearcher
-200 ghoul
-10 crypt > 112 skeleton + 1 gravecaller
-1 wight | 162 skeleton
-18 ghast > 5 wraith | 112 ghoul
-276 skeleton
-7 amalgam > 150 ghoul
-200 skeleton + 2 gravecaller
-14 crypt + 28 bonearcher > 138 skeleton
-300 ghoul
-2 wight | 212 skeleton + 1 gravecaller
-26 ghast | 212 skeleton > 100 ghoul
-362 skeleton + 34 bonearcher
-10 amalgam > 188 skeleton + 1 gravecaller > 124 ghoul
-212 ghoul | 212 ghoul
-20 crypt > 224 skeleton + 2 gravecaller
-26 ghast > 7 wraith | 224 skeleton
-424 skeleton + 28 bonearcher
-12 amalgam > 276 ghoul | 2 wight
-14 crypt + 24 bonearcher > 212 skeleton + 2 gravecaller | 8 amalgam > 212 ghoul | 2 wight, 224 skeleton > 24 ghast`;
+6 crypt > 54 skeleton
+136 ghoul
+16 ghast | 138 skeleton
+4 amalgam > 102 skeleton
+168 skeleton + 1 gravecaller > 76 ghoul
+3 wraith | 198 skeleton
+326 skeleton + 30 bonearcher
+308 ghoul
+14 crypt > 164 skeleton + 1 gravecaller
+1 wight | 246 skeleton
+28 ghast > 8 wraith | 172 ghoul
+456 skeleton
+11 amalgam > 236 ghoul
+326 skeleton + 2 gravecaller
+22 crypt + 44 bonearcher > 220 skeleton
+490 ghoul
+2 wight | 350 skeleton + 1 gravecaller
+38 ghast | 310 skeleton > 146 ghoul
+468 skeleton + 44 bonearcher
+8 amalgam > 142 skeleton + 1 gravecaller > 94 ghoul
+216 ghoul | 216 ghoul
+13 crypt > 160 skeleton + 2 gravecaller
+20 ghast > 6 wraith | 178 skeleton
+318 skeleton + 22 bonearcher
+9 amalgam > 208 ghoul | 2 wight
+9 crypt + 18 bonearcher > 150 skeleton + 1 gravecaller | 5 amalgam > 130 ghoul | 2 wight, 150 skeleton > 16 ghast`;
 
 export const TEXT = W;
 export const HOLLOW_WAVES = Object.fromEntries(Object.entries(W).map(([id, t]) => [id, readWaves(t)]));
