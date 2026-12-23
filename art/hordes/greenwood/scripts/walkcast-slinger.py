@@ -33,9 +33,44 @@ def keep(im, cs):
     return o
 biggest = lambda im: keep(im, [max(pieces(im), key=len)])   # the figure alone: a stone in the air or a loose streak goes
 tidy = lambda im: keep(im, [c for c in pieces(im) if len(c) >= 14 or min(y for _, y in c) < 30])   # crumbs of the walk's free arm go (the sling overhead stays)
+INK, CORD = (0, 0, 16, 255), (110, 118, 96, 255)
+def wipe(im, test):
+    q = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if q[x, y][3] and test(x, y): q[x, y] = (0, 0, 0, 0)
+def stamp(im, src, test, dx, dy):
+    q, s = im.load(), src.load()
+    for y in range(src.height):
+        for x in range(src.width):
+            if s[x, y][3] > 127 and test(x, y): q[x + dx, y + dy] = s[x, y]
+def heads(L):   # from behind: PixelLab lost his skull as he bent, and tangled it with the arm as he drew back
+    for n, dy in ((3, 1), (4, 0)):   # drawn back: the clear head and arm of frame 2, the sling hanging on from it to this frame's stone
+        im = L[n]; wipe(im, lambda x, y: y < 33 + dy and (x >= 24 or y < 30))
+        stamp(im, L[2], lambda x, y: y < 33 and x >= 24, 0, dy)
+        d = ImageDraw.Draw(im); c = [(24, 24 + dy), (22, 28), (21, 32)]
+        for k in (-1, 1): d.line([(x + k, y) for x, y in c], fill=INK)
+        d.line(c, fill=CORD)
+    for n, dy in ((6, 5), (8, 5), (10, 3)):   # bent over: frame 11's skull, band and ears, low on the shoulders
+        im = L[n]; wipe(im, lambda x, y: y < 34 and x < 44 or y < 38 and (x < 26 or 41 < x < 45) if n < 10 else y < 33 and x < 46)
+        stamp(im, L[11], lambda x, y: y < 32 or (y == 32 and 28 <= x <= 38), 0, dy)
+def stones(L, N):   # from the front: a grey stone (the back view's) up to the loose, the open empty pouch after it
+    for n, x, y in ((1, 42, 16), (2, 32, 19), (3, 20, 20), (4, 15, 16)):
+        wipe(L[n], lambda a, b: abs(a - x) <= 4 and abs(b - y) <= 4 and b < 24 and (a - x) ** 2 + (b - y) ** 2 <= 18)
+        stamp(L[n], N[1], lambda a, b: 16 <= a <= 22 and 16 <= b <= 22, x - 19, y - 19)
+    for n, x, y, w, h in ((6, 58, 64, 3, 2), (8, 54, 66, 3, 2), (10, 46, 66, 2, 3), (11, 39, 64, 2, 3), (12, 30, 56, 3, 3)):
+        if n < 12: wipe(L[n], lambda a, b: b >= 60 and abs(a - x) <= 4 and abs(b - y) <= 4)
+        d = ImageDraw.Draw(L[n]); j = {6: (50, 59), 8: (48, 59), 10: (45, 59), 11: (39, 58)}.get(n)
+        if j:   # the cord runs on into it
+            for k, m in ((-1, 0), (1, 0), (0, -1), (0, 1)): d.line((j[0] + k, j[1] + m, x + k, y + m), fill=INK)
+            d.line((*j, x, y), fill=CORD)
+        d.ellipse((x - w, y - h, x + w, y + h), fill=(138, 87, 81, 255), outline=INK)
+        d.line((x - w + 2, y, x + w - 2, y) if w > h else (x, y - h + 2, x, y + h - 2), fill=INK)
+RAW = {k: load(f"orig/throw/{k}") for k in ("south", "north")}
+stones(RAW["south"], RAW["north"]); heads(RAW["north"])
 def clean(k):
     out = []
-    for n, im in enumerate(load(f"orig/throw/{k}")):
+    for n, im in enumerate(RAW[k]):
         im = im.copy(); q = im.load()
         if n >= 5:
             if k == "north":   # the white streak beside the sling
@@ -48,7 +83,6 @@ def clean(k):
 def sack(im, box):   # the pale stones showing in the sack: where the hips are
     q = im.load(); p = [(x, y) for y in range(box[1], box[3]) for x in range(box[0], box[2]) if q[x, y][3] > 127 and min(q[x, y][:3]) > 140]
     return (min(x for x, _ in p) + max(x for x, _ in p)) / 2, min(y for _, y in p)
-INK, CORD = (0, 0, 16, 255), (110, 118, 96, 255)
 side = load("attack/south-east")[:11]; south, north = clean("south"), clean("north")
 save(south, "attack/south"); save(north, "attack/north")
 def up_side(i, x, y):
@@ -62,7 +96,7 @@ def up_south(i, x, y):
     if n == 8: return y < 46 or (x > 38 + (y - 46) * .7 and y < 53 and x < 48) or (y >= 60 and x >= 50)
     if n == 10: return y < 46 or (36 <= x < 47 and y < 50) or y >= 61
     if n == 11: return y < 45 or (34 <= x < 42 and y < 47) or (y >= 60 and x < 45) or (x >= 43 and y < 49)
-    return (y < 45 and (x > 34 or y < 43)) or (28 <= x < 35 and 34 <= y < 59) or (x >= 43 and y < 49)
+    return (y < 45 and (x > 34 or y < 43)) or (27 <= x < 35 and 34 <= y < 60) or (x >= 43 and y < 49)
 def up_north(i, x, y): return y < 47 or x >= 45 or (x < 26 and y < 50)
 # seen from the front the stones are lost among the straps, so his hips were read by eye: the walk frames' row, each throw frame's (x, row)
 WS = [43, 44, 44, 43, 42, 42]
