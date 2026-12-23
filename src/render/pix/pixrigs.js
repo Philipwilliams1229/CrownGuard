@@ -306,15 +306,15 @@ export const hasPix = (type) => Object.prototype.hasOwnProperty.call(PIX, type);
 //   sky: Wren's Arrow Volley frames for the old sky sheet (full draw, loose, reach, nock)
 // An ability that takes the body over is asked for by name: sheet "clip:<name>", frame = 0..1 through it
 // (render/heroes/*.js `pose` gives `clip` / `p` beside the old sheet / frame; enemies.js picks by hasClip).
+const viewClips = (data, v) => Object.fromEntries([["walk", v], ...Object.keys(data.clips).filter((k) => k.endsWith("_" + v)).map((k) => [k.slice(0, -v.length - 1), k])]);
 const sheetHero = (name, data, o) => {
   // a clip named "<name>_front" / "<name>_back" (e.g. a cast seen from the front or behind) goes to that view as "<name>"
   const viewOnly = (k) => k === "front" || k === "back" || /_(front|back)$/.test(k);
   const side = Object.fromEntries(Object.keys(data.clips).filter((k) => !viewOnly(k)).map((k) => [k, k]));
-  const viewClips = (v) => Object.fromEntries([["walk", v], ...Object.keys(data.clips).filter((k) => k.endsWith("_" + v)).map((k) => [k.slice(0, -v.length - 1), k])]);
   if (o.sky) side.sky = o.skyClip;
   const d = { fig: sheetFig(name, data, { clips: side, nofx: o.nofx }), atk: o.atk || "attack", hit: o.hit, legacy: o.legacy, fx: true, sheet: true };
   if (o.sky) d.sky = o.sky;
-  d.views = { front: sheetFig(name + "-front", data, { clips: viewClips("front"), loop: ["walk"] }), back: sheetFig(name + "-back", data, { clips: viewClips("back"), loop: ["walk"] }) };
+  d.views = { front: sheetFig(name + "-front", data, { clips: viewClips(data, "front"), loop: ["walk"] }), back: sheetFig(name + "-back", data, { clips: viewClips(data, "back"), loop: ["walk"] }) };
   return d;
 };
 const NEW_HEROES = {
@@ -346,6 +346,9 @@ Object.assign(NEW_HEROES, {
 // goblin, the dragon and the riderless boar (boarMount: no PixelLab drawing of the boar alone yet).
 const sheetFoe = (name, data, o) => {
   const d = sheetHero(name, data, { hit: o.hit, legacy: o.legacy, atk: "attack" });
+  // `shoots`: a foe archer who STANDS to shoot plays his shot, timed so the clip's loose is the engine's (enemies.js), and has
+  // it drawn from the front and behind too (the data's "shootFront" / "shootBack"), beside his other view clips ("shootWalk_front" ...)
+  if (o.shoots) { d.shoots = true; const v = (w, s) => sheetFig(`${name}-${w}`, data, { clips: { ...viewClips(data, w), shoot: s }, loop: ["walk"] }); d.views = { front: v("front", "shootFront"), back: v("back", "shootBack") }; }
   d.per = o.per; if (o.casts) d.casts = o.casts; if (o.fx === false) d.fx = false;
   for (const c of o.casts || []) d.fig.CLIPS[c.clip].loop = true;   // (marchSheet's casts are "loops" to the old clipFrame; enemies.js plays a `once` cast by its window)
   return d;
@@ -354,9 +357,9 @@ const blow = (h, n) => ({ hit: h / (n - 1), legacy: [0, Math.max(1, h - 2), h, M
 Object.assign(NEW_HEROES, {
   goblin: sheetFoe("gw-goblin", gw_goblin, { ...blow(5, 10), per: 3.5 }),
   goblinBare: sheetFoe("gw-goblinBare", gw_goblinBare, { ...blow(5, 10), per: 3.05 }),
-  // the slinger throws where he stands (`when`): wind-up, the stone away at frame 6 of 11 on the shot, a new stone. His
-  // clip fills the whole 1600 ms between shots, so he is never a frozen figure; on the march he only whirls it
-  slinger: sheetFoe("gw-slinger", gw_slinger, { ...blow(6, 11), per: 4.6, casts: [{ clip: "attack", clock: "rangedCd", every: "rangedRate", when: "aiming", lead: 960, hold: 640, once: true }] }),
+  // the slinger throws where he stands, or as he walks (`shoots`): the stone away at 0.6 of the clip (frame 6 of 11, 12 of 21) on the
+  // shot; his 1600 ms clip fills the time between shots. The new throws: art/hordes/greenwood/scripts/walkcast-slinger.py
+  slinger: sheetFoe("gw-slinger", gw_slinger, { ...blow(6, 11), per: 4.6, shoots: true }),
   orc: sheetFoe("gw-orc", gw_orc, { ...blow(5, 10), per: 4 }),
   armored: sheetFoe("gw-armored", gw_armored, { ...blow(4, 10), per: 3.5 }),
   troll: sheetFoe("gw-troll", gw_troll, { ...blow(5, 10), per: 3.6 }),
@@ -502,7 +505,7 @@ const clipFrame = (d, sheet, frame) => {
 // the baked frame record (bake.js) for what the game asked; left: the figure faces left
 // `aim` (degrees in the figure's own frame, engine/aim.js) turns a shooter's bow or gun to its mark: the
 // figure reads it as "<variant>@<deg>" (art/briefs/aim-contract.md); only the shooting clip takes it
-export const isViewSheet = (sheet) => sheet === "walkFront" || sheet === "walkBack" || sheet === "spinFront" || sheet === "spinBack" || (typeof sheet === "string" && (sheet.startsWith("clipFront:") || sheet.startsWith("clipBack:")));
+export const isViewSheet = (sheet) => sheet === "walkFront" || sheet === "walkBack" || sheet === "spinFront" || sheet === "spinBack" || sheet === "shootFront" || sheet === "shootBack" || (typeof sheet === "string" && (sheet.startsWith("clipFront:") || sheet.startsWith("clipBack:")));
 export const pixRec = (type, sheet, frame, left = false, aim = 0) => {
   const d = PIX[type];
   warmType(type);
@@ -514,12 +517,14 @@ export const pixRec = (type, sheet, frame, left = false, aim = 0) => {
   }
   // the front / back views: their own figure, the walk in step with the side one, never mirrored
   if (isViewSheet(sheet) && d.views) {
-    const vf = sheet === "walkFront" || sheet === "spinFront" || String(sheet).startsWith("clipFront:") ? d.views.front : d.views.back;
+    const vf = sheet === "walkFront" || sheet === "spinFront" || sheet === "shootFront" || String(sheet).startsWith("clipFront:") ? d.views.front : d.views.back;
     // Hale's whirlwind from the front / behind: the view's own "spin" frames (frame i), else its stance
     if (sheet === "spinFront" || sheet === "spinBack") {
       const sc = vf.CLIPS.spin;
       return sc ? bakeFrame(vf, "spin", ((typeof frame === "number" ? frame : 0) | 0) % sc.n, { flip: false, variant: d.variant }) : bakeFrame(vf, "walk", 0, { flip: false, variant: d.variant });
     }
+    // an archer standing to shoot up or down the screen (`shoots`): the view's own shot, by phase
+    if ((sheet === "shootFront" || sheet === "shootBack") && vf.CLIPS.shoot) { const sc = vf.CLIPS.shoot; return bakeFrame(vf, "shoot", Math.max(0, Math.min(sc.n - 1, Math.round((+frame || 0) * (sc.n - 1)))), { flip: false, variant: d.variant }); }
     const c = vf.CLIPS.walk;
     const f = Math.floor((((typeof frame === "number" ? frame : 0) / 4) % 1 + 1) % 1 * c.n) % c.n;
     return bakeFrame(vf, "walk", f, { flip: false, variant: d.variant });

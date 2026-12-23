@@ -62,13 +62,34 @@
   },
   "mend": {
    "dirs": [
-    "south-east"
+    "south-east",
+    "south",
+    "north"
    ],
    "ms": 1200,
    "group": "2f61907c-37da-41dc-a06f-8f178a429798",
    "count": 13,
    "draw": 9,
-   "note": "stoops to the ground, draws the thread up; frame 9 = the thread pulled taut"
+   "note": "stoops to the ground, draws the thread up; frame 9 = the thread pulled taut. South and north: the same PixelLab group, retimed to the side's beats and mended by scripts/walkcast-bonesetter.py"
+  },
+  "mendWalk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1200,
+   "count": {
+    "south-east": 12,
+    "south": 18,
+    "north": 18
+   },
+   "draw": {
+    "south-east": 8,
+    "south": 12,
+    "north": 12
+   },
+   "note": "the stitch on the move: mend's upper body over the walk's robe and feet, one whole stride a clip (side starts on walk frame 2; front and back hold each walk picture for two frames). Made by scripts/walkcast-bonesetter.py"
   }
  }
 }

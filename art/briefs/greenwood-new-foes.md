@@ -53,4 +53,7 @@ throw is erased by `scripts/fix-slinger-arc.py`. Play orders and the blow's fram
 **The owner (2026-12-22):** the burrower "is perfect"; the slinger "almost perfect", his legs crossed walking away. The prompt had asked for "legs crossing under the hips": from the front or
 behind ask instead for parallel legs, each foot on its own side, the lifted foot showing its sole. Redone (2 generations).
 
+**He throws as he walks too (2026-12-23):** three views, standing and walking (`shoots: true`); PixelLab's front / back throws (2 generations)
+cleaned and laid over his approved walk by `art/hordes/greenwood/scripts/walkcast-slinger.py`.
+
 **In the game (2026-12-22): the slinger only** (owner: "can go in how you see fit"; the burrower waits for the owner's own idea of how he comes in). First seen on Thistlecrag wave 3 behind two trolls; two to five waves a level after.

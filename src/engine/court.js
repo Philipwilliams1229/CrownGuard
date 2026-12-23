@@ -2,8 +2,8 @@
 //
 // The Bonesetter (`setRange`): a Risen felled by a PHYSICAL blow within `setRange` of him pulls itself together once, at
 //   any hour, by the Blood Moon's own rule (dealDamage, actions.js, asks setterNear). Under the full moon, when it would
-//   rise anyway, the Risen near him rise at `setMoon` of their health. His `mend` (he halts, stoops, draws the thread) is
-//   only the picture of it: at most one every MEND_REST ms, so a flood falling round him never roots him to the spot.
+//   rise anyway, the Risen near him rise at `setMoon` of their health. His `mend` (he stoops and draws the thread as he walks) is
+//   only the picture of it: at most one every MEND_REST ms, so a flood falling round him never keeps him at it without a rest.
 //
 // The Keening Widow (`wailEvery`): with a soldier who can be cowed well inside `wailRange` (WAIL_NEAR), she stops and draws breath
 //   (`wailWind` ms, a pale ring on the ground), then wails: everyone in the ring lets go of the foe he holds and gives
@@ -97,10 +97,9 @@ const mend = (g, e, ms, tms) => {
   e.mendRest = Math.max(0, (e.mendRest || 0) - ms);
   if (e.mending) {
     e.mendLeft -= ms;
-    if (e.mendLeft <= -MEND_HOLD || stopped(e, tms)) { e.mending = false; e.haltUntil = 0; }
+    if (e.mendLeft <= -MEND_HOLD || stopped(e, tms)) e.mending = false;   // (he stitches as he walks: owner, 2026-12-23, "casts on the march")
   } else if (e.setAsked && !e.mendRest && !e.blockedBy && !stopped(e, tms)) {
     e.mending = true; e.mendLeft = MEND_LEAD; e.mendEvery = MEND_REST; e.mendRest = MEND_REST;
-    e.haltUntil = tms + MEND_LEAD + MEND_HOLD;
   }
   e.setAsked = false;
 };

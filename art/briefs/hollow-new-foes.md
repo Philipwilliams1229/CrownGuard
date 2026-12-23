@@ -70,6 +70,6 @@ a fish"). Her claw's painted swoosh is erased by `scripts/fix-widow-arc.py`. The
 - **Rules:** `src/engine/court.js` (header). Lab `court-lab.html?who=widow|bonesetter|walk`. `written: true`: not in Free Play or the Endless March (its waves hash the same before and after).
 - **The Widow changed from the design:** hp 240 -> 620, bounty 26 -> 30, `packRange` 110, `paceK` 0.93. At 74 she outwalked the wardens she was to hide among and died alone a third of the way down the road, almost never screaming. She starts with a soldier
   within 0.7 of her reach, so the ring takes in more than the first man, and a man cowed once is safe for 3 s after. Osric and his templars stand fast too.
-- **The Bonesetter is as designed.** He halts to stitch at most once in 5 s; the rule works whether he is stitching or not. The Bonesetter counts as a Healer to the Covert, the Widow as Support.
+- **The Bonesetter is as designed.** He stitches at most once in 5 s, walking on as he does it since 2026-12-23 (owner: casters who don't stop keep walking; he halted 1.2 s before); the rule works whether he is stitching or not. The Bonesetter counts as a Healer to the Covert, the Widow as Support.
 - **Where:** Bonesetter from Saltgrave wave 8, two or three waves a level; Widow from Drownholm wave 9, three to five waves a level.
 - **What they do, a wave, in the ordinary players' hands:** 31 bones set by each Bonesetter; 148 screams from 276 Widows, about three men turned loose a scream.

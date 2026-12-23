@@ -7,8 +7,6 @@
    "ms": 1100,
    "anchor": "cycle",
    "order": [
-    0,
-    1,
     2,
     3,
     4,
@@ -18,11 +16,29 @@
     8,
     9,
     10,
-    11
+    11,
+    0,
+    1
    ]
   },
   "front": {
    "dir": "walk/south",
+   "ms": 1100,
+   "anchor": "mass",
+   "order": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    1
+   ]
+  },
+  "back": {
+   "dir": "walk/north",
    "ms": 1100,
    "anchor": "mass",
    "order": [
@@ -34,23 +50,7 @@
     6,
     7,
     8,
-    9
-   ]
-  },
-  "back": {
-   "dir": "walk/north",
-   "ms": 1100,
-   "anchor": "mass",
-   "order": [
-    0,
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
+    0
    ]
   },
   "attack": {
@@ -70,7 +70,7 @@
     10,
     11
    ],
-   "ox": 39.17,
+   "ox": 39.35,
    "oy": 65
   },
   "mend": {
@@ -91,8 +91,38 @@
     11,
     12
    ],
-   "ox": 39.17,
+   "ox": 39.35,
    "oy": 65
+  },
+  "mend_front": {
+   "dir": "mend/south",
+   "ms": 1200,
+   "ox": 35.16,
+   "oy": 66
+  },
+  "mend_back": {
+   "dir": "mend/north",
+   "ms": 1200,
+   "ox": 37.91,
+   "oy": 66
+  },
+  "mendWalk": {
+   "dir": "mendWalk/south-east",
+   "ms": 1200,
+   "ox": 39.35,
+   "oy": 65
+  },
+  "mendWalk_front": {
+   "dir": "mendWalk/south",
+   "ms": 1200,
+   "ox": 35.16,
+   "oy": 66
+  },
+  "mendWalk_back": {
+   "dir": "mendWalk/north",
+   "ms": 1200,
+   "ox": 37.91,
+   "oy": 66
   }
  }
 }

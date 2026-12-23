@@ -47,6 +47,36 @@
    ],
    "ox": 40,
    "oy": 63
+  },
+  "shootFront": {
+   "dir": "attack/south",
+   "ms": 1600,
+   "ox": 36.72,
+   "oy": 63
+  },
+  "shootBack": {
+   "dir": "attack/north",
+   "ms": 1600,
+   "ox": 35.47,
+   "oy": 59
+  },
+  "shootWalk": {
+   "dir": "shootWalk/south-east",
+   "ms": 1600,
+   "ox": 41.12,
+   "oy": 64
+  },
+  "shootWalk_front": {
+   "dir": "shootWalk/south",
+   "ms": 1600,
+   "ox": 36.72,
+   "oy": 65
+  },
+  "shootWalk_back": {
+   "dir": "shootWalk/north",
+   "ms": 1600,
+   "ox": 35.47,
+   "oy": 61
   }
  }
 }

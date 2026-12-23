@@ -96,6 +96,7 @@ export const sheetFig = (NAME, data, o = {}) => {
     if (lit) relight(body, nrm, W, H, left);
     const mk = (d) => { const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").putImageData(new ImageData(d, W, H), 0, 0); return cv; };
     r = { cv: mk(body), glow: null, fx: anyFx && !drop ? mk(fxd) : null, ox: Math.round(c.ox), oy: c.oy, ph: f / Math.max(1, c.frames.length - 1), light: null, marks: null, flat: true, rims: new Map() };
+    if (c.eyes) r.eyes = c.eyes[fi] || [];   // measured eye pixels (scripts/build-pixellab-hero.mjs), for the Blood Moon
     if (nrm) r.rimFrom = (dir, col, line) => rimLayer(body, nrm, W, H, dir, col, line);
     cache.set(key, r);
     return r;
