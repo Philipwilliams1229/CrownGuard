@@ -380,36 +380,36 @@ W.skaldhold = `
 
 // 15. The Jarl's Fjord: thirty waves of the whole war-host, a sail at either crest, and the mammoth at the end.
 W.jarlsfjord = `
-80 thrall
+64 thrall
 10 huscarl > 30 thrall
-30 rimerider
-50 berserker ~ 14 thrall
-8 frostgiant + 1 rimeseer
-16 icedrake
-120 thrall + 2 skald
-50 huscarl + 3 rimeseer
-50 rimerider, 80 thrall ~ 18 thrall
-14 frostgiant > 60 berserker
-170 thrall
-40 huscarl > 22 icedrake
-90 berserker + 2 skald
-70 huscarl + 4 rimeseer ~ 20 thrall ~ 4 huscarl
-200 thrall + 2 skald
-80 rimerider + 1 kraken
-18 frostgiant + 3 rimeseer > 60 huscarl
-30 icedrake | 60 rimerider
-120 thrall + 1 skald ~ 24 thrall ~ 8 berserker
-90 huscarl + 3 skald
-22 frostgiant > 100 berserker
-240 thrall + 2 skald
-50 huscarl + 3 rimeseer > 28 icedrake
-90 rimerider, 140 thrall ~ 24 thrall
-120 berserker + 2 skald
-26 frostgiant + 4 rimeseer > 80 huscarl
-280 thrall + 3 skald
-100 huscarl + 4 rimeseer ~ 26 thrall ~ 8 huscarl
-80 berserker > 32 icedrake | 80 rimerider
-14 frostgiant + 3 rimeseer > 60 huscarl | 60 berserker > 180 thrall + 3 skald`;
+34 rimerider
+56 berserker ~ 16 thrall
+12 frostgiant + 2 rimeseer
+14 icedrake
+228 thrall + 2 skald
+46 huscarl + 3 rimeseer
+44 rimerider, 70 thrall ~ 16 thrall
+20 frostgiant > 90 berserker
+324 thrall
+32 huscarl > 18 icedrake
+172 berserker + 2 skald
+100 huscarl + 6 rimeseer ~ 28 thrall ~ 6 huscarl
+372 thrall + 2 skald
+152 rimerider + 1 kraken
+30 frostgiant + 5 rimeseer > 98 huscarl
+40 icedrake | 78 rimerider
+110 thrall + 1 skald ~ 22 thrall ~ 7 berserker
+154 huscarl + 3 skald
+36 frostgiant > 168 berserker
+408 thrall + 2 skald
+40 huscarl + 2 rimeseer > 22 icedrake
+150 rimerider, 232 thrall ~ 40 thrall
+228 berserker + 2 skald
+26 frostgiant + 4 rimeseer > 78 huscarl
+432 thrall + 3 skald
+92 huscarl + 4 rimeseer ~ 24 thrall ~ 7 huscarl
+60 berserker > 24 icedrake | 60 rimerider
+12 frostgiant + 3 rimeseer > 56 huscarl | 56 berserker > 168 thrall + 3 skald`;
 
 export const RIME_WAVES = Object.fromEntries(Object.entries(W).map(([id, t]) => [id, readWaves(t)]));
 export const TEXT = W;     // (scripts/player/tune.mjs)
