@@ -14,10 +14,12 @@ for f in sys.argv[1:] or ["skeleton","ghoul","bonearcher","wraith","wight","ghas
     mf = f"{R}/game/{f}.json"; M = json.load(open(mf)); base = M["base"]
     for name, c in M["clips"].items():
         if name in ("walk", "front", "back"): continue
-        ref = M["clips"][{"shootFront": "front", "shootBack": "back"}.get(name, "walk")]   # a view's shot stands where that view walks
-        W = masks(f"{base}/{ref['dir']}")
+        ref = M["clips"][{"shootFront": "front", "shootBack": "back"}.get(name) or ("front" if name.endswith("_front") else "back" if name.endswith("_back") else "walk")]   # a view's shot stands where that view walks
+        W = masks(f"{base}/{ref['dir']}"); W = [W[i] for i in ref["order"]] if "order" in ref else W
         ft = [feet(m) for m in W]; woy = max(p[1] for p in ft); wox = sum(map(mass, W)) / len(W) if ref.get("anchor") == "mass" else sum(p[0] for p in ft) / len(ft)
         wox, woy = ref.get("ox", wox), ref.get("oy", woy)   # a hand-set anchor (a hand reaching below the body's ground line) wins
+        if "Walk" in name:   # a cast that keeps walking (scripts/walkcast-*.py) is drawn on the walk's own canvas: the walk's anchor as it is
+            c["ox"] = round(float(wox), 2); c["oy"] = int(woy); print(f, name, "the walk's anchor", c["ox"], c["oy"]); continue
         A = masks(f"{base}/{c['dir']}")[0]
         best = (-1, 0, 0, 0)
         for wi, w in enumerate(W):

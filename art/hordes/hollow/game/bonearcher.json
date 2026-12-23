@@ -34,6 +34,24 @@
    "ms": 1100,
    "ox": 32.1,
    "oy": 54
+  },
+  "shootWalk": {
+   "dir": "shootWalk/south-east",
+   "ms": 1100,
+   "ox": 31.15,
+   "oy": 55
+  },
+  "shootWalk_front": {
+   "dir": "shootWalk/south",
+   "ms": 1100,
+   "ox": 30.14,
+   "oy": 54
+  },
+  "shootWalk_back": {
+   "dir": "shootWalk/north",
+   "ms": 1100,
+   "ox": 32.1,
+   "oy": 54
   }
  }
 }

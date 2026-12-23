@@ -38,6 +38,17 @@
     ]
    },
    "note": "south and north aim 40 degrees to his left so the bow shows; no arrow painted"
+  },
+  "shootWalk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1100,
+   "count": 12,
+   "loose": 7,
+   "note": "scripts/walkcast-bonearcher.py: the approved shot's body over the approved walk's legs, one and a half strides"
   }
  },
  "note": "round 2, built by scripts/r2-bonearcher.py (+ r2-bow.py) from orig/; round 1 in old-r1/"
