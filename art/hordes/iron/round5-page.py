@@ -70,10 +70,10 @@ S.append(pair("1. The Battle Chaplain's chant (his heal)",
   [cell(clip("chaplain", "chant2/south-east", 1400), "side (new)"), cell(clip("chaplain", "chant2/south", 1400), "toward us (new)"), cell(clip("chaplain", "chant2/north", 1400), "away (new)")],
   "the glow is subtle at true size (you asked for a bit; it can be stronger); from behind his arm only reaches shoulder height, so the lantern hangs beside his head rather than high above."))
 S.append(pair("2. The Aegis Magister's ward (his shield spell)",
-  "Now side-on in every heading; after: the staff raised toward us and from behind, the shield landing on the same frame.",
-  [cell(clip("magister", "ward/south-east", 1300), "side, also used walking up and down")],
-  [cell(clip("magister", "ward/south-east", 1300), "side"), cell(clip("magister", "ward/south", 1300), "toward us (new)"), cell(clip("magister", "ward/north", 1300), "away (new)")],
-  "toward us the staff lifts beside his head rather than overhead; from behind one frame tilts his hood oddly, and the crystal reads amber and blue."))
+  "Your note: a light-blue glow as he lifts it, the staff straight up in the side view, and a lower elbow toward us. Now the crystal glows (brighter core, a light-blue sparkle round it, a cool edge on his hood, a few motes), fullest as the shields land, drawn into his frames so it shows with Lighting effects off. From the side he lifts the staff straight up in front of him; toward us his elbow stays down.",
+  [cell(clip("magister", "ward/south-east", 1300), "side, the first version"), cell(clip("magister", "ward/south", 1300), "toward us, the first version"), cell(clip("magister", "ward/north", 1300), "away, the first version")],
+  [cell(clip("magister", "ward2/south-east", 1300), "side (new)"), cell(clip("magister", "ward2/south", 1300), "toward us (new)"), cell(clip("magister", "ward2/north", 1300), "away (new)")],
+  "the side lift is small (about a crystal's height) and his elbow doesn't move; the glow reads as a sparkle more than a soft halo; from behind the crystal is mostly gold cage, so the glow there is mostly the sparkle."))
 
 def still(path, key):
     return strip([path], key, 1000)
