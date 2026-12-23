@@ -61,7 +61,7 @@ W.muster = `
 11 gryphon | 11 gryphon
 46 cavalier, 84 levy
 50 sergeant > 148 levy
-52 cavalier, 126 levy, 32 crossbow | 12 gryphon`;
+44 cavalier, 112 levy, 28 crossbow | 9 gryphon`;
 
 // 3. Stonewatch: bows that outrange your knights, and the first Aegis Magister inside their column.
 W.ir2 = `
