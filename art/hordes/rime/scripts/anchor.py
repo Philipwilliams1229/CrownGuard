@@ -13,7 +13,7 @@ for f in (__import__("sys").argv[1:] or ["thrall","rimeseer","skald","rimerider"
     W = masks(f"{base}/{M['clips']['walk']['dir']}")
     ft = [feet(m) for m in W]; wox = sum(p[0] for p in ft) / len(ft); woy = max(p[1] for p in ft)
     for name, c in M["clips"].items():
-        if name in ("walk", "front", "back"): continue
+        if name in ("walk", "front", "back") or "_" in name: continue
         A = masks(f"{base}/{c['dir']}")[0]
         best = (-1, 0, 0, 0)
         for wi, w in enumerate(W):
@@ -29,4 +29,15 @@ for f in (__import__("sys").argv[1:] or ["thrall","rimeseer","skald","rimerider"
         s, dx, dy, wi = best
         c["ox"] = round(float(wox - dx), 2); c["oy"] = int(woy - dy)
         print(f, name, f"iou {s:.2f} shift {dx},{dy} vs walk {wi} -> ox {c['ox']} oy {c['oy']}")
+    json.dump(M, open(mf, "w"), indent=1)
+
+# a cast seen from the front / behind (<clip>_front, <clip>_back) is on that view's walk canvas: it takes the walk's anchor
+for f in (__import__("sys").argv[1:] or ["rimeseer", "skald"]):
+    mf = f"{R}/game/{f}.json"; M = json.load(open(mf)); base = M["base"]
+    for name, c in M["clips"].items():
+        v = name.rsplit("_", 1)[-1]
+        if "_" not in name: continue
+        W = masks(f"{base}/{M['clips'][v]['dir']}")
+        c["ox"] = round(float(np.mean([np.where(m)[1].mean() + 0.5 for m in W])), 2); c["oy"] = int(max(feet(m)[1] for m in W))
+        print(f, name, "->", c["ox"], c["oy"])
     json.dump(M, open(mf, "w"), indent=1)

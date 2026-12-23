@@ -1,7 +1,9 @@
 {
- "character_id": "cc865f58-7944-40e8-bb87-d290ddd68308",
+ "character_id": "09e424c5-8239-4955-8652-a95522508c82",
+ "note": "big redraw, option 3 'the deep stoop' (big/berserker-7*.png). Hand-posed skeleton-v3. Canvas 112 x 112 facing south-east, 96 x 96 south / north (PixelLab grew it by an even border, the figure's scale is the same). Raw frames in orig/; the old small one in old-small/. Rebuild: scripts/berserker-fetch.sh + scripts/berserker-install.py",
  "clips": {
-  "walk": {"dirs": ["south-east","south","north"], "ms": 900, "group": "8588c0f9-5e38-4e1f-91a6-4a1ee2ec1adf", "note": "template walking-8-frames; SE: near arm swings forward holding its axe out at arm's length in frames 5-7"},
-  "attack": {"dirs": ["south-east"], "ms": 900, "group": "cecaaf33-5ca5-4063-9b16-2d8db9ef47f8", "hit": 5, "note": "both axes up (1-3), swept down crossing (4-7); both stay in the fists"}
+  "walk": {"dirs": ["south-east","south","north"], "ms": 800, "group": "75805a69-e9bd-4cf0-9ac8-f13df14dff19"},
+  "rage": {"dirs": ["south-east","south","north"], "ms": 560, "group": "f505cbff-6872-4b56-8333-a25c170b1685", "note": "south-east is group b5b2f581-980a-4bd9-a57a-fff00d327161 (the same beat, longer stride)"},
+  "attack": {"dirs": ["south-east"], "ms": 900, "group": "3ece4922-eedf-409b-a614-a8e160450c01", "frames": [0,2,3,4,5,7,8,9,10,11], "hit": 5, "note": "hit is an index into frames (file frame_007). Files 1 and 6 are left out: the near axe is a grey blur in them"}
  }
 }

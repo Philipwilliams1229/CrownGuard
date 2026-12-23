@@ -34,3 +34,6 @@ over the run (other sessions spending too). Details art/hordes/rime/big/ids.json
   the hump), -6 f278526e (50, too small), -7 09e424c5 (the stoop, but body 56). None passed; pick unchanged. 122 in all.
 - Berserker re-roll 2 (canvases 108/112/116, seeds 4-6): 24 generations. -8 87bc75cb (body 63, stooped, nearest), -9
   9df8ecc8 (56), -10 03d7e8ae (56). None passed; pick unchanged. 146 in all.
+- BIG huscarl animated (2026-12-23, character 11d258ad, canvas set to 128 free with set_canvas_size): 22 generations. Kept: walk pixminimax SE 1, S 1, N re-roll 1; attack skeleton-v3 bash + chop 3. Not used: three skeleton walks 15 (stiff), first N 1 (bare arm, toy axe). Clean-up free: scripts/huscarl-big-clean.py. Small huscarl's clips in huscarl/old-small/.
+- berserker, the deep stoop (09e424c5): walk SE/S/N 9 gens; attack 3 tries 9 (third kept); rage SE 3 tries 9 (second kept) + S/N 6. total 33
+- cast views S + N (2026-12-23): rimeseer freeze 2 keyframes (5 each) + 4 pixminimax (2 of the south ones not used); skald chant 3 keyframes (5 each) + 5 pixminimax. TOTAL 34 generations

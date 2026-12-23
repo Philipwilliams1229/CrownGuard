@@ -13,7 +13,7 @@ q = dict(a.split("=", 1) for a in sys.argv[1:])
 notes = json.loads(Path(q["notes"]).read_text()) if "notes" in q else {}
 foes = q.get("foes", "").split(",") if q.get("foes") else sorted(p.parent.name for p in (HERE / "frames").glob("*/manifest.json"))
 LABEL = {"south-east": "side", "south": "toward us", "north": "away"}
-NAMES = {"walk": "Walk", "run": "Run", "fly": "Fly", "attack": "Attack", "chant": "Chant (heal)", "raise": "Raise the dead",
+NAMES = {"walk": "Walk", "run": "Run", "fly": "Fly", "attack": "Attack", "chant": "War-chant", "rage": "Rage run (past half health)", "raise": "Raise the dead",
          "horn": "War horn", "strike": "Strike", "cast": "Cast", "freeze": "Frost shroud (freezes a hall)"}
 
 
@@ -45,6 +45,7 @@ for foe in foes:
     man = json.loads((HERE / "frames" / foe / "manifest.json").read_text())
     cells = []
     for clip, c in man["clips"].items():
+        if "all" not in q and any(x in clip for x in ("-prefix", "-scripted", "-old")): continue   # superseded tries (all=1 shows them)
         for d in c["dirs"]:
             files = sorted(glob.glob(str(HERE / "frames" / foe / clip / d / "frame_*.png")))
             if not files: continue

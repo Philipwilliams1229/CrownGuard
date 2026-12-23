@@ -412,3 +412,11 @@ Page: private Artifact "Crownguard: the Rime Clans, round 4" (slug 7446c9ae-5917
   a south-east picture given the same way is taken as south, so every rotation turns 45 degrees.
 - The approved picture as the style image carried the script fixes (steel cuffs, teal helm, wood haft) by itself: no
   recolour was needed on the big redraws.
+
+### Rimewater, the big foes animated and wired (2026-12-23)
+- A stooped man keeps his stoop when the skeleton poses are written by hand; a heavy walk came better from pixminimax than from
+  skeleton-v3 (stiff). `set_canvas_size` pads a character's canvas free (no paid rehost).
+- A foe with a cast needs it in THREE views (`<clip>_front`, `<clip>_back` in its game json), or it snaps side-on up and down
+  the road. These take that view's walk anchor (`art/hordes/rime/scripts/anchor.py`).
+- A cast the engine keeps no clock for can keep its own: `pace: <ms>` on the cast (picture only).
+- One man in two states (berserker / berserkerRage) shares his attack clip AND its anchor: copy it, don't re-measure off the run.

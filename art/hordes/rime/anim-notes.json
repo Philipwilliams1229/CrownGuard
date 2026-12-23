@@ -2,32 +2,32 @@
  "thrall": {
   "name": "Thrall (the clans' rank and file)",
   "does": "The rank and file: a quick raider with an axe and buckler. Comes in big numbers, and on some boards a longship lands more of them mid-level. Cold-hardy: frost slows don't touch him.",
-  "weak": "In the attack's follow-through he bends low and his shield goes out of sight behind him. Two frames of the chop were dropped (the axe was tucked behind his helm)."
+  "weak": "The wind-up is a little jumpy, and in three frames of the chop his shield is laid behind him by script."
  },
  "huscarl": {
-  "name": "Huscarl (the heavy, great round shield)",
+  "name": "Huscarl (the heavy, great round shield), your big one",
   "does": "The heavy foot soldier: slow and tough (about 5x a thrall's health). His great shield blocks the first blow outright (one shield pip) and his mail turns a third of every blow after. Cold-hardy.",
-  "weak": "The animation started from his PixelLab character, so the teal helm and the wood haft are painted on every frame by script. In the side walk his axe head on the first five frames is DRAWN BY SCRIPT (the generator gave him a bare cream stick); on the last three his shield turns to face us and the axe swings out of sight. He stands 59 px, 4 taller than your approved picture (its rows were cut by script, frames can't be). At board size the teal helm reads dark. Before the fix: the cream stick read as a sword."
+  "weak": "Seen from behind, his axe is hidden by the cloak. In the attack the axe snaps from low to overhead in one frame, and at the blow his cloak billows out as one big pale shape."
  },
  "rimeseer": {
   "name": "Rime Seer (frost singer, freezes towers)",
   "does": "The tower-freezer: every 9 seconds she sings frost over the nearest hall in her reach, locking it in ice for 4.5 seconds so it can't fire. Magic hurts her less. Burning, stunned or silenced, she can't sing. She keeps pace inside her warband. Cold-hardy.",
-  "weak": "Her attack staff THRUST is made by script (PixelLab's own attack only swayed and kept the staff upright, shown as 'before the fix'): the staff is cut out and swung forward, so it reads as a dark bar at the enlarged size. A cleaner thrust would cost about 5 more generations. At board size she is a thin white figure. The frost shroud (staff raised) is PixelLab's and reads well."
+  "weak": "At board size she is a thin white figure. Her robe changes shape a little as she winds up the attack."
  },
  "berserker": {
-  "name": "Berserker",
+  "name": "Berserker, your deep stoop",
   "does": "No armour, but every wound makes him faster and harder hitting: nearly dead he runs about 1.8x and hits about 2.2x (today's raging look). Best killed in one burst. Cold-hardy.",
-  "weak": "In the side walk's last frames his near arm holds its axe out at arm's length. At board size the axes are 3-4 px."
+  "weak": "In the side rage run his far leg hides behind the near one in half the frames, so a still can look one-legged. In the attack the axes come down in a single frame."
  },
  "skald": {
   "name": "Skald (war-poet, drum and horn)",
-  "does": "The war-poet: while he chants, every raider around him marches a quarter faster, and he walks in the thick of the biggest group. Magic hurts him a little less. Cold-hardy. (His chant has no animation of its own in the game yet.)",
-  "weak": "His robe hides his legs, so he glides. The drum beater's knob is stamped on by script so the club reads; his back arm flings straight out behind in the follow-through."
+  "does": "The war-poet: while he chants, every raider around him marches a quarter faster, and he walks in the thick of the biggest group. Magic hurts him a little less. Cold-hardy. In the game he will beat the drum every few seconds as he marches.",
+  "weak": "His robe hides his legs, so he glides. From behind, the beat reads mostly from his raised arm and the drum beside his head. The club's knob is stamped on by script."
  },
  "rimerider": {
   "name": "Wolf-Rider",
   "does": "Fast cavalry on a frost wolf: his charge knocks aside the first soldier who blocks him. Traps hurt him extra. When the wolf falls, half the time the rider jumps clear and fights on as a thrall. Cold-hardy.",
-  "weak": "The rider is laid on the running wolf by script, so he and the loose wolf match exactly and he never drifts. In the attack the snarling head was redrawn greyer by PixelLab and lightened by script (before the fix shown); it is still a little greyer and speckled. Running away from us, the wolf's hindquarters narrow mid-stride so the rider's boots poke out a pixel. Front views have glowing teal eyes, the side view dark ones."
+  "weak": "The rider is laid on the running wolf by script, so he and the loose wolf match exactly. Toward us he stands 2 px taller than from the side."
  },
  "rimewolf": {
   "name": "Frost wolf (left when its rider falls)",

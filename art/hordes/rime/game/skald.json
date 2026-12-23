@@ -42,6 +42,18 @@
    ],
    "ox": 34.07,
    "oy": 58
+  },
+  "chant_front": {
+   "dir": "chant/south",
+   "ms": 1300,
+   "ox": 39.72,
+   "oy": 64
+  },
+  "chant_back": {
+   "dir": "chant/north",
+   "ms": 1300,
+   "ox": 39.02,
+   "oy": 65
   }
  }
 }

@@ -48,6 +48,18 @@
    "ms": 1200,
    "ox": 36.86,
    "oy": 65
+  },
+  "freeze_front": {
+   "dir": "freeze/south",
+   "ms": 1200,
+   "ox": 39.32,
+   "oy": 65
+  },
+  "freeze_back": {
+   "dir": "freeze/north",
+   "ms": 1200,
+   "ox": 38.75,
+   "oy": 65
   }
  }
 }

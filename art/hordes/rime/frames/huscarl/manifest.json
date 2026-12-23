@@ -1,6 +1,10 @@
 {
- "character_id": "c962266c-6515-4f73-a371-5789cdb04d11",
- "recolour": "scripts/huscarl-anim-recolour.py (helm teal as a colour map; haft by thinness), scripts/huscarl-axehead.py",
+ "character_id": "11d258ad-6c18-467e-a9d6-2ee1b125d09b",
+ "canvas": [
+  128,
+  128
+ ],
+ "clean": "scripts/huscarl-big-clean.py (raw PixelLab frames in orig/; the files here are already in play order)",
  "clips": {
   "walk": {
    "dirs": [
@@ -9,46 +13,21 @@
     "north"
    ],
    "ms": 1000,
-   "group": "bb5001f7-50f6-4d13-a71f-942e9f633fa2",
-   "note": "v2: haft cream->wood by a thinness test (run <=3 px, cape stays); axe head stamped (by script, 9x9 steel, label it) on SE frames 0-4; N unchanged (no haft recolour)"
+   "group": {
+    "south-east": "da0e21b9-a8ae-4043-b547-e31ba963f8fb",
+    "south": "3a03ab68-6c56-48bc-874f-b7047a4351a2",
+    "north": "0de2ed95-c781-4951-b3ab-b4f8d7492f73"
+   },
+   "note": "pixminimax, one run a view; all start on his right foot"
   },
   "attack": {
    "dirs": [
     "south-east"
    ],
-   "ms": 1000,
-   "group": "533de873-6c2d-4937-8887-2a4ece9a38be",
-   "hit": 4,
-   "note": "v2: thinness recolour; plays 0,1,2,3,6,7,8,9 (old 4,5 dropped: cape flung out), blow = old frame 6",
-   "frames": [
-    0,
-    1,
-    2,
-    3,
-    6,
-    7,
-    8,
-    9
-   ]
-  },
-  "walk-prefix": {
-   "dirs": [
-    "south-east",
-    "south",
-    "north"
-   ],
-   "ms": 1000,
-   "group": "bb5001f7-50f6-4d13-a71f-942e9f633fa2",
-   "note": "v1 before the Fable review: haft recolour left of centre only, no axe head on frames 0-4 of the SE walk"
-  },
-  "attack-prefix": {
-   "dirs": [
-    "south-east"
-   ],
-   "ms": 1000,
-   "group": "533de873-6c2d-4937-8887-2a4ece9a38be",
-   "hit": 6,
-   "note": "v1 before the review"
+   "ms": 1100,
+   "group": "a0d3aa59-0502-42d9-bc5c-c5f146b1c323",
+   "hit": 7,
+   "note": "skeleton-v3 bash 1-5 + chop 6-12. Shield shove at 1-2, wind-up 4-6, blow 7, follow-through 8. Played frame 6 repeats 5. By script: shield face colours at 1-2, the axe at 4-6 (his own axe quarter-turned), helm at 8"
   }
  }
 }
