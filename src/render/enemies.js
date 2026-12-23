@@ -187,7 +187,11 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // (a flier drawn from the front and behind, e.g. the dragon and the gryphon, shows them flying down / up the screen too)
   const viewed = !!PIX[skin]?.views;
   if (rsheet === "walk") { pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id); if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), (airborne && !viewed) || e.swimming ? 0 : heading);
-    const cf = castFrame(skin, e, tms); if (cf >= 0) { ps = "clip:" + marchSheet(skin, e, tms); pf = cf; } }   // a sheet foe's cast plays once across its window
+    const cf = castFrame(skin, e, tms); if (cf >= 0) {   // a sheet foe's cast plays once across its window
+      const cn = marchSheet(skin, e, tms), wv = (!def.fly || viewed) ? vertSheet(skin, "walk", (airborne && !viewed) || e.swimming ? 0 : heading) : "walk";
+      const vs = wv === "walkFront" ? "clipFront:" : wv === "walkBack" ? "clipBack:" : "";
+      const vf = vs && PIX[skin].views?.[vs === "clipFront:" ? "front" : "back"];
+      ps = vf && vf.CLIPS[cn] ? vs + cn : "clip:" + cn; pf = cf; } }   // (seen from the front or behind when the view has the cast)
   else if ((e.wailing || e.mending) && castFrame(skin, e, tms) >= 0) { ps = "clip:" + marchSheet(skin, e, tms); pf = castFrame(skin, e, tms); }   // (a widow wails with a man's sword in her: court.js)
   else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
   // a foe archer's bow or crossbow turns to its last mark (engine: e.aimDeg, aim.js)

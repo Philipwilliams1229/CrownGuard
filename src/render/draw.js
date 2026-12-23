@@ -45,7 +45,9 @@ import { drawRingFx } from "./rings.js";
 import { drawRangeRing } from "./rangering.js";
 import { collectRings } from "./ringflash.js";
 import { drawBreath, drawFireFront } from "./flames.js";
-import { beginLights, addLight, warmPix, vertSheet, isViewSheet } from "./pix/pixrigs.js";
+import { beginLights, addLight, warmPix, vertSheet, isViewSheet, castFrame } from "./pix/pixrigs.js";
+// a caster's light while its cast is raised: [height above the feet, reach, colour]
+const CAST_LIGHT = { chaplain: [22, 46, "#ffc464"], magister: [36, 46, "#9fd8ff"] };
 import { drawRaising, raiseSecs, raiseHidesPips } from "./buildanim.js";
 import { builderDrawables } from "./builders.js";
 import { drawBandNotes } from "./bandnotes.js";
@@ -391,7 +393,10 @@ export function draw(g, canvas, bufRef) {
     if (left > 0) addLight(gr.x, gr.y, gr.r + 20, "#ff9a3c", Math.min(1, left / 500) * [0.8, 0.7, 0.76, 0.66][Math.floor(g.time * 12 + gr.x) & 3]);
   }
   // ...and a foe on fire is a small warm light (the status burn, statusfx.js): at most 12 a frame
-  if (prefs.spellLight !== false) { let nb = 0, tb = g.time * 1000; for (const e of g.enemies) if (!e.dead && e.burnUntil > tb && !(e.guard > 0) && nb < 12) { nb++; addLight(e.x, e.y, 24 + e.size * 0.4, "#ff9a3c", 0.55 * [1, 0.85, 0.95, 0.8][Math.floor(g.time * 12 + e.id) & 3]); } }
+  if (prefs.spellLight !== false) { let nb = 0, tb = g.time * 1000; for (const e of g.enemies) if (!e.dead && e.burnUntil > tb && !(e.guard > 0) && nb < 12) { nb++; addLight(e.x, e.y, 24 + e.size * 0.4, "#ff9a3c", 0.55 * [1, 0.85, 0.95, 0.8][Math.floor(g.time * 12 + e.id) & 3]); }
+    // the Battle Chaplain's lantern and the Aegis Magister's crystal light those near them while raised to heal / ward
+    // (their glow is also drawn in their frames, so it shows with Lighting effects off; this is the light cast on others)
+    let nc = 0; for (const e of g.enemies) { const cl = !e.dead && nc < 8 && CAST_LIGHT[e.type]; if (!cl) continue; const cf = castFrame(e.type, e, tb); if (cf > 0) { nc++; addLight(e.x, e.y - cl[0], cl[1], cl[2], 0.7 * Math.sin(Math.PI * cf)); } } }
   for (const d of DECOR) drawables.push({ y: d.y + 14, fn: () => drawTree(ctx, d, g.time) });
   pm("prep");
   if (ovhOn()) OVH.drawables(drawables, ctx, g);   // the overhaul's standing things, sorted with the actors
