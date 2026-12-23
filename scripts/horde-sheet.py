@@ -29,6 +29,9 @@ def frames(d, order=None, fx=None):
     if fx and Path(fx).is_dir():
         o = [Image.open(f).convert("RGBA") for f in sorted(Path(fx).glob("*.png"))]
         if len(o) == len(ims): ims = [Image.alpha_composite(a, b) if a.size == b.size else a for a, b in zip(ims, o)]
+        if len(o) == len(ims) and o[0].size == (400, 380) and ims[0].size == (256, 256):   # the Marshal's Groundbreaker: a bigger canvas, laid under him
+            for b, i in zip(o, ims): b.alpha_composite(i, (40, 30))
+            ims = o
     return [ims[i] for i in order if i < len(ims)] if order else ims
 def sheet(ims, ms):
     """frames cropped to one shared box, side by side, lossless; returns the key the page draws from"""
@@ -85,7 +88,7 @@ FOES = {
  ("Berserker, raging", "berserkerRage", NEW, "The same man once he's past half health: faster, and hitting harder.", "Red eyes and a red smoke trail off them, as you asked, are being drawn now.", {"ride": 1}),
  ("Rime Seer", "rimeseer", NEW, None, "On the to-do list: she is drawn starker than the others, and the big ones softer, so they get matched later. New: she keeps walking while she freezes a tower.", {}), ("Skald", "skald", YES, None, None, {"lab": {"chant": "beats his drum, side", "chant_front": "beats his drum, toward us", "chant_back": "beats his drum, away"}}),
  ("Wolf-Rider", "rimerider", YES, None, None, {"ride": 1}), ("Frost Wolf, riderless", "rimewolf", YES, None, None, {"ride": 1, "notes": "rimewolf"}),
- ("Frost Giant", None, NEW, None, None, {"dir": "frostgiant", "clips": [("walk/south-east", "walk, side", 1300), ("walk/south", "walk, toward us", 1300), ("walk/north", "walk, away", 1300), ("attack/south-east", "slam", 1300)]}),
+ ("Frost Giant", None, YES, None, None, {"dir": "frostgiant", "clips": [("walk/south-east", "walk, side", 1300), ("walk/south", "walk, toward us", 1300), ("walk/north", "walk, away", 1300), ("attack/south-east", "slam", 1300)]}),
  ("Harpooner", "harpooner", OK, "Throws a barbed iron on a rope at the man holding your line, hauls him off his feet, and whoever that man was holding walks on. Heroes and riders shrug it off.", "", {"src": "newt", "lab": {"attack": "jab", "cast": "throws and hauls the rope"}}),
  ("Tusker", "tusker", OK, "A bull walrus in war harness. Blasts spend themselves in his blubber, a rolling log stops dead on him, and he bowls over the first two men in his way.", "", {"src": "newt"}),
  ("Frost Owl", "frostowl", OK, "Takes the ice drake's place. Hard to see, easy to kill, and it flies straight from the wood to your gate instead of following the road.", "It has no attack, so it only has flying.", {"src": "newt", "fly": 1, "noattack": 1}),
@@ -106,9 +109,9 @@ FOES = {
  ("Gryphon without its rider", "gryphonMount", LIVE, "Not a foe of its own: the gryphon you see fall when the knight survives.", "", {"still": 1}),
  ("Siege Ram", "ram", LIVE, None, "", {"lab": {"walk": "rolling, side", "front": "rolling, toward us", "back": "rolling, away", "attack": "batters the gate"}}),
  ("Lord Marshal, the usurper king", None, NEW, "The boss. His banner drives the whole column faster and harder, and he rides down the first knights who try to hold him.",
-  "First picture: your Take 1 with the smaller head. His body was also redrawn crisper just after you picked him, so check that too. The moves are earlier drafts on the older drawing and are being redone on this one, so tell me about the MOVES here: which super attacks you like and what you'd change.",
-  {"dir": "marshal", "first": ("art/hordes/iron/pass5/marshal-take1s.png", "Take 1, smaller head (new)"), "clips": [("walk/south-east", "walk, side (draft)", 1000), ("walk/south", "walk, toward us (draft)", 1000), ("walk/north", "walk, away (draft)", 1000), ("attack/south-east", "normal attack (draft)", 1200),
-   ("groundbreaker/south-east", "super: Groundbreaker, the mace cracks the road open", 1700), ("reaping/south-east", "super: Reaping Circle, a full spin", 1500), ("hurl/south-east", "super: Hurled Mace", 1600), ("banner/south-east", "super: Plant the Banner", 2000)]}),
+  "New: your Take 1 with the smaller head is animated. His walk, his idle, his normal attack and Groundbreaker are on the new drawing. The last three supers are still the older body: tell me which of them you like and what you'd change, and I'll have them redrawn on the new him.",
+  {"dir": "marshal", "clips": [("walk/south-east", "walk, side", 840), ("walk/south", "walk, toward us", 840), ("walk/north", "walk, away", 840), ("idle/south-east", "standing", 1360), ("attack/south-east", "normal attack", 1020),
+   ("groundbreaker/south-east", "super: Groundbreaker, the mace cracks the road open", 1425), ("groundbreaker/south", "Groundbreaker, toward us", 1425), ("reaping/south-east", "super: Reaping Circle, a full spin (older body)", 1500), ("hurl/south-east", "super: Hurled Mace (older body)", 1600), ("banner/south-east", "super: Plant the Banner (older body)", 2000)]}),
 ])}
 iron_does = json.loads((W / "iron/art/hordes/iron/roles.json").read_text())
 note = {"rime": json.loads((W / "rime/art/hordes/rime/anim-notes.json").read_text()), "hollow": json.loads((W / "hollow/art/hordes/hollow/anim-notes.json").read_text())}
