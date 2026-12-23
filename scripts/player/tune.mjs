@@ -5,6 +5,7 @@
 // the foes it was, only x0.5 to x2.6 as many. A level's `tough` (its bodies' extra hide by the end,
 // waves.js) is found with them. Prints the new lines; --write puts them in the file (`tough` goes into campaign.js by hand).
 //   node scripts/player/tune.mjs [--from gw1] [--to gw5] [--rounds 7] [--players 8] [--write] [--saves f.json]
+// --cap 120: the longest queue of the first level (60 for a new player; a later chapter's player can take more).
 // --saves keeps the players' saves level by level, so a later run can start at --from.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
@@ -41,7 +42,7 @@ for (const id of ids) {
   const lv = LEVELS.find((l) => l.id === id), base = TEXT[id].trim().split("\n").map((l) => partsOf(l).map((p) => [p.t, p.n, p]));
   const T = base.length, f = base.map(() => 1), at = store[id] || Array.from({ length: N }, () => ({ save: {}, fav: {} }));
   // no wave is a longer queue than a phone and a new player can take: 60 heads on the first level, 200 on the last, x1.6 for a level's last wave
-  const cap = (60 + 10 * IDS.indexOf(id)) * (HORDE ? 1.9 : 1);
+  const cap = (+after("cap", 60) + 10 * IDS.indexOf(id)) * (HORDE ? 1.9 : 1);
   if (HORDE && !args.includes("--grown")) {
     const top = (i) => cap * (i === T - 1 ? 1.6 : 0.8 + 0.4 * i / T), sum = (w) => w.reduce((a, [, n]) => a + n, 0);
     const grown = (x) => base.map((w, i) => { const y = x * Math.min(1, 0.1 + i / 7), at = (z) => w.map(([t, n, p]) => [t, n * (1 + z * (GROW[t] || 0)), p]); let z = y; while (z > 0.02 && sum(at(z)) > top(i)) z *= 0.93; return at(z); });

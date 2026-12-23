@@ -18,26 +18,26 @@ const W = {};
 
 // 1. The King's Road: shields up, in step. Levies, their crossbows, the first few suits of plate.
 W.ir1 = `
+10 levy
 14 levy
-20 levy
-16 levy, 4 crossbow
-30 levy
-3 sergeant > 14 levy
-20 levy | 20 levy
-14 crossbow
-40 levy, 8 crossbow
-8 sergeant
-26 levy, 14 crossbow
-7 sergeant > 34 levy
-56 levy
-28 levy, 8 crossbow | 28 levy
-14 sergeant, 12 crossbow
-12 sergeant > 44 levy
-36 levy, 22 crossbow
-64 levy | 24 crossbow
-20 sergeant
-70 levy, 16 crossbow
-16 sergeant > 50 levy, 14 crossbow | 44 levy`;
+14 levy, 4 crossbow
+24 levy
+4 sergeant > 16 levy
+28 levy | 28 levy
+28 crossbow
+58 levy, 11 crossbow
+18 sergeant
+52 levy, 28 crossbow
+16 sergeant > 74 levy
+118 levy
+78 levy, 20 crossbow | 78 levy
+40 sergeant, 34 crossbow
+34 sergeant > 128 levy
+122 levy, 76 crossbow
+174 levy | 64 crossbow
+72 sergeant
+206 levy, 46 crossbow
+46 sergeant > 140 levy, 38 crossbow | 122 levy`;
 
 // 2. The Muster: the drill field. The first horse, the first wings, a few and then a charge.
 W.muster = `
