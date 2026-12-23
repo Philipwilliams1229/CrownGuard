@@ -25,19 +25,87 @@
   },
   "riderless-gallop": {
    "dirs": [
-    "east"
+    "east",
+    "south",
+    "north"
    ],
    "ms": 640,
    "count": 8,
-   "group": "pixminimax 1aedc7dc on edit d4f0e946 (the loose horse)"
+   "group": "pixminimax 1aedc7dc on edit d4f0e946 (the loose horse); south pixminimax 87129113 (try 2; try 1 75382413 unused), north pixminimax a72d2a46, each from the riderless front / back still (round 5), frames 1-8 (frame 0 echo dropped); recolour horse-army.py"
   },
   "riderless": {
    "dirs": [
-    "east"
+    "east",
+    "south",
+    "north"
    ],
    "ms": 800,
    "count": 1,
-   "group": "edit_image_pro_flash d4f0e946 (still: the gallop key, rider and lance removed)"
+   "group": "edit_image_pro_flash d4f0e946 (still: the gallop key, rider and lance removed); south edit_image_pro_flash ec911347, north 73bf8c4d (round 5: rider removed from raw/stills/front-try1 / back-try1, padded at (8,0)); recolour horse-army.py"
+  },
+  "gallop125": {
+   "dirs": [
+    "east",
+    "south",
+    "north"
+   ],
+   "ms": 640,
+   "count": 8,
+   "group": "refs edits fa9e75fd (east), 2d979901 (south), 586f3c1c (north) from the 1.25x guide; pixminimax 03991d13 (east), 69fbaaa0 (south), b0768c0e (north, try 2; try 1 5da74943 in raw/gallop125-t1-unused), first and last frame pinned, frames 1-8 (1.25x, 2026-12-23: canvas 180x100 = today's 144x80 x1.25, so side anchors scale: ox 51.97->64.96, oy 70->87.5; loose horse ox 50.59->63.24, oy 68->85; front/back anchor by mass. Colours snapped to today's cavalier palette by scripts/snap-palette.py (palette = every frame of today's cavalier clips); raw in raw/<clip>125/.)",
+   "fix_north": "scripts/fix-cavalier125-north-lance.py (owner: the lance kept low as in the forward view; the raised lance erased, a low lance drawn per frame); originals in gallop125-orig/north"
+  },
+  "attack125": {
+   "dirs": [
+    "east"
+   ],
+   "ms": 900,
+   "count": 12,
+   "hit": 5,
+   "group": "pixminimax 5fe43174 (12 frames, last pinned); files are generated frames 1,2,3,4,6,7,8,9,10,11,12,0 so the thrust lands on frame 5 (1.25x, 2026-12-23: canvas 180x100 = today's 144x80 x1.25, so side anchors scale: ox 51.97->64.96, oy 70->87.5; loose horse ox 50.59->63.24, oy 68->85; front/back anchor by mass. Colours snapped to today's cavalier palette by scripts/snap-palette.py (palette = every frame of today's cavalier clips); raw in raw/<clip>125/.)"
+  },
+  "riderless125": {
+   "dirs": [
+    "east",
+    "south",
+    "north"
+   ],
+   "ms": 800,
+   "count": 1,
+   "group": "edit_image_pro_flash 0be93fa2 (east), b5a7c757 (south), 90aa3f3f (north): rider removed from the 1.25x stills (1.25x, 2026-12-23: canvas 180x100 = today's 144x80 x1.25, so side anchors scale: ox 51.97->64.96, oy 70->87.5; loose horse ox 50.59->63.24, oy 68->85; front/back anchor by mass. Colours snapped to today's cavalier palette by scripts/snap-palette.py (palette = every frame of today's cavalier clips); raw in raw/<clip>125/.)"
+  },
+  "riderless-gallop125": {
+   "dirs": [
+    "east",
+    "south",
+    "north"
+   ],
+   "ms": 640,
+   "count": 8,
+   "group": "pixminimax 9df674d8 (east), c0765b61 (south; try 2 5f6ddd0f unused in raw/riderless-gallop125-t2-unused), 02791ba3 (north), first and last frame pinned to the riderless125 stills, frames 1-8 (1.25x, 2026-12-23: canvas 180x100 = today's 144x80 x1.25, so side anchors scale: ox 51.97->64.96, oy 70->87.5; loose horse ox 50.59->63.24, oy 68->85; front/back anchor by mass. Colours snapped to today's cavalier palette by scripts/snap-palette.py (palette = every frame of today's cavalier clips); raw in raw/<clip>125/.)"
+  },
+  "gallop125-a": {
+   "dirs": [
+    "north"
+   ],
+   "ms": 640,
+   "count": 8,
+   "group": "gallop125-orig/north + scripts/fix-cavalier125-north-couched.py a (owner, second note: lance couched under his right arm, near vertical leaning in; butt under the arm, tip and pennant beside his helm; the old butt stub at his left hip removed; his right upper arm widened 2 px to clamp it)"
+  },
+  "gallop125-b": {
+   "dirs": [
+    "north"
+   ],
+   "ms": 640,
+   "count": 8,
+   "group": "as gallop125-a with take b: only the butt under the arm and the blade + pennant on his shoulder show"
+  },
+  "gallop125-c": {
+   "dirs": [
+    "north"
+   ],
+   "ms": 640,
+   "count": 8,
+   "group": "take C: the Fable advisor's script on take A (one straight tapering pole on the butt-to-fist line, dark-red butt, clean pauldron), then scripts/fix-cavalier125-north-c.py (no pennant, 3 px of shaft in the gap between forearm and torso, frame 3's stray pixel removed)"
   }
  }
 }

@@ -166,12 +166,12 @@ const lookOf = (rec, variant, type) => {
 const pixSprite = (type, sheet, frame, variant) => {
   const rec = pixRec(type, sheet, frame), key = "box" + variant;
   if (rec[key]) return rec[key];
-  // (a sheet figure's clips each have their own ground line: a frame whose oy sits above the box's (a walk beside a taller
-  // attack) is set down so its feet land on the box's, else the health bar, icons and the death crumble ride high)
-  const b = pixBox(type), cv = document.createElement("canvas"), dy = Math.max(0, Math.round(b.up * 2 - rec.oy));
-  cv.width = b.hw * 4; cv.height = rec.cv.height + dy;
-  cv.getContext("2d").drawImage(lookOf(rec, variant, type), b.hw * 2 - rec.ox, dy);
-  return (rec[key] = { cv, ax: b.hw, ay: b.up });
+  // the anchor is the FRAME's own (drawPix's): a sheet figure's clips are trimmed one by one, so its BOX, the tallest and
+  // widest clip, set the walk's crumble, burn, mist and health bar too high (a fist raised in the attack), 2026-12-23
+  const hw = Math.max(pixBox(type).hw, rec.ox / 2, (rec.cv.width - rec.ox) / 2), cv = document.createElement("canvas");
+  cv.width = hw * 4; cv.height = rec.cv.height;
+  cv.getContext("2d").drawImage(lookOf(rec, variant, type), hw * 2 - rec.ox, 0);
+  return (rec[key] = { cv, ax: hw, ay: rec.oy / 2 });
 };
 // drawRig's work for a pix type: the frame baked for the way it faces (one sun),
 // then whatever light falls on it, its own glow, and its blow's effect

@@ -2337,6 +2337,7 @@ export function updateGame(g, dt) {
           e.aiming = !!mark && frontOf(g, tms) > e.dist;
           // standing to shoot, the bow follows its mark between shots (e.aimDeg)
           if (mark) {
+            e.markAt = tms;   // (for his picture only: render/enemies.js draws him shooting as he walks)
             e.face = mark.x >= e.x ? 1 : -1;
             const W = planShot(null, tms, foeFeet(e), e.face, foeKey(e), foeShotFrom(e), 0, [mark.x, mark.y - 8]);
             e.aimDeg = quantAim(easeAim(e._ar || (e._ar = {}), "a", W.deg, sdt));

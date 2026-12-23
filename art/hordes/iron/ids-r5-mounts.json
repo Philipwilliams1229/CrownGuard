@@ -1,0 +1,114 @@
+{
+ "round": "5 (2026-12-23)",
+ "loosehorse": {
+  "front-still-edit": [
+   "ec911347-227d-4cdb-b309-88418f14ec84",
+   6
+  ],
+  "back-still-edit": [
+   "73bf8c4d-414d-436d-b41e-dc1cfd65b52a",
+   6
+  ],
+  "gallop-south-t1-unused": [
+   "75382413-f5f6-481f-81f6-1e0a825d0ec0",
+   1
+  ],
+  "gallop-south": [
+   "87129113-a834-4502-8338-67d00eb8137b",
+   1
+  ],
+  "gallop-north": [
+   "a72d2a46-402d-4ffa-a610-93208c5a75ad",
+   1
+  ]
+ },
+ "gryphon": {
+  "front-small": [
+   "27d876fe-fe6e-4d64-9e9c-b3f427dcf4e8",
+   6
+  ],
+  "back-small": [
+   "97e388f0-c38a-4bc9-8a70-a69fe07af0e3",
+   6
+  ],
+  "fly2-south": [
+   "73a45249-9d0c-4e23-b90f-53f588102b34",
+   1
+  ],
+  "fly2-north": [
+   "eb6c34ae-7fc7-49eb-8a19-44e01dc28ea9",
+   1
+  ],
+  "riderless-south": [
+   "a1e1ad4f-45d2-4035-8df6-e606cb6714da",
+   6
+  ],
+  "riderless-north": [
+   "616f6770-c0c6-446c-8e3d-3edcc9d2ce0a",
+   6
+  ]
+ },
+ "total_generations": 87,
+ "cavalier125": {
+  "still-east": [
+   "fa9e75fd-c607-4404-b7f5-1fe88f14656e",
+   6
+  ],
+  "still-south": [
+   "2d979901-d8ac-407a-9bba-0d05982c7ca6",
+   6
+  ],
+  "still-north": [
+   "586f3c1c-acdd-4c9f-8281-c7cea106043b",
+   6
+  ],
+  "gallop-east": [
+   "03991d13-1a71-4c12-901e-df9653f7080f",
+   1
+  ],
+  "gallop-south": [
+   "69fbaaa0-30bd-4a4c-8602-5b2c21526dae",
+   1
+  ],
+  "gallop-north-t1-unused": [
+   "5da74943-b280-46c9-8cbf-f5b5dfa7dfe1",
+   1
+  ],
+  "gallop-north": [
+   "b0768c0e-9ab3-47d6-a155-2b7c37df5b3c",
+   1
+  ],
+  "attack": [
+   "5fe43174-271d-4538-a00f-3f8a24457298",
+   1
+  ],
+  "riderless-east": [
+   "0be93fa2-08ca-489f-8fd7-94bf887fabef",
+   6
+  ],
+  "riderless-south": [
+   "b5a7c757-bde1-4f44-95fc-f90123a24708",
+   6
+  ],
+  "riderless-north": [
+   "90aa3f3f-d8c6-4f81-9d9f-9bf569ab3561",
+   6
+  ],
+  "loose-east": [
+   "9df674d8-5026-43cd-8ce4-ba379fcef8ef",
+   1
+  ],
+  "loose-south": [
+   "c0765b61-3054-4ea2-89ab-2765ddf15e98",
+   1
+  ],
+  "loose-south-t2-unused": [
+   "5f6ddd0f-9bb1-4a36-a916-a2a9ae6379b8",
+   1
+  ],
+  "loose-north": [
+   "02791ba3-20ef-4c17-9983-17494d033e93",
+   1
+  ]
+ }
+}
