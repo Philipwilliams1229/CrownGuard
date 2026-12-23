@@ -46,26 +46,26 @@ W.frostwake = `
 
 // 2. Ice-Fjord: riders on the river road. Wolf-riders ahead of the foot, and something long under the ice.
 W.icefjord = `
-18 thrall
-4 rimerider
-26 thrall
-6 huscarl > 16 thrall
-10 rimerider
-36 thrall + 1 seaserpent
-10 rimerider, 30 thrall
-16 huscarl
-66 thrall
-12 huscarl > 16 rimerider
-14 rimerider | 18 rimerider
-44 thrall + 1 seaserpent
-24 huscarl > 44 thrall
-20 rimerider, 54 thrall
-104 thrall
-26 huscarl > 22 rimerider
-40 rimerider
-30 huscarl > 60 thrall
-74 thrall + 1 seaserpent | 24 rimerider
-26 huscarl > 70 thrall | 26 rimerider, 40 thrall`;
+24 thrall
+5 rimerider
+48 thrall
+7 huscarl > 28 thrall
+16 rimerider
+110 thrall + 1 seaserpent
+20 rimerider, 102 thrall
+26 huscarl
+128 thrall
+24 huscarl > 36 rimerider
+42 rimerider | 54 rimerider
+134 thrall + 1 seaserpent
+34 huscarl > 104 thrall
+28 rimerider, 112 thrall
+144 thrall
+66 huscarl > 64 rimerider
+134 rimerider
+38 huscarl > 114 thrall
+122 thrall + 1 seaserpent | 30 rimerider
+30 huscarl > 98 thrall | 30 rimerider, 56 thrall`;
 
 // 3. The Skerry Way: wings off the ice cliffs. Drakes a few at a time, then over the heads of the mail.
 W.skerryway = `
