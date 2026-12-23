@@ -361,7 +361,7 @@ Object.assign(NEW_HEROES, {
   // the chant's peak (frame 5 of 10, a 1100 ms clip) lands on the heal
   shaman: sheetFoe("gw-shaman", gw_shaman, { ...blow(3, 7), per: 2.4, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 611, hold: 489, once: true }] }),
   // the horn: plant the banner, blow (frame 9 of 17 on the summons), pick it up again
-  hobgoblin: sheetFoe("gw-hobgoblin", gw_hobgoblin, { ...blow(4, 10), per: 5, casts: [{ clip: "horn", clock: "summonCd", every: "summonEvery", lead: 956, hold: 744, once: true }] }),
+  hobgoblin: sheetFoe("gw-hobgoblin", gw_hobgoblin, { ...blow(4, 10), per: 5, casts: [{ clip: "horn", clock: "summonCd", every: "summonEvery", lead: 956, hold: 744, once: true, walkOut: { front: 4, back: 4 } }] }),   // (three steps: his walk goes on with the other foot)
   necro: sheetFoe("gw-necro", gw_necro, { ...blow(5, 9), per: 3, casts: [{ clip: "raise", clock: "raiseCd", every: "raiseEvery", lead: -1, hold: 1100, once: true }] }),
   wolf: sheetFoe("gw-wolf", gw_wolf, { ...blow(4, 10), per: 3.4, eyes: { amber: true, cols: ["#936c51"] } }),
   boarrider: sheetFoe("gw-boarrider", gw_boarrider, { ...blow(3, 8), per: 2.9 }),

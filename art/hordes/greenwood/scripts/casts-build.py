@@ -70,11 +70,12 @@ def warchief():
     rest = lambda v: put(v, "wc/H2", "b-walk-" + v, "r_" + v)[0]
     st = {"se": put("se", "wc/H2", "b-horn", "r_se"), "s": put("s", "wc/H6", "hs-s-a", "r_s")[:8] + put("s", "wc/H6", "hs-s-c", "k_s"), "n": put("n", "wc/H5", "hs-n-a", "r_n")[:8] + put("n", "wc/H5", "hs-n-c", "kn1")}
     a, b, c = put("se", "wc/H4", "hw-se-a", "r_se"), put("se", "wc/H4", "hw-se-b2", "k_se"), put("se", "wc/H4", "hw-se-c", "k_se")
+    for v in st: st[v] = [st[v][i] for i in ((0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 8, 7, 12, 13, 14, 15, 0))]   # the held blow: two frames in turn
     mv = {"se": a[:3] + b[:7] + [c[2], c[3], rest("se")]}
     a, b, c = put("s", "wc/H4", "hw-s-a", "r_s"), put("s", "wc/H4", "hw-s-b2", "k_s"), put("s", "wc/H4", "hw-s-c", "k_s")
-    mv["s"] = a[:4] + b[1:9] + c[1:4] + [rest("s")]
+    r = rest("s"); mv["s"] = [r, c[3], c[2], c[1]] + b[5:9] + [c[1], c[2], c[3], r]   # three steps (left, right, left) in 1700 ms: his walk's own pace
     a, b, c = put("n", "wc/H5", "hx-n-a", "r_n"), put("n", "wc/H5", "hx-n-b", "kn1"), put("n", "wc/H5", "hx-n-c", "kn1")
-    mv["n"] = a[:3] + [c[3], c[2]] + b[:5] + [c[2], c[3], rest("n")]
+    r = rest("n"); mv["n"] = [r, c[3], c[2], c[1]] + b[:5] + [c[2], c[3], r]   # right, left, right
     for v in ("se", "s", "n"):
         for n, fr in (("horn", st[v]), ("hornWalk", mv[v])):
             save(fr, f"{B}/{n}/{DIR[v]}"); out[n + SUF[v]] = {"dir": f"{n}/{DIR[v]}", "ms": 1700, "ox": A[v][0], "oy": A[v][1]}
