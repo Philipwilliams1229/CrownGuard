@@ -1,0 +1,52 @@
+{
+ "round": "5 (2026-12-23)",
+ "loosehorse": {
+  "front-still-edit": [
+   "ec911347-227d-4cdb-b309-88418f14ec84",
+   6
+  ],
+  "back-still-edit": [
+   "73bf8c4d-414d-436d-b41e-dc1cfd65b52a",
+   6
+  ],
+  "gallop-south-t1-unused": [
+   "75382413-f5f6-481f-81f6-1e0a825d0ec0",
+   1
+  ],
+  "gallop-south": [
+   "87129113-a834-4502-8338-67d00eb8137b",
+   1
+  ],
+  "gallop-north": [
+   "a72d2a46-402d-4ffa-a610-93208c5a75ad",
+   1
+  ]
+ },
+ "gryphon": {
+  "front-small": [
+   "27d876fe-fe6e-4d64-9e9c-b3f427dcf4e8",
+   6
+  ],
+  "back-small": [
+   "97e388f0-c38a-4bc9-8a70-a69fe07af0e3",
+   6
+  ],
+  "fly2-south": [
+   "73a45249-9d0c-4e23-b90f-53f588102b34",
+   1
+  ],
+  "fly2-north": [
+   "eb6c34ae-7fc7-49eb-8a19-44e01dc28ea9",
+   1
+  ],
+  "riderless-south": [
+   "a1e1ad4f-45d2-4035-8df6-e606cb6714da",
+   6
+  ],
+  "riderless-north": [
+   "616f6770-c0c6-446c-8e3d-3edcc9d2ce0a",
+   6
+  ]
+ },
+ "total_generations": 41
+}
