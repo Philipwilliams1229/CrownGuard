@@ -259,7 +259,7 @@ W.ir4 = `
 52 cavalier, 1 ram, 104 levy + 1 magister, 38 crossbow
 248 levy + 2 magister + 3 chaplain
 80 sergeant + 3 chaplain | 102 levy > 18 gryphon
-1 ram, 88 levy + 1 magister, 1 ram, 88 levy + 1 magister, 50 crossbow
+1 ram, 76 levy + 1 magister, 1 ram, 76 levy + 1 magister, 42 crossbow
 30 cavalier, 1 ram, 84 levy + 2 magister + 2 chaplain, 26 crossbow | 40 sergeant + 3 chaplain`;
 
 // 11. Crowstair: the horse. Charges down the long traverses, in front of the foot, through it, and after it.
