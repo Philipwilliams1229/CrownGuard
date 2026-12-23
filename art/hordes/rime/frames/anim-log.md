@@ -19,3 +19,4 @@ rimeseer cast v3: 2 keyframe edits (5 each) + 2 pixminimax 8f (1 each) = 12 gens
 - rider artist (round 2): edit_image_pro_flash reference, attack frame 5 head recolour try (job 9dac2ad1), 6 gen
 skald chant: pixminimax 12f 1 gen + skeleton arms_overhead try 3 gens (not used). berserker rage DROPPED by coordinator (nothing generated). round total ~16 gens
 - rider artist (round 2): TOTAL 6 generations (one reference-edit try, not used; everything else by script)
+skald chant free fix: drum rim reds->dark (frames 2-9, x>=48), frame 7 streak erased; 0 gens. originals in skald/orig/chant + chant-prefix
