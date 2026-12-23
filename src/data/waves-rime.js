@@ -353,7 +353,7 @@ W.krakenfirth = `
 102 rimerider ~ 34 thrall ~ 9 huscarl
 390 thrall + 2 skald
 42 huscarl + 2 rimeseer > 16 frostowl
-16 frostgiant + 2 rimeseer > 56 huscarl + 6 harpooner | 188 thrall + 2 skald ~ 26 thrall ~ 9 berserker`;
+16 frostgiant + 2 rimeseer > 52 huscarl + 4 harpooner | 180 thrall + 2 skald ~ 26 thrall ~ 9 berserker`;
 
 // 14. Skaldhold: every verse of it. Skalds in every company, berserkers at a run, and the last ship under your own walls.
 W.skaldhold = `
@@ -414,7 +414,7 @@ W.jarlsfjord = `
 6 tusker > 420 thrall + 3 skald
 92 huscarl + 4 rimeseer ~ 24 thrall ~ 7 huscarl
 100 berserker > 24 frostowl | 90 rimerider
-14 frostgiant + 3 rimeseer > 66 huscarl + 6 harpooner | 70 berserker > 200 thrall + 3 skald`;
+12 frostgiant + 3 rimeseer > 58 huscarl + 4 harpooner | 60 berserker > 180 thrall + 2 skald`;
 
 export const RIME_WAVES = Object.fromEntries(Object.entries(W).map(([id, t]) => [id, readWaves(t)]));
 export const TEXT = W;     // (scripts/player/tune.mjs)

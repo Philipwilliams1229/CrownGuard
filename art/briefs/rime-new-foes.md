@@ -67,3 +67,6 @@ the castle, instead of following the path"; then "side view will be the most imp
   visible". Dirt and swooshes were erased by script and two spoiled frames skipped by the play `order`.
   Frames `art/hordes/rime/frames/{harpooner,tusker,frostowl}/`, game clips `art/hordes/rime/game/`, `scripts/build-rime-horde.sh`.
 - **The headless player** knows the owls' line (`watchedAir`, board.mjs; `look`, play.mjs): it weighs a spot by the road AND the line it watches.
+- **Measured** (8 ordinary players, up to 4 tries, whole chapter): first tries won 101 of 120, as before the three foes; every level beaten by
+  everyone; nobody stuck. The Jarl's Fjord's wave 30 (7 of its 8 losses) and Kraken Firth's wave 25 were then trimmed: 16 first tries each, 11 and 14
+  won. Hardest: Drakesfell, 4 of 8. Weak: owls take a few hearts on Drakesfell, Bergwater 17 / 22 and the Jarl's 23 / 29. Not seen on a phone.
