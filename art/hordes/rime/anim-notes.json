@@ -35,8 +35,8 @@
   "weak": "The same wolf as the rider's, run in the three views. A small hop in the side run."
  },
  "frostgiant": {
-  "name": "Frost Giant",
+  "name": "Frost Giant, your number 1",
   "does": "Slow and huge. When soldiers crowd him he stamps every 5 seconds: every soldier near him is hurt and dazed. Nothing slows him. Cold-hardy.",
-  "weak": "Steel cuffs painted on every frame by script (before the fix some stayed brown). At board size the steel reads as dull grey bands. Two garbled frames of the slam were dropped."
+  "weak": "From behind he is plainest: the top of his mantle is long straight locks and the club mostly hides behind him. In the side walk his far leg nearly disappears for two frames. The club comes down in a single frame, a hard snap."
  }
 }

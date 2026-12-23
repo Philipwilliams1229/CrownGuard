@@ -417,8 +417,8 @@ for (const k of ["skeleton", "ghoul", "bonearcher", "wraith", "wight", "ghast", 
 // The Rime Clans redone with PixelLab (art/hordes/rime/PICKS.md): the same road (scripts/build-rime-horde.sh ->
 // ./newfoes/rm_<foe>.js, art/hordes/rime/game/*.json). The seer's shroud is up at frame 5 of 10 as the hall freezes. The
 // skald's chant has no engine clock, so it keeps one of the picture's own (`pace`: every so many ms, each man at his own
-// moment; no rule reads it). Left old: the ice drake (the owner parked it), the Jarl; the frost giant
-// until his bigger redraw is picked and animated.
+// moment; no rule reads it). Left old: the ice drake (the owner
+// parked it) and the Jarl until his design is picked.
 import rm_thrall from "./newfoes/rm_thrall.js";
 import rm_rimeseer from "./newfoes/rm_rimeseer.js";
 import rm_skald from "./newfoes/rm_skald.js";
@@ -426,6 +426,7 @@ import rm_rimerider from "./newfoes/rm_rimerider.js";
 import rm_huscarl from "./newfoes/rm_huscarl.js";
 import rm_berserker from "./newfoes/rm_berserker.js";
 import rm_berserkerRage from "./newfoes/rm_berserkerRage.js";
+import rm_frostgiant from "./newfoes/rm_frostgiant.js";
 import rm_rimewolf from "./newfoes/rm_rimewolf.js";
 Object.assign(NEW_HEROES, {
   thrall: sheetFoe("rm-thrall", rm_thrall, { ...blow(4, 11), per: 4.2 }),
@@ -435,6 +436,7 @@ Object.assign(NEW_HEROES, {
   huscarl: sheetFoe("rm-huscarl", rm_huscarl, { ...blow(7, 11), per: 3.2 }),
   berserker: sheetFoe("rm-berserker", rm_berserker, { ...blow(5, 10), per: 4.4 }),
   berserkerRage: sheetFoe("rm-berserkerRage", rm_berserkerRage, { ...blow(5, 10), per: 3.5 }),
+  frostgiant: sheetFoe("rm-frostgiant", rm_frostgiant, { ...blow(6, 12), per: 3.8 }),
   rimewolf: sheetStill("rm-rimewolf", rm_rimewolf, 2.65),
 });
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));

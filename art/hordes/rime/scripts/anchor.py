@@ -8,7 +8,7 @@ def masks(d): return [np.array(Image.open(p).convert("RGBA"))[:, :, 3] >= 128 fo
 def feet(m):
     ys = np.where(m.any(1))[0]; gy = ys[-1]; xs = np.where(m[gy-2:gy+1].any(0))[0]
     sub = m[gy-2:gy+1]; c = np.argwhere(sub); return c[:, 1].mean() + 0.5, gy + 1
-for f in (__import__("sys").argv[1:] or ["thrall","rimeseer","skald","rimerider","rimewolf"]):
+for f in (__import__("sys").argv[1:] or ["thrall","huscarl","berserker","rimeseer","skald","rimerider"]):
     mf = f"{R}/game/{f}.json"; M = json.load(open(mf)); base = M["base"]
     W = masks(f"{base}/{M['clips']['walk']['dir']}")
     ft = [feet(m) for m in W]; wox = sum(p[0] for p in ft) / len(ft); woy = max(p[1] for p in ft)
