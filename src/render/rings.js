@@ -1584,7 +1584,7 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
       if (!AIR || !fx.s) return true;
       const p = lifeP(fx, fx.life), s = fx.s, x0 = s.x + (s.face || 1) * 8, y0 = s.y - 20, n = Math.max(6, Math.round(Math.hypot(fx.x - x0, fx.y - y0) / 1.5));
       const out = Math.min(1, p / 0.35), sag = 10 * Math.max(0, 1 - p / 0.6), l = [], hi = [];
-      for (let i = 0; i <= n * out; i++) { const t = i / n; (((i + Math.floor(p * 24)) % 7) ? l : hi).push(x0 + (fx.x - x0) * t, y0 + (fx.y - y0) * t + Math.sin(t * Math.PI) * sag, 0.5); }
+      for (let i = 0; i <= n * out; i++) { const t = i / n; (((i + Math.floor(p * 24)) % 7) ? l : hi).push(x0 + (fx.x - x0) * t, y0 + (fx.y - y0) * t + Math.sin(t * Math.PI) * sag, 0.75); }
       ctx.save(); ctx.globalAlpha *= stepA(Math.min(1, (1 - p) * 2.5)); dots(ctx, l, TEAL[1]); dots(ctx, hi, TEAL[0]); ctx.restore();
       return true;
     }

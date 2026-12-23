@@ -18,7 +18,7 @@ export const HOLLOW_LEVELS = [
       {
         id: "saltgrave", name: "Saltgrave Strand", realm: "saltgrave", short: "Saltgrave",
         window: { from: 2, to: 14, count: 20, waves: WV.saltgrave, tough: 2.4 }, gold: 450,
-        blurb: "The fen's grey shore, where the strait gives back what it drowned. Barrow archers walk behind the bones now and loose at your knights from the strand, and tonight the moon comes up red: what steel knocks down gets up again.",
+        blurb: "The fen's grey shore, where the strait gives back what it drowned. Barrow archers walk behind the bones now and loose at your knights from the strand, something with a needle walks among them, and tonight the moon comes up red: what steel knocks down gets up again.",
       },
       {
         id: "hl2", name: "The Sunken Causeway", realm: "sunkencauseway", short: "Causeway",
@@ -57,7 +57,7 @@ export const HOLLOW_LEVELS = [
       {
         id: "drownholm", name: "Drownholm", realm: "drownholm",
         window: { from: 7, to: 25, count: 25, waves: WV.drownholm, tough: 1.9 }, gold: 750,
-        blurb: "A village the fen took back, and six bridges over the Weepwater's two arms. Crypt wardens take them like doors they own; the islands between are all the ground you get.",
+        blurb: "A village the fen took back, and six bridges over the Weepwater's two arms. Crypt wardens take them like doors they own; the islands between are all the ground you get, and a widow walks the lanes: when she screams, your line lets go.",
       },
       {
         id: "barrowdowns", name: "The Barrowdowns", realm: "barrowdowns", short: "Barrowdowns",

@@ -211,7 +211,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     if (t.kind === "catapult" && t.branch === "b") t.logAim = rollAim(t);
   };
   const contracts = () => {        // a Covert's blades are told what to hunt in the wave to come
-    const has = new Set(waveSpec(g.wave + 1).map(([t]) => { const d = ENEMIES[t]; return d.healPct || d.heal ? "healer" : d.raiseEvery || d.summonEvery ? "raiser" : d.wardEvery || d.bannerRange ? "prey" : d.rangedAtk ? "ranged" : null; }).filter(Boolean));
+    const has = new Set(waveSpec(g.wave + 1).map(([t]) => { const d = ENEMIES[t]; return d.healPct || d.heal || d.setRange ? "healer" : d.raiseEvery || d.summonEvery ? "raiser" : d.wardEvery || d.bannerRange || d.wailEvery ? "prey" : d.rangedAtk ? "ranged" : null; }).filter(Boolean));
     const list = ["healer", "prey", "raiser", "ranged"].filter((k) => has.has(k)); if (!list.length) return;
     for (const t of g.towers) if (t.kind === "assassin" && !statsOf("assassin", formKey(t)).openContract) { t.aim = list[0]; (t.units || []).forEach((u, i) => { u.aim = list[i % list.length]; }); }
   };

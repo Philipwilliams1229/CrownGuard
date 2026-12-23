@@ -224,8 +224,8 @@ export const PIX = {
   ghoul: { fig: mk("ghoul", ghoul), atk: "attack", hit: 0.54, per: 3.35, legacy: [0, 3, 5, 7], fx: false },
   ghast: { fig: mk("ghast", ghast), atk: "attack", hit: 0.54, per: 4.7, legacy: [0, 3, 5, 8], fx: true },
   // (his bell: summonCd runs down to each toll and is reset to summonEvery)
-  bonesetter: { fig: mk("gravecaller", gravecaller), atk: "strike", hit: 0.54, per: 3.8, legacy: [0, 4, 5, 7], fx: true },   // (no old figures of their own: the gravecaller's
-  widow: { fig: mk("gravecaller", gravecaller), atk: "strike", hit: 0.54, per: 3.8, legacy: [0, 4, 5, 7], fx: true },        // with "New heroes" off)
+  bonesetter: { fig: mk("gravecaller", gravecaller), atk: "strike", hit: 0.54, per: 3.8, legacy: [0, 4, 5, 7], fx: true },   // (placeholders: see OLD_HEROES)
+  widow: { fig: mk("gravecaller", gravecaller), atk: "strike", hit: 0.54, per: 3.8, legacy: [0, 4, 5, 7], fx: true },
   gravecaller: { fig: mk("gravecaller", gravecaller), atk: "strike", hit: 0.54, per: 3.8, legacy: [0, 4, 5, 7], fx: true, casts: [{ clip: "toll", clock: "summonCd", every: "summonEvery", lead: 900, hold: 900 }] },
   // (the Barrow Wight: a figure of its own inside fig-wraith.js, a third bigger with slower clips)
   wight: { fig: mk("wight", wraith.WIGHT), atk: "attack", hit: 0.56, legacy: [0, 3, 5, 7], fx: true },
@@ -424,6 +424,8 @@ Object.assign(NEW_HEROES, {
 // (else the Gravecaller's teal hood rim, the Crypt Warden's runes and the Ghast's sores glowed red)
 for (const k of ["skeleton", "ghoul", "bonearcher", "wraith", "wight", "ghast", "crypt", "gravecaller", "amalgam", "bonesetter", "widow"]) NEW_HEROES[k].eyes = { top: 0.3, spot: 3, loose: false };
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
+// (foes with no old figure keep their own drawing with "New heroes" off: the gravecaller's would say the wrong thing)
+for (const k of ["bonesetter", "widow"]) OLD_HEROES[k] = { ...NEW_HEROES[k] };
 const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
 let heroStyle = null;
 const styleListeners = new Set();
