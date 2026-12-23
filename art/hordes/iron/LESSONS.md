@@ -84,3 +84,10 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
   frame 0 and the figure jumps between walking and striking. A flier is anchored by mass (its lowest pixel is a talon).
 - A foe that shoots needs its muzzle re-measured off the new loose frame (muzzles.js `foeShotFrom`, only when `sheetsOn()`,
   so sims stay identical).
+
+## Round 5 (2026-12-23)
+- **Stamp a picked head; never let the generator redraw it.** The Marshal's helm drifted on every PixelLab edit (narrower, murkier, crown thinned); the owner wanted the first B's head exactly. Cut the head from the picked picture once (down to the gorget: B's angular, prow-like chin was lost when the stamp box stopped at the visor) and paste it on every frame.
+- **Enlarged figures come back soft** (Rimewater's frost giant: "too smooth, lost his pixellated look"). At 1.5x ask for 3-4 hard tones a surface and named small detail (rivets, plate edges, scratches), and check beside Aldric at the same zoom.
+- **Seen from behind, a couched lance is mostly hidden by the rider**: show the butt under the elbow and a thin pole to a tapered tip beside the helm, all on one line, no pennant (the owner's pick after two misses; Fable's fix).
+- **Glow for casts is drawn into the frames** (dithered halo, bright core, a 1-px warm or cool edge, a few motes) so it shows with Lighting effects off; draw.js `CAST_LIGHT` adds a real light when it is on.
+- **A push GitHub refuses with "missing necessary objects"** went through with `git -c protocol.version=0 push`.
