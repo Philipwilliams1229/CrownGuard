@@ -224,7 +224,7 @@ W.gallowscross = `
 1 ram, 44 sergeant + 1 chaplain
 64 crossbow > 34 cavalier
 52 sergeant + 1 magister, 30 crossbow
-22 gryphon
+19 gryphon
 1 ram, 102 levy + 2 magister, 26 crossbow
 52 sergeant + 3 chaplain | 38 cavalier
 142 levy + 2 magister, 38 crossbow
@@ -347,31 +347,31 @@ W.ir3 = `
 
 // 14. Coldwater: the whole army takes its turn at four bridges. Massed bows, and rams that nothing slows.
 W.coldwater = `
-26 levy + 1 magister, 8 crossbow
+22 levy + 1 magister, 6 crossbow
 22 crossbow
 20 cavalier, 30 levy
 20 sergeant + 2 chaplain
-9 gryphon | 24 levy
+6 gryphon | 26 levy
 56 levy + 1 magister, 32 crossbow
 34 cavalier
 38 sergeant + 1 magister > 54 levy
 84 crossbow + 1 chaplain
 130 levy + 2 magister
-11 gryphon > 26 cavalier
+8 gryphon > 26 cavalier
 50 sergeant + 3 chaplain, 40 crossbow
 96 levy + 1 magister | 96 levy + 1 magister
 92 cavalier
 1 ram, 116 levy + 2 magister, 58 crossbow
 76 sergeant + 2 magister
-16 gryphon | 34 crossbow
+12 gryphon | 34 crossbow
 44 cavalier, 1 ram, 62 levy + 1 magister, 1 ram, 62 levy + 1 magister, 36 crossbow
 258 levy + 2 magister + 3 chaplain
 146 crossbow > 72 cavalier
 1 ram, 76 sergeant + 1 magister + 2 chaplain, 1 ram, 126 levy + 1 magister
-22 gryphon
+19 gryphon
 76 cavalier | 76 sergeant + 3 chaplain
 1 ram, 68 levy + 1 magister, 1 ram, 68 levy + 1 magister, 1 ram, 46 levy, 68 crossbow
-44 cavalier, 1 ram, 90 levy + 2 magister, 1 ram, 44 sergeant + 1 magister + 2 chaplain, 48 crossbow | 14 gryphon`;
+40 cavalier, 1 ram, 80 levy + 2 magister, 40 crossbow | 1 ram, 40 sergeant + 1 magister + 2 chaplain | 8 gryphon`;
 
 // 15. The Citadel Gate: thirty waves at the King's own door, every company the army has, and the Lord Marshal last, behind a ram,
 // in the middle of his household plate: the ram holds them all to his pace, so his banner is over every one of them.

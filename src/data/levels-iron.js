@@ -87,13 +87,13 @@ export const IRON_LEVELS = [
       },
       {
         id: "coldwater", name: "Coldwater", realm: "coldwater",
-        window: { from: 10, to: 30, count: 25, waves: IW.coldwater, tough: 0.9 }, gold: 1350,
+        window: { from: 10, to: 30, count: 25, waves: IW.coldwater, tough: 0.88 }, gold: 1350,
         blurb: "Four bridges, and the siege rams take every one at a walk — nothing slows them, nothing stuns them. A boat moored where the waters meet watches both banks.",
       },
       // ...and the boss, thirty waves deep
       {
         id: "ir5", name: "The Citadel Gate", realm: "citadel", short: "The Citadel",
-        window: { from: 10, to: 34, count: 30, waves: IW.ir5, tough: 0.95, boss: true, heroes: 5 }, gold: 1250,
+        window: { from: 10, to: 34, count: 30, waves: IW.ir5, tough: 1.02, boss: true, heroes: 5 }, gold: 1250,
         blurb: "The last mile. The Lord Marshal's banner drives the army faster and harder — cut down the banner.",
       },
 ];
