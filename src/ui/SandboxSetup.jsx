@@ -68,7 +68,7 @@ const REALM_GROUPS = [
   { name: "The Free Realms", ids: ["proving", "greenwood", "frostfang", "mistmoor", "ember"] },
   ...CHAPTERS.map((ch) => ({ name: `${ch.numeral}. ${ch.name}`, ids: ch.levels.map((l) => l.realm).filter((id) => id !== "greenwood") })),
   // zone IV's test boards, for playtests before its campaign exists
-  { name: "IV. The Rimewater (preview)", ids: ["rimewatch", "rimefjord", "rimeriver", "rimedry"] },
+  { name: "The Rimewater (test boards)", ids: ["rimewatch", "rimefjord", "rimeriver", "rimedry"] },
 ].map((g) => ({ ...g, ids: g.ids.filter((id) => REALMS[id]) }));
 
 const TIERS = [

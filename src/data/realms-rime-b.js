@@ -2,7 +2,7 @@
 // Five of the chapter's fifteen boards (levels-rime.js), made with
 // rimeVariant (rime-ground.js); maps.js merges what this returns into REALMS.
 // Each keeps the WATER KIND the continent map shows for its level
-// (scripts/check-map-water.mjs): coast / river / ponds / dry, as noted.
+// (scripts/worldmap-check.mjs opt=west-c): coast / river / ponds / dry, as noted.
 // A coastal board marked LANDING beaches a longship mid-level: it needs a
 // `landings` entry (engine/rime.js) on its strand, beside the road.
 //

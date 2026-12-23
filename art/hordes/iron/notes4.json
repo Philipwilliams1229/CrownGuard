@@ -1,0 +1,96 @@
+{
+ "title": "Crownguard: the Iron Marches army, round 4: your Siege Ram",
+ "intro": "Your pick, design 2, with your three changes: <b>shorter</b> (about a quarter shorter), <b>bigger wheels</b> like design 1, and <b>steel plates on top</b> like design 5. Three takes, side by side with the design 2 and 5 you picked from.",
+ "lineup": {
+  "title": "The army, your picks",
+  "pics": [
+   [
+    "pass2/levy-A",
+    "Levy"
+   ],
+   [
+    "pass2/crossbow-A",
+    "Crossbowman"
+   ],
+   [
+    "pass2/sergeant-A",
+    "Knight-Sergeant"
+   ],
+   [
+    "pass2/chaplain-A",
+    "Battle Chaplain"
+   ],
+   [
+    "pass2/magister-A",
+    "Aegis Magister"
+   ],
+   [
+    "pass2/unhorsed-A",
+    "Unhorsed Knight"
+   ],
+   [
+    "pass2/unseated-A",
+    "Unseated Knight"
+   ],
+   [
+    "pass2/cavalier-A",
+    "Cavalier"
+   ],
+   [
+    "pass2/gryphon-3",
+    "Gryphon Knight"
+   ]
+  ]
+ },
+ "foes": [
+  {
+   "id": "ram",
+   "name": "What you picked from",
+   "role": "A magic siege engine wide as the whole road: nothing walks past it, so the army marches in its lee behind it. Can't be slowed or stunned, steel barely scratches it, magic hits it extra hard, traps hurt it. Tramples any soldier in its way (heroes survive one trample). Costs the castle 5 lives.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "showToday": false,
+   "extra": [
+    [
+     "pass3/ram-s2",
+     "2: the design you picked"
+    ],
+    [
+     "pass3/ram-s1",
+     "1: its bigger wheels"
+    ],
+    [
+     "pass3/ram-n2",
+     "5: its steel scale plates"
+    ]
+   ]
+  },
+  {
+   "id": "ram",
+   "name": "Design 2 with your changes",
+   "showToday": false,
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "pass4/ram-f1",
+     "A: steel scales edged in brass (closest to 5's plates)"
+    ],
+    [
+     "pass4/ram-e2",
+     "B: plain steel plates, no brass edging"
+    ],
+    [
+     "pass4/ram-c1",
+     "C: one big shell of scales like 5's, body a touch longer, wheels a little smaller"
+    ]
+   ],
+   "weakline": "A's brass edging is busy, and the grey plate over the ram's head is gone; B's plates read a bit like cobblestones; C's red sides show only as a skirt, and its wheels are bigger than design 2's but smaller than A's and B's"
+  }
+ ],
+ "ask": "Which one goes forward: A, B or C?"
+}

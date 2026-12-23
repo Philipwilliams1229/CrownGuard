@@ -101,6 +101,30 @@ import * as trollwarlord from "./fig-trollwarlord.js";
 import * as gryphonmarshal from "./fig-gryphonmarshal.js";
 import * as headnecro from "./fig-headnecro.js";
 import * as shieldmaiden from "./fig-shieldmaiden.js";
+import gw_goblin from "./newfoes/goblin.js";
+import gw_goblinBare from "./newfoes/goblinBare.js";
+import gw_orc from "./newfoes/orc.js";
+import gw_armored from "./newfoes/armored.js";
+import gw_troll from "./newfoes/troll.js";
+import gw_shaman from "./newfoes/shaman.js";
+import gw_hobgoblin from "./newfoes/hobgoblin.js";
+import gw_necro from "./newfoes/necro.js";
+import gw_wolf from "./newfoes/wolf.js";
+import gw_boarrider from "./newfoes/boarrider.js";
+import gw_bat from "./newfoes/bat.js";
+import ir_levy from "./newfoes/ir_levy.js";
+import ir_crossbow from "./newfoes/ir_crossbow.js";
+import ir_sergeant from "./newfoes/ir_sergeant.js";
+import ir_chaplain from "./newfoes/ir_chaplain.js";
+import ir_magister from "./newfoes/ir_magister.js";
+import ir_unhorsed from "./newfoes/ir_unhorsed.js";
+import ir_unseated from "./newfoes/ir_unseated.js";
+import ir_cavalier from "./newfoes/ir_cavalier.js";
+import ir_cavalierMount from "./newfoes/ir_cavalierMount.js";
+import ir_loosehorse from "./newfoes/ir_loosehorse.js";
+import ir_gryphon from "./newfoes/ir_gryphon.js";
+import ir_gryphonMount from "./newfoes/ir_gryphonMount.js";
+import ir_ram from "./newfoes/ir_ram.js";
 
 const mk = (NAME, mod) => ({ ...mod, NAME });
 // fig     the figure
@@ -308,6 +332,85 @@ Object.assign(NEW_HEROES, {
   retWatchman: sheetHero("watchman2", watchman2, { atk: "thrust", hit: 0.5, legacy: [0, 3, 6, 9] }),
   retApprentice: sheetHero("apprentice2", apprentice2, { atk: "cast", hit: 7 / 13, legacy: [6, 7, 9, 12] }),
 });
+// The Greenwood horde redone with PixelLab (owner, 2026-12-21: "put the horde in the game"; art/hordes/greenwood/PICKS.md,
+// art/briefs/pixellab-hordes.md): PixelLab's frames AS GENERATED (scripts/build-greenwood-horde.sh -> ./newfoes/<foe>.js),
+// side = south-east (mirrored facing left), front walking down, back walking up. They ride the same "New heroes" switch;
+// the old sculpted figure is each key's fallback. Each keeps its old stride (`per`), so feet and road agree as before.
+// `hit` is the blow's frame in the clip as played (scripts/build-pixellab-hero.mjs `order`); a cast with `once` plays its
+// clip ONCE across its window (enemies.js castFrame), its peak frame on the moment the engine acts. Left old: the raft
+// goblin, the dragon and the riderless boar (boarMount: no PixelLab drawing of the boar alone yet).
+const sheetFoe = (name, data, o) => {
+  const d = sheetHero(name, data, { hit: o.hit, legacy: o.legacy, atk: "attack" });
+  d.per = o.per; if (o.casts) d.casts = o.casts; if (o.fx === false) d.fx = false;
+  for (const c of o.casts || []) d.fig.CLIPS[c.clip].loop = true;   // (marchSheet's casts are "loops" to the old clipFrame; enemies.js plays a `once` cast by its window)
+  return d;
+};
+const blow = (h, n) => ({ hit: h / (n - 1), legacy: [0, Math.max(1, h - 2), h, Math.min(n - 1, h + 2)] });
+Object.assign(NEW_HEROES, {
+  goblin: sheetFoe("gw-goblin", gw_goblin, { ...blow(5, 10), per: 3.5 }),
+  goblinBare: sheetFoe("gw-goblinBare", gw_goblinBare, { ...blow(5, 10), per: 3.05 }),
+  orc: sheetFoe("gw-orc", gw_orc, { ...blow(5, 10), per: 4 }),
+  armored: sheetFoe("gw-armored", gw_armored, { ...blow(4, 10), per: 3.5 }),
+  troll: sheetFoe("gw-troll", gw_troll, { ...blow(5, 10), per: 3.6 }),
+  // the chant's peak (frame 5 of 10, a 1100 ms clip) lands on the heal
+  shaman: sheetFoe("gw-shaman", gw_shaman, { ...blow(3, 7), per: 2.4, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 611, hold: 489, once: true }] }),
+  // the horn: plant the banner, blow (frame 9 of 17 on the summons), pick it up again
+  hobgoblin: sheetFoe("gw-hobgoblin", gw_hobgoblin, { ...blow(3, 9), per: 3.5, casts: [{ clip: "horn", clock: "summonCd", every: "summonEvery", lead: 956, hold: 744, once: true }] }),
+  necro: sheetFoe("gw-necro", gw_necro, { ...blow(5, 9), per: 3, casts: [{ clip: "raise", clock: "raiseCd", every: "raiseEvery", lead: -1, hold: 1100, once: true }] }),
+  wolf: sheetFoe("gw-wolf", gw_wolf, { ...blow(4, 10), per: 3.4 }),
+  boarrider: sheetFoe("gw-boarrider", gw_boarrider, { ...blow(3, 8), per: 2.9 }),
+  bat: sheetFoe("gw-bat", gw_bat, { ...blow(4, 8), fx: false }),
+});
+// The Iron Marches army redone with PixelLab (owner, 2026-12-21: "approved iron marches"; art/hordes/iron/PICKS.md):
+// the same road (scripts/build-iron-horde.sh -> ./newfoes/ir_<foe>.js). The mounts and the ram are side-on pictures
+// ("east"); the riderless horse and gryphon (their death crumble) and the loose horse are one view only (side), shown
+// walking up and down too. The chaplain's chant and the magister's ward play once over their window like the shaman's.
+const sheetStill = (name, data, per) => { const d = sheetHero(name, data, { hit: 0.5, legacy: [0, 0, 0, 0], atk: "walk" }); if (per) d.per = per; return d; };
+Object.assign(NEW_HEROES, {
+  levy: sheetFoe("ir-levy", ir_levy, { ...blow(4, 6), per: 3.9 }),
+  crossbow: sheetFoe("ir-crossbow", ir_crossbow, { ...blow(5, 12), per: 4.0 }),
+  sergeant: sheetFoe("ir-sergeant", ir_sergeant, { ...blow(4, 8), per: 3.7 }),
+  // the chant's peak (frame 5 of 12, a 1400 ms clip) lands on the heal
+  chaplain: sheetFoe("ir-chaplain", ir_chaplain, { ...blow(4, 9), per: 3.5, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 636, hold: 764, once: true }] }),
+  // the ward: staff raised high at frame 4 of 11 (1300 ms) on the shield
+  magister: sheetFoe("ir-magister", ir_magister, { ...blow(4, 10), per: 3.15, casts: [{ clip: "ward", clock: "wardCd", every: "wardEvery", lead: 520, hold: 780, once: true }] }),
+  unhorsed: sheetFoe("ir-unhorsed", ir_unhorsed, { ...blow(5, 10), per: 3.4 }),
+  unseated: sheetFoe("ir-unseated", ir_unseated, { ...blow(5, 10), per: 3.6 }),
+  cavalier: sheetFoe("ir-cavalier", ir_cavalier, { ...blow(5, 12), per: 3.4 }),
+  cavalierMount: sheetStill("ir-cavalierMount", ir_cavalierMount, 3.4),
+  loosehorse: sheetStill("ir-loosehorse", ir_loosehorse, 5.0),
+  gryphon: sheetFoe("ir-gryphon", ir_gryphon, { ...blow(4, 10) }),
+  gryphonMount: sheetStill("ir-gryphonMount", ir_gryphonMount),
+  ram: sheetFoe("ir-ram", ir_ram, { ...blow(8, 12), per: 3.5 }),
+});
+// The Hollowfen horde redone with PixelLab (owner, 2026-12-21: "approved iron marches and hallowfen"; art/hordes/hollow/PICKS.md):
+// the same road as the Greenwood's above (scripts/build-hollow-horde.sh -> ./newfoes/hl_<foe>.js, art/hordes/hollow/game/*.json;
+// an attack's anchor is the walk's, moved to where its frame 0 overlays the walk: art/hordes/hollow/scripts/anchor.py).
+// The Barrow Archer's attack clip is its shoot (loose at frame 7 of 12; its arrow leaves the drawn bow: muzzles.js
+// "bonesheet"). The Gravecaller's toll swings the bell out at frame 6 of 10, on the summons. Left old: the Hollow King.
+import hl_skeleton from "./newfoes/hl_skeleton.js";
+import hl_ghoul from "./newfoes/hl_ghoul.js";
+import hl_bonearcher from "./newfoes/hl_bonearcher.js";
+import hl_wraith from "./newfoes/hl_wraith.js";
+import hl_wight from "./newfoes/hl_wight.js";
+import hl_ghast from "./newfoes/hl_ghast.js";
+import hl_crypt from "./newfoes/hl_crypt.js";
+import hl_gravecaller from "./newfoes/hl_gravecaller.js";
+import hl_amalgam from "./newfoes/hl_amalgam.js";
+Object.assign(NEW_HEROES, {
+  skeleton: sheetFoe("hl-skeleton", hl_skeleton, { ...blow(5, 10), per: 3.5 }),
+  ghoul: sheetFoe("hl-ghoul", hl_ghoul, { ...blow(5, 8), per: 3.35 }),
+  bonearcher: sheetFoe("hl-bonearcher", hl_bonearcher, { ...blow(7, 12), per: 3.7 }),
+  wraith: sheetFoe("hl-wraith", hl_wraith, { ...blow(6, 12) }),
+  wight: sheetFoe("hl-wight", hl_wight, { ...blow(5, 12) }),
+  ghast: sheetFoe("hl-ghast", hl_ghast, { ...blow(3, 12), per: 4.7 }),
+  crypt: sheetFoe("hl-crypt", hl_crypt, { ...blow(6, 12), per: 3.2 }),
+  gravecaller: sheetFoe("hl-gravecaller", hl_gravecaller, { ...blow(6, 10), per: 3.8, casts: [{ clip: "toll", clock: "summonCd", every: "summonEvery", lead: 667, hold: 333, once: true }] }),
+  amalgam: sheetFoe("hl-amalgam", hl_amalgam, { ...blow(5, 12), per: 2.8 }),
+});
+// the Blood Moon's eye glow (bloodmoon.js eyeSprite): eyes only in the head, as small spots, never the yellow test
+// (else the Gravecaller's teal hood rim, the Crypt Warden's runes and the Ghast's sores glowed red)
+for (const k of ["skeleton", "ghoul", "bonearcher", "wraith", "wight", "ghast", "crypt", "gravecaller", "amalgam"]) NEW_HEROES[k].eyes = { top: 0.3, spot: 3, loose: false };
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
 const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
 let heroStyle = null;
@@ -330,6 +433,18 @@ export const pixBox = (type) => { const { w, h, ox, oy } = PIX[type].fig.BOX; re
 
 const frac = (v) => v - Math.floor(v);
 // the walk sheet a marching foe wears just now: "walk", or a cast it is in the middle of
+// how far through a `once` cast's window a marcher is (0..1), or -1 when it is not casting one
+export const castFrame = (type, e, tms = 0) => {
+  for (const c of PIX[type].casts || []) {
+    if (!c.once) continue;
+    const cd = e[c.clock], every = e[c.every];
+    if (cd == null || !every || (e.silencedUntil || 0) > tms) continue;
+    const L = Math.max(0, c.lead), T = L + c.hold;
+    if (cd <= c.lead) return Math.min(1, (L - cd) / T);
+    if (every - cd < c.hold) return Math.min(1, (L + every - cd) / T);
+  }
+  return -1;
+};
 export const marchSheet = (type, e, tms = 0) => {
   for (const c of PIX[type].casts || []) {
     const cd = e[c.clock], every = e[c.every];

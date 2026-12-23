@@ -2,17 +2,15 @@
 // The chapter's levels in marching order (see campaign.js for what the
 // fields mean). Waypoints on the continent map live in mapLayout.js.
 //
-// Fifteen levels: seven twenty-wave levels to cross the border, seven of
-// twenty-five to push into the heartland, and a thirty-wave boss at the
-// Citadel (the four added 2026-10-03 take windows between their
-// neighbours'). Each one starts a war-wave deeper than the last, and the early `to`s climb gently so each Iron soldier still
-// arrives in the level that introduces him (crossbows and cavaliers on the
-// King's Road, gryphons at the Muster, rams at Ironford, chaplains at
-// Greyhelm). Levels added later (gallowscross, kestrel, coldwater,
+// The LAST chapter since 2026-12-21 (it was the second), marched in a new order: up from the fen
+// along the south shore, over to Kestrel Head's isle by boat, then right round the King's city to
+// its gate. Windows go by a level's PLACE on that road (seven of twenty waves, seven of twenty-five,
+// the thirty-wave boss; Kestrel Head keeps its twenty-five and its Gryphon Marshal, fifth now),
+// gold by place and board. Levels added later (gallowscross, kestrel, coldwater,
 // crowstair, and 2026-10's brinewick, ironmouth, wardenmoor, blackcliff)
 // have their realms in realms-iron.js.
 export const IRON_LEVELS = [
-      // seven twenty-wave levels to cross the border...
+      // up from the fen along the south shore, and over to the island...
       {
         id: "ir1", name: "The King's Road", realm: "kingsroad", short: "King's Road",
         window: { from: 1, to: 8, count: 20 }, gold: 400,
@@ -34,38 +32,39 @@ export const IRON_LEVELS = [
         blurb: "The Kingdom's salt-pans on the south shore. The road drops to the beach and runs the sea-dyke flat out, surf on one hand — half of every tower's reach lands in the sea. Moor a boat beside it.",
       },
       {
-        id: "ironmouth", name: "Ironmouth", realm: "ironmouth",
-        window: { from: 4, to: 14, count: 20 }, gold: 620,
-        blurb: "Where the Iron river opens to the sea. A battle on either bank, one long bridge between them, and on the span itself nowhere for a knight to stand — the rams cross it untouched.",
+        id: "kestrel", name: "Kestrel Head", realm: "kestrel", short: "Kestrel",
+        // the Gryphon Marshal's level (art/briefs/mini-bosses.md): he leads the last wave, Hale rides along
+        window: { from: 4, to: 16, count: 25, push: 1.2, heroes: { n: 2, with: "hale" },
+          lieut: { type: "gryphonmarshal", guard: [["gryphon", 4, 900]] } }, gold: 800,
+        weather: { kind: "storm", strength: 0.6 },
+        blurb: "Gryphons come in off the strait on the sea wind, high over every knight you post. Moor a boat off the beach, and bring magic to pull them down.",
+      },
+      // ...inland round the city's far side...
+      {
+        id: "blackcliff", name: "Blackcliff", realm: "blackcliff", labelAbove: true,
+        window: { from: 4, to: 15, count: 20 }, gold: 800,
+        blurb: "Black sea-cliffs where the gryphons nest. The road rings a deep cove: inside it there's only a ledge of cliff-top to build on, but a boat in the cove reaches every side.",
       },
       {
+        id: "undercliff", name: "Undercliff", realm: "undercliff",
+        window: { from: 5, to: 17, count: 20 }, gold: 950,
+        blurb: "A shelf of road folded twice under the mountain. Your towers watch three lanes at once — and the Kingdom fills all three.",
+      },
+      {
+        id: "ironmouth", name: "Ironmouth", realm: "ironmouth",
+        window: { from: 6, to: 20, count: 20 }, gold: 800,
+        blurb: "Where the Iron river comes down to the King's city. A battle on either bank, one long bridge between them, and on the span itself nowhere for a knight to stand — the rams cross it untouched.",
+      },
+      // ...the second half, twenty-five waves each, right round the walls...
+      {
         id: "gallowscross", name: "Gallows Cross", realm: "gallowscross", short: "Gallows",
-        window: { from: 4, to: 15, count: 20 }, gold: 640,
+        window: { from: 7, to: 22, count: 25 }, gold: 850,
         blurb: "Knight-sergeants in plate, and frost won't slow them. The road loops back through its own crossroads — build at the cross and make them pay twice.",
       },
       {
-        id: "ir3", name: "Ironford", realm: "ironford",
-        window: { from: 5, to: 17, count: 20 }, gold: 850,
-        blurb: "The river eats half your ground, cavaliers ride the first blocker down, and the siege rams come through the ford anyway.",
-      },
-      // ...seven of twenty-five into the heartland...
-      {
-        id: "kestrel", name: "Kestrel Head", realm: "kestrel", short: "Kestrel",
-        // the Gryphon Marshal's level (art/briefs/mini-bosses.md): he leads the last wave, Hale rides along
-        window: { from: 6, to: 20, count: 25, push: 1.2, heroes: { n: 2, with: "hale" },
-          lieut: { type: "gryphonmarshal", guard: [["gryphon", 4, 900]] } }, gold: 960,
-        weather: { kind: "storm", strength: 0.9 },
-        blurb: "Gryphons come in off the strait on the sea wind, high over every knight you post. Moor a boat off the beach, and bring magic to pull them down.",
-      },
-      {
         id: "ir4", name: "Greyhelm Pass", realm: "greyhelm", short: "Greyhelm",
-        window: { from: 7, to: 22, count: 25 }, gold: 800,
+        window: { from: 8, to: 25, count: 25 }, gold: 900,
         blurb: "Chaplains walk inside the column mending everyone near them, so chip damage means nothing. Burst the column down faster than they can pray — or kill the chaplain first.",
-      },
-      {
-        id: "coldwater", name: "Coldwater", realm: "coldwater",
-        window: { from: 8, to: 25, count: 25 }, gold: 1040,
-        blurb: "Four bridges, and the siege rams take every one at a walk — nothing slows them, nothing stuns them. A boat moored where the waters meet watches both banks.",
       },
       {
         id: "crowstair", name: "Crowstair", realm: "crowstair",
@@ -78,19 +77,19 @@ export const IRON_LEVELS = [
         blurb: "The bare moor where the wardens drill. The road runs down the moor and straight back up at a gallop; only the strip between sees both lanes, and the old ruined wall runs right through it.",
       },
       {
-        id: "blackcliff", name: "Blackcliff", realm: "blackcliff", labelAbove: true,
+        id: "ir3", name: "Ironford", realm: "ironford",
         window: { from: 9, to: 29, count: 25 }, gold: 1350,
-        blurb: "Black sea-cliffs where the gryphons nest. The road rings a deep cove: inside it there's only a ledge of cliff-top to build on, but a boat in the cove reaches every side.",
+        blurb: "The river eats half your ground, cavaliers ride the first blocker down, and the siege rams come through the ford anyway.",
       },
       {
-        id: "undercliff", name: "Undercliff", realm: "undercliff",
-        window: { from: 9, to: 30, count: 25 }, gold: 1600,
-        blurb: "A shelf of road folded twice under the mountain. Your towers watch three lanes at once — and the Kingdom fills all three.",
+        id: "coldwater", name: "Coldwater", realm: "coldwater",
+        window: { from: 9, to: 30, count: 25 }, gold: 1350,
+        blurb: "Four bridges, and the siege rams take every one at a walk — nothing slows them, nothing stuns them. A boat moored where the waters meet watches both banks.",
       },
       // ...and the boss, thirty waves deep
       {
         id: "ir5", name: "The Citadel Gate", realm: "citadel", short: "The Citadel",
-        window: { from: 10, to: 34, count: 30, boss: true, heroes: 3 }, gold: 1250,
+        window: { from: 10, to: 34, count: 30, boss: true, heroes: 5 }, gold: 1250,
         blurb: "The last mile. The Lord Marshal's banner drives the army faster and harder — cut down the banner.",
       },
 ];

@@ -9,7 +9,7 @@ import { isBoardView } from "./view.js";
 import { REALM } from "../data/maps.js";
 import { ASSASSIN_PALS } from "../sprites/sprites.js";
 import { hasRig, rigDef, drawRig, rigFrame } from "./rigs.js";
-import { hasClip, atkFrac, walkByGait, walkByTime, marchSheet, vertSheet, PIX, pixRec, isViewSheet, RETINUE_KEY, newHeroesOn } from "./pix/pixrigs.js";
+import { hasClip, atkFrac, walkByGait, walkByTime, marchSheet, castFrame, vertSheet, PIX, pixRec, isViewSheet, RETINUE_KEY, newHeroesOn } from "./pix/pixrigs.js";
 const retinueKey = (rig) => RETINUE_KEY[rig] || rig;   // a hero's follower wears its own figure (pixrigs.js)
 import { vertOf, turnOf, drawTurned } from "./march.js";
 import { skiffGunPose, skiffRowFrame, skiffBlade, skiffBob, SKIFF_LIFT } from "./rigs-skiff.js";
@@ -186,7 +186,8 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   const strain = e.pinUntil > tms ? 0.5 : 0;
   // (a flier drawn from the front and behind, e.g. the dragon and the gryphon, shows them flying down / up the screen too)
   const viewed = !!PIX[skin]?.views;
-  if (rsheet === "walk") { pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id); if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), (airborne && !viewed) || e.swimming ? 0 : heading); }
+  if (rsheet === "walk") { pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id); if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), (airborne && !viewed) || e.swimming ? 0 : heading);
+    const cf = castFrame(skin, e, tms); if (cf >= 0) { ps = "clip:" + marchSheet(skin, e, tms); pf = cf; } }   // a sheet foe's cast plays once across its window
   else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
   // a foe archer's bow or crossbow turns to its last mark (engine: e.aimDeg, aim.js)
   const aim = e.rangedAtk && e.aimDeg ? e.aimDeg : 0;

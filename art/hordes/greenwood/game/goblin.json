@@ -1,0 +1,25 @@
+{
+ "base": "art/hordes/greenwood/frames/goblin",
+ "note": "Game clips for the Greenwood horde (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north.",
+ "clips": {
+  "walk": {
+   "dir": "walk/south-east",
+   "ms": 720,
+   "anchor": "cycle"
+  },
+  "front": {
+   "dir": "walk/south",
+   "ms": 720,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "walk/north",
+   "ms": 720,
+   "anchor": "mass"
+  },
+  "attack": {
+   "dir": "attack/south-east",
+   "ms": 800
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "uploads": {"today-gryphon-88": "upload:12ca6583-1859-4fd8-b9b3-30de9ad4a0d2", "unseated-A-crop 34x51": "upload:210987e5-08a5-4bd8-b5f6-6d5f33cb2081", "gryphon-A-fix": "upload:7bd4ca38-8907-4d17-bdee-c136cd465089", "ram-A": "upload:7b053ee8-99a4-4936-8bbc-65ee758688cd", "levy-A style": "upload:804eb150-d80d-49e0-aab8-7677728f34da"},
+ "gryphon-1": {"job_id": "6cc0733d-36f9-487f-a276-eade4983a7a6", "image_id": "353901ab-0d17-505c-a97e-6e03f85034fc", "tool": "edit_image_pro_flash reference", "source": "today/gryphon.png centred on 88x88", "reference": "unseated-A crop", "canvas": [88,88], "cost": 5},
+ "gryphon-2": {"job_id": "9d070902-b443-4f21-ab27-6595e1143dec", "image_id": "21497db6-86bd-5857-a598-b80a7240b20c", "tool": "edit_image_pro_flash reference", "source": "pass1/gryphon-A-fix.png", "reference": "unseated-A crop", "canvas": [88,88], "cost": 5, "script": "plume replaced by unseated-A's plume pixels (gryphon-2-plumefix.png)"},
+ "gryphon-3-alt": {"job_id": "20d0b8f9-de91-45a2-955b-7a96cf3da500", "image_id": "8650f461-f7c1-5f4e-9a7e-a325fcb74d4a", "tool": "create_image_pro_flash", "style": "unseated-A crop", "canvas": [88,88], "seed": 0, "cost": 5},
+ "gryphon-3": {"job_id": "a50dfad4-78d3-458f-9307-86d60bb3b1bd", "image_id": "12636ddf-9494-5ec7-bc40-6b759447f9f9", "tool": "create_image_pro_flash", "style": "unseated-A crop", "canvas": [96,88], "seed": 7, "cost": 5},
+ "ram-1": {"job_id": "03379dfd-20be-482a-9ba8-ae550d9fd8fb", "image_id": "d3545e83-9119-5307-998c-72ecafd3371d", "tool": "create_image_pro_flash", "style": "ram-A", "canvas": [200,108], "cost": 6},
+ "ram-2": {"job_id": "4ce6a5ff-1f4e-4742-96d0-731465b0cfcd", "image_id": "46eec320-a369-5f7a-9041-4ea94c11a494", "tool": "create_image_pro_flash", "style": "ram-A", "canvas": [200,108], "cost": 6, "note": "asked for a turtle-shell hull, came back a hide shed like ram-1"},
+ "ram-3-alt": {"job_id": "e0f2eb2f-0fa2-4661-a601-31caa94af907", "image_id": "4daa7abd-cd22-565f-bffe-0e84f6187e36", "tool": "create_image_pro_flash", "style": "levy-A", "canvas": [200,108], "seed": 0, "cost": 6, "note": "too short (110 long)"},
+ "ram-3": {"job_id": "3aefc402-df34-44ce-bbcc-3edde7a8651b", "image_id": "f525b252-7a1b-5775-b192-11d7504b7ef3", "tool": "create_image_pro_flash", "style": "levy-A", "canvas": [200,108], "seed": 11, "cost": 6, "script": "cross marks on the shields erased (ram-3-nocross.png)"},
+ "army_recolour": "army.py masked: red kept only in connected red regions (gryphons >=20 px, sat>0.5; rams >=12 px), gold only on bright brass (rams) / none (gryphons). Scripts in the scratchpad r2/ (armymask.py, plume.py, nocross.py).",
+ "total_generations": 44
+}

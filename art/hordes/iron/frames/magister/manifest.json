@@ -1,0 +1,35 @@
+{
+ "character_id": "aa591416-a276-4460-8484-e991d7acae09",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 900,
+   "group": "75b4d286-d9ae-4ad8-b4e1-1fbabe7ba866",
+   "count": 8,
+   "note": "skeleton-v3 walk energy 0.9. North frames 4,5: staff column patched from frame 6 (the generator turned the staff edge-on); originals in orig_north/"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "634f7817-600b-40f0-a62e-d462f46c4933",
+   "hit": 4,
+   "count": 10,
+   "note": "skeleton-v3 chop energy 1.0: staff wound up overhead (0-3), thrust forward (4-7), back to upright (8-9)"
+  },
+  "ward": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1300,
+   "count": 11,
+   "note": "BUILT BY SCRIPT from the attack's frames [9,0,1,2,3,3,3,2,1,0,9]: staff raised high with the crystal overhead, held, lowered. The pixminimax ward (kept as raw/ward_rejected_pixminimax, group 383a21c2-e559-4ab6-a30a-2d13e81efe50) never raised the staff. The shield lands about frame 4."
+  }
+ },
+ "note": "army.py (default) applied to every frame, matches pass2/magister-A.png reds and brass"
+}

@@ -1,0 +1,42 @@
+{
+ "levy": {
+  "name": "Levy",
+  "weak": "in the drawn-back beat the red pennant is lost against the red shield"
+ },
+ "crossbow": {
+  "name": "Crossbowman",
+  "weak": "toward us his legs barely move; the recoil of the shot is small; his scarf flips up for a few frames"
+ },
+ "sergeant": {
+  "name": "Knight-Sergeant",
+  "weak": "the tower on his shield reads as a T; after the blow the shield sits a little flat against him"
+ },
+ "chaplain": {
+  "name": "Battle Chaplain",
+  "weak": "the lantern swings wide on some steps; the mace swing bends him low"
+ },
+ "magister": {
+  "name": "Aegis Magister",
+  "weak": "walking, the staff is held out beside him rather than in front as in the picture; the shield spell reuses his strike's raised-staff frames"
+ },
+ "unhorsed": {
+  "name": "Unhorsed Knight",
+  "weak": "the sword is faint while he winds up; the cape flares out like a flag in the blow"
+ },
+ "unseated": {
+  "name": "Unseated Knight",
+  "weak": "the plume shows as a bright orange tick toward us and away"
+ },
+ "cavalier": {
+  "name": "Cavalier",
+  "weak": "toward us the lance comes from under his shoulder; his short red cape streams out though the picture barely shows one; in the thrust's wind-up the horse's head goes a lighter grey"
+ },
+ "gryphon": {
+  "name": "Gryphon Knight",
+  "weak": "the wind-up is one held pose, so the thrust starts abruptly; the lance grows a little in the thrust; toward us and away the spread wings make it look bigger than from the side"
+ },
+ "ram": {
+  "name": "Siege Ram",
+  "weak": "the battering stroke slides the whole machine back and forward (its head is fixed to it); the crystal flares bright for two frames toward us and away"
+ }
+}

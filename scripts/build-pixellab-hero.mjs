@@ -9,6 +9,12 @@
 //   ms    the clip's length (keep the old figure's, so the engine's timing is untouched)
 //   ox/oy the feet's anchor on the canvas; left out, read off frame 0 (the middle of the lowest body rows, the row under them)
 //   anchor "cycle": read the anchor off every frame and average it (walks)
+//   anchor "mass": as "cycle" for the ground line, but x = the middle of the figure's weight over every frame (a figure
+//          seen from the front or behind, whose lowest pixel may be a dragged club or a tail rather than the feet)
+//   order  [i, ...]: play the folder's frames in this order (repeats and skips allowed); left out, file order
+// A foe (the hordes redone with PixelLab, art/briefs/pixellab-hordes.md) uses the same road with two flags:
+//   node scripts/build-pixellab-hero.mjs <name> --manifest <file.json> --out <src module>
+// the manifest's `dir`s then read relative to its own `base` (relative to the repo root).
 // Lighting maps (scripts/hero-normals.mjs) are embedded as for the other heroes, from art/heroes/normals/<hero>/<clip>.png.
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -16,15 +22,20 @@ import { magick } from "./lib/magick.mjs";
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const { encodeNormals, readRGBA, stripFile } = await import(ROOT + "/scripts/hero-normals.mjs");
 const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+,-/:;<=>?@[]^_{|}~" + Array.from({ length: 0x800 - 0xc0 }, (_, i) => String.fromCharCode(0xc0 + i)).filter((c) => c !== "×" && c !== "÷").join("");
-const hero = process.argv[2];
-if (!hero) { console.error("usage: node scripts/build-pixellab-hero.mjs <hero>"); process.exit(2); }
-const BASE = `${ROOT}/art/heroes/${hero}-pixellab`, M = JSON.parse(fs.readFileSync(BASE + "/manifest.json", "utf8"));
+const argv = process.argv.slice(2), flag = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
+const hero = argv[0];
+if (!hero || hero.startsWith("--")) { console.error("usage: node scripts/build-pixellab-hero.mjs <hero> [--manifest <file> --out <module>]"); process.exit(2); }
+const MFILE = flag("--manifest") ? `${ROOT}/${flag("--manifest")}` : `${ROOT}/art/heroes/${hero}-pixellab/manifest.json`;
+const M = JSON.parse(fs.readFileSync(MFILE, "utf8"));
+const BASE = M.base ? `${ROOT}/${M.base}` : MFILE.replace(/\/[^/]*$/, "");
+const OUT = flag("--out") ? `${ROOT}/${flag("--out")}` : `${ROOT}/src/render/pix/newheroes/${hero}.js`;
 const png = (f) => { const [w, h] = magick(["identify", "-format", "%w %h", f]).toString().split(" ").map(Number); return { w, h, d: magick([f, "-depth", "8", "rgba:-"], { maxBuffer: 1 << 26 }) }; };
 const hex = (d, q) => "#" + [0, 1, 2].map((k) => d[q + k].toString(16).padStart(2, "0")).join("");
 const pal = [], idx = new Map(), letter = (c) => { if (!idx.has(c)) { if (pal.length >= ALPHA.length) throw new Error("too many colours"); idx.set(c, ALPHA[pal.length]); pal.push(c); } return idx.get(c); };
 const clips = {}, fxLetters = new Set();
 for (const [name, c] of Object.entries(M.clips)) {
-  const dir = `${BASE}/${c.dir}`, files = fs.readdirSync(dir).filter((f) => /^frame_\d+\.png$/.test(f)).sort();
+  const dir = `${BASE}/${c.dir}`, all = fs.readdirSync(dir).filter((f) => /^frame_\d+\.png$/.test(f)).sort();
+  const files = c.order ? c.order.map((i) => { if (!all[i]) throw new Error(`${name}: no frame ${i}`); return all[i]; }) : all;
   const fr = files.map((f) => png(`${dir}/${f}`)), W = fr[0].w, H = fr[0].h;
   if (fr.some((f) => f.w !== W || f.h !== H)) throw new Error(`${name}: frames differ in size`);
   const on = (f, x, y) => f.d[(y * W + x) * 4 + 3] >= 128;
@@ -37,8 +48,9 @@ for (const [name, c] of Object.entries(M.clips)) {
     let sx = 0, n = 0; for (let y = gy - 2; y <= gy; y++) for (let x = 0; x < W; x++) if (on(f, x, y)) { sx += x + 0.5; n++; }
     return [sx / n, gy + 1];
   };
-  const ft = c.anchor === "cycle" ? fr.map(feet) : [feet(fr[0])];
-  const ox = c.ox ?? ft.reduce((a, p) => a + p[0], 0) / ft.length, oy = c.oy ?? Math.max(...ft.map((p) => p[1]));
+  const ft = c.anchor === "cycle" || c.anchor === "mass" ? fr.map(feet) : [feet(fr[0])];
+  const mass = (f) => { let sx = 0, n = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on(f, x, y)) { sx += x + 0.5; n++; } return sx / n; };
+  const ox = c.ox ?? (c.anchor === "mass" ? fr.reduce((a, f) => a + mass(f), 0) / fr.length : ft.reduce((a, p) => a + p[0], 0) / ft.length), oy = c.oy ?? Math.max(...ft.map((p) => p[1]));
   y1 = Math.max(y1, Math.ceil(oy) - 1);
   const w = x1 - x0 + 1, h = y1 - y0 + 1;
   const isFx = (fi, x, y) => (c.fx || []).some(([fx, fy, fw, fh, only]) => x >= fx && x < fx + fw && y >= fy && y < fy + fh && (!only || only.includes(fi)));
@@ -66,6 +78,7 @@ for (const [name, c] of Object.entries(clips)) {
   normals[name] = enc.frames;
 }
 if (Object.keys(normals).length) data.normals = normals;
-const out = `// GENERATED by scripts/build-pixellab-hero.mjs from art/heroes/${hero}-pixellab/: do not edit by hand.\nexport default ${JSON.stringify(data)};\n`;
-fs.writeFileSync(`${ROOT}/src/render/pix/newheroes/${hero}.js`, out);
+const out = `// GENERATED by scripts/build-pixellab-hero.mjs from ${flag("--manifest") ? MFILE.slice(ROOT.length + 1) : `art/heroes/${hero}-pixellab/`}: do not edit by hand.\nexport default ${JSON.stringify(data)};\n`;
+fs.mkdirSync(OUT.replace(/\/[^/]*$/, ""), { recursive: true });
+fs.writeFileSync(OUT, out);
 console.log(hero, (out.length / 1024).toFixed(0) + " KB,", pal.length, "colours;", Object.entries(clips).map(([k, c]) => `${k} ${c.frames.length}f ${c.w}x${c.h} @${c.ox.toFixed(1)},${c.oy}`).join("; "), data.normals ? "; lit: " + Object.keys(data.normals).join(",") : "");

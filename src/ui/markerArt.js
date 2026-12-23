@@ -2,15 +2,16 @@
 // The campaign map's waypoint markers, sculpted pixel by pixel like the star (starArt.js) and drawn
 // crisp in the map's SVG overlay (CampaignMap.jsx), at the stars' density (MARK_SC art px a map unit):
 // a won level's swallowtail flag (the owner's pick B, 2026-11-26) and the shield on a post that marks a
-// level still to fight (a sword when open, a skull for a boss, a padlock while locked). Lit from the
+// level still to fight (a crown when open, a skull for a boss, a padlock while locked). Lit from the
 // upper left; a one-pixel tinted outline per part. Pure: each returns { w, h, ax, ay, px } (rows of
 // colours or null; ax / ay the foot of the post), cached.
 
 export const MARK_SC = 15 / 6.2;   // art px a map unit, as the map's stars
 const SHIELD_SC = 2.1;              // the shield a little coarser, to stand as wide as the old one
 
-const RED = ["#3e1420", "#5a2030", "#7a3440", "#94424e", "#a8505c", "#c46a70", "#dc8a88"];
-const RED_INK = "#2e0e18";
+// the crown's royal blue: Sir Aldric's own (art/heroes/aldric-pixellab; owner, 2026-12-21: blue is "our good guys color")
+const BLUE = ["#132346", "#182b53", "#1f396b", "#26447e", "#2f549b", "#3f6abb", "#6a92d8"];
+const BLUE_INK = "#0c1428";
 const GOLD = ["#4a2c10", "#6e4a18", "#93681f", "#b8902e", "#d8b34a", "#f0d27a", "#fff3d2"];
 const GOLD_INK = "#3a200c";
 const WOOD = ["#3e2816", "#5e4026", "#84603a", "#a87c4c", "#c49a64"];
@@ -106,16 +107,21 @@ function plinth(g, x0, x1, y0, y1) {
   put(g, x0 + Math.round((x1 - x0) * 0.62), y0 + 2, STONE[1], "stone");   // a chip
 }
 
-// ---- the crown on the flag ----
+// ---- the crown ----
+// the one on Aldric's shield: three tall points, the middle one tallest, on a band
 const CROWN = [
-  "x...x...x",
-  "xx.xxx.xx",
-  "xxxxxxxxx",
-  "xxxxxxxxx",
-  "x.x.x.x.x",
+  ".....x.....",
+  "x....x....x",
+  "xx..xxx..xx",
+  "xxx.xxx.xxx",
+  "xxxxxxxxxxx",
+  "xxxxxxxxxxx",
+  "ddddddddddd",
+  "xxxxxxxxxxx",
 ];
+const gild = (ch, i, j, w, h) => (ch === "d" ? GOLD[1] : j === h - 1 ? GOLD[2] : i + j < w * 0.55 ? GOLD[5] : i > w * 0.72 ? GOLD[3] : GOLD[4]);
 
-// The won level's flag: a swallowtail in the ribbons' red, gold edged, a gold crown on it.
+// The won level's flag: a swallowtail in the crown's royal blue, gold edged, a gold crown on it.
 // style: 1 sculpted (still), 2 waving (frames 0..FLAG_FRAMES-1), 3 grand (fringe, cord and tassel,
 // a spear-point finial, a stepped plinth). frame: the wave's phase.
 export const FLAG_FRAMES = 6;
@@ -142,19 +148,19 @@ export function flagPixels(style = 1, frame = 0) {
       // light: the folds facing left catch the sun, the top of the cloth a little more
       const s = clamp(dz * 0.9 + 0.62 - v * 0.35 - ((x - x0) / (x1 - x0)) * 0.12, -1, 1);
       const edge = v < 0.14 || v > 0.86;
-      put(g, x, y, edge ? tone(GOLD, s + 0.1, 2) : tone(RED, s, 1), edge ? "gold" : "cloth");
+      put(g, x, y, edge ? tone(GOLD, s + 0.1, 2) : tone(BLUE, s, 1), edge ? "gold" : "cloth");
     }
   }
   // the crown, carried by the wave
-  const cx0 = x0 + 5;
+  const cx0 = x0 + 3;
   CROWN.forEach((row, j) => [...row].forEach((ch2, i) => {
-    if (ch2 !== "x") return;
-    const x = cx0 + i, y = Math.round(top + 4.5 + j + wave(x + 0.5));
-    put(g, x, y, j <= 1 ? (i < 4 ? GOLD[5] : GOLD[4]) : j === 4 ? GOLD[2] : i < 3 ? GOLD[5] : GOLD[4], "crown");
+    if (ch2 === ".") return;
+    const x = cx0 + i;
+    put(g, x, Math.round(top + 3.4 + j + wave(x + 0.5)), gild(ch2, i, j, 11, 8), "crown");
   }));
-  seam(g, "cloth", "crown", RED[1]);
+  seam(g, "cloth", "crown", BLUE[0]);
   // the hoist's binding: the cloth wraps the post
-  for (let y = top; y < top + ch; y++) if (g.px[y][x0]) put(g, x0, y, y % 3 === 0 ? GOLD[3] : RED[2], "cloth");
+  for (let y = top; y < top + ch; y++) if (g.px[y][x0]) put(g, x0, y, y % 3 === 0 ? GOLD[3] : BLUE[2], "cloth");
   // the post, its finial and its foot
   post(g, PX, grand ? 5 : 4, foot - 3);
   if (grand) {
@@ -176,14 +182,14 @@ export function flagPixels(style = 1, frame = 0) {
     ball(g, PX + 1.5, 3, 2.6, GOLD, "gold");
     plinth(g, PX - 4, PX + 8, foot - 4, foot);
   }
-  outline(g, { cloth: RED_INK, gold: GOLD_INK, crown: GOLD_INK, fringe: GOLD_INK, cord: GOLD_INK, wood: WOOD_INK, stone: STONE_INK, steel: "#2a2e38" });
+  outline(g, { cloth: BLUE_INK, gold: GOLD_INK, crown: GOLD_INK, fringe: GOLD_INK, cord: GOLD_INK, wood: WOOD_INK, stone: STONE_INK, steel: "#2a2e38" });
   const res = { w: W, h: H, ax: PX + 1.5, ay: foot, sc: MARK_SC, px: g.px };
   FCACHE.set(key, res);
   return res;
 }
 
 // ---- the shield on a post: a level still to fight ----
-// kind: "open" (a sword), "boss" (a skull), "shut" (a padlock), "bossShut". style 3 adds gold studs.
+// kind: "open" (the crown), "boss" (a skull), "shut" (a padlock), "bossShut". style 3 adds gold studs.
 const SCACHE = new Map();
 export function shieldPixels(style = 1, kind = "open") {
   const key = `${style}|${kind}`;
@@ -197,7 +203,7 @@ export function shieldPixels(style = 1, kind = "open") {
   pts.push([L, T], [R, T], [R, S]);
   for (let i = 1; i <= 12; i++) { const t = i / 12; pts.push([R - (R - cx) * (1 - Math.cos(t * Math.PI / 2)), S + (B - S) * Math.sin(t * Math.PI / 2)]); }
   for (let i = 11; i >= 0; i--) { const t = i / 12; pts.push([L + (cx - L) * (1 - Math.cos(t * Math.PI / 2)), S + (B - S) * Math.sin(t * Math.PI / 2)]); }
-  const rimRamp = lit ? GOLD : SLATE, field = !lit ? SLATE : boss ? DUSK : RED;
+  const rimRamp = lit ? GOLD : SLATE, field = !lit ? SLATE : boss ? DUSK : BLUE;
   const rimW = style === 3 ? 3 : 2.2;
   // the post first, behind
   post(g, cx - 1, 28, foot - 2);
@@ -234,12 +240,8 @@ export function shieldPixels(style = 1, kind = "open") {
     for (const [ex, ey] of [[cx - 4, 13], [cx - 3, 13], [cx - 4, 14], [cx - 3, 14], [cx + 1, 13], [cx + 2, 13], [cx + 1, 14], [cx + 2, 14], [cx, 17], [cx - 1, 17]]) put(g, ex, ey, hole, "charge");
     for (const tx of [cx - 3, cx - 1, cx + 1]) put(g, tx, 21, hole, "charge");
   } else if (lit) {
-    // a sword, point down: a lit blade, a gold cross-guard and pommel
-    for (let y = 9; y < 27; y++) { put(g, cx - 1, y, STEEL[4], "charge"); put(g, cx, y, STEEL[2], "charge"); }
-    put(g, cx - 1, 27, STEEL[3], "charge"); put(g, cx, 27, STEEL[1], "charge"); put(g, cx - 1, 28, STEEL[2], "charge");
-    for (let x = cx - 5; x <= cx + 4; x++) { put(g, x, 8, x < cx ? GOLD[5] : GOLD[4], "charge"); put(g, x, 9, GOLD[2], "charge"); }
-    for (let y = 5; y < 8; y++) { put(g, cx - 1, y, WOOD[3], "charge"); put(g, cx, y, WOOD[1], "charge"); }
-    ball(g, cx - 0.0, 4.3, 1.7, GOLD, "charge");
+    // the crown (it was a sword until 2026-12-21)
+    CROWN.forEach((row, j) => [...row].forEach((ch2, i) => { if (ch2 !== ".") put(g, cx - 6 + i, 11 + j, gild(ch2, i, j, 11, 8), "charge"); }));
   } else {
     // a padlock
     const lock = ["#4a4656", "#625e6e", "#7e7a88", "#9a96a2", "#b4b0bc"];
@@ -249,7 +251,7 @@ export function shieldPixels(style = 1, kind = "open") {
     for (let y = 17; y < 21; y++) { put(g, cx - 1, y, "#1c1a22", "charge"); put(g, cx, y, y === 17 ? "#1c1a22" : lock[1], "charge"); }
   }
   seam(g, "field", "charge", field[0]);
-  outline(g, { rim: lit ? GOLD_INK : SLATE_INK, field: lit ? (boss ? DUSK_INK : RED_INK) : SLATE_INK, wood: WOOD_INK, stone: STONE_INK, charge: "#1e1620" });
+  outline(g, { rim: lit ? GOLD_INK : SLATE_INK, field: lit ? (boss ? DUSK_INK : BLUE_INK) : SLATE_INK, wood: WOOD_INK, stone: STONE_INK, charge: "#1e1620" });
   const res = { w: W, h: H, ax: cx, ay: foot, sc: SHIELD_SC, px: g.px };
   SCACHE.set(key, res);
   return res;

@@ -1,0 +1,24 @@
+{
+ "wraith-r2-1": {
+  "character_id": "1e8fa5db-53a6-4784-bd07-12ce555c3598",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 42,
+  "cost": 6,
+  "style_image": "upload:dc299229-493e-435b-87d2-855247b9ac48 (wraith-A)",
+  "prompt": "A drowned wraith, a shroud with NO feet hovering clear above the ground: the cloth is faded washed-out PURPLE (muted violet-grey, lighter than the hood), a deep hood a step lighter purple whose dark inner socket holds two bright glowing flame-teal eyes, one long grey arm with a clearly separate clawed hand reaching forward away from the body, the shroud streaming back into ragged tatters with rents, a rusty iron chain made of clearly visible dark iron links wound across the body, wisps of mist for a hem. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "wraith-r2-1b": {
+  "character_id": "0aec2920-05bf-4809-891f-5f5cd86e3e68",
+  "canvas": [
+   48,
+   48
+  ],
+  "height": 40,
+  "cost": 6,
+  "style_image": "same",
+  "prompt": "A drowned wraith floating with NO feet, clear gap above ground: faded violet-purple shroud, a hood with a deep black socket in which two BRIGHT glowing flame-teal eyes shine clearly, one long thin grey arm stretched straight out forward to the right with a big clawed hand held far from the body, a dark grey iron chain with distinct links hanging across the chest, shroud streaming back in ragged tatters, mist wisps at the hem. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ }
+}

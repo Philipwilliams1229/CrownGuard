@@ -1,0 +1,27 @@
+{
+ "base": "art/hordes/hollow/frames/ghoul",
+ "note": "Game clips for the Hollowfen horde (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north. The attack clip of the Barrow Archer is its shoot.",
+ "clips": {
+  "walk": {
+   "dir": "run/south-east",
+   "ms": 700,
+   "anchor": "cycle"
+  },
+  "front": {
+   "dir": "run/south",
+   "ms": 700,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "run/north",
+   "ms": 700,
+   "anchor": "mass"
+  },
+  "attack": {
+   "dir": "attack/south-east",
+   "ms": 800,
+   "ox": 28.53,
+   "oy": 49
+  }
+ }
+}

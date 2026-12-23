@@ -16,6 +16,7 @@ import { prefs, setPrefs, onPrefs } from "../data/prefs.js";
 import { makeSaveCode, readSaveCode, restoreSave, eraseAll } from "../data/backup.js";
 import { resetProgress } from "../data/campaign.js";
 import { crashReport, crashCount, clearCrashes } from "../native/crashlog.js";
+import { offlineStatus, onOffline } from "../native/offline.js";
 import "./hud/hud.css";
 import "./hud/sandbox.css";
 
@@ -32,6 +33,35 @@ function Switch({ label, on, onFlip, children }) {
       </button>
       <div style={note}>{children}</div>
     </div>
+  );
+}
+
+// "Play offline" (native/offline.js): only on the web build; the iOS app always plays offline
+const OFFLINE_SAY = {
+  off: "Keeps a copy of the game on this device, so it opens with no internet (on a plane, say). Turn it on while you're online.",
+  saving: "Saving the game on this device... keep it open and online for a moment.",
+  ready: "Ready: the game is saved on this device and opens without internet. Online, you still get the newest version.",
+  failed: "Couldn't save the game: connect to the internet, then turn this off and on again.",
+};
+function OfflineSwitch() {
+  const [st, setSt] = useState(null);
+  useEffect(() => {
+    let live = true, timer = 0;
+    const look = () => offlineStatus().then((s) => {
+      if (!live) return;
+      setSt(s);
+      clearTimeout(timer);
+      if (s === "saving") timer = setTimeout(look, 800);
+    });
+    look();
+    const a = onPrefs(look), b = onOffline(look);
+    return () => { live = false; clearTimeout(timer); a(); b(); };
+  }, []);
+  if (!st || st === "unsupported") return null;
+  return (
+    <Switch label="Play offline" on={prefs.offline} onFlip={() => setPrefs({ offline: !prefs.offline })}>
+      <span style={st === "ready" ? { color: "#7fd07f" } : st === "failed" ? { color: "#e08a6a" } : undefined}>{OFFLINE_SAY[st]}</span>
+    </Switch>
   );
 }
 
@@ -61,6 +91,7 @@ function DisplayPanel() {
       <Switch label="Frame counter" on={prefs.showFps} onFlip={() => setPrefs({ showFps: !prefs.showFps })}>
         A small green number in the upper right corner of a battle: how many frames were drawn in the last second.
       </Switch>
+      <OfflineSwitch />
     </div>
   );
 }

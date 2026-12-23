@@ -126,12 +126,15 @@ const BOARD_MOOD = { kingsroad: "moor", ir1: "moor", muster: "moor", stonewatch:
 let BLOCKS = null;       // places' / works' blocks, read late and guarded (a missing module or export is fine)
 if (typeof window !== "undefined") {
   const got = [];
-  const ld = (p, f) => import(/* @vite-ignore */ p).then((m) => { if (m[f]) got.push(m[f]); BLOCKS = got.slice(); EXTRAS = null; ALL = null; }).catch(() => {});
-  ld("./places.js", "placeBlocks"); ld("./places-work.js", "workBlocks");
+  const ld = (load, f) => load.then((m) => { if (m[f]) got.push(m[f]); BLOCKS = got.slice(); EXTRAS = null; ALL = null; }).catch(() => {});
+  // (the paths written out: a path in a variable is left as it stands by the build, and the live game then asks for files that do not exist)
+  ld(import("./places.js"), "placeBlocks"); ld(import("./places-work.js"), "workBlocks");
 }
-const inBlocks = (x, y) => { if (!BLOCKS) return false; for (const f of BLOCKS) { let bl = []; try { bl = f(REALM.id) || []; } catch (e) { bl = []; } for (const b of bl) if (((x - b.x) / (b.rx + 12)) ** 2 + ((y - b.y) / (b.ry + 12)) ** 2 < 1) return true; } return false; };
+// (the block's whole box, not its oval: the tents and walls at a place's ends stand in the oval's corners; plus half a crown to
+// either side, and in front as far as a tall tree would reach up over it)
+const inBlocks = (x, y) => { if (!BLOCKS) return false; for (const f of BLOCKS) { let bl = []; try { bl = f(REALM.id) || []; } catch (e) { bl = []; } for (const b of bl) if (Math.abs(x - b.x) < b.rx + 24 && y > b.y - b.ry - 8 && y < b.y + b.ry + 56) return true; } return false; };
 let OPEN = null;     // the river field's own open-water test, read late
-if (typeof window !== "undefined") import(/* @vite-ignore */ "./water.js").then((m) => { OPEN = m.openWater; EXTRAS = null; ALL = null; }).catch(() => {});
+if (typeof window !== "undefined") import("./water.js").then((m) => { OPEN = m.openWater; EXTRAS = null; ALL = null; }).catch(() => {});
 // water under a trunk's foot OR its crown (crowns stand ~28 units above the foot): ponds with a 14 margin, then the field's open water
 const wet = (x, y) => PONDS.some((q) => Math.abs(x - q.x) < q.w / 2 + 14 && Math.abs(y - q.y) < q.h / 2 + 14) || (OPEN ? !!OPEN(x, y) : false);
 function extras() {

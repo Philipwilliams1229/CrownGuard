@@ -1,0 +1,5 @@
+{"route":"create_image_pro_flash, custom size, style upload:804eb150 (levy-A); object tools not needed",
+"ram-A-try1":{"job_id":"da8156b0-8b18-48ee-b9aa-0014f6753cc7","image_id":"931139e1-10b9-52b1-a9de-6ffca3810d72","canvas":"200x124","cost":6,"note":"gabled tent on wheels, 2 wheels a side: replaced"},
+"ram-A":{"job_id":"5ef64026-b63e-41f3-b5ae-07aa0d42fa38","image_id":"dcf1d335-ca67-5b03-a37a-aa610bc34477","canvas":"200x100","cost":6,"note":"long low, 4 wheels a side"},
+"ram-B":{"job_id":"e6f5dce4-ffad-4538-946a-8318fa482c7e","image_id":"5290c83d-7228-5fff-8186-eeaa20c925e3","canvas":"200x124","cost":6,"note":"6 wheels (3 a side), spined hull, glowing crystal, beast-head ram"},
+"total_generations":18}

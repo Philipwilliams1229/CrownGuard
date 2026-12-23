@@ -1,0 +1,12 @@
+{
+ "crossbow-A": {"character_id":"73499ef9-a769-4dbe-b122-ba59d9827709","canvas":[64,64],"height":56,"cost":6,"style":"aldric whole"},
+ "crossbow-B": {"character_id":"c70ab348-6974-4d47-85b1-62a5c7d1975b","canvas":[64,64],"height":57,"cost":6,"style":"aldric whole"},
+ "sergeant-A": {"character_id":"67323164-ad83-40b2-b925-1a916bd78248","canvas":[68,68],"height":60,"cost":6,"style":"levy-A"},
+ "sergeant-B": {"character_id":"79438973-256d-49f9-a3df-8cfe04378875","canvas":[68,68],"height":64,"cost":6,"style":"levy-A"},
+ "chaplain-A-try1": {"character_id":"e9d9dda0-2558-4b8f-b7bd-45c36119aff5","canvas":[64,64],"height":60,"cost":6,"style":"aldric whole"},
+ "chaplain-A": {"character_id":"666fab59-5da5-44b6-8bfb-cc560eb983ec","canvas":[56,56],"height":48,"cost":6,"style":"aldric upper body"},
+ "chaplain-B": {"character_id":"aa8d4c52-8c64-4380-b4cd-ce4fc5b4d3bb","canvas":[56,56],"height":49,"cost":6,"style":"aldric upper body"},
+ "magister-A-try1": {"character_id":"967e3d23-c924-4568-a758-0ef356403cf5","canvas":[80,80],"height":62,"cost":6,"style":"ysolde"},
+ "magister-A": {"character_id":"aa591416-a276-4460-8484-e991d7acae09","canvas":[88,88],"height":71,"cost":6,"style":"ysolde"},
+ "magister-B": {"character_id":"51f88e81-a0da-40ea-bd06-1754acd18cd7","canvas":[80,80],"height":64,"cost":6,"style":"ysolde"}
+}
