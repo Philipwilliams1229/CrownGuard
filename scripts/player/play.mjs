@@ -114,6 +114,8 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     if (c.captain) c.captain.hp *= 3;      // (each is worth more than his body)
     needs.push(c);
   }
+  // he has met this army before: some answer to its gryphons stands before the flight is on the road, not after his ground is full
+  for (let w = 0; w < TOTAL; w++) { let m = null; for (let v = w; v < Math.min(TOTAL, w + 8); v++) if (needs[v].wing && (!m || needs[v].wing.hp > m.hp)) m = needs[v].wing; if (m && w > 1 && (needs[w].wing?.hp || 0) < m.hp * 0.7) needs[w].wing = { ...m, hp: m.hp * 0.7 }; }
   const zoneOf = (i) => 1 + G.zoneW * Math.exp(-(((i * STEP - zoneAt) / 90) ** 2));
   const worthCache = new Map();
   // the road (zone-weighted, units) a hall of `kind` at a spot watches in form f
