@@ -143,5 +143,34 @@
    131,
    200
   ]
+ },
+ "marshal-take1s": {
+  "character": "e03f7bd5-a131-4845-b387-eaeeb4a655ed",
+  "still": "pass5/marshal-take1s.png",
+  "edits": {
+   "south crisp": "65177fc3-3130-4b5b-bc9f-82894ede3d17",
+   "north crisp": "a678b7aa-4b14-4e7b-9d34-02768711c4b8"
+  },
+  "animations": {
+   "walk-side-a": "ec0e49e6-1c31-4dcf-9389-0ad9af0a8997",
+   "walk-side-b (rejected: two maces)": "3065b527-d919-4147-88c9-236cfbaa3f33",
+   "walk-side-c": "82603194-2006-42cb-ae3c-69357e3c26b5",
+   "walk-front-a": "ff2cdf2d-ab5a-49a0-b35d-f571f8f784e0",
+   "walk-back-a (loop open)": "ce53dc4f-54dd-4cf5-99ba-30cc768d14a1",
+   "walk-back-b (mace hidden)": "f3d07c38-e5af-4f2c-82ae-7575c5c82c13",
+   "walk-back-c": "eb26ab60-05ef-4e5c-b35d-4cec007147d8",
+   "attack-side-a (rejected)": "b4185abf-dcd4-43eb-b53b-a18e96692757",
+   "attack-side-b": "dc4b6222-efe5-4794-861c-33768b2a1c7b",
+   "idle-side-a (not used)": "2710f611-ccc5-436d-85b3-26e3397b99e2",
+   "ground-side-a": "040fb615-b5c3-4d8d-a478-bb6673aa7d2b",
+   "ground-front-a": "f3c89663-919f-4c1c-bf34-ad02a2d7a2dd",
+   "gf-drop": "6d192ea5-04c3-4a35-a10d-798fde0a8a7f",
+   "gf-cloak": "c6d01fe9-f0b0-4765-bf02-ef80edff7f9c"
+  },
+  "generations": {
+   "character": 8,
+   "edits": 12,
+   "animations": 22
+  }
  }
 }

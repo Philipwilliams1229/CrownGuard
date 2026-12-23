@@ -1,31 +1,36 @@
 {
- "character_id": "6dcbeadb-9801-48c7-980e-652827b4d894",
+ "character_id": "e03f7bd5-a131-4845-b387-eaeeb4a655ed",
  "clips": {
   "groundbreaker": {
    "dirs": [
     "south-east",
     "south"
    ],
-   "ms": 1400,
-   "count": {
-    "south-east": 16,
-    "south": 15
-   },
-   "hit": {
-    "south-east": 6,
-    "south": 5
-   },
+   "count": 15,
+   "ms": 1425,
    "canvas": [
     256,
     256
    ],
-   "ox": 104,
+   "ox": {
+    "south-east": 109,
+    "south": 115
+   },
    "oy": 220,
+   "hit": 7,
    "fx": "groundbreaker-fx",
-   "fx_layer": "under bodies (crack, broken impact ring 0.55 tall, jumping stones)",
-   "group": "43126ce9-8a1e-4df3-81bb-268912efbc5c (side), 6cc8a35a-5201-4388-858f-d651055d4d83 (front, groundbreaker-front2)",
-   "route": "animate_character pixminimax 16 frames, end frame pinned to the rotation, echo dropped, snapped to the rotations' palette; front frame 5 (a painted white smear + star burst) dropped",
-   "notes": "no north (back): two tries both turned him side-on at the blow and dragged loose standard lines"
+   "impact": {
+    "south-east": [
+     158,
+     213
+    ],
+    "south": [
+     114,
+     229
+    ]
+   },
+   "route": "pixminimax 20 (ground-side-a, ground-front-a), 15 kept; frames 7-10 = the clean crouch with the flying cloak laid under it (the generated strike was hidden by painted flashes)",
+   "note": "south: overhead held 3-5, frame 6 = the drop (gf-drop), hit 7, cloak falls in one piece 8-10 (gf-cloak cloth under the clean crouch)"
   },
   "reaping": {
    "dirs": [
@@ -58,7 +63,9 @@
    "fx": "reaping-fx",
    "fx_layer": "OVER the body (its far half is already cut away where the body is drawn)",
    "group": "6b185940-e038-4120-9493-c7b01e47981a",
-   "route": "animate_character pixminimax 16 frames, end frame pinned to the rotation, echo dropped, palette snap"
+   "route": "animate_character pixminimax 16 frames, end frame pinned to the rotation, echo dropped, palette snap",
+   "body": "OLD B4 body (dropped design): redraw on take1s",
+   "character_id": "6dcbeadb-9801-48c7-980e-652827b4d894"
   },
   "hurl": {
    "dirs": [
@@ -82,7 +89,9 @@
     98
    ],
    "spin": "mace-spin",
-   "note": "super 3 Hurled Mace. 0-5 wind-up (mace swung back), 6 RELEASE (mace leaving the far hand; the flying mace-spin sprite takes over from frame 7 at mace_release_at, its head centre), 7 follow-through, 8 empty-handed HOLD (loop it while the mace flies), 9 CATCH (mace upright in the far hand; the flying sprite ends at mace_catch_at), 10 the mace swung across to the near hand, 11-14 lowered to rest. pixminimax still->empty keyframe (12) and empty->still (8), frames picked; smears erased by script. Head: B5's head-side.png stamped (provisional, the head pick is open); tower: B2's. Raw + scripts in raw/supers34/"
+   "note": "super 3 Hurled Mace. 0-5 wind-up (mace swung back), 6 RELEASE (mace leaving the far hand; the flying mace-spin sprite takes over from frame 7 at mace_release_at, its head centre), 7 follow-through, 8 empty-handed HOLD (loop it while the mace flies), 9 CATCH (mace upright in the far hand; the flying sprite ends at mace_catch_at), 10 the mace swung across to the near hand, 11-14 lowered to rest. pixminimax still->empty keyframe (12) and empty->still (8), frames picked; smears erased by script. Head: B5's head-side.png stamped (provisional, the head pick is open); tower: B2's. Raw + scripts in raw/supers34/",
+   "body": "OLD B4 body (dropped design): redraw on take1s",
+   "character_id": "6dcbeadb-9801-48c7-980e-652827b4d894"
   },
   "mace-spin": {
    "dirs": [
@@ -94,7 +103,8 @@
     48,
     48
    ],
-   "note": "the flying mace alone, spinning clockwise 45 deg a frame about the head's centre (24,24); cut from the B4 still's mace by script (raw/supers34/mace.py), no generation"
+   "note": "the flying mace alone, spinning clockwise 45 deg a frame about the head's centre (24,24); cut from the B4 still's mace by script (raw/supers34/mace.py), no generation",
+   "body": "OLD B4 body (dropped design): redraw on take1s"
   },
   "banner": {
    "dirs": [
@@ -114,7 +124,9 @@
     11
    ],
    "fx": "banner-fx",
-   "note": "super 4 Plant the Banner. 0-5 he pulls the standard off his back, lifts and swings it down; 6 PLANT (pole foot in the road, crouch: start the ring); 7-8 rising; 9-11 mace fist raised high (peak, 11 a held copy); 12-17 pulls the pole up and back onto his back, ends on the still. Same frame timing in all three views. pixminimax still->edited keyframe (16) and keyframe->still (12) per view. Side head: B5 head-side.png stamped (provisional); front/back still carry the rotation's B4 head and tabard (head-front/back stamps not made yet); tower B2's in the side view only."
+   "note": "super 4 Plant the Banner. 0-5 he pulls the standard off his back, lifts and swings it down; 6 PLANT (pole foot in the road, crouch: start the ring); 7-8 rising; 9-11 mace fist raised high (peak, 11 a held copy); 12-17 pulls the pole up and back onto his back, ends on the still. Same frame timing in all three views. pixminimax still->edited keyframe (16) and keyframe->still (12) per view. Side head: B5 head-side.png stamped (provisional); front/back still carry the rotation's B4 head and tabard (head-front/back stamps not made yet); tower B2's in the side view only.",
+   "body": "OLD B4 body (dropped design): redraw on take1s",
+   "character_id": "6dcbeadb-9801-48c7-980e-652827b4d894"
   },
   "banner-fx": {
    "dirs": [
@@ -131,7 +143,87 @@
     40
    ],
    "under_bodies": true,
-   "note": "red-gold ring (opaque, squashed 0.55) rolling out from the pole foot (body canvas (121,181)) over frames 6-12 to rx 140, breaking into dashes as it dies, plus a small gold ground flash at 6-7. Bigger canvas than the body: lay the body canvas at body_offset. Drawn by raw/supers34/ring.py; not yet made for south / north (the same ring centred on that view's pole foot would do)."
+   "note": "red-gold ring (opaque, squashed 0.55) rolling out from the pole foot (body canvas (121,181)) over frames 6-12 to rx 140, breaking into dashes as it dies, plus a small gold ground flash at 6-7. Bigger canvas than the body: lay the body canvas at body_offset. Drawn by raw/supers34/ring.py; not yet made for south / north (the same ring centred on that view's pole foot would do).",
+   "body": "OLD B4 body (dropped design): redraw on take1s",
+   "character_id": "6dcbeadb-9801-48c7-980e-652827b4d894"
+  },
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "count": 8,
+   "ms": 840,
+   "canvas": [
+    256,
+    256
+   ],
+   "ox": {
+    "south-east": 109,
+    "south": 115,
+    "north": 119
+   },
+   "oy": 220,
+   "route": "pixminimax; side = half strides walk-side-a (frames 1,2,4,5) + walk-side-c (1,3,5,6); front = walk-front-a; back = walk-back-c",
+   "note": "one stride and one full mace swing a loop"
+  },
+  "idle": {
+   "dirs": [
+    "south-east"
+   ],
+   "count": 8,
+   "ms": 1360,
+   "canvas": [
+    256,
+    256
+   ],
+   "ox": {
+    "south-east": 109
+   },
+   "oy": 220,
+   "route": "built by script from the still's own pixels (breath, banner, cloak); no generated frame in it"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "count": 12,
+   "ms": 1020,
+   "canvas": [
+    256,
+    256
+   ],
+   "ox": {
+    "south-east": 109
+   },
+   "oy": 220,
+   "hit": 5,
+   "route": "pixminimax 16 (attack-side-b), 12 picked; painted streaks and dust erased, mace head re-laid on frames 4-7; last frame = idle 0"
+  },
+  "groundbreaker-fx": {
+   "dirs": [
+    "south-east",
+    "south"
+   ],
+   "count": 15,
+   "ms": 1425,
+   "canvas": [
+    400,
+    380
+   ],
+   "body_offset": [
+    40,
+    30
+   ],
+   "under_bodies": true,
+   "note": "empty before frame 7; crack, heaved slabs, jumping stones, broken ring 0.55 tall; opaque; drawn by raw/take1s/scripts/fx.py"
   }
+ },
+ "still": "pass5/marshal-take1s.png",
+ "rotations": {
+  "south-east": "the still itself (offset 20,50)",
+  "south": "PixelLab turnaround + crisp edit + head-front.png",
+  "north": "PixelLab turnaround + crisp edit + head-back.png"
  }
 }
