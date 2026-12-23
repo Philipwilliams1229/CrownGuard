@@ -92,9 +92,11 @@ export const WEATHER_KINDS = {
     name: "Blizzard",
     first: [40, 60], calm: [70, 100], rollIn: [15, 22], lasts: [25, 40], rollOut: [15, 22],
     // (owner, 2026-10-03: low fliers are fair game for ground-only halls)
-    fx: { reach: 0.8, shotSpeed: 0.85, flierSpeed: 0.85, fliersLow: true, groundHitsLow: true },
-    grade: (s) => ({ first: span(80, 110, 40, 60, s), calm: span(120, 160, 70, 100, s), lasts: span(15, 25, 25, 40, s), peak: lerp(0.7, 1, s),
-      fx: { reach: 1 - 0.2 * s, shotSpeed: 1 - 0.15 * s, flierSpeed: 1 - 0.15 * s } }),
+    fx: { reach: 0.85, shotSpeed: 0.85, flierSpeed: 0.85, fliersLow: true, groundHitsLow: true },
+    // (owner, 2026-12-23: 15% less reach in EVERY blizzard, and such numbers in multiples of 5. Shots and fliers slow
+    // 5 / 10 / 15% by the meter's step. Each is what the player meets at the height, so it is divided by the peak.)
+    grade: (s) => { const peak = lerp(0.7, 1, s), slow = 1 - 0.05 * strengthTier(s) / peak; return { first: span(80, 110, 40, 60, s), calm: span(120, 160, 70, 100, s), lasts: span(15, 25, 25, 40, s), peak,
+      fx: { reach: 1 - 0.15 / peak, shotSpeed: slow, flierSpeed: slow } }; },
     paint: "blizzard", sound: "gust",
   },
   // ---- the Greenwood: MORNING FOG ----

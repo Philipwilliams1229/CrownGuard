@@ -45,6 +45,8 @@ const CLASSES = ["light", "fast", "orc", "armor", "heavy", "air", "ghost", "pips
 const classOf = (t) => { const d = ENEMIES[t]; if (!d) return "orc"; if (d.holyOnly) return "ghost"; if (d.roadBlock) return "wall"; if (d.guard && (d.healPct || d.wardEvery)) return "captain"; if (d.flying) return d.armor >= 0.3 ? "wing" : "air"; if (d.armor >= 0.3) return "armor"; if (d.speed >= 105) return "fast"; if (d.hp >= 280) return "heavy"; return d.hp <= 70 ? "light" : "orc"; };
 
 const MAGIC = new Set(["wizard", "sunforge"]);
+// the forms whose blows are fire (enemies.js `fireBane`)
+const FIRE = new Set(["wizard3a", "wizard3aa", "wizard3ab", "spiker3b", "spiker3ba", "spiker3bb"]);
 export const GENES = {
   strong: { skill: "strong", zone: 0.55, zoneW: 1.6, ahead: 4, knightW: 1.2, supportW: 1, safe: 1.5, hero: "aldric", heroOff: 0, err: 0, react: 0.5, breadth: 1, need: 3, reach: 420, maxKnights: 3, maxHalls: 26, variety: 0, polish: 1, like: { trapsmith: 0.6 } },
   average: { skill: "average", zone: 0.6, zoneW: 0.6, ahead: 1, knightW: 1, supportW: 1, safe: 1.0, hero: "aldric", heroOff: 0, err: 0.35, react: 2.5, breadth: 1, need: 2.6, reach: 420, maxKnights: 2, maxHalls: 13, variety: 0.3, polish: 1.8, like: {} },
@@ -80,7 +82,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
   setWaveWindow(lv.window); setLevelWeather(weatherFor(lv));
   survey();
   const castle = loadCastle(lv.chapter.id), prof = loadProfile(), prog = loadProgress();
-  const kinds = Object.keys(TOWERS).filter((k) => TABLE[k] && towerUnlocked(k, prog));
+  const kinds = Object.keys(TOWERS).filter((k) => TABLE[k] && towerUnlocked(k, prog) && (!G.only || G.only.includes(k)));   // (`only`: the kinds a plan may build; `ban`: forms it never takes, ["wizard3b"])
   const maxLives = CASTLE_HP + worksBonusHp(castle);
   const g = {
     run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, towerXp: {}, gold: lv.gold, lives: maxLives, wave: 0, phase: "build",
@@ -112,7 +114,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     for (const grp of waveSpec(w)) {
       const [type, n, gap] = grp, k = classOf(type), d = ENEMIES[type]; if (d.neutral || d.sea) continue;
       all0 += n * d.hp * m; if (grp.landing != null) { sea += n * d.hp * m; beach = Math.max(beach, landingGeom(grp.landing).dist); }
-       const e = (c[k] ||= { hp: 0, secs: 0, speed: 0, n: 0 }); e.hp += n * d.hp * m * (d.raiseEvery ? 3 : 1) * (type === "hobgoblin" ? 4 : 1); e.secs += n * (gap || 300) / 1000; e.speed += d.speed * n; e.n += n; if (d.airline) e.line = true; if (d.faction === "hollow" && !d.holyOnly) e.ward = (e.ward || 0) + n * d.hp * m * (d.mres || 0);
+       const e = (c[k] ||= { hp: 0, secs: 0, speed: 0, n: 0 }); e.fire = d.fireBane || 1; e.hp += n * d.hp * m * (d.raiseEvery ? 3 : 1) * (type === "hobgoblin" ? 4 : 1); e.secs += n * (gap || 300) / 1000; e.speed += d.speed * n; e.n += n; if (d.airline) e.line = true; if (d.faction === "hollow" && !d.holyOnly) e.ward = (e.ward || 0) + n * d.hp * m * (d.mres || 0);
       // (a bell in the wave: about five tolls of Risen a caller before he falls)
       if (d.faction === "hollow" && d.summonEvery) { const S = ENEMIES[d.summonType], x = n * d.summonCount * (d.boss ? 3 : 5), l = (c.light ||= { hp: 0, secs: 0, speed: 0, n: 0 }); l.hp += x * S.hp * m; l.secs += n * 12; l.speed += S.speed * x; l.n += x; } }
     for (const e of Object.values(c)) e.ward = (e.ward || 0) / e.hp;      // the share of magic this class shrugs off (the undead)
@@ -153,7 +155,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
   };
   const kw = (kind) => (kind === "knight" ? G.knightW : kind === "support" ? G.supportW * frosty : 1) * ((G.like && G.like[kind]) || 1);
   // damage a hall deals to one wave's class: its rate for as long as the class streams past and crosses its reach
-  const deals = (kind, f, [road, line], c, e, len = c === "air" && e.line ? line : road) => (TABLE[kind][f]?.[c] || 0) * (MAGIC.has(kind) ? 1 - (e.ward || 0) : 1) * kw(kind) * Math.min(1, len / G.reach) * (e.secs * 0.8 + Math.min(len, 400) / e.speed);
+  const deals = (kind, f, [road, line], c, e, len = c === "air" && e.line ? line : road) => (TABLE[kind][f]?.[c] || 0) * (MAGIC.has(kind) ? 1 - (e.ward || 0) : 1) * kw(kind) * (FIRE.has(kind + f) ? e.fire || 1 : 1) * Math.min(1, len / G.reach) * (e.secs * 0.8 + Math.min(len, 400) / e.speed);
   const supply = () => {
     const out = [];
     for (let w = g.wave; w < Math.min(TOTAL, g.wave + G.ahead); w++) {
@@ -185,7 +187,7 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     for (const t of g.towers) {
       const f = formKey(t), len = look(t.kind, t.sp, f);
       for (const steps of roads(t.kind, f, g)) {
-        const to = steps.at(-1); if (!TABLE[t.kind][to]) continue;
+        const to = steps.at(-1); if (!TABLE[t.kind][to] || steps.some((f) => G.ban?.includes(t.kind + f))) continue;
         const cost = steps.reduce((n, s) => n + costOf(t.kind, s), 0);
         consider(gain(t.kind, f, len, to, look(t.kind, t.sp, to)) * (to[1] ? G.polish : 1), cost, costOf(t.kind, steps[0]), () => step(t, steps[0]));
       }

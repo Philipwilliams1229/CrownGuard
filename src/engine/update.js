@@ -605,7 +605,7 @@ const breathe = (g, t, sdt, tms) => {
   }
   if (hit.length > SPLASH_CAP) { hit.sort((u, v) => u[0] - v[0]); hit.length = SPLASH_CAP; }
   for (const [, e] of hit) {
-    dealDamage(g, e, st.dmg * sdt, "magic", false, true, t.id);
+    dealDamage(g, e, scorch(e, st.dmg) * sdt, "magic", false, true, t.id);
     if (e.dead || !st.burn) continue;
     if (!(e.burnUntil > tms) || e.burnDps <= st.burn) { e.burnDps = st.burn; e.burnSrc = t.id; }
     e.burnUntil = Math.max(e.burnUntil || 0, tms + st.burnDur);
@@ -614,6 +614,10 @@ const breathe = (g, t, sdt, tms) => {
 
 // `blubber` (the Tusker, 0.4): the share of a blast's spread that gets through to him. A blow meant for him lands whole.
 const soak = (e, dmg) => dmg * (e.blubber || 1);
+// `fireBane` (the Rime Clans, 1.5): FIRE hurts these foes that much more: every burn, burning ground and lava, and the
+// magic blows that are fire themselves (fireballs, Dragonbreath, the Brazier Wheel's ring). A bomb, a burning stone or a
+// fireship's shot strikes as ever; only the burn it leaves is worse. A standing shield still stops all of it.
+const scorch = (e, dmg) => dmg * (e.fireBane || 1);
 
 const makeEnemy = (type, mult) => {
   const d = ENEMIES[type];
@@ -665,7 +669,7 @@ const makeEnemy = (type, mult) => {
     freezeEvery: d.freezeEvery || 0, freezeRange: d.freezeRange || 0, freezeFor: d.freezeFor || 0, freezeFirst: d.freezeFirst ?? null, freezeCd: null,
     // the Rime Clans are cold-hardy (the Frost Altar's chill, nova freeze and
     // cold do nothing), and their sea monsters move by engine/serpent.js
-    frostProof: !!d.frostProof, sea: d.sea || null,
+    frostProof: !!d.frostProof, fireBane: d.fireBane || 1, sea: d.sea || null,
     // (the sea monsters are NEUTRAL hazards, and the serpent and kraken come
     // in submerged: serpent.js)
     neutral: !!d.sea, submerged: d.sea === "serpent" || d.sea === "kraken",
@@ -2245,7 +2249,7 @@ export function updateGame(g, dt) {
       }
       if (e.burnUntil > tms) {
         // (WX.fire: the storm's rain douses every burn, weather.js)
-        dealDamage(g, e, e.burnDps * WX.fire * sdt, "magic", false, true, e.burnSrc);
+        dealDamage(g, e, scorch(e, e.burnDps) * WX.fire * sdt, "magic", false, true, e.burnSrc);
         // (and goes out faster in the rain: WX.burnOut)
         if (WX.burnOut > 1) e.burnUntil -= sdt * 1000 * (WX.burnOut - 1);
         // Wildheart Pyre / Hellburner: flames leap from burning foes to nearby unburned ones
@@ -2268,7 +2272,7 @@ export function updateGame(g, dt) {
           if (gr.kind === "plague" || (gr.kind === "fire" && e.flying)) continue;
           if (gr.until <= tms || Math.hypot(e.x - gr.x, e.y - gr.y) > gr.r) continue;
           if (gr.kind === "caltrops") { e.auraSlow = Math.max(e.auraSlow, gr.slowPct || 0.35); e.auraDrag = Math.max(e.auraDrag || 0, gr.slowPct || 0.35); continue; }
-          dealDamage(g, e, gr.dps * (gr.kind === "lava" || gr.kind === "fire" ? WX.fire : 1) * sdt, "magic", false, true, gr.src);
+          dealDamage(g, e, (gr.kind === "lava" || gr.kind === "fire" ? scorch(e, gr.dps) * WX.fire : gr.dps) * sdt, "magic", false, true, gr.src);
         }
       }
       if (e.dead) continue;
@@ -3271,7 +3275,7 @@ export function updateGame(g, dt) {
             // the rings lick up at a wraith, which drifts low over the road
             if (e.dead || (e.flying && !(st.scorchHaunts && e.haunts))) continue;
             if (Math.hypot(e.x - t.x, e.y - t.y) > st.range) continue;
-            dealDamage(g, e, soak(e, st.dmg), st.dtype, false, false, t.id);
+            dealDamage(g, e, scorch(e, soak(e, st.dmg)), st.dtype, false, false, t.id);
             if (!e.dead && st.burn) {
               e.burnUntil = tms + st.burnDur;
               e.burnDps = st.burn;
@@ -3574,7 +3578,7 @@ export function updateGame(g, dt) {
           for (const [dd, e0] of hit) {
             queueHit(g, blastDelay(dd, p.splash, life), e0, (e) => {
               const tms = g.time * 1000;
-              dealDamage(g, e, (e.id === p.targetId ? 1 : e.blubber || 1) * p.dmg * (1 - 0.55 * (dd / p.splash)), p.dtype, p.pierce, false, p.src);
+              dealDamage(g, e, (p.burn && p.dtype === "magic" ? e.fireBane || 1 : 1) * (e.id === p.targetId ? 1 : e.blubber || 1) * p.dmg * (1 - 0.55 * (dd / p.splash)), p.dtype, p.pierce, false, p.src);
               if (e.dead) return;
               if (p.burn) { e.burnUntil = tms + p.burnDur; e.burnDps = p.burn; if (p.burnSpreads) e.burnSpread = true; }
               if (p.slow) { e.slowUntil = tms + p.slowDur; e.slowPct = p.slow; }
