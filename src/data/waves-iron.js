@@ -254,7 +254,7 @@ W.ir4 = `
 44 sergeant + 2 chaplain > 11 gryphon
 210 levy + 2 magister + 2 chaplain
 134 crossbow | 58 cavalier
-1 ram, 84 sergeant + 1 magister + 3 chaplain
+1 ram, 72 sergeant + 1 magister + 3 chaplain
 20 gryphon
 52 cavalier, 1 ram, 104 levy + 1 magister, 38 crossbow
 248 levy + 2 magister + 3 chaplain
