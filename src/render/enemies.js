@@ -188,6 +188,8 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   const viewed = !!PIX[skin]?.views;
   if (rsheet === "walk") { pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id); if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), (airborne && !viewed) || e.swimming ? 0 : heading);
     const cf = castFrame(skin, e, tms); if (cf >= 0) { ps = "clip:" + marchSheet(skin, e, tms); pf = cf; } }   // a sheet foe's cast plays once across its window
+  // an archer standing to shoot (engine: e.aiming with time left to stand) draws and looses on his own shot clock
+  if (rsheet === "walk" && PIX[skin]?.shoots && e.aiming && !(e.pauseLeft <= 0)) { ps = ps === "walkFront" ? "shootFront" : ps === "walkBack" ? "shootBack" : "atk"; pf = atkFrac(skin, e.rangedCd, e.rangedRate); }
   else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
   // a foe archer's bow or crossbow turns to its last mark (engine: e.aimDeg, aim.js)
   const aim = e.rangedAtk && e.aimDeg ? e.aimDeg : 0;

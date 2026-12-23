@@ -341,6 +341,9 @@ Object.assign(NEW_HEROES, {
 // goblin, the dragon and the riderless boar (boarMount: no PixelLab drawing of the boar alone yet).
 const sheetFoe = (name, data, o) => {
   const d = sheetHero(name, data, { hit: o.hit, legacy: o.legacy, atk: "attack" });
+  // `shoots`: a foe archer who STANDS to shoot plays his shot, timed so the clip's loose is the engine's (enemies.js), and has
+  // it drawn from the front and behind too (the data's "shootFront" / "shootBack")
+  if (o.shoots) { d.shoots = true; const v = (w, s) => sheetFig(`${name}-${w}`, data, { clips: { walk: w, shoot: s }, loop: ["walk"] }); d.views = { front: v("front", "shootFront"), back: v("back", "shootBack") }; }
   d.per = o.per; if (o.casts) d.casts = o.casts; if (o.fx === false) d.fx = false;
   for (const c of o.casts || []) d.fig.CLIPS[c.clip].loop = true;   // (marchSheet's casts are "loops" to the old clipFrame; enemies.js plays a `once` cast by its window)
   return d;
@@ -400,7 +403,7 @@ import hl_amalgam from "./newfoes/hl_amalgam.js";
 Object.assign(NEW_HEROES, {
   skeleton: sheetFoe("hl-skeleton", hl_skeleton, { ...blow(5, 10), per: 3.5 }),
   ghoul: sheetFoe("hl-ghoul", hl_ghoul, { ...blow(5, 8), per: 3.35 }),
-  bonearcher: sheetFoe("hl-bonearcher", hl_bonearcher, { ...blow(7, 12), per: 3.7 }),
+  bonearcher: sheetFoe("hl-bonearcher", hl_bonearcher, { ...blow(7, 12), per: 3.7, shoots: true }),
   wraith: sheetFoe("hl-wraith", hl_wraith, { ...blow(6, 12) }),
   wight: sheetFoe("hl-wight", hl_wight, { ...blow(5, 12) }),
   ghast: sheetFoe("hl-ghast", hl_ghast, { ...blow(3, 12), per: 4.7 }),
@@ -474,18 +477,20 @@ const clipFrame = (d, sheet, frame) => {
 // the baked frame record (bake.js) for what the game asked; left: the figure faces left
 // `aim` (degrees in the figure's own frame, engine/aim.js) turns a shooter's bow or gun to its mark: the
 // figure reads it as "<variant>@<deg>" (art/briefs/aim-contract.md); only the shooting clip takes it
-export const isViewSheet = (sheet) => sheet === "walkFront" || sheet === "walkBack" || sheet === "spinFront" || sheet === "spinBack";
+export const isViewSheet = (sheet) => sheet === "walkFront" || sheet === "walkBack" || sheet === "spinFront" || sheet === "spinBack" || sheet === "shootFront" || sheet === "shootBack";
 export const pixRec = (type, sheet, frame, left = false, aim = 0) => {
   const d = PIX[type];
   warmType(type);
   // the front / back views: their own figure, the walk in step with the side one, never mirrored
   if (isViewSheet(sheet) && d.views) {
-    const vf = sheet === "walkFront" || sheet === "spinFront" ? d.views.front : d.views.back;
+    const vf = sheet === "walkFront" || sheet === "spinFront" || sheet === "shootFront" ? d.views.front : d.views.back;
     // Hale's whirlwind from the front / behind: the view's own "spin" frames (frame i), else its stance
     if (sheet === "spinFront" || sheet === "spinBack") {
       const sc = vf.CLIPS.spin;
       return sc ? bakeFrame(vf, "spin", ((typeof frame === "number" ? frame : 0) | 0) % sc.n, { flip: false, variant: d.variant }) : bakeFrame(vf, "walk", 0, { flip: false, variant: d.variant });
     }
+    // an archer standing to shoot up or down the screen (`shoots`): the view's own shot, by phase
+    if ((sheet === "shootFront" || sheet === "shootBack") && vf.CLIPS.shoot) { const sc = vf.CLIPS.shoot; return bakeFrame(vf, "shoot", Math.max(0, Math.min(sc.n - 1, Math.round((+frame || 0) * (sc.n - 1)))), { flip: false, variant: d.variant }); }
     const c = vf.CLIPS.walk;
     const f = Math.floor((((typeof frame === "number" ? frame : 0) / 4) % 1 + 1) % 1 * c.n) % c.n;
     return bakeFrame(vf, "walk", f, { flip: false, variant: d.variant });
