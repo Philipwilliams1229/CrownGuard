@@ -99,7 +99,7 @@ W.bellmarsh = `
 66 skeleton + 10 bonearcher
 60 skeleton + 1 gravecaller
 100 skeleton > 34 ghoul
-4 wraith, 100 skeleton
+2 wraith, 100 skeleton
 124 skeleton + 1 gravecaller
 88 ghoul
 90 skeleton + 20 bonearcher > 52 ghoul
