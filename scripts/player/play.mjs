@@ -205,14 +205,14 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
     const mine = g.towers.filter((t) => t.kind === "knight" && t.branch === "a").length;
     if (mine >= (most > 7 ? 2 : 1) || !tierGate("knight", 4, g).open) return false;
     const t = g.towers.filter((t) => t.kind === "knight" && !t.branch).sort((a, b) => b.level - a.level)[0];
-    if (t) { const f = t.level < 3 ? String(t.level + 1) : "3a"; if (g.gold >= costOf("knight", f)) return step(t, f) ? holy() : false; return due <= 2; }
+    if (t) { const f = t.level < 3 ? String(t.level + 1) : "3a"; if (g.gold >= costOf("knight", f)) return step(t, f) ? holy() : false; return due <= (G.skill === "strong" ? 3 : 2); }
     const sp = bestSpot("knight"); if (!sp) return false;
     if (g.gold >= costOf("knight", "1")) return put("knight", sp) ? holy() : false;
     return due <= 2;
   };
   const shop = () => {
     const mustSave = holy();
-    if (mustSave && plan().cover >= G.safe * 0.6) return;
+    if (mustSave && (g.phase === "combat" || plan().cover >= (G.skill === "strong" ? 0.4 : 0.6))) return;
     for (let i = 0; i < 12; i++) {
       const { best, cover, last } = plan();
       if (!best) return;
