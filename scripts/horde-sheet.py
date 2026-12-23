@@ -70,7 +70,7 @@ FOES = {
  ("Fell Bat", "bat", LIVE, "Flies clean over your knights, but almost anything that hits it ends it.", "", {"fly": 1}),
  ("Boar Rider", "boarrider", LIVE, "A goblin lancer on a boar. The charge flattens the first knight who steps up. Half the time he leaps clear when the boar falls, and fights on as a goblin.", "", {"ride": 1}),
  ("Boar without its rider", "boarMount", NEW, "Not a foe of its own: the boar you see fall when the lancer leaps clear.", "New. Until now the old-style boar fell here.", {"still": 1}),
- ("Hobgoblin Warchief", "hobgoblin", PICK, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "He's in the game at the size of a normal man, while his orcs are getting bigger. Should he grow too? I'd make him bigger, about 1.3 times Aldric. The last picture is only a rough mock-up of that size.", {"grow": 1.3}),
+ ("Hobgoblin Warchief", "hobgoblin", PICK, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "He's in the game at the size of a normal man, while his orcs are getting bigger. Should he grow too? I'd make him bigger, about 1.3 times Aldric. The second picture is only a rough mock-up of that size.", {"grow": 1.3}),
  ("Raft Goblin", None, "Set aside", "Takes the river past your whole line and climbs out at the bridge.", "You set him aside earlier, so the game still uses the old one. Say if you want him back in.", {"dir": "rafter", "clips": [("walk/south-east", "walk, side", 800), ("walk/south", "walk, toward us", 800), ("walk/north", "walk, away", 800), ("attack/south-east", "attack", 900)]}),
 ]),
 "rime": ("Rimewater", "#cfd9e2", [
@@ -86,13 +86,13 @@ FOES = {
 "hollow": ("Hollowfen", "#7c8f63", [
  ("Risen", "skeleton", LIVE, None, "", {}), ("Ghoul", "ghoul", NEW, None, None, {"ride": 1}), ("Barrow Archer", "bonearcher", NEW, None, None, {"lab": {"attack": "shooting, side"}}),
  ("Wraith", "wraith", NEW, None, None, {"fly": 1}), ("Barrow Wight", "wight", NEW, None, None, {"fly": 1, "more": [("alt-crown/walk/south-east", "option: rounder head, side", 1100), ("alt-crown/attack/south-east", "option: rounder head, attack", 1200)]}),
- ("Plague Ghast", "ghast", NEW, None, None, {}), ("Crypt Warden", "crypt", NEW, None, None, {}), ("Gravecaller", "gravecaller", NEW, None, None, {}), ("Grave Amalgam", "amalgam", NEW, None, None, {}),
+ ("Plague Ghast", "ghast", NEW, None, None, {"big": 1}), ("Crypt Warden", "crypt", NEW, None, None, {}), ("Gravecaller", "gravecaller", NEW, None, None, {}), ("Grave Amalgam", "amalgam", NEW, None, None, {}),
  ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "", {"src": "newt", "lab": {"mend": "stitches the dead together"}}),
  ("Keening Widow", "widow", OK, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "", {"src": "newt", "lab": {"wail": "her scream"}}),
 ]),
 "iron": ("Iron Marches", "#a3a35c", [
- ("Levy", "levy", LIVE, None, "", {}), ("Crossbowman", "crossbow", LIVE, None, "", {"lab": {"attack": "shooting"}}), ("Knight-Sergeant", "sergeant", LIVE, None, "", {}), ("Battle Chaplain", "chaplain", LIVE, None, "", {}),
- ("Aegis Magister", "magister", LIVE, None, "", {}), ("Cavalier", "cavalier", LIVE, None, "", {"ride": 1}), ("Unhorsed Knight", "unhorsed", LIVE, None, "", {}),
+ ("Levy", "levy", LIVE, None, "", {"big": 0}), ("Crossbowman", "crossbow", LIVE, None, "", {"lab": {"attack": "shooting"}}), ("Knight-Sergeant", "sergeant", LIVE, None, "", {}), ("Battle Chaplain", "chaplain", LIVE, None, "", {}),
+ ("Aegis Magister", "magister", LIVE, None, "", {"big": 0}), ("Cavalier", "cavalier", LIVE, None, "", {"ride": 1}), ("Unhorsed Knight", "unhorsed", LIVE, None, "", {}),
  ("Horse without its rider", "cavalierMount", LIVE, "Not a foe of its own: the horse you see fall when the knight rolls clear.", "", {"still": 1}),
  ("Loose horse", "loosehorse", LIVE, "A horse whose knight was thrown by thunder. It bolts down the road on its own.", "", {"ride": 1}),
  ("Gryphon Knight", "gryphon", LIVE, None, "", {"fly": 1}), ("Unseated Knight", "unseated", LIVE, None, "", {}),
@@ -133,11 +133,21 @@ NEWPICK = {"iron": [
  ("Houndmaster", "New foe, not in the game. He would walk in the column with war dogs on the leash, and let them go when he meets your line, so they run past your soldiers for the gate. Still pictures only.", [
   ("Houndmaster 1", "His wolf pelt turned into a wolf's head, and it paints a face on his back.", "houndmaster-1"), ("Houndmaster 2", "My pick. You see the man's face, and the dog shows what he's for.", "houndmaster-2")])]}
 ALD = trim(W / "main/art/heroes/aldric-pixellab/frames/idle/frame_000.png")
+def beside(ims, ms, lab, scale=1):
+    """Sir Aldric and the foe on one ground line, the foe moving: how a big one stacks up (owner, 2026-12-23)"""
+    if scale != 1: ims = [i.resize((round(i.width * scale), round(i.height * scale)), Image.NEAREST) for i in ims]
+    bbs = [b for b in (i.getbbox() for i in ims) if b]; x0, y0, x1, y1 = min(b[0] for b in bbs), min(b[1] for b in bbs), max(b[2] for b in bbs), max(b[3] for b in bbs)
+    g = sorted(b[3] for b in bbs)[len(bbs) // 2]   # the ground: where the feet are in most frames, not the lowest a club ever swings
+    up = max(g - y0, ALD.height); out = []
+    for i in ims:
+        o = Image.new("RGBA", (ALD.width + 8 + x1 - x0, up + y1 - g)); o.alpha_composite(ALD, (0, up - ALD.height)); o.alpha_composite(i.crop((x0, y0, x1, y1)), (ALD.width + 8, up - g + y0)); out.append(o)
+    return cell(sheet(out, ms), lab, "vs")
+def large(i): b = i.getbbox(); return b[3] - b[1] > ALD.height * 1.08 or (b[2] - b[0]) * (b[3] - b[1]) > ALD.width * ALD.height * 1.7
 def lineup(ims):
     w = sum(i.width + 10 for i in ims) + 10; h = max(i.height for i in ims) + 10; o = Image.new("RGBA", (w, h)); x = 10
     for i in ims: o.alpha_composite(i, (x, h - 5 - i.height)); x += i.width + 10
     b = io.BytesIO(); o.save(b, "WEBP", lossless=True); return f'<div class="lu"><img src="data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}" width="{w*2}" height="{h*2}" alt="Everyone in this army on one ground line beside Sir Aldric"></div>'
-CLS = {LIVE: "live", OK: "wip", NEW: "new", WIP: "wip", PICK: "new"}
+BIG = []; CLS = {LIVE: "live", OK: "wip", NEW: "new", WIP: "wip", PICK: "new"}
 body, tabs, count = [], [], {}
 for army, (aname, ground, foes) in FOES.items():
     secs, jump, line, need = [], [], [ALD], 0
@@ -156,6 +166,11 @@ for army, (aname, ground, foes) in FOES.items():
                 clips.append((v["dir"], l, v["ms"], v.get("order")))
         else: base, clips = o["dir"], [(*c, None)[:4] for c in o["clips"]]
         clips += [(*c, None) for c in o.get("more", [])]
+        walk = frames(A / "frames" / base / clips[0][0], clips[0][3])
+        if o.get("first"): walk = [Image.open(W / src / o["first"][0]).convert("RGBA")]
+        if o.get("big", large(walk[0]) or o.get("grow")):   # big: 0 / 1 overrules (a tall spear is not a large man)
+            cells.insert(0, beside(walk, clips[0][2], "beside Sir Aldric")); BIG.append(name)
+            if o.get("grow"): cells.insert(1, beside(walk, clips[0][2], f"{o['grow']} times bigger (rough mock-up)", o["grow"]))
         # what the game shows today, when this walk is new
         mj = W / f"main/art/hordes/{army}/game/{gf}.json"
         if gf and src == army and mj.exists():
@@ -167,18 +182,17 @@ for army, (aname, ground, foes) in FOES.items():
             if not ims: print("MISSING", name, d); continue
             cells.append(cell(sheet(ims, ms), l))
             if d == clips[0][0] and not o.get("first"): line.append(ims[0].crop(ims[0].getbbox()))
-        if o.get("grow"): cells.append(still(line[-1], f"{o['grow']} times bigger (rough mock-up)", o["grow"]))
         does, extra = words(army, fid, does, extra); sid = f"{army}-{len(secs)}"
         need += state in (NEW, PICK); jump.append(f'<a href="#{sid}">{esc(name)}</a>'); count[state] = count.get(state, 0) + 1
         secs.append(f'<section id="{sid}"><h2>{esc(name)}</h2><p class="st {CLS.get(state, "wip")}">{esc(state)}</p><p>{esc(does)}</p>' + (f'<p class="note">{esc(extra)}</p>' if extra else "") + f'<div class="row">{"".join(cells)}</div></section>')
     if army in OPTS:
         t, intro, opts, before = OPTS[army]; sid = f"{army}-boss"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); count[PICK] = count.get(PICK, 0) + 1; need += 1
         b = f'<div class="row">{"".join(still(p, l) for p, l in before)}</div>' if before else ""
-        b += "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{"".join(still(p, l) for p, l in pics)}</div></div>' for n, x, pics in opts)
+        b += "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{beside([trim(pics[0][0])], 1000, "beside Sir Aldric") if pics else ""}{"".join(still(p, l) for p, l in pics)}</div></div>' for n, x, pics in opts)
         if army == "hollow":
             for h, tt, x in ((90, "Hollow King size: smaller", "One and a half times Aldric, about as tall as the Crypt Warden."), (0, "Hollow King size: bigger", "Nearly twice Aldric, the tallest thing in the Hollowfen. I'd go with this one.")):
                 k = trim(P("hollow", "art/hordes/hollow/pass1/king-B.png")); s = h / 119 if h else 1
-                b += f'<div class="opt"><h3>{tt}</h3><p>{x}</p><div class="row">{still(ALD, "Sir Aldric")}{still(k, "size mock-up", s)}</div></div>'
+                b += f'<div class="opt"><h3>{tt}</h3><p>{x}</p><div class="row">{beside([k], 1000, "beside Sir Aldric (size mock-up)", s)}</div></div>'
         secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st new">{PICK}</p><p>{esc(intro)}</p>{b}</section>')
         line += [trim(opts[-1][2][0][0]) if opts[-1][2] else trim(opts[1][2][0][0])] if army != "greenwood" else [trim(opts[2][2][0][0])]
     for t, intro, opts in NEWPICK.get(army, []):
@@ -196,9 +210,9 @@ header,section{{padding:16px 18px;border-bottom:1px solid #333a45}}h1{{font-size
 .jump{{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 6px}}.jump a{{color:#ece6d6;background:#2a303c;border-radius:16px;padding:7px 12px;font-size:14px;text-decoration:none}}.lab{{padding:6px 18px 0;font-size:14px;color:#cfc8b4}}
 .lu{{overflow-x:auto;margin:0 18px 14px;background:var(--g);border-radius:8px}}.lu img{{display:block;image-rendering:pixelated;max-width:none}}
 .st{{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:12px;margin:0 0 8px}}.live{{background:#2f5a3a;color:#d6f5da}}.new{{background:#e0b04a;color:#1b1b1b}}.wip{{background:#46506e;color:#e6ebff}}.note{{color:#f0c890;font-size:15px}}
-.row{{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}}figure{{margin:0;background:var(--g);border-radius:8px;padding:10px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}}figure.old{{outline:2px dashed #cfc8b4;outline-offset:-4px}}figcaption{{color:#14190d;font-weight:600;font-size:13px;text-align:center;max-width:220px}}
+.row{{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}}figure{{margin:0;background:var(--g);border-radius:8px;padding:10px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}}figure.vs{{outline:2px solid #1f2a5c;outline-offset:-4px}}figure.old{{outline:2px dashed #cfc8b4;outline-offset:-4px}}figcaption{{color:#14190d;font-weight:600;font-size:13px;text-align:center;max-width:220px}}
 canvas{{display:block;image-rendering:pixelated;max-width:100%;height:auto}}.opt{{border-left:3px solid #e0b04a;padding:2px 0 2px 14px;margin:16px 0}}[hidden]{{display:none!important}}</style></head><body>
-<header><h1>{T}</h1><p>Tap an army, then write under any character, or tap <b>Looks good</b> or <b>Pick this one</b>. Every note comes straight to me and I pass it to the chat drawing that army. A dashed frame is what the game shows today, where the new one differs. The small copy under each picture is its true size. The number on an army is how many there still need a yes or a pick from you.</p></header>
+<header><h1>{T}</h1><p>Tap an army, then write under any character, or tap <b>Looks good</b> or <b>Pick this one</b>. Every note comes straight to me and I pass it to the chat drawing that army. Every large foe has a blue-framed picture beside Sir Aldric. A dashed frame is what the game shows today, where the new one differs. The small copy under each picture is its true size. The number on an army is how many there still need a yes or a pick from you.</p></header>
 <div class="top"><div class="tabs" role="tablist" aria-label="Army">{"".join(tabs)}</div><div class="ctl">Size <button type="button" data-z="2">2x</button><button type="button" data-z="3" class="on">3x</button><button type="button" data-z="4">4x</button> Speed <button type="button" data-s="0.4">slow</button><button type="button" data-s="1" class="on">normal</button></div></div>
 <main>{"".join(body)}</main>
 <script>{{
@@ -220,4 +234,4 @@ $('button[data-s]').forEach((b) => b.onclick = () => {{ speed = +b.dataset.s; $(
 $('.jump a').forEach((a) => a.onclick = (e) => {{ e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView(); }});
 let first = 'greenwood'; try {{ first = localStorage.getItem(KEY) || first; }} catch {{}} if (!document.getElementById('t-' + first)) first = 'greenwood'; show(first); bar(); addEventListener('resize', bar);
 }}</script></body></html>'''
-Path(q["out"]).parent.mkdir(parents=True, exist_ok=True); Path(q["out"]).write_text(page); print(q["out"], len(page) // 1024, "KB", len(SHEETS), "sheets", count)
+Path(q["out"]).parent.mkdir(parents=True, exist_ok=True); Path(q["out"]).write_text(page); print("beside Aldric:", ", ".join(BIG)); print(q["out"], len(page) // 1024, "KB", len(SHEETS), "sheets", count)
