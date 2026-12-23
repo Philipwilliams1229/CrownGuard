@@ -111,3 +111,4 @@ Pending the owner's play.
 `fireBane` 1.5 on every raider and longship; every blizzard cuts reach by 15% at its height (was 7-20% by strength). Eight ordinary players, up to four tries: first tries won 101 -> 109 of 120, nobody stopped
 (Bergwater, Rimewater 12: 4 of 8, now the hardest; Drakesfell, Rimewater 10: 5 of 8). A fire-leaning mix, 12 first tries, old -> new: Frostmere (11) 7 -> 8, Bergwater (12) 6 -> 7: small. Only archers, knights, mages and
 Bladewheels on Frostmere: 0 of 8 before and after, 1 of 8 at x2, 3 of 8 at x2.5; most fall at waves 10 and 15 (berserkers, then 56 shielded Huscarls).
+**Then 1.25** (owner, same day: "idk about 50. lets do 25"; the numbers above are at 1.5): the same replay, 106 of 120 first tries won; hardest Bergwater (12) 5 of 8, Ice-Fjord (2), Drakesfell (10) and the Jarl's Fjord (15) 6 of 8.
