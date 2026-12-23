@@ -1,0 +1,18 @@
+{
+ "character_id": "dbb0fde4-09b2-4439-bf5a-f84d3f374513",
+ "clips": {
+  "walk": {
+   "dirs": ["south-east", "south", "north"],
+   "ms": 1100,
+   "group": "2ae82839-16a9-4f88-940f-ed1d614196e7",
+   "note": "skeleton-v3 move walk energy 0.8; amber eyes painted by script (side 1 eye, front 2 eyes, back none); originals in orig/walk"
+  },
+  "attack": {
+   "dirs": ["south-east"],
+   "ms": 1100,
+   "group": "76ba4ca5-05f8-40ce-a834-da02e56e4373",
+   "hit": 5,
+   "note": "PixelLab animation 'attack2' (skeleton-v3 chop 0.9; the first roll 'attack', bash 1.0, lost the club on its blow frame and is unused). Frames 5,6: club cut by the canvas edge, trimmed at x 146 and capped with frame 7's club end (fix by script). Eyes painted on 0-3 and 5-9 (frame 4: face hidden behind the club). Originals in orig/attack"
+  }
+ }
+}

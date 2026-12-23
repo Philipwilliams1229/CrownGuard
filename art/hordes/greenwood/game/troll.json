@@ -1,25 +1,30 @@
 {
- "base": "art/hordes/greenwood/frames/troll",
- "note": "Game clips for the Greenwood horde (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north.",
+ "base": "art/hordes/greenwood/frames/troll-big",
+ "note": "The troll redrawn big (owner, 2026-12-23: big foes are big; 92 art px). The club hangs below his feet, so every view carries a fixed ground line oy read off the feet; walk and attack share the 160 canvas and one anchor.",
  "clips": {
   "walk": {
    "dir": "walk/south-east",
    "ms": 1100,
-   "anchor": "cycle"
+   "ox": 74,
+   "oy": 125
   },
   "front": {
    "dir": "walk/south",
    "ms": 1100,
-   "anchor": "mass"
+   "anchor": "mass",
+   "oy": 113
   },
   "back": {
    "dir": "walk/north",
    "ms": 1100,
-   "anchor": "mass"
+   "anchor": "mass",
+   "oy": 124
   },
   "attack": {
    "dir": "attack/south-east",
-   "ms": 1100
+   "ms": 1100,
+   "ox": 74,
+   "oy": 125
   }
  }
 }

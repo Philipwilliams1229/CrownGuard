@@ -1,25 +1,41 @@
 {
- "base": "art/hordes/greenwood/frames/orc",
- "note": "Game clips for the Greenwood horde (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north.",
+ "base": "art/hordes/greenwood/frames/orc-big",
+ "note": "The orc redrawn big (owner, 2026-12-23: big foes are big; ~70 art px, wider than a hero). Walk and attack share the 112 canvas and one anchor (the axe dips below the feet on the blow); the attack skips stored frame 0 (the axe smudged over his face).",
  "clips": {
   "walk": {
    "dir": "walk/south-east",
    "ms": 900,
-   "anchor": "cycle"
+   "ox": 47,
+   "oy": 95
   },
   "front": {
    "dir": "walk/south",
    "ms": 900,
-   "anchor": "mass"
+   "anchor": "mass",
+   "oy": 94
   },
   "back": {
    "dir": "walk/north",
    "ms": 900,
-   "anchor": "mass"
+   "anchor": "mass",
+   "oy": 94
   },
   "attack": {
    "dir": "attack/south-east",
-   "ms": 1000
+   "ms": 1000,
+   "ox": 47,
+   "oy": 95,
+   "order": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
   }
  }
 }

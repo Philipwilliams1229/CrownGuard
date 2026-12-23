@@ -166,9 +166,11 @@ const lookOf = (rec, variant, type) => {
 const pixSprite = (type, sheet, frame, variant) => {
   const rec = pixRec(type, sheet, frame), key = "box" + variant;
   if (rec[key]) return rec[key];
-  const b = pixBox(type), cv = document.createElement("canvas");
-  cv.width = b.hw * 4; cv.height = rec.cv.height;
-  cv.getContext("2d").drawImage(lookOf(rec, variant, type), b.hw * 2 - rec.ox, 0);
+  // (a sheet figure's clips each have their own ground line: a frame whose oy sits above the box's (a walk beside a taller
+  // attack) is set down so its feet land on the box's, else the health bar, icons and the death crumble ride high)
+  const b = pixBox(type), cv = document.createElement("canvas"), dy = Math.max(0, Math.round(b.up * 2 - rec.oy));
+  cv.width = b.hw * 4; cv.height = rec.cv.height + dy;
+  cv.getContext("2d").drawImage(lookOf(rec, variant, type), b.hw * 2 - rec.ox, dy);
   return (rec[key] = { cv, ax: b.hw, ay: b.up });
 };
 // drawRig's work for a pix type: the frame baked for the way it faces (one sun),
