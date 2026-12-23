@@ -319,31 +319,31 @@ W.wardenmoor = `
 
 // 13. Ironford: the crossing. Horse to clear the ford, rams to hold it, and the column over after them.
 W.ir3 = `
-20 cavalier
-44 levy + 1 magister, 14 crossbow
-22 sergeant + 1 chaplain
-24 cavalier, 40 levy
-11 gryphon | 24 crossbow
-80 levy + 1 magister
-30 sergeant > 24 cavalier
-50 crossbow
-36 cavalier, 60 levy + 1 magister, 16 crossbow
-17 gryphon
-110 levy + 2 magister + 1 chaplain
-40 sergeant + 2 chaplain, 30 crossbow
-60 cavalier | 12 gryphon
-120 levy + 2 magister, 30 crossbow
-40 cavalier, 1 ram, 90 levy + 2 magister, 24 crossbow
-50 sergeant + 1 magister + 2 chaplain
-1 ram, 80 levy + 1 magister, 1 ram, 70 levy + 1 magister, 30 crossbow
-24 gryphon | 50 cavalier
-150 levy + 2 magister + 2 chaplain
-60 cavalier, 2 ram, 60 sergeant + 1 magister + 2 chaplain
-80 crossbow > 60 cavalier
-1 ram, 80 levy + 1 magister, 1 ram, 80 levy + 1 magister, 1 ram, 40 levy, 40 crossbow
-34 gryphon
-70 sergeant + 3 chaplain > 100 levy + 1 magister
-60 cavalier, 1 ram, 110 levy + 2 magister, 1 ram, 60 sergeant + 2 chaplain, 1 ram, 50 levy, 50 crossbow`;
+16 cavalier
+34 levy + 1 magister, 11 crossbow
+18 sergeant + 1 chaplain
+18 cavalier, 32 levy
+9 gryphon | 18 crossbow
+84 levy + 1 magister
+28 sergeant > 24 cavalier
+56 crossbow
+32 cavalier, 52 levy + 1 magister, 14 crossbow
+14 gryphon
+112 levy + 2 magister + 1 chaplain
+46 sergeant + 2 chaplain, 36 crossbow
+58 cavalier | 11 gryphon
+146 levy + 2 magister, 36 crossbow
+38 cavalier, 1 ram, 88 levy + 2 magister, 24 crossbow
+56 sergeant + 1 magister + 2 chaplain
+1 ram, 82 levy + 1 magister, 1 ram, 72 levy + 1 magister, 30 crossbow
+18 gryphon | 38 cavalier
+192 levy + 2 magister + 2 chaplain
+68 cavalier, 2 ram, 68 sergeant + 1 magister + 2 chaplain
+96 crossbow > 72 cavalier
+1 ram, 76 levy + 1 magister, 1 ram, 76 levy + 1 magister, 1 ram, 38 levy, 38 crossbow
+26 gryphon
+86 sergeant + 3 chaplain > 122 levy + 1 magister
+48 cavalier, 1 ram, 90 levy + 2 magister, 1 ram, 48 sergeant + 2 chaplain, 1 ram, 40 levy, 40 crossbow`;
 
 // 14. Coldwater: the whole army takes its turn at four bridges. Massed bows, and rams that nothing slows.
 W.coldwater = `
