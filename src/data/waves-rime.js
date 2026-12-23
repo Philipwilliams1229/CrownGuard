@@ -184,59 +184,59 @@ W.saltreach = `
 
 // 8. Glacier Foot: the Shield-maiden's muster, on the short road by the ice. She comes last, with her berserkers.
 W.glacierfoot = `
-40 thrall
-8 huscarl > 20 thrall
-20 rimerider
-3 frostgiant
-60 thrall + 1 skald
-24 berserker > 9 icedrake
+50 thrall
+9 huscarl > 22 thrall
+24 rimerider
+4 frostgiant
+82 thrall + 1 skald
+20 berserker > 7 icedrake
 26 huscarl + 2 rimeseer
-100 thrall
-24 rimerider, 60 thrall
-6 frostgiant > 24 berserker
+172 thrall
+36 rimerider, 88 thrall
+9 frostgiant > 38 berserker
 14 icedrake + 1 seaserpent
-36 huscarl + 1 skald
-130 thrall + 1 skald
-8 frostgiant + 2 rimeseer
-50 berserker
-32 huscarl > 14 icedrake
-40 rimerider | 40 rimerider
-8 frostgiant > 100 thrall + 1 skald
-46 huscarl + 3 rimeseer
-60 berserker > 30 rimerider
-150 thrall + 2 skald
-34 huscarl + 2 rimeseer > 16 icedrake
-12 frostgiant > 50 berserker
-44 rimerider, 120 thrall
-6 frostgiant + 2 rimeseer > 30 huscarl | 110 thrall + 2 skald`;
+50 huscarl + 1 skald
+244 thrall + 1 skald
+16 frostgiant + 4 rimeseer
+96 berserker
+26 huscarl > 11 icedrake
+66 rimerider | 66 rimerider
+16 frostgiant > 190 thrall + 1 skald
+68 huscarl + 4 rimeseer
+106 berserker > 54 rimerider
+274 thrall + 2 skald
+30 huscarl + 2 rimeseer > 14 icedrake
+22 frostgiant > 96 berserker
+78 rimerider, 212 thrall
+11 frostgiant + 4 rimeseer > 58 huscarl | 210 thrall + 2 skald`;
 
 // 9. Runestead: the singers' field. No ships, no sea: seers in the mail, skalds in the flood, one song over the other.
 W.runestead = `
-50 thrall
+56 thrall
 9 huscarl + 1 rimeseer
-40 thrall + 1 skald
-22 rimerider
-26 berserker + 1 skald
-4 frostgiant + 1 rimeseer
-90 thrall + 1 skald
-32 huscarl + 2 rimeseer
+46 thrall + 1 skald
+24 rimerider
+30 berserker + 1 skald
+5 frostgiant + 1 rimeseer
+114 thrall + 1 skald
+36 huscarl + 2 rimeseer
 12 icedrake
-30 huscarl + 1 skald > 30 berserker
-140 thrall
-8 frostgiant + 2 rimeseer > 26 huscarl
-30 rimerider, 90 thrall + 1 skald
-50 berserker + 2 skald
-46 huscarl + 4 rimeseer
-16 icedrake > 34 rimerider
-160 thrall + 2 skald
-10 frostgiant + 2 rimeseer > 46 berserker
-50 huscarl + 2 skald
-120 thrall | 120 thrall + 1 skald
-38 huscarl + 3 rimeseer > 16 icedrake
-80 berserker + 2 skald
-60 rimerider, 110 thrall
-12 frostgiant + 3 rimeseer > 44 huscarl
-8 frostgiant + 2 rimeseer > 40 huscarl + 2 rimeseer | 150 thrall + 3 skald > 40 rimerider`;
+34 huscarl + 1 skald > 34 berserker
+180 thrall
+10 frostgiant + 3 rimeseer > 32 huscarl
+38 rimerider, 116 thrall + 1 skald
+64 berserker + 2 skald
+58 huscarl + 5 rimeseer
+18 icedrake > 38 rimerider
+206 thrall + 2 skald
+12 frostgiant + 3 rimeseer > 60 berserker
+64 huscarl + 2 skald
+146 thrall | 146 thrall + 1 skald
+36 huscarl + 3 rimeseer > 16 icedrake
+102 berserker + 2 skald
+76 rimerider, 140 thrall
+16 frostgiant + 4 rimeseer > 56 huscarl
+10 frostgiant + 3 rimeseer > 52 huscarl + 3 rimeseer | 192 thrall + 3 skald > 52 rimerider`;
 
 // 10. Drakesfell: the drakes' own cliffs. The sky thickens a flight at a time, always over something that needs shooting.
 W.drakesfell = `
