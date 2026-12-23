@@ -2161,8 +2161,8 @@ export default function Crownguard() {
                   </span>
                   {lead.length > 0 && (
                     <span style={{ display: "flex", gap: 3 }}>
-                      {lead.map(({ type, count }) => (
-                        <span key={type} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                      {lead.map(({ type, count, sea }) => (
+                        <span key={type + (sea ? ":sea" : "")} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                           <span className="cg-well" style={{ width: 30, height: 28, display: "flex", alignItems: "center", justifyContent: "center", background: ENEMIES[type].boss ? "#e8b0a0" : "var(--parch)", boxShadow: "inset 2px 2px 0 var(--parch-dk)" }}>
                             <EnemyIcon type={type} box={23} />
                           </span>
