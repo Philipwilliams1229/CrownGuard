@@ -88,7 +88,7 @@ FOES = {
  ("Hobgoblin Warchief", "hobgoblin", NEW, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "New: the big Warchief with all his moves. He always stops for his horn now: he plants the banner, blows, takes it up again and marches on.", {}),
 ]),
 "rime": ("Rimewater", "#cfd9e2", [
- ("Thrall", "thrall", YES, None, None, {}), ("Huscarl", "huscarl", NEW, None, "New: crisper, like the frost giant. The animations are the same ones.", {}), ("Berserker", "berserker", NEW, None, "New: crisper. The animations are the same ones.", {}),
+ ("Thrall", "thrall", YES, None, None, {}), ("Huscarl", "huscarl", YES, None, "New: crisper, like the frost giant. The animations are the same ones.", {}), ("Berserker", "berserker", YES, None, "New: crisper. The animations are the same ones.", {}),
  ("Berserker, raging", "berserkerRage", NEW, "The same man once he's past half health: faster, and hitting harder.", "New: crisper. The animations, the red eyes and the smoke are the same ones.", {"ride": 1}),
  ("Rime Seer", "rimeseer", YES, None, None, {}), ("Skald", "skald", YES, None, None, {"lab": {"chant": "beats his drum, side", "chant_front": "beats his drum, toward us", "chant_back": "beats his drum, away"}}),
  ("Wolf-Rider", "rimerider", YES, None, None, {"ride": 1}), ("Frost Wolf, riderless", "rimewolf", YES, None, None, {"ride": 1, "notes": "rimewolf"}),
