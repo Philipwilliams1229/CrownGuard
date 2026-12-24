@@ -370,6 +370,109 @@ and 37); the shared account fell to 306 and no job was started after that.
 - PixelLab painted slash arcs, an arrow in flight, teal weed and dust into attacks again: delete them by script.
 - `animate_character` with three directions queues three jobs at once; count that against the 2-job rule. A character's
   ZIP can't be downloaded while any of its animations is still generating.
+### The Rimewater, first pass (2026-12-21)
+Status: 9 foes + the loose wolf x A/B, plus Fable's fixes, in `art/hordes/rime/pass1/` (ids and prompts in `ids-lead.json`,
+`ids-men.json`, `ids-beasts.json`, `ids-fix.json`; today's figures in `today/`; brief `artist-brief.md`; page `page.py` +
+`notes.json`). Private Artifact "Crownguard: the Rime Clans redone in the heroes' style (first look)" (slug
+da82501e-8c46-406d-9d89-14f4fbecfe33). Awaiting the owner's picks. Cost: about 198 generations (pilot 24, two Sonnet
+artists 67 + ~66, the fix pass ~41); the account fell 1438 -> ~930 meanwhile with four sessions spending.
+- **Fill ratio varies with the canvas, not just the creature:** the thrall filled 97% of a 60 canvas (58 px, taller than
+  Aldric) and 88% of a 52 one (46 px). For men keep canvas ~ target / 0.92 and check nobody rank-and-file passes 55.
+- **A far-arm shield in south-east is always edge-on** ("turned toward the viewer so its painted face shows" did not
+  work on the thrall or the huscarls). Accept it; the rim colours read.
+- **A staff held "forward" lands over the face** on robed casters (both seers): write "held upright at arm's length out
+  to her near side, clear of her body and face, its crown beside her head", and "hood pushed back so her whole face shows".
+- **The dog template on a small canvas (48-52) draws a puppy / husky:** square and upright. Canvas 64 + our own Greenwood
+  wolf-A (trimmed) as the style image + a silhouette-first prompt without "great / shaggy / fluffy" gave a long lean wolf
+  (A). The same recipe with a charcoal coat still came out upright (B): coat colour seems to pull it toward a husky.
+  `view: "side"` on the dog made it MORE upright.
+- **Riders come out big:** 69-73 px on an 80 canvas against today's 55; the wolves under them are as tall as a thrall.
+  Labelled on the page; a mount round should use a smaller canvas.
+- Free fixes that worked: delete whole rows to shorten a figure (huscarl B 59 -> 55, invisible at 1x), recolour a
+  misdrawn blade to wood and draw a small axe head by script, erase a painted breath by connected pieces. A face redrawn
+  with `inpaint_image_pro_flash` on a rectangle (5) left everything else byte-identical, as in the Greenwood.
+- Sonnet artists checked at 4x only and missed the seer's face fault; the Fable advisor caught it on a 4-8x look beside
+  today's, plus the trailing skald arm and the loincloth-like axe on thrall B. Keep the advisor step.
+### The Rimewater, round 2 (2026-12-21)
+The owner's picks and notes: `art/hordes/rime/PICKS.md` (the army: the thrall's teal and gold cloth, STEEL for weapons,
+armour and shield rims). Page: private Artifact "Crownguard: the Rime Clans, round 2" (slug
+8b04939d-470c-44ca-99ca-230a13994455; `python3 art/hordes/rime/page.py out=... notes=art/hordes/rime/notes2.json`).
+Cost 51 generations (rider 15, drakes 21 + 15); ~249 for the chapter so far.
+- **A rider on the wolf you want, by script:** paste the picked rider's pixels onto the picked loose wolf (padded to the
+  rider's canvas), then inpaint only a small box round the seat for the near leg (5 a try, 3 tries). The riderless wolf
+  is then the SAME wolf by construction. A white fur boot on a white wolf vanished: Fable's free script
+  (`scripts/fix-rider-seat.py`) recolours the lower leg to dark boot leather, touching only pixels that differ from the wolf.
+- **Fliers made with `create_character_pro_flash` hang upright** (chest to us, tail straight down) in every rotation, and
+  east folds the wings. Fix that worked first try on all three: `edit_image_pro_flash` in REFERENCE mode with OUR flier's
+  level pose as the SOURCE (today's drake padded to the canvas) and the new design as the REFERENCE, prompt "redraw
+  completely in the design of the reference ... keep THIS picture's pose exactly" (5 a design). Wings then rise in a V
+  above the back rather than out to the sides.
+- A script-drawn prop the owner can't place reads as a fault ("a bit of steel on his far foot" was the drawn axe head):
+  label any by-script addition on the page.
+### The Rimewater, round 3 (2026-12-21)
+Page: private Artifact "Crownguard: the Rime Clans, round 3" (slug cefa7fb3-4c92-4926-af3d-50f93cae8f45;
+`python3 art/hordes/rime/page.py out=... notes=art/hordes/rime/notes3.json`). Cost 35 generations; ~284 for the chapter.
+- **A mount side-on, the owner's way:** the reference edit with the Greenwood boar rider's RUN frame
+  (`greenwood/frames/boarrider/run/south-east/frame_000.png`, the owner's "most up to date" boar, not the pass-1 still)
+  as the SOURCE pose and our rider picture as the REFERENCE design gave a long, low, side-on wolf with the head in
+  profile at the right (3 tries, 5 each). The riderless wolf: one inpaint over the rider's box, so it is the same wolf.
+- **Too tall: cut rows through straight lower legs** (Fable, free): deleting 5 rows in the wolf's legs and belly from
+  BOTH rider and loose wolf (`scripts/cut_rider.py`) took 70 -> 65 with no visible kink; the axe was not the cause.
+- **A face that reads "anime":** inpaint only the head box asking for a slit eye under a heavy brow, a long wedge snout,
+  "no big round eyes" (5 a try, try 3 kept); a crossing far horn removed by script (`scripts/fix_drake_horn.py`).
+- A teal helm by script on a copper-bearded figure: restrict the recolour to a box above the eyes and diff-check.
+### The Rimewater, round 4 (2026-12-21)
+Page: private Artifact "Crownguard: the Rime Clans, round 4" (slug 7446c9ae-5917-461c-863a-8447457723a5;
+`notes4.json`). Cost 30 generations; ~314 for the chapter (past the 300 mark, with the owner's rounds).
+- **Swapping one part between two tries of the same pose: a pixel transplant, free** (`scripts/headswap-r4.py`): the
+  owner liked try 2's wolf face on try 3's body; both came from the same source pose, so the head pasted with a small
+  offset and blended into the ruff. Same script on the loose wolf keeps the pair identical.
+- **A side-view flier whose face READS at 1x** (after three rounds of unreadable faces): `create_image_pro_flash`
+  (5) gives a level, right-facing flier directly (unlike the character tool); then enlarge the head ~1.5x by script and
+  use that paste as the SOURCE of a reference edit (5) with the design as the REFERENCE, which redraws it clean with
+  the big head. Ask for a dark head against pale wings and one bright eye in a dark socket. They come out ~95 px
+  across: aim the canvas smaller (~80) when the size matters.
+### Rimewater animations (2026-12-21)
+- **A mount and its riderless twin stay identical** if you animate the riderless one and lay the rider on by script,
+  tracking the saddle frame by frame (`rime/scripts/rider_paste.py`). The rider can't drift or tear loose.
+- **pixminimax loops from a standing picture always jump** (walk to gallop, the beast growing or shrinking). Take a
+  running frame from that first try and use it as BOTH start and end frame of a second run: a clean loop for 1 gen.
+- **An approved picture that was edited by script** (rows cut, a recolour) has no character: animate the original
+  character and replay the edit on every frame as a COLOUR MAP or by connected components, never a fixed box (it
+  misses moving limbs). Row cuts can't be replayed, so the animated figure stands at the original's height: say so.
+- **A thin pole recoloured by script:** test thinness (a run of 3 px or less across), not position, or the cape's rim
+  goes too. **Leather cuffs to steel:** connected components of the leather ramp; the biggest is the belt and kilt.
+- **A library move that leaves a staff upright** (`cast`) won't thrust it however it is described; the free fix is
+  rotating the cut-out staff layer by script, but it carries sleeve pixels and reads as a dark bar enlarged. The
+  clean route is Ysolde's keyframe trick (~5 more gens).
+- **Snarling heads come back darker** in a skeleton attack; remap the head box to frame 0's ramp by luminance rank.
+- Six foot foes cost ~88 gens (skeleton-v3, walking-8-frames template more reliable than a custom walk), the rider and
+  wolf 28. Fable's review fixed everything else for 0 gens by script and manifest `frames` lists.
+
+### Rimewater, big foes (2026-12-23)
+- **Size is a lottery with create_character_pro_flash:** the same prompt filled 0.57-1.0 of the canvas; a BIGGER canvas
+  did not give a bigger figure (the fill fell as the canvas grew). Expect several rolls (giant 6 tries, 54 gens).
+- **A hunched pose comes out small:** ten berserker rolls, pose-first prompt (Fable's recipe) and canvases 96-116: every
+  stooped one landed 56-64 px, every one in the 66-72 band stood upright. Show the owner the options rather than chase it.
+- **Re-make with headroom from the SOUTH view only:** a padded south view as `first_frame_url` (2 gens) keeps the figure;
+  a south-east picture given the same way is taken as south, so every rotation turns 45 degrees.
+- The approved picture as the style image carried the script fixes (steel cuffs, teal helm, wood haft) by itself: no
+  recolour was needed on the big redraws.
+
+### Rimewater, the big foes animated and wired (2026-12-23)
+- A stooped man keeps his stoop when the skeleton poses are written by hand; a heavy walk came better from pixminimax than from
+  skeleton-v3 (stiff). `set_canvas_size` pads a character's canvas free (no paid rehost).
+- A foe with a cast needs it in THREE views (`<clip>_front`, `<clip>_back` in its game json), or it snaps side-on up and down
+  the road. These take that view's walk anchor (`art/hordes/rime/scripts/anchor.py`).
+- A cast the engine keeps no clock for can keep its own: `pace: <ms>` on the cast (picture only).
+- One man in two states (berserker / berserkerRage) shares his attack clip AND its anchor: copy it, don't re-measure off the run.
+- **A caster casts WALKING on the march, standing only when held** (owner, 2026-12-23): `<clip>Walk`, `_front`, `_back` in the game
+  json. Free by script when cast and walk share a view's drawing (`art/hordes/rime/scripts/cast-walk.py`): the walk's rows below the
+  belt / hem, the cast above, held things (staff, drum, beater) whole from the cast. 17 frames = two walk cycles, so the first and
+  last are the same contact frame and the peak keeps its fraction.
+- **PixelLab can dim a whole back view** (the huscarl: cream #f6e7d0 came back #b8aca3, a flat sheet). Compare the mean colour of each
+  material, side against back, before showing a foe; fix with a ramp map, and give a big empty cloak 3 folds that follow its edges.
+
 
 ### Greenwood finishing pass (2026-12-23)
 - A riderless mount for a death crumble needs no animation: one still a view (the crumble draws walk frame 0 in the view

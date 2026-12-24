@@ -1,0 +1,42 @@
+{
+ "thrall": {
+  "name": "Thrall (the clans' rank and file)",
+  "does": "The rank and file: a quick raider with an axe and buckler. Comes in big numbers, and on some boards a longship lands more of them mid-level. Cold-hardy: frost slows don't touch him.",
+  "weak": "The wind-up is a little jumpy, and in three frames of the chop his shield is laid behind him by script."
+ },
+ "huscarl": {
+  "name": "Huscarl (the heavy, great round shield), your big one",
+  "does": "The heavy foot soldier: slow and tough (about 5x a thrall's health). His great shield blocks the first blow outright (one shield pip) and his mail turns a third of every blow after. Cold-hardy.",
+  "weak": "Seen from behind, his axe is hidden by the cloak. In the attack the axe snaps from low to overhead in one frame, and at the blow his cloak billows out as one big pale shape."
+ },
+ "rimeseer": {
+  "name": "Rime Seer (frost singer, freezes towers)",
+  "does": "The tower-freezer: every 9 seconds she sings frost over the nearest hall in her reach, locking it in ice for 4.5 seconds so it can't fire. Magic hurts her less. Burning, stunned or silenced, she can't sing. She keeps pace inside her warband. Cold-hardy.",
+  "weak": "At board size she is a thin white figure. Her robe changes shape a little as she winds up the attack."
+ },
+ "berserker": {
+  "name": "Berserker, your deep stoop",
+  "does": "No armour, but every wound makes him faster and harder hitting: nearly dead he runs about 1.8x and hits about 2.2x (today's raging look). Best killed in one burst. Cold-hardy.",
+  "weak": "In the side rage run his far leg hides behind the near one in half the frames, so a still can look one-legged. In the attack the axes come down in a single frame."
+ },
+ "skald": {
+  "name": "Skald (war-poet, drum and horn)",
+  "does": "The war-poet: while he chants, every raider around him marches a quarter faster, and he walks in the thick of the biggest group. Magic hurts him a little less. Cold-hardy. In the game he will beat the drum every few seconds as he marches.",
+  "weak": "His robe hides his legs, so he glides. From behind, the beat reads mostly from his raised arm and the drum beside his head. The club's knob is stamped on by script."
+ },
+ "rimerider": {
+  "name": "Wolf-Rider",
+  "does": "Fast cavalry on a frost wolf: his charge knocks aside the first soldier who blocks him. Traps hurt him extra. When the wolf falls, half the time the rider jumps clear and fights on as a thrall. Cold-hardy.",
+  "weak": "The rider is laid on the running wolf by script, so he and the loose wolf match exactly. Toward us he stands 2 px taller than from the side."
+ },
+ "rimewolf": {
+  "name": "Frost wolf (left when its rider falls)",
+  "does": "Not a foe on its own: it is the wolf you see fall when a Wolf-Rider is killed and the rider jumps clear. It must match the rider's wolf.",
+  "weak": "The same wolf as the rider's, run in the three views. A small hop in the side run."
+ },
+ "frostgiant": {
+  "name": "Frost Giant, your number 1",
+  "does": "Slow and huge. When soldiers crowd him he stamps every 5 seconds: every soldier near him is hurt and dazed. Nothing slows him. Cold-hardy.",
+  "weak": "From behind he is plainest: the top of his mantle is long straight locks and the club mostly hides behind him. In the side walk his far leg nearly disappears for two frames. The club comes down in a single frame, a hard snap."
+ }
+}

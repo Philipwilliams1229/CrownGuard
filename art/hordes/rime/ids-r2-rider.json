@@ -1,0 +1,15 @@
+{
+  "note": "Wolf-Rider r2 (2026-12-21). Source composite = rimewolf-A-fix.png padded to 80x80 at (10,24) (= rimewolf-r2.png) with rimerider-A-fix.png's rider pixels (crop x22-51, y5-40, its own wolf's ear removed) pasted at (23,14) by script; uploaded as upload:3d585d5f-d9cd-4d03-a6c8-b9cd4aea931e. Then inpaint_image_pro_flash on a rectangle for the seat and near leg. Everything outside the pasted rider and the mask is byte-identical to rimewolf-r2.png (checked: 0 pixels differ outside).",
+  "rimerider-r2-try1": { "job_id": "af22d142-d335-44c3-b2f3-3c8add5ffea1", "tool": "inpaint_image_pro_flash", "mask": [28, 40, 22, 22], "seed": 11, "cost": 5,
+    "prompt": "A viking raider seated astride a white frost wolf's teal-and-ochre saddle, seen side-on facing right. Draw his hips in the saddle and his near leg hanging down the wolf's side: teal wool trousers, knee bent, a fur-wrapped boot gripping the wolf's flank, over the teal saddle cloth trimmed in ochre. The wolf's white body continues around the leg. One-pixel dark navy outline, lit from the upper left.",
+    "note": "clear leg, but the saddle cloth is gone and the boot's foot is a muddy brown blob" },
+  "rimerider-r2-try2": { "job_id": "81585126-6061-4b92-939c-f5e4ca784833", "tool": "inpaint_image_pro_flash", "mask": [32, 40, 12, 20], "seed": 23, "cost": 5,
+    "prompt": "The seated rider's near leg: teal wool trouser leg bent at the knee, a short fur-wrapped boot resting against the wolf's flank, drawn ON TOP of the teal saddle cloth with ochre trim, the saddle cloth showing on both sides of the leg. Side view facing right. One-pixel dark navy outline, lit from the upper left.",
+    "note": "leg too small and muddled" },
+  "rimerider-r2": { "job_id": "2749ee8d-65aa-4f5a-b7cb-0049d207a890", "tool": "inpaint_image_pro_flash", "mask": [30, 38, 18, 20], "seed": 37, "cost": 5, "height": 63, "width": 47,
+    "prompt": "Side view facing right of a rider seated on a white wolf. His hips sit in a dark leather saddle; his near thigh in teal wool trousers runs forward along the wolf's back, knee bent, the lower leg in a white fur-wrapped boot with leather straps hanging down against the wolf's white flank. Under his leg a teal saddle cloth with a bright ochre border hangs down the wolf's side. Clean shapes, one-pixel dark navy outline, lit from the upper left.",
+    "note": "KEPT. Thigh forward, knee, fur boot, teal saddle cloth with ochre border hanging under the leg." },
+  "rimewolf-r2": { "cost": 0, "height": 41, "width": 47, "note": "rimewolf-A-fix.png padded onto 80x80 at (10,24), the same placement as in rimerider-r2.png" },
+  "frostgiant-A-fix": { "cost": 0, "note": "scripts/fix-giant-cuffs.py: 92 pixels in the two wrist-cuff boxes recoloured to a steel ramp with a bright top rim and shaded lower edge" },
+  "generations_total": 15
+}
