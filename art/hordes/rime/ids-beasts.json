@@ -1,0 +1,10 @@
+{
+ "rimerider-A": {"character_id":"29be0213-14b4-47c6-9ada-8b14a40ceb30","canvas":[80,80],"height":69,"cost":6,"note":"try2 stands (axe now visible); try1 709c764c-a8e3-4f1c-b982-dd3f958514aa hid the axe"},
+ "rimewolf-A": {"character_id":"d0624607-a4d7-4d9c-bfb4-ff08eb3e70ec","canvas":[48,48],"height":39,"width":34,"cost":6,"note":"dog template; try1 688edbcf-e773-40a1-8062-1342950eb60a was 45 tall"},
+ "rimerider-B": {"character_id":"04c83225-f91e-471c-8750-1334002ec873","canvas":[80,80],"height":73,"cost":6},
+ "rimewolf-B": {"character_id":"fe3e7ff3-7d3b-4c2e-97ab-9cef8fd7efa3","canvas":[52,52],"height":41,"width":37,"cost":6,"note":"dog template"},
+ "frostgiant-A": {"character_id":"0ed26d1e-68c9-4c36-8b9f-73789c2ce901","canvas":[88,88],"height":67,"width":72,"cost":6,"note":"try1 87dc5d94-19b8-40a3-8368-05ac3f290e91 was taller than wide"},
+ "frostgiant-B": {"character_id":"01118160-4442-45f9-840b-619b8f43d0ce","canvas":[88,88],"height":74,"width":79,"cost":6},
+ "icedrake-A": {"character_id":"44279abd-08eb-465a-b816-fc4044b6bce3","canvas":[88,88],"height":65,"width":65,"cost":6,"note":"custom template"},
+ "icedrake-B": {"character_id":"a1e4d5b8-041c-4435-ba16-84e2d2edbf9e","canvas":[96,96],"cost":7,"note":"custom template"}
+}

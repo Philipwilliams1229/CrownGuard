@@ -1,0 +1,21 @@
+{
+ "base": "art/hordes/rime/frames/rimewolf",
+ "note": "Game clips for the Rime Clans (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north. Anchors of the other clips: art/hordes/rime/scripts/anchor.py.",
+ "clips": {
+  "walk": {
+   "dir": "run/south-east",
+   "ms": 700,
+   "anchor": "cycle"
+  },
+  "front": {
+   "dir": "run/south",
+   "ms": 700,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "run/north",
+   "ms": 700,
+   "anchor": "mass"
+  }
+ }
+}

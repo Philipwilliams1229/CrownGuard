@@ -1,0 +1,4 @@
+{"huscarl-B-fix3":{"cost":0,"note":"script scripts/fix-huscarl-helm.py, 19 helm pixels crimson->teal, nothing outside x27-34,y8-12"},
+"icedrake-r3-1-try1":{"job":"0f931ef7-4e5a-4663-b923-f656ec93c1bd","cost":5,"seed":11,"mask":[56,17,28,25],"prompt":"ice wyvern head in profile facing right, long angular snout, narrow slitted pale eyes under heavy brow, small teeth, swept-back icicle horns; not cute","note":"rejected: eye lost, messy spikes"},
+"icedrake-r3-1-try2":{"job":"e0766156-7450-4e18-ad55-f969a3f460fc","cost":5,"seed":22,"mask":[56,17,28,25],"prompt":"menacing reptilian wyvern head, side profile right, wedge snout with nostril, fangs, small slit eye pale yellow-white dark pupil under angular brow ridge, 2-3 clean swept-back horns; pale ice-blue, navy outline","note":"alternative; eye small"},
+"icedrake-r3-1-try3":{"job":"f6b5089b-67d5-4771-ba9a-b51d3f4641ad","cost":5,"seed":33,"mask":[56,17,28,25],"prompt":"same as try2","note":"kept as icedrake-r3-1.png"}}

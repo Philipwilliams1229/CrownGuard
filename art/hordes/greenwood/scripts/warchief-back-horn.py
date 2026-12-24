@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The Warchief's horn from BEHIND (owner, 2026-12-24: "So close, just his horn is now different in the behind view"): the same gold trumpet as
+"""REPLACED 2026-12-24 by PixelLab's own drawing (redo/warchief-horn-back/a, "have pixel lab do the drawing always"): do not run it over the game's frames.
+The Warchief's horn from BEHIND (owner, 2026-12-24: "So close, just his horn is now different in the behind view"): the same gold trumpet as
 in the side and front views, in step with them: hand off the pole, trumpet at the hip, up, blown away from us, down, pole again.
     python3 art/hordes/greenwood/scripts/warchief-back-horn.py      (after casts-build.py, whose own back view it replaces: frames/hobgoblin-big/horn/north)
 raw/warchief-back-horn/: f0, f8 = the back view as it was (rest, blowing the old horn); e2, e3 = PixelLab's arm at his mouth and at his hip

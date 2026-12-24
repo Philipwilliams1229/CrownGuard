@@ -1,0 +1,27 @@
+{
+ "base": "art/hordes/rime/frames/huscarl",
+ "note": "Game clips for the Rime Clans; see the other files here.",
+ "clips": {
+  "walk": {
+   "dir": "walk/south-east",
+   "ms": 1000,
+   "anchor": "cycle"
+  },
+  "front": {
+   "dir": "walk/south",
+   "ms": 1000,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "walk/north",
+   "ms": 1000,
+   "anchor": "mass"
+  },
+  "attack": {
+   "dir": "attack/south-east",
+   "ms": 1100,
+   "ox": 65.91,
+   "oy": 105
+  }
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "rimewolf-A-fix": {
+  "character_id": "4286bf28-ab70-4cf2-aa1f-551145cd753f",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 41,
+  "cost": 6,
+  "prompt": "A long, lean, low-slung frost wolf standing on all four legs, body much longer than tall, long legs, head carried low and forward below the shoulder line, long straight brush tail held out behind, narrow muzzle, snarling. Snow-white coat, slate-blue ruff, ice-blue eyes, a teal saddle cloth trimmed in ochre, empty saddle. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "dog template, canvas requested 64x48 (came back 64x64), default view, style=wolf-A trimmed (upload 72ce876d). A first try with view=side (27941c6c, 6 gens) came out upright 28x46 and was discarded; a second wolf-B try with view=side was cancelled."
+ },
+ "rimewolf-B-fix": {
+  "character_id": "ce311edf-75f8-469b-8876-2614a05ba55c",
+  "canvas": [
+   64,
+   64
+  ],
+  "height": 46,
+  "cost": 6,
+  "prompt": "A long, lean, low-slung frost wolf standing on all four legs, body much longer than tall, long legs, head carried low and forward below the shoulder line, long straight brush tail held out behind, narrow muzzle, snarling. Charcoal-black coat with a pale grey face and chest, slate-blue ruff, ice-blue eyes, a crimson saddle cloth trimmed in saffron, empty saddle. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "32 wide x 46 tall: upright, not the long low shape of A-fix; coat came out blue-grey; marginal"
+ },
+ "rimeseer-A-fix": {
+  "character_id": "7880138b-93d9-4b68-b7e7-3011544e9cc7",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 51,
+  "cost": 6,
+  "prompt": "A tall thin Rime Seer woman, frost singer: hood pushed back off the brow so her whole pale face shows, turned toward the viewer: glowing frost-blue eyes, a dark blue rune on the chin, two long pale braids over her chest, bone antlers rising from the fur-rimmed hood, pale silver-grey robe under a white fur mantle, broad white fur hem, an ochre and sea-teal woven belt, teal lining at the sleeves, bone rune-stones at the belt, the whalebone staff held upright at arm's length out to her near side, clear of her body and face, its ice crown beside her antlers, not in front of her head, standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "style upload 5483506e"
+ },
+ "rimeseer-B-fix": {
+  "character_id": "43a1c64f-5b14-47d4-bbe4-933316e9194e",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 48,
+  "cost": 6,
+  "prompt": "A tall thin Rime Seer woman, frost singer, in a storm-teal robe with a crimson sash, a white fur collar and broad white fur hem, pale antlers rising from her hood. Hood pushed back off the brow so her whole pale face shows, turned toward the viewer: glowing frost-blue eyes, a dark blue rune on the chin, two long pale braids over her chest. A glowing ice crystal staff held upright at arm's length out to her near side, clear of her body and face, its crystal beside her antlers, not in front of her head. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "original B prompt was not recorded; rebuilt from the brief's description"
+ },
+ "rimerider-A-fix": {
+  "job_id": "632482f1-102e-422a-829f-4867e90b9683",
+  "canvas": [
+   80,
+   80
+  ],
+  "cost": 5,
+  "prompt": "The raider's head in three-quarter view turned toward the viewer: a pale weathered face with visible eyes and a long flax-blond beard, an iron helm with a nasal bar and two large curved pale horns sweeping up and outward, white fur mantle on the shoulders.",
+  "note": "inpaint_image_pro_flash, mask x32 y6 w18 h24; 423 pixels changed, all inside the rectangle (checked)"
+ },
+ "huscarl-B-fix": {
+  "cost": 0,
+  "note": "script art/hordes/rime/scripts/fix-huscarl.py"
+ },
+ "icedrake-B-fix": {
+  "cost": 0,
+  "note": "script art/hordes/rime/scripts/fix-icedrake.py"
+ }
+}
