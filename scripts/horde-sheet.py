@@ -103,7 +103,7 @@ FOES = {
  ("Wraith", "wraith", YES, None, None, {"fly": 1}), ("Barrow Wight", "wight", YES, None, "New: from the front and from behind he has the same head as from the side now.", {"fly": 1}),
  ("Plague Ghast", "ghast", YES, None, "New: crisper, with clear light and shadow. The animations are the same ones.", {"big": 1}), ("Crypt Warden", "crypt", PICK, None, "His old arm is back, with only the hand flipped. Below are four new attacks: pick the one you like, or tell me what to change.", {"noattack": 1, "pick": [
   ("Attack A: the ram", "My pick. He steps in and drives the hammer straight forward like a battering ram.", "attack4/a", 1100), ("Attack B: the low sweep", "The hammer swings low from behind him and across the front. His arms look a bit stiff in the wind-up.", "attack4/b", 1100),
-  ("Attack C: the pile driver", "He hauls the hammer up in front of his face, then drops it on the road.", "attack4/c", 1100), ("Attack D: the uppercut", "The hammer scoops up from the ground to his shoulder.", "attack4/d", 1100)]}), ("Gravecaller", "gravecaller", YES, None, None, {}), ("Grave Amalgam", "amalgam", WIP, None, "Being fixed: from behind, his arms are being redrawn so they reach away from us.", {}),
+  ("Attack C: the pile driver", "He hauls the hammer up in front of his face, then drops it on the road.", "attack4/c", 1100), ("Attack D: the uppercut", "The hammer scoops up from the ground to his shoulder.", "attack4/d", 1100)]}), ("Gravecaller", "gravecaller", YES, None, None, {}), ("Grave Amalgam", "amalgam", NEW, None, "New: from behind, both his hands are closed fists now, so they no longer look like they face us. The rest of him is unchanged.", {"swap": {"back": "north3"}}),
  ("Bonesetter", "bonesetter", YES, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "New: blue flame eyes with thin smoke trailing off them, in every move.", {"src": "newt", "lab": {"mend": "stitches the dead together"}}),
  ("Keening Widow", "widow", YES, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "New: her scream from the front and from behind. She always stops to scream.", {"src": "newt", "lab": {"wail": "her scream"}}),
 ]),
@@ -172,7 +172,7 @@ for army, (aname, ground, foes) in FOES.items():
                     if o.get("ride"): l = l.replace("walk", "run")
                     if o.get("fly"): l = l.replace("walk", "flying")
                     if o.get("still"): l = l.replace("walk, ", "")
-                clips.append((v["dir"], l, v["ms"], v.get("order")))
+                clips.append((o.get("swap", {}).get(c, v["dir"]), l, v["ms"], v.get("order")))
         else: base, clips = o["dir"], [(*c, None)[:4] for c in o["clips"]]
         clips += [(*c, None) for c in o.get("more", [])]
         walk = frames(A / "frames" / base / clips[0][0], clips[0][3])
