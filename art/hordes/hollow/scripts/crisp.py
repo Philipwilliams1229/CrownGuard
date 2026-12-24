@@ -12,7 +12,7 @@ from PIL import Image
 H = Path(__file__).resolve().parents[1]
 RAMPS = {
  "amalgam": [["121324"], ["ead2bf", "caa99c", "a28087", "79596b", "553b5b", "3a294a"], ["93a0a7", "72808b", "515a6b", "393f53", "242639"], ["a69a68", "7e7651", "5b5447", "403c40"], ["b87d49", "935c39", "6b3e2f", "4a2a29"], ["291f2a"]],
- "ghast": [["0b0b1c"], ["e5deb9", "cac695", "adaa72", "8b8a5e", "6a6853", "4a4840"], ["a899ad", "776286", "4c3e5c", "252037"], ["90898d", "5e575f", "343141"], ["72804b", "3f4c44"]],
+ "ghast": [["0b0b1c"], ["e5deb9", "c6c28f", "a5a46e", "85845c", "646050", "474540"], ["a899ad", "776286", "4c3e5c", "252037"], ["9b8b8f", "7a6c74", "5a5059", "343141"], ["6b7056", "4f574b", "363d3c", "222428"]],
  "gravecaller": [["06091a"], ["5f7f86", "435c66", "293c48", "141b29"], ["546a4c", "34443d"], ["cc974b", "8f6031", "5f3d23", "2b1f1f"], ["5a3767", "3c244b", "1e1530"], ["d1c8b4", "948e87", "5c5b5b", "323237"]],
 }
 rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -20,7 +20,7 @@ def lab(c):
     c = np.asarray(c, float) / 255; c = np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92)
     x = c @ np.array([[.4124, .3576, .1805], [.2126, .7152, .0722], [.0193, .1192, .9505]]).T / np.array([.9505, 1, 1.089])
     f = np.where(x > .008856, np.cbrt(x), 7.787 * x + 16 / 116); return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
-def glow(c): r, g, b = c; return (min(g, b) - r > 70) or (min(r, g, b) > 236) or (min(r, g) - b > 75 and abs(r - g) < 40)   # teal light, pure glints, the yellow sores
+def glow(c): r, g, b = c; return (min(g, b) - r > 45) or (min(r, g, b) > 236) or (min(r, g) - b > 68 and abs(r - g) < 40) or c == (0xd8, 0xd5, 0x98)   # teal light, pure glints, the yellow sores
 def run(foe, out):
     T = [(rgb(h), m) for m, r in enumerate(RAMPS[foe]) for h in r]; tl = lab([t[0] for t in T]); mat = {t: m for t, m in T}; memo = {}
     def snap(c):
