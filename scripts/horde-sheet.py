@@ -119,6 +119,8 @@ FOES = {
   "You said he needs a full redo, later. Nobody is working on him. The game keeps its current Marshal until then.",
   {"dir": "marshal", "clips": [("walk/south-east", "walk, side", 840), ("walk/south", "walk, toward us", 840), ("walk/north", "walk, away", 840), ("idle/south-east", "standing", 1360), ("attack/south-east", "normal attack", 1020),
    ("groundbreaker/south-east", "super: Groundbreaker, the mace cracks the road open", 1425), ("groundbreaker/south", "Groundbreaker, toward us", 1425), ("reaping/south-east", "super: Reaping Circle, a full spin (older body)", 1500), ("hurl/south-east", "super: Hurled Mace (older body)", 1600), ("banner/south-east", "super: Plant the Banner (older body)", 2000)]}),
+ ("Siege Bombardier", "bombardier", NEW, "New foe, not in the game yet. He stops in the road and lobs bombs at your towers, and a tower he hits goes quiet for a few seconds.",
+  "New: your pick, number 1, with all his moves. From the front, the mortar covers most of his face while he fires. After a shot he doesn't reach back for the next bomb.", {"src": "newt", "lab": {"attack": "shoves a soldier back", "lob": "fires, side"}}),
 ])}
 iron_does = json.loads((W / "iron/art/hordes/iron/roles.json").read_text())
 note = {"rime": json.loads((W / "rime/art/hordes/rime/anim-notes.json").read_text()), "hollow": json.loads((W / "hollow/art/hordes/hollow/anim-notes.json").read_text())}
@@ -133,12 +135,10 @@ OPTS = {
 "rime": ("The Rime Jarl", "The Rimewater's boss, on his war-mammoth. He rides down up to three soldiers at a time, his song freezes the towers he passes, and his horn calls in a longship.", [
   ("Jarl A, smaller and crisp", "New, as you asked: the man is just under one and a half times Aldric, the mammoth is as big as before, and both are crisper. The squiggle on his banner became a plain gold diamond, because it read as scribble at this size. His side walk is in: that one is playing. The other pictures are still. His other walks, his attack and four special attacks are being drawn.", [(P("rime", "art/hordes/rime/jarl/A-small.png"), "side, new"), ((P("rime", "art/hordes/rime/frames/rimejarl/walk/south-east"), 1500), "walk, side: new"), (P("rime", "art/hordes/rime/jarl/A-small-s.png"), "toward us, new"), (P("rime", "art/hordes/rime/jarl/A-small-n.png"), "away, new"), (P("rime", "art/hordes/rime/jarl/A.png"), "the first Jarl A, before")])], []),
 "hollow": ("The Hollow King", "The Hollowfen's boss: 4,400 health, slow, a heavy hitter who can't be stunned. Every ten seconds he pulls fifty Risen out of the ground. In your story he is the heroes' own murdered king.", [
-  ("Hollow King, your pick drawn", "New, as you asked: B's body with A's flaming sword, at the size you liked, one and a half times Aldric, and crisp. He holds the sword in both hands. Still pictures from the side, the front and behind. You picked him, so he is being animated now, with four special moves.", [(P("hollow", "art/hordes/hollow/king/pick/king-3.png"), "side, new"), (P("hollow", "art/hordes/hollow/king/pick/king-front.png"), "toward us, new"), (P("hollow", "art/hordes/hollow/king/pick/king-back.png"), "away, new")])],
+  ("Hollow King, your pick drawn", "New, as you asked: B's body with A's flaming sword, at the size you liked, one and a half times Aldric, and crisp. He holds the sword in both hands. His three walks are in, playing. His sword swing and his four special moves are being drawn.", [((P("hollow", "art/hordes/hollow/frames/king/walk/south-east"), 1400), "walk, side"), ((P("hollow", "art/hordes/hollow/frames/king/walk/south"), 1400), "walk, toward us"), ((P("hollow", "art/hordes/hollow/frames/king/walk/north"), 1400), "walk, away")])],
   [(P("hollow", "art/hordes/hollow/today/hollowking.png"), "in the game today")]),
 }
 NEWPICK = {"iron": [
- ("Siege Bombardier", "New foe, not in the game. He would stop and lob bombs at your towers, and a tower he hits goes quiet for a few seconds. You picked number 1, and he is being animated now.", [
-  ("Bombardier 1", "Your pick. The big mortar he hugs, with bombs on his back.", "bombardier-1")]),
  ("Houndmaster", "New foe, not in the game. He would walk in the column with war dogs on the leash, and let them go when he meets your line, so they run past your soldiers for the gate. Parked, as you asked: nobody is working on him.", [
   ("Houndmaster 1", "His wolf pelt turned into a wolf's head, and it paints a face on his back.", "houndmaster-1"), ("Houndmaster 2", "You see the man's face, and the dog shows what he's for.", "houndmaster-2")])]}
 ALD = trim(W / "main/art/heroes/aldric-pixellab/frames/idle/frame_000.png")
@@ -197,9 +197,9 @@ for army, (aname, ground, foes) in FOES.items():
     if army in OPTS:
         t, intro, opts, before = OPTS[army]; sid = f"{army}-boss"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); bst = WIP if any("being animated" in x or "being drawn" in x for _, x, _ in opts) else NEW; count[bst] = count.get(bst, 0) + 1; need += bst == NEW
         b = f'<div class="row">{"".join(still(p, l) for p, l in before)}</div>' if before else ""
-        b += "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{beside([trim(pics[0][0])], 1000, "beside Sir Aldric") if pics else ""}{"".join(still(p, l) for p, l in pics)}</div></div>' for n, x, pics in opts)
+        b += "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{beside([trim(pics[0][0])] if not isinstance(pics[0][0], tuple) else frames(pics[0][0][0], None), 1000 if not isinstance(pics[0][0], tuple) else pics[0][0][1], "beside Sir Aldric") if pics else ""}{"".join(still(p, l) for p, l in pics)}</div></div>' for n, x, pics in opts)
         secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st {CLS.get(bst, "wip")}">{esc(bst)}</p><p>{esc(intro)}</p>{b}</section>')
-        line += [trim(opts[-1][2][0][0])] if opts else []
+        lp = opts[-1][2][0][0] if opts else None; lp = sorted(Path(lp[0]).glob("*.png"))[0] if isinstance(lp, tuple) else lp; line += [trim(lp)] if lp else []
     for t, intro, opts in NEWPICK.get(army, []):
         sid = f"{army}-p{len(secs)}"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); st = LATER if "Parked" in intro else PICK if len(opts) > 1 else WIP; count[st] = count.get(st, 0) + 1; need += st == PICK
         secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st {CLS[st]}">{st}</p><p>{esc(intro)}</p>' + "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{"".join(still(P("newt", f"art/hordes/iron/pass5/{k}{e}.png"), l) for e, l in (("", "side"), ("-front", "toward us"), ("-back", "away")))}</div></div>' for n, x, k in opts) + "</section>")
