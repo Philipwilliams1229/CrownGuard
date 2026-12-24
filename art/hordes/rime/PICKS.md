@@ -87,3 +87,8 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   its two light layers (`icequake-glow`, `icequake-rim`) are made by script, as the game's own light would be.
 - **All four specials are drawn** (2026-12-24; side view): `jarl/icequake-|whiteout-|horn-|rimecleaver-playing.gif`, layers in `frames/rimejarl/`, steps in
   `jarl/*-timing.json`. The main session approved Icequake; the other three wait for its look. Front / back views and rules wait for the owner.
+- **Made ready for main** (2026-12-24, asked by the main session; owner: "Yes put what's ready in the game and have pixel lab do the drawing always"):
+  origin/main merged in, all the clans' figures, the Thrall's slower swing, the Jarl as main has him. `--endure`, seeds 1-4, mean castle damage swarm / burst,
+  main -> this branch with the drake still in -> with wolf-riders in the drake's three waves: Frostwake 138/86 -> 134/90 -> 127/58, Skaldhold 1873/862 ->
+  1947/775 -> 1408/425, the Jarl's Fjord 3495/2034 -> 3381/2241 -> 2558/1180. So the slower swing is flat within noise (the earlier +16-17% on the Fjord was
+  two seeds); the ice drakes, the clans' only fliers, are what the late levels bleed on. The Frost Owl (balance branch) takes those three slots.
