@@ -32,9 +32,9 @@ Court's tower; every person but the ones below. Changed, in the owner's words, a
   tower still blue. Grand Champion: a banner instead of the big hammer; the bit of blue roof behind its tower is gone.
 - Inferno Throne: no fire on the seat (gold balls; the two braziers stay). Stormcaller: no copper rod. Paladin: no wings on the helmet.
   Stormcaller and Tempest Court mages swapped robes and hats, each keeping his own staff. Warden Mage: a dark navy robe.
-- Two picks are open: the Grand Champion's roof (blue in `picked/`, white in `options/knight_aa_white.png`) and what stands behind the
-  Thunder Sovereign instead of the gold ring ("lets try something else!"): thunderbird (the lead's pick, in `picked/`), thundercloud,
-  gold bolts or storm crystals (`options/wizard_bb_*.png`).
+- **Everything is picked** (owner, 2026-12-24: Keep on all of it; the Grand Champion's roof WHITE; two GOLD BOLTS behind the Thunder
+  Sovereign). `picked/` holds the final nine of each. Turned down, in `options/`: the blue Champion roof, the thunderbird, thundercloud
+  and storm crystals.
 - How: recolours, taller walls, robe swaps and removals were done on the approved pixels in code (`tools/r2base.py`, `r2men.py`:
   `remap` moves a surface onto another picture's own colours by brightness rank). Only the banner, throne tops, helmet and thunder ideas
   went to PixelLab (15 edits, 90 generations), and only the edited area was put back on the original.
