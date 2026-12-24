@@ -56,6 +56,52 @@ reuse what it made, and ask the owner before changing a shared file (`src/render
    `art/CHARACTER-DESIGN.md` "The size ladder".
 5. The `.skills`: `concept-round` (how a round runs and its page, `scripts/concept-page.mjs`).
 
+**Big figures must stay crisp** (owner, 2026-12-23, turning down the first big frost giant: "too smooth, lost his
+pixellated look"): a form drawn bigger comes back from PixelLab as soft fades. Ask for 3-4 hard tones a surface and named
+small detail (scars, rivets, separate fur locks), and compare it with Aldric at the same zoom before showing it.
+- **What brought the giant back** (owner: "yes thats the way!!! looks great."; 6 generations, first try): `edit_image_pro_flash`,
+  method "text", on the big figure itself: "Redraw this same <foe>, same pose, same size, same outline and same colours, as crisp
+  old-school 16-bit pixel art. Remove all smooth airbrushed gradients. Every surface uses only three or four flat hard-edged tones
+  in chunky pixel clusters. <each material with its own small detail>. Small sharp detail everywhere, no blur, no soft shading."
+  Name the detail material by material (fur and beard in jagged locks with dark gaps, hard-edged muscle with scars, stitched
+  leather panels, riveted steel, cracked bone). Put the crisp wording in the FIRST prompt of any new big foe.
+- **What failed:** cutting colours by script (mud, no detail); reference mode with a small approved picture (2-px blocks);
+  reference mode with another foe (took its colours).
+- **Check** at 3x beside an approved man-sized foe. Turned views and animation frames can go soft again: look at south, north and
+  every frame, and at the far leg (the giant's far foot had no ankle; rebuilt by script from his near leg, a little darker).
+- Example (branch `claude/hordes-rime`): `art/hordes/rime/big/frostgiant-pick.png` (smooth), `frostgiant-7.png` (crisp).
+
+**The ice drake is OUT of the game** (owner, 2026-12-23: "ice drake is being removed form the game"): don't draw, animate or offer it. The
+Frost Owl has its place on the balance branch (`claude/gifted-newton-bfumzj`); main drops it when that branch is merged.
+
+**One finish for every foe** (owner, 2026-12-23/24: "I wonder if the enemies above got too high def, as they got sized up"; of the huscarl:
+"make it 'crispier' like the other big foes? Looks like he's part of a different game next to aldric"; the berserkers too, "I really love
+these animations though so try to keep them intact"). Measure on a side-walk frame: the share of colour steps that are SOFT (under 14 of
+brightness apart). Aldric and the thrall 16%, orc 9, troll 12, crypt warden 16, frost giant 19: aim for 12-20. Being done: huscarl (was 28),
+berserkers (32 / 37), re-shaded frame by frame, never re-animated. The Rime Seer (9) is approved as she is. A low number is not enough: fewer tones that lie
+close together still read soft (the ghast's first pass): it needs CONTRAST too, light, mid and shadow clearly apart, judged beside Aldric and the old frame. Then the Tusker ("Animations are great just make him crispier"): it is the rule for every
+big foe now. Measure with `scripts/crisp-measure.py game=<game json>` (every clip). Over ~22 on a big foe reads soft beside Aldric. Being done
+before the owner reaches them: ghast, amalgam, gravecaller, Keening Widow (40). Soft but already APPROVED, so nothing changes until the owner
+says so: riderless boar 39, boar rider 31, dire wolf 28, Ironclad 28, siege ram 28, cavalier's horse 26, gryphon's side view 29.
+**How:** `scripts/crisp-frames.py game=<game json> out=<dir>` (its header has the dials), then hand-fix faces and small bright marks. The approved
+frames themselves, never re-animated or redrawn: silhouette identical frame for frame, 3-4 hard-edged tones a material in
+clean clusters, tones staying on the same patch from frame to frame (no shimmer), the outline kept.
+
+**Casts on the march** (owner, 2026-12-23, of the Goblin Shaman: "keep him walking while he does his chant ... a stopped version for
+when he does it while engaged with a foe, and a walking one for when hes on the move ... all the rosters"). In a foe's game json:
+`<cast>` / `<cast>_front` / `<cast>_back` standing, `<cast>Walk` / `<cast>Walk_front` / `<cast>Walk_back` striding, the same length and
+peak; an archer the same with `shoot` (`shoots: true` in pixrigs.js). src/render/enemies.js `castPose` picks: the walking clip while his
+gait grows, the standing one while a soldier holds him (it takes the place of his blows for the cast), and a missing clip falls back
+to what there is. A cast's `walkOut` { side, front, back } (pixrigs.js) is the walk frame (of 8) his legs end on, so the walk goes on
+from there. An archer marching on into your men shoots as he walks (`e.markAt`, a render-only stamp in update.js; sims identical).
+Look: `march-cast-lab.html?foes=chaplain,magister&realm=ironford&faction=iron&tag=x` (up, across, down, HELD; `&shoot=1` for archers).
+
+**The one review sheet** (owner, 2026-12-23: "one ginormous sheet with everything on it"): every foe of every army, every
+animation, a comment box each, a button per army: private Artifact "Crownguard: every army, every animation"
+(https://claude.ai/artifact/UDDcLzvhxcCpy8QQX658DG, slug dc5b709b-9b49-4862-a52c-d99121e1adb3, kept by the main hordes session,
+which gets its comments and passes them on). It reads each chapter's branch: `scripts/horde-sheet.py` (header) rebuilds it. A
+chapter session pushes its art and tells the main session, instead of making the owner another page.
+
 ## The look to match
 
 The five heroes ARE the style: `art/heroes/<hero>-pixellab/frames/` (their south-east walk / idle frames, at true
@@ -426,3 +472,69 @@ Page: private Artifact "Crownguard: the Rime Clans, round 4" (slug 7446c9ae-5917
   last are the same contact frame and the peak keeps its fraction.
 - **PixelLab can dim a whole back view** (the huscarl: cream #f6e7d0 came back #b8aca3, a flat sheet). Compare the mean colour of each
   material, side against back, before showing a foe; fix with a ramp map, and give a big empty cloak 3 folds that follow its edges.
+
+
+### Greenwood finishing pass (2026-12-23)
+- A riderless mount for a death crumble needs no animation: one still a view (the crumble draws walk frame 0 in the view
+  it died in). Inpaint the rider out of the rider's own frames (`inpaint_image_pro_flash`, 6 generations a view, a rect
+  over the rider plus a thick line over the lance); a lance end outside the mask comes back as a stick: erase thin
+  runs separated from the body by script.
+- PixelLab heads are tiny and their eyes are often one dull amber or dark pixel, which `boneify`'s red test misses: give
+  the figure a PIX `eyes` hint (`amber` / `dark`, rigs.js) and check all three views; the back view never gets eyes.
+- Measure height against the HEROES in the same switch state (rigFrame walk 0, `?oldheroes=1` for the old): the whole
+  new set grew ~10% together, so a foe ~10% taller than its old sculpt is in proportion.
+
+### Crisp stills into moving clips (Greenwood troll and orc, 2026-12-23)
+
+- The crisp `edit_image_pro_flash` pass works per VIEW (side, south, north), 5-6 generations each, two seeds a view at most.
+  Name the tones ("exactly four flat tones, pale lit tone on the upper left of each muscle"); "no speckles, no noise" stops
+  the pale confetti the first wording gave the troll.
+- Then put every view and frame on ONE set of hard ramps by script (`art/hordes/greenwood/scripts/crisp_pal.py`: colour class
+  first, then nearest brightness): it keeps the views the same green and stops frames going soft again.
+- Animate with `pixminimax`, `custom_start_frame` AND `end_frame` = the crisp still: 1 generation a clip, stays crisp, loops.
+  skeleton-v3 can't take a custom still.
+- Prompts that worked: toward us "one foot is always on the ground, he never jumps" (else he hops); from behind "the weapon
+  stays hidden in front of his body"; side "his near fist grips the handle the whole time" (else it changes hands); an
+  overhead blow "sideways past his hip and up over his near shoulder" (else the weapon crosses his face). Dust and streaks
+  come anyway: drop the smear frame, remove loose pieces by script.
+- Look at where the EYE sits before painting it: find the dark brow line and paint under it, never off one matched patch.
+
+### Redrawing a foe bigger (Greenwood, 2026-12-23)
+- PixelLab copies the STYLE IMAGE's figure size more than the canvas: the approved picture as style image gave 59-65 px on
+  any canvas (80-96). What worked for the brutes: the first good try (approved design, ~60 px) trimmed and used as the
+  style image on a slightly bigger canvas (88 gave 70-75). For the troll the canvas alone worked but jumped about
+  (120: 81, 128: 86, 140: 74, 148: 92): try two sizes and keep the closest.
+- A weapon that hangs below the feet (the troll's club, the Ironclad's blade from the front) breaks the lowest-pixel anchor:
+  give that view a fixed `oy` read off the feet, and walk + attack on one canvas share one `ox`/`oy`.
+- A taller attack box set the figure's box ground line for every clip, so walk frames rode high in `pixSprite` (health
+  bar, icons, death crumble): fixed in rigs.js for all sheet figures.
+
+**Casts on the move (the Greenwood, 2026-12-23).** Try the cheap way first: the walk's rows from the hem down under the standing cast's rows
+(the shaman; hide the walk's own staff, keep one hem). A long cast comes from KEY POSES: one still of the rest pose and one of the peak
+(rest -> peak 4 frames taking a step, peak -> peak 8 frames marching a stride, peak -> rest 4 frames taking a step), joined so the steps
+alternate left / right. A single prompt for the whole thing left the horn floating with no hand on it. Two prompt traps: "no sparks" PAINTS
+sparks (leave the word out), and check from behind that the weapon stays in the same hand as in the other views (the first back horn
+swapped the sword over). Lay every clip's frame 0 on the walk's frame 0 and give it the walk's anchor, so nobody jumps.
+**Bosses picked (owner, 2026-12-24, on the sheet):** the Hollow King = B's body with A's flaming sword, at the smaller size, 90 px, 1.5x Aldric
+("Yeah b body with sword from A. I like this size here"). The Rime Jarl = A, the man at most 1.5x Aldric, the mammoth stays big, crisp ("Let's see
+how that looks"). Both: stills first, animated only after the owner has seen them. The Keening Widow and the Warchief always stop to cast.
+**Parked (owner, 2026-12-24):** the Lord Marshal: "Mfer looks like he's dancing when walking. He needs a full redo I think. But leave it for later." The game keeps its current Marshal when the Iron army goes live.
+**Merging Iron and Hollow (2026-12-24):** both branches draw a big fighter further off his man in `src/render/enemies.js`. Keep the
+Hollow's `ROOM` / `fightRoom` table whole (it has the gryphon's row too) and drop Iron's `lanceRoom`, `LANCE_BACK`, `LANCE_DOWN`; then
+look at the 1.2x gryphon against the war-eagle once more, and at the crypt warden's slam. The two have never been seen together.
+**The Rime Jarl (owner, 2026-12-24: "animate him. Give him some special attacks too. Be creative!"):** Jarl A small, `art/hordes/rime/jarl/A-small.png`.
+Four specials, pictures first, rules after the owner has seen them: Icequake (rear and slam; the engine's `slam`), Whiteout (the trunk's
+blizzard; his frost song), Horn of the Clans (`callLanding`), Rimecleaver (the thrown axe; the engine's `hurl`).
+**The Hollow King (owner, 2026-12-24: "Pick this one"):** `art/hordes/hollow/king/pick/king-3.png` with its front and back. Specials, pictures first: Rise,
+My Court (his summons), Grave Tide (a rolling wave of fire), Soul Tithe (a drain), The Crown Falls (he collapses and re-forms; his death too).
+**A back view is not the front's limbs on the back's body** (owner, the Grave Amalgam): arms and feet reach AWAY, so hands sit higher on screen than the elbow,
+seen from behind, no nails or spread fingers toward us. **Change a grip by turning the hand only** (owner, the Crypt Warden): never redraw the forearm.
+**The Thrall's slower swing** (owner, 2026-12-24): 1300 ms, `atkRate` 850 -> 1100, `atk` 12 -> 15.5 (same harm a second). `--chapter rime --endure` seeds 1/2 flat
+in all, but the Jarl's Fjord +17% / +16%: re-check that level when the Rimewater merges.
+**The Gryphon Knight stays as he was in the game** (owner, 2026-12-24: "The 'in the game today' model looks so much better"): the 1.2x crisp repaint is
+turned down; the 1.2x notes under "Merging Iron and Hollow" no longer apply (no `lanceRoom`). Don't repaint a detailed animal bigger.
+**Siege Bombardier: number 1 picked** (owner, 2026-12-24): `art/hordes/iron/pass5/bombardier-1.png` on the balance branch, which animates him. **The Houndmaster is parked** (owner, same day: "Idk if I'm gonna use it"): don't draw or build him unasked.
+
+**PixelLab draws the bodies, we only clean** (owner, 2026-12-24, on the Amalgam's hand-drawn fists from behind: "Homie are
+you doing these or is pixel lab", then "Yeah let's use pixel lab always lol"; every session has the rule): arms, hands, faces and capes in motion come from PixelLab (a redrawn or inpainted still, an edited
+key pose, then its own animation between them); hand work is for loose pixels, colours, anchors and joins. Say on the sheet when a part is ours.

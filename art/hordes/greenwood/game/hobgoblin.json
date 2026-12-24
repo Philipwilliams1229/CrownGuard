@@ -1,40 +1,48 @@
 {
- "base": "art/hordes/greenwood/frames/hobgoblin",
+ "base": "art/hordes/greenwood/frames/hobgoblin-big",
  "note": "Game clips for the Greenwood horde (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north.",
  "clips": {
   "walk": {
    "dir": "walk/south-east",
-   "ms": 800,
-   "anchor": "cycle"
+   "ms": 1000,
+   "ox": 61.9,
+   "oy": 147
   },
   "front": {
    "dir": "walk/south",
-   "ms": 800,
-   "anchor": "mass"
+   "ms": 1000,
+   "ox": 82.3,
+   "oy": 147
   },
   "back": {
    "dir": "walk/north",
-   "ms": 800,
-   "anchor": "mass"
+   "ms": 1000,
+   "ox": 67.4,
+   "oy": 148
   },
   "attack": {
    "dir": "attack/south-east",
    "ms": 900,
-   "order": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9
-   ]
+   "ox": 61.9,
+   "oy": 147
   },
   "horn": {
    "dir": "horn/south-east",
-   "ms": 1700
+   "ms": 1700,
+   "ox": 61.9,
+   "oy": 147
+  },
+  "horn_front": {
+   "dir": "horn/south",
+   "ms": 1700,
+   "ox": 82.3,
+   "oy": 147
+  },
+  "horn_back": {
+   "dir": "horn/north",
+   "ms": 1700,
+   "ox": 67.4,
+   "oy": 148
   }
  }
 }

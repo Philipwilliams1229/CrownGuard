@@ -640,7 +640,7 @@ const makeEnemy = (type, mult) => {
     bannerRange: d.bannerRange || 0, bannerSpeedAmt: d.bannerSpeed || 0, bannerArmorAmt: d.bannerArmor || 0,
     bannerSpeed: 0, bannerArmor: 0,
     // Hollow Court traits: bells that summon, bodies that split or burst
-    summonEvery: d.summonEvery || 0, summonType: d.summonType || null, summonCount: d.summonCount || 0, summonAhead: !!d.summonAhead, summonAtStart: !!d.summonAtStart, summonCd: d.summonFirst ?? null,
+    summonEvery: d.summonEvery || 0, summonType: d.summonType || null, summonCount: d.summonCount || 0, summonAhead: !!d.summonAhead, summonAtStart: !!d.summonAtStart, summonHalt: d.summonHalt || null, summonCd: d.summonFirst ?? null,
     reassemble: d.reassemble || 0, reformMs: d.reformMs || 2000, reforms: false,
     splitInto: d.splitInto || null, splitDrop: !!d.splitDrop, splitChance: d.splitChance ?? null, dropStun: d.dropStun || 650, splits: undefined, deathBurst: d.deathBurst || null, deathDone: false,
     // falconry marks and alchemical shred
@@ -2256,7 +2256,9 @@ export function updateGame(g, dt) {
       const waiting = !standing && e.followColumn && !stunned && !held && (e.waitLeft ??= COLUMN_WAIT_MS) > 0 && columnBehind(g, e);
       if (waiting) e.waitLeft -= sdt * 1000;
       const rising = e.riseAt !== undefined && tms - e.riseAt < e.riseMs;
-      if (!stunned && !held && !standing && !waiting && !rising) {
+      // the Warchief stops for his horn: he plants the banner, blows, takes it up again and marches on (`summonHalt`)
+      const calling = e.summonHalt && e.silencedUntil <= tms && e.summonCd != null && (e.summonCd <= e.summonHalt[0] || e.summonEvery - e.summonCd < e.summonHalt[1]);
+      if (!stunned && !held && !standing && !waiting && !rising && !calling) {
         const slow = (e.immSlow || e.guard > 0) ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0);
         // (WX: weather.js — a squall's flierSpeed, the storm's mud (foeSpeed: ground foes
         // only, never fliers or ships); 1 on a clear day)
@@ -2337,6 +2339,7 @@ export function updateGame(g, dt) {
           e.aiming = !!mark && frontOf(g, tms) > e.dist;
           // standing to shoot, the bow follows its mark between shots (e.aimDeg)
           if (mark) {
+            e.markAt = tms;   // (for his picture only: render/enemies.js draws him shooting as he walks)
             e.face = mark.x >= e.x ? 1 : -1;
             const W = planShot(null, tms, foeFeet(e), e.face, foeKey(e), foeShotFrom(e), 0, [mark.x, mark.y - 8]);
             e.aimDeg = quantAim(easeAim(e._ar || (e._ar = {}), "a", W.deg, sdt));

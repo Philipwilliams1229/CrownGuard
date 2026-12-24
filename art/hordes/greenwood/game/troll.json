@@ -1,25 +1,30 @@
 {
- "base": "art/hordes/greenwood/frames/troll",
- "note": "Game clips for the Greenwood horde (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north.",
+ "base": "art/hordes/greenwood/frames/troll-big",
+ "note": "Drawn big, then crisp (owner, 2026-12-23: a big foe must keep the pixel look). Every view carries a fixed ground line off the feet (the weapon hangs below them).",
  "clips": {
   "walk": {
    "dir": "walk/south-east",
    "ms": 1100,
-   "anchor": "cycle"
+   "ox": 82,
+   "oy": 137
   },
   "front": {
    "dir": "walk/south",
    "ms": 1100,
-   "anchor": "mass"
+   "anchor": "mass",
+   "oy": 124
   },
   "back": {
    "dir": "walk/north",
    "ms": 1100,
-   "anchor": "mass"
+   "anchor": "mass",
+   "oy": 135
   },
   "attack": {
    "dir": "attack/south-east",
-   "ms": 1100
+   "ms": 1100,
+   "ox": 112,
+   "oy": 145
   }
  }
 }
