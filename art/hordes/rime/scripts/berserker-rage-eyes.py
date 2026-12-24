@@ -3,7 +3,9 @@
 berserkin ... a little light trail almost like smoke so you could see it even from behind"). berserkerRage only; the calm man
 is untouched. Hard pixels in four reds, drawn on the frames, so it shows with Lighting effects off.
   rage/<dir> is redrawn from orig/rage-plain; the raging attack is a clip of its own, attack-rage (from attack, in play order).
-  python3 art/hordes/rime/scripts/berserker-rage-eyes.py"""
+  python3 art/hordes/rime/scripts/berserker-rage-eyes.py
+It writes SMOOTH frames: since 2026-12-24 the game wears the crisp ones. After a change here, move its rage/ and attack-rage/ to
+orig/smooth/ and run berserker-crisp.py (its attack is read from frames/berserker/attack: copy orig/smooth/attack back first)."""
 import glob, json, math, os, shutil
 import numpy as np
 from PIL import Image
