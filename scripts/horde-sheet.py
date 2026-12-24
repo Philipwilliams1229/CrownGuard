@@ -77,6 +77,17 @@ def tide():
         if z and 150 + k * 11 < 470: o.alpha_composite(z, (150 + k * 11, 145))
         out.append(o)
     return out, 30 * 106
+def tithe():
+    """his Soul Tithe: the stolen souls drawn over him"""
+    R = W / "hollow/art/hordes/hollow/frames/king/tithe-pl"; op = lambda f: Image.open(f).convert("RGBA"); out = [op(f) for f in sorted((R / "south-east").glob("*.png"))]; fx = sorted((R / "fx").glob("*.png"))
+    assert len(out) == len(fx)
+    for o, f in zip(out, fx): o.alpha_composite(op(f))
+    return out, 2040
+def crown(*parts):
+    """The Crown Falls: his fall and his re-forming back to back, or his death; the last picture held a moment"""
+    out, ms = [], 0
+    for d, t, hold in parts: f = frames(W / f"hollow/art/hordes/hollow/frames/king/{d}/south-east"); out += f + [f[-1]] * hold; ms += t + round(t / len(f)) * hold
+    return out, ms
 def jarl(name):
     """the Jarl's Whiteout / Horn / Rimecleaver from their layers and timing files (scripts/jarl-specials-fx.py on his branch)"""
     F = W / "rime/art/hordes/rime/frames/rimejarl"; t = json.loads((W / f"rime/art/hordes/rime/jarl/{name}-timing.json").read_text()); X, Y = 60, 10
@@ -95,7 +106,7 @@ def jarl(name):
             if z["at"]: over(o, axe[z["axe"]], X + z["at"][0] - 40, Y + z["at"][1] - 40)
         out.append(o)
     return out, sum(z["ms"] for z in t["steps"])
-SPECIAL = {"rise": rise, "tide": tide, "quake": quake} | {n: (lambda n=n: jarl(n)) for n in ("whiteout", "horn", "rimecleaver")}
+SPECIAL = {"rise": rise, "tide": tide, "tithe": tithe, "crownfalls": lambda: crown(("fall-pl", 2600, 4), ("reform-pl", 1800, 3)), "kingdeath": lambda: crown(("death-pl", 3330, 8)), "quake": quake} | {n: (lambda n=n: jarl(n)) for n in ("whiteout", "horn", "rimecleaver")}
 def still(p, lab, scale=1):
     if isinstance(p, str) and p in SPECIAL: return cell(sheet(*SPECIAL[p]()), lab)
     if isinstance(p, tuple): return cell(sheet(frames(p[0], p[2] if len(p) > 2 else None), p[1]), lab)   # (folder, ms[, order]): a playing clip among the stills
@@ -182,7 +193,7 @@ OPTS = {
   ("Jarl A, smaller and crisp", "New, as you asked: the man is just under one and a half times Aldric, the mammoth is as big as before, and both are crisper. The squiggle on his banner became a plain gold diamond, because it read as scribble at this size. All his basic moves are in, playing, and so are all four of his special attacks. Icequake: the mammoth rears up and slams down, and a crack of ice runs down the road. Whiteout: the mammoth blasts a blizzard from its trunk. Horn of the Clans: he calls a longship while the mammoth trumpets. Rimecleaver: he throws his axe down the road and catches it coming back. The specials are side view only until you like them.", [((P("rime", "art/hordes/rime/frames/rimejarl/walk/south-east"), 1500), "walk, side"), ((P("rime", "art/hordes/rime/frames/rimejarl/walk/south"), 1500), "walk, toward us"), ((P("rime", "art/hordes/rime/frames/rimejarl/walk/north"), 1500), "walk, away"),
     ((P("rime", "art/hordes/rime/frames/rimejarl/idle/south-east"), 2000), "standing"), ((P("rime", "art/hordes/rime/frames/rimejarl/attack/south-east"), 1600, [0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14]), "attack: the axe, then the tusks"), ("quake", "special: Icequake"), ("whiteout", "special: Whiteout"), ("horn", "special: Horn of the Clans"), ("rimecleaver", "special: Rimecleaver"), (P("rime", "art/hordes/rime/jarl/A.png"), "the first Jarl A, before")])], []),
 "hollow": ("The Hollow King", "The Hollowfen's boss: 4,400 health, slow, a heavy hitter who can't be stunned. Every ten seconds he pulls fifty Risen out of the ground. In your story he is the heroes' own murdered king.", [
-  ("Hollow King, your pick drawn", "New, as you asked: B's body with A's flaming sword, at the size you liked, one and a half times Aldric, and crisp. He holds the sword in both hands. PixelLab has drawn his front and back walks and his sword swing again, all of it, in place of the ones we moved by hand. Two of his special moves are in too. Rise, My Court: he drives the sword into the road, kneels, then raises his hand and the ground splits with fire for the dead to climb out of. Grave Tide: he brings the sword down on the road and a wave of burning skulls rolls off it. Two more are being drawn.", [((P("hollow", "art/hordes/hollow/frames/king/walk/south-east"), 1400), "walk, side"), ((P("hollow", "art/hordes/hollow/frames/king/walk-pl/south"), 1400), "walk, toward us"), ((P("hollow", "art/hordes/hollow/frames/king/walk-pl/north"), 1400), "walk, away"), ((P("hollow", "art/hordes/hollow/frames/king/attack-pl/south-east"), 1540), "attack"), ("rise", "special: Rise, My Court"), ("tide", "special: Grave Tide")])],
+  ("Hollow King, your pick drawn", "New, as you asked: B's body with A's flaming sword, at the size you liked, one and a half times Aldric, and crisp. He holds the sword in both hands. PixelLab has drawn his front and back walks and his sword swing again, all of it, in place of the ones we moved by hand. All four of his special moves and his death are in too. Rise, My Court: he drives the sword into the road, kneels, then raises his hand and the ground splits with fire for the dead to climb out of. Grave Tide: he brings the sword down on the road and a wave of burning skulls rolls off it. Soul Tithe: he reaches out and drags souls into his chest. The Crown Falls: he collapses into a heap of bones, then the pieces rise in blue fire and he stands up again. The specials are side view only until you like them.", [((P("hollow", "art/hordes/hollow/frames/king/walk/south-east"), 1400), "walk, side"), ((P("hollow", "art/hordes/hollow/frames/king/walk-pl/south"), 1400), "walk, toward us"), ((P("hollow", "art/hordes/hollow/frames/king/walk-pl/north"), 1400), "walk, away"), ((P("hollow", "art/hordes/hollow/frames/king/attack-pl/south-east"), 1540), "attack"), ("rise", "special: Rise, My Court"), ("tide", "special: Grave Tide"), ("tithe", "special: Soul Tithe"), ("crownfalls", "special: The Crown Falls, then he gets back up"), ("kingdeath", "his death")])],
   [(P("hollow", "art/hordes/hollow/today/hollowking.png"), "in the game today")]),
 }
 NEWPICK = {"iron": [
