@@ -94,5 +94,5 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   two seeds); the ice drakes, the clans' only fliers, are what the late levels bleed on. The Frost Owl (balance branch) takes those three slots.
 - **The Rimewater is on main** (0d622e49, 2026-12-24; the ice drake stays until the Frost Owl takes his slots). **The Jarl is SAVED as he is** (owner: "He's great but
   I think I'm gonna do a bosses pass next, so save this stuff for now and I'll pick from it later"): no more drawing, no wiring; his back still stays.
-- **The Frost Giant's far lower leg by PixelLab** (`leg/`, NOT wired, waiting for the owner on the sheet): still, side walk and stomp, today beside new in
+- **The Frost Giant's far lower leg by PixelLab** (`leg/`, NOT wired and not needed: the owner kept the leg in the game, 2026-12-24, "Yeah your frost giant is good"): still, side walk and stomp, today beside new in
   `leg/compare.gif` / `.png` (`scripts/giant-leg.py`). The front and back views never had the hand-built leg.
