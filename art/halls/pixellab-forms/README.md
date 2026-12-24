@@ -105,7 +105,7 @@ Spent on the changes and batch 3: about 600 generations (4,303 left of the cycle
 ## The bombardier, redone (2026-12-24)
 Owner, on the armored one: "I actually don't think this model looks like he belongs in the game. Let's do some new ones." Cause: the round-1 man has a
 big cartoon head and a squat body where every other crew has a small head on a straight five-heads body, in all three of his looks, so the whole
-character is replaced (`picked/man_bombardier*.png` are the OLD ones until the pick). Six new people in `options/bombardier/` (`sheet.png`; `<name>`, `_a`
+character is replaced (the old ones are in `options/bombardier_r1_turned_down/`). Six new people in `options/bombardier/` (`sheet.png`; `<name>`, `_a`
 armored for the Bombard Yard and Grand Battery, `_ab` with a rocket for the Flak Crew): grenadier, oldgunner ("Old powder man" on the page), sapper, powdergirl,
 masked, bruiser. What worked: the approved musketeer as a labelled reference for PROPORTIONS only, and "not chibi, not squat, no big head" in the words.
-120 generations. Private Artifact "Crownguard New Bombardier (PixelLab)" (slug 2e67f22e-8505-4943-89a1-51fbdb3873f6). **Awaiting the pick.**
+120 generations. Private Artifact "Crownguard New Bombardier (PixelLab)" (slug 2e67f22e-8505-4943-89a1-51fbdb3873f6). **Picked: the Old powder man** (`oldgunner*`, now `picked/man_bombardier[_a|_ab].png`). Every hall form and every crew is picked.
