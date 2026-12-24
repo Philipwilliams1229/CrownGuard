@@ -385,3 +385,5 @@ blizzard; his frost song), Horn of the Clans (`callLanding`), Rimecleaver (the t
 My Court (his summons), Grave Tide (a rolling wave of fire), Soul Tithe (a drain), The Crown Falls (he collapses and re-forms; his death too).
 **A back view is not the front's limbs on the back's body** (owner, the Grave Amalgam): arms and feet reach AWAY, so hands sit higher on screen than the elbow,
 seen from behind, no nails or spread fingers toward us. **Change a grip by turning the hand only** (owner, the Crypt Warden): never redraw the forearm.
+**The Thrall's slower swing** (owner, 2026-12-24): 1300 ms, `atkRate` 850 -> 1100, `atk` 12 -> 15.5 (same harm a second). `--chapter rime --endure` seeds 1/2 flat
+in all, but the Jarl's Fjord +17% / +16%: re-check that level when the Rimewater merges.
