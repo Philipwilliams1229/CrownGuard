@@ -429,7 +429,7 @@ import rm_berserkerRage from "./newfoes/rm_berserkerRage.js";
 import rm_frostgiant from "./newfoes/rm_frostgiant.js";
 import rm_rimewolf from "./newfoes/rm_rimewolf.js";
 Object.assign(NEW_HEROES, {
-  thrall: sheetFoe("rm-thrall", rm_thrall, { ...blow(4, 11), per: 4.2 }),
+  thrall: sheetFoe("rm-thrall", rm_thrall, { ...blow(8, 17), per: 4.2 }),   // (a slow chop, owner 2026-12-24: the raise and the hit are held by `order`)
   rimeseer: sheetFoe("rm-rimeseer", rm_rimeseer, { ...blow(8, 18), per: 2.7, casts: [{ clip: "freeze", clock: "freezeCd", every: "freezeEvery", lead: 667, hold: 533, once: true }] }),
   skald: sheetFoe("rm-skald", rm_skald, { ...blow(5, 10), per: 3.2, casts: [{ clip: "chant", pace: 5200, lead: 0, hold: 1300, once: true }] }),
   rimerider: sheetFoe("rm-rimerider", rm_rimerider, { ...blow(4, 11), per: 2.65 }),

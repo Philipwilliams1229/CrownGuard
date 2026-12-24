@@ -15,10 +15,29 @@
    "dirs": [
     "south-east"
    ],
-   "ms": 1000,
-   "hit": 4,
+   "ms": 1300,
+   "hit": 8,
    "group": "pixminimax jobs 6e83ae88-42bf-44ef-bbfe-a06a3fe2f5d6 (rest -> keyframe, 4f) + db6cc37d-e234-44b4-bb78-596d1ef7217c (keyframe -> rest, 8f); keyframe = the r1 attack's frame 2",
-   "note": "r2 (2026-12-23 fix pass): 11 frames from the approved still thrall-A (rest, frame 0) -> lift -> axe raised -> cocked behind the head (old frame 2) -> CHOP (frame 4, the blow) -> follow-through -> back to rest; the slash arc PixelLab painted on frame 4 erased, and on frames 4-6 (hunched, where PixelLab dropped the shield again) the rest still's shield is drawn BEHIND the figure so its rim shows past the outline on the far arm (by script, scripts/thrall-chop-r2.py; raw clips in orig/attack-r2/). The r1 clip (v2 played list) is kept in old-r2/attack/."
+   "note": "r2 (2026-12-23 fix pass): 11 frames from the approved still thrall-A (rest, frame 0) -> lift -> axe raised -> cocked behind the head (old frame 2) -> CHOP (frame 4, the blow) -> follow-through -> back to rest; the slash arc PixelLab painted on frame 4 erased, and on frames 4-6 (hunched, where PixelLab dropped the shield again) the rest still's shield is drawn BEHIND the figure so its rim shows past the outline on the far arm (by script, scripts/thrall-chop-r2.py; raw clips in orig/attack-r2/). The r1 clip (v2 played list) is kept in old-r2/attack/. 2026-12-24, slowed (owner): frame_011 is the wind-up's unused raw frame (axe across the body), played between 1 and 2; `played` holds the raise and the hit; `hit` counts in played frames.",
+   "played": [
+    0,
+    1,
+    11,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
   },
   "attack-prefix": {
    "dirs": [

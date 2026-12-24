@@ -71,3 +71,6 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   Aldric's 27, 1.45x; mammoth unchanged in size; `scripts/jarl-small.py`). Awaiting the owner's look BEFORE anything is animated. There is no
   Jarl on foot in the game. The front and back (`A-s`, `A-n`) still have the big man.
 - **Berserkers and huscarl crisper, moves kept** (owner, 2026-12-24): `scripts/crisp-foe.py`; berserkers and huscarl done, awaiting the owner's look.
+- **Thrall's attack slower** (owner, 2026-12-24, through the main session: "Can you slow down his attack animation a bit"): the raise, the axe
+  overhead and the hit are held (`order` in `game/thrall.json`, 1300 ms), one unused raw wind-up frame added; `atkRate` 850 -> 1100 with `atk`
+  12 -> 15.5 (the same harm a second).

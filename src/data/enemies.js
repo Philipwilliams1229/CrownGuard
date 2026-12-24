@@ -396,7 +396,7 @@ export const ENEMIES = {
   //             no `dry` and it is simply left out
   thrall: {
     faction: "rime", hp: 54, speed: 72, bounty: 6, armor: 0.1, size: 16, frostProof: true,
-    name: "Thrall", atk: 12, atkRate: 850, castleDmg: 1,
+    name: "Thrall", atk: 15.5, atkRate: 1100, castleDmg: 1,   // (a slow chop, owner 2026-12-24; was 12 every 850 ms, the same harm a second)
     note: "The raiding rank and file: axe, buckler and nothing to lose. They come in floods — and some of them come by sea. Cold-hardy: frost won't slow him.",
   },
   huscarl: {
