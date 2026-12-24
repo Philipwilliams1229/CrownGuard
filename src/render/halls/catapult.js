@@ -146,7 +146,9 @@ const armAngle = (t, s, r) => {
 // The Log Roller: `loose` is the log rolling off, `arm` the next one hauled up behind the ramp while he cranks.
 // The engineer's whole reload: he knocks the peg out with his mallet (the blow is the shot), stands the mallet down, winds, loads
 // (not at the Log Roller), shoulders the mallet, and as the shot comes due raises it. Waiting long, he lowers it again.
-const LOOSE_MS = 34, RAISE = 5, BRACE_MS = 1400;
+// The engine's stone starts at the release, so the arm is AT its release (frame F.release) the moment it fires: the frames before
+// it are only a blur of the swing, for that first instant. The log likewise has all but left the ramp when the engine's takes over.
+const LOOSE_MS = 40, ROLL_MS = 22, HIT_MS = 34, RAISE = 5, BRACE_MS = 1400;
 const newCatapult = (ctx, t, time, H, x, y, f) => {
   const F = H.form, key = t.branch ? t.branch + (t.rank4 || "") : String(t.level), rate = getStats(t).rate || 1000, cd = Math.max(0, t.cd || 0), anim = t.anim || 0;
   const since = cd > 0 ? rate - cd : Infinity, slow = Math.max(0.6, Math.min(1.5, rate / 3000));   // (ms since the shot; how unhurried he is)
@@ -156,9 +158,13 @@ const newCatapult = (ctx, t, time, H, x, y, f) => {
   const pic = (clip, n) => stampPix(ctx, clipFrameOf("catapult", `${clip}.${key}`, n), x, y + jolt, f);
   const count = (clip) => newFig("catapult", clip).CLIPS[key].n;
   // ---- the machine
-  const nL = count("loose"), nA = count("arm"), li = Math.floor(since / (roller ? 55 : LOOSE_MS));
+  const nL = count("loose"), nA = count("arm"), r0 = F.release || 0, li = r0 + Math.floor(since / (roller ? ROLL_MS : LOOSE_MS));
   if (since < Infinity && li < nL) {
-    if (li > 0 && !roller) { const a = ctx.globalAlpha; ctx.globalAlpha = a * 0.35; pic("loose", li - 1); ctx.globalAlpha = a; }   // the arm's blur
+    if (!roller && li < r0 + 2) {
+      const a = ctx.globalAlpha;
+      for (let i = li === r0 ? 0 : r0; i < li; i++) { ctx.globalAlpha = a * (0.15 + (0.3 * (i + 1)) / (li + 1)); pic("loose", i); }
+      ctx.globalAlpha = a;
+    }
     pic("loose", li);
   } else if (since < landed) {
     const from = roller ? 0.55 : 0.1, k = Math.max(0, Math.min(1, (since / rate - from) / ((roller ? 0.8 : COCK_END) - from)));
@@ -185,11 +191,11 @@ const newCatapult = (ctx, t, time, H, x, y, f) => {
   // ---- the engineer
   const m = F.crew[0], mx = x + (f * m.x) / 2, my = y + m.y / 2, S = C.strike, hitF = Math.round(S.hit * (S.n - 1));
   const man = (clip, n) => drawCrewPix(ctx, M, mx, my, f, clip, Math.max(0, Math.min(C[clip].n - 1, n)));
-  const fStep = 58 * slow, tDown = 70 + (S.n - hitF) * fStep, tSet = tDown + C.set.ms * slow, busy = roller ? rate * 0.8 : start + LOAD, tUp = busy + C.set.ms * 0.8;
+  const fStep = 58 * slow, tDown = HIT_MS + (S.n - hitF) * fStep, tSet = tDown + C.set.ms * slow, busy = roller ? rate * 0.8 : start + LOAD, tUp = busy + C.set.ms * 0.8;
   if (cd > 0 || t._idle) t._braced = null; else t._braced ??= time;
   const waited = t._braced == null ? 0 : (time - t._braced) * 1000;
-  if (since < 70) man("strike", RAISE);
-  else if (since < tDown) man("strike", hitF + Math.floor((since - 70) / fStep));
+  if (since < HIT_MS) man("strike", RAISE);
+  else if (since < tDown) man("strike", hitF + Math.floor((since - HIT_MS) / fStep));
   else if (since < tSet) man("set", Math.floor(((since - tDown) / (tSet - tDown)) * C.set.n));
   else if (since < (roller ? busy : start)) man("wind", loopFrame(M, "wind", time, t.id));
   else if (since < busy) man("load", Math.floor(((since - start) / LOAD) * C.load.n));

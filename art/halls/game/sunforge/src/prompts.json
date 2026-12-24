@@ -1,0 +1,132 @@
+[
+ {
+  "name": "s_1",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The tiny ember hanging in the air above the stone bowl glows brighter and dimmer and turns slowly, small sparks drift round it. The bowl does not move.",
+   "first_frame_url": "src/sun_1.png",
+   "last_frame_url": "src/sun_1.png",
+   "frame_count": 16,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "s_2",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The small sun hanging in the air pulses, its pointed rays turn slowly round it, light rises in thin wisps from the round stone bowl below. The bowl does not move, the sun stays in the same place and the same size.",
+   "first_frame_url": "src/sun_2.png",
+   "last_frame_url": "src/sun_2.png",
+   "frame_count": 16,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "s_3",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The sun hanging in the air pulses, its pointed rays turn slowly round it, light rises in thin wisps from the round stone bowl below. The bowl does not move, the sun stays in the same place and the same size.",
+   "first_frame_url": "src/sun_3.png",
+   "last_frame_url": "src/sun_3.png",
+   "frame_count": 16,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "s_a",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The blazing white sun hanging in the air pulses, its rays flicker and shimmer all round, light rises in thin wisps from the round stone bowl below. The bowl does not move, the sun stays in the same place and the same size.",
+   "first_frame_url": "src/sun_a.png",
+   "last_frame_url": "src/sun_a.png",
+   "frame_count": 16,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "s_aa",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The blazing white sun hanging in the air pulses, its rays flicker and shimmer all round, light rises in thin wisps from the round stone bowl below. The bowl does not move, the sun stays in the same place and the same size.",
+   "first_frame_url": "src/sun_aa.png",
+   "last_frame_url": "src/sun_aa.png",
+   "frame_count": 16,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "s_ab",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The star on the tip of the golden spire blazes, its rays flicker longer and shorter, gold drops of light slide on the tip. The spire does not move.",
+   "first_frame_url": "src/sun_ab.png",
+   "last_frame_url": "src/sun_ab.png",
+   "frame_count": 16,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "s_b",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The full moon hanging in the air turns very slowly, its pale halo shimmers, blue light rises in thin wisps from the round stone bowl below. The bowl does not move, the moon stays in the same place and the same size.",
+   "first_frame_url": "src/sun_b.png",
+   "last_frame_url": "src/sun_b.png",
+   "frame_count": 16,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "s_ba",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The dark purple vortex hanging in the air spins, its bright ring sweeps round it, small dark rocks float up and down around it, purple light rises in thin wisps from the round stone bowl below. The bowl does not move, the vortex stays in the same place and the same size.",
+   "first_frame_url": "src/sun_ba.png",
+   "last_frame_url": "src/sun_ba.png",
+   "frame_count": 16,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "s_bb",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The black eclipsed sun hanging in the air stays dark while its thin fiery corona flickers all round the edge, orange and blue light rises in thin wisps from the round stone bowl below. The bowl does not move, the disc stays in the same place and the same size.",
+   "first_frame_url": "src/sun_bb.png",
+   "last_frame_url": "src/sun_bb.png",
+   "frame_count": 16,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "sat",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The tiny sun sparkles, its thin rays grow longer and shorter.",
+   "first_frame_url": "src/sat.png",
+   "last_frame_url": "src/sat.png",
+   "frame_count": 8,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ }
+]

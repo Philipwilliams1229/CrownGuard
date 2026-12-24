@@ -45,7 +45,7 @@ def take(src):
         for i, a in enumerate(A):
             if n == 'a_al' and i in (6, 7): a[:] = np.array(nf.clean(Image.fromarray(a), 1, True)); a[(y < (14 if i == 6 else 0)) & (a[..., 0] > 215) & (a[..., 1] > 150) & (a[..., 2] < 110)] = 0
             if (n, i) in CUT: a[eval(CUT[n, i])] = 0
-        put(n, [np.array(nf.clean(Image.fromarray(a), 1 if n in ('i_al',) else 3, n in ('n_cl', 'w_cl', 'i_cl'))) for a in A])
+        put(n, [np.array(nf.clean(Image.fromarray(a), 1 if n == 'i_al' else 7 if n == 's_al' else 3, n in ('n_cl', 'w_cl', 'i_cl'))) for a in A])
     for n in ('yflag', 'bflag'):                                                   # the cloth, up to the pole
         A = frames(src, n, 8); y, x = grid(A[0])
         for i, a in enumerate(A): a[~FLAG(x, y)] = 0; A[i] = np.array(nf.clean(Image.fromarray(a), 4, True))

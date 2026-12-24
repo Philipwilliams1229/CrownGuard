@@ -1,0 +1,275 @@
+[
+ {
+  "name": "p_drummer",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The drummer boy plays his snare drum: the right stick rises and strikes the drum, then the left stick rises and strikes the drum, then again right and left, in an even march beat, his head nods with the beat. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/drummer.png",
+   "last_frame_url": "src/drummer.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "p_bass",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The bass drummer swings his padded beater from high behind him down onto the side of the big drum, it bounces off, he swings it back up high, then strikes the drum a second time and raises the beater high again. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/bass.png",
+   "last_frame_url": "src/bass.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "p_fife",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The fife player plays his flute: his fingers lift and press on the flute one after another, he sways gently from side to side with the tune, his head bobs with the beat. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/fife.png",
+   "last_frame_url": "src/fife.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "p_major",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The drum major beats time: he lifts his tall staff straight up a little, brings it down so its foot taps the ground, lifts it again and taps the ground a second time, his chest rises proudly. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/major.png",
+   "last_frame_url": "src/major.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "p_kettle",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The kettle drummer beats two copper drums: his left arm swings the stick down onto the left drum and back up, then his right arm swings the stick down onto the right drum and back up, twice in an even beat. The drums stay still. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/kettle.png",
+   "last_frame_url": "src/kettle.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "p_herald",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The herald sounds a fanfare on his long trumpet: he takes a breath, lifts the trumpet a little higher and blows with full cheeks, lowers it slightly, then blows again, the red banner under the trumpet swings. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/herald.png",
+   "last_frame_url": "src/herald.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "p_warhorn",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The soldier blows his big curved war horn: he takes a deep breath, his chest swells, he lifts the horn higher and blows hard with full cheeks, then lowers it slightly to where it was. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/warhorn.png",
+   "last_frame_url": "src/warhorn.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "i_drummer",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The drummer boy rests his sticks on the drum and breathes slowly, the shoulders rise and fall slightly. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/drummer.png",
+   "last_frame_url": "src/drummer.png",
+   "frame_count": 8,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "i_bass",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The bass drummer lowers his beater to rest and breathes slowly, the shoulders rise and fall slightly. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/bass.png",
+   "last_frame_url": "src/bass.png",
+   "frame_count": 8,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "i_fife",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The fife player holds his flute still and breathes slowly, the shoulders rise and fall slightly. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/fife.png",
+   "last_frame_url": "src/fife.png",
+   "frame_count": 8,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "i_major",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The drum major stands at attention with his staff and breathes slowly, the shoulders rise and fall slightly. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/major.png",
+   "last_frame_url": "src/major.png",
+   "frame_count": 8,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "i_kettle",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The kettle drummer holds his sticks still and breathes slowly, the shoulders rise and fall slightly. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/kettle.png",
+   "last_frame_url": "src/kettle.png",
+   "frame_count": 8,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "i_herald",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The herald holds his trumpet still and breathes slowly, the red banner sways a little, the shoulders rise and fall slightly. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/herald.png",
+   "last_frame_url": "src/herald.png",
+   "frame_count": 8,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "i_warhorn",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The soldier holds his horn still and breathes slowly, the shoulders rise and fall slightly. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/warhorn.png",
+   "last_frame_url": "src/warhorn.png",
+   "frame_count": 8,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "fl_band1",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The blue pennant on the pole waves in the wind, a ripple runs from the pole to its tip. The pole does not move.",
+   "first_frame_url": "src/fl_band1.png",
+   "last_frame_url": "src/fl_band1.png",
+   "frame_count": 8,
+   "direction": "east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "bonfire",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The fire in the iron basket burns: tall red and orange flames lick upward and flicker, sparks fly up. The iron basket and stone pillar do not move.",
+   "first_frame_url": "src/bonfire.png",
+   "last_frame_url": "src/bonfire.png",
+   "frame_count": 8,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "p_drummer2",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The drummer boy beats a loud march on his snare drum with both sticks: his right arm lifts its stick high up to his shoulder and strikes the drum skin, then his left arm lifts its stick high up to his shoulder and strikes the drum skin. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/drummer.png",
+   "last_frame_url": "src/drummer.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 2
+  }
+ },
+ {
+  "name": "p_fife2",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The fife player plays a merry march on his flute: he leans his whole upper body to the left, then to the right in time with the music, his elbows lift and drop, his fingers dance on the flute. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/fife.png",
+   "last_frame_url": "src/fife.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 2
+  }
+ },
+ {
+  "name": "p_herald2",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The herald plays a fanfare: he raises his long trumpet a little higher and leans back, holds it, lowers it level, holds it, then raises it back, and the red banner hanging under the trumpet swings to and fro. His face, eyes and cheeks stay exactly the same the whole time. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/herald.png",
+   "last_frame_url": "src/herald.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 2
+  }
+ },
+ {
+  "name": "p_warhorn2",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The soldier with the big curved horn leans back and lifts the horn higher, holds it up proudly, then leans forward and lowers it back to where it was, his shoulders and chest rise and fall. His face, eyes and cheeks stay exactly the same the whole time. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/warhorn.png",
+   "last_frame_url": "src/warhorn.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 2
+  }
+ },
+ {
+  "name": "b_warhorn",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The soldier sounds a mighty blast on his horn: he bends his knees and leans far back, swinging the horn high up toward the sky, holds it high there, then straightens and lowers it back to where it was. His face, eyes and cheeks stay exactly the same the whole time.",
+   "first_frame_url": "src/warhorn.png",
+   "last_frame_url": "src/warhorn.png",
+   "frame_count": 12,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 3
+  }
+ }
+]

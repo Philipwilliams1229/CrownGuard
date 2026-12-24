@@ -89,11 +89,11 @@ for f in FORMS:
 for k in PEN: clips['pen.' + k] = dict(dir='clips/pen_' + k, ms=900, loop=True, ox=14, oy=8)
 clips['banner'] = dict(dir='clips/banner', ms=1400, loop=True, ox=0, oy=0)
 SH = {'m': ([0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 21, 22, 23, 24], 6, 27), 'mb': ([0, 1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24], 6, 38),
-      'mba': ([0, 1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24], 6, 38), 'mbb': ([0, 1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24], 6, 27)}
+      'mba': ([0, 1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24], 6, 38), 'mbb': ([0, 1, 2, 3, 4, 5, 10, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24], 6, 27)}
 for m, (od, hit, fx) in SH.items():
     clips[m + '.shot'] = dict(dir='clips/a_' + m, order=od, ms=2600, hit=hit / (len(od) - 1), ox=fx, oy=60); clips[m + '.idle'] = dict(dir='clips/i_' + m, order=list(range(8)), ms=2600, loop=True, ox=fx, oy=60)
 for m in ('bo', 'boa'):
-    od, hit = ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16], 6) if m == 'bo' else (list(range(17)), 5)
+    od, hit = ([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16], 6) if m == 'bo' else ([*range(15), 16], 5)
     clips[m + '.throw'] = dict(dir='clips/a_' + m, order=od, ms=1500, hit=hit / (len(od) - 1), ox=32, oy=60); clips[m + '.idle'] = dict(dir='clips/i_' + m, order=list(range(8)), ms=1300, loop=True, ox=32, oy=60)
 clips['bof.throw'] = dict(dir='clips/bof_feed', ms=2200, hit=8 / 19, ox=32, oy=76); clips['bof.idle'] = dict(dir='clips/i_bof', order=list(range(8)), ms=2600, loop=True, ox=32, oy=60)
 extra = json.load(open(H + '/tune.json')) if os.path.exists(H + '/tune.json') else {}

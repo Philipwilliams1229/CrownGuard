@@ -33,7 +33,7 @@ export function layBands(g, sdt, tms) {
       b.hornCd = (b.hornCd ?? h.every * 0.5) - sdt * 1000;
       if (b.hornCd <= 0 && g.enemies.some((e) => !e.dead && !e.neutral && Math.hypot(e.x - b.x, e.y - b.y) <= h.r)) {
         b.hornCd = h.every; b.hornAt = tms;
-        g.effects.push({ type: "toll", x: b.x, y: b.y - 10, ttl: 700, r: h.r });
+        g.effects.push({ type: "toll", x: b.x, y: b.y - 10, ttl: 700, r: h.r, horn: true });
         for (const e of g.enemies) {
           if (e.dead || e.neutral || Math.hypot(e.x - b.x, e.y - b.y) > h.r) continue;
           e.markAmp = Math.max(e.markUntil > tms ? e.markAmp || 0 : 0, h.amp);

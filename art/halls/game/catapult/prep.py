@@ -74,7 +74,7 @@ for f in '123':
     for j in range(11):
         for i in range(10):
             if S0[j, i, 3] and y - 6 + j <= last: ful[y - 6 + j, x - 5 + i] = S0[j, i]
-    book(f, B, [over(a, B) for a in arm], [over(a, B) for a in loose], [over(ful, B)], 64, 109, crew=CREW(-54, 9), cup=[64 - x, y - 109])
+    book(f, B, [over(a, B) for a in arm], [over(a, B) for a in loose], [over(ful, B)], 64, 109, crew=CREW(-54, 9), cup=[64 - x, y - 109], release=2)
 # ---- the trebuchets ------------------------------------------------------------------------------------------------
 HAND = {'a': {8: (97, 27), 9: (85, 15), 11: (45, 28)}, 'aa': {7: (92, 27)}, 'ab': {8: (102, 32), 9: (86, 16), 11: (45, 21)}}      # (the ball while the sling whips)
 BK = {'a': {4: (105, 67), 5: (123, 66), 6: (130, 62), 7: (123, 67)}, 'aa': {0: (36, 40), 1: (58, 41), 2: (103, 56), 3: (135, 51)}, 'ab': {0: (31, 38), 1: (61, 44), 2: (104, 55), 3: (133, 51)}}
@@ -89,7 +89,7 @@ for f in ('a', 'aa', 'ab'):
     bk = [biggest(empty(a, ball(a, BK[f][i])) if i in BK[f] else a.copy()) for i, a in enumerate(bk)]
     arm = bk[:8] + E[:]; loose = [E[7], U[6]] + ([U[7], U[8], U[9], bk[0]] if f != 'aa' else [U[7], bk[0]])
     B = body(arm + loose[2:]); st = ball(raw(f'c{f}dn')[12], (104, 115))
-    o = dict(srx=50)
+    o = dict(srx=50, release=2 if f == 'aa' else 3)
     if f == 'ab':          # the brazier's fire is a loop of its own, so it burns whatever the arm does
         fr = []
         for a in raw('cabbk2')[2:9]: q = a.copy(); q[~HOT(a)] = 0; fr.append(flip(q))

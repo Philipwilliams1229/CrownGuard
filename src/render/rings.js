@@ -25,6 +25,7 @@ import { inkTint as inkOutline } from "./inktint.js";
 import { ringPx } from "./fx.js";
 import { LOD, RAISE_FULL } from "./lod.js";
 import { PIX } from "./pix/pixrigs.js";
+import { newHalls } from "./pix/newhalls/on.js";
 
 // ---- palette -------------------------------------------------------------
 const ICE = ["#ffffff", "#d4f2fa", "#9fd4e8", "#62a4cc", "#3a6a98"];
@@ -1437,7 +1438,7 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
       // the graves' own light flickering where it has passed. The rings'
       // lines are split by the occlusion rule: back half under, front over.
       const life = fx.life || 550, p = lifeP(fx, life), age = p * life, R = fx.r || 46, sd = seedOf(fx);
-      const A = stepA(a), SQ = 0.55;
+      const A = stepA(a), SQ = 0.55, horn = fx.horn && newHalls("band");   // (the King's Band's War Horn: rings and dust only, no bell over his head, no graves)
       ctx.save();
       ctx.globalAlpha *= A;
       for (let k = 0; k < 3; k++) {
@@ -1463,7 +1464,7 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
         dots(ctx, du, EARTH[1]); dots(ctx, dl, EARTH[0]);
       }
       ctx.globalAlpha = A;
-      if (GR) {
+      if (GR && !horn) {
         // the graves' light: dark stumps; where the toll has passed, witch-fire
         const st = [], fl = [], hi = [];
         for (let i = 0; i < 7; i++) {
@@ -1477,7 +1478,7 @@ export const drawRingFx = (ctx, fx, a, g, layer = "both") => {
         }
         dots(ctx, st, VIOLET[4]); dots(ctx, fl, "#4a9040"); dots(ctx, hi, "#eaffd0");
       }
-      if (AIR) {
+      if (AIR && !horn) {
         ctx.globalAlpha = A * stepA(0.3 * (1 - p));
         disc(ctx, fx.x, fx.y - 23, 8, 0, dither(ctx, BRONZE[0], 0.4), 0.7);
         ctx.globalAlpha = A;

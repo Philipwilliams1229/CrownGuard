@@ -20,11 +20,8 @@ F9 = '1 2 3 a aa ab b ba bb'.split(); IM = {f: op(P + f'trapsmith_{f}.png') for 
 forms, clips = {}, {}
 smith = op(P + 'man_smith.png')
 # ---- the ready charges, one small picture each: the jaw trap she carries, a caltrop, a round bomb
-j = smith[30:48, 21:39].copy(); sys.path.insert(0, H + '/../../../../scripts'); from importlib import import_module; pcs = import_module('newhall-frames').pieces(j[..., 3] > 0)
-for q in pcs[1:]:                      # (the corner of her boot)
-    for y, x in q: j[y, x] = 0
-put('jaw', [j]); clips['stock.jaw'] = dict(dir='clips/jaw', ms=1000, ox=9, oy=16)
-c = IM['ab'][130:142, 33:43].copy(); put('caltrop', [c]); clips['stock.caltrop'] = dict(dir='clips/caltrop', ms=1000, ox=5, oy=11)
+j = smith[30:48, 21:39].copy(); yy, xx = np.mgrid[:18, :18]; j[np.hypot((xx - 9.3) / 8.9, (yy - 7.4) / 6.9) > 1] = 0; put('jaw', [j]); clips['stock.jaw'] = dict(dir='clips/jaw', ms=1000, ox=9, oy=16)
+c = IM['ab'][130:142, 33:43].copy(); c[:3] = 0; c[:5, 7:] = 0; put('caltrop', [c]); clips['stock.caltrop'] = dict(dir='clips/caltrop', ms=1000, ox=5, oy=11)
 B = IM['b']; yy, xx = np.mgrid[:B.shape[0], :B.shape[1]]; d = np.hypot(xx - 43.5, yy - 116.5); b = B.copy(); b[d > 5.2] = 0
 b[(d > 4.2) & (d <= 5.2)] = (8, 8, 12, 255); b = b[110:123, 37:51]; put('bomb', [b]); clips['stock.bomb'] = dict(dir='clips/bomb', ms=1000, ox=7, oy=12)
 STOCK = lambda f: 'bomb' if f[0] == 'b' else 'caltrop' if f == 'ab' else 'jaw'

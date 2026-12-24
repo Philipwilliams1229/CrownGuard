@@ -1,0 +1,98 @@
+[
+ {
+  "name": "smith_s1",
+  "tool": "edit_image_pro_flash",
+  "args": {
+   "image_url": "src/smithL.png",
+   "seed": 1,
+   "description": "The same red-haired blacksmith woman, same face, ponytail, black apron, clothes, size and place, now at work: in front of her on her right side stands a dark iron anvil on a short wooden stump with a glowing orange hot iron bar on it; she holds a big iron blacksmith hammer in her raised hand and holds the hot bar with iron tongs in the other hand. The round trap is gone. Keep her exact height, her feet where they are, the same black outline. No crosses, no letters, no ground."
+  }
+ },
+ {
+  "name": "smith_s2",
+  "tool": "edit_image_pro_flash",
+  "args": {
+   "image_url": "src/smithL.png",
+   "seed": 2,
+   "description": "The same red-haired blacksmith woman, same face, ponytail, black apron, clothes, size and place, now at work: in front of her on her right side stands a dark iron anvil on a short wooden stump with a glowing orange hot iron bar on it; she holds a big iron blacksmith hammer in her raised hand and holds the hot bar with iron tongs in the other hand. The round trap is gone. Keep her exact height, her feet where they are, the same black outline. No crosses, no letters, no ground."
+  }
+ },
+ {
+  "name": "fl_tb",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The red pennant on the pole waves in the wind, a ripple runs from the pole to its tip. The pole does not move.",
+   "first_frame_url": "src/fl_tb.png",
+   "last_frame_url": "src/fl_tb.png",
+   "frame_count": 8,
+   "direction": "east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "fl_tba",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The yellow pennant on the pole waves in the wind, a ripple runs from the pole to its tip. The pole does not move.",
+   "first_frame_url": "src/fl_tba.png",
+   "last_frame_url": "src/fl_tba.png",
+   "frame_count": 8,
+   "direction": "east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "forge3",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The forge fire inside the arched doorway flickers, the orange and yellow glow shifts and dances. The stone wall, the door and the round trap do not move.",
+   "first_frame_url": "src/forge3.png",
+   "last_frame_url": "src/forge3.png",
+   "frame_count": 8,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "forge1",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The fire in the stone forge flickers, its orange and yellow flames dance. The stone forge and the wooden posts do not move.",
+   "first_frame_url": "src/forge1.png",
+   "last_frame_url": "src/forge1.png",
+   "frame_count": 8,
+   "direction": "south",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "smith_h",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The blacksmith swings the raised hammer down hard onto the glowing bar on the anvil, the hammer head lands flat on the bar, it bounces a little, rests on the bar for a moment, then she lifts the hammer back up behind her head. The anvil and the stump do not move. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/smithA.png",
+   "last_frame_url": "src/smithA.png",
+   "frame_count": 16,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ },
+ {
+  "name": "smith_i",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "description": "The blacksmith rests: her hammer lies still on the glowing bar on the anvil, she breathes slowly, her shoulders rise and fall, her ponytail sways a little. The anvil and the stump do not move. Feet stay planted, body stays in place.",
+   "first_frame_url": "src/smithR.png",
+   "last_frame_url": "src/smithR.png",
+   "frame_count": 8,
+   "direction": "south-east",
+   "view": "low top-down",
+   "seed": 1
+  }
+ }
+]
