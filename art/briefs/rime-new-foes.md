@@ -70,3 +70,8 @@ the castle, instead of following the path"; then "side view will be the most imp
 - **Measured** (8 ordinary players, up to 4 tries, whole chapter): first tries won 101 of 120, as before the three foes; every level beaten by
   everyone; nobody stuck. The Jarl's Fjord's wave 30 (7 of its 8 losses) and Kraken Firth's wave 25 were then trimmed: 16 first tries each, 11 and 14
   won. Hardest: Drakesfell, 4 of 8. Weak: owls take a few hearts on Drakesfell, Bergwater 17 / 22 and the Jarl's 23 / 29. Not seen on a phone.
+
+**The Tusker crisper, the Frost Owl looking away** (owner, 2026-12-24: "Animations are great just make him crispier"; "Can you make it look less
+directly at the player? Lol"). `python3 scripts/crisp-foe.py tusker` re-shades the approved frames (kept in `frames/tusker/orig-soft/`): four hide tones
+spread wide apart, folds and finger lines kept, every silhouette identical. `art/hordes/rime/scripts/owl-head.py` sets one new head a view on every
+frame (`frames/frostowl/orig-head/` are the old ones): a true profile side-on, tipped down with lowered lids toward us. The body is untouched.

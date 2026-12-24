@@ -73,3 +73,6 @@ a fish"). Her claw's painted swoosh is erased by `scripts/fix-widow-arc.py`. The
 - **The Bonesetter is as designed.** He stitches at most once in 5 s, walking on as he does it since 2026-12-23 (owner: casters who don't stop keep walking; he halted 1.2 s before); the rule works whether he is stitching or not. The Bonesetter counts as a Healer to the Covert, the Widow as Support.
 - **Where:** Bonesetter from Saltgrave wave 8, two or three waves a level; Widow from Drownholm wave 9, three to five waves a level.
 - **What they do, a wave, in the ordinary players' hands:** 31 bones set by each Bonesetter; 148 screams from 276 Widows, about three men turned loose a scream.
+
+**The Keening Widow crisper** (2026-12-24, "One finish for every foe"): `python3 scripts/crisp-foe.py widow` (approved frames kept in
+`frames/widow/orig-soft/`). Cloth is smoothed ALONG its folds and sharpened ACROSS them (`fold`); plain smoothing wiped the veil's folds out.
