@@ -1,37 +1,52 @@
-from rig import *
+import sys
+from rig2 import *
+C1,C2=(29,69),(28,70)
 F=[None,
- dict(up=(-1,1),hem=(1,0),hilt=(55,64),lean=25),
- dict(up=(-3,1),hip=(-1,1),hem=(2,0),tab=(1,0),hilt=(38,63),lean=-32,sF=(-3,0),cross=1),
- dict(up=(-4,2),hip=(-2,2),hem=(4,0),tab=(2,0),hilt=(33,69),lean=-78,trail=(((36,65),-55),((33,69),-78)),tk=dict(seed=21,rmin=20),sN=(-1,0),sF=(-3,0),cross=1,head=(1,0)),
- dict(up=(-4,3),hip=(-2,3),hem=(2,0),tab=(1,0),hilt=(32,71),lean=-96,trail=(((32,71),-86),((32,71),-96)),tk=dict(seed=22,rmin=18),sN=(-1,0),sF=(-3,0),cross=1,head=(1,0)),
- dict(up=(-5,4),hip=(-2,4),hem=(0,0),tab=(-1,0),hilt=(31,72),lean=-101,trail=(((31,72),-90),((31,72),-101)),tk=dict(seed=23,rmin=18),sN=(-1,0),sF=(-3,0),cross=1,head=(1,0)),
- dict(up=(2,4),hip=(1,4),ff=(6,0),hem=(-3,0),tab=(-3,0),hilt=(47,77),lean=-152,sF=(-1,0),cross=1,head=(1,0),trail=(((31,72),-101),((47,77),-152)),tk=dict(seed=11,rmin=22)),
- dict(up=(7,5),hip=(4,5),ff=(12,0),hem=(-5,0),tab=(-3,0),hilt=(64,77),lean=-238,hidFL=1,sN=(3,0),head=(1,0),trail=(((47,77),-140),((64,77),-238)),tk=dict(seed=2)),
- dict(up=(8,5),hip=(5,5),ff=(12,0),hem=(-3,0),tab=(1,0),hilt=(71,69),lean=-279,hidFL=1,uF=11,fF=12,sN=(3,0),head=(1,0),trail=(((64,77),-215),((71,69),-279)),tk=dict(seed=5)),
- dict(up=(8,6),hip=(5,6),ff=(12,0),hem=(2,0),tab=(3,0),hilt=(71,70),lean=-281,hidFL=1,uF=11,fF=12,sN=(3,0),head=(1,0),trail=(((69,71),-245),((71,70),-281)),tk=dict(seed=8,span=.9)),
- dict(up=(7,6),hip=(5,6),ff=(12,0),hem=(4,0),tab=(2,0),hilt=(69,73),lean=-272,hidFL=1,uF=11,fF=12,sN=(2,0),head=(1,0),trail=(((69,73),-255),((69,73),-272)),tk=dict(seed=9,span=.8,rmin=34)),
- dict(up=(5,4),hip=(3,4),ff=(8,0),hem=(3,0),tab=(1,0),hilt=(66,70),lean=-297,trail=(((66,70),-284),((66,70),-297)),tk=dict(seed=24,rmin=20),sN=(1,0),),
- dict(up=(2,2),hip=(1,2),ff=(3,0),hem=(1,0),hilt=(61,67),lean=-324,trail=(((61,67),-314),((61,67),-324)),tk=dict(seed=25,rmin=20),),
+ dict(ch=(-1,0),hip=(0,0),hem=(0,0),hilt=(59,57),lean=17,uF=11,fF=13,tab=(0,0)),
+ dict(ch=(-2,0),hip=(-1,1),sh=-1,hem=(1,0),hemR=(0,0),hilt=(27,36),lean=26,eN=-1,cross=1,uF=15,fF=19,tab=(1,0),sN=(-1,-1)),
+ dict(ch=(-3,1),hip=(-2,2),sh=-2,hem=(2,0),hilt=(26,42),lean=-30,eN=-1,cross=1,uF=15,fF=19,tab=(2,0),sN=(0,-1)),
+ dict(ch=(-4,2),hip=(-3,3),hF=(0,-2),sh=-2,hem=(4,0),hilt=(27,65),lean=-66,uN=11,fN=16,cross=1,tab=(3,0)),
+ dict(ch=(-5,3),hip=(-3,4),hF=(0,-3),sh=-3,hem=(6,0),hilt=C1,az=2,cross=1,tab=(4,0),trail=dict(h0=(28,63),a0=-16,h1=C1,a1=2,seed=22,rmin=20)),
+ dict(ch=(-6,4),hip=(-4,5),hF=(0,-4),sh=-3,hem=(6,0),wave=1,hilt=C2,az=11,cross=1,tab=(3,0),trail=dict(h0=C2,a0=-2,h1=C2,a1=11,seed=23,rmin=20)),
+ dict(ch=(3,4),hip=(1,4),sh=3,hem=(3,0),ff=(6,-3),heel=8,hilt=(41,71),az=42,cross=1,tab=(-3,0),trail=dict(h0=C2,a0=8,h1=(41,71),a1=42,seed=11,rmin=24)),
+ dict(ch=(6,6),hip=(5,6),sh=5,hem=(-5,0),lift=3,wave=2,ff=(12,0),heel=16,hilt=(57,69),az=92,tab=(-6,0),hidFL=1,trail=dict(h0=(38,71),a0=26,h1=(57,70),a1=92,seed=31,rmin=28)),
+ dict(ch=(8,6),hip=(6,6),sh=5,hem=(-10,0),lift=8,wave=2,ph=1,ff=(12,0),heel=24,hilt=(69,70),az=142,tab=(-5,0),hidFL=1,trail=dict(h0=(50,71),a0=62,h1=(69,70),a1=142,seed=2)),
+ dict(ch=(9,6),hip=(7,6),sh=6,hem=(-9,0),lift=9,wave=2,ph=2,ff=(12,0),heel=28,hilt=(74,66),az=186,tab=(1,0),hidFL=1,uF=11,fF=12,trail=dict(h0=(69,70),a0=128,h1=(74,66),a1=186,seed=5)),
+ dict(ch=(9,7),hip=(7,7),sh=6,hem=(-6,0),lift=5,wave=2,ph=3,ff=(12,0),heel=28,hilt=(74,67),az=189,tab=(4,0),hidFL=1,uF=11,fF=12,trail=dict(h0=(73,68),a0=158,h1=(74,67),a1=189,seed=8,span=.9)),
+ dict(ch=(8,7),hip=(6,7),sh=5,hem=(-2,0),lift=2,wave=1,ph=4,ff=(12,0),heel=20,hilt=(72,70),az=181,tab=(3,0),hidFL=1,uF=11,fF=12,trail=dict(h0=(72,70),a0=164,h1=(72,70),a1=181,seed=9,span=.8,rmin=34)),
+ dict(ch=(5,4),hip=(3,4),sh=3,hem=(3,0),lift=0,wave=1,ph=5,ff=(6,-2),heel=0,hilt=(67,68),lean=-297,tab=(0,0)),
+ dict(ch=(1,2),hip=(0,2),sh=1,hem=(3,0),hilt=(60,66),lean=-324,tab=(-2,0)),
  None]
-def frames():return [dict(still) if p is None else pose(p) for p in F]
+MS=1440;HIT=9
+def frames(**k):return [dict(still) if p is None else pose2(p,**k) for p in F]
 def toimg(g):
-    i=Image.new('RGBA',(W0,H0),(0,0,0,0))
+    i=Image.new('RGBA',(W2,H2),(0,0,0,0))
     for (x,y),c in g.items():
-        X,Y=x+OX,y+OY
-        assert 0<=X<W0 and 0<=Y<H0,(X,Y)
-        i.putpixel((X,Y),C[c]+(255,))
+        X,Y=x+OX,y+OY2
+        if 0<=X<W2 and 0<=Y<H2:i.putpixel((X,Y),C[c]+(255,))
+        else:print('OFF CANVAS',X,Y,c)
     return i
+def sheet(im,f,z,n,box=None):
+    b=box or(0,0,W2,H2);w,h=b[2]-b[0],b[3]-b[1];a=Image.new('RGBA',(w*n,h*-(-len(im)//n)),(120,120,110,255))
+    for i,q in enumerate(im):a.alpha_composite(q.crop(b),(i%n*w,i//n*h))
+    a.resize((a.width*z,a.height*z),0).save(f)
 if __name__=='__main__':
-    g=frames()
+    out=Path(sys.argv[1]) if len(sys.argv)>1 else H.parent
+    g=frames();im=[toimg(q) for q in g]
     for i,p in enumerate(F):
-        if p:print(i,p['_'],'low',max(y for x,y in g[i])+OY)
-    im=[toimg(q) for q in g]
-    bb=[q.getbbox() for q in im];print(min(b[0] for b in bb),min(b[1] for b in bb),max(b[2] for b in bb),max(b[3] for b in bb))
-    out=H.parent/'south-east'
-    for i,q in enumerate(im):q.save(out/f'frame_{i:03}.png')
-    a=Image.new('RGBA',(W0*7,H0*2),(120,120,110,255));fr=[]
-    for i,q in enumerate(im):
-        a.alpha_composite(q,(i%7*W0,i//7*H0));b=Image.new('RGBA',q.size,(110,125,80,255));b.alpha_composite(q);fr.append(b.convert('RGB').resize((W0*3,H0*3),0))
-    a.resize((a.width*3,a.height*3),0).save(H.parent/'strip-3x.png')
-    fr[0].save(H.parent/'attack.gif',save_all=True,append_images=fr[1:],duration=[90,90,90,90,110,110,60,60,90,120,110,100,90,90],loop=0)
-    json.dump(dict(frames=14,ms=1300,hit=7,ox=OX+46,oy=OY+114,canvas=[W0,H0],note='ox = midway between his feet at rest, oy = the row under his soles; the blade and flame dip below it on frames 6-7'),open(H.parent/'anchor.json','w'),indent=1)
+        if p:print(i,p['_'],'lowest',max(y for x,y in g[i])-113)
+    (out/'south-east').mkdir(parents=True,exist_ok=True)
+    for i,q in enumerate(im):q.save(out/f'south-east/frame_{i:03}.png')
+    sheet(im,out/'strip-3x.png',3,8)
+    fr=[]
+    for q in im:
+        b=Image.new('RGBA',q.size,(110,125,80,255));b.alpha_composite(q);fr.append(b.convert('RGB').resize((W2*3,H2*3),0))
+    fr[0].save(out/'attack.gif',save_all=True,append_images=fr[1:],duration=90,loop=0)
+    bd=[toimg(dict(still) if p is None else pose2(p,blade=False)) for p in F];sheet(bd,out/'body-only-3x.png',3,8,(66,46,166,150))
+    import itertools
+    on=Image.new('RGBA',(100*3,104),(120,120,110,255))
+    for j,fs in enumerate(((0,3,6),(6,7,8,10),(10,13,15))):
+        for m,i in enumerate(fs):
+            q=bd[i].crop((66,46,166,150)).copy();al=q.getchannel('A').point(lambda v:v and (255 if m==len(fs)-1 else 110));q.putalpha(al);on.alpha_composite(q,(j*100,0))
+    on.resize((1500,520),0).save(out/'onion-body.png')
+    json.dump(dict(frames=len(F),ms=MS,hit=HIT,ox=OX+46,oy=OY2+114,canvas=[W2,H2],note='ox = midway between his feet at rest, oy = the row under his soles'),open(out/'anchor.json','w'),indent=1)
