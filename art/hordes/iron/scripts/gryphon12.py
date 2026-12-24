@@ -75,7 +75,7 @@ def despeck(o,body):   # a lone pixel joins the tone most neighbours wear
                 if lumd<70:n[y,x,:3]=[v>>16,v>>8&255,v&255]
         o=n
     return o
-BOB={'fly/east':[0,-1,-3,-5,-6,-5,-3,-1],'fly2/south':[0,-3,-7,-9,-7,-4,0,3],'fly2/north':[0,-2,-3,-4,-3,-1,0,2],'riderless/east':[0]}
+BOB={'fly/east':[0,-1,-3,-5,-6,-5,-3,-1],'fly2/south':[0,-3,-7,-9,-7,-4,0,3],'fly2/north':[0,-2,-3,-4,-3,-1,0,2],'riderless/east':[0],'riderless/south':[3],'riderless/north':[2]}
 PAD=10   # 10 source rows = 12 new rows exactly
 def frame(root,clip,k):   # worked in the body's own coordinates (the bob taken out), so the still parts land on the same pixels every frame
     a=rd(root/clip/f'frame_{k:03d}.png');a=np.pad(a,((PAD,PAD),(0,0),(0,0)));b=BOB[clip][k];a=np.roll(a,-b,0)
@@ -350,19 +350,20 @@ def breast(o):
     return P
 def frontback(o,clip):
     ps=lambda c:tuple(int(v) for v in c)
-    if clip=='fly2/south':
+    ride=clip[0]=='f'
+    if clip.endswith('south'):
         st=[ps(c) for c in R['steel']];y0=PADN+74
         for y in range(y0,PADN+95):
             for x in range(64,87):
                 if ps(o[y,x,:3]) in st and o[y,x,3]:o[y,x,:3]=R['brown'][1]
-        put(o,breast(o));put(o,trim());put(o,grid(FRONT_FACE));put(o,grid(FRONT_RIDER))
+        put(o,breast(o));put(o,trim());put(o,grid(FRONT_FACE));put(o,grid(FRONT_RIDER)) if ride else None
     else:
         st=[ps(c) for c in R['steel'][1:]]
         for x0,x1 in((60,70),(82,92)):
             for y in range(PADN+74,PADN+87):
                 for x in range(x0,x1):
                     if ps(o[y,x,:3]) in st and o[y,x,3]:o[y,x,:3]=R['red'][2]
-        put(o,grid((64,77,BACK_TOWER)));put(o,grid((84,77,BACK_TOWER)));put(o,grid(BACK_RIDER))
+        put(o,grid((64,77,BACK_TOWER)));put(o,grid((84,77,BACK_TOWER)));put(o,grid(BACK_RIDER)) if ride else None
     return o
 def wingmask(a,root,clip,refs):   # where this frame shows a wing over the still part: it no longer looks like the frames that show it clear
     d=[]
@@ -379,7 +380,7 @@ def clothmask(w):   # a sliver of cloth under the wing is the mask's noise, not 
         if (c==i).sum()<45:w[b][c==i]=True
     return w
 def stamps(o,a,clip,k,root):
-    if clip in('fly2/south','fly2/north'):return frontback(o,clip)
+    if clip in('fly2/south','fly2/north','riderless/south','riderless/north'):return frontback(o,clip)
     ride=clip=='fly/east';w=wingmask(a,root,clip,(0,1,7)) if ride else None
     b0=o.copy();put(o,chest(o[PADN:]),w)
     if ride:put(o,lance(o))
@@ -389,8 +390,141 @@ def stamps(o,a,clip,k,root):
     put(o,headfeathers(),None)
     if ride:put(o,grid(RIDER),wingmask(a,root,clip,(0,2,3,4)) if k else wingmask(a,root,clip,(2,3,4)))
     return o
+# ---- the attack: every piece rides its own offset (source px from fly/east frame 0, tracked on the approved frames)
+ATK={0:None,  # the flight's own first frame
+ 1:dict(head=(-2,-2),chest=(-3,-2),cloth=(-2,-1),legs=(-5,-1),leg=(-2,-2),helm=(-3,-1),pose='wind',tip=(92,24)),
+ 2:dict(head=(-5,-4),chest=(-3,-5),cloth=(-3,-2),legs=(-11,-3),leg=(-4,-3),helm=(-7,-3),pose='wind',tip=(80,14)),
+ 3:dict(head=(-6,-5),chest=(-5,-6),cloth=(-5,-3),legs=(-15,-5),leg=(-5,-3),helm=(-9,-4),pose='wind',tip=(79,12)),
+ 4:dict(head=(-6,-5),chest=(-6,-6),cloth=(-5,-3),legs=(-15,-5),leg=(-5,-3),helm=(-9,-4),pose='wind',tip=(73,11)),
+ 5:dict(head=(4,3),chest=(4,1),cloth=(3,1),legs=(4,1),leg=(3,1),helm=(6,2),pose='strike',tip=(111,39.5)),
+ 6:dict(head=(9,5),chest=(8,2),cloth=(7,2),legs=(8,2),leg=(8,2),helm=(15,3),pose='strike',tip=(122,40.5)),
+ 11:dict(head=(5,3),chest=(4,1),cloth=(4,1),legs=(4,1),leg=(5,2),helm=(7,2),pose='strike',tip=(111,37.5)),
+ 12:dict(head=(-6,-4),chest=(-7,-4),cloth=(-6,-3),legs=(-9,-3),leg=(-6,-4),helm=(-7,-3),pose='wind',tip=(88,22))}
+for _k in(7,8,9,10):ATK[_k]=dict(ATK[6],tip=(120,40.5))
+# the near wing in front of him: how far right it reaches, by row (source px, read off each frame); 0 = no wing there
+WING={1:{38:35,41:37,44:41,46:47,48:50,50:51,53:51,54:0},2:{44:42,46:46,48:48,50:49,52:48,53:0},3:{35:38,37:41,40:43,43:45,46:47,50:48,53:48,54:0},
+ 4:{22:41,27:43,32:43,36:44,41:45,46:46,50:48,52:48,53:0},5:{36:41,40:43,44:47,48:50,51:54,54:56,56:56,57:0},6:{52:62,54:61,57:59,60:57,63:54,65:50,67:45,68:0},
+ 7:{52:61,54:60,58:59,61:58,64:56,67:54,70:51,73:48,76:45},8:{52:61,55:59,58:57,61:55,64:53,67:52,70:51,73:50,76:48},
+ 9:{43:52,45:54,48:57,51:59,54:60,56:60,57:43,75:40},10:{34:50,37:51,40:52,43:54,46:55,49:57,52:59,55:60,57:60,58:0},
+ 11:{26:41,30:45,35:49,40:51,44:53,47:55,50:56,54:57,56:57,57:0},12:{37:28,40:32,43:36,45:42,47:46,49:47,51:46,52:0}}
+def nearwing(k,shape):
+    w=np.zeros(shape,bool);ks=sorted(WING[k])
+    for y in range(shape[0]):
+        sy=(y-PADN+.5)/S-.5
+        if sy<ks[0]-.5:continue
+        w[y,:max(0,int(round((np.interp(sy,ks,[WING[k][q] for q in ks])+1)*S)))]=1
+    return w
+WIND=(52,45,"""
+..................####...
+.................#xyyx#..
+...##xyyt#uu##..##xyyx#..
+...#xyzzyxsttt#xx#wxxw#..
+...#xyzyyx#stt#xyy#ww#...
+...#wxyyyxw###xyyx###....
+...##wxxxw#xyyyxw#.......
+.ssst#www#wxxyxw#........
+.rsst######www##.........
+..rstts#45######.........
+...rstt#5674#............
+""")
+STRIKE=(52,44,"""
+.....................####....
+....................#xyyx#...
+....##ttu...........#xyzx#...
+...#xyytu#uu##..####wxxw#....
+..#xyzzyxttt##xxyyyx##w#.....
+..#xyzyyx#tt#xyyyyxxw###.....
+..#wxyyxw##xyyxxxxw##........
+...#wwxw##wwxww####..........
+..####ttts#####..............
+.#ts#tttr#...................
+#ts#ttts#....................
+#tr#5675#....................
+""")
+FIST={'wind':(72,47),'strike':(74,46)}
+def shaft(p0,p1):   # the flight's lance (same steel, same bands, same head), laid on any line
+    n=int(round(np.hypot(p1[0]-p0[0],p1[1]-p0[1])));C={};H={}
+    for i in range(n+1):
+        x,y=(int(round(p0[j]+(p1[j]-p0[j])*i/n)) for j in(0,1));r=n-i
+        if r==0:continue
+        if 4<=r<8:H.update({(x,y-1):'z',(x,y+1):'w'});H[x,y]='y'
+        else:H.setdefault((x,y),'#' if r==8 else 'z' if r<4 or i%9<3 else 'x' if i%9<8 else 'w')
+    for x,y in H:
+        for q in((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
+            if q not in H:C[q]='#'
+    C.update(H);return C
+def attack(root,k):
+    if ATK[k] is None:return frame(root,'fly/east',0)
+    if k==12:return np.roll(attack(root,1),(-2,-5),(0,1))   # the held wind-up IS frame 1, drawn back (-4,-2)
+    T=ATK[k];X=20;a=np.pad(rd(root/'attack/east'/f'frame_{k:03d}.png'),((PAD,PAD),(X,X),(0,0)));bx,by=T['chest'];N=lambda v:round(v*S)
+    o,M,body=make(np.roll(a,(-by,-bx),(0,1)));o=np.roll(despeck(o,body),(N(by),N(bx)),(0,1))[:,24:24+154]
+    w=nearwing(k,o.shape[:2]);d={q:(N(T[q][0]),N(T[q][1])) for q in('head','chest','cloth','legs','leg','helm')}
+    mv=lambda P,q:[(x+d[q][0],y+d[q][1],c) for x,y,c in P]
+    put(o,mv(chest(np.roll(o,(-d['chest'][1],-d['chest'][0]),(0,1))[PADN:]),'chest'),w)
+    red=np.zeros(o.shape[:2],bool);lit=red.copy()
+    for c in R['red']:red|=(o[...,:3]==c).all(-1)&(o[...,3]>0)
+    for c in R['brown'][3:]:lit|=(o[...,:3]==c).all(-1)&(o[...,3]>0)
+    yy,xx=np.mgrid[:o.shape[0],:154];yy=yy-PADN
+    # what is left of the old, smaller helm, the old head plate, and crumbs between him and the eagle
+    hx,hy=d['helm']
+    if T['pose']=='strike':o[(xx>=68+hx)&(xx<77+hx)&(yy>=35+hy)&(yy<53+hy)]=0
+    if k not in(2,3,4):
+        top={}
+        for x,y,c in mv(grid(HEAD),'head'):top[x]=min(top.get(x,999),y)
+        for x,y in top.items():
+            z=(xx==x)&(yy<y)&(yy>=y-6)&~red;o[z]=0
+    # the old broken shaft and hands
+    f=FIST[T['pose']];p0=(f[0]+d['helm'][0],f[1]+d['helm'][1]);p1=((T['tip'][0]+.5)*S,(T['tip'][1]+.5)*S)
+    ux,uy=p1[0]-p0[0],p1[1]-p0[1];ln=np.hypot(ux,uy);al=((xx-p0[0])*ux+(yy-p0[1])*uy)/ln;ac=np.abs((xx-p0[0])*uy-(yy-p0[1])*ux)/ln
+    box=(al>-4)&(al<ln+6)&(ac<5.5);c,n=nd.label(lit&box,np.ones((3,3)))
+    for i in range(1,n+1):
+        if (c==i).sum()<14:lit[c==i]=False
+    keep=nd.binary_dilation(red|(lit&box),np.ones((3,3)));o[box&~keep]=0
+    put(o,[(x,y,c) for (x,y),c in shaft(p0,p1).items() if not red[y+PADN,x]])
+    put(o,mv(cloth(),'cloth'),w);put(o,mv(collar(),'head'))
+    lx,ly=d['legs'];o[(xx>=90+lx)&(yy>=77+ly)&(yy<100+ly)]=0
+    put(o,mv(grid(LEGS),'legs'));put(o,mv(grid(HEAD),'head'));put(o,mv(headfeathers(),'head'))
+    G=grid(RIDER);tor=grid(WIND if T['pose']=='wind' else STRIKE)
+    if T['pose']=='strike':
+        rel=59.5+d['leg'][0]-d['helm'][0]-56.5;tor=[(x+(round(rel*(y-51)/4) if y>51 else 0),y,c) for x,y,c in tor]
+    put(o,mv(tor,'helm'),w);put(o,mv([p for p in G if p[1]>=56],'leg'),w)
+    put(o,mv([p for p in G if p[1]<=46 and p[0]>=(60 if p[1]<45 else 57)],'helm'),w)
+    if T['pose']=='strike':put(o,mv([p for p in tor if p[0]>=69],'helm'))
+    cx,cy=d['chest'];st=np.zeros(o.shape[:2],bool)
+    for c in R['steel']:st|=(o[...,:3]==c).all(-1)&(o[...,3]>0)
+    c,n=nd.label(st,np.ones((3,3)))
+    for i in range(1,n+1):
+        z=c==i
+        if z.sum()<=3 and ((xx[z]>=65+cx)&(xx[z]<90+cx)&(yy[z]>=66+cy)&(yy[z]<92+cy)).all():o[z,:3]=R['brown'][0]
+    o=o[PADN:PADN+125];c,n=nd.label(o[...,3]>0,np.ones((3,3)))
+    for i in range(1,n+1):
+        if (c==i).sum()<12:o[c==i]=0
+    return o
+def riderless(root,view):   # the flight's own frame, pixel for pixel, with only the rider's place taken from the riderless still
+    c,k={'east':('fly/east',0),'south':('fly2/south',7),'north':('fly2/north',7)}[view]
+    p=rd(root/c/f'frame_{k:03d}.png');q=rd(root/'riderless'/view/'frame_000.png')
+    d=sum(nd.uniform_filter(np.abs(p[...,i]*(p[...,3]>0)-q[...,i]*(q[...,3]>0)),3) for i in range(3))+300*((p[...,3]>0)!=(q[...,3]>0))
+    m=d>110;box=np.zeros_like(m)
+    if view=='east':
+        box[:62,36:]=1;m=nd.binary_dilation(nd.binary_opening(m&box,np.ones((2,2))),np.ones((3,3)))
+    elif view=='south':box[:62,47:82]=1;box[62:86,38:82]=1;m=box
+    else:box[:59,52:77]=1;m=box
+    yy,xx=np.mgrid[:125,:154];big=m[np.clip(((yy+.5)/S).astype(int),0,103),np.clip(((xx+.5)/S).astype(int),0,127)]
+    o=np.where(big[...,None],frame(root,'riderless/'+view,0),frame(root,c,k)).astype(np.uint8)
+    c,n=nd.label(o[...,3]>0,np.ones((3,3)));z=nd.sum(o[...,3]>0,c,range(1,n+1));o[c!=1+int(np.argmax(z))]=0
+    return edgeline(o)
+def edgeline(o):   # any place left without its line gets it back
+    on=o[...,3]>0;e=edge(on);o[e,:3]=INK;return o
 #ENDPARTS
 STILLS={'side':('fly/east',0),'side3':('fly/east',3),'front':('fly2/south',0),'back':('fly2/north',0),'riderless':('riderless/east',0)}
-if __name__=="__main__":
+# python3 scripts/gryphon12.py [dir]  the five stills;  python3 scripts/gryphon12.py clips  every clip, one 154 x 125 canvas
+if __name__=="__main__" and sys.argv[1:]==['clips']:
+    g=Path(__file__).resolve().parents[1]/'frames/gryphon'
+    def save(im,d,k):(g/d).mkdir(parents=True,exist_ok=True);Image.fromarray(im).save(g/d/f'frame_{k:03d}.png')
+    for k in range(8):
+        for c,d in(('fly/east','east'),('fly2/south','south'),('fly2/north','north')):save(frame(g,c,k),'fly12/'+d,k)
+    for k in range(13):save(attack(g,k),'attack12/east',k)
+    for v in('east','south','north'):save(riderless(g,v),'riderless12/'+v,0)
+elif __name__=="__main__":
     I=Path(__file__).resolve().parents[1];out=Path(sys.argv[1]) if len(sys.argv)>1 else I/'pass6';out.mkdir(exist_ok=True)
     for k,(c,f) in STILLS.items():Image.fromarray(frame(I/'frames/gryphon',c,f)).save(out/f'gryphon12-{k}.png')
