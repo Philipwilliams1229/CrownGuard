@@ -82,3 +82,6 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   `jarl/basics-playing.gif`). The side walk is kept by the main session; the attack goes to it before the four specials are started.
 - **Rime Jarl's four specials** (2026-12-24): the main session approved the walks, idle and attack. ICEQUAKE is finished as the pilot, ice and cold light
   included (`jarl/icequake-playing.gif`); WHITEOUT, THE HORN and RIMECLEAVER stop at their key poses (`jarl/keyposes.png`) until it has seen them. No rules yet.
+- **PixelLab draws and animates everything** (owner, 2026-12-24, through the main session: "Yeah let's use pixel lab always lol"): our hands only clean
+  (loose pixels, colours, anchors, joins). A clip that fails after ~40 generations: stop and show its best two. The Icequake's body and ice are PixelLab's;
+  its two light layers (`icequake-glow`, `icequake-rim`) are made by script, as the game's own light would be.
