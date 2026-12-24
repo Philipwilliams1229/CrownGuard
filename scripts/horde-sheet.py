@@ -73,7 +73,7 @@ FOES = {
 "greenwood": ("Greenwood", "#7fae55", [
  ("Goblin Raider, hooded", "goblin", LIVE, "The horde's foot soldier: fragile and quick, dangerous only in a party. The hooded ones run a little ahead.", "", {}),
  ("Goblin Raider, bare-headed", "goblin-bare", LIVE, "The same raider without the hood; he keeps the party's pace.", "", {}),
- ("Goblin Slinger", "slinger", OK, "Walks behind the trolls and Ironclads and pelts your soldiers with stones from out of sword reach. Dies to almost anything that reaches him.", "", {"src": "newt"}),
+ ("Goblin Slinger", "slinger", OK, "Walks behind the trolls and Ironclads and pelts your soldiers with stones from out of sword reach. Dies to almost anything that reaches him.", "", {"src": "newt", "lab": {"attack": "slings a stone, side", "shoot": "slings a stone", "shootFront": "slings a stone, toward us", "shootBack": "slings a stone, away"}}),
  ("Goblin Burrower", None, WIP, "A mole goblin. Digs under your line and comes up out of the road.", "You said he's perfect. He's waiting on your idea for how he comes into the game.", {"src": "newt", "clips": [("walk/south-east", "walk, side", 900), ("walk/south", "walk, toward us", 900), ("walk/north", "walk, away", 900), ("attack/south-east", "attack", 850, [9, 1, 2, 3, 4, 6, 7, 8, 9]), ("emerge/south-east", "comes up out of the ground", 1700)], "dir": "burrower"}),
  ("Dire Wolf", "wolf", LIVE, "Extremely fast. Slows and stuns bring it to heel.", "", {}),
  ("Orc", "orc", YES, "A heavy bruiser with a big pool of health.", "New: bigger, and redrawn crisp the way you liked the frost giant. Ragged fur collar, stitched straps, a bright notched axe. All his moves are new.", {}),
@@ -84,7 +84,7 @@ FOES = {
  ("Fell Bat", "bat", LIVE, "Flies clean over your knights, but almost anything that hits it ends it.", "", {"fly": 1}),
  ("Boar Rider", "boarrider", LIVE, "A goblin lancer on a boar. The charge flattens the first knight who steps up. Half the time he leaps clear when the boar falls, and fights on as a goblin.", "", {"ride": 1}),
  ("Boar without its rider", "boarMount", YES, "Not a foe of its own: the boar you see fall when the lancer leaps clear.", "New. Until now the old-style boar fell here.", {"still": 1}),
- ("Hobgoblin Warchief", "hobgoblin", WIP, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "New: redrawn at the bigger size, crisp like the orc and troll. The first four pictures are the new him; his moves are being animated on it now. The rest are the smaller one the game has today.", {"stills": [("frames/hobgoblin-big/stills/W_se.png", "NEW, side"), ("frames/hobgoblin-big/stills/W_s.png", "NEW, toward us"), ("frames/hobgoblin-big/stills/W_n.png", "NEW, away")]}),
+ ("Hobgoblin Warchief", "hobgoblin", NEW, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "New: the big Warchief with all his moves, and he blows his horn standing or on the march.", {}),
 ]),
 "rime": ("Rimewater", "#cfd9e2", [
  ("Thrall", "thrall", YES, None, None, {}), ("Huscarl", "huscarl", YES, None, "New: seen from behind, his cloak, fur and horns are as bright as from the front now, and the cloak has soft folds.", {}), ("Berserker", "berserker", YES, None, None, {}),
