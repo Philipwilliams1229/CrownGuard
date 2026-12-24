@@ -78,7 +78,8 @@ Frost Owl has its place on the balance branch (`claude/gifted-newton-bfumzj`); m
 "make it 'crispier' like the other big foes? Looks like he's part of a different game next to aldric"; the berserkers too, "I really love
 these animations though so try to keep them intact"). Measure on a side-walk frame: the share of colour steps that are SOFT (under 14 of
 brightness apart). Aldric and the thrall 16%, orc 9, troll 12, crypt warden 16, frost giant 19: aim for 12-20. Being done: huscarl (was 28),
-berserkers (32 / 37), re-shaded frame by frame, never re-animated. The Rime Seer (9) is approved as she is. Then the Tusker ("Animations are great just make him crispier"): it is the rule for every
+berserkers (32 / 37), re-shaded frame by frame, never re-animated. The Rime Seer (9) is approved as she is. A low number is not enough: fewer tones that lie
+close together still read soft (the ghast's first pass): it needs CONTRAST too, light, mid and shadow clearly apart, judged beside Aldric and the old frame. Then the Tusker ("Animations are great just make him crispier"): it is the rule for every
 big foe now. Measure with `scripts/crisp-measure.py game=<game json>` (every clip). Over ~22 on a big foe reads soft beside Aldric. Being done
 before the owner reaches them: ghast, amalgam, gravecaller, Keening Widow (40). Soft but already APPROVED, so nothing changes until the owner
 says so: riderless boar 39, boar rider 31, dire wolf 28, Ironclad 28, siege ram 28, cavalier's horse 26, gryphon's side view 29.

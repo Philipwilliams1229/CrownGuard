@@ -98,8 +98,8 @@ FOES = {
 ]),
 "hollow": ("Hollowfen", "#7c8f63", [
  ("Risen", "skeleton", LIVE, None, "", {}), ("Ghoul", "ghoul", YES, None, None, {"ride": 1}), ("Barrow Archer", "bonearcher", WIP, None, "Getting a bowstring, and an arrow on it, in every move. This is the old one.", {"lab": {"attack": "shooting, side"}}),
- ("Wraith", "wraith", YES, None, None, {"fly": 1}), ("Barrow Wight", "wight", NEW, None, None, {"fly": 1, "more": [("alt-crown/walk/south-east", "option: rounder head, side", 1100), ("alt-crown/attack/south-east", "option: rounder head, attack", 1200)]}),
- ("Plague Ghast", "ghast", NEW, None, "Being made crisper right now. This is the old one.", {"big": 1}), ("Crypt Warden", "crypt", NEW, None, None, {}), ("Gravecaller", "gravecaller", NEW, None, "Being made crisper right now. This is the old one.", {}), ("Grave Amalgam", "amalgam", NEW, None, "New: crisper, like the other big foes. The animations are the same ones.", {}),
+ ("Wraith", "wraith", YES, None, None, {"fly": 1}), ("Barrow Wight", "wight", WIP, None, "The rounder head is out. From the front and from behind he is getting the same head as from the side.", {"fly": 1}),
+ ("Plague Ghast", "ghast", WIP, None, "A first crisper try. It is still too soft, so a stronger one is coming.", {"big": 1}), ("Crypt Warden", "crypt", NEW, None, None, {}), ("Gravecaller", "gravecaller", NEW, None, "New: crisper. The animations are the same ones.", {}), ("Grave Amalgam", "amalgam", NEW, None, "New: crisper, like the other big foes. The animations are the same ones.", {}),
  ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "", {"src": "hollow", "lab": {"mend": "stitches the dead together"}}),
  ("Keening Widow", "widow", OK, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "", {"src": "newt", "lab": {"wail": "her scream"}}),
 ]),
