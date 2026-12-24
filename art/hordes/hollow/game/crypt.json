@@ -21,8 +21,8 @@
    "oy": 132
   },
   "attack": {
-   "dir": "attack4/a",
-   "ms": 1100,
+   "dir": "attack4/a-pl",
+   "ms": 1200,
    "ox": 90.02,
    "oy": 132
   }
