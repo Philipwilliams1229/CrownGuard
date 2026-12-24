@@ -66,6 +66,7 @@ def label(c, own):
     side = {"_front": "toward us", "_back": "away", None: "side"}[m[2]]
     return own.get(m[1], LAB.get(m[1], "shooting" if m[1] == "shoot" else m[1])).split(",")[0] + " WHILE WALKING, " + side
 LIVE, OK, NEW, WIP, PICK = "In the game", "New foe, going live with the balance update", "Needs your OK", "Being worked on", "Needs your pick"
+LATER = "Parked for later"
 YES = "You approved it, going in the game soon"
 # left out on the owner's word (2026-12-23, "leave out for now"): the raft goblin, the dragon (art kept in art/hordes/greenwood)
 # army: name, ground colour, [(name, game file or None, state, what it does, note, {opts})]
@@ -77,42 +78,42 @@ FOES = {
  ("Goblin Burrower", None, WIP, "A mole goblin. Digs under your line and comes up out of the road.", "You said he's perfect. He's waiting on your idea for how he comes into the game.", {"src": "newt", "clips": [("walk/south-east", "walk, side", 900), ("walk/south", "walk, toward us", 900), ("walk/north", "walk, away", 900), ("attack/south-east", "attack", 850, [9, 1, 2, 3, 4, 6, 7, 8, 9]), ("emerge/south-east", "comes up out of the ground", 1700)], "dir": "burrower"}),
  ("Dire Wolf", "wolf", LIVE, "Extremely fast. Slows and stuns bring it to heel.", "", {}),
  ("Orc", "orc", YES, "A heavy bruiser with a big pool of health.", "New: bigger, and redrawn crisp the way you liked the frost giant. Ragged fur collar, stitched straps, a bright notched axe. All his moves are new.", {}),
- ("Ironclad", "armored", YES, "The orc's build in riveted plate: much of every arrow, stone or sword blow bounces off. Magic ignores his armour.", "Redrawn bigger.", {}),
+ ("Ironclad", "armored", YES, "The orc's build in riveted plate: much of every arrow, stone or sword blow bounces off. Magic ignores his armour.", "New: crisp, brighter steel. The animations are the same ones.", {}),
  ("Troll", "troll", YES, "A slow giant who mends as he walks, so he has to be burst down. Hits knights hard.", "New: bigger, and redrawn crisp the way you liked the frost giant. Your notes are in: yellow eyes where eyes belong, solid feet, and a new attack where the club never crosses his face.", {}),
  ("Goblin Shaman", "shaman", LIVE, "The healer: his chant mends the whole warband. Most magic fizzles against him.", "", {"lab": {"chant": "his healing chant"}}),
  ("Necromancer", "necro", LIVE, "Walks in the middle of the warband and raises its nearest fallen at full strength, every 3 seconds.", "", {}),
  ("Fell Bat", "bat", LIVE, "Flies clean over your knights, but almost anything that hits it ends it.", "", {"fly": 1}),
  ("Boar Rider", "boarrider", LIVE, "A goblin lancer on a boar. The charge flattens the first knight who steps up. Half the time he leaps clear when the boar falls, and fights on as a goblin.", "", {"ride": 1}),
  ("Boar without its rider", "boarMount", YES, "Not a foe of its own: the boar you see fall when the lancer leaps clear.", "New. Until now the old-style boar fell here.", {"still": 1}),
- ("Hobgoblin Warchief", "hobgoblin", NEW, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "New: the big Warchief with all his moves, and he blows his horn standing or on the march.", {}),
+ ("Hobgoblin Warchief", "hobgoblin", NEW, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "New: his horn from behind is the same gold trumpet as in the other views, and he brings it up from his hip. Nothing else changed.", {}),
 ]),
 "rime": ("Rimewater", "#cfd9e2", [
- ("Thrall", "thrall", YES, None, None, {}), ("Huscarl", "huscarl", YES, None, "New: seen from behind, his cloak, fur and horns are as bright as from the front now, and the cloak has soft folds.", {}), ("Berserker", "berserker", YES, None, None, {}),
- ("Berserker, raging", "berserkerRage", NEW, "The same man once he's past half health: faster, and hitting harder.", "New: red eyes and red smoke streaming off them, in every view and on his attack. From behind the smoke stands up between the antlers.", {"ride": 1}),
- ("Rime Seer", "rimeseer", NEW, None, "On the to-do list: she is drawn starker than the others, and the big ones softer, so they get matched later. New: she keeps walking while she freezes a tower.", {}), ("Skald", "skald", YES, None, None, {"lab": {"chant": "beats his drum, side", "chant_front": "beats his drum, toward us", "chant_back": "beats his drum, away"}}),
+ ("Thrall", "thrall", NEW, None, "New: his attack is slower, with the axe hanging overhead for a beat before it drops.", {}), ("Huscarl", "huscarl", YES, None, "New: crisper, like the frost giant. The animations are the same ones.", {}), ("Berserker", "berserker", YES, None, "New: crisper. The animations are the same ones.", {}),
+ ("Berserker, raging", "berserkerRage", YES, "The same man once he's past half health: faster, and hitting harder.", "New: crisper. The animations, the red eyes and the smoke are the same ones.", {"ride": 1}),
+ ("Rime Seer", "rimeseer", YES, None, None, {}), ("Skald", "skald", YES, None, None, {"lab": {"chant": "beats his drum, side", "chant_front": "beats his drum, toward us", "chant_back": "beats his drum, away"}}),
  ("Wolf-Rider", "rimerider", YES, None, None, {"ride": 1}), ("Frost Wolf, riderless", "rimewolf", YES, None, None, {"ride": 1, "notes": "rimewolf"}),
  ("Frost Giant", None, YES, None, None, {"dir": "frostgiant", "clips": [("walk/south-east", "walk, side", 1300), ("walk/south", "walk, toward us", 1300), ("walk/north", "walk, away", 1300), ("attack/south-east", "slam", 1300)]}),
  ("Harpooner", "harpooner", OK, "Throws a barbed iron on a rope at the man holding your line, hauls him off his feet, and whoever that man was holding walks on. Heroes and riders shrug it off.", "", {"src": "newt", "lab": {"attack": "jab", "cast": "throws and hauls the rope"}}),
- ("Tusker", "tusker", OK, "A bull walrus in war harness. Blasts spend themselves in his blubber, a rolling log stops dead on him, and he bowls over the first two men in his way.", "", {"src": "newt"}),
- ("Frost Owl", "frostowl", OK, "Takes the ice drake's place. Hard to see, easy to kill, and it flies straight from the wood to your gate instead of following the road.", "It has no attack, so it only has flying.", {"src": "newt", "fly": 1, "noattack": 1}),
+ ("Tusker", "tusker", YES, "A bull walrus in war harness. Blasts spend themselves in his blubber, a rolling log stops dead on him, and he bowls over the first two men in his way.", "New: crisper. The animations are the same ones.", {"src": "newt"}),
+ ("Frost Owl", "frostowl", YES, "Takes the ice drake's place. Hard to see, easy to kill, and it flies straight from the wood to your gate instead of following the road.", "New: it looks where it is flying now, and coming toward us it watches the road. It has no attack, so it only has flying.", {"src": "newt", "fly": 1, "noattack": 1}),
 ]),
 "hollow": ("Hollowfen", "#7c8f63", [
- ("Risen", "skeleton", LIVE, None, "", {}), ("Ghoul", "ghoul", NEW, None, None, {"ride": 1}), ("Barrow Archer", "bonearcher", NEW, None, None, {"lab": {"attack": "shooting, side"}}),
- ("Wraith", "wraith", NEW, None, None, {"fly": 1}), ("Barrow Wight", "wight", NEW, None, None, {"fly": 1, "more": [("alt-crown/walk/south-east", "option: rounder head, side", 1100), ("alt-crown/attack/south-east", "option: rounder head, attack", 1200)]}),
- ("Plague Ghast", "ghast", NEW, None, None, {"big": 1}), ("Crypt Warden", "crypt", NEW, None, None, {}), ("Gravecaller", "gravecaller", NEW, None, None, {}), ("Grave Amalgam", "amalgam", NEW, None, None, {}),
- ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "", {"src": "hollow", "lab": {"mend": "stitches the dead together"}}),
- ("Keening Widow", "widow", OK, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "", {"src": "newt", "lab": {"wail": "her scream"}}),
+ ("Risen", "skeleton", LIVE, None, "", {}), ("Ghoul", "ghoul", YES, None, None, {"ride": 1}), ("Barrow Archer", "bonearcher", YES, None, "New: a bowstring in every move. He pulls it back with an arrow on it, and lets go.", {"lab": {"attack": "shooting, side"}}),
+ ("Wraith", "wraith", YES, None, None, {"fly": 1}), ("Barrow Wight", "wight", YES, None, "New: from the front and from behind he has the same head as from the side now.", {"fly": 1}),
+ ("Plague Ghast", "ghast", YES, None, "New: crisper, with clear light and shadow. The animations are the same ones.", {"big": 1}), ("Crypt Warden", "crypt", WIP, None, "His old arm is back, with only the hand flipped. The attack here is the one you turned down: new ones to pick from are being drawn.", {}), ("Gravecaller", "gravecaller", YES, None, None, {}), ("Grave Amalgam", "amalgam", WIP, None, "Being fixed: from behind, his arms are being redrawn so they reach away from us.", {}),
+ ("Bonesetter", "bonesetter", YES, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "New: blue flame eyes with thin smoke trailing off them, in every move.", {"src": "newt", "lab": {"mend": "stitches the dead together"}}),
+ ("Keening Widow", "widow", YES, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "New: her scream from the front and from behind. She always stops to scream.", {"src": "newt", "lab": {"wail": "her scream"}}),
 ]),
 "iron": ("Iron Marches", "#a3a35c", [
- ("Levy", "levy", LIVE, None, "", {"big": 0}), ("Crossbowman", "crossbow", LIVE, None, "", {"lab": {"attack": "shooting"}}), ("Knight-Sergeant", "sergeant", LIVE, None, "", {}), ("Battle Chaplain", "chaplain", LIVE, None, "", {}),
- ("Aegis Magister", "magister", LIVE, None, "", {"big": 0}), ("Cavalier", "cavalier", LIVE, None, "", {"ride": 1}), ("Unhorsed Knight", "unhorsed", LIVE, None, "", {}),
+ ("Levy", "levy", LIVE, None, "", {"big": 0}), ("Crossbowman", "crossbow", WIP, None, "Being fixed: the stick by his left arm (the end of his crossbow) is coming off when he walks toward us and away.", {"lab": {"attack": "shooting"}}), ("Knight-Sergeant", "sergeant", YES, None, "New: the Marshal's tower in silver on his shield, and the same pointed shield from every side.", {}), ("Battle Chaplain", "chaplain", LIVE, None, "", {}),
+ ("Aegis Magister", "magister", YES, None, "New: his free arm hangs quietly at his side in every walk and while he casts, and he strikes with both hands on the staff.", {"big": 0}), ("Cavalier", "cavalier", LIVE, None, "", {"ride": 1}), ("Unhorsed Knight", "unhorsed", LIVE, None, "", {}),
  ("Horse without its rider", "cavalierMount", LIVE, "Not a foe of its own: the horse you see fall when the knight rolls clear.", "", {"still": 1}),
  ("Loose horse", "loosehorse", LIVE, "A horse whose knight was thrown by thunder. It bolts down the road on its own.", "", {"ride": 1}),
- ("Gryphon Knight", "gryphon", LIVE, None, "", {"fly": 1}), ("Unseated Knight", "unseated", LIVE, None, "", {}),
- ("Gryphon without its rider", "gryphonMount", LIVE, "Not a foe of its own: the gryphon you see fall when the knight survives.", "", {"still": 1}),
+ ("Gryphon Knight", "gryphon", LIVE, None, "Back to the one in the game, as you asked: nothing about him changes.", {"fly": 1}), ("Unseated Knight", "unseated", WIP, None, "The stray orange feather on his helmet is gone. He is getting the Sergeant's red shield with the silver tower now.", {}),
+ ("Gryphon without its rider", "gryphonMount", LIVE, "Not a foe of its own: the gryphon you see fall when the knight survives.", "Back to the one in the game too, to match.", {"still": 1}),
  ("Siege Ram", "ram", LIVE, None, "", {"lab": {"walk": "rolling, side", "front": "rolling, toward us", "back": "rolling, away", "attack": "batters the gate"}}),
- ("Lord Marshal, the usurper king", None, NEW, "The boss. His banner drives the whole column faster and harder, and he rides down the first knights who try to hold him.",
-  "New: your Take 1 with the smaller head is animated. His walk, his idle, his normal attack and Groundbreaker are on the new drawing. The last three supers are still the older body: tell me which of them you like and what you'd change, and I'll have them redrawn on the new him.",
+ ("Lord Marshal, the usurper king", None, LATER, "The boss. His banner drives the whole column faster and harder, and he rides down the first knights who try to hold him.",
+  "You said he needs a full redo, later. Nobody is working on him. The game keeps its current Marshal until then.",
   {"dir": "marshal", "clips": [("walk/south-east", "walk, side", 840), ("walk/south", "walk, toward us", 840), ("walk/north", "walk, away", 840), ("idle/south-east", "standing", 1360), ("attack/south-east", "normal attack", 1020),
    ("groundbreaker/south-east", "super: Groundbreaker, the mace cracks the road open", 1425), ("groundbreaker/south", "Groundbreaker, toward us", 1425), ("reaping/south-east", "super: Reaping Circle, a full spin (older body)", 1500), ("hurl/south-east", "super: Hurled Mace (older body)", 1600), ("banner/south-east", "super: Plant the Banner (older body)", 2000)]}),
 ])}
@@ -126,20 +127,17 @@ def words(army, fid, does, extra):
     return does.replace("your big one", ""), extra
 P = lambda army, rel: W / army / rel
 OPTS = {
-"rime": ("The Rime Jarl", "The Rimewater's boss, on his war-mammoth. He rides down up to three soldiers at a time, his song freezes the towers he passes, and his horn calls in a longship. Still pictures only: he gets animated once you pick.", [
-  (f"Jarl {t}", x, [(P("rime", f"art/hordes/rime/jarl/{k}{s}.png"), l) for s, l in (("", "side"), ("-s", "toward us, rough"), ("-n", "away, rough"))])
-  for k, t, x in (("A", "A: today's Jarl, restyled", "Shaggy brown mammoth, teal saddle cloth, banner and long axe. From the front there's a tusk too many, which would be fixed."), ("B", "B: the longship", "My pick. A dark, frost-tipped mammoth in a steel war mask with bladed tusks. He stands in a longship lashed to its back, war horn in hand."))], []),
-"hollow": ("The Hollow King", "The Hollowfen's boss: 4,400 health, slow, a heavy hitter who can't be stunned. Every ten seconds he pulls fifty Risen out of the ground. In your story he is the heroes' own murdered king. Still pictures only: he gets animated once you pick.", [
-  ("Hollow King A: today's king, restyled", "Sword raised in both hands, teal fire where his heart was, purple mantle, tarnished crown.", [(P("hollow", "art/hordes/hollow/pass1/king-A.png"), "side")]),
-  ("Hollow King B: buried in his armour", "Dark iron, pale fur collar, a great rotting purple mantle, a hole over the heart, a spiked mace.", [(P("hollow", "art/hordes/hollow/pass1/king-B.png"), "side")]),
-  ("Hollow King B with A's flaming sword", "My pick: B's body with the raised sword from A. It isn't drawn yet, and it would keep him from looking like the Crypt Warden with his hammer.", [])],
+"rime": ("The Rime Jarl", "The Rimewater's boss, on his war-mammoth. He rides down up to three soldiers at a time, his song freezes the towers he passes, and his horn calls in a longship.", [
+  ("Jarl A, smaller and crisp", "New, as you asked: the man is just under one and a half times Aldric, the mammoth is as big as before, and both are crisper. The squiggle on his banner became a plain gold diamond, because it read as scribble at this size. Now with his front and back views. He is being animated at this size, with four special attacks.", [(P("rime", "art/hordes/rime/jarl/A-small.png"), "side, new"), (P("rime", "art/hordes/rime/jarl/A-small-s.png"), "toward us, new"), (P("rime", "art/hordes/rime/jarl/A-small-n.png"), "away, new"), (P("rime", "art/hordes/rime/jarl/A.png"), "the first Jarl A, before")])], []),
+"hollow": ("The Hollow King", "The Hollowfen's boss: 4,400 health, slow, a heavy hitter who can't be stunned. Every ten seconds he pulls fifty Risen out of the ground. In your story he is the heroes' own murdered king.", [
+  ("Hollow King, your pick drawn", "New, as you asked: B's body with A's flaming sword, at the size you liked, one and a half times Aldric, and crisp. He holds the sword in both hands. Still pictures from the side, the front and behind. You picked him, so he is being animated now, with four special moves.", [(P("hollow", "art/hordes/hollow/king/pick/king-3.png"), "side, new"), (P("hollow", "art/hordes/hollow/king/pick/king-front.png"), "toward us, new"), (P("hollow", "art/hordes/hollow/king/pick/king-back.png"), "away, new")])],
   [(P("hollow", "art/hordes/hollow/today/hollowking.png"), "in the game today")]),
 }
 NEWPICK = {"iron": [
- ("Siege Bombardier", "New foe, not in the game. He would stop and lob bombs at your towers, and a tower he hits goes quiet for a few seconds. Still pictures only.", [
-  ("Bombardier 1", "My pick. The big mortar he hugs reads straight away, with bombs on his back.", "bombardier-1"), ("Bombardier 2", "The mortar over his shoulder looks a bit like a drinking horn.", "bombardier-2")]),
- ("Houndmaster", "New foe, not in the game. He would walk in the column with war dogs on the leash, and let them go when he meets your line, so they run past your soldiers for the gate. Still pictures only.", [
-  ("Houndmaster 1", "His wolf pelt turned into a wolf's head, and it paints a face on his back.", "houndmaster-1"), ("Houndmaster 2", "My pick. You see the man's face, and the dog shows what he's for.", "houndmaster-2")])]}
+ ("Siege Bombardier", "New foe, not in the game. He would stop and lob bombs at your towers, and a tower he hits goes quiet for a few seconds. You picked number 1, and he is being animated now.", [
+  ("Bombardier 1", "Your pick. The big mortar he hugs, with bombs on his back.", "bombardier-1")]),
+ ("Houndmaster", "New foe, not in the game. He would walk in the column with war dogs on the leash, and let them go when he meets your line, so they run past your soldiers for the gate. Parked, as you asked: nobody is working on him.", [
+  ("Houndmaster 1", "His wolf pelt turned into a wolf's head, and it paints a face on his back.", "houndmaster-1"), ("Houndmaster 2", "You see the man's face, and the dog shows what he's for.", "houndmaster-2")])]}
 ALD = trim(W / "main/art/heroes/aldric-pixellab/frames/idle/frame_000.png")
 def beside(ims, ms, lab, scale=1):
     """Sir Aldric and the foe on one ground line, the foe moving: how a big one stacks up (owner, 2026-12-23)"""
@@ -155,7 +153,7 @@ def lineup(ims):
     w = sum(i.width + 10 for i in ims) + 10; h = max(i.height for i in ims) + 10; o = Image.new("RGBA", (w, h)); x = 10
     for i in ims: o.alpha_composite(i, (x, h - 5 - i.height)); x += i.width + 10
     b = io.BytesIO(); o.save(b, "WEBP", lossless=True); return f'<div class="lu"><img src="data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}" width="{w*2}" height="{h*2}" alt="Everyone in this army on one ground line beside Sir Aldric"></div>'
-BIG = []; CLS = {LIVE: "live", OK: "wip", YES: "live", NEW: "new", WIP: "wip", PICK: "new"}
+BIG = []; CLS = {LIVE: "live", OK: "wip", YES: "live", NEW: "new", WIP: "wip", PICK: "new", LATER: "wip"}
 body, tabs, count = [], [], {}
 for army, (aname, ground, foes) in FOES.items():
     secs, jump, line, need = [], [], [ALD], 0
@@ -194,18 +192,14 @@ for army, (aname, ground, foes) in FOES.items():
         need += state in (NEW, PICK); jump.append(f'<a href="#{sid}">{esc(name)}</a>'); count[state] = count.get(state, 0) + 1
         secs.append(f'<section id="{sid}"><h2>{esc(name)}</h2><p class="st {CLS.get(state, "wip")}">{esc(state)}</p><p>{esc(does)}</p>' + (f'<p class="note">{esc(extra)}</p>' if extra else "") + f'<div class="row">{"".join(cells)}</div></section>')
     if army in OPTS:
-        t, intro, opts, before = OPTS[army]; sid = f"{army}-boss"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); count[PICK] = count.get(PICK, 0) + 1; need += 1
+        t, intro, opts, before = OPTS[army]; sid = f"{army}-boss"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); bst = NEW; count[bst] = count.get(bst, 0) + 1; need += bst == NEW
         b = f'<div class="row">{"".join(still(p, l) for p, l in before)}</div>' if before else ""
         b += "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{beside([trim(pics[0][0])], 1000, "beside Sir Aldric") if pics else ""}{"".join(still(p, l) for p, l in pics)}</div></div>' for n, x, pics in opts)
-        if army == "hollow":
-            for h, tt, x in ((90, "Hollow King size: smaller", "One and a half times Aldric, about as tall as the Crypt Warden."), (0, "Hollow King size: bigger", "Nearly twice Aldric, the tallest thing in the Hollowfen. I'd go with this one.")):
-                k = trim(P("hollow", "art/hordes/hollow/pass1/king-B.png")); s = h / 119 if h else 1
-                b += f'<div class="opt"><h3>{tt}</h3><p>{x}</p><div class="row">{beside([k], 1000, "beside Sir Aldric (size mock-up)", s)}</div></div>'
-        secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st new">{PICK}</p><p>{esc(intro)}</p>{b}</section>')
-        line += [trim(opts[-1][2][0][0]) if opts[-1][2] else trim(opts[1][2][0][0])]
+        secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st {CLS.get(bst, "wip")}">{esc(bst)}</p><p>{esc(intro)}</p>{b}</section>')
+        line += [trim(opts[-1][2][0][0])] if opts else []
     for t, intro, opts in NEWPICK.get(army, []):
-        sid = f"{army}-p{len(secs)}"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); count[PICK] = count.get(PICK, 0) + 1; need += 1
-        secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st new">{PICK}</p><p>{esc(intro)}</p>' + "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{"".join(still(P("newt", f"art/hordes/iron/pass5/{k}{e}.png"), l) for e, l in (("", "side"), ("-front", "toward us"), ("-back", "away")))}</div></div>' for n, x, k in opts) + "</section>")
+        sid = f"{army}-p{len(secs)}"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); st = LATER if "Parked" in intro else PICK if len(opts) > 1 else WIP; count[st] = count.get(st, 0) + 1; need += st == PICK
+        secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st {CLS[st]}">{st}</p><p>{esc(intro)}</p>' + "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{"".join(still(P("newt", f"art/hordes/iron/pass5/{k}{e}.png"), l) for e, l in (("", "side"), ("-front", "toward us"), ("-back", "away")))}</div></div>' for n, x, k in opts) + "</section>")
     tabs.append(f'<button type="button" role="tab" data-t="{army}" aria-controls="t-{army}">{esc(aname)}{f' <i aria-label="{need} need you">{need}</i>' if need else ""}</button>')
     body.append(f'<div class="army" id="t-{army}" role="tabpanel" style="--g:{ground}" hidden><nav class="jump" aria-label="Jump to a character">{"".join(jump)}</nav><p class="lab">Everyone in the {esc(aname)} beside Sir Aldric, at one scale (swipe sideways):</p>{lineup(line)}{"".join(secs)}</div>')
 T = "Crownguard: every army, every animation"

@@ -74,12 +74,18 @@ small detail (scars, rivets, separate fur locks), and compare it with Aldric at 
 **The ice drake is OUT of the game** (owner, 2026-12-23: "ice drake is being removed form the game"): don't draw, animate or offer it. The
 Frost Owl has its place on the balance branch (`claude/gifted-newton-bfumzj`); main drops it when that branch is merged.
 
-**TO DO, when the owner says so: one finish for every foe** (owner, 2026-12-23, of the Rime Seer: "she stands out now against the
-other enemies here. dont worry about changing it though, just mark it as a to do. I wonder if the enemies above got too high def,
-as they got sized up"). Measured on one side-walk frame, the share of colour steps that are SOFT (under 14 of brightness apart):
-Aldric and the thrall 16%, orc 9, troll 12, crypt warden 16, frost giant 19; too soft: huscarl 28, berserker 32 / raging 37, Ironclad 28,
-Warchief (new) 26, amalgam 26, ghast 25; too stark: the seer 9 (nearly black and white). Aim for 12-20: harder ramps on the soft ones
-(merge near-equal tones by script, as the troll's and orc's ramps were), a midtone or two on the seer.
+**One finish for every foe** (owner, 2026-12-23/24: "I wonder if the enemies above got too high def, as they got sized up"; of the huscarl:
+"make it 'crispier' like the other big foes? Looks like he's part of a different game next to aldric"; the berserkers too, "I really love
+these animations though so try to keep them intact"). Measure on a side-walk frame: the share of colour steps that are SOFT (under 14 of
+brightness apart). Aldric and the thrall 16%, orc 9, troll 12, crypt warden 16, frost giant 19: aim for 12-20. Being done: huscarl (was 28),
+berserkers (32 / 37), re-shaded frame by frame, never re-animated. The Rime Seer (9) is approved as she is. A low number is not enough: fewer tones that lie
+close together still read soft (the ghast's first pass): it needs CONTRAST too, light, mid and shadow clearly apart, judged beside Aldric and the old frame. Then the Tusker ("Animations are great just make him crispier"): it is the rule for every
+big foe now. Measure with `scripts/crisp-measure.py game=<game json>` (every clip). Over ~22 on a big foe reads soft beside Aldric. Being done
+before the owner reaches them: ghast, amalgam, gravecaller, Keening Widow (40). Soft but already APPROVED, so nothing changes until the owner
+says so: riderless boar 39, boar rider 31, dire wolf 28, Ironclad 28, siege ram 28, cavalier's horse 26, gryphon's side view 29.
+**How:** `scripts/crisp-frames.py game=<game json> out=<dir>` (its header has the dials), then hand-fix faces and small bright marks. The approved
+frames themselves, never re-animated or redrawn: silhouette identical frame for frame, 3-4 hard-edged tones a material in
+clean clusters, tones staying on the same patch from frame to frame (no shimmer), the outline kept.
 
 **Casts on the march** (owner, 2026-12-23, of the Goblin Shaman: "keep him walking while he does his chant ... a stopped version for
 when he does it while engaged with a foe, and a walking one for when hes on the move ... all the rosters"). In a foe's game json:
@@ -406,3 +412,22 @@ and 37); the shared account fell to 306 and no job was started after that.
 alternate left / right. A single prompt for the whole thing left the horn floating with no hand on it. Two prompt traps: "no sparks" PAINTS
 sparks (leave the word out), and check from behind that the weapon stays in the same hand as in the other views (the first back horn
 swapped the sword over). Lay every clip's frame 0 on the walk's frame 0 and give it the walk's anchor, so nobody jumps.
+**Bosses picked (owner, 2026-12-24, on the sheet):** the Hollow King = B's body with A's flaming sword, at the smaller size, 90 px, 1.5x Aldric
+("Yeah b body with sword from A. I like this size here"). The Rime Jarl = A, the man at most 1.5x Aldric, the mammoth stays big, crisp ("Let's see
+how that looks"). Both: stills first, animated only after the owner has seen them. The Keening Widow and the Warchief always stop to cast.
+**Parked (owner, 2026-12-24):** the Lord Marshal: "Mfer looks like he's dancing when walking. He needs a full redo I think. But leave it for later." The game keeps its current Marshal when the Iron army goes live.
+**Merging Iron and Hollow (2026-12-24):** both branches draw a big fighter further off his man in `src/render/enemies.js`. Keep the
+Hollow's `ROOM` / `fightRoom` table whole (it has the gryphon's row too) and drop Iron's `lanceRoom`, `LANCE_BACK`, `LANCE_DOWN`; then
+look at the 1.2x gryphon against the war-eagle once more, and at the crypt warden's slam. The two have never been seen together.
+**The Rime Jarl (owner, 2026-12-24: "animate him. Give him some special attacks too. Be creative!"):** Jarl A small, `art/hordes/rime/jarl/A-small.png`.
+Four specials, pictures first, rules after the owner has seen them: Icequake (rear and slam; the engine's `slam`), Whiteout (the trunk's
+blizzard; his frost song), Horn of the Clans (`callLanding`), Rimecleaver (the thrown axe; the engine's `hurl`).
+**The Hollow King (owner, 2026-12-24: "Pick this one"):** `art/hordes/hollow/king/pick/king-3.png` with its front and back. Specials, pictures first: Rise,
+My Court (his summons), Grave Tide (a rolling wave of fire), Soul Tithe (a drain), The Crown Falls (he collapses and re-forms; his death too).
+**A back view is not the front's limbs on the back's body** (owner, the Grave Amalgam): arms and feet reach AWAY, so hands sit higher on screen than the elbow,
+seen from behind, no nails or spread fingers toward us. **Change a grip by turning the hand only** (owner, the Crypt Warden): never redraw the forearm.
+**The Thrall's slower swing** (owner, 2026-12-24): 1300 ms, `atkRate` 850 -> 1100, `atk` 12 -> 15.5 (same harm a second). `--chapter rime --endure` seeds 1/2 flat
+in all, but the Jarl's Fjord +17% / +16%: re-check that level when the Rimewater merges.
+**The Gryphon Knight stays as he was in the game** (owner, 2026-12-24: "The 'in the game today' model looks so much better"): the 1.2x crisp repaint is
+turned down; the 1.2x notes under "Merging Iron and Hollow" no longer apply (no `lanceRoom`). Don't repaint a detailed animal bigger.
+**Siege Bombardier: number 1 picked** (owner, 2026-12-24): `art/hordes/iron/pass5/bombardier-1.png` on the balance branch, which animates him. **The Houndmaster is parked** (owner, same day: "Idk if I'm gonna use it"): don't draw or build him unasked.
