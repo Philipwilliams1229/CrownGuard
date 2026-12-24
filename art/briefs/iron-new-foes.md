@@ -45,6 +45,7 @@ Field Guide): he marches only once the owner has seen his numbers; then write hi
 - Rules: `src/engine/bombard.js` (its header); the bomb, its shadow and the ring: `src/render/bombs.js`; look at it with `bombard-lab.html`.
 
 ## Houndmaster: the leash
+**PARKED** (owner, 2026-12-24: "Let's park this for now. Idk if I'm gonna use it"). Do not draw or build him or the mastiff; the files stay.
 - **How he fights:** he walks in the column with 4 mastiffs, who keep to his side and cannot be singled out from him while leashed (they trot within 14 of him at his
   pace, and are ordinary foes to splash). The leash slips once, the first time either happens: **a soldier of yours comes within 70 of him**, or **he is killed**.
   He blows his horn (0.6 s), and the hounds run: they go round soldiers already holding someone and make for the gate. Loosed or not, he then fights as a plain soldier.
