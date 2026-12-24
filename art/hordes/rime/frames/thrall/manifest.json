@@ -1,0 +1,71 @@
+{
+ "character_id": "52177329-912b-4f14-a607-0c452c0753bc",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 900,
+   "group": "1279efb2-0f78-4160-aa6d-777c35e946b4 (SE, N); south from template walking-8-frames group 01681bd3-b985-4ebc-9ff2-396543f0d12e",
+   "note": "south is from the walking-8-frames template: the custom-motion south drawn twice showed the shield swapping sides / the figure turning to show its back in frames 6-7"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1300,
+   "hit": 8,
+   "group": "pixminimax jobs 6e83ae88-42bf-44ef-bbfe-a06a3fe2f5d6 (rest -> keyframe, 4f) + db6cc37d-e234-44b4-bb78-596d1ef7217c (keyframe -> rest, 8f); keyframe = the r1 attack's frame 2",
+   "note": "r2 (2026-12-23 fix pass): 11 frames from the approved still thrall-A (rest, frame 0) -> lift -> axe raised -> cocked behind the head (old frame 2) -> CHOP (frame 4, the blow) -> follow-through -> back to rest; the slash arc PixelLab painted on frame 4 erased, and on frames 4-6 (hunched, where PixelLab dropped the shield again) the rest still's shield is drawn BEHIND the figure so its rim shows past the outline on the far arm (by script, scripts/thrall-chop-r2.py; raw clips in orig/attack-r2/). The r1 clip (v2 played list) is kept in old-r2/attack/. 2026-12-24, slowed (owner): frame_011 is the wind-up's unused raw frame (axe across the body), played between 1 and 2; `played` holds the raise and the hit; `hit` counts in played frames.",
+   "played": [
+    0,
+    1,
+    11,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "attack-prefix": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "60ba7683-bfa5-4b3c-a34c-3c00d1a537a5",
+   "hit": 5,
+   "note": "v1: all 10 frames"
+  },
+  "attack-old-r2": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "path": "old-r2/attack",
+   "hit": 4,
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    8,
+    9
+   ],
+   "note": "the r1 attack with the Fable v2 played list, before the r2 redo"
+  }
+ }
+}

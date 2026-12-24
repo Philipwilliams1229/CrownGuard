@@ -1,0 +1,124 @@
+{
+ "title": "Crownguard: the Rime Clans, round 3",
+ "intro": "Your approved foes stand together at the top. Below them are this round's changes: the huscarl's helm in teal and steel, the wolf-rider turned fully side-on like the boar rider, and the ice drake's new face. Each is shown enlarged and at true size, with Sir Aldric for scale. Under each name: what the foe does in the game.",
+ "lineup": {
+  "title": "Approved so far",
+  "pics": [
+   [
+    "thrall-A",
+    "Thrall"
+   ],
+   [
+    "huscarl-B-fix3",
+    "Huscarl (teal helm)"
+   ],
+   [
+    "rimeseer-A-fix",
+    "Rime Seer"
+   ],
+   [
+    "berserker-A",
+    "Berserker"
+   ],
+   [
+    "skald-A",
+    "Skald"
+   ],
+   [
+    "frostgiant-A-fix",
+    "Frost Giant"
+   ]
+  ]
+ },
+ "foes": [
+  {
+   "id": "huscarl",
+   "name": "Huscarl: the helm in teal and steel",
+   "does": "The heavy foot soldier: slow and tough (about 5x a thrall's health). His great shield blocks the first blow outright (one shield pip) and his mail turns a third of every blow after. Cold-hardy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "huscarl-B-fix2",
+     "Last time"
+    ],
+    [
+     "huscarl-B-fix3",
+     "Now: teal and steel helm (beard untouched)"
+    ]
+   ]
+  },
+  {
+   "id": "rimerider",
+   "name": "Wolf-Rider: side-on, like the boar rider",
+   "does": "Fast cavalry on a frost wolf: his charge knocks aside the first soldier who blocks him. Traps hurt him extra. When the wolf falls, half the time the rider jumps clear and fights on as a thrall. Cold-hardy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "rimerider-r2-fix",
+     "Last time"
+    ],
+    [
+     "rimerider-r3-cut5",
+     "Now: side-on, legs shortened by Fable's fix to stand 65 (the boar rider is 62)"
+    ],
+    [
+     "rimerider-r3",
+     "Same, before the shortening (70 tall)"
+    ],
+    [
+     "rimerider-r3-try2-cut5",
+     "Another try: axe upright (weak: its wolf's head differs from the frost wolf's)"
+    ]
+   ]
+  },
+  {
+   "id": "rimewolf",
+   "name": "Frost wolf: the very same wolf as the rider's",
+   "does": "Not a foe on its own: it is the wolf you see fall when a Wolf-Rider is killed and the rider jumps clear. It must match the rider's wolf.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "rimewolf-r3-cut5",
+     "Now: the rider's wolf, pixel for pixel, rider taken off"
+    ]
+   ]
+  },
+  {
+   "id": "icedrake",
+   "name": "Ice Drake, take 1: a new face",
+   "does": "Flies over every soldier: only halls that hit fliers reach it. Light armour, no blow of its own; it just makes for the castle. Cold-hardy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "icedrake-r2-1-level",
+     "Last time (anime face)"
+    ],
+    [
+     "icedrake-r3-1-onehorn",
+     "Now: reptilian face, one clean horn (Fable's fix)"
+    ],
+    [
+     "icedrake-r3-1",
+     "Same face, with both horns"
+    ],
+    [
+     "icedrake-r3-1-try2",
+     "Another face: cleaner head, tiny eye"
+    ]
+   ]
+  }
+ ],
+ "ask": "Are the wolf-rider, the frost wolf and the drake's new face right?"
+}

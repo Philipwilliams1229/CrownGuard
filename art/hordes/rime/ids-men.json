@@ -1,0 +1,82 @@
+{
+ "huscarl-A": {
+  "character_id": "b1293c31-93bd-44a5-a121-01db60fdc9c3",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 49,
+  "cost": 6,
+  "note": "retry (try1 a4ce44bc, 60 canvas, 58 tall, axe hidden, kept as huscarl-A-try1.png); axe head visible at shoulder; shield edge-on, painted face only partly seen; fur mantle small"
+ },
+ "huscarl-B": {
+  "character_id": "c962266c-6515-4f73-a371-5789cdb04d11",
+  "canvas": [
+   60,
+   60
+  ],
+  "height": 59,
+  "cost": 6,
+  "note": "good look; 59 tall (over 55 cap); axe blade not visible (shaft only); shield edge-on"
+ },
+ "rimeseer-A": {
+  "character_id": "81b57eff-0f56-4a17-a0b0-201c14965dca",
+  "canvas": [
+   60,
+   60
+  ],
+  "height": 56,
+  "cost": 6,
+  "note": "good silhouette, antlers and ice staff; face dim under hood; grey robe a bit dull"
+ },
+ "rimeseer-B": {
+  "character_id": "f1cd3cb0-b8a4-4146-bc3a-d7e56ea2df7a",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 51,
+  "cost": 6,
+  "note": "bright teal and crimson, glowing crystal staff; good"
+ },
+ "berserker-A": {
+  "character_id": "cc865f58-7944-40e8-bb87-d290ddd68308",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 54,
+  "cost": 6,
+  "note": "two axes visible, antlers, woad stripes; good"
+ },
+ "berserker-B": {
+  "character_id": "5f3d81a9-0e90-4e3f-a4fc-c60de9d7bd14",
+  "canvas": [
+   56,
+   56
+  ],
+  "height": 55,
+  "cost": 6,
+  "note": "two axes, red war paint, antlers; good"
+ },
+ "skald-A": {
+  "character_id": "ae0b6bb7-d66a-46f6-9d9e-92260f983070",
+  "canvas": [
+   52,
+   52
+  ],
+  "height": 47,
+  "cost": 6,
+  "note": "drum with teal raven shows; horn at hip not clear"
+ },
+ "skald-B": {
+  "character_id": "e8286be0-85eb-457f-a426-21d043a76785",
+  "canvas": [
+   52,
+   52
+  ],
+  "height": 47,
+  "cost": 6,
+  "note": "drum with crimson raven shows; beater arm low; horn not clear"
+ }
+}

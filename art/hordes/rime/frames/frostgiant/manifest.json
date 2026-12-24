@@ -1,0 +1,21 @@
+{
+ "character_id": null,
+ "stills": {"south-east": "big/frostgiant-pick-crisp.png", "south": "big/frostgiant-crisp-s.png", "north": "big/frostgiant-crisp-n.png"},
+ "canvas": [200, 200],
+ "clean": "scripts/giant-big-clean.py (raw frames in orig/; the files here are already in play order; walks padded 152 -> 200 at 24,40, so all clips and views share one canvas)",
+ "clips": {
+  "walk": {
+   "dirs": ["south-east", "south", "north"],
+   "ms": 1200,
+   "group": {"south-east": "job 577dc2ca-ed81-4709-81e2-d06a101f9bcf", "south": "job eca22a44-8eec-4c05-8604-1f4113957607", "north": "job 56e94428-beff-4f6c-a31e-08114e45992f"},
+   "note": "pixminimax from the stills (no PixelLab character: made with animate_image_pixminimax), one run a view, seed 1"
+  },
+  "attack": {
+   "dirs": ["south-east"],
+   "ms": 1200,
+   "group": "job e1652a2a-55a3-45bd-be61-edc0bd03d8e3",
+   "hit": 6,
+   "note": "the STOMP: club and far foot up 1-4, coming down 5, both on the ground 6 (the blow), held 7-8, rises 9-11. pixminimax 12 frames, seed 2"
+  }
+ }
+}

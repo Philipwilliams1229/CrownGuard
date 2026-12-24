@@ -1,0 +1,83 @@
+{
+ "base": "art/hordes/rime/frames/rimeseer",
+ "note": "Game clips for the Rime Clans (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north. Anchors of the other clips: art/hordes/rime/scripts/anchor.py.",
+ "clips": {
+  "walk": {
+   "dir": "walk/south-east",
+   "ms": 1000,
+   "anchor": "cycle"
+  },
+  "front": {
+   "dir": "walk/south",
+   "ms": 1000,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "walk/north",
+   "ms": 1000,
+   "anchor": "mass"
+  },
+  "attack": {
+   "dir": "attack/south-east",
+   "ms": 1300,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
+   "ox": 37.86,
+   "oy": 65
+  },
+  "freeze": {
+   "dir": "freeze/south-east",
+   "ms": 1200,
+   "ox": 36.86,
+   "oy": 65
+  },
+  "freeze_front": {
+   "dir": "freeze/south",
+   "ms": 1200,
+   "ox": 39.32,
+   "oy": 65
+  },
+  "freeze_back": {
+   "dir": "freeze/north",
+   "ms": 1200,
+   "ox": 38.75,
+   "oy": 65
+  },
+  "freezeWalk": {
+   "dir": "freeze-walk/south-east",
+   "ms": 1200,
+   "ox": 37.86,
+   "oy": 65
+  },
+  "freezeWalk_front": {
+   "dir": "freeze-walk/south",
+   "ms": 1200,
+   "ox": 39.32,
+   "oy": 65
+  },
+  "freezeWalk_back": {
+   "dir": "freeze-walk/north",
+   "ms": 1200,
+   "ox": 38.75,
+   "oy": 65
+  }
+ }
+}

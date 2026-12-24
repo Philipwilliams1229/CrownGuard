@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+  A foe's cast on the real board, walking UP the screen, ACROSS it and DOWN it: the walk, then the cast's frames.
+    /foecast-lab.html?foes=rimeseer,skald&realm=frostwake&faction=rime&tag=x   (&fight=1: his blows on a militia band instead; &rage=1: at a fifth of his health; &frames=6 &crop=70,70 &scale=4)
+  Saved to .shots/cast_<tag>.png.
+-->
+<html>
+  <head><meta charset="utf-8" /><title>cast lab</title>
+  <style>body { background: #20242c; color: #e8e0c8; font-family: monospace; padding: 12px; }</style></head>
+  <body>
+    <div id="status">running…</div>
+    <script type="module">
+      import { W, H, CASTLE_HP } from "/src/data/constants.js";
+      import { selectRealm } from "/src/data/maps.js";
+      import { selectFaction } from "/src/data/factions.js";
+      import { TOTAL_LEN, angleAt, posAt } from "/src/engine/path.js";
+      import { updateGame, spawnAt } from "/src/engine/update.js";
+      import { callMilitia } from "/src/engine/actions.js";
+      import { PIX, castFrame } from "/src/render/pix/pixrigs.js";
+      import { draw } from "/src/render/draw.js";
+      const q = new URLSearchParams(location.search);
+      const FOES = (q.get("foes") || "goblin,orc").split(",").filter(Boolean), TAG = q.get("tag") || "x";
+      const N = Number(q.get("frames")) || 6, EVERY = Number(q.get("every")) || 5, SC = Number(q.get("scale")) || 4;
+      const [CW, CH] = (q.get("crop") || "70,70").split(",").map(Number);
+      selectRealm(q.get("realm") || "greenwood");
+      selectFaction(q.get("faction") || "greenwood");
+      // a stretch heading up, one across, one down: the road distance with the steadiest heading of each kind
+      const find = (want) => {
+        for (let d = 60; d < TOTAL_LEN - 140; d += 4) {
+          let ok = true;
+          for (let k = 0; k < 90 && ok; k += 6) { const s = Math.sin(angleAt(d + k)), c = Math.cos(angleAt(d + k)); ok = want === "up" ? s < -0.85 : want === "down" ? s > 0.85 : Math.abs(c) > 0.9; }
+          if (ok) return d;
+        }
+        return null;
+      };
+      const HEADS = ["up", "across", "down"].map((h) => [h, find(h)]);
+      const rows = [];
+      for (const type of FOES) for (const [h, d] of HEADS) {
+        if (d == null) { rows.push({ type, h, none: true }); continue; }
+        const g = {
+          run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: CASTLE_HP, wave: 1, freeplay: true, phase: "combat",
+          towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false,
+          selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null,
+          cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0,
+        };
+        spawnAt(g, type, 1, d, 0);
+        const e = g.enemies[0], cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        // march a second with the board drawing (it is the board that learns the heading)
+        for (let i = 0; i < 60; i++) { updateGame(g, 1 / 60); if (i % 3 === 0) draw(g, cv, { current: null }); }
+        draw(g, cv, { current: null });
+        const alive = document.createElement("canvas");
+        const x = e.x, y = e.y;
+        alive.width = CW * SC; alive.height = CH * SC;
+        const k = cv.width / W, ac = alive.getContext("2d"); ac.imageSmoothingEnabled = false;
+        ac.drawImage(cv, (x - CW / 2) * k, (y - CH * 0.65) * k, CW * k, CH * k, 0, 0, CW * SC, CH * SC);
+        const snaps = [];
+        if (q.get("fight")) {   // a militia band called just ahead of him: his blows on the real attack clock
+          const RAGE = q.get("rage");
+          e.hp = e.maxHp = 1e6; if (RAGE) e.hp = e.maxHp * 0.2;
+          g.castle = { militia: 4 }; g.militiaCd = 0;
+          if (RAGE) for (let i = 0; i < 40; i++) updateGame(g, 1 / 60);
+          const run = () => { draw(g, cv, { current: null }); const s = document.createElement("canvas"); s.width = CW * SC; s.height = CH * SC; const sc = s.getContext("2d"); sc.imageSmoothingEnabled = false;
+            sc.drawImage(cv, (e.x - CW / 2) * k, (e.y - CH * 0.65) * k, CW * k, CH * k, 0, 0, CW * SC, CH * SC); snaps.push(s); };
+          if (RAGE) { run(); for (let i = 0; i < 6; i++) updateGame(g, 1 / 60); run(); }
+          const [mx, my] = posAt(Math.min(TOTAL_LEN - 60, e.dist + 40)); callMilitia(g, mx, my);
+          let i = 0; while (!e.blockedBy && i++ < 900) updateGame(g, 1 / 60);
+          for (let j = 0; j < 90; j++) updateGame(g, 1 / 60);
+          for (const b of g.bands) for (const u of b.units) u.hp = u.maxHp = 1e6;
+          while (snaps.length < N) { run(); for (let j = 0; j < 7; j++) updateGame(g, 1 / 60); }
+        } else {
+        // through one cast: a foe with an engine clock has it wound by hand, one that keeps its own time is simply waited for
+        const c = PIX[type].casts[0], snaps = [], T = c.lead + c.hold, tk = () => { const f = castFrame(type, e, g.time * 1000); return f; };
+        if (c.pace) { let i = 0; while (tk() >= 0 && i++ < 900) updateGame(g, 1 / 60); while (tk() < 0 && i++ < 900) updateGame(g, 1 / 60); }
+        for (let f = 0; f < N; f++) {
+          const at = (f / (N - 1)) * T * 0.98;
+          if (!c.pace) e[c.clock] = at < c.lead ? c.lead - at : e[c.every] - (at - c.lead);
+          draw(g, cv, { current: null });
+          const s = document.createElement("canvas"); s.width = CW * SC; s.height = CH * SC;
+          const sc = s.getContext("2d"); sc.imageSmoothingEnabled = false;
+          sc.drawImage(cv, (e.x - CW / 2) * k, (e.y - CH * 0.65) * k, CW * k, CH * k, 0, 0, CW * SC, CH * SC);
+          snaps.push(s);
+          if (c.pace) for (let i = 0; i < Math.round(T / (N - 1) * 0.98 / 1000 * 60); i++) updateGame(g, 1 / 60);
+        }
+        }
+        const fx = null;
+        rows.push({ type, h, alive, snaps, mv: fx?.mv });
+      }
+      const out = document.createElement("canvas"); out.width = (N + 1) * CW * SC + 160; out.height = rows.length * (CH * SC + 6);
+      const o = out.getContext("2d"); o.imageSmoothingEnabled = false; o.fillStyle = "#20242c"; o.fillRect(0, 0, out.width, out.height);
+      o.font = "14px monospace"; o.fillStyle = "#e8e0c8";
+      rows.forEach((r, i) => {
+        const y0 = i * (CH * SC + 6);
+        o.fillText(`${r.type}`, 6, y0 + 20); o.fillText(r.none ? `${r.h}: no road` : `${r.h} mv ${r.mv == null ? "-" : r.mv.toFixed(2)}`, 6, y0 + 40);
+        if (r.none) return;
+        o.drawImage(r.alive, 160, y0);
+        r.snaps.forEach((s, j) => o.drawImage(s, 160 + (j + 1) * CW * SC, y0));
+      });
+      await fetch(`/__shot?name=cast_${TAG}`, { method: "POST", body: out.toDataURL("image/png").slice(22) });
+      document.title = "DONE"; document.getElementById("status").textContent = `saved .shots/cast_${TAG}.png`;
+    </script>
+  </body>
+</html>

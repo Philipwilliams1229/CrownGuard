@@ -1,0 +1,76 @@
+{
+ "icedrake-r2-1": {
+  "character_id": "42f4a782-36fb-48a6-8c9f-1d7b07e0a2ba",
+  "canvas": [
+   92,
+   92
+  ],
+  "cost": 7,
+  "idea": "sleek wyvern of living ice, translucent membranes",
+  "prompt": "A sleek wyvern of living ice flying with wings fully spread, seen three-quarter from the front-right, its face visible. Slender body of pale ice-blue and frost-white scales, white belly, a crest of clear icicle spines, a long tail ending in a blade of ice, cold white glowing eyes. Two big wings with translucent glacier-blue membranes stretched over pale finger-bones. Hovering in the air, no ground, no frost breath, no effects. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "style_image": "upload:cab0db1f-fc14-45c1-9210-41e323a69fbf (Greenwood bat-A-purple, 48x48)",
+  "template": "custom",
+  "trimmed": [
+   62,
+   67
+  ]
+ },
+ "icedrake-r2-2": {
+  "character_id": "cf34c1a1-7706-4df7-858a-84220465bcc3",
+  "canvas": [
+   92,
+   92
+  ],
+  "cost": 7,
+  "idea": "crystalline drake, wings of jagged ice shards",
+  "prompt": "(as 1, but: compact body of faceted crystal scales, crown of tall icicle horns, wings broad sheets of jagged overlapping glacier-blue ice shards with white edges)",
+  "trimmed": [
+   67,
+   73
+  ]
+ },
+ "icedrake-r2-3": {
+  "character_id": "28ec147a-4cef-4b31-b58d-3a2abf109ca6",
+  "canvas": [
+   92,
+   92
+  ],
+  "cost": 7,
+  "idea": "frost-feathered drake, snowy ruff, feathered wing edges",
+  "prompt": "(as 1, but: winter bird of prey crossed with a dragon, snow-white feathered ruff, icicle-feather crest, wings with bone arms and long feathered edges white and glacier blue)",
+  "trimmed": [
+   61,
+   75
+  ]
+ },
+ "total_generations": 36,
+ "level-pass": {
+  "tool": "edit_image_pro_flash reference mode, seed 0, 92x92, cost 5 each",
+  "source": "upload:b28d52fa-8893-4565-87f7-07bf72e420d2 (drake-pose-92.png)",
+  "references": {
+   "1": "upload:9c2aafcb-3517-4398-9959-3acc65d2d783",
+   "2": "upload:24dca4cf-8b30-4c03-9b7f-a299c72fee1f",
+   "3": "upload:b98b8bb3-2710-4d1b-8dde-ad76f2efcd8c"
+  },
+  "jobs": {
+   "2": "b23eae19-01cb-4c59-9b78-8e3ea315c40c",
+   "1": "5eb1c818-d589-4687-95de-bc0cd04151a0",
+   "3": "00a7f9de-ac9e-4d65-9bf1-2601530b28a8"
+  },
+  "trimmed": {
+   "1": [
+    75,
+    49
+   ],
+   "2": [
+    75,
+    50
+   ],
+   "3": [
+    74,
+    49
+   ]
+  },
+  "generations": 15
+ }
+}
