@@ -143,3 +143,22 @@ COPY the scripts you need into your own `src/`; edit nobody else's folder. First
   still. Then teal fire relights in the ribs, spreads, and he builds himself up again to king-3 (`fall/` = down and heap,
   `reform/` = the relight and rise). `death/`: the same collapse with the fire not coming back and the crown rolling off to the right a
   little and tipping over (last 5-6 frames); the last frame is the resting heap.
+
+## PIXELLAB ALWAYS (the owner's rule, 2026-12-24: "Yeah let's use pixel lab always lol"; this beats every section above)
+PixelLab draws and animates every figure. Our hands only CLEAN: loose pixels, the fixed colours, the anchor, joins, and copying the
+figure's own approved PixelLab pixels back over a one-frame fault (a smeared face or crown, a flickering jewel). No limb, hand, cape,
+leg or weapon posed from cut parts, and no anatomy drawn by hand. The hand-posed clips we have are GUIDES for timing and poses.
+- Tools (`mcp__pixellab-cloud__*`; load with ToolSearch; `search_help(tool="...")` is free: read it first): `edit_image_pro_flash` for a key
+  pose from the approved still (one sentence of pose, one of what must not change; give the hand-posed key frame as a reference picture
+  too), `inpaint_image_pro_flash` for one region, `animate_image_pixminimax` between two pinned pictures (first AND last frame), or
+  `animate_with_skeleton_v3`. Recipes: `art/pixellab/PIXELLAB-GUIDE.md` (a hero straight from PixelLab; uploads; downloads through
+  `api.pixellab.ai/mcp/...` only, storage links are blocked); earlier lessons in `art/briefs/pixellab-hordes.md`.
+- Way of working: settle the KEY POSES first (2-4 tries each, keep the best), look at them as one strip at 4x and 1x beside the approved
+  still: same size, same face, same armour, same colours, hands on the weapon. Only then animate between neighbours, pinning both ends;
+  drop doubled frames; put it at the figure's timing. A key pose that is off gets a new try, not a repaint.
+- ONE job at a time per artist (five artists share the limit), starts 6-8 s apart. Budget ~40 generations a clip. If it can't be done in
+  that, STOP and hand over PixelLab's best two with what is wrong; never fall back to drawing by hand.
+- Never upload anybody else's pictures, only our own figures. No token, no account details in any file. No crosses or religious signs.
+- Output size drift: scale is fixed by the approved still (check height and head width in pixels). Snap to the figure's own colours at
+  the end by script. Keep PixelLab's raw frames in the clip's `src/raw/`.
+- Report: generations spent, tries turned down and why (one sheet with them), what was cleaned by hand, weak spots, NOT CHECKED.
