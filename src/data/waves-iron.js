@@ -11,6 +11,8 @@
 //   A chaplain (`+`) goes where bodies live long enough to be mended: sergeants first, big columns next, never a few levies.
 //   `>`: what is slow draws the fire while the faster passes it: sergeant 60, crossbow 74, levy 78, gryphon 88, cavalier 120.
 //   A plain gryphon flight or horse charge after a `|` is the second blow, for a line still busy with the first.
+//   A siege bombardier (`+`) walks inside the first foot column, behind its ram: two a wave at most, never in a level's last wave,
+//     from Gallows Cross (9) on, and never on Coldwater (14), the hardest already (owner, 2026-12-24; numbers in iron-new-foes.md).
 // What each level teaches: shields, crossbows, plate (1), horse and gryphons (2), the magister (3), the chaplain and the first
 // ram (4). After that nothing is new and every level is about one thing the army does well.
 import { readWaves } from "./wave-lines.js";
@@ -216,22 +218,22 @@ W.gallowscross = `
 64 levy + 1 magister
 8 gryphon, 20 crossbow
 28 sergeant > 28 cavalier
-74 levy + 1 magister, 24 crossbow
+74 levy + 1 magister + 2 bombardier, 24 crossbow
 34 sergeant + 1 magister
 44 cavalier
-12 gryphon | 38 levy
+12 gryphon | 38 levy + 2 bombardier
 42 sergeant + 2 chaplain > 76 levy
 116 levy + 2 magister
-1 ram, 44 sergeant + 1 chaplain
+1 ram, 44 sergeant + 1 chaplain + 2 bombardier
 64 crossbow > 34 cavalier
 52 sergeant + 1 magister, 30 crossbow
 19 gryphon
-1 ram, 102 levy + 2 magister, 26 crossbow
+1 ram, 102 levy + 2 magister + 2 bombardier, 26 crossbow
 52 sergeant + 3 chaplain | 38 cavalier
-142 levy + 2 magister, 38 crossbow
+142 levy + 2 magister + 2 bombardier, 38 crossbow
 64 sergeant + 1 magister > 18 gryphon
-44 cavalier, 1 ram, 52 sergeant + 1 magister + 2 chaplain
-154 levy + 2 magister | 18 gryphon
+44 cavalier, 1 ram, 52 sergeant + 1 magister + 2 chaplain + 2 bombardier
+154 levy + 2 magister + 2 bombardier | 18 gryphon
 34 cavalier, 1 ram, 84 levy + 1 magister, 32 crossbow | 1 ram, 54 sergeant + 1 magister + 2 chaplain`;
 
 // 10. Greyhelm Pass: the prayers. Chaplains in every company, so what you only wound walks on whole.
@@ -250,16 +252,16 @@ W.ir4 = `
 12 gryphon
 56 sergeant + 3 chaplain
 52 cavalier, 42 levy + 1 magister
-1 ram, 140 levy + 1 magister + 2 chaplain, 34 crossbow
+1 ram, 140 levy + 1 magister + 2 chaplain + 2 bombardier, 34 crossbow
 44 sergeant + 2 chaplain > 11 gryphon
 210 levy + 2 magister + 2 chaplain
 134 crossbow | 58 cavalier
-1 ram, 72 sergeant + 1 magister + 3 chaplain
+1 ram, 72 sergeant + 1 magister + 3 chaplain + 2 bombardier
 20 gryphon
-52 cavalier, 1 ram, 104 levy + 1 magister, 38 crossbow
+52 cavalier, 1 ram, 104 levy + 1 magister + 2 bombardier, 38 crossbow
 248 levy + 2 magister + 3 chaplain
 80 sergeant + 3 chaplain | 102 levy > 18 gryphon
-1 ram, 76 levy + 1 magister, 1 ram, 76 levy + 1 magister, 42 crossbow
+1 ram, 76 levy + 1 magister + 2 bombardier, 1 ram, 76 levy + 1 magister, 42 crossbow
 30 cavalier, 1 ram, 84 levy + 2 magister + 2 chaplain, 26 crossbow | 40 sergeant + 3 chaplain`;
 
 // 11. Crowstair: the horse. Charges down the long traverses, in front of the foot, through it, and after it.
@@ -275,19 +277,19 @@ W.crowstair = `
 26 cavalier | 26 cavalier
 90 levy + 2 magister, 20 crossbow
 12 gryphon > 22 cavalier
-40 sergeant + 1 magister > 32 cavalier
+40 sergeant + 1 magister + 2 bombardier > 32 cavalier
 132 levy + 2 magister
 64 cavalier
-46 cavalier, 1 ram, 92 levy + 1 magister, 28 crossbow
+46 cavalier, 1 ram, 92 levy + 1 magister + 2 bombardier, 28 crossbow
 54 sergeant + 3 chaplain, 48 crossbow
 15 gryphon | 38 cavalier
-146 levy + 2 magister > 46 cavalier
-1 ram, 72 levy + 1 magister, 1 ram, 72 levy, 48 crossbow
+146 levy + 2 magister + 2 bombardier > 46 cavalier
+1 ram, 72 levy + 1 magister + 2 bombardier, 1 ram, 72 levy, 48 crossbow
 64 sergeant + 2 chaplain > 64 cavalier
 62 cavalier | 62 cavalier
-60 cavalier, 1 ram, 132 levy + 2 magister, 36 crossbow
+60 cavalier, 1 ram, 132 levy + 2 magister + 2 bombardier, 36 crossbow
 16 gryphon > 34 cavalier
-160 levy + 2 magister + 2 chaplain, 50 crossbow
+160 levy + 2 magister + 2 chaplain + 2 bombardier, 50 crossbow
 46 cavalier, 1 ram, 78 levy + 2 magister, 1 ram, 34 sergeant + 2 chaplain, 24 crossbow | 46 cavalier`;
 
 // 12. Warden Moor: the shield wall at drill. Magisters everywhere, and every hard wave comes in two blows.
@@ -300,22 +302,22 @@ W.wardenmoor = `
 36 levy + 1 magister | 36 levy + 1 magister
 40 crossbow + 1 magister
 34 cavalier, 40 levy + 1 magister
-30 sergeant + 1 magister + 1 chaplain
+30 sergeant + 1 magister + 1 chaplain + 2 bombardier
 100 levy + 2 magister
 18 gryphon | 30 cavalier
-40 sergeant + 2 chaplain > 60 levy + 1 magister
+40 sergeant + 2 chaplain + 2 bombardier > 60 levy + 1 magister
 70 levy + 1 magister, 20 crossbow | 70 levy + 1 magister
 60 cavalier
-1 ram, 110 levy + 2 magister, 24 crossbow
+1 ram, 110 levy + 2 magister + 2 bombardier, 24 crossbow
 44 sergeant + 2 magister, 30 crossbow
 24 gryphon | 60 levy + 1 magister
-140 levy + 2 magister
-40 cavalier, 1 ram, 50 sergeant + 1 magister + 2 chaplain
+140 levy + 2 magister + 2 bombardier
+40 cavalier, 1 ram, 50 sergeant + 1 magister + 2 chaplain + 2 bombardier
 80 crossbow + 1 magister | 40 cavalier
-1 ram, 90 levy + 1 magister, 1 ram, 90 levy + 1 magister
+1 ram, 90 levy + 1 magister + 2 bombardier, 1 ram, 90 levy + 1 magister
 25 gryphon
 60 sergeant + 2 magister + 3 chaplain | 60 cavalier
-180 levy + 2 magister, 50 crossbow
+180 levy + 2 magister + 2 bombardier, 50 crossbow
 50 cavalier, 1 ram, 120 levy + 2 magister, 30 crossbow | 1 ram, 60 sergeant + 1 magister + 2 chaplain | 18 gryphon`;
 
 // 13. Ironford: the crossing. Horse to clear the ford, rams to hold it, and the column over after them.
@@ -328,22 +330,22 @@ W.ir3 = `
 84 levy + 1 magister
 28 sergeant > 24 cavalier
 56 crossbow
-32 cavalier, 52 levy + 1 magister, 14 crossbow
+32 cavalier, 52 levy + 1 magister + 2 bombardier, 14 crossbow
 14 gryphon
 112 levy + 2 magister + 1 chaplain
-46 sergeant + 2 chaplain, 36 crossbow
+46 sergeant + 2 chaplain + 2 bombardier, 36 crossbow
 58 cavalier | 11 gryphon
 146 levy + 2 magister, 36 crossbow
-38 cavalier, 1 ram, 88 levy + 2 magister, 24 crossbow
+38 cavalier, 1 ram, 88 levy + 2 magister + 2 bombardier, 24 crossbow
 56 sergeant + 1 magister + 2 chaplain
-1 ram, 82 levy + 1 magister, 1 ram, 72 levy + 1 magister, 30 crossbow
+1 ram, 82 levy + 1 magister + 2 bombardier, 1 ram, 72 levy + 1 magister, 30 crossbow
 15 gryphon | 38 cavalier
 192 levy + 2 magister + 2 chaplain
-68 cavalier, 2 ram, 68 sergeant + 1 magister + 2 chaplain
+68 cavalier, 2 ram, 68 sergeant + 1 magister + 2 chaplain + 2 bombardier
 96 crossbow > 72 cavalier
-1 ram, 76 levy + 1 magister, 1 ram, 76 levy + 1 magister, 1 ram, 38 levy, 38 crossbow
+1 ram, 76 levy + 1 magister + 2 bombardier, 1 ram, 76 levy + 1 magister, 1 ram, 38 levy, 38 crossbow
 21 gryphon
-86 sergeant + 3 chaplain > 122 levy + 1 magister
+86 sergeant + 3 chaplain + 2 bombardier > 122 levy + 1 magister
 46 cavalier, 1 ram, 96 levy + 2 magister, 36 crossbow | 1 ram, 48 sergeant + 1 magister + 2 chaplain`;
 
 // 14. Coldwater: the whole army takes its turn at four bridges. Massed bows, and rams that nothing slows.
@@ -385,25 +387,25 @@ W.ir5 = `
 30 cavalier, 70 levy + 1 magister, 20 crossbow
 40 sergeant + 2 chaplain
 60 crossbow | 30 cavalier
-120 levy + 2 magister
+120 levy + 2 magister + 2 bombardier
 20 gryphon > 36 cavalier
 44 sergeant + 1 magister > 80 levy
 70 cavalier
 110 levy + 2 magister, 60 crossbow
 24 gryphon | 50 levy + 1 magister
-40 cavalier, 1 ram, 110 levy + 2 magister, 40 crossbow
+40 cavalier, 1 ram, 110 levy + 2 magister + 2 bombardier, 40 crossbow
 60 sergeant + 3 chaplain
 160 levy + 2 magister + 2 chaplain
-1 ram, 80 levy + 1 magister, 1 ram, 80 levy + 1 magister, 60 crossbow
+1 ram, 80 levy + 1 magister + 2 bombardier, 1 ram, 80 levy + 1 magister, 60 crossbow
 80 cavalier | 20 gryphon
 130 crossbow + 2 magister
-2 ram, 70 sergeant + 1 magister + 3 chaplain
+2 ram, 70 sergeant + 1 magister + 3 chaplain + 2 bombardier
 200 levy + 2 magister, 60 crossbow
 30 gryphon
-70 cavalier, 1 ram, 100 levy + 1 magister, 1 ram, 100 levy + 1 magister, 60 crossbow
+70 cavalier, 1 ram, 100 levy + 1 magister + 2 bombardier, 1 ram, 100 levy + 1 magister, 60 crossbow
 90 sergeant + 2 magister + 3 chaplain > 80 cavalier
 110 levy + 1 magister, 50 crossbow | 110 levy + 1 magister, 50 crossbow
-1 ram, 76 levy + 1 magister, 30 crossbow | 1 ram, 64 sergeant + 1 magister + 2 chaplain, 1 ram, 56 levy, 30 crossbow
+1 ram, 76 levy + 1 magister + 2 bombardier, 30 crossbow | 1 ram, 64 sergeant + 1 magister + 2 chaplain, 1 ram, 56 levy, 30 crossbow
 100 cavalier | 27 gryphon
 220 levy + 3 magister + 3 chaplain, 100 crossbow
 60 cavalier, 1 ram, 110 levy + 2 magister, 1 ram, 70 levy, 60 crossbow | 18 gryphon | 1 ram, 60 sergeant + 1 marshal + 1 magister + 2 chaplain`;

@@ -36,8 +36,8 @@ Four proposals, one a gap. The first two are designed in full below.
   muzzle is his outline.
 - **Clips later:** walk in three views, `lob` (set, tip, thump, recoil).
 
-**DRAWN AND BUILT, IN NO WAVE** (2026-12-24, owner: "Pick this one", bombardier 1). `bombardier` in enemies.js is `written` and `unlisted` (not in Free Play, not in the
-Field Guide): he marches only once the owner has seen his numbers; then write him into waves-iron.js and drop `unlisted`.
+**IN THE GAME** (2026-12-24, owner: "Pick this one", bombardier 1; then "Yep" to the recommendation under "His numbers"). `bombardier` in enemies.js is `written` (never in Free Play); the Field
+Guide lists him. Two a wave on Iron 9-13 and 15, inside the first foot column, never a level's last wave, never on Coldwater (Iron 14).
 - Frames: `art/hordes/iron/frames/bombardier/` (PixelLab's own in `orig/`), made by `art/hordes/iron/scripts/bombardier-install.py` (its header says what was done), clips in
   `game/bombardier.json`. Walk 900 ms; `lob` 13 frames, 1400 ms, the same beats in all three views, the bomb away at frame 8; `attack` the shove. The side walk plays PixelLab's
   one good step twice (it always shortened the near leg's), so the same leg leads each time: hard to see under the apron, but it is so. In the lob the two small sparks of the
@@ -65,7 +65,7 @@ Field Guide): he marches only once the owner has seen his numbers; then write hi
 `create_character_pro_flash`, 6 generations a take, our own finished crossbowman / sergeant as the style picture. Pictures `art/hordes/iron/pass5/`, ids
 `art/hordes/iron/ids-new-foes.json`. Free Play and the Endless March: not in the Iron roster until the owner says so.
 
-**His numbers** (2026-12-24, awaiting the owner; still in NO wave). Same saves, ordinary player, 16 tries a level (scratch copies of the waves; one try either way is noise):
+**His numbers** (2026-12-24; the last column, without Coldwater, is what the owner said yes to and what is in waves-iron.js). Same saves, ordinary player, 16 tries a level (scratch copies of the waves; one try either way is noise):
 | Level | Without him | 2 / 3 / 4 a wave (4 in the last wave) | 2 / 3, never the last wave | At most 2, never the last wave |
 |---|---|---|---|---|
 | Gallows Cross (Iron 9) | 16 | 16 | 16 | 16 |

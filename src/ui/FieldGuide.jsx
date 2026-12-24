@@ -470,7 +470,7 @@ export default function FieldGuide({ onClose, start = null }) {
             <div key={f.id}>
               <div style={i === 0 ? { marginTop: -16 } : null}><Heading>{f.name.toUpperCase()}</Heading></div>
               <div style={grid}>
-                {[...f.types, ...Object.keys(ENEMIES).filter((k) => (ENEMIES[k].lieutenant || ENEMIES[k].written) && !ENEMIES[k].unlisted && ENEMIES[k].faction === f.id && !f.types.includes(k))].map((k) =>
+                {[...f.types, ...Object.keys(ENEMIES).filter((k) => (ENEMIES[k].lieutenant || ENEMIES[k].written) && ENEMIES[k].faction === f.id && !f.types.includes(k))].map((k) =>
                   tile(k, ENEMIES[k].name, <EnemyIcon type={k} box={44} />, () => open("enemies", k)))}
               </div>
             </div>

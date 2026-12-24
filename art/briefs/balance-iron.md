@@ -99,4 +99,4 @@ Free Play and the other three chapters: `hash.mjs` identical old tree and new (e
 bows; a magister in every column of 40+ from the third level; no ram before wave 15, at most three). The windows in levels-iron.js now start at war-wave 10-13 (a last chapter's player). First tries won by eight ordinary players, before -> after:
 levels 1-10 74 -> 68 of 80, levels 11-15 12 -> 30 of 40; careers stopped by a level (4 tries) 21 -> 6. No foe changed. The Lord Marshal walks inside his last column (a written last wave may name the boss, waves.js `lastWave`). The headless player knows shields, rams, healers and gryphon
 plate now (`play.mjs` classes `pips` / `wall` / `captain` / `wing`, columns in `table.json`); `check.mjs` replays a few levels from kept saves in a minute or two, `seen.mjs` shows a late wave in the real game.
-Two new foes designed and drawn, NOT in the game: Siege Bombardier, Houndmaster (`art/briefs/iron-new-foes.md`, pictures `art/hordes/iron/pass5/`).
+The Siege Bombardier is in the game since 2026-12-24; the Houndmaster is parked (`art/briefs/iron-new-foes.md`, pictures `art/hordes/iron/pass5/`).

@@ -149,10 +149,10 @@ export const ENEMIES = {
     rangedAtk: 18.75, rangedRange: 100, rangedRate: 1800,
     note: "Shoots your knights down from outside their reach, and never stops walking to do it. Kill them early or your line bleeds out.",
   },
-  // The Siege Bombardier (owner's pick 2026-12-24; art/briefs/iron-new-foes.md; engine/bombard.js): IN NO WAVE until the owner
-  // has seen his numbers. `written`: only hand-written waves may ever send him; `unlisted`: not in the Field Guide yet (drop it when he marches).
+  // The Siege Bombardier (owner's pick 2026-12-24; art/briefs/iron-new-foes.md; engine/bombard.js). `written`: only the campaign's
+  // hand-written waves send him, two a wave on Iron 9-13 and 15, never a level's last wave (owner, 2026-12-24: "Yep").
   bombardier: {
-    faction: "iron", written: true, unlisted: true, hp: 150, speed: 66, bounty: 16, armor: 0.25, size: 16,
+    faction: "iron", written: true, hp: 150, speed: 66, bounty: 16, armor: 0.25, size: 16,
     name: "Siege Bombardier", atk: 12, atkRate: 1000, castleDmg: 2,
     lob: { every: 9000, range: 125, set: 900, fly: 1100, shock: 3000 },
     note: "He stops in the road, tips up his mortar and drops a bomb on one of your halls, which falls silent for a moment. He reloads as he walks, and he never bothers with your soldiers. Kill him before the thump, stun him, or let a soldier seize him: with a blade in his face he cannot aim.",
