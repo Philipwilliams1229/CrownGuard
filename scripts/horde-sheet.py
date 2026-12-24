@@ -117,7 +117,7 @@ FOES = {
   "You said he needs a full redo, later. Nobody is working on him. The game keeps its current Marshal until then.",
   {"dir": "marshal", "clips": [("walk/south-east", "walk, side", 840), ("walk/south", "walk, toward us", 840), ("walk/north", "walk, away", 840), ("idle/south-east", "standing", 1360), ("attack/south-east", "normal attack", 1020),
    ("groundbreaker/south-east", "super: Groundbreaker, the mace cracks the road open", 1425), ("groundbreaker/south", "Groundbreaker, toward us", 1425), ("reaping/south-east", "super: Reaping Circle, a full spin (older body)", 1500), ("hurl/south-east", "super: Hurled Mace (older body)", 1600), ("banner/south-east", "super: Plant the Banner (older body)", 2000)]}),
- ("Siege Bombardier", "bombardier", NEW, "New foe, not in the game yet. He stops in the road and lobs bombs at your towers, and a tower he hits goes quiet for a few seconds.",
+ ("Siege Bombardier", "bombardier", OK, "New foe, not in the game yet. He stops in the road and lobs bombs at your towers, and a tower he hits goes quiet for a few seconds.",
   "New: your pick, number 1, with all his moves. From the front, the mortar covers most of his face while he fires. After a shot he doesn't reach back for the next bomb. He is PixelLab's, all of him.", {"src": "newt", "lab": {"attack": "shoves a soldier back", "lob": "fires, side"}}),
 ])}
 iron_does = json.loads((W / "iron/art/hordes/iron/roles.json").read_text())
