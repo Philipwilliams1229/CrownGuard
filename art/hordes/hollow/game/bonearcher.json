@@ -20,7 +20,7 @@
   "front": {
    "dir": "walk/south",
    "ms": 800,
-   "anchor": "mass",
+   "ox": 30.1384, "oy": 54,
    "order": [
     3,
     4,
@@ -35,7 +35,7 @@
   "back": {
    "dir": "walk/north",
    "ms": 800,
-   "anchor": "mass",
+   "ox": 32.1009, "oy": 54,
    "order": [
     3,
     4,
