@@ -58,6 +58,7 @@ const rimLayer = (body, nrm, W, H, dir, hex, line) => {
 const LIT_CACHES = [];
 onDay(() => { for (const c of LIT_CACHES) for (const k of [...c.keys()]) if (k.endsWith("|lit")) c.delete(k); });
 export const sheetFig = (NAME, data, o = {}) => {
+  const BACK = /-back$/.test(NAME);   // the view seen from behind (pixrigs.js sheetHero names it so): no face, so no eyes for the bone look
   const pal = data.pal.map(hexRGB), fxSet = new Set(data.fx || "");
   const map = o.clips || Object.fromEntries(Object.keys(data.clips).map((k) => [k, k]));
   const loops = new Set(o.loop || ["idle", "walk"]), nofx = new Set(o.nofx || []);
@@ -95,7 +96,8 @@ export const sheetFig = (NAME, data, o = {}) => {
     const nrm = ns ? unrun(ns, W * H) : null;
     if (lit) relight(body, nrm, W, H, left);
     const mk = (d) => { const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").putImageData(new ImageData(d, W, H), 0, 0); return cv; };
-    r = { cv: mk(body), glow: null, fx: anyFx && !drop ? mk(fxd) : null, ox: Math.round(c.ox), oy: c.oy, ph: f / Math.max(1, c.frames.length - 1), light: null, marks: null, flat: true, rims: new Map() };
+    r = { cv: mk(body), glow: null, fx: anyFx && !drop ? mk(fxd) : null, ox: Math.round(c.ox), oy: c.oy, ph: f / Math.max(1, c.frames.length - 1), light: null, marks: null, flat: true, rims: new Map(), back: BACK };
+    if (c.eyes) r.eyes = c.eyes[fi] || [];   // measured eye pixels (scripts/build-pixellab-hero.mjs), for the Blood Moon
     if (nrm) r.rimFrom = (dir, col, line) => rimLayer(body, nrm, W, H, dir, col, line);
     cache.set(key, r);
     return r;

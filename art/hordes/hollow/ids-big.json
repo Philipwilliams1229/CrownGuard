@@ -1,0 +1,197 @@
+{
+ "amalgam": {
+  "stills": {
+   "file": "pass2/amalgam-big{,-south,-north}.png",
+   "height": [
+    86,
+    87,
+    88
+   ],
+   "width": [
+    120,
+    110,
+    99
+   ],
+   "tool": "edit_image_pro_flash on amalgam-B's own rotations enlarged 1.83x (nearest)"
+  },
+  "jobs": [
+   {
+    "what": "still south-east, 2x layout (98 tall, too big)",
+    "job_id": "8d4e35a8-28d8-4d24-b169-ad0b8d2234d2",
+    "cost": 6,
+    "used": false
+   },
+   {
+    "what": "still south-east",
+    "job_id": "02ae6a6e-ff08-4c1d-8559-bdd6476b04a7",
+    "cost": 6,
+    "used": true
+   },
+   {
+    "what": "still south",
+    "job_id": "a269610c-2867-458e-84d2-c04fa513376c",
+    "cost": 6,
+    "used": true
+   },
+   {
+    "what": "still north",
+    "job_id": "62212b4b-b130-488e-b0a7-edb83820996a",
+    "cost": 6,
+    "used": true
+   },
+   {
+    "what": "walk SE 1 (dust, claws grow)",
+    "job_id": "277021fe-9a86-450f-9ade-7f75ae25ceb2",
+    "cost": 1,
+    "used": false
+   },
+   {
+    "what": "walk SE 2 (arm barely lifts)",
+    "job_id": "1dfe5a75-f58c-44f5-9043-c061a4820bf6",
+    "cost": 1,
+    "used": false
+   },
+   {
+    "what": "walk SE 3",
+    "job_id": "808f4930-0ec8-44a1-8b2e-0345db0a1bf4",
+    "cost": 1,
+    "used": true
+   },
+   {
+    "what": "walk S",
+    "job_id": "e35e07f1-bb6d-4671-af34-07c09b20a812",
+    "cost": 1,
+    "used": true
+   },
+   {
+    "what": "walk N 1 (timid)",
+    "job_id": "5e0726f5-8369-48b8-a25c-c53fae458492",
+    "cost": 1,
+    "used": false
+   },
+   {
+    "what": "walk N 2",
+    "job_id": "4e79112c-7b91-4048-9ea6-df005969f3c9",
+    "cost": 1,
+    "used": true
+   },
+   {
+    "what": "attack",
+    "job_id": "0eba700c-2f72-44b0-9acc-63a22253bc83",
+    "cost": 1,
+    "used": true
+   },
+   {
+    "what": "attack in-between (raised -> slam)",
+    "job_id": "ca18a74d-14c6-41df-bfa2-275d49c75ee2",
+    "cost": 1,
+    "used": true
+   }
+  ]
+ },
+ "ghast": {
+  "stills": {
+   "file": "pass2/ghast-big{,-south,-north}.png",
+   "height": [
+    59,
+    58,
+    58
+   ],
+   "width": [
+    58,
+    59,
+    60
+   ],
+   "tool": "edit_image_pro_flash on ghast-B-faded's rotations stretched to ~1.6-1.95 x 1.45-1.5, then scripts/fix-ghast-big.py"
+  },
+  "jobs": [
+   {
+    "what": "still SE, plain 1.5x (not wide enough)",
+    "job_id": "3d87bdcd-dbd9-42f2-a28c-25d7ecb9dfc9",
+    "cost": 5,
+    "used": false
+   },
+   {
+    "what": "still SE wide",
+    "job_id": "687361c9-0dd0-4e71-81ce-978431d1e4e4",
+    "cost": 5,
+    "used": true
+   },
+   {
+    "what": "still SE, far arm drawn",
+    "job_id": "21449cf3-a055-4c60-b0f8-3731b306b4b6",
+    "cost": 5,
+    "used": true
+   },
+   {
+    "what": "still S",
+    "job_id": "858fd334-1c40-4c4a-8362-f41a706255f1",
+    "cost": 5,
+    "used": true
+   },
+   {
+    "what": "still N",
+    "job_id": "76fdc87e-12f5-40a6-949b-d6c572fdba23",
+    "cost": 5,
+    "used": true
+   },
+   {
+    "what": "still N, one round back and a wide shroud",
+    "job_id": "214288b7-2175-4685-8bf0-dfa890e3487f",
+    "cost": 6,
+    "used": true
+   },
+   {
+    "what": "walk SE",
+    "job_id": "80387f02-4dd3-4dbf-9659-e4e6c8e8c126",
+    "cost": 2,
+    "used": true
+   },
+   {
+    "what": "walk S",
+    "job_id": "ba69d83c-40bd-4979-90e2-1b462eaf73f2",
+    "cost": 2,
+    "used": true
+   },
+   {
+    "what": "walk N on the old back",
+    "job_id": "c6f7edeb-4ea2-4ce3-bb8a-1fd4caaabfa8",
+    "cost": 2,
+    "used": false
+   },
+   {
+    "what": "walk N",
+    "job_id": "5ad44e49-c7da-48fc-bf4f-75c4d1182135",
+    "cost": 2,
+    "used": true
+   },
+   {
+    "what": "attack",
+    "job_id": "68976266-fdb5-48cc-b4c8-29614891f362",
+    "cost": 2,
+    "used": true
+   },
+   {
+    "what": "attack in-between (raised -> slam)",
+    "job_id": "0a01a48a-bbf1-4d44-b8af-38f6731693cb",
+    "cost": 1,
+    "used": true
+   }
+  ]
+ },
+ "crypt-big": {
+  "character_id": "0a87535e-7e5c-422d-a9f7-68371aaa53a3",
+  "canvas": [
+   120,
+   120
+  ],
+  "height": 86,
+  "cost": 8,
+  "note": "third try stands; its rotations were recoloured by scripts/big-crypt.py (deep green rags, purple tabard, flame teal, more contrast) and saved back",
+  "style_image": "try 2's south (pass2 parent)",
+  "tries": {
+   "crypt-big1": "d327ebd0-16b1-4715-b172-fc4ca074f288",
+   "crypt-big2": "beecea00-d7ea-4dc0-a2a6-f4c55e6a3969"
+  }
+ }
+}

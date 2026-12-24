@@ -1,0 +1,11 @@
+{
+ "character_id": "dbb0fde4-09b2-4439-bf5a-f84d3f374513",
+ "how": "The smooth big still, each view, through edit_image_pro_flash with the crisp wording (art/briefs/pixellab-hordes.md, 'Big figures must stay crisp'); put on its own hard ramps (scripts/crisp_pal.py); animated by pixminimax from the still to itself; dust and streaks removed, clips lined up (scripts/crisp-build.py). The smooth version: frames/troll-big-smooth.",
+ "groups": {
+  "walk south-east": "8a598038 (c-walk-se2)",
+  "walk south": "32a90ca4 (c-walk-s)",
+  "walk north": "a12ffe7a (c-walk-n2)",
+  "attack": "c1d0e345 (c-atk2), frames 0-4, 7-11"
+ },
+ "hit": 5
+}

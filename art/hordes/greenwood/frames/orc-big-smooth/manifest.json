@@ -1,0 +1,35 @@
+{
+ "character_id": "3be21ccb-d26c-400a-98c9-386bda2d1314",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 900,
+   "group": "94a8854c-2495-4cbb-b6d1-bec5b1ea6437"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "group": "606ebbc6-a57c-4037-afd5-c03871c36946",
+   "hit": 6,
+   "frames": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "note": "frame_000 dropped (the axe is a grey smudge over his face there); hit 6 = stored frame_006, index 5 in the played order"
+  }
+ },
+ "note": "Amber eyes painted by script (scripts/orc-big-eyes.py) on walk south-east, walk south and attack (not attack frame 4, where the face is hidden); PixelLab's frames as generated are in orig/."
+}

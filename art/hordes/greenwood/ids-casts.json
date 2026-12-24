@@ -1,0 +1,8 @@
+{
+ "note": "PixelLab rolls behind scripts/casts-build.py (2026-12-23), all pixminimax from an uploaded key pose to a key pose. animation_group_id prefixes where only those were kept.",
+ "hobgoblin 57ba6142-540d-418c-9b55-a7e8f42f548b": { "b-walk-se": "c51fb0e6", "b-walk-s": "aba4ce5d", "b-walk-n": "5c2bdff3", "b-atk": "1116604a", "b-horn": "bc63d589",
+  "hw-se-a": "3e89e960", "hw-se-b2": "10311c46", "hw-se-c": "0aa830ac", "hw-s-a": "5d115600", "hw-s-b2": "4da1be90", "hw-s-c": "5185ab92",
+  "hx-n-a": "9ec08a3e", "hx-n-b": "d3348ce9", "hx-n-c": "512f4184", "hs-n-a": "d4541fcc", "hs-n-c": "e0f6a581", "hs-s-a": "cb53cb0f", "hs-s-c": "86562ca5", "blowing key from behind (edit_image_pro_flash)": "d36b055d-6c5e-47f4-b7d8-f9c0e790f58c" },
+ "necro 17b9de88-9fc6-49ca-b46a-657b0e8097ce": { "raise-s": "", "raise-n": "", "raisewalk-se": "", "raisewalk-s": "6fe9c11e", "raisewalk-n": "5b6f410c" },
+ "shaman e7f2d39e-8121-4a26-a3fd-977b56fde409": { "chant-s": "", "chant-n": "" }
+}
