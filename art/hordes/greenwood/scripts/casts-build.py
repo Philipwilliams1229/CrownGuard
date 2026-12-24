@@ -8,7 +8,7 @@ R = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__)) + "/.."
 def load(p): return [Image.open(f).convert("RGBA") for f in sorted(glob.glob(p + "/frame_*.png"))]
 def roll(d, n): return load(glob.glob(f"{R}/{d}/Idle/animations/{n}/*")[0])
 def hard(im): A = np.asarray(im).copy(); A[..., 3] = np.where(A[..., 3] >= 128, 255, 0); A[A[..., 3] == 0] = 0; return Image.fromarray(A)
-def clean(im):   # drop everything loose from the figure
+def clean(im, big=200):   # drop everything loose from the figure
     A = np.asarray(im).copy(); m = A[..., 3] > 0; seen = np.zeros_like(m); C = []
     for y, x in zip(*np.nonzero(m)):
         if seen[y, x]: continue
@@ -22,7 +22,7 @@ def clean(im):   # drop everything loose from the figure
         C.append(c)
     C.sort(key=len)
     for c in C[:-1]:   # (a planted banner stands by itself: a big piece stays)
-        if len(c) < 200:
+        if len(c) < big:
             for p in c: A[p] = 0
     return Image.fromarray(A)
 def anchor(fr, mode):   # as scripts/build-pixellab-hero.mjs
@@ -51,6 +51,26 @@ def game(foe, set_):
     if "base" in set_: M["base"] = set_.pop("base")
     M["clips"].update(set_); json.dump(M, open(p, "w"), indent=1); print(foe, json.dumps(set_))
 
+def plant(fr):   # from behind, the roll slid the banner 3 px as he let go and his body the other way: the walk's own banner stands planted, and he keeps his feet
+    F = [np.asarray(f).copy() for f in fr]; H, W = F[0].shape[:2]; Y, X = np.mgrid[:H, :W]
+    B = np.where(((F[0][..., 3] > 0) & (((Y < 67) & (X < 53) | (Y < 62) & (X < 57)) | (Y >= 67) & (X < 49) | (Y >= 129) & (X < 52)))[..., None], F[0], 0)
+    for y in range(95, 105): B[y] = 0; B[y, 45:49] = F[0][93, 45:49]   # the pole where his fist was
+    sole = lambda a: a[134:, 53:, 3] > 0; out = []
+    for k, a in enumerate(F):
+        if k < 3: out.append(fr[0]); continue
+        if k > 8: continue   # (only the raise is played, forwards and backwards)
+        a = a.copy(); L = np.where(np.arange(H) < min(BELL[k]), 54, np.where(np.arange(H) < 129, 46, 52)); last = 0
+        for y in range(min(BELL[k]), max(BELL[k]) + 1): last = BELL[k].get(y, last); L[y] = last
+        a[X < L[:, None]] = 0; a = np.asarray(clean(Image.fromarray(a), 60))   # the roll's own banner off, up to the horn's left edge
+        score = lambda d: (np.roll(sole(a), d, 1) & sole(F[0])).sum() - (np.roll(sole(a), d, 1) & ~sole(F[0])).sum()
+        d = max(range(-7, 8), key=score); im = Image.fromarray(B.copy()); body = Image.new("RGBA", im.size); body.paste(Image.fromarray(a), (d, 0)); im.alpha_composite(body); out.append(im); print("plant", k, d)
+    return out
+
+# the left edge of the brass horn in each raise frame, row: x (a row left out keeps the one above)
+BELL = {3: {68: 43, 69: 42, 70: 41, 71: 40, 84: 41, 85: 43, 86: 45, 87: 46}, 4: {59: 44, 62: 43, 63: 42, 64: 41, 67: 40, 76: 41, 77: 44, 78: 46, 79: 47, 80: 48},
+        5: {56: 49, 57: 48, 58: 47, 59: 46, 61: 45, 63: 44, 64: 43, 71: 44, 72: 45, 73: 46, 74: 48}, 6: {53: 53, 54: 52, 55: 51, 56: 50, 57: 48, 58: 47, 60: 46, 63: 45, 67: 46, 69: 48, 70: 50},
+        7: {53: 55, 54: 54, 55: 52, 56: 51, 57: 49, 60: 48, 62: 47, 68: 48, 69: 49, 70: 50}, 8: {53: 52, 55: 51, 56: 50, 57: 49, 59: 48, 61: 47, 63: 46, 67: 47, 68: 48, 69: 49, 70: 50}}
+
 def warchief():
     B = f"{HERE}/frames/hobgoblin-big"; out = {"base": "art/hordes/greenwood/frames/hobgoblin-big"}
     P = {"se": (40, 40), "s": (32, 40), "n": (28, 40)}; SZ = {"se": (184, 168), "s": (176, 168), "n": (184, 168)}
@@ -70,7 +90,8 @@ def warchief():
     rest = lambda v: put(v, "wc/H2", "b-walk-" + v, "r_" + v)[0]
     st = {"se": put("se", "wc/H2", "b-horn", "r_se"), "s": put("s", "wc/H6", "hs-s-a", "r_s")[:8] + put("s", "wc/H6", "hs-s-c", "k_s"), "n": put("n", "wc/H5", "hs-n-a", "r_n")[:8] + put("n", "wc/H5", "hs-n-c", "kn1")}
     a, b, c = put("se", "wc/H4", "hw-se-a", "r_se"), put("se", "wc/H4", "hw-se-b2", "k_se"), put("se", "wc/H4", "hw-se-c", "k_se")
-    for v in st: st[v] = [st[v][i] for i in ((0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 8, 7, 6, 5, 4, 1, 0) if v == "se" else (0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 8, 7, 12, 13, 14, 15, 0))]   # the held blow: two frames in turn; the side lowers as it raised, backwards
+    st["n"] = plant(st["n"])
+    for v in st: st[v] = [st[v][i] for i in ((0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 8, 7, 6, 5, 4, 1 if v != "n" else 3, 0))]   # the held blow: two frames in turn; he lowers it as he raised it, backwards
     mv = {"se": a[:3] + b[:7] + [c[2], c[3], rest("se")]}
     a, b, c = put("s", "wc/H4", "hw-s-a", "r_s"), put("s", "wc/H4", "hw-s-b2", "k_s"), put("s", "wc/H4", "hw-s-c", "k_s")
     r = rest("s"); mv["s"] = [r, c[3], c[2], c[1]] + b[5:9] + [c[1], c[2], c[3], r]   # three steps (left, right, left) in 1700 ms: his walk's own pace
@@ -79,7 +100,7 @@ def warchief():
     for v in ("se", "s", "n"):
         for n, fr in (("horn", st[v]), ("hornWalk", mv[v])):
             save(fr, f"{B}/{n}/{DIR[v]}")
-            if n == "horn" and v != "se": continue   # drawn, kept in art/, not in the game: a held foe always plays the side view
+            if n == "hornWalk": continue   # drawn, kept in art/, not in the game: he stops to plant the banner and blow (owner, 2026-12-24)
             out[n + SUF[v]] = {"dir": f"{n}/{DIR[v]}", "ms": 1700, "ox": A[v][0], "oy": A[v][1]}
     # one set of flat tones for every clip (the rolls drift a shade apart from one another): the 78 commonest tones a step apart
     fs = sorted(glob.glob(B + "/[wah]*/*/frame_*.png")); px = np.concatenate([a[a[..., 3] > 0][:, :3] for a in (np.asarray(Image.open(f)) for f in fs)])
