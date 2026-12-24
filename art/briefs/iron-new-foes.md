@@ -77,6 +77,8 @@ Guide lists him. Two a wave on Iron 9-13 and 15, inside the first foot column, n
 | The Citadel Gate (Iron 15) | 14 | 13 | 13 | 12 |
 | All, of 112 | 101 | 85 | 91 | 92 |
 
+**The whole chapter with him in, as shipped** (`campaign.mjs average --chapter iron --players 8 --tries 4` from `after-hollow.json`): 109 of 120 first tries won, 3 careers stopped (Blackcliff, Crowstair, Coldwater); without him 106 and 3. Noise: he makes the chapter no harder.
+
 Recommended: at most two a wave, inside the first foot column behind the ram, never a level's last wave, and not on Coldwater (already the hardest). Waves: Gallows Cross 9 12 15 19 21 23 24;
 Greyhelm 15 19 21 24; Crowstair 12 15 18 19 22 24; Warden Moor 9 12 15 18 19 21 24; Ironford 9 12 15 17 20 22 24; Citadel Gate 9 15 18 21 24 27. The Coldwater column above had him on 12 15 18 21 24.
 The player does not hunt him on purpose, so these are on the hard side.
