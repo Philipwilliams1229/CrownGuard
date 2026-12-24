@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Both berserkers crisp, their moves untouched (owner, 2026-12-24: "I really love these animations though so try to keep them intact").
 The approved smooth frames are kept in orig/smooth/{walk,attack,rage,attack-rage} and orig/rage-plain; every frame here is made from them by
-crisp-frames.py (same silhouette, only the shading), and the red eyes and smoke are copied over pixel for pixel.   (repo root) python3 <this>"""
+crisp-foe.py (same silhouette, only the shading), and the red eyes and smoke are copied over pixel for pixel.   (repo root) python3 <this>"""
 import glob, os, shutil, subprocess, sys
 import numpy as np
 from PIL import Image
 F = "art/hordes/rime/frames/berserker/"; S = F + "orig/smooth/"; T = F + "orig/rage-crisp/"; PLAY = [0, 2, 3, 4, 5, 7, 8, 9, 10, 11]
 for c in ("walk", "attack", "rage", "attack-rage"):
     if not os.path.isdir(S + c): shutil.copytree(F + c, S + c)
-run = lambda *a: subprocess.run([sys.executable, "art/hordes/rime/scripts/crisp-frames.py", *a], check=True)
+run = lambda *a: subprocess.run([sys.executable, "art/hordes/rime/scripts/crisp-foe.py", *a], check=True)
 load = lambda d: [np.array(Image.open(p).convert("RGBA")) for p in sorted(glob.glob(d + "/frame_*.png"))]
 def over(plain, eyed, crisp, out):   # eyed = plain + eyes and smoke: lay just those on the crisp frame
     if eyed.shape != plain.shape: d = eyed.shape[0] - plain.shape[0]; plain, crisp = (np.pad(a, ((d, 0), (0, 0), (0, 0))) for a in (plain, crisp))

@@ -6,7 +6,7 @@ import colorsys, importlib.util, sys
 import numpy as np
 from PIL import Image, ImageDraw
 J = "art/hordes/rime/jarl/"; sys.argv = sys.argv[:1]
-sp = importlib.util.spec_from_file_location("cf", "art/hordes/rime/scripts/crisp-frames.py"); cf = importlib.util.module_from_spec(sp); sp.loader.exec_module(cf)
+sp = importlib.util.spec_from_file_location("cf", "art/hordes/rime/scripts/crisp-foe.py"); cf = importlib.util.module_from_spec(sp); sp.loader.exec_module(cf)
 hx = cf.hx; lum = cf.lum
 cf.RAMP = {"fur": hx("14131f 35231f 5f3625 8a5234 b57a50 dcab7c"), "cream": hx("8a6f5c c9ab8c ecd9c0 fdf8ec"), "teal": hx("12303a 1d5458 28706f 3f918a"),
            "gold": hx("7a4a20 c08430 eebb52"), "steel": hx("2a2a34 5e5e68 8f9098 c4c6cc fafafa"), "skin": hx("8a4f30 bd7a4a e6ab78"), "ice": hx("58b8d8 e4f8ff")}

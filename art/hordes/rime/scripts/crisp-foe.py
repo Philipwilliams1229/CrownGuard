@@ -3,7 +3,7 @@
 Each pixel goes to one of a few hard tones of its material (RAMP), after its local contrast is raised so soft shading breaks into clean
 clusters; specks join their neighbours; and every patch keeps the tone it had a frame earlier unless it really changed (the patch is found in
 the frame before by matching), so nothing shimmers. The loop runs round twice so its last frame meets its first.
-  crisp-frames.py <in folder> <out folder> [once]     (once: a blow, not a loop)"""
+  crisp-foe.py <in folder> <out folder> [once]     (once: a blow, not a loop)"""
 import colorsys, glob, os, sys
 import numpy as np
 from PIL import Image

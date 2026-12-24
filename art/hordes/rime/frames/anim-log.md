@@ -38,7 +38,7 @@ over the run (other sessions spending too). Details art/hordes/rime/big/ids.json
 - berserker, the deep stoop (09e424c5): walk SE/S/N 9 gens; attack 3 tries 9 (third kept); rage SE 3 tries 9 (second kept) + S/N 6. total 33
 - cast views S + N (2026-12-23): rimeseer freeze 2 keyframes (5 each) + 4 pixminimax (2 of the south ones not used); skald chant 3 keyframes (5 each) + 5 pixminimax. TOTAL 34 generations
 - BIG frost giant, crisp (2026-12-23): stills S 1 + N 3 edit_image_pro_flash (6 each) = 24; pixminimax walk SE/S/N 3, stomp 2 tries 2 (second kept, the first painted an arc, snow and cracks). TOTAL 29 generations. Clean-up free: scripts/giant-big-clean.py. Small giant's clips in frostgiant/old-small/.
-- berserkers crisp (2026-12-24, 0 generations in the end; a PixelLab still try cost 20 and was dropped: the owner wants the moves kept): scripts/crisp-frames.py works on
+- berserkers crisp (2026-12-24, 0 generations in the end; a PixelLab still try cost 20 and was dropped: the owner wants the moves kept): scripts/crisp-foe.py works on
   the approved frames themselves (silhouette identical, tones snapped to 3-6 hard steps a material, each patch keeping its tone from frame to frame),
   berserker-crisp.py runs it on both men and copies the eyes and smoke pixel for pixel. Smooth originals: orig/smooth/, orig/rage-plain/.
 - Rime Jarl A, smaller man (2026-12-24): 30 generations: two whole-picture crisp edits 18 (dropped: face lost, mammoth blotched), two of the rider alone on a 112 canvas 12 (seed 14 used). Lesson: redraw a small rider ALONE at his own size, never inside the big picture.

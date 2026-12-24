@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The huscarl, crisp, frame by frame: today's approved frames with the silhouette, moves and design untouched (crisp-frames.py does the
+"""The huscarl, crisp, frame by frame: today's approved frames with the silhouette, moves and design untouched (crisp-foe.py does the
 work: hard tones, local contrast, tones that hold from frame to frame). His own: the ramps, greys told apart by what surrounds them (mail /
 steel / fur), a head with finer tones that no speck rule may touch, and the ring mail as rows of 2-px dashes that ride with his body.
   huscarl-crisp.py [out folder]    sources frames/huscarl/orig/smooth/, default out frames/huscarl/"""
@@ -7,7 +7,7 @@ import colorsys, glob, importlib.util, os, sys
 import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); F = os.path.join(H, "..", "frames", "huscarl")
-sp = importlib.util.spec_from_file_location("cf", H + "/crisp-frames.py"); cf = importlib.util.module_from_spec(sp); sp.loader.exec_module(cf); hx, lum = cf.hx, cf.lum
+sp = importlib.util.spec_from_file_location("cf", H + "/crisp-foe.py"); cf = importlib.util.module_from_spec(sp); sp.loader.exec_module(cf); hx, lum = cf.hx, cf.lum
 cf.RAMP = {"dark": hx("0e0d16 1f1a22"), "cream": hx("9a806a c6ab8b dfcaad f1e2ca fdf8ee"), "steel": hx("45434c 6f6e77 94949b c0c2c7 fafafa"), "mail": hx("2b252b 453d41 61585a 7e7370"),
            "leather": hx("2d1a1a 4b291f 6e3b23 975426"), "beard": hx("45170f 73270f a5431a d06b28"), "teal": hx("17323c 245058 3a7078 7aa0a0"), "gold": hx("8d5428 c4803b eaa84f f9d390"),
            "hsteel": hx("45434c 64626b 86858d a9a9af cfd0d4 fafafa"), "hteal": hx("17323c 1f454f 2f5f69 447a82 7aa0a0")}
