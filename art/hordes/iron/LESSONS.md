@@ -84,3 +84,29 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
   frame 0 and the figure jumps between walking and striking. A flier is anchored by mass (its lowest pixel is a talon).
 - A foe that shoots needs its muzzle re-measured off the new loose frame (muzzles.js `foeShotFrom`, only when `sheetsOn()`,
   so sims stay identical).
+
+## Round 5 (2026-12-23)
+- **Stamp a picked head; never let the generator redraw it.** The Marshal's helm drifted on every PixelLab edit (narrower, murkier, crown thinned); the owner wanted the first B's head exactly. Cut the head from the picked picture once (down to the gorget: B's angular, prow-like chin was lost when the stamp box stopped at the visor) and paste it on every frame.
+- **Enlarged figures come back soft** (Rimewater's frost giant: "too smooth, lost his pixellated look"). At 1.5x ask for 3-4 hard tones a surface and named small detail (rivets, plate edges, scratches), and check beside Aldric at the same zoom.
+- **Seen from behind, a couched lance is mostly hidden by the rider**: show the butt under the elbow and a thin pole to a tapered tip beside the helm, all on one line, no pennant (the owner's pick after two misses; Fable's fix).
+- **Glow for casts is drawn into the frames** (dithered halo, bright core, a 1-px warm or cool edge, a few motes) so it shows with Lighting effects off; draw.js `CAST_LIGHT` adds a real light when it is on.
+- **A push GitHub refuses with "missing necessary objects"** went through with `git -c protocol.version=0 push`.
+- **Crisp big figures (the Marshal's two takes, 2026-12-23):** the frost giant's recipe (`edit_image_pro_flash`, text; see
+  `art/briefs/pixellab-hordes.md`) worked first try on take 2. Take 1 stayed soft until the prompt said "completely replace the smooth
+  shaded tubes of his arms and legs with segmented plate: a stack of separate overlapping plates with a black gap line between them".
+  After it: `army.py`, plate greys x0.74 (the edit lightens dark iron), the approved head stamped back pixel for pixel, a red eye slit
+  repainted orange. Soft originals: `pass5/marshal-take<n>-soft.png`. Animation frames can go soft again: check every one.
+- **Walking casts (2026-12-23, chantWalk / wardWalk / shootWalk; `scripts/walkcast.py`)** cost 2 generations for nine clips: clean the held
+  thing off the walk frame, lay the approved cast's upper body over it, bend the rows under the seam by landmarks (edge, trim, edge).
+  Anchors = the walk's own `ox`/`oy`. `walkStart` in each manifest is the walk frame the cast starts on; 1.5-stride casts end at
+  `walkStart` + 4. A shooter's walking shot keeps the standing shot's frame count and loose frame.
+- **The Gryphon Knight at 1.2x, crisp (2026-12-24, `scripts/gryphon12.py`): TURNED DOWN** ("The 'in the game today' model looks so much
+  better. Can you bring that one back?"). A crisp repaint that enlarges a detailed animal loses its feather detail and colour depth: don't
+  offer it for the wolf, the boar or the horses. The clips (`fly12`, `attack12`, `riderless12`) are kept, unused.
+- **The Crossbowman's "stick" (2026-12-24, `scripts/crossbow-stick.py`):** a weapon carried across the body leaves its stock poking up past
+  the far arm in the front / back views, and at game size it reads as a loose stick. End it under the hand; from behind, leave it out.
+  Fix the front / back anchors when a repair changes the figure's weight (`mass` anchors move). `walkcast.py` applies the repair itself.
+- **PixelLab draws, we only clean** (owner, 2026-12-24, relayed: "Yeah let's use pixel lab always lol", after hand-drawn hands were
+  spotted on a Hollowfen foe): anything new on a foe (a shield, an emblem, an arm) is drawn and animated by PixelLab; our hands only
+  clean (loose pixels, colours, anchors, joins). Drawn by hand BEFORE the rule: the Sergeant's and Unseated Knight's shields, the
+  Crossbowman's left arm, the Magister's free arm and hand (and his staff's shaft in the attack).
