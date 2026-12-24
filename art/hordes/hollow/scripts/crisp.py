@@ -13,10 +13,13 @@ H = Path(__file__).resolve().parents[1]
 RAMPS = {
  "amalgam": [["121324"], ["ead2bf", "caa99c", "a28087", "79596b", "553b5b", "3a294a"], ["93a0a7", "72808b", "515a6b", "393f53", "242639"], ["a69a68", "7e7651", "5b5447", "403c40"], ["b87d49", "935c39", "6b3e2f", "4a2a29"], ["291f2a"]],
  "ghast": [["0b0b1c"], ["e5deb9", "c6c28f", "a5a46e", "85845c", "6a6043", "474540"], ["a899ad", "776286", "4c3e5c", "252037"], ["9b8b8f", "7a6c74", "5a5059", "343141"], ["656a55", "50574b", "3f4540", "222428"]],
+ "crypt": [["04050e", "0c0d16"], ["dfd4c0", "bfb097", "877d6c", "58534a", "343332", "1d1e24"], ["edb255", "b07a30", "7a5228", "4d2f16"], ["926275", "7d5064", "634153", "4c3743"], ["5d6b55", "4a5a50", "333e38", "222d29"]],
  "gravecaller": [["06091a"], ["5f7f86", "435c66", "293c48", "141b29"], ["546a4c", "34443d"], ["cc974b", "8f6031", "5f3d23", "2b1f1f"], ["5a3767", "3c244b", "1e1530"], ["d1c8b4", "948e87", "5c5b5b", "323237"]],
 }
 # stronger contrast (owner: "Make it crisper", the ghast): each tone above, in order, is PAINTED as this one instead
-PAINT = {"ghast": {"e5deb9": "dcd8b0", "c6c28f": "b5b584", "a5a46e": "888b5e", "85845c": "5f6545", "6a6043": "40452f", "474540": "26282a",
+PAINT = {"crypt": {"0c0d16": "080914", "dfd4c0": "efe6d2", "bfb097": "c9bca2", "877d6c": "8b816f", "58534a": "544f49", "343332": "2f2e31", "1d1e24": "16171f",
+  "b07a30": "b27a2c", "7a5228": "74491f", "4d2f16": "40260f", "926275": "8c5e71", "7d5064": "6b4457", "634153": "583949", "4c3743": "3f2a38", "5d6b55": "62735b", "4a5a50": "475a4d", "333e38": "2c3a33", "222d29": "1b2622"},
+  "ghast": {"e5deb9": "dcd8b0", "c6c28f": "b5b584", "a5a46e": "888b5e", "85845c": "5f6545", "6a6043": "40452f", "474540": "26282a",
   "a899ad": "a08fac", "776286": "735c88", "4c3e5c": "453557", "252037": "211b33", "9b8b8f": "9c8796", "7a6c74": "6d5b70", "5a5059": "43374c", "343141": "262033",
   "656a55": "6c7656", "50574b": "4a5645", "3f4540": "2b3431", "222428": "14161f"}}
 CALM = {"ghast": 1}   # the material whose broad surfaces (the belly) are averaged before they are cut into tones: big patches, no speckle
@@ -63,6 +66,27 @@ def run(foe, out):
                 g = n
             for (x, y), c in g.items(): a[y, x, :3] = paint.get(c, c)
             assert (np.array(im)[..., 3] == a[..., 3]).all(); Image.fromarray(a).save(out / d / f.name)
+    if foe == "crypt": boss(src / "walk/north", out / "walk/north"); face(src / "walk/south-east", out / "walk/south-east", 25, 4, 36, 20); face(src / "walk/south", out / "walk/south", 18, 5, 32, 21)
     print(foe, len(dirs), "clips;", len(memo), "colours ->", len(set(memo.values())))
+BOSS = ["..KKKKK..", ".KLLLLLK.", "KLWWLMMDK", "KLWLMMMDK", "KLLMMMMDK", "KLMMMMDDK", "KLMMMDDDK", ".KDDDDDK.", "..KKKKK.."]
+def boss(src, out):   # the Crypt Warden's round back boss, too faint to survive the cut: one clean drawing, found in each frame by its old one
+    C = dict(zip("KLWMD", map(rgb, ("2f2e31", "c9bca2", "efe6d2", "8b816f", "544f49")))); P = None
+    for f in sorted(Path(src).glob("frame_*.png")):
+        b = np.array(Image.open(f).convert("RGBA")).astype(int); ys, xs = np.where(b[..., 3] > 127)
+        if P is None: px, py = xs.min() + 38, ys.min() + 20; P = b[py:py + 14, px:px + 13, :3]
+        e, dx, dy = min((abs(b[py + j:py + j + 14, px + i:px + i + 13, :3] - P).mean(), i, j) for i in range(-9, 10) for j in range(-5, 6))
+        o = Image.open(Path(out) / f.name); q = o.load()
+        for j, r in enumerate(BOSS):
+            for i, k in enumerate(r):
+                if k != ".": q[int(px + dx + 2 + i), int(py + dy + 2 + j)] = C[k] + (255,)
+        o.save(Path(out) / f.name); print("boss", f.name, round(e, 1), dx, dy)
+def face(src, out, x0, y0, x1, y1):   # the Warden's skull keeps the pixels it was drawn with (teeth and sockets are too small for the cut)
+    P = None
+    for f in sorted(Path(src).glob("frame_*.png")):
+        b = np.array(Image.open(f).convert("RGBA")).astype(int); ys, xs = np.where(b[..., 3] > 127)
+        if P is None: px, py = xs.min() + x0, ys.min() + y0; P = b[py:py + y1 - y0, px:px + x1 - x0, :3]
+        e, dx, dy = min((abs(b[py + j:py + j + P.shape[0], px + i:px + i + P.shape[1], :3] - P).mean(), i, j) for i in range(-12, 13) for j in range(-6, 7))
+        o = np.array(Image.open(Path(out) / f.name)); w = (slice(py + dy + 4, py + dy + P.shape[0]), slice(px + dx, px + dx + P.shape[1]))
+        o[w] = b[w]; Image.fromarray(o).save(Path(out) / f.name); print("face", f.name, round(e, 1), dx, dy)
 q = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
 for foe in [a for a in sys.argv[1:] if "=" not in a]: run(foe, Path(q["out"]) / foe if "out" in q else H / "frames" / foe)
