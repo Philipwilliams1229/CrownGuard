@@ -66,7 +66,7 @@ def run(foe, out):
                 g = n
             for (x, y), c in g.items(): a[y, x, :3] = paint.get(c, c)
             assert (np.array(im)[..., 3] == a[..., 3]).all(); Image.fromarray(a).save(out / d / f.name)
-    if foe == "crypt": boss(src / "walk/north", out / "walk/north"); face(src / "walk/south-east", out / "walk/south-east", 25, 4, 36, 20); face(src / "walk/south", out / "walk/south", 18, 5, 32, 21)
+    if foe == "crypt": boss(src / "walk/north", out / "walk/north"); face(src / "walk/south-east", out / "walk/south-east", 25, 4, 36, 20); face(src / "walk/south", out / "walk/south", 18, 5, 32, 21); skulls(src / "attack3/south-east", out / "attack3/south-east")
     print(foe, len(dirs), "clips;", len(memo), "colours ->", len(set(memo.values())))
 BOSS = ["..KKKKK..", ".KLLLLLK.", "KLWWLMMDK", "KLWLMMMDK", "KLLMMMMDK", "KLMMMMDDK", "KLMMMDDDK", ".KDDDDDK.", "..KKKKK.."]
 def boss(src, out):   # the Crypt Warden's round back boss, too faint to survive the cut: one clean drawing, found in each frame by its old one
@@ -88,5 +88,10 @@ def face(src, out, x0, y0, x1, y1):   # the Warden's skull keeps the pixels it w
         e, dx, dy = min((abs(b[py + j:py + j + P.shape[0], px + i:px + i + P.shape[1], :3] - P).mean(), i, j) for i in range(-12, 13) for j in range(-6, 7))
         o = np.array(Image.open(Path(out) / f.name)); w = (slice(py + dy + 4, py + dy + P.shape[0]), slice(px + dx, px + dx + P.shape[1]))
         o[w] = b[w]; Image.fromarray(o).save(Path(out) / f.name); print("face", f.name, round(e, 1), dx, dy)
+SKULLS = [(99, 88, 107, 100), (99, 90, 107, 102), (99, 88, 107, 100), (96, 87, 104, 99), (97, 87, 106, 99), (96, 83, 106, 95), (100, 88, 109, 100), (98, 91, 106, 102),
+  (96, 92, 104, 103), (110, 88, 119, 100), (137, 103, 146, 115), (137, 104, 146, 116), (137, 105, 146, 117), (107, 90, 115, 102), (99, 86, 107, 98), (99, 88, 107, 100)]
+def skulls(src, out):   # the same for his attack, where the head moves too much to be found by matching: a box a frame
+    for i, (x0, y0, x1, y1) in enumerate(SKULLS):
+        n = f"frame_{i:03}.png"; o = Image.open(Path(out) / n); o.paste(Image.open(Path(src) / n).convert("RGBA").crop((x0, y0, x1, y1)), (x0, y0)); o.save(Path(out) / n)
 q = dict(a.split("=", 1) for a in sys.argv[1:] if "=" in a)
 for foe in [a for a in sys.argv[1:] if "=" not in a]: run(foe, Path(q["out"]) / foe if "out" in q else H / "frames" / foe)

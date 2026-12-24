@@ -21,10 +21,10 @@
    "oy": 132
   },
   "attack": {
-   "dir": "attack/south-east",
+   "dir": "attack3/south-east",
    "ms": 1300,
-   "ox": 90.02,
-   "oy": 132
+   "ox": 106.02,
+   "oy": 164
   }
  }
 }
