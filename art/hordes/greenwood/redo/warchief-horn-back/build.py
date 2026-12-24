@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The Warchief's horn from BEHIND, drawn by PixelLab (owner, 2026-12-24: "have pixel lab do the drawing always"): two versions, not in the game.
+"""The Warchief's horn from BEHIND, drawn by PixelLab (owner, 2026-12-24: "have pixel lab do the drawing always"): two versions. A is IN THE GAME (owner, the same day): a/ copied to frames/hobgoblin-big/horn/north; before/ = the script-drawn trumpet it replaced.
     python3 art/hordes/greenwood/redo/warchief-horn-back/build.py
 Every figure in raw/ is a whole PixelLab frame, laid as it came: only hard edges, loose specks and his own 78 tones here (ids: ids.json).
 The planted banner is the walk's own PixelLab banner, held still. Writes a/ b/ (17 frames each) and the loops / sheet beside them."""
 import glob, os
 import numpy as np
 from PIL import Image
-D = os.path.dirname(os.path.abspath(__file__)) + "/"; G = D + "../../"; NOW = G + "frames/hobgoblin-big/horn/north/frame_%03d.png"
+D = os.path.dirname(os.path.abspath(__file__)) + "/"; G = D + "../../"; NOW = D + "before/frame_%03d.png"
 L = lambda p: np.asarray(Image.open(p).convert("RGBA")).copy()
 F = L(NOW % 0); H, W = F.shape[:2]; Y, X = np.mgrid[:H, :W]
 B = np.where(((F[..., 3] > 0) & (((Y < 67) & (X < 53) | (Y < 62) & (X < 57)) | (Y >= 67) & (X < 49) | (Y >= 129) & (X < 52)))[..., None], F, 0)
