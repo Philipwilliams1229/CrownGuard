@@ -381,3 +381,7 @@ look at the 1.2x gryphon against the war-eagle once more, and at the crypt warde
 **The Rime Jarl (owner, 2026-12-24: "animate him. Give him some special attacks too. Be creative!"):** Jarl A small, `art/hordes/rime/jarl/A-small.png`.
 Four specials, pictures first, rules after the owner has seen them: Icequake (rear and slam; the engine's `slam`), Whiteout (the trunk's
 blizzard; his frost song), Horn of the Clans (`callLanding`), Rimecleaver (the thrown axe; the engine's `hurl`).
+**The Hollow King (owner, 2026-12-24: "Pick this one"):** `art/hordes/hollow/king/pick/king-3.png` with its front and back. Specials, pictures first: Rise,
+My Court (his summons), Grave Tide (a rolling wave of fire), Soul Tithe (a drain), The Crown Falls (he collapses and re-forms; his death too).
+**A back view is not the front's limbs on the back's body** (owner, the Grave Amalgam): arms and feet reach AWAY, so hands sit higher on screen than the elbow,
+seen from behind, no nails or spread fingers toward us. **Change a grip by turning the hand only** (owner, the Crypt Warden): never redraw the forearm.
