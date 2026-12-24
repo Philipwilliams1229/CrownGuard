@@ -65,6 +65,22 @@ Field Guide): he marches only once the owner has seen his numbers; then write hi
 `create_character_pro_flash`, 6 generations a take, our own finished crossbowman / sergeant as the style picture. Pictures `art/hordes/iron/pass5/`, ids
 `art/hordes/iron/ids-new-foes.json`. Free Play and the Endless March: not in the Iron roster until the owner says so.
 
+**His numbers** (2026-12-24, awaiting the owner; still in NO wave). Same saves, ordinary player, 16 tries a level (scratch copies of the waves; one try either way is noise):
+| Level | Without him | 2 / 3 / 4 a wave (4 in the last wave) | 2 / 3, never the last wave | At most 2, never the last wave |
+|---|---|---|---|---|
+| Gallows Cross (Iron 9) | 16 | 16 | 16 | 16 |
+| Greyhelm Pass (Iron 10) | 15 | 12 | 13 | 13 |
+| Crowstair (Iron 11) | 15 | 9 | 15 | 15 |
+| Warden Moor (Iron 12) | 14 | 12 | 11 | 13 |
+| Ironford (Iron 13) | 15 | 13 | 12 | 13 |
+| Coldwater (Iron 14) | 12 | 10 | 11 | 10 |
+| The Citadel Gate (Iron 15) | 14 | 13 | 13 | 12 |
+| All, of 112 | 101 | 85 | 91 | 92 |
+
+Recommended: at most two a wave, inside the first foot column behind the ram, never a level's last wave, and not on Coldwater (already the hardest). Waves: Gallows Cross 9 12 15 19 21 23 24;
+Greyhelm 15 19 21 24; Crowstair 12 15 18 19 22 24; Warden Moor 9 12 15 18 19 21 24; Ironford 9 12 15 17 20 22 24; Citadel Gate 9 15 18 21 24 27. The Coldwater column above had him on 12 15 18 21 24.
+The player does not hunt him on purpose, so these are on the hard side.
+
 **First looks drawn (2026-12-22):** 24 generations, no re-rolls. My picks: **bombardier 1** (the hugged mortar with its wide mouth reads at once, bombs on
 his back from behind) and **houndmaster 2** (a man with a face, and the mastiff shows what he is for). Weak: bombardier 2's mortar reads
 as a drinking horn over his shoulder; houndmaster 1's wolf pelt became a wolf's head and paints a grinning face on his back. In houndmaster 2 man and mastiff are ONE
