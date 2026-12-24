@@ -82,14 +82,14 @@ Spent on the six changes and batch 2: about 570 generations (4,905 left of the c
 
 ## The changes on batch 2 (owner, 2026-12-24), shown at the top of batch 3's page
 - **"Blue boat no likey"**: the patrol and navy skiffs' hulls turned to wood in code (`tools/e2boat.py`), crews untouched. Lesson: no blue boats, and go
-  easy on blue on the water's halls. **Harbour Patrol** has a slate roof (`picked/`) or its blue one (`options/riverwatch_a_blue_roof.png`): OPEN PICK.
+  easy on blue on the water's halls. **Harbour Patrol** has a slate roof (`picked/`) or its blue one (`options/riverwatch_a_blue_roof.png`): the owner picked the SLATE roof.
 - **The Crown Navy** ("I don't like the mast watchtower on the dock"): no mast; slate and gold roofs, two brass cannons, a golden lion on the pier.
 - **Skyknight** ("still clearly be the girl from before"): the royal falconer herself on the eagle, `create_image_pro` with her picture and the eagle as two
-  references. Sword ready (`picked/`) or sword high (`options/skyknight_sword_high.png`): OPEN PICK.
+  references. Sword ready (`picked/`) or sword high (`options/skyknight_sword_high.png`): the owner picked sword READY.
 
 ## Batch 3, the last four (2026-12-24): Assassin's Covert, Powder Works, Sunforge, King's Band
 Private Artifact "Crownguard Covert, Powder Works, Sunforge, King's Band, Every Form (PixelLab)" (https://claude.ai/artifact/KczWDGwXtnBDf1x7VEmzit,
-slug 96caf738-f018-41e1-b3e4-90d3a4c5afb1). **Awaiting the owner's answers.** With it every form of all thirteen halls is drawn.
+slug 96caf738-f018-41e1-b3e4-90d3a4c5afb1). **Answered (2026-12-24): Keep on everything but the armored bombardier** (below). With it every form of all thirteen halls is drawn.
 - `assassin.png`, `gunpowder.png`, `sunforge.png`, `band.png` with crews, `batch3_lineup.png`; every form in `picked/`, new people `man_blade[_<form>]`,
   `man_bombardier[_a|_ab]`, `man_musketeer[_b|_ba|_bb]`, `man_kettle`, `man_herald`, `man_warhorn`. Tools `e1jobs.py` ... `e7band.py`, `e3sc.py` (scenes), `e3page.py`.
 - Done in code after PixelLab: the Silent Court's crescent moon (a religious symbol) became a little gold mask, which its two finals inherited; tiny gold marks
@@ -101,3 +101,11 @@ slug 96caf738-f018-41e1-b3e4-90d3a4c5afb1). **Awaiting the owner's answers.** Wi
 - Weak: the Grapeshot Crew's four barrels read a little like logs; the band hides most of its stage's banners; Sunforge level 1 is as tall as level 3.
 
 Spent on the changes and batch 3: about 600 generations (4,303 left of the cycle's 10,000).
+
+## The bombardier, redone (2026-12-24)
+Owner, on the armored one: "I actually don't think this model looks like he belongs in the game. Let's do some new ones." Cause: the round-1 man has a
+big cartoon head and a squat body where every other crew has a small head on a straight five-heads body, in all three of his looks, so the whole
+character is replaced (`picked/man_bombardier*.png` are the OLD ones until the pick). Six new people in `options/bombardier/` (`sheet.png`; `<name>`, `_a`
+armored for the Bombard Yard and Grand Battery, `_ab` with a rocket for the Flak Crew): grenadier, oldgunner ("Old powder man" on the page), sapper, powdergirl,
+masked, bruiser. What worked: the approved musketeer as a labelled reference for PROPORTIONS only, and "not chibi, not squat, no big head" in the words.
+120 generations. Private Artifact "Crownguard New Bombardier (PixelLab)" (slug 2e67f22e-8505-4943-89a1-51fbdb3873f6). **Awaiting the pick.**
