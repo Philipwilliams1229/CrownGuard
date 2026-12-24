@@ -4,7 +4,7 @@
   128,
   128
  ],
- "clean": "scripts/huscarl-big-clean.py (raw PixelLab frames in orig/; the files here are already in play order)",
+ "clean": "scripts/huscarl-crisp.py over orig/smooth/ (the approved frames, silhouettes identical, hard tones); those came from scripts/huscarl-big-clean.py and huscarl-back-light.py. Files are in play order",
  "clips": {
   "walk": {
    "dirs": [

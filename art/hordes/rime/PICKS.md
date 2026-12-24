@@ -70,4 +70,4 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   Let's see how that looks. The mammoth can stay big. And then just make it crispy."): `jarl/A-small.png` (side still; helm to belt 40 px to
   Aldric's 27, 1.45x; mammoth unchanged in size; `scripts/jarl-small.py`). Awaiting the owner's look BEFORE anything is animated. There is no
   Jarl on foot in the game. The front and back (`A-s`, `A-n`) still have the big man.
-- **Berserkers and huscarl crisper, moves kept** (owner, 2026-12-24): `scripts/crisp-frames.py`; berserkers done.
+- **Berserkers and huscarl crisper, moves kept** (owner, 2026-12-24): `scripts/crisp-frames.py`; berserkers and huscarl done, awaiting the owner's look.
