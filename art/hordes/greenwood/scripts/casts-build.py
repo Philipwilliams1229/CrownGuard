@@ -163,4 +163,4 @@ def necro():
         if v != "se": c["raise"] = [fix(f) for f in roll("cast/N2", "raise-" + v)]
         out.update(onwalk("necro", v, c, "cycle" if v == "se" else "mass", (30, 50), 1100))
     game("necro", out)
-warchief(); shaman(); necro()
+warchief(); shaman(); necro()   # then warchief-back-horn.py: his horn from behind
