@@ -14,8 +14,10 @@ import { SANDBOX } from "./sandbox.js";
 import { ENEMIES } from "./enemies.js";
 import { REALM } from "./maps.js";
 import { MECH } from "./zone-flags.js";
+import { tileX, tileY } from "./constants.js";
 // (zone IV: is there water for a sea monster on this board? engine/serpent.js)
 import { hasWater } from "../engine/serpent.js";
+import { TOTAL_LEN, airStart, nearestOnPath } from "../engine/path.js";   // (marchOut: when one group overtakes another)
 
 // A campaign level plays a stretch of its faction's WAR rather than the
 // whole thing: `{ from, to, count }` means "count waves, climbing from war-
@@ -117,7 +119,7 @@ export const CROWD_WEIGHT = {
   levy: 1, crossbow: 0.7, sergeant: 0.45, cavalier: 0.4, gryphon: 0.35, chaplain: 0.15, ram: 0, magister: 0, unseated: 0, unhorsed: 0, loosehorse: 0,
   skeleton: 1, ghoul: 0.9, bonearcher: 0.7, wraith: 0.3, wight: 0, ghast: 0.4, crypt: 0.35, gravecaller: 0, amalgam: 0.2,
   thrall: 1, huscarl: 0.45, rimeseer: 0.1, longship: 0,
-  berserker: 0.6, rimerider: 0.35, skald: 0.1, frostgiant: 0.1, icedrake: 0.6, rimejarl: 0, seaserpent: 0, kraken: 0, krakenarm: 0,
+  berserker: 0.6, rimerider: 0.35, skald: 0.1, frostgiant: 0.1, frostowl: 0.6, harpooner: 0.1, tusker: 0, rimejarl: 0, seaserpent: 0, kraken: 0, krakenarm: 0,
 };
 // A faction may swell less (`crowdScale` in factions.js): the Greenwood is
 // a horde and swells fully; the Iron Kingdom and the Hollow Court both swell
@@ -237,6 +239,53 @@ const shapeCompany = (spec, a) => {
   return out;
 };
 
+// A level's last wave brings its boss, or the chief's second in command with his own guard (`lieut` in its
+// window: { type, guard: [[type, count, gap], ...] }; art/briefs/mini-bosses.md). A written last wave may place the boss itself.
+const lastWave = (spec, w) => {
+  if (w !== WINDOW.count) return spec;
+  if (WINDOW.boss && !spec.some(([t]) => t === FACTION.endlessBoss)) spec = [...spec, [FACTION.endlessBoss, 1, 0, 1]];
+  if (WINDOW.lieut) spec = [...spec, ...WINDOW.lieut.guard.map(([t, n, gap]) => [t, n, gap, 1]), [WINDOW.lieut.type, 1, 0, 1]];
+  return spec;
+};
+
+// ---- WHO LEAVES WITH WHOM (hand-written waves only) ----
+// The marks between a written wave's groups (waves-greenwood.js: `,` follows on, `+` inside its column, `>` overtakes it
+// half way down this board's road, `|` after a lull, `~` by sea) become a clock and a gap for each group, ms from the horn, which
+// startWave (actions.js) reads as it does any `clock`.
+const LULL = 9000, MEET = 0.5;
+const raises = (t) => !!ENEMIES[t]?.raiseEvery;
+// `~` (the Rimewater, waves-rime.js): the group boards the wave's ONE longship (engine/rime.js), which grounds as the head of
+// the column before it comes half way down the road, or up to the beach if that is nearer: the line is struck from both ends
+// at once. A board with two beaches takes them turn about, wave by wave; one with none gets no landing.
+const marchOut = (spec, ov, w) => {
+  let lead = null, last = 400;      // the group others are placed by: { at, span, type }; and when the road is empty behind it
+  return spec.map((g) => {
+    const [type, count, gap] = g, how = lead ? g.how || "," : null, c = Object.assign(g.slice(), { how: g.how });
+    if (g.how === "~") {
+      const spots = landingSpots(), i = spots ? w % spots.length : -1; if (i < 0) return null;
+      const L = spots[i], beach = Array.isArray(L.at) ? nearestOnPath(tileX(L.at[0]), tileY(L.at[1])).dist : L.at * TOTAL_LEN;
+      const mid = Math.min(TOTAL_LEN * MEET, beach) * 1000;
+      c.landing = i; c.ship = FACTION.landingShip || "longship"; c.clock = Math.max(4000, Math.round((lead ? lead.at + mid / ENEMIES[lead.type].speed : mid / 72) - 6500));
+      return c;
+    }
+    if (how === "+") {              // from a quarter to three quarters of the way along the column
+      const n = Math.max(1, count - 1);
+      c.clock = Math.round(lead.at + lead.span * (count > 1 ? 0.25 : 0.45)); c[2] = Math.round(lead.span * 0.5 / n);
+      return c;
+    }
+    const span = (count - 1) * gap;
+    let at = 400;
+    if (how === ">") {              // the head of this group comes up with the middle of that one at MEET of the road
+      const D = TOTAL_LEN * MEET * 1000;
+      at = Math.max(lead.at + 600, lead.at + lead.span / 2 + D / ENEMIES[lead.type].speed - (ENEMIES[type].airline ? (TOTAL_LEN - airStart()) * MEET * 1000 : D) / ENEMIES[type].speed);   // (an owl flies the straight line: half of that)
+    } else if (how === "|") at = last + LULL;
+    else if (how === ",") at = raises(type) ? last + 900 : lead.at + lead.span * (1 - ((CROWD_WEIGHT[lead.type] ?? 0) >= 0.4 ? ov : 0)) + 900;
+    lead = { at, span, type }; last = Math.max(last, at + span);
+    c.clock = Math.round(at);
+    return c;
+  }).filter(Boolean);
+};
+
 // The single source of truth for "what does wave w hold?"
 // Free Play: the faction's script, then the Endless March.
 // A campaign level: its slice of the script — a level that runs past the
@@ -251,6 +300,13 @@ export const waveSpec = (w) => {
     const sp = archersAmid(gatherMore(escortOf(partyOf(raisersLast(shapeCompany(swell(dryLand(w <= scriptedWaves() ? FACTION.waves[a - 1] : genWave(w)), a), a)), a), a)));
     sp.overlap = overlap(a);
     return landingsOf(SANDBOX ? sandboxShape(sp) : sp, a, 1);
+  }
+  // a level may write every wave itself (`waves` in its window: waves-greenwood.js; owner, 2026-12-22): the heads
+  // are the real heads, so no swell, push or finale, and the line says who marches with whom (marchOut)
+  if (WINDOW.waves?.[w - 1]) {
+    const sp = marchOut(lastWave(dryLand(WINDOW.waves[w - 1]), w), overlap(a), w);
+    sp.overlap = overlap(a);
+    return sp;
   }
   // two waves of a level can land on the same war-wave; the later one comes
   // thicker, because the crowd reads the level's true (fractional) position
@@ -274,10 +330,7 @@ export const waveSpec = (w) => {
   // few waves, so a fresh purse never meets a full-grown horde on wave one
   spec = raisersLast(shapeCompany(openRamp(push(swell(spec, absWaveF(w), Math.min(1, 0.35 + 0.13 * (w - 1))), WINDOW.push), w), a));
   spec = archersAmid(gatherMore(escortOf(partyOf(spec, a), a)));
-  if (WINDOW.boss && w === WINDOW.count) spec = [...spec, [FACTION.endlessBoss, 1, 0, 1]];
-  // the chief's second in command leads a level's last wave with his own guard (`lieut` in its
-  // window: { type, guard: [[type, count, gap], ...] }; art/briefs/mini-bosses.md)
-  if (WINDOW.lieut && w === WINDOW.count) spec = [...spec, ...WINDOW.lieut.guard.map(([t, n, gap]) => [t, n, gap, 1]), [WINDOW.lieut.type, 1, 0, 1]];
+  spec = lastWave(spec, w);
   spec.overlap = overlap(a);
   return landingsOf(spec, a, Math.min(1, 0.35 + 0.13 * (w - 1)));
 };
@@ -510,7 +563,9 @@ const baseHpMult = (w) => {
   // A campaign level climbs more gently than the Endless March: the march
   // is meant to end, a level is meant to be held.
   // The horde grows by NUMBERS more than by hide (see the crowd, above).
-  if (WINDOW) return 1 + (a - 1) * 0.06 + past * past * 0.006;
+  // (`tough` in a level's window: its last wave is that much tougher again, eased in from its first. The Greenwood's
+  // early levels need it: by their second half a player has every hall he wants, and heads alone would flood the road)
+  if (WINDOW) return (1 + (a - 1) * 0.06 + past * past * 0.006) * (1 + ((WINDOW.tough || 1) - 1) * Math.min(1, (w - 1) / Math.max(1, WINDOW.count - 1)));
   // The march must end — but it was ending by arithmetic rather than by
   // anything the player could answer: at wave 85 the quadratic had outrun
   // every purse on the board. Eased so deep runs are decided by the board.

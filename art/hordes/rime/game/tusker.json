@@ -1,0 +1,42 @@
+{
+ "base": "art/hordes/rime/frames/tusker",
+ "note": "Game clips for the Rime Clans' new foes (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north.",
+ "clips": {
+  "walk": {
+   "dir": "crawl/south-east",
+   "ms": 1400,
+   "anchor": "cycle",
+   "ox": 59.0,
+   "oy": 104
+  },
+  "front": {
+   "dir": "crawl/south",
+   "ms": 1400,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "crawl/north",
+   "ms": 1400,
+   "anchor": "mass"
+  },
+  "attack": {
+   "dir": "tusk-blow/south-east",
+   "ms": 1400,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    8,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "ox": 59.0,
+   "oy": 98
+  }
+ }
+}

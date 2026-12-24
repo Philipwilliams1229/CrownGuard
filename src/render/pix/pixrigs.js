@@ -57,7 +57,6 @@ import * as skald from "./fig-skald.js";
 import * as rimejarl from "./fig-rimejarl.js";
 import * as rimerider from "./fig-rimerider.js";
 import * as frostgiant from "./fig-frostgiant.js";
-import * as icedrake from "./fig-icedrake.js";
 import * as mammoth from "./fig-mammoth.js";
 import * as seaserpent from "./fig-seaserpent.js";
 import * as risen from "./fig-risen.js";
@@ -103,6 +102,7 @@ import * as headnecro from "./fig-headnecro.js";
 import * as shieldmaiden from "./fig-shieldmaiden.js";
 import gw_goblin from "./newfoes/goblin.js";
 import gw_goblinBare from "./newfoes/goblinBare.js";
+import gw_slinger from "./newfoes/slinger.js";
 import gw_orc from "./newfoes/orc.js";
 import gw_armored from "./newfoes/armored.js";
 import gw_troll from "./newfoes/troll.js";
@@ -115,6 +115,7 @@ import gw_bat from "./newfoes/bat.js";
 import gw_boarMount from "./newfoes/boarMount.js";
 import ir_levy from "./newfoes/ir_levy.js";
 import ir_crossbow from "./newfoes/ir_crossbow.js";
+import ir_bombardier from "./newfoes/ir_bombardier.js";
 import ir_sergeant from "./newfoes/ir_sergeant.js";
 import ir_chaplain from "./newfoes/ir_chaplain.js";
 import ir_magister from "./newfoes/ir_magister.js";
@@ -192,6 +193,7 @@ export const PIX = {
   // (the shaman's chant: healCd runs down to each heal and is reset to healEvery)
   shaman: { fig: mk("shaman", shaman), atk: "attack", hit: 0.52, per: 2.4, legacy: [0, 4, 6, 7], fx: true, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 500, hold: 700 }] },
   // (the warchief's horn: summonCd, the same way)
+  slinger: { fig: mk("goblin", goblin), variant: "bare", atk: "attack", hit: 0.47, per: 3.05, legacy: [0, 4, 5, 6], fx: true },   // (no old figure of his own: the bare goblin)
   hobgoblin: { fig: mk("warchief", warchief), atk: "attack", hit: 0.54, per: 3.5, legacy: [0, 5, 7, 8], fx: true, casts: [{ clip: "horn", clock: "summonCd", every: "summonEvery", lead: 900, hold: 900 }] },
   wolf: { fig: mk("wolf", wolf), atk: "attack", hit: 0.52, per: 3.4, legacy: [0, 3, 4, 6], fx: true },
   boarrider: { fig: mk("boar", boar), atk: "attack", hit: 0.48, per: 2.9, legacy: [0, 3, 5, 6], fx: true },
@@ -223,6 +225,8 @@ export const PIX = {
   ghoul: { fig: mk("ghoul", ghoul), atk: "attack", hit: 0.54, per: 3.35, legacy: [0, 3, 5, 7], fx: false },
   ghast: { fig: mk("ghast", ghast), atk: "attack", hit: 0.54, per: 4.7, legacy: [0, 3, 5, 8], fx: true },
   // (his bell: summonCd runs down to each toll and is reset to summonEvery)
+  bonesetter: { fig: mk("gravecaller", gravecaller), atk: "strike", hit: 0.54, per: 3.8, legacy: [0, 4, 5, 7], fx: true },   // (placeholders: see OLD_HEROES)
+  widow: { fig: mk("gravecaller", gravecaller), atk: "strike", hit: 0.54, per: 3.8, legacy: [0, 4, 5, 7], fx: true },
   gravecaller: { fig: mk("gravecaller", gravecaller), atk: "strike", hit: 0.54, per: 3.8, legacy: [0, 4, 5, 7], fx: true, casts: [{ clip: "toll", clock: "summonCd", every: "summonEvery", lead: 900, hold: 900 }] },
   // (the Barrow Wight: a figure of its own inside fig-wraith.js, a third bigger with slower clips)
   wight: { fig: mk("wight", wraith.WIGHT), atk: "attack", hit: 0.56, legacy: [0, 3, 5, 7], fx: true },
@@ -247,7 +251,6 @@ export const PIX = {
   rimewolf: { fig: mk("rimerider", rimerider), variant: "loose", atk: "attack", hit: 0.5, per: 2.65, legacy: [0, 4, 6, 7], fx: true },
   frostgiant: { fig: mk("frostgiant", frostgiant), atk: "attack", hit: 0.5625, per: 3.8, legacy: [0, 5, 8, 10], fx: true },
   // (its frost breath is drawn, unused: the drake has no blow the engine plays)
-  icedrake: { fig: mk("icedrake", icedrake), atk: "attack", hit: 0.52, legacy: [0, 3, 5, 6], fx: false },
   // the Jarl on his war-mammoth (the boss), his frost song on the march
   rimejarl: { fig: mk("mammoth", mammoth), atk: "attack", hit: 0.5, per: 2.3, legacy: [0, 4, 7, 10], fx: true, casts: [{ clip: "song", clock: "freezeCd", every: "freezeEvery", lead: 800, hold: 900 }] },
   // the sea monsters (drawn at the waterline by rigs-rimebeasts.js drawSeaRig; seized victims
@@ -270,7 +273,7 @@ export const PIX = {
 // lead has checked it and added <name> to VIEWS_ON, gives each PIX entry drawn from that figure
 // its `views` (the board then shows its back walking up the screen, its face walking down).
 const VIEW_FILES = import.meta.glob("./fig-*-views.js", { eager: true });
-export const VIEWS_ON = new Set(["goblin", "shaman", "orc", "ironclad", "troll", "warchief", "necro", "halberdier", "blade", "knight", "archer", "captain", "storm", "friar", "thrall", "huscarl", "berserker", "rafter", "garrison", "squire", "paladin", "champion", "risen", "bonearcher", "ghoul", "ghast", "levy", "crossbow", "sergeant", "unhorsed", "boar", "wolfrider", "rimerider", "gravecaller", "hollowking", "amalgam", "crypt", "farmer", "errant", "errantbow", "fieldbow", "cavalier", "wolf", "rimeseer", "skald", "rimejarl", "frostgiant", "magister", "marshal", "chaplain", "mammoth", "dragon", "ram", "bat", "icedrake", "wraith", "wight", "gryphon"]);
+export const VIEWS_ON = new Set(["goblin", "shaman", "orc", "ironclad", "troll", "warchief", "necro", "halberdier", "blade", "knight", "archer", "captain", "storm", "friar", "thrall", "huscarl", "berserker", "rafter", "garrison", "squire", "paladin", "champion", "risen", "bonearcher", "ghoul", "ghast", "levy", "crossbow", "sergeant", "unhorsed", "boar", "wolfrider", "rimerider", "gravecaller", "hollowking", "amalgam", "crypt", "farmer", "errant", "errantbow", "fieldbow", "cavalier", "wolf", "rimeseer", "skald", "rimejarl", "frostgiant", "magister", "marshal", "chaplain", "mammoth", "dragon", "ram", "bat", "wraith", "wight", "gryphon"]);
 for (const d of Object.values(PIX)) {
   const name = d.fig.NAME, m = VIEWS_ON.has(name) && VIEW_FILES[`./fig-${name}-views.js`];
   if (m && m.FRONT && m.BACK) d.views = { front: m.FRONT, back: m.BACK };
@@ -305,15 +308,15 @@ export const hasPix = (type) => Object.prototype.hasOwnProperty.call(PIX, type);
 //   sky: Wren's Arrow Volley frames for the old sky sheet (full draw, loose, reach, nock)
 // An ability that takes the body over is asked for by name: sheet "clip:<name>", frame = 0..1 through it
 // (render/heroes/*.js `pose` gives `clip` / `p` beside the old sheet / frame; enemies.js picks by hasClip).
+const viewClips = (data, v) => Object.fromEntries([["walk", v], ...Object.keys(data.clips).filter((k) => k.endsWith("_" + v)).map((k) => [k.slice(0, -v.length - 1), k])]);
 const sheetHero = (name, data, o) => {
   // a clip named "<name>_front" / "<name>_back" (e.g. a cast seen from the front or behind) goes to that view as "<name>"
   const viewOnly = (k) => k === "front" || k === "back" || /_(front|back)$/.test(k);
   const side = Object.fromEntries(Object.keys(data.clips).filter((k) => !viewOnly(k)).map((k) => [k, k]));
-  const viewClips = (v) => Object.fromEntries([["walk", v], ...Object.keys(data.clips).filter((k) => k.endsWith("_" + v)).map((k) => [k.slice(0, -v.length - 1), k])]);
   if (o.sky) side.sky = o.skyClip;
   const d = { fig: sheetFig(name, data, { clips: side, nofx: o.nofx }), atk: o.atk || "attack", hit: o.hit, legacy: o.legacy, fx: true, sheet: true };
   if (o.sky) d.sky = o.sky;
-  d.views = { front: sheetFig(name + "-front", data, { clips: viewClips("front"), loop: ["walk"] }), back: sheetFig(name + "-back", data, { clips: viewClips("back"), loop: ["walk"] }) };
+  d.views = { front: sheetFig(name + "-front", data, { clips: viewClips(data, "front"), loop: ["walk"] }), back: sheetFig(name + "-back", data, { clips: viewClips(data, "back"), loop: ["walk"] }) };
   return d;
 };
 const NEW_HEROES = {
@@ -346,8 +349,8 @@ Object.assign(NEW_HEROES, {
 const sheetFoe = (name, data, o) => {
   const d = sheetHero(name, data, { hit: o.hit, legacy: o.legacy, atk: "attack" });
   // `shoots`: a foe archer who STANDS to shoot plays his shot, timed so the clip's loose is the engine's (enemies.js), and has
-  // it drawn from the front and behind too (the data's "shootFront" / "shootBack")
-  if (o.shoots) { d.shoots = true; d.shootOut = o.shootOut; const v = (w, s) => sheetFig(`${name}-${w}`, data, { clips: { walk: w, shoot: s, shootWalk: `shootWalk_${w}` }, loop: ["walk"] }); d.views = { front: v("front", "shootFront"), back: v("back", "shootBack") }; }
+  // it drawn from the front and behind too (the data's "shootFront" / "shootBack"), beside his other view clips ("shootWalk_front" ...)
+  if (o.shoots) { d.shoots = true; d.shootOut = o.shootOut; const v = (w, s) => sheetFig(`${name}-${w}`, data, { clips: { ...viewClips(data, w), shoot: s }, loop: ["walk"] }); d.views = { front: v("front", "shootFront"), back: v("back", "shootBack") }; }
   d.per = o.per; if (o.casts) d.casts = o.casts; if (o.fx === false) d.fx = false; if (o.eyes) d.eyes = o.eyes;
   for (const c of o.casts || []) d.fig.CLIPS[c.clip].loop = true;   // (marchSheet's casts are "loops" to the old clipFrame; enemies.js plays a `once` cast by its window)
   return d;
@@ -358,6 +361,9 @@ const blow = (h, n) => ({ hit: h / (n - 1), legacy: [0, Math.max(1, h - 2), h, M
 Object.assign(NEW_HEROES, {
   goblin: sheetFoe("gw-goblin", gw_goblin, { ...blow(5, 10), per: 3.5 }),
   goblinBare: sheetFoe("gw-goblinBare", gw_goblinBare, { ...blow(5, 10), per: 3.05 }),
+  // the slinger throws where he stands, or as he walks (`shoots`): the stone away at 0.6 of the clip (frame 6 of 11, 12 of 21) on the
+  // shot; his 1600 ms clip fills the time between shots. The new throws: art/hordes/greenwood/scripts/walkcast-slinger.py
+  slinger: sheetFoe("gw-slinger", gw_slinger, { ...blow(6, 11), per: 4.6, shoots: true }),
   orc: sheetFoe("gw-orc", gw_orc, { ...blow(5, 10), per: 4.8, eyes: { amber: true } }),   // redrawn big (~70 art px, 2026-12-23): stride scaled with him
   armored: sheetFoe("gw-armored", gw_armored, { ...blow(6, 9), per: 4.2, eyes: { amber: true } }),   // redrawn big (~69 art px, 2026-12-23)
   troll: sheetFoe("gw-troll", gw_troll, { ...blow(5, 10), per: 5.5, eyes: { amber: true } }),   // redrawn big (92 art px, 2026-12-23): his stride scaled with him
@@ -378,6 +384,8 @@ Object.assign(NEW_HEROES, {
 Object.assign(NEW_HEROES, {
   levy: sheetFoe("ir-levy", ir_levy, { ...blow(4, 6), per: 3.9 }),
   crossbow: sheetFoe("ir-crossbow", ir_crossbow, { ...blow(5, 12), per: 4.0, shoots: true }),
+  // the lob: the bomb is away at frame 8 of 13, on the engine's thump (engine/bombard.js; he never lobs while held)
+  bombardier: sheetFoe("ir-bombardier", ir_bombardier, { ...blow(4, 8), per: 3.5, casts: [{ clip: "lob", clock: "lobLeft", every: "lobEvery", when: "lobbing", lead: 900, hold: 500, once: true }] }),
   sergeant: sheetFoe("ir-sergeant", ir_sergeant, { ...blow(4, 8), per: 3.7 }),
   // the chant's peak (frame 5 of 12, a 1400 ms clip) lands on the heal
   chaplain: sheetFoe("ir-chaplain", ir_chaplain, { ...blow(4, 9), per: 3.5, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 636, hold: 764, once: true, walkOut: { side: 6, front: 4, back: 4 } }] }),
@@ -406,6 +414,8 @@ import hl_ghast from "./newfoes/hl_ghast.js";
 import hl_crypt from "./newfoes/hl_crypt.js";
 import hl_gravecaller from "./newfoes/hl_gravecaller.js";
 import hl_amalgam from "./newfoes/hl_amalgam.js";
+import hl_bonesetter from "./newfoes/hl_bonesetter.js";
+import hl_widow from "./newfoes/hl_widow.js";
 Object.assign(NEW_HEROES, {
   skeleton: sheetFoe("hl-skeleton", hl_skeleton, { ...blow(5, 10), per: 3.5 }),
   ghoul: sheetFoe("hl-ghoul", hl_ghoul, { ...blow(5, 8), per: 3.35 }),
@@ -416,15 +426,17 @@ Object.assign(NEW_HEROES, {
   crypt: sheetFoe("hl-crypt", hl_crypt, { ...blow(5, 12), per: 4.2 }),
   gravecaller: sheetFoe("hl-gravecaller", hl_gravecaller, { ...blow(6, 10), per: 3.8, casts: [{ clip: "toll", clock: "summonCd", every: "summonEvery", lead: 667, hold: 333, once: true }] }),
   amalgam: sheetFoe("hl-amalgam", hl_amalgam, { ...blow(7, 11), per: 3.4 }),
+  // (their casts run on court.js's own clocks: the thread comes taut at frame 9 of 13, the scream lands at 8 of 13)
+  bonesetter: sheetFoe("hl-bonesetter", hl_bonesetter, { ...blow(5, 12), per: 4.4, casts: [{ clip: "mend", clock: "mendLeft", every: "mendEvery", when: "mending", lead: 850, hold: 350, once: true }] }),
+  widow: sheetFoe("hl-widow", hl_widow, { ...blow(7, 12), per: 4.4, casts: [{ clip: "wail", clock: "wailLeft", every: "wailEvery", when: "wailing", lead: 900, hold: 500, once: true }] }),
 });
 // the Blood Moon's eye glow (bloodmoon.js eyeSprite): eyes only in the head, as small spots, never the yellow test
 // (else the Gravecaller's teal hood rim, the Crypt Warden's runes and the Ghast's sores glowed red)
-for (const k of ["skeleton", "ghoul", "bonearcher", "wraith", "wight", "ghast", "crypt", "gravecaller", "amalgam"]) NEW_HEROES[k].eyes = { top: 0.3, spot: 3, loose: false };
+for (const k of ["skeleton", "ghoul", "bonearcher", "wraith", "wight", "ghast", "crypt", "gravecaller", "amalgam", "bonesetter", "widow"]) NEW_HEROES[k].eyes = { top: 0.3, spot: 3, loose: false };
 // The Rime Clans redone with PixelLab (art/hordes/rime/PICKS.md): the same road (scripts/build-rime-horde.sh ->
 // ./newfoes/rm_<foe>.js, art/hordes/rime/game/*.json). The seer's shroud is up at frame 5 of 10 as the hall freezes. The
 // skald's chant has no engine clock, so it keeps one of the picture's own (`pace`: every so many ms, each man at his own
-// moment; no rule reads it). Left old: the ice drake (the owner is
-// taking it out of the game) and the Jarl until his design is picked.
+// moment; no rule reads it). Left old: the Jarl until his design is picked.
 import rm_thrall from "./newfoes/rm_thrall.js";
 import rm_rimeseer from "./newfoes/rm_rimeseer.js";
 import rm_skald from "./newfoes/rm_skald.js";
@@ -445,7 +457,21 @@ Object.assign(NEW_HEROES, {
   frostgiant: sheetFoe("rm-frostgiant", rm_frostgiant, { ...blow(6, 12), per: 3.8 }),
   rimewolf: sheetStill("rm-rimewolf", rm_rimewolf, 2.65),
 });
+// The Rime Clans' three new foes (owner, 2026-12-23; art/briefs/rime-new-foes.md; scripts/build-rime-horde.sh ->
+// ./newfoes/rm_<foe>.js). They have no old sculpt, so each is its own fallback. The harpooner's `cast` is throw and pull
+// in one clip: the iron leaves his hand at frame 4 of 11, on the engine's throw (update.js HAUL_WIND / HAUL_HOLD).
+import rm_harpooner from "./newfoes/rm_harpooner.js";
+import rm_tusker from "./newfoes/rm_tusker.js";
+import rm_frostowl from "./newfoes/rm_frostowl.js";
+Object.assign(NEW_HEROES, {
+  harpooner: sheetFoe("rm-harpooner", rm_harpooner, { ...blow(4, 8), per: 3.6, casts: [{ clip: "cast", clock: "rangedCd", every: "rangedRate", when: "aiming", lead: 700, hold: 1050, once: true }] }),
+  tusker: sheetFoe("rm-tusker", rm_tusker, { ...blow(5, 11), per: 3.4 }),
+  frostowl: sheetFoe("rm-frostowl", rm_frostowl, { ...blow(4, 8), fx: false }),
+});
+for (const k of ["harpooner", "tusker", "frostowl", "bombardier"]) PIX[k] = { ...NEW_HEROES[k] };
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
+// (foes with no old figure keep their own drawing with "New heroes" off: the gravecaller's would say the wrong thing)
+for (const k of ["bonesetter", "widow"]) OLD_HEROES[k] = { ...NEW_HEROES[k] };
 const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
 let heroStyle = null;
 const styleListeners = new Set();
@@ -472,7 +498,7 @@ const castClock = (c, e, tms) => (c.pace ? [c.pace - ((tms + (e.id || 0) * 977) 
 // how far through a `once` cast's window a marcher is (0..1), or -1 when it is not casting one
 export const castFrame = (type, e, tms = 0) => {
   for (const c of PIX[type].casts || []) {
-    if (!c.once) continue;
+    if (!c.once || (c.when && !e[c.when])) continue;
     const [cd, every] = castClock(c, e, tms);
     if (cd == null || !every || (e.silencedUntil || 0) > tms) continue;
     const L = Math.max(0, c.lead), T = L + c.hold;
@@ -483,6 +509,7 @@ export const castFrame = (type, e, tms = 0) => {
 };
 export const marchSheet = (type, e, tms = 0) => {
   for (const c of PIX[type].casts || []) {
+    if (c.when && !e[c.when]) continue;
     const [cd, every] = castClock(c, e, tms);
     if (cd == null || !every || (e.silencedUntil || 0) > tms) continue;
     if (cd <= c.lead || every - cd < c.hold) return c.clip;

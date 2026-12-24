@@ -18,7 +18,7 @@
       const R = await import("/src/render/rigs.js");
       const S = Number(q.get("scale")) || 6, NF = Number(q.get("frames")) || 4, TAG = q.get("tag") || "x";
       const SHEET = q.get("sheet") || "fight";
-      const types = (q.get("types") || "gryphon,bat,wraith,wight,icedrake").split(",").filter((t) => R.hasRig(t));
+      const types = (q.get("types") || "gryphon,bat,wraith,wight").split(",").filter((t) => R.hasRig(t));
       const cw = 64, ch = 60, road = "#b89a6c", grass = "#6f8f4a";
       // big: per type two rows (plain, netted) of NF frames; then a board-size strip (scale 1 and 2)
       const bigW = cw * NF * S, bigH = ch * S * 2 * types.length;

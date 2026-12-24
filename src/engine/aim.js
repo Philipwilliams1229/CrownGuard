@@ -7,7 +7,7 @@
 //          same aim whichever way it faces); clamped to +-70, drawn in steps of
 //          AIM_STEP so a figure bakes at most 15 aims.
 // Pure maths (safe in node and the sims).
-import { posAt, TOTAL_LEN } from "./path.js";
+import { foePos, posAt, TOTAL_LEN } from "./path.js";
 
 export const AIM_STEP = 10;
 export const AIM_MAX = 70;
@@ -59,11 +59,11 @@ export const leadPoint = (e, sx, sy, speed, tms) => {
   if (!moving(e, tms) || !(speed > 0)) return [e.x, e.y];
   const slow = Math.max(e.slowUntil > tms ? e.slowPct || 0 : 0, e.auraSlow || 0);
   const v = e.speed * (1 - slow);
-  const [bx, by] = posAt(e.dist);
+  const at = (d) => (e.airline ? foePos(e, d) : posAt(d)), [bx, by] = at(e.dist);
   let ax = e.x, ay = e.y;
   for (let i = 0; i < 2; i++) {
     const T = Math.hypot(ax - sx, ay - sy) / speed;
-    const [lx, ly] = posAt(Math.min(e.dist + v * T, TOTAL_LEN - 1));
+    const [lx, ly] = at(Math.min(e.dist + v * T, TOTAL_LEN - 1));
     ax = e.x + (lx - bx); ay = e.y + (ly - by);
   }
   return [ax, ay];

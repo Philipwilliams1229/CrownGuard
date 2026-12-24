@@ -121,7 +121,13 @@ const arrowShape = (A) => {
     return null;
   };
 };
-export const arrowSprite = (v, d) => memo(`ar|${v}|${d}`, () => {
+// a goblin slinger's stone (enemies.js `slinger`): a round grey pebble, a short pale streak
+const PEBBLE = hexes("#e6e2d6", "#a8a498", "#706c66");
+export const stoneSprite = (d) => memo(`st|${d}`, () => bakeRot(d, 16, (lx, ly, lit) => {
+  const dx = lx + 1.8, r = Math.hypot(dx, ly);
+  return r > 2.7 ? null : { c: PEBBLE[ly * lit > 0.7 ? 0 : ly * lit < -0.9 ? 2 : 1], o: 1 };
+}, [5, 10, hx("#e6e2d6"), 150]));
+export const arrowSprite = (v, d) => v === "stone" ? stoneSprite(d) : memo(`ar|${v}|${d}`, () => {
   const A = ARROWS[v] || ARROWS.plain;
   return bakeRot(d, A.len * PXS + 22, arrowShape(A), [A.len * PXS + 2, v === "big" ? 20 : 14, hx(A.streak), A.sa]);
 });

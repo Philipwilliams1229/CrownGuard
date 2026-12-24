@@ -69,3 +69,29 @@ export const drawPinnedChains = (ctx, g) => {
     } else e.pinAnchor = null;
   }
 };
+
+// ---- the Harpooner's rope (engine update.js throwRope; effect `rope` { foe, unit, caught }) ----
+// the iron flies hand to man in FLY ms with the line paying out behind it, then the line stands taut, the iron in him,
+// while he is dragged; a man the rope cannot move (a hero, a rider) only sees it fall slack
+const FLY = 140, ROPE = "#b9a27c", ROPE_LT = "#efe2c0", ROPE_DK = "rgba(38,28,24,0.55)";
+const line = (ctx, x0, y0, x1, y1, sag) => {
+  const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) * 2));
+  for (const [col, dy] of [[ROPE_DK, 0.5], [null, 0]]) for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    ctx.fillStyle = col || ((i >> 1) % 2 ? ROPE_LT : ROPE);
+    ctx.fillRect(Math.round((x0 + (x1 - x0) * t) * 2) / 2, Math.round((y0 + (y1 - y0) * t + sag * 4 * t * (1 - t) + dy) * 2) / 2, 0.5, 0.5);
+  }
+};
+export const drawRope = (ctx, fx) => {
+  const e = fx.foe, u = fx.unit;
+  if (!e || !u || e.dead) return;
+  const f = e.face < 0 ? -1 : 1, feet = e.y + (e.size || 17) * 0.55, age = fx.life - fx.ttl;
+  const hx = e.x + f * (age < FLY ? 14 : 9), hy = feet - (age < FLY ? 20 : 17);
+  const mx = u.x, my = u.y - 6, a = Math.atan2(my - hy, mx - hx);
+  if (age < FLY) {
+    const k = age / FLY, x = hx + (mx - hx) * k, y = hy + (my - hy) * k;
+    line(ctx, hx, hy, x, y, 2.5 * k);
+    drawStuckBolt(ctx, x, y, a);
+  } else if (fx.caught && u.state !== "dead") { line(ctx, hx, hy, mx, my, 0); drawStuckBolt(ctx, mx, my, a); }
+  else { ctx.save(); ctx.globalAlpha *= Math.max(0, fx.ttl / 160); line(ctx, hx, hy, mx - f * 6, u.y + 6, 5); ctx.restore(); }
+};

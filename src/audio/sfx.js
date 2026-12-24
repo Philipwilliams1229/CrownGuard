@@ -219,6 +219,8 @@ const LIB = {
 
   // the uncanny
   toll:      { ms: 500, fn: () => bell(311, 1.3, 0.2) },
+  // the Keening Widow draws breath and screams: a thin voice climbing for 0.9 s, breaking as it lands
+  keen:      { ms: 1500, fn: () => { tone({ type: "sine", f: 300, to: 880, dur: 0.95, gain: 0.09 }); tone({ type: "triangle", f: 304, to: 905, dur: 0.95, gain: 0.05 }); tone({ type: "sine", f: 1040, to: 520, dur: 0.6, gain: 0.1, delay: 0.9 }); tone({ type: "triangle", f: 1062, to: 498, dur: 0.6, gain: 0.06, delay: 0.9 }); noise({ dur: 0.5, gain: 0.05, type: "bandpass", from: 1800, to: 700, q: 3, delay: 0.9 }); } },
   raise:     { ms: 250, fn: () => { tone({ type: "sawtooth", f: 110, to: 330, dur: 0.3, gain: 0.08 }); tone({ type: "sine", f: 220, to: 440, dur: 0.3, gain: 0.06 }); } },
   plague:    { ms: 200, fn: () => { noise({ dur: 0.3, gain: 0.2, type: "bandpass", from: 700, to: 120, q: 3 }); tone({ type: "sine", f: 140, to: 55, dur: 0.26, gain: 0.2 }); } },
   chant:     { ms: 400, fn: () => { tone({ type: "sine", f: 523, dur: 0.18, gain: 0.08 }); tone({ type: "sine", f: 659, dur: 0.22, gain: 0.07, delay: 0.1 }); } },

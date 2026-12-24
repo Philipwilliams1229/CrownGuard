@@ -12,7 +12,7 @@ import { MILITIA, heroStats, heroXpFor, HERO_MAX_LEVEL, heroAbilities, HERO_RETI
 import { RIVER_ROUTE, riverRouteAt, seaRoute, seaDepthAt, underBridge, routeSpans, clearOfSpans, stationQ, patrolOf } from "../data/terrain.js";
 import { ENEMIES } from "../data/enemies.js";
 import { victoryWave, waveBonus } from "../data/waves.js";
-import { PTS, posAt, angleAt, lanePos, nearestOnPath, TOTAL_LEN } from "./path.js";
+import { PTS, posAt, angleAt, lanePos, foePos, airStart, nearestOnPath, TOTAL_LEN } from "./path.js";
 import { nextId } from "./ids.js";
 import { getStats, syncUnits, unitSlots, pickTarget, isPrey, pickPrey, orderFilter, archerLayout, isRising, coverMuster, knowHalls, COVER_CHASE, powderCrew, lowShield } from "./towers.js";
 import { dealDamage, releaseEnemy, startWave, pondAt, fieldHero } from "./actions.js";
@@ -23,6 +23,8 @@ import { layBands, bandSoldiers } from "./bandplay.js";
 // zone IV: landings, the frost shroud (fights = built and not frozen), weather
 import { rimeTick, seaborne } from "./rime.js";
 import { lieutTick } from "./lieutenants.js";
+import { courtTick, cowed } from "./court.js";
+import { bombardTick } from "./bombard.js";
 import { registerSeaTools, seaHold } from "./serpent.js";
 import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
@@ -100,7 +102,7 @@ const falconPick = (g, t, st, bird, birds, tms) => {
     // a FIRST strike only within the hall's circle (owner, 2026-11-09: marks
     // anywhere let the birds reach the whole board); the chase after it is
     // the bird's own prey (flyFalcons), which it follows anywhere
-    if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e)) continue;
+    if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e, st.range)) continue;
     let score = mode === "last" ? -e.dist : mode === "strong" ? e.hp : mode === "weak" ? -e.hp : e.dist;
     if (e.flying) score += 1e9;                                   // a falconer's bird takes the sky first
     if (birds.some((o) => o !== bird && o.preyId === e.id)) score -= 1e11;   // a sister's prey: only if nothing else
@@ -409,7 +411,7 @@ const logBlast = (g, lg, bx, by) => {
   for (const e of g.enemies) {
     const dd = Math.hypot(e.x - bx, e.y - by);
     if (e.dead || dd > lg.blast) continue;
-    queueHit(g, blastDelay(dd, lg.blast, 420), e, (v) => dealDamage(g, v, lg.blastDmg, "phys", false, false, lg.src));
+    queueHit(g, blastDelay(dd, lg.blast, 420), e, (v) => dealDamage(g, v, soak(v, lg.blastDmg), "phys", false, false, lg.src));
   }
 };
 
@@ -548,7 +550,7 @@ const fragVictim = (g, p, step) => {
 
 // a spike, a musket ball or a shard striking one body on its way through
 const pierceStrike = (g, p, e, tms) => {
-  dealDamage(g, e, p.dmg, p.dtype, false, false, p.src);
+  dealDamage(g, e, p.kind === "frag" ? soak(e, p.dmg) : p.dmg, p.dtype, false, false, p.src);
   p.hitIds.push(e.id);
   if (!e.dead && p.slow) { e.slowUntil = tms + p.slowDur; e.slowPct = Math.max(e.slowPct, p.slow); }
   // Dragon's Breath's hot shot (and its hot shards) set what they pass through alight
@@ -604,12 +606,19 @@ const breathe = (g, t, sdt, tms) => {
   }
   if (hit.length > SPLASH_CAP) { hit.sort((u, v) => u[0] - v[0]); hit.length = SPLASH_CAP; }
   for (const [, e] of hit) {
-    dealDamage(g, e, st.dmg * sdt, "magic", false, true, t.id);
+    dealDamage(g, e, scorch(e, st.dmg) * sdt, "magic", false, true, t.id);
     if (e.dead || !st.burn) continue;
     if (!(e.burnUntil > tms) || e.burnDps <= st.burn) { e.burnDps = st.burn; e.burnSrc = t.id; }
     e.burnUntil = Math.max(e.burnUntil || 0, tms + st.burnDur);
   }
 };
+
+// `blubber` (the Tusker, 0.4): the share of a blast's spread that gets through to him. A blow meant for him lands whole.
+const soak = (e, dmg) => dmg * (e.blubber || 1);
+// `fireBane` (the Rime Clans, 1.25): FIRE hurts these foes that much more: every burn, burning ground and lava, and the
+// magic blows that are fire themselves (fireballs, Dragonbreath, the Brazier Wheel's ring). A bomb, a burning stone or a
+// fireship's shot strikes as ever; only the burn it leaves is worse. A standing shield still stops all of it.
+const scorch = (e, dmg) => dmg * (e.fireBane || 1);
 
 const makeEnemy = (type, mult) => {
   const d = ENEMIES[type];
@@ -617,7 +626,7 @@ const makeEnemy = (type, mult) => {
   const v = d.variants ? d.variants[Math.floor(Math.random() * d.variants.length)] : null;
   return {
     id: nextId(), type, sprite: v ? v.sprite : null,
-    hp: d.hp * mult, maxHp: d.hp * mult, mult, dist: 0,
+    hp: d.hp * mult, maxHp: d.hp * mult, mult, dist: d.airline ? airStart() : 0, airline: !!d.airline, faint: d.faint || 0,
     speed: d.speed * (v?.speedMul || 1) * (SANDBOX ? SANDBOX.speedMul : 1), armor: d.armor, mres: d.mres || 0, trapBane: d.trapBane || 0, regen: d.regen || 0,
     // A foe's purse used to be fixed while its health inflated forever, so by
     // the eightieth wave you were paid a wave-one wage to kill a wave-eighty
@@ -633,6 +642,7 @@ const makeEnemy = (type, mult) => {
     flying: !!d.flying, haunts: !!d.haunts, holyOnly: !!d.holyOnly, raisesOnKill: !!d.raisesOnKill, swarms: d.swarms || 0, guard: d.guard || 0, guardMax: d.guard || 0, guardFlash: 0,
     roadBlock: d.roadBlock || 0, packRange: d.packRange || 0, capDist: Infinity,
     airAtk: d.airAtk || 0, airReach: d.airReach || 0, airFight: null, airOx: 0, airOy: 0,
+    heavy: !!d.heavy, blubber: d.blubber || 0, haul: d.haul || 0,
     immSlow: !!d.immSlow, immStun: !!d.immStun, crush: !!d.crush, crushDmg: d.crushDmg || 0, heroCrush: d.heroCrush || 0, mounted: !!d.mounted,
     trampleLeft: d.trample || 0, trampleMax: d.trample || 0, trampleEvery: d.trampleEvery || 0, trampleCd: null,
     rangedAtk: d.rangedAtk || 0, rangedRange: d.rangedRange || 0, rangedRate: d.rangedRate || 0, rangedCd: 0,
@@ -641,6 +651,7 @@ const makeEnemy = (type, mult) => {
     bannerSpeed: 0, bannerArmor: 0,
     // Hollow Court traits: bells that summon, bodies that split or burst
     summonEvery: d.summonEvery || 0, summonType: d.summonType || null, summonCount: d.summonCount || 0, summonAhead: !!d.summonAhead, summonAtStart: !!d.summonAtStart, summonHalt: d.summonHalt || null, summonCd: d.summonFirst ?? null,
+    setRange: d.setRange || 0, wailEvery: d.wailEvery || 0, wailRange: d.wailRange || 0,   // (the Bonesetter, the Keening Widow: court.js)
     reassemble: d.reassemble || 0, reformMs: d.reformMs || 2000, reforms: false,
     splitInto: d.splitInto || null, splitDrop: !!d.splitDrop, splitChance: d.splitChance ?? null, dropStun: d.dropStun || 650, splits: undefined, deathBurst: d.deathBurst || null, deathDone: false,
     // falconry marks and alchemical shred
@@ -659,7 +670,7 @@ const makeEnemy = (type, mult) => {
     freezeEvery: d.freezeEvery || 0, freezeRange: d.freezeRange || 0, freezeFor: d.freezeFor || 0, freezeFirst: d.freezeFirst ?? null, freezeCd: null,
     // the Rime Clans are cold-hardy (the Frost Altar's chill, nova freeze and
     // cold do nothing), and their sea monsters move by engine/serpent.js
-    frostProof: !!d.frostProof, sea: d.sea || null,
+    frostProof: !!d.frostProof, fireBane: d.fireBane || 1, sea: d.sea || null,
     // (the sea monsters are NEUTRAL hazards, and the serpent and kraken come
     // in submerged: serpent.js)
     neutral: !!d.sea, submerged: d.sea === "serpent" || d.sea === "kraken",
@@ -673,6 +684,7 @@ export const spawnAt = (g, type, mult, dist, tms) => {
   const u = makeEnemy(type, mult);
   u.dist = Math.max(0, dist);
   u.lane = pickLane(u.boss || !!u.roadBlock);
+  if (u.airline) { u.dist = Math.max(airStart(), u.dist); [u.x, u.y] = foePos(u, u.dist, u.lane); u.born = tms; g.enemies.push(u); return u; }
   const [px, py] = posAt(u.dist);
   const a = angleAt(u.dist);
   u.x = px + Math.cos(a + Math.PI / 2) * u.lane;
@@ -707,7 +719,7 @@ const splitBeams = (g, t, st, sdt, tms) => {
     let best = null;
     for (const e of g.enemies) {
       if (e.dead || held.has(e.id)) continue;
-      if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e)) continue;
+      if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e, st.range)) continue;
       if (!best || calm(best) > calm(e) || (calm(best) === calm(e) && e.hp > best.hp)) best = e;
     }
     if (!best) break;
@@ -807,6 +819,17 @@ const levelHero = (g, b) => {
 
 // how near a foe must come to a ranged hero to stop and fight her
 const RANGED_ENGAGE = 22;
+// A wraith (or wight) held by a man whose blows pass through it (`holyOnly`, enemies.js) slips his grip after SLIP_MS in all, and no
+// such man can hold it again: Sir Aldric's sword could never hurt one, its claws could never outpace his mending, and the two
+// stood there for ever, the wave never over (2026-12-22, found by the headless player). The claws' own 22 s limit (`clawLeft`),
+// for the held. Holy men and magic hold on as before, and nothing slips while its shield still stands.
+const SLIP_MS = 22000;
+const slips = (e, st) => !!e.holyOnly && !(e.guard > 0) && !st.magic && e.slipLeft <= 0;
+const slipping = (e, st, ms) => {
+  if (!e.holyOnly || e.guard > 0 || st.magic) return false;
+  e.slipLeft = (e.slipLeft ?? SLIP_MS) - ms;
+  return e.slipLeft <= 0;
+};
 const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
   b.units.forEach((u, i) => {
     // (wading in a flooded stretch of road he moves and shoots slower: weather.js)
@@ -825,6 +848,7 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     }
     if (u.hp <= 0) { killUnit(g, b, u); return; }
     if (u.downUntil > tms) { u.state = "rally"; return; }   // knocked flat by a ram (trample)
+    if (cowed(u, sdt, tms)) return;   // a Keening Widow's wail (court.js)
     const hx = slots[i][0], hy = slots[i][1];
     const dx = hx - u.x, dy = hy - u.y;
     const d = Math.hypot(dx, dy);
@@ -837,11 +861,12 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     {   // (every ranged band: a foe that walks up to a bowman fights him, as it would any soldier)
       let held = u.targetId ? g.enemies.find((e) => e.id === u.targetId && !e.dead && e.blockedBy === u.id) : null;
       if (held && Math.hypot(held.x - u.x, held.y - u.y) > RANGED_ENGAGE + 10) { releaseEnemy(g, held); held = null; }
+      if (held && slipping(held, st, sdtAll * 1000)) { releaseEnemy(g, held); held = null; }
       if (!held) {
         u.targetId = null;
         let bd2 = RANGED_ENGAGE;
         for (const e of g.enemies) {
-          if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.crush || e.roadBlock || !(e.atk > 0)) continue;
+          if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.crush || e.roadBlock || !(e.atk > 0) || slips(e, st)) continue;
           const dd = Math.hypot(e.x - u.x, e.y - u.y);
           if (dd < bd2) { bd2 = dd; held = e; }
         }
@@ -984,7 +1009,7 @@ const barricadePass = (g, e, stunned, sdt, tms) => {
     if (e.meleeCd <= 0) {
       e.meleeCd = e.atkRate;
       e.atkAnim = 200;
-      sg.hp -= e.atk;
+      sg.hp -= e.atk * (e.heavy ? 2 : 1);   // (a Tusker's weight behind his tusks)
       sg.hitAt = tms;
       const [bx, by] = lanePos(row.dist, sg.lane);
       g.effects.push({ type: "hit", x: bx, y: by - 6, ttl: 200 });
@@ -1178,6 +1203,37 @@ const rollOver = (g, ram, tms) => {
   }
 };
 
+// The Harpooner's rope (enemies.js `haul` { pull, ms, daze }): the throw is an ordinary ranged blow, but the point is
+// barbed, and a soldier it takes is dragged up to `pull` toward the thrower, letting go of whoever he held, and is
+// dazed a moment when it is over; then he walks back to his post. Never a hero, the Grand Champion, a rider, a man
+// braced at the gate, a boat or a blade of the Covert: those only take the blow. The thrower's death slackens the rope.
+const HAUL_WIND = 700, HAUL_HOLD = 1050, HAUL_FLY = 140;   // (his `cast` clip: arm back, the throw, the pull; pixrigs.js)
+const haulable = (h, u) => h.kind !== "hero" && h.kind !== "assassin" && h.kind !== "riverwatch" && !h.leaving && !u.seizedBy && !hostStats(h).giant && !hostStats(h).rider && !hostStats(h).brace;
+const throwRope = (g, e, u, host, tms) => {
+  const caught = haulable(host, u);
+  e.winding = false;
+  g.effects.push({ type: "rope", foe: e, unit: u, caught, x: e.x, y: e.y, ttl: caught ? HAUL_FLY + e.haul.ms : HAUL_FLY + 160, life: caught ? HAUL_FLY + e.haul.ms : HAUL_FLY + 160 });
+  if (!caught) return;
+  const dx = e.x - u.x, dy = e.y - u.y, d = Math.hypot(dx, dy) || 1, k = Math.min(e.haul.pull, Math.max(0, d - 16)) / d;
+  u.haul = { by: e, x0: u.x, y0: u.y, x1: u.x + dx * k, y1: u.y + dy * k, at: tms + HAUL_FLY, ms: e.haul.ms, daze: e.haul.daze };
+};
+const runHauls = (g, tms) => {
+  for (const h of unitHosts(g)) for (const u of h.units) {
+    const r = u.haul; if (!r) continue;
+    if (u.state === "dead" || r.by.dead) { u.haul = null; continue; }
+    if (tms < r.at) continue;
+    if (!r.on) {
+      r.on = true; g.hauls = (g.hauls || 0) + 1;
+      for (const o of g.enemies) if (o.blockedBy === u.id) releaseEnemy(g, o);
+      u.targetId = null; u.state = "rally"; u.downUntil = Math.max(u.downUntil || 0, r.at + r.ms + r.daze);
+      sfx.play("whistle");
+    }
+    const k = Math.min(1, (tms - r.at) / r.ms), s = k * k * (3 - 2 * k);
+    u.x = r.x0 + (r.x1 - r.x0) * s; u.y = r.y0 + (r.y1 - r.y0) * s;
+    if (k >= 1) { u.haul = null; g.effects.push({ type: "dust", x: u.x, y: u.y + 6, ttl: 380, r: 13 }); }
+  }
+};
+
 // One garrison's (or band's) fighters for one tick: respawn, hold the rally
 // point, seize a passing foe, walk to it, trade blows. Shared by the Knight
 // Garrison, the militia and the melee hero.
@@ -1212,10 +1268,13 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         if (u.seizedBy && seaHold(g, t, st, u, tms)) return;
         // knocked aside by a ram (below): down for RAM_KNOCK_MS
         if (u.downUntil > tms) { u.state = "rally"; return; }
+        // cowed by a Keening Widow's wail: he gives ground, holding no one (court.js)
+        if (cowed(u, sdt, tms)) return;
 
         let target = u.targetId ? g.enemies.find((e) => e.id === u.targetId && !e.dead) : null;
         // tight leash: knights break off quickly once a foe leaves the rally circle
         if (target && Math.hypot(target.x - t.rally.x, target.y - t.rally.y) > st.range + 12) { if (target.blockedBy === u.id) releaseEnemy(g, target); target = null; u.targetId = null; }
+        if (target && target.blockedBy === u.id && slipping(target, st, sdtAll * 1000)) { releaseEnemy(g, target); target = null; }
         if (!target && u.targetId) u.targetId = null;
         // A man who had no foe of his own and joined a comrade's fight (below)
         // leaves it the moment a free foe comes into reach: holding the road
@@ -1233,7 +1292,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
         if (!target) {
           let best = fightsDead ? freeRisen(g, t, st, tms) : null, bestDist = -1;
           if (!best) for (const e of g.enemies) {
-            if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.net) continue;
+            if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.net || slips(e, st)) continue;
             if (e.crush && u.flankOf === e.id && u.flankUntil > tms) continue;   // the ram that just trampled him: he takes its flank instead (below)
             if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && e.dist > bestDist) { bestDist = e.dist; best = e; }
           }
@@ -1428,6 +1487,9 @@ export function updateGame(g, dt) {
   tickWeather(g, sdt, tms);
   if (!g.paused) rimeTick(g, sdt, tms);
   if (!g.paused) lieutTick(g, sdt, tms);
+  if (!g.paused) runHauls(g, tms);
+  if (!g.paused) bombardTick(g, sdt, tms);   // (the Siege Bombardier, bombard.js)
+  if (!g.paused) courtTick(g, sdt, tms);   // (the Bonesetter and the Keening Widow, court.js)
   // who owns which id this frame — the damage ledger resolves through this
   g._towerById = new Map(g.towers.map((t) => [t.id, t]));
   if (g.bands) for (const b of g.bands) g._towerById.set(b.id, b);
@@ -1552,7 +1614,7 @@ export function updateGame(g, dt) {
               if (Math.hypot(e.x - u.x, e.y - u.y) > a.width) continue;
               u.dash.hit.push(e.id);
               dealDamage(g, e, a.dmg, "phys", false, false, b.id);
-              if (!e.dead && !e.boss) { e.dist = Math.max(0, e.dist - a.knock); releaseEnemy(g, e); }
+              if (!e.dead && !e.boss && !e.heavy) { e.dist = Math.max(0, e.dist - a.knock); releaseEnemy(g, e); }
               g.effects.push({ type: "hit", x: e.x, y: e.y - 6, ttl: 220 });
             }
             if (k === 1) { u.dash = null; u.state = "rally"; g.shake = Math.max(g.shake, 4); g.effects.push({ type: "dust", x: u.x, y: u.y + 6, ttl: 420, r: 26 }); }
@@ -1560,7 +1622,7 @@ export function updateGame(g, dt) {
           }
           // the newer heroes' own doings (engine/heroes/<key>.js); true skips the fighting
           const tick = heroHook(b.hero)?.tick;
-          if (tick && u.state !== "dead" && tick(g, b, u, sdt, tms)) continue;
+          if (tick && u.state !== "dead" && !(u.cowUntil > tms) && tick(g, b, u, sdt, tms)) continue;
         }
         const st = b.st;
         const n = st.count || 1;
@@ -1787,7 +1849,7 @@ export function updateGame(g, dt) {
           for (const e of g.enemies) {
             if (e.dead) continue;
             if (Math.hypot(e.x - t.x, e.y - t.y) > st.range) continue;
-            dealDamage(g, e, st.nova, "magic", false, false, t.id);
+            dealDamage(g, e, soak(e, st.nova), "magic", false, false, t.id);
             if (!e.dead && !e.frostProof) {   // (the blast lands; the freeze doesn't, on a cold-hardy foe)
               e.stunUntil = Math.max(e.stunUntil, tms + st.novaFreeze);
               // a freeze holds like a stun but LOOKS like ice (fx.js drawStatus)
@@ -2033,7 +2095,7 @@ export function updateGame(g, dt) {
         // a foe with `trapBane` (the siege ram: traps smash its wheels) takes
         // trap blows through its armor and that many times over
         const bane = e.trapBane || 0;
-        dealDamage(g, e, st.trapDmg * (full ? 1 : 0.6) * (bane || 1), "phys", !!bane, false, tr.byTower);
+        dealDamage(g, e, full ? st.trapDmg * (bane || 1) : soak(e, st.trapDmg * 0.6 * (bane || 1)), "phys", !!bane, false, tr.byTower);
         if (e.dead) continue;
         if (full && st.root && !e.boss) e.stunUntil = Math.max(e.stunUntil, tms + st.root);
         if (st.stunAll) e.stunUntil = Math.max(e.stunUntil, tms + st.stunAll);
@@ -2071,8 +2133,8 @@ export function updateGame(g, dt) {
       if (e.regen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.regen * sdt);
       // the blood moon mends the undead (engine/weather.js g.moonMend), never while they burn
       if (g.moonMend && e.hp < e.maxHp && !e.neutral && !(e.burnUntil > tms) && (e.revived || e.haunts || ENEMIES[e.type]?.faction === "hollow"))
-        e.hp = Math.min(e.maxHp, e.hp + e.maxHp * g.moonMend * sdt);
-      // Goblin Shaman: a rhythmic chant mends the WHOLE warband
+        e.hp = Math.min(e.maxHp, e.hp + e.maxHp * g.moonMend * (ENEMIES[e.type]?.moonMend ?? 1) * sdt);
+      // Goblin Shaman: a rhythmic chant mends the foes near him (the whole horde until 2026-12-22, owner)
       // Battle Chaplain: the same, but only for those near him, by a share of
       // each one's own health (capped, so a ram is not mended like a levy)
       if ((e.healAmt || e.healPct) && e.silencedUntil <= tms) {
@@ -2189,7 +2251,7 @@ export function updateGame(g, dt) {
       }
       if (e.burnUntil > tms) {
         // (WX.fire: the storm's rain douses every burn, weather.js)
-        dealDamage(g, e, e.burnDps * WX.fire * sdt, "magic", false, true, e.burnSrc);
+        dealDamage(g, e, scorch(e, e.burnDps) * WX.fire * sdt, "magic", false, true, e.burnSrc);
         // (and goes out faster in the rain: WX.burnOut)
         if (WX.burnOut > 1) e.burnUntil -= sdt * 1000 * (WX.burnOut - 1);
         // Wildheart Pyre / Hellburner: flames leap from burning foes to nearby unburned ones
@@ -2212,7 +2274,7 @@ export function updateGame(g, dt) {
           if (gr.kind === "plague" || (gr.kind === "fire" && e.flying)) continue;
           if (gr.until <= tms || Math.hypot(e.x - gr.x, e.y - gr.y) > gr.r) continue;
           if (gr.kind === "caltrops") { e.auraSlow = Math.max(e.auraSlow, gr.slowPct || 0.35); e.auraDrag = Math.max(e.auraDrag || 0, gr.slowPct || 0.35); continue; }
-          dealDamage(g, e, gr.dps * (gr.kind === "lava" || gr.kind === "fire" ? WX.fire : 1) * sdt, "magic", false, true, gr.src);
+          dealDamage(g, e, (gr.kind === "lava" || gr.kind === "fire" ? scorch(e, gr.dps) * WX.fire : gr.dps) * sdt, "magic", false, true, gr.src);
         }
       }
       if (e.dead) continue;
@@ -2258,7 +2320,7 @@ export function updateGame(g, dt) {
       const rising = e.riseAt !== undefined && tms - e.riseAt < e.riseMs;
       // the Warchief stops for his horn: he plants the banner, blows, takes it up again and marches on (`summonHalt`)
       const calling = e.summonHalt && e.silencedUntil <= tms && e.summonCd != null && (e.summonCd <= e.summonHalt[0] || e.summonEvery - e.summonCd < e.summonHalt[1]);
-      if (!stunned && !held && !standing && !waiting && !rising && !calling) {
+      if (!stunned && !held && !standing && !waiting && !rising && !calling && !(e.haltUntil > tms)) {
         const slow = (e.immSlow || e.guard > 0) ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0);
         // (WX: weather.js — a squall's flierSpeed, the storm's mud (foeSpeed: ground foes
         // only, never fliers or ships); 1 on a clear day)
@@ -2270,7 +2332,7 @@ export function updateGame(g, dt) {
         // (Stepping the centre line instead made inside lanes crawl.)
         // `stretch` is how much lane ground one unit of road holds here.
         let stretch = 1;
-        if (e.lane) {
+        if (e.lane && !e.airline) {
           const [x0, y0] = lanePos(e.dist, e.lane);
           const [x1, y1] = lanePos(Math.min(TOTAL_LEN, e.dist + 4), e.lane);
           if (e.dist + 4 <= TOTAL_LEN) stretch = Math.max(0.4, Math.min(2.5, Math.hypot(x1 - x0, y1 - y0) / 4));
@@ -2294,7 +2356,7 @@ export function updateGame(g, dt) {
         e.dist = Math.min(e.dist + (step * pace) / stretch, Math.max(e.capDist, e.dist));
       }
       if (g.barricades && g.barricades.length && !e.flying && !e.swimming && !rising) barricadePass(g, e, stunned, sdt, tms);
-      const [nx, ny, a] = lanePos(e.dist, e.lane);
+      const [nx, ny, a] = foePos(e, e.dist, e.lane);
       // the walk cycle follows the ground actually covered, so no foot slides
       if (e.px != null) e.gait = (e.gait || 0) + Math.hypot(nx - e.px, ny - e.py) / 14;
       e.px = nx; e.py = ny;
@@ -2320,7 +2382,7 @@ export function updateGame(g, dt) {
       if (e.rangedAtk && !stunned) {
         e.rangedCd -= sdt * 1000 * floodFoe(e);
         {
-          let mark = null, markTower = null, bd = e.rangedRange;
+          let mark = null, markTower = null, bd = e.rangedRange, grip = false;
           for (const t of unitHosts(g)) {
             const blade = t.kind === "assassin";
             for (const u of t.units) {
@@ -2329,7 +2391,10 @@ export function updateGame(g, dt) {
               // on its way, is no line to stand and shoot at
               if (u.state === "dead" || (blade && u.state !== "fighting")) continue;
               const d = Math.hypot(u.x - e.x, u.y - e.y);
-              if (d < bd && (!blade || nearestOnPath(u.x, u.y).d <= PATH_HALF)) { bd = d; mark = u; markTower = t; }
+              // (a harpooner looks first for a man who is holding someone, and never throws at one already roped)
+              if (e.haul && (d > e.rangedRange || u.haul)) continue;
+              const g1 = !!e.haul && haulable(t, u) && u.targetId != null && u.state === "fighting";
+              if ((e.haul && g1 !== grip ? g1 : d < bd) && (!blade || nearestOnPath(u.x, u.y).d <= PATH_HALF)) { bd = d; mark = u; markTower = t; grip = g1; }
             }
           }
           // ...but only while its company is still ahead of it (owner, 2026-11-27: the
@@ -2337,6 +2402,14 @@ export function updateGame(g, dt) {
           // dead); with no comrade on foot further down the road it marches on into
           // them, still shooting as it walks
           e.aiming = !!mark && frontOf(g, tms) > e.dist;
+          // the harpooner stands only for the throw and the pull, and walks with his company between throws; a mark
+          // that comes into reach with his arm ready still gives him his wind-up (the player's warning)
+          if (e.haul) {
+            if (mark && !e.blockedBy && e.rangedCd < HAUL_WIND && !e.winding) { e.rangedCd = HAUL_WIND; e.winding = true; }
+            if (!mark) e.winding = false;
+            e.aiming = !e.blockedBy && ((!!mark && e.rangedCd <= HAUL_WIND) || e.rangedRate - e.rangedCd < HAUL_HOLD);
+            if (e.blockedBy) mark = null;            // (with a man on him he has only the point of it: his blow, `atk`)
+          }
           // standing to shoot, the bow follows its mark between shots (e.aimDeg)
           if (mark) {
             e.markAt = tms;   // (for his picture only: render/enemies.js draws him shooting as he walks)
@@ -2351,7 +2424,8 @@ export function updateGame(g, dt) {
             const [qx, qy] = foeShotFrom(e);   // from the crossbow's nose / the bow hand
             const P = planShot(null, tms, foeFeet(e), e.face, foeKey(e), [qx, qy], 0, [mark.x, mark.y - 8], e._ar?.a);   // (aimed; `e.aimDeg` is what its figure holds)
             e.aimDeg = quantAim(e._ar?.a ?? P.deg);
-            g.effects.push({ type: "bolt", x: P.mx, y: P.my, tx: P.ax, ty: P.ay, ttl: 170, arrow: e.type === "bonearcher" ? "grave" : undefined });
+            if (e.haul) throwRope(g, e, mark, markTower, tms);
+            else g.effects.push({ type: "bolt", x: P.mx, y: P.my, tx: P.ax, ty: P.ay, ttl: 170, arrow: e.type === "bonearcher" ? "grave" : e.type === "slinger" ? "stone" : undefined });
             sfx.play("enemyBolt");
             if (mark.shield) {
               mark.shield = false; mark.shieldCd = 6500;
@@ -2438,7 +2512,8 @@ export function updateGame(g, dt) {
       // their reach is counted in STEPS ALONG THE ROAD back from the gate (owner, 2026-11-18), not a
       // circle round it, so a winding board gives no more than a straight one; every foe, fliers
       // too, walks by its road distance (lanePos(e.dist)); a river swimmer has none, so the straight line
-      const steps = (e) => (e.swimming ? Math.hypot(e.x - gx, e.y - gy) : TOTAL_LEN - e.dist);
+      // (a `faint` foe is made out from the wall, too, only at that share of its reach)
+      const steps = (e) => (e.swimming ? Math.hypot(e.x - gx, e.y - gy) : TOTAL_LEN - e.dist) / (e.faint || 1);
       g.castleCd = g.castleCd || { archers: 0, ballista: 0, shot: 0 };
       const cd = g.castleCd;
       const bows = workTier(g.castle, "archers", g.castleRanks);
@@ -2546,7 +2621,7 @@ export function updateGame(g, dt) {
           let best = null, bd = Infinity;
           for (const e of g.enemies) {
             if (e.dead || !e.flying || e.boss || e.neutral || e.net || e.netFree || isRising(e, tms)) continue;
-            const off = Math.min(...rows.map((r) => Math.abs(e.dist - r.dist)));
+            const off = Math.min(...rows.map((r) => { if (!e.airline) return Math.abs(e.dist - r.dist); const [rx, ry] = posAt(r.dist); return Math.hypot(e.x - rx, e.y - ry); }));   // (a flier off the road: as the crow flies)
             if (off <= mason.net.zone && off < bd) { bd = off; best = e; }
           }
           if (!best) cd.net = 0;
@@ -2713,7 +2788,7 @@ export function updateGame(g, dt) {
           const fr = st.fragReach || 40, mode = powderCrew(t)[0].aim || t.aim || "most";
           for (const e of g.enemies) {
             if (e.dead || !e.flying || e.neutral) continue;
-            if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e)) continue;
+            if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e, st.range)) continue;
             let score;
             if (mode === "most") {
               let crowd = 0;
@@ -2732,7 +2807,7 @@ export function updateGame(g, dt) {
           const mode = powderCrew(t)[0].aim || t.aim || "most";
           for (const e of g.enemies) {
             if (e.dead || e.flying) continue;
-            if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e)) continue;
+            if (Math.hypot(e.x - t.x, e.y - t.y) > st.range || !canSee(t, e, st.range)) continue;
             let score;
             if (mode === "most") {
               let crowd = 0;
@@ -2772,7 +2847,7 @@ export function updateGame(g, dt) {
         let far = null, farScore = -Infinity, farCracked = -1;
         for (const e of g.enemies) {
           if (e.dead) continue;
-          if (Math.hypot(e.x - t.x, e.y - t.y) > st.mRange || !canSee(t, e)) continue;
+          if (Math.hypot(e.x - t.x, e.y - t.y) > st.mRange || !canSee(t, e, st.mRange)) continue;
           const mode = powderCrew(t)[1].aim || t.aim || "first";   // (his own order, or the hall's)
           let score;
           if (mode === "most") {   // the thickest knot of foes in his reach
@@ -2874,7 +2949,7 @@ export function updateGame(g, dt) {
           // (a sea monster is the boats' quarry, even a serpent under the water: serpent.js)
           if (e.dead || (e.swimming && !e.ship && !e.sea) || (isRising(e, tms) && !e.submerged)) continue;
           const nr = nearOnRiver(e.x, e.y, e);
-          if (nr.d > st.range || !canSee(u, e)) continue;   // (fog / grave mist hide it from the boat, weather.js)
+          if (nr.d > st.range || !canSee(u, e, st.range)) continue;   // (fog / grave mist hide it from the boat, weather.js)
           // each skiff may carry her own order (u.aim); without one she follows the hall's
           const mode = u.aim || t.aim || "first";
           const score = mode === "last" ? -e.dist : mode === "strong" ? e.hp : mode === "weak" ? -e.hp : e.dist;
@@ -2912,7 +2987,7 @@ export function updateGame(g, dt) {
           for (const e2 of g.enemies) {
             if (e2.dead || e2 === mark || e2.flying) continue;
             if (Math.hypot(e2.x - mark.x, e2.y - mark.y) > st.splash) continue;
-            dealDamage(g, e2, st.dmg * 0.55, "phys", false, false, t.id);
+            dealDamage(g, e2, soak(e2, st.dmg * 0.55), "phys", false, false, t.id);
           }
         }
         // (the burst stays on the ground; a flier takes it only as the mark)
@@ -3050,7 +3125,7 @@ export function updateGame(g, dt) {
           for (const e of g.enemies) {
             if (e.dead) continue;
             // (a neutral sea monster only when it holds one of ours, or nothing else is there)
-            if (Math.hypot(e.x - t.x, e.y - t.y) <= st.range && canSee(t, e) && (!best || !!(best.neutral && !best.menacing) > !!(e.neutral && !e.menacing) || (!!(best.neutral && !best.menacing) === !!(e.neutral && !e.menacing) && e.hp > best.hp))) best = e;
+            if (Math.hypot(e.x - t.x, e.y - t.y) <= st.range && canSee(t, e, st.range) && (!best || !!(best.neutral && !best.menacing) > !!(e.neutral && !e.menacing) || (!!(best.neutral && !best.menacing) === !!(e.neutral && !e.menacing) && e.hp > best.hp))) best = e;
           }
           tgt = best;
           t.beamId = best ? best.id : null;
@@ -3174,7 +3249,7 @@ export function updateGame(g, dt) {
         const d0 = Math.hypot(target.x - t.x, target.y - t.y);
         const slowNow = Math.max(target.slowUntil > tms ? target.slowPct : 0, target.auraSlow || 0);
         const lead = Math.min(target.dist + target.speed * (1 - slowNow) * (d0 / rockSpeed) * 0.85, TOTAL_LEN - 1);
-        const [lx, ly] = posAt(lead);
+        const [lx, ly] = target.airline ? foePos(target, lead) : posAt(lead);
         const la = angleAt(lead);
         const ax = lx + Math.cos(la + Math.PI / 2) * target.lane;
         const ay = ly + Math.sin(la + Math.PI / 2) * target.lane;
@@ -3205,7 +3280,7 @@ export function updateGame(g, dt) {
             // the rings lick up at a wraith, which drifts low over the road
             if (e.dead || (e.flying && !(st.scorchHaunts && e.haunts))) continue;
             if (Math.hypot(e.x - t.x, e.y - t.y) > st.range) continue;
-            dealDamage(g, e, st.dmg, st.dtype, false, false, t.id);
+            dealDamage(g, e, scorch(e, soak(e, st.dmg)), st.dtype, false, false, t.id);
             if (!e.dead && st.burn) {
               e.burnUntil = tms + st.burnDur;
               e.burnDps = st.burn;
@@ -3340,7 +3415,7 @@ export function updateGame(g, dt) {
         // crushed first; nothing behind it is touched.
         let ram = null, ramAlong = Infinity;
         for (const e of g.enemies) {
-          if (e.dead || !e.roadBlock || e.flying) continue;
+          if (e.dead || !(e.roadBlock || e.heavy) || e.flying) continue;   // (`heavy`: the Tusker's bulk stops it as well)
           const dx = e.x - lg.x, dy = e.y - lg.y;
           const along = dx * Math.cos(lg.a) + dy * Math.sin(lg.a);
           const across = Math.abs(-dx * Math.sin(lg.a) + dy * Math.cos(lg.a));
@@ -3349,7 +3424,7 @@ export function updateGame(g, dt) {
           if (along < ramAlong) { ram = e; ramAlong = along; }
         }
         for (const e of g.enemies) {
-          if (e.dead || e.flying || e.roadBlock || lg.hitIds.includes(e.id)) continue;
+          if (e.dead || e.flying || e.roadBlock || e.heavy || lg.hitIds.includes(e.id)) continue;
           // distance from the enemy to the log's axle line, across its width.
           // The log reaches the whole road, all three lanes, however narrow it
           // is drawn: it takes its bearing from the centreline, and a foe in
@@ -3508,7 +3583,7 @@ export function updateGame(g, dt) {
           for (const [dd, e0] of hit) {
             queueHit(g, blastDelay(dd, p.splash, life), e0, (e) => {
               const tms = g.time * 1000;
-              dealDamage(g, e, p.dmg * (1 - 0.55 * (dd / p.splash)), p.dtype, p.pierce, false, p.src);
+              dealDamage(g, e, (p.burn && p.dtype === "magic" ? e.fireBane || 1 : 1) * (e.id === p.targetId ? 1 : e.blubber || 1) * p.dmg * (1 - 0.55 * (dd / p.splash)), p.dtype, p.pierce, false, p.src);
               if (e.dead) return;
               if (p.burn) { e.burnUntil = tms + p.burnDur; e.burnDps = p.burn; if (p.burnSpreads) e.burnSpread = true; }
               if (p.slow) { e.slowUntil = tms + p.slowDur; e.slowPct = p.slow; }
@@ -3560,14 +3635,14 @@ export function updateGame(g, dt) {
             // draws the stuck bolt and a light chain from it to e.pinAnchor while it holds
             if (p.pin && !target.dead && pinnable(target)) {
               target.pinUntil = Math.max(target.pinUntil || 0, tms + p.pin);
-              const [ax, ay] = lanePos(Math.max(0, target.dist - 32), target.lane || 0);
+              const [ax, ay] = foePos(target, Math.max(0, target.dist - 32), target.lane || 0);
               target.pinAnchor = [ax, ay + (target.flying ? 10 : 2)];
               target.pinAt = tms;
               target.pinAng = Math.atan2(p.ty - (p.oy ?? p.ty), p.tx - (p.ox ?? p.tx));   // (the bolt stays in it at the angle it flew)
               g.effects.push({ type: "dust", x: ax, y: ay + 2, ttl: 300, r: 8 });
             }
             // a Court Wizard's orb (tier 4) throws its mark back down the road: never a boss or a ram
-            if (p.push && !target.dead && !target.boss && !target.roadBlock && !target.crush && !target.swimming) {
+            if (p.push && !target.dead && !target.boss && !target.roadBlock && !target.crush && !target.heavy && !target.swimming) {
               releaseEnemy(g, target);
               target.dist = Math.max(0, target.dist - p.push);
               g.effects.push({ type: "dust", x: target.x, y: target.y + 4, ttl: 300, r: 12 });

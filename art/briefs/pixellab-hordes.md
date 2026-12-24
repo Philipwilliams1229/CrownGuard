@@ -72,7 +72,7 @@ small detail (scars, rivets, separate fur locks), and compare it with Aldric at 
 - Example (branch `claude/hordes-rime`): `art/hordes/rime/big/frostgiant-pick.png` (smooth), `frostgiant-7.png` (crisp).
 
 **The ice drake is OUT of the game** (owner, 2026-12-23: "ice drake is being removed form the game"): don't draw, animate or offer it. The
-Frost Owl has its place on the balance branch (`claude/gifted-newton-bfumzj`); main drops it when that branch is merged.
+Frost Owl has its place on the balance branch (`claude/gifted-newton-bfumzj`); merged to main 2026-12-24, so the drake is gone.
 
 **One finish for every foe** (owner, 2026-12-23/24: "I wonder if the enemies above got too high def, as they got sized up"; of the huscarl:
 "make it 'crispier' like the other big foes? Looks like he's part of a different game next to aldric"; the berserkers too, "I really love
@@ -554,3 +554,5 @@ Five Opus artists, about 280 generations. Brief `art/hordes/hollow/anim-round2.m
 Iron redraws (Magister C, Crossbowman A, Levy B, Sergeant t2, Unseated t3), the big Grave Amalgam (knuckle walk `north5-low`; `north5` kept) and the new
 foes with the balance branch. Out: the Jarl, the Hollow King, the Lord Marshal (saved for the boss sheet), the parked Houndmaster, raft goblin and dragon,
 and the Burrower (the owner decides how he arrives).
+
+**The new foes and the balance update went live 2026-12-24** (owner: "And yes push the balance update as well"). The Frost Giant keeps his far leg as it is (owner, same day: "Yeah your frost giant is good"): PixelLab's leg in `art/hordes/rime/leg/` stays unused.
