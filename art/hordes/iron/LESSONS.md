@@ -115,3 +115,6 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
   in as the guide, only the masked pixels pasted back. Drawing BLANK under a mask failed for the Magister's hand and the Sergeant's
   shield (no hand, no rim, a new design each frame); it worked for the Levy's tower and the Crossbowman's arm. PixelLab still varies a part
   by a pixel from frame to frame: carry one of its drawings to the frames that hold it the same way.
+- **The five redraws are in the game** (owner, 2026-12-24, relayed: "get everything into the game! Except the bosses"): Magister C, Crossbowman
+  a, Levy b, Sergeant t2, Unseated Knight t3. `game/<foe>.json` points at `frames/<foe>/pl/<take>/`; the frames before them are untouched in
+  the ordinary folders (the `pl-*.py` scripts read those as their base), so going back is only the `dir` lines and a rebuild.
