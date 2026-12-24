@@ -82,7 +82,8 @@ berserkers (32 / 37), re-shaded frame by frame, never re-animated. The Rime Seer
 big foe now. Measure with `scripts/crisp-measure.py game=<game json>` (every clip). Over ~22 on a big foe reads soft beside Aldric. Being done
 before the owner reaches them: ghast, amalgam, gravecaller, Keening Widow (40). Soft but already APPROVED, so nothing changes until the owner
 says so: riderless boar 39, boar rider 31, dire wolf 28, Ironclad 28, siege ram 28, cavalier's horse 26, gryphon's side view 29.
-**How:** the approved frames themselves, by script, never re-animated: silhouette identical frame for frame, 3-4 hard-edged tones a material in
+**How:** `scripts/crisp-frames.py game=<game json> out=<dir>` (its header has the dials), then hand-fix faces and small bright marks. The approved
+frames themselves, never re-animated or redrawn: silhouette identical frame for frame, 3-4 hard-edged tones a material in
 clean clusters, tones staying on the same patch from frame to frame (no shimmer), the outline kept.
 
 **Casts on the march** (owner, 2026-12-23, of the Goblin Shaman: "keep him walking while he does his chant ... a stopped version for
