@@ -392,5 +392,5 @@ turned down; the 1.2x notes under "Merging Iron and Hollow" no longer apply (no 
 **Siege Bombardier: number 1 picked** (owner, 2026-12-24): `art/hordes/iron/pass5/bombardier-1.png` on the balance branch, which animates him. **The Houndmaster is parked** (owner, same day: "Idk if I'm gonna use it"): don't draw or build him unasked.
 
 **PixelLab draws the bodies, we only clean** (owner, 2026-12-24, on the Amalgam's hand-drawn fists from behind: "Homie are
-you doing these or is pixel lab"): arms, hands, faces and capes in motion come from PixelLab (a redrawn or inpainted still, an edited
+you doing these or is pixel lab", then "Yeah let's use pixel lab always lol"; every session has the rule): arms, hands, faces and capes in motion come from PixelLab (a redrawn or inpainted still, an edited
 key pose, then its own animation between them); hand work is for loose pixels, colours, anchors and joins. Say on the sheet when a part is ours.
