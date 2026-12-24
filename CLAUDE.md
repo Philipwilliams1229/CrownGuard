@@ -14,6 +14,11 @@ https://philipwilliams1229.github.io/CrownGuard/ (GitHub Pages, ~1 minute).
 - `art/DESIGN-BRIEF.md` / `art/GEMINI-PROMPTS.md` — sprite sizes and prompts
   if AI-painted images are ever used.
 
+## PixelLab draws the figures (2026-12-24, owner: "Yeah let's use pixel lab always lol")
+
+Every foe's and hero's drawing and animation is PixelLab's. Hands and scripts only clean up: loose pixels, colours, anchors, joins. (They had spotted
+hand-drawn hands on a Hollowfen foe.) If PixelLab will not give a pose, try again or show the owner without it; don't paint it.
+
 ## Say a level's number (2026-12-23, owner: "when the sessions tell me in which level things are, that they include the number")
 
 Whenever you name a level to the owner (chat, reports, pages, handovers), give its number in its area, 1 to 15: "Frostmere

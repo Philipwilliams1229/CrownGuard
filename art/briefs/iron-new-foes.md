@@ -42,6 +42,7 @@ Field Guide): he marches only once the owner has seen his numbers; then write hi
   `game/bombardier.json`. Walk 900 ms; `lob` 13 frames, 1400 ms, the same beats in all three views, the bomb away at frame 8; `attack` the shove. The side walk plays PixelLab's
   one good step twice (it always shortened the near leg's), so the same leg leads each time: hard to see under the apron, but it is so. In the lob the two small sparks of the
   lit fuse and the kick (2 px down over planted boots) are painted by the script; PixelLab's own reach for the next bomb turned him to face us or grew an arm, so he does not reach.
+- The flying bomb is drawn by script, against the owner's later rule (PixelLab draws everything): have PixelLab remake it once they have said yes to him.
 - Rules: `src/engine/bombard.js` (its header); the bomb, its shadow and the ring: `src/render/bombs.js`; look at it with `bombard-lab.html`.
 
 ## Houndmaster: the leash
