@@ -345,6 +345,9 @@ Object.assign(NEW_HEROES, {
 // goblin and the dragon. The riderless boar (boarMount, its death crumble) is the boar rider's boar with the rider painted out.
 const sheetFoe = (name, data, o) => {
   const d = sheetHero(name, data, { hit: o.hit, legacy: o.legacy, atk: "attack" });
+  // `shoots`: a foe archer who STANDS to shoot plays his shot, timed so the clip's loose is the engine's (enemies.js), and has
+  // it drawn from the front and behind too (the data's "shootFront" / "shootBack")
+  if (o.shoots) { d.shoots = true; d.shootOut = o.shootOut; const v = (w, s) => sheetFig(`${name}-${w}`, data, { clips: { walk: w, shoot: s, shootWalk: `shootWalk_${w}` }, loop: ["walk"] }); d.views = { front: v("front", "shootFront"), back: v("back", "shootBack") }; }
   d.per = o.per; if (o.casts) d.casts = o.casts; if (o.fx === false) d.fx = false; if (o.eyes) d.eyes = o.eyes;
   for (const c of o.casts || []) d.fig.CLIPS[c.clip].loop = true;   // (marchSheet's casts are "loops" to the old clipFrame; enemies.js plays a `once` cast by its window)
   return d;
@@ -374,12 +377,12 @@ Object.assign(NEW_HEROES, {
 // walking up and down too. The chaplain's chant and the magister's ward play once over their window like the shaman's.
 Object.assign(NEW_HEROES, {
   levy: sheetFoe("ir-levy", ir_levy, { ...blow(4, 6), per: 3.9 }),
-  crossbow: sheetFoe("ir-crossbow", ir_crossbow, { ...blow(5, 12), per: 4.0 }),
+  crossbow: sheetFoe("ir-crossbow", ir_crossbow, { ...blow(5, 12), per: 4.0, shoots: true }),
   sergeant: sheetFoe("ir-sergeant", ir_sergeant, { ...blow(4, 8), per: 3.7 }),
   // the chant's peak (frame 5 of 12, a 1400 ms clip) lands on the heal
-  chaplain: sheetFoe("ir-chaplain", ir_chaplain, { ...blow(4, 9), per: 3.5, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 636, hold: 764, once: true }] }),
+  chaplain: sheetFoe("ir-chaplain", ir_chaplain, { ...blow(4, 9), per: 3.5, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 636, hold: 764, once: true, walkOut: { side: 6, front: 4, back: 4 } }] }),
   // the ward: staff raised high at frame 4 of 11 (1300 ms) on the shield
-  magister: sheetFoe("ir-magister", ir_magister, { ...blow(4, 10), per: 3.15, casts: [{ clip: "ward", clock: "wardCd", every: "wardEvery", lead: 520, hold: 780, once: true }] }),
+  magister: sheetFoe("ir-magister", ir_magister, { ...blow(4, 10), per: 3.15, casts: [{ clip: "ward", clock: "wardCd", every: "wardEvery", lead: 520, hold: 780, once: true, walkOut: { side: 4, front: 4, back: 4 } }] }),
   unhorsed: sheetFoe("ir-unhorsed", ir_unhorsed, { ...blow(5, 10), per: 3.4 }),
   unseated: sheetFoe("ir-unseated", ir_unseated, { ...blow(5, 10), per: 3.6 }),
   cavalier: sheetFoe("ir-cavalier", ir_cavalier, { ...blow(5, 12), per: 4.25 }),
@@ -406,12 +409,14 @@ import hl_amalgam from "./newfoes/hl_amalgam.js";
 Object.assign(NEW_HEROES, {
   skeleton: sheetFoe("hl-skeleton", hl_skeleton, { ...blow(5, 10), per: 3.5 }),
   ghoul: sheetFoe("hl-ghoul", hl_ghoul, { ...blow(5, 8), per: 3.35 }),
-  bonearcher: sheetFoe("hl-bonearcher", hl_bonearcher, { ...blow(7, 12), per: 3.7 }),
+  bonearcher: sheetFoe("hl-bonearcher", hl_bonearcher, { ...blow(7, 12), per: 3.7, shoots: true, shootOut: { side: 4, front: 4, back: 4 } }),
   wraith: sheetFoe("hl-wraith", hl_wraith, { ...blow(6, 12) }),
   wight: sheetFoe("hl-wight", hl_wight, { ...blow(5, 12) }),
-  ghast: sheetFoe("hl-ghast", hl_ghast, { ...blow(3, 12), per: 4.7 }),
-  crypt: sheetFoe("hl-crypt", hl_crypt, { ...blow(6, 12), per: 3.2 }),
+  ghast: sheetFoe("hl-ghast", hl_ghast, { ...blow(7, 11), per: 5.6 }),
+  crypt: sheetFoe("hl-crypt", hl_crypt, { ...blow(5, 12), per: 4.2 }),
   gravecaller: sheetFoe("hl-gravecaller", hl_gravecaller, { ...blow(6, 10), per: 3.8, casts: [{ clip: "toll", clock: "summonCd", every: "summonEvery", lead: 667, hold: 333, once: true }] }),
+  // (his first, smaller drawing until the owner has approved the big one's back view; the big one: build-hollow-horde.sh, then
+  // { ...blow(7, 11), per: 3.4 })
   amalgam: sheetFoe("hl-amalgam", hl_amalgam, { ...blow(5, 12), per: 2.8 }),
 });
 // the Blood Moon's eye glow (bloodmoon.js eyeSprite): eyes only in the head, as small spots, never the yellow test
@@ -507,7 +512,7 @@ const clipFrame = (d, sheet, frame) => {
 // the baked frame record (bake.js) for what the game asked; left: the figure faces left
 // `aim` (degrees in the figure's own frame, engine/aim.js) turns a shooter's bow or gun to its mark: the
 // figure reads it as "<variant>@<deg>" (art/briefs/aim-contract.md); only the shooting clip takes it
-export const isViewSheet = (sheet) => sheet === "walkFront" || sheet === "walkBack" || sheet === "spinFront" || sheet === "spinBack" || (typeof sheet === "string" && (sheet.startsWith("clipFront:") || sheet.startsWith("clipBack:")));
+export const isViewSheet = (sheet) => sheet === "walkFront" || sheet === "walkBack" || sheet === "spinFront" || sheet === "spinBack" || sheet === "shootFront" || sheet === "shootBack" || (typeof sheet === "string" && (sheet.startsWith("clipFront:") || sheet.startsWith("clipBack:")));
 export const pixRec = (type, sheet, frame, left = false, aim = 0) => {
   const d = PIX[type];
   warmType(type);
@@ -519,12 +524,14 @@ export const pixRec = (type, sheet, frame, left = false, aim = 0) => {
   }
   // the front / back views: their own figure, the walk in step with the side one, never mirrored
   if (isViewSheet(sheet) && d.views) {
-    const vf = sheet === "walkFront" || sheet === "spinFront" || String(sheet).startsWith("clipFront:") ? d.views.front : d.views.back;
+    const vf = sheet === "walkFront" || sheet === "spinFront" || sheet === "shootFront" || String(sheet).startsWith("clipFront:") ? d.views.front : d.views.back;
     // Hale's whirlwind from the front / behind: the view's own "spin" frames (frame i), else its stance
     if (sheet === "spinFront" || sheet === "spinBack") {
       const sc = vf.CLIPS.spin;
       return sc ? bakeFrame(vf, "spin", ((typeof frame === "number" ? frame : 0) | 0) % sc.n, { flip: false, variant: d.variant }) : bakeFrame(vf, "walk", 0, { flip: false, variant: d.variant });
     }
+    // an archer standing to shoot up or down the screen (`shoots`): the view's own shot, by phase
+    if ((sheet === "shootFront" || sheet === "shootBack") && vf.CLIPS.shoot) { const sc = vf.CLIPS.shoot; return bakeFrame(vf, "shoot", Math.max(0, Math.min(sc.n - 1, Math.round((+frame || 0) * (sc.n - 1)))), { flip: false, variant: d.variant }); }
     const c = vf.CLIPS.walk;
     const f = Math.floor((((typeof frame === "number" ? frame : 0) / 4) % 1 + 1) % 1 * c.n) % c.n;
     return bakeFrame(vf, "walk", f, { flip: false, variant: d.variant });

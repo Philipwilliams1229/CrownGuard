@@ -1,0 +1,45 @@
+{
+ "king-1": {
+  "job": "f904b5ff-8c45-418b-9cf3-4fdc49614313",
+  "raw": "raw-1.png",
+  "tool": "edit_image_pro_flash",
+  "cost": 6,
+  "crown_to_sole": 90,
+  "note": "from raw-0 with king-A's sword at its own size; then palette snap; face, heart, fists set by hand"
+ },
+ "king-2": {
+  "job": "7cb146c7-28d8-40cc-be08-6f58381db355",
+  "raw": "raw-2.png",
+  "tool": "edit_image_pro_flash",
+  "cost": 6,
+  "crown_to_sole": 90,
+  "note": "from raw-0, shorter broad blade; same finish"
+ },
+ "raw-0": {
+  "job": "366b1bce-1796-4c4f-a7c5-d7bf655f9185",
+  "cost": 6,
+  "note": "first redraw at 90 px over a layout of king-B + king-A's sword"
+ },
+ "unused": {
+  "job": "210ed6d1-1299-439e-b7b8-61992b6c26b9",
+  "cost": 6,
+  "note": "full-size (119 px) version"
+ },
+ "king-3": {
+  "from": "king-1, by hand",
+  "cost": 0,
+  "note": "picked: face, crown, fists, far arm, tarnished gold"
+ },
+ "king-front": {
+  "job": "09a961c2-5fc4-45fc-8253-5cc7746f2be8",
+  "tool": "edit_image_pro_flash on king-3",
+  "cost": 6,
+  "note": "king-3's own sword; head, heart, folds by hand"
+ },
+ "king-back": {
+  "job": "772b448d-8211-4312-89d8-d37c127320a6",
+  "tool": "edit_image_pro_flash on king-3 mirrored",
+  "cost": 6,
+  "note": "king-3's own sword mirrored; crown, skull, fur by hand"
+ }
+}

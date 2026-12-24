@@ -31,7 +31,7 @@
  },
  "crypt": {
   "name": "Crypt Warden",
-  "does": "Slow and armoured. Its sarcophagus lid is two shield pips: the first two physical blows glance off, magic and fire do nothing while they stand, and its plate turns about half of what follows. Hits hard.",
+  "does": "Slow and armoured. He starts behind two shield pips: the first two physical blows glance off, magic and fire do nothing while they stand, and his plate turns about half of what follows. Hits hard.",
   "weak": "front and back walks hardly step (the body sways, the hammer swings); the hammer picked up a teal gem; the side walk's last frame lifts a leg, so the loop hitches."
  },
  "gravecaller": {

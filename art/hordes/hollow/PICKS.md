@@ -50,3 +50,7 @@ blue, cyan or gold glows. Not royal blue with gold (the player's colours).
 Several are edited pictures, not the PixelLab character's own rotation: before animating, each needs a character made from
 its picture (the Greenwood lesson: `create_character_pro_flash` with `first_frame_url` takes it as SOUTH, so make it from
 a front view or take its turn as the side) or the edit repeated on every frame by its script.
+
+## The Hollow King (first look, 2026-12-23): awaiting the owner's pick
+`pass1/king-A.png` (today's king, restyled) | `pass1/king-B.png` (buried in his armour); ids in `ids-king.json`; private Artifact
+"Crownguard: the Hollow King (first look)" (slug ed5946c9-ca04-4f88-b65d-dd54225945d1; `page.py notes=notes-king.json`).

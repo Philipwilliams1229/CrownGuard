@@ -1,0 +1,95 @@
+{
+ "character_id": "5527f69a-d6b4-4782-84ff-4cd011a8ace2",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1100,
+   "group": "a9433feb-dd33-433d-a4f0-55b618c81684",
+   "count": 13,
+   "note": "pixminimax, 12 frames, two steps a loop",
+   "frames": {
+    "south-east": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "south": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "north": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ]
+   }
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "a4289b6d-5813-4bcc-8a45-92353184053e",
+   "count": 13,
+   "hit": 5,
+   "note": "the needle hooked down; a first try (1800001f) grew a second blade and a slash across the picture"
+  },
+  "mend": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1200,
+   "group": "2f61907c-37da-41dc-a06f-8f178a429798",
+   "count": 13,
+   "draw": 9,
+   "note": "stoops to the ground, draws the thread up; frame 9 = the thread pulled taut. South and north: the same PixelLab group, retimed to the side's beats and mended by scripts/walkcast-bonesetter.py"
+  },
+  "mendWalk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1200,
+   "count": {
+    "south-east": 12,
+    "south": 18,
+    "north": 18
+   },
+   "draw": {
+    "south-east": 8,
+    "south": 12,
+    "north": 12
+   },
+   "note": "the stitch on the move: mend's upper body over the walk's robe and feet, one whole stride a clip (side starts on walk frame 2; front and back hold each walk picture for two frames). Made by scripts/walkcast-bonesetter.py"
+  }
+ }
+}

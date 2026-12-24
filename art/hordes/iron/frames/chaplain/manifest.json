@@ -42,6 +42,22 @@
    "group": "18f254b7-7b18-4cc6-8820-bc4d95bd1951",
    "count": 12,
    "note": "lantern raised high, head bowed, held (frames 3-9), lowered; the heal lands about frame 5"
+  },
+  "chantWalk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1400,
+   "count": 12,
+   "hit": 5,
+   "walkStart": {
+    "south-east": 2,
+    "south": 0,
+    "north": 0
+   },
+   "note": "scripts/walkcast.py: walk/<view> below, the standing chant2 above. walkStart = the walk frame its first frame stands on; ox/oy in game json = the walk clip's own anchor"
   }
  }
 }

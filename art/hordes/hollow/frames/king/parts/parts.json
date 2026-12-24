@@ -1,0 +1,149 @@
+{
+ "about": "Clean stamps of the Hollow King's own drawing, one folder of PNGs for the three views. All points are [x, y] pixels. 'at' = where the stamp's top left corner sits on that view's still (king/pick/king-3.png side, king-front.png, king-back.png). Points marked _on_still are on the still, the others are inside the stamp.",
+ "stills": {
+  "side": "king/pick/king-3.png",
+  "front": "king/pick/king-front.png",
+  "back": "king/pick/king-back.png"
+ },
+ "sole_row_on_still": 113,
+ "views": {
+  "side": {
+   "head": {
+    "file": "side-head.png",
+    "at": [
+     41,
+     24
+    ],
+    "neck_on_still": [
+     49,
+     45
+    ]
+   },
+   "fist_upper": {
+    "file": "side-fist-upper.png",
+    "at": [
+     52,
+     61
+    ],
+    "middle_on_still": [
+     57,
+     65
+    ]
+   },
+   "fist_lower": {
+    "file": "side-fist-lower.png",
+    "at": [
+     49,
+     69
+    ],
+    "middle_on_still": [
+     53,
+     73
+    ]
+   },
+   "fists": {
+    "file": "side-fists.png",
+    "at": [
+     48,
+     61
+    ]
+   },
+   "far_forearm": {
+    "file": "side-far-forearm.png",
+    "at": [
+     60,
+     62
+    ]
+   },
+   "order": "far forearm, sword, lower fist, upper fist; the head over everything but the blade"
+  },
+  "front": {
+   "head": {
+    "file": "front-head.png",
+    "at": [
+     31,
+     24
+    ],
+    "neck_on_still": [
+     38,
+     46
+    ]
+   },
+   "fist_upper": {
+    "file": "front-fist-upper.png",
+    "at": [
+     36,
+     62
+    ],
+    "middle_on_still": [
+     42,
+     65
+    ]
+   },
+   "fist_lower": {
+    "file": "front-fist-lower.png",
+    "at": [
+     35,
+     69
+    ],
+    "middle_on_still": [
+     40,
+     73
+    ]
+   },
+   "fists": {
+    "file": "front-fists.png",
+    "at": [
+     35,
+     62
+    ]
+   },
+   "note": "the front fists are cut as boxes from the still: dark corners belong to the glove"
+  },
+  "back": {
+   "head": {
+    "file": "back-head.png",
+    "at": [
+     26,
+     24
+    ],
+    "neck_on_still": [
+     33,
+     40
+    ]
+   },
+   "note": "no fists from behind; the sword is sword.png mirrored, drawn BEFORE the body"
+  }
+ },
+ "sword": {
+  "file": "sword.png",
+  "at_side_still": [
+   54,
+   0
+  ],
+  "tip": [
+   29,
+   3
+  ],
+  "guard": [
+   9.0,
+   60.0
+  ],
+  "grip_upper": [
+   6.7,
+   66.6
+  ],
+  "grip_lower": [
+   4.0,
+   74.2
+  ],
+  "pommel": [
+   1.7,
+   80.8
+  ],
+  "lean_deg_from_vertical": 19.3,
+  "length_tip_to_pommel": 82.4,
+  "turn": "python: from turn import turn; im, (ax, ay) = turn('sword.png', pivot=grip_upper, lean=<degrees from vertical, + = tip to the right, 19.3 = as drawn>, flip=False). Paste im so (ax, ay) lies on the upper fist's middle. flip=True mirrors it first (flame on the left edge: the back view). Colours stay exactly his; length never changes. Always turn from sword.png, never from an already turned one.",
+  "note": "In the stills the hands lean a little more than the blade (pommel ~5 px further left): use the stamp's straight grip and put both fists on it. Front still: same sword 19 px nearer his middle (guard at [45, 60] on king-front.png). Back still: mirrored, only what clears his shoulder shows."
+ }
+}
