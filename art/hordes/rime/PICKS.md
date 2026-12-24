@@ -80,3 +80,5 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   frost song), THE HORN OF THE CLANS (his landing call), RIMECLEAVER (hurls the axe, it whirls back). Pictures first, no rules yet.
 - **Rime Jarl, the basics are drawn** (2026-12-24): walk in three views, idle, side attack (`frames/rimejarl/`, all playing together in
   `jarl/basics-playing.gif`). The side walk is kept by the main session; the attack goes to it before the four specials are started.
+- **Rime Jarl's four specials** (2026-12-24): the main session approved the walks, idle and attack. ICEQUAKE is finished as the pilot, ice and cold light
+  included (`jarl/icequake-playing.gif`); WHITEOUT, THE HORN and RIMECLEAVER stop at their key poses (`jarl/keyposes.png`) until it has seen them. No rules yet.

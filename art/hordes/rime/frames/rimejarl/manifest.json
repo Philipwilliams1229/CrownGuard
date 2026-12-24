@@ -60,8 +60,28 @@
     14
    ],
    "group": "0fa11e23-bf30-4341-b08e-be0eac85b563 frames 0-8, then d124623c-5fec-4aac-a125-9e45f44ee7fb frames 2-7 (the way back to rest)",
-   "clean": "scripts/jarl-fill.py with jarl/attack-fills.json",
+   "clean": "scripts/jarl-fill.py with jarl/attack-fills.json, then scripts/jarl-unstreak.py (the painted streaks by the axe off)",
    "note": "256x256 for room: the still sits at (-12,+38) from its place on 240x240. Axe up and tusks down (2-5), the chop (6), the hook at its height (7, held two): the blow lands at place 7 of the order"
+  },
+  "icequake": {
+   "dirs": [
+    "south-east"
+   ],
+   "canvas": [
+    256,
+    256
+   ],
+   "offset": [
+    -12,
+    38
+   ],
+   "frames": 20,
+   "hit": 12,
+   "timing": "jarl/icequake-timing.json (body frame, ice frame, light, ms, shift a step)",
+   "group": "349e332b-37cb-4d08-89c7-672eea7d6f2d (seed 11, 20 frames)",
+   "clean": "jarl-fill.py with jarl/icequake-fills.json, jarl-icequake.py (dust off the feet), jarl-icequake-fx.py (ice, light, timing)",
+   "ice": "still 2ddc202e-b5cc-43f6-8d55-adff9a8be599; rising 0900ccea-c45f-4f28-a9fe-328d84b31133, shattering f5cc14f5-7727-4d58-aef2-730cdacf8115",
+   "note": "He steps in to rear (frame 1) and ends 21 art px (about 10 board px) ahead of the still: the walk must carry on from there, never slide him back"
   }
  }
 }
