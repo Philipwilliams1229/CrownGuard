@@ -110,3 +110,11 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
   spotted on a Hollowfen foe): anything new on a foe (a shield, an emblem, an arm) is drawn and animated by PixelLab; our hands only
   clean (loose pixels, colours, anchors, joins). Drawn by hand BEFORE the rule: the Sergeant's and Unseated Knight's shields, the
   Crossbowman's left arm, the Magister's free arm and hand (and his staff's shaft in the attack).
+- **Redrawing one part in PixelLab (2026-12-24, `pixellab-redraw-brief.md`, `scripts/pl-*.py`):** 156 generations for five foes. What
+  worked: crops of the part from every frame laid on one sheet, `edit_animation` (10 for up to 16 frames of 64 px) with today's part left
+  in as the guide, only the masked pixels pasted back. Drawing BLANK under a mask failed for the Magister's hand and the Sergeant's
+  shield (no hand, no rim, a new design each frame); it worked for the Levy's tower and the Crossbowman's arm. PixelLab still varies a part
+  by a pixel from frame to frame: carry one of its drawings to the frames that hold it the same way.
+- **The five redraws are in the game** (owner, 2026-12-24, relayed: "get everything into the game! Except the bosses"): Magister C, Crossbowman
+  a, Levy b, Sergeant t2, Unseated Knight t3. `game/<foe>.json` points at `frames/<foe>/pl/<take>/`; the frames before them are untouched in
+  the ordinary folders (the `pl-*.py` scripts read those as their base), so going back is only the `dir` lines and a rebuild.
