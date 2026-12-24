@@ -375,3 +375,6 @@ and 37); the shared account fell to 306 and no job was started after that.
 ("Yeah b body with sword from A. I like this size here"). The Rime Jarl = A, the man at most 1.5x Aldric, the mammoth stays big, crisp ("Let's see
 how that looks"). Both: stills first, animated only after the owner has seen them. The Keening Widow and the Warchief always stop to cast.
 **Parked (owner, 2026-12-24):** the Lord Marshal: "Mfer looks like he's dancing when walking. He needs a full redo I think. But leave it for later." The game keeps its current Marshal when the Iron army goes live.
+**Merging Iron and Hollow (2026-12-24):** both branches draw a big fighter further off his man in `src/render/enemies.js`. Keep the
+Hollow's `ROOM` / `fightRoom` table whole (it has the gryphon's row too) and drop Iron's `lanceRoom`, `LANCE_BACK`, `LANCE_DOWN`; then
+look at the 1.2x gryphon against the war-eagle once more, and at the crypt warden's slam. The two have never been seen together.
