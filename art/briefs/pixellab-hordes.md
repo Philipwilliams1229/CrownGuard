@@ -435,3 +435,14 @@ turned down; the 1.2x notes under "Merging Iron and Hollow" no longer apply (no 
 **PixelLab draws the bodies, we only clean** (owner, 2026-12-24, on the Amalgam's hand-drawn fists from behind: "Homie are
 you doing these or is pixel lab", then "Yeah let's use pixel lab always lol"; every session has the rule): arms, hands, faces and capes in motion come from PixelLab (a redrawn or inpainted still, an edited
 key pose, then its own animation between them); hand work is for loose pixels, colours, anchors and joins. Say on the sheet when a part is ours.
+
+### The Hollowfen, round 2: bigger and mended (2026-12-23)
+Five Opus artists, about 280 generations. Brief `art/hordes/hollow/anim-round2.md`.
+- **Redrawing bigger:** use the approved picture, enlarged, only as the LAYOUT, and have PixelLab redraw it at true pixel size with the approved
+  one as the reference: same creature, new detail. Text alone drifted (the Crypt Warden took three designs and came out stockier).
+- **A hover:** let PixelLab move only the cloth; hold the head and hands from the still by script and add the bob. 1 generation, no flicker.
+- **A wrong back view:** redraw the still (`edit_image_pro_flash`), then `animate_with_skeleton_v3` with joints computed from the side gait.
+- Put the finished stills back into the character's rotations (`save_to_asset`) before animating, so every clip starts from the right design.
+- Weapons smear in heavy swings: stamp the clean weapon back on by script, turned to fit.
+- Look for accidental crosses in EVERY view (a belt bone, a four-pointed gem).
+- Test on a board BOTH walking and fighting: a render branch put between an `if` and its `else` made every marcher attack.

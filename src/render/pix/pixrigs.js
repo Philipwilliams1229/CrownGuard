@@ -347,7 +347,7 @@ const sheetFoe = (name, data, o) => {
   const d = sheetHero(name, data, { hit: o.hit, legacy: o.legacy, atk: "attack" });
   // `shoots`: a foe archer who STANDS to shoot plays his shot, timed so the clip's loose is the engine's (enemies.js), and has
   // it drawn from the front and behind too (the data's "shootFront" / "shootBack")
-  if (o.shoots) { d.shoots = true; const v = (w, s) => sheetFig(`${name}-${w}`, data, { clips: { walk: w, shoot: s, shootWalk: `shootWalk_${w}` }, loop: ["walk"] }); d.views = { front: v("front", "shootFront"), back: v("back", "shootBack") }; }
+  if (o.shoots) { d.shoots = true; d.shootOut = o.shootOut; const v = (w, s) => sheetFig(`${name}-${w}`, data, { clips: { walk: w, shoot: s, shootWalk: `shootWalk_${w}` }, loop: ["walk"] }); d.views = { front: v("front", "shootFront"), back: v("back", "shootBack") }; }
   d.per = o.per; if (o.casts) d.casts = o.casts; if (o.fx === false) d.fx = false; if (o.eyes) d.eyes = o.eyes;
   for (const c of o.casts || []) d.fig.CLIPS[c.clip].loop = true;   // (marchSheet's casts are "loops" to the old clipFrame; enemies.js plays a `once` cast by its window)
   return d;
@@ -409,12 +409,14 @@ import hl_amalgam from "./newfoes/hl_amalgam.js";
 Object.assign(NEW_HEROES, {
   skeleton: sheetFoe("hl-skeleton", hl_skeleton, { ...blow(5, 10), per: 3.5 }),
   ghoul: sheetFoe("hl-ghoul", hl_ghoul, { ...blow(5, 8), per: 3.35 }),
-  bonearcher: sheetFoe("hl-bonearcher", hl_bonearcher, { ...blow(7, 12), per: 3.7 }),
+  bonearcher: sheetFoe("hl-bonearcher", hl_bonearcher, { ...blow(7, 12), per: 3.7, shoots: true, shootOut: { side: 4, front: 4, back: 4 } }),
   wraith: sheetFoe("hl-wraith", hl_wraith, { ...blow(6, 12) }),
   wight: sheetFoe("hl-wight", hl_wight, { ...blow(5, 12) }),
-  ghast: sheetFoe("hl-ghast", hl_ghast, { ...blow(3, 12), per: 4.7 }),
-  crypt: sheetFoe("hl-crypt", hl_crypt, { ...blow(6, 12), per: 3.2 }),
+  ghast: sheetFoe("hl-ghast", hl_ghast, { ...blow(7, 11), per: 5.6 }),
+  crypt: sheetFoe("hl-crypt", hl_crypt, { ...blow(5, 12), per: 4.2 }),
   gravecaller: sheetFoe("hl-gravecaller", hl_gravecaller, { ...blow(6, 10), per: 3.8, casts: [{ clip: "toll", clock: "summonCd", every: "summonEvery", lead: 667, hold: 333, once: true }] }),
+  // (his first, smaller drawing until the owner has approved the big one's back view; the big one: build-hollow-horde.sh, then
+  // { ...blow(7, 11), per: 3.4 })
   amalgam: sheetFoe("hl-amalgam", hl_amalgam, { ...blow(5, 12), per: 2.8 }),
 });
 // the Blood Moon's eye glow (bloodmoon.js eyeSprite): eyes only in the head, as small spots, never the yellow test

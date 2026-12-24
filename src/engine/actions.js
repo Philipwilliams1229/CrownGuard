@@ -591,7 +591,8 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
     // a boar rider's lancer leaps clear half the time, `splitChance`, and the
     // boar crumbles alone — otherwise the pair go down together)
     if (e.splitInto) e.splits = e.splitChance == null || (!e.revived && Math.random() < e.splitChance);
-    g.effects.push({ type: "death", etype: (e.splitInto && e.splits !== false && ENEMIES[e.type]?.deathSkin) || e.sprite || e.type, x: e.x, y: e.y, face: e.face, mv: e.swimming ? 0 : e._mv, ttl: 550, life: 550, revived: !!e.revived, lite: dying >= 16 && !e.boss });
+    // (_ox / _oy: where he is DRAWN while his weapon needs room, render/enemies.js ROOM; undefined in the sims)
+    g.effects.push({ type: "death", etype: (e.splitInto && e.splits !== false && ENEMIES[e.type]?.deathSkin) || e.sprite || e.type, x: e.x + (e._ox || 0), y: e.y + (e._ox ? e._oy : 0), face: e.face, mv: e.swimming ? 0 : e._mv, ttl: 550, life: 550, revived: !!e.revived, lite: dying >= 16 && !e.boss });
     // the fallen lie where they fell — a necromancer may call them back (once)
     // — but only while the wave that felled them goes on: when it is cleared
     // they dissolve (update.js dissolveCorpses), and a necromancer raises only
