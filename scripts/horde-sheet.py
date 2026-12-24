@@ -125,7 +125,7 @@ def label(c, own):
     if not m: return own.get(c, LAB.get(c, c))
     side = {"_front": "toward us", "_back": "away", None: "side"}[m[2]]
     return own.get(m[1], LAB.get(m[1], "shooting" if m[1] == "shoot" else m[1])).split(",")[0] + " WHILE WALKING, " + side
-LIVE, OK, NEW, WIP, PICK = "In the game", "New foe, going live with the balance update", "Needs your OK", "Being worked on", "Needs your pick"
+LIVE, OK, NEW, WIP, PICK = "In the game", "Approved, last test running", "Needs your OK", "Being worked on", "Needs your pick"
 LATER = "Parked for later"
 YES = "You approved it, going in the game soon"
 # left out on the owner's word (2026-12-23, "leave out for now"): the raft goblin, the dragon (art kept in art/hordes/greenwood)
@@ -134,7 +134,7 @@ FOES = {
 "greenwood": ("Greenwood", "#7fae55", [
  ("Goblin Raider, hooded", "goblin", LIVE, "The horde's foot soldier: fragile and quick, dangerous only in a party. The hooded ones run a little ahead.", "", {}),
  ("Goblin Raider, bare-headed", "goblin-bare", LIVE, "The same raider without the hood; he keeps the party's pace.", "", {}),
- ("Goblin Slinger", "slinger", OK, "Walks behind the trolls and Ironclads and pelts your soldiers with stones from out of sword reach. Dies to almost anything that reaches him.", "", {"src": "newt", "lab": {"attack": "slings a stone, side", "shoot": "slings a stone", "shootFront": "slings a stone, toward us", "shootBack": "slings a stone, away"}}),
+ ("Goblin Slinger", "slinger", LIVE, "Walks behind the trolls and Ironclads and pelts your soldiers with stones from out of sword reach. Dies to almost anything that reaches him.", "", {"src": "newt", "lab": {"attack": "slings a stone, side", "shoot": "slings a stone", "shootFront": "slings a stone, toward us", "shootBack": "slings a stone, away"}}),
  ("Goblin Burrower", None, WIP, "A mole goblin. Digs under your line and comes up out of the road.", "You said he's perfect. He's waiting on your idea for how he comes into the game.", {"src": "newt", "clips": [("walk/south-east", "walk, side", 900), ("walk/south", "walk, toward us", 900), ("walk/north", "walk, away", 900), ("attack/south-east", "attack", 850, [9, 1, 2, 3, 4, 6, 7, 8, 9]), ("emerge/south-east", "comes up out of the ground", 1700)], "dir": "burrower"}),
  ("Dire Wolf", "wolf", LIVE, "Extremely fast. Slows and stuns bring it to heel.", "", {}),
  ("Orc", "orc", LIVE, "A heavy bruiser with a big pool of health.", "", {}),
@@ -152,17 +152,17 @@ FOES = {
  ("Berserker, raging", "berserkerRage", LIVE, "The same man once he's past half health: faster, and hitting harder.", "", {"ride": 1}),
  ("Rime Seer", "rimeseer", LIVE, None, "", {}), ("Skald", "skald", LIVE, None, "", {"lab": {"chant": "beats his drum, side", "chant_front": "beats his drum, toward us", "chant_back": "beats his drum, away"}}),
  ("Wolf-Rider", "rimerider", LIVE, None, "", {"ride": 1}), ("Frost Wolf, riderless", "rimewolf", LIVE, None, "", {"ride": 1, "notes": "rimewolf"}),
- ("Frost Giant", None, NEW, None, "In the game as you approved him. His far lower leg from the side was built by us, so PixelLab has drawn it again, below.", {"pick": [("PixelLab's leg", "A proper foot and fur wrap on the far leg. It meant animating these two moves again, so his steps are a little longer and his free arm swings back more when he slams.", [("../../leg/walk", "walk, side", 1300), ("../../leg/attack", "slam", 1300)])], "dir": "frostgiant", "clips": [("walk/south-east", "walk, side", 1300), ("walk/south", "walk, toward us", 1300), ("walk/north", "walk, away", 1300), ("attack/south-east", "slam", 1300)]}),
- ("Harpooner", "harpooner", OK, "Throws a barbed iron on a rope at the man holding your line, hauls him off his feet, and whoever that man was holding walks on. Heroes and riders shrug it off.", "", {"src": "newt", "lab": {"attack": "jab", "cast": "throws and hauls the rope"}}),
- ("Tusker", "tusker", OK, "A bull walrus in war harness. Blasts spend themselves in his blubber, a rolling log stops dead on him, and he bowls over the first two men in his way.", "New: crisper. The animations are the same ones.", {"src": "newt"}),
- ("Frost Owl", "frostowl", OK, "Takes the ice drake's place. Hard to see, easy to kill, and it flies straight from the wood to your gate instead of following the road.", "New: it looks where it is flying now, and coming toward us it watches the road. It has no attack, so it only has flying.", {"src": "newt", "fly": 1, "noattack": 1}),
+ ("Frost Giant", None, LIVE, None, "", {"dir": "frostgiant", "clips": [("walk/south-east", "walk, side", 1300), ("walk/south", "walk, toward us", 1300), ("walk/north", "walk, away", 1300), ("attack/south-east", "slam", 1300)]}),
+ ("Harpooner", "harpooner", LIVE, "Throws a barbed iron on a rope at the man holding your line, hauls him off his feet, and whoever that man was holding walks on. Heroes and riders shrug it off.", "", {"src": "newt", "lab": {"attack": "jab", "cast": "throws and hauls the rope"}}),
+ ("Tusker", "tusker", LIVE, "A bull walrus in war harness. Blasts spend themselves in his blubber, a rolling log stops dead on him, and he bowls over the first two men in his way.", "New: crisper. The animations are the same ones.", {"src": "newt"}),
+ ("Frost Owl", "frostowl", LIVE, "Takes the ice drake's place. Hard to see, easy to kill, and it flies straight from the wood to your gate instead of following the road.", "New: it looks where it is flying now, and coming toward us it watches the road. It has no attack, so it only has flying.", {"src": "newt", "fly": 1, "noattack": 1}),
 ]),
 "hollow": ("Hollowfen", "#7c8f63", [
  ("Risen", "skeleton", LIVE, None, "", {}), ("Ghoul", "ghoul", LIVE, None, None, {"ride": 1}), ("Barrow Archer", "bonearcher", LIVE, None, "", {"lab": {"attack": "shooting, side"}}),
  ("Wraith", "wraith", LIVE, None, None, {"fly": 1}), ("Barrow Wight", "wight", LIVE, None, "", {"fly": 1}),
  ("Plague Ghast", "ghast", LIVE, None, "", {"big": 1}), ("Crypt Warden", "crypt", LIVE, None, "His attack is your pick, the ram, drawn by PixelLab now instead of moved by us.", {}), ("Gravecaller", "gravecaller", LIVE, None, None, {}), ("Grave Amalgam", "amalgam", LIVE, None, "The big one, with his arms from behind drawn by PixelLab. You didn't pick between the two walks from behind, so this is the knuckle walk. Tell me if you want the bigger arm swing back.", {}),
- ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "New: blue flame eyes with thin smoke trailing off them, in every move.", {"src": "newt", "lab": {"mend": "stitches the dead together"}}),
- ("Keening Widow", "widow", OK, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "New: her scream from the front and from behind. She always stops to scream.", {"src": "newt", "lab": {"wail": "her scream"}}),
+ ("Bonesetter", "bonesetter", LIVE, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "New: blue flame eyes with thin smoke trailing off them, in every move.", {"src": "newt", "lab": {"mend": "stitches the dead together"}}),
+ ("Keening Widow", "widow", LIVE, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "New: her scream from the front and from behind. She always stops to scream.", {"src": "newt", "lab": {"wail": "her scream"}}),
 ]),
 "iron": ("Iron Marches", "#a3a35c", [
  ("Levy", "levy", LIVE, None, "With PixelLab's new drawing in it.", {"big": 0}), ("Crossbowman", "crossbow", LIVE, None, "With PixelLab's new drawing in it.", {"lab": {"attack": "shooting"}}), ("Knight-Sergeant", "sergeant", LIVE, None, "With PixelLab's new drawing in it.", {}), ("Battle Chaplain", "chaplain", LIVE, None, "", {}),
@@ -176,7 +176,7 @@ FOES = {
   "You said he needs a full redo, later. Nobody is working on him. The game keeps its current Marshal until then.",
   {"dir": "marshal", "clips": [("walk/south-east", "walk, side", 840), ("walk/south", "walk, toward us", 840), ("walk/north", "walk, away", 840), ("idle/south-east", "standing", 1360), ("attack/south-east", "normal attack", 1020),
    ("groundbreaker/south-east", "super: Groundbreaker, the mace cracks the road open", 1425), ("groundbreaker/south", "Groundbreaker, toward us", 1425), ("reaping/south-east", "super: Reaping Circle, a full spin (older body)", 1500), ("hurl/south-east", "super: Hurled Mace (older body)", 1600), ("banner/south-east", "super: Plant the Banner (older body)", 2000)]}),
- ("Siege Bombardier", "bombardier", OK, "New foe, not in the game yet. He stops in the road and lobs bombs at your towers, and a tower he hits goes quiet for a few seconds.",
+ ("Siege Bombardier", "bombardier", OK, "New foe, not in the game yet: his last test is running. He stops in the road and lobs bombs at your towers, and a tower he hits goes quiet for a few seconds.",
   "New: your pick, number 1, with all his moves. From the front, the mortar covers most of his face while he fires. After a shot he doesn't reach back for the next bomb. He is PixelLab's, all of him.", {"src": "newt", "lab": {"attack": "shoves a soldier back", "lob": "fires, side"}}),
 ])}
 iron_does = json.loads((W / "iron/art/hordes/iron/roles.json").read_text())
