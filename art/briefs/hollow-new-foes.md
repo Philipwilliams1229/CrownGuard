@@ -76,3 +76,7 @@ a fish"). Her claw's painted swoosh is erased by `scripts/fix-widow-arc.py`. The
 
 **The Keening Widow crisper** (2026-12-24, "One finish for every foe"): `python3 scripts/crisp-foe.py widow` (approved frames kept in
 `frames/widow/orig-soft/`). Cloth is smoothed ALONG its folds and sharpened ACROSS them (`fold`); plain smoothing wiped the veil's folds out.
+
+**The Bonesetter's flame eyes** (owner, 2026-12-24: "give him the blue flame smoke eyes like what we did for the berserker on rimewater. A little
+less thick"): `python3 art/hordes/hollow/scripts/bonesetter-eyes.py`, every clip and view, drawn on the frames (the plain ones are kept in
+`frames/bonesetter/orig/no-smoke/`), anchors fixed from the plain frames. One pixel thick. Both strands wave the SAME way: mirrored they read as horns.

@@ -5,7 +5,6 @@
   "walk": {
    "dir": "walk/south-east",
    "ms": 1100,
-   "anchor": "cycle",
    "order": [
     2,
     3,
@@ -19,12 +18,13 @@
     11,
     0,
     1
-   ]
+   ],
+   "ox": 39.35,
+   "oy": 65
   },
   "front": {
    "dir": "walk/south",
    "ms": 1100,
-   "anchor": "mass",
    "order": [
     2,
     3,
@@ -35,12 +35,13 @@
     8,
     9,
     1
-   ]
+   ],
+   "ox": 35.16,
+   "oy": 66
   },
   "back": {
    "dir": "walk/north",
    "ms": 1100,
-   "anchor": "mass",
    "order": [
     1,
     2,
@@ -51,7 +52,9 @@
     7,
     8,
     0
-   ]
+   ],
+   "ox": 37.91,
+   "oy": 66
   },
   "attack": {
    "dir": "attack/south-east",
