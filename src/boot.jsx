@@ -5,6 +5,7 @@ import TurnDevice from "./ui/TurnDevice.jsx";
 import { guardViewport } from "./ui/viewportGuard.js";
 import { startCrashLog, noteCrash } from "./native/crashlog.js";
 import { syncOffline } from "./native/offline.js";
+import { loadHalls } from "./render/pix/newhalls/index.js";
 
 // Mount the game into the <div id="root"> in index.html (main.jsx imports
 // this once the iOS app's save copy is back in place). The
@@ -32,4 +33,7 @@ class Shield extends Component {
   }
 }
 
-createRoot(document.getElementById("root")).render(<><Shield><CrownguardGame /></Shield><TurnDevice /></>);
+const start = () => createRoot(document.getElementById("root")).render(<><Shield><CrownguardGame /></Shield><TurnDevice /></>);
+// the new towers' picture sheets are in the bundle; decoding them takes a moment (never more than 3 s of waiting: a
+// hall whose sheet is late keeps its old look until it is in)
+Promise.race([loadHalls(), new Promise((ok) => setTimeout(ok, 3000))]).then(start, start);

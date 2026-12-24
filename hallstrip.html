@@ -26,6 +26,7 @@
       import { groundLayer } from "/src/render/world.js";
       import { drawGroundBlend } from "/src/render/groundblend.js";
       import { getStats } from "/src/engine/towers.js";
+      await (await import("/src/render/pix/newhalls/index.js")).loadHalls();   // the new towers' sheets
       const q = new URLSearchParams(location.search);
       const KIND = q.get("kind") || "archer", TAG = q.get("tag") || "x", SC = Number(q.get("scale")) || 3;
       selectRealm(q.get("realm") || "greenwood");

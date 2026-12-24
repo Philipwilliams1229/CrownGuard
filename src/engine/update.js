@@ -29,7 +29,7 @@ import { registerSeaTools, seaHold } from "./serpent.js";
 import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
-import { facing, musketFacing, planShot, bowFeet, wallFeet, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
+import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
 // A cast bird reaches its prey STOOP_HIT ms later (following it down) and is
@@ -3225,9 +3225,9 @@ export function updateGame(g, dt) {
           const [ax, ay] = arrowFrom(t, spot);
           // aimed: each bowman holds his own angle (`t.bowAim[spot]`, archer.js draws it) and the
           // shot flies straight to where the foe will be; the Ballista's bolt keeps its nose
-          const spd = st.bolt ? 560 : 460, siege = t.branch === "b" && t.rank4 === "a";
+          const spd = st.bolt ? 560 : 460;
           const sk = archerLayout(t).spots.indexOf(spot), hold = t._ar?.["b" + sk];
-          const P = planShot(target, tms, bowFeet(t, spot), facing(t), siege ? "siege" : t.branch === "b" ? "long" : "bow", [ax, ay], spd, undefined, hold);
+          const P = planShot(target, tms, bowFeet(t, spot), facing(t), bowKey(t), [ax, ay], spd, undefined, hold);
           (t._ar || (t._ar = {}))["b" + sk] ??= P.deg;
           (t.bowAim || (t.bowAim = []))[sk] = quantAim(t._ar["b" + sk]);
           g.projectiles.push({
@@ -3495,9 +3495,9 @@ export function updateGame(g, dt) {
         if (!mk) { mk = pickTarget(g, t, st); t.trackId = mk ? mk.id : null; }
         if (!mk) continue;
         t.lastAim = Math.atan2(mk.y - t.y, mk.x - t.x);
-        const lay = archerLayout(t), spd = st.bolt ? 560 : 460, siege = t.branch === "b" && t.rank4 === "a";
+        const lay = archerLayout(t), spd = st.bolt ? 560 : 460;
         lay.spots.forEach((spot, k) => {
-          const W = planShot(mk, tms, bowFeet(t, spot), facing(t), siege ? "siege" : t.branch === "b" ? "long" : "bow", arrowFrom(t, spot), spd);
+          const W = planShot(mk, tms, bowFeet(t, spot), facing(t), bowKey(t), arrowFrom(t, spot), spd);
           t.bowAim[k] = quantAim(easeAim(ar, "b" + k, W.deg, sdt));
         });
       } else if (t.mAim != null) {

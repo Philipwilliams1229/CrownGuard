@@ -25,7 +25,9 @@ import { onDay, DAY } from "../../data/sun.js";
 import { bakeHall, groundShadow, pennantFrames, flameFrames, sparkFrames, orbFrames, bookFrames } from "./hall-kit.js";
 import { release, releaseDeep } from "../release.js";
 import { ovhOn, OVH } from "../overhaul/index.js";
+import { newHalls, newHallPix, clipFrameOf, HALL_DATA } from "./newhalls/index.js";   // the new towers (PixelLab, 2026-12-24)
 
+const HALL_CLIPS = (kind) => HALL_DATA[kind].clips;
 const BAKES = new Map(), FRAMES = new Map();
 // a fire's colour: red-orange to yellow (red high, green above blue); anything else is magic light
 const WARM = new Map();
@@ -54,7 +56,15 @@ const shadowOf = (sh) => {
 // form: { level, branch, rank4 }; seed: the stonework variant (t.id % 3).
 // o.flip: bake it for a hall drawn MIRRORED (a machine that turns to its target: pass the same
 // record to drawHallBack / drawHallFront with dir: -1), so the sun stays in the upper left.
+// The new towers (newhalls/): while they are on, a hall with a set gets its PixelLab picture here, in the same record,
+// so its lamps, sun edge, long shadow, storm sparks and flags all work as before.
 export const hallPix = (name, mod, form, seed = 0, o = {}) => {
+  if (newHalls(name)) {
+    const nk = `new|${name}|${form.branch ? form.branch + (form.rank4 || "") : form.level}`;
+    let N = BAKES.get(nk);
+    if (!N && (N = newHallPix(name, form))) BAKES.set(nk, N);
+    if (N) return N;
+  }
   const key = `${name}|${form.level}|${form.branch || ""}|${form.rank4 || ""}|${seed}|${o.flip ? 1 : 0}`;
   let H = BAKES.get(key);
   if (H) return H;
@@ -88,6 +98,11 @@ const live = (ctx, H, x, y, time, layer, id, dir = 1) => {
     if ((l.layer || "back") !== layer) continue;
     let fr, dy = 0;
     if (l.kind === "pennant") { const fs = framesOf(`pen|${l.col}|${l.len}|${l.pole}|${l.h || 0}|${l.dir || 1}|${l.swallow ? 1 : 0}`, () => pennantFrames(l.col, l)); fr = fs[Math.floor(time * 9 + id * 3) % fs.length]; }
+    else if (l.kind === "clip") {   // a new tower's own moving piece (a flag, a wheel): frames of its set, `fps` a second
+      const C = HALL_CLIPS(H.name)[l.clip], n = C.frames.length, f = Math.floor(time * (l.fps || (n * 1000) / C.ms) + id * 3) % n;
+      stampPix(ctx, clipFrameOf(H.name, l.clip, f), x + (dir < 0 ? -1 : 1) * l.x / 2, y + l.y / 2, l.wind ? 1 : dir);
+      continue;
+    }
     else if (l.kind === "flame") {
       // the owner's Round 20 A (render/torchflame.js); under the Blood Moon drawn over the night's shade (a fire is a light)
       const fx = x + (dir < 0 ? -1 : 1) * l.x / 2, fy = y + l.y / 2, fw = l.w || 5, fh = l.h || 9, sd = per7(Math.round(l.x) * 7 + Math.round(l.y) * 3 + id);

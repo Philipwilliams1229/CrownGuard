@@ -472,16 +472,26 @@ for (const k of ["harpooner", "tusker", "frostowl", "bombardier"]) PIX[k] = { ..
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
 // (foes with no old figure keep their own drawing with "New heroes" off: the gravecaller's would say the wrong thing)
 for (const k of ["bonesetter", "widow"]) OLD_HEROES[k] = { ...NEW_HEROES[k] };
+// the towers' people on the road, as PixelLab drew them (owner, 2026-12-24): on with "New towers" (prefs.newHalls)
+import garrisonUnits from "./newunits/garrison.js";
+import covertUnits from "./newunits/covert.js";
+import waterUnits from "./newunits/water.js";
+import { newUnits } from "./newhalls/on.js";
+const HELP = { sheetFoe, sheetStill, blow, sheetHero };
+const NEW_UNITS = { ...garrisonUnits(HELP), ...covertUnits(HELP), ...waterUnits(HELP) };
+const OLD_UNITS = Object.fromEntries(Object.keys(NEW_UNITS).map((k) => [k, { ...PIX[k] }]));
 const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
-let heroStyle = null;
+let heroStyle = null, unitStyle = null;
 const styleListeners = new Set();
 export const onHeroStyle = (fn) => { styleListeners.add(fn); return () => styleListeners.delete(fn); };
 export const newHeroesOn = () => heroStyle === true;
 const applyHeroStyle = () => {
-  const on = prefs.newHeroes !== false && !forcedOld;
-  if (on === heroStyle) return;
-  heroStyle = on;
-  for (const k of Object.keys(NEW_HEROES)) { const d = PIX[k]; for (const f of Object.keys(d)) delete d[f]; Object.assign(d, on ? NEW_HEROES[k] : OLD_HEROES[k]); }
+  const on = prefs.newHeroes !== false && !forcedOld, units = newUnits();
+  if (on === heroStyle && units === unitStyle) return;
+  const wear = (k, d2) => { const d = PIX[k]; for (const f of Object.keys(d)) delete d[f]; Object.assign(d, d2); };
+  if (on !== heroStyle) for (const k of Object.keys(NEW_HEROES)) wear(k, on ? NEW_HEROES[k] : OLD_HEROES[k]);
+  if (units !== unitStyle) for (const k of Object.keys(NEW_UNITS)) wear(k, units ? NEW_UNITS[k] : OLD_UNITS[k]);
+  heroStyle = on; unitStyle = units;
   ICONS.clear(); warmed.clear();
   for (const fn of styleListeners) fn(on);
 };

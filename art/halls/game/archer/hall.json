@@ -1,0 +1,1168 @@
+{
+ "forms": {
+  "1": {
+   "ox": 56,
+   "oy": 174,
+   "back": "pics/1_back.png",
+   "front": "pics/1_front.png",
+   "crew": [
+    {
+     "fig": "g2",
+     "x": 2,
+     "y": -46
+    }
+   ],
+   "shadow": {
+    "rx": 36,
+    "ry": 8,
+    "dx": 5,
+    "dy": 10
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.1",
+     "x": -17,
+     "y": -95,
+     "wind": true
+    }
+   ],
+   "lights": [],
+   "fist": [
+    16,
+    -34
+   ]
+  },
+  "2": {
+   "ox": 56,
+   "oy": 174,
+   "back": "pics/2_back.png",
+   "front": "pics/2_front.png",
+   "crew": [
+    {
+     "fig": "g2",
+     "x": -14,
+     "y": -58
+    },
+    {
+     "fig": "g3",
+     "x": 12,
+     "y": -58
+    }
+   ],
+   "shadow": {
+    "rx": 36,
+    "ry": 8,
+    "dx": 5,
+    "dy": 10
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.2",
+     "x": -17,
+     "y": -107,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 20,
+     "y": -32,
+     "w": 5,
+     "h": 8
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 20,
+     "y": -35,
+     "r": 19,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "fist": [
+    16,
+    -34
+   ]
+  },
+  "3": {
+   "ox": 56,
+   "oy": 174,
+   "back": "pics/3_back.png",
+   "front": "pics/3_front.png",
+   "crew": [
+    {
+     "fig": "g2",
+     "x": -17,
+     "y": -74
+    },
+    {
+     "fig": "g3",
+     "x": 17,
+     "y": -74
+    },
+    {
+     "fig": "g1",
+     "x": 0,
+     "y": -82
+    }
+   ],
+   "shadow": {
+    "rx": 36,
+    "ry": 8,
+    "dx": 5,
+    "dy": 10
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.3",
+     "x": -17,
+     "y": -123,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 20,
+     "y": -31,
+     "w": 6,
+     "h": 10
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 20,
+     "y": -34,
+     "r": 19,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "fist": [
+    16,
+    -34
+   ]
+  },
+  "a": {
+   "ox": 56,
+   "oy": 174,
+   "back": "pics/a_back.png",
+   "front": "pics/a_front.png",
+   "crew": [
+    {
+     "fig": "g2",
+     "x": -17,
+     "y": -74
+    },
+    {
+     "fig": "g3",
+     "x": 17,
+     "y": -74
+    },
+    {
+     "fig": "g1",
+     "x": 0,
+     "y": -82
+    }
+   ],
+   "shadow": {
+    "rx": 36,
+    "ry": 8,
+    "dx": 5,
+    "dy": 10
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.a",
+     "x": -17,
+     "y": -123,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 21,
+     "y": -31,
+     "w": 5,
+     "h": 9
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 21,
+     "y": -34,
+     "r": 19,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "fist": [
+    16,
+    -34
+   ]
+  },
+  "aa": {
+   "ox": 56,
+   "oy": 174,
+   "back": "pics/aa_back.png",
+   "front": "pics/aa_front.png",
+   "crew": [
+    {
+     "fig": "briar2",
+     "x": -17,
+     "y": -74
+    },
+    {
+     "fig": "briar3",
+     "x": 17,
+     "y": -74
+    },
+    {
+     "fig": "briar1",
+     "x": 0,
+     "y": -82
+    }
+   ],
+   "shadow": {
+    "rx": 36,
+    "ry": 8,
+    "dx": 5,
+    "dy": 10
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.aa",
+     "x": -17,
+     "y": -123,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 21,
+     "y": -31,
+     "w": 6,
+     "h": 10
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 21,
+     "y": -34,
+     "r": 19,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "brew",
+     "x": 44,
+     "y": -19,
+     "r": 16,
+     "col": "#8ce05a",
+     "a": 0.6
+    }
+   ],
+   "fist": [
+    16,
+    -34
+   ],
+   "brew": {
+    "x": 44,
+    "y": -19
+   }
+  },
+  "ab": {
+   "ox": 56,
+   "oy": 174,
+   "back": "pics/ab_back.png",
+   "front": "pics/ab_front.png",
+   "crew": [
+    {
+     "fig": "hawk2",
+     "x": -17,
+     "y": -74
+    },
+    {
+     "fig": "hawk3",
+     "x": 17,
+     "y": -74
+    },
+    {
+     "fig": "hawk1",
+     "x": 0,
+     "y": -82
+    }
+   ],
+   "shadow": {
+    "rx": 36,
+    "ry": 8,
+    "dx": 5,
+    "dy": 10
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.ab",
+     "x": -14,
+     "y": -171,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 21,
+     "y": -31,
+     "w": 6,
+     "h": 9
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 21,
+     "y": -34,
+     "r": 19,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "fist": [
+    16,
+    -34
+   ]
+  },
+  "b": {
+   "ox": 56,
+   "oy": 174,
+   "back": "pics/b_back.png",
+   "front": "pics/b_front.png",
+   "crew": [
+    {
+     "fig": "longbow",
+     "x": 4,
+     "y": -115
+    }
+   ],
+   "shadow": {
+    "rx": 36,
+    "ry": 8,
+    "dx": 5,
+    "dy": 10
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.b",
+     "x": -17,
+     "y": -161,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 20,
+     "y": -31,
+     "w": 6,
+     "h": 10
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 20,
+     "y": -34,
+     "r": 19,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "window",
+     "x": 0,
+     "y": -54,
+     "r": 12,
+     "col": "#ffb050",
+     "a": 0.5
+    }
+   ],
+   "fist": [
+    16,
+    -34
+   ]
+  },
+  "ba": {
+   "ox": 56,
+   "oy": 174,
+   "back": "pics/ba_back.png",
+   "front": "pics/ba_front.png",
+   "crew": [
+    {
+     "fig": "gunner",
+     "x": -17,
+     "y": -117
+    }
+   ],
+   "shadow": {
+    "rx": 36,
+    "ry": 8,
+    "dx": 5,
+    "dy": 10
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.ba",
+     "x": -17,
+     "y": -161,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 21,
+     "y": -31,
+     "w": 5,
+     "h": 9
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 21,
+     "y": -34,
+     "r": 19,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "window",
+     "x": 0,
+     "y": -54,
+     "r": 12,
+     "col": "#ffb050",
+     "a": 0.5
+    }
+   ],
+   "fist": [
+    16,
+    -34
+   ],
+   "siege": {
+    "x": 12,
+    "y": -111,
+    "nose": [
+     24,
+     -20
+    ]
+   }
+  },
+  "bb": {
+   "ox": 56,
+   "oy": 174,
+   "back": "pics/bb_back.png",
+   "front": "pics/bb_front.png",
+   "crew": [
+    {
+     "fig": "dragon",
+     "x": 2,
+     "y": -115
+    }
+   ],
+   "shadow": {
+    "rx": 36,
+    "ry": 8,
+    "dx": 5,
+    "dy": 10
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.bb",
+     "x": -17,
+     "y": -161,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 20,
+     "y": -32,
+     "w": 6,
+     "h": 9
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 20,
+     "y": -35,
+     "r": 19,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "fist": [
+    16,
+    -34
+   ]
+  }
+ },
+ "clips": {
+  "flag.1": {
+   "dir": "clips/flag_1",
+   "ms": 900,
+   "loop": true,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ox": 10,
+   "oy": 20
+  },
+  "flag.2": {
+   "dir": "clips/flag_2",
+   "ms": 900,
+   "loop": true,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ox": 10,
+   "oy": 20
+  },
+  "flag.3": {
+   "dir": "clips/flag_3",
+   "ms": 900,
+   "loop": true,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ox": 10,
+   "oy": 20
+  },
+  "flag.a": {
+   "dir": "clips/flag_a",
+   "ms": 900,
+   "loop": true,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ox": 10,
+   "oy": 20
+  },
+  "flag.aa": {
+   "dir": "clips/flag_aa",
+   "ms": 900,
+   "loop": true,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ox": 10,
+   "oy": 20
+  },
+  "flag.ab": {
+   "dir": "clips/flag_ab",
+   "ms": 900,
+   "loop": true,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ox": 8,
+   "oy": 20
+  },
+  "flag.b": {
+   "dir": "clips/flag_b",
+   "ms": 900,
+   "loop": true,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ox": 10,
+   "oy": 20
+  },
+  "flag.ba": {
+   "dir": "clips/flag_ba",
+   "ms": 900,
+   "loop": true,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ox": 10,
+   "oy": 20
+  },
+  "flag.bb": {
+   "dir": "clips/flag_bb",
+   "ms": 900,
+   "loop": true,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ox": 10,
+   "oy": 20
+  },
+  "g1.shoot": {
+   "dir": "clips/g1_shoot",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+   ],
+   "ms": 1900,
+   "hit": 0.8666666666666667,
+   "ox": 32,
+   "oy": 60
+  },
+  "g1.idle": {
+   "dir": "clips/g1_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "g2.shoot": {
+   "dir": "clips/g2_shoot",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+   ],
+   "ms": 1900,
+   "hit": 0.8666666666666667,
+   "ox": 32,
+   "oy": 60
+  },
+  "g2.idle": {
+   "dir": "clips/g2_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "g3.shoot": {
+   "dir": "clips/g3_shoot",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+   ],
+   "ms": 1900,
+   "hit": 0.8666666666666667,
+   "ox": 32,
+   "oy": 60
+  },
+  "g3.idle": {
+   "dir": "clips/g3_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "briar1.shoot": {
+   "dir": "clips/briar1_shoot",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+   ],
+   "ms": 1900,
+   "hit": 0.8666666666666667,
+   "ox": 32,
+   "oy": 60
+  },
+  "briar1.idle": {
+   "dir": "clips/briar1_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "briar2.shoot": {
+   "dir": "clips/briar2_shoot",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+   ],
+   "ms": 1900,
+   "hit": 0.8666666666666667,
+   "ox": 32,
+   "oy": 60
+  },
+  "briar2.idle": {
+   "dir": "clips/briar2_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "briar3.shoot": {
+   "dir": "clips/briar3_shoot",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+   ],
+   "ms": 1900,
+   "hit": 0.8666666666666667,
+   "ox": 32,
+   "oy": 60
+  },
+  "briar3.idle": {
+   "dir": "clips/briar3_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "hawk1.shoot": {
+   "dir": "clips/hawk1_shoot",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+   ],
+   "ms": 1900,
+   "hit": 0.8666666666666667,
+   "ox": 32,
+   "oy": 60
+  },
+  "hawk1.idle": {
+   "dir": "clips/hawk1_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "hawk2.shoot": {
+   "dir": "clips/hawk2_shoot",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+   ],
+   "ms": 1900,
+   "hit": 0.8666666666666667,
+   "ox": 32,
+   "oy": 60
+  },
+  "hawk2.idle": {
+   "dir": "clips/hawk2_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "hawk3.shoot": {
+   "dir": "clips/hawk3_shoot",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+   ],
+   "ms": 1900,
+   "hit": 0.8666666666666667,
+   "ox": 32,
+   "oy": 60
+  },
+  "hawk3.idle": {
+   "dir": "clips/hawk3_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "longbow.shoot": {
+   "dir": "clips/longbow_shoot",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16
+   ],
+   "ms": 1900,
+   "hit": 0.8666666666666667,
+   "ox": 32,
+   "oy": 60
+  },
+  "longbow.idle": {
+   "dir": "clips/longbow_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "dragon.shoot": {
+   "dir": "clips/dragon_shoot",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    13,
+    14,
+    15,
+    16
+   ],
+   "ms": 1900,
+   "hit": 0.8,
+   "ox": 32,
+   "oy": 60
+  },
+  "dragon.idle": {
+   "dir": "clips/dragon_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "gunner.idle": {
+   "dir": "clips/gunner_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2600,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "gunner.wind": {
+   "dir": "clips/gunner_wind",
+   "ms": 1600,
+   "ox": 32,
+   "oy": 60
+  },
+  "siege.shoot": {
+   "dir": "clips/siege",
+   "order": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    12
+   ],
+   "ms": 1600,
+   "hit": 0,
+   "ox": 32,
+   "oy": 60
+  }
+ }
+}

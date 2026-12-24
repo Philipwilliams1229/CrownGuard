@@ -24,6 +24,7 @@ import * as crossbowFig from "../render/pix/fig-crossbow.js";
 import * as errantbowFig from "../render/pix/fig-errantbow.js";
 import * as musketeerFig from "../render/pix/fig-musketeer.js";
 import * as engineerFig from "../render/pix/fig-engineer.js";
+import { formOf, HALL_DATA } from "../render/pix/newhalls/on.js";   // the new towers: where THEIR people stand (null in the sims and with "New towers" off)
 export { MUSKET_LIFE } from "../render/musketfx.js";
 
 export const facing = (t) => (Math.cos(t.lastAim || 0) >= 0 ? 1 : -1);
@@ -40,7 +41,18 @@ const bowHand = (big) => {
 // halls/archer.js stands him at (x + dx, y - h + 3 + dy)). The Ballista's
 // bolt leaves the nose of its stock (halls/archer.js siegeBow: stamped at
 // (x - 2f, y - h + 1), the stock 12 up and tipped -0.2, its nose 16 out).
+// The new Archer Tower (render/pix/newhalls/archer.js): the man of that spot, his feet and his bow fist as PixelLab drew
+// him; the siege bow's nose. Drawn level, so every shot leaves the same point and flies straight to its mark.
+const newBowman = (t, [dx, dy]) => {
+  const F = formOf(t, "archer"); if (!F) return null;
+  const f = facing(t), i = Math.max(0, archerLayout(t).spots.findIndex((s) => s[0] === dx && s[1] === dy));
+  if (F.siege) return { feet: [t.x + f * F.siege.x / 2, t.y + F.siege.y / 2], at: F.siege.nose, f };
+  const m = F.crew[i] || F.crew[0];
+  return { feet: [t.x + m.x / 2, t.y + m.y / 2], at: F.fist, f };
+};
 export const arrowFrom = (t, [dx, dy]) => {
+  const N = newBowman(t, [dx, dy]);
+  if (N) return [N.feet[0] + N.f * N.at[0] / 2, N.feet[1] + N.at[1] / 2];
   const lay = archerLayout(t), f = facing(t);
   if (t.branch === "b" && t.rank4 === "a") return [t.x + f * 13.3, t.y - lay.h - 16.1];
   const [gx, gy] = bowHand(lay.big);
@@ -211,7 +223,9 @@ export const flaskFrom = (t) => {
 // "New sprites" off, or a sim with no screen) keeps today's muzzle tables: only the angle (for
 // the figure to turn to) and the straight line are new. The tables are read lazily, so an artist's
 // AIM export is picked up the moment it exists.
+const level = (p) => ({ pivot: p, muzzle: p });
 const AIM_OF = {
+  newbow: () => level(HALL_DATA.archer.forms["3"].fist), newsiege: () => level(HALL_DATA.archer.forms.ba.siege.nose),   // (drawn level: pivot = muzzle)
   bow: () => bowmanFig.AIM, long: () => bowmanFig.AIM_LONG, hero: () => archerFig.AIM, field: () => fieldbowFig.AIM,
   bonesheet: () => BONE_SHEET.side, "bonesheet:F1": () => BONE_SHEET.F1, "bonesheet:F-1": () => BONE_SHEET["F-1"], "bonesheet:B1": () => BONE_SHEET.B1, "bonesheet:B-1": () => BONE_SHEET["B-1"], skiff: () => skiffFig.AIM, siege: () => engineerFig.SIEGE_AIM, bone: () => bonearcherFig.AIM, crossbow: () => crossbowFig.AIM, errant: () => errantbowFig.AIM,
 };
@@ -235,7 +249,8 @@ export const planShot = (foe, tms, feet, f, key, old, speed, mark, hold) => {
   return { mx: feet[0] + f * rx / 2, my: feet[1] + ry / 2, ax, ay, deg };
 };
 // the feet of each shooter (the same standing points the painters use)
-export const bowFeet = (t, [dx, dy]) => { const lay = archerLayout(t); return [t.x + dx, t.y - lay.h + dy + 3]; };
+export const bowKey = (t) => { const F = formOf(t, "archer"); return F ? (F.siege ? "newsiege" : "newbow") : t.branch === "b" ? (t.rank4 === "a" ? "siege" : "long") : "bow"; };
+export const bowFeet = (t, [dx, dy]) => { const N = newBowman(t, [dx, dy]); if (N) return N.feet; const lay = archerLayout(t); return [t.x + dx, t.y - lay.h + dy + 3]; };
 // A Court Wizard's bolt (castle works) leaves the head of his staff as he drives it at the foe:
 // the wall's mage is the Wizard Spire's figure, drawn at his feet (render/castle.js).
 export const courtWizardTip = ([x, y], dir = -1) => { const [tx, ty] = mageTip(2, "strike"); return [x + dir * tx, y + ty]; };

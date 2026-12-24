@@ -22,6 +22,7 @@ import * as engineerFig from "../pix/fig-engineer.js";
 import { crew, drawCrewPix, loopFrame, shotFrame, fracFrame } from "../pix/crews.js";
 import * as archerHall from "../pix/hall-archer.js";
 import { hallPix, drawHallBack, drawHallFront, stampPix, pixSprite } from "../pix/halls.js";
+import { newFig } from "../pix/newhalls/index.js";
 
 // the archer (render/pix/fig-bowman.js)
 const BOWMAN = crew("bowman", bowmanFig);
@@ -76,6 +77,49 @@ export const ballista = (ctx, x, y, dir, recoil) => {
 // clumps round the rim at about (x ± 12, y + 8.5), over the hall.)
 const PROPS = (x, y) => ({ buttX: x - 8.5, buttY: y + 13.5, barX: x + 8, barY: y + 13, calX: x + 7.5, calY: y + 13 });
 
+// ---- the new tower (PixelLab; pix/newhalls/archer.js): the crew between its two pictures -------------------------------
+// The men and their places are the set's (H.form.crew, in the engine's order of spots); each man's moment comes from the
+// hall's shot clock exactly as the old crew's did. The loose is the clip's `hit`; standing down he eases off, then idles.
+const bubbles = (ctx, x, y, time, id, col = "#b8f08a") => {
+  for (let i = 0; i < 3; i++) {
+    const ph = (time * 0.9 + i * 0.37 + id * 0.1) % 1;
+    ctx.fillStyle = rgba(col, 1 - ph); ctx.fillRect(Math.round((x - 2 + i * 2) * 2) / 2, Math.round((y - 0.5 - ph * 7) * 2) / 2, ph < 0.2 ? 1 : 0.5, ph < 0.2 ? 1 : 0.5);
+  }
+};
+const newArchers = (ctx, t, time, H, x, y, r4) => {
+  const F = H.form, dir = Math.cos(t.lastAim) >= 0 ? 1 : -1, rate = getStats(t).rate || 1000, since = t.cd == null ? 1e9 : rate - t.cd, n = F.crew.length;
+  if (F.brew) bubbles(ctx, x + F.brew.x / 2, y + F.brew.y / 2, time, t.id);
+  if (!t._idle) t._arcBusy = time;
+  const down = t._idle && t._arcBusy != null && time >= t._arcBusy ? time - t._arcBusy : Infinity;
+  if (F.siege) {
+    // the siege bow and its gunner turn as one: he winds the winch while it is hauled back
+    const S = newFig("archer", "siege"), G = newFig("archer", "gunner"), sx = x + dir * F.siege.x / 2, sy = y + F.siege.y / 2, c = S.CLIPS.shoot, D = Math.min(c.ms, rate * 0.96);
+    const f = since < D ? Math.min(c.n - 1, Math.floor((since / D) * c.n)) : 0;
+    if (!t.noFolk) {
+      const m = F.crew[0], wind = since > 250 && since < 250 + G.CLIPS.wind.ms;
+      drawCrewPix(ctx, G, x + dir * m.x / 2, y + m.y / 2, dir, wind ? "wind" : "idle", wind ? fracFrame(G, "wind", (since - 250) / G.CLIPS.wind.ms) : loopFrame(G, "idle", time, t.id));
+    }
+    drawCrewPix(ctx, S, sx, sy, dir, "shoot", f);
+  } else if (!t.noFolk) {
+    for (const [m, i] of F.crew.map((m, i) => [m, i]).sort((a, b) => a[0].y - b[0].y)) {
+      const fig = newFig("archer", m.fig), fx = x + m.x / 2, fy = y + m.y / 2, C = fig.CLIPS.shoot, hitF = Math.round(C.hit * (C.n - 1));
+      if (!t._idle) {
+        let el, own = rate;   // ms since HIS own loose, and his own cycle (the Rangers loose in turn)
+        if (t.branch === "a") { el = ((n - ((i - t.shotIdx + n) % n)) % n) * rate + since; own = rate * n; }
+        else { el = since - i * 90; if (el < 0) el += rate; }
+        const f = shotFrame(fig, "shoot", own - el, own);
+        (t._bowSeen ||= [])[i] = f;
+        drawCrewPix(ctx, fig, fx, fy, dir, "shoot", f);
+        continue;
+      }
+      const f0 = t._bowSeen?.[i] ?? 0, d = Math.max(0, down - i * 0.08), ease = f0 < hitF ? 0.6 * (f0 / Math.max(1, hitF - 1)) : 0.3;
+      if (d < ease) drawCrewPix(ctx, fig, fx, fy, dir, "shoot", Math.round(f0 < hitF ? f0 * (1 - d / ease) : f0 + (C.n - 1 - f0) * (d / ease)));
+      else drawCrewPix(ctx, fig, fx, fy, dir, "idle", loopFrame(fig, "idle", time, t.id + i * 1.7));
+    }
+  }
+  drawHallFront(ctx, H, x, y, time, { id: t.id });
+};
+
 export const drawArcherTower = (ctx, t, time) => {
   // t.noFolk (the build, buildanim.js): the hall without its people
   const x = t.x, y = t.y;
@@ -95,6 +139,7 @@ export const drawArcherTower = (ctx, t, time) => {
   const H = canBake ? hallPix("archer", archerHall, { level: lvl, branch: t.branch, rank4: t.rank4 }, v) : null;
   if (H) drawHallBack(ctx, H, x, y, time, { id: t.id });
 
+  if (H?.isNew) return newArchers(ctx, t, time, H, x, y, r4);
   const master = t.branch === "b";
   if (r4 === "aa") {
     // the venom brew: a sick green glow and bubbles that pop at the rim
