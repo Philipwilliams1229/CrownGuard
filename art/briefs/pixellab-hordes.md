@@ -370,3 +370,7 @@ and 37); the shared account fell to 306 and no job was started after that.
 - PixelLab painted slash arcs, an arrow in flight, teal weed and dust into attacks again: delete them by script.
 - `animate_character` with three directions queues three jobs at once; count that against the 2-job rule. A character's
   ZIP can't be downloaded while any of its animations is still generating.
+
+**Bosses picked (owner, 2026-12-24, on the sheet):** the Hollow King = B's body with A's flaming sword, at the smaller size, 90 px, 1.5x Aldric
+("Yeah b body with sword from A. I like this size here"). The Rime Jarl = A, the man at most 1.5x Aldric, the mammoth stays big, crisp ("Let's see
+how that looks"). Both: stills first, animated only after the owner has seen them. The Keening Widow and the Warchief always stop to cast.
