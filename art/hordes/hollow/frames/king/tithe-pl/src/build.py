@@ -8,11 +8,11 @@ from spell import edge_light
 import wisps
 K=H.parents[2];K=H.parents[1]
 STILL,_=load(K.parents[1]/'king/pick/king-3.png');HD0,_=load(K/'parts/side-head.png')
-W,HH=216,136;PX,PY=4,4                    # PixelLab's 168 x 128 canvas sits at (4, 4); still + (22, 12) inside it
+W,HH=244,136;PX,PY=4,4                    # PixelLab's 168 x 128 canvas sits at (4, 4); still + (22, 12) inside it
 SX,SY=PX+22,PY+12;OX,OY=SX+46,SY+114
 SEQ=['rest','back/11','back/9','lunge/2','lunge/4','lunge/6','lunge/7','reach-3','haul/2','pull/2','pull/3','haul-2','back/1','back/3','back/9','back/11','rest']
 HIT=8;MS=2040
-FLARE=[0,0,0,0,0,0,0,0,1,1,2,3,3,2,1,0,0]
+FLARE=[0,0,0,0,0,0,0,0,1,1,1,2,3,3,1,0,0]
 def lab(c):
     c=np.asarray(c,float)/255;c=np.where(c>.04045,((c+.055)/1.055)**2.4,c/12.92)
     x=c@np.array([[.4124,.3576,.1805],[.2126,.7152,.0722],[.0193,.1192,.9505]]).T/np.array([.9505,1,1.089]);f=np.where(x>.008856,np.cbrt(x),7.787*x+16/116)
@@ -107,7 +107,7 @@ if __name__=='__main__':
         for f in(out/d).glob('*.png'):f.unlink()
     for i,n in enumerate(SEQ):
         g,head,hd=frame(n);h=heart(g,hd);g=flare(g,head,h,FLARE[i]);fr.append(pic(g))
-        fx.append(pic(wisps.frame(i,h)));fr[-1].save(out/f'south-east/frame_{i:03}.png');fx[-1].save(out/f'fx/frame_{i:03}.png');print('   heart',h)
+        w=wisps.frame(i,h);print('   soul pixels on his head',len(set(w)&head));fx.append(pic(w));fr[-1].save(out/f'south-east/frame_{i:03}.png');fx[-1].save(out/f'fx/frame_{i:03}.png');print('   heart',h)
     json.dump(dict(frames=len(SEQ),ms=MS,hit=HIT,ox=OX,oy=OY,canvas=[W,HH],note='ox = midway between his feet at rest, oy = the row under his soles; fx/ = the wisps on the same canvas, drawn over him'),open(out/'anchor.json','w'),indent=1)
     both=[Image.alpha_composite(a,b) for a,b in zip(fr,fx)]
     def sheet(im,f,z,n,box=None):
@@ -116,7 +116,7 @@ if __name__=='__main__':
         a.resize((a.width*z,a.height*z),0).save(f)
     sheet(both,out/'strip-3x.png',3,6);sheet([fr[i] for i in(0,3,7,8,11,13)],out/'keys-3x.png',3,3)
     S=Path(sys.argv[1]) if len(sys.argv)>1 else None
-    if S:sheet(both,S/'one.png',1,6);sheet([both[i] for i in map(int,sys.argv[2].split(','))],S/'z.png',int(sys.argv[3]),int(sys.argv[4]),(0,20,216,136))
+    if S:sheet(both,S/'one.png',1,6);sheet([both[i] for i in map(int,sys.argv[2].split(','))],S/'z.png',int(sys.argv[3]),int(sys.argv[4]),(0,0,244,136))
     def gif(ims,f,z=3):
         o=[]
         for q in ims:
