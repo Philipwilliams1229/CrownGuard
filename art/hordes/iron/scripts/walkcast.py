@@ -201,7 +201,7 @@ def half_north(r):
         for y in np.nonzero(right[:, x])[0]: o[y + d, x] = b[y, x]
     return o
 def crossbow(view, still=False):
-    w = [hard(f) for f in load('crossbow/walk/' + view)]; H, W = w[0].shape[:2]
+    w = [hard(f) for f in load(('crossbow/walk/' if view == 'south-east' else 'crossbow/old-stick/walk/') + view)]; H, W = w[0].shape[:2]
     X = np.arange(W)[None, :].repeat(H, 0); Y = np.arange(H)[:, None].repeat(W, 1); out = []
     top = lambda f: int(np.nonzero(on(f)[:26].sum(1) > 4)[0][0])
     hx = lambda f: np.nonzero(on(f)[top(f):top(f) + 8])[1].mean()
@@ -212,7 +212,7 @@ def crossbow(view, still=False):
             ca = shift(c[k], dx, dy); p = w[i]; s = 46 + dy
             out.append(join(ca, p, s, marks(ca, s - 1, mid=None), lambda y: marks(p, y, mid=None), 4))
         return out, dict(start=start, peak=5)
-    P = palette('crossbow/walk/' + view, 'crossbow/attack/south-east')
+    P = palette('crossbow/old-stick/walk/' + view, 'crossbow/attack/south-east')
     r = [hard(f) for f in load('crossbow/raw/shoot/' + view)]
     if view == 'south':
         r[7][36:] = r[6][35:-1]; r[8][38:] = r[6][38:]; r[8][:38] = r[8][:38]
@@ -261,7 +261,9 @@ if __name__ == '__main__':
             if clip == 'shoot' and v == 'south-east': continue      # (the side's is attack/south-east)
             fr, info = fn(v); d = f'{ROOT}{foe}/{clip}/{v}'; os.makedirs(d, exist_ok=True)
             for f in glob.glob(d + '/frame_*.png'): os.remove(f)
-            P = palette(f'{foe}/walk/{v}', f'{foe}/' + {'chaplain': f'chant2/{v}', 'magister': f'ward2/{v}', 'crossbow': 'attack/south-east'}[foe])
+            P = palette(f'{foe}/old-stick/walk/{v}' if foe == 'crossbow' and v != 'south-east' else f'{foe}/walk/{v}', f'{foe}/' + {'chaplain': f'chant2/{v}', 'magister': f'ward2/{v}', 'crossbow': 'attack/south-east'}[foe])
             fr = [snap(f, P) for f in fr]                  # only colours the approved frames hold
+            if foe == 'crossbow' and v != 'south-east':     # the wooden stock past his left arm comes off (scripts/crossbow-stick.py)
+                import importlib; fr = [f.astype(int) for f in importlib.import_module('crossbow-stick').fix(clip, v, [hard(f) for f in fr])]
             for k, f in enumerate(fr): Image.fromarray(hard(f).astype('uint8'), 'RGBA').save(f'{d}/frame_{k:03d}.png')
             print(clip, v, len(fr), info)

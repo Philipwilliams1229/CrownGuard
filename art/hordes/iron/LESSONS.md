@@ -103,3 +103,6 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
 - **The Gryphon Knight at 1.2x, crisp (2026-12-24, `scripts/gryphon12.py`): TURNED DOWN** ("The 'in the game today' model looks so much
   better. Can you bring that one back?"). A crisp repaint that enlarges a detailed animal loses its feather detail and colour depth: don't
   offer it for the wolf, the boar or the horses. The clips (`fly12`, `attack12`, `riderless12`) are kept, unused.
+- **The Crossbowman's "stick" (2026-12-24, `scripts/crossbow-stick.py`):** a weapon carried across the body leaves its stock poking up past
+  the far arm in the front / back views, and at game size it reads as a loose stick. End it under the hand; from behind, leave it out.
+  Fix the front / back anchors when a repair changes the figure's weight (`mass` anchors move). `walkcast.py` applies the repair itself.

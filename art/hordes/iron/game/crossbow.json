@@ -10,12 +10,14 @@
   "front": {
    "dir": "walk/south",
    "ms": 800,
-   "anchor": "mass"
+   "ox": 41.13,
+   "oy": 71
   },
   "back": {
    "dir": "walk/north",
    "ms": 800,
-   "anchor": "mass"
+   "ox": 41.43,
+   "oy": 71
   },
   "attack": {
    "dir": "attack/south-east",
