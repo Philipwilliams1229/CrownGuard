@@ -347,7 +347,7 @@ const drawAssassinUnit = (ctx, u, t, time) => {
   // (gold for the Kingslayer, whose estoc reaches further; the Widow's venom
   // pink; the Plague Bearer's cut puffs spores)
   if (u.swing > 0) {
-    const k = u.swing / 200, tx = Math.round(u.x + f * (r4 === "aa" ? 21 : 19)), ty = Math.round(u.y - 4);
+    const k = u.swing / 200, tx = Math.round(u.x + f * (r4 === "aa" ? 21 : 19)), ty = Math.round(u.y - (newUnits() ? 6.5 : 4));
     const len = Math.round(2 + 4 * k);
     ctx.fillStyle = r4 === "aa" ? `rgba(240,204,88,${(0.3 + 0.55 * k).toFixed(2)})` : `rgba(255,243,210,${(0.3 + 0.55 * k).toFixed(2)})`;
     ctx.fillRect(f > 0 ? tx - len : tx, ty, len, 1);
