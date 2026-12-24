@@ -106,7 +106,7 @@ FOES = {
 ]),
 "iron": ("Iron Marches", "#a3a35c", [
  ("Levy", "levy", LIVE, None, "", {"big": 0}), ("Crossbowman", "crossbow", LIVE, None, "", {"lab": {"attack": "shooting"}}), ("Knight-Sergeant", "sergeant", NEW, None, "New: the Marshal's tower in silver on his shield, and the same pointed shield from every side.", {}), ("Battle Chaplain", "chaplain", LIVE, None, "", {}),
- ("Aegis Magister", "magister", WIP, None, "His free arm is being redone in every move.", {"big": 0}), ("Cavalier", "cavalier", LIVE, None, "", {"ride": 1}), ("Unhorsed Knight", "unhorsed", LIVE, None, "", {}),
+ ("Aegis Magister", "magister", NEW, None, "New: his free arm hangs quietly at his side in every walk and while he casts, and he strikes with both hands on the staff.", {"big": 0}), ("Cavalier", "cavalier", LIVE, None, "", {"ride": 1}), ("Unhorsed Knight", "unhorsed", LIVE, None, "", {}),
  ("Horse without its rider", "cavalierMount", LIVE, "Not a foe of its own: the horse you see fall when the knight rolls clear.", "", {"still": 1}),
  ("Loose horse", "loosehorse", LIVE, "A horse whose knight was thrown by thunder. It bolts down the road on its own.", "", {"ride": 1}),
  ("Gryphon Knight", "gryphon", WIP, None, "He is being made a bit bigger and crisper.", {"fly": 1}), ("Unseated Knight", "unseated", NEW, None, "New: the stray orange feather on his helmet is gone.", {}),
