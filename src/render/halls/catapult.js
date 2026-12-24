@@ -24,6 +24,8 @@ import * as engineerFig from "../pix/fig-engineer.js";
 import { crew, drawCrewPix, loopFrame, fracFrame, markOf, crewMark } from "../pix/crews.js";
 import * as catHall from "../pix/hall-catapult.js";
 import { hallPix, drawHallBack, drawHallFront, stampPix, pixSprite } from "../pix/halls.js";
+import { newFig, clipFrameOf } from "../pix/newhalls/index.js";
+import { stampTorch } from "../torchflame.js";
 
 // the machine: pix/hall-catapult.js, built round `spec` below. The hall
 // asks for the GAME's cut of it: only what stands still, in two pictures (behind and over the
@@ -137,6 +139,70 @@ const armAngle = (t, s, r) => {
   return s.rest + (s.cocked - s.rest) * e;
 };
 
+// ---- the new machines (PixelLab; pix/newhalls/catapult.js) -----------------------------------------------------------
+// The still bed is the hall's picture; over it one frame of what moves (arm, ropes, sling, weight; or the log), picked from
+// the same clocks as before: `loose` in the first moments after a shot, then the arm is winched down through `arm` by
+// COCK_END of the reload, the engineer lifts a stone and tosses it in (`load`), and `full` waits with it in the cup or sling.
+// The Log Roller: `loose` is the log rolling off, `arm` the next one hauled up behind the ramp while he cranks.
+// The engineer's whole reload: he knocks the peg out with his mallet (the blow is the shot), stands the mallet down, winds, loads
+// (not at the Log Roller), shoulders the mallet, and as the shot comes due raises it. Waiting long, he lowers it again.
+const LOOSE_MS = 34, RAISE = 5, BRACE_MS = 1400;
+const newCatapult = (ctx, t, time, H, x, y, f) => {
+  const F = H.form, key = t.branch ? t.branch + (t.rank4 || "") : String(t.level), rate = getStats(t).rate || 1000, cd = Math.max(0, t.cd || 0), anim = t.anim || 0;
+  const since = cd > 0 ? rate - cd : Infinity, slow = Math.max(0.6, Math.min(1.5, rate / 3000));   // (ms since the shot; how unhurried he is)
+  const M = newFig("catapult", "man"), C = M.CLIPS, roller = !!F.roller;
+  const LOAD = C.load.ms * slow, start = rate * COCK_END, toss = start + C.load.hit * LOAD, landed = roller ? rate * 0.8 : toss + LOAD_FLY;
+  const jolt = anim > 0.72 ? -1 : 0;
+  const pic = (clip, n) => stampPix(ctx, clipFrameOf("catapult", `${clip}.${key}`, n), x, y + jolt, f);
+  const count = (clip) => newFig("catapult", clip).CLIPS[key].n;
+  // ---- the machine
+  const nL = count("loose"), nA = count("arm"), li = Math.floor(since / (roller ? 55 : LOOSE_MS));
+  if (since < Infinity && li < nL) {
+    if (li > 0 && !roller) { const a = ctx.globalAlpha; ctx.globalAlpha = a * 0.35; pic("loose", li - 1); ctx.globalAlpha = a; }   // the arm's blur
+    pic("loose", li);
+  } else if (since < landed) {
+    const from = roller ? 0.55 : 0.1, k = Math.max(0, Math.min(1, (since / rate - from) / ((roller ? 0.8 : COCK_END) - from)));
+    pic("arm", Math.min(nA - 1, Math.floor((roller ? k : k * k * (3 - 2 * k)) * nA)));
+  } else pic("full", 0);
+  const X = (v) => x + (f * v) / 2, Y = (v) => y + v / 2 + jolt;
+  if (since >= landed) {
+    if (key === "ab") {   // the Comet Sling's stone burns in its sling
+      const [cx, cy] = F.cup;
+      glow(ctx, X(cx), Y(cy - 4), 7, "#f08a3a", 0.6); stampTorch(ctx, X(cx), Y(cy + 4), 7, 11, time, 3, t.id);
+    }
+    if (key === "bb" && (t._idle || cd < rate * 0.1)) {   // the keg's fuse is lit at the last moment
+      const [ux, uy] = F.fuse, fl = Math.sin(time * 30) > 0;
+      glow(ctx, X(ux), Y(uy), fl ? 3 : 2.2, "#f4c060", 0.9); ctx.fillStyle = fl ? "#fff3d2" : "#f0903a"; ctx.fillRect(X(ux) - 0.5, Y(uy) - 0.5, 1, 1);
+    }
+  }
+  if (key === "ab") for (let i = 0; i < 2; i++) { const [bx, by] = F.brazier, k = (time * 0.6 + i * 0.5 + t.id * 0.1) % 1; soft(ctx, X(bx) + Math.sin(time + i) * 2, Y(by) - 4 - k * 14, 2 + k * 3, 2 + k * 3, [[0, `rgba(60,52,58,${0.4 * (1 - k)})`], [1, "rgba(60,52,58,0)"]]); }
+  drawHallFront(ctx, H, x, y, time, { id: t.id, dir: f });
+  // the thump of dust at the wheels, or at the ramp's foot
+  const dust = (dx, dy, rx, a) => soft(ctx, x + dx, y + dy, rx, 2.4, [[0, `rgba(190,170,130,${a})`], [1, "rgba(190,170,130,0)"]]);
+  if (roller && anim > 0.2) for (let i = 0; i < 3; i++) dust(f * (F.foot[0] / 2 + 4 + i * 4 * (1.3 - anim)), F.foot[1] / 2 + 1 - i, 4 - i, 0.55 * anim);
+  if (!roller && anim > 0.5) for (const sgn of [-1, 1]) dust(sgn * 17, 5, 7 * anim, 0.5 * anim);
+  if (t.noFolk) return;
+  // ---- the engineer
+  const m = F.crew[0], mx = x + (f * m.x) / 2, my = y + m.y / 2, S = C.strike, hitF = Math.round(S.hit * (S.n - 1));
+  const man = (clip, n) => drawCrewPix(ctx, M, mx, my, f, clip, Math.max(0, Math.min(C[clip].n - 1, n)));
+  const fStep = 58 * slow, tDown = 70 + (S.n - hitF) * fStep, tSet = tDown + C.set.ms * slow, busy = roller ? rate * 0.8 : start + LOAD, tUp = busy + C.set.ms * 0.8;
+  if (cd > 0 || t._idle) t._braced = null; else t._braced ??= time;
+  const waited = t._braced == null ? 0 : (time - t._braced) * 1000;
+  if (since < 70) man("strike", RAISE);
+  else if (since < tDown) man("strike", hitF + Math.floor((since - 70) / fStep));
+  else if (since < tSet) man("set", Math.floor(((since - tDown) / (tSet - tDown)) * C.set.n));
+  else if (since < (roller ? busy : start)) man("wind", loopFrame(M, "wind", time, t.id));
+  else if (since < busy) man("load", Math.floor(((since - start) / LOAD) * C.load.n));
+  else if (since < tUp) man("set", C.set.n - 1 - Math.floor(((since - busy) / (tUp - busy)) * C.set.n));
+  else if (!t._idle && cd < 260 && waited < BRACE_MS) man("strike", waited > BRACE_MS - 260 ? Math.round(RAISE * (BRACE_MS - waited) / 260) : Math.round(RAISE * (1 - cd / 260)));
+  else man("idle", loopFrame(M, "idle", time, t.id));
+  // the stone on its way from his hands into the cup or the sling
+  if (!roller && since >= toss && since < landed) {
+    const [hx, hy] = C.load.toss || [24, -58], u = (since - toss) / LOAD_FLY, x0 = mx + (f * hx) / 2, y0 = my + hy / 2;
+    stampPix(ctx, clipFrameOf("catapult", "stone.fly", 0), x0 + (X(F.cup[0]) - x0) * u, y0 + (Y(F.cup[1]) - y0) * u - Math.sin(u * Math.PI) * 4);
+  }
+};
+
 export const drawCatapult = (ctx, t, time) => {
   // t.noFolk (the build, buildanim.js): the hall without its people
   const x = t.x, y = t.y;
@@ -161,6 +227,7 @@ export const drawCatapult = (ctx, t, time) => {
   const pic = (name, make) => pixSprite(`cat${name}|${form}`, make);
   // the whole bed hops when the arm lets go
   const jolt = anim > 0.72 ? -1 : 0;
+  if (H?.isNew) { drawHallBack(ctx, H, x, y + jolt, time, { id: t.id, dir: f }); return newCatapult(ctx, t, time, H, x, y, f); }
   if (H) {
     if (H.shadow) stampPix(ctx, H.shadow, x, y);
     stampPix(ctx, pic("ground", () => catHall.ground(fo, flip)), x, y, f);

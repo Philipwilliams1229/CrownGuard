@@ -1,0 +1,516 @@
+{
+ "forms": {
+  "1": {
+   "ox": 56,
+   "oy": 117,
+   "back": "pics/1_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 15,
+    "dx": 3,
+    "dy": 15
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.1",
+     "x": 4,
+     "y": -62,
+     "wind": true
+    }
+   ],
+   "lights": [],
+   "smoke": [
+    13.5,
+    -47
+   ]
+  },
+  "2": {
+   "ox": 56,
+   "oy": 117,
+   "back": "pics/2_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 15,
+    "dx": 3,
+    "dy": 15
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.2",
+     "x": 3,
+     "y": -64,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 0,
+     "y": 23,
+     "w": 6,
+     "h": 11
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 0,
+     "y": 18,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.7
+    }
+   ],
+   "smoke": [
+    13.5,
+    -45
+   ]
+  },
+  "3": {
+   "ox": 56,
+   "oy": 117,
+   "back": "pics/3_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 15,
+    "dx": 3,
+    "dy": 15
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.3",
+     "x": 3,
+     "y": -64,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 0,
+     "y": 23,
+     "w": 6,
+     "h": 11
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 0,
+     "y": 18,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.7
+    }
+   ],
+   "smoke": [
+    13.5,
+    -45
+   ]
+  },
+  "a": {
+   "ox": 56,
+   "oy": 117,
+   "back": "pics/a_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 15,
+    "dx": 3,
+    "dy": 15
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.a",
+     "x": 3,
+     "y": -64,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 0,
+     "y": 23,
+     "w": 6,
+     "h": 11
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 0,
+     "y": 18,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.7
+    }
+   ],
+   "smoke": [
+    13.5,
+    -45
+   ]
+  },
+  "aa": {
+   "ox": 56,
+   "oy": 117,
+   "back": "pics/aa_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 15,
+    "dx": 3,
+    "dy": 15
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.a",
+     "x": 3,
+     "y": -64,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": -1,
+     "y": 23,
+     "w": 6,
+     "h": 11
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -1,
+     "y": 18,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.7
+    }
+   ],
+   "smoke": [
+    13.5,
+    -45
+   ]
+  },
+  "ab": {
+   "ox": 56,
+   "oy": 117,
+   "back": "pics/ab_back.png",
+   "front": "pics/ab_front.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 15,
+    "dx": 3,
+    "dy": 15
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.a",
+     "x": 3,
+     "y": -64,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 0,
+     "y": 25,
+     "w": 6,
+     "h": 11
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 0,
+     "y": 20,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.7
+    },
+    {
+     "key": "dome",
+     "x": -14,
+     "y": -5,
+     "r": 15,
+     "col": "#ffd45a",
+     "a": 0.5
+    },
+    {
+     "key": "dome",
+     "x": 18,
+     "y": -5,
+     "r": 15,
+     "col": "#ffd45a",
+     "a": 0.5
+    },
+    {
+     "key": "dome",
+     "x": 2,
+     "y": -67,
+     "r": 18,
+     "col": "#ffd45a",
+     "a": 0.6
+    }
+   ],
+   "ring": {
+    "x": 0.5,
+    "y": 10,
+    "rx": 35,
+    "ry": 15.5
+   }
+  },
+  "b": {
+   "ox": 56,
+   "oy": 117,
+   "back": "pics/b_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 15,
+    "dx": 3,
+    "dy": 15
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.b",
+     "x": 4,
+     "y": -70,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 0,
+     "y": 23,
+     "w": 6,
+     "h": 11
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 0,
+     "y": 18,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.7
+    }
+   ],
+   "smoke": [
+    13.5,
+    -45
+   ]
+  },
+  "ba": {
+   "ox": 56,
+   "oy": 117,
+   "back": "pics/ba_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 15,
+    "dx": 3,
+    "dy": 15
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.b",
+     "x": 4,
+     "y": -70,
+     "wind": true
+    },
+    {
+     "kind": "clip",
+     "clip": "flag.ba2",
+     "x": 27,
+     "y": -77,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 0,
+     "y": 23,
+     "w": 6,
+     "h": 11
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 0,
+     "y": 18,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.7
+    }
+   ],
+   "smoke": [
+    13.5,
+    -45
+   ]
+  },
+  "bb": {
+   "ox": 56,
+   "oy": 117,
+   "back": "pics/bb_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 15,
+    "dx": 3,
+    "dy": 15
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.b",
+     "x": 4,
+     "y": -70,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 0,
+     "y": 23,
+     "w": 6,
+     "h": 11
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 0,
+     "y": 18,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.7
+    }
+   ],
+   "smoke": [
+    13.5,
+    -45
+   ]
+  }
+ },
+ "clips": {
+  "flag.1": {
+   "dir": "clips/flag_1",
+   "ms": 900,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "loop": true,
+   "ox": 14,
+   "oy": 18
+  },
+  "flag.2": {
+   "dir": "clips/flag_2",
+   "ms": 900,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "loop": true,
+   "ox": 14,
+   "oy": 18
+  },
+  "flag.3": {
+   "dir": "clips/flag_3",
+   "ms": 900,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "loop": true,
+   "ox": 14,
+   "oy": 18
+  },
+  "flag.a": {
+   "dir": "clips/flag_a",
+   "ms": 900,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "loop": true,
+   "ox": 14,
+   "oy": 18
+  },
+  "flag.b": {
+   "dir": "clips/flag_b",
+   "ms": 900,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "loop": true,
+   "ox": 14,
+   "oy": 18
+  },
+  "flag.ba2": {
+   "dir": "clips/flag_ba2",
+   "ms": 900,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "loop": true,
+   "ox": 14,
+   "oy": 14
+  },
+  "rally.base": {
+   "dir": "clips/rally_base",
+   "ms": 900,
+   "loop": true,
+   "ox": 14,
+   "oy": 52
+  },
+  "rally.a": {
+   "dir": "clips/rally_a",
+   "ms": 900,
+   "loop": true,
+   "ox": 14,
+   "oy": 52
+  },
+  "rally.b": {
+   "dir": "clips/rally_b",
+   "ms": 900,
+   "loop": true,
+   "ox": 14,
+   "oy": 52
+  }
+ }
+}

@@ -33,7 +33,8 @@ import { pennant, rgba, soft, shadow } from "../buildkit.js";
 import { lampsOn, noteLamp } from "../nightlight.js";
 import { prefs } from "../../data/prefs.js";
 import * as knightHall from "../pix/hall-knight.js";
-import { hallPix, drawHallBack } from "../pix/halls.js";
+import { hallPix, drawHallBack, drawHallFront, stampPix } from "../pix/halls.js";
+import { clipFrameOf, newHalls } from "../pix/newhalls/index.js";
 
 // the numbers every form is built on
 const dims = (t, y = t.y) => {
@@ -49,6 +50,34 @@ const dims = (t, y = t.y) => {
 // the ridge's height over the eaves
 const roofOf = (t) => 11 + t.level + (t.branch ? 2 : 0) + (t.branch === "b" ? 1 : 0);
 // the standard's colour (the livery's, for the rally flag too)
+// ---- the new garrison (PixelLab; pix/newhalls/knight.js) ----------------------------------------------------------------
+// No crew: the building, its waving pennant, the campfire and its light come from the set; painted here are the chimney's
+// smoke and, on the Basilica, the holy lights that run round the gold ring drawn in its yard (they go out behind the house
+// and behind the fire's stones). Its dome is the FRONT picture, so the flag flies behind it.
+const px2 = (v) => Math.round(v * 2) / 2;
+const chimney = (ctx, x, y, time, id) => {
+  for (let i = 0; i < 4; i++) {
+    const t2 = (time * 9 + i * 5 + id * 2) % 20;
+    soft(ctx, x + Math.sin(time * 1.6 + i) * 3 + t2 * 0.25, y - 1 - t2, 2 + t2 / 7, 2 + t2 / 7, [[0, `rgba(198,198,190,${Math.max(0, 0.45 - t2 * 0.022)})`], [1, "rgba(198,198,190,0)"]]);
+  }
+};
+const newGarrison = (ctx, t, time, H, x, y) => {
+  const F = H.form, R = F.ring;
+  if (R) for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + time * 0.25, dx = Math.cos(a) * R.rx, dy = Math.sin(a) * R.ry;
+    if (dy < -5 || (Math.abs(dx) < 15 && dy > 0) || (dx > 18 && dy < 7)) continue;
+    const on = 0.5 + 0.5 * Math.sin(time * 2.5 + i * 1.7), rx = px2(x + (R.x + dx) / 2), ry = px2(y + (R.y + dy) / 2);
+    ctx.fillStyle = rgba("#ffe79a", 0.35 + on * 0.6); ctx.fillRect(rx - 1, ry - 0.5, 2, 1);
+    ctx.fillStyle = rgba("#fffbe0", 0.3 + on * 0.7); ctx.fillRect(rx - 0.5, ry - 0.5, 1, 0.5);
+  }
+  if (F.smoke) chimney(ctx, x + F.smoke[0] / 2, y + F.smoke[1] / 2, time, t.id);
+  drawHallFront(ctx, H, x, y, time, { id: t.id, k: { dome: 0.45 + 0.25 * Math.sin(time * 1.4 + t.id) } });
+};
+// the rally flag wears the hall's own pennant on a longer pole
+const rallyFlag = (ctx, t, x, y, time) => {
+  if (!newHalls("knight")) return pennant(ctx, x, y - 10, 14, flagOf(t), time, t.id + 3, 1);
+  stampPix(ctx, clipFrameOf("knight", "rally." + (t.branch || "base"), Math.floor(time * 9 + t.id * 3) % 8), x, y + 4);
+};
 const flagOf = (t) => t.branch === "a" ? "#e8d47a" : t.branch === "b" ? "#4f8f58" : "#a04a3f";
 
 export const drawGarrison = (ctx, t, time) => {
@@ -67,7 +96,7 @@ export const drawGarrison = (ctx, t, time) => {
   const dg = 0.45 + 0.15 * Math.sin(time * 1.9 + t.id);
   if (H) {
     drawHallBack(ctx, H, x, y, time, { id: t.id, k: { rose: dg + 0.2, hammer: 0.5 + 0.3 * Math.sin(time * 2 + t.id), dome: 0.45 + 0.25 * Math.sin(time * 1.4 + t.id) } });
-    if (r4 === "ab") {
+    if (r4 === "ab" && !H.isNew) {
       // the holy runes turn on the gold ring baked in the yard: over the earth, so the ring
       // is drawn wide enough to pass in front of the fire and the rack, and a rune behind
       // the footing is hidden by the hall
@@ -83,8 +112,9 @@ export const drawGarrison = (ctx, t, time) => {
     }
   }
 
+  if (H?.isNew) newGarrison(ctx, t, time, H, x, y);
   // the chimney's smoke
-  if (!ber && r4 !== "ab") for (let i = 0; i < 4; i++) {
+  else if (!ber && r4 !== "ab") for (let i = 0; i < 4; i++) {
     const t2 = (time * 9 + i * 5 + t.id * 2) % 20;
     const drift = Math.sin(time * 1.6 + i) * 3 + t2 * 0.25;
     soft(ctx, x + hw * 0.5 + drift, wallTop - roofH * 0.55 - 9 - t2, 2 + t2 / 7, 2 + t2 / 7, [[0, `rgba(198,198,190,${Math.max(0, 0.45 - t2 * 0.022)})`], [1, "rgba(198,198,190,0)"]]);
@@ -93,7 +123,7 @@ export const drawGarrison = (ctx, t, time) => {
   if (t.rally) {
     const rx = t.rally.x, ry = t.rally.y;
     shadow(ctx, rx + 1, ry + 4, 4, 1.5, 0.25);
-    pennant(ctx, rx, ry - 10, 14, flagOf(t), time, t.id + 3, 1);
+    rallyFlag(ctx, t, rx, ry, time);
     // a lantern hung from the pole on an iron arm (owner, 2026-11-22): art-pixel rects, its pane flickering;
     // a warm pool at night (nightlight.js), like the halls' own torches
     {

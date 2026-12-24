@@ -25,6 +25,7 @@ import * as priestFig from "../pix/fig-priest.js";
 import { crew, drawCrewPix, loopFrame, markOf } from "../pix/crews.js";
 import * as supportHall from "../pix/hall-support.js";
 import { hallPix, drawHallBack, drawHallFront, stampPix, pixSprite } from "../pix/halls.js";
+import { newFig, clipFrameOf, HALL_DATA } from "../pix/newhalls/index.js";   // the new towers (PixelLab)
 
 // the warden (pix/fig-priest.js)
 const PRIEST = crew("priest", priestFig);
@@ -40,6 +41,62 @@ const beatOf = (time, id) => {
 };
 // a light's strength for the new building's overlays, stepped in fifths
 const fifth = (v) => Math.round(Math.max(0, Math.min(1, v)) * 5) / 5;
+
+// ---- the new altar (PixelLab, render/pix/newhalls/support.js): the warden on its top, her lamps burning, and everything the
+// old hall shows live on the new drawing: her palm rises with the aura (the same clocks as priestPose, below) and what floats
+// over it (the frost swirl, the ice heart, the golden light) rides on the hand and burns with the work; the great ice heart
+// beats, the bell swings, the shards, snow, drifting blessings, halo and mote as before.
+const mote = (ctx, x, y, col, big) => { x = Math.round(x * 2) / 2; y = Math.round(y * 2) / 2; ctx.fillStyle = col; ctx.fillRect(x - 0.5, y - 0.5, 1, 1); if (big) ctx.fillRect(x, y - 1, 0.5, 0.5); };
+const shard = (ctx, x, y, h, w, front) => {
+  x = Math.round(x * 2) / 2; y = Math.round(y * 2) / 2;
+  for (let j = -h; j <= h; j++) { const n = Math.round(w * (1 - Math.abs(j) / (h + 0.6))); for (let i = -n; i <= n; i++) { ctx.fillStyle = j === -h || j === h || Math.abs(i) === n ? "#4a90c8" : i < 0 && j < 1 ? ICE_LT : front ? ICE : "#8ccfe4"; ctx.fillRect(x + i / 2, y + j / 2, 0.5, 0.5); } }
+};
+const newWarden = (ctx, t, time, H, E) => {
+  const { x, y, r4, live, auraCol, grown, HK, ice } = E, F = H.form, m = F.crew[0], fig = newFig("support", m.fig), fx = x + m.x / 2, fy = y + m.y / 2;
+  const at = ([a, b]) => [x + a / 2, y + b / 2], working = live > 0, dir = Math.cos(t.lastAim || 0) >= 0 ? 1 : -1;
+  drawHallBack(ctx, H, x, y, time, { id: t.id, k: HK });
+  if (F.heart) {   // a double pulse: the heart's frames run through once a beat, its glow swells with it
+    const [hx, hy] = at(F.heart), n = HALL_DATA.support.clips["heart.beat"].frames.length, ph = (((time * 1.1 + t.id * 0.3) % 1) + 1) % 1, b = beatOf(time, t.id);
+    glow(ctx, hx, hy - 9, 13 + b * 6, "#6ad0f8", 0.3 + b * 0.3);
+    stampPix(ctx, clipFrameOf("support", "heart.beat", ph < 0.6 ? Math.floor((ph / 0.6) * n) : 0), hx, hy);
+  }
+  if (F.bell) {   // it tolls while the aura works, and stirs in the wind at rest
+    const [bx, by] = at(F.bell), C = HALL_DATA.support.clips["bell.swing"], n = C.frames.length, f = (((time * (working ? 1.1 : 0.32) + t.id * 0.3) % 1) + 1) % 1;
+    stampPix(ctx, clipFrameOf("support", "bell.swing", Math.floor(f * n) % n), bx, by);
+    glow(ctx, x + F.rose[0] / 2, y + F.rose[1] / 2, 10, "#f8e8a0", 0.22 + 0.08 * Math.sin(time * 1.3 + t.id));
+  }
+  if (r4 === "ba") glow(ctx, x, y - 27, 14, "#f8e8a0", 0.2 + 0.15 * Math.sin(time * 2.2 + t.id));
+  if (r4 === "aa") glow(ctx, x, y - 30, 14, "#c8f4ff", 0.22 + 0.1 * Math.sin(time * 1.5 + t.id));
+  const ring = (front) => { if (r4 === "aa") for (let i = 0; i < 3; i++) { const a = time * 1.6 + t.id + i * 2.09; if ((Math.sin(a) >= 0) === front) shard(ctx, x + Math.cos(a) * 19, fy - 15 + Math.sin(a) * 4, 5, 2, front); } };
+  ring(false);
+
+  // the blessing's clocks are the old warden's: a blessing every five seconds, held up while the aura works
+  let work = working ? 1 : 0;
+  const last = t._blessAt;
+  if (last != null && time > last && time - last < 0.5) work = Math.max(0, Math.min(1, (t._blessW ?? work) + (working ? 1 / 0.45 : -1 / 0.5) * (time - last)));
+  t._blessW = work; t._blessAt = time;
+  if (!t.noFolk) {
+    const s = ((((time / 5 + t.id * 0.37) % 1) + 1) % 1) * 5, v = Math.max(s < 0.45 ? s / 0.45 : s < 1.9 ? 1 : s < 2.4 ? 1 - (s - 1.9) / 0.5 : 0, work);
+    let clip = "held", f = 0;
+    if (v <= 0.02) { clip = "idle"; f = loopFrame(fig, "idle", time, t.id); } else if (v < 1) { clip = "bless"; f = Math.round(v * (fig.CLIPS.bless.n - 1)); } else f = loopFrame(fig, "held", time, t.id);
+    const rec = drawCrewPix(ctx, fig, fx, fy, dir, clip, f), [px, py] = markOf(rec, "palm", dir) || [dir * 10, -20], bob = Math.round(Math.sin(time * 2.4 + t.id) * 1.5) / 2;
+    const cx = fx + px, cy = fy + py - 5 + bob, k = 0.35 + 0.65 * (working ? work : v * 0.6);
+    glow(ctx, cx, cy, 4 + k * 3.5, auraCol, 0.25 + 0.5 * k);
+    stampPix(ctx, clipFrameOf("support", `${m.fig}.charm`, 0), fx + px, fy + py + bob, dir);
+    if (k > 0.6) { glow(ctx, cx, cy, 2.6, "#fffaf0", (k - 0.6) * 1.6); for (let i = 0; i < 3; i++) { const a = time * 3 + i * 2.1; mote(ctx, cx + Math.cos(a) * 7, cy + Math.sin(a) * 4, rgba(auraCol, 0.9), i === 0); } }
+    if (grown) glow(ctx, fx + dir * 0.5, fy - 25 + Math.sin(time * 2 + t.id) * 1.2, 5, auraCol, 0.4);   // her halo
+  }
+  drawHallFront(ctx, H, x, y, time, { id: t.id, k: HK });
+  ring(true);
+  if (t.branch === "a" && !r4) shard(ctx, x, y - 52 + Math.round(Math.sin(time * 2.5 + t.id) * 3) / 2, 8, 3, true);   // the Rimecaller's floating shard, over the ice's peak
+  if (r4 === "aa") { ctx.fillStyle = "#ffffff"; for (let i = 0; i < 6; i++) ctx.fillRect(Math.round((x - 22 + i * 8.5 + Math.sin(time * 1.5 + i) * 2) * 2) / 2, Math.round((y - 52 + ((time * 9 + i * 9 + t.id * 5) % 52)) * 2) / 2, 1, 1); }
+  for (let i = 0; i < 4; i++) {   // blessings drifting down through the aura: frost, or petals of light
+    const fall = (time * 22 + i * 13 + t.id * 5) % 44, bx = x + [-17, 18, -9, 11][i] + Math.sin(time * 2 + i) * 3, by = y - 40 + fall;
+    if (!ice) glow(ctx, bx, by, 1.8, auraCol, 0.5);
+    mote(ctx, bx, by, rgba(auraCol, 0.95), true);
+  }
+  if (t._idle) { const c = ((time / 4) + t.id * 0.29) % 1; if (c < 0.6) glow(ctx, x + Math.sin(time * 1.3 + t.id) * 3, y - 34 - c * 20, 1.5, auraCol, 0.8 * (1 - c / 0.6)); }
+};
 
 export const drawSupportTower = (ctx, t, time) => {
   // t.noFolk (the build, buildanim.js): the hall without its people
@@ -77,6 +134,7 @@ export const drawSupportTower = (ctx, t, time) => {
     spire: r4 === "aa" ? fifth(0.71 + 0.29 * Math.sin(time * 1.5 + t.id)) : 0,
     lamp: r4 === "aa" || r4 === "ab" ? fifth(0.71 + 0.29 * Math.sin(time * 2)) : 0,
   };
+  if (H?.isNew) return newWarden(ctx, t, time, H, { x, y, r4, live, auraCol, grown, HK, ice });
   if (H) drawHallBack(ctx, H, x, y, time, { id: t.id, k: HK });
 
 

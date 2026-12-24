@@ -20,13 +20,14 @@
 import { canBake } from "../buildkit.js";
 import { rgba, soft, glow } from "./kitB.js";
 import { getStats } from "../../engine/towers.js";
-import { powderHome, bomberFacing, musketFacing } from "../../engine/muzzles.js";
+import { powderHome, bomberFacing, musketFacing, muzzleFrom } from "../../engine/muzzles.js";
 import * as bomberFig from "../pix/fig-bomber.js";
 import * as musketeerFig from "../pix/fig-musketeer.js";
 import * as powderHall from "../pix/hall-gunpowder.js";
 import { hallPix, drawHallBack, drawHallFront, stampPix } from "../pix/halls.js";
 import { toCanvas } from "../pix/pix.js";
 import { crew, drawCrewPix, loopFrame, shotFrame, markOf, crewMark } from "../pix/crews.js";
+import { newFig } from "../pix/newhalls/index.js";   // the new towers (PixelLab)
 
 // the two men (pix/crews.js)
 const BOMBER = crew("bomber", bomberFig), MUSKETEER = crew("musketeer", musketeerFig);
@@ -60,6 +61,83 @@ const mortarSpots = (s, x, y, f) => s.r4 === "aa" ? [[x - f * 8.5, y + 10], [x +
 
 
 
+// ---- the new store ("New towers"; render/pix/newhalls/gunpowder.js, art/halls/game/gunpowder/) --------------------
+// The store never turns: its pictures are lit from one side, so only the men trade places (the musketeer on the side of the
+// road he watches, powderHome) and each faces his own last shot. Each has one shot clip on his own clock and a breathing one
+// between waves. `seen` / `at` carry him from one into the other: he finishes what he was doing before he stands easy, and
+// raises the gun or swings the arm back before he waits cocked, unless a shot has just gone.
+// (the hall's own idle flag knows only the bombardier's reach and the musket shoots further, so a man whose clock is running
+// is at work whatever it says; a clock that stands still, between waves, is not)
+const running = (S, until, time) => { if (until !== S.u || time < S.ut) { S.u = until; S.ut = time; } return until > 0 && time - S.ut < 0.15; };
+const manFrame = (t, slot, fig, clip, until, rate, fired, time, loopId) => {
+  const S = ((t._pw ||= [])[slot] ||= { seen: 0, busy: null, down: null }), C = fig.CLIPS[clip], hitF = Math.round(C.hit * (C.n - 1));
+  if (running(S, until, time) || !t._idle) {
+    if (S.busy == null || time < S.busy) S.busy = time;
+    S.down = time;
+    let f = shotFrame(fig, clip, until, rate);
+    if (!fired && f < hitF) f = Math.min(f, Math.max(S.seen < hitF ? S.seen : 0, Math.floor((time - S.busy) / 0.07)));
+    return [clip, (S.seen = f)];
+  }
+  S.busy = null;
+  const d = S.down != null && time >= S.down ? time - S.down : Infinity, f0 = S.seen, ease = f0 < hitF ? 0.07 * f0 : 0.08 * (C.n - 1 - f0);
+  if (f0 && d < ease) return [clip, Math.round(f0 < hitF ? f0 * (1 - d / ease) : f0 + (C.n - 1 - f0) * (d / ease))];
+  S.seen = 0; S.down = null;
+  return ["idle", loopFrame(fig, "idle", time, loopId)];
+};
+// The Flak Crew's man shoots at fliers only, so he may wait a whole wave: he holds the rocket ready over the tube for a moment
+// after loading, then stands easy with it, watching the sky; a shot from there starts with the rocket going up.
+const flakFrame = (t, fig, until, rate, time) => {
+  const S = (t._pwF ||= { low: true, zero: null, shot: -1 }), C = fig.CLIPS.throw, hitF = Math.round(C.hit * (C.n - 1)), idle = ["idle", loopFrame(fig, "idle", time, t.id)];
+  if (running(S, until, time)) {
+    if (S.zero != null || S.shot < 0) { S.shot = time; S.quick = S.low; }
+    S.zero = null; S.low = false;
+    const since = rate - until;
+    if (S.quick && since < 150) return ["throw", hitF - 3 + Math.floor(since / 50)];
+    return ["throw", shotFrame(fig, "throw", until, rate)];
+  }
+  if (S.low) return idle;
+  if (S.zero == null || time < S.zero) S.zero = time;
+  const d = time - S.zero - 1.4;
+  if (d < 0) return ["throw", hitF - 1];
+  const f = hitF - 1 - Math.floor(d / 0.08);
+  if (f > 0) return ["throw", f];
+  S.low = true; return idle;
+};
+const newPowder = (ctx, t, time, H, x, y) => {
+  const F = H.form, st = getStats(t), home = powderHome(t), fb = bomberFacing(t), fm = musketFacing(t), anim = t.anim || 0, mA = t.mAnim || 0;
+  const drawBomber = () => {
+    const B = F.bomb, fig = newFig("gunpowder", B.fig), dir = B.ground ? 1 : fb, until = t.cd > 0 ? t.cd : anim > 0 ? st.rate - ((1 - anim) / 4) * 1000 : 0;
+    const [clip, f] = B.ground ? flakFrame(t, fig, until, st.rate, time) : manFrame(t, 0, fig, "throw", until, st.rate, anim > 0, time, t.id + 0.4);
+    drawCrewPix(ctx, fig, x + (B.ground ? 1 : home) * B.x / 2, y + B.y / 2, dir, clip, f);
+  };
+  if (!t.noFolk) {
+    if (!F.bomb.ground) drawBomber();
+    const M = F.musk, fig = newFig("gunpowder", M.fig), rate = st.mRate || 2600, until = t.mCd > 0 ? t.mCd : mA > 0 ? rate - ((1 - mA) / 3.2) * 1000 : 0;
+    const [clip, f] = manFrame(t, 1, fig, "shot", until, rate, mA > 0, time, t.id + 5);
+    drawCrewPix(ctx, fig, x + home * M.x / 2, y + M.y / 2, fm, clip, f);
+    // the flash and the smoke, as the old store has them, at this gun's muzzle (the engine starts the ball there too)
+    const [tx, ty] = muzzleFrom(t), grape = M.fig === "mbb";
+    if (mA > 0.7) {
+      const k = (mA - 0.7) / 0.3;
+      glow(ctx, tx + fm * 2, ty, 5 + k * 3, "#f4c060", 0.8 * k);
+      ctx.fillStyle = "#fff3d2";
+      for (const a of grape ? [-0.4, -0.13, 0.13, 0.4] : [0]) for (let i = 1; i <= 3; i++) { const L = (3 + k * 3) * i / 3; ctx.fillRect(tx + fm * Math.cos(a) * L - 0.6, ty + Math.sin(a) * L - 0.6, 1.2, 1.2); }
+    }
+    if (mA > 0.1) {
+      const p = 1 - mA;
+      for (let i = 0; i < (grape ? 3 : 2); i++) soft(ctx, tx + fm * (3 + p * 7 + i * 3), ty - p * 4 - i * 1.5 + (grape ? (i - 1) * 2 : 0), 2.5 + p * 4, 2.2 + p * 3, [[0, `rgba(214,210,200,${0.6 * mA})`], [1, "rgba(214,210,200,0)"]]);
+    }
+  }
+  drawHallFront(ctx, H, x, y, time, { id: t.id });
+  if (!t.noFolk && F.bomb.ground) drawBomber();
+  // the mortars bark with the throw
+  if (anim > 0.4) (F.mouths || []).forEach(([mx, my], i) => {
+    const ux = x + mx / 2, uy = y + my / 2, k = (anim - 0.4) / 0.6, p = 1 - k;
+    if (k > 0.6) glow(ctx, ux, uy, 4 + k * 2, "#f4c060", 0.8 * k);
+    soft(ctx, ux - p * 2, uy - 2 - p * 8 - i, 3 + p * 4, 3 + p * 3, [[0, `rgba(210,206,196,${0.7 * k})`], [1, "rgba(200,196,186,0)"]]);
+  });
+};
+
 // ---- per frame -------------------------------------------------------------------
 export const drawGunpowder = (ctx, t, time) => {
   // t.noFolk (the build, buildanim.js): the hall without its people
@@ -73,7 +151,8 @@ export const drawGunpowder = (ctx, t, time) => {
   // mirrored for a store that faces west, so the sun stays upper left. It brings its own ground,
   // shadow, brazier flame and lamp light. The two men, the muzzle and the hand are painted here.
   const H = bake ? hallPix("gunpowder", powderHall, { level: s.lvl, branch: t.branch, rank4: t.rank4 }, (t.id % 3) + (f < 0 ? 3 : 0), { flip: f < 0 }) : null;
-  if (H) drawHallBack(ctx, H, x, y, time, { id: t.id, dir: f });
+  if (H) drawHallBack(ctx, H, x, y, time, { id: t.id, dir: H.isNew ? 1 : f });
+  if (H?.isNew) return newPowder(ctx, t, time, H, x, y);
   const anim = t.anim || 0, mA = t.mAnim || 0;
   // the pennant at the rear corner (the Battery flies its banner instead)
   if (H) {

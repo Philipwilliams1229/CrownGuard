@@ -1,0 +1,673 @@
+{
+ "forms": {
+  "1": {
+   "ox": 60,
+   "oy": 126,
+   "back": "pics/1_back.png",
+   "shadow": {
+    "rx": 42,
+    "ry": 9,
+    "dx": 6,
+    "dy": 8
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "fire.1",
+     "x": -38,
+     "y": -60
+    }
+   ],
+   "lights": [
+    {
+     "key": "forge",
+     "x": -7,
+     "y": -22,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "smith": [
+    -20,
+    22
+   ],
+   "stock": "jaw",
+   "spots": [
+    [
+     16,
+     15
+    ],
+    [
+     34,
+     14
+    ],
+    [
+     24,
+     22
+    ],
+    [
+     42,
+     21
+    ]
+   ]
+  },
+  "2": {
+   "ox": 60,
+   "oy": 126,
+   "back": "pics/2_back.png",
+   "shadow": {
+    "rx": 42,
+    "ry": 9,
+    "dx": 6,
+    "dy": 8
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "fire.2",
+     "x": -6,
+     "y": -54
+    }
+   ],
+   "lights": [
+    {
+     "key": "forge",
+     "x": 25,
+     "y": -7,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "smith": [
+    -20,
+    22
+   ],
+   "stock": "jaw",
+   "spots": [
+    [
+     16,
+     15
+    ],
+    [
+     34,
+     14
+    ],
+    [
+     24,
+     22
+    ],
+    [
+     42,
+     21
+    ]
+   ]
+  },
+  "3": {
+   "ox": 60,
+   "oy": 126,
+   "back": "pics/3_back.png",
+   "shadow": {
+    "rx": 42,
+    "ry": 9,
+    "dx": 6,
+    "dy": 8
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "fire.3",
+     "x": -6,
+     "y": -54
+    }
+   ],
+   "lights": [
+    {
+     "key": "forge",
+     "x": 25,
+     "y": -7,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "smith": [
+    -20,
+    22
+   ],
+   "stock": "jaw",
+   "spots": [
+    [
+     16,
+     15
+    ],
+    [
+     34,
+     14
+    ],
+    [
+     24,
+     22
+    ],
+    [
+     42,
+     21
+    ]
+   ],
+   "smoke": [
+    -20,
+    -72
+   ]
+  },
+  "a": {
+   "ox": 60,
+   "oy": 126,
+   "back": "pics/a_back.png",
+   "shadow": {
+    "rx": 42,
+    "ry": 9,
+    "dx": 6,
+    "dy": 8
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "fire.a",
+     "x": -6,
+     "y": -54
+    }
+   ],
+   "lights": [
+    {
+     "key": "forge",
+     "x": 25,
+     "y": -7,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "smith": [
+    -20,
+    22
+   ],
+   "stock": "jaw",
+   "spots": [
+    [
+     16,
+     15
+    ],
+    [
+     34,
+     14
+    ],
+    [
+     24,
+     22
+    ],
+    [
+     42,
+     21
+    ]
+   ],
+   "smoke": [
+    -20,
+    -72
+   ]
+  },
+  "aa": {
+   "ox": 60,
+   "oy": 126,
+   "back": "pics/aa_back.png",
+   "shadow": {
+    "rx": 42,
+    "ry": 9,
+    "dx": 6,
+    "dy": 8
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "fire.aa",
+     "x": -6,
+     "y": -54
+    }
+   ],
+   "lights": [
+    {
+     "key": "forge",
+     "x": 25,
+     "y": -7,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "smith": [
+    -20,
+    22
+   ],
+   "stock": "jaw",
+   "spots": [
+    [
+     14,
+     15
+    ],
+    [
+     30,
+     14
+    ],
+    [
+     22,
+     22
+    ],
+    [
+     38,
+     21
+    ]
+   ],
+   "smoke": [
+    -20,
+    -72
+   ],
+   "glint": [
+    43,
+    -54
+   ]
+  },
+  "ab": {
+   "ox": 60,
+   "oy": 126,
+   "back": "pics/ab_back.png",
+   "shadow": {
+    "rx": 42,
+    "ry": 9,
+    "dx": 6,
+    "dy": 8
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "fire.ab",
+     "x": -6,
+     "y": -54
+    }
+   ],
+   "lights": [
+    {
+     "key": "forge",
+     "x": 25,
+     "y": -7,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "smith": [
+    -20,
+    22
+   ],
+   "stock": "caltrop",
+   "spots": [
+    [
+     16,
+     15
+    ],
+    [
+     34,
+     14
+    ],
+    [
+     24,
+     22
+    ],
+    [
+     42,
+     21
+    ]
+   ],
+   "smoke": [
+    -20,
+    -72
+   ]
+  },
+  "b": {
+   "ox": 60,
+   "oy": 126,
+   "back": "pics/b_back.png",
+   "shadow": {
+    "rx": 42,
+    "ry": 9,
+    "dx": 6,
+    "dy": 8
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "fire.b",
+     "x": -6,
+     "y": -54
+    },
+    {
+     "kind": "clip",
+     "clip": "flag.b",
+     "x": -24,
+     "y": -114,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "forge",
+     "x": 25,
+     "y": -7,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "smith": [
+    -26,
+    22
+   ],
+   "stock": "bomb",
+   "spots": [
+    [
+     16,
+     15
+    ],
+    [
+     34,
+     14
+    ],
+    [
+     24,
+     22
+    ],
+    [
+     42,
+     21
+    ]
+   ],
+   "smoke": [
+    -20,
+    -70
+   ]
+  },
+  "ba": {
+   "ox": 60,
+   "oy": 126,
+   "back": "pics/ba_back.png",
+   "shadow": {
+    "rx": 42,
+    "ry": 9,
+    "dx": 6,
+    "dy": 8
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "fire.ba",
+     "x": -6,
+     "y": -54
+    },
+    {
+     "kind": "clip",
+     "clip": "flag.ba",
+     "x": -20,
+     "y": -124,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "forge",
+     "x": 25,
+     "y": -7,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "smith": [
+    -26,
+    22
+   ],
+   "stock": "bomb",
+   "spots": [
+    [
+     16,
+     15
+    ],
+    [
+     34,
+     14
+    ],
+    [
+     24,
+     22
+    ],
+    [
+     42,
+     21
+    ]
+   ],
+   "smoke": [
+    -20,
+    -70
+   ]
+  },
+  "bb": {
+   "ox": 60,
+   "oy": 126,
+   "back": "pics/bb_back.png",
+   "shadow": {
+    "rx": 42,
+    "ry": 9,
+    "dx": 6,
+    "dy": 8
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "fire.bb",
+     "x": -6,
+     "y": -54
+    },
+    {
+     "kind": "clip",
+     "clip": "flag.bb",
+     "x": -24,
+     "y": -114,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "forge",
+     "x": 25,
+     "y": -7,
+     "r": 24,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "smith": [
+    -26,
+    22
+   ],
+   "stock": "bomb",
+   "spots": [
+    [
+     16,
+     15
+    ],
+    [
+     34,
+     14
+    ],
+    [
+     24,
+     22
+    ],
+    [
+     42,
+     21
+    ]
+   ],
+   "smoke": [
+    -20,
+    -70
+   ],
+   "balloon": [
+    -12,
+    -75
+   ]
+  }
+ },
+ "clips": {
+  "stock.jaw": {
+   "dir": "clips/jaw",
+   "ms": 1000,
+   "ox": 9,
+   "oy": 16
+  },
+  "stock.caltrop": {
+   "dir": "clips/caltrop",
+   "ms": 1000,
+   "ox": 5,
+   "oy": 11
+  },
+  "stock.bomb": {
+   "dir": "clips/bomb",
+   "ms": 1000,
+   "ox": 7,
+   "oy": 12
+  },
+  "balloon.fly": {
+   "dir": "clips/balloon",
+   "ms": 1000,
+   "ox": 18,
+   "oy": 51
+  },
+  "flag.b": {
+   "dir": "clips/flag_b",
+   "ms": 900,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "flag.ba": {
+   "dir": "clips/flag_ba",
+   "ms": 900,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "flag.bb": {
+   "dir": "clips/flag_bb",
+   "ms": 900,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "fire.1": {
+   "dir": "clips/fire_1",
+   "ms": 800,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "fire.2": {
+   "dir": "clips/fire_2",
+   "ms": 800,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "fire.3": {
+   "dir": "clips/fire_3",
+   "ms": 800,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "fire.a": {
+   "dir": "clips/fire_a",
+   "ms": 800,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "fire.aa": {
+   "dir": "clips/fire_aa",
+   "ms": 800,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "fire.ab": {
+   "dir": "clips/fire_ab",
+   "ms": 800,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "fire.b": {
+   "dir": "clips/fire_b",
+   "ms": 800,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "fire.ba": {
+   "dir": "clips/fire_ba",
+   "ms": 800,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "fire.bb": {
+   "dir": "clips/fire_bb",
+   "ms": 800,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "smith.hammer": {
+   "dir": "clips/smith_hammer",
+   "order": [
+    12,
+    13,
+    14,
+    15,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8
+   ],
+   "ms": 1000,
+   "ox": 32,
+   "oy": 62,
+   "hit": 0.6363636363636364,
+   "marks": {
+    "strike": [
+     11,
+     -23
+    ]
+   }
+  },
+  "smith.idle": {
+   "dir": "clips/smith_idle",
+   "ms": 2200,
+   "loop": true,
+   "ox": 32,
+   "oy": 62
+  }
+ }
+}

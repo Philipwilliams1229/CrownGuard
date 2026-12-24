@@ -1,0 +1,189 @@
+{
+ "forms": {
+  "1": {
+   "ox": 40,
+   "oy": 55,
+   "back": "pics/1_back.png",
+   "crew": [],
+   "lights": [],
+   "live": [],
+   "shadow": {
+    "rx": 35,
+    "ry": 8,
+    "dx": 5,
+    "dy": 8
+   }
+  },
+  "2": {
+   "ox": 64,
+   "oy": 125,
+   "back": "pics/2_back.png",
+   "crew": [],
+   "lights": [],
+   "live": [],
+   "shadow": {
+    "rx": 35,
+    "ry": 8,
+    "dx": 5,
+    "dy": 8
+   }
+  },
+  "3": {
+   "ox": 64,
+   "oy": 125,
+   "back": "pics/3_back.png",
+   "crew": [],
+   "lights": [],
+   "live": [],
+   "shadow": {
+    "rx": 35,
+    "ry": 8,
+    "dx": 5,
+    "dy": 8
+   }
+  },
+  "a": {
+   "ox": 64,
+   "oy": 125,
+   "back": "pics/a_back.png",
+   "crew": [],
+   "lights": [],
+   "live": [],
+   "shadow": {
+    "rx": 35,
+    "ry": 8,
+    "dx": 5,
+    "dy": 8
+   }
+  },
+  "aa": {
+   "ox": 64,
+   "oy": 125,
+   "back": "pics/aa_back.png",
+   "crew": [],
+   "lights": [],
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "banner.wave",
+     "x": -28,
+     "y": -84,
+     "wind": true
+    }
+   ],
+   "shadow": {
+    "rx": 35,
+    "ry": 8,
+    "dx": 5,
+    "dy": 8
+   }
+  },
+  "ab": {
+   "ox": 61,
+   "oy": 126,
+   "back": "pics/ab_back.png",
+   "crew": [],
+   "lights": [],
+   "live": [],
+   "shadow": {
+    "rx": 35,
+    "ry": 8,
+    "dx": 5,
+    "dy": 8
+   }
+  },
+  "b": {
+   "ox": 64,
+   "oy": 125,
+   "back": "pics/b_back.png",
+   "crew": [],
+   "lights": [],
+   "live": [],
+   "shadow": {
+    "rx": 35,
+    "ry": 8,
+    "dx": 5,
+    "dy": 8
+   }
+  },
+  "ba": {
+   "ox": 64,
+   "oy": 125,
+   "back": "pics/ba_back.png",
+   "crew": [],
+   "lights": [],
+   "live": [],
+   "shadow": {
+    "rx": 35,
+    "ry": 8,
+    "dx": 5,
+    "dy": 8
+   },
+   "vats": [
+    [
+     -26,
+     -7
+    ],
+    [
+     -18,
+     -1
+    ]
+   ]
+  },
+  "bb": {
+   "ox": 64,
+   "oy": 125,
+   "back": "pics/bb_back.png",
+   "crew": [],
+   "lights": [],
+   "live": [],
+   "shadow": {
+    "rx": 35,
+    "ry": 8,
+    "dx": 5,
+    "dy": 8
+   },
+   "pods": [
+    [
+     -12,
+     1
+    ],
+    [
+     15,
+     -41
+    ],
+    [
+     24,
+     -23
+    ],
+    [
+     22,
+     0
+    ],
+    [
+     -20,
+     7
+    ]
+   ]
+  }
+ },
+ "clips": {
+  "banner.wave": {
+   "dir": "clips/banner",
+   "ms": 1400,
+   "loop": true,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ox": 25,
+   "oy": 10
+  }
+ }
+}

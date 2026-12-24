@@ -19,6 +19,9 @@
 import { PX, INK_LINE, inkOutline, hash } from "./paint.js";
 import { toCanvas } from "./pix/pix.js";
 import { falconImage, perchedImage } from "./pix/bird-falcon.js";
+import { newHalls } from "./pix/newhalls/on.js";
+import { newFig } from "./pix/newhalls/index.js";
+import { drawCrewPix } from "./pix/crews.js";
 
 // The birds are the pixel sculptor's (pix/bird-falcon.js), baked per pose, heading and plumage,
 // once for each facing so the sun stays upper left.
@@ -105,7 +108,20 @@ const hawkSprite = (pose, idx, kind = "hawk", flip = false) => memo(`hawk|${kind
 
 // Stamp the hawk heading along (dx, dy) on screen. Flights to the left are
 // the mirrored bird, so it never flies belly-up.
-export const stampHawk = (ctx, pose, x, y, dx, dy, pitchCap = 5, kind = "hawk") => {
+// "New towers": PixelLab's falcon (the falconer's own bird), brown, white or gold: eight wingbeats (`beat`, a running count),
+// three dives by the slope, and the strike. x, y = the bird's middle.
+const NEW_BIRD = { hawk: "bird", royal: "birdw", storm: "birdw", king: "birdk" };
+export const newFalcons = () => newHalls("falconry");
+export const drawFalcon = (ctx, pose, x, y, dx, dy, kind, beat = 0) => {
+  const fig = newFig("falconry", NEW_BIRD[kind] || "bird"), dir = dx < 0 ? -1 : 1, down = Math.atan2(dy, Math.abs(dx) || 0.0001) * 57.3;
+  const X = Math.round(x * 2) / 2, Y = Math.round(y * 2) / 2;
+  if (pose === "tuck") drawCrewPix(ctx, fig, X, Y, dir, "dive", down < 30 ? 0 : down < 58 ? 1 : 2);
+  else if (pose === "strike") drawCrewPix(ctx, fig, X, Y, dir, "strike", 0);
+  else drawCrewPix(ctx, fig, X, Y, dir, "flap", ((Math.floor(beat) % 8) + 8) % 8);
+};
+export const stampHawk = (ctx, pose, x, y, dx, dy, pitchCap = 5, kind = "hawk", beat = 0) => {
+  if (newFalcons()) return drawFalcon(ctx, pose, x, y, dx, dy, kind, beat);
+  if (kind === "royal") kind = "hawk";
   const flip = dx < 0;
   const ang = Math.atan2(dy, Math.abs(dx) || 0.0001);
   const idx = Math.max(-pitchCap, Math.min(pitchCap, Math.round(ang / STEP)));
@@ -279,7 +295,7 @@ export const drawStoop = (ctx, fx, a) => {
   }
 
   ctx.globalAlpha = alpha;
-  stampHawk(ctx, pose, P.x, P.y, dx, dy, cap, kind);
+  stampHawk(ctx, pose, P.x, P.y, dx, dy, cap, kind, ms / 62);
 
   // the flash of the strike goes over the bird: the moment the talons hit
   if (ms >= hitMs && ms < hitMs + 130) {

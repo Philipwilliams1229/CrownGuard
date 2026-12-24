@@ -1,0 +1,50 @@
+{
+ "base": "art/halls/game/units/errantBow",
+ "note": "The Knight Garrison's men, PixelLab (scripts/build-hall-units.sh). walk = the side view, front = south, back = north; the anchor is the feet, one spot a view.",
+ "clips": {
+  "idle": {
+   "dir": "idle",
+   "ms": 2200,
+   "ox": 32,
+   "oy": 60
+  },
+  "walk": {
+   "dir": "walk",
+   "ms": 760,
+   "ox": 32,
+   "oy": 60
+  },
+  "front": {
+   "dir": "front",
+   "ms": 760,
+   "ox": 29.5,
+   "oy": 59
+  },
+  "back": {
+   "dir": "back",
+   "ms": 760,
+   "ox": 31,
+   "oy": 60
+  },
+  "attack": {
+   "dir": "attack",
+   "ms": 770,
+   "ox": 40,
+   "oy": 76,
+   "order": [
+    0,
+    1,
+    2,
+    4,
+    7,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    0
+   ]
+  }
+ }
+}

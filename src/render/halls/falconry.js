@@ -18,10 +18,11 @@
 import { canBake } from "../buildkit.js";
 import { readiness, rgba, glow } from "./kitB.js";
 import { getStats } from "../../engine/towers.js";
-import { wheelAt, falconCount } from "../../engine/muzzles.js";
+import { wheelAt, falconCount, falconKind, gloveBirdAt } from "../../engine/muzzles.js";
 import * as mistressFig from "../pix/fig-mistress.js";
 import { crew, drawCrewPix, crewMark, loopFrame, shotFrame, markOf } from "../pix/crews.js";
-import { wheelBird, perchedBird } from "../birds.js";
+import { newFig } from "../pix/newhalls/index.js";
+import { wheelBird, perchedBird, drawFalcon } from "../birds.js";
 import * as falconryHall from "../pix/hall-falconry.js";
 import { hallPix, drawHallBack, drawHallFront } from "../pix/halls.js";
 
@@ -35,6 +36,44 @@ const spec = (t) => {
   return { lvl, r4, aviary: t.branch === "a", court: t.branch === "b", nest: r4 === "aa", h: lvl === 1 ? 22 : lvl === 2 ? 28 : t.branch ? 34 : 32 };
 };
 
+// ---- PixelLab's roost ("New towers": art/halls/game/falconry) ----
+// The falconer throws her own falcon: `idle` with it on her fist, `bare` while it is on the wing, `cast` timed to bird 0's clock
+// (it mantles, she swings the arm, it is away on the engine's cast; the arm out empty after). The wheel behind her, the stoops
+// (birds.js) and the bird on her fist are one drawing. The Skyknight's nest stands empty while she rides (newunits/boats.js).
+const newFalconry = (ctx, t, time, H) => {
+  const x = t.x, y = t.y, F = H.form, m = F.crew[0], st = getStats(t), r4 = t.rank4 ? t.branch + t.rank4 : null, at = ([px, py]) => [x + px / 2, y + py / 2];
+  const anim = t.anim || 0, dir = Math.cos(t.lastAim || 0) >= 0 ? 1 : -1, storm = r4 === "ab", crackle = storm && Math.sin(time * 5.3 + t.id) > 0.6;
+  const eye = 0.72 + Math.sin(time * 3) * 0.28, hk = { id: t.id, k: { eye, rod: crackle ? 1 : 0.35, window: 0.7 + 0.1 * Math.sin(time * 2.3 + t.id) } };
+  drawHallBack(ctx, H, x, y, time, hk);
+  if (F.hawk) { const [ex, ey] = at(F.hawk), [bx, by] = at(F.eye); glow(ctx, ex, ey, 3.4 + Math.sin(time * 3) * 0.8, "#f8d870", 0.8); glow(ctx, bx, by, 5 + Math.sin(time * 3), "#8ac8ff", 0.35 * eye); }   // the eye that never closes
+  if (crackle) {
+    const [rx, ry] = at(F.rod); ctx.strokeStyle = "rgba(200,230,255,0.95)"; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 2 + Math.sin(time * 40) * 1.5, ry - 3); ctx.lineTo(rx + 1, ry - 5); ctx.lineTo(rx - 1, ry - 8); ctx.stroke();
+    glow(ctx, rx, ry, 5, "#b8e0ff", 0.6);
+  }
+  const mx = x + ((r4 === "aa" ? 1 : dir) * m.x) / 2, my = y + m.y / 2;
+  if (!t.noFolk && r4 === "aa") {
+    if (t.eagle && t.eagle.respawn > 0) { const fig = newFig("falconry", "falc_a"); drawCrewPix(ctx, fig, mx, my, dir, "call", loopFrame(fig, "call", time, t.id)); }
+  } else if (!t.noFolk) {
+    const birds = falconCount(t, st), rate = t.castRate || st.rate || 1300, fig = newFig("falconry", m.fig), C = fig.CLIPS.cast, hitF = Math.round(C.hit * (C.n - 1));
+    const away = new Set((t.falconsAway || []).filter((a) => a.back > time).map((a) => a.b)), idle = t._idle || !(t.cd > 0);
+    const fr = idle ? 0 : shotFrame(fig, "cast", t.cd, rate), winding = fr > 0 && fr < hitF;
+    const onGlove = !away.has(0) && (t._idle ? ((time / 11) + t.id * 0.71) % 1 < 0.45 : winding || !(t.cd > 0));
+    for (let b = 0; b < birds; b++) {
+      if (away.has(b) || (b === 0 && onGlove)) continue;
+      const [wx, wy] = wheelAt(t, b, birds, time), [w2] = wheelAt(t, b, birds, time + 0.05);
+      drawFalcon(ctx, "mid", wx, wy, w2 - wx, 0, falconKind(t, b), time * 12 + b * 2.7);
+      if (storm && Math.sin(time * 7 + wx) > 0.7) { ctx.fillStyle = "#d8f0ff"; ctx.fillRect(wx - 5, wy + 1, 1, 1); }
+    }
+    if (fr >= hitF || (winding && onGlove)) drawCrewPix(ctx, fig, mx, my, dir, "cast", fr);
+    else { const g = onGlove ? fig : newFig("falconry", m.rest), c = onGlove ? "idle" : "bare"; drawCrewPix(ctx, g, mx, my, dir, c, loopFrame(g, c, time, t.id)); }
+    if (storm && anim > 0.3) { const [sx, sy] = gloveBirdAt(t, "cast", dir); glow(ctx, sx, sy, 5 * anim, "#b8e0ff", anim); }
+  }
+  drawHallFront(ctx, H, x, y, time, hk);
+  const fc = ((time / 7) + t.id * 0.53) % 1;      // a drifting feather now and then
+  if (fc < 0.5 && !t.noFolk) { ctx.fillStyle = "#e8dfc6"; ctx.fillRect(x + 10 + Math.sin(fc * 12) * 4, my - 20 + fc * 40, 1.6, 0.8); }
+};
+
 export const drawFalconry = (ctx, t, time) => {
   // t.noFolk (the build, buildanim.js): the hall without its people (nor her birds)
   const x = t.x, y = t.y;
@@ -45,6 +84,7 @@ export const drawFalconry = (ctx, t, time) => {
   // the building: pix/hall-falconry.js, built round the perch (muzzles.js falconPerch). Its lights: the golden
   // eye pulses with the eye painted here, the rod's lights the stone when it crackles.
   const H = bake ? hallPix("falconry", falconryHall, { level: lvl, branch: t.branch, rank4: t.rank4 }, t.id % 3) : null;
+  if (H?.isNew) return newFalconry(ctx, t, time, H);
   const crackle = r4 === "ab" && Math.sin(time * 5.3 + t.id) > 0.6;
   const hk = { id: t.id, k: { eye: 0.72 + Math.sin(time * 3) * 0.28, rod: crackle ? 1 : 0 } };
   if (H) drawHallBack(ctx, H, x, y, time, hk);

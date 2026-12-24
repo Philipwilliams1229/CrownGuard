@@ -25,7 +25,7 @@ import { isBuilt, shocked } from "../engine/build.js";
 import { buildableAt } from "../engine/actions.js";
 import { SPRITES, UNDEAD_PALS } from "../sprites/sprites.js";
 import { hasRig, rigPixels, drawRig, rigDef } from "./rigs.js";
-import { STRIKE_MS } from "../engine/update.js";
+import { STRIKE_MS, PASS_MS } from "../engine/update.js";
 import { ENEMIES } from "../data/enemies.js";
 import { drawEnemy, drawKnightUnit, drawBandUnit } from "./enemies.js";
 import { drawGroundBlend } from "./groundblend.js";
@@ -53,8 +53,10 @@ import { drawRaising, raiseSecs, raiseHidesPips } from "./buildanim.js";
 import { builderDrawables } from "./builders.js";
 import { drawBandNotes } from "./bandnotes.js";
 import { drawArcherTower, drawWizardSpire, drawGarrison, drawSupportTower, drawCatapult, drawBladewheel, drawGoldworks, drawTrapsmith, drawFalconry, drawSunforge, drawAssassin, drawRiverwatchHall, drawGunpowder, drawBandTower } from "./towers.js";
+import { sunLens } from "./halls/sunforge.js";   // where the held beam leaves
 import { drawTree, drawCastle, drawCastleWorks, drawSpawn } from "./scenery.js";
 import { drawWaterLive } from "./water.js";
+import { drawNewEagle } from "./pix/newunits/boats.js";
 import { drawWatchWater, drawSkiffReach, drawSkiffMarks, drawWatchStation, warmWaterReach } from "./waterreach.js";
 import { drawBridges, pushBridgeFronts } from "./bridge.js";
 import { ovhOn, ovhFlags, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
@@ -516,10 +518,10 @@ export function draw(g, canvas, bufRef) {
     const moon = t.branch === "b";
     const glowC = moon ? "168,196,240" : "232,193,74";
     const coreC = moon ? "236,244,252" : "252,244,220";
-    const beamTo = (id, dim, heat = heatAll) => {
+    const beamTo = (id, dim, heat = heatAll, i = 0) => {
       const e = g.enemies.find((en) => en.id === id && !en.dead);
       if (!e) return;
-      const x1 = S(t.x), y1 = S(t.y) - 16, x2 = S(e.x), y2 = S(e.y) - 6;
+      const [lx, ly] = sunLens(t, i), x1 = S(t.x) + lx, y1 = S(t.y) + ly, x2 = S(e.x), y2 = S(e.y) - 6;
       ctx.strokeStyle = `rgba(${glowC},${(0.2 + heat * 0.35) * dim})`;
       ctx.lineWidth = 5 + heat * 5;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
@@ -535,9 +537,9 @@ export function draw(g, canvas, bufRef) {
     };
     if (t.lances) {
       // Noon Eternal: every beam burns at its own focus
-      for (const l of t.lances) {
+      for (const [i, l] of t.lances.entries()) {
         const h = (l.ramp - 1) / Math.max(1, (st.rampMax || 3) - 1);
-        beamTo(l.id, 0.75 + 0.25 * h, h);
+        beamTo(l.id, 0.75 + 0.25 * h, h, i);
       }
     } else {
       beamTo(t.beamId, 1);
@@ -572,13 +574,14 @@ export function draw(g, canvas, bufRef) {
       else if (since > rate * 0.55) { esheet = "fight"; efr = 0; }
     }
     softShadow(ctx, eg.x + 4, eg.y + 22, 12, 3, 0.24);
-    drawRig(ctx, "eagle", eg.x, eg.y + 10, dir, esheet, efr);
-    if (eg.healGlow > 0) for (let i2 = 0; i2 < 3; i2++) glowFx(ctx, eg.x - 8 + i2 * 8, eg.y - 18 - ((g.time * 22 + i2 * 6) % 10), 1.4, "#8ce08c", 0.8);
+    const up = drawNewEagle(ctx, t, eg, dir, g.time, getStats(t).eagleRate || 620, STRIKE_MS, PASS_MS) || 0;   // PixelLab's ("New towers"); how far above her place she is drawn
+    if (!up) drawRig(ctx, "eagle", eg.x, eg.y + 10, dir, esheet, efr);
+    if (eg.healGlow > 0) for (let i2 = 0; i2 < 3; i2++) glowFx(ctx, eg.x - 8 + i2 * 8, eg.y - up - 18 - ((g.time * 22 + i2 * 6) % 10), 1.4, "#8ce08c", 0.8);
     if (eg.hp < eg.maxHp) {
       // held clear above the rider's plume and the raised wingtips
-      ctx.fillStyle = INK; ctx.fillRect(eg.x - 12, eg.y - 34, 24, 5);
+      ctx.fillStyle = INK; ctx.fillRect(eg.x - 12, eg.y - up - 34, 24, 5);
       ctx.fillStyle = eg.hp / eg.maxHp > 0.4 ? "#7fc95e" : "#e07a72";
-      ctx.fillRect(eg.x - 11, eg.y - 33, Math.max(1, Math.round(22 * eg.hp / eg.maxHp)), 3);
+      ctx.fillRect(eg.x - 11, eg.y - up - 33, Math.max(1, Math.round(22 * eg.hp / eg.maxHp)), 3);
     }
   }
 

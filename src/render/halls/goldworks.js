@@ -23,6 +23,7 @@ import * as standerFig from "../pix/fig-stander.js";
 import * as bomberFig from "../pix/fig-bomber.js";
 import { crew, drawCrewPix, fracFrame, loopFrame, shotFrame, markOf, crewMark } from "../pix/crews.js";
 import * as goldHall from "../pix/hall-goldworks.js";
+import { newFig, clipFrameOf } from "../pix/newhalls/index.js";   // the new towers (PixelLab)
 import { hallPix, drawHallBack, drawHallFront, stampPix, pixSprite } from "../pix/halls.js";
 
 // the clerk (pix/fig-stander.js, the "clerk" look)
@@ -57,6 +58,72 @@ const crewSpot = (t, x, y) => {
   return [x + 11, y + 7];
 };
 
+// ---- the new house ("New towers"; render/pix/newhalls/goldworks.js, art/halls/game/goldworks/) ---------------------
+// The furnace, dragon, cauldron, crystal and flag are clips of the set (drawHallBack); here: the smoke and glints, the Midas
+// Cannon's recoil and flash, the clerk's round (writes, counts, catches the coin the works pays) and the alchemist.
+const newGold = (ctx, t, time, H, x, y) => {
+  const F = H.form, M = F.man, alch = M.fig === "al", anim = t.anim || 0, at = (p) => [x + p[0] / 2, y + p[1] / 2], r4 = t.rank4 ? t.branch + t.rank4 : null;
+  // gold-fleck smoke from the chimney
+  const [cx, cy] = at(F.smoke);
+  for (let i = 0; i < 3; i++) {
+    const t2 = (time * 9 + i * 7 + t.id * 3) % 22;
+    soft(ctx, cx + Math.sin(time * 1.5 + i) * 2, cy - 2 - t2, 2 + t2 / 8, 2 + t2 / 8, [[0, `rgba(200,196,180,${Math.max(0, 0.4 - t2 * 0.018)})`], [1, "rgba(200,196,180,0)"]]);
+    if (i === 1 && t2 < 12) glint(ctx, cx + 1, cy - 4 - t2, 0.6, 0.9);
+  }
+  // glints on the takings; the dragon snores smoke
+  const [gx, gy] = at(F.coins);
+  if (Math.sin(time * 1.7 + t.id) > 0.9) glint(ctx, gx, gy, 1, 0.9);
+  if (r4 === "aa") { const k = (time * 0.5 + t.id * 0.2) % 1; soft(ctx, x - 25 - k * 3, y - 2 - k * 8, 1.4 + k * 2, 1.4 + k * 2, [[0, `rgba(210,200,190,${0.5 * (1 - k)})`], [1, "rgba(210,200,190,0)"]]); }
+  if (r4 === "ab") for (let i = 0; i < 3; i++) { const a = time * 1.8 + (i / 3) * Math.PI * 2; glint(ctx, x + 19.5 + Math.cos(a) * 7, y - 21 + Math.sin(a) * 2.4, 0.5, 0.8); }
+  if (r4 === "bb") for (let i = 0; i < 2; i++) { const b = (time * 0.6 + i * 0.5 + t.id * 0.3) % 1; soft(ctx, x + 15 + (i - 0.5) * 5, y - 13 - b * 12, 2.5, 2.5, [[0, `rgba(200,220,150,${0.4 * (1 - b)})`], [1, "rgba(200,220,150,0)"]]); }
+  const st = getStats(t), rate = st.rate || 1300, until = t.cd > 0 ? t.cd : anim > 0 ? rate - ((1 - anim) / 4) * 1000 : 0;
+  if (F.gun) {
+    // the gilded gun kicks back on the shot, its flash and smoke at the mouth
+    const since = anim > 0 || t.cd > 0 ? rate - until : 1e9, f = since < 760 ? Math.min(8, 1 + Math.floor(since / 95)) : 0;
+    stampPix(ctx, clipFrameOf("goldworks", "gun", f), x + F.gun.x / 2, y + F.gun.y / 2);
+    const [mx, my] = at(F.gun.mouth);
+    if (anim > 0.4) { soft(ctx, mx + 2 + (1 - anim) * 4, my - (1 - anim) * 4, 4 + (1 - anim) * 5, 3 + (1 - anim) * 4, [[0, `rgba(240,230,210,${anim * 0.8})`], [1, "rgba(240,230,210,0)"]]); glow(ctx, mx + 1, my, 3 + anim * 3, "#f8d870", anim); }
+    if (Math.sin(time * 1.4 + t.id) > 0.92) glint(ctx, mx - 6, my - 2, 0.9, 0.9);
+  }
+  if (!t.noFolk) {
+    const fig = newFig("goldworks", M.fig), kx = x + M.x / 2, ky = y + M.y / 2;
+    shadow(ctx, kx, ky - 0.4, 6.5, 2, 0.3);
+    if (alch) {
+      // he throws his own flasks; the Midas Cannon he gives the order (its shot leaves the gun). He faces his mark
+      const dir = t._idle ? M.dir : Math.cos(t.lastAim || 0) >= 0 ? 1 : -1, clip = F.gun ? "order" : "throw", C = fig.CLIPS[clip], hitF = Math.round(C.hit * (C.n - 1));
+      if (!t._idle) {
+        if (t._alBusy == null || time < t._alBusy) t._alBusy = time;
+        let f = shotFrame(fig, clip, until, rate);
+        if (!(anim > 0) && f < hitF) f = Math.min(f, Math.max((t._alSeen ?? 99) < hitF ? t._alSeen : 0, Math.floor((time - t._alBusy) / 0.07)));   // (the arm goes back before he waits cocked)
+        t._alSeen = f; t._alDown = time;
+        drawCrewPix(ctx, fig, kx, ky, dir, clip, f);
+      } else {
+        t._alBusy = null;
+        const d = t._alDown != null && time >= t._alDown ? time - t._alDown : 1e9, f0 = t._alSeen || 0, ease = f0 < hitF ? 0.07 * f0 : 0.08 * (C.n - 1 - f0);
+        if (f0 && d < ease) drawCrewPix(ctx, fig, kx, ky, Math.cos(t.lastAim || 0) >= 0 ? 1 : -1, clip, Math.round(f0 < hitF ? f0 * (1 - d / ease) : f0 + (C.n - 1 - f0) * (d / ease)));
+        else { t._alSeen = 0; drawCrewPix(ctx, fig, kx, ky, dir, "idle", loopFrame(fig, "idle", time, t.id)); }
+      }
+    } else {
+      // the clerk's round: he writes, looks up counting under his breath and turns the page, and reads his book between; when the works pays, a coin flies
+      // to him from the furnace mouth (from the hoard in the Dragon's) and he catches it
+      const paid = t.paidTotal || 0, PAY = fig.CLIPS.pay;
+      if (t._paidSeen == null || paid < t._paidSeen) t._paidSeen = paid;
+      else if (paid > t._paidSeen) { t._paidSeen = paid; t._payAt = time; }
+      const ph = t._payAt != null ? ((time - t._payAt) * 1000) / PAY.ms : -1;
+      if (ph >= 0 && ph < 1) {
+        drawCrewPix(ctx, fig, kx, ky, M.dir, "pay", Math.floor(ph * PAY.n));
+        const [mx, my] = crewMark(fig, "pay", 0, "coin", M.dir), [sx, sy] = at(r4 === "aa" ? F.coins : F.fire);
+        if (ph < PAY.hit) { const k = ph / PAY.hit; coinAt(ctx, sx + (kx + mx - sx) * k, sy + (ky + my - sy) * k - Math.sin(k * Math.PI) * 11, time); }
+        else if (ph < PAY.hit + 0.2) glint(ctx, kx + mx, ky + my + 1, 1, 1 - (ph - PAY.hit) / 0.2);
+      } else {
+        const u = cycOf(time / 13 + t.id * 0.37, 1), W = 3 / 13, clip = u < W ? "write" : u > 0.45 && u < 0.45 + W ? "count" : "idle";
+        if (clip === "idle") drawCrewPix(ctx, fig, kx, ky, M.dir, "idle", loopFrame(fig, "idle", time, t.id));
+        else drawCrewPix(ctx, fig, kx, ky, M.dir, clip, fracFrame(fig, clip, (clip === "write" ? u : u - 0.45) / W));
+      }
+    }
+  }
+  drawHallFront(ctx, H, x, y, time, { id: t.id });
+};
 
 export const drawGoldworks = (ctx, t, time) => {
   // t.noFolk (the build, buildanim.js): the hall without its people
@@ -75,6 +142,7 @@ export const drawGoldworks = (ctx, t, time) => {
   const H = bake ? hallPix("goldworks", goldHall, { level: lvl, branch: t.branch, rank4: t.rank4 }, t.id % 3) : null;
   const HK = H ? { id: t.id, k: { furnace: 0.45 + 0.55 * br, stone: 0.75 + 0.25 * Math.sin(time * 3), vat: 0.8 + 0.2 * Math.sin(time * 2 + t.id) } } : null;
   if (H) drawHallBack(ctx, H, x, y, time, HK);
+  if (H?.isNew) return newGold(ctx, t, time, H, x, y);
   // gold-fleck smoke from the chimney
   const cx = hx + hw - 2, ctop = y - LIFT - bh - 14 - lvl * 2;
   for (let i = 0; i < 3; i++) {

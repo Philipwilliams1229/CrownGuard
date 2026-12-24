@@ -44,6 +44,7 @@ import * as mageFig from "../pix/fig-mage.js";
 import { crew, drawCrewPix, loopFrame, shotFrame, fracFrame, markOf } from "../pix/crews.js";
 import * as wizardHall from "../pix/hall-wizard.js";
 import { hallPix, drawHallBack, drawHallFront, stampPix, pixSprite } from "../pix/halls.js";
+import { newFig, clipFrameOf, formOf, newHalls } from "../pix/newhalls/index.js";   // the new towers (PixelLab)
 
 // the new sprites' mage (pix/fig-mage.js; "New sprites" off draws the old one below)
 const MAGE = crew("mage", mageFig);
@@ -63,6 +64,8 @@ const shaftW = (t) => (t.rank4 ? 24 : t.branch ? 22 : 16 + t.level * 2);
 const RING_OUT = 2.5;
 export const breathMouth = (t) => {
   const ang = t.breath ? t.breath.ang : t.lastAim || 0;
+  const F = formOf(t, "wizard");       // the new tower: the open jaws of the dragon staff as PixelLab drew it, held level
+  if (F?.mouth) return { x: t.x + (Math.cos(ang) >= 0 ? 1 : -1) * F.mouth[0] / 2, y: t.y + (F.crew[0].y + F.mouth[1]) / 2 };
   const [tx, ty] = mageTip(3, "brace");
   return { x: t.x + (Math.cos(ang) >= 0 ? 1 : -1) * (tx + RING_OUT), y: t.y - spireH(t) - 7 + ty };
 };
@@ -109,8 +112,9 @@ export const drawWizardSpire = (ctx, t, time) => {
   // the Stormcallers' clouds hang BEHIND the hall's top: the Sovereign's
   // gilt crown-ring stands against his black one (there is no headroom
   // above the ring), the Tempest mage's hat tip against his grey-blue one
-  if (r4 === "bb") cloud(ctx, x, top, time, t, "sovereign");
-  if (r4 === "ba") cloud(ctx, x, top, time, t, "tempest");
+  // (the old look only: the owner turned a thundercloud down for the new Spire, 2026-12-24)
+  if (r4 === "bb" && !newHalls("wizard")) cloud(ctx, x, top, time, t, "sovereign");
+  if (r4 === "ba" && !newHalls("wizard")) cloud(ctx, x, top, time, t, "tempest");
   const aimDir = Math.cos(t.lastAim) >= 0 ? 1 : -1;
   const dir = aimDir;   // at rest he keeps facing the way of his last cast
   // Dragonbreath's breath, 0..1 (eased by the engine)
@@ -140,7 +144,7 @@ export const drawWizardSpire = (ctx, t, time) => {
     if (r4 === "bb") hk.crown = ((time * 0.7 + t.id * 0.3) % 1) < 0.08 || t.anim > 0.6 ? 1 : 0.2;
   }
   if (H) drawHallBack(ctx, H, x, y, time, { id: t.id, k: hk });
-
+  if (H?.isNew) return newSpire(ctx, t, time, H, { x, y, dir, idle, on, charge, rate, orbCol, r4, el, runes, hk, key, base, bodyH, hw });
 
   // ---- lights in the stone
   if (el === "storm") for (const s of [-1, 1]) {
@@ -304,6 +308,91 @@ export const drawWizardSpire = (ctx, t, time) => {
     const ty2 = top - 22 + Math.sin(time * 1.6) * 2;
     if (H) stampPix(ctx, pixSprite(`wiztome|${key}`, () => wizardHall.tome(key)), x + 16, Math.round(ty2 * 2) / 2 + 3);   // the building's tome: a pixel spellbook, bobbing on whole pixels
   }
+};
+
+// ---- the new Spire (PixelLab, render/pix/newhalls/wizard.js): the mage behind the parapet, and everything the old hall
+// shows live, on the new drawing: his orb gathers over the staff's own head (the figure marks it, frame by frame: "tip"),
+// the runes, the throne's golden balls heating one by one toward the firestorm (no fire on the seat:
+// the owner), the skulls' eyes, the coils' arc, the bolt that leaps between the Sovereign's gold bolts (his painted sparks flash there).
+const dot = (ctx, x, y, col, s = 1) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x * 2) / 2 - s / 2, Math.round(y * 2) / 2 - s / 2, s, s); };
+const newSpire = (ctx, t, time, H, E) => {
+  const { x, y, dir, idle, on, charge, rate, orbCol, r4, el, runes, hk, key, base, bodyH, hw } = E;
+  const F = H.form, m = F.crew[0], fig = newFig("wizard", m.fig), fx = x + m.x / 2, fy = y + m.y / 2, lvl = t.branch ? 3 : t.level;
+  const at = ([a, b]) => [x + a / 2, y + b / 2], blaze = t.anim > 0.05;
+  const stormNext = r4 === "aa" && !idle && (t.poolIdx || 0) === 4, stormGone = r4 === "aa" && !idle && (t.poolIdx || 0) === 0 && blaze;
+  if (F.balls) {
+    const lit = idle ? 0 : stormGone ? 5 : (t.poolIdx || 0) + 1, ready = lit === 5;
+    F.balls.forEach((b, i) => {
+      if (i >= lit) return;
+      const [bx, by] = at(b), pulse = 0.75 + 0.25 * Math.sin(time * 6 + i);
+      glow(ctx, bx, by, stormGone ? 6 : ready ? 4.6 : 3.4, "#ff8a2a", (ready ? 0.75 : 0.5) * pulse);
+      ctx.fillStyle = "#ffb040"; ctx.fillRect(bx - 1.5, by - 1, 3, 2.5); ctx.fillStyle = "#fff0b8"; ctx.fillRect(bx - 1, by - 0.5, ready ? 2 : 1.5, 1.5);
+    });
+  }
+  if (F.coils) {
+    const [a, b] = F.coils.map(at), arc = Math.sin(time * 9 + t.id) > -0.3 || t.anim > 0.3;
+    for (const c of [a, b]) glow(ctx, c[0], c[1], 5.5, "#a8f0f8", arc ? 0.6 : 0.3);
+    if (arc) { zig(ctx, a[0] + 2.5, a[1], b[0] - 2.5, b[1], time * 1.3, "#58c8f0", 2); zig(ctx, a[0] + 2.5, a[1], b[0] - 2.5, b[1], time * 1.3, "#e8fcff", 1); }
+  }
+  if (F.tips) {
+    const beat = time * 0.7 + t.id * 0.3;
+    if ((((beat % 1) + 1) % 1) < 0.08 || t.anim > 0.6) {
+      const i = Math.floor(beat) % 2 ? 1 : 0, [tx, ty] = at(F.tips[i]);
+      const [ox2, oy2] = at(F.tips[1 - i]);
+      stormBolt(ctx, ox2, oy2, tx, ty, Math.floor(time * 20) + t.id, ["#f0e070", "#fff8c0", "#ffffff"], 1, 4, 2.2);
+      ctx.save(); ctx.beginPath(); ctx.rect(i ? x : x - 40, y - 100, 40, 60); ctx.clip(); stampPix(ctx, clipFrameOf("wizard", "spark.flash", 0), x, y); ctx.restore();
+      glow(ctx, tx, ty + 4, 9, "#f0e070", 0.5);
+    }
+  }
+  if (F.eyes) for (const e of F.eyes) {
+    const [ex, ey] = at(e), heat = 0.45 + on * 0.45 + 0.1 * Math.sin(time * 4 + e[2] + t.id);
+    glow(ctx, ex, ey, 2 + on * 1.5, "#ff8a2a", heat * 0.6); dot(ctx, ex, ey, rgba("#ffd070", heat));
+  }
+
+  // ---- the mage: his cast is timed so the staff is thrust out on the frame the orb leaves; ready with no one in
+  // reach he holds it cocked, and between casts he stands and breathes
+  let clip = "idle", f = 0, k = 1;
+  if (r4 === "ab") {
+    if (on >= 0.55) { clip = "breath"; f = loopFrame(fig, "breath", time, t.id); }
+    else if (on > 0.02) { clip = "level"; f = fracFrame(fig, "level", on / 0.55); }
+  } else if (!idle) {
+    if ((t.cd || 0) <= 0) clip = "hold"; else { clip = "cast"; f = shotFrame(fig, "cast", t.cd || 0, rate); }
+    t._mageSeen = clip === "hold" ? 0 : f; t._mageBusy = time;
+    if (clip === "cast" && f === 0) clip = "idle";
+  } else if (t._mageSeen > 0 && time >= t._mageBusy && time - t._mageBusy < 0.45) {   // stood down in mid-cast: he finishes the move, or lets the staff back down
+    const n1 = fig.CLIPS.cast.n - 1, hitF = Math.round(fig.CLIPS.cast.hit * n1), q = (time - t._mageBusy) / 0.45, f0 = t._mageSeen;
+    clip = "cast"; f = Math.round(f0 < hitF ? f0 * (1 - q) : f0 + (n1 - f0) * q); k = 0;
+  }
+  if (clip === "idle" || clip === "hold") f = loopFrame(fig, clip, time, clip === "hold" ? 0 : t.id);
+  const prec = t.noFolk ? null : drawCrewPix(ctx, fig, fx, fy, dir, clip, f);
+  drawHallFront(ctx, H, x, y, time, { id: t.id, k: hk });
+
+  // ---- the orb: it swells over the staff's head as the spell gathers, flashes and rings as it flies (the apprentice's
+  // always floats over his palm)
+  if (prec && r4 !== "ab") {
+    const [tx, ty] = markOf(prec, "tip", dir) || [0, -20], boy = m.fig === "m1", ox = fx + tx, oy = fy + ty + (boy ? Math.round(Math.sin(time * 2.5 + t.id) * 2) / 2 : 0);
+    const rBase = lvl >= 3 ? 3.4 : lvl === 2 ? 2.8 : 2.3, big = stormNext || stormGone ? 1.35 : 1, oc = big > 1 ? "#ffc850" : orbCol, c = idle || !k ? 0 : charge;
+    const r = boy ? rBase * (0.8 + c * 0.4) : rBase * big * Math.min(1.2, Math.max(0, (c - 0.35) / 0.55));
+    glow(ctx, ox, oy, Math.max(4, r * (2 + c)), oc, 0.25 + c * 0.3);
+    if (r > 0.9) { ball(ctx, ox, oy, r, r, oc, { hi: 0.6, lo: 0.3 }); ctx.fillStyle = "#fffaf0"; ctx.fillRect(ox - r * 0.45, oy - r * 0.5, 1, 1); }
+    if (c > 0.45 && t.anim < 0.2) for (let i = 0; i < 3; i++) { const a = time * 6 + i * 2.1, d = (1 - c) * 14 + 3; dot(ctx, ox + Math.cos(a) * d, oy + Math.sin(a) * d * 0.7, rgba(orbCol, 0.9)); }
+    if (blaze && k) { glow(ctx, ox, oy, rBase * (stormGone ? 2.4 : 1.4), "#fffaf0", t.anim); pxRing(ctx, ox, oy, rBase + (1 - t.anim) * (stormGone ? 22 : 12), rgba(oc, t.anim * 0.7), stormGone ? 3 : 2); }
+    if (el === "storm" && (Math.sin(time * 11 + t.id) > 0.55 || t.anim > 0.5)) { const a = time * 5 + t.id; zig(ctx, ox + Math.cos(a) * 3, oy + Math.sin(a) * 3, ox + Math.cos(a) * 9, oy + Math.sin(a) * 7 + 3, time, r4 === "bb" ? "#f8f0a0" : "#c8f8ff", 1); }
+    if (lvl >= 3) for (let i = 0; i < 3; i++) { const a = time * 1.7 + i * 2.09 + t.id; if (Math.sin(a) >= 0) { dot(ctx, x + Math.cos(a) * 15, fy - 14 + Math.sin(a) * 5, orbCol, 1.5); dot(ctx, x + Math.cos(a) * 15, fy - 14.5 + Math.sin(a) * 5, "#fffaf0", 0.5); } }
+  }
+  for (const r of runes) if (r.front) rune(ctx, r);
+  if (F.eyes) for (const s of [0, 2]) {   // the skulls smoke between breaths
+    const [sx, sy] = at(F.eyes[s]), t2 = (time * 5 + s * 6 + t.id * 2) % 16, ox2 = sx + (s ? 2 : 2);
+    if (on < 0.2) soft(ctx, ox2 + Math.sin(time * 2 + s) * 0.8, sy + 4.5 - t2 * 0.9, 1 + t2 / 7, 1 + t2 / 7, [[0, `rgba(90,80,84,${Math.max(0, 0.35 - t2 * 0.022)})`], [1, "rgba(90,80,84,0)"]]);
+  }
+  if (r4 === "ab" && on > 0 && prec) {   // the ring of fire at the dragon's jaws, edge-on toward the foe; the jet (flames.js) pours through it
+    const M = breathMouth({ ...t, x, y, breath: { ang: dir > 0 ? 0 : Math.PI } }), jx = M.x + Math.sin(time * 37) * 0.3, rx = 1.3 * on, ry = 4.6 * on;
+    glow(ctx, M.x - dir * 1.5, M.y, 6 + on * 5, "#ff7a2a", on * 0.55); glow(ctx, M.x, M.y, 2.5 + on * 2, "#fff0a8", on * 0.9);
+    pxArc(ctx, jx, M.y, Math.max(0.5, rx), Math.max(0.5, ry), rgba("#ffd070", 0.9 * on), { th: 2 });
+    for (let i = 0; i < 4; i++) { const a = time * 7 * dir + (i / 4) * Math.PI * 2; dot(ctx, jx + Math.cos(a) * rx, M.y + Math.sin(a) * ry, rgba("#fff3d2", on)); }
+  }
+  if (r4 === "ab" || r4 === "aa") for (let i = 0; i < 4; i++) dot(ctx, x - hw - 6 + (i * (hw * 2 + 12)) / 3 + Math.sin(time * 3 + i) * 3, base - ((time * 24 + i * 13 + t.id * 7) % (bodyH + 30)), i % 2 ? "#ffd070" : "#ff8a2a");
+  if (idle && !t.noFolk && ((time / 9) + t.id * 0.37) % 1 < 0.45) stampPix(ctx, pixSprite(`wiztome|${key}`, () => wizardHall.tome(key)), x + 21, Math.round((fy + 8 + Math.sin(time * 1.6) * 2) * 2) / 2);
 };
 
 // A glowing rune: a little lit glyph, three strokes.

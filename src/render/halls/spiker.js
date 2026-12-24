@@ -22,6 +22,8 @@ import * as engineerFig from "../pix/fig-engineer.js";
 import { crew, drawCrewPix, loopFrame, crewMark } from "../pix/crews.js";
 import * as spikerHall from "../pix/hall-spiker.js";
 import { hallPix, drawHallBack, drawHallFront, stampPix, pixSprite } from "../pix/halls.js";
+import { newFig, clipFrameOf } from "../pix/newhalls/index.js";
+import { powderHome } from "../../engine/muzzles.js";
 
 // the wheelwright: fig-engineer.js. Its `wheel` clips ride this
 // hall's crank (CRANK from crewSpot, CRANK_RX / RY) and its `bar` clips the level-one
@@ -58,6 +60,54 @@ const flame = (ctx, x, y, s, time, seed, col = "#f0903a", core = "#ffe08a") => {
   ctx.beginPath(); ctx.moveTo(x - s * 0.6, y); ctx.quadraticCurveTo(x, y - h * 0.55, x + s * 0.6, y); ctx.closePath(); ctx.fill();
 };
 
+// ---- the new Bladewheel (PixelLab; pix/newhalls/spiker.js) ---------------------------------------------------------
+// The building stands still; its wheel, the Gale's wind sails, the furnace's fire and the pennant are PixelLab's own frames.
+// The wheel's turn is kept on the tower (t._bw), so it quickens before a bite and slows at rest without a jump. The engineer
+// cranks the shaft that turns it while there is anyone about; at rest he shoulders his mallet. The hall stands with him on the
+// side away from the road (it is drawn mirrored when the road lies to the west), so he is never standing in it.
+const WHEEL_FPS = { a: 90, b: 15, base: 42 };
+const newBladewheel = (ctx, t, time, H, x, y, s, r, anim, dir) => {
+  const F = H.form, { r4, gale, fire } = s, rr = F.r / 2, wild = r4 === "bb";
+  const wind = t._idle ? 0 : r > 0.85 ? (r - 0.85) / 0.15 : 0;
+  const A = (t._bw ||= { at: time, turn: time * 20 + t.id * 3, busy: !t._idle, since: -99 });
+  const dt = Math.max(0, Math.min(0.1, time - A.at)); A.at = time;
+  A.turn += dt * WHEEL_FPS[gale ? "a" : fire ? "b" : "base"] * (t._idle ? (fire ? 0.6 : 0.2) : 1 + wind * 0.5 + anim * (fire ? 0.4 : 0.9));
+  const n = Math.floor(A.turn), at = (clip, k, dx = 0, dy = 0) => { const N = newFig("spiker", clip.split(".")[0]).CLIPS[clip.split(".")[1]].n; stampPix(ctx, clipFrameOf("spiker", clip, ((k % N) + N) % N), x + dx, y + dy, dir); };
+  if (F.sails) at(F.sails, Math.floor(A.turn / 5));
+  // it rises as it winds up and kicks down as it bites (the Wildheart's is held in its branches)
+  const kick = wild ? 0 : Math.round((-wind * 1.5 + anim * 2.5) * 2) / 2, wy = y + F.hub[1] / 2 + kick;
+  const flash = (front) => {   // the Brazier's flash ring: half behind the wheel, half before it
+    if (!fire || anim <= 0.4) return;
+    const rg = rr + 8 + (1 - anim) * 14;
+    pxArc(ctx, x, wy, rg, rg * SQ, `rgba(255,200,110,${anim * 0.8})`, front ? { th: 2, a0: 0, a1: Math.PI } : { th: 2, a0: Math.PI, a1: Math.PI * 2 });
+  };
+  flash(false);
+  at(F.wheel, n, 0, kick);
+  flash(true);
+  if (r4 === "ba") glow(ctx, x, wy, 14, "#f8d870", 0.25 + 0.15 * r);
+  if (wild) for (let i = 0; i < 3; i++) glow(ctx, x - 6 + i * 6 + Math.sin(time * 3 + i) * 2, y - 34 - ((time * 16 + i * 11 + t.id * 5) % 24), 1.4, "#f0a040", 0.85);
+  // release: sparks off the rim, clear of the drawn wheel
+  if (!fire && anim > 0.5) for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + t.id, d = rr + 6 + (1 - anim) * 14, sx = x + Math.cos(a) * d, sy = wy + Math.sin(a) * d * SQ;
+    ctx.fillStyle = `rgba(255,244,210,${anim})`; ctx.fillRect(sx - 0.5, sy - 0.5, 1.2, 1.2);
+    ctx.fillRect(sx - Math.cos(a) * 2 - 0.3, sy - Math.sin(a) * SQ * 2 - 0.3, 0.7, 0.7);
+  }
+  if (!t.noFolk) {
+    const M = newFig("spiker", "man"), C = M.CLIPS, m = F.crew[0], mx = x + (dir * m.x) / 2, my = y + m.y / 2, SET = C.set.ms / 1000;
+    if (A.busy === !!t._idle) { A.busy = !t._idle; A.since = time; }
+    const u = (time - A.since) / SET, man = (clip, f) => drawCrewPix(ctx, M, mx, my, dir, clip, Math.max(0, Math.min(C[clip].n - 1, f)));
+    // the shaft he turns, from the drum (or the post) to his crank
+    const x0 = x + (dir * F.post[0]) / 2, x1 = mx + dir * 4.5, sy = my - 8.5, lo = Math.min(x0, x1), w = Math.abs(x0 - x1);
+    ctx.fillStyle = "#241a26"; ctx.fillRect(lo, sy - 1, w, 2.5); ctx.fillStyle = s.lvl === 1 && !s.branch ? "#8a6238" : "#8a909c"; ctx.fillRect(lo, sy - 0.5, w, 0.5); ctx.fillStyle = s.lvl === 1 && !s.branch ? "#5e4026" : "#565c68"; ctx.fillRect(lo, sy, w, 1);
+    if (u >= 0 && u < 1) man("set", Math.floor((A.busy ? u : 1 - u) * C.set.n));
+    else if (A.busy) man("wind", loopFrame(M, "wind", time * (gale ? 1.5 : 1), t.id));
+    else man("idle", loopFrame(M, "idle", time, t.id));
+  }
+  drawHallFront(ctx, H, x, y, time, { id: t.id, dir });
+  if (t._idle && Math.sin(time * 3.1 + t.id * 1.9) > 0.9) glow(ctx, x + rr - 3, wy - 2, 2.5, "#ffffff", 0.9);
+  if (!fire && Math.sin(time * 1.9 + t.id * 2.1) > 0.97) glint(ctx, x - rr * 0.6, wy - rr * 0.3, 1, 0.9);
+};
+
 export const drawBladewheel = (ctx, t, time) => {
   // t.noFolk (the build, buildanim.js): the hall without its people
   const x = t.x, y = t.y;
@@ -69,6 +119,11 @@ export const drawBladewheel = (ctx, t, time) => {
   // old hub, radius and phases. Everything else that moves is painted here as before.
   const H = bake ? hallPix("spiker", spikerHall, { level: lvl, branch: t.branch, rank4: t.rank4 }, t.id % 3) : null;
 
+  if (H?.isNew) {
+    const dir = powderHome(t);
+    drawHallBack(ctx, H, x, y, time, { id: t.id, dir, k: { ring: t._idle ? 0.5 : Math.min(1, 0.45 + r * 0.35 + anim * 0.5) } });
+    return newBladewheel(ctx, t, time, H, x, y, s, r, anim, dir);
+  }
   // the fire ring's light on the post and the furnace top swells with the flames
   if (H) drawHallBack(ctx, H, x, y, time, { id: t.id, k: { ring: t._idle ? 0.5 : Math.min(1, 0.45 + r * 0.35 + anim * 0.5) } });
   if (H && gale) {

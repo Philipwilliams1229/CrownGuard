@@ -41,6 +41,25 @@ const spec = (t) => {
   return { lvl, r4, court: t.branch === "a", guild: t.branch === "b" };
 };
 
+// ---- the new tents (PixelLab, 2026-12-24: art/halls/game/assassin/, render/pix/newhalls/) ----
+// Drawn as picked, never mirrored (the painted light stays in the upper left). What moved before still moves, in hard
+// pixels: the Widow's Kiss's two vats bubble, the Plague Bearer's puffballs let spores go; the Kingslayer's banner sways
+// (a `live` clip of the set). No light on any of it, and nobody about: the working blades are the only people (owner).
+const dot = (ctx, x, y, col, a, w = 0.5) => { ctx.fillStyle = rgba(col, a); ctx.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, w, w); };
+const newCovert = (ctx, t, time, H, x, y) => {
+  const F = H.form;
+  for (const [i, [px, py]] of (F.vats || []).entries()) for (let j = 0; j < 3; j++) {
+    // a bubble swells on the brew, lifts off it and pops
+    const k = (time * 0.8 + i * 0.45 + j * 0.36 + t.id * 0.2) % 1, bx = x + (px + [-2, 1, 3][j]) / 2, by = y + py / 2;
+    if (k < 0.45) dot(ctx, bx, by - (k > 0.25 ? 0.5 : 0), k > 0.25 ? "#ff8ad0" : "#e05aa8", 1, k > 0.25 ? 1 : 0.5);
+    else dot(ctx, bx + (j - 1) * 0.5, by - 0.5 - (k - 0.45) * 11, "#e05aa8", 0.9 * (1 - k) / 0.55);
+  }
+  for (const [i, [px, py]] of (F.pods || []).entries()) for (let j = 0; j < 2; j++) {
+    const k = (time * 0.22 + i * 0.21 + j * 0.5 + t.id * 0.1) % 1, sway = Math.sin(time * 1.3 + i * 2 + j * 3) * 2 * k;
+    dot(ctx, x + px / 2 + sway + k * 3, y + py / 2 - 1 - k * 15, j ? "#e6ec9a" : SPORE, k < 0.12 ? k / 0.12 : 0.9 * (1 - k), k < 0.5 ? 1 : 0.5);
+  }
+};
+
 // ---- per frame -------------------------------------------------------------------
 export const drawAssassin = (ctx, t, time) => {
   // t.noFolk (the build, buildanim.js): the hall without its people
@@ -50,6 +69,7 @@ export const drawAssassin = (ctx, t, time) => {
   const bake = canBake();
   // the tent (pix/hall-assassin.js), built round the master's doorway; mirrored to the last strike with the sun kept
   const H = bake ? hallPix("assassin", assHall, { level: s.lvl, branch: t.branch, rank4: t.rank4 }, t.id % 3, { flip: f < 0 }) : null;
+  if (H?.isNew) { drawHallBack(ctx, H, x, y, time, { id: t.id }); return newCovert(ctx, t, time, H, x, y); }
   if (H) drawHallBack(ctx, H, x, y, time, { id: t.id, dir: f, k: { lamp: 0.75 + 0.25 * Math.sin(time * 3 + t.id) } });
   // (no idle hoods by the tent and no lookout out front: the owner, 2026-11-22, wanted only the working
   // blades, the units drawn with the bands)

@@ -1,0 +1,470 @@
+{
+ "b2_ba": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/ba_b.png",
+  "description": "Redraw only the sword and keep every other pixel the same: in his fist he holds a short curved sword, a clean solid light grey steel blade with a thin dark outline, slanting down and outward, the same length as now; its lower edge is wet with a thin line of red poison and one single drop hangs from it. No splashes.",
+  "seed": 1
+ },
+ "b_a": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/a.png",
+  "description": "Turn him around so we see him straight from behind: the back of the hood covers the whole head, no face is visible, both shoulders level, the gold trim runs round the hem of the purple hood and the purple shoulders, a gold belt. He stands upright on slightly bent legs, feet close together under his hips, heels toward us. The sword is in the hand on the right side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 1
+ },
+ "b_aa": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/aa.png",
+  "description": "Turn him around so we see him straight from behind: the back of the hood covers the whole head, no face is visible, both shoulders level, a short ragged black cape hangs from his shoulders down to the belt, a gold scarf at the neck, a gold belt. The blade is gold. He stands upright on slightly bent legs, feet close together under his hips, heels toward us. The sword is in the hand on the right side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 1
+ },
+ "b_ab": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/ab.png",
+  "description": "Turn him around so we see him straight from behind: the back of the hood covers the whole head, no face is visible, both shoulders level, plain grey hood, two brown leather straps over the back, a brown belt with a pouch, brown boots. He stands upright on slightly bent legs, feet close together under his hips, heels toward us. The sword is in the hand on the right side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 1
+ },
+ "b_b": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/b.png",
+  "description": "Turn him around so we see him straight from behind: the back of the hood covers the whole head, no face is visible, both shoulders level, dark green hood and jacket, the purple scarf knotted at the back of the neck, purple belt. Bright green venom wets the blade. He stands upright on slightly bent legs, feet close together under his hips, heels toward us. The sword is in the hand on the right side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 1
+ },
+ "b_ba": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/ba.png",
+  "description": "Turn him around so we see him straight from behind: the back of the hood covers the whole head, no face is visible, both shoulders level, dark plum hood and jacket, the red scarf knotted at the back of the neck, red belt. Red poison wets the blade. He stands upright on slightly bent legs, feet close together under his hips, heels toward us. The sword is in the hand on the right side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 1
+ },
+ "b_base1": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/base.png",
+  "description": "Turn him around so we see him straight from behind: the back of the hood covers the whole head, no face is visible, both shoulders level, the scarf's knot at the back of the neck. He stands upright on slightly bent legs, feet close together under his hips, heels toward us. The sword is in the hand on the right side of the picture. Same man, same height and size, same hood, scarf, belt, hanging sash, gloves and boots, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the grey blade pointing down and out. No other weapon.",
+  "seed": 1
+ },
+ "b_base2": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/base.png",
+  "description": "Turn him around so we see him straight from behind: the back of the hood covers the whole head, no face is visible, both shoulders level, the scarf's knot at the back of the neck. He stands upright on slightly bent legs, feet close together under his hips, heels toward us. The sword is in the hand on the right side of the picture. Same man, same height and size, same hood, scarf, belt, hanging sash, gloves and boots, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the grey blade pointing down and out. No other weapon.",
+  "seed": 2
+ },
+ "b_bb": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/bb.png",
+  "description": "Turn him around so we see him straight from behind: the back of the hood covers the whole head, no face is visible, both shoulders level, olive hood and a ragged olive cape down to the hips, brown leather gloves, a small green bottle at the belt. He stands upright on slightly bent legs, feet close together under his hips, heels toward us. The sword is in the hand on the right side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 1
+ },
+ "ban2": {
+  "tool": "animate_image_pixminimax",
+  "description": "The black cloth banner hanging from the top bar sways gently in a light wind: the cloth ripples softly from top to bottom, its forked tail drifts a little to the right and back. The wooden pole, the top bar and the gold crown on the cloth keep their place.",
+  "first_frame_url": "src/banner.png",
+  "last_frame_url": "src/banner.png",
+  "frame_count": 8,
+  "direction": "south",
+  "view": "side",
+  "seed": 2
+ },
+ "bw1": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight away from the viewer in place, seen from behind: lifts one heel behind and sets the foot down, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips. The sword stays in the same hand, pointing down, the other arm swings a little, the sash sways. The body stays in the middle and at the same height. We only ever see his back.",
+  "first_frame_url": "src/base_b.png",
+  "last_frame_url": "src/base_b.png",
+  "frame_count": 8,
+  "direction": "north",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "bw2_aa": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight away from the viewer in place, seen from behind: lifts one heel behind and sets the foot down, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips. The sword stays in the same hand, pointing down, the other arm swings a little, the sash sways. The body stays in the middle and at the same height. We only ever see his back.",
+  "first_frame_url": "src/aa_b.png",
+  "last_frame_url": "src/aa_b.png",
+  "frame_count": 8,
+  "direction": "north",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "bw2_ba": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight away from the viewer in place, seen from behind: lifts one heel behind and sets the foot down, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips. The sword stays in the same hand, pointing down, the other arm swings a little, the sash sways. The body stays in the middle and at the same height. We only ever see his back.",
+  "first_frame_url": "src/ba_b.png",
+  "last_frame_url": "src/ba_b.png",
+  "frame_count": 8,
+  "direction": "north",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "bw2_bb": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight away from the viewer in place, seen from behind: lifts one heel behind and sets the foot down, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips. The sword stays in the same hand, pointing down, the other arm swings a little, the sash sways. The body stays in the middle and at the same height. We only ever see his back.",
+  "first_frame_url": "src/bb_b.png",
+  "last_frame_url": "src/bb_b.png",
+  "frame_count": 8,
+  "direction": "north",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "bw_a": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight away from the viewer in place, seen from behind: lifts one heel behind and sets the foot down, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips. The sword stays in the same hand, pointing down, the other arm swings a little, the sash sways. The body stays in the middle and at the same height. We only ever see his back.",
+  "first_frame_url": "src/a_b.png",
+  "last_frame_url": "src/a_b.png",
+  "frame_count": 8,
+  "direction": "north",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "bw_ab": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight away from the viewer in place, seen from behind: lifts one heel behind and sets the foot down, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips. The sword stays in the same hand, pointing down, the other arm swings a little, the sash sways. The body stays in the middle and at the same height. We only ever see his back.",
+  "first_frame_url": "src/ab_b.png",
+  "last_frame_url": "src/ab_b.png",
+  "frame_count": 8,
+  "direction": "north",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "bw_b": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight away from the viewer in place, seen from behind: lifts one heel behind and sets the foot down, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips. The sword stays in the same hand, pointing down, the other arm swings a little, the sash sways. The body stays in the middle and at the same height. We only ever see his back.",
+  "first_frame_url": "src/b_b.png",
+  "last_frame_url": "src/b_b.png",
+  "frame_count": 8,
+  "direction": "north",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "f4_b": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/b_f.png",
+  "description": "Redraw only the sword and keep every other pixel the same: in his fist he holds a curved sword whose clean light grey steel blade starts right at the fist and runs all the way down and out to where the green tip is now, long and slim, with a thin dark outline; its lower edge is wet with a thin line of bright green venom. No splashes.",
+  "seed": 2
+ },
+ "f_a": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/a.png",
+  "description": "Turn him to face directly toward the viewer: seen straight from the front, both shoulders level, the pale mask in the middle of the purple gold-edged hood looking at us. He stands upright on slightly bent legs, feet close together under his hips, toes toward us. The sword is in the hand on the left side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 2
+ },
+ "f_aa": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/aa.png",
+  "description": "Turn him to face directly toward the viewer: seen straight from the front, both shoulders level, the GOLD mask in the middle of the black hood looking at us, the short black cape hanging behind his shoulders, showing a little on both sides. He stands upright on slightly bent legs, feet close together under his hips, toes toward us. The sword is in the hand on the left side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 2
+ },
+ "f_ab": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/ab.png",
+  "description": "Turn him to face directly toward the viewer: seen straight from the front, both shoulders level, the grey hood with the cloth over his mouth, his eyes looking at us, the leather straps and belt pouches. He stands upright on slightly bent legs, feet close together under his hips, toes toward us. The sword is in the hand on the left side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 2
+ },
+ "f_b": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/b.png",
+  "description": "Turn him to face directly toward the viewer: seen straight from the front, both shoulders level, the pale mask in the middle of the dark green hood looking at us, purple scarf and purple sash. He stands upright on slightly bent legs, feet close together under his hips, toes toward us. The sword is in the hand on the left side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 2
+ },
+ "f_ba": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/ba.png",
+  "description": "Turn him to face directly toward the viewer: seen straight from the front, both shoulders level, the pale mask with its red lips in the middle of the dark hood looking at us, red scarf and red sash. He stands upright on slightly bent legs, feet close together under his hips, toes toward us. The sword is in the hand on the left side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 2
+ },
+ "f_base1": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/base.png",
+  "description": "Turn him to face directly toward the viewer: seen straight from the front, both shoulders level, the pale masked face in the middle of the hood looking at us. He stands upright on slightly bent legs, feet close together under his hips, toes toward us. The sword is in the hand on the left side of the picture. Same man, same height and size, same hood, scarf, belt, hanging sash, gloves and boots, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the grey blade pointing down and out. No other weapon.",
+  "seed": 1
+ },
+ "f_base2": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/base.png",
+  "description": "Turn him to face directly toward the viewer: seen straight from the front, both shoulders level, the pale masked face in the middle of the hood looking at us. He stands upright on slightly bent legs, feet close together under his hips, toes toward us. The sword is in the hand on the left side of the picture. Same man, same height and size, same hood, scarf, belt, hanging sash, gloves and boots, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the grey blade pointing down and out. No other weapon.",
+  "seed": 2
+ },
+ "f_bb": {
+  "tool": "edit_image_pro_flash",
+  "image_url": "src/bb.png",
+  "description": "Turn him to face directly toward the viewer: seen straight from the front, both shoulders level, the brown leather plague mask in the middle of the olive hood looking at us, its beak pointing down toward us, round glass eyes on both sides. He stands upright on slightly bent legs, feet close together under his hips, toes toward us. The sword is in the hand on the left side of the picture. Same man, same height and size, same clothes, same colours, same thin dark outline. His curved sword is short, exactly as long as now, one blade and a small handle held in his fist, the blade pointing down and out. No other weapon.",
+  "seed": 2
+ },
+ "fw1": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight toward the viewer in place: lifts one knee and sets the foot down in front, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips, toes toward us. The sword stays in the same hand, pointing down, the other arm swings a little, the hanging sash sways. The body stays in the middle and at the same height.",
+  "first_frame_url": "src/base_f.png",
+  "last_frame_url": "src/base_f.png",
+  "frame_count": 8,
+  "direction": "south",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "fw2_b": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight toward the viewer in place: lifts one knee and sets the foot down in front, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips, toes toward us. The sword stays in the same hand, pointing down, the other arm swings a little, the hanging sash sways. The body stays in the middle and at the same height.",
+  "first_frame_url": "src/b_f.png",
+  "last_frame_url": "src/b_f.png",
+  "frame_count": 8,
+  "direction": "south",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "fw_a": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight toward the viewer in place: lifts one knee and sets the foot down in front, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips, toes toward us. The sword stays in the same hand, pointing down, the other arm swings a little, the hanging sash sways. The body stays in the middle and at the same height.",
+  "first_frame_url": "src/a_f.png",
+  "last_frame_url": "src/a_f.png",
+  "frame_count": 8,
+  "direction": "south",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "fw_aa": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight toward the viewer in place: lifts one knee and sets the foot down in front, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips, toes toward us. The sword stays in the same hand, pointing down, the other arm swings a little, the hanging sash sways. The body stays in the middle and at the same height.",
+  "first_frame_url": "src/aa_f.png",
+  "last_frame_url": "src/aa_f.png",
+  "frame_count": 8,
+  "direction": "south",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "fw_ab": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight toward the viewer in place: lifts one knee and sets the foot down in front, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips, toes toward us. The sword stays in the same hand, pointing down, the other arm swings a little, the hanging sash sways. The body stays in the middle and at the same height.",
+  "first_frame_url": "src/ab_f.png",
+  "last_frame_url": "src/ab_f.png",
+  "frame_count": 8,
+  "direction": "south",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "fw_ba": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight toward the viewer in place: lifts one knee and sets the foot down in front, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips, toes toward us. The sword stays in the same hand, pointing down, the other arm swings a little, the hanging sash sways. The body stays in the middle and at the same height.",
+  "first_frame_url": "src/ba_f.png",
+  "last_frame_url": "src/ba_f.png",
+  "frame_count": 8,
+  "direction": "south",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "fw_bb": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade walks quickly straight toward the viewer in place: lifts one knee and sets the foot down in front, then the other, left, right, evenly; one foot is always on the ground, he never jumps. Feet stay under the hips, toes toward us. The sword stays in the same hand, pointing down, the other arm swings a little, the hanging sash sways. The body stays in the middle and at the same height.",
+  "first_frame_url": "src/bb_f.png",
+  "last_frame_url": "src/bb_f.png",
+  "frame_count": 8,
+  "direction": "south",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "i_a": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade stands in his low guard and breathes slowly, the shoulders rise and fall slightly, the hanging sash sways a little, the sword stays in his hand. Feet stay planted.",
+  "first_frame_url": "src/a.png",
+  "last_frame_url": "src/a.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "i_aa": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade stands in his low guard and breathes slowly, the shoulders rise and fall slightly, the hanging sash sways a little, the sword stays in his hand. Feet stay planted.",
+  "first_frame_url": "src/aa.png",
+  "last_frame_url": "src/aa.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "i_ab": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade stands in his low guard and breathes slowly, the shoulders rise and fall slightly, the hanging sash sways a little, the sword stays in his hand. Feet stay planted.",
+  "first_frame_url": "src/ab.png",
+  "last_frame_url": "src/ab.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "i_b": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade stands in his low guard and breathes slowly, the shoulders rise and fall slightly, the hanging sash sways a little, the sword stays in his hand. Feet stay planted.",
+  "first_frame_url": "src/b.png",
+  "last_frame_url": "src/b.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "i_ba": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade stands in his low guard and breathes slowly, the shoulders rise and fall slightly, the hanging sash sways a little, the sword stays in his hand. Feet stay planted.",
+  "first_frame_url": "src/ba.png",
+  "last_frame_url": "src/ba.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "i_base": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade stands in his low guard and breathes slowly, the shoulders rise and fall slightly, the hanging sash sways a little, the sword stays in his hand. Feet stay planted.",
+  "first_frame_url": "src/base.png",
+  "last_frame_url": "src/base.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "i_bb": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade stands in his low guard and breathes slowly, the shoulders rise and fall slightly, the hanging sash sways a little, the sword stays in his hand. Feet stay planted.",
+  "first_frame_url": "src/bb.png",
+  "last_frame_url": "src/bb.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "r1": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade runs in place toward the right: even strides, the two legs swap places: the back leg swings forward past the other and lands far in front, then the other leg does the same, so in the middle of the loop he stands in the same wide stride with the opposite leg in front. He leans a little forward, the sword is held low behind him in the same hand the whole time, the other arm swings, the hanging sash flutters. The body stays in the middle of the picture and at the same height.",
+  "first_frame_url": "src/base_k3.png",
+  "last_frame_url": "src/base_k3.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "r_a": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade runs in place toward the right: even strides, the two legs swap places: the back leg swings forward past the other and lands far in front, then the other leg does the same, so in the middle of the loop he stands in the same wide stride with the opposite leg in front. He leans a little forward, the sword is held low behind him in the same hand the whole time, the other arm swings, the hanging sash flutters. The body stays in the middle of the picture and at the same height.",
+  "first_frame_url": "src/a_k3.png",
+  "last_frame_url": "src/a_k3.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "r_aa": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade runs in place toward the right: even strides, the two legs swap places: the back leg swings forward past the other and lands far in front, then the other leg does the same, so in the middle of the loop he stands in the same wide stride with the opposite leg in front. He leans a little forward, the sword is held low behind him in the same hand the whole time, the other arm swings, the hanging sash flutters. The body stays in the middle of the picture and at the same height.",
+  "first_frame_url": "src/aa_k3.png",
+  "last_frame_url": "src/aa_k3.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "r_ab": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade runs in place toward the right: even strides, the two legs swap places: the back leg swings forward past the other and lands far in front, then the other leg does the same, so in the middle of the loop he stands in the same wide stride with the opposite leg in front. He leans a little forward, the sword is held low behind him in the same hand the whole time, the other arm swings, the hanging sash flutters. The body stays in the middle of the picture and at the same height.",
+  "first_frame_url": "src/ab_k3.png",
+  "last_frame_url": "src/ab_k3.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "r_bb": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade runs in place toward the right: even strides, the two legs swap places: the back leg swings forward past the other and lands far in front, then the other leg does the same, so in the middle of the loop he stands in the same wide stride with the opposite leg in front. He leans a little forward, the sword is held low behind him in the same hand the whole time, the other arm swings, the hanging sash flutters. The body stays in the middle of the picture and at the same height.",
+  "first_frame_url": "src/bb_k3.png",
+  "last_frame_url": "src/bb_k3.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "t2_aa": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade cuts twice, very fast, toward the right with the curved sword in his hand: he draws the sword back low, lunges and slashes across to the right at full arm's length, turns the wrist and slashes straight back the other way at full reach, then draws the sword back to the guard he started in. The sword stays in the same hand the whole time. Feet stay planted, body stays in place. The whole blade stays solid gold in every frame, thin and short.",
+  "first_frame_url": "src/aa_W.png",
+  "last_frame_url": "src/aa_W.png",
+  "frame_count": 16,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 2
+ },
+ "t3_b": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade cuts twice, very fast, toward the right with the curved sword in his hand: he draws the sword back low, lunges and slashes across to the right at full arm's length, turns the wrist and slashes straight back the other way at full reach, then draws the sword back to the guard he started in. The sword stays in the same hand the whole time. Feet stay planted, body stays in place. The blade stays short and grey, only its lower edge wet with green drops that fall away. The pale mask stays turned toward the right, always visible.",
+  "first_frame_url": "src/b_W.png",
+  "last_frame_url": "src/b_W.png",
+  "frame_count": 16,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 3
+ },
+ "t3_bb": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade cuts twice, very fast, toward the right with the curved sword in his hand: he draws the sword back low, lunges and slashes across to the right at full arm's length, turns the wrist and slashes straight back the other way at full reach, then draws the sword back to the guard he started in. The sword stays in the same hand the whole time. Feet stay planted, body stays in place. The long brown beak mask stays visible in every frame, turned toward the right; we always see him from the front side, never his back. The sword stays thin and short.",
+  "first_frame_url": "src/bb_W.png",
+  "last_frame_url": "src/bb_W.png",
+  "frame_count": 16,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 3
+ },
+ "t_a": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade cuts twice, very fast, toward the right with the curved sword in his hand: he draws the sword back low, lunges and slashes across to the right at full arm's length, turns the wrist and slashes straight back the other way at full reach, then draws the sword back to the guard he started in. The sword stays in the same hand the whole time. Feet stay planted, body stays in place.",
+  "first_frame_url": "src/a_W.png",
+  "last_frame_url": "src/a_W.png",
+  "frame_count": 16,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "t_ab": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade cuts twice, very fast, toward the right with the curved sword in his hand: he draws the sword back low, lunges and slashes across to the right at full arm's length, turns the wrist and slashes straight back the other way at full reach, then draws the sword back to the guard he started in. The sword stays in the same hand the whole time. Feet stay planted, body stays in place.",
+  "first_frame_url": "src/ab_W.png",
+  "last_frame_url": "src/ab_W.png",
+  "frame_count": 16,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "t_ba": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade cuts twice, very fast, toward the right with the curved sword in his hand: he draws the sword back low, lunges and slashes across to the right at full arm's length, turns the wrist and slashes straight back the other way at full reach, then draws the sword back to the guard he started in. The sword stays in the same hand the whole time. Feet stay planted, body stays in place.",
+  "first_frame_url": "src/ba_W.png",
+  "last_frame_url": "src/ba_W.png",
+  "frame_count": 16,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "t_baseW": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade cuts twice, very fast, toward the right with the curved sword in his hand: he draws the sword back low, lunges and slashes across to the right at full arm's length, turns the wrist and slashes straight back the other way at full reach, then draws the sword back to the guard he started in. The sword stays in the same hand the whole time. Feet stay planted, body stays in place.",
+  "first_frame_url": "src/base_W.png",
+  "last_frame_url": "src/base_W.png",
+  "frame_count": 16,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "w3_b": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade runs in place toward the right: even strides, the two legs swap places: the back leg swings forward past the other and lands far in front, then the other leg does the same, so in the middle of the loop he stands in the same wide stride with the opposite leg in front. He leans a little forward, the sword is held low behind him in the same hand the whole time, the other arm swings, the hanging sash flutters. The body stays in the middle of the picture and at the same height.",
+  "first_frame_url": "src/b_k1.png",
+  "last_frame_url": "src/b_k1.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ },
+ "w3_ba": {
+  "tool": "animate_image_pixminimax",
+  "description": "The hooded blade runs in place toward the right: even strides, the two legs swap places: the back leg swings forward past the other and lands far in front, then the other leg does the same, so in the middle of the loop he stands in the same wide stride with the opposite leg in front. He leans a little forward, the sword is held low behind him in the same hand the whole time, the other arm swings, the hanging sash flutters. The body stays in the middle of the picture and at the same height.",
+  "first_frame_url": "src/ba_k1.png",
+  "last_frame_url": "src/ba_k1.png",
+  "frame_count": 8,
+  "direction": "south-east",
+  "view": "low top-down",
+  "seed": 1
+ }
+}

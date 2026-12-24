@@ -9,11 +9,13 @@ import { isBoardView } from "./view.js";
 import { REALM } from "../data/maps.js";
 import { ASSASSIN_PALS } from "../sprites/sprites.js";
 import { hasRig, rigDef, drawRig, rigFrame } from "./rigs.js";
+import { newUnits } from "./pix/newhalls/on.js";
 import { hasClip, atkFrac, walkByGait, walkByTime, marchSheet, castFrame, vertSheet, PIX, pixRec, isViewSheet, RETINUE_KEY, newHeroesOn } from "./pix/pixrigs.js";
 const retinueKey = (rig) => RETINUE_KEY[rig] || rig;   // a hero's follower wears its own figure (pixrigs.js)
 import { vertOf, turnOf, drawTurned } from "./march.js";
 import { skiffGunPose, skiffRowFrame, skiffBlade, skiffBob, SKIFF_LIFT } from "./rigs-skiff.js";
 import { fillWet } from "./waterreach.js";
+import { drawNewSkiff } from "./pix/newunits/boats.js";   // PixelLab's boats ("New towers")
 import * as CROWN from "./rigs-crown.js";
 import { getStats } from "../engine/towers.js";
 import { PX } from "./paint.js";
@@ -410,6 +412,7 @@ const drawSkiff = (ctx, u, t, time) => {
   }
   const rate = getStats(t).rate || 900;
   const since = u.atkCd > 0 ? rate - u.atkCd : Infinity;
+  if (drawNewSkiff(ctx, u, t, ay, time, { underway, hunting, since, rate, turned: time - m.turned })) return skiffBar(ctx, u);
   const gun = skiffGunPose(since, rate, { hunting, clock: time + u.id * 1.37, turned: time - m.turned });
   const row = underway ? skiffRowFrame(time + u.id * 0.29) : "rest";
   drawRig(ctx, t.branch === "a" ? "skiffA" : t.branch === "b" ? "skiffB" : "skiff", u.x, ay, u.face, "walk", `${gun}.${row === "rest" ? 4 : row}`, "", 1, hunting ? u.aimDeg || 0 : 0);
@@ -427,6 +430,9 @@ const drawSkiff = (ctx, u, t, time) => {
     fillWet(ctx, px2(bx), px2(by + 1.5), 0.5, 0.5);
     fillWet(ctx, px2(bx + u.face), px2(by + 3), 0.5, 0.5);
   }
+  skiffBar(ctx, u);
+};
+const skiffBar = (ctx, u) => {
   if (u.hp < u.maxHp) {
     ctx.fillStyle = INK;
     ctx.fillRect(S(u.x) - 8, S(u.y - 25), 16, 4);
@@ -502,9 +508,9 @@ export const drawKnightUnit = (ctx, u, t, time) => {
     const want = bow ? "errantBow" : rider ? "errantRider" : giant ? "champion" : paladin ? "paladin" : errant ? "errant" : "knight";
     const kind = want;
     const fighting = u.state === "fighting";
-    const rsheet = fighting ? "fight" : "walk";
-    const st = getStats(t);
-    const rframe = u.state === "moving" ? Math.floor(time * (rider ? 9 : 7) + u.id) % 4 : fighting ? fightFrame(kind, u, bow ? st.bowRate : st.rate, bow) : 0;
+    const st = getStats(t), whole = !!PIX[kind]?.sheet;   // a PixelLab soldier ("New towers"): whole clips, as the hero's band plays them, and an idle of his own
+    const rsheet = whole ? (u.state === "moving" ? "walk" : fighting ? "atk" : "idle") : fighting ? "fight" : "walk";
+    const rframe = whole ? (u.state === "moving" ? walkByTime(kind, time, u.id) : fighting ? atkFrac(kind, u.atkCd, bow ? st.bowRate : st.rate) : time + u.id * 1.3) : u.state === "moving" ? Math.floor(time * (rider ? 9 : 7) + u.id) % 4 : fighting ? fightFrame(kind, u, bow ? st.bowRate : st.rate, bow) : 0;
     const heading = vertOf(u), tn = turnOf(u, (u.face < 0) !== glance ? -1 : 1, time * 1000);
     const ks = u.state === "moving" ? vertSheet(kind, rsheet, heading) : rsheet;
     if (u.dazedUntil > time * 1000 && ovhOn()) u._rf = { skin: kind, ps: ks, pf: rframe, face: tn.face, x: u.x, y: u.y + 9 + stoop };   // the Iron storm's sparks read the frame drawn

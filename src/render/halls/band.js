@@ -13,12 +13,43 @@ import * as heraldFig from "../pix/fig-herald.js";
 import { crew, drawCrewPix, loopFrame, crewMark } from "../pix/crews.js";
 import * as bandHall from "../pix/hall-band.js";
 import { hallPix, drawHallBack, drawHallFront } from "../pix/halls.js";
+import { newFig } from "../pix/newhalls/index.js";
+import { pxArc } from "./pixrings.js";
 import { shocked } from "../../engine/build.js";
 
 const BEAT_MS = 600, HORN_MS = 700;
 const DRUM = crew("drummer", drummerFig), HERALD = crew("herald", heraldFig);
 const FIG_OF = { drum: DRUM, bass: DRUM, kettle: DRUM, major: DRUM, fife: HERALD, trumpet: HERALD, horn: HERALD };
 const px = (ctx, c, x, y, w = 0.5, h = 0.5) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, w, h); };
+
+// the War Horn's blast: rings of sound leaving the horn's mouth
+const blast = (ctx, bx, by, k) => {
+  for (let i = 0; i < 3; i++) {
+    const q = k * 1.4 - i * 0.28; if (q <= 0 || q >= 1) continue;
+    const r = 2 + q * 11, a = (1 - q) * 0.9;
+    for (let d = -100; d <= 30; d += 9) { const ang = (d * Math.PI) / 180; px(ctx, `rgba(255,240,200,${a})`, bx + Math.cos(ang) * r, by + Math.sin(ang) * r * 0.9, q < 0.6 ? 1 : 0.5, q < 0.6 ? 1 : 0.5); }
+  }
+};
+// ---- the new band (PixelLab, 2026-12-24; art/halls/game/band/): every player's clip lasts one bar or two (1200 / 2400 ms)
+// from the same clock, a stroke on every beat; one that is silenced stands at ease.
+const newBand = (ctx, t, time, H, x, y, silent) => {
+  const ms = time * 1000, F = H.form, roll = !silent && (t.rollUntil || 0) > ms, age = t.hornAt != null ? ms - t.hornAt : -1;
+  if (!t.noFolk) for (const p of [...F.crew].sort((a, b) => a.y - b.y)) {
+    const fig = newFig("band", p.fig), fx = x + p.x / 2, fy = y + p.y / 2, up = p.fig === "warhorn" && !silent && age >= 0 && age < fig.CLIPS.blast.ms;
+    // the War Horn's blast: he leans back and throws the horn to the sky while the rings go out; a roll: twice the strokes
+    const clip = up ? "blast" : silent ? "idle" : "play", f = up ? Math.floor((age / fig.CLIPS.blast.ms) * fig.CLIPS.blast.n) : loopFrame(fig, clip, roll ? time * 2 : time, 0);
+    drawCrewPix(ctx, fig, fx, fy, 1, clip, f);
+    if (p.fig === "kettle" && !silent) {
+      // the skins ring on the beat, brighter in a roll
+      const beat = roll ? BEAT_MS / 2 : BEAT_MS, ph = (ms % beat) / beat, hit = Math.max(0, 1 - ph * 2.6);
+      if (hit > 0.1) for (const m of ["left", "right"]) { const q = crewMark(fig, "play", 0, m, 1); pxArc(ctx, fx + q[0], fy + q[1], 4 + (1 - hit) * 4, 1.6 + (1 - hit) * 1.6, `rgba(255,${roll ? 226 : 244},${roll ? 130 : 208},${hit * (roll ? 0.95 : 0.6)})`, { th: roll ? 2 : 1 }); }
+      // a roll: sparks of gold leap off both skins
+      if (roll) for (const [j, m] of [[0, "left"], [1, "right"]]) { const q = crewMark(fig, "play", 0, m, 1); for (let i = 0; i < 4; i++) { const u = (ms / 380 + i * 0.29 + j * 0.13) % 1, dx = (i - 1.5) * (1.5 + u * 1.6); px(ctx, u < 0.6 ? "#ffe89a" : "#f0b040", fx + q[0] + dx, fy + q[1] - 7 * u * (2 - u) + 5 * u * u, u < 0.5 ? 1 : 0.5, u < 0.5 ? 1 : 0.5); } }
+    }
+    if (p.fig === "warhorn" && age >= 0 && age < HORN_MS) { const m = crewMark(fig, clip, f, "bell", 1); blast(ctx, fx + m[0], fy + m[1], age / HORN_MS); }
+  }
+  drawHallFront(ctx, H, x, y, time, { id: t.id });
+};
 
 export const drawBandTower = (ctx, t, time) => {
   if (typeof document === "undefined") return;
@@ -27,6 +58,7 @@ export const drawBandTower = (ctx, t, time) => {
   const L = bandHall.layout({ level: lvl, branch: t.branch, rank4: t.rank4 });
   drawHallBack(ctx, H, x, y, time, { id: t.id });
   const ms = time * 1000, silent = shocked(t) || t.iceLeft > 0 || t.fireLeft > 0 || t.downLeft > 0;
+  if (H?.isNew) return newBand(ctx, t, time, H, x, y, silent);
   // Thunder Drums: the skins, between the building and the crew (the player's sticks come down over them)
   if (L.kettles.length) {
     const beat = Math.floor(ms / BEAT_MS), ph = (ms % BEAT_MS) / BEAT_MS, roll = !silent && (t.rollUntil || 0) > ms;

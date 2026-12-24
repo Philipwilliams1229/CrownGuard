@@ -1,0 +1,901 @@
+{
+ "forms": {
+  "1": {
+   "ox": 64,
+   "oy": 142,
+   "back": "pics/1_back.png",
+   "front": "pics/1_front.png",
+   "shadow": {
+    "rx": 44,
+    "ry": 11,
+    "dx": 4,
+    "dy": 5
+   },
+   "live": [],
+   "lights": [],
+   "musk": {
+    "fig": "m",
+    "x": 15,
+    "y": -56,
+    "gun": [
+     26,
+     -38
+    ]
+   },
+   "bomb": {
+    "fig": "bo",
+    "x": -12,
+    "y": -56,
+    "hand": [
+     17,
+     -48
+    ]
+   }
+  },
+  "2": {
+   "ox": 64,
+   "oy": 142,
+   "back": "pics/2_back.png",
+   "front": "pics/2_front.png",
+   "shadow": {
+    "rx": 44,
+    "ry": 11,
+    "dx": 4,
+    "dy": 5
+   },
+   "live": [
+    {
+     "kind": "flame",
+     "x": -1,
+     "y": -26,
+     "w": 6,
+     "h": 8
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -1,
+     "y": -29,
+     "r": 20,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "lamp",
+     "x": 11,
+     "y": -35,
+     "r": 11,
+     "col": "#ffc060",
+     "a": 0.5
+    }
+   ],
+   "musk": {
+    "fig": "m",
+    "x": 15,
+    "y": -56,
+    "gun": [
+     26,
+     -38
+    ]
+   },
+   "bomb": {
+    "fig": "bo",
+    "x": -12,
+    "y": -56,
+    "hand": [
+     17,
+     -48
+    ]
+   }
+  },
+  "3": {
+   "ox": 64,
+   "oy": 142,
+   "back": "pics/3_back.png",
+   "front": "pics/3_front.png",
+   "shadow": {
+    "rx": 44,
+    "ry": 11,
+    "dx": 4,
+    "dy": 5
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "pen.3",
+     "x": -22,
+     "y": -119,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 0,
+     "y": -26,
+     "w": 5,
+     "h": 9
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 0,
+     "y": -29,
+     "r": 20,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "lamp",
+     "x": 11,
+     "y": -35,
+     "r": 11,
+     "col": "#ffc060",
+     "a": 0.5
+    }
+   ],
+   "musk": {
+    "fig": "m",
+    "x": 15,
+    "y": -56,
+    "gun": [
+     26,
+     -38
+    ]
+   },
+   "bomb": {
+    "fig": "bo",
+    "x": -12,
+    "y": -56,
+    "hand": [
+     17,
+     -48
+    ]
+   }
+  },
+  "a": {
+   "ox": 64,
+   "oy": 142,
+   "back": "pics/a_back.png",
+   "front": "pics/a_front.png",
+   "shadow": {
+    "rx": 44,
+    "ry": 11,
+    "dx": 4,
+    "dy": 5
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "pen.a",
+     "x": -22,
+     "y": -119,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": -1,
+     "y": -24,
+     "w": 6,
+     "h": 9
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -1,
+     "y": -27,
+     "r": 20,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "lamp",
+     "x": 11,
+     "y": -35,
+     "r": 11,
+     "col": "#ffc060",
+     "a": 0.5
+    }
+   ],
+   "musk": {
+    "fig": "m",
+    "x": 15,
+    "y": -56,
+    "gun": [
+     26,
+     -38
+    ]
+   },
+   "bomb": {
+    "fig": "boa",
+    "x": -12,
+    "y": -56,
+    "hand": [
+     17,
+     -48
+    ]
+   },
+   "mouths": [
+    [
+     -26,
+     -22
+    ]
+   ]
+  },
+  "aa": {
+   "ox": 64,
+   "oy": 142,
+   "back": "pics/aa_back.png",
+   "front": "pics/aa_front.png",
+   "shadow": {
+    "rx": 44,
+    "ry": 11,
+    "dx": 4,
+    "dy": 5
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "banner",
+     "x": -36,
+     "y": -140,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": -1,
+     "y": -25,
+     "w": 6,
+     "h": 8
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -1,
+     "y": -28,
+     "r": 20,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "lamp",
+     "x": 11,
+     "y": -35,
+     "r": 11,
+     "col": "#ffc060",
+     "a": 0.5
+    }
+   ],
+   "musk": {
+    "fig": "m",
+    "x": 15,
+    "y": -56,
+    "gun": [
+     26,
+     -38
+    ]
+   },
+   "bomb": {
+    "fig": "boa",
+    "x": -12,
+    "y": -56,
+    "hand": [
+     17,
+     -48
+    ]
+   },
+   "mouths": [
+    [
+     -42,
+     -25
+    ],
+    [
+     -25,
+     -20
+    ]
+   ]
+  },
+  "ab": {
+   "ox": 64,
+   "oy": 142,
+   "back": "pics/ab_back.png",
+   "front": "pics/ab_front.png",
+   "shadow": {
+    "rx": 44,
+    "ry": 11,
+    "dx": 4,
+    "dy": 5
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "pen.a",
+     "x": -21,
+     "y": -93,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": 0,
+     "y": -21,
+     "w": 5,
+     "h": 11
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": 0,
+     "y": -24,
+     "r": 20,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "lamp",
+     "x": 11,
+     "y": -35,
+     "r": 11,
+     "col": "#ffc060",
+     "a": 0.5
+    }
+   ],
+   "musk": {
+    "fig": "m",
+    "x": 0,
+    "y": -54,
+    "gun": [
+     26,
+     -38
+    ]
+   },
+   "bomb": {
+    "fig": "bof",
+    "x": -50,
+    "y": 1,
+    "ground": true
+   },
+   "mouths": [
+    [
+     -39,
+     -53
+    ]
+   ]
+  },
+  "b": {
+   "ox": 64,
+   "oy": 142,
+   "back": "pics/b_back.png",
+   "front": "pics/b_front.png",
+   "shadow": {
+    "rx": 44,
+    "ry": 11,
+    "dx": 4,
+    "dy": 5
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "pen.b",
+     "x": -22,
+     "y": -119,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": -1,
+     "y": -25,
+     "w": 5,
+     "h": 8
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -1,
+     "y": -28,
+     "r": 20,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "lamp",
+     "x": 11,
+     "y": -35,
+     "r": 11,
+     "col": "#ffc060",
+     "a": 0.5
+    }
+   ],
+   "musk": {
+    "fig": "mb",
+    "x": 15,
+    "y": -56,
+    "gun": [
+     28,
+     -38
+    ]
+   },
+   "bomb": {
+    "fig": "bo",
+    "x": -12,
+    "y": -56,
+    "hand": [
+     17,
+     -48
+    ]
+   }
+  },
+  "ba": {
+   "ox": 64,
+   "oy": 142,
+   "back": "pics/ba_back.png",
+   "front": "pics/ba_front.png",
+   "shadow": {
+    "rx": 44,
+    "ry": 11,
+    "dx": 4,
+    "dy": 5
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "pen.ba",
+     "x": -22,
+     "y": -119,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": -1,
+     "y": -25,
+     "w": 6,
+     "h": 8
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -1,
+     "y": -28,
+     "r": 20,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "lamp",
+     "x": 11,
+     "y": -35,
+     "r": 11,
+     "col": "#ffc060",
+     "a": 0.5
+    }
+   ],
+   "musk": {
+    "fig": "mba",
+    "x": 15,
+    "y": -56,
+    "gun": [
+     28,
+     -37
+    ]
+   },
+   "bomb": {
+    "fig": "bo",
+    "x": -12,
+    "y": -56,
+    "hand": [
+     17,
+     -48
+    ]
+   }
+  },
+  "bb": {
+   "ox": 64,
+   "oy": 142,
+   "back": "pics/bb_back.png",
+   "front": "pics/bb_front.png",
+   "shadow": {
+    "rx": 44,
+    "ry": 11,
+    "dx": 4,
+    "dy": 5
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "pen.bb",
+     "x": -22,
+     "y": -119,
+     "wind": true
+    },
+    {
+     "kind": "flame",
+     "x": -1,
+     "y": -25,
+     "w": 6,
+     "h": 8
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -1,
+     "y": -28,
+     "r": 20,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "lamp",
+     "x": 11,
+     "y": -35,
+     "r": 11,
+     "col": "#ffc060",
+     "a": 0.5
+    }
+   ],
+   "musk": {
+    "fig": "mbb",
+    "x": 15,
+    "y": -56,
+    "gun": [
+     25,
+     -38
+    ]
+   },
+   "bomb": {
+    "fig": "bo",
+    "x": -12,
+    "y": -56,
+    "hand": [
+     17,
+     -48
+    ]
+   }
+  }
+ },
+ "clips": {
+  "pen.3": {
+   "dir": "clips/pen_3",
+   "ms": 900,
+   "loop": true,
+   "ox": 14,
+   "oy": 8
+  },
+  "pen.a": {
+   "dir": "clips/pen_a",
+   "ms": 900,
+   "loop": true,
+   "ox": 14,
+   "oy": 8
+  },
+  "pen.b": {
+   "dir": "clips/pen_b",
+   "ms": 900,
+   "loop": true,
+   "ox": 14,
+   "oy": 8
+  },
+  "pen.ba": {
+   "dir": "clips/pen_ba",
+   "ms": 900,
+   "loop": true,
+   "ox": 14,
+   "oy": 8
+  },
+  "pen.bb": {
+   "dir": "clips/pen_bb",
+   "ms": 900,
+   "loop": true,
+   "ox": 14,
+   "oy": 8
+  },
+  "banner": {
+   "dir": "clips/banner",
+   "ms": 1400,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "m.shot": {
+   "dir": "clips/a_m",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "ms": 2600,
+   "hit": 0.3,
+   "ox": 27,
+   "oy": 60
+  },
+  "m.idle": {
+   "dir": "clips/i_m",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2600,
+   "loop": true,
+   "ox": 27,
+   "oy": 60
+  },
+  "mb.shot": {
+   "dir": "clips/a_mb",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "ms": 2600,
+   "hit": 0.3,
+   "ox": 38,
+   "oy": 60
+  },
+  "mb.idle": {
+   "dir": "clips/i_mb",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2600,
+   "loop": true,
+   "ox": 38,
+   "oy": 60
+  },
+  "mba.shot": {
+   "dir": "clips/a_mba",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "ms": 2600,
+   "hit": 0.3,
+   "ox": 38,
+   "oy": 60
+  },
+  "mba.idle": {
+   "dir": "clips/i_mba",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2600,
+   "loop": true,
+   "ox": 38,
+   "oy": 60
+  },
+  "mbb.shot": {
+   "dir": "clips/a_mbb",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24
+   ],
+   "ms": 2600,
+   "hit": 0.3,
+   "ox": 27,
+   "oy": 60
+  },
+  "mbb.idle": {
+   "dir": "clips/i_mbb",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2600,
+   "loop": true,
+   "ox": 27,
+   "oy": 60
+  },
+  "bo.throw": {
+   "dir": "clips/a_bo",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    15,
+    16
+   ],
+   "ms": 1500,
+   "hit": 0.4,
+   "ox": 32,
+   "oy": 60
+  },
+  "bo.idle": {
+   "dir": "clips/i_bo",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 1300,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "boa.throw": {
+   "dir": "clips/a_boa",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "ms": 1500,
+   "hit": 0.3125,
+   "ox": 32,
+   "oy": 60
+  },
+  "boa.idle": {
+   "dir": "clips/i_boa",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 1300,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "bof.throw": {
+   "dir": "clips/bof_feed",
+   "ms": 2200,
+   "hit": 0.42105263157894735,
+   "ox": 32,
+   "oy": 76
+  },
+  "bof.idle": {
+   "dir": "clips/i_bof",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2600,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  }
+ }
+}

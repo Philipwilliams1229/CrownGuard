@@ -22,6 +22,7 @@ import { getStats } from "../../engine/towers.js";
 import { pxArc, pxRing } from "./pixrings.js";
 import * as sunforgeHall from "../pix/hall-sunforge.js";
 import { hallPix, drawHallBack, stampPix, pixSprite } from "../pix/halls.js";
+import { HALL_DATA, clipFrameOf, formKey, formOf } from "../pix/newhalls/index.js";
 
 const SY = 16;   // the beam leaves from (x, y - 16): draw.js — the shard sits there
 
@@ -29,6 +30,44 @@ const spec = (t) => {
   const lvl = t.branch ? 3 : t.level, r4 = t.rank4 ? t.branch + t.rank4 : null;
   const sun = t.branch === "a", moon = t.branch === "b";
   return { lvl, r4, sun, moon, key: r4 || t.branch || "l" + lvl, ph: 22 + lvl * 3 + (t.branch ? 2 : 0) };
+};
+
+// where a held beam leaves (draw.js): the middle of what burns between the horns, the Sun Spear's star, or (beam i) one of
+// Noon Eternal's four small suns; the old shard's height with "New towers" off
+export const sunLens = (t, i = 0) => {
+  const F = formOf(t, "sunforge"), p = F && (F.sats && t.lances ? F.sats[i % F.sats.length] : F.lens);
+  return p ? [p[0] / 2, p[1] / 2] : [0, -SY];
+};
+// ---- the new Sunforge (PixelLab, 2026-12-24; art/halls/game/sunforge/): what burns between the horns is one 16-frame loop
+// that runs faster and brighter as the focus grows (t.ramp); the beam leaves its middle (sunLens, read by draw.js).
+const newSunforge = (ctx, t, time, H, x, y, s, st, heat, live) => {
+  const F = H.form, key = formKey(t), clip = "orb." + key, C = HALL_DATA.sunforge.clips[clip], lx = x + F.lens[0] / 2, ly = y + F.lens[1] / 2;
+  const core = s.r4 === "ba" ? "#e8d8ff" : s.moon ? "#eef6ff" : "#fff4d0", ringC = s.r4 === "ba" ? "206,170,255" : s.moon ? "200,224,255" : "255,236,170";
+  // its own clock, so a change of focus never makes the loop jump
+  const dt = Math.max(0, Math.min(0.1, time - (t._sunT ?? time))); t._sunT = time;
+  t._sunP = (t._sunP ?? t.id * 0.37) + dt * (0.7 + (live ? 0.5 : 0) + heat * 1.8);
+  const turn = (fps, n, o = 0) => Math.floor((t._sunP * fps + o) % n);
+  const fr = clipFrameOf("sunforge", clip, turn(C.frames.length * 1000 / C.ms, C.frames.length));
+  // a held sun is brighter than its picture: the same frame laid over itself as light
+  const lit = (img, ax, ay, k) => { stampPix(ctx, img, ax, ay); if (k > 0.05) { const a = ctx.globalAlpha, op = ctx.globalCompositeOperation; ctx.globalAlpha = a * Math.min(1, k); ctx.globalCompositeOperation = "lighter"; stampPix(ctx, img, ax, ay); ctx.globalAlpha = a; ctx.globalCompositeOperation = op; } };
+  lit(fr, lx, ly, (live ? 0.12 + heat * 0.4 + Math.max(0, Math.sin(time * 9)) * 0.1 : 0) * (key === "b" ? 0.45 : 1));   // (the moon keeps its seas)
+  // Noon Eternal: four small suns over the horns, each burning at its own beam's focus
+  if (F.sats) F.sats.forEach(([sx, sy], i) => {
+    const l = t.lances?.[i], k = l && live ? 0.2 + 0.5 * ((l.ramp || 1) - 1) / Math.max(1, (st.rampMax || 3) - 1) : 0;
+    const b = clipFrameOf("sunforge", "sat.shine", turn(k ? 14 : 8, 8, i * 2.3)), up = Math.round(Math.sin(time * 1.5 + i * 1.7 + t.id) * 1) / 2;
+    lit(b, x + sx / 2, y + sy / 2 + (l ? 0 : up), k);
+  });
+  // the Sun Spear: light climbs the spire to its star
+  if (s.r4 === "ab") for (let i = 0; i < 2; i++) {
+    const k = (t._sunP * 0.9 + i / 2) % 1, py = Math.round((y + (128 - 158) / 2 - k * 46) * 2) / 2;
+    ctx.fillStyle = "#fffbe8"; ctx.fillRect(lx - 1.5, py, 3, 0.5); ctx.fillRect(lx - 1, py - 0.5, 2, 1.5);
+  }
+  if (!live) return;
+  // held: light drawn in from the horns, a ring of it thrown out with every pulse
+  for (const sg of [-1, 1]) { const k = (time * 2.2 + (sg > 0 ? 0.5 : 0) + t.id * 0.1) % 1; ctx.fillStyle = core; ctx.fillRect(Math.round((lx + sg * (15 - k * 9)) * 2) / 2, Math.round((ly + (1 - k) * 9) * 2) / 2, 1, 1); }
+  if (heat > 0.5) for (let i = 0; i < 4; i++) { const a = time * 3 + i * 1.57 + t.id, r = 8 + ((time * 20 + i * 9) % 10); ctx.fillStyle = core; ctx.fillRect(Math.round((lx + Math.cos(a) * r) * 2) / 2, Math.round((ly + Math.sin(a) * r * 0.8) * 2) / 2, 1, 1); }
+  const k = (time * 1.6 + t.id * 0.3) % 1;
+  pxArc(ctx, lx, ly, 7 + k * 12, (7 + k * 12) * 0.8, `rgba(${ringC},${0.7 * (1 - k)})`, { th: 2 });
 };
 
 // ---- per frame -------------------------------------------------------------------
@@ -44,6 +83,12 @@ export const drawSunforge = (ctx, t, time) => {
   // stone. Nobody stands here, so there is no front picture. The shard, halos, orbits and beam
   // are painted live below.
   const H = bake ? hallPix("sunforge", sunforgeHall, { level: s.lvl, branch: t.branch, rank4: t.rank4 }, t.id % 3) : null;
+  if (H?.isNew) {
+    // light on the stone, in fifths: it rises with the focus and flashes with each pulse of the held beam
+    const fifth = (k) => Math.round(Math.max(0, Math.min(1, k)) * 5) / 5, pulse = live ? Math.max(0, 1 - ((time * 1.6 + t.id * 0.3) % 1) * 3) : 0;
+    drawHallBack(ctx, H, x, y, time, { id: t.id, k: { sun: fifth((t._idle ? 0.25 : 0.4) + heat * 0.4 + pulse * 0.2), chan: fifth(0.4 + heat * 0.6) } });
+    return newSunforge(ctx, t, time, H, x, y, s, st, heat, live);
+  }
   const sy = y - SY + Math.round(Math.sin(time * 1.6 + t.id) * 1);
   // the Gravity Well's ring: the far half of the orbit goes behind the dais art
   const orbit = (front) => {

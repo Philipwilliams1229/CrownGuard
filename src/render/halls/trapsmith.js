@@ -21,6 +21,7 @@ import * as smithFig from "../pix/fig-smith.js";
 import { crew, drawCrewPix, loopFrame, crewMark } from "../pix/crews.js";
 import * as trapHall from "../pix/hall-trapsmith.js";
 import { hallPix, drawHallBack, drawHallFront, stampPix, pixSprite } from "../pix/halls.js";
+import { newFig, clipFrameOf } from "../pix/newhalls/index.js";
 
 // the smith: fig-smith.js
 const SMITH = crew("smith", smithFig);
@@ -43,6 +44,41 @@ const smithNow = (t, time) => {
 };
 const spec = (t) => ({ lvl: t.branch ? 3 : t.level, r4: t.rank4 ? t.branch + t.rank4 : null, spring: t.branch === "a", blast: t.branch === "b" });
 
+// ---- the new Trapsmith (PixelLab, 2026-12-24; art/halls/game/trapsmith/): the smith at her anvil in the yard, on the same
+// beat as ever (BEAT); the ready charges lie in a row before the forge door; the forge, the flags and the balloon move.
+const sqr = (ctx, x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, w, h); };
+const newTrapsmith = (ctx, t, time, H, x, y) => {
+  const F = H.form, S = newFig("trapsmith", "smith"), C = S.CLIPS.hammer, hitF = Math.round(C.hit * (C.n - 1));
+  // chimney smoke: stepped puffs, drifting east
+  if (F.smoke) for (let i = 0; i < 3; i++) {
+    const k = (time * 0.32 + i / 3 + t.id * 0.13) % 1, r = 2 + Math.floor(k * 3), px = x + F.smoke[0] / 2 + k * 5 + Math.sin(time + i * 2) * 0.8, py = y + F.smoke[1] / 2 - k * 13, a = k < 0.15 ? 0.3 : k < 0.7 ? 0.5 : 0.25;
+    for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt((r + 0.4) ** 2 - j * j)); sqr(ctx, px - w / 2, py + j / 2, w, 0.5, j < -r / 3 ? `rgba(196,190,186,${a})` : j < r / 2 ? `rgba(160,154,152,${a})` : `rgba(120,114,116,${a})`); }
+  }
+  if (F.glint && Math.sin(time * 1.6 + t.id) > 0.9) for (let i = -2; i <= 2; i++) sqr(ctx, x + F.glint[0] / 2 + i * 0.5, y + F.glint[1] / 2 - i * 0.5, 0.5, i ? 0.5 : 1, i ? "#fff8dc" : "#ffffff");   // a streak along the blade
+  if (F.balloon) {
+    // the Aerostat Yard's balloon rides over the ridge, its bomb's rope made fast to the roof
+    const bx = x + F.balloon[0] / 2 + Math.round(Math.sin(time * 0.9 + t.id) * 2) / 2, by = y + F.balloon[1] / 2 - 3 + Math.round(Math.sin(time * 1.4 + t.id) * 4) / 2, gx = x + F.balloon[0] / 2, gy = y + F.balloon[1] / 2 + 1, n = Math.max(1, Math.round((gy - by) * 2));
+    for (let i = 0; i <= n; i++) sqr(ctx, bx + (gx - bx) * (i / n), by + (gy - by) * (i / n), 0.5, 0.5, i % 2 ? "#8a6a42" : "#4a3420");
+    stampPix(ctx, clipFrameOf("trapsmith", "balloon.fly", 0), bx, by);
+  }
+  // the ready charges, one trap each (the rack of old)
+  const item = clipFrameOf("trapsmith", "stock." + F.stock, 0), n = Math.min(4, t.charges || 0);
+  for (let i = 0; i < n; i++) stampPix(ctx, item, x + F.spots[i][0] / 2, y + F.spots[i][1] / 2);
+  if (!t.noFolk) {
+    // one blow a beat: at work the next follows at once, at ease the hammer rests on the iron until it is due
+    const secs = BEAT[t._idle ? "ease" : "work"][0], p = (((time / secs + t.id * 0.37) % 1) + 1) % 1, u = (p * secs * 1000) / C.ms, sx = x + F.smith[0] / 2, sy = y + F.smith[1] / 2;
+    const g = u * C.n, f = Math.floor(g), blow = u < 1 ? f - hitF : -1, k = g - f;
+    if (u < 1) drawCrewPix(ctx, S, sx, sy, 1, "hammer", Math.min(C.n - 1, f)); else drawCrewPix(ctx, S, sx, sy, 1, "idle", loopFrame(S, "idle", (u - 1) * C.ms / 1000));
+    const m = crewMark(S, "hammer", hitF, "strike", 1), px = sx + m[0], py = sy + m[1];
+    if (blow === 0) { sqr(ctx, px - 3, py - 0.5, 6, 1, "#fff3d2"); sqr(ctx, px - 1.5, py - 1, 3, 2, "#ffe08a"); }
+    if (blow >= 0 && blow < 3) for (let i = 0; i < 7; i++) {
+      const a = -0.2 - i * 0.46, d = 2 + (blow + k) * (2.6 + (i % 3) * 0.7), w = blow < 2 ? 1 : 0.5;
+      sqr(ctx, px + Math.cos(a) * d * 1.3, py + Math.sin(a) * d + (blow + k) ** 2 * 0.7, w, w, blow === 0 ? "#fff3d2" : i % 2 ? "#ffe08a" : "#ff9a3a");
+    }
+  }
+  drawHallFront(ctx, H, x, y, time, { id: t.id });
+};
+
 export const drawTrapsmith = (ctx, t, time) => {
   // t.noFolk (the build, buildanim.js): the hall without its people
   const x = t.x, y = t.y;
@@ -53,6 +89,7 @@ export const drawTrapsmith = (ctx, t, time) => {
   // the forge (or fire ring) glows, the bellows breathing it up
   const br = Math.sin(time * 3 + t.id);
   if (H) drawHallBack(ctx, H, x, y, time, { id: t.id, k: { forge: 0.8 + 0.2 * br } });   // its own flame; the light on the wall breathes with the bellows
+  if (H?.isNew) return newTrapsmith(ctx, t, time, H, x, y);
   if (lvl >= 3) for (let i = 0; i < 2; i++) { const k = ((time * 0.45 + i * 0.5 + t.id * 0.1) % 1); soft(ctx, x + 10 + Math.sin(time + i) * 1.5, y - 50 - k * 14, 1.6 + k * 3, 1.6 + k * 3, [[0, `rgba(170,164,160,${0.4 * (1 - k)})`], [1, "rgba(170,164,160,0)"]]); }
   // hung traps on the rack, one per ready charge
   const charges = Math.min(4, t.charges || 0);

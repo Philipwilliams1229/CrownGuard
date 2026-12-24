@@ -1,0 +1,750 @@
+{
+ "forms": {
+  "1": {
+   "ox": 64,
+   "oy": 134,
+   "back": "pics/1_back.png",
+   "shadow": {
+    "rx": 38,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.1",
+     "x": -2,
+     "y": -88,
+     "wind": true
+    }
+   ],
+   "lights": [],
+   "crew": [
+    {
+     "fig": "drummer",
+     "x": -12,
+     "y": -20
+    },
+    {
+     "fig": "fife",
+     "x": 14,
+     "y": -18
+    }
+   ]
+  },
+  "2": {
+   "ox": 64,
+   "oy": 134,
+   "back": "pics/2_back.png",
+   "shadow": {
+    "rx": 38,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lights": [],
+   "crew": [
+    {
+     "fig": "drummer",
+     "x": -19,
+     "y": -22
+    },
+    {
+     "fig": "fife",
+     "x": 19,
+     "y": -20
+    },
+    {
+     "fig": "drummer",
+     "x": 0,
+     "y": -14
+    }
+   ]
+  },
+  "3": {
+   "ox": 64,
+   "oy": 134,
+   "back": "pics/3_back.png",
+   "shadow": {
+    "rx": 38,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lights": [
+    {
+     "key": "lamp",
+     "x": -26,
+     "y": -36,
+     "r": 11,
+     "col": "#ffd070",
+     "a": 0.55
+    },
+    {
+     "key": "lamp",
+     "x": 26,
+     "y": -36,
+     "r": 11,
+     "col": "#ffd070",
+     "a": 0.55
+    }
+   ],
+   "crew": [
+    {
+     "fig": "drummer",
+     "x": -20,
+     "y": -23
+    },
+    {
+     "fig": "fife",
+     "x": 20,
+     "y": -22
+    },
+    {
+     "fig": "bass",
+     "x": -2,
+     "y": -13
+    }
+   ]
+  },
+  "a": {
+   "ox": 64,
+   "oy": 134,
+   "back": "pics/a_back.png",
+   "shadow": {
+    "rx": 38,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lights": [],
+   "crew": [
+    {
+     "fig": "bass",
+     "x": -19,
+     "y": -23
+    },
+    {
+     "fig": "drummer",
+     "x": 20,
+     "y": -22
+    },
+    {
+     "fig": "drummer",
+     "x": 2,
+     "y": -12
+    }
+   ]
+  },
+  "aa": {
+   "ox": 64,
+   "oy": 134,
+   "back": "pics/aa_back.png",
+   "shadow": {
+    "rx": 38,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [
+    {
+     "kind": "flame",
+     "x": -37,
+     "y": -57,
+     "w": 6,
+     "h": 11
+    },
+    {
+     "kind": "flame",
+     "x": 37,
+     "y": -57,
+     "w": 6,
+     "h": 11
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -37,
+     "y": -62,
+     "r": 20,
+     "col": "#ffa040",
+     "a": 0.75
+    },
+    {
+     "key": "torch",
+     "x": 37,
+     "y": -62,
+     "r": 20,
+     "col": "#ffa040",
+     "a": 0.75
+    }
+   ],
+   "crew": [
+    {
+     "fig": "bass",
+     "x": -13,
+     "y": -41
+    },
+    {
+     "fig": "drummer",
+     "x": 13,
+     "y": -40
+    },
+    {
+     "fig": "drummer",
+     "x": -22,
+     "y": -17
+    },
+    {
+     "fig": "major",
+     "x": 0,
+     "y": -15
+    },
+    {
+     "fig": "drummer",
+     "x": 22,
+     "y": -17
+    }
+   ]
+  },
+  "ab": {
+   "ox": 64,
+   "oy": 134,
+   "back": "pics/ab_back.png",
+   "shadow": {
+    "rx": 38,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lights": [],
+   "crew": [
+    {
+     "fig": "kettle",
+     "x": 0,
+     "y": -10
+    }
+   ]
+  },
+  "b": {
+   "ox": 64,
+   "oy": 134,
+   "back": "pics/b_back.png",
+   "shadow": {
+    "rx": 38,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lights": [
+    {
+     "key": "lamp",
+     "x": -26,
+     "y": -36,
+     "r": 11,
+     "col": "#ffd070",
+     "a": 0.55
+    },
+    {
+     "key": "lamp",
+     "x": 26,
+     "y": -36,
+     "r": 11,
+     "col": "#ffd070",
+     "a": 0.55
+    }
+   ],
+   "crew": [
+    {
+     "fig": "herald",
+     "x": -9,
+     "y": -21
+    },
+    {
+     "fig": "herald",
+     "x": 21,
+     "y": -18
+    }
+   ]
+  },
+  "ba": {
+   "ox": 64,
+   "oy": 134,
+   "back": "pics/ba_back.png",
+   "shadow": {
+    "rx": 38,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lights": [
+    {
+     "key": "lamp",
+     "x": -26,
+     "y": -36,
+     "r": 11,
+     "col": "#ffd070",
+     "a": 0.55
+    },
+    {
+     "key": "lamp",
+     "x": 26,
+     "y": -36,
+     "r": 11,
+     "col": "#ffd070",
+     "a": 0.55
+    }
+   ],
+   "crew": [
+    {
+     "fig": "herald",
+     "x": -9,
+     "y": -25
+    },
+    {
+     "fig": "herald",
+     "x": 23,
+     "y": -25
+    },
+    {
+     "fig": "herald",
+     "x": 7,
+     "y": -13
+    }
+   ],
+   "front": "pics/ba_front.png"
+  },
+  "bb": {
+   "ox": 64,
+   "oy": 134,
+   "back": "pics/bb_back.png",
+   "shadow": {
+    "rx": 38,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "fire.bb",
+     "x": -52,
+     "y": -100
+    }
+   ],
+   "lights": [
+    {
+     "key": "fire",
+     "x": -26,
+     "y": -62,
+     "r": 24,
+     "col": "#ff9038",
+     "a": 0.85
+    }
+   ],
+   "crew": [
+    {
+     "fig": "warhorn",
+     "x": 6,
+     "y": -15
+    }
+   ]
+  }
+ },
+ "clips": {
+  "flag.1": {
+   "dir": "clips/flag_1",
+   "ms": 900,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "fire.bb": {
+   "dir": "clips/fire",
+   "ms": 720,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "drummer.play": {
+   "dir": "clips/drummer_play",
+   "order": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    2,
+    3,
+    5,
+    8
+   ],
+   "ms": 1200,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "drummer.idle": {
+   "dir": "clips/drummer_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "bass.play": {
+   "dir": "clips/bass_play",
+   "order": [
+    5,
+    7,
+    8,
+    0,
+    2,
+    3,
+    13,
+    14,
+    15,
+    16,
+    10,
+    11
+   ],
+   "ms": 1200,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "bass.idle": {
+   "dir": "clips/bass_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "fife.play": {
+   "dir": "clips/fife_play",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "fife.idle": {
+   "dir": "clips/fife_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "major.play": {
+   "dir": "clips/major_play",
+   "order": [
+    14,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "ms": 1200,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "major.idle": {
+   "dir": "clips/major_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "kettle.play": {
+   "dir": "clips/kettle_play",
+   "order": [
+    2,
+    3,
+    4,
+    5,
+    0,
+    6,
+    8,
+    9,
+    10,
+    11,
+    16,
+    1
+   ],
+   "ms": 1200,
+   "loop": true,
+   "ox": 32,
+   "oy": 60,
+   "marks": {
+    "left": [
+     -12,
+     -23
+    ],
+    "right": [
+     11,
+     -23
+    ]
+   }
+  },
+  "kettle.idle": {
+   "dir": "clips/kettle_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "herald.play": {
+   "dir": "clips/herald_play",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "herald.idle": {
+   "dir": "clips/herald_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "warhorn.play": {
+   "dir": "clips/warhorn_play",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60,
+   "marks": {
+    "bell": [
+     14,
+     -55
+    ]
+   }
+  },
+  "warhorn.idle": {
+   "dir": "clips/warhorn_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2400,
+   "loop": true,
+   "ox": 32,
+   "oy": 60,
+   "marks": {
+    "bell": [
+     14,
+     -55
+    ]
+   }
+  },
+  "warhorn.blast": {
+   "dir": "clips/warhorn_blast",
+   "order": [
+    10,
+    5,
+    6,
+    7,
+    8,
+    9,
+    8,
+    7,
+    6,
+    5,
+    10,
+    11
+   ],
+   "ms": 1300,
+   "marks": {
+    "bell": [
+     [
+      5,
+      -55
+     ],
+     [
+      5,
+      -55
+     ],
+     [
+      2,
+      -55
+     ],
+     [
+      1,
+      -55
+     ],
+     [
+      1,
+      -55
+     ],
+     [
+      2,
+      -55
+     ],
+     [
+      1,
+      -55
+     ],
+     [
+      1,
+      -55
+     ],
+     [
+      2,
+      -55
+     ],
+     [
+      5,
+      -55
+     ],
+     [
+      5,
+      -55
+     ],
+     [
+      11,
+      -55
+     ]
+    ]
+   },
+   "ox": 32,
+   "oy": 60
+  }
+ }
+}

@@ -1,0 +1,706 @@
+{
+ "forms": {
+  "1": {
+   "ox": 62,
+   "oy": 140,
+   "back": "pics/1_back.png",
+   "shadow": {
+    "rx": 46,
+    "ry": 11,
+    "dx": 8,
+    "dy": 7
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "fire",
+     "x": -34,
+     "y": -52
+    }
+   ],
+   "lights": [
+    {
+     "key": "furnace",
+     "x": -7,
+     "y": -15,
+     "r": 24,
+     "col": "#ff8a30",
+     "a": 0.8
+    }
+   ],
+   "man": {
+    "fig": "cl",
+    "x": -41,
+    "y": 20,
+    "dir": 1
+   },
+   "smoke": [
+    22,
+    -86
+   ],
+   "fire": [
+    -7,
+    -15
+   ],
+   "coins": [
+    -29,
+    -6
+   ]
+  },
+  "2": {
+   "ox": 62,
+   "oy": 140,
+   "back": "pics/2_back.png",
+   "shadow": {
+    "rx": 46,
+    "ry": 11,
+    "dx": 8,
+    "dy": 7
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.2",
+     "x": -52,
+     "y": -106,
+     "wind": true
+    },
+    {
+     "kind": "clip",
+     "clip": "fire",
+     "x": -34,
+     "y": -52
+    }
+   ],
+   "lights": [
+    {
+     "key": "furnace",
+     "x": -7,
+     "y": -15,
+     "r": 24,
+     "col": "#ff8a30",
+     "a": 0.8
+    }
+   ],
+   "man": {
+    "fig": "cl",
+    "x": -41,
+    "y": 20,
+    "dir": 1
+   },
+   "smoke": [
+    22,
+    -96
+   ],
+   "fire": [
+    -7,
+    -15
+   ],
+   "coins": [
+    -29,
+    -6
+   ]
+  },
+  "3": {
+   "ox": 62,
+   "oy": 140,
+   "back": "pics/3_back.png",
+   "shadow": {
+    "rx": 46,
+    "ry": 11,
+    "dx": 8,
+    "dy": 7
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.3",
+     "x": -52,
+     "y": -106,
+     "wind": true
+    },
+    {
+     "kind": "clip",
+     "clip": "fire",
+     "x": -34,
+     "y": -52
+    }
+   ],
+   "lights": [
+    {
+     "key": "furnace",
+     "x": -7,
+     "y": -15,
+     "r": 24,
+     "col": "#ff8a30",
+     "a": 0.8
+    }
+   ],
+   "man": {
+    "fig": "cl",
+    "x": -41,
+    "y": 20,
+    "dir": 1
+   },
+   "smoke": [
+    22,
+    -96
+   ],
+   "fire": [
+    -7,
+    -15
+   ],
+   "coins": [
+    -29,
+    -6
+   ]
+  },
+  "a": {
+   "ox": 62,
+   "oy": 140,
+   "back": "pics/a_back.png",
+   "shadow": {
+    "rx": 46,
+    "ry": 11,
+    "dx": 8,
+    "dy": 7
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.a",
+     "x": -52,
+     "y": -106,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "window",
+     "x": -5,
+     "y": -58,
+     "r": 11,
+     "col": "#ffc060",
+     "a": 0.5
+    }
+   ],
+   "man": {
+    "fig": "cl",
+    "x": -41,
+    "y": 20,
+    "dir": 1
+   },
+   "smoke": [
+    22,
+    -96
+   ],
+   "fire": [
+    -7,
+    -15
+   ],
+   "coins": [
+    -29,
+    -6
+   ]
+  },
+  "aa": {
+   "ox": 62,
+   "oy": 140,
+   "back": "pics/aa_back.png",
+   "shadow": {
+    "rx": 46,
+    "ry": 11,
+    "dx": 8,
+    "dy": 7
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.aa",
+     "x": -52,
+     "y": -106,
+     "wind": true
+    },
+    {
+     "kind": "clip",
+     "clip": "dragon",
+     "x": -60,
+     "y": -42
+    }
+   ],
+   "lights": [
+    {
+     "key": "window",
+     "x": -5,
+     "y": -58,
+     "r": 11,
+     "col": "#ffc060",
+     "a": 0.5
+    }
+   ],
+   "man": {
+    "fig": "cl",
+    "x": 43,
+    "y": 22,
+    "dir": -1
+   },
+   "smoke": [
+    22,
+    -96
+   ],
+   "fire": [
+    -7,
+    -15
+   ],
+   "coins": [
+    -42,
+    0
+   ]
+  },
+  "ab": {
+   "ox": 62,
+   "oy": 140,
+   "back": "pics/ab_back.png",
+   "shadow": {
+    "rx": 46,
+    "ry": 11,
+    "dx": 8,
+    "dy": 7
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.ab",
+     "x": -52,
+     "y": -106,
+     "wind": true
+    },
+    {
+     "kind": "clip",
+     "clip": "crystal",
+     "x": 2,
+     "y": -76
+    }
+   ],
+   "lights": [
+    {
+     "key": "stone",
+     "x": 39,
+     "y": -43,
+     "r": 18,
+     "col": "#ff5ae8",
+     "a": 0.7
+    }
+   ],
+   "man": {
+    "fig": "cl",
+    "x": -41,
+    "y": 20,
+    "dir": 1
+   },
+   "smoke": [
+    22,
+    -96
+   ],
+   "fire": [
+    -7,
+    -15
+   ],
+   "coins": [
+    -29,
+    -6
+   ]
+  },
+  "b": {
+   "ox": 62,
+   "oy": 140,
+   "back": "pics/b_back.png",
+   "shadow": {
+    "rx": 46,
+    "ry": 11,
+    "dx": 8,
+    "dy": 7
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.b",
+     "x": -52,
+     "y": -106,
+     "wind": true
+    },
+    {
+     "kind": "clip",
+     "clip": "gfire",
+     "x": -34,
+     "y": -52
+    }
+   ],
+   "lights": [
+    {
+     "key": "furnace",
+     "x": -7,
+     "y": -15,
+     "r": 20,
+     "col": "#9aea4a",
+     "a": 0.6
+    }
+   ],
+   "man": {
+    "fig": "al",
+    "x": -41,
+    "y": 20,
+    "dir": 1,
+    "hand": [
+     15,
+     -46
+    ]
+   },
+   "smoke": [
+    22,
+    -96
+   ],
+   "fire": [
+    -7,
+    -15
+   ],
+   "coins": [
+    -29,
+    -6
+   ]
+  },
+  "ba": {
+   "ox": 62,
+   "oy": 140,
+   "back": "pics/ba_back.png",
+   "shadow": {
+    "rx": 46,
+    "ry": 11,
+    "dx": 8,
+    "dy": 7
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.b",
+     "x": -52,
+     "y": -106,
+     "wind": true
+    },
+    {
+     "kind": "clip",
+     "clip": "gfire",
+     "x": -34,
+     "y": -52
+    }
+   ],
+   "lights": [
+    {
+     "key": "furnace",
+     "x": -7,
+     "y": -15,
+     "r": 20,
+     "col": "#9aea4a",
+     "a": 0.6
+    }
+   ],
+   "man": {
+    "fig": "al",
+    "x": -41,
+    "y": 20,
+    "dir": 1,
+    "hand": [
+     15,
+     -46
+    ]
+   },
+   "smoke": [
+    22,
+    -96
+   ],
+   "fire": [
+    -7,
+    -15
+   ],
+   "coins": [
+    -29,
+    -6
+   ],
+   "gun": {
+    "x": 0,
+    "y": -44,
+    "mouth": [
+     52,
+     -19
+    ]
+   }
+  },
+  "bb": {
+   "ox": 62,
+   "oy": 140,
+   "back": "pics/bb_back.png",
+   "shadow": {
+    "rx": 46,
+    "ry": 11,
+    "dx": 8,
+    "dy": 7
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.b",
+     "x": -52,
+     "y": -106,
+     "wind": true
+    },
+    {
+     "kind": "clip",
+     "clip": "gfire",
+     "x": -34,
+     "y": -52
+    },
+    {
+     "kind": "clip",
+     "clip": "cauldron",
+     "x": -4,
+     "y": -50
+    }
+   ],
+   "lights": [
+    {
+     "key": "furnace",
+     "x": -7,
+     "y": -15,
+     "r": 20,
+     "col": "#9aea4a",
+     "a": 0.6
+    },
+    {
+     "key": "vat",
+     "x": 30,
+     "y": -22,
+     "r": 18,
+     "col": "#8cf05a",
+     "a": 0.7
+    }
+   ],
+   "man": {
+    "fig": "al",
+    "x": -41,
+    "y": 20,
+    "dir": 1,
+    "hand": [
+     15,
+     -46
+    ]
+   },
+   "smoke": [
+    22,
+    -96
+   ],
+   "fire": [
+    -7,
+    -15
+   ],
+   "coins": [
+    -29,
+    -6
+   ]
+  }
+ },
+ "clips": {
+  "flag.2": {
+   "dir": "clips/flag_2",
+   "ms": 1000,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "flag.3": {
+   "dir": "clips/flag_3",
+   "ms": 1000,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "flag.a": {
+   "dir": "clips/flag_a",
+   "ms": 1000,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "flag.aa": {
+   "dir": "clips/flag_aa",
+   "ms": 1000,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "flag.ab": {
+   "dir": "clips/flag_ab",
+   "ms": 1000,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "flag.b": {
+   "dir": "clips/flag_b",
+   "ms": 1000,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "fire": {
+   "dir": "clips/fire",
+   "ms": 760,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "gfire": {
+   "dir": "clips/gfire",
+   "ms": 900,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "dragon": {
+   "dir": "clips/dragon",
+   "ms": 3600,
+   "loop": true,
+   "ox": 0,
+   "oy": 0,
+   "order": [
+    0,
+    0,
+    1,
+    2,
+    3,
+    3,
+    2,
+    1
+   ]
+  },
+  "cauldron": {
+   "dir": "clips/cauldron",
+   "ms": 1300,
+   "loop": true,
+   "ox": 0,
+   "oy": 0,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    3,
+    2,
+    1
+   ]
+  },
+  "crystal": {
+   "dir": "clips/crystal",
+   "ms": 2400,
+   "loop": true,
+   "ox": 0,
+   "oy": 0
+  },
+  "gun": {
+   "dir": "clips/gun",
+   "ms": 900,
+   "loop": false,
+   "ox": 0,
+   "oy": 0
+  },
+  "cl.idle": {
+   "dir": "clips/i_cl",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2600,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "cl.write": {
+   "dir": "clips/w_cl",
+   "ms": 3000,
+   "ox": 32,
+   "oy": 60
+  },
+  "cl.count": {
+   "dir": "clips/n_cl",
+   "ms": 3000,
+   "ox": 32,
+   "oy": 60
+  },
+  "cl.pay": {
+   "dir": "clips/p_cl",
+   "ms": 2000,
+   "hit": 0.25,
+   "marks": {
+    "coin": [
+     14,
+     -53
+    ]
+   },
+   "ox": 32,
+   "oy": 60
+  },
+  "al.idle": {
+   "dir": "clips/i_al",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2200,
+   "loop": true,
+   "ox": 32,
+   "oy": 60
+  },
+  "al.throw": {
+   "dir": "clips/a_al",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    15,
+    16
+   ],
+   "ms": 1400,
+   "hit": 0.38461538461538464,
+   "ox": 32,
+   "oy": 60
+  },
+  "al.order": {
+   "dir": "clips/s_al",
+   "ms": 1700,
+   "hit": 0.3125,
+   "ox": 32,
+   "oy": 60
+  }
+ }
+}

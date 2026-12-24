@@ -1,0 +1,50 @@
+{
+ "base": "art/halls/game/units/champion",
+ "note": "The Knight Garrison's men, PixelLab (scripts/build-hall-units.sh). walk = the side view, front = south, back = north; the anchor is the feet, one spot a view.",
+ "clips": {
+  "idle": {
+   "dir": "idle",
+   "ms": 2300,
+   "ox": 40,
+   "oy": 76
+  },
+  "walk": {
+   "dir": "walk",
+   "ms": 900,
+   "ox": 40,
+   "oy": 76
+  },
+  "front": {
+   "dir": "front",
+   "ms": 900,
+   "ox": 36,
+   "oy": 76
+  },
+  "back": {
+   "dir": "back",
+   "ms": 900,
+   "ox": 38.5,
+   "oy": 76
+  },
+  "attack": {
+   "dir": "attack",
+   "ms": 860,
+   "ox": 42,
+   "oy": 92,
+   "order": [
+    0,
+    1,
+    2,
+    4,
+    6,
+    8,
+    9,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  }
+ }
+}

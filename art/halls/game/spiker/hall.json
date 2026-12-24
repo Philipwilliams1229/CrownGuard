@@ -1,0 +1,650 @@
+{
+ "forms": {
+  "1": {
+   "ox": 64,
+   "oy": 129,
+   "back": "pics/1_back.png",
+   "shadow": {
+    "rx": 30,
+    "ry": 9,
+    "dx": 3,
+    "dy": 6
+   },
+   "crew": [
+    {
+     "fig": "man",
+     "x": -46,
+     "y": 10
+    }
+   ],
+   "live": [],
+   "lights": [],
+   "wheel": "wheel.1",
+   "hub": [
+    0,
+    -58
+   ],
+   "r": 33,
+   "post": [
+    -11,
+    -8
+   ]
+  },
+  "2": {
+   "ox": 64,
+   "oy": 129,
+   "back": "pics/2_back.png",
+   "shadow": {
+    "rx": 30,
+    "ry": 9,
+    "dx": 3,
+    "dy": 6
+   },
+   "crew": [
+    {
+     "fig": "man",
+     "x": -46,
+     "y": 10
+    }
+   ],
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.a",
+     "x": 22,
+     "y": -66,
+     "wind": true
+    }
+   ],
+   "lights": [],
+   "wheel": "wheel.1",
+   "hub": [
+    0,
+    -58
+   ],
+   "r": 33,
+   "post": [
+    -24,
+    -8
+   ]
+  },
+  "3": {
+   "ox": 64,
+   "oy": 129,
+   "back": "pics/3_back.png",
+   "shadow": {
+    "rx": 30,
+    "ry": 9,
+    "dx": 3,
+    "dy": 6
+   },
+   "crew": [
+    {
+     "fig": "man",
+     "x": -46,
+     "y": 10
+    }
+   ],
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.a",
+     "x": 22,
+     "y": -66,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -32,
+     "y": -20,
+     "r": 18,
+     "col": "#ffb050",
+     "a": 0.6
+    }
+   ],
+   "wheel": "wheel.1",
+   "hub": [
+    0,
+    -58
+   ],
+   "r": 33,
+   "post": [
+    -24,
+    -8
+   ]
+  },
+  "a": {
+   "ox": 64,
+   "oy": 129,
+   "back": "pics/a_back.png",
+   "shadow": {
+    "rx": 30,
+    "ry": 9,
+    "dx": 3,
+    "dy": 6
+   },
+   "crew": [
+    {
+     "fig": "man",
+     "x": -46,
+     "y": 10
+    }
+   ],
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.a",
+     "x": 22,
+     "y": -66,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -32,
+     "y": -20,
+     "r": 18,
+     "col": "#ffb050",
+     "a": 0.6
+    }
+   ],
+   "wheel": "wheel.1",
+   "hub": [
+    0,
+    -58
+   ],
+   "r": 33,
+   "post": [
+    -24,
+    -8
+   ],
+   "sails": "sails.a"
+  },
+  "aa": {
+   "ox": 64,
+   "oy": 129,
+   "back": "pics/aa_back.png",
+   "shadow": {
+    "rx": 30,
+    "ry": 9,
+    "dx": 3,
+    "dy": 6
+   },
+   "crew": [
+    {
+     "fig": "man",
+     "x": -46,
+     "y": 10
+    }
+   ],
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.a",
+     "x": 22,
+     "y": -66,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -32,
+     "y": -20,
+     "r": 18,
+     "col": "#ffb050",
+     "a": 0.6
+    }
+   ],
+   "wheel": "wheel.aa",
+   "hub": [
+    0,
+    -58
+   ],
+   "r": 33,
+   "post": [
+    -24,
+    -8
+   ],
+   "sails": "sails.a"
+  },
+  "ab": {
+   "ox": 64,
+   "oy": 129,
+   "back": "pics/ab_back.png",
+   "shadow": {
+    "rx": 30,
+    "ry": 9,
+    "dx": 3,
+    "dy": 6
+   },
+   "crew": [
+    {
+     "fig": "man",
+     "x": -46,
+     "y": 10
+    }
+   ],
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.a",
+     "x": 22,
+     "y": -66,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -32,
+     "y": -20,
+     "r": 18,
+     "col": "#ffb050",
+     "a": 0.6
+    }
+   ],
+   "wheel": "wheel.ab",
+   "hub": [
+    0,
+    -58
+   ],
+   "r": 33,
+   "post": [
+    -24,
+    -8
+   ],
+   "sails": "sails.a"
+  },
+  "b": {
+   "ox": 64,
+   "oy": 129,
+   "back": "pics/b_back.png",
+   "shadow": {
+    "rx": 30,
+    "ry": 9,
+    "dx": 3,
+    "dy": 6
+   },
+   "crew": [
+    {
+     "fig": "man",
+     "x": -46,
+     "y": 10
+    }
+   ],
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.b",
+     "x": 22,
+     "y": -66,
+     "wind": true
+    },
+    {
+     "kind": "clip",
+     "clip": "fire.b",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -32,
+     "y": -20,
+     "r": 18,
+     "col": "#ffb050",
+     "a": 0.6
+    },
+    {
+     "key": "ring",
+     "x": 0,
+     "y": -56,
+     "r": 24,
+     "col": "#ff8a30",
+     "a": 0.7
+    },
+    {
+     "key": "forge",
+     "x": 1,
+     "y": -4,
+     "r": 22,
+     "col": "#ff8a30",
+     "a": 0.6
+    }
+   ],
+   "wheel": "wheel.b",
+   "hub": [
+    0,
+    -58
+   ],
+   "r": 33,
+   "post": [
+    -24,
+    -8
+   ]
+  },
+  "ba": {
+   "ox": 64,
+   "oy": 129,
+   "back": "pics/ba_back.png",
+   "shadow": {
+    "rx": 30,
+    "ry": 9,
+    "dx": 3,
+    "dy": 6
+   },
+   "crew": [
+    {
+     "fig": "man",
+     "x": -46,
+     "y": 10
+    }
+   ],
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.ba",
+     "x": 22,
+     "y": -66,
+     "wind": true
+    },
+    {
+     "kind": "clip",
+     "clip": "fire.ba",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -32,
+     "y": -20,
+     "r": 18,
+     "col": "#ffb050",
+     "a": 0.6
+    },
+    {
+     "key": "ring",
+     "x": 0,
+     "y": -56,
+     "r": 24,
+     "col": "#ff8a30",
+     "a": 0.7
+    },
+    {
+     "key": "forge",
+     "x": 1,
+     "y": -4,
+     "r": 22,
+     "col": "#ff8a30",
+     "a": 0.6
+    }
+   ],
+   "wheel": "wheel.ba",
+   "hub": [
+    0,
+    -58
+   ],
+   "r": 33,
+   "post": [
+    -24,
+    -8
+   ]
+  },
+  "bb": {
+   "ox": 64,
+   "oy": 129,
+   "back": "pics/bb_back.png",
+   "shadow": {
+    "rx": 30,
+    "ry": 9,
+    "dx": 3,
+    "dy": 6
+   },
+   "crew": [
+    {
+     "fig": "man",
+     "x": -46,
+     "y": 10
+    }
+   ],
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.b",
+     "x": 22,
+     "y": -66,
+     "wind": true
+    },
+    {
+     "kind": "clip",
+     "clip": "fire.bb",
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "lights": [
+    {
+     "key": "torch",
+     "x": -32,
+     "y": -20,
+     "r": 18,
+     "col": "#ffb050",
+     "a": 0.6
+    },
+    {
+     "key": "ring",
+     "x": 0,
+     "y": -56,
+     "r": 24,
+     "col": "#ff8a30",
+     "a": 0.7
+    },
+    {
+     "key": "forge",
+     "x": 1,
+     "y": -4,
+     "r": 22,
+     "col": "#ff8a30",
+     "a": 0.6
+    }
+   ],
+   "wheel": "wheel.bb",
+   "hub": [
+    0,
+    -58
+   ],
+   "r": 33,
+   "post": [
+    -24,
+    -8
+   ]
+  }
+ },
+ "clips": {
+  "wheel.1": {
+   "dir": "clips/wheel_1",
+   "ms": 700,
+   "loop": true,
+   "ox": 48,
+   "oy": 89
+  },
+  "wheel.aa": {
+   "dir": "clips/wheel_aa",
+   "ms": 700,
+   "loop": true,
+   "ox": 48,
+   "oy": 89
+  },
+  "wheel.ab": {
+   "dir": "clips/wheel_ab",
+   "ms": 700,
+   "loop": true,
+   "ox": 48,
+   "oy": 89
+  },
+  "wheel.b": {
+   "dir": "clips/wheel_b",
+   "ms": 700,
+   "loop": true,
+   "ox": 48,
+   "oy": 89
+  },
+  "wheel.ba": {
+   "dir": "clips/wheel_ba",
+   "ms": 700,
+   "loop": true,
+   "ox": 48,
+   "oy": 89
+  },
+  "wheel.bb": {
+   "dir": "clips/wheel_bb",
+   "ms": 700,
+   "loop": true,
+   "ox": 52,
+   "oy": 103
+  },
+  "sails.a": {
+   "dir": "clips/sails_a",
+   "ms": 700,
+   "loop": true,
+   "ox": -5,
+   "oy": 134
+  },
+  "flag.a": {
+   "dir": "clips/flag_a",
+   "ms": 900,
+   "loop": true,
+   "ox": 8,
+   "oy": 31
+  },
+  "flag.b": {
+   "dir": "clips/flag_b",
+   "ms": 900,
+   "loop": true,
+   "ox": 8,
+   "oy": 31
+  },
+  "flag.ba": {
+   "dir": "clips/flag_ba",
+   "ms": 900,
+   "loop": true,
+   "ox": 8,
+   "oy": 31
+  },
+  "fire.b": {
+   "dir": "clips/fire_b",
+   "ms": 800,
+   "loop": true,
+   "ox": 31,
+   "oy": 27
+  },
+  "fire.ba": {
+   "dir": "clips/fire_ba",
+   "ms": 800,
+   "loop": true,
+   "ox": 31,
+   "oy": 27
+  },
+  "fire.bb": {
+   "dir": "clips/fire_bb",
+   "ms": 800,
+   "loop": true,
+   "ox": 31,
+   "oy": 27
+  },
+  "man.idle": {
+   "dir": "clips/man_idle",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "ms": 2600,
+   "ox": 40,
+   "oy": 68,
+   "loop": true
+  },
+  "man.set": {
+   "dir": "clips/man_set",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "ms": 420,
+   "ox": 40,
+   "oy": 68
+  },
+  "man.wind": {
+   "dir": "clips/man_wind",
+   "order": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "ms": 900,
+   "ox": 40,
+   "oy": 68,
+   "loop": true,
+   "marks": {
+    "grip": [
+     [
+      5,
+      -17
+     ],
+     [
+      6,
+      -13
+     ],
+     [
+      9,
+      -12
+     ],
+     [
+      12,
+      -12
+     ],
+     [
+      14,
+      -17
+     ],
+     [
+      12,
+      -21
+     ],
+     [
+      6,
+      -21
+     ],
+     [
+      4,
+      -17
+     ]
+    ]
+   }
+  }
+ }
+}

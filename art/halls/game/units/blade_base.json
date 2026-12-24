@@ -1,0 +1,36 @@
+{
+ "base": "art/halls/game/units/blade_base",
+ "note": "An Assassin's Covert blade (PixelLab; tools/blades.py): walk = the side view (mirrored facing left), front = south, back = north.",
+ "clips": {
+  "walk": {
+   "dir": "walk",
+   "ms": 640,
+   "ox": 32.0,
+   "oy": 60
+  },
+  "front": {
+   "dir": "front",
+   "ms": 640,
+   "ox": 31.5,
+   "oy": 60
+  },
+  "back": {
+   "dir": "back",
+   "ms": 640,
+   "ox": 30.5,
+   "oy": 60
+  },
+  "idle": {
+   "dir": "idle",
+   "ms": 2200,
+   "ox": 32.0,
+   "oy": 60
+  },
+  "attack": {
+   "dir": "attack",
+   "ms": 660,
+   "ox": 41.0,
+   "oy": 66
+  }
+ }
+}

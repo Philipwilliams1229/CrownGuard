@@ -1,0 +1,561 @@
+{
+ "glove": [
+  24,
+  -42
+ ],
+ "forms": {
+  "1": {
+   "ox": 64,
+   "oy": 186,
+   "back": "pics/1_back.png",
+   "front": "pics/1_front.png",
+   "shadow": {
+    "rx": 32,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lights": [],
+   "crew": [
+    {
+     "fig": "falc",
+     "rest": "falc",
+     "x": -5,
+     "y": -46
+    }
+   ],
+   "bird": "bird"
+  },
+  "2": {
+   "ox": 64,
+   "oy": 186,
+   "back": "pics/2_back.png",
+   "front": "pics/2_front.png",
+   "shadow": {
+    "rx": 32,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lights": [],
+   "crew": [
+    {
+     "fig": "falc",
+     "rest": "falc",
+     "x": -5,
+     "y": -64
+    }
+   ],
+   "bird": "bird"
+  },
+  "3": {
+   "ox": 64,
+   "oy": 186,
+   "back": "pics/3_back.png",
+   "front": "pics/3_front.png",
+   "shadow": {
+    "rx": 32,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lights": [
+    {
+     "key": "window",
+     "x": 15,
+     "y": -48,
+     "r": 13,
+     "col": "#ffb050",
+     "a": 0.5
+    }
+   ],
+   "crew": [
+    {
+     "fig": "falc",
+     "rest": "falc",
+     "x": -5,
+     "y": -86
+    }
+   ],
+   "bird": "bird"
+  },
+  "a": {
+   "ox": 64,
+   "oy": 186,
+   "back": "pics/a_back.png",
+   "front": "pics/a_front.png",
+   "shadow": {
+    "rx": 32,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.a",
+     "x": 0,
+     "y": 0,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "window",
+     "x": 15,
+     "y": -48,
+     "r": 13,
+     "col": "#ffb050",
+     "a": 0.5
+    }
+   ],
+   "crew": [
+    {
+     "fig": "falc_a",
+     "rest": "falc_a",
+     "x": -5,
+     "y": -86
+    }
+   ],
+   "bird": "birdw"
+  },
+  "aa": {
+   "ox": 64,
+   "oy": 186,
+   "back": "pics/aa_back.png",
+   "front": "pics/aa_front.png",
+   "shadow": {
+    "rx": 32,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.aa",
+     "x": 0,
+     "y": 0,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "window",
+     "x": 15,
+     "y": -48,
+     "r": 13,
+     "col": "#ffb050",
+     "a": 0.5
+    }
+   ],
+   "crew": [
+    {
+     "fig": "falc_a",
+     "rest": "falc_a",
+     "x": 11,
+     "y": -96
+    }
+   ],
+   "bird": "bird"
+  },
+  "ab": {
+   "ox": 64,
+   "oy": 186,
+   "back": "pics/ab_back.png",
+   "front": "pics/ab_front.png",
+   "shadow": {
+    "rx": 32,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.ab",
+     "x": 0,
+     "y": 0,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "rod",
+     "x": 0,
+     "y": -163,
+     "r": 18,
+     "col": "#7ae0ff",
+     "a": 0.7
+    },
+    {
+     "key": "rod",
+     "x": -17,
+     "y": -48,
+     "r": 13,
+     "col": "#7ae0ff",
+     "a": 0.6
+    },
+    {
+     "key": "rod",
+     "x": 16,
+     "y": -48,
+     "r": 13,
+     "col": "#7ae0ff",
+     "a": 0.6
+    }
+   ],
+   "crew": [
+    {
+     "fig": "falc_a",
+     "rest": "falc_a",
+     "x": -5,
+     "y": -86
+    }
+   ],
+   "bird": "birdw",
+   "rod": [
+    0,
+    -163
+   ]
+  },
+  "b": {
+   "ox": 64,
+   "oy": 186,
+   "back": "pics/b_back.png",
+   "front": "pics/b_front.png",
+   "shadow": {
+    "rx": 32,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.b",
+     "x": 0,
+     "y": 0,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "window",
+     "x": 15,
+     "y": -48,
+     "r": 13,
+     "col": "#ffb050",
+     "a": 0.5
+    }
+   ],
+   "crew": [
+    {
+     "fig": "falc_b",
+     "rest": "falc_b",
+     "x": -5,
+     "y": -86
+    }
+   ],
+   "bird": "bird"
+  },
+  "ba": {
+   "ox": 64,
+   "oy": 186,
+   "back": "pics/ba_back.png",
+   "front": "pics/ba_front.png",
+   "shadow": {
+    "rx": 32,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.ba",
+     "x": 0,
+     "y": 0,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "eye",
+     "x": 0,
+     "y": -61,
+     "r": 18,
+     "col": "#8ac8ff",
+     "a": 0.6
+    },
+    {
+     "key": "window",
+     "x": 15,
+     "y": -48,
+     "r": 13,
+     "col": "#ffb050",
+     "a": 0.5
+    }
+   ],
+   "crew": [
+    {
+     "fig": "falc_k",
+     "rest": "falc_b",
+     "x": -5,
+     "y": -86
+    }
+   ],
+   "bird": "bird",
+   "eye": [
+    0,
+    -61
+   ],
+   "hawk": [
+    -15,
+    -152
+   ]
+  },
+  "bb": {
+   "ox": 64,
+   "oy": 186,
+   "back": "pics/bb_back.png",
+   "front": "pics/bb_front.png",
+   "shadow": {
+    "rx": 32,
+    "ry": 8,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [
+    {
+     "kind": "clip",
+     "clip": "flag.bb",
+     "x": 0,
+     "y": 0,
+     "wind": true
+    }
+   ],
+   "lights": [
+    {
+     "key": "window",
+     "x": 15,
+     "y": -48,
+     "r": 13,
+     "col": "#ffb050",
+     "a": 0.5
+    }
+   ],
+   "crew": [
+    {
+     "fig": "falc_b",
+     "rest": "falc_b",
+     "x": -5,
+     "y": -86
+    }
+   ],
+   "bird": "bird"
+  }
+ },
+ "clips": {
+  "flag.a": {
+   "dir": "clips/flag_a",
+   "ms": 950,
+   "loop": true,
+   "ox": 8,
+   "oy": 170
+  },
+  "flag.aa": {
+   "dir": "clips/flag_aa",
+   "ms": 950,
+   "loop": true,
+   "ox": -12,
+   "oy": 172
+  },
+  "flag.ab": {
+   "dir": "clips/flag_ab",
+   "ms": 950,
+   "loop": true,
+   "ox": 8,
+   "oy": 170
+  },
+  "flag.b": {
+   "dir": "clips/flag_b",
+   "ms": 950,
+   "loop": true,
+   "ox": 6,
+   "oy": 162
+  },
+  "flag.ba": {
+   "dir": "clips/flag_ba",
+   "ms": 950,
+   "loop": true,
+   "ox": 6,
+   "oy": 162
+  },
+  "flag.bb": {
+   "dir": "clips/flag_bb",
+   "ms": 950,
+   "loop": true,
+   "ox": 6,
+   "oy": 162
+  },
+  "falc.idle": {
+   "dir": "clips/falc_idle",
+   "ms": 2400,
+   "loop": true,
+   "ox": 26,
+   "oy": 60
+  },
+  "falc.cast": {
+   "dir": "clips/falc_cast",
+   "ms": 1050,
+   "hit": 0.6666666666666666,
+   "ox": 26,
+   "oy": 60
+  },
+  "falc.bare": {
+   "dir": "clips/falc_bare",
+   "ms": 2400,
+   "loop": true,
+   "ox": 26,
+   "oy": 60
+  },
+  "falc_a.idle": {
+   "dir": "clips/falc_a_idle",
+   "ms": 2400,
+   "loop": true,
+   "ox": 26,
+   "oy": 60
+  },
+  "falc_a.cast": {
+   "dir": "clips/falc_a_cast",
+   "ms": 1050,
+   "hit": 0.6666666666666666,
+   "ox": 26,
+   "oy": 60
+  },
+  "falc_a.bare": {
+   "dir": "clips/falc_a_bare",
+   "ms": 2400,
+   "loop": true,
+   "ox": 26,
+   "oy": 60
+  },
+  "falc_b.idle": {
+   "dir": "clips/falc_b_idle",
+   "ms": 2400,
+   "loop": true,
+   "ox": 26,
+   "oy": 60
+  },
+  "falc_b.cast": {
+   "dir": "clips/falc_b_cast",
+   "ms": 1050,
+   "hit": 0.6666666666666666,
+   "ox": 26,
+   "oy": 60
+  },
+  "falc_b.bare": {
+   "dir": "clips/falc_b_bare",
+   "ms": 2400,
+   "loop": true,
+   "ox": 26,
+   "oy": 60
+  },
+  "falc_k.idle": {
+   "dir": "clips/falc_k_idle",
+   "ms": 2400,
+   "loop": true,
+   "ox": 26,
+   "oy": 60
+  },
+  "falc_k.cast": {
+   "dir": "clips/falc_k_cast",
+   "ms": 1050,
+   "hit": 0.6666666666666666,
+   "ox": 26,
+   "oy": 60
+  },
+  "falc_a.call": {
+   "dir": "clips/falc_a_call",
+   "ms": 2600,
+   "loop": true,
+   "ox": 26,
+   "oy": 60
+  },
+  "bird.flap": {
+   "dir": "clips/bird_flap",
+   "ms": 560,
+   "loop": true,
+   "ox": 31,
+   "oy": 34
+  },
+  "bird.dive": {
+   "dir": "clips/bird_dive",
+   "ms": 300,
+   "ox": 33,
+   "oy": 32
+  },
+  "bird.strike": {
+   "dir": "clips/bird_strike",
+   "ms": 100,
+   "ox": 30,
+   "oy": 31
+  },
+  "birdw.flap": {
+   "dir": "clips/birdw_flap",
+   "ms": 560,
+   "loop": true,
+   "ox": 31,
+   "oy": 34
+  },
+  "birdw.dive": {
+   "dir": "clips/birdw_dive",
+   "ms": 300,
+   "ox": 33,
+   "oy": 32
+  },
+  "birdw.strike": {
+   "dir": "clips/birdw_strike",
+   "ms": 100,
+   "ox": 30,
+   "oy": 31
+  },
+  "birdk.flap": {
+   "dir": "clips/birdk_flap",
+   "ms": 560,
+   "loop": true,
+   "ox": 31,
+   "oy": 34
+  },
+  "birdk.dive": {
+   "dir": "clips/birdk_dive",
+   "ms": 300,
+   "ox": 33,
+   "oy": 32
+  },
+  "birdk.strike": {
+   "dir": "clips/birdk_strike",
+   "ms": 100,
+   "ox": 30,
+   "oy": 31
+  },
+  "sky.fly": {
+   "dir": "clips/sky_fly",
+   "ms": 760,
+   "loop": true,
+   "ox": 72,
+   "oy": 92
+  },
+  "sky.strike": {
+   "dir": "clips/sky_strike",
+   "ms": 720,
+   "hit": 0.4375,
+   "ox": 72,
+   "oy": 92
+  }
+ }
+}

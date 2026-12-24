@@ -21,6 +21,7 @@ import { clipToWater } from "../waterreach.js";
 import * as standerFig from "../pix/fig-stander.js";
 import * as riverHall from "../pix/hall-riverwatch.js";
 import { hallPix, drawHallBack } from "../pix/halls.js";
+import { newFig } from "../pix/newhalls/index.js";
 import { crew, drawCrewPix, loopFrame, fracFrame, markOf } from "../pix/crews.js";
 
 // the new sprites' watchman (pix/fig-stander.js, the "watch" looks: a coat a branch)
@@ -43,11 +44,42 @@ const watchClip = (t, time) => {
   return v < 0.18 ? ["glance", v / 0.18, began] : ["watch", 0, began];
 };
 
+// ---- PixelLab's jetty ("New towers": art/halls/game/riverwatch) ----
+// The watchman with his lantern staff keeps the old habits off the old clock: now and then (more often with work on the water)
+// he holds the light up and peers out along the river (`look`), and between times stands easy (`idle`).
+const newRiverwatch = (ctx, t, time, H) => {
+  const F = H.form, x = t.x, y = t.y, at = ([px, py]) => [x + px / 2, y + py / 2];
+  ctx.save();
+  if (clipToWater(ctx, x - 26, y - 6, x + 26, y + 13, x < 18 || y < 22)) {
+    const RIP = "rgba(226,240,246,0.45)";
+    F.piles.forEach((p, i) => { const [px, py] = at(p), r = 2 + ((((time * 5 + i * 1.7) % 5) + 5) % 5); pxArc(ctx, px, py, r, r * 0.35, RIP); });
+    if (F.chain) { const [cx, cy] = at(F.chain), r = 2 + ((time * 4) % 4); pxArc(ctx, cx, cy + 2, r, r * 0.35, RIP); }
+  }
+  ctx.restore();
+  const fire = 0.8 + 0.2 * Math.sin(time * 9 + t.id) * Math.sin(time * 5.3);
+  drawHallBack(ctx, H, x, y, time, { id: t.id, k: { lamp: 0.7 + 0.3 * Math.sin(time * 3 + t.id), torch: fire } });
+  const puffs = (px, py, n, speed, drift) => { for (let i = 0; i < n; i++) { const k = (time * speed + i / n + t.id * 0.13) % 1; soft(ctx, px + drift * k + Math.sin(time + i * 2) * 1.5, py - k * 16, 2 + k * 3.5, 2 + k * 3.5, [[0, `rgba(58,50,56,${0.42 * (1 - k)})`], [1, "rgba(58,50,56,0)"]]); } };
+  if (F.smoke) puffs(...at(F.smoke), 3, 0.5, 0);
+  if (F.beacon) puffs(...at(F.beacon), 2, 0.4, 6);
+  if (!t.noFolk) {
+    const m = F.crew[0], fig = newFig("riverwatch", m.fig), [mx, my] = at([m.x, m.y]);
+    const [clip, ph, began] = watchClip(t, time), d = Math.sin(began * 0.4 + t.id) >= 0 ? 1 : -1;
+    shadow(ctx, mx + d, my + 0.4, 6, 1.8, 0.3);
+    if (clip === "glass") drawCrewPix(ctx, fig, mx, my, d, "look", fracFrame(fig, "look", ph)); else drawCrewPix(ctx, fig, mx, my, d, "idle", loopFrame(fig, "idle", time, t.id));
+    // his lantern winks while he holds it out
+    if (clip === "glass" && ph > 0.3 && ph < 0.8 && Math.sin(time * 5 + t.id) > 0.55) glint(ctx, mx + d * 14, my - 21.5, 0.8, 0.9);
+  }
+  if (F.gold && Math.sin(time * 1.3 + t.id) > 0.9) glint(ctx, ...at(F.gold), 1, 0.9);
+  if (F.bell && !t._idle && Math.sin(time * 8) > 0.6) glint(ctx, ...at(F.bell), 0.8, 0.8);
+};
+
 export const drawRiverwatchHall = (ctx, t, time) => {
   // t.noFolk (the build, buildanim.js): the hall without its people
   const x = t.x, y = t.y;
   const { lvl, r4, hw } = spec(t);
   const bake = canBake();
+  const H = bake ? hallPix("riverwatch", riverHall, { level: t.level, branch: t.branch, rank4: t.rank4 }, t.id % 3) : null;
+  if (H?.isNew) return newRiverwatch(ctx, t, time, H);
   // ripples where the piles stand, and the current dragging past — kept to
   // the water (a hall moored in a narrow brook would ring its banks; the
   // clip is worked out once per hall). A menu's portrait stands off the
@@ -62,7 +94,6 @@ export const drawRiverwatchHall = (ctx, t, time) => {
   // the new jetty (pix/hall-riverwatch.js): the building, its pennant, beacon flame and cauldron
   // fire, the lantern's light on the boards; the ripples above, the smoke and the watchman stay
   // as they were. t.noFolk draws it too (the watchman is the only crew, and he is skipped).
-  const H = bake ? hallPix("riverwatch", riverHall, { level: t.level, branch: t.branch, rank4: t.rank4 }, t.id % 3) : null;
   const lit = 0.7 + 0.3 * Math.sin(time * 3 + t.id);
   if (H) drawHallBack(ctx, H, x, y, time, { id: t.id, k: { lamp: lit } });
   // the watch lantern

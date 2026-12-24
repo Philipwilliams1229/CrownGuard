@@ -1,0 +1,400 @@
+{
+ "forms": {
+  "1": {
+   "ox": 64,
+   "oy": 158,
+   "back": "pics/1_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 9,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lens": [
+    -1,
+    -56
+   ],
+   "lights": [
+    {
+     "key": "sun",
+     "x": -1,
+     "y": -56,
+     "r": 14,
+     "col": "#ff9050",
+     "a": 0.6
+    },
+    {
+     "key": "chan",
+     "x": 0,
+     "y": -27,
+     "r": 16,
+     "col": "#e08040",
+     "a": 0.6
+    }
+   ]
+  },
+  "2": {
+   "ox": 64,
+   "oy": 158,
+   "back": "pics/2_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 9,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lens": [
+    -2,
+    -57
+   ],
+   "lights": [
+    {
+     "key": "sun",
+     "x": -2,
+     "y": -57,
+     "r": 30,
+     "col": "#ffc850",
+     "a": 0.6
+    },
+    {
+     "key": "chan",
+     "x": 0,
+     "y": -27,
+     "r": 16,
+     "col": "#ffb040",
+     "a": 0.6
+    }
+   ]
+  },
+  "3": {
+   "ox": 64,
+   "oy": 158,
+   "back": "pics/3_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 9,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lens": [
+    -1,
+    -57
+   ],
+   "lights": [
+    {
+     "key": "sun",
+     "x": -1,
+     "y": -57,
+     "r": 30,
+     "col": "#ffc850",
+     "a": 0.6
+    },
+    {
+     "key": "chan",
+     "x": 0,
+     "y": -27,
+     "r": 16,
+     "col": "#ffb040",
+     "a": 0.6
+    }
+   ]
+  },
+  "a": {
+   "ox": 64,
+   "oy": 158,
+   "back": "pics/a_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 9,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lens": [
+    -1,
+    -59
+   ],
+   "lights": [
+    {
+     "key": "sun",
+     "x": -1,
+     "y": -59,
+     "r": 30,
+     "col": "#ffc850",
+     "a": 0.6
+    },
+    {
+     "key": "chan",
+     "x": 0,
+     "y": -27,
+     "r": 16,
+     "col": "#ffb040",
+     "a": 0.6
+    }
+   ]
+  },
+  "aa": {
+   "ox": 64,
+   "oy": 158,
+   "back": "pics/aa_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 9,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lens": [
+    -1,
+    -59
+   ],
+   "lights": [
+    {
+     "key": "sun",
+     "x": -1,
+     "y": -59,
+     "r": 30,
+     "col": "#ffc850",
+     "a": 0.6
+    },
+    {
+     "key": "chan",
+     "x": 0,
+     "y": -27,
+     "r": 16,
+     "col": "#ffb040",
+     "a": 0.6
+    }
+   ],
+   "sats": [
+    [
+     -14,
+     -101
+    ],
+    [
+     12,
+     -101
+    ],
+    [
+     -32,
+     -87
+    ],
+    [
+     30,
+     -87
+    ]
+   ]
+  },
+  "ab": {
+   "ox": 64,
+   "oy": 158,
+   "back": "pics/ab_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 9,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lens": [
+    -2,
+    -139
+   ],
+   "lights": [
+    {
+     "key": "sun",
+     "x": -2,
+     "y": -139,
+     "r": 30,
+     "col": "#ffc850",
+     "a": 0.6
+    },
+    {
+     "key": "chan",
+     "x": 0,
+     "y": -27,
+     "r": 16,
+     "col": "#ffb040",
+     "a": 0.6
+    }
+   ]
+  },
+  "b": {
+   "ox": 64,
+   "oy": 158,
+   "back": "pics/b_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 9,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lens": [
+    0,
+    -57
+   ],
+   "lights": [
+    {
+     "key": "sun",
+     "x": 0,
+     "y": -57,
+     "r": 30,
+     "col": "#a8d0f8",
+     "a": 0.6
+    },
+    {
+     "key": "chan",
+     "x": 0,
+     "y": -27,
+     "r": 16,
+     "col": "#80c0ff",
+     "a": 0.6
+    }
+   ]
+  },
+  "ba": {
+   "ox": 64,
+   "oy": 158,
+   "back": "pics/ba_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 9,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lens": [
+    1,
+    -56
+   ],
+   "lights": [
+    {
+     "key": "sun",
+     "x": 1,
+     "y": -56,
+     "r": 30,
+     "col": "#b080ff",
+     "a": 0.6
+    },
+    {
+     "key": "chan",
+     "x": 0,
+     "y": -27,
+     "r": 16,
+     "col": "#a070f0",
+     "a": 0.6
+    }
+   ]
+  },
+  "bb": {
+   "ox": 64,
+   "oy": 158,
+   "back": "pics/bb_back.png",
+   "shadow": {
+    "rx": 40,
+    "ry": 9,
+    "dx": 5,
+    "dy": 9
+   },
+   "live": [],
+   "lens": [
+    0,
+    -57
+   ],
+   "lights": [
+    {
+     "key": "sun",
+     "x": 0,
+     "y": -57,
+     "r": 30,
+     "col": "#ffc070",
+     "a": 0.6
+    },
+    {
+     "key": "chan",
+     "x": 0,
+     "y": -27,
+     "r": 16,
+     "col": "#a0c8ff",
+     "a": 0.6
+    }
+   ]
+  }
+ },
+ "clips": {
+  "orb.1": {
+   "dir": "clips/orb_1",
+   "ms": 1600,
+   "loop": true,
+   "ox": 32,
+   "oy": 26
+  },
+  "orb.2": {
+   "dir": "clips/orb_2",
+   "ms": 1600,
+   "loop": true,
+   "ox": 31,
+   "oy": 25
+  },
+  "orb.3": {
+   "dir": "clips/orb_3",
+   "ms": 1600,
+   "loop": true,
+   "ox": 32,
+   "oy": 25
+  },
+  "orb.a": {
+   "dir": "clips/orb_a",
+   "ms": 1600,
+   "loop": true,
+   "ox": 32,
+   "oy": 23
+  },
+  "orb.aa": {
+   "dir": "clips/orb_aa",
+   "ms": 1600,
+   "loop": true,
+   "ox": 32,
+   "oy": 23
+  },
+  "orb.ab": {
+   "dir": "clips/orb_ab",
+   "ms": 1600,
+   "loop": true,
+   "ox": 31,
+   "oy": 19
+  },
+  "orb.b": {
+   "dir": "clips/orb_b",
+   "ms": 1600,
+   "loop": true,
+   "ox": 33,
+   "oy": 25
+  },
+  "orb.ba": {
+   "dir": "clips/orb_ba",
+   "ms": 1600,
+   "loop": true,
+   "ox": 34,
+   "oy": 38
+  },
+  "orb.bb": {
+   "dir": "clips/orb_bb",
+   "ms": 1600,
+   "loop": true,
+   "ox": 33,
+   "oy": 25
+  },
+  "sat.shine": {
+   "dir": "clips/sat",
+   "ms": 800,
+   "loop": true,
+   "ox": 32,
+   "oy": 32
+  }
+ }
+}
