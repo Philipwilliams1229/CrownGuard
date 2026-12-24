@@ -102,7 +102,9 @@ for f, r in (('b', 'cbroll_b'), ('ba', 'cbaroll'), ('bb', 'cbbroll')):
     pick = [0, 1, 2, 7, 8] if f == 'b' else [0, 2, 3, 4, 7, 8]
     arm = [ha[i] for i in pick]; loose = [ro[i] for i in ((4, 6, 7, 8, 9, 12) if f != 'ba' else (3, 5, 7, 8, 9, 12))]; loose[-1] = ha[0]
     P = [a for a in raw(r)[:1]][0][44:54, 46:51]   # the flag's pole, which PixelLab took off with the log: put back
-    B = body([ha[0], ha[1]] + [ro[12]] * 1 + loose[1:4] + arm[-2:]); B[44:54, 46:51][P[..., 3] > 0] = P[P[..., 3] > 0]; book(f, B, [over(a, B) for a in arm], [over(a, B) for a in loose], [over(ha[8], B)], 64, 109, crew=CREW(-60, 9), roller=True, foot=[30, 8])
+    B = body([ha[0], ha[1]] + [ro[12]] * 1 + loose[1:4] + arm[-2:]); B[44:54, 46:51][P[..., 3] > 0] = P[P[..., 3] > 0]
+    def cold(o): q = o.astype(int); o[(q[..., 0] > 170) & (q[..., 1] > 120) & (q[..., 2] < 110) & (np.mgrid[:128, :128][0] > 84)] = 0; return keep_big(o, 6)     # (stray sparks low down)
+    book(f, B, [cold(over(a, B)) if f == 'bb' else over(a, B) for a in arm], [over(a, B) for a in loose], [over(ha[8], B)], 64, 109, crew=CREW(-60, 9), roller=True, foot=[30, 8])
 # ---- the flags: always flying the wind's way ---------------------------------------------------------------------
 def tint(a, h):
     """the cloth (blue or orange) onto another colour's own steps, by brightness"""
