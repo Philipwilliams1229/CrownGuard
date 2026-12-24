@@ -66,3 +66,8 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
 - **Raging berserker** (owner, on the combined sheet: "so cool dude but can you add some red eyes once he starts berserkin ... a
   little light trail almost like smoke so you could see it even from behind"): red eyes and two red smoke ribbons on the rage run
   (three views) and a raging attack, by script (`scripts/berserker-rage-eyes.py`). The calm man is unchanged.
+- **Rime Jarl: A picked** (owner, 2026-12-24, through the main session: "Jarl A but make him a bit smaller, like max 1.5 the size of aldric.
+  Let's see how that looks. The mammoth can stay big. And then just make it crispy."): `jarl/A-small.png` (side still; helm to belt 40 px to
+  Aldric's 27, 1.45x; mammoth unchanged in size; `scripts/jarl-small.py`). Awaiting the owner's look BEFORE anything is animated. There is no
+  Jarl on foot in the game. The front and back (`A-s`, `A-n`) still have the big man.
+- **Berserkers and huscarl crisper, moves kept** (owner, 2026-12-24): `scripts/crisp-frames.py`; berserkers done.

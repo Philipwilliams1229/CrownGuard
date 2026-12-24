@@ -41,3 +41,4 @@ over the run (other sessions spending too). Details art/hordes/rime/big/ids.json
 - berserkers crisp (2026-12-24, 0 generations in the end; a PixelLab still try cost 20 and was dropped: the owner wants the moves kept): scripts/crisp-frames.py works on
   the approved frames themselves (silhouette identical, tones snapped to 3-6 hard steps a material, each patch keeping its tone from frame to frame),
   berserker-crisp.py runs it on both men and copies the eyes and smoke pixel for pixel. Smooth originals: orig/smooth/, orig/rage-plain/.
+- Rime Jarl A, smaller man (2026-12-24): 30 generations: two whole-picture crisp edits 18 (dropped: face lost, mammoth blotched), two of the rider alone on a 112 canvas 12 (seed 14 used). Lesson: redraw a small rider ALONE at his own size, never inside the big picture.
