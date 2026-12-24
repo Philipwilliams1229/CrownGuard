@@ -1,0 +1,182 @@
+{
+ "title": "Crownguard: the Rime Clans, round 2 (your picks, the fixes, three ice drakes)",
+ "intro": "Your picks from the first look, and what changed this round. The army's look from now on: the thrall's teal and gold cloth, with <b>steel</b> for weapons, armour and shield rims. Each row shows how the foe looks today, then the new pictures, then Sir Aldric for size; enlarged and at true size. Under each name: what the foe does in the game.",
+ "foes": [
+  {
+   "id": "thrall",
+   "name": "Thrall: your pick",
+   "does": "The rank and file: a quick raider with an axe and buckler. Comes in big numbers, and on some boards a longship lands more of them mid-level. Cold-hardy: frost slows don't touch him.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "thrall-A",
+     "A, as you picked it (steel shield rim)"
+    ]
+   ]
+  },
+  {
+   "id": "huscarl",
+   "name": "Huscarl: B fixed, the steel bit by the far foot removed",
+   "does": "The heavy foot soldier: slow and tough (about 5x a thrall's health). His great shield blocks the first blow outright (one shield pip) and his mail turns a third of every blow after. Cold-hardy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "huscarl-B-fix",
+     "Last time (the bit by his far foot)"
+    ],
+    [
+     "huscarl-B-fix2",
+     "Now: removed (it was the axe head I drew on)"
+    ]
+   ]
+  },
+  {
+   "id": "rimeseer",
+   "name": "Rime Seer: your pick",
+   "does": "The tower-freezer: every 9 seconds she sings frost over the nearest hall in her reach, locking it in ice for 4.5 seconds so it can't fire. Magic hurts her less. Burning, stunned or silenced, she can't sing. She keeps pace inside her warband. Cold-hardy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "rimeseer-A-fix",
+     "A fixed, as you picked it"
+    ]
+   ]
+  },
+  {
+   "id": "berserker",
+   "name": "Berserker: your pick",
+   "does": "No armour, but every wound makes him faster and harder hitting: nearly dead he runs about 1.8x and hits about 2.2x (today's raging look). Best killed in one burst. Cold-hardy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "berserker-A",
+     "A, as you picked it"
+    ]
+   ],
+   "today": [
+    "berserker",
+    "berserker-rage"
+   ]
+  },
+  {
+   "id": "skald",
+   "name": "Skald: your pick",
+   "does": "The war-poet: while he chants, every raider around him marches a quarter faster, and he walks in the thick of the biggest group. Magic hurts him a little less. Cold-hardy. (His chant has no animation of its own in the game yet.)",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "skald-A",
+     "A, as you picked it"
+    ]
+   ]
+  },
+  {
+   "id": "rimerider",
+   "name": "Wolf-Rider: your rider on a wolf that faces right",
+   "does": "Fast cavalry on a frost wolf: his charge knocks aside the first soldier who blocks him. Traps hurt him extra. When the wolf falls, half the time the rider jumps clear and fights on as a thrall. Cold-hardy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "rimerider-A-fix",
+     "Last time"
+    ],
+    [
+     "rimerider-r2",
+     "Now: the same rider on the long wolf"
+    ],
+    [
+     "rimerider-r2-fix",
+     "Now, with Fable's fix: a dark boot so his leg reads"
+    ]
+   ]
+  },
+  {
+   "id": "rimewolf",
+   "name": "Frost wolf: the very same wolf as the rider's",
+   "does": "Not a foe on its own: it is the wolf you see fall when a Wolf-Rider is killed and the rider jumps clear. It must match the rider's wolf.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "rimewolf-r2",
+     "The riderless wolf (identical to the rider's)"
+    ]
+   ]
+  },
+  {
+   "id": "frostgiant",
+   "name": "Frost Giant: steel cuffs",
+   "does": "Slow and huge. When soldiers crowd him he stamps every 5 seconds: every soldier near him is hurt and dazed. Nothing slows him. Cold-hardy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "frostgiant-A",
+     "Before"
+    ],
+    [
+     "frostgiant-A-fix",
+     "Now: steel cuffs"
+    ]
+   ]
+  },
+  {
+   "id": "icedrake",
+   "name": "Ice Drake: three new tries, all icy (each also redrawn flying level, like today's)",
+   "does": "Flies over every soldier: only halls that hit fliers reach it. Light armour, no blow of its own; it just makes for the castle. Cold-hardy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "icedrake-r2-1-level",
+     "1: wyvern of living ice, flying level"
+    ],
+    [
+     "icedrake-r2-1",
+     "1, as first drawn (hangs upright)"
+    ],
+    [
+     "icedrake-r2-2-level",
+     "2: crystal drake, ice-shard wings, flying level (weak: horns and shards crowd the face)"
+    ],
+    [
+     "icedrake-r2-2",
+     "2, as first drawn"
+    ],
+    [
+     "icedrake-r2-3-level",
+     "3: frost-feathered drake, flying level (weak: the head reads as a ball of feathers)"
+    ],
+    [
+     "icedrake-r2-3",
+     "3, as first drawn"
+    ]
+   ]
+  }
+ ],
+ "ask": "Are these right, and which ice drake (if any) should we take forward?"
+}

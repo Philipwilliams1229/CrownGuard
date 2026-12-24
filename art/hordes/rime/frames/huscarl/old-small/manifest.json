@@ -1,0 +1,54 @@
+{
+ "character_id": "c962266c-6515-4f73-a371-5789cdb04d11",
+ "recolour": "scripts/huscarl-anim-recolour.py (helm teal as a colour map; haft by thinness), scripts/huscarl-axehead.py",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1000,
+   "group": "bb5001f7-50f6-4d13-a71f-942e9f633fa2",
+   "note": "v2: haft cream->wood by a thinness test (run <=3 px, cape stays); axe head stamped (by script, 9x9 steel, label it) on SE frames 0-4; N unchanged (no haft recolour)"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "group": "533de873-6c2d-4937-8887-2a4ece9a38be",
+   "hit": 4,
+   "note": "v2: thinness recolour; plays 0,1,2,3,6,7,8,9 (old 4,5 dropped: cape flung out), blow = old frame 6",
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "walk-prefix": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1000,
+   "group": "bb5001f7-50f6-4d13-a71f-942e9f633fa2",
+   "note": "v1 before the Fable review: haft recolour left of centre only, no axe head on frames 0-4 of the SE walk"
+  },
+  "attack-prefix": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "group": "533de873-6c2d-4937-8887-2a4ece9a38be",
+   "hit": 6,
+   "note": "v1 before the review"
+  }
+ }
+}

@@ -54,6 +54,8 @@ behind each step live in CLAUDE.md ("Who does what", "The concept loop that work
   page (frames inside it as data URIs; files beside a page have failed to load before): the options side
   by side playing, a speed (game / slow / paused) and clip switch, and per option a big loop, every other
   clip, game-size loops and every frame.
+- **Comment boxes** (owner, 2026-12-23): `python3 scripts/page-comments.py in=<page> out=<page> sel=<the option blocks>
+  pick=<same>` puts one under each option (declare `comments` and `db` on the page before publishing that version).
 - Look at it served (`python3 -m http.server <port>` in that dir, the built-in browser in its own tab):
   it plays, no console errors, narrow width fine. Stop the server after.
 

@@ -21,7 +21,7 @@ export const RIGS = {};
 const PAINTERS = {};
 Object.assign(RIGS, RIMEBEAST_RIGS); Object.assign(PAINTERS, RIMEBEAST_PAINTERS);
 // (a flier's walk sheet is its wingbeat, on the clock, not the ground it covers)
-const FLIERS = new Set(["bat", "dragon", "gryphon", "gryphonMount", "gryphonmarshal", "gryphonmarshalMount", "wraith", "wight", "icedrake", "eagle"]);
+const FLIERS = new Set(["bat", "dragon", "gryphon", "gryphonMount", "gryphonmarshal", "gryphonmarshalMount", "wraith", "wight", "frostowl", "eagle"]);
 for (const type of Object.keys(PIX)) RIGS[type] = { box: pixBox(type), fightN: 4, pix: true, fly: FLIERS.has(type) };
 // the heroes' style switch (pixrigs.js): a hero's box follows the figure now worn
 onHeroStyle(() => { for (const type of Object.keys(RIGS)) if (RIGS[type].pix && hasPix(type)) RIGS[type].box = pixBox(type); });
@@ -32,7 +32,10 @@ onHeroStyle(() => { for (const type of Object.keys(RIGS)) if (RIGS[type].pix && 
 // stay lit in dark sockets, and the ribs show only across the chest. (Done on the finished
 // sprite, so every rig gets it; it measures the figure once per frame: outline, eyes, torso.)
 const BONE_LO = [46, 52, 40], BONE_MID = [160, 156, 124], BONE_HI = [236, 228, 192];
-const boneify = (cv) => {
+// `o`: a figure's PIX `eyes` hint. { amber: true } also takes small amber pixels as eyes (PixelLab foes draw theirs as
+// one dull gold pixel the red test misses: the Greenwood troll, Ironclad and wolf), clusters of at most 2; { dark: true }
+// takes a dark pixel set in skin in the top 30% (the orc's eyes). `back`: a frame seen from behind, which gets neither.
+const boneify = (cv, o = {}) => {
   const c = cv.getContext("2d"), W = cv.width, H = cv.height;
   const img = c.getImageData(0, 0, W, H), d = img.data, n = W * H;
   const solid = new Uint8Array(n), eye = new Uint8Array(n);
@@ -51,6 +54,40 @@ const boneify = (cv) => {
     if (!solid[p]) continue;
     const i = p * 4, y = (p / W) | 0;
     if (y < y0 + bh * 0.45 && ((d[i] > 165 && d[i] > d[i + 1] + 60 && d[i] > d[i + 2] + 60) || (d[i] > 200 && d[i + 1] > 150 && d[i + 2] < 90))) eye[p] = 1;   // red, orange or yellow
+  }
+  if (o.dark && !o.back && !eye.some((v) => v)) {
+    const lum = (q) => 0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2];
+    const skin = (q) => solid[q] && d[q * 4 + 3] > 200 && d[q * 4 + 1] >= d[q * 4] && d[q * 4 + 1] > d[q * 4 + 2] + 25 && lum(q) > 110;
+    for (let y = y0 + 1; y < y0 + bh * 0.3; y++) for (let x = 1; x < W - 1; x++) {
+      const p = y * W + x;
+      if (!solid[p] || lum(p) >= 55) continue;
+      if ((skin(p - 1) && skin(p + 1)) || ((skin(p - 1) || skin(p + 1)) && skin(p + W))) eye[p] = 1;
+    }
+  }
+  // { cols: ["#rrggbb", ...] }: the figure's own eye colours, exactly (a dull eye no colour test catches: the wolf seen
+  // from the front), in clusters of at most 3, only where nothing else found an eye
+  if (o.cols && !o.back && !eye.some((v) => v)) {
+    const want = new Set(o.cols.map((h) => parseInt(h.slice(1), 16))), hit = [];
+    for (let p = 0; p < n; p++) { if (!solid[p]) continue; const i = p * 4, y = (p / W) | 0; if (y < y0 + bh * 0.45 && want.has((d[i] << 16) | (d[i + 1] << 8) | d[i + 2])) hit.push(p); }
+    const set = new Set(hit), seen = new Set();
+    for (const p of hit) {
+      if (seen.has(p)) continue;
+      const comp = [p]; seen.add(p);
+      for (let c = 0; c < comp.length; c++) for (const q of [comp[c] - 1, comp[c] + 1, comp[c] - W, comp[c] + W, comp[c] - W - 1, comp[c] - W + 1, comp[c] + W - 1, comp[c] + W + 1]) if (set.has(q) && !seen.has(q)) { seen.add(q); comp.push(q); }
+      if (comp.length <= 3) for (const q of comp) eye[q] = 1;
+    }
+  }
+  if (o.amber && !o.back && !eye.some((v) => v)) {
+    const am = [];
+    for (let p = 0; p < n; p++) { if (!solid[p]) continue; const i = p * 4, y = (p / W) | 0; if (y < y0 + bh * 0.45 && d[i] > 170 && d[i + 1] > 110 && d[i + 2] < 90 && d[i] > d[i + 1] + 20) am.push(p); }
+    // keep clusters of 1-2 pixels only: a gold trim or a buckle is bigger than an eye
+    const set = new Set(am), seen = new Set();
+    for (const p of am) {
+      if (seen.has(p)) continue;
+      const comp = [p]; seen.add(p);
+      for (let c = 0; c < comp.length; c++) for (const q of [comp[c] - 1, comp[c] + 1, comp[c] - W, comp[c] + W, comp[c] - W - 1, comp[c] - W + 1, comp[c] + W - 1, comp[c] + W + 1]) if (set.has(q) && !seen.has(q)) { seen.add(q); comp.push(q); }
+      if (comp.length <= 2) for (const q of comp) eye[q] = 1;
+    }
   }
   // each eye gets its OWN hollow: eye pixels are grouped by column, and a socket grows from a
   // group's box out to the sides and down, never across to its neighbour (the bone between stays light)
@@ -113,14 +150,14 @@ export { hasPix };
 
 // ---- the new figures behind the old doors ------------------------------------
 // A pix frame's looks, made once each: "white" (the hit flash), "revived" (bone).
-const lookOf = (rec, variant) => {
+const lookOf = (rec, variant, type) => {
   if (!variant) return rec.cv;
   const looks = rec.looks || (rec.looks = {});
   if (looks[variant]) return looks[variant];
   const cv = document.createElement("canvas"); cv.width = rec.cv.width; cv.height = rec.cv.height;
   const c = cv.getContext("2d"); c.drawImage(rec.cv, 0, 0);
   if (variant === "white") { c.globalCompositeOperation = "source-in"; c.fillStyle = "#f4f2ea"; c.fillRect(0, 0, cv.width, cv.height); }
-  else if (variant === "revived") boneify(cv);
+  else if (variant === "revived") boneify(cv, { ...((type && PIX[type]?.eyes) || {}), back: !!rec.back });
   else if (variant === "net") { const big = netify(cv); if (big) return (looks[variant] = big); }   // (a net may spill past the frame: netify's canvas carries `.pad`)
   return (looks[variant] = cv);
 };
@@ -129,10 +166,12 @@ const lookOf = (rec, variant) => {
 const pixSprite = (type, sheet, frame, variant) => {
   const rec = pixRec(type, sheet, frame), key = "box" + variant;
   if (rec[key]) return rec[key];
-  const b = pixBox(type), cv = document.createElement("canvas");
-  cv.width = b.hw * 4; cv.height = rec.cv.height;
-  cv.getContext("2d").drawImage(lookOf(rec, variant), b.hw * 2 - rec.ox, 0);
-  return (rec[key] = { cv, ax: b.hw, ay: b.up });
+  // the anchor is the FRAME's own (drawPix's): a sheet figure's clips are trimmed one by one, so its BOX, the tallest and
+  // widest clip, set the walk's crumble, burn, mist and health bar too high (a fist raised in the attack), 2026-12-23
+  const hw = Math.max(pixBox(type).hw, rec.ox / 2, (rec.cv.width - rec.ox) / 2), cv = document.createElement("canvas");
+  cv.width = hw * 4; cv.height = rec.cv.height;
+  cv.getContext("2d").drawImage(lookOf(rec, variant, type), hw * 2 - rec.ox, 0);
+  return (rec[key] = { cv, ax: hw, ay: rec.oy / 2 });
 };
 // drawRig's work for a pix type: the frame baked for the way it faces (one sun),
 // then whatever light falls on it, its own glow, and its blow's effect
@@ -141,7 +180,7 @@ const drawPix = (ctx, type, x, y, dir, sheet, frame, variant, alpha, aim) => {
   ctx.save();
   if (alpha !== 1) ctx.globalAlpha *= alpha;
   ctx.translate(x, y); if (left) ctx.scale(-1, 1);
-  const look = lookOf(rec, variant), pad = (look.pad || 0) / 2;
+  const look = lookOf(rec, variant, type), pad = (look.pad || 0) / 2;
   ctx.drawImage(look, -ax - pad, -ay - pad, look.width / 2, look.height / 2);
   if (!variant) {
     if (prefs.spellLight !== false) {

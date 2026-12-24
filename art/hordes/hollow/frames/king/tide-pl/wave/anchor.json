@@ -1,0 +1,17 @@
+{
+ "size": [
+  72,
+  44
+ ],
+ "ox": 36,
+ "oy": 41,
+ "loop": {
+  "frames": 8,
+  "ms": 640
+ },
+ "breakup": {
+  "frames": 6,
+  "ms": 540
+ },
+ "note": "travels right; oy = the row under the flames"
+}

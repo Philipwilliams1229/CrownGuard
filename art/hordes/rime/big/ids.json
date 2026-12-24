@@ -1,0 +1,283 @@
+{
+ "_note": "Big redraw 2026-12-23 (owner: BIG foes are BIG). create_character_pro_flash, style_image = the approved picture, usage 'This is the SAME <foe>: copy its design, colours, outline and shading exactly, just drawn bigger'. height_total = opaque bbox of south-east; body = top of head to soles (horns / antlers not counted). Fill ratio of the canvas varied 0.63-1.0 between tries of the same prompt: size is a lottery, re-roll.",
+ "style_images": {
+  "frostgiant": "upload:5b274aee (pass1/frostgiant-A-fix.png trimmed 72x67)",
+  "huscarl": "upload:d6917f60 (pass1/huscarl-B-fix3.png trimmed 39x55)",
+  "berserker": "upload:58e016d4 (pass1/berserker-A.png trimmed 44x54)"
+ },
+ "frostgiant-1": {
+  "character_id": "de7873a4-6213-4d35-9696-026212d2ff1c",
+  "canvas": [
+   120,
+   120
+  ],
+  "height_total": 75,
+  "body": 75,
+  "width": 68,
+  "cost": 8,
+  "prompt": "A huge frost giant, the exact design of the reference picture, redrawn bigger with more detail. Very broad and massive build: small head sunk between enormous hunched shoulders, huge long arms with giant hands, thick short legs, wider than tall. Blue-grey skin, a shaggy frost-white mane and long forked white beard, heavy brow over cold pale eyes. A thick white fur mantle with rime over the shoulders, a brown leather hide kilt with a belt, polished STEEL cuffs on both forearms, big bare feet bound in white fur. In the near right fist he drags a long curved pale ice-crusted whale jawbone club down by his side, its tip near the ground. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "too small"
+ },
+ "frostgiant-2": {
+  "character_id": "1f3ce5ce-e42f-45a8-95e7-7765ed71d686",
+  "canvas": [
+   172,
+   172
+  ],
+  "height_total": 123,
+  "body": 123,
+  "width": 118,
+  "cost": 10,
+  "prompt": "A huge frost giant, the exact design of the reference picture, redrawn bigger with more detail. Very broad and massive build: small head sunk between enormous hunched shoulders, huge long arms with giant hands, thick short legs, wider than tall. Blue-grey skin, a shaggy frost-white mane and long forked white beard, heavy brow over cold pale eyes. A thick white fur mantle with rime over the shoulders, a brown leather hide kilt with a belt, polished STEEL cuffs on both forearms, big bare feet bound in white fur. In the near right fist he drags a long curved pale ice-crusted whale jawbone club down by his side, its tip near the ground. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "too tall"
+ },
+ "frostgiant-3": {
+  "character_id": "545ea498-107d-4a13-88f3-45afac912659",
+  "canvas": [
+   152,
+   152
+  ],
+  "height_total": 113,
+  "body": 113,
+  "width": 108,
+  "cost": 9,
+  "prompt": "A huge frost giant, the exact design of the reference picture, redrawn bigger with more detail. Very broad and massive build: small head sunk between enormous hunched shoulders, huge long arms with giant hands, thick short legs, wider than tall. Blue-grey skin, a shaggy frost-white mane and long forked white beard, heavy brow over cold pale eyes. A thick white fur mantle with rime over the shoulders, a brown leather hide kilt with a belt, polished STEEL cuffs on both forearms, big bare feet bound in white fur. In the near right fist he drags a long curved pale ice-crusted whale jawbone club down by his side, its tip near the ground. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "PICK. 3 px over the 110 top of the band; S 113, N 116"
+ },
+ "frostgiant-4": {
+  "character_id": "cfdcd158-e20d-4d08-a7fa-16a5486c91b8",
+  "canvas": [
+   148,
+   148
+  ],
+  "height_total": 114,
+  "body": 114,
+  "width": 102,
+  "cost": 9,
+  "prompt": "A huge frost giant, the exact design of the reference picture, redrawn bigger with more detail. Very broad and massive build: small head sunk between enormous hunched shoulders, huge long arms with giant hands, thick short legs, wider than tall. Blue-grey skin, a shaggy frost-white mane and long forked white beard, heavy brow over cold pale eyes. A thick white fur mantle with rime over the shoulders, a brown leather hide kilt with a belt, polished STEEL cuffs on both forearms, big bare feet bound in white fur. In the near right fist he drags a long curved pale ice-crusted whale jawbone club down by his side, its tip near the ground. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "frostgiant-5": {
+  "character_id": "43d57f6c-92b9-4481-8a93-43fa67576141",
+  "canvas": [
+   140,
+   140
+  ],
+  "height_total": 82,
+  "body": 82,
+  "width": 86,
+  "cost": 9,
+  "prompt": "A huge frost giant, the exact design of the reference picture, redrawn bigger with more detail. Very broad and massive build: small head sunk between enormous hunched shoulders, huge long arms with giant hands, thick short legs, wider than tall. Blue-grey skin, a shaggy frost-white mane and long forked white beard, heavy brow over cold pale eyes. A thick white fur mantle with rime over the shoulders, a brown leather hide kilt with a belt, polished STEEL cuffs on both forearms, big bare feet bound in white fur. In the near right fist he drags a long curved pale ice-crusted whale jawbone club down by his side, its tip near the ground. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "too small"
+ },
+ "frostgiant-6": {
+  "character_id": "b9016c7a-affd-4b9d-85f8-72d62b58414d",
+  "canvas": [
+   144,
+   144
+  ],
+  "height_total": 114,
+  "body": 114,
+  "width": 99,
+  "cost": 9,
+  "prompt": "A huge frost giant, the exact design of the reference picture, redrawn bigger with more detail. Very broad and massive build: small head sunk between enormous hunched shoulders, huge long arms with giant hands, thick short legs, wider than tall. Blue-grey skin, a shaggy frost-white mane and long forked white beard, heavy brow over cold pale eyes. A thick white fur mantle with rime over the shoulders, a brown leather hide kilt with a belt, polished STEEL cuffs on both forearms, big bare feet bound in white fur. In the near right fist he drags a long curved pale ice-crusted whale jawbone club down by his side, its tip near the ground. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "runner-up: bulkier, head sunk lower; face less like the approved"
+ },
+ "huscarl-1": {
+  "character_id": "a852f1b6-94ef-490a-aede-d0f2d2580f4a",
+  "canvas": [
+   76,
+   76
+  ],
+  "height_total": 62,
+  "body": 58,
+  "width": 51,
+  "cost": 6,
+  "prompt": "A burly Norse huscarl brute, the exact design of the reference picture, redrawn bigger: a broad heavy warrior, much wider than a normal man, thick barrel chest and big shoulders. Horned spangenhelm helmet in sea-teal and polished steel with curved white horns, a big forked copper-red beard, a thick white fur cloak over the shoulders, dark grey chain mail to the knees with a brown leather belt, dark boots. A big round painted shield with a steel rim on his far arm. In the near right fist a long axe with a brown WOOD haft held down by his side, steel axe head. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "huscarl-2": {
+  "character_id": "c3afe2c2-2cb9-47cd-ac3b-7fa887791d6f",
+  "canvas": [
+   88,
+   88
+  ],
+  "height_total": 81,
+  "body": 77,
+  "width": 64,
+  "cost": 6,
+  "prompt": "A burly Norse huscarl brute, the exact design of the reference picture, redrawn bigger: a broad heavy warrior, much wider than a normal man, thick barrel chest and big shoulders. Horned spangenhelm helmet in sea-teal and polished steel with curved white horns, a big forked copper-red beard, a thick white fur cloak over the shoulders, dark grey chain mail to the knees with a brown leather belt, dark boots. A big round painted shield with a steel rim on his far arm. In the near right fist a long axe with a brown WOOD haft held down by his side, steel axe head. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "huscarl-3": {
+  "character_id": "11d258ad-6c18-467e-a9d6-2ee1b125d09b",
+  "canvas": [
+   80,
+   80
+  ],
+  "height_total": 73,
+  "body": 69,
+  "width": 57,
+  "cost": 6,
+  "prompt": "A burly Norse huscarl brute, the exact design of the reference picture, redrawn bigger: a broad heavy warrior, much wider than a normal man, thick barrel chest and big shoulders. Horned spangenhelm helmet in sea-teal and polished steel with curved white horns, a big forked copper-red beard, a thick white fur cloak over the shoulders, dark grey chain mail to the knees with a brown leather belt, dark boots. A big round painted shield with a steel rim on his far arm. In the near right fist a long axe with a brown WOOD haft held down by his side, steel axe head. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "PICK. helm top 4 px under the canvas top (little headroom for an axe raised in an attack)"
+ },
+ "berserker-1": {
+  "character_id": "6bae9da2-6740-4a97-8215-099045977bab",
+  "canvas": [
+   76,
+   76
+  ],
+  "height_total": 68,
+  "body": 57,
+  "width": 57,
+  "cost": 6,
+  "prompt": "A burly Norse berserker brute, the exact design of the reference picture, redrawn bigger: broad and hunched, much wider than a normal man, huge shoulders and thick arms. Bare-chested with blue woad stripes painted on the skin, a white bear-skull helm crowned with tall branching antlers, a wild forked red beard, a huge shaggy brown bear-fur mantle over the back and shoulders, brown leather trousers with fur-wrapped boots and a belt. A long-hafted steel axe in EACH fist, both held low and clearly visible. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "berserker-2": {
+  "character_id": "3c2233a9-9238-4002-8681-95c268156c90",
+  "canvas": [
+   92,
+   92
+  ],
+  "height_total": 91,
+  "body": 77,
+  "width": 75,
+  "cost": 7,
+  "prompt": "A burly Norse berserker brute, the exact design of the reference picture, redrawn bigger: broad and hunched, much wider than a normal man, huge shoulders and thick arms. Bare-chested with blue woad stripes painted on the skin, a white bear-skull helm crowned with tall branching antlers, a wild forked red beard, a huge shaggy brown bear-fur mantle over the back and shoulders, brown leather trousers with fur-wrapped boots and a belt. A long-hafted steel axe in EACH fist, both held low and clearly visible. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "fills the canvas edge to edge"
+ },
+ "berserker-3": {
+  "character_id": "340d727b-5055-45c8-95b4-771a2d44ecaa",
+  "canvas": [
+   84,
+   84
+  ],
+  "height_total": 84,
+  "body": 75,
+  "width": 64,
+  "cost": 6,
+  "prompt": "A burly Norse berserker brute, the exact design of the reference picture, redrawn bigger: broad and hunched, much wider than a normal man, huge shoulders and thick arms. Bare-chested with blue woad stripes painted on the skin, a white bear-skull helm crowned with tall branching antlers, a wild forked red beard, a huge shaggy brown bear-fur mantle over the back and shoulders, brown leather trousers with fur-wrapped boots and a belt. A long-hafted steel axe in EACH fist, both held low and clearly visible. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "antler tips clipped at the canvas top"
+ },
+ "berserker-3r-wrongturn": {
+  "character_id": "80380754-7b86-4585-8ca4-80dfbcf9a256",
+  "canvas": [
+   96,
+   96
+  ],
+  "cost": 2,
+  "prompt": "first_frame_url = berserker-3 south-east padded to 96",
+  "note": "UNUSABLE: a first frame is taken as the SOUTH view, so every rotation is turned 45 degrees"
+ },
+ "berserker-3s": {
+  "character_id": "d3821b0d-48fc-4b91-97d1-4cd9ba7954c4",
+  "canvas": [
+   96,
+   96
+  ],
+  "height_total": 87,
+  "body": 75,
+  "width": 64,
+  "cost": 2,
+  "prompt": "first_frame_url = berserker-3's SOUTH rotation padded 6 px into a 96 canvas (only the rotations are charged)",
+  "note": "PICK. berserker-3 rehosted with headroom: south is berserker-3's own south, the other 7 views redrawn (south-east very close to berserker-3's, antlers no longer clipped). Body 75, 3 over the 72 top of the band"
+ },
+ "berserker-4": {
+  "character_id": "dfd86a62-fe49-474d-948c-ea37828af0f9",
+  "canvas": [
+   80,
+   80
+  ],
+  "height_total": 73,
+  "body": 60,
+  "width": 62,
+  "cost": 6,
+  "prompt": "A burly Norse berserker brute, the exact design of the reference picture, redrawn bigger: broad and hunched, much wider than a normal man, huge shoulders and thick arms. Bare-chested with blue woad stripes painted on the skin, a white bear-skull helm crowned with tall branching antlers, a wild forked red beard, a huge shaggy brown bear-fur mantle over the back and shoulders, brown leather trousers with fur-wrapped boots and a belt. A long-hafted steel axe in EACH fist, both held low and clearly visible. Standing with feet under the hips, facing south-east. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left.",
+  "note": "too small, fewer woad stripes"
+ },
+ "spent": 146,
+ "berserker-5": {
+  "character_id": "4d175d91-cbb1-4abe-a32e-a27cbca91e48",
+  "canvas": [
+   96,
+   96
+  ],
+  "seed": 1,
+  "height_total": 76,
+  "body": 64,
+  "width": 64,
+  "cost": 7,
+  "prompt": "A HUNCHED, stooping Norse berserker ... (Fable's pose-first recipe; full text in the 2026-12-23 re-roll), 96 canvas, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS: body 64 (2 under), skull top ~4 px ABOVE the mantle hump; S/N views stand fairly upright. Nearest on height"
+ },
+ "berserker-6": {
+  "character_id": "f278526e-fd37-4354-896f-e1df7a5c4643",
+  "canvas": [
+   96,
+   96
+  ],
+  "seed": 2,
+  "height_total": 61,
+  "body": 50,
+  "width": 52,
+  "cost": 7,
+  "prompt": "A HUNCHED, stooping Norse berserker ... (Fable's pose-first recipe; full text in the 2026-12-23 re-roll), 96 canvas, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS: far too small and narrow"
+ },
+ "berserker-7": {
+  "character_id": "09e424c5-8239-4955-8652-a95522508c82",
+  "canvas": [
+   96,
+   96
+  ],
+  "seed": 3,
+  "height_total": 71,
+  "body": 56,
+  "width": 64,
+  "cost": 7,
+  "prompt": "A HUNCHED, stooping Norse berserker ... (Fable's pose-first recipe; full text in the 2026-12-23 re-roll), 96 canvas, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS height only: the true squat stoop (skull ~3 px below the hump top, kept in S and N), width 64, nothing clipped, thin claw-mark woad, beard in points; but body 56 (59 to the hump top), under the hero"
+ },
+ "_reroll": "2026-12-23 re-roll (3 rolls, 21 gens): none passed body 66-72 + skull at/below hump; pick NOT changed (berserker-pick*.png = berserker-3s, upright)",
+ "berserker-8": {
+  "character_id": "87bc75cb-9bd8-4553-bcd3-74c1cd8133bf",
+  "canvas": [
+   108,
+   108
+  ],
+  "seed": 4,
+  "height_total": 76,
+  "body": 63,
+  "width": 62,
+  "cost": 8,
+  "prompt": "the same hunched pose-first recipe as berserker-5..7, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS height only (3 under 66): stoop, skull about level with / just under the hump top, S and N keep it; nearest stooped roll"
+ },
+ "berserker-9": {
+  "character_id": "9df8ecc8-04b9-4344-9039-87765d9e40ee",
+  "canvas": [
+   112,
+   112
+  ],
+  "seed": 5,
+  "height_total": 69,
+  "body": 56,
+  "width": 63,
+  "cost": 8,
+  "prompt": "the same hunched pose-first recipe as berserker-5..7, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS: body 56"
+ },
+ "berserker-10": {
+  "character_id": "03d7e8ae-a342-4385-988f-b99ea72a49e6",
+  "canvas": [
+   116,
+   116
+  ],
+  "seed": 6,
+  "height_total": 66,
+  "body": 56,
+  "width": 62,
+  "cost": 8,
+  "prompt": "the same hunched pose-first recipe as berserker-5..7, style = upload:58e016d4 (berserker-A)",
+  "note": "FAILS: body 56; less stooped"
+ },
+ "_reroll2": "second re-roll (108/112/116, 24 gens): none passed; pick still berserker-3s (upright); stooped candidates berserker-7 and berserker-8. Bigger canvases did NOT give bigger figures (fill fell to 0.57-0.70)."
+}

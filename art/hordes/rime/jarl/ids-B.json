@@ -1,0 +1,83 @@
+{
+ "B-try1": {
+  "job_id": "56b6ab9e-1b89-4f8f-ad83-ff8f6c25689c",
+  "canvas": [
+   240,
+   240
+  ],
+  "cost": 9,
+  "note": "create_image_pro_flash, seated crowned king",
+  "seed": 11
+ },
+ "B-try2": {
+  "job_id": "d64bf172-2a82-467b-80d9-d8286776d2fa",
+  "canvas": [
+   240,
+   240
+  ],
+  "cost": 9,
+  "note": "create_image_pro_flash, standing on a dragon-prow platform; the base",
+  "seed": 12
+ },
+ "B-try3": {
+  "job_id": "40276857-9f20-48c0-b3eb-8e10ed364754",
+  "canvas": [
+   240,
+   256
+  ],
+  "cost": 9,
+  "note": "edit of try2: bigger Jarl, chunkier fur, fourth leg. DO NOT USE as is: shields came out as a four-armed swirl",
+  "seed": 21
+ },
+ "B-try4": {
+  "job_id": "9d66116c-cac4-40a0-a2eb-0f252e996454",
+  "canvas": [
+   240,
+   256
+  ],
+  "cost": 9,
+  "note": "other edit of try2, softer",
+  "seed": 22
+ },
+ "B-try5": {
+  "job_id": "63161979-6c7c-4ae6-b4d5-e4a7bbdc7445",
+  "canvas": [
+   240,
+   256
+  ],
+  "cost": 9,
+  "note": "inpaint of the Jarl; horn hand missing",
+  "seed": 31
+ },
+ "B-try6": {
+  "job_id": "44374f64-9aab-4774-9c0f-35af386cf8d3",
+  "canvas": [
+   240,
+   256
+  ],
+  "cost": 9,
+  "note": "inpaint, leaner Jarl, cut off at the top",
+  "seed": 41
+ },
+ "B-try7": {
+  "job_id": "dea02354-bd55-47c2-a866-c2a5d71be77f",
+  "canvas": [
+   240,
+   256
+  ],
+  "cost": 9,
+  "note": "try6 completed: the leaner Jarl, kept as an alternative",
+  "seed": 51
+ },
+ "B": {
+  "character_id": "5a21f1bf-7e47-4167-811d-3eaef8c46e50",
+  "job_id": "d6a91bd3-c925-41a9-af41-3bd9ce6f5c75",
+  "canvas": [
+   240,
+   240
+  ],
+  "cost": 8,
+  "note": "B.png = try3 + script: plain gold ring on the shields, Jarl set 8 px lower behind the rail, canvas cropped. Character made with B.png as first_frame, which PixelLab calls SOUTH, so every rotation name is off by 45 degrees: true south = its south-west (B-s.png), true north = its north-east (B-n.png), flat side = its south-east."
+ },
+ "total_generations": 71
+}

@@ -1,0 +1,62 @@
+{
+ "character_id": "87b39ea8-bbed-486d-8042-939dd15c184c",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1000,
+   "group": "d76ea3c7-2fbe-4ace-9410-e79576ac0a41",
+   "count": 12,
+   "note": "pixminimax, two steps and two turns of the sling a loop; north redone (group e9810b01-c651-40b9-bbf9-a0d2dcc56741): the owner saw his legs cross in the first (old-r1); frames 10-11 repeat 0-1",
+   "frames": {
+    "north": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ]
+   }
+  },
+  "away-march": {
+   "dirs": [
+    "north"
+   ],
+   "ms": 1000,
+   "group": "248f2249-03b5-48a6-94cf-05400bbe2751",
+   "count": 12,
+   "note": "the other away walk offered; not used unless picked"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "group": "f61543ff-0737-4d43-95e5-9a4095a1a630",
+   "hit": 6,
+   "count": 13,
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "note": "the stone leaves at frame 6; 11-12 (rummaging in the sack) dropped; the swoosh erased by scripts/fix-slinger-arc.py"
+  }
+ }
+}

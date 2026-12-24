@@ -4,7 +4,7 @@
 // crown of the dome, a one-pixel tinted outline. An unearned star is the same star SUNK into slate
 // (its light turned round, so it reads as an empty socket). Pure: `starPixels(n, lit)` returns
 // { w, h, px } (rows of colours or null), cached per size; the HUD's StarIcon (hud/icons.jsx) draws it
-// as an SVG grid, the campaign map's marker stars (mapArt.js) as a canvas.
+// as an SVG grid, the campaign map's marker stars (CampaignMap.jsx) as SVG symbols.
 
 const GOLD = ["#4a2c10", "#6e4a18", "#93681f", "#b8902e", "#d8b34a", "#f0d27a", "#fff3d2"]; // dark .. shine
 const GOLD_INK = "#3a200c";

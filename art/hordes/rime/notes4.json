@@ -1,0 +1,97 @@
+{
+ "title": "Crownguard: the Rime Clans, round 4",
+ "intro": "Your approved foes stand together at the top. Below: the wolf-rider with the face you liked, the frost wolf to match, and three new ice drakes built so the face reads at true size. Each is shown enlarged and at true size, with Sir Aldric for scale.",
+ "lineup": {
+  "title": "Approved so far",
+  "pics": [
+   [
+    "thrall-A",
+    "Thrall"
+   ],
+   [
+    "huscarl-B-fix3",
+    "Huscarl"
+   ],
+   [
+    "rimeseer-A-fix",
+    "Rime Seer"
+   ],
+   [
+    "berserker-A",
+    "Berserker"
+   ],
+   [
+    "skald-A",
+    "Skald"
+   ],
+   [
+    "frostgiant-A-fix",
+    "Frost Giant"
+   ]
+  ]
+ },
+ "foes": [
+  {
+   "id": "rimerider",
+   "name": "Wolf-Rider: the face you liked, on the full-height rider",
+   "does": "Fast cavalry on a frost wolf: his charge knocks aside the first soldier who blocks him. Traps hurt him extra. When the wolf falls, half the time the rider jumps clear and fights on as a thrall. Cold-hardy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "rimerider-r4",
+     "Now: the axe-upright try's wolf face on the full-height rider (70 tall with the axe)"
+    ],
+    [
+     "rimerider-r3",
+     "Last time"
+    ]
+   ]
+  },
+  {
+   "id": "rimewolf",
+   "name": "Frost wolf: the same wolf, rider off",
+   "does": "Not a foe on its own: it is the wolf you see fall when a Wolf-Rider is killed and the rider jumps clear. It must match the rider's wolf.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "rimewolf-r4",
+     "The rider's wolf, pixel for pixel"
+    ]
+   ]
+  },
+  {
+   "id": "icedrake",
+   "name": "Ice Drake: three new designs (weak in all three: 93-96 px across, today's is 77; the one you pick gets redrawn smaller)",
+   "does": "Flies over every soldier: only halls that hit fliers reach it. Light armour, no blow of its own; it just makes for the castle. Cold-hardy.",
+   "skip": [
+    "A",
+    "B"
+   ],
+   "extra": [
+    [
+     "icedrake-r4-1",
+     "1: ice wyvern, dark slate head, yellow eye"
+    ],
+    [
+     "icedrake-r4-2",
+     "2: frost drake, grey crocodile head, white slit eye"
+    ],
+    [
+     "icedrake-r4-3",
+     "3: glacier drake, deep blue body and big blunt head on white wings"
+    ],
+    [
+     "icedrake-r3-1-onehorn",
+     "Last time, for comparison"
+    ]
+   ]
+  }
+ ],
+ "ask": "Is the wolf-rider right now, and which ice drake should we take forward?"
+}

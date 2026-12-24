@@ -90,7 +90,7 @@ export const drawLongShadows = (ctx, g, len, a, o = null) => {
   for (const b of g.bands || []) for (const u of b.units || []) if (u.x != null && !u.dead && !u.gone && !(o && u.state === "dead")) one(u.x + sxo, u.y + 9, o ? o.unitH : 8, 2.6);
   // the halls' own men (knights, blades; not the River Watch's skiffs, on the water): the time of day only
   if (o) for (const t of g.towers || []) if (t.units && t.kind !== "riverwatch" && !(t.readyAt > g.time)) for (const u of t.units) if (u.x != null && u.state !== "dead") one(u.x + sxo, u.y + 9, o.unitH, 2.6);
-  for (const e of g.enemies) if (!e.dead && !e.flying && !e.submerged && e.x != null) one(e.x + 1.5 * sxo, e.y + e.size * 0.55, e.size * (o ? o.foeK : 0.9), Math.max(1.8, e.size * 0.2));
+  for (const e of g.enemies) if (!e.dead && !e.flying && !e.submerged && e.x != null) one(e.x + (e._ox || 0) + 1.5 * sxo, e.y + e.size * 0.55, e.size * (o ? o.foeK : 0.9), Math.max(1.8, e.size * 0.2));
   // a flier's shadow lies on the ground below it, thrown along the fall (short: only its body, no legs to the ground)
   if (o && o.fliers) {
     ctx.globalAlpha = base = a * 0.6;

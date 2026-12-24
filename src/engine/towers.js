@@ -153,7 +153,7 @@ export const coverMuster = (t) => { const [x, y] = coverSlots(t)[0]; return { x,
 
 // The Assassin's law: the foes that keep the rest alive — healers, raisers,
 // bell-ringers, banner-lords, ward-chanters — die first, no matter the crowd.
-export const isPrey = (e) => !!(e.healAmt || e.healPct || e.raiseEvery || e.summonEvery || e.bannerRange || e.wardEvery || e.freezeEvery);
+export const isPrey = (e) => !!(e.healAmt || e.healPct || e.raiseEvery || e.summonEvery || e.bannerRange || e.wardEvery || e.freezeEvery || e.setRange || e.wailEvery);
 
 // Each foe the Covert hunts belongs to ONE of its classes (owner, 2026-11-09:
 // "enemies should only get one category"), checked in this order: one who
@@ -162,10 +162,10 @@ export const isPrey = (e) => !!(e.healAmt || e.healPct || e.raiseEvery || e.summ
 // war-chant Support (the Banners order was folded into it the same day), and
 // one who shoots from afar (`rangedAtk`: crossbowmen, barrow archers) Ranged.
 export const coverClass = (e) =>
-  e.healAmt || e.healPct ? "healer"
+  e.healAmt || e.healPct || e.setRange ? "healer"
   : e.raiseEvery || e.summonEvery ? "raiser"
-  : e.wardEvery || e.freezeEvery || e.bannerRange ? "prey"
-  : e.rangedAtk ? "ranged"
+  : e.wardEvery || e.freezeEvery || e.bannerRange || e.wailEvery ? "prey"
+  : e.rangedAtk || e.lob ? "ranged"
   : null;
 
 // Standing orders the Covert can be given: each names ONE class of foe.
@@ -266,7 +266,7 @@ export const pickTarget = (g, t, st) => {
   for (const e of g.enemies) {
     if (e.dead || isRising(e, now) || (st.groundOnly && e.flying && !(st.scorchHaunts && e.haunts) && !(st.dtype === "phys" && lowShield(e)) && !(WX.fliersLow && WX.groundHitsLow))) continue;
     const d = Math.hypot(e.x - t.x, e.y - t.y);
-    if (d > st.range || d < min || !canSee(t, e)) continue;   // (canSee: fog and grave mist, weather.js)
+    if (d > st.range || d < min || !canSee(t, e, st.range)) continue;   // (canSee: fog and grave mist, weather.js)
     // shots already in the air will finish it: look past it, so a crowd
     // isn't met by six arrows into one goblin and none into the rest
     const sure = (e.incoming || 0) >= e.hp;

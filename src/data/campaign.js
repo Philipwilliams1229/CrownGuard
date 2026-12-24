@@ -13,14 +13,23 @@
 // starting a little deeper into the war than the last (the Greenwood runs
 // six and eight). Levels added to a chapter later take windows between their
 // neighbours', so the levels already played keep theirs.
+// The Greenwood's waves are written by hand, wave by wave (`waves` in the window,
+// waves-greenwood.js; owner, 2026-12-22): there `from` / `to` only say how tough
+// the bodies are and what a held wave pays.
 // The last level of a chapter always ends on the faction's boss wave.
 //
-// Each level's waypoint on the continent map (`pos`) and each chapter's
-// coastline (`region`) come from mapLayout.js; the Iron and Hollow chapters'
+// THE ORDER (owner, 2026-12-21, with the new continent; art/STORY.md): Greenwood, Rimewater,
+// Hollowfen, Iron Marches (it was Greenwood, Iron, Hollow, Rime), and the Iron and Rime levels
+// march in a new order inside their chapters. A level's place decides its window, its weather
+// and its sun; its board and its id never change, so what a save has won stays won
+// (`upgradeOrder` below carries an old save over).
+//
+// Each level's waypoint on the continent map (`pos`) comes from mapLayout.js; the Iron and Hollow chapters'
 // level lists live in levels-iron.js / levels-hollow.js, the four maps added
 // to the vale in 2026-10 have their realms in realms-greenwood.js.
 
-import { REGIONS, LEVEL_POS } from "./mapLayout.js";
+import { LEVEL_POS } from "./mapLayout.js";
+import { GREENWOOD_WAVES as GW } from "./waves-greenwood.js";
 import { IRON_LEVELS } from "./levels-iron.js";
 import { HOLLOW_LEVELS } from "./levels-hollow.js";
 import { RIME_LEVELS } from "./levels-rime.js";
@@ -34,7 +43,6 @@ export const CHAPTERS = [
     faction: "greenwood",
     color: "#7ba85e",
     colorDk: "#4e6b3c",
-    label: [88, 26],
     blurb: "Goblins out of the deep wood have come down into the farms.",
     // the vale runs north now too: the ridge, the deep wood and the burned
     // holt stand on the high ground above the Barrowfields
@@ -42,101 +50,97 @@ export const CHAPTERS = [
       // six twenty-wave levels to learn the vale...
       {
         id: "gw1", name: "The Vale Road", realm: "greenwood", short: "Vale Road",
-        window: { from: 1, to: 12, count: 20, finale: "muster" }, gold: 250,
+        window: { from: 1, to: 12, count: 20, waves: GW.gw1, tough: 1.6 }, gold: 250,
         blurb: "Goblin raiding parties on the country road — a flood of small blades, badly led. Hold the lane and learn the ground.",
       },
       {
         id: "gw2", name: "Thornbrook Ford", realm: "thornbrook", short: "Thornbrook",
-        window: { from: 2, to: 14, count: 20, finale: "muster" }, gold: 350,
+        window: { from: 2, to: 14, count: 20, waves: GW.gw2, tough: 1.35 }, gold: 350,
         blurb: "Wolves run ahead of the horde now, and fell bats ride over your knights' heads. The brook is the only thing here that stops for anyone.",
       },
       {
         id: "gullwick", name: "Gullwick Sands", realm: "gullwick", short: "Gullwick",
-        window: { from: 2, to: 14, count: 20, finale: "muster" }, gold: 380,
+        window: { from: 2, to: 14, count: 20, waves: GW.gullwick, tough: 1.15 }, gold: 380,
         blurb: "The vale's south shore. The road walks the strand with the sea at its back — every tower faces it from the dunes, and wolves come down the sand at a run.",
       },
       {
         id: "millrace", name: "Millrace", realm: "millrace",
-        window: { from: 3, to: 15, count: 20, finale: "muster" }, gold: 400,
+        window: { from: 3, to: 15, count: 20, waves: GW.millrace, tough: 1.25 }, gold: 400,
         blurb: "The Foxwater turns a mill below the mere. The road walks the mill island with water on both hands — every footing is a riverbank, and the bridges are the only way on.",
       },
       {
         id: "foxmere", name: "Foxmere", realm: "foxmere", labelAbove: true,
-        window: { from: 3, to: 16, count: 20, finale: "muster" }, gold: 400,
+        window: { from: 3, to: 16, count: 20, waves: GW.foxmere, tough: 1.15 }, gold: 400,
         blurb: "The road owes the mere a full circle, and the horde walks every step of it. Orcs in plate now — and the first shamans, chanting the warband whole.",
       },
       {
         id: "gw3", name: "Oakmere Hollow", realm: "oakmere", short: "Oakmere",
-        window: { from: 4, to: 17, count: 20, finale: "muster" }, gold: 540,
+        window: { from: 4, to: 17, count: 20, waves: GW.gw3, tough: 1.6 }, gold: 540,
         blurb: "Ironclads march with the orcs and boar riders flatten your line — then one night the wood empties all at once. Bring magic.",
       },
       {
         id: "bramblewick", name: "Bramblewick", realm: "bramblewick",
-        window: { from: 5, to: 20, count: 20, finale: "muster" }, gold: 560,
+        window: { from: 5, to: 20, count: 20, waves: GW.bramblewick, tough: 1.3 }, gold: 560,
         blurb: "Hedged fields around the old millpond. The road wanders every lane of the farm, and the horde has learned to come down all of it at once.",
       },
       // ...eight twenty-five-wave levels to hold it...
       {
         id: "gw4", name: "The Barrowfields", realm: "barrowfields", short: "Barrowfields",
         // the Troll Warlord's level (art/briefs/mini-bosses.md): he leads the last wave, Wren rides along
-        window: { from: 6, to: 23, count: 25, finale: "muster", push: 1.2, heroes: { n: 2, with: "wren" },
+        window: { from: 6, to: 23, count: 25, waves: GW.gw4, tough: 1.55, push: 1.2, heroes: { n: 2, with: "wren" },
           lieut: { type: "trollwarlord", guard: [["troll", 4, 1400]] } }, gold: 750,
         weather: { kind: "fog", strength: 0.9, back: true },
         blurb: "Trolls out of the mounds, shamans chanting the wounded whole. Kill the healers first, and save something heavy for the trolls.",
       },
       {
         id: "wolfrun", name: "Wolfrun Ford", realm: "wolfrun", short: "Wolfrun",
-        window: { from: 7, to: 25, count: 25, finale: "muster" }, gold: 800,
+        window: { from: 7, to: 25, count: 25, waves: GW.wolfrun, tough: 1.5 }, gold: 800,
         blurb: "Four bridges over one cold river, and a warchief's totem driving the party across all of them. The fords decide who holds the vale.",
       },
       {
         id: "thistlecrag", name: "Thistlecrag", realm: "thistlecrag", labelAbove: true,
-        window: { from: 7, to: 26, count: 25, finale: "muster" }, gold: 850,
-        blurb: "Grey crags on the north-west headland. The road climbs in long switchbacks with a ridge of rock between every lane — only its gaps watch two. The trolls don't mind the rocks.",
+        window: { from: 7, to: 26, count: 25, waves: GW.thistlecrag, tough: 1.45 }, gold: 850,
+        blurb: "Grey crags above the old wood. The road climbs in long switchbacks with a ridge of rock between every lane — only its gaps watch two. The trolls don't mind the rocks.",
       },
       {
         id: "kingstones", name: "The Kingstones", realm: "kingstones", short: "Kingstones",
-        window: { from: 8, to: 26, count: 25, finale: "muster" }, gold: 900,
+        window: { from: 8, to: 26, count: 25, waves: GW.kingstones, tough: 1.45 }, gold: 900,
         blurb: "A ring of standing stones on the high down, older than the crown. The road loops round it and crosses its own track — whoever holds the ring's heart sees the whole loop.",
       },
       {
         id: "ravenscar", name: "Ravenscar", realm: "ravenscar", labelAbove: true,
-        window: { from: 8, to: 27, count: 25, finale: "muster" }, gold: 1000,
+        window: { from: 8, to: 27, count: 25, waves: GW.ravenscar, tough: 1.35 }, gold: 1000,
         blurb: "The high ridge over the vale, boulders and ravens. The road climbs in long switchbacks — and every one of them is in bowshot of the next.",
       },
       {
         id: "blackbriar", name: "Blackbriar", realm: "blackbriar",
-        window: { from: 9, to: 29, count: 25, finale: "muster" }, gold: 850,
+        window: { from: 9, to: 29, count: 25, waves: GW.blackbriar, tough: 1.4 }, gold: 850,
         blurb: "The deep wood the goblins came out of. The road coils blind between the trunks; you will hear the trolls before you see them.",
       },
       {
         id: "cinderholt", name: "Cinderholt", realm: "cinderholt",
-        window: { from: 9, to: 31, count: 25,
-          // the last wave is the whole horde at once (owner, 2026-11-27: the generated
-          // one was a flight of bats and shamans, "super underwhelming"); swelled as usual
-          finale: [["wolf", 20, 320], ["goblin", 50, 260], ["orc", 20, 480], ["armored", 14, 650], ["troll", 8, 1300],
-            ["boarrider", 9, 700], ["hobgoblin", 2, 0], ["necro", 3, 0], ["shaman", 5, 4200], ["bat", 40, 280]] },
+        window: { from: 9, to: 31, count: 25, waves: GW.cinderholt, tough: 1.35 },
         gold: 900,
         blurb: "The horde fired this wood to smoke the vale out. Nothing stands but black trunks — nothing hides the road, and nothing hides the horde on it.",
       },
       // ...and the boss, thirty waves deep
       {
         id: "gw5", name: "The Goblin Warrens", realm: "warrens", short: "The Warrens",
-        window: { from: 11, to: 34, count: 30, boss: true, heroes: 3 }, gold: 1350,   // 1000 -> 1500 (owner, 2026-11-07), 1350 with three heroes (2026-12-11)
+        window: { from: 11, to: 34, count: 30, waves: GW.gw5, tough: 1.55, boss: true, heroes: 3 }, gold: 1350,   // 1000 -> 1500 (owner, 2026-11-07), 1350 with three heroes (2026-12-11)
         blurb: "The mouth of the burrow. Necromancers raise your kills against you — and the dragon is home.",
       },
     ],
   },
   {
-    id: "iron",
+    id: "rime",
     numeral: "II",
-    name: "The Iron Marches",
-    faction: "iron",
-    color: "#8496ac",
-    colorDk: "#56647a",
-    label: [302, 24],
-    blurb: "With the horde broken, the Iron Kingdom claims the vale. This time it is an army.",
-    levels: IRON_LEVELS,
+    name: "The Rimewater",
+    faction: "rime",
+    color: "#8fc4dc",
+    colorDk: "#4a7488",
+    blurb: "North of the vale lies a frozen sea, and the clans that sail it have heard the crown is weak. Their longships are already on the water.",
+    // the high snow country north and east of the vale, reached over the Ravenbeak
+    levels: RIME_LEVELS,
   },
   {
     id: "hollow",
@@ -145,23 +149,19 @@ export const CHAPTERS = [
     faction: "hollow",
     color: "#6a5a8c",
     colorDk: "#453a5e",
-    label: [120, -44],
-    blurb: "The war woke something under the fen. The drowned kingdom north of the Marches remembers it was a kingdom — and its dead want the crown back.",
-    // the great fen NORTH of the Iron Marches, across a narrow strait —
-    // the continent scrolls, so the war can march up the map as it grows
+    blurb: "The war woke something under the fen. The drowned kingdom across the Hoarfirth remembers it was a kingdom — and its dead want the crown back.",
+    // the great fen in the south-east, a boat's crossing from the Jarl's Ness
     levels: HOLLOW_LEVELS,
   },
   {
-    id: "rime",
+    id: "iron",
     numeral: "IV",
-    name: "The Rimewater",
-    faction: "rime",
-    color: "#8fc4dc",
-    colorDk: "#4a7488",
-    label: [140, -40],
-    blurb: "Beyond the fen lies a frozen sea, and the clans that sail it have heard the crown is weak. Their longships are already on the water.",
-    // north across the water from the Hollowfen (zone IV, 2026-10-04)
-    levels: RIME_LEVELS,
+    name: "The Iron Marches",
+    faction: "iron",
+    color: "#8496ac",
+    colorDk: "#56647a",
+    blurb: "The road turns inland at last, to the heart of the continent — and the Iron Kingdom holds every mile of it. This time it is an army.",
+    levels: IRON_LEVELS,
   },
 ];
 
@@ -169,7 +169,6 @@ export const CHAPTERS = [
 // the map layout joins the levels here, on the chapter's own level objects
 // too, since the map reads waypoints both through LEVELS and chapter.levels
 for (const ch of CHAPTERS) {
-  ch.region = REGIONS[ch.id];
   for (const lv of ch.levels) lv.pos = LEVEL_POS[lv.id] || null;
 }
 export const LEVELS = CHAPTERS.flatMap((ch, ci) =>
@@ -211,10 +210,37 @@ export const giftWords = (levelId) => CROWN_GIFTS[levelId] || CROWN_GIFTS[LEVELS
 
 const KEY = "crownguard.campaign.v1";
 
+// ---- a save from before the chapters changed places (2026-12-21) ----
+// Wins are kept by level id, so nothing won is lost. What the old ORDER had given is worked out
+// once, from the old order, and kept in the save beside the wins (`order: 2` says it is done):
+//   early   the levels already won then (they no longer teach the halls "before" them)
+//   halls   every hall already learned
+//   opened  the next level of any chapter already begun, and the level of a battle left unfinished,
+//           so nothing a player was in the middle of locks
+// A chapter not yet begun waits its new turn, and Continue goes to the first level not yet won.
+const ORDER_V = 2;
+const OLD_ORDER = ("gw1 gw2 gullwick millrace foxmere gw3 bramblewick gw4 wolfrun thistlecrag kingstones ravenscar blackbriar cinderholt gw5 " +
+  "ir1 muster ir2 brinewick ironmouth gallowscross ir3 kestrel ir4 coldwater crowstair wardenmoor blackcliff undercliff ir5 " +
+  "hl1 saltgrave hl2 bellmarsh stillmere lanternfen abbeymere hl3 drownholm barrowdowns hl4 reedmaze lichgate deadweir hl5 " +
+  "frostwake skerryway icefjord whalebone frostmere runestead wolfsound glacierfoot sealrocks saltreach bergwater drakesfell krakenfirth skaldhold jarlsfjord").split(" ");
+const OLD_UNLOCKS = { spiker: "gw1", catapult: "gullwick", support: "gw3", riverwatch: "gw4", trapsmith: "ravenscar", goldworks: "gw5",
+  falconry: "brinewick", assassin: "kestrel", gunpowder: "wardenmoor", sunforge: "hl1", band: "stillmere" };
+const list = (a) => (Array.isArray(a) ? a : []);
+export function upgradeOrder(raw, keptLevel = null) {
+  if (raw.order >= ORDER_V) return { order: raw.order, early: list(raw.early), halls: list(raw.halls), opened: list(raw.opened) };
+  const won = raw.cleared && typeof raw.cleared === "object" ? raw.cleared : {};
+  const early = OLD_ORDER.filter((id) => won[id]), last = OLD_ORDER.findLastIndex((id) => won[id]);
+  const halls = Object.keys(OLD_UNLOCKS).filter((k) => OLD_ORDER.indexOf(OLD_UNLOCKS[k]) <= last);
+  const opened = OLD_ORDER.filter((id, i) => !won[id] && ((i % 15 && won[OLD_ORDER[i - 1]]) || id === keptLevel));
+  return { order: ORDER_V, early, halls, opened };
+}
+const keptBattle = () => { try { return JSON.parse(localStorage.getItem("crownguard.checkpoint.v1") || "null")?.levelId || null; } catch { return null; } };
+
 export function loadProgress() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || "{}");
     return {
+      ...upgradeOrder(raw, keptBattle()),
       cleared: raw.cleared && typeof raw.cleared === "object" ? raw.cleared : {},
       // castle works: { crown: { archers: 2, ... }, free: { ... } } (older
       // saves kept one per chapter / free realm: loadCastle folds them in)
@@ -226,7 +252,7 @@ export function loadProgress() {
       treasury: Number.isFinite(raw.treasury) ? raw.treasury : 0,
     };
   } catch {
-    return { cleared: {}, castle: {}, heroes: {}, treasury: 0 };
+    return { order: ORDER_V, cleared: {}, castle: {}, heroes: {}, treasury: 0 };
   }
 }
 export function bankTreasury(amount) {
@@ -298,7 +324,7 @@ export function markCleared(levelId) {
 }
 
 export function resetProgress() {
-  const p = { cleared: {}, castle: {}, heroes: {}, treasury: 0 };
+  const p = { order: ORDER_V, cleared: {}, castle: {}, heroes: {}, treasury: 0 };
   save(p);
   clearCheckpoint();   // a battle left unfinished goes with the campaign
   return p;
@@ -328,9 +354,9 @@ export const TOWER_UNLOCKS = {
   trapsmith: "ravenscar", // 12  Trapsmith
   goldworks: "gw5",       // 15  Gold Works (owner, 2026-11-07: not before the
                           //     Greenwood is won; swapped with the Trapsmith)
-  falconry: "brinewick",  // 19  Falconry
-  assassin: "kestrel",    // 23  Assassin's Covert
-  gunpowder: "wardenmoor",// 27  Powder Works
+  falconry: "whalebone",  // 19  Falconry            (these three stood on Iron levels until the
+  assassin: "glacierfoot",// 23  Assassin's Covert    chapters changed places, 2026-12-21: the same
+  gunpowder: "bergwater", // 27  Powder Works         numbers on the road, now in the Rimewater)
   sunforge: "hl1",        // 31  Sunforge
   band: "stillmere",      // 35  King's Band (owner, 2026-11-18; it pays off beside dear halls)
 };
@@ -339,9 +365,10 @@ export const TOWER_UNLOCKS = {
 export const towerUnlocked = (kind, p) => {
   const need = TOWER_UNLOCKS[kind];
   if (!need) return true;
-  if (p?.cleared?.[need]) return true;
+  if (p?.cleared?.[need] || p?.halls?.includes(kind)) return true;
   const at = LEVELS.findIndex((l) => l.id === need);
-  return at >= 0 && LEVELS.some((l, i) => i > at && p?.cleared?.[l.id]);
+  // (a level won before the chapters changed places says nothing about the road now)
+  return at >= 0 && LEVELS.some((l, i) => i > at && p?.cleared?.[l.id] && !p.early?.includes(l.id));
 };
 // The tray's order: the starting halls first, then each in the order the
 // campaign teaches it (owner, 2026-11-25: the grid never reshuffles as halls
@@ -366,7 +393,7 @@ export function isUnlocked(levelId, p) {
   if (UNLOCK_ALL) return true;
   const i = LEVELS.findIndex((l) => l.id === levelId);
   if (i <= 0) return i === 0;
-  return !!p.cleared[levelId] || !!p.cleared[LEVELS[i - 1].id];
+  return !!p.cleared[levelId] || !!p.cleared[LEVELS[i - 1].id] || !!p.opened?.includes(levelId);
 }
 
 // Where "Continue" drops you: the first level not yet cleared, or the last

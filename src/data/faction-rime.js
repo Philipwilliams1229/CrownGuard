@@ -11,8 +11,8 @@
 // into FACTIONS (one line) and give it a real script.
 //
 // The full roster (enemies.js, "THE RIME CLANS"): thralls, huscarls, rime
-// seers, berserkers, wolf-riders (`rimerider`), skalds, frost giants, ice
-// drakes, the Rime Jarl (the boss, on his war-mammoth) and the sea monsters —
+// seers, berserkers, wolf-riders (`rimerider`), skalds, frost giants, frost
+// owls, the Rime Jarl (the boss, on his war-mammoth) and the sea monsters —
 // the sea serpent and the kraken — NEUTRAL hazards that strike friend and foe
 // near the water (engine/serpent.js), left out on a board with no water
 // (waves.js dryLand). Every one is cold-hardy (`frostProof`): the Frost
@@ -24,7 +24,7 @@ export const RIME = {
   tagColor: "#bfe4f2",
   preview: true,   // in Free Play's army list, never in "Every Army"
   blurb: "Raiders off the frozen sea: thralls in floods, mailed huscarls, seers who sing frost over your halls — and longships that beach behind your lines.",
-  types: ["thrall", "huscarl", "rimeseer", "berserker", "rimerider", "skald", "frostgiant", "icedrake", "seaserpent", "kraken", "rimejarl"],
+  types: ["thrall", "huscarl", "rimeseer", "berserker", "rimerider", "skald", "frostgiant", "frostowl", "seaserpent", "kraken", "rimejarl"],
   crowdScale: 0.6,
   // seers walk in the thick of the warband, as the goblins' shamans do; so do
   // skalds, whose chant should carry over the most raiders (waves.js gatherMore)
@@ -55,18 +55,18 @@ export const RIME = {
     [["thrall", 12, 480], ["rimerider", 5, 600]],
     [["huscarl", 4, 1200], ["thrall", 10, 480]],
     [["thrall", 16, 420], ["rimeseer", 1, 0]],
-    [["icedrake", 6, 550], ["seaserpent", 1, 0], ["thrall", 14, 420]],
+    [["frostowl", 6, 550], ["seaserpent", 1, 0], ["thrall", 14, 420]],
     // II. the clans gather
     [["huscarl", 6, 900], ["thrall", 12, 420], ["rimeseer", 1, 0], ["skald", 1, 0]],
     [["rimerider", 12, 420], ["berserker", 6, 600], ["thrall", 8, 420]],
     [["thrall", 22, 340], ["rimeseer", 2, 0], ["skald", 1, 0]],
-    [["huscarl", 8, 800], ["seaserpent", 1, 0], ["icedrake", 10, 400]],
+    [["huscarl", 8, 800], ["seaserpent", 1, 0], ["frostowl", 10, 400]],
     [["frostgiant", 2, 2400], ["thrall", 18, 360], ["rimeseer", 2, 0]],
     [["thrall", 20, 340], ["kraken", 1, 0], ["berserker", 8, 500]],
     // III. the war-host
     [["huscarl", 10, 700], ["seaserpent", 1, 0], ["thrall", 20, 320], ["rimeseer", 2, 0], ["skald", 1, 0]],
     [["frostgiant", 3, 2000], ["thrall", 26, 280], ["rimerider", 12, 340]],
-    [["huscarl", 12, 600], ["rimeseer", 3, 0], ["icedrake", 12, 320], ["berserker", 8, 500]],
+    [["huscarl", 12, 600], ["rimeseer", 3, 0], ["frostowl", 12, 320], ["berserker", 8, 500]],
     [["frostgiant", 3, 1800], ["seaserpent", 2, 7000], ["thrall", 30, 260], ["huscarl", 8, 700]],
     [["huscarl", 12, 560], ["kraken", 1, 0], ["rimerider", 14, 320], ["rimeseer", 2, 0], ["skald", 1, 0]],
     [["frostgiant", 4, 1600], ["thrall", 34, 240], ["huscarl", 12, 560], ["rimeseer", 3, 0], ["berserker", 10, 450], ["skald", 2, 0]],
@@ -74,7 +74,7 @@ export const RIME = {
   roster: [
     { type: "thrall", cost: 1, gap: 420 },
     { type: "rimerider", cost: 1.5, gap: 380 },
-    { type: "icedrake", cost: 1.2, gap: 360 },
+    { type: "frostowl", cost: 1.2, gap: 360 },
     { type: "berserker", cost: 2, gap: 520 },
     { type: "huscarl", cost: 4, gap: 800 },
     { type: "skald", cost: 8, gap: 3000, cap: 2 },

@@ -3,27 +3,65 @@
  "note": "Game clips for the Iron Marches army (scripts/build-pixellab-hero.mjs --manifest). walk = the side view (mirrored facing left), front = south, back = north.",
  "clips": {
   "walk": {
-   "dir": "walk/south-east",
+   "dir": "pl/C/walk/south-east",
    "ms": 900,
-   "anchor": "cycle"
+   "anchor": "cycle",
+   "ox": 51.57,
+   "oy": 92
   },
   "front": {
-   "dir": "walk/south",
+   "dir": "pl/C/walk/south",
    "ms": 900,
-   "anchor": "mass"
+   "anchor": "mass",
+   "ox": 52.42,
+   "oy": 90
   },
   "back": {
-   "dir": "walk/north",
+   "dir": "pl/C/walk/north",
    "ms": 900,
-   "anchor": "mass"
+   "anchor": "mass",
+   "ox": 57.52,
+   "oy": 87
   },
   "attack": {
-   "dir": "attack/south-east",
+   "dir": "pl/C/attack/south-east",
    "ms": 900
   },
   "ward": {
-   "dir": "ward/south-east",
+   "dir": "pl/C/ward2/south-east",
    "ms": 1300
+  },
+  "ward_front": {
+   "dir": "pl/C/ward2/south",
+   "ms": 1300,
+   "anchor": "cycle",
+   "ox": 52.42,
+   "oy": 122
+  },
+  "ward_back": {
+   "dir": "pl/C/ward2/north",
+   "ms": 1300,
+   "anchor": "cycle",
+   "ox": 57.52,
+   "oy": 119
+  },
+  "wardWalk": {
+   "dir": "pl/C/wardWalk/south-east",
+   "ms": 1300,
+   "ox": 51.57,
+   "oy": 92
+  },
+  "wardWalk_front": {
+   "dir": "pl/C/wardWalk/south",
+   "ms": 1300,
+   "ox": 52.42,
+   "oy": 122
+  },
+  "wardWalk_back": {
+   "dir": "pl/C/wardWalk/north",
+   "ms": 1300,
+   "ox": 57.52,
+   "oy": 119
   }
  }
 }

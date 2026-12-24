@@ -61,6 +61,7 @@ export const isBuilt = (t, g) => !(t.readyAt > g.time);
 const SOLDIER_HALLS = new Set(["knight", "assassin", "riverwatch"]);
 // a hall the storm's lightning has struck and stunned (its soldiers' halls
 // are only marked, never stunned); the painters freeze it (draw.js)
+export const takesShock = (t) => !SOLDIER_HALLS.has(t.kind);
 export const shocked = (t) => t.shockLeft > 0 && !SOLDIER_HALLS.has(t.kind);
 export const fights = (t, g) => !(t.readyAt > g.time) && !(t.iceLeft > 0) && !(t.fireLeft > 0) && !(t.downLeft > 0)
   && !shocked(t);

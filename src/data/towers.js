@@ -1,5 +1,7 @@
 // ============ TOWERS ============
 // Every tower's cost, per-level stats, and its permanent evolution branches.
+// Prices (owner, 2026-12-22: "some upgrades are cheaper than the base tower, and that feels wrong"): level 2 costs
+// 1.2 x the hall, level 3 1.8 x, rounded to 5 (they were 0.6-1.1 x and 1.2-1.9 x). Judge a change with scripts/player.
 // Path and final-form desc: 100 characters at most — the upgrade card shows it whole.
 
 export const TOWERS = {
@@ -8,8 +10,8 @@ export const TOWERS = {
     blurb: "Quick arrows. Each recruit on the platform looses their own shaft.",
     levels: [
       { dmg: 17, rate: 750, range: 98 },
-      { dmg: 30, rate: 700, range: 105, cost: 80, label: "Twin Archers" },
-      { dmg: 46, rate: 650, range: 112, cost: 140, label: "Archer Trio" },
+      { dmg: 30, rate: 700, range: 105, cost: 120, label: "Twin Archers" },
+      { dmg: 46, rate: 650, range: 112, cost: 180, label: "Archer Trio" },
     ],
     branches: {
       a: {
@@ -33,7 +35,7 @@ export const TOWERS = {
     blurb: "A knight marches out to hold an enemy in melee. Upgrades add more swords.",
     levels: [
       { dmg: 16, rate: 800, range: 52, hp: 110, count: 1 },
-      { dmg: 21, rate: 760, range: 56, hp: 150, count: 2, cost: 90, label: "Second Sword" },
+      { dmg: 21, rate: 760, range: 56, hp: 150, count: 2, cost: 95, label: "Second Sword" },
       { dmg: 28, rate: 720, range: 60, hp: 200, count: 3, cost: 150, label: "Shield Brothers" },
     ],
     branches: {
@@ -60,8 +62,8 @@ export const TOWERS = {
     blurb: "Arcane blasts splash in an area — strongest at the blast's heart — and ignore armor.",
     levels: [
       { dmg: 20, rate: 1300, range: 90, splash: 28 },
-      { dmg: 34, rate: 1250, range: 96, splash: 30, cost: 100, label: "Adept Circle" },
-      { dmg: 52, rate: 1200, range: 102, splash: 33, cost: 170, label: "High Sorcery" },
+      { dmg: 34, rate: 1250, range: 96, splash: 30, cost: 170, label: "Adept Circle" },
+      { dmg: 52, rate: 1200, range: 102, splash: 33, cost: 250, label: "High Sorcery" },
     ],
     branches: {
       a: {
@@ -90,8 +92,8 @@ export const TOWERS = {
     blurb: "Lobs boulders in a high arc — heavy splash at long range, but blind up close and to anything that flies. At level three it chooses: keep throwing things UP, or start rolling them ALONG.",
     levels: [
       { dmg: 36, rate: 3250, range: 142, minRange: 52, splash: 44 },
-      { dmg: 58, rate: 3125, range: 154, minRange: 52, splash: 48, cost: 110, label: "Reinforced Arm" },
-      { dmg: 84, rate: 3000, range: 165, minRange: 52, splash: 53, cost: 185, label: "Master Engineers" },
+      { dmg: 58, rate: 3125, range: 154, minRange: 52, splash: 48, cost: 145, label: "Reinforced Arm" },
+      { dmg: 84, rate: 3000, range: 165, minRange: 52, splash: 53, cost: 215, label: "Master Engineers" },
     ],
     // TREBUCHET LINE 2026-11-30 (owner: "much longer reload, like half. Theres like no tradeoff for his
     // huge range. lets widen his dead zone too"): every reload x2 (4200/4400/4200 -> 8400/8800/8400 ms)
@@ -126,8 +128,8 @@ export const TOWERS = {
     blurb: "A spinning wheel that flings spikes in EVERY direction. Blind beyond arm's reach, and to anything that flies — deadly on corners and doubled-back road.",
     levels: [
       { dmg: 10, rate: 900, range: 53, spikes: 6 },
-      { dmg: 14, rate: 820, range: 57, spikes: 8, cost: 90, label: "Whetted Steel" },
-      { dmg: 21, rate: 740, range: 61, spikes: 10, spikePierce: 2, cost: 160, label: "Twin Rims" },
+      { dmg: 14, rate: 820, range: 57, spikes: 8, cost: 130, label: "Whetted Steel" },
+      { dmg: 21, rate: 740, range: 61, spikes: 10, spikePierce: 2, cost: 200, label: "Twin Rims" },
     ],
     branches: {
       a: {
@@ -151,8 +153,8 @@ export const TOWERS = {
     blurb: "Mints gold instead of arrows: a payout every wave it stands. Greed early, or guns early — you can't have both.",
     levels: [
       { income: 10, range: 0, rate: 0 },
-      { income: 25, range: 0, rate: 0, cost: 80, label: "Second Furnace" },
-      { income: 50, range: 0, rate: 0, cost: 140, label: "Master Minters" },
+      { income: 25, range: 0, rate: 0, cost: 145, label: "Second Furnace" },
+      { income: 50, range: 0, rate: 0, cost: 215, label: "Master Minters" },
     ],
     branches: {
       a: {
@@ -183,8 +185,8 @@ export const TOWERS = {
     blurb: "Arms the ROAD itself. Spike strips that stay down and stab every foe who walks over them, until worn out.",
     levels: [
       { trapDmg: 14, trapHits: 5, maxCharges: 10, chargeEvery: 2600, range: 112, slow: 0.3, slowDur: 1400, rate: 0, trapKind: "spike" },
-      { trapDmg: 18, trapHits: 10, maxCharges: 10, chargeEvery: 2200, range: 124, slow: 0.32, slowDur: 1500, rate: 0, cost: 90, label: "Sharper Springs", trapKind: "spike" },
-      { trapDmg: 24, trapHits: 10, maxCharges: 15, chargeEvery: 1900, range: 135, slow: 0.35, slowDur: 1600, rate: 0, cost: 150, label: "Double Stockpile", trapKind: "spike" },
+      { trapDmg: 18, trapHits: 10, maxCharges: 10, chargeEvery: 2200, range: 124, slow: 0.32, slowDur: 1500, rate: 0, cost: 130, label: "Sharper Springs", trapKind: "spike" },
+      { trapDmg: 24, trapHits: 10, maxCharges: 15, chargeEvery: 1900, range: 135, slow: 0.35, slowDur: 1600, rate: 0, cost: 200, label: "Double Stockpile", trapKind: "spike" },
     ],
     branches: {
       a: {
@@ -208,8 +210,8 @@ export const TOWERS = {
     blurb: "A falcon a level, each on its own orders: double talons against fliers, and every strike MARKS its prey to take more from all your towers. A bird hunts the foe it marked anywhere on the field until it falls.",
     levels: [
       { dmg: 26, rate: 1400, range: 112, airMult: 2, mark: 0.2, markDur: 2500 },
-      { dmg: 42, rate: 1350, range: 120, airMult: 2, mark: 0.2, markDur: 2500, cost: 90, label: "Second Falcon" },
-      { dmg: 62, rate: 1300, range: 128, airMult: 2, mark: 0.25, markDur: 3000, cost: 160, label: "Third Falcon" },
+      { dmg: 42, rate: 1350, range: 120, airMult: 2, mark: 0.2, markDur: 2500, cost: 155, label: "Second Falcon" },
+      { dmg: 62, rate: 1300, range: 128, airMult: 2, mark: 0.25, markDur: 3000, cost: 235, label: "Third Falcon" },
     ],
     branches: {
       a: {
@@ -238,8 +240,8 @@ export const TOWERS = {
     // more shrapnel"). All of it physical: a shield pip swallows a shard.
     levels: [
       { dmg: 44, rate: 2400, range: 69, frags: 4, fragDmg: 26, fragReach: 40, mDmg: 58, mRate: 2900, mRange: 126, count: 2 },
-      { dmg: 70, rate: 2300, range: 75, frags: 5, fragDmg: 38, fragReach: 42, mDmg: 92, mRate: 2800, mRange: 135, count: 2, cost: 110, label: "Better Powder" },
-      { dmg: 100, rate: 2200, range: 81, frags: 7, fragDmg: 50, fragReach: 44, mDmg: 138, mRate: 2700, mRange: 144, count: 2, cost: 185, label: "The Powder Works" },
+      { dmg: 70, rate: 2300, range: 75, frags: 5, fragDmg: 38, fragReach: 42, mDmg: 92, mRate: 2800, mRange: 135, count: 2, cost: 175, label: "Better Powder" },
+      { dmg: 100, rate: 2200, range: 81, frags: 7, fragDmg: 50, fragReach: 44, mDmg: 138, mRate: 2700, mRange: 144, count: 2, cost: 260, label: "The Powder Works" },
     ],
     // Neither path picks one man over the other: both weapons grow on both,
     // and each path is a way of working together. The Bombard Yard's charges
@@ -281,8 +283,8 @@ export const TOWERS = {
     blurb: "A DOCK — the only hall that stands on the water, and only at its edge: moor it on the bank of a river, pond or mere. Its skiffs row a third of the board's width of water, carrying muskets to stretches of bank no tower can reach, and at fliers overhead.",
     levels: [
       { dmg: 30, rate: 950, range: 103, hitsAir: true, hp: 130, count: 1, rowSpeed: 74 },
-      { dmg: 40, rate: 900, range: 111, hitsAir: true, hp: 165, count: 2, rowSpeed: 78, cost: 100, label: "Second Skiff" },
-      { dmg: 56, rate: 860, range: 120, hitsAir: true, hp: 210, count: 2, rowSpeed: 82, cost: 170, label: "The River Watch" },
+      { dmg: 40, rate: 900, range: 111, hitsAir: true, hp: 165, count: 2, rowSpeed: 78, cost: 155, label: "Second Skiff" },
+      { dmg: 56, rate: 860, range: 120, hitsAir: true, hp: 210, count: 2, rowSpeed: 82, cost: 235, label: "The River Watch" },
     ],
     branches: {
       a: {
@@ -307,8 +309,8 @@ export const TOWERS = {
     blurb: "Sends BLADES out from the tent, as far as its reach. They hold no ground — the column walks right past them — their knives slip under shields, and they kill by standing order: healers, bell-ringers, banner-lords, whoever you name.",
     levels: [
       { dmg: 53, rate: 1391, range: 90, hp: 70, count: 1, unitSpeed: 118, preyMult: 1.5 },
-      { dmg: 60, rate: 1357, range: 98, hp: 90, count: 2, unitSpeed: 122, preyMult: 1.5, cost: 100, label: "Second Blade" },
-      { dmg: 87, rate: 1322, range: 105, hp: 115, count: 2, unitSpeed: 126, preyMult: 1.75, cost: 170, label: "Master of the Order" },
+      { dmg: 60, rate: 1357, range: 98, hp: 90, count: 2, unitSpeed: 122, preyMult: 1.5, cost: 170, label: "Second Blade" },
+      { dmg: 87, rate: 1322, range: 105, hp: 115, count: 2, unitSpeed: 126, preyMult: 1.75, cost: 250, label: "Master of the Order" },
     ],
     branches: {
       a: {
@@ -332,8 +334,8 @@ export const TOWERS = {
     blurb: "A captive shard of sun that holds ONE foe in its beam — and the longer it holds, the hotter it burns. Melts champions; ignores crowds.",
     levels: [
       { dps: 26, range: 75, rampMax: 3, rampTime: 3500, rate: 0 },
-      { dps: 42, range: 81, rampMax: 3, rampTime: 3200, rate: 0, cost: 110, label: "Focused Array" },
-      { dps: 62, range: 87, rampMax: 3.5, rampTime: 3000, rate: 0, cost: 185, label: "Perfect Facets" },
+      { dps: 42, range: 81, rampMax: 3, rampTime: 3200, rate: 0, cost: 180, label: "Focused Array" },
+      { dps: 62, range: 87, rampMax: 3.5, rampTime: 3000, rate: 0, cost: 270, label: "Perfect Facets" },
     ],
     branches: {
       a: {
@@ -358,8 +360,8 @@ export const TOWERS = {
     blurb: "A frost-touched mage on an altar — biting cold slows every enemy in the aura.",
     levels: [
       { slow: 0.15, range: 75, rate: 0 },
-      { slow: 0.2, range: 82, rate: 0, cost: 80, label: "Deepening Chill" },
-      { slow: 0.25, range: 90, rate: 0, cost: 140, label: "Heart of Winter" },
+      { slow: 0.2, range: 82, rate: 0, cost: 130, label: "Deepening Chill" },
+      { slow: 0.25, range: 90, rate: 0, cost: 200, label: "Heart of Winter" },
     ],
     branches: {
       a: {
@@ -385,8 +387,8 @@ export const TOWERS = {
     blurb: "The King's musicians never draw a blade: every hall in earshot works faster to the beat.",
     levels: [
       { tempo: 0.1, range: 60, rate: 0 },
-      { tempo: 0.14, range: 66, rate: 0, cost: 100, label: "Fife and Drum" },
-      { tempo: 0.18, range: 72, rate: 0, cost: 170, label: "Full Company" },
+      { tempo: 0.14, range: 66, rate: 0, cost: 170, label: "Fife and Drum" },
+      { tempo: 0.18, range: 72, rate: 0, cost: 250, label: "Full Company" },
     ],
     branches: {
       a: {

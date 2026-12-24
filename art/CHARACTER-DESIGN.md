@@ -245,8 +245,11 @@ grown: "that horse is too big"), measured against the old figure's height:
 | Soldier, militia, crews, man-sized foes (levy, risen, thrall) | ~44 | ~39-40 body: same five heads, a slightly smaller grid |
 | Small foes (goblin) | ~30 | ~26-28: FEWER heads tall (a bigger head on a short body), not a shrunken man |
 | Heavies (orc, sergeant, huscarl) | 55-65 | hero height, wider |
-| Giants and bosses (troll, frost giant, Marshal, Hollow King) | 90-110 | "few big pixels" still: bigger shapes, the SAME 1-px line and three tones, more plates, not more noise |
+| Giants and bosses (troll, frost giant, Hollow King; the Marshal is a man: 1.5 x Aldric, ~90) | 90-110 | "few big pixels" still: bigger shapes, the SAME 1-px line and three tones, more plates, not more noise |
 | Mounted, beasts, fliers | as today | as today; the rider at a soldier's size |
+
+**Foes redone with PixelLab follow the newer ladder in `art/briefs/pixellab-hordes.md`** ("BIG foes are BIG", owner,
+2026-12-23: giants stand well over the heroes).
 
 Line stays 1 px and tones stay three at EVERY size: a small figure simply has fewer parts.
 

@@ -51,7 +51,7 @@ const CREW_NAME = { riverwatch: "Skiff", falconry: "Falcon", assassin: "Blade", 
 // a crew whose members are told apart by trade, not number: [short label, full name]
 const CREW_LABELS = { gunpowder: [["Bombs", "The bombardier"], ["Musket", "The musketeer"]] };
 import {
-  towerNear, buildableAt, atHallCap, placeTower, upgradeTower, branchTower, ascendTower, sellTower,
+  towerNear, buildableAt, atHallCap, placeTower, upgradeTower, branchTower, ascendTower, sellTower, goldHome,
   startWave, restartWave, takeSnapshot, masterPlan, masterPlans, placeMasterTower, MASTER_MIN, buyCastleWork, raiseCastleWork, nextCastleWork, lowerAllWorks, callMilitia, placeBarricade, fieldHero, heroBand, heroBands, snapHeroes, heroAbilityState, fireHeroAbility, canSwapHero, swapHero,
 } from "./engine/actions.js";
 import { updateGame } from "./engine/update.js";
@@ -62,6 +62,7 @@ import EnemyIcon from "./ui/EnemyIcon.jsx";
 import EnemyTooltip from "./ui/EnemyTooltip.jsx";
 import useTap from "./ui/useTap.js";
 import HomeScreen from "./ui/HomeScreen.jsx";
+import { readyWin } from "./ui/worldMap.js";
 import CampaignMap from "./ui/CampaignMap.jsx";
 import WarRoom from "./ui/WarRoom.jsx";
 import FieldGuide, { describe } from "./ui/FieldGuide.jsx";
@@ -195,6 +196,7 @@ export default function Crownguard() {
     return () => clearTimeout(t);
   }, [armed]);
   const [banked, setBanked] = useState(0);   // gold carried home from the last won level
+  const [leftBehind, setLeftBehind] = useState(0);   // ...and what its last wave's hall sales left on the field
   const [gift, setGift] = useState(0);       // the crown's gift for a first win of the first level (FIRST_WIN_GIFT)
   // which hero rides with the crown; chosen in the pause menu, kept in the browser
   const [heroKey, setHeroKey] = useState(() => { try { return HEROES[localStorage.getItem("crownguard.hero")] ? localStorage.getItem("crownguard.hero") : "aldric"; } catch { return "aldric"; } });
@@ -646,13 +648,14 @@ export default function Crownguard() {
     if (g) g.run = { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 };
     setProfile(loadProfile());
     if (won) markCleared(levelId);
+    if (first) readyWin(levelId, loadProgress());   // the map's painting of it, ahead of time
     payHero();
     // the gold left in the purse goes home to the crown's treasury
     // (the first win of the campaign's first level, and of the Goblin Warrens, brings a gift: CROWN_GIFTS, data/campaign.js)
     if (won && g) {
-      const carried = Math.floor(g.gold);
+      const carried = goldHome(g);   // (not the gold of halls sold in the last wave)
       const bonus = firstWinGift(levelId, first);
-      setBanked(carried); setGift(bonus); setProgress(bankTreasury(carried + bonus));
+      setBanked(carried); setLeftBehind(Math.max(0, Math.floor(g.gold) - carried)); setGift(bonus); setProgress(bankTreasury(carried + bonus));
     } else setGift(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ui.result, mode, levelId]);
@@ -2028,11 +2031,12 @@ export default function Crownguard() {
                     </div>
                   ))}
 
-                  {campaign && won && banked > 0 && (
+                  {campaign && won && (banked > 0 || leftBehind > 0) && (
                     <div className="cg-well" style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", fontSize: 10.5, textAlign: "left", lineHeight: 1.4 }}>
                       <CoinIcon size={22} />
                       <span><b className="cg-num" style={{ fontSize: 15, color: "var(--gold-lt)", textShadow: "1px 1px 0 var(--ink)" }}>{banked.toLocaleString("en-US")}</b> gold to the treasury<br />
-                        <span style={{ color: "var(--muted)" }}>{(progress.treasury || 0).toLocaleString("en-US")} banked</span></span>
+                        <span style={{ color: "var(--muted)" }}>{(progress.treasury || 0).toLocaleString("en-US")} banked</span>
+                        {leftBehind > 0 && <><br /><span style={{ color: "var(--muted)" }}>{leftBehind.toLocaleString("en-US")} from halls sold in the last wave stayed behind</span></>}</span>
                     </div>
                   )}
                   {campaign && won && gift > 0 && (
@@ -2157,8 +2161,8 @@ export default function Crownguard() {
                   </span>
                   {lead.length > 0 && (
                     <span style={{ display: "flex", gap: 3 }}>
-                      {lead.map(({ type, count }) => (
-                        <span key={type} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                      {lead.map(({ type, count, sea }) => (
+                        <span key={type + (sea ? ":sea" : "")} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                           <span className="cg-well" style={{ width: 30, height: 28, display: "flex", alignItems: "center", justifyContent: "center", background: ENEMIES[type].boss ? "#e8b0a0" : "var(--parch)", boxShadow: "inset 2px 2px 0 var(--parch-dk)" }}>
                             <EnemyIcon type={type} box={23} />
                           </span>

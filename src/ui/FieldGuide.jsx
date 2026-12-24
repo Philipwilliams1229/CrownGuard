@@ -258,6 +258,7 @@ function EnemyDetail({ type }) {
         <Row label="Speed">{e.speed}</Row>
         <Row label="Armor">{e.armor > 0 ? `${Math.round(e.armor * 100)}% physical` : "none"}</Row>
         {e.mres > 0 ? <Row label="Magic resist">{Math.round(e.mres * 100)}%</Row> : e.mres < 0 ? <Row label="Weak to magic">+{Math.round(-e.mres * 100)}%</Row> : null}
+        {e.fireBane > 1 ? <Row label="Weak to fire">+{Math.round((e.fireBane - 1) * 100)}%</Row> : null}
         {e.trapBane ? <Row label="Weak to traps">through armor, +{Math.round((e.trapBane - 1) * 100)}%</Row> : null}
         {e.guard ? <Row label="Shield">swallows {e.guard} physical blow{e.guard > 1 ? "s" : ""}; magic and fire can't pass it</Row> : null}
         {e.regen ? <Row label="Regeneration">{e.regen}/s</Row> : null}
@@ -267,13 +268,21 @@ function EnemyDetail({ type }) {
         {e.trample ? <Row label="Tramples">{e.trample} blocker{e.trample > 1 ? "s" : ""}</Row> : null}
         {e.flying ? <Row label="Flying">knights can't block</Row> : null}
         {e.crush ? <Row label="Vs. knights">{e.crushDmg ? `tramples for ${e.crushDmg}, throws aside` : "crushes them"}</Row> : e.atk > 0 ? <Row label="Vs. knights">{e.atk} damage</Row> : null}
+        {e.haul ? <Row label="Harpoon">drags a soldier {e.haul.pull} toward him, who lets go of whoever he held</Row> : null}
+        {e.blubber ? <Row label="Blubber">blasts and shards do {Math.round(e.blubber * 100)}% unless aimed at it</Row> : null}
+        {e.faint ? <Row label="Hard to see">halls spot it at {Math.round(e.faint * 100)}% of their reach</Row> : null}
+        {e.airline ? <Row label="Its way in">straight to the gate, off the road</Row> : null}
         {e.rangedAtk ? <Row label="Shoots knights">{e.rangedAtk} at {e.rangedRange} range</Row> : null}
         {e.heal ? <Row label="Heals warband">{e.heal} per chant</Row> : null}
+        {e.healPct ? <Row label="Heals allies">{Math.round(e.healPct * 100)}% of their health every {(e.healEvery / 1000).toFixed(1)}s, within {e.healRange}</Row> : null}
         {e.wardHits ? <Row label="Wards allies">{e.wardStep ? `+${e.wardStep} shield every ${(e.wardEvery / 1000).toFixed(1)}s, up to ${e.wardHits}, within ${e.wardRange}` : <>{e.wardHits} blow{e.wardHits > 1 ? "s" : ""} each, within {e.wardRange} / {(e.wardEvery / 1000).toFixed(1)}s</>}</Row> : null}
         {e.bannerRange ? <Row label="Banner">+{Math.round(e.bannerSpeed * 100)}% speed, +{Math.round(e.bannerArmor * 100)}% armor</Row> : null}
         {e.summonEvery ? <Row label="Summons">{e.summonCount} {ENEMIES[e.summonType]?.name || e.summonType}{e.summonCount > 1 ? "s" : ""} / {(e.summonEvery / 1000).toFixed(1)}s</Row> : null}
         {e.splitInto ? <Row label="On death">{e.splitDrop ? "drops" : "splits into"} {e.splitInto[1] > 1 ? `${e.splitInto[1]} ` : "its "}{ENEMIES[e.splitInto[0]]?.name || e.splitInto[0]}{e.splitInto[1] > 1 ? "s" : ""}</Row> : null}
         {e.reassemble ? <Row label="On death">{RISE_ONLY_IN_MOON ? "under a blood moon, " : ""}gets back up once at {Math.round(e.reassemble * 100)}% health, unless magic or holy</Row> : null}
+        {e.setRange ? <Row label="Sets bones">Risen felled within {e.setRange} get back up once at any hour ({Math.round(e.setMoon * 100)}% health under a blood moon), unless magic or holy</Row> : null}
+        {e.lob ? <Row label="Lobs bombs">silences a hall within {e.lob.range} for {(e.lob.shock / 1000).toFixed(1)}s / {(e.lob.every / 1000).toFixed(0)}s</Row> : null}
+        {e.wailEvery ? <Row label="Wails">soldiers within {e.wailRange} let go and back away {(e.wailCow / 1000).toFixed(1)}s / {(e.wailEvery / 1000).toFixed(0)}s; holy men stand fast</Row> : null}
         {e.slam ? <Row label="Ground slam">{e.slam.dmg} to soldiers within {e.slam.r}, knocked flat {(e.slam.down / 1000).toFixed(1)}s / {(e.slam.every / 1000).toFixed(0)}s</Row> : null}
         {e.hurl ? <Row label={e.hurl.fx === "dive" ? "Dives on halls" : "Hurls at halls"}>stuns one {(e.hurl.shock / 1000).toFixed(1)}s, within {e.hurl.range} / {(e.hurl.every / 1000).toFixed(0)}s</Row> : null}
         {e.drain ? <Row label="Life drain">heals {Math.round(e.drain * 100)}% of the harm its blows do</Row> : null}
@@ -461,7 +470,7 @@ export default function FieldGuide({ onClose, start = null }) {
             <div key={f.id}>
               <div style={i === 0 ? { marginTop: -16 } : null}><Heading>{f.name.toUpperCase()}</Heading></div>
               <div style={grid}>
-                {[...f.types, ...Object.keys(ENEMIES).filter((k) => ENEMIES[k].lieutenant && ENEMIES[k].faction === f.id && !f.types.includes(k))].map((k) =>
+                {[...f.types, ...Object.keys(ENEMIES).filter((k) => (ENEMIES[k].lieutenant || ENEMIES[k].written) && ENEMIES[k].faction === f.id && !f.types.includes(k))].map((k) =>
                   tile(k, ENEMIES[k].name, <EnemyIcon type={k} box={44} />, () => open("enemies", k)))}
               </div>
             </div>

@@ -1,0 +1,82 @@
+{
+ "base": "art/hordes/greenwood/frames/slinger",
+ "note": "Game clips for the Greenwood horde (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north. attack keeps the walk's own anchor (same canvas).",
+ "clips": {
+  "walk": {
+   "dir": "walk/south-east",
+   "ms": 1000,
+   "anchor": "cycle"
+  },
+  "front": {
+   "dir": "walk/south",
+   "ms": 1000,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "walk/north",
+   "ms": 1000,
+   "anchor": "mass",
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "attack": {
+   "dir": "attack/south-east",
+   "ms": 1600,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "ox": 40,
+   "oy": 63
+  },
+  "shootFront": {
+   "dir": "attack/south",
+   "ms": 1600,
+   "ox": 36.72,
+   "oy": 63
+  },
+  "shootBack": {
+   "dir": "attack/north",
+   "ms": 1600,
+   "ox": 35.47,
+   "oy": 59
+  },
+  "shootWalk": {
+   "dir": "shootWalk/south-east",
+   "ms": 1600,
+   "ox": 41.12,
+   "oy": 64
+  },
+  "shootWalk_front": {
+   "dir": "shootWalk/south",
+   "ms": 1600,
+   "ox": 36.72,
+   "oy": 65
+  },
+  "shootWalk_back": {
+   "dir": "shootWalk/north",
+   "ms": 1600,
+   "ox": 35.47,
+   "oy": 61
+  }
+ }
+}

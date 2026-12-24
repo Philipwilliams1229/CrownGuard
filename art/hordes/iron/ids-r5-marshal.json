@@ -1,0 +1,176 @@
+{
+ "_note": "Lord Marshal, round 5 first look. Style image for all: upload:804eb150-d80d-49e0-aab8-7677728f34da (levy-A). Size rule from the owner mid-pass: the man 100-115 px tall. 74 generations in all. Round B2 (owner's pick B, 1.5x Aldric): 12 more, 86 in all. B4 + character: 10 more, 96 in all.",
+ "marshal-A": {
+  "character_id": "929e46ac-5355-4e58-abc4-b438a2f3f147",
+  "canvas": [
+   192,
+   192
+  ],
+  "height_total": 134,
+  "height_man": 113,
+  "height_to_helm": 102,
+  "cost": 11,
+  "fix": "free script: a pale grey cape on his back recoloured to his own oxblood ramp (marshal-A-nofix.png = without), then army.py",
+  "prompt": "Lord Marshal, towering giant knight, dark grey plate, big layered pauldrons, brass edging, closed great helm T-slit, tall white plume, oxblood surcoat dagged brass hem, broad longsword in near right fist, tall banner pole in far left hand, oxblood square banner with grey tower above and behind his head, long legs, fills the canvas height, facing south-east"
+ },
+ "marshal-B": {
+  "character_id": "2f38046e-3498-494c-83e1-fb2f64a7571f",
+  "canvas": [
+   208,
+   208
+  ],
+  "height_total": 170,
+  "height_man": 116,
+  "cost": 12,
+  "fix": "inpaint_image_pro_flash (6) rect x48 y100 w40 h64: the near arm gripping a flanged mace whose head hangs by his knee (raw had no visible weapon; marshal-B-fix-raw.png); then a free script turned the slate-blue steel neutral grey, then army.py. marshal-B-nofix.png = the raw, greyed, no mace",
+  "prompt": "usurper king Lord Marshal, towering giant knight, dark grey plate, brass edging, closed great helm T-slit with a spiked brass crown worked in, long oxblood cloak, oxblood surcoat brass hem, heavy flanged mace in near right fist held out, war-standard fixed at his back with a narrow oxblood banner and grey tower high above his head, only red, steel and brass, facing south-east"
+ },
+ "tries": {
+  "A-try1-104": {
+   "character_id": "4b348006-3adf-4904-84c6-de0ea429aa9d",
+   "canvas": 104,
+   "height_total": 95,
+   "height_man": 77,
+   "cost": 8,
+   "note": "hero size, before the size rule"
+  },
+  "B-try1-104": {
+   "character_id": "c4723057-6ed1-4e9d-8fd9-5e96c444471c",
+   "canvas": 104,
+   "height_total": 97,
+   "cost": 8,
+   "note": "hero size, before the size rule"
+  },
+  "A-try2-148": {
+   "character_id": "81c17184-84ed-478b-a670-ea7f5f085d66",
+   "canvas": 148,
+   "height_total": 102,
+   "cost": 9,
+   "note": "came out squat, man ~75"
+  },
+  "B-try2-148": {
+   "character_id": "72175f3d-4a47-4e5f-812c-8ea0b9f90fe2",
+   "canvas": 148,
+   "height_total": 125,
+   "cost": 9,
+   "note": "man ~85"
+  },
+  "B-try3-192": {
+   "character_id": "99e86feb-008d-4d72-81ad-7d0d843cafd0",
+   "canvas": 192,
+   "height_total": 131,
+   "height_man": 95,
+   "cost": 11,
+   "note": "good design, mace dark against his hip, 5 px under the size rule"
+  }
+ },
+ "marshal-B2": {
+  "from": "pass5/marshal-B-fable.png (the advisor's fix)",
+  "method": "edit_image_pro_flash reference mode, 176x176: source = the fable picture scaled to 0.8 (nearest neighbour, size guide only), reference = the fable picture at full size; description: redraw cleanly, all-steel mace, gold tower on the tabard",
+  "job_id": "c8a711db-e9cc-4a3c-81fe-9969023e7c2b",
+  "height_man": 93,
+  "height_total": 139,
+  "aldric": 60,
+  "cost": 6,
+  "post": "army.py (army red and gold)",
+  "alt": {
+   "file": "pass5/marshal-B2-alt-raw.png",
+   "job_id": "b7c0b063-d5cf-4e41-be1e-8ad8203beed3",
+   "method": "text mode on the same scaled source",
+   "cost": 6,
+   "note": "stray navy marks round the outline; not picked"
+  }
+ },
+ "marshal-B4": {
+  "file": "pass5/marshal-B4.png",
+  "raw": "pass5/marshal-B4-raw.png",
+  "edit_job": "c10db2bd-ed28-45a5-8aaa-6a2efcb72fb5",
+  "method": "reference edit of marshal-B2 with marshal-B-fable as reference (helm, crown, dark iron) 6 gen; then by script: crown nub removed, plate greys mapped to B's iron ramp by quantile (mace kept bright), army.py, the old tabard tower painted out and a 9x11 army-gold tower drawn with a dark outline (scratchpad tower.py)",
+  "height_man": 93
+ },
+ "character": {
+  "character_id": "6dcbeadb-9801-48c7-980e-652827b4d894",
+  "from": "pass5/marshal-B4.png as first_frame_url",
+  "cost": 4,
+  "rotations": "shifted 45 deg: label south = true SE (the still), label south-west = true S, label north-east = true N, label south-east = true E",
+  "weak": "stray thin grey lines float above the banner on most non-SE rotations (erase by script)"
+ },
+ "take2": {
+  "file": "pass5/marshal-take2.png",
+  "raw": "pass5/marshal-take2-raw.png",
+  "lineup": "pass5/marshal-take2-lineup.png",
+  "head": "pass5/marshal-take2-head.png (marshal-B head | take 2 head, 6x)",
+  "cost": 36,
+  "steps": [
+   {
+    "what": "fresh design, create_image_pro_flash 208x208, style image marshal-B.png, seed 11 (picked)",
+    "job_id": "bf977a7d-83c8-435e-b157-2dec117f0609",
+    "image_id": "7cb392e3-06d8-52ad-bcb7-68880300f2a4",
+    "cost": 6
+   },
+   {
+    "what": "second fresh design, same style, seed 29, bulkier, round helm (not picked)",
+    "job_id": "f5b17537-b705-4b25-be16-0f00c0616c2f",
+    "image_id": "9ee6a657-957d-5ba5-b317-a1b6d2311d5f",
+    "cost": 6
+   },
+   {
+    "what": "both came out ~150 px tall; edit_image_pro_flash reference mode: source = the try scaled x0.61 nearest-neighbour (size guide), reference = the full try",
+    "picked_job": "20c01549-fd27-4e94-8569-1d5b297a62f2",
+    "alt_job": "62f6d2b4-e7b3-4bc5-ac87-ce0e955801f9",
+    "cost": 12
+   },
+   {
+    "what": "inpaint_image_pro_flash rect x102 y110 w22 h22 on the helm's lower half, prow jaw; seed 3 picked, seed 7 not",
+    "picked_job": "fe9e8e45-bd64-4940-a8ac-c438526301ea",
+    "alt_job": "85f7923e-1dbe-4ac4-a4e8-0acd96208560",
+    "cost": 12
+   },
+   {
+    "what": "free script (scratchpad r5take2/jaw.py): the helm's lower back cut on a diagonal (x106-114, y119-127) to dark red, a black outline and a grey steel rim along it, the front tip one px lower; then army.py (raw = PixelLab's inpaint result before the script)"
+   }
+  ],
+  "height_man": 93,
+  "height_total": 121,
+  "aldric": 60,
+  "canvas": [
+   208,
+   208
+  ],
+  "bbox": [
+   77,
+   79,
+   131,
+   200
+  ]
+ },
+ "marshal-take1s": {
+  "character": "e03f7bd5-a131-4845-b387-eaeeb4a655ed",
+  "still": "pass5/marshal-take1s.png",
+  "edits": {
+   "south crisp": "65177fc3-3130-4b5b-bc9f-82894ede3d17",
+   "north crisp": "a678b7aa-4b14-4e7b-9d34-02768711c4b8"
+  },
+  "animations": {
+   "walk-side-a": "ec0e49e6-1c31-4dcf-9389-0ad9af0a8997",
+   "walk-side-b (rejected: two maces)": "3065b527-d919-4147-88c9-236cfbaa3f33",
+   "walk-side-c": "82603194-2006-42cb-ae3c-69357e3c26b5",
+   "walk-front-a": "ff2cdf2d-ab5a-49a0-b35d-f571f8f784e0",
+   "walk-back-a (loop open)": "ce53dc4f-54dd-4cf5-99ba-30cc768d14a1",
+   "walk-back-b (mace hidden)": "f3d07c38-e5af-4f2c-82ae-7575c5c82c13",
+   "walk-back-c": "eb26ab60-05ef-4e5c-b35d-4cec007147d8",
+   "attack-side-a (rejected)": "b4185abf-dcd4-43eb-b53b-a18e96692757",
+   "attack-side-b": "dc4b6222-efe5-4794-861c-33768b2a1c7b",
+   "idle-side-a (not used)": "2710f611-ccc5-436d-85b3-26e3397b99e2",
+   "ground-side-a": "040fb615-b5c3-4d8d-a478-bb6673aa7d2b",
+   "ground-front-a": "f3c89663-919f-4c1c-bf34-ad02a2d7a2dd",
+   "gf-drop": "6d192ea5-04c3-4a35-a10d-798fde0a8a7f",
+   "gf-cloak": "c6d01fe9-f0b0-4765-bf02-ef80edff7f9c"
+  },
+  "generations": {
+   "character": 8,
+   "edits": 12,
+   "animations": 22
+  }
+ }
+}

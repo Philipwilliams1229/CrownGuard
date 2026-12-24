@@ -1,0 +1,43 @@
+{
+ "thrall-A": {
+  "character_id": "52177329-912b-4f14-a607-0c452c0753bc",
+  "canvas": [
+   60,
+   60
+  ],
+  "height": 58,
+  "cost": 6,
+  "note": "good look, too tall (taller than Aldric); shield edge-on, not painted"
+ },
+ "thrall-B": {
+  "character_id": "2f19ede0-3ddd-401a-ab21-f0059a0df787",
+  "canvas": [
+   60,
+   60
+  ],
+  "height": 58,
+  "cost": 6,
+  "note": "too tall; replaced by thrall-B-52 on the page"
+ },
+ "thrall-A-52": {
+  "character_id": "962551b5-53b0-444e-9e10-45adcaea869e",
+  "canvas": [
+   52,
+   52
+  ],
+  "height": 46,
+  "cost": 6,
+  "note": "right side of the size line; axe less clear, shield still edge-on"
+ },
+ "thrall-B-52": {
+  "character_id": "29a66a89-587e-42c5-bfa5-5ad355a8fc36",
+  "canvas": [
+   52,
+   52
+  ],
+  "height": 46,
+  "cost": 6
+ },
+ "_style": "upload:daaa8479 (Aldric whole) at 60, upload:cdbd2c6f (Aldric upper) at 52",
+ "_balance_start": 1438
+}

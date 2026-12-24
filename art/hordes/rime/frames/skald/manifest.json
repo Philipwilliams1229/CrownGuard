@@ -1,0 +1,68 @@
+{
+ "character_id": "ae0b6bb7-d66a-46f6-9d9e-92260f983070",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 900,
+   "group": "e8785f67-a0cb-4fc3-aa49-953981d91499",
+   "note": "template walking-8-frames; the robe hides his legs so the walk is a glide with small shifts"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "95b025e3-ab4d-433b-9458-90eac90ec97c",
+   "hit": 5,
+   "note": "v2: a 5x5 cream knob with a dark rim stamped on the beater tip (by script, hand-placed per frame 1,2,3,5,6,7); blow still 5"
+  },
+  "attack-prefix": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "95b025e3-ab4d-433b-9458-90eac90ec97c",
+   "hit": 5,
+   "note": "v1: club beater a 3 px blur"
+  },
+  "chant": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1300,
+   "group": "0b88cd53-1521-4016-b71b-17a7509a43c7",
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "hit": 6,
+   "note": "pixminimax 12 frames (13 stored; frame 12 repeats the start and is not played, so it loops): drum lifted beside his head, beater pounds it, head tips back, drum lowered. The drum is raised to head height, not far overhead. The drum's red rim shows when it tilts (a drift from the rest drawing, which has a dark rim). A thin painted streak above the drum in frame 7 was erased. A 10-frame skeleton-v3 arms_overhead try (3 gens) barely lifted the drum, not used (frames in orig-chant2 in the scratch, not copied). | Free fix: drum-rim reds (frames 2-9, x>=48 only) recoloured to the rest rim tones; frame 7 white streak above the drum erased. Originals: orig/chant/ and chant-prefix/. | south + north (2026-12-23): edited keyframes (south: the strike; north: beater raised, then the strike) then pixminimax between them; 80 px canvas as the walk's (south-east is 68), 12 frames, beat on frame 6, first and last frame = walk frame 0. Built by scripts/cast-views-install.py."
+  },
+  "chant-walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1300,
+   "hit": 9,
+   "note": "the cast while walking (scripts/cast-walk.py): the walk's legs under the cast's upper body, 17 frames, two whole walk cycles; no generations"
+  }
+ }
+}

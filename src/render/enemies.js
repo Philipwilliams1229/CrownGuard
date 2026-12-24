@@ -82,7 +82,7 @@ const headroom = (skin) => {
 const FOOT_RATE = {
   troll: 3, hollowking: 3, orc: 5, hobgoblin: 5, chaplain: 5, ram: 5, ghast: 5, skiff: 5,
   shaman: 6, levy: 6, crossbow: 6, sergeant: 6, rafter: 6, skeleton: 7, bonearcher: 7, dragon: 8, gryphon: 8,
-  goblin: 9, goblinBare: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12,
+  widow: 5, bonesetter: 5, goblin: 9, goblinBare: 9, slinger: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12, harpooner: 6, bombardier: 6, tusker: 3,
 };
 
 // how long and from how high an unseated rider falls (engine: splitDrop)
@@ -97,11 +97,52 @@ export const edgeFade = (x, y) => {
   const out = Math.max(-x, x - W, -y, y - H);
   return out <= 0 ? 1 : Math.max(0, 1 - out / EDGE_FADE);
 };
+// A long weapon needs more room than the engine leaves between two fighters, so while he fights such a foe is DRAWN further off
+// (and `down` a little lower), eased in and out: type -> { back, down } in board units, `ease` ms, `when` he needs the room.
+// Drawing only: the engine and the sims know nothing of it. e._ox / e._oy: the shift now, for what is drawn apart from his body
+// (his long shadow in sunset.js, his eyes under the Blood Moon).
+//   gryphon: the 1.2x Gryphon Knight's lance beside a war-eagle (update.js gangOnEagle: 30 off her), not while she holds him
+//   crypt: the Crypt Warden rams his hammer 36 ahead of him, his man stands about 14 off (update.js runMelee: within 17)
+//   amalgam: the Grave Amalgam's great fist comes down ~33 ahead of him
+const ROOM = {
+  gryphon: { back: 12, down: 4, ease: 90, when: (e) => e.airFight && e.blockedBy !== e.airFight },
+  crypt: { back: 24, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
+  amalgam: { back: 22, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
+};
+const fightRoom = (e, tms) => {
+  const R = ROOM[e.type];
+  if (!R || !(e._lr || R.when(e)) || !newHeroesOn()) return e._ox = 0;
+  const dt = Math.min(60, Math.max(0, tms - (e._lrT ?? tms))), want = R.when(e) ? -e.face : 0;   // signed: away from the man
+  e._lrT = tms; e._lr = (e._lr || 0) + (want - (e._lr || 0)) * (1 - Math.exp(-dt / R.ease));
+  if (!want && Math.abs(e._lr) < 0.02) { e._lr = 0; e._lrT = undefined; }
+  e._oy = R.down * Math.abs(e._lr);
+  return e._ox = R.back * e._lr;
+};
 export const drawEnemy = (ctx, e, time, tms) => {
+  if (fightRoom(e, tms)) { ctx.save(); ctx.translate(S(e._ox), S(e._oy)); drawEnemyAt(ctx, e, time, tms); ctx.restore(); }
+  else drawEnemyAt(ctx, e, time, tms);
+};
+const drawEnemyAt = (ctx, e, time, tms) => {
   const fade = edgeFade(e.x, e.y);
   if (fade <= 0) return;
   if (fade < 1) { const pa = ctx.globalAlpha; ctx.globalAlpha = pa * fade; drawEnemyIn(ctx, e, time, tms, fade); ctx.globalAlpha = pa; return; }
   drawEnemyIn(ctx, e, time, tms, 1);
+};
+// is he covering ground just now? (his gait grows only as he moves: engine/update.js)
+const onTheMove = (e, tms) => { if (e._wg !== e.gait || e._wt > tms) { e._wg = e.gait; e._wt = tms; } return tms - e._wt < 160; };
+// A caster's pose while a `once` cast of his (pixrigs.js `casts`) runs, or null. Most of them never stop for it, so each has
+// two clips (owner, 2026-12-23, of the Goblin Shaman: "a stopped version for when he does it while engaged with a foe, and a
+// walking one for when hes on the move ... all the rosters"): "<cast>" standing, "<cast>Walk" striding, the same length and
+// peak; seen from the front or behind when that view has the clip ("<cast>_front", "<cast>Walk_front" ... in the data).
+const castPose = (skin, e, tms, heading, moving) => {
+  const pf = castFrame(skin, e, tms); if (pf < 0) return null;
+  const cn = marchSheet(skin, e, tms), wv = heading ? vertSheet(skin, "walk", heading) : "walk", P = PIX[skin];
+  const pre = wv === "walkFront" ? "clipFront:" : wv === "walkBack" ? "clipBack:" : "", V = pre && P.views?.[pre === "clipFront:" ? "front" : "back"]?.CLIPS, S = P.fig.CLIPS, wn = cn + "Walk";
+  const ps = moving && V && V[wn] ? pre + wn : V && V[cn] ? pre + cn : moving && S[wn] ? "clip:" + wn : "clip:" + cn;
+  // the walk frame (of 8) his legs stand on as a walking cast ends, so the walk goes on from there: the cast's `walkOut`
+  // { side, front, back } in pixrigs.js, 0 (the contact frame) when it says nothing
+  const c = (P.casts || []).find((k) => k.clip === cn), out = c?.walkOut?.[ps.startsWith("clipFront:") ? "front" : ps.startsWith("clipBack:") ? "back" : "side"] || 0;
+  return { ps, pf, walking: ps.endsWith("Walk"), out: out / 2 };
 };
 const drawEnemyIn = (ctx, e, time, tms, fade) => {
   // mixed-party foes carry their drawn look on e.sprite; everyone else
@@ -186,9 +227,30 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   const strain = e.pinUntil > tms ? 0.5 : 0;
   // (a flier drawn from the front and behind, e.g. the dragon and the gryphon, shows them flying down / up the screen too)
   const viewed = !!PIX[skin]?.views;
-  if (rsheet === "walk") { pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id); if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), (airborne && !viewed) || e.swimming ? 0 : heading);
-    const cf = castFrame(skin, e, tms); if (cf >= 0) { ps = "clip:" + marchSheet(skin, e, tms); pf = cf; } }   // a sheet foe's cast plays once across its window
-  else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
+  if (rsheet === "walk") {
+    const vh = (airborne && !viewed) || e.swimming ? 0 : heading;
+    pf = def.fly || strain ? walkByTime(skin, time * (strain || 1), e.id) : walkByGait(skin, e.gait, e.id);
+    if (!def.fly || viewed) ps = vertSheet(skin, marchSheet(skin, e, tms), vh);
+    const step = pf, cast = castPose(skin, e, tms, !def.fly || viewed ? vh : 0, onTheMove(e, tms));
+    if (cast) { ps = cast.ps; pf = cast.pf; e._wc = cast.walking; e._wOut = cast.out; }
+    else if (!def.fly) {   // he walks on out of a walking cast from the footfall it ends on
+      if (e._wc) { e._wo = 4 - step + (e._wOut || 0); e._wc = false; }
+      if (e._wo) pf = (step + e._wo) % 4;
+    }
+  } else {   // held by a soldier: his blows, or the cast he makes where he stands
+    const cast = (airborne || !e.blockedBy) && !e.wailing ? null : castPose(skin, e, tms, 0, false);   // (a widow wails with a man's sword in her: court.js)
+    if (cast) { ps = cast.ps; pf = cast.pf; }
+    else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
+  }
+  // an archer (`shoots`): standing to shoot (engine: e.aiming with time left to stand) he draws and looses on his own shot
+  // clock; marching on into your men (his column is gone, or his time is up) he does it as he walks (e.markAt: a mark in reach)
+  if (rsheet === "walk" && PIX[skin]?.shoots) {
+    const stands = e.aiming && !(e.pauseLeft <= 0), up = ps === "walkBack", down = ps === "walkFront", P = PIX[skin];
+    if (stands) { ps = down ? "shootFront" : up ? "shootBack" : "atk"; pf = atkFrac(skin, e.rangedCd, e.rangedRate); }
+    else if (e.markAt != null && tms - e.markAt < 120 && P.fig.CLIPS.shootWalk && atkFrac(skin, e.rangedCd, e.rangedRate) > 0) {   // (0 = between two shots: he just walks)
+      ps = down && P.views.front.CLIPS.shootWalk ? "clipFront:shootWalk" : up && P.views.back.CLIPS.shootWalk ? "clipBack:shootWalk" : "clip:shootWalk"; pf = atkFrac(skin, e.rangedCd, e.rangedRate);
+      e._wc = true; e._wOut = (P.shootOut?.[down ? "front" : up ? "back" : "side"] || 0) / 2; }   // (the walk goes on from the frame of 8 the shot ends on, as a cast's `walkOut`)
+  }
   // a foe archer's bow or crossbow turns to its last mark (engine: e.aimDeg, aim.js)
   const aim = e.rangedAtk && e.aimDeg ? e.aimDeg : 0;
   // a change of facing turns him through a squeeze, not a one-frame mirror (render/march.js)
@@ -206,7 +268,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   LOD.small = false;
   if (climbing) ctx.restore();
   // under a blood moon the undead's eyes glow red in their own sockets (render/bloodmoon.js; drawn over the shade)
-  if (rise >= 1 && fade > 0.5) noteEyes(e, skin, e.x + lunge, feet, tn.face, ps, pf, aim, time);
+  if (rise >= 1 && fade > 0.5) noteEyes(e, skin, e.x + lunge + (e._ox || 0), feet + (e._ox ? e._oy : 0), tn.face, ps, pf, aim, time);
   // Status tells — slow's stars, a freeze's ice, a stun's ring, cracks,
   // licking flames, poison bubbles, mending motes — each a few cached sprites
   // (render/fx.js), cheap enough for a crowd of three hundred all on fire.

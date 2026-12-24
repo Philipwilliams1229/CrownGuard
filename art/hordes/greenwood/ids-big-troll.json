@@ -1,0 +1,83 @@
+{
+ "troll-big": {
+  "character_id": "dbb0fde4-09b2-4439-bf5a-f84d3f374513",
+  "canvas": [
+   148,
+   148
+  ],
+  "height": 92,
+  "cost": 9,
+  "seed": 7,
+  "style_image": "pass1/troll-A.png uploaded (upload:3fcbc78c-b3fd-4836-ae12-4fc11fa3c260)",
+  "prompt": "A huge hulking forest troll, a giant: wider than tall through the top, gorilla build. A small head sunk low between enormous sloping shoulders, the hunched upper back rising higher than the head. Mossy olive grey-green skin, a big round pale pot belly, lank dark navy-black hair hanging down the back of the head, a big nose, a small glowing yellow eye, a drooping ear, a necklace of small white bones on the chest. Very long thick arms with huge hands, knuckles down near the knees. A ragged brown hide loincloth. Short thick bowed legs, big flat bare feet, standing with feet under the hips. A heavy brown tree-limb club held low and forward in the near right fist, its thick knobbed end pointing forward and down, clearly visible. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "troll-big-try120": {
+  "character_id": "c7dce89c-6ce3-47ff-abec-6536e2533725",
+  "canvas": [
+   120,
+   120
+  ],
+  "height": 81,
+  "cost": 8,
+  "note": "same prompt; too small"
+ },
+ "troll-big-try128": {
+  "character_id": "31614fd9-f1db-4d34-a898-3d50fca61f9f",
+  "canvas": [
+   128,
+   128
+  ],
+  "height": 86,
+  "cost": 8,
+  "note": "same prompt; too small, paler sandy skin"
+ },
+ "troll-big-try140": {
+  "character_id": "d6405c99-cd30-4315-ada8-8b8fd3a6c06f",
+  "canvas": [
+   140,
+   140
+  ],
+  "height": 74,
+  "cost": 9,
+  "note": "same prompt; came out SMALLER (fill is erratic)"
+ },
+ "walk": {
+  "group": "2ae82839-16a9-4f88-940f-ed1d614196e7",
+  "cost": 9,
+  "note": "3 directions x 3"
+ },
+ "attack-roll1": {
+  "group": "dc004964-dfc2-42fc-9b96-d7dd44d245cb",
+  "cost": 3,
+  "note": "bash 1.0; club smeared/vanished on the blow frame; unused (still on the character as 'attack')"
+ },
+ "attack": {
+  "group": "76ba4ca5-05f8-40ce-a834-da02e56e4373",
+  "cost": 3,
+  "note": "chop 0.9, named 'attack2' on the character"
+ },
+ "round2": {
+  "foot inpaint": [
+   "f1f3ed24-8600-4783-8750-39c7b209d558",
+   "31cf41d9-ca6d-4be4-895f-92441f969acb"
+  ],
+  "attack": "046a7c28-1259-48e0-b8aa-f4453ad47e0b (atk3-full-mm)",
+  "unused": [
+   "atk3-lift",
+   "atk3-blow",
+   "atk3-blow-mm"
+  ],
+  "cost": 23
+ },
+ "total_generations": 72,
+ "crisp": {
+  "stills (edit_image_pro_flash)": {
+   "south-east": "a4ba7777 seed 11",
+   "raised": "a3986b4a (unused in the clip)",
+   "south": "26a6827d",
+   "north": "f6994d64"
+  },
+  "clips": "frames/troll-big/manifest.json",
+  "cost": "~48 with rolls"
+ }
+}

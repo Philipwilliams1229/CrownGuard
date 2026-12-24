@@ -108,8 +108,9 @@ export const eyeSprite = (rec, o = {}) => {
     return out;
   };
   const scan = (test) => { const out = []; for (let y = y0; y < lim; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] > 200 && test(d[i], d[i + 1], d[i + 2])) out.push([x, y]); } return spots(out); };
-  let pts = scan(isEyeStrict);
-  if ((!pts.length || pts.length > 30) && o.loose !== false) pts = scan(isEyeLoose);
+  // a sheet frame that says where its eyes are (rec.eyes, sheetfig.js) is taken at its word, none included
+  let pts = rec.eyes || scan(isEyeStrict);
+  if (!rec.eyes && (!pts.length || pts.length > 30) && o.loose !== false) pts = scan(isEyeLoose);
   let s = null;
   if (pts.length && pts.length <= 30) {
     let bx0 = w, bx1 = 0, by0 = h, by1 = 0;
@@ -143,7 +144,7 @@ const undead = (e) => {
 };
 // enemies.js, after the figure is drawn: the undead foe's eyes this frame (drawn later, over the shade)
 export const noteEyes = (e, skin, x, y, face, sheet, frame, aim, time) => {
-  if (!nightOn(time) || sheet === "walkBack" || !hasPix(skin) || !undead(e) || EYELIST.length > 400) return;
+  if (!nightOn(time) || sheet === "walkBack" || sheet === "shootBack" || !hasPix(skin) || !undead(e) || EYELIST.length > 400) return;
   const left = face < 0 && !isViewSheet(sheet), rec = pixRec(skin, sheet, frame, left, aim);
   if (!EYES.has(rec.cv)) { if (time !== bakedAt) { bakedAt = time; bakedN = 0; } if (bakedN++ >= 4) return; }
   const s = eyeSprite(rec, PIX[skin]?.eyes);

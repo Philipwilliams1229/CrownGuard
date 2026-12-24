@@ -1,0 +1,33 @@
+{
+ "character_id": "11d258ad-6c18-467e-a9d6-2ee1b125d09b",
+ "canvas": [
+  128,
+  128
+ ],
+ "clean": "scripts/huscarl-big-clean.py (raw PixelLab frames in orig/; the files here are already in play order)",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1000,
+   "group": {
+    "south-east": "da0e21b9-a8ae-4043-b547-e31ba963f8fb",
+    "south": "3a03ab68-6c56-48bc-874f-b7047a4351a2",
+    "north": "0de2ed95-c781-4951-b3ab-b4f8d7492f73"
+   },
+   "note": "pixminimax, one run a view; all start on his right foot"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1100,
+   "group": "a0d3aa59-0502-42d9-bc5c-c5f146b1c323",
+   "hit": 7,
+   "note": "skeleton-v3 bash 1-5 + chop 6-12. Shield shove at 1-2, wind-up 4-6, blow 7, follow-through 8. Played frame 6 repeats 5. By script: shield face colours at 1-2, the axe at 4-6 (his own axe quarter-turned), helm at 8"
+  }
+ }
+}

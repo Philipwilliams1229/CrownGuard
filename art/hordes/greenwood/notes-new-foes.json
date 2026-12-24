@@ -1,0 +1,109 @@
+{
+ "title": "Crownguard: Goblin Slinger and Goblin Burrower, first looks",
+ "intro": "Two takes on each new Greenwood foe: side, front and back, with today's hooded goblin and Sir Aldric for size. Each is enlarged, with its true game size underneath. Nothing is animated or in the game yet.",
+ "foes": [
+  {
+   "id": "slinger",
+   "name": "Goblin Slinger, take 1 (my pick)",
+   "showToday": false,
+   "does": "The Greenwood's first shooter. He walks hidden among the trolls, stops when one of your soldiers is in reach and pelts him with stones from out of sword reach. The shots are weak, about a third of a crossbowman's. Almost anything kills him once you get past the trolls. First seen on Thistlecrag.",
+   "extra": [
+    [
+     "goblin-A",
+     "Goblin Raider, for size"
+    ],
+    [
+     "slinger-1",
+     "Side",
+     "Red headband, thin cord, a sack of stones on his hip."
+    ],
+    [
+     "slinger-1-front",
+     "Front"
+    ],
+    [
+     "slinger-1-back",
+     "Back"
+    ]
+   ]
+  },
+  {
+   "id": "slinger",
+   "name": "Goblin Slinger, take 2",
+   "showToday": false,
+   "extra": [
+    [
+     "goblin-A",
+     "Goblin Raider, for size"
+    ],
+    [
+     "slinger-2",
+     "Side",
+     "Topknot, dark clothes, yellow on his shoulders.",
+     "the thick sling reads a bit like a ladle or a club, and the stones on his belt are lost"
+    ],
+    [
+     "slinger-2-front",
+     "Front"
+    ],
+    [
+     "slinger-2-back",
+     "Back"
+    ]
+   ]
+  },
+  {
+   "id": "burrower",
+   "name": "Goblin Burrower, take 1",
+   "showToday": false,
+   "does": "Only at the Goblin Warrens. He digs under at the wood and comes up almost half way down the road, past your front halls. Nothing can hit him below ground, but a ridge of earth crawls above him and the ground heaves before he breaks out, in the same places every time. Then he fights as a tough goblin.",
+   "extra": [
+    [
+     "goblin-A",
+     "Goblin Raider, for size"
+    ],
+    [
+     "burrower-1",
+     "Side",
+     "Leather cap with a lit candle, iron claw gauntlets.",
+     "his ear hangs across his face from the side"
+    ],
+    [
+     "burrower-1-front",
+     "Front"
+    ],
+    [
+     "burrower-1-back",
+     "Back"
+    ]
+   ]
+  },
+  {
+   "id": "burrower",
+   "name": "Goblin Burrower, take 2 (my pick)",
+   "showToday": false,
+   "extra": [
+    [
+     "goblin-A",
+     "Goblin Raider, for size"
+    ],
+    [
+     "burrower-2",
+     "Side",
+     "A mole: glowing goggles, pink snout, buck teeth, mole-fur cape, long steel claws."
+    ],
+    [
+     "burrower-2-front",
+     "Front"
+    ],
+    [
+     "burrower-2-back",
+     "Back",
+     "",
+     "plain brown from behind"
+    ]
+   ]
+  }
+ ],
+ "ask": "Which Slinger and which Burrower, and anything you want changed on them?"
+}

@@ -1,3 +1,28 @@
-{ "character_id": "b6252c1e-234a-41a6-a8ac-6aaeea736fe3", "clips": {
- "walk": { "dirs": ["south-east","south","north"], "ms": 1000, "group": "eb07b65b-1fbb-469f-a5b8-829e0d7822bc", "count": 8, "note": "pixminimax from the FINAL picture (SE: pass1/crypt-A-hammer-green.png; S / N: crypt-A's own south / north rotation edited with the hammer (edit_image_pro_flash reference crypt-B) then scripts/fix-crypt-green-any.py: pass1/crypt-A-hammer-south|north-green.png). SE has no end frame; first try (with end frame, hardly moved) kept in frames/crypt/old-r1" },
- "attack": { "dirs": ["south-east"], "ms": 1200, "group": "43d7d991-e0a6-4ada-87a3-fe2213ce4bb0", "hit": 6, "count": 12, "note": "pixminimax from the final, end frame = the final; hammer heaved up 2-5, slammed down 6, recover 7-11; PixelLab's white slash arc and dust cleared in 6-8" } } }
+{
+ "character_id": "0a87535e-7e5c-422d-a9f7-68371aaa53a3",
+ "note": "The BIG warden (2026-12-23): 86 px tall on a 176 canvas (the walks padded from 128 so every clip shares one centre). Stills pass2/crypt-big*.png. The small one: old-r1 (character b6252c1e-234a-41a6-a8ac-6aaeea736fe3), its first walk try old-r0.",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1200,
+   "group": "2d11ffcb-50aa-4899-b3a4-3c5b708e76ff",
+   "group_north": "c2d5b97f-0f63-43fc-98dc-0d13c4d26f77",
+   "count": 8,
+   "note": "skeleton-v3, poses written by hand; 0 contact (near foot), 1 sink, 2 pass, 3 reach, 4-7 the other foot. North has lower lifts (the first north drew the raised leg over the cloth)"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1300,
+   "group": "b2706a54-0c3a-4877-9abd-ddcc36db20a5",
+   "hit": 7,
+   "count": 12,
+   "note": "skeleton-v3: 1-2 heave, 3-5 held overhead, 6 coming down, 7 the slam, 8 held on the ground, 9-11 recover; the hammer head was a smear in 2, 5-10 and is his own clean head, turned"
+  }
+ }
+}

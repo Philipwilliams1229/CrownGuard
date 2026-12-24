@@ -1,0 +1,18 @@
+{
+ "character_id": "dbb0fde4-09b2-4439-bf5a-f84d3f374513",
+ "clips": {
+  "walk": {
+   "dirs": ["south-east", "south", "north"],
+   "ms": 1100,
+   "group": "2ae82839-16a9-4f88-940f-ed1d614196e7",
+   "note": "skeleton-v3 move walk energy 0.8; amber eyes painted by script (side 1 eye, front 2 eyes, back none); originals in orig/walk"
+  },
+  "attack": {
+   "dirs": ["south-east"],
+   "ms": 1100,
+   "group": "046a7c28-1259-48e0-b8aa-f4453ad47e0b",
+   "hit": 5,
+   "note": "Round 2 (owner: the club hid his face, the eye dot sat on his forehead, the near foot was broken). pixminimax 12 frames from orig/rest.png to itself; frames 2, 5 and 12 left out, orig/raised.png (near foot inpainted) in place of 5; specks removed (scripts/troll-big-attack.py). Raw: orig/attack-r2; the first attack: orig/attack. The walk got the same foot and the eyes under the brow (scripts/troll-big-walkfix.py)"
+  }
+ }
+}
