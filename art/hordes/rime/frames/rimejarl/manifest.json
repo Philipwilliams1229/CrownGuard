@@ -1,0 +1,9 @@
+{
+ "canvas": [240, 240],
+ "still": "jarl/A-small.png, -s (front), -n (back); no PixelLab character: animated from the pictures (animate_image_pixminimax), first and last frame pinned to the still",
+ "clean": "scripts/jarl-finish.py <orig folder> <clip folder> side|front|back drop-last",
+ "clips": {
+  "walk": { "dirs": ["south-east"], "ms": 1500, "group": "8ccceb69-b0e6-4c7a-bd49-f30994b5cd8e (seed 11)",
+   "note": "16 frames, a four-beat elephant walk; the planted near forefoot goes back 4-5 px a frame (about 75 px of ground a stride), the body rises and sinks 10 px. orig/walk-south-east-alt: seed 2, calmer body, the trunk curls more (942853d9-f82a-4029-991e-f0ced25b40c5)" }
+ }
+}

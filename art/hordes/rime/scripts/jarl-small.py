@@ -2,25 +2,10 @@
 """The Rime Jarl, A, with a smaller man (owner, 2026-12-24: "make him a bit smaller, like max 1.5 the size of aldric ... The mammoth can stay
 big. And then just make it crispy"). The mammoth is A's own (jarl/A.png) with his rider cut away and hard tones; the rider is A's shrunk to 0.73
 and redrawn crisp by PixelLab at that size (jarl/A-small-rider-raw.png).  -> jarl/A-small.png     (repo root) python3 <this>"""
-import colorsys, importlib.util, sys
+import sys
 import numpy as np
 from PIL import Image, ImageDraw
-J = "art/hordes/rime/jarl/"; sys.argv = sys.argv[:1]
-sp = importlib.util.spec_from_file_location("cf", "art/hordes/rime/scripts/crisp-foe.py"); cf = importlib.util.module_from_spec(sp); sp.loader.exec_module(cf)
-hx = cf.hx; lum = cf.lum
-cf.RAMP = {"fur": hx("14131f 35231f 5f3625 8a5234 b57a50 dcab7c"), "cream": hx("8a6f5c c9ab8c ecd9c0 fdf8ec"), "teal": hx("12303a 1d5458 28706f 3f918a"),
-           "gold": hx("7a4a20 c08430 eebb52"), "steel": hx("2a2a34 5e5e68 8f9098 c4c6cc fafafa"), "skin": hx("8a4f30 bd7a4a e6ab78"), "ice": hx("58b8d8 e4f8ff")}
-cf.NAMES = list(cf.RAMP); cf.LUM = [np.array([lum(c) for c in cf.RAMP[n]]) for n in cf.NAMES]
-def mat(c):
-    h, s, v = colorsys.rgb_to_hsv(*[x / 255 for x in c]); h *= 360; l = lum(c)
-    if l < 34: return "fur"
-    if 185 < h < 215 and s > .25 and l > 130: return "ice"
-    if 150 < h < 205 and s > .22: return "teal"
-    if s < .13: return "steel" if l < 235 else "cream"
-    if l > 128 and s < .42: return "cream"
-    if 30 <= h < 52 and s > .5 and l > 95: return "gold"
-    return "fur"
-cf.mat = mat
+J = "art/hordes/rime/jarl/"; sys.path.insert(0, "art/hordes/rime/scripts"); from jarl_kit import cf, mat, hx, lum
 def crisp(im): f = cf.prep(im); return cf.paint(f, cf.tones(f))
 P = lambda X, Y: (29 + (X - 212) / 6, 16 + Y / 6)      # (points read off a 6x sheet)
 im = Image.open(J + "A.png").convert("RGBA")
@@ -49,6 +34,7 @@ p = o.load()                 # loose single pixels off the edge go
 for y in range(1, 239):
     for x in range(1, 239):
         if p[x, y][3] and sum(p[x + i, y + j][3] > 0 for i in (-1, 0, 1) for j in (-1, 0, 1)) <= 2: p[x, y] = (0, 0, 0, 0)
+o.alpha_composite(Image.open(J + "parts/tail-side.png"))      # his tail (PixelLab drew it in the first walk; the still had none)
 o.save(J + "A-small.png"); print(o.getbbox(), len(o.getcolors(99999)), "colours")
 # front and back (PixelLab, brought to the side's size by hand: jarl/parts/): the beast's tones hardened the same way, the man left as drawn
 for v, row in (("s", 74), ("n", 112)):
@@ -62,3 +48,48 @@ for v, row in (("s", 74), ("n", 112)):
             for x in (*range(103, 108), *range(133, 138)):
                 if c[y, x, 3] and L_[y, x] > 120 and mat(a[y, x][:3]) != "fur": c[y, x, :3] = (228, 248, 255) if L_[y, x] > 225 else (88, 184, 216)
     Image.fromarray(c).save(J + f"A-small-{v}.png")
+# ---- small matters settled before animating (2026-12-24) ----
+H = lambda s: tuple(int(s[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+F = Image.open(J + "A-small-s.png").convert("RGBA"); N = Image.open(J + "A-small-n.png").convert("RGBA"); f = F.load(); n = N.load()
+# back: the front's axe mirrored (its steel and glint), its whites on the mantle and horns, its steel on the helmet
+for y in range(38, 74):
+    for x in range(60, 93): n[x, y] = (0, 0, 0, 0)
+for y in range(30, 60):
+    for x in range(136, 167):
+        if f[x, y][3] and not (y > 52 and not 142 <= x <= 149): n[231 - x, y + 14] = f[x, y]
+WHITE = {"f1e6c7": "f7f6f4", "c4a16f": "ccab8c", "a57443": "bb9474", "8b5b3a": "907459", "7d4c30": "6b6561"}
+hexs = lambda c: "%02x%02x%02x" % c[:3]
+old = N.copy().load()
+for y in range(50, 90):
+    for x in range(93, 133):
+        c = hexs(old[x, y]) if old[x, y][3] else None
+        if c in WHITE and y < 84: n[x, y] = H(WHITE[c])
+        if c == "f1e6c7":
+            low = old[x, y + 1][3] and hexs(old[x, y + 1]) != "f1e6c7"; n[x, y] = H("edd9c0" if low or x > 124 else "fefefe" if (x * 3 + y) % 11 < 3 and x < 116 else "f7f6f4")
+helm = [(x, y) for y in range(50, 68) for x in range(96, 122) if old[x, y][3] and hexs(old[x, y]) in ("747474", "393939")]
+hx0, hx1 = min(p[0] for p in helm), max(p[0] for p in helm); hy0, hy1 = min(p[1] for p in helm), max(p[1] for p in helm)
+for x, y in helm:
+    u, v = (x - hx0) / (hx1 - hx0), (y - hy0) / (hy1 - hy0)
+    if hexs(old[x, y]) == "393939": n[x, y] = H("a9aaaa" if v < .55 and x % 3 == hx0 % 3 else "6b6561")
+    else: n[x, y] = H("544e4c" if v > .86 else "ebebeb" if .14 < u < .3 and .3 < v < .5 else "a9aaaa" if u < .36 and v < .66 else "92908d" if u < .5 or v < .3 else "7f7e7e" if u < .8 else "6b6561")
+# back: an ordinary tail with a hanging tuft of dark strands
+for y in range(143, 184):
+    for x in range(113, 128): n[x, y] = old[x - 15 if x < 120 else x + 9, y]
+D, d1, d2, d3, d4 = (H(c) for c in ("14131f", "35231f", "5f3625", "8a5234", "b57a50"))
+for y in range(144, 199):
+    t = (y - 144) / 54; cx = 120 + round(1.6 * np.sin(t * 2.6))
+    if y < 182: w = [(-2, D), (-1, d4 if y % 5 else d3), (0, d3), (1, d2), (2, D)] if y > 146 else [(-1, d4), (0, d3), (1, d2)]
+    else:
+        k = y - 182; r = (1, 2, 3, 3, 4, 4, 4, 4, 3, 3, 3, 2, 2, 1, 1, 1, 0)[k]; w = [(-r - 1, D)] + [(i, (d4, d1, d2, D)[(i + 8 - k // 6) % 4]) for i in range(-r, r + 1)] + [(r + 1, D)]
+    for i, c in w: n[cx + i, y] = c
+for i, c in ((0, D),): n[121, 199] = c
+N.save(J + "A-small-n.png")
+# front: the trunk ends in a curled lip, lit along its edge
+LIP = ["   ####    ", "  #hhhm#   ", " #hmmmmm#  ", " #hmmmmmm# ", " #mmm#kkm# ", " #mmm##km# ", " #dmmmmm#  ", "  #dddd#   ", "   ####    "]
+for j, r in enumerate(LIP):
+    for i, c in enumerate(r):
+        if c != " ": f[131 + i, 181 + j] = {"#": D, "h": H("dcab7c"), "m": d4, "d": d2, "k": H("dcab7c")}[c]
+for x in range(114, 134):      # and a lighter edge along its underside
+    col = [y for y in range(176, 200) if f[x, y][3] and hexs(f[x, y]) == "14131f" and hexs(f[x, y - 1]) != "14131f"]
+    if col and hexs(f[x, col[0] - 1]) in ("35231f", "5f3625", "8a5234"): f[x, col[0] - 1] = d4
+F.save(J + "A-small-s.png")
