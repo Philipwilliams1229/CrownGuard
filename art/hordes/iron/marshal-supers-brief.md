@@ -1,3 +1,7 @@
+> **PARKED (owner, 2026-12-24):** "Mfer looks like he's dancing when walking. He needs a full redo I think. But leave it for later."
+> No work on him until the owner says. The pick was Take 1 with a smaller head (`pass5/marshal-take1s.png`); nothing of him is in `src/`,
+> so the game keeps its sculpted Marshal.
+
 # The Lord Marshal's super attacks (brief, 2026-12-23)
 
 The owner, on the Marshal (the usurper king, design B4): "go ahead and give me his animations too. I want that mace to swing

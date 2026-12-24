@@ -10,16 +10,48 @@
   "front": {
    "dir": "walk/south",
    "ms": 800,
-   "anchor": "mass"
+   "ox": 41.13,
+   "oy": 71
   },
   "back": {
    "dir": "walk/north",
    "ms": 800,
-   "anchor": "mass"
+   "ox": 41.43,
+   "oy": 71
   },
   "attack": {
    "dir": "attack/south-east",
    "ms": 900
+  },
+  "shootWalk": {
+   "dir": "shootWalk/south-east",
+   "ms": 900,
+   "ox": 44.19,
+   "oy": 72
+  },
+  "shootWalk_front": {
+   "dir": "shootWalk/south",
+   "ms": 900,
+   "ox": 41.13,
+   "oy": 71
+  },
+  "shootWalk_back": {
+   "dir": "shootWalk/north",
+   "ms": 900,
+   "ox": 41.43,
+   "oy": 71
+  },
+  "shootFront": {
+   "dir": "shoot/south",
+   "ms": 900,
+   "ox": 41.13,
+   "oy": 71
+  },
+  "shootBack": {
+   "dir": "shoot/north",
+   "ms": 900,
+   "ox": 41.43,
+   "oy": 71
   }
  }
 }

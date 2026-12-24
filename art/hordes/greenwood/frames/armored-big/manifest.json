@@ -1,0 +1,34 @@
+{
+ "character_id": "d79d7a65-7224-4caf-9a41-bb6b0c2ba1b4",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 900,
+   "group": "31283469-d86f-4f29-ad45-b1f8e5038790"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 900,
+   "group": "e41c9fc6-7d4b-4542-805f-278165244476",
+   "hit": 7,
+   "frames": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "note": "frame_000 dropped (the falchion is a faint stub behind his shoulder there); hit 7 = stored frame_007 (blade thrust out level), index 6 in the played order. Frames 4-6 hold the blade upright in front (a rising guard) before the cut: the library 'slash' does this; a 'chop' re-roll broke the blade into debris and was deleted"
+  }
+ }
+}

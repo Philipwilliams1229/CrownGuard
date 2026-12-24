@@ -24,6 +24,36 @@
   "raise": {
    "dir": "raise/south-east",
    "ms": 1100
+  },
+  "raiseWalk": {
+   "dir": "raiseWalk/south-east",
+   "ms": 1100,
+   "ox": 81.5,
+   "oy": 159
+  },
+  "raiseWalk_front": {
+   "dir": "raiseWalk/south",
+   "ms": 1100,
+   "ox": 63.4,
+   "oy": 134
+  },
+  "raise_front": {
+   "dir": "raise/south",
+   "ms": 1100,
+   "ox": 63.4,
+   "oy": 134
+  },
+  "raiseWalk_back": {
+   "dir": "raiseWalk/north",
+   "ms": 1100,
+   "ox": 67.2,
+   "oy": 133
+  },
+  "raise_back": {
+   "dir": "raise/north",
+   "ms": 1100,
+   "ox": 67.2,
+   "oy": 133
   }
  }
 }

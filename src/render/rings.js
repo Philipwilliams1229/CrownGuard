@@ -24,6 +24,7 @@ import { PX, INK_LINE, hash } from "./paint.js";
 import { inkTint as inkOutline } from "./inktint.js";
 import { ringPx } from "./fx.js";
 import { LOD, RAISE_FULL } from "./lod.js";
+import { PIX } from "./pix/pixrigs.js";
 
 // ---- palette -------------------------------------------------------------
 const ICE = ["#ffffff", "#d4f2fa", "#9fd4e8", "#62a4cc", "#3a6a98"];
@@ -936,15 +937,15 @@ const gbGlow = (c, rad, k) => {
     if (st > 0 && bay(x & 1023, y & 1023) < st * 0.85) gbP(c, x, y, st > 0.6 ? GB_SICK : GB_SICK2, 0.5);
   }
 };
-const gbBake = (ms, life, swell, fly, seedFlip) => {
+const gbBake = (ms, life, swell, fly, seedFlip, big) => {   // `big`: the redrawn Plague Ghast (59 art px, a belly 40 wide): the swelling starts as big as his belly, where it is
   const { cw, ch, ax, ay } = GB_CELL, mk = () => { const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const k = cv.getContext("2d"); k.translate(ax, ay); return { cv, k }; };
-  const g = mk(), a = mk(), BODY = -2;
+  const g = mk(), a = mk(), BODY = big ? -12 : -2;
   const fadeT = gbCl((ms - (life - 220)) / 220);                       // the splats thin out over the last 220 ms
   // light: swells with the blob, flares at the split, then dies away
   const gl = ms < swell ? 0.2 + 0.5 * (ms / swell) : Math.max(0, 0.95 - (ms - swell) / (life - swell) * 1.0) * (1 - fadeT * 0.5);
   gbGlow(g.k, GB_R * (ms < swell ? 0.45 : 0.95), gl * 0.9 * (1 - fadeT));
   if (ms < swell) {                                                    // (a) a swollen blob, shuddering, going white
-    const q = ms / swell, w = ms / 55, grow = 1 + 0.4 * q * q, sx = 11 * grow, sy = 13 * grow, white = q > 0.8;
+    const q = ms / swell, w = ms / 55, grow = 1 + 0.4 * q * q, sx = (big ? 21 : 11) * grow, sy = (big ? 19 : 13) * grow, white = q > 0.8;
     const jx = q > 0.25 ? (Math.floor(ms / 28) & 1 ? 1 : -1) * Math.round(q * 1.5) : 0;
     const rad = (an) => 1 + (0.06 + 0.12 * q) * (Math.sin(3 * an + w * 1.3) + 0.8 * Math.sin(5 * an - w * 1.9 + 1) + 0.6 * Math.sin(2 * an + w * 0.8 + 2));
     const m = Math.ceil(Math.max(sx, sy) * 1.5);
@@ -979,7 +980,7 @@ const gbBake = (ms, life, swell, fly, seedFlip) => {
     }
     items.sort((p, q) => p.y - q.y); for (const it of items) it.d();
     if (t < 70) {                                                       // the split's flash
-      const q = 1 - t / 70, rr = Math.round(12 + 10 * (1 - q));
+      const q = 1 - t / 70, rr = Math.round((big ? 20 : 12) + 10 * (1 - q));
       for (let y = -rr; y <= rr; y++) for (let x = -rr; x <= rr; x++) { const d = Math.hypot(x, y * 1.1); if (d <= rr && gbH(x, y) < q * 1.1) gbP(a.k, x, y + BODY, d < rr * 0.6 ? "#ffffff" : GB_SICK); }
     }
   }
@@ -988,9 +989,9 @@ const gbBake = (ms, life, swell, fly, seedFlip) => {
 const GB_CACHE = new Map();
 const gbFrame = (fx, life) => {
   const swell = fx.swell || 220, fly = fx.fly || 300, N = GB_CELL.N, ms = life - fx.ttl, k = Math.max(0, Math.min(N - 1, Math.floor(ms / life * N)));
-  const key = `${life}|${swell}|${fly}|${k}`;
+  const big = !!PIX.ghast?.sheet, key = `${life}|${swell}|${fly}|${k}|${+big}`;
   let f = GB_CACHE.get(key);
-  if (!f) { if (GB_CACHE.size > 90) GB_CACHE.clear(); f = gbBake((k + 0.5) / N * life, life, swell, fly); GB_CACHE.set(key, f); }
+  if (!f) { if (GB_CACHE.size > 90) GB_CACHE.clear(); f = gbBake((k + 0.5) / N * life, life, swell, fly, undefined, big); GB_CACHE.set(key, f); }
   return f;
 };
 

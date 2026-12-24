@@ -112,6 +112,7 @@ import gw_necro from "./newfoes/necro.js";
 import gw_wolf from "./newfoes/wolf.js";
 import gw_boarrider from "./newfoes/boarrider.js";
 import gw_bat from "./newfoes/bat.js";
+import gw_boarMount from "./newfoes/boarMount.js";
 import ir_levy from "./newfoes/ir_levy.js";
 import ir_crossbow from "./newfoes/ir_crossbow.js";
 import ir_bombardier from "./newfoes/ir_bombardier.js";
@@ -344,16 +345,18 @@ Object.assign(NEW_HEROES, {
 // the old sculpted figure is each key's fallback. Each keeps its old stride (`per`), so feet and road agree as before.
 // `hit` is the blow's frame in the clip as played (scripts/build-pixellab-hero.mjs `order`); a cast with `once` plays its
 // clip ONCE across its window (enemies.js castFrame), its peak frame on the moment the engine acts. Left old: the raft
-// goblin, the dragon and the riderless boar (boarMount: no PixelLab drawing of the boar alone yet).
+// goblin and the dragon. The riderless boar (boarMount, its death crumble) is the boar rider's boar with the rider painted out.
 const sheetFoe = (name, data, o) => {
   const d = sheetHero(name, data, { hit: o.hit, legacy: o.legacy, atk: "attack" });
   // `shoots`: a foe archer who STANDS to shoot plays his shot, timed so the clip's loose is the engine's (enemies.js), and has
   // it drawn from the front and behind too (the data's "shootFront" / "shootBack"), beside his other view clips ("shootWalk_front" ...)
-  if (o.shoots) { d.shoots = true; const v = (w, s) => sheetFig(`${name}-${w}`, data, { clips: { ...viewClips(data, w), shoot: s }, loop: ["walk"] }); d.views = { front: v("front", "shootFront"), back: v("back", "shootBack") }; }
-  d.per = o.per; if (o.casts) d.casts = o.casts; if (o.fx === false) d.fx = false;
+  if (o.shoots) { d.shoots = true; d.shootOut = o.shootOut; const v = (w, s) => sheetFig(`${name}-${w}`, data, { clips: { ...viewClips(data, w), shoot: s }, loop: ["walk"] }); d.views = { front: v("front", "shootFront"), back: v("back", "shootBack") }; }
+  d.per = o.per; if (o.casts) d.casts = o.casts; if (o.fx === false) d.fx = false; if (o.eyes) d.eyes = o.eyes;
   for (const c of o.casts || []) d.fig.CLIPS[c.clip].loop = true;   // (marchSheet's casts are "loops" to the old clipFrame; enemies.js plays a `once` cast by its window)
   return d;
 };
+// a one-view figure (riderless deaths, the loose horse): its side clip for all three views, no attack clip
+const sheetStill = (name, data, per) => { const d = sheetHero(name, data, { hit: 0.5, legacy: [0, 0, 0, 0], atk: "walk" }); if (per) d.per = per; return d; };
 const blow = (h, n) => ({ hit: h / (n - 1), legacy: [0, Math.max(1, h - 2), h, Math.min(n - 1, h + 2)] });
 Object.assign(NEW_HEROES, {
   goblin: sheetFoe("gw-goblin", gw_goblin, { ...blow(5, 10), per: 3.5 }),
@@ -361,33 +364,33 @@ Object.assign(NEW_HEROES, {
   // the slinger throws where he stands, or as he walks (`shoots`): the stone away at 0.6 of the clip (frame 6 of 11, 12 of 21) on the
   // shot; his 1600 ms clip fills the time between shots. The new throws: art/hordes/greenwood/scripts/walkcast-slinger.py
   slinger: sheetFoe("gw-slinger", gw_slinger, { ...blow(6, 11), per: 4.6, shoots: true }),
-  orc: sheetFoe("gw-orc", gw_orc, { ...blow(5, 10), per: 4 }),
-  armored: sheetFoe("gw-armored", gw_armored, { ...blow(4, 10), per: 3.5 }),
-  troll: sheetFoe("gw-troll", gw_troll, { ...blow(5, 10), per: 3.6 }),
+  orc: sheetFoe("gw-orc", gw_orc, { ...blow(5, 10), per: 4.8, eyes: { amber: true } }),   // redrawn big (~70 art px, 2026-12-23): stride scaled with him
+  armored: sheetFoe("gw-armored", gw_armored, { ...blow(6, 9), per: 4.2, eyes: { amber: true } }),   // redrawn big (~69 art px, 2026-12-23)
+  troll: sheetFoe("gw-troll", gw_troll, { ...blow(5, 10), per: 5.5, eyes: { amber: true } }),   // redrawn big (92 art px, 2026-12-23): his stride scaled with him
   // the chant's peak (frame 5 of 10, a 1100 ms clip) lands on the heal
   shaman: sheetFoe("gw-shaman", gw_shaman, { ...blow(3, 7), per: 2.4, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 611, hold: 489, once: true }] }),
   // the horn: plant the banner, blow (frame 9 of 17 on the summons), pick it up again
-  hobgoblin: sheetFoe("gw-hobgoblin", gw_hobgoblin, { ...blow(3, 9), per: 3.5, casts: [{ clip: "horn", clock: "summonCd", every: "summonEvery", lead: 956, hold: 744, once: true }] }),
+  hobgoblin: sheetFoe("gw-hobgoblin", gw_hobgoblin, { ...blow(4, 10), per: 5, casts: [{ clip: "horn", clock: "summonCd", every: "summonEvery", lead: 956, hold: 744, once: true }] }),
   necro: sheetFoe("gw-necro", gw_necro, { ...blow(5, 9), per: 3, casts: [{ clip: "raise", clock: "raiseCd", every: "raiseEvery", lead: -1, hold: 1100, once: true }] }),
-  wolf: sheetFoe("gw-wolf", gw_wolf, { ...blow(4, 10), per: 3.4 }),
+  wolf: sheetFoe("gw-wolf", gw_wolf, { ...blow(4, 10), per: 3.4, eyes: { amber: true, cols: ["#936c51"] } }),
   boarrider: sheetFoe("gw-boarrider", gw_boarrider, { ...blow(3, 8), per: 2.9 }),
   bat: sheetFoe("gw-bat", gw_bat, { ...blow(4, 8), fx: false }),
+  boarMount: sheetStill("gw-boarMount", gw_boarMount, 2.9),
 });
 // The Iron Marches army redone with PixelLab (owner, 2026-12-21: "approved iron marches"; art/hordes/iron/PICKS.md):
 // the same road (scripts/build-iron-horde.sh -> ./newfoes/ir_<foe>.js). The mounts and the ram are side-on pictures
 // ("east"); the riderless horse and gryphon (their death crumble) and the loose horse are one view only (side), shown
 // walking up and down too. The chaplain's chant and the magister's ward play once over their window like the shaman's.
-const sheetStill = (name, data, per) => { const d = sheetHero(name, data, { hit: 0.5, legacy: [0, 0, 0, 0], atk: "walk" }); if (per) d.per = per; return d; };
 Object.assign(NEW_HEROES, {
   levy: sheetFoe("ir-levy", ir_levy, { ...blow(4, 6), per: 3.9 }),
-  crossbow: sheetFoe("ir-crossbow", ir_crossbow, { ...blow(5, 12), per: 4.0 }),
+  crossbow: sheetFoe("ir-crossbow", ir_crossbow, { ...blow(5, 12), per: 4.0, shoots: true }),
   // the lob: the bomb is away at frame 8 of 13, on the engine's thump (engine/bombard.js; he never lobs while held)
   bombardier: sheetFoe("ir-bombardier", ir_bombardier, { ...blow(4, 8), per: 3.5, casts: [{ clip: "lob", clock: "lobLeft", every: "lobEvery", when: "lobbing", lead: 900, hold: 500, once: true }] }),
   sergeant: sheetFoe("ir-sergeant", ir_sergeant, { ...blow(4, 8), per: 3.7 }),
   // the chant's peak (frame 5 of 12, a 1400 ms clip) lands on the heal
-  chaplain: sheetFoe("ir-chaplain", ir_chaplain, { ...blow(4, 9), per: 3.5, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 636, hold: 764, once: true }] }),
+  chaplain: sheetFoe("ir-chaplain", ir_chaplain, { ...blow(4, 9), per: 3.5, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 636, hold: 764, once: true, walkOut: { side: 6, front: 4, back: 4 } }] }),
   // the ward: staff raised high at frame 4 of 11 (1300 ms) on the shield
-  magister: sheetFoe("ir-magister", ir_magister, { ...blow(4, 10), per: 3.15, casts: [{ clip: "ward", clock: "wardCd", every: "wardEvery", lead: 520, hold: 780, once: true }] }),
+  magister: sheetFoe("ir-magister", ir_magister, { ...blow(4, 10), per: 3.15, casts: [{ clip: "ward", clock: "wardCd", every: "wardEvery", lead: 520, hold: 780, once: true, walkOut: { side: 4, front: 4, back: 4 } }] }),
   unhorsed: sheetFoe("ir-unhorsed", ir_unhorsed, { ...blow(5, 10), per: 3.4 }),
   unseated: sheetFoe("ir-unseated", ir_unseated, { ...blow(5, 10), per: 3.6 }),
   cavalier: sheetFoe("ir-cavalier", ir_cavalier, { ...blow(5, 12), per: 4.25 }),
@@ -416,12 +419,14 @@ import hl_widow from "./newfoes/hl_widow.js";
 Object.assign(NEW_HEROES, {
   skeleton: sheetFoe("hl-skeleton", hl_skeleton, { ...blow(5, 10), per: 3.5 }),
   ghoul: sheetFoe("hl-ghoul", hl_ghoul, { ...blow(5, 8), per: 3.35 }),
-  bonearcher: sheetFoe("hl-bonearcher", hl_bonearcher, { ...blow(7, 12), per: 3.7 }),
+  bonearcher: sheetFoe("hl-bonearcher", hl_bonearcher, { ...blow(7, 12), per: 3.7, shoots: true, shootOut: { side: 4, front: 4, back: 4 } }),
   wraith: sheetFoe("hl-wraith", hl_wraith, { ...blow(6, 12) }),
   wight: sheetFoe("hl-wight", hl_wight, { ...blow(5, 12) }),
-  ghast: sheetFoe("hl-ghast", hl_ghast, { ...blow(3, 12), per: 4.7 }),
-  crypt: sheetFoe("hl-crypt", hl_crypt, { ...blow(6, 12), per: 3.2 }),
+  ghast: sheetFoe("hl-ghast", hl_ghast, { ...blow(7, 11), per: 5.6 }),
+  crypt: sheetFoe("hl-crypt", hl_crypt, { ...blow(5, 12), per: 4.2 }),
   gravecaller: sheetFoe("hl-gravecaller", hl_gravecaller, { ...blow(6, 10), per: 3.8, casts: [{ clip: "toll", clock: "summonCd", every: "summonEvery", lead: 667, hold: 333, once: true }] }),
+  // (his first, smaller drawing until the owner has approved the big one's back view; the big one: build-hollow-horde.sh, then
+  // { ...blow(7, 11), per: 3.4 })
   amalgam: sheetFoe("hl-amalgam", hl_amalgam, { ...blow(5, 12), per: 2.8 }),
   // (their casts run on court.js's own clocks: the thread comes taut at frame 9 of 13, the scream lands at 8 of 13)
   bonesetter: sheetFoe("hl-bonesetter", hl_bonesetter, { ...blow(5, 12), per: 4.4, casts: [{ clip: "mend", clock: "mendLeft", every: "mendEvery", when: "mending", lead: 850, hold: 350, once: true }] }),

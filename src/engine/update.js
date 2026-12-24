@@ -650,7 +650,7 @@ const makeEnemy = (type, mult) => {
     bannerRange: d.bannerRange || 0, bannerSpeedAmt: d.bannerSpeed || 0, bannerArmorAmt: d.bannerArmor || 0,
     bannerSpeed: 0, bannerArmor: 0,
     // Hollow Court traits: bells that summon, bodies that split or burst
-    summonEvery: d.summonEvery || 0, summonType: d.summonType || null, summonCount: d.summonCount || 0, summonAhead: !!d.summonAhead, summonAtStart: !!d.summonAtStart, summonCd: d.summonFirst ?? null,
+    summonEvery: d.summonEvery || 0, summonType: d.summonType || null, summonCount: d.summonCount || 0, summonAhead: !!d.summonAhead, summonAtStart: !!d.summonAtStart, summonHalt: d.summonHalt || null, summonCd: d.summonFirst ?? null,
     setRange: d.setRange || 0, wailEvery: d.wailEvery || 0, wailRange: d.wailRange || 0,   // (the Bonesetter, the Keening Widow: court.js)
     reassemble: d.reassemble || 0, reformMs: d.reformMs || 2000, reforms: false,
     splitInto: d.splitInto || null, splitDrop: !!d.splitDrop, splitChance: d.splitChance ?? null, dropStun: d.dropStun || 650, splits: undefined, deathBurst: d.deathBurst || null, deathDone: false,
@@ -2318,7 +2318,9 @@ export function updateGame(g, dt) {
       const waiting = !standing && e.followColumn && !stunned && !held && (e.waitLeft ??= COLUMN_WAIT_MS) > 0 && columnBehind(g, e);
       if (waiting) e.waitLeft -= sdt * 1000;
       const rising = e.riseAt !== undefined && tms - e.riseAt < e.riseMs;
-      if (!stunned && !held && !standing && !waiting && !rising && !(e.haltUntil > tms)) {
+      // the Warchief stops for his horn: he plants the banner, blows, takes it up again and marches on (`summonHalt`)
+      const calling = e.summonHalt && e.silencedUntil <= tms && e.summonCd != null && (e.summonCd <= e.summonHalt[0] || e.summonEvery - e.summonCd < e.summonHalt[1]);
+      if (!stunned && !held && !standing && !waiting && !rising && !calling && !(e.haltUntil > tms)) {
         const slow = (e.immSlow || e.guard > 0) ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0);
         // (WX: weather.js — a squall's flierSpeed, the storm's mud (foeSpeed: ground foes
         // only, never fliers or ships); 1 on a clear day)

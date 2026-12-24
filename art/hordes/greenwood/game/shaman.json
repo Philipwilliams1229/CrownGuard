@@ -33,6 +33,36 @@
   "chant": {
    "dir": "chant/south-east",
    "ms": 1100
+  },
+  "chantWalk": {
+   "dir": "chantWalk/south-east",
+   "ms": 1100,
+   "ox": 45.3,
+   "oy": 71
+  },
+  "chant_front": {
+   "dir": "chant/south",
+   "ms": 1100,
+   "ox": 47.6,
+   "oy": 70
+  },
+  "chantWalk_front": {
+   "dir": "chantWalk/south",
+   "ms": 1100,
+   "ox": 47.6,
+   "oy": 70
+  },
+  "chant_back": {
+   "dir": "chant/north",
+   "ms": 1100,
+   "ox": 46.9,
+   "oy": 69
+  },
+  "chantWalk_back": {
+   "dir": "chantWalk/north",
+   "ms": 1100,
+   "ox": 46.9,
+   "oy": 69
   }
  }
 }

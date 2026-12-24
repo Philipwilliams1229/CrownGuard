@@ -47,6 +47,7 @@
 //                  body never splits one that has a chance)
 //   summonAtStart  its summoned foes stream out of the wood at the start of the
 //                  road, not around it (the Warchief's horn)
+//   summonHalt     [before, after] ms — it stands still round each call
 //   deathBurst     {r, dmg, dps?, dur?} — dies violently: hurts knights in r
 //                  (as the burst reaches them); dps > 0 also leaves plague ground
 
@@ -106,6 +107,9 @@ export const ENEMIES = {
     // the road (owner, 2026-10-03). Silence or kill him to stop the horn.
     packRange: 110,
     summonEvery: 20000, summonFirst: 12000, summonType: "goblin", summonCount: 25, summonAtStart: true,
+    // he always stops for it (owner, 2026-12-24: "always be stopped when he does it cause he plants the banner first"):
+    // ms before the call and after it, his horn clip's own window (pixrigs.js casts)
+    summonHalt: [956, 744],
     note: "The big one with the totem stick. Every goblin, wolf and boar marching near him is faster and harder to kill, and he marches in the thick of a goblin party. Every twenty seconds his horn calls twenty-five more goblins out of the wood. Break the totem and the party breaks with it.",
   },
   // MOTHBALLED, not retired: the raft goblin is built, drawn and working —
