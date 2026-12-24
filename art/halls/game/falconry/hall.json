@@ -490,58 +490,65 @@
    "dir": "clips/bird_flap",
    "ms": 560,
    "loop": true,
-   "ox": 31,
-   "oy": 34
+   "ox": 29,
+   "oy": 36
   },
   "bird.dive": {
    "dir": "clips/bird_dive",
    "ms": 300,
-   "ox": 33,
-   "oy": 32
+   "ox": 24,
+   "oy": 25
   },
   "bird.strike": {
    "dir": "clips/bird_strike",
    "ms": 100,
-   "ox": 30,
-   "oy": 31
+   "ox": 20,
+   "oy": 22
   },
   "birdw.flap": {
    "dir": "clips/birdw_flap",
    "ms": 560,
    "loop": true,
-   "ox": 31,
-   "oy": 34
+   "ox": 29,
+   "oy": 36
   },
   "birdw.dive": {
    "dir": "clips/birdw_dive",
    "ms": 300,
-   "ox": 33,
-   "oy": 32
+   "ox": 24,
+   "oy": 25
   },
   "birdw.strike": {
    "dir": "clips/birdw_strike",
    "ms": 100,
-   "ox": 30,
-   "oy": 31
+   "ox": 20,
+   "oy": 22
   },
   "birdk.flap": {
    "dir": "clips/birdk_flap",
    "ms": 560,
    "loop": true,
-   "ox": 31,
-   "oy": 34
+   "ox": 29,
+   "oy": 36
   },
   "birdk.dive": {
    "dir": "clips/birdk_dive",
    "ms": 300,
-   "ox": 33,
-   "oy": 32
+   "ox": 24,
+   "oy": 25
   },
   "birdk.strike": {
    "dir": "clips/birdk_strike",
    "ms": 100,
-   "ox": 30,
-   "oy": 31
+   "ox": 20,
+   "oy": 22
+  },
+  "bird.perch": {
+   "dir": "clips/bird_perch",
+   "ms": 5200,
+   "loop": true,
+   "ox": 31,
+   "oy": 38
   },
   "sky.fly": {
    "dir": "clips/sky_fly",

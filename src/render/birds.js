@@ -119,6 +119,8 @@ export const drawFalcon = (ctx, pose, x, y, dx, dy, kind, beat = 0) => {
   else if (pose === "strike") drawCrewPix(ctx, fig, X, Y, dir, "strike", 0);
   else drawCrewPix(ctx, fig, X, Y, dir, "flap", ((Math.floor(beat) % 8) + 8) % 8);
 };
+// at rest, its feet at (x, y): it looks about over its shoulder now and then (the new Hawkeye tower's crow's nest)
+export const perchFalcon = (ctx, x, y, dir, time, id = 0) => { const fig = newFig("falconry", "bird"), c = fig.CLIPS.perch; drawCrewPix(ctx, fig, x, y, dir, "perch", Math.floor((((time * 1000) / c.ms + id * 0.37) % 1) * c.n)); };
 export const stampHawk = (ctx, pose, x, y, dx, dy, pitchCap = 5, kind = "hawk", beat = 0) => {
   if (newFalcons()) return drawFalcon(ctx, pose, x, y, dx, dy, kind, beat);
   if (kind === "royal") kind = "hawk";

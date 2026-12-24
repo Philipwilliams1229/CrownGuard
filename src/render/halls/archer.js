@@ -23,6 +23,7 @@ import { crew, drawCrewPix, loopFrame, shotFrame, fracFrame } from "../pix/crews
 import * as archerHall from "../pix/hall-archer.js";
 import { hallPix, drawHallBack, drawHallFront, stampPix, pixSprite } from "../pix/halls.js";
 import { newFig } from "../pix/newhalls/index.js";
+import { newFalcons, perchFalcon, stampHawk } from "../birds.js";
 
 // the archer (render/pix/fig-bowman.js)
 const BOWMAN = crew("bowman", bowmanFig);
@@ -86,6 +87,16 @@ const bubbles = (ctx, x, y, time, id, col = "#b8f08a") => {
     ctx.fillStyle = rgba(col, 1 - ph); ctx.fillRect(Math.round((x - 2 + i * 2) * 2) / 2, Math.round((y - 0.5 - ph * 7) * 2) / 2, ph < 0.2 ? 1 : 0.5, ph < 0.2 ? 1 : 0.5);
   }
 };
+// the Hawkeye's two hawks: one keeps the rim of the crow's nest, one wheels above it; at ease the second comes in to sit
+// beside the first now and then, on the old clock. (The Falconry's falcon, render/birds.js.)
+const NEST = { r: [-4, -147], l: [-20, -147], c: [-12, -192] };
+const newHawks = (ctx, t, time, x, y) => {
+  if (t.noFolk || !newFalcons()) return;
+  const both = t._idle && Math.sin(time * 0.3 + t.id) > 0, a = time * 1.6 + t.id;
+  if (both) perchFalcon(ctx, x + NEST.l[0] / 2, y + NEST.l[1] / 2, -1, time, t.id + 1.4);
+  else stampHawk(ctx, "mid", x + NEST.c[0] / 2 + Math.cos(a) * 21, y + NEST.c[1] / 2 + Math.sin(a) * 6, -Math.sin(a), 0, 5, "hawk", time * 12 + t.id);
+  perchFalcon(ctx, x + NEST.r[0] / 2, y + NEST.r[1] / 2, 1, time, t.id);
+};
 const newArchers = (ctx, t, time, H, x, y, r4) => {
   const F = H.form, dir = Math.cos(t.lastAim) >= 0 ? 1 : -1, rate = getStats(t).rate || 1000, since = t.cd == null ? 1e9 : rate - t.cd, n = F.crew.length;
   if (F.brew) bubbles(ctx, x + F.brew.x / 2, y + F.brew.y / 2, time, t.id);
@@ -118,6 +129,7 @@ const newArchers = (ctx, t, time, H, x, y, r4) => {
     }
   }
   drawHallFront(ctx, H, x, y, time, { id: t.id });
+  if (r4 === "ab") newHawks(ctx, t, time, x, y);
 };
 
 export const drawArcherTower = (ctx, t, time) => {

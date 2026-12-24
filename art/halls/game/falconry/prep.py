@@ -20,8 +20,8 @@ raw = lambda n, i, **k: np.array(clean(Image.open(f'{RAW}/{n}/{i}.png'), **k))
 # the plumages: the brown bird's tones -> white, gold (by lightness, the outline and the yellow of beak and feet kept)
 RAMP = {'white': [(0, (10, 8, 12)), (30, (44, 46, 58)), (52, (112, 114, 124)), (72, (166, 166, 172)), (95, (212, 210, 212)), (130, (246, 244, 242)), (255, (255, 253, 248))],
         'gold': [(0, (18, 8, 6)), (30, (78, 46, 18)), (52, (140, 92, 30)), (72, (190, 136, 48)), (95, (226, 178, 74)), (130, (248, 218, 126)), (255, (255, 240, 180))]}
-def plume(a, kind, m=None):
-    a = a.copy(); c = a[..., :3].astype(float); v = c @ (.4, .45, .15); r, g, b = (c[..., i] for i in range(3)); on = (a[..., 3] > 0) & ~((r > 170) & (g > 120) & (b < 110)); on = on if m is None else on & m
+def plume(a, kind, m=None, yb=75):
+    a = a.copy(); c = a[..., :3].astype(float); v = c @ (.4, .45, .15); r, g, b = (c[..., i] for i in range(3)); on = (a[..., 3] > 0) & ~((r > 170) & (g > 120) & (b < yb)); on = on if m is None else on & m
     xs = [p[0] for p in RAMP[kind]]
     for i in range(3): a[..., i] = np.where(on, np.interp(v, xs, [p[1][i] for p in RAMP[kind]]).round(), a[..., i])
     return a
@@ -46,10 +46,15 @@ if RAW:
             m = (x >= 34) & (y <= (20 if (c, i) == ('cast', 7) else 27))
             if c == 'cast':
                 for x0, y0, x1, y1 in {2: [(30, 13, 64, 25)], 3: [(25, 0, 64, 9), (31, 0, 64, 14)], 4: [(29, 12, 64, 19)], 5: [(31, 8, 64, 25)], 6: [(28, 5, 64, 19)]}.get(i, []): m |= (x >= x0) & (y >= y0) & (x < x1) & (y < y1)
-            out.append(plume(a, 'gold', m & ~((b > r + 4) & (b > 60) & (r < 110))))
+            out.append(plume(a, 'gold', m & ~((b > r + 4) & (b > 60) & (r < 110)), 110))
         if c == 'cast': out += [hard(f'{H}/clips/falc_b_cast/{i:02d}.png') for i in range(8, len(CAST))]
         save(f'falc_k_{c}', out)
-    birds = {'flap': [raw('b_flap', i) for i in range(8)], 'dive': [raw(n, 0) for n in ('b_dive20', 'b_dive1', 'b_dive70')], 'strike': [raw('b_strike1', 0)]}
+    birds = {'flap': [raw('n_flap', i) for i in range(8)], 'dive': [raw(n, 0) for n in ('n_d20', 'n_d45', 'n_d70')], 'strike': [raw('n_st', 0)]}
+    def sit(i):      # frames 0-2 thin the tail to a thread: they wear frame 5's (the body does not move between them)
+        a = raw('n_sitidle', i).copy()
+        if i < 3: a[38:] = raw('n_sitidle', 5)[38:]
+        return a
+    save('bird_perch', [sit(i) for i in (0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 0, 0, 0)])      # sits, looks back over its shoulder, sits (the Hawkeye's crow's nest, halls/archer.js)
     for n, A in birds.items(): save('bird_' + n, A); save('birdw_' + n, [plume(a, 'white') for a in A]); save('birdk_' + n, [plume(a, 'gold') for a in A])
     save('sky_fly', [raw('y_fly', i) for i in range(12)]); save('sky_strike', [raw('y_atk', i) for i in range(17)])
 DROP = lambda f: {'1': 40, '2': 22}.get(f, 0)
@@ -86,6 +91,7 @@ for b in ('bird', 'birdw', 'birdk'):
     clips[b + '.flap'] = dict(dir=f'clips/{b}_flap', ms=560, loop=True, ox=g[0], oy=g[1])
     d = mid(f'{H}/clips/bird_dive/01.png'); clips[b + '.dive'] = dict(dir=f'clips/{b}_dive', ms=300, ox=d[0], oy=d[1])
     s = mid(f'{H}/clips/bird_strike/00.png'); clips[b + '.strike'] = dict(dir=f'clips/{b}_strike', ms=100, ox=s[0], oy=s[1])
+clips['bird.perch'] = dict(dir='clips/bird_perch', ms=5200, loop=True, ox=31, oy=38)
 clips['sky.fly'] = dict(dir='clips/sky_fly', ms=760, loop=True, ox=72, oy=92); clips['sky.strike'] = dict(dir='clips/sky_strike', ms=720, hit=7 / 16, ox=72, oy=92)
 # the glove: where the bird leaves her fist on the throw (art px from her feet, facing right)
 json.dump(dict(glove=[24, -42], forms=forms, clips=clips), open(H + '/hall.json', 'w'), indent=1)
