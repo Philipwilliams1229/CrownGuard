@@ -125,6 +125,7 @@ def pose2(p,arms=True,blade=True):
     if 'az' in p:lean,s=ell(p['az'])
     else:lean,s=p['lean'],p.get('s',1)
     hilt=p['hilt'];low=along(hilt,lean,-8*max(.85,s))
+    if p.get('raised'):low=(low[0]+3,low[1])
     lay(cape(p))
     step=p.get('ff',(0,0))[0]>3
     fl,i1=leg(*((GT,GS,FF_,(58,69),(58,89)) if step else (FT,FS,FF_,(57,69),(58,89))),(57,103),(61,110),(hp[0]+p.get('hF',(0,0))[0],hp[1]+p.get('hF',(0,0))[1]),p.get('ff',(0,0)),p.get('heF',0))
@@ -144,6 +145,18 @@ def pose2(p,arms=True,blade=True):
     if not arms:lay(T);lay(PF);lay(HD);lay(PN);lay(HD);return g
     sN=(36+ch[0]+pN[0]+p.get('sN',(0,0))[0],51+ch[1]+pN[1]+p.get('sN',(0,0))[1]);sF=(62+ch[0]+pF[0]+p.get('sF',(0,0))[0],49+ch[1]+pF[1]+p.get('sF',(0,0))[1])
     Fa=arm(sF,low,p.get('eF',-1),True,ua=p.get('uF',14),fa=p.get('fF',17));Na=arm(sN,hilt,p.get('eN',1),ua=p.get('uN',13),fa=p.get('fN',18))
+    if p.get('raised'):                               # sword overhead: both hands; far arm under the jaw, over collar and chest
+        T={k:({'1':'5','2':'5','3':'5','4':'5'}.get(c,c) if k[1]>=57+hp[1] and k not in HD else c) for k,c in T.items()}
+        w={k:c for k,c in tr(HOLE,p.get('hole',round(sh*.3))).items() if k in T and T[k] in '4'and c in 'ABCDotuv'};T.update(w)
+        lay(T);lay(PF);lay(PN)
+        if blade:lay(sword2(hilt,lean,s))
+        lay(Na[0]);lay(PN);lay(Fa[0]);lay(Fa[1]);lay(Fa[2]);lay(HD)
+        lay(Na[1]);lay(Na[2]);lay(fistat(FL,(53,73),True,Fa[3],low));lay(fistat(FU,(57,65),False,Na[3],hilt))
+        for y in range(48+ch[1],62+ch[1]):                # no pinholes between shoulder, arm and cape
+            xs=sorted(x for (x,yy) in g if yy==y and x<50)
+            for a,b in zip(xs,xs[1:]):
+                if 1<b-a<=3:g.update({(x,y):'k' for x in range(a+1,b)})
+        p['_']=dict(lean=lean,s=1,oN=round(Na[5],1),oF=round(Fa[5],1),eN=Na[4],eF=Fa[4],face=sum(g.get(k)!=c for k,c in HD.items()));return g
     if p.get('cross'):lay(T);lay(Fa[0])
     else:lay(Fa[0]);lay(T)
     lay(PF);lay(Fa[1]);lay(Fa[2])

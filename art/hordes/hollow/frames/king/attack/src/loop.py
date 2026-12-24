@@ -3,8 +3,8 @@ from rig2 import *
 C1,C2=(29,69),(28,70)
 F=[None,
  dict(ch=(-1,0),hip=(0,0),hem=(0,0),hilt=(59,57),lean=17,uF=11,fF=13,tab=(0,0)),
- dict(ch=(-2,0),hip=(-1,1),sh=-1,hem=(1,0),hemR=(0,0),hilt=(27,36),lean=26,eN=-1,cross=1,uF=15,fF=19,tab=(1,0),sN=(-1,-1)),
- dict(ch=(-3,1),hip=(-2,2),sh=-2,hem=(2,0),hilt=(26,42),lean=-30,eN=-1,cross=1,uF=15,fF=19,tab=(2,0),sN=(0,-1)),
+ dict(ch=(-2,0),hip=(-1,1),sh=-1,hem=(1,0),hemR=(0,0),hilt=(29,37),lean=20,eN=-1,pN=(-2,-2),raised=1,cross=1,uF=14,fF=18,tab=(1,0),sN=(-2,-2)),
+ dict(ch=(-3,1),hip=(-2,2),sh=-2,hem=(2,0),hilt=(25,41),lean=-30,eN=-1,pN=(-2,-2),raised=1,cross=1,uF=14,fF=18,tab=(2,0),sN=(-2,-2)),
  dict(ch=(-4,2),hip=(-3,3),hF=(0,-2),sh=-2,hem=(4,0),hilt=(27,65),lean=-66,uN=11,fN=16,cross=1,tab=(3,0)),
  dict(ch=(-5,3),hip=(-3,4),hF=(0,-3),sh=-3,hem=(6,0),hilt=C1,az=2,cross=1,tab=(4,0),trail=dict(h0=(28,63),a0=-16,h1=C1,a1=2,seed=22,rmin=20)),
  dict(ch=(-6,4),hip=(-4,5),hF=(0,-4),sh=-3,hem=(6,0),wave=1,hilt=C2,az=11,cross=1,tab=(3,0),trail=dict(h0=C2,a0=-2,h1=C2,a1=11,seed=23,rmin=20)),
