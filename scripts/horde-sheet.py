@@ -50,6 +50,7 @@ def cell(key, lab, cls=""):
 def trim(p):
     i = Image.open(p).convert("RGBA"); return i.crop(i.getbbox())
 def still(p, lab, scale=1):
+    if isinstance(p, tuple): return cell(sheet(frames(p[0], None), p[1]), lab)   # (folder, ms): a playing clip among the stills
     i = trim(p) if not isinstance(p, Image.Image) else p
     if scale != 1: i = i.resize((round(i.width * scale), round(i.height * scale)), Image.LANCZOS); a = i.split()[3].point(lambda v: 255 if v > 110 else 0); i.putalpha(a)
     return cell(sheet([i], 1000), lab)
@@ -130,7 +131,7 @@ def words(army, fid, does, extra):
 P = lambda army, rel: W / army / rel
 OPTS = {
 "rime": ("The Rime Jarl", "The Rimewater's boss, on his war-mammoth. He rides down up to three soldiers at a time, his song freezes the towers he passes, and his horn calls in a longship.", [
-  ("Jarl A, smaller and crisp", "New, as you asked: the man is just under one and a half times Aldric, the mammoth is as big as before, and both are crisper. The squiggle on his banner became a plain gold diamond, because it read as scribble at this size. Now with his front and back views. He is being animated at this size, with four special attacks.", [(P("rime", "art/hordes/rime/jarl/A-small.png"), "side, new"), (P("rime", "art/hordes/rime/jarl/A-small-s.png"), "toward us, new"), (P("rime", "art/hordes/rime/jarl/A-small-n.png"), "away, new"), (P("rime", "art/hordes/rime/jarl/A.png"), "the first Jarl A, before")])], []),
+  ("Jarl A, smaller and crisp", "New, as you asked: the man is just under one and a half times Aldric, the mammoth is as big as before, and both are crisper. The squiggle on his banner became a plain gold diamond, because it read as scribble at this size. His side walk is in: that one is playing. The other pictures are still. His other walks, his attack and four special attacks are being drawn.", [(P("rime", "art/hordes/rime/jarl/A-small.png"), "side, new"), ((P("rime", "art/hordes/rime/frames/rimejarl/walk/south-east"), 1500), "walk, side: new"), (P("rime", "art/hordes/rime/jarl/A-small-s.png"), "toward us, new"), (P("rime", "art/hordes/rime/jarl/A-small-n.png"), "away, new"), (P("rime", "art/hordes/rime/jarl/A.png"), "the first Jarl A, before")])], []),
 "hollow": ("The Hollow King", "The Hollowfen's boss: 4,400 health, slow, a heavy hitter who can't be stunned. Every ten seconds he pulls fifty Risen out of the ground. In your story he is the heroes' own murdered king.", [
   ("Hollow King, your pick drawn", "New, as you asked: B's body with A's flaming sword, at the size you liked, one and a half times Aldric, and crisp. He holds the sword in both hands. Still pictures from the side, the front and behind. You picked him, so he is being animated now, with four special moves.", [(P("hollow", "art/hordes/hollow/king/pick/king-3.png"), "side, new"), (P("hollow", "art/hordes/hollow/king/pick/king-front.png"), "toward us, new"), (P("hollow", "art/hordes/hollow/king/pick/king-back.png"), "away, new")])],
   [(P("hollow", "art/hordes/hollow/today/hollowking.png"), "in the game today")]),
@@ -194,7 +195,7 @@ for army, (aname, ground, foes) in FOES.items():
         need += state in (NEW, PICK); jump.append(f'<a href="#{sid}">{esc(name)}</a>'); count[state] = count.get(state, 0) + 1
         secs.append(f'<section id="{sid}"><h2>{esc(name)}</h2><p class="st {CLS.get(state, "wip")}">{esc(state)}</p><p>{esc(does)}</p>' + (f'<p class="note">{esc(extra)}</p>' if extra else "") + f'<div class="row">{"".join(cells)}</div>' + "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{cell(sheet(frames(A / "frames" / base / d, None), ms), "side")}</div></div>' for n, x, d, ms in o.get("pick", [])) + "</section>")
     if army in OPTS:
-        t, intro, opts, before = OPTS[army]; sid = f"{army}-boss"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); bst = WIP if any("being animated" in x for _, x, _ in opts) else NEW; count[bst] = count.get(bst, 0) + 1; need += bst == NEW
+        t, intro, opts, before = OPTS[army]; sid = f"{army}-boss"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); bst = WIP if any("being animated" in x or "being drawn" in x for _, x, _ in opts) else NEW; count[bst] = count.get(bst, 0) + 1; need += bst == NEW
         b = f'<div class="row">{"".join(still(p, l) for p, l in before)}</div>' if before else ""
         b += "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{beside([trim(pics[0][0])], 1000, "beside Sir Aldric") if pics else ""}{"".join(still(p, l) for p, l in pics)}</div></div>' for n, x, pics in opts)
         secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st {CLS.get(bst, "wip")}">{esc(bst)}</p><p>{esc(intro)}</p>{b}</section>')
