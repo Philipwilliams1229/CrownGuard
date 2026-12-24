@@ -1,3 +1,27 @@
-{"character_id":"ebb5f81d-dfbc-47ea-bf0d-0b0765874cde","note":"as drawn (dog template, skeleton-v3). Magenta loincloth that PixelLab drew in the north/other frames re-toned to the army purple by script (157 px).",
-"clips":{"run":{"dirs":["south-east","south","north"],"ms":700,"group":"d769973e-0103-4492-a3a8-7508894270b5"},
-"attack":{"dirs":["south-east"],"ms":800,"group":"3d0dddb1-bb7d-46c9-9f49-80e08ed10be8","hit":5,"note":"rear_up 1-4 then swipe 5-8"}}}
+{
+ "character_id": "ebb5f81d-dfbc-47ea-bf0d-0b0765874cde",
+ "note": "as drawn (dog template, skeleton-v3); round 2 run built by scripts/r2-ghoul.py from orig/run2. North = a redrawn still (edit_image_pro_flash, all fours from behind) animated with skeleton-v3 keypoints on the same gait; round 1 in old-r1/.",
+ "clips": {
+  "run": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 700,
+   "count": 8,
+   "group": "1bd408d1-447d-4e5a-bb20-cb271bb95741",
+   "north_job": "db878a1c-b644-4e8f-8468-0fdf864662e0",
+   "note": "lope: gather 7-1, hind push 2-3, stretch 4, front lands 5-6"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 800,
+   "group": "3d0dddb1-bb7d-46c9-9f49-80e08ed10be8",
+   "hit": 5,
+   "note": "rear_up 1-4 then swipe 5-8"
+  }
+ }
+}

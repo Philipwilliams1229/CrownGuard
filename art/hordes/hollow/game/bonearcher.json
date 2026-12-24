@@ -5,23 +5,83 @@
   "walk": {
    "dir": "walk/south-east",
    "ms": 800,
-   "anchor": "cycle"
+   "anchor": "cycle",
+   "order": [
+    4,
+    5,
+    6,
+    7,
+    0,
+    1,
+    2,
+    3
+   ]
   },
   "front": {
    "dir": "walk/south",
    "ms": 800,
-   "anchor": "mass"
+   "ox": 30.1384, "oy": 54,
+   "order": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    0,
+    1,
+    2
+   ]
   },
   "back": {
    "dir": "walk/north",
    "ms": 800,
-   "anchor": "mass"
+   "ox": 32.1009, "oy": 54,
+   "order": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    0,
+    1,
+    2
+   ]
   },
   "attack": {
    "dir": "shoot/south-east",
    "ms": 1100,
-   "ox": 30.66,
+   "ox": 31.15,
+   "oy": 54
+  },
+  "shootFront": {
+   "dir": "shoot/south",
+   "ms": 1100,
+   "ox": 30.14,
+   "oy": 54
+  },
+  "shootBack": {
+   "dir": "shoot/north",
+   "ms": 1100,
+   "ox": 32.1,
+   "oy": 54
+  },
+  "shootWalk": {
+   "dir": "shootWalk/south-east",
+   "ms": 1100,
+   "ox": 31.15,
    "oy": 55
+  },
+  "shootWalk_front": {
+   "dir": "shootWalk/south",
+   "ms": 1100,
+   "ox": 30.14,
+   "oy": 54
+  },
+  "shootWalk_back": {
+   "dir": "shootWalk/north",
+   "ms": 1100,
+   "ox": 32.1,
+   "oy": 54
   }
  }
 }
