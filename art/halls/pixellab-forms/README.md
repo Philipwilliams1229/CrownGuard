@@ -43,8 +43,7 @@ Spent: about 500 generations for the two halls and 14 people, both rounds.
 
 ## Batch 1 of the other halls (2026-12-24): Archer Tower, Bladewheel, Catapult, Warden Mage
 Private Artifact "Crownguard Archer, Bladewheel, Catapult, Warden, Every Form (PixelLab)" (https://claude.ai/artifact/59js7MTdnxsBKwCPmLnygb,
-slug 219cebaf-de40-4153-b6a7-c1669ac1e090), Keep / Change with a note box each. **Awaiting the owner's answers.** Left: Trapsmith, Gold Works,
-River Watch, Falconry (batch 2); Covert, Powder Works, Sunforge, King's Band (batch 3).
+slug 219cebaf-de40-4153-b6a7-c1669ac1e090), Keep / Change with a note box each. **Answered the same day: Keep on all but six** (below, "The six changes").
 - `archer.png`, `spiker.png`, `catapult.png`, `support.png`: nine forms each with crews. `picked/` holds every form and new man
   (`man_briar1-3`, `man_hawkeye1-3`, `man_longbow`, `man_dragonslayer`, `man_ballista` (the siege bow), `man_warden_<form>`). Tools `b1*.py`, `b2*.py`, `b3jobs.py`.
 - Archer decks step as the engine's `archerLayout` does (16 art px a level, the longbow path 24 higher: rows cut from / added to the shaft).
@@ -56,3 +55,27 @@ River Watch, Falconry (batch 2); Covert, Powder Works, Sunforge, King's Band (ba
 - Weak: Catapult level 2 is very close to level 3; the engineer hides much of the Ballista's bow.
 
 Spent on batch 1: about 520 generations (6 an edit, 10 a `create_image_pro`).
+
+## The six changes on batch 1 (owner, 2026-12-24), shown at the top of batch 2's page
+- **Archer level 2** ("make sure they are actually standing on the platform behind the little fence"): done on ALL nine archer forms. The decks
+  share one geometry, so `tools/c3sc.py` has one fence mask (`rail(form)`, `DY` = each deck's drop) drawn back over the men. The rule for every
+  deck, in the game too: feet on the boards, the front fence over their shins.
+- **Steel Tempest**: the upper wheel moved 5 art px right, onto the lower one's axle. **Solar Crown**: the sun removed. **Catapult level 2**:
+  regrown from level 1, light wood with iron only at joints and wheels. All three in `picked/`.
+- **Hamstringer** (hooks turned down: "I don't like it lol") has three options, `options/hamstringer_{chains,sickles,barbs}.png`; **the Ballista's
+  operator** ("I just don't like the engineer being the operator") is `options/man_ballista_gunner.png` or a green archer. **Both picks open.**
+
+## Batch 2 (2026-12-24): Trapsmith, Gold Works, River Watch, Falconry
+Private Artifact "Crownguard Trapsmith, Gold Works, River Watch, Falconry, Every Form (PixelLab)" (https://claude.ai/artifact/3AKPQFM3aPvceb7faG8YRq,
+slug 117f4d5a-7072-40c8-aeca-e040c50d6624). **Awaiting the owner's answers.** Left after it: Covert, Powder Works, Sunforge, King's Band (batch 3).
+- `trapsmith.png`, `goldworks.png`, `riverwatch.png`, `falconry.png` with crews; every form in `picked/`, people as `man_<who>[_<path>]`, six skiffs
+  `man_skiff_<form>`, the Skyknight on the war-eagle. Tools `d1jobs.py`, `d2jobs.py`, `d3jobs.py`, `d3sc.py` (scenes), `d3page.py`; seeds in `d1pick.json`, `d2pick.json`.
+- **People and boats by edit too:** `edit_image_pro_flash` on the picked person or skiff keeps the face, size and pose and changes only the clothes
+  or gear (6 generations). White trim on the old watchman in blue made him Santa: his coat was recoloured in code instead.
+- The filter refused "caltrops ... four-pointed steel spikes": "small grey metal jacks like the children's toy" worked. It took the guillotine.
+- Trapsmith level 1, first seed: the hanging jaw trap on a chain read as a noose; the second seed is used.
+- Storm Falcons came out the aviary's royal blue: its timbers were turned slate in code.
+- Weak: Springworks is close to level 3 (a cog and springs); Storm Falcons is close to the Royal Aviary in shape; the Skyknight's rider is small on his eagle.
+- For the game: the watchman must stand clear of the pier's gun, pot or winch; the Falconry's fence is low, so it only covers her ankles.
+
+Spent on the six changes and batch 2: about 570 generations (4,905 left of the cycle's 10,000).
