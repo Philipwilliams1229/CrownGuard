@@ -97,23 +97,7 @@ export const edgeFade = (x, y) => {
   const out = Math.max(-x, x - W, -y, y - H);
   return out <= 0 ? 1 : Math.max(0, 1 - out / EDGE_FADE);
 };
-// The 1.2x Gryphon Knight's lance reaches further than the engine's place for him beside a war-eagle allows (update.js
-// gangOnEagle: 30 off her, set for the old lance), so in the air fight he is DRAWN further off and a little lower, eased in
-// and out over ~a quarter second. Drawing only: the engine and the sims know nothing of it. (Not while she holds him.)
-const LANCE_BACK = 12, LANCE_DOWN = 4;
-const lanceRoom = (e, tms) => {
-  if (e.type !== "gryphon" || !(e._lr || e.airFight) || !newHeroesOn()) return 0;
-  const dt = Math.min(60, Math.max(0, tms - (e._lrT ?? tms))), want = e.airFight && e.blockedBy !== e.airFight ? -e.face : 0;   // signed: away from her
-  e._lrT = tms; e._lr = (e._lr || 0) + (want - (e._lr || 0)) * (1 - Math.exp(-dt / 90));
-  if (!want && Math.abs(e._lr) < 0.02) { e._lr = 0; e._lrT = undefined; }
-  return e._lr;
-};
 export const drawEnemy = (ctx, e, time, tms) => {
-  const room = lanceRoom(e, tms);
-  if (room) { ctx.save(); ctx.translate(S(LANCE_BACK * room), S(LANCE_DOWN * Math.abs(room))); drawEnemyAt(ctx, e, time, tms); ctx.restore(); }
-  else drawEnemyAt(ctx, e, time, tms);
-};
-const drawEnemyAt = (ctx, e, time, tms) => {
   const fade = edgeFade(e.x, e.y);
   if (fade <= 0) return;
   if (fade < 1) { const pa = ctx.globalAlpha; ctx.globalAlpha = pa * fade; drawEnemyIn(ctx, e, time, tms, fade); ctx.globalAlpha = pa; return; }

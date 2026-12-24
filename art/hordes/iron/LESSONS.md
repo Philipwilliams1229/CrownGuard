@@ -100,6 +100,6 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
   thing off the walk frame, lay the approved cast's upper body over it, bend the rows under the seam by landmarks (edge, trim, edge).
   Anchors = the walk's own `ox`/`oy`. `walkStart` in each manifest is the walk frame the cast starts on; 1.5-stride casts end at
   `walkStart` + 4. A shooter's walking shot keeps the standing shot's frame count and loose frame.
-- **The Gryphon Knight at 1.2x (2026-12-24, `scripts/gryphon12.py`, needs scipy):** approved stills first, then every clip (`fly12`, `attack12`,
-  `riderless12`). A longer lance needs room: his engine place beside a war-eagle (update.js `AIR_SIDE` 30) was set for the old one, so
-  enemies.js `lanceRoom` DRAWS him 12 further off and 4 lower in that fight (engine and sims unchanged). Any flier made bigger: check that fight.
+- **The Gryphon Knight at 1.2x, crisp (2026-12-24, `scripts/gryphon12.py`): TURNED DOWN** ("The 'in the game today' model looks so much
+  better. Can you bring that one back?"). A crisp repaint that enlarges a detailed animal loses its feather detail and colour depth: don't
+  offer it for the wolf, the boar or the horses. The clips (`fly12`, `attack12`, `riderless12`) are kept, unused.

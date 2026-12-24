@@ -1,27 +1,26 @@
 {
  "base": "art/hordes/iron/frames/gryphon",
- "note": "Game clips for the Iron Marches army (scripts/build-pixellab-hero.mjs --manifest). walk = the side view (mirrored facing left), front = south, back = north. 1.2x and crisp (scripts/gryphon12.py clips): ox/oy = the anchor the build drew at before (50,96 / 63,95 / 64,91) x 1.2, the same for flight, attack and riderless; oy must be a whole number.",
+ "note": "Game clips for the Iron Marches army (scripts/build-pixellab-hero.mjs --manifest). walk = the side view (mirrored facing left), front = south, back = north.",
  "clips": {
   "walk": {
-   "dir": "fly12/east",
+   "dir": "fly/east",
    "ms": 800,
-   "ox": 60.0,
-   "oy": 115
+   "anchor": "cycle",
+   "ox": 49.59,
+   "oy": 96
   },
   "front": {
-   "dir": "fly12/south",
+   "dir": "fly2/south",
    "ms": 800,
-   "ox": 75.6,
-   "oy": 114
+   "anchor": "mass"
   },
   "back": {
-   "dir": "fly12/north",
+   "dir": "fly2/north",
    "ms": 800,
-   "ox": 76.8,
-   "oy": 109
+   "anchor": "mass"
   },
   "attack": {
-   "dir": "attack12/east",
+   "dir": "attack/east",
    "ms": 780,
    "order": [
     0,
@@ -35,8 +34,8 @@
     10,
     11
    ],
-   "ox": 60.0,
-   "oy": 115
+   "ox": 49.59,
+   "oy": 96
   }
  }
 }
