@@ -125,92 +125,33 @@ def chaplain(view):
 WARD = [0, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10]      # 11 standing frames over 12, the held frame twice
 def headx(a, y0, y1, x0=0, x1=999):
     r = red(a); r = r[y0:y1, max(0, x0):x1]; return np.nonzero(r)[1].mean() + max(0, x0)
-def magister(view):
-    w = [hard(f) for f in load('magister/walk/' + view)]; c = [hard(f) for f in load('magister/ward2/' + view)]
-    out = []; H, W = c[0].shape[:2]; X = np.arange(W)[None, :].repeat(H, 0); Y = np.arange(H)[:, None].repeat(W, 1)
-    if view != 'south-east': w = [shift(np.vstack([np.zeros((H - 112, W, 4), int), f]), 0, 0) for f in w]   # the cast's taller canvas (+32 rows on top)
-    start = 0
-    for k in range(12):
-        i = (start + k) % 8; a = w[i]; ck = c[WARD[k]]
-        if view == 'north':
-            top = lambda f: int(np.nonzero(red(f)[:, 52:60].any(1))[0][0])
-            dy = top(a) - top(c[0]); dx = 0; ca = shift(ck, dx, dy); p = a.copy(); B = 91 + dy
-            p[(X >= 61) & (Y <= B)] = 0
-            lim = 65 if i >= 4 else 67
-            p[(X >= lim) & (Y > B)] = 0
-            if i >= 4:
-                for y in range(B + 1, 117):                 # the skirt's side the staff and cuff hid, one line to the hem
-                    e = int(round(np.interp(y, [B, 111], [62, 65]))); row = p[y]
-                    if y <= 110 + dy:
-                        src = row[59].copy()
-                        for x in range(60, e): row[x] = src
-                        if y > 107 + dy: row[e - 3:e] = (124, 14, 32, 255)
-                        row[e] = INK; row[e + 1:] = 0
-                    elif y >= 113 + dy: row[63:] = 0
-            o = p; over(o, ca, (X >= 61) & (Y <= B)); over(o, ca, (X >= 65) & (Y > B))
-        elif view == 'south':
-            face = lambda f: headx(f, 60, 72, 46, 66)
-            top = lambda f: int(np.nonzero(red(f)[:, 50:58].any(1))[0][0])
-            dy = top(a) - top(ck); dx = int(round(face(a) - face(ck))); ca = shift(ck, dx, dy); p = a.copy()
-            raised = 1 <= WARD[k] <= 9
-            if not raised: cut = 45
-            else: cut = 47 + dx if WARD[k] in (1, 9) else 48 + dx
-            sx = 47 if i >= 4 else 41            # the walk's staff: columns left of this
-            hole = (X <= sx) & (Y > 90)
-            if i < 4: p[hole] = 0
-            else:
-                st = (X <= sx) & (X >= 42) & (Y > 90); p[(X < 42) & (Y > 90)] = 0; p[st] = 0
-                ref = shift(w[0], int(round(face(a) - face(w[0]))), dy)      # the robe's left side behind it, from the clean step
-                m = st & on(ref) & (X >= 42); p[m] = ref[m]
-            p[(X <= cut) & (Y <= 90)] = 0; p[(X <= 48) & (Y < 66)] = 0
-            o = p
-            arm = (X <= cut) & (Y <= 90)
-            skin = on(ca) & (ca[..., 0] > 200) & (ca[..., 1] > 130) & (ca[..., 2] > 90) & (X <= 50 + dx) & (Y < 95) & (Y > 60)
-            over(o, ca, arm | (grow(skin) & (X <= 50 + dx) & raised) | ((Y < 60 + dy)))
-            # the staff itself, to its shoe
-            cx = {0: 36, 1: 42, 9: 42, 10: 36}.get(WARD[k], 47) + dx
-            over(o, ca, (abs(X - cx) <= 2) & (Y > 90))
-        else:
-            top = lambda f: int(np.nonzero(red(f)[:, 54:60].any(1))[0][0])
-            HX = [55, 56, 56, 56, 56, 56, 57, 56]
-            dy = [0, 1, 0, 0, 1, 1, 0, 0][i]; dx = [1, 1, 1, 1, 1, 1, 2, 1][i]; ca = shift(ck, dx, dy); s = 65 + dy
-            p = a.copy(); cx = [41, 43, 45, 49, 58, 55, 50, 47][i]
-            for y in range(50, 95):
-                l, r = cx - 2, cx + 2
-                left, right = p[y, l - 1].copy(), p[y, r + 1].copy()
-                shoe = y > 83
-                if left[3] and right[3]: 
-                    for x in range(l, r + 1): p[y, x] = left if x <= cx else right
-                elif shoe or not (left[3] or right[3]): p[y, l - (1 if shoe else 0):r + 1 + (1 if shoe else 0)] = 0
-                else: p[y, l:r + 1] = 0
-            if i in (0, 1): p[(X >= 64) & (Y < 69)] = 0
-            hl = [42, 44, 43, 42, 42, 42, 43, 43][i]
-            for y in range(s, 80):                          # the robe's back edge where the staff hid it
-                l = int(round(np.interp(y, [s, 78], [46 + dx, hl]))); near = np.nonzero(on(p)[y] & ~ink(p)[y] & (X[y] >= l))[0]
-                p[y, :l] = 0
-                for x in range(l, max(int(near[0]), l) if len(near) else l): p[y, x] = (41, 41, 49, 255) if y < 76 else (124, 14, 32, 255)
-                p[y, l] = INK
-            if i == 3:
-                p[(Y >= 83) & (X < 56)] = 0; back = w[4].copy(); back[(Y < 80) | (X > 52)] = 0
-                m = on(back) & ~on(p); p[m] = back[m]        # his trailing boot, hidden by the staff's shoe in the walk
-            if i == 6: p[(Y >= 83) & (X < 55)] = 0
-            for y in range(s, 80):
-                q = span(on(p)[y])
-                if q: p[y, q[0]] = INK; p[y, q[1]] = INK
-            body = ca.copy(); tx = 51 + dx
-            for y in range(50, 90): body[y, tx - 1:tx + 2] = body[y, tx - 2]
-            bright = lambda f: on(f) & (f[..., 0] > 120) & (f[..., 1] < 70) & (f[..., 2] < 70)
-            def pm(y, f=p):
-                q = span(on(f)[y]); m = np.nonzero(bright(f)[y, 50:57])[0]
-                return [q[0], int(m[0]) + 50, q[1]] if q and len(m) else None
-            q = span(on(body)[s]); cm = [q[0], 53 + dx, q[1]]
-            nohand = body.copy()
-            if cm[2] > 63: cm[2] = 61 + dx
-            o = join(body, p, s, cm, lambda y: pm(y) if y < 80 else None, 9)
-            hand = on(ca) & (X >= 61 + dx) & (Y >= s) & (Y < 68 + dy); over(o, ca, hand)
-            over(o, ca, (abs(X - tx) <= 1) & (Y >= 50)); over(o, ca, (abs(X - tx) <= 3) & (Y > 74) & (ca[..., 0] > 150) & (ca[..., 1] > 70)); 
-        out.append(o)
-    return out, dict(start=start, peak=4)
+def magister_plate(w, i, dy, dx, cx, s):
+    """his walk frame i, side view, with staff and hand lifted off and the robe's back edge repainted"""
+    a = w[i]; X, Y = np.arange(a.shape[1])[None, :].repeat(a.shape[0], 0), np.arange(a.shape[0])[:, None].repeat(a.shape[1], 1); p = a.copy()
+    for y in range(50, 95):
+        l, r = cx - 2, cx + 2
+        left, right = p[y, l - 1].copy(), p[y, r + 1].copy()
+        shoe = y > 83
+        if left[3] and right[3]: 
+            for x in range(l, r + 1): p[y, x] = left if x <= cx else right
+        elif shoe or not (left[3] or right[3]): p[y, l - (1 if shoe else 0):r + 1 + (1 if shoe else 0)] = 0
+        else: p[y, l:r + 1] = 0
+    if i in (0, 1): p[(X >= 64) & (Y < 69)] = 0
+    hl = [42, 44, 43, 42, 42, 42, 43, 43][i]
+    for y in range(s, 80):                          # the robe's back edge where the staff hid it
+        l = int(round(np.interp(y, [s, 78], [46 + dx, hl]))); near = np.nonzero(on(p)[y] & ~ink(p)[y] & (X[y] >= l))[0]
+        p[y, :l] = 0
+        for x in range(l, max(int(near[0]), l) if len(near) else l): p[y, x] = (41, 41, 49, 255) if y < 76 else (124, 14, 32, 255)
+        p[y, l] = INK
+    if i == 3:
+        p[(Y >= 83) & (X < 56)] = 0; back = w[4].copy(); back[(Y < 80) | (X > 52)] = 0
+        m = on(back) & ~on(p); p[m] = back[m]        # his trailing boot, hidden by the staff's shoe in the walk
+    if i == 6: p[(Y >= 83) & (X < 55)] = 0
+    for y in range(s, 80):
+        q = span(on(p)[y])
+        if q: p[y, q[0]] = INK; p[y, q[1]] = INK
+    return p
+# (wardWalk itself is laid together in scripts/magister-arm.py, with his one quiet free arm)
 
 # ------------------------------------------------------------------ the Crossbowman
 # 12 frames, the bolt loosed on frame 5: the standing shot's own numbers (pixrigs.js blow(5, 12)). One stride (8 walk frames)
@@ -313,7 +254,7 @@ def crossbow(view, still=False):
 
 if __name__ == '__main__':
     only = sys.argv[1].split(',') if len(sys.argv) > 1 else None
-    for foe, clip, fn in (('chaplain', 'chantWalk', chaplain), ('magister', 'wardWalk', magister), ('crossbow', 'shootWalk', crossbow),
+    for foe, clip, fn in (('chaplain', 'chantWalk', chaplain), ('crossbow', 'shootWalk', crossbow),
                           ('crossbow', 'shoot', lambda v: crossbow(v, still=True))):
         for v in ('south-east', 'south', 'north'):
             if only and f'{clip}/{v}' not in only: continue

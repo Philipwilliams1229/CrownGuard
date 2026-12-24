@@ -5,17 +5,23 @@
   "walk": {
    "dir": "walk/south-east",
    "ms": 900,
-   "anchor": "cycle"
+   "anchor": "cycle",
+   "ox": 51.57,
+   "oy": 92
   },
   "front": {
    "dir": "walk/south",
    "ms": 900,
-   "anchor": "mass"
+   "anchor": "mass",
+   "ox": 52.42,
+   "oy": 90
   },
   "back": {
    "dir": "walk/north",
    "ms": 900,
-   "anchor": "mass"
+   "anchor": "mass",
+   "ox": 57.52,
+   "oy": 87
   },
   "attack": {
    "dir": "attack/south-east",
@@ -28,12 +34,16 @@
   "ward_front": {
    "dir": "ward2/south",
    "ms": 1300,
-   "anchor": "cycle"
+   "anchor": "cycle",
+   "ox": 52.42,
+   "oy": 122
   },
   "ward_back": {
    "dir": "ward2/north",
    "ms": 1300,
-   "anchor": "cycle"
+   "anchor": "cycle",
+   "ox": 57.52,
+   "oy": 119
   },
   "wardWalk": {
    "dir": "wardWalk/south-east",
