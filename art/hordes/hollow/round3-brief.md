@@ -46,3 +46,14 @@ pale face with the teal eyes under the brow and the white beard from the front; 
 under it over the collar (not a headless collar, not a dome). Same head height and width as the side. Only the head: one drawing per
 view set on every frame (following his hover), body untouched, in the side view's own colours. Keep the old frames in
 `frames/wight/old-dome/walk/<view>/`. Update the teal eye pixels in `frames/wight/eyes.json` for those views in its existing format.
+
+## HOLLOW KING, the picked design at his picked size (`king/pick/`)
+Owner: "Yeah b body with sword from A. I like this size here." Read `king-brief.md` too.
+- Design: king-B's body, face, crown, fur collar, dark plate, the hole over the heart with teal fire, the long rotting purple mantle, the
+  green tabard. King-A's SWORD in place of the mace: the great dark blade with teal flame streaming off its edge, gold cross guard, held
+  upright before him in BOTH gauntlets as A holds it, elbows bent, the crown and face clear of the blade.
+- Size: 90 px from crown to sole as drawn in the game (the blade may rise above the crown). DRAWN at that size, never shrunk from the 119 px
+  one; crisp from the start: 3-5 hard tones a material, contrast, dark ink outline, no specks (like `frames/crypt` and Aldric).
+- ONE still, side view (south-east), beside Aldric (62 px idle) and the Crypt Warden at 1x, 2x, 4x. Two or three takes; the best plus any
+  runner-up worth showing. Only then front and back stills, if the lead says so. Nothing is animated.
+- Later he needs three walks, a two-handed cleave, and calling the dead (blade driven point down, or raised high): the pose must allow it.
