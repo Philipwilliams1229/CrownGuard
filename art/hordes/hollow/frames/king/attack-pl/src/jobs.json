@@ -1,0 +1,13 @@
+{"generations":34,"tool order":[
+["edit_image_pro_flash","follow-through key","df28182d-c713-4fec-b1bd-56c41d465a87",6,"raw/e1.png"],
+["edit_image_pro_flash","wound-back key","26409658-d1ae-4e06-8a2e-0a584ba28491",6,"raw/e2.png"],
+["edit_image_pro_flash","hit key","8a00aed2-b4d4-4bfe-990a-861c15965e3e",6,"raw/e3.png"],
+["inpaint_image_pro_flash","hit key, arms","16f919c4-d1da-4591-b56e-95849ce9ce9c",5,"raw/i2.png"],
+["inpaint_image_pro_flash","follow-through key, arms","cd64785e-e919-4fb8-89e1-74a6ea82989b",5,"raw/i3.png"],
+["animate_image_pixminimax","wind-up","3df084c8-a7cc-45f4-99ee-1380782c028a",1,"raw/A1"],
+["animate_image_pixminimax","cut, turned down: fire arc over his head","26c19100-1856-4fdd-af48-8445f735bdb3",1,"raw/B1"],
+["animate_image_pixminimax","cut","d6557c36-3bf9-407d-89c5-3da9d4df17af",1,"raw/B2"],
+["animate_image_pixminimax","recovery, turned down: sword jumps up in one frame","48c5c874-c3a6-49bc-8d5c-8b6cfbef755b",1,"raw/D1"],
+["animate_image_pixminimax","follow-through","dacc12f6-05c7-4a12-be9e-d59e3861fe7c",1,"raw/C1"],
+["animate_image_pixminimax","recovery","dbb46eb1-6aa8-4aa4-8055-d1512cdc2cce",1,"raw/D2"]],
+"note":"src/*.py expect the raw jobs' folders beside them; e1..i3 were read as .bin"}
