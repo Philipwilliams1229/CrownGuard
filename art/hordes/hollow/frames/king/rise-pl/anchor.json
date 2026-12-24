@@ -1,0 +1,13 @@
+{
+ "frames": 19,
+ "ms": 2400,
+ "hit": 13,
+ "ox": 118,
+ "oy": 148,
+ "canvas": [
+  232,
+  176
+ ],
+ "fx": "fx/ (PixelLab) or fx-script/: under_NNN under the crowd, over_NNN over him; same canvas and anchor",
+ "note": "south-east-unlit = without the teal edge light"
+}
