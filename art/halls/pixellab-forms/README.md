@@ -40,3 +40,19 @@ Court's tower; every person but the ones below. Changed, in the owner's words, a
   went to PixelLab (15 edits, 90 generations), and only the edited area was put back on the original.
 
 Spent: about 500 generations for the two halls and 14 people, both rounds.
+
+## Batch 1 of the other halls (2026-12-24): Archer Tower, Bladewheel, Catapult, Warden Mage
+Private Artifact "Crownguard Archer, Bladewheel, Catapult, Warden, Every Form (PixelLab)" (https://claude.ai/artifact/59js7MTdnxsBKwCPmLnygb,
+slug 219cebaf-de40-4153-b6a7-c1669ac1e090), Keep / Change with a note box each. **Awaiting the owner's answers.** Left: Trapsmith, Gold Works,
+River Watch, Falconry (batch 2); Covert, Powder Works, Sunforge, King's Band (batch 3).
+- `archer.png`, `spiker.png`, `catapult.png`, `support.png`: nine forms each with crews. `picked/` holds every form and new man
+  (`man_briar1-3`, `man_hawkeye1-3`, `man_longbow`, `man_dragonslayer`, `man_ballista` (the siege bow), `man_warden_<form>`). Tools `b1*.py`, `b2*.py`, `b3jobs.py`.
+- Archer decks step as the engine's `archerLayout` does (16 art px a level, the longbow path 24 higher: rows cut from / added to the shaft).
+- A form that is a different machine (trebuchet, log roller): `create_image_pro` with the pick (materials, angle) AND today's drawing, turned
+  to face the pick's way, as two references; then edits for its finals. The log roller came out wide: `/v2/resize` to 96 before its finals.
+- Leave 25+ px of empty canvas above a tall part, or an edit pushes it off the top (the trebuchet's arm, redone on 136 x 156).
+- The safety filter refused "powder keg" and "fuse": say "red barrel with black hoops, a rope and a small sparkle".
+- The healer's face came out darker than the picked woman's: `b2men.py` `pale` maps skin to her own tones. `plus` cuts plus-shaped sparkles to a dot.
+- Weak: Catapult level 2 is very close to level 3; the engineer hides much of the Ballista's bow.
+
+Spent on batch 1: about 520 generations (6 an edit, 10 a `create_image_pro`).
