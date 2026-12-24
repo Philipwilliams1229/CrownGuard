@@ -49,7 +49,19 @@ def cell(key, lab, cls=""):
     return f'<figure class="{cls}"><canvas class="big" data-k="{key}" role="img" aria-label="{esc(lab)}"></canvas><canvas data-k="{key}" data-z="1" aria-hidden="true"></canvas><figcaption>{esc(lab)}</figcaption></figure>'
 def trim(p):
     i = Image.open(p).convert("RGBA"); return i.crop(i.getbbox())
+def quake():
+    """the Jarl's Icequake: body, ice and the two light layers laid together by its timing file, one frame a step -> (frames, ms)"""
+    R = W / "rime/art/hordes/rime"; F = R / "frames/rimejarl"; t = json.loads((R / "jarl/icequake-timing.json").read_text()); X, Y = 10, 10; op = lambda f: Image.open(f).convert("RGBA"); out = []
+    for n, z in enumerate(t["steps"]):
+        o = Image.new("RGBA", (420, 300))
+        if z["light"]: o.alpha_composite(op(F / f"icequake-glow/step_{n:02d}.png").crop((0, 0, 316, 64)), (X + t["glowAt"][0], Y + t["glowAt"][1]))
+        o.alpha_composite(op(sorted((F / "icequake/south-east").glob("frame_*.png"))[z["body"]]), (X + z["shift"], Y))
+        if z["light"]: o.alpha_composite(op(F / f"icequake-rim/step_{n:02d}.png"), (X + z["shift"], Y))
+        if z["ice"] is not None: o.alpha_composite(op(F / f"icequake-ice/frame_{z['ice']:03d}.png"), (X + t["iceAt"][0], Y + t["iceAt"][1]))
+        out.append(o)
+    return out, sum(z["ms"] for z in t["steps"])
 def still(p, lab, scale=1):
+    if p == "quake": return cell(sheet(*quake()), lab)
     if isinstance(p, tuple): return cell(sheet(frames(p[0], p[2] if len(p) > 2 else None), p[1]), lab)   # (folder, ms[, order]): a playing clip among the stills
     i = trim(p) if not isinstance(p, Image.Image) else p
     if scale != 1: i = i.resize((round(i.width * scale), round(i.height * scale)), Image.LANCZOS); a = i.split()[3].point(lambda v: 255 if v > 110 else 0); i.putalpha(a)
@@ -131,8 +143,8 @@ def words(army, fid, does, extra):
 P = lambda army, rel: W / army / rel
 OPTS = {
 "rime": ("The Rime Jarl", "The Rimewater's boss, on his war-mammoth. He rides down up to three soldiers at a time, his song freezes the towers he passes, and his horn calls in a longship.", [
-  ("Jarl A, smaller and crisp", "New, as you asked: the man is just under one and a half times Aldric, the mammoth is as big as before, and both are crisper. The squiggle on his banner became a plain gold diamond, because it read as scribble at this size. All his basic moves are in, playing: the three walks, standing, and his attack. His four special attacks are being drawn.", [((P("rime", "art/hordes/rime/frames/rimejarl/walk/south-east"), 1500), "walk, side"), ((P("rime", "art/hordes/rime/frames/rimejarl/walk/south"), 1500), "walk, toward us"), ((P("rime", "art/hordes/rime/frames/rimejarl/walk/north"), 1500), "walk, away"),
-    ((P("rime", "art/hordes/rime/frames/rimejarl/idle/south-east"), 2000), "standing"), ((P("rime", "art/hordes/rime/frames/rimejarl/attack/south-east"), 1600, [0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14]), "attack: the axe, then the tusks"), (P("rime", "art/hordes/rime/jarl/A.png"), "the first Jarl A, before")])], []),
+  ("Jarl A, smaller and crisp", "New, as you asked: the man is just under one and a half times Aldric, the mammoth is as big as before, and both are crisper. The squiggle on his banner became a plain gold diamond, because it read as scribble at this size. All his basic moves are in, playing, and so is his first special attack, Icequake: the mammoth rears up and slams down, and a crack of ice runs down the road. Three more special attacks are being drawn.", [((P("rime", "art/hordes/rime/frames/rimejarl/walk/south-east"), 1500), "walk, side"), ((P("rime", "art/hordes/rime/frames/rimejarl/walk/south"), 1500), "walk, toward us"), ((P("rime", "art/hordes/rime/frames/rimejarl/walk/north"), 1500), "walk, away"),
+    ((P("rime", "art/hordes/rime/frames/rimejarl/idle/south-east"), 2000), "standing"), ((P("rime", "art/hordes/rime/frames/rimejarl/attack/south-east"), 1600, [0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14]), "attack: the axe, then the tusks"), ("quake", "special: Icequake"), (P("rime", "art/hordes/rime/jarl/A.png"), "the first Jarl A, before")])], []),
 "hollow": ("The Hollow King", "The Hollowfen's boss: 4,400 health, slow, a heavy hitter who can't be stunned. Every ten seconds he pulls fifty Risen out of the ground. In your story he is the heroes' own murdered king.", [
   ("Hollow King, your pick drawn", "New, as you asked: B's body with A's flaming sword, at the size you liked, one and a half times Aldric, and crisp. He holds the sword in both hands. His three walks and his sword swing are in, playing. We moved his front and back walks and his swing by hand, so PixelLab is redoing those. His four special moves are being drawn.", [((P("hollow", "art/hordes/hollow/frames/king/walk/south-east"), 1400), "walk, side"), ((P("hollow", "art/hordes/hollow/frames/king/walk/south"), 1400), "walk, toward us"), ((P("hollow", "art/hordes/hollow/frames/king/walk/north"), 1400), "walk, away"), ((P("hollow", "art/hordes/hollow/frames/king/attack/south-east"), 1440), "attack")])],
   [(P("hollow", "art/hordes/hollow/today/hollowking.png"), "in the game today")]),
