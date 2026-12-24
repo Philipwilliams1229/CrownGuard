@@ -771,8 +771,8 @@ style updated, one fresh take each"): 13 halls (level 3) and 17 crew, Today | A 
 ## The new towers are in the game (2026-12-24, owner: "get everything into the game")
 
 All 14 halls (every form), their crews, the Garrison's soldiers, the Covert's blades, the River Watch's boats and the
-Skyknight are PixelLab's drawings now, on the branch `claude/adoring-bell-1sdu7s` (NOT on main until the owner has played
-the preview and says so). Brief and contract: `art/briefs/newhalls-build.md`.
+Skyknight are PixelLab's drawings now, ON MAIN (owner: "just push to main when done"). Not yet seen on a phone. Brief and
+contract: `art/briefs/newhalls-build.md`.
 - **Switch:** `prefs.newHalls` (default on), Settings > Display "New towers"; `?oldhalls=1` for labs. The sculpted halls stay as
   the fallback. Look only: no number, footing or timing changed; a sim has no `document`, so it never sees them (gw3 identical).
   What did move are the points shots START from (muzzles.js), read off the drawings.
@@ -789,9 +789,14 @@ the preview and says so). Brief and contract: `art/briefs/newhalls-build.md`.
   listed (`CG_DEV=` points it at a build made with `VITE_REPRO=1`). Any new lab must `await loadHalls()`.
 - **Owner's rules kept:** men behind the front fence; no storm cloud on the lightning Spires (the spark leaps between the
   Sovereign's gold bolts); no lights or idlers at the Covert; no blue boats.
+- **The Log Roller turns to its aim** (owner: "reoriented 360 degrees? It looks weird to have logs roll off the side"): 16
+  headings (9 PixelLab ramps and mirrors, `ramp_guide.py` / `ramp_jobs.py`), the low end along the flag's bearing; the game's own
+  log (logs.js, in the approved colours) waits across the top, rolls down and carries on as the engine's (picture only: the
+  engine's bearing and start are unchanged). The heading is `t._head` (rimefx.js keys its ice by it).
+- **Boats** are ~31 units long (navy ~37) to fit a 29-unit river; **falcons in flight** ~30 art px.
 - **Weak / not checked:** some bodies stand past their footing (Warden's altar 18.5 units against 13, docks 19 / 14, Band 22 / 18,
   Trapsmith's guillotine 31 / 19, Flak Crew's man ~14 past), so tight neighbours overlap a little; the Knight's side walk has a
-  short stride; a gun fired away from the road crosses the bombardier; Band 2 / a / ab and Falconry 2 have no lamp; none of it
+  short stride; a gun fired away from the road crosses the bombardier; Band 2 / a / ab, Falconry 2, Bladewheel 2 and every Catapult but the Comet Sling have no lamp (offered: PixelLab adds a lantern); none of it
   seen on a phone. Asked of the owner: the Lancer's longer lance, Champion and Errants planting their weapons at rest, whether
   the Paladin helm's gold brow and nose piece reads as a cross.
 

@@ -19,6 +19,8 @@
 // one-pixel outline TINTED from the colour it borders (not a fat black line), and a hard
 // stepped shadow.
 
+import { newHalls } from "./pix/newhalls/on.js";
+
 const INK = "#241a26";
 const K = 0.55;                                     // screen lift per unit of height
 const LX = -0.45, LY = -0.55, LZ = 0.70;            // toward the sun: upper left, high
@@ -46,6 +48,32 @@ const KEG = {
   dust: "120,108,104", chip: ["#fff3d2", "#f8d868", "#f09838"],
 };
 
+// ---- the new Log Roller's three logs ("New towers"): the same barrels in the approved pictures' colours (art/halls/pixellab-forms/
+// picked/catapult_{b,ba,bb}.png): banded brown timber, black iron with grey bands, a red keg with black hoops; a darker line round them
+const LOG_N = { ...LOG, ramp: ["#2a1a12", "#4c301f", "#70492c", "#8e6340"], hi: "#a87a50", furrow: "#24150f", ridge: "#9a6c44", band: ["#26262a", "#44464a", "#6c6f73", "#94979b"], rivet: "#b4b7ba",
+  knot: "#24150f", rim: "#2c1b12", sap: ["#c08a58", "#96663f"], ring: ["#9a683e", "#7a5030"], heart: "#5c3a22" };
+const DRUM_N = { ...DRUM, ramp: ["#141518", "#242529", "#393b40", "#505358"], hi: "#74787e", seam: "#15161a", band: ["#26272c", "#4a4d52", "#75797f", "#a0a4a9"], rivet: "#c4c8cc", plate: ["#5c5f65", "#424449"], rim: "#1c1d22", hub: ["#8a8e94", "#5c5f65"] };
+const KEG_N = { ...KEG, ramp: ["#3a0a0e", "#6c1014", "#9c1a1e", "#bc2826"], hi: "#d84840", seam: "#460a0e", hoop: ["#0e0c10", "#1c1a1f", "#2c2a2f", "#48464a"], char: ["#26080a", "#4a0c0f", "#6c1216", "#861a1c"], rim: "#16100f", head: ["#a82422", "#7c1618"], board: "#560d10" };
+
+// ---- the ramp it rolls down ("New towers"; halls/catapult.js draws the ramp and the log that waits on it) ----
+// The engine's log starts at the hall's middle; the picture's waits on top of the ramp behind it, rolls down the slope and has caught
+// up with the engine's by RAMP.join: from there on they are one. Board units along the bearing from the hall's middle.
+export const RAMP = { rest: -4, foot: 13.5, crest: -6.5, top: 24, up: 2, join: 30, climb: 0.1 };
+const deck = (s) => (s <= RAMP.crest ? RAMP.top : Math.max(0, RAMP.top * (1 - (s - RAMP.crest) / (RAMP.foot - RAMP.crest))));   // the deck's height at s
+/** where the log is seen, `rolled` units after the engine let it go: [along the bearing, up the screen] */
+export const rampAt = (rolled) => {
+  const D = RAMP.join, u = rolled / D; if (u >= 1) return [rolled, 0];
+  const u2 = u * u, u3 = u2 * u, s = (2 * u3 - 3 * u2 + 1) * RAMP.rest + (u3 - 2 * u2 + u) * D * RAMP.climb + (3 * u2 - 2 * u3) * D + (u3 - u2) * D;
+  return [s, K * deck(s) + RAMP.up * (1 - u)];
+};
+/** where the next log is on its way up behind the ramp, k 0..1: [along, up, is it still behind the back?] */
+export const haulAt = (k) => {
+  const a = 0.5, HI = 15;                     // it hugs the back up to HI, then comes over the top edge rising all the way: never in the air
+  if (k < a) { const u = k / a; return [-17.5, RAMP.up + K * HI * u * (2 - u), true]; }
+  const u = (k - a) / (1 - a), s = -17.5 + (RAMP.rest + 17.5) * u, z = s < -8 ? HI + (RAMP.top + 1 - HI) * Math.min(1, (s + 17.5) / 9.5) : RAMP.top + 1 + (deck(RAMP.rest) - RAMP.top - 1) * ((s + 8) / (RAMP.rest + 8));
+  return [s, RAMP.up + K * z, s < -12.5];
+};
+
 // ---- the new look: resample the unturned barrel into world-aligned art pixels ----
 let OFF = null, OFFC = null, OUT = null, OUTC = null;
 const INKRGB = [36, 26, 38];
@@ -53,13 +81,13 @@ const roundBox = (lx, ly, hx, hy, r) => {
   const qx = Math.abs(lx) - (hx - r), qy = Math.abs(ly) - (hy - r);
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
 };
-function composeNew(ctx, B, OS, X, Y, EXT, a, L, hl, R, drum, ue) {
+function composeNew(ctx, B, OS, X, Y, EXT, a, L, hl, R, drum, ue, ink = 0.42) {
   const src = B.getImageData(0, 0, OS, OS).data;
   const N = EXT * 4;                                  // the world bitmap: 2 pixels a unit, EXT each side
   if (!OUT || OUT.width < N) { OUT = document.createElement("canvas"); OUT.width = OUT.height = Math.max(N, 96); OUTC = OUT.getContext("2d"); }
   const img = OUTC.createImageData(N, N), d = img.data;
   const th = a + Math.PI / 2, c = Math.cos(th), s = Math.sin(th);
-  const mask = new Uint8Array(N * N);
+  const mask = new Uint8Array(N * N), dk = ink === 0.42 ? 0.58 : 0.42;
   const half = OS / 2;
   for (let j = 0; j < N; j++) {
     const dy = (j + 0.5) / 2 - EXT;
@@ -91,15 +119,20 @@ function composeNew(ctx, B, OS, X, Y, EXT, a, L, hl, R, drum, ue) {
     else if (j < N - 1 && mask[(j + 1) * N + i]) nb = ((j + 1) * N + i) * 4;
     if (nb < 0) continue;
     const o = (j * N + i) * 4;
-    d[o] = d[nb] * 0.42 + INKRGB[0] * 0.58; d[o + 1] = d[nb + 1] * 0.42 + INKRGB[1] * 0.58; d[o + 2] = d[nb + 2] * 0.42 + INKRGB[2] * 0.58; d[o + 3] = 255;
+    d[o] = d[nb] * ink + INKRGB[0] * dk; d[o + 1] = d[nb + 1] * ink + INKRGB[1] * dk; d[o + 2] = d[nb + 2] * ink + INKRGB[2] * dk; d[o + 3] = 255;
   }
   OUTC.putImageData(img, 0, 0);
   ctx.drawImage(OUT, 0, 0, N, N, X - EXT, Y - EXT, N / 2, N / 2);
 }
 
 export const drawLog = (ctx, lg, time) => {
-  const drum = !!lg.stun, keg = !drum && !!lg.blast;
-  const P = drum ? DRUM : keg ? KEG : LOG;
+  const drum = !!lg.stun, keg = !drum && !!lg.blast, fresh = newHalls("catapult");
+  if (fresh && !lg._sil && !lg._ramp && lg.rolled < RAMP.join) {   // still on its way down the ramp
+    const [s, up] = rampAt(lg.rolled || 0), k = s - (lg.rolled || 0);
+    lg = { ...lg, x: lg.x + Math.cos(lg.a) * k, y: lg.y + Math.sin(lg.a) * k - up, _ramp: s < RAMP.foot };
+  }
+  const P = fresh ? (drum ? DRUM_N : keg ? KEG_N : LOG_N) : drum ? DRUM : keg ? KEG : LOG;
+  const trail = fresh ? (lg.rolled ?? 0) - RAMP.foot : Infinity;   // (no dust or chips over the ramp behind it)
   const R = drum ? 7.5 : keg ? 7.2 : 6.6;           // radius (the keg's is its bulge)
   const id = lg.id || 0;
   // a burning barrel turns to its heading bucket (BURN_NB a turn, under 3 degrees off), so its baked fire fits its outline
@@ -124,11 +157,11 @@ export const drawLog = (ctx, lg, time) => {
   // ---- on the road: the dust it leaves behind (the shadow is hard-stepped, in composeNew) ----
   const W = (lx, back, lift) => [X + ux * lx - ca * back, Y + uy * lx - sa * back - lift];
   const dot = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(snap(x), snap(y), w, h); };
-  if (!sil) {
+  if (!sil && !lg._ramp) {
     const gap = drum ? 4 : 6, life = keg ? 34 : 40;
     for (let k = Math.floor(dist / gap); k >= 0 && dist - k * gap < life; k--) {
       const back = dist - k * gap, age = back / life;
-      if (back < R * 0.6) continue;                   // still under the barrel
+      if (back < R * 0.6 || back > trail) continue;                   // still under the barrel
       const h = hash(k * 3.1 + id * 7.3);
       const [wx, wy] = W((h - 0.5) * (L + 2), back, age * (keg ? 7 : 2.5));
       const s = snap(1 + age * (keg ? 3 : 2.5)), al = (keg ? 0.5 : drum ? 0.5 : 0.42) * (1 - age);
@@ -226,6 +259,10 @@ export const drawLog = (ctx, lg, time) => {
         if (big) rr(x - 0.5, x + 0.5, y - 0.5, P.ring[1]);
       } else rr(x - wd / 2, x + wd / 2, y, P.knot);
     }
+    if (fresh) for (const bx of [-hl * 0.52, hl * 0.52]) {   // the approved log's two iron bands, riveted
+      rows(R, 0, (y, pf) => { const o = xo(R, pf), t = tone(pf); rr(bx - 1 + o, bx + 1 + o, y, P.band[t]); rr(bx + 0.5 + o, bx + 1 + o, y, P.band[Math.max(0, t - 1)]); });
+      for (let k = 0; k < 6; k++) { const [ps, f] = at(R, k * TAU / 6 + 0.2); if (f > 0.2) { const y = snap(yOf(R, ps) - 0.25), o = xo(R, ps); rr(bx - 0.5 + o, bx + o, y, P.rivet); } }
+    }
   } else if (drum) {
     // iron plates: seams along the drum, three raised bands, rivets riding them
     for (let k = 0; k < 5; k++) {
@@ -299,11 +336,11 @@ export const drawLog = (ctx, lg, time) => {
     }
     disc(endR * 0.16, P.rim);                            // the bung, where the fuse goes in
   }
-  composeNew(ctx, B, OS, X, Y, EXT, a, L, hl, R, drum, ue);
+  composeNew(ctx, B, OS, X, Y, EXT, a, L, hl, R, drum, ue, fresh ? 0.16 : 0.42);
 
   // ---- back in the world: fuse and sparks, flames, flying bits ----
   const toW = (lx, ly) => [X + ux * lx + vx * ly, Y + uy * lx + vy * ly];
-  if (keg && !sil) {
+  if (keg && !sil && !lg._cold) {
     // the fuse leaves the bung and curls up and out; its tip spits sparks
     const [bx, by] = toW(xe - K * R * ue, cy);
     const ox = ux * sg, oy = uy * sg;                   // outward along the barrel
@@ -321,12 +358,12 @@ export const drawLog = (ctx, lg, time) => {
     }
   }
   // flying bits, laid down by distance rolled so they hang in the air behind
-  if (!sil) {
+  if (!sil && !lg._ramp) {
     const gap = keg ? 4 : drum ? 7 : 8, life = keg ? 0.7 : 0.24;
     for (let k = Math.floor(dist / gap); k >= 0; k--) {
       const back0 = dist - k * gap, t = back0 / sp;
       if (t > life) break;
-      if (t < 0.02) continue;
+      if (t < 0.02 || back0 > trail) continue;
       const h = hash(k * 5.7 + id), lx = (h - 0.5) * L;
       let back, lift;
       if (keg) { back = back0 + 6 * t; lift = 3 + 16 * t; }          // embers rise

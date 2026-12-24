@@ -26,6 +26,8 @@ import * as catHall from "../pix/hall-catapult.js";
 import { hallPix, drawHallBack, drawHallFront, stampPix, pixSprite } from "../pix/halls.js";
 import { newFig, clipFrameOf } from "../pix/newhalls/index.js";
 import { stampTorch } from "../torchflame.js";
+import { powderHome } from "../../engine/muzzles.js";
+import { drawLog, haulAt, rampAt } from "../logs.js";
 
 // the machine: pix/hall-catapult.js, built round `spec` below. The hall
 // asks for the GAME's cut of it: only what stands still, in two pictures (behind and over the
@@ -209,6 +211,61 @@ const newCatapult = (ctx, t, time, H, x, y, f) => {
   }
 };
 
+// ---- the new Log Roller: its ramp turns to the bearing you set ----------------------------------------------------------
+// (owner, 2026-12-24: "reoriented 360 degrees ... It looks weird to have logs roll off the side of the platform")
+// Sixteen headings: nine pictures, "b.0" (up the screen) .. "b.4" (across) .. "b.8" (down it), and their mirrors. The bearing is
+// the engine's own (update.js: the flag, else logAim, else due east). There is ONE log, the game's (render/logs.js), always at the
+// exact bearing: it waits across the top, the engine's takes over on the slope, and the next is hauled up the ramp's back.
+const HAUL = [0.5, 0.78];
+export const logBearing = (t) => (t.rally ? Math.atan2(t.rally.y - t.y, t.rally.x - t.x) : t.logAim != null ? t.logAim : t._roll || 0);   // (_roll: a copy of the hall painted without its flag, the raise's)
+const newRoller = (ctx, t, time) => {
+  // a copy of the hall painted at 0, 0 (the frozen hall's ice, rimefx.js) keeps the bearing it was last seen with
+  const a = t.x || t.y ? (t._roll = logBearing(t)) : t._roll, ca = Math.cos(a), sa = Math.sin(a);
+  const idx = Math.max(0, Math.min(8, Math.round(Math.atan2(sa, Math.abs(ca)) / (Math.PI / 8)) + 4));
+  const dir = idx === 0 || idx === 8 ? powderHome(t) : ca >= 0 ? 1 : -1;   // straight up or down the screen either way round is true: his side is the one away from the road
+  const H = hallPix("catapult", CAT_GAME, { branch: t.branch + (t.rank4 || ""), rank4: "." + idx }, 0, {});
+  const F = H.form, st = getStats(t), rate = st.rate || 1000, cd = Math.max(0, t.cd || 0), anim = t.anim || 0, x = t.x, y = t.y;
+  t._head = dir * (idx + 1);   // (which picture: for any cache keyed by the hall's look)
+  const since = cd > 0 ? rate - cd : Infinity, k = Math.max(0, Math.min(1, (since / rate - HAUL[0]) / (HAUL[1] - HAUL[0])));
+  const log = (s, up, spin, cold) => drawLog(ctx, { id: t.id, x: x + ca * s, y: y + sa * s - up, a, spin, w: st.logWidth || 22, stun: st.logStun || 0, blast: st.logBlast || 0, speed: 118, _ramp: true, _cold: cold }, time);
+  const [s0, up0] = rampAt(0), lit = t._idle || cd < rate * 0.1;
+  // the log on its way up: two ropes from the ramp's top round its ends; behind the ramp when the back is the far side
+  const ropes = (s, up) => {
+    ctx.fillStyle = "#6e583c";
+    for (const q of [-7, 7]) {
+      const x0 = x - ca * 9.5 - sa * q, y0 = y - sa * 9.5 + ca * q - 15.5, x1 = x + ca * s - sa * q, y1 = y + sa * s + ca * q - up - 5, n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2));
+      for (let i = 0; i <= n; i++) ctx.fillRect(Math.round((x0 + ((x1 - x0) * i) / n) * 2) / 2, Math.round((y0 + ((y1 - y0) * i) / n) * 2) / 2, 0.5, 0.5);
+    }
+  };
+  const hauling = k > 0 && k < 1, [hs, hup, below] = hauling ? haulAt(k) : [0, 0, false], hid = hauling && below && sa > -0.1;
+  const m = F.crew[0], M = newFig("catapult", "man");
+  const man = () => { if (!t.noFolk) rollerMan(ctx, t, time, M, x + (dir * m.x) / 2, y + m.y / 2, dir, since, cd, rate); };
+  if (F.manBack) man();
+  if (hid) log(hs, hup, -hs, true);
+  drawHallBack(ctx, H, x, y, time, { id: t.id, dir });
+  if (hauling) { if (!hid) log(hs, hup, -hs, true); if (below) ropes(hs, hup); }
+  else if (since >= rate * HAUL[1]) log(s0, up0, 0, !lit);
+  drawHallFront(ctx, H, x, y, time, { id: t.id, dir });
+  // dust where the log leaves the ramp
+  if (anim > 0.2) for (let i = 0; i < 3; i++) { const d = 15 + i * 4 * (1.3 - anim), q = (i - 1) * 6; soft(ctx, x + ca * d - sa * q, y + sa * d + ca * q + 1, 4 - i * 0.5, 2.4, [[0, `rgba(190,170,130,${0.5 * anim})`], [1, "rgba(190,170,130,0)"]]); }
+  if (!F.manBack) man();
+};
+// his reload at the ramp: the peg knocked out, the mallet stood down, the crank while the next log comes up, the mallet shouldered
+const rollerMan = (ctx, t, time, M, mx, my, f, since, cd, rate) => {
+  const C = M.CLIPS, S = C.strike, slow = Math.max(0.6, Math.min(1.5, rate / 3000)), hitF = Math.round(S.hit * (S.n - 1)), fStep = 58 * slow;
+  const man = (clip, n) => drawCrewPix(ctx, M, mx, my, f, clip, Math.max(0, Math.min(C[clip].n - 1, n)));
+  const tDown = HIT_MS + (S.n - hitF) * fStep, tSet = tDown + C.set.ms * slow, busy = rate * (HAUL[1] + 0.02), tUp = busy + C.set.ms * 0.8;
+  if (cd > 0 || t._idle) t._braced = null; else t._braced ??= time;
+  const waited = t._braced == null ? 0 : (time - t._braced) * 1000;
+  if (since < HIT_MS) man("strike", RAISE);
+  else if (since < tDown) man("strike", hitF + Math.floor((since - HIT_MS) / fStep));
+  else if (since < tSet) man("set", Math.floor(((since - tDown) / (tSet - tDown)) * C.set.n));
+  else if (since < busy) man("wind", loopFrame(M, "wind", time, t.id));
+  else if (since < tUp) man("set", C.set.n - 1 - Math.floor(((since - busy) / (tUp - busy)) * C.set.n));
+  else if (!t._idle && cd < 260 && waited < BRACE_MS) man("strike", waited > BRACE_MS - 260 ? Math.round(RAISE * (BRACE_MS - waited) / 260) : Math.round(RAISE * (1 - cd / 260)));
+  else man("idle", loopFrame(M, "idle", time, t.id));
+};
+
 export const drawCatapult = (ctx, t, time) => {
   // t.noFolk (the build, buildanim.js): the hall without its people
   const x = t.x, y = t.y;
@@ -233,6 +290,7 @@ export const drawCatapult = (ctx, t, time) => {
   const pic = (name, make) => pixSprite(`cat${name}|${form}`, make);
   // the whole bed hops when the arm lets go
   const jolt = anim > 0.72 ? -1 : 0;
+  if (H?.isNew && s.roller && (x || y || t._roll != null)) return newRoller(ctx, t, time);   // (a menu's portrait stands at 0, 0: it keeps the one picture)
   if (H?.isNew) { drawHallBack(ctx, H, x, y + jolt, time, { id: t.id, dir: f }); return newCatapult(ctx, t, time, H, x, y, f); }
   if (H) {
     if (H.shadow) stampPix(ctx, H.shadow, x, y);

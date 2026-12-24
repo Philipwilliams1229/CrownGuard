@@ -124,6 +124,39 @@ for f, pole, join, dy, OX, OY, W in (('2', 38, 47, -8, 64, 109, 128), ('3', 38, 
 # ---- the Comet Sling's brazier and the keg's fuse ----------------------------------------------------------------
 forms['ab']['live'].append(dict(kind='clip', clip='fire.ab', x=0, y=0)); forms['ab']['lights'].append(dict(key='torch', x=68 - 99, y=96 - 141, r=24, col='#ff8a30', a=.8)); forms['ab']['brazier'] = [68 - 99, 86 - 141]
 forms['bb']['fuse'] = [30 - 64, 85 - 109]
+# ---- the Log Roller turned to its bearing ------------------------------------------------------------------------
+# Forms "<b|ba|bb>.<0-8>": the bearing folded to the right, up the screen (-90) to down it (90) in steps of 22.5; the left half is
+# these mirrored. No log in them: the one log is the game's own (render/logs.js), at the exact bearing, waiting, rolling and hauled.
+# The `.b` `.ba` `.bb` forms above stay as the menus' portrait. Man and pile: art px from the anchor, by eye, clear of the low end.
+import ramp_guide as G
+CELL = {0: (0, 1), 22.5: (0, 2), 45: (0, 3), 67.5: (1, 1), 90: (1, 2), -22.5: (1, 3), -45: (2, 1), -67.5: (2, 2), -90: (2, 3)}; AX, AY = 52, 70; N0, M0 = 176, 40     # (the ramp stands 4 up from the anchor)
+MAN = [(-44, 10), (-46, 8), (-48, 6), (-52, 4), (-56, 6), (-60, 2), (-60, -2), (-56, -6), (-46, -8)]
+PILE = [(38, 16), (30, 24), (12, 30), (-16, 28), (-32, 22), (-36, 18), (-38, 14), (-36, 10), (38, 2)]
+PILES = dict(b=[(17, 92), (28, 92), (50, 102), (56, 107), (56, 115), (50, 117), (45, 121), (38, 121), (15, 111), (15, 94)], ba=[(20, 93), (34, 93), (56, 105), (57, 113), (50, 116), (46, 121), (38, 121), (18, 109), (18, 98)],
+  bb=[(18, 94), (22, 91), (32, 93), (35, 98), (44, 98), (45, 95), (52, 95), (57, 98), (57, 113), (47, 116), (46, 123), (36, 123), (33, 118), (22, 117), (18, 113)])
+from PIL import ImageDraw
+def pile(f):
+    a = np.array(Image.open(f'pics/{f}_back.png')); m = Image.new('1', a.shape[1::-1]); ImageDraw.Draw(m).polygon(PILES[f], fill=1); a[~np.array(m)] = 0; a = keep_big(a, 30); ys, xs = np.where(a[..., 3] > 0); return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+def lay(c, a, x, y): h, w = a.shape[:2]; m = a[..., 3] > 0; c[y:y + h, x:x + w][m] = a[m]
+for f in ('b', 'ba', 'bb'):
+    pi = pile(f); iron = f == 'ba'
+    for k, d in enumerate(G.ANG):
+        sh, q = CELL[d]; R = np.array(Image.open(f"raw/ramp_{'ba' if iron else 'b'}{sh}.png").convert('RGBA')); R = R[(q // 2) * 104:(q // 2) * 104 + 104, (q % 2) * 104:(q % 2) * 104 + 104].copy(); R[R[..., 3] < 128] = 0; R[R[..., 3] > 0, 3] = 255
+        R[(G.render(d, iron=iron)[..., 3] == 0) & ~N.binary_dilation(G.render(d, iron=iron)[..., 3] > 0, iterations=2)] = 0; R = keep_big(R, 12)
+        cv, fr = np.zeros((N0, N0, 4), np.uint8), np.zeros((N0, N0, 4), np.uint8); ax, ay = AX + M0, AY + M0; px, py = PILE[k]; far = py < (6 if k > 6 else 0); at = (ax + px - pi.shape[1] // 2, ay + py - pi.shape[0] + 1)
+        a = np.radians(d); U, P = (np.cos(a), np.sin(a)), (-np.sin(a), np.cos(a)); HW = 24 if iron else 20; sd = 1 if d < -60 else -1; top = G.HT + (13 if sd < 0 else 9)
+        fx, fy = round(ax + U[0] * (G.S0 + 2.5) + P[0] * sd * (HW - 1.5)), round(ay - 4 + U[1] * (G.S0 + 2.5) + P[1] * sd * (HW - 1.5) - G.K * top)
+        pole = lambda c: [(c[y].__setitem__(slice(fx - 1, fx + 2), (12, 10, 14, 255)), c[y].__setitem__(fx, (70, 56, 44, 255))) for y in range(fy - 11, fy + 1)]          # the flag's pole
+        if d >= -10: pole(cv)
+        if far: lay(cv, pi, *at)
+        lay(cv, R, M0, M0)
+        if not far: lay(cv, pi, *at)
+        if d < -10:          # the near posts stand before the log
+            pole(cv); pole(fr); t = N.binary_dilation(G.render(d, iron=iron, parts=True)); q2 = R.copy(); q2[~t] = 0; lay(fr, q2, M0, M0)
+        Image.fromarray(cv).save(f'pics/{f}_{k}_back.png'); Image.fromarray(fr).save(f'pics/{f}_{k}_front.png')
+        F = forms[f'{f}.{k}'] = dict(ox=ax, oy=ay, back=f'pics/{f}_{k}_back.png', shadow=dict(rx=36, ry=14, dx=2, dy=4), crew=CREW(*MAN[k]), roller=True, lights=[], live=[dict(kind='clip', clip=f'flag.{f}', x=fx - ax, y=fy - 11 - ay, wind=True, **(dict(layer='front') if d < -10 else {}))])
+        if d < -10: F['front'] = f'pics/{f}_{k}_front.png'
+        if MAN[k][1] < 0: F['manBack'] = True
 # ---- the engineer ------------------------------------------------------------------------------------------------
 def man(name, src, order, ms, strip=None, **o):
     fr = [a.copy() for a in raw(src)]

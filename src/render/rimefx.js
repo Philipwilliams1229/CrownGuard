@@ -386,7 +386,7 @@ const paintHallRaw = (c, t) => {
 const MASKS = new Map();
 const MW = 240, MH = 280, MAX = 120, MAY = 230;
 const hallMask = (t) => {
-  const key = `${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}`;
+  const key = `${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}|${t._head ?? ""}`;
   let r = MASKS.get(key);
   if (r) return r;
   const cv = mk(MW, MH), g = cv.getContext("2d", { willReadFrequently: true });
@@ -408,7 +408,7 @@ const hallMask = (t) => {
 };
 // one shell frame: gi 1..8 how far it has grown up the hall, ti 0..8 how far it has thawed
 const frostSprite = (t, gi, ti, ground) => {
-  const M = hallMask(t), key = `${ground ? "icg" : "ice"}|${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}|${gi}|${ti}`;
+  const M = hallMask(t), key = `${ground ? "icg" : "ice"}|${t.kind}|${t.level}|${t.branch || ""}|${t.rank4 || ""}|${t._head ?? ""}|${gi}|${ti}`;
   const grow = gi / 8, th = ti / 8, melt = cl((th - 0.5) / 0.5), crk = cl(th / 0.5);
   const MG = 32, cx0 = M.x0 - MG, cy0 = M.y0 - 14, w = (M.x1 - M.x0) + MG * 2 + 1, h = (M.y1 - M.y0) + 14 + 22;
   return bake(key, w, h, -cx0, -cy0, (g) => {
