@@ -712,8 +712,7 @@ try", slug add2caf1-482d-40c2-af1c-1fdc1993f107) ; the owner picked hooded = A, 
 **The hordes' second pass** (owner, 2026-12-24: "put what's ready in the game and have pixel lab do the drawing always"): **ALL FOUR on main since
 2026-12-24**  (no health or wave numbers changed; two rules: the Warchief stands still for his horn, the Thrall's slower chop; ir3 / hl3 / hl5 sims identical, gw5 `--endure` 1177 / 977 -> 981 / 962; not seen on a phone).
 The big Grave Amalgam (PixelLab's knuckle walk from behind) and PixelLab's five Iron redraws followed the same day (owner: "get everything into the game! Except the
-bosses"). Held back: the Lord Marshal's redo, and the new foes (they go in with the balance update; the Frost Owl then takes the ice drake's three slots in faction-rime.js: without either
-the late Rimewater is much easier). The Thrall chops slower: 1100 ms, 15.5 a blow (was 850 / 12). **The bosses wait for a pass of their own** (owner, 2026-12-24, on the Jarl:
+bosses"). Held back: the Lord Marshal's redo. **The balance update and six new foes are on main too** (2026-12-24, owner: "yes push the balance update as well"): hand-written waves on all 60 levels (`src/data/waves-<chapter>.js`), the price pass, the Slinger, Harpooner, Tusker, Frost Owl (the ice drake is deleted), Bonesetter and Keening Widow. The Siege Bombardier is built but in NO wave until his test numbers are in. A battle kept on the old build resumes on the new waves (checked: Jarl's Fjord, Cinderholt). Not seen on a phone. The Thrall chops slower: 1100 ms, 15.5 a blow (was 850 / 12). **The bosses wait for a pass of their own** (owner, 2026-12-24, on the Jarl:
 "He's great but I think I'm gonna do a bosses pass next, so save this stuff for now and I'll pick from it later"): the Rime Jarl and the Hollow King are fully drawn
 (walks, attack, four specials each; `art/hordes/rime/jarl/`, `art/hordes/hollow/frames/king/`), nothing wired; don't spend more on them unasked. RULE: PixelLab draws and animates every body, arm, weapon and cape; our hands only clean
 (`art/briefs/pixellab-hordes.md`, picks, per-foe state and merge notes).
@@ -1902,7 +1901,7 @@ how tough the bodies are and the wave bonus; `tough` (new) is the last wave's ex
 [--saves f.json] [--write]` (~15 min for all; it aims each wave at a depth down the road and a number of lives lost), then edited by hand. To change a level: edit its lines, replay.
 Measured, 8 ordinary players, up to 4 tries, before -> after: first tries won 1-6 47/48 -> 43/48, 7-8 9/16 -> 11/16, 9-13 6/40 -> 29/40, Cinderholt 0/8 -> 4/8, the Warrens 2/8 -> 3/8;
 nobody gives up on any level now, losses are spread over many waves, 3-5 stars at the win. The strong player (26 halls) still holds nearly everything untouched, but all-archers
-now loses Ravenscar if its armour is heavier. Other chapters, Free Play and the Endless March send exactly the waves they did (hashed). Pending the owner's play.
+now loses Ravenscar if its armour is heavier. Other chapters, Free Play and the Endless March send exactly the waves they did (hashed). On main since 2026-12-24; pending the owner's play.
 **Hordes, and who leaves with whom** (owner, same day: "I typically like to see real hordes. Can we find a balance?", then "having the necromancies come later in a wave to
 pick up bodies, shamans in groups"): the first sizing had halved the late crowds and doubled the hide; `tune.mjs --horde` lets the heads lead and `tough` follow. Each level now has
 about the old random waves' heads or more (the Warrens 6179 -> 7000). A wave line says HOW IT MARCHES: `A , B` follows on (a necromancer at A's very tail), `A + B` B inside A's
