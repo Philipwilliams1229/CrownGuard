@@ -129,7 +129,8 @@ P = lambda army, rel: W / army / rel
 OPTS = {
 "rime": ("The Rime Jarl", "The Rimewater's boss, on his war-mammoth. He rides down up to three soldiers at a time, his song freezes the towers he passes, and his horn calls in a longship.", [
   ("Jarl A, smaller and crisp", "New, as you asked: the man is just under one and a half times Aldric, the mammoth is as big as before, and both are crisper. The squiggle on his banner became a plain gold diamond, because it read as scribble at this size. One still picture so far: tell me if the size is right and he gets his front, back and animations.", [(P("rime", "art/hordes/rime/jarl/A-small.png"), "side, new"), (P("rime", "art/hordes/rime/jarl/A.png"), "the first Jarl A, before")])], []),
-"hollow": ("The Hollow King", "The Hollowfen's boss: 4,400 health, slow, a heavy hitter who can't be stunned. Every ten seconds he pulls fifty Risen out of the ground. In your story he is the heroes' own murdered king. You picked B's body with A's flaming sword, at this size. He is being drawn that way now.", [],
+"hollow": ("The Hollow King", "The Hollowfen's boss: 4,400 health, slow, a heavy hitter who can't be stunned. Every ten seconds he pulls fifty Risen out of the ground. In your story he is the heroes' own murdered king.", [
+  ("Hollow King, your pick drawn", "New, as you asked: B's body with A's flaming sword, at the size you liked, one and a half times Aldric, and crisp. He holds the sword in both hands. One still picture so far; his front and back are being drawn. Tell me if this is him and he gets animated.", [(P("hollow", "art/hordes/hollow/king/pick/king-3.png"), "side, new")])],
   [(P("hollow", "art/hordes/hollow/today/hollowking.png"), "in the game today")]),
 }
 NEWPICK = {"iron": [
@@ -191,13 +192,9 @@ for army, (aname, ground, foes) in FOES.items():
         need += state in (NEW, PICK); jump.append(f'<a href="#{sid}">{esc(name)}</a>'); count[state] = count.get(state, 0) + 1
         secs.append(f'<section id="{sid}"><h2>{esc(name)}</h2><p class="st {CLS.get(state, "wip")}">{esc(state)}</p><p>{esc(does)}</p>' + (f'<p class="note">{esc(extra)}</p>' if extra else "") + f'<div class="row">{"".join(cells)}</div></section>')
     if army in OPTS:
-        t, intro, opts, before = OPTS[army]; sid = f"{army}-boss"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); bst = WIP if army == "hollow" else NEW; count[bst] = count.get(bst, 0) + 1; need += bst == NEW
+        t, intro, opts, before = OPTS[army]; sid = f"{army}-boss"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); bst = NEW; count[bst] = count.get(bst, 0) + 1; need += bst == NEW
         b = f'<div class="row">{"".join(still(p, l) for p, l in before)}</div>' if before else ""
         b += "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{beside([trim(pics[0][0])], 1000, "beside Sir Aldric") if pics else ""}{"".join(still(p, l) for p, l in pics)}</div></div>' for n, x, pics in opts)
-        if army == "hollow":
-            for h, tt, x in ((90, "Hollow King size: smaller", "Your pick: one and a half times Aldric. This is still the old picture with the mace."),):
-                k = trim(P("hollow", "art/hordes/hollow/pass1/king-B.png")); s = h / 119 if h else 1
-                b += f'<div class="opt"><h3>{tt}</h3><p>{x}</p><div class="row">{beside([k], 1000, "beside Sir Aldric (size mock-up)", s)}</div></div>'
         secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st {CLS.get(bst, "wip")}">{esc(bst)}</p><p>{esc(intro)}</p>{b}</section>')
         line += [trim(opts[-1][2][0][0])] if opts else []
     for t, intro, opts in NEWPICK.get(army, []):
