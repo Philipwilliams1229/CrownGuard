@@ -387,3 +387,5 @@ My Court (his summons), Grave Tide (a rolling wave of fire), Soul Tithe (a drain
 seen from behind, no nails or spread fingers toward us. **Change a grip by turning the hand only** (owner, the Crypt Warden): never redraw the forearm.
 **The Thrall's slower swing** (owner, 2026-12-24): 1300 ms, `atkRate` 850 -> 1100, `atk` 12 -> 15.5 (same harm a second). `--chapter rime --endure` seeds 1/2 flat
 in all, but the Jarl's Fjord +17% / +16%: re-check that level when the Rimewater merges.
+**The Gryphon Knight stays as he was in the game** (owner, 2026-12-24: "The 'in the game today' model looks so much better"): the 1.2x crisp repaint is
+turned down; the 1.2x notes under "Merging Iron and Hollow" no longer apply (no `lanceRoom`). Don't repaint a detailed animal bigger.
