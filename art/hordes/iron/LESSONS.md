@@ -109,4 +109,4 @@ notes `notes3.json`, pictures `pass3/`. Every other foe picked (`PICKS.md`).
 - **PixelLab draws, we only clean** (owner, 2026-12-24, relayed: "Yeah let's use pixel lab always lol", after hand-drawn hands were
   spotted on a Hollowfen foe): anything new on a foe (a shield, an emblem, an arm) is drawn and animated by PixelLab; our hands only
   clean (loose pixels, colours, anchors, joins). Drawn by hand BEFORE the rule: the Sergeant's and Unseated Knight's shields, the
-  Levy's side-view tower, the Crossbowman's left arm.
+  Levy's side-view tower, the Crossbowman's left arm, the Magister's free arm and hand (and his staff's shaft in the attack).
