@@ -46,6 +46,7 @@ def run(foe, out):
         return memo[c]
     src = H / "frames" / foe / "soft"; clips = json.loads((H / "game" / f"{foe}.json").read_text())["clips"]; dirs = sorted({c["dir"] for c in clips.values()})
     for d in dirs:
+        if foe == "crypt" and d.startswith("attack4"): continue   # (PixelLab's ram: cut to the finished palette already)
         if not (src / d).exists(): shutil.copytree(H / "frames" / foe / d, src / d)
         (out / d).mkdir(parents=True, exist_ok=True)
         for f in sorted((src / d).glob("frame_*.png")):
@@ -66,7 +67,7 @@ def run(foe, out):
                 g = n
             for (x, y), c in g.items(): a[y, x, :3] = paint.get(c, c)
             assert (np.array(im)[..., 3] == a[..., 3]).all(); Image.fromarray(a).save(out / d / f.name)
-    if foe == "crypt": boss(src / "walk/north", out / "walk/north"); face(src / "walk/south-east", out / "walk/south-east", 25, 4, 36, 20); face(src / "walk/south", out / "walk/south", 18, 5, 32, 21); skulls(src / "attack3/south-east", out / "attack3/south-east")
+    if foe == "crypt": boss(src / "walk/north", out / "walk/north"); face(src / "walk/south-east", out / "walk/south-east", 25, 4, 36, 20); face(src / "walk/south", out / "walk/south", 18, 5, 32, 21)
     print(foe, len(dirs), "clips;", len(memo), "colours ->", len(set(memo.values())))
 BOSS = ["..KKKKK..", ".KLLLLLK.", "KLWWLMMDK", "KLWLMMMDK", "KLLMMMMDK", "KLMMMMDDK", "KLMMMDDDK", ".KDDDDDK.", "..KKKKK.."]
 def boss(src, out):   # the Crypt Warden's round back boss, too faint to survive the cut: one clean drawing, found in each frame by its old one

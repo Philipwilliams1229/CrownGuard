@@ -163,7 +163,7 @@ leg or weapon posed from cut parts, and no anatomy drawn by hand. The hand-posed
   the end by script. Keep PixelLab's raw frames in the clip's `src/raw/`.
 - Report: generations spent, tries turned down and why (one sheet with them), what was cleaned by hand, weak spots, NOT CHECKED.
 
-**Trap: the Grave Amalgam in the game is still the SMALL one** (main, 2026-12-24). `game/amalgam.json` already describes the BIG one, so building
-from it (`build-pixellab-hero.mjs hl_amalgam`) switches him over. `scripts/build-hollow-horde.sh` leaves him out on purpose. To put the big one in
-once the owner has picked his back walk (`frames/amalgam/north5` the heave | `north5-low` the knuckle walk): copy the pick into `soft/walk/north`, run
-`scripts/crisp.py amalgam`, put `amalgam` back in the build script, run it, and set `{ ...blow(7, 11), per: 3.4 }` in pixrigs.js.
+**The BIG Grave Amalgam is in the game** (2026-12-24, owner: "get everything into the game! Except the bosses"). His walk from behind is
+`north5-low` (the knuckle walk). To swap in the big heave: copy `frames/amalgam/north5`'s frames over `soft/walk/north`, set the `back` clip's
+`ox` / `oy` / `ms` in `game/amalgam.json` from its anchor, run `crisp.py amalgam`, then `scripts/build-hollow-horde.sh`. The walk before it is
+`frames/amalgam/old-r2/north`. He fights 22 back (`ROOM`, render/enemies.js), so his fist lands on his man.
