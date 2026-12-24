@@ -92,3 +92,7 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   main -> this branch with the drake still in -> with wolf-riders in the drake's three waves: Frostwake 138/86 -> 134/90 -> 127/58, Skaldhold 1873/862 ->
   1947/775 -> 1408/425, the Jarl's Fjord 3495/2034 -> 3381/2241 -> 2558/1180. So the slower swing is flat within noise (the earlier +16-17% on the Fjord was
   two seeds); the ice drakes, the clans' only fliers, are what the late levels bleed on. The Frost Owl (balance branch) takes those three slots.
+- **The Rimewater is on main** (0d622e49, 2026-12-24; the ice drake stays until the Frost Owl takes his slots). **The Jarl is SAVED as he is** (owner: "He's great but
+  I think I'm gonna do a bosses pass next, so save this stuff for now and I'll pick from it later"): no more drawing, no wiring; his back still stays.
+- **The Frost Giant's far lower leg by PixelLab** (`leg/`, NOT wired, waiting for the owner on the sheet): still, side walk and stomp, today beside new in
+  `leg/compare.gif` / `.png` (`scripts/giant-leg.py`). The front and back views never had the hand-built leg.
