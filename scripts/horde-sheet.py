@@ -98,9 +98,9 @@ FOES = {
 ]),
 "hollow": ("Hollowfen", "#7c8f63", [
  ("Risen", "skeleton", LIVE, None, "", {}), ("Ghoul", "ghoul", YES, None, None, {"ride": 1}), ("Barrow Archer", "bonearcher", NEW, None, "New: a bowstring in every move. He pulls it back with an arrow on it, and lets go.", {"lab": {"attack": "shooting, side"}}),
- ("Wraith", "wraith", YES, None, None, {"fly": 1}), ("Barrow Wight", "wight", WIP, None, "The rounder head is out. From the front and from behind he is getting the same head as from the side.", {"fly": 1}),
+ ("Wraith", "wraith", YES, None, None, {"fly": 1}), ("Barrow Wight", "wight", NEW, None, "New: from the front and from behind he has the same head as from the side now.", {"fly": 1}),
  ("Plague Ghast", "ghast", NEW, None, "New: crisper, with clear light and shadow. The animations are the same ones.", {"big": 1}), ("Crypt Warden", "crypt", WIP, None, "Being made crisper, with the hand by the hammer holding it from underneath, and a new attack. This is the old one.", {}), ("Gravecaller", "gravecaller", YES, None, None, {}), ("Grave Amalgam", "amalgam", NEW, None, "New: crisper, like the other big foes. The animations are the same ones.", {}),
- ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "Getting blue flame eyes with thin smoke. This is the old one.", {"src": "hollow", "lab": {"mend": "stitches the dead together"}}),
+ ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "New: blue flame eyes with thin smoke trailing off them, in every move.", {"src": "newt", "lab": {"mend": "stitches the dead together"}}),
  ("Keening Widow", "widow", OK, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "She always stops to scream. The scream from the front and from behind is being drawn.", {"src": "newt", "lab": {"wail": "her scream"}}),
 ]),
 "iron": ("Iron Marches", "#a3a35c", [
