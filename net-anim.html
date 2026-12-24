@@ -30,7 +30,7 @@
       o.imageSmoothingEnabled = false;
       const label = (t, y = 30) => { o.font = "bold 22px monospace"; o.fillStyle = "rgba(20,16,28,0.85)"; const w = o.measureText(t).width + 20; o.fillRect(10, y - 24, w, 34); o.fillStyle = "#fff3d2"; o.fillText(t, 20, y); };
       // ---- part 1: every flier netted, flailing ----
-      const types = ["gryphon", "bat", "wraith", "wight", "icedrake"].filter((t) => R.hasRig(t));
+      const types = ["gryphon", "bat", "wraith", "wight"].filter((t) => R.hasRig(t));
       const part1 = (t) => {
         o.fillStyle = "#b89a6c"; o.fillRect(0, 0, out.width, out.height);
         const S = 4, cols = 3;

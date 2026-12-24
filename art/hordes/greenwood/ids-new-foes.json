@@ -1,0 +1,38 @@
+{
+ "slinger-1": {
+  "character_id": "87b39ea8-bbed-486d-8042-939dd15c184c",
+  "canvas": [
+   56,
+   56
+  ],
+  "cost": 6,
+  "style": "goblin-bare-r2-1"
+ },
+ "slinger-2": {
+  "character_id": "49199ec2-fbce-4690-801b-1dc6a061310d",
+  "canvas": [
+   56,
+   56
+  ],
+  "cost": 6,
+  "style": "goblin-bare-r2-1"
+ },
+ "burrower-1": {
+  "character_id": "43e03efb-c2b1-4a77-be64-853dcbfc931b",
+  "canvas": [
+   48,
+   48
+  ],
+  "cost": 6,
+  "style": "goblin-bare-r2-1"
+ },
+ "burrower-2": {
+  "character_id": "98622299-2a00-4186-99e1-7560be09feef",
+  "canvas": [
+   48,
+   48
+  ],
+  "cost": 6,
+  "style": "goblin-bare-r2-1"
+ }
+}

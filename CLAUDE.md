@@ -14,6 +14,20 @@ https://philipwilliams1229.github.io/CrownGuard/ (GitHub Pages, ~1 minute).
 - `art/DESIGN-BRIEF.md` / `art/GEMINI-PROMPTS.md` — sprite sizes and prompts
   if AI-painted images are ever used.
 
+## PixelLab draws the figures (2026-12-24, owner: "Yeah let's use pixel lab always lol")
+
+Every foe's and hero's drawing and animation is PixelLab's. Hands and scripts only clean up: loose pixels, colours, anchors, joins. (They had spotted
+hand-drawn hands on a Hollowfen foe.) If PixelLab will not give a pose, try again or show the owner without it; don't paint it.
+
+## Say a level's number (2026-12-23, owner: "when the sessions tell me in which level things are, that they include the number")
+
+Whenever you name a level to the owner (chat, reports, pages, handovers), give its number in its area, 1 to 15: "Frostmere
+(Rimewater 11)", never the name or the id (`hl4`) alone. The order lives in `LEVELS` (campaign.js); as of today:
+- **Greenwood Vale:** 1 The Vale Road, 2 Thornbrook Ford, 3 Gullwick Sands, 4 Millrace, 5 Foxmere, 6 Oakmere Hollow, 7 Bramblewick, 8 The Barrowfields, 9 Wolfrun Ford, 10 Thistlecrag, 11 The Kingstones, 12 Ravenscar, 13 Blackbriar, 14 Cinderholt, 15 The Goblin Warrens.
+- **The Rimewater:** 1 Frostwake Strand, 2 Ice-Fjord, 3 The Skerry Way, 4 Whalebone Bay, 5 Wolfsound, 6 The Seal Rocks, 7 Saltreach, 8 Glacier Foot, 9 Runestead, 10 Drakesfell, 11 Frostmere, 12 Bergwater, 13 Kraken Firth, 14 Skaldhold, 15 The Jarl's Fjord.
+- **The Hollowfen:** 1 The Grave Road, 2 Saltgrave Strand, 3 The Sunken Causeway, 4 Bellmarsh, 5 The Stillmere, 6 The Lantern Fen, 7 Abbeymere, 8 Wightwood, 9 Drownholm, 10 The Barrowdowns, 11 The Cairnfields, 12 The Reedmaze, 13 The Lichgate, 14 The Dead Weir, 15 The Throne of Dust.
+- **The Iron Marches:** 1 The King's Road, 2 The Muster, 3 Stonewatch, 4 Brinewick, 5 Kestrel Head, 6 Blackcliff, 7 Undercliff, 8 Ironmouth, 9 Gallows Cross, 10 Greyhelm Pass, 11 Crowstair, 12 Warden Moor, 13 Ironford, 14 Coldwater, 15 The Citadel Gate.
+
 ## The iOS app (2026-10-16, owner request)
 
 The game ships to the App Store as itself, wrapped by **Capacitor 8** (no
@@ -1355,7 +1369,8 @@ uses; existing levels sim byte-identical). Read the headers of
   shotSpeed, foeSpeed, flierSpeed, fliersLow, sight) + a painter in
   `render/weatherfx.js`; a realm opts in with `weather: { kind }`. Live
   multipliers `WX`, state on `g.weather`, seeded clock, combat only. The
-  blizzard: reach x0.8, shots x0.85, fliers low, 4 s wind-up.
+  blizzard: 15% less reach at its height in EVERY blizzard, shots and fliers 5 / 10 / 15% slower by the meter's step
+  (owner, 2026-12-23: 15%, and "multiples of 5 for things like that": keep such numbers so), fliers low.
 - **Frost shroud:** foe flags `freezeEvery/freezeRange/freezeFor` (the Rime
   Seer 9000/130/4500); a frozen hall stops everything through
   `fights(t, g)` (build.js) instead of `isBuilt`; every hall thaws the same
@@ -1557,9 +1572,7 @@ owner wants it reversible and played in a preview before it reaches main.
   publish_files from `npx vite build --outDir <scratchpad>/preview` (all files but the webmanifests,
   vp.html, privacy.html). Its saves are its own. Republish with slug + base_version after each change.
   Build it with `VITE_PREVIEW_SEED=1` (owner: "put some progress on the campaign map"): main.jsx then
-  loads `src/native/previewSeed.js`, which on a device with no save writes one with the Greenwood, the
-  Iron Marches and the Grave Road cleared (Saltgrave next), every hall's paths and finals open and
-  the treasury topped up to 350,000 once per `SEED_V` (bump it to top up again). The real build never loads it (no chunk is emitted without the flag).
+  loads `src/native/previewSeed.js`, which (since 2026-12-23) asks which chapter to begin at on an empty save file. The real build never loads it (no chunk is emitted without the flag).
 
 ## The time of day: a fixed sun for every level (2026-11-22, owner request)
 
@@ -1857,6 +1870,80 @@ Now ONE battle canvas covers the whole play cell. Fable's plan C (brief `art/bri
   view light passes cost ~1.3x (the area), the Blood Moon's three passes 8.4-9.8 -> 11-14 ms in software
   Chromium. Not seen on an iPad yet. Weak: the Ember Wastes' `glow` path and the edge fade not seen in a shot;
   reeds / ducks / lilies stay on the board; a screen past the 160 cap shows the realm's GRASS colour.
+
+## The headless player and the price pass (2026-12-22, owner request)
+
+"Create a fresh game and play it through ... be smart about it ... our old way of checking was not the most reliable", and
+the waves should be "more tailored to how far along the player would actually be" instead of random. **Judge the campaign's
+balance with `scripts/player/`, not `sim.mjs`** (played for lives, sim.mjs's commander loses 14 of the 15 Greenwood levels with 4-6 halls up,
+and `--xp-gate` hangs it: it retries a refused path for ever). It plays the real engine from an empty save, level by level,
+and banks and spends everything a player would (treasury -> castle works, stars -> skill trees, hall XP gates, valor -> talents, gifts, unlocks), with
+hero abilities, militia and barricades. `play.mjs` (one battle; how it thinks is in its header), `save.mjs` (banking / spending),
+`campaign.mjs` (the whole chapter), `plans.mjs` (plans it tries), `table.json` (what each hall form deals, MEASURED by
+`bench-table.mjs`: rerun after changing a hall's combat numbers).
+- `node scripts/player/campaign.mjs average --players 6 --tries 3 --quiet` (~7 min): ordinary people (13 halls, variety, slips, slow hands).
+- `... strong --fast` (~3 min): plays each level blind on 3 dice; without `--fast` it also studies each board (`--tries N`). `--genes '{"maxHalls":14}'` caps
+  its halls. `--prices '{"l2base":1.2,"path":0.75}'`, `--surcharge '{"from":3,"by":0.15}'`, `--levels file.json` ({ id: { window, gold } }) try numbers without editing the game.
+- A level nobody holds still opens the next. Hearts over 20 come from the Masons. The average player is NOT yet calibrated against the owner's own play.
+**What it found (Greenwood, old prices; 6-8 ordinary players):** levels 1-6 are all but free (47 of 48 first tries won, 4-5 stars); from Bramblewick it
+turns, and Wolfrun to the Warrens are mostly lost at first (Cinderholt won once in 14 careers). **The first wall on six levels is one and the same random
+wave** (war-wave 20 or so of genWave: ~126 bats + 87 goblins: Wolfrun 17, Thistlecrag 16, Kingstones / Ravenscar 15, Blackbriar 13, Cinderholt 12).
+97 of the chapter's 345 waves are generated, 86 more repeat the war-wave before. The strong player never loses: 26+ halls, mostly level-3 Archers (73-93% of the
+damage on most levels), almost never a path. Gold home is ~500-1900 a level, so after the gift the second castle work comes about level 5-6 and most stay at tier 1.
+**Prices** (owner: "some upgrades are cheaper than the base tower, and that feels wrong"): level 2 = 1.2 x the hall, level 3 = 1.8 x (towers.js; paths and
+finals unchanged). Provisional. Per gold a path or final still adds about a third of what a new hall does; a 25% path / final cut and a 15% surcharge on every
+4th+ hall of a kind were tried: neither stopped the many-halls plan on its own.
+**Agreed with the owner:** an average player wins most levels first try with 3-4 stars, five stars takes a plan, the Barrowfields and the Warrens may take a few
+tries; no replays needed; change only the Greenwood's waves and starting gold (other stats go to the owner first); Free Play and the Endless March keep random waves.
+**The Greenwood's waves are written by hand** (owner, same day: "yes start on the new waves"): `src/data/waves-greenwood.js`, one line a wave ("24 goblin, 8 wolf": the REAL
+heads, no swell, no push; its header has the rules), read through a level's `window.waves` (waves.js `waveSpec`). Each level has a character and teaches one or two foes (wolf, orc on
+the Vale Road; bats Thornbrook; boar riders Gullwick; ironclads Millrace; shamans Foxmere; necromancer Oakmere; trolls Bramblewick; warchief Wolfrun). `from` / `to` there only set
+how tough the bodies are and the wave bonus; `tough` (new) is the last wave's extra hide, eased in over the level. Sizes set by `node scripts/player/tune.mjs [--from id] [--to id]
+[--saves f.json] [--write]` (~15 min for all; it aims each wave at a depth down the road and a number of lives lost), then edited by hand. To change a level: edit its lines, replay.
+Measured, 8 ordinary players, up to 4 tries, before -> after: first tries won 1-6 47/48 -> 43/48, 7-8 9/16 -> 11/16, 9-13 6/40 -> 29/40, Cinderholt 0/8 -> 4/8, the Warrens 2/8 -> 3/8;
+nobody gives up on any level now, losses are spread over many waves, 3-5 stars at the win. The strong player (26 halls) still holds nearly everything untouched, but all-archers
+now loses Ravenscar if its armour is heavier. Other chapters, Free Play and the Endless March send exactly the waves they did (hashed). Pending the owner's play.
+**Hordes, and who leaves with whom** (owner, same day: "I typically like to see real hordes. Can we find a balance?", then "having the necromancies come later in a wave to
+pick up bodies, shamans in groups"): the first sizing had halved the late crowds and doubled the hide; `tune.mjs --horde` lets the heads lead and `tough` follow. Each level now has
+about the old random waves' heads or more (the Warrens 6179 -> 7000). A wave line says HOW IT MARCHES: `A , B` follows on (a necromancer at A's very tail), `A + B` B inside A's
+column (shamans in trolls / ironclads / orcs, a warchief in his goblins), `A > B` the faster B overtakes A half way down the road, `A | B` a 9 s lull and a second blow (`marchOut`,
+waves.js; the file's header has the rules and every speed). `node scripts/player/march.mjs <level> <waves>` prints when each group passes 25 / 50 / 75% of the road.
+**The Goblin Shaman heals only near him** (owner, same day: "yeah just foes near him for sure ... you can buff the healing a bit"): was a flat 8 x sqrt(mult) to every foe on the
+board; now `healPct` 0.1 (0.05 for a few hours) of each foe's own health, `healCap` 48 x sqrt(mult), within 95 (never a fellow shaman), every 3.4 s: about the old amount on an orc, three times it on a troll.
+Other chapters' waves are unchanged; in Free Play he now keeps to the foot column (gatherEscort's healer rule).
+**Two new Greenwood foes, designs only** (owner, same day: "slinger and burrower sound good", "go ahead with the pixellab stuff"): rules, looks and engine work in
+`art/briefs/greenwood-new-foes.md`; first looks (two takes each, 24 generations; ids `art/hordes/greenwood/ids-new-foes.json`) on the private Artifact "Crownguard: Goblin Slinger and
+Goblin Burrower, first looks" (slug 44d3a868-2d0b-49e4-86c0-c764cd36fbfb). Picked (owner: "those are fantastic. Your picks are my picks"): slinger 1, burrower 2 (the mole).
+**Animated** the same day (21 generations): slinger walk in three views + throw, burrower walk in three views + claw rake + `emerge`; frames `art/hordes/greenwood/frames/{slinger,burrower}/`,
+private Artifact "Crownguard: Goblin Slinger and Goblin Burrower, animations" (slug daac96cc-a8e6-4b8a-95bc-2f1371295542). The owner: the burrower "is perfect" but stays OUT ("I want to be more in charge of how he comes into the game"): never put him in unasked.
+**The Goblin Slinger is in** (owner, same day: "The slinger can go in how you see fit"): `slinger` in enemies.js (hp 40, a stone of 7 every 1.6 s at range 80, `packRange` so he keeps his company's pace), from
+Thistlecrag on, behind trolls and plate. `written: true` = only in hand-written waves, never Free Play's roster; the Field Guide lists him. pixrigs.js `casts` may carry `when` (a field of the foe):
+his throw plays while he stands to shoot (`aiming`), the clip filling the time between shots; the other armies' archers still stand on a frozen walk frame while they shoot (offered, not done). Shaman healing 5 -> 10% (`healCap` 24 -> 48, so a late troll gets 4-6%; owner: "let's see how it plays").
+**The other three chapters** (owner, same day: "spin off some new sessions ... do it all autonomously"): one session each on `claude/balance-rime | -hollow | -iron`, brief `art/briefs/balance-chapter.md`, reports in
+`art/briefs/balance-<chapter>.md`; this session merges them. The wave language moved to `src/data/wave-lines.js`; `campaign.mjs` / `tune.mjs` take `--chapter`, `--start` / `--end` saves; `lint.mjs`, `losses.mjs`, `hash.mjs` are new.
+Replayed with the local shaman (8 ordinary players): 107 of 120 first tries won, nobody stuck; the strong player keeps 15+ hearts on every level.
+**The Rimewater's waves are written by hand** (2026-12-23, its own session; `art/briefs/balance-rime.md`): `src/data/waves-rime.js`, the Greenwood's way, plus one mark: `~` = by sea (one longship a wave, grounding as the column before it comes half way down the road or up to the beach; odd / even waves
+take a two-beach board's strands turn about). No foe's numbers or gold changed, only waves and `tough`. The old walls were two ice drake waves repeated on nine levels. Eight ordinary players: first tries won 51 -> 101 of 120, beaten in the end 70 -> 119 of 120. The player now learns from what gets through (`hurt` / `fear`, play.mjs), in every chapter.
+`castle.js` `wallDrums` is kept per board (it was half of a battle's time on river boards). `node scripts/player/try.mjs <saves> <level>` = one level's first tries in under a minute. **Three new Rime foes are in** (owner, same day; `art/briefs/rime-new-foes.md`, "IN THE GAME"): the **Harpooner** (`haul`: his rope drags a soldier off the line, who lets go of whoever he held; from
+Bergwater), the **Tusker** (`blubber`: a blast's spread does 40%, logs stop on him; from Frostmere) and the **Frost Owl** in the ice drake's place everywhere, Free Play too (`airline`: straight from the wood to the
+gate, path.js `airPos`; `faint`: halls make it out at two thirds of their reach). The ice drake is deleted (owner, 2026-12-23: "ice drake is being removed form the game"; its figure is in git history). PixelLab figures, `scripts/build-rime-horde.sh` -> `newfoes/rm_<foe>.js`. Harpooner and Tusker are `written` (campaign waves only). Pending the owner's look.
+Pending the owner's play.
+**Fire bites the Rime Clans** (owner, 2026-12-23: "make fire stronger", having brought fire halls against them): `fireBane` 1.25 (1.5 for an hour, then "lets do 25"; enemies.js `FIRE_BANE`) on every raider and longship, not the sea monsters: burns, burning
+ground, fireballs, Dragonbreath and the Brazier's ring (update.js `scorch`); bombs and burning stones only through the burn they leave. Shields still stop it all. `play.mjs` genes `only` (kinds) and `ban` (forms) make a player keep to a
+kind of army: on Frostmere (Rimewater 11) mages, knights and archers alone lose at wave 15 (56 Huscarls behind shields) whether fire or lightning; catapults and traps are what hold it.
+**The Hollowfen's waves are written by hand** (2026-12-23, owner: "do the same with the other areas"; report `art/briefs/balance-hollow.md`): `src/data/waves-hollow.js` (its header has the Court's own rules), pay a head `PAY` 0.78. Measured on the real
+Rimewater saves, 8 ordinary players, old waves -> new: first tries won 95 -> 89 of 120, heads 44,000 -> 66,000, waves that never end 8 -> 0, wins without a scratch 108 -> 84. **One Paladin hall stops six wraiths, three level-3 mages stop none:** never send a wraith before
+about wave 9 of a level that teaches it. **Two endless waves fixed:** a wraith slips after `SLIP_MS` 22 s from a holder who cannot hurt it (update.js), and the blood moon mends the Hollow King and the Head Necromancer at a fifth (`moonMend`, enemies.js). `scripts/player/level.mjs`
+plays one level and says who got through on which wave. **Two new foes are in** (owner, 2026-12-23: "Lets get them in the game"; `src/engine/court.js`, `art/briefs/hollow-new-foes.md`, `court-lab.html`): the Bonesetter (Risen felled by steel within 85 of him rise once at any hour, 90% health under the moon; from Saltgrave) and the Keening Widow (her wail makes soldiers let go and back away 1.6 s, Paladins stand fast; from Drownholm). `written`: never in Free Play. The chapter plays no harder with them: whether it should bite more is the owner's call. The Head Necromancer's raise does nothing (no Hollow foe is in `CORPSE_TYPES`). Pending the owner's play.
+**The Iron Marches' waves are written by hand** (2026-12-23, branch `claude/balance-iron`, report `art/briefs/balance-iron.md`; pending the owner's play): `src/data/waves-iron.js` (header: how this army leaves the wood: horse, ram, foot,
+bows; a magister in every column of 40+ from the third level; no ram before wave 15, at most three). The windows in levels-iron.js now start at war-wave 10-13 (a last chapter's player). First tries won by eight ordinary players, before -> after:
+levels 1-10 74 -> 68 of 80, levels 11-15 12 -> 30 of 40; careers stopped by a level (4 tries) 21 -> 6. No foe changed. The Lord Marshal walks inside his last column (a written last wave may name the boss, waves.js `lastWave`). The headless player knows shields, rams, healers and gryphon
+plate now (`play.mjs` classes `pips` / `wall` / `captain` / `wing`, columns in `table.json`); `check.mjs` replays a few levels from kept saves in a minute or two, `seen.mjs` shows a late wave in the real game.
+Two new foes designed and drawn, NOT in the game: Siege Bombardier, Houndmaster (`art/briefs/iron-new-foes.md`, pictures `art/hordes/iron/pass5/`).
+**The whole campaign replayed with all four chapters in** (2026-12-23, `art/briefs/balance-campaign.md`): 8 ordinary players win 417 of 480 first tries with the five new foes in (Greenwood 112, Rimewater 102, Hollowfen 97, Iron 106 of 120), five careers
+stopped by a level. Saves after each chapter: `scripts/player/saves/after-<chapter>.json`; the preview build starts from them (previewSeed.js asks which chapter; private Artifact "Crownguard Preview: the balance pass, all four chapters", slug 301594df-2f69-4869-b479-43e0f06749e1). Pending the owner's play.
+**Halls sold in the last wave** (owner, same day: "block the sell exploit"): that gold can be spent in the battle but never goes to the treasury (actions.js `lastWaveSale`,
+`g.saleGold`, `goldHome`; the victory card says what stayed behind). Selling before the last horn still counts, since the last wave must then be held without the hall.
 
 ## The owner's wishlist (ideas for later: do NOT build unasked)
 

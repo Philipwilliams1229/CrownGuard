@@ -96,6 +96,20 @@ export function lanePos(dist, lane) {
   return [px + Math.cos(a + Math.PI / 2) * lane, py + Math.sin(a + Math.PI / 2) * lane, a];
 }
 
+// The straight way in (enemies.js `airline`, the Frost Owl; owner, 2026-12-23: "fly straight from their entrance to the
+// gates of the castle, instead of following the path"): one line from the road's first point to its last. A foe on it
+// still carries a road distance, counted so that what is LEFT to fly is what is left of the road (dist = TOTAL_LEN -
+// left), so "first" orders, the wall's steps and the leak at the gate read it like anyone's. `airStart` is where it begins.
+const airEnds = () => { const a = PTS[0], b = PTS[PTS.length - 1]; return [a[0], a[1], b[0] - a[0], b[1] - a[1], Math.hypot(b[0] - a[0], b[1] - a[1]) || 1]; };
+export const airStart = () => TOTAL_LEN - airEnds()[4];
+export function airPos(dist, lane = 0) {
+  const [x, y, dx, dy, L] = airEnds(), t = Math.max(0, Math.min(1, 1 - (TOTAL_LEN - dist) / L));
+  const off = lane * (1.6 - 0.6 * t);       // a loose flight, closing up at the gate
+  return [x + dx * t - (dy / L) * off, y + dy * t + (dx / L) * off, Math.atan2(dy, dx)];
+}
+// where a foe stands or flies at road distance `dist`
+export const foePos = (e, dist, lane = 0) => (e.airline ? airPos(dist, lane) : lanePos(dist, lane));
+
 export function nearestOnPath(x, y) {
   let best = { d: Infinity, x: 0, y: 0 };
   for (const s of SEGS) {

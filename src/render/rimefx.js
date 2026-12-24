@@ -39,7 +39,7 @@ import { drawSeaRig, armSinkFx, krakenSinkFx, drawSeaHold, drawKrakenDeepRig } f
 for (const [type, like] of [
   ["thrall", "levy"], ["huscarl", "sergeant"], ["rimeseer", "chaplain"],
   ["berserker", "berserk"], ["rimerider", "wolfrider"], ["rimewolf", "wolf"], ["skald", "shaman"],
-  ["frostgiant", "troll"], ["icedrake", "bat"], ["rimejarl", "marshal"],
+  ["frostgiant", "troll"], ["rimejarl", "marshal"],
 ]) {
   if (!RIGS[type] && RIGS[like]) RIGS[type] = RIGS[like];
 }

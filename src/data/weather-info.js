@@ -63,8 +63,8 @@ export const WEATHER_INFO = {
   blizzard: {
     blurb: "A freezing wind off the Rimewater whips the snow across the field.",
     effects: (d) => [
-      `Halls reach ${pct(1 - d.fx.reach)} less far and every shot flies ${pct(1 - d.fx.shotSpeed)} slower.`,
-      `Fliers come down low and slow ${pct(1 - d.fx.flierSpeed)}; halls that cannot hit the air can shoot them.`,
+      `At its height, halls reach ${pct((1 - d.fx.reach) * (d.peak ?? 1))} less far and every shot flies ${pct((1 - d.fx.shotSpeed) * (d.peak ?? 1))} slower.`,
+      `Fliers come down low and slow ${pct((1 - d.fx.flierSpeed) * (d.peak ?? 1))}; halls that cannot hit the air can shoot them.`,
     ],
     tip: "Build close to the road while it blows, and let ground-only halls take the low fliers.",
   },

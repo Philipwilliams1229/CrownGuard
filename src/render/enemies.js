@@ -82,7 +82,7 @@ const headroom = (skin) => {
 const FOOT_RATE = {
   troll: 3, hollowking: 3, orc: 5, hobgoblin: 5, chaplain: 5, ram: 5, ghast: 5, skiff: 5,
   shaman: 6, levy: 6, crossbow: 6, sergeant: 6, rafter: 6, skeleton: 7, bonearcher: 7, dragon: 8, gryphon: 8,
-  goblin: 9, goblinBare: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12,
+  widow: 5, bonesetter: 5, goblin: 9, goblinBare: 9, slinger: 9, boarrider: 9, marshal: 9, cavalier: 10, ghoul: 10, wolf: 12, bat: 12, harpooner: 6, bombardier: 6, tusker: 3,
 };
 
 // how long and from how high an unseated rider falls (engine: splitDrop)
@@ -238,7 +238,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
       if (e._wo) pf = (step + e._wo) % 4;
     }
   } else {   // held by a soldier: his blows, or the cast he makes where he stands
-    const cast = airborne || !e.blockedBy ? null : castPose(skin, e, tms, 0, false);
+    const cast = (airborne || !e.blockedBy) && !e.wailing ? null : castPose(skin, e, tms, 0, false);   // (a widow wails with a man's sword in her: court.js)
     if (cast) { ps = cast.ps; pf = cast.pf; }
     else { ps = "atk"; pf = clocked ? atkFrac(skin, e.meleeCd, e.atkRate) : (time * 1.1 + e.id * 0.37) % 1; }
   }
