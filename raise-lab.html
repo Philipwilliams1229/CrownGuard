@@ -22,6 +22,7 @@
       import { groundLayer } from "/src/render/world.js";
       import { drawGroundBlend } from "/src/render/groundblend.js";
       import { drawRaising, RAISE_SECS, raiseSecs, buildPlan } from "/src/render/buildanim.js";
+      await (await import("/src/render/pix/newhalls/index.js")).loadHalls();
       const q = new URLSearchParams(location.search);
       const TAG = q.get("tag") || "x", SC = Number(q.get("scale")) || 1;
       selectRealm(q.get("realm") || "greenwood");

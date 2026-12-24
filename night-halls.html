@@ -16,6 +16,7 @@
       import * as T from "/src/render/towers.js";
       import { groundLayer } from "/src/render/world.js";
       import { bloodmoonGround, bloodmoonPaint } from "/src/render/bloodmoon.js";
+      await (await import("/src/render/pix/newhalls/index.js")).loadHalls();
       const q = new URLSearchParams(location.search);
       const TAG = q.get("tag") || "x", K = Number(q.get("k") ?? 1);
       selectRealm(q.get("realm") || "bellmarsh");

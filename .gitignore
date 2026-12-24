@@ -16,3 +16,4 @@ dist
 samples/
 scratchpad/
 pix-hashes.json
+__pycache__/

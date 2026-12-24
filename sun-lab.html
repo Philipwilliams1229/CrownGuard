@@ -25,6 +25,7 @@
       import { draw } from "/src/render/draw.js";
       import { setLevelWeather } from "/src/engine/weather.js";
       import { setDay, SUN_ORDER } from "/src/data/sun.js";
+      await (await import("/src/render/pix/newhalls/index.js")).loadHalls();
       const q = new URLSearchParams(location.search);
       const TAG = q.get("tag") || "x", DT = 1 / 60;
       if (q.get("norim")) window.__noRim = 1;

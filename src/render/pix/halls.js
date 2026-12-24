@@ -62,7 +62,7 @@ export const hallPix = (name, mod, form, seed = 0, o = {}) => {
   if (newHalls(name)) {
     const nk = `new|${name}|${form.branch ? form.branch + (form.rank4 || "") : form.level}`;
     let N = BAKES.get(nk);
-    if (!N && (N = newHallPix(name, form))) BAKES.set(nk, N);
+    if (!N && (N = newHallPix(name, form))) { N.shadow = shadowOf(N.spec.shadow); BAKES.set(nk, N); }
     if (N) return N;
   }
   const key = `${name}|${form.level}|${form.branch || ""}|${form.rank4 || ""}|${seed}|${o.flip ? 1 : 0}`;
