@@ -111,7 +111,7 @@ FOES = {
  ("Aegis Magister", "magister", YES, None, "New: his free arm hangs quietly at his side in every walk and while he casts, and he strikes with both hands on the staff.", {"big": 0}), ("Cavalier", "cavalier", LIVE, None, "", {"ride": 1}), ("Unhorsed Knight", "unhorsed", LIVE, None, "", {}),
  ("Horse without its rider", "cavalierMount", LIVE, "Not a foe of its own: the horse you see fall when the knight rolls clear.", "", {"still": 1}),
  ("Loose horse", "loosehorse", LIVE, "A horse whose knight was thrown by thunder. It bolts down the road on its own.", "", {"ride": 1}),
- ("Gryphon Knight", "gryphon", LIVE, None, "Back to the one in the game, as you asked: nothing about him changes.", {"fly": 1}), ("Unseated Knight", "unseated", WIP, None, "The stray orange feather on his helmet is gone. He is getting the Sergeant's red shield with the silver tower now.", {}),
+ ("Gryphon Knight", "gryphon", LIVE, None, "Back to the one in the game, as you asked: nothing about him changes.", {"fly": 1}), ("Unseated Knight", "unseated", NEW, None, "New: he carries the Sergeant's red shield with the silver tower, and the stray orange feather on his helmet is gone.", {}),
  ("Gryphon without its rider", "gryphonMount", LIVE, "Not a foe of its own: the gryphon you see fall when the knight survives.", "Back to the one in the game too, to match.", {"still": 1}),
  ("Siege Ram", "ram", LIVE, None, "", {"lab": {"walk": "rolling, side", "front": "rolling, toward us", "back": "rolling, away", "attack": "batters the gate"}}),
  ("Lord Marshal, the usurper king", None, LATER, "The boss. His banner drives the whole column faster and harder, and he rides down the first knights who try to hold him.",
