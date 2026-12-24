@@ -74,12 +74,16 @@ small detail (scars, rivets, separate fur locks), and compare it with Aldric at 
 **The ice drake is OUT of the game** (owner, 2026-12-23: "ice drake is being removed form the game"): don't draw, animate or offer it. The
 Frost Owl has its place on the balance branch (`claude/gifted-newton-bfumzj`); main drops it when that branch is merged.
 
-**TO DO, when the owner says so: one finish for every foe** (owner, 2026-12-23, of the Rime Seer: "she stands out now against the
-other enemies here. dont worry about changing it though, just mark it as a to do. I wonder if the enemies above got too high def,
-as they got sized up"). Measured on one side-walk frame, the share of colour steps that are SOFT (under 14 of brightness apart):
-Aldric and the thrall 16%, orc 9, troll 12, crypt warden 16, frost giant 19; too soft: huscarl 28, berserker 32 / raging 37, Ironclad 28,
-Warchief (new) 26, amalgam 26, ghast 25; too stark: the seer 9 (nearly black and white). Aim for 12-20: harder ramps on the soft ones
-(merge near-equal tones by script, as the troll's and orc's ramps were), a midtone or two on the seer.
+**One finish for every foe** (owner, 2026-12-23/24: "I wonder if the enemies above got too high def, as they got sized up"; of the huscarl:
+"make it 'crispier' like the other big foes? Looks like he's part of a different game next to aldric"; the berserkers too, "I really love
+these animations though so try to keep them intact"). Measure on a side-walk frame: the share of colour steps that are SOFT (under 14 of
+brightness apart). Aldric and the thrall 16%, orc 9, troll 12, crypt warden 16, frost giant 19: aim for 12-20. Being done: huscarl (was 28),
+berserkers (32 / 37), re-shaded frame by frame, never re-animated. The Rime Seer (9) is approved as she is. Then the Tusker ("Animations are great just make him crispier"): it is the rule for every
+big foe now. Measure with `scripts/crisp-measure.py game=<game json>` (every clip). Over ~22 on a big foe reads soft beside Aldric. Being done
+before the owner reaches them: ghast, amalgam, gravecaller, Keening Widow (40). Soft but already APPROVED, so nothing changes until the owner
+says so: riderless boar 39, boar rider 31, dire wolf 28, Ironclad 28, siege ram 28, cavalier's horse 26, gryphon's side view 29.
+**How:** the approved frames themselves, by script, never re-animated: silhouette identical frame for frame, 3-4 hard-edged tones a material in
+clean clusters, tones staying on the same patch from frame to frame (no shimmer), the outline kept.
 
 **Casts on the march** (owner, 2026-12-23, of the Goblin Shaman: "keep him walking while he does his chant ... a stopped version for
 when he does it while engaged with a foe, and a walking one for when hes on the move ... all the rosters"). In a foe's game json:
