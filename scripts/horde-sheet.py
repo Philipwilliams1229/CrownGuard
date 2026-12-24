@@ -66,6 +66,7 @@ def label(c, own):
     side = {"_front": "toward us", "_back": "away", None: "side"}[m[2]]
     return own.get(m[1], LAB.get(m[1], "shooting" if m[1] == "shoot" else m[1])).split(",")[0] + " WHILE WALKING, " + side
 LIVE, OK, NEW, WIP, PICK = "In the game", "New foe, going live with the balance update", "Needs your OK", "Being worked on", "Needs your pick"
+LATER = "Parked for later"
 YES = "You approved it, going in the game soon"
 # left out on the owner's word (2026-12-23, "leave out for now"): the raft goblin, the dragon (art kept in art/hordes/greenwood)
 # army: name, ground colour, [(name, game file or None, state, what it does, note, {opts})]
@@ -105,14 +106,14 @@ FOES = {
 ]),
 "iron": ("Iron Marches", "#a3a35c", [
  ("Levy", "levy", LIVE, None, "", {"big": 0}), ("Crossbowman", "crossbow", LIVE, None, "", {"lab": {"attack": "shooting"}}), ("Knight-Sergeant", "sergeant", LIVE, None, "His shield is getting the Marshal's tower, in silver, the same in every frame.", {}), ("Battle Chaplain", "chaplain", LIVE, None, "", {}),
- ("Aegis Magister", "magister", LIVE, None, "", {"big": 0}), ("Cavalier", "cavalier", LIVE, None, "", {"ride": 1}), ("Unhorsed Knight", "unhorsed", LIVE, None, "", {}),
+ ("Aegis Magister", "magister", LIVE, None, "His free arm is being redone in every move.", {"big": 0}), ("Cavalier", "cavalier", LIVE, None, "", {"ride": 1}), ("Unhorsed Knight", "unhorsed", LIVE, None, "", {}),
  ("Horse without its rider", "cavalierMount", LIVE, "Not a foe of its own: the horse you see fall when the knight rolls clear.", "", {"still": 1}),
  ("Loose horse", "loosehorse", LIVE, "A horse whose knight was thrown by thunder. It bolts down the road on its own.", "", {"ride": 1}),
- ("Gryphon Knight", "gryphon", LIVE, None, "", {"fly": 1}), ("Unseated Knight", "unseated", LIVE, None, "", {}),
+ ("Gryphon Knight", "gryphon", LIVE, None, "He is being made a bit bigger and crisper.", {"fly": 1}), ("Unseated Knight", "unseated", LIVE, None, "New: the stray orange feather on his helmet is gone.", {}),
  ("Gryphon without its rider", "gryphonMount", LIVE, "Not a foe of its own: the gryphon you see fall when the knight survives.", "", {"still": 1}),
  ("Siege Ram", "ram", LIVE, None, "", {"lab": {"walk": "rolling, side", "front": "rolling, toward us", "back": "rolling, away", "attack": "batters the gate"}}),
- ("Lord Marshal, the usurper king", None, NEW, "The boss. His banner drives the whole column faster and harder, and he rides down the first knights who try to hold him.",
-  "New: your Take 1 with the smaller head is animated. His walk, his idle, his normal attack and Groundbreaker are on the new drawing. The last three supers are still the older body: tell me which of them you like and what you'd change, and I'll have them redrawn on the new him.",
+ ("Lord Marshal, the usurper king", None, LATER, "The boss. His banner drives the whole column faster and harder, and he rides down the first knights who try to hold him.",
+  "You said he needs a full redo, later. Nobody is working on him. The game keeps its current Marshal until then.",
   {"dir": "marshal", "clips": [("walk/south-east", "walk, side", 840), ("walk/south", "walk, toward us", 840), ("walk/north", "walk, away", 840), ("idle/south-east", "standing", 1360), ("attack/south-east", "normal attack", 1020),
    ("groundbreaker/south-east", "super: Groundbreaker, the mace cracks the road open", 1425), ("groundbreaker/south", "Groundbreaker, toward us", 1425), ("reaping/south-east", "super: Reaping Circle, a full spin (older body)", 1500), ("hurl/south-east", "super: Hurled Mace (older body)", 1600), ("banner/south-east", "super: Plant the Banner (older body)", 2000)]}),
 ])}
@@ -151,7 +152,7 @@ def lineup(ims):
     w = sum(i.width + 10 for i in ims) + 10; h = max(i.height for i in ims) + 10; o = Image.new("RGBA", (w, h)); x = 10
     for i in ims: o.alpha_composite(i, (x, h - 5 - i.height)); x += i.width + 10
     b = io.BytesIO(); o.save(b, "WEBP", lossless=True); return f'<div class="lu"><img src="data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}" width="{w*2}" height="{h*2}" alt="Everyone in this army on one ground line beside Sir Aldric"></div>'
-BIG = []; CLS = {LIVE: "live", OK: "wip", YES: "live", NEW: "new", WIP: "wip", PICK: "new"}
+BIG = []; CLS = {LIVE: "live", OK: "wip", YES: "live", NEW: "new", WIP: "wip", PICK: "new", LATER: "wip"}
 body, tabs, count = [], [], {}
 for army, (aname, ground, foes) in FOES.items():
     secs, jump, line, need = [], [], [ALD], 0
