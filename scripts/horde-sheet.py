@@ -50,7 +50,7 @@ def cell(key, lab, cls=""):
 def trim(p):
     i = Image.open(p).convert("RGBA"); return i.crop(i.getbbox())
 def still(p, lab, scale=1):
-    if isinstance(p, tuple): return cell(sheet(frames(p[0], None), p[1]), lab)   # (folder, ms): a playing clip among the stills
+    if isinstance(p, tuple): return cell(sheet(frames(p[0], p[2] if len(p) > 2 else None), p[1]), lab)   # (folder, ms[, order]): a playing clip among the stills
     i = trim(p) if not isinstance(p, Image.Image) else p
     if scale != 1: i = i.resize((round(i.width * scale), round(i.height * scale)), Image.LANCZOS); a = i.split()[3].point(lambda v: 255 if v > 110 else 0); i.putalpha(a)
     return cell(sheet([i], 1000), lab)
@@ -133,7 +133,8 @@ def words(army, fid, does, extra):
 P = lambda army, rel: W / army / rel
 OPTS = {
 "rime": ("The Rime Jarl", "The Rimewater's boss, on his war-mammoth. He rides down up to three soldiers at a time, his song freezes the towers he passes, and his horn calls in a longship.", [
-  ("Jarl A, smaller and crisp", "New, as you asked: the man is just under one and a half times Aldric, the mammoth is as big as before, and both are crisper. The squiggle on his banner became a plain gold diamond, because it read as scribble at this size. His side walk is in: that one is playing. The other pictures are still. His other walks, his attack and four special attacks are being drawn.", [(P("rime", "art/hordes/rime/jarl/A-small.png"), "side, new"), ((P("rime", "art/hordes/rime/frames/rimejarl/walk/south-east"), 1500), "walk, side: new"), (P("rime", "art/hordes/rime/jarl/A-small-s.png"), "toward us, new"), (P("rime", "art/hordes/rime/jarl/A-small-n.png"), "away, new"), (P("rime", "art/hordes/rime/jarl/A.png"), "the first Jarl A, before")])], []),
+  ("Jarl A, smaller and crisp", "New, as you asked: the man is just under one and a half times Aldric, the mammoth is as big as before, and both are crisper. The squiggle on his banner became a plain gold diamond, because it read as scribble at this size. All his basic moves are in, playing: the three walks, standing, and his attack. His four special attacks are being drawn.", [((P("rime", "art/hordes/rime/frames/rimejarl/walk/south-east"), 1500), "walk, side"), ((P("rime", "art/hordes/rime/frames/rimejarl/walk/south"), 1500), "walk, toward us"), ((P("rime", "art/hordes/rime/frames/rimejarl/walk/north"), 1500), "walk, away"),
+    ((P("rime", "art/hordes/rime/frames/rimejarl/idle/south-east"), 2000), "standing"), ((P("rime", "art/hordes/rime/frames/rimejarl/attack/south-east"), 1600, [0, 1, 2, 3, 4, 5, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14]), "attack: the axe, then the tusks"), (P("rime", "art/hordes/rime/jarl/A.png"), "the first Jarl A, before")])], []),
 "hollow": ("The Hollow King", "The Hollowfen's boss: 4,400 health, slow, a heavy hitter who can't be stunned. Every ten seconds he pulls fifty Risen out of the ground. In your story he is the heroes' own murdered king.", [
   ("Hollow King, your pick drawn", "New, as you asked: B's body with A's flaming sword, at the size you liked, one and a half times Aldric, and crisp. He holds the sword in both hands. His three walks and his sword swing are in, playing. His four special moves are being drawn.", [((P("hollow", "art/hordes/hollow/frames/king/walk/south-east"), 1400), "walk, side"), ((P("hollow", "art/hordes/hollow/frames/king/walk/south"), 1400), "walk, toward us"), ((P("hollow", "art/hordes/hollow/frames/king/walk/north"), 1400), "walk, away"), ((P("hollow", "art/hordes/hollow/frames/king/attack/south-east"), 1440), "attack")])],
   [(P("hollow", "art/hordes/hollow/today/hollowking.png"), "in the game today")]),
