@@ -134,8 +134,8 @@ OPTS = {
   [(P("hollow", "art/hordes/hollow/today/hollowking.png"), "in the game today")]),
 }
 NEWPICK = {"iron": [
- ("Siege Bombardier", "New foe, not in the game. He would stop and lob bombs at your towers, and a tower he hits goes quiet for a few seconds. Still pictures only.", [
-  ("Bombardier 1", "My pick. The big mortar he hugs reads straight away, with bombs on his back.", "bombardier-1"), ("Bombardier 2", "The mortar over his shoulder looks a bit like a drinking horn.", "bombardier-2")]),
+ ("Siege Bombardier", "New foe, not in the game. He would stop and lob bombs at your towers, and a tower he hits goes quiet for a few seconds. You picked number 1, and he is being animated now.", [
+  ("Bombardier 1", "Your pick. The big mortar he hugs, with bombs on his back.", "bombardier-1")]),
  ("Houndmaster", "New foe, not in the game. He would walk in the column with war dogs on the leash, and let them go when he meets your line, so they run past your soldiers for the gate. Still pictures only.", [
   ("Houndmaster 1", "His wolf pelt turned into a wolf's head, and it paints a face on his back.", "houndmaster-1"), ("Houndmaster 2", "My pick. You see the man's face, and the dog shows what he's for.", "houndmaster-2")])]}
 ALD = trim(W / "main/art/heroes/aldric-pixellab/frames/idle/frame_000.png")
@@ -198,8 +198,8 @@ for army, (aname, ground, foes) in FOES.items():
         secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st {CLS.get(bst, "wip")}">{esc(bst)}</p><p>{esc(intro)}</p>{b}</section>')
         line += [trim(opts[-1][2][0][0])] if opts else []
     for t, intro, opts in NEWPICK.get(army, []):
-        sid = f"{army}-p{len(secs)}"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); count[PICK] = count.get(PICK, 0) + 1; need += 1
-        secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st new">{PICK}</p><p>{esc(intro)}</p>' + "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{"".join(still(P("newt", f"art/hordes/iron/pass5/{k}{e}.png"), l) for e, l in (("", "side"), ("-front", "toward us"), ("-back", "away")))}</div></div>' for n, x, k in opts) + "</section>")
+        sid = f"{army}-p{len(secs)}"; jump.append(f'<a href="#{sid}">{esc(t)}</a>'); st = PICK if len(opts) > 1 else WIP; count[st] = count.get(st, 0) + 1; need += st == PICK
+        secs.append(f'<section id="{sid}"><h2>{esc(t)}</h2><p class="st {CLS[st]}">{st}</p><p>{esc(intro)}</p>' + "".join(f'<div class="opt"><h3>{esc(n)}</h3><p>{esc(x)}</p><div class="row">{"".join(still(P("newt", f"art/hordes/iron/pass5/{k}{e}.png"), l) for e, l in (("", "side"), ("-front", "toward us"), ("-back", "away")))}</div></div>' for n, x, k in opts) + "</section>")
     tabs.append(f'<button type="button" role="tab" data-t="{army}" aria-controls="t-{army}">{esc(aname)}{f' <i aria-label="{need} need you">{need}</i>' if need else ""}</button>')
     body.append(f'<div class="army" id="t-{army}" role="tabpanel" style="--g:{ground}" hidden><nav class="jump" aria-label="Jump to a character">{"".join(jump)}</nav><p class="lab">Everyone in the {esc(aname)} beside Sir Aldric, at one scale (swipe sideways):</p>{lineup(line)}{"".join(secs)}</div>')
 T = "Crownguard: every army, every animation"

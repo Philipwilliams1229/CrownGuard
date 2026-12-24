@@ -389,3 +389,4 @@ seen from behind, no nails or spread fingers toward us. **Change a grip by turni
 in all, but the Jarl's Fjord +17% / +16%: re-check that level when the Rimewater merges.
 **The Gryphon Knight stays as he was in the game** (owner, 2026-12-24: "The 'in the game today' model looks so much better"): the 1.2x crisp repaint is
 turned down; the 1.2x notes under "Merging Iron and Hollow" no longer apply (no `lanceRoom`). Don't repaint a detailed animal bigger.
+**Siege Bombardier: number 1 picked** (owner, 2026-12-24): `art/hordes/iron/pass5/bombardier-1.png` on the balance branch, which animates him. The Houndmaster is still open.
