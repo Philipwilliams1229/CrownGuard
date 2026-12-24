@@ -549,3 +549,8 @@ Five Opus artists, about 280 generations. Brief `art/hordes/hollow/anim-round2.m
 - Weapons smear in heavy swings: stamp the clean weapon back on by script, turned to fit.
 - Look for accidental crosses in EVERY view (a belt bone, a four-pointed gem).
 - Test on a board BOTH walking and fighting: a render branch put between an `if` and its `else` made every marcher attack.
+
+**"Ok go ahead and get everything into the game! Except the bosses. I'm gonna do another boss focused sheet later."** (owner, 2026-12-24): the five
+Iron redraws (Magister C, Crossbowman A, Levy B, Sergeant t2, Unseated t3), the big Grave Amalgam (knuckle walk `north5-low`; `north5` kept) and the new
+foes with the balance branch. Out: the Jarl, the Hollow King, the Lord Marshal (saved for the boss sheet), the parked Houndmaster, raft goblin and dragon,
+and the Burrower (the owner decides how he arrives).
