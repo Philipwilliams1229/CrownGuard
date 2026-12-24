@@ -87,8 +87,8 @@ FOES = {
  ("Hobgoblin Warchief", "hobgoblin", NEW, "Every goblin, wolf and boar near him is faster and harder to kill, and his horn calls 25 more goblins out of the wood every 20 seconds.", "New: the big Warchief with all his moves. He always stops for his horn now: he plants the banner, blows, takes it up again and marches on.", {}),
 ]),
 "rime": ("Rimewater", "#cfd9e2", [
- ("Thrall", "thrall", YES, None, None, {}), ("Huscarl", "huscarl", WIP, None, "Being made crisper, like the frost giant, as you asked. These are the old ones.", {}), ("Berserker", "berserker", WIP, None, "Being made crisper, as you asked. The animations stay as they are.", {}),
- ("Berserker, raging", "berserkerRage", WIP, "The same man once he's past half health: faster, and hitting harder.", "Being made crisper, as you asked. The animations, the red eyes and the smoke stay as they are.", {"ride": 1}),
+ ("Thrall", "thrall", YES, None, None, {}), ("Huscarl", "huscarl", WIP, None, "Being made crisper, like the frost giant, as you asked. These are the old ones.", {}), ("Berserker", "berserker", NEW, None, "New: crisper. The animations are the same ones.", {}),
+ ("Berserker, raging", "berserkerRage", NEW, "The same man once he's past half health: faster, and hitting harder.", "New: crisper. The animations, the red eyes and the smoke are the same ones.", {"ride": 1}),
  ("Rime Seer", "rimeseer", YES, None, None, {}), ("Skald", "skald", YES, None, None, {"lab": {"chant": "beats his drum, side", "chant_front": "beats his drum, toward us", "chant_back": "beats his drum, away"}}),
  ("Wolf-Rider", "rimerider", YES, None, None, {"ride": 1}), ("Frost Wolf, riderless", "rimewolf", YES, None, None, {"ride": 1, "notes": "rimewolf"}),
  ("Frost Giant", None, YES, None, None, {"dir": "frostgiant", "clips": [("walk/south-east", "walk, side", 1300), ("walk/south", "walk, toward us", 1300), ("walk/north", "walk, away", 1300), ("attack/south-east", "slam", 1300)]}),
@@ -100,8 +100,8 @@ FOES = {
  ("Risen", "skeleton", LIVE, None, "", {}), ("Ghoul", "ghoul", YES, None, None, {"ride": 1}), ("Barrow Archer", "bonearcher", NEW, None, "New: a bowstring in every move. He pulls it back with an arrow on it, and lets go.", {"lab": {"attack": "shooting, side"}}),
  ("Wraith", "wraith", YES, None, None, {"fly": 1}), ("Barrow Wight", "wight", WIP, None, "The rounder head is out. From the front and from behind he is getting the same head as from the side.", {"fly": 1}),
  ("Plague Ghast", "ghast", WIP, None, "A first crisper try. It is still too soft, so a stronger one is coming.", {"big": 1}), ("Crypt Warden", "crypt", WIP, None, "Being made crisper, with the hand by the hammer holding it from underneath, and a new attack. This is the old one.", {}), ("Gravecaller", "gravecaller", YES, None, None, {}), ("Grave Amalgam", "amalgam", NEW, None, "New: crisper, like the other big foes. The animations are the same ones.", {}),
- ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "", {"src": "hollow", "lab": {"mend": "stitches the dead together"}}),
- ("Keening Widow", "widow", OK, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "New: crisper, like the others. The animations are the same ones.", {"src": "newt", "lab": {"wail": "her scream"}}),
+ ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "Getting blue flame eyes with thin smoke. This is the old one.", {"src": "hollow", "lab": {"mend": "stitches the dead together"}}),
+ ("Keening Widow", "widow", OK, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "She always stops to scream. The scream from the front and from behind is being drawn.", {"src": "newt", "lab": {"wail": "her scream"}}),
 ]),
 "iron": ("Iron Marches", "#a3a35c", [
  ("Levy", "levy", LIVE, None, "", {"big": 0}), ("Crossbowman", "crossbow", LIVE, None, "", {"lab": {"attack": "shooting"}}), ("Knight-Sergeant", "sergeant", LIVE, None, "", {}), ("Battle Chaplain", "chaplain", LIVE, None, "", {}),
