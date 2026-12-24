@@ -1,0 +1,30 @@
+{
+ "base": "art/hordes/rime/frames/berserker",
+ "note": "Game clips for the Rime Clans; berserkerRage is the same man past half health (enemies.js e.raging).",
+ "clips": {
+  "walk": {
+   "dir": "rage/south-east",
+   "ms": 560,
+   "ox": 58.59,
+   "oy": 95
+  },
+  "front": {
+   "dir": "rage/south",
+   "ms": 560,
+   "ox": 48.17,
+   "oy": 83
+  },
+  "back": {
+   "dir": "rage/north",
+   "ms": 560,
+   "ox": 47.58,
+   "oy": 91
+  },
+  "attack": {
+   "dir": "attack-rage/south-east",
+   "ms": 900,
+   "ox": 53.01,
+   "oy": 95
+  }
+ }
+}

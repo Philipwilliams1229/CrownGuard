@@ -1,0 +1,82 @@
+{
+ "character_id": "7880138b-93d9-4b68-b7e7-3011544e9cc7",
+ "clips": {
+  "walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1000,
+   "group": "6f36a40e-950a-4f9a-855a-4c3bfff56470",
+   "note": "template walking-8-frames; staff upright at her side, never across the face"
+  },
+  "attack": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1300,
+   "group": "keyframe cast",
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+   ],
+   "hit": 8,
+   "note": "v3, PixelLab: edit_image_pro_flash on her rest frame (staff thrust forward at arm's length toward screen-right, crystal leading) then animate_image_pixminimax from the rest frame to that keyframe, 8 frames; played forward, 1 held repeat, then back. Hit = first held frame (list index 8). No painted effects came out. Old v1 stays as attack-prefix."
+  },
+  "freeze": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1200,
+   "group": "d1f6330b-79df-4260-8e33-56f21abba9f7",
+   "hit": 5,
+   "note": "arms_overhead: both hands lift the staff, crystal high above her head frames 3-7, then lowers. Canvas taller than walk's. Staff stays in her grip. | south + north (2026-12-23): edited keyframe of the raised staff (edit_image_pro_flash on walk frame 0) then pixminimax rest to keyframe, played up and back; 80 px canvas as the walk's, 10 frames, highest at frame 5, first and last frame = walk frame 0. Built by scripts/cast-views-install.py."
+  },
+  "attack-prefix": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "group": "301379e1-3fdc-4105-a910-ce8e301f847a",
+   "hit": 5,
+   "note": "v1: PixelLab cast, robe sways but the staff does not thrust (frost spray erased)"
+  },
+  "attack-scripted": {
+   "dirs": [
+    "south-east"
+   ],
+   "ms": 1000,
+   "hit": 4,
+   "note": "the scripted staff-thrust version (scripts/seer-staff-thrust.py), kept beside the new PixelLab cast; frames in frames/rimeseer/attack-scripted/"
+  },
+  "freeze-walk": {
+   "dirs": [
+    "south-east",
+    "south",
+    "north"
+   ],
+   "ms": 1200,
+   "hit": 9,
+   "note": "the cast while walking (scripts/cast-walk.py): the walk's legs under the cast's upper body, 17 frames, two whole walk cycles; no generations"
+  }
+ }
+}

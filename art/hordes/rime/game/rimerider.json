@@ -1,0 +1,40 @@
+{
+ "base": "art/hordes/rime/frames/rimerider",
+ "note": "Game clips for the Rime Clans (scripts/build-pixellab-hero.mjs --manifest). walk = south-east (mirrored facing left), front = south, back = north. Anchors of the other clips: art/hordes/rime/scripts/anchor.py.",
+ "clips": {
+  "walk": {
+   "dir": "run/south-east",
+   "ms": 700,
+   "anchor": "cycle"
+  },
+  "front": {
+   "dir": "run/south",
+   "ms": 700,
+   "anchor": "mass"
+  },
+  "back": {
+   "dir": "run/north",
+   "ms": 700,
+   "anchor": "mass"
+  },
+  "attack": {
+   "dir": "attack/south-east",
+   "ms": 1000,
+   "order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "ox": 47.91,
+   "oy": 88
+  }
+ }
+}

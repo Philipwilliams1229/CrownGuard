@@ -377,12 +377,12 @@ Object.assign(NEW_HEROES, {
 // walking up and down too. The chaplain's chant and the magister's ward play once over their window like the shaman's.
 Object.assign(NEW_HEROES, {
   levy: sheetFoe("ir-levy", ir_levy, { ...blow(4, 6), per: 3.9 }),
-  crossbow: sheetFoe("ir-crossbow", ir_crossbow, { ...blow(5, 12), per: 4.0 }),
+  crossbow: sheetFoe("ir-crossbow", ir_crossbow, { ...blow(5, 12), per: 4.0, shoots: true }),
   sergeant: sheetFoe("ir-sergeant", ir_sergeant, { ...blow(4, 8), per: 3.7 }),
   // the chant's peak (frame 5 of 12, a 1400 ms clip) lands on the heal
-  chaplain: sheetFoe("ir-chaplain", ir_chaplain, { ...blow(4, 9), per: 3.5, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 636, hold: 764, once: true }] }),
+  chaplain: sheetFoe("ir-chaplain", ir_chaplain, { ...blow(4, 9), per: 3.5, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 636, hold: 764, once: true, walkOut: { side: 6, front: 4, back: 4 } }] }),
   // the ward: staff raised high at frame 4 of 11 (1300 ms) on the shield
-  magister: sheetFoe("ir-magister", ir_magister, { ...blow(4, 10), per: 3.15, casts: [{ clip: "ward", clock: "wardCd", every: "wardEvery", lead: 520, hold: 780, once: true }] }),
+  magister: sheetFoe("ir-magister", ir_magister, { ...blow(4, 10), per: 3.15, casts: [{ clip: "ward", clock: "wardCd", every: "wardEvery", lead: 520, hold: 780, once: true, walkOut: { side: 4, front: 4, back: 4 } }] }),
   unhorsed: sheetFoe("ir-unhorsed", ir_unhorsed, { ...blow(5, 10), per: 3.4 }),
   unseated: sheetFoe("ir-unseated", ir_unseated, { ...blow(5, 10), per: 3.6 }),
   cavalier: sheetFoe("ir-cavalier", ir_cavalier, { ...blow(5, 12), per: 4.25 }),
@@ -422,6 +422,31 @@ Object.assign(NEW_HEROES, {
 // the Blood Moon's eye glow (bloodmoon.js eyeSprite): eyes only in the head, as small spots, never the yellow test
 // (else the Gravecaller's teal hood rim, the Crypt Warden's runes and the Ghast's sores glowed red)
 for (const k of ["skeleton", "ghoul", "bonearcher", "wraith", "wight", "ghast", "crypt", "gravecaller", "amalgam"]) NEW_HEROES[k].eyes = { top: 0.3, spot: 3, loose: false };
+// The Rime Clans redone with PixelLab (art/hordes/rime/PICKS.md): the same road (scripts/build-rime-horde.sh ->
+// ./newfoes/rm_<foe>.js, art/hordes/rime/game/*.json). The seer's shroud is up at frame 5 of 10 as the hall freezes. The
+// skald's chant has no engine clock, so it keeps one of the picture's own (`pace`: every so many ms, each man at his own
+// moment; no rule reads it). Left old: the ice drake (the owner is
+// taking it out of the game) and the Jarl until his design is picked.
+import rm_thrall from "./newfoes/rm_thrall.js";
+import rm_rimeseer from "./newfoes/rm_rimeseer.js";
+import rm_skald from "./newfoes/rm_skald.js";
+import rm_rimerider from "./newfoes/rm_rimerider.js";
+import rm_huscarl from "./newfoes/rm_huscarl.js";
+import rm_berserker from "./newfoes/rm_berserker.js";
+import rm_berserkerRage from "./newfoes/rm_berserkerRage.js";
+import rm_frostgiant from "./newfoes/rm_frostgiant.js";
+import rm_rimewolf from "./newfoes/rm_rimewolf.js";
+Object.assign(NEW_HEROES, {
+  thrall: sheetFoe("rm-thrall", rm_thrall, { ...blow(8, 17), per: 4.2 }),   // (a slow chop, owner 2026-12-24: the raise and the hit are held by `order`)
+  rimeseer: sheetFoe("rm-rimeseer", rm_rimeseer, { ...blow(8, 18), per: 2.7, casts: [{ clip: "freeze", clock: "freezeCd", every: "freezeEvery", lead: 667, hold: 533, once: true }] }),
+  skald: sheetFoe("rm-skald", rm_skald, { ...blow(5, 10), per: 3.2, casts: [{ clip: "chant", pace: 5200, lead: 0, hold: 1300, once: true }] }),
+  rimerider: sheetFoe("rm-rimerider", rm_rimerider, { ...blow(4, 11), per: 2.65 }),
+  huscarl: sheetFoe("rm-huscarl", rm_huscarl, { ...blow(7, 11), per: 3.2 }),
+  berserker: sheetFoe("rm-berserker", rm_berserker, { ...blow(5, 10), per: 4.4 }),
+  berserkerRage: sheetFoe("rm-berserkerRage", rm_berserkerRage, { ...blow(5, 10), per: 3.5 }),
+  frostgiant: sheetFoe("rm-frostgiant", rm_frostgiant, { ...blow(6, 12), per: 3.8 }),
+  rimewolf: sheetStill("rm-rimewolf", rm_rimewolf, 2.65),
+});
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
 const forcedOld = typeof location !== "undefined" && /[?&]oldheroes=1/.test(location.search);
 let heroStyle = null;
@@ -444,11 +469,13 @@ export const pixBox = (type) => { const { w, h, ox, oy } = PIX[type].fig.BOX; re
 
 const frac = (v) => v - Math.floor(v);
 // the walk sheet a marching foe wears just now: "walk", or a cast it is in the middle of
+// a cast's clock: the engine's (runs down to the moment, then is set back to `every`), or the picture's own (`pace`)
+const castClock = (c, e, tms) => (c.pace ? [c.pace - ((tms + (e.id || 0) * 977) % c.pace), c.pace] : [e[c.clock], e[c.every]]);
 // how far through a `once` cast's window a marcher is (0..1), or -1 when it is not casting one
 export const castFrame = (type, e, tms = 0) => {
   for (const c of PIX[type].casts || []) {
     if (!c.once) continue;
-    const cd = e[c.clock], every = e[c.every];
+    const [cd, every] = castClock(c, e, tms);
     if (cd == null || !every || (e.silencedUntil || 0) > tms) continue;
     const L = Math.max(0, c.lead), T = L + c.hold;
     if (cd <= c.lead) return Math.min(1, (L - cd) / T);
@@ -458,7 +485,7 @@ export const castFrame = (type, e, tms = 0) => {
 };
 export const marchSheet = (type, e, tms = 0) => {
   for (const c of PIX[type].casts || []) {
-    const cd = e[c.clock], every = e[c.every];
+    const [cd, every] = castClock(c, e, tms);
     if (cd == null || !every || (e.silencedUntil || 0) > tms) continue;
     if (cd <= c.lead || every - cd < c.hold) return c.clip;
   }

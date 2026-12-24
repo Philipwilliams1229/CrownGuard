@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  A crowd of one foe fighting a garrison, PLAYING: the real engine and draw(), stepped a film frame at a time.
+    node scripts/foe-film.mjs foe=thrall n=8 realm=frostwake faction=rime secs=6 out=<file.mp4>
+-->
+<html><head><meta charset="utf-8" /><title>foe film</title><style>body{margin:0;background:#20242c}canvas{display:block}</style></head>
+<body><canvas id="o"></canvas>
+<script type="module">
+  import { W, H, CASTLE_HP } from "/src/data/constants.js";
+  import { selectRealm } from "/src/data/maps.js";
+  import { selectFaction } from "/src/data/factions.js";
+  import { TOTAL_LEN, angleAt, posAt } from "/src/engine/path.js";
+  import { updateGame, spawnAt } from "/src/engine/update.js";
+  import { placeTower, upgradeTower, callMilitia } from "/src/engine/actions.js";
+  import { draw } from "/src/render/draw.js";
+  const q = new URLSearchParams(location.search), type = q.get("foe") || "thrall", N = +(q.get("n") || 8), SC = +(q.get("scale") || 4), [CW, CH] = (q.get("crop") || "200,120").split(",").map(Number);
+  selectRealm(q.get("realm") || "frostwake"); selectFaction(q.get("faction") || "rime");
+  let at = null; for (let d = 200; d < TOTAL_LEN - 200 && at == null; d += 4) { let ok = true; for (let k = -80; k < 90 && ok; k += 8) ok = Math.cos(angleAt(d + k)) > 0.9; if (ok) at = d; }
+  const [px, py] = posAt(at), g = {
+    run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: CASTLE_HP, wave: 1, freeplay: true, phase: "combat",
+    towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false, selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null,
+    cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0 };
+  let built = 0;   // three Knight Garrisons beside the stretch, their flags on it
+  for (const r of [50, 60, 70, 80]) for (let a = 0; a < 24 && built < 3; a++) { const n = g.towers.length; placeTower(g, "knight", px + r * Math.cos(a / 24 * 6.283), py + r * Math.sin(a / 24 * 6.283)); if (g.towers.length > n) built++; }
+  g.selectedId = null; g.buildMode = null;
+  g.towers.forEach((t, i) => { const [x, y] = posAt(at + 6 + i * 14); t.rallyX = x; t.rallyY = y; if (t.rally) { t.rally.x = x; t.rally.y = y; } });
+  for (const t of g.towers) for (let i = 0; i < 2; i++) upgradeTower(g, t);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const tough = () => { for (const b of g.bands) for (const u of b.units) u.hp = u.maxHp = 1e6; for (const e of g.enemies) e.hp = e.maxHp = 1e6; for (const t of g.towers) for (const u of t.units || []) u.hp = u.maxHp = 1e6; };
+  g.castle = { militia: 4 }; spawnAt(g, type, 1, 40, 0); g.enemies[0].speed = 0;   // (one far off keeps the wave alive while the men take post)
+  for (let i = 0; i < 420; i++) { tough(); updateGame(g, 1 / 60); }
+  callMilitia(g, ...posAt(at - 4)); 
+  for (let i = 0; i < N; i++) spawnAt(g, type, 1, at - 60 - i * 9, i % 3 - 1);
+  const o = document.getElementById("o"); o.width = CW * SC; o.height = CH * SC; const c = o.getContext("2d"); c.imageSmoothingEnabled = false;
+  window.film = (steps) => { for (let i = 0; i < steps; i++) { tough(); updateGame(g, 1 / 60); } draw(g, cv, { current: null }); const k = cv.width / W;
+    c.drawImage(cv, (px + (+(q.get("dx") || 0)) - CW / 2) * k, (py - CH * 0.6) * k, CW * k, CH * k, 0, 0, o.width, o.height); return o.toDataURL("image/png"); };
+  window.info = () => ({ towers: built, units: g.towers.map((t) => (t.units || []).length), held: g.enemies.filter((e) => e.blockedBy).length });
+  { let i = 0; while (i++ < 200 && window.info().held < Math.min(N, 6)) window.film(4); }
+  document.title = "READY";
+</script></body></html>
