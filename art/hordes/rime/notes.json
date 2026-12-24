@@ -1,0 +1,154 @@
+{
+ "title": "Crownguard: the Rime Clans redone in the heroes' style (first look)",
+ "intro": "Each row is one foe: how it looks <b>today</b>, then <b>A: ours, restyled</b> (today's design redrawn in the heroes' PixelLab look) and <b>B: fresh take</b> (same role, a new look), then Sir Aldric for size. Each picture is shown enlarged and, under it, at true size as on the board. Where a picture had a known weak spot, a fix sits beside it (labelled), so you can pick either. No rank-and-file foe should stand taller than the heroes (Aldric is 55 px). Under each name: what the foe does in the game, from the game's own rules, so you can check the design fits.",
+ "foes": [
+  {
+   "id": "thrall",
+   "name": "Thrall (the clans' rank and file)",
+   "skip": [
+    "B"
+   ],
+   "A": "Horned helm, white fur, teal tunic, Dane axe. Drawn first on a bigger canvas.",
+   "weak": {
+    "A": "58 px, taller than Aldric; the shield shows edge-on, its paint hidden."
+   },
+   "extra": [
+    [
+     "thrall-A-52",
+     "A, on a smaller canvas (46 px)"
+    ],
+    [
+     "thrall-B-52",
+     "B: fresh take (46 px)"
+    ]
+   ],
+   "does": "The rank and file: a quick raider with an axe and buckler. Comes in big numbers, and on some boards a longship lands more of them mid-level. Cold-hardy: frost slows don't touch him."
+  },
+  {
+   "id": "huscarl",
+   "name": "Huscarl (the heavy, great round shield)",
+   "A": "Ring mail, horned helm, copper beard.",
+   "B": "Crimson horned helm, lamellar, big white fur.",
+   "weak": {
+    "A": "The shield shows edge-on, its quarters barely show.",
+    "B": "59 px, too tall; the axe read as a sword."
+   },
+   "extra": [
+    [
+     "huscarl-B-fix",
+     "B, fixed: shortened to 55 px, axe head drawn on"
+    ]
+   ],
+   "does": "The heavy foot soldier: slow and tough (about 5x a thrall's health). His great shield blocks the first blow outright (one shield pip) and his mail turns a third of every blow after. Cold-hardy."
+  },
+  {
+   "id": "rimeseer",
+   "name": "Rime Seer (frost singer, freezes towers)",
+   "A": "Grey robe, antlered hood, whalebone staff with an ice crown.",
+   "B": "Storm-teal robe, crimson sash, ice crystal staff.",
+   "weak": {
+    "A": "The staff's ice crown covers her face.",
+    "B": "The glowing crystal sits where her face should be."
+   },
+   "extra": [
+    [
+     "rimeseer-A-fix",
+     "A, fixed: face clear, staff to the side"
+    ],
+    [
+     "rimeseer-B-fix",
+     "B, fixed: face clear, staff to the side"
+    ]
+   ],
+   "does": "The tower-freezer: every 9 seconds she sings frost over the nearest hall in her reach, locking it in ice for 4.5 seconds so it can't fire. Magic hurts her less. Burning, stunned or silenced, she can't sing. She keeps pace inside her warband. Cold-hardy."
+  },
+  {
+   "id": "berserker",
+   "name": "Berserker",
+   "today": [
+    "berserker",
+    "berserker-rage"
+   ],
+   "A": "Bear-skull helm with antlers, bear mantle, woad stripes, an axe in each fist.",
+   "B": "Red-and-white war paint, antlered skull helm, two axes.",
+   "does": "No armour, but every wound makes him faster and harder hitting: nearly dead he runs about 1.8x and hits about 2.2x (today's raging look). Best killed in one burst. Cold-hardy."
+  },
+  {
+   "id": "skald",
+   "name": "Skald (war-poet, drum and horn)",
+   "A": "Teal cloak, raven plume, drum with a teal raven.",
+   "B": "Crimson cloak, silver beard, drum with a red raven.",
+   "weak": {
+    "A": "The beater arm trails behind; the horn at his hip doesn't show.",
+    "B": "The horn doesn't show."
+   },
+   "does": "The war-poet: while he chants, every raider around him marches a quarter faster, and he walks in the thick of the biggest group. Magic hurts him a little less. Cold-hardy. (His chant has no animation of its own in the game yet.)"
+  },
+  {
+   "id": "rimerider",
+   "name": "Wolf-Rider",
+   "A": "White frost wolf, teal and ochre saddle cloth, horned raider.",
+   "B": "Charcoal wolf, crimson saddle, red-bearded raider.",
+   "weak": {
+    "A": "69 px with a big wolf (today 55); the rider's face turned away.",
+    "B": "73 px, bigger than today; the axe reads as a pole."
+   },
+   "extra": [
+    [
+     "rimerider-A-fix",
+     "A, fixed: the rider's face redrawn"
+    ]
+   ],
+   "does": "Fast cavalry on a frost wolf: his charge knocks aside the first soldier who blocks him. Traps hurt him extra. When the wolf falls, half the time the rider jumps clear and fights on as a thrall. Cold-hardy."
+  },
+  {
+   "id": "rimewolf",
+   "name": "Frost wolf (left when its rider falls)",
+   "A": "The rider's white wolf.",
+   "B": "The rider's charcoal wolf.",
+   "weak": {
+    "A": "Short and square like a husky; today's is long and low.",
+    "B": "Short and square, faces the camera."
+   },
+   "extra": [
+    [
+     "rimewolf-A-fix",
+     "A, redrawn long and lean"
+    ],
+    [
+     "rimewolf-B-fix",
+     "B, redrawn (weak: still upright, the saddle reads as stripes)"
+    ]
+   ],
+   "does": "Not a foe on its own: it is the wolf you see fall when a Wolf-Rider is killed and the rider jumps clear. It must match the rider's wolf."
+  },
+  {
+   "id": "frostgiant",
+   "name": "Frost Giant",
+   "A": "Blue-grey hide, white mane and beard, dragging a whale jawbone.",
+   "B": "Glacier-blue with crimson paint, bear fur, banded bone club.",
+   "weak": {
+    "B": "The club reads more as a cylinder than a jawbone."
+   },
+   "does": "Slow and huge. When soldiers crowd him he stamps every 5 seconds: every soldier near him is hurt and dazed. Nothing slows him. Cold-hardy."
+  },
+  {
+   "id": "icedrake",
+   "name": "Ice Drake (flies)",
+   "A": "Pale blue scales, white belly, glacier-blue wings.",
+   "B": "Slate body, crimson crest, bright cyan wings.",
+   "weak": {
+    "A": "A little small across the wings; the tail's ice blade is unclear.",
+    "B": "It painted its own frost breath (the game draws that)."
+   },
+   "extra": [
+    [
+     "icedrake-B-fix",
+     "B, the painted breath removed"
+    ]
+   ],
+   "does": "Flies over every soldier: only halls that hit fliers reach it. Light armour, no blow of its own; it just makes for the castle. Cold-hardy."
+  }
+ ],
+ "ask": "Which foes meet your standard as they are, and which go to three tries?"
+}
