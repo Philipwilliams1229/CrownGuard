@@ -70,7 +70,12 @@
    "group": "5abd6ad2-90ad-4d88-9519-c8f2018c5324",
    "count": 13,
    "cry": 8,
-   "note": "draws in (1-4), flings her arms wide at 5, holds the scream 6-12"
+   "note": "draws in (1-4), flings her arms wide at 5, holds the scream 6-12",
+   "views": {
+    "south": "group 3e0d282f-613e-4a2f-bcf0-4b50cbba2ad1",
+    "north": "group f0ed9735-6299-42ec-9d64-47c18c146fbf",
+    "note": "arms thrown HIGH: she walks with her hands out and her mouth open, so a low fling did not read. Fling at 5, wail lands at 8, as the side"
+   }
   }
  }
 }

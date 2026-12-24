@@ -80,3 +80,8 @@ a fish"). Her claw's painted swoosh is erased by `scripts/fix-widow-arc.py`. The
 **The Bonesetter's flame eyes** (owner, 2026-12-24: "give him the blue flame smoke eyes like what we did for the berserker on rimewater. A little
 less thick"): `python3 art/hordes/hollow/scripts/bonesetter-eyes.py`, every clip and view, drawn on the frames (the plain ones are kept in
 `frames/bonesetter/orig/no-smoke/`), anchors fixed from the plain frames. One pixel thick. Both strands wave the SAME way: mirrored they read as horns.
+
+**The Widow always stops to scream** (owner, 2026-12-24: "let's always make her stop to scream"): no walking wail, ever. `haltUntil` (court.js) holds her
+for the whole 1.4 s clip, the wail landing on its frame 8. `wail_front` and `wail_back` are in (arms thrown HIGH: she walks with her hands out and
+her mouth open, so a low fling did not read); PixelLab left the veil flat from behind, its folds are painted by `art/hordes/hollow/scripts/widow-wail-back.py`.
+Look: `court-lab.html?who=wail&crop=90,80&snaps=0,0.3,0.5,0.7,1.1,1.6,2.1`. A Widow in a soldier's grip still screams side-on, as every held foe.

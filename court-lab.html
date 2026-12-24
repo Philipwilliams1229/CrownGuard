@@ -4,7 +4,7 @@
     /court-lab.html?who=widow|bonesetter&realm=abbeymere&at=0.45&snaps=0,0.4,0.9,1.2,1.7,2.4&crop=230,150&scale=3&moon=1&old=1&tag=
   widow: a level-3 Knight Garrison holds three Crypt Wardens, she walks in and wails. bonesetter: Risen round him are
   felled by steel. Snaps are game seconds after the wail begins / the blow. Saved to .shots/court_<tag>.png.
-  who=walk: both of them walking up, across and down the screen.
+  who=walk: both of them walking up, across and down the screen. who=wail: her scream going up, across and down (begun by hand).
 -->
 <html><head><meta charset="utf-8" /><title>court lab</title></head><body style="background:#20242c;color:#e8e0c8;font-family:monospace">
 <div id="status">running…</div>
@@ -31,6 +31,12 @@
     const find = (want) => { for (let d = 60; d < TOTAL_LEN - 140; d += 4) { let ok = true; for (let k = 0; k < 90 && ok; k += 6) { const s = Math.sin(angleAt(d + k)), c = Math.cos(angleAt(d + k)); ok = want === "up" ? s < -0.85 : want === "down" ? s > 0.85 : Math.abs(c) > 0.9; } if (ok) return d; } return null; };
     for (const h of ["up", "across", "down"]) { const d = find(h); if (d == null) continue; const g = fresh(); spawnAt(g, "bonesetter", 1, d, 0).lane = -14; spawnAt(g, "widow", 1, d + 34, 0).lane = 12; spawnAt(g, "skeleton", 1, d + 10, 0).lane = 14; spawnAt(g, "gravecaller", 1, d - 24, 0).lane = 8;
       for (let f = 0; f < 4; f++) { run(g, f ? 0.22 : 0.8); const e = g.enemies[0]; snap(e.x + 10, e.y, h); } }
+  } else if (who === "wail") {
+    const H3 = { up: (s) => s < -0.9, across: (s, c) => c > 0.9, down: (s) => s > 0.9 };
+    for (const h in H3) { let d = null; for (let k = 60; k < TOTAL_LEN - 140 && d == null; k += 4) if ([0, 12, 24, 36, 48, 60].every((j) => H3[h](Math.sin(angleAt(k + j)), Math.cos(angleAt(k + j))))) d = k;
+      if (d == null) continue; const g = fresh(), w = spawnAt(g, "widow", 30, d, 0); w.wailCd = 9000; run(g, 0.4);
+      const x0 = w.x, y0 = w.y; w.wailing = true; w.wailCd = 9000; w.wailLeft = 900; w.haltUntil = (g.time * 1000) + 1400;
+      let at = 0; for (const s of snaps) { run(g, s - at); at = s; snap(w.x, w.y, `${h} +${s}s moved ${Math.hypot(w.x - x0, w.y - y0).toFixed(1)} ${w.wailing ? "wailing" : ""}`); } }
   } else {
     const g = fresh(); if (q.get("moon")) g.moonUp = true;
     if (who === "widow") {
@@ -48,7 +54,7 @@
       let at = 0; for (const x of snaps) { run(g, x - at); at = x; snap(s.x, s.y, `+${x}s`); }
     }
   }
-  const cols = who === "walk" ? 4 : 3, out = document.createElement("canvas"); out.width = cols * CW * SC; out.height = Math.ceil(shots.length / cols) * CH * SC;
+  const cols = who === "walk" ? 4 : who === "wail" ? snaps.length : 3, out = document.createElement("canvas"); out.width = cols * CW * SC; out.height = Math.ceil(shots.length / cols) * CH * SC;
   const o = out.getContext("2d"); shots.forEach((c, i) => o.drawImage(c, (i % cols) * CW * SC, Math.floor(i / cols) * CH * SC));
   await fetch(`/__shot?name=court_${TAG}`, { method: "POST", body: out.toDataURL("image/png").slice(22) });
   document.title = "DONE"; document.getElementById("status").textContent = "saved";
