@@ -78,3 +78,5 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
   creative!"). Step 1, front and back stills: `jarl/A-small-s.png`, `-n.png` (together: `A-small-views.png`), awaiting a look. Then: walk, idle,
   attack in three views; then four specials, side first: ICEQUAKE (rears and slams, ice cracks forward), WHITEOUT (snow roared from the trunk: his
   frost song), THE HORN OF THE CLANS (his landing call), RIMECLEAVER (hurls the axe, it whirls back). Pictures first, no rules yet.
+- **Rime Jarl, the basics are drawn** (2026-12-24): walk in three views, idle, side attack (`frames/rimejarl/`, all playing together in
+  `jarl/basics-playing.gif`). The side walk is kept by the main session; the attack goes to it before the four specials are started.
