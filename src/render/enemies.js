@@ -97,7 +97,30 @@ export const edgeFade = (x, y) => {
   const out = Math.max(-x, x - W, -y, y - H);
   return out <= 0 ? 1 : Math.max(0, 1 - out / EDGE_FADE);
 };
+// A long weapon needs more room than the engine leaves between two fighters, so while he fights such a foe is DRAWN further off
+// (and `down` a little lower), eased in and out: type -> { back, down } in board units, `ease` ms, `when` he needs the room.
+// Drawing only: the engine and the sims know nothing of it. e._ox / e._oy: the shift now, for what is drawn apart from his body
+// (his long shadow in sunset.js, his eyes under the Blood Moon).
+//   gryphon: the 1.2x Gryphon Knight's lance beside a war-eagle (update.js gangOnEagle: 30 off her), not while she holds him
+//   crypt: the Crypt Warden's hammer comes down 26 ahead of him, his man stands about 14 off (update.js runMelee: within 17)
+const ROOM = {
+  gryphon: { back: 12, down: 4, ease: 90, when: (e) => e.airFight && e.blockedBy !== e.airFight },
+  crypt: { back: 12, down: 0, ease: 200, when: (e) => e.blockedBy && e.engaged },
+};
+const fightRoom = (e, tms) => {
+  const R = ROOM[e.type];
+  if (!R || !(e._lr || R.when(e)) || !newHeroesOn()) return e._ox = 0;
+  const dt = Math.min(60, Math.max(0, tms - (e._lrT ?? tms))), want = R.when(e) ? -e.face : 0;   // signed: away from the man
+  e._lrT = tms; e._lr = (e._lr || 0) + (want - (e._lr || 0)) * (1 - Math.exp(-dt / R.ease));
+  if (!want && Math.abs(e._lr) < 0.02) { e._lr = 0; e._lrT = undefined; }
+  e._oy = R.down * Math.abs(e._lr);
+  return e._ox = R.back * e._lr;
+};
 export const drawEnemy = (ctx, e, time, tms) => {
+  if (fightRoom(e, tms)) { ctx.save(); ctx.translate(S(e._ox), S(e._oy)); drawEnemyAt(ctx, e, time, tms); ctx.restore(); }
+  else drawEnemyAt(ctx, e, time, tms);
+};
+const drawEnemyAt = (ctx, e, time, tms) => {
   const fade = edgeFade(e.x, e.y);
   if (fade <= 0) return;
   if (fade < 1) { const pa = ctx.globalAlpha; ctx.globalAlpha = pa * fade; drawEnemyIn(ctx, e, time, tms, fade); ctx.globalAlpha = pa; return; }
@@ -243,7 +266,7 @@ const drawEnemyIn = (ctx, e, time, tms, fade) => {
   LOD.small = false;
   if (climbing) ctx.restore();
   // under a blood moon the undead's eyes glow red in their own sockets (render/bloodmoon.js; drawn over the shade)
-  if (rise >= 1 && fade > 0.5) noteEyes(e, skin, e.x + lunge, feet, tn.face, ps, pf, aim, time);
+  if (rise >= 1 && fade > 0.5) noteEyes(e, skin, e.x + lunge + (e._ox || 0), feet + (e._ox ? e._oy : 0), tn.face, ps, pf, aim, time);
   // Status tells — slow's stars, a freeze's ice, a stun's ring, cracks,
   // licking flames, poison bubbles, mending motes — each a few cached sprites
   // (render/fx.js), cheap enough for a crowd of three hundred all on fire.
