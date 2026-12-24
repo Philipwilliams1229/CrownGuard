@@ -93,15 +93,15 @@ FOES = {
  ("Wolf-Rider", "rimerider", YES, None, None, {"ride": 1}), ("Frost Wolf, riderless", "rimewolf", YES, None, None, {"ride": 1, "notes": "rimewolf"}),
  ("Frost Giant", None, YES, None, None, {"dir": "frostgiant", "clips": [("walk/south-east", "walk, side", 1300), ("walk/south", "walk, toward us", 1300), ("walk/north", "walk, away", 1300), ("attack/south-east", "slam", 1300)]}),
  ("Harpooner", "harpooner", OK, "Throws a barbed iron on a rope at the man holding your line, hauls him off his feet, and whoever that man was holding walks on. Heroes and riders shrug it off.", "", {"src": "newt", "lab": {"attack": "jab", "cast": "throws and hauls the rope"}}),
- ("Tusker", "tusker", OK, "A bull walrus in war harness. Blasts spend themselves in his blubber, a rolling log stops dead on him, and he bowls over the first two men in his way.", "", {"src": "newt"}),
- ("Frost Owl", "frostowl", OK, "Takes the ice drake's place. Hard to see, easy to kill, and it flies straight from the wood to your gate instead of following the road.", "It has no attack, so it only has flying.", {"src": "newt", "fly": 1, "noattack": 1}),
+ ("Tusker", "tusker", OK, "A bull walrus in war harness. Blasts spend themselves in his blubber, a rolling log stops dead on him, and he bowls over the first two men in his way.", "New: crisper. The animations are the same ones.", {"src": "newt"}),
+ ("Frost Owl", "frostowl", OK, "Takes the ice drake's place. Hard to see, easy to kill, and it flies straight from the wood to your gate instead of following the road.", "New: it looks where it is flying now, and coming toward us it watches the road. It has no attack, so it only has flying.", {"src": "newt", "fly": 1, "noattack": 1}),
 ]),
 "hollow": ("Hollowfen", "#7c8f63", [
  ("Risen", "skeleton", LIVE, None, "", {}), ("Ghoul", "ghoul", YES, None, None, {"ride": 1}), ("Barrow Archer", "bonearcher", WIP, None, "Getting a bowstring, and an arrow on it, in every move. This is the old one.", {"lab": {"attack": "shooting, side"}}),
  ("Wraith", "wraith", YES, None, None, {"fly": 1}), ("Barrow Wight", "wight", WIP, None, "The rounder head is out. From the front and from behind he is getting the same head as from the side.", {"fly": 1}),
  ("Plague Ghast", "ghast", WIP, None, "A first crisper try. It is still too soft, so a stronger one is coming.", {"big": 1}), ("Crypt Warden", "crypt", WIP, None, "Being made crisper, with the hand by the hammer holding it from underneath, and a new attack. This is the old one.", {}), ("Gravecaller", "gravecaller", YES, None, None, {}), ("Grave Amalgam", "amalgam", NEW, None, "New: crisper, like the other big foes. The animations are the same ones.", {}),
  ("Bonesetter", "bonesetter", OK, "Any Risen your arrows, stones or steel knock apart near him is stitched together and gets up again, once, moon or no moon.", "", {"src": "hollow", "lab": {"mend": "stitches the dead together"}}),
- ("Keening Widow", "widow", OK, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "", {"src": "newt", "lab": {"wail": "her scream"}}),
+ ("Keening Widow", "widow", OK, "Walks among the dead until she sees your line, then screams. Every soldier near her lets go of whatever he is holding and backs away, and the dead walk through.", "New: crisper, like the others. The animations are the same ones.", {"src": "newt", "lab": {"wail": "her scream"}}),
 ]),
 "iron": ("Iron Marches", "#a3a35c", [
  ("Levy", "levy", LIVE, None, "", {"big": 0}), ("Crossbowman", "crossbow", LIVE, None, "", {"lab": {"attack": "shooting"}}), ("Knight-Sergeant", "sergeant", LIVE, None, "", {}), ("Battle Chaplain", "chaplain", LIVE, None, "", {}),
