@@ -165,7 +165,7 @@ export const coverClass = (e) =>
   e.healAmt || e.healPct || e.setRange ? "healer"
   : e.raiseEvery || e.summonEvery ? "raiser"
   : e.wardEvery || e.freezeEvery || e.bannerRange || e.wailEvery ? "prey"
-  : e.rangedAtk ? "ranged"
+  : e.rangedAtk || e.lob ? "ranged"
   : null;
 
 // Standing orders the Covert can be given: each names ONE class of foe.

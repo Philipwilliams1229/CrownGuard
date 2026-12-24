@@ -1,0 +1,13 @@
+{
+ "character_id": "40bb21ac-6cc9-4d67-862d-0891d5e70ebc",
+ "groups": {
+  "walk side": "52e62e4d-219b-4aa2-9d3c-75ea0303a1f3",
+  "walk front / back": "bf6034f3-5461-40b9-bfae-c8b28ec9aed4",
+  "lob": "c2cf343c-c19b-428c-ac6c-49160f7c923c",
+  "shove": "7c9870fa-36c6-45ac-a458-34da57a3cace"
+ },
+ "peak": {
+  "lob": 8,
+  "attack": 4
+ }
+}

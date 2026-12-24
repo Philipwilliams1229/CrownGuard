@@ -24,6 +24,7 @@ import { layBands, bandSoldiers } from "./bandplay.js";
 import { rimeTick, seaborne } from "./rime.js";
 import { lieutTick } from "./lieutenants.js";
 import { courtTick, cowed } from "./court.js";
+import { bombardTick } from "./bombard.js";
 import { registerSeaTools, seaHold } from "./serpent.js";
 import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
@@ -1487,6 +1488,7 @@ export function updateGame(g, dt) {
   if (!g.paused) rimeTick(g, sdt, tms);
   if (!g.paused) lieutTick(g, sdt, tms);
   if (!g.paused) runHauls(g, tms);
+  if (!g.paused) bombardTick(g, sdt, tms);   // (the Siege Bombardier, bombard.js)
   if (!g.paused) courtTick(g, sdt, tms);   // (the Bonesetter and the Keening Widow, court.js)
   // who owns which id this frame — the damage ledger resolves through this
   g._towerById = new Map(g.towers.map((t) => [t.id, t]));

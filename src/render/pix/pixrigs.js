@@ -114,6 +114,7 @@ import gw_boarrider from "./newfoes/boarrider.js";
 import gw_bat from "./newfoes/bat.js";
 import ir_levy from "./newfoes/ir_levy.js";
 import ir_crossbow from "./newfoes/ir_crossbow.js";
+import ir_bombardier from "./newfoes/ir_bombardier.js";
 import ir_sergeant from "./newfoes/ir_sergeant.js";
 import ir_chaplain from "./newfoes/ir_chaplain.js";
 import ir_magister from "./newfoes/ir_magister.js";
@@ -380,6 +381,8 @@ const sheetStill = (name, data, per) => { const d = sheetHero(name, data, { hit:
 Object.assign(NEW_HEROES, {
   levy: sheetFoe("ir-levy", ir_levy, { ...blow(4, 6), per: 3.9 }),
   crossbow: sheetFoe("ir-crossbow", ir_crossbow, { ...blow(5, 12), per: 4.0 }),
+  // the lob: the bomb is away at frame 8 of 13, on the engine's thump (engine/bombard.js; he never lobs while held)
+  bombardier: sheetFoe("ir-bombardier", ir_bombardier, { ...blow(4, 8), per: 3.5, casts: [{ clip: "lob", clock: "lobLeft", every: "lobEvery", when: "lobbing", lead: 900, hold: 500, once: true }] }),
   sergeant: sheetFoe("ir-sergeant", ir_sergeant, { ...blow(4, 8), per: 3.7 }),
   // the chant's peak (frame 5 of 12, a 1400 ms clip) lands on the heal
   chaplain: sheetFoe("ir-chaplain", ir_chaplain, { ...blow(4, 9), per: 3.5, casts: [{ clip: "chant", clock: "healCd", every: "healEvery", lead: 636, hold: 764, once: true }] }),
@@ -438,7 +441,7 @@ Object.assign(NEW_HEROES, {
   tusker: sheetFoe("rm-tusker", rm_tusker, { ...blow(5, 11), per: 3.4 }),
   frostowl: sheetFoe("rm-frostowl", rm_frostowl, { ...blow(4, 8), fx: false }),
 });
-for (const k of ["harpooner", "tusker", "frostowl"]) PIX[k] = { ...NEW_HEROES[k] };
+for (const k of ["harpooner", "tusker", "frostowl", "bombardier"]) PIX[k] = { ...NEW_HEROES[k] };
 const OLD_HEROES = Object.fromEntries(Object.keys(NEW_HEROES).map((k) => [k, { ...PIX[k] }]));
 // (foes with no old figure keep their own drawing with "New heroes" off: the gravecaller's would say the wrong thing)
 for (const k of ["bonesetter", "widow"]) OLD_HEROES[k] = { ...NEW_HEROES[k] };

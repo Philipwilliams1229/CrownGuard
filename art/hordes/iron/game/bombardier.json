@@ -1,0 +1,48 @@
+{
+ "base": "art/hordes/iron/frames/bombardier",
+ "note": "Game clips for the Siege Bombardier (scripts/build-pixellab-hero.mjs --manifest); made by scripts/bombardier-install.py. walk = the side view (mirrored facing left), front = south, back = north. lob: the bomb is away at frame 8 of 13.",
+ "clips": {
+  "walk": {
+   "dir": "walk/south-east",
+   "ms": 900,
+   "ox": 43.56,
+   "oy": 71
+  },
+  "front": {
+   "dir": "walk/south",
+   "ms": 900,
+   "ox": 41.45,
+   "oy": 71
+  },
+  "back": {
+   "dir": "walk/north",
+   "ms": 900,
+   "ox": 40.0,
+   "oy": 68
+  },
+  "attack": {
+   "dir": "attack/south-east",
+   "ms": 800,
+   "ox": 43.56,
+   "oy": 71
+  },
+  "lob": {
+   "dir": "lob/south-east",
+   "ms": 1400,
+   "ox": 43.56,
+   "oy": 71
+  },
+  "lob_front": {
+   "dir": "lob/south",
+   "ms": 1400,
+   "ox": 41.45,
+   "oy": 71
+  },
+  "lob_back": {
+   "dir": "lob/north",
+   "ms": 1400,
+   "ox": 40.0,
+   "oy": 68
+  }
+ }
+}

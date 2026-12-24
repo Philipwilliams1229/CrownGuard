@@ -36,6 +36,14 @@ Four proposals, one a gap. The first two are designed in full below.
   muzzle is his outline.
 - **Clips later:** walk in three views, `lob` (set, tip, thump, recoil).
 
+**DRAWN AND BUILT, IN NO WAVE** (2026-12-24, owner: "Pick this one", bombardier 1). `bombardier` in enemies.js is `written` and `unlisted` (not in Free Play, not in the
+Field Guide): he marches only once the owner has seen his numbers; then write him into waves-iron.js and drop `unlisted`.
+- Frames: `art/hordes/iron/frames/bombardier/` (PixelLab's own in `orig/`), made by `art/hordes/iron/scripts/bombardier-install.py` (its header says what was done), clips in
+  `game/bombardier.json`. Walk 900 ms; `lob` 13 frames, 1400 ms, the same beats in all three views, the bomb away at frame 8; `attack` the shove. The side walk plays PixelLab's
+  one good step twice (it always shortened the near leg's), so the same leg leads each time: hard to see under the apron, but it is so. In the lob the two small sparks of the
+  lit fuse and the kick (2 px down over planted boots) are painted by the script; PixelLab's own reach for the next bomb turned him to face us or grew an arm, so he does not reach.
+- Rules: `src/engine/bombard.js` (its header); the bomb, its shadow and the ring: `src/render/bombs.js`; look at it with `bombard-lab.html`.
+
 ## Houndmaster: the leash
 - **How he fights:** he walks in the column with 4 mastiffs, who keep to his side and cannot be singled out from him while leashed (they trot within 14 of him at his
   pace, and are ordinary foes to splash). The leash slips once, the first time either happens: **a soldier of yours comes within 70 of him**, or **he is killed**.

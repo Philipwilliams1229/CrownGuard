@@ -32,6 +32,7 @@ import { drawGroundBlend } from "./groundblend.js";
 import { drawTraps, drawTrapBalloons } from "./traps.js";
 import { drawBarricades, drawBarricadeBars } from "./barricade.js";
 import { drawPinnedChains, drawRope } from "./chains.js";
+import { bombMarks, bombsAir } from "./bombs.js";
 import { drawRemains } from "./remains.js";
 import { drawLog } from "./logs.js";
 import { drawHeroUnder, drawHeroFx } from "./heroes/index.js";
@@ -224,6 +225,7 @@ export function draw(g, canvas, bufRef) {
     // the ground half of the area effects (rime, scorch, cracks, stains)
     else drawRingFx(ctx, fx, Math.min(1, fx.ttl / 300), g, "g");
   }
+  bombMarks(ctx, g);   // a bomb's shadow, and the ring on the hall it is meant for
   // Bladewheel spikes still flying out from behind their hall: under it, so the building hides them
   for (const p of g.projectiles) if (p.delay <= 0 && spikeBehind(p, g)) drawProjectile(ctx, p, g.time);
   // where each attack ring's front is now, so the foes it passes flash white (ringflash.js)
@@ -497,6 +499,7 @@ export function draw(g, canvas, bufRef) {
   drawBarricadeBars(ctx, g);
   // the ballista's harpoon: the bolt in the foe, a light chain to its stake (chains.js)
   drawPinnedChains(ctx, g);
+  bombsAir(ctx, g);   // the Siege Bombardier's bombs (bombs.js)
   // halls a Rime Seer has shrouded in ice (rimefx.js)
   drawFrostShells(ctx, g);
   // a selected River Watch's skiffs, each marked over the crowd
