@@ -147,7 +147,9 @@ export const foeShotFrom = (e) => {
   const feet = e.y + (e.size || 14) * 0.55, f = e.face < 0 ? -1 : 1;
   // the Iron crossbowman drawn by PixelLab ("New heroes" on): the crossbow's nose on the loose, attack frame 5
   // (art/hordes/iron/frames/crossbow), ~25 art px out and 36 up from his feet = 12.5 / 18 board units
-  if (e.type === "crossbow" && sheetsOn()) return [e.x + f * 12.5, feet - 18];
+  // (seen from the front or behind, never mirrored: the bow is levelled at us or away, read off shootFront / shootBack frame 5;
+  // e._mv is the drawing's heading up or down the screen, render/march.js, past pixrigs.js vertSheet's 0.6; absent in sims)
+  if (e.type === "crossbow" && sheetsOn()) return (e._mv || 0) > 0.6 ? [e.x + 1, feet - 19] : (e._mv || 0) < -0.6 ? [e.x + 1.5, feet - 23] : [e.x + f * 12.5, feet - 18];
   return e.type === "bonearcher" ? [e.x + f * 4, feet - 12.4] : [e.x + f * 8.8, feet - 15];
 };
 
@@ -207,7 +209,7 @@ export const flaskFrom = (t) => {
 // AIM export is picked up the moment it exists.
 const AIM_OF = {
   bow: () => bowmanFig.AIM, long: () => bowmanFig.AIM_LONG, hero: () => archerFig.AIM, field: () => fieldbowFig.AIM,
-  bonesheet: () => BONE_SHEET, skiff: () => skiffFig.AIM, siege: () => engineerFig.SIEGE_AIM, bone: () => bonearcherFig.AIM, crossbow: () => crossbowFig.AIM, errant: () => errantbowFig.AIM,
+  bonesheet: () => BONE_SHEET.side, "bonesheet:F1": () => BONE_SHEET.F1, "bonesheet:F-1": () => BONE_SHEET["F-1"], "bonesheet:B1": () => BONE_SHEET.B1, "bonesheet:B-1": () => BONE_SHEET["B-1"], skiff: () => skiffFig.AIM, siege: () => engineerFig.SIEGE_AIM, bone: () => bonearcherFig.AIM, crossbow: () => crossbowFig.AIM, errant: () => errantbowFig.AIM,
 };
 const musketAim = (gun) => { const a = musketeerFig.AIM; return a && !a.pivot ? a[gun] || a.plain : a; };
 const aimOn = () => typeof document !== "undefined" && prefs.newSprites !== false;
@@ -243,7 +245,11 @@ export const musketFeet = (t) => { const lvl = t.branch ? 3 : t.level; return [t
 // which table a band shooter / foe archer uses
 export const bandKey = (u, hero, ret) => (sheetBow(u, hero, ret) ? "sheet" : hero ? "hero" : u.rig === "errantBow" ? "errant" : u.rig === "crossbow" ? "crossbow" : "field");
 // the Hollowfen's PixelLab Barrow Archer (pix/pixrigs.js, "New heroes" on): the arrow rests on the drawn bow's grip at the
-// loose (art/hordes/hollow/frames/bonearcher/shoot frame 7), 10.3 art px out and 29 up from the clip's anchor; the
+// loose (art/hordes/hollow/frames/bonearcher/shoot frame 7), measured in art px from the clip's anchor; the
 // drawing does not turn to its aim, so pivot = muzzle (the shot still flies straight to its mark)
-const BONE_SHEET = { pivot: [10.3, -29], muzzle: [10.3, -29] };
-export const foeKey = (e) => (e.type === "bonearcher" ? (sheetsOn() ? "bonesheet" : "bone") : e.type === "crossbow" && sheetsOn() ? "sheet" : "crossbow");   // ("sheet": no AIM table, the level shot above)
+// (seen from the front / behind he is never mirrored, so there the bow's side is the screen's, whichever way he faces:
+// one entry a facing, undone by planShot's own mirror; which view shows is render/march.js's heading, e._mv past pixrigs.js vertSheet's 0.6, absent in sims)
+const bowAt = (x, y) => ({ pivot: [x, y], muzzle: [x, y] });
+const BONE_SHEET = { side: bowAt(12.4, -27), F1: bowAt(13.4, -27), "F-1": bowAt(-13.4, -27), B1: bowAt(-11.6, -32), "B-1": bowAt(11.6, -32) };
+const boneView = (e) => (Math.abs(e._mv || 0) > 0.6 ? `:${e._mv > 0 ? "F" : "B"}${e.face < 0 ? -1 : 1}` : "");
+export const foeKey = (e) => (e.type === "bonearcher" ? (sheetsOn() ? "bonesheet" + boneView(e) : "bone") : e.type === "crossbow" && sheetsOn() ? "sheet" : "crossbow");   // ("sheet": no AIM table, the level shot above)

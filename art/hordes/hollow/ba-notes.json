@@ -1,0 +1,127 @@
+{
+ "amalgam": {
+  "name": "Grave Amalgam",
+  "does": "Very slow and very tough (1,050 health), a heavy hitter. When it is cut down it comes apart into three ghouls at a sprint.",
+  "new": "Redrawn nearly twice as big. He hauls himself along on the great arm, and rears up to slam the fist down. The cut across his hand is gone.",
+  "weak": "the claws look whiter on some reaching frames.",
+  "clips": [
+   "walk/south-east",
+   "walk/south",
+   "walk/north",
+   "attack/south-east"
+  ],
+  "oldms": {
+   "walk": 1200,
+   "attack": 1200
+  }
+ },
+ "crypt": {
+  "name": "Crypt Warden",
+  "does": "Slow and armoured. He starts behind two shield pips: the first two physical blows glance off, magic and fire do nothing while they stand, and his plate turns about half of what follows. Hits hard.",
+  "new": "Redrawn half again as tall, a giant in plate. He really marches now, knees up and boots coming down, and his attack heaves the tombstone hammer overhead and slams it into the road. The stray spiked lump by his shoulder is gone.",
+  "weak": "stockier than the one you called perfect, and his face hides behind his arms while the hammer is up. Tell me if you miss the leaner build.",
+  "clips": [
+   "walk/south-east",
+   "walk/south",
+   "walk/north",
+   "attack/south-east"
+  ],
+  "oldms": {
+   "walk": 1000,
+   "attack": 1200
+  }
+ },
+ "ghast": {
+  "name": "Plague Ghast",
+  "does": "Sent ahead at a shambling run to fall on your knights. When it dies it bursts, hurling rot over every soldier within reach (75 each). Best killed far from your line, by the towers.",
+  "new": "Redrawn half again as tall and more than twice as wide. A real waddle, and a two-armed slam with the whole belly behind it. The bright green rag on his back is now the army's deep green.",
+  "weak": "his head droops a little less than in the picture you approved.",
+  "clips": [
+   "walk/south-east",
+   "walk/south",
+   "walk/north",
+   "attack/south-east"
+  ],
+  "oldms": {
+   "walk": 900,
+   "attack": 1000
+  }
+ },
+ "gravecaller": {
+  "name": "Gravecaller",
+  "does": "The flood's source. Walks in the thick of the dead, warded against most magic and behind three shield pips. Rings his bell as he leaves the wood and every five seconds after: each toll pulls ten Risen up out of the road in front of him. Your soldiers turn to fight the dead first, so he slips past behind them.",
+  "new": "His steps show now: the hem swings, a boot tip comes out each step, the lantern and bell sway. A small white cross on his belt is gone, and so is a grey smudge in his attack.",
+  "weak": "the hem swings less from behind; the end of his attack snaps back upright.",
+  "clips": [
+   "walk/south-east",
+   "walk/south",
+   "walk/north",
+   "attack/south-east"
+  ],
+  "oldms": {
+   "walk": 900
+  }
+ },
+ "wraith": {
+  "name": "Wraith",
+  "does": "Flies over the road. Arrows, stones and plain steel pass through it: only magic, fire and the Paladins' holy blows hurt it. It carries one shield pip that only steel can knock off, and magic does nothing until it is gone. Wraiths bunch up and claw a soldier together, and a soldier they kill rises as a new wraith.",
+  "new": "The big hooked claw you picked now shows from the front and back too. The teal foot is gone, the back has one dark iron strap instead of an orange X, and the hover bobs more.",
+  "weak": "",
+  "clips": [
+   "walk/south",
+   "walk/north"
+  ]
+ },
+ "wight": {
+  "name": "Barrow Wight",
+  "does": "A rare, heavy wraith (600 health). Flies; only magic and holy blows hurt it, behind three shield pips that only steel can break. Slow, heavy blows that heal it for half the harm they do, and a soldier it kills rises as a wraith.",
+  "new": "A proper bare head from the front, and a head at all from behind (he had only a collar).",
+  "weak": "from the side his approved head is still darker and flatter on top than the new front and back. The last two loops show the side with a matching rounder head: say if you want it (I would take it).",
+  "clips": [
+   "walk/south",
+   "walk/north"
+  ],
+  "extra": [
+   [
+    "walk/south-east",
+    "Side as it is now",
+    1100
+   ],
+   [
+    "alt-crown/walk/south-east",
+    "Option: rounder head, side",
+    1100
+   ],
+   [
+    "alt-crown/attack/south-east",
+    "Option: rounder head, attack",
+    1200
+   ]
+  ]
+ },
+ "ghoul": {
+  "name": "Ghoul",
+  "does": "A fast runner on all fours, quick as a wolf. Fights hand to hand. No special rule: it is there to rush your line.",
+  "new": "A smoother run with a clear gather and stretch. From behind he is now a beast on all fours, not a headless man.",
+  "weak": "from behind, both arms swing wide in the middle of the stride.",
+  "clips": [
+   "run/south-east",
+   "run/south",
+   "run/north"
+  ]
+ },
+ "bonearcher": {
+  "name": "Barrow Archer",
+  "does": "A skeleton bowman. Stands off and shoots your soldiers from beyond sword reach while his column is still ahead of him, then marches on, still shooting. Walks inside the column, not behind it.",
+  "new": "The bow is brown and visible in every frame. He now stands, draws and looses in time with his real shots, from the side, the front and the back, and the arrow leaves the bow.",
+  "weak": "from the front and back he aims a little to one side while the arrow flies straight.",
+  "clips": [
+   "walk/south-east",
+   "walk/south",
+   "walk/north",
+   "shoot/south-east",
+   "shoot/south",
+   "shoot/north"
+  ]
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "king-A": {
+  "image_job": "09a35c2c-7383-422e-92b2-ed0d8fad0d02",
+  "canvas": [
+   116,
+   132
+  ],
+  "height": 113,
+  "height_with_sword": 125,
+  "cost": 6,
+  "tool": "edit_image_pro_flash",
+  "from": "king-try-A3 (upload 71578007-13c1-46e2-9983-32a50c3d65b2)",
+  "prompt": "Change only the arms and the sword: the greatsword RAISED, both bone hands on the hilt at waist height reaching forward to the right, blade pointing UP in the empty space right of him, tilted slightly right, tip level with the crown, not covering his face. Dark iron blade, thin edge of flame-teal fire, dull gold crossguard. Show robe, leg bones and foot where the sword was. Eyes glow brighter flame teal, purple a little brighter. Everything else exactly the same.",
+  "note": "one picture only, no turned views: a character must be made from it before animating"
+ },
+ "king-B": {
+  "image_job": "79611599-9655-484a-855e-f2e36fb97001",
+  "canvas": [
+   120,
+   124
+  ],
+  "height": 119,
+  "cost": 6,
+  "tool": "inpaint_image_pro_flash (head only)",
+  "from": "king-try-B4",
+  "then": "scripts/fix-king-b.py (crown points, gold dulled)",
+  "prompt": "Head of an undead king, three-quarter view facing right: pale ivory bone SKULL ... broken dull old-gold funeral mask ... two bright flame-teal eyes ... crown with five short upright gold spikes.",
+  "note": "the inpaint left the mask out: a bare skull"
+ },
+ "king-try-A1": {
+  "character_id": "2357256f-1cd6-4a3d-9acd-0cb9e1dc32e1",
+  "canvas": [
+   96,
+   96
+  ],
+  "height": 84,
+  "cost": 7,
+  "style_image": "Crypt Warden upload c17f3b49",
+  "note": "first size; sword point-down",
+  "prompt": "tall regal crowned skeleton, sword upright before him"
+ },
+ "king-try-A2": {
+  "character_id": "2d892903-86a6-46e8-9122-1e11c01f9eb0",
+  "canvas": [
+   88,
+   88
+  ],
+  "height": 70,
+  "cost": 6,
+  "style_image": "Crypt Warden c17f3b49",
+  "note": "first size; sword crosses his face",
+  "prompt": "as A1, sword RAISED at the shoulder"
+ },
+ "king-try-A3": {
+  "character_id": "ac51b0c6-64e9-41fb-8973-510f02368c3b",
+  "canvas": [
+   136,
+   136
+  ],
+  "height": 113,
+  "cost": 9,
+  "style_image": "king-try-A1 633e6968",
+  "note": "best finish; sword still point-down; has all 8 views",
+  "prompt": "A giant, towering, regal undead king: crowned skeleton in the rags of his royal robes, dark iron greatsword raised, teal fire in his ribs, bright purple mantle and cape, pond weed. Dark fantasy with bright saturated colours, one-pixel dark navy outline, lit from the upper left."
+ },
+ "king-try-A4": {
+  "character_id": "bd82ffd5-5116-4a74-bcec-2996624b7914",
+  "canvas": [
+   144,
+   144
+  ],
+  "height": 105,
+  "cost": 9,
+  "style_image": "king-try-A2 east 0ba84b01, colours off",
+  "note": "raised sword in all 8 views; darker purple, green hood, odd crossed straps on the back",
+  "prompt": "as A3, blade rising UP from his hands clear of his face"
+ },
+ "king-try-A5": {
+  "character_id": "e23417e1-272e-420c-8b42-0227256ce927",
+  "canvas": [
+   144,
+   144
+  ],
+  "height": 120,
+  "cost": 9,
+  "style_image": "king-try-A4 104357c6, colours off",
+  "note": "raised sword in all 8 views, plain back; fleshy feet, a little too tall",
+  "prompt": "as A4, no hood, vivid purple"
+ },
+ "king-try-B1": {
+  "character_id": "b00f55bf-3200-4b6d-9f6b-a75c6e644f99",
+  "canvas": [
+   132,
+   132
+  ],
+  "height": 111,
+  "cost": 9,
+  "style_image": "Crypt Warden c17f3b49, colours off",
+  "note": "mask came out as a beak",
+  "prompt": "giant king in burial armour, gold death mask, fanned crown, fur-collared trailing mantle, crown-headed mace"
+ },
+ "king-try-B2": {
+  "character_id": "c778087f-8b64-464f-9768-3a65825074be",
+  "canvas": [
+   132,
+   132
+  ],
+  "height": 125,
+  "cost": 9,
+  "style_image": "king-try-B1 ec55fefe, colours off",
+  "note": "whole gold human face: reads as alive, too tall",
+  "prompt": "as B1, calm human gold mask"
+ },
+ "king-try-B3": {
+  "character_id": "7f042458-84d5-4fb4-95cf-1f2408044e1c",
+  "canvas": [
+   128,
+   128
+  ],
+  "height": 115,
+  "cost": 8,
+  "style_image": "king-try-B1 ec55fefe, colours off",
+  "note": "face muddy, mace head crowds it",
+  "prompt": "as B1, skull under a broken mask"
+ },
+ "king-try-B4": {
+  "character_id": "f2b888e2-e14c-4da8-8a77-718cc2c6822a",
+  "canvas": [
+   128,
+   128
+  ],
+  "height": 122,
+  "cost": 8,
+  "style_image": "king-try-B2 5045c3df, colours off",
+  "note": "king-B's body, all 8 views; grey ape-like face in the south-east view only",
+  "prompt": "as B3, mace held LOW across the body in both gauntlets"
+ },
+ "total_generations": 86
+}

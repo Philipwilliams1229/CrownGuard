@@ -4,7 +4,7 @@
   marches a stretch of road UP the screen, ACROSS it and DOWN it, and one stands held; each is snapped through his cast.
 
     /march-cast-lab.html?foes=shaman,necro&realm=thornbrook&faction=greenwood&tag=x
-    &frames=10&every=8   snaps, every N steps (60 a second)      &shoot=1  an archer marching on, shooting (a man in reach)
+    &frames=10&every=8   snaps, every N steps (60 a second)      &shoot=1  an archer marching on, shooting (a man in reach); &shoot=1&stand=1 one standing to shoot
     &crop=70,70 &scale=4
 
   Rows: one per foe and heading, then HELD; saved to .shots/cast_<tag>.png.
@@ -49,16 +49,18 @@
           cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0,
         };
         spawnAt(g, type, 1, d, 0);
+        const STAND = q.get("stand") === "1"; let warm = true; if (STAND) spawnAt(g, q.get("mate") || "goblin", 1, d + 60, 0);   // (a comrade further on: an archer only stands while one is)
         if (q.get("shoot")) { const u = { id: 1, x: 0, y: 0, hp: 9e9, maxHp: 9e9, state: "idle", atkCd: 9e9, face: 1 }; g.bands = [{ id: "m", kind: "militia", units: [u], rally: { x: 0, y: 0 }, st: { range: 0, dmg: 0, rate: 9e9, hp: 9e9, unitSpeed: 0 } }]; }
         const e = g.enemies[0], cv = document.createElement("canvas"); cv.width = W; cv.height = H;
         // march until a cast is under way (drawing: it is the board that learns the heading), then snap it to its end
         const held = !!hold, x0 = () => [e.x, e.y], snaps = [];
-        const step = () => { if (held) e.dist = d; if (shoot) { e.pauseLeft = 0; g.militiaCd = 9e9; g.enemies.splice(1); if (g.bands[0]) for (const u of g.bands[0].units) { u.x = e.x + 40; u.y = e.y - 40; u.hp = u.maxHp; } } updateGame(g, 1 / 60); if (held) { e.blockedBy = 99; e.engaged = true; } };
+        const step = () => { if (held) e.dist = d; if (shoot) { e.pauseLeft = STAND && !warm ? 9e6 : 0; g.militiaCd = 9e9; g.enemies.splice(STAND ? 2 : 1); if (STAND) { g.enemies[1].hp = 9e9; g.enemies[1].dist = e.dist + 60; } if (g.bands[0]) for (const u of g.bands[0].units) { u.x = e.x + 40; u.y = e.y - 40; u.hp = u.maxHp; } } updateGame(g, 1 / 60); if (held) { e.blockedBy = 99; e.engaged = true; } };
         const snap = () => { draw(g, cv, { current: null }); const s = document.createElement("canvas"); s.width = CW * SC; s.height = CH * SC; const k = cv.width / W, c = s.getContext("2d"), [x, y] = x0(); c.imageSmoothingEnabled = false; c.drawImage(cv, (x - CW / 2) * k, (y - CH * 0.65) * k, CW * k, CH * k, 0, 0, CW * SC, CH * SC); return s; };
         const shoot = !!q.get("shoot");   // (his column is gone and his time to stand is up: he walks on, a mark always in reach)
         const casting = () => shoot ? e.rangedCd > 0 && e.rangedCd > e.rangedRate - 40 : castFrame(type, e, g.time * 1000) >= 0;
         const NM = { chaplain: "healCd", shaman: "healCd", magister: "wardCd", rimeseer: "freezeCd", hobgoblin: "summonCd", gravecaller: "summonCd" };
         for (let i = 0; i < 50; i++) { step(); if (i % 3 === 0) draw(g, cv, { current: null }); }
+        warm = false;   // (he has walked: the board knows his heading)
         if (NM[type]) e[NM[type]] = Math.max(...(PIX[type].casts || []).map((c) => c.lead)) + 40;   // (no waiting for a long clock)
         if (type === "necro") { g.corpses = [{ type: "goblin", x: e.x, y: e.y, dist: e.dist, lane: 0, wave: 1, at: 0 }]; e.raiseCd = 0; }
         for (let i = 0; i < 400 && !casting(); i++) { step(); if (i % 6 === 0) draw(g, cv, { current: null }); }

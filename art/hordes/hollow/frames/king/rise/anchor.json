@@ -1,0 +1,13 @@
+{
+ "frames": 18,
+ "ms": 2400,
+ "hit": 12,
+ "ox": 118,
+ "oy": 148,
+ "canvas": [
+  232,
+  176
+ ],
+ "fx": "fx/under_NNN.png under the crowd (cracks, fire behind his feet), fx/over_NNN.png over him; same canvas, same anchor",
+ "note": "ox = midway between his feet at rest, oy = the row under his soles"
+}
