@@ -2,7 +2,7 @@
 Pixels are dicts {(x, y): letter} in pal.py's letters and the still's own coordinates (his soles on row 113); no canvas, no alpha, no blur.
 
     from spell import Cracks, ground_fire, edge_light
-    CR = Cracks(at=(93, 112), reach=84, n=7, seed=4)          # once: where the blow lands, how far it runs, how many arms
+    CR = Cracks(at=(93, 112), reach=84, seed=229)             # once: where the blow lands, how far it runs
     under, over = ground_fire(CR, k, front=.6, fire=1, heat=1)  # every frame -> two layers; draw under, then him, then over
     g = edge_light(g, CR, power=1.0, front=.6, skip=head)       # his finished frame -> the same frame with teal on the edges that face it
 
@@ -16,10 +16,15 @@ clear  (x0, x1): his footprint; tongues in front of it stay 6 px low, so his boo
 under  holds the cracks and the tongues that stand behind his feet; over holds only tongues nearer to us than `split` (row 113)."""
 import math,random
 FLAT=.36                                           # how flat the road lies
+MAIN=((6,1.0),(52,.60),(-46,.42),(172,.70))     # one long one down the road, two unequal ones beside it, one back under his feet
 class Cracks:
-    def __init__(s,at,reach=84,n=7,seed=4,arc=None,flat=FLAT):
-        """arms of jagged crack round `at`. arc = (from, to) degrees if it runs one way only (0 = right, 90 = at us, 180 = left)"""
+    def __init__(s,at,reach=84,n=None,seed=229,arc=None,flat=FLAT,main=MAIN):
+        """main = the uneven few: (degrees, length 0..1), 0 = forward along the road, 90 = at us, 180 = back under him. Never evenly spread: it
+        would read as a star. n + arc instead scatters n arms round `at` (for a small burst). arms of jagged crack round `at`. arc = (from, to) degrees if it runs one way only (0 = right, 90 = at us, 180 = left)"""
         r=random.Random(seed);s.at=at;s.reach=reach;s.arms=[]
+        if n is None:
+            for a,l in main:s._arm(r,at,a,reach*l,0,flat,True)
+            return
         a0,a1=arc or(0,360);full=arc is None
         for i in range(n):
             a=a0+(a1-a0)*(i+.5+r.uniform(-.28,.28))/n if not full else a0+360*(i+r.uniform(-.32,.32))/n
@@ -34,7 +39,7 @@ class Cracks:
                 if not path or path[-1][0]!=q:
                     if len(path)>1 and abs(path[-2][0][0]-q[0])<=1 and abs(path[-2][0][1]-q[1])<=1:path.pop()   # no stair corners
                     path.append((q,d))
-            if fork and r.random()<.2 and 14<d-d0<L*.7:s._arm(r,(x,y),a+r.choice((-1,1))*r.uniform(35,60),(L-d+d0)*.55,d,flat,False)
+            if fork and r.random()<.34 and 12<d-d0<L*.8:s._arm(r,(x,y),a+r.choice((-1,1))*r.uniform(28,55),(L-d+d0)*r.uniform(.3,.65),d,flat,False)
         s.arms.append([(q,e/s.reach) for q,e in path])
 def ground_fire(cr,k,front=1,fire=1,heat=1,split=113,clear=None):
     under,over={},{}
