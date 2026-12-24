@@ -74,3 +74,7 @@ trims." Teal and gold cloth; weapons, armour and shield rims in steel (not gold)
 - **Thrall's attack slower** (owner, 2026-12-24, through the main session: "Can you slow down his attack animation a bit"): the raise, the axe
   overhead and the hit are held (`order` in `game/thrall.json`, 1300 ms), one unused raw wind-up frame added; `atkRate` 850 -> 1100 with `atk`
   12 -> 15.5 (the same harm a second).
+- **Rime Jarl A small: PICKED** (owner, 2026-12-24, through the main session: "Yep that's good animate him. Give him some special attacks too. Be
+  creative!"). Step 1, front and back stills: `jarl/A-small-s.png`, `-n.png` (together: `A-small-views.png`), awaiting a look. Then: walk, idle,
+  attack in three views; then four specials, side first: ICEQUAKE (rears and slams, ice cracks forward), WHITEOUT (snow roared from the trunk: his
+  frost song), THE HORN OF THE CLANS (his landing call), RIMECLEAVER (hurls the axe, it whirls back). Pictures first, no rules yet.

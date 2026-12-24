@@ -50,3 +50,15 @@ for y in range(1, 239):
     for x in range(1, 239):
         if p[x, y][3] and sum(p[x + i, y + j][3] > 0 for i in (-1, 0, 1) for j in (-1, 0, 1)) <= 2: p[x, y] = (0, 0, 0, 0)
 o.save(J + "A-small.png"); print(o.getbbox(), len(o.getcolors(99999)), "colours")
+# front and back (PixelLab, brought to the side's size by hand: jarl/parts/): the beast's tones hardened the same way, the man left as drawn
+for v, row in (("s", 74), ("n", 112)):
+    im = Image.open(J + f"parts/A-small-{v}-soft.png").convert("RGBA"); a = np.array(im); c = np.array(crisp(im)); L_ = a[:, :, :3] @ np.array([.3, .59, .11])
+    keep = np.zeros(a.shape[:2], bool); keep[:row] = True
+    for y, x in zip(*np.where(a[:, :, 3] > 0)):      # the ice-blue eyes stay
+        if v == "s" and 100 < y < 122 and mat(a[y, x][:3]) in ("ice", "steel"): keep[y, x] = True
+    c[keep] = a[keep]
+    if v == "s":     # (PixelLab drew them white from the front; the side's are ice-blue)
+        for y in range(110, 113):
+            for x in (*range(103, 108), *range(133, 138)):
+                if c[y, x, 3] and L_[y, x] > 120 and mat(a[y, x][:3]) != "fur": c[y, x, :3] = (228, 248, 255) if L_[y, x] > 225 else (88, 184, 216)
+    Image.fromarray(c).save(J + f"A-small-{v}.png")
