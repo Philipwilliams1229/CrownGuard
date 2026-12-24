@@ -80,8 +80,64 @@
    "timing": "jarl/icequake-timing.json (body frame, ice frame, light, ms, shift a step)",
    "group": "349e332b-37cb-4d08-89c7-672eea7d6f2d (seed 11, 20 frames)",
    "clean": "jarl-fill.py with jarl/icequake-fills.json, jarl-icequake.py (dust off the feet), jarl-icequake-fx.py (ice, light, timing)",
-   "ice": "still 2ddc202e-b5cc-43f6-8d55-adff9a8be599; rising 0900ccea-c45f-4f28-a9fe-328d84b31133, shattering f5cc14f5-7727-4d58-aef2-730cdacf8115",
+   "ice": "still 2ddc202e-b5cc-43f6-8d55-adff9a8be599; rising 8c585a86-1219-4547-8045-e51fbe3cec2d (ragged front; first try 0900ccea cut off straight), shattering f5cc14f5-7727-4d58-aef2-730cdacf8115",
    "note": "He steps in to rear (frame 1) and ends 21 art px (about 10 board px) ahead of the still: the walk must carry on from there, never slide him back"
+  },
+  "whiteout": {
+   "dirs": [
+    "south-east"
+   ],
+   "canvas": [
+    256,
+    256
+   ],
+   "offset": [
+    -12,
+    38
+   ],
+   "frames": 17,
+   "timing": "jarl/whiteout-timing.json",
+   "group": "5e0ab107-f1f1-494e-a7b6-bf0bf1b3410c",
+   "snow": "still 98f7b81a-44a5-44d0-ac1c-03969b9e3884; out 4b3937b7-9a91-4b19-9824-c5bc66345df5, loop 3c24daa6-b43f-449e-b012-61867b1ba0c8, away e7e0f9f7-6cc4-40b6-95bc-895f0c13b34b",
+   "clean": "jarl-fill.py with jarl/whiteout-fills.json, jarl-specials-fx.py"
+  },
+  "horn": {
+   "dirs": [
+    "south-east"
+   ],
+   "canvas": [
+    256,
+    256
+   ],
+   "offset": [
+    -12,
+    38
+   ],
+   "frames": 24,
+   "timing": "jarl/horn-timing.json",
+   "group": "draw 32573fde-48a8-485b-a5ca-a03e008a4cc8 (0-12), hold 2e665174-98df-4024-8ff0-fd8ea9a5c910 frames 1 and 7 (13-14), away 8ccb432a-6202-4a1c-b7e4-61398569dbd4 frames 3-11 (15-23)",
+   "key pose": "inpaint f742def9-9fcf-4ed6-bc2a-85e67ac79045 (PixelLab)",
+   "clean": "jarl-fill.py with jarl/horn-fills.json, jarl-specials-fx.py"
+  },
+  "rimecleaver": {
+   "dirs": [
+    "south-east"
+   ],
+   "canvas": [
+    256,
+    256
+   ],
+   "offset": [
+    -12,
+    38
+   ],
+   "frames": 17,
+   "timing": "jarl/rimecleaver-timing.json",
+   "group": "3619eb1c-2ac2-40b8-88f5-24bae410a4a3",
+   "axe": "c2f9ee7e-fcf2-41ce-af59-9d4efdd7531f",
+   "frost": "four puffs cut from the blizzard blowing away",
+   "note": "the axe in frames 4 and 13 is off the body: its own layer flies",
+   "clean": "jarl-fill.py with jarl/rimecleaver-fills.json, jarl-specials-fx.py"
   }
  }
 }

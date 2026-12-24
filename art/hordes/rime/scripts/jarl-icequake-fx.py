@@ -10,7 +10,7 @@ from PIL import Image
 J = "art/hordes/rime/frames/rimejarl/"; ls = lambda d: [Image.open(p).convert("RGBA") for p in sorted(glob.glob(J + d + "/frame_*.png"))]
 def solid(i):
     a = np.array(i); a[a[:, :, 3] < 128] = 0; a[a[:, :, 3] > 0, 3] = 255; return Image.fromarray(a)
-ice = [solid(i) for i in ls("orig/icequake-ice-up")[1:] + ls("orig/icequake-ice-down")[1:]]        # 8 rising (0-7), 12 going (8-19)
+ice = [solid(i) for i in ls("orig/icequake-ice-up")[:8] + ls("orig/icequake-ice-down")[1:]]        # 8 rising (0-7), 12 going (8-19)
 body = ls("icequake/south-east")
 # body, ice, light 0-3, ms
 STEPS = [(0,None,0,90),(1,None,0,100),(2,None,0,90),(3,None,0,90),(4,None,0,90),(5,None,0,90),(6,None,0,110),(7,None,0,110),(8,None,0,110),(9,None,0,120),(10,None,0,90),(11,None,0,50),
