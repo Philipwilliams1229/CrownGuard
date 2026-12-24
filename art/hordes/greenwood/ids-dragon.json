@@ -1,0 +1,53 @@
+{
+ "dragon-A": {
+  "character_id": "34011333-eae2-4bf6-8f7c-90a5c107fa82",
+  "canvas": [
+   208,
+   144
+  ],
+  "cost": 12,
+  "se_size": [
+   103,
+   106
+  ]
+ },
+ "dragon-B": {
+  "character_id": "10948c86-8696-445e-9a53-ce1192716594",
+  "canvas": [
+   208,
+   144
+  ],
+  "cost": 12,
+  "se_size": [
+   123,
+   99
+  ]
+ },
+ "dragon-A-try2": {
+  "character_id": "48dd02f8-ca66-402c-9fb4-c6bfb68b0ba0",
+  "canvas": [
+   256,
+   176
+  ],
+  "cost": 17,
+  "se_size": [
+   115,
+   106
+  ],
+  "note": "smaller, lost the cream belly"
+ },
+ "dragon-B-try2": {
+  "character_id": "d95af360-a6ea-471e-b6de-60953d768f71",
+  "canvas": [
+   256,
+   176
+  ],
+  "cost": 17,
+  "se_size": [
+   162,
+   146
+  ],
+  "note": "near today's size, diving head-down"
+ },
+ "style": "Ysolde idle frame 0 trimmed 44x61"
+}
