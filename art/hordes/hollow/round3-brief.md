@@ -115,3 +115,31 @@ PICKED by the owner: `king/pick/king-3.png` (side), `king-front.png`, `king-back
   Build frames in the finished palette (snap every generated frame to the still's own colours, clean lone pixels), so nothing shimmers.
 - No crosses anywhere. Canvas one size per view, ground row the same in every frame. Deliver frames, `anchor.json` {ox, oy, ms, hit}, a 3x
   strip, a GIF, scripts and sources in the clip's `src/`. Report generations spent, weak spots, the hit frame.
+
+## HOLLOW KING, the four specials (side view first; `frames/king/<clip>/south-east`)
+Start from what exists, never redraw him: `frames/king/attack/src/` (`rig.py`, `rig2.py`, `loop.py`, `body0.png`, `pal.py`: his cut
+parts, legs, cape, posed arms), `frames/king/parts/` (`sword.png`, `turn.py`, head, fists), `flame()` in `frames/king/walk/south/src/kingkit.py`.
+COPY the scripts you need into your own `src/`; edit nobody else's folder. First and last frame = king-3 (`king/pick/king-3.png`) exactly.
+- The BODY plays every move: weight, hips, chest, head, cape late. Not a statue with a moving arm (the owner's side attack was sent
+  back once for exactly that). Arms have fixed bone lengths; no arm vanishes; no stump.
+- king-3's colours only (plus his teals). Hard pixels. Sword one length. The face is never covered. Planted feet never slide.
+- No crosses or religious signs: a sword driven point-down with its cross-guard is the risk. Keep it tilted (at least ~12 degrees),
+  burning, a hand or both on the grip, and never framed alone and upright against the ground; no praying hands, no halo.
+- Teal fire on the ground is his own drawing in separate frames too: `<clip>/fx/` (transparent, same canvas) so the game can draw it
+  under or over the crowd. The figure's frames carry no ground fire.
+- Deliver per clip: `south-east/frame_*.png`, `anchor.json` {ox, oy, ms, hit (the peak frame)}, `strip.png` (3x, figure with fx), `loop.gif`,
+  `src/`. Draw a rough of every pose first as one strip, fix the acting, then finish. At most 25 PixelLab generations a clip.
+- A **RISE, MY COURT** (`rise/`, ~2400 ms, 16-18 frames): sword raised, driven point-down into the road; he drops to one knee behind it
+  and bows his head a beat; teal fire runs out through cracks in the road (fx); he rises, one hand lifting palm-up as if pulling the dead
+  out of the ground (the PEAK), the other on the sword; pulls it free. No bell.
+- B **GRAVE TIDE** (`tide/`, ~1700 ms, 14-16 frames): the burning sword raised high in both hands, the flame doubles; he cleaves straight
+  down in front (PEAK: the blade strikes the road); haul back up. Plus the WAVE as its own sprite, `tide/wave/`: a low wave of teal fire
+  with two or three skulls rolling in it, travelling right, side view, ~60 x 34 px, 8-frame loop, then 5-6 frames of breaking up.
+- C **SOUL TITHE** (`tithe/`, ~2000 ms, 14-16 frames): the sword lowered in the FAR hand, point down and out; the near hand reaches
+  forward, open, and clenches (PEAK); he leans back pulling; teal wisps stream in to his ribs (fx, 3-4 strands from off the right side);
+  eyes and ribcage flare; he straightens, bigger for a beat.
+- D **THE CROWN FALLS** (`fall/`, ~2600 ms + the rise ~1800 ms): his fire gutters out (eyes, ribs, blade), knees go, he drops straight
+  down into a heap of bones, plate, purple rag and the crown on top; the sword stays stuck in the road beside the heap, TILTED. A beat
+  still. Then teal fire relights in the ribs, spreads, and he builds himself up again to king-3 (`fall/` = down and heap,
+  `reform/` = the relight and rise). `death/`: the same collapse with the fire not coming back and the crown rolling off to the right a
+  little and tipping over (last 5-6 frames); the last frame is the resting heap.
