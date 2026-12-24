@@ -57,3 +57,61 @@ Owner: "Yeah b body with sword from A. I like this size here." Read `king-brief.
 - ONE still, side view (south-east), beside Aldric (62 px idle) and the Crypt Warden at 1x, 2x, 4x. Two or three takes; the best plus any
   runner-up worth showing. Only then front and back stills, if the lead says so. Nothing is animated.
 - Later he needs three walks, a two-handed cleave, and calling the dead (blade driven point down, or raised high): the pose must allow it.
+
+## WARDEN, four short attack patterns for the owner to pick from (`frames/crypt/attack4/<a|b|c|d>/`)
+Owner, on attack3: "it's still kinda busted. Let's see some other attack patterns maybe." What was wrong there: arms crossing behind his
+back, both elbows over his head, helmet and chest changing shape from frame to frame. So: SHORT, simple, clean.
+Start and end on `attack4/rest.png` (176 x 176, ground row 132, already in the finished crisp palette; the approved arm and fist).
+- A RAM: draws the hammer back along his hip, then drives the head straight forward like a battering ram with a step of the front foot.
+  Hammer level all the way.
+- B LOW SWEEP: turns at the waist, the head of the hammer low behind his near side, then a flat sweeping arc across in front at knee
+  height, body following, cape swinging.
+- C PILE DRIVER: lifts the hammer upright in front of his chest (head up, both fists before the breastplate, never behind his head), holds,
+  drops it straight down onto the ground before him; knees bend, the gem flares.
+- D UPPERCUT: the head drags low in front, then a rising scoop up and across to shoulder height, and the weight brings it back down.
+Rules for all:
+- Side view (south-east) only. 8-10 frames, about 1000-1200 ms, the blow a little past the middle, held 1-2 frames.
+- BUILD IT FROM HIS OWN PIXELS: cut rest.png into parts once (head + helmet, breastplate, near arm in two bones, far arm in two bones, legs,
+  cape, tabard, hammer) and pose them by script; helmet, chest, gem and skull are pasted unchanged, moved or tilted only a little. Redraw
+  by hand only what an opened joint shows. PixelLab only as a guide for a hard pose, 1 job at a time, 30 generations at most.
+- Hammer one size, shaft one straight piece of one length (`attack3/src/ham.py` turns his hammer cleanly), both fists on it in the same
+  order as at rest all the way: the near hand at the butt, the far hand by the head.
+- Elbows bend only the natural way; every forearm joins its fist; plates and gold bands on both arms, no plain sleeves. No arm behind the
+  back, no elbow above the head. Feet flat and planted except a step you mean. Same bulk in every frame.
+- Finished palette only (rest.png's colours), hard pixels, 1-px dark outline, no loose pixels. Gem on the hammer never a cross.
+- Look at every frame at 4x, then the overlay of neighbours. If it cannot be made clean, say so plainly: a dropped pattern is better than a
+  broken one.
+- Deliver `frame_000.png`.. on one canvas, `anchor.json` {ox, oy, ms, hit}, `strip.png` (all frames 3x), `loop.gif`, and your script + parts in
+  `attack4/<x>/src/`. Report the hit frame, how far ahead of his anchor the hammer lands, weak spots.
+
+## A back view is not the front's limbs on the back's body (rule, 2026-12-24)
+Owner, on the amalgam's new back walk: "Those new arms in the behind view look like they are facing us." Hands and feet reach AWAY from us,
+so they sit HIGHER on screen than the joint that carries them; we see elbow, back of the forearm, heel of the hand, never spread fingers or
+nails coming at us.
+
+## AMALGAM, both back arms again (`frames/amalgam/soft/walk/north`)
+Both arms on the ground (big one screen left, small one screen right) are front-view arms. He crawls AWAY from us. From behind:
+- The hands land AHEAD of him, up the screen: the elbow is the part nearest us (lowest, biggest), out to the side of the body; the forearm
+  runs from it away from us, up and slightly outward, foreshortened, the hand at its far end, planted higher on screen than the feet and
+  partly hidden by the forearm or the body.
+- We see the back of the arm: elbow point, back of the forearm, the rope shackle round it. Of the hand only wrist and heel / back of the
+  hand, fingers pointing up-screen, short, NO nails, no spread fingers toward us.
+- The big arm stays big (screen left, green-tan, same bulk as in the other views), the small one small. In the walk each arm reaches (slides up
+  the screen), plants, then the body comes up to it: the hand moves UP the screen when it reaches, never down toward us.
+- The little arm over his right shoulder is fine. Body, ropes, faces, cloth, legs unchanged.
+ONE still first (frame 0, body locked: PixelLab inpaint of the two arms, or by script), checked beside the Ironclad and the Troll from behind
+(`art/hordes/greenwood/frames/*/walk/north`) for how arms read. Then stop and report. The 12 frames only after the still is agreed.
+
+## HOLLOW KING, the basics (`frames/king/<clip>/`)
+PICKED by the owner: `king/pick/king-3.png` (side), `king-front.png`, `king-back.png`. Exactly this size (90 px crown to sole) and finish.
+- WALK, three views, ~1400 ms, 8-12 frames, slow and heavy, a dead king's tread: weight going into each planted foot, both hands on the
+  sword all the time, cape and rags dragging late, crown steady (1 px bob at most), the flame licking upward and looping with the walk, no
+  jump at the seam. Feet planted flat, legs passing under him, not sideways. Mantle hem about the same width in all three views (~72-78).
+- ATTACK, side: a wide two-handed cut across with the flame trailing. ~1300 ms, 10-14 frames, first and last frame the walk's standing pose.
+  Wind-up on his near side, one big arc in front of him, a held finish, a heavy recovery. Elbows natural, sword one length and one drawing
+  turned by script, hands never swapping, nothing behind his head, crown and face visible in every frame.
+- Lessons that cost us most: PixelLab melts long weapons and faces. Sword, crown and face are STAMPS of his own drawing, set per frame by
+  script over the generated body; the body comes from PixelLab (`animate_*` from his still; see `anim-round2.md`) or from his own cut parts.
+  Build frames in the finished palette (snap every generated frame to the still's own colours, clean lone pixels), so nothing shimmers.
+- No crosses anywhere. Canvas one size per view, ground row the same in every frame. Deliver frames, `anchor.json` {ox, oy, ms, hit}, a 3x
+  strip, a GIF, scripts and sources in the clip's `src/`. Report generations spent, weak spots, the hit frame.
