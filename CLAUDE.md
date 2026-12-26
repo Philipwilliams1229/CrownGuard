@@ -4121,6 +4121,9 @@ the shamans now walking in the thick of the warband).
 (ordinary players on a real level with each hero and with none, talents made equal; ~3 min a level, noisy at 8 runs).
 Bench, level 10, abilities and followers on, boss / crowd / armor / iron / undead damage a second, before -> after: Aldric 113 107 75 49 30 -> 127 124 81 45 29; Wren 134 126 117 59 69 -> 137 122 114 60 76;
 Osric 102 98 102 72 113 -> 102 100 105 74 120; Hale 138 199 127 98 103 -> 90 192 128 103 109 (foes held in a crowd 3.5 -> 4.5); Ysolde 92 101 102 11 61 -> 101 112 111 19 68.
+Battles of 32 won / hearts lost a battle (Cinderholt (Greenwood 14), Frostmere (Rimewater 11), Drownholm (Hollowfen 9), Gallows Cross (Iron 9); `heroes.mjs`, 8 runs each, noisy; the "before" also predates
+the bats' halved health), before -> after: no hero 19 / 18.6 -> 20 / 16.3; Aldric 14 / 21.4 -> 17 / 16.9; Wren 20 / 14.4 -> 24 / 10.5; Osric 18 / 15.5 -> 17 / 17.3; Hale 21 / 15.8 -> 19 / 14.4; Ysolde 16 / 15.8 -> 18 / 14.8.
+Weak: Aldric and Osric still do no better than no hero at all.
 
 **Melee heroes reach like knights** (owner, 2026-12-12: they crossed the road to fight foes on another
 stretch): Aldric 100, Hale 95, Osric 90 -> `range` 60 (a Knight Hall's), and the squires, templars and
