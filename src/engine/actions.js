@@ -459,7 +459,8 @@ export const sellTower = (g, t) => {
 
 // which of the fallen a necromancer can call back
 const CORPSE_CAP = 120;
-const CORPSE_TYPES = new Set(["goblin", "wolf", "orc", "armored", "boarrider", "troll", "slinger"]);
+// (the Hollowfen's own; the Greenwood's stay for a sandbox army that mixes the two)
+const CORPSE_TYPES = new Set(["skeleton", "ghoul", "bonearcher", "goblin", "wolf", "orc", "armored", "boarrider", "troll", "slinger"]);
 
 // `tick` marks the slow bleed of fire, poison and standing in lava — it is
 // passed so that shields can tell a blow from a burn.
@@ -609,14 +610,16 @@ export const dealDamage = (g, e, amount, dtype, pierce, tick, srcId, holy = fals
     if (e.splitInto) e.splits = e.splitChance == null || (!e.revived && Math.random() < e.splitChance);
     // (_ox / _oy: where he is DRAWN while his weapon needs room, render/enemies.js ROOM; undefined in the sims)
     g.effects.push({ type: "death", etype: (e.splitInto && e.splits !== false && ENEMIES[e.type]?.deathSkin) || e.sprite || e.type, x: e.x + (e._ox || 0), y: e.y + (e._ox ? e._oy : 0), face: e.face, mv: e.swimming ? 0 : e._mv, ttl: 550, life: 550, revived: !!e.revived, lite: dying >= 16 && !e.boss });
-    // the fallen lie where they fell — a necromancer may call them back (once)
+    // where the fallen fell is remembered, never drawn (the bones on the road went
+    // 2026-12-26, owner) — a necromancer may call them back (once)
     // — but only while the wave that felled them goes on: when it is cleared
-    // they dissolve (update.js dissolveCorpses), and a necromancer raises only
+    // they are forgotten (update.js), and a necromancer raises only
     // this wave's dead (owner, 2026-10-01). Never a boss or champion; the
-    // oldest give way past CORPSE_CAP
-    if (!e.revived && !e.boss && !ENEMIES[e.type]?.boss && CORPSE_TYPES.has(e.type)) {
+    // oldest give way past CORPSE_CAP; nor a Risen about to pull itself together
+    // (`reforms`), or it would get up twice
+    if (!e.revived && !e.reforms && !e.boss && !ENEMIES[e.type]?.boss && CORPSE_TYPES.has(e.type)) {
       if (!g.corpses) g.corpses = [];
-      g.corpses.push({ type: e.type, sprite: e.sprite, x: e.x, y: e.y, dist: e.dist, lane: e.lane, hp0: e.maxHp, size: e.size, wave: g.wave, until: Infinity });
+      g.corpses.push({ type: e.type, sprite: e.sprite, x: e.x, y: e.y, dist: e.dist, lane: e.lane, hp0: e.maxHp, size: e.size, wave: g.wave });
       if (g.corpses.length > CORPSE_CAP) g.corpses.shift();
     }
   }

@@ -12,7 +12,7 @@ import { drawDayShadows } from "./dayshadows.js";
 import { dayGradeGround, dayGradeOver, dayKeyLights } from "./daygrade.js";
 
 const live = (g) => DAY.on && lightingOn() && !(g.weather && g.weather.paint === "bloodmoon");   // "Lighting effects" off: no grade, no cast shadows
-// the ground pass: after the road, bridges, traps and remains; before anything that stands
+// the ground pass: after the road, bridges and traps; before anything that stands
 export const dayGround = (ctx, g) => {
   // switched off: disarm what the sun left armed (the halls' rim and noted shadows), so "off" looks the same whether it was ever on
   if (!live(g)) { if (!lightingOn()) { if (SUN.P || SUN.list.length) { SUN.P = null; SUN.list = []; } LOD.long = LOD.longMen = LOD.longFliers = -1; } return; } dayGradeGround(ctx, g); drawDayShadows(ctx, g);

@@ -80,7 +80,6 @@ export const ENEMIES = {
   // The horde's one shooter (owner, 2026-12-22): the crossbowman's rules, far weaker; he keeps to the pace of the
   // slow bodies he hides behind (packRange). `written`: only in the campaign's hand-written waves, not Free Play's roster.
   slinger: { faction: "greenwood", written: true, hp: 40, speed: 78, bounty: 6, armor: 0, size: 15, name: "Goblin Slinger", atk: 6, atkRate: 1000, castleDmg: 1, rangedAtk: 7, rangedRange: 80, rangedRate: 1600, packRange: 95, note: "Walks behind the trolls and ironclads and pelts your soldiers from out of sword reach. A stone is little, thirty are not. Almost anything that reaches him kills him." },
-  necro: { faction: "greenwood", hp: 700, speed: 44, bounty: 45, armor: 0.1, mres: 0.35, size: 20, name: "Necromancer", atk: 30, atkRate: 1100, castleDmg: 3, raiseEvery: 3000, packRange: 110, paceK: 0.87, note: "Walks in the thick of his warband, keeping its pace, and raises the nearest of its fallen around him at full strength, every 3 seconds. Goblins, wolves, orcs, ironclads and trolls all return. Your soldiers turn to fight the dead first, so he slips past behind them: send your hero, or fell him from afar, before the dead outnumber the living." },
   // (owner, 2026-11-27: no more standOff 100 (he stood back and dragged a
   // wave out); he raises the nearest dead within NECRO_REACH, update.js, and
   // soldiers drop him for a free risen, runMelee `freeRisen`. He comes out
@@ -348,6 +347,9 @@ export const ENEMIES = {
     guard: 3,   // three shield pips (owner, 2026-11-10): steel must strip them before magic bites
     note: "A robed thing with a bell, warded against most magic and behind three shields only steel can break, who walks in the thick of the dead. The first toll rings the moment he leaves the wood, then every five seconds: each pulls ten more Risen up out of the road itself, in front of him, to meet your line. Your soldiers turn to fight the dead first, so he slips past behind them — the flood has a source, and this is it. Reach past it and silence the bell.",
   },
+  // (the Greenwood's until 2026-12-26, owner: "It doesn't really make sense narratively for them to be there": the old king
+  // banished the necromancers to the fen, art/STORY.md)
+  necro: { faction: "hollow", hp: 700, speed: 44, bounty: 45, armor: 0.1, mres: 0.35, size: 20, name: "Necromancer", atk: 30, atkRate: 1100, castleDmg: 3, raiseEvery: 3000, packRange: 110, paceK: 0.87, note: "Walks in the thick of his warband, keeping its pace, and raises the nearest of its fallen around him at full strength, every 3 seconds. Risen, ghouls and barrow archers all return, however they were felled. Your soldiers turn to fight the dead first, so he slips past behind them: send your hero, or fell him from afar, before the dead outnumber the living." },
   amalgam: {
     // armor 0.2 -> 0, mres 0.2 (owner, 2026-11-10: the ghast's way, it shrugs
     // off magic rather than steel)

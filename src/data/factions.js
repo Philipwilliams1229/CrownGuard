@@ -27,7 +27,7 @@ export const FACTIONS = {
     tag: "MONSTERS",
     tagColor: "#a8d88c",
     blurb: "Goblins, wolves and trolls out of the deep wood — raiding parties that grow into a war. Numerous, savage, and led by things that raise the dead.",
-    types: ["goblin", "wolf", "bat", "orc", "boarrider", "armored", "shaman", "hobgoblin", "troll", "necro", "dragon"],
+    types: ["goblin", "wolf", "bat", "orc", "boarrider", "armored", "shaman", "hobgoblin", "troll", "dragon"],
     // the beast that leads every fifth wave of the Endless March
     endlessBoss: "dragon",
     // The shaman never walks alone (owner, 2026-09-30): wherever a wave names
@@ -51,11 +51,11 @@ export const FACTIONS = {
       [["bat", 14, 320], ["wolf", 12, 400], ["boarrider", 5, 1000]],
       // III. the warchiefs take the field
       [["hobgoblin", 2, 6000], ["orc", 12, 600], ["armored", 6, 800]],
-      [["necro", 1, 0], ["goblin", 30, 260], ["wolf", 14, 340]],
+      [["goblin", 30, 260], ["wolf", 14, 340]],
       [["troll", 3, 1800], ["armored", 8, 700], ["shaman", 3, 4200]],
       [["boarrider", 8, 700], ["hobgoblin", 2, 5000], ["wolf", 12, 380], ["troll", 2, 2200]],
-      [["necro", 2, 0], ["troll", 4, 1500], ["orc", 12, 500], ["shaman", 3, 4200]],
-      [["goblin", 16, 320], ["hobgoblin", 2, 4000], ["armored", 10, 700], ["necro", 2, 5200], ["shaman", 2, 4200], ["dragon", 1, 0]],
+      [["troll", 4, 1500], ["orc", 12, 500], ["shaman", 3, 4200]],
+      [["goblin", 16, 320], ["hobgoblin", 2, 4000], ["armored", 10, 700], ["shaman", 2, 4200], ["dragon", 1, 0]],
     ],
     roster: [
       { type: "goblin", cost: 1, gap: 480 },
@@ -69,7 +69,6 @@ export const FACTIONS = {
       { type: "shaman", cost: 8, gap: 4200, cap: 3 },
       { type: "troll", cost: 11, gap: 2100, cap: 5 },
       { type: "hobgoblin", cost: 11, gap: 5200, cap: 2 },
-      { type: "necro", cost: 15, gap: 6500, cap: 2 },
     ],
   },
 
@@ -148,7 +147,7 @@ export const FACTIONS = {
     tag: "THE DEAD",
     tagColor: "#b08ad8",
     blurb: "The drowned kingdom under the fen has remembered it was a kingdom. Skeletons in floods, wraiths over your blockers, bells that raise more — and some of them are worse dead than alive.",
-    types: ["skeleton", "ghoul", "bonearcher", "wraith", "wight", "ghast", "crypt", "gravecaller", "amalgam", "hollowking"],
+    types: ["skeleton", "ghoul", "bonearcher", "wraith", "wight", "ghast", "crypt", "gravecaller", "necro", "amalgam", "hollowking"],
     endlessBoss: "hollowking",
     waves: [
       // I. the fen gives up its dead — a zombie horde: floods, and floods again
@@ -164,12 +163,12 @@ export const FACTIONS = {
       [["crypt", 2, 2600], ["bonearcher", 8, 800], ["skeleton", 32, 240]],
       [["skeleton", 54, 170], ["ghoul", 14, 340], ["gravecaller", 1, 0]],
       [["gravecaller", 1, 0], ["skeleton", 28, 280], ["wraith", 3, 1000]],
-      [["amalgam", 2, 3000], ["ghoul", 20, 320], ["skeleton", 24, 260]],
+      [["amalgam", 2, 3000], ["ghoul", 20, 320], ["skeleton", 24, 260], ["necro", 1, 0]],
       // III. the court in session
       [["crypt", 3, 2200], ["ghast", 5, 1400], ["bonearcher", 8, 700], ["skeleton", 30, 260]],
       [["wraith", 5, 800], ["gravecaller", 1, 0], ["skeleton", 30, 280]],
       [["amalgam", 3, 2600], ["crypt", 3, 2200], ["gravecaller", 2, 0], ["wight", 1, 0], ["skeleton", 24, 280]],
-      [["skeleton", 60, 170], ["ghoul", 20, 300], ["bonearcher", 10, 600]],
+      [["skeleton", 60, 170], ["ghoul", 20, 300], ["bonearcher", 10, 600], ["necro", 1, 0]],
       [["ghast", 6, 1200], ["amalgam", 3, 2400], ["wraith", 3, 900], ["wight", 1, 0], ["gravecaller", 2, 0], ["skeleton", 24, 280]],
       [["skeleton", 30, 260], ["crypt", 3, 2000], ["gravecaller", 1, 0], ["amalgam", 2, 2800], ["hollowking", 1, 0]],
     ],
@@ -182,6 +181,7 @@ export const FACTIONS = {
       { type: "ghast", cost: 4, gap: 1400 },
       { type: "crypt", cost: 8, gap: 2200 },
       { type: "gravecaller", cost: 14, gap: 5200, cap: 1 },   // (+1 from 10 waves past the script: two on the deepest)
+      { type: "necro", cost: 15, gap: 6500, cap: 1 },
       { type: "amalgam", cost: 13, gap: 2600, cap: 2 },
     ],
   },

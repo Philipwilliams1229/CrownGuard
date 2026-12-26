@@ -77,7 +77,7 @@ session's, unchanged.
 ## Proposals outside this lane (measured, not done)
 1. **Archers shoot at wraiths they cannot hurt.** Once steel has broken a wraith's shield, arrows pass through it, but Archer halls and catapults still aim at it; mages likewise aim at one still shielded. Letting each hall prefer a foe it can hurt made magic halls deal 2-4
    times as much to a steady stream of wraiths on the bench (Thunder Sovereign 47 -> 122, Paladins 42 -> 74), but hardly helped against a single wave of six. It would mostly free the archers for the flood. One line in `pickTarget`.
-2. **The Head Necromancer never raises anybody.** He has the necromancer's raise, but only Greenwood foes leave bones it can use (`CORPSE_TYPES`), so on Wightwood only his calling works. Either let the Hollow's dead be raised, or drop the words.
+2. (Fixed 2026-12-26: the Hollow's dead can be raised now.) **The Head Necromancer never raises anybody.** He has the necromancer's raise, but only Greenwood foes leave bones it can use (`CORPSE_TYPES`), so on Wightwood only his calling works. Either let the Hollow's dead be raised, or drop the words.
 3. **The Trapsmith does half the work.** 44-70% of ordinary players' damage came from it, mostly caltrops. The player may overrate it; worth a look in real play.
 4. **The Throne of Dust carries 21,000 gold home** (it was 16,000 before): with every hall built there is nothing left to buy, and the King's Risen keep paying. The Iron Marches start on that.
 
