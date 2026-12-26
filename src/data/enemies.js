@@ -86,7 +86,7 @@ export const ENEMIES = {
   // soldiers drop him for a free risen, runMelee `freeRisen`. He comes out
   // spread along his wave, waves.js raisersLast, and keeps its pace, packRange)
   bat: {
-    faction: "greenwood", hp: 24, speed: 135, bounty: 4, armor: 0, size: 12,
+    faction: "greenwood", hp: 12, speed: 135, bounty: 4, armor: 0, size: 12,
     name: "Fell Bat", flying: true, atk: 0, atkRate: 0, castleDmg: 1,
     note: "A shrieking scrap of wing and teeth. It flies clean over your knights — but almost anything that hits it, ends it.",
   },
