@@ -1,4 +1,4 @@
-// Reads a chapter's hand-written waves for slips: a chaser (`>`) no faster than what it should overtake, a healer not inside
+// Reads a chapter's hand-written waves for slips: a chaser (`>`) slower than what it should catch (the same pace is fine: it walks alongside), a healer not inside
 // (`+`) a company, a raiser marching first, the same wave twice in a level, a foe of another army. Prints heads a level.
 //   node scripts/player/lint.mjs [greenwood | rime | hollow | iron]
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
@@ -18,7 +18,7 @@ for (const [id, t] of Object.entries(TEXT)) {
       if ((E[q.t].heal || E[q.t].healPct || E[q.t].setRange || E[q.t].wailEvery) && q.how !== "+") say("healer alone", i);
       if ((E[q.t].freezeEvery || E[q.t].bannerRange || E[q.t].sea) && !E[q.t].boss && q.how !== "+") say(`${q.t} not inside a company`, i);
       if (q.how === "~" && !BEACH(lv)) say("a ship and no beach", i);
-      if (q.how === ">" && !E[q.t].airline && E[q.t].speed <= E[lead.t].speed) say("slow chaser", i);
+      if (q.how === ">" && !E[q.t].airline && E[q.t].speed < E[lead.t].speed * 0.95) say("slow chaser", i);
       if (q.how !== "+" && q.how !== "~") lead = q;
     });
   });

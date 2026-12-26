@@ -9,7 +9,8 @@
 //           ironclads, orcs; never loose goblins), slingers hidden behind trolls and plate, a warchief in the goblins his banner speeds and armours.
 //   A > B   B leaves later but FASTER, and overtakes A half way down the road, so both hit the line at once: slow
 //           bodies in front draw the towers' fire while goblins, wolves or bats run through. B must be the faster:
-//           troll 40, armored 47, shaman 60, orc 62, hobgoblin 64, slinger 78 (at his company's pace), goblin 82-94, boarrider 108, bat 135, wolf 145.
+//           troll 40, orc 46, armored 47, shaman 60, hobgoblin 64, slinger 78 (at his company's pace), goblin 82-94, boarrider 108, bat 135, wolf 145.
+//           ("armored > orc": since 2026-12-26 orcs walk at the ironclads' pace, so they join the back half of that column and arrive with it.)
 //   A | B   a lull (LULL ms), then B: the second blow, when the player thinks the wave is over.
 // A boar charge goes in FRONT of its goblins ("20 boarrider, 60 goblin"): it flattens the first knight, they run over him.
 // Rules these were written by:
