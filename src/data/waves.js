@@ -557,6 +557,10 @@ const sandboxShape = (sp) => {
 export const overlap = (a) => Math.max(0, Math.min(0.5, (a - 5) / 14));
 
 export const waveHpMult = (w) => (SANDBOX && !WINDOW ? SANDBOX.hpMul : 1) * baseHpMult(w);
+// Every foe's health on a campaign level written by hand, bosses included: a quarter less since 2026-12-26 (owner, after playing them:
+// "that shit is hard now. Can you drop your changes like 25% across the board?"). The hordes and the gold stay whole. THE dial
+// for the whole campaign's difficulty; one level alone is its `tough` (below) or its lines. Free Play never reads it.
+export const HAND_HP = 0.75;
 const baseHpMult = (w) => {
   const a = absWave(w);
   const past = Math.max(0, a - FACTION.waves.length);
@@ -565,7 +569,7 @@ const baseHpMult = (w) => {
   // The horde grows by NUMBERS more than by hide (see the crowd, above).
   // (`tough` in a level's window: its last wave is that much tougher again, eased in from its first. The Greenwood's
   // early levels need it: by their second half a player has every hall he wants, and heads alone would flood the road)
-  if (WINDOW) return (1 + (a - 1) * 0.06 + past * past * 0.006) * (1 + ((WINDOW.tough || 1) - 1) * Math.min(1, (w - 1) / Math.max(1, WINDOW.count - 1)));
+  if (WINDOW) return (WINDOW.waves ? HAND_HP : 1) * (1 + (a - 1) * 0.06 + past * past * 0.006) * (1 + ((WINDOW.tough || 1) - 1) * Math.min(1, (w - 1) / Math.max(1, WINDOW.count - 1)));
   // The march must end — but it was ending by arithmetic rather than by
   // anything the player could answer: at wave 85 the quadratic had outrun
   // every purse on the board. Eased so deep runs are decided by the board.

@@ -1995,6 +1995,8 @@ plate now (`play.mjs` classes `pips` / `wall` / `captain` / `wing`, columns in `
 The Siege Bombardier is in (2026-12-24, above); the Houndmaster is designed, drawn and parked (`art/briefs/iron-new-foes.md`, pictures `art/hordes/iron/pass5/`).
 **The whole campaign replayed with all four chapters in** (2026-12-23, `art/briefs/balance-campaign.md`): 8 ordinary players win 417 of 480 first tries with the five new foes in (Greenwood 112, Rimewater 102, Hollowfen 97, Iron 106 of 120), five careers
 stopped by a level. Saves after each chapter: `scripts/player/saves/after-<chapter>.json`; the preview build starts from them (previewSeed.js asks which chapter; private Artifact "Crownguard Preview: the balance pass, all four chapters", slug 301594df-2f69-4869-b479-43e0f06749e1). Pending the owner's play.
+**A quarter less health on every foe** (owner, 2026-12-26, after playing the new waves: "that shit is hard now. Can you drop your changes like 25% across the board?"): `HAND_HP` 0.75 in waves.js, on every hand-written campaign level, bosses too; heads, order and gold untouched, Free Play
+never reads it. It is THE dial for the whole campaign's difficulty. The "average" simulated player (13 halls) plays better than the owner: judge difficulty with a weaker one too, `campaign.mjs average --genes '{"maxHalls":8}'`.
 **Halls sold in the last wave** (owner, same day: "block the sell exploit"): that gold can be spent in the battle but never goes to the treasury (actions.js `lastWaveSale`,
 `g.saleGold`, `goldHome`; the victory card says what stayed behind). Selling before the last horn still counts, since the last wave must then be held without the hall.
 
