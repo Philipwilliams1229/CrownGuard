@@ -1503,7 +1503,7 @@ export const drawStatus = (ctx, e, time, tms, feet, top) => {
   // cold mist; every other slow (traps, caltrops, Hamstringer, Earthshaker, Harpooners, the Moon Prism, the War
   // Horn, logs, Osric: the timed slowUntil and the caltrops' auraDrag) wears the dust and drag. Both can show at once.
   const lvOf = (v) => v <= 0 ? 0 : v < 0.3 ? 1 : v < 0.6 ? 2 : 3;
-  const coldLv = e.immSlow ? 0 : lvOf(e.auraCold || 0);
+  const coldLv = lvOf(Math.max(e.chillUntil > tms ? e.chillPct || 0 : 0, e.immSlow ? 0 : e.auraCold || 0));   // (chillUntil: Ysolde's Freeze Blast on a foe it can only slow)
   const dragLv = e.immSlow ? 0 : lvOf(Math.max(e.slowUntil > tms ? e.slowPct || 0.3 : 0, e.auraDrag || 0));
   if (frozen) {
     // as wide as the body (a wide beast's whole length), centred on it

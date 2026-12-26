@@ -34,7 +34,7 @@ import { drawBarricades, drawBarricadeBars } from "./barricade.js";
 import { drawPinnedChains, drawRope } from "./chains.js";
 import { bombMarks, bombsAir } from "./bombs.js";
 import { drawLog } from "./logs.js";
-import { drawHeroUnder, drawHeroFx } from "./heroes/index.js";
+import { drawHeroUnder, drawHeroFx, heroLights } from "./heroes/index.js";
 
 // shafts in each flight of Wren's Arrow Volley (the look only: every flight
 // strikes the whole ring once, update.js)
@@ -393,6 +393,7 @@ export function draw(g, canvas, bufRef) {
     const left = gr.until - g.time * 1000;
     if (left > 0) addLight(gr.x, gr.y, gr.r + 20, "#ff9a3c", Math.min(1, left / 500) * [0.8, 0.7, 0.76, 0.66][Math.floor(g.time * 12 + gr.x) & 3]);
   }
+  heroLights(g);   // ...and Ysolde's ball of fire
   // ...and a foe on fire is a small warm light (the status burn, statusfx.js): at most 12 a frame
   if (prefs.spellLight !== false) { let nb = 0, tb = g.time * 1000; for (const e of g.enemies) if (!e.dead && e.burnUntil > tb && !(e.guard > 0) && nb < 12) { nb++; addLight(e.x, e.y, 24 + e.size * 0.4, "#ff9a3c", 0.55 * [1, 0.85, 0.95, 0.8][Math.floor(g.time * 12 + e.id) & 3]); }
     // the Battle Chaplain's lantern and the Aegis Magister's crystal light those near them while raised to heal / ward

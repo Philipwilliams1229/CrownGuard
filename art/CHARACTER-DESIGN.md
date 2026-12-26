@@ -328,8 +328,8 @@ muzzle, on the frame the engine fires (the clip's `hit`). How, every time:
   board units from the feet (+y down, facing right). A figure whose tip is computed inside the file (Ysolde's
   `tipOf`) is measured through a temporary copy that exports it; the concept file itself is not changed.
 - Wire it behind the same switch as the drawing, so the old figures keep their old numbers: muzzles.js
-  `sheetsOn()`; `SHEET_BOW` (Wren, her archers), heroes/ysolde.js `NEW_TIP` (her shot on attack frame 7, Chain
-  Storm on storm frame 8). The sims have no screen and keep the old numbers, so they stay identical.
+  `sheetsOn()`; `SHEET_BOW` (Wren, her archers), heroes/ysolde.js `NEW_TIP` (her shot on attack frame 7, Sunfall
+  over the raised staff, thunder frames 3-11). The sims have no screen and keep the old numbers, so they stay identical.
 - New figures are drawn level, with no per-angle aim: give them no AIM table (`bandKey` "sheet"), or the shot
   leaves a turned bow the drawing never shows.
 - Prove it: draw the figure's release frame through the real `drawRig` and put a 1-px dot at the engine's start

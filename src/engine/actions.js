@@ -849,6 +849,8 @@ export const fireHeroAbility = (g, id, x, y, heroId = null) => {
   else if (id === "slam") {
     for (const e of g.enemies) {
       if (e.dead || e.flying || e.swimming || Math.hypot(e.x - u.x, e.y - u.y) > a.r) continue;
+      // every blue shield in the ring breaks first (owner, 2026-12-26), so the blow and the stun land
+      if (e.guard > 0) { e.guard = 0; e.guardFlash = tms + 300; g.effects.push({ type: "flash", x: e.x, y: e.y - 6, ttl: 300 }); }
       dealDamage(g, e, a.dmg, "phys", false, false, b.id);
       if (!e.dead && !e.immStun) e.stunUntil = Math.max(e.stunUntil || 0, tms + a.stun);
     }
@@ -862,13 +864,12 @@ export const fireHeroAbility = (g, id, x, y, heroId = null) => {
     u.slamAt = tms;   // (for the picture only: render/heroes/aldric.js)
     sfx.play("rock");
   } else if (id === "charge") {
-    // he rides at the spot, as far as his reach allows; the engine carries
-    // him there (update.js) and he holds it as his new post
-    const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, a.reach / d);
-    const { x: tx, y: ty } = onRoad(u.x + dx * k, u.y + dy * k);   // and lands on the road
+    // he rides at the spot, however far it is (owner, 2026-12-26: he used to stop 280 out); the
+    // engine carries him there (update.js) and he holds it as his new post
+    const { x: tx, y: ty } = onRoad(x, y);   // and lands on the road
     releaseEnemy(g, g.enemies.find((e) => e.blockedBy === u.id));
     u.targetId = null;
-    u.dash = { tx, ty, hit: [] };
+    u.dash = { tx, ty, hit: [], speed: Math.max(380, Math.hypot(tx - u.x, ty - u.y) / 1.2) };   // (a long ride is a faster one: 1.2 s at most)
     b.rally = { x: tx, y: ty };
     g.effects.push({ type: "levelup", x: tx, y: ty, ttl: 500, life: 500 });
     sfx.play("horn");
@@ -896,7 +897,7 @@ export const fireHeroAbility = (g, id, x, y, heroId = null) => {
     g.projectiles.push({
       id: nextId(), x: PH.mx, y: PH.my, straight: true, targetId: mark.id, tx: PH.ax, ty: PH.ay, speed: 720, delay: 0,
       dmg: a.dmg, dtype: "phys", pierce: true, splash: 0, burn: 0, burnDur: 0, slow: 0, slowDur: 0,
-      kind: "arrow", src: b.id, big: true, poison: 0, poisonDur: 0, poisonCap: 0, chain: 0, chainRange: 0,
+      kind: "arrow", src: b.id, big: true, mark: a.mark, markDur: a.markDur, poison: 0, poisonDur: 0, poisonCap: 0, chain: 0, chainRange: 0,
     });
     g.effects.push({ type: "reticle", x: mark.x, y: mark.y, ttl: 700, target: mark.id });
     u.heartAt = tms;   // (for the picture only: render/heroes/wren.js)

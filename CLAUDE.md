@@ -4118,6 +4118,28 @@ the shamans now walking in the thick of the warband).
 
 ## The newer heroes (2026-10-02, owner's picks)
 
+**Every hero has a role** (2026-12-26, owner: "I want each to have a specific role"; provisional, pending their play; this wins over the older notes below):
+- **Aldric, the wall:** hp 560 +84 -> 740 +112, a blow 26 +5 every 720 ms -> 45 +9 every 1100 (health and damage only: no boss hunting, owner). Shield Slam breaks every blue shield in
+  its ring first. Valiant Charge goes to any spot tapped (`reach` gone; 1.2 s at most). Soldiers (never heroes) within 90 of him strike 25% harder while he stands (`lead`, engine/heroes/aldric.js; owner, same day).
+- **Hale, the holder:** holds 5 (was 3); those besides his first strike at half (`fend`). His spin drags foes in (`drag`, hale.js `dragIn`) for less (28 +4, was 40 +6); at 2x / 4x foes in the ring wait for the
+  blade. The levy's men hit half as hard.
+- **Osric, the soldiers' friend:** `mend` 5 -> 8%; soldiers (never heroes) within 70 take `ward` 20% less and come back 1.6x sooner. They also mend 2% of their health every second, fighting or not (`soldierRegen`; owner, same day). Sanctuary stands up whoever fell in its ring at half health;
+  no soldier on Consecrate can fall. It works through osric.js `spare`, asked by update.js `killUnit`: a call to `killUnit` may leave the man standing, so check `u.state`.
+- **Wren, the hunter:** `hunts` (update.js `huntRank`): fliers first (x2 damage), then healers / raisers / warders, then the nearest. Plain arrows a fifth weaker, and one every 620 ms, was 470 (owner, same day); whoever she hits takes 15% more
+  (`mark`, 1.5 s), Heartseeker's mark 30% for 8 s (`markFoe`: a weaker mark never stretches a stronger).
+- **Ysolde, the storm:** bolts unchanged. **Freeze Blast** (id `storm` kept for saved talents): all within 78 frozen 4 s; bosses, Rime foes and the stun-proof slowed 40% (`e.chillUntil`, which slows even `immSlow`);
+  a blue shield keeps it out (owner). **Sunfall** (id `thunder`): 1.5 s of growing a fireball over her staff, then it flies where tapped: 170 +20 a level in 62, then lava 5 s. She falls while charging = the charge is
+  handed back. Drawn in render/heroes/ysolde.js (baked ball) with the Thunderclap's clip; the blast and lava are the game's own. Chain Storm and Thunderclap are gone.
+
+**Measuring the heroes:** `node scripts/bench-hero.mjs` (one hero alone against a steady stream: damage, foes held, falls;
+`--alone` without followers, `--quiet-hands` without abilities) and `node scripts/player/heroes.mjs <saves.json> <level ...>`
+(ordinary players on a real level with each hero and with none, talents made equal; ~3 min a level, noisy at 8 runs).
+Bench, level 10, abilities and followers on, boss / crowd / armor / iron / undead damage a second, before -> after: Aldric 113 107 75 49 30 -> 127 124 81 45 29; Wren 134 126 117 59 69 -> 137 122 114 60 76;
+Osric 102 98 102 72 113 -> 102 100 105 74 120; Hale 138 199 127 98 103 -> 90 192 128 103 109 (foes held in a crowd 3.5 -> 4.5); Ysolde 92 101 102 11 61 -> 101 112 111 19 68.
+Battles of 32 won / hearts lost a battle (Cinderholt (Greenwood 14), Frostmere (Rimewater 11), Drownholm (Hollowfen 9), Gallows Cross (Iron 9); `heroes.mjs`, 8 runs each, noisy; the "before" also predates
+the bats' halved health), before -> after: no hero 19 / 18.6 -> 20 / 16.3; Aldric 14 / 21.4 -> 17 / 16.9; Wren 20 / 14.4 -> 24 / 10.5; Osric 18 / 15.5 -> 17 / 17.3; Hale 21 / 15.8 -> 19 / 14.4; Ysolde 16 / 15.8 -> 18 / 14.8.
+With Aldric's `lead`, Osric's `soldierRegen` and Wren's slower bow (same dice; no hero 20 / 16.3): Aldric 18 / 14.8; Osric 18 / 17.8 (best of all at Drownholm, 5 of 8, worst at Gallows Cross, 22 hearts); Wren 22 / 11.8.
+
 **Melee heroes reach like knights** (owner, 2026-12-12: they crossed the road to fight foes on another
 stretch): Aldric 100, Hale 95, Osric 90 -> `range` 60 (a Knight Hall's), and the squires, templars and
 watchmen 80 -> 60 (they share the hero's post). runMelee seizes within range x 0.92 of the post. Sims,
@@ -4194,8 +4216,7 @@ own, so several sessions can work on heroes side by side:
   on his (runMelee's ganging-up). Dead, he leaves them at the last spot.
   `hale-lab.html?fire=brace|levy` snaps either on the real engine. Provisional.
 - **Ysolde**: ranged magic lightning that chains and prefers bare targets
-  (magic glances off pips); Chain Storm (aim foe), Thunderclap (aim
-  ground, a thunderhead then a stroke; fliers twice). Retinue (owner, 2026-12-12): two apprentices at levels 10 and 15 (PIX `apprentice` = the
+  (magic glances off pips); her specials are Freeze Blast and Sunfall since 2026-12-26 (above). Retinue (owner, 2026-12-12): two apprentices at levels 10 and 15 (PIX `apprentice` = the
   Wizard Spire's level-1 mage), in her robe with white trim (fig-mage.js livery `ysolde`), casting the Spire's purple orb (magic, homing: `st.magic` in runRangedBand,
   a look-only arcane burst `BAND_BLAST` 22); their palm orb is drawn at the figure's `tip` mark (drawBandUnit).
 - Measured (sims, best post and doctrine, seeds 1-2; abilities never fire

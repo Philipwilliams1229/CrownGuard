@@ -14,7 +14,7 @@ import { ENEMIES } from "../data/enemies.js";
 import { victoryWave, waveBonus } from "../data/waves.js";
 import { PTS, posAt, angleAt, lanePos, foePos, airStart, nearestOnPath, TOTAL_LEN } from "./path.js";
 import { nextId } from "./ids.js";
-import { getStats, syncUnits, unitSlots, pickTarget, isPrey, pickPrey, orderFilter, archerLayout, isRising, coverMuster, knowHalls, COVER_CHASE, powderCrew, lowShield } from "./towers.js";
+import { getStats, syncUnits, unitSlots, pickTarget, isPrey, pickPrey, orderFilter, archerLayout, isRising, coverMuster, knowHalls, COVER_CHASE, powderCrew, lowShield, coverClass } from "./towers.js";
 import { dealDamage, releaseEnemy, startWave, pondAt, fieldHero } from "./actions.js";
 import { sfx } from "../audio/sfx.js";
 import { heroHook, HERO_HOOKS } from "./heroes/index.js";
@@ -731,7 +731,17 @@ const splitBeams = (g, t, st, sdt, tms) => {
   t.ramp = hot ? hot.ramp : 1;
   t.beamId2 = null;
 };
+// a hunter's mark (Wren's arrows, her Heartseeker): every blow lands `amp` harder on the foe for `ms`. A stronger mark
+// already on it is left to run its own time, never stretched by a weaker one; a stale falconer's shred is not woken.
+const markFoe = (e, amp, ms, tms) => {
+  const live = e.markUntil > tms;
+  if (live && (e.markAmp || 0) > amp) return;
+  if (!live) e.markShredAmt = 0;
+  e.markUntil = live && e.markAmp === amp ? Math.max(e.markUntil, tms + ms) : tms + ms;
+  e.markAmp = amp;
+};
 const killUnit = (g, t, u) => {
+  if (heroHook("osric").spare(g, t, u)) return;   // (Brother Osric's ward or his blessed ground: the man keeps his feet)
   u.state = "dead";
   u.respawn = hostStats(t).respawnMs || RESPAWN_MS;
   u.respawnMax = u.respawn; // render only: the hero's button fills as he comes back
@@ -774,6 +784,7 @@ const freeRisen = (g, t, st, tms) => {
   return best;
 };
 const raiseFrom = (g, killer, u, tms) => {
+  if (u.state !== "dead") return;   // (spared: killUnit)
   if (g.enemies.reduce((n, x) => n + (!x.dead && x.type === killer.type ? 1 : 0), 0) >= BROOD_CAP) return;
   const at = nearestOnPath(u.x, u.y);
   const w = spawnAt(g, ENEMIES[killer.type]?.raisesAs || killer.type, killer.mult, at.dist ?? killer.dist, tms);
@@ -822,6 +833,9 @@ const slipping = (e, st, ms) => {
   e.slipLeft = (e.slipLeft ?? SLIP_MS) - ms;
   return e.slipLeft <= 0;
 };
+// Whom a hunter (`hunts`: Wren) shoots first: fliers, then whoever heals, raises or shields the rest, then anyone.
+// Last the ones her arrows are wasted on: a wraith with no shield left (steel passes through it) and the neutral sea monsters.
+const huntRank = (e) => (e.neutral || (e.holyOnly && !(e.guard > 0)) ? 0 : e.flying ? 3 : ["healer", "raiser", "prey"].includes(coverClass(e)) ? 2 : 1);
 const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
   b.units.forEach((u, i) => {
     // (wading in a flooded stretch of road he moves and shoots slower: weather.js)
@@ -901,10 +915,15 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
     // she shoots whoever is on her first
     const onHer = u.targetId ? g.enemies.find((e) => e.id === u.targetId && !e.dead) : null;
     if (onHer) best = onHer;
-    else for (const e of g.enemies) {
-      if (e.dead || e.submerged) continue;   // (a serpent under the water: serpent.js)
-      const dd = Math.hypot(e.x - u.x, e.y - u.y);
-      if (dd < bd) { bd = dd; best = e; }
+    else {
+      let top = -1;
+      for (const e of g.enemies) {
+        if (e.dead || e.submerged) continue;   // (a serpent under the water: serpent.js)
+        const dd = Math.hypot(e.x - u.x, e.y - u.y);
+        if (dd >= st.range) continue;
+        const rk = st.hunts ? huntRank(e) : 0;
+        if (rk > top || (rk === top && dd < bd)) { top = rk; bd = dd; best = e; }
+      }
     }
     if (!best) return;
     u.face = best.x >= u.x ? 1 : -1;
@@ -934,7 +953,7 @@ const runRangedBand = (g, b, st, slots, sdtAll, tms) => {
       return;
     }
     // a straight flight to where the foe will be (aim.js); the shooter's angle is kept for the figure (`u.aimDeg`)
-    const shoot = (e) => { const P = planShot(e, tms, bandFeet(u), u.face, bandKey(u, b.kind === "hero", b.kind === "retinue"), [bx0, by0], 440, undefined, e === best ? ar.a : undefined); if (e === best) u.aimDeg = quantAim(ar.a ?? P.deg); g.projectiles.push({ id: nextId(), x: P.mx, y: P.my, straight: true, targetId: e.id, tx: P.ax, ty: P.ay, speed: 440, delay: 0, dmg: st.dmg * (1 + (u.atkBuff || 0)), dtype: "phys", pierce: !!st.pierce, splash: 0, burn: 0, burnDur: 0, slow: st.slow || 0, slowDur: st.slowDur || 0, kind: "arrow", src: b.id }); };
+    const shoot = (e) => { const P = planShot(e, tms, bandFeet(u), u.face, bandKey(u, b.kind === "hero", b.kind === "retinue"), [bx0, by0], 440, undefined, e === best ? ar.a : undefined); if (e === best) u.aimDeg = quantAim(ar.a ?? P.deg); g.projectiles.push({ id: nextId(), x: P.mx, y: P.my, straight: true, targetId: e.id, tx: P.ax, ty: P.ay, speed: 440, delay: 0, dmg: st.dmg * (1 + (u.atkBuff || 0)) * (e.flying ? st.flyMult || 1 : 1), dtype: "phys", pierce: !!st.pierce, splash: 0, burn: 0, burnDur: 0, slow: st.slow || 0, slowDur: st.slowDur || 0, kind: "arrow", src: b.id, ...(st.mark ? { mark: st.mark, markDur: st.markDur } : null) }); };
     shoot(best);
     // Split Shot: now and then a second arrow for the next-nearest foe
     if (st.split && Math.random() < st.split) {
@@ -1595,15 +1614,18 @@ export function updateGame(g, dt) {
           if (u.dash && u.state !== "dead") {
             const a = b.st.abil.charge;
             const dx = u.dash.tx - u.x, dy = u.dash.ty - u.y, d = Math.hypot(dx, dy);
-            const step = 380 * sdt;
+            const step = (u.dash.speed || 380) * sdt;
             const k = d <= step ? 1 : step / d;
-            u.x += dx * k; u.y += dy * k;
+            const x0 = u.x, y0 = u.y, mx = dx * k, my = dy * k, m2 = mx * mx + my * my || 1;
+            u.x += mx; u.y += my;
             u.face = dx >= 0 ? 1 : -1;
             u.state = "moving";
             if (Math.random() < 0.5) g.effects.push({ type: "dust", x: u.x, y: u.y + 6, ttl: 300, r: 9 });
             for (const e of g.enemies) {
               if (e.dead || e.flying || e.swimming || u.dash.hit.includes(e.id)) continue;
-              if (Math.hypot(e.x - u.x, e.y - u.y) > a.width) continue;
+              // (measured to the whole of this frame's stride, so a fast ride steps over no one)
+              const f = Math.max(0, Math.min(1, ((e.x - x0) * mx + (e.y - y0) * my) / m2));
+              if (Math.hypot(e.x - x0 - mx * f, e.y - y0 - my * f) > a.width) continue;
               u.dash.hit.push(e.id);
               dealDamage(g, e, a.dmg, "phys", false, false, b.id);
               if (!e.dead && !e.boss && !e.heavy) { e.dist = Math.max(0, e.dist - a.knock); releaseEnemy(g, e); }
@@ -2282,7 +2304,7 @@ export function updateGame(g, dt) {
       // everything you built between the gate and the bridge.
       if (e.swimming) {
         if (!stunned) {
-          const slowW = (e.immSlow || e.guard > 0) ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0);
+          const slowW = e.guard > 0 ? 0 : Math.max(e.chillUntil > tms ? e.chillPct : 0, e.immSlow ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0));
           e.swimD += e.speed * 0.85 * (1 - slowW) * sdt * e.swimDir;
         }
         const done = e.swimDir > 0 ? e.swimD >= RIVER_ROUTE.exitSwim : e.swimD <= RIVER_ROUTE.exitSwim;
@@ -2312,7 +2334,8 @@ export function updateGame(g, dt) {
       // the Warchief stops for his horn: he plants the banner, blows, takes it up again and marches on (`summonHalt`)
       const calling = e.summonHalt && e.silencedUntil <= tms && e.summonCd != null && (e.summonCd <= e.summonHalt[0] || e.summonEvery - e.summonCd < e.summonHalt[1]);
       if (!stunned && !held && !standing && !waiting && !rising && !calling && !(e.haltUntil > tms)) {
-        const slow = (e.immSlow || e.guard > 0) ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0);
+        // (chill: Ysolde's Freeze Blast on whoever it can't freeze; it slows even the slow-proof, bosses and the Rime Clans' giants alike)
+        const slow = e.guard > 0 ? 0 : Math.max(e.chillUntil > tms ? e.chillPct : 0, e.immSlow ? 0 : Math.max(e.slowUntil > tms ? e.slowPct : 0, e.auraSlow || 0));
         // (WX: weather.js — a squall's flierSpeed, the storm's mud (foeSpeed: ground foes
         // only, never fliers or ships); 1 on a clear day)
         // (a ram sinks deeper in the mud, WX.ramMud; and anyone wades slower through a flooded stretch, floodFoe)
@@ -3619,6 +3642,8 @@ export function updateGame(g, dt) {
               target.markUntil = Math.max(target.markUntil || 0, tms + p.breaker.ms);
             }
             dealDamage(g, target, p.dmg, p.dtype, p.pierce, false, p.src);
+            // Wren's arrows mark whoever they strike (Heartseeker harder and longer): every blow after lands harder
+            if (p.mark && !target.dead) markFoe(target, p.mark, p.markDur, tms);
             // its chain harpoon pins the foe where it stands, staked to the ground behind it (never a
             // boss, owner 2026-11-18: "the dragon was just completely nullified"; never a siege ram,
             // owner 2026-11-30: "I dont want the ballistae chain to hold back the seige ram or any of
