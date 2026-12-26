@@ -77,7 +77,7 @@ import { levelDeltas, formDeltas, formStats } from "./ui/hud/towerText.js";
 import { useArm } from "./ui/HeroTalents.jsx";
 import { TowerBanner, TargetsBar, UpgradeTree, nodeOf } from "./ui/TowerEdit.jsx";
 import {
-  CoinIcon, CastleIcon, SkullIcon, SwordIcon, BoltIcon, PlayIcon, PauseIcon, SpeedIcon, HammerIcon,
+  CoinIcon, CastleIcon, SkullIcon, SwordIcon, BoltIcon, SnowIcon, FlameIcon, PlayIcon, PauseIcon, SpeedIcon, HammerIcon,
   LockIcon, CloseIcon, ChevronUp, ChevronDown, FlagIcon, InfoIcon, ArrowIcon, TargetIcon,
   HeartIcon, MagicIcon, ShieldIcon, PitchforkIcon, ValorIcon,
 } from "./ui/hud/icons.jsx";
@@ -1376,7 +1376,7 @@ export default function Crownguard() {
   const talentBtn = null;
   const ABIL_ICON = { slam: <HammerIcon size={13} />, charge: <SwordIcon size={13} />, volley: <ArrowIcon size={13} />, heart: <TargetIcon size={13} />,
     sanctuary: <HeartIcon size={13} />, consecrate: <MagicIcon size={13} />, brace: <ShieldIcon size={13} />, levy: <PitchforkIcon size={13} />,
-    storm: <BoltIcon size={13} />, thunder: <TargetIcon size={13} /> };
+    storm: <SnowIcon size={13} />, thunder: <FlameIcon size={13} /> };
   // (the hero's menu fans out of his tile on the hero rail now; the tray keeps the towers)
   const talentPanel = null;
 

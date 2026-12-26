@@ -1,7 +1,13 @@
 // ysolde's engine hooks (see ./index.js for what each hook is and when it runs;
-// data/heroes/ysolde.js for the numbers). Everything she throws is lightning:
-// MAGIC, so it hurts a wraith (less its mres) and glances off a shield pip
-// without breaking it (dealDamage); a shielded foe also shrugs off her jolts.
+// data/heroes/ysolde.js for the numbers). Her bolts are lightning, her two spells
+// ice and fire (owner, 2026-12-26), all MAGIC: it hurts a wraith (less its mres) and
+// glances off a shield pip without breaking it (dealDamage); a shielded foe also
+// shrugs off the ice.
+// - Freeze Blast (`fire`, id `storm`): a ring round her; `chill` below.
+// - Sunfall (`fire`, id `thunder`): g.sunfalls, run by `world`. It grows over her staff
+//   (t0..loose; she stands still for it, and if she falls first it is lost and the
+//   charge handed back), flies to the spot (loose..land), then its blast runs out to
+//   `r` over BLAST_MS, striking each foe as it is reached, and the lava lies there.
 import { dealDamage } from "../actions.js";
 import { isRising } from "../towers.js";
 import { WX } from "../weather.js";
@@ -16,11 +22,11 @@ import { sheetsOn } from "../muzzles.js";
 const TIP = { fight: [16, -19], sky: [5, -30], walk: [6, -24] };
 // The new-style Ysolde (render/pix/newheroes/ysolde.js, the "New heroes" switch): her crystal where it is drawn
 // as the bolt leaves it (concept/hero-rig-ysolde.js tipOf, art px / 2): her shot on the attack's release frame 7
-// (hit 7/11), Chain Storm on the storm clip's full thrust, frame 8. The sims have no screen and keep STORM_TIP.
+// (hit 7/11). The sims have no screen and keep STORM_TIP.
 // Since 2026-12-15 she is PixelLab's figure (art/heroes/ysolde-pixellab/): the crystal's middle measured off its frames
-// (attack frame 7, the thrust held low at the waist; storm frame 8), feet to crystal in board units. Re-measured
+// (attack frame 7, the thrust held low at the waist; thunder frames 3-11, the staff held high), feet to crystal in board units. Re-measured
 // 2026-12-15 after PixelLab's spell flashes were taken off those frames (the crystal alone, no glow).
-const NEW_TIP = { fight: [22.0, -9.6], storm: [13.7, -13.3] };
+const NEW_TIP = { fight: [22.0, -9.6], sky: [-5.5, -35.5] };
 export const staffTip = (u, sheet = "fight", frame = 1) => {
   const own = sheetsOn() && NEW_TIP[sheet] ? NEW_TIP[sheet] : typeof CR.stormStaffTip === "function" ? CR.stormStaffTip(sheet, frame) : null;
   const [dx, dy] = own || TIP[sheet] || TIP.fight;
@@ -43,15 +49,19 @@ const nearestTo = (g, x, y, reach, hit, tms) => {
   }
   return best;
 };
-// a jolt: lightning locks the muscles a moment — not a boss built to shrug
-// it off (immStun), not a foe behind a standing shield (it stops every status)
-const jolt = (e, ms, tms) => {
-  if (e.dead || !ms || e.immStun || e.guard > 0) return;
-  e.stunUntil = Math.max(e.stunUntil || 0, tms + ms);
+// the ice takes a foe: frozen where it stands, or only slowed (a boss, a cold-hardy Rime foe, one built to shrug off
+// a stun); behind a standing shield nothing at all. `chill` slows even a slow-proof foe (update.js movement).
+const chill = (e, a, tms) => {
+  if (e.dead || e.guard > 0) return 0;
+  if (e.boss || e.frostProof || e.immStun) { e.chillUntil = tms + a.freeze; e.chillPct = a.slow; return 1; }
+  e.stunUntil = Math.max(e.stunUntil || 0, tms + a.freeze);
+  e.frozenUntil = Math.max(e.frozenUntil || 0, tms + a.freeze);   // (looks like ice: fx.js drawStatus)
+  return 2;
 };
 // The player's own buttons play in the same real time at 1x, 2x and 4x (as
 // Aldric's slam does): the look is stretched by the speed, never the rules.
 const slow = (g) => Math.max(1, g.speed || 1);
+const BLAST_MS = 380;
 
 // a bolt from `from` that leaps through up to `n` foes, `first` first, each
 // `fall` times the blow before; returns the struck foes' chest points
@@ -92,44 +102,36 @@ export default {
 
   fire(g, b, u, a, id, x, y, tms) {
     if (id === "storm") {
-      // Chain Storm: the foe nearest the tap (none there: keep the charge),
-      // then on through up to `jumps` foes in all within `chainRange`, never
-      // the same twice, each leap `fall` weaker; every one jolted still
-      let mark = null, bd = a.pick;
-      for (const e of g.enemies) {
-        if (!leapable(e, tms)) continue;
-        const d = Math.hypot(e.x - x, e.y - y);
-        if (d <= bd) { bd = d; mark = e; }
-      }
-      if (!mark) return false;
-      u.face = mark.x >= u.x ? 1 : -1;
+      // Freeze Blast: the ice bursts out round her
       const k = slow(g);
-      u.cast = { kind: "storm", t0: tms, until: tms + 260 };   // a blink: game time, it holds her fire
-      const from = staffTip(u, "storm", 1);
-      const pts = leapThrough(g, b, mark, a.jumps, a.dmg, 1 - a.fall, a.chainRange, tms, (e) => jolt(e, a.stun, tms));
-      g.effects.push({ type: "ysStorm", pts: [from, ...pts], ttl: 520 * k, life: 520 * k, seed: Math.random() * 10 });
-      g.shake = Math.max(g.shake || 0, 2);
-      sfx.play("zap");
-      sfx.play("boom");
+      u.cast = { kind: "freeze", t0: tms, until: tms + 320 * k };
+      for (const e of g.enemies) {
+        if (!leapable(e, tms) || Math.hypot(e.x - u.x, e.y - u.y) > a.r) continue;
+        const got = chill(e, a, tms);
+        if (got) g.ysFrozen = (g.ysFrozen || 0) + (got === 2 ? 1 : 0);
+        dealDamage(g, e, a.dmg, "magic", false, false, b.id);
+      }
+      g.effects.push({ type: "frostnova", x: u.x, y: u.y + 6, ttl: 800 * k, life: 800 * k, r: a.r });
+      g.shake = Math.max(g.shake || 0, 3);
+      sfx.play("nova");
+      sfx.play("frost");
       return true;
     }
     if (id === "thunder") {
-      // Thunderclap: a thunderhead gathers over the spot for `delay` ms of
-      // game time (a foe may walk out of it — that is the skill), then breaks
-      // (the world hook below). She calls it down with her staff raised.
-      if (!g.thunderheads) g.thunderheads = [];
+      // Sunfall: the ball grows over her raised staff, then flies (the world hook below)
       u.face = x >= u.x ? 1 : -1;
-      u.cast = { kind: "thunder", t0: tms, until: tms + a.delay };
-      g.thunderheads.push({ x, y, r: a.r, dmg: a.dmg, stun: a.stun, air: a.air, src: b.id, t0: tms, at: tms + a.delay, broke: 0, k: slow(g) });
+      const [sx, sy] = staffTip(u, "sky", 2), fly = Math.max(260, (Math.hypot(x - sx, y - sy) / a.speed) * 1000);
+      u.cast = { kind: "sunfall", t0: tms, until: tms + a.delay + 260 };
+      (g.sunfalls ||= []).push({ unit: u.id, band: b.id, x, y, sx, sy, r: a.r, dmg: a.dmg, poolR: a.poolR, poolDps: a.poolDps, poolDur: a.poolDur,
+        t0: tms, loose: tms + a.delay, land: tms + a.delay + fly, hit: null });
       sfx.play("arcane");
       return true;
     }
     return undefined;
   },
 
-  // While she calls a storm down she does nothing else: the staff is up
-  // (render/heroes/ysolde.js pose). Chain Storm's cast is a blink; a
-  // Thunderclap holds her for its gathering.
+  // While she casts she does nothing else (render/heroes/ysolde.js pose):
+  // a blink for the ice, the whole growing of the ball for Sunfall.
   tick(g, b, u, sdt, tms) {
     if (!u.cast) return false;
     if (tms >= u.cast.until) { u.cast = null; return false; }
@@ -138,31 +140,41 @@ export default {
   },
 
   world(g, sdt, tms) {
-    const list = g.thunderheads;
+    const list = g.sunfalls;
     if (!list || !list.length) return;
-    for (const th of list) {
-      if (th.broke || tms < th.at) continue;
-      // the stroke: everything under the cloud is struck and stunned, a
-      // flier (in the cloud's own air) `air` times as hard
-      th.broke = tms;
-      th.hits = [];                         // where to light a crack (the look)
-      for (const e of g.enemies) {
-        if (!leapable(e, tms) || Math.hypot(e.x - th.x, e.y - th.y) > th.r) continue;
-        th.hits.push(chest(e));
-        dealDamage(g, e, th.dmg * (e.flying ? th.air : 1), "magic", false, false, th.src);
-        jolt(e, th.stun, tms);
+    for (const sf of list) {
+      if (sf.done) continue;
+      const b = (g.bands || []).find((x) => x.id === sf.band), u = b?.units.find((x) => x.id === sf.unit);
+      if (tms < sf.loose) {
+        // she fell with it still growing: the fire goes out, and she may try again
+        if (!u || u.state === "dead") { sf.done = true; if (b?.abCd) b.abCd.thunder = 0; g.effects.push({ type: "poof", x: sf.sx, y: sf.sy, ttl: 400 }); sfx.play("fizzle"); }
+        continue;
       }
-      g.shake = Math.max(g.shake || 0, 5);
-      sfx.play("boom");
-      sfx.play("zap");
+      if (!sf.gone) { sf.gone = true; sfx.play("firenova"); }
+      if (tms < sf.land) continue;
+      if (!sf.hit) {
+        sf.hit = new Set();
+        g.effects.push({ type: "fireboom", x: sf.x, y: sf.y, ttl: 320, r: sf.r });
+        g.effects.push({ type: "scorch", x: sf.x, y: sf.y, ttl: 2600, life: 2600, r: sf.r * 0.7, frost: false, seed: Math.random() * 6 });
+        g.grounds.push({ src: sf.band, x: sf.x, y: sf.y, r: sf.poolR, dps: sf.poolDps, until: tms + sf.poolDur, born: tms, kind: "lava" });
+        g.shake = Math.max(g.shake || 0, 7);
+        sfx.play("boom");
+      }
+      // the wave of it runs out from the middle, and each foe is struck once as it passes
+      const q = Math.min(1, (tms - sf.land) / BLAST_MS), front = sf.r * (0.3 + 0.7 * q);
+      for (const e of g.enemies) {
+        if (sf.hit.has(e.id) || !leapable(e, tms) || Math.hypot(e.x - sf.x, e.y - sf.y) > front) continue;
+        sf.hit.add(e.id);
+        dealDamage(g, e, sf.dmg * (e.fireBane || 1) * (e.blubber || 1), "magic", false, false, sf.band);
+      }
+      if (q >= 1) sf.done = true;
     }
-    // the cloud lingers, thinning, a moment after it breaks (the look only)
-    g.thunderheads = list.filter((th) => !th.broke || tms - th.broke < 900 * th.k);
+    g.sunfalls = list.filter((sf) => !sf.done);
   },
 
-  // a retried wave drops any storm still overhead
+  // a retried wave drops any fire still in the air
   reset(g) {
-    g.thunderheads = [];
+    g.sunfalls = [];
     for (const b of g.bands || []) if (b.hero === "ysolde") for (const u of b.units) u.cast = null;
   },
 };

@@ -4103,10 +4103,24 @@ the shamans now walking in the thick of the warband).
 
 ## The newer heroes (2026-10-02, owner's picks)
 
-**Measuring the heroes** (2026-12-26, owner: "I want each to have a specific role"; stats and role ideas given in chat, nothing
-changed yet, awaiting their picks): `node scripts/bench-hero.mjs` (one hero alone against a steady stream: damage, foes held, falls;
+**Every hero has a role** (2026-12-26, owner: "I want each to have a specific role"; provisional, pending their play; this wins over the older notes below):
+- **Aldric, the wall:** hp 560 +84 -> 740 +112, a blow 26 +5 every 720 ms -> 45 +9 every 1100 (health and damage only: no boss hunting, owner). Shield Slam breaks every blue shield in
+  its ring first. Valiant Charge goes to any spot tapped (`reach` gone; 1.2 s at most).
+- **Hale, the holder:** holds 5 (was 3); those besides his first strike at half (`fend`). His spin drags foes in (`drag`, hale.js `dragIn`) for less (28 +4, was 40 +6); at 2x / 4x foes in the ring wait for the
+  blade. The levy's men hit half as hard.
+- **Osric, the soldiers' friend:** `mend` 5 -> 8%; soldiers (never heroes) within 70 take `ward` 20% less and come back 1.6x sooner. Sanctuary stands up whoever fell in its ring at half health;
+  no soldier on Consecrate can fall. It works through osric.js `spare`, asked by update.js `killUnit`: a call to `killUnit` may leave the man standing, so check `u.state`.
+- **Wren, the hunter:** `hunts` (update.js `huntRank`): fliers first (x2 damage), then healers / raisers / warders, then the nearest. Plain arrows a fifth weaker; whoever she hits takes 15% more
+  (`mark`, 1.5 s), Heartseeker's mark 30% for 8 s (`markFoe`: a weaker mark never stretches a stronger).
+- **Ysolde, the storm:** bolts unchanged. **Freeze Blast** (id `storm` kept for saved talents): all within 78 frozen 4 s; bosses, Rime foes and the stun-proof slowed 40% (`e.chillUntil`, which slows even `immSlow`);
+  a blue shield keeps it out (owner). **Sunfall** (id `thunder`): 1.5 s of growing a fireball over her staff, then it flies where tapped: 170 +20 a level in 62, then lava 5 s. She falls while charging = the charge is
+  handed back. Drawn in render/heroes/ysolde.js (baked ball) with the Thunderclap's clip; the blast and lava are the game's own. Chain Storm and Thunderclap are gone.
+
+**Measuring the heroes:** `node scripts/bench-hero.mjs` (one hero alone against a steady stream: damage, foes held, falls;
 `--alone` without followers, `--quiet-hands` without abilities) and `node scripts/player/heroes.mjs <saves.json> <level ...>`
 (ordinary players on a real level with each hero and with none, talents made equal; ~3 min a level, noisy at 8 runs).
+Bench, level 10, abilities and followers on, boss / crowd / armor / iron / undead damage a second, before -> after: Aldric 113 107 75 49 30 -> 127 124 81 45 29; Wren 134 126 117 59 69 -> 137 122 114 60 76;
+Osric 102 98 102 72 113 -> 102 100 105 74 120; Hale 138 199 127 98 103 -> 90 192 128 103 109 (foes held in a crowd 3.5 -> 4.5); Ysolde 92 101 102 11 61 -> 101 112 111 19 68.
 
 **Melee heroes reach like knights** (owner, 2026-12-12: they crossed the road to fight foes on another
 stretch): Aldric 100, Hale 95, Osric 90 -> `range` 60 (a Knight Hall's), and the squires, templars and
@@ -4184,8 +4198,7 @@ own, so several sessions can work on heroes side by side:
   on his (runMelee's ganging-up). Dead, he leaves them at the last spot.
   `hale-lab.html?fire=brace|levy` snaps either on the real engine. Provisional.
 - **Ysolde**: ranged magic lightning that chains and prefers bare targets
-  (magic glances off pips); Chain Storm (aim foe), Thunderclap (aim
-  ground, a thunderhead then a stroke; fliers twice). Retinue (owner, 2026-12-12): two apprentices at levels 10 and 15 (PIX `apprentice` = the
+  (magic glances off pips); her specials are Freeze Blast and Sunfall since 2026-12-26 (above). Retinue (owner, 2026-12-12): two apprentices at levels 10 and 15 (PIX `apprentice` = the
   Wizard Spire's level-1 mage), in her robe with white trim (fig-mage.js livery `ysolde`), casting the Spire's purple orb (magic, homing: `st.magic` in runRangedBand,
   a look-only arcane burst `BAND_BLAST` 22); their palm orb is drawn at the figure's `tip` mark (drawBandUnit).
 - Measured (sims, best post and doctrine, seeds 1-2; abilities never fire

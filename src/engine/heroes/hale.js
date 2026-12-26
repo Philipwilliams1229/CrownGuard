@@ -138,7 +138,7 @@ const runSwings = (g, b, u, tms) => {
       if (e.trampleEvery) e.trampleCd = e.trampleEvery;
     }
   }
-  if (br.full) { spinStrikes(g, b, u, br, tms); return; }
+  if (br.full) { spinStrikes(g, b, u, br, tms); dragIn(g, u, br, tms); return; }
   while (br.done < br.beats && tms >= br.t0 + (br.lead + br.done * br.gap) * br.k) swing(g, b, u, br, br.done++, tms);
 };
 
@@ -170,7 +170,8 @@ const spinStrikes = (g, b, u, br, tms) => {
     turnOf.set(e.id, n);
     const rider = e.mounted || e.trampleMax > 0;
     dealDamage(g, e, br.dmg * (rider ? br.mounted : 1), "phys", false, false, b.id);
-    if (!e.dead && !e.immStun) e.stunUntil = Math.max(e.stunUntil || 0, tms + br.stun);
+    // (caught till the spin is over, as it drags them: at 4x its turns are further apart in game time than the stun is long)
+    if (!e.dead && !e.immStun) e.stunUntil = Math.max(e.stunUntil || 0, tms + br.stun, br.drag ? br.until : 0);
     g.effects.push({ type: "hit", x: e.x, y: e.y - 6, ttl: 240 });
     hit++;
   }
@@ -178,6 +179,27 @@ const spinStrikes = (g, b, u, br, tms) => {
   // a whistle as each turn begins
   const turn = Math.floor(th / TAU);
   if (turn < br.beats && turn !== br.whistled) { br.whistled = turn; sfx.play("whistle"); }
+};
+
+// The hook of the halberd (owner, 2026-12-26: "drags foes in"): every foe the blade has struck this spin slides along
+// the road toward him, `drag` in all over the spin's three turns, and stops at arm's length, where he takes hold of it
+// when the spin is over (`tick`, up to `holds`). Never a boss, a heavy or a ram, nor a foe another man is holding.
+const ARM = 12;
+const dragIn = (g, u, br, tms) => {
+  const now = Math.min(tms, br.until), was = br.dragAt ?? now;
+  br.dragAt = now;
+  if (!br.drag || now <= was) return;
+  // At 2x and 4x the turns are stretched to stay visible, and a column would walk clean out of the ring between them:
+  // whoever is inside it waits for the blade, so the spin catches as many as it does at 1x
+  if (br.k > 1) for (const e of g.enemies) if (!e.dead && !e.boss && !e.heavy && !e.crush && !e.roadBlock && !e.flying && !e.swimming && Math.hypot(e.x - u.x, (e.y - u.y) / FLAT) <= br.r) e.haltUntil = Math.max(e.haltUntil || 0, Math.min(br.until, tms + 120));
+  const pull = (br.drag * (now - was)) / (br.beats * br.gap * br.k), at = nearestOnPath(u.x, u.y).dist;
+  if (at == null) return;
+  for (const e of g.enemies) {
+    if (e.dead || !br.turnOf?.has(e.id) || e.boss || e.heavy || e.crush || e.roadBlock || e.airline || (e.blockedBy && e.blockedBy !== u.id)) continue;
+    const gap = at - e.dist;
+    if (Math.abs(gap) <= ARM || Math.abs(gap) > br.r * 2) continue;   // (further round a bend than along his stretch: left be)
+    e.dist += Math.sign(gap) * Math.min(pull, Math.abs(gap) - ARM);
+  }
 };
 
 // while he swings he takes `harm` of every blow
@@ -201,7 +223,8 @@ const heldBlows = (g, b, u, ids, sdt, tms) => {
       if (e.meleeCd <= 0) {
         e.meleeCd = e.atkRate;
         e.atkAnim = 200;
-        u.hp -= hurt(g, b, u, e.atk, e);
+        // (`fend`: the halberd keeps the ones besides his first at bay, so holding five is not five men's beating)
+        u.hp -= hurt(g, b, u, e.atk, e) * (id === u.targetId ? 1 : b.st.fend ?? 1);
         g.effects.push({ type: "hit", x: u.x, y: u.y - 10, ttl: 200 });
         sfx.play("hit");
       }
@@ -223,7 +246,7 @@ export default {
       if (near && nd <= a.r * 1.5) u.face = near.x >= u.x ? 1 : -1;
       // (stretched by the game speed, as Aldric's slam: the same real time at 1x, 2x and 4x)
       const k = Math.max(1, g.speed || 1);
-      u.brace = { x: u.x, y: u.y, face: u.face < 0 ? -1 : 1, t0: tms, k, until: tms + (a.lead + (a.beats - 1) * a.gap + 380) * k, done: 0, beats: a.beats, lead: a.lead, gap: a.gap, dmg: a.dmg, r: a.r, stun: a.stun, mounted: a.mounted, harm: a.harm, full: true };
+      u.brace = { x: u.x, y: u.y, face: u.face < 0 ? -1 : 1, t0: tms, k, until: tms + (a.lead + (a.beats - 1) * a.gap + 380) * k, done: 0, beats: a.beats, lead: a.lead, gap: a.gap, dmg: a.dmg, r: a.r, stun: a.stun, mounted: a.mounted, harm: a.harm, drag: a.drag || 0, full: true };
       g.effects.push({ type: "dust", x: u.x, y: u.y + 6, ttl: 360, r: 14 });
       return true;
     }

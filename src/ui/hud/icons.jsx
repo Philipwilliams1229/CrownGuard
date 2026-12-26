@@ -143,6 +143,35 @@ export const BoltIcon = icon([
   "kkk.....",
 ]);
 
+// Ysolde's two spells: a flake of ice, a flame
+export const SnowIcon = icon([
+  "....kkk....",
+  ".kk.kck.kk.",
+  ".kckkckkck.",
+  "..kbkckbk..",
+  "kkkkbcbkkkk",
+  "kccccccccck",
+  "kkkkbcbkkkk",
+  "..kbkckbk..",
+  ".kckkckkck.",
+  ".kk.kck.kk.",
+  "....kkk....",
+]);
+
+export const FlameIcon = icon([
+  "....kk.....",
+  "....kRk....",
+  "...kRRk.k..",
+  "..kRRYkkRk.",
+  "..kRYYRRRk.",
+  ".kRRYYYRRRk",
+  ".kRYYcYYRRk",
+  ".kRYccYYYRk",
+  ".krRYccYRrk",
+  "..krRYYRrk.",
+  "...kkkkkk..",
+]);
+
 export const PlayIcon = icon([
   "kk......",
   "kck.....",

@@ -59,15 +59,19 @@ export const MILITIA_STANDS = {
 export const HEROES = {
   aldric: {
     name: "Sir Aldric", title: "the Steadfast", rig: "heroKnight", icon: "",
-    blurb: "A knight of the old order: the hardest blocker on the field, and he only gets harder. Every third blow is a shield-bash that stuns.",
-    base: { hp: 560, dmg: 26, rate: 720, range: 60, unitSpeed: 105, respawnMs: 12000, stun: 0.34, stunDur: 900 },
-    perLevel: { hp: 84, dmg: 5 },
+    blurb: "A knight of the old order: the toughest man on the field, with the heaviest sword. One blow in three is a shield-bash that stuns, and his Shield Slam breaks every shield round him.",
+    // (owner, 2026-12-26, "aldric should have more health and hit harder": hp 560 +84, dmg 26 +5 at 720 ms before)
+    base: { hp: 740, dmg: 45, rate: 1100, range: 60, unitSpeed: 105, respawnMs: 12000, stun: 0.34, stunDur: 900 },
+    perLevel: { hp: 112, dmg: 9 },
   },
   wren: {
     name: "Wren", title: "of the Greenwood", rig: "heroHunter", icon: "",
-    blurb: "A huntress who holds nothing and kills from a distance. Her arrows pierce armor and hobble what they hit, and she is quick to be back on her feet.",
-    base: { hp: 180, dmg: 21, rate: 470, range: 155, unitSpeed: 125, respawnMs: 9000, ranged: true, pierce: true, slow: 0.3, slowDur: 1100 },
-    perLevel: { hp: 22, dmg: 4 },
+    blurb: "The hunter of the band. She shoots fliers first and hits them twice as hard, then healers and casters. Her arrows pierce armor, and whoever she hits takes more from everyone.",
+    // the hunter (owner, 2026-12-26; update.js runRangedBand): `hunts` = fliers first, then healers and casters
+    // (towers.js coverClass), then the nearest; `flyMult` on fliers; `mark` = every blow lands that much harder on
+    // whoever she has just hit, for `markDur` ms. (Plain damage was 21 +4: a fifth less now.)
+    base: { hp: 180, dmg: 17, rate: 470, range: 155, unitSpeed: 125, respawnMs: 9000, ranged: true, pierce: true, slow: 0.3, slowDur: 1100, hunts: true, flyMult: 2, mark: 0.15, markDur: 1500 },
+    perLevel: { hp: 22, dmg: 3.2 },
   },
   ...more("hero"),
 };
@@ -123,11 +127,11 @@ export const killXp = (e, own) => Math.max(1, Math.round((e.bounty || 1) * KILL_
 export const HERO_ABILITIES = {
   aldric: [
     { id: "slam", name: "Shield Slam", aim: "none", unlock: 1, cd: 25000, icon: "slam",
-      desc: "Slams the ground round him: damages and stuns every foe on foot nearby.",
+      desc: "Slams the ground round him: breaks every shield nearby, then damages and stuns every foe on foot.",
       base: { dmg: 60, r: 62, stun: 1400 }, perLevel: { dmg: 12 } },
     { id: "charge", name: "Valiant Charge", aim: "ground", unlock: 5, cd: 40000, icon: "charge",
-      desc: "Charges to the spot you tap, trampling and throwing back everything in his path, and holds there.",
-      base: { dmg: 90, knock: 26, reach: 280, width: 22 }, perLevel: { dmg: 16 } },
+      desc: "Charges to the spot you tap, however far, trampling and throwing back everything in his path, and holds there.",
+      base: { dmg: 90, knock: 26, width: 22 }, perLevel: { dmg: 16 } },
   ],
   wren: [
     // four quick flights loosed skyward, `gap` ms apart after a `lead` to
@@ -138,8 +142,8 @@ export const HERO_ABILITIES = {
       desc: "Wren looses four quick flights skyward; they fall on the spot you tap, hitting everything there — fliers too.",
       base: { dmg: 24, r: 56, beats: 4, gap: 280, lead: 220, flight: 460 }, perLevel: { dmg: 4 } },
     { id: "heart", name: "Heartseeker", aim: "foe", unlock: 5, cd: 45000, icon: "heart",
-      desc: "One great armor-piercing shot at the BIGGEST foe near where you tap — made for bosses.",
-      base: { dmg: 280, pick: 80 }, perLevel: { dmg: 48 } },
+      desc: "One great armor-piercing shot at the BIGGEST foe near where you tap; for 8 seconds after, everything hits it 30% harder.",
+      base: { dmg: 280, pick: 80, mark: 0.3, markDur: 8000 }, perLevel: { dmg: 48 } },
   ],
   ...more("abilities"),
 };
@@ -168,7 +172,7 @@ export const HERO_TALENTS = {
     { id: "hobble", name: "Hobbling Shot", desc: "Slows harder (+5% a rank) and longer (+0.2s a rank).", apply: (st, r) => { st.slow = Math.min(0.7, st.slow + 0.05 * r); st.slowDur += 200 * r; } },
     { id: "split", name: "Split Shot", desc: "A 10% chance a rank to loose a second arrow at another foe.", apply: (st, r) => { st.split = 0.1 * r; } },
     abilityLine("volley", "Arrow Volley", "a wider rain", (a, r) => { a.r += 5 * r; }),
-    abilityLine("heart", "Heartseeker", null),
+    abilityLine("heart", "Heartseeker", "the mark lasts longer", (a, r) => { a.markDur += 500 * r; }),
   ],
   ...more("talents"),
 };

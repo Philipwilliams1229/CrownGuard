@@ -10,7 +10,7 @@ export default {
   key: "ysolde",
   hero: {
     name: "Ysolde", title: "the Stormcaller", rig: "heroStorm", icon: "",
-    blurb: "A storm-mage of the high passes. Her lightning leaps from foe to foe and finds wraiths where arrows cannot — but steel shields shrug it off.",
+    blurb: "A storm-mage of the high passes. Her lightning leaps from foe to foe, her ice holds a crowd still and her fire burns it down — but steel shields shrug off all three.",
     // Her bolt: `dmg` magic to the mark, then `chain` leaps within
     // `chainRange`, each `chainFall` of the last (engine/heroes/ysolde.js).
     // Sims (2026-10-02, --endure, seeds 1-2, best post of 0.35/0.5/0.65):
@@ -22,25 +22,20 @@ export default {
     perLevel: { hp: 24, dmg: 5 },
   },
   abilities: [
-    // a great bolt at the foe nearest the tap, on through `jumps` foes in all
-    // (each within `chainRange` of the last, never the same twice), each leap
-    // `fall` weaker (0.1: a tenth off each time), every one jolted `stun` ms.
-    // Measured into a clump of 12 (level 5, foes x2): ~620-900 in all, beside
-    // Wren's Volley ~630-1260 (aimed well) and Aldric's Slam ~480-1140; it
-    // needs no aim and finds the column wherever it bends. (Was 80 + 14.)
-    { id: "storm", name: "Chain Storm", aim: "foe", unlock: 1, cd: 20000, icon: "storm",
-      // the aim ribbon's hint (CrownguardGame.jsx; Heartseeker keeps the default)
-      aimHint: "the nearest one there is struck first, and the storm leaps on.",
-      desc: "A great bolt at the foe you tap that leaps through up to six foes, jolting each still a moment.",
-      base: { dmg: 120, jumps: 6, fall: 0.1, pick: 80, chainRange: 80, stun: 400 }, perLevel: { dmg: 18 } },
-    // gathers `delay` ms over the spot (a quick foe can walk out of it), then
-    // strikes everything within `r` and stuns it `stun` ms; fliers `air` x.
-    // Measured into a clump of 12 (level 5, foes x2): ~600-1630 — the most of
-    // any hero's one blow, on the longest wait (Volley ~1260 every 18 s, Slam
-    // ~1140 every 25). (Was 120 + 20 a level in r 60, stun 1.5 s.)
-    { id: "thunder", name: "Thunderclap", aim: "ground", unlock: 5, cd: 40000, icon: "thunder",
-      desc: "A thunderhead gathers over the spot you tap, then breaks: everything under it is struck and stunned — fliers twice as hard.",
-      base: { dmg: 80, r: 56, delay: 600, stun: 1200, air: 2 }, perLevel: { dmg: 14 } },
+    // FREEZE BLAST (id `storm` kept so saved talents hold; owner, 2026-12-26: "a 360 spell that freezes solid every
+    // enemy inside, would only slow the rime clans. Slow bosses"): every foe within `r` of her is frozen `freeze` ms;
+    // a boss, a cold-hardy foe (enemies.js frostProof) or one that can't be stunned is slowed `slow` for as long.
+    // A standing blue shield keeps it out altogether (owner, same day).
+    { id: "storm", name: "Freeze Blast", aim: "none", unlock: 1, cd: 20000, icon: "storm",
+      desc: "A ring of ice bursts out round her: every foe in it is frozen solid for four seconds. Bosses and the Rime Clans are only slowed; blue shields keep it out.",
+      base: { dmg: 30, r: 78, freeze: 4000, slow: 0.4 }, perLevel: { dmg: 5 } },
+    // SUNFALL (id `thunder` kept; owner, same day: "spirit bomb style fire attack with a charge up then looses where
+    // the player points ... leaves a pool of lava ... Big fiyah damage"): `delay` ms of growing a fireball over her
+    // raised staff, then it flies to the spot at `speed`; its blast strikes everything within `r` as the wave reaches
+    // it, fliers too, then lava lies there `poolDur` ms at `poolDps` a second. Fire: fireBane, and the rain douses the lava.
+    { id: "thunder", name: "Sunfall", aim: "ground", unlock: 5, cd: 40000, icon: "thunder",
+      desc: "She raises her staff and grows a great ball of fire over it, then hurls it where you tapped: huge fire damage, and a pool of lava left burning.",
+      base: { dmg: 170, r: 62, delay: 1500, speed: 380, poolR: 46, poolDps: 36, poolDur: 5000 }, perLevel: { dmg: 20, poolDps: 2.5 } },
   ],
   talents: [
     { id: "ward", name: "Storm Ward", desc: "+10% health a rank.", apply: (st, r) => { st.hp = Math.round(st.hp * (1 + 0.1 * r)); } },
@@ -48,8 +43,8 @@ export default {
     { id: "quick", name: "Quickening", desc: "Casts 5% faster a rank.", apply: (st, r) => { st.rate = Math.round(st.rate * (1 - 0.05 * r)); } },
     { id: "arc", name: "Forked Bolt", desc: "Her bolt leaps to one more foe at ranks 2 and 4.", apply: (st, r) => { st.chain += (r >= 2 ? 1 : 0) + (r >= 4 ? 1 : 0); } },
     { id: "far", name: "Far Sight", desc: "+7% range a rank.", apply: (st, r) => { st.range = Math.round(st.range * (1 + 0.07 * r)); } },
-    abilityLine("storm", "Chain Storm", "one more leap a rank", (a, r) => { a.jumps += r; }),
-    abilityLine("thunder", "Thunderclap", "a wider storm", (a, r) => { a.r += 5 * r; }),
+    abilityLine("storm", "Freeze Blast", "the ice holds 0.2s longer", (a, r) => { a.freeze += 200 * r; }),
+    abilityLine("thunder", "Sunfall", "a wider blast and hotter lava", (a, r) => { a.r += 4 * r; a.poolR += 3 * r; a.poolDps *= 1 + 0.12 * r; }),
   ],
   // her retinue (owner, 2026-12-12): two apprentices of the Wizard Spire (its level-1 mage, the orb over
   // his open palm) join at levels 10 and 15 and cast the Spire's plain purple orb (magic: it glances off
