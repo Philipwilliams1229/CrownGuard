@@ -89,9 +89,18 @@ export function angleAt(dist) {
 // smoothed heading there — the tangent across a short stretch, so a lane
 // offset doesn't jitter through a corner's short segments.
 export function lanePos(dist, lane) {
-  const [px, py] = posAt(dist);
-  const [ax, ay] = posAt(Math.max(0, dist - 6));
-  const [bx, by] = posAt(Math.min(TOTAL_LEN, dist + 6));
+  // the three points lie within 12 steps of each other: one search, then a step or two either way (segAt's own rule)
+  const n = SEGS.length - 1, end = SEGS[n];
+  let i = n;
+  if (dist < TOTAL_LEN) { let lo = 0, hi = n; while (lo < hi) { const mid = (lo + hi) >> 1; if (dist <= SEGS[mid].start + SEGS[mid].len) hi = mid; else lo = mid + 1; } i = lo; }
+  let s = SEGS[i], t, px, py, ax, ay, bx, by, k;
+  if (dist <= 0) { px = SEGS[0].x1; py = SEGS[0].y1; } else if (dist >= TOTAL_LEN) { px = end.x2; py = end.y2; }
+  else { t = (dist - s.start) / s.len; px = s.x1 + (s.x2 - s.x1) * t; py = s.y1 + (s.y2 - s.y1) * t; }
+  const da = Math.max(0, dist - 6), db = Math.min(TOTAL_LEN, dist + 6);
+  if (da <= 0) { ax = SEGS[0].x1; ay = SEGS[0].y1; } else if (da >= TOTAL_LEN) { ax = end.x2; ay = end.y2; }
+  else { k = i; while (k > 0 && da <= SEGS[k - 1].start + SEGS[k - 1].len) k--; s = SEGS[k]; t = (da - s.start) / s.len; ax = s.x1 + (s.x2 - s.x1) * t; ay = s.y1 + (s.y2 - s.y1) * t; }
+  if (db <= 0) { bx = SEGS[0].x1; by = SEGS[0].y1; } else if (db >= TOTAL_LEN) { bx = end.x2; by = end.y2; }
+  else { k = i; while (k < n && db > SEGS[k].start + SEGS[k].len) k++; s = SEGS[k]; t = (db - s.start) / s.len; bx = s.x1 + (s.x2 - s.x1) * t; by = s.y1 + (s.y2 - s.y1) * t; }
   const a = Math.hypot(bx - ax, by - ay) > 0.01 ? Math.atan2(by - ay, bx - ax) : angleAt(dist);
   return [px + Math.cos(a + Math.PI / 2) * lane, py + Math.sin(a + Math.PI / 2) * lane, a];
 }

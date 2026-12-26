@@ -29,6 +29,7 @@ import { registerSeaTools, seaHold } from "./serpent.js";
 import { tickWeather, WX, canSee, floodFoe, floodUnit } from "./weather.js";
 import { leadPoint, easeAim } from "./aim.js";
 import { quantAim, aimDeg } from "./aim.js";
+import { within } from "./near.js";
 import { facing, musketFacing, planShot, bowFeet, bowKey, wallFeet, bandFeet, foeFeet, musketFeet, bandKey, foeKey, arrowFrom, wallArrowFrom, staffFrom, muzzleFrom, shellFrom, flaskFrom, bandArrowFrom, bandOrbFrom, foeShotFrom, falconCount, falconKind, wheelAt, gloveBirdAt, skiffShotFrom, skiffFeet, MUSKET_LIFE, syncBirds, courtWizardTip } from "./muzzles.js";
 
 // ---- the Falconry's stoops ------------------------------------------------------
@@ -779,7 +780,7 @@ const freeRisen = (g, t, st, tms) => {
   let best = null;
   for (const e of g.enemies) {
     if (!(e.revived || e.conjured) || e.dead || e.blockedBy || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.net) continue;
-    if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && (!best || e.dist > best.dist)) best = e;
+    if ((!best || e.dist > best.dist) && within(e.x - t.rally.x, e.y - t.rally.y, st.range * 0.92)) best = e;
   }
   return best;
 };
@@ -1305,7 +1306,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
           if (!best) for (const e of g.enemies) {
             if (e.dead || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming || e.blockedBy || e.net || slips(e, st)) continue;
             if (e.crush && u.flankOf === e.id && u.flankUntil > tms) continue;   // the ram that just trampled him: he takes its flank instead (below)
-            if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && e.dist > bestDist) { bestDist = e.dist; best = e; }
+            if (e.dist > bestDist && within(e.x - t.rally.x, e.y - t.rally.y, st.range * 0.92)) { bestDist = e.dist; best = e; }
           }
           if (best) { best.blockedBy = u.id; u.targetId = best.id; u.state = "moving"; target = best; }
         }
@@ -1319,7 +1320,7 @@ const runMelee = (g, t, st, slots, sdtAll, tms) => {
           let best = joined && !joined.dead && joined.blockedBy != null && !isRising(joined, tms) ? joined : null;
           if (!best) for (const e of g.enemies) {
             if (e.dead || e.blockedBy == null || e.blockedBy === u.id || e.crush || isRising(e, tms) || (e.flying && !e.haunts) || e.swimming) continue;
-            if (Math.hypot(e.x - t.rally.x, e.y - t.rally.y) <= st.range * 0.92 && (!best || e.hp > best.hp)) best = e;
+            if ((!best || e.hp > best.hp) && within(e.x - t.rally.x, e.y - t.rally.y, st.range * 0.92)) best = e;
           }
           if (best) { u.targetId = best.id; target = best; }
         }
@@ -1483,54 +1484,9 @@ const harpoon = (cd, bal, target) => {
   return bal.pin;
 };
 
-export function updateGame(g, dt) {
-  // time keeps its pace while a menu is open (the old tactical half-speed is gone)
-  const speed = g.speed * BASE_SPEED;
-  const sdt = g.paused ? 0 : dt * speed;
-  g.time += sdt;
-  knowHalls(g.towers);   // (the Covert's blades wait clear of their neighbours)
-  // the sandbox's bottomless coffers: whatever was spent is back by the next frame
-  if (SANDBOX?.infiniteGold) g.gold = INFINITE_GOLD;
-  const tms = g.time * 1000;
-  // zone IV (rime.js, weather.js): the weather's clock and its live multipliers
-  // (WX), longships at sea and the frost shroud. Inert on every realm without
-  // `weather` / `landings` and every army without a freezer.
-  tickWeather(g, sdt, tms);
-  if (!g.paused) rimeTick(g, sdt, tms);
-  if (!g.paused) lieutTick(g, sdt, tms);
-  if (!g.paused) runHauls(g, tms);
-  if (!g.paused) bombardTick(g, sdt, tms);   // (the Siege Bombardier, bombard.js)
-  if (!g.paused) courtTick(g, sdt, tms);   // (the Bonesetter and the Keening Widow, court.js)
-  // who owns which id this frame — the damage ledger resolves through this
-  g._towerById = new Map(g.towers.map((t) => [t.id, t]));
-  if (g.bands) for (const b of g.bands) g._towerById.set(b.id, b);
-  // the King's Band: lays its tune on the halls it plays for (engine/bandplay.js)
-  layBands(g, sdt, tms);
-  if (g.phase === "combat" && !g.paused) for (const t of g.towers) {
-    t.liveTime = (t.liveTime || 0) + sdt;
-    // the menu's dps clock: only the seconds a built tower has a foe in its
-    // reach (around its rally flag for halls that fight there) count, and
-    // it starts over with every upgrade (formDmg / formTime, actions.js)
-    if ((t.readyAt || 0) > g.time || !g.enemies.length) continue;
-    const r = getStats(t).range;
-    if (!r) continue;
-    const c = t.kind === "knight" && t.rally ? t.rally : t;
-    for (const e of g.enemies) {
-      if (e.dead) continue;
-      const rr = r + (e.size || 14) * 0.4;
-      const dx = e.x - c.x, dy = e.y - c.y;
-      if (dx * dx + dy * dy <= rr * rr) { t.formTime = (t.formTime || 0) + sdt; break; }
-    }
-  }
-  if (!g.grounds) g.grounds = []; // lingering ground effects (lava pools)
-  if (!g.traps) g.traps = [];     // the trapsmith's armed road
-
-  // The trapsmith's bench runs in the quiet of the build phase as much as in
-  // battle: charges accumulate (to the rack's limit) whether or not anyone
-  // watches. But the smith walks his stretch of road and arms it himself ONLY
-  // while a wave is on (owner, 2026-11-08: the field was covered before the
-  // first horn): one charge at a beat, always into the widest uncovered gap
-  // in his reach. Between waves he waits with his rack stocked.
+// ---- the tick's passes, one function each ----
+// (they were one 2300-line updateGame, too big for a JavaScript engine to optimise: keep each pass its own function)
+const bandsAndBarricades = (g, sdt, tms) => {
   if (!g.paused && (g.phase === "combat" || g.phase === "build")) {
     // ---- the River Watch's boats are on the water from the moment it's built ----
     for (const t of g.towers) if (t.kind === "riverwatch" && isBuilt(t, g)) launchSkiffs(g, t, getStats(t));
@@ -1774,23 +1730,9 @@ export function updateGame(g, dt) {
       }
     }
   }
+};
 
-  if (!g.paused && g.phase === "combat") {
-    // A foe held by someone no longer on the field — a band that stood down
-    // (the retinue, the gate guard), a trimmed garrison — walks on. A stale
-    // hold never lets go by itself, and the wave could never end (it stalled
-    // the Citadel in the sims).
-    if (g.enemies.some((e) => e.blockedBy)) {
-      const holders = new Set();
-      for (const t of g.towers) {
-        if (t.units) for (const u of t.units) if (u.state !== "dead") holders.add(u.id);
-        if (t.eagle) holders.add(t.eagle.id);
-      }
-      for (const b of g.bands || []) for (const u of b.units) if (u.state !== "dead") holders.add(u.id);
-      for (const e of g.enemies) if (e.blockedBy && !holders.has(e.blockedBy)) { e.blockedBy = null; e.engaged = false; }
-    }
-    g.spawnTimer += sdt * 1000;
-    const justSpawned = new Set();
+const spawnFoes = (g, sdt, tms, justSpawned) => {
     while (g.spawnQueue.length && g.spawnQueue[0].at <= g.spawnTimer) {
       const s = g.spawnQueue.shift();
       // a `single` foe (the siege ram) waits its turn: while one of its kind
@@ -1824,27 +1766,15 @@ export function updateGame(g, dt) {
         g.effects.push({ type: "dust", x: e.x, y: e.y + 6, ttl: 420, r: 40 });
       }
     }
-    if (!g.corpses) g.corpses = []; // fresh kills a necromancer may raise
-    // auraCold / auraDrag only say WHICH kind of slow it is, for the picture (fx.js drawStatus: the cold mist or the
-    // dust and drag); the rules read auraSlow alone
-    for (const e of g.enemies) { e.auraSlow = 0; e.auraCold = 0; e.auraDrag = 0; e.bannerSpeed = 0; e.bannerArmor = 0; e.shredAura = 0; }
-    // A Lord Marshal's banner drives everything marching near it: quicker feet
-    // and harder plate for as long as he is on his.
-    for (const b of g.enemies) {
-      if (b.dead || !b.bannerRange || b.silencedUntil > tms) continue;
-      for (const e of g.enemies) {
-        if (e.dead || e.neutral || Math.hypot(e.x - b.x, e.y - b.y) > b.bannerRange) continue;
-        e.bannerSpeed = Math.max(e.bannerSpeed, b.bannerSpeedAmt);
-        e.bannerArmor = Math.max(e.bannerArmor, b.bannerArmorAmt);
-      }
-    }
-    for (const t of unitHosts(g)) for (const u of t.units) u.atkBuff = 0;
+};
+
+const supportAuras = (g, sdt, tms) => {
     for (const t of g.towers) {
       if (t.kind !== "support" || !fights(t, g)) continue;
       const st = getStats(t);
       for (const e of g.enemies) {
         if (e.dead) continue;
-        if (Math.hypot(e.x - t.x, e.y - t.y) <= st.range && !e.frostProof) {   // (cold-hardy Rime foes feel no chill: enemies.js frostProof)
+        if (!e.frostProof && within(e.x - t.x, e.y - t.y, st.range)) {   // (cold-hardy Rime foes feel no chill: enemies.js frostProof)
           e.auraSlow = Math.max(e.auraSlow, st.slow);
           e.auraCold = Math.max(e.auraCold, st.slow);   // the only FROST slow: drawn as the cold mist
           // Absolute Zero: the aura itself bites, dealing cold damage
@@ -1886,39 +1816,9 @@ export function updateGame(g, dt) {
         }
       }
     }
-    bandSoldiers(g, unitHosts(g));   // the Royal Tattoo's soldiers strike harder
-    // the newer heroes' auras on their soldiers (engine/heroes/<key>.js buffs),
-    // laid after the Support halls have cleared and set atkBuff
-    for (const k in HERO_HOOKS) HERO_HOOKS[k].buffs?.(g, sdt, tms);
-    // Lead to Gold: the transmuter's aura eats armor off everything inside it
-    for (const t of g.towers) {
-      if (t.kind !== "goldworks" || t.branch !== "b" || !fights(t, g)) continue;
-      const st = getStats(t);
-      if (!st.shredAura) continue;
-      for (const e of g.enemies) {
-        if (e.dead) continue;
-        if (Math.hypot(e.x - t.x, e.y - t.y) <= st.auraRange) e.shredAura = Math.max(e.shredAura, st.shredAura);
-      }
-    }
-    // Kingsight: the court's eye rests on the mightiest foe alive, always
-    for (const t of g.towers) {
-      if (t.kind !== "falconry" || !t.branch || !(t.branch + (t.rank4 || "") === "ba") || !isBuilt(t, g)) continue;
-      const st = getStats(t);
-      if (!st.kingsight) continue;
-      let big = null;
-      for (const e of g.enemies) if (!e.dead && (!big || e.hp > big.hp)) big = e;
-      if (big) {
-        big.markUntil = Math.max(big.markUntil, tms + 400);
-        big.markAmp = Math.max(big.markAmp, st.mark);
-        big.markShredAmt = Math.max(big.markShredAmt, st.markShred || 0);
-      }
-      break;
-    }
-    // The Skyknight: one rider, one war-eagle, one enemy of the air at a time.
-    // Gryphon knights answer her in kind: every one in reach breaks off to
-    // lance her (e.airFight holds it in the air at her side, movement below)
-    // and a flight of them can gang up on one bird.
-    for (const e of g.enemies) e.airFight = null;
+};
+
+const skyknights = (g, sdt, tms) => {
     for (const t of g.towers) {
       if (t.kind !== "falconry" || !fights(t, g)) continue;
       const st = getStats(t);
@@ -2007,10 +1907,9 @@ export function updateGame(g, dt) {
         }
       }
     }
-    // The armed road: any foot on a trap springs it. Foes are bucketed in
-    // 30px cells once, so each trap asks only its own neighbourhood.
-    const egrid = new Map();
-    if (g.traps.length) for (const e of g.enemies) { if (e.dead) continue; const k = ((e.x / 30) | 0) * 1000 + ((e.y / 30) | 0); (egrid.get(k) || egrid.set(k, []).get(k)).push(e); }
+};
+
+const springTraps = (g, sdt, tms, egrid) => {
     for (let ti = g.traps.length - 1; ti >= 0; ti--) {
       const tr = g.traps[ti];
       const owner = g._towerById.get(tr.byTower);
@@ -2118,30 +2017,12 @@ export function updateGame(g, dt) {
       }
       if (st.caltrops) g.grounds.push({ src: tr.byTower, x: tr.x, y: tr.y, r: 40, dps: 0, slowPct: st.caltropSlow || 0.35, until: tms + st.caltrops, kind: "caltrops" });
     }
-    // A siege ram is a wall across all three lanes: nothing behind it gets
-    // past while it lives. Each frame, work out how far along the road every
-    // foe behind a ram may go (`capDist`). The ram itself sets the limit for
-    // whoever stands nearest it in each lane; once a foe is pressed against
-    // that limit, the next behind it in its lane queues up a body's length
-    // back, so the whole column stacks up in the ram's lee.
-    for (const e of g.enemies) e.capDist = Infinity;
-    for (const w of g.enemies) {
-      if (w.dead || !w.roadBlock) continue;
-      const wall = w.dist - w.roadBlock;
-      // (flyers sail over it and horses ride round it; and the caps are rebuilt every frame, so the
-      // moment the ram dies the whole column is released at its own pace)
-      const behind = g.enemies.filter((e) => !e.dead && e !== w && !e.swimming && !e.flying && !e.mounted && e.dist < w.dist);
-      behind.sort((p, q) => q.dist - p.dist);
-      const front = [wall, wall, wall];
-      for (const e of behind) {
-        const k = e.lane < -LANE_OFF / 2 ? 0 : e.lane > LANE_OFF / 2 ? 2 : 1;
-        const cap = Math.min(front[k], w.dist - w.roadBlock);
-        e.capDist = Math.min(e.capDist, cap);
-        // pressed against the limit: the next one back queues behind it
-        if (e.dist >= cap - 1) front[k] = Math.max(e.dist, cap) - 9;
-      }
-    }
-    for (const w of g.enemies) if (!w.dead && w.crush && !w.swimming) rollOver(g, w, tms);
+};
+
+const moveFoes = (g, sdt, tms) => {
+    // the foes not alight, for the fires that spread (burnSpread, below): gathered when the first is met this tick
+    let cold = null, coldAt = 0;
+    const hosts = unitHosts(g);   // (who is on the field doesn't change while the foes move)
     for (const e of g.enemies) {
       if (e.dead || e.ship || e.sea) continue;    // (a longship sails by rime.js, a sea monster swims by serpent.js, not the road)
       if (e.regen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.regen * sdt);
@@ -2266,17 +2147,22 @@ export function updateGame(g, dt) {
         // (WX.fire: the storm's rain douses every burn, weather.js)
         dealDamage(g, e, scorch(e, e.burnDps) * WX.fire * sdt, "magic", false, true, e.burnSrc);
         // (and goes out faster in the rain: WX.burnOut)
-        if (WX.burnOut > 1) e.burnUntil -= sdt * 1000 * (WX.burnOut - 1);
+        if (WX.burnOut > 1) { e.burnUntil -= sdt * 1000 * (WX.burnOut - 1); if (cold && !(e.burnUntil > tms)) cold.push(e); }
         // Wildheart Pyre / Hellburner: flames leap from burning foes to nearby unburned ones
         if (e.burnSpread) {
-          for (const e2 of g.enemies) {
-            if (e2.dead || e2 === e || e2.burnUntil > tms) continue;
-            if (Math.hypot(e2.x - e.x, e2.y - e.y) <= 40) {
+          if (!cold) { cold = []; for (const o of g.enemies) if (!o.dead && !(o.burnUntil > tms)) cold.push(o); coldAt = g.enemies.length; }
+          for (; coldAt < g.enemies.length; coldAt++) cold.push(g.enemies[coldAt]);   // (whoever has risen or been tolled up since)
+          let keep = 0;
+          for (let k = 0; k < cold.length; k++) {
+            const e2 = cold[k];
+            if (e2.dead || e2.burnUntil > tms) continue;
+            if (e2 !== e && within(e2.x - e.x, e2.y - e.y, 40)) {
               e2.burnUntil = tms + 1300;
               e2.burnDps = e.burnDps * 0.6;
               e2.burnSrc = e.burnSrc;          // the hall that lit it keeps the credit
-            }
+            } else cold[keep++] = e2;
           }
+          cold.length = keep;
         }
       }
       if (!e.dead && e.poisonUntil > tms) dealDamage(g, e, e.poisonDps * sdt, "magic", false, true, e.poisonSrc, false, g._towerById?.get(e.poisonSrc)?.kind === "assassin");
@@ -2285,7 +2171,7 @@ export function updateGame(g, dt) {
       if (!e.dead) {
         for (const gr of g.grounds) {
           if (gr.kind === "plague" || (gr.kind === "fire" && e.flying)) continue;
-          if (gr.until <= tms || Math.hypot(e.x - gr.x, e.y - gr.y) > gr.r) continue;
+          if (gr.until <= tms || !within(e.x - gr.x, e.y - gr.y, gr.r)) continue;
           if (gr.kind === "caltrops") { e.auraSlow = Math.max(e.auraSlow, gr.slowPct || 0.35); e.auraDrag = Math.max(e.auraDrag || 0, gr.slowPct || 0.35); continue; }
           dealDamage(g, e, (gr.kind === "lava" || gr.kind === "fire" ? scorch(e, gr.dps) * WX.fire : gr.dps) * sdt, "magic", false, true, gr.src);
         }
@@ -2347,7 +2233,9 @@ export function updateGame(g, dt) {
         // `stretch` is how much lane ground one unit of road holds here.
         let stretch = 1;
         if (e.lane && !e.airline) {
-          const [x0, y0] = lanePos(e.dist, e.lane);
+          // (where he stands on his lane is where the last tick put him, unless something moved him since)
+          let x0 = e.px, y0 = e.py;
+          if (e._ld !== e.dist || e._ll !== e.lane) [x0, y0] = lanePos(e.dist, e.lane);
           const [x1, y1] = lanePos(Math.min(TOTAL_LEN, e.dist + 4), e.lane);
           if (e.dist + 4 <= TOTAL_LEN) stretch = Math.max(0.4, Math.min(2.5, Math.hypot(x1 - x0, y1 - y0) / 4));
         }
@@ -2358,7 +2246,7 @@ export function updateGame(g, dt) {
           let n = 0, sum = 0;
           for (const o of g.enemies) {
             if (o.dead || o === e || o.packRange || o.flying || o.boss || o.roadBlock || o.neutral) continue;
-            if (Math.hypot(o.x - e.x, o.y - e.y) > e.packRange) continue;
+            if (!within(o.x - e.x, o.y - e.y, e.packRange)) continue;
             n++; sum += o.speed * (1 + (o.bannerSpeed || 0));
           }
           if (n >= 2) pace = Math.min(1.6, (sum / n) / Math.max(1, e.speed * (1 + (e.bannerSpeed || 0))));
@@ -2373,7 +2261,7 @@ export function updateGame(g, dt) {
       const [nx, ny, a] = foePos(e, e.dist, e.lane);
       // the walk cycle follows the ground actually covered, so no foot slides
       if (e.px != null) e.gait = (e.gait || 0) + Math.hypot(nx - e.px, ny - e.py) / 14;
-      e.px = nx; e.py = ny;
+      e.px = nx; e.py = ny; e._ld = e.dist; e._ll = e.airline ? null : e.lane;
       e.x = nx; e.y = ny;
       // a wraith rising from a fallen knight stays over the body until it is up
       if (rising) {
@@ -2397,7 +2285,7 @@ export function updateGame(g, dt) {
         e.rangedCd -= sdt * 1000 * floodFoe(e);
         {
           let mark = null, markTower = null, bd = e.rangedRange, grip = false;
-          for (const t of unitHosts(g)) {
+          for (const t of hosts) {
             const blade = t.kind === "assassin";
             for (const u of t.units) {
               // a Covert blade is a mark only while it stands ON the road
@@ -2458,7 +2346,7 @@ export function updateGame(g, dt) {
       // away from any soldier or hero, letting its dead / its column do the fighting
       if (e.standOff && !e.rangedAtk && !stunned) {
         let near = false;
-        for (const t of unitHosts(g)) {
+        for (const t of hosts) {
           if (t.kind === "assassin") continue;   // (nor does he hang back from one)
           for (const u of t.units) if (u.state !== "dead" && Math.hypot(u.x - e.x, u.y - e.y) < e.standOff) { near = true; break; }
           if (near) break;
@@ -2477,7 +2365,7 @@ export function updateGame(g, dt) {
       // knight can be swarmed by many — and each one it kills raises another)
       if (e.swarms && !stunned && !held) {
         let prey = null, host = null, pd = e.swarms;
-        for (const t of unitHosts(g)) for (const u of t.units) {
+        for (const t of hosts) for (const u of t.units) {
           // (never a River Watch boat: owner, 2026-11-20, wraiths swooped on the skiffs)
           if (u.state === "dead" || t.kind === "assassin" || t.kind === "riverwatch") continue;
           const d = Math.hypot(u.x - e.x, u.y - e.y);
@@ -2519,8 +2407,9 @@ export function updateGame(g, dt) {
         if (g.lives <= 0) { g.lives = 0; g.phase = "lost"; sfx.play("lost"); }
       }
     }
-    // ---- the castle's own works: bowmen on the walk, ballistae on the drums ----
-    // (none of them shoots a sea monster, `neutral`: owner, 2026-11-18)
+};
+
+const castleWorks = (g, sdt, tms) => {
     if (g.castle) {
       const [gx, gy] = PTS[PTS.length - 1];
       // their reach is counted in STEPS ALONG THE ROAD back from the gate (owner, 2026-11-18), not a
@@ -2690,10 +2579,9 @@ export function updateGame(g, dt) {
         }
       }
     }
-    // ---- deaths with consequences ----
-    // Amalgams come apart into ghouls; plague ghasts burst over the line.
-    // Handled here, just before the fallen leave the array, so a wave can
-    // never be declared clear while its last body still owes children.
+};
+
+const buryDead = (g, sdt, tms) => {
     for (const e of g.enemies) {
       if (!e.dead || e.deathDone) continue;
       e.deathDone = true;
@@ -2753,34 +2641,9 @@ export function updateGame(g, dt) {
         if (b.dps > 0) g.grounds.push({ x: e.x, y: e.y, r: b.r * 0.8, dps: b.dps, until: tms + b.dur, kind: "plague" });
       }
     }
-    g.enemies = g.enemies.filter((e) => !e.dead);
+};
 
-    for (const t of g.towers) {
-      if (t.kind !== "knight" || !fights(t, g)) continue;
-      syncUnits(t, g);
-      const st = getStats(t);
-      const slots = unitSlots(t);
-      runGarrison(g, t, st, slots, sdt, tms);
-      // Radiant Basilica: holy ground around each living paladin sears nearby foes
-      if (st.sear) {
-        for (const u of t.units) {
-          if (u.state === "dead") continue;
-          for (const e of g.enemies) {
-            if (e.dead) continue;
-            if (Math.hypot(e.x - u.x, e.y - u.y) <= 42) dealDamage(g, e, st.sear * sdt, "magic", false, true, t.id, true);
-          }
-        }
-      }
-    }
-
-
-    // ---- the Powder Works ----
-    // Two men on one platform who do NOT share a trigger: the bombardier lobs
-    // powder at whatever is close while the musketeer takes his own slow,
-    // deliberate shot at something much further out. Both grow on every
-    // path, and each path is a way of working together: the Bombard Yard's
-    // charges crack armor (brittle) and the musket takes the cracked first;
-    // the Long Muskets' musketeer spots, and the charges follow his mark.
+const powderWorks = (g, sdt, tms) => {
     for (const t of g.towers) {
       if (t.kind !== "gunpowder" || !fights(t, g)) continue;
       const st = getStats(t);
@@ -2912,12 +2775,9 @@ export function updateGame(g, dt) {
       }
       t.mAnim = Math.max(0, (t.mAnim || 0) - sdt * 3.2);
     }
+};
 
-    // ---- the River Watch ----
-    // Boats, not battlements. The skiffs row their own river looking for
-    // anything walking the banks, and they can bring a harpoon to stretches
-    // of ground no tower will ever be allowed to stand on. If the water is
-    // quiet they spread out and hold station.
+const riverWatches = (g, sdt, tms) => {
     for (const t of g.towers) {
       if (t.kind !== "riverwatch" || !fights(t, g)) continue;
       const st = getStats(t);
@@ -2934,8 +2794,18 @@ export function updateGame(g, dt) {
       }
       const nearOnRiver = (x, y, e) => {
         if (e && e._rivT === tms && e._rivR === rt) return e._riv;
+        // (only the samples that can be nearest to anything in this 16-px square of the board: worked out once a square)
         let bd2 = Infinity, bq = 0;
-        for (const [q, px, py] of rt._samples) {
+        const cx = Math.floor(x / 16), cy = Math.floor(y / 16), key = cx * 4096 + cy, cells = rt._cells || (rt._cells = new Map());
+        let near = cells.get(key);
+        if (!near) {
+          const mx = cx * 16 + 8, my = cy * 16 + 8, half = 11.4;
+          let lim = Infinity;
+          for (const s of rt._samples) lim = Math.min(lim, Math.hypot(s[1] - mx, s[2] - my));
+          near = rt._samples.filter((s) => Math.hypot(s[1] - mx, s[2] - my) <= lim + 2 * half);
+          cells.set(key, near);
+        }
+        for (const [q, px, py] of near) {
           const dd = (px - x) * (px - x) + (py - y) * (py - y);
           if (dd < bd2) { bd2 = dd; bq = q; }
         }
@@ -3019,12 +2889,9 @@ export function updateGame(g, dt) {
         if (st.poolDps && !mark.flying) g.grounds.push({ src: t.id, x: mark.x, y: mark.y, r: st.poolR || 30, dps: st.poolDps, until: tms + (st.poolDur || 2600), kind: "lava" });
       });
     }
+};
 
-    // ---- the Covert's blades ----
-    // Troops, not a volley. They walk out, take the mark their standing order
-    // names, and cut. Nothing blocks for them and nothing blocks them: the
-    // column walks straight past while the work is done in the grass. Only a
-    // crossbow bolt or grave-rot ever finds one.
+const coverts = (g, sdt, tms) => {
     for (const t of g.towers) {
       if (t.kind !== "assassin" || !fights(t, g)) continue;
       syncUnits(t, g);
@@ -3118,7 +2985,9 @@ export function updateGame(g, dt) {
         }
       });
     }
-    resolveStrikes(g, tms);   // the falcons' talons landing
+};
+
+const fireHalls = (g, sdt, tms) => {
     for (const t of g.towers) {
       if (!shocked(t)) t.anim = Math.max(0, t.anim - sdt * 4);   // (a stunned hall's picture holds still)
       if (!fights(t, g)) continue;
@@ -3409,10 +3278,9 @@ export function updateGame(g, dt) {
         });
       }
     }
+};
 
-    // ---- rolling logs ----
-    // A log is not a projectile: it never arrives anywhere. It rolls a straight
-    // bearing, crushes what it overlaps ONCE each, and dies at the board edge.
+const rollLogs = (g, sdt, tms) => {
     if (g.logs && g.logs.length) {
       for (const lg of g.logs) {
         const step = lg.speed * sdt;
@@ -3494,11 +3362,9 @@ export function updateGame(g, dt) {
       }
       g.logs = g.logs.filter((lg) => !lg.done);
     }
+};
 
-    // ---- aimed halls follow their mark between shots (combat and build alike): each bowman's bow
-    // (t.bowAim[spot]) and the musketeer's gun (t.mDeg) ease toward the led aim point at AIM_RATE
-    // and are drawn at AIM_STEP; with nothing in reach they hold. Only after a hall's first shot,
-    // so it still faces away from the castle until then (muzzles.js).
+const trackAims = (g, sdt, tms) => {
     for (const t of g.towers) {
       if ((t.kind !== "archer" && t.kind !== "gunpowder") || !isBuilt(t, g)) continue;
       const st = getStats(t), ar = t._ar || (t._ar = {});
@@ -3525,14 +3391,18 @@ export function updateGame(g, dt) {
         t.mDeg = quantAim(easeAim(ar, "m", W.deg, sdt));
       }
     }
+};
 
+const flyShots = (g, sdt, tms) => {
+    let byId = null;   // who is who this tick, made when the first shot asks
+    const mark = (id) => { if (!byId) { byId = new Map(); for (const e of g.enemies) byId.set(e.id, e); } const e = byId.get(id); return e && !e.dead ? e : undefined; };
     for (const p of g.projectiles) {
       // a single-target shot reserves its damage on its mark the moment it
       // exists, so the next tower to look knows that one is already dead
       if (p.pend === undefined) {
         p.pend = 0;
         if (p.targetId != null && !p.splash && p.kind !== "spike" && p.kind !== "ball") {
-          const m = g.enemies.find((e) => e.id === p.targetId && !e.dead);
+          const m = mark(p.targetId);
           if (m) {
             let est = p.dmg || 0;
             if (p.dtype === "phys" && !p.pierce) est *= 1 - Math.min(0.85, m.armor || 0);
@@ -3555,14 +3425,15 @@ export function updateGame(g, dt) {
           }
         } else {
           for (const e of g.enemies) {
-            if (e.dead || p.hitIds.includes(e.id) || (p.ground && e.flying && !(p.dtype === "phys" && lowShield(e)))) continue;
-            if (Math.hypot(e.x - p.x, e.y - p.y) <= (e.size || 14) * 0.7 + 3) { pierceStrike(g, p, e, tms); if (p.done) break; }
+            if (e.dead || !within(e.x - p.x, e.y - p.y, (e.size || 14) * 0.7 + 3)) continue;
+            if (p.hitIds.includes(e.id) || (p.ground && e.flying && !(p.dtype === "phys" && lowShield(e)))) continue;
+            { pierceStrike(g, p, e, tms); if (p.done) break; }
           }
         }
         if (p.done) continue;
       }
       // (a shard, a spike and a ball fly to a point: no mark to follow)
-      const target = p.targetId == null ? null : g.enemies.find((e) => e.id === p.targetId && !e.dead);
+      const target = p.targetId == null ? null : mark(p.targetId);
       if (target && !p.straight) { p.tx = target.x; p.ty = target.y; }   // (a straight shot flies on to the point it was aimed at)
       const dx = p.tx - p.x, dy = p.ty - p.y;
       const d = Math.hypot(dx, dy);
@@ -3719,19 +3590,9 @@ export function updateGame(g, dt) {
         p.angle = Math.atan2(dy, dx);
       }
     }
-    // landed or lost: hand back what each spent shot had reserved
-    for (const p of g.projectiles) if (p.done && p.pend && p.markRef) { p.markRef.incoming -= p.pend; p.pend = 0; }
-    g.projectiles = g.projectiles.filter((p) => !p.done);
+};
 
-    // a fight the sandbox called up between waves (sandboxSpawn) is no wave:
-    // when its foes are gone the build phase simply resumes — no bonus, no
-    // Gold Works payout, no victory
-    if (g.summonFight && !g.spawnQueue.length && g.enemies.length === 0 && g.phase === "combat") {
-      g.summonFight = false;
-      g.corpses = [];
-      g.phase = "build";
-      g.buildUntil = g.time + (SANDBOX ? SANDBOX.buildTime : BUILD_TIME);
-    }
+const clearWave = (g, sdt, tms) => {
     if (!g.spawnQueue.length && g.enemies.length === 0 && g.phase === "combat") {
       g.gold += waveBonus(g.wave);
       // the hero learns from every wave the realm lives through, alive or not
@@ -3788,6 +3649,233 @@ export function updateGame(g, dt) {
       if (g.wave === victoryWave() && !g.victory) { g.victory = true; g.phase = "won"; sfx.play("won"); }
       else { g.phase = "build"; g.buildUntil = g.time + (SANDBOX ? SANDBOX.buildTime : BUILD_TIME); }
     }
+};
+
+export function updateGame(g, dt) {
+  // time keeps its pace while a menu is open (the old tactical half-speed is gone)
+  const speed = g.speed * BASE_SPEED;
+  const sdt = g.paused ? 0 : dt * speed;
+  g.time += sdt;
+  knowHalls(g.towers);   // (the Covert's blades wait clear of their neighbours)
+  // the sandbox's bottomless coffers: whatever was spent is back by the next frame
+  if (SANDBOX?.infiniteGold) g.gold = INFINITE_GOLD;
+  const tms = g.time * 1000;
+  // zone IV (rime.js, weather.js): the weather's clock and its live multipliers
+  // (WX), longships at sea and the frost shroud. Inert on every realm without
+  // `weather` / `landings` and every army without a freezer.
+  tickWeather(g, sdt, tms);
+  if (!g.paused) rimeTick(g, sdt, tms);
+  if (!g.paused) lieutTick(g, sdt, tms);
+  if (!g.paused) runHauls(g, tms);
+  if (!g.paused) bombardTick(g, sdt, tms);   // (the Siege Bombardier, bombard.js)
+  if (!g.paused) courtTick(g, sdt, tms);   // (the Bonesetter and the Keening Widow, court.js)
+  // who owns which id this frame — the damage ledger resolves through this
+  g._towerById = new Map(g.towers.map((t) => [t.id, t]));
+  if (g.bands) for (const b of g.bands) g._towerById.set(b.id, b);
+  // the King's Band: lays its tune on the halls it plays for (engine/bandplay.js)
+  layBands(g, sdt, tms);
+  if (g.phase === "combat" && !g.paused) for (const t of g.towers) {
+    t.liveTime = (t.liveTime || 0) + sdt;
+    // the menu's dps clock: only the seconds a built tower has a foe in its
+    // reach (around its rally flag for halls that fight there) count, and
+    // it starts over with every upgrade (formDmg / formTime, actions.js)
+    if ((t.readyAt || 0) > g.time || !g.enemies.length) continue;
+    const r = getStats(t).range;
+    if (!r) continue;
+    const c = t.kind === "knight" && t.rally ? t.rally : t;
+    // (the foe that answered last tick usually still does: ask it before the whole field)
+    const inHere = (e) => { const rr = r + (e.size || 14) * 0.4, dx = e.x - c.x, dy = e.y - c.y; return !e.dead && dx * dx + dy * dy <= rr * rr; };
+    if (!(t._near && inHere(t._near))) { t._near = null; for (const e of g.enemies) if (inHere(e)) { t._near = e; break; } }
+    if (t._near) t.formTime = (t.formTime || 0) + sdt;
+  }
+  if (!g.grounds) g.grounds = []; // lingering ground effects (lava pools)
+  if (!g.traps) g.traps = [];     // the trapsmith's armed road
+
+  // The trapsmith's bench runs in the quiet of the build phase as much as in
+  // battle: charges accumulate (to the rack's limit) whether or not anyone
+  // watches. But the smith walks his stretch of road and arms it himself ONLY
+  // while a wave is on (owner, 2026-11-08: the field was covered before the
+  // first horn): one charge at a beat, always into the widest uncovered gap
+  // in his reach. Between waves he waits with his rack stocked.
+  bandsAndBarricades(g, sdt, tms);
+
+  if (!g.paused && g.phase === "combat") {
+    // A foe held by someone no longer on the field — a band that stood down
+    // (the retinue, the gate guard), a trimmed garrison — walks on. A stale
+    // hold never lets go by itself, and the wave could never end (it stalled
+    // the Citadel in the sims).
+    if (g.enemies.some((e) => e.blockedBy)) {
+      const holders = new Set();
+      for (const t of g.towers) {
+        if (t.units) for (const u of t.units) if (u.state !== "dead") holders.add(u.id);
+        if (t.eagle) holders.add(t.eagle.id);
+      }
+      for (const b of g.bands || []) for (const u of b.units) if (u.state !== "dead") holders.add(u.id);
+      for (const e of g.enemies) if (e.blockedBy && !holders.has(e.blockedBy)) { e.blockedBy = null; e.engaged = false; }
+    }
+    g.spawnTimer += sdt * 1000;
+    const justSpawned = new Set();
+    spawnFoes(g, sdt, tms, justSpawned);
+    if (!g.corpses) g.corpses = []; // fresh kills a necromancer may raise
+    // auraCold / auraDrag only say WHICH kind of slow it is, for the picture (fx.js drawStatus: the cold mist or the
+    // dust and drag); the rules read auraSlow alone
+    for (const e of g.enemies) { e.auraSlow = 0; e.auraCold = 0; e.auraDrag = 0; e.bannerSpeed = 0; e.bannerArmor = 0; e.shredAura = 0; }
+    // A Lord Marshal's banner drives everything marching near it: quicker feet
+    // and harder plate for as long as he is on his.
+    for (const b of g.enemies) {
+      if (b.dead || !b.bannerRange || b.silencedUntil > tms) continue;
+      for (const e of g.enemies) {
+        if (e.dead || e.neutral || !within(e.x - b.x, e.y - b.y, b.bannerRange)) continue;
+        e.bannerSpeed = Math.max(e.bannerSpeed, b.bannerSpeedAmt);
+        e.bannerArmor = Math.max(e.bannerArmor, b.bannerArmorAmt);
+      }
+    }
+    for (const t of unitHosts(g)) for (const u of t.units) u.atkBuff = 0;
+    supportAuras(g, sdt, tms);
+    bandSoldiers(g, unitHosts(g));   // the Royal Tattoo's soldiers strike harder
+    // the newer heroes' auras on their soldiers (engine/heroes/<key>.js buffs),
+    // laid after the Support halls have cleared and set atkBuff
+    for (const k in HERO_HOOKS) HERO_HOOKS[k].buffs?.(g, sdt, tms);
+    // Lead to Gold: the transmuter's aura eats armor off everything inside it
+    for (const t of g.towers) {
+      if (t.kind !== "goldworks" || t.branch !== "b" || !fights(t, g)) continue;
+      const st = getStats(t);
+      if (!st.shredAura) continue;
+      for (const e of g.enemies) {
+        if (e.dead) continue;
+        if (Math.hypot(e.x - t.x, e.y - t.y) <= st.auraRange) e.shredAura = Math.max(e.shredAura, st.shredAura);
+      }
+    }
+    // Kingsight: the court's eye rests on the mightiest foe alive, always
+    for (const t of g.towers) {
+      if (t.kind !== "falconry" || !t.branch || !(t.branch + (t.rank4 || "") === "ba") || !isBuilt(t, g)) continue;
+      const st = getStats(t);
+      if (!st.kingsight) continue;
+      let big = null;
+      for (const e of g.enemies) if (!e.dead && (!big || e.hp > big.hp)) big = e;
+      if (big) {
+        big.markUntil = Math.max(big.markUntil, tms + 400);
+        big.markAmp = Math.max(big.markAmp, st.mark);
+        big.markShredAmt = Math.max(big.markShredAmt, st.markShred || 0);
+      }
+      break;
+    }
+    // The Skyknight: one rider, one war-eagle, one enemy of the air at a time.
+    // Gryphon knights answer her in kind: every one in reach breaks off to
+    // lance her (e.airFight holds it in the air at her side, movement below)
+    // and a flight of them can gang up on one bird.
+    for (const e of g.enemies) e.airFight = null;
+    skyknights(g, sdt, tms);
+    // The armed road: any foot on a trap springs it. Foes are bucketed in
+    // 30px cells once, so each trap asks only its own neighbourhood.
+    const egrid = new Map();
+    if (g.traps.length) for (const e of g.enemies) { if (e.dead) continue; const k = ((e.x / 30) | 0) * 1000 + ((e.y / 30) | 0); (egrid.get(k) || egrid.set(k, []).get(k)).push(e); }
+    springTraps(g, sdt, tms, egrid);
+    // A siege ram is a wall across all three lanes: nothing behind it gets
+    // past while it lives. Each frame, work out how far along the road every
+    // foe behind a ram may go (`capDist`). The ram itself sets the limit for
+    // whoever stands nearest it in each lane; once a foe is pressed against
+    // that limit, the next behind it in its lane queues up a body's length
+    // back, so the whole column stacks up in the ram's lee.
+    for (const e of g.enemies) e.capDist = Infinity;
+    for (const w of g.enemies) {
+      if (w.dead || !w.roadBlock) continue;
+      const wall = w.dist - w.roadBlock;
+      // (flyers sail over it and horses ride round it; and the caps are rebuilt every frame, so the
+      // moment the ram dies the whole column is released at its own pace)
+      const behind = g.enemies.filter((e) => !e.dead && e !== w && !e.swimming && !e.flying && !e.mounted && e.dist < w.dist);
+      behind.sort((p, q) => q.dist - p.dist);
+      const front = [wall, wall, wall];
+      for (const e of behind) {
+        const k = e.lane < -LANE_OFF / 2 ? 0 : e.lane > LANE_OFF / 2 ? 2 : 1;
+        const cap = Math.min(front[k], w.dist - w.roadBlock);
+        e.capDist = Math.min(e.capDist, cap);
+        // pressed against the limit: the next one back queues behind it
+        if (e.dist >= cap - 1) front[k] = Math.max(e.dist, cap) - 9;
+      }
+    }
+    for (const w of g.enemies) if (!w.dead && w.crush && !w.swimming) rollOver(g, w, tms);
+    moveFoes(g, sdt, tms);
+    // ---- the castle's own works: bowmen on the walk, ballistae on the drums ----
+    // (none of them shoots a sea monster, `neutral`: owner, 2026-11-18)
+    castleWorks(g, sdt, tms);
+    // ---- deaths with consequences ----
+    // Amalgams come apart into ghouls; plague ghasts burst over the line.
+    // Handled here, just before the fallen leave the array, so a wave can
+    // never be declared clear while its last body still owes children.
+    buryDead(g, sdt, tms);
+    g.enemies = g.enemies.filter((e) => !e.dead);
+
+    for (const t of g.towers) {
+      if (t.kind !== "knight" || !fights(t, g)) continue;
+      syncUnits(t, g);
+      const st = getStats(t);
+      const slots = unitSlots(t);
+      runGarrison(g, t, st, slots, sdt, tms);
+      // Radiant Basilica: holy ground around each living paladin sears nearby foes
+      if (st.sear) {
+        for (const u of t.units) {
+          if (u.state === "dead") continue;
+          for (const e of g.enemies) {
+            if (e.dead) continue;
+            if (within(e.x - u.x, e.y - u.y, 42)) dealDamage(g, e, st.sear * sdt, "magic", false, true, t.id, true);
+          }
+        }
+      }
+    }
+
+
+    // ---- the Powder Works ----
+    // Two men on one platform who do NOT share a trigger: the bombardier lobs
+    // powder at whatever is close while the musketeer takes his own slow,
+    // deliberate shot at something much further out. Both grow on every
+    // path, and each path is a way of working together: the Bombard Yard's
+    // charges crack armor (brittle) and the musket takes the cracked first;
+    // the Long Muskets' musketeer spots, and the charges follow his mark.
+    powderWorks(g, sdt, tms);
+
+    // ---- the River Watch ----
+    // Boats, not battlements. The skiffs row their own river looking for
+    // anything walking the banks, and they can bring a harpoon to stretches
+    // of ground no tower will ever be allowed to stand on. If the water is
+    // quiet they spread out and hold station.
+    riverWatches(g, sdt, tms);
+
+    // ---- the Covert's blades ----
+    // Troops, not a volley. They walk out, take the mark their standing order
+    // names, and cut. Nothing blocks for them and nothing blocks them: the
+    // column walks straight past while the work is done in the grass. Only a
+    // crossbow bolt or grave-rot ever finds one.
+    coverts(g, sdt, tms);
+    resolveStrikes(g, tms);   // the falcons' talons landing
+    fireHalls(g, sdt, tms);
+
+    // ---- rolling logs ----
+    // A log is not a projectile: it never arrives anywhere. It rolls a straight
+    // bearing, crushes what it overlaps ONCE each, and dies at the board edge.
+    rollLogs(g, sdt, tms);
+
+    // ---- aimed halls follow their mark between shots (combat and build alike): each bowman's bow
+    // (t.bowAim[spot]) and the musketeer's gun (t.mDeg) ease toward the led aim point at AIM_RATE
+    // and are drawn at AIM_STEP; with nothing in reach they hold. Only after a hall's first shot,
+    // so it still faces away from the castle until then (muzzles.js).
+    trackAims(g, sdt, tms);
+
+    flyShots(g, sdt, tms);
+    // landed or lost: hand back what each spent shot had reserved
+    for (const p of g.projectiles) if (p.done && p.pend && p.markRef) { p.markRef.incoming -= p.pend; p.pend = 0; }
+    g.projectiles = g.projectiles.filter((p) => !p.done);
+
+    // a fight the sandbox called up between waves (sandboxSpawn) is no wave:
+    // when its foes are gone the build phase simply resumes — no bonus, no
+    // Gold Works payout, no victory
+    if (g.summonFight && !g.spawnQueue.length && g.enemies.length === 0 && g.phase === "combat") {
+      g.summonFight = false;
+      g.corpses = [];
+      g.phase = "build";
+      g.buildUntil = g.time + (SANDBOX ? SANDBOX.buildTime : BUILD_TIME);
+    }
+    clearWave(g, sdt, tms);
   }
 
   // rush mode sounds the horn the moment the build phase opens, banking the
