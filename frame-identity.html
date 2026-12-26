@@ -1,0 +1,63 @@
+<!doctype html>
+<!--
+  Identity lab for whole battles: the REAL engine and draw() with every kind of hall, a hero, the militia, weather and big waves, the
+  dice seeded and every clock (performance.now, Date.now) stepped by hand, so two runs of the same code give the same pixels. It hashes
+  the board's pixels and the game's state at several moments of each case. A speed-up of a painter or of the engine must leave every
+  hash the same. Run by scripts/frame-identity.mjs, one case a page (a case's bakes never leak into another's).
+    /frame-identity.html?case=<n>     window.__out = { name, snaps: [{ t, px, st, foes }], ms }
+-->
+<html><head><meta charset="utf-8" /><title>frame identity</title></head><body><script type="module">
+// name, realm, faction, window [from, to, count], wave to open at, weather, weather clock, sun, lighting, weather effects, hero
+const CASES = [
+  ["millrace golden, light on", "millrace", "greenwood", 18, null, 0, "golden", 1, 0, "wren"],
+  ["warrens late, light off", "warrens", "greenwood", 30, null, 0, "noon", 0, 0, "aldric"],
+  ["ironford storm, all on", "ironford", "iron", 22, { kind: "storm", strength: 1 }, 150, "late", 1, 1, "hale"],
+  ["ironford storm, all off", "ironford", "iron", 24, { kind: "storm", strength: 1 }, 150, "early", 0, 0, "ysolde"],
+  ["bellmarsh blood moon, on", "bellmarsh", "hollow", 20, { kind: "bloodmoon", strength: 1, whole: true }, 90, "noon", 1, 1, "osric"],
+  ["bellmarsh blood moon, off", "bellmarsh", "hollow", 22, { kind: "bloodmoon", strength: 1, whole: true }, 90, "noon", 0, 0, "ysolde"],
+  ["frostwake blizzard, on", "frostwake", "rime", 20, { kind: "blizzard", strength: 1 }, 30, "morning", 1, 1, "aldric"],
+  ["frostwake blizzard, off", "frostwake", "rime", 24, { kind: "blizzard", strength: 1 }, 30, "sunrise", 0, 0, "wren"],
+  ["gullwick fog, off", "gullwick", "greenwood", 14, { kind: "fog", strength: 1 }, 0, "afternoon", 0, 0, "osric"],
+  ["bramblewick fog, on", "bramblewick", "greenwood", 16, { kind: "fog", strength: 0.8 }, 0, "golden", 1, 1, "hale"],
+];
+const q = new URLSearchParams(location.search), C = CASES[+q.get("case") || 0];
+window.__cases = CASES.length;
+const real = performance.now.bind(performance); let clock = 1000;
+performance.now = () => clock; Date.now = () => 1.7e12 + clock;
+let a = 0xC0FFEE; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const run = async () => {
+  const [name, realm, faction, wave, wx, wxClock, sun, light, wfx, hero] = C;
+  const { prefs } = await import("/src/data/prefs.js"); prefs.spellLight = !!light; prefs.weatherFx = !!wfx;
+  const M = await import("/src/data/maps.js"), F = await import("/src/data/factions.js"), W = await import("/src/data/waves.js"), P = await import("/src/engine/path.js");
+  const U = await import("/src/engine/update.js"), A = await import("/src/engine/actions.js"), D = await import("/src/render/draw.js"), X = await import("/src/engine/weather.js"), S = await import("/src/data/sun.js");
+  const { loadHalls } = await import("/src/render/pix/newhalls/index.js"); await loadHalls(); await document.fonts.ready;
+  const { emptyWorks } = await import("/src/data/castle.js");
+  S.setDay(sun); M.selectRealm(realm); F.selectFaction(faction); W.setWaveWindow(null); X.setLevelWeather(wx);
+  const works = { ...emptyWorks() }; for (const k of Object.keys(works)) if (typeof works[k] === "number") works[k] = 3;
+  const g = { run: { kills: 0, goldEarned: 0, towersBuilt: 0, leaks: 0 }, gold: 1e7, lives: 9999, wave, phase: "build", freeplay: true, castle: works, castleRanks: {},
+    towers: [], enemies: [], projectiles: [], effects: [], spawnQueue: [], spawnTimer: 0, speed: 1, paused: false, selectedId: null, buildMode: null, hover: null, time: 0, shake: 0, snapshot: null, grounds: [],
+    cam: { zoom: 1, x: 0, y: 0 }, buildUntil: null, buildMenuOpen: false, victory: false, rush: false, bands: [], militiaCd: 0 };
+  const H = 0.0166, cv = document.createElement("canvas"); cv.width = 1680; cv.height = 1120;
+  const FORMS = [[3, "a", "a"], [3, "b", "b"], [3, "a"], [2], [3, "b", "a"], [3, "a", "b"], [3], [3, "b"], [1]], KINDS = ["riverwatch", "archer", "knight", "wizard", "catapult", "spiker", "support", "gunpowder", "goldworks", "trapsmith", "sunforge", "band", "falconry", "assassin"];
+  const n0 = +q.get("case") || 0; let put = 0;
+  for (let round = 0; round < 2; round++) KINDS.forEach((k, i) => { for (let n = 0; n < 900; n++) { const d = Math.random() * P.TOTAL_LEN * 0.9, [rx, ry] = P.posAt(d), x = rx + (Math.random() - 0.5) * 170, y = ry + (Math.random() - 0.5) * 170, was = g.towers.length;
+    if (!A.buildableAt(g, x, y, k)) continue; A.placeTower(g, k, x, y); if (g.towers.length === was) continue;
+    const t = g.towers[was], [lv, br, r4] = FORMS[(i * 2 + round * 5 + n0) % 9]; t.level = lv; t.branch = br || null; t.rank4 = r4 || null; t.readyAt = 0; t.raised = null; put++; break; } });
+  try { A.fieldHero?.(g, hero); } catch (e) { console.log("hero", e.message); }
+  const hash = (d) => { let h = 0x811c9dc5; for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d[i], 0x01000193); return (h >>> 0).toString(16).padStart(8, "0"); };
+  const state = () => { let s = `${g.gold}|${g.lives}|${g.time}|${g.wave}|${g.phase}|${g.effects.length}|`; const f = (v) => (typeof v === "number" ? v.toString(36) : v);
+    for (const e of g.enemies) s += `${e.id},${e.type},${f(e.x)},${f(e.y)},${f(e.hp)},${f(e.dist)};`; for (const t of g.towers) s += `${t.id},${f(t.cd)},${t.kills | 0},${f(t.dmgOut || 0)};`; for (const p of g.projectiles) s += `${p.kind},${f(p.x)},${f(p.y)};`; for (const b of g.bands) for (const u of b.units) s += `${f(u.x)},${f(u.y)},${f(u.hp)};`;
+    let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return (h >>> 0).toString(16).padStart(8, "0"); };
+  const snaps = [], shot = (t) => { const px = hash(new Uint32Array(cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data.buffer)); snaps.push({ t, px, st: state(), foes: g.enemies.length, fx: g.effects.length }); };
+  const frame = (dt) => { clock += dt * 1000; U.updateGame(g, dt); };
+  const t0 = real();
+  for (let i = 0; i < 40; i++) { frame(H); D.draw(g, cv, { current: null }); } shot("build");
+  A.startWave(g); if (g.weather && wxClock) g.weather.clock = wxClock;
+  // the wave is let run undrawn till its middle, then drawn at 20 frames a second, a hash every second
+  for (let i = 0; i < 60 * (+q.get("skip") || 16); i++) { frame(H); if (g.phase !== "combat") A.startWave(g); }
+  A.callMilitia?.(g, ...P.posAt(P.TOTAL_LEN * 0.6));
+  for (let i = 1; i <= 100; i++) { frame(H); frame(H); frame(H); if (g.phase !== "combat") A.startWave(g); D.draw(g, cv, { current: null }); if (i % 25 === 0) shot(i); }
+  window.__out = { name, put, snaps, ms: Math.round(real() - t0) };
+};
+run().catch((e) => { window.__out = { name: C[0], error: String(e.stack || e) }; });
+</script></body></html>

@@ -985,12 +985,20 @@ Bay filled with the old wood) IS the campaign map. Pending the owner's look on a
   view is fetched) on a canvas the size of the window, 0.2 ms a redraw; nothing is painted at run time, so the old map's
   long first open is gone (mapArt.js and check-map-water.mjs are deleted). Chapters not reached lie under
   thick cloud (`public/map/lands.png` says whose land). Roads: `src/ui/mapRoads.js`. From far out names hide and flags / ribbons grow (`farK`).
+- **Nothing on the map animates in the DOM** (2026-12-26, owner: "World map rn is actually really laggy"): flags, shields, ribbons, stars,
+  wisps and rings were one continent-sized SVG with CSS / SMIL animations inside, so each step of each flag repainted all of it: 9 frames a
+  second AT REST. They are a second canvas the size of the window now (`src/ui/mapMarks.js`, its header has the rules; the walked road is
+  drawn on the land's canvas), under tap targets that draw nothing. The undiscovered land's sums run in a worker (`veilCore.js` the sums,
+  `veilWorker.js`, `mapVeil.js` asks and draws; the same code on the page, in slices, if a worker fails): a coarse picture of the whole
+  continent stands in for a tile on its way. Headless phone, 30 won: rest 9 -> 60 fps, drag 8 -> 55, opening's longest frame 1283 -> 200 ms.
+  Check a change with `scripts/map-identity.mjs` (44 hashes, against the server before), `map-check.mjs` (taps, drags, keys), `map-perf.mjs`,
+  `map-shot.mjs`. Not seen on a phone yet.
 - **Changing the map:** style guide, "The campaign map".
 - **The map opens level by level** (owner, 2026-12-21: "the first mission would clear that area, and then as the player advances
   to the next level, the clouds ( or whatever) clear from the map"): `src/ui/mapVeil.js`. Each level owns a patch (the country
   nearest its stop and road, inside its chapter's land); winning it opens the patch, the next stop has a small clearing, every
-  other stop is hidden (`inSight`). The Citadel's oval is always clear ("that is where the game will start in the story").
-  **The volcano isle stays undiscovered** even with all 60 won (owner, 2026-12-22: "for now"): `UNKNOWN` in mapVeil.js, the
+  other stop is hidden (`inSight`; the sums are in `veilCore.js`). The Citadel's oval is always clear ("that is where the game will start in the story").
+  **The volcano isle stays undiscovered** even with all 60 won (owner, 2026-12-22: "for now"): `UNKNOWN` in veilCore.js, the
   sheet's upper left corner; delete it when its zone comes.
 - **Undiscovered land is the mapmaker's chart** (owner's pick of four, 2026-12-21: "mapmaker is sick"; round 1, brief
   `art/briefs/map-undiscovered.md`, Artifact "Crownguard undiscovered map concepts"): `src/ui/mapChart.js`, a painter
@@ -1114,19 +1122,19 @@ its crown, a one-pixel tinted outline; unearned, the same star sunk into slate (
 `starArtSize` picks the art size (1 art px a CSS px on small icons, 2 on the victory card's big ones);
 StarIcon draws 1.12x its box with negative margins so layouts keep the old footprint. The map's
 marker stars are NOT on the map canvas (its coarse art grid made them blobs: owner, "they look terrible
-in the map"): they are SVG symbols in the map's overlay (CampaignMap.jsx `StarSymbols` / `WaypointStars`,
+in the map"): they are drawn hard-pixelled on the marks' canvas (mapMarks.js; SVG symbols until 2026-12-26,
 15 art px, 6.2 map units wide, 5.7 apart), crisp at every zoom. `starPixels(n, lit, socket)`: an unearned
 star on the level card's parchment is sunk into a parchment ramp (`socket="parch"`), not the dark slate. Concepts (A bevelled, B pillowy, C thick, then B1-B3)
 were drawn from a scratch lab; A was turned down for its dead dark bottom-right point.
 
 **The map's names are ribbons** (owner, 2026-11-26, after options A hung pennants / B oak signboards / C rolled
 scrolls: "I like this! Could we use that for the map level labels?", of A's chapter ribbon): every level's name and every
-chapter's name is the same folded ribbon (CampaignMap.jsx `Ribbon`: cloth edged in gold (red then; Aldric's royal blue since 2026-12-21), both ends tucked under,
-dropped and cut in a V, the band's gold trim carried round each tail and meeting at the V's point (`insetPath`); slate while sealed; `Scroll` and `Banner` size it). The level ribbons' tails (`tail` 5.5) are
+chapter's name is the same folded ribbon (mapMarks.js `ribbon`: cloth edged in gold (red then; Aldric's royal blue since 2026-12-21), both ends tucked under,
+dropped and cut in a V, the band's gold trim carried round each tail and meeting at the V's point (`inset`); slate while sealed; `nameTag` and `title` size it). The level ribbons' tails (`tail` 5.5) are
 held short so no two names touch with every level open (checked by bounding boxes on the real map: 64 labels, no
 overlap; at 7 Brinewick and Ironmouth touched).
 **The chapter titles** (owner, 2026-11-27, from A crested ribbon / B chart cartouche / C chapter colours: "love C, and
-those emblems ... put the emblem above like in A"): CampaignMap.jsx `Banner` is the same `Ribbon` in the chapter's own
+those emblems ... put the emblem above like in A"): mapMarks.js `title` is the same `ribbon` in the chapter's own
 colour (`CHAPTER_COL`, `src/ui/chapterArt.js`: Greenwood green, Iron steel blue, Hollow purple, Rime frost blue), with a
 shield standing on it bearing the chapter's gold sigil (`crestPixels(id, open, "shield")`: oak leaf, barred helm, skull,
 snowflake; a padlock on slate while sealed), and a small "CHAPTER II" under the ribbon (owner: "put the chapter 1 stuff below"). The map keeps its scenery off the whole piece
@@ -1135,11 +1143,10 @@ snowflake; a padlock on slate while sealed), and a small "CHAPTER II" under the 
 shields from 3"): `src/ui/markerArt.js` sculpts them pixel by pixel like the star (lit from the upper left, tinted
 one-pixel line): `flagPixels(style, frame)` (royal blue since 2026-12-21, gold edged, the crown from Aldric's shield, a gold ball on the pole; style 2
 WAVES over `FLAG_FRAMES` 6 frames) and `shieldPixels(style, kind)` (open crown, a sword until 2026-12-21 / boss skull / locked padlock / locked
-boss; style 3 has gold studs). Drawn crisp in the map's SVG overlay (CampaignMap.jsx `MarkerSymbols` /
-`WaypointMarkers`, `FLAG_STYLE` 2, `SHIELD_STYLE` 3), not on the map canvas (it keeps only their ground shadows): the
-flag at the stars' 2.42 art px a unit, the shield at 2.1 to stand as wide as the old one. Each won flag is its own
-small nested `<svg>` whose frame strip slides in CSS `steps()` (an animation inside a shared `<symbol>` may not play
-through `<use>` in WebKit), each at its own point in the ripple. Styles 1 (still) and 3 (spear point, fringe, cord and
+boss; style 3 has gold studs). Drawn crisp on the marks' canvas (mapMarks.js,
+`FLAG_STYLE` 2, `SHIELD_STYLE` 3), not on the land's (it keeps only their ground shadows): the
+flag at the stars' 2.42 art px a unit, the shield at 2.1 to stand as wide as the old one. Each won flag waves
+at its own point in the ripple. Styles 1 (still) and 3 (spear point, fringe, cord and
 tassel) of the flag, 1 of the shield, are drawn and unused. Seen animating in Chromium only, not yet on an iPhone.
 
 ## Tower XP and the hall unlocks (2026-10-05, owner request)

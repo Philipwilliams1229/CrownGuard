@@ -914,8 +914,8 @@ actions.js `buildableAt`).
   (mapVeil.js): soft, lobed, dithered fronts that melt together (never a round blot or a splash of their own), a pale damp tint
   in the chapter's pigment first, the ink showing through until it dries.
 - **The crown's colours:** royal blue #132346 #1f396b #26447e #2f549b #3f6abb with gold, the crown as the charge.
-- **Over it** (CampaignMap.jsx, an SVG in map units): the walked road in gold (a boat's leg in dots), flags, shields, stars,
-  ribbons. A new chapter's ribbon goes in `BANNER_AT`, over sea, clear of the top right corner (the buttons).
+- **Over it** (mapMarks.js, a canvas the size of the window): the walked road in gold (a boat's leg in dots), flags, shields, stars,
+  ribbons, each from a picture baked once. Never an animated SVG or DOM element: one repaints the whole layer at every step. A new chapter's ribbon goes in `BANNER_AT`, over sea, clear of the top right corner (the buttons).
 
 ## The title screen (`src/ui/titleArt.js`)
 
