@@ -1995,6 +1995,9 @@ plate now (`play.mjs` classes `pips` / `wall` / `captain` / `wing`, columns in `
 The Siege Bombardier is in (2026-12-24, above); the Houndmaster is designed, drawn and parked (`art/briefs/iron-new-foes.md`, pictures `art/hordes/iron/pass5/`).
 **The whole campaign replayed with all four chapters in** (2026-12-23, `art/briefs/balance-campaign.md`): 8 ordinary players win 417 of 480 first tries with the five new foes in (Greenwood 112, Rimewater 102, Hollowfen 97, Iron 106 of 120), five careers
 stopped by a level. Saves after each chapter: `scripts/player/saves/after-<chapter>.json`; the preview build starts from them (previewSeed.js asks which chapter; private Artifact "Crownguard Preview: the balance pass, all four chapters", slug 301594df-2f69-4869-b479-43e0f06749e1). Pending the owner's play.
+**Orcs are bruisers, not chaff** (owner, 2026-12-26: "Drop orc spawn by 50 percent. Increase health by 25"): every orc count in `waves-greenwood.js` halved (6619 -> 3314 over the chapter) and `hp` 118 -> 148 (+25%, enemies.js;
+one number for the whole game, so Free Play's orcs are tougher too, their counts there unchanged). Speed, blow and bounty untouched, so the chapter's waves pay ~6% less (the Vale Road, Greenwood 1, ~12%). 8 ordinary players, up to 3 tries, before -> after:
+first tries won 106 -> 103 of 120 (within the dice); Millrace (Greenwood 4) 8 -> 6 of 8, Wolfrun Ford (Greenwood 9) 7 -> 5. `tune.mjs` can scale orc counts back up (GROW): don't `--write` over this. `scripts/player/saves/` and `table.json` not re-made. Pending the owner's play.
 **Halls sold in the last wave** (owner, same day: "block the sell exploit"): that gold can be spent in the battle but never goes to the treasury (actions.js `lastWaveSale`,
 `g.saleGold`, `goldHome`; the victory card says what stayed behind). Selling before the last horn still counts, since the last wave must then be held without the hall.
 

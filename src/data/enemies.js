@@ -73,7 +73,7 @@ export const ENEMIES = {
     note: "Fragile foot-thieves, dangerous only in a party — and a party is what they travel in. The hooded ones run ahead.",
   },
   wolf: { faction: "greenwood", hp: 37, speed: 145, bounty: 6, armor: 0, size: 15, name: "Dire Wolf", atk: 12, atkRate: 650, castleDmg: 1, note: "Extremely fast. Slows and stuns bring it to heel." },
-  orc: { faction: "greenwood", hp: 118, speed: 62, bounty: 10, armor: 0, size: 18, name: "Orc", atk: 22, atkRate: 900, castleDmg: 2, note: "A heavy bruiser with a big pool of health." },
+  orc: { faction: "greenwood", hp: 148, speed: 62, bounty: 10, armor: 0, size: 18, name: "Orc", atk: 22, atkRate: 900, castleDmg: 2, note: "A heavy bruiser with a big pool of health." },
   armored: { faction: "greenwood", hp: 185, speed: 47, bounty: 14, armor: 0.42, size: 17, name: "Ironclad", atk: 18, atkRate: 900, castleDmg: 2, note: "Half of all physical damage bounces off — magic ignores its armor." },
   troll: { faction: "greenwood", hp: 430, speed: 40, bounty: 26, armor: 0.15, regen: 5, size: 21, name: "Troll", atk: 38, atkRate: 1100, castleDmg: 3, note: "Regenerates health and hits knights hard. Burst it down fast." },
   shaman: { faction: "greenwood", hp: 165, speed: 60, bounty: 16, armor: 0, mres: 0.6, size: 16, name: "Goblin Shaman", atk: 8, atkRate: 1000, castleDmg: 2, healPct: 0.1, healCap: 48, healEvery: 3400, healRange: 95, packRange: 95, note: "Rune-warded — most magic fizzles against him. His chant mends every foe walking near him, the big ones most, so he keeps to the trolls and ironclads. Silence the healer first." },
