@@ -1,7 +1,7 @@
 // ============ THE NEWER HEROES' ENGINE HOOKS ============
 // Each hero after Sir Aldric and Wren keeps its engine code in a file of its
 // own here, keyed by its HEROES key; the shared engine calls into it at a few
-// fixed points (Aldric's and Wren's code still lives inline in actions.js and
+// fixed points (Aldric's abilities and Wren's code still live inline in actions.js and
 // update.js). Every hook is optional:
 //
 //   fire(g, b, u, a, id, x, y, tms)  an ability: a = b.st.abil[id] (grown
@@ -33,6 +33,7 @@
 import osric from "./osric.js";
 import hale from "./hale.js";
 import ysolde from "./ysolde.js";
+import aldric from "./aldric.js";
 
-export const HERO_HOOKS = { osric, hale, ysolde };
+export const HERO_HOOKS = { aldric, osric, hale, ysolde };
 export const heroHook = (key) => HERO_HOOKS[key] || null;

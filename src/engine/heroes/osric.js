@@ -10,7 +10,7 @@
 //   `mendRange` — a Knight Hall's or the Covert's men, the militia, the Gate
 //   Guard, his templars and himself — heals `mend` of its max health.
 // - His ward and his call (`world`): a soldier (never a hero) within `mendRange`
-//   of him takes `ward` less of every blow, and a man lying dead there comes
+//   of him mends `soldierRegen` of his max health a second, takes `ward` less of every blow, and a man lying dead there comes
 //   back `rally` sooner. The harm is given back after the blow (soldiers are hurt
 //   in a dozen places), and a blow the ward would have saved him from does not
 //   kill him (`spare`, asked by update.js killUnit).
@@ -80,6 +80,8 @@ const wards = (g, sdt) => {
     const b = brave.has(s) ? null : by(s);
     if (!b) { s.osWard = null; return; }
     if (s.osWard && s.hp < s.osWard.hp) s.hp += (s.osWard.hp - s.hp) * b.st.ward;
+    // and he mends as he stands, in a fight or out of it (no glint: it never stops)
+    if (b.st.soldierRegen && s.hp < s.maxHp) s.hp = Math.min(s.maxHp, s.hp + s.maxHp * b.st.soldierRegen * sdt);
     s.osWard = { hp: s.hp, k: b.st.ward };
   });
   fallen(g, (s) => { const b = by(s); s.osWard = null; if (b && s.respawn > 0) s.respawn = Math.max(1, s.respawn - sdt * 1000 * b.st.rally); });

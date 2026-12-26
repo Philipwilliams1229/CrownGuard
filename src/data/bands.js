@@ -59,9 +59,10 @@ export const MILITIA_STANDS = {
 export const HEROES = {
   aldric: {
     name: "Sir Aldric", title: "the Steadfast", rig: "heroKnight", icon: "",
-    blurb: "A knight of the old order: the toughest man on the field, with the heaviest sword. One blow in three is a shield-bash that stuns, and his Shield Slam breaks every shield round him.",
+    blurb: "A knight of the old order: the toughest man on the field, with the heaviest sword. One blow in three is a shield-bash that stuns, and the soldiers round him strike a quarter harder.",
+    // lead: soldiers (never a hero) within leadRange of him strike that much harder while he stands (engine/heroes/aldric.js)
     // (owner, 2026-12-26, "aldric should have more health and hit harder": hp 560 +84, dmg 26 +5 at 720 ms before)
-    base: { hp: 740, dmg: 45, rate: 1100, range: 60, unitSpeed: 105, respawnMs: 12000, stun: 0.34, stunDur: 900 },
+    base: { hp: 740, dmg: 45, rate: 1100, range: 60, unitSpeed: 105, respawnMs: 12000, stun: 0.34, stunDur: 900, lead: 0.25, leadRange: 90 },
     perLevel: { hp: 112, dmg: 9 },
   },
   wren: {
@@ -69,8 +70,9 @@ export const HEROES = {
     blurb: "The hunter of the band. She shoots fliers first and hits them twice as hard, then healers and casters. Her arrows pierce armor, and whoever she hits takes more from everyone.",
     // the hunter (owner, 2026-12-26; update.js runRangedBand): `hunts` = fliers first, then healers and casters
     // (towers.js coverClass), then the nearest; `flyMult` on fliers; `mark` = every blow lands that much harder on
-    // whoever she has just hit, for `markDur` ms. (Plain damage was 21 +4: a fifth less now.)
-    base: { hp: 180, dmg: 17, rate: 470, range: 155, unitSpeed: 125, respawnMs: 9000, ranged: true, pierce: true, slow: 0.3, slowDur: 1100, hunts: true, flyMult: 2, mark: 0.15, markDur: 1500 },
+    // whoever she has just hit, for `markDur` ms. (Plain damage was 21 +4: a fifth less now; and
+    // she looses every 620 ms, was 470: owner, same day, "slow wrens normal rate of fire down")
+    base: { hp: 180, dmg: 17, rate: 620, range: 155, unitSpeed: 125, respawnMs: 9000, ranged: true, pierce: true, slow: 0.3, slowDur: 1100, hunts: true, flyMult: 2, mark: 0.15, markDur: 1500 },
     perLevel: { hp: 22, dmg: 3.2 },
   },
   ...more("hero"),

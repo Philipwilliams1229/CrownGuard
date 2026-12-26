@@ -10,8 +10,9 @@ export default {
   key: "osric",
   hero: {
     name: "Brother Osric", title: "the Lantern", rig: "heroFriar", icon: "",
-    blurb: "A battle friar with a blessed mace. His blows are holy — wraiths feel them, and the dead take them hardest — and the soldiers round him mend, shrug off a fifth of every blow and are sooner back on their feet.",
-    // The soldiers' friend (owner, 2026-12-26): within `mendRange` of him soldiers (never a hero) take `ward` less
+    blurb: "A battle friar with a blessed mace. His blows are holy — wraiths feel them, and the dead take them hardest — and the soldiers round him mend all the time, even as they fight, shrug off a fifth of every blow and are sooner back on their feet.",
+    // The soldiers' friend (owner, 2026-12-26): within `mendRange` of him soldiers (never a hero) mend `soldierRegen` of max
+    // health every second, fighting or not, on top of `mend` (owner, same day), take `ward` less
     // of every blow, and a man who fell there comes back `rally` sooner (his clock runs 1.6x). (mend was 0.05)
     // smite: his blows land that much again on the undead (engine/heroes/osric.js
     // strike); mend: a share of max health every mendEvery ms to every soldier
@@ -19,7 +20,7 @@ export default {
     // 1-2, no abilities fired): level with Aldric in the Greenwood (gw3) and
     // the early Iron (ir1), ~6% behind at ir2, level or ahead in the Hollow
     // (hl2, hl4; the Lichgate's best post 33 against his 48).
-    base: { hp: 440, dmg: 22, rate: 820, range: 60, unitSpeed: 95, respawnMs: 13000, magic: true, smite: 0.75, mend: 0.08, mendEvery: 3000, mendRange: 70, ward: 0.2, rally: 0.6 },
+    base: { hp: 440, dmg: 22, rate: 820, range: 60, unitSpeed: 95, respawnMs: 13000, magic: true, smite: 0.75, mend: 0.08, mendEvery: 3000, mendRange: 70, soldierRegen: 0.02, ward: 0.2, rally: 0.6 },
     perLevel: { hp: 66, dmg: 4 },
   },
   abilities: [

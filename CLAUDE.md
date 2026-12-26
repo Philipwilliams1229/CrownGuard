@@ -4105,12 +4105,12 @@ the shamans now walking in the thick of the warband).
 
 **Every hero has a role** (2026-12-26, owner: "I want each to have a specific role"; provisional, pending their play; this wins over the older notes below):
 - **Aldric, the wall:** hp 560 +84 -> 740 +112, a blow 26 +5 every 720 ms -> 45 +9 every 1100 (health and damage only: no boss hunting, owner). Shield Slam breaks every blue shield in
-  its ring first. Valiant Charge goes to any spot tapped (`reach` gone; 1.2 s at most).
+  its ring first. Valiant Charge goes to any spot tapped (`reach` gone; 1.2 s at most). Soldiers (never heroes) within 90 of him strike 25% harder while he stands (`lead`, engine/heroes/aldric.js; owner, same day).
 - **Hale, the holder:** holds 5 (was 3); those besides his first strike at half (`fend`). His spin drags foes in (`drag`, hale.js `dragIn`) for less (28 +4, was 40 +6); at 2x / 4x foes in the ring wait for the
   blade. The levy's men hit half as hard.
-- **Osric, the soldiers' friend:** `mend` 5 -> 8%; soldiers (never heroes) within 70 take `ward` 20% less and come back 1.6x sooner. Sanctuary stands up whoever fell in its ring at half health;
+- **Osric, the soldiers' friend:** `mend` 5 -> 8%; soldiers (never heroes) within 70 take `ward` 20% less and come back 1.6x sooner. They also mend 2% of their health every second, fighting or not (`soldierRegen`; owner, same day). Sanctuary stands up whoever fell in its ring at half health;
   no soldier on Consecrate can fall. It works through osric.js `spare`, asked by update.js `killUnit`: a call to `killUnit` may leave the man standing, so check `u.state`.
-- **Wren, the hunter:** `hunts` (update.js `huntRank`): fliers first (x2 damage), then healers / raisers / warders, then the nearest. Plain arrows a fifth weaker; whoever she hits takes 15% more
+- **Wren, the hunter:** `hunts` (update.js `huntRank`): fliers first (x2 damage), then healers / raisers / warders, then the nearest. Plain arrows a fifth weaker, and one every 620 ms, was 470 (owner, same day); whoever she hits takes 15% more
   (`mark`, 1.5 s), Heartseeker's mark 30% for 8 s (`markFoe`: a weaker mark never stretches a stronger).
 - **Ysolde, the storm:** bolts unchanged. **Freeze Blast** (id `storm` kept for saved talents): all within 78 frozen 4 s; bosses, Rime foes and the stun-proof slowed 40% (`e.chillUntil`, which slows even `immSlow`);
   a blue shield keeps it out (owner). **Sunfall** (id `thunder`): 1.5 s of growing a fireball over her staff, then it flies where tapped: 170 +20 a level in 62, then lava 5 s. She falls while charging = the charge is
