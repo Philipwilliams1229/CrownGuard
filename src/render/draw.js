@@ -33,7 +33,6 @@ import { drawTraps, drawTrapBalloons } from "./traps.js";
 import { drawBarricades, drawBarricadeBars } from "./barricade.js";
 import { drawPinnedChains, drawRope } from "./chains.js";
 import { bombMarks, bombsAir } from "./bombs.js";
-import { drawRemains } from "./remains.js";
 import { drawLog } from "./logs.js";
 import { drawHeroUnder, drawHeroFx, heroLights } from "./heroes/index.js";
 
@@ -206,8 +205,6 @@ export function draw(g, canvas, bufRef) {
   drawTraps(ctx, g);
   // the masons' barricades before the Gate Guard
   drawBarricades(ctx, g);
-  // the fallen a necromancer may raise, lying where they fell
-  drawRemains(ctx, g);
 
   // clouds crossing the sun — over the ground, under everything standing on it
   drawCloudShadows(ctx, g.time);

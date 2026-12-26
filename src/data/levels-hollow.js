@@ -43,7 +43,7 @@ export const HOLLOW_LEVELS = [
       {
         id: "abbeymere", name: "Abbeymere", realm: "abbeymere",
         window: { from: 6, to: 21, count: 20, waves: WV.abbeymere, tough: 2.3 }, gold: 550,
-        blurb: "An abbey the fen drowned to the bell-tower. Its mere fills the cloister walks, and the monks walk the road around it, stitched together; cut one down and it comes apart running; the garth in the middle holds one hall, and it sees every lane.",
+        blurb: "An abbey the fen drowned to the bell-tower. Its mere fills the cloister walks, and the monks walk the road around it, stitched together; cut one down and it comes apart running. The necromancers who did the stitching walk behind, and what you fell gets up for them; the garth in the middle holds one hall, and it sees every lane.",
       },
       // ...seven twenty-five-wave levels to hold it...
       {

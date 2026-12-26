@@ -3,18 +3,18 @@
 // actually be"; then "real hordes", and foes that "leave together" so they make sense.) One list a level, one line a
 // wave. The heads are the REAL heads (no swell, no push: what is written is what comes); gaps follow from them (gapOf;
 // "12 orc @400" sets one by hand, in ms). HOW THEY MARCH is written too (`marchOut`, waves.js):
-//   A , B   B follows on behind A. A raiser (necromancer) comes at A's very tail, so there are dead to raise: put him
-//           behind chaff that dies on the way, never first.
+//   A , B   B follows on behind A. A raiser (the Hollowfen's necromancer) comes at A's very tail, so there are dead to raise:
+//           put him behind chaff that dies on the way, never first.
 //   A + B   B walks spread INSIDE A's column: shamans in a company that lives long enough to be mended (trolls,
 //           ironclads, orcs; never loose goblins), slingers hidden behind trolls and plate, a warchief in the goblins his banner speeds and armours.
 //   A > B   B leaves later but FASTER, and overtakes A half way down the road, so both hit the line at once: slow
 //           bodies in front draw the towers' fire while goblins, wolves or bats run through. B must be the faster:
-//           troll 40, necro 44, armored 47, shaman 60, orc 62, hobgoblin 64, slinger 78 (at his company's pace), goblin 82-94, boarrider 108, bat 135, wolf 145.
+//           troll 40, armored 47, shaman 60, orc 62, hobgoblin 64, slinger 78 (at his company's pace), goblin 82-94, boarrider 108, bat 135, wolf 145.
 //   A | B   a lull (LULL ms), then B: the second blow, when the player thinks the wave is over.
 // A boar charge goes in FRONT of its goblins ("20 boarrider, 60 goblin"): it flattens the first knight, they run over him.
 // Rules these were written by:
 //   - a foe the player has not met comes ALONE, or nearly, before it comes in a crowd, and each level teaches at
-//     most one or two: wolf, orc (1), bat (2), boar rider (3), ironclad (4), shaman (5), necromancer (6), troll (7),
+//     most one or two: wolf, orc (1), bat (2), boar rider (3), ironclad (4), shaman (5), troll (7),
 //     warchief (9), slinger (10);
 //   - every level has a character of its own (its heading), and no two waves of a level are the same;
 //   - waves climb in steps of three or four, a hard one and then a breather; the last is the hardest;
@@ -139,28 +139,28 @@ W.foxmere = `
 26 armored + 3 shaman > 20 orc
 24 armored + 4 shaman > 24 orc | 16 boarrider, 104 goblin`;
 
-// 6. Oakmere Hollow: the dead get up. One necromancer, then the night the wood empties.
+// 6. Oakmere Hollow: the night the wood empties. (The necromancers went to the Hollowfen: owner, 2026-12-26.)
 W.gw3 = `
 16 goblin
 5 orc > 7 wolf
 14 wolf, 10 bat
 6 armored > 18 goblin
 12 orc
-42 goblin, 1 necro
+42 goblin
 9 boarrider, 24 wolf
 18 armored + 2 shaman
 104 goblin > 14 bat
 20 armored > 29 orc
 62 wolf | 32 bat > 62 wolf
-212 goblin, 1 necro
+212 goblin
 28 boarrider, 62 goblin
 38 armored + 4 shaman
 74 goblin > 50 bat
 68 orc > 92 wolf
-194 goblin, 1 necro | 20 orc
+194 goblin | 20 orc
 190 wolf, 28 boarrider
 40 armored + 4 shaman > 24 orc
-24 armored + 4 shaman > 26 orc | 174 goblin, 2 necro | 78 wolf`;
+24 armored + 4 shaman > 26 orc | 174 goblin | 78 wolf`;
 
 // 7. Bramblewick: the first trolls, one in the lane at a time, then all of the farm at once.
 W.bramblewick = `
@@ -172,7 +172,7 @@ W.bramblewick = `
 9 orc + 1 shaman
 3 troll > 38 goblin
 11 boarrider
-100 goblin, 1 necro
+100 goblin
 16 armored > 9 orc
 86 wolf
 5 troll + 1 shaman > 17 orc
@@ -180,10 +180,10 @@ W.bramblewick = `
 20 armored + 3 shaman > 25 orc
 22 boarrider, 82 wolf
 10 troll + 3 shaman > 204 goblin
-206 goblin, 1 necro | 24 orc
+206 goblin | 24 orc
 36 bat > 58 wolf
 11 troll + 5 shaman > 44 armored
-8 troll + 3 shaman > 32 armored | 26 boarrider, 232 goblin, 1 necro | 32 orc`;
+8 troll + 3 shaman > 32 armored | 26 boarrider, 232 goblin | 32 orc`;
 
 // 8. The Barrowfields: trolls out of the mounds, their healers walking with them. The Troll Warlord last.
 W.gw4 = `
@@ -201,14 +201,14 @@ W.gw4 = `
 50 bat > 58 wolf
 32 armored + 6 shaman > 47 orc
 12 troll > 118 goblin
-172 goblin, 1 necro | 78 wolf
+172 goblin | 78 wolf
 52 boarrider, 26 orc
 18 troll + 6 shaman > 36 armored
 112 wolf | 32 bat > 112 wolf
 70 armored > 39 orc
 20 troll + 6 shaman > 192 goblin
 92 goblin > 54 bat
-248 goblin, 1 necro | 30 boarrider
+248 goblin | 30 boarrider
 48 armored + 7 shaman > 48 orc
 26 troll + 10 shaman > 30 orc
 7 troll + 4 shaman > 26 orc | 236 goblin > 96 wolf`;
@@ -229,7 +229,7 @@ W.wolfrun = `
 84 goblin + 1 hobgoblin > 62 wolf
 46 armored + 2 shaman
 34 bat > 44 wolf
-194 goblin, 1 necro | 39 orc
+194 goblin | 39 orc
 30 boarrider, 88 wolf
 12 troll + 5 shaman > 38 armored
 47 orc > 130 goblin + 1 hobgoblin
@@ -237,7 +237,7 @@ W.wolfrun = `
 66 goblin > 36 bat
 46 armored + 3 shaman > 26 orc
 20 troll > 238 wolf
-274 goblin, 1 necro | 30 boarrider
+274 goblin | 30 boarrider
 40 armored > 49 orc | 170 goblin + 2 hobgoblin
 8 troll + 3 shaman > 25 orc | 170 goblin + 1 hobgoblin > 192 wolf`;
 
@@ -261,7 +261,7 @@ W.thistlecrag = `
 44 boarrider, 106 goblin
 20 troll + 6 shaman > 23 orc
 86 armored + 24 slinger > 34 orc
-230 goblin, 1 necro | 80 wolf
+230 goblin | 80 wolf
 22 troll + 3 shaman > 46 orc
 32 bat > 54 wolf
 52 armored > 98 goblin + 1 hobgoblin
@@ -269,33 +269,33 @@ W.thistlecrag = `
 22 troll + 4 shaman > 42 armored
 12 troll + 5 shaman + 16 slinger > 44 armored | 32 orc > 232 goblin | 98 wolf`;
 
-// 11. The Kingstones: necromancers at the old stones. What falls comes round again.
+// 11. The Kingstones: the horde at the old stones, every kind of it, twice round the ring.
 W.kingstones = `
 30 goblin
 9 orc > 14 wolf
-40 goblin, 1 necro
+40 goblin
 18 armored > 9 orc
 28 bat > 36 wolf
 8 troll > 72 goblin
-168 goblin, 1 necro
+168 goblin
 24 armored + 2 shaman > 33 orc
 34 boarrider, 70 goblin
 34 bat > 170 wolf
-61 orc + 16 slinger, 1 necro
+61 orc + 16 slinger
 240 goblin + 1 hobgoblin
 62 armored + 6 shaman
 18 troll + 20 slinger > 128 goblin
-226 goblin, 1 necro | 84 wolf
+226 goblin | 84 wolf
 80 goblin > 68 bat
 60 boarrider, 38 orc
-84 armored, 1 necro | 29 orc
+84 armored | 29 orc
 140 wolf | 140 wolf, 42 boarrider
 20 troll + 6 shaman > 48 orc
-338 goblin, 2 necro
+338 goblin
 52 bat > 66 wolf
 74 armored + 26 slinger > 53 orc | 88 goblin + 1 hobgoblin
-240 goblin, 1 necro | 26 troll
-6 troll + 4 shaman > 30 armored | 264 goblin, 2 necro | 33 orc > 114 wolf`;
+240 goblin | 26 troll
+6 troll + 4 shaman > 30 armored | 264 goblin | 33 orc > 114 wolf`;
 
 // 12. Ravenscar: the ravens' ridge. The sky thickens a flight at a time.
 W.ravenscar = `
@@ -309,7 +309,7 @@ W.ravenscar = `
 11 armored > 19 orc
 50 wolf | 48 bat
 24 boarrider, 64 goblin
-264 goblin, 1 necro
+264 goblin
 66 goblin > 64 bat
 32 armored > 26 orc
 12 troll + 16 slinger > 50 bat
@@ -338,7 +338,7 @@ W.blackbriar = `
 146 goblin + 1 hobgoblin
 32 boarrider, 62 wolf
 28 armored + 2 shaman > 31 orc
-262 goblin, 1 necro
+262 goblin
 11 troll + 16 slinger > 116 goblin
 26 bat > 50 wolf
 40 orc > 160 goblin + 1 hobgoblin
@@ -346,12 +346,12 @@ W.blackbriar = `
 178 goblin | 178 goblin
 16 troll + 22 slinger > 38 armored
 126 wolf | 112 wolf, 44 boarrider
-320 goblin + 2 hobgoblin, 1 necro
+320 goblin + 2 hobgoblin
 88 goblin > 32 bat
 52 armored + 5 shaman > 49 orc
 390 goblin + 1 hobgoblin
 24 troll + 4 shaman > 34 orc
-11 troll + 4 shaman > 28 armored | 348 goblin, 1 necro | 26 orc > 98 wolf`;
+11 troll + 4 shaman > 28 armored | 348 goblin | 26 orc > 98 wolf`;
 
 // 14. Cinderholt: the whole horde takes its turn. Riders first; everything at the end.
 W.cinderholt = `
@@ -365,54 +365,54 @@ W.cinderholt = `
 33 orc > 110 goblin + 1 hobgoblin
 290 wolf
 50 armored + 3 shaman > 39 orc
-346 goblin, 1 necro
+346 goblin
 82 boarrider, 192 goblin
 22 troll + 28 slinger > 64 armored
 26 bat > 52 wolf
 25 orc > 320 goblin + 1 hobgoblin
-102 orc + 8 shaman, 1 necro
+102 orc + 8 shaman
 112 boarrider, 224 wolf
 98 armored + 3 shaman > 190 goblin
 26 bat > 236 wolf
 26 troll + 7 shaman > 66 orc
-402 goblin, 2 necro
+402 goblin
 20 bat > 56 wolf, 7 boarrider
 62 armored + 28 slinger > 52 orc | 248 goblin + 2 hobgoblin
 16 troll > 78 boarrider | 312 wolf
-5 troll + 2 shaman > 20 armored | 20 boarrider, 226 goblin + 1 hobgoblin, 2 necro | 18 orc > 28 bat > 104 wolf`;
+5 troll + 2 shaman > 20 armored | 20 boarrider, 226 goblin + 1 hobgoblin | 18 orc > 28 bat > 104 wolf`;
 
 // 15. The Goblin Warrens: thirty waves at the mouth of the burrow. The dead rise, and the dragon is home.
 W.gw5 = `
 48 goblin
 12 orc > 20 goblin
 9 bat > 40 wolf
-90 goblin, 1 necro
+90 goblin
 28 armored > 14 orc
 9 troll + 12 slinger > 74 goblin
 42 boarrider, 138 goblin
 38 bat > 44 wolf
 344 goblin + 1 hobgoblin
 52 armored + 3 shaman > 56 orc
-260 goblin, 1 necro | 94 wolf
+260 goblin | 94 wolf
 26 troll + 8 shaman
 162 wolf | 162 wolf, 40 boarrider
 76 goblin > 42 bat
-78 armored > 86 orc, 1 necro
+78 armored > 86 orc
 378 goblin + 2 hobgoblin
 140 boarrider, 73 orc
 28 troll + 5 shaman + 30 slinger > 88 armored
-394 goblin, 2 necro
+394 goblin
 48 bat > 268 wolf
 68 armored + 4 shaman > 66 orc
 112 goblin > 50 bat
-26 troll > 388 goblin, 1 necro
+26 troll > 388 goblin
 82 armored + 34 slinger > 87 orc | 162 goblin + 2 hobgoblin
 76 boarrider, 350 wolf
-214 goblin, 1 necro | 214 goblin, 1 necro
+214 goblin | 214 goblin
 24 troll + 4 shaman + 28 slinger > 70 armored
 42 bat > 80 wolf | 14 boarrider
-304 goblin + 2 hobgoblin, 2 necro | 42 armored > 47 orc
-6 troll + 3 shaman > 30 armored | 270 goblin + 1 hobgoblin, 2 necro | 28 orc > 24 bat > 110 wolf`;
+304 goblin + 2 hobgoblin | 42 armored > 47 orc
+6 troll + 3 shaman > 30 armored | 270 goblin + 1 hobgoblin | 28 orc > 24 bat > 110 wolf`;
 
 export { partsOf, lineOf, readWave, readWaves, gapOf } from "./wave-lines.js";
 export const GREENWOOD_TEXT = W;

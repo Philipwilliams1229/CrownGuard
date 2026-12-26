@@ -331,14 +331,6 @@ const launchSkiffs = (g, t, st) => {
 // road points every 7px, for the trapsmith's bench (rebuilt when the road changes)
 let ROAD7 = null;
 
-// When a wave is cleared the bones left on the road dissolve (render/remains.js
-// thins them out over fadeMs); they are gone from g.corpses once `until` passes.
-const CORPSE_DISSOLVE_MS = 1800;
-const dissolveCorpses = (g, tms) => {
-  if (!g.corpses) return;
-  for (const c of g.corpses) if (c.until === Infinity) { c.fadeAt = tms; c.fadeMs = CORPSE_DISSOLVE_MS; c.until = tms + CORPSE_DISSOLVE_MS; }
-};
-
 // A rolling log loses weight to every foe it crushes (update.js, logs).
 // a log's blow falls 10% a body it rolls over, never under LOG_FLOOR of its
 // weight (0.4 until 2026-11-10); each body also costs it `logDrag` of its
@@ -2243,8 +2235,7 @@ export function updateGame(g, dt) {
           // they get up round him, in your knights' faces, while he walks on
           const near = [];
           for (const c of g.corpses) {
-            // only this wave's dead, and none already dissolving
-            if (c.until !== Infinity || c.wave !== g.wave) continue;
+            if (c.wave !== g.wave) continue;   // only this wave's dead
             const d = Math.abs(c.dist - e.dist);   // counted ALONG THE ROAD, ahead or behind
             if (d <= NECRO_REACH) near.push([d, c]);
           }
@@ -3737,7 +3728,7 @@ export function updateGame(g, dt) {
     // Gold Works payout, no victory
     if (g.summonFight && !g.spawnQueue.length && g.enemies.length === 0 && g.phase === "combat") {
       g.summonFight = false;
-      dissolveCorpses(g, tms);
+      g.corpses = [];
       g.phase = "build";
       g.buildUntil = g.time + (SANDBOX ? SANDBOX.buildTime : BUILD_TIME);
     }
@@ -3745,7 +3736,7 @@ export function updateGame(g, dt) {
       g.gold += waveBonus(g.wave);
       // the hero learns from every wave the realm lives through, alive or not
       sfx.play("waveClear");
-      dissolveCorpses(g, tms);   // the fallen crumble away: the next wave's necromancer starts with none
+      g.corpses = [];   // the fallen are forgotten: the next wave's necromancer starts with none
       if (g.run) g.run.goldEarned += waveBonus(g.wave);
       // every kind of hall that stood through the wave learns a little from it
       for (const k of new Set(g.towers.map((t) => t.kind))) addTowerXp(g, k, DUTY_XP);
@@ -3816,7 +3807,6 @@ export function updateGame(g, dt) {
     // the storm's rain puts burning ground out faster (weather.js WX.burnOut)
     if (WX.burnOut > 1) for (const gr of g.grounds) if (gr.kind === "lava" || gr.kind === "fire") gr.until -= sdt * 1000 * (WX.burnOut - 1);
     g.grounds = g.grounds.filter((gr) => gr.until > tms);
-    if (g.corpses) g.corpses = g.corpses.filter((c) => c.until > tms);
     if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 30);
   }
 }

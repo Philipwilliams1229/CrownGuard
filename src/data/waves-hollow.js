@@ -1,10 +1,10 @@
 // ============ THE HOLLOWFEN'S WAVES, WRITTEN BY HAND ============
 // The chapter of the FLOOD (owner: "this should be the flood of enemies chapter"). The language (`,` `+` `>` `|`) and the
 // rules of a good wave are at the top of waves-greenwood.js; these are the Hollow Court's own (2026-12-22):
-//   - speeds: amalgam 36, crypt 40, gravecaller 55 (with his company, 13% slower), bonearcher 68, skeleton 70, wight 75,
+//   - speeds: amalgam 36, crypt 40, necro 44, gravecaller 55 (with his company, 13% slower), bonearcher 68, skeleton 70, wight 75,
 //     ghast 84, wraith 98, ghoul 138. So nearly everything can be overtaken by ghouls, and ghasts by wraiths.
 //   - each foe is taught once: Risen and Ghouls (1), Barrow Archer and Bonesetter (2), Wraith (3), Gravecaller (4), Crypt Warden (5), Plague
-//     Ghast (6), Grave Amalgam (7), the Head Necromancer (8), Keening Widow (9), Barrow Wight (10).
+//     Ghast (6), Grave Amalgam and Necromancer (7), the Head Necromancer (8), Keening Widow (9), Barrow Wight (10).
 //   - BELLS go INSIDE a flood (`90 skeleton + 1 gravecaller`): the halls spend themselves on what walks in front of him, the
 //     more so since he tolls up ten more. Never two callers close together before the Cairnfields.
 //   - ARCHERS go inside bones or behind sarcophagus lids (`8 crypt + 14 bonearcher`), never in front.
@@ -17,6 +17,9 @@
 //     AFTER it, and the ghoul waves (which gain least by it) before it or as its breathers.
 //   - the BONESETTER goes inside a big flood of bones (`172 skeleton + 1 bonesetter`): what steel fells within 85 of him gets up
 //     again, moon or no moon. One a wave until the Cairnfields, two after; no caller in his column before the Dead Weir.
+//   - the NECROMANCER (from the Greenwood, owner 2026-12-26) comes at the tail of bones, archers or ghouls (`394 skeleton, 1 necro`):
+//     he raises the Risen, Ghouls and Barrow Archers of the wave, five at a time. Never with a caller or a Bonesetter in the
+//     same column; one a wave until the Cairnfields, two after.
 //   - the KEENING WIDOW goes inside what the line will be holding, with something fast behind (`10 crypt + 1 widow > 134
 //     ghoul`): her wail opens the line just as they come up. One a wave, two on the last two levels.
 //   - the last wave is the hardest, and brings what the level was about.
@@ -163,7 +166,7 @@ W.lanternfen = `
 308 skeleton + 1 gravecaller
 224 skeleton > 20 ghast | 184 skeleton + 24 bonearcher + 1 gravecaller > 5 wraith`;
 
-// 7. Abbeymere: the stitched dead. An amalgam is a wall that turns into ghouls.
+// 7. Abbeymere: the stitched dead, and who stitched them. An amalgam is a wall that turns into ghouls; the first necromancers.
 W.abbeymere = `
 36 skeleton
 22 ghoul
@@ -173,17 +176,17 @@ W.abbeymere = `
 2 amalgam > 60 skeleton + 1 bonesetter
 76 ghoul
 120 skeleton + 1 gravecaller
-6 crypt + 22 bonearcher
+6 crypt + 22 bonearcher, 1 necro
 5 amalgam > 88 ghoul
 166 skeleton + 1 bonesetter > 3 wraith
 18 ghast | 138 ghoul
-394 skeleton + 1 bonesetter
+394 skeleton, 1 necro
 6 amalgam > 156 skeleton + 1 gravecaller
 266 ghoul
-11 crypt + 24 bonearcher > 104 skeleton
+11 crypt + 24 bonearcher > 104 skeleton, 1 necro
 234 skeleton + 1 gravecaller > 18 ghast
 4 amalgam > 4 wraith | 88 ghoul
-416 skeleton + 24 bonearcher
+416 skeleton + 24 bonearcher, 1 necro
 4 amalgam > 128 skeleton + 1 gravecaller > 70 ghoul | 7 crypt > 116 skeleton`;
 
 // 8. Wightwood: the rot, and the bone priest. Everything taught so far, then the Head Necromancer with his guard.
@@ -193,21 +196,21 @@ W.hl3 = `
 7 ghast, 34 skeleton
 76 skeleton + 11 bonearcher
 88 skeleton + 1 gravecaller
-5 crypt > 66 skeleton
+5 crypt > 66 skeleton, 1 necro
 110 ghoul
 148 skeleton + 1 bonesetter > 12 ghast
 2 amalgam > 90 skeleton
 206 skeleton + 1 gravecaller
 3 wraith, 138 ghoul
 130 skeleton + 34 bonearcher > 74 ghoul
-24 ghast | 112 skeleton
+24 ghast | 112 skeleton, 1 necro
 298 skeleton + 1 gravecaller
 10 crypt > 166 skeleton + 1 bonesetter
 278 ghoul
 5 amalgam > 18 ghast | 148 skeleton
 224 skeleton + 38 bonearcher + 1 gravecaller
 18 ghast > 4 wraith | 176 skeleton
-390 skeleton + 1 bonesetter
+390 skeleton, 1 necro
 12 crypt + 32 bonearcher > 142 ghoul
 164 skeleton > 26 ghast | 164 skeleton > 90 ghoul
 6 amalgam > 206 skeleton + 1 gravecaller
@@ -226,14 +229,14 @@ W.drownholm = `
 7 crypt + 14 bonearcher
 164 skeleton + 1 widow > 10 ghast
 12 crypt
-3 wraith | 176 skeleton
+3 wraith | 176 skeleton, 1 necro
 10 crypt + 1 widow > 134 ghoul
 166 skeleton + 1 gravecaller | 112 skeleton
-18 crypt + 1 widow > 142 skeleton
+18 crypt + 1 widow > 142 skeleton, 1 necro
 248 ghoul
 220 skeleton + 42 bonearcher + 1 bonesetter
 14 crypt + 22 bonearcher > 148 ghoul
-18 ghast > 4 wraith | 160 skeleton
+18 ghast > 4 wraith | 160 skeleton, 1 necro
 318 skeleton + 1 gravecaller
 5 amalgam > 14 crypt | 148 ghoul
 272 skeleton + 1 widow > 136 ghoul
@@ -250,21 +253,21 @@ W.barrowdowns = `
 6 crypt > 44 skeleton
 110 skeleton + 1 gravecaller
 94 ghoul
-16 ghast, 90 skeleton
+16 ghast, 90 skeleton, 1 necro
 1 wight, 130 skeleton
 254 skeleton + 1 widow > 92 ghoul
 10 crypt + 30 bonearcher
 208 skeleton + 1 gravecaller > 3 wraith
 274 ghoul
 1 wight | 202 skeleton > 16 ghast
-416 skeleton + 1 bonesetter
+416 skeleton, 1 necro
 12 crypt + 1 widow > 166 ghoul
 306 skeleton + 48 bonearcher + 1 gravecaller
 1 wight, 3 wraith | 126 ghoul
 8 amalgam > 266 skeleton + 1 bonesetter
 348 ghoul
 382 skeleton + 1 gravecaller > 20 ghast
-2 wight | 16 crypt > 144 skeleton
+2 wight | 16 crypt > 144 skeleton, 1 necro
 436 skeleton + 32 bonearcher + 1 widow
 146 ghoul | 146 ghoul
 5 amalgam > 130 skeleton + 1 gravecaller > 3 wraith
@@ -277,7 +280,7 @@ W.hl4 = `
 38 ghoul
 94 skeleton + 16 bonearcher
 86 skeleton + 1 gravecaller
-6 crypt > 60 skeleton
+6 crypt > 60 skeleton, 1 necro
 116 ghoul
 176 skeleton + 2 gravecaller
 190 skeleton + 1 widow > 20 ghast
@@ -288,11 +291,11 @@ W.hl4 = `
 402 skeleton + 2 gravecaller
 16 crypt + 1 widow > 190 ghoul
 358 skeleton + 58 bonearcher + 2 bonesetter
-1 wight, 3 wraith | 188 skeleton
+1 wight, 3 wraith | 188 skeleton, 1 necro
 204 skeleton + 2 gravecaller > 22 ghast
 286 ghoul
 9 crypt > 122 skeleton + 2 gravecaller
-474 skeleton + 2 bonesetter
+474 skeleton, 2 necro
 7 amalgam > 164 ghoul | 164 skeleton + 1 gravecaller
 188 skeleton + 30 bonearcher + 2 gravecaller
 4 wraith > 114 ghoul | 134 skeleton + 1 widow
@@ -307,13 +310,13 @@ W.reedmaze = `
 3 amalgam > 60 skeleton
 102 skeleton + 1 gravecaller
 112 ghoul
-14 ghast | 96 skeleton
+14 ghast | 96 skeleton, 1 necro
 5 amalgam > 90 ghoul
 224 skeleton + 1 widow > 3 wraith
 10 crypt + 24 bonearcher
 178 skeleton + 1 gravecaller > 108 ghoul
 11 amalgam
-410 skeleton + 2 bonesetter
+410 skeleton, 2 necro
 7 amalgam > 166 skeleton + 1 gravecaller
 304 ghoul
 11 crypt + 1 widow > 160 skeleton > 12 ghast
@@ -342,9 +345,9 @@ W.lichgate = `
 7 amalgam > 170 ghoul
 262 skeleton + 1 gravecaller
 224 ghoul | 224 ghoul
-456 skeleton + 2 bonesetter
+456 skeleton, 2 necro
 16 crypt + 30 bonearcher + 1 widow > 228 ghoul
-1 wight, 3 wraith | 142 skeleton
+1 wight, 3 wraith | 142 skeleton, 1 necro
 432 ghoul
 248 skeleton + 1 gravecaller > 30 ghast
 10 amalgam > 232 ghoul
@@ -363,7 +366,7 @@ W.deadweir = `
 16 ghast, 78 skeleton
 86 ghoul
 4 amalgam > 84 skeleton + 1 bonesetter
-3 wraith | 124 skeleton
+3 wraith | 124 skeleton, 1 necro
 184 skeleton + 1 gravecaller > 100 ghoul
 16 crypt + 1 widow > 154 skeleton
 350 skeleton + 40 bonearcher + 1 bonesetter
@@ -373,12 +376,12 @@ W.deadweir = `
 306 ghoul
 14 crypt + 28 bonearcher + 1 widow > 114 ghoul
 10 amalgam > 204 skeleton + 1 gravecaller
-490 skeleton + 2 bonesetter
+490 skeleton, 2 necro
 2 wight | 120 skeleton > 16 ghast
 4 wraith > 220 ghoul
 12 crypt > 150 skeleton + 1 gravecaller
 424 skeleton + 42 bonearcher + 2 widow
-8 amalgam > 132 ghoul | 122 skeleton
+8 amalgam > 132 ghoul | 122 skeleton, 1 necro
 168 skeleton + 2 gravecaller > 18 ghast | 90 ghoul
 9 crypt + 18 bonearcher + 1 widow > 120 skeleton | 4 amalgam > 116 skeleton + 1 gravecaller > 64 ghoul | 1 wight, 60 skeleton`;
 
@@ -393,13 +396,13 @@ W.hl5 = `
 16 ghast | 138 skeleton
 4 amalgam > 102 skeleton + 1 bonesetter
 168 skeleton + 1 gravecaller > 76 ghoul
-3 wraith | 198 skeleton
+3 wraith | 198 skeleton, 1 necro
 326 skeleton + 30 bonearcher + 1 bonesetter
 308 ghoul
 14 crypt + 1 widow > 164 skeleton + 1 gravecaller
 1 wight | 246 skeleton
 28 ghast > 5 wraith | 172 ghoul
-456 skeleton + 2 bonesetter
+456 skeleton, 2 necro
 11 amalgam > 236 ghoul
 326 skeleton + 2 gravecaller
 22 crypt + 44 bonearcher + 1 widow > 220 skeleton
@@ -410,10 +413,10 @@ W.hl5 = `
 8 amalgam > 142 skeleton + 1 gravecaller > 94 ghoul
 216 ghoul | 216 ghoul
 13 crypt > 160 skeleton + 2 gravecaller
-20 ghast > 5 wraith | 178 skeleton
+20 ghast > 5 wraith | 178 skeleton, 2 necro
 318 skeleton + 22 bonearcher + 2 widow
 9 amalgam > 208 ghoul | 2 wight
-9 crypt + 18 bonearcher + 1 widow > 150 skeleton + 1 gravecaller | 5 amalgam > 130 ghoul | 2 wight, 150 skeleton > 16 ghast`;
+9 crypt + 18 bonearcher + 1 widow > 150 skeleton + 1 gravecaller | 5 amalgam > 130 ghoul, 1 necro | 2 wight, 150 skeleton > 16 ghast`;
 
 // what a head pays, as a share of its bounty's usual worth in a crowd (wave-lines.js payOf): keeps a level's purse where the old
 // random waves had it, though half as many again march (more would only make the player too rich, here and in the Iron Marches)
