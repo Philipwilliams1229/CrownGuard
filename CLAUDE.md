@@ -4101,6 +4101,11 @@ the shamans now walking in the thick of the warband).
 
 ## The newer heroes (2026-10-02, owner's picks)
 
+**Measuring the heroes** (2026-12-26, owner: "I want each to have a specific role"; stats and role ideas given in chat, nothing
+changed yet, awaiting their picks): `node scripts/bench-hero.mjs` (one hero alone against a steady stream: damage, foes held, falls;
+`--alone` without followers, `--quiet-hands` without abilities) and `node scripts/player/heroes.mjs <saves.json> <level ...>`
+(ordinary players on a real level with each hero and with none, talents made equal; ~3 min a level, noisy at 8 runs).
+
 **Melee heroes reach like knights** (owner, 2026-12-12: they crossed the road to fight foes on another
 stretch): Aldric 100, Hale 95, Osric 90 -> `range` 60 (a Knight Hall's), and the squires, templars and
 watchmen 80 -> 60 (they share the hero's post). runMelee seizes within range x 0.92 of the post. Sims,

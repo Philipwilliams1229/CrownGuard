@@ -101,7 +101,8 @@ export function playLevel(id, genes, seed = 1, opts = {}) {
   const heroes = !want ? [G.hero] : want.with ? uniq([G.hero, want.with, ...all], want.n || 2) : uniq([G.hero, ...(G.band || []), ...all], want);
   const [gx, gy] = Path.PTS.at(-1);
   heroes.forEach((k, i) => {
-    const b = A.fieldHero(g, k, 1, gx - 70 - 34 * i, gy + (gy > 280 ? -50 : 50), heroRecord(prof, k).talents);
+    const b = HEROES[k] && A.fieldHero(g, k, 1, gx - 70 - 34 * i, gy + (gy > 280 ? -50 : 50), heroRecord(prof, k).talents);
+    if (!b) return;   // (`hero: "none"`: the level without a hero, to see what one is worth)
     const [x, y] = Path.posAt(Math.max(60, Math.min(LEN - 90, zoneAt + (G.heroOff + (HEROES[k].base.ranged ? 26 : 0) + 34 * i))));
     b.rally = { x, y }; b.post = { x, y };
   });
