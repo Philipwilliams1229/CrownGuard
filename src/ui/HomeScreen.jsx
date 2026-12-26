@@ -59,9 +59,10 @@ export default function HomeScreen({ progress, profile, setProfile, resume, onCo
       if (!c) return;
       c.getContext("2d").drawImage(v, 0, 0);
       setShown(true);
-      warm = setTimeout(warmMap, 600);
+      warm = setTimeout(() => warmMap(progress), 600);
     });
     return () => { stop(); clearTimeout(warm); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // The crown's people on the road (titleCrowd.js), on a canvas laid exactly

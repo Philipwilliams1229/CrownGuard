@@ -8,10 +8,10 @@
 // is CampaignMap.jsx. Nothing here is painted at run time, so the map opens at once.
 
 import { LEVELS as ALL_LEVELS } from "../data/campaign.js";
-import { drawVeil, warmVeil, dropVeil, readyPatch } from "./mapVeil.js";
-import chart, { drawRose } from "./mapChart.js";
+import { drawVeil, warmVeil, dropVeil, readyPatch, onVeil, veilBusy } from "./mapVeil.js";
+import { drawRose } from "./mapChart.js";
 import { ROAD_LINES } from "./mapRoads.js";
-import { hash } from "../render/paint.js";
+import { release } from "../render/release.js";
 import { canvasFont, typeEpoch } from "./fonts.js";
 
 export const MAP = { x: 0, y: 0, w: 1520, h: 1430 };
@@ -26,6 +26,7 @@ const TILES = new Map();   // key -> { im, ok, at }
 let tick = 0;
 const WAIT = new Set();    // the open maps, told when a picture lands
 const landed = () => WAIT.forEach((f) => f());
+onVeil(landed);
 function tile(px, c, r) {
   const key = `${px}/${c}_${r}`;
   let t = TILES.get(key);
@@ -51,7 +52,8 @@ const trim = () => {
 };
 const coarse = () => { const out = []; for (let r = 0; r < Math.ceil(MAP.h / TILE); r++) for (let c = 0; c < Math.ceil(MAP.w / TILE); c++) out.push(tile(1, c, r)); return out; };
 // the title screen asks for the coarse picture (a few hundred kB) so the map opens at once
-export function warmMap() { coarse(); lands(); }
+let WARM = null;   // (the campaign, so the undiscovered land is ready too)
+export function warmMap(progress = null) { WARM = progress; coarse(); if (lands().px && WARM) warmVeil(LANDS.px, WARM); }
 
 // ---- the land not discovered yet (mapVeil.js knows what is hidden; mapChart.js draws it) ----
 let LANDS = null;
@@ -64,7 +66,7 @@ function lands() {
     const d = c.getImageData(0, 0, w, h).data, px = new Uint8Array(w * h);
     for (let i = 0; i < px.length; i++) px[i] = d[i * 4];
     Object.assign(LANDS, { w, h, px, im: null }); landed();
-    setTimeout(() => warmVeil(px, chart), 60);
+    warmVeil(px, WARM);
   };
   LANDS.im.onerror = () => { LANDS = null; };
   LANDS.im.src = url("lands.png");
@@ -72,7 +74,7 @@ function lands() {
 }
 // a level was just won: its patch's painting is made ready behind the victory card, at the sharpness the map was last seen at
 let LAST_PX = 0;
-export function readyWin(id, progress) { const L = lands(); if (LAST_PX && L?.px) readyPatch(id, L.px, progress, chart, LAST_PX); }
+export function readyWin(id, progress) { const L = lands(); if (LAST_PX && L?.px) readyPatch(id, L.px, progress, LAST_PX); }
 
 // ---- the window onto it ----
 // makeLand(canvas, again): `draw(view, cam, progress, opening)` paints (opening { id, ms }: the patch of a level just won, being painted in: mapVeil.js); `again()` is called when a picture lands and a redraw would show more.
@@ -80,9 +82,11 @@ export function makeLand(canvas, again) {
   const g = canvas.getContext("2d", { alpha: false });
   WAIT.add(again);
   return {
-    stop() { WAIT.delete(again); if (!WAIT.size) dropVeil(chart); },
+    busy: veilBusy,   // pictures of the undiscovered land still to come (scripts/map-identity.mjs waits for them)
+    stop() { WAIT.delete(again); release(canvas); if (!WAIT.size) dropVeil(); },
     // true once there is something to see
-    draw(v, cam, progress, opening = null) {
+    // `over(g, at)`: what lies on the land and stands as still as it does (the walked road: mapMarks.js drawRoads)
+    draw(v, cam, progress, opening = null, over = null) {
       const dpr = Math.min(3, window.devicePixelRatio || 1), cw = Math.round(v.w * dpr), chh = Math.round(v.h * dpr);
       if (canvas.width !== cw || canvas.height !== chh) { canvas.width = cw; canvas.height = chh; }
       tick++;
@@ -128,10 +132,11 @@ export function makeLand(canvas, again) {
       }
       const L = lands();
       drawRose(g, z, ox, oy, best);
-      if (L?.px && !drawVeil(g, { z, ox, oy, cw, ch: chh, best }, { px: L.px, progress, opening, painter: chart })) again();
+      const covered = L?.px && drawVeil(g, { z, ox, oy, cw, ch: chh, best }, { lands: L.px, progress, opening });
+      if (L?.px && over) over(g, { z, ox, oy, cw, ch: chh });
       if (!L?.px) return false;   // (never the bare map before we know what is hidden)
       trim();
-      return base;
+      return base && covered;
     },
   };
 }
