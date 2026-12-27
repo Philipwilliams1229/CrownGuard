@@ -47,9 +47,11 @@ PixelLab's castles A-H (`art/maps/README.md`). `castle-today.png` is what the ga
 5. Plain words to the owner, levels with their number, and ask for one pick.
 
 ## Handy
+- **Run once first: `python3 art/maps/tools/tone.py 7`** (23 s, 0 generations). The new ground, trees and ruins (`art/maps/greenwood/round1/tone7/`) are git-ignored, and every lab page needs them.
+  The moving water frames are not rebuilt by it and not needed: leave `water=` out and rivers and sea stand still.
 - `src/render/castle.js` is today's painter (exports to keep: `drawCastleGround`, `drawCastle`, `drawCastleWorks`, `bakeCastleRun`, `resetWorksBakes`, `resetCastleBakes`, `piece`, `blockEdges`,
   `finishStone`); a concept file is a module with the same exports and absolute `/src/...` imports: see the top of `concept/castle-new.js`. Crew spots: `src/data/castle.js`.
 - The castle band is x 738-840, 2 art px a unit; the gate stands at the road's end, (756, gy), and gy differs by board (The Vale Road, Greenwood 1: 256; Gullwick Sands, Greenwood 3: 122). Foes vanish at x ~736.
 - Dev server: `bash scripts/dev-server.sh up`. Castle alone: `node art/maps/tools/castle-lab.cjs "realm=greenwood&mod=castle-td-1&works=1&z=2&x=660&tag=x"`.
-- In the real game on the new ground: `node art/maps/tools/shot.mjs "realm=greenwood&tone=7&wood=1&works=1&calm=1&newcastle=td-1&frames=1&sun=noon&tag=x"` (`newcastle=<n>` serves `concept/castle-<n>.js`;
-  Gullwick and Millrace also take `water=16`; ALWAYS give `frames`). Suns: `sun=golden|sunrise&light=1`.
+- In the real game on the new ground: `node art/maps/tools/shot.mjs "realm=greenwood&tone=7&wood=1&works=1&calm=1&newcastle=td-1&frames=1&sun=noon&tag=x"` (`newcastle=<n>` serves `concept/castle-<n>.js`; ALWAYS
+  give `frames`). Suns: `sun=golden|sunrise&light=1`.
