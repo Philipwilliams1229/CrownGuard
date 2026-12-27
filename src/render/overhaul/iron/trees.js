@@ -285,7 +285,7 @@ let GHOST = new Set();
 export function treeFrame(g) {
   const t0 = performance.now();
   STATS.frames++;
-  BUDGET = FRAMES++ === 0 ? 0 : 6; MSF = 0;
+  BUDGET = g.dry || FRAMES++ === 0 ? 0 : 6; MSF = 0;   // (`dry`: a board made ready before its level opens, ahead.js: not a frame)
   LEVEL = windOf(g);
   GHOST = new Set();
   const halls = [];
@@ -345,9 +345,9 @@ export function treeShadowItem(d) {
 export const treeShadowExtras = () => (typeof document === "undefined" ? [] : extras().map((p) => ({ sp: baseOf(p).sp, x: p.x, y: p.foot, lift: 0, mirror: false, round: true })));
 
 // ---- BAKE: into the ground: a dappled shade under the wood, needle floors, leaf litter, the crimson shrub carpet ----
-export function treeGroundMarks(ctx) {
+export function* treeGroundMarks(ctx) {   // (in steps: ../../steps.js)
   const plans = allPlans();
-  for (const p of plans) baseOf(p);                         // every base is baked in the loading moment
+  for (const p of plans) { baseOf(p); yield; }              // every base is baked in the loading moment
   ctx.save(); ctx.scale(0.5, 0.5);
   let sd = 5;
   for (const d of DECOR) if (d.t === "irheather" && CLAIM_HEATHER) {
@@ -357,6 +357,7 @@ export function treeGroundMarks(ctx) {
     if (h2(sd, 5, 5) < 0.3) bracken(ctx, x - 10, y + 4, 12, sd, 0, 1);
   }
   for (const p of plans) {
+    yield;
     const s = BASE.get(p.key), px = Math.round(p.x * 2), py = Math.round(p.foot * 2) + 1, cw = s ? s.cv.width * 0.5 : 60;
     if (p.forest) {                                          // the wood's floor: a dappled shade (the concept darkened it)
       const rx = Math.round((s ? s.w0 / 2 : cw) * 0.42), ry = Math.max(3, Math.round(rx * 0.4));

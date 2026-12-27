@@ -18,9 +18,9 @@ import { DAY } from "../../data/sun.js";
 import { RIVERS, PONDS, COAST, inSea } from "../../data/terrain.js";
 import { W, H } from "../../data/constants.js";
 import { buildField, bodies, riverIndex, clipToBody, waterDist as fieldDist, openWater as fieldOpen, clamp, sstep, hs, vn, bay, HFACE } from "./field.js";
-import { buildLive, drawLive, liveMB } from "./waterlive.js";
+import { buildLive, dropLive, drawLive, liveMB } from "./waterlive.js";
 import { ovhBridgePiers } from "./bridges.js";
-import { buildLife, drawLife, lifeMB } from "./waterlife.js";
+import { buildLife, dropLife, drawLife, lifeMB } from "./waterlife.js";
 
 export const waterDist = fieldDist;
 export const openWater = fieldOpen;
@@ -88,14 +88,16 @@ function facePixel(kind, hf, fw, e, X, Y, s, fnx, fny, HR) {
 
 // ---------------- the colour pass: field -> RGBA overlay ----------------
 // returns { img: ImageData, live: per-pixel baked colour lookup (for the lanes' shade test) }
-function paintField(F) {
+// (a row at a time in a function of its own: the engine is slow with a loop inside a function this long until it has it
+// compiled, and a board's water is painted once. In steps, ../steps.js)
+function* paintField(F) {
   const { w, h, k, D, S, Q, NX, NY, BODY, KIND, KW, FW } = F;
   const out = new ImageData(w, h), P = out.data;
   const HR = hour(), fall = DAY.fall, slen = DAY.on ? DAY.len || 0 : 0;
   const weirs = F.bodies.map((B) => (B.plan.weir != null ? B.plan.weir : null));
   const put = (p, c, a = 1) => { const o = p * 4; P[o] = c[0]; P[o + 1] = c[1]; P[o + 2] = c[2]; P[o + 3] = Math.round(a * 255); };
   const ax0 = Math.round(F.x0 * 2), ay0 = Math.round(F.y0 * 2), sc = 2 / k;   // art px of the rect's corner; art px a buffer px
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+  const row = (j) => { for (let i = 0; i < w; i++) {
     const p = j * w + i, bi = BODY[p];
     if (bi < 0) continue;
     const nx = NX[p] / 127, ny = NY[p] / 127, kind = KIND[p], isNear = ny > 0.35, s = S[p] * 2;
@@ -176,7 +178,8 @@ function paintField(F) {
     }
     if (shade) c = lerp(mul(c, shade), HR.shadeTint, 0.12);
     put(p, c);
-  }
+  } };
+  for (let j = 0; j < h; j++) { row(j); if (!(j & 7)) yield; }
   return out;
 }
 
@@ -211,33 +214,38 @@ const boardRect = () => {
 const toCanvas = (img) => { const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height; cv.getContext("2d").putImageData(img, 0, 0); return cv; };
 export const STATS = { bakeMs: 0, fieldMs: 0, px: 0 };
 
-function bakeWater(ctx) {
-  buildLive(null); buildLife(null);
+function* bakeWater(ctx) {
+  dropLive(); dropLife();
   if (!bodies().length) return;   // a dry board (or only the sea, which coast.js paints as today)
   const T0 = performance.now();
   const [x0, y0, x1, y1] = boardRect();
-  let F = buildField(x0, y0, x1, y1, 2);
+  let F = yield* buildField(x0, y0, x1, y1, 2);
   STATS.fieldMs = performance.now() - T0; STATS.px = F.w * F.h;
-  const img = paintField(F);
+  const img = yield* paintField(F);
+  yield;
   dressStatic(F, img);
+  yield;
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   { const t = toCanvas(img); ctx.drawImage(t, x0, y0, F.w / 2, F.h / 2); release(t); }
   ctx.imageSmoothingEnabled = sm;
-  buildLive(F, img, ovhBridgePiers);
-  buildLife(F);
+  yield;
+  yield* buildLive(F, img, ovhBridgePiers);
+  yield;
+  yield* buildLife(F);
   F = null;
   STATS.bakeMs = performance.now() - T0;
 }
 
-function apronRiver(ctx, rv, rect, k) {
+function* apronRiver(ctx, rv, rect, k) {
   // (rv may be the board's river or apron.js's copy run on past the board: the same points inside; the
   // field runs the body on along that same course, field.js bodies())
   const ri = riverIndex(rv), B = bodies()[ri]; if (!B) return;
   const cr = clipToBody(B, rect); if (!cr) return;
   const [a, b, c, e] = cr;
   const kk = Math.max(1, Math.min(4, Math.round(k)));
-  const F = buildField(a, b, c, e, kk, [B]);
-  const img = paintField(F);
+  const F = yield* buildField(a, b, c, e, kk, [B]);
+  const img = yield* paintField(F);
+  yield;
   dressStatic(F, img);
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   { const t = toCanvas(img); ctx.drawImage(t, a, b, F.w / kk, F.h / kk); release(t); }

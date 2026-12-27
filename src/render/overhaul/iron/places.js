@@ -234,14 +234,14 @@ const contact = (c, b, x, y) => {
     if (bot[u + 1] === undefined || bot[u + 1] < 0) { c.fillStyle = "rgba(30,24,30,0.4)"; c.fillRect(X + 1, Y + 1, 1, 1); }
   }
 };
-export const placeGroundMarks = (ctx) => {
+export const placeGroundMarks = function* (ctx) {   // (in steps: ../../steps.js)
   if (typeof document === "undefined") return;
   const P = plan(); if (!P.items.length) return;
   ctx.save(); ctx.scale(0.5, 0.5); ctx.imageSmoothingEnabled = false;
-  for (const g of P.grounds) K.worn(ctx, g.x * 2, g.y * 2, g.rx, 22, EARTH, 5, 0.9);
-  for (const p of P.items) if (!p.round || p.key.endsWith("|tor")) contact(ctx, bakeOf(p, 0), snap(p.x), snap(p.y));
+  for (const g of P.grounds) { K.worn(ctx, g.x * 2, g.y * 2, g.rx, 22, EARTH, 5, 0.9); yield; }
+  for (const p of P.items) if (!p.round || p.key.endsWith("|tor")) { contact(ctx, bakeOf(p, 0), snap(p.x), snap(p.y)); yield; }
   ctx.restore();
-  for (const p of P.items) if (p.anim) for (let f = 1; f < PHASES; f++) bakeOf(p, f);
+  for (const p of P.items) if (p.anim) for (let f = 1; f < PHASES; f++) { bakeOf(p, f); yield; }
 };
 
 // ---- the frame: standing pieces sorted with the actors; each fire's flame, smoke, glow and light ----

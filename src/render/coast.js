@@ -657,10 +657,11 @@ const rockSpots = (G) => {
 
 // ---- the things on the shore -----------------------------------------------------
 // The sea's surface and the beach's litter, over the tone map.
-export function paintShore(ctx) {
+export function* paintShore(ctx) {   // (in steps, steps.js)
   if (!COAST) return;
   const G = geo(), R = REALM, T = coastTones(R), X = T.hex, kind = T.kind;
   const seaSide = G.edge === "top" ? -1 : G.edge === "bottom" ? 1 : 0;   // which way the sea lies, on screen
+  yield;
   // a point dp (square to the shore; + is seaward) off the waterline at u
   const at = (u, dp) => { const i = idx(G, u); return toXY(G.edge, u, G.line[i] - dp / G.nf[i]); };
   const onBoard = (x, y, m) => x > m && y > m && x < W - WALL_W - m && y < H - m;
@@ -676,9 +677,11 @@ export function paintShore(ctx) {
     ctx.drawImage(cv, (Math.round(x * PX) - ax) / PX, (Math.round(y * PX) - ay) / PX, cv.width / PX, cv.height / PX);
   };
 
+  yield;
   // ---- rocks awash, out past the breakers (clear of the skiffs' lane) ----
   const S = rockSpots(G), rocks = S.rocks;
   for (const r of rocks) {
+    yield;
     const big = 7 + Math.floor(hash(r.k, 63) * 5);
     // a big stone, a lesser one leaning on it, sometimes a third; back to front
     const parts = [[big + 3, -1, Math.max(3, big - 4)], [0, 0, big]];
@@ -686,10 +689,12 @@ export function paintShore(ctx) {
     for (const [ox, oy, rr] of parts) rock(r.x + ox / PX, r.y + oy / PX, rr, Math.round(rr * 0.72), r.k * 5 + ox, 0.45);
   }
 
+  yield;
   // ---- rocks at the waterline, a tide pool left on the sand beside each ----
   const shoreRocks = S.shoreRocks;
   const lee = seaSide === -1 ? { wetDk: rgb(X.wetDk), sheen: rgb(X.sheen) } : null;
   for (const r of shoreRocks) {
+    yield;
     const rr = 8 + Math.floor(hash(r.k, 92) * 4);
     // the pool, clear of the stones: a ragged rim, the far (north) bank's
     // face in shade and its shadow on the water, a lit near lip, the sky
@@ -736,10 +741,12 @@ export function paintShore(ctx) {
     rock(r.x + (rr + 3) / PX, r.y + (lee ? 0.5 : 1.5), 4, 3, r.k * 17 + 3, 0.4, lee);
   }
 
+  yield;
   // ---- the tideline: shells, pebbles, weed, a bone or two in the fen ----
   const shells = kind === "fen" ? ["#d8d0b8", "#b8b098"] : kind === "iron" ? ["#e8e0cc", "#c8b8a8"] : ["#f4e8d0", "#eab8a0", "#e8d0b0"];
   const pebble = kind === "iron" ? ["#9a968c", "#7a7870", "#b0aca0"] : ["#a8a090", "#8a8478", "#c0b8a8"];
   for (let k = 0, n = Math.floor(G.span / (kind === "iron" ? 5 : 8)); k < n; k++) {
+    yield;
     const u = hash(seed + k, 64) * G.span;
     const off = -(tideAt(G, u) + (hash(seed + k, 65) - 0.5) * 4);
     const [x, y] = at(u, off);
@@ -764,8 +771,10 @@ export function paintShore(ctx) {
       dot(ctx, i, j + 1, "#b8b098"); dot(ctx, i + 3, j + 1, "#b8b098");
     }
   }
+  yield;
   // shingle: a scatter of pebbles over the dry sand (thicker in the Marches)
   for (let k = 0, n = Math.floor(G.span / (kind === "iron" ? 6 : 16)); k < n; k++) {
+    yield;
     const u = hash(seed + k, 71) * G.span, off = -(tideAt(G, u) + 2 + hash(seed + k, 72) * (beachW(G, u) - tideAt(G, u) - 4));
     const [x, y] = at(u, off);
     if (!onBoard(x, y, 3) || !clearOf(x, y, 4)) continue;
@@ -774,11 +783,13 @@ export function paintShore(ctx) {
     dot(ctx, i, j, c); dot(ctx, i + 1, j, darken(c, 0.25)); dot(ctx, i, j - 1, lighten(c, 0.25));
   }
 
+  yield;
   // ---- driftwood, high on the dry sand ----
   const woodCol = kind === "fen" ? "#4a4038" : kind === "iron" ? "#9a9386" : "#ad9e86";
   let logs = 0;
   const logSpots = [];
   for (let k = 0; k < 20 && logs < 2; k++) {
+    yield;
     const u = 110 + hash(seed + k, 67) * (G.span - 240);
     // above the tideline, but never past the dune edge on a narrow beach
     // (a log lies along the shore: none where the shore runs steep)
@@ -797,6 +808,7 @@ export function paintShore(ctx) {
     logs++;
   }
 
+  yield;
   // ---- marram on the dune edge, gathered into drifts ----
   const g0 = R.GRASS_DK || "#5e8a3c", g1 = R.GRASS || "#82b256";
   const tones = kind === "fen"
@@ -805,6 +817,7 @@ export function paintShore(ctx) {
   const cols = tones.map(rgb);
   const clumps = [];
   for (let u = 2, k = 0; u < G.span; u += 4 + hash(seed + k, 75) * 7, k++) {
+    yield;
     if (vn(u, 13.3, 38) < 0.4) continue;
     const i = idx(G, u), lim = -COAST.sand - Math.min(4.5, COAST.sand * (1 / G.nf[i] - 1));
     const dp = (lim + 1 + hash(seed + k, 76) * 7) * G.nf[i];
@@ -817,6 +830,7 @@ export function paintShore(ctx) {
   clumps.sort((a, b) => a.y - b.y);
   const sprites = [0, 1, 2, 3, 4, 5].map((s) => marramSprite(seed + s * 17, cols));
   for (const c of clumps) {
+    yield;
     const cv = sprites[Math.floor(hash(c.k, 77) * sprites.length)];
     const i0 = Math.round(c.x * PX) - 10, j0 = Math.round(c.y * PX) - 22;
     // a contact shadow on the sand, down and right of its root

@@ -73,12 +73,15 @@ const pastOk = (B, x, y) => (pastIn(x, y) && probe(x, y, PO, true).B === B && PO
 const inView = (x, y) => x > VIEW.x0 - 6 && y > VIEW.y0 - 6 && x < VIEW.x1 + 6 && y < VIEW.y1 + 6;
 
 // piers(): every foot of this chapter's bridges that stands in the water ({ x, y, r }), asked at the first live frame
-export function buildLive(F, img, piers) {
-  if (!F) { releaseDeep(LIVE?.weirs); LIVE = null; return; }
+// (in steps, ../steps.js; dropLive: no moving water)
+export const dropLive = () => { releaseDeep(LIVE?.weirs); LIVE = null; };
+export function* buildLive(F, img, piers) {
   const lanes = [], feet = [], rings = [], weirs = [];
   const IP = img.data, XR = W - WALL_W;
   const pt = {};
-  F.bodies.forEach((B, bi) => {
+  for (let bi = 0; bi < F.bodies.length; bi++) {
+    const B = F.bodies[bi];
+    yield;
     if (B.type === "lake") {
       // still water: the river's own dashes lying in slow wind-lanes across it, drifting east
       const [bx0, by0, bx1, by1] = B.box;
@@ -96,11 +99,12 @@ export function buildLive(F, img, piers) {
         const nd = Math.max(1, Math.round(any / 26));
         lanes.push({ xs, ys, an, ok, lum, shade: new Uint8Array(n), n, v: 2.2 + hs(yy | 0, 1, 77) * 1.5, dashes: Array.from({ length: nd }, (_, i) => ({ ph: hs(i, yy | 0, 79) * n, len: hs(i, 3, 80) > 0.5 ? 1 : 0, tone: 1 })) });
       }
-      return;
+      continue;
     }
     const hw0 = B.hwMax, flow = B.plan.flow || 1, weir = B.plan.weir;
     const lats = hw0 >= 12 ? [-0.62, -0.32, 0, 0.32, 0.62] : [-0.5, 0, 0.5];
     for (const lat of lats) {
+      yield;
       const n = Math.ceil(B.total), xs = new Float32Array(n), ys = new Float32Array(n), an = new Uint8Array(n), ok = new Uint8Array(n), lum = new Float32Array(n);
       for (let s = 0; s < n; s++) {
         const p = lineAt(B, s, pt), x = p.x - p.uy * lat * p.hw, y = p.y + p.ux * lat * p.hw;
@@ -173,7 +177,8 @@ export function buildLive(F, img, piers) {
         weirs.push({ x: F.x0 + i0 / F.k, y: F.y0 + j0 / F.k, w: ww / F.k, h: wh / F.k, frames });
       }
     }
-  });
+  }
+  yield;
   // rings: a few spots of slack water well clear of the banks
   const cand = [];
   for (let j = 0; j < F.h; j += 6) for (let i = 0; i < F.w; i += 6) {

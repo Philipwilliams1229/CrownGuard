@@ -8,6 +8,7 @@
 // underneath, so a 2px pebble comes out with real curved edges at any zoom.
 
 // Where the light comes from, as a direction across the board.
+import { release } from "./release.js";
 import { inkTint } from "./inktint.js";   // part()'s tinted inner line (inktint.js imports INK_LINE back: used only at call time)
 
 export const SUN = { x: -0.42, y: -0.58 };
@@ -400,6 +401,28 @@ export const bakeSprite = (w, h, draw, outline = true) => {
   if (outline && PIXEL && STYLE.line > 0) inkOutline(cv);
   return cv;
 };
+// The same in steps (steps.js), for the biggest pieces: `draw` a generator, a stop at each of its yields. (Other sprites may
+// bake while this one waits, so what `part()` reads is put back at every stop; one left half drawn gives its canvas back.)
+export function* bakeSpriteSteps(w, h, draw, outline = true) {
+  let cv = null;
+  try {
+    cv = document.createElement("canvas"); cv.width = Math.ceil(w * PX); cv.height = Math.ceil(h * PX);
+    const c = cv.getContext("2d");
+    c.imageSmoothingEnabled = false; c.scale(PX, PX);
+    const it = draw(c);
+    for (const mine = { w: cv.width, h: cv.height }; ;) {
+      const outer = BAKING;
+      BAKING = mine;
+      let over;
+      try { over = it.next().done; } finally { BAKING = outer; }
+      if (over) break;
+      yield;
+    }
+    if (outline && PIXEL && STYLE.line > 0) inkOutline(cv);
+    const done = cv; cv = null;
+    return done;
+  } finally { if (cv) release(cv); }
+}
 
 // One piece of a sprite — a trunk, a leaf lobe, a roof, a limb. While
 // baking with the inner dial on, the piece is painted on its own layer,

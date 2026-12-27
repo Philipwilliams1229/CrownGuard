@@ -134,13 +134,17 @@ const inPond = (ponds, x, y) =>
   || (COAST && inSea(x, y, COAST.sand + 6));
 
 // Perpendicular distance from (x,y) to a river's centerline.
+// (asked some 100,000 times as a board opens: the squares pass over a segment that is plainly further off, and Math.hypot,
+// slow, still decides anything close, so the answer is the old one to the last bit; path.js nearestOnPath the same)
 const distToSegs = (segs, x, y) => {
-  let best = Infinity;
-  for (const s of segs) {
-    const vx = s.x2 - s.x1, vy = s.y2 - s.y1;
+  let best = Infinity, lim = Infinity;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i], vx = s.x2 - s.x1, vy = s.y2 - s.y1;
     const t = Math.max(0, Math.min(1, ((x - s.x1) * vx + (y - s.y1) * vy) / (s.len * s.len)));
-    const d = Math.hypot(x - (s.x1 + vx * t), y - (s.y1 + vy * t));
-    if (d < best) best = d;
+    const ex = x - (s.x1 + vx * t), ey = y - (s.y1 + vy * t);
+    if (ex * ex + ey * ey > lim) continue;
+    const d = Math.hypot(ex, ey);
+    if (d < best) { best = d; lim = d * d * (1 + 1e-9); }
   }
   return best;
 };
@@ -196,8 +200,10 @@ const smoothWidths = (RAW, ws) => {
 // True when (x,y) stands in running water (plus a bank margin). The build
 // check and the scatter both ask this — nothing grows in the river, and
 // nothing gets built in it.
-export const inRiver = (x, y, margin = 0) =>
-  RIVERS.some((rv) => (rv.ws ? riverPast(rv, x, y) < margin : distToSegs(rv.segs, x, y) < rv.w / 2 + margin));
+export const inRiver = (x, y, margin = 0) => {
+  for (let i = 0; i < RIVERS.length; i++) { const rv = RIVERS[i]; if (rv.ws ? riverPast(rv, x, y) < margin : distToSegs(rv.segs, x, y) < rv.w / 2 + margin) return true; }
+  return false;
+};
 
 // ---- the River Watch's dock and its patrol ----
 // The watch is a DOCK (owner, 2026-09-30): it can only be moored at the water's
@@ -655,14 +661,24 @@ export const decorFootprint = (d) => Math.round((FOOTPRINT[d.t] ?? 13) * (d.s ||
 const END_LAND = 3;          // solid ground past the water before the deck ends
 const END_MAX = 34;          // never more than this
 const CHEV_R = 5.5;         // half a road chevron's mark, along the road
-export const endsOver = (b) => {
+// (a span's ends are asked for once by the storm's puddles and once a painter, some 15,000 looks at the river each time:
+// worked out once a span; every board makes its spans anew)
+const ENDS = new WeakMap();
+export const endsOver = (b) => { let e = ENDS.get(b); if (!e) ENDS.set(b, (e = findEnds(b))); return e; };
+// how far a point stands outside the nearest river's bank and its margin (under 0: wet). Nothing nearer than that is wet
+// either, so a scan steps over it. (A river of changing width only says wet or not: its bank may lean in faster than that.)
+const dryBy = (x, y, m) => { let far = 1e9; for (const rv of RIVERS) { const p = rv.ws ? (riverPast(rv, x, y) < m ? -1 : 0) : distToSegs(rv.segs, x, y) - (rv.w / 2 + m); if (p < far) far = p; } return far; };
+const findEnds = (b) => {
   const c = Math.cos(b.a), s = Math.sin(b.a), half = (b.d1 - b.d0) / 2;
   const ext = [0, 0];
   [-1, 1].forEach((e, n) => {
-    for (let k = 0; k <= END_MAX; k += 0.5) {
+    // (from the far end in: the first wet line met is the last one from the span)
+    for (let k = END_MAX; k >= 0 && !ext[n]; k -= 0.5) {
       const u = e * (half + k);
-      for (let v = -BRIDGE_HALF - 1; v <= BRIDGE_HALF + 1; v += 1) {
-        if (inRiver(b.x + u * c - v * s, b.y + u * s + v * c, 2.5)) { ext[n] = Math.min(END_MAX, k + END_LAND); break; }
+      for (let v = -BRIDGE_HALF - 1; v <= BRIDGE_HALF + 1;) {
+        const dry = dryBy(b.x + u * c - v * s, b.y + u * s + v * c, 2.5);
+        if (dry < 0) { ext[n] = Math.min(END_MAX, k + END_LAND); break; }
+        v += 1 + Math.max(0, Math.floor(dry - 0.001));
       }
     }
   });

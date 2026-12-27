@@ -32,17 +32,20 @@ const tone = (v) => (v > TH[0]) + (v > TH[1]) + (v > TH[2]);
 // a tier's two terms that hang on the row alone: how far down it (0..1), its half width there
 const tierT = (M, py) => clamp((py - M.top) / (M.hem - M.top), 0, 1);
 const tierW = (M, t) => M.hw * (0.12 + 0.88 * Math.pow(t, 0.8)) + 1;
-function geom(M, px, py, t, w) {
+// (into `o`: asked at every pixel of every crown, so it makes nothing of its own there)
+function geom(M, px, py, t, w, o) {
   if (M.tier) {
     const u = (px - M.x) / w;
     let d = Math.abs(u);
     if (py < M.top) d = 9;
     if (py > M.hem - 2) d = Math.max(d, 1 + (py - M.hem + 2) / 3 - Math.cos(u * 4) * 0.25);
     const nx = clamp(u, -1, 1) * 0.72, ny = -0.5 + 0.95 * t * t, nz = Math.sqrt(Math.max(0.05, 1 - nx * nx - ny * ny));
-    return { d, nx, ny, nz, v: t };
+    o.d = d; o.nx = nx; o.ny = ny; o.nz = nz; o.v = t;
+    return o;
   }
   const u = (px - M.x) / M.rx, v = (py - M.y) / M.ry, d = Math.hypot(u, v), dm = Math.min(d, 0.97), nz = Math.sqrt(1 - dm * dm);
-  return { d, nx: (u / Math.max(d, 1e-3)) * dm, ny: (v / Math.max(d, 1e-3)) * dm, nz, v };
+  o.d = d; o.nx = (u / Math.max(d, 1e-3)) * dm; o.ny = (v / Math.max(d, 1e-3)) * dm; o.nz = nz; o.v = v;
+  return o;
 }
 const bbox = (M) => M.tier ? [M.x - M.hw - 6, M.top - 4, M.x + M.hw + 6, M.hem + 6] : [M.x - M.rx - 6, M.y - M.ry - 6, M.x + M.rx + 6, M.y + M.ry + 6];
 
@@ -55,7 +58,7 @@ function splitMass(M, n) {
 // one leaf mass through the treatment (the concept's crown(), cascades dropped: the strand willow has none)
 // The leaf cells' centres are tabled over the mass's box first: every pixel asks its nine nearest, and hashing them there
 // was a third of a tree's bake. (Math.hypot is slow: it stays only in geom, whose distance is DRAWN; here distances are only compared.)
-const PUT = { bias: 0, edge: true };
+const PUT = { bias: 0, edge: true }, shape = () => ({ d: 0, nx: 0, ny: 0, nz: 0, v: 0, h: 0 }), HERE = shape();
 function crown(P, M, T, seed, L) {
   const cl = T.leaf, mn = M.tier ? Math.max(4, M.hw * 0.6) : Math.min(M.rx, M.ry), ebD = T.edge / mn;
   const sx = M.sx || 0, still = !sx && !P._sxm;
@@ -71,7 +74,7 @@ function crown(P, M, T, seed, L) {
     const px = i + 0.5 - P.ox;
     // well outside the mass: geom says so exactly, just below
     if (M.tier) { if (Math.abs(px - M.x) > far * rw) continue; } else { const u = (px - M.x) / M.rx, v = (py - M.y) / M.ry; if (u * u + v * v > far) continue; }
-    const g = geom(M, px, py, rt, rw);
+    const g = geom(M, px, py, rt, rw, HERE);
     if (g.d > 1 + ebD) continue;
     const z = M.z + g.nz * 8;
     if (still && (i < 0 || j < 0 || i >= P.w || j >= P.h || z < P.z[j * P.w + i])) continue;   // off the sprite, or behind a mass already there: _put would drop it
@@ -84,7 +87,7 @@ function crown(P, M, T, seed, L) {
     const f1 = Math.sqrt(s1), f2 = Math.sqrt(s2);
     const by = QY[bq], bx = QX[bq] + sx;
     let gc = GC[bq];
-    if (!gc) { const t = M.tier ? tierT(M, by) : 0; gc = GC[bq] = geom(M, bx, by, t, M.tier ? tierW(M, t) : 0); gc.h = h2(cX + bq % cW, cY + ((bq / cW) | 0), seed + 3); }
+    if (!gc) { const t = M.tier ? tierT(M, by) : 0; gc = GC[bq] = geom(M, bx, by, t, M.tier ? tierW(M, t) : 0, shape()); gc.h = h2(cX + bq % cW, cY + ((bq / cW) | 0), seed + 3); }
     const cellH = gc.h, edge = g.d > 1 - ebD;
     if (edge && !(gc.d < 1 + ebD * (0.15 + 0.7 * cellH) - ebD * 0.4 && f1 < cl * (0.5 + 0.2 * cellH))) continue;
     if (holes) {   // the bough gaps low in the mass, the sky holes near its rim

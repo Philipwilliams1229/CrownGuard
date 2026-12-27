@@ -75,6 +75,7 @@ const spriteOf = (pl, k) => {
   if (!s) { s = bakeSpan(pl); SPR.set(key, s); }
   return s;
 };
+register("bridgesReady", function* () { for (const [k, pl] of plans().entries()) { yield; spriteOf(pl, k); } });
 export const bridgeMB = () => { let n = 0; for (const s of SPR.values()) n += s.bytes; return n / 1048576; };
 
 let NOW = 0;

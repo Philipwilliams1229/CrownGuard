@@ -35,7 +35,7 @@
 //   fencandle  corpse-candles: a lantern on a crooked stake, a skull of candles (live)
 //   lichfence  a run of lychyard fence: iron pales on stone posts, or wood
 
-import { lighten, darken, mix, rgba, soft, shadow as softShadow, ball, glow, blade, tuft, stone, hash, lin, rad, blobPath, part, bakeSprite, inkOutline, roundRect, ellipse, PX, SUN } from "./paint.js";
+import { lighten, darken, mix, rgba, soft, shadow as softShadow, ball, glow, blade, tuft, stone, hash, lin, rad, blobPath, part, bakeSprite, bakeSpriteSteps, inkOutline, roundRect, ellipse, PX, SUN } from "./paint.js";
 import { REALM } from "../data/maps.js";
 import { PTS, nearestOnPath, posAt, angleAt, TOTAL_LEN } from "../engine/path.js";
 import { PONDS, RIVERS, BRIDGES, FOREST, forestDepthAt, inRiver } from "../data/terrain.js";
@@ -47,6 +47,7 @@ import { waterLook } from "./waterlook.js";
 import { decorSun, longShade } from "./scenery-gwpix.js";
 import { onBoard } from "../data/sun.js";
 import { release, releaseDeep } from "./release.js";
+import { finish } from "./steps.js";
 
 export const HOLLOW_ART = { decor: {}, live: [], box: {}, dress: {}, spawn: {}, turf: {}, road: {} };
 // the landscape beyond the board (apron.js): the fen's own landmarks, sown
@@ -1851,14 +1852,17 @@ const pixLawn = (K, x, y, rx, ry, seed, T, a) => {
 const nearPond = (x, y, m) => PONDS.some((p) => Math.abs(x - p.x) < p.w / 2 + m && Math.abs(y - p.y) < p.h / 2 + m);
 const MIST = hexC("#b4c4bc"), PEAT_C = hexC("#1c221a");
 
-function paintFenTurf(ctx, kit) {
+// (this and paintFenRoad in steps, steps.js)
+function* paintFenTurf(ctx, kit) {
 
   const { clear, SW } = kit;
   const H0 = (i, k) => hash(i + 7919, k);
   const R = REALM, K = pixKit(ctx), seed = (R.seed | 0) % 9973;
+  yield;
   // fenPools: false (a dry board, the Barrowdowns): no standing water in the
   // turf at all — the hollows stay dry dips and the wood's floor is moss
   const wet = R.fenPools !== false;
+  yield;
   // a blob of ground stepped darker (a hollow, a meadow's wet floor): the
   // upper-left rim a step deeper, the lower-right lip a step lighter
   const hollow = (x, y, rx, ry, sd, t, rim = true) => {
@@ -1874,6 +1878,7 @@ function paintFenTurf(ctx, kit) {
     }
   };
 
+  yield;
   // the wood's floor: dark peat, fallen pale limbs, moss and black pools,
   // and a low mist lying along the treeline
   if (FOREST) {
@@ -1906,32 +1911,38 @@ function paintFenTurf(ctx, kit) {
     }
   }
 
+  yield;
   // wet hollows: the ground sinks darker round a few black pools, moss
   // crowding their rims and sedge at their ends — the fen's texture,
   // gathered, with open turf between
   const hollows = [];
   for (let i = 0; i < 40 && hollows.length < (R.fenHollows ?? 9); i++) {
+    yield;
     const x = 30 + H0(i, 20) * (SW - 60), y = 24 + H0(i, 21) * (H - 48);
     const rx = 14 + H0(i, 22) * 12, ry = 6 + H0(i, 23) * 5;
     if (!clear(x, y, ry + 6) || !clear(x - rx, y, 4) || !clear(x + rx, y, 4) || x > W - WALL_W - 24) continue;
     if (hollows.some(([hx, hy]) => Math.hypot(hx - x, (hy - y) * 1.6) < 70)) continue;
     hollows.push([x, y, rx, ry, i]);
   }
+  yield;
   // sphagnum lawns: round most hollows, and a few loose on the open turf
   const lawns = [];
   for (const [x, y, rx, ry, i] of hollows) lawns.push([x + (H0(i, 141) - 0.5) * rx, y + (H0(i, 142) - 0.5) * ry, rx * (1.1 + H0(i, 143) * 0.5), ry * (1.3 + H0(i, 144) * 0.5), i]);
   for (let i = 0; i < 16 && lawns.length < hollows.length + 6; i++) {
+    yield;
     const x = 20 + H0(i, 145) * (SW - 40), y = 16 + H0(i, 146) * (H - 32);
     if (x > W - WALL_W - 20 || !clear(x, y, 2)) continue;
     lawns.push([x, y, 12 + H0(i, 147) * 16, 5 + H0(i, 148) * 6, i + 60]);
   }
   for (const [x, y, rx, ry, i] of lawns) {
+    yield;
     const t = H0(i, 149);
     pixLawn(K, x, y, rx, ry, i + 1300, LAWN_T[t < 0.55 ? 0 : t < 0.8 ? 1 : 2], 0.34);
   }
   for (const [x, y, rx, ry, i] of hollows) hollow(x, y, rx, ry, i + 400, 0.14);
   const pools = [];
   for (const [x, y, rx, ry, i] of hollows) {
+    yield;
     // one pool the biggest; the others a half its size or so, stepped off
     // it on a slant — never a matched pair side by side
     const n = 1 + Math.floor(H0(i, 24) * 2.6), side = H0(i, 31) < 0.5 ? -1 : 1;
@@ -1945,17 +1956,21 @@ function paintFenTurf(ctx, kit) {
       if (wet && clear(px, py, prx + 3)) pools.push([px, py, prx, pry, i * 5 + q, q === 0 && prx > 7 && H0(i, 29) < 0.6]);
     }
   }
+  yield;
   // standing water loose in the turf, a few
   for (let i = 0; i < (wet ? 12 : 0); i++) {
+    yield;
     const x = H0(i, 40) * SW, y = H0(i, 41) * H;
     const rx = 2.6 + H0(i, 42) * 4, ry = 1.3 + H0(i, 43) * 1.4;
     if (!clear(x, y, rx + 6) || x > W - WALL_W - 20 || hollows.some(([hx, hy]) => Math.hypot(hx - x, hy - y) < 34)) continue;
     pools.push([x, y, rx, ry, i + 50, false]);
   }
   for (const [x, y, rx, ry, sd, pad] of pools) pixPuddle(K, x, y, rx, ry, sd, { pad });
+  yield;
   // round the hollows' rims: cushions of moss, sedge at the ends, cotton
   const rims = [];
   for (const [x, y, rx, ry, i] of hollows) {
+    yield;
     const n = 5 + Math.floor(H0(i, 30) * 5);
     for (let q = 0; q < n; q++) {
       const a = H0(i * 11 + q, 31) * Math.PI * 2, d = 0.75 + H0(i * 11 + q, 32) * 0.4;
@@ -1966,15 +1981,19 @@ function paintFenTurf(ctx, kit) {
     }
   }
 
+  yield;
   // look B, peat patches: wet dark ground in blotches on the open turf
   for (let i = 0; i < 24; i++) {
+    yield;
     const x = 24 + H0(i, 170) * (SW - 48), y = 20 + H0(i, 171) * (H - 40), rx = 9 + H0(i, 172) * 11, ry = 4 + H0(i, 173) * 3.5;
     if (x > W - WALL_W - 24 || !clear(x, y, ry + 4) || !clear(x - rx, y, 3) || !clear(x + rx, y, 3)) continue;
     hollow(x, y, rx, ry, i + 1700, 0.3, false);
   }
 
+  yield;
   // sphagnum in colonies over the open turf, fewer
   for (let i = 0; i < 26; i++) {
+    yield;
     const cx = H0(i, 34) * SW, cy = H0(i, 35) * H, n = 1 + Math.floor(H0(i, 36) * 3);
     for (let k = 0; k < n; k++) {
       const x = cx + (H0(i * 5 + k, 37) - 0.5) * 16, y = cy + (H0(i * 5 + k, 38) - 0.5) * 7;
@@ -1983,15 +2002,18 @@ function paintFenTurf(ctx, kit) {
   }
   rims.sort((a, b) => a[1] - b[1]);
   for (const [x, y, kind, sd] of rims) {
+    yield;
     if (kind === "moss") pixMoss(K, x, y, 1.6 + hash(sd, 1) * 2.2, sd);
     else if (kind === "sedge") pixSedge(K, x, y, 0.6 + hash(sd, 2) * 0.35, sd, 4 + Math.floor(hash(sd, 3) * 3));
     else pixCotton(K, x, y, sd, 0.9);
   }
 
+  yield;
   // sedge meadows: wide soft stands of it where the ground is wettest,
   // straw-pale at the tips, the odd bog-cotton head over them
   const reedy = !!R.fenReeds;
   for (let i = 0; i < (R.fenMeadows ?? 11); i++) {
+    yield;
     const cx = 30 + H0(i, 120) * (SW - 60), cy = 20 + H0(i, 121) * (H - 40);
     const rx = 18 + H0(i, 122) * 22, ry = 7 + H0(i, 123) * 7;
     if (!clear(cx, cy, 10)) continue;
@@ -2024,14 +2046,18 @@ function paintFenTurf(ctx, kit) {
     }
   }
 
+  yield;
   // lone sedge, gathered into loose drifts by a slow noise
   for (let i = 0; i < 185; i++) {
+    yield;
     const x = H0(i, 50) * SW, y = H0(i, 51) * H;
     if (vnoise(x, y, 90, seed + 3) < 0.52 || !clear(x, y, 4)) continue;
     pixSedge(K, x, y, 0.55 + H0(i, 52) * 0.45, i + 700, 3 + Math.floor(H0(i, 53) * 3), H0(i, 54) < 0.25 ? SEDGE_PALE : SEDGE);
   }
+  yield;
   // bog-cotton in drifts, the fen's white flowers
   for (let i = 0; i < 32; i++) {
+    yield;
     const cx = H0(i, 60) * SW, cy = H0(i, 61) * H, n = 3 + Math.floor(H0(i, 62) * 4);
     for (let k = 0; k < n; k++) {
       const x = cx + (H0(i * 7 + k, 63) - 0.5) * 28, y = cy + (H0(i * 7 + k, 64) - 0.5) * 12;
@@ -2039,10 +2065,12 @@ function paintFenTurf(ctx, kit) {
     }
   }
 
+  yield;
   // the banks of the meres and rivers: moss and sedge crowding the water,
   // just back from the bank the water itself paints
   const bank = [];
   for (const p of PONDS) {
+    yield;
     const rx = p.w / 2, ry = p.h / 2, n = Math.round((rx + ry) / 3);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + H0(i, p.x) * 0.3, j = H0(i, p.y) * 5;
@@ -2052,6 +2080,7 @@ function paintFenTurf(ctx, kit) {
     }
   }
   for (const rv of RIVERS) {
+    yield;
     let acc = 0;
     for (const sg of rv.segs) {
       for (let d = 0; d < sg.len; d += 8) {
@@ -2071,12 +2100,15 @@ function paintFenTurf(ctx, kit) {
   }
   bank.sort((a, b) => a[1] - b[1]);
   for (const [x, y, kind, sd] of bank) {
+    yield;
     if (kind === "moss") pixMoss(K, x, y, 1.5 + hash(sd, 1) * 1.8, sd);
     else pixSedge(K, x, y, 0.7 + hash(sd, 2) * 0.4, sd, 5, hash(sd, 3) < 0.3 ? SEDGE_PALE : SEDGE);
   }
 
+  yield;
   // the bones of the drowned, and pale sticks, lying in the grass
   for (let i = 0; i < 18; i++) {
+    yield;
     const x = H0(i, 90) * SW, y = H0(i, 91) * H;
     if (!clear(x, y, 5)) continue;
     const k = H0(i, 92);
@@ -2084,9 +2116,11 @@ function paintFenTurf(ctx, kit) {
     else if (k < 0.62) pixBone(K, x - 2.4, y, x + 2.4, y + (H0(i, 94) - 0.5) * 2);
     else pixStick(K, x, y, 6 + H0(i, 95) * 6, H0(i, 96) * Math.PI, i);
   }
+  yield;
   // the odd flat stone sunk in the turf
   const stoneCol = mix(STONE, R.GRASS_DK, 0.3);
   for (let i = 0; i < 12; i++) {
+    yield;
     const x = H0(i, 100) * SW, y = H0(i, 101) * H;
     if (!clear(x, y, 6)) continue;
     pixStone(K, x, y, 2.4 + H0(i, 102) * 2, 1.2 + H0(i, 103), stoneCol, i);
@@ -2110,13 +2144,14 @@ const PLANK = { lit: hexC("#9a927e"), a: hexC("#7a7262"), b: hexC("#827a68"), c:
 const BG_WET = hexC("#22302c");
 const MUD = [hexC("#4a4436"), hexC("#544c3c"), hexC("#2c3a34")];
 
-function paintFenRoad(ctx) {
+function* paintFenRoad(ctx) {
 
   const R = REALM, K = pixKit(ctx), k = K.k, seed = (R.seed | 0) % 9973;
   const main = hexC(R.PATH_MAIN);
   const H0 = (i, q) => hash(i + 104729, q);
   const ok = (x, y, m = 4) => x > m && x < W - WALL_W - 16 && y > m && y < H - m && !inRiver(x, y, 10);
   const onBridge = (d, m) => BRIDGES.some((b) => d > b.d0 - m && d < b.d1 + m);
+  yield;
   // the road's frame at d: where it is, and its normal (a tangent smoothed
   // over a few units, so the courses fan evenly round a bend)
   const frame = (d) => {
@@ -2124,6 +2159,7 @@ function paintFenRoad(ctx) {
     const L = Math.hypot(bx - ax, by - ay) || 1;
     return [x, y, -(by - ay) / L, (bx - ax) / L];
   };
+  yield;
   // how wet the road is at a point: by a mere or a river
   const wetAt = (x, y) => {
     let w = 0;
@@ -2132,8 +2168,10 @@ function paintFenRoad(ctx) {
     return w;
   };
 
+  yield;
   // bone-dust: pale flecks over the whole causeway
   for (let d = 0; d < TOTAL_LEN; d += 1.6) {
+    yield;
     const [x, y] = posAt(d), a = angleAt(d) + Math.PI / 2, hd = (d * 10) | 0;
     const off = (H0(hd, 1) - 0.5) * PATH_HALF * 1.8;
     const px = x + Math.cos(a) * off, py = y + Math.sin(a) * off;
@@ -2143,9 +2181,11 @@ function paintFenRoad(ctx) {
     if (H0(hd, 3) < 0.3) K.set(K.P(px) + 1, K.P(py), pale ? hexC("#d8d0bc") : mixC(main, DUSK, 0.3), 0.4);
   }
 
+  yield;
   // ---- where the old planks lie: across the wettest straight stretch ----
   let best = -1, bestD = 0;
   for (let dd = 150; dd < TOTAL_LEN - 120; dd += 10) {
+    yield;
     const [x, y] = posAt(dd);
     if (!ok(x, y, 10) || onBridge(dd, 110)) continue;
     if (Math.abs(angleAt(dd - 24) - angleAt(dd + 24)) > 0.02) continue;
@@ -2159,6 +2199,7 @@ function paintFenRoad(ctx) {
   const planks = best > 0.22;
 
 
+  yield;
   // ---- the paving ----
   // where the old causeway surfaces: a slow wave along the road, and the
   // bridges' approaches; never under the planks
@@ -2169,6 +2210,7 @@ function paintFenRoad(ctx) {
     if (planks) e *= smooth01((Math.abs(d - bestD) - 22) / 14);
     return e * smooth01((d - 40) / 30) * smooth01((TOTAL_LEN - 40 - d) / 30);
   };
+  yield;
   // which way a stretch's front leans across the road: its ends advance
   // stone by stone on a slant, never in a straight line (the lean turns now
   // and then along the road)
@@ -2176,6 +2218,7 @@ function paintFenRoad(ctx) {
   const slabs = [];
   const INNER = PATH_HALF - 4;
   for (let d = 24 + H0(1, 4) * 6, row = 0; d < TOTAL_LEN - 36; row++) {
+    yield;
     const depth = 7.5 + H0(row, 5) * 4.5, d1 = d + depth, dm = (d + d1) / 2;
     if (Math.max(expo(dm - 18), expo(dm), expo(dm + 18)) > 0.04 && !onBridge(dm, depth / 2 + 3)) {
       // each course reaches its own way out toward the verges, and one in
@@ -2253,6 +2296,7 @@ function paintFenRoad(ctx) {
     d = d1;
   }
 
+  yield;
   // rasterise, a row at a time: which slab each pixel belongs to (pixel
   // centres inside all four edges), and whether the dust has buried it; a
   // stone that shows less than two-fifths of itself is left to the dust
@@ -2376,6 +2420,7 @@ function paintFenRoad(ctx) {
   });
 
 
+  yield;
   // ---- the old planks: a raft of bleached boards laid across the road,
   // sunk in the wet — each shoved its own way, one or two broken off short,
   // one or two gone (their gap standing with water), the ends and one
@@ -2462,6 +2507,7 @@ function paintFenRoad(ctx) {
       }
     }
   }
+  yield;
   // a few puddles standing in the causeway's hollows, round-ended and
   // shallow, never over a stone (the paving keeps its water in its beds)
   const slabNear = (x, y, rx, ry) => {
@@ -2469,6 +2515,7 @@ function paintFenRoad(ctx) {
     return false;
   };
   for (let i = 0, got = 0; i < (R.fenPools === false ? 0 : 14) && got < 4; i++) {
+    yield;
     const dd = 80 + H0(i, 14) * (TOTAL_LEN - 160), [x, y] = posAt(dd), a = angleAt(dd) + Math.PI / 2;
     const off = (H0(i, 15) - 0.5) * PATH_HALF * 1.1;
     const px = x + Math.cos(a) * off, py = y + Math.sin(a) * off;
@@ -2478,8 +2525,10 @@ function paintFenRoad(ctx) {
     got++;
   }
 
+  yield;
   // the verge: skulls, long bones and a rusted helm trodden into the edge
   for (let dd = 40 + H0(2, 18) * 30, i = 0; dd < TOTAL_LEN - 20; dd += 34 + H0(i, 19) * 44, i++) {
+    yield;
     const [x, y] = posAt(dd), a = angleAt(dd) + Math.PI / 2, side = H0(i, 20) < 0.5 ? -1 : 1;
     const off = side * (PATH_HALF - 1 + H0(i, 21) * 6);
     const px = x + Math.cos(a) * off, py = y + Math.sin(a) * off;
@@ -3321,11 +3370,19 @@ const bgSlab = (c, x, y, fx, fy, w, h, dep, col, seed, o = {}) => {
 // The bake: a pixel buffer for the mound (heightfield), then the stones,
 // the flags, the bones laid on as inked pieces.
 const GATE = { key: "", cv: null };
-const bakeGate = () => {
+// (in steps, steps.js: begun, or gone on with from where the board's getting ready left it, ahead.js)
+let gateGoing = null;   // { key, it }
+function* gateSteps() {
   const key = `${REALM.id}|${PTS[0]}|${PTS.length}|${TOTAL_LEN}|${REALM.GRASS}|${fullMound()}`;
   if (GATE.key === key) return GATE;
-  release(GATE.cv);
-  GATE.key = key; GATE.cv = null;
+  if (gateGoing?.key !== key) { gateGoing?.it.return(); release(GATE.cv); GATE.key = ""; GATE.cv = null; gateGoing = { key, it: buildGate() }; }
+  const me = gateGoing;
+  while (gateGoing === me && !me.it.next().done) yield;
+  if (gateGoing === me) { GATE.key = key; gateGoing = null; }
+  return GATE;
+}
+const bakeGate = () => finish(gateSteps());
+function* buildGate() {
   const G = gateGeom();
   if (!G || typeof document === "undefined") return GATE;
   const { seed, mx, my, nx, ny, tx, ty, HW, ZA, LT, HM, FW, uF, cutAt, face, hillAt, roadD, wallH } = G;
@@ -3354,8 +3411,9 @@ const bakeGate = () => {
   const DRY = ["#6e6c60", "#64645a", "#5a5a52", "#4a4a44", "#34342f"].map(hexC);
   const scol = mix(STONE, "#596056", 0.52);
 
-  GATE.cv = bakeSprite(w, h, (c) => {
+  GATE.cv = yield* bakeSpriteSteps(w, h, function* (c) {
     c.translate(-x0, -y0);
+    yield;
     // ---- the causeway's sunken flags, running out of the passage ----
     const SL = SLAB.map((q) => lighten(`#${q.map((v) => v.toString(16).padStart(2, "0")).join("")}`, 0.12));
     const rows = [[0.6, 6.4], [7.4, 13.6], [14.8, 20.4], [21.8, 26.6]];
@@ -3399,6 +3457,7 @@ const bakeGate = () => {
     };
     const wx = (px) => x0 + (px + 0.5) / PX, wy = (py) => y0 + (py + 0.5) / PX;
 
+    yield;
     // ---- the heightfield, an art pixel apart (sampled every 2 units) ----
     const GX = PW, GYn = Math.ceil((h + HM + 14) * PX);
     const Hg = new Float32Array(GX * GYn);
@@ -3450,6 +3509,7 @@ const bakeGate = () => {
       if (gl > 0.45 && u > -1) blend(py * PW + px, [96, 200, 168], gl > 0.75 ? 34 : 18);
     }
 
+    yield;
     // ---- the mound, front to back per column ----
     const kindPx = new Uint8Array(PW * PH);   // 1 forecourt wall, 2 turf, 4 the low foot left to the field
     const zPx = new Float32Array(PW * PH), gyPx = new Int32Array(PW * PH), lPx = new Float32Array(PW * PH);
@@ -3533,6 +3593,7 @@ const bakeGate = () => {
       }
     }
 
+    yield;
     // ---- the passage: the dark between the jambs ----
     const Z = (px, py) => { const s = (wx(px) - mx) / tx; return [s, my + ty * s - wy(py)]; };   // on the portal's face
     const mouth = new Uint8Array(PW * PH);
@@ -3570,6 +3631,7 @@ const bakeGate = () => {
       put(i, mouth[i - PW] ? [40, 42, 38] : [62, 64, 58]);
     }
 
+    yield;
     // ---- ink round the mound where it stands up off the ground ----
     const solidK = (j) => kindPx[j] > 0 && kindPx[j] < 4;
     const out = new Uint8Array(PW * PH);
@@ -3596,6 +3658,7 @@ const bakeGate = () => {
       return !solidK(i) || Math.abs(gyPx[i] - Math.round((y - y0) * PX)) <= 3;
     };
 
+    yield;
     // ---- the kerb: low stones round the mound's foot ----
     const kerb = [];
     const { RV, CB, CV } = G, ccx = mx - nx * CB - tx * CV, ccy = my - ny * CB - ty * CV;
@@ -3633,6 +3696,7 @@ const bakeGate = () => {
       bgSlab(c, x, y, ox, oy, ww, hh, 1.8 + 1.4 * Math.abs(ox), darken(scol, 0.04 + hash(k, seed + 72) * 0.12), seed + 300 + k, { moss: hash(k, seed + 73) < 0.7 });
     });
 
+    yield;
     // ---- the forecourt wall's slabs, the portal, the lintel ----
     const parts = [];
     const normAt = (s) => {   // the wall's own facing where it curves
@@ -3702,6 +3766,7 @@ const bakeGate = () => {
       }
     }
 
+    yield;
     // ---- the horns: a tall stone each side, one leaning ----
     for (const sg of [-1, 1]) {
       const ss = sg * (FW + 8), [fx, fy] = face(ss, 0, 12);
@@ -3712,6 +3777,7 @@ const bakeGate = () => {
       bgSlab(c, fx, fy, ox, oy, 4.4, hh, 3.6, scol, seed + 200 + sg, { lean: sg > 0 ? 0.1 : -0.02 });
     }
 
+    yield;
     // ---- the threshold: bones and grave-goods spilled out of the passage ----
     const goods = [];
     for (let k = 0; k < 11; k++) {
@@ -3748,6 +3814,7 @@ const bakeGate = () => {
       });
     }
 
+    yield;
     // ---- sedge, bog-cotton and a few grave-markers on the mound ----
     for (let k = 0; k < 46; k++) {
       const x = x0 + hash(k, seed + 110) * w, y = y0 + hash(k, seed + 111) * (h + HM * 0.6);
@@ -3783,7 +3850,7 @@ const bakeGate = () => {
   GATE.mouth = face(0, 0, 2);
   GATE.HW = HW; GATE.nx = nx; GATE.ny = ny; GATE.tx = tx; GATE.ty = ty;
   return GATE;
-};
+}
 
 const drawBarrowGate = (ctx, time) => {
   if (!PTS.length) return;
@@ -3825,6 +3892,7 @@ const drawBarrowGate = (ctx, time) => {
 HOLLOW_ART.spawn.barrowgate = drawBarrowGate;
 // bake the gate ahead of the board's first frame (scenery.js warmScenery may call it)
 HOLLOW_ART.warmGate = () => { if (PTS.length && REALM.spawn === "barrowgate") bakeGate(); };
+HOLLOW_ART.ready = { barrowgate: gateSteps };   // (a level being made ready before it opens, ahead.js)
 
 // ======================================================================
 // LOOK B, sculpted (2026-11-15, the props pass). The fen's trees, graves,

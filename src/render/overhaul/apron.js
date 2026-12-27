@@ -21,7 +21,8 @@ import { palette, seedOf, heightGrid, waterGrid, woodRows, woodAt, fieldRow, fie
 
 export const APRON_PROF = {};
 
-export function apronGround(ctx, rect, k) {
+// (in steps, ../steps.js)
+export function* apronGround(ctx, rect, k) {
   const T0 = performance.now();
   const cv = ctx.canvas, w = cv.width, h = cv.height, N = w * h;
   if (!w || !h) return;
@@ -30,15 +31,15 @@ export function apronGround(ctx, rect, k) {
   const P = palette(), G = P.G, seed = seedOf(), C = massTable(G);
   // the art-px rect the strip covers (absolute: 2 art px a world unit, as the board's)
   const AX0 = Math.floor(x0 * 2), AY0 = Math.floor(y0 * 2), AW = Math.ceil(w * 2 / k) + 2, AH = Math.ceil(h * 2 / k) + 2;
-  const hgt = heightGrid(AX0, AY0, AW, AH, seed, k < 1.5 ? 8 : 4);
+  const hgt = yield* heightGrid(AX0, AY0, AW, AH, seed, k < 1.5 ? 8 : 4);
   const outside = (x, y) => Math.max(-x, x - W, -y, y - H, 0);
   const near = outside(x0 + w / k / 2, y0 + h / k / 2) < 400;   // (no water lookups far out)
-  const wat = near ? waterGrid(AX0, AY0, AW, AH, true) : null;
+  const wat = near ? yield* waterGrid(AX0, AY0, AW, AH, true) : null;
   const wood = woodRows(AX0, AY0, AW, AH);
   const fine = Math.abs(k - 2) < 1e-6;
   const T1 = performance.now();
   const TURF = new Uint8Array(N), WD = fine ? new Int16Array(N) : null, FD = fine ? new Float32Array(N) : null;
-  for (let py = 0; py < h; py++) {
+  const row = (py) => {
     const y = y0 + (py + 0.5) / k, Y = Math.floor(y * 2);
     fieldRow(hgt, Y); if (wat) fieldRow(wat, Y);
     for (let px = 0; px < w; px++) {
@@ -52,7 +53,8 @@ export function apronGround(ctx, rect, k) {
       d[o] = C[c]; d[o + 1] = C[c + 1]; d[o + 2] = C[c + 2];
       if (fine) { WD[i] = Math.round(Math.max(-999, Math.min(999, wd))); FD[i] = fd; }
     }
-  }
+  };
+  for (let py = 0; py < h; py++) { row(py); if (!(py & 15)) yield; }
   const T2 = performance.now();
   if (fine) {
     // the wood's fringe, as the board's (meadow.js), on the strip's own grid
@@ -71,7 +73,8 @@ export function apronGround(ctx, rect, k) {
         FM[i] = 1; any = true;
         if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
       }
-      if (any) raised(S, FM, [bx0, by0, bx1, by1], 5, fringeLook(G, 700));
+      yield;
+      if (any) yield* raised(S, FM, [bx0, by0, bx1, by1], 5, fringeLook(G, 700));
       const [sc, sa] = shadeOf();
       for (let i = 0; i < N; i++) {
         if (!TURF[i] || !SH[i]) continue;
@@ -81,6 +84,7 @@ export function apronGround(ctx, rect, k) {
     }
   }
   const T3 = performance.now();
+  yield;
   ctx.putImageData(img, 0, 0);
   APRON_PROF.grids = (APRON_PROF.grids || 0) + T1 - T0;
   APRON_PROF.pixels = (APRON_PROF.pixels || 0) + T2 - T1;

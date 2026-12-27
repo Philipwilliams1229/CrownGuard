@@ -6,6 +6,7 @@
 //   bridges (B2): bridgeShadowExtras      meadow (B5): meadowKey
 // `?b3off=1` in a lab's URL keeps today's trees (B3's own switch).
 import { register, OVH } from "./index.js";
+import { steps } from "../steps.js";
 import * as T from "./trees.js";
 import * as D from "./decor.js";
 import * as B from "./bridges.js";
@@ -17,6 +18,7 @@ const treesOn = !(typeof location !== "undefined" && /[?&]b3off=1/.test(location
 const tree = (d) => treesOn && T.ownsTree && T.ownsTree(d);
 const dec = (d) => D.ownsDecor && D.ownsDecor(d);
 const each = (...fns) => (...a) => { for (const f of fns) if (f) f(...a); };
+const eachStep = (...fns) => function* (...a) { for (const f of fns) if (f) { yield* steps(f(...a)); yield; } };   // (a BAKE slot: ../steps.js)
 
 OVH.flags.butterflies = !treesOn;
 register("owns", (d) => dec(d) || tree(d));
@@ -26,7 +28,7 @@ register("shadowExtras", () => [
   ...(D.decorShadowExtras ? D.decorShadowExtras() : []),
   ...(B.bridgeShadowExtras ? B.bridgeShadowExtras() : []),
 ]);
-register("groundMarks", each(treesOn && T.treeGroundMarks, D.decorGroundMarks));
+register("groundMarks", eachStep(treesOn && T.treeGroundMarks, D.decorGroundMarks));
 register("frame", each(treesOn && T.treeFrame));
 register("drawables", each(treesOn && T.treeDrawables, D.decorDrawables));
 register("over", each(treesOn && T.treeOver));

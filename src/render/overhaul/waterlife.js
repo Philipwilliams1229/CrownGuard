@@ -83,8 +83,9 @@ function birdSprite(map, flip, heron) {
 }
 
 let LIFE = null;
-export function buildLife(F) {
-  if (!F) { releaseDeep(LIFE); LIFE = null; return; }   // (asked with nothing before every bake: the last board's go back)
+// (in steps, ../steps.js; dropLife: nothing living on the water)
+export const dropLife = () => { releaseDeep(LIFE); LIFE = null; };
+export function* buildLife(F) {
   if (F.k !== 2) return;
   const { w, h, D, KIND, NX, NY, BODY, FW } = F, ax0 = Math.round(F.x0 * 2), ay0 = Math.round(F.y0 * 2), XR = (W - WALL_W) * 2;
   const reeds = [], lilies = [], seen = new Set();
@@ -106,9 +107,10 @@ export function buildLife(F) {
   const fieldAt = (x, y) => { const i = Math.floor((x - F.x0) * 2), j = Math.floor((y - F.y0) * 2); return i < 0 || j < 0 || i >= w || j >= h ? -1 : j * w + i; };
   const pads = [];
   for (const L of lilies) { const q = fieldAt(L.x, L.y); if (q < 0 || D[q] > -((F.bodies[BODY[q]].type === "lake" ? FW[q] / 8 : 0) + 3)) continue; if (pads.some((o) => Math.hypot(o.x - L.x, o.y - L.y) < 3.5)) continue; pads.push(L); }
+  yield;
   // sprites: each reed clump its own 4 poses (sway -1, 0, 1, 0 px at the tip, larger for tall ones)
-  for (const R of reeds) { const A = R.size > 13 ? 1.6 : 1.1; R.poses = [-A, 0, A].map((sw) => reedClump(R.seed, R.size, sw, R.cat)); }
-  for (const L of pads) L.cv = lilyPad(L.seed, L.r);
+  for (const R of reeds) { const A = R.size > 13 ? 1.6 : 1.1; R.poses = [-A, 0, A].map((sw) => reedClump(R.seed, R.size, sw, R.cat)); yield; }
+  for (const L of pads) { L.cv = lilyPad(L.seed, L.r); yield; }
   reeds.sort((a, b) => a.y - b.y);
   // ducks in the reed bay (or any slack water), a heron at the edge of the shallows
   const spots = (pred, n, gap) => {

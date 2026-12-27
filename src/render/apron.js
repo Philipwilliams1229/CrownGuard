@@ -34,13 +34,14 @@ import { REALM } from "../data/maps.js";
 import { tintRing, mirrorsFor } from "./scenery-gwpix.js";
 import { PTS } from "../engine/path.js";
 import { DECOR, RIVERS, FOREST, COAST, forestDepthAt, seaDepthAt } from "../data/terrain.js";
-import { drawTree, drawRiver, decorShadowItem } from "./scenery.js";
+import { drawTree, decorShadowItem } from "./scenery.js";
 import { ovhOn, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
-ovhDefaults({ apronRiver: (ctx, rv) => drawRiver(ctx, rv, 0, REALM.water) });
+ovhDefaults({ apronRiver: (ctx, rv) => drawRiverSteps(ctx, rv, 0, REALM.water) });
 import { DAY, onBoard } from "../data/sun.js";
 import { VIEW as V, isBoardView, viewKey } from "./view.js";
 import { release, releaseDeep } from "./release.js";
-import { paintCastShadows } from "./sceneryday.js";
+import { castShadowSteps } from "./sceneryday.js";
+import { steps, finish } from "./steps.js";
 import { IRON_ART } from "./scenery-iron.js";
 import { HOLLOW_ART } from "./scenery-hollow.js";
 import { RIME_ART, snowField } from "./scenery-rime.js";
@@ -53,7 +54,7 @@ import { paintRoadStrip } from "./road.js";
 import { coastTones, coastPixel } from "./coast.js";
 import { gateCrag, hasCrag } from "../data/gatecrag.js";
 import { riverOut } from "./riverout.js";
-import { dropRiver } from "./water.js";
+import { dropRiver, drawRiverSteps } from "./water.js";
 
 // ---- shared bits -----------------------------------------------------------
 
@@ -217,13 +218,15 @@ const segsOf = (pts) => {
   }
   return segs;
 };
-const distSegs = (segs, x, y) => {
-  let best = Infinity;
-  for (const s of segs) {
-    const vx = s.x2 - s.x1, vy = s.y2 - s.y1;
+const distSegs = (segs, x, y) => {   // (the squares pass over what is plainly further off; Math.hypot, slow, decides the rest: to the last bit as before)
+  let best = Infinity, lim = Infinity;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i], vx = s.x2 - s.x1, vy = s.y2 - s.y1;
     const t = Math.max(0, Math.min(1, ((x - s.x1) * vx + (y - s.y1) * vy) / (s.len * s.len)));
-    const d = Math.hypot(x - (s.x1 + vx * t), y - (s.y1 + vy * t));
-    if (d < best) best = d;
+    const ex = x - (s.x1 + vx * t), ey = y - (s.y1 + vy * t);
+    if (ex * ex + ey * ey > lim) continue;
+    const d = Math.hypot(ex, ey);
+    if (d < best) { best = d; lim = d * d * (1 + 1e-9); }
   }
   return best;
 };
@@ -431,13 +434,10 @@ const layTones = (d, reg, tn8, tp8, pal0, pal1) => {
   const D = new Uint32Array(d.buffer), A = words(pal0), B = words(pal1);
   for (let i = 0; i < D.length; i++) { const g = reg[i]; if (g < 2) D[i] = (g ? B : A)[tn8[i] * 3 + tp8[i]]; }
 };
-function paintGround(vx0, vy0, gw, gh, r, dens, road) {
+function* paintGround(vx0, vy0, gw, gh, r, dens, road) {
   const R = REALM, seed = R.seed | 0;
   let T0 = performance.now();
-  const cv = document.createElement("canvas");
-  cv.width = gw; cv.height = gh;
-  const ctx = cv.getContext("2d");
-  const img = ctx.createImageData(gw, gh), d = img.data;
+  const img = new ImageData(gw, gh), d = img.data;
   const TT = turfTones(R), look = TT.look, DZ = TT.dith, lee = !!look.lee;
   const kind = groundKind(R);
   // the Rimewater lays its own snow over all of the turf (rimeTones below): from this it wants only the sea and the
@@ -494,7 +494,7 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
       tone[k] = t;
     }
   };
-  if (!snowy || sea) for (let j = 0; j < UH; j++) gridRow(j);
+  if (!snowy || sea) for (let j = 0; j < UH; j++) { gridRow(j); if (!(j & 7)) yield; }
   PROF.grid += performance.now() - T0; T0 = performance.now();
   // the sun on the swells (world.js reliefOf: a slope facing the sun is lit)
   const RL = reliefOf(look), gain = RL.gain;
@@ -507,6 +507,7 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
     }
   };
   if (!snowy) for (let j = 0; j < UH; j++) sunRow(j);
+  yield;
 
   // ---- each pixel: a tone on its ramp, a temperature, a region ----
   const NP = gw * gh;
@@ -566,7 +567,7 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
       tp8[i] = (lee ? sn + dt * 0.3 < -0.45 : wv < -0.42) ? 0 : wv > 0.42 ? 2 : 1;
     }
   };
-  for (let py = 0; py < gh; py++) pxRow(py);
+  for (let py = 0; py < gh; py++) { pxRow(py); if (!(py & 15)) yield; }
 
   PROF.px += performance.now() - T0; T0 = performance.now();
   // ---- the fleck layer (world.js paintDetail), thinning with distance ----
@@ -589,6 +590,7 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
       // wind-carved ridges along the one wind, thick in the drifts
       const tilt = -0.12;
       for (let ry = -6; ry < gh + gw * 0.12; ry += 6) {
+        if (!(ry % 48)) yield;
         const RY = ry + wy0;
         let px = Math.floor(hash(RY, seed + 5) * 24) - 12, run = 0;
         while (px < gw) {
@@ -635,15 +637,17 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
           }
         }
       };
-      for (let cy = -((wy0 % step) + step) % step; cy < gh; cy += step) fleckRow(cy);
+      for (let cy = -((wy0 % step) + step) % step; cy < gh; cy += step) { fleckRow(cy); if (!(cy & 7)) yield; }
     }
   }
   // (the Rimewater: the board's own snow field, rimeTones below, in place of the ramp's)
-  const palR = snowy ? rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) : null;
+  const palR = snowy ? yield* rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) : null;
   layTones(d, reg, tn8, tp8, palR || pal[0], palR || pal[1]);
   PROF.fleck += performance.now() - T0; T0 = performance.now();
-  paintCragOut(d, reg, gw, gh, vx0, vy0, r);
-  ctx.putImageData(img, 0, 0);
+  yield;
+  yield* paintCragOut(d, reg, gw, gh, vx0, vy0, r);
+  const cv = mkCanvas(gw, gh);
+  cv.getContext("2d").putImageData(img, 0, 0);
   PROF.crag += performance.now() - T0;
   return cv;
 }
@@ -655,7 +659,7 @@ function paintGround(vx0, vy0, gw, gh, r, dens, road) {
 // (nodes at even world units, so they are the board's own nodes at the seam) and the board's pixel grid;
 // its rocks, puddles and tussocks stay the board's. Returns rimeTurf's palette; writes tn8 / tp8 for every
 // turf pixel. (The canvas is at the board's own grain: a pixel of it is an art pixel, bakeApron's r = RES.)
-function rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) {
+function* rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) {
   const R = REALM, seed = (R.seed | 0) % 100000;
   const T0 = turfTones(R).meadow;
   const T = T0.map((c, k) => {
@@ -673,6 +677,7 @@ function rimeTones(tn8, tp8, reg, gw, gh, vx0, vy0, r) {
     for (let q = 0; q < gw; q++) any = !(skip[q] = reg[o + q] > 1 ? 1 : 0) || any;
     if (!any) continue;
     snow.row(Math.floor((vy0 + (py + 0.5) * inv) * RES)); snow.tones(tt, skip);
+    if (!(py & 15)) yield;
     for (let q = 0; q < gw; q++) if (!skip[q]) { const v = tt[q]; tn8[o + q] = (v / 3) | 0; tp8[o + q] = v % 3; reg[o + q] = 0; }
   }
   return T;
@@ -710,7 +715,7 @@ const hillOut = () => {
 // the union once.
 const CRAGS = new Map();
 let VIEW = [0, 0, W, H];
-function paintCragOut(d, reg, gw, gh, gx0, gy0, r) {
+function* paintCragOut(d, reg, gw, gh, gx0, gy0, r) {
   const Hh = hillOut();
   if (!Hh) return;
   // (the screen's reach, padded and rounded out to 64 units, so a small
@@ -722,7 +727,7 @@ function paintCragOut(d, reg, gw, gh, gx0, gy0, r) {
   if (!same || need[0] < q0[0] || need[1] < q0[1] || need[2] > q0[2] || need[3] > q0[3]) {
     if (CRAGS.size > 8) CRAGS.clear();
     const req = same ? [Math.min(need[0], q0[0]), Math.min(need[1], q0[1]), Math.max(need[2], q0[2]), Math.max(need[3], q0[3])] : need;
-    ops = cragOps(Hh, r, req); ops.req = req; CRAGS.set(key, ops);
+    ops = yield* cragOps(Hh, r, req); ops.req = req; CRAGS.set(key, ops);
   }
   const { oi, oc, n, VW } = ops;
   if (!n) return;
@@ -742,7 +747,7 @@ function paintCragOut(d, reg, gw, gh, gx0, gy0, r) {
     } else { d[o] = c & 255; d[o + 1] = (c >> 8) & 255; d[o + 2] = (c >> 16) & 255; d[o + 3] = 255; reg[i] = 2; }
   }
 }
-function cragOps(Hh, r, box) {
+function* cragOps(Hh, r, box) {
   let TC = performance.now();
   const OI = [], OC = [], res = { C: Hh.C, n: 0 };
   const R = REALM, C = Hh.C, { seed, mx, my, nx, ny, tx, ty, FL } = C, mat = cragMatOf(R);
@@ -844,7 +849,7 @@ function cragOps(Hh, r, box) {
       if (front <= r0) break;
     }
   };
-  for (let px = c0; px <= c1; px++) column(px);
+  for (let px = c0; px <= c1; px++) { column(px); if (!(px & 7)) yield; }
   PROF.cMarch = (PROF.cMarch || 0) + performance.now() - TC; TC = performance.now();
   // (the rest only looks inside the box the crag actually covers, a pixel or two round it)
   let tb0 = BH, tb1 = -1, tc0 = BW, tc1 = -1;
@@ -867,7 +872,7 @@ function cragOps(Hh, r, box) {
     return id;
   };
   const cellRow = (by) => { for (let b = by * BW + tc0, be = by * BW + tc1; b <= be; b++) if (kindB[b] === 1) cellB[b] = vor(vx0 + ((b % BW) + c0 + 0.5) * inv, gB[b], zB[b]); };
-  for (let by = tb0; by <= tb1; by++) cellRow(by);
+  for (let by = tb0; by <= tb1; by++) { cellRow(by); if (!(by & 7)) yield; }
   const idx = (b) => (((b / BW) | 0) + r0) * gw + (b % BW) + c0;
   // (the board's pixels: the ground runs IN units under it, as paintGround's)
   const apronPx = (b) => { const x = vx0 + ((b % BW) + c0 + 0.5) * inv, y = vy0 + (((b / BW) | 0) + r0 + 0.5) * inv; return !(x > IN && x < W - IN && y > IN && y < H - IN); };
@@ -882,7 +887,7 @@ function cragOps(Hh, r, box) {
     if (key !== lastKey) { lastKey = key; const ck = cellOf(x, y); lastSh = ck >= 0 && Cc[ck] === 1 && hAt(x, y) <= 0.3; }
     if (lastSh) blend(idx(b), SHADOW_C, 70);
   } };
-  for (let by = tb0; by <= tb1; by++) shadeRow(by);
+  for (let by = tb0; by <= tb1; by++) { shadeRow(by); if (!(by & 7)) yield; }
   PROF.cShadow = (PROF.cShadow || 0) + performance.now() - TC; TC = performance.now();
   const stonePx = (b) => {
     const k = kindB[b];
@@ -922,7 +927,7 @@ function cragOps(Hh, r, box) {
     }
   };
   const paintRow = (by) => { for (let b = by * BW + tc0, be = by * BW + tc1; b <= be; b++) stonePx(b); };
-  for (let by = tb0; by <= tb1; by++) paintRow(by);
+  for (let by = tb0; by <= tb1; by++) { paintRow(by); if (!(by & 7)) yield; }
   PROF.cPaint = (PROF.cPaint || 0) + performance.now() - TC; TC = performance.now();
   // the turf's lit rim where it breaks over the rock
   for (let by = Math.max(tb0, 1); by <= Math.min(tb1, BH - 5); by++) for (let b = by * BW + tc0, be = by * BW + tc1; b <= be; b++) {
@@ -1162,15 +1167,16 @@ export function paintApron(canvas) {
 // No light is baked in: the realm's grade, the hour's colour and the falloff into the distance are frame
 // passes over the whole view (atmosphere.js / daygrade.js). A board-only VIEW (every lab, sim) does nothing.
 // Cached per realm / VIEW / sun / overhaul; the old strips are released (release.js) when it changes.
-const AP = { key: "", strips: [] };
-const dropStrips = () => { for (const s of AP.strips) { release(s.ground); release(s.front); } AP.strips = []; };
+const AP = { key: "", strips: [], going: null };   // going: { key, it, made } a bake part way through and the canvases it holds
+const dropGoing = () => { if (AP.going) { AP.going.it.return(); for (const cv of AP.going.made) release(cv); } AP.going = null; };
+const dropStrips = () => { dropGoing(); for (const s of AP.strips) { release(s.ground); release(s.front); } AP.strips = []; AP.key = ""; };
 const mkCanvas = (w, h) => { const cv = document.createElement("canvas"); cv.width = Math.max(1, w); cv.height = Math.max(1, h); return cv; };
 
 // (FT: frames drawn and their ms, the bake left out; read with apronStats().frame)
 const FT = { n: 0, ms: 0 };
 export function drawApronGround(ctx) {
   if (isBoardView()) return;
-  try { bakeApron(); } catch (err) { console.error("apron bake failed", err); AP.key = apronKey(); return; }
+  try { finish(apronSteps()); } catch (err) { console.error("apron bake failed", err); dropGoing(); AP.key = apronKey(); return; }
   const t = performance.now();
   for (const s of AP.strips) ctx.drawImage(s.ground, s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0);
   FT.n++; FT.ms += performance.now() - t;
@@ -1184,12 +1190,17 @@ export function drawApronFront(ctx) {
 
 const apronKey = () => `${REALM.id}|${viewKey()}|${PTS.length}|${PTS[0]}|${DAY.on ? DAY.id : ""}|${DAY.v}|${ovhOn() ? 1 : 0}`;
 
-function bakeApron() {
-  const R = REALM;
+// the bake for the VIEW as it stands, in steps (steps.js): begun, or gone on with from where it was left
+export function* apronSteps() {
+  if (isBoardView()) return;
   const key = apronKey();
   if (AP.key === key) return;
-  dropStrips();
-  AP.key = key;
+  if (AP.going?.key !== key) { dropStrips(); const made = []; AP.going = { key, made, it: bakeApron(key, made) }; }
+  const G = AP.going;
+  try { while (AP.going === G && !G.it.next().done) yield; } catch (err) { if (AP.going === G) dropGoing(); throw err; }
+}
+function* bakeApron(key, made) {
+  const R = REALM;
   const t0 = performance.now();
   // the VIEW on the board's pixel grid, and its margin cut into strips (the corners go with top / bottom)
   const k = RES;
@@ -1199,11 +1210,12 @@ function bakeApron() {
   if (vy1 > H) rects.push({ side: "bot", x0: vx0, y0: H, x1: vx1, y1: vy1 });
   if (vx0 < 0) rects.push({ side: "left", x0: vx0, y0: 0, x1: 0, y1: H });
   if (vx1 > W) rects.push({ side: "right", x0: W, y0: 0, x1: vx1, y1: H });
-  if (!rects.length) { STATS = { ms: 0, items: 0, key }; return; }
+  if (!rects.length) { STATS = { ms: 0, items: 0, key }; AP.key = key; AP.going = null; return; }
   const strips = rects.map((r) => {
     const w = Math.round((r.x1 - r.x0) * k), h = Math.round((r.y1 - r.y0) * k);
     return { ...r, w, h, ground: mkCanvas(w, h), front: r.side === "bot" ? mkCanvas(w, h) : null };
   });
+  for (const s of strips) made.push(s.ground, s.front);
   // run a drawing pass into every strip it may touch (world units; `box` [x0, y0, x1, y1] culls)
   const each = (fn, box = null, which = "ground") => {
     for (const s of strips) {
@@ -1247,11 +1259,13 @@ function bakeApron() {
     return { pts, segs: segsOf(pts), I: roadIndex(pts) };
   })();
   const rivers = riversOut();
-  const layer = (x0, y0, x1, y1, k) => {
+  const layer = function* (x0, y0, x1, y1, k) {
     const lx0 = Math.floor(x0 * k) / k, ly0 = Math.floor(y0 * k) / k;
     const lw = Math.ceil((x1 - lx0) * k), lh = Math.ceil((y1 - ly0) * k);
-    const cv = paintGround(lx0, ly0, lw, lh, k, dens, road);
-    if (ovhOn()) OVH.apronGround(cv.getContext("2d"), [lx0, ly0, lx0 + lw / k, ly0 + lh / k], k);
+    const cv = yield* paintGround(lx0, ly0, lw, lh, k, dens, road);
+    made.push(cv);
+    yield;
+    if (ovhOn()) yield* steps(OVH.apronGround(cv.getContext("2d"), [lx0, ly0, lx0 + lw / k, ly0 + lh / k], k));
     let T0 = performance.now();
     const g = cv.getContext("2d");
     // the rivers and the road into the ground's own pixels, at its grain
@@ -1270,18 +1284,19 @@ function bakeApron() {
         for (const rv of rivers) {
           const m = rv.w / 2 + 30;
           if (!rv.pts.some(([x, y]) => x > a - m && x < c2 + m && y > b - m && y < e + m)) continue;
-          if (ovhOn()) OVH.apronRiver(tc, rv, [a, b, c2, e], k); else drawRiver(tc, rv, 0, R.water);
+          if (ovhOn()) yield* steps(OVH.apronRiver(tc, rv, [a, b, c2, e], k)); else yield* drawRiverSteps(tc, rv, 0, R.water);
           any = true;
         }
         if (any) g.drawImage(tmp, Math.round((a - lx0) * k), Math.round((b - ly0) * k));
         release(tmp);
+        yield;
       }
     }
     PROF.river += performance.now() - T0; T0 = performance.now();
     // (paintRoadStrip wants the points in the direction of march)
-    if (road) paintRoadStrip(g, [...road.pts].reverse(), { x0: lx0, y0: ly0, k, extEnd: 30 });
+    if (road) yield* paintRoadStrip(g, [...road.pts].reverse(), { x0: lx0, y0: ly0, k, extEnd: 30 });
     PROF.strip = (PROF.strip || 0) + performance.now() - T0;
-    if (road && R.groundArt === "iron") paveOut(g, lx0, ly0, lw, lh, k, road);
+    if (road && R.groundArt === "iron") { yield; paveOut(g, lx0, ly0, lw, lh, k, road); yield; }
     PROF.road += performance.now() - T0;
     return { cv, x: lx0, y: ly0, w: lw / k, h: lh / k };
   };
@@ -1291,18 +1306,20 @@ function bakeApron() {
   const E = IN + 2, OV = 4;
   VIEW = [vx0, vy0, vx1, vy1];
   const layers = [];
-  if (vx0 < 0) layers.push(layer(vx0, vy0, E, vy1, r));
-  if (vx1 > W) layers.push(layer(W - E, vy0, vx1, vy1, r));
+  if (vx0 < 0) layers.push(yield* layer(vx0, vy0, E, vy1, r));
+  if (vx1 > W) layers.push(yield* layer(W - E, vy0, vx1, vy1, r));
   const sx0 = vx0 < 0 ? E - OV : vx0, sx1 = vx1 > W ? W - E + OV : vx1;
-  if (vy0 < 0 && sx1 > sx0) layers.push(layer(sx0, vy0, sx1, E, r));
-  if (vy1 > H && sx1 > sx0) layers.push(layer(sx0, H - E, sx1, vy1, r));
+  if (vy0 < 0 && sx1 > sx0) layers.push(yield* layer(sx0, vy0, sx1, E, r));
+  if (vy1 > H && sx1 > sx0) layers.push(yield* layer(sx0, H - E, sx1, vy1, r));
   const tG = performance.now();
   each((c) => { for (const L of layers) c.drawImage(L.cv, L.x, L.y, L.w, L.h); });
   for (const L of layers) release(L.cv);
   for (const rv of rivers) dropRiver(rv);
 
   // 2. the castle wall running on
+  yield;
   each((c) => paintWallOut(c, vy0, vy1));
+  yield;
   const tR = performance.now();
 
   // 3. what stands on it: the small stuff, then the landmarks, sorted by
@@ -1375,12 +1392,12 @@ function bakeApron() {
   const lowBox = (L) => [L.x - 18, L.y - 16, L.x + 18, L.y + 8];
   if (DAY.on && DAY.len > 0) {
     const sh = [];
-    for (const d of [...items, ...DECOR]) { const it = decorShadowItem(d); if (it) { if (d.lift) it.lift = (it.lift || 0) + d.lift; sh.push(it); } }
+    for (const d of [...items, ...DECOR]) { const it = decorShadowItem(d); if (it) { if (d.lift) it.lift = (it.lift || 0) + d.lift; sh.push(it); } yield; }
     for (const L of lows) sh.push({ sp: { cv: L.cv, hw: 18, top: 16, bot: 8 }, x: L.x, y: L.y, mirror: mir, round: true });
     for (const s of strips) {
       const g = s.ground.getContext("2d");
       g.setTransform(k, 0, 0, k, -s.x0 * k, -s.y0 * k);
-      paintCastShadows(g, sh, s.x0, s.y0, s.x1, s.y1, r);
+      yield* castShadowSteps(g, sh, s.x0, s.y0, s.x1, s.y1, r);
     }
     // the pieces just past the board's edges throw their shadows onto it too (world.js lays them)
     // (each one whose shadow, along DAY.fall for up to its height x DAY.len, can reach the board)
@@ -1410,9 +1427,10 @@ function bakeApron() {
       if (!d.lift) { drawTree(g, d, 0); continue; }
       g.save(); g.translate(0, -d.lift); drawTree(g, d, 0); g.restore();
     }
+    yield;
   }
   const tI = performance.now();
-  AP.strips = strips;
+  AP.strips = strips; AP.key = key; AP.going = null;
   const mb = strips.reduce((a, s) => a + s.w * s.h * 4 * (s.front ? 2 : 1), 0) / 1048576;
   STATS = { ms: tI - t0, items: items.length, key, r, mb, parts: `[${Object.entries(PROF).map(([k, v]) => k + " " + v.toFixed(0)).join(", ")}] ground ${(tG - t0).toFixed(0)} water/road/wall ${(tR - tG).toFixed(0)} low ${(tL - tR).toFixed(0)} items ${(tI - tL).toFixed(0)}` };
 }

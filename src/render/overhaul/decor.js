@@ -204,7 +204,7 @@ const contact = (c, b, x, y) => {
   }
 };
 // BAKE: the ground layer (world units); everything laid in whole art pixels
-export const decorGroundMarks = (ctx) => {
+export const decorGroundMarks = function* (ctx) {   // (in steps: ../steps.js)
   if (typeof document === "undefined") return;
   ctx.save();
   ctx.scale(0.5, 0.5);
@@ -215,11 +215,12 @@ export const decorGroundMarks = (ctx) => {
     if (m.m === "worn") K.worn(ctx, ...P([m.x, m.y]), m.rx, m.ry, YARD, m.seed, m.k ?? 2);
     else if (m.m === "path") K.path(ctx, m.pts.map(P), m.w, YARD, m.seed);
     else if (m.m === "plot") K.plot(ctx, ...P([m.x, m.y]), m.w, m.h, SOIL, LEAF, m.seed);
+    yield;
   }
   // the stackyard's straw and trodden earth run round the farm's rock: a darker, wetter foot
   for (const d of DECOR) if (d.t === "rock" && inFarm(d)) K.worn(ctx, Math.round(d.x * 2), Math.round((d.y + ROCK_FOOT) * 2), 16, 5, ["#5e5236", "#6e5e3c", "#7a6a44", "#544a30"], 11, 1.2);
-  for (const it of pieces()) if (!it.smoke) { const [x, y] = footOf(it); contact(ctx, bakeOf(it), x, y); }
-  for (const d of DECOR) { const q = (d.t === "rock" || ownSpec(d)) && pieceOf(d); if (q) contact(ctx, q[0], q[1], q[2]); }
+  for (const it of pieces()) if (!it.smoke) { const [x, y] = footOf(it); contact(ctx, bakeOf(it), x, y); yield; }
+  for (const d of DECOR) { const q = (d.t === "rock" || ownSpec(d)) && pieceOf(d); if (q) { contact(ctx, q[0], q[1], q[2]); yield; } }
   ctx.restore();
 };
 // FRAME: the farm's standing things, sorted with the actors; its lanterns noted as lamps at night

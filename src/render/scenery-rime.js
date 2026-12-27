@@ -59,6 +59,7 @@ import { decorSun, sunKey, longShade } from "./scenery-gwpix.js";
 import { onBoard, DAY } from "../data/sun.js";
 import { release, releaseDeep } from "./release.js";
 import { cutPixels } from "./trim.js";
+import { finish } from "./steps.js";
 
 // ---- the Rimewater's colours -------------------------------------------------
 const INK = "#241a26";
@@ -233,12 +234,13 @@ export function snowField(seed, gx0, gy0, FW, FH, BX0, n) {
 //  - the edge wood's floor in the spruces' cold shade, needles on it.
 // Tones come from the realm's own turf ramp (world.js turfTones), so the
 // apron beyond the board (which paints that ramp) meets it at the seam.
-const rimeTurf = (ctx, kit) => {
+const rimeTurf = function* (ctx, kit) {
   if (typeof document === "undefined") return;
   const R = REALM, seed = (R.seed | 0) % 100000;
   const cv = ctx.canvas, PW = cv.width, PHh = cv.height, K = PW / W;
   const img = ctx.getImageData(0, 0, PW, PHh), d = img.data;
   const T0 = turfTones(R).meadow;         // [r, g, b] at tone * 3 + temp
+  yield;
   // look C on top of the realm's ramp: the lee (temp 0) sinks into blue-violet, the lit crests (temp 2) brighten
   const T = T0.map((c, k) => {
     const tp = k % 3, tn = (k / 3) | 0, m = (a, b, t) => [0, 1, 2].map((q) => Math.round(a[q] + (b[q] - a[q]) * t));
@@ -247,17 +249,19 @@ const rimeTurf = (ctx, kit) => {
     return c;
   });
   const sand = COAST ? (COAST.sand ?? 22) : 0;
+  yield;
   // a pixel is ours if it is board turf: not the sea, the beach or its fringe
   const own = new Uint8Array(PW * PHh);
   const tone = new Uint8Array(PW * PHh), temp = new Uint8Array(PW * PHh);
   const put = (i, c) => { const o = i << 2; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; };
+  yield;
   // the waterline, once a column (or row): it runs along one edge (terrain.js seaDepthAt, the same numbers)
   const cEdge = COAST ? COAST.edge : "", cAlong = cEdge === "top" || cEdge === "bottom";
   const cLine = COAST ? new Float64Array(cAlong ? PW : PHh) : null;
   if (cLine) for (let q = 0; q < cLine.length; q++) cLine[q] = coastLine(q / K);
   const px32 = new Uint32Array(d.buffer), T32 = T.map((c) => (c[0] | (c[1] << 8) | (c[2] << 16) | (255 << 24)) >>> 0);
   const snow = snowField(seed, 0, 0, Math.ceil(W / 2) + 3, Math.ceil(H / 2) + 3, 0, PW), tt = new Uint8Array(PW), skip = COAST ? new Uint8Array(PW) : null;
-  for (let py = 0; py < PHh; py++) {
+  const snowRow = (py) => {
     const y = py / K, o = py * PW, dz = snow.row(py);
     if (COAST) for (let px = 0; px < PW; px++) {
       const x = px / K, sd = cAlong ? cLine[px] - (cEdge === "top" ? y : H - y) : cLine[py] - (cEdge === "left" ? x : W - x);
@@ -271,7 +275,8 @@ const rimeTurf = (ctx, kit) => {
       own[i] = 1; tone[i] = (v / 3) | 0; temp[i] = v % 3;
       px32[i] = T32[v];
     }
-  }
+  };
+  for (let py = 0; py < PHh; py++) { snowRow(py); if (!(py & 15)) yield; }
   const SX = -DAY.side, LOW = DAY.on ? 1 - DAY.elev : 0;           // the sun's side (1 = west, as at noon); how low it stands
   const P = (v) => Math.round(v * K);
   const shift = (px, py, dt, tp = -1) => {
@@ -293,10 +298,12 @@ const rimeTurf = (ctx, kit) => {
     return null;
   };
 
+  yield;
   // ---- scoured rock: a few black outcrops breaking the snow
   const RK = ROCK.map(hexRGB);
   const nRock = 4 + (rng() * 4 | 0);
   for (let n = 0; n < nRock; n++) {
+    yield;
     const big = n < 2, r = big ? 9 + rng() * 6 : 4 + rng() * 4;
     const at0 = spot(r + 6);
     if (!at0) continue;
@@ -324,10 +331,12 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- frozen puddles: sunk lenses of ice
   const IC = ICE.map(hexRGB);
   const nPud = 3 + (rng() * 4 | 0);
   for (let n = 0; n < nPud; n++) {
+    yield;
     const rx = 4.5 + rng() * 7, ry = rx * (0.4 + rng() * 0.12);
     const at0 = spot(rx + 5);
     if (!at0) continue;
@@ -367,10 +376,12 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- (upgrade 2026-11-22) wind tails: every standing piece holds a long tongue of snow in its lee,
   // downwind (east-south-east), a lit back on its north side, a blue flank and a sharp shadow on its south
   const TAILS = new Set(["rmspruce", "rmrock", "rmrunestone", "rmskaldstone", "rmcairn", "rmlonghouse", "rmrack", "rmwhale", "rmboat", "rmicefall"]);
   for (const q of DECOR) {
+    yield;
     if (q.forest || !TAILS.has(q.t) || q.x < 0 || q.x > W || q.y < 0 || q.y > H) continue;
     const sz = q.s || 1, big = q.t === "rmlonghouse" || q.t === "rmicefall" || q.t === "rmwhale";
     const R = (big ? 7 : q.t === "rmspruce" ? 3.2 : 4) * sz, Lt = R * (big ? 4.2 : 6.5) * (0.8 + hash(q.x, q.y) * 0.5);
@@ -395,10 +406,12 @@ const rimeTurf = (ctx, kit) => {
   }
 
   const ST = STRAW.map(hexRGB);
+  yield;
   // ---- scoured ground: the wind has stripped the snow off a few low rises down to frozen earth and dead grass
   const ER = [hexRGB("#3a3036"), hexRGB("#52463f"), hexRGB("#6c5e50"), hexRGB("#8a7a64")];
   const nEarth = 1 + (rng() * 2 | 0);
   for (let n = 0; n < nEarth; n++) {
+    yield;
     const rx = 6 + rng() * 9, ry = rx * (0.32 + rng() * 0.12), at0 = spot(rx + 4);
     if (!at0) continue;
     const [cx, cy] = at0, sd = (rng() * 1e5) | 0;
@@ -415,10 +428,12 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- animal tracks: a fox's line of prints and a hare's bounding groups, wandering across the open snow
   const print = (px, py) => { shift(px, py, -2, 0); shift(px + (SX > 0 ? 1 : -1), py + 1, 1, 2); };
   const nTrack = 2 + (rng() * 3 | 0);
   for (let n = 0; n < nTrack; n++) {
+    yield;
     const at0 = spot(4);
     if (!at0) continue;
     let [x, y] = at0, hd = rng() * 6.3;
@@ -439,9 +454,11 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- sastrugi: sharp ridges carved by the wind, in clusters
   const nSas = 4 + (rng() * 4 | 0);
   for (let n = 0; n < nSas; n++) {
+    yield;
     const at0 = spot(14);
     if (!at0) continue;
     const [cx, cy] = at0, cnt = 3 + (rng() * 5 | 0);
@@ -460,9 +477,11 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- tussocks: dead grass poking out of little drifts
   const nTus = 14 + (rng() * 8 | 0);
   for (let n = 0; n < nTus; n++) {
+    yield;
     const at0 = spot(6);
     if (!at0) continue;
     const cnt = 1 + (rng() * 4 | 0);
@@ -484,9 +503,11 @@ const rimeTurf = (ctx, kit) => {
     }
   }
 
+  yield;
   // ---- needles and twigs on the wood's floor; glints on the open snow
   const NE = [hexRGB("#34463c"), hexRGB("#4a5a46"), hexRGB("#5a4a3a")];
   for (let k = 0; k < 2600; k++) {
+    yield;
     const x = rng() * kit.SW, y = rng() * H, px = P(x), py = P(y);
     const wd = forestDepthAt(x, y);
     if (wd > -2 && hash(px, py) < 0.5) { const c = NE[(rng() * 3) | 0]; set(px, py, c); if (rng() < 0.4) set(px + 1, py + (rng() < 0.5 ? 1 : -1), c); }
@@ -502,19 +523,22 @@ const rimeTurf = (ctx, kit) => {
 // tones from noise patches, never per stone), snow lying in their joints and
 // drifted over their ends; churned grit along the lanes. No flags in bends
 // (a flag belongs wholly to one arm) nor at the gate's cleft.
-const rimeRoad = (ctx) => {
+const rimeRoad = function* (ctx) {
   if (typeof document === "undefined" || PTS.length < 2) return;
   const R = REALM, seed = (R.seed | 0) % 100000;
   const cv = ctx.canvas, PW = cv.width, PHh = cv.height, K = PW / W;
   const img = ctx.getImageData(0, 0, PW, PHh), d = img.data;
+  yield;
   // the old flags: a cool grey only a few steps below the trodden snow
   const STN = ["#4e5a94", "#6272a4", "#7888b4", "#94a4c8", "#bccaea"].map(hexRGB);
   const DUST = [hexRGB("#cddcf4"), hexRGB("#eaf4ff")];
   const GRIT = [hexRGB("#8a8270"), hexRGB("#6e6656")];
   const put = (px, py, c) => { if (px < 0 || py < 0 || px >= PW || py >= PHh) return; const o = (py * PW + px) << 2; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; };
   const half = PATH_HALF - 5;
+  yield;
   // where the road bends, no flags
   const bendy = (dd) => { const a0 = angleAt(Math.max(0, dd - 16)), a1 = angleAt(Math.min(TOTAL_LEN, dd + 16)); let da = Math.abs(a1 - a0); if (da > Math.PI) da = 2 * Math.PI - da; return da > 0.06; };
+  yield;
   // courses: boundaries along the road
   const courses = [];
   for (let s = 0, k = 0; s < TOTAL_LEN; k++) { courses.push(s); s += 8 + hash(k, seed + 3) * 8; }
@@ -547,6 +571,7 @@ const rimeRoad = (ctx) => {
       put(px, py, STN[Math.max(0, Math.min(4, Math.round(tn)))]);
     }
   }
+  yield;
   // churned grit along the lanes, sparse
   const rng = mulberry((R.seed ^ 0x77a1) >>> 0);
   for (let k = 0; k < TOTAL_LEN * 0.9; k++) {
@@ -1032,7 +1057,7 @@ onBoard(() => {
   releaseDeep(BODIES); releaseDeep(FLOE_SP); BODIES.clear(); FLOE_SP.clear();
   dropGate();   // (its posts and shields are sculpted under the level's sun)
   // the ice sheet is as big as the board, and no other chapter needs the last one
-  releaseDeep(ICE_SHEET.B?.sheets); ICE_SHEET.B = null; ICE_SHEET.key = "";
+  releaseDeep(ICE_SHEET.B?.sheets); ICE_SHEET.B = null; ICE_SHEET.key = ""; iceGoing = null;
 });
 const longhouseBody = (s, v) => {
   const key = `lh|${s}|${v}${sunKey()}`;
@@ -1490,11 +1515,19 @@ const landingSpots = () => {
   return out;
 };
 
-const iceBake = () => {
+// (in steps, steps.js: begun, or gone on with from where the board's getting ready left it, ahead.js)
+let iceGoing = null;   // { key, it }
+function* iceSteps() {
   const key = `${REALM.id}|${PTS.length}|${PONDS.length}|${COAST ? COAST.edge + COAST.depth : ""}|${RES}`;
   if (ICE_SHEET.key === key) return ICE_SHEET.B;
-  releaseDeep(ICE_SHEET.B?.sheets);
-  ICE_SHEET.key = key; ICE_SHEET.B = null; SEA_ICE.at = null; SEA_ICE.id = REALM.id;
+  if (iceGoing?.key !== key) { releaseDeep(ICE_SHEET.B?.sheets); ICE_SHEET.key = ""; ICE_SHEET.B = null; SEA_ICE.at = null; SEA_ICE.id = REALM.id; iceGoing = { key, it: layIce() }; }
+  const me = iceGoing;
+  while (iceGoing === me && !me.it.next().done) yield;
+  if (iceGoing === me) { ICE_SHEET.key = key; iceGoing = null; }
+  return ICE_SHEET.B;
+}
+const iceBake = () => finish(iceSteps());
+function* layIce() {
   if (typeof document === "undefined" || REALM.rimeIce === false || RES !== PX) return null;
   const opt = REALM.rimeIce || {};
   const seaT = COAST && opt.sea !== false ? (opt.sea ?? SEA_THICK[COAST.edge] ?? 9) : 0;
@@ -1518,6 +1551,7 @@ const iceBake = () => {
       st[k] = i > (W - 96) * K ? 2 : 1; who[k] = 1;
     }
   }
+  yield;
   // ---- the meres, by the colour of the painted water (the shore is wobbled by water.js)
   if (ponds.length) {
     const g = groundLayer().getContext("2d").getImageData(0, 0, PW, PH).data;
@@ -1556,6 +1590,7 @@ const iceBake = () => {
       if (Math.hypot(x - lx, y - ly) < rr) { st[k] = 2; break; }
     }
   }
+  yield;
   // ---- distance to the nearest land pixel (two sweeps, carrying the seed)
   const sx = new Int16Array(N), sy = new Int16Array(N), d2 = new Int32Array(N);
   const FAR = 0x3fffffff;
@@ -1577,6 +1612,7 @@ const iceBake = () => {
     for (let i = PW - 1; i >= 0; i--) { const k = row + i; if (!d2[k]) continue; take(k, i, j, dn + i); if (i < PW - 1) { take(k, i, j, dn + i + 1); take(k, i, j, k + 1); } if (i) take(k, i, j, dn + i - 1); }
     for (let i = 1; i < PW; i++) { const k = row + i; if (d2[k]) take(k, i, j, k - 1); }
   }
+  yield;
   // ---- the sheet
   const D = new Uint8ClampedArray(N * 4);
   // the painted box of each water (the sea, each mere), so a frame stamps only those
@@ -1599,7 +1635,7 @@ const iceBake = () => {
   const rng = mulberry((REALM.seed ^ 0x1ce5) >>> 0);
   // (as far out as any sheet or its brash can reach, squared, in pixels: past it the water is open)
   const open2 = base.map((b, q) => { const t = b * 1.4 + 1.3; return (((q === 0 ? Math.min(t, SEA_CAP) : t) + 3.3) * K) ** 2; });
-  for (let k = 0, j = 0; j < PH; j++) for (let i = 0; i < PW; i++, k++) {
+  for (let k = 0, j = 0; j < PH; j++, (j & 63) || (yield)) for (let i = 0; i < PW; i++, k++) {
     if (st[k] !== 1 || !d2[k] || d2[k] > open2[who[k] - 1]) continue;
     const d = Math.sqrt(d2[k]) / K, x = i / K, y = j / K, ax = sx[k] / K, ay = sy[k] / K;
     const nx = (x - ax) / d, ny = (y - ay) / d;         // the shore's outward normal, land to water
@@ -1649,6 +1685,7 @@ const iceBake = () => {
     if ((i % K) === 0 && (j % K) === 0 && q > 0.3 && q < 0.7 && T > 6 && hash(i, j + 19) < 0.0025) starts.push([i, j, 2]);
     if (who[k] > 1 && (i % K) === 0 && (j % K) === 0 && q > 0.35 && q < 0.6 && hash(i, j + 17) < 0.004) holes.push([i, j, who[k]]);
   }
+  yield;
   // ---- cracks: from the shore inward and across the sheet, a lit lip up-left
   const crack = (i, j, a0, len, swing, depth) => {
     let x = i, y = j, a = a0;
@@ -1682,7 +1719,7 @@ const iceBake = () => {
   // coast.js keeps its swell, surf and swash off the fast ice
   if (seaT) SEA_ICE.at = iceAt(cover);
   return ICE_SHEET.B;
-};
+}
 // How much fast ice lies on the sea at board point (x, y): 1 under the sheet,
 // 0 on open water (coast.js keeps its swell off the ice). Art only.
 export const rimeFastIceAt = (x, y) => {
@@ -1856,6 +1893,7 @@ export const RIME_ART = {
   dress: {},
   spawn: { rimegate: drawRimeGate },
   cast: { rimegate: castRimeGate },
+  ready: { rimegate: iceSteps },   // (a level being made ready before it opens, ahead.js)
   gateTree: { rimegate: rimeGateTree },
   turf: { rime: rimeTurf },
   road: { rime: rimeRoad },

@@ -77,6 +77,9 @@ const DEFAULTS = {
   // FRAME, draw.js, after the skiffs under spans: replaces drawBridges(ctx, g) (every span's back
   // layer: under the walkers). (ctx, g) -> nothing. Default: today's drawBridges (bridge.js, injected).
   bridgesBack: need("bridgesBack"),
+  // BAKE, in steps (../steps.js), before a level opens (ahead.js): every span's sprites, one a step, so the first frame finds them.
+  // (ctx of a canvas nobody sees) -> an iterator. Default: today's spans (bridge.js bridgeSteps, injected by draw.js).
+  bridgesReady: need("bridgesReady"),
   // FRAME, draw.js, just before the actors are sorted: replaces pushBridgeFronts(list, ctx).
   // (list, ctx) -> nothing; push { y, fn } entries (y = sort key, fn draws) onto list.
   // Default: today's pushBridgeFronts (bridge.js, injected).

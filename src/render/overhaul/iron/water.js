@@ -10,7 +10,7 @@ import { buildField, bodies, riverIndex, clipToBody, HFACE, openWater as fieldOp
 import { release } from "../../release.js";
 import { RIVERS } from "../../../data/terrain.js";
 import { W, H } from "../../../data/constants.js";
-import { buildLive, drawLive, liveMB } from "../waterlive.js";
+import { buildLive, dropLive, drawLive, liveMB } from "../waterlive.js";
 import { ovhBridgePiers } from "./bridges.js";
 import { REALM } from "../../../data/maps.js";
 import { paintField, dress, dressWalled, KINDS } from "./water-paint.js";
@@ -33,12 +33,17 @@ const planBodies = () => {
     else if (B.type === "lake") B.kind = kind === "gorge" ? () => "lip" : () => "quay";
   }
 };
-// HFACE is the Greenwood's shared table: ours only while an Iron bake runs
-const withGorge = (fn) => {
+// HFACE is the Greenwood's shared table: ours only while a step of an Iron bake runs, never between two (../../steps.js)
+function* withGorge(it) {
   const was = { cut: HFACE.cut, quay: HFACE.quay }, K = KINDS[kindOf()];
-  HFACE.cut = K.cut; HFACE.quay = K.quay;
-  try { return fn(); } finally { HFACE.cut = was.cut; HFACE.quay = was.quay; }
-};
+  for (;;) {
+    HFACE.cut = K.cut; HFACE.quay = K.quay;
+    let s;
+    try { s = it.next(); } finally { HFACE.cut = was.cut; HFACE.quay = was.quay; }
+    if (s.done) return;
+    yield;
+  }
+}
 const dressFor = (F, img, ext = false) => { const k = kindOf(); if (k === "gorge") dress(F, img, ext); else if (k === "walled") dressWalled(F, img, ext); };
 const boardRect = () => {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -47,36 +52,40 @@ const boardRect = () => {
 };
 const toCanvas = (img) => { const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height; cv.getContext("2d").putImageData(img, 0, 0); return cv; };
 
-function bakeWater(ctx) {
-  buildLive(null);
+function* bakeWater(ctx) {
+  dropLive();
   if (!bodies().length) return;
   const T0 = performance.now();
   planBodies();
-  withGorge(() => {
+  yield* withGorge((function* () {
     const [x0, y0, x1, y1] = boardRect();
-    const F = buildField(x0, y0, x1, y1, 2);
+    const F = yield* buildField(x0, y0, x1, y1, 2);
     STATS.px = F.w * F.h;
-    const img = paintField(F);
+    const img = yield* paintField(F);
+    yield;
     dressFor(F, img);
+    yield;
     const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
     { const t = toCanvas(img); ctx.drawImage(t, x0, y0, F.w / 2, F.h / 2); release(t); }
     ctx.imageSmoothingEnabled = sm;
-    buildLive(F, img, ovhBridgePiers);
-  });
+    yield;
+    yield* buildLive(F, img, ovhBridgePiers);
+  })());
   STATS.bakeMs = performance.now() - T0;
 }
-function apronRiver(ctx, rv, rect, k) {
+function* apronRiver(ctx, rv, rect, k) {
   // (rv may be the board's river or apron.js's copy run on past the board: the same points inside)
   const ri = riverIndex(rv); planBodies(); const B = bodies()[ri]; if (!B) return;
   const cr = clipToBody(B, rect); if (!cr) return;
   const [a, b, c, e] = cr, kk = Math.max(1, Math.min(4, Math.round(k)));
-  withGorge(() => {
-    const F = buildField(a, b, c, e, kk, [B]), img = paintField(F);
+  yield* withGorge((function* () {
+    const F = yield* buildField(a, b, c, e, kk, [B]), img = yield* paintField(F);
+    yield;
     if (kk === 2) dressFor(F, img, true);
     const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
     { const t = toCanvas(img); ctx.drawImage(t, a, b, F.w / kk, F.h / kk); release(t); }
     ctx.imageSmoothingEnabled = sm;
-  });
+  })());
 }
 export const waterMB = () => liveMB();
 ovhFlags("iron").bridgeCast = false;

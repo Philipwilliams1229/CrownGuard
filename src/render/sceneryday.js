@@ -16,6 +16,7 @@
 import { DAY, onBoard } from "../data/sun.js";
 import { PX } from "./paint.js";
 import { release, releaseDeep } from "./release.js";
+import { finish } from "./steps.js";
 
 // ---- the warm edge ----
 // cv: a baked sprite (art px). sunLeft: the sun stands to the sprite's own left (as baked).
@@ -131,8 +132,9 @@ export const castShadow = (sp, mirror, round) => {
 
 // ---- many shadows into one mask, laid on a ground canvas ----
 // ctx: drawing in world units. items: [{ sp, x, y, mirror, round, lift }]. rect: the world rect the
-// mask covers, k: its pixels per unit (PX on the board: every art pixel whole).
-export const paintCastShadows = (ctx, items, x0, y0, x1, y1, k = PX) => {
+// mask covers, k: its pixels per unit (PX on the board: every art pixel whole). In steps (steps.js), a shadow at a time.
+export const paintCastShadows = (...a) => finish(castShadowSteps(...a));
+export function* castShadowSteps(ctx, items, x0, y0, x1, y1, k = PX) {
   if (!DAY.on || !(DAY.len > 0) || !items.length) return 0;
   const mw = Math.ceil((x1 - x0) * k), mh = Math.ceil((y1 - y0) * k);
   if (mw < 1 || mh < 1) return 0;
@@ -141,7 +143,8 @@ export const paintCastShadows = (ctx, items, x0, y0, x1, y1, k = PX) => {
   const m = mask.getContext("2d");
   m.imageSmoothingEnabled = false;
   let n = 0;
-  for (const it of items) {
+  try { for (const it of items) {
+    yield;
     if (it.pre) {   // a shadow already laid out in world space (spawn, bridges): { pre: { cv, x, y } } at PX
       const P = it.pre;
       if (k === PX) m.drawImage(P.cv, Math.round((P.x - x0) * k), Math.round((P.y - y0) * k));
@@ -169,9 +172,9 @@ export const paintCastShadows = (ctx, items, x0, y0, x1, y1, k = PX) => {
   ctx.drawImage(mask, x0, y0, mw / k, mh / k);
   ctx.globalAlpha = pa;
   ctx.imageSmoothingEnabled = ps;
-  release(mask);   // (as big as the board)
+  } finally { release(mask); }   // (as big as the board; given back too when the bake is dropped half way)
   return n;
-};
+}
 
 // ---- big pieces drawn in place (the spawn's camp and gate, the bridges): shadows laid out in world space ----
 // A world-space mask (art px of the board, 0..W*PX) as a tight canvas in world units. These masks are as big as what
@@ -193,9 +196,13 @@ const scratchOf = (draw, W, H) => {
 };
 // Standing things (tents, a palisade, gate posts): each column's solid RUNS stand on their own lowest
 // pixel; a pixel h above its run's foot falls h x len along the light. A sheared copy, run by run.
-export const columnCast = (draw, W, H, maxH = 90) => {
+// (in steps, steps.js: the piece drawn, its columns, its mask)
+export function* columnCast(draw, W, H, maxH = 90) {
   if (!DAY.on || !(DAY.len > 0)) return null;
-  const S = scratchOf(draw, W, H), L = DAY.len, fx = DAY.fall[0], fy = DAY.fall[1], sub = Math.max(2, Math.ceil(L * 1.3) + 1);
+  yield;
+  const S = scratchOf(draw, W, H);
+  yield;
+  const L = DAY.len, fx = DAY.fall[0], fy = DAY.fall[1], sub = Math.max(2, Math.ceil(L * 1.3) + 1);
   if (S.x1 < 0) return null;
   const top0 = S.y0, far = (Math.min(maxH * PX, S.y1 - S.y0) + 2) * L, ox = Math.floor(S.x0 + Math.min(0, fx * far)) - 1, oy = Math.floor(S.y0 + Math.min(0, fy * far)) - 1;
   const mw = Math.ceil(S.x1 + Math.max(0, fx * far)) + 3 - ox, mh = Math.ceil(S.y1 + Math.max(0, fy * far)) + 3 - oy, m = new Uint8Array(mw * mh);
@@ -215,8 +222,9 @@ export const columnCast = (draw, W, H, maxH = 90) => {
       }
     }
   }
+  yield;
   return maskOf(m, mw, mh, ox, oy);
-};
+}
 // Low things on legs (a bridge deck over the water): the whole silhouette lifted `hb` units, its shadow
 // the silhouette slid along the light from 0 to hb x len (short: a deck stands low).
 export const liftCast = (draw, W, H, hb) => {
@@ -241,12 +249,14 @@ export const liftCast = (draw, W, H, hb) => {
 // Thrown forward: each standing cell throws itself along the light, and a ground pixel keeps the NEAREST cell that
 // reaches it, the one a walk back toward the light would meet first (which asked every pixel for every step). With
 // a whole-unit corner a step moves every cell by the same whole pixels, so its offset is worked out once.
-export const heightCast = (hAt, x0, y0, x1, y1, top) => {
+// (in steps, steps.js)
+export function* heightCast(hAt, x0, y0, x1, y1, top) {
   if (!DAY.on || !(DAY.len > 0) || !hAt) return null;
   const L = DAY.len, fx = DAY.fall[0], fy = DAY.fall[1], g = 1 / PX;
   const gw = Math.ceil((x1 - x0) * PX), gh = Math.ceil((y1 - y0) * PX), Z = new Float32Array(gw * gh);
   let zm = 0;
-  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const z = Math.max(0, hAt(x0 + (i + 0.5) * g, y0 + (j + 0.5) * g) || 0); Z[j * gw + i] = z; if (z > zm) zm = z; }
+  const highRow = (j) => { for (let i = 0; i < gw; i++) { const z = Math.max(0, hAt(x0 + (i + 0.5) * g, y0 + (j + 0.5) * g) || 0); Z[j * gw + i] = z; if (z > zm) zm = z; } };
+  for (let j = 0; j < gh; j++) { highRow(j); if (!(j & 15)) yield; }
   const reach = L * top;
   const X0 = Math.floor(Math.min(x0, x0 + fx * reach) * PX), X1 = Math.ceil(Math.max(x1, x1 + fx * reach) * PX);
   const Y0 = Math.floor(Math.min(y0, y0 + fy * reach) * PX), Y1 = Math.ceil(Math.max(y1, y1 + fy * reach) * PX);
@@ -255,7 +265,7 @@ export const heightCast = (hAt, x0, y0, x1, y1, top) => {
   const n = Math.min(Math.floor(reach * 2), Math.ceil(zm * L * 2) + 1), dx = new Int32Array(n + 1), dy = new Int32Array(n + 1);
   for (let q = 1; q <= n; q++) { dx[q] = Math.floor(0.5 - fx * (q / 2) * PX); dy[q] = Math.floor(0.5 - fy * (q / 2) * PX); }
   const ox = Math.round(x0 * PX) - X0, oy = Math.round(y0 * PX) - Y0;
-  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+  const castRow = (j) => { for (let i = 0; i < gw; i++) {
     const z = Z[j * gw + i];
     if (!(z > 0.6)) continue;
     for (let q = 1, m = Math.min(n, Math.floor(z * L * 2)); q <= m; q++) {
@@ -264,8 +274,9 @@ export const heightCast = (hAt, x0, y0, x1, y1, top) => {
       const p = Y * bw + X;
       if (best[p] === 0 || q < best[p]) { best[p] = q; zOf[p] = z; }
     }
-  }
+  } };
+  for (let j = 0; j < gh; j++) { castRow(j); if (!(j & 31)) yield; }
   const m = new Uint8Array(bw * bh);
   for (let Y = 0, p = 0; Y < bh; Y++) for (let X = 0; X < bw; X++, p++) if (best[p] && !tipOff(best[p] / 2 / (zOf[p] * L), X + X0, Y + Y0)) m[p] = 1;
   return maskOf(m, bw, bh, X0, Y0);
-};
+}

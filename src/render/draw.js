@@ -54,14 +54,16 @@ import { builderDrawables } from "./builders.js";
 import { drawBandNotes } from "./bandnotes.js";
 import { drawArcherTower, drawWizardSpire, drawGarrison, drawSupportTower, drawCatapult, drawBladewheel, drawGoldworks, drawTrapsmith, drawFalconry, drawSunforge, drawAssassin, drawRiverwatchHall, drawGunpowder, drawBandTower } from "./towers.js";
 import { sunLens } from "./halls/sunforge.js";   // where the held beam leaves
-import { drawTree, drawCastle, drawCastleWorks, drawSpawn } from "./scenery.js";
+import { drawTree, drawCastle, drawCastleWorks, drawSpawn, spawnSteps } from "./scenery.js";
+import { finish } from "./steps.js";
 import { drawWaterLive } from "./water.js";
 import { drawNewEagle } from "./pix/newunits/boats.js";
 import { drawWatchWater, drawSkiffReach, drawSkiffMarks, drawWatchStation, warmWaterReach } from "./waterreach.js";
-import { drawBridges, pushBridgeFronts } from "./bridge.js";
+import { drawBridges, pushBridgeFronts, bridgeSteps } from "./bridge.js";
 import { ovhOn, ovhFlags, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
 import "./overhaul/all.js";   // the overhaul builders' modules register their slots (overhaul/index.js)
-ovhDefaults({ waterLive: drawWaterLive, bridgesBack: drawBridges, bridgeFronts: pushBridgeFronts });
+let GATED = null;   // the ground (world.js) whose gate has been asked for
+ovhDefaults({ waterLive: drawWaterLive, bridgesBack: drawBridges, bridgesReady: bridgeSteps, bridgeFronts: pushBridgeFronts });
 import { drawCastleGround } from "./castle.js";
 import { drawCloudShadows, drawAmbient, drawGrade } from "./atmosphere.js";
 // zone IV placeholders: longships, ice shells, landing telegraphs, the blizzard
@@ -171,6 +173,8 @@ export function draw(g, canvas, bufRef) {
   // the board, so the ground bakes once, not twice, at a level's start)
   drawApronGround(ctx);
   const ground = groundLayer();
+  // what the enemy's gate cuts out of a new ground (the Rimewater's ice), before anything is drawn over it: the surf asks where the ice lies
+  if (ground !== GATED) { finish(spawnSteps()); GATED = ground; }
   ctx.drawImage(ground, 0, 0, W, H);
   // A River Watch's reach is its water: the river, pond or sea stretch its
   // skiffs row, lit (baked once from the ground under it) with a creeping
