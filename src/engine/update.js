@@ -675,6 +675,9 @@ const makeEnemy = (type, mult) => {
     // (the sea monsters are NEUTRAL hazards, and the serpent and kraken come
     // in submerged: serpent.js)
     neutral: !!d.sea, submerged: d.sea === "serpent" || d.sea === "kraken",
+    // what nearly every foe picks up as it walks, named here at birth: a foe has so many fields that each one added later
+    // makes every read of him slower (in Safari's engine 10 to 20% of what a crowded wave's rules cost). `undefined` = not yet, as before.
+    born: undefined, harmXp: undefined, hitFlash: undefined, px: undefined, py: undefined, _ld: undefined, _ll: undefined, gait: undefined, incoming: undefined, aiming: undefined, _rivT: undefined, _rivR: undefined, _riv: undefined, _ox: undefined, _mx: undefined, _my: undefined, _mv: undefined, _wg: undefined, _wt: undefined, _rf: undefined, burnSrc: undefined,
   };
 };
 
