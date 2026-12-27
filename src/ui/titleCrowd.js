@@ -21,6 +21,7 @@ import { crew, crewRec, loopFrame, fracFrame } from "../render/pix/crews.js";
 import { PX, bakeSprite, part, lighten, darken, blobBall, cylinder, hash } from "../render/paint.js";
 import { Pix, mat, flat, toCanvas } from "../render/pix/pix.js";
 import { flame } from "../render/buildkit.js";
+import { atNoon } from "../data/sun.js";
 import { VW, ROAD, ROAD_W, HAY, CASTLE_LIFE as CL } from "./titleArt.js";
 
 // ---- the road as a path ----------------------------------------------------
@@ -386,17 +387,16 @@ function step(state, dt) {
 
 // One figure: its shadow, then its frame, at `s` of board size, with the
 // feet on (x, y) in scene units. D = overlay pixels per scene unit.
-// a frame as a flat dark silhouette, for figures deep in the gate passage
-const SHADE = new Map();
-const darkFrame = (type, sheet, frame) => {
-  const key = `${type}|${sheet}|${frame}`;
-  let cv = SHADE.get(key);
+// a frame as a flat dark silhouette, for figures deep in the gate passage. Kept by the picture it darkens, never by
+// the frame ASKED for: that is a running fraction, so every step through the gate made (and kept) a canvas of its own
+const SHADE = new WeakMap();
+const darkFrame = (src) => {
+  let cv = SHADE.get(src);
   if (!cv) {
-    const src = rigFrame(type, sheet, frame).cv;
     cv = document.createElement("canvas"); cv.width = src.width; cv.height = src.height;
     const c = cv.getContext("2d");
     c.drawImage(src, 0, 0); c.globalCompositeOperation = "source-in"; c.fillStyle = "#1c161e"; c.fillRect(0, 0, cv.width, cv.height);
-    SHADE.set(key, cv);
+    SHADE.set(src, cv);
   }
   return cv;
 };
@@ -416,7 +416,7 @@ function stamp(ctx, D, type, sheet, frame, x, y, s, face, alpha, shade = true, d
     else { ctx.save(); ctx.translate(px, 0); ctx.scale(-1, 1); ctx.drawImage(img, -ox, py - oy, w, h); ctx.restore(); }
   };
   body(cv);
-  if (dark > 0.02) { ctx.globalAlpha = alpha * Math.min(1, dark); body(darkFrame(type, sheet, frame)); }
+  if (dark > 0.02) { ctx.globalAlpha = alpha * Math.min(1, dark); body(darkFrame(cv)); }
 }
 
 // the box the crowd can reach, in scene units: cleared each frame
@@ -463,24 +463,27 @@ function render(state, canvas) {
 
 // Start the crowd on `canvas`. `still`: stand them where they are, idling in
 // place (prefers-reduced-motion) — drawn once, no loop. Returns a handle with
-// stop() and redraw() (call redraw after the canvas is resized).
+// stop(), redraw() (call redraw after the canvas is resized) and hold(on): a screen is laid over the title that
+// hides it whole, so nobody moves and nothing is drawn until it is lifted.
 export function startCrowd(canvas, { still = false } = {}) {
   const state = createCrowd();
-  let alive = true, raf = 0, last = 0, ready = false, bake = 0;
+  let alive = true, raf = 0, last = 0, ready = false, bake = 0, held = false;
+  // the vista is painted at noon, so its people are too, whatever sun the last level left (data/sun.js)
+  const paint = () => atNoon(() => render(state, canvas));
   const frame = (now) => {
     raf = 0;
-    if (!alive || document.hidden) return;
+    if (!alive || held || document.hidden) return;
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
     // about 30 fps is plenty for a slow stroll
     if (dt && dt < 0.03) { raf = requestAnimationFrame(frame); return; }
     last = now;
     step(state, dt);
-    render(state, canvas);
+    paint();
     raf = requestAnimationFrame(frame);
   };
   const go = () => {
-    if (!alive || raf || !ready) return;
-    render(state, canvas);
+    if (!alive || held || raf || !ready) return;
+    paint();
     if (still || document.hidden) return;
     last = 0;
     raf = requestAnimationFrame(frame);
@@ -492,8 +495,8 @@ export function startCrowd(canvas, { still = false } = {}) {
   const lb = LIFE ? [] : lifeBakes(), life = {};
   const warm = () => {
     if (!alive) return;
-    if (i < NEEDED.length) for (const end = Math.min(NEEDED.length, i + 4); i < end; i++) rigFrame(...NEEDED[i]);
-    else if (lb.length) Object.assign(life, lb.shift()());
+    if (i < NEEDED.length) for (const end = Math.min(NEEDED.length, i + 4); i < end; i++) atNoon(() => rigFrame(...NEEDED[i]));
+    else if (lb.length) Object.assign(life, atNoon(lb.shift()));
     if (i < NEEDED.length || lb.length) bake = setTimeout(warm, 0);
     else { if (!LIFE) LIFE = life; ready = true; go(); }
   };
@@ -501,7 +504,8 @@ export function startCrowd(canvas, { still = false } = {}) {
   return {
     state,
     stop() { alive = false; cancelAnimationFrame(raf); clearTimeout(bake); document.removeEventListener("visibilitychange", onVis); },
-    redraw() { if (ready && (still || !raf)) render(state, canvas); },
+    redraw() { if (ready && !held && (still || !raf)) paint(); },
+    hold(on) { held = on; if (on) { cancelAnimationFrame(raf); raf = 0; } else go(); },
   };
 }
 

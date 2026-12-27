@@ -507,7 +507,8 @@ export default function FieldGuide({ onClose, start = null, run = null }) {
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       style={{
         position: "fixed", inset: 0, zIndex: 70, fontFamily: FONT, color: "#e8e0c8",
-        background: "rgba(22,25,32,0.82)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)",
+        // (a phone's box covers the veil whole: blurring what stands behind it was work nobody saw, every frame)
+        ...(full ? null : { background: "rgba(22,25,32,0.82)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)" }),
         display: "flex", alignItems: "center", justifyContent: "center",
         padding: full ? 0 : 24, boxSizing: "border-box",
       }}>

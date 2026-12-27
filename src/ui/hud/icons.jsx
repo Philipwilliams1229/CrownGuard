@@ -1,9 +1,12 @@
 // ============ HUD ICONS ============
 // The battle HUD's little pictures, drawn as pixel grids so they sit on the
 // same blocky grid as the sprites: every icon is a few rows of letters, one
-// letter per art pixel, ringed in the game's ink. Runs of one colour merge
-// into a single rect, so even the biggest is a couple of dozen nodes.
+// letter per art pixel, ringed in the game's ink. An icon is one <path> a
+// colour, worked out the first time it shows and then kept: the HUD renders
+// again on every kill, and handed the same elements React skips over them
+// (as a <rect> a run, icons were seven in eight of a battle's page elements).
 
+import { memo } from "react";
 import { CASTLE_MARK, CASTLE_PAL } from "../castleMark.js";
 import { starPixels, starArtSize } from "../starArt.js";
 
@@ -19,32 +22,40 @@ const PAL = {
   v: "#c8a4f0", V: "#7a52b0",                     // arcane violet, light and deep
 };
 
-function Grid({ rows, size, title, style, pal = PAL }) {
-  const h = rows.length, w = rows[0].length;
-  const rects = [];
+// rows of colours (`at(row, x)`, nothing for a gap) as one path a colour: each run of equal pixels a box
+// one pixel tall. No two boxes overlap, so the order they are painted in never shows.
+const paths = (rows, at) => {
+  const by = new Map();
   rows.forEach((row, y) => {
-    for (let x = 0; x < w;) {
-      const ch = row[x];
-      if (ch === ".") { x++; continue; }
+    for (let x = 0; x < row.length;) {
+      const col = at(row, x);
+      if (!col) { x++; continue; }
       let x2 = x + 1;
-      while (x2 < w && row[x2] === ch) x2++;
-      rects.push(<rect key={`${x}.${y}`} x={x} y={y} width={x2 - x} height={1} fill={pal[ch] || PAL[ch]} />);
+      while (x2 < row.length && at(row, x2) === col) x2++;
+      by.set(col, `${by.get(col) || ""}M${x} ${y}h${x2 - x}v1H${x}z`);
       x = x2;
     }
   });
+  return [...by].map(([col, d]) => <path key={col} d={d} fill={col} />);
+};
+
+const DRAWN = new Map();   // a grid's rows (each icon has its own, and one palette) -> its paths
+function Grid({ rows, size, title, style, pal = PAL }) {
+  const h = rows.length, w = rows[0].length;
+  if (!DRAWN.has(rows)) DRAWN.set(rows, paths(rows, (row, x) => (row[x] === "." ? null : pal[row[x]] || PAL[row[x]])));
   return (
     <svg width={Math.round((size * w) / h)} height={size} viewBox={`0 0 ${w} ${h}`}
       style={{ shapeRendering: "crispEdges", display: "block", flexShrink: 0, ...style }}
       aria-hidden={title ? undefined : "true"} role={title ? "img" : undefined}>
       {title && <title>{title}</title>}
-      {rects}
+      {DRAWN.get(rows)}
     </svg>
   );
 }
 
-const icon = (rows) => function Icon({ size = 16, title, style }) {
+const icon = (rows) => memo(function Icon({ size = 16, title, style }) {
   return <Grid rows={rows} size={size} title={title} style={style} />;
-};
+});
 
 export const CoinIcon = icon([
   "...kkkkkk...",
@@ -75,9 +86,9 @@ export const HeartIcon = icon([
 ]);
 
 // the game's castle mark (ui/castleMark.js): the same castle everywhere
-export function CastleIcon({ size = 16, title, style }) {
+export const CastleIcon = memo(function CastleIcon({ size = 16, title, style }) {
   return <Grid rows={CASTLE_MARK} size={size} title={title} style={style} pal={CASTLE_PAL} />;
-}
+});
 
 export const SkullIcon = icon([
   "..kkkkkk..",
@@ -209,9 +220,9 @@ const SPEED = {
   2: ["kk..kk...", "kck.kck..", "kcckkcck.", "kccckccck", "kcsckcsck", "kcskkcsk.", "kck.kck..", "kk..kk..."],
   4: ["kk..kk..kk...", "kck.kck.kck..", "kcckkcckkcck.", "kccckccckccck", "kcsckcsckcsck", "kcskkcskkcsk.", "kck.kck.kck..", "kk..kk..kk..."],
 };
-export function SpeedIcon({ speed = 1, size = 14 }) {
+export const SpeedIcon = memo(function SpeedIcon({ speed = 1, size = 14 }) {
   return <Grid rows={SPEED[speed] || SPEED[1]} size={size} />;
-}
+});
 
 export const HammerIcon = icon([
   "kkkkkkkkkk.",
@@ -306,27 +317,18 @@ export const InfoIcon = icon([
 // step larger than its box (the outline sits inside the grid) with the overflow taken back by margins,
 // so every layout keeps the footprint the old 17 x 16 star had.
 const STAR_GROW = 1.12;
-export function StarIcon({ size = 16, lit = true, socket, style }) {
+const STARS = new WeakMap();   // starArt's own cached grid -> its paths
+export const StarIcon = memo(function StarIcon({ size = 16, lit = true, socket, style }) {
   const pix = starPixels(starArtSize(size * STAR_GROW), lit, socket);
-  const rects = [];
-  pix.px.forEach((row, y) => {
-    for (let x = 0; x < row.length;) {
-      const col = row[x];
-      if (!col) { x++; continue; }
-      let x2 = x + 1;
-      while (x2 < row.length && row[x2] === col) x2++;
-      rects.push(<rect key={`${x}.${y}`} x={x} y={y} width={x2 - x} height={1} fill={col} />);
-      x = x2;
-    }
-  });
+  if (!STARS.has(pix)) STARS.set(pix, paths(pix.px, (row, x) => row[x]));
   const S = size * STAR_GROW, m = (size - S) / 2;
   return (
     <svg width={S} height={S} viewBox={`0 0 ${pix.w} ${pix.h}`} aria-hidden="true"
       style={{ shapeRendering: "crispEdges", display: "block", flexShrink: 0, margin: m, ...style }}>
-      {rects}
+      {STARS.get(pix)}
     </svg>
   );
-}
+});
 
 // a hero's medal of valor: a red ribbon over a steel disc with a gold boss. A hero's own
 // currency (their level at a won map's end), never the campaign's gold star (owner, 2026-11-26)

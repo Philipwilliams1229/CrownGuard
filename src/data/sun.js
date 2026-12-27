@@ -43,6 +43,15 @@ export const setDay = (id) => {
   DAY.v++;
   for (const fn of LISTEN) { try { fn(DAY); } catch (e) { console.error("onDay", e); } }
 };
+// Pictures that belong to no level (the title's crowd, the menus' portraits) are made under the noon sun whatever
+// sun the last level left behind: fn() runs with DAY at noon, and nobody is told, since the level's own bakes stay
+// good. DAY.aside marks it, so a cache that is only cleared by a new sun (pix/bake.js) keeps the two apart.
+export const atNoon = (fn) => {
+  if (!DAY.on) return fn();
+  const was = { ...DAY };
+  Object.assign(DAY, SUN_POS.noon, { id: "noon", on: false, aside: true });
+  try { return fn(); } finally { Object.assign(DAY, was, { aside: false }); }
+};
 // the sun in a SPRITE's own space, for the sculptor: null at noon (the sculptor's own default).
 // mirrored: the sprite will be drawn mirrored on the board (bake it with the light on the other side)
 export const spriteSun = (mirrored) => (DAY.on ? [mirrored ? -DAY.L[0] : DAY.L[0], DAY.L[1], DAY.L[2]] : null);

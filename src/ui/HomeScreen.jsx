@@ -27,11 +27,13 @@ import { readSlots } from "../data/saveSlots.js";
 import BuildTag from "./BuildTag.jsx";
 import { titleVistaAsync, VW, VH } from "./titleArt.js";
 import { startCrowd } from "./titleCrowd.js";
+import { release } from "../render/release.js";
 import { warmMap } from "./worldMap.js";
 
 const INK = "#10131a";
 
-export default function HomeScreen({ progress, profile, setProfile, resume, onContinue, onFreePlay, onWarRoom, onCampaignReset }) {
+// `covered`: a screen laid over the title hides it whole (the War Room): the people on the road hold still under it
+export default function HomeScreen({ progress, profile, setProfile, resume, covered = false, onContinue, onFreePlay, onWarRoom, onCampaignReset }) {
   const [guideOpen, setGuideOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
@@ -52,16 +54,18 @@ export default function HomeScreen({ progress, profile, setProfile, resume, onCo
   // reads the menu, quietly lay out the campaign map so it opens at once.
   const vistaRef = useRef(null);
   const [shown, setShown] = useState(false);
+  // (both canvases give their pixels back as the title goes, ~18 MB on a phone, just as a level starts to bake: each
+  // effect takes its element up front, since the refs are empty by the time these clean up)
   useEffect(() => {
     let warm = null;
+    const c = vistaRef.current;
     const stop = titleVistaAsync((v) => {
-      const c = vistaRef.current;
-      if (!c) return;
+      if (!vistaRef.current) return;
       c.getContext("2d").drawImage(v, 0, 0);
       setShown(true);
       warm = setTimeout(() => warmMap(progress), 600);
     });
-    return () => { stop(); clearTimeout(warm); };
+    return () => { stop(); clearTimeout(warm); release(c); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -75,11 +79,15 @@ export default function HomeScreen({ progress, profile, setProfile, resume, onCo
   useEffect(() => {
     if (!shown || !crowdRef.current) return;
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const c = startCrowd(crowdRef.current, { still });
+    const cv = crowdRef.current, c = startCrowd(cv, { still });
     crowd.current = c;
     if (import.meta.env.DEV) window.__titleCrowd = c;   // for checking the walk from the console
-    return () => { c.stop(); crowd.current = null; };
+    return () => { c.stop(); crowd.current = null; release(cv); };
   }, [shown]);
+  // on a phone the Field Guide fills the screen too (its own `full`), and so does the TURN YOUR DEVICE card; the
+  // other windows let the road show round them
+  const hidden = covered || (guideOpen && (vp.short || vp.narrow)) || (vp.touch && !vp.landscape);
+  useEffect(() => { crowd.current?.hold(hidden); }, [hidden, shown]);
   useEffect(() => { crowd.current?.redraw(); }, [K]);
 
   // Primary action: gold and unmissable. The rest: oak. Compact trims the

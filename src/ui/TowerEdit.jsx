@@ -11,7 +11,7 @@
 //                  picture, tap one to read its tale (no damage numbers).
 // These are only the pictures; the game component owns every action.
 
-import { useRef, useState, useLayoutEffect, useEffect } from "react";
+import { memo, useRef, useState, useLayoutEffect, useEffect } from "react";
 import useTap from "./useTap.js";
 import { coverExamples, coverSays } from "./coverOrders.js";
 import TowerPortrait from "./TowerPortrait.jsx";
@@ -210,8 +210,15 @@ export function treeNodes(def) {
   return { nodes, edges };
 }
 
-// The ⓘ layer's body: the tree, then the tale of the step being read.
-export function UpgradeTree({ kind, def, cur, picked, onPick, onGuide }) {
+// The ⓘ layer's body: the tree, then the tale of the step being read. The layer itself always stands in the menu, shut
+// (it slides), so its body is made only once the ⓘ is first pressed on this hall (`id`, `open`): its six portraits
+// would each cut a form's pictures for a hall that may never be read about. Then it stays, so it is there while the
+// layer slides away. (memo: its handlers may be old ones; they only set state, whichever render they came from.)
+const sameTree = (a, b) => a.id === b.id && a.open === b.open && a.kind === b.kind && a.picked === b.picked && nodeOf(a.cur) === nodeOf(b.cur);
+export const UpgradeTree = memo(function UpgradeTree({ id, open, kind, def, cur, picked, onPick, onGuide }) {
+  const seen = useRef(null);
+  if (open) seen.current = id;
+  if (seen.current !== id) return null;
   const { nodes, edges } = treeNodes(def);
   const curId = nodeOf(cur);
   const route = new Set(["l1"]);
@@ -258,4 +265,4 @@ export function UpgradeTree({ kind, def, cur, picked, onPick, onGuide }) {
       <button type="button" className="cg-btn cg-btn--slate" style={{ flexShrink: 0 }} onClick={onGuide}><BookIcon size={14} /> Open in Field Guide</button>
     </>
   );
-}
+}, sameTree);
