@@ -65,18 +65,18 @@ export const crewRec = (fig, clip, f, left = false, variant = "") => bakeFrame(f
 export const drawCrewPix = (ctx, fig, x, y, dir, clip, f, o = {}) => {
   const left = dir < 0, rec = crewRec(fig, clip, f, left, o.variant || "");
   const w = rec.cv.width / 2, h = rec.cv.height / 2, ax = rec.ox / 2, ay = rec.oy / 2;
-  ctx.save();
-  if (o.alpha != null && o.alpha !== 1) ctx.globalAlpha *= o.alpha;
-  ctx.translate(x, y); if (left) ctx.scale(-1, 1);
-  ctx.drawImage(rec.cv, -ax, -ay, w, h);
+  const own = left || (o.alpha != null && o.alpha !== 1);   // (rigs.js drawPix: only a mirrored or faded figure needs the pen saved)
+  let X = x - ax, Y = y - ay;
+  if (own) { ctx.save(); if (o.alpha != null && o.alpha !== 1) ctx.globalAlpha *= o.alpha; ctx.translate(x, y); if (left) ctx.scale(-1, 1); X = -ax; Y = -ay; }
+  ctx.drawImage(rec.cv, X, Y, w, h);
   if (prefs.spellLight !== false) {
-    const L = lightAt(x, y);
-    if (L) { const a = ctx.globalAlpha, rim = pixRim(rec, (L.dx >= 0 ? 1 : -1) * (left ? -1 : 1), L.col); ctx.globalAlpha = a * Math.min(1, L.k); ctx.drawImage(rim, -ax, -ay, w, h); if (L.k > 1) { ctx.globalAlpha = a * Math.min(1, L.k - 1); ctx.drawImage(pixRim(rec, (L.dx >= 0 ? 1 : -1) * (left ? -1 : 1), L.col, true), -ax, -ay, w, h); } ctx.globalAlpha = a; }   // k > 1: the outer line alone burns brighter (the sunset's amber, sunset.js)
+    const L = !rec.flat || rec.rimFrom ? lightAt(x, y) : null;   // (a ready-drawn figure without normals has no rim to lay)
+    if (L) { const a = ctx.globalAlpha, rim = pixRim(rec, (L.dx >= 0 ? 1 : -1) * (left ? -1 : 1), L.col); ctx.globalAlpha = a * Math.min(1, L.k); ctx.drawImage(rim, X, Y, w, h); if (L.k > 1) { ctx.globalAlpha = a * Math.min(1, L.k - 1); ctx.drawImage(pixRim(rec, (L.dx >= 0 ? 1 : -1) * (left ? -1 : 1), L.col, true), X, Y, w, h); } ctx.globalAlpha = a; }   // k > 1: the outer line alone burns brighter (the sunset's amber, sunset.js)
     const g = o.glow ?? 1;
-    if (rec.glow && g > 0.02) { const a = ctx.globalAlpha; ctx.globalAlpha = a * Math.min(1, g); ctx.drawImage(rec.glow, -ax, -ay, w, h); ctx.globalAlpha = a; }
+    if (rec.glow && g > 0.02) { const a = ctx.globalAlpha; ctx.globalAlpha = a * Math.min(1, g); ctx.drawImage(rec.glow, X, Y, w, h); ctx.globalAlpha = a; }
   }
-  if (rec.fx && o.fx !== false) ctx.drawImage(rec.fx, -ax, -ay, w, h);
-  ctx.restore();
+  if (rec.fx && o.fx !== false) ctx.drawImage(rec.fx, X, Y, w, h);
+  if (own) ctx.restore();
   return rec;
 };
 

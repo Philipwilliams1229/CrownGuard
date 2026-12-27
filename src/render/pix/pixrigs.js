@@ -582,21 +582,36 @@ export const pixRec = (type, sheet, frame, left = false, aim = 0) => {
 // for, the rest of its walk (both facings) is baked in the quiet moments after, a
 // few milliseconds at a time. Only the figures this battle actually shows: warming
 // every figure's walk up front held ~460 MB on a phone (2026-11-18 crash).
+// A sculpted figure's walk from the front and behind goes with it (the road's first turn asks for it), and a boss's blow.
+import { onDay } from "../../data/sun.js";
 const warmed = new Set(), jobs = [];
 let warmRunning = false;
+export const coldFigures = () => { warmed.clear(); jobs.length = 0; };   // the bakes are gone: warm each type again as it comes on
+onDay(coldFigures);
 const later = (fn) => (typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 60));
 const warmStep = () => {
   const t0 = performance.now();
-  while (jobs.length && performance.now() - t0 < 4) { const [d, f, flip] = jobs.shift(); bakeFrame(d.fig, "walk", f, { flip, variant: d.variant }); }
+  while (jobs.length && performance.now() - t0 < 4) jobs.shift()();
   if (jobs.length) later(warmStep); else warmRunning = false;
 };
-const warmType = (type) => {
-  if (warmed.has(type) || typeof document === "undefined") return;
-  warmed.add(type);
-  const d = PIX[type], n = d.fig.CLIPS.walk.n;
-  for (const flip of [false, true]) for (let f = 0; f < n; f++) jobs.push([d, f, flip]);
+// `list()` gives what to bake, [figure, clip, facing left, variant] or a function, once a `key` until the bakes are next cleared.
+// `first`: ahead of all that waits (a foe is on the road already; the castle's crews are some 280 pictures, 10 s or more on an iPhone)
+export const warmOnce = (key, list, first = false) => {
+  if (warmed.has(key) || typeof document === "undefined") return;
+  warmed.add(key);
+  const out = [];
+  for (const q of list()) if (typeof q === "function") out.push(q); else { const [fig, clip, flip, variant] = q; for (let f = 0; f < fig.CLIPS[clip].n; f++) out.push(() => bakeFrame(fig, clip, f, { flip, variant })); }
+  if (first) jobs.unshift(...out); else jobs.push(...out);
   if (!warmRunning) { warmRunning = true; later(warmStep); }
 };
+const warmType = (type) => warmOnce(type, () => {
+  const d = PIX[type], v = d.variant, L = [[d.fig, "walk", false, v], [d.fig, "walk", true, v]];
+  if (d.fig.sheet) return L;
+  if (d.views) L.push([d.views.front, "walk", false, v], [d.views.back, "walk", false, v]);
+  // (a boss's blow, 2 to 17 ms a frame in headless Chromium, while he marches: facing the castle. The dragon strikes no one)
+  if (d.fig.BOX.w * d.fig.BOX.h > 9000 && d.fig.CLIPS[d.atk] && type !== "dragon") L.push([d.fig, d.atk, false, v]);
+  return L;
+}, true);
 // kept for draw.js: nothing to do up front now (pixRec warms each type on first sight)
 export const warmPix = () => {};
 

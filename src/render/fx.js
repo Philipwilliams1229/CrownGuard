@@ -14,6 +14,7 @@ import { PX, INK_LINE, inkOutline, hash } from "./paint.js";
 import { inkTint } from "./inktint.js";
 import { drawFireGround, drawLavaFlames } from "./flames.js";
 import { hasRig, rigFrame } from "./rigs.js";
+import { onHeroStyle } from "./pix/pixrigs.js";
 import { canvasFont, typeEpoch } from "../ui/fonts.js";
 import * as PJ from "./pix/proj-sprites.js";
 import { statusBurn, statusPoison, statusSlow, statusDust, statusMist, statusStun, statusCrack } from "./statusfx.js";   // look B
@@ -1397,6 +1398,7 @@ const putRise = (ctx, s, x, y, p) => {
 // them, not a spear tip or a tail — measured once per look, so a siege ram
 // or a gryphon is frozen whole and not as a pillar in its middle
 const SPAN = new Map();
+onHeroStyle(() => SPAN.clear());   // (Settings can change the figures in mid-battle)
 const bodySpan = (skin) => {
   if (SPAN.has(skin)) return SPAN.get(skin);
   let s = null;

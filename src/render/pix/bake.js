@@ -3,7 +3,7 @@ import { Pix, toCanvas } from "./pix.js";
 import { frameAt } from "./rig.js";
 import { lightRight, onDay } from "../../data/sun.js";
 import { release, releaseDeep } from "../release.js";
-import { noRim } from "./sheetfig.js";
+import { noRim, pixBytes, sheetBytes } from "./sheetfig.js";
 
 // fig: a figure module ({ BOX, BONES, draw, fx?, CLIPS }).
 // o.flip     bake for a sprite drawn mirrored (the sun stays upper-left on screen)
@@ -38,7 +38,15 @@ const trim = () => {
     CACHE.delete(key);
   }
 };
-export const bakeStats = () => ({ clips: CACHE.size, bytes });
+// what the figures hold just now, for the crash report: the clips sculpted here and the ready-drawn ones (sheetfig.js: nearly
+// every foe and hero, outside this budget), each with its looks, rims and boxed copies. The game loop asks at every screen
+// refresh (its heartbeat) and a count walks thousands of pictures, so one count stands for five seconds.
+let held = 0, countAt = 0;
+export const bakeStats = () => {
+  const now = performance.now();
+  if (now >= countAt) { countAt = now + 5000; held = pixBytes(CACHE) + sheetBytes(); }
+  return { clips: CACHE.size, bytes: held };
+};
 // one frame, baked the first time it is asked for (the board asks frame by frame, so
 // a figure walking on for the first time costs one small bake, not a whole clip)
 export const bakeFrame = (fig, name, f, o = {}) => {
@@ -46,8 +54,9 @@ export const bakeFrame = (fig, name, f, o = {}) => {
   const key = `${fig.NAME}|${name}|${o.flip ? 1 : 0}|${o.line || "tint"}|${o.variant || ""}`;
   const clip = fig.CLIPS[name];
   let arr = CACHE.get(key);
-  if (!arr) CACHE.set(key, (arr = new Array(clip.n)));
-  else if (clock - arr.at > 256) { CACHE.delete(key); CACHE.set(key, arr); }   // keep the order roughly by use
+  // keep the order roughly by use (`moved`, not `at`: a clip on the board is asked for every frame, so by `at` it would never move)
+  if (!arr) { CACHE.set(key, (arr = new Array(clip.n))); arr.moved = clock; }
+  else if (clock - arr.moved > 256) { CACHE.delete(key); CACHE.set(key, arr); arr.moved = clock; }
   arr.at = ++clock;
   if (arr[f]) return arr[f];
   const F = frameAt(clip, f, fig.BONES);
@@ -84,5 +93,5 @@ export const rimOf = (fr, dir, col, line = false) => {
   if (!cv) { cv = fr.rimFrom ? fr.rimFrom(dir, col, line) : toCanvas(fr.remake().lightLayer({ dir, col, k: 1, line })); fr.rims.set(key, cv); if (!fr.gone && !fr.rimFrom) bytes += cvBytes(cv); }
   return cv;
 };
-export const clearBakes = () => { releaseDeep(CACHE, 3); CACHE.clear(); bytes = 0; };   // (release.js: hand the pixels back now)
+export const clearBakes = () => { releaseDeep(CACHE, 4); CACHE.clear(); bytes = 0; };   // (release.js: hand the pixels back now; 4 deep: clip, frame, its rims / looks / boxed copy, the canvas)
 onDay(clearBakes);   // a new sun: every figure is sculpted again from its side

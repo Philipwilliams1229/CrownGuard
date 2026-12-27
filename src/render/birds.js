@@ -22,6 +22,8 @@ import { falconImage, perchedImage } from "./pix/bird-falcon.js";
 import { newHalls } from "./pix/newhalls/on.js";
 import { newFig } from "./pix/newhalls/index.js";
 import { drawCrewPix } from "./pix/crews.js";
+import { onDay } from "../data/sun.js";
+import { releaseDeep } from "./release.js";
 
 // The birds are the pixel sculptor's (pix/bird-falcon.js), baked per pose, heading and plumage,
 // once for each facing so the sun stays upper left.
@@ -92,6 +94,7 @@ const bake = (size, paint, ink = true) => {
   return cv;
 };
 const CACHE = new Map();
+onDay(() => { releaseDeep(CACHE); CACHE.clear(); });   // (the sculpted birds are lit from the level's sun)
 const memo = (key, make) => {
   const k = key + "|" + PX;
   let v = CACHE.get(k);

@@ -1,7 +1,7 @@
 // ============ RIGS ============
 // Every creature on the road and every soldier on the field is a figure from the pixel
 // sculptor (pix/pixrigs.js PIX: both facings baked, one sun). This file is the door the board
-// draws them through (drawRig, rigFrame, rigDef, rigPixels), plus the old painters of the two
+// draws them through (drawRig, rigFrame, rigDef, rigCrumble), plus the old painters of the two
 // sea monsters that have no new figure yet (kraken, krakenarm: rigs-rimebeasts.js).
 // Sheets: "walk", "fight", and for fliers "fly" (4 frames each).
 
@@ -9,8 +9,11 @@ import { bakeSprite, PX } from "./paint.js";
 import { netify } from "./netlook.js";
 import { RIMEBEAST_RIGS, RIMEBEAST_PAINTERS } from "./rigs-rimebeasts.js";
 import "./rigs-eagle.js";   // registers the eagle in PIX (pix/pixrigs.js)
-import { PIX, hasPix, pixBox, pixRec, lightAt, pixRim, isViewSheet, onHeroStyle } from "./pix/pixrigs.js";
+import { PIX, hasPix, pixBox, pixRec, lightAt, pixRim, isViewSheet, onHeroStyle, coldFigures } from "./pix/pixrigs.js";
+import { dropSheets } from "./pix/sheetfig.js";
+import { release } from "./release.js";
 import { prefs } from "../data/prefs.js";
+import { onDay } from "../data/sun.js";
 
 // ---- the roster ----------------------------------------------------------------
 // Every type with a figure in pix/pixrigs.js is a rig of that figure: its box (world units,
@@ -177,20 +180,20 @@ const pixSprite = (type, sheet, frame, variant) => {
 // then whatever light falls on it, its own glow, and its blow's effect
 const drawPix = (ctx, type, x, y, dir, sheet, frame, variant, alpha, aim) => {
   const left = dir < 0 && !isViewSheet(sheet), rec = pixRec(type, sheet, frame, left, aim), w = rec.cv.width / 2, h = rec.cv.height / 2, ax = rec.ox / 2, ay = rec.oy / 2;
-  ctx.save();
-  if (alpha !== 1) ctx.globalAlpha *= alpha;
-  ctx.translate(x, y); if (left) ctx.scale(-1, 1);
-  const look = lookOf(rec, variant, type), pad = (look.pad || 0) / 2;
-  ctx.drawImage(look, -ax - pad, -ay - pad, look.width / 2, look.height / 2);
+  const look = lookOf(rec, variant, type), pad = (look.pad || 0) / 2, own = left || alpha !== 1;
+  // (only a mirrored or faded figure needs the pen saved: the rest, half a crowd, is laid straight where it stands)
+  let X = x - ax, Y = y - ay;
+  if (own) { ctx.save(); if (alpha !== 1) ctx.globalAlpha *= alpha; ctx.translate(x, y); if (left) ctx.scale(-1, 1); X = -ax; Y = -ay; }
+  ctx.drawImage(look, X - pad, Y - pad, look.width / 2, look.height / 2);
   if (!variant) {
     if (prefs.spellLight !== false) {
-      const L = lightAt(x, y);
-      if (L) { const a = ctx.globalAlpha, rim = pixRim(rec, (L.dx >= 0 ? 1 : -1) * (left ? -1 : 1), L.col); ctx.globalAlpha = a * Math.min(1, L.k); ctx.drawImage(rim, -ax, -ay, w, h); if (L.k > 1) { ctx.globalAlpha = a * Math.min(1, L.k - 1); ctx.drawImage(pixRim(rec, (L.dx >= 0 ? 1 : -1) * (left ? -1 : 1), L.col, true), -ax, -ay, w, h); } ctx.globalAlpha = a; }   // k > 1: the outer line alone burns brighter (the sunset's amber, sunset.js)
-      if (rec.glow) ctx.drawImage(rec.glow, -ax, -ay, w, h);
+      const L = !rec.flat || rec.rimFrom ? lightAt(x, y) : null;   // (a ready-drawn figure without normals has no rim to lay)
+      if (L) { const a = ctx.globalAlpha, rim = pixRim(rec, (L.dx >= 0 ? 1 : -1) * (left ? -1 : 1), L.col); ctx.globalAlpha = a * Math.min(1, L.k); ctx.drawImage(rim, X, Y, w, h); if (L.k > 1) { ctx.globalAlpha = a * Math.min(1, L.k - 1); ctx.drawImage(pixRim(rec, (L.dx >= 0 ? 1 : -1) * (left ? -1 : 1), L.col, true), X, Y, w, h); } ctx.globalAlpha = a; }   // k > 1: the outer line alone burns brighter (the sunset's amber, sunset.js)
+      if (rec.glow) ctx.drawImage(rec.glow, X, Y, w, h);
     }
-    if (rec.fx && PIX[type].fx) ctx.drawImage(rec.fx, -ax, -ay, w, h);
+    if (rec.fx && PIX[type].fx) ctx.drawImage(rec.fx, X, Y, w, h);
   }
-  ctx.restore();
+  if (own) ctx.restore();
 };
 
 const CACHE = new Map();
@@ -231,21 +234,44 @@ export const drawRig = (ctx, type, x, y, dir, sheet, frame, variant = "", alpha 
   if (alpha !== 1) ctx.restore();
 };
 
-// The pixels of a frame, for the death crumble: [[dx, dy, colour], ...] in
-// world units from the anchor, sampled every other art pixel.
+// ---- the death crumble ----
+// A fallen foe comes apart pixel by pixel (every other art pixel of a frame, a square unit each; draw.js), but the pixels fly
+// in only LAYERS 13 ways: so each frame's are laid out once as 13 strips side by side, one a way, at the board's two pixels a
+// unit with a clear pixel round each, and a death is at most 13 stamps a frame, not a square at a time (a troll 1,172, a ram 2,123).
+// { cv, w, h: a strip's size in pixels; x0, y0: its corner in world units from the anchor; n: how many squares each strip holds }
 // `sheet`: the walk it died in ("walk", or a pix figure's walkFront / walkBack / walkU...: march.js)
-export const rigPixels = (type, variant = "", sheet = "walk") => {
+export const LAYERS = 13;
+const CRUMBS = new Map(), CRUMB_BUDGET = 12 * 1024 * 1024;   // (an orc is 0.3 MB a view, a ram 1.4; the longest unasked go first)
+let crumbBytes = 0;
+const dropCrumb = (key) => { const { cv } = CRUMBS.get(key); crumbBytes -= cv.width * cv.height * 4; release(cv); CRUMBS.delete(key); };
+export const rigCrumble = (type, variant = "", sheet = "walk") => {
   if (!hasPix(type)) sheet = "walk";
-  const key = `${type}|px|${variant}|${sheet}`;
-  let px = CACHE.get(key);
-  if (px) return px;
-  const { cv, ax, ay } = rigFrame(type, sheet, 0, variant);
-  const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
-  px = [];
-  for (let y = 0; y < cv.height; y += 2) for (let x = 0; x < cv.width; x += 2) {
-    const i = (y * cv.width + x) * 4;
-    if (d[i + 3] > 120) px.push([(x - ax * PX) / PX, (y - ay * PX) / PX, `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`]);
+  const key = `${type}|${variant}|${sheet}`;
+  let s = CRUMBS.get(key);
+  if (s) { CRUMBS.delete(key); CRUMBS.set(key, s); return s; }   // (longest unasked first)
+  const { cv: src, ax, ay } = rigFrame(type, sheet, 0, variant), W = src.width, H = src.height, d = src.getContext("2d").getImageData(0, 0, W, H).data;
+  const px = [];
+  let l = W, r = 0, t = H, b = 0;
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 120) { px.push(x, y); if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; }
+  if (!px.length) l = r = t = b = 0;
+  const w = r - l + 4, h = b - t + 4, cv = document.createElement("canvas"), n = new Uint16Array(LAYERS);
+  cv.width = w * LAYERS; cv.height = h;
+  const c = cv.getContext("2d"), img = c.createImageData(cv.width, h), o = new Uint32Array(img.data.buffer), p = new Uint32Array(d.buffer);
+  for (let i = 0; i < px.length; i += 2) {
+    const q = ((i / 2) * 7919) % LAYERS, k = (px[i + 1] - t + 1) * cv.width + q * w + px[i] - l + 1;
+    n[q]++; o[k] = o[k + 1] = o[k + cv.width] = o[k + cv.width + 1] = p[px[i + 1] * W + px[i]] | 0xff000000;   // (every square solid)
   }
-  CACHE.set(key, px);
-  return px;
+  c.putImageData(img, 0, 0);
+  s = { cv, w, h, x0: (l - 1) / PX - ax, y0: (t - 1) / PX - ay, n };
+  CRUMBS.set(key, s); crumbBytes += cv.width * h * 4;
+  for (const k of CRUMBS.keys()) { if (crumbBytes <= CRUMB_BUDGET || k === key) break; dropCrumb(k); }
+  return s;
 };
+// The figures changed under them (Settings' "New heroes" / "New towers"): all of them go. A new sun changes only a sculpted
+// figure's light, so the ready-drawn ones, nearly every foe, stay.
+onHeroStyle(() => { for (const k of [...CRUMBS.keys()]) dropCrumb(k); });
+onDay(() => { for (const k of [...CRUMBS.keys()]) if (!PIX[k.split("|")[0]]?.fig.sheet) dropCrumb(k); });
+
+// A level's start (the lead calls it from startLevel, before the new level is drawn): every ready-drawn figure's frames and
+// every crumble go back, so a session no longer piles up chapter on chapter. The new level's own come in as they are first drawn.
+export const dropFigures = () => { dropSheets(); coldFigures(); for (const k of [...CRUMBS.keys()]) dropCrumb(k); };

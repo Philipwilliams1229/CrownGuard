@@ -11,6 +11,8 @@ import * as bowmanFig from "./pix/fig-bowman.js";
 import * as halberdierFig from "./pix/fig-halberdier.js";
 import * as masonFig from "./pix/fig-mason.js";
 import { crew, drawCrewPix, loopFrame, shotFrame, fracFrame, markOf } from "./pix/crews.js";
+import { warmOnce } from "./pix/pixrigs.js";
+import { AIM_STEP, AIM_MAX } from "../engine/aim.js";
 import { ballistaPix, PITCHES } from "./pix/castle-ballista.js";
 import { pixSprite, stampPix } from "./pix/halls.js";
 import { SUN, SUN_DIR, SUN_SHEAR } from "./sunset.js";
@@ -1988,7 +1990,7 @@ const groundBakes = (gx, gy, tier) => {
     });
   }
   if (GROUND.tier !== tier) {
-    GROUND.tier = tier; GROUND.overCv = null; GROUND.braziers = [];
+    release(GROUND.overCv); GROUND.tier = tier; GROUND.overCv = null; GROUND.braziers = [];
     GROUND.bakeOver = () => {
       const out = { braziers: [] };
       const cv = layer((c, B) => paintGroundOver(c, gx, gy, tier, out, B, CASTLE.cracks || []));
@@ -2037,16 +2039,41 @@ const pennant = (ctx, x, y, time, k, col, big = false) => {
   }
 };
 
+// The flags and birds that fly live are bars of one art pixel, some 400 a frame on every board: each picture is painted once
+// (a flag's wave comes in half-unit steps, so there are only so many, ~70 a pennant and ~130 the standard) and stamped after.
+// `x, y`: where the painter stands; ax, ay: how far the picture runs west and north of it. Dropped with the castle's stone.
+const LIVE = new Map(), FRACS = [];
+const liveStamp = (ctx, key, x, y, ax, ay, w, h, paint) => {
+  const X = S2(x), Y = S2(y), fx = x - X, fy = y - Y;
+  let q = 0; while (q < FRACS.length && (FRACS[q] !== fx || FRACS[q + 1] !== fy)) q += 2;   // (off the half unit its bars may round another way: a picture of its own)
+  if (q === FRACS.length) { if (q > 30) return paint(ctx, x, y); FRACS.push(fx, fy); }
+  key = key * 16 + q / 2;   // (a pennant's key is under 7^10, the standard's over 2 x 7^16 and under 7^17, a bird's below 0)
+  let cv = LIVE.get(key);
+  if (!cv) {
+    cv = document.createElement("canvas"); cv.width = w * 2; cv.height = h * 2;
+    const c = cv.getContext("2d"); c.scale(2, 2); c.translate(ax - X, ay - Y); paint(c, x, y);
+    LIVE.set(key, cv);
+  }
+  ctx.drawImage(cv, X - ax, Y - ay, w, h);
+};
+const dropLive = () => { releaseDeep(LIVE); LIVE.clear(); FRACS.length = 0; };
+// a wave's shape as one number: each column's push in half units (-3..3, both flags), seven to a place
+const waveKey = (L, turn, step, k, a, da) => { let n = 0; for (let i = 0; i < L; i++) n = n * 7 + Math.round(Math.sin(turn - i * step + k) * (a + i * da) * 2) + 3; return n; };
+const livePennant = (ctx, x, y, time, k) => liveStamp(ctx, waveKey(10, time * 6, 0.8, k, 0.5, 0.12), x, y, 12, 18, 14, 19, (c, X, Y) => pennant(c, X, Y, time, k, BANNER));
+
 // The royal standard on the keep: a big square flag of the crown's blue with
 // a gold hem and a gold crown, flying toward the field on a tall pole, the
 // wave running down it column by column.
 const CROWN_PX = [[0, 0], [2, 0], [4, 0], [0, 1], [2, 1], [4, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3]];
 const royalStandard = (ctx, x, y, time) => {
-  const P = 30, L = 17, F = 11;
+  const P = 30;
   box(ctx, x - 1, y - P, 2, P, INK_LINE);
   box(ctx, x - 0.5, y - P + 0.5, 1, P - 1, "#8a6a44");
   ball(ctx, x, y - P - 0.5, 1.3, 1.3, GOLD, { hi: 0.5, lo: 0.3 });
-  const cols = [];
+  liveStamp(ctx, waveKey(17, time * 5, 0.55, 0, 0.3, 0.09), x, y, 19, 33, 20, 20, (c, X, Y) => royalCloth(c, X, Y, time));
+};
+const royalCloth = (ctx, x, y, time) => {
+  const P = 30, L = 17, F = 11, cols = [];
   for (let i = 0; i < L; i++) {
     const w = Math.round(Math.sin(time * 5 - i * 0.55) * (0.3 + i * 0.09) * 2) / 2;
     const notch = i >= L - 3 ? (i - (L - 4)) * 1.5 : 0;     // cut to a swallowtail
@@ -2186,7 +2213,7 @@ const castleSun = (ctx, time, gy) => {
     ctx.restore();
   }
   if (SUN.amber > 0.02) {
-    if (SUNC.key !== CASTLE.key) SUNC = { key: CASTLE.key, cv: castleSunBake(gy) };
+    if (SUNC.key !== CASTLE.key) release(SUNC.cv), SUNC = { key: CASTLE.key, cv: castleSunBake(gy) };
     ctx.globalAlpha = pa * Math.min(1, SUN.amber * 1.1);
     ctx.drawImage(SUNC.cv, CASTLE.x0, CASTLE.y0, CASTLE.w, CASTLE.h);
   }
@@ -2424,7 +2451,7 @@ export const drawCastle = (ctx, time, hpPct) => {
         c.fillRect(sx, sy, 0.5, 0.5);
       }
     }, false);
-    release(CASTLE.cv);   // the last castle's stone (release.js)
+    dropLive(); release(CASTLE.cv); release(CASTLE.floor);   // the last castle's stone (release.js)
     CASTLE = { key, cv, x0, y0, w, h, ...info, floor };
   }
   if (!CASTLE.cv) return;
@@ -2449,7 +2476,7 @@ export const drawCastle = (ctx, time, hpPct) => {
     torchFlame(ctx, x, y + 0.5, 6, 5, time, i * 2.3 + 1);
   });
   // pennants on the towers still standing: gold on the wall, the crown's blue at the gate
-  CASTLE.flags.forEach(([x, y, gate], i) => (gate === 2 ? royalStandard(ctx, x, y, time) : pennant(ctx, x, y - 1.5, time, i * 1.7, BANNER)));
+  CASTLE.flags.forEach(([x, y, gate], i) => (gate === 2 ? royalStandard(ctx, x, y, time) : livePennant(ctx, x, y - 1.5, time, i * 1.7)));
   // a thread of smoke from the guardroom fire while all is well
   if (!bad && CASTLE.smoke) {
     const [sx, sy] = CASTLE.smoke;
@@ -2507,7 +2534,8 @@ const sentryBeat = (gy) => {
 
 // a small bird: perched (pecking now and then), or on the wing
 const BIRD_INK = "#241a26";
-const bird = (ctx, x, y, dir, pose, col) => {
+const bird = (ctx, x, y, dir, pose, col) => liveStamp(ctx, -1 - pose * 2 - (dir > 0 ? 1 : 0), S2(x), S2(y), 5, 5, 10, 8, (c, X, Y) => paintBird(c, X, Y, dir, pose, col));
+const paintBird = (ctx, x, y, dir, pose, col) => {
   const dk = darken(col, 0.3), lt = lighten(col, 0.25);
   const px = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(S2(dir > 0 ? x + dx : x - dx - w), S2(y + dy), w, h); };
   const parts = pose >= 2
@@ -2601,9 +2629,21 @@ const ballistaAim = (g, k, spot, gate, range, time, wa) => {
   for (let i = 1; i < PITCHES.length; i++) if (Math.abs(PITCHES[i] - A.p) < Math.abs(PITCHES[ix] - A.p)) ix = i;
   return ix;
 };
+// The wall's crews are sculpted too, each picture the first time it is asked for: a bowman has his whole shot over again for
+// every ten degrees of aim, and in a wave's first minute the wall asked for one or two hundred of them, on the busiest frames
+// of the level. So they are made in the quiet of a build phase, a few milliseconds at a time (pixrigs.js warmOnce).
+const warmCrews = (works) => {
+  const bows = workTier(works, "archers"), bal = workTier(works, "ballista"), wiz = workTier(works, "wizards");
+  if (bows) { const big = !!bows.pierce, clip = big ? "shootLong" : "shoot", base = big ? "wall|long" : "wall";
+    warmOnce("wall " + base, () => { const L = [[BOWMAN, clip, true, base], [BOWMAN, "stow", true, base]]; for (let a = AIM_STEP; a <= AIM_MAX; a += AIM_STEP) L.push([BOWMAN, clip, true, `${base}@${a}`], [BOWMAN, clip, true, `${base}@${-a}`]); return L; }); }
+  if (bal) warmOnce("ballista", () => { const L = []; for (let p = 0; p < PITCHES.length; p++) for (let s = 0; s < 5; s++) L.push(() => ballistaSprite(s, p, !!bal.burn)); return L; });
+  if (wiz) { const v = `${wiz.chain ? 3 : 2}|base`; warmOnce("court " + v, () => [[MAGE, "cast", true, v], [MAGE, "hold", true, v]]); }
+};
+const ballistaSprite = (state, pitch, burn) => pixSprite(`cbal|${state}|${pitch}|${burn ? 1 : 0}`, () => ballistaPix(state, pitch, burn));
 export const drawCastleWorks = (ctx, g) => {
   const works = g.castle;
   if (!PTS.length) return;
+  if (works && g.phase === "build") warmCrews(works);
   const [gx, gy] = PTS[PTS.length - 1];
   const time = g.time;
   const cd = g.castleCd || {};
@@ -2678,7 +2718,7 @@ export const drawCastleWorks = (ctx, g) => {
       const period = bal.rate / (bal.twin ? 2 : 1), mine = bal.twin ? (cd.shot ?? 0) === k : true;
       const since = left <= 0 ? 1e9 : mine ? period - left : 2 * period - left;
       const state = since < 140 ? 0 : Math.min(4, 1 + Math.floor(((since - 140) / Math.max(200, bal.rate * 0.7 - 140)) * 3.2));
-      const sp = pixSprite(`cbal|${state}|${pitch}|${bal.burn ? 1 : 0}`, () => ballistaPix(state, pitch, !!bal.burn));
+      const sp = ballistaSprite(state, pitch, !!bal.burn);
       stampPix(ctx, sp, x + (state === 0 && since < 70 ? 1 : 0), y, -1);
       if (bal.burn) glow(ctx, x - 7, y - 26, 3.5, "#ffa040", 0.5 + 0.3 * Math.sin(time * 9 + k));
     }

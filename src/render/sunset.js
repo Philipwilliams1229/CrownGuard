@@ -108,7 +108,7 @@ export const drawLongShadows = (ctx, g, len, a, o = null) => {
 // each hall's OWN silhouette as its shadow, sheared along the ground from its base line (the anchor
 // row: rows below it are the base's near face and cast nothing), and the hall stamps a burning amber
 // line on its sunward edge (hallRim). Both baked once per hall form and facing.
-export const SUN = { t: -1, amber: 0, len: 1, shadow: 0, list: [], P: null, day: -1 };
+export const SUN = { t: -1, amber: 0, len: 1, shadow: 0, list: [], P: null, day: -1, board: null };   // board: the board's own context while it is being drawn, false between frames (draw.js); null: no board here (a lab)
 // bloodmoonGround (or any sunset painter) arms it for this frame
 export const sunFrame = (time, c) => { SUN.t = time; SUN.amber = c.amber; SUN.len = c.len; SUN.shadow = c.shadow; SUN.P = null; SUN.day = -1; };
 // the time of day (render/dayshadows.js) arms it with its own sun P (see dayParams there): while that sun
@@ -117,7 +117,8 @@ export const sunFrame = (time, c) => { SUN.t = time; SUN.amber = c.amber; SUN.le
 export const dayFrame = (time, P, v) => { SUN.t = NaN; SUN.amber = P.rim; SUN.len = P.len; SUN.shadow = P.a; SUN.P = P; SUN.day = v; };
 const armed = (time) => SUN.t === time || (SUN.P && SUN.P.live(SUN.day));
 export const sunOn = (time) => SUN.t === time;
-export const noteHall = (H, x, y, dir, time, a = 1) => { if (armed(time) && SUN.list.length < 80) SUN.list.push({ H, x, y, dir, a }); };
+// (a hall painted on another canvas, to be measured, cut up, frozen over or shown in a menu, stands nowhere: it throws no shadow)
+export const noteHall = (H, x, y, dir, time, a = 1, ctx = null) => { if (ctx && SUN.board !== null && ctx !== SUN.board) return; if (armed(time) && SUN.list.length < 80) SUN.list.push({ H, x, y, dir, a }); };
 
 const HSIL = new WeakMap();
 const opaqueOf = (cv) => { const c = cv.getContext("2d"), d = c.getImageData(0, 0, cv.width, cv.height).data, n = cv.width * cv.height, o = new Uint8Array(n); for (let k = 0; k < n; k++) o[k] = d[k * 4 + 3] > 40 ? 1 : 0; return o; };
