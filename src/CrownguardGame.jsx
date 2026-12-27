@@ -24,7 +24,7 @@ import { onAway } from "./native/app.js";
 import { FACTIONS, FACTION, selectFaction } from "./data/factions.js";
 import { TOWERS } from "./data/towers.js";
 import { ENEMIES } from "./data/enemies.js";
-import { scriptedWaves, victoryWave, waveSpec, setWaveWindow } from "./data/waves.js";
+import { scriptedWaves, victoryWave, waveHpMult, waveSpec, setWaveWindow } from "./data/waves.js";
 import { setLevelWeather } from "./engine/weather.js";
 import { weatherFor } from "./data/weather-plan.js";
 import { setDay, sunFor, DAY } from "./data/sun.js";
@@ -83,20 +83,21 @@ import {
   HeartIcon, MagicIcon, ShieldIcon, PitchforkIcon, ValorIcon,
 } from "./ui/hud/icons.jsx";
 
-// Aggregate a wave's spawn list into { type, count } entries, keeping the
-// order each enemy type first appears. Used by the next-wave preview.
+// Aggregate a wave's spawn list into { type, count, pay } entries, keeping the
+// order each enemy type first appears (`pay`: the share of its bounty a head
+// carries, averaged over the groups). Used by the next-wave preview.
 function waveComposition(waveNum) {
   if (waveNum < 1) return [];
   const spec = waveSpec(waveNum);
   if (!spec) return [];
   const out = [];
   for (const grp of spec) {
-    const [type, count] = grp;
+    const [type, count, , pay = 1] = grp;
     // a landing party (zone IV, waves.js landingsOf) is its own chip, badged with a ship
     const sea = grp.landing != null;
     const found = out.find((c) => c.type === type && !!c.sea === sea);
-    if (found) found.count += count;
-    else out.push(sea ? { type, count, sea } : { type, count });
+    if (found) { found.pay = (found.pay * found.count + pay * count) / ((found.count + count) || 1); found.count += count; }
+    else out.push(sea ? { type, count, pay, sea } : { type, count, pay });
   }
   return out;
 }
@@ -1230,7 +1231,7 @@ export default function Crownguard() {
 
   // enemy chips (icon in a socket + count + hover tooltip) shared by both
   // wave panels; panelKey keeps hover state independent when a type appears in both.
-  const waveChips = (comp, panelKey) => comp.map(({ type, count, sea }) => {
+  const waveChips = (comp, panelKey, wave) => comp.map(({ type, count, pay, sea }) => {
     const hk = `${panelKey}:${type}${sea ? ":sea" : ""}`;
     const boss = ENEMIES[type].boss;
     return (
@@ -1241,7 +1242,7 @@ export default function Crownguard() {
         onPointerLeave={(e) => { if (e.pointerType === "mouse") setHoverEnemy((cur) => (cur === hk ? null : cur)); }}
         {...chipTap((e) => setHoverEnemy((cur) => (e.type === "click" ? hk : cur === hk ? null : hk)))}
         style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, cursor: "pointer" }}>
-        {hoverEnemy === hk && <EnemyTooltip type={type} />}
+        {hoverEnemy === hk && <EnemyTooltip type={type} mult={waveHpMult(wave)} pay={pay} />}
         <span className="cg-well" style={{ width: boss ? 54 : 44, height: boss ? 54 : 44, display: "flex", alignItems: "center", justifyContent: "center", ...(boss ? { background: "#4a1e22" } : {}) }}>
           <EnemyIcon type={type} box={boss ? 44 : 32} />
           {sea && <svg width="16" height="13" viewBox="0 0 16 13" style={{ position: "absolute", top: -3, right: -5 }} aria-label="lands by sea">
@@ -1813,7 +1814,7 @@ export default function Crownguard() {
     <>
       <div className="cg-label" style={{ marginBottom: 8 }}>Wave {nextWave} — {fighting ? "on the field" : ui.wave >= victoryWave() ? "next · endless" : "next"}</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end", marginBottom: 10 }}>
-        {comp.length ? waveChips(comp, fighting ? "cur" : "next") : <span style={{ fontSize: 11, color: "var(--muted)" }}>Nothing yet.</span>}
+        {comp.length ? waveChips(comp, fighting ? "cur" : "next", nextWave) : <span style={{ fontSize: 11, color: "var(--muted)" }}>Nothing yet.</span>}
       </div>
       <WeatherForecast g={G.current} wave={nextWave} />
       <button
@@ -2021,7 +2022,7 @@ export default function Crownguard() {
           );
         })()}
 
-        {guideOpen && <FieldGuide start={guideStart} onClose={closeGuide} />}
+        {guideOpen && <FieldGuide start={guideStart} run={SANDBOX} onClose={closeGuide} />}
         {/* the victory card's War Room: castle works bought through the battle's own castle
             (buyWork) so an Endless March after it fights with what was raised */}
         {roomOpen && ui.result === "won" && mode === "campaign" && (

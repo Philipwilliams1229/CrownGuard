@@ -55,6 +55,8 @@
 // resurrect, except during the blood moon"). false = the old rule: every Risen felled by a
 // physical blow gets back up once, any time (engine/actions.js dealDamage).
 export const RISE_ONLY_IN_MOON = true;
+// The most of the fallen a necromancer calls back at once (engine/update.js moveFoes; the Field Guide prints it).
+export const RAISE_MOST = 5;
 
 // Fire on the Rime Clans (owner, 2026-12-23: "make fire stronger", having brought fire halls to the Rimewater because it
 // ought to beat ice; 1.5 for an hour, then "lets do 25"): their `fireBane`, x this on every burn and fire blow (engine/update.js `scorch` has what counts).
@@ -74,7 +76,7 @@ export const ENEMIES = {
   },
   wolf: { faction: "greenwood", hp: 37, speed: 145, bounty: 6, armor: 0, size: 15, name: "Dire Wolf", atk: 12, atkRate: 650, castleDmg: 1, note: "Extremely fast. Slows and stuns bring it to heel." },
   orc: { faction: "greenwood", hp: 175, speed: 46.5, bounty: 10, armor: 0, size: 18, name: "Orc", atk: 22, atkRate: 900, castleDmg: 2, note: "A heavy bruiser with a big pool of health." },
-  armored: { faction: "greenwood", hp: 185, speed: 47, bounty: 14, armor: 0.42, size: 17, name: "Ironclad", atk: 18, atkRate: 900, castleDmg: 2, note: "Half of all physical damage bounces off — magic ignores its armor." },
+  armored: { faction: "greenwood", hp: 185, speed: 47, bounty: 14, armor: 0.42, size: 17, name: "Ironclad", atk: 18, atkRate: 900, castleDmg: 2, note: "Nearly half of all physical damage bounces off — magic ignores its armor." },
   troll: { faction: "greenwood", hp: 430, speed: 40, bounty: 26, armor: 0.15, regen: 5, size: 21, name: "Troll", atk: 38, atkRate: 1100, castleDmg: 3, note: "Regenerates health and hits knights hard. Burst it down fast." },
   shaman: { faction: "greenwood", hp: 165, speed: 60, bounty: 16, armor: 0, mres: 0.6, size: 16, name: "Goblin Shaman", atk: 8, atkRate: 1000, castleDmg: 2, healPct: 0.1, healCap: 48, healEvery: 3400, healRange: 95, packRange: 95, note: "Rune-warded — most magic fizzles against him. His chant mends every foe walking near him, the big ones most, so he keeps to the trolls and ironclads. Silence the healer first." },
   // The horde's one shooter (owner, 2026-12-22): the crossbowman's rules, far weaker; he keeps to the pace of the
@@ -146,7 +148,7 @@ export const ENEMIES = {
     faction: "iron", hp: 90, speed: 74, bounty: 9, guard: 3, armor: 0.15, size: 16,
     name: "Crossbowman", atk: 9, atkRate: 1000, castleDmg: 1,
     rangedAtk: 18.75, rangedRange: 100, rangedRate: 1800,
-    note: "Shoots your knights down from outside their reach, and never stops walking to do it. Kill them early or your line bleeds out.",
+    note: "Shoots your knights down from outside their reach: he stands to do it while any of his column is still ahead of him, then marches on, still shooting. Kill them early or your line bleeds out.",
   },
   // The Siege Bombardier (owner's pick 2026-12-24; art/briefs/iron-new-foes.md; engine/bombard.js). `written`: only the campaign's
   // hand-written waves send him, two a wave on Iron 9-13 and 15, never a level's last wave (owner, 2026-12-24: "Yep").
@@ -214,7 +216,7 @@ export const ENEMIES = {
     noHeal: true,   // 2026-12-06 (owner): no Goblin Shaman or Battle Chaplain mends it (update.js heal loop)
     // it never marches bare: [type, base count, more per war-wave, gap ms]
     escort: [["levy", 5, 0.6, 420], ["crossbow", 3, 0.35, 760]],
-    note: "A shed of oak and iron wide as the whole road: nothing marches past it, and the army walks in its lee, knights and crossbows piling up behind. Nothing slows it, nothing stuns it, arrows and blades barely dent it, and any knight who steps in front of it is trampled flat and thrown aside (a stout one lives to hack at its flank). Magic burns through the oak and bites it half again — this is the mages' work — and traps on the road smash its wheels through the plate. No healer can mend it. Kill it, and the column pours through.",
+    note: "A shed of oak and iron wide as the whole road: nothing marches past it, and the army walks in its lee, knights and crossbows piling up behind. Nothing slows it, nothing stuns it, arrows and blades barely dent it, and any knight who steps in front of it is trampled flat and thrown aside (only a hero or a Grand Champion lives to hack at its flank). Magic burns through the oak and bites it half again — this is the mages' work — and traps on the road smash its wheels through the plate. No healer can mend it. Kill it, and the column pours through.",
   },
   gryphon: {
     // 2026-11-08 (owner): armor 0.2 -> 0.3, and the knight lives through the
@@ -233,7 +235,7 @@ export const ENEMIES = {
   unhorsed: {
     faction: "iron", hp: 110, speed: 62, bounty: 7, armor: 0.65, size: 17,
     name: "Unhorsed Knight", atk: 24, atkRate: 900, castleDmg: 1,
-    note: "A cavalier who lived through his horse's fall. On foot he is slow, but his plate turns half of every arrow and blade. Magic goes straight through it.",
+    note: "A cavalier who lived through his horse's fall. On foot he is slow, but his plate turns two thirds of every arrow and blade. Magic goes straight through it.",
   },
   // a cavalier's horse that threw its rider at a lightning stroke (owner,
   // 2026-11-08: weather.js spook): no one on its back to rein it in, so it
@@ -286,7 +288,7 @@ export const ENEMIES = {
     // its health, once (update.js death loop); magic, fire or holy blows put it
     // down for good (dealDamage marks `e.reforms`)
     reassemble: 0.5, reformMs: 2000,
-    note: "A dead soldier walking under someone else's orders. Arrows, stones and steel only knock it apart: the bones pull themselves together and it gets back up, once. Fire, magic and holy blows put it down for good, though half the fire and lightning thrown at it goes through the bones. Worth almost nothing — and arrives in floods that do not end.",
+    note: "A dead soldier walking under someone else's orders. Under a blood moon arrows, stones and steel only knock it apart: the bones pull themselves together and it gets back up, once. Fire, magic and holy blows put it down for good, though a quarter of the fire and lightning thrown at it goes through the bones. Worth almost nothing — and arrives in floods that do not end.",
   },
   ghoul: {
     faction: "hollow", hp: 115, speed: 138, bounty: 8, armor: 0, size: 16,
@@ -333,7 +335,7 @@ export const ENEMIES = {
   crypt: {
     faction: "hollow", hp: 560, speed: 40, bounty: 30, armor: 0.45, mres: 0.25, guard: 2, size: 21,
     name: "Crypt Warden", atk: 34, atkRate: 1000, castleDmg: 3,
-    note: "It carries its own sarcophagus lid as a shield: the first two physical blows glance off it, magic and fire can't touch it while the lid is up, and the plate under it turns half of what follows. Patience, and something heavy.",
+    note: "It carries its own sarcophagus lid as a shield: the first two physical blows glance off it, magic and fire can't touch it while the lid is up, and the plate under it turns nearly half of what follows. Patience, and something heavy.",
   },
   gravecaller: {
     faction: "hollow", hp: 380, speed: 55, bounty: 34, armor: 0, mres: 0.65, size: 18,
@@ -393,7 +395,7 @@ export const ENEMIES = {
     // the drain: a beam at a soldier from outside sword reach, every drop of it healing him
     rangedAtk: 26, rangedRange: 120, rangedRate: 1400, drain: 1,
     moonMend: 0.2,   // (as his king's)
-    note: "The Hollow King's bone priest. Every few seconds he drags sixteen Risen up out of the road in front of him, and from outside sword reach his beam drains your soldiers, every drop of it healing him. Three shields only steel can break, half your magic drowns in him, and stuns break on him.",
+    note: "The Hollow King's bone priest. Every few seconds he drags sixteen Risen up out of the road in front of him, and from outside sword reach his beam drains your soldiers, every drop of it healing him. Three shields only steel can break, nearly half your magic drowns in him, and stuns break on him.",
   },
 
   // ---- THE RIME CLANS (zone IV, art/ZONES-4-5.md) ----

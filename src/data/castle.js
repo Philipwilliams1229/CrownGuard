@@ -44,13 +44,13 @@ export const CASTLE_WORKS = {
     blurb: "A siege bow on the bridge over the gate: slow, screaming bolts at the mightiest foe on the road before the gate.",
     // `rate` is each ballista's reload (x1.5 since 2026-11-18, owner: "fire less frequently"); twin
     // ballistae take turns, so the wall looses every rate / 2. Four tiers (owner, 2026-11-18; the fire bolts went; shield-breakers at 3, harpoons at 4): `pin` ms the chain harpoon holds its foe
-    // where it stands (bosses and rams too, so the column behind waits); `breaker` knocks every blue
+    // where it stands (every THIRD bolt only, and never a boss or a ram: update.js harpoon); `breaker` knocks every blue
     // pip off and marks the foe (every blow `amp` harder for `ms`) before the bolt strikes (update.js)
     tiers: [
       { cost: 5000, label: "One ballista", dmg: 195, rate: 9600, range: 420 },
       { cost: 10000, label: "Twin ballistae", dmg: 200, rate: 9000, range: 450, twin: true },
       { cost: 15000, label: "Shield-breakers: strip every shield, foe takes +25% for 5 s", dmg: 225, rate: 8700, range: 475, twin: true, breaker: { amp: 0.25, ms: 5000 } },
-      { cost: 25000, label: "Chain harpoons: each bolt also pins its foe 2 s (never a ram or a boss)", dmg: 255, rate: 8400, range: 500, twin: true, breaker: { amp: 0.25, ms: 5000 }, pin: 2000 },
+      { cost: 25000, label: "Chain harpoons: every third bolt pins its foe 2 s (never a ram or a boss)", dmg: 255, rate: 8400, range: 500, twin: true, breaker: { amp: 0.25, ms: 5000 }, pin: 2000 },
     ],
   },
   guards: {
@@ -109,7 +109,7 @@ export const CASTLE_WORKS = {
       { cost: 5000, label: "A court wizard", count: 1, dmg: 34, rate: 1600, range: 270 },
       { cost: 10000, label: "Two court wizards", count: 2, dmg: 33, rate: 1500, range: 280 },
       { cost: 15000, label: "Arcane bounce: each orb bounces to two more", count: 2, dmg: 34, rate: 1400, range: 290, chain: 2, chainRange: 80 },
-      { cost: 25000, label: "Force orbs: each hit throws its foe 25 steps back", count: 2, dmg: 41, rate: 1400, range: 300, chain: 2, chainRange: 80, push: 25 },
+      { cost: 25000, label: "Force orbs: the first foe each orb strikes is thrown 25 steps back (never a ram or a boss)", count: 2, dmg: 41, rate: 1400, range: 300, chain: 2, chainRange: 80, push: 25 },
     ],
   },
   militia: {

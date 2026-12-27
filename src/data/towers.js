@@ -67,7 +67,7 @@ export const TOWERS = {
     ],
     branches: {
       a: {
-        name: "Pyromancer", cost: 455, stats: { dmg: 46, rate: 1200, range: 105, splash: 31, burn: 8, burnDur: 2600 }, desc: "Fireballs with a huge blast that set enemies ablaze — burning damage over time.",
+        name: "Pyromancer", cost: 455, stats: { dmg: 46, rate: 1200, range: 105, splash: 31, burn: 8, burnDur: 2600 }, desc: "Fireballs that set everything in the blast ablaze — burning damage over time.",
         rank4: {
           // every 5th fireball (poolEvery) leaves the road burning behind it
           a: { name: "Inferno Throne", cost: 975, stats: { dmg: 80, rate: 1250, range: 109, splash: 32, burn: 9, burnDur: 2600, poolEvery: 5, poolKind: "fire", poolDps: 24, poolDur: 3500, poolR: 36 }, desc: "Fireballs from a throne of flame — every FIFTH is a firestorm that leaves the road burning." },
@@ -79,7 +79,7 @@ export const TOWERS = {
       b: {
         name: "Stormcaller", cost: 455, stats: { dmg: 58, rate: 1300, range: 112, arc: 4, arcRange: 95, arcFall: 0.75 }, desc: "Lightning lashes the frontrunner and arcs down the line — no armor, no escape.",
         rank4: {
-          a: { name: "Tempest Court", cost: 975, stats: { dmg: 64, rate: 1200, range: 120, arc: 6, arcRange: 110, arcFall: 0.85 }, desc: "The storm dances: bolts leap SIX times, scouring entire columns of the horde." },
+          a: { name: "Tempest Court", cost: 975, stats: { dmg: 64, rate: 1200, range: 120, arc: 6, arcRange: 110, arcFall: 0.85 }, desc: "The storm dances: each bolt strikes SIX foes in turn, scouring entire columns of the horde." },
           b: { name: "Thunder Sovereign", cost: 975, stats: { dmg: 145, rate: 1400, range: 124, arc: 3, arcRange: 95, arcFall: 0.75, zapStun: 0.3, zapStunDur: 700 }, desc: "Heaven's own hammer: fewer, crueler bolts that can lock victims rigid with shock." },
         },
       },
@@ -105,14 +105,14 @@ export const TOWERS = {
         name: "Trebuchet", cost: 440, stats: { dmg: 260, rate: 8400, range: 255, minRange: 110, splash: 73 }, desc: "One colossal counterweighted arm: boulders across half the field — but its blind circle grows.",
         rank4: {
           a: { name: "Earthshaker", cost: 1020, stats: { dmg: 260, rate: 8800, range: 262, minRange: 110, splash: 79, slow: 0.3, slowDur: 1600 }, desc: "Boulders that crack the very road — survivors stagger through the rubble, slowed." },
-          b: { name: "Comet Sling", cost: 1020, stats: { dmg: 230, rate: 8400, range: 315, minRange: 110, splash: 60, burn: 9, burnDur: 2400, targeting: "strongest", hitsAir: true }, desc: "Burning stones flung at the MIGHTIEST foe anywhere — even fliers, the only catapult that can." },
+          b: { name: "Comet Sling", cost: 1020, stats: { dmg: 230, rate: 8400, range: 315, minRange: 110, splash: 60, burn: 9, burnDur: 2400, targeting: "strongest", hitsAir: true }, desc: "Burning stones flung at the MIGHTIEST foe in its vast reach — even fliers, as no other catapult can." },
         },
       },
       b: {
         name: "The Log Roller", cost: 440, stats: { logDmg: 110, rate: 5200, range: 999, minRange: 0, logSpeed: 118, logWidth: 22, logDrag: 0.03, splash: 0, roller: true }, desc: "Stops throwing, starts ROLLING: a log down a bearing YOU choose, slowing per foe until it stops.",
         rank4: {
           a: { name: "The Iron Drum", cost: 1020, stats: { logDmg: 190, rate: 5000, range: 999, minRange: 0, logSpeed: 126, logWidth: 28, logDrag: 0.015, splash: 0, roller: true, logStun: 900, logSlow: 0.4, logSlowDur: 2000 }, desc: "An iron-banded drum: heavier, wider, and what survives it is left stunned and staggering." },
-          b: { name: "The Powder Keg Run", cost: 1020, stats: { logDmg: 135, rate: 4800, range: 999, minRange: 0, logSpeed: 132, logWidth: 24, logDrag: 0.05, splash: 0, roller: true, logBurn: 10, logBurnDur: 3000, logBlast: 48, logBlastDmg: 220 }, desc: "A powder-packed log: it burns all it grinds past, and goes up where it stops or leaves the field." },
+          b: { name: "The Powder Keg Run", cost: 1020, stats: { logDmg: 135, rate: 4800, range: 999, minRange: 0, logSpeed: 132, logWidth: 24, logDrag: 0.05, splash: 0, roller: true, logBurn: 10, logBurnDur: 3000, logBlast: 48, logBlastDmg: 220 }, desc: "A powder-packed log: it burns all it grinds past, and goes up where it stops or leaves the road." },
         },
       },
     },
@@ -161,7 +161,7 @@ export const TOWERS = {
         name: "Royal Mint", cost: 415, stats: { income: 62, compound: 2, range: 0, rate: 0 }, desc: "Compounding wealth: its payout grows every wave it survives. Plant it early; let time do the sums.",
         rank4: {
           a: { name: "Dragon's Hoard", cost: 975, stats: { income: 82, compound: 3, hoard: true, range: 0, rate: 0 }, desc: "Doubled payouts — but a wave where the castle bleeds pays NOTHING. Greed with a heartbeat." },
-          b: { name: "Philosopher's Stone", cost: 975, stats: { income: 77, compound: 3, range: 0, rate: 0 }, desc: "Lead into gold into more gold: the richest single wage on the board, compounding every wave." },
+          b: { name: "Philosopher's Stone", cost: 975, stats: { income: 77, compound: 3, range: 0, rate: 0 }, desc: "Lead into gold into more gold: the richest SURE wage on the board, compounding every wave." },
         },
       },
       b: {
@@ -232,7 +232,7 @@ export const TOWERS = {
   },
   gunpowder: {
     name: "Powder Works", cost: 145, dtype: "phys", proj: "shell",
-    blurb: "TWO MEN, TWO WEAPONS, ALWAYS. A bombardier lobs powder charges that burst into flying iron, while beside him a musketeer takes one slow, heavy, armor-splitting shot at something further out. Every path makes them a better pair.",
+    blurb: "TWO MEN, TWO WEAPONS, ALWAYS. A bombardier lobs powder charges that burst into flying iron, while beside him a musketeer takes one slow, heavy shot at something further out. Every path makes them a better pair.",
     // The bombardier's charge lands ON its mark — a tight blast (dmg) that
     // hurts that foe alone — and bursts into `frags` shards of `fragDmg`
     // each, flying `fragReach` round it and striking the first foe in their
@@ -273,7 +273,7 @@ export const TOWERS = {
         name: "The Long Muskets", cost: 455, stats: { dmg: 150, rate: 2150, range: 84, frags: 9, fragDmg: 34, fragReach: 48, mDmg: 178, mRate: 2600, mRange: 188, mPierce: true, spot: true, count: 2 }, desc: "The musketeer spots for the bombardier: every charge follows the musket's mark, out to its reach.",
         rank4: {
           a: { name: "The Sharpshooters", cost: 1020, stats: { dmg: 130, rate: 2100, range: 87, frags: 8, fragDmg: 36, fragReach: 50, mDmg: 180, mRate: 2500, mRange: 218, mPierce: true, mCrit: 3, spot: true, count: 2 }, desc: "One held breath: every THIRD musket shot lands triple, and the bombardier's charge follows it in." },
-          b: { name: "The Grapeshot Crew", cost: 1020, stats: { dmg: 150, rate: 2100, range: 87, frags: 10, fragDmg: 32, fragReach: 50, mDmg: 105, mRate: 2400, mRange: 180, mPierce: true, mShots: 4, mSpread: 0.26, spot: true, count: 2 }, desc: "FOUR balls in a spreading fan, every one punching armor, and the charges follow the fan in." },
+          b: { name: "The Grapeshot Crew", cost: 1020, stats: { dmg: 150, rate: 2100, range: 87, frags: 10, fragDmg: 32, fragReach: 50, mDmg: 105, mRate: 2400, mRange: 180, mPierce: true, mShots: 4, mSpread: 0.26, spot: true, count: 2 }, desc: "FOUR heavy balls to a shot, in a spreading fan, and the bombardier's charges follow the fan in." },
         },
       },
     },
@@ -288,7 +288,7 @@ export const TOWERS = {
     ],
     branches: {
       a: {
-        name: "Harbour Patrol", cost: 455, stats: { dmg: 64, rate: 620, range: 128, hitsAir: true, hp: 250, count: 3, rowSpeed: 96 }, desc: "THREE swift skiffs working the whole length of the water, firing twice as fast as any watchman.",
+        name: "Harbour Patrol", cost: 455, stats: { dmg: 64, rate: 620, range: 128, hitsAir: true, hp: 250, count: 3, rowSpeed: 96 }, desc: "THREE swift skiffs that row faster and fire far faster than any watchman's boat.",
         rank4: {
           a: { name: "The Crown Navy", cost: 1005, stats: { dmg: 70, rate: 600, range: 136, hitsAir: true, hp: 290, count: 4, rowSpeed: 104 }, desc: "FOUR skiffs under an admiral's pennant — the river belongs to the crown, and its banks know it." },
           b: { name: "Harpooners", cost: 1005, stats: { dmg: 96, rate: 700, range: 141, hitsAir: true, hp: 270, count: 3, rowSpeed: 96, pierce: true, slow: 0.35, slowDur: 1600 }, desc: "Harpoon guns: barbed iron on a line punches through any armor and drags what it hits to a crawl." },
