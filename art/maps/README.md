@@ -87,7 +87,7 @@ Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (
 - Show the owner EVERY variant PixelLab sends back, the unused ones too ("Sure show me all the variants you get back").
 
 ## The castle and the animals (2026-12-27, owner: "Go ahead and do the castle too"; "the little animals ... I don't want to lose those")
-- **Three castles, awaiting the pick** (`castle_raw/`, five pictures at 384 x 688, 25 generations each, `jobs/castle.json`, `castle2.json`; `tools/castle.py` cleans them into `tries/castle/`). A today's castle repainted
+- **Three castles, all TURNED DOWN (see the next section)** (`castle_raw/`, five pictures at 384 x 688, 25 generations each, `jobs/castle.json`, `castle2.json`; `tools/castle.py` cleans them into `tries/castle/`). A today's castle repainted
   (exact layout), B round towers (weak: narrow gate, crews off the round tops), **C the old storybook castle (recommended)**: big mossy stones, sandy floors, ivy, blue roofs, a timbered keep.
   What held the layout: A's own picture as the layout reference for the second B and C; a flat colour sketch alone was followed loosely.
 - **C fits any board for 0 generations:** `node tools/drums.mjs <realm>...` prints where the gate and towers stand, `python3 tools/castle_run.py <tone dir> '<that json>'` stands the gate and copies of its lower tower there, each cut out
@@ -98,6 +98,20 @@ Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (
   Robins, butterflies, squirrel, owl and fireflies are still the game's own. The fox is animated, not placed. Small animals were redrawn smaller by `/v2/resize` (`tools/animals_small.py`, 1 each) to stand right beside a soldier.
   A 32 px `create_image_pro` call sends 64 tries for 10 generations and wanders off the subject: the cat call brought a whole farm.
 Spent: 448 + 125 (castles) + 103 (animals) = 676; 2,701 left.
+
+## The castle started over; villagers and dogs (2026-12-27)
+- **Castles A, B and C are turned down** (owner: "Castles are bad and need a while fresh round"). Diagnosis: they were drawn nearly from overhead to fit today's layout, a floor plan beside towers, trees and
+  cottages that all show their fronts. Don't offer them again. `castle.py`, `castle_run.py`, `drums.mjs` belong to them.
+- **Five new ones, awaiting the pick** (`tries/castle2/D|G|H|E|F` = Castle 1 twin gate towers | 2 timber gate (recommended) | 3 great keep | 4 white castle | 5 hill castle; `jobs/castle3.json`, 25 generations each, right almost first time).
+  What made them good: the approved HALLS and cottages as the look-and-camera reference (`castle_raw/cas3_style.png`), a place picture with an empty strip (`cas3_place.png`), "towers STAND UP, NOT a floor plan", and no layout to follow.
+  Lab `castle=D|E|F|G|H`: the gate stood on the road's end, archers on the open tops, our wood filling the rest of the strip (the castle need not run the board's full height).
+- The pick still needs: a gate as wide as the road (54 units; all five are ~20), its foot (the picture ends behind trees), spots for every crew, what a high gate does (Gullwick Sands (Greenwood 3) cuts its top off), light maps, damage looks,
+  flags, torches; the engine's `wallSlots` / `towerDeck` / shot points then move to it. The lab lays fresh ground at the gate over figures (x from 704): not for films of goblins going in.
+- **Villagers and dogs** (owner: "get some doggies in there too. And some village people no? They would also run and hide when the goblins come"): farmer, farm wife, child, collie, hound, three moves each (`jobs/villagers.json`,
+  `villagers_moves.json`). In `concept/pixellab-animals.js` (`HIDES`): one sees a foe, the whole house runs; round the cottage to its door, never through the walls; a dog barks 2 s first; out again 7 to 11 s after the last foe. Foes ignore them.
+  People are taller than the cottage doors, so they fade at the step.
+- **For later** (owner): sometimes the farmer helps fight, "he becomes a militia man basically". On the wishlist in CLAUDE.md; not built.
+Spent: 676 + 150 (castles) + 94 (villagers) = 920; 2,457 left.
 
 ## Costs (281 generations this round)
 - Up to 128 px: 10 for 4 candidates (64 px: 16 candidates). 129-170 px: 15. A 512 px ground: 25 for one. A 256 px 16-frame loop: 2.

@@ -1,0 +1,227 @@
+[
+ {
+  "name": "av_farmer_hoe",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a farmer in a straw hat with a hoe",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_farmer_in.png",
+   "last_frame_url": "an_farmer_in.png",
+   "description": "He takes the hoe off his shoulder, chops its blade into the ground in front of him twice, then puts the hoe back on his shoulder. His feet stay where they are. The camera does not move."
+  }
+ },
+ {
+  "name": "av_farmer_walk",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a farmer in a straw hat with a hoe on his shoulder",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_farmer_in.png",
+   "last_frame_url": "an_farmer_in.png",
+   "description": "He walks on the spot to the right, an easy steady walk, each leg stepping in turn, the free arm swinging, the hoe resting on his shoulder. He stays in the middle of the picture. The camera does not move."
+  }
+ },
+ {
+  "name": "av_farmer_run",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a farmer in a straw hat with a hoe",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_farmer_in.png",
+   "last_frame_url": "an_farmer_in.png",
+   "description": "He runs on the spot to the right as fast as he can, frightened, leaning forward, knees high, arms pumping, one hand holding his hat. He stays in the middle of the picture. The camera does not move."
+  }
+ },
+ {
+  "name": "av_wife_feed",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a farm woman with a basket",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_wife_in.png",
+   "last_frame_url": "an_wife_in.png",
+   "description": "She dips a hand in her basket and scatters grain on the ground in front of her with a sweep of the arm, twice, then rests. Her feet stay where they are. The camera does not move."
+  }
+ },
+ {
+  "name": "av_wife_walk",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a farm woman with a basket",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_wife_in.png",
+   "last_frame_url": "an_wife_in.png",
+   "description": "She walks on the spot to the right, unhurried, her skirt swaying with each step. She stays in the middle of the picture. The camera does not move."
+  }
+ },
+ {
+  "name": "av_wife_run",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a farm woman with a basket",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_wife_in.png",
+   "last_frame_url": "an_wife_in.png",
+   "description": "She runs on the spot to the right, frightened, leaning forward, lifting her skirt with one hand, shoes flashing under the hem. She stays in the middle of the picture. The camera does not move."
+  }
+ },
+ {
+  "name": "av_child_play",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a small farm child",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_child_in.png",
+   "last_frame_url": "an_child_in.png",
+   "description": "The child hops up and down with joy, waves both arms, spins a little and lands again. The camera does not move."
+  }
+ },
+ {
+  "name": "av_child_walk",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a small farm child",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_child_in.png",
+   "last_frame_url": "an_child_in.png",
+   "description": "The child skips along on the spot to the right, legs stepping in turn, arms swinging. The child stays in the middle of the picture. The camera does not move."
+  }
+ },
+ {
+  "name": "av_child_run",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a small farm child",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_child_in.png",
+   "last_frame_url": "an_child_in.png",
+   "description": "The child runs on the spot to the right as fast as possible, frightened, leaning forward, arms pumping. The child stays in the middle of the picture. The camera does not move."
+  }
+ },
+ {
+  "name": "av_dog_wag",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a border collie",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_dog_in.png",
+   "last_frame_url": "an_dog_in.png",
+   "description": "The collie wags its tail, sniffs the ground, looks up and wags again. Its feet stay where they are. The camera does not move."
+  }
+ },
+ {
+  "name": "av_dog_run",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a border collie",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_dog_in.png",
+   "last_frame_url": "an_dog_in.png",
+   "description": "The collie runs on the spot to the left, a fast happy gallop, legs gathering under it and stretching out. It stays in the middle of the picture. The camera does not move."
+  }
+ },
+ {
+  "name": "av_dog_bark",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a border collie",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_dog_in.png",
+   "last_frame_url": "an_dog_in.png",
+   "description": "The collie braces its front legs and barks three times, mouth snapping open, head jerking up, tail stiff. Its feet stay where they are. The camera does not move."
+  }
+ },
+ {
+  "name": "av_hound_wag",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a tan hound",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_hound_in.png",
+   "last_frame_url": "an_hound_in.png",
+   "description": "The hound sniffs along the ground, lifts its head, scratches an ear with a hind foot, then stands and wags its tail. The camera does not move."
+  }
+ },
+ {
+  "name": "av_hound_run",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a tan hound",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_hound_in.png",
+   "last_frame_url": "an_hound_in.png",
+   "description": "The hound runs on the spot to the right, a fast gallop, long ears flapping, legs gathering under it and stretching out. It stays in the middle of the picture. The camera does not move."
+  }
+ },
+ {
+  "name": "av_hound_bark",
+  "tool": "animate_image_pixminimax",
+  "args": {
+   "frame_count": 16,
+   "no_background": true,
+   "view": "low top-down",
+   "direction": "east",
+   "subject_description": "a tan hound",
+   "initial_pose": "standing still",
+   "first_frame_url": "an_hound_in.png",
+   "last_frame_url": "an_hound_in.png",
+   "description": "The hound throws its head back and barks three times, mouth wide open, ears flapping, tail stiff. Its feet stay where they are. The camera does not move."
+  }
+ }
+]

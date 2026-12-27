@@ -773,7 +773,7 @@ style updated, one fresh take each"): 13 halls (level 3) and 17 crew, Today | A 
 CONCEPTS ONLY, nothing in `src/`, awaiting the owner's picks. `art/maps/README.md` has the method, costs, lessons and weak spots. In short: PixelLab paints ONE sample ground (road,
 river, meadow; beach, sea) and our script lays pieces of it along any board's real road and water (~15 s, 0 generations), so layouts may still change (owner: "I may still be doing
 changes to the map layouts here soon"); PixelLab animates the river; trees, ruins, houses and props are sprites. Seen in the real game through `pxl-map-lab.html` on The Vale Road
-(Greenwood 1), Gullwick Sands (3), Millrace (4) and Wolfrun Ford (9). 676 generations so far. Bridges are still today's. The owner asked whether PixelLab's pictures could
+(Greenwood 1), Gullwick Sands (3), Millrace (4) and Wolfrun Ford (9). 920 generations so far. Bridges are still today's. The owner asked whether PixelLab's pictures could
 be references our artists then draw, to save generations: one oak was tried (close, bark a step behind). Private Artifact "Greenwood maps by PixelLab" (slug 4f62794f-34c1-4673-a4bd-5922c7b17e79).
 **Shadows are darker shades of the same colour, never near-black** (owner, same day: PixelLab's maps were "a lot darker" and lost "some of its whimsy"; "dark fantasy designs with
 lighter and more vibrant colors"): `art/maps/tools/tone.py` recolours them for 0 generations, two strengths on the same page, awaiting the pick.
@@ -781,8 +781,8 @@ lighter and more vibrant colors"): `art/maps/tools/tone.py` recolours them for 0
 down, four new ones on the page (art/maps/README.md); the river "looks great". **Picks so far:** "Brighter 1 is the vibe", with the quiet road (`tone.py 5`: "Quiet road is great"); NO birches in the
 Greenwood; evergreens green, not blue; the ruins "looks good". The game's sunset / sunrise lighting works on these pictures (lab `sun=golden&light=1`). **The goblins come out of dense forest, not caves** (owner, same day): lab `wood=1` (our trees over the road) on every Greenwood map; PixelLab's
 oak arch, leaf tunnel and hollow were drawn twice and DROPPED ("Let's drop them for now"). Bridges, small pieces and the 4th mill approved; PixelLab draws the map art, not
-our artists. **The castle:** three PixelLab castles await the owner's pick (A today's repainted, B round towers, C an old storybook castle, recommended; C is cut to any board from one picture by
-`art/maps/tools/castle_run.py`). **The little animals must not be lost** (owner: "chickens pecking around or the random deer that would come out of the woods"): redrawn by PixelLab, on the lab maps (`concept/pixellab-animals.js`);
+our artists. **The castle:** the first three were turned down ("Castles are bad"): drawn from overhead like a floor plan. Any castle or big building is
+drawn from the TOWERS' camera, fronts in full view (the approved halls as reference); five new ones await the pick (lab `castle=D|E|F|G|H`). **Villagers and dogs** run into their cottage when foes come (owner's idea). **The little animals must not be lost** (owner: "chickens pecking around or the random deer that would come out of the woods"): redrawn by PixelLab, on the lab maps (`concept/pixellab-animals.js`);
 whenever scenery is swapped, keep the game's small life with it. **The sea is Sea 2** ("Love this one"), bent along the real shore by `art/maps/tools/coast.py`, with waves breaking on its rocks, never rings round them ("looks like the rocks being dropped in"; `searocks.py`; picked: the LOW wave, with rock wave 8 on every other big rock, turned to roll in straight like the rest); Sea 4 (rollers) is "a variant in the rimewaters". **Black in the very darkest
 parts of every decoration's shadows** ("for all decorations ... especially these entrances", "don't overdo it"): the look is now `tone.py 7`. **Ruins, trees and the rest carry PixelLab light
 maps** (approved; `round1/normals/`, 0.1 generation each) so the level's sun turns their shading as it does the heroes'.
@@ -2112,6 +2112,7 @@ The live backlog; KICKOFF.md's old list is all built. Add new wishes here, dated
   king murdered in secret by his brother the Lord Marshal, the heroes' adviser until the Iron Marches (moved to the
   last chapter); the Hollow King is the dead king raised. Everything decided and open is in
   `art/STORY.md`; keep it current as the owner decides. Nothing built.
+- **The farmer joins the fight** (2026-12-27, owner: "sometimes the farmer ... helps to fight. Like he becomes a militia man basically. You can note it for later"): one of the maps' villagers (art/maps/README.md) now and then fights as a militia man instead of hiding. Put the rules to the owner before building.
 - **Hidden mechanics** (2026-11-20): secrets the game never shows or explains. First idea: two
   Powder Keg Runs facing each other whose kegs MEET mid-roll go up together in one much bigger
   blast. The owner would like more like it over time; put ideas to the owner before building any.

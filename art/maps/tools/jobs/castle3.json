@@ -1,0 +1,97 @@
+[
+ {
+  "name": "cas3D",
+  "args": {
+   "width": 384,
+   "height": 688,
+   "no_background": true,
+   "description": "A tall storybook castle for a pixel art tower defence game map. It is seen from the front and only a little above, exactly like the buildings in the look picture: towers STAND UP tall, their round or square fronts, windows, doors and roofs in full view. NOT a floor plan, not seen from overhead. It is a long narrow castle that fills the right half of the picture from the very TOP edge to the very BOTTOM edge, each tower standing in front of the one behind it further up the picture, and it is cut off by the right edge. THE TWIN GATE TOWERS: two huge fat round grey stone towers with steep royal blue cone roofs and gold tips stand either side of a great pointed gate arch with a raised portcullis. Above and below them a simple battlemented wall links smaller round open-topped towers. Long blue banners edged in gold. Three or four of the tower tops are open and flat with battlements, wide enough for two archers to stand on, and empty. The gate is big and grand, taller than two men and as wide as the road, at the height where the road ends, turned toward the lower left so we look into its dark arch. No people, no weapons, no letters, no crosses. Everything left of the castle is empty and transparent. Crisp hard-edged pixel art, dark tinted outline, a few flat tones a surface, sunlight from the upper left, shadows a deeper shade of the same colour. Big calm shapes, clean silhouettes, vibrant fairytale colours.",
+   "reference_images": [
+    {
+     "url": "cas3_place.png",
+     "usage": "THE PLACE. The cream strip on the right is the empty ground the castle fills, from the very top edge to the very bottom edge; the dirt road ends at the castle gate at that height. Only for position and size, do not draw the trees or the road"
+    },
+    {
+     "url": "cas3_style.png",
+     "usage": "THE LOOK AND THE CAMERA: buildings already in this game, seen from the front and a little above, standing tall, fronts and doors in full view. The castle is built by the same people: same stone, timber, bright blue roofs and gold, same outline, same crisp pixels. The two small men show how big a person is"
+    }
+   ]
+  }
+ },
+ {
+  "name": "cas3E",
+  "args": {
+   "width": 384,
+   "height": 688,
+   "no_background": true,
+   "description": "A tall storybook castle for a pixel art tower defence game map. It is seen from the front and only a little above, exactly like the buildings in the look picture: towers STAND UP tall, their round or square fronts, windows, doors and roofs in full view. NOT a floor plan, not seen from overhead. It is a long narrow castle that fills the right half of the picture from the very TOP edge to the very BOTTOM edge, each tower standing in front of the one behind it further up the picture, and it is cut off by the right edge. THE WHITE CASTLE: pale cream stone, slender, with many slim turrets of different heights, bright blue pointed roofs, gold trim and little lit windows, climbing toward a tall royal keep behind the gate. Elegant, a king's palace. Three or four of the tower tops are open and flat with battlements, wide enough for two archers to stand on, and empty. The gate is big and grand, taller than two men and as wide as the road, at the height where the road ends, turned toward the lower left so we look into its dark arch. No people, no weapons, no letters, no crosses. Everything left of the castle is empty and transparent. Crisp hard-edged pixel art, dark tinted outline, a few flat tones a surface, sunlight from the upper left, shadows a deeper shade of the same colour. Big calm shapes, clean silhouettes, vibrant fairytale colours.",
+   "reference_images": [
+    {
+     "url": "cas3_place.png",
+     "usage": "THE PLACE. The cream strip on the right is the empty ground the castle fills, from the very top edge to the very bottom edge; the dirt road ends at the castle gate at that height. Only for position and size, do not draw the trees or the road"
+    },
+    {
+     "url": "cas3_style.png",
+     "usage": "THE LOOK AND THE CAMERA: buildings already in this game, seen from the front and a little above, standing tall, fronts and doors in full view. The castle is built by the same people: same stone, timber, bright blue roofs and gold, same outline, same crisp pixels. The two small men show how big a person is"
+    }
+   ]
+  }
+ },
+ {
+  "name": "cas3F",
+  "args": {
+   "width": 384,
+   "height": 688,
+   "no_background": true,
+   "description": "A tall storybook castle for a pixel art tower defence game map. It is seen from the front and only a little above, exactly like the buildings in the look picture: towers STAND UP tall, their round or square fronts, windows, doors and roofs in full view. NOT a floor plan, not seen from overhead. It is a long narrow castle that fills the right half of the picture from the very TOP edge to the very BOTTOM edge, each tower standing in front of the one behind it further up the picture, and it is cut off by the right edge. THE HILL CASTLE: the castle climbs a rocky green hill. Mossy boulders, grass ledges and little pines at its foot; a stout round gate tower at the road, a stone stair winding up behind it, open round watchtowers on the rocks and a cosy blue-roofed keep at the top. Warm grey stone. Three or four of the tower tops are open and flat with battlements, wide enough for two archers to stand on, and empty. The gate is big and grand, taller than two men and as wide as the road, at the height where the road ends, turned toward the lower left so we look into its dark arch. No people, no weapons, no letters, no crosses. Everything left of the castle is empty and transparent. Crisp hard-edged pixel art, dark tinted outline, a few flat tones a surface, sunlight from the upper left, shadows a deeper shade of the same colour. Big calm shapes, clean silhouettes, vibrant fairytale colours.",
+   "reference_images": [
+    {
+     "url": "cas3_place.png",
+     "usage": "THE PLACE. The cream strip on the right is the empty ground the castle fills, from the very top edge to the very bottom edge; the dirt road ends at the castle gate at that height. Only for position and size, do not draw the trees or the road"
+    },
+    {
+     "url": "cas3_style.png",
+     "usage": "THE LOOK AND THE CAMERA: buildings already in this game, seen from the front and a little above, standing tall, fronts and doors in full view. The castle is built by the same people: same stone, timber, bright blue roofs and gold, same outline, same crisp pixels. The two small men show how big a person is"
+    }
+   ]
+  }
+ },
+ {
+  "name": "cas3G",
+  "args": {
+   "width": 384,
+   "height": 688,
+   "no_background": true,
+   "description": "A tall storybook castle for a pixel art tower defence game map. It is seen from the front and only a little above, exactly like the buildings in the look picture: towers STAND UP tall, their round or square fronts, windows, doors and roofs in full view. NOT a floor plan, not seen from overhead. It is a long narrow castle that fills the right half of the picture from the very TOP edge to the very BOTTOM edge, each tower standing in front of the one behind it further up the picture, and it is cut off by the right edge. THE TIMBER STRONGHOLD: big rough grey stone towers with wooden galleries round their tops like the archer tower in the look picture, blue shingle roofs on some, open tops on others, and between them a stout wall of sharpened logs on a stone footing. The gatehouse has a heavy oak double gate standing open under a timbered room with a steep blue roof. Lanterns glow by the gate. Three or four of the tower tops are open and flat with battlements, wide enough for two archers to stand on, and empty. The gate is big and grand, taller than two men and as wide as the road, at the height where the road ends, turned toward the lower left so we look into its dark arch. No people, no weapons, no letters, no crosses. Everything left of the castle is empty and transparent. Crisp hard-edged pixel art, dark tinted outline, a few flat tones a surface, sunlight from the upper left, shadows a deeper shade of the same colour. Big calm shapes, clean silhouettes, vibrant fairytale colours.",
+   "reference_images": [
+    {
+     "url": "cas3_place.png",
+     "usage": "THE PLACE. The cream strip on the right is the empty ground the castle fills, from the very top edge to the very bottom edge; the dirt road ends at the castle gate at that height. Only for position and size, do not draw the trees or the road"
+    },
+    {
+     "url": "cas3_style.png",
+     "usage": "THE LOOK AND THE CAMERA: buildings already in this game, seen from the front and a little above, standing tall, fronts and doors in full view. The castle is built by the same people: same stone, timber, bright blue roofs and gold, same outline, same crisp pixels. The two small men show how big a person is"
+    }
+   ]
+  }
+ },
+ {
+  "name": "cas3H",
+  "args": {
+   "width": 384,
+   "height": 688,
+   "no_background": true,
+   "description": "A tall storybook castle for a pixel art tower defence game map. It is seen from the front and only a little above, exactly like the buildings in the look picture: towers STAND UP tall, their round or square fronts, windows, doors and roofs in full view. NOT a floor plan, not seen from overhead. It is a long narrow castle that fills the right half of the picture from the very TOP edge to the very BOTTOM edge, each tower standing in front of the one behind it further up the picture, and it is cut off by the right edge. THE GREAT KEEP: one mighty square castle, broad and chunky, its huge front wall facing us, four fat square corner towers with open tops, giant royal blue banners with a gold crown, a massive round gate arch with iron-banded doors standing open, warm sandstone below and blue roofs above, plain thick wall above and below it. Three or four of the tower tops are open and flat with battlements, wide enough for two archers to stand on, and empty. The gate is big and grand, taller than two men and as wide as the road, at the height where the road ends, turned toward the lower left so we look into its dark arch. No people, no weapons, no letters, no crosses. Everything left of the castle is empty and transparent. Crisp hard-edged pixel art, dark tinted outline, a few flat tones a surface, sunlight from the upper left, shadows a deeper shade of the same colour. Big calm shapes, clean silhouettes, vibrant fairytale colours.",
+   "reference_images": [
+    {
+     "url": "cas3_place.png",
+     "usage": "THE PLACE. The cream strip on the right is the empty ground the castle fills, from the very top edge to the very bottom edge; the dirt road ends at the castle gate at that height. Only for position and size, do not draw the trees or the road"
+    },
+    {
+     "url": "cas3_style.png",
+     "usage": "THE LOOK AND THE CAMERA: buildings already in this game, seen from the front and a little above, standing tall, fronts and doors in full view. The castle is built by the same people: same stone, timber, bright blue roofs and gold, same outline, same crisp pixels. The two small men show how big a person is"
+    }
+   ]
+  }
+ }
+]
