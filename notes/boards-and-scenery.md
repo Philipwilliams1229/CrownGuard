@@ -11,6 +11,7 @@ Split out of CLAUDE.md on 2026-12-27, word for word. The overhaul look and how i
 - Never `import()` through a variable path in `src/`: it works on the dev server and silently fails on the live site.
 - No lane ruts and no grass crown on the road. A deck stays dry.
 - **PARKED by the owner:** farmland fields, terraces ("bold steps"). See `wishlist-and-open-threads.md`.
+- **The Iron gatehouse throws a long shadow of its own under a low sun** (2026-12-27): worked out from its plan, not its picture (`gateShade` / `throwGate`, scenery-iron.js). A new gate gets a `throws` entry (scenery.js `spawnShadow`), its arch left open to the light, so the board and the land past it share one mask. Clear on the afternoon levels (Iron 1, 2, 3, 8, 9, 10, 13, 14); on the morning ones it falls into the wood behind.
 
 **See also:** `art/STYLE-GUIDE.md` ("Water, roads and ground", "Hand-placed decor", "The enemy entrances", "Coasts on the board"), `weather-and-time-of-day.md` (the sun a board stands in), `castle.md`, `foes-hollow-and-rime.md` (landing beaches), `CODE-RULES.md` "Drawing", the skills `board-shots` and `before-after`.
 

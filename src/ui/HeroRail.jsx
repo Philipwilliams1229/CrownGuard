@@ -112,7 +112,7 @@ function Fan({ h, up, icons, others, onFire, onSwap }) {
     </div>
   );
   return (
-    <div style={{ position: "absolute", right: "calc(100% + 12px)", ...(up ? { bottom: -4 } : { top: -4 }), transform: `scale(${1 / 1.12})`, transformOrigin: up ? "bottom right" : "top right" }}>
+    <div data-hero-fan style={{ position: "absolute", right: "calc(100% + 12px)", ...(up ? { bottom: -4 } : { top: -4 }), transform: `scale(${1 / 1.12})`, transformOrigin: up ? "bottom right" : "top right" }}>
       <div className="cg-pop" style={{ display: "flex", flexDirection: up ? "column-reverse" : "column", alignItems: "flex-end", gap: 4, transformOrigin: up ? "bottom right" : "top right" }}>
         {/* his name and level, and under them his experience toward the next level as a gold bar (owner, 2026-12-11) */}
         <span className="cg-label" style={{ alignSelf: "flex-end", padding: "3px 6px 4px", background: "var(--slate)", border: "2px solid var(--ink)", fontSize: 10, whiteSpace: "nowrap",
@@ -183,7 +183,7 @@ export default function HeroRail({ heroes, open, moving, crews, board, s, icons,
   });
   const crewTiles = crews.map(([kind, c]) => <CrewTile key={kind} kind={kind} c={c} t={t} on={c.on} onTap={() => onCrew(kind)} />);
   return (
-    <div style={{ position: "absolute", right: `calc(100% - ${right}px)`, bottom: `calc(100% - ${bot}px)`, transform: `scale(${s})`, transformOrigin: "bottom right" }}>
+    <div data-hero-rail style={{ position: "absolute", right: `calc(100% - ${right}px)`, bottom: `calc(100% - ${bot}px)`, transform: `scale(${s})`, transformOrigin: "bottom right" }}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: GAP, padding: "2px 2px 3px" }}>
         {heroTiles}
         {nh > 0 && nc > 0 && <span aria-hidden style={{ height: SPLIT - 2 * GAP, flexShrink: 0 }} />}

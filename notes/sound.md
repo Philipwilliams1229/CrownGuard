@@ -7,6 +7,7 @@ Split out of CLAUDE.md on 2026-12-27, word for word. The effects, the sequencer,
 - Every new way of making a sound goes through `voiced()` or `letGo()` (tidy.js), or iPhones slow to a crawl.
 - One piece of music a battle. Normal waves are background music; only the boss tracks drive.
 - Nobody can hear a track from a shell: the owner's ears decide.
+- The music's echo is 0.8 s since 2026-12-27 (was 1.7): the owner could hear no difference, so the lighter one. It saves very little (about half a percent of one core): the instruments are what costs.
 
 **See also:** `CODE-RULES.md` "Launch and sound" (`heed()`), `ui.md` "The Settings window", `performance-and-crashes.md` (the slow reports), `weather-and-time-of-day.md` (the rain bed).
 

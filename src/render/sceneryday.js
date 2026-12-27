@@ -76,7 +76,7 @@ const cutMask = (m, w, h, ox, oy) => {
   return { cv, x: x0 + ox, y: y0 + oy };
 };
 const FORE = 0.55;                    // how the camera squashes the ground: depth on screen per unit across
-const across = (fx, fy) => {          // the ground's perpendicular to the fall, as the camera sees it (y down)
+export const across = (fx, fy) => {          // the ground's perpendicular to the fall, as the camera sees it (y down)
   let gx = fx, gy = fy / FORE; const l = Math.hypot(gx, gy) || 1; gx /= l; gy /= l;
   let qx = -gy, qy = gx * FORE;
   if (qy < 0) { qx = -qx; qy = -qy; }
@@ -179,8 +179,8 @@ export function* castShadowSteps(ctx, items, x0, y0, x1, y1, k = PX) {
 // ---- big pieces drawn in place (the spawn's camp and gate, the bridges): shadows laid out in world space ----
 // A world-space mask (art px of the board, 0..W*PX) as a tight canvas in world units. These masks are as big as what
 // casts, once a level: a buffer of their own each, not the trees' small one kept big.
-const maskOf = (m, w, h, ox, oy) => { const c = cutMask(m, w, h, ox, oy); return c && { cv: c.cv, x: c.x / PX, y: c.y / PX }; };
-const tipOff = (frac, X, Y) => (frac > 0.74 && ((X + Y) & 1)) || (frac > 0.9 && ((X & 1) || (Y & 1)));
+export const maskOf = (m, w, h, ox, oy) => { const c = cutMask(m, w, h, ox, oy); return c && { cv: c.cv, x: c.x / PX, y: c.y / PX }; };
+export const tipOff = (frac, X, Y) => (frac > 0.74 && ((X + Y) & 1)) || (frac > 0.9 && ((X & 1) || (Y & 1)));
 // paint `draw(ctx)` (world units) into a board-sized scratch at PX and read its solid pixels (x0..x1, y0..y1: the box they lie in)
 const scratchOf = (draw, W, H) => {
   const cv = document.createElement("canvas");

@@ -251,6 +251,11 @@
 /* ---- cards pop into place in three hard steps ---- */
 @keyframes cg-pop { from { transform: scale(0.94); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
 .cg-pop { animation: cg-pop 0.12s steps(3); }
+/* the aim ribbon coming in from the edge it stands at (AimRibbon.jsx) */
+@keyframes cg-in-top { from { transform: translateY(-28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes cg-in-foot { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.cg-in-top { animation: cg-in-top 0.16s steps(5); }
+.cg-in-foot { animation: cg-in-foot 0.16s steps(5); }
 @keyframes cg-rise { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 .cg-rise { animation: cg-rise 0.22s steps(4) both; }
 @keyframes cg-star {
@@ -298,7 +303,7 @@
 .cg-scroll { scrollbar-width: thin; scrollbar-color: var(--wood) var(--slate-dk); -webkit-overflow-scrolling: touch; overflow-x: hidden !important; touch-action: pan-y; overscroll-behavior: contain; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cg-up, .cg-down, .cg-hurt, .cg-horn, .cg-pop, .cg-rise, .cg-star, .cg-float { animation: none !important; }
+  .cg-up, .cg-down, .cg-hurt, .cg-horn, .cg-pop, .cg-in-top, .cg-in-foot, .cg-rise, .cg-star, .cg-float { animation: none !important; }
   .cg-drop, .cg-layer { transition: none !important; }
 }
 

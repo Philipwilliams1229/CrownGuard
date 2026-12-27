@@ -30,6 +30,7 @@ export const DEFAULTS = {
   army: "greenwood",      // "greenwood" | "iron" | "hollow" | "all" (every army at once)
   script: true,           // march the army's scripted waves before the generated ones
   types: null,            // null = the army's whole roster; else [enemy type, ...] allowed
+  guests: [],             // foes only the campaign sends, picked by hand (guestsOf): they march with the army, never unasked
   bosses: true,           // champions lead every `bossEvery`th generated wave
   bossEvery: 5,
   hpMul: 1,               // foe health x
@@ -71,9 +72,13 @@ export const DEFAULTS = {
   weatherPower: 0.7,      // its strength, 0.2-1 (a kind's `grade`)
   // THE TIME OF DAY (data/sun.js; look only): "noon" or any SUN_ORDER id
   sun: "noon",
+  // THE MUSIC (audio/score.js runArea; sound only): "army" (Every Army has none of its own: the board's) | "board" | an area
+  music: "army",
 };
 // the weather choices the setup screen offers (keys of engine/weather.js WEATHER_KINDS)
 export const WEATHER_CHOICES = ["realm", "none", "fog", "storm", "bloodmoon", "gravemist", "blizzard", "eruption"];
+// ...and whose music (audio/score.js AREAS, in the campaign's order)
+export const MUSIC_CHOICES = ["army", "board", "greenwood", "rime", "hollow", "iron"];
 
 // Bounds for every number, for the setup screen's sliders and steppers
 // (and for sanitising anything loaded from storage).
@@ -137,12 +142,18 @@ export const typesOf = (s) => {
   return out;
 };
 export const isBoss = (t) => !!ENEMIES[t]?.boss;
-// Foes who never march in a Free Play army: those only the campaign's hand-written waves send (`written`), the chapters'
-// lieutenants, and the pieces a rider comes apart into. (Turning one foe off used to bring them all in, by the dozen.)
+// Foes who never march in a Free Play army unasked: those only the campaign's hand-written waves send (`written`), the
+// chapters' lieutenants, and the pieces a rider comes apart into. (Turning one foe off used to bring them all in, by the dozen.)
 const PIECES = new Set(["unhorsed", "unseated", "loosehorse"]);
 export const isGuest = (t) => !!ENEMIES[t]?.written || !!ENEMIES[t]?.lieutenant || PIECES.has(t);
 // the foes the setup screen has a tile for: `types` is a pick of these
 export const marchersOf = (s) => typesOf(s).filter((t) => !isGuest(t));
+// ...and the guests it offers beside them (owner, 2026-12-27: the player may pick them, they never come by themselves), its
+// own army's, lieutenants last; Every Army offers the lot. (`guests` is a pick of these. A lieutenant fallen from his mount is
+// no guest: he comes with it)
+const AFOOT = new Set(Object.values(ENEMIES).map((d) => d.lieutenant && d.splitInto?.[0]));
+const GUESTS = Object.keys(ENEMIES).filter((t) => isGuest(t) && !PIECES.has(t) && !AFOOT.has(t)).sort((a, b) => isBoss(a) - isBoss(b));
+export const guestsOf = (s) => GUESTS.filter((t) => s.army === "all" || ENEMIES[t].faction === s.army);
 export const allTowers = () => Object.keys(TOWERS);
 
 // A run is "honest" when nothing in it is easier than Classic, so what it
@@ -161,13 +172,16 @@ export const sanitize = (raw) => {
     s[k] = Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : DEFAULTS[k];
   }
   if (!(s.army in FACTIONS) && s.army !== "all") s.army = DEFAULTS.army;
-  if (Array.isArray(s.types)) { s.types = s.types.filter((t) => ENEMIES[t] && !isGuest(t)); if (!s.types.length || marchersOf(s).every((t) => s.types.includes(t))) s.types = null; } else s.types = null;
+  s.guests = Array.isArray(s.guests) ? guestsOf(s).filter((t) => s.guests.includes(t)) : [];
+  // (nobody but guests is an army too)
+  if (Array.isArray(s.types)) { s.types = s.types.filter((t) => ENEMIES[t] && !isGuest(t)); if ((!s.types.length && !s.guests.length) || marchersOf(s).every((t) => s.types.includes(t))) s.types = null; } else s.types = null;
   if (Array.isArray(s.towers)) { s.towers = s.towers.filter((k) => TOWERS[k]); if (!s.towers.length) s.towers = null; } else s.towers = null;
   for (const k of ["script", "bosses", "crowd", "infiniteGold", "invincible", "hero", "militia", "autoWaves"]) s[k] = !!s[k];
   if (typeof s.heroKey !== "string" || !s.heroKey) s.heroKey = null;
   s.heroMore = Array.isArray(s.heroMore) ? s.heroMore.filter((k, i, a) => typeof k === "string" && a.indexOf(k) === i).slice(0, 8) : [];
   if (!WEATHER_CHOICES.includes(s.weather)) s.weather = DEFAULTS.weather;
   if (!SUN_ORDER.includes(s.sun)) s.sun = DEFAULTS.sun;
+  if (!MUSIC_CHOICES.includes(s.music)) s.music = DEFAULTS.music;
   return s;
 };
 
@@ -190,6 +204,32 @@ export const runHonest = () => !SANDBOX || !TAINTED;
 // a helping hand from the in-battle panel (gold, lives, a swept road, a
 // skipped wave) taints the run the same way
 export const taintSandbox = () => { TAINTED = true; };
+
+// `heads`: how many of a guest walk in a wave, about as the campaign sends them: on the 3rd, by the 18th; `gap`: ms between
+// two; `cost`, `cap`: his price in the roster, for an army of nobody but guests
+const GUEST = {
+  slinger: { heads: [6, 18], gap: 500, cost: 1 },
+  harpooner: { heads: [2, 6], gap: 1200, cost: 3, cap: 10 },
+  tusker: { heads: [1, 3], gap: 3000, cost: 13, cap: 6 },
+  bonesetter: { heads: [1, 2], gap: 4000, cost: 5, cap: 5 },
+  widow: { heads: [1, 2], gap: 4000, cost: 10, cap: 4 },
+  bombardier: { heads: [1, 2], gap: 4000, cost: 5, cap: 3 },
+};
+const guestCard = (t) => GUEST[t] || { heads: [1, 2], gap: 3000, cost: 10, cap: 4 };
+// Puts the picked guests into wave `w`, scripted (buildArmy) or generated (waves.js genWave): one kind every second wave, turn
+// about; and half way between two champions' waves one lieutenant, never two at once. `alone`: guests are all the army there
+// is, so its foes were hired into the roster and a wave of nobody has a lieutenant.
+const withGuests = (s, alone) => (spec, w) => {
+  const foes = alone ? [] : s.guests.filter((t) => !isBoss(t)), chiefs = s.bosses ? s.guests.filter(isBoss) : [];
+  const out = [...spec], every = s.bossEvery;
+  if (foes.length && w >= 3 && w % 2) {
+    const t = foes[((w - 3) / 2) % foes.length], { heads: [a, b], gap } = guestCard(t);
+    const grp = [t, Math.round((a + (b - a) * Math.min(1, (w - 3) / 15)) * (1 + Math.max(0, w - 18) / 40)), gap];
+    if (ENEMIES[t].trample) out.unshift(grp); else out.push(grp);   // (the tusker breaks the way for the others)
+  }
+  if (chiefs.length && (!spec.length || every === 1 || (w >= 3 && w % every === Math.floor(every / 2)))) out.push([chiefs[(spec.length ? Math.floor(w / every) : w) % chiefs.length], 1, 0]);
+  return out;
+};
 
 // The army the settings describe, as a faction the wave code can march:
 // the chosen armies' scripts (filtered to the allowed types) one after
@@ -223,8 +263,11 @@ export const buildArmy = (s) => {
   if (allow) for (const t of allow) if (!isBoss(t) && !isGuest(t) && !brought.has(t)) hire(t);
   // (picked down to foes no roster lists, magisters alone say: they march after all)
   if (allow && !roster.length) for (const t of allow) if (!isBoss(t)) hire(t);
+  const alone = !roster.length && !waves.length, bring = s.guests.length ? withGuests(s, alone) : null;
+  if (alone) for (const t of s.guests) if (!isBoss(t)) { const { cost, cap, gap } = guestCard(t); roster.push({ type: t, cost, cap, gap }); }
+  if (bring) waves = waves.map((wv, i) => bring(wv, i + 1));
   // never an empty army: fall back to the cheapest foe of the first army
-  if (!roster.length && !waves.length && !bosses.length) roster.push(FACTIONS[ids[0]].roster[0]);
+  if (!roster.length && !waves.length && !bosses.length && !(s.bosses && s.guests.length)) roster.push(FACTIONS[ids[0]].roster[0]);
   const lead = FACTIONS[ids[0]];
   // the one of them that comes by sea too (the Rime Clans' longships), its parties without the foes struck out
   const sea = ids.map((id) => FACTIONS[id]).find((f) => f.landings || f.landingGen), aboard = (party) => party.filter(([t]) => ok(t));
@@ -238,7 +281,9 @@ export const buildArmy = (s) => {
     // keeps doing so, unless the escort's type was struck out
     escort: ids.map((id) => FACTIONS[id].escort).find((e) => e && ok(e.type)) || null,
     // and those who walk amid its columns (chaplains, skalds) still do, and its landings still come where there is a beach
-    gather: [...new Set(ids.flatMap((id) => FACTIONS[id].gather || []))].filter(ok),
+    // (and so do the guests who need a crowd about them; those who shoot find their own place in it, waves.js archersAmid)
+    gather: [...new Set(ids.flatMap((id) => FACTIONS[id].gather || []))].filter(ok).concat(alone ? [] : s.guests.filter((t) => ["bombardier", "bonesetter", "widow"].includes(t))),
+    guests: bring,   // (waves.js genWave asks it for each generated wave)
     landings: sea?.landings && Object.fromEntries(Object.entries(sea.landings).map(([w, party]) => [w, aboard(party)])),
     landingGen: sea?.landingGen && { ...sea.landingGen, party: aboard(sea.landingGen.party) },
     landingShip: sea?.landingShip,
@@ -271,6 +316,6 @@ export const tweakSandbox = (patch) => {
   if (!SANDBOX) return null;
   SANDBOX = sanitize({ ...SANDBOX, ...patch });
   if (!isHonest(SANDBOX)) TAINTED = true;
-  if (["army", "types", "script", "bosses", "bossEvery", "crowd"].some((k) => k in patch)) setCustomFaction(buildArmy(SANDBOX));
+  if (["army", "types", "guests", "script", "bosses", "bossEvery", "crowd"].some((k) => k in patch)) setCustomFaction(buildArmy(SANDBOX));
   return SANDBOX;
 };

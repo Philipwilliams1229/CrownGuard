@@ -39,7 +39,10 @@ const isWarm = (col) => {
 export const resetHallBakes = () => { releaseDeep(BAKES); releaseDeep(FRAMES); BAKES.clear(); FRAMES.clear(); };
 onBoard(resetHallBakes);   // a new sun: every hall is sculpted again from its side (another board: only the forms built on it)
 const sprite = (img) => ({ cv: toCanvas(img), ox: img.ox, oy: img.oy });
-const framesOf = (key, make) => { let f = FRAMES.get(key); if (!f) FRAMES.set(key, (f = make().map(sprite))); return f; };
+// (a hall's picture in a menu is made in midday light, towers.js drawMenuHall, while the board's halls wear the level's sun: whatever is
+// sculpted is kept once for each. The new towers' pictures hold no sun, so the board's and the menu's are the same ones)
+const noon = () => (DAY.aside ? "|noon" : "");
+const framesOf = (key0, make) => { const key = key0 + noon(); let f = FRAMES.get(key); if (!f) FRAMES.set(key, (f = make().map(sprite))); return f; };
 // the shadow a hall lays on the turf: rows of whole pixels, in a small picture of its own
 const shadowOf = (sh) => {
   if (!sh) return null;
@@ -65,7 +68,7 @@ export const hallPix = (name, mod, form, seed = 0, o = {}) => {
     if (!N && (N = newHallPix(name, form))) { N.shadow = shadowOf(N.spec.shadow); BAKES.set(nk, N); }
     if (N) return N;
   }
-  const key = `${name}|${form.level}|${form.branch || ""}|${form.rank4 || ""}|${seed}|${o.flip ? 1 : 0}`;
+  const key = `${name}|${form.level}|${form.branch || ""}|${form.rank4 || ""}|${seed}|${o.flip ? 1 : 0}${noon()}`;
   let H = BAKES.get(key);
   if (H) return H;
   const b = bakeHall(mod.BOX, mod.build({ level: form.level, branch: form.branch || null, rank4: form.rank4 || null, seed, style: "B" }), { flip: !!o.flip });
@@ -84,7 +87,7 @@ export const stampPix = (ctx, s, x, y, dir = 1) => {
   ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(s.cv, -s.ox / 2, -s.oy / 2, w, h); ctx.restore();
 };
 // a one-off picture a hall bakes for itself (a machine in two states): cached by key
-export const pixSprite = (key, make) => { let s = FRAMES.get("one|" + key); if (!s) FRAMES.set("one|" + key, (s = sprite(make()))); return s; };
+export const pixSprite = (key0, make) => { const key = "one|" + key0 + noon(); let s = FRAMES.get(key); if (!s) FRAMES.set(key, (s = sprite(make()))); return s; };
 
 // one of a hall's box-sized pictures, mirrored about the anchor when dir < 0 (`bx`, `by`: the corner of one cut to what is drawn on it)
 const lay = (ctx, cv, H, x, y, dir) => {

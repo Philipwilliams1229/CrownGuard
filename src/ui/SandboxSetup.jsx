@@ -21,8 +21,9 @@
 import { SUN_ORDER, SUN_POS } from "../data/sun.js";
 import { useState, useRef, useEffect, useMemo } from "react";
 import {
-  DEFAULTS, LIMITS, PRESETS, presetById, fromPreset, sanitize, saveSandbox, isHonest, marchersOf, isBoss, allTowers, WEATHER_CHOICES,
+  DEFAULTS, LIMITS, PRESETS, presetById, fromPreset, sanitize, saveSandbox, isHonest, marchersOf, guestsOf, isBoss, allTowers, WEATHER_CHOICES, MUSIC_CHOICES,
 } from "../data/sandbox.js";
+import { musicOf } from "../audio/score.js";
 import { FACTIONS } from "../data/factions.js";
 import { ENEMIES } from "../data/enemies.js";
 import { TOWERS } from "../data/towers.js";
@@ -52,15 +53,17 @@ const diffs = (s, keys = CORE) => { const base = fromPreset(s.preset); return ke
 
 // the weather kinds' names (engine/weather.js WEATHER_KINDS), for the chips
 const WEATHER_NAMES = { fog: "Morning fog", storm: "Thunderstorm", bloodmoon: "Blood moon", gravemist: "Grave mist", blizzard: "Blizzard", eruption: "Eruption" };
+// ...and the music's (audio/score.js: an area's is its chapter's)
+const MUSIC_NAMES = { army: "Match the army", board: "Match the board", ...Object.fromEntries(CHAPTERS.map((c) => [c.faction, c.name])) };
 
 // the tabs, and the settings each one edits (for its "edited" mark)
 const TABS = [
   { id: "field", name: "Battlefield", short: "Field", Icon: FlagIcon, keys: [] },
-  { id: "foes", name: "Enemies", short: "Enemies", Icon: SkullIcon, keys: ["army", "script", "types", "bosses", "bossEvery", "hpMul", "speedMul", "countMul", "gapMul", "crowd", "startWave", "waves"] },
+  { id: "foes", name: "Enemies", short: "Enemies", Icon: SkullIcon, keys: ["army", "script", "types", "guests", "bosses", "bossEvery", "hpMul", "speedMul", "countMul", "gapMul", "crowd", "startWave", "waves"] },
   { id: "purse", name: "Economy", short: "Economy", Icon: CoinIcon, keys: ["gold", "infiniteGold", "bountyMul", "waveBonusMul", "sellRefund"] },
   { id: "castle", name: "Castle", short: "Castle", Icon: CastleIcon, keys: ["lives", "invincible"] },
   { id: "halls", name: "Halls", short: "Halls", Icon: HammerIcon, keys: ["towers", "maxTier"] },
-  { id: "hero", name: "Hero and Pace", short: "Hero", Icon: SwordIcon, keys: ["hero", "heroLevel", "militia", "autoWaves", "buildTime", "weather", "weatherPower", "sun"] },
+  { id: "hero", name: "Hero and Pace", short: "Hero", Icon: SwordIcon, keys: ["hero", "heroLevel", "militia", "autoWaves", "buildTime", "weather", "weatherPower", "sun", "music"] },
 ];
 
 // realms, grouped the way the war is: the free realms, then each chapter's
@@ -269,15 +272,17 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
   const custom = edited.length > 0;
   const honest = isHonest(s);
   const allTypes = useMemo(() => marchersOf(s), [s.army]); // eslint-disable-line react-hooks/exhaustive-deps
+  const guests = useMemo(() => guestsOf(s), [s.army]); // eslint-disable-line react-hooks/exhaustive-deps
   const halls = allTowers();
-  const noFoes = Array.isArray(s.types) && s.types.length === 0;
+  const noFoes = Array.isArray(s.types) && s.types.length === 0 && !s.guests.length;
   const noHalls = Array.isArray(s.towers) && s.towers.length === 0;
   const blocked = noFoes ? "Pick at least one foe (Enemies)" : noHalls ? "Pick at least one hall (Halls)" : null;
 
   const pickPreset = (id) => setS((o) => ({ ...fromPreset(id, { realm: o.realm }), heroKey: o.heroKey, heroMore: o.heroMore }));
   const reset = () => pickPreset(s.preset);
   // a new army keeps only the foe picks it can still field
-  const pickArmy = (army) => setS((o) => {
+  const pickArmy = (army) => setS((was) => {
+    const o = { ...was, guests: was.guests.filter((t) => guestsOf({ army }).includes(t)) };
     if (!o.types) return { ...o, army };
     const ok = marchersOf({ ...o, army });
     const types = o.types.filter((t) => ok.includes(t));
@@ -351,7 +356,20 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
   // ---- tab: ENEMIES ----
   const armies = [...Object.values(FACTIONS).map((f) => ({ id: f.id, name: f.name, short: f.name.replace(/^The /, ""), tag: f.tag, color: f.tagColor, icons: f.types, lead: f.endlessBoss || f.types[0] })),
     { id: "all", name: "Every Army", short: "Every Army", tag: "ALL CROWNS", color: "var(--gold-lt)", icons: Object.values(FACTIONS).filter((f) => !f.preview).map((f) => f.endlessBoss).filter(Boolean), lead: null }];
-  const foeCount = s.types ? s.types.length : allTypes.length;
+  const foeCount = (s.types ? s.types.length : allTypes.length) + s.guests.length;
+  const foeTile = (t, on, tap, stays) => {
+    const champ = isBoss(t);
+    return (
+      <button type="button" key={t} title={`${ENEMIES[t].name}${champ ? " (champion)" : ""}: ${on ? "marches" : stays}`}
+        className={cls("cg-btn cg-btn--slate sbs-tile", !on && "is-out", champ && "is-champ")} aria-pressed={on}
+        onClick={tap} style={{ minHeight: roomy ? 76 : 56 }}>
+        {champ && <span className="sbs-crown">★</span>}
+        <span style={{ height: roomy ? 46 : 30, display: "flex", alignItems: "flex-end" }}><EnemyIcon type={t} box={roomy ? 44 : 28} /></span>
+        <span className="sbs-tname">{ENEMIES[t].name}</span>
+      </button>
+    );
+  };
+  const tileGrid = { display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${roomy ? 86 : 64}px, 1fr))`, gap: 4 };
   const foesTab = (
     <div style={{ display: "flex", gap: 12, height: "100%" }}>
       <div style={{ flex: "0 0 44%", display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
@@ -382,24 +400,21 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
         </div>
         )}
         <Head label={`Foes`} Icon={SkullIcon}>
-          <span className="sbs-val" style={{ fontSize: 10, color: noFoes ? "#ff7a6a" : undefined }}>{foeCount}/{allTypes.length}</span>
+          <span className="sbs-val" style={{ fontSize: 10, color: noFoes ? "#ff7a6a" : undefined }}>{foeCount}/{allTypes.length + guests.length}</span>
           <MiniBtn on={!s.types} onClick={() => set("types", null)}>All</MiniBtn>
-          <MiniBtn on={noFoes} onClick={() => set("types", [])}>None</MiniBtn>
+          <MiniBtn on={noFoes} onClick={() => patch({ types: [], guests: [] })}>None</MiniBtn>
         </Head>
         <div className="cg-well cg-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 4 }}>
-          <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${roomy ? 86 : 64}px, 1fr))`, gap: 4 }}>
-            {allTypes.map((t) => {
-              const on = has(s.types, t), champ = isBoss(t);
-              return (
-                <button type="button" key={t} title={`${ENEMIES[t].name}${champ ? " (champion)" : ""}: ${on ? "marches" : "stays home"}`}
-                  className={cls("cg-btn cg-btn--slate sbs-tile", !on && "is-out", champ && "is-champ")} aria-pressed={on}
-                  onClick={() => set("types", flip(s.types, allTypes, t))} style={{ minHeight: roomy ? 76 : 56 }}>
-                  {champ && <span className="sbs-crown">★</span>}
-                  <span style={{ height: roomy ? 46 : 30, display: "flex", alignItems: "flex-end" }}><EnemyIcon type={t} box={roomy ? 44 : 28} /></span>
-                  <span className="sbs-tname">{ENEMIES[t].name}</span>
-                </button>
-              );
-            })}
+          <div style={tileGrid}>
+            {allTypes.map((t) => { const on = has(s.types, t); return foeTile(t, on, () => set("types", flip(s.types, allTypes, t)), "stays home"); })}
+          </div>
+          {/* the campaign's own foes and the lieutenants: only the ones tapped come ("All" leaves them be) */}
+          <div style={{ margin: "9px 2px 5px" }}>
+            <div className="cg-label" style={{ fontSize: 10 }}>From the campaign</div>
+            <div className="sbs-note" style={{ fontSize: 9 }}>{!s.bosses && s.guests.some(isBoss) ? "Champions are off, so no lieutenant marches." : "They come only if you pick them."}</div>
+          </div>
+          <div style={tileGrid}>
+            {guests.map((t) => { const on = s.guests.includes(t); return foeTile(t, on, () => set("guests", (g) => (on ? g.filter((x) => x !== t) : [...g, t])), "stays home until you pick it"); })}
           </div>
         </div>
       </div>
@@ -546,6 +561,15 @@ export default function SandboxSetup({ initial, onStart, onBack, initialTab = "f
           </div>
           <Num k="heroLevel" s={s} set={set} label="Starting level" off={!s.hero} valueText={`Lv ${s.heroLevel}`}
             note={s.heroLevel > 1 ? "Above level 1 banks no stars or XP." : null} />
+          {/* the battle's music (audio/score.js runArea); Every Army has none of its own */}
+          <Head label="Music" Icon={FlagIcon} />
+          <div className="sbs-chips">
+            {MUSIC_CHOICES.map((c) => (
+              <button type="button" key={c} className={cls("cg-btn cg-btn--slate sbs-chip", musicOf(s) === c && "is-on")} disabled={c === "army" && s.army === "all"} onClick={() => set("music", c)}>
+                {MUSIC_NAMES[c]}
+              </button>
+            ))}
+          </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: roomy ? 12 : 8 }}>
           <Head label="Help and pace" Icon={FlagIcon} />

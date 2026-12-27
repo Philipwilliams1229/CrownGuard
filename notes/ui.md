@@ -11,6 +11,7 @@ Split out of CLAUDE.md on 2026-12-27, word for word. The War Room, the title, th
 - Never set `visibility: "visible"` on anything inside a hidden layer. A path's or final's `desc` is 100 characters at most.
 - Live numbers go through `hud.*` and `<Live>`, never into `ui`: `CODE-RULES.md`, "Drawing".
 - Lighting effects and Weather effects are in Settings > Display, both off by default.
+- **The aiming ribbon moves out of the way** (2026-12-27): top of the board, or its foot when the finger, the ghost or a parked hall comes near the top.
 
 **See also:** `art/STYLE-GUIDE.md` ("Type (HUD)", "Screen sizes", "The title screen"), `campaign-and-map.md` (the map, the level card, Free Play), `castle.md` (what works do), `app-launch-and-saves.md` (save files), `sound.md`, `towers.md` (the Covert's orders, each crew's own order).
 
@@ -184,3 +185,11 @@ unchanged. Checked in headless Chromium with touch events; not yet on a device.
 
 - **Type:** a device that once opened a `?type=` link keeps that option
   (localStorage `cg-type`); `?type=tidy3` returns it to the default.
+
+## The owner's answers after the speed pass (2026-12-27)
+
+- **The ribbon: "Slide out of the way."** `src/ui/AimRibbon.jsx`, used by every aim (placing a hall, the hero, the militia, barricades, abilities, the rally flag). It never lies over the hero rail, the wave button or the
+  tray, and hides for a moment when a finger is at the foot and the hall at the top. React hears only of a change of side.
+- **The wave preview's foe card** shows the blue pips ("only physical blows break them") and how hard it shoots; the words are shared with the Field Guide (`src/ui/foeWords.jsx`).
+- **Turning the phone back: "Wait for a tap."** The card says a battle waits, paused, until Resume is tapped (`TurnDevice.jsx`).
+- **Behind the victory card** the battle is painted about four times a second after its first second and a half (the main loop, `phase === "won"`); the Endless March is back at full pace.

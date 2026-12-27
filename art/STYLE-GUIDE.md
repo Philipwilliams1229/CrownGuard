@@ -1177,6 +1177,9 @@ Rules for any new art:
   piece that must not turn (writing, a door on the road, a wheel in water) in `NO_MIRROR`
   (scenery-gwpix.js). A piece's cast shadow is its own silhouette, made for it (sceneryday.js): do not
   bake a long shadow into a sprite.
+- A gate the enemy marches out of throws its long shadow from its PLAN, not from its picture (2026-12-27): a `throws` entry (scenery.js
+  `spawnShadow`; the Iron camp's `throwGate` is the example), its arch left open to the light, one mask for the board and the land past it.
+- A hall's picture in a menu is always in midday light (`drawMenuHall`); everything on the board, the build ghost too, wears the level's sun.
 - **A new cache of sprites must clear on `onBoard`** (data/sun.js: another sun or another board; a figure's on `onDay`), or it keeps the last level's sun. CODE-RULES.md, "Drawing", has the three owners.
 - **The hour is told by the world, never by a tinted screen:** shadow direction and length, a lit edge
   on the sunward side in `DAY.col`, lit ground that warms while shade cools. Stepped and dithered in

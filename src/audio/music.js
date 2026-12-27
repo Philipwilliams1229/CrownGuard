@@ -38,7 +38,9 @@ const MASTER_LEVEL = 0.7;
 
 // ---- the mixing chain, one per context ----------------------------------
 
-function reverbIR(ctx, secs = 1.7) {
+// (0.8 s since 2026-12-27, was 1.7 with `wet` at 0.9: the owner heard both, "I can't hear a difference tbh so whichever is
+// better for performance". A little less work; the return is louder so the hall sounds as full)
+function reverbIR(ctx, secs = 0.8) {
   const n = Math.floor(ctx.sampleRate * secs);
   const buf = ctx.createBuffer(2, n, ctx.sampleRate);
   let seed = 987654;
@@ -74,7 +76,7 @@ function chain(ctx, dest) {
   const verbIn = ctx.createGain();
   verbIn.gain.value = 1;
   const wet = ctx.createGain();
-  wet.gain.value = 0.9;
+  wet.gain.value = 1.2;
   verbIn.connect(verb).connect(wet).connect(master);
   return { master, verbIn };
 }

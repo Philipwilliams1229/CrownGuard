@@ -34,7 +34,7 @@ import { REALM } from "../data/maps.js";
 import { tintRing, mirrorsFor } from "./scenery-gwpix.js";
 import { PTS } from "../engine/path.js";
 import { DECOR, RIVERS, FOREST, COAST, forestDepthAt, seaDepthAt } from "../data/terrain.js";
-import { drawTree, decorShadowItem } from "./scenery.js";
+import { drawTree, decorShadowItem, spawnShadow } from "./scenery.js";
 import { ovhOn, OVH, setDefaults as ovhDefaults } from "./overhaul/index.js";
 ovhDefaults({ apronRiver: (ctx, rv) => drawRiverSteps(ctx, rv, 0, REALM.water) });
 import { DAY, onBoard } from "../data/sun.js";
@@ -1391,11 +1391,14 @@ function* bakeApron(key, made) {
     const sh = [];
     for (const d of [...items, ...DECOR]) { const it = decorShadowItem(d); if (it) { if (d.lift) it.lift = (it.lift || 0) + d.lift; sh.push(it); } yield; }
     for (const L of lows) sh.push({ sp: { cv: L.cv, hw: 18, top: 16, bot: 8 }, x: L.x, y: L.y, mirror: mir, round: true });
+    const gate = yield* spawnShadow();   // (the camp's gate at the board's edge: its shadow runs on past it)
+    if (gate) { made.push(gate.pre.cv); sh.push(gate); }
     for (const s of strips) {
       const g = s.ground.getContext("2d");
       g.setTransform(k, 0, 0, k, -s.x0 * k, -s.y0 * k);
       yield* castShadowSteps(g, sh, s.x0, s.y0, s.x1, s.y1, r);
     }
+    if (gate) release(gate.pre.cv);
     // the pieces just past the board's edges throw their shadows onto it too (world.js lays them)
     // (each one whose shadow, along DAY.fall for up to its height x DAY.len, can reach the board)
     const [fx, fy] = DAY.fall;

@@ -12,6 +12,7 @@ import { ENEMIES } from "../data/enemies.js";
 import { SANDBOX } from "../data/sandbox.js";
 import { bountyFor } from "../engine/update.js";
 import EnemyIcon from "./EnemyIcon.jsx";
+import { Pips, shieldWords, shotWords } from "./foeWords.jsx";
 import { FONT, DISPLAY } from "./theme.js";
 
 const box = {
@@ -70,9 +71,14 @@ export default function EnemyTooltip({ type, mult = 1, pay = 1 }) {
       {e.mres > 0 ? <Row label="Magic resist">{Math.round(e.mres * 100)}%</Row> : e.mres < 0 ? <Row label="Weak to magic">+{Math.round(-e.mres * 100)}%</Row> : null}
       {e.fireBane > 1 ? <Row label="Weak to fire">+{Math.round((e.fireBane - 1) * 100)}%</Row> : null}
       {e.trapBane ? <Row label="Weak to traps">through armor, +{Math.round((e.trapBane - 1) * 100)}%</Row> : null}
+      {e.guard ? <>
+        <Row label="Shield"><Pips n={e.guard} /></Row>
+        <div style={{ color: "#8ebcec", textAlign: "right" }}>{shieldWords(e)}</div>
+      </> : null}
       {e.flying ? <Row label="Flying">{e.haunts ? "knights can hold it" : "can't be blocked"}</Row> : null}
       {e.regen ? <Row label="Regen">{e.regen}/s</Row> : null}
       {e.crush ? <Row label="Vs. knights">{e.crushDmg ? `tramples for ${e.crushDmg}` : "crushed"}</Row> : e.atk > 0 ? <Row label="Vs. knights">{e.atk} dmg</Row> : null}
+      {e.rangedAtk ? <Row label="Shoots">{shotWords(e)}</Row> : null}
       <Row label="Castle dmg">{e.castleDmg}</Row>
       <Row label="Bounty">{bounty}g</Row>
 

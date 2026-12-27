@@ -1,12 +1,12 @@
 // ============ TowerPortrait ============
 // A menu picture of a hall as it will REALLY stand on the board — the same
-// paint routine the battlefield uses, shrunk into a tile. The little MINI
+// paint routine the battlefield uses, in midday light whatever the level's sun, shrunk into a tile. The little MINI
 // icons can't tell a Dragon's Hoard from a plain mint (they share one sprite),
 // and in the Master Builds menu, where every card IS a different final, that
 // made four distinct purchases look like one. So the menu draws the tower.
 
 import { memo, useRef, useState, useEffect, useSyncExternalStore } from "react";
-import { drawTowerPortrait } from "../render/towers.js";
+import { drawMenuHall } from "../render/towers.js";
 import { hallShows, onHalls } from "../render/pix/newhalls/index.js";
 import PixelIcon from "./PixelIcon.jsx";
 
@@ -40,7 +40,7 @@ export default memo(function TowerPortrait({ kind, branch = null, rank4 = null, 
       mintBonus: 0, paidTotal: 0, kills: 0, dmgOut: 0, liveTime: 1, _idle: true, _auraLive: 0,
     };
     try {
-      drawTowerPortrait(ctx, t, 1.4);
+      drawMenuHall(ctx, t, 1.4);
     } catch {
       setFailed(form);   // fall back to the flat icon below
     }

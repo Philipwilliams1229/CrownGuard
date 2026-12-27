@@ -99,7 +99,7 @@ export function genWave(w) {
     const gap = Math.max(240, Math.round(grp.gap * (1 - Math.min(0.45, past * 0.015))));
     spec.push([grp.type, count, gap]);
   }
-  return spec;
+  return FACTION.guests ? FACTION.guests(spec, w) : spec;   // (Free Play: the campaign-only foes the player picked, data/sandbox.js withGuests)
 }
 
 const BOSSES = new Set(["dragon", "marshal", "hollowking", "rimejarl"]);

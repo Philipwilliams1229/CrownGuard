@@ -11,6 +11,7 @@ Split out of CLAUDE.md on 2026-12-27, word for word. The chapters and their orde
 - The hero is no longer chosen on the level card (`ui.md`, "The War Room"): "Mission flow" below is older on that point. The boss levels field 3 heroes, the Citadel Gate 5, the four lieutenants' levels 2.
 - **Paths open at 2500 hall XP, finals at 10000.**
 - Every level's waves are written by hand (`balance-and-waves.md`).
+- **Free Play** (2026-12-27): the player chooses the music, and may pick the campaign-only foes and the lieutenants for an army; they never come by themselves.
 
 **See also:** `art/STYLE-GUIDE.md` "The campaign map", `CODE-RULES.md` "The campaign map", `app-launch-and-saves.md` (saves), `castle.md` (what the treasury buys), `ui.md` (the War Room, the title), `art/STORY.md`, `weather-and-time-of-day.md` (the weather on the level card), `foes-hollow-and-rime.md` (the Rime test boards and Free Play previews).
 
@@ -262,3 +263,9 @@ win card has none (its castle is in the tray).
   SandboxSetup (and SandboxPanel if it makes sense live), and decide whether
   it belongs in `isHonest`.
 - `node scripts/sim.mjs --sandbox <preset|all> [--realm r] [--to N]`.
+
+## The owner's answers after the speed pass (2026-12-27)
+
+- **Free Play's music: "Give options for player to choose from."** Chips on the Hero and Pace tab: Match the army, Match the board (what Every Army starts on), or any area's own. Sound only: not in `isHonest`.
+- **"Let me pick them":** a group "From the campaign" on the Enemies tab (`guests` in sandbox.js, `withGuests`; waves.js `genWave` asks `FACTION.guests`). A picked kind comes every second wave from wave 3, in turn; one
+  lieutenant halfway between two champions' waves (none with Champions off). "All", the presets and Every Army never bring them.

@@ -19,7 +19,7 @@ import { prefs } from "./data/prefs.js";
 import { sfx } from "./audio/sfx.js";
 import SettingsPanel from "./ui/SettingsPanel.jsx";
 import { music } from "./audio/music.js";
-import { battleScore, menuScore } from "./audio/score.js";
+import { battleScore, runArea, menuScore } from "./audio/score.js";
 import { onAway } from "./native/app.js";
 import { FACTIONS, FACTION, selectFaction } from "./data/factions.js";
 import { TOWERS } from "./data/towers.js";
@@ -34,6 +34,7 @@ import { CHAPTERS, loadProgress, markCleared, resetProgress, currentLevel, nextL
 import CastleWorksList from "./ui/CastleWorks.jsx";
 import PixHammer from "./ui/PixHammer.jsx";
 import HeroRail from "./ui/HeroRail.jsx";
+import AimRibbon from "./ui/AimRibbon.jsx";
 import { CASTLE_WORKS, emptyWorks, worksBonusHp, worksValue, workTier } from "./data/castle.js";
 import { MILITIA, militiaStats, militiaBlurb, HEROES, heroXpFor, HERO_MAX_LEVEL, heroAbilities } from "./data/bands.js";
 import { PTS, onRoad, onRoadNear } from "./engine/path.js";
@@ -51,7 +52,7 @@ const CREW_NAME = { riverwatch: "Skiff", falconry: "Falcon", assassin: "Blade", 
 const CREW_LABELS = { gunpowder: [["Bombs", "The bombardier"], ["Musket", "The musketeer"]] };
 import {
   towerNear, buildableAt, atHallCap, placeTower, upgradeTower, branchTower, ascendTower, sellTower, goldHome,
-  startWave, restartWave, takeSnapshot, masterPlan, masterPlans, placeMasterTower, MASTER_MIN, buyCastleWork, raiseCastleWork, nextCastleWork, lowerAllWorks, callMilitia, placeBarricade, fieldHero, heroBand, heroBands, snapHeroes, heroAbilityState, fireHeroAbility, canSwapHero, swapHero,
+  startWave, earlyPay, restartWave, takeSnapshot, masterPlan, masterPlans, placeMasterTower, MASTER_MIN, buyCastleWork, raiseCastleWork, nextCastleWork, lowerAllWorks, callMilitia, placeBarricade, fieldHero, heroBand, heroBands, snapHeroes, heroAbilityState, fireHeroAbility, canSwapHero, swapHero,
 } from "./engine/actions.js";
 import { updateGame } from "./engine/update.js";
 import { draw } from "./render/draw.js";
@@ -774,6 +775,7 @@ export default function Crownguard() {
     // it does run, so the game's speed never changes. A frame is DUE every 1000 / fps ms on a clock of
     // its own (`due`), so a rate the screen can't divide evenly still averages true. And the board is only REPAINTED when it can have changed:
     //   paused       g.time stands still, so the picture does too: 4 a second, at once on any touch
+    //   the victory card up: 4 a second too, once the last blow has been seen (1.5 s), though the engine runs on behind it
     //   nothing moving (no foes on the field, no shots, no logs, nothing touched for 1.5 s), build phase or wave: 30 a second at most
     const SAVER = 1000 / 30, SLACK = 3, STILL = 250, CALM_MS = 1500;
     let shown = 0, sig = "", stirred = 0, due = 0;
@@ -852,7 +854,7 @@ export default function Crownguard() {
       // groups, the last one down): the picture is only torches, crews at rest and weather, so 30 a second
       // (and a lost battle: its foes still stand there, but nothing marches or fires any more)
       const still = g.phase === "lost" || (!g.enemies.length && !g.projectiles.length && !g.logs?.length);
-      const wait = !calm ? 0 : g.paused ? STILL : still ? SAVER - SLACK : 0;
+      const wait = !calm ? 0 : g.paused || g.phase === "won" ? STILL : still ? SAVER - SLACK : 0;
       const paint = !coverRef.current && now - shown >= wait;
       if (paint) shown = now;
       { const on = prefs.showFps && screenRef.current === "game" && !!canvasRef.current && !coverRef.current;
@@ -875,8 +877,8 @@ export default function Crownguard() {
       if (screenRef.current === "game" && g.phase !== "lost") { const b = bakeStats(); heartbeat(now, { realm: REALM.id, faction: FACTION.id, wave: g.wave, phase: g.phase, bakeMB: Math.round(b.bytes / 1048576), clips: b.clips }); }
       else quietBeat();
       // (a battle already left has none: behind Free Play's setup it rang its victory or defeat again. A sandbox army's
-      // own id is "sandbox"; its music is the chosen army's)
-      if (screenRef.current === "game" && !g.left) music.play(battleScore(g, SANDBOX ? SANDBOX.army : FACTION.id));
+      // own id is "sandbox"; its music is the player's choice, audio/score.js runArea)
+      if (screenRef.current === "game" && !g.left) music.play(battleScore(g, SANDBOX ? runArea(SANDBOX) : FACTION.id));
       // the storm's rain, heard: loudness with the downpour, hushed under the pause menu
       { const w = g.weather, rain = screenRef.current === "game" && !g.left && w && w.paint === "storm" && g.phase !== "won" && g.phase !== "lost" ? w.k : 0;
         sfx.bed("rain", g.paused ? rain * 0.4 : rain); }
@@ -957,6 +959,7 @@ export default function Crownguard() {
 
   // ---- input ----
   const dragRef = useRef({ down: false, panned: false, sx: 0, sy: 0, cx: 0, cy: 0 });
+  const byMouse = useRef(false);   // the last thing to touch the board, or a hall in the tray, was a mouse
   // A finger's placement that missed (owner, 2026-11-08): the hall stays on
   // the board where it was tried instead of vanishing, and a finger dragged
   // anywhere on the board nudges it from there (it never hides under the
@@ -1161,6 +1164,7 @@ export default function Crownguard() {
     if (!g) return;
     try { ev.currentTarget.setPointerCapture?.(ev.pointerId); } catch { /* a synthetic or already-lifted pointer */ }
     const [px, py] = screenPos(ev);
+    byMouse.current = ev.pointerType === "mouse";
     ptrs.current.set(ev.pointerId, [px, py]);
     if (ptrs.current.size >= 2) {
       const [a, b] = [...ptrs.current.values()];
@@ -1183,6 +1187,7 @@ export default function Crownguard() {
   const onCanvasMove = (ev) => {
     const g = G.current;
     if (!g) return;
+    byMouse.current = ev.pointerType === "mouse";
     if (ptrs.current.has(ev.pointerId)) ptrs.current.set(ev.pointerId, screenPos(ev));
     const pinch = pinchRef.current;
     if (pinch && ptrs.current.size >= 2) {
@@ -1386,20 +1391,27 @@ export default function Crownguard() {
     return { left: boardCss.x + x0 * k, top: boardCss.y + cropTop + y0 * k, width: (x1 - x0) * k, height: (y1 - y0) * k };
   })();
   const scaleAt = (origin) => (s === 1 ? {} : { transform: `scale(${s})`, transformOrigin: origin });
-  // what the next tap will do, on a parchment ribbon across the top of the board
+  // what the next tap will do, on a parchment ribbon that keeps clear of the finger and of the hall in hand (ui/AimRibbon.jsx)
   const ribbon = (text, label, cancel) => (
-    <div style={{
+    <AimRibbon s={s} label={label} cancel={cancel} things={inHand} mouse={() => byMouse.current} left={8 + inset.left} foot={8 + inset.bottom}
       // clear of the gold and the lives in the corner: beside them on a phone (they step in from the notch), else under their row
-      position: "absolute", top: compact ? 8 : Math.max(8, inset.top + 56 * s - boardCss.y), left: "50%", zIndex: 22, pointerEvents: "none", width: "max-content",
-      maxWidth: Math.min(boardCss.vw * 0.8, boardCss.vw - 2 * (compact ? Math.max(0, inset.left + 164 * s - boardCss.x) : 0)) / s,
-      transform: `translateX(-50%) scale(${s})`, transformOrigin: "50% 0",
-    }}>
-      <div className="cg-ribbon cg-pop" style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 4px 4px 12px" }}>
-        <span>{text}</span>
-        <button className="cg-btn cg-btn--slate cg-x" aria-label={label} onClick={cancel} style={{ pointerEvents: "auto" }}><CloseIcon size={11} /></button>
-      </div>
-    </div>
+      top={boardCss.y + (compact ? 8 : Math.max(8, inset.top + 56 * s - boardCss.y))} middle={boardCss.x + boardCss.vw / 2}
+      maxWidth={Math.min(boardCss.vw * 0.8, boardCss.vw - 2 * (compact ? Math.max(0, inset.left + 164 * s - boardCss.x) : 0))}>{text}</AimRibbon>
   );
+  // the fingers on the board, the hall's ghost (its roof 60 above the spot it stands on) and the picture riding over a finger
+  // that brings one from the tray, boxes in the play cell's css px
+  const inHand = () => {
+    const g = G.current, d = tileDrag.current, k = boardCss.w / W, y0 = boardCss.y + cropTop, out = [];
+    if (!g) return out;
+    const lay = (x, y, l, t, r, b) => out.push([boardCss.x + x * k - l, y0 + y * k - t, boardCss.x + x * k + r, y0 + y * k + b]);
+    if (!byMouse.current) for (const [x, y] of ptrs.current.values()) lay(x, y, 24, 30, 24, 24);
+    if (g.hover && (g.buildMode || byMouse.current)) {
+      const z = g.cam.zoom, u = g.buildMode ? z * k : 0.2;
+      lay((g.hover[0] - g.cam.x) * z, (g.hover[1] - g.cam.y) * z, 26 * u, 60 * u, 26 * u, 14 * u);
+    }
+    if (d?.mode === "drag" && d.x - 28 * s < boardCss.cw) out.push([d.x - 28 * s, d.y - 66 * s, d.x + 28 * s, d.y + 20]);
+    return out;
+  };
   const hero = hud.rail.v.heroes.find((h) => h.id === ui.heroPick);   // the one in hand (only his name and his abilities' words are read here)
   const cancelRally = () => { if (G.current) G.current.rallyFor = null; };
   // a small square close button that sits ON a card's upper-right corner,
@@ -1853,6 +1865,7 @@ export default function Crownguard() {
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
     };
+    byMouse.current = ev.pointerType === "mouse";
     tileDrag.current = { id, sx: ev.clientX, sy: ev.clientY, kind, pick, mode: null, list, top0: list ? list.scrollTop : 0, off };
     const toWorld = (e) => {
       const cv = canvasRef.current, g = G.current;
@@ -1878,7 +1891,7 @@ export default function Crownguard() {
       }
       if (d.mode === "scroll" && e.pointerType !== "touch") d.list.scrollTop = d.top0 - dy;
       if (d.mode === "drag") {
-        g.hover = toWorld(e);
+        g.hover = toWorld(e); d.x = e.clientX; d.y = e.clientY;
         // the picture is moved by hand once it is there: drawing the whole HUD again at every step of the finger is slow
         // just when it shows (until it is there, the state carries the finger's place)
         const pic = ghostRef.current;
@@ -2059,29 +2072,28 @@ export default function Crownguard() {
         {!FOOT_LAB?.Board && ui.result == null && <div style={{ position: "absolute", inset: 0, zIndex: 30, pointerEvents: "none" }}>{heroRail}</div>}
         {/* the dark behind an end card: over the whole land, not only the board's box the card itself stands in */}
         {(ui.result === "won" || ui.result === "lost") && <div style={{ position: "absolute", inset: 0, background: "rgba(22,14,26,0.74)", zIndex: 45, pointerEvents: "none" }} />}
+        {/* what the next tap will do */}
+        {ui.buildMode && ribbon(
+          parked === ui.buildMode
+            ? <>It can't stand there — drag on the board to slide <b>{(ui.masterOn && ui.masterPickName) || TOWERS[ui.buildMode].name}</b> to a clear spot, then lift.</>
+            : <>Placing <b>{(ui.masterOn && ui.masterPickName) || TOWERS[ui.buildMode].name}</b> — tap the {TOWERS[ui.buildMode].water ? "water" : "grass"}{ui.buildMode === "knight" ? "; knights muster south of the hall" : ""}.</>,
+          "Cancel placement", () => { if (G.current) G.current.buildMode = null; })}
+        {ui.rallyFor === "hero" && ribbon(
+          <><b>{hero?.name}</b> awaits your word — tap where on the road the hero should stand.</>, "Cancel hero move", cancelRally)}
+        {ui.rallyFor === "barricade" && ribbon(
+          <>The <b>masons</b> wait — tap the road where the barricade should stand (not on a bridge).</>, "Cancel barricade", cancelRally)}
+        {ui.rallyFor === "militia" && ribbon(
+          <>Sounding for the <b>militia</b> — tap where the farmers should stand.</>, "Cancel militia call", cancelRally)}
+        {typeof ui.rallyFor === "string" && ui.rallyFor.startsWith("ab:") && (() => {
+          const a = hero?.abilities.find((x) => `ab:${x.id}` === ui.rallyFor);
+          return ribbon(a?.aim === "foe"
+            ? <><b>{a.name}</b> — tap near a foe: {a.aimHint || "the biggest one there takes the arrow."}</>
+            : <><b>{a?.name}</b> — tap the map where it should land.</>, "Cancel ability", cancelRally);
+        })()}
+        {ui.rallyFor != null && ui.rallyFor !== "hero" && ui.rallyFor !== "militia" && ui.rallyFor !== "barricade" && !(typeof ui.rallyFor === "string" && ui.rallyFor.startsWith("ab:")) && (G.current?.towers.find((tt) => tt.id === ui.rallyFor)?.kind === "band"
+          ? ribbon(<>The <b>heralds</b> wait — tap the hall{(() => { const b = G.current?.towers.find((tt) => tt.id === ui.rallyFor); return b && getStats(b).picks > 1 ? "s" : ""; })()} in earshot they should play for.</>, "Done choosing", cancelRally)
+          : ribbon(<>Posting the <b>rally flag</b> — tap where the knights should stand.</>, "Cancel rally move", cancelRally))}
         <div className="cg-boardbox" style={{ position: "absolute", left: boardCss.x, top: boardCss.y, width: boardCss.vw, height: boardCss.vh, overflow: "hidden", pointerEvents: "none" }}>
-
-          {/* top centre: what the next tap will do */}
-          {ui.buildMode && ribbon(
-            parked === ui.buildMode
-              ? <>It can't stand there — drag on the board to slide <b>{(ui.masterOn && ui.masterPickName) || TOWERS[ui.buildMode].name}</b> to a clear spot, then lift.</>
-              : <>Placing <b>{(ui.masterOn && ui.masterPickName) || TOWERS[ui.buildMode].name}</b> — tap the {TOWERS[ui.buildMode].water ? "water" : "grass"}{ui.buildMode === "knight" ? "; knights muster south of the hall" : ""}.</>,
-            "Cancel placement", () => { if (G.current) G.current.buildMode = null; })}
-          {ui.rallyFor === "hero" && ribbon(
-            <><b>{hero?.name}</b> awaits your word — tap where on the road the hero should stand.</>, "Cancel hero move", cancelRally)}
-          {ui.rallyFor === "barricade" && ribbon(
-            <>The <b>masons</b> wait — tap the road where the barricade should stand (not on a bridge).</>, "Cancel barricade", cancelRally)}
-          {ui.rallyFor === "militia" && ribbon(
-            <>Sounding for the <b>militia</b> — tap where the farmers should stand.</>, "Cancel militia call", cancelRally)}
-          {typeof ui.rallyFor === "string" && ui.rallyFor.startsWith("ab:") && (() => {
-            const a = hero?.abilities.find((x) => `ab:${x.id}` === ui.rallyFor);
-            return ribbon(a?.aim === "foe"
-              ? <><b>{a.name}</b> — tap near a foe: {a.aimHint || "the biggest one there takes the arrow."}</>
-              : <><b>{a?.name}</b> — tap the map where it should land.</>, "Cancel ability", cancelRally);
-          })()}
-          {ui.rallyFor != null && ui.rallyFor !== "hero" && ui.rallyFor !== "militia" && ui.rallyFor !== "barricade" && !(typeof ui.rallyFor === "string" && ui.rallyFor.startsWith("ab:")) && (G.current?.towers.find((tt) => tt.id === ui.rallyFor)?.kind === "band"
-            ? ribbon(<>The <b>heralds</b> wait — tap the hall{(() => { const b = G.current?.towers.find((tt) => tt.id === ui.rallyFor); return b && getStats(b).picks > 1 ? "s" : ""; })()} in earshot they should play for.</>, "Done choosing", cancelRally)
-            : ribbon(<>Posting the <b>rally flag</b> — tap where the knights should stand.</>, "Cancel rally move", cancelRally))}
 
             {/* the Free Play sandbox's live controls: its own card over the map */}
             {sandboxPanel && mode === "free" && SANDBOX && !sel && (
@@ -2278,7 +2290,7 @@ export default function Crownguard() {
         </div>
         {/* ---- bottom left: the horn, its arrow to the next wave's makeup and the rush switch, and the speed ---- */}
         {ui.result == null && (
-          <div style={{ position: "absolute", left: 8 + inset.left, bottom: 8 + cornerBot, zIndex: 20, ...scaleAt("bottom left") }}>
+          <div data-foot-left style={{ position: "absolute", left: 8 + inset.left, bottom: 8 + cornerBot, zIndex: 20, ...scaleAt("bottom left") }}>
             {infoOpen && (
               <div className="cg-frame cg-pop" style={{ position: "absolute", left: 0, bottom: "calc(100% + 8px)", padding: 12, minWidth: 230, maxWidth: 340, width: "max-content", transformOrigin: "bottom left" }}>
                 {wavePanel}
@@ -2310,7 +2322,7 @@ export default function Crownguard() {
                   <WeatherForecast g={G.current} wave={nextWave} compact />
                   {!fighting && ui.counting && <Live of={hud.count}>{(sec) => sec != null && (
                     <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", lineHeight: 1.1, paddingLeft: 2 }}>
-                      <span className="cg-num" style={{ display: "flex", alignItems: "center", gap: 2, fontSize: 11, textShadow: "none" }}>+{Math.min(25, sec) /* what startWave pays (engine/actions.js) */}<CoinIcon size={11} /></span>
+                      <span className="cg-num" style={{ display: "flex", alignItems: "center", gap: 2, fontSize: 11, textShadow: "none" }}>+{earlyPay(sec)}<CoinIcon size={11} /></span>
                       <span className="cg-num" style={{ fontSize: 9, opacity: 0.8, textShadow: "none" }}>{sec}s</span>
                     </span>
                   )}</Live>}

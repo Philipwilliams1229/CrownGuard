@@ -54,6 +54,8 @@ const shadow = (...a) => (longShade() ? undefined : shadow0(...a));
 import { onBoard, DAY } from "../data/sun.js";
 import { saltPanPix, sluicePix, wreckPix } from "./pix/iron-works.js";
 import { release, releaseDeep } from "./release.js";
+import { across, maskOf, tipOff } from "./sceneryday.js";
+import { finish } from "./steps.js";
 
 // ---- the Kingdom's colours and the country's -------------------------------
 const INK = "#241a26";
@@ -80,6 +82,7 @@ onBoard(() => {
   releaseDeep(BODIES); releaseDeep(LOW); releaseDeep(sbodies); BODIES.clear(); LOW.clear(); sbodies.clear();
   release(GATEH.far); release(GATEH.near); GATEH.far = GATEH.near = null; GATEH.key = "";
   release(CAMP.ground); release(CAMP.build); CAMP.ground = CAMP.build = null; CAMP.key = "";
+  GSH.key = ""; GSH.m = null;
   DRIFT.key = ""; DRIFT.fn = DRIFT.grid = null;   // (3.6 MB of numbers)
 });
 const body = (key0, hw, top, bot, paint) => {
@@ -855,9 +858,10 @@ const rasterSprite = (S, ink, after) => bakeSprite(S.w, S.h, (c) => {
 const LIGHT = { T: 1.5, S: 0.3, F: -0.15, E: -0.8, I: 0.5 };
 // pointed logs standing in a row, w wide each, their tips at `top` (plus a
 // little each); `l` the light
+const logTip = (p, top, seed, w = 2.5) => { const k = Math.floor(p / w); return top - 1.8 * Math.abs((p / w - k) * 2 - 1) - hash(k, seed) * 0.8; };
 const logRow = (p, z, top, l, seed, w = 2.5) => {
   const k = Math.floor(p / w), f = p / w - k;
-  const tip = top - 1.8 * Math.abs(f * 2 - 1) - hash(k, seed) * 0.8;
+  const tip = logTip(p, top, seed, w);
   if (z >= tip) return null;
   const v = l + (hash(k, seed + 3) - 0.5) * 0.7;
   // (ir2) round logs: a seam in the shade, the sunward third lit, a bark streak or two, the cut tip
@@ -977,6 +981,26 @@ const plan = () => {
   const C1 = [F[0] + A[0] * (hw + 8), F[1] + A[1] * (hw + 8)], C2 = [F[0] - A[0] * (hw + 8), F[1] - A[1] * (hw + 8)];
   G.T1 = { xa: C1[0] - 9, xb: C1[0] + 9, ya: C1[1] - 7, yb: C1[1] + 7 };
   G.T2 = { xa: C2[0] - 8, xb: C2[0] + 8, ya: C2[1] - 6, yb: C2[1] + 6 };
+  const { T1, T2, D } = G;
+  // the camp's tents behind the wall, where they'd show over it: [x, y, size]
+  G.tents = [];
+  for (const [s, k, sc] of [[hw * 0.7, 24, 1], [-hw * 1.1, 16, 0.9], [hw * 1.2, 40, 0.85], [-hw * 0.6, 34, 0.9]]) {
+    const tx = F[0] + A[0] * s + N[0] * (D + k), ty = F[1] + A[1] * s + N[1] * (D + k);
+    const ac = Math.abs(-(tx - sx) * uy + (ty - sy) * ux);
+    if (G.tents.length < 2 && tx > 6 && ty > 16 && ty < H - 4 && ac > PATH_HALF + 9) G.tents.push([tx, ty, sc]);
+  }
+  // the palisade: stakes running on from each tower into the pines, north to south in each run: [x, y, height, its number]
+  G.pales = [];
+  const run = (x, y, dx, dy, n, hh, sd) => {
+    const pts = [];
+    for (let k = 0; k < n; k++) pts.push([x + dx * k * 2.7 + Math.sin(k * 1.7 + sd) * 0.5, y + dy * k * 2.7, k]);
+    pts.sort((a, b) => a[1] - b[1]);
+    for (const [px, py, k] of pts) if (px > -3 && py > 4 && py < H + 10) G.pales.push([px, py, hh + hash(k, sd) * 3, k]);
+  };
+  const bend = (dx, dy) => { const l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
+  const [ndx, ndy] = bend(-0.3, -1), [sdx, sdy] = bend(-0.35, 1);
+  run(T1.xa + 2, T1.ya - 1, ndx, ndy, 26, 15, 3);
+  run(T2.xa + 1, T2.yb + 2, sdx, sdy, 26, 14, 5);
   return G;
 };
 // a tower: its far breastworks, its deck, its south face and the sliver of its
@@ -1096,6 +1120,69 @@ const ironGate = (ctx, x, y, s, o) => {
   if (!gatePieces().near) drawGateNear(ctx, o.time);
 };
 
+// ---- the gate's long shadow under a low sun -----------------------------------------
+// Worked out from the gate's plan, not read off its picture (sceneryday.js columnCast took the beam over the arch for a thing standing
+// on the road, and a row of stakes for one ninety high). Each pixel of ground looks back toward the sun, a line that climbs one unit
+// every DAY.len steps, and is in shadow if the line meets a tower, the wall (its arch is open), the logs along their tops or the pole.
+// Kept for the board, one byte an art pixel: the ground and the land past the board lay it in one mask with every other piece's
+// (scenery.js spawnShadow), and the mud out of the arch, painted over them, is shaded by it (bakeCamp).
+const GSH = { key: "", m: null, x: 0, y: 0, w: 0, h: 0 };   // x, y, w, h in art pixels
+const NOT = 9;   // (the light goes by)
+function* gateShade() {
+  const G = bakeGatehouse().G, key = GATEH.key;
+  if (GSH.key === key) return GSH;
+  const { F, A, N, O, hw, D, ZG, P, T1, T2 } = G, L = DAY.len, [fx, fy] = DAY.fall, q = 1 / PX;
+  // where any of it can fall
+  let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+  const reach = (x, y, h) => { for (const t of [0, h * L]) { const X = x + fx * t, Y = y + fy * t; bx0 = Math.min(bx0, X); bx1 = Math.max(bx1, X); by0 = Math.min(by0, Y); by1 = Math.max(by1, Y); } };
+  for (const [b, z] of [[T1, G.t1 + 17], [T2, G.t2 + P]]) for (const x of [b.xa, b.xb]) for (const y of [b.ya, b.yb]) reach(x, y, z);
+  for (const s of [-hw, hw]) for (const d of [0, D]) reach(F[0] + A[0] * s + N[0] * d, F[1] + A[1] * s + N[1] * d, ZG + P);
+  for (const [x, y, hh] of G.pales) reach(x, y, hh + 3);
+  for (const [x, y, k] of G.tents) reach(x, y, 15 * k);
+  const x0 = Math.floor((bx0 - 9) * PX), y0 = Math.floor((by0 - 6) * PX), w = Math.ceil((bx1 + 9) * PX) - x0, h = Math.ceil((by1 + 6) * PX) - y0, m = new Uint8Array(w * h);
+  // the round things (a stake, a pole, a tent's cone): their width laid across the light, r(z) of it at each height
+  const [qx, qy] = across(fx, fy);
+  const post = (x, y, z0, z1, r) => { for (let t = z0 * L; t < z1 * L; t += 0.25) {
+    const z = t / L, R = r(z);
+    for (let u = -R; u <= R; u += 0.25) { const X = Math.floor((x + u * qx + fx * t) * PX), Y = Math.floor((y + u * qy + fy * t) * PX); if (!tipOff((z - z0) / (z1 - z0), X, Y)) m[(Y - y0) * w + X - x0] = 1; }
+  } };
+  for (const [x, y, hh] of G.pales) post(x, y, 0, hh + 2.8, () => 1.6);
+  yield;
+  for (const [x, y, k] of G.tents) post(x, y, 0, 15 * k, (z) => (z < 12 * k ? 7 * k * (1 - z / (12 * k)) : 0.5));
+  if (GATEH.pole) post(T1.xa + 3.5, T1.ya + 3.5, G.t1, G.t1 + 16, () => 0.6);
+  yield;
+  // a tower: how far up it (0 its foot .. 1 its top) the ray from (X, Y) first meets it. Its breastworks are four thin walls of logs
+  const tower = (X, Y, b, Z, seed) => {
+    const H1 = Z + P, W2 = b.xb - b.xa, W3 = b.yb - b.ya;
+    let t0 = (X - (fx > 0 ? b.xb : b.xa)) / fx, t1 = (X - (fx > 0 ? b.xa : b.xb)) / fx;
+    t0 = Math.max(0, t0, (Y - b.yb) / fy); t1 = Math.min(t1, (Y - b.ya) / fy);      // (every level's sun falls down the screen)
+    if (t0 > t1) return NOT;
+    if (t0 < Z * L) return t0 / L / H1;
+    for (const t of [(X - b.xa) / fx, (X - b.xb) / fx]) { const z = t / L, p = Y - fy * t - b.ya; if (t >= 0 && p >= 0 && p <= W3 && z >= Z && z < logTip(p, H1, seed)) return z / H1; }
+    for (const t of [(Y - b.ya) / fy, (Y - b.yb) / fy]) { const z = t / L, p = X - fx * t - b.xa; if (t >= 0 && p >= 0 && p <= W2 && z >= Z && z < logTip(p, H1, seed)) return z / H1; }
+    return NOT;
+  };
+  // the wall: solid but for its arch, a breastwork of logs along its face and along its back
+  const fo = fx * O[0] + fy * O[1], fa = fx * A[0] + fy * A[1], jam = hw - 4, H2 = ZG + P;
+  const wall = (X, Y) => {
+    const o = (X - F[0]) * O[0] + (Y - F[1]) * O[1], a = (X - F[0]) * A[0] + (Y - F[1]) * A[1];
+    const ta = o / fo, tb = (o + D) / fo, near = Math.max(0, Math.min(ta, tb)), far = Math.min(ZG * L, Math.max(ta, tb));
+    for (let t = near; t <= far; t += 0.5) { const s = Math.abs(a - fa * t); if (s <= hw && (s >= jam || t / L >= archTop(s, jam))) return t / L / H2; }
+    for (const [t, top, sd] of [[ta, H2, 7], [(o + D - 0.8) / fo, H2 - 0.6, 10]]) { const s = a - fa * t + hw, z = t / L; if (t >= 0 && s >= 0 && s <= hw * 2 && z >= ZG && z < logTip(s, top, sd)) return z / H2; }
+    return NOT;
+  };
+  const row = (j) => { for (let i = 0, Y = (y0 + j + 0.5) * q; i < w; i++) {
+    if (m[j * w + i]) continue;
+    const X = (x0 + i + 0.5) * q, k = Math.min(tower(X, Y, T1, G.t1, 14), tower(X, Y, T2, G.t2, 20), wall(X, Y));
+    if (k < NOT && !tipOff(k, x0 + i, y0 + j)) m[j * w + i] = 1;
+  } };
+  for (let j = 0; j < h; j++) { row(j); if (!(j & 15)) yield; }
+  return Object.assign(GSH, { key, m, x: x0, y: y0, w, h });
+}
+const shadedAt = (S, i, j) => { i -= S.x; j -= S.y; return i >= 0 && j >= 0 && i < S.w && j < S.h && S.m[j * S.w + i] === 1; };
+// (sceneryday.js's `pre`: a picture whoever laid it gives back)
+function* throwGate() { if (PTS.length < 2 || !longShade()) return null; const S = yield* gateShade(); return maskOf(S.m, S.w, S.h, S.x, S.y); }
+
 // ---- the camp's ground, the arch's dark, the palisade (the spawn layer) -----------------
 const CAMP = { key: "", ground: null, build: null, x0: 0, y0: 0, w: 0, h: 0 };
 const tentPeak = (c, x, gy, s) => {
@@ -1169,6 +1256,9 @@ const bakeCamp = () => {
     return t0 <= t1;
   };
   const SO = SUN[0] * O[0] + SUN[1] * O[1], SA = SUN[0] * A[0] + SUN[1] * A[1];
+  // (a low sun's long shadow lies in the ground under this: the mud over it is shaded by hand, to the same dark)
+  const LS = longShade() ? finish(gateShade()) : null, lsRGB = DAY.shade.slice(0, 3);
+  const mud = (t, px, py) => (LS && shadedAt(LS, gx0 * PX + px, gy0 * PX + py) ? mixRGB(gt("mud", t), lsRGB, DAY.shade[3]) : gt("mud", t));
   for (let py = 0; py < R1.PH; py++) for (let px = 0; px < R1.PW; px++) {
     const X = gx0 + (px + 0.5) / PX, Y = gy0 + (py + 0.5) / PX, i = py * R1.PW + px;
     const bay = B4[(py & 3) * 4 + (px & 3)] / 16;
@@ -1193,7 +1283,7 @@ const bakeCamp = () => {
       if (n < 0.24 + k * 0.42 || (rut && k > 0.3)) {
         const mt = rut ? 0.5 : n < 0.18 + k * 0.2 ? 1.2 : 2.6 + (hash(px >> 1, py >> 1) - 0.5) * 0.8;
         const al = Math.min(0.94, 0.3 + k * 0.62) * (sh ? 1 : 0.92);
-        rput(R1, i, sh ? mixRGB(gt("mud", mt), shade, 0.35) : gt("mud", mt), Math.round(255 * al));
+        rput(R1, i, sh ? mixRGB(gt("mud", mt), shade, 0.35) : mud(mt, px, py), Math.round(255 * al));
         continue;
       }
     }
@@ -1201,7 +1291,7 @@ const bakeCamp = () => {
     // trampled ground about the gate's feet, off the road
     if (ac >= PATH_HALF && ac < PATH_HALF + 20 && out > -12 && out < 22 && Math.abs(along) < hw + 24) {
       const n = vnoise(97, 3, X, Y);
-      if (n < 0.4 - (ac - PATH_HALF) / 55) rput(R1, i, gt("mud", n < 0.26 ? 1.5 : 2.5), 150);
+      if (n < 0.4 - (ac - PATH_HALF) / 55) rput(R1, i, mud(n < 0.26 ? 1.5 : 2.5, px, py), 150);
     }
   }
   CAMP.ground = rasterSprite(R1, false);
@@ -1217,24 +1307,8 @@ const bakeCamp = () => {
   // (the leaf on the far side of the passage, swung in against its wall)
   vface(R2, F[0] + A[0] * (jam - 0.6), F[1] + A[1] * (jam - 0.6), N[0], N[1], D + 4, 0, 18, leafTex(LIGHT.I, 23, D + 4));
   CAMP.build = rasterSprite(R2, true, (c) => {
-    // the camp's tents behind the wall, where they'd show over it
-    let tents = 0;
-    for (const [s, k, sc] of [[hw * 0.7, 24, 1], [-hw * 1.1, 16, 0.9], [hw * 1.2, 40, 0.85], [-hw * 0.6, 34, 0.9]]) {
-      const tx = F[0] + A[0] * s + N[0] * (D + k), ty = F[1] + A[1] * s + N[1] * (D + k);
-      const ac = Math.abs(-(tx - sx) * uy + (ty - sy) * ux);
-      if (tents < 2 && tx > 6 && ty > 16 && ty < H - 4 && ac > PATH_HALF + 9) { tentPeak(c, tx, ty, sc); tents++; }
-    }
-    // the palisade: stakes running on from each tower into the pines
-    const run = (x, y, dx, dy, n, hh, sd) => {
-      const pts = [];
-      for (let k = 0; k < n; k++) pts.push([x + dx * k * 2.7 + Math.sin(k * 1.7 + sd) * 0.5, y + dy * k * 2.7, k]);
-      pts.sort((a, b) => a[1] - b[1]);
-      for (const [px, py, k] of pts) if (px > -3 && py > 4 && py < H + 10) PALE(c, px, py, hh + hash(k, sd) * 3, k);
-    };
-    const bend = (dx, dy) => { const l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
-    const [ndx, ndy] = bend(-0.3, -1), [sdx, sdy] = bend(-0.35, 1);
-    run(T1.xa + 2, T1.ya - 1, ndx, ndy, 26, 15, 3);
-    run(T2.xa + 1, T2.yb + 2, sdx, sdy, 26, 14, 5);
+    for (const [x, y, k] of G.tents) tentPeak(c, x, y, k);
+    for (const [x, y, hh, k] of G.pales) PALE(c, x, y, hh, k);
   });
   return CAMP;
 };
@@ -1245,14 +1319,6 @@ const drawIronCamp = (ctx, time) => {
   ctx.drawImage(C.build, C.x0, C.y0, C.w, C.h);
   // a board with no "irgate" piece stands the gatehouse here, under the foes
   if (!gatePieces().far && !gatePieces().near) { drawGateFar(ctx, time); drawGateNear(ctx, time); }
-};
-
-// what of the camp stands up and throws a shadow under the level's sun (sceneryday.js columnCast)
-const castIronCamp = (ctx) => {
-  if (PTS.length < 2) return;
-  const C = bakeCamp();
-  ctx.drawImage(C.build, C.x0, C.y0, C.w, C.h);
-  if (!gatePieces().far && !gatePieces().near) { drawGateFar(ctx, 0); drawGateNear(ctx, 0); }
 };
 
 // ---- the ground: heather, bracken, bare stone ----------------------------------
@@ -3907,7 +3973,7 @@ export const IRON_ART = {
     irstack: [10, true], irdummy: [3, false], irmuster: [3, false],
   },
   spawn: { ironcamp: drawIronCamp },
-  cast: { ironcamp: castIronCamp },
+  throws: { ironcamp: throwGate },
   turf: { iron: ironTurf },
   road: { iron: ironRoad },
   // the country beyond the board's edges (render/apron.js)

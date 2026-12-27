@@ -24,20 +24,14 @@ import { powderHome, bomberFacing, musketFacing, muzzleFrom } from "../../engine
 import * as bomberFig from "../pix/fig-bomber.js";
 import * as musketeerFig from "../pix/fig-musketeer.js";
 import * as powderHall from "../pix/hall-gunpowder.js";
-import { hallPix, drawHallBack, drawHallFront, stampPix } from "../pix/halls.js";
-import { toCanvas } from "../pix/pix.js";
+import { hallPix, drawHallBack, drawHallFront, stampPix, pixSprite } from "../pix/halls.js";
 import { crew, drawCrewPix, loopFrame, shotFrame, markOf, crewMark } from "../pix/crews.js";
 import { newFig } from "../pix/newhalls/index.js";   // the new towers (PixelLab)
 
 // the two men (pix/crews.js)
 const BOMBER = crew("bomber", bomberFig), MUSKETEER = crew("musketeer", musketeerFig);
-const PENS = new Map();   // the new store's pennant frames, as stampable pictures
-const penOf = (col, dir, i) => {
-  const k = col + dir + (i % powderHall.PENNANT_N);
-  let p = PENS.get(k);
-  if (!p) { const img = powderHall.pennantOf(col, dir, i); PENS.set(k, (p = { cv: toCanvas(img), ox: img.ox, oy: img.oy })); }
-  return p;
-};
+// the sculpted store's pennant frames, as stampable pictures
+const penOf = (col, dir, i) => { const k = i % powderHall.PENNANT_N; return pixSprite(`powpen|${col}|${dir}|${k}`, () => powderHall.pennantOf(col, dir, k)); };
 const MUSKET_HIT = Math.round(MUSKETEER.CLIPS.shot.hit * (MUSKETEER.CLIPS.shot.n - 1));   // the frame the shot kicks on
 
 

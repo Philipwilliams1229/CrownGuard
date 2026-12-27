@@ -661,6 +661,8 @@ export const LIGHTS = [];
 const FAR_LIGHT = 1000;   // a key light off the board reaches further than any fire on it
 export const beginLights = () => { LIGHTS.length = 0; };
 export const addLight = (x, y, r, col, k) => { if (k > 0.02) LIGHTS.push({ x, y, r, col, k }); };
+// fn() out of every light of the board's: what it paints stands in a menu, not beside last frame's fires
+export const unlit = (fn) => { const was = LIGHTS.splice(0); try { return fn(); } finally { LIGHTS.length = 0; LIGHTS.push(...was); } };
 // the strongest light reaching a point: { k (in fifths), col, dx } or null
 export const lightAt = (x, y) => {
   let best = null, bk = 0;

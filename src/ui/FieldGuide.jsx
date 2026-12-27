@@ -16,6 +16,7 @@ import { btn, title, FONT } from "./theme.js";
 import TowerPortrait from "./TowerPortrait.jsx";
 import EnemyIcon from "./EnemyIcon.jsx";
 import { useViewport } from "./fit.jsx";
+import { Pips, shieldWords, shotWords } from "./foeWords.jsx";
 
 // ---- turning a raw stat block into plain English ----
 
@@ -268,7 +269,7 @@ function EnemyDetail({ type }) {
         {e.mres > 0 ? <Row label="Magic resist">{Math.round(e.mres * 100)}%</Row> : e.mres < 0 ? <Row label="Weak to magic">+{Math.round(-e.mres * 100)}%</Row> : null}
         {e.fireBane > 1 ? <Row label="Weak to fire">+{Math.round((e.fireBane - 1) * 100)}%</Row> : null}
         {e.trapBane ? <Row label="Weak to traps">through armor, +{Math.round((e.trapBane - 1) * 100)}%</Row> : null}
-        {e.guard ? <Row label="Shield">swallows {e.guard} physical blow{e.guard > 1 ? "s" : ""}; magic and fire can't pass it</Row> : null}
+        {e.guard ? <Row label="Shield"><Pips n={e.guard} /> {shieldWords(e)}; magic and fire can't pass</Row> : null}
         {e.regen ? <Row label="Regeneration">{e.regen}/s</Row> : null}
         {e.immSlow || e.immStun ? (
           <Row label="Immune to">{[e.immSlow && "slows", e.immStun && "stuns"].filter(Boolean).join(" & ")}</Row>
@@ -280,7 +281,7 @@ function EnemyDetail({ type }) {
         {e.blubber ? <Row label="Blubber">blasts and shards do {Math.round(e.blubber * 100)}% unless aimed at it</Row> : null}
         {e.faint ? <Row label="Hard to see">halls spot it at {Math.round(e.faint * 100)}% of their reach</Row> : null}
         {e.airline ? <Row label="Its way in">straight to the gate, off the road</Row> : null}
-        {e.rangedAtk ? <Row label="Shoots knights">{e.rangedAtk} at {e.rangedRange} range</Row> : null}
+        {e.rangedAtk ? <Row label="Shoots knights">{shotWords(e)}</Row> : null}
         {e.heal ? <Row label="Heals warband">{e.heal} per chant</Row> : null}
         {e.healPct ? <Row label="Heals allies">{Math.round(e.healPct * 100)}% of their health every {(e.healEvery / 1000).toFixed(1)}s, within {e.healRange}</Row> : null}
         {e.wardHits ? <Row label="Wards allies">{e.wardStep ? `+${e.wardStep} shield every ${(e.wardEvery / 1000).toFixed(1)}s, up to ${e.wardHits}, within ${e.wardRange}` : <>{e.wardHits} blow{e.wardHits > 1 ? "s" : ""} each, within {e.wardRange} / {(e.wardEvery / 1000).toFixed(1)}s</>}</Row> : null}
@@ -341,7 +342,8 @@ function Basics({ run }) {
       Orders are free and can be changed mid-battle. A few evolutions — the Ballista and the Comet Sling — are sworn to the mightiest foe and can't be re-pointed.
 
       <Heading>DAMAGE TYPES</Heading>
-      <b>Physical</b> damage is reduced by armor — Ironclads shrug off {PCT(ENEMIES.armored.armor)} of it. <b>Magic</b> damage ignores armor entirely, but Goblin Shamans resist {PCT(ENEMIES.shaman.mres)} of it. Bring both.
+      <b>Physical</b> damage is reduced by armor — Ironclads shrug off {PCT(ENEMIES.armored.armor)} of it. <b>Magic</b> damage ignores armor entirely, but Goblin Shamans resist {PCT(ENEMIES.shaman.mres)} of it. Bring both.<br /><br />
+      Fires from <b>different halls add up</b> on one foe: the hottest burns whole, a second hall's at half, a third's at a quarter, three at most. <b>Marks</b> make a foe take more from every blow, and never add up: the strongest counts.
 
       <Heading>THE VIEW</Heading>
       Pinch to zoom, or turn the mouse wheel, then drag the map to pan around. <b>Reset view</b> brings the whole board back.

@@ -50,13 +50,13 @@ On main since 13:01 UTC the same day ("Map works great btw"); the changes below 
 8. Sea monsters can't catch fire.
 9. The Head Necromancer, held 22 s without losing a twenty-fifth of his health, breaks away and can't be held for 6 s (`outlasts`).
 10. Armor goes on stopping musket balls.
-11. "Only fix the towers": the Falconry's and Catapult's skill ranks reach the Skyknight's eagle and the Log Roller's logs (`FORM_PERK`, engine/towers.js; a log's "range" is momentum, its "blast radius" its width). Hobbling Shot waits for the owner's pick of a new talent.
+11. "Only fix the towers": the Falconry's and Catapult's skill ranks reach the Skyknight's eagle and the Log Roller's logs (`FORM_PERK`, engine/towers.js; a log's "range" is momentum, its "blast radius" its width). Hobbling Shot still does nothing: Hunter's Mark, Skyhunter or Woodcraft were offered in its place, the owner has not picked.
 12. A Trapsmith's new traps take the place of those he laid before his path or final, the oldest first.
 13. A Kraken called up in Free Play with no wave on stays until it is killed or the field is swept.
 
 **Looks and comfort**
 14. Behind the victory card the battle is drawn about four times a second.
-15. Shorter echo: two clips for the owner's ears.
+15. The echo is the shorter one (0.8 s, was 1.7): the owner heard both and could not tell them apart, "whichever is better for performance". Measured, it saves about half a percent of one core.
 16. The Rimewater gates' rope and beam stay. 17. So do all the Iron leaves; the Iron gatehouse gets a long shadow of its own.
 18. Hall pictures in menus are always in midday light.
 19. The placing ribbon slides to the bottom of the board when it would be in the way.

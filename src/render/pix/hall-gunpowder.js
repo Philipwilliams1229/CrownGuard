@@ -35,6 +35,7 @@
 // off the rear corner whichever way the store faces), and everything the hall file paints
 // itself (the two men, fuse, muzzle flash, smoke, the mortars' bark, the brazier's smoke).
 import { mat, flat } from "./pix.js";
+import { DAY, onBoard } from "../../data/sun.js";
 import { STYLES, drum, disc, beam, wallBanner, ivy, pennantFrames, hash, clamp } from "./hall-kit.js";
 
 export const BOX = { w: 96, h: 144, ox: 48, oy: 108 };
@@ -418,9 +419,10 @@ export const build = (o = {}) => (back, front) => {
 // The pennant on the rear corner post (the anchor is the pole's foot). The hall file stamps
 // it itself, flying AWAY from the store whichever way the store faces: dir -1 flies it west.
 const PENS = new Map();
+onBoard(() => PENS.clear());
 export const PENNANT_N = 8;
 export const pennantOf = (col, dir, i) => {
-  const key = col + (dir < 0 ? "w" : "e");
+  const key = col + (dir < 0 ? "w" : "e") + (DAY.aside ? "|noon" : "");   // (a menu's picture: towers.js drawMenuHall)
   let fs = PENS.get(key);
   if (!fs) PENS.set(key, (fs = pennantFrames(col, { n: PENNANT_N, len: 17, h: 9, pole: 0, dir })));
   return fs[i % fs.length];

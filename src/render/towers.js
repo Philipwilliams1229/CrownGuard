@@ -19,6 +19,8 @@ import { drawRiverwatchHall } from "./halls/riverwatch.js";
 import { drawAssassin } from "./halls/assassin.js";
 import { drawSunforge } from "./halls/sunforge.js";
 import { drawBandTower } from "./halls/band.js";
+import { atNoon } from "../data/sun.js";
+import { unlit } from "./pix/pixrigs.js";
 export { drawArcherTower, drawGarrison, drawWizardSpire, drawSupportTower, drawCatapult, drawBladewheel, drawGoldworks, drawTrapsmith, drawFalconry, drawGunpowder, drawRiverwatchHall, drawAssassin, drawSunforge, drawBandTower };
 
 // leather-hooded crew engineer who works the catapult
@@ -1610,3 +1612,7 @@ export const drawTowerPortrait = (ctx, t, time) => {
   else if (t.kind === "gunpowder") drawGunpowder(ctx, t, time);
   else drawGarrison(ctx, t, time);
 };
+
+// A hall's picture in a menu: always in midday light (owner, 2026-12-27; it used to keep the sun of the last level played), out of the
+// board's fires too. The board's own halls, the build's cutting and the ghost under the finger go by drawTowerPortrait or draw.js, in the level's sun.
+export const drawMenuHall = (ctx, t, time) => unlit(() => atNoon(() => drawTowerPortrait(ctx, t, time)));

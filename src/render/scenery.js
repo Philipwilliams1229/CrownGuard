@@ -1110,6 +1110,8 @@ const reg = () => REG || (REG = (() => {
     dress: Object.assign({}, ...ART.map((a) => a.dress)),
     spawn: Object.assign({}, ...ART.map((a) => a.spawn)),
     cast: Object.assign({}, ...ART.map((a) => a.cast || {})),
+    // ...and one that works its long shadow out by itself, for the land past the board too (spawnShadow)
+    throws: Object.assign({}, ...ART.map((a) => a.throws || {})),
     // a gate's biggest bakes in steps, for a level being made ready before it opens (ahead.js)
     ready: Object.assign({}, ...ART.map((a) => a.ready || {})),
     // a chapter gate's own rule for the edge wood round it (drop a tree that
@@ -1292,12 +1294,12 @@ export const drawTree = (ctx, d, time) => {
 // pieces whose shadow is a sheared copy along the screen (wide things: walls, houses, tents, boats)
 // rather than spread across the light from the foot (round things: trees, rocks, stones)
 const WIDE = new Set(["tent", "watchtower", "gravestone", "cottage", "watermill", "haywain", "netrack", "boat", "trilithon", "creels", "skeps",
-  "irwall", "irwagon", "irtent", "irruin", "irquay", "irtoll", "irsalthouse", "irsalt", "irboat", "irwreck", "irgate", "irpikes", "irmuster",
+  "irwall", "irwagon", "irtent", "irruin", "irquay", "irtoll", "irsalthouse", "irsalt", "irboat", "irwreck", "irpikes", "irmuster",
   "irrack", "irbutts", "irtower", "ireyrie", "irgibbet", "irsluice", "irpan", "irmoor", "irquintain", "irdummy",
   "rmlonghouse", "rmlongship", "rmwhale", "rmboat", "rmrack"]);
-// pieces with no shadow of their own to cast (flat on the ground, or in the water; and the Rimewater's gate, which paints
-// itself where the gate stands: a sprite's small box caught only a scrap of it, and laid that scrap's shadow on the snow)
-const NO_CAST = new Set(["reeds", "rmice", "irpan", "bogpool", "rmgate"]);
+// pieces with no shadow of their own to cast (flat on the ground, or in the water; and the Rimewater's and the Iron army's gates, which
+// paint themselves where the gate stands: a sprite's small box caught only a scrap of one, and laid that scrap's shadow on the ground)
+const NO_CAST = new Set(["reeds", "rmice", "irpan", "bogpool", "rmgate", "irgate"]);
 // one piece as the shadow painter wants it (null: nothing to cast); the gate is baked first so the wood
 // round it knows which trees stand on the crag
 export const decorShadowItem = (d) => {
@@ -1308,6 +1310,8 @@ export const decorShadowItem = (d) => {
   const sp = decorSprite(d);
   return { sp, x: d.x, y: d.y, lift: lift ? Math.round(lift * PX) / PX : 0, mirror: mirrorsFor(d.t), round: !WIDE.has(d.t) };
 };
+// the long shadow of a gate that throws its own (`throws`), as castShadowSteps wants it, or null. Whoever laid it gives it back (`once`)
+export function* spawnShadow() { const f = reg().throws[REALM.spawn], pre = f ? yield* f() : null; return pre && { pre, once: true }; }
 // every piece of the board's, into `out` (in steps, a piece at a time: steps.js)
 export function* decorShadowSteps(out) {
   if (!DAY.on) return;
@@ -1318,7 +1322,8 @@ export function* decorShadowSteps(out) {
   if (PTS.length >= 2 && hasCrag() && !reg().spawn[k]) {
     const G = bakeGate(k === "grove" ? "grove" : "cave");
     if (G && G.cv && G.hAt) { const pre = yield* heightCast(G.hAt, G.x, G.y, G.x + G.w, G.y + G.h, G.top); if (pre) out.push({ pre, once: true }); }
-  } else if (reg().cast[k]) {
+  } else if (reg().throws[k]) { const it = yield* spawnShadow(); if (it) out.push(it); }
+  else if (reg().cast[k]) {
     const pre = yield* columnCast((c) => reg().cast[k](c), W, H);
     if (pre) out.push({ pre, once: true });
   }
