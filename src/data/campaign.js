@@ -184,14 +184,14 @@ export const levelById = (id) => LEVELS.find((l) => l.id === id) || null;
 // boss) brings 10000 more, on the same once-a-save-file terms. Each gift's words for the victory card.
 export const FIRST_WIN_GIFT = 5000;
 export const CROWN_GIFTS = {
-  [LEVELS[0]?.id]: { gold: FIRST_WIN_GIFT, from: "a gift from the crown", note: "for your first victory: raise your first Castle Work below, or from the campaign map" },
+  [LEVELS[0]?.id]: { gold: FIRST_WIN_GIFT, from: "a gift from the crown", note: "for your first victory: raise your first Castle Work in the War Room below, or from the campaign map" },
 };
 // ...and the king's gift for the first win of EVERY chapter's boss level (owner, 2026-11-27: the
 // Goblin Warrens first, then "for each boss level"), named for the chapter it clears
 export const KING_GIFT = 10000;
 for (const lv of LEVELS) if (lv.window?.boss) CROWN_GIFTS[lv.id] = {
   gold: KING_GIFT, from: "a gift from the king",
-  note: `for clearing ${/^the /i.test(lv.chapter.name) ? lv.chapter.name.replace(/^T/, "t") : `the ${lv.chapter.name}`}: spend it on Castle Works below, or from the campaign map`,
+  note: `for clearing ${/^the /i.test(lv.chapter.name) ? lv.chapter.name.replace(/^T/, "t") : `the ${lv.chapter.name}`}: spend it in the War Room below, or from the campaign map`,
 };
 // ...and the crown's purse for felling each chief's second in command (art/briefs/mini-bosses.md):
 // the first win of a level whose last wave a lieutenant leads (`window.lieut`)
@@ -199,7 +199,7 @@ export const LIEUT_GIFT = 7500;
 const LIEUT_NAMES = { trollwarlord: "the Troll Warlord", gryphonmarshal: "the Gryphon Marshal", headnecro: "the Head Necromancer", shieldmaiden: "the Shield-maiden" };
 for (const lv of LEVELS) if (lv.window?.lieut) CROWN_GIFTS[lv.id] = {
   gold: LIEUT_GIFT, from: "a purse from the crown",
-  note: `for felling ${LIEUT_NAMES[lv.window.lieut.type] || "the enemy's second in command"}: spend it on Castle Works below, or from the campaign map`,
+  note: `for felling ${LIEUT_NAMES[lv.window.lieut.type] || "the enemy's second in command"}: spend it in the War Room below, or from the campaign map`,
 };
 export const firstWinGift = (levelId, firstClear) => (firstClear ? CROWN_GIFTS[levelId]?.gold || 0 : 0);
 export const giftWords = (levelId) => CROWN_GIFTS[levelId] || CROWN_GIFTS[LEVELS[0]?.id];

@@ -63,7 +63,7 @@ Xcode, so keep edits under `ios/` few and plain, and say they're unbuilt).
 - **The web game opens the newest build** (owner, 2026-11-07: a home-screen
   icon kept showing the previous build after a push): GitHub Pages lets a
   browser reuse the page for 10 minutes. The build writes `version.json`
-  (vite.config.js `versionFile`, the same stamp as `__BUILD__`); at launch,
+  (vite.config.js `versionFile`, the same stamp as `window.__BUILD__`, which is written into index.html and kept OUT of the scripts so a push downloads only what changed); at launch,
   on the web only, `freshen()` (src/native/fresh.js, awaited by main.jsx)
   fetches it past every cache and, if it is newer than the running build,
   reloads once from `?v=<built>`, which no cache holds (sessionStorage guard,
@@ -781,7 +781,7 @@ contract: `art/briefs/newhalls-build.md`.
   What did move are the points shots START from (muzzles.js), read off the drawings.
 - **The road:** `art/halls/game/<kind>/` holds `prep.py` (cleans the PixelLab pictures and frames), `pics/`, `clips/`,
   `hall.json`; `python3 scripts/build-newhalls.py` packs them into `src/render/pix/newhalls/<kind>.{webp,js}` + `sets.js`
-  (GENERATED). Sheets are separate files loaded before the game opens (`loadHalls()`, boot.jsx, 3 s at most; a missing sheet
+  (GENERATED). Sheets are separate files that come in behind the title (since 2026-12-27; a battle waits for the learned ones: `ui/Muster.jsx`; each is tried three times, a missing sheet
   keeps the old look). `hallPix()` (pix/halls.js) hands back the new record, so lamps, sun edge, shadows, frost, sparks and the
   build animation work unchanged; the crew part of each `halls/<kind>.js` has a new branch. Soldiers and blades:
   `art/halls/game/units/` -> `scripts/build-hall-units.sh` -> `src/render/pix/newunits/` (PIX entries swapped on the same switch).
@@ -2189,7 +2189,7 @@ Bring these up with the owner; don't act on them unasked.
   for the next report: canvaswatch.js COUNTS canvases in every build now (`canvases` in the sample: alive, MB,
   made), the overhaul's tree bakes (`trees`), the scenery pass split out of "prep" (`parts.scenery`), and a
   `still-slow` sample if a battle stays under 20 fps for 30 s.
-  **Images are handed back now** (2026-11-27, owner: "GETTER DONE"; pending a phone check): `src/render/release.js`
+  (2026-12-27: canvases held as a level opens, first to tenth in one session, 51 to 76 MB, was 71 to 313; who hands back what: CODE-RULES.md, "Drawing".) **Images are handed back now** (2026-11-27, owner: "GETTER DONE"; pending a phone check): `src/render/release.js`
   `release(cv)` / `releaseDeep(cache)` shrink a dropped canvas to 1 x 1 (never 0: drawing a 0-wide canvas throws), so
   its pixels go at once instead of whenever WebKit collects it. Called where a level's bakes are replaced or a new sun
   clears them: the ground layer (world.js), daygrade's board, the castle's stone / ground / day bakes, the figures
@@ -2490,9 +2490,8 @@ Bring these up with the owner; don't act on them unasked.
   grave mist is still to be looked at by the owner. `wx-lab.html`'s `?rise=`
   reads the spell schedule, which the fog no longer has (storms etc. only).
 - **Tower menu is built** (see "The tower menu is the tray"), pending the
-  owner's playtest. Still open: the tray's Castle / Sandbox / Master row
-  crowds when all three show (the label "Castle" clips); that belongs to
-  the tower GRID's state, not the edit menu.
+  owner's playtest. (The Free Play tray's Castle / Sandbox / Master row shows
+  words only when all three stand there: 2026-12-27.)
 - **Waiting on the owner's playtest:** the range cut (every hall ×0.75),
   the pricier later levels, the hero xp curve, the Siege Ram rework, the
   Powder Works numbers (still the strongest on armor) and the Cairnfields'
