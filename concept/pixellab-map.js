@@ -44,7 +44,7 @@ const GATE = [{ cy: 250, foot: 322 }, { cy: 246, foot: 322 }, { cy: 246, foot: 3
 // pieces set by hand, [kind, index, foot x, foot y] in board units
 const PLACES = {
   millrace: [["cottage", 3, 596, 66], ["small", 9, 566, 92], ["small", 10, 646, 58], ["small", 10, 664, 48], ["small", 12, 556, 68], ["small", 15, 576, 116], ["small", 15, 604, 116], ["small", 13, 622, 88], ["small", 0, 630, 76], ["small", 4, 260, 474], ["small", 4, 274, 482], ["small", 3, 330, 60], ["small", 2, 128, 180],
-    ["small", 5, 460, 250], ["small", 6, 698, 470], ["small", 8, 556, 250], ["small", 8, 478, 184], ["small", 8, 553, 330], ["small", 1, 700, 232], ["ruincastle", 3, 706, 268]],
+    ["small", 5, 460, 250], ["small", 6, 698, 470], ["small", 8, 556, 250], ["small", 8, 478, 184], ["small", 8, 553, 330], ["small", 1, 700, 232], ["ruincastle", 3, 696, 268]],
   greenwood: [["cottage", 1, 672, 58], ["small", 9, 640, 66], ["small", 12, 712, 40], ["small", 10, 716, 66], ["small", 15, 672, 84], ["ruincastle", 0, 298, 152], ["small", 6, 344, 168], ["small", 0, 250, 146], ["small", 1, 380, 60], ["small", 4, 540, 40], ["small", 4, 554, 48], ["small", 3, 526, 30],
     ["ruintower", 2, 500, 232], ["small", 0, 474, 240], ["small", 2, 530, 238], ["small", 14, 300, 250], ["small", 4, 280, 180], ["small", 5, 230, 520], ["small", 11, 460, 452], ["small", 7, 344, 232]],
   gullwick: [["cottage", 0, 690, 206], ["ruintower", 0, 692, 288], ["small", 9, 722, 216], ["small", 12, 716, 196], ["small", 15, 700, 316], ["small", 14, 700, 346], ["small", 6, 404, 306], ["small", 4, 680, 50], ["small", 4, 694, 58], ["small", 0, 400, 150], ["small", 1, 186, 26], ["small", 2, 372, 226], ["small", 5, 240, 190], ["ruincastle", 1, 566, 70]],
@@ -100,7 +100,13 @@ export async function install(I, o) {
   if (gate) for (const [d] of mine) if (inGate(d.x, d.y)) mine.set(d, null);
   if (FEW) for (const [d] of mine) if (!d.forest && d.t !== "watermill" && d.t !== "tree" && hash(d.x | 0, d.y | 0, 12) < FEW * 0.8) mine.set(d, null);
   const R = I.register, none = () => {};
-  R("frame", none); R("ground", none); R("groundMarks", none); R("over", none); R("overCastle", none); 
+  R("frame", none); R("ground", none); R("groundMarks", none); R("over", none); R("overCastle", none);
+  // castle=A|B|C: a PixelLab castle over the game's own. A, B: the one picture (344 board units of wall, its gate on the road's middle); C: cut to this board's whole
+  // wall by art/maps/tools/castle_run.py. works=1: every crew on it (the upper ballista steps down 14 onto C's deck: its spot moves when this goes in)
+  const cas = o.q.get("castle"); if (cas) { const run = cas === "C", im = await load(`${T}castle/${run ? "C_" + o.realm : cas}.png`), cy = o.game.PTS[o.game.PTS.length - 1][1], top = run ? 0 : Math.round((cy - { A: 130, B: 137 }[cas]) * 2) / 2, hh = im.height / 2;
+    R("overCastle", (ctx, g) => { ctx.save(); ctx.imageSmoothingEnabled = false; const gr = o.realm === "gullwick" && wat.length ? wat[Math.floor((g.time * 1000 + o.at) / 190) % wat.length] : ground;
+      const cx = run ? 734 : 744; ctx.drawImage(gr, cx * 2, top * 2, 1680 - cx * 2, hh * 2, cx, top, 840 - cx, hh); ctx.drawImage(im, 648, top, 192, hh); ctx.restore();
+      if (o.q.get("works")) for (const up of run ? [1, 0] : [0]) { ctx.save(); ctx.beginPath(); if (run) { if (up) ctx.rect(740, cy - 125, 50, 41); else { ctx.rect(690, 0, 150, cy - 125); ctx.rect(690, cy - 84, 150, 600); } if (up) ctx.setTransform(ctx.getTransform().translate(0, 14)); if (up) { ctx.beginPath(); ctx.rect(740, cy - 125, 50, 41); } ctx.clip(); } o.game.drawCastleWorks(ctx, g); ctx.restore(); } }); }
   // under a low sun the game's own long shadows are cast from these pictures' silhouettes
   const cast = (s, x, y, k, lift) => ({ sp: s, x, y, lift: lift || 0, mirror: false, round: !WIDE.has(k) });
   R("shadowExtras", () => P.map((p) => cast(p.s, p.x, p.y, p.k)));
@@ -130,6 +136,16 @@ export async function install(I, o) {
   if (o.realm === "gullwick" && wat.length) R("bridgesBack", wash);
   R("owns", () => true);
   R("drawDecor", (ctx, d) => { const s = mine.get(d), up = s && d.forest ? treeLift(d) : 0; if (s && up >= 0) stamp(ctx, s, d.x - (d.t === "watermill" ? 9 : 0), d.y + foot(d) - up); });
-  R("drawables", (list, ctx) => { if (gate) list.push({ y: gy + gate.foot / 2, fn: () => ctx.drawImage(GP[1], gx, gy, 160, 160) }); if (GM) for (const [a, b, c, d, f] of MOUTH[mi].front) list.push({ y: GM.y + f / 2, fn: () => ctx.drawImage(GM.s.cv, a, b, c - a, d - b, GM.x + a / 2, GM.y + b / 2, (c - a) / 2, (d - b) / 2) }); for (const p of P) list.push({ y: p.y, fn: () => stamp(ctx, p.s, p.x, p.y) }); });
+  const stand = (list, ctx) => { if (gate) list.push({ y: gy + gate.foot / 2, fn: () => ctx.drawImage(GP[1], gx, gy, 160, 160) }); if (GM) for (const [a, b, c, d, f] of MOUTH[mi].front) list.push({ y: GM.y + f / 2, fn: () => ctx.drawImage(GM.s.cv, a, b, c - a, d - b, GM.x + a / 2, GM.y + b / 2, (c - a) / 2, (d - b) / 2) }); for (const p of P) list.push({ y: p.y, fn: () => stamp(ctx, p.s, p.x, p.y) }); }; R("drawables", stand);
+  // the little animals (concept/pixellab-animals.js), with the game's own robins, butterflies, squirrel, owl and fireflies beside them; animals=0: none
+  if (o.q.get("animals") !== "0") {
+    const A = await import("/concept/pixellab-animals.js"), L = await import("/src/render/overhaul/life.js"), T_ = o.game;
+    const clear = (x, y, m) => x > 14 && y > 14 && x < 720 && y < 546 && nearestOnPath(x, y).d > 33 + m && !T_.inRiver(x, y, 6) && !(T_.COAST && T_.inSea(x, y, (T_.COAST.sand || 0) + 8)) && forestDepthAt(x, y) < -8 && !P.some((p) => p.k !== "small" && p.k !== "wood" && Math.abs(p.x - x) < (p.s.r - p.s.l) / 4 + 6 && y > p.y - 34 && y < p.y + 6);
+    const edges = []; for (let u = 70; u < 500; u += 23) for (let v = 0; v < 420; v += 2) if (forestDepthAt(v, u) < -14) { if (v > 0) edges.push([v + 12, u, -26, 4]); break; }
+    const lone = [...mine].filter(([d, q]) => q && !d.forest && ["tree", "pine", "willow"].includes(d.t) && q.b - q.t > 60).map(([d, q]) => ({ x: d.x, foot: d.y + 10, kind: d.t === "tree" ? "oak" : d.t, crownTop: d.y + 10 - (q.b - q.t) / 2 + 1, crownX: d.x }));
+    const B_ = await A.animals(o, { clear, edges, lone: lone.map((t) => [t.x, t.foot]), water: (x, y) => T_.inRiver(x, y, -9) && nearestOnPath(x, y).d > 60 });
+    const C = L.layLife("pxl" + o.realm, { lone, front: [], edges, clear, road: (x, y) => nearestOnPath(x, y).d, away: (x, y) => [x, y] }); C.deer = []; C.rabbit = [];
+    R("drawables", (list, ctx, g) => { stand(list, ctx, g); B_.use(ctx); B_.list(list, g); L.lifeDrawables(list, ctx, g, C); }); R("over", (ctx, g) => L.lifeOver(ctx, g, C)); window.__an = B_.all;
+  }
   window.__px = { o, S };
 }

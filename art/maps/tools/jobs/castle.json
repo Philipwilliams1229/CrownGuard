@@ -1,0 +1,59 @@
+[
+ {
+  "name": "casA",
+  "args": {
+   "width": 384,
+   "height": 688,
+   "no_background": true,
+   "description": "One castle wall for a pixel art tower defence game map, seen from high above, looking down and north. The wall runs from the TOP edge of the picture to the BOTTOM edge along the right side and carries on past both edges and past the right edge. We look down onto its flat stone tops: the wall walk and the tower platforms are broad, empty, level flagstones seen from above, edged with chunky battlements. Below the platform of every tower its south face shows, in shade. The narrow strip on the LEFT is the wall's outer face, toward the field. In the upper half stands the gatehouse, with a tall dark arched gate in its left face where a road runs in from the left. The castle as it stands: square open topped towers, each with a small stair turret with a pointed royal blue tiled roof and a gold ball, a portcullis in the gate, a keep behind the gatehouse with two royal blue banners edged with gold hanging down its face, a little ivy at the foot of the wall. No people, no weapons, no letters or writing, no crosses. Everything left of the wall is empty and transparent: no grass, no road. Crisp hard-edged pixel art, a one pixel dark tinted outline, three or four flat tones a surface, sunlight from the upper left. Shadows are a deeper, cooler shade of the same stone, never black except inside the gate. Calm large stones, not busy. Bright, warm, storybook fantasy colours.",
+   "reference_images": [
+    {
+     "url": "cas_today.png",
+     "usage": "the castle the game has now: keep its layout, every tower, wall and platform exactly where it is, and paint it richer. Ignore its grass, trees, road and the soldier"
+    },
+    {
+     "url": "cas_style.png",
+     "usage": "the game's own castle ruins: the same grey stone, moss, outline and pixel finish, but here whole and unbroken"
+    }
+   ]
+  }
+ },
+ {
+  "name": "casB",
+  "args": {
+   "width": 384,
+   "height": 688,
+   "no_background": true,
+   "description": "One castle wall for a pixel art tower defence game map, seen from high above, looking down and north. The wall runs from the TOP edge of the picture to the BOTTOM edge along the right side and carries on past both edges and past the right edge. We look down onto its flat stone tops: the wall walk and the tower platforms are broad, empty, level flagstones seen from above, edged with chunky battlements. Below the platform of every tower its south face shows, in shade. The narrow strip on the LEFT is the wall's outer face, toward the field. In the upper half stands the gatehouse, with a tall dark arched gate in its left face where a road runs in from the left. A proud royal castle: the towers are ROUND drum towers with broad open round platforms, warm pale honey-grey stone, a band of carved stone under the battlements, a heavy gatehouse with an iron portcullis between two round towers, behind it a keep with a steep royal blue slate roof and gold finials, long royal blue banners edged with gold. No people, no weapons, no letters or writing, no crosses. Everything left of the wall is empty and transparent: no grass, no road. Crisp hard-edged pixel art, a one pixel dark tinted outline, three or four flat tones a surface, sunlight from the upper left. Shadows are a deeper, cooler shade of the same stone, never black except inside the gate. Calm large stones, not busy. Bright, warm, storybook fantasy colours.",
+   "reference_images": [
+    {
+     "url": "cas_guide.png",
+     "usage": "the exact layout: pale cream = battlements, tan = flat stone floors, dark grey = south faces in shade, brown grey = outer wall face, black = the gate, blue squares = small turret roofs and banners, green and orange = leave EMPTY and transparent. Follow every position and size; do not copy its flat drawing style"
+    },
+    {
+     "url": "cas_style.png",
+     "usage": "the game's own castle ruins: the same grey stone, moss, outline and pixel finish, but here whole and unbroken"
+    }
+   ]
+  }
+ },
+ {
+  "name": "casC",
+  "args": {
+   "width": 384,
+   "height": 688,
+   "no_background": true,
+   "description": "One castle wall for a pixel art tower defence game map, seen from high above, looking down and north. The wall runs from the TOP edge of the picture to the BOTTOM edge along the right side and carries on past both edges and past the right edge. We look down onto its flat stone tops: the wall walk and the tower platforms are broad, empty, level flagstones seen from above, edged with chunky battlements. Below the platform of every tower its south face shows, in shade. The narrow strip on the LEFT is the wall's outer face, toward the field. In the upper half stands the gatehouse, with a tall dark arched gate in its left face where a road runs in from the left. An old, well loved storybook castle: square towers of big mossy grey stones, timber hoardings and oak beams along some battlements, great oak double doors with iron bands standing open in the gate arch, small steep roofs of royal blue tiles, ivy and little white flowers climbing the outer face, a keep with a timbered upper storey and royal blue banners edged with gold. No people, no weapons, no letters or writing, no crosses. Everything left of the wall is empty and transparent: no grass, no road. Crisp hard-edged pixel art, a one pixel dark tinted outline, three or four flat tones a surface, sunlight from the upper left. Shadows are a deeper, cooler shade of the same stone, never black except inside the gate. Calm large stones, not busy. Bright, warm, storybook fantasy colours.",
+   "reference_images": [
+    {
+     "url": "cas_guide.png",
+     "usage": "the exact layout: pale cream = battlements, tan = flat stone floors, dark grey = south faces in shade, brown grey = outer wall face, black = the gate, blue squares = small turret roofs and banners, green and orange = leave EMPTY and transparent. Follow every position and size; do not copy its flat drawing style"
+    },
+    {
+     "url": "cas_style.png",
+     "usage": "the game's own castle ruins: the same grey stone, moss, outline and pixel finish, but here whole and unbroken"
+    }
+   ]
+  }
+ }
+]

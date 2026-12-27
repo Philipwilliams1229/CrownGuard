@@ -75,7 +75,8 @@ Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (
   (`tools/searocks_cut.py` lifts them out; `seas/River2`, 16 frames), and each rock animated alone on transparency at 64 px (`seas/rocks/<rock><take>.png`, 13 takes, 2 generations each,
   `tools/jobs/searocks.json`). `tools/searocks.py` wipes the spent foam on the seaward side so only what runs on to the beach stays, lays a good wave on other rocks of the same size, and stands
   the rocks along the shore, struck at different moments. `coast.py <realm> low|splash`: the owner PICKED **low**, and "I like rock wave animation 8 ... too" (`big2`, the
-  slanting roller): every other big rock takes it in the low set (`big8`; `taper()` thins the ends its 64 px picture cut off). Splash is kept, unused.
+  roller with the thick curl): every other big rock takes it in the low set (`big8`). PixelLab drew it coming in on a diagonal ("now it's coming from a different angle you goose"): `straight()` turns its foam 36
+  degrees, frame for frame, so every wave rolls in square to the beach. Check any new wave for its direction first. Splash is kept, unused.
 - **Filming a coast: `frames=16&dt=190`** (the sea steps every 190 ms of GAME time, a river every 110; `dt` in the lab counts game time now; play the film at 237 ms a frame, the game's own pace).
   The first two clips shown used 111 and played half the loop: check that the last frame leads back to the first.
 - The sample joins itself along a least-difference seam now (`ring()` in coast.py) instead of being turned about: mirrored stones looked like faces. Rocks only stand where the shore runs across the
@@ -84,6 +85,19 @@ Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (
 - **Approved:** light maps ("GAH DAM those light maps look good"), black in the darkest shadows ("Very nice"), all four maps together ("Looking real good"). **To do when it goes in the game:** the cast
   shadows on the ground ("Our shadow artist will need some updating"): sunset.js / dayshadows.js / sceneryday.js cast for today's sprites.
 - Show the owner EVERY variant PixelLab sends back, the unused ones too ("Sure show me all the variants you get back").
+
+## The castle and the animals (2026-12-27, owner: "Go ahead and do the castle too"; "the little animals ... I don't want to lose those")
+- **Three castles, awaiting the pick** (`castle_raw/`, five pictures at 384 x 688, 25 generations each, `jobs/castle.json`, `castle2.json`; `tools/castle.py` cleans them into `tries/castle/`). A today's castle repainted
+  (exact layout), B round towers (weak: narrow gate, crews off the round tops), **C the old storybook castle (recommended)**: big mossy stones, sandy floors, ivy, blue roofs, a timbered keep.
+  What held the layout: A's own picture as the layout reference for the second B and C; a flat colour sketch alone was followed loosely.
+- **C fits any board for 0 generations:** `node tools/drums.mjs <realm>...` prints where the gate and towers stand, `python3 tools/castle_run.py <tone dir> '<that json>'` stands the gate and copies of its lower tower there, each cut out
+  along its own battlements over the plain wall of the one above. Lab: `castle=A|B|C`, `works=1` (every crew), `calm=1` (no wave). Run castle_run.py again after every `tone.py 7`.
+- C still needs: four damage looks, light maps, gate torches, flags, birds' perches, the wall past the board's edge, a wider arch (40 units against the road's 54), the upper ballista 14 lower and the sentry's walk moved.
+- **Animals:** the lab had switched the game's own off with the old scenery. `concept/pixellab-animals.js` brings them back as PixelLab's drawings (`tries/animals/<animal>_<move>.png`, 16 frames of 64 px, foot at 32, 56;
+  `animals_raw/` every still sent): hens, rooster, chicks, cat, sheep, goat, pig round the cottages (`YARDS`), a doe or two and a stag that step out of the wood, graze and go back in, rabbits, ducks. They run from foes as today's do.
+  Robins, butterflies, squirrel, owl and fireflies are still the game's own. The fox is animated, not placed. Small animals were redrawn smaller by `/v2/resize` (`tools/animals_small.py`, 1 each) to stand right beside a soldier.
+  A 32 px `create_image_pro` call sends 64 tries for 10 generations and wanders off the subject: the cat call brought a whole farm.
+Spent: 448 + 125 (castles) + 103 (animals) = 676; 2,701 left.
 
 ## Costs (281 generations this round)
 - Up to 128 px: 10 for 4 candidates (64 px: 16 candidates). 129-170 px: 15. A 512 px ground: 25 for one. A 256 px 16-frame loop: 2.

@@ -22,15 +22,27 @@ def clip(take,rock=None,broke=8,part=0,lop=0):
         else: m=(f[...,3]>100)&foam; g[m]=f[m]
         g[...,3]=np.where(g[...,3]>100,255,0); out.append(g)
     return out
-def taper(F):
-    '''Wave 8 (big2) runs off its picture at the right and the foot: thin it to a point there, so it does not end in a cut across the open sea.'''
-    out=[]; yy,xx=np.mgrid[:64,:64]; e=np.minimum(63-xx,63-yy)
-    for f in F:
-        f=f.copy(); foam=(f[...,3]>0)&(f[...,1]>125)&(f[...,2].astype(int)>f[...,0].astype(int)+4); up=lambda n:np.pad(foam,((n,0),(n,0)))[:64,:64]   # foam still there n px toward the crest
-        for d,n in((2,0),(5,1),(9,2),(13,3)): f[foam&(e<d)&(up(n) if n else True)]=0
-        out.append(f)
+def epx(a):
+    """Scale2x: twice the size, corners kept clean (for a turn in pixels)."""
+    p=np.pad(a,1,mode='edge'); U,L,Rt,Dn=p[:-2,1:-1],p[1:-1,:-2],p[1:-1,2:],p[2:,1:-1]; o=np.repeat(np.repeat(a,2,0),2,1)
+    for (i,j),(q,r,s,t) in {(0,0):(L,U,Dn,Rt),(0,1):(U,Rt,L,Dn),(1,0):(Dn,L,Rt,U),(1,1):(Rt,Dn,U,L)}.items(): m=(q==r)&(q!=s)&(r!=t); o[i::2,j::2][m]=q[m]
+    return o
+def straight(F,deg=36,c=(33,38)):
+    """Wave 8 (big2) was drawn rolling in on a diagonal, from the lower right (owner: "it's coming from a different angle"): the same foam, frame for
+    frame, turned round the rock's middle c so it rolls in square to the beach like every other wave. The rock itself is not turned. 96 px frames."""
+    out=[]; t=np.deg2rad(deg); yy,xx=np.mgrid[:1024,:1024]-511.5; sx=(np.cos(t)*xx+np.sin(t)*yy+512).astype(int).clip(0,1023); sy=(-np.sin(t)*xx+np.cos(t)*yy+512).astype(int).clip(0,1023)
+    for i,f in enumerate(F):
+        cc=f[...,:3].astype(int); al=f[...,3]>0; foam=al&((cc[...,1]>125)&(cc[...,2]>cc[...,0]+4)|(cc.min(2)>205))
+        g=np.zeros((128,128,4),np.uint8); oy,ox=64-c[1],64-c[0]; stone=F[0][...,3]>0; g[oy:oy+64,ox:ox+64][stone]=F[0][stone]
+        if i not in(0,15):
+            hit=foam&~(stone&(np.abs(F[0].astype(int)-f.astype(int)).sum(2)==0))      # the resting foam line at the rock's foot stays with the rock
+            pal,ix=np.unique(np.where(hit[...,None],cc,0).reshape(-1,3),axis=0,return_inverse=True); b=np.zeros((128,128),int); b[oy:oy+64,ox:ox+64]=ix.reshape(64,64)
+            for _ in range(3): b=epx(b)
+            n=b[sy,sx].reshape(128,8,128,8).transpose(0,2,1,3).reshape(128,128,64); k=np.stack([(n==v).sum(2) for v in range(len(pal))],2)
+            if len(pal)>1: w=64-k[...,0]>=30; g[w,:3]=pal[k[...,1:].argmax(2)+1][w]; g[w,3]=255
+        out.append(g[16:112,16:112])
     return out
-SETS={'low':dict(a=clip('a2',lop=1),b=clip('a2','b',lop=-1),c=clip('a2','c',lop=1),big=clip('big1'),big8=taper(clip('big2',broke=9)),dark=clip('big1','dark',7,5)),
+SETS={'low':dict(a=clip('a2',lop=1),b=clip('a2','b',lop=-1),c=clip('a2','c',lop=1),big=clip('big1'),big8=straight(clip('big2',broke=99)),dark=clip('big1','dark',7,5)),
  'splash':dict(a=clip('a2',lop=1),b=clip('a2','b',lop=-1),c=clip('a2','c',lop=1),big=clip('big3',part=5),dark=clip('dark3',part=7))}
 def stand(F,y0,x0,x1,kind,keep=(),seed=3):
     """Rocks along a stretch of coast whose waterline is y0[x], laid into the 16 sea frames F. The ones furthest out are struck first and no two neighbours together. keep: (x from, x to) left clear."""
@@ -49,12 +61,12 @@ def stand(F,y0,x0,x1,kind,keep=(),seed=3):
     for j,(x,out,n) in enumerate(put):
         ph=int(round((96-out)/6+(x*7919%5)))
         for i in range(16):
-            q=S[n][(i-ph)%16]; y=int(y0[x])+out-38; X=x-32; a=q[...,3]>0; h=min(64,F[i].shape[0]-y); F[i][y:y+h,X:X+64][a[:h]]=q[:h][a[:h]][:,:3]
+            q=S[n][(i-ph)%16]; z=len(q); y=int(y0[x])+out-38-(z-64)//2; X=x-z//2; a=q[...,3]>0; h=min(z,F[i].shape[0]-y); F[i][y:y+h,X:X+z][a[:h]]=q[:h][a[:h]][:,:3]
     return put
 if __name__=='__main__':
-    s=Image.new('RGB',(16*132,10*132),(40,96,117)); r=0
+    s=Image.new('RGB',(16*132,11*132),(40,96,117)); r=0
     for k,S in SETS.items():
         for n,F in S.items():
-            for i,f in enumerate(F): q=Image.fromarray(f).resize((128,128),0); s.paste(q,(i*132,r*132),q)
+            for i,f in enumerate(F): q=Image.fromarray(f if len(f)==64 else f[16:80,16:80]).resize((128,128),0); s.paste(q,(i*132,r*132),q)
             r+=1
     s.save('searocks.png')
