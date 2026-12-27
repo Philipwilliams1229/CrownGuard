@@ -45,7 +45,7 @@ import { steps, finish } from "./steps.js";
 import { IRON_ART } from "./scenery-iron.js";
 import { HOLLOW_ART } from "./scenery-hollow.js";
 import { RIME_ART, snowField } from "./scenery-rime.js";
-import { bakeCastleRun } from "./castle.js";
+import { castleRunSteps } from "./castle.js";
 import { mix, darken, lighten, rgba, hash, tuft, stone, shadow, soft, strokePts, blobBall, bakeSprite, part, PX } from "./paint.js";
 import { turfTones, setEdgeCasters, reliefOf, hillTone, HILL_CELL, HILL_AMP, bushSprite as boardBush } from "./world.js";
 import { punchCols, toneOf as meadowTone, rich } from "./look-c.js";
@@ -1120,23 +1120,17 @@ const RUNS = { key: "", top: null, bot: null };
 // a new sun: the castle runs (castle.js bakes the sun into them) bake again
 const dropRuns = (key = "") => { release(RUNS.top?.cv); release(RUNS.bot?.cv); Object.assign(RUNS, { key, top: null, bot: null }); };
 onBoard(() => { dropRuns(); releaseDeep(LOWS); LOWS.clear(); });   // (the tufts' key carries the board)
-function paintWallOut(ctx, vy0, vy1) {
-  if (!PTS.length) return;
+// (in steps: a board made ready ahead asks for them a few ms at a time, ahead.js; the frame that needs them takes them whole)
+function* wallOutSteps(vy0, vy1) {
+  if (!PTS.length || typeof document === "undefined") return;
   const [gx, gy] = PTS[PTS.length - 1];
   const key = `${REALM.id}|${gx}|${gy}`;
   if (RUNS.key !== key) dropRuns(key);
-  const lay = (R) => { if (R) ctx.drawImage(R.cv, R.x0, R.y0, R.w, R.h); };
-  if (vy0 < 0) {
-    const ya = Math.floor((vy0 - 16) / 64) * 64;
-    if (!RUNS.top || RUNS.top.y0 > ya) { release(RUNS.top?.cv); RUNS.top = bakeCastleRun(ya, 12); }
-    lay(RUNS.top);
-  }
-  if (vy1 > H) {
-    const yb = H + Math.ceil((vy1 - H + 16) / 64) * 64;
-    if (!RUNS.bot || RUNS.bot.y0 + RUNS.bot.h < yb) { release(RUNS.bot?.cv); RUNS.bot = bakeCastleRun(H - 12, yb); }
-    lay(RUNS.bot);
-  }
+  const ya = Math.floor((vy0 - 16) / 64) * 64, yb = H + Math.ceil((vy1 - H + 16) / 64) * 64;
+  if (vy0 < 0 && !(RUNS.top?.y0 <= ya)) { const R = yield* castleRunSteps(ya, 12); release(RUNS.top?.cv); RUNS.top = R; yield; }
+  if (vy1 > H && !(RUNS.bot && RUNS.bot.y0 + RUNS.bot.h >= yb)) { const R = yield* castleRunSteps(H - 12, yb); release(RUNS.bot?.cv); RUNS.bot = R; yield; }
 }
+const paintWallOut = (ctx) => { for (const R of [RUNS.top, RUNS.bot]) if (R) ctx.drawImage(R.cv, R.x0, R.y0, R.w, R.h); };
 
 // ---- the whole apron ---------------------------------------------------------
 
@@ -1318,7 +1312,8 @@ function* bakeApron(key, made) {
 
   // 2. the castle wall running on
   yield;
-  each((c) => paintWallOut(c, vy0, vy1));
+  yield* wallOutSteps(vy0, vy1);
+  each((c) => paintWallOut(c));
   yield;
   const tR = performance.now();
 

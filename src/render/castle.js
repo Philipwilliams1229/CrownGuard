@@ -1074,9 +1074,8 @@ function* stretch(ctx, yg, y1, G, seed, tier, hurt, out, wet) {
 // from the list of towers, each length of it the same whatever the window,
 // so the board's bake and the lengths the landscape beyond it paints
 // (bakeCastleRun) meet with no seam. In steps of a few ms (it yields between them, its pen as it found it), so the
-// next damage can be made ready in quiet moments (readyNext); paintCastleStone runs them straight through.
+// next damage can be made ready in quiet moments (readyNext), and the whole castle on the campaign map (castleReady).
 const drain = (it) => { let r = it.next(); while (!r.done) r = it.next(); return r.value; };
-const paintCastleStone = (...a) => drain(stoneSteps(...a));
 function* stoneSteps(ctx, gx, gy, tier, ya = TOP, yb = BOT) {
   const out = { slits: [], flags: [], torches: [], burn: [], banners: [], perches: [], smoke: null, cracks: [], mouth: null };
   const hurt = [];
@@ -1161,15 +1160,19 @@ function* stoneSteps(ctx, gx, gy, tier, ya = TOP, yb = BOT) {
 // the board's own, painted by the same code from the same list of towers
 // (carried on past the board's ends every RUN_STEP), so it meets the board
 // with no seam. Whole (tier 0), its pennants still.
-export const bakeCastleRun = (ya, yb) => {
+export const bakeCastleRun = (ya, yb) => drain(castleRunSteps(ya, yb));
+export function* castleRunSteps(ya, yb) {   // (in steps, as the board's own: a tall screen's are made ready with the board, ahead.js)
   if (typeof document === "undefined" || !PTS.length) return null;
   const [gx, gy] = PTS[PTS.length - 1];
   const x0 = 700, w = XE + 2 - x0, h = yb - ya, P = groundPal(), towers = towersFor(gy, ya, yb);
   const layer = (fn, ink = false) => bakeSprite(w, h, (c) => { c.translate(-x0, -ya); fn(c); }, ink);
-  let info = null;
-  const stone = finishStone(layer((c) => { info = paintCastleStone(c, gx, gy, 0, ya, yb); }, false), () => info, x0, ya);
+  let pen = null;
+  const raw = layer((c) => { pen = c; });
+  const info = yield* stoneSteps(pen, gx, gy, 0, ya, yb), stone = yield* finishSteps(raw, () => info, x0, ya);
+  yield;
   // the time of day (castleDay): the same overlay and ground shadow as the board's stretch
-  const sun = DAY.on ? dayStoneBake(stone, x0, ya, gy, ya, yb) : null;
+  const sun = DAY.on ? yield* dayStoneSteps(stone, x0, ya, gy, ya, yb) : null;
+  yield;
   const gsh = DAY.on && DAY.side > 0 ? dayGroundShadow(gy, ya, yb) : null;
   const cv = layer((c) => {
     footRows(c, P, ya, yb, gy, towers);
@@ -1179,8 +1182,9 @@ export const bakeCastleRun = (ya, yb) => {
     footOver(c, P, gy, towers, ya, yb);
     info.flags.forEach(([x, y, g], i) => { if (g !== 2) pennant(c, x, y - 1.5, 0, i * 1.7, BANNER); });
   });
+  release(stone); release(sun); release(gsh?.cv);
   return { cv, x0, y0: ya, w, h };
-};
+}
 
 // A crack up a face: a jagged dark line with a sunlit lip on its left.
 const crack = (c, x, y, len, seed) => {
@@ -1733,7 +1737,7 @@ const footRows = (c, P, ya, yb, gy, towers, B = null) => {
       // of foam just off it
       if (!inRiverAt(fx, y)) continue;
       for (let px = fa - 10; px < fa - 2; px++) B.put(px, ay, [20, 24, 32], 0.2);
-      // (where it runs on into a culvert, as paintCastleStone's wetRuns has them)
+      // (where it runs on into a culvert, as stoneSteps's wetRuns has them)
       if (y >= -10 && y <= H + 10 && Math.abs(y - gy) > 60 && inRiverAt(foot - 1, y)) continue;
       if (hash(fa, ay >> 1) > 0.15) B.put(fa - 1, ay, [240, 248, 250], 0.8);
       if (hash(fa + 1, ay >> 1) > 0.5) B.put(fa - 2, ay, [240, 248, 250], 0.5);
@@ -1877,7 +1881,7 @@ const paintGroundOver = (c, gx, gy, tier, out, B, cracks = []) => {
   footOver(c, P, gy, towers, TOP, BOT, B);
   // fallen stones: a few old ones long settled into the ground (where, as the
   // realm has it), and with each tier of damage fresh heaps under the cracked
-  // curtain (where paintCastleStone puts its cracks) and, at the last, under
+  // curtain (where stoneSteps puts its cracks) and, at the last, under
   // the burnt towers: a big block or two, chips round them, some tumbled out
   // onto the apron, darker than the footing so they part from it
   const rs = [...String(r.id)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 9973, 7), stone = RGB(CASTLE_STONE);
@@ -1891,7 +1895,7 @@ const paintGroundOver = (c, gx, gy, tier, out, B, cracks = []) => {
   // (a heap under as many of the board's cracks as the tier, picked by lot)
   const heaps = cracks.filter((y) => y > 10 && y < H - 10).sort((p, q) => hash(Math.round(p), 45) - hash(Math.round(q), 45)).slice(0, tier).map((y) => [y, 0.8 + tier * 0.15]);
   if (tier >= 3) {
-    // (the burnt ones, as paintCastleStone picks them: along their feet)
+    // (the burnt ones, as stoneSteps picks them: along their feet)
     const plain = towersOf(gy).filter(([, g]) => !g), mid = (G) => (G.yN + G.yS) / 2;
     heaps.push([mid(towerGeo(gy + GATE_TOWER_N, -1)), 1.3]);
     if (plain.length) heaps.push([mid(towerGeo(plain[0][0], 0)), 1.3]);
@@ -1991,7 +1995,7 @@ const GROUND = { key: "", under: null, x0: 0, y0: TOP, w: 0, h: 0, braziers: [],
 Object.defineProperty(GROUND, "short", { get() { if (!this.shortCv && this.bakeShort) this.shortCv = this.bakeShort(); return this.shortCv; } });
 // What lies over the wall's foot is baked when it is first drawn, after the
 // stone of the same tier, so its rubble heaps lie under the curtain's cracks
-// (paintCastleStone hands them out as CASTLE.cracks).
+// (stoneSteps hands them out as CASTLE.cracks).
 Object.defineProperty(GROUND, "over", { get() { if (!this.overCv && this.bakeOver) this.overCv = this.bakeOver(); return this.overCv; } });
 const groundLayer = (fn) => bakeSprite(FOOT_X1 - FOOT_X0, BOT - TOP, (c) => { c.translate(-FOOT_X0, -TOP); fn(c, pixels(FOOT_X0, TOP, FOOT_X1 - FOOT_X0, BOT - TOP)); }, false);
 const overBake = (gx, gy, tier, cracks) => { const out = { braziers: [] }; return { cv: groundLayer((c, B) => paintGroundOver(c, gx, gy, tier, out, B, cracks)), braziers: out.braziers }; };
@@ -2283,7 +2287,6 @@ const segHits = (px, py, vx, vy, ax, ay, bx, by) => {
 const BAY4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 // the overlay for a bake of the castle's stone (src, its top-left x0, y0 in board units), ya..yb the
 // stretch of wall it shows. Masked to the stone: ink and the arch's dark keep their own values.
-const dayStoneBake = (...a) => drain(dayStoneSteps(...a));
 function* dayStoneSteps(src, x0, y0, gy, ya, yb) {
   const w = src.width, h = src.height, sc = PX;
   const s = src.getContext("2d").getImageData(0, 0, w, h).data;
@@ -2522,6 +2525,20 @@ const readyNext = (gx, gy, tier) => {
   if (!N.job && N.stone && !N.dusk && SUNC.key === CASTLE.key && SUN.amber > 0.02 && lightingOn()) { N.job = nextDusk(N, gy); N.id = "castle " + ++made; }
   if (N.job) warmOnce(N.id, () => [() => { if (NEXT !== N || !N.job) return false; if (!N.job.next().done) return true; N.job = null; return false; }]);
 };
+// The whole castle of a board being made ready on the campaign map (ahead.js), the same way: drawCastle takes what is done
+// and goes on with the rest, however far this came.
+export function* castleReady() {
+  if (!PTS.length || typeof document === "undefined") return;
+  const [gx, gy] = PTS[PTS.length - 1], key = castleKey(gx, gy, 0);
+  if (CASTLE.key === key) return;
+  if (NEXT.key !== key) { dropNext(); NEXT.key = key; NEXT.job = nextSteps(NEXT, gx, gy); }
+  const N = NEXT;
+  while (NEXT === N && N.job && !N.job.next().done) yield;
+  if (NEXT !== N) return;
+  N.job = DAY.on && lightingOn() ? nextDay(N, gy) : null;
+  while (NEXT === N && N.job && !N.job.next().done) yield;
+  if (NEXT === N) N.job = null;
+}
 export const drawCastle = (ctx, time, hpPct) => {
   const [gx, gy] = PTS[PTS.length - 1];
   const tier = tierOf(hpPct);

@@ -24,7 +24,7 @@ import { groundSteps, drawRoadLive } from "./world.js";
 import { drawWaterLive } from "./water.js";
 import { bridgeSteps, drawBridges, pushBridgeFronts } from "./bridge.js";
 import { drawSpawn, drawTree, forgetGate, spawnSteps } from "./scenery.js";
-import { drawCastle, drawCastleGround } from "./castle.js";
+import { castleReady, drawCastle, drawCastleGround } from "./castle.js";
 import { dayGradeSteps } from "./daygrade.js";
 import { lightingOn } from "../data/prefs.js";
 import { release } from "./release.js";
@@ -64,6 +64,7 @@ export function* restSteps() {
     yield;
     drawCastleGround(ctx, 0, 1);
     yield;
+    yield* castleReady();
     drawCastle(ctx, 0, 1);
   } finally { release(cv); }
 }
