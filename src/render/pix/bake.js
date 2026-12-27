@@ -1,7 +1,7 @@
 // ============ BAKE: a figure's clip -> frames (concept) ============
 import { Pix, toCanvas } from "./pix.js";
 import { frameAt } from "./rig.js";
-import { lightRight, onDay } from "../../data/sun.js";
+import { DAY, lightRight, onDay } from "../../data/sun.js";
 import { release, releaseDeep } from "../release.js";
 import { noRim } from "./sheetfig.js";
 
@@ -43,7 +43,7 @@ export const bakeStats = () => ({ clips: CACHE.size, bytes });
 // a figure walking on for the first time costs one small bake, not a whole clip)
 export const bakeFrame = (fig, name, f, o = {}) => {
   if (fig.sheet) return fig.rec(name, f, !!o.flip);   // a hand-pixelled sheet figure (sheetfig.js): its frames are ready-made, one drawing for both facings (one bake a facing when the sun re-lights it)
-  const key = `${fig.NAME}|${name}|${o.flip ? 1 : 0}|${o.line || "tint"}|${o.variant || ""}`;
+  const key = `${fig.NAME}|${name}|${o.flip ? 1 : 0}|${o.line || "tint"}|${o.variant || ""}${DAY.aside ? "|noon" : ""}`;   // (aside: sun.js atNoon)
   const clip = fig.CLIPS[name];
   let arr = CACHE.get(key);
   if (!arr) CACHE.set(key, (arr = new Array(clip.n)));

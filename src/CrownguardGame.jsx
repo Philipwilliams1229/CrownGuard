@@ -1131,7 +1131,7 @@ export default function Crownguard() {
         style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, cursor: "pointer" }}>
         {hoverEnemy === hk && <EnemyTooltip type={type} />}
         <span className="cg-well" style={{ width: boss ? 54 : 44, height: boss ? 54 : 44, display: "flex", alignItems: "center", justifyContent: "center", ...(boss ? { background: "#4a1e22" } : {}) }}>
-          <EnemyIcon type={type} box={boss ? 44 : 32} />
+          <EnemyIcon warm type={type} box={boss ? 44 : 32} />
           {sea && <svg width="16" height="13" viewBox="0 0 16 13" style={{ position: "absolute", top: -3, right: -5 }} aria-label="lands by sea">
             <rect x="0" y="0" width="16" height="13" fill="#1c3a52" stroke="#0e1620" strokeWidth="1" />
             <rect x="7" y="1" width="1" height="7" fill="#e8e0cc" /><rect x="4" y="2" width="7" height="4" fill="#e8e0cc" /><rect x="5" y="2" width="1" height="4" fill="#a8382c" /><rect x="8" y="2" width="1" height="4" fill="#a8382c" />
@@ -1185,6 +1185,7 @@ export default function Crownguard() {
           resume={kept && { name: kept.lv.name, wave: kept.wave }}
           onFreePlay={() => { setMode("free"); setLevelId(null); openRealmSelect("home"); setScreen("game"); }}
           onWarRoom={() => setRoomOpen(true)}
+          covered={roomOpen}
           onCampaignReset={setProgress}
         />
         {treasuryRoom}
@@ -1668,7 +1669,7 @@ export default function Crownguard() {
     );
     const info = (
       <div className={cls("cg-layer cg-scroll", towerLayer === "info" && "is-open")} aria-hidden={towerLayer !== "info"}>
-        <UpgradeTree kind={sel.kind} def={selDef} cur={sel} picked={treePick} onPick={setTreePick}
+        <UpgradeTree id={sel.id} open={towerLayer === "info"} kind={sel.kind} def={selDef} cur={sel} picked={treePick} onPick={setTreePick}
           onGuide={() => openGuide({ tab: "towers", pick: sel.kind })} />
       </div>
     );
@@ -2164,7 +2165,7 @@ export default function Crownguard() {
                       {lead.map(({ type, count, sea }) => (
                         <span key={type + (sea ? ":sea" : "")} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                           <span className="cg-well" style={{ width: 30, height: 28, display: "flex", alignItems: "center", justifyContent: "center", background: ENEMIES[type].boss ? "#e8b0a0" : "var(--parch)", boxShadow: "inset 2px 2px 0 var(--parch-dk)" }}>
-                            <EnemyIcon type={type} box={23} />
+                            <EnemyIcon warm type={type} box={23} />
                           </span>
                           <span style={{ fontSize: 10, lineHeight: 1, marginTop: 1 }}>×{count}</span>
                         </span>

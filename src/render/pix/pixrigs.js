@@ -22,6 +22,7 @@
 //     nearby (LIGHTS, filled by draw.js each frame) stamps a rim overlay on
 //     whoever stands in it. "Spell light" in Settings turns both off.
 import { prefs, onPrefs } from "../../data/prefs.js";
+import { DAY, atNoon } from "../../data/sun.js";
 import { bakeFrame, rimOf } from "./bake.js";
 import { LOD } from "../lod.js";
 import { vertWalk, marchesOnFoot } from "./march.js";
@@ -548,9 +549,11 @@ const clipFrame = (d, sheet, frame) => {
 // `aim` (degrees in the figure's own frame, engine/aim.js) turns a shooter's bow or gun to its mark: the
 // figure reads it as "<variant>@<deg>" (art/briefs/aim-contract.md); only the shooting clip takes it
 export const isViewSheet = (sheet) => sheet === "walkFront" || sheet === "walkBack" || sheet === "spinFront" || sheet === "spinBack" || sheet === "shootFront" || sheet === "shootBack" || (typeof sheet === "string" && (sheet.startsWith("clipFront:") || sheet.startsWith("clipBack:")));
-export const pixRec = (type, sheet, frame, left = false, aim = 0) => {
+// `warm`: false for a picture in a menu (no walk is baked behind it). Nor behind one made aside (sun.js atNoon): the
+// quiet moments come after it, and would bake that walk in the level's own light, which the title never shows
+export const pixRec = (type, sheet, frame, left = false, aim = 0, warm = true) => {
   const d = PIX[type];
-  warmType(type);
+  if (warm && !DAY.aside) warmType(type);
   // a cast seen from the front or behind ("clipFront:<name>" / "clipBack:<name>", frame 0..1 through it; enemies.js
   // asks for it when the view has that clip): the view's own frames, never mirrored
   if (typeof sheet === "string" && (sheet.startsWith("clipFront:") || sheet.startsWith("clipBack:")) && d.views) {
@@ -647,12 +650,15 @@ export const pixRim = (rec, toward, col, line) => rimOf(rec, [toward, -0.35], co
 
 // ---- icons ------------------------------------------------------------------------
 // A figure standing, cropped to its own pixels (menus frame icons by the rig's
-// box, and a pix box has room for a swung sword in it).
+// box, and a pix box has room for a swung sword in it). Kept for good, so always in the noon light, never in the
+// light of the level it happened to be first seen in. `warm`: this foe is about to march (a wave's chips), so its
+// walk is baked in the quiet moments too; a menu asks for forty foes that will never walk, and goes without.
 const ICONS = new Map();
-export const pixIcon = (type) => {
+export const pixIcon = (type, warm = false) => {
+  if (warm) warmType(type);
   let ic = ICONS.get(type);
   if (ic) return ic;
-  const rec = pixRec(type, "idle", 0), src = rec.cv;
+  const rec = atNoon(() => pixRec(type, "idle", 0, false, 0, false)), src = rec.cv;
   const d = src.getContext("2d").getImageData(0, 0, src.width, src.height).data;
   let x0 = src.width, x1 = 0, y0 = src.height, y1 = 0;
   for (let y = 0; y < src.height; y++) for (let x = 0; x < src.width; x++) if (d[(y * src.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
