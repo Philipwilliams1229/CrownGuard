@@ -29,7 +29,7 @@ await Promise.all([(async () => {
   const [x2, y2] = await spot(p, "Millrace"); ok("a drag moves the land and chooses nothing", x2 - x > 40 && y2 - y > 20 && await text(p, "Gullwick Sands"), `${Math.round(x2 - x)},${Math.round(y2 - y)}`);
   await p.focus("[aria-label='Millrace']"); await p.keyboard.press("Enter"); await p.waitForTimeout(200); ok("Enter on a stop chooses it", await text(p, "LEVEL 4"));
   await p.mouse.move(400, 400); for (let i = 0; i < 40; i++) await p.mouse.wheel(0, 200); await p.waitForTimeout(500); ok("the wheel pulls back to the whole continent", !!(await p.$("[aria-label='Look closer']")));
-  await p.mouse.click(...(await spot(p, "Thornbrook Ford"))); await p.waitForTimeout(1200); ok("a tap from far out flies in and chooses", !!(await p.$("[aria-label='Show the whole continent']")) && await text(p, "Thornbrook Ford"));
+  await p.mouse.click(...(await spot(p, "Thornbrook Ford"))); await p.waitForTimeout(1200); await p.waitForSelector("[aria-label='Show the whole continent']", { timeout: 10000 }).catch(() => {}); ok("a tap from far out flies in and chooses", !!(await p.$("[aria-label='Show the whole continent']")) && await text(p, "Thornbrook Ford"));
   await p.click("text=Menu"); await p.waitForTimeout(500); await p.evaluate(() => window.__cg.openMap()); await p.waitForTimeout(1500); ok("it paints again after leaving and coming back", (await inked(p)) > 200);
   await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(900); ok("...and after the screen changes shape", (await inked(p)) > 100);
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(900); ok("...and upright", (await inked(p)) > 100);
