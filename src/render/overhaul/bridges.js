@@ -47,8 +47,10 @@ const labKinds = () => {
 };
 
 // ---- the plan: one per realm load (BRIDGES is rebuilt by regenTerrain on every select) -------------
-let PLAN = null, PLAN_KEY = null;
+let PLAN = null, PLAN_KEY = null, PLAN_OF = null;
 const plans = () => {
+  if (PLAN && PLAN_OF === BRIDGES) return PLAN;
+  PLAN_OF = BRIDGES;
   const key = BRIDGES.length ? `${REALM.id}|${BRIDGES.map((b) => `${b.x},${b.y},${b.a},${b.d0},${b.d1}`).join(";")}` : REALM && REALM.id;
   if (PLAN && PLAN_KEY === key) return PLAN;
   PLAN_KEY = key;
@@ -60,7 +62,7 @@ const plans = () => {
     const kind = ovr[i] || set[i] || (!rv ? "flat" : up ? "farm" : rv.w >= 24 ? "toll" : "flat");
     return planSpan(b, kind);
   });
-  SPR.clear();
+  releaseDeep(SPR); SPR.clear();
   return PLAN;
 };
 

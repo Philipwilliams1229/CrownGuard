@@ -186,13 +186,14 @@ export const cragGroundMarks = (ctx) => {
 export const cragGround = (ctx) => {
   if (typeof document === "undefined") return;
   const cv = ctx.canvas, PW = cv.width, PH = cv.height, k = PW / 840, img = ctx.getImageData(0, 0, PW, PH), d = img.data;
-  const mask = new Uint8Array(PW * PH);
-  for (let i = 0, n = PW * PH; i < n; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]; if (r > 56 && ((r > g + 8 && b > g + 4) || (r > g + 6 && b > g - 2) || (b > g + 8 && r >= g - 2))) mask[i] = 1; }
-  const m2 = mask.slice();                                        // dilated by one px: the outline's anti-aliasing
-  for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) { const i = y * PW + x; if (!mask[i] && (mask[i - 1] || mask[i + 1] || mask[i - PW] || mask[i + PW])) m2[i] = 1; }
+  // (two million pixels, a few thousand of them purple: only the first look goes over the whole ground, the rest over LIST)
+  const m2 = new Uint8Array(PW * PH), LIST = [];
+  for (let i = 0, o = 0, n = PW * PH; i < n; i++, o += 4) { const r = d[o]; if (r <= 56) continue; const g = d[o + 1], b = d[o + 2]; if ((r > g + 8 && b > g + 4) || (r > g + 6 && b > g - 2) || (b > g + 8 && r >= g - 2)) { m2[i] = 1; LIST.push(i); } }
+  const put = (x, y) => { const i = y * PW + x; if (x > 0 && y > 0 && x < PW - 1 && y < PH - 1 && !m2[i]) { m2[i] = 1; LIST.push(i); } };
+  for (let q = 0, n = LIST.length; q < n; q++) { const i = LIST[q], x = i % PW, y = (i / PW) | 0; put(x - 1, y); put(x + 1, y); put(x, y - 1); put(x, y + 1); }   // dilated by one px: the outline's anti-aliasing
   // the coarse cells (4 canvas px) holding any: connected (touching cells) into the old tufts' clusters
-  const C = 4, GW = Math.ceil(PW / C), GH = Math.ceil(PH / C), cell = new Uint16Array(GW * GH), cnt = new Uint32Array(GW * GH);
-  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (m2[y * PW + x]) cnt[((y / C) | 0) * GW + ((x / C) | 0)]++;
+  const C = 4, GW = Math.ceil(PW / C), GH = Math.ceil(PH / C), cnt = new Uint32Array(GW * GH);
+  for (const i of LIST) cnt[(((i / PW) | 0) / C | 0) * GW + ((i % PW) / C | 0)]++;
   const lab = new Int32Array(GW * GH), boxes = [];
   for (let s = 0; s < GW * GH; s++) {
     if (!cnt[s] || lab[s]) continue;
@@ -206,15 +207,13 @@ export const cragGround = (ctx) => {
     boxes.push(bb);
   }
   // paint out: each masked px takes the mean of the clear px round it (13 x 13, every 3rd), with a little grain
-  const out = new Uint8ClampedArray(d);
-  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
-    const i = y * PW + x;
-    if (!m2[i]) continue;
+  // (written straight back: a masked px is never read)
+  for (const i of LIST) {
+    const x = i % PW, y = (i / PW) | 0;
     let r = 0, g = 0, b = 0, n = 0;
     for (let v = -6; v <= 6; v += 3) for (let u = -6; u <= 6; u += 3) { const nx = x + u, ny = y + v; if (nx < 0 || ny < 0 || nx >= PW || ny >= PH) continue; const q = ny * PW + nx; if (!m2[q]) { r += d[q * 4]; g += d[q * 4 + 1]; b += d[q * 4 + 2]; n++; } }
-    if (n) { const j = (hash(x, y) - 0.5) * 7; out[i * 4] = r / n + j; out[i * 4 + 1] = g / n + j; out[i * 4 + 2] = b / n + j; }
+    if (n) { const j = (hash(x, y) - 0.5) * 7; d[i * 4] = r / n + j; d[i * 4 + 1] = g / n + j; d[i * 4 + 2] = b / n + j; }
   }
-  d.set(out);
   ctx.putImageData(img, 0, 0);
   // redraw each patch: one ragged drift of clumps over what it covered (art px about the patch's middle)
   ctx.save();

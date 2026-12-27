@@ -117,7 +117,7 @@ let PLAN = null, PLAN_FOR = null;
 const plan = () => {
   const id = REALM ? REALM.id : "";
   if (PLAN && PLAN_FOR === id) return PLAN;
-  PLAN_FOR = id; BAKE = new Map(); SMOKE = new Map();
+  PLAN_FOR = id; releaseDeep(SMOKE); BAKE = new Map(); SMOKE = new Map();
   const L = layoutOf(id), items = [], flames = [], grounds = [];
   (L ? L.places : []).forEach((p, n) => {
     const spec = (p.k === "ruin" ? KIND.ruin(p.v, n, p.side) : KIND[p.k](p.v));
@@ -241,6 +241,7 @@ export const placeGroundMarks = (ctx) => {
   for (const g of P.grounds) K.worn(ctx, g.x * 2, g.y * 2, g.rx, 22, EARTH, 5, 0.9);
   for (const p of P.items) if (!p.round || p.key.endsWith("|tor")) contact(ctx, bakeOf(p, 0), snap(p.x), snap(p.y));
   ctx.restore();
+  for (const p of P.items) if (p.anim) for (let f = 1; f < PHASES; f++) bakeOf(p, f);
 };
 
 // ---- the frame: standing pieces sorted with the actors; each fire's flame, smoke, glow and light ----

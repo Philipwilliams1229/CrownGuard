@@ -4,6 +4,7 @@ import { DAY } from "../../../data/sun.js";
 import { HFACE, clamp, sstep, hs, vn, bay, lineAt, probe } from "../field.js";
 import { WA, FOAM, FOAM2, SKY, ROCK, SLATE, ITURF, GRAN, RUST, WEED, MOSS, hex, lerp, mul, hour, faceTone, KI_LIP, KI_CUT, KI_REEDS, KI_QUAY } from "./water-kit.js";
 const PALW = SLATE;   // the walled river's and the tank's dressed stone
+const STAIN = hex("#8a5a34"), ALGAE = hex("#5a7a4a"), LICHEN = hex("#9aa65a"), COPE_MOSS = hex("#7a8a50"), RUSH = hex("#6a5a30"), SEDGE = hex("#4a4a30");   // (parsed once, not a pixel at a time)
 const ST = { lw0: 18, lw1: 18, apron: 14 };
 export const GORGE = { cut: 24, faceMax: 24 };
 export const KINDS = { gorge: { cut: 24, quay: 14, faceMax: 24, sq: 0.75, def: "cut" }, walled: { cut: 14, quay: 22, faceMax: 24, sq: 0.7, def: "quay" }, tank: { cut: 14, quay: 7, faceMax: 24, sq: 0.7, def: "quay" } };
@@ -23,9 +24,9 @@ function wallFace(hf, fw, e, X, Y, s, tone, HR) {
   const joint = ee - row * ch < 0.9 || ((s + off) % blw + blw) % blw < 1;
   let ti = clamp(Math.round(tone + 0.7 + (hs(bl, row, 71) - 0.5) * 1.6 - (hf > 0.6 ? 0.5 : 0)), 1, 5);
   let c = joint ? PALW[Math.max(0, ti - 2)] : PALW[ti];
-  if (!joint && hs(bl, row, 72) > 0.9) c = lerp(c, hex("#8a5a34"), 0.35);               // an iron-stained block
+  if (!joint && hs(bl, row, 72) > 0.9) c = lerp(c, STAIN, 0.35);               // an iron-stained block
   if (hf > 0.7) c = lerp(c, MOSS, hf > 0.88 ? 0.7 : 0.35 * (hf - 0.7) / 0.18);          // weed, wet, at the water
-  if (hf > 0.5 && !joint && hs(X, Y, 73) > 0.93) c = lerp(c, hex("#5a7a4a"), 0.5);
+  if (hf > 0.5 && !joint && hs(X, Y, 73) > 0.93) c = lerp(c, ALGAE, 0.5);
   if (HR.warm > 0.4 && tone > 2.6) c = lerp(c, HR.hot, 0.28 * HR.warm);
   return c;
 }
@@ -35,7 +36,7 @@ function loaf(s, depth, tone, X, Y) {
   const lx = cs - col, ly = depth / 8 - row, r = hs(col, row, 96), rx = (lx - 0.5) / (0.4 + r * 0.14), ry = (ly - 0.58) / (0.44 + r * 0.1);
   if (rx * rx + ry * ry > 1.1) return null;
   const ti = clamp(Math.round(tone - 0.3 + (1 - ly) * 1.9 - lx * 0.5 + (r - 0.5) * 1.3), 0, 5);
-  let c = GRAN[ti]; if (hs(X, Y, 97) > 0.97) c = lerp(c, hex("#9aa65a"), 0.5);           // lichen
+  let c = GRAN[ti]; if (hs(X, Y, 97) > 0.97) c = lerp(c, LICHEN, 0.5);           // lichen
   return c;
 }
 function rockFace(hf, fw, e, X, Y, s, tone, HR) {
@@ -63,7 +64,7 @@ export function paintField(Fd) {
         const run = Math.floor((s + (Math.floor(d / 3) & 1) * 5) / 10), jt = ((s + (Math.floor(d / 3) & 1) * 5) % 10 + 10) % 10 < 1, jr = (d % 3) < 0.9;
         let c = PALW[3 + (hs(run, Math.floor(d / 3), 5) > 0.7 ? 1 : 0) - (hs(run, Math.floor(d / 3), 6) > 0.8 ? 1 : 0)];
         if (jt || jr) c = PALW[2]; if (d < 1) c = PALW[5]; if (d > ST.apron * (isNear ? 0.55 : 1) - 1.2) c = lerp(PALW[1], ITURF[2], 0.5);
-        if (hs(X, Y, 7) > 0.94) c = lerp(c, hex("#7a8a50"), 0.45);
+        if (hs(X, Y, 7) > 0.94) c = lerp(c, COPE_MOSS, 0.45);
         const tone = faceTone(-nx, -ny); if (HR.warm > 0.4 && tone > 2.6) c = lerp(c, HR.hot, 0.16 * HR.warm);
         put(p, c);
       } else if (kind === KI_CUT && d < (ST.lw0 + ST.lw1 * vn(s / 16, 5, 91)) * sstep(0.1, 0.5, KW[p] / 255)) {
@@ -71,7 +72,7 @@ export function paintField(Fd) {
         const c = loaf(s + 3, d + 1.5, faceTone(-nx, -ny) + (d > 8 ? -0.6 : 0.2), X, Y);
         if (c) put(p, c); else put(p, ITURF[0], 0.55);
       } else if (kind === KI_LIP && d < 3.5) put(p, ITURF[1], (1 - d / 3.5) * 0.42);
-      else if (kind === KI_REEDS && d < 5) { const tf = hs(Math.floor(X / 2), Math.floor(Y / 2), 41); put(p, tf > 0.6 ? RUST[2] : tf > 0.3 ? hex("#6a5a30") : ITURF[1], (1 - d / 5) * 0.7); }
+      else if (kind === KI_REEDS && d < 5) { const tf = hs(Math.floor(X / 2), Math.floor(Y / 2), 41); put(p, tf > 0.6 ? RUST[2] : tf > 0.3 ? RUSH : ITURF[1], (1 - d / 5) * 0.7); }
       continue;
     }
     // ---- the water side ----
@@ -97,14 +98,14 @@ export function paintField(Fd) {
     let shade = 0;
     if (ew < shadeLen) shade = ew < shadeLen - 1.5 ? 0.66 : 0.8;
     if (kind === KI_LIP && ew < 2.2) { const tf = hs(Math.floor(X / 2), Math.floor(Y / 2), 88); c = ew < 1 + tf * 1.4 ? (tf > 0.72 ? ITURF[3] : tf > 0.35 ? ITURF[2] : lerp(ITURF[1], c, 0.35)) : lerp(mul(c, 0.8), ITURF[0], 0.3); }
-    else if (kind === KI_REEDS && ew < 12) { const tf = hs(Math.floor(X / 2), Math.floor(Y / 3), 43); c = lerp(c, ew < 3 && tf > 0.4 ? RUST[1] : hex("#4a4a30"), 0.32 * (1 - ew / 12)); }
+    else if (kind === KI_REEDS && ew < 12) { const tf = hs(Math.floor(X / 2), Math.floor(Y / 3), 43); c = lerp(c, ew < 3 && tf > 0.4 ? RUST[1] : SEDGE, 0.32 * (1 - ew / 12)); }
     else if (kind === KI_CUT && !isNear && ew < 1.3) c = lerp(c, FOAM2, 0.3);
     else if (kind === KI_QUAY && !isNear && ew < 2.2) c = ew < 1.1 ? WEED : lerp(c, FOAM2, 0.35);
     { const cl = vn(X / 60, Y / 22, 72 + bi); if (cl > 0.66 + bay(X, Y) * 0.08 && ew > 8) c = lerp(c, SKY, 0.16); }
     if (HR.warm > 0) c = lerp(c, HR.tint, 0.12 * HR.warm);
-    if (HR.warm > 0.4 && !shade && ew > 5) {
-      const g2 = vn(X / 6, Y / 1.4, 80), band = vn(X / 90, Y / 70, 81), sx = clamp(X / (840 * 2), 0, 1), wt = DAY.side < 0 ? 1 - sx : sx;
-      if (band > 0.7 - wt * 0.18 && g2 > 0.86 && (Y % 2 === 0)) c = lerp(c, HR.glit, 0.55 * HR.warm);
+    if (HR.warm > 0.4 && !shade && ew > 5 && Y % 2 === 0) {
+      const band = vn(X / 90, Y / 70, 81), sx = clamp(X / (840 * 2), 0, 1), wt = DAY.side < 0 ? 1 - sx : sx;
+      if (band > 0.7 - wt * 0.18 && vn(X / 6, Y / 1.4, 80) > 0.86) c = lerp(c, HR.glit, 0.55 * HR.warm);
     }
     if (shade) c = lerp(mul(c, shade), HR.shadeTint, 0.12);
     put(p, c);

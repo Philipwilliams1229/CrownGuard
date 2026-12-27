@@ -166,6 +166,7 @@ export const REACH = 12;                       // how far onto the land the fiel
 let CACHE = { key: null, list: [] };
 const keyOf = () => `${REALM && REALM.id}|${RIVERS.length}|${RIVERS[0] && RIVERS[0].pts.length}|${RIVERS[0] && RIVERS[0].segs[0] && RIVERS[0].segs[0].x1}|${PONDS.length}|${PONDS[0] && PONDS[0].x}|${BRIDGES.length}`;
 export function bodies() {
+  if (CACHE.R === RIVERS && CACHE.P === PONDS) return CACHE.list;
   const key = keyOf();
   if (CACHE.key === key && CACHE.rv === RIVERS[0] && CACHE.pd === PONDS[0]) return CACHE.list;
   const plans = (REALM && PLANS[REALM.id]) || [];
@@ -224,7 +225,7 @@ export function bodies() {
   });
   // lava and other non-water ponds are not ours
   PONDS.forEach((p, i) => { if (p.t !== "lava") list.push(lakeBody(p, i)); });
-  CACHE = { key, rv: RIVERS[0], pd: PONDS[0], list };
+  CACHE = { key, rv: RIVERS[0], pd: PONDS[0], R: RIVERS, P: PONDS, list };
   return list;
 }
 
@@ -334,13 +335,45 @@ export const openWater = (x, y) => { const o = probe(x, y, P2); return !!o.B && 
 // ---- the raster, for the bake ----
 // D (art px, + land), S (units along), Q (0..1 depth across the channel, max over bodies: no seam at a
 // mouth), NX / NY (land normal x 127), BODY (index, -1 none), FW (face width art px, Uint8 x 8).
+// one segment over one row of its box: the distance (art px) where it is the nearest yet, and the water's depth
+function segRow(sg, id, hm, SQ, y, XS, ia, ib, r, Db, SEG, Q) {
+  const { x1, y1, hw1, ux, uy, bend } = sg, vx = sg.x2 - x1, vy = sg.y2 - y1, l2 = sg.len * sg.len, cy = (y - y1) * vy, dh = sg.hw2 - hw1;
+  for (let i = ia; i <= ib; i++) {
+    const x = XS[i], t = clamp(((x - x1) * vx + cy) / l2, 0, 1), ex = x - (x1 + vx * t), ey = y - (y1 + vy * t), d2 = ex * ex + ey * ey;
+    const p = r + i, b = Db[p], far = b > 0 ? hm + b * 0.5 : hm; if (d2 > far * far * 1.00001) continue;   // on land, and another is nearer
+    const dd = Math.sqrt(d2), hw = hw1 + dh * t, d = (dd - hw) * 2;
+    if (d < 0) {
+      // the shallow stream profile (concept pass 5c): deepest along the line but never the two darkest
+      // steps (SQ); a pale point bar on the inside of each bend
+      const side = Math.sign(ux * ey - uy * ex) || 1, lat = dd / hw;
+      const inside = side * bend > 0 ? clamp(Math.abs(bend) / 0.45, 0, 1) : 0;
+      const q = clamp((1 - lat) * 1.4, 0, 1) * (1 - 0.65 * inside * sstep(0.1, 0.75, lat)) * SQ;
+      if (q > Q[p]) Q[p] = q;
+    }
+    if (d < b) { Db[p] = d; SEG[p] = id; }
+  }
+}
+// one row of one river, each pixel told by its nearest segment: s, side and normal, where no earlier body is nearer
+function sideRow(B, bi, y, XS, r, w, D, SEG, S, BODY, SIDE, NX, NY) {
+  for (let i = 0; i < w; i++) {
+    const p = r + i, n = SEG[p]; if (!n) continue;
+    const sg = B.segs[n - 1], x = XS[i], vx = sg.x2 - sg.x1, vy = sg.y2 - sg.y1, t = clamp(((x - sg.x1) * vx + (y - sg.y1) * vy) / (sg.len * sg.len), 0, 1);
+    const ex = x - (sg.x1 + vx * t), ey = y - (sg.y1 + vy * t), dd = Math.sqrt(ex * ex + ey * ey);
+    if ((dd - (sg.hw1 + (sg.hw2 - sg.hw1) * t)) * 2 >= D[p]) continue;
+    S[p] = sg.c0 + t * sg.len; BODY[p] = bi;
+    const side = Math.sign(sg.ux * ey - sg.uy * ex) || 1; SIDE[p] = side;
+    if (dd > 1e-3) { NX[p] = Math.round((ex / dd) * 127); NY[p] = Math.round((ey / dd) * 127); }
+    else { NX[p] = Math.round(-sg.uy * side * 127); NY[p] = Math.round(sg.ux * side * 127); }
+  }
+}
 export function buildField(x0, y0, x1, y1, k, only = null) {
   const L = bodies().filter((B) => !only || only.includes(B));
   const w = Math.max(1, Math.ceil((x1 - x0) * k)), h = Math.max(1, Math.ceil((y1 - y0) * k)), N = w * h;
   const D = new Float32Array(N).fill(99), S = new Float32Array(N), Q = new Float32Array(N);
   const NX = new Int8Array(N), NY = new Int8Array(N), BODY = new Int8Array(N).fill(-1), SIDE = new Int8Array(N);
   const ART = 2;   // D is kept in art px whatever k is
-  const Db = new Float32Array(N);
+  const Db = new Float32Array(N), SEG = new Uint16Array(N), XS = new Float64Array(w);
+  for (let i = 0; i < w; i++) XS[i] = x0 + (i + 0.5) / k;
   L.forEach((B, bi) => {
     Db.fill(99);
     const SQ = B.plan.sq || 0.7;
@@ -359,35 +392,17 @@ export function buildField(x0, y0, x1, y1, k, only = null) {
         if (d < D[p]) { S[p] = NO.s; BODY[p] = bi; SIDE[p] = 1; NX[p] = Math.round(NO.nx * 127); NY[p] = Math.round(NO.ny * 127); }
       }
     }
-    for (const sg of B.segs) {
-      const m = Math.max(sg.hw1, sg.hw2) + REACH + 1;
-      const ia = Math.max(0, Math.floor((Math.min(sg.x1, sg.x2) - m - x0) * k)), ib = Math.min(w - 1, Math.ceil((Math.max(sg.x1, sg.x2) + m - x0) * k));
-      const ja = Math.max(0, Math.floor((Math.min(sg.y1, sg.y2) - m - y0) * k)), jb = Math.min(h - 1, Math.ceil((Math.max(sg.y1, sg.y2) + m - y0) * k));
-      const vx = sg.x2 - sg.x1, vy = sg.y2 - sg.y1, l2 = sg.len * sg.len;
-      for (let j = ja; j <= jb; j++) {
-        const y = y0 + (j + 0.5) / k;
-        for (let i = ia; i <= ib; i++) {
-          const x = x0 + (i + 0.5) / k, t = clamp(((x - sg.x1) * vx + (y - sg.y1) * vy) / l2, 0, 1);
-          const ex = x - (sg.x1 + vx * t), ey = y - (sg.y1 + vy * t), dd = Math.sqrt(ex * ex + ey * ey);
-          const hw = sg.hw1 + (sg.hw2 - sg.hw1) * t, d = (dd - hw) * ART, p = j * w + i;
-          if (d < 0) {
-            // the shallow stream profile (concept pass 5c): deepest along the line but never the two darkest
-            // steps (SQ); a pale point bar on the inside of each bend
-            const side = Math.sign(sg.ux * ey - sg.uy * ex) || 1, lat = dd / hw;
-            const inside = side * sg.bend > 0 ? clamp(Math.abs(sg.bend) / 0.45, 0, 1) : 0;
-            const q = clamp((1 - lat) * 1.4, 0, 1) * (1 - 0.65 * inside * sstep(0.1, 0.75, lat)) * SQ;
-            if (q > Q[p]) Q[p] = q;
-          }
-          if (d >= Db[p]) continue;
-          Db[p] = d;
-          if (d < D[p]) {
-            S[p] = sg.c0 + t * sg.len; BODY[p] = bi;
-            const side = Math.sign(sg.ux * ey - sg.uy * ex) || 1; SIDE[p] = side;
-            if (dd > 1e-3) { NX[p] = Math.round((ex / dd) * 127); NY[p] = Math.round((ey / dd) * 127); }
-            else { NX[p] = Math.round(-sg.uy * side * 127); NY[p] = Math.round(sg.ux * side * 127); }
-          }
-        }
-      }
+    // a river: first which segment each pixel is nearest to (SEG, its number + 1) and the depth, then, once a pixel,
+    // what that segment says of it
+    if (B.segs.length) {
+      SEG.fill(0);
+      B.segs.forEach((sg, n) => {
+        const hm = Math.max(sg.hw1, sg.hw2), m = hm + REACH + 1;
+        const ia = Math.max(0, Math.floor((Math.min(sg.x1, sg.x2) - m - x0) * k)), ib = Math.min(w - 1, Math.ceil((Math.max(sg.x1, sg.x2) + m - x0) * k));
+        const ja = Math.max(0, Math.floor((Math.min(sg.y1, sg.y2) - m - y0) * k)), jb = Math.min(h - 1, Math.ceil((Math.max(sg.y1, sg.y2) + m - y0) * k));
+        for (let j = ja; j <= jb; j++) segRow(sg, n + 1, hm, SQ, y0 + (j + 0.5) / k, XS, ia, ib, j * w, Db, SEG, Q);
+      });
+      for (let j = 0; j < h; j++) sideRow(B, bi, y0 + (j + 0.5) / k, XS, j * w, w, D, SEG, S, BODY, SIDE, NX, NY);
     }
     if (bi === 0) D.set(Db);
     else for (let p = 0; p < N; p++) { const a = D[p], b2 = Db[p]; if (a < 50 && b2 < 50) D[p] = smin(a, b2, SMIN * ART * 2); else if (b2 < a) D[p] = b2; }
