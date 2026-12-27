@@ -22,6 +22,7 @@
 // these functions: campaign.js imports this file, so nothing here may touch it at module load.)
 import { levelById } from "./campaign.js";
 import { REALMS } from "./maps.js";
+import { TOWERS } from "./towers.js";
 const KEY = "crownguard.checkpoint.v1";
 const layoutOf = (levelId) => {
   const lv = levelById(levelId), r = lv && REALMS[lv.realm];
@@ -37,6 +38,9 @@ export function loadCheckpoint() {
     if (!c.snap.weather && c.weather) c.snap.weather = c.weather;
     delete c.weather;
     if ((c.layout || 0) !== layoutOf(c.levelId)) { clearCheckpoint(); return null; }
+    // a hall this build doesn't know (a save brought over from a newer one) can't be laid out: no battle to continue
+    // here, but the record stays for the build that does
+    if (c.snap.towers.some((t) => { const d = TOWERS[t.kind], b = d?.branches?.[t.branch]; return !d || (t.branch && !b) || (t.rank4 && !b?.rank4?.[t.rank4]); })) return null;
     return c;
   } catch { return null; }
 }

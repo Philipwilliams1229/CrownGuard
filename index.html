@@ -55,11 +55,17 @@
     <!-- A page kept from before the last push can ask for game files the push
          replaced (GitHub Pages keeps the page 10 minutes; the old files are
          gone at once), and the screen stays gray (owner, 2026-11-08). If one
-         of the game's own files fails to load, or nothing has drawn in 15 s,
-         load the page again from an address no cache holds, once a session;
-         if that was already tried, show a Reload button instead of a gray
-         screen. Plain script, before the bundle, so it works when the bundle
-         is the file that failed. -->
+         of the game's own files fails to load, or the entry has not even
+         started in 15 s, load the page again from an address no cache holds,
+         once a session; if that was already tried, show a Reload button
+         instead of a gray screen. Plain script, before the bundle, so it works
+         when the bundle is the file that failed.
+         A SLOW download is not a failed one: the game is some 4 MB, so on a
+         weak signal the screen is still empty long after 15 s. Once the entry
+         has run (main.jsx sets __cgAlive; from there a real failure calls
+         __cgBootFailed) the clock never reloads, which would throw the
+         download away: after 2 minutes it offers the button, no more. The
+         button goes as soon as the game draws. -->
     <script>
       (function () {
         var KEY = "cg-stale", done = false;
@@ -72,18 +78,30 @@
           done = true;
           var tried = app; try { tried = tried || sessionStorage.getItem(KEY) === "1"; sessionStorage.setItem(KEY, "1"); } catch (e) {}
           if (!tried) { var u = new URL(location.href); u.searchParams.set("v", String(Date.now())); location.replace(u.toString()); return; }
+          offer();
+        }
+        function offer() {
+          done = true;
           var b = document.createElement("button");
           b.textContent = "Reload Crownguard";
           b.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 22px;font:16px sans-serif;color:#f0e6c8;background:#3a3f4c;border:2px solid #c9a24a;border-radius:6px";
           b.onclick = function () { try { sessionStorage.removeItem(KEY); } catch (e) {} var u = new URL(location.href); u.searchParams.set("v", String(Date.now())); location.replace(u.toString()); };
           document.body.appendChild(b);
+          var poll = setInterval(function () { if (stuck()) return; clearInterval(poll); b.remove(); try { sessionStorage.removeItem(KEY); } catch (e) {} }, 400);
         }
         window.addEventListener("error", function (ev) {
           var t = ev.target;
           if (t && (t.tagName === "SCRIPT" || t.tagName === "LINK") && /\/assets\//.test(t.src || t.href || "")) setTimeout(rescue, 300);
         }, true);
         window.__cgBootFailed = function () { setTimeout(rescue, 0); };
-        setTimeout(rescue, 15000);
+        var t0 = Date.now();
+        (function watch() {
+          setTimeout(function () {
+            if (!window.__cgAlive || !stuck()) rescue();
+            else if (Date.now() - t0 < 120000) watch();
+            else if (!done) offer();
+          }, 15000);
+        })();
       })();
     </script>
     <script type="module" src="/src/main.jsx"></script>

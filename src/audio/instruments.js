@@ -55,14 +55,16 @@ function osc(ctx, type, f, t, end, detune = 0) {
   return o;
 }
 
-// a slow pitch wobble: depth in cents, rate in Hz, blooming in after `delay`
-function vibrato(ctx, o, t, end, { cents = 12, rate = 5.4, delay = 0.18 } = {}) {
+// a slow pitch wobble: depth in cents, rate in Hz, blooming in after `delay`. One wobble moves all of a voice's
+// oscillators `os` (each had its own, always the same: a quarter of everything the score kept sounding).
+function vibrato(ctx, os, t, end, { cents = 12, rate = 5.4, delay = 0.18 } = {}) {
   const lfo = osc(ctx, "sine", rate, t, end);
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(0, t + delay);
   g.gain.linearRampToValueAtTime(cents, t + delay + 0.25);
-  lfo.connect(g).connect(o.detune);
+  lfo.connect(g);
+  for (const o of os) g.connect(o.detune);
 }
 
 // attack / sustain / release around a held note of length d
@@ -110,7 +112,7 @@ export const VOICES = {
   flute(ctx, out, f, t, d, v) {
     const { g, stop } = adsr(ctx, t, d, { a: 0.045, r: 0.1, peak: 0.34 * v });
     const o = osc(ctx, wave(ctx, "flute", [1, 0.28, 0.1, 0.05]), f, t, stop);
-    vibrato(ctx, o, t, stop, { cents: 14, rate: 5.2, delay: 0.2 });
+    vibrato(ctx, [o], t, stop, { cents: 14, rate: 5.2, delay: 0.2 });
     o.connect(g);
     const br = noiseSrc(ctx, t, d + 0.1, f);
     const bf = filt(ctx, "bandpass", f * 2.2, 1.4);
@@ -127,7 +129,7 @@ export const VOICES = {
   oboe(ctx, out, f, t, d, v) {
     const { g, stop } = adsr(ctx, t, d, { a: 0.05, r: 0.09, peak: 0.26 * v });
     const o = osc(ctx, wave(ctx, "oboe", [0.6, 1, 0.85, 0.6, 0.4, 0.22, 0.12, 0.06]), f, t, stop);
-    vibrato(ctx, o, t, stop, { cents: 16, rate: 5.6, delay: 0.25 });
+    vibrato(ctx, [o], t, stop, { cents: 16, rate: 5.6, delay: 0.25 });
     const pk = filt(ctx, "peaking", 1350, 1.2); pk.gain.value = 5;
     o.connect(filt(ctx, "lowpass", 4200)).connect(pk).connect(g).connect(out);
   },
@@ -136,7 +138,7 @@ export const VOICES = {
   clarinet(ctx, out, f, t, d, v) {
     const { g, stop } = adsr(ctx, t, d, { a: 0.04, r: 0.08, peak: 0.28 * v });
     const o = osc(ctx, wave(ctx, "clar", [1, 0, 0.55, 0, 0.3, 0, 0.14, 0, 0.07]), f, t, stop);
-    vibrato(ctx, o, t, stop, { cents: 9, rate: 5, delay: 0.3 });
+    vibrato(ctx, [o], t, stop, { cents: 9, rate: 5, delay: 0.3 });
     o.connect(filt(ctx, "lowpass", 2600)).connect(g).connect(out);
   },
 
@@ -146,11 +148,9 @@ export const VOICES = {
     const lp = filt(ctx, "lowpass", 2100, 0.5);
     lp.frequency.setValueAtTime(900, t);
     lp.frequency.linearRampToValueAtTime(2300, t + 0.3);
-    for (const c of [-10, 0, 10]) {
-      const o = osc(ctx, saw(ctx), f, t, stop, c);
-      vibrato(ctx, o, t, stop, { cents: 6, rate: 5.1, delay: 0.35 });
-      o.connect(lp);
-    }
+    const os = [-10, 0, 10].map((c) => osc(ctx, saw(ctx), f, t, stop, c));
+    vibrato(ctx, os, t, stop, { cents: 6, rate: 5.1, delay: 0.35 });
+    for (const o of os) o.connect(lp);
     lp.connect(g).connect(out);
   },
 
@@ -191,11 +191,9 @@ export const VOICES = {
     lp.frequency.setValueAtTime(500, t);
     lp.frequency.exponentialRampToValueAtTime(3000, t + 0.07);
     lp.frequency.exponentialRampToValueAtTime(1700, t + 0.3);
-    for (const c of [-5, 5]) {
-      const o = osc(ctx, saw(ctx), f, t, stop, c);
-      vibrato(ctx, o, t, stop, { cents: 8, rate: 5.3, delay: 0.3 });
-      o.connect(lp);
-    }
+    const os = [-5, 5].map((c) => osc(ctx, saw(ctx), f, t, stop, c));
+    vibrato(ctx, os, t, stop, { cents: 8, rate: 5.3, delay: 0.3 });
+    for (const o of os) o.connect(lp);
     lp.connect(g).connect(out);
   },
 
@@ -205,11 +203,9 @@ export const VOICES = {
     const lp = filt(ctx, "lowpass", 1400, 0.7);
     lp.frequency.setValueAtTime(400, t);
     lp.frequency.exponentialRampToValueAtTime(1500, t + 0.14);
-    for (const c of [-6, 6]) {
-      const o = osc(ctx, saw(ctx), f, t, stop, c);
-      vibrato(ctx, o, t, stop, { cents: 7, rate: 4.9, delay: 0.35 });
-      o.connect(lp);
-    }
+    const os = [-6, 6].map((c) => osc(ctx, saw(ctx), f, t, stop, c));
+    vibrato(ctx, os, t, stop, { cents: 7, rate: 4.9, delay: 0.35 });
+    for (const o of os) o.connect(lp);
     lp.connect(g).connect(out);
   },
 
@@ -236,7 +232,7 @@ export const VOICES = {
   organ(ctx, out, f, t, d, v) {
     const { g, stop } = adsr(ctx, t, d, { a: 0.03, r: 0.12, peak: 0.16 * v });
     const o = osc(ctx, wave(ctx, "organ", [1, 0.7, 0.35, 0.5, 0, 0.25, 0, 0.18]), f, t, stop);
-    vibrato(ctx, o, t, stop, { cents: 7, rate: 6.2, delay: 0.1 });
+    vibrato(ctx, [o], t, stop, { cents: 7, rate: 6.2, delay: 0.1 });
     o.connect(g).connect(out);
   },
 
@@ -260,11 +256,9 @@ export const VOICES = {
   choir(ctx, out, f, t, d, v) {
     const { g, stop } = adsr(ctx, t, d, { a: 0.28, r: 0.4, peak: 0.12 * v });
     const mix = ctx.createGain();
-    for (const c of [-12, 0, 12]) {
-      const o = osc(ctx, saw(ctx), f, t, stop, c);
-      vibrato(ctx, o, t, stop, { cents: 10, rate: 5, delay: 0.4 });
-      o.connect(mix);
-    }
+    const os = [-12, 0, 12].map((c) => osc(ctx, saw(ctx), f, t, stop, c));
+    vibrato(ctx, os, t, stop, { cents: 10, rate: 5, delay: 0.4 });
+    for (const o of os) o.connect(mix);
     for (const [ff, q, a] of [[700, 6, 1], [1150, 8, 0.6], [2600, 8, 0.2]]) {
       const bp = filt(ctx, "bandpass", ff, q);
       const bg = ctx.createGain(); bg.gain.value = a;

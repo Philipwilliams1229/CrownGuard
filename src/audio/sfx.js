@@ -16,7 +16,7 @@
 // localStorage); the pause menu and the sound lab (/sound.html) talk to this
 // module. music.js shares this module's AudioContext (sfx.audio()).
 
-import { settings, saveSettings, effectOff } from "./settings.js";
+import { settings, saveSettings, onSettings, effectOff } from "./settings.js";
 import { VOICES, DRUMS } from "./instruments.js";
 import { midiToFreq } from "./notation.js";
 import { voiced, letGo } from "./tidy.js";
@@ -38,7 +38,7 @@ function limiter(c) {
   return comp;
 }
 
-function boot() {
+function boot(tap = false) {
   if (HEADLESS) return null;
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -47,7 +47,7 @@ function boot() {
     master.gain.value = store.muted ? 0 : store.vol;
     master.connect(limiter(ctx)).connect(ctx.destination);
   }
-  wake();
+  wake(tap);
   return ctx;
 }
 
@@ -56,18 +56,30 @@ function boot() {
 // word, "interrupted" (a call, Siri, another app's sound, a device that won't start: "Failed to start the audio
 // device"); its clock stands still, so nothing built then ever ends. Before, only "suspended" was ever woken and
 // sounds were built regardless. Now a stopped context is asked to wake (a second apart at most, its refusal
-// caught), and until it runs, effects are skipped, not piled up.
+// caught), and until it runs, effects are skipped, not piled up. A real tap (`tap`: music.js unlock) never waits
+// for that second: a browser may agree only during a finger's touchend or a click, and the finger landing a moment
+// before, or the battle's own sounds, had already spent the slot.
 let wokeAt = -1e9;
-function wake() {
-  if (!ctx || ctx.state === "running" || ctx.state === "closed") return;
+const ask = (what) => { try { ctx[what]?.()?.catch?.(() => { /* refused: tried again on the next sound or tap */ }); } catch { /* same */ } };
+function wake(tap = false) {
+  if (!ctx || store.muted || ctx.state === "running" || ctx.state === "closed") return;
   const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-  if (now - wokeAt < 1000) return;
+  if (!tap && now - wokeAt < 1000) return;
   wokeAt = now;
-  try { ctx.resume()?.catch?.(() => { /* still stopped: tried again on the next sound or tap */ }); } catch { /* same */ }
+  ask("resume");
 }
 const running = () => !!ctx && ctx.state === "running";
 
 const save = saveSettings;
+// The Sound settings, live: the Effects slider and Sound on / off set the way out at once (the panel only writes the
+// store), and with Sound off or the page hidden the whole context stops, music and rain with it, so the phone isn't
+// mixing silence. (resume() is asked whatever the state says: a suspend() still on its way reads "running".)
+function heed() {
+  if (!ctx) return;
+  master.gain.value = store.muted ? 0 : store.vol;
+  ask(store.muted || document.hidden ? "suspend" : "resume");
+}
+if (!HEADLESS) { onSettings(heed); document.addEventListener("visibilitychange", heed); }
 
 // A sound may fire again only after its window has passed.
 function gate(name, ms) {
@@ -253,7 +265,7 @@ const BEDS = {
 const beds = {};
 function bed(name, level) {
   if (HEADLESS || !ctx || !BEDS[name]) return;
-  const v = store.muted || effectOff(name) ? 0 : Math.max(0, Math.min(1, level || 0));
+  const v = store.muted || !store.vol || effectOff(name) ? 0 : Math.max(0, Math.min(1, level || 0));
   let b = beds[name];
   if (!b) { if (v <= 0.001) return; b = beds[name] = BEDS[name](ctx); b.v = -1; }
   if (Math.abs(v - b.v) < 0.01) return;
@@ -268,7 +280,7 @@ export const sfx = {
   // any number of times, headless or not. `force` skips the gate — the
   // sound lab uses it so rapid clicks always answer.
   play(name, force = false) {
-    if (HEADLESS || store.muted || effectOff(name)) return;
+    if (HEADLESS || store.muted || !store.vol || effectOff(name)) return;
     const s = LIB[name];
     if (!s || (!force && !gate(name, s.ms))) return;
     if (!boot() || !running()) return;
@@ -289,8 +301,8 @@ export const sfx = {
     ({ ctx, master, voices } = save);     // back to the live context before awaiting
     return off.startRendering();
   },
-  // the shared context, started if need be (music.js plays through it)
-  audio() { return boot() && { ctx }; },
+  // the shared context, started if need be (music.js plays through it); tap: asked by a real tap (see `wake`)
+  audio(tap = false) { return boot(tap) && { ctx }; },
   // the context's state without starting it ("none" before the first tap): the crash report keeps it
   get state() { return ctx ? ctx.state : "none"; },
   get muted() { return store.muted; },
