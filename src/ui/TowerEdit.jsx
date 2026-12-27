@@ -39,13 +39,13 @@ export function TowerBanner({ kind, name, branch, rank4, pips, rows, preview, ki
       <span style={{ position: "absolute", right: 2, top: 22, width: 56, height: 56, pointerEvents: "none", zIndex: 3 }}>
         <span style={{ pointerEvents: "auto" }}>{infoNode}</span>
       </span>
-      <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: compact ? 6 : 9 }}>
         <span className="cg-well" style={{ width: well, height: well, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <TowerPortrait kind={kind} branch={branch} rank4={rank4} size={well - 4} />
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="cg-display" style={{ fontWeight: 700, color: "var(--gold-lt)", fontSize: nameSize, lineHeight: 1.15, textShadow: "1px 1px 0 var(--ink)", ...(compact ? { display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden", paddingRight: 14 } : { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }) }}>{name}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 5 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: compact ? 4 : 8, marginTop: 5 }}>
             <div className="cg-pips" title="three levels, a path, and a final ascension">
               {[1, 2, 3, 4, 5].map((i) => <span key={i} className={cls("cg-pip", i <= pips && "on", i > 3 && "big")} />)}
             </div>

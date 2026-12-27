@@ -25,7 +25,7 @@
 /* the preset cards */
 .sbs-preset {
   flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 3px;
-  padding: 6px 7px; text-align: left; min-width: 0;
+  padding: 6px 7px; text-align: left; min-width: min-content;   /* never narrower than its longest word (a small phone) */
 }
 .sbs-preset .sbs-pname { font-size: 11px; color: var(--cream); line-height: 1.1; }
 .sbs-preset.is-on .sbs-pname { color: var(--gold-lt); }

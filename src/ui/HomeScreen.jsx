@@ -235,7 +235,8 @@ export default function HomeScreen({ progress, profile, setProfile, resume, cove
         </Fit>
       </div>
 
-      <BuildTag style={{ position: "absolute", left: "max(env(safe-area-inset-left), 10px)", bottom: "max(env(safe-area-inset-bottom), 6px)" }} />
+      {/* (at the right on a phone: at the left it lay over the menu's foot) */}
+      <BuildTag style={{ position: "absolute", ...(compact ? { right: "max(env(safe-area-inset-right), 10px)", textAlign: "right" } : { left: "max(env(safe-area-inset-left), 10px)" }), bottom: "max(env(safe-area-inset-bottom), 6px)" }} />
 
       {/* outside the <Fit>: a fixed modal inside a transform would pin to it */}
       {guideOpen && <FieldGuide onClose={() => setGuideOpen(false)} />}
