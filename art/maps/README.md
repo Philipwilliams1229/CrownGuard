@@ -94,7 +94,7 @@ Spent so far: 281 + 48 (seas) + 30 (entrances) + 45 (wide entrances) + about 8 (
   along its own battlements over the plain wall of the one above. Lab: `castle=A|B|C`, `works=1` (every crew), `calm=1` (no wave). Run castle_run.py again after every `tone.py 7`.
 - C still needs: four damage looks, light maps, gate torches, flags, birds' perches, the wall past the board's edge, a wider arch (40 units against the road's 54), the upper ballista 14 lower and the sentry's walk moved.
 - **Animals:** the lab had switched the game's own off with the old scenery. `concept/pixellab-animals.js` brings them back as PixelLab's drawings (`tries/animals/<animal>_<move>.png`, 16 frames of 64 px, foot at 32, 56;
-  `animals_raw/` every still sent): hens, rooster, chicks, cat, sheep, goat, pig round the cottages (`YARDS`), a doe or two and a stag that step out of the wood, graze and go back in, rabbits, ducks. They run from foes as today's do.
+  `animals_raw/` every still sent): hens, rooster, chicks, cat, sheep, goat, pig round the cottages (`YARDS`), a doe or two and a stag that step out of the wood, graze and go back in, rabbits, ducks. They run from foes as today's do. **The deer are approved** ("Love that they run away ... Great touch").
   Robins, butterflies, squirrel, owl and fireflies are still the game's own. The fox is animated, not placed. Small animals were redrawn smaller by `/v2/resize` (`tools/animals_small.py`, 1 each) to stand right beside a soldier.
   A 32 px `create_image_pro` call sends 64 tries for 10 generations and wanders off the subject: the cat call brought a whole farm.
 Spent: 448 + 125 (castles) + 103 (animals) = 676; 2,701 left.
